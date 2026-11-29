@@ -1,0 +1,24 @@
+{
+  "version": "2192",
+  "stage": 48,
+  "phase": 9,
+  "name": "player-movement-and-depth-presentation",
+  "buildId": "2192-phase9-player-ground-anchor-depth",
+  "base": "V2191-STAGE47-PHASE8-SAFE-WORLD-NPC-PLACEMENT",
+  "videoReview": {
+    "reference": {"width":1080,"height":2400,"durationSeconds":28.502433,"decodedFrames":1639,"visualSamples":29},
+    "etranom": {"width":1080,"height":2400,"durationSeconds":51.453844,"decodedFrames":1090,"visualSamples":52},
+    "decodeExitCode": 0,
+    "timestampWarnings": "non-monotonic DTS warnings observed; no fatal decode error"
+  },
+  "changes": [
+    "canonical foot-contact depth anchors for local and remote avatars",
+    "shared 48x64 local/remote map sprite scale",
+    "ground-contact shadows",
+    "depth partition remote players around local avatar",
+    "NPC and foreground environment occlusion uses local foot anchor",
+    "logical movement/collision/presence coordinates preserved"
+  ],
+  "tests": {"targetedPassed":17,"targetedFailed":0,"legacyCharacterSuitePassed":75,"legacyCharacterSuiteFailed":9},
+  "browserMobileQA": "not confirmed; Chromium headless timed out"
+}

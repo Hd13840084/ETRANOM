@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { auditCityEntranceCorrectionV2189, ETRANOM_CITY_ENTRANCE_CORRECTION_V2189 } from '../../systems/safe-zone/city-entrance-v2189.js';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+test('corrected gate has continuous wall runs and a centered clear corridor',()=>{const a=auditCityEntranceCorrectionV2189();assert.equal(a.ok,true);assert.equal(a.wallSegments,6);assert.equal(a.watchtowerSprites,0);assert.equal(ETRANOM_CITY_ENTRANCE_CORRECTION_V2189.corridor.centerX,ETRANOM_CITY_ENTRANCE_CORRECTION_V2189.arch.x);});
+test('gate correction uses existing art and bounded dimensions',()=>{for(const rel of ['assets/safe-zone/world-kit-v2166/mossy_stone_arch_gate.png','assets/safe-zone/world-kit-v2166/mossy_stone_wall_segment.png'])assert.ok(fs.existsSync(path.join(root,rel)));for(const w of ETRANOM_CITY_ENTRANCE_CORRECTION_V2189.walls)assert.ok(w.width>0&&w.width<=160&&w.height>0&&w.height<=110);});
+test('game renders gate corridor after trees and uses the corrected structure pass',()=>{const g=fs.readFileSync(path.join(root,'game.js'),'utf8');const tree=g.indexOf('drawTreesVegetationV2148(ctx');const corridor=g.indexOf('drawCityEntranceCorrectionGroundV2189(ctx');const gate=g.indexOf('drawCityEntranceCorrectionStructuresV2189(ctx');assert.ok(tree>=0&&corridor>tree&&gate>corridor);assert.ok(g.includes("2201-phase17-terrain-road-integration-repair"));assert.ok(!g.includes('drawCityEntranceStructuresV2188(ctx'));});
+test('old tower overlays and rotated road stamp are absent from active gate renderer',()=>{const s=fs.readFileSync(path.join(root,'systems/safe-zone/city-entrance-v2189.js'),'utf8');assert.ok(!s.includes("asset: 'tower'"));assert.ok(!s.includes("asset: 'approach'"));assert.ok(s.includes('watchtowerSprites:0'));});

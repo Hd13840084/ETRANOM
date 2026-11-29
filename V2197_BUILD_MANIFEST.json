@@ -1,0 +1,15 @@
+{
+  "build": "2197-phase14-camera-motion-stability",
+  "stage": 53,
+  "phase": 14,
+  "title": "Camera motion stability",
+  "base": "V2196-STAGE52-PHASE13-UNIFIED-ART-DIRECTION-CLEANUP",
+  "added": [
+    "systems/world/camera-motion-v2197.js",
+    "tests/v2197/camera-motion-v2197.test.mjs",
+    "STAGE-53-V2197-PHASE14-CAMERA-MOTION-STABILITY-FA.md"
+  ],
+  "tests": { "focused": 8, "passed": 8, "failed": 0 },
+  "browser_device_qa": "not_run",
+  "reference_video_decode": "completed_for_both_videos"
+}

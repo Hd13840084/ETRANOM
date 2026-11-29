@@ -1,0 +1,14 @@
+{
+  "build": "2190-phase7-safe-world-vegetation-clearance",
+  "stage": 46,
+  "phase": 7,
+  "title_fa": "بازآرایی پوشش گیاهی و رفع تداخل مسیرها",
+  "base": "ETRANOM-V2189-STAGE45-PHASE6B-GATE-OVERLAP-CORRECTION",
+  "video_review": {
+    "reference": {"width":1080,"height":2400,"duration_seconds":28.502433,"decoded_frames":1639,"visual_samples_1fps":29},
+    "etranom": {"width":1080,"height":2400,"duration_seconds":51.453844,"decoded_frames":1090,"visual_samples_1fps":52}
+  },
+  "vegetation": {"trees":27,"understory":31,"total":58,"rejected_tree_placements":14,"rejected_understory_placements":23,"biomes":4,"road_clearance":true,"plaza_clearance":true,"gate_corridor_clearance":true,"spacing_clearance":true},
+  "verification": {"targeted_tests_passed":40,"targeted_tests_failed":0,"node_check_game_js":true,"node_check_vegetation_module":true,"zip_integrity":true,"browser_mobile_qa":false},
+  "world_scope": {"safe_zone_only":true,"danger_regions_total":10,"zones_per_danger_region":6,"danger_zones_total":60}
+}

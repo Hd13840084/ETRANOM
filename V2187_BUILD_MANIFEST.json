@@ -1,0 +1,49 @@
+{
+  "version": 2187,
+  "stage": 43,
+  "phase": 5,
+  "name": "safe-world-central-fountain-plaza",
+  "base": "V2186-STAGE42-PHASE4-SAFE-WORLD-BUILDING-DETAIL-DRESSING",
+  "plazaAsset": "assets/safe-zone/sprite-conversion-v2118/central_plaza.png",
+  "assetNativeDimensions": {
+    "width": 313,
+    "height": 300
+  },
+  "renderSize": {
+    "width": 370,
+    "height": 354.6
+  },
+  "worldCenter": {
+    "x": 1500,
+    "y": 1050
+  },
+  "approaches": [
+    "north",
+    "south",
+    "east",
+    "west"
+  ],
+  "legacyProceduralPlaza": "disabled-in-live-game-render-only; retained-as-default-for-other-callers",
+  "newArtAssets": 0,
+  "gameplayChanges": false,
+  "poiCollisionNpcOnlineChanges": false,
+  "targetedTests": {
+    "passed": 34,
+    "failed": 0
+  },
+  "browserMobileQa": "not-performed",
+  "videoReview": {
+    "reference": {
+      "decodedFrames": 1639,
+      "durationSeconds": 28.502433,
+      "visualSamples": 29
+    },
+    "etranom": {
+      "decodedFrames": 1090,
+      "durationSeconds": 51.453844,
+      "visualSamples": 52
+    },
+    "decodeNotes": "full decode successful; source timestamp stream emits non-monotonic DTS warnings"
+  },
+  "dangerWorldScope": "10-regions-x-6-subzones=60-subzones; safe-world-only-phase"
+}

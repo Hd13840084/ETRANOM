@@ -1,0 +1,16 @@
+{
+  "version": 2186,
+  "stage": 42,
+  "phase": 4,
+  "name": "safe-world-building-detail-dressing",
+  "base": "V2185-STAGE41-PHASE3-SAFE-WORLD-BUILDING-ARCHITECTURE",
+  "buildingCount": 27,
+  "detailSpritePlacements": 59,
+  "assetSources": ["assets/safe-zone/yard-sprites-v2117", "assets/safe-zone/props-v2137"],
+  "newArtAssets": 0,
+  "gameplayChanges": false,
+  "poiCollisionNpcOnlineChanges": false,
+  "targetedTests": {"passed": 28, "failed": 0},
+  "browserMobileQa": "not-performed",
+  "dangerWorldScope": "10-regions-x-6-zones=60-zones; safe-world-only-phase"
+}

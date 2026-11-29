@@ -1,0 +1,84 @@
+{
+  "project": "ETRANOM",
+  "build": "2184-phase2-global-safe-world-tilemap",
+  "stage": 40,
+  "program_phase": 2,
+  "phase_name": "Unified Safe-World Terrain and Tilemap",
+  "base_build": "V2183 Stage 39 Phase 1 restart baseline",
+  "scope": [
+    "Ashen City",
+    "Farmland settlement",
+    "Rootwood settlement",
+    "Ironstone settlement",
+    "all inter-settlement land",
+    "safe-world perimeter and ten existing gates"
+  ],
+  "terrain_grid": {
+    "tile_width": 200,
+    "tile_height": 132,
+    "step_x": 100,
+    "step_y": 66,
+    "alternate_row_offset_x": 50,
+    "origin_x": 0,
+    "origin_y": 0,
+    "contract": "one-world-global-lattice"
+  },
+  "terrain_assets": {
+    "biomes": 4,
+    "png_files": 16,
+    "unique_png_files": 16,
+    "preserved_original_art": true,
+    "legacy_141px_crops_normalized_at_draw_time": true
+  },
+  "danger_world_contract": {
+    "target_regions": 10,
+    "subzones_per_region": 6,
+    "total_target_subzones": 60,
+    "existing_frontiers_represent_region_one_only": 6,
+    "danger_content_changed": false
+  },
+  "video_review": {
+    "reference_video": {
+      "duration_seconds": 28.502433,
+      "resolution": "1080x2400",
+      "recorded_frames": 1639,
+      "visual_samples_at_one_second_intervals": 29,
+      "full_decode_exit_code": 0
+    },
+    "etranom_video": {
+      "duration_seconds": 51.453844,
+      "resolution": "1080x2400",
+      "recorded_frames": 1090,
+      "visual_samples_at_one_second_intervals": 52,
+      "full_decode_exit_code": 0
+    },
+    "note": "Full videos decoded; timeline contact sheets visually reviewed. Source streams report non-monotonic DTS warnings but no fatal decode error."
+  },
+  "tests": {
+    "focused_suite": 57,
+    "passed": 57,
+    "failed": 0,
+    "node_check_game_js": "passed",
+    "node_check_tilemap_module": "passed"
+  },
+  "unchanged_systems": [
+    "player movement and world coordinates",
+    "collision and pathfinding",
+    "NPC placement and interaction logic",
+    "save data",
+    "Supabase and online presence",
+    "chat, party, guild, marketplace and PvP",
+    "combat and danger-region content",
+    "existing road geometry and building footprints"
+  ],
+  "qa_status": {
+    "automated_focused_tests": "passed",
+    "browser_live_visual_qa": "pending",
+    "android_device_qa": "pending",
+    "github_push": "not_performed",
+    "production_supabase_write": "not_performed"
+  },
+  "known_follow_up": [
+    "Validate main connector road width against the proposed 3-4 tile guideline after auditing building footprints and collision clearance; existing canonical connector widths are 24-27 world units and were not modified in this phase."
+  ]
+}

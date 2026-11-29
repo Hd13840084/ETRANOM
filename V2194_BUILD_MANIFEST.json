@@ -1,0 +1,27 @@
+{
+  "build": "2194-phase11-safe-world-depth-lighting",
+  "stage": 50,
+  "phase": 11,
+  "title": "Safe-world lighting and shadow refinement",
+  "base": "ETRANOM V2193 Stage 49 Phase 10",
+  "new_files": [
+    "systems/world/world-depth-lighting-v2194.js",
+    "tests/v2194/world-depth-lighting-v2194.test.mjs",
+    "STAGE-50-V2194-PHASE11-SAFE-WORLD-LIGHTING-SHADOW-REFINEMENT-FA.md"
+  ],
+  "lighting_geometry": {
+    "safe_world_buildings": 27,
+    "accepted_trees": 27,
+    "existing_point_light_emitters_preserved": 19,
+    "shadow_types": ["soft-contact", "directional-polygon"]
+  },
+  "video_review": {
+    "reference": {"width":1080,"height":2400,"duration_seconds":28.502433,"decoded_frames":1639,"visual_samples":29},
+    "etranom": {"width":1080,"height":2400,"duration_seconds":51.453844,"decoded_frames":1090,"visual_samples":52},
+    "decode_note": "Both videos decoded to completion; non-monotonic DTS timestamp warnings were logged."
+  },
+  "tests": {"targeted_and_regression_passed":33,"failed":0},
+  "browser_mobile_qa": "not_confirmed; Chromium headless attempt timed out",
+  "gameplay_changes": false,
+  "online_changes": false
+}

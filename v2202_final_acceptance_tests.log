@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: V2200 aggregates exactly sixteen phase audits and passes only when all are healthy
+ok 1 - V2200 aggregates exactly sixteen phase audits and passes only when all are healthy
+  ---
+  duration_ms: 0.741506
+  type: 'test'
+  ...
+# Subtest: V2200 reports missing and failed audits by phase without hiding the source issue
+ok 2 - V2200 reports missing and failed audits by phase without hiding the source issue
+  ---
+  duration_ms: 0.616168
+  type: 'test'
+  ...
+# Subtest: V2200 is wired to the live runtime audits and the active game entry
+ok 3 - V2200 is wired to the live runtime audits and the active game entry
+  ---
+  duration_ms: 6.452496
+  type: 'test'
+  ...
+# Subtest: frontier tiles are real project assets and all biome tile references resolve
+ok 4 - frontier tiles are real project assets and all biome tile references resolve
+  ---
+  duration_ms: 1.156003
+  type: 'test'
+  ...
+# Subtest: settlement centers keep their authored biome identity
+ok 5 - settlement centers keep their authored biome identity
+  ---
+  duration_ms: 0.373847
+  type: 'test'
+  ...
+# Subtest: inter-settlement land no longer inherits an oversized paved settlement surface
+ok 6 - inter-settlement land no longer inherits an oversized paved settlement surface
+  ---
+  duration_ms: 0.324914
+  type: 'test'
+  ...
+# Subtest: settlement road graph is unique and integration audit passes
+ok 7 - settlement road graph is unique and integration audit passes
+  ---
+  duration_ms: 0.34914
+  type: 'test'
+  ...
+# Subtest: ground accents are clipped to safe land and avoid road corridors
+ok 8 - ground accents are clipped to safe land and avoid road corridors
+  ---
+  duration_ms: 5.027683
+  type: 'test'
+  ...
+# Subtest: world geometry remains immutable after visual surface pass
+ok 9 - world geometry remains immutable after visual surface pass
+  ---
+  duration_ms: 0.101101
+  type: 'test'
+  ...
+# Subtest: phase 18 acceptance requires every earlier phase and phase 17 to pass
+ok 10 - phase 18 acceptance requires every earlier phase and phase 17 to pass
+  ---
+  duration_ms: 0.820012
+  type: 'test'
+  ...
+# Subtest: the canonical world render stack has no duplicate or legacy overdraw pass
+ok 11 - the canonical world render stack has no duplicate or legacy overdraw pass
+  ---
+  duration_ms: 0.23473
+  type: 'test'
+  ...
+# Subtest: all four frontier tile images are present and match the live tilemap contract
+ok 12 - all four frontier tile images are present and match the live tilemap contract
+  ---
+  duration_ms: 0.601877
+  type: 'test'
+  ...
+# Subtest: phase 17 biome assets are 20 unique files and every path resolves
+ok 13 - phase 17 biome assets are 20 unique files and every path resolves
+  ---
+  duration_ms: 0.345986
+  type: 'test'
+  ...
+# Subtest: phase 18 gate preserves world geometry and requires expected registries
+ok 14 - phase 18 gate preserves world geometry and requires expected registries
+  ---
+  duration_ms: 0.178907
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 189.747803
