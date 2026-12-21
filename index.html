@@ -2203,3 +2203,57 @@ document.getElementById('etr6-dig-btn').onclick=function(){
 window.ETRANOM_V2411={bank:function(){return prog.bank||0;},petLevel:function(){return prog.petLevel||1;},guildLevel:function(){return prog.guildLevel||1;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1017;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='🏙 خدمات شهر';
+toggle.style.cssText='position:fixed;left:10px;top:56px;z-index:1012;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:106px;z-index:1012;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr7-clinic-btn','💚 درمانگاه نارا','#5cc87a')+btn('etr7-temple-btn','🔥 معبد آتش سنا','#dc2645')+btn('etr7-stable-btn','🐎 اصطبل میرا','#c9a45c')+btn('etr7-sell-btn','🛒 فروش ماهی و غذا','#5cc8d7')+btn('etr7-patrol-btn','🛡 گشت نگهبانی آردن','#8b5cf6');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2416 clinic heal full for 20 gold */
+document.getElementById('etr7-clinic-btn').onclick=function(){
+ prog.maxHp=prog.maxHp||243;prog.hp=prog.hp==null?prog.maxHp:prog.hp;
+ if(prog.hp>=prog.maxHp){show('💚 جانت کامل است: '+prog.hp+'/'+prog.maxHp);return;}
+ if((prog.gold||0)>=20){prog.gold-=20;prog.hp=prog.maxHp;prog.mana=prog.maxMana||prog.mana;save();
+  show('💚 نارا درمانت کرد. جان: '+prog.hp+'/'+prog.maxHp+' · هزینه ۲۰ طلا');return;}
+ show('💚 درمان ۲۰ طلا می‌خواهد. طلای تو: '+(prog.gold||0));};
+/* V2417 temple blessing once per day: +xp and attack */
+document.getElementById('etr7-temple-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.blessingDay===today){show('🔥 برکت امروز معبد آتش را گرفته‌ای. فردا برگرد.');return;}
+ prog.blessingDay=today;prog.xp=(prog.xp||0)+50;prog.attackBonus=(prog.attackBonus||0)+1;save();
+ show('🔥 سنا برکت آتش داد: +۵۰ تجربه و +۱ حمله دائمی<br>حمله اضافه تو: +'+prog.attackBonus);};
+/* V2418 stable mount upgrade with gold */
+document.getElementById('etr7-stable-btn').onclick=function(){
+ prog.mountLevel=prog.mountLevel||0;var cost=100+prog.mountLevel*100;
+ if(prog.mountLevel>=5){show('🐎 مرکبت کامل است: سطح ۵');return;}
+ if((prog.gold||0)>=cost){prog.gold-=cost;prog.mountLevel++;save();
+  show('🐎 میرا مرکبت را ارتقا داد به سطح '+prog.mountLevel+'/۵<br>سرعت حرکت: +'+(prog.mountLevel*10)+'٪ · هزینه: '+cost+' طلا');return;}
+ show('🐎 <b>اصطبل میرا</b> سطح مرکب: '+prog.mountLevel+'/۵<br>ارتقای بعدی: '+cost+' طلا · طلای تو: '+(prog.gold||0));};
+/* V2419 sell fish and meals at market */
+document.getElementById('etr7-sell-btn').onclick=function(){
+ var fish=prog.fish||0,meals=prog.meals||0;
+ if(fish+meals>0){var earn=fish*15+meals*40;prog.fish=0;prog.meals=0;prog.gold=(prog.gold||0)+earn;save();
+  show('🛒 در بازار فروختی: '+fish+' ماهی و '+meals+' غذا = +'+earn+' طلا<br>طلا: '+prog.gold);return;}
+ show('🛒 چیزی برای فروش نداری. ماهی از ماهیگیری و غذا از آشپزی بگیر.');};
+/* V2420 guard patrol: 3 patrols per day, xp+gold */
+document.getElementById('etr7-patrol-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.patrolDay!==today){prog.patrolDay=today;prog.patrols=0;}
+ if(prog.patrols>=3){show('🛡 گشت‌های امروز تمام شد (۳/۳). فردا برگرد.');return;}
+ prog.patrols++;prog.gold=(prog.gold||0)+30;prog.xp=(prog.xp||0)+40;save();
+ show('🛡 با آردن گشت زدی ('+prog.patrols+'/۳): +۳۰ طلا و +۴۰ تجربه<br>طلا: '+prog.gold);};
+window.ETRANOM_V2416={mountLevel:function(){return prog.mountLevel||0;},patrols:function(){return prog.patrols||0;}};
+})();
+</script>
