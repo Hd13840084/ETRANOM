@@ -7812,3 +7812,48 @@ function draw(t){
 requestAnimationFrame(draw);
 window.__etrMapDetail={lanterns:LANTERNS.length,pillars:PILLARS.length};
 })();
+
+/* Map guide trail: golden breadcrumb path from player to current objective.
+   Pattern from MMO/RPG quest trackers, original ETRANOM implementation. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');if(!fx)return;
+var last=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function target(p){
+ if(!p.inside){var pr=prog();return (pr.wins||0)>=3?[.50,.30,'دروازه شمالی']:[.85,.68,'تورن · تالار انجمن'];}
+ if(p.inside==='region'){var z=Math.max(0,Math.min(5,Math.floor((p.x-.08)/.15)));
+  return z>=5?[.82,.42,'باس منطقه ۱']:[.08+(z+1)*.15,.62,'محدوده '+(z+2)];}
+ return [.50,.94,'خروج جنوبی'];
+}
+function draw(t){
+ requestAnimationFrame(draw);
+ if(t-last<33)return;last=t;
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,tg=target(p);
+ var tx=cx+(tg[0]-p.x)*r.width*1.18,ty=cy+(tg[1]-p.y)*r.height*1.18;
+ var dist=Math.hypot(tg[0]-p.x,tg[1]-p.y);
+ if(dist<.045)return; /* arrived: trail hides itself */
+ g.save();
+ var steps=Math.max(4,Math.min(18,Math.round(dist*36)));
+ for(var i=1;i<=steps;i++){
+  var f=i/(steps+1),flow=(t/900+f)%1;
+  var x=cx+(tx-cx)*f,y=cy+(ty-cy)*f+Math.sin(f*9-t/260)*7;
+  var a=.18+.62*Math.pow(1-Math.abs(flow-f),3);
+  g.fillStyle='rgba(255,214,110,'+a+')';
+  g.beginPath();g.ellipse(x,y,7-f*2.5,3.2,Math.atan2(ty-cy,tx-cx),0,7);g.fill();
+ }
+ /* pulsing ring + nameplate at objective when on screen */
+ if(tx>-70&&tx<r.width+70&&ty>-70&&ty<r.height+70){
+  var pulse=1+Math.sin(t/380)*.16;
+  g.strokeStyle='rgba(255,214,110,.95)';g.lineWidth=3;
+  g.beginPath();g.ellipse(tx,ty,34*pulse,13*pulse,0,0,7);g.stroke();
+  g.font='bold 12px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;
+  g.fillStyle='#ffe9a8';g.fillText('✦ '+tg[2],tx,ty-24);g.shadowBlur=0;
+ }
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrMapGuide={target:target};
+})();
