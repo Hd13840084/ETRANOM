@@ -5865,9 +5865,9 @@ var c=document.createElement('canvas');c.id='etr-rpg-canvas';document.body.appen
 var ctx=c.getContext('2d');
 if(ctx&&!ctx.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);return this;};}
 var vit=document.createElement('div');vit.id='etr-rpg-vitals';document.body.appendChild(vit);
-function img(src){var i=new Image();i.decoding='async';try{i.fetchPriority='high';}catch(e){}i.onerror=function(){if(!i._retried){i._retried=1;i.src=src+'?r=1';}};i.src=src;return i;}
+function img(src,pri){var i=new Image();i.decoding='async';try{i.fetchPriority=pri||'low';}catch(e){}i.onerror=function(){if(!i._retried){i._retried=1;i.src=src+'?r=1';}};i.src=src;return i;}
 var A={
- ground:img('./assets/redesign/live/live-ash-city.webp'),
+ ground:img('./assets/redesign/live/live-ash-city.webp','high'),
  districts:img('./assets/redesign/ash-city/exterior/five-districts-overview.webp'),
  inn:img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp'),
  smith:img('./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp'),
@@ -5880,7 +5880,7 @@ var A={
  dungeon:img('./assets/redesign/region-one/dungeon-entrance.webp'),
  tower:img('./assets/redesign/region-one/ancient-tower-entrance.webp'),
  boss:img('./assets/redesign/region-one/boss-encounter.webp'),
- avatar:img('./assets/redesign/sprites/gunner_2.webp')
+ avatar:img('./assets/redesign/sprites/gunner_2.webp','high')
 };
 var interiors={smith:'blacksmith-interior-bram',inn:'inn-interior-ella',alchemy:'alchemy-interior-liora'};
 Object.keys(interiors).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/interiors/'+interiors[k]+'.webp');});
