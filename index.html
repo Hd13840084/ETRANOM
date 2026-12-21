@@ -1875,3 +1875,62 @@ document.getElementById('etr-market-btn').onclick=function(){
 window.ETRANOM_V2373={weaponLevel:function(){return prog.weaponLevel||0;},mount:function(){return prog.mount||null;},house:function(){return prog.house||null;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:310px;transform:translateX(-50%);z-index:1010;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5000);}
+/* V2379 clean menu: collect scattered side buttons into one panel */
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:150px;z-index:1009;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;padding:8px;background:rgba(14,10,24,.92);border:1px solid #8b5cf6;border-radius:16px';
+document.body.appendChild(panel);
+var menuBtn=document.createElement('button');
+menuBtn.textContent='☰ منوی بازی';
+menuBtn.style.cssText='position:fixed;left:10px;top:104px;z-index:1011;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #c9a45c;background:rgba(36,22,49,.96);color:#ffe9a8;font-weight:800;font-family:Tahoma,sans-serif';
+document.body.appendChild(menuBtn);
+var collected=[];
+document.querySelectorAll('button[id^="etr-"]').forEach(function(b){
+ if(b.id.indexOf('battle')>-1)return;
+ collected.push(b);b.style.display='none';
+ var c=document.createElement('button');c.textContent=b.textContent;c.style.cssText=b.style.cssText+';display:block;width:100%';
+ c.onclick=function(){panel.style.display='none';if(b.onclick)b.onclick();};
+ panel.appendChild(c);
+});
+menuBtn.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2380 character sheet */
+function addBtn(label,color,fn){var c=document.createElement('button');c.textContent=label;c.style.cssText='min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';c.onclick=function(){panel.style.display='none';fn();};panel.appendChild(c);return c;}
+addBtn('🧙 شخصیت من','#8b5cf6',function(){
+ show('🧙 <b>Eron</b> · سطح '+(prog.level||1)+'<br>❤️ جون: '+(prog.hp||'?')+'/'+(prog.maxHp||'?')+' · 🔵 مانا: '+(prog.mana||'?')+'/'+(prog.maxMana||'?')+'<br>⚔ حمله اضافه: +'+(prog.attackBonus||0)+' · سطح سلاح: '+(prog.weaponLevel||0)+'<br>💰 طلا: '+(prog.gold||0)+' · 🧪 معجون: '+(prog.potions||0)+' · 🌿 گیاه: '+(prog.herbs||0)+'<br>🏆 برد: '+(prog.wins||0)+' · منطقه: '+(prog.area==='region1'?'جنگل سوخته':'شهر خاکستر'));});
+/* V2381 tower run: 20 floors, checkpoint every 4 */
+addBtn('🗼 برج باستانی','#c9a45c',function(){
+ var floor=prog.towerFloor||0;
+ if(floor>=20){show('🗼 برج باستانی را کامل فتح کردی؛ ۲۰ طبقه تمام شد.');return;}
+ var need=5+floor*3;
+ if((prog.hp||0)<=need){show('🗼 طبقه '+(floor+1)+' خطرناک است؛ اول جونت را پر کن (نیاز تقریبی '+need+' جون).');return;}
+ prog.hp-=need;prog.towerFloor=floor+1;var reward=10+floor*5;prog.gold=(prog.gold||0)+reward;prog.xp=(prog.xp||0)+15;
+ if(prog.towerFloor%4===0){prog.potions=(prog.potions||0)+1;show('🗼 طبقه '+prog.towerFloor+' فتح شد؛ نقطه ذخیره و یک معجون گرفتی · +'+reward+' طلا · جون: '+prog.hp);}
+ else show('🗼 طبقه '+prog.towerFloor+'/۲۰ فتح شد · +'+reward+' طلا · جون: '+prog.hp);
+ save();});
+/* V2382 dungeon six waves */
+addBtn('🏰 سیاه‌چال خارزار','#dc2645',function(){
+ var wave=prog.dungeonWave||0;
+ if(wave>=6){prog.dungeonWave=0;prog.gold=(prog.gold||0)+120;save();show('🏰 سیاه‌چال کامل شد؛ فرمانروای ریشه‌های تباه شکست خورد · +۱۲۰ طلا');return;}
+ var dmg=8+wave*6;
+ if((prog.hp||0)<=dmg){show('🏰 موج '+(wave+1)+' قوی است؛ اول درمان شو.');return;}
+ prog.hp-=dmg;prog.dungeonWave=wave+1;prog.gold=(prog.gold||0)+15;save();
+ show('🏰 موج '+prog.dungeonWave+'/۶ تمام شد · +۱۵ طلا · جون: '+prog.hp+(prog.dungeonWave===6?'<br>دوباره بزن تا جایزه نهایی را بگیری.':''));});
+/* V2383 friends and party */
+addBtn('👥 دوستان و گروه','#5cc8d7',function(){
+ if(!prog.party){prog.party=['Eron','برام','الا'];save();show('👥 گروه ساخته شد: '+prog.party.join('، ')+'<br>حالا برای سیاه‌چال و باس گروهی آماده‌ای.');}
+ else show('👥 گروه تو: '+prog.party.join('، ')+'<br>انجمن: '+(prog.guild||'نداری')+' · همراه: '+(prog.companion||'نداری'));});
+/* V2384 settings: sound and save info */
+addBtn('⚙ تنظیمات','#c9a45c',function(){
+ prog.sound=prog.sound===false?true:false;save();
+ show('⚙ صدای بازی: '+(prog.sound?'روشن 🔊':'خاموش 🔇')+'<br>ذخیره پیشرفت روی همین دستگاه فعال است؛ سطح '+(prog.level||1)+' و '+(prog.gold||0)+' طلا ذخیره شده.');});
+window.ETRANOM_V2379={menuItems:function(){return panel.children.length;},towerFloor:function(){return prog.towerFloor||0;},dungeonWave:function(){return prog.dungeonWave||0;}};
+})();
+</script>
