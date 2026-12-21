@@ -4702,3 +4702,59 @@ item('🔐 کد پشتیبان ذخیره',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3718-V3726 NPC friendship live: daily talk, gift, friendship rewards */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}if(prog.level>=100)prog.xp=Math.min(prog.xp,99);}
+var NPCS=['برام آهنگر','الا مسافرخانه‌دار','لیورا کیمیاگر','تورن انجمن','نارا درمانگر','آمون افسونگر','سنا معبد آتش','میرا اصطبل','آردن نگهبان','رن بازار'];
+function dayIndex(){return Math.floor(Date.now()/86400000);}
+function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function npcToday(){return NPCS[dayIndex()%10];}
+function totalFriend(){var s=0,f=prog.npcFriend||{};for(var k in f)s+=f[k];return s;}
+function matTotal(){if(typeof prog.materials==='number')return prog.materials;var s=0,m=prog.materials||{};for(var k in m)s+=(+m[k]||0);return s;}
+function spendMats(n){if(typeof prog.materials==='number'){prog.materials-=n;return;}var left=n,m=prog.materials||{};for(var k in m){var take=Math.min(left,+m[k]||0);m[k]-=take;left-=take;if(!left)break;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:360px;transform:translateX(-50%);z-index:1065;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='💬 روابط NPC شهر';
+toggle.style.cssText='position:fixed;left:10px;top:964px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1016px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('💬 گفتگو با NPC امروز',function(){
+ var npc=npcToday();prog.npcTalkDay=prog.npcTalkDay||{};prog.npcFriend=prog.npcFriend||{};
+ if(prog.npcTalkDay[npc]===dayKey()){show('💬 امروز با '+npc+' صحبت کرده‌ای؛ فردا NPC دیگری منتظر است.');return;}
+ prog.npcTalkDay[npc]=dayKey();prog.npcFriend[npc]=(prog.npcFriend[npc]||0)+5;prog.xp+=20;levelUp();save();
+ show('💬 با <b>'+npc+'</b> صحبت کردی · دوستی +۵ (حالا '+prog.npcFriend[npc]+') · +۲۰ XP');
+});
+item('🎁 هدیه ۵ مواد به NPC امروز',function(){
+ var npc=npcToday();prog.npcFriend=prog.npcFriend||{};
+ if(matTotal()<5){show('🎁 برای هدیه به ۵ مواد نیاز داری · مواد تو '+matTotal());return;}
+ spendMats(5);prog.npcFriend[npc]=(prog.npcFriend[npc]||0)+15;save();
+ show('🎁 به <b>'+npc+'</b> هدیه دادی · دوستی +۱۵ (حالا '+prog.npcFriend[npc]+')');
+});
+item('🏅 جایزه دوستی شهر',function(){
+ var tiers=[[50,200,0],[150,500,2],[300,1200,5],[600,3000,10]],total=totalFriend();
+ prog.friendTier=prog.friendTier||0;
+ if(prog.friendTier>=tiers.length){show('🏅 همه جایزه‌های دوستی شهر را گرفته‌ای · دوستی کل '+total);return;}
+ var t=tiers[prog.friendTier];
+ if(total<t[0]){show('🏅 جایزه بعدی در دوستی '+t[0]+' · دوستی کل تو '+total);return;}
+ prog.friendTier++;prog.gold+=t[1];prog.power=(prog.power||0)+t[2];save();
+ show('🏅 جایزه دوستی پله '+prog.friendTier+' گرفتی! +'+t[1]+' طلا'+(t[2]?' · قدرت +'+t[2]:''));
+});
+item('💬 وضعیت روابط من',function(){
+ var f=prog.npcFriend||{},lines=NPCS.map(function(n){return n+': '+(f[n]||0);}).join(' · ');
+ show('💬 NPC امروز: <b>'+npcToday()+'</b> · دوستی کل '+totalFriend()+'<br>'+lines);
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
