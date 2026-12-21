@@ -3909,3 +3909,128 @@ btn.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'
 window.ETRANOM_V3615={zoneLevel:zoneLevel,materials:function(){return prog.materials;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+if(typeof prog.materials!=='object'||!prog.materials)prog.materials={};
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:1060;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏰 سیاه‌چال و برج و صندوق';
+toggle.style.cssText='position:fixed;left:10px;bottom:160px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;bottom:212px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+function battle(enemy){var php=120+prog.level*15,turns=0,last=0;
+ while(enemy.hp>0&&php>0&&turns<80){turns++;
+  var crit=Math.random()<0.18;
+  last=Math.round((24+prog.level*4+(prog.power||0)+(prog.companionPower||0))*(0.85+Math.random()*0.4)*(crit?1.7:1));
+  enemy.hp-=last;
+  if(enemy.hp>0)php-=Math.max(1,Math.round(enemy.atk*(0.8+Math.random()*0.4)-prog.level));}
+ return{win:enemy.hp<=0,php:Math.max(0,php),turns:turns,last:last};}
+function reward(xp,gold,mat,cnt){prog.xp+=xp;prog.gold+=gold;if(mat)prog.materials[mat]=(prog.materials[mat]||0)+cnt;levelUp();save();}
+// V3618 dungeon 6 waves
+item('🏰 سیاه‌چال منطقه (۶ موج پشت سر هم)',function(){
+ var wave=prog.dungeonWave||1;if(wave>6)wave=1;
+ var lv=(prog.region-1)*10+Math.min(10,wave*2);
+ var e={name:wave===6?'👑 باس سیاه‌چال':'موج '+wave+' سیاه‌چال',level:lv,
+  hp:Math.round((70+lv*16)*(wave===6?2.6:1+wave*0.12)),atk:Math.round((9+lv*2)*(wave===6?1.35:1))};
+ var r=battle(e);
+ if(r.win){var done=wave===6;prog.dungeonWave=done?1:wave+1;
+  if(done){prog.dungeonClears=(prog.dungeonClears||0)+1;prog.towerKeys=(prog.towerKeys||0)+1;}
+  reward(30+lv*5+(done?200:0),25+lv*3+(done?300:0),done?'قلب باس':'خاکستر خام',done?1:2);
+  show('🏆 <b>'+e.name+'</b> شکست خورد در '+r.turns+' دور · جون باقی‌مانده '+r.php+(done?'<br>🎉 سیاه‌چال کامل شد! +۱ کلید برج · کلیدها: '+prog.towerKeys:'<br>موج بعدی: '+prog.dungeonWave+'/۶'));}
+ else{prog.dungeonWave=1;save();show('💀 در موج '+wave+' شکست خوردی؛ سیاه‌چال از موج ۱ شروع می‌شود. قوی‌تر شو و برگرد.');}
+});
+// V3619 tower 20 floors + key
+item('🗼 برج باستانی (۲۰ طبقه، کلید لازم)',function(){
+ if(!(prog.towerKeys>0)){show('🗼 کلید برج نداری؛ باس سیاه‌چال یا باس منطقه کلید می‌دهد.');return;}
+ var floor=(prog.towerFloor||0)+1;if(floor>20)floor=1;
+ var boss=[4,8,12,16,20].indexOf(floor)>=0;
+ var lv=Math.min(100,(prog.region-1)*10+Math.ceil(floor/2));
+ var e={name:(boss?'👑 باس طبقه ':'نگهبان طبقه ')+floor,level:lv,
+  hp:Math.round((80+lv*17)*(boss?2.8:1)),atk:Math.round((10+lv*2)*(boss?1.4:1))};
+ var r=battle(e);
+ if(r.win){prog.towerKeys--;prog.towerFloor=floor===20?0:floor;
+  reward(40+lv*5+(boss?250:0),35+lv*4+(boss?400:0),boss?'قلب باس':'چرم کمیاب',boss?2:1);
+  show('🗼 <b>'+e.name+'</b> شکست خورد · جون باقی‌مانده '+r.php+'<br>'+(floor===20?'🎉 برج کامل شد!':boss?'✅ چک‌پوینت طبقه '+floor:'طبقه بعدی: '+(floor+1)+'/۲۰')+' · کلید باقی‌مانده: '+prog.towerKeys);}
+ else{prog.towerKeys--;save();show('💀 در طبقه '+floor+' شکست خوردی و کلید مصرف شد.');}
+});
+// V3620 chests
+[['معمولی',0,20,60,'خاکستر خام',2],['کمیاب',100,80,160,'چرم کمیاب',2],['حماسی',300,200,400,'چرم کمیاب',4],['افسانه‌ای',800,500,900,'قلب باس',1],['اسطوره‌ای',2000,1200,2000,'قلب باس',3]].forEach(function(c){
+ item('🎁 صندوق '+c[0]+(c[1]?' ('+c[1]+' طلا)':' (رایگان روزانه)'),function(){
+  if(c[1]===0){var today=new Date().toDateString();
+   if(prog.freeChestDay===today){show('🎁 صندوق رایگان امروز باز شده؛ فردا برگرد.');return;}
+   prog.freeChestDay=today;}
+  else if(prog.gold<c[1]){show('🎁 طلا کم است: '+prog.gold+'/'+c[1]);return;}
+  else prog.gold-=c[1];
+  var gold=Math.round(c[2]+Math.random()*(c[3]-c[2]));
+  prog.chestsOpened=(prog.chestsOpened||0)+1;reward(0,gold,c[4],c[5]);
+  show('🎁 صندوق <b>'+c[0]+'</b> باز شد<br>+'+gold+' طلا · +'+c[5]+' '+c[4]+'<br>صندوق‌های بازشده: '+prog.chestsOpened);
+ });});
+// V3621 hidden place + hidden class quest
+item('🕯️ مکان مخفی منطقه و سوگند خاکستر',function(){
+ if(prog.ashWarden){show('🕯️ کلاس مخفی <b>نگهبان خاکستر</b> فعال است · قدرت مخفی +۱۰');return;}
+ if((prog.dungeonClears||0)<1){show('🕯️ اول سیاه‌چال منطقه را کامل کن تا مکان مخفی باز شود.');return;}
+ prog.ashWarden=true;prog.power=(prog.power||0)+10;save();
+ show('🕯️ مکان مخفی پیدا شد و ماموریت «سوگند خاکستر» کامل شد<br>🔥 کلاس مخفی <b>نگهبان خاکستر</b> باز شد · قدرت +۱۰');
+});
+// V3622 daily missions
+item('📅 ماموریت‌های روزانه',function(){
+ var today=new Date().toDateString();
+ if(prog.dailyMissionDay===today){show('📅 ماموریت‌های امروز انجام شده‌اند؛ فردا برگرد.');return;}
+ prog.dailyMissionDay=today;prog.dailyMissions=(prog.dailyMissions||0)+3;
+ reward(90,150,'خاکستر خام',3);
+ show('📅 ۳ ماموریت روزانه کامل شد<br>+۹۰ XP · +۱۵۰ طلا · +۳ خاکستر خام<br>مجموع ماموریت روزانه: '+prog.dailyMissions);
+});
+// V3623 market listing
+item('🛒 گذاشتن مواد در بازار بازیکن (کارمزد ۵٪)',function(){
+ var total=0;Object.keys(prog.materials).forEach(function(k){total+=prog.materials[k]||0;});
+ if(total<1){show('🛒 ماده‌ای برای فروش نداری؛ از محدوده‌ها و سیاه‌چال مواد بگیر.');return;}
+ var price=total*20,fee=Math.max(1,Math.round(price*0.05));
+ Object.keys(prog.materials).forEach(function(k){prog.materials[k]=0;});
+ prog.marketSales=(prog.marketSales||0)+1;reward(0,price-fee,null,0);
+ show('🛒 '+total+' ماده در بازار فروخته شد<br>قیمت '+price+' · کارمزد '+fee+' · دریافتی '+(price-fee)+' طلا');
+});
+// V3624 PvP arena
+item('⚔️ آرنای PvP (رتبه‌بندی)',function(){
+ prog.pvpRating=prog.pvpRating||1000;
+ var opp=prog.pvpRating+Math.round((Math.random()-0.5)*200);
+ var e={name:'حریف آرنا',level:prog.level,hp:100+prog.level*15,atk:10+prog.level*2};
+ var r=battle(e);
+ var expected=1/(1+Math.pow(10,(opp-prog.pvpRating)/400));
+ var delta=Math.round(32*((r.win?1:0)-expected));
+ prog.pvpRating=Math.max(0,prog.pvpRating+delta);
+ if(r.win){prog.pvpWins=(prog.pvpWins||0)+1;reward(50,80,null,0);}else prog.pvpLosses=(prog.pvpLosses||0)+1;
+ save();
+ show((r.win?'🏆 در آرنا بردی! +۵۰ XP · +۸۰ طلا':'💀 در آرنا باختی')+'<br>رتبه: '+prog.pvpRating+' ('+(delta>=0?'+':'')+delta+') · برد '+(prog.pvpWins||0)+' / باخت '+(prog.pvpLosses||0));
+});
+// V3625 guild contribution
+item('🏰 کمک به انجمن (۱۰۰ طلا)',function(){
+ if(prog.gold<100){show('🏰 طلا کم است: '+prog.gold+'/۱۰۰');return;}
+ prog.gold-=100;prog.guildContrib=(prog.guildContrib||0)+100;
+ prog.guildPower=(prog.guildPower||0)+5;save();
+ show('🏰 به انجمن کمک کردی · مجموع کمک: '+prog.guildContrib+' طلا<br>قدرت انجمن: '+prog.guildPower);
+});
+// V3626 leaderboard + status
+item('🏆 رتبه‌بندی و وضعیت ماجراجویی',function(){
+ show('🏆 <b>وضعیت تو</b><br>سطح '+prog.level+' · طلا '+prog.gold+' · قدرت '+(prog.power||0)+
+ '<br>🏰 سیاه‌چال کامل: '+(prog.dungeonClears||0)+' · موج فعلی: '+(prog.dungeonWave||1)+'/۶'+
+ '<br>🗼 طبقه برج: '+(prog.towerFloor||0)+'/۲۰ · کلید: '+(prog.towerKeys||0)+
+ '<br>🎁 صندوق: '+(prog.chestsOpened||0)+' · ⚔️ رتبه PvP: '+(prog.pvpRating||1000)+
+ '<br>🕯️ نگهبان خاکستر: '+(prog.ashWarden?'فعال':'قفل'));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3618={dungeonWave:function(){return prog.dungeonWave||1;},towerFloor:function(){return prog.towerFloor||0;},pvp:function(){return prog.pvpRating||1000;}};
+})();
+</script>
+
