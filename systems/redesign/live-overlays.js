@@ -5245,6 +5245,66 @@ if(!menu)return;
 var summary=document.createElement('div');summary.className='etr-menu-summary';summary.id='etr-menu-summary';
 var search=document.getElementById('etr-pro-search');
 if(search&&search.nextSibling)menu.insertBefore(summary,search.nextSibling);else menu.prepend(summary);
+
+function drawSettlement(name,t,playerEnt){
+ /* Settlements are outdoor partitioned isometric areas on the same 30x
+    world (not a room): overview plate, three named quarters, real-size
+    photo buildings vs the avatar, Y-sorted NPCs. Walk south to leave. */
+ var meta={
+  grainfield:{fa:'آبادی کشتزار',tint:'#3a3a2e',q:['مزارع گندم','آسیاب و نانوایی','خانه‌های کشتزار'],
+   b:[[.20,.40,'آسیاب امید'],[.80,.40,'نانوایی طلا'],[.20,.72,'انبار غله'],[.80,.72,'دامداری'],[.50,.30,'خانه کدخدا وارو'],[.50,.82,'باغ گیاه وسا']],
+   n:[['امید','ranger_1',.24,.48],['طلا','priest_1',.76,.48],['وارو','paladin_2',.50,.40],['وسا','shaman_1',.54,.76]]},
+  rootwood:{fa:'آبادی ریشه‌چوب',tint:'#26332a',q:['جنگل ریشه‌چوب','اره‌کشی و نجاری','کلبه شکارچیان'],
+   b:[[.20,.40,'اره‌کشی داران'],[.80,.40,'نجاری نیما'],[.20,.72,'کلبه شکار سورین'],[.80,.72,'کلبه گیاه‌شناس'],[.50,.30,'کندوهای عسل']],
+   n:[['داران','monk_1',.24,.48],['نیما','gunner_3',.76,.48],['سورین','ranger_4',.24,.78]]},
+  ironhollow:{fa:'آبادی سنگ‌آهن',tint:'#332e38',q:['معدن سنگ‌آهن','ذوب و آهنگری','خانه معدنچیان'],
+   b:[[.20,.40,'معدن کاوه'],[.80,.40,'ذوب روها'],[.20,.72,'گاری‌سازی'],[.80,.72,'تالار معدنچیان'],[.50,.30,'سنگ‌تراشی بوران']],
+   n:[['کاوه','monk_3',.24,.48],['روها','shaman_3',.76,.48],['بوران','paladin_4',.54,.40]]}
+ }[name]||{fa:name,tint:'#2e2a3a',q:[],b:[],n:[]};
+ ctx.fillStyle=meta.tint;ctx.fillRect(0,0,WW,WH);
+ var plate=A[name];
+ if(ok(plate)){try{ctx.filter='brightness(1.30) saturate(1.14) contrast(1.04)';}catch(e){}
+  ctx.drawImage(plate,0,0,WW,WH);try{ctx.filter='none';}catch(e){}}
+ /* three quarters: tint, dashed border, name plate */
+ [[0,0,.5,.62,'rgba(95,158,106,.13)'],[.5,0,1,.62,'rgba(212,175,55,.12)'],[0,.62,1,1,'rgba(124,58,237,.12)']].forEach(function(q,qi){
+  var x=q[0]*WW,y=q[1]*WH,w=(q[2]-q[0])*WW,h=(q[3]-q[1])*WH;
+  ctx.globalAlpha=ok(plate)?.35:1;ctx.fillStyle=q[4];ctx.fillRect(x,y,w,h);ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(212,175,55,.5)';ctx.lineWidth=7;ctx.setLineDash([46,30]);
+  ctx.strokeRect(x+8,y+8,w-16,h-16);ctx.setLineDash([]);
+  var lx=x+w/2,ly=y+86;
+  if(meta.q[qi]&&inView(lx,ly)){ctx.fillStyle='rgba(18,12,30,.82)';
+   ctx.beginPath();ctx.roundRect(lx-430,ly-52,860,88,44);ctx.fill();
+   ctx.strokeStyle='rgba(212,175,55,.75)';ctx.lineWidth=4;ctx.stroke();
+   label(meta.q[qi],lx,ly+14,'#ffe9a8',46);}});
+ isoTiles();
+ /* stone cross roads + central well plaza */
+ ctx.fillStyle='rgba(96,82,86,.55)';
+ ctx.fillRect(WW/2-265,0,530,WH);ctx.fillRect(0,WH*.55-220,WW,440);
+ ctx.beginPath();ctx.ellipse(WW/2,WH*.55,760,500,0,0,7);ctx.fill();
+ groundDetail(t,false);
+ var ents=[];function ent(y,fn){ents.push({y:y,fn:fn});}
+ meta.b.forEach(function(b,i){
+  var im=i%2?A[name+'_b']:A[name];
+  ent(wy(b[1]),function(){building(im,wx(b[0]),wy(b[1]),1080,b[2]);});});
+ meta.n.forEach(function(n,i){
+  if(!n[4])n.push(img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'));
+  var ph=(t/2600+i*.41)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
+  var nx=wx(n[2])+(leg-.5)*420,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*46;
+  ent(ny,function(){person(n[4],nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,212,n[0],'#fff',0,ph>=1);});});
+ [[.36,.50],[.64,.50],[.36,.66],[.64,.66],[.50,.22]].forEach(function(q){
+  ent(wy(q[1]),function(){lamp(wx(q[0]),wy(q[1]),t);});});
+ for(var i=0;i<70;i++)(function(i){
+  var tx3=240+hash(i+4100)*(WW-480),ty3=420+hash(i+4200)*(WH-760);
+  if(Math.abs(tx3-WW/2)<380||Math.abs(ty3-WH*.55)<340||!inView(tx3,ty3))return;
+  ent(ty3,function(){tree(tx3,ty3,3.6+hash(i+4300)*1.4,t);});})(i);
+ ent(wy(.92),function(){var x=wx(.50),y=wy(.92),r=140+Math.sin(t/380)*18;
+  ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;
+  ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
+  label('⬇ جنوب: شهر خاکستر',x,y+122,'#ffe9a8',44);});
+ if(playerEnt)ents.push(playerEnt);
+ sortDraw(ents);
+ label(meta.fa+' · جنوب برگشت به شهر خاکستر',WW/2,210,'#ffe9a8',54);
+}
 function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
 function refreshSummary(){var p=prog();summary.innerHTML='🧙 <b>'+(p.name||'ماجراجو')+'</b> · سطح '+(p.level||1)+' از ۱۰۰<br>💰 '+(p.gold||0)+' طلا · 🏆 '+(p.wins||0)+' پیروزی · 🐉 '+(p.bossKills||0)+' باس‌کشی';}
 refreshSummary();
@@ -5885,7 +5945,7 @@ var interiors={smith:'blacksmith-interior-bram',inn:'inn-interior-ella',alchemy:
 Object.keys(interiors).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/interiors/'+interiors[k]+'.webp');});
 var extraIn={guild:'guild-interior-topdown-toren',clinic:'clinic-interior-topdown-nara',enchanter:'enchanter-interior-topdown-amon',shrine:'shrine-interior-topdown-sena',stable:'stable-interior-topdown-mira',guard:'guardhouse-interior-topdown-arden',market:'market-interior-topdown-ren',pvp:'pvp-interior-topdown'};
 Object.keys(extraIn).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/video-style/'+extraIn[k]+'.webp');});
-['grainfield','rootwood','ironhollow'].forEach(function(k){A[k]=img('./assets/redesign/settlements/'+k+'-overview.webp');});
+['grainfield','rootwood','ironhollow'].forEach(function(k){A[k]=img('./assets/redesign/settlements/'+k+'-overview.webp');A[k+'_b']=img('./assets/redesign/settlements/'+k+'-remaining-buildings.webp');});
 var npcDefs=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_4',.50,.72],['آمون','summoner_3',.32,.66],['سنا','paladin_3',.68,.66],['میرا','ranger_2',.22,.80],['آردن','paladin_1',.50,.36],['رن','assassin_1',.78,.80]];
 npcDefs.forEach(function(n){n.push(img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'));});
 var monDefs=[['گرگ وحشی','assassin_2',.24,.58],['مرد مرده','summoner_3',.48,.66],['جادوگر مرده','shaman_4',.66,.58]];
@@ -6430,6 +6490,7 @@ function draw(t){
  var playerEnt={y:ty2,fn:drawAvatar};
  try{
   if(p.inside==='region')drawRegion(t,playerEnt);
+  else if(p.inside==='grainfield'||p.inside==='rootwood'||p.inside==='ironhollow')drawSettlement(p.inside,t,playerEnt);
   else if(p.inside)drawInside(p.inside,t,playerEnt);
   else drawCity(t,playerEnt);
  }catch(err){
