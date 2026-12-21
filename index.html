@@ -3366,3 +3366,75 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V2951={crafted:function(){return prog.crafted||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1048;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='💎 جواهر، استعداد، پست';
+toggle.style.cssText='position:fixed;left:10px;bottom:150px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;bottom:202px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+// V2981-V3010 gem socket + enchant
+btn('💎 جواهرنشانی سلاح (۱ جواهر = +۴ قدرت)',function(){
+  if((prog.gems||0)<1){show('💎 جواهر نداری؛ از باس‌ها و ایونت‌ها جواهر بگیر.');return;}
+  if((prog.sockets||0)>=5){show('💎 همه ۵ خانه جواهر پر است.');return;}
+  prog.gems--;prog.sockets=(prog.sockets||0)+1;prog.power=(prog.power||0)+4;save();
+  show('💎 جواهر نشانده شد · خانه '+(prog.sockets)+'/۵ · قدرت +۴<br>جواهر مانده: '+prog.gems);
+});
+btn('✨ افسون سلاح (مواد و طلا، هر سطح +۳ قدرت)',function(){
+  var lv=prog.enchantLevel||0;if(lv>=10){show('✨ افسون به سقف ۱۰ رسیده.');return;}
+  var cm=2+lv,cg=50+lv*40;
+  if((prog.materials||0)<cm||(prog.gold||0)<cg){show('✨ لازم: '+cm+' مواد + '+cg+' طلا<br>داری: '+(prog.materials||0)+' مواد · '+(prog.gold||0)+' طلا');return;}
+  prog.materials-=cm;prog.gold-=cg;prog.enchantLevel=lv+1;prog.power=(prog.power||0)+3;save();
+  show('✨ افسون سطح '+(lv+1)+'/۱۰ شد · قدرت +۳');
+});
+// V3011-V3040 mailbox + gift
+btn('📬 گرفتن پست روزانه',function(){
+  var today=new Date().toDateString();
+  if(prog.mailDay===today){show('📬 پست امروز را گرفته‌ای؛ فردا دوباره بیا.');return;}
+  prog.mailDay=today;prog.mailStreak=(prog.mailStreak||0)+1;
+  var g=50+prog.mailStreak*10,m=1+(prog.mailStreak%3);
+  prog.gold=(prog.gold||0)+g;prog.materials=(prog.materials||0)+m;save();
+  show('📬 پست روز '+prog.mailStreak+' رسید: +'+g+' طلا · +'+m+' مواد');
+});
+btn('🎁 فرستادن هدیه به دوست (۱۰۰ طلا)',function(){
+  if((prog.gold||0)<100){show('💰 طلا کم است: '+(prog.gold||0)+'/۱۰۰');return;}
+  prog.gold-=100;prog.friendPoints=(prog.friendPoints||0)+10;save();
+  show('🎁 هدیه فرستاده شد · امتیاز دوستی +۱۰ (کل: '+prog.friendPoints+')');
+});
+// V3041-V3070 talents + title
+function talentBtn(label,key,desc,apply){
+  btn(label,function(){
+    var spent=(prog.talentPower||0)+(prog.talentDefense||0)+(prog.talentHp||0);
+    var pts=Math.max(0,(prog.level||1)-1-spent);
+    if(pts<1){show('🌿 امتیاز استعداد نداری؛ هر سطح ۱ امتیاز می‌گیری. سطح تو: '+(prog.level||1));return;}
+    prog[key]=(prog[key]||0)+1;apply();save();
+    show('🌿 استعداد '+desc+' گرفته شد · امتیاز مانده: '+(pts-1));
+  });
+}
+talentBtn('🌿 استعداد قدرت (+۲ قدرت)','talentPower','قدرت',function(){prog.power=(prog.power||0)+2;});
+talentBtn('🌿 استعداد دفاع (+۲ دفاع)','talentDefense','دفاع',function(){prog.defense=(prog.defense||0)+2;});
+talentBtn('🌿 استعداد جان (+۱۵ جان بیشینه)','talentHp','جان',function(){prog.maxHp=(prog.maxHp||100)+15;prog.hp=(prog.hp||0)+15;});
+btn('🏅 لقب من و پاداشش',function(){
+  var w=prog.wins||0,b=prog.bossKills||0,name='تازه‌وارد',pw=0;
+  if(b>=10){name='باس‌کش خاکستر';pw=12;}else if(b>=3){name='شکارچی باس';pw=7;}
+  else if(w>=50){name='قهرمان شهر خاکستر';pw=5;}else if(w>=10){name='ماجراجوی خاکستر';pw=2;}
+  if(prog.titleName!==name){prog.power=(prog.power||0)- (prog.titlePower||0)+pw;prog.titleName=name;prog.titlePower=pw;save();}
+  show('🏅 لقب: <b>'+name+'</b> · قدرت +'+pw+'<br>پیروزی: '+w+' · باس‌کشی: '+b);
+});
+btn('📊 وضعیت جواهر و استعداد',function(){
+  var spent=(prog.talentPower||0)+(prog.talentDefense||0)+(prog.talentHp||0);
+  show('💎 خانه جواهر: '+(prog.sockets||0)+'/۵ · جواهر: '+(prog.gems||0)+'<br>✨ افسون: '+(prog.enchantLevel||0)+'/۱۰ · 🌿 استعداد خرج‌شده: '+spent+'<br>🏅 لقب: '+(prog.titleName||'تازه‌وارد')+' · 📬 پست پیاپی: '+(prog.mailStreak||0));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V2981={sockets:function(){return prog.sockets||0;},enchant:function(){return prog.enchantLevel||0;},title:function(){return prog.titleName||'تازه‌وارد';}};
+})();
+</script>
