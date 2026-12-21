@@ -3095,3 +3095,36 @@ on('etr2701-title',function(){var t=prog.arenaWins>=10?'قهرمان آرنا':p
 window.ETRANOM_V2701={state:st};
 })();
 </script>
+<script>
+/* ETRANOM V2731-V2760 real home/farm/mount/gem/upgrade/blackmarket */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+prog.gold=prog.gold||0;prog.houseLevel=prog.houseLevel||0;prog.crops=prog.crops||0;prog.mountLevel=prog.mountLevel||0;prog.gems=prog.gems||0;prog.gearLevel=prog.gearLevel||0;prog.power=prog.power||0;prog.stamina=prog.stamina==null?62:prog.stamina;
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:500px;transform:translateX(-50%);z-index:1025;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #5cc87a;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},6000);}
+function st(){return '💰 '+prog.gold+' · 🏠 خانه سطح '+prog.houseLevel+' · 🌾 محصول '+prog.crops+' · 🐴 مرکب سطح '+prog.mountLevel+' · 💎 جواهر '+prog.gems+' · ⚔ قدرت '+prog.power;}
+var toggle=document.createElement('button');toggle.textContent='🏠 خانه و مزرعه';
+toggle.style.cssText='position:fixed;left:10px;top:240px;z-index:1020;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5cc87a;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:290px;z-index:1020;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5cc87a;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2731-house','🏠 خرید/ارتقای خانه')+btn('etr2731-plant','🌱 کاشت محصول (-۶ استقامت)')+btn('etr2731-harvest','🌾 برداشت محصول')+btn('etr2731-mount','🐴 خرید/آموزش مرکب')+btn('etr2731-gem','💎 خرید جواهر (۱۵۰ طلا)')+btn('etr2731-socket','🔮 نشاندن جواهر در تجهیزات')+btn('etr2731-upgrade','⚒ ارتقای تجهیزات')+btn('etr2731-black','🌑 بازار سیاه روزانه')+btn('etr2731-rent','🏠 اجاره خانه روزانه');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';show(st());};
+function on(id,f){document.getElementById(id).onclick=f;}
+on('etr2731-house',function(){var cost=300+prog.houseLevel*250;if(prog.gold<cost){show('💰 خانه سطح بعد '+cost+' طلا می‌خواهد.<br>'+st());return;}prog.gold-=cost;prog.houseLevel+=1;save();show('🏠 خانه سطح '+prog.houseLevel+' شد.<br>'+st());});
+on('etr2731-plant',function(){if(prog.stamina<6){show('⚡ استقامت کمه.');return;}prog.stamina-=6;prog.cropReady=Date.now()+45000;save();show('🌱 کاشتی؛ ۴۵ ثانیه دیگر برداشت کن.<br>'+st());});
+on('etr2731-harvest',function(){if(!prog.cropReady){show('🌱 چیزی نکاشته‌ای.');return;}if(Date.now()<prog.cropReady){show('⏳ محصول هنوز نرسیده؛ '+Math.ceil((prog.cropReady-Date.now())/1000)+' ثانیه.');return;}prog.cropReady=0;prog.crops+=3;prog.gold+=60;save();show('🌾 برداشت: +۳ محصول +۶۰ طلا.<br>'+st());});
+on('etr2731-mount',function(){var cost=200+prog.mountLevel*150;if(prog.gold<cost){show('💰 مرکب '+cost+' طلا می‌خواهد.<br>'+st());return;}prog.gold-=cost;prog.mountLevel+=1;prog.power+=2;save();show('🐴 مرکب سطح '+prog.mountLevel+' · سرعت و قدرت بیشتر.<br>'+st());});
+on('etr2731-gem',function(){if(prog.gold<150){show('💰 ۱۵۰ طلا لازم است.');return;}prog.gold-=150;prog.gems+=1;save();show('💎 یک جواهر خریدی.<br>'+st());});
+on('etr2731-socket',function(){if(prog.gems<1){show('💎 جواهر نداری.');return;}prog.gems-=1;prog.power+=8;save();show('🔮 جواهر نشست؛ قدرت +۸.<br>'+st());});
+on('etr2731-upgrade',function(){var cost=100+prog.gearLevel*80;if(prog.gold<cost||(prog.ore||0)<2){show('⚒ ارتقا '+cost+' طلا و ۲ سنگ می‌خواهد.<br>'+st());return;}prog.gold-=cost;prog.ore-=2;prog.gearLevel+=1;prog.power+=6;save();show('⚒ تجهیزات سطح '+prog.gearLevel+' · قدرت +۶.<br>'+st());});
+on('etr2731-black',function(){var day=new Date().toISOString().slice(0,10);if(prog.blackDay===day){show('🌑 بازار سیاه امروز بسته شد.');return;}if(prog.gold<120){show('💰 ۱۲۰ طلا لازم است.');return;}prog.blackDay=day;prog.gold-=120;prog.gems+=1;prog.xp=(prog.xp||0)+25;save();show('🌑 از بازار سیاه: +۱ جواهر +۲۵ تجربه.<br>'+st());});
+on('etr2731-rent',function(){var day=new Date().toISOString().slice(0,10);if(prog.houseLevel<1){show('🏠 اول خانه بخر.');return;}if(prog.rentDay===day){show('🏠 اجاره امروز را گرفته‌ای.');return;}prog.rentDay=day;var rent=prog.houseLevel*40;prog.gold+=rent;save();show('🏠 اجاره خانه: +'+rent+' طلا.<br>'+st());});
+window.ETRANOM_V2731={state:st};
+})();
+</script>
