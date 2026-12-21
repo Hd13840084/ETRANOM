@@ -2033,3 +2033,56 @@ document.getElementById('etr3-secret-btn').onclick=function(){
 window.ETRANOM_V2391={rating:function(){return prog.pvpRating||1000;},hiddenClass:function(){return prog.hiddenClass||null;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1014;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;right:10px;top:104px;z-index:1010;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+bar.innerHTML=btn('etr4-raid-btn','🐉 رید گروهی','#dc2645')+btn('etr4-wboss-btn','🌋 باس جهانی','#c9a45c')+btn('etr4-comp-btn','🐺 همراه','#5cc8d7')+btn('etr4-house-btn','🏠 خانه','#8b5cf6')+btn('etr4-prof-btn','⚒ حرفه','#5cc87a');
+document.body.appendChild(bar);
+function dmg(atk,def){return Math.max(1,Math.round(atk*100/(100+def)));}
+/* V2396 raid: party of 5 simulated with unified stats, real rewards */
+document.getElementById('etr4-raid-btn').onclick=function(){
+ var lvl=prog.level||1,bossHp=3000+lvl*300,bossDef=20+lvl*3,partyDps=0;
+ for(var i=0;i<5;i++)partyDps+=dmg(30+lvl*6+i*4+(prog.weaponLevel||0)*4,bossDef);
+ var turns=Math.ceil(bossHp/partyDps),partyHp=5*(200+lvl*20),taken=turns*dmg(40+lvl*5,10+lvl*2);
+ var win=partyHp>taken;
+ if(win){prog.raidWins=(prog.raidWins||0)+1;prog.gold=(prog.gold||0)+120;prog.xp=(prog.xp||0)+80;save();}
+ show('🐉 <b>رید گروهی ۵ نفره</b><br>جان باس: '+bossHp+' · آسیب گروه در هر نوبت: '+partyDps+'<br>نوبت‌ها: '+turns+' · آسیب دریافتی گروه: '+taken+'/'+partyHp+'<br>'+(win?'🏆 رید پاکسازی شد! +۱۲۰ طلا +۸۰ تجربه · ریدهای برده: '+prog.raidWins:'💀 گروه شکست خورد؛ سطح و سلاحت را بالا ببر.'));};
+/* V2397 world boss contribution share */
+document.getElementById('etr4-wboss-btn').onclick=function(){
+ var lvl=prog.level||1,hit=dmg(30+lvl*6+(prog.weaponLevel||0)*4,30+lvl*2)*10;
+ prog.worldBossDamage=(prog.worldBossDamage||0)+hit;
+ var total=50000,share=Math.min(100,Math.round(prog.worldBossDamage/total*100));
+ var reward=share>=10?200:share>=5?100:share>=1?40:10;
+ prog.gold=(prog.gold||0)+reward;save();
+ show('🌋 <b>باس جهانی: اژدهای خاکستر</b><br>ضربه تو: '+hit+' · مجموع آسیب تو: '+prog.worldBossDamage+'<br>سهم تو: '+share+'٪ · پاداش سهم: +'+reward+' طلا<br>طلا: '+prog.gold);};
+/* V2398 companion training with herbs */
+document.getElementById('etr4-comp-btn').onclick=function(){
+ prog.companion=prog.companion||'گرگ خاکستر';prog.companionLevel=prog.companionLevel||1;
+ if((prog.herbs||0)>=3){prog.herbs-=3;prog.companionLevel++;save();
+  show('🐺 '+prog.companion+' با ۳ گیاه تمرین کرد و سطحش شد '+prog.companionLevel+'<br>آسیب همراه در نبرد: '+(10+prog.companionLevel*5)+' · گیاه باقی‌مانده: '+prog.herbs);return;}
+ show('🐺 <b>'+prog.companion+'</b> سطح '+prog.companionLevel+' · آسیب نبرد: '+(10+prog.companionLevel*5)+'<br>۳ گیاه جمع کن تا تمرینش بدهی. گیاه تو: '+(prog.herbs||0));};
+/* V2399 housing upgrade with gold */
+document.getElementById('etr4-house-btn').onclick=function(){
+ prog.houseLevel=prog.houseLevel||0;var cost=100+prog.houseLevel*150;
+ if((prog.gold||0)>=cost&&prog.houseLevel<5){prog.gold-=cost;prog.houseLevel++;save();
+  show('🏠 خانه‌ات ارتقا یافت به سطح '+prog.houseLevel+'<br>هزینه: '+cost+' طلا · استراحت: +'+(prog.houseLevel*10)+'٪ بازیابی<br>طلا: '+prog.gold);return;}
+ show('🏠 <b>خانه بازیکن</b> سطح '+prog.houseLevel+'/۵<br>'+(prog.houseLevel>=5?'خانه کامل است!':'ارتقای بعدی: '+cost+' طلا · طلای تو: '+(prog.gold||0)));};
+/* V2400 profession crafting potion from herbs */
+document.getElementById('etr4-prof-btn').onclick=function(){
+ prog.professionLevel=prog.professionLevel||1;
+ if((prog.herbs||0)>=2){prog.herbs-=2;prog.potions=(prog.potions||0)+1;prog.professionXp=(prog.professionXp||0)+25;
+  if(prog.professionXp>=100){prog.professionXp-=100;prog.professionLevel++;}
+  save();show('⚒ با ۲ گیاه یک معجون ساختی!<br>معجون‌ها: '+prog.potions+' · سطح کیمیاگری: '+prog.professionLevel+' ('+prog.professionXp+'/۱۰۰)');return;}
+ show('⚒ <b>حرفه کیمیاگری</b> سطح '+prog.professionLevel+'<br>۲ گیاه لازم است تا معجون بسازی. گیاه تو: '+(prog.herbs||0));};
+window.ETRANOM_V2396={raidWins:function(){return prog.raidWins||0;},houseLevel:function(){return prog.houseLevel||0;}};
+})();
+</script>
