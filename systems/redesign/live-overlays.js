@@ -6324,8 +6324,19 @@ function drawCity(t,playerEnt){
    ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
    ctx.strokeStyle='rgba(139,92,246,.75)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+44,(r+44)*.34,0,0,7);ctx.stroke();
    label(d[2],x,y+122,'#ffe9a8',44);});});
+ /* District gateway arches at the road crossings between the five
+    partitioned sections: real generated gate art at real scale vs the
+    avatar (~3.2x avatar height), Y-sorted so the player walks behind
+    the arch entering a section and in front of it leaving. No travel
+    button: sections are entered only by walking the avenue. */
+ [[.34,.55,'دروازه بخش خدمات و حرفه‌ها'],[.66,.55,'دروازه بخش تجاری'],
+  [.50,.78,'دروازه بخش مسکونی آرام']].forEach(function(g){
+  ent(wy(g[1]),function(){building(A.gate,wx(g[0]),wy(g[1]),980,g[2]);});});
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
+ /* Overhead layer: animated ash-purple/gold banner strings across the
+    main avenue, drawn above buildings and avatar for real RPG depth. */
+ overheadBanners(t);
  /* video declutter: district plates removed; door rings + building labels remain */
 }
 function drawRegion(t,playerEnt){
