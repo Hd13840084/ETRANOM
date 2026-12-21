@@ -175,6 +175,10 @@ export const REDESIGN_ASSETS_V2213 = Object.freeze([
   Object.freeze({ id: "live-interior", file: "assets/redesign/live/live-interior.webp", category: "live", labelFa: "live interior" }),
   Object.freeze({ id: "live-area-transition", file: "assets/redesign/live/live-area-transition.webp", category: "live", labelFa: "live area transition" }),
   Object.freeze({ id: "live-battle-entry", file: "assets/redesign/live/live-battle-entry.webp", category: "live", labelFa: "live battle entry" }),
+  Object.freeze({ id: "online-multiplayer", file: "assets/redesign/online/online-multiplayer.webp", category: "online", labelFa: "online multiplayer" }),
+  Object.freeze({ id: "online-animation", file: "assets/redesign/online/online-animation.webp", category: "online", labelFa: "online animation" }),
+  Object.freeze({ id: "online-music-sound", file: "assets/redesign/online/online-music-sound.webp", category: "online", labelFa: "online music sound" }),
+  Object.freeze({ id: "online-publishing", file: "assets/redesign/online/online-publishing.webp", category: "online", labelFa: "online publishing" }),
 ]);
 
 export function getRedesignAssetV2213(id) {
@@ -187,6 +191,6 @@ export function auditRedesignAssetsV2213() {
   const badPaths = REDESIGN_ASSETS_V2213.filter((a) => !a.file.startsWith('assets/redesign/'));
   const categories = {};
   for (const a of REDESIGN_ASSETS_V2213) categories[a.category] = (categories[a.category] || 0) + 1;
-  const ok = REDESIGN_ASSETS_V2213.length === 173 && duplicates.length === 0 && badPaths.length === 0;
+  const ok = REDESIGN_ASSETS_V2213.length === 177 && duplicates.length === 0 && badPaths.length === 0;
   return Object.freeze({ ok, total: REDESIGN_ASSETS_V2213.length, categories: Object.freeze(categories), duplicates: Object.freeze(duplicates), badPaths: Object.freeze(badPaths.map((a) => a.file)) });
 }
