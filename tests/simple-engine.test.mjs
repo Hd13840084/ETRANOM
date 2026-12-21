@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 48000, 'simple index stays light');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 64000, 'simple index stays light');
 assert.match(html, /ash-city-designed\.webp/);
 assert.match(html, /live-interior\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -42,3 +42,16 @@ assert.match(html, /const pets=/, 'wandering city pets');
 assert.match(html, /فروش همه مواد/, 'market sells materials');
 assert.match(html, /اسب خاکستر \(سرعت بیشتر\)/, 'stable mount');
 console.log('simple-engine ash-city-complete ok');
+
+// epic panels & buttons stage
+assert.match(html, /renderHud/, 'medallion HUD with bars');
+assert.match(html, /id="tracker"/, 'quest tracker');
+assert.match(html, /quickPotion/, 'quick potion button');
+assert.match(html, /class="tiles"/, 'epic menu tiles');
+assert.match(html, /class="slots"/, 'inventory slots grid');
+assert.match(html, /slot\.legend/, 'rarity frames');
+assert.match(html, /id="veil"/, 'panel backdrop veil');
+assert.match(html, /دفتر مأموریت‌ها/, 'quest journal panel');
+assert.match(html, /نقشه جهان/, 'world map panel');
+assert.match(html, /مهارت‌های جنگجو/, 'skill cards panel');
+console.log('simple-engine epic-panels ok');

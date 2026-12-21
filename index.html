@@ -3,17 +3,65 @@
 <title>ETRANOM</title><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-.hud{position:fixed;z-index:5}.pill{background:linear-gradient(#ffd76a,#e8a91c);color:#3a2400;border:0;border-radius:999px;padding:14px 26px;font:800 17px Tahoma;box-shadow:0 4px 18px #0008;cursor:pointer}
-#act{left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom))}
+.hud{position:fixed;z-index:5}
+.pill{position:relative;overflow:hidden;background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2px solid #fff2c4;border-radius:999px;padding:14px 28px;font:900 17px Tahoma;box-shadow:0 6px 22px #000a,0 0 18px #ffb52e55,inset 0 2px 0 #fff9;cursor:pointer}
+.pill:after{content:'';position:absolute;top:0;bottom:0;width:38%;left:-45%;background:linear-gradient(100deg,transparent,#ffffff90,transparent);animation:shine 2.8s infinite}
+@keyframes shine{55%,100%{left:115%}}
+.pill:active{transform:translateX(-50%) scale(.96)}
+#act{left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));animation:actGlow 1.9s ease-in-out infinite;max-width:92vw;white-space:nowrap}
+@keyframes actGlow{50%{box-shadow:0 6px 26px #000a,0 0 34px #ffb52eaa,inset 0 2px 0 #fff9}}
 #top{top:calc(10px + env(safe-area-inset-top));right:10px;display:flex;gap:8px}
-#top button{background:#241638dd;color:#fff;border:2px solid #8b6fd8;border-radius:14px;padding:10px 14px;font:700 15px Tahoma;cursor:pointer}
-#stat{top:calc(10px + env(safe-area-inset-top));left:10px;background:#241638cc;border:2px solid #8b6fd8;border-radius:14px;padding:8px 12px;font-weight:700}
-#joy{left:18px;bottom:calc(70px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff55;touch-action:none}
-#knob{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:#ffffffaa}
-#panel{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,460px);max-height:84vh;overflow:auto;background:#241638f2;border:3px solid #c9a227;border-radius:20px;padding:18px;display:none}
-#panel h2{margin:0 0 10px;color:#ffd76a}.row{display:flex;justify-content:space-between;align-items:center;background:#ffffff14;border-radius:12px;padding:10px 12px;margin:8px 0}
-.row button{background:linear-gradient(#ffd76a,#e8a91c);border:0;border-radius:999px;padding:8px 16px;font:800 14px Tahoma;cursor:pointer}
-#toast{left:50%;transform:translateX(-50%);top:70px;background:#000a;border-radius:999px;padding:8px 18px;display:none;font-weight:700}
+#top button{width:58px;padding:7px 2px 5px;background:linear-gradient(165deg,#3a2163e8,#1b0f33f0);color:#ffe9a8;border:2px solid #c9a227;border-radius:16px;font:800 11px Tahoma;cursor:pointer;box-shadow:0 5px 16px #0009,inset 0 0 0 2px #8b6fd866}
+#top button span{display:block;font-size:21px;line-height:1.15}
+#top button:active{transform:scale(.93);border-color:#ffd76a}
+#stat{top:calc(10px + env(safe-area-inset-top));left:10px;display:flex;gap:9px;align-items:center;background:linear-gradient(160deg,#2b1748e6,#170d2bee);border:2px solid #c9a227;border-radius:18px;padding:7px 12px 7px 8px;box-shadow:0 6px 20px #000a,inset 0 0 0 2px #8b6fd855;min-width:196px}
+#stat .face{width:52px;height:52px;border-radius:50%;border:3px solid #ffd76a;background:radial-gradient(circle at 50% 30%,#5a3a8f,#241638);object-fit:cover;object-position:top;box-shadow:0 0 14px #ffb52e66}
+#stat b{color:#ffe9a8}#lvb{background:linear-gradient(#ffd76a,#e8a91c);color:#3a2400;border-radius:99px;padding:1px 8px;font-size:12px}
+.mbar{height:9px;background:#000a;border:1px solid #ffffff33;border-radius:99px;overflow:hidden;margin-top:4px;width:128px}
+.mbar i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.mhp i{background:linear-gradient(90deg,#ff3b57,#ff8a5c)}.mmp i{background:linear-gradient(90deg,#2477ff,#54c8ff)}.mxp i{background:linear-gradient(90deg,#b06bff,#ffd76a)}
+#tracker{top:calc(178px + env(safe-area-inset-top));left:10px;width:184px;background:linear-gradient(160deg,#241638d9,#170d2bd9);border:1.5px solid #c9a227;border-radius:14px;padding:8px 11px;font-size:13px;line-height:1.75;display:none;box-shadow:0 5px 16px #0009}
+#tracker b{color:#ffd76a}
+#joy{left:18px;bottom:calc(74px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#ffffff14 55%,#8b6fd833);border:2px solid #c9a22788;box-shadow:inset 0 0 0 7px #ffffff10,0 6px 18px #0008;touch-action:none}
+#knob{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#cbb8ff 55%,#7b5cc9);border:2px solid #ffd76a;box-shadow:0 4px 12px #0009}
+#quick{right:16px;bottom:calc(104px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#7b1e3a,#2b0f22);border:2.5px solid #ffd76a;font-size:27px;cursor:pointer;box-shadow:0 6px 18px #000a,0 0 16px #ff3b5755}
+#quick:active{transform:scale(.92)}
+#quick em{position:absolute;top:-4px;left:-4px;background:linear-gradient(#ffd76a,#e8a91c);color:#3a2400;font:900 13px Tahoma;border-radius:99px;padding:1px 8px;border:1.5px solid #fff2c4}
+#veil{position:fixed;inset:0;z-index:8;background:rgba(10,4,24,.62);backdrop-filter:blur(3px);display:none}
+#panel{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,500px);max-height:86vh;overflow:auto;background:radial-gradient(120% 60% at 50% 0,#3a2163f5,#1b0f33f8),#241638;border:3px solid #c9a227;outline:2px solid #8b6fd8;outline-offset:-9px;border-radius:24px;padding:20px 20px 18px;display:none;box-shadow:0 24px 60px #000d,0 0 44px #8b6fd855;animation:pop .28s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:translate(-50%,-46%) scale(.9);opacity:0}}
+#panel::-webkit-scrollbar{width:6px}#panel::-webkit-scrollbar-thumb{background:#c9a227;border-radius:99px}
+.phead{display:flex;align-items:center;gap:11px;border-bottom:2px solid #c9a22766;padding-bottom:11px;margin-bottom:13px}
+.phead .ic{width:52px;height:52px;flex:none;display:grid;place-items:center;font-size:27px;border-radius:16px;background:radial-gradient(circle at 40% 30%,#5a3a8f,#241638);border:2px solid #ffd76a;box-shadow:0 0 16px #ffb52e55}
+.phead h2{margin:0;color:#ffd76a;font-size:22px;text-shadow:0 2px 10px #ffb52e55}
+.phead small{color:#cbb8ff}
+.px{margin-right:auto;width:40px;height:40px;flex:none;border-radius:50%;background:linear-gradient(#7b1e3a,#4a1024);color:#ffe9a8;border:2px solid #c9a227;font:900 17px Tahoma;cursor:pointer}
+.px:active{transform:scale(.9)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(160deg,#ffffff17,#ffffff08);border:1.5px solid #8b6fd866;border-radius:15px;padding:11px 13px;margin:9px 0;line-height:1.8}
+.row button{background:linear-gradient(#ffe9a8,#e8a91c);color:#3a2400;border:1.5px solid #fff2c4;border-radius:999px;padding:9px 18px;font:900 14px Tahoma;cursor:pointer;box-shadow:0 4px 12px #0008;flex:none}
+.row button:active{transform:scale(.94)}
+.price{color:#ffd76a;font-weight:900;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.tile{background:linear-gradient(165deg,#3a2163,#1b0f33);border:2px solid #8b6fd8;border-radius:18px;padding:16px 4px 12px;color:#ffe9a8;font:800 14px Tahoma;cursor:pointer;box-shadow:inset 0 0 0 2px #c9a22733}
+.tile span{display:block;font-size:32px;margin-bottom:5px;filter:drop-shadow(0 3px 6px #000a)}
+.tile:active{transform:scale(.94);border-color:#ffd76a}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:11px 0}
+.slot{aspect-ratio:.86;border-radius:16px;border:2px solid #8b6fd8;background:radial-gradient(circle at 50% 28%,#ffffff22,#170d2b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;text-align:center;padding:4px;position:relative}
+.slot span{font-size:30px;filter:drop-shadow(0 3px 6px #000a)}
+.slot em{position:absolute;top:5px;left:7px;background:#000a;border-radius:99px;padding:0 7px;font:800 12px Tahoma;color:#ffd76a}
+.slot.rare{border-color:#54c8ff;box-shadow:0 0 13px #2477ff55}.slot.epic{border-color:#d66bff;box-shadow:0 0 15px #b06bff66}
+.slot.legend{border-color:#ffd76a;box-shadow:0 0 18px #ffb52e77}.slot.empty{opacity:.38;border-style:dashed}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:11px 0}
+.statgrid div{background:#ffffff10;border:1.5px solid #8b6fd855;border-radius:14px;padding:9px 12px;display:flex;justify-content:space-between}
+.eqrow{display:flex;gap:8px;justify-content:center;margin:11px 0}
+.eq{width:52px;height:52px;border-radius:15px;border:2px solid #c9a227;background:radial-gradient(circle at 50% 30%,#ffffff26,#170d2b);display:grid;place-items:center;font-size:25px}
+.card{background:linear-gradient(160deg,#ffffff14,#ffffff06);border:1.5px solid #8b6fd866;border-radius:17px;padding:13px 15px;margin:10px 0;line-height:1.9}
+.card b{color:#ffd76a}.lock{opacity:.55}
+.dlg{display:flex;gap:13px;align-items:flex-start}
+.dlg img{width:92px;height:118px;object-fit:cover;object-position:top;border-radius:17px;border:2.5px solid #ffd76a;background:radial-gradient(circle at 50% 25%,#5a3a8f,#241638)}
+.widebtn{width:100%;margin-top:13px}
+#toast{left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top));background:linear-gradient(160deg,#3a2163f2,#170d2bf2);border:2px solid #ffd76a;border-radius:999px;padding:10px 22px;display:none;font-weight:800;box-shadow:0 8px 24px #000a,0 0 20px #ffb52e44;z-index:30;max-width:92vw;text-align:center}
+@media(max-width:480px){#tracker{display:none!important}#stat{min-width:172px}.mbar{width:104px}#top button{width:50px}}
 
 #battle{position:fixed;inset:0;z-index:20;display:none;overflow-y:auto;background:linear-gradient(rgba(16,8,32,.88),rgba(16,8,32,.96)),url('assets/redesign/world-map/region-one-burnt-forest-overview.webp') center/cover;color:#fff}
 .bwrap{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
@@ -44,11 +92,21 @@
 @media(max-width:480px){.foe .pic{height:96px}.bhead h1{font-size:24px}}
 </style></head><body>
 <canvas id="cv"></canvas>
-<div class="hud" id="stat"></div>
-<div class="hud" id="top"><button onclick="bag()">🎒 کیف</button><button onclick="menu()">☰ منو</button></div>
+<div class="hud" id="stat"><img class="face" src="assets/redesign/sprites/warrior_2.webp" alt="Eron"><div>
+<div><b>Eron</b> <span id="lvb">سطح ۱</span> <span class="price">🪙 <span id="coinv">۰</span></span></div>
+<div class="mbar mhp"><i id="hpb"></i></div><div class="mbar mmp"><i id="mpb"></i></div><div class="mbar mxp"><i id="xpb"></i></div>
+</div></div>
+<div class="hud" id="tracker"></div>
+<div class="hud" id="top">
+<button onclick="bag()"><span>🎒</span>کیف</button>
+<button onclick="questPanel()"><span>📜</span>مأموریت</button>
+<button onclick="mapPanel()"><span>🗺</span>نقشه</button>
+<button onclick="menu()"><span>☰</span>منو</button></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="joy"><div id="knob"></div></div>
+<button class="hud" id="quick" onclick="quickPotion()" title="معجون جان">🧪<em id="potn">۰</em></button>
 <button class="hud pill" id="act" onclick="action()">✋ تعامل</button>
+<div id="veil" onclick="hide()"></div>
 <div id="panel"></div><div id="battle"></div>
 <script>
 // ETRANOM living simple engine: one canvas, painted plates, world camera, wandering NPCs.
@@ -64,7 +122,7 @@ im('hero','assets/redesign/sprites/warrior_2.webp');
 ['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
 const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'}};
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0;
@@ -194,7 +252,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
    x.fillStyle='rgba(216,180,255,'+(.35+.35*Math.sin(tNow*3+i))+')';
    x.beginPath();x.arc(fountain.x+Math.cos(a)*r,fountain.y-40-((tNow*46+i*37)%150),3.4,0,7);x.fill()}
  }
- for(const p of embers){p.x+=Math.sin(tNow+p.p)*12*dt+7*dt;p.y-=9*dt*p.s;
+ for(const p of (S.fx===0?[]:embers)){p.x+=Math.sin(tNow+p.p)*12*dt+7*dt;p.y-=9*dt*p.s;
   if(p.y<0){p.y=w.h;p.x=Math.random()*w.w}if(p.x>w.w)p.x=0;
   x.fillStyle='rgba(255,205,130,.55)';x.beginPath();x.arc(p.x,p.y,2.6*p.s,0,7);x.fill()}
  if(hero.tx!==null)ring(hero.tx,hero.ty,30+Math.sin(tNow*6)*6,'rgba(255,215,106,.95)');
@@ -275,7 +333,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
  if(scene==='forest')near=hero.y>w.h-190?{t:'🏙 برگشت به شهر',back:1}
   :Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر',battle:1}:{t:'✋ تعامل'};
  document.getElementById('act').textContent=near?near.t:'✋ تعامل';
- document.getElementById('stat').textContent='🧙 Eron · سطح '+S.lv+'/۱۰۰ · 🪙 '+S.coin+' · ❤ '+S.hp;
+ renderHud();
 }
 requestAnimationFrame(loop);
 function go(s,x,y){scene=s;hero.x=x;hero.y=y;hero.tx=null;cam.x=x;cam.y=y}
@@ -285,20 +343,42 @@ function action(){if(!near)return;
  else if(near.exit||near.back)go('city',1024,960);
  else if(near.fountain){S.hp=Math.min(maxHp(),S.hp+35);S.mp=Math.min(maxMp(),S.mp+20);toast('آب فواره جان و مانا را برگرداند ⛲')}
  else if(near.counter)services();
- else if(near.n)show('<h2>'+near.n.n+'</h2><p>«'+(TALK[near.n.n]||near.n.say||'به شهر خاکستر خوش آمدی، قهرمان.')+'»</p>'+closeBtn());
+ else if(near.n)show('<div class="dlg"><img src="assets/redesign/sprites/'+['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1'][near.n.i]+'.webp"><div class="card" style="flex:1;margin:0">«'+(TALK[near.n.n]||near.n.say||'به شهر خاکستر خوش آمدی، قهرمان.')+'»</div></div>'+closeBtn(),near.n.n,'💬','شهر خاکستر');
  else if(near.battle)battle();
  save()}
-function closeBtn(){return '<button class="pill" onclick="hide()">بستن</button>'}
-function show(h){const p=document.getElementById('panel');p.innerHTML=h;p.style.display='block'}
-function hide(){document.getElementById('panel').style.display='none'}
+// Epic RPG panels & buttons: medallion HUD, quest tracker, ornate gold panels.
+const fa=n=>Number(n).toLocaleString('fa-IR');
+let hudKey='';
+function renderHud(){
+ const key=[S.lv,S.coin,S.hp,S.mp,S.xp,S.pot,S.quest?S.quest.have:-1].join('|');
+ if(key===hudKey)return;hudKey=key;
+ const $=id=>document.getElementById(id);
+ $('lvb').textContent='سطح '+fa(S.lv)+' / ۱۰۰';$('coinv').textContent=fa(S.coin);$('potn').textContent=fa(S.pot);
+ $('hpb').style.width=Math.max(0,S.hp/maxHp()*100)+'%';
+ $('mpb').style.width=Math.max(0,S.mp/maxMp()*100)+'%';
+ $('xpb').style.width=Math.min(100,S.xp/(S.lv*100)*100)+'%';
+ const tr=$('tracker');
+ if(S.quest){tr.style.display='block';
+  tr.innerHTML='<b>📜 مأموریت انجمن</b><br>دو دسته گرگ جنگل سوخته را شکست بده<br>پیشرفت: <b>'+fa(S.quest.have)+' از '+fa(S.quest.need)+'</b>'+(S.quest.have>=S.quest.need?'<br>✅ به انجمن تورن برگرد':'')}
+ else tr.style.display='none';
+}
+function quickPotion(){
+ if(S.hp>=maxHp())return toast('جانت کامل است ❤');
+ if(!S.pot)return toast('معجون جان نداری؛ از کیمیاگری لیورا بخر 🧪');
+ S.pot--;S.hp=Math.min(maxHp(),S.hp+55);save();hudKey='';renderHud();toast('معجون نوشیدی؛ +۵۵ جان 🧪')}
+function closeBtn(){return '<button class="pill widebtn" onclick="hide()">✦ بستن ✦</button>'}
+function show(body,title,icon,sub){const p=document.getElementById('panel');
+ p.innerHTML='<div class="phead"><div class="ic">'+(icon||'✦')+'</div><div><h2>'+(title||'ETRANOM')+'</h2>'+(sub?'<small>'+sub+'</small>':'')+'</div><button class="px" onclick="hide()">✕</button></div>'+body;
+ p.style.display='block';p.scrollTop=0;document.getElementById('veil').style.display='block'}
+function hide(){document.getElementById('panel').style.display='none';document.getElementById('veil').style.display='none'}
 function services(){const b=BUILDINGS[insideName]||{desc:'',svc:[['معجون جان',30]]};
- let h='<h2>'+insideName+'</h2><p>'+b.desc+'</p>';
+ let h='<div class="card">'+b.desc+'</div>';
  if(insideName==='انجمن تورن'){
   if(!S.quest)h+='<div class="row"><span>📜 مأموریت: دو دسته گرگ جنگل سوخته را شکست بده · جایزه ۱۲۰ سکه</span><button onclick="acceptQuest()">پذیرفتن</button></div>';
   else if(S.quest.have>=S.quest.need)h+='<div class="row"><span>✅ مأموریت کامل است!</span><button onclick="turnQuest()">تحویل و جایزه</button></div>';
   else h+='<div class="row"><span>📜 مأموریت در حال انجام: '+S.quest.have+' از '+S.quest.need+' نبرد</span><b>جنگل شمالی</b></div>';
  }
- show(h+b.svc.map(a=>'<div class="row"><span>'+a[0]+(a[1]?' · 🪙 '+a[1]:'')+'</span><button onclick="buy('+a[1]+',\''+a[0]+'\')">انجام</button></div>').join('')+closeBtn())}
+ show(h+b.svc.map(a=>'<div class="row"><span>'+a[0]+(a[1]?'<br><span class="price">🪙 '+fa(a[1])+' سکه</span>':'<br><span class="price">رایگان</span>')+'</span><button onclick="buy('+a[1]+',\''+a[0]+'\')">انجام ✦</button></div>').join('')+closeBtn(),insideName,'🛎',b.who||'خدمات ساختمان')}
 function acceptQuest(){S.quest={need:2,have:0,coin:120,xp:80};save();toast('مأموریت انجمن پذیرفته شد 📜');services()}
 function turnQuest(){S.coin+=S.quest.coin;S.xp+=S.quest.xp;S.qdone++;S.quest=null;save();toast('جایزه مأموریت گرفتی 🏆');services()}
 function buy(c,n){
@@ -320,22 +400,78 @@ function buy(c,n){
  if(n.includes('برکت آتش'))S.bless=5;
  if(n.includes('اسب خاکستر'))S.mount=1;
  save();toast(n+' انجام شد ✅');services()}
-function bag(){const mats=Object.entries(S.mat).filter(a=>a[1]>0);
- show('<h2>🎒 کیف</h2><div class="row"><span>معجون جان</span><b>'+S.pot+'</b></div><div class="row"><span>سکه</span><b>'+S.coin+'</b></div>'+
- '<div class="row"><span>شمشیر خاکستر · حمله +'+S.atk+'</span><b>مجهز</b></div><div class="row"><span>زره · دفاع +'+S.def+'</span><b>مجهز</b></div>'+
- (S.bless?'<div class="row"><span>برکت آتش</span><b>'+S.bless+' نبرد</b></div>':'')+
- (S.mount?'<div class="row"><span>اسب خاکستر</span><b>سرعت بیشتر</b></div>':'')+
- '<h3>مواد ساخت</h3>'+(mats.length?mats.map(a=>'<div class="row"><span>'+a[0]+'</span><b>'+a[1]+'×</b></div>').join(''):'<p>هنوز ماده‌ای نداری؛ از جنگل سوخته جمع کن.</p>')+closeBtn())}
-function menu(){show('<h2>☰ منو</h2>'+
- [['شخصیت','charPanel()'],['مأموریت‌ها','questPanel()'],['مهارت‌ها','skillPanel()'],['انجمن','guildPanel()'],['نقشه جهان','mapPanel()'],['تنظیمات','setPanel()']]
- .map(m=>'<div class="row"><span>'+m[0]+'</span><button onclick="'+m[1]+'">باز کردن</button></div>').join('')+
- '<div class="row"><span>نسخه کامل آنلاین</span><button onclick="location.href=\'classic.html\'">ورود</button></div>'+closeBtn())}
-function charPanel(){show('<h2>🧙 Eron</h2><div class="row"><span>سطح</span><b>'+S.lv+' / ۱۰۰</b></div><div class="row"><span>جان</span><b>'+S.hp+' / '+maxHp()+'</b></div><div class="row"><span>مانا</span><b>'+S.mp+' / '+maxMp()+'</b></div><div class="row"><span>حمله اضافه</span><b>+'+S.atk+'</b></div><div class="row"><span>دفاع اضافه</span><b>+'+S.def+'</b></div><div class="row"><span>مأموریت کامل‌شده</span><b>'+S.qdone+'</b></div>'+closeBtn())}
-function questPanel(){show('<h2>📜 مأموریت‌ها</h2>'+(S.quest?'<div class="row"><span>شکست دو دسته گرگ جنگل سوخته</span><b>'+S.quest.have+' / '+S.quest.need+'</b></div><p>بعد از کامل‌شدن به انجمن تورن برگرد.</p>':'<p>مأموریت فعالی نداری؛ به انجمن تورن در شرق شهر برو.</p>')+closeBtn())}
-function skillPanel(){show('<h2>✦ مهارت‌ها</h2>'+['حمله عادی','🔥 ضربه آتشین · ۱۴ مانا','🌀 چرخش شمشیر · ۱۰ استقامت','✨ نور درمان · ۱۸ مانا','🛡 دفاع / جاخالی'].map(k=>'<div class="row"><span>'+k+'</span><b>آماده</b></div>').join('')+closeBtn())}
-function guildPanel(){show('<h2>⚜ انجمن تورن</h2><p>مأموریت‌های شهر و جنگل اینجا داده می‌شود.</p><div class="row"><span>مأموریت کامل‌شده</span><b>'+S.qdone+'</b></div>'+closeBtn())}
-function mapPanel(){show('<h2>🗺 نقشه جهان</h2>'+[['شهر خاکستر','امن'],['۳ آبادی جنوبی','به‌زودی در مسیر جنوب'],['منطقه ۱ · جنگل سوخته','سطح ۱ تا ۱۰'],['منطقه‌های ۲ تا ۱۰','قفل · با سطح باز می‌شود']].map(a=>'<div class="row"><span>'+a[0]+'</span><b>'+a[1]+'</b></div>').join('')+closeBtn())}
-function setPanel(){show('<h2>⚙ تنظیمات</h2><div class="row"><span>ذخیره خودکار روی گوشی</span><b>روشن</b></div><div class="row"><span>کنترل</span><b>جوی‌استیک + لمس زمین</b></div>'+closeBtn())}
+function bag(){
+ const mats=Object.entries(S.mat).filter(a=>a[1]>0);
+ const slot=(ic,nm,c,rar)=>'<div class="slot '+(rar||'')+'"><span>'+ic+'</span>'+nm+(c!==null?'<em>'+fa(c)+'×</em>':'')+'</div>';
+ let slots=slot('🧪','معجون جان',S.pot,'rare')+slot('⚔','شمشیر خاکستر',null,'epic')+slot('🛡','زره خاکستر',null,'rare');
+ if(S.mount)slots+=slot('🐴','اسب خاکستر',null,'legend');
+ if(S.bless)slots+=slot('🔥','برکت آتش',S.bless,'epic');
+ mats.forEach(a=>slots+=slot('✦',a[0],a[1],''));
+ const used=3+mats.length+(S.mount?1:0)+(S.bless?1:0);
+ while(slots.split('class="slot').length-1<12)slots+='<div class="slot empty"><span>·</span>خالی</div>';
+ show('<div class="row"><span>🪙 سکه</span><b class="price">'+fa(S.coin)+'</b></div>'+
+ '<div class="row"><span>⚔ حمله اضافه <b>+'+fa(S.atk)+'</b></span><span>🛡 دفاع اضافه <b>+'+fa(S.def)+'</b></span></div>'+
+ '<div class="slots">'+slots+'</div>'+
+ '<div>ظرفیت کیف: <b>'+fa(used)+' از ۱۲</b></div><div class="mbar mxp" style="width:100%"><i style="width:'+(used/12*100)+'%"></i></div>'+
+ (mats.length?'<p>مواد ساخت را در بازار رن به سکه تبدیل کن.</p>':'<p>هنوز ماده ساختی نداری؛ از جنگل سوخته جمع کن.</p>')+closeBtn(),
+ 'کیف قهرمان','🎒','غنایم و تجهیزات Eron')}
+function menu(){
+ const t=[['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],
+ ['⚜','انجمن','guildPanel()'],['🗺','نقشه جهان','mapPanel()'],['⚙','تنظیمات','setPanel()']];
+ show('<div class="tiles">'+t.map(m=>'<button class="tile" onclick="'+m[2]+'"><span>'+m[0]+'</span>'+m[1]+'</button>').join('')+'</div>'+
+ '<div class="row" style="margin-top:13px"><span>🌐 نسخه کامل آنلاین</span><button onclick="location.href=\'classic.html\'">ورود</button></div>'+closeBtn(),
+ 'منوی ETRANOM','☰','سرزمین‌های بی‌کران')}
+function charPanel(){
+ const eq=['🪖','⚔','🛡','🧥','💍','👢'].map(e=>'<div class="eq">'+e+'</div>').join('');
+ show('<div class="dlg"><img src="assets/redesign/sprites/warrior_2.webp"><div style="flex:1">'+
+ '<b style="color:#ffd76a;font-size:19px">Eron · جنگجو</b><br>سطح '+fa(S.lv)+' از ۱۰۰'+
+ '<div>❤ جان <b>'+fa(S.hp)+' / '+fa(maxHp())+'</b></div><div class="mbar mhp" style="width:100%"><i style="width:'+(S.hp/maxHp()*100)+'%"></i></div>'+
+ '<div>🔷 مانا <b>'+fa(S.mp)+' / '+fa(maxMp())+'</b></div><div class="mbar mmp" style="width:100%"><i style="width:'+(S.mp/maxMp()*100)+'%"></i></div>'+
+ '<div>✦ تجربه <b>'+fa(S.xp)+' / '+fa(S.lv*100)+'</b></div><div class="mbar mxp" style="width:100%"><i style="width:'+Math.min(100,S.xp/(S.lv*100)*100)+'%"></i></div>'+
+ '</div></div><div class="eqrow">'+eq+'</div>'+
+ '<div class="statgrid"><div><span>⚔ حمله</span><b>'+fa(34+S.lv*3+S.atk)+'</b></div><div><span>🛡 دفاع</span><b>'+fa(S.def)+'</b></div>'+
+ '<div><span>🪙 سکه</span><b>'+fa(S.coin)+'</b></div><div><span>🧪 معجون</span><b>'+fa(S.pot)+'</b></div>'+
+ '<div><span>🔥 برکت آتش</span><b>'+(S.bless?fa(S.bless)+' نبرد':'—')+'</b></div><div><span>🐴 اسب</span><b>'+(S.mount?'اسب خاکستر':'—')+'</b></div>'+
+ '<div><span>📜 مأموریت کامل</span><b>'+fa(S.qdone)+'</b></div><div><span>🏆 لقب</span><b>'+(S.lv>=10?'قهرمان خاکستر':S.lv>=5?'گرگ‌کش':'تازه‌وارد')+'</b></div></div>'+closeBtn(),
+ 'شخصیت قهرمان','🧙','برگه شخصیت Eron')}
+function questPanel(){
+ let body='';
+ if(S.quest)body+='<div class="card"><b>📜 گرگ‌های جنگل سوخته</b><br>دو دسته گرگ خاکستر را شکست بده و به انجمن تورن برگرد.'+
+  '<div class="mbar mxp" style="width:100%"><i style="width:'+(S.quest.have/S.quest.need*100)+'%"></i></div>'+
+  'پیشرفت: <b>'+fa(S.quest.have)+' از '+fa(S.quest.need)+'</b> · جایزه: <span class="price">🪙 ۱۲۰ سکه + ۸۰ تجربه</span>'+
+  (S.quest.have>=S.quest.need?'<br>✅ کامل شد؛ جایزه را از تورن بگیر.':'')+'</div>';
+ else body+='<div class="card">مأموریت فعالی نداری.<br>به <b>انجمن تورن</b> در شرق شهر برو و از تابلو مأموریت بگیر.</div>';
+ body+='<div class="card lock"><b>🌒 مأموریت‌های آبادی‌ها</b><br>با رسیدن به ۳ آبادی جنوبی باز می‌شود.</div>'+
+ '<div class="row"><span>🏆 مأموریت‌های کامل‌شده</span><b>'+fa(S.qdone)+'</b></div>';
+ show(body+closeBtn(),'دفتر مأموریت‌ها','📜','انجمن تورن · شهر خاکستر')}
+function skillPanel(){
+ const sk=[['⚔','حمله عادی','آسیب پایه شمشیر خاکستر','بدون هزینه','★★★'],
+ ['🔥','ضربه آتشین','آتش معبد روی دشمن می‌بارد','۱۴ مانا','★★★★'],
+ ['🌀','چرخش شمشیر','چرخش حماسی و برش عمیق','۱۰ استقامت','★★★★'],
+ ['✨','نور درمان','نور مقدس جان برمی‌گرداند','۱۸ مانا','★★★'],
+ ['🛡','دفاع / جاخالی','نصف آسیب و شانس جاخالی کامل','استقامت برمی‌گردد','★★★']];
+ show(sk.map(k=>'<div class="card"><b>'+k[0]+' '+k[1]+'</b> <span class="price">'+k[4]+'</span><br>'+k[2]+'<br><small style="color:#cbb8ff">هزینه: '+k[3]+' · آماده نبرد</small></div>').join('')+closeBtn(),
+ 'مهارت‌های جنگجو','✦','در نبرد تمام‌صفحه استفاده می‌شود')}
+function guildPanel(){
+ show('<div class="card" style="text-align:center"><div style="font-size:44px">⚜</div><b>انجمن تورن</b><br>خانه ماجراجویان شهر خاکستر<br>'+
+ 'رتبه تو: <span class="price">'+(S.qdone>=3?'نقره‌ای':S.qdone>=1?'برنزی':'تازه‌وارد')+'</span> · مأموریت کامل: <b>'+fa(S.qdone)+'</b></div>'+
+ ['تورن · استاد انجمن','برام · آهنگر','لیورا · کیمیاگر','سنا · نگهبان معبد آتش','آردن · فرمانده نگهبانی']
+ .map(n=>'<div class="row"><span>👤 '+n+'</span><b>در شهر</b></div>').join('')+
+ '<div class="row"><span>📜 مأموریت فعال</span><b>'+(S.quest?fa(S.quest.have)+' از '+fa(S.quest.need):'نداری')+'</b></div>'+closeBtn(),
+ 'انجمن‌ها','⚜','اجتماع ماجراجویان')}
+function mapPanel(){
+ let body='<div class="card"><b>🏙 شهر خاکستر</b> · امن<br><small>۱۱ ساختمان، فواره کریستال، انجمن و بازار</small></div>'+
+ '<div class="card"><b>🌲 منطقه ۱ · جنگل سوخته</b> · سطح ۱ تا ۱۰<br><small>از دروازه شمالی شهر؛ گرگ خاکستر و غنایم</small></div>'+
+ '<div class="card lock"><b>🏘 ۳ آبادی جنوبی</b><br><small>مسیر جنوب شهر؛ مرحله بعدی کامل‌سازی</small></div>';
+ for(let i=2;i<=10;i++)body+='<div class="card lock"><b>🔒 منطقه '+fa(i)+'</b> · سطح '+fa((i-1)*10+1)+' تا '+fa(i*10)+'<br><small>۶ محدوده خطر؛ با ارتقای سطح باز می‌شود</small></div>';
+ show(body+closeBtn(),'نقشه جهان','🗺','۱۰ منطقه · هر منطقه ۶ محدوده')}
+function setPanel(){
+ show('<div class="row"><span>✨ ذرات و جلوه‌های زنده محیط</span><button onclick="S.fx=S.fx===0?1:0;save();setPanel()">'+(S.fx===0?'خاموش':'روشن')+'</button></div>'+
+ '<div class="row"><span>💾 ذخیره خودکار روی گوشی</span><b>روشن</b></div>'+
+ '<div class="row"><span>🕹 کنترل</span><b>جوی‌استیک + لمس زمین</b></div>'+
+ '<div class="row"><span>🧪 معجون سریع</span><b>دکمه گرد پایین راست</b></div>'+
+ '<div class="row"><span>🗑 شروع دوباره بازی</span><button onclick="if(confirm(\'همه پیشرفت پاک شود؟\')){localStorage.removeItem(\'etranom-simple\');location.reload()}">پاک کردن</button></div>'+closeBtn(),
+ 'تنظیمات','⚙','ETRANOM')}
 
 // Full-screen turn battle like reference: hero card, VS, enemy cards, log, actions, loot report.
 let B=null;
