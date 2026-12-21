@@ -3336,3 +3336,33 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V2921={wave:function(){return prog.dungeonWave||0;},floor:function(){return prog.towerFloor||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1047;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #5cc87a;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🔨 ساخت و تجهیز';
+toggle.style.cssText='position:fixed;left:10px;top:318px;z-index:1044;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5cc87a;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:368px;z-index:1044;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:50vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+var RECIPES=[['تیغ خاکستر',3,40,'power',6],['زره ارغوانی',4,60,'defense',5],['حلقه ریشه',2,30,'power',3],['شنل فواره',3,50,'defense',3]];
+RECIPES.forEach(function(r){
+ btn('🔨 ساخت '+r[0]+' ('+r[1]+' مواد + '+r[2]+' طلا)',function(){
+   if((prog.materials||0)<r[1]){show('🔨 مواد کم است: '+(prog.materials||0)+'/'+r[1]+' · از نبرد منطقه‌ها مواد بگیر.');return;}
+   if((prog.gold||0)<r[2]){show('💰 طلا کم است: '+(prog.gold||0)+'/'+r[2]);return;}
+   prog.materials-=r[1];prog.gold-=r[2];prog[r[3]]=(prog[r[3]]||0)+r[4];prog.crafted=(prog.crafted||0)+1;save();
+   show('🔨 <b>'+r[0]+'</b> ساخته و تجهیز شد · '+(r[3]==='power'?'قدرت':'دفاع')+' +'+r[4]+'<br>مواد مانده: '+prog.materials+' · طلا: '+prog.gold);
+ });
+});
+btn('🎒 کوله و آمار من',function(){show('🎒 مواد: '+(prog.materials||0)+' · طلا: '+(prog.gold||0)+'<br>⚔ قدرت اضافه: '+(prog.power||0)+' · 🛡 دفاع: '+(prog.defense||0)+'<br>🏆 پیروزی: '+(prog.wins||0)+' · 👑 باس‌کشی: '+(prog.bossKills||0)+' · 🔨 ساخته‌شده: '+(prog.crafted||0));});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V2951={crafted:function(){return prog.crafted||0;}};
+})();
+</script>
