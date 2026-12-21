@@ -8340,3 +8340,146 @@ requestAnimationFrame(draw);
 window.__etrRpgV4441={spots:SPOTS.length};
 })();
 </script>
+
+<script>
+/* V4441-V4470 elite hunt: wandering elite roams the region; walk into it
+   for the Avalim-like text card battle. Movement only, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var ELITES=['گرگ خاکستر نخبه','یتی یخ‌پوش نخبه','کرم شن نخبه','هیولای باتلاق نخبه','شوالیه نفرین‌شده نخبه','نگهبان سنگی نخبه','روح جنگل ژرف نخبه','دیو گدازه نخبه','اژدهای یخی نخبه','سایه پادشاه تاریک نخبه'];
+var open=false,lastToast=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function levelOf(pr){return Math.min(100,1+Math.floor((pr.xp||0)/100));}
+function elitePos(t){return{x:.68+Math.sin(t/5200)*.14,y:.40+Math.cos(t/4100)*.13};}
+function cooldownLeft(pr){var u=(pr.eliteCooldown||{})[pr.regionNum||1]||0;return Math.max(0,u-Date.now());}
+function bar(label,val,max,color){
+ var pct=Math.max(0,Math.min(100,Math.round(val/max*100)));
+ return '<div style="margin:4px 0;font-size:13px">'+label+' '+Math.ceil(val)+' / '+max+
+  '<div style="height:10px;background:#241a38;border:1px solid #d4af37;border-radius:6px;overflow:hidden">'+
+  '<div style="height:100%;width:'+pct+'%;background:'+color+'"></div></div></div>';
+}
+function startBattle(){
+ var pr=prog(),rn=pr.regionNum||1,lvl=levelOf(pr);
+ var ps={maxHp:243+(lvl-1)*12,maxMana:60+(lvl-1)*2,maxStamina:63+(lvl-1)*2,atk:14+lvl*3+Math.min(60,(pr.power||0)*0.2)};
+ var es={name:ELITES[rn-1],level:(rn-1)*10+8,maxHp:180+rn*110,atk:8+rn*5,
+  rewardXp:60+rn*40,rewardGold:50+rn*45,rewardMaterials:1+Math.floor(rn/3)};
+ var b={eliteHp:es.maxHp,hp:Math.min(ps.maxHp,pr.hp||ps.maxHp),mana:ps.maxMana,
+  stamina:ps.maxStamina,items:3,guard:false,turn:1,done:null,log:['⚔️ '+es.name+' سطح '+es.level+' جلویت ایستاد!']};
+ open=true;
+ var ov=document.createElement('div');ov.id='etr-elite-battle';
+ ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,5,18,.88);display:flex;align-items:center;justify-content:center;direction:rtl;font-family:Tahoma,sans-serif';
+ var card=document.createElement('div');
+ card.style.cssText='width:min(430px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1d1433,#120b24);border:2px solid #d4af37;border-radius:16px;color:#f3e9ff;padding:16px;box-shadow:0 0 34px rgba(139,92,246,.65)';
+ ov.appendChild(card);document.body.appendChild(ov);
+ function render(){
+  var h='<div style="text-align:center;font-weight:bold;font-size:17px;color:#ffe9a8">👹 '+es.name+' · سطح '+es.level+'</div>';
+  h+=bar('جان هیولا',b.eliteHp,es.maxHp,'#c0392b');
+  h+='<div style="text-align:center;color:#d4af37;font-weight:bold;margin:6px 0">— VS —</div>';
+  h+='<div style="text-align:center;font-weight:bold">تو · سطح '+lvl+'</div>';
+  h+=bar('جان',b.hp,ps.maxHp,'#27ae60')+bar('مانا',b.mana,ps.maxMana,'#2980d9')+bar('استقامت',b.stamina,ps.maxStamina,'#d4a017');
+  h+='<div style="background:rgba(0,0,0,.4);border:1px solid #5b4390;border-radius:10px;padding:8px;height:110px;overflow:auto;font-size:13px;line-height:1.9">'+
+     b.log.slice(-8).join('<br>')+'</div>';
+  if(b.done){
+   h+='<button data-a="close" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid #d4af37;background:#3a2566;color:#ffe9a8;font-weight:bold;font-size:15px">بستن و ادامه راه</button>';
+  }else{
+   var btns=[['attack','⚔️ حمله عادی'],['skill','✨ مهارت (۲۰ مانا)'],['guard','🛡️ دفاع / جاخالی'],['item','🧪 آیتم ('+b.items+')'],['retreat','🏃 عقب‌نشینی']];
+   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">';
+   btns.forEach(function(x){h+='<button data-a="'+x[0]+'" style="padding:11px;border-radius:10px;border:1px solid #d4af37;background:#2a1a4d;color:#f3e9ff;font-weight:bold;font-size:14px">'+x[1]+'</button>';});
+   h+='</div>';
+  }
+  card.innerHTML=h;
+  var logEl=card.querySelector('div[style*="height:110px"]');if(logEl)logEl.scrollTop=99999;
+  card.querySelectorAll('button').forEach(function(el){
+   el.onclick=function(){act(el.getAttribute('data-a'));};
+  });
+ }
+ function finish(){
+  pr=prog();
+  if(b.done==='win'){
+   pr.xp=(pr.xp||0)+es.rewardXp;pr.gold=(pr.gold||0)+es.rewardGold;
+   pr.materials=(pr.materials||0)+es.rewardMaterials;pr.hp=b.hp;
+   pr.eliteCooldown=pr.eliteCooldown||{};pr.eliteCooldown[rn]=Date.now()+10*60*1000;
+   pr.eliteKills=(pr.eliteKills||0)+1;save(pr);
+  }else if(b.done==='lose'){
+   var loss=Math.floor((pr.gold||0)*0.01);pr.gold=(pr.gold||0)-loss;pr.hp=1;save(pr);
+   b.log.push('شکست · '+loss+' طلا از دست رفت');
+  }
+ }
+ function act(a){
+  if(a==='close'){ov.remove();open=false;return;}
+  if(b.done)return;
+  if(a==='retreat'){b.done='retreat';b.log.push('عقب‌نشینی کردی.');render();return;}
+  if(a==='item'){
+   if(b.items<=0){b.log.push('آیتم درمانی نداری.');render();return;}
+   b.items--;var heal=Math.round(ps.maxHp*0.4);
+   b.hp=Math.min(ps.maxHp,b.hp+heal);b.log.push('معجون خوردی · +'+heal+' جان');
+  }else if(a==='guard'){
+   b.guard=true;b.stamina=Math.min(ps.maxStamina,b.stamina+18);
+   b.log.push('دفاع گرفتی · استقامت برگشت');
+  }else if(a==='skill'){
+   if(b.mana<20){b.log.push('مانا کافی نیست (۲۰ لازم).');render();return;}
+   b.mana-=20;var sd=Math.round(ps.atk*1.8*(0.9+Math.random()*0.2));
+   b.eliteHp-=sd;b.log.push('مهارت زدی · '+sd+' آسیب');
+  }else{
+   if(b.stamina<8){b.log.push('استقامت کافی نیست؛ دفاع بگیر.');render();return;}
+   b.stamina-=8;var crit=Math.random()>0.88;
+   var dmg=Math.round(ps.atk*(0.9+Math.random()*0.2)*(crit?1.6:1));
+   b.eliteHp-=dmg;b.log.push((crit?'ضربه بحرانی! ':'حمله عادی · ')+dmg+' آسیب');
+  }
+  if(b.eliteHp<=0){
+   b.eliteHp=0;b.done='win';finish();
+   b.log.push('🏆 پیروزی! +'+es.rewardXp+' تجربه · +'+es.rewardGold+' طلا · +'+es.rewardMaterials+' ماده');
+   render();return;
+  }
+  if(Math.random()<0.08){b.log.push('جاخالی دادی!');}
+  else{
+   var ed=Math.round(es.atk*(0.85+Math.random()*0.3));
+   if(b.guard)ed=Math.ceil(ed/2);
+   b.hp-=ed;b.log.push(es.name+' زد · '+ed+' آسیب');
+  }
+  b.guard=false;b.turn++;b.mana=Math.min(ps.maxMana,b.mana+6);
+  if(b.hp<=0){b.hp=1;b.done='lose';finish();b.log.push('کنار آتش اردوگاه استراحت کن.');}
+  render();
+ }
+ render();
+}
+function tick(){
+ if(open)return;
+ var p=window.__etrPos;if(!p||p.inside!=='region'||!document.querySelector('.explore-viewport'))return;
+ var pr=prog(),e=elitePos(Date.now());
+ if(Math.abs(p.x-e.x)<.05&&Math.abs(p.y-e.y)<.05){
+  var left=cooldownLeft(pr);
+  if(left>0){
+   if(Date.now()-lastToast>8000){lastToast=Date.now();
+    toast('👹 نخبه این منطقه شکست خورده · '+Math.ceil(left/60000)+' دقیقه دیگر برمی‌گردد');}
+   return;
+  }
+  startBattle();
+ }
+}
+setInterval(tick,300);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||p.inside!=='region'||!fx||open)return;
+ var pr=prog(),rn=pr.regionNum||1;
+ if(cooldownLeft(pr)>0)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d'),e=elitePos(t);
+ var x=r.width/2+(e.x-p.x)*r.width*1.18,y=r.height*.56+(e.y-p.y)*r.height*1.18;
+ if(x<-140||x>r.width+140||y<-100||y>r.height+100)return;
+ var pulse=1+Math.sin(t/300)*.14;
+ g.save();
+ g.strokeStyle='rgba(192,57,43,.95)';g.lineWidth=4;
+ g.beginPath();g.ellipse(x,y,40*pulse,18*pulse,0,0,7);g.stroke();
+ g.font='34px serif';g.textAlign='center';g.shadowColor='#c0392b';g.shadowBlur=16;
+ g.fillText('👹',x,y-16+Math.sin(t/380)*4);
+ g.font='bold 12px Tahoma';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ffb3ab';
+ g.fillText(ELITES[rn-1]+' · سطح '+((rn-1)*10+8),x,y+34);
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4441={elites:ELITES.length};
+})();
+</script>
