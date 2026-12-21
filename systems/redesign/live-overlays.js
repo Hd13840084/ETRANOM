@@ -5650,8 +5650,9 @@ interactBtn.onclick=function(){
  doubleTap();
 };
 battleBtn.onclick=function(){var b=document.getElementById('etr-battle-btn');if(b)b.click();};
-bag.onclick=function(){var p=prog();sheet.innerHTML='<h3 style="margin:0;color:#ffe9a8">🧙 Eron · سطح '+(p.level||1)+' از ۱۰۰</h3>❤ جان '+(p.hp==null?243:p.hp)+' · 🪙 طلا '+(p.gold||0)+' · ⚔ برد '+(p.wins||0)+'<br>🧪 معجون '+(p.potions||0)+' · 🌿 گیاه '+(p.herbs||0)+' · ⛏ سنگ '+(p.ore||0)+'<br><button id="etr-move-potion">🧪 خوردن معجون</button><button id="etr-move-close">✕ بستن</button>';
+bag.onclick=function(){var p=prog();sheet.innerHTML='<h3 style="margin:0;color:#ffe9a8">🧙 Eron · سطح '+(p.level||1)+' از ۱۰۰</h3>❤ جان '+(p.hp==null?243:p.hp)+' · 🪙 طلا '+(p.gold||0)+' · ⚔ برد '+(p.wins||0)+'<br>🧪 معجون '+(p.potions||0)+' · 🌿 گیاه '+(p.herbs||0)+' · ⛏ سنگ '+(p.ore||0)+'<br><span id="etr-content-summary">🌍 در حال بارگذاری محتوای جهان…</span><br><button id="etr-move-potion">🧪 خوردن معجون</button><button id="etr-move-close">✕ بستن</button>';
 sheet.style.display='block';
+fetch('./content/packs/content-complete/summary.json').then(function(r){return r.json();}).then(function(c){var el=document.getElementById('etr-content-summary');if(el)el.innerHTML='🌍 محتوای جهان: '+c.regions+' منطقه · '+c.monsters+' هیولا · '+c.quests+' ماموریت · '+c.npcs+' NPC<br>🗼 '+c.towers+' برج ('+c.towerFloors+' طبقه) · ✨ '+c.playerSkills+' مهارت · 🎒 '+c.items+' آیتم و دستور ساخت';}).catch(function(){});
 document.getElementById('etr-move-close').onclick=function(){sheet.style.display='none';};
 document.getElementById('etr-move-potion').onclick=function(){window.dispatchEvent(new KeyboardEvent('keydown',{key:'h'}));sheet.style.display='none';};};
 var npcs=[['برام',.82,.42],['الا',.18,.42],['لیورا',.15,.68],['تورن',.85,.68],['نارا',.50,.72],['آمون',.32,.66],['سنا',.68,.66],['میرا',.22,.80],['آردن',.50,.34],['رن',.78,.80]];
