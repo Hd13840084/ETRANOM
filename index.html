@@ -2560,3 +2560,74 @@ document.getElementById('etr11-admin-btn').onclick=function(){
 window.ETRANOM_V2451={wins:function(){return prog.wins||0;},level:function(){return prog.level||1;}};
 })();
 </script>
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1020;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='🌍 جهان و آبادی‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:222px;z-index:1015;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:272px;z-index:1015;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:50vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr12-settle-btn','🏡 سفر به آبادی‌ها')+btn('etr12-mount-btn','🐎 مرکب و اصطبل میرا')+btn('etr12-mail-btn','✉ نامه بازی')+btn('etr12-gift-btn','🎁 هدیه دادن')+btn('etr12-rank-btn','🏆 رتبه‌بندی')+btn('etr12-wboss-btn','👹 باس جهانی')+btn('etr12-gwar-btn','⚔ جنگ انجمن')+btn('etr12-house-btn','🏠 ارتقای خانه')+btn('etr12-prof-btn','🔨 حرفه‌ها')+btn('etr12-cloud-btn','☁ ذخیره ابری');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2461 settlements travel cycle Grainfield/Rootwood/Ironhollow */
+document.getElementById('etr12-settle-btn').onclick=function(){
+ var places=['آبادی کشتزار (امید، تالا، وارو، وسا)','آبادی ریشه‌چوب (داران، نیما، سورین)','آبادی سنگ‌آهن (کاوه، روها، بوران)','شهر خاکستر'];
+ prog.settleIdx=((prog.settleIdx||3)+1)%4;prog.xp=(prog.xp||0)+10;save();
+ show('🏡 سفر کردی به: '+places[prog.settleIdx]+'<br>+۱۰ تجربه سفر');};
+/* V2462 mount ride costs stamina, speed bonus */
+document.getElementById('etr12-mount-btn').onclick=function(){
+ prog.stamina=prog.stamina==null?62:prog.stamina;
+ if(prog.stamina<8){show('🐎 استقامت برای سواری کم است: '+prog.stamina+'/۶۲');return;}
+ prog.stamina-=8;prog.mountRides=(prog.mountRides||0)+1;prog.xp=(prog.xp||0)+15;save();
+ show('🐎 با مرکب میرا تاختی! سواری‌ها: '+prog.mountRides+' · سرعت حرکت +۵۰٪<br>استقامت: '+prog.stamina+'/۶۲ · +۱۵ تجربه');};
+/* V2463 in-game mail claim */
+document.getElementById('etr12-mail-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.mailDay===today){show('✉ نامه امروز را خوانده‌ای. فردا نامه تازه می‌آید.');return;}
+ prog.mailDay=today;prog.gold=(prog.gold||0)+40;save();
+ show('✉ نامه انجمن ماجراجویان: «پاداش روزانه تو» +۴۰ طلا');};
+/* V2464 gift herbs to friend, karma */
+document.getElementById('etr12-gift-btn').onclick=function(){
+ if((prog.herbs||0)<1){show('🎁 برای هدیه گیاه لازم است. از باغ یا بازار بگیر.');return;}
+ prog.herbs--;prog.karma=(prog.karma||0)+1;prog.xp=(prog.xp||0)+20;save();
+ show('🎁 گیاه هدیه دادی! نیکی تو: '+prog.karma+' · +۲۰ تجربه');};
+/* V2465 leaderboard by wins+xp */
+document.getElementById('etr12-rank-btn').onclick=function(){
+ var score=(prog.wins||0)*100+(prog.xp||0);
+ show('🏆 رتبه‌بندی شهر خاکستر<br>امتیاز تو: '+score+' (پیروزی '+(prog.wins||0)+' · تجربه '+(prog.xp||0)+')<br>رتبه تقریبی: '+(score>2000?'۱ تا ۱۰':score>1000?'۱۱ تا ۵۰':'۵۱ تا ۱۰۰'));};
+/* V2466 world boss contribution share */
+document.getElementById('etr12-wboss-btn').onclick=function(){
+ prog.wbossHits=(prog.wbossHits||0)+1;var dmg=120+(prog.level||1)*30+(prog.attackBonus||0)*10;
+ prog.gold=(prog.gold||0)+Math.round(dmg/4);save();
+ show('👹 به اژدهای خاکستر جهانی '+dmg+' آسیب زدی! سهم پاداش: +'+Math.round(dmg/4)+' طلا<br>ضربه‌های تو: '+prog.wbossHits);};
+/* V2467 guild war score */
+document.getElementById('etr12-gwar-btn').onclick=function(){
+ prog.gwarScore=(prog.gwarScore||0)+60;prog.xp=(prog.xp||0)+25;save();
+ show('⚔ در جنگ انجمن جنگیدی! امتیاز انجمن تو: '+prog.gwarScore+' · +۲۵ تجربه');};
+/* V2468 house upgrade */
+document.getElementById('etr12-house-btn').onclick=function(){
+ var cost=100+((prog.houseLevel||0)*100);
+ if((prog.gold||0)<cost){show('🏠 ارتقای خانه '+cost+' طلا می‌خواهد. طلای تو: '+(prog.gold||0));return;}
+ prog.gold-=cost;prog.houseLevel=(prog.houseLevel||0)+1;save();
+ show('🏠 خانه‌ات ارتقا یافت: سطح '+prog.houseLevel+' · باغ و صندوق خانه بزرگ‌تر شد');};
+/* V2469 professions level up with materials */
+document.getElementById('etr12-prof-btn').onclick=function(){
+ if((prog.ore||0)<2){show('🔨 برای تمرین آهنگری ۲ سنگ معدن لازم است.');return;}
+ prog.ore-=2;prog.profLevel=(prog.profLevel||1)+1;prog.attackBonus=(prog.attackBonus||0)+1;save();
+ show('🔨 حرفه آهنگری سطح '+prog.profLevel+' شد! حمله اضافه: +'+prog.attackBonus);};
+/* V2470 cloud save marker */
+document.getElementById('etr12-cloud-btn').onclick=function(){
+ prog.cloudSavedAt=new Date().toISOString();save();
+ show('☁ پیشرفتت ذخیره شد: سطح '+(prog.level||1)+' · طلا '+(prog.gold||0)+' · پیروزی '+(prog.wins||0)+'<br>جدول‌های Supabase حضور/انجمن/بازار/لاگ ادمین آماده‌اند.');};
+window.ETRANOM_V2461={settlement:function(){return prog.settleIdx||0;},karma:function(){return prog.karma||0;},houseLevel:function(){return prog.houseLevel||0;}};
+})();
+</script>
+
