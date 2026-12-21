@@ -4498,3 +4498,62 @@ item('💰 وضعیت اقتصاد من',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3681-V3689 season nightmare legendary rune dark castle live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1063;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='👑 فصل و پایان بازی';
+toggle.style.cssText='position:fixed;left:10px;top:548px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:600px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+
+item('🎟 جایزه فصل خاکستر',function(){
+ var tier=prog.seasonTier||0;
+ if(tier>=10){show('🎟 هر ۱۰ پله فصل گرفته شده است.');return;}
+ var need=(tier+1)*100;
+ if((prog.seasonScore||0)<need){show('🎟 پله '+(tier+1)+' به '+need+' امتیاز فصل نیاز دارد · امتیاز تو '+(prog.seasonScore||0));return;}
+ prog.seasonTier=tier+1;var gold=100+tier*50;prog.gold+=gold;prog.power=(prog.power||0)+1;save();
+ show('🎟 پله فصل '+prog.seasonTier+'/۱۰ · +'+gold+' طلا · قدرت +۱');
+});
+item('🌑 سیاه‌چال کابوس',function(){
+ var power=24+prog.level*4+(prog.power||0),boss=900+(prog.region||1)*500;
+ if(power*8>=boss){prog.gold+=300;prog.xp+=150;prog.nightmareWins=(prog.nightmareWins||0)+1;prog.seasonScore=(prog.seasonScore||0)+50;levelUp();save();
+  show('🌑 کابوس شکست خورد! +۳۰۰ طلا · +۱۵۰ XP · +۵۰ امتیاز فصل<br>برد کابوس '+prog.nightmareWins);}
+ else show('💀 کابوس قوی‌تر است · قدرت تو '+power+' · جان باس '+boss+'<br>قوی‌تر شو و برگرد.');
+});
+item('⚒ ساخت افسانه‌ای (۱۰ مواد + ۵۰۰ طلا)',function(){
+ if((prog.materials||0)<10||prog.gold<500){show('⚒ لازم: ۱۰ مواد و ۵۰۰ طلا · مواد '+(prog.materials||0)+' · طلا '+prog.gold);return;}
+ prog.materials-=10;prog.gold-=500;prog.power=(prog.power||0)+10;prog.legendaryForged=(prog.legendaryForged||0)+1;save();
+ show('⚒ آیتم افسانه‌ای ساخته شد · قدرت +۱۰ · قدرت کل '+prog.power);
+});
+item('🔮 نشاندن رون ارغوانی (۱۵۰ طلا)',function(){
+ if(prog.gold<150){show('🔮 طلا کم است: '+prog.gold+'/۱۵۰');return;}
+ if((prog.runes||0)>=5){show('🔮 هر ۵ خانه رون پر است.');return;}
+ prog.gold-=150;prog.runes=(prog.runes||0)+1;prog.power=(prog.power||0)+3;save();
+ show('🔮 رون '+prog.runes+'/۵ نشانده شد · قدرت +۳ · قدرت کل '+prog.power);
+});
+item('🏰 دروازه قلعه تاریک نهایی (سطح ۹۱)',function(){
+ if(prog.level<91){show('🏰 قلعه تاریک نهایی از سطح ۹۱ باز می‌شود · سطح تو '+prog.level);return;}
+ prog.region=10;save();
+ show('🏰 وارد منطقه ۱۰ شدی: قلعه تاریک نهایی · سطح ۹۱ تا ۱۰۰');
+});
+item('👑 وضعیت پایان بازی من',function(){
+ show('👑 امتیاز فصل '+(prog.seasonScore||0)+' · پله '+(prog.seasonTier||0)+'/۱۰<br>کابوس '+(prog.nightmareWins||0)+' · افسانه‌ای ساخته '+(prog.legendaryForged||0)+' · رون '+(prog.runes||0)+'/۵');
+});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
