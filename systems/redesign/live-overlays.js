@@ -6157,7 +6157,7 @@ function draw(t){
  if(c.parentElement!==document.body)document.body.appendChild(c);
  c.style.setProperty('position','fixed','important');
  c.style.setProperty('left','0px','important');c.style.setProperty('top','0px','important');
- c.style.setProperty('z-index','1900','important');
+ c.style.setProperty('z-index','1980','important');
  c.style.setProperty('display','block','important');
  c.style.setProperty('opacity','1','important');
  c.style.setProperty('visibility','visible','important');
@@ -6368,7 +6368,7 @@ function draw(t){
  if(fx.parentElement!==document.body)document.body.appendChild(fx);
  fx.style.setProperty('position','fixed','important');
  fx.style.setProperty('left','0px','important');fx.style.setProperty('top','0px','important');
- fx.style.setProperty('z-index','1950','important');
+ fx.style.setProperty('z-index','1990','important');
  fx.style.setProperty('display','block','important');
  fx.style.setProperty('opacity','1','important');
  fx.style.setProperty('visibility','visible','important');
@@ -6379,7 +6379,7 @@ function draw(t){
  var cx=r.width/2,cy=r.height*.56;
  /* day/night tint by real hour */
  var h=new Date().getHours(),night=(h>=19||h<6);
- if(night){g.fillStyle='rgba(18,10,44,.30)';g.fillRect(0,0,r.width,r.height);
+ if(night){g.fillStyle='rgba(18,10,44,.12)';g.fillRect(0,0,r.width,r.height);
   var lg=g.createRadialGradient(cx,cy-40,10,cx,cy-40,190);lg.addColorStop(0,'rgba(255,190,90,.20)');lg.addColorStop(1,'rgba(255,190,90,0)');
   g.fillStyle=lg;g.beginPath();g.arc(cx,cy-40,190,0,7);g.fill();}
  /* ash rain weather */
@@ -6417,7 +6417,7 @@ function draw(t){
  }
  /* soft vignette */
  var vg=g.createRadialGradient(cx,cy,r.height*.34,cx,cy,r.height*.78);
- vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,3,12,.42)');
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,3,12,.18)');
  g.fillStyle=vg;g.fillRect(0,0,r.width,r.height);
 }
 requestAnimationFrame(draw);
