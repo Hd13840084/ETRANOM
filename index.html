@@ -6787,3 +6787,268 @@ window.ETRANOM_V4098={menuItems:function(){return menu.querySelectorAll('.etr-me
  sections:function(){return SECTIONS.map(function(s){return s[0];});},authMode:gate};
 })();
 </script>
+
+<style>
+/* V4099-V4101 professional UI polish */
+#etr-pro-menu-btn{top:calc(10px + env(safe-area-inset-top,0px))!important}
+body.etr-menu-left #etr-pro-menu-btn{right:auto!important;left:10px!important}
+body.etr-menu-left #etr-pro-menu{right:auto!important;left:10px!important}
+#etr-pro-menu .etr-menu-item{font-size:var(--etr-ui-font,13px)!important}
+.etr-menu-summary{padding:10px 12px;border:1px solid rgba(212,175,55,.5);border-radius:14px;background:rgba(58,36,82,.55);color:#ffe9a8;font:700 13px/1.9 Tahoma,sans-serif;text-align:right}
+.etr-sheet-close{position:sticky!important;top:0!important;z-index:5;width:auto!important;min-height:38px;padding:0 14px!important;margin:0 0 8px!important;border-radius:11px!important;border:1px solid rgba(220,38,69,.7)!important;background:rgba(60,18,32,.96)!important;color:#ffd7dc!important;font:800 13px Tahoma,sans-serif!important;cursor:pointer}
+.etr-quest-hud{top:calc(64px + env(safe-area-inset-top,0px))!important;left:10px!important;right:auto!important;max-width:56vw!important;font-size:12px!important;z-index:1100!important;pointer-events:none}
+#etr-quick-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:1180;display:flex;gap:6px;padding:6px;border-radius:18px;border:1px solid rgba(212,175,55,.55);background:rgba(16,12,28,.88);box-shadow:0 12px 34px rgba(0,0,0,.55);font-family:Tahoma,sans-serif}
+#etr-quick-bar button{min-height:46px;min-width:64px;padding:4px 10px;border-radius:13px;border:1px solid rgba(139,92,246,.6);background:linear-gradient(160deg,rgba(52,34,78,.96),rgba(28,20,44,.96));color:#ffe9a8;font:800 12px Tahoma,sans-serif;cursor:pointer}
+#etr-quick-bar button:active{background:rgba(110,72,170,.98)}
+body.etr-reduce-motion *,body.etr-reduce-motion *:before,body.etr-reduce-motion *:after{animation-duration:.001s!important;transition-duration:.001s!important}
+@media(max-width:520px){#etr-quick-bar button{min-width:56px;padding:4px 7px}.etr-quest-hud{max-width:52vw!important}}
+</style>
+<script>
+/* V4099 UI polish: sheet close + one panel at a time + Esc + HUD placement + player summary in menu */
+(function(){
+var menu=document.getElementById('etr-pro-menu'),menuBtn=document.getElementById('etr-pro-menu-btn');
+if(!menu)return;
+var summary=document.createElement('div');summary.className='etr-menu-summary';summary.id='etr-menu-summary';
+var search=document.getElementById('etr-pro-search');
+if(search&&search.nextSibling)menu.insertBefore(summary,search.nextSibling);else menu.prepend(summary);
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function refreshSummary(){var p=prog();summary.innerHTML='🧙 <b>Eron</b> · سطح '+(p.level||1)+' از ۱۰۰<br>💰 '+(p.gold||0)+' طلا · 🏆 '+(p.wins||0)+' پیروزی · 🐉 '+(p.bossKills||0)+' باس‌کشی';}
+refreshSummary();
+if(menuBtn)menuBtn.addEventListener('click',refreshSummary);
+function sheets(){return [].slice.call(document.querySelectorAll('.etr-sheet'));}
+function decorate(){
+ sheets().forEach(function(sh){
+  if(sh.dataset.etrClose)return;sh.dataset.etrClose='1';
+  var c=document.createElement('button');c.className='etr-sheet-close';c.textContent='✕ بستن';
+  c.setAttribute('aria-label','بستن پنل');
+  c.onclick=function(e){e.stopPropagation();sh.style.display='none';};
+  sh.prepend(c);
+ });
+ /* quest HUD: keep clear of menu button */
+ document.querySelectorAll('body>div').forEach(function(d){
+  if(d.style.position==='fixed'&&!d.querySelector('button')&&(d.textContent||'').indexOf('هدف:')>-1)
+   d.classList.add('etr-quest-hud');
+ });
+}
+menu.addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('.etr-menu-item'):null;if(!b)return;
+ var before=sheets().filter(function(sh){return sh.style.display==='flex'||sh.style.display==='block';});
+ setTimeout(function(){
+  decorate();
+  var now=sheets().filter(function(sh){return sh.style.display==='flex'||sh.style.display==='block';});
+  var fresh=now.filter(function(sh){return before.indexOf(sh)<0;});
+  var keep=fresh.length?fresh[fresh.length-1]:(now.length===1?now[0]:null);
+  if(keep)sheets().forEach(function(sh){if(sh!==keep)sh.style.display='none';});
+ },60);
+},true);
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){menu.classList.remove('open');sheets().forEach(function(sh){sh.style.display='none';});}
+});
+decorate();[900,2500,6000].forEach(function(ms){setTimeout(decorate,ms);});
+window.ETRANOM_V4099={sheets:function(){return sheets().length;},summary:refreshSummary};
+})();
+
+/* V4100 quick action bar: menu / character / guide / market, always in place at bottom */
+(function(){
+var bar=document.createElement('div');bar.id='etr-quick-bar';bar.setAttribute('dir','rtl');
+document.body.appendChild(bar);
+function findItem(keys){
+ var items=document.querySelectorAll('#etr-pro-menu .etr-menu-item');
+ for(var i=0;i<items.length;i++)for(var j=0;j<keys.length;j++)
+  if(items[i].textContent.indexOf(keys[j])>-1)return items[i];
+ return null;
+}
+function add(label,fn){
+ var b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.appendChild(b);return b;
+}
+add('☰ منو',function(){var m=document.getElementById('etr-pro-menu');if(m)m.classList.toggle('open');});
+[['🧙 شخصیت',['شخصیت من','پروفایل']],['📜 ماموریت',['راهنمای ماجراجو','ماموریت']],['🏪 بازار',['بازار بازیکن رن','بازار']]].forEach(function(q){
+ add(q[0],function(){
+  var m=document.getElementById('etr-pro-menu');if(m)m.classList.remove('open');
+  var item=findItem(q[1]);if(item)item.click();
+ });
+});
+window.ETRANOM_V4100={quickButtons:function(){return bar.children.length;}};
+})();
+
+/* V4101 real UI settings: font size, reduce motion, menu side — saved and applied */
+(function(){
+var menu=document.getElementById('etr-pro-menu');if(!menu)return;
+var KEY='etranom_ui_settings_v4101';
+var set={font:13,reduceMotion:false,menuLeft:false};
+try{Object.assign(set,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+function apply(){
+ document.documentElement.style.setProperty('--etr-ui-font',set.font+'px');
+ document.body.classList.toggle('etr-reduce-motion',!!set.reduceMotion);
+ document.body.classList.toggle('etr-menu-left',!!set.menuLeft);
+ try{localStorage.setItem(KEY,JSON.stringify(set));}catch(e){}
+}
+var panel=document.createElement('div');panel.className='etr-sheet';panel.setAttribute('dir','rtl');
+panel.style.cssText='position:fixed;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;color:#f3e9d2';
+document.body.appendChild(panel);
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},4500);}
+function item(label,fn){
+ var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif;cursor:pointer';
+ b.onclick=fn;panel.appendChild(b);return b;
+}
+function status(){show('⚙ تنظیمات رابط<br>اندازه متن منو: '+set.font+'px · کاهش حرکت: '+(set.reduceMotion?'روشن':'خاموش')+' · جای منو: '+(set.menuLeft?'چپ':'راست')+'<br>همه ذخیره و اعمال شده‌اند.');}
+item('🔎 متن منو بزرگ‌تر',function(){set.font=Math.min(17,set.font+1);apply();status();});
+item('🔍 متن منو کوچک‌تر',function(){set.font=Math.max(11,set.font-1);apply();status();});
+item('🌀 کاهش حرکت و انیمیشن',function(){set.reduceMotion=!set.reduceMotion;apply();status();});
+item('↔ جابه‌جایی جای منو راست/چپ',function(){set.menuLeft=!set.menuLeft;apply();status();});
+item('📋 وضعیت تنظیمات رابط',status);
+var toggle=document.createElement('button');toggle.className='etr-menu-item';toggle.textContent='⚙ تنظیمات رابط و دکمه‌ها';
+toggle.onclick=function(){menu.classList.remove('open');panel.style.display=panel.style.display==='flex'?'none':'flex';};
+var heads=menu.querySelectorAll('h3');menu.appendChild(toggle);
+apply();
+window.ETRANOM_V4101={settings:function(){return Object.assign({},set);}};
+})();
+</script>
+
+<style>
+/* V4099-V4107 professional UI polish */
+#etr-pro-menu-btn{top:calc(10px + env(safe-area-inset-top))!important;right:calc(10px + env(safe-area-inset-right))!important}
+#etr-pro-menu{top:calc(64px + env(safe-area-inset-top))!important;right:calc(10px + env(safe-area-inset-right))!important}
+.etr-sheet{top:calc(70px + env(safe-area-inset-top))!important;scroll-padding-top:54px}
+.etr-sheet-close{position:sticky!important;top:0!important;z-index:5;width:100%!important;min-height:42px!important;margin-bottom:6px!important;border-radius:12px!important;border:1px solid #d4af37!important;background:linear-gradient(135deg,#4a2b6b,#1d1430)!important;color:#ffe9a8!important;font:800 14px Tahoma,sans-serif!important;cursor:pointer}
+#etr-action-bar{bottom:calc(14px + env(safe-area-inset-bottom))!important}
+@media(max-width:520px){.etr-sheet{width:min(94vw,430px)!important;max-height:calc(100dvh - 140px)!important}}
+</style>
+<script>
+/* V4099-V4107: every live panel becomes one clean sheet with a close button; only one sheet open; Escape closes. */
+(function(){
+function sheets(){return [].slice.call(document.querySelectorAll('body>div')).filter(function(d){
+ return d.style.position==='fixed'&&parseInt(d.style.top,10)===124&&d.querySelectorAll(':scope>button').length>=2;});}
+function polish(){
+ sheets().forEach(function(p){
+  p.classList.add('etr-sheet');
+  if(!p.querySelector(':scope>.etr-sheet-close')){
+   var c=document.createElement('button');c.className='etr-sheet-close';c.textContent='✕ بستن بخش';
+   c.onclick=function(){p.style.display='none';};
+   p.insertBefore(c,p.firstChild);
+  }
+ });
+}
+var observer=new MutationObserver(function(){
+ polish();
+ var open=sheets().filter(function(p){return p.style.display==='flex';});
+ if(open.length>1){var keep=open[open.length-1];open.forEach(function(p){if(p!==keep)p.style.display='none';});}
+});
+observer.observe(document.body,{attributes:true,subtree:true,attributeFilter:['style']});
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){sheets().forEach(function(p){p.style.display='none';});
+  var m=document.getElementById('etr-pro-menu');if(m)m.classList.remove('open');}
+});
+polish();[500,1500,3500,6500].forEach(function(ms){setTimeout(polish,ms);});
+window.ETRANOM_V4099={sheets:function(){return sheets().length;},polish:polish};
+})();
+</script>
+
+<script>
+/* V4108-V4116 region mastery live panel */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+function makePanel(label,top){
+ var toggle=document.createElement('button');toggle.textContent=label;
+ toggle.style.cssText='position:fixed;left:10px;top:'+top+'px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+ document.body.appendChild(toggle);
+ var panel=document.createElement('div');
+ panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+ document.body.appendChild(panel);
+ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+ return panel;
+}
+function item(panel,label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);return b;}
+
+var panel=makePanel('🏅 تسلط منطقه‌ها و پیمان خاکستر',4100);
+var TIERS=[[3,120,60,1,'آشنای منطقه'],[10,350,180,2,'شکارچی منطقه'],[25,900,450,4,'فرمانروای منطقه']];
+for(var r=1;r<=10;r++)(function(region){
+ item(panel,'⚔ ثبت پیروزی منطقه '+region+' · سطح '+((region-1)*10+1)+' تا '+(region*10),function(){
+  var need=(region-1)*10+1;
+  if(prog.level<need){show('سطح '+need+' برای منطقه '+region+' لازم است؛ سطح تو '+prog.level);return;}
+  prog.regionWins=prog.regionWins||{};prog.regionWins[region]=(prog.regionWins[region]||0)+1;prog.wins++;save();
+  show('⚔ پیروزی منطقه '+region+' ثبت شد<br>پیروزی‌های این منطقه: '+prog.regionWins[region]);
+ });
+ TIERS.forEach(function(t,tier){
+  item(panel,'🏅 منطقه '+region+' · '+t[4]+' · '+t[0]+' پیروزی',function(){
+   prog.regionWins=prog.regionWins||{};prog.masteryClaimed=prog.masteryClaimed||{};
+   var wins=prog.regionWins[region]||0,key=region+':'+tier;
+   if(wins<t[0]){show(t[0]+' پیروزی در منطقه '+region+' لازم است؛ داری '+wins);return;}
+   if(prog.masteryClaimed[key]){show('جایزه «'+t[4]+'» منطقه '+region+' قبلاً گرفته شده.');return;}
+   prog.masteryClaimed[key]=true;prog.gold+=t[1];prog.xp+=t[2];prog.power+=t[3];save();
+   show('🏅 '+t[4]+' منطقه '+region+' شدی<br>+'+t[1]+' طلا، +'+t[2]+' تجربه، قدرت +'+t[3]);
+  });
+ });
+})(r);
+item(panel,'🏅 وضعیت تسلط منطقه‌ها',function(){
+ prog.regionWins=prog.regionWins||{};prog.masteryClaimed=prog.masteryClaimed||{};
+ var total=0;for(var i=1;i<=10;i++)total+=prog.regionWins[i]||0;
+ show('پیروزی منطقه‌ای: '+total+'<br>جایزه‌های تسلط: '+Object.keys(prog.masteryClaimed).length+' از ۳۰<br>سطح '+prog.level+' از ۱۰۰ · قدرت '+prog.power);
+});
+})();
+</script>
+
+<script>
+/* V4117-V4125 Ash Star Forge + presence rank live panel */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+function makePanel(label,top){
+ var toggle=document.createElement('button');toggle.textContent=label;
+ toggle.style.cssText='position:fixed;left:10px;top:'+top+'px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+ document.body.appendChild(toggle);
+ var panel=document.createElement('div');
+ panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+ document.body.appendChild(panel);
+ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+ return panel;
+}
+function item(panel,label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);return b;}
+
+var panel=makePanel('⭐ آهنگری ستاره خاکستر و رتبه حضور',4160);
+var RARITY=['معمولی','غیرمعمول','کمیاب','حماسی','افسانه‌ای','اسطوره‌ای'];
+function cost(star){return{gold:150+star*150,materials:3+star*2,gems:star>=3?1:0};}
+item(panel,'⭐ ارتقای ستاره تجهیزات برام',function(){
+ prog.gearStar=prog.gearStar||0;
+ if(prog.gearStar>=5){show('⭐ تجهیزات در ستاره اسطوره‌ای است؛ بالاتر ندارد.');return;}
+ var c=cost(prog.gearStar);
+ if(prog.gold<c.gold||prog.materials<c.materials||prog.gems<c.gems){
+  show('برای ستاره '+(prog.gearStar+1)+': '+c.gold+' طلا، '+c.materials+' مواد'+(c.gems?' و '+c.gems+' جواهر':'')+' لازم است.');return;}
+ prog.gold-=c.gold;prog.materials-=c.materials;prog.gems-=c.gems;prog.gearStar++;prog.power+=3+prog.gearStar;save();
+ show('⭐ تجهیزات ستاره '+prog.gearStar+' شد · '+RARITY[prog.gearStar]+'<br>قدرت تو: '+prog.power);
+});
+item(panel,'💎 خرید جواهر ستاره با ۲۵۰ طلا',function(){
+ if(prog.gold<250){show('۲۵۰ طلا برای جواهر لازم است؛ داری '+prog.gold);return;}
+ prog.gold-=250;prog.gems++;save();show('💎 یک جواهر گرفتی<br>جواهرها: '+prog.gems);
+});
+item(panel,'👑 رتبه حضور زنده من',function(){
+ var score=prog.level*100+prog.wins*10+prog.bossKills*50+Math.floor(prog.gold/10)+prog.power*5;
+ var rank=score>=15000?'افسانه خاکستر':score>=7000?'فرمانروای خاکستر':score>=3000?'قهرمان خاکستر':score>=1000?'ماجراجوی خاکستر':'تازه‌وارد خاکستر';
+ prog.presenceScore=score;save();
+ show('👑 '+rank+'<br>امتیاز حضور: '+score+'<br>سطح '+prog.level+' · پیروزی '+prog.wins+' · باس‌کشی '+prog.bossKills+' · قدرت '+prog.power);
+});
+item(panel,'⭐ وضعیت ستاره و منابع',function(){
+ prog.gearStar=prog.gearStar||0;var c=prog.gearStar<5?cost(prog.gearStar):null;
+ show('ستاره تجهیزات: '+prog.gearStar+' از ۵ · '+RARITY[prog.gearStar]+'<br>طلا '+prog.gold+' · مواد '+prog.materials+' · جواهر '+prog.gems+(c?'<br>ستاره بعدی: '+c.gold+' طلا، '+c.materials+' مواد'+(c.gems?'، '+c.gems+' جواهر':''):''));
+});
+})();
+</script>
