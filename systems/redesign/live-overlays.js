@@ -5964,8 +5964,8 @@ function drawCity(t,playerEnt){
  ctx.fillStyle='#2e2a3a';ctx.fillRect(0,0,WW,WH);
  ctx.fillStyle='#38304a';for(var gy=0;gy<10;gy++)for(var gx=0;gx<14;gx++)if((gx+gy)%2)ctx.fillRect(gx*128,gy*128,128,128);
  ctx.fillStyle='rgba(76,58,96,.55)';for(var gp=0;gp<46;gp++){ctx.beginPath();ctx.ellipse(hash(gp+700)*WW,hash(gp+800)*WH,34+hash(gp+900)*70,16+hash(gp+1000)*30,0,0,7);ctx.fill();}
- if(ok(A.ground))ctx.drawImage(A.ground,0,0,WW,WH);
- ctx.fillStyle='rgba(24,18,38,.07)';ctx.fillRect(0,0,WW,WH);
+ if(ok(A.ground)){try{ctx.filter='brightness(1.45) saturate(1.15)';}catch(e){}ctx.drawImage(A.ground,0,0,WW,WH);try{ctx.filter='none';}catch(e){}}
+ ctx.fillStyle='rgba(255,220,170,.06)';ctx.fillRect(0,0,WW,WH);
  /* stone roads: north-south + east-west + plaza */
  ctx.fillStyle='rgba(96,82,86,.88)';
  ctx.fillRect(WW/2-70,0,140,WH);ctx.fillRect(0,WH*.55-58,WW,116);
@@ -6019,8 +6019,7 @@ function drawCity(t,playerEnt){
  [[.74,.48],[.77,.50],[.24,.48]].forEach(function(p){ent(wy(p[1]),function(){crate(wx(p[0]),wy(p[1]));});});
  [[.70,.50],[.27,.50],[.90,.72]].forEach(function(p){ent(wy(p[1]),function(){barrel(wx(p[0]),wy(p[1]));});});
  [[.30,.92,300],[.70,.92,300],[.10,.70,220],[.90,.70,220]].forEach(function(f){ent(wy(f[1]),function(){fence(wx(f[0]),wy(f[1]),f[2]);});});
- ent(wy(.52),function(){signpost(wx(.40),wy(.52),['↑ دروازه شمالی','→ بازار و انجمن']);});
- ent(wy(.68),function(){signpost(wx(.60),wy(.68),['↓ آبادی‌ها','← کیمیاگری']);});
+ /* video declutter: no signpost labels competing with door/building labels */
  /* NPCs patrol a short beat around their post: walk, pause, turn back. */
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*90,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*10;
@@ -6044,12 +6043,7 @@ function drawCity(t,playerEnt){
  ctx.fillStyle='rgba(255,222,150,.9)';
  for(var rs=0;rs<18;rs++){var ry2=36+rs*68;[-82,82].forEach(function(off){ctx.beginPath();ctx.arc(WW/2+off,ry2,3.2,0,7);ctx.fill();});}
  overheadBanners(t);
- /* district nameplates: five Ash City sections readable on the map */
- [['بخش مرکزی',.50,.46],['بخش تجاری',.78,.56],['خدمات و حرفه‌ها',.20,.56],['اجتماعی و ماجراجویان',.68,.78],['مسکونی آرام',.34,.82]].forEach(function(d){
-  var x=wx(d[1]),y=wy(d[2]);ctx.fillStyle='rgba(18,12,30,.72)';
-  ctx.beginPath();ctx.roundRect(x-86,y-16,172,30,15);ctx.fill();
-  ctx.strokeStyle='rgba(212,175,55,.6)';ctx.lineWidth=1.5;ctx.stroke();
-  label(d[0],x,y+5,'#ffe9a8',13);});
+ /* video declutter: district plates removed; door rings + building labels remain */
 }
 function drawRegion(t,playerEnt){
  /* painted burnt-forest ground first: never black while art loads */
