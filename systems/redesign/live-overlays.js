@@ -6824,10 +6824,74 @@ function bindArenaWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Classic RPG dungeon window: entrance plaque, six-wave ladder, final boss
+   and party/nightmare modes, inspired by MMO dungeon-finder/codex screens
+   (wave rows, clear count, reward strip). Original ETRANOM layout/text;
+   entering stays walk-in on the map, no travel or start button here. */
+function dungeonWindow(p){
+ var region=menuRegion(p),wave=Math.min(6,Math.max(1,p.dungeonWave||1));
+ var clears=p.dungeonClears||0,partyWave=p.partyWave||0,night=p.nightmareClears||0,keys=p.towerKeys||0;
+ var names=['دروازه ریشه‌ها','تالار خارها','پل استخوانی','اتاق زمزمه‌ها','آتشدان خاکستر','فرمانروای ریشه‌های تباه'];
+ var rows=names.map(function(name,i){
+  var w=i+1,state=w<wave?'done':w===wave?'current':'locked';
+  var icon=w===6?'👑':state==='done'?'✅':state==='current'?'📍':'🔒';
+  var pct=state==='done'?100:state==='current'?50:0;
+  return '<button class="etr-market-row etr-dungeon-row '+state+'" data-dungeon-row="waves" data-name="'+icon+' موج '+w+' از ۶ · '+name+'"'
+   +' data-meta="سیاه‌چال منطقه '+region+' · موج '+w+' از ۶<br>'+(w===6?'باس نهایی سیاه‌چال؛ با شکستش پاک‌سازی کامل و کلید برج می‌گیری.':'دشمن‌های این موج را در کادر کارتی نبرد شکست بده تا موج بعدی باز شود.')
+   +'<br>ورود با راه‌رفتن روی نقشه و رسیدن به ورودی سیاه‌چال است؛ دکمه سفر و شروع از منو وجود ندارد.">'
+   +'<span class="etr-market-medal">'+icon+'</span>'
+   +'<span class="etr-bestiary-main"><b>موج '+w+' · '+name+'</b>'
+   +'<small>'+(w===6?'👑 باس نهایی سیاه‌چال':'موج دشمن‌های سیاه‌چال')+' · منطقه '+region+'</small>'
+   +'<span class="etr-ach-bar"><i style="width:'+pct+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">'+(state==='done'?'تمام شد':state==='current'?'موج تو':'قفل')+'</span></button>';
+ }).join('');
+ rows+='<button class="etr-market-row etr-dungeon-row" data-dungeon-row="party" data-name="👥 سیاه‌چال گروهی"'
+  +' data-meta="موج گروهی فعلی '+partyWave+' از ۶<br>با گروه پنج‌نفره موج‌ها را پاک کن؛ پاک‌سازی گروهی امتیاز فصل می‌دهد.<br>شروع با راه‌رفتن و ورود به ورودی سیاه‌چال است.">'
+  +'<span class="etr-market-medal">👥</span><span class="etr-bestiary-main"><b>سیاه‌چال گروهی</b>'
+  +'<small>گروه پنج‌نفره · امتیاز فصل و طلا و تجربه</small></span>'
+  +'<span class="etr-skill-lv">موج '+partyWave+'/۶</span></button>'
+  +'<button class="etr-market-row etr-dungeon-row" data-dungeon-row="nightmare" data-name="🌑 سیاه‌چال کابوس"'
+  +' data-meta="پاک‌سازی کابوس '+night+' بار<br>حالت سخت‌تر سیاه‌چال با جایزه بیشتر؛ اول سیاه‌چال عادی منطقه را کامل کن.<br>ورود با راه‌رفتن روی نقشه است.">'
+  +'<span class="etr-market-medal">🌑</span><span class="etr-bestiary-main"><b>سیاه‌چال کابوس</b>'
+  +'<small>حالت سخت · جایزه بیشتر</small></span>'
+  +'<span class="etr-skill-lv">'+night+' پاک‌سازی</span></button>'
+  +'<button class="etr-market-row etr-dungeon-row" data-dungeon-row="reward" data-name="🎁 جایزه پاک‌سازی"'
+  +' data-meta="پاک‌سازی کامل '+clears+' بار · کلید برج '+keys+'<br>شکست باس موج ششم کلید برج و طلا و تجربه می‌دهد و مکان مخفی را نزدیک‌تر می‌کند.<br>جایزه‌ها در کوله می‌نشینند و کوله فقط وسایل توست.">'
+  +'<span class="etr-market-medal">🎁</span><span class="etr-bestiary-main"><b>جایزه پاک‌سازی</b>'
+  +'<small>کلید برج، طلا و تجربه</small></span>'
+  +'<span class="etr-skill-lv">🗝 '+keys+'</span></button>';
+ return '<div class="etr-market-window etr-dungeon-window"><div class="etr-market-banner"><span class="etr-market-crest">🏰</span><div>'
+  +'<b>سیاه‌چال منطقه '+region+'</b>'
+  +'<small>شش موج پشت سر هم · موج فعلی '+wave+' از ۶ · پاک‌سازی کامل '+clears+' بار</small>'
+  +'<small>سیاه‌چال فقط همین‌جا در منو خوانده می‌شود؛ ورود با راه‌رفتن روی نقشه و رسیدن به ورودی آن است.</small></div></div>'
+  +'<div class="etr-market-strip"><span>🌊 موج تو<b>'+wave+'/۶</b></span><span>🏆 پاک‌سازی<b>'+clears+'</b></span>'
+  +'<span>👥 موج گروهی<b>'+partyWave+'/۶</b></span><span>🗝 کلید برج<b>'+keys+'</b></span></div>'
+  +'<div class="etr-quest-tabs etr-market-tabs" role="tablist">'
+  +[['all','همه'],['waves','موج‌ها'],['party','گروهی'],['nightmare','کابوس'],['reward','جایزه']].map(function(t,i){
+     return '<button role="tab" data-dungeon-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-market-list">'+rows+'</div>'
+  +'<div class="etr-bag-detail" id="etr-dungeon-detail">روی یک موج بزن تا جزئیاتش را ببینی؛ برای ورود روی نقشه راه برو و وارد سیاه‌چال شو.</div>'
+  +'</div>';
+}
+function bindDungeonWindow(root){
+ root.querySelectorAll('[data-dungeon-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-dungeon-filter');
+  root.querySelectorAll('[data-dungeon-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-dungeon-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-dungeon-row')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-dungeon-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-dungeon-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-dungeon-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🏰</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
  ['tower','🗼','برج','نردبان ۲۰ طبقه برج منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/towers.json').then(function(d){var t=d.towers.filter(function(x){return x.region===region;})[0];return towerWindow(p,t);});}],
+ ['dungeon','🏰','سیاه‌چال','شش موج و باس سیاه‌چال منطقه',function(p){return Promise.resolve(dungeonWindow(p));}],
  ['npc','🧑','NPC','مردم شهر و منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return npcWindow(p,d);});}],
  ['skill','✨','مهارت','پنجره مهارت تخصص تو',function(p){return menuJson('./content/packs/complete-systems/skills.json').then(function(d){return skillWindow(p,d);});}],
  ['craft','⚒','ساخت','دفتر ساخت منطقه تو',function(p){var region=menuRegion(p);var base=region===1?'./content/packs/region_one_master_v2/':'./content/packs/region_'+String(region).padStart(2,'0')+'_recipes/';var recipes=region===1?base+'recipes/recipes.json':base+'recipes.json';var materials=region===1?base+'materials/materials.json':base+'materials.json';return Promise.all([menuJson(recipes),menuJson(materials)]).then(function(all){return craftWindow(p,all[0],all[1]);});}],
@@ -6847,13 +6911,13 @@ var MENU_SECTIONS=[
  ['arena','⚔','آرنا و PvP','رتبه، فصل و سالن نبرد',function(p){return Promise.resolve(arenaWindow(p));}]
 ];
 /* RPG menu zones: every feature has one fixed home, like other RPG lobbies. */
-var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower']],['🧙 شخصیت',['character','equipment','skill','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','arena','mail']],['📅 امروز و سیستم',['daily','settings']]];
+var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower','dungeon']],['🧙 شخصیت',['character','equipment','skill','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','arena','mail']],['📅 امروز و سیستم',['daily','settings']]];
 function openMenuSection(id){
  var p=prog(),sec=null;MENU_SECTIONS.forEach(function(x){if(x[0]===id)sec=x;});if(!sec)return;
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);bindArenaWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);bindArenaWindow(detail);bindDungeonWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

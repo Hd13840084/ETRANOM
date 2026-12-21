@@ -580,3 +580,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-set-seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(139,92,246,.6);background:rgba(28,18,46,.94);color:#cdbcf5;font:700 13px Tahoma,sans-serif}
 .etr-set-seg button.active{border-color:#ffe9a8;color:#ffe9a8;background:linear-gradient(160deg,rgba(176,116,32,.85),rgba(74,36,64,.96))}
 .etr-menu-tile[data-section="settings"]{background-image:url('../../assets/redesign/ui-complete/ui-intro-guide.webp')}
+
+/* Dungeon window: wave ladder rows reuse market frame + progress bars. */
+.etr-dungeon-window{background:radial-gradient(circle at 50% 0,rgba(220,38,69,.30),transparent 55%),linear-gradient(160deg,rgba(52,26,64,.94),rgba(14,9,26,.97))}
+.etr-dungeon-row{min-height:58px}
+.etr-dungeon-row.current{border:2px solid #dc2645;box-shadow:0 0 16px rgba(220,38,69,.5)}
+.etr-dungeon-row.done{border-color:#d4af37}
+.etr-dungeon-row.locked{opacity:.72}
+.etr-dungeon-row.selected{border-color:#ffe9a8;box-shadow:0 0 14px rgba(255,233,168,.5)}
+.etr-dungeon-row .etr-ach-bar i{background:linear-gradient(90deg,#dc2645,#d4af37,#ffe9a8)}

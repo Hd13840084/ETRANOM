@@ -100,3 +100,6 @@ assert.ok(live.includes('function settingsWindow'),'settings window present');
 assert.ok(live.includes('data-set-toggle')&&live.includes('data-set-slider')&&live.includes('data-set-seg'),'settings toggles sliders segmented present');
 assert.ok(!live.includes("['system','⚙'"),'duplicate system section merged into settings');
 assert.ok(menuCss.includes('.etr-settings-window'),'settings window artwork present');
+
+assert.ok(live.includes('dungeonWindow')&&live.includes('data-dungeon-filter'),'dungeon graphical window with tabs present');
+assert.ok(menuCss.includes('.etr-dungeon-window'),'dungeon window artwork present');
