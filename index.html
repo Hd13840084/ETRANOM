@@ -1557,3 +1557,17 @@ body:has(.starting-region-map) #etr-social-launch,body:has(.starting-region-map)
 .explore-viewport canvas{image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
 .exploration-screen .explore-viewport{background:#17191a url('./assets/redesign/live/live-ash-city.webp') center/cover no-repeat}.explore-viewport canvas{opacity:.78}.explore-viewport{background-size:cover!important}.shell,.panel{background-image:linear-gradient(rgba(12,10,18,.88),rgba(12,10,18,.94)),url('./assets/redesign/ui-complete/ui-menus-pages.webp')!important;background-size:cover!important}.etr-battle-screen{background-image:linear-gradient(rgba(10,8,16,.82),rgba(10,8,16,.9)),url('./assets/redesign/battle-card-frame/battle-card-frame-main.webp')!important;background-size:cover!important;background-position:center!important}
 </style>
+<script>
+(function(){var c=document.createElement('canvas');c.style.cssText='position:fixed;z-index:55;pointer-events:none;border-radius:12px';document.body.appendChild(c);var ctx=c.getContext('2d');
+var ground=new Image();ground.src='./assets/redesign/live/live-ash-city.webp';
+var avatar=new Image();avatar.src='./assets/characters/v2063-fullbody/gunner_2.webp';
+var smith=new Image();smith.src='./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp';
+var inn=new Image();inn.src='./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp';
+function draw(){var v=document.querySelector('.explore-viewport');if(!v){c.style.display='none';requestAnimationFrame(draw);return;}
+var r=v.getBoundingClientRect();c.style.display='block';c.style.left=r.left+'px';c.style.top=r.top+'px';c.width=r.width;c.height=r.height;
+if(ground.complete&&ground.naturalWidth)ctx.drawImage(ground,0,0,c.width,c.height);
+if(smith.complete&&smith.naturalWidth)ctx.drawImage(smith,c.width*.62,c.height*.08,c.width*.34,c.height*.3);
+if(inn.complete&&inn.naturalWidth)ctx.drawImage(inn,c.width*.04,c.height*.08,c.width*.34,c.height*.3);
+if(avatar.complete&&avatar.naturalWidth){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=16;ctx.drawImage(avatar,c.width/2-46,c.height/2-110,92,132);}
+requestAnimationFrame(draw);}draw();})();
+</script>
