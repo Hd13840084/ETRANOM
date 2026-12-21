@@ -5970,6 +5970,27 @@ function drawCity(t,playerEnt){
  var ents=[];
  function ent(y,fn){ents.push({y:y,fn:fn});}
  ent(fy+40,function(){label('⛲ فواره مرکزی',fx,fy+86,'#cfe6ff',13);});
+ /* living fountain: arcing water jets + spray + benches/flower beds around plaza */
+ ent(fy+30,function(){
+  ctx.strokeStyle='rgba(190,225,255,.9)';ctx.lineWidth=3;
+  for(var j=-2;j<=2;j++){var sway=Math.sin(t/380+j)*4;
+   ctx.beginPath();ctx.moveTo(fx,fy-52);
+   ctx.quadraticCurveTo(fx+j*34+sway,fy-118-Math.abs(j)*-8,fx+j*58,fy-14);ctx.stroke();}
+  ctx.fillStyle='rgba(220,240,255,.95)';
+  for(var d=0;d<22;d++){var a=d/22*Math.PI*2,rr=34+((t/9+d*17)%58);
+   ctx.beginPath();ctx.arc(fx+Math.cos(a)*rr,fy-16+Math.sin(a)*rr*.34-((t/14+d*11)%26),2.1,0,7);ctx.fill();}
+  ctx.fillStyle='#d8c9ff';ctx.beginPath();ctx.arc(fx,fy-58+Math.sin(t/500)*3,7,0,7);ctx.fill();});
+ [[.38,.60],[.62,.60],[.44,.68],[.56,.68]].forEach(function(q){ent(wy(q[1]),function(){
+  var x=wx(q[0]),y=wy(q[1]);shadow(x,y,54);
+  ctx.fillStyle='#4a3a2c';ctx.fillRect(x-52,y-18,104,12);ctx.fillRect(x-52,y-38,104,10);
+  ctx.fillStyle='#2a2138';ctx.fillRect(x-44,y-6,9,18);ctx.fillRect(x+35,y-6,9,18);});});
+ [[.34,.66],[.66,.66],[.40,.50],[.60,.50]].forEach(function(q){ent(wy(q[1]),function(){
+  var x=wx(q[0]),y=wy(q[1]);shadow(x,y,58);
+  ctx.fillStyle='#3c2d24';ctx.beginPath();ctx.ellipse(x,y,62,24,0,0,7);ctx.fill();
+  ctx.strokeStyle='#8d7048';ctx.lineWidth=3;ctx.stroke();
+  for(var f=0;f<14;f++){var fx2=x-48+(f*37)%96,fy2=y-10+(f*23)%20;
+   ctx.strokeStyle='#5f9e6a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx2,fy2+7);ctx.lineTo(fx2,fy2-4);ctx.stroke();
+   ctx.fillStyle=f%3?'#c084fc':'#ffd98a';ctx.beginPath();ctx.arc(fx2,fy2-7,4,0,7);ctx.fill();}});});
  [[A.gate,.50,.34,330,'دروازه شمالی ← جنگل سوخته'],[A.inn,.18,.40,330,'مسافرخانه الا'],
   [A.smith,.82,.40,330,'آهنگری برام'],[A.alchemy,.15,.62,300,'کیمیاگری لیورا'],
   [A.street,.85,.62,330,'خیابان ساختمان‌ها · انجمن و بازار'],[A.houses,.50,.86,430,'محله مسکونی · جنوب: آبادی‌ها']
