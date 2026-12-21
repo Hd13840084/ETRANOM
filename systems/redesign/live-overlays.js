@@ -5633,6 +5633,15 @@ var sheet=document.createElement('div');sheet.id='etr-move-sheet';document.body.
 var menuBtn=document.createElement('button');menuBtn.id='etr-game-menu-btn';menuBtn.textContent='☰';menuBtn.title='منوی بازی';document.body.appendChild(menuBtn);
 var menuSheet=document.createElement('div');menuSheet.id='etr-game-menu-sheet';menuSheet.setAttribute('dir','rtl');document.body.appendChild(menuSheet);
 var hint=document.createElement('div');hint.id='etr-move-hint';hint.textContent='با جوی‌استیک حرکت کن · برو تا دروازه، در ساختمان یا NPC';document.body.appendChild(hint);
+/* RPG panel stack + XP bar: one panel at a time, tap outside or Escape closes the top panel. */
+var backdrop=document.createElement('div');backdrop.id='etr-panel-backdrop';document.body.appendChild(backdrop);
+var xpBar=document.createElement('div');xpBar.id='etr-xp-bar';xpBar.innerHTML='<span id="etr-xp-label"></span><div><i id="etr-xp-fill"></i></div>';document.body.appendChild(xpBar);
+function closePanels(){sheet.style.display='none';menuSheet.style.display='none';backdrop.style.display='none';}
+function showBackdrop(){backdrop.style.display='block';}
+backdrop.onclick=closePanels;
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePanels();});
+function refreshXp(){var p=prog(),lvl=p.level||1,xp=p.xp||0,pct=lvl>=100?100:Math.max(0,Math.min(100,xp%100));var f=document.getElementById('etr-xp-fill'),l=document.getElementById('etr-xp-label');if(f)f.style.width=pct+'%';if(l)l.textContent='سطح '+lvl+' از ۱۰۰';}
+setInterval(refreshXp,1000);refreshXp();
 var interactBtn=document.getElementById('etr-move-interact'),battleBtn=document.getElementById('etr-move-battle');
 function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
 function doubleTap(){window.dispatchEvent(new Event('touchend'));setTimeout(function(){window.dispatchEvent(new Event('touchend'));},70);}
@@ -5664,9 +5673,9 @@ bag.onclick=function(){var p=prog();
  +'<div>💎<b>'+(p.gems||0)+'</b><span>جواهر</span></div>'
  +'<div>🐟<b>'+(p.fish||0)+'</b><span>ماهی</span></div>'
  +'</div><button id="etr-move-potion">🧪 خوردن معجون</button><button id="etr-move-close">✕ بستن</button>';
- sheet.style.display='block';menuSheet.style.display='none';
- document.getElementById('etr-move-close').onclick=function(){sheet.style.display='none';};
- document.getElementById('etr-move-potion').onclick=function(){window.dispatchEvent(new KeyboardEvent('keydown',{key:'h'}));sheet.style.display='none';};
+ sheet.style.display='block';menuSheet.style.display='none';showBackdrop();
+ document.getElementById('etr-move-close').onclick=closePanels;
+ document.getElementById('etr-move-potion').onclick=function(){window.dispatchEvent(new KeyboardEvent('keydown',{key:'h'}));closePanels();};
 };
 /* Game menu: content lives in separate graphical sections, never in the bag or on the map. */
 function menuRegion(p){return Math.min(10,Math.floor(((p.level||1)-1)/10)+1);}
@@ -5702,8 +5711,8 @@ menuBtn.onclick=function(){
  menuSheet.innerHTML='<div class="etr-menu-head"><div><h3>☰ منوی بازی</h3><span>منطقه '+region+' · سطح '+(p.level||1)+' از ۱۰۰</span></div><button id="etr-game-menu-close">✕</button></div>'
  +MENU_ZONES.map(function(zone){return '<h4 class="etr-menu-zone">'+zone[0]+'</h4><div class="etr-menu-grid">'+zone[1].map(function(id){var sec=null;MENU_SECTIONS.forEach(function(x){if(x[0]===id)sec=x;});return sec?'<button class="etr-menu-tile" data-section="'+sec[0]+'"><span>'+sec[1]+'</span><b>'+sec[2]+'</b><small>'+sec[3]+'</small></button>':'';}).join('')+'</div>';}).join('')
  +'<div id="etr-game-menu-detail"><div class="etr-menu-loading">یک بخش را انتخاب کن؛ هر محتوا بخش جداگانه خودش را دارد.</div></div>';
- menuSheet.style.display='block';
- document.getElementById('etr-game-menu-close').onclick=function(){menuSheet.style.display='none';};
+ menuSheet.style.display='block';showBackdrop();
+ document.getElementById('etr-game-menu-close').onclick=closePanels;
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.onclick=function(){openMenuSection(b.getAttribute('data-section'));};});
 };
 var npcs=[['برام',.82,.42],['الا',.18,.42],['لیورا',.15,.68],['تورن',.85,.68],['نارا',.50,.72],['آمون',.32,.66],['سنا',.68,.66],['میرا',.22,.80],['آردن',.50,.34],['رن',.78,.80]];
@@ -5741,7 +5750,7 @@ function context(pos){
 window.__etrMoveContext=context;
 function enforce(){
  var inWorld=!!document.querySelector('.explore-viewport');
- hud.style.display=inWorld?'flex':'none';bag.style.display=inWorld?'block':'none';menuBtn.style.display=inWorld?'block':'none';hint.style.display=inWorld?'block':'none';
+ hud.style.display=inWorld?'flex':'none';bag.style.display=inWorld?'block':'none';menuBtn.style.display=inWorld?'block':'none';hint.style.display=inWorld?'block':'none';xpBar.style.display=inWorld?'flex':'none';if(!inWorld)closePanels();
  if(!inWorld){sheet.style.display='none';menuSheet.style.display='none';}
  /* joystick bar: keep only joystick, bottom-left */
  var joy=document.getElementById('etr-joy');
@@ -6760,7 +6769,7 @@ function enforce(){
  Array.prototype.forEach.call(document.body.children,function(el){
   if(el===c||el===vit)return;
   if(el.tagName==='CANVAS'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
-  if(['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast'].indexOf(el.id)>=0)return;
+  if(['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-xp-bar','etr-panel-backdrop','etr-joy-bar','etr-overlay-joy','etr-walk-toast'].indexOf(el.id)>=0)return;
   if(el.querySelector&&el.querySelector('.explore-viewport'))return;
   if(el.querySelector&&el.querySelector('[data-act]'))return;
   var st=window.getComputedStyle(el);
@@ -6875,7 +6884,7 @@ function cleanHud(){
  mm.style.display=inWorld?'block':'none';
  if(!inWorld){banner.style.display='none';return;}
  /* hide duplicate old fixed overlays/minimaps/menus; keep movement HUD only */
- var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner'];
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-xp-bar','etr-panel-backdrop','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner'];
  Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
   if(keep.indexOf(el.id)>=0)return;
   if(el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
@@ -7104,7 +7113,7 @@ function clean(){
  var inWorld=!!document.querySelector('.explore-viewport');
  guide.style.display=inWorld?'block':'none';
  if(!inWorld)return;
- var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner','etr-rpg-fx','etr-rpg-objective','etr-rpg-guide'];
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-xp-bar','etr-panel-backdrop','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner','etr-rpg-fx','etr-rpg-objective','etr-rpg-guide'];
  Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
   if(keep.indexOf(el.id)>=0||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
   if(el.querySelector&&el.querySelector('.explore-viewport'))return;
