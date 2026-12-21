@@ -4661,3 +4661,44 @@ item('🗝 وضعیت مخفی من',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3708-V3716 save profile settings live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function score(){return prog.level*100+(prog.wins||0)*10+(prog.bossKills||0)*100+prog.gold+(prog.power||0)*20;}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1064;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='💾 ذخیره و پروفایل';
+toggle.style.cssText='position:fixed;left:10px;top:860px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:912px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('☁ ذخیره پیشرفت',function(){
+ prog.cloudSavedAt=Date.now();prog.cloudSaves=(prog.cloudSaves||0)+1;save();
+ show('☁ پیشرفت ذخیره شد · دفعات ذخیره '+prog.cloudSaves+'<br>امتیاز پروفایل '+score());
+});
+item('👤 پروفایل من',function(){
+ show('👤 سطح '+prog.level+'/۱۰۰ · طلا '+prog.gold+' · پیروزی '+(prog.wins||0)+'<br>باس‌کشی '+(prog.bossKills||0)+' · قدرت '+(prog.power||0)+' · امتیاز '+score());
+});
+item('🔊 صدا روشن/خاموش',function(){
+ prog.sound=prog.sound===false?true:false;save();
+ show(prog.sound?'🔊 صدای بازی روشن شد.':'🔇 صدای بازی خاموش شد.');
+});
+item('🔐 کد پشتیبان ذخیره',function(){
+ var raw=[prog.level,prog.gold,prog.wins||0,prog.power||0,prog.region||1].join('-'),h=0;
+ for(var i=0;i<raw.length;i++)h=(h*31+raw.charCodeAt(i))>>>0;
+ prog.backupCode='ETR-'+h.toString(36).toUpperCase();save();
+ show('🔐 کد پشتیبان تو: <b>'+prog.backupCode+'</b><br>این کد از پیشرفت فعلی تو ساخته شده است.');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
