@@ -5210,3 +5210,43 @@ item('🏺 مجموعه عتیقه من',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3818-V3826 daily challenge tiers chest live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1073;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🎯 چالش روزانه';
+toggle.style.cssText='position:fixed;left:10px;top:2108px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2160px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var TIERS=[['🥉 چالش برنزی',15,100,50],['🥈 چالش نقره‌ای',40,220,110],['🥇 چالش طلایی',80,400,200]];
+TIERS.forEach(function(t,i){item(t[0]+' · قدرت '+t[1],function(){
+ prog.challengeDone=prog.challengeDone||{};var key=today()+':'+i;
+ if(prog.challengeDone[key]){show(t[0]+' امروز انجام شده.');return;}
+ if(prog.power<t[1]){show(t[0]+' قدرت '+t[1]+' لازم دارد؛ قدرت تو '+prog.power);return;}
+ prog.challengeDone[key]=true;prog.challenges=(prog.challenges||0)+1;
+ var gold=t[2]+Math.min(100,prog.level)*2;prog.gold+=gold;prog.xp+=t[3];save();
+ show(t[0]+' پیروز شدی!<br>+'+gold+' طلا و +'+t[3]+' تجربه · چالش‌ها '+prog.challenges);
+});});
+item('🎁 صندوق هفت چالش',function(){
+ var ready=Math.floor((prog.challenges||0)/7)-(prog.challengeChests||0);
+ if(ready<=0){show('🎁 برای صندوق بعدی '+(7-((prog.challenges||0)%7))+' چالش دیگر لازم است.');return;}
+ prog.challengeChests=(prog.challengeChests||0)+1;prog.gold+=500;prog.materials+=10;prog.power+=2;save();
+ show('🎁 صندوق باز شد!<br>+۵۰۰ طلا و +۱۰ مواد و قدرت +۲');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
