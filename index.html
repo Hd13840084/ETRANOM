@@ -4557,3 +4557,56 @@ item('👑 وضعیت پایان بازی من',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3690-V3698 advanced battle live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.hp=prog.hp||200;prog.maxHp=prog.maxHp||200;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1064;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⚔ نبرد پیشرفته';
+toggle.style.cssText='position:fixed;left:10px;top:652px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:704px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('🔥 ضربه کمبو',function(){
+ var base=24+prog.level*4+(prog.power||0),combo=prog.combo||0;
+ var dmg=Math.round(base*(1+combo*0.08));
+ prog.combo=Math.min(10,combo+1);prog.comboHits=(prog.comboHits||0)+1;save();
+ show('🔥 ضربه کمبو '+dmg+' آسیب · کمبو '+prog.combo+'/۱۰<br>هر ضربه پیاپی ۸٪ قوی‌تر می‌شود.');
+});
+item('🛡 دفاع / جاخالی',function(){
+ prog.guardStance=true;prog.guards=(prog.guards||0)+1;save();
+ show('🛡 حالت دفاع فعال شد · آسیب بعدی دشمن نصف می‌شود.');
+});
+item('🧪 معجون در نبرد',function(){
+ if((prog.potions||0)<1){show('🧪 معجون نداری؛ از لیورا در کیمیاگری بخر.');return;}
+ prog.potions--;var heal=Math.round(prog.maxHp*0.4);
+ prog.hp=Math.min(prog.maxHp,prog.hp+heal);prog.battlePotionsUsed=(prog.battlePotionsUsed||0)+1;save();
+ show('🧪 معجون خوردی · +'+heal+' جان · جان '+prog.hp+'/'+prog.maxHp);
+});
+item('🏃 فرار از نبرد',function(){
+ prog.combo=0;prog.flees=(prog.flees||0)+1;save();
+ show('🏃 از نبرد فرار کردی و به شهر خاکستر برگشتی · کمبو صفر شد.');
+});
+item('🎯 تمرین ضربه بحرانی',function(){
+ var lvl=prog.critLevel||0,cost=100+lvl*100;
+ if(lvl>=10){show('🎯 تمرین بحرانی کامل است · شانس ۳۸٪');return;}
+ if(prog.gold<cost){show('🎯 لازم: '+cost+' طلا · طلای تو '+prog.gold);return;}
+ prog.gold-=cost;prog.critLevel=lvl+1;prog.power=(prog.power||0)+2;save();
+ show('🎯 سطح بحرانی '+prog.critLevel+'/۱۰ · شانس ضربه بحرانی '+(18+prog.critLevel*2)+'٪ · قدرت +۲');
+});
+item('⚔ وضعیت نبرد من',function(){
+ show('⚔ کمبو '+(prog.combo||0)+'/۱۰ · ضربه کمبو '+(prog.comboHits||0)+'<br>دفاع '+(prog.guards||0)+' · فرار '+(prog.flees||0)+' · بحرانی سطح '+(prog.critLevel||0)+'/۱۰');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
