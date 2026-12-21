@@ -2031,7 +2031,7 @@ menuBtn.onclick=function(){panel.style.display=panel.style.display==='none'?'fle
 /* V2380 character sheet */
 function addBtn(label,color,fn){var c=document.createElement('button');c.textContent=label;c.style.cssText='min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';c.onclick=function(){panel.style.display='none';fn();};panel.appendChild(c);return c;}
 addBtn('🧙 شخصیت من','#8b5cf6',function(){
- show('🧙 <b>Eron</b> · سطح '+(prog.level||1)+'<br>❤️ جون: '+(prog.hp||'?')+'/'+(prog.maxHp||'?')+' · 🔵 مانا: '+(prog.mana||'?')+'/'+(prog.maxMana||'?')+'<br>⚔ حمله اضافه: +'+(prog.attackBonus||0)+' · سطح سلاح: '+(prog.weaponLevel||0)+'<br>💰 طلا: '+(prog.gold||0)+' · 🧪 معجون: '+(prog.potions||0)+' · 🌿 گیاه: '+(prog.herbs||0)+'<br>🏆 برد: '+(prog.wins||0)+' · منطقه: '+(prog.area==='region1'?'جنگل سوخته':'شهر خاکستر'));});
+ show('🧙 <b>'+(prog.name||'ماجراجو')+'</b> · سطح '+(prog.level||1)+'<br>❤️ جون: '+(prog.hp||'?')+'/'+(prog.maxHp||'?')+' · 🔵 مانا: '+(prog.mana||'?')+'/'+(prog.maxMana||'?')+'<br>⚔ حمله اضافه: +'+(prog.attackBonus||0)+' · سطح سلاح: '+(prog.weaponLevel||0)+'<br>💰 طلا: '+(prog.gold||0)+' · 🧪 معجون: '+(prog.potions||0)+' · 🌿 گیاه: '+(prog.herbs||0)+'<br>🏆 برد: '+(prog.wins||0)+' · منطقه: '+(prog.area==='region1'?'جنگل سوخته':'شهر خاکستر'));});
 /* V2381 tower run: 20 floors, checkpoint every 4 */
 addBtn('🗼 برج باستانی','#c9a45c',function(){
  var floor=prog.towerFloor||0;
@@ -4213,7 +4213,7 @@ item('👑 ماموریت حماسی تخصص',function(){
 });
 // V3644 character sheet
 item('🧾 برگه شخصیت کامل',function(){
- show('🧾 <b>Eron</b> · '+(prog.className||'—')+' · '+(prog.specName||'بدون تخصص')+
+ show('🧾 <b>'+(prog.name||'ماجراجو')+'</b> · '+(prog.className||'—')+' · '+(prog.specName||'بدون تخصص')+
  '<br>سطح '+prog.level+'/۱۰۰ · طلا '+prog.gold+' · قدرت '+(prog.power||0)+' · دفاع '+(prog.defense||0)+
  '<br>مهارت '+(prog.skillsLearned||0)+'/۱۰ · استعداد خرج‌شده '+(prog.talentsSpent||0)+
  '<br>همراه '+(prog.companionPower||0)+' · مرکب '+(prog.mountLevel||0)+'/۵ · منطقه '+(prog.region||1));
