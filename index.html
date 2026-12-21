@@ -6228,3 +6228,137 @@ item('⚔ وضعیت تالار نبرد PvP',function(){show('⚔ پله تال
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌾 آبادی کشتزار';
+toggle.style.cssText='position:fixed;left:10px;top:3632px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+item('🌾 ارتقای آسیاب امید تا پله ۱۰ · قدرت +۱ هر پله',function(){
+ prog.millTier=prog.millTier||1;
+ if(prog.millTier>=10){show('🌾 آسیاب به پله ۱۰ رسیده.');return;}
+ var cost=150*prog.millTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.millTier+=1;prog.power+=1;save();
+ show('🌾 آسیاب کشتزار پله '+prog.millTier+' شد! قدرت +۱');
+});
+item('🍞 نان روزانه طلا · ۳۰ طلا · جان +۸۰',function(){
+ prog.breadDone=prog.breadDone||{};var day=today();
+ if(prog.breadDone[day]){show('🍞 نان امروز گرفته شده.');return;}
+ if(prog.gold<30){show('۳۰ طلا لازم است.');return;}
+ prog.breadDone[day]=true;prog.gold-=30;prog.hp=Math.min(243+20*((prog.millTier||1)-1),prog.hp+80);prog.xp+=20;save();
+ show('🍞 طلا نان تازه داد! جان '+prog.hp);
+});
+item('🌿 برداشت محصول روزانه · ۲ پیروزی · طلا و گیاه',function(){
+ prog.harvestDone=prog.harvestDone||{};var day=today();
+ if(prog.harvestDone[day]){show('🌿 برداشت امروز انجام شده.');return;}
+ if(prog.wins<2){show('۲ پیروزی لازم است؛ پیروزی تو '+prog.wins);return;}
+ prog.harvestDone[day]=true;var gold=80+30*(prog.millTier||1);prog.gold+=gold;prog.herbs+=3;save();
+ show('🌿 محصول کشتزار برداشت شد! +'+gold+' طلا و گیاه +۳');
+});
+item('🌾 وضعیت آبادی کشتزار',function(){show('🌾 پله آسیاب '+(prog.millTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>جان '+prog.hp+' گیاه '+prog.herbs);});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🪵 آبادی ریشه‌چوب';
+toggle.style.cssText='position:fixed;left:10px;top:3682px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+item('🪵 ارتقای چوب‌بری داران تا پله ۱۰ · قدرت +۲ هر پله',function(){
+ prog.sawTier=prog.sawTier||1;
+ if(prog.sawTier>=10){show('🪵 چوب‌بری به پله ۱۰ رسیده.');return;}
+ var cost=160*prog.sawTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.sawTier+=1;prog.power+=2;save();
+ show('🪵 چوب‌بری ریشه‌چوب پله '+prog.sawTier+' شد! قدرت +۲');
+});
+item('🌲 چوب ریشه روزانه · مواد و تجربه',function(){
+ prog.woodDone=prog.woodDone||{};var day=today();
+ if(prog.woodDone[day]){show('🌲 چوب امروز گرفته شده.');return;}
+ prog.woodDone[day]=true;var wood=2+(prog.sawTier||1);prog.materials+=wood;prog.xp+=25;save();
+ show('🌲 داران چوب ریشه داد! مواد +'+wood);
+});
+item('🏹 ساخت کمان نیما · ۶ مواد و ۶۰ طلا · قدرت +۴',function(){
+ if(prog.materials<6){show('۶ مواد لازم است؛ مواد تو '+prog.materials);return;}
+ if(prog.gold<60){show('۶۰ طلا لازم است.');return;}
+ prog.materials-=6;prog.gold-=60;prog.power+=4;prog.bows=(prog.bows||0)+1;save();
+ show('🏹 کمان ریشه‌چوب ساخته شد! قدرت +۴ · کمان‌ها '+prog.bows);
+});
+item('🪵 وضعیت آبادی ریشه‌چوب',function(){show('🪵 پله چوب‌بری '+(prog.sawTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>مواد '+prog.materials+' کمان‌ها '+(prog.bows||0));});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⛏ آبادی سنگ‌آهن';
+toggle.style.cssText='position:fixed;left:10px;top:3732px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+item('🔥 ارتقای ذوب‌خانه روها تا پله ۱۰ · قدرت +۲ هر پله',function(){
+ prog.smelterTier=prog.smelterTier||1;
+ if(prog.smelterTier>=10){show('🔥 ذوب‌خانه به پله ۱۰ رسیده.');return;}
+ var cost=180*prog.smelterTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.smelterTier+=1;prog.power+=2;save();
+ show('🔥 ذوب‌خانه سنگ‌آهن پله '+prog.smelterTier+' شد! قدرت +۲');
+});
+item('⛏ سنگ معدن روزانه کاوه · سنگ و تجربه',function(){
+ prog.oreDone=prog.oreDone||{};var day=today();
+ if(prog.oreDone[day]){show('⛏ سنگ امروز گرفته شده.');return;}
+ prog.oreDone[day]=true;var ore=2+(prog.smelterTier||1);prog.ore+=ore;prog.xp+=30;save();
+ show('⛏ کاوه سنگ معدن داد! سنگ +'+ore);
+});
+item('🧱 ساخت شمش بوران · ۴ سنگ و ۴۰ طلا · قدرت +۳',function(){
+ if(prog.ore<4){show('۴ سنگ معدن لازم است؛ سنگ تو '+prog.ore);return;}
+ if(prog.gold<40){show('۴۰ طلا لازم است.');return;}
+ prog.ore-=4;prog.gold-=40;prog.power+=3;prog.ingots=(prog.ingots||0)+1;save();
+ show('🧱 شمش سنگ‌آهن ساخته شد! قدرت +۳ · شمش‌ها '+prog.ingots);
+});
+item('⛏ وضعیت آبادی سنگ‌آهن',function(){show('⛏ پله ذوب‌خانه '+(prog.smelterTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>سنگ معدن '+prog.ore+' شمش‌ها '+(prog.ingots||0));});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
