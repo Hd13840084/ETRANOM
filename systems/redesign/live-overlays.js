@@ -6369,9 +6369,24 @@ function drawInside(inside,t,playerEnt){
  ctx.fillRect(0,0,200,WH);ctx.fillRect(WW-200,0,200,WH);
  ctx.strokeStyle='rgba(212,175,55,.75)';ctx.lineWidth=14;ctx.strokeRect(200,340,WW-400,WH-540);
  ctx.fillStyle='rgba(122,82,54,.34)';ctx.fillRect(200,340,WW-400,WH-540);
- ctx.strokeStyle='rgba(40,26,18,.38)';ctx.lineWidth=10;
- for(var fi=0;fi<16;fi++){var fy3=340+fi*400;if(inView(WW/2,fy3)){ctx.beginPath();ctx.moveTo(200,fy3);ctx.lineTo(WW-200,fy3);ctx.stroke();}}
- for(var fj=0;fj<16;fj++){var fx3=200+fj*570;if(inView(fx3,WH/2)){ctx.beginPath();ctx.moveTo(fx3,340);ctx.lineTo(fx3,WH-200);ctx.stroke();}}
+ /* True isometric interior floor: diamond tiles (2:1) with alternating warm
+    wood tones and a gold inlay every fourth tile, clipped to the room. */
+ ctx.save();ctx.beginPath();ctx.rect(200,340,WW-400,WH-540);ctx.clip();
+ var tw=760,th=380;
+ for(var ty=-1;ty<20;ty++)for(var tx=-2;tx<16;tx++){
+  var cx=200+tx*tw+(ty%2?tw/2:0),cy=340+ty*th;
+  if(!inView(cx,cy))continue;
+  ctx.fillStyle=((tx+ty)%2)?'rgba(150,104,66,.40)':'rgba(104,70,46,.40)';
+  ctx.beginPath();ctx.moveTo(cx,cy-th/2);ctx.lineTo(cx+tw/2,cy);ctx.lineTo(cx,cy+th/2);ctx.lineTo(cx-tw/2,cy);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(46,30,20,.55)';ctx.lineWidth=8;ctx.stroke();
+  if((tx+ty)%4===0){ctx.fillStyle='rgba(212,175,55,.55)';ctx.beginPath();ctx.arc(cx,cy,26,0,7);ctx.fill();}}
+ ctx.restore();
+ /* Isometric wall depth: lit top faces on north/west/east walls. */
+ ctx.fillStyle='rgba(122,92,140,.85)';
+ ctx.beginPath();ctx.moveTo(0,340);ctx.lineTo(200,200);ctx.lineTo(WW-200,200);ctx.lineTo(WW,340);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(86,62,104,.85)';
+ ctx.beginPath();ctx.moveTo(0,340);ctx.lineTo(200,200);ctx.lineTo(200,WH-200);ctx.lineTo(0,WH);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(WW,340);ctx.lineTo(WW-200,200);ctx.lineTo(WW-200,WH-200);ctx.lineTo(WW,WH);ctx.closePath();ctx.fill();
  ctx.fillStyle='rgba(76,29,79,.82)';ctx.fillRect(WW*.491,WH*.62,WW*.018,WH*.38);
  ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=10;ctx.strokeRect(WW*.491,WH*.62,WW*.018,WH*.38);
  ctx.fillStyle='rgba(255,217,138,.9)';
