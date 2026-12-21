@@ -4897,3 +4897,47 @@ item('🍲 غذای گیاهی (۲ گیاه)',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3754-V3762 equipment thirteen slots upgrade set bonus live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.ore=prog.ore||0;prog.power=prog.power||0;
+prog.gearLevels=prog.gearLevels||[0,0,0,0,0,0,0,0,0,0,0,0,0];
+var SLOTS=['سلاح اصلی','سلاح دوم','زره','کلاه','چکمه','دستکش','ساق‌پوش','بازوبند','حلقه ۱','حلقه ۲','گردنبند','شنل','نشان'];
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function total(){return prog.gearLevels.reduce(function(a,b){return a+b;},0);}
+function bonus(){var t=total();return t>=39?30:t>=26?18:t>=13?8:0;}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:440px;transform:translateX(-50%);z-index:1069;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🛡 ست تجهیزات ۱۳ خانه';
+toggle.style.cssText='position:fixed;left:10px;top:1380px;z-index:1057;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1432px;z-index:1057;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);return b;}
+var slotBtns=SLOTS.map(function(name,i){
+ return item('',function(){
+  var lv=prog.gearLevels[i]||0;
+  if(lv>=10){show('🛡 '+name+' به سطح ۱۰ رسیده.');return;}
+  var gold=50*(lv+1),ore=lv+1;
+  if(prog.gold<gold||prog.ore<ore){show('🛡 برای ارتقای '+name+' '+gold+' طلا و '+ore+' سنگ معدن لازم است.');return;}
+  var before=bonus();prog.gold-=gold;prog.ore-=ore;prog.gearLevels[i]=lv+1;prog.power+=2;
+  var gained=bonus()-before;prog.power+=gained;save();refresh();
+  show('🛡 '+name+' شد سطح '+(lv+1)+' · قدرت +۲'+(gained?'<br>✨ پاداش ست باز شد: قدرت +'+gained:''));
+ });
+});
+function refresh(){slotBtns.forEach(function(b,i){var lv=prog.gearLevels[i]||0;
+ b.textContent='⬆ '+SLOTS[i]+' سطح '+lv+(lv>=10?' (کامل)':' · '+(50*(lv+1))+' طلا + '+(lv+1)+' سنگ');});}
+refresh();
+item('✨ وضعیت ست من',function(){
+ show('🛡 مجموع سطح تجهیزات '+total()+' · پاداش ست +'+bonus()+' قدرت<br>پله‌ها: ۱۳ سطح +۸ · ۲۶ سطح +۱۸ · ۳۹ سطح +۳۰<br>طلا '+prog.gold+' · سنگ معدن '+prog.ore+' · قدرت '+prog.power);
+});
+toggle.onclick=function(){refresh();panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
