@@ -72,3 +72,8 @@ assert.ok(live.includes('data-npc-filter'),'NPC town/region tabs present');
 assert.ok(menuCss.includes('.etr-npc-window'),'NPC directory artwork present');
 assert.equal(npcs.slice(0,10).length,10,'Ash City service NPCs present');
 for(let r=1;r<=10;r++)assert.equal(npcs.slice(10+(r-1)*8,10+r*8).length,8,'region NPCs '+r);
+
+assert.ok(live.includes('function bossWindow'),'boss codex window present');
+assert.ok(live.includes('data-boss-filter'),'boss kind tabs present');
+assert.ok(menuCss.includes('.etr-boss-window'),'boss codex artwork present');
+for(let r=1;r<=10;r++){const rb=monsters.filter(m=>m.region===r&&m.kind!=='normal');assert.equal(rb.filter(m=>m.kind==='mini_boss').length,5,'mini bosses '+r);assert.equal(rb.filter(m=>m.kind==='final_boss').length,1,'final boss '+r);}

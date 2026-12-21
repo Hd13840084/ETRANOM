@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu13/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu13/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu14/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu14/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -99,3 +99,11 @@ assert.match(js, /data-npc-filter/);
 assert.match(js, /مردم و خدمت‌های ETRANOM/);
 assert.match(css, /\.etr-npc-portrait/);
 assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}npcWindow/);
+
+// Boss codex lives only in its game-menu section, bag stays items only.
+assert.match(js, /function bossWindow\(p,d\)/);
+assert.match(js, /bindBossWindow\(detail\)/);
+assert.match(js, /data-boss-filter/);
+assert.match(js, /تالار باس‌های منطقه/);
+assert.match(css, /\.etr-boss-hero/);
+assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}bossWindow/);

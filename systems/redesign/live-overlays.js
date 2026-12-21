@@ -6083,6 +6083,63 @@ function bindNpcWindow(root){
  apply();
 }
 
+/* Boss codex window (inspired by classic MMO adventure-guide / dungeon
+   journal boss lists and mobile RPG raid screens, ETRANOM style): final
+   boss hero card on top, five mini-bosses as a zone ladder below, kind
+   tabs, tap a boss for abilities and loot with drop chances. Lives only
+   in the game menu boss section; reaching a boss is by walking the map. */
+function bossWindow(p,d){
+ var lvl=p.level||1,region=menuRegion(p);
+ var bosses=d.monsters.filter(function(m){return m.region===region&&m.kind!=='normal';})
+   .sort(function(a,b){return a.zone-b.zone;});
+ var fin=bosses.filter(function(m){return m.kind==='final_boss';})[0]||bosses[bosses.length-1];
+ var next=bosses.filter(function(m){return m.level>=lvl;})[0]||fin;
+ function loot(m){return (m.drops||[]).map(function(x){
+   return '<span class="etr-boss-loot">🎁 '+escHtml(x.material)+' <b>'+x.chancePct+'٪</b></span>';}).join('')||'ندارد';}
+ function meta(m){var k=MONSTER_KIND[m.kind]||MONSTER_KIND.normal;
+  return k[1]+' · محدوده '+m.zone+' از ۶ · سطح '+m.level
+   +'<br>جان '+m.hp+' · مانا '+(m.mp||0)+' · مهارت‌ها: '+(m.skills||[]).map(escHtml).join('، ')
+   +'<br>غنیمت: '+(m.drops||[]).map(function(x){return escHtml(x.material)+' ('+x.chancePct+'٪)';}).join('، ')
+   +'<br>برای نبرد روی نقشه راه برو، از محدوده‌ها بگذر و به باس برس؛ دکمه سفر وجود ندارد.';}
+ var hero=fin?'<button class="etr-boss-hero" data-boss="'+fin.id+'" data-kind="final_boss" data-name="'+escHtml(fin.nameFa)+'" data-meta="'+meta(fin)+'">'
+  +'<span class="etr-boss-crown">👑</span><span class="etr-bestiary-main"><b>'+escHtml(fin.nameFa)+'</b>'
+  +'<small>باس نهایی منطقه '+region+' · '+escHtml(fin.themeFa)+' · سطح '+fin.level+' · جان '+fin.hp+' · مانا '+(fin.mp||0)+'</small>'
+  +'<span class="etr-boss-loots">'+loot(fin)+'</span></span>'
+  +'<span class="etr-skill-lv">سطح '+fin.level+'</span></button>':'';
+ var rows=bosses.filter(function(m){return m.kind==='mini_boss';}).map(function(m){
+  return '<button class="etr-boss-row'+(next&&m.id===next.id?' target':'')+'" data-boss="'+m.id+'" data-kind="mini_boss"'
+   +' data-name="'+escHtml(m.nameFa)+'" data-meta="'+meta(m)+'">'
+   +'<span class="etr-boss-medal">👺<small>'+m.zone+'</small></span>'
+   +'<span class="etr-bestiary-main"><b>'+escHtml(m.nameFa)+(next&&m.id===next.id?' · باس بعدی تو':'')+'</b>'
+   +'<small>مینی‌باس محدوده '+m.zone+' · جان '+m.hp+' · مانا '+(m.mp||0)+'</small>'
+   +'<span class="etr-boss-loots">'+loot(m)+'</span></span>'
+   +'<span class="etr-skill-lv">سطح '+m.level+'</span></button>';
+ }).join('');
+ return '<div class="etr-boss-window"><div class="etr-skill-head"><b>تالار باس‌های منطقه '+region+'</b>'
+  +'<span>'+escHtml(fin?fin.themeFa:'')+' · ۵ مینی‌باس و ۱ باس نهایی در ۶ محدوده · سطح تو '+lvl+' از ۱۰۰'
+  +(next?'<br>باس بعدی تو: '+escHtml(next.nameFa)+' · سطح '+next.level:'')+'</span></div>'
+  +hero
+  +'<div class="etr-quest-tabs etr-boss-tabs" role="tablist">'
+  +[['all','همه باس‌ها'],['mini_boss','مینی‌باس‌ها'],['final_boss','باس نهایی']].map(function(t,i){
+     return '<button role="tab" data-boss-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-boss-list">'+rows+'</div>'
+  +'<div class="etr-bag-detail" id="etr-boss-detail">روی یک باس بزن تا مهارت‌ها و غنیمتش را ببینی؛ باس‌ها را با راه‌رفتن در محدوده‌ها پیدا کن.</div>'
+  +'</div>';
+}
+function bindBossWindow(root){
+ root.querySelectorAll('[data-boss-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-boss-filter');
+  root.querySelectorAll('[data-boss-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-boss]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-kind')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-boss]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-boss]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-boss-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">👑</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6090,7 +6147,7 @@ var MENU_SECTIONS=[
  ['npc','🧑','NPC','مردم شهر و منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return npcWindow(p,d);});}],
  ['skill','✨','مهارت','پنجره مهارت تخصص تو',function(p){return menuJson('./content/packs/complete-systems/skills.json').then(function(d){return skillWindow(p,d);});}],
  ['craft','⚒','ساخت','دفتر ساخت منطقه تو',function(p){var region=menuRegion(p);var base=region===1?'./content/packs/region_one_master_v2/':'./content/packs/region_'+String(region).padStart(2,'0')+'_recipes/';var recipes=region===1?base+'recipes/recipes.json':base+'recipes.json';var materials=region===1?base+'materials/materials.json':base+'materials.json';return Promise.all([menuJson(recipes),menuJson(materials)]).then(function(all){return craftWindow(p,all[0],all[1]);});}],
- ['boss','👑','باس','باس نهایی منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var boss=ms.filter(function(m){return m.kind==='final_boss';})[0];var mini=ms.filter(function(m){return m.kind==='mini_boss';}).length;return menuCard('👑',boss.nameFa,'باس نهایی منطقه '+region+'<br>سطح '+boss.level+' · جان '+boss.hp+'<br>'+mini+' مینی‌باس در ۶ محدوده');});}],
+ ['boss','👑','باس','تالار باس‌های منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bossWindow(p,d);});}],
  ['zones','🗺','محدوده‌ها','شش محدوده منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var out='';for(var z=1;z<=6;z++){var zm=ms.filter(function(m){return m.zone===z;});var lv=zm.map(function(m){return m.level;});var head=zm.filter(function(m){return m.kind!=='normal';})[0];out+=menuCard('🗺','محدوده '+z+' · سطح '+Math.min.apply(null,lv)+'–'+Math.max.apply(null,lv),head?((head.kind==='final_boss'?'باس نهایی: ':'مینی‌باس: ')+head.nameFa):'');}return out;});}],
  ['character','🧙','شخصیت','پنجره شخصیت و تجهیزات',function(p){return Promise.resolve(characterWindow(p));}],
  ['social','🏰','انجمن و دوستان','انجمن، گروه و رتبه',function(p){return Promise.resolve(menuCard('🏰',p.guildName||'نگهبانان خاکستر','کمک به انجمن '+(p.guildDonations||0)+' · ماموریت انجمن '+(p.guildQuests||0))+menuCard('🏆','رتبه و نبرد','امتیاز PvP '+(p.arenaRating||0)+' · برد PvP '+(p.arenaWins||0)+'<br>پیروزی کل '+(p.wins||0)+' · باس‌کشی '+(p.bossKills||0)));}],
@@ -6112,7 +6169,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){
