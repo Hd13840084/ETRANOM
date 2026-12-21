@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu32/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu32/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu33/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu33/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -199,7 +199,13 @@ assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}companionWindow/);
 
 // Main map + avatar never shadow-only / black void (Eron screenshot fix).
 assert.match(js, /NEVER shadow-only/);
-assert.match(js, /person\(A\.avatar,ax,ay\+bob,368/);
+assert.match(js, /person\(A\.avatar,ax,ay\+bob,440/);
 assert.match(js, /main-map art \(CSS\) shows through/);
 assert.match(js, /five-districts-overview\.webp','high'/);
 assert.doesNotMatch(js, /drop-shadow\(0 10px/);
+
+// Main map: nine detailed isometric plates, no stretched overview or painted duplicates; avatar large with halo.
+assert.match(js, /mainPlates=\[A\.gate,A\.inn,A\.smith,A\.alchemy,A\.ground,A\.street,A\.houses,A\.roads,A\.districts\]/);
+assert.match(js, /MAIN MAP: nine detailed isometric district plates/);
+assert.match(js, /if\(!mainMapReady\)\{districtWalls\(ents\);districtHouses\(ents\);\}/);
+assert.match(js, /person\(A\.avatar,ax,ay\+bob,440/);

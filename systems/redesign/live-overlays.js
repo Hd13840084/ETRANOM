@@ -7730,13 +7730,22 @@ function drawSettlement(name,t,playerEnt){
 function drawCity(t,playerEnt){
  /* painted ash-city ground first: map is never a black void while art loads */
  if(ok(A.districts)||ok(A.ground)){ctx.fillStyle='#2e2a3a';ctx.fillRect(0,0,WW,WH);} /* else transparent: CSS main map visible */
- if(ok(A.districts)){
-  /* One partitioned isometric city plate across the whole 30x world:
-     five walled districts, central fountain plaza, market, smithy,
-     residential and guild quarters with real-size buildings baked in.
-     Interactive labeled buildings/doors/NPCs draw above it, Y-sorted. */
-  try{ctx.filter='brightness(1.30) saturate(1.14) contrast(1.04)';}catch(e){}
-  ctx.drawImage(A.districts,0,0,WW,WH);try{ctx.filter='none';}catch(e){}
+ var mainPlates=[A.gate,A.inn,A.smith,A.alchemy,A.ground,A.street,A.houses,A.roads,A.districts];
+ var mainMapReady=mainPlates.filter(ok).length>=5;
+ if(mainMapReady){
+  /* MAIN MAP: nine detailed isometric district plates (3x3), never one
+     stretched overview. Each plate is ~3106 world units wide, so the
+     phone camera sees real stone, roofs, stalls and lamps at source
+     resolution instead of a blurry painting. Centre plate is the
+     purple Ash City fountain plaza. No painted duplicate buildings,
+     walls or avenues are drawn over the real map art. */
+  try{ctx.filter='brightness(1.18) saturate(1.12) contrast(1.05)';}catch(e){}
+  for(var pyi=0;pyi<3;pyi++)for(var pxi=0;pxi<3;pxi++){
+   var plate=mainPlates[pyi*3+pxi];if(!ok(plate))plate=A.ground;
+   var pwd=WW/3,phd=WH/3;
+   if(ok(plate)&&inView(pxi*pwd+pwd/2,pyi*phd+phd/2))
+    ctx.drawImage(plate,pxi*pwd,pyi*phd,pwd+2,phd+2);}
+  try{ctx.filter='none';}catch(e){}
  }else if(ok(A.ground)){try{ctx.filter='brightness(1.42) saturate(1.18) contrast(1.05)';}catch(e){}
   for(var tyi=0;tyi<3;tyi++)for(var txi=0;txi<4;txi++){var twd=WW/4,thd=WH/3;
    if(!inView(txi*twd+twd/2,tyi*thd+thd/2))continue;
@@ -7747,7 +7756,7 @@ function drawCity(t,playerEnt){
  ctx.fillStyle='rgba(255,220,170,.06)';ctx.fillRect(0,0,WW,WH);
  /* stone roads: north-south + east-west + plaza (fallback; plate has its own) */
  var fx=WW/2,fy=WH*.55;
- if(!ok(A.districts)){
+ if(!mainMapReady&&!ok(A.districts)){
  ctx.fillStyle='rgba(96,82,86,.88)';
  ctx.fillRect(WW/2-265,0,530,WH);ctx.fillRect(0,WH*.55-220,WW,440);
  ctx.beginPath();ctx.ellipse(WW/2,WH*.55,880,575,0,0,7);ctx.fill();
@@ -7766,7 +7775,7 @@ function drawCity(t,playerEnt){
     lit top edge and shaded side edge, so roads read as built stone
     streets at real scale (not flat paint), north gate to settlements
     and market to guild. View-culled diamonds keep mobile light. */
- (function(){
+ if(!mainMapReady)(function(){
   function avenue(x0,y0,x1,y1,half){
    var dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,px=-uy,py=ux;
    ctx.fillStyle='rgba(38,30,52,.55)';
@@ -7799,13 +7808,13 @@ function drawCity(t,playerEnt){
   ctx.strokeStyle='rgba(255,235,200,.18)';ctx.lineWidth=4;
   ctx.beginPath();ctx.ellipse(WW/2,WH*.55,820,505,0,0,7);ctx.stroke();
  })();
- if(!ok(A.districts))groundDetail(t,false);
+ if(!mainMapReady&&!ok(A.districts))groundDetail(t,false);
  /* Isometric diamond paving over the whole partitioned city plate:
     2:1 tiles give the ground real iso depth under buildings/avatar. */
- isoTiles();
+ if(!mainMapReady)isoTiles();
  var ents=[];
  function ent(y,fn){ents.push({y:y,fn:fn});}
- (ok(A.districts)?[]:[[.38,.60],[.62,.60],[.44,.68],[.56,.68]]).forEach(function(q){ent(wy(q[1]),function(){
+ (mainMapReady||ok(A.districts)?[]:[[.38,.60],[.62,.60],[.44,.68],[.56,.68]]).forEach(function(q){ent(wy(q[1]),function(){
   var x=wx(q[0]),y=wy(q[1]);shadow(x,y,205);
   ctx.fillStyle='#4a3a2c';ctx.fillRect(x-198,y-68,396,46);ctx.fillRect(x-198,y-145,396,38);
   ctx.fillStyle='#2a2138';ctx.fillRect(x-168,y-23,34,68);ctx.fillRect(x+134,y-23,34,68);});});
@@ -7816,18 +7825,18 @@ function drawCity(t,playerEnt){
   for(var f=0;f<14;f++){var fx2=x-183+(f*141)%366,fy2=y-38+(f*88)%76;
    ctx.strokeStyle='#5f9e6a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(fx2,fy2+27);ctx.lineTo(fx2,fy2-15);ctx.stroke();
    ctx.fillStyle=f%3?'#c084fc':'#ffd98a';ctx.beginPath();ctx.arc(fx2,fy2-27,15,0,7);ctx.fill();}});});
- [[A.gate,.50,.34,1250,'دروازه شمالی ← جنگل سوخته'],[A.inn,.18,.40,1150,'مسافرخانه الا'],
+ (mainMapReady?[]:[[A.gate,.50,.34,1250,'دروازه شمالی ← جنگل سوخته'],[A.inn,.18,.40,1150,'مسافرخانه الا'],
   [A.smith,.82,.40,1150,'آهنگری برام'],[A.alchemy,.15,.62,1080,'کیمیاگری لیورا'],
   [A.street,.85,.62,1150,'خیابان ساختمان‌ها · انجمن و بازار'],[A.houses,.50,.86,1400,'محله مسکونی · جنوب: آبادی‌ها']
- ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
+ ]).forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
  /* All 11 Ash City buildings at real size vs the avatar (not one street
     block): guild, clinic, enchanter, shrine, stable, guard, market, PvP. */
- [[A.street,.92,.50,980,'تالار انجمن تورن'],[A.inn,.60,.76,980,'درمانگاه نارا'],
+ (mainMapReady?[]:[[A.street,.92,.50,980,'تالار انجمن تورن'],[A.inn,.60,.76,980,'درمانگاه نارا'],
   [A.alchemy,.30,.60,940,'افسونگر آمون'],[A.gate,.70,.60,940,'معبد آتش سنا'],
   [A.houses,.12,.86,980,'اصطبل میرا'],[A.gate,.38,.28,900,'نگهبانی آردن'],
   [A.street,.86,.86,980,'بازار بازیکن رن'],[A.gate,.62,.28,900,'تالار PvP']
- ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
- (ok(A.districts)?[]:[[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
+ ]).forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
+ (mainMapReady||ok(A.districts)?[]:[[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
   [.26,.36],[.74,.36],[.12,.82],[.88,.82]]).forEach(function(p){ent(wy(p[1]),function(){tree(wx(p[0]),wy(p[1]),4.2,t);});});
  /* video declutter: no signpost labels competing with door/building labels */
  /* NPCs patrol a short beat around their post: walk, pause, turn back. */
@@ -7846,20 +7855,19 @@ function drawCity(t,playerEnt){
     avatar (~3.2x avatar height), Y-sorted so the player walks behind
     the arch entering a section and in front of it leaving. No travel
     button: sections are entered only by walking the avenue. */
- [[.34,.55,'دروازه بخش خدمات و حرفه‌ها'],[.66,.55,'دروازه بخش تجاری'],
-  [.50,.78,'دروازه بخش مسکونی آرام']].forEach(function(g){
+ (mainMapReady?[]:[[.34,.55,'دروازه بخش خدمات و حرفه‌ها'],[.66,.55,'دروازه بخش تجاری'],
+  [.50,.78,'دروازه بخش مسکونی آرام']]).forEach(function(g){
   ent(wy(g[1]),function(){building(A.gate,wx(g[0]),wy(g[1]),980,g[2]);});});
  /* Partitioned city made real: stone district walls with road gaps,
     corner towers and avenue lamps, all Y-sorted with buildings, NPCs
     and the avatar (walk behind a wall/tower, emerge in front of it).
     Sections are entered only by walking the avenue gaps. */
- districtWalls(ents);
- districtHouses(ents);
+ if(!mainMapReady){districtWalls(ents);districtHouses(ents);}
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
  /* Overhead layer: animated ash-purple/gold banner strings across the
     main avenue, drawn above buildings and avatar for real RPG depth. */
- overheadBanners(t);
+ if(!mainMapReady)overheadBanners(t);
  /* video declutter: district plates removed; door rings + building labels remain */
 }
 function drawRegion(t,playerEnt){
@@ -8253,11 +8261,12 @@ function draw(t){
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
  ctx.shadowColor='#8b5cf6';ctx.shadowBlur=22;
- person(A.avatar,ax,ay+bob,368,'Eron','#9fe8ff',0,draw._face);
+ var halo=ctx.createRadialGradient(ax,ay-190,20,ax,ay-190,300);halo.addColorStop(0,'rgba(192,132,252,.42)');halo.addColorStop(1,'rgba(192,132,252,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(ax,ay-190,230,300,0,0,7);ctx.fill();
+ person(A.avatar,ax,ay+bob,440,'Eron','#9fe8ff',0,draw._face);
  ctx.shadowBlur=0;
  var pr=prog(),hp=pr.hp==null?243:pr.hp;
- ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-92,ay-414,184,20);
- ctx.fillStyle='#dc2645';ctx.fillRect(ax-90,ay-412,180*Math.max(0,Math.min(1,hp/243)),16);
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-92,ay-512,184,20);
+ ctx.fillStyle='#dc2645';ctx.fillRect(ax-90,ay-510,180*Math.max(0,Math.min(1,hp/243)),16);
  }
  /* ash embers */
  ctx.fillStyle='rgba(255,170,80,.75)';
