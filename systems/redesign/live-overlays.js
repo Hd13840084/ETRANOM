@@ -6085,7 +6085,7 @@ function draw(t){
  var dpr=Math.min(2,window.devicePixelRatio||1);
  if(c.width!==Math.round(r.width*dpr)){c.width=r.width*dpr;c.height=r.height*dpr;}
  var p=window.__etrPos||{x:.5,y:.58,inside:null};
- var scale=Math.max(r.width/WW,r.height/WH)*1.55; /* low zoom: see town around player */
+ var scale=Math.max(r.width/WW,r.height/WH)*1.12; /* low zoom: see town/interior around player, no black void */
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
  cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
@@ -6176,6 +6176,16 @@ function drawMinimap(p){
   dot(.5,.60,'#7dd3fc',5); /* fountain */
   g.fillStyle='#ffe9a8';g.font='bold 10px Tahoma';g.textAlign='center';
   g.fillText('دروازه',X(.5),Y(.30)-12);
+ }else if(p.inside){
+  /* interior minimap: room, counter, NPC, south exit — never an empty box */
+  g.fillStyle='#3a2c22';g.fillRect(14,28,156,104);
+  g.strokeStyle='rgba(212,175,55,.8)';g.lineWidth=2;g.strokeRect(14,28,156,104);
+  g.fillStyle='#5b4230';g.fillRect(X(.58),Y(.40),56,22);
+  g.strokeRect(X(.58),Y(.40),56,22);
+  g.fillStyle='#7c2d4e';g.fillRect(X(.42),Y(.86),30,18);
+  dot(.72,.66,'#fbbf24',5);
+  g.fillStyle='#ffe9a8';g.font='bold 10px Tahoma';g.textAlign='center';
+  g.fillText('NPC',X(.72),Y(.66)-10);g.fillText('خروج جنوب',X(.5),Y(.86)+30);
  }else if(region){
   /* burnt path east through the six zones, with zone ticks */
   g.fillStyle='rgba(140,112,90,.85)';g.fillRect(10,Y(.62)-5,164,10);
