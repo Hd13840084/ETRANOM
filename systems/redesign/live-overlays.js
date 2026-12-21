@@ -6297,7 +6297,53 @@ function drawRegion(t,playerEnt){
  ctx.fillStyle='#2f3a30';for(var ry=0;ry<10;ry++)for(var rx=0;rx<14;rx++)if((rx+ry)%2)ctx.fillRect(rx*700,ry*700,700,700);
  ctx.fillStyle='rgba(58,44,34,.6)';for(var rp=0;rp<46;rp++){ctx.beginPath();ctx.ellipse(hash(rp+1100)*WW,hash(rp+1200)*WH,36+hash(rp+1300)*76,16+hash(rp+1400)*30,0,0,7);ctx.fill();}
  if(ok(A.region)){for(var ryi=0;ryi<2;ryi++)for(var rxi=0;rxi<3;rxi++){var rwd=WW/3,rhd=WH/2;if(inView(rxi*rwd+rwd/2,ryi*rhd+rhd/2))ctx.drawImage(A.region,rxi*rwd,ryi*rhd,rwd,rhd);}}
+ /* Region 1 partitioned like real RPG zones: six eastward zones, each its
+    own ground tint over the photo plate, diamond paving, boundary arch
+    pillars and a name/level plate; walk east through the arches. */
+ var ZONES=[['جنگل سوخته','۱-۲','rgba(46,64,48,.34)'],['بیشه خارزار','۳-۴','rgba(74,52,84,.34)'],
+  ['تپه‌های خاکستر','۵-۶','rgba(96,76,58,.36)'],['رود ورداش','۷-۸','rgba(44,78,110,.36)'],
+  ['دشت جنوبی','۹','rgba(104,92,52,.34)'],['ویرانه ریشه‌پوش','۱۰','rgba(88,40,64,.38)']];
+ ZONES.forEach(function(z,zi){
+  var zx=zi*WW/6,zw=WW/6;
+  if(inView(zx+zw/2,WH/2)){
+   ctx.fillStyle=z[2];ctx.fillRect(zx,0,zw,WH);
+   ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=8;ctx.setLineDash([52,34]);
+   ctx.strokeRect(zx+10,10,zw-20,WH-20);ctx.setLineDash([]);
+   /* diamond paving clipped to this zone */
+   ctx.save();ctx.beginPath();ctx.rect(zx,0,zw,WH);ctx.clip();
+   ctx.strokeStyle='rgba(255,235,200,.12)';ctx.lineWidth=3;
+   for(var dy=0;dy<WH;dy+=215){var off=((dy/215)%2)?215:0;
+    for(var dx=zx-430;dx<zx+zw+430;dx+=430){
+     ctx.beginPath();ctx.moveTo(dx+off,dy);ctx.lineTo(dx+off+215,dy+107);
+     ctx.lineTo(dx+off,dy+215);ctx.lineTo(dx+off-215,dy+107);ctx.closePath();ctx.stroke();}}
+   ctx.restore();
+   var lx=zx+zw/2,ly=330;
+   if(inView(lx,ly)){ctx.fillStyle='rgba(18,12,30,.84)';
+    ctx.beginPath();ctx.roundRect(lx-470,ly-58,940,96,48);ctx.fill();
+    ctx.strokeStyle='rgba(212,175,55,.8)';ctx.lineWidth=4;ctx.stroke();
+    label(z[0]+' · سطح '+z[1],lx,ly+16,'#ffe9a8',50);}
+  }
+ });
  var ents=[];function ent(y,fn){ents.push({y:y,fn:fn});}
+ /* zone boundary arches: twin stone pillars + purple flame, real size */
+ for(var zi2=1;zi2<6;zi2++){(function(bx){
+  [.30,.55,.80].forEach(function(fy){ent(wy(fy),function(){
+   var y=wy(fy);shadow(bx,y,190);
+   [-150,150].forEach(function(dx){
+    ctx.fillStyle='#4b3a52';ctx.fillRect(bx+dx-62,y-620,124,620);
+    ctx.fillStyle='#5d4a68';ctx.fillRect(bx+dx-62,y-620,52,620);
+    ctx.fillStyle='#2e2440';ctx.beginPath();ctx.moveTo(bx+dx,y-800);
+    ctx.lineTo(bx+dx+110,y-620);ctx.lineTo(bx+dx-110,y-620);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(192,132,252,.85)';ctx.lineWidth=7;ctx.stroke();
+    var fl=1+.18*Math.sin(t/260+dx);
+    ctx.fillStyle='rgba(139,92,246,.9)';ctx.beginPath();
+    ctx.ellipse(bx+dx,y-850,34*fl,58*fl,0,0,7);ctx.fill();
+    ctx.fillStyle='rgba(255,217,138,.95)';ctx.beginPath();
+    ctx.ellipse(bx+dx,y-838,15*fl,28*fl,0,0,7);ctx.fill();});
+   ctx.strokeStyle='rgba(212,175,55,.8)';ctx.lineWidth=12;
+   ctx.beginPath();ctx.moveTo(bx-150,y-620);ctx.quadraticCurveTo(bx,y-760,bx+150,y-620);ctx.stroke();
+  });});
+ })(zi2*WW/6);}
  [[A.dungeon,.16,.42,1150,'سیاه‌چال بیشه خارزار'],[A.tower,.50,.40,1050,'برج باستانی · ۲۰ طبقه'],
  ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
  ent(wy(.56),function(){monster(A.boss,wx(.84),wy(.56),620,'👑 باس منطقه ۱ · پادشاه ریشه‌ها',t,false,'boss');
