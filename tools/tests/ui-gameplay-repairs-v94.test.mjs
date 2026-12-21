@@ -22,5 +22,7 @@ assert.match(game,/const chance=isBoss\?2/,'mythic potion recipe must use the fi
 assert.match(game,/bossMat:'rootbound_relic'/,'mythic purification potion must use a material dropped by the final region boss');
 assert.match(game,/bossSecond:'old_guardian_seal'/,'mythic purification potion second ingredient must also come from the final boss');
 assert.match(game,/CONSUMABLE_ITEMS\[i\.id\]\|\|i\.consumable/,'crafted potions must be consumable from the inventory');
-assert.match(html,/etranom-v94-controls/,'mobile joystick and battle control styles must be present');
+const shell4=fs.readFileSync('systems/ui/index-shell-4.css','utf8');
+assert.match(html,/index-shell-4\.css/,'mobile joystick and battle control styles must be linked');
+assert.match(shell4,/etranom-v94-controls/,'mobile joystick and battle control styles must be present');
 console.log('PASS ui-gameplay-repairs-v94');

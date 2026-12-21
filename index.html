@@ -11,262 +11,35 @@
 <link rel="preload" href="./assets/redesign/ash-city/overview/ash-city-overview.webp" as="image" fetchpriority="high">
 
 <title>ETRANOM · V2203</title>
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#111016;color:#eee9e2;font-family:Tahoma,Arial,sans-serif}#auth-gate{position:relative;z-index:20;min-height:100dvh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 10%,#382448 0,#17131d 48%,#0c0b10 100%)}.auth-card{width:min(100%,430px);padding:28px 22px;border:1px solid #80613e88;border-radius:18px;background:linear-gradient(145deg,#211a2b,#121016);box-shadow:0 18px 70px #0009}.auth-brand{font-size:34px;letter-spacing:5px;text-align:center;color:#d7b477;margin:8px 0}.auth-sub{color:#bdb2c3;text-align:center;font-size:13px;line-height:2;margin:0 0 24px}.auth-card label{display:block;font-size:13px;color:#d8c8ad;margin:14px 0 7px}.auth-card input{width:100%;padding:14px;border:1px solid #51445c;border-radius:9px;background:#0e0c12;color:#fff;font:inherit;direction:ltr;text-align:left}.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.auth-actions button{padding:13px 8px;border:1px solid #9a794d;border-radius:9px;background:#241d2d;color:#f5e8d1;font:inherit;font-size:13px}.auth-actions button.primary{background:linear-gradient(100deg,#c8a36b,#8c633e);color:#160f12;font-weight:bold}.auth-actions button:disabled{opacity:.55}.auth-note{min-height:42px;margin:16px 0 0;color:#d8c99f;font-size:12px;line-height:1.9;text-align:center}.hidden{display:none!important}#etr-game-root{display:none!important;min-height:100vh}#etr-game-root.etr-game-ready{display:block!important}#auth-gate.hidden{display:none!important}
-</style>
+<link rel="stylesheet" href="./systems/ui/index-shell-1.css?v=1">
 
-<style id="etranom-login-cinematic-v112">
-#auth-gate{isolation:isolate;position:relative;overflow:hidden;min-height:100svh;padding:28px 18px 58px;background:radial-gradient(ellipse at 50% 42%,#30203d 0,#17111f 37%,#0b0910 78%,#07060a 100%)}
-#auth-gate:before,#auth-gate:after{content:"";position:absolute;pointer-events:none;z-index:-1}
-#auth-gate:before{inset:0;background:linear-gradient(115deg,transparent 0 28%,#c99a4c08 49%,transparent 70%),repeating-linear-gradient(0deg,transparent 0 79px,#d4b06b08 80px,#d4b06b08 81px),repeating-linear-gradient(90deg,transparent 0 79px,#d4b06b07 80px,#d4b06b07 81px);mask-image:radial-gradient(ellipse at center,#000 10%,transparent 78%)}
-#auth-gate:after{width:min(90vw,720px);height:min(90vw,720px);border:1px solid #c39a5830;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 22px #c39a5808,0 0 0 62px #c39a5806,0 0 100px #9b61bd18}
-.auth-atmosphere{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
-.auth-orbit{position:absolute;left:50%;top:50%;width:min(105vw,900px);height:min(105vw,900px);border:1px solid #c59b5530;border-radius:50%;transform:translate(-50%,-50%) rotate(-25deg)}.orbit-two{width:min(78vw,660px);height:min(110vw,900px);transform:translate(-50%,-50%) rotate(34deg);border-color:#9d70b52b}
-.auth-rune{position:absolute;color:#c49b60;opacity:.25;text-shadow:0 0 18px #d7b477;font-family:Georgia,serif}.rune-one{top:13%;left:13%;font-size:42px}.rune-two{right:12%;top:25%;font-size:30px}.rune-three{bottom:14%;right:16%;font-size:38px}
-.auth-frame{position:absolute;inset:13px;pointer-events:none;border:1px solid #b18a5426}.auth-frame i{position:absolute;width:22px;height:22px;border-color:#c6a16a99;border-style:solid}.auth-frame i:nth-child(1){top:-1px;left:-1px;border-width:2px 0 0 2px}.auth-frame i:nth-child(2){top:-1px;right:-1px;border-width:2px 2px 0 0}.auth-frame i:nth-child(3){bottom:-1px;left:-1px;border-width:0 0 2px 2px}.auth-frame i:nth-child(4){bottom:-1px;right:-1px;border-width:0 2px 2px 0}
-.auth-card{position:relative;width:min(100%,450px);padding:30px 30px 20px;border:1px solid #b18a5470;border-radius:5px;background:linear-gradient(155deg,#21182bf5 0%,#15101cf8 54%,#0e0b13fa 100%);box-shadow:0 28px 100px #000d,0 0 0 5px #c39a5809,0 0 48px #8e59b51c;clip-path:polygon(0 12px,12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px))}
-.auth-card:before{content:"";position:absolute;inset:7px;border:1px solid #b18a5428;pointer-events:none}
-.auth-emblem{position:relative;width:76px;height:76px;margin:0 auto 12px;display:grid;place-items:center;color:#e5c68c}.emblem-ring{position:absolute;inset:7px;border:1px solid #c6a16a;border-radius:50%;transform:rotate(45deg);box-shadow:0 0 18px #c39a5838}.emblem-ring:before,.emblem-ring:after{content:"";position:absolute;inset:6px;border:1px solid #c6a16a77;border-radius:50%;transform:rotate(45deg)}.emblem-ring:after{inset:-6px;border-radius:0;transform:rotate(45deg)}.emblem-core{font-size:34px;text-shadow:0 0 20px #e5c68c}.emblem-point{position:absolute;width:5px;height:5px;background:#e5c68c;transform:rotate(45deg)}.point-top{top:0}.point-bottom{bottom:0}
-.auth-overline{display:flex;align-items:center;justify-content:center;gap:10px;color:#c7a66f;font-size:10px;letter-spacing:1.2px}.auth-overline span{height:1px;width:28px;background:linear-gradient(90deg,transparent,#b18a54)}.auth-overline span:last-child{transform:scaleX(-1)}
-.auth-brand{font-family:Georgia,serif;font-size:clamp(35px,9vw,43px);font-weight:500;letter-spacing:7px;text-align:center;color:#e2c38a;margin:8px 0 2px;text-shadow:0 2px 3px #000,0 0 25px #c29a5b55}.auth-sub{color:#c0b4c9;text-align:center;font-size:12px;line-height:2;margin:0 0 12px}.auth-divider{display:flex;align-items:center;gap:12px;margin:14px 0 18px;color:#c9a66d}.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#98734c88)}.auth-divider:after{transform:scaleX(-1)}
-.auth-card label{display:block;font-size:12px;color:#e0c99f;margin:13px 0 7px}.field-icon{display:inline-block;margin-left:5px;color:#c6a16a}.auth-card input{width:100%;padding:14px 15px;border:1px solid #65516f;border-radius:3px;background:linear-gradient(90deg,#0b0910,#17111f);color:#fff;font:13px Tahoma,Arial,sans-serif;direction:ltr;text-align:left;outline:none;transition:border-color .2s,box-shadow .2s}.auth-card input:focus{border-color:#c5a16b;box-shadow:0 0 0 2px #c5a16b20,0 0 18px #9e6bc022}.auth-card input::placeholder{color:#756a7e}.auth-actions{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin-top:21px}.auth-actions button{min-height:48px;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 10px;border:1px solid #98734c;border-radius:3px;background:linear-gradient(145deg,#30243a,#1b1424);color:#e8d9c0;font:12px Tahoma,Arial,sans-serif;cursor:pointer;transition:transform .18s,filter .18s,box-shadow .18s}.auth-actions button b{font-size:17px;color:#d7b477}.auth-actions button.primary{background:linear-gradient(120deg,#dfc28b,#a77c4e);color:#1a1112;font-weight:bold;box-shadow:0 5px 22px #b58a4c25}.auth-actions button.primary b{color:#25191a}.auth-actions button:hover{filter:brightness(1.12);transform:translateY(-2px);box-shadow:0 8px 24px #0007}.auth-actions button:active{transform:translateY(0)}.auth-actions button:disabled{opacity:.55;cursor:wait;transform:none}
-.auth-note{min-height:38px;margin:15px 0 0;color:#bca77f;font-size:10px;line-height:1.9;text-align:center}.auth-footer{display:flex;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid #b18a5426;color:#81758b;font-size:9px;letter-spacing:.4px}.auth-bottom-mark{position:absolute;bottom:19px;left:0;right:0;text-align:center;color:#9c8058;font:10px Georgia,serif;letter-spacing:3px;opacity:.65}
-@media(max-width:520px){#auth-gate{padding:20px 16px 52px}.auth-card{padding:25px 20px 17px}.auth-frame{inset:8px}.auth-rune{opacity:.16}.auth-bottom-mark{font-size:8px;letter-spacing:2px;bottom:15px}.auth-emblem{width:68px;height:68px}}
-@media(max-height:650px){#auth-gate{padding-top:12px;padding-bottom:38px}.auth-card{padding-top:16px;padding-bottom:12px}.auth-emblem{width:54px;height:54px;margin-bottom:6px}.auth-brand{font-size:32px}.auth-divider{margin:8px 0 10px}.auth-card label{margin:9px 0 5px}.auth-card input{padding:11px}.auth-actions{margin-top:13px}.auth-note{margin-top:9px;min-height:28px}}
-@media(prefers-reduced-motion:reduce){.auth-actions button,.auth-card input{transition:none}}
-</style>
+
   <link rel="stylesheet" href="./systems/party/party.css?v=2135">
 <link rel="stylesheet" href="./systems/online/social-ui.css">
 <link rel="stylesheet" href="./systems/classes/arcane-mage.css?v=1">
 <link rel="stylesheet" href="./systems/ui/dark-fantasy-pages.css?v=125">
 <link rel="stylesheet" href="./systems/ui/battle-compact-v119.css?v=1854">
-<style>.status-avatar{display:block!important;width:54px!important;height:62px!important;flex:0 0 54px!important;overflow:hidden!important;border:1px solid #b18a54!important;border-radius:11px!important;background:#17111d!important;box-shadow:0 0 13px #d18b3c55!important}.status-avatar img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 22%!important}</style>
+<link rel="stylesheet" href="./systems/ui/index-shell-2.css?v=1">
 
-<style id="etranom-v93-mobile-fit">
-@media (max-width: 600px) {
-  html, body { width:100%; height:100%; min-height:100%; overflow:hidden!important; overscroll-behavior:none!important; }
-  #etr-game-root { position:fixed!important; inset:0!important; width:100%!important; height:100dvh!important; min-height:0!important; overflow:hidden!important; }
-  #etr-game-root.etr-game-ready { display:block!important; }
-  .shell.game-shell { width:100%!important; max-width:720px!important; height:100dvh!important; min-height:0!important; max-height:100dvh!important; margin:0 auto!important; padding:6px 7px calc(6px + env(safe-area-inset-bottom,0px))!important; overflow:hidden!important; display:flex!important; flex-direction:column!important; }
-  .game-brand { flex:0 0 auto!important; margin:0 0 4px!important; padding:5px 7px!important; }
-  .etr-system-notice { flex:0 0 auto!important; margin:3px 0!important; padding:5px 30px 5px 7px!important; font-size:10px!important; line-height:1.45!important; }
-  .exploration-screen { flex:1 1 auto!important; min-height:0!important; height:0!important; margin:3px 0!important; overflow:hidden!important; display:flex!important; flex-direction:column!important; }
-  .explore-top { flex:0 0 auto!important; padding:6px 8px!important; }
-  .explore-top b { font-size:11px!important; }
-  .explore-top small { font-size:9px!important; }
-  .explore-top-actions button { min-width:54px!important; min-height:36px!important; padding:4px 6px!important; font-size:10px!important; }
-  .explore-mini-hud { flex:0 0 auto!important; padding:4px!important; gap:3px!important; flex-wrap:wrap!important; font-size:8px!important; }
-  .explore-mini-hud span { padding:2px 4px!important; }
-  .explore-viewport { flex:1 1 auto!important; min-height:0!important; height:0!important; overflow:hidden!important; }
-  .explore-viewport canvas { width:100%!important; height:100%!important; min-height:0!important; max-height:none!important; object-fit:cover!important; }
-  .world-hint { top:4px!important; left:4px!important; right:4px!important; padding:4px 6px!important; font-size:8px!important; }
-  .world-coords { bottom:4px!important; right:4px!important; padding:3px 5px!important; font-size:8px!important; }
-  .world-player-legend { left:4px!important; bottom:4px!important; gap:4px!important; padding:4px!important; font-size:8px!important; }
-  .explore-controls { flex:0 0 auto!important; padding:5px 8px!important; }
-  .joystick-base { width:68px!important; height:68px!important; }
-  .joystick-knob { width:32px!important; height:32px!important; }
-  .explore-actions button { min-width:48px!important; min-height:43px!important; padding:3px!important; font-size:16px!important; }
-  .explore-actions button small { font-size:8px!important; }
-  .game-shell footer { flex:0 0 auto!important; margin:1px 0 0!important; padding:2px!important; font-size:7px!important; }
-  .player-window-backdrop { position:fixed!important; inset:0!important; overflow:hidden!important; align-items:center!important; padding:8px!important; }
-  .player-window,.world-panel-window,.interaction-window { width:100%!important; max-height:calc(100dvh - 16px)!important; overflow-y:auto!important; overscroll-behavior:contain!important; }
-  .etr-battle-screen,.combat-screen { max-height:calc(100dvh - 58px)!important; overflow-y:auto!important; padding:7px!important; }
-  .etr-battle-card.enemy { min-width:0!important; width:auto!important; padding:4px!important; border-radius:8px!important; }
-  .etr-battle-screen { padding:5px!important; }
-  .battle-heading { padding:3px 3px 6px!important; }
-  .battle-heading h2 { font-size:18px!important; margin:2px 0!important; }
-  .battle-round { padding:3px 8px!important; font-size:9px!important; }
-  .battle-section-title { margin:5px 1px 4px!important; }
-  .battle-section-title b { font-size:11px!important; }
-  .battle-section-title small { font-size:8px!important; }
-  .battle-side.enemy-side { display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:4px!important; }
-  .enemy-art { height:auto!important; min-height:0!important; aspect-ratio:.82/1!important; padding:4px 3px!important; }
-  .enemy-level-chip { top:3px!important; right:3px!important; font-size:7px!important; padding:2px 4px!important; }
-  .enemy-card-name { font-size:8px!important; }
-  .enemy-resource-bar { height:5px!important; }
-  .battle-vs { margin:5px 0!important; }
-  .battle-instruction { margin:3px 0 5px!important; font-size:8px!important; }
-  .battle-actions { gap:5px!important; margin-top:5px!important; }
-  .battle-actions button { min-height:39px!important; padding:4px!important; font-size:10px!important; }
-  .battle-actions button span { font-size:13px!important; }
-  .battle-actions button small { font-size:7px!important; }
-  .battle-finish,.battle-retreat { min-height:36px!important; margin:5px 0!important; padding:5px!important; font-size:10px!important; }
-  .battle-messages,.battle-log { max-height:68px!important; overflow:hidden!important; font-size:8px!important; line-height:1.4!important; }
-  .etr-battle-card.player { width:100%!important; padding:6px!important; }
-  .battle-stat-line { margin-top:4px!important; font-size:8px!important; }
-  .battle-meter { height:6px!important; margin:2px 0!important; }
-  .enemy-target-hint { display:block!important; color:#f4d28d!important; font-size:8px!important; padding-top:3px!important; }
-}
-.etr-battle-card.enemy.selected { outline:3px solid #f1c96f!important; border-color:#f1c96f!important; box-shadow:0 0 0 3px #d8a84c55,0 0 16px #d8a84c66!important; }
-.enemy-target-hint { display:block; color:#f0ce8c; font-size:9px; text-align:center; padding:3px 2px 0; }
-.combat-target-label { border:1px solid #8f6c43; border-radius:8px; background:#2a211b; color:#ffe0a2; padding:8px 10px; margin:7px 0; text-align:center; font-size:11px; line-height:1.7; }
-</style>
 
-<style id="etranom-v107-mobile-scroll-fix">
-@media (max-width: 700px) {
-  html, body { overflow: hidden !important; height: 100% !important; }
-  #etr-game-root { overflow: hidden !important; }
-  /* Landing / character creator: make the page itself the vertical scroll owner. */
-  #etr-game-root > .shell:not(.game-shell) {
-    display: block !important;
-    width: 100% !important;
-    height: 100dvh !important;
-    min-height: 0 !important;
-    max-height: 100dvh !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior-y: contain !important;
-    touch-action: pan-y !important;
-    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-  #etr-game-root > .landing-shell,
-  #etr-game-root > .shell:has(#creator) {
-    overflow-y: auto !important;
-    touch-action: pan-y !important;
-  }
-  #creator, .creator-panel, .landing-shell .panel {
-    max-height: none !important;
-    overflow: visible !important;
-    touch-action: pan-y !important;
-  }
-  #creator label, #creator input, #creator select, #creator textarea,
-  #creator button { touch-action: manipulation !important; }
-  /* Other long game screens and dialogs must keep an independent scroll surface. */
-  #etr-game-root > .shell.game-shell > .combat-screen {
-    min-height: 0 !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior-y: contain !important;
-    touch-action: pan-y !important;
-  }
-  .player-window-backdrop, .player-window, .world-panel-window,
-  .interaction-window, #etr-social-card, #etr-guild-card, #etr-market-card {
-    -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior-y: contain !important;
-    touch-action: pan-y !important;
-  }
-}
-</style>
 
-<style id="etranom-dark-fantasy-visual-v111">
-:root{--etr-void:#09070e;--etr-panel:#17111f;--etr-panel2:#21172c;--etr-violet:#8e5ac4;--etr-violet-hi:#c69aff;--etr-gold:#c7a46a;--etr-gold-hi:#f0d49b;--etr-line:#72538a;--etr-text:#f0e8f5}
-html,body{background:radial-gradient(ellipse at 50% -18%,#30203e 0,#100c16 48%,#08070c 100%)!important;color:var(--etr-text)}
-#auth-gate{background:radial-gradient(ellipse at 50% 0%,#54346d 0,#1b1425 42%,#08070d 100%)!important}
-.auth-card{border:1px solid #a77ac477!important;border-radius:22px!important;background:linear-gradient(145deg,#261b34f5,#100d17f8)!important;box-shadow:0 22px 80px #000c,0 0 35px #8d55b322!important}
-.auth-brand,.game-brand{color:var(--etr-gold-hi)!important;text-shadow:0 0 18px #c28aff55,0 2px 4px #000!important;letter-spacing:3px}
-.auth-card input,.auth-card select,.auth-card textarea{border-color:#634b78!important;background:#0c0911!important;border-radius:11px!important}
-.auth-actions button,.auth-card button{border-radius:12px!important;border-color:#98734c!important;transition:filter .15s,transform .15s,box-shadow .15s}
-.auth-actions button.primary{background:linear-gradient(135deg,#d7b77d,#9566b5)!important;color:#160f1c!important;box-shadow:0 5px 18px #a46bc344!important}
-/* Unified arcane surfaces, without changing game logic or layout dimensions. */
-#etr-game-root .shell,#etr-game-root .panel,#etr-game-root .card,.player-window,.world-panel-window,.interaction-window,.etr-battle-screen,.combat-screen{border-color:#614777!important}
-#etr-game-root .panel,#etr-game-root .card,.player-window,.world-panel-window,.interaction-window{background:linear-gradient(145deg,#21182b,#100d16)!important;box-shadow:0 12px 34px #0008,0 0 18px #8957ad12!important}
-#etr-game-root button,.player-window button,.world-panel-window button,.interaction-window button{border-radius:10px!important;transition:filter .15s,transform .15s,box-shadow .15s}
-#etr-game-root button:hover,.player-window button:hover,.world-panel-window button:hover,.interaction-window button:hover{filter:brightness(1.16);box-shadow:0 0 13px #b27be633}
-#etr-game-root input,#etr-game-root textarea,#etr-game-root select{border-color:#604878!important;background:#0c0911!important;color:#f3eafa!important;border-radius:9px!important}
-#etr-social-launch,#etr-guild-launch{position:fixed!important;z-index:100002!important;bottom:calc(17px + env(safe-area-inset-bottom,0px))!important;left:auto!important;right:auto!important;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:0!important;margin:0!important;display:grid!important;place-items:center!important;border:1px solid #d4b477!important;border-radius:50%!important;background:radial-gradient(circle at 35% 25%,#563a70 0,#21152e 58%,#100b17 100%)!important;color:#f2d9a5!important;box-shadow:0 4px 18px #000c,0 0 0 3px #281a35,0 0 20px #9c6bd044!important;font: bold 22px Georgia,serif!important;cursor:pointer!important;isolation:isolate}
-#etr-social-launch{left:calc(50% - 54px)!important;right:auto!important}
-#etr-guild-launch{left:calc(50% + 6px)!important;right:auto!important;font-size:23px!important}
-#etr-social-launch:before,#etr-guild-launch:before{content:"";position:absolute;inset:4px;border:1px solid #a886bd88;border-radius:50%;pointer-events:none}
-#etr-social-launch .etr-launch-symbol{display:block;line-height:1;font-size:24px;text-shadow:0 0 10px #d7b5ff}
-#etr-guild-launch span{line-height:1;text-shadow:0 0 10px #f0d49b}
-#etr-social-launch .etr-badge{position:absolute!important;top:-5px!important;right:-5px!important;left:auto!important;min-width:19px!important;height:19px!important;padding:0 4px!important;border:1px solid #ffd7dc!important;border-radius:50%!important;background:#c51f45!important;color:#fff!important;font: bold 10px Tahoma!important;box-shadow:0 2px 7px #000!important}
-#etr-social-launch .etr-badge[hidden]{display:none!important}
-@media(max-width:600px){#etr-social-launch,#etr-guild-launch{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;bottom:calc(13px + env(safe-area-inset-bottom,0px))!important}#etr-social-launch{left:calc(50% - 49px)!important}#etr-guild-launch{left:calc(50% + 5px)!important}}
-#etr-social-card,#etr-guild-card{border-color:#9b78b8!important;background:radial-gradient(ellipse at 50% 0,#342340 0,#1b1424 45%,#0d0a12 100%)!important;box-shadow:0 24px 90px #000e,0 0 35px #a56ed522!important}
-#etr-social-card h2,#etr-guild-card h2,#etr-social-card h3,#etr-guild-card h3{color:#e7c88e!important}
-#etr-social-card .social-tabs button,#etr-guild-card button{border-color:#795b91!important;background:linear-gradient(145deg,#33233f,#1b1424)!important;color:#f0e3f5!important}
-#etr-social-card .social-tabs button:focus-visible,#etr-guild-card button:focus-visible,#etr-social-launch:focus-visible,#etr-guild-launch:focus-visible{outline:2px solid #f2d69c!important;outline-offset:3px!important}
-</style>
 
-<style>
-.etr-turn-wait{margin:9px 0;padding:10px 12px;border:1px solid #987447;border-radius:9px;background:linear-gradient(90deg,#211a25,#30251c);color:#e8c98d;text-align:center;font-size:12px;line-height:1.8;box-shadow:0 0 14px #c49a5522}
-.combat-screen .battle-actions button:disabled{opacity:.4;filter:grayscale(.45);cursor:wait}
-</style>
+
+
+
+
 <link rel="stylesheet" href="./systems/combat/shared-combat.css?v=1966">
-<style id="etr-v1854-map-launch-layout">
-/* Move social/community and guild shortcuts to the right edge of the map, stacked vertically. */
-#etr-social-launch,#etr-guild-launch{position:fixed!important;left:auto!important;right:9px!important;bottom:auto!important;z-index:100002!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important}
-#etr-social-launch{top:42%!important}
-#etr-guild-launch{top:calc(42% + 54px)!important}
-@media(max-width:600px){#etr-social-launch,#etr-guild-launch{right:8px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}#etr-social-launch{top:41%!important}#etr-guild-launch{top:calc(41% + 51px)!important}}
-</style>
+<link rel="stylesheet" href="./systems/ui/index-shell-3.css?v=1">
 
-<style id="iron-bastion-domain-visuals-v1874">
-.etr-battle-screen.iron-domain-active{position:relative;isolation:isolate;border-color:rgba(179,145,91,.72);box-shadow:0 0 0 1px rgba(179,145,91,.18),0 0 28px rgba(161,111,49,.16)}
-.etr-battle-screen.iron-domain-active:before{content:"";position:absolute;inset:7px;border:1px solid rgba(199,166,112,.2);border-radius:14px;pointer-events:none;z-index:-1}
-.iron-domain-banner{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 15px;border:1px solid rgba(199,166,112,.48);border-radius:13px;background:linear-gradient(110deg,rgba(57,43,31,.96),rgba(20,22,26,.96));color:#f2dfbd;box-shadow:inset 0 0 18px rgba(176,130,65,.12),0 5px 20px rgba(0,0,0,.22)}
-.iron-domain-banner>span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-size:22px;color:#f7d38b;background:radial-gradient(circle,rgba(196,151,76,.3),rgba(60,43,27,.2));border:1px solid rgba(218,177,106,.55)}
-.iron-domain-banner b,.iron-domain-banner small{display:block}.iron-domain-banner small{margin-top:3px;color:#c9b99e;font-size:.82em}
-.iron-domain-stage-1 .iron-domain-banner{border-color:rgba(153,146,128,.55)}
-.iron-domain-stage-2 .iron-domain-banner{border-color:rgba(173,133,83,.7);box-shadow:inset 0 0 22px rgba(173,133,83,.14),0 5px 20px rgba(0,0,0,.22)}
-.iron-domain-stage-3 .iron-domain-banner,.iron-domain-stage-4 .iron-domain-banner{border-color:rgba(190,85,55,.72);background:linear-gradient(110deg,rgba(62,30,25,.97),rgba(24,20,23,.97));box-shadow:inset 0 0 24px rgba(186,65,42,.16),0 0 20px rgba(164,54,38,.13)}
-.iron-ascension-selected{border:1px solid rgba(213,170,99,.62);background:linear-gradient(120deg,rgba(68,48,28,.32),rgba(18,20,24,.96));box-shadow:inset 0 0 20px rgba(205,155,74,.1)}
-.iron-ascension-selected b{color:#f1d49b}
-@media(prefers-reduced-motion:no-preference){.iron-domain-active .iron-domain-banner>span{animation:ironThronePulse 2.8s ease-in-out infinite}@keyframes ironThronePulse{0%,100%{box-shadow:0 0 0 rgba(206,157,82,0)}50%{box-shadow:0 0 18px rgba(206,157,82,.28)}}}
-@media(max-width:600px){.iron-domain-banner{padding:10px 11px}.iron-domain-banner>span{width:33px;height:33px;font-size:19px}.iron-domain-banner small{font-size:.76em}}
-</style>
 
-<style id="chaos-warrior-v1876-visuals">
-.arcane-book .arcane-hero:has(img[alt="جنگجوی آشوب"]){border:1px solid rgba(220,35,55,.45);background:linear-gradient(115deg,rgba(18,8,13,.98),rgba(75,8,20,.72));box-shadow:0 0 24px rgba(190,20,45,.16)}
-.arcane-book .arcane-hero img[alt="جنگجوی آشوب"]{box-shadow:0 0 18px rgba(220,25,50,.42);border:1px solid rgba(245,70,85,.55)}
-.chaos-domain-active{border-color:rgba(220,35,55,.65);box-shadow:inset 0 0 35px rgba(150,0,25,.16),0 0 22px rgba(190,20,45,.12)}
-.chaos-domain-banner{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid rgba(220,35,55,.55);border-radius:12px;background:linear-gradient(100deg,rgba(30,5,12,.96),rgba(105,8,27,.55));color:#ffe7eb}.chaos-domain-banner b{display:block}.chaos-domain-banner small{display:block;opacity:.8}
-.chaos-domain-active{position:relative;overflow:hidden;background-image:radial-gradient(ellipse at 50% 0%,rgba(180,12,38,.13),transparent 58%)}.chaos-domain-active:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(128deg,transparent 0 54px,rgba(230,25,55,.24) 55px,transparent 57px 105px);animation:chaosFracturePulse 5s ease-in-out infinite}.chaos-domain-stage-2{box-shadow:inset 0 0 45px rgba(160,10,35,.2)}.chaos-domain-stage-3{box-shadow:inset 0 0 65px rgba(180,10,55,.25),0 0 25px rgba(150,0,30,.15)}.chaos-domain-stage-4{box-shadow:inset 0 0 85px rgba(210,15,50,.32),0 0 35px rgba(210,15,50,.2);animation:chaosDomainPulse 2.8s ease-in-out infinite}.chaos-ascension-selected{border-color:rgba(235,55,75,.75);background:linear-gradient(100deg,rgba(30,5,12,.95),rgba(100,8,27,.4))}.chaos-ascension-selected small{display:block;margin-top:5px;opacity:.82}@keyframes chaosFracturePulse{0%,100%{opacity:.1;transform:translateX(-3px)}50%{opacity:.25;transform:translateX(3px)}}@keyframes chaosDomainPulse{0%,100%{filter:saturate(1)}50%{filter:saturate(1.35)}}@media(prefers-reduced-motion:reduce){.chaos-domain-active:before,.chaos-domain-stage-4{animation:none}}
-</style>
 
-<style id="etranom-necromancer-collection-status-v1983">
-.necromancer-status-entry{margin:14px 0;border:1px solid #775a85;border-radius:14px;background:linear-gradient(145deg,#211a2a,#111017);overflow:hidden}.necromancer-status-entry-button{display:flex;width:100%;align-items:center;gap:11px;padding:13px;text-align:right;border:0;background:linear-gradient(100deg,#30213e,#19151f);color:#f0e3ff;font:inherit}.necro-entry-sigil{width:42px;height:42px;display:grid;place-items:center;border:1px solid #a17ab5;border-radius:11px;background:#120e19;color:#e2c1ff;font-size:23px}.necromancer-status-entry-button>span:nth-child(2){display:grid;gap:4px;flex:1}.necromancer-status-entry-button small{font-size:10px;color:#bba6cb}.necromancer-status-entry-button strong{font-size:10px;color:#e5c58d;white-space:nowrap}.necromancer-collection-panel{padding:12px}.necromancer-collection-panel[hidden]{display:none!important}.necromancer-collection-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#ead4ff;font-size:12px}.necromancer-collection-heading span{font-size:9px;color:#c5a6da}.necromancer-companion-collection{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.necromancer-companion-card{display:flex;gap:10px;padding:9px;border:1px solid #51405e;border-radius:12px;background:linear-gradient(145deg,#282130,#17141d);color:#eee5f4}.necromancer-companion-card.is-active{border-color:#b28bda;box-shadow:0 0 12px #9564bb22}.necromancer-companion-art{width:100px;height:122px;flex:0 0 100px;overflow:hidden;border:1px solid #80638f;border-radius:8px;background:#100d14;display:grid;place-items:center;color:#c9a8e4;font-size:24px}.necromancer-companion-art img{width:100%;height:100%;object-fit:cover;object-position:center 25%}.necromancer-companion-info{flex:1;min-width:0}.necromancer-companion-title{display:flex;justify-content:space-between;gap:6px;align-items:center}.necromancer-companion-title b{font-size:12px;color:#f0dfff}.necromancer-companion-title span,.necromancer-companion-info>small{font-size:9px;color:#bca9c8}.necromancer-companion-hp{margin:7px 0;color:#d5c1df;font-size:9px}.necromancer-companion-hp i{display:block;height:6px;margin-top:4px;background:#482b3c;border-radius:8px;overflow:hidden}.necromancer-companion-hp em{display:block;height:100%;background:linear-gradient(90deg,#8d263e,#e45d75)}.necromancer-companion-attributes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:7px 0}.necromancer-companion-attributes span{padding:4px;border-radius:5px;background:#211b29;color:#bfaecb;font-size:8px;text-align:center}.necromancer-companion-attributes b{display:block;color:#f0d7a4;font-size:10px}.necromancer-companion-skills{margin-top:6px;font-size:9px;color:#d8c5e3}.necromancer-companion-skills p{margin:3px 0;line-height:1.8;color:#bdaec7}.necromancer-companion-actions{display:flex;gap:6px;margin-top:8px}.necromancer-companion-actions button{flex:1;min-height:34px;padding:5px;border:1px solid #75568a;border-radius:7px;background:#30233c;color:#eadcff;font:inherit;font-size:9px}.necromancer-companion-actions button:last-child{border-color:#75454b;background:#321e27;color:#f0c4c8}.necromancer-companion-actions button:disabled{opacity:.4}.necromancer-empty-collection{margin-top:12px;padding:20px 12px;text-align:center;border:1px dashed #6b567b;border-radius:10px;color:#e4d0f1}.necromancer-empty-collection p{font-size:10px;line-height:1.9;color:#b8a9c3}@media(max-width:420px){.necromancer-companion-art{width:78px;height:100px;flex-basis:78px}.necromancer-companion-title{align-items:flex-start;flex-direction:column}.necromancer-companion-attributes{grid-template-columns:repeat(4,minmax(0,1fr))}}
-</style>
 
-<style id="etranom-v2174-npc-avatar-metric-settlement-overhaul">
-/* V2174: one-to-one resident avatars, 40-unit metric calibration, rebuilt settlement blocks and door-to-street routes. */
-.interior-fullscreen-backdrop{position:fixed!important;inset:0!important;z-index:999999!important;display:flex!important;align-items:stretch!important;justify-content:center!important;padding:0!important;overflow:hidden!important;background:#171311!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.interior-fullscreen-backdrop>.interior-room{width:100%!important;max-width:720px!important;height:100dvh!important;max-height:100dvh!important;margin:0 auto!important;padding:0 0 max(10px,env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;gap:5px!important;overflow-y:auto!important;overflow-x:hidden!important;background:linear-gradient(180deg,#32241d,#191513 75%)!important;box-shadow:none!important}
-.interior-fullscreen-backdrop>.interior-room>header{position:sticky!important;top:0!important;z-index:5!important;flex:0 0 auto!important;margin:0!important;padding:9px 12px!important;background:#201815!important;border-bottom:1px solid #9d7649!important}
-.interior-fullscreen-backdrop .iso-interior-wrap{flex:1 0 auto!important;min-height:0!important;width:100%!important;margin:0!important;padding:0 4px!important;overflow:hidden!important}
-.interior-fullscreen-backdrop .iso-interior{display:block!important;width:100%!important;height:clamp(360px,56dvh,680px)!important;min-height:360px!important;max-height:680px!important;image-rendering:pixelated!important}
-.interior-fullscreen-backdrop .iso-interior-heading{padding:5px 9px!important;text-align:center!important}
-.interior-fullscreen-backdrop .interior-service-panel{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin:4px 10px!important;padding:8px!important;border:1px solid #aa814d!important;border-radius:10px!important;background:linear-gradient(135deg,#3c281d,#201814)!important;color:#f4dfb8!important;font-size:12px!important}
-.interior-fullscreen-backdrop .interior-service-panel button{min-height:38px!important;padding:7px 12px!important;border:1px solid #d5aa69!important;border-radius:8px!important;background:#714827!important;color:#fff0cf!important}
-.interior-fullscreen-backdrop .interior-service-panel small,.interior-fullscreen-backdrop .interior-service-panel p{flex-basis:100%!important;margin:0!important;text-align:center!important;line-height:1.7!important;color:#e5cba4!important}
-.interior-fullscreen-backdrop .interior-walk-controls{flex:0 0 auto!important;margin:4px auto!important;max-width:290px!important;gap:7px!important}
-.interior-fullscreen-backdrop .interior-walk-controls button{min-height:46px!important;border:1px solid #ac8958!important;border-radius:10px!important;background:#30251e!important;color:#f6e3c3!important;font-size:19px!important;touch-action:manipulation!important}
-.interior-fullscreen-backdrop .npc-profile{margin:4px 10px!important;padding:8px!important}
-.interior-fullscreen-backdrop .interaction-leave{flex:0 0 auto!important;margin:4px 10px 8px!important;min-height:42px!important}
-.explore-actions button[data-world-run]{border-color:#d6a957!important;background:linear-gradient(145deg,#714a23,#3b291d)!important;color:#ffe6ad!important;user-select:none!important;-webkit-user-select:none!important;touch-action:none!important}
-.explore-actions button[data-world-run]:active{filter:brightness(1.25)!important;transform:scale(.96)!important}
-.interior-service-counter{filter:drop-shadow(0 4px 4px #0008)}
-.interior-service-counter text{font-family:Tahoma,sans-serif}
-</style>
 
-<style id="etranom-art-direction-v2196">
-:root{--et-ink:#17171b;--et-slate:#292a30;--et-stone:#514b48;--et-timber:#624735;--et-brass:#b99461;--et-parchment:#e1c99f;--et-ember:#b65c35;--et-moss:#58664c;--et-arcane:#69618a}
-/* One measured grade for the outdoor world; keep the original Dark Fantasy art readable. */
-.explore-viewport canvas{filter:saturate(.94) contrast(1.025) brightness(1.025)}
-/* Final interior style pass overrides the older incremental rules instead of stacking more ornaments. */
-.interior-fullscreen-backdrop>.interior-room{background:linear-gradient(180deg,#28272b 0%,#1b1b20 100%)!important;border-color:var(--et-brass)!important}
-.interior-fullscreen-backdrop>.interior-room>header{background:#1d1c20!important;border-bottom-color:#8f704b!important}
-.interior-fullscreen-backdrop .iso-interior-wrap.etranom-art-direction-v2196{background:linear-gradient(155deg,#242329,#17171b)!important;border:1px solid #756047!important;border-radius:10px!important;box-shadow:inset 0 0 24px #08090b66!important;padding:7px!important}
-.etranom-art-direction-v2196 .iso-interior-heading{color:var(--et-parchment)!important;font-family:Tahoma,sans-serif!important;letter-spacing:0!important}
-.etranom-art-direction-v2196 .iso-interior-heading small{color:#b7a58a!important}
-.etranom-interior-scene-v2196{width:100%!important;height:clamp(420px,62dvh,760px)!important;min-height:420px!important;max-height:76dvh!important;image-rendering:auto!important;background:#211f22!important;border-radius:7px!important}
-.etranom-interior-scene-v2196 .iso-interior-authored-room{opacity:1!important;filter:saturate(.92) contrast(1.035)!important}
-.etranom-interior-scene-v2196 .iso-interior-partition .partition-shadow path{stroke:#0c0c0f!important;stroke-width:9!important;opacity:.34!important}
-.etranom-interior-scene-v2196 .iso-interior-partition .partition-face path{stroke:#393238!important;stroke-width:6!important}
-.etranom-interior-scene-v2196 .iso-interior-partition .partition-cap path{stroke:#a98a60!important;stroke-width:1.5!important;opacity:.72!important}
-.etranom-interior-scene-v2196 .v2108-interior-prop image{filter:saturate(.9) contrast(1.04) drop-shadow(0 2px 2px #09090c99)}
-.etranom-interior-scene-v2196 .npc-authored-sprite{width:50px;height:72px;filter:drop-shadow(0 2px 2px #09090c99)!important;animation:npcSpriteIdleV2102 3.4s ease-in-out infinite!important}
-.etranom-interior-scene-v2196 .npc-shadow{fill:#09090c!important;opacity:.55!important}
-.etranom-interior-scene-v2196 .npc-name{font:700 9px Tahoma!important;fill:#f2dfbd!important;stroke:#171518!important;stroke-width:2.8px!important;paint-order:stroke!important}
-.etranom-interior-scene-v2196 .npc-task{font:7px Tahoma!important;fill:#c7b18d!important;stroke:#171518!important;stroke-width:2px!important;paint-order:stroke!important}
-.interior-fullscreen-backdrop .interior-service-panel{background:#262329!important;border-color:#806545!important;color:var(--et-parchment)!important}
-.interior-fullscreen-backdrop .interior-service-panel button,.interior-fullscreen-backdrop .interior-walk-controls button{background:#393038!important;border-color:#9b7a50!important;color:#f0dfbf!important;box-shadow:none!important}
-.interior-fullscreen-backdrop .interaction-leave{background:#2a2527!important;border-color:#8f704b!important;color:#f0dfbf!important}
-@media(max-width:600px){.etranom-interior-scene-v2196{height:clamp(420px,60dvh,690px)!important;min-height:420px!important;max-height:68dvh!important}.interior-fullscreen-backdrop .iso-interior-wrap.etranom-art-direction-v2196{padding:3px!important}}
-@media(prefers-reduced-motion:reduce){.etranom-interior-scene-v2196 .npc-authored-sprite{animation:none!important}}
-</style>
+
+
+
+
+
 
 </head>
 <body>
@@ -1480,21 +1253,7 @@ catch (sessionError) {
     say(`بازیابی نشست انجام نشد: ${sessionError.message || 'خطای نامشخص'}. می‌توانی دوباره وارد شوی.`);
 }
 </script>
-<style id="etranom-v94-controls">
-.exploration-screen,.explore-viewport,.explore-controls,.joystick-wrap,.joystick-base{touch-action:none!important}
-.joystick-wrap{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}
-.joystick-base{position:relative;touch-action:none!important;overscroll-behavior:contain!important}
-.joystick-knob{pointer-events:none!important;will-change:transform}
-.necromancer-battle-controls{display:flex;gap:8px;margin:8px 0}
-.necromancer-battle-controls button{flex:1;min-height:42px;border:1px solid #9569b8;border-radius:10px;background:linear-gradient(120deg,#382449,#21182d);color:#f0dcff;font-weight:700}
-.necromancer-battle-controls button[data-necro-summon-all]{border-color:#c39b5c;background:linear-gradient(120deg,#554026,#30231b);color:#ffe2a4}
-.necromancer-battle-controls button:disabled{opacity:.45}
-.necromancer-battle-legion{margin-top:8px}
-.world-panel-window{overflow-anchor:none;overscroll-behavior:contain}
-.hub-tabs{position:sticky;top:0;z-index:20;display:flex;overflow-x:auto;gap:6px;padding:7px;background:#17151df2;overscroll-behavior-x:contain}
-.hub-tabs button{flex:0 0 auto;white-space:nowrap}
-@media(max-width:600px){.necromancer-battle-controls button{min-height:46px;font-size:12px}}
-</style>
+<link rel="stylesheet" href="./systems/ui/index-shell-4.css?v=1">
 <link rel="stylesheet" href="./systems/redesign/live-overlays.css?v=livefix2">
 <script src="./systems/redesign/live-overlays.js?v=livefix2"></script>
 </body>
