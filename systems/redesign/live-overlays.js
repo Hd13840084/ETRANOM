@@ -5246,65 +5246,6 @@ var summary=document.createElement('div');summary.className='etr-menu-summary';s
 var search=document.getElementById('etr-pro-search');
 if(search&&search.nextSibling)menu.insertBefore(summary,search.nextSibling);else menu.prepend(summary);
 
-function drawSettlement(name,t,playerEnt){
- /* Settlements are outdoor partitioned isometric areas on the same 30x
-    world (not a room): overview plate, three named quarters, real-size
-    photo buildings vs the avatar, Y-sorted NPCs. Walk south to leave. */
- var meta={
-  grainfield:{fa:'آبادی کشتزار',tint:'#3a3a2e',q:['مزارع گندم','آسیاب و نانوایی','خانه‌های کشتزار'],
-   b:[[.20,.40,'آسیاب امید'],[.80,.40,'نانوایی طلا'],[.20,.72,'انبار غله'],[.80,.72,'دامداری'],[.50,.30,'خانه کدخدا وارو'],[.50,.82,'باغ گیاه وسا']],
-   n:[['امید','ranger_1',.24,.48],['طلا','priest_1',.76,.48],['وارو','paladin_2',.50,.40],['وسا','shaman_1',.54,.76]]},
-  rootwood:{fa:'آبادی ریشه‌چوب',tint:'#26332a',q:['جنگل ریشه‌چوب','اره‌کشی و نجاری','کلبه شکارچیان'],
-   b:[[.20,.40,'اره‌کشی داران'],[.80,.40,'نجاری نیما'],[.20,.72,'کلبه شکار سورین'],[.80,.72,'کلبه گیاه‌شناس'],[.50,.30,'کندوهای عسل']],
-   n:[['داران','monk_1',.24,.48],['نیما','gunner_3',.76,.48],['سورین','ranger_4',.24,.78]]},
-  ironhollow:{fa:'آبادی سنگ‌آهن',tint:'#332e38',q:['معدن سنگ‌آهن','ذوب و آهنگری','خانه معدنچیان'],
-   b:[[.20,.40,'معدن کاوه'],[.80,.40,'ذوب روها'],[.20,.72,'گاری‌سازی'],[.80,.72,'تالار معدنچیان'],[.50,.30,'سنگ‌تراشی بوران']],
-   n:[['کاوه','monk_3',.24,.48],['روها','shaman_3',.76,.48],['بوران','paladin_4',.54,.40]]}
- }[name]||{fa:name,tint:'#2e2a3a',q:[],b:[],n:[]};
- ctx.fillStyle=meta.tint;ctx.fillRect(0,0,WW,WH);
- var plate=A[name];
- if(ok(plate)){try{ctx.filter='brightness(1.30) saturate(1.14) contrast(1.04)';}catch(e){}
-  ctx.drawImage(plate,0,0,WW,WH);try{ctx.filter='none';}catch(e){}}
- /* three quarters: tint, dashed border, name plate */
- [[0,0,.5,.62,'rgba(95,158,106,.13)'],[.5,0,1,.62,'rgba(212,175,55,.12)'],[0,.62,1,1,'rgba(124,58,237,.12)']].forEach(function(q,qi){
-  var x=q[0]*WW,y=q[1]*WH,w=(q[2]-q[0])*WW,h=(q[3]-q[1])*WH;
-  ctx.globalAlpha=ok(plate)?.35:1;ctx.fillStyle=q[4];ctx.fillRect(x,y,w,h);ctx.globalAlpha=1;
-  ctx.strokeStyle='rgba(212,175,55,.5)';ctx.lineWidth=7;ctx.setLineDash([46,30]);
-  ctx.strokeRect(x+8,y+8,w-16,h-16);ctx.setLineDash([]);
-  var lx=x+w/2,ly=y+86;
-  if(meta.q[qi]&&inView(lx,ly)){ctx.fillStyle='rgba(18,12,30,.82)';
-   ctx.beginPath();ctx.roundRect(lx-430,ly-52,860,88,44);ctx.fill();
-   ctx.strokeStyle='rgba(212,175,55,.75)';ctx.lineWidth=4;ctx.stroke();
-   label(meta.q[qi],lx,ly+14,'#ffe9a8',46);}});
- isoTiles();
- /* stone cross roads + central well plaza */
- ctx.fillStyle='rgba(96,82,86,.55)';
- ctx.fillRect(WW/2-265,0,530,WH);ctx.fillRect(0,WH*.55-220,WW,440);
- ctx.beginPath();ctx.ellipse(WW/2,WH*.55,760,500,0,0,7);ctx.fill();
- groundDetail(t,false);
- var ents=[];function ent(y,fn){ents.push({y:y,fn:fn});}
- meta.b.forEach(function(b,i){
-  var im=i%2?A[name+'_b']:A[name];
-  ent(wy(b[1]),function(){building(im,wx(b[0]),wy(b[1]),1080,b[2]);});});
- meta.n.forEach(function(n,i){
-  if(!n[4])n.push(img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'));
-  var ph=(t/2600+i*.41)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
-  var nx=wx(n[2])+(leg-.5)*420,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*46;
-  ent(ny,function(){person(n[4],nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,212,n[0],'#fff',0,ph>=1);});});
- [[.36,.50],[.64,.50],[.36,.66],[.64,.66],[.50,.22]].forEach(function(q){
-  ent(wy(q[1]),function(){lamp(wx(q[0]),wy(q[1]),t);});});
- for(var i=0;i<70;i++)(function(i){
-  var tx3=240+hash(i+4100)*(WW-480),ty3=420+hash(i+4200)*(WH-760);
-  if(Math.abs(tx3-WW/2)<380||Math.abs(ty3-WH*.55)<340||!inView(tx3,ty3))return;
-  ent(ty3,function(){tree(tx3,ty3,3.6+hash(i+4300)*1.4,t);});})(i);
- ent(wy(.92),function(){var x=wx(.50),y=wy(.92),r=140+Math.sin(t/380)*18;
-  ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;
-  ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
-  label('⬇ جنوب: شهر خاکستر',x,y+122,'#ffe9a8',44);});
- if(playerEnt)ents.push(playerEnt);
- sortDraw(ents);
- label(meta.fa+' · جنوب برگشت به شهر خاکستر',WW/2,210,'#ffe9a8',54);
-}
 function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
 function refreshSummary(){var p=prog();summary.innerHTML='🧙 <b>'+(p.name||'ماجراجو')+'</b> · سطح '+(p.level||1)+' از ۱۰۰<br>💰 '+(p.gold||0)+' طلا · 🏆 '+(p.wins||0)+' پیروزی · 🐉 '+(p.bossKills||0)+' باس‌کشی';}
 refreshSummary();
@@ -5939,7 +5880,7 @@ var A={
  dungeon:img('./assets/redesign/region-one/dungeon-entrance.webp'),
  tower:img('./assets/redesign/region-one/ancient-tower-entrance.webp'),
  boss:img('./assets/redesign/region-one/boss-encounter.webp'),
- avatar:img('./assets/characters/v2063-fullbody/gunner_2.webp')
+ avatar:img('./assets/redesign/sprites/gunner_2.webp')
 };
 var interiors={smith:'blacksmith-interior-bram',inn:'inn-interior-ella',alchemy:'alchemy-interior-liora'};
 Object.keys(interiors).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/interiors/'+interiors[k]+'.webp');});
@@ -5947,9 +5888,9 @@ var extraIn={guild:'guild-interior-topdown-toren',clinic:'clinic-interior-topdow
 Object.keys(extraIn).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/video-style/'+extraIn[k]+'.webp');});
 ['grainfield','rootwood','ironhollow'].forEach(function(k){A[k]=img('./assets/redesign/settlements/'+k+'-overview.webp');A[k+'_b']=img('./assets/redesign/settlements/'+k+'-remaining-buildings.webp');});
 var npcDefs=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_4',.50,.72],['آمون','summoner_3',.32,.66],['سنا','paladin_3',.68,.66],['میرا','ranger_2',.22,.80],['آردن','paladin_1',.50,.36],['رن','assassin_1',.78,.80]];
-npcDefs.forEach(function(n){n.push(img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'));});
+npcDefs.forEach(function(n){n.push(img('./assets/redesign/sprites/'+n[1]+'.webp'));});
 var monDefs=[['گرگ وحشی','assassin_2',.24,.58],['مرد مرده','summoner_3',.48,.66],['جادوگر مرده','shaman_4',.66,.58]];
-monDefs.forEach(function(n){n.push(img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'));});
+monDefs.forEach(function(n){n.push(img('./assets/redesign/sprites/'+n[1]+'.webp'));});
 function ok(i){return i&&i.complete&&i.naturalWidth;}
 var WW=9320,WH=6850; /* 9320x6850 = 30.04x the old 1700x1250 world area */
 function viewBounds(){var v=window.__etrMapView;if(!v)return{x0:-600,y0:-600,x1:WW+600,y1:WH+600};return{x0:v.camx-v.vw/2-700,y0:v.camy-v.vh/2-700,x1:v.camx+v.vw/2+700,y1:v.camy+v.vh/2+700};}
@@ -5992,72 +5933,36 @@ function tree(x,y,s,t){shadow(x,y,34*s);
 function lamp(x,y,t){ctx.strokeStyle='#2a2138';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-175);ctx.stroke();
  var g=ctx.createRadialGradient(x,y-195,6,x,y-195,155);g.addColorStop(0,'rgba(255,190,90,.85)');g.addColorStop(1,'rgba(255,190,90,0)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-195,155,0,7);ctx.fill();ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x,y-195,20,0,7);ctx.fill();}
-function building(im,x,y,w,labelText){var h=w*.78;shadow(x,y+18,w*.52);
- /* Isometric volume (Eron: real-size buildings, not flat painting):
-    diamond stone base, two photo faces meeting at a front corner,
-    roof diamond on top. Photo art fills both faces; painted facade is
-    only the loading fallback under the same silhouette. */
- var top=y-h,peak=top-h*.30,frontY=y-h*.10;
- ctx.fillStyle='#55465e';ctx.beginPath();ctx.moveTo(x,y+34);ctx.lineTo(x+w*.62,y-w*.14);
- ctx.lineTo(x,y-w*.36);ctx.lineTo(x-w*.62,y-w*.14);ctx.closePath();ctx.fill();
- ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=5;ctx.stroke();
- function face(side){ /* side -1 left face, +1 right face */
-  ctx.beginPath();
-  ctx.moveTo(x,peak);ctx.lineTo(x+side*w*.52,top);ctx.lineTo(x+side*w*.52,frontY+w*.10);
-  ctx.lineTo(x,frontY+w*.20);ctx.closePath();}
- [-1,1].forEach(function(side){
-  face(side);ctx.fillStyle=side<0?'#4b3a52':'#3d2f47';ctx.fill();
-  if(ok(im)){ctx.save();face(side);ctx.clip();
-   /* skew the photo onto the isometric face plane */
-   ctx.transform(1,side*.16,0,1,0,-side*x*.16);
-   try{ctx.filter='brightness('+(side<0?1.38:1.16)+') saturate(1.14)';}catch(e){}
-   var iw=w*.62,ih=h*1.02;
-   ctx.drawImage(im,side<0?x-iw:x,peak,iw,ih);
-   ctx.restore();}
-  face(side);ctx.strokeStyle='rgba(212,175,55,.65)';ctx.lineWidth=4;ctx.stroke();});
- /* roof diamond with ridge glow */
- ctx.fillStyle='#2e2440';ctx.beginPath();ctx.moveTo(x,peak-h*.22);
- ctx.lineTo(x+w*.56,peak+h*.04);ctx.lineTo(x,peak+h*.20);ctx.lineTo(x-w*.56,peak+h*.04);
- ctx.closePath();ctx.fill();
- ctx.strokeStyle='rgba(192,132,252,.8)';ctx.lineWidth=6;ctx.stroke();
- ctx.strokeStyle='rgba(255,217,138,.9)';ctx.lineWidth=7;ctx.beginPath();
- ctx.moveTo(x-w*.56,peak+h*.04);ctx.lineTo(x,peak+h*.20);ctx.lineTo(x+w*.56,peak+h*.04);ctx.stroke();
- /* door on the front corner + warm windows */
- ctx.fillStyle='#1d1428';ctx.beginPath();ctx.roundRect(x-w*.055,frontY-w*.02,w*.11,w*.20,10);ctx.fill();
- ctx.strokeStyle='#d4af37';ctx.lineWidth=6;ctx.stroke();
- ctx.fillStyle='rgba(255,217,138,.95)';
- [-.34,-.20,.20,.34].forEach(function(o){ctx.fillRect(x+o*w-w*.028,top+h*.30,w*.056,h*.13);});
- if(labelText)label(labelText,x,y+72,'#ffe9a8',42);}
+function building(im,x,y,w,labelText){var h=w*.78;shadow(x,y,w*.46);
+ /* Real generated exterior art clipped to an isometric hexagon footprint
+    (pointed roofline/base like a 2:1 iso tile): no painted facade, no card frame. */
+ if(ok(im)){ctx.save();ctx.beginPath();
+  ctx.moveTo(x,y-h);ctx.lineTo(x+w/2,y-h*.78);ctx.lineTo(x+w/2,y-h*.20);
+  ctx.lineTo(x,y);ctx.lineTo(x-w/2,y-h*.20);ctx.lineTo(x-w/2,y-h*.78);ctx.closePath();ctx.clip();
+  var ir=im.naturalWidth/im.naturalHeight,dr=w/h,dw,dh;
+  if(ir>dr){dh=h;dw=h*ir;}else{dw=w;dh=w/ir;}
+  try{ctx.filter='brightness(1.22) saturate(1.10)';}catch(e){}
+  ctx.drawImage(im,x-dw/2,y-h-(dh-h)/2,dw,dh);ctx.restore();
+  /* soft iso ground diamond under the building */
+  ctx.strokeStyle='rgba(212,175,55,.35)';ctx.lineWidth=Math.max(3,w*.006);ctx.beginPath();
+  ctx.moveTo(x-w/2,y-h*.20);ctx.lineTo(x,y);ctx.lineTo(x+w/2,y-h*.20);ctx.stroke();}
+ if(labelText)label(labelText,x,y+72,'#ffe9a8',Math.max(34,w*.04));}
 function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
- /* glowing foot ring: character stands in the world, not on a card */
- ctx.strokeStyle='rgba(192,132,252,.65)';ctx.lineWidth=5;
+ /* Real generated full-body art as a TRANSPARENT CUTOUT sprite
+    (assets/redesign/sprites/*.webp, background removed from
+    assets/characters/v2063-fullbody): the detailed character itself
+    stands on the isometric map. No painted purple figure, no
+    elliptical portrait mask, no rectangular photo card. */
+ ctx.strokeStyle='rgba(192,132,252,.55)';ctx.lineWidth=Math.max(3,h*.02);
  ctx.beginPath();ctx.ellipse(x,y+6,h*.30,h*.09,0,0,7);ctx.stroke();
  if(ok(im)){
-  /* full-body generated art, larger, edges feathered with an elliptical
-     mask so the rectangular portrait blends into the isometric world */
-  var pw=h*.78,ph=h*1.12;
-  /* real walk cycle: stride lean, squash-and-stretch and side sway follow
-     the bob phase so the full-body art walks instead of sliding */
+  var ph=h*1.12,pw=ph*im.naturalWidth/im.naturalHeight;
+  /* walk cycle: stride lean, squash-and-stretch, side sway */
   var wp=(window.__etrWalkPhase||0)+x*.01,lean=Math.sin(wp)*.055*(bob?1:.35),squash=1+Math.sin(wp*2)*.022*(bob?1:.3),sway=Math.sin(wp)*h*.018*(bob?1:.25);
   ctx.save();ctx.translate(x+sway,y+bob);ctx.rotate(lean);ctx.scale((flip?-1:1)/squash,squash);
-  ctx.beginPath();ctx.ellipse(0,-ph*.48,pw*.52,ph*.54,0,0,7);ctx.clip();
-  try{ctx.filter='brightness(1.28) saturate(1.12)';}catch(e){}
+  try{ctx.filter='brightness(1.16) saturate(1.08) drop-shadow(0 10px 14px rgba(0,0,0,.55))';}catch(e){}
   ctx.drawImage(im,-pw/2,-ph,pw,ph);ctx.restore();
-  ctx.save();ctx.translate(x,y+bob);
-  var fg=ctx.createRadialGradient(0,-ph*.48,ph*.30,0,-ph*.48,ph*.56);
-  fg.addColorStop(0,'rgba(0,0,0,0)');fg.addColorStop(1,'rgba(24,16,38,.55)');
-  ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(0,-ph*.48,pw*.52,ph*.54,0,0,7);ctx.fill();
-  /* warm rim light on the lit side + cool ash fill opposite */
-  ctx.strokeStyle='rgba(255,205,120,.75)';ctx.lineWidth=Math.max(3,h*.016);
-  ctx.beginPath();ctx.ellipse(0,-ph*.48,pw*.52,ph*.54,0,-2.25,-.55);ctx.stroke();
-  ctx.strokeStyle='rgba(150,120,255,.45)';
-  ctx.beginPath();ctx.ellipse(0,-ph*.48,pw*.52,ph*.54,0,.65,2.15);ctx.stroke();
-  ctx.restore();
- }else{
-  /* painted fallback only while the photo loads */
-  ctx.fillStyle='#e8b98a';ctx.beginPath();ctx.arc(x,y-h*.84+bob,h*.15,0,7);ctx.fill();
-  ctx.fillStyle='#5b3a8c';ctx.beginPath();ctx.roundRect(x-h*.21,y-h*.68+bob,h*.42,h*.68,14);ctx.fill();
-  ctx.strokeStyle='#d4af37';ctx.lineWidth=3;ctx.stroke();}
+ }
  label(name,x,y+48,col||'#fff',Math.max(30,h*.15));}
 function monster(im,x,y,h,name,t,flip,kind){
  /* Volumetric Region 1 monsters at real scale vs the avatar: quadruped
@@ -6270,6 +6175,42 @@ function districtHouses(ents){
   if(inView(hx,hy))(function(x,y){ents.push({y:y,fn:function(){lamp(x,y,0);}});})(hx,hy);
  }
 }
+function drawSettlement(name,t,playerEnt){
+ /* Settlements are outdoor partitioned isometric areas on the same 30x
+    world (not a room): overview plate, three named quarters, real-size
+    photo buildings vs the avatar, Y-sorted NPCs. Walk south to leave. */
+ var meta={
+  grainfield:{fa:'آبادی کشتزار',tint:'#3a3a2e',q:['مزارع گندم','آسیاب و نانوایی','خانه‌های کشتزار'],
+   b:[[.20,.40,'آسیاب امید'],[.80,.40,'نانوایی طلا'],[.20,.72,'انبار غله'],[.80,.72,'دامداری'],[.50,.30,'خانه کدخدا وارو'],[.50,.82,'باغ گیاه وسا']],
+   n:[['امید','ranger_1',.24,.48],['طلا','priest_1',.76,.48],['وارو','paladin_2',.50,.40],['وسا','shaman_1',.54,.76]]},
+  rootwood:{fa:'آبادی ریشه‌چوب',tint:'#26332a',q:['جنگل ریشه‌چوب','اره‌کشی و نجاری','کلبه شکارچیان'],
+   b:[[.20,.40,'اره‌کشی داران'],[.80,.40,'نجاری نیما'],[.20,.72,'کلبه شکار سورین'],[.80,.72,'کلبه گیاه‌شناس'],[.50,.30,'کندوهای عسل']],
+   n:[['داران','monk_1',.24,.48],['نیما','gunner_3',.76,.48],['سورین','ranger_4',.24,.78]]},
+  ironhollow:{fa:'آبادی سنگ‌آهن',tint:'#332e38',q:['معدن سنگ‌آهن','ذوب و آهنگری','خانه معدنچیان'],
+   b:[[.20,.40,'معدن کاوه'],[.80,.40,'ذوب روها'],[.20,.72,'گاری‌سازی'],[.80,.72,'تالار معدنچیان'],[.50,.30,'سنگ‌تراشی بوران']],
+   n:[['کاوه','monk_3',.24,.48],['روها','shaman_3',.76,.48],['بوران','paladin_4',.54,.40]]}
+ }[name]||{fa:name,tint:'#2e2a3a',q:[],b:[],n:[]};
+ ctx.fillStyle=meta.tint;ctx.fillRect(0,0,WW,WH);
+ var plate=A[name];
+ if(ok(plate)){try{ctx.filter='brightness(1.30) saturate(1.14) contrast(1.04)';}catch(e){}
+  ctx.drawImage(plate,0,0,WW,WH);try{ctx.filter='none';}catch(e){}}
+ var ents=[];function ent(y,fn){ents.push({y:y,fn:fn});}
+ meta.b.forEach(function(b,i){
+  var im=i%2?A[name+'_b']:A[name];
+  ent(wy(b[1]),function(){building(im,wx(b[0]),wy(b[1]),1080,b[2]);});});
+ meta.n.forEach(function(n,i){
+  if(!n[4])n.push(img('./assets/redesign/sprites/'+n[1]+'.webp'));
+  var ph=(t/2600+i*.41)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
+  var nx=wx(n[2])+(leg-.5)*420,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*46;
+  ent(ny,function(){person(n[4],nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,212,n[0],'#fff',0,ph>=1);});});
+ ent(wy(.92),function(){var x=wx(.50),y=wy(.92),r=140+Math.sin(t/380)*18;
+  ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;
+  ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
+  label('⬇ جنوب: شهر خاکستر',x,y+122,'#ffe9a8',44);});
+ if(playerEnt)ents.push(playerEnt);
+ sortDraw(ents);
+ label(meta.fa+' · جنوب برگشت به شهر خاکستر',WW/2,210,'#ffe9a8',54);
+}
 function drawCity(t,playerEnt){
  /* painted ash-city ground first: map is never a black void while art loads */
  ctx.fillStyle='#2e2a3a';ctx.fillRect(0,0,WW,WH);
@@ -6289,25 +6230,6 @@ function drawCity(t,playerEnt){
    ctx.scale(txi%2?-1:1,tyi%2?-1:1);
    ctx.drawImage(A.ground,-twd/2,-thd/2,twd,thd);ctx.restore();}
   try{ctx.filter='none';}catch(e){}}
- /* Sharp partitioned detail: each district gets its own real photo texture
-    tiled at native scale over the city plate, so the 30x map stays detailed
-    instead of one stretched painting. */
- DISTRICTS.forEach(function(d,di){
-  var dx=d[1]*WW,dy=d[2]*WH,dw=(d[3]-d[1])*WW,dh=(d[4]-d[2])*WH;
-  var tex=[A.ground,A.street,A.alchemy,A.houses,A.houses,A.roads][di];
-  if(!ok(tex))return;
-  ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw,dh);ctx.clip();
-  ctx.globalAlpha=.42;
-  try{ctx.filter='brightness(1.22) saturate(1.16) contrast(1.06)';}catch(e){}
-  var tw2=2330,th2=1712;
-  for(var yy=dy-th2/2;yy<dy+dh;yy+=th2)for(var xx=dx-tw2/2;xx<dx+dw;xx+=tw2){
-   if(!inView(xx+tw2/2,yy+th2/2))continue;
-   ctx.save();ctx.translate(xx+tw2/2,yy+th2/2);
-   ctx.scale(((xx/tw2)|0)%2?-1:1,((yy/th2)|0)%2?-1:1);
-   ctx.drawImage(tex,-tw2/2,-th2/2,tw2,th2);ctx.restore();}
-  ctx.restore();try{ctx.filter='none';}catch(e){}
- });
- drawDistricts();isoTiles();
  ctx.fillStyle='rgba(255,220,170,.06)';ctx.fillRect(0,0,WW,WH);
  /* stone roads: north-south + east-west + plaza (fallback; plate has its own) */
  var fx=WW/2,fy=WH*.55;
@@ -6329,17 +6251,6 @@ function drawCity(t,playerEnt){
  if(!ok(A.districts))groundDetail(t,false);
  var ents=[];
  function ent(y,fn){ents.push({y:y,fn:fn});}
- ent(fy+160,function(){label('⛲ فواره مرکزی',fx,fy+330,'#cfe6ff',44);});
- /* living fountain: arcing water jets + spray + benches/flower beds around plaza */
- ent(fy+120,function(){
-  ctx.strokeStyle='rgba(190,225,255,.9)';ctx.lineWidth=11;
-  for(var j=-2;j<=2;j++){var sway=Math.sin(t/380+j)*15;
-   ctx.beginPath();ctx.moveTo(fx,fy-200);
-   ctx.quadraticCurveTo(fx+j*130+sway,fy-455,fx+j*224,fy-54);ctx.stroke();}
-  ctx.fillStyle='rgba(220,240,255,.95)';
-  for(var d=0;d<22;d++){var a=d/22*Math.PI*2,rr=130+((t/9+d*17)%224);
-   ctx.beginPath();ctx.arc(fx+Math.cos(a)*rr,fy-62+Math.sin(a)*rr*.34-((t/14+d*11)%100),8,0,7);ctx.fill();}
-  ctx.fillStyle='#d8c9ff';ctx.beginPath();ctx.arc(fx,fy-224+Math.sin(t/500)*12,27,0,7);ctx.fill();});
  (ok(A.districts)?[]:[[.38,.60],[.62,.60],[.44,.68],[.56,.68]]).forEach(function(q){ent(wy(q[1]),function(){
   var x=wx(q[0]),y=wy(q[1]);shadow(x,y,205);
   ctx.fillStyle='#4a3a2c';ctx.fillRect(x-198,y-68,396,46);ctx.fillRect(x-198,y-145,396,38);
@@ -6364,13 +6275,6 @@ function drawCity(t,playerEnt){
  ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
  (ok(A.districts)?[]:[[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
   [.26,.36],[.74,.36],[.12,.82],[.88,.82]]).forEach(function(p){ent(wy(p[1]),function(){tree(wx(p[0]),wy(p[1]),4.2,t);});});
- [[.42,.50],[.58,.50],[.42,.62],[.58,.62],[.24,.56],[.76,.56],[.50,.30]].forEach(function(p){ent(wy(p[1]),function(){lamp(wx(p[0]),wy(p[1]),t);});});
- (ok(A.districts)?[]:[[.36,.66,'غرفه معجون'],[.64,.66,'غرفه بازار']]).forEach(function(s){ent(wy(s[1]),function(){var x=wx(s[0]),y=wy(s[1]);shadow(x,y,220);
-  ctx.fillStyle='#4a3049';ctx.fillRect(x-220,y-160,440,160);ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.moveTo(x-258,y-160);ctx.lineTo(x,y-296);ctx.lineTo(x+258,y-160);ctx.closePath();ctx.fill();label(s[2],x,y+68,'#f3dfbd',42);});});
- /* crates, barrels, fences, signposts: tall props Y-sorted with people */
- [[.74,.48],[.77,.50],[.24,.48]].forEach(function(p){ent(wy(p[1]),function(){crate(wx(p[0]),wy(p[1]));});});
- [[.70,.50],[.27,.50],[.90,.72]].forEach(function(p){ent(wy(p[1]),function(){barrel(wx(p[0]),wy(p[1]));});});
- [[.30,.92,1050],[.70,.92,1050],[.10,.70,800],[.90,.70,800]].forEach(function(f){ent(wy(f[1]),function(){fence(wx(f[0]),wy(f[1]),f[2]);});});
  /* video declutter: no signpost labels competing with door/building labels */
  /* NPCs patrol a short beat around their post: walk, pause, turn back. */
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
@@ -6383,20 +6287,8 @@ function drawCity(t,playerEnt){
    ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
    ctx.strokeStyle='rgba(139,92,246,.75)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+44,(r+44)*.34,0,0,7);ctx.stroke();
    label(d[2],x,y+122,'#ffe9a8',44);});});
- districtWalls(ents);
- districtHouses(ents);
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
- /* warm light pools spilling from doors and lamps onto the stone roads */
- [[.50,.38],[.18,.44],[.82,.44],[.15,.66],[.85,.66],[.42,.52],[.58,.52],[.24,.58],[.76,.58]].forEach(function(L,i){
-  var x=wx(L[0]),y=wy(L[1])+130,flick=.82+.18*Math.sin(t/260+i*1.7);
-  var g=ctx.createRadialGradient(x,y,22,x,y,450*flick);
-  g.addColorStop(0,'rgba(255,196,96,.34)');g.addColorStop(.55,'rgba(255,170,80,.13)');g.addColorStop(1,'rgba(255,170,80,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,450*flick,168*flick,0,0,7);ctx.fill();});
- /* gold road-edge studs guide the eye north to the gate and south to settlements */
- ctx.fillStyle='rgba(255,222,150,.9)';
- for(var rs=0;rs<42;rs++){var ry2=120+rs*160;[-315,315].forEach(function(off){if(inView(WW/2+off,ry2)){ctx.beginPath();ctx.arc(WW/2+off,ry2,12,0,7);ctx.fill();}});}
- overheadBanners(t);
  /* video declutter: district plates removed; door rings + building labels remain */
 }
 function drawRegion(t,playerEnt){
@@ -6405,47 +6297,12 @@ function drawRegion(t,playerEnt){
  ctx.fillStyle='#2f3a30';for(var ry=0;ry<10;ry++)for(var rx=0;rx<14;rx++)if((rx+ry)%2)ctx.fillRect(rx*700,ry*700,700,700);
  ctx.fillStyle='rgba(58,44,34,.6)';for(var rp=0;rp<46;rp++){ctx.beginPath();ctx.ellipse(hash(rp+1100)*WW,hash(rp+1200)*WH,36+hash(rp+1300)*76,16+hash(rp+1400)*30,0,0,7);ctx.fill();}
  if(ok(A.region)){for(var ryi=0;ryi<2;ryi++)for(var rxi=0;rxi<3;rxi++){var rwd=WW/3,rhd=WH/2;if(inView(rxi*rwd+rwd/2,ryi*rhd+rhd/2))ctx.drawImage(A.region,rxi*rwd,ryi*rhd,rwd,rhd);}}
- /* six zone bands, each tinted and bordered like RPG regions */
- [['جنگل سوخته · ۱-۲','rgba(95,158,106,.14)'],['بیشه خارزار · ۳-۴','rgba(124,58,237,.14)'],['تپه‌های خاکستر · ۵-۶','rgba(212,175,55,.13)'],['رود ورداش · ۷-۸','rgba(59,130,246,.15)'],['دشت جنوبی · ۹','rgba(255,170,80,.12)'],['ویرانه ریشه‌پوش · ۱۰','rgba(220,38,69,.14)']].forEach(function(z,zi){
-  var zx=zi*WW/6;ctx.fillStyle=z[1];ctx.fillRect(zx,0,WW/6,WH);
-  ctx.strokeStyle='rgba(255,233,168,.55)';ctx.lineWidth=8;ctx.setLineDash([52,34]);
-  ctx.beginPath();ctx.moveTo(zx,0);ctx.lineTo(zx,WH);ctx.stroke();ctx.setLineDash([]);
-  if(inView(zx+WW/12,220)){ctx.fillStyle='rgba(18,12,30,.82)';ctx.beginPath();ctx.roundRect(zx+WW/12-420,150,840,92,46);ctx.fill();
-   ctx.strokeStyle='rgba(212,175,55,.75)';ctx.lineWidth=4;ctx.stroke();label(z[0],zx+WW/12,212,'#ffe9a8',46);}});
- isoTiles();
- ctx.fillStyle='rgba(10,14,12,.18)';ctx.fillRect(0,0,WW,WH);
- /* burnt path east through the six zones + flat detail */
- ctx.fillStyle='rgba(92,74,62,.85)';ctx.fillRect(0,WH*.58-250,WW,500);
- ctx.fillStyle='rgba(255,255,255,.06)';for(var pi=0;pi<90;pi++)ctx.fillRect(90+pi*104,WH*.58-185+(pi%2)*218,150,120);
- groundDetail(t,true);
- /* Vardash river crossing the path, animated banks (flat, walkable) */
- ctx.strokeStyle='rgba(70,110,180,.75)';ctx.lineWidth=300;ctx.beginPath();
- ctx.moveTo(WW*.56,-40);ctx.bezierCurveTo(WW*.50,WH*.3,WW*.62,WH*.62,WW*.54,WH+40);ctx.stroke();
- ctx.strokeStyle='rgba(190,225,255,'+(.45+.3*Math.sin(t/500))+')';ctx.lineWidth=20;
- for(var rv=0;rv<5;rv++){ctx.beginPath();ctx.moveTo(WW*.545+rv*50,WH*.52+rv*145);
-  ctx.quadraticCurveTo(WW*.575+rv*50,WH*.56+rv*145,WW*.545+rv*50,WH*.60+rv*145);ctx.stroke();}
- label('🌊 رود ورداش',WW*.60,WH*.50,'#cfe6ff',48);
  var ents=[];function ent(y,fn){ents.push({y:y,fn:fn});}
- /* zone arches eastward: six Region 1 zones with level ranges */
- [['جنگل سوخته ۱-۲',.10],['بیشه خارزار ۳-۴',.27],['تپه‌های خاکستر ۵-۶',.43],['رود ورداش ۷-۸',.59],['دشت جنوبی ۹',.74],['ویرانه ریشه‌پوش ۱۰',.90]].forEach(function(z){
-  var x=wx(z[1]),y=wy(.60);
-  ent(y+260,function(){ctx.strokeStyle='#4a3524';ctx.lineWidth=38;
-   ctx.beginPath();ctx.moveTo(x-270,y+255);ctx.lineTo(x-270,y-370);ctx.moveTo(x+270,y+255);ctx.lineTo(x+270,y-370);ctx.stroke();
-   ctx.strokeStyle='#7c3aed';ctx.lineWidth=23;ctx.beginPath();ctx.moveTo(x-300,y-370);
-   ctx.quadraticCurveTo(x,y-540,x+300,y-370);ctx.stroke();
-   ctx.fillStyle='rgba(18,12,30,.82)';ctx.beginPath();ctx.roundRect(x-360,y-680,720,124,62);ctx.fill();
-   ctx.strokeStyle='rgba(212,175,55,.7)';ctx.lineWidth=5;ctx.stroke();
-   label(z[0],x,y-596,'#ffe9a8',48);});});
- for(var i=0;i<220;i++)(function(i){var tx3=240+hash(i+3100)*(WW-480),ty3=420+hash(i+3200)*(WH-760);
-  if(!inView(tx3,ty3))return;ent(ty3,function(){tree(tx3,ty3,3.6+hash(i+3300)*1.6,t);});})(i);
  [[A.dungeon,.16,.42,1150,'سیاه‌چال بیشه خارزار'],[A.tower,.50,.40,1050,'برج باستانی · ۲۰ طبقه'],
  ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
  ent(wy(.56),function(){monster(A.boss,wx(.84),wy(.56),620,'👑 باس منطقه ۱ · پادشاه ریشه‌ها',t,false,'boss');
   ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(wx(.84)-230,wy(.56)-760,460,30);
   ctx.fillStyle='#dc2645';ctx.fillRect(wx(.84)-226,wy(.56)-756,452,22);});
- [[.30,.52],[.62,.52],[.86,.66]].forEach(function(p){ent(wy(p[1]),function(){lamp(wx(p[0]),wy(p[1]),t);});});
- ent(wy(.70),function(){signpost(wx(.12),wy(.70),['← شهر خاکستر','→ ویرانه ریشه‌پوش']);});
- [[.38,.74],[.74,.74]].forEach(function(p){ent(wy(p[1]),function(){crate(wx(p[0]),wy(p[1]));});});
  monDefs.forEach(function(m,i){var x=wx(m[2]+Math.sin(t/1100+i*2)*.02),y=wy(m[3]);
   var kind=i===0?'wolf':(i===1?'undead':'wizard'),mh=i===0?300:360;
   ent(y,function(){monster(m[4],x,y-Math.abs(Math.sin(t/220+i*2))*15,mh,m[0],t,Math.cos(t/1100+i*2)<0,kind);
@@ -6463,71 +6320,6 @@ function drawInside(inside,t,playerEnt){
  if(ok(im)){var ir=im.naturalWidth/im.naturalHeight,wr=WW/WH,dw,dh;
   if(ir>wr){dh=WH;dw=WH*ir;}else{dw=WW;dh=WW/ir;}
   try{ctx.filter='brightness(1.38) saturate(1.12)';}catch(e){}ctx.drawImage(im,(WW-dw)/2,(WH-dh)/2,dw,dh);try{ctx.filter='none';}catch(e){}}
- ctx.fillStyle='rgba(255,196,110,.10)';ctx.fillRect(0,0,WW,WH);
- /* Readable room shell (video fix): walls, plank floor and a narrow runner,
-    instead of giant empty rectangles filling the phone screen. */
- ctx.fillStyle='rgba(43,30,52,.92)';ctx.fillRect(0,0,WW,340);ctx.fillRect(0,WH-200,WW,200);
- ctx.fillRect(0,0,200,WH);ctx.fillRect(WW-200,0,200,WH);
- ctx.strokeStyle='rgba(212,175,55,.75)';ctx.lineWidth=14;ctx.strokeRect(200,340,WW-400,WH-540);
- ctx.fillStyle='rgba(122,82,54,.34)';ctx.fillRect(200,340,WW-400,WH-540);
- /* True isometric interior floor: diamond tiles (2:1) with alternating warm
-    wood tones and a gold inlay every fourth tile, clipped to the room. */
- ctx.save();ctx.beginPath();ctx.rect(200,340,WW-400,WH-540);ctx.clip();
- var tw=760,th=380;
- for(var ty=-1;ty<20;ty++)for(var tx=-2;tx<16;tx++){
-  var cx=200+tx*tw+(ty%2?tw/2:0),cy=340+ty*th;
-  if(!inView(cx,cy))continue;
-  ctx.fillStyle=((tx+ty)%2)?'rgba(150,104,66,.40)':'rgba(104,70,46,.40)';
-  ctx.beginPath();ctx.moveTo(cx,cy-th/2);ctx.lineTo(cx+tw/2,cy);ctx.lineTo(cx,cy+th/2);ctx.lineTo(cx-tw/2,cy);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='rgba(46,30,20,.55)';ctx.lineWidth=8;ctx.stroke();
-  if((tx+ty)%4===0){ctx.fillStyle='rgba(212,175,55,.55)';ctx.beginPath();ctx.arc(cx,cy,26,0,7);ctx.fill();}}
- ctx.restore();
- /* Isometric wall depth: lit top faces on north/west/east walls. */
- ctx.fillStyle='rgba(122,92,140,.85)';
- ctx.beginPath();ctx.moveTo(0,340);ctx.lineTo(200,200);ctx.lineTo(WW-200,200);ctx.lineTo(WW,340);ctx.closePath();ctx.fill();
- ctx.fillStyle='rgba(86,62,104,.85)';
- ctx.beginPath();ctx.moveTo(0,340);ctx.lineTo(200,200);ctx.lineTo(200,WH-200);ctx.lineTo(0,WH);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(WW,340);ctx.lineTo(WW-200,200);ctx.lineTo(WW-200,WH-200);ctx.lineTo(WW,WH);ctx.closePath();ctx.fill();
- ctx.fillStyle='rgba(76,29,79,.82)';ctx.fillRect(WW*.491,WH*.62,WW*.018,WH*.38);
- ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=10;ctx.strokeRect(WW*.491,WH*.62,WW*.018,WH*.38);
- ctx.fillStyle='rgba(255,217,138,.9)';
- for(var rd=0;rd<9;rd++){ctx.beginPath();ctx.arc(WW/2,WH*.54+rd*220,18,0,7);ctx.fill();}
- /* shelves and wall banners fill the room without blocking movement */
- [[.16,.30],[.84,.30]].forEach(function(q){var x=wx(q[0]),y=wy(q[1]);
-  ctx.fillStyle='#4a3524';ctx.fillRect(x-390,y-342,780,438);
-  ctx.strokeStyle='#d4af37';ctx.lineWidth=11;ctx.strokeRect(x-390,y-342,780,438);
-  for(var sh=0;sh<3;sh++){ctx.fillStyle='#6d5138';ctx.fillRect(x-356,y-215+sh*141,712,37);
-   for(var bk=0;bk<6;bk++){ctx.fillStyle=['#8b5cf6','#dc2645','#3b82f6','#d4af37','#5f9e6a','#c084fc'][(bk+sh)%6];
-    ctx.fillRect(x-326+bk*111,y-319+sh*141,67,104);}}});
- [[.34,.28],[.66,.28]].forEach(function(q,i){var x=wx(q[0]),y=wy(q[1]);
-  ctx.fillStyle=i?'#7c3aed':'#8f2438';ctx.beginPath();ctx.moveTo(x-156,y-319);ctx.lineTo(x+156,y-319);
-  ctx.lineTo(x+156,y+126);ctx.lineTo(x,y+245);ctx.lineTo(x-156,y+126);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#d4af37';ctx.lineWidth=11;ctx.stroke();label('✦',x,y-67,'#ffe9a8',104);});
- /* service counter north-east, where the NPC stands */
- ctx.fillStyle='#5b4230';ctx.beginPath();ctx.roundRect(WW*.655,WH*.44,WW*.075,200,44);ctx.fill();
- ctx.strokeStyle='#d4af37';ctx.lineWidth=14;ctx.stroke();
- ctx.fillStyle='rgba(255,233,168,.22)';ctx.fillRect(WW*.655,WH*.44,WW*.075,52);
- label('پیشخوان خدمت',WW*.692,WH*.44+142,'#ffe9a8',52);
- /* tables, crates, barrels and warm lamps: Y-sorted with people below */
- var props=[];
- [[.20,.52],[.30,.70],[.86,.76]].forEach(function(q){props.push([wy(q[1]),function(){
-  var x=wx(q[0]),y=wy(q[1]);shadow(x,y,238);ctx.fillStyle='#6d5138';
-  ctx.beginPath();ctx.ellipse(x,y-97,245,111,0,0,7);ctx.fill();
-  ctx.strokeStyle='#3a2a20';ctx.lineWidth=11;ctx.stroke();
-  ctx.fillStyle='#c084fc';ctx.beginPath();ctx.arc(x-67,y-126,30,0,7);ctx.fill();
-  ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x+74,y-111,22,0,7);ctx.fill();}]);});
- [[.14,.44],[.34,.44]].forEach(function(q){props.push([wy(q[1]),function(){
-  var x=wx(q[0]),y=wy(q[1]);shadow(x,y,320);ctx.fillStyle='#7a4a3a';ctx.fillRect(x-305,y-126,610,126);
-  ctx.fillStyle='#8b5cf6';ctx.fillRect(x-305,y-126,386,126);ctx.fillStyle='#fff3d6';ctx.fillRect(x-290,y-111,149,89);
-  ctx.strokeStyle='#3a2a20';ctx.lineWidth=11;ctx.strokeRect(x-305,y-126,610,126);}]);});
- [[.52,.40]].forEach(function(q){props.push([wy(q[1]),function(){
-  var x=wx(q[0]),y=wy(q[1]);shadow(x,y,260);ctx.fillStyle='#4a3524';ctx.fillRect(x-260,y-445,520,445);
-  ctx.fillStyle='#ff9a3c';ctx.beginPath();ctx.arc(x,y-126,111+Math.sin(t/220)*19,0,7);ctx.fill();
-  ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x,y-149,63,0,7);ctx.fill();
-  label('🔥 شومینه',x,y+74,'#ffd98a',46);}]);});
- [[.12,.86],[.90,.88]].forEach(function(q){props.push([wy(q[1]),function(){crate(wx(q[0]),wy(q[1]));}]);});
- [[.16,.86],[.86,.86]].forEach(function(q){props.push([wy(q[1]),function(){barrel(wx(q[0]),wy(q[1]));}]);});
- [[.14,.40],[.50,.34],[.92,.40]].forEach(function(q){props.push([wy(q[1]),function(){lamp(wx(q[0]),wy(q[1]),t);}]);});
  /* south exit door glow on the carpet */
  ctx.fillStyle='rgba(125,211,252,'+(.35+.2*Math.sin(t/450))+')';
  ctx.fillRect(WW*.484,WH*.92,WW*.032,WH*.08);
@@ -6535,7 +6327,7 @@ function drawInside(inside,t,playerEnt){
  var names={smith:'داخلی آهنگری برام',inn:'داخلی مسافرخانه الا',alchemy:'داخلی کیمیاگری لیورا',guild:'تالار انجمن تورن',clinic:'درمانگاه نارا',enchanter:'مغازه افسونگر آمون',shrine:'معبد آتش سنا',stable:'اصطبل میرا',guard:'پاسگاه آردن',market:'بازار بازیکنان رن',grainfield:'آبادی کشتزار',rootwood:'آبادی ریشه‌چوب',ironhollow:'آبادی سنگ‌آهن'};
  label((names[inside]||'داخل ساختمان')+' · جنوب خروج',WW/2,210,'#ffe9a8',56);
  var wi={smith:0,inn:1,alchemy:2,guild:3,clinic:4,enchanter:5,shrine:6,stable:7,guard:8,market:9}[inside];
- var ents=props.map(function(q){return{y:q[0],fn:q[1]};});if(playerEnt)ents.push(playerEnt);
+ var ents=[];if(playerEnt)ents.push(playerEnt);
  if(wi!=null)ents.push({y:WH*.66,fn:function(){person(npcDefs[wi][4],WW*.70,WH*.66+Math.sin(t/500)*11,262,npcDefs[wi][0],'#ffe9a8',0);}});
  sortDraw(ents);
 }
