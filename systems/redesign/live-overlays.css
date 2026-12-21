@@ -506,3 +506,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-equip-row.selected{transform:translateY(-1px);box-shadow:0 0 20px rgba(249,115,22,.5)}
 .etr-equip-medal{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(249,115,22,.85);background:radial-gradient(circle at 35% 25%,rgba(249,115,22,.5),rgba(44,24,16,.95) 65%);font-size:24px}
 @media(max-width:560px){.etr-equip-slots{grid-template-columns:repeat(3,1fr)}.etr-equip-slot{min-height:88px}}
+
+
+/* RPG auction-house window: market banner, gold strip, rarity listings. */
+.etr-market-window{border:1px solid rgba(212,175,55,.55);border-radius:20px;padding:14px;background:radial-gradient(circle at 50% 0,rgba(234,179,8,.28),transparent 55%),linear-gradient(160deg,rgba(66,54,20,.92),rgba(16,11,29,.96))}
+.etr-market-banner{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:12px;border:2px solid rgba(212,175,55,.7);border-radius:18px;background:radial-gradient(circle at 85% 15%,rgba(234,179,8,.42),transparent 55%),linear-gradient(135deg,rgba(84,66,24,.94),rgba(20,14,38,.96));box-shadow:0 0 22px rgba(234,179,8,.3),inset 0 1px 0 rgba(255,255,255,.16)}
+.etr-market-banner>div{flex:1}.etr-market-banner b{display:block;color:#ffe9a8;font-size:17px}
+.etr-market-banner small{display:block;color:#f3e9d2;font-size:11px;line-height:1.9}
+.etr-market-crest{width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;border-radius:16px;border:2px solid #ffe9a8;background:radial-gradient(circle at 35% 25%,rgba(255,233,168,.65),rgba(58,44,14,.95) 65%);font-size:34px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.etr-market-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.etr-market-strip span{border:1px solid rgba(234,179,8,.5);border-radius:12px;background:rgba(24,18,6,.9);color:#f3e9d2;font-size:11px;text-align:center;padding:8px 2px;line-height:1.8}
+.etr-market-strip b{display:block;color:#ffe9a8;font-size:14px}
+.etr-market-tabs{grid-template-columns:repeat(4,1fr)}
+.etr-market-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.etr-market-row{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;text-align:right;border:1px solid rgba(234,179,8,.5);border-radius:14px;background:linear-gradient(135deg,rgba(76,60,24,.92),rgba(16,11,29,.92));color:#f3e9d2;padding:9px 10px;font-family:Tahoma,sans-serif;cursor:pointer}
+.etr-market-row.rarity-rare{border-color:#38bdf8}.etr-market-row.rarity-epic{border-color:#c084fc}
+.etr-market-row.rarity-legendary{border:2px solid #d4af37;box-shadow:0 0 16px rgba(212,175,55,.45)}
+.etr-market-row.selected{transform:translateY(-1px);box-shadow:0 0 20px rgba(234,179,8,.55)}
+.etr-market-medal{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(234,179,8,.85);background:radial-gradient(circle at 35% 25%,rgba(234,179,8,.55),rgba(44,34,10,.95) 65%);font-size:24px}
+@media(max-width:560px){.etr-market-strip{grid-template-columns:repeat(2,1fr)}}

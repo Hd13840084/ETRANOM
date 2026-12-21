@@ -6453,6 +6453,55 @@ function bindEquipmentWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Classic RPG auction-house window: market banner, gold strip, buy/sell/
+   auction tabs and rarity listings. Menu market section only; reaching
+   Ren's market is by walking the map, no travel button. */
+function marketWindow(p){
+ var gold=p.gold||0,loyalty=p.loyalty||0;
+ var rows=[
+  ['🧪','معجون جان بزرگ','خرید از رن',120,'buy','rare','معجون جان در کوله می‌نشیند و در نبرد از منوی آیتم مصرف می‌شود؛ خرید حضوری در بازار بخش تجاری شهر خاکستر.'],
+  ['🌿','گیاه درمان منطقه','خرید از رن',45,'buy','uncommon','گیاه برای ساخت معجون پیش لیورا در کیمیاگری لازم است؛ در کوله فقط به‌عنوان وسیله دیده می‌شود.'],
+  ['⛏','سنگ معدن خاکستر','فروش به رن',30,'sell','common','سنگ معدن فروش تو '+(p.oreSold||0)+' عدد بوده است؛ فروش با کارمزد بازار ۵٪ انجام می‌شود.'],
+  ['💎','جواهر ارغوانی','فروش به رن',850,'sell','epic','جواهر تو '+(p.gems||0)+' عدد است؛ جواهر حماسی در بازار بازیکنان خریدار زیاد دارد.'],
+  ['🗡','شمشیر خاکستر +۳','حراج بازیکنان',2400,'auction','legendary','فروش حراج تو '+(p.auctionSales||0)+' بار بوده است؛ پیشنهاد بالاتر تا پایان حراج برنده است.'],
+  ['💍','حلقه پلیدی','حراج بازیکنان',5200,'auction','legendary','آیتم افسانه‌ای حراج؛ برنده حراج آیتم را در کوله خودش می‌گیرد.'],
+  ['🧱','مواد ساخت منطقه','فروش به رن',18,'sell','common','مواد ساخت تو '+(p.materials||0)+' عدد است؛ فروش بازار تو '+(p.marketSales||0)+' بار بوده است.'],
+  ['📜','دستور ساخت کمیاب','حراج بازیکنان',1600,'auction','epic','دستور ساخت در بخش ساخت منو خوانده می‌شود و موادش از شکار منطقه جمع می‌شود.']
+ ];
+ var list=rows.map(function(r){
+  return '<button class="etr-market-row rarity-'+r[5]+'" data-market-row="'+r[4]+'" data-name="'+r[0]+' '+r[1]+'"'
+   +' data-meta="'+r[6]+'<br>قیمت '+r[3]+' طلا · کارمزد بازار ۵٪ · طلای تو '+gold+'">'
+   +'<span class="etr-market-medal">'+r[0]+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+r[1]+'</b><small>'+r[2]+' · کمیابی '+({common:'عادی',uncommon:'غیرعادی',rare:'کمیاب',epic:'حماسی',legendary:'افسانه‌ای'}[r[5]])+'</small></span>'
+   +'<span class="etr-skill-lv">🪙 '+r[3]+'</span></button>';
+ }).join('');
+ return '<div class="etr-market-window"><div class="etr-market-banner"><span class="etr-market-crest">🏪</span><div>'
+  +'<b>بازار بازیکنان رن</b>'
+  +'<small>طلای تو '+gold+' · امتیاز وفاداری رن '+loyalty+' · فروش بازار '+(p.marketSales||0)+' · فروش حراج '+(p.auctionSales||0)+'</small>'
+  +'<small>بازار در بخش تجاری شهر خاکستر است؛ روی نقشه راه برو و وارد بازار رن شو، دکمه سفر وجود ندارد.</small></div></div>'
+  +'<div class="etr-market-strip"><span>🪙 طلا<b>'+gold+'</b></span><span>🏪 فروش بازار<b>'+(p.marketSales||0)+'</b></span>'
+  +'<span>🔨 فروش حراج<b>'+(p.auctionSales||0)+'</b></span><span>⭐ وفاداری رن<b>'+loyalty+'</b></span></div>'
+  +'<div class="etr-quest-tabs etr-market-tabs" role="tablist">'
+  +[['all','همه'],['buy','خرید'],['sell','فروش'],['auction','حراج']].map(function(t,i){
+     return '<button role="tab" data-market-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-market-list">'+list+'</div>'
+  +'<div class="etr-bag-detail" id="etr-market-detail">روی یک آگهی بزن تا قیمت و کارمزد و راه خرید و فروشش را ببینی؛ خرید و فروش واقعی حضوری پیش رن انجام می‌شود.</div>'
+  +'</div>';
+}
+function bindMarketWindow(root){
+ root.querySelectorAll('[data-market-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-market-filter');
+  root.querySelectorAll('[data-market-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-market-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-market-row')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-market-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-market-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-market-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🏪</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6468,7 +6517,7 @@ var MENU_SECTIONS=[
  ['equipment','🛡','تجهیزات','پنجره تجهیزات و افسون',function(p){return Promise.resolve(equipmentWindow(p));}],
  ['worldmap','🌍','نقشه جهان','ده منطقه و سطح آن‌ها',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return worldMapWindow(p,d);});}],
  ['party','👥','گروه','قاب گروه، نقش‌ها و رید',function(p){return Promise.resolve(partyWindow(p));}],
- ['market','🏪','بازار','خرید، فروش و حراج',function(p){return Promise.resolve(menuCard('🛒','بازار بازیکنان رن','فروش بازار '+(p.marketSales||0)+' · فروش حراج '+(p.auctionSales||0)+'<br>کارمزد بازار ۵٪ · امتیاز وفاداری رن '+(p.loyalty||0))+menuCard('🚶','جای بازار','بازار در بخش تجاری شهر خاکستر است؛ روی نقشه راه برو و وارد بازار رن شو.'));}],
+ ['market','🏪','بازار','خرید، فروش و حراج',function(p){return Promise.resolve(marketWindow(p));}],
  ['achievements','🏆','دستاورد','نشان، لقب و رکورد',function(p){return Promise.resolve(menuCard('🏆','رکوردهای تو','پیروزی '+(p.wins||0)+' · باس‌کشی '+(p.bossKills||0)+'<br>طبقه برج '+(p.towerFloor||0)+' از ۲۰ · نشان‌ها '+(p.badges||0))+menuCard('👑','لقب فعلی',(p.titleName||p.title||'ماجراجوی خاکستر')+'<br>قدرت لقب '+(p.titlePower||0)));}],
  ['professions','🔨','حرفه‌ها','ماهیگیری، آشپزی و ساخت',function(p){return Promise.resolve(menuCard('🎣','حرفه‌های زندگی','ماهیگیری سطح '+(p.fishingLevel||0)+' · آشپزی سطح '+(p.cookingLevel||0))+menuCard('⚒','حرفه اصلی','سطح حرفه '+(p.professionLevel||p.profLevel||0)+' · تجربه حرفه '+(p.professionXp||0)+'<br>برای کار پیش NPC هر حرفه در شهر و آبادی‌ها برو.'));}],
  ['mail','✉','نامه و هدیه','نامه، هدیه و پیام خصوصی',function(p){return Promise.resolve(menuCard('✉','نامه‌های تو','زنجیره نامه روزانه '+(p.mailStreak||0)+' روز · پیام خصوصی '+(p.privateMsgs||0))+menuCard('🎁','هدیه‌ها','هدیه فرستاده '+(p.giftsSent||0)+' · امتیاز مهربانی '+(p.kindness||0)));}],
@@ -6482,7 +6531,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

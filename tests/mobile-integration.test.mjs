@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu19/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu19/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu20/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu20/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -146,3 +146,13 @@ assert.match(js, /bindEquipmentWindow\(detail\)/);
 assert.match(css, /\.etr-equip-slot\.filled\.rarity-legendary/);
 assert.match(css, /\.etr-equip-row\.done/);
 assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}equipmentWindow/);
+
+
+// RPG auction-house window: market banner, gold strip, buy/sell/auction tabs in menu only.
+assert.match(js, /marketWindow/);
+assert.match(js, /etr-market-banner/);
+assert.match(js, /etr-market-strip/);
+assert.match(js, /data-market-filter/);
+assert.match(js, /bindMarketWindow\(detail\)/);
+assert.match(css, /\.etr-market-row\.rarity-legendary/);
+assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}marketWindow/);
