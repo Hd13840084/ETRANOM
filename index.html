@@ -5170,3 +5170,43 @@ item('📋 وضعیت کاروان',function(){show('🐫 کاروان‌های 
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3809-V3817 relic digging collection live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:600px;transform:translateX(-50%);z-index:1073;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏺 حفاری و عتیقه';
+toggle.style.cssText='position:fixed;left:10px;top:2004px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2056px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var RELICS=['نشان خاکستر','جام ارغوانی','تیغ ویرانه','تاج ریشه','قلب قلعه تاریک'];
+item('⛏ حفاری ویرانه (۳ مواد)',function(){
+ if((prog.relics||0)>=5){show('🏺 هر ۵ عتیقه را کامل کرده‌ای!');return;}
+ if(prog.digDay!==today()){prog.digDay=today();prog.digsToday=0;}
+ if((prog.digsToday||0)>=3){show('⛏ امروز ۳ حفاری انجام شده؛ فردا برگرد.');return;}
+ if(prog.materials<3){show('⛏ برای حفاری ۳ مواد لازم است؛ مواد تو '+prog.materials);return;}
+ prog.materials-=3;prog.digsToday++;prog.relicPieces=(prog.relicPieces||0)+1;
+ var gold=30+((prog.digsToday*17)%50);prog.gold+=gold;var msg='⛏ تکه عتیقه پیدا شد ('+prog.relicPieces+')<br>+'+gold+' طلا';
+ if(prog.relicPieces%3===0){prog.relics=(prog.relics||0)+1;prog.power+=3;msg+='<br>🏺 عتیقه کامل شد: <b>'+RELICS[prog.relics-1]+'</b> · قدرت +۳';}
+ save();show(msg);
+});
+item('🏺 مجموعه عتیقه من',function(){
+ var list=RELICS.map(function(r,i){return (i<(prog.relics||0)?'✅ ':'⬜ ')+r;}).join('<br>');
+ show('🏺 عتیقه‌ها '+(prog.relics||0)+'/۵ · تکه‌ها '+(prog.relicPieces||0)+'<br>'+list);
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
