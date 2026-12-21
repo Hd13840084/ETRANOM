@@ -6942,6 +6942,56 @@ function bindCompanionWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Classic RPG event calendar window: fixed home for timed content, inspired by
+   mobile MMORPG event lobbies (banner, schedule rows, reward detail), original ETRANOM layout. */
+function eventsWindow(p){
+ var region=menuRegion(p);
+ var rows=[
+  ['🐉','world','باس جهانی اژدهای خاکستر','هر روز ساعت ۲۰ · منطقه '+region,(p.worldBossHits||0)+' ضربه',Math.min(100,(p.worldBossHits||0)*10),
+   'با گروه یا انجمن روی نقشه به باس برس؛ پاداش بر اساس سهم آسیب توست.<br>آسیب ثبت‌شده تو: '+(p.worldBossDamage||0)+'<br>دکمه سفر وجود ندارد؛ خودت در جهان حرکت می‌کنی.'],
+  ['🎪','city','جشن شهر خاکستر','رویداد روزانه شهر',(p.eventsDone||0)+' انجام',Math.min(100,(p.eventsDone||0)*10),
+   'جشن در میدان فواره شهر خاکستر برگزار می‌شود؛ با راه‌رفتن وارد میدان شو.<br>پاداش: طلا، تجربه و خاکستر خام؛ جایزه‌ها در کوله می‌نشینند.'],
+  ['🏰','guild','جنگ انجمن‌ها','رویداد هفتگی انجمن',(p.guildWarScore||0)+' امتیاز',Math.min(100,(p.guildWarScore||0)),
+   'انجمن تو در جنگ هفتگی امتیاز می‌گیرد؛ تورن در تالار انجمن راهنمای توست.<br>مشارکت انجمن: '+(p.guildContrib||p.guildPoints||0)],
+  ['🏆','season','فصل خاکستر','گذرنامه و ماموریت فصل',(p.seasonPoints||0)+' امتیاز',Math.min(100,(p.seasonPoints||0)),
+   'ماموریت‌های فصل با نبرد، باس و کارهای روزانه جلو می‌روند.<br>امتیاز فصل تو: '+(p.seasonPoints||0)+' · پاداش فصل در نامه و هدیه می‌آید.'],
+  ['🌋','world','شکاف آتشفشان','رویداد منطقه‌ای · سطح منطقه '+region,'منطقه '+region,region*10,
+   'شکاف آتشفشان در محدوده‌های منطقه تو باز می‌شود؛ از دروازه روی نقشه راه برو.<br>هیولای رویداد در دفترچه هیولا و باس آن در تالار باس بخش جدا دارد.'],
+  ['📅','city','تقویم ورود','جایزه روزانه ورود',(p.dailyMissions||0)+' ماموریت روزانه',Math.min(100,(p.dailyMissions||0)*10),
+   'هر روز با ورود، جایزه تقویم و سه ماموریت روزانه تازه می‌شود.<br>جزئیات کارهای امروز در بخش روزانه منوست؛ این‌جا فقط تقویم رویدادهاست.']
+ ];
+ var list=rows.map(function(r){
+  return '<button class="etr-market-row etr-events-row" data-events-row="'+r[1]+'" data-name="'+r[0]+' '+r[2]+'" data-meta="'+r[6]+'">'
+   +'<span class="etr-market-medal">'+r[0]+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+r[2]+'</b><small>'+r[3]+'</small>'
+   +'<span class="etr-ach-bar"><i style="width:'+Math.min(100,r[5])+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">'+r[4]+'</span></button>';}).join('');
+ return '<div class="etr-market-window etr-events-window"><div class="etr-market-banner"><span class="etr-market-crest">🎪</span><div>'
+  +'<b>تقویم رویدادها</b><small>باس جهانی، جشن شهر، جنگ انجمن و فصل خاکستر</small>'
+  +'<small>رویدادها فقط همین‌جا در منو بخش جدا دارند؛ روی نقشه دکمه‌ای اضافه نمی‌شود و رفتن با راه‌رفتن است.</small></div></div>'
+  +'<div class="etr-market-strip"><span>🐉 ضربه باس جهانی<b>'+(p.worldBossHits||0)+'</b></span>'
+  +'<span>🎪 رویداد انجام‌شده<b>'+(p.eventsDone||0)+'</b></span>'
+  +'<span>🏆 امتیاز فصل<b>'+(p.seasonPoints||0)+'</b></span>'
+  +'<span>🏰 امتیاز جنگ انجمن<b>'+(p.guildWarScore||0)+'</b></span></div>'
+  +'<div class="etr-quest-tabs etr-market-tabs" role="tablist">'
+  +[['all','همه'],['world','جهانی'],['city','شهر'],['guild','انجمن'],['season','فصل']].map(function(t,i){
+     return '<button role="tab" data-events-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-market-list">'+list+'</div>'
+  +'<div class="etr-bag-detail" id="etr-events-detail">روی یک رویداد بزن تا زمان، جای آن روی نقشه و پاداشش را ببینی.</div></div>';
+}
+function bindEventsWindow(root){
+ root.querySelectorAll('[data-events-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-events-filter');
+  root.querySelectorAll('[data-events-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-events-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-events-row')===f)?'flex':'none';});};});
+ root.querySelectorAll('[data-events-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-events-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-events-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🎪</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6964,16 +7014,17 @@ var MENU_SECTIONS=[
  ['mail','✉','نامه و هدیه','صندوق پست، هدیه و خبر سیستم',function(p){return Promise.resolve(mailWindow(p));}],
  ['settings','⚙','تنظیمات','صدا، نمایش، کنترل و حساب',function(p){return Promise.resolve(settingsWindow(p));}],
  ['arena','⚔','آرنا و PvP','رتبه، فصل و سالن نبرد',function(p){return Promise.resolve(arenaWindow(p));}],
- ['companion','🐺','همراه و مرکب','همراه نبرد و اصطبل میرا',function(p){return Promise.resolve(companionWindow(p));}]
+ ['companion','🐺','همراه و مرکب','همراه نبرد و اصطبل میرا',function(p){return Promise.resolve(companionWindow(p));}],
+ ['events','🎪','رویدادها','تقویم باس جهانی و جشن و فصل',function(p){return Promise.resolve(eventsWindow(p));}]
 ];
 /* RPG menu zones: every feature has one fixed home, like other RPG lobbies. */
-var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower','dungeon']],['🧙 شخصیت',['character','equipment','skill','companion','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','arena','mail']],['📅 امروز و سیستم',['daily','settings']]];
+var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower','dungeon']],['🧙 شخصیت',['character','equipment','skill','companion','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','arena','mail']],['📅 امروز و سیستم',['daily','events','settings']]];
 function openMenuSection(id){
  var p=prog(),sec=null;MENU_SECTIONS.forEach(function(x){if(x[0]===id)sec=x;});if(!sec)return;
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);bindArenaWindow(detail);bindDungeonWindow(detail);bindCompanionWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);bindArenaWindow(detail);bindDungeonWindow(detail);bindCompanionWindow(detail);bindEventsWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

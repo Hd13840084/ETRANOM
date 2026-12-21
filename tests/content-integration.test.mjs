@@ -106,3 +106,6 @@ assert.ok(menuCss.includes('.etr-dungeon-window'),'dungeon window artwork presen
 
 assert.ok(live.includes('companionWindow')&&live.includes('data-companion-filter'),'companion graphical window with tabs present');
 assert.ok(menuCss.includes('.etr-companion-window'),'companion window artwork present');
+
+assert.ok(live.includes('eventsWindow')&&live.includes('data-events-filter'),'events graphical window with tabs present');
+assert.ok(menuCss.includes('.etr-events-window'),'events window artwork present');

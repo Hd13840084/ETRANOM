@@ -595,3 +595,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-companion-row{min-height:58px}
 .etr-companion-row.selected{border-color:#5cc8d7;box-shadow:0 0 14px rgba(92,200,215,.5)}
 .etr-companion-row .etr-ach-bar i{background:linear-gradient(90deg,#2f9e8f,#5cc8d7,#ffe9a8)}
+
+.etr-events-window{background:radial-gradient(circle at 50% 0,rgba(220,38,69,.32),transparent 55%),linear-gradient(160deg,rgba(64,24,40,.94),rgba(14,9,26,.97))}
