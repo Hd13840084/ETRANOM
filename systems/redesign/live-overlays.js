@@ -6107,8 +6107,8 @@ function drawInside(inside,t,playerEnt){
  ctx.strokeStyle='rgba(40,26,18,.38)';ctx.lineWidth=3;
  for(var fi=0;fi<14;fi++){ctx.beginPath();ctx.moveTo(54,92+fi*80);ctx.lineTo(WW-54,92+fi*80);ctx.stroke();}
  for(var fj=0;fj<12;fj++){ctx.beginPath();ctx.moveTo(54+fj*140,92);ctx.lineTo(54+fj*140,WH-54);ctx.stroke();}
- ctx.fillStyle='rgba(76,29,79,.88)';ctx.fillRect(WW*.465,WH*.50,WW*.07,WH*.50);
- ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=3;ctx.strokeRect(WW*.465,WH*.50,WW*.07,WH*.50);
+ ctx.fillStyle='rgba(76,29,79,.82)';ctx.fillRect(WW*.478,WH*.62,WW*.044,WH*.38);
+ ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=3;ctx.strokeRect(WW*.478,WH*.62,WW*.044,WH*.38);
  ctx.fillStyle='rgba(255,217,138,.9)';
  for(var rd=0;rd<9;rd++){ctx.beginPath();ctx.arc(WW/2,WH*.54+rd*58,5,0,7);ctx.fill();}
  /* shelves and wall banners fill the room without blocking movement */
@@ -6209,7 +6209,11 @@ function draw(t){
  /* Portrait phone: fit ~760 world px across (low zoom, whole town height
     visible) instead of cover-height zoom that cropped the city to darkness.
     Landscape: fit height. Painted surround below fills any remainder. */
- var scale=r.width<r.height?r.width/760:Math.max(r.width/WW,r.height/WH)*1.02;
+ var inRoom=p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow';
+ /* Video fix: interiors use a closer follow camera (640 world px across on
+    portrait) so the room, NPC and avatar fill the phone instead of a tiny
+    room floating in dark surround with a giant empty runner. */
+ var scale=r.width<r.height?(inRoom?r.width/640:r.width/760):Math.max(r.width/WW,r.height/WH)*1.02;
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
  cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
