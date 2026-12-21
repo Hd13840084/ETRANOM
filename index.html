@@ -1559,15 +1559,22 @@ body:has(.starting-region-map) #etr-social-launch,body:has(.starting-region-map)
 </style>
 <script>
 (function(){var c=document.createElement('canvas');c.style.cssText='position:fixed;z-index:55;pointer-events:none;border-radius:12px';document.body.appendChild(c);var ctx=c.getContext('2d');
-var ground=new Image();ground.src='./assets/redesign/live/live-ash-city.webp';
-var avatar=new Image();avatar.src='./assets/characters/v2063-fullbody/gunner_2.webp';
-var smith=new Image();smith.src='./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp';
-var inn=new Image();inn.src='./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp';
+function img(s){var i=new Image();i.src=s;return i;}
+var ground=img('./assets/redesign/live/live-ash-city.webp');
+var avatar=img('./assets/characters/v2063-fullbody/gunner_2.webp');
+var smith=img('./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp');
+var inn=img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp');
+var npcs=img('./assets/redesign/ash-city/npcs/ash-city-npcs-group.webp');
+function ok(i){return i.complete&&i.naturalWidth;}
 function draw(){var v=document.querySelector('.explore-viewport');if(!v){c.style.display='none';requestAnimationFrame(draw);return;}
-var r=v.getBoundingClientRect();c.style.display='block';c.style.left=r.left+'px';c.style.top=r.top+'px';c.width=r.width;c.height=r.height;
-if(ground.complete&&ground.naturalWidth)ctx.drawImage(ground,0,0,c.width,c.height);
-if(smith.complete&&smith.naturalWidth)ctx.drawImage(smith,c.width*.62,c.height*.08,c.width*.34,c.height*.3);
-if(inn.complete&&inn.naturalWidth)ctx.drawImage(inn,c.width*.04,c.height*.08,c.width*.34,c.height*.3);
-if(avatar.complete&&avatar.naturalWidth){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=16;ctx.drawImage(avatar,c.width/2-46,c.height/2-110,92,132);}
+var r=v.getBoundingClientRect();c.style.display='block';c.style.left=r.left+'px';c.style.top=r.top+'px';if(c.width!==Math.round(r.width)){c.width=r.width;c.height=r.height;}
+ctx.fillStyle='#171320';ctx.fillRect(0,0,c.width,c.height);
+if(ok(ground)){var gw=c.width*1.05,gh=gw*ground.naturalHeight/ground.naturalWidth;ctx.drawImage(ground,(c.width-gw)/2,(c.height-gh)/2,gw,gh);}
+if(ok(inn))ctx.drawImage(inn,c.width*.03,c.height*.05,c.width*.27,c.height*.24);
+if(ok(smith))ctx.drawImage(smith,c.width*.70,c.height*.05,c.width*.27,c.height*.24);
+if(ok(npcs))ctx.drawImage(npcs,c.width*.36,c.height*.62,c.width*.28,c.height*.22);
+ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(c.width/2,c.height*.58,42,12,0,0,7);ctx.fill();
+if(ok(avatar)){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;ctx.drawImage(avatar,c.width/2-60,c.height*.58-172,120,172);ctx.shadowBlur=0;}
+ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('Eron',c.width/2,c.height*.58+22);ctx.shadowBlur=0;
 requestAnimationFrame(draw);}draw();})();
 </script>
