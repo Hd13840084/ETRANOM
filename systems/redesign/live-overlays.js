@@ -5973,10 +5973,59 @@ function bindCraftWindow(root){
 }
 
 
+/* Tower window (inspired by classic RPG tower-climb screens and mobile
+   RPG stage ladders, ETRANOM style): summit at the top, twenty fixed floor
+   homes, boss floors crowned, cleared/current/locked states, tap a floor
+   for its detail. Lives only in the game menu tower section. */
+function towerWindow(p,t){
+ var region=menuRegion(p),floors=t.floors||20;
+ var current=Math.max(1,Math.min(floors,p.towerFloor||1));
+ var cleared=Math.max(0,current-1),pct=Math.round(cleared/floors*100);
+ var nextBoss=(t.bossFloors||[]).filter(function(f){return f>=current;})[0];
+ var cells='';
+ for(var f=floors;f>=1;f--){
+  var boss=(t.bossFloors||[]).indexOf(f)>-1;
+  var st=f<current?'done':f===current?'current':'locked';
+  var icon=f===floors?'👑':boss?'👺':st==='done'?'✅':st==='current'?'📍':'🔒';
+  var meta=(boss?'طبقه باس':'طبقه عادی')+' · '+(st==='done'?'پاک‌سازی شد':st==='current'?'طبقه فعلی تو':'هنوز قفل است')
+   +'<br>شانس کلید برج '+(t.keyDropPct||12)+'٪'
+   +'<br>برای ورود روی نقشه راه برو و به برج منطقه '+region+' برس؛ دکمه سفر وجود ندارد.';
+  cells+='<button class="etr-tower-floor '+st+(boss?' boss':'')+'" data-tower-floor="'+f+'"'
+   +' data-boss="'+(boss?'1':'0')+'" data-status="'+st+'" data-meta="'+meta+'">'
+   +'<span>'+icon+'</span><b>طبقه '+f+'</b><small>'+(boss?'باس':st==='done'?'تمام':st==='current'?'فعلی':'قفل')+'</small></button>';
+ }
+ return '<div class="etr-tower-window"><div class="etr-skill-head"><b>برج منطقه '+region+' · '+escHtml(t.themeFa)+'</b>'
+  +'<span>'+floors+' طبقه · باس طبقه‌های '+(t.bossFloors||[]).join('، ')+' · شانس کلید '+(t.keyDropPct||12)+'٪'
+  +'<br>پیشرفت تو: '+cleared+' از '+floors+' طبقه پاک شد · طبقه فعلی '+current
+  +(nextBoss?' · باس بعدی طبقه '+nextBoss:' · همه باس‌ها را رد کردی')+'</span>'
+  +'<div class="etr-quest-progress"><i style="width:'+pct+'%"></i></div></div>'
+  +'<div class="etr-quest-tabs etr-tower-tabs" role="tablist">'
+  +[['all','همه طبقه‌ها'],['boss','فقط باس'],['open','باقی‌مانده']].map(function(x,i){
+     return '<button role="tab" data-tower-filter="'+x[0]+'" class="'+(i===0?'active':'')+'">'+x[1]+'</button>';}).join('')
+  +'</div><div class="etr-tower-ladder">'+cells+'</div>'
+  +'<div class="etr-bag-detail" id="etr-tower-detail">روی یک طبقه بزن تا جزئیاتش را ببینی؛ قله برج طبقه '+floors+' است.</div>'
+  +'</div>';
+}
+function bindTowerWindow(root){
+ root.querySelectorAll('[data-tower-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-tower-filter');
+  root.querySelectorAll('[data-tower-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-tower-floor]').forEach(function(r){
+   var show=f==='all'||(f==='boss'&&r.getAttribute('data-boss')==='1')
+    ||(f==='open'&&r.getAttribute('data-status')!=='done');
+   r.style.display=show?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-tower-floor]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-tower-floor]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-tower-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🗼</span><div><b>طبقه '+b.getAttribute('data-tower-floor')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
- ['tower','🗼','برج','برج منطقه تو',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/towers.json').then(function(d){var t=d.towers.filter(function(x){return x.region===region;})[0];return menuCard('🗼','برج منطقه '+region+' · '+t.themeFa,t.floors+' طبقه<br>باس طبقه‌های '+t.bossFloors.join('، ')+' · شانس کلید '+t.keyDropPct+'٪');});}],
+ ['tower','🗼','برج','نردبان ۲۰ طبقه برج منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/towers.json').then(function(d){var t=d.towers.filter(function(x){return x.region===region;})[0];return towerWindow(p,t);});}],
  ['npc','🧑','NPC','مردم و خدمت‌های منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){var ns=d.npcs.slice(10+(region-1)*8,10+region*8);return ns.map(function(n){return menuCard('🧑',n.nameFa,n.serviceFa+'<br>'+n.locationFa);}).join('');});}],
  ['skill','✨','مهارت','پنجره مهارت تخصص تو',function(p){return menuJson('./content/packs/complete-systems/skills.json').then(function(d){return skillWindow(p,d);});}],
  ['craft','⚒','ساخت','دفتر ساخت منطقه تو',function(p){var region=menuRegion(p);var base=region===1?'./content/packs/region_one_master_v2/':'./content/packs/region_'+String(region).padStart(2,'0')+'_recipes/';var recipes=region===1?base+'recipes/recipes.json':base+'recipes.json';var materials=region===1?base+'materials/materials.json':base+'materials.json';return Promise.all([menuJson(recipes),menuJson(materials)]).then(function(all){return craftWindow(p,all[0],all[1]);});}],
@@ -6002,7 +6051,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

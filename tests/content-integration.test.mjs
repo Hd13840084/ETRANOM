@@ -63,3 +63,6 @@ assert.ok(live.includes('function craftWindow'),'crafting book window present');
 assert.ok(live.includes('data-rarity-filter'),'craft rarity tabs present');
 assert.ok(live.includes('data-slot-filter'),'craft slot chips present');
 assert.ok(menuCss.includes('.etr-craft-window'),'crafting book artwork present');
+assert.ok(live.includes('function towerWindow'),'tower climb window present');
+assert.ok(live.includes('data-tower-filter'),'tower filter tabs present');
+assert.ok(menuCss.includes('.etr-tower-ladder'),'tower ladder artwork present');

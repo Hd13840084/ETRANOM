@@ -364,3 +364,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-craft-row.rarity-mythic{border-color:#dc2645;box-shadow:0 0 16px rgba(220,38,69,.45)}
 .etr-craft-row.selected{outline:2px solid #ffe9a8;transform:translateY(-1px)}
 .etr-craft-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:13px;background:radial-gradient(circle,rgba(249,115,22,.36),rgba(24,16,44,.92));font-size:22px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+
+/* RPG tower climb: summit-first ladder, crowned boss floors, fixed homes. */
+.etr-tower-window{border:1px solid rgba(212,175,55,.55);border-radius:20px;padding:14px;background:radial-gradient(circle at 50% 0,rgba(212,175,55,.30),transparent 55%),linear-gradient(180deg,rgba(58,36,82,.94),rgba(16,11,29,.97))}
+.etr-tower-tabs{grid-template-columns:repeat(3,1fr)}
+.etr-tower-ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.etr-tower-floor{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;border:1px solid rgba(139,92,246,.5);border-radius:15px;background:linear-gradient(160deg,rgba(58,36,82,.92),rgba(16,11,29,.94));color:#f3e9d2;padding:8px 4px;font-family:Tahoma,sans-serif;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.32)}
+.etr-tower-floor span{font-size:24px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
+.etr-tower-floor b{color:#ffe9a8;font-size:12px}.etr-tower-floor small{color:#cdbcf5;font-size:10px}
+.etr-tower-floor.boss{border-color:rgba(249,115,22,.78);background:linear-gradient(160deg,rgba(120,52,28,.88),rgba(32,16,34,.96))}
+.etr-tower-floor.current{outline:2px solid #ffe9a8;box-shadow:0 0 18px rgba(212,175,55,.5)}
+.etr-tower-floor.done{opacity:.72}.etr-tower-floor.locked{opacity:.55}
+.etr-tower-floor.selected{transform:translateY(-2px);box-shadow:0 0 20px rgba(139,92,246,.65)}
+@media(max-width:520px){.etr-tower-ladder{grid-template-columns:repeat(4,1fr);gap:6px}.etr-tower-floor{min-height:70px}.etr-tower-floor span{font-size:21px}}

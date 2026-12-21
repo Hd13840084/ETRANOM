@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu11/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu11/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu12/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu12/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -85,3 +85,9 @@ assert.match(js, /data-monster-filter/);
 assert.match(js, /دفترچه هیولاهای منطقه/);
 assert.match(css, /\.etr-bestiary-row\.kind-final_boss/);
 assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}bestiaryWindow/);
+
+// RPG tower window lives only in its game-menu section, bag stays items only.
+assert.match(js, /function towerWindow\(p,t\)/);
+assert.match(js, /bindTowerWindow\(detail\)/);
+assert.match(css, /\.etr-tower-floor\.boss/);
+assert.doesNotMatch(js, /etr-content-summary/);
