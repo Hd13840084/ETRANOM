@@ -5128,3 +5128,45 @@ item('🎉 مهمانی خانه (۲ ماهی)',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3800-V3808 caravan escort guard live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:560px;transform:translateX(-50%);z-index:1073;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🐫 کاروان و اسکورت';
+toggle.style.cssText='position:fixed;left:10px;top:1900px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1952px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var ROUTES=[['🌾 کاروان کشتزار',10,120],['🌲 کاروان ریشه‌چوب',25,200],['⛏ کاروان سنگ‌آهن',40,280]];
+ROUTES.forEach(function(r,i){item(r[0]+' · قدرت '+r[1],function(){
+ if(prog.caravanDay===today()){show('🐫 اسکورت امروز انجام شده؛ فردا برگرد.');return;}
+ if(prog.power<r[1]){show('🐫 برای '+r[0]+' قدرت '+r[1]+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.caravanDay=today();var gold=r[2]+Math.min(100,prog.level)*5+(prog.caravanGuard||0)*20;
+ var xp=40+i*30;prog.gold+=gold;prog.xp+=xp;prog.materials+=2+i;prog.caravans=(prog.caravans||0)+1;save();
+ show('🐫 کاروان سالم رسید!<br>+'+gold+' طلا و +'+xp+' تجربه و +'+(2+i)+' مواد');
+});});
+item('🛡 ارتقای نگهبان کاروان',function(){
+ var lvl=prog.caravanGuard||0;
+ if(lvl>=5){show('🛡 نگهبان کاروان در سطح آخر ۵ است.');return;}
+ var cost=150*(lvl+1);
+ if(prog.gold<cost){show('🛡 ارتقا '+cost+' طلا لازم دارد.');return;}
+ prog.gold-=cost;prog.caravanGuard=lvl+1;prog.power+=2;save();
+ show('🛡 نگهبان کاروان سطح '+prog.caravanGuard+' شد · قدرت +۲');
+});
+item('📋 وضعیت کاروان',function(){show('🐫 کاروان‌های سالم: '+(prog.caravans||0)+'<br>🛡 سطح نگهبان: '+(prog.caravanGuard||0)+'/۵');});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
