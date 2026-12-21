@@ -1,3 +1,20 @@
+/* ETRANOM consolidation: cap overlay draw loops at ~30fps on mobile.
+   All 51 overlay render loops are named draw/drawMM; the game engine's own
+   animation callbacks keep full rate. No new buttons, no version inflation. */
+(function(){
+  var native=window.requestAnimationFrame.bind(window);
+  var last=new WeakMap();
+  window.requestAnimationFrame=function(cb){
+    if(!cb||(cb.name!=='draw'&&cb.name!=='drawMM'))return native(cb);
+    function frame(t){
+      var prev=last.get(cb)||0;
+      if(t-prev<30){native(frame);return;}
+      last.set(cb,t);cb(t);
+    }
+    return native(frame);
+  };
+})();
+
 /* ETRANOM live overlays bundle: consolidated from index.html inline scripts, order preserved. */
 
 /* --- overlay script 1/133 --- */
