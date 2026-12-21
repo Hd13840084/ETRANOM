@@ -3005,3 +3005,58 @@ document.getElementById('etr2511-castle').onclick=function(){prog.castleKeys=(pr
 window.ETRANOM_V2511={total:function(){return (prog.seasonTier||0)+(prog.weeklyRaids||0)+(prog.mythicForges||0)+(prog.runes||0)+(prog.respecs||0)+(prog.prestige||0)+(prog.nightmareClears||0)+(prog.arenaWins||0)+(prog.worldBossHits||0)+(prog.castleKeys||0);}};
 })();
 </script>
+
+<script>
+/* ETRANOM V2651-V2680 real workshop: gather/craft/sell/expedition/guild/contract with costs+cooldowns */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+prog.ore=prog.ore||0;prog.herb=prog.herb||0;prog.wood=prog.wood||0;prog.stamina=prog.stamina==null?62:prog.stamina;prog.crafted=prog.crafted||{};prog.power=prog.power||0;
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:500px;transform:translateX(-50%);z-index:1023;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},6000);}
+function inv(){return '⛏ سنگ '+prog.ore+' · 🌿 گیاه '+prog.herb+' · 🪵 چوب '+prog.wood+' · ⚡ استقامت '+prog.stamina+' · 💰 طلا '+(prog.gold||0)+' · ⚔ قدرت '+prog.power;}
+var toggle=document.createElement('button');toggle.textContent='🔨 کارگاه و سفر';
+toggle.style.cssText='position:fixed;left:10px;top:144px;z-index:1018;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:194px;z-index:1018;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2651-gather','⛏ جمع‌آوری مواد (-۱۰ استقامت)')+btn('etr2651-sword','⚔ ساخت شمشیر خاکستر')+btn('etr2651-armor','🛡 ساخت زره خاکستر')+btn('etr2651-potion','🧪 ساخت معجون ارغوانی')+btn('etr2651-sell','💰 فروش ساخته‌ها')+btn('etr2651-exp','🐺 سفر همراه (۱ دقیقه)')+btn('etr2651-claim','🎁 گرفتن پاداش سفر')+btn('etr2651-guild','🏰 کمک به پروژه انجمن')+btn('etr2651-contract','📜 قرارداد روزانه')+btn('etr2651-rest','🛏 استراحت و پر کردن استقامت');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';show(inv());};
+document.getElementById('etr2651-gather').onclick=function(){var now=Date.now();
+ if(prog.stamina<10){show('⚡ استقامت کمه؛ استراحت کن.<br>'+inv());return;}
+ if(now-(prog.lastGather||0)<20000){show('⏳ جمع‌آوری در حال آماده‌شدن است؛ چند ثانیه صبر کن.');return;}
+ prog.stamina-=10;prog.lastGather=now;prog.ore+=2;prog.herb+=2;prog.wood+=2;save();show('⛏ +۲ سنگ +۲ گیاه +۲ چوب<br>'+inv());};
+function craft(id,cost,power,name){for(var k in cost){if(prog[k]<cost[k]){show('مواد کافی برای '+name+' نداری.<br>'+inv());return;}}
+ for(var k2 in cost)prog[k2]-=cost[k2];prog.crafted[id]=(prog.crafted[id]||0)+1;prog.power+=power;prog.xp=(prog.xp||0)+15;save();
+ show('🔨 '+name+' ساخته شد · تعداد: '+prog.crafted[id]+'<br>'+inv());}
+document.getElementById('etr2651-sword').onclick=function(){craft('sword',{ore:4,wood:2},12,'شمشیر خاکستر');};
+document.getElementById('etr2651-armor').onclick=function(){craft('armor',{ore:3,wood:3},10,'زره خاکستر');};
+document.getElementById('etr2651-potion').onclick=function(){craft('potion',{herb:3},0,'معجون ارغوانی');};
+document.getElementById('etr2651-sell').onclick=function(){var prices={sword:140,armor:120,potion:60},powers={sword:12,armor:10,potion:0},total=0;
+ for(var id in prices){while(prog.crafted[id]>0){prog.crafted[id]--;total+=prices[id];prog.power=Math.max(0,prog.power-powers[id]);}}
+ if(!total){show('چیزی برای فروش نداری؛ اول بساز.<br>'+inv());return;}
+ prog.gold=(prog.gold||0)+total;save();show('💰 ساخته‌ها فروخته شد: +'+total+' طلا<br>'+inv());};
+document.getElementById('etr2651-exp').onclick=function(){var now=Date.now();
+ if(prog.expeditionUntil&&prog.expeditionUntil>now){show('🐺 همراهت هنوز در سفر است.');return;}
+ if(prog.stamina<20){show('⚡ برای سفر ۲۰ استقامت لازم است.');return;}
+ prog.stamina-=20;prog.expeditionUntil=now+60000;save();show('🐺 همراه به سفر رفت؛ ۱ دقیقه دیگر پاداش را بگیر.<br>'+inv());};
+document.getElementById('etr2651-claim').onclick=function(){var now=Date.now();
+ if(!prog.expeditionUntil){show('سفری در کار نیست؛ اول همراه را بفرست.');return;}
+ if(now<prog.expeditionUntil){show('⏳ هنوز '+Math.ceil((prog.expeditionUntil-now)/1000)+' ثانیه مانده.');return;}
+ prog.expeditionUntil=0;prog.gold=(prog.gold||0)+180;prog.xp=(prog.xp||0)+40;prog.expeditions=(prog.expeditions||0)+1;save();
+ show('🎁 سفر تمام شد: +۱۸۰ طلا +۴۰ تجربه · سفرها: '+prog.expeditions+'<br>'+inv());};
+document.getElementById('etr2651-guild').onclick=function(){
+ if((prog.gold||0)<100||prog.ore<2){show('🏰 پروژه انجمن ۱۰۰ طلا و ۲ سنگ می‌خواهد.<br>'+inv());return;}
+ prog.gold-=100;prog.ore-=2;prog.guildRenown=(prog.guildRenown||0)+5;save();show('🏰 به پروژه انجمن کمک کردی · اعتبار: '+prog.guildRenown+'<br>'+inv());};
+document.getElementById('etr2651-contract').onclick=function(){var day=new Date().toISOString().slice(0,10);
+ if(prog.contractDay===day){show('📜 قرارداد امروز را گرفته‌ای؛ فردا برگرد.');return;}
+ prog.contractDay=day;prog.gold=(prog.gold||0)+90;prog.xp=(prog.xp||0)+25;prog.contracts=(prog.contracts||0)+1;save();
+ show('📜 قرارداد روزانه: +۹۰ طلا +۲۵ تجربه<br>'+inv());};
+document.getElementById('etr2651-rest').onclick=function(){prog.stamina=62;prog.hp=243;save();show('🛏 استراحت کردی؛ استقامت و جان کامل پر شد.<br>'+inv());};
+window.ETRANOM_V2651={inventory:inv,power:function(){return prog.power;}};
+})();
+</script>
