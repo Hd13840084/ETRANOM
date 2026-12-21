@@ -6125,15 +6125,50 @@ function cleanHud(){
  });
 }
 function drawMinimap(p){
+ /* Detailed RPG minimap (pattern from top-down RPGs, original ETRANOM layout):
+    roads/plaza or zone path, building blocks, north arrow, player view cone. */
  var g=mm.getContext('2d');g.clearRect(0,0,184,148);
- g.fillStyle=p.inside==='region'?'#14231a':'#1d1730';g.fillRect(0,0,184,148);
- g.strokeStyle='rgba(212,175,55,.45)';g.strokeRect(4,4,176,140);
- g.fillStyle='rgba(255,233,168,.9)';g.font='bold 13px Tahoma';g.textAlign='center';
- g.fillText(p.inside==='region'?'جنگل سوخته':'شهر خاکستر',92,18);
- function dot(x,y,col,r){g.fillStyle=col;g.beginPath();g.arc(10+x*164,24+y*112,r,0,7);g.fill();}
- if(!p.inside){doors.forEach(function(d){dot(d[0],d[1],'#d4af37',4);});npcs.forEach(function(n){dot(n[0],n[1],'#a78bfa',3);});dot(.5,.60,'#7dd3fc',5);}
- else if(p.inside==='region'){nodes.forEach(function(n){dot(n[2],n[3],'#4ade80',4);});dot(.82,.40,'#dc2645',6);dot(.16,.42,'#f59e0b',5);dot(.50,.40,'#c084fc',5);}
- dot(p.x,p.y,'#ffffff',6);dot(p.x,p.y,'#dc2645',3);
+ var region=p.inside==='region';
+ g.fillStyle=region?'#14231a':'#1d1730';g.fillRect(0,0,184,148);
+ function X(x){return 10+x*164;} function Y(y){return 24+y*112;}
+ function dot(x,y,col,r){g.fillStyle=col;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill();}
+ if(!p.inside){
+  /* stone roads + central plaza, matching the live city layout */
+  g.fillStyle='rgba(120,104,110,.85)';
+  g.fillRect(X(.5)-7,24,14,112);g.fillRect(10,Y(.60)-6,164,12);
+  g.beginPath();g.ellipse(X(.5),Y(.60),30,19,0,0,7);g.fill();
+  /* building blocks at door positions */
+  doors.forEach(function(d){g.fillStyle='#4a3566';g.fillRect(X(d[0])-11,Y(d[1])-8,22,16);
+   g.strokeStyle='rgba(212,175,55,.8)';g.lineWidth=1;g.strokeRect(X(d[0])-11,Y(d[1])-8,22,16);});
+  npcs.forEach(function(n){dot(n[0],n[1],'#a78bfa',3);});
+  dot(.5,.60,'#7dd3fc',5); /* fountain */
+  g.fillStyle='#ffe9a8';g.font='bold 10px Tahoma';g.textAlign='center';
+  g.fillText('دروازه',X(.5),Y(.30)-12);
+ }else if(region){
+  /* burnt path east through the six zones, with zone ticks */
+  g.fillStyle='rgba(140,112,90,.85)';g.fillRect(10,Y(.62)-5,164,10);
+  g.strokeStyle='rgba(255,233,168,.5)';g.lineWidth=1;
+  for(var zi=1;zi<6;zi++){var zx=.08+zi*.15;g.beginPath();g.moveTo(X(zx),26);g.lineTo(X(zx),134);g.stroke();}
+  g.fillStyle='rgba(96,140,220,.7)';g.fillRect(X(.68)-3,24,6,112); /* Vardash river */
+  nodes.forEach(function(n){dot(n[2],n[3],'#4ade80',4);});
+  dot(.82,.40,'#dc2645',6);dot(.16,.42,'#f59e0b',5);dot(.50,.40,'#c084fc',5);
+  g.fillStyle='#ffb3b3';g.font='bold 10px Tahoma';g.textAlign='center';
+  g.fillText('باس',X(.82),Y(.40)-10);
+ }
+ /* player view cone from last movement direction + pulsing marker */
+ var lp=drawMinimap._lp,ang=drawMinimap._ang==null?-Math.PI/2:drawMinimap._ang;
+ if(lp&&(Math.abs(p.x-lp.x)>.002||Math.abs(p.y-lp.y)>.002))ang=Math.atan2(p.y-lp.y,p.x-lp.x);
+ drawMinimap._ang=ang;drawMinimap._lp={x:p.x,y:p.y};
+ g.fillStyle='rgba(255,255,255,.20)';g.beginPath();g.moveTo(X(p.x),Y(p.y));
+ g.arc(X(p.x),Y(p.y),26,ang-.55,ang+.55);g.closePath();g.fill();
+ var pulse=6+Math.sin(Date.now()/280)*1.6;
+ dot(p.x,p.y,'#ffffff',pulse);dot(p.x,p.y,'#dc2645',3.4);
+ /* frame, title, north arrow */
+ g.strokeStyle='rgba(212,175,55,.6)';g.lineWidth=2;g.strokeRect(4,4,176,140);
+ g.fillStyle='rgba(255,233,168,.95)';g.font='bold 13px Tahoma';g.textAlign='center';
+ g.fillText(region?'جنگل سوخته':(p.inside?'داخل ساختمان':'شهر خاکستر'),92,18);
+ g.fillStyle='#ffe9a8';g.beginPath();g.moveTo(168,10);g.lineTo(163,22);g.lineTo(173,22);g.closePath();g.fill();
+ g.font='bold 10px Tahoma';g.fillText('N',168,33);
 }
 setInterval(function(){
  cleanHud();
