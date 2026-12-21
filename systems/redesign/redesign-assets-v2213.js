@@ -151,6 +151,10 @@ export const REDESIGN_ASSETS_V2213 = Object.freeze([
   Object.freeze({ id: "balance-unified-engines", file: "assets/redesign/balance/balance-unified-engines.webp", category: "balance", labelFa: "balance unified engines" }),
   Object.freeze({ id: "balance-polished-gameplay", file: "assets/redesign/balance/balance-polished-gameplay.webp", category: "balance", labelFa: "balance polished gameplay" }),
   Object.freeze({ id: "balance-boss-battle", file: "assets/redesign/balance/balance-boss-battle.webp", category: "balance", labelFa: "balance boss battle" }),
+  Object.freeze({ id: "engine-unified-core", file: "assets/redesign/engine/engine-unified-core.webp", category: "engine", labelFa: "engine unified core" }),
+  Object.freeze({ id: "engine-smooth-movement", file: "assets/redesign/engine/engine-smooth-movement.webp", category: "engine", labelFa: "engine smooth movement" }),
+  Object.freeze({ id: "engine-multiplayer-world", file: "assets/redesign/engine/engine-multiplayer-world.webp", category: "engine", labelFa: "engine multiplayer world" }),
+  Object.freeze({ id: "engine-masterpiece-world", file: "assets/redesign/engine/engine-masterpiece-world.webp", category: "engine", labelFa: "engine masterpiece world" }),
 ]);
 
 export function getRedesignAssetV2213(id) {
@@ -163,6 +167,6 @@ export function auditRedesignAssetsV2213() {
   const badPaths = REDESIGN_ASSETS_V2213.filter((a) => !a.file.startsWith('assets/redesign/'));
   const categories = {};
   for (const a of REDESIGN_ASSETS_V2213) categories[a.category] = (categories[a.category] || 0) + 1;
-  const ok = REDESIGN_ASSETS_V2213.length === 149 && duplicates.length === 0 && badPaths.length === 0;
+  const ok = REDESIGN_ASSETS_V2213.length === 153 && duplicates.length === 0 && badPaths.length === 0;
   return Object.freeze({ ok, total: REDESIGN_ASSETS_V2213.length, categories: Object.freeze(categories), duplicates: Object.freeze(duplicates), badPaths: Object.freeze(badPaths.map((a) => a.file)) });
 }
