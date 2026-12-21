@@ -7966,3 +7966,66 @@ function draw(t){
 requestAnimationFrame(draw);
 window.__etrMapGround={scatter:110};
 })();
+
+
+/* Map ambient life: purple butterflies, crossing birds, drifting ash petals,
+   region embers. Pattern from top-down RPG ambient layers, original ETRANOM
+   implementation. Screen-space, 30fps cap, no buttons, interiors skipped. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');if(!fx)return;
+var last=0;
+function hash(i){var x=Math.sin(i*269.5+183.3)*28001.8384;return x-Math.floor(x);}
+function draw(t){
+ requestAnimationFrame(draw);
+ if(t-last<33)return;last=t;
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p)return;
+ if(p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow')return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d'),W=r.width,H=r.height;
+ g.save();
+ /* drifting ash petals everywhere outdoors */
+ for(var i=0;i<26;i++){
+  var sp=.012+hash(i*3)*.02;
+  var x=((hash(i*7)+t*sp/1000)%1.15-.07)*W;
+  var y=((hash(i*11)+t*sp*.55/1000)%1.1-.05)*H+Math.sin(t/640+i*2.1)*9;
+  var s=2.2+hash(i*13)*3.2,rot=t/700+i;
+  g.save();g.translate(x,y);g.rotate(rot);
+  g.fillStyle='rgba(216,196,255,.55)';
+  g.beginPath();g.ellipse(0,0,s,s*.45,0,0,7);g.fill();g.restore();
+ }
+ if(p.inside==='region'){
+  /* rising embers in Burnt Forest */
+  for(var e=0;e<22;e++){
+   var es=.03+hash(e*5)*.05;
+   var ex=((hash(e*17)+Math.sin(t/900+e)*.02)%1)*W;
+   var ey=H-((hash(e*19)+t*es/1000)%1.05)*H;
+   var fl=.5+.5*Math.sin(t/180+e*2.7);
+   g.fillStyle='rgba(255,'+(140+Math.round(fl*70))+',60,'+(.35+fl*.5)+')';
+   g.beginPath();g.arc(ex,ey,1.6+fl*1.8,0,7);g.fill();
+  }
+ }else{
+  /* purple butterflies wandering the city and settlements */
+  for(var b=0;b<7;b++){
+   var bx=W*(.12+hash(b*23)*.76)+Math.sin(t/(1500+b*230)+b*2.4)*46;
+   var by=H*(.2+hash(b*29)*.55)+Math.cos(t/(1100+b*190)+b*1.7)*30;
+   var flap=Math.abs(Math.sin(t/95+b*2));
+   g.fillStyle='rgba(167,110,255,.9)';
+   g.beginPath();g.ellipse(bx-4.5*flap,by,5.5,3.4,-.6,0,7);g.fill();
+   g.beginPath();g.ellipse(bx+4.5*flap,by,5.5,3.4,.6,0,7);g.fill();
+   g.fillStyle='#2a1c3e';g.beginPath();g.ellipse(bx,by,1.6,4,0,0,7);g.fill();
+  }
+  /* bird silhouettes crossing the sky */
+  for(var d=0;d<3;d++){
+   var cyc=((t/(26000+d*7000))+hash(d*31))%1;
+   var dx=cyc*(W+160)-80,dy=H*(.1+d*.07)+Math.sin(t/800+d*2)*10;
+   var wing=Math.sin(t/160+d*2.2)*5;
+   g.strokeStyle='rgba(24,18,36,.75)';g.lineWidth=2.4;g.lineCap='round';
+   g.beginPath();g.moveTo(dx-11,dy+wing);g.quadraticCurveTo(dx-4,dy-3,dx,dy);
+   g.quadraticCurveTo(dx+4,dy-3,dx+11,dy+wing);g.stroke();
+  }
+ }
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrMapAmbient={petals:26,butterflies:7,birds:3,embers:22};
+})();
