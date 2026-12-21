@@ -60,7 +60,8 @@ var serviceMsg='',serviceUntil=0;
 window.__etrMon={assassin_2:img('./assets/characters/v2063-fullbody/assassin_2.webp'),summoner_3:img('./assets/characters/v2063-fullbody/summoner_3.webp'),shaman_4:img('./assets/characters/v2063-fullbody/shaman_4.webp')};
 var questDone=false;try{questDone=localStorage.getItem('etranom_quest_toren')==='1';}catch(e){}
 var npcSprites=[['برام','gunner_1',.32,.70],['الا','priest_1',.17,.59],['لیورا','shaman_3',.71,.46],['تورن','paladin_2',.85,.52],['نارا','priest_2',.73,.66],['آمون','summoner_1',.38,.37],['سنا','shaman_1',.24,.45],['میرا','ranger_1',.12,.75],['آردن','paladin_1',.44,.33],['رن','assassin_1',.57,.78]].map(function(n){return{name:n[0],im:img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'),x:n[2],y:n[3]};});
-function doTapAction(){
+var _lastTapFire=0;
+function doTapAction(){var _now=Date.now();if(_now-_lastTapFire<800)return;_lastTapFire=_now; /* one press, one transition: touchend+click must not enter then exit */
 if(inside==='region'&&Math.abs(px-.16)<.12&&Math.abs(py-.74)<.12&&!chestOpened){chestOpened=true;try{localStorage.setItem('etranom_chest_region1','1');var _c=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');_c.gold=(_c.gold||0)+300;_c.xp=(_c.xp||0)+80;localStorage.setItem('etranom_v2352_progress',JSON.stringify(_c));}catch(e){}serviceMsg='🎁 صندوق جنگل سوخته باز شد: +۳۰۰ طلا +۸۰ تجربه';serviceUntil=Date.now()+4000;}
 else if(inside&&inside!=='region'&&!settleImgs[inside]&&Math.abs(px-.72)<.16){try{var _s=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');
 if(inside==='guild'){_s.quests=(_s.quests||0)+1;_s.xp=(_s.xp||0)+30;serviceMsg='🛡 تورن: ماموریت انجمن گرفتی · +۳۰ تجربه';}
@@ -84,7 +85,7 @@ else{/* Plate-true doors: each entrance sits on its designed building */
  else if(py<.36&&px>=.40&&px<=.60)inside='region';
  else if(py>.84&&px>.72)inside=px<.80?'grainfield':px<.86?'rootwood':'ironhollow';}}
 window.__etrTapAction=doTapAction;
-window.addEventListener('touchend',function(){var now=Date.now();if(now-lastTap<350&&now-lastTap>40)doTapAction();lastTap=now;});
+window.addEventListener('touchend',function(e){if(e.target&&e.target.closest&&e.target.closest('button,#etr-overlay-joy'))return;var now=Date.now();if(now-lastTap<350&&now-lastTap>40)doTapAction();lastTap=now;});
 function ok(i){return i.complete&&i.naturalWidth;}
 var saved=null;try{saved=JSON.parse(localStorage.getItem('etranom_pos')||'null');}catch(e){}var px=saved&&isFinite(saved.x)?Math.max(.12,Math.min(.88,saved.x)):.5,py=saved&&isFinite(saved.y)?Math.max(.30,Math.min(.86,saved.y)):.58,tx=px,ty=py,keys={},saveTick=0;if(saved&&['region','smith','inn','alchemy','guild','clinic','enchanter','shrine','stable','guard','market','pvp','grainfield','rootwood','ironhollow'].indexOf(saved.inside)>=0)inside=saved.inside;
 window.addEventListener('keydown',function(e){keys[e.key]=true;
@@ -136,8 +137,10 @@ var solids=[[.50,.55,.085,.050],[.32,.68,.075,.042],[.17,.57,.070,.040],[.71,.44
  [.12,.73,.055,.034],[.57,.76,.075,.036],[.33,.83,.075,.036],[.44,.31,.050,.030],
  [.50,.30,.045,.030],[.62,.38,.040,.028],[.28,.52,.040,.028],[.66,.58,.040,.028]];
 if(!inside)solids.forEach(function(s){var dx=(px-s[0])/s[2],dy=(py-s[1])/s[3],d=dx*dx+dy*dy;
- if(d<1&&d>0.0001){var k=1/Math.sqrt(d);px=s[0]+(px-s[0])*k;py=s[1]+(py-s[1])*k;tx=px;ty=py;}
- else if(d<=0.0001){py=s[1]+s[3]+.005;ty=py;}});
+ if(d<1&&d>0.0001){var k=1/Math.sqrt(d);px=s[0]+(px-s[0])*k;py=s[1]+(py-s[1])*k;
+  var tdx=(tx-s[0])/s[2],tdy=(ty-s[1])/s[3],td=tdx*tdx+tdy*tdy;
+  if(td<1&&td>0.0001){var tk=1/Math.sqrt(td);tx=s[0]+(tx-s[0])*tk;ty=s[1]+(ty-s[1])*tk;} /* slide: keep tangential target, no sticky stop */}
+ else if(d<=0.0001){py=s[1]+s[3]+.005;ty=Math.max(ty,py);}});
 if(inside==='region'||settleImgs[inside]){[.24,.42,.60,.78].forEach(function(sx){[.40,.72].forEach(function(sy){
  var dx=(px-sx)/.045,dy=(py-sy)/.032,d=dx*dx+dy*dy;
  if(d<1&&d>0.0001){var k=1/Math.sqrt(d);px=sx+(px-sx)*k;py=sy+(py-sy)*k;tx=px;ty=py;}});});}
@@ -7225,7 +7228,8 @@ var doors=[['smith','آهنگری برام',.32,.70],['inn','مسافرخانه 
 var talks=[['برام','برام: برو داخل آهنگری، سلاحت رو تعمیر می‌کنم ⚒'],['الا','الا: مسافرخانه غربه، استراحت کن 🛏'],['لیورا','لیورا: داخل کیمیاگری معجون دارم ⚗'],['تورن','تورن: بیا داخل تالار انجمن، ماموریت دارم 🛡'],['نارا','نارا: بیا داخل درمانگاه، درمانت می‌کنم ✚'],['آمون','آمون: داخل مغازه‌م سلاحت رو افسون می‌کنم ✦'],['سنا','سنا: داخل معبد آتش برکت بگیر 🔥'],['میرا','میرا: داخل اصطبل مرکب آماده‌ست 🐴'],['آردن','آردن: دروازه شمالی روبه‌روته، جنگل سوخته اون‌ورشه ⚔'],['رن','رن: داخل بازار بازیکن‌ها خرید و فروش کن 🛒']];
 var npcPos=[[.32,.70],[.17,.59],[.71,.46],[.85,.52],[.73,.66],[.38,.37],[.24,.45],[.12,.75],[.44,.33],[.57,.78]];
 var mons=[['گرگ وحشی',.24,.58],['مرد مرده',.48,.66],['جادوگر مرده',.66,.58],['باس منطقه ۱',.82,.40]];
-var zones=['جنگل سوخته · سطح ۱-۲','بیشه خارزار · سطح ۳-۴','تپه‌های خاکستر · سطح ۵-۶','رود ورداش · سطح ۷-۸','دشت جنوبی · سطح ۹','ویرانه‌های ریشه‌پوش · سطح ۱۰'];
+var REGION_ZONES=[['جنگل سوخته','بیشه خارزار','تپه‌های خاکستر','رود ورداش','دشت جنوبی','ویرانه‌های ریشه‌پوش'],['دامنه برفی','گذرگاه یخ‌زده','غار بلور','قله بادگیر','دره بهمن','لانه اژدهای یخ'],['شن‌های آغاز','واحه خشک','تپه‌های سراب','معبد مدفون','طوفان شن','هرم خوابیده'],['نیزار مه‌آلود','آب‌های راکد','کلبه‌های غرق‌شده','جنگل مردگان','چشم باتلاق','قلب تاریکی'],['دشت خاکستر بنفش','روستای خاموش','مقبره‌های باز','برج جادوگر','میدان نفرین','تخت نفرین'],['جاده سنگی کهن','ستون‌های شکسته','کتابخانه مدفون','تالار پادشاهان','گنجینه باستان','محراب نخستین'],['حاشیه سبز','رودخانه جنگلی','درخت مادر','لانه درندگان','گل‌های گوشت‌خوار','قلب جنگل'],['دامنه گدازه','رود آتش','غار ماگما','پل خاکستر','دهانه سوزان','لانه ققنوس خاکستر'],['دشت یخ','دریاچه منجمد','جنگل بلور','قلعه یخی','طوفان قطبی','تخت پادشاه یخ'],['دروازه تاریک','حیاط نفرین‌شده','تالار سایه‌ها','زندان ابدی','برج تاریک','تخت فرمانروای تاریکی']];
+var zones=REGION_ZONES[0];
 var lastDoor=null,lastTalk=null,lastMon={},lastZone=-1,lastFire=0,lastInside='__init';
 function near(x,y,a,b,r){return Math.abs(x-a)<r&&Math.abs(y-b)<r;}
 setInterval(function(){
@@ -7260,7 +7264,7 @@ setInterval(function(){
      if(window.__etrTeleport)window.__etrTeleport(.84,.55);lastZone=-1;say('🗺 برگشتی به منطقه '+(_cr-1));}
    var zi=Math.min(5,Math.max(0,Math.floor(x*6)));
    if(zi!==lastZone){lastZone=zi;try{var pr=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');pr.regionZone=zi+1;localStorage.setItem('etranom_v2352_progress',JSON.stringify(pr));}catch(e){}
-     say('🗺 محدوده '+(zi+1)+' از ۶ · '+zones[zi]);}
+     say('🗺 منطقه '+_cr+' · محدوده '+(zi+1)+' از ۶ · '+(REGION_ZONES[_cr-1]||zones)[zi]+' · سطح '+((_cr-1)*10+zi*2+1)+'-'+((_cr-1)*10+Math.min(10,zi*2+2)));}
    for(var k=0;k<mons.length;k++){var m=mons[k];
      if(near(x,y,m[1],m[2],.065)&&Date.now()-(lastMon[m[0]]||0)>20000){lastMon[m[0]]=Date.now();
        say('⚔ به '+m[0]+' رسیدی · نبرد شروع شد');
@@ -8546,7 +8550,7 @@ function draw(t){
  window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
- var ah=inRoom?460:470; /* full-body avatar, never shadow-only */
+ var ah=inRoom?520:560; /* full-body avatar readable at city camera distance */ /* full-body avatar, never shadow-only */
  var _spec=(prog().spec||prog().specialization||'gunner_2');
  if(A._specId!==_spec){A._specId=_spec;A.avatar=img('./assets/redesign/sprites/'+_spec+'.webp','high');}
  if(speed>.04&&ok(A.walkSheet)){ /* designed 8-frame walk cycle */
