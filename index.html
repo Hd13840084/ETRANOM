@@ -4034,3 +4034,107 @@ window.ETRANOM_V3618={dungeonWave:function(){return prog.dungeonWave||1;},towerF
 })();
 </script>
 
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+if(typeof prog.materials!=='object'||!prog.materials)prog.materials={};
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:1061;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌍 سفر و باس جهانی و دستاورد';
+toggle.style.cssText='position:fixed;right:10px;bottom:160px;z-index:1059;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;bottom:212px;z-index:1059;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+// V3627 region travel unlock by level
+for(var r=1;r<=10;r++)(function(r){
+ item('🗺️ سفر به منطقه '+r+' (سطح '+((r-1)*10+1)+'+)',function(){
+  if(prog.level<(r-1)*10+1){show('🗺️ منطقه '+r+' قفل است؛ سطح لازم: '+((r-1)*10+1)+' · سطح تو: '+prog.level);return;}
+  prog.region=r;prog.dungeonWave=1;save();
+  show('🗺️ وارد <b>منطقه '+r+'</b> شدی (سطح‌های '+((r-1)*10+1)+' تا '+(r*10)+')<br>سیاه‌چال و برج و محدوده‌ها حالا برای این منطقه‌اند.');
+ });})(r);
+// V3628 world boss contribution
+item('🐉 حمله به باس جهانی (سهم آسیب)',function(){
+ var lv=prog.region*10,hp=800+lv*90,atk=18+lv*2,php=120+prog.level*15,myDmg=0,turns=0;
+ while(hp>0&&php>0&&turns<40){turns++;
+  var dmg=Math.round((24+prog.level*4+(prog.power||0)+(prog.companionPower||0))*(0.85+Math.random()*0.4));
+  hp-=dmg;myDmg+=dmg;
+  if(hp>0)php-=Math.max(1,Math.round(atk*(0.8+Math.random()*0.4)-prog.level));}
+ var share=Math.round(100*myDmg/(800+lv*90));
+ prog.worldBossHits=(prog.worldBossHits||0)+1;
+ var gold=Math.round(share*8),xp=Math.round(share*5);
+ prog.gold+=gold;prog.xp+=xp;levelUp();save();
+ show('🐉 به باس جهانی منطقه '+prog.region+' حمله کردی<br>آسیب تو: '+myDmg+' · سهم: '+share+'٪ · دور: '+turns+
+  '<br>+'+gold+' طلا · +'+xp+' XP'+(hp<=0?'<br>🎉 باس جهانی سقوط کرد!':''));
+});
+// V3629 event boss
+item('🎪 باس ایونت (پاداش دوبرابر)',function(){
+ var lv=prog.level,e={hp:120+lv*20,atk:12+lv*2},php=120+lv*15,turns=0;
+ while(e.hp>0&&php>0&&turns<60){turns++;
+  e.hp-=Math.round((24+lv*4+(prog.power||0))*(0.85+Math.random()*0.4));
+  if(e.hp>0)php-=Math.max(1,Math.round(e.atk*(0.8+Math.random()*0.4)-lv));}
+ if(e.hp<=0){prog.eventWins=(prog.eventWins||0)+1;prog.gold+=300;prog.xp+=120;
+  prog.materials['قلب باس']=(prog.materials['قلب باس']||0)+1;levelUp();save();
+  show('🎪 باس ایونت شکست خورد!<br>+۳۰۰ طلا · +۱۲۰ XP · +۱ قلب باس · برد ایونت: '+prog.eventWins);}
+ else show('💀 باس ایونت پیروز شد؛ قوی‌تر شو و برگرد.');
+});
+// V3630 achievements
+item('🏅 دستاوردهای من',function(){
+ var list=[];
+ if((prog.dungeonClears||0)>=1)list.push('🏰 اولین سیاه‌چال');
+ if((prog.towerFloor||0)>=10)list.push('🗼 طبقه ۱۰ برج');
+ if((prog.chestsOpened||0)>=10)list.push('🎁 ۱۰ صندوق');
+ if((prog.pvpRating||1000)>=1100)list.push('⚔️ رتبه PvP بالای ۱۱۰۰');
+ if(prog.ashWarden)list.push('🕯️ نگهبان خاکستر');
+ if((prog.worldBossHits||0)>=1)list.push('🐉 شکارچی باس جهانی');
+ show('🏅 <b>دستاوردها ('+list.length+'/۶)</b><br>'+(list.join('<br>')||'هنوز دستاوردی نداری؛ سیاه‌چال را کامل کن.'));
+});
+// V3631 NPC services
+[['⚒️ برام: تعمیر و تیز کردن (۵۰ طلا، قدرت +۲)',50,function(){prog.power=(prog.power||0)+2;return 'قدرت مجموع: '+prog.power;}],
+ ['🧪 لیورا: معجون درمان (۴۰ طلا)',40,function(){prog.potions=(prog.potions||0)+1;return 'معجون‌ها: '+prog.potions;}],
+ ['🛏️ الا: استراحت مسافرخانه (۳۰ طلا، +۵۰ XP)',30,function(){prog.xp+=50;levelUp();return 'سطح: '+prog.level;}],
+ ['🏥 نارا: درمان کامل (۶۰ طلا)',60,function(){prog.hp=prog.maxHp||100;return 'جان کامل شد.';}]
+].forEach(function(s){item(s[0],function(){
+ if(prog.gold<s[1]){show('💰 طلا کم است: '+prog.gold+'/'+s[1]);return;}
+ prog.gold-=s[1];var msg=s[2]();save();show(s[0].split(':')[0]+' انجام شد · '+msg+'<br>طلا: '+prog.gold);
+});});
+// V3632 companion training
+item('🐺 آموزش همراه (۱۵۰ طلا، قدرت همراه +۴)',function(){
+ if(!prog.companionPower){show('🐺 اول همراه جنگی بخر (در پنل محدوده‌ها).');return;}
+ if(prog.gold<150){show('💰 طلا کم است: '+prog.gold+'/۱۵۰');return;}
+ prog.gold-=150;prog.companionPower+=4;prog.companionTraining=(prog.companionTraining||0)+1;save();
+ show('🐺 همراه آموزش دید · قدرت همراه: '+prog.companionPower+' · آموزش‌ها: '+prog.companionTraining);
+});
+// V3633 mount
+item('🐴 خرید/ارتقای مرکب (۲۰۰ طلا)',function(){
+ var lv=prog.mountLevel||0;
+ if(lv>=5){show('🐴 مرکب سقف ۵ است · سرعت +۳۰٪');return;}
+ if(prog.gold<200){show('💰 طلا کم است: '+prog.gold+'/۲۰۰');return;}
+ prog.gold-=200;prog.mountLevel=lv+1;save();
+ show('🐴 مرکب سطح '+(lv+1)+'/۵ · سرعت حرکت +'+((lv+1)*6)+'٪');
+});
+// V3634 housing comfort
+item('🏠 خرید مبلمان خانه (۱۲۰ طلا)',function(){
+ if(prog.gold<120){show('💰 طلا کم است: '+prog.gold+'/۱۲۰');return;}
+ prog.gold-=120;prog.furniture=(prog.furniture||0)+1;save();
+ show('🏠 مبلمان اضافه شد · آسایش خانه: '+(prog.furniture*10)+'/۱۰۰');
+});
+// V3635 save status
+item('💾 وضعیت ذخیره و پیشرفت',function(){
+ show('💾 <b>پیشرفت ذخیره‌شده</b><br>سطح '+prog.level+' · منطقه '+prog.region+' · طلا '+prog.gold+
+ '<br>قدرت '+(prog.power||0)+' · همراه '+(prog.companionPower||0)+' · مرکب '+(prog.mountLevel||0)+'/۵'+
+ '<br>سیاه‌چال '+(prog.dungeonClears||0)+' · برج '+(prog.towerFloor||0)+'/۲۰ · PvP '+(prog.pvpRating||1000));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3627={region:function(){return prog.region;},worldBossHits:function(){return prog.worldBossHits||0;}};
+})();
+</script>
+
