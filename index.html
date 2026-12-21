@@ -8094,3 +8094,68 @@ requestAnimationFrame(draw);
 window.__etrRpgV4261={regions:REGIONS.length};
 })();
 </script>
+
+<script>
+/* V4291-V4320 walk-to-counter interior services: inside a building, walk north
+   to the counter/NPC spot; the service happens. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var COUNTERS={smith:['⚒ برام','تعمیر و ارتقای سلاح · ۵۰ طلا'],inn:['🛏 الا','غذا و استراحت'],alchemy:['⚗ لیورا','معجون · ۴۰ طلا'],guild:['🏰 تورن','ماموریت انجمن'],clinic:['✚ نارا','درمان کامل'],enchanter:['✦ آمون','افسون سلاح · ۶۰ طلا'],shrine:['🔥 سنا','برکت آتش'],stable:['🐴 میرا','آماده‌سازی مرکب'],market:['🛒 رن','فروش معجون'],guard:['⚔ آردن','گزارش نگهبانی'],pvp:['🏆 تالار نبرد','دوئل روزانه']};
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!COUNTERS[p.inside]||!document.querySelector('.explore-viewport'))return;
+ if(Math.abs(p.x-.50)>.11||p.y>.42)return;
+ var now=Date.now(),key='counter-'+p.inside;
+ if(key===lastKey&&now-lastAt<8000)return;lastKey=key;lastAt=now;
+ var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};
+ if(pr.walkClaims[key]===today){toast(COUNTERS[p.inside][0]+': خدمت امروز انجام شده · فردا بیا');return;}
+ function done(msg){pr.walkClaims[key]=today;save(pr);toast(msg);}
+ switch(p.inside){
+  case 'smith':
+   if((pr.gold||0)<50){toast('⚒ برام: تعمیر و ارتقا ۵۰ طلاست · طلای تو '+(pr.gold||0));return;}
+   pr.gold-=50;pr.power=(pr.power||0)+1;pr.repairs=(pr.repairs||0)+1;done('⚒ برام سلاحت را تعمیر و ارتقا داد · قدرت +۱ · -۵۰ طلا');break;
+  case 'inn':pr.hp=243;pr.staminaFull=1;pr.xp=(pr.xp||0)+15;done('🛏 الا غذا و اتاق داد · جان و استقامت کامل · +۱۵ تجربه');break;
+  case 'alchemy':
+   if((pr.gold||0)<40){toast('⚗ لیورا: معجون ۴۰ طلاست · طلای تو '+(pr.gold||0));return;}
+   pr.gold-=40;pr.potions=(pr.potions||0)+1;done('⚗ لیورا معجون داد · -۴۰ طلا');break;
+  case 'guild':pr.xp=(pr.xp||0)+40;pr.gold=(pr.gold||0)+30;done('🏰 تورن ماموریت انجمن داد · +۳۰ طلا +۴۰ تجربه');break;
+  case 'clinic':pr.hp=243;pr.staminaFull=1;done('✚ نارا درمانت کرد · جان و استقامت کامل');break;
+  case 'enchanter':
+   if((pr.gold||0)<60){toast('✦ آمون: افسون ۶۰ طلاست · طلای تو '+(pr.gold||0));return;}
+   pr.gold-=60;pr.power=(pr.power||0)+2;pr.enchant=(pr.enchant||0)+1;done('✦ آمون سلاحت را افسون کرد · قدرت +۲ · -۶۰ طلا');break;
+  case 'shrine':pr.power=(pr.power||0)+1;pr.xp=(pr.xp||0)+25;done('🔥 سنا برکت آتش داد · قدرت +۱ · +۲۵ تجربه');break;
+  case 'stable':pr.staminaFull=1;pr.xp=(pr.xp||0)+20;done('🐴 میرا مرکب را آماده کرد · استقامت کامل · +۲۰ تجربه');break;
+  case 'market':
+   if((pr.potions||0)<1){toast('🛒 رن: معجونی برای فروش نداری');return;}
+   pr.potions--;pr.gold=(pr.gold||0)+45;done('🛒 رن معجونت را خرید · +۴۵ طلا');break;
+  case 'guard':pr.gold=(pr.gold||0)+35;pr.xp=(pr.xp||0)+20;done('⚔ آردن گزارش نگهبانی را ثبت کرد · +۳۵ طلا +۲۰ تجربه');break;
+  case 'pvp':
+   if((pr.power||0)<30){toast('🏆 دوئل تالار نبرد قدرت ۳۰ می‌خواهد · قدرت تو '+(pr.power||0));return;}
+   pr.gold=(pr.gold||0)+80;pr.xp=(pr.xp||0)+40;pr.pvpRating=(pr.pvpRating||1000)+25;done('🏆 دوئل روزانه را بردی · +۸۰ طلا +۴۰ تجربه · رتبه PvP +۲۵');break;
+ }
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!COUNTERS[p.inside]||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ var x=cx+(.50-p.x)*r.width*1.18,y=cy+(.34-p.y)*r.height*1.18;
+ g.save();
+ var pulse=1+Math.sin(t/460)*.10;
+ g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
+ g.beginPath();g.ellipse(x,y,72*pulse,20*pulse,0,0,7);g.stroke();
+ g.font='bold 13px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ffe9a8';
+ g.fillText(COUNTERS[p.inside][0]+' · '+COUNTERS[p.inside][1],x,y-34);
+ g.font='bold 11px Tahoma';g.fillStyle='#e9d5ff';
+ g.fillText('بیا تا پیشخوان · خروج با راه‌رفتن به جنوب',x,y+40);g.shadowBlur=0;
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4291={counters:Object.keys(COUNTERS).length};
+})();
+</script>
