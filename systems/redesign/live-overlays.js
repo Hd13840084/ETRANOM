@@ -7346,9 +7346,9 @@ if(ctx&&!ctx.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,
 var vit=document.createElement('div');vit.id='etr-rpg-vitals';document.body.appendChild(vit);
 function img(src,pri){var i=new Image();i.decoding='async';try{i.fetchPriority=pri||'low';}catch(e){}i.onerror=function(){if(!i._retried){i._retried=1;i.src=src+'?r=1';}};i.src=src;return i;}
 var A={
- ground:img('./assets/redesign/live/live-ash-city.webp','high'),
+ ground:img('./assets/redesign/designed/ash-city-designed.webp','high'),
  districts:img('./assets/redesign/ash-city/exterior/five-districts-overview.webp','high'),
- mainMap:img('./assets/redesign/ash-city/overview/ash-city-overview.webp','high'), /* Eron main map: whole detailed isometric Ash City, gate+fountain+districts in place */
+ mainMap:img('./assets/redesign/designed/ash-city-designed.webp','high'), /* Eron main map: whole detailed isometric Ash City, gate+fountain+districts in place */
  inn:img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp'),
  smith:img('./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp'),
  gate:img('./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp'),
@@ -7369,7 +7369,9 @@ var A={
  grainfield:img('./assets/redesign/settlements/grainfield-overview.webp','high'),
  rootwood:img('./assets/redesign/settlements/rootwood-overview.webp','high'),
  ironhollow:img('./assets/redesign/settlements/ironhollow-overview.webp','high'),
- avatar:img('./assets/redesign/sprites/gunner_2.webp','high')
+ avatar:img('./assets/redesign/sprites/gunner_2.webp','high'),
+ walkSheet:img('./assets/redesign/designed/hero-walk-sheet.webp','high'),
+ battleSheet:img('./assets/redesign/designed/hero-battle-sheet.webp','high')
 };
 var interiors={smith:'blacksmith-interior-bram',inn:'inn-interior-ella',alchemy:'alchemy-interior-liora'};
 Object.keys(interiors).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/interiors/'+interiors[k]+'.webp');});
@@ -8511,7 +8513,14 @@ function draw(t){
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
  var ah=inRoom?460:540; /* full-body avatar, never shadow-only */
- person(A.avatar,ax,ay+bob,ah,'Eron','#9fe8ff',0,draw._face);
+ var _spec=(prog().spec||prog().specialization||'gunner_2');
+ if(A._specId!==_spec){A._specId=_spec;A.avatar=img('./assets/redesign/sprites/'+_spec+'.webp','high');}
+ if(speed>.04&&ok(A.walkSheet)){ /* designed 8-frame walk cycle */
+  var fr=Math.floor(draw._walk*2.2)%8,fw=A.walkSheet.naturalWidth/8,fh=A.walkSheet.naturalHeight;
+  shadow(ax,ay,ah*.30);ctx.save();ctx.translate(ax,ay);ctx.scale(draw._face?-1:1,1);
+  ctx.drawImage(A.walkSheet,fr*fw,fh*.28,fw,fh*.44,-ah*.42,-ah,ah*.84,ah);ctx.restore();
+  label('Eron',ax,ay+52,'#9fe8ff',70);
+ }else person(A.avatar,ax,ay+bob,ah,'Eron','#9fe8ff',0,draw._face);
  var pr=prog(),hp=pr.hp==null?243:pr.hp,hpy=ay-ah*1.12-72;
  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-120,hpy,240,30);
  ctx.fillStyle='#dc2645';ctx.fillRect(ax-117,hpy+3,234*Math.max(0,Math.min(1,hp/243)),24);
