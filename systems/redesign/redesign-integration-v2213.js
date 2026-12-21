@@ -88,3 +88,15 @@ try {
     window.ETRANOM_BALANCE_AUDIT_V2334 = balance.auditBalanceV2334();
   }
 } catch (e) { /* game continues without the chain */ }
+
+// V2336-V2339 chain: living world renderer (real-coordinate parallax, NPC
+// walkers, embers, animated full-body avatar), clean HUD, cloud-sync merge
+// contract, performance guards. Replaces the old static map/avatar overlays.
+try {
+  const living = await import('./living-world-v2336.js');
+  if (typeof window !== 'undefined') {
+    window.ETRANOM_LIVING_WORLD_V2336 = living;
+    window.ETRANOM_LIVING_WORLD_AUDIT_V2336 = living.auditLivingWorldV2336();
+    living.mountLivingWorldV2336();
+  }
+} catch (e) { /* game continues with the previous renderer */ }
