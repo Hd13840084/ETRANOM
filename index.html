@@ -1568,6 +1568,11 @@ var npcs=img('./assets/redesign/ash-city/npcs/ash-city-npcs-group.webp');
 var alchemy=img('./assets/redesign/ash-city/exterior/alchemy-exterior-yard-liora.webp');
 var gate=img('./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp');
 var street=img('./assets/redesign/ash-city/exterior/building-exteriors-street.webp');
+var interiorSmith=img('./assets/redesign/ash-city/interiors/blacksmith-interior-bram.webp');
+var interiorInn=img('./assets/redesign/ash-city/interiors/inn-interior-ella.webp');
+var interiorAlchemy=img('./assets/redesign/ash-city/interiors/alchemy-interior-liora.webp');
+var inside=null,lastTap=0;
+window.addEventListener('touchend',function(){var now=Date.now();if(now-lastTap<350){if(inside)inside=null;else if(py<.40&&px>.65)inside='smith';else if(py<.40&&px<.35)inside='inn';else if(py>=.40&&py<.65&&px<.30)inside='alchemy';}lastTap=now;});
 function ok(i){return i.complete&&i.naturalWidth;}
 var px=.5,py=.58,tx=.5,ty=.58,keys={};
 window.addEventListener('keydown',function(e){keys[e.key]=true;});
@@ -1576,7 +1581,8 @@ window.addEventListener('touchmove',function(e){var v=document.querySelector('.e
 function draw(){var v=document.querySelector('.explore-viewport');if(!v){c.style.display='none';requestAnimationFrame(draw);return;}
 var r=v.getBoundingClientRect();c.style.display='block';c.style.left=r.left+'px';c.style.top=r.top+'px';if(c.width!==Math.round(r.width)){c.width=r.width;c.height=r.height;}
 ctx.fillStyle='#171320';ctx.fillRect(0,0,c.width,c.height);
-if(ok(ground)){var gw=c.width*1.05,gh=gw*ground.naturalHeight/ground.naturalWidth;ctx.drawImage(ground,(c.width-gw)/2,(c.height-gh)/2,gw,gh);}
+if(inside){var im=inside==='smith'?interiorSmith:inside==='inn'?interiorInn:interiorAlchemy;if(ok(im))ctx.drawImage(im,0,0,c.width,c.height);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(c.width/2-150,10,300,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText((inside==='smith'?'داخلی آهنگری برام':inside==='inn'?'داخلی مسافرخانه الا':'داخلی کیمیاگری لیورا')+' · دوبار بزن بیرون',c.width/2,32);}
+else if(ok(ground)){var gw=c.width*1.05,gh=gw*ground.naturalHeight/ground.naturalWidth;ctx.drawImage(ground,(c.width-gw)/2,(c.height-gh)/2,gw,gh);}
 if(ok(inn))ctx.drawImage(inn,c.width*.03,c.height*.05,c.width*.27,c.height*.24);
 if(ok(smith))ctx.drawImage(smith,c.width*.70,c.height*.05,c.width*.27,c.height*.24);
 if(ok(gate))ctx.drawImage(gate,c.width*.38,c.height*.02,c.width*.24,c.height*.20);
