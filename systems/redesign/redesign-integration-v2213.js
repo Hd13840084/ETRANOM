@@ -64,3 +64,13 @@ try {
     window.ETRANOM_ADVENTURE_AUDIT_V2244 = adventure.auditAdventureV2244();
   }
 } catch (e) { /* game continues with V2203 world */ }
+
+// V2250 spec runtime: all 52 specs / 520 menu skills execute through one engine.
+try {
+  const specRuntime = await import('./spec-runtime-v2250.js');
+  const catalog = await (await fetch('content/packs/complete-systems/skills.json')).json().catch(() => ({ skills: [] }));
+  if (typeof window !== 'undefined') {
+    window.ETRANOM_SPEC_RUNTIME_V2250 = specRuntime;
+    window.ETRANOM_SPEC_RUNTIME_AUDIT_V2250 = specRuntime.auditSpecRuntimeV2250(catalog.skills);
+  }
+} catch (e) { /* game continues with V2203 world */ }
