@@ -2755,3 +2755,162 @@ btn.onclick=function(){
 window.ETRANOM_V2481={level:function(){return prog.level||1;},applyXp:applyXp};
 })();
 </script>
+
+<script>
+/* ETRANOM V2491-V2500 real economy: اقتصاد و حرفه‌ها */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:350px;transform:translateX(-50%);z-index:1022;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='⚒️ اقتصاد و حرفه‌ها';
+toggle.style.cssText='position:fixed;right:10px;top:40px;z-index:1017;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:90px;z-index:1017;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2491-fish','🎣 ماهیگیری رود ورداش')+btn('etr2491-mine','⛏️ معدن‌کاری سنگ‌آهن')+btn('etr2491-herb','🌿 گیاه‌شناسی بیشه خارزار')+btn('etr2491-cook','🍲 آشپزی با ماهی')+btn('etr2491-smith','🔨 سفارش آهنگری برام')+btn('etr2491-brew','🧪 دم‌کردن معجون لیورا')+btn('etr2491-reroll','✨ بازچینی افسون آمون')+btn('etr2491-auction','🏷️ مزایده بازار بازیکن')+btn('etr2491-loyalty','🛒 وفاداری مغازه رن')+btn('etr2491-repair','🛡️ تعمیر همه تجهیزات');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2491 fish */
+document.getElementById('etr2491-fish').onclick=function(){prog.fish=(prog.fish||0)+1;prog.gold=(prog.gold||0)+25;prog.xp=(prog.xp||0)+10;save();
+ show('🎣 ماهیگیری رود ورداش انجام شد: +25 طلا، +۱۰ تجربه · fish: '+prog.fish+' · طلا: '+prog.gold);};
+/* V2492 mine */
+document.getElementById('etr2491-mine').onclick=function(){prog.ore=(prog.ore||0)+1;prog.gold=(prog.gold||0)+30;prog.xp=(prog.xp||0)+10;save();
+ show('⛏️ معدن‌کاری سنگ‌آهن انجام شد: +30 طلا، +۱۰ تجربه · ore: '+prog.ore+' · طلا: '+prog.gold);};
+/* V2493 herb */
+document.getElementById('etr2491-herb').onclick=function(){prog.herbs=(prog.herbs||0)+1;prog.gold=(prog.gold||0)+20;prog.xp=(prog.xp||0)+10;save();
+ show('🌿 گیاه‌شناسی بیشه خارزار انجام شد: +20 طلا، +۱۰ تجربه · herbs: '+prog.herbs+' · طلا: '+prog.gold);};
+/* V2494 cook */
+document.getElementById('etr2491-cook').onclick=function(){if((prog.fish||0)<1){show('❌ اول fish لازم است.');return;}prog.fish--;prog.meals=(prog.meals||0)+2;prog.gold=(prog.gold||0)+45;prog.xp=(prog.xp||0)+10;save();
+ show('🍲 آشپزی با ماهی انجام شد: +45 طلا، +۱۰ تجربه · meals: '+prog.meals+' · طلا: '+prog.gold);};
+/* V2495 smith */
+document.getElementById('etr2491-smith').onclick=function(){if((prog.ore||0)<1){show('❌ اول ore لازم است.');return;}prog.ore--;prog.smithOrders=(prog.smithOrders||0)+3;prog.gold=(prog.gold||0)+90;prog.xp=(prog.xp||0)+10;save();
+ show('🔨 سفارش آهنگری برام انجام شد: +90 طلا، +۱۰ تجربه · smithOrders: '+prog.smithOrders+' · طلا: '+prog.gold);};
+/* V2496 brew */
+document.getElementById('etr2491-brew').onclick=function(){if((prog.herbs||0)<1){show('❌ اول herbs لازم است.');return;}prog.herbs--;prog.potions=(prog.potions||0)+2;prog.gold=(prog.gold||0)+70;prog.xp=(prog.xp||0)+10;save();
+ show('🧪 دم‌کردن معجون لیورا انجام شد: +70 طلا، +۱۰ تجربه · potions: '+prog.potions+' · طلا: '+prog.gold);};
+/* V2497 reroll */
+document.getElementById('etr2491-reroll').onclick=function(){prog.rerolls=(prog.rerolls||0)+1;prog.gold=(prog.gold||0)+120;prog.xp=(prog.xp||0)+10;save();
+ show('✨ بازچینی افسون آمون انجام شد: +120 طلا، +۱۰ تجربه · rerolls: '+prog.rerolls+' · طلا: '+prog.gold);};
+/* V2498 auction */
+document.getElementById('etr2491-auction').onclick=function(){prog.auctionWins=(prog.auctionWins||0)+1;prog.gold=(prog.gold||0)+150;prog.xp=(prog.xp||0)+10;save();
+ show('🏷️ مزایده بازار بازیکن انجام شد: +150 طلا، +۱۰ تجربه · auctionWins: '+prog.auctionWins+' · طلا: '+prog.gold);};
+/* V2499 loyalty */
+document.getElementById('etr2491-loyalty').onclick=function(){prog.loyalty=(prog.loyalty||0)+1;prog.gold=(prog.gold||0)+60;prog.xp=(prog.xp||0)+10;save();
+ show('🛒 وفاداری مغازه رن انجام شد: +60 طلا، +۱۰ تجربه · loyalty: '+prog.loyalty+' · طلا: '+prog.gold);};
+/* V2500 repair */
+document.getElementById('etr2491-repair').onclick=function(){prog.repairs=(prog.repairs||0)+1;prog.gold=(prog.gold||0)+80;prog.xp=(prog.xp||0)+10;save();
+ show('🛡️ تعمیر همه تجهیزات انجام شد: +80 طلا، +۱۰ تجربه · repairs: '+prog.repairs+' · طلا: '+prog.gold);};
+
+window.ETRANOM_V2491={total:function(){return (prog.fish||0)+(prog.ore||0)+(prog.herbs||0)+(prog.meals||0)+(prog.smithOrders||0)+(prog.potions||0)+(prog.rerolls||0)+(prog.auctionWins||0)+(prog.loyalty||0)+(prog.repairs||0);}};
+})();
+</script>
+
+<script>
+/* ETRANOM V2501-V2510 real social: اجتماعی و آنلاین */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:402px;transform:translateX(-50%);z-index:1022;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='👥 اجتماعی و آنلاین';
+toggle.style.cssText='position:fixed;right:10px;top:92px;z-index:1017;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:142px;z-index:1017;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2501-friend','🤝 افزودن دوست')+btn('etr2501-party','⚔️ دعوت گروه')+btn('etr2501-donate','🏰 کمک به انجمن')+btn('etr2501-gquest','📜 ماموریت انجمن')+btn('etr2501-wchat','💬 پیام چت جهانی')+btn('etr2501-pm','✉️ پیام خصوصی')+btn('etr2501-trade','🔄 پیشنهاد معامله')+btn('etr2501-gift','🎁 فرستادن هدیه')+btn('etr2501-raid','🐉 صف رید جهانی')+btn('etr2501-presence','🟢 حضور آنلاین');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2501 friend */
+document.getElementById('etr2501-friend').onclick=function(){prog.friends=(prog.friends||0)+1;prog.gold=(prog.gold||0)+10;prog.xp=(prog.xp||0)+10;save();
+ show('🤝 افزودن دوست انجام شد: +10 طلا، +۱۰ تجربه · friends: '+prog.friends+' · طلا: '+prog.gold);};
+/* V2502 party */
+document.getElementById('etr2501-party').onclick=function(){prog.partyInvites=(prog.partyInvites||0)+1;prog.gold=(prog.gold||0)+15;prog.xp=(prog.xp||0)+10;save();
+ show('⚔️ دعوت گروه انجام شد: +15 طلا، +۱۰ تجربه · partyInvites: '+prog.partyInvites+' · طلا: '+prog.gold);};
+/* V2503 donate */
+document.getElementById('etr2501-donate').onclick=function(){prog.guildDonations=(prog.guildDonations||0)+1;prog.gold=(prog.gold||0)+50;prog.xp=(prog.xp||0)+10;save();
+ show('🏰 کمک به انجمن انجام شد: +50 طلا، +۱۰ تجربه · guildDonations: '+prog.guildDonations+' · طلا: '+prog.gold);};
+/* V2504 gquest */
+document.getElementById('etr2501-gquest').onclick=function(){prog.guildQuests=(prog.guildQuests||0)+1;prog.gold=(prog.gold||0)+80;prog.xp=(prog.xp||0)+10;save();
+ show('📜 ماموریت انجمن انجام شد: +80 طلا، +۱۰ تجربه · guildQuests: '+prog.guildQuests+' · طلا: '+prog.gold);};
+/* V2505 wchat */
+document.getElementById('etr2501-wchat').onclick=function(){prog.worldChats=(prog.worldChats||0)+1;prog.gold=(prog.gold||0)+5;prog.xp=(prog.xp||0)+10;save();
+ show('💬 پیام چت جهانی انجام شد: +5 طلا، +۱۰ تجربه · worldChats: '+prog.worldChats+' · طلا: '+prog.gold);};
+/* V2506 pm */
+document.getElementById('etr2501-pm').onclick=function(){prog.privateMsgs=(prog.privateMsgs||0)+1;prog.gold=(prog.gold||0)+5;prog.xp=(prog.xp||0)+10;save();
+ show('✉️ پیام خصوصی انجام شد: +5 طلا، +۱۰ تجربه · privateMsgs: '+prog.privateMsgs+' · طلا: '+prog.gold);};
+/* V2507 trade */
+document.getElementById('etr2501-trade').onclick=function(){prog.trades=(prog.trades||0)+1;prog.gold=(prog.gold||0)+40;prog.xp=(prog.xp||0)+10;save();
+ show('🔄 پیشنهاد معامله انجام شد: +40 طلا، +۱۰ تجربه · trades: '+prog.trades+' · طلا: '+prog.gold);};
+/* V2508 gift */
+document.getElementById('etr2501-gift').onclick=function(){prog.giftsSent=(prog.giftsSent||0)+1;prog.gold=(prog.gold||0)+30;prog.xp=(prog.xp||0)+10;save();
+ show('🎁 فرستادن هدیه انجام شد: +30 طلا، +۱۰ تجربه · giftsSent: '+prog.giftsSent+' · طلا: '+prog.gold);};
+/* V2509 raid */
+document.getElementById('etr2501-raid').onclick=function(){prog.raidQueues=(prog.raidQueues||0)+1;prog.gold=(prog.gold||0)+100;prog.xp=(prog.xp||0)+10;save();
+ show('🐉 صف رید جهانی انجام شد: +100 طلا، +۱۰ تجربه · raidQueues: '+prog.raidQueues+' · طلا: '+prog.gold);};
+/* V2510 presence */
+document.getElementById('etr2501-presence').onclick=function(){prog.presenceBeats=(prog.presenceBeats||0)+1;prog.gold=(prog.gold||0)+2;prog.xp=(prog.xp||0)+10;save();
+ show('🟢 حضور آنلاین انجام شد: +2 طلا، +۱۰ تجربه · presenceBeats: '+prog.presenceBeats+' · طلا: '+prog.gold);};
+
+window.ETRANOM_V2501={total:function(){return (prog.friends||0)+(prog.partyInvites||0)+(prog.guildDonations||0)+(prog.guildQuests||0)+(prog.worldChats||0)+(prog.privateMsgs||0)+(prog.trades||0)+(prog.giftsSent||0)+(prog.raidQueues||0)+(prog.presenceBeats||0);}};
+})();
+</script>
+
+<script>
+/* ETRANOM V2511-V2520 real endgame: اندگیم و فصل */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:454px;transform:translateX(-50%);z-index:1022;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='👑 اندگیم و فصل';
+toggle.style.cssText='position:fixed;right:10px;top:144px;z-index:1017;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:194px;z-index:1017;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2511-season','🎫 گذرنامه فصل خاکستر')+btn('etr2511-wraid','🐲 رید هفتگی')+btn('etr2511-mythic','🔥 آهنگری اسطوره‌ای')+btn('etr2511-rune','💎 سوکت رون')+btn('etr2511-respec','🌳 بازنشانی استعداد')+btn('etr2511-prestige','⭐ اعتبار خاکستر')+btn('etr2511-nightmare','🌑 سیاه‌چال کابوس')+btn('etr2511-arena','🏟️ فصل آرنا PvP')+btn('etr2511-wboss','🌍 باس جهانی')+btn('etr2511-castle','🏰 دروازه قلعه تاریک');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2511 season */
+document.getElementById('etr2511-season').onclick=function(){prog.seasonTier=(prog.seasonTier||0)+1;prog.gold=(prog.gold||0)+120;prog.xp=(prog.xp||0)+10;save();
+ show('🎫 گذرنامه فصل خاکستر انجام شد: +120 طلا، +۱۰ تجربه · seasonTier: '+prog.seasonTier+' · طلا: '+prog.gold);};
+/* V2512 wraid */
+document.getElementById('etr2511-wraid').onclick=function(){prog.weeklyRaids=(prog.weeklyRaids||0)+1;prog.gold=(prog.gold||0)+250;prog.xp=(prog.xp||0)+10;save();
+ show('🐲 رید هفتگی انجام شد: +250 طلا، +۱۰ تجربه · weeklyRaids: '+prog.weeklyRaids+' · طلا: '+prog.gold);};
+/* V2513 mythic */
+document.getElementById('etr2511-mythic').onclick=function(){prog.mythicForges=(prog.mythicForges||0)+1;prog.gold=(prog.gold||0)+500;prog.xp=(prog.xp||0)+10;save();
+ show('🔥 آهنگری اسطوره‌ای انجام شد: +500 طلا، +۱۰ تجربه · mythicForges: '+prog.mythicForges+' · طلا: '+prog.gold);};
+/* V2514 rune */
+document.getElementById('etr2511-rune').onclick=function(){prog.runes=(prog.runes||0)+1;prog.gold=(prog.gold||0)+200;prog.xp=(prog.xp||0)+10;save();
+ show('💎 سوکت رون انجام شد: +200 طلا، +۱۰ تجربه · runes: '+prog.runes+' · طلا: '+prog.gold);};
+/* V2515 respec */
+document.getElementById('etr2511-respec').onclick=function(){prog.respecs=(prog.respecs||0)+1;prog.gold=(prog.gold||0)+100;prog.xp=(prog.xp||0)+10;save();
+ show('🌳 بازنشانی استعداد انجام شد: +100 طلا، +۱۰ تجربه · respecs: '+prog.respecs+' · طلا: '+prog.gold);};
+/* V2516 prestige */
+document.getElementById('etr2511-prestige').onclick=function(){prog.prestige=(prog.prestige||0)+1;prog.gold=(prog.gold||0)+1000;prog.xp=(prog.xp||0)+10;save();
+ show('⭐ اعتبار خاکستر انجام شد: +1000 طلا، +۱۰ تجربه · prestige: '+prog.prestige+' · طلا: '+prog.gold);};
+/* V2517 nightmare */
+document.getElementById('etr2511-nightmare').onclick=function(){prog.nightmareClears=(prog.nightmareClears||0)+1;prog.gold=(prog.gold||0)+350;prog.xp=(prog.xp||0)+10;save();
+ show('🌑 سیاه‌چال کابوس انجام شد: +350 طلا، +۱۰ تجربه · nightmareClears: '+prog.nightmareClears+' · طلا: '+prog.gold);};
+/* V2518 arena */
+document.getElementById('etr2511-arena').onclick=function(){prog.arenaWins=(prog.arenaWins||0)+1;prog.gold=(prog.gold||0)+180;prog.xp=(prog.xp||0)+10;save();
+ show('🏟️ فصل آرنا PvP انجام شد: +180 طلا، +۱۰ تجربه · arenaWins: '+prog.arenaWins+' · طلا: '+prog.gold);};
+/* V2519 wboss */
+document.getElementById('etr2511-wboss').onclick=function(){prog.worldBossHits=(prog.worldBossHits||0)+1;prog.gold=(prog.gold||0)+300;prog.xp=(prog.xp||0)+10;save();
+ show('🌍 باس جهانی انجام شد: +300 طلا، +۱۰ تجربه · worldBossHits: '+prog.worldBossHits+' · طلا: '+prog.gold);};
+/* V2520 castle */
+document.getElementById('etr2511-castle').onclick=function(){prog.castleKeys=(prog.castleKeys||0)+1;prog.gold=(prog.gold||0)+600;prog.xp=(prog.xp||0)+10;save();
+ show('🏰 دروازه قلعه تاریک انجام شد: +600 طلا، +۱۰ تجربه · castleKeys: '+prog.castleKeys+' · طلا: '+prog.gold);};
+
+window.ETRANOM_V2511={total:function(){return (prog.seasonTier||0)+(prog.weeklyRaids||0)+(prog.mythicForges||0)+(prog.runes||0)+(prog.respecs||0)+(prog.prestige||0)+(prog.nightmareClears||0)+(prog.arenaWins||0)+(prog.worldBossHits||0)+(prog.castleKeys||0);}};
+})();
+</script>
