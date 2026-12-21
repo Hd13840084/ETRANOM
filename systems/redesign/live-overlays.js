@@ -249,10 +249,10 @@ if(!want[k]&&held[k]){delete held[k];window.dispatchEvent(new KeyboardEvent('key
 var joy=document.getElementById('etr-joy'),knob=document.getElementById('etr-knob'),drag=false;
 function joyMove(e){var r=joy.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);
 dx=Math.max(-1,Math.min(1,dx));dy=Math.max(-1,Math.min(1,dy));
-knob.style.left=(30+dx*28)+'px';knob.style.top=(30+dy*28)+'px';setKeys(dx,dy);}
+var kb=(r.width-44)/2;knob.style.left=(kb+dx*28)+'px';knob.style.top=(kb+dy*28)+'px';setKeys(dx,dy);}
 joy.addEventListener('pointerdown',function(e){drag=true;joy.setPointerCapture(e.pointerId);joyMove(e);});
 joy.addEventListener('pointermove',function(e){if(drag)joyMove(e);});
-['pointerup','pointercancel'].forEach(function(t){joy.addEventListener(t,function(){drag=false;knob.style.left='30px';knob.style.top='30px';setKeys(0,0);});});
+['pointerup','pointercancel'].forEach(function(t){joy.addEventListener(t,function(){drag=false;var kb=(joy.getBoundingClientRect().width-44)/2;knob.style.left=kb+'px';knob.style.top=kb+'px';setKeys(0,0);});});
 document.getElementById('etr-door-btn').onclick=function(){window.dispatchEvent(new Event('touchend'));setTimeout(function(){window.dispatchEvent(new Event('touchend'));},60);};
 /* --- text card battle --- */
 var ov=document.createElement('div');
@@ -10497,7 +10497,9 @@ function guard(){
  if(bag&&bag.textContent.indexOf('کیف')<0)bag.textContent='🎒 کیف';
  if(menu&&menu.textContent.indexOf('منو')<0)menu.textContent='☰ منو';
  if(!inWorld){[bag,menu,hud,joy].forEach(function(el){if(el)el.style.setProperty('display','none','important');});return;}
- force(bag,'flex');force(menu,'flex');force(joy,'flex');
+ force(bag,'flex');force(menu,'flex');
+ var joyBar=document.getElementById('etr-joy-bar');
+ if(joyBar){force(joyBar,'flex');if(joy)joy.style.setProperty('display','none','important');}else force(joy,'flex');
  if(hud){if(hud.parentElement!==document.body)document.body.appendChild(hud);
   hud.style.setProperty('display','flex','important');hud.style.setProperty('visibility','visible','important');
   hud.style.setProperty('z-index','3010','important');hud.style.setProperty('pointer-events','none','important');}
@@ -10505,8 +10507,7 @@ function guard(){
   interact.style.setProperty('display','block','important');interact.style.setProperty('visibility','visible','important');
   interact.style.setProperty('pointer-events','auto','important');}
  var controls=document.querySelector('.explore-controls');
- if(controls){controls.style.setProperty('display','block','important');
-  controls.style.setProperty('visibility','visible','important');controls.style.setProperty('z-index','3005','important');}
+ if(controls)controls.style.setProperty('display','none','important'); /* duplicate stick/buttons */
 }
 setInterval(guard,200);guard();
 window.__etrHudGuard=guard;
