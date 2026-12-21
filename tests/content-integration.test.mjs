@@ -32,4 +32,16 @@ assert.ok(live.includes('etr-skill-unlock'),'skill unlock element present');
 const cs=read('content/packs/complete-systems/skills.json');
 assert.equal(cs.skills.length,520); assert.equal(cs.specs.length,52);
 assert.deepEqual([...new Set(cs.skills.map(x=>x.unlockLevel))].sort((a,b)=>a-b),[1,11,21,31,41,51,61,71,81,91]);
+assert.ok(live.includes('etr-craft-goal'),'craft goal wired into existing bag sheet');
+assert.ok(live.includes('region_one_master_v2/'),'region 1 craft data wired');
+assert.ok(live.includes("_recipes/"),'regions 2-10 craft data wired');
+for(let r=1;r<=10;r++){
+ const base=r===1?'content/packs/region_one_master_v2/':'content/packs/region_'+String(r).padStart(2,'0')+'_recipes/';
+ const recipes=read(base+(r===1?'recipes/recipes.json':'recipes.json'));
+ const materials=read(base+(r===1?'materials/materials.json':'materials.json'));
+ assert.equal(recipes.length,260,'recipes region '+r);
+ assert.equal(materials.length,42,'materials region '+r);
+ const materialIds=new Set(materials.map(m=>m.id));
+ assert.ok(recipes.every(x=>x.ingredients.length===2&&x.ingredients.every(i=>materialIds.has(i.material_id)&&i.quantity>0)),'craft ingredients region '+r);
+}
 console.log('content-integration ok',summary);
