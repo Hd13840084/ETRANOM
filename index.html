@@ -5542,3 +5542,44 @@ item('⚒ وضعیت آهنگری پیشرفته',function(){show('⚒ پالا�
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3890-V3898 night market live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1079;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌙 بازار شبانه شهر خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:2888px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2940px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+function week(){var d=new Date();return d.getFullYear()+'-W'+Math.ceil((((d-new Date(d.getFullYear(),0,1))/864e5)+1)/7);}
+
+var STOCK=[['🌿 گیاه نادر شب · ۶۰ طلا · +۳ گیاه',60,'herbs',3],['🪨 مواد کمیاب شب · ۹۰ طلا · +۴ مواد',90,'materials',4],['🧪 اکسیر قدرت شب · ۲۰۰ طلا · قدرت +۲',200,'power',2],['📜 طومار تجربه شب · ۱۵۰ طلا · +۲۵۰ تجربه',150,'xp',250]];
+STOCK.forEach(function(s,i){item(s[0],function(){
+ prog.nightBought=prog.nightBought||{};var key=today()+':'+i;
+ if(prog.nightBought[key]){show('🌙 این کالا امروز خریده شده؛ فردا موجودی تازه می‌آید.');return;}
+ if(prog.gold<s[1]){show(s[1]+' طلا لازم است.');return;}
+ prog.gold-=s[1];prog[s[2]]=(prog[s[2]]||0)+s[3];prog.nightBought[key]=true;prog.nightBuys=(prog.nightBuys||0)+1;save();
+ show(s[0].split(' ·')[0]+' خریده شد!');
+});});
+item('💰 فروش ۵ گیاه به بازار شبانه · +۸۰ طلا',function(){
+ if(prog.herbs<5){show('۵ گیاه لازم است؛ گیاه تو '+prog.herbs);return;}
+ prog.herbs-=5;prog.gold+=80;prog.nightSells=(prog.nightSells||0)+1;save();
+ show('💰 گیاه‌ها فروخته شد! +۸۰ طلا');
+});
+item('🌙 وضعیت بازار شبانه',function(){show('🌙 خریدها '+(prog.nightBuys||0)+'<br>فروش‌ها '+(prog.nightSells||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
