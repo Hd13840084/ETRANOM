@@ -1736,7 +1736,18 @@ ctx.font='12px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText(i?'🛒 غرفه
 if(inside==='region'){var danger=Math.round(20+px*70);ctx.fillStyle='rgba(40,6,16,.9)';ctx.fillRect(8,8,150,40);ctx.strokeStyle='#dc2645';ctx.strokeRect(8,8,150,40);
 ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffb3b3';ctx.fillText('⚠ خطر منطقه '+danger+'٪',83,24);
 ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(18,32,130,7);ctx.fillStyle='#dc2645';ctx.fillRect(18,32,130*danger/100,7);}
-if(!inside)remotePlayers.forEach(function(rp){if(rp.inside)return;var rx=c.width*rp.pos_x,ry=c.height*rp.pos_y;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(rx,ry,30,9,0,0,7);ctx.fill();if(ok(avatar))ctx.drawImage(avatar,rx-35,ry-100,70,100);ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#9fe8ff';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(rp.display_name||'بازیکن',rx,ry+16);ctx.shadowBlur=0;});requestAnimationFrame(draw);}draw();})();
+if(!inside)remotePlayers.forEach(function(rp){if(rp.inside)return;var rx=c.width*rp.pos_x,ry=c.height*rp.pos_y;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(rx,ry,30,9,0,0,7);ctx.fill();if(ok(avatar))ctx.drawImage(avatar,rx-35,ry-100,70,100);ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#9fe8ff';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(rp.display_name||'بازیکن',rx,ry+16);ctx.shadowBlur=0;});
+/* V3611 minimap + day/night + embers */
+var hr=new Date().getHours(),night=(hr<6||hr>=19);
+ctx.fillStyle=night?'rgba(10,8,40,.28)':'rgba(255,190,90,.07)';ctx.fillRect(0,0,c.width,c.height);
+for(var ei=0;ei<26;ei++){var ex=(ei*97+Date.now()/22)%c.width,ey=c.height-((ei*61+Date.now()/9)%c.height);ctx.fillStyle='rgba(255,150,60,.75)';ctx.beginPath();ctx.arc(ex,ey,1.8,0,7);ctx.fill();}
+var mw=104,mh=78,mx=c.width-mw-10,my=10;
+ctx.fillStyle='rgba(14,10,28,.88)';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#d4af37';ctx.strokeRect(mx,my,mw,mh);
+ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';ctx.fillText(night?'🌙 شهر خاکستر':'☀ شهر خاکستر',mx+mw/2,my+13);
+npcSprites.forEach(function(n){ctx.fillStyle='#cdb8ff';ctx.beginPath();ctx.arc(mx+n.x*mw,my+16+n.y*(mh-20),2.4,0,7);ctx.fill();});
+remotePlayers.forEach(function(rp){ctx.fillStyle='#9fe8ff';ctx.beginPath();ctx.arc(mx+(rp.pos_x||.5)*mw,my+16+(rp.pos_y||.5)*(mh-20),3,0,7);ctx.fill();});
+ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.arc(mx+px*mw,my+16+py*(mh-20),4,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
+requestAnimationFrame(draw);}draw();})();
 </script>
 
 <script>
