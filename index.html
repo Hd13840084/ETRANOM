@@ -1831,3 +1831,47 @@ document.getElementById('etr-event-btn').onclick=function(){
 window.ETRANOM_V2364={companion:function(){return prog.companion||null;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:262px;transform:translateX(-50%);z-index:1006;display:none;max-width:92vw;background:rgba(18,12,32,.96);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},4500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;right:10px;top:150px;z-index:1000;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+bar.innerHTML=btn('etr-forge-btn','⚒ ارتقای سلاح','#c9a45c')+btn('etr-craft-btn','🌿 ساخت معجون','#5cc87a')+btn('etr-mission-btn','📜 ماموریت روزانه','#8b5cf6')+btn('etr-mount-btn','🐴 مرکب من','#c9a45c')+btn('etr-house-btn','🏠 خانه و استراحت','#5cc8d7')+btn('etr-market-btn','💰 فروش در بازار','#dc2645');
+document.body.appendChild(bar);
+document.getElementById('etr-forge-btn').onclick=function(){
+ var lvl=prog.weaponLevel||0,cost=30+lvl*20;
+ if((prog.gold||0)<cost){show('⚒ برای ارتقای سلاح '+cost+' طلا لازم است؛ موجودی: '+(prog.gold||0));return;}
+ prog.gold-=cost;prog.weaponLevel=lvl+1;prog.attackBonus=(prog.attackBonus||0)+5;save();
+ show('⚒ سلاح ارتقا یافت؛ سطح سلاح: '+prog.weaponLevel+' · حمله +'+prog.attackBonus+' · طلا: '+prog.gold);};
+document.getElementById('etr-craft-btn').onclick=function(){
+ prog.herbs=(prog.herbs||0)+1;
+ if(prog.herbs>=3){prog.herbs-=3;prog.potions=(prog.potions||0)+1;save();show('🌿 با ۳ گیاه معجون ساختی؛ معجون‌ها: '+prog.potions);}
+ else{save();show('🌿 گیاه جمع کردی: '+prog.herbs+'/۳ · با ۳ گیاه یک معجون ساخته می‌شود.');}};
+document.getElementById('etr-mission-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.missionDay===today){show('📜 ماموریت امروز انجام شده؛ فردا ماموریت تازه می‌آید.');return;}
+ if((prog.wins||0)<1){show('📜 ماموریت روزانه: یک نبرد ببر، بعد جایزه را بگیر.');return;}
+ prog.missionDay=today;prog.gold=(prog.gold||0)+50;prog.xp=(prog.xp||0)+30;save();
+ show('📜 ماموریت روزانه تمام شد؛ +۵۰ طلا و +۳۰ تجربه · طلا: '+prog.gold);};
+document.getElementById('etr-mount-btn').onclick=function(){
+ if(!prog.mount){if((prog.gold||0)<100){show('🐴 مرکب ۱۰۰ طلا می‌خواهد؛ موجودی: '+(prog.gold||0));return;}
+  prog.gold-=100;prog.mount='اسب خاکستر';save();show('🐴 <b>اسب خاکستر</b> خریدی؛ حرکتت در جهان سریع‌تر شد.');}
+ else show('🐴 مرکب تو: <b>'+prog.mount+'</b> · آماده سفر به منطقه‌ها');};
+document.getElementById('etr-house-btn').onclick=function(){
+ if(!prog.house){prog.house='خانه خاکستر';save();show('🏠 خانه‌ات در شهر خاکستر آماده شد؛ برای استراحت دوباره بزن.');return;}
+ prog.hp=prog.maxHp||prog.hp;prog.mana=prog.maxMana||prog.mana;save();
+ show('🏠 در خانه استراحت کردی؛ جون و مانا کامل شد: '+prog.hp+'/'+(prog.maxHp||'?'));};
+document.getElementById('etr-market-btn').onclick=function(){
+ if((prog.potions||0)<1){show('💰 چیزی برای فروش نداری؛ معجون بساز یا بخر.');return;}
+ prog.potions--;var price=15;prog.gold=(prog.gold||0)+price;save();
+ show('💰 یک معجون در بازار بازیکن فروختی؛ +'+price+' طلا · طلا: '+prog.gold+' · معجون مانده: '+prog.potions);};
+window.ETRANOM_V2373={weaponLevel:function(){return prog.weaponLevel||0;},mount:function(){return prog.mount||null;},house:function(){return prog.house||null;}};
+})();
+</script>
