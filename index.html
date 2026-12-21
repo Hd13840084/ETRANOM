@@ -2145,3 +2145,61 @@ document.getElementById('etr5-daily-btn').onclick=function(){
 window.ETRANOM_V2401={fish:function(){return prog.fish||0;},ore:function(){return prog.ore||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1016;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='🌟 امکانات شهر';
+toggle.style.cssText='position:fixed;right:10px;top:56px;z-index:1012;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #c9a45c;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:106px;z-index:1012;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr6-bank-btn','🏦 بانک خاکستر','#c9a45c')+btn('etr6-pet-btn','🐺 حیوان همراه','#8b5cf6')+btn('etr6-guild-btn','🏰 کمک به انجمن','#5cc87a')+btn('etr6-season-btn','🏆 فصل آرنا','#dc2645')+btn('etr6-dig-btn','🗺 گنج‌یابی','#5cc8d7');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2411 bank: deposit 100, withdraw all +5% interest once per day */
+document.getElementById('etr6-bank-btn').onclick=function(){
+ prog.bank=prog.bank||0;var today=new Date().toDateString();
+ if(prog.bank>0&&prog.bankDay!==today){var interest=Math.floor(prog.bank*0.05);prog.gold=(prog.gold||0)+prog.bank+interest;var got=prog.bank+interest;prog.bank=0;prog.bankDay=today;save();
+  show('🏦 از بانک '+got+' طلا گرفتی (با '+interest+' سود روزانه)<br>طلا: '+prog.gold);return;}
+ if((prog.gold||0)>=100){prog.gold-=100;prog.bank+=100;save();
+  show('🏦 ۱۰۰ طلا در بانک خاکستر گذاشتی. موجودی بانک: '+prog.bank+'<br>فردا با ۵٪ سود برداشت کن. طلای دست: '+prog.gold);return;}
+ show('🏦 <b>بانک خاکستر</b> موجودی: '+prog.bank+'<br>برای سپرده ۱۰۰ طلا لازم است. طلای تو: '+(prog.gold||0));};
+/* V2412 pet: feed 1 fish, pet xp/level, permanent attack */
+document.getElementById('etr6-pet-btn').onclick=function(){
+ prog.petLevel=prog.petLevel||1;prog.petXp=prog.petXp||0;
+ if((prog.fish||0)>=1){prog.fish--;prog.petXp+=34;var up=false;
+  if(prog.petXp>=100){prog.petXp-=100;prog.petLevel++;prog.attackBonus=(prog.attackBonus||0)+3;up=true;}
+  save();show('🐺 گرگ خاکستری ماهی را خورد. سطح حیوان: '+prog.petLevel+' ('+prog.petXp+'/۱۰۰)'+(up?'<br>🎉 سطح حیوان بالا رفت: +۳ حمله دائمی':'')+'<br>ماهی باقی: '+prog.fish);return;}
+ show('🐺 <b>حیوان همراه</b> سطح '+prog.petLevel+'<br>برای غذا دادن ۱ ماهی لازم است؛ از ماهیگیری بگیر.');};
+/* V2413 guild donate: 50 gold -> guild xp/level */
+document.getElementById('etr6-guild-btn').onclick=function(){
+ prog.guildXp=prog.guildXp||0;prog.guildLevel=prog.guildLevel||1;
+ if((prog.gold||0)>=50){prog.gold-=50;prog.guildXp+=50;prog.guildDonations=(prog.guildDonations||0)+50;var up=false;
+  if(prog.guildXp>=200){prog.guildXp-=200;prog.guildLevel++;up=true;}
+  save();show('🏰 ۵۰ طلا به انجمن کمک کردی. سطح انجمن: '+prog.guildLevel+' ('+prog.guildXp+'/۲۰۰)'+(up?'<br>🎉 انجمن ارتقا یافت!':'')+'<br>مجموع کمک تو: '+prog.guildDonations+' طلا');return;}
+ show('🏰 <b>انجمن</b> سطح '+prog.guildLevel+'<br>کمک هر بار ۵۰ طلاست. طلای تو: '+(prog.gold||0));};
+/* V2414 arena season: points from wins+rating, claim tier reward once */
+document.getElementById('etr6-season-btn').onclick=function(){
+ var points=(prog.wins||0)*10+(prog.pvpRating||0);
+ var tier=points>=500?3:points>=250?2:points>=100?1:0;
+ if(tier>0&&(prog.seasonClaimed||0)<tier){var reward=tier*150;prog.seasonClaimed=tier;prog.gold=(prog.gold||0)+reward;save();
+  show('🏆 جایزه فصل آرنا سطح '+tier+': +'+reward+' طلا<br>امتیاز فصل: '+points+' · طلا: '+prog.gold);return;}
+ show('🏆 <b>فصل آرنا</b> امتیاز: '+points+'<br>سطح‌ها: ۱۰۰ امتیاز=۱۵۰ طلا · ۲۵۰=۳۰۰ · ۵۰۰=۴۵۰<br>با پیروزی نبرد و رتبه PvP امتیاز بگیر.');};
+/* V2415 treasure dig: 1 ore + 1 herb, deterministic loot */
+document.getElementById('etr6-dig-btn').onclick=function(){
+ if((prog.ore||0)>=1&&(prog.herbs||0)>=1){prog.ore--;prog.herbs--;prog.digAttempts=(prog.digAttempts||0)+1;
+  var roll=(prog.digAttempts*53+new Date().getDate()*7)%100;
+  var loot=roll<10?{t:'صندوق افسانه‌ای ارغوانی',g:300}:roll<40?{t:'کیسه طلای قدیمی',g:120}:{t:'سکه‌های خاکستری',g:40};
+  prog.gold=(prog.gold||0)+loot.g;save();
+  show('🗺 گنج پیدا کردی: '+loot.t+' +'+loot.g+' طلا<br>حفاری‌های تو: '+prog.digAttempts+' · طلا: '+prog.gold);return;}
+ show('🗺 <b>گنج‌یابی</b> به ۱ سنگ معدن و ۱ گیاه نیاز دارد.<br>معدن: '+(prog.ore||0)+' · گیاه: '+(prog.herbs||0));};
+window.ETRANOM_V2411={bank:function(){return prog.bank||0;},petLevel:function(){return prog.petLevel||1;},guildLevel:function(){return prog.guildLevel||1;}};
+})();
+</script>
