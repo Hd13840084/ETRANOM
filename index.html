@@ -1500,6 +1500,11 @@ html+='<button id="cm-close" style="padding:10px 22px;border-radius:12px;border:
 catch(e){o.innerHTML='<p>خطا در خواندن داده: '+e.message+'</p>';}};
 document.body.appendChild(b);})();
 </script>
+<script>
+(function(){var img=document.createElement('img');img.src='./assets/characters/v2063-fullbody/gunner_2.webp';img.alt='';img.style.cssText='position:fixed;left:50%;top:52%;transform:translate(-50%,-100%);width:92px;height:132px;object-fit:contain;z-index:60;pointer-events:none;filter:drop-shadow(0 0 14px #8b5cf6)';
+function place(){var v=document.querySelector('.explore-viewport');if(v){var r=v.getBoundingClientRect();img.style.left=(r.left+r.width/2)+'px';img.style.top=(r.top+r.height/2+40)+'px';img.style.display='block';}else{img.style.display='none';}requestAnimationFrame(place);}
+document.body.appendChild(img);place();})();
+</script>
 </body>
 </html>
 
