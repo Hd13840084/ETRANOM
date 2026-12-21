@@ -6775,6 +6775,55 @@ function bindSettingsWindow(root){
   persist(function(st){st[key]=opt;},'گزینه تازه اعمال و ذخیره شد.');};});
 }
 
+/* Classic RPG arena window: ranked PvP, season ladder and hall, inspired by
+   MMO arena lobbies (rating frame, tier ladder, season rewards). Original
+   ETRANOM text/layout; entering fights stays walk-in at the PvP hall. */
+function arenaWindow(p){
+ var rating=p.pvpRating||1000,wins=p.pvpWins||p.arenaWins||0,points=p.seasonPoints||0;
+ var tiers=[['🥉','برنزی خاکستر',50,'۵۰ امتیاز فصل'],['🥈','نقره‌ای خاکستر',200,'۲۰۰ امتیاز فصل'],['🥇','طلایی خاکستر',500,'۵۰۰ امتیاز فصل'],['💎','الماس خاکستر',1000,'۱۰۰۰ امتیاز فصل']];
+ var tier='بدون رتبه';tiers.forEach(function(t){if(points>=t[2])tier=t[1];});
+ var rows=[
+  ['⚔','نبرد رتبه‌ای PvP','ranked','رتبه '+rating,'سالن PvP شهر خاکستر','نبرد رتبه‌ای با راه‌رفتن روی نقشه و ورود به سالن PvP شروع می‌شود؛ دکمه سفر و شروع از منو وجود ندارد. برد رتبه و طلا می‌دهد.'],
+  ['🏆','فصل آرنا','season',points+' امتیاز','رتبه فصلی: '+tier,'از نبرد و باس و سیاه‌چال گروهی امتیاز فصل می‌گیری و در پایان فصل بر اساس رده‌ات جایزه می‌رسد.'],
+  ['🥊','کارنامه نبرد تو','ranked',wins+' برد','پیروزی‌های PvP و آرنا','بردهای تو در نبرد با بازیکن‌ها این‌جا شمرده می‌شود؛ باخت رتبه را کم می‌کند ولی سطح و وسایل کوله دست نمی‌خورد.'],
+  ['🏟','سالن PvP و تمرین','hall','در بخش اجتماعی شهر','تمرین و صف نبرد','سالن PvP در بخش اجتماعی شهر خاکستر است؛ برای تمرین و صف نبرد روی نقشه راه برو و وارد سالن شو.']
+ ].concat(tiers.map(function(t){
+  return [t[0],'رده '+t[1],'season',points>=t[2]?'رسیده‌ای ✓':t[3],'پله فصل آرنا','با رسیدن امتیاز فصل به '+t[2]+' رده '+t[1]+' باز می‌شود و جایزه فصل همان رده را می‌گیری.'];
+ }));
+ var list=rows.map(function(r){
+  return '<button class="etr-market-row etr-arena-row" data-arena-row="'+r[2]+'" data-name="'+r[0]+' '+r[1]+'"'
+   +' data-meta="'+r[5]+'<br>'+r[4]+' · '+r[3]+'">'
+   +'<span class="etr-market-medal">'+r[0]+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+r[1]+'</b><small>'+r[4]+'</small></span>'
+   +'<span class="etr-skill-lv">'+r[3]+'</span></button>';
+ }).join('');
+ return '<div class="etr-market-window etr-arena-window"><div class="etr-market-banner"><span class="etr-market-crest">⚔</span><div>'
+  +'<b>آرنا و میدان PvP خاکستر</b>'
+  +'<small>رتبه PvP '+rating+' · برد '+wins+' · امتیاز فصل '+points+' · رده '+tier+'</small>'
+  +'<small>آرنا فقط همین‌جا در منو خوانده می‌شود؛ نبرد با راه‌رفتن و ورود به سالن PvP است.</small></div></div>'
+  +'<div class="etr-market-strip"><span>⚔ رتبه PvP<b>'+rating+'</b></span><span>🥊 برد<b>'+wins+'</b></span>'
+  +'<span>🏆 امتیاز فصل<b>'+points+'</b></span><span>🎖 رده<b>'+tier+'</b></span></div>'
+  +'<div class="etr-quest-tabs etr-market-tabs" role="tablist">'
+  +[['all','همه'],['ranked','رتبه‌ای'],['season','فصل و رده‌ها'],['hall','سالن']].map(function(t,i){
+     return '<button role="tab" data-arena-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-market-list">'+list+'</div>'
+  +'<div class="etr-bag-detail" id="etr-arena-detail">روی یک ردیف بزن تا جزئیاتش را ببینی؛ برای نبرد روی نقشه راه برو و وارد سالن PvP شو.</div>'
+  +'</div>';
+}
+function bindArenaWindow(root){
+ root.querySelectorAll('[data-arena-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-arena-filter');
+  root.querySelectorAll('[data-arena-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-arena-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-arena-row')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-arena-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-arena-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-arena-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">⚔</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6794,16 +6843,17 @@ var MENU_SECTIONS=[
  ['achievements','🏆','دستاورد','تالار دستاورد و لقب',function(p){return Promise.resolve(achievementsWindow(p));}],
  ['professions','🔨','حرفه‌ها','کارگاه حرفه‌های زندگی',function(p){return Promise.resolve(professionsWindow(p));}],
  ['mail','✉','نامه و هدیه','صندوق پست، هدیه و خبر سیستم',function(p){return Promise.resolve(mailWindow(p));}],
- ['settings','⚙','تنظیمات','صدا، نمایش، کنترل و حساب',function(p){return Promise.resolve(settingsWindow(p));}]
+ ['settings','⚙','تنظیمات','صدا، نمایش، کنترل و حساب',function(p){return Promise.resolve(settingsWindow(p));}],
+ ['arena','⚔','آرنا و PvP','رتبه، فصل و سالن نبرد',function(p){return Promise.resolve(arenaWindow(p));}]
 ];
 /* RPG menu zones: every feature has one fixed home, like other RPG lobbies. */
-var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower']],['🧙 شخصیت',['character','equipment','skill','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','mail']],['📅 امروز و سیستم',['daily','settings']]];
+var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower']],['🧙 شخصیت',['character','equipment','skill','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','arena','mail']],['📅 امروز و سیستم',['daily','settings']]];
 function openMenuSection(id){
  var p=prog(),sec=null;MENU_SECTIONS.forEach(function(x){if(x[0]===id)sec=x;});if(!sec)return;
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);bindArenaWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

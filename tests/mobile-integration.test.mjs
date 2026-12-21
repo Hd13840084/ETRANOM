@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu26/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu26/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu27/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu27/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
