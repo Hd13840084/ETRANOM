@@ -1489,18 +1489,6 @@ catch (sessionError) {
 .hub-tabs button{flex:0 0 auto;white-space:nowrap}
 @media(max-width:600px){.necromancer-battle-controls button{min-height:46px;font-size:12px}}
 </style>
-<script>
-(function(){var ctx=null,on=false,osc=null,gain=null;var b=document.createElement('button');b.textContent='🎵 موسیقی';b.style.cssText='position:fixed;left:10px;bottom:190px;z-index:99999;padding:6px 9px;font-size:11px;border-radius:12px;border:1px solid #8b5cf6;background:#1a1620;color:#f3dfbd;font-family:Tahoma';b.onclick=function(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.gain.value=.04;gain.connect(ctx.destination);osc=ctx.createOscillator();osc.type='triangle';osc.frequency.value=220;osc.connect(gain);}if(on){osc.stop();on=false;b.textContent='🎵 موسیقی';ctx=null;}else{osc.start();on=true;b.textContent='🔇 قطع موسیقی';}};document.body.appendChild(b);})();
-</script>
-<script>
-(function(){var img=document.createElement('img');img.src='./assets/characters/v2063-fullbody/gunner_2.webp';img.alt='';img.style.cssText='position:fixed;left:50%;top:52%;transform:translate(-50%,-100%);width:92px;height:132px;object-fit:contain;z-index:60;pointer-events:none;filter:drop-shadow(0 0 14px #8b5cf6)';
-function place(){var v=document.querySelector('.explore-viewport');if(v){var r=v.getBoundingClientRect();img.style.left=(r.left+r.width/2)+'px';img.style.top=(r.top+r.height/2+40)+'px';img.style.display='block';}else{img.style.display='none';}requestAnimationFrame(place);}
-document.body.appendChild(img);place();})();
-</script>
-<script>
-(function(){function fix(){document.querySelectorAll('img').forEach(function(i){if(i.complete&&i.naturalWidth===0)i.style.display='none';});}
-setInterval(fix,800);fix();})();
-</script>
 <link rel="stylesheet" href="./systems/redesign/live-overlays.css?v=5791">
 <script src="./systems/redesign/live-overlays.js?v=5791"></script>
 </body>
