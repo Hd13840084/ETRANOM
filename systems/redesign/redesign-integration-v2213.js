@@ -64,3 +64,13 @@ try {
     window.ETRANOM_ADVENTURE_AUDIT_V2244 = adventure.auditAdventureV2244();
   }
 } catch (e) { /* game continues with V2203 world */ }
+
+// V2330 unified adventure loop: daily/weekly rotation, one reward formula,
+// chest pity, stamina rest — rich but not complex, on window for the live UI.
+try {
+  const loop = await import('./adventure-loop-v2330.js');
+  if (typeof window !== 'undefined') {
+    window.ETRANOM_ADVENTURE_LOOP_V2330 = loop;
+    window.ETRANOM_ADVENTURE_LOOP_AUDIT_V2330 = loop.auditAdventureLoopV2330();
+  }
+} catch (e) { /* game continues without the loop */ }
