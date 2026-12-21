@@ -59,7 +59,7 @@ var chestOpened=false;try{chestOpened=localStorage.getItem('etranom_chest_region
 var serviceMsg='',serviceUntil=0;
 window.__etrMon={assassin_2:img('./assets/characters/v2063-fullbody/assassin_2.webp'),summoner_3:img('./assets/characters/v2063-fullbody/summoner_3.webp'),shaman_4:img('./assets/characters/v2063-fullbody/shaman_4.webp')};
 var questDone=false;try{questDone=localStorage.getItem('etranom_quest_toren')==='1';}catch(e){}
-var npcSprites=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_2',.50,.72],['آمون','summoner_1',.32,.66],['سنا','shaman_1',.68,.66],['میرا','ranger_1',.22,.80],['آردن','paladin_1',.50,.34],['رن','assassin_1',.78,.80]].map(function(n){return{name:n[0],im:img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'),x:n[2],y:n[3]};});
+var npcSprites=[['برام','gunner_1',.32,.70],['الا','priest_1',.17,.59],['لیورا','shaman_3',.71,.46],['تورن','paladin_2',.85,.52],['نارا','priest_2',.73,.66],['آمون','summoner_1',.38,.37],['سنا','shaman_1',.24,.45],['میرا','ranger_1',.12,.75],['آردن','paladin_1',.44,.33],['رن','assassin_1',.57,.78]].map(function(n){return{name:n[0],im:img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'),x:n[2],y:n[3]};});
 function doTapAction(){
 if(inside==='region'&&Math.abs(px-.16)<.12&&Math.abs(py-.74)<.12&&!chestOpened){chestOpened=true;try{localStorage.setItem('etranom_chest_region1','1');var _c=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');_c.gold=(_c.gold||0)+300;_c.xp=(_c.xp||0)+80;localStorage.setItem('etranom_v2352_progress',JSON.stringify(_c));}catch(e){}serviceMsg='🎁 صندوق جنگل سوخته باز شد: +۳۰۰ طلا +۸۰ تجربه';serviceUntil=Date.now()+4000;}
 else if(inside&&inside!=='region'&&!settleImgs[inside]&&Math.abs(px-.72)<.16){try{var _s=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');
@@ -77,15 +77,12 @@ else{if((_s.gold||0)>=40){_s.gold-=40;_s.potions=(_s.potions||0)+1;serviceMsg='�
 localStorage.setItem('etranom_v2352_progress',JSON.stringify(_s));}catch(e){}serviceUntil=Date.now()+4000;}
 else if(false){try{var _s=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');if(inside==='inn'){_s.hp=243;serviceMsg='🛏 الا: استراحت کردی، جونت کامل پر شد';}else if(inside==='smith'){if((_s.gold||0)>=50){_s.gold-=50;_s.repairs=(_s.repairs||0)+1;serviceMsg='⚒ برام: سلاحت تعمیر شد · -۵۰ طلا';}else serviceMsg='⚒ برام: برای تعمیر ۵۰ طلا لازم داری';}else{if((_s.gold||0)>=40){_s.gold-=40;_s.potions=(_s.potions||0)+1;serviceMsg='⚗ لیورا: معجون گرفتی · -۴۰ طلا';}else serviceMsg='⚗ لیورا: معجون ۴۰ طلاست';}localStorage.setItem('etranom_v2352_progress',JSON.stringify(_s));}catch(e){}serviceUntil=Date.now()+4000;}
 else if(inside)inside=null;
-else if(Math.abs(px-.85)<.10&&Math.abs(py-.68)<.10)inside='guild';
-else if(Math.abs(px-.50)<.10&&Math.abs(py-.72)<.10)inside='clinic';
-else if(Math.abs(px-.32)<.10&&Math.abs(py-.66)<.10)inside='enchanter';
-else if(Math.abs(px-.68)<.10&&Math.abs(py-.66)<.10)inside='shrine';
-else if(Math.abs(px-.22)<.10&&Math.abs(py-.80)<.10)inside='stable';
-else if(Math.abs(px-.38)<.10&&Math.abs(py-.28)<.10)inside='guard';
-else if(Math.abs(px-.78)<.10&&Math.abs(py-.80)<.10)inside='market';
-else if(Math.abs(px-.62)<.10&&Math.abs(py-.82)<.10)inside='pvp';
-else if(py>.80){inside=px<.38?'grainfield':px<.66?'rootwood':'ironhollow';}else if(py<.40&&px>.65)inside='smith';else if(py<.40&&px<.35)inside='inn';else if(py>=.40&&py<.65&&px<.30)inside='alchemy';else if(py<.40&&px>=.35&&px<=.65)inside='region';}
+else{/* Plate-true doors: each entrance sits on its designed building */
+ var _doors=[['smith',.32,.70],['inn',.17,.59],['alchemy',.71,.46],['guild',.85,.52],['clinic',.73,.66],['enchanter',.38,.37],['shrine',.24,.45],['stable',.12,.75],['guard',.44,.33],['market',.57,.78],['pvp',.33,.85]];
+ var _best=null,_bd=1e9;_doors.forEach(function(d){var dd=Math.hypot(px-d[1],py-d[2]);if(dd<_bd){_bd=dd;_best=d;}});
+ if(_best&&_bd<.10)inside=_best[0];
+ else if(py<.36&&px>=.40&&px<=.60)inside='region';
+ else if(py>.84&&px>.72)inside=px<.80?'grainfield':px<.86?'rootwood':'ironhollow';}}
 window.__etrTapAction=doTapAction;
 window.addEventListener('touchend',function(){var now=Date.now();if(now-lastTap<350&&now-lastTap>40)doTapAction();lastTap=now;});
 function ok(i){return i.complete&&i.naturalWidth;}
@@ -134,11 +131,10 @@ if(keys['ArrowLeft']||keys['a'])tx-=.003;if(keys['ArrowRight']||keys['d'])tx+=.0
 /* Physics: solid ellipses for fountain, 11 buildings, trees, rocks,
    crystals, barrels and lanterns; slide along the smallest penetration
    edge so movement stays smooth and doors (south of buildings) stay open. */
-var solids=[[.50,.55,.075,.045],[.18,.40,.070,.040],[.82,.40,.070,.040],[.15,.62,.065,.040],
- [.85,.68,.070,.040],[.50,.72,.060,.035],[.32,.66,.060,.035],[.68,.66,.060,.035],
- [.22,.80,.060,.035],[.78,.80,.065,.035],[.62,.82,.060,.035],[.38,.28,.060,.035],
- [.34,.46,.028,.022],[.66,.46,.028,.022],[.30,.74,.028,.022],[.70,.74,.028,.022],
- [.08,.50,.028,.022],[.92,.50,.028,.022],[.28,.60,.035,.024],[.72,.60,.035,.024]];
+var solids=[[.50,.55,.085,.050],[.32,.68,.075,.042],[.17,.57,.070,.040],[.71,.44,.065,.038],
+ [.85,.50,.070,.040],[.73,.64,.060,.035],[.38,.35,.055,.034],[.24,.43,.060,.036],
+ [.12,.73,.055,.034],[.57,.76,.075,.036],[.33,.83,.075,.036],[.44,.31,.050,.030],
+ [.50,.30,.045,.030],[.62,.38,.040,.028],[.28,.52,.040,.028],[.66,.58,.040,.028]];
 if(!inside)solids.forEach(function(s){var dx=(px-s[0])/s[2],dy=(py-s[1])/s[3],d=dx*dx+dy*dy;
  if(d<1&&d>0.0001){var k=1/Math.sqrt(d);px=s[0]+(px-s[0])*k;py=s[1]+(py-s[1])*k;tx=px;ty=py;}
  else if(d<=0.0001){py=s[1]+s[3]+.005;ty=py;}});
@@ -167,9 +163,9 @@ if(!inside)npcSprites.forEach(function(n,i){if(n.y>=py)drawNpc(n,i);});
 ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;var _lv=1;try{_lv=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}').level||1;}catch(e){}ctx.fillText('Eron · سطح '+_lv,ax,ay+22);ctx.font='bold 11px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText('برام · الا · لیورا · تورن · نارا · آمون · سنا · میرا · آردن · رن',c.width/2,c.height*.88);ctx.fillStyle='#ffe9a8';ctx.fillText('شهر خاکستر · فواره مرکزی · H معجون · R برگشت به فواره',c.width/2,c.height*.93);
 /* V2367 ash particles + torch glow */ if(!inside){for(var pi=0;pi<40;pi++){var pxp=((pi*97+Date.now()/30*(1+pi%3))%c.width),pyp=((pi*61+Date.now()/18*(1+pi%4))%c.height);ctx.fillStyle='rgba(205,184,255,.55)';ctx.beginPath();ctx.arc(pxp,pyp,1.6,0,7);ctx.fill();}var grd=ctx.createRadialGradient(ax,ay-80,10,ax,ay-80,150);grd.addColorStop(0,'rgba(255,190,90,.20)');grd.addColorStop(1,'rgba(255,190,90,0)');ctx.fillStyle=grd;ctx.fillRect(ax-150,ay-230,300,300);}
 /* V2368 companion follows */ if(!inside&&ok(npcSprites[5].im)){var cxp=ax-70+Math.sin(Date.now()/600)*6,cyp=ay+8;ctx.drawImage(npcSprites[5].im,cxp-28,cyp-84,56,84);ctx.font='bold 10px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText('همراه',cxp,cyp+14);}
-/* V2521 quest Toren completion reward once */ if(!inside&&!questDone&&Math.abs(px-.85)<.09&&Math.abs(py-.68)<.09){questDone=true;try{localStorage.setItem('etranom_quest_toren','1');var _p=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');_p.gold=(_p.gold||0)+150;_p.xp=(_p.xp||0)+50;localStorage.setItem('etranom_v2352_progress',JSON.stringify(_p));}catch(e){}}
+/* V2521 quest Toren completion reward once */ if(!inside&&!questDone&&Math.abs(px-.85)<.09&&Math.abs(py-.52)<.09){questDone=true;try{localStorage.setItem('etranom_quest_toren','1');var _p=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');_p.gold=(_p.gold||0)+150;_p.xp=(_p.xp||0)+50;localStorage.setItem('etranom_v2352_progress',JSON.stringify(_p));}catch(e){}}
 if(!inside&&questDone){ctx.font='bold 12px sans-serif';ctx.fillStyle='#9fe8a8';ctx.fillText('✓ ماموریت تورن کامل شد · +۱۵۰ طلا +۵۰ تجربه',c.width/2,c.height*.80);}
-/* V2369 quest arrow to Toren */ if(!inside&&!questDone){var qx=c.width*.85,qy=c.height*.68,ang=Math.atan2(qy-ay,qx-ax);ctx.save();ctx.translate(ax,ay-215);ctx.rotate(ang);ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-7);ctx.lineTo(-8,7);ctx.closePath();ctx.fill();ctx.restore();ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText('ماموریت: تورن',ax,ay-228);}
+/* V2369 quest arrow to Toren */ if(!inside&&!questDone){var qx=c.width*.85,qy=c.height*.52,ang=Math.atan2(qy-ay,qx-ax);ctx.save();ctx.translate(ax,ay-215);ctx.rotate(ang);ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-7);ctx.lineTo(-8,7);ctx.closePath();ctx.fill();ctx.restore();ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText('ماموریت: تورن',ax,ay-228);}
 /* V2371 hp bar + V2372 footstep dust */ ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(ax-40,ay-238,80,8);var _hp=243;try{_hp=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}').hp;if(_hp==null)_hp=243;}catch(e){}ctx.fillStyle=_hp<60?'#ff4757':'#dc2645';ctx.fillRect(ax-39,ay-237,78*Math.max(0,Math.min(1,_hp/243)),6);ctx.fillStyle='rgba(220,200,170,.5)';for(var di=0;di<5;di++){ctx.beginPath();ctx.arc(ax-20+di*10,ay+4+Math.sin(Date.now()/200+di)*2,3,0,7);ctx.fill();}
 var near=py<.36?(px<.35?'مسافرخانه الا':px>.65?'آهنگری برام':'دروازه شمالی'):py<.62?(px<.3?'کیمیاگری لیورا':px>.7?'خیابان ساختمان‌ها':'فواره مرکزی'):'NPCهای شهر';
 ctx.fillStyle='rgba(20,14,34,.85)';ctx.fillRect(c.width/2-110,c.height*.84,220,26);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('نزدیک: '+near+' · برای گفتگو نزدیک شو',c.width/2,c.height*.84+18);
@@ -216,7 +212,7 @@ if(lvl>(p.level||1)){p.level=lvl;p.gold=(p.gold||0)+50*lvl;serviceMsg='⬆ سط�
 var today=new Date().toDateString(),last='';try{last=localStorage.getItem('etranom_daily')||'';}catch(e){}
 if(last!==today&&!inside){try{localStorage.setItem('etranom_daily',today);p.gold=(p.gold||0)+100;localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}serviceMsg='🎁 جایزه روزانه: +۱۰۰ طلا';serviceUntil=Date.now()+4500;}
 if((p.hp!=null&&p.hp<60)){ctx.fillStyle='rgba(90,8,20,.92)';ctx.fillRect(c.width/2-170,44,340,28);ctx.fillStyle='#ffb3b3';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('⚠ جونت کمه · برو درمانگاه نارا یا مسافرخانه الا',c.width/2,62);}
-if(!inside&&!questDone){ctx.font='bold 20px sans-serif';ctx.fillStyle='#ffe14d';ctx.fillText('!',c.width*.85,c.height*.68-118);}
+if(!inside&&!questDone){ctx.font='bold 20px sans-serif';ctx.fillStyle='#ffe14d';ctx.fillText('!',c.width*.85,c.height*.52-118);}
 if(inside==='region'){ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffb3b3';ctx.fillText('⚠ خطر منطقه ۱ · سطح ۱ تا ۱۰ · باس در شرق',c.width/2,58);}
 if((p.wins||0)>=1&&!inside){ctx.font='bold 11px sans-serif';ctx.fillStyle='#9fe8a8';ctx.fillText('🏆 دستاورد: نخستین پیروزی نبرد',c.width/2,c.height*.965);}
 })();
@@ -7120,7 +7116,7 @@ menuBtn.onclick=function(){
  document.getElementById('etr-game-menu-close').onclick=closePanels;
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.onclick=function(){openMenuSection(b.getAttribute('data-section'));};});
 };
-var npcs=[['برام',.82,.42],['الا',.18,.42],['لیورا',.15,.68],['تورن',.85,.68],['نارا',.50,.72],['آمون',.32,.66],['سنا',.68,.66],['میرا',.22,.80],['آردن',.38,.34],['رن',.78,.80]];
+var npcs=[['برام',.32,.70],['الا',.17,.59],['لیورا',.71,.46],['تورن',.85,.52],['نارا',.73,.66],['آمون',.38,.37],['سنا',.24,.45],['میرا',.12,.75],['آردن',.44,.33],['رن',.57,.78]];
 var mons=[['گرگ وحشی',.24,.58],['مرد مرده',.48,.66],['جادوگر مرده',.66,.58]];
 function context(pos){
  if(!pos)return{interact:null,battle:null};
@@ -7144,13 +7140,10 @@ function context(pos){
    if(y>.78)return{interact:'🚪 خروج از ساختمان',battle:null};
    return{interact:null,battle:null};
  }
- if(y<.42&&x>=.38&&x<=.62)return{interact:'🌲 ورود به جنگل سوخته',battle:null};
- if(y<.42&&x<.35)return{interact:'🛏 ورود به مسافرخانه الا',battle:null};
- if(y<.42&&x>.65)return{interact:'⚒ ورود به آهنگری برام',battle:null};
- if(y>=.42&&y<.65&&x<.30)return{interact:'⚗ ورود به کیمیاگری لیورا',battle:null};
- var doorCtx=[['🏰 ورود به انجمن تورن',.85,.68],['✚ ورود به درمانگاه نارا',.50,.72],['🔮 ورود به افسونگر آمون',.32,.66],['🔥 ورود به معبد آتش سنا',.68,.66],['🐴 ورود به اصطبل میرا',.22,.80],['🏪 ورود به بازار رن',.78,.80],['🛡 ورود به نگهبانی آردن',.38,.28]];
- for(var d2=0;d2<doorCtx.length;d2++){if(Math.abs(x-doorCtx[d2][1])<.11&&Math.abs(y-doorCtx[d2][2])<.11)return{interact:doorCtx[d2][0],battle:null};}
- if(y>.80)return{interact:'🏡 ورود به آبادی',battle:null};
+ var doorCtx=[['⚒ ورود به آهنگری برام',.32,.70],['🛏 ورود به مسافرخانه الا',.17,.59],['⚗ ورود به کیمیاگری لیورا',.71,.46],['🏰 ورود به انجمن تورن',.85,.52],['✚ ورود به درمانگاه نارا',.73,.66],['🔮 ورود به افسونگر آمون',.38,.37],['🔥 ورود به معبد آتش سنا',.24,.45],['🐴 ورود به اصطبل میرا',.12,.75],['🏪 ورود به بازار رن',.57,.78],['🛡 ورود به نگهبانی آردن',.44,.33],['🏆 ورود به تالار نبرد',.33,.85]];
+ for(var d2=0;d2<doorCtx.length;d2++){if(Math.hypot(x-doorCtx[d2][1],y-doorCtx[d2][2])<.10)return{interact:doorCtx[d2][0],battle:null};}
+ if(y<.36&&x>=.40&&x<=.60)return{interact:'🌲 ورود به جنگل سوخته',battle:null};
+ if(y>.84&&x>.72)return{interact:'🏡 ورود به آبادی',battle:null};
  for(var j=0;j<npcs.length;j++){if(Math.abs(x-npcs[j][1])<.09&&Math.abs(y-npcs[j][2])<.09)return{interact:'💬 گفتگو با '+npcs[j][0],battle:null};}
  return{interact:null,battle:null};
 }
@@ -7193,11 +7186,8 @@ var lastZone=null,lastFire=0,lastInside='__init';
 function zoneOf(p){
  if(!p)return null;var x=p.x,y=p.y,inside=p.inside||null;
  if(inside)return y>.84?'exit':null;
- if(y<.34&&x>=.38&&x<=.62)return 'gate';
- if(y<.34&&x<.35)return 'inn';
- if(y<.34&&x>.65)return 'smith';
- if(y>=.42&&y<.65&&x<.30)return 'alchemy';
- if(y>.84)return 'settlement';
+ if(y<.36&&x>=.40&&x<=.60)return 'gate';
+ if(y>.84&&x>.72)return 'settlement';
  return null;
 }
 function fire(){if(window.__etrTapAction)window.__etrTapAction();}
@@ -7231,9 +7221,9 @@ document.body.appendChild(toast);
 var toastUntil=0;
 function say(t,ms){toast.textContent=t;toast.style.display='block';toastUntil=Date.now()+(ms||3200);}
 function fire(){if(window.__etrTapAction)window.__etrTapAction();}
-var doors=[['guild','تالار انجمن تورن',.85,.68],['clinic','درمانگاه نارا',.50,.72],['enchanter','مغازه افسونگر آمون',.32,.66],['shrine','معبد آتش سنا',.68,.66],['stable','اصطبل میرا',.22,.80],['market','بازار بازیکنان رن',.78,.80]];
-var talks=[['برام','برام: برو داخل آهنگری، سلاحت رو تعمیر می‌کنم ⚒'],['الا','الا: مسافرخانه شمال‌غربه، استراحت کن 🛏'],['لیورا','لیورا: داخل کیمیاگری معجون دارم ⚗'],['تورن','تورن: بیا داخل تالار انجمن، ماموریت دارم 🛡'],['نارا','نارا: بیا داخل درمانگاه، درمانت می‌کنم ✚'],['آمون','آمون: داخل مغازه‌م سلاحت رو افسون می‌کنم ✦'],['سنا','سنا: داخل معبد آتش برکت بگیر 🔥'],['میرا','میرا: داخل اصطبل مرکب آماده‌ست 🐴'],['آردن','آردن: دروازه شمالی روبه‌روته، جنگل سوخته اون‌ورشه ⚔'],['رن','رن: داخل بازار بازیکن‌ها خرید و فروش کن 🛒']];
-var npcPos=[[.82,.42],[.18,.42],[.15,.68],[.85,.68],[.50,.72],[.32,.66],[.68,.66],[.22,.80],[.50,.34],[.78,.80]];
+var doors=[['smith','آهنگری برام',.32,.70],['inn','مسافرخانه الا',.17,.59],['alchemy','کیمیاگری لیورا',.71,.46],['guild','تالار انجمن تورن',.85,.52],['clinic','درمانگاه نارا',.73,.66],['enchanter','مغازه افسونگر آمون',.38,.37],['shrine','معبد آتش سنا',.24,.45],['stable','اصطبل میرا',.12,.75],['guard','نگهبانی آردن',.44,.33],['market','بازار بازیکنان رن',.57,.78],['pvp','تالار نبرد',.33,.85]];
+var talks=[['برام','برام: برو داخل آهنگری، سلاحت رو تعمیر می‌کنم ⚒'],['الا','الا: مسافرخانه غربه، استراحت کن 🛏'],['لیورا','لیورا: داخل کیمیاگری معجون دارم ⚗'],['تورن','تورن: بیا داخل تالار انجمن، ماموریت دارم 🛡'],['نارا','نارا: بیا داخل درمانگاه، درمانت می‌کنم ✚'],['آمون','آمون: داخل مغازه‌م سلاحت رو افسون می‌کنم ✦'],['سنا','سنا: داخل معبد آتش برکت بگیر 🔥'],['میرا','میرا: داخل اصطبل مرکب آماده‌ست 🐴'],['آردن','آردن: دروازه شمالی روبه‌روته، جنگل سوخته اون‌ورشه ⚔'],['رن','رن: داخل بازار بازیکن‌ها خرید و فروش کن 🛒']];
+var npcPos=[[.32,.70],[.17,.59],[.71,.46],[.85,.52],[.73,.66],[.38,.37],[.24,.45],[.12,.75],[.44,.33],[.57,.78]];
 var mons=[['گرگ وحشی',.24,.58],['مرد مرده',.48,.66],['جادوگر مرده',.66,.58],['باس منطقه ۱',.82,.40]];
 var zones=['جنگل سوخته · سطح ۱-۲','بیشه خارزار · سطح ۳-۴','تپه‌های خاکستر · سطح ۵-۶','رود ورداش · سطح ۷-۸','دشت جنوبی · سطح ۹','ویرانه‌های ریشه‌پوش · سطح ۱۰'];
 var lastDoor=null,lastTalk=null,lastMon={},lastZone=-1,lastFire=0,lastInside='__init';
@@ -7255,7 +7245,7 @@ setInterval(function(){
      var talked=false;
      for(var j=0;j<talks.length;j++){if(near(x,y,npcPos[j][0],npcPos[j][1],.075)){if(lastTalk!==talks[j][0]){lastTalk=talks[j][0];say('💬 '+talks[j][1]);}talked=true;break;}}
      if(!talked)lastTalk=null;
-     if(near(x,y,.5,.60,.07)&&lastTalk!=='fountain'){lastTalk='fountain';say('⛲ فواره مرکزی شهر خاکستر · جونت آرام پر می‌شه');}
+     if(near(x,y,.5,.55,.07)&&lastTalk!=='fountain'){lastTalk='fountain';say('⛲ فواره مرکزی شهر خاکستر · جونت آرام پر می‌شه');}
    }
  } else if(inside==='region'){
    var _pr={};try{_pr=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){}
@@ -7394,7 +7384,7 @@ Object.keys(interiors).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash
 var extraIn={guild:'guild-interior-topdown-toren',clinic:'clinic-interior-topdown-nara',enchanter:'enchanter-interior-topdown-amon',shrine:'shrine-interior-topdown-sena',stable:'stable-interior-topdown-mira',guard:'guardhouse-interior-topdown-arden',market:'market-interior-topdown-ren',pvp:'pvp-interior-topdown'};
 Object.keys(extraIn).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/video-style/'+extraIn[k]+'.webp');});
 ['grainfield','rootwood','ironhollow'].forEach(function(k){A[k]=img('./assets/redesign/settlements/'+k+'-overview.webp');A[k+'_b']=img('./assets/redesign/settlements/'+k+'-remaining-buildings.webp');});
-var npcDefs=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_4',.50,.72],['آمون','summoner_3',.32,.66],['سنا','paladin_3',.68,.66],['میرا','ranger_2',.22,.80],['آردن','paladin_1',.38,.34],['رن','assassin_1',.78,.80]];
+var npcDefs=[['برام','gunner_1',.32,.70],['الا','priest_1',.17,.59],['لیورا','shaman_3',.71,.46],['تورن','paladin_2',.85,.52],['نارا','priest_4',.73,.66],['آمون','summoner_3',.38,.37],['سنا','paladin_3',.24,.45],['میرا','ranger_2',.12,.75],['آردن','paladin_1',.44,.33],['رن','assassin_1',.57,.78]];
 npcDefs.forEach(function(n){n.push(img('./assets/redesign/sprites/'+n[1]+'.webp','high'));});
 var monDefs=[['گرگ وحشی','assassin_2',.24,.58],['مرد مرده','summoner_3',.48,.66],['جادوگر مرده','shaman_4',.66,.58]];
 monDefs.forEach(function(n){n.push(img('./assets/redesign/sprites/'+n[1]+'.webp'));});
@@ -8002,9 +7992,8 @@ function drawCity(t,playerEnt){
  /* painted ash-city ground first: map is never a black void while art loads */
  /* MAIN MAP (Eron): whole detailed isometric Ash City as ONE coherent
     plate across the whole world - north gate, fountain plaza, market,
-    smithy, inn, guild and temple in place. The plate is mirrored so the
-    smithy stands NE and the inn NW, matching walk-in zones and NPC
-    posts. Iso tile ground is only the loading fallback until the plate
+    smithy, inn, guild and temple in place. Door rings, NPC posts and physics solids are mapped onto the
+    buildings exactly as drawn on the plate. Iso tile ground is only the loading fallback until the plate
     arrives; no duplicate painted buildings are drawn over the real map. */
  var mainMapReady=ok(A.mainMap); /* REAL IMAGE: detailed isometric Ash City plate (ground+fountain+buildings) replaces painted tiles/buildings; painted isoGround only while loading */
  if(mainMapReady){
@@ -8013,8 +8002,7 @@ function drawCity(t,playerEnt){
   ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
   var _ir=A.mainMap.naturalWidth/A.mainMap.naturalHeight,_wr=WW/WH,_dw,_dh;
   if(_ir>_wr){_dh=WH;_dw=WH*_ir;}else{_dw=WW;_dh=WW/_ir;}
-  ctx.save();ctx.translate(WW,0);ctx.scale(-1,1); /* mirror: smithy NE, inn NW, gate/fountain centre */
-  ctx.drawImage(A.mainMap,0,0,WW,WH);ctx.restore();
+  ctx.drawImage(A.mainMap,0,0,WW,WH); /* plate-true: doors/NPC/physics sit on the designed buildings as drawn */
   try{ctx.filter='none';}catch(e){}
  }else isoGround('city',t);
  /* stone roads: north-south + east-west + plaza (fallback; plate has its own) */
@@ -8098,15 +8086,15 @@ function drawCity(t,playerEnt){
   for(var f=0;f<14;f++){var fx2=x-183+(f*141)%366,fy2=y-38+(f*88)%76;
    ctx.strokeStyle='#5f9e6a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(fx2,fy2+27);ctx.lineTo(fx2,fy2-15);ctx.stroke();
    ctx.fillStyle=f%3?'#c084fc':'#ffd98a';ctx.beginPath();ctx.arc(fx2,fy2-27,15,0,7);ctx.fill();}});});
- (mainMapReady?[]:[[A.gate,.50,.34,1450,'دروازه شمالی ← جنگل سوخته'],[A.inn,.18,.40,1350,'مسافرخانه الا'],
-  [A.smith,.82,.40,1350,'آهنگری برام'],[A.alchemy,.15,.62,1260,'کیمیاگری لیورا']
+ (mainMapReady?[]:[[A.gate,.50,.34,1450,'دروازه شمالی ← جنگل سوخته'],[A.inn,.17,.59,1350,'مسافرخانه الا'],
+  [A.smith,.32,.70,1350,'آهنگری برام'],[A.alchemy,.71,.46,1260,'کیمیاگری لیورا']
  ]).forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
  /* All 11 Ash City buildings at real size vs the avatar (not one street
     block): guild, clinic, enchanter, shrine, stable, guard, market, PvP. */
- (mainMapReady?[]:[[A.street,.85,.68,1080,'تالار انجمن تورن'],[A.inn,.50,.72,980,'درمانگاه نارا'],
-  [A.alchemy,.32,.66,940,'افسونگر آمون'],[A.gate,.68,.66,940,'معبد آتش سنا'],
-  [A.houses,.22,.80,980,'اصطبل میرا'],[A.gate,.38,.28,900,'نگهبانی آردن'],
-  [A.street,.78,.80,980,'بازار بازیکن رن'],[A.gate,.62,.82,900,'تالار نبرد']
+ (mainMapReady?[]:[[A.street,.85,.52,1080,'تالار انجمن تورن'],[A.inn,.73,.66,980,'درمانگاه نارا'],
+  [A.alchemy,.38,.37,940,'افسونگر آمون'],[A.gate,.24,.45,940,'معبد آتش سنا'],
+  [A.houses,.12,.75,980,'اصطبل میرا'],[A.gate,.44,.33,900,'نگهبانی آردن'],
+  [A.street,.57,.78,980,'بازار بازیکن رن'],[A.gate,.33,.85,900,'تالار نبرد']
  ]).forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
  (mainMapReady?[]:[[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
   [.26,.36],[.74,.36],[.12,.82],[.88,.82]]).forEach(function(p){ent(wy(p[1]),function(){tree(wx(p[0]),wy(p[1]),4.2,t);});});
@@ -8118,14 +8106,14 @@ function drawCity(t,playerEnt){
     no duplicate atlas buildings/scatter over it. Only lamps + pebbles. */
  [[15,.34,.55],[15,.66,.55],[15,.42,.72],[15,.58,.72]].forEach(function(b){
   ent(wy(b[2]),function(){atlasCell(A.envAtlas,b[0],wx(b[1]),wy(b[2]),240,480,false);});});
- designedScatter(ents,4100,[15],[12],10);
+ /* plate already carries pebbles/grass/props: no scatter over it */
  /* NPCs patrol a short beat around their post: walk, pause, turn back. */
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*320,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*44;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){atlasPerson(i,nx,ny-bob,520,n[0],'#fff',ph>=1);});});
+  ent(ny,function(){atlasPerson(i,nx,ny-bob,430,n[0],'#fff',ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
- [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.68,'🚪 انجمن'],[.50,.72,'🚪 درمانگاه'],[.32,.66,'🚪 افسونگر'],[.68,.66,'🚪 معبد آتش'],[.22,.80,'🚪 اصطبل'],[.78,.80,'🚪 بازار'],[.62,.82,'🚪 تالار نبرد'],[.38,.28,'🚪 نگهبانی'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
+ [[.50,.34,'⬆ دروازه شمالی'],[.17,.59,'🚪 مسافرخانه'],[.32,.70,'🚪 آهنگری'],[.71,.46,'🚪 کیمیاگری'],[.85,.52,'🚪 انجمن'],[.73,.66,'🚪 درمانگاه'],[.38,.37,'🚪 افسونگر'],[.24,.45,'🚪 معبد آتش'],[.12,.75,'🚪 اصطبل'],[.57,.78,'🚪 بازار'],[.33,.85,'🚪 تالار نبرد'],[.44,.33,'🚪 نگهبانی'],[.80,.86,'⬇ آبادی‌ها']].forEach(function(d){
   ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+150,r=58+Math.sin(t/380)*8;
    ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
    ctx.strokeStyle='rgba(139,92,246,.75)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+44,(r+44)*.34,0,0,7);ctx.stroke();
@@ -8558,7 +8546,7 @@ function draw(t){
  window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
- var ah=inRoom?460:540; /* full-body avatar, never shadow-only */
+ var ah=inRoom?460:470; /* full-body avatar, never shadow-only */
  var _spec=(prog().spec||prog().specialization||'gunner_2');
  if(A._specId!==_spec){A._specId=_spec;A.avatar=img('./assets/redesign/sprites/'+_spec+'.webp','high');}
  if(speed>.04&&ok(A.walkSheet)){ /* designed 8-frame walk cycle */
@@ -8588,8 +8576,8 @@ window.__etrRpgV4172={world:[WW,WH],areaRatio:(WW*WH)/(1700*1250),districts:DIST
 var mm=document.createElement('canvas');mm.id='etr-rpg-minimap';mm.width=184;mm.height=148;document.body.appendChild(mm);
 var banner=document.createElement('div');banner.id='etr-rpg-banner';document.body.appendChild(banner);
 var nodes=[['herb1','herbs',.30,.50,2,'🌿 +۲ گیاه خاکستر'],['herb2','herbs',.58,.46,2,'🌿 +۲ گیاه خاکستر'],['ore1','ore',.42,.78,2,'⛏ +۲ سنگ معدن'],['mat1','materials',.74,.76,3,'🪵 +۳ مواد جنگل']];
-var doors=[[.50,.30],[.18,.36],[.82,.36],[.15,.60],[.85,.62],[.50,.90]];
-var npcs=[[.82,.42],[.18,.42],[.15,.68],[.85,.68],[.50,.72],[.32,.66],[.68,.66],[.22,.80],[.50,.36],[.78,.80]];
+var doors=[[.50,.34],[.17,.59],[.32,.70],[.71,.46],[.85,.52],[.57,.78],[.80,.86]];
+var npcs=[[.32,.70],[.17,.59],[.71,.46],[.85,.52],[.73,.66],[.38,.37],[.24,.45],[.12,.75],[.44,.33],[.57,.78]];
 var lastArea='__init',bannerUntil=0;
 function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
 function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
@@ -8628,13 +8616,13 @@ function drawMinimap(p){
    g.strokeRect(10+d[1]*164,24+d[2]*112,(d[3]-d[1])*164,(d[4]-d[2])*112);});
   /* stone roads + central plaza, matching the live city layout */
   g.fillStyle='rgba(120,104,110,.85)';
-  g.fillRect(X(.5)-7,24,14,112);g.fillRect(10,Y(.60)-6,164,12);
-  g.beginPath();g.ellipse(X(.5),Y(.60),30,19,0,0,7);g.fill();
+  g.fillRect(X(.5)-7,24,14,112);g.fillRect(10,Y(.55)-6,164,12);
+  g.beginPath();g.ellipse(X(.5),Y(.55),30,19,0,0,7);g.fill();
   /* building blocks at door positions */
   doors.forEach(function(d){g.fillStyle='#4a3566';g.fillRect(X(d[0])-11,Y(d[1])-8,22,16);
    g.strokeStyle='rgba(212,175,55,.8)';g.lineWidth=1;g.strokeRect(X(d[0])-11,Y(d[1])-8,22,16);});
   npcs.forEach(function(n){dot(n[0],n[1],'#a78bfa',3);});
-  dot(.5,.60,'#7dd3fc',5); /* fountain */
+  dot(.5,.55,'#7dd3fc',5); /* fountain */
   g.fillStyle='#ffe9a8';g.font='bold 10px Tahoma';g.textAlign='center';
   g.fillText('دروازه',X(.5),Y(.30)-12);
  }else if(p.inside&&!region){
@@ -8695,7 +8683,7 @@ setInterval(function(){
     pr.gatherNodes[n[0]]=now;pr[n[1]]=(pr[n[1]]||0)+n[4];pr.xp=(pr.xp||0)+12;changed=true;toast(n[5]+' · +۱۲ تجربه');
    }});
  }
- if(!p.inside&&Math.abs(p.x-.5)<.09&&Math.abs(p.y-.60)<.09&&now-(pr.fountainTickAt||0)>4000){
+ if(!p.inside&&Math.abs(p.x-.5)<.09&&Math.abs(p.y-.55)<.09&&now-(pr.fountainTickAt||0)>4000){
   pr.fountainTickAt=now;pr.hp=Math.min(243,(pr.hp==null?243:pr.hp)+18);pr.mana=Math.min(196,(pr.mana==null?196:pr.mana)+12);changed=true;toast('⛲ فواره مرکزی · جان و مانا پر شد');
  }
  if(changed)save(pr);
@@ -8818,7 +8806,7 @@ window.__etrRpgV4183={zones:ZONES.length,chests:CHESTS.length};
 (function(){
 var guide=document.createElement('div');guide.id='etr-rpg-guide';guide.textContent='⬆';document.body.appendChild(guide);
 var fx=document.getElementById('etr-rpg-fx');
-var DOORS=[[.50,.34,'🌲 دروازه شمالی'],[.18,.40,'🛏 مسافرخانه'],[.82,.40,'⚒ آهنگری'],[.15,.62,'⚗ کیمیاگری'],[.85,.68,'🏰 انجمن'],[.50,.72,'✚ درمانگاه'],[.32,.66,'✦ افسونگر'],[.68,.66,'🔥 معبد آتش'],[.22,.80,'🐴 اصطبل'],[.78,.80,'🛒 بازار']];
+var DOORS=[[.50,.34,'🌲 دروازه شمالی'],[.17,.59,'🛏 مسافرخانه'],[.32,.70,'⚒ آهنگری'],[.71,.46,'⚗ کیمیاگری'],[.85,.52,'🏰 انجمن'],[.73,.66,'✚ درمانگاه'],[.38,.37,'✦ افسونگر'],[.24,.45,'🔥 معبد آتش'],[.12,.75,'🐴 اصطبل'],[.57,.78,'🛒 بازار'],[.33,.85,'🏆 تالار نبرد']];
 var SPOTS=[['fish','fish',.50,.66,2,'🎣 رود ورداش · +۲ ماهی · +۱۵ تجربه'],['shrine','xp',.68,.58,40,'🔥 برکت معبد آتش · +۴۰ تجربه'],['sign','xp',.50,.44,20,'🪧 تابلوی دروازه شمالی · جنگل سوخته سطح ۱ تا ۱۰']];
 function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
 function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
@@ -8835,7 +8823,7 @@ function clean(){
   if(window.getComputedStyle(el).position==='fixed')el.style.setProperty('display','none','important');
  });
  var p=window.__etrPos;if(!p)return;
- var pr=prog(),target=!p.inside?((pr.wins||0)>=3?[.50,.34]:[.85,.68]):p.inside==='region'?[.92,.50]:[.50,.92];
+ var pr=prog(),target=!p.inside?((pr.wins||0)>=3?[.50,.34]:[.85,.52]):p.inside==='region'?[.92,.50]:[.50,.92];
  var dx=target[0]-p.x,dy=target[1]-p.y;
  guide.style.transform='translateX(-50%) rotate('+Math.round(Math.atan2(dx,-dy)*180/Math.PI)+'deg)';
  guide.style.opacity=(Math.abs(dx)<.06&&Math.abs(dy)<.06)?.25:.95;
@@ -10325,7 +10313,7 @@ var fx=document.getElementById('etr-rpg-fx');if(!fx)return;
 var last=0;
 function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
 function target(p){
- if(!p.inside){var pr=prog();return (pr.wins||0)>=3?[.50,.30,'دروازه شمالی']:[.85,.68,'تورن · تالار انجمن'];}
+ if(!p.inside){var pr=prog();return (pr.wins||0)>=3?[.50,.30,'دروازه شمالی']:[.85,.52,'تورن · تالار انجمن'];}
  if(p.inside==='region'){var z=Math.max(0,Math.min(5,Math.floor((p.x-.08)/.15)));
   return z>=5?[.82,.42,'باس منطقه ۱']:[.08+(z+1)*.15,.62,'محدوده '+(z+2)];}
  return [.50,.94,'خروج جنوبی'];
@@ -10712,10 +10700,10 @@ function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progre
 function mk(id){var el=document.getElementById(id);if(!el){el=document.createElement('div');el.id=id;document.body.appendChild(el);}return el;}
 var compass=mk('etr-rpg-compass'),target=mk('etr-rpg-target'),
     wallet=mk('etr-rpg-wallet'),status=mk('etr-rpg-status');
-var CITY=[['برام · آهنگری',.82,.42],['الا · مسافرخانه',.18,.42],['لیورا · کیمیاگری',.15,.68],
- ['تورن · انجمن',.85,.68],['نارا · درمانگاه',.50,.72],['آمون · افسونگر',.32,.66],
- ['سنا · معبد آتش',.68,.66],['میرا · اصطبل',.22,.80],['آردن · نگهبانی',.50,.34],
- ['رن · بازار بازیکنان',.78,.80],['دروازه شمالی ← جنگل سوخته',.50,.16],['فواره شهر خاکستر',.50,.52]];
+var CITY=[['برام · آهنگری',.32,.70],['الا · مسافرخانه',.17,.59],['لیورا · کیمیاگری',.71,.46],
+ ['تورن · انجمن',.85,.52],['نارا · درمانگاه',.73,.66],['آمون · افسونگر',.38,.37],
+ ['سنا · معبد آتش',.24,.45],['میرا · اصطبل',.12,.75],['آردن · نگهبانی',.44,.33],
+ ['رن · بازار بازیکنان',.57,.78],['دروازه شمالی ← جنگل سوخته',.50,.34],['فواره شهر خاکستر',.50,.55]];
 var REGION=[['گرگ وحشی',.24,.58],['مرد مرده',.48,.66],['جادوگر مرده',.66,.58],
  ['سیاه‌چال بیشه خارزار',.16,.48],['برج باستانی',.50,.44],['باس منطقه',.82,.40],
  ['برگشت به شهر خاکستر',.50,.88]];
