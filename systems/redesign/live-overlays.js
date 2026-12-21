@@ -10704,3 +10704,152 @@ function tick(){
 setInterval(tick,200);tick();
 window.__etrVideoGuide={buildings:BUILDINGS.length,gear:true,goldenAction:true};
 })();
+
+/* Eron reference-video timeline, seconds 15-37 + 92-104 pattern:
+   furnished partitioned interior with a wooden name sign on top, named
+   sections left/right, NPC counter at the back, golden context pill near
+   the counter, then a graphical service panel (header art, NPC line,
+   currency row, priced service rows, gold exit button). Guild interior
+   rows follow the registration/quest-board seconds. Original ETRANOM
+   ash-purple/gold implementation; no copied art, text or layout assets.
+   Entry/exit stays walk-only; the bag still holds items only. */
+(function(){
+var IN={
+ smith:{sign:'⚒ آهنگری برام',npc:'برام',img:'./assets/redesign/ash-city/interiors/blacksmith-interior-bram.webp',left:'🗡 سلاح‌ها',right:'🛡 زره و مواد اولیه',rows:[
+  ['⚒','تعمیر و ارتقای سلاح','دوام کامل و قدرت +۱',50,'repair'],
+  ['🗡','ارتقای سطح سلاح','سطح سلاح +۱ و قدرت +۲',120,'weaponUp'],
+  ['🛡','ارتقای سطح زره','سطح زره +۱ و دفاع +۲',110,'armorUp'],
+  ['🧱','مواد اولیه ساخت','+۳ مواد ساخت به کوله',45,'materials']]},
+ inn:{sign:'🛏 مسافرخانه الا',npc:'الا',img:'./assets/redesign/ash-city/interiors/inn-interior-ella.webp',left:'🍲 غذای گرم',right:'🛏 اتاق و استراحت',rows:[
+  ['🛏','اتاق و استراحت کامل','جان و استقامت کامل',25,'rest'],
+  ['🍲','غذای مسافرخانه','+۲۰ تجربه و استقامت کامل',20,'meal'],
+  ['🧪','معجون سفر','+۱ معجون جان به کوله',40,'potion']]},
+ alchemy:{sign:'⚗ کیمیاگری لیورا',npc:'لیورا',img:'./assets/redesign/ash-city/interiors/alchemy-interior-liora.webp',left:'🧪 معجون‌ها',right:'🌿 گیاه و دیگ کیمیا',rows:[
+  ['🧪','معجون جان','+۱ معجون به کوله',40,'potion'],
+  ['🌿','گیاه دارویی','+۳ گیاه به کوله',30,'herbs'],
+  ['⚗','اکسیر مانا','+۲ معجون و مانای کامل',90,'elixir']]},
+ guild:{sign:'🏰 تالار انجمن تورن',npc:'تورن',img:'./assets/redesign/ash-city/video-style/guild-interior-topdown-toren.webp',left:'📜 تابلوی ماموریت',right:'🏆 ثبت‌نام و رتبه',rows:[
+  ['📜','ماموریت روزانه انجمن','+۳۰ طلا و +۴۰ تجربه · روزی یک بار',0,'guildQuest'],
+  ['🏆','تمرین رتبه انجمن','+۲۵ تجربه',20,'guildTrain'],
+  ['🪙','سکه انجمن','+۱ سکه انجمن به کوله',60,'guildCoin']]},
+ clinic:{sign:'✚ درمانگاه نارا',npc:'نارا',img:'./assets/redesign/ash-city/video-style/clinic-interior-topdown-nara.webp',left:'✚ درمان',right:'🌿 داروی گیاهی',rows:[
+  ['✚','درمان کامل','جان کامل',30,'heal'],
+  ['🌿','داروی آرامش','استقامت کامل و +۱۵ تجربه',20,'cure'],
+  ['🧪','معجون جان','+۱ معجون به کوله',40,'potion']]},
+ enchanter:{sign:'🔮 افسونگر آمون',npc:'آمون',img:'./assets/redesign/ash-city/video-style/enchanter-interior-topdown-amon.webp',left:'✦ افسون سلاح',right:'💎 جواهر و طلسم',rows:[
+  ['✦','افسون سلاح','افسون +۱ و قدرت +۲',60,'enchant'],
+  ['💎','جواهر خاکستر','+۱ جواهر به کوله',150,'gem'],
+  ['🔮','طلسم تمرکز','+۳۰ تجربه',35,'focus']]},
+ shrine:{sign:'🔥 معبد آتش سنا',npc:'سنا',img:'./assets/redesign/ash-city/video-style/shrine-interior-topdown-sena.webp',left:'🔥 آتش مقدس',right:'🕯 نذر و برکت',rows:[
+  ['🔥','برکت شعله','برکت +۱ و قدرت +۱',35,'blessing'],
+  ['🕯','نذر آتش','+۳۰ تجربه',25,'offering'],
+  ['✚','آرامش معبد','جان و استقامت کامل',20,'rest']]},
+ stable:{sign:'🐴 اصطبل میرا',npc:'میرا',img:'./assets/redesign/ash-city/video-style/stable-interior-topdown-mira.webp',left:'🐴 مرکب‌ها',right:'🌾 خوراک و تیمار',rows:[
+  ['🐴','آماده‌سازی مرکب','مرکب آماده سفر می‌شود',80,'mount'],
+  ['🌾','خوراک و تیمار','استقامت کامل و +۲۰ تجربه',20,'feed'],
+  ['🧱','تجهیزات سفر','+۲ مواد ساخت',35,'materials2']]},
+ guard:{sign:'🛡 نگهبانی آردن',npc:'آردن',img:'./assets/redesign/ash-city/video-style/guardhouse-interior-topdown-arden.webp',left:'⚔ میدان تمرین',right:'📋 گزارش نگهبانی',rows:[
+  ['📋','گزارش نگهبانی روزانه','+۳۵ طلا و +۲۰ تجربه · روزی یک بار',0,'report'],
+  ['⚔','تمرین رزمی','قدرت +۱',50,'train'],
+  ['🛡','تعمیر سپر و زره','دفاع +۱',45,'shield']]},
+ market:{sign:'🏪 بازار بازیکنان رن',npc:'رن',img:'./assets/redesign/ash-city/video-style/market-interior-topdown-ren.webp',left:'🛒 غرفه خرید',right:'💰 غرفه فروش',rows:[
+  ['💰','فروش معجون','یک معجون می‌فروشی و +۴۵ طلا می‌گیری',0,'sellPotion'],
+  ['🧪','خرید معجون','+۱ معجون به کوله',40,'potion'],
+  ['🧱','مواد ساخت','+۳ مواد ساخت به کوله',45,'materials']]},
+ pvp:{sign:'⚔ تالار نبرد',npc:'داور تالار',img:'./assets/redesign/ash-city/video-style/pvp-interior-topdown.webp',left:'🏆 صف دوئل',right:'📊 رتبه فصل',rows:[
+  ['🏆','دوئل روزانه رتبه‌ای','قدرت ۳۰ لازم است · +۸۰ طلا و رتبه +۲۵',0,'duel'],
+  ['⚔','تمرین آرنا','قدرت +۱ و +۲۰ تجربه',50,'arenaTrain']]}
+};
+var EFFECTS={
+ repair:function(p){p.repairs=(p.repairs||0)+1;p.power=(p.power||0)+1;return 'سلاحت تعمیر و ارتقا یافت · قدرت +۱';},
+ weaponUp:function(p){p.weaponLevel=(p.weaponLevel||0)+1;p.power=(p.power||0)+2;return 'سطح سلاح '+p.weaponLevel+' شد · قدرت +۲';},
+ armorUp:function(p){p.armorLevel=(p.armorLevel||0)+1;p.defense=(p.defense||0)+2;return 'سطح زره '+p.armorLevel+' شد · دفاع +۲';},
+ materials:function(p){p.materials=(p.materials||0)+3;return '+۳ مواد ساخت به کوله آمد';},
+ materials2:function(p){p.materials=(p.materials||0)+2;return '+۲ مواد ساخت به کوله آمد';},
+ rest:function(p){p.hp=243;p.staminaFull=1;return 'جان و استقامت کامل شد';},
+ meal:function(p){p.xp=(p.xp||0)+20;p.staminaFull=1;return 'غذا خوردی · +۲۰ تجربه و استقامت کامل';},
+ potion:function(p){p.potions=(p.potions||0)+1;return '+۱ معجون جان به کوله آمد';},
+ herbs:function(p){p.herbs=(p.herbs||0)+3;return '+۳ گیاه دارویی به کوله آمد';},
+ elixir:function(p){p.potions=(p.potions||0)+2;p.mana=p.maxMana||60;return '+۲ معجون و مانای کامل';},
+ guildQuest:function(p){p.gold=(p.gold||0)+30;p.xp=(p.xp||0)+40;p.quests=(p.quests||0)+1;return 'ماموریت انجمن کامل شد · +۳۰ طلا و +۴۰ تجربه';},
+ guildTrain:function(p){p.xp=(p.xp||0)+25;return 'تمرین انجمن · +۲۵ تجربه';},
+ guildCoin:function(p){p.guildCoins=(p.guildCoins||0)+1;return '+۱ سکه انجمن به کوله آمد';},
+ heal:function(p){p.hp=243;return 'درمان کامل شد · جونت پر شد';},
+ cure:function(p){p.staminaFull=1;p.xp=(p.xp||0)+15;return 'استقامت کامل و +۱۵ تجربه';},
+ enchant:function(p){p.enchant=(p.enchant||0)+1;p.power=(p.power||0)+2;return 'سلاحت افسون شد · قدرت +۲';},
+ gem:function(p){p.gems=(p.gems||0)+1;return '+۱ جواهر خاکستر به کوله آمد';},
+ focus:function(p){p.xp=(p.xp||0)+30;return 'طلسم تمرکز · +۳۰ تجربه';},
+ blessing:function(p){p.blessing=(p.blessing||0)+1;p.power=(p.power||0)+1;return 'برکت شعله گرفتی · قدرت +۱';},
+ offering:function(p){p.xp=(p.xp||0)+30;return 'نذرت پذیرفته شد · +۳۰ تجربه';},
+ mount:function(p){p.mount=1;p.staminaFull=1;return 'مرکبت آماده سفر شد';},
+ feed:function(p){p.staminaFull=1;p.xp=(p.xp||0)+20;return 'مرکب تیمار شد · استقامت کامل و +۲۰ تجربه';},
+ report:function(p){p.gold=(p.gold||0)+35;p.xp=(p.xp||0)+20;p.reports=(p.reports||0)+1;return 'گزارش نگهبانی ثبت شد · +۳۵ طلا و +۲۰ تجربه';},
+ train:function(p){p.power=(p.power||0)+1;return 'تمرین رزمی · قدرت +۱';},
+ shield:function(p){p.defense=(p.defense||0)+1;return 'سپر و زره تعمیر شد · دفاع +۱';},
+ sellPotion:function(p){if((p.potions||0)<1)return null;p.potions-=1;p.gold=(p.gold||0)+45;return 'معجونت فروخته شد · +۴۵ طلا';},
+ duel:function(p){if((p.power||0)<30)return null;p.gold=(p.gold||0)+80;p.xp=(p.xp||0)+40;p.pvpRating=(p.pvpRating||1000)+25;return 'دوئل روزانه را بردی · +۸۰ طلا و رتبه +۲۵';},
+ arenaTrain:function(p){p.power=(p.power||0)+1;p.xp=(p.xp||0)+20;return 'تمرین آرنا · قدرت +۱ و +۲۰ تجربه';}
+};
+var DAILY={guildQuest:1,report:1,duel:1};
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+var sign=document.createElement('div');sign.id='etr-video-sign';document.body.appendChild(sign);
+var secL=document.createElement('div');secL.className='etr-video-section left';document.body.appendChild(secL);
+var secR=document.createElement('div');secR.className='etr-video-section right';document.body.appendChild(secR);
+var exitHint=document.createElement('div');exitHint.id='etr-video-exit';exitHint.textContent='🚪 خروج · به جنوب راه برو';document.body.appendChild(exitHint);
+var counter=document.createElement('button');counter.id='etr-video-counter';document.body.appendChild(counter);
+var panel=document.createElement('div');panel.id='etr-video-panel';panel.setAttribute('dir','rtl');document.body.appendChild(panel);
+var openFor=null;
+function show(el,d){el.style.setProperty('display',d,'important');}
+function openPanel(id){
+ var cfg=IN[id];if(!cfg)return;openFor=id;var p=prog();
+ panel.innerHTML='<div class="etr-video-panel-head" style="background-image:url('+cfg.img+')">'
+  +'<button id="etr-video-panel-x" aria-label="بستن">✕</button><h3>'+cfg.sign+'</h3></div>'
+  +'<div class="etr-video-panel-npc">'+cfg.npc+' منتظر توست؛ خدمتت را انتخاب کن.</div>'
+  +'<div class="etr-video-panel-currency"><span>🪙 طلا <b id="etr-vp-gold">'+(p.gold||0)+'</b></span>'
+  +'<span>💎 جواهر <b>'+(p.gems||0)+'</b></span><span>❤ جان <b>'+(p.hp==null?243:p.hp)+'</b></span></div>'
+  +cfg.rows.map(function(r,i){return '<button class="etr-video-row" data-row="'+i+'">'
+   +'<span class="etr-video-row-icon">'+r[0]+'</span><span class="etr-video-row-main"><b>'+r[1]+'</b><small>'+r[2]+'</small></span>'
+   +'<span class="etr-video-row-price">'+(r[3]?r[3]+' طلا':'رایگان')+'</span></button>';}).join('')
+  +'<div id="etr-video-panel-msg">پیشخوان '+cfg.npc+' · پرداخت از طلای خودت است.</div>'
+  +'<button id="etr-video-panel-exit">خروج</button>';
+ show(panel,'block');
+ document.getElementById('etr-video-panel-x').onclick=closePanel;
+ document.getElementById('etr-video-panel-exit').onclick=closePanel;
+ panel.querySelectorAll('.etr-video-row').forEach(function(b){
+  b.onclick=function(){buy(id,cfg.rows[+b.getAttribute('data-row')]);};});
+}
+function closePanel(){openFor=null;show(panel,'none');}
+function buy(id,row){
+ var p=prog(),msg=document.getElementById('etr-video-panel-msg');
+ var today=new Date().toISOString().slice(0,10);
+ p.walkClaims=p.walkClaims||{};
+ var key='panel-'+id+'-'+row[4];
+ if(DAILY[row[4]]&&p.walkClaims[key]===today){msg.textContent='این خدمت امروز انجام شده؛ فردا برگرد.';return;}
+ if((p.gold||0)<row[3]){msg.textContent='طلا کافی نیست؛ این خدمت '+row[3]+' طلاست و طلای تو '+(p.gold||0)+' است.';return;}
+ var out=EFFECTS[row[4]](p);
+ if(out===null){msg.textContent=row[4]==='duel'?'دوئل رتبه‌ای قدرت ۳۰ می‌خواهد؛ قدرت تو '+(p.power||0)+' است.':'چیزی برای فروش نداری.';return;}
+ p.gold=(p.gold||0)-row[3];
+ if(DAILY[row[4]])p.walkClaims[key]=today;
+ save(p);msg.textContent='✓ '+out+(row[3]?' · -'+row[3]+' طلا':'');
+ var g=document.getElementById('etr-vp-gold');if(g)g.textContent=p.gold||0;
+}
+counter.onclick=function(){var p=window.__etrPos;if(p&&IN[p.inside])openPanel(p.inside);};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePanel();});
+function tick(){
+ var p=window.__etrPos,inWorld=!!document.querySelector('.explore-viewport');
+ var cfg=inWorld&&p?IN[p.inside]:null;
+ if(!cfg){[sign,secL,secR,exitHint,counter].forEach(function(el){show(el,'none');});
+  if(openFor)closePanel();return;}
+ sign.textContent=cfg.sign;show(sign,'block');
+ secL.textContent=cfg.left;show(secL,'block');
+ secR.textContent=cfg.right;show(secR,'block');
+ var nearCounter=Math.abs(p.x-.50)<=.20&&p.y<=.50;
+ counter.textContent='🛎 پیشخوان '+cfg.npc;
+ show(counter,nearCounter&&!openFor?'block':'none');
+ show(exitHint,p.y>=.72&&!openFor?'block':'none');
+ if(openFor&&openFor!==p.inside)closePanel();
+}
+setInterval(tick,200);tick();
+window.__etrVideoInterior={buildings:Object.keys(IN).length,servicePanel:true,sign:true,sections:true};
+})();
