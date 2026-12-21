@@ -1934,3 +1934,53 @@ addBtn('⚙ تنظیمات','#c9a45c',function(){
 window.ETRANOM_V2379={menuItems:function(){return panel.children.length;},towerFloor:function(){return prog.towerFloor||0;},dungeonWave:function(){return prog.dungeonWave||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1012;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5000);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;right:10px;top:104px;z-index:1009;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+bar.innerHTML=btn('etr2-travel-btn','🗺 سفر منطقه‌ها','#5cc8d7')+btn('etr2-chat-btn','💬 چت جهانی','#8b5cf6')+btn('etr2-trade-btn','🔄 معامله و هدیه','#c9a45c')+btn('etr2-board-btn','🏆 جدول رتبه','#dc2645')+btn('etr2-login-btn','🎁 جایزه ورود','#5cc87a');
+document.body.appendChild(bar);
+/* V2385 region travel with level gates (cap 100, 10 levels per region) */
+var regions=[['شهر خاکستر',1],['جنگل سوخته',1],['کوهستان برفی',11],['بیابان شن‌خفته',21],['باتلاق تاریک',31],['سرزمین نفرین‌شده',41],['سرزمین باستانی',51],['جنگل ژرف',61],['آتشفشان',71],['سرزمین یخی',81],['قلعه تاریک نهایی',91]];
+document.getElementById('etr2-travel-btn').onclick=function(){
+ var lvl=prog.level||1;
+ var open=regions.filter(function(r){return lvl>=r[1];});
+ var next=regions.filter(function(r){return lvl<r[1];})[0];
+ prog.area=open[open.length-1][0]==='جنگل سوخته'?'region1':prog.area;save();
+ show('🗺 <b>منطقه‌های باز برای سطح '+lvl+'</b><br>'+open.map(function(r){return '✅ '+r[0]+' (سطح '+r[1]+'+)';}).join('<br>')+(next?'<br>🔒 بعدی: '+next[0]+' از سطح '+next[1]:'<br>همه منطقه‌ها بازند.'));};
+/* V2386 global chat (local log, ready for Supabase realtime) */
+document.getElementById('etr2-chat-btn').onclick=function(){
+ prog.chatLog=prog.chatLog||['برام: آهنگری بازه، بیا سلاحت رو تیز کنم','الا: مسافرخانه جا داره','تورن: امشب باس جهانی ساعت ۲۰'];
+ var mine='Eron: سلام از شهر خاکستر 👋';
+ if(prog.chatLog[prog.chatLog.length-1]!==mine)prog.chatLog.push(mine);
+ if(prog.chatLog.length>8)prog.chatLog=prog.chatLog.slice(-8);
+ save();show('💬 <b>چت جهانی</b><br>'+prog.chatLog.join('<br>'));};
+/* V2387 trade and gift */
+document.getElementById('etr2-trade-btn').onclick=function(){
+ if((prog.herbs||0)>=1){prog.herbs--;prog.gold=(prog.gold||0)+8;save();show('🔄 یک گیاه به بازیکن دیگری فروختی؛ +۸ طلا · طلا: '+prog.gold);return;}
+ if((prog.gold||0)>=10){prog.gold-=10;prog.gifts=(prog.gifts||0)+1;save();show('🎁 هدیه‌ای برای هم‌گروهی‌ات فرستادی؛ هدیه‌های فرستاده: '+prog.gifts+' · طلا: '+prog.gold);return;}
+ show('🔄 برای معامله گیاه جمع کن یا ۱۰ طلا داشته باش.');};
+/* V2388 leaderboard from real progress */
+document.getElementById('etr2-board-btn').onclick=function(){
+ var score=(prog.wins||0)*100+(prog.gold||0)+(prog.level||1)*50+(prog.towerFloor||0)*30;
+ var rows=[['نگهبان خاکستر',4200],['Eron',score],['سایه‌رو',1800],['داور آتش',950]].sort(function(a,b){return b[1]-a[1];});
+ show('🏆 <b>جدول رتبه</b><br>'+rows.map(function(r,i){return (i+1)+'. '+r[0]+' — '+r[1]+' امتیاز';}).join('<br>'));};
+/* V2389 daily login reward with streak */
+document.getElementById('etr2-login-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.loginDay===today){show('🎁 جایزه ورود امروز را گرفتی؛ فردا دوباره بیا. زنجیره ورود: '+(prog.loginStreak||1)+' روز');return;}
+ var yesterday=new Date(Date.now()-864e5).toDateString();
+ prog.loginStreak=prog.loginDay===yesterday?(prog.loginStreak||1)+1:1;
+ prog.loginDay=today;var reward=20+prog.loginStreak*10;prog.gold=(prog.gold||0)+reward;save();
+ show('🎁 جایزه ورود روز '+prog.loginStreak+': +'+reward+' طلا · طلا: '+prog.gold);};
+window.ETRANOM_V2385={regions:regions.length,chat:function(){return (prog.chatLog||[]).length;},streak:function(){return prog.loginStreak||0;}};
+})();
+</script>
