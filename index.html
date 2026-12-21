@@ -1585,9 +1585,13 @@ if(ok(street))ctx.drawImage(street,c.width*.73,c.height*.34,c.width*.24,c.height
 if(ok(npcs))ctx.drawImage(npcs,c.width*.36,c.height*.62,c.width*.28,c.height*.22);
 ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';ctx.shadowColor='#000';ctx.shadowBlur=5;
 ctx.fillText('مسافرخانه',c.width*.165,c.height*.31);ctx.fillText('آهنگری',c.width*.835,c.height*.31);ctx.fillText('دروازه شمالی',c.width*.5,c.height*.24);ctx.fillText('کیمیاگری',c.width*.15,c.height*.57);ctx.fillText('خیابان ساختمان‌ها',c.width*.85,c.height*.57);ctx.shadowBlur=0;
-if(keys['ArrowLeft']||keys['a'])tx-=.008;if(keys['ArrowRight']||keys['d'])tx+=.008;if(keys['ArrowUp']||keys['w'])ty-=.008;if(keys['ArrowDown']||keys['s'])ty+=.008;tx=Math.max(.12,Math.min(.88,tx));ty=Math.max(.30,Math.min(.86,ty));px+=(tx-px)*.08;py+=(ty-py)*.08;var ax=c.width*px,ay=c.height*py;
+if(keys['ArrowLeft']||keys['a'])tx-=.008;if(keys['ArrowRight']||keys['d'])tx+=.008;if(keys['ArrowUp']||keys['w'])ty-=.008;if(keys['ArrowDown']||keys['s'])ty+=.008;tx=Math.max(.12,Math.min(.88,tx));ty=Math.max(.30,Math.min(.86,ty));px+=(tx-px)*.08;py+=(ty-py)*.08;
+var solids=[[.03,.05,.30,.29],[.70,.05,.97,.29],[.38,.02,.62,.22],[.03,.34,.27,.55],[.73,.34,.97,.55]];
+solids.forEach(function(s){if(px>s[0]&&px<s[2]&&py>s[1]&&py<s[3]){py=s[3]+.01;ty=py;}});var ax=c.width*px,ay=c.height*py;
 ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(ax,ay,42,12,0,0,7);ctx.fill();
 if(ok(avatar)){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;var bob=Math.sin(Date.now()/280)*4;ctx.drawImage(avatar,ax-60,ay-172+bob,120,172);ctx.shadowBlur=0;}
-ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('Eron · سطح ۱',ax,ay+22);ctx.font='bold 11px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText('برام · الا · لیورا · تورن · نارا · آمون · سنا · میرا · آردن · رن',c.width/2,c.height*.88);ctx.fillStyle='#ffe9a8';ctx.fillText('شهر خاکستر · فواره مرکزی',c.width/2,c.height*.93);ctx.shadowBlur=0;
+ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('Eron · سطح ۱',ax,ay+22);ctx.font='bold 11px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText('برام · الا · لیورا · تورن · نارا · آمون · سنا · میرا · آردن · رن',c.width/2,c.height*.88);ctx.fillStyle='#ffe9a8';ctx.fillText('شهر خاکستر · فواره مرکزی',c.width/2,c.height*.93);
+var near=py<.36?(px<.35?'مسافرخانه الا':px>.65?'آهنگری برام':'دروازه شمالی'):py<.62?(px<.3?'کیمیاگری لیورا':px>.7?'خیابان ساختمان‌ها':'فواره مرکزی'):'NPCهای شهر';
+ctx.fillStyle='rgba(20,14,34,.85)';ctx.fillRect(c.width/2-110,c.height*.84,220,26);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('نزدیک: '+near,c.width/2,c.height*.84+18);ctx.shadowBlur=0;
 requestAnimationFrame(draw);}draw();})();
 </script>
