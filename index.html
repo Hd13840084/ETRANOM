@@ -3229,3 +3229,61 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V2851={actions:A.length,state:st};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var REGIONS=[["جنگل سوخته", "./assets/redesign/region-one/six-zones-map.webp"], ["کوهستان برفی", "./assets/redesign/regions-two-ten/regions-two-three-four.webp"], ["بیابان شن‌خفته", "./assets/redesign/regions-two-ten/regions-two-three-four.webp"], ["باتلاق تاریک", "./assets/redesign/regions-two-ten/regions-two-three-four.webp"], ["سرزمین نفرین‌شده", "./assets/redesign/regions-two-ten/regions-five-six-seven.webp"], ["سرزمین باستانی", "./assets/redesign/regions-two-ten/regions-five-six-seven.webp"], ["جنگل ژرف", "./assets/redesign/regions-two-ten/regions-five-six-seven.webp"], ["آتشفشان", "./assets/redesign/regions-two-ten/regions-eight-nine-ten.webp"], ["سرزمین یخی", "./assets/redesign/regions-two-ten/regions-eight-nine-ten.webp"], ["قلعه تاریک نهایی", "./assets/redesign/regions-two-ten/regions-eight-nine-ten.webp"]];
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1045;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+function setBg(src){var v=document.querySelector('.explore-viewport');if(v){v.style.backgroundImage="url('"+src+"')";v.style.backgroundSize='cover';v.style.backgroundPosition='center';}}
+var toggle=document.createElement('button');toggle.textContent='🗺 سفر منطقه‌ها';
+toggle.style.cssText='position:fixed;right:10px;top:268px;z-index:1044;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:318px;z-index:1044;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';panel.appendChild(b);return b;}
+function state(){return 'منطقه '+(prog.travelRegion||0)+' · محدوده '+(prog.travelZone||1)+' · سطح '+(prog.level||1)+' · طلا '+(prog.gold||0)+' · جان '+(prog.hp==null?243:prog.hp);}
+REGIONS.forEach(function(r,i){
+  var region=i+1;
+  btn('🗺 منطقه '+region+': '+r[0]+' (سطح '+((region-1)*10+1)+' تا '+(region*10)+')').onclick=function(){
+    var lvl=prog.level||1;
+    if(lvl<(region-1)*10+1){show('🔒 منطقه '+region+' از سطح '+((region-1)*10+1)+' باز می‌شود. سطح تو '+lvl+' است.');return;}
+    prog.travelRegion=region;prog.travelZone=1;setBg(r[1]);save();
+    show('🗺 وارد منطقه '+region+' شدی: <b>'+r[0]+'</b><br>محدوده ۱ از ۶ · برای نبرد دکمه محدوده‌ها را بزن<br>'+state());
+  };
+});
+for(var z=1;z<=6;z++){(function(zone){
+  btn(zone===6?'👑 باس نهایی محدوده ۶':zone===5?'⚔ مینی‌باس محدوده ۵':'⚔ نبرد محدوده '+zone).onclick=function(){
+    var region=prog.travelRegion||0;
+    if(!region){show('🗺 اول یک منطقه انتخاب کن.');return;}
+    prog.travelZone=zone;
+    var base=(region-1)*10, elvl=zone<=4?base+zone*2:base+zone+4;
+    var kind=zone===6?'boss':zone===5?'mini':'normal';
+    var mult=kind==='boss'?6:kind==='mini'?3:1;
+    var ehp=Math.round((120+elvl*45)*mult), eatk=Math.round((8+elvl*2.2)*(kind==='boss'?1.8:kind==='mini'?1.4:1));
+    var atk=20+(prog.level||1)*3+(prog.power||0)+(prog.weaponLevel||0)*5;
+    var turns=Math.max(1,Math.ceil(ehp/atk)), dmg=Math.max(0,(turns-1)*Math.max(1,eatk-((prog.defense||0)+5)));
+    prog.hp=(prog.hp==null?243:prog.hp)-dmg;
+    var name=kind==='boss'?'باس نهایی '+REGIONS[region-1][0]:kind==='mini'?'مینی‌باس محدوده ۵':'هیولای محدوده '+zone;
+    if(prog.hp<=0){prog.hp=60;prog.xp=Math.max(0,(prog.xp||0)-Math.round(((prog.level||1)*200)*.03));prog.gold=Math.max(0,(prog.gold||0)-Math.round((prog.gold||0)*.01));save();
+      show('💀 <b>'+name+'</b> (سطح '+elvl+' · جان '+ehp+') تو را شکست داد.<br>جریمه مرگ: ۳٪ تجربه و ۱٪ طلا، بدون افت سطح. در شهر خاکستر بیدار شدی.');setBg('./assets/redesign/live/live-ash-city.webp');prog.travelRegion=0;save();return;}
+    var xp=Math.round(elvl*14*mult), gold=Math.round(elvl*9*mult);
+    prog.xp=(prog.xp||0)+xp;prog.gold=(prog.gold||0)+gold;prog.wins=(prog.wins||0)+1;
+    if(kind!=='normal')prog.bossKills=(prog.bossKills||0)+1;
+    prog.materials=(prog.materials||0)+(kind==='boss'?3:kind==='mini'?2:1);
+    var lvlUp='';
+    while(prog.xp>=(prog.level||1)*200 && (prog.level||1)<100){prog.xp-=(prog.level||1)*200;prog.level=(prog.level||1)+1;prog.hp=243;lvlUp='<br>🎉 سطحت شد '+prog.level;}
+    save();
+    show('⚔ <b>'+name+'</b> سطح '+elvl+' · جان '+ehp+'<br>در '+turns+' نوبت پیروز شدی · آسیب خوردی '+dmg+'<br>+'+xp+' تجربه · +'+gold+' طلا · مواد +'+(kind==='boss'?3:kind==='mini'?2:1)+lvlUp+'<br>'+state());
+  };
+})(z);}
+btn('🏰 برگشت به شهر خاکستر').onclick=function(){prog.travelRegion=0;setBg('./assets/redesign/live/live-ash-city.webp');save();show('🏰 به شهر خاکستر برگشتی.<br>'+state());};
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';show('🗺 سفر منطقه‌ها<br>'+state());};
+window.ETRANOM_V2891={state:state,region:function(){return prog.travelRegion||0;}};
+})();
+</script>
