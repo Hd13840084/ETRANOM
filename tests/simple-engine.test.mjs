@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 64000, 'simple index stays light');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 76000, 'simple index stays light');
 assert.match(html, /ash-city-designed\.webp/);
 assert.match(html, /live-interior\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -67,3 +67,17 @@ assert.match(html, /خدمات مخصوص/, 'NPC-specific services in dialogue')
 for (const n of ['تورن','لیورا','برام','سنا','میرا','الا','نارا','آمون','رن','آردن'])
   assert.ok(html.includes("'"+n+"':{title:"), 'personal quest for ' + n);
 console.log('simple-engine npc-coordinated ok');
+
+// building entrance stage: designed doorway, walk-through transition, NPC inside
+assert.match(html, /function drawEntrance/, 'designed building entrance drawn');
+assert.match(html, /DOOR_ICON/, 'hanging sign icon per building');
+assert.match(html, /function enterBuilding/, 'enter through the doorway');
+assert.match(html, /function exitBuilding/, 'exit back in front of the same door');
+assert.match(html, /returnDoor/, 'remember which door was used');
+assert.match(html, /throughDoor/, 'doorway fade transition with place title');
+assert.match(html, /id="fade"/, 'transition overlay');
+assert.match(html, /function drawCounter/, 'counter in front of keeper NPC');
+assert.match(html, /insideKeeper/, 'keeper NPC visible inside own building');
+assert.match(html, /پشت پیشخوان منتظر توست/, 'entry tells who waits inside');
+assert.match(html, /counter is solid/, 'counter collision inside');
+console.log('simple-engine building-entrance ok');

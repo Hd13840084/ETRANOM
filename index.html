@@ -90,6 +90,11 @@
 .bsocial{display:flex;justify-content:space-between;gap:12px;margin-top:14px}.bsocial button{flex:1}
 .loot{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff22;padding:11px 2px}
 @media(max-width:480px){.foe .pic{height:96px}.bhead h1{font-size:24px}}
+/* building entrance transition: fade through the doorway, title of the place */
+#fade{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 55%,#3a2400,#0a0418 72%);opacity:0;pointer-events:none;transition:opacity .38s ease;display:grid;place-items:center;text-align:center}
+#fade.on{opacity:1;pointer-events:auto}
+#fade b{display:block;font-size:30px;color:#ffd76a;text-shadow:0 0 26px #ffb52e88}
+#fade small{color:#cbb8ff;font-size:15px}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div class="hud" id="stat"><img class="face" src="assets/redesign/sprites/warrior_2.webp" alt="Eron"><div>
@@ -108,6 +113,7 @@
 <button class="hud pill" id="act" onclick="action()">✋ تعامل</button>
 <div id="veil" onclick="hide()"></div>
 <div id="panel"></div><div id="battle"></div>
+<div id="fade"><div><b id="fadeT"></b><small id="fadeS"></small></div></div>
 <script>
 // ETRANOM living simple engine: one canvas, painted plates, world camera, wandering NPCs.
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
@@ -125,7 +131,8 @@ let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160
 S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
 const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'}};
-let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0;
+let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
+const insideKeeper={x:896,y:560,dir:-1,phase:2,moving:false,h:150};
 const hero={x:1024,y:960,tx:null,ty:null,dir:1,phase:0,moving:false,h:134};
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0};
 const doors=[
@@ -214,6 +221,7 @@ function blocked(nx,ny){
   if(dx*dx+dy*dy<1)return true;
   for(const r of solids)if(nx>r[0]&&nx<r[0]+r[2]&&ny>r[1]&&ny<r[1]+r[3])return true;
  }
+ if(scene==='inside'&&nx>590&&nx<1202&&ny>650&&ny<800)return true; // counter is solid
  const w=WORLD[scene];return nx<50||ny<70||nx>w.w-50||ny>w.h-40;
 }
 function move(e,dx,dy){ // axis-separated sliding collision
@@ -251,13 +259,83 @@ function sign(t,cx,cy,alpha){x.save();x.globalAlpha=alpha;x.font='800 26px Tahom
  x.beginPath();x.roundRect(cx-w/2,cy-24,w,46,12);x.fill();x.stroke();
  x.fillStyle='#ffe9a8';x.textAlign='center';x.fillText(t,cx,cy+9);x.restore()}
 function ring(cx,cy,r,col){x.strokeStyle=col;x.lineWidth=5;x.beginPath();x.ellipse(cx,cy,r,r*.42,0,0,7);x.stroke()}
+// Designed building entrance: stone arch, wooden double door that opens as the
+// hero approaches, warm light spill, steps, lanterns and a hanging sign.
+// Entering shows the building's own NPC behind the counter inside.
+const DOOR_ICON={'معبد آتش سنا':'🔥','کیمیاگری لیورا':'🧪','مسافرخانه الا':'🛏','انجمن تورن':'⚜','آهنگری برام':'⚒','درمانگاه نارا':'🌿','بازار رن':'🪙','تالار نبرد':'⚔','افسونگر آمون':'🔮','اصطبل میرا':'🐴','نگهبانی آردن':'🛡'};
+function drawEntrance(d){
+ const dist=Math.hypot(hero.x-d.x,hero.y-d.y),open=Math.max(0,Math.min(1,(210-dist)/150));
+ const big=d.forest?1.55:1,w=118*big,h=168*big,cx=d.x,base=d.y+16;
+ // light spill on the steps when the door opens
+ const g=x.createRadialGradient(cx,base,6,cx,base,150*big);
+ g.addColorStop(0,'rgba(255,196,92,'+(.18+open*.5)+')');g.addColorStop(1,'rgba(255,196,92,0)');
+ x.fillStyle=g;x.beginPath();x.ellipse(cx,base+16,150*big,52*big,0,0,7);x.fill();
+ // stone steps
+ for(let i=0;i<3;i++){x.fillStyle=['#4a3a63','#5a4878','#6b578c'][i];
+  x.beginPath();x.roundRect(cx-w*.72+i*10,base+i*13,(w*.72-i*10)*2,15,6);x.fill();
+  x.strokeStyle='rgba(255,215,106,.35)';x.lineWidth=1.6;x.stroke()}
+ // arch frame
+ x.fillStyle='#3d2c57';x.strokeStyle='#c9a227';x.lineWidth=3.4;
+ x.beginPath();x.moveTo(cx-w/2-16,base);x.lineTo(cx-w/2-16,base-h+w/2);
+ x.arc(cx,base-h+w/2,w/2+16,Math.PI,0);x.lineTo(cx+w/2+16,base);x.closePath();x.fill();x.stroke();
+ // dark doorway with warm interior glow
+ const ig=x.createLinearGradient(0,base-h,0,base);
+ ig.addColorStop(0,'#2b1608');ig.addColorStop(1,'#7a4416');
+ x.fillStyle=ig;x.beginPath();x.moveTo(cx-w/2,base);x.lineTo(cx-w/2,base-h+w/2);
+ x.arc(cx,base-h+w/2,w/2,Math.PI,0);x.lineTo(cx+w/2,base);x.closePath();x.fill();
+ // wooden double doors swing open toward the hero
+ for(const s of[-1,1]){const dw=w/2*(1-open*.82);
+  x.fillStyle=s<0?'#6e4423':'#7d4f28';x.strokeStyle='#3a2400';x.lineWidth=2.4;
+  x.beginPath();x.roundRect(s<0?cx-dw:cx,base-h+w/2+8,dw,h-w/2-8,5);x.fill();x.stroke();
+  x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=2;
+  for(let i=1;i<4;i++){x.beginPath();x.moveTo(s<0?cx-dw+dw*i/4:cx+dw*i/4,base-h+w/2+14);x.lineTo(s<0?cx-dw+dw*i/4:cx+dw*i/4,base-8);x.stroke()}
+  x.fillStyle='#ffd76a';x.beginPath();x.arc(cx+s*(7+open*4),base-h*.42,5.4,0,7);x.fill()}
+ // lanterns flicker beside the entrance
+ for(const s of[-1,1]){const lx=cx+s*(w/2+34),ly=base-h*.62,fl=.75+Math.sin(tNow*9+s*3)*.2;
+  const lg=x.createRadialGradient(lx,ly,2,lx,ly,54);lg.addColorStop(0,'rgba(255,205,110,'+(.65*fl)+')');lg.addColorStop(1,'rgba(255,160,60,0)');
+  x.fillStyle=lg;x.beginPath();x.arc(lx,ly,54,0,7);x.fill();
+  x.fillStyle='#2b1748';x.strokeStyle='#ffd76a';x.lineWidth=2.4;
+  x.beginPath();x.roundRect(lx-10,ly-15,20,30,6);x.fill();x.stroke();
+  x.fillStyle='#ffdf8a';x.beginPath();x.ellipse(lx,ly,4.6,8*fl,0,0,7);x.fill()}
+ // hanging sign with the building icon above the arch
+ const ic=d.forest?'🌲':(DOOR_ICON[d.n]||'🏠');
+ x.strokeStyle='#3a2400';x.lineWidth=3;x.beginPath();x.moveTo(cx,base-h-26);x.lineTo(cx,base-h-6);x.stroke();
+ x.fillStyle='rgba(73,44,24,.96)';x.strokeStyle='#ffd76a';x.lineWidth=2.6;
+ x.beginPath();x.roundRect(cx-27,base-h-72,54,48,12);x.fill();x.stroke();
+ x.font='30px Tahoma';x.textAlign='center';x.fillText(ic,cx,base-h-37);
+ ring(cx,base+34,46,'rgba(255,215,106,'+(dist<170?.95:.38)+')');
+ sign(d.n,cx,base-h-104,dist<460?1:.6);
+}
+function drawInsideRoom(w){
+ // carpet path from the entrance door (south) to the counter
+ x.fillStyle='rgba(123,30,58,.82)';x.beginPath();
+ x.moveTo(w.w/2-95,w.h-40);x.lineTo(w.w/2-150,760);x.lineTo(w.w/2+150,760);x.lineTo(w.w/2+95,w.h-40);x.closePath();x.fill();
+ x.strokeStyle='rgba(255,215,106,.65)';x.lineWidth=4;x.stroke();
+ // entrance doorway at the south wall, light behind the hero
+ drawEntrance({n:'خروج · جنوب',x:w.w/2,y:w.h-96});
+}
+function drawCounter(w){
+ // wooden counter in front of the keeper NPC, with the building's wares
+ const cx=w.w/2,cy=690;
+ x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(cx,cy+86,300,34,0,0,7);x.fill();
+ const g=x.createLinearGradient(0,cy,0,cy+92);g.addColorStop(0,'#8a5a30');g.addColorStop(1,'#5a3a1c');
+ x.fillStyle=g;x.strokeStyle='#ffd76a';x.lineWidth=3;
+ x.beginPath();x.roundRect(cx-292,cy,584,92,14);x.fill();x.stroke();
+ x.fillStyle='#a06a38';x.beginPath();x.roundRect(cx-308,cy-18,616,30,12);x.fill();x.stroke();
+ x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2.4;
+ for(let i=1;i<7;i++){x.beginPath();x.moveTo(cx-292+584*i/7,cy+16);x.lineTo(cx-292+584*i/7,cy+84);x.stroke()}
+ const wares={'آهنگری برام':'⚔ 🛡 ⚒','کیمیاگری لیورا':'🧪 ⚗ 🌿','مسافرخانه الا':'🍞 🍵 🕯','انجمن تورن':'📜 ⚜ 🗺','درمانگاه نارا':'🌿 🧪 ✨','افسونگر آمون':'🔮 ✨ 🪄','معبد آتش سنا':'🔥 🕯 🔥','اصطبل میرا':'🐴 🌾 🪣','نگهبانی آردن':'🛡 📜 ⚔','بازار رن':'🪙 🎒 🧪','تالار نبرد':'⚔ 🏆 🛡'};
+ x.font='40px Tahoma';x.textAlign='center';
+ x.fillText(wares[insideName]||'✦ ✦ ✦',cx,cy-30);
+ sign('پیشخوان '+insideWho,cx,cy+128,.95);
+}
 let last=0;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;tNow=t/1000;
  // hero movement (joystick / tap target), diagonal-normalised
  let mx=joy.x,my=joy.y;
  if(hero.tx!==null){const dx=hero.tx-hero.x,dy=hero.ty-hero.y,d=Math.hypot(dx,dy);
   if(d<16)hero.tx=null;else{mx=dx/d;my=dy/d}}
- const ml=Math.hypot(mx,my);hero.moving=ml>.12;
+ const ml=Math.hypot(mx,my);hero.moving=ml>.12&&!transLock;
  if(hero.moving){const sp=S.mount?360:265;move(hero,mx/ml*sp*dt,my/ml*sp*dt*.84);
   if(Math.abs(mx)>.15)hero.dir=mx>0?1:-1;hero.phase+=dt*9.5;
   if(Math.random()<dt*14)parts.push({x:hero.x+(Math.random()-.5)*24,y:hero.y+2,vx:(Math.random()-.5)*22,vy:-14-Math.random()*20,l:.7,r:5+Math.random()*7});
@@ -289,11 +367,9 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   if(p.y<0){p.y=w.h;p.x=Math.random()*w.w}if(p.x>w.w)p.x=0;
   x.fillStyle='rgba(255,205,130,.55)';x.beginPath();x.arc(p.x,p.y,2.6*p.s,0,7);x.fill()}
  if(hero.tx!==null)ring(hero.tx,hero.ty,30+Math.sin(tNow*6)*6,'rgba(255,215,106,.95)');
- // signs + door rings (brighter when near)
- if(scene==='city')for(const d of doors){const dist=Math.hypot(hero.x-d.x,hero.y-d.y);
-  ring(d.x,d.y,44,'rgba(255,215,106,'+(dist<170?.95:.38)+')');
-  sign(d.n,d.x,d.y-118,dist<430?1:.55)}
- if(scene==='inside'){sign(insideName,w.w/2,150,1);sign('خروج · جنوب',w.w/2,w.h-70,1)}
+ // designed entrances: arch, opening door, steps, lanterns, hanging sign
+ if(scene==='city')for(const d of doors)drawEntrance(d);
+ if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1)}
  if(scene==='forest'){sign('جنگل سوخته · سطح ۱ تا ۱۰',w.w/2,150,1);sign('برگشت به شهر · جنوب',w.w/2,w.h-70,1)}
 
  // living objects: chimney smoke, swaying banners/grass, birds, fountain rings, candle flames
@@ -328,7 +404,8 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
  // depth-sorted bodies: whoever's feet are lower is in front
  const bodies=[];
  if(scene==='city')npcs.forEach(e=>bodies.push({e,img:IMG['npc'+e.i],name:e.n}));
- if(scene==='inside')bodies.push({e:{x:w.w/2,y:w.h*.5,dir:-1,phase:2,moving:false,h:140},img:IMG['npc'+insideNpc],name:insideWho});
+ if(scene==='inside'){insideKeeper.phase+=dt*1.6;insideKeeper.dir=Math.sin(tNow*.55)>0?1:-1;
+  bodies.push({e:insideKeeper,img:IMG['npc'+insideNpc],name:insideWho})}
  if(scene==='forest')bodies.push({e:wolf,img:IMG.npc2,name:wolf.n});
  if(scene==='city')pets.forEach(e=>bodies.push({e,pet:1}));
  bodies.push({e:hero,img:IMG.hero,name:'Eron'});
@@ -342,6 +419,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   x.quadraticCurveTo(-42,-34+Math.sin(tNow*6+e.phase)*8,-38,-52+Math.sin(tNow*6+e.phase)*10);x.stroke();
   x.fillStyle='#ffd76a';x.beginPath();x.arc(28,-27,2.4,0,7);x.fill();x.restore()}
  else sprite(b.img,b.e,b.name)});
+ if(scene==='inside')drawCounter(w); // counter stands in front of the keeper
  // quest markers float above the exact NPC who owns the quest (! new, ؟ active, ? ready)
  const marker=(e,n)=>{const m=qMarker(n),bob=Math.sin(tNow*3.2+e.x)*6;
   x.font='900 44px Tahoma';x.textAlign='center';
@@ -350,7 +428,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   x.fillStyle=m==='؟'?'#cbb8ff':'#ffd76a';x.fillText(m,e.x,e.y-e.h-26+bob)};
  if(scene==='city')npcs.forEach(e=>marker(e,e.n));
  if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
-  if(keeper)marker({x:w.w/2,y:w.h*.5,h:140},keeper)}
+  if(keeper)marker(insideKeeper,keeper)}
  x.restore();
  // soft vignette
  const vg=x.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.88);
@@ -371,7 +449,10 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   if(!near)for(const n of npcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],n};
   if(!near&&Math.hypot(hero.x-fountain.x,hero.y-(fountain.y+215))<130)near={t:'⛲ نوشیدن از فواره کریستال',fountain:1};
  }
- if(scene==='inside')near=hero.y>w.h-190?{t:'🚪 خروج',exit:1}:{t:'🛎 پیشخوان · خدمات',counter:1};
+ if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
+  near=hero.y>w.h-230?{t:'🚪 خروج از '+insideName,exit:1}
+   :Math.hypot(hero.x-insideKeeper.x,hero.y-800)<250?{t:(keeper?qMarker(keeper)+' ':'')+'🛎 گفت‌وگو با '+insideWho,counter:1}
+   :{t:'✋ تعامل'}}
  if(scene==='forest')near=hero.y>w.h-190?{t:'🏙 برگشت به شهر',back:1}
   :Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر',battle:1}:{t:'✋ تعامل'};
  document.getElementById('act').textContent=near?near.t:'✋ تعامل';
@@ -379,10 +460,25 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
 }
 requestAnimationFrame(loop);
 function go(s,x,y){scene=s;hero.x=x;hero.y=y;hero.tx=null;cam.x=x;cam.y=y}
-function action(){if(!near)return;
- if(near.d){if(near.d.forest){go('forest',960,1080);toast('جنگل سوخته');qEvent('forest')}
-  else{insideName=near.d.n;const b=BUILDINGS[near.d.n]||{};insideNpc=b.npc??1;insideWho=b.who||'';go('inside',896,1120);toast(near.d.n)}}
- else if(near.exit||near.back)go('city',1024,960);
+// Walk through the doorway: fade, place title, spawn just inside the entrance.
+function throughDoor(title,sub,fn){if(transLock)return;transLock=1;hero.tx=null;
+ const f=document.getElementById('fade');
+ document.getElementById('fadeT').textContent=title;
+ document.getElementById('fadeS').textContent=sub||'';
+ f.classList.add('on');
+ setTimeout(()=>{fn();setTimeout(()=>{f.classList.remove('on');transLock=0},260)},400)}
+function enterBuilding(d){const b=BUILDINGS[d.n]||{};returnDoor=d;
+ throughDoor(d.n,(b.who?b.who+' پشت پیشخوان منتظر توست':'')+' · شهر خاکستر',()=>{
+  insideName=d.n;insideNpc=b.npc??1;insideWho=b.who||'';
+  go('inside',896,1170);hero.dir=1;toast('وارد '+d.n+' شدی 🚪')})}
+function exitBuilding(){const d=returnDoor;
+ throughDoor('شهر خاکستر',d?'جلوی ورودی '+d.n:'فواره کریستال',()=>{
+  go('city',d?d.x:1024,d?d.y+120:960);hero.dir=1})}
+function action(){if(!near||transLock)return;
+ if(near.d){if(near.d.forest)throughDoor('جنگل سوخته','منطقه ۱ · سطح ۱ تا ۱۰',()=>{go('forest',960,1080);qEvent('forest')});
+  else enterBuilding(near.d)}
+ else if(near.exit)exitBuilding();
+ else if(near.back)throughDoor('شهر خاکستر','دروازه شمالی',()=>go('city',1024,430));
  else if(near.fountain){qEvent('fountain');S.hp=Math.min(maxHp(),S.hp+35);S.mp=Math.min(maxMp(),S.mp+20);toast('آب فواره جان و مانا را برگرداند ⛲')}
  else if(near.counter){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);keeper?npcPanel(keeper):services()}
  else if(near.n){qEvent('talk',near.n.n);npcPanel(near.n.n)}
