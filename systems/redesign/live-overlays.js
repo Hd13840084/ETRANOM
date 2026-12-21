@@ -77,7 +77,7 @@ if(e.key==='h'||e.key==='H'){try{var p=JSON.parse(localStorage.getItem('etranom_
 if(e.key==='r'||e.key==='R'){tx=.5;ty=.58;serviceMsg='🏠 برگشتی به فواره مرکزی شهر خاکستر';serviceUntil=Date.now()+3000;}});
 window.addEventListener('keyup',function(e){keys[e.key]=false;});
 window.addEventListener('keydown',function(e){if(e.key==='e'||e.key==='E'||e.key==='Escape'){window.dispatchEvent(new Event('touchend'));setTimeout(function(){window.dispatchEvent(new Event('touchend'));},60);}});
-var joy=document.createElement('div');joy.textContent='◉';joy.style.cssText='display:none;position:fixed;left:18px;bottom:86px;width:84px;height:84px;border-radius:50%;background:rgba(24,16,44,.75);border:2px solid #d4af37;color:#ffe9a8;font-size:34px;display:flex;align-items:center;justify-content:center;z-index:1001;touch-action:none;user-select:none';document.body.appendChild(joy);
+var joy=document.createElement('div');joy.id='etr-overlay-joy';joy.textContent='◉';joy.style.cssText='display:flex;position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:84px;height:84px;border-radius:50%;background:rgba(24,16,44,.75);border:2px solid #d4af37;color:#ffe9a8;font-size:34px;display:flex;align-items:center;justify-content:center;z-index:2005;touch-action:none;user-select:none';document.body.appendChild(joy);
 var joyOn=false;joy.addEventListener('touchstart',function(e){joyOn=true;e.preventDefault();},{passive:false});
 window.addEventListener('touchend',function(){joyOn=false;joy.textContent='◉';});
 joy.addEventListener('touchmove',function(e){if(!joyOn)return;var r=joy.getBoundingClientRect(),t=e.touches[0],dx=(t.clientX-(r.left+r.width/2))/r.width,dy=(t.clientY-(r.top+r.height/2))/r.height;tx=Math.max(.12,Math.min(.88,tx+dx*.03));ty=Math.max(.30,Math.min(.86,ty+dy*.03));joy.textContent=dx<-.2?'◀':dx>.2?'▶':dy<-.2?'▲':dy>.2?'▼':'◉';e.preventDefault();},{passive:false});
@@ -5677,7 +5677,7 @@ function enforce(){
  if(!inWorld)sheet.style.display='none';
  /* joystick bar: keep only joystick, bottom-left */
  var joy=document.getElementById('etr-joy');
- if(joy&&joy.parentElement){var bar=joy.parentElement;bar.id='etr-joy-bar';
+ if(joy&&joy.parentElement){var bar=joy.parentElement;bar.id='etr-joy-bar','etr-overlay-joy';
    bar.style.setProperty('left','14px','important');bar.style.setProperty('bottom','calc(18px + env(safe-area-inset-bottom,0px))','important');
    Array.prototype.forEach.call(bar.children,function(ch){if(ch!==joy)ch.style.setProperty('display','none','important');});
    if(inWorld)bar.style.setProperty('display','flex','important');}
@@ -5685,7 +5685,7 @@ function enforce(){
  Array.prototype.forEach.call(document.body.children,function(el){
    if(el===hud||el===bag||el===sheet||el===hint)return;
    if(el.tagName==='CANVAS'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
-   if(el.id==='etr-joy-bar')return;
+   if(el.id==='etr-joy-bar','etr-overlay-joy')return;
    if(el.querySelector&&el.querySelector('.explore-viewport'))return;
    if(el.querySelector&&el.querySelector('[data-act]'))return; /* battle card frame */
    var st=window.getComputedStyle(el);
@@ -5864,7 +5864,7 @@ var c=document.createElement('canvas');c.id='etr-rpg-canvas';document.body.appen
 var ctx=c.getContext('2d');
 if(ctx&&!ctx.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);return this;};}
 var vit=document.createElement('div');vit.id='etr-rpg-vitals';document.body.appendChild(vit);
-function img(src){var i=new Image();i.src=src;return i;}
+function img(src){var i=new Image();i.decoding='async';try{i.fetchPriority='high';}catch(e){}i.onerror=function(){if(!i._retried){i._retried=1;i.src=src+'?r=1';}};i.src=src;return i;}
 var A={
  ground:img('./assets/redesign/live/live-ash-city.webp'),
  inn:img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp'),
@@ -5902,12 +5902,27 @@ function lamp(x,y,t){ctx.strokeStyle='#2a2138';ctx.lineWidth=4;ctx.beginPath();c
  var g=ctx.createRadialGradient(x,y-58,2,x,y-58,46);g.addColorStop(0,'rgba(255,190,90,.85)');g.addColorStop(1,'rgba(255,190,90,0)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-58,46,0,7);ctx.fill();ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x,y-58,6,0,7);ctx.fill();}
 function building(im,x,y,w,labelText){var h=w*.72;shadow(x,y,w*.42);
- if(ok(im)){ctx.save();ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.clip();ctx.drawImage(im,x-w/2,y-h,w,h);ctx.restore();
- ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.stroke();}
+ /* painted facade first: building is visible even while its photo loads */
+ ctx.fillStyle='#4b3a52';ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.fill();
+ ctx.fillStyle='#2e2440';ctx.beginPath();ctx.moveTo(x-w/2-8,y-h+6);ctx.lineTo(x,y-h-h*.34);ctx.lineTo(x+w/2+8,y-h+6);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#ffd98a';[-.30,-.10,.12,.30].forEach(function(o){ctx.fillRect(x+o*w-13,y-h*.62,26,34);});
+ ctx.fillStyle='#241a30';ctx.fillRect(x-24,y-72,48,72);
+ ctx.strokeStyle='#d4af37';ctx.lineWidth=3;ctx.strokeRect(x-24,y-72,48,72);
+ if(ok(im)){ctx.save();ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.clip();
+ try{ctx.filter='brightness(1.32) saturate(1.12)';}catch(e){}
+ ctx.drawImage(im,x-w/2,y-h,w,h);ctx.restore();}
+ ctx.strokeStyle='rgba(212,175,55,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.stroke();
  label(labelText,x,y+20,'#ffe9a8',14);}
-function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);if(ok(im)){ctx.save();ctx.translate(x,y+bob);ctx.scale(flip?-1:1,1);ctx.drawImage(im,-h*.36,-h,h*.72,h);ctx.restore();}
- else{ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.arc(x,y-h*.82+bob,h*.16,0,7);ctx.fill();ctx.fillStyle='#2a2138';ctx.beginPath();ctx.roundRect(x-h*.20,y-h*.66+bob,h*.40,h*.66,12);ctx.fill();ctx.strokeStyle='#d4af37';ctx.lineWidth=3;ctx.stroke();}
- label(name,x,y+17,col||'#fff',12);}
+function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
+ /* painted body first: avatar/NPC visible even while photo loads (video fix) */
+ ctx.fillStyle='#e8b98a';ctx.beginPath();ctx.arc(x,y-h*.84+bob,h*.15,0,7);ctx.fill();
+ ctx.fillStyle='#5b3a8c';ctx.beginPath();ctx.roundRect(x-h*.21,y-h*.68+bob,h*.42,h*.68,14);ctx.fill();
+ ctx.strokeStyle='#d4af37';ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle='#ffd98a';ctx.fillRect(x-h*.21,y-h*.40+bob,h*.42,7);
+ if(ok(im)){ctx.save();ctx.translate(x,y+bob);ctx.scale(flip?-1:1,1);
+ try{ctx.filter='brightness(1.30) saturate(1.10)';}catch(e){}
+ ctx.drawImage(im,-h*.36,-h,h*.72,h);ctx.restore();}
+ label(name,x,y+17,col||'#fff',13);}
 /* Layered RPG map (pattern inspired by top-down RPGs, original ETRANOM art):
    flat ground detail -> Y-sorted props/people by foot -> overhead banners/glow. */
 function hash(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
@@ -6010,7 +6025,7 @@ function drawCity(t,playerEnt){
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*90,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*10;
   var bob=Math.abs(Math.sin(t/170+i))*5*walk;
-  ent(ny,function(){person(n[4],nx,ny-bob,104,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){person(n[4],nx,ny-bob,132,n[0],'#fff',0,ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
  [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.62,'🚪 انجمن و بازار'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
   ent(wy(d[1])+54,function(){var x=wx(d[0]),y=wy(d[1])+54,r=34+Math.sin(t/380)*5;
@@ -6084,21 +6099,21 @@ function drawInside(inside,t,playerEnt){
     never stretched) + readable floor, counter, props and south exit rug.
     Pattern from top-down RPG interiors; original ETRANOM ash-purple room. */
  var im=A['in_'+inside]||A[inside]||A.ground;
- ctx.fillStyle='#3d2d24';ctx.fillRect(0,0,WW,WH);
+ ctx.fillStyle='#6b4a36';ctx.fillRect(0,0,WW,WH);
  if(ok(im)){var ir=im.naturalWidth/im.naturalHeight,wr=WW/WH,dw,dh;
   if(ir>wr){dh=WH;dw=WH*ir;}else{dw=WW;dh=WW/ir;}
-  ctx.drawImage(im,(WW-dw)/2,(WH-dh)/2,dw,dh);}
- ctx.fillStyle='rgba(16,10,26,.18)';ctx.fillRect(0,0,WW,WH);
+  try{ctx.filter='brightness(1.38) saturate(1.12)';}catch(e){}ctx.drawImage(im,(WW-dw)/2,(WH-dh)/2,dw,dh);try{ctx.filter='none';}catch(e){}}
+ ctx.fillStyle='rgba(255,196,110,.10)';ctx.fillRect(0,0,WW,WH);
  /* wooden floor planks + central ash-purple carpet to the exit */
  ctx.strokeStyle='rgba(40,26,18,.35)';ctx.lineWidth=3;
  for(var fi=0;fi<14;fi++){ctx.beginPath();ctx.moveTo(0,fi*92);ctx.lineTo(WW,fi*92);ctx.stroke();}
  ctx.fillStyle='rgba(76,29,79,.82)';ctx.fillRect(WW*.43,WH*.46,WW*.14,WH*.54);
  ctx.strokeStyle='rgba(212,175,55,.8)';ctx.lineWidth=3;ctx.strokeRect(WW*.43,WH*.46,WW*.14,WH*.54);
  /* service counter north-east, where the NPC stands */
- ctx.fillStyle='#5b4230';ctx.beginPath();ctx.roundRect(WW*.58,WH*.40,WW*.34,86,12);ctx.fill();
+ ctx.fillStyle='#5b4230';ctx.beginPath();ctx.roundRect(WW*.62,WH*.42,WW*.28,62,12);ctx.fill();
  ctx.strokeStyle='#d4af37';ctx.lineWidth=4;ctx.stroke();
- ctx.fillStyle='rgba(255,233,168,.18)';ctx.fillRect(WW*.58,WH*.40,WW*.34,18);
- label('پیشخوان خدمت',WW*.75,WH*.40+58,'#ffe9a8',15);
+ ctx.fillStyle='rgba(255,233,168,.22)';ctx.fillRect(WW*.62,WH*.42,WW*.28,16);
+ label('پیشخوان خدمت',WW*.76,WH*.42+42,'#ffe9a8',15);
  /* tables, crates, barrels and warm lamps: Y-sorted with people below */
  var props=[];
  [[.20,.52],[.30,.70],[.86,.76]].forEach(function(q){props.push([wy(q[1]),function(){
@@ -6107,6 +6122,15 @@ function drawInside(inside,t,playerEnt){
   ctx.strokeStyle='#3a2a20';ctx.lineWidth=3;ctx.stroke();
   ctx.fillStyle='#c084fc';ctx.beginPath();ctx.arc(x-18,y-34,8,0,7);ctx.fill();
   ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x+20,y-30,6,0,7);ctx.fill();}]);});
+ [[.14,.44],[.34,.44]].forEach(function(q){props.push([wy(q[1]),function(){
+  var x=wx(q[0]),y=wy(q[1]);shadow(x,y,86);ctx.fillStyle='#7a4a3a';ctx.fillRect(x-82,y-34,164,34);
+  ctx.fillStyle='#8b5cf6';ctx.fillRect(x-82,y-34,104,34);ctx.fillStyle='#fff3d6';ctx.fillRect(x-78,y-30,40,24);
+  ctx.strokeStyle='#3a2a20';ctx.lineWidth=3;ctx.strokeRect(x-82,y-34,164,34);}]);});
+ [[.52,.40]].forEach(function(q){props.push([wy(q[1]),function(){
+  var x=wx(q[0]),y=wy(q[1]);shadow(x,y,70);ctx.fillStyle='#4a3524';ctx.fillRect(x-70,y-120,140,120);
+  ctx.fillStyle='#ff9a3c';ctx.beginPath();ctx.arc(x,y-34,30+Math.sin(t/220)*5,0,7);ctx.fill();
+  ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x,y-40,17,0,7);ctx.fill();
+  label('🔥 شومینه',x,y+20,'#ffd98a',13);}]);});
  [[.12,.86],[.90,.88]].forEach(function(q){props.push([wy(q[1]),function(){crate(wx(q[0]),wy(q[1]));}]);});
  [[.16,.86],[.86,.86]].forEach(function(q){props.push([wy(q[1]),function(){barrel(wx(q[0]),wy(q[1]));}]);});
  [[.14,.40],[.50,.34],[.92,.40]].forEach(function(q){props.push([wy(q[1]),function(){lamp(wx(q[0]),wy(q[1]),t);}]);});
@@ -6118,7 +6142,7 @@ function drawInside(inside,t,playerEnt){
  label((names[inside]||'داخل ساختمان')+' · جنوب خروج',WW/2,54,'#ffe9a8',18);
  var wi={smith:0,inn:1,alchemy:2,guild:3,clinic:4,enchanter:5,shrine:6,stable:7,guard:8,market:9}[inside];
  var ents=props.map(function(q){return{y:q[0],fn:q[1]};});if(playerEnt)ents.push(playerEnt);
- if(wi!=null)ents.push({y:WH*.66,fn:function(){person(npcDefs[wi][4],WW*.72,WH*.66+Math.sin(t/500)*3,150,npcDefs[wi][0],'#ffe9a8',0);}});
+ if(wi!=null)ents.push({y:WH*.66,fn:function(){person(npcDefs[wi][4],WW*.72,WH*.66+Math.sin(t/500)*3,178,npcDefs[wi][0],'#ffe9a8',0);}});
  sortDraw(ents);
 }
 function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
@@ -6138,7 +6162,7 @@ function enforce(){
  Array.prototype.forEach.call(document.body.children,function(el){
   if(el===c||el===vit)return;
   if(el.tagName==='CANVAS'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
-  if(['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-walk-toast'].indexOf(el.id)>=0)return;
+  if(['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast'].indexOf(el.id)>=0)return;
   if(el.querySelector&&el.querySelector('.explore-viewport'))return;
   if(el.querySelector&&el.querySelector('[data-act]'))return;
   var st=window.getComputedStyle(el);
@@ -6210,11 +6234,11 @@ function draw(t){
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<4;fd++){ctx.beginPath();ctx.arc(ax-18+fd*12,ay+5+Math.sin(draw._walk*2+fd)*2,3.2,0,7);ctx.fill();}}
  ctx.shadowColor='#8b5cf6';ctx.shadowBlur=22;
- person(A.avatar,ax,ay+bob,138,'Eron','#9fe8ff',0,draw._face);
+ person(A.avatar,ax,ay+bob,168,'Eron','#9fe8ff',0,draw._face);
  ctx.shadowBlur=0;
  var pr=prog(),hp=pr.hp==null?243:pr.hp;
- ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-42,ay-156,84,9);
- ctx.fillStyle='#dc2645';ctx.fillRect(ax-41,ay-155,82*Math.max(0,Math.min(1,hp/243)),7);
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-42,ay-188,84,9);
+ ctx.fillStyle='#dc2645';ctx.fillRect(ax-41,ay-187,82*Math.max(0,Math.min(1,hp/243)),7);
  }
  /* ash embers */
  ctx.fillStyle='rgba(255,170,80,.75)';
@@ -6245,7 +6269,7 @@ function cleanHud(){
  mm.style.display=inWorld?'block':'none';
  if(!inWorld){banner.style.display='none';return;}
  /* hide duplicate old fixed overlays/minimaps/menus; keep movement HUD only */
- var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner'];
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner'];
  Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
   if(keep.indexOf(el.id)>=0)return;
   if(el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
@@ -6390,10 +6414,11 @@ function draw(t){
  if(night){g.fillStyle='rgba(18,10,44,.05)';g.fillRect(0,0,r.width,r.height);
   var lg=g.createRadialGradient(cx,cy-40,10,cx,cy-40,190);lg.addColorStop(0,'rgba(255,190,90,.20)');lg.addColorStop(1,'rgba(255,190,90,0)');
   g.fillStyle=lg;g.beginPath();g.arc(cx,cy-40,190,0,7);g.fill();}
- /* ash rain weather */
+ /* ash rain weather: outdoors only, never inside a building */
+ if(!p.inside||p.inside==='region'||p.inside==='grainfield'||p.inside==='rootwood'||p.inside==='ironhollow'){
  g.strokeStyle='rgba(190,170,220,.35)';g.lineWidth=1;g.beginPath();
  for(var i=0;i<36;i++){var x=(i*97+t/6)%r.width,y=(i*61+t/3)%r.height;g.moveTo(x,y);g.lineTo(x-4,y+11);}
- g.stroke();
+ g.stroke();}
  /* footstep dust when moving */
  if(lastPos&&(Math.abs(p.x-lastPos.x)>.0015||Math.abs(p.y-lastPos.y)>.0015)&&dust.length<26)
   dust.push({x:cx+(Math.random()*36-18),y:cy+8,a:.55,r:5+Math.random()*7});
@@ -6448,7 +6473,7 @@ function clean(){
  var inWorld=!!document.querySelector('.explore-viewport');
  guide.style.display=inWorld?'block':'none';
  if(!inWorld)return;
- var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner','etr-rpg-fx','etr-rpg-objective','etr-rpg-guide'];
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner','etr-rpg-fx','etr-rpg-objective','etr-rpg-guide'];
  Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
   if(keep.indexOf(el.id)>=0||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
   if(el.querySelector&&el.querySelector('.explore-viewport'))return;
