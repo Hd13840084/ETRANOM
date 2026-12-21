@@ -7217,7 +7217,21 @@ var hint=document.createElement('div');hint.id='etr-move-hint';hint.textContent=
 var interactBtn=document.getElementById('etr-move-interact'),battleBtn=document.getElementById('etr-move-battle');
 function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
 function doubleTap(){window.dispatchEvent(new Event('touchend'));setTimeout(function(){window.dispatchEvent(new Event('touchend'));},70);}
-interactBtn.onclick=doubleTap;
+interactBtn.onclick=function(){
+ var label=interactBtn.textContent||'';
+ if(label.indexOf('سیاه‌چال')>=0||label.indexOf('برج باستانی')>=0||label.indexOf('مردم آبادی')>=0){
+   var p=prog();p.gold=p.gold||0;p.xp=p.xp||0;p.materials=typeof p.materials==='number'?p.materials:0;
+   var today=new Date().toISOString().slice(0,10);p.walkClaims=p.walkClaims||{};
+   var key=today+':'+(label.indexOf('سیاه‌چال')>=0?'dungeon':label.indexOf('برج')>=0?'tower':'settlement');
+   if(p.walkClaims[key]){sheet.innerHTML='امروز اینجا را کامل کرده‌ای؛ فردا برگرد.<br><button onclick="document.getElementById(\'etr-move-sheet\').style.display=\'none\'">✕ بستن</button>';}
+   else{p.walkClaims[key]=true;var g=label.indexOf('برج')>=0?180:label.indexOf('سیاه‌چال')>=0?140:70;
+     p.gold+=g;p.xp+=Math.round(g*.6);p.materials+=2;
+     try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}
+     sheet.innerHTML='✓ کامل شد<br>+'+g+' طلا · +'+Math.round(g*.6)+' تجربه · +۲ مواد<br>طلا: '+p.gold+'<br><button onclick="document.getElementById(\'etr-move-sheet\').style.display=\'none\'">✕ بستن</button>';}
+   sheet.style.display='block';return;
+ }
+ doubleTap();
+};
 battleBtn.onclick=function(){var b=document.getElementById('etr-battle-btn');if(b)b.click();};
 bag.onclick=function(){var p=prog();sheet.innerHTML='<h3 style="margin:0;color:#ffe9a8">🧙 Eron · سطح '+(p.level||1)+' از ۱۰۰</h3>❤ جان '+(p.hp==null?243:p.hp)+' · 🪙 طلا '+(p.gold||0)+' · ⚔ برد '+(p.wins||0)+'<br>🧪 معجون '+(p.potions||0)+' · 🌿 گیاه '+(p.herbs||0)+' · ⛏ سنگ '+(p.ore||0)+'<br><button id="etr-move-potion">🧪 خوردن معجون</button><button id="etr-move-close">✕ بستن</button>';
 sheet.style.display='block';
@@ -7230,7 +7244,16 @@ function context(pos){
  var x=pos.x,y=pos.y,inside=pos.inside;
  if(inside==='region'){
    for(var i=0;i<mons.length;i++){if(Math.abs(x-mons[i][1])<.13&&Math.abs(y-mons[i][2])<.13)return{interact:null,battle:'⚔ نبرد با '+mons[i][0]};}
-   if(y>.78)return{interact:'🏰 برگشت به شهر خاکستر',battle:null};
+   if(Math.abs(x-.82)<.13&&y<.52)return{interact:null,battle:'⚔ نبرد با باس منطقه ۱'};
+   if(Math.abs(x-.16)<.13&&y<.48)return{interact:'🏰 ورود به سیاه‌چال بیشه خارزار',battle:null};
+   if(Math.abs(x-.50)<.13&&y<.44)return{interact:'🗼 ورود به برج باستانی',battle:null};
+   if(Math.abs(x-.16)<.12&&Math.abs(y-.74)<.12)return{interact:'🎁 باز کردن صندوق جنگل سوخته',battle:null};
+   if(y>.80)return{interact:'🏰 برگشت به شهر خاکستر',battle:null};
+   return{interact:null,battle:null};
+ }
+ if(inside==='grainfield'||inside==='rootwood'||inside==='ironhollow'){
+   if(y>.80)return{interact:'🏰 برگشت به شهر خاکستر',battle:null};
+   if(Math.abs(x-.5)<.18&&Math.abs(y-.55)<.18)return{interact:'💬 گفتگو با مردم آبادی',battle:null};
    return{interact:null,battle:null};
  }
  if(inside){
@@ -7277,3 +7300,41 @@ setInterval(enforce,350);enforce();
 })();
 </script>
 
+<script>
+/* V4154-V4162 movement-first: auto walk-in gate/doors/settlements/exits; no travel button */
+(function(){
+var lastZone=null,lastFire=0,lastInside='__init';
+function zoneOf(p){
+ if(!p)return null;var x=p.x,y=p.y,inside=p.inside||null;
+ if(inside)return y>.84?'exit':null;
+ if(y<.34&&x>=.38&&x<=.62)return 'gate';
+ if(y<.34&&x<.35)return 'inn';
+ if(y<.34&&x>.65)return 'smith';
+ if(y>=.42&&y<.65&&x<.30)return 'alchemy';
+ if(y>.84)return 'settlement';
+ return null;
+}
+function fire(){
+ window.dispatchEvent(new Event('touchend'));
+ setTimeout(function(){window.dispatchEvent(new Event('touchend'));},70);
+}
+setInterval(function(){
+ if(!document.querySelector('.explore-viewport'))return;
+ var p=window.__etrPos;if(!p)return;
+ var inside=p.inside||null;
+ if(inside!==lastInside){lastInside=inside;lastZone=null;lastFire=Date.now();}
+ var z=zoneOf(p);
+ var hint=document.getElementById('etr-move-hint');
+ if(hint){
+   hint.textContent=inside==='region'?'در جنگل سوخته حرکت کن · نزدیک هیولا نبرد، جنوب برگشت به شهر'
+     :inside?'داخل ساختمان حرکت کن · نزدیک NPC تعامل، جنوب خروج'
+     :'با جوی‌استیک حرکت کن · شمال دروازه و ساختمان‌ها، جنوب آبادی‌ها';
+ }
+ if(!z){lastZone=null;return;}
+ if(z===lastZone)return;
+ if(Date.now()-lastFire<2500)return;
+ lastZone=z;lastFire=Date.now();fire();
+},220);
+window.__etrWalkZone=zoneOf;
+})();
+</script>
