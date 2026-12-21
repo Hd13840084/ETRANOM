@@ -2706,3 +2706,52 @@ window.ETRANOM_V2471={region:function(){return (prog.regionIdx||0)+1;},bossWins:
 })();
 </script>
 
+<script>
+/* ETRANOM V2481-V2490 real progress: level cap100, daily, regen, quests, achievements, companion, guild, rank, backup */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function applyXp(){prog.level=prog.level||1;prog.xp=prog.xp||0;var ups=0;
+ while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;ups++;}
+ if(prog.level>=100)prog.xp=Math.min(prog.xp,99);return ups;}
+var today=new Date().toISOString().slice(0,10),dailyGold=0;
+if(prog.lastDaily!==today){prog.lastDaily=today;prog.dailyStreak=(prog.dailyStreak||0)+1;
+ dailyGold=50+Math.min(prog.dailyStreak,7)*10;prog.gold=(prog.gold||0)+dailyGold;}
+applyXp();save();
+setInterval(function(){var ups=applyXp();
+ prog.maxHp=prog.maxHp||121;prog.hp=Math.min(prog.maxHp,(prog.hp==null?prog.maxHp:prog.hp)+2);
+ prog.maxMana=prog.maxMana||60;prog.mana=Math.min(prog.maxMana,(prog.mana==null?prog.maxMana:prog.mana)+1);
+ if(ups)save();},5000);
+var btn=document.createElement('button');btn.textContent='📈 پیشرفت';
+btn.style.cssText='position:fixed;left:12px;bottom:170px;z-index:1001;background:rgba(24,16,40,.92);color:#ffe9a8;border:1px solid #8b5cf6;border-radius:14px;padding:10px 14px;font-weight:bold';
+var box=document.createElement('div');
+box.style.cssText='position:fixed;left:12px;bottom:220px;z-index:1001;max-width:320px;background:rgba(16,11,28,.96);color:#fff;border:1px solid #8b5cf6;border-radius:14px;padding:12px;display:none;line-height:1.9;font-size:14px';
+document.body.appendChild(btn);document.body.appendChild(box);
+btn.onclick=function(){
+ var ups=applyXp();
+ prog.companionXp=(prog.companionXp||0)+10;
+ prog.companionLevel=Math.min(100,1+Math.floor(prog.companionXp/100));
+ prog.guildContrib=(prog.wins||0)*10+(prog.bossWins||0)*100+(prog.hunts||0)*2;
+ var score=(prog.level||1)*100+(prog.wins||0)*50+(prog.bossWins||0)*300+(prog.gold||0);
+ var steps=[['۱۰ هیولا شکار کن',Math.min(prog.hunts||0,10),10],['مینی‌باس',Math.min(prog.miniWins||0,1),1],
+  ['باس منطقه',Math.min(prog.bossWins||0,1),1],['طبقه ۴ برج',Math.min(prog.towerFloor||0,4),4],
+  ['سوگند خاکستر',prog.secretDone?1:0,1]];
+ var ach=[['سطح ۵',(prog.level||1)>=5],['سطح ۱۰',(prog.level||1)>=10],['۱۰۰۰ طلا',(prog.gold||0)>=1000],
+  ['۵۰ شکار',(prog.hunts||0)>=50],['باس‌کش',(prog.bossWins||0)>=1],['برج‌نورد',(prog.towerFloor||0)>=10]];
+ save();
+ box.innerHTML='📈 <b>Eron · سطح '+(prog.level||1)+'/۱۰۰</b> · XP '+(prog.xp||0)+'/۱۰۰'+(ups?' · 🎉 +'+ups+' سطح':'')+
+ '<br>❤️ '+(prog.hp||prog.maxHp||121)+'/'+(prog.maxHp||121)+' · 🔮 '+(prog.mana||60)+'/'+(prog.maxMana||60)+' · 💰 '+(prog.gold||0)+
+ (dailyGold?'<br>🎁 پاداش روزانه: +'+dailyGold+' طلا (روز '+(prog.dailyStreak||1)+')':'')+
+ '<br>📜 زنجیره ماموریت:<br>'+steps.map(function(s){return (s[1]>=s[2]?'✅':'⬜')+' '+s[0]+' '+s[1]+'/'+s[2];}).join('<br>')+
+ '<br>🏅 دستاوردها: '+ach.filter(function(a){return a[1];}).map(function(a){return a[0];}).join('، ')+
+ '<br>🐺 همراه سطح '+prog.companionLevel+' · 🏰 مشارکت انجمن '+prog.guildContrib+
+ '<br>🏆 امتیاز رتبه '+score+
+ '<br><button id="etr-backup-btn" style="margin-top:6px;border-radius:10px;padding:6px 12px">💾 پشتیبان ذخیره</button>';
+ box.style.display=box.style.display==='none'?'block':'none';
+ var bb=document.getElementById('etr-backup-btn');
+ if(bb)bb.onclick=function(){var blob=new Blob([JSON.stringify(prog,null,1)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='etranom-save.json';a.click();};
+};
+window.ETRANOM_V2481={level:function(){return prog.level||1;},applyXp:applyXp};
+})();
+</script>
