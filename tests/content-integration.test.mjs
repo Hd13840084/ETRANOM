@@ -55,3 +55,6 @@ const menuCss=fs.readFileSync('systems/redesign/live-overlays.css','utf8');
 assert.ok(menuCss.includes('Graphical menu art'),'graphical menu artwork present');
 assert.ok(menuCss.includes('ui-menus-pages.webp'),'menu uses real ETRANOM artwork');
 assert.ok(!live.includes('etr-next-quest'),'quest content not shown in bag');
+for(const id of ['equipment','worldmap','party','market','achievements','professions','mail','settings'])assert.ok(live.includes("'"+id+"'"),id+' fixed RPG menu home present');
+assert.ok(live.includes('دکمه سفر وجود ندارد'),'world map has no travel button');
+for(const id of ['equipment','worldmap','party','market','mail'])assert.ok(menuCss.includes('data-section="'+id+'"'),id+' section artwork fixed by section');

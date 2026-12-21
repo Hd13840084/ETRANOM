@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu4/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu4/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu5/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu5/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -35,7 +35,9 @@ console.log('mobile integration ok');
 // RPG menu zones: every feature has one fixed home; bag stays items only.
 assert.match(js, /MENU_ZONES/);
 assert.match(js, /ماجراجویی/);
-assert.match(js, /شخصیت و قدرت/);
+assert.match(js, /🧙 شخصیت/);
+assert.match(js, /💰 اقتصاد و حرفه‌ها/);
+assert.match(js, /📅 امروز و سیستم/);
 assert.match(js, /اجتماعی/);
 
 // RPG panel stack: one panel at a time over a backdrop, Escape closes, XP bar fixed at bottom.
