@@ -5990,6 +5990,12 @@ function drawCity(t,playerEnt){
   var nx=wx(n[2])+(leg-.5)*90,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*10;
   var bob=Math.abs(Math.sin(t/170+i))*5*walk;
   ent(ny,function(){person(n[4],nx,ny-bob,104,n[0],'#fff',0,ph>=1);});});
+ /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
+ [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.62,'🚪 انجمن و بازار'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
+  ent(wy(d[1])+54,function(){var x=wx(d[0]),y=wy(d[1])+54,r=34+Math.sin(t/380)*5;
+   ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
+   ctx.strokeStyle='rgba(139,92,246,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,r+12,(r+12)*.34,0,0,7);ctx.stroke();
+   label(d[2],x,y+34,'#ffe9a8',13);});});
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
  overheadBanners(t);
