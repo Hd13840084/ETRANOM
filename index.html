@@ -8794,3 +8794,159 @@ requestAnimationFrame(draw);
 window.__etrRpgV4891={spots:SPOTS.length};
 })();
 </script>
+
+<script>
+/* V4981-V5070 walk-only gather: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "herb-bed", 0.22, 0.62, "🌿 بستر گیاه خاکستر"], [null, "ore-cart", 0.78, 0.62, "⛏ گاری سنگ معدن"], [null, "wood-pile", 0.5, 0.85, "🪵 توده چوب ریشه"], ["region", "herb-wild", 0.35, 0.45, "🌿 گیاه وحشی جنگل"], ["region", "ore-vein", 0.62, 0.45, "⛏ رگه سنگ معدن"], ["region", "fish-pool", 0.5, 0.3, "🎣 برکه ماهی ورداش"], ["grainfield", "wheat-field", 0.35, 0.5, "🌾 مزرعه گندم"], ["rootwood", "root-grove", 0.65, 0.5, "🌲 بیشه ریشه"], ["ironhollow", "iron-vein", 0.5, 0.4, "⛏ رگه آهن"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),now2=Date.now();
+  pr.gatherAt=pr.gatherAt||{};
+  if(now2-(pr.gatherAt[s[1]]||0)<120000){toast(s[4]+' · هنوز پر نشده');return;}
+  pr.gatherAt[s[1]]=now2;
+  if(s[1].indexOf('herb')>=0||s[1].indexOf('wheat')>=0)pr.herbs=(pr.herbs||0)+2;
+  else if(s[1].indexOf('ore')>=0||s[1].indexOf('iron')>=0)pr.ore=(pr.ore||0)+2;
+  else if(s[1].indexOf('fish')>=0)pr.fish=(pr.fish||0)+2;
+  else pr.materials=(pr.materials||0)+2;
+  pr.xp=(pr.xp||0)+10;save(pr);toast(s[4]+' · جمع شد +۱۰ تجربه');
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+
+  g.strokeStyle='rgba(167,139,250,.9)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ddd6fe';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4981={spots:SPOTS.length};
+})();
+</script>
+
+<script>
+/* V5071-V5160 walk-only patrol: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "patrol-gate", 0.5, 0.16, "🛡 گشت ۱ · دروازه شمالی"], [null, "patrol-market", 0.72, 0.5, "🛡 گشت ۲ · بازار رن"], [null, "patrol-fountain", 0.5, 0.56, "🛡 گشت ۳ · فواره مرکزی"], [null, "patrol-stable", 0.84, 0.72, "🛡 گشت ۴ · اصطبل میرا"], [null, "patrol-south", 0.5, 0.88, "🛡 گشت ۵ · دروازه جنوبی"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.patrol=pr.patrol||{day:null,step:0};
+  if(pr.patrol.day!==today)pr.patrol={day:today,step:0};
+  if(i!==pr.patrol.step){toast('🛡 گشت آردن · اول برو نقطه '+(pr.patrol.step+1));return;}
+  pr.patrol.step+=1;pr.xp=(pr.xp||0)+15;pr.gold=(pr.gold||0)+10;
+  var msg=s[4]+' · +۱۰ طلا +۱۵ تجربه';
+  if(pr.patrol.step>=SPOTS.length){pr.gold+=150;pr.power=(pr.power||0)+1;msg+=' · 🌟 گشت کامل · +150 طلا قدرت +۱';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+
+  g.strokeStyle='rgba(167,139,250,.9)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ddd6fe';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5071={spots:SPOTS.length};
+})();
+</script>
+
+<script>
+/* V5161-V5250 walk-only dig: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[["region", "dig-a", 0.25, 0.35, "🏺 تپه خاک الف"], ["region", "dig-b", 0.45, 0.65, "🏺 تپه خاک ب"], ["region", "dig-c", 0.65, 0.35, "🏺 تپه خاک ج"], ["region", "dig-d", 0.85, 0.65, "🏺 تپه خاک د"], [null, "dig-city", 0.3, 0.8, "🏺 خاک باغ شهر"], ["grainfield", "dig-grain", 0.6, 0.6, "🏺 خاک کشتزار"], ["rootwood", "dig-root", 0.4, 0.6, "🏺 خاک ریشه‌چوب"], ["ironhollow", "dig-iron", 0.6, 0.6, "🏺 خاک سنگ‌آهن"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  if(pr.digDay===today){toast('🏺 گنج امروز پیدا شده');return;}
+  var h=0;for(var ci=0;ci<today.length;ci++)h=(h*31+today.charCodeAt(ci))>>>0;
+  var right=SPOTS[h%SPOTS.length][1];
+  if(s[1]!==right){pr.xp=(pr.xp||0)+5;save(pr);toast(s[4]+' · خالی بود +۵ تجربه');return;}
+  pr.digDay=today;pr.gold=(pr.gold||0)+200;pr.materials=(pr.materials||0)+5;pr.gems=(pr.gems||0)+1;pr.xp=(pr.xp||0)+50;
+  save(pr);toast('🏺 گنج پیدا شد · +200 طلا +۵ مواد +۱ جواهر');
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+
+  g.strokeStyle='rgba(167,139,250,.9)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ddd6fe';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5161={spots:SPOTS.length};
+})();
+</script>
