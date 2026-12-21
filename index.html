@@ -7628,3 +7628,71 @@ requestAnimationFrame(draw);
 window.__etrRpgV4172={world:[WW,WH],npcs:npcDefs.length};
 })();
 </script>
+
+<style id="etr-rpg-v4174-style">
+#etr-rpg-minimap{position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:1998;width:92px;height:74px;border:1px solid rgba(212,175,55,.7);border-radius:12px;background:rgba(14,10,26,.82);display:none;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+#etr-rpg-banner{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1998;display:none;background:rgba(14,10,26,.88);border:1px solid rgba(212,175,55,.75);border-radius:999px;color:#ffe9a8;padding:8px 18px;font:800 14px Tahoma,sans-serif;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+</style>
+<script>
+/* V4174-V4182 RPG world: one clean minimap, area banner, walk-over gathering, fountain heal by standing.
+   Movement-first: no travel buttons, no extra buttons; joystick + contextual action + bag only. */
+(function(){
+var mm=document.createElement('canvas');mm.id='etr-rpg-minimap';mm.width=184;mm.height=148;document.body.appendChild(mm);
+var banner=document.createElement('div');banner.id='etr-rpg-banner';document.body.appendChild(banner);
+var nodes=[['herb1','herbs',.30,.50,2,'🌿 +۲ گیاه خاکستر'],['herb2','herbs',.58,.46,2,'🌿 +۲ گیاه خاکستر'],['ore1','ore',.42,.78,2,'⛏ +۲ سنگ معدن'],['mat1','materials',.74,.76,3,'🪵 +۳ مواد جنگل']];
+var doors=[[.50,.30],[.18,.36],[.82,.36],[.15,.60],[.85,.62],[.50,.90]];
+var npcs=[[.82,.42],[.18,.42],[.15,.68],[.85,.68],[.50,.72],[.32,.66],[.68,.66],[.22,.80],[.50,.36],[.78,.80]];
+var lastArea='__init',bannerUntil=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},3000);}}
+function areaName(a){return a==='region'?'🌲 منطقه ۱ · جنگل سوخته · سطح ۱ تا ۱۰':a==='grainfield'?'🌾 آبادی کشتزار':a==='rootwood'?'🪵 آبادی ریشه‌چوب':a==='ironhollow'?'⛏ آبادی سنگ‌آهن':a?'🏠 داخل ساختمان · جنوب خروج':'🏰 شهر خاکستر';}
+function cleanHud(){
+ var inWorld=!!document.querySelector('.explore-viewport');
+ mm.style.display=inWorld?'block':'none';
+ if(!inWorld){banner.style.display='none';return;}
+ /* hide duplicate old fixed overlays/minimaps/menus; keep movement HUD only */
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner'];
+ Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
+  if(keep.indexOf(el.id)>=0)return;
+  if(el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+  if(el.querySelector&&el.querySelector('.explore-viewport'))return;
+  if(el.querySelector&&el.querySelector('[data-act]'))return;
+  var st=window.getComputedStyle(el);
+  if(st.position==='fixed')el.style.setProperty('display','none','important');
+ });
+}
+function drawMinimap(p){
+ var g=mm.getContext('2d');g.clearRect(0,0,184,148);
+ g.fillStyle=p.inside==='region'?'#14231a':'#1d1730';g.fillRect(0,0,184,148);
+ g.strokeStyle='rgba(212,175,55,.45)';g.strokeRect(4,4,176,140);
+ g.fillStyle='rgba(255,233,168,.9)';g.font='bold 13px Tahoma';g.textAlign='center';
+ g.fillText(p.inside==='region'?'جنگل سوخته':'شهر خاکستر',92,18);
+ function dot(x,y,col,r){g.fillStyle=col;g.beginPath();g.arc(10+x*164,24+y*112,r,0,7);g.fill();}
+ if(!p.inside){doors.forEach(function(d){dot(d[0],d[1],'#d4af37',4);});npcs.forEach(function(n){dot(n[0],n[1],'#a78bfa',3);});dot(.5,.60,'#7dd3fc',5);}
+ else if(p.inside==='region'){nodes.forEach(function(n){dot(n[2],n[3],'#4ade80',4);});dot(.82,.40,'#dc2645',6);dot(.16,.42,'#f59e0b',5);dot(.50,.40,'#c084fc',5);}
+ dot(p.x,p.y,'#ffffff',6);dot(p.x,p.y,'#dc2645',3);
+}
+setInterval(function(){
+ cleanHud();
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ var area=p.inside||'city';
+ if(area!==lastArea){lastArea=area;banner.textContent=areaName(p.inside);banner.style.display='block';bannerUntil=Date.now()+2600;}
+ if(Date.now()>bannerUntil)banner.style.display='none';
+ drawMinimap(p);
+ var pr=prog(),changed=false,now=Date.now();
+ if(p.inside==='region'){
+  pr.gatherNodes=pr.gatherNodes||{};
+  nodes.forEach(function(n){
+   if(Math.abs(p.x-n[2])<.055&&Math.abs(p.y-n[3])<.055&&now-(pr.gatherNodes[n[0]]||0)>120000){
+    pr.gatherNodes[n[0]]=now;pr[n[1]]=(pr[n[1]]||0)+n[4];pr.xp=(pr.xp||0)+12;changed=true;toast(n[5]+' · +۱۲ تجربه');
+   }});
+ }
+ if(!p.inside&&Math.abs(p.x-.5)<.09&&Math.abs(p.y-.60)<.09&&now-(pr.fountainTickAt||0)>4000){
+  pr.fountainTickAt=now;pr.hp=Math.min(243,(pr.hp==null?243:pr.hp)+18);pr.mana=Math.min(196,(pr.mana==null?196:pr.mana)+12);changed=true;toast('⛲ فواره مرکزی · جان و مانا پر شد');
+ }
+ if(changed)save(pr);
+},300);
+window.__etrRpgV4174={nodes:nodes.length,doors:doors.length};
+})();
+</script>
