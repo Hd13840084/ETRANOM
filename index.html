@@ -8025,3 +8025,72 @@ requestAnimationFrame(draw);
 window.__etrRpgV4231={landmarks:LAND.length,city:CITY.length,settlements:Object.keys(SETTLE).length};
 })();
 </script>
+
+<script>
+/* V4261-V4290 walk-through region gates: east portal next region (level lock),
+   west portal back, campfire rest. Movement only, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var REGIONS=['جنگل سوخته','کوهستان برفی','بیابان شن‌خفته','باتلاق تاریک','سرزمین نفرین‌شده','سرزمین باستانی','جنگل ژرف','آتشفشان','سرزمین یخی','قلعه تاریک نهایی'];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function near(p,x,y,r){return Math.abs(p.x-x)<r&&Math.abs(p.y-y)<r;}
+function once(key,fn){var now=Date.now();if(key===lastKey&&now-lastAt<7000)return;lastKey=key;lastAt=now;fn();}
+function levelOf(pr){return Math.min(100,1+Math.floor((pr.xp||0)/100));}
+function tick(){
+ var p=window.__etrPos;if(!p||p.inside!=='region'||!document.querySelector('.explore-viewport'))return;
+ var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};pr.regionNum=pr.regionNum||1;
+ if(near(p,.95,.30,.055))once('gate-next',function(){
+  if(pr.regionNum>=10){toast('🏰 قلعه تاریک نهایی آخرین منطقه است · سطح ۹۱ تا ۱۰۰');return;}
+  var need=pr.regionNum*10+1;
+  if(levelOf(pr)<need){toast('🌀 دروازه منطقه '+(pr.regionNum+1)+' · '+REGIONS[pr.regionNum]+' سطح '+need+' می‌خواهد · سطح تو '+levelOf(pr));return;}
+  pr.regionNum++;pr.regionSeen=pr.regionSeen||{};
+  var first=!pr.regionSeen[pr.regionNum];pr.regionSeen[pr.regionNum]=1;
+  var gold=first?pr.regionNum*100:0,xp=first?pr.regionNum*50:0;
+  pr.gold=(pr.gold||0)+gold;pr.xp=(pr.xp||0)+xp;save(pr);
+  toast('🌀 وارد منطقه '+pr.regionNum+' شدی · '+REGIONS[pr.regionNum-1]+' · سطح '+((pr.regionNum-1)*10+1)+' تا '+(pr.regionNum*10)+(first?' · +'+gold+' طلا +'+xp+' تجربه':''));
+ });
+ if(near(p,.05,.30,.055))once('gate-back',function(){
+  if(pr.regionNum<=1){toast('🌀 غرب جنگل سوخته راه شهر خاکستر است · جنوب برو تا برگردی');return;}
+  pr.regionNum--;save(pr);
+  toast('🌀 برگشتی به منطقه '+pr.regionNum+' · '+REGIONS[pr.regionNum-1]);
+ });
+ if(near(p,.50,.82,.06))once('campfire',function(){
+  if(pr.walkClaims.campfire===today){toast('🔥 آتش اردوگاه امروز استراحت داده');return;}
+  pr.walkClaims.campfire=today;pr.hp=243+(levelOf(pr)-1)*12;pr.staminaFull=1;save(pr);
+  toast('🔥 کنار آتش اردوگاه استراحت کردی · جان و استقامت کامل');
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||p.inside!=='region'||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d'),pr=prog(),rn=pr.regionNum||1;
+ var cx=r.width/2,cy=r.height*.56;
+ function sx(x){return cx+(x-p.x)*r.width*1.18;}
+ function sy(y){return cy+(y-p.y)*r.height*1.18;}
+ var marks=[[.95,.30,'🌀 '+(rn<10?REGIONS[rn]+' · سطح '+(rn*10+1):'قلعه تاریک نهایی')],[.05,.30,'🌀 '+(rn>1?REGIONS[rn-2]:'راه شهر خاکستر')],[.50,.82,'🔥 آتش اردوگاه']];
+ g.save();
+ marks.forEach(function(m,i){
+  var x=sx(m[0]),y=sy(m[1]);if(x<-120||x>r.width+120||y<-80||y>r.height+80)return;
+  var pulse=1+Math.sin(t/420+i*1.4)*.12;
+  g.strokeStyle='rgba(139,92,246,.95)';g.lineWidth=4;
+  g.beginPath();g.ellipse(x,y,34*pulse,58*pulse,0,0,7);g.stroke();
+  g.strokeStyle='rgba(212,175,55,.85)';g.lineWidth=2;
+  g.beginPath();g.ellipse(x,y,24*pulse,44*pulse,0,0,7);g.stroke();
+  g.font='bold 12px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#e9d5ff';
+  g.fillText(m[2],x,y+78);g.shadowBlur=0;
+ });
+ g.fillStyle='rgba(14,10,26,.78)';g.fillRect(r.width/2-130,34,260,26);
+ g.strokeStyle='rgba(212,175,55,.7)';g.strokeRect(r.width/2-130,34,260,26);
+ g.font='bold 13px Tahoma';g.textAlign='center';g.fillStyle='#ffe9a8';
+ g.fillText('منطقه '+rn+' · '+REGIONS[rn-1]+' · سطح '+((rn-1)*10+1)+' تا '+(rn*10),r.width/2,52);
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4261={regions:REGIONS.length};
+})();
+</script>
