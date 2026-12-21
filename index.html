@@ -6362,3 +6362,140 @@ item('⛏ وضعیت آبادی سنگ‌آهن',function(){show('⛏ پله ذ�
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌲 شش محدوده منطقه ۱';
+toggle.style.cssText='position:fixed;left:10px;top:3630px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var ZONES=[['🌲 جنگل سوخته · سطح ۱ تا ۲',1,0,60,40,1],['🌿 بیشه خارزار · سطح ۳ تا ۴ · قدرت ۲۵',3,25,110,80,2],['⛰ تپه‌های خاکستر · سطح ۵ تا ۶ · قدرت ۵۵',5,55,180,130,2],['🌊 رود ورداش · سطح ۷ تا ۸ · قدرت ۹۰',7,90,280,200,3],['🌾 دشت جنوبی · سطح ۹ · قدرت ۱۳۰',9,130,420,300,3],['🏚 ویرانه‌های ریشه‌پوش · سطح ۱۰ · قدرت ۱۸۰ · باس منطقه',10,180,650,450,4]];
+ZONES.forEach(function(z,i){item(z[0],function(){
+ if(prog.level<z[1]){show('سطح '+z[1]+' لازم است؛ سطح تو '+prog.level);return;}
+ if(prog.power<z[2]){show('قدرت '+z[2]+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.zoneHuntDone=prog.zoneHuntDone||{};var key=today()+':'+i;
+ if(prog.zoneHuntDone[key]){show('این محدوده امروز شکار شده.');return;}
+ prog.zoneHuntDone[key]=true;prog.gold+=z[3];prog.xp+=z[4];prog.materials+=z[5];prog.wins+=1;prog.currentZone=z[0];
+ if(i===5)prog.bossKills=(prog.bossKills||0)+1;save();
+ show('⚔ پیروزی در '+z[0]+'<br>+'+z[3]+' طلا، +'+z[4]+' تجربه، +'+z[5]+' مواد');
+});});
+item('🌲 وضعیت منطقه ۱ جنگل سوخته',function(){show('محدوده فعلی '+(prog.currentZone||'شهر خاکستر')+'<br>پیروزی '+prog.wins+'<br>باس‌کشی '+(prog.bossKills||0)+'<br>مواد '+prog.materials);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏙 پنج بخش شهر خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:3684px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var DIST=[['⛲ بخش مرکزی و فواره · درمان و تجربه',0,30,0,0,1],['🏪 بخش تجاری و بازار رن · +۹۰ طلا',90,20,1,0,0],['⚒ بخش خدمات و حرفه‌ها · گیاه و تجربه',40,50,0,2,0],['🏰 بخش اجتماعی و ماجراجویان · +۷۰ طلا',70,60,0,0,0],['🏡 بخش مسکونی و آرام · استراحت و گیاه',25,35,0,1,0]];
+DIST.forEach(function(d,i){item(d[0],function(){
+ prog.districtDone=prog.districtDone||{};var key=today()+':'+i;
+ if(prog.districtDone[key]){show('این بخش شهر امروز دیده شده.');return;}
+ prog.districtDone[key]=true;prog.gold+=d[1];prog.xp+=d[2];prog.materials+=d[3];prog.herbs+=d[4];
+ if(d[5])prog.hp=243+prog.level*10;
+ prog.currentDistrict=d[0];prog.districtVisits=(prog.districtVisits||0)+1;save();
+ show(d[0]+'<br>+'+d[1]+' طلا و +'+d[2]+' تجربه');
+});});
+item('🏙 وضعیت پنج بخش شهر خاکستر',function(){show('بخش فعلی '+(prog.currentDistrict||'مرکزی')+'<br>بازدیدها '+(prog.districtVisits||0)+'<br>جان '+prog.hp);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🧭 سفر جهان و آبادی‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:3738px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var PLACES=[['🏰 شهر خاکستر · رایگان',1,0],['🌾 آبادی کشتزار · ۲۰ طلا',1,20],['🪵 آبادی ریشه‌چوب · ۲۰ طلا',1,20],['⛏ آبادی سنگ‌آهن · ۲۰ طلا',1,20]];
+for(var r=1;r<=10;r++)PLACES.push(['🗺 منطقه '+r+' · سطح '+((r-1)*10+1)+' تا '+(r*10)+' · ۲۰ طلا',(r-1)*10+1,20]);
+PLACES.forEach(function(p){item(p[0],function(){
+ if(prog.level<p[1]){show('سطح '+p[1]+' لازم است؛ سطح تو '+prog.level);return;}
+ if(prog.gold<p[2]){show(p[2]+' طلا برای سفر لازم است.');return;}
+ prog.gold-=p[2];prog.currentPlace=p[0];prog.travels=(prog.travels||0)+1;prog.xp+=15;save();
+ show('🧭 رسیدی به '+p[0]+'<br>+۱۵ تجربه سفر');
+});});
+item('🧭 وضعیت سفر جهان',function(){show('مکان فعلی '+(prog.currentPlace||'شهر خاکستر')+'<br>سفرها '+(prog.travels||0)+'<br>سطح '+prog.level+' از ۱۰۰');});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+/* V4043 button dock fix: live-panel toggle buttons were fixed off-screen (top>3000px); collect them into one clean scrollable dock, one panel open at a time */
+(function(){
+var dock=document.createElement('div');dock.id='etranom-button-dock';
+dock.style.cssText='position:fixed;left:8px;top:64px;z-index:1066;display:flex;flex-direction:column;gap:6px;max-height:72vh;overflow-y:auto;overflow-x:hidden;padding:6px;border-radius:16px;background:rgba(10,8,20,.55);border:1px solid rgba(212,175,55,.45);scrollbar-width:thin';
+document.body.appendChild(dock);
+function panels(){return [].slice.call(document.querySelectorAll('div')).filter(function(d){return d.style.position==='fixed'&&parseInt(d.style.top,10)===124;});}
+function collect(){
+  [].slice.call(document.querySelectorAll('button')).forEach(function(b){
+    if(b.parentNode===dock)return;
+    if(b.style.position!=='fixed')return;
+    var top=parseInt(b.style.top,10);
+    if(!(top>700))return;
+    b.style.position='static';b.style.top='auto';b.style.left='auto';b.style.width='100%';b.style.whiteSpace='nowrap';
+    if(!b._dockWired){b._dockWired=true;
+      b.addEventListener('click',function(){
+        var before=panels().filter(function(p){return p.style.display==='flex';});
+        setTimeout(function(){
+          var now=panels().filter(function(p){return p.style.display==='flex';});
+          var fresh=now.filter(function(p){return before.indexOf(p)<0;});
+          var keep=fresh.length?fresh[fresh.length-1]:(now.length===1?now[0]:null);
+          if(keep)panels().forEach(function(p){if(p!==keep)p.style.display='none';});
+        },0);
+      });
+    }
+    dock.appendChild(b);
+  });
+}
+collect();setTimeout(collect,900);setTimeout(collect,2500);
+})();
+</script>
