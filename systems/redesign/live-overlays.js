@@ -5881,6 +5881,8 @@ var A={
 };
 var interiors={smith:'blacksmith-interior-bram',inn:'inn-interior-ella',alchemy:'alchemy-interior-liora'};
 Object.keys(interiors).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/interiors/'+interiors[k]+'.webp');});
+var extraIn={guild:'guild-interior-topdown-toren',clinic:'clinic-interior-topdown-nara',enchanter:'enchanter-interior-topdown-amon',shrine:'shrine-interior-topdown-sena',stable:'stable-interior-topdown-mira',guard:'guardhouse-interior-topdown-arden',market:'market-interior-topdown-ren',pvp:'pvp-interior-topdown'};
+Object.keys(extraIn).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/video-style/'+extraIn[k]+'.webp');});
 ['grainfield','rootwood','ironhollow'].forEach(function(k){A[k]=img('./assets/redesign/settlements/'+k+'-overview.webp');});
 var npcDefs=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_4',.50,.72],['آمون','summoner_3',.32,.66],['سنا','paladin_3',.68,.66],['میرا','ranger_2',.22,.80],['آردن','paladin_1',.50,.36],['رن','assassin_1',.78,.80]];
 npcDefs.forEach(function(n){n.push(img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'));});
@@ -5902,7 +5904,9 @@ function building(im,x,y,w,labelText){var h=w*.72;shadow(x,y,w*.42);
  if(ok(im)){ctx.save();ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.clip();ctx.drawImage(im,x-w/2,y-h,w,h);ctx.restore();
  ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.stroke();}
  label(labelText,x,y+20,'#ffe9a8',14);}
-function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);if(ok(im)){ctx.save();ctx.translate(x,y+bob);ctx.scale(flip?-1:1,1);ctx.drawImage(im,-h*.36,-h,h*.72,h);ctx.restore();}label(name,x,y+17,col||'#fff',12);}
+function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);if(ok(im)){ctx.save();ctx.translate(x,y+bob);ctx.scale(flip?-1:1,1);ctx.drawImage(im,-h*.36,-h,h*.72,h);ctx.restore();}
+ else{ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.arc(x,y-h*.82+bob,h*.16,0,7);ctx.fill();ctx.fillStyle='#2a2138';ctx.beginPath();ctx.roundRect(x-h*.20,y-h*.66+bob,h*.40,h*.66,12);ctx.fill();ctx.strokeStyle='#d4af37';ctx.lineWidth=3;ctx.stroke();}
+ label(name,x,y+17,col||'#fff',12);}
 /* Layered RPG map (pattern inspired by top-down RPGs, original ETRANOM art):
    flat ground detail -> Y-sorted props/people by foot -> overhead banners/glow. */
 function hash(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
@@ -6033,6 +6037,11 @@ function drawRegion(t,playerEnt){
 function drawInside(inside,t,playerEnt){
  var im=A['in_'+inside]||A[inside]||A.ground;
  if(ok(im))ctx.drawImage(im,0,0,WW,WH);
+ else{ctx.fillStyle='#4a3a30';ctx.fillRect(0,0,WW,WH);ctx.fillStyle='rgba(255,255,255,.06)';
+  for(var fi=0;fi<14;fi++)ctx.fillRect(0,fi*92,WW,3);
+  ctx.fillStyle='#33261e';ctx.fillRect(0,0,WW,190);ctx.fillStyle='#5b4230';ctx.fillRect(WW*.58,WH*.40,WW*.34,90);
+  ctx.strokeStyle='#d4af37';ctx.lineWidth=4;ctx.strokeRect(WW*.58,WH*.40,WW*.34,90);
+  ctx.fillStyle='#7c2d4e';ctx.fillRect(WW*.42,WH*.78,WW*.16,WH*.22);label('خروج جنوب',WW/2,WH*.94,'#ffe9a8',20);}
  ctx.fillStyle='rgba(12,8,22,.22)';ctx.fillRect(0,0,WW,WH);
  var names={smith:'داخلی آهنگری برام',inn:'داخلی مسافرخانه الا',alchemy:'داخلی کیمیاگری لیورا',guild:'تالار انجمن تورن',clinic:'درمانگاه نارا',enchanter:'مغازه افسونگر آمون',shrine:'معبد آتش سنا',stable:'اصطبل میرا',guard:'پاسگاه آردن',market:'بازار بازیکنان رن',grainfield:'آبادی کشتزار',rootwood:'آبادی ریشه‌چوب',ironhollow:'آبادی سنگ‌آهن'};
  label((names[inside]||'داخل ساختمان')+' · جنوب خروج',WW/2,54,'#ffe9a8',18);
@@ -6070,8 +6079,8 @@ function draw(t){
  requestAnimationFrame(draw);
  var v=document.querySelector('.explore-viewport');
  if(!v){c.style.display='none';vit.style.display='none';return;}
- var r=v.getBoundingClientRect();
- c.style.display='block';c.style.left=r.left+'px';c.style.top=r.top+'px';
+ var r={left:0,top:0,width:window.innerWidth,height:window.innerHeight};
+ c.style.display='block';c.style.left='0px';c.style.top='0px';
  c.style.width=r.width+'px';c.style.height=r.height+'px';
  var dpr=Math.min(2,window.devicePixelRatio||1);
  if(c.width!==Math.round(r.width*dpr)){c.width=r.width*dpr;c.height=r.height*dpr;}
@@ -6254,8 +6263,8 @@ function draw(t){
  requestAnimationFrame(draw);
  var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
  if(!v||!p){fx.style.display='none';return;}
- var r=v.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
- fx.style.display='block';fx.style.left=r.left+'px';fx.style.top=r.top+'px';fx.style.width=r.width+'px';fx.style.height=r.height+'px';
+ var r={left:0,top:0,width:window.innerWidth,height:window.innerHeight},dpr=Math.min(2,window.devicePixelRatio||1);
+ fx.style.display='block';fx.style.left='0px';fx.style.top='0px';fx.style.width=r.width+'px';fx.style.height=r.height+'px';
  if(fx.width!==Math.round(r.width*dpr)){fx.width=r.width*dpr;fx.height=r.height*dpr;}
  var g=fx.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);
  var cx=r.width/2,cy=r.height*.56;
