@@ -1565,6 +1565,9 @@ var avatar=img('./assets/characters/v2063-fullbody/gunner_2.webp');
 var smith=img('./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp');
 var inn=img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp');
 var npcs=img('./assets/redesign/ash-city/npcs/ash-city-npcs-group.webp');
+var alchemy=img('./assets/redesign/ash-city/exterior/alchemy-exterior-yard-liora.webp');
+var gate=img('./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp');
+var street=img('./assets/redesign/ash-city/exterior/building-exteriors-street.webp');
 function ok(i){return i.complete&&i.naturalWidth;}
 function draw(){var v=document.querySelector('.explore-viewport');if(!v){c.style.display='none';requestAnimationFrame(draw);return;}
 var r=v.getBoundingClientRect();c.style.display='block';c.style.left=r.left+'px';c.style.top=r.top+'px';if(c.width!==Math.round(r.width)){c.width=r.width;c.height=r.height;}
@@ -1572,7 +1575,12 @@ ctx.fillStyle='#171320';ctx.fillRect(0,0,c.width,c.height);
 if(ok(ground)){var gw=c.width*1.05,gh=gw*ground.naturalHeight/ground.naturalWidth;ctx.drawImage(ground,(c.width-gw)/2,(c.height-gh)/2,gw,gh);}
 if(ok(inn))ctx.drawImage(inn,c.width*.03,c.height*.05,c.width*.27,c.height*.24);
 if(ok(smith))ctx.drawImage(smith,c.width*.70,c.height*.05,c.width*.27,c.height*.24);
+if(ok(gate))ctx.drawImage(gate,c.width*.38,c.height*.02,c.width*.24,c.height*.20);
+if(ok(alchemy))ctx.drawImage(alchemy,c.width*.03,c.height*.34,c.width*.24,c.height*.21);
+if(ok(street))ctx.drawImage(street,c.width*.73,c.height*.34,c.width*.24,c.height*.21);
 if(ok(npcs))ctx.drawImage(npcs,c.width*.36,c.height*.62,c.width*.28,c.height*.22);
+ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';ctx.shadowColor='#000';ctx.shadowBlur=5;
+ctx.fillText('مسافرخانه',c.width*.165,c.height*.31);ctx.fillText('آهنگری',c.width*.835,c.height*.31);ctx.fillText('دروازه شمالی',c.width*.5,c.height*.24);ctx.fillText('کیمیاگری',c.width*.15,c.height*.57);ctx.fillText('خیابان ساختمان‌ها',c.width*.85,c.height*.57);ctx.shadowBlur=0;
 ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(c.width/2,c.height*.58,42,12,0,0,7);ctx.fill();
 if(ok(avatar)){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;ctx.drawImage(avatar,c.width/2-60,c.height*.58-172,120,172);ctx.shadowBlur=0;}
 ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('Eron',c.width/2,c.height*.58+22);ctx.shadowBlur=0;
