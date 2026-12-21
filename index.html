@@ -4138,3 +4138,87 @@ window.ETRANOM_V3627={region:function(){return prog.region;},worldBossHits:funct
 })();
 </script>
 
+
+<script>
+/* V3636-V3644 class/spec choice, skills menu (not cards), talents */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.skillsLearned=prog.skillsLearned||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:250px;transform:translateX(-50%);z-index:1062;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⚔ کلاس و مهارت و استعداد';
+toggle.style.cssText='position:fixed;left:10px;top:232px;z-index:1054;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:284px;z-index:1054;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+var SPECS=[{"id": "wizard_arcane_mage", "cls": "wizard", "classFa": "جادوگر", "nameFa": "آرکین‌میج"}, {"id": "wizard_elementalist", "cls": "wizard", "classFa": "جادوگر", "nameFa": "عنصرگرا"}, {"id": "wizard_warlock", "cls": "wizard", "classFa": "جادوگر", "nameFa": "وارلاک"}, {"id": "wizard_necromancer", "cls": "wizard", "classFa": "جادوگر", "nameFa": "نکرومنسر"}, {"id": "warrior_sword_ascetic", "cls": "warrior", "classFa": "جنگجو", "nameFa": "شمشیرزن زاهد"}, {"id": "warrior_iron_bastion", "cls": "warrior", "classFa": "جنگجو", "nameFa": "دژ آهنین"}, {"id": "warrior_chaos", "cls": "warrior", "classFa": "جنگجو", "nameFa": "آشوب"}, {"id": "warrior_apocalypse_harbinger", "cls": "warrior", "classFa": "جنگجو", "nameFa": "منادی آخرالزمان"}, {"id": "assassin_1", "cls": "assassin", "classFa": "آدمکش", "nameFa": "سایه‌رو"}, {"id": "assassin_2", "cls": "assassin", "classFa": "آدمکش", "nameFa": "زهرنشان"}, {"id": "assassin_3", "cls": "assassin", "classFa": "آدمکش", "nameFa": "رقصنده تیغ"}, {"id": "assassin_4", "cls": "assassin", "classFa": "آدمکش", "nameFa": "شکارچی شب"}, {"id": "gunner_1", "cls": "gunner", "classFa": "تفنگدار", "nameFa": "تیرانداز دوربرد"}, {"id": "gunner_2", "cls": "gunner", "classFa": "تفنگدار", "nameFa": "مهندس باروت"}, {"id": "gunner_3", "cls": "gunner", "classFa": "تفنگدار", "nameFa": "آتش‌بار"}, {"id": "gunner_4", "cls": "gunner", "classFa": "تفنگدار", "nameFa": "شکارچی متحرک"}, {"id": "monk_1", "cls": "monk", "classFa": "راهب", "nameFa": "مشت آهنین"}, {"id": "monk_2", "cls": "monk", "classFa": "راهب", "nameFa": "راه سالک"}, {"id": "monk_3", "cls": "monk", "classFa": "راهب", "nameFa": "رقص باد"}, {"id": "monk_4", "cls": "monk", "classFa": "راهب", "nameFa": "نگهبان آرامش"}, {"id": "paladin_1", "cls": "paladin", "classFa": "پالادین", "nameFa": "سوگند سپیده"}, {"id": "paladin_2", "cls": "paladin", "classFa": "پالادین", "nameFa": "سپر عهد"}, {"id": "paladin_3", "cls": "paladin", "classFa": "پالادین", "nameFa": "داور آتش"}, {"id": "paladin_4", "cls": "paladin", "classFa": "پالادین", "nameFa": "پاسدار سپیده‌دم"}, {"id": "priest_1", "cls": "priest", "classFa": "کشیش", "nameFa": "شفابخش"}, {"id": "priest_2", "cls": "priest", "classFa": "کشیش", "nameFa": "سرودخوان"}, {"id": "priest_3", "cls": "priest", "classFa": "کشیش", "nameFa": "اعتراف‌گیر"}, {"id": "priest_4", "cls": "priest", "classFa": "کشیش", "nameFa": "حافظ آستان"}, {"id": "ranger_1", "cls": "ranger", "classFa": "رنجر", "nameFa": "ردیاب جنگل"}, {"id": "ranger_2", "cls": "ranger", "classFa": "رنجر", "nameFa": "شاهین‌بان"}, {"id": "ranger_3", "cls": "ranger", "classFa": "رنجر", "nameFa": "نگهبان گذرگاه"}, {"id": "ranger_4", "cls": "ranger", "classFa": "رنجر", "nameFa": "شکارچی هیولا"}, {"id": "shaman_1", "cls": "shaman", "classFa": "شمن", "nameFa": "پژواک‌خوان"}, {"id": "shaman_2", "cls": "shaman", "classFa": "شمن", "nameFa": "پاسدار توتم"}, {"id": "shaman_3", "cls": "shaman", "classFa": "شمن", "nameFa": "آذرشمن"}, {"id": "shaman_4", "cls": "shaman", "classFa": "شمن", "nameFa": "شمن ژرفا"}, {"id": "summoner_1", "cls": "summoner", "classFa": "احضارگر", "nameFa": "پیمان‌نویس"}, {"id": "summoner_2", "cls": "summoner", "classFa": "احضارگر", "nameFa": "جانورپیوند"}, {"id": "summoner_3", "cls": "summoner", "classFa": "احضارگر", "nameFa": "شکاف‌گشا"}, {"id": "summoner_4", "cls": "summoner", "classFa": "احضارگر", "nameFa": "فرمانروای ارواح"}, {"id": "ash_warden_1", "cls": "ash_warden", "classFa": "نگهبان خاکستر", "nameFa": "داس‌دار خاکستر", "hidden": true}, {"id": "ash_warden_2", "cls": "ash_warden", "classFa": "نگهبان خاکستر", "nameFa": "نگهبان دروازه", "hidden": true}, {"id": "ash_warden_3", "cls": "ash_warden", "classFa": "نگهبان خاکستر", "nameFa": "شعله‌بان ارغوانی", "hidden": true}, {"id": "ash_warden_4", "cls": "ash_warden", "classFa": "نگهبان خاکستر", "nameFa": "وارث ویرانه", "hidden": true}, {"id": "dragon_heir_1", "cls": "dragon_heir", "classFa": "وارث اژدها", "nameFa": "خون اژدها", "hidden": true}, {"id": "dragon_heir_2", "cls": "dragon_heir", "classFa": "وارث اژدها", "nameFa": "بال خاکستر", "hidden": true}, {"id": "dragon_heir_3", "cls": "dragon_heir", "classFa": "وارث اژدها", "nameFa": "نفس گدازه", "hidden": true}, {"id": "dragon_heir_4", "cls": "dragon_heir", "classFa": "وارث اژدها", "nameFa": "پادشاه بال‌دار", "hidden": true}, {"id": "ruin_prophet_1", "cls": "ruin_prophet", "classFa": "پیامبر ویرانه", "nameFa": "صدای ویرانه", "hidden": true}, {"id": "ruin_prophet_2", "cls": "ruin_prophet", "classFa": "پیامبر ویرانه", "nameFa": "چشم باستان", "hidden": true}, {"id": "ruin_prophet_3", "cls": "ruin_prophet", "classFa": "پیامبر ویرانه", "nameFa": "زبان سنگ", "hidden": true}, {"id": "ruin_prophet_4", "cls": "ruin_prophet", "classFa": "پیامبر ویرانه", "nameFa": "وارث مهر", "hidden": true}];
+var SKILLS=["ضربه آغازین", "چرخش نبرد", "موج قدرت", "نگهبان روح", "شکاف زره", "آتش ارغوانی", "سایه‌ضربه", "غرش خاکستر", "مهر نهایی", "افسانه زنده"];
+// V3636 choose spec (40 source + 12 hidden proposals)
+SPECS.forEach(function(s){
+ item((s.hidden?'🕯 ':'')+s.classFa+' · '+s.nameFa,function(){
+  if(s.hidden&&s.cls==='ash_warden'&&!prog.ashWarden){show('🕯 نگهبان خاکستر قفل است؛ اول سیاه‌چال را کامل کن تا کلاس مخفی باز شود.');return;}
+  if(s.hidden&&s.cls!=='ash_warden'&&prog.level<50){show('🕯 '+s.classFa+' از سطح ۵۰ باز می‌شود؛ سطح تو '+prog.level);return;}
+  prog.specId=s.id;prog.specName=s.nameFa;prog.className=s.classFa;save();
+  show('⚔ تخصص تو شد: <b>'+s.classFa+' · '+s.nameFa+'</b><br>حالا مهارت‌ها را از همین منو یاد بگیر.');
+ });
+});
+// V3637 learn next skill (menu button, power effect in battles)
+item('✨ یادگیری مهارت بعدی (منوی مهارت)',function(){
+ var idx=prog.skillsLearned||0;
+ if(idx>=10){show('✨ هر ۱۰ مهارت تخصص را یاد گرفته‌ای.');return;}
+ var cost=50*(idx+1);
+ if(prog.gold<cost){show('💰 طلا کم است: '+prog.gold+'/'+cost);return;}
+ prog.gold-=cost;prog.skillsLearned=idx+1;prog.power=(prog.power||0)+3+idx;save();
+ show('✨ مهارت «'+SKILLS[idx]+'» یاد گرفته شد ('+(idx+1)+'/۱۰)<br>قدرت مجموع: '+prog.power+' · طلا: '+prog.gold);
+});
+// V3638 skill list + damage preview unified stats
+item('📜 مهارت‌های من و آسیبشان',function(){
+ var lines=SKILLS.map(function(n,i){
+  var dmg=Math.round((24+prog.level*4+(prog.power||0))*(1+i*0.18));
+  return (i<(prog.skillsLearned||0)?'✅ ':'🔒 ')+(i+1)+'. '+n+' · آسیب ~'+dmg;});
+ show('📜 <b>'+(prog.specName||'بدون تخصص')+'</b> · مهارت‌ها '+(prog.skillsLearned||0)+'/۱۰<br>'+lines.join('<br>'));
+});
+// V3639-3641 talents
+[['🌿 استعداد قدرت +۲','power'],['🛡 استعداد دفاع +۲','defense'],['❤ استعداد جان +۱۵','hp']].forEach(function(t){
+ item(t[0],function(){
+  if(prog.talentPoints==null)prog.talentPoints=prog.level;
+  if(prog.talentPoints<=0){show('🌿 امتیاز استعداد نداری؛ با سطح بالا رفتن می‌گیری.');return;}
+  prog.talentPoints--;
+  if(t[1]==='power')prog.power=(prog.power||0)+2;
+  else if(t[1]==='defense')prog.defense=(prog.defense||0)+2;
+  else prog.maxHp=(prog.maxHp||243)+15;
+  prog.talentsSpent=(prog.talentsSpent||0)+1;save();
+  show(t[0]+' گرفته شد · امتیاز مانده: '+prog.talentPoints+'<br>قدرت '+(prog.power||0)+' · دفاع '+(prog.defense||0)+' · جان بیشینه '+(prog.maxHp||243));
+ });
+});
+// V3642 respec talents gold cost
+item('🔄 بازنشانی استعدادها (۲۰۰ طلا)',function(){
+ if(prog.gold<200){show('💰 طلا کم است: '+prog.gold+'/۲۰۰');return;}
+ prog.gold-=200;prog.talentPoints=prog.level;prog.talentsSpent=0;save();
+ show('🔄 استعدادها بازنشانی شد · امتیاز: '+prog.talentPoints+' · طلا: '+prog.gold);
+});
+// V3643 class quest epic per spec progress
+item('👑 ماموریت حماسی تخصص',function(){
+ var need=5,done=Math.min(need,(prog.dungeonClears||0)+(prog.worldBossHits||0));
+ if(done>=need&&!prog.epicQuestDone){prog.epicQuestDone=true;prog.power=(prog.power||0)+10;prog.gold+=500;save();
+  show('👑 ماموریت حماسی '+(prog.specName||'تخصص')+' کامل شد!<br>+۱۰ قدرت دائمی · +۵۰۰ طلا');return;}
+ show('👑 ماموریت حماسی: سیاه‌چال و باس جهانی بزن ('+done+'/'+need+')'+(prog.epicQuestDone?'<br>✅ قبلاً کامل شده':'')); 
+});
+// V3644 character sheet
+item('🧾 برگه شخصیت کامل',function(){
+ show('🧾 <b>Eron</b> · '+(prog.className||'—')+' · '+(prog.specName||'بدون تخصص')+
+ '<br>سطح '+prog.level+'/۱۰۰ · طلا '+prog.gold+' · قدرت '+(prog.power||0)+' · دفاع '+(prog.defense||0)+
+ '<br>مهارت '+(prog.skillsLearned||0)+'/۱۰ · استعداد خرج‌شده '+(prog.talentsSpent||0)+
+ '<br>همراه '+(prog.companionPower||0)+' · مرکب '+(prog.mountLevel||0)+'/۵ · منطقه '+(prog.region||1));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3636={spec:function(){return prog.specId||null;},skills:function(){return prog.skillsLearned||0;}};
+})();
+</script>
