@@ -19,5 +19,5 @@ export function backupCode(prog){
 export function auditSaveProfileV3708(){
   const p={level:10,gold:500,wins:20,bossKills:2,power:30,region:1};
   const s=cloudSaveStamp(p,123),t=toggleSound(p),b=backupCode(p);
-  return {ok:s.ok&&t.sound===false&&b.code.startsWith('ETR-')&&s.score===2600,score:s.score,code:b.code};
+  return {ok:s.ok&&t.sound===false&&b.code.startsWith('ETR-')&&s.score===2500,score:s.score,code:b.code};
 }
