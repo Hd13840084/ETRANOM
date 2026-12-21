@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu7/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu7/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu8/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu8/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -63,4 +63,12 @@ assert.match(js, /کلاه‌خود/);
 assert.match(js, /assets\/redesign\/sprites\//);
 assert.match(css, /\.etr-char-portrait/);
 assert.match(css, /\.etr-char-slot\.rarity-legendary/);
+assert.doesNotMatch(js, /etr-content-summary/);
+
+// RPG quest log: journal tabs and status rows in the menu quest section only.
+assert.match(js, /questLog/);
+assert.match(js, /data-quest-filter/);
+assert.match(js, /دفتر ماموریت منطقه/);
+assert.match(css, /\.etr-quest-row\.current/);
+assert.match(css, /\.etr-quest-tabs button\{min-height:46px/);
 assert.doesNotMatch(js, /etr-content-summary/);

@@ -5772,8 +5772,45 @@ function characterWindow(p){
                :menuCard('🐺','همراه جنگی','هنوز همراهی نداری؛ در شهر خاکستر همراه بگیر.'));
 }
 
+/* Quest log window (inspired by classic MMO quest journals and mobile RPG
+   quest trackers, ETRANOM style): filter tabs, status rows, current objective.
+   Lives only in the game menu quest section; bag and map stay clean. */
+function questLog(p,d){
+ var region=menuRegion(p),qs=d.quests.filter(function(q){return q.region===region;});
+ var done=Math.min(qs.length,p.wins||0),pct=qs.length?Math.round(done/qs.length*100):0;
+ var rows=qs.map(function(q,i){
+  var st=i<done?'done':i===done?'current':'locked';
+  var icon=st==='done'?'✅':st==='current'?'📍':'🔒';
+  return '<div class="etr-quest-row '+st+'" data-kind="'+q.kind+'" data-status="'+st+'">'
+   +'<span class="etr-quest-icon">'+icon+'</span><div><b>'+escHtml(q.nameFa)+'</b>'
+   +'<small>'+(q.kind==='main'?'ماموریت اصلی':'ماموریت فرعی')+' · منطقه '+region+' · '
+   +(st==='done'?'انجام شد':st==='current'?'هدف فعلی روی نقشه':'هنوز باز نشده')+'</small></div></div>';
+ }).join('');
+ var cur=qs[done];
+ return '<div class="etr-quest-window"><div class="etr-quest-head"><b>دفتر ماموریت منطقه '+region+'</b>'
+  +'<span>'+done+' از '+qs.length+' انجام شده</span>'
+  +'<div class="etr-quest-progress"><i style="width:'+pct+'%"></i></div></div>'
+  +'<div class="etr-quest-tabs" role="tablist">'
+  +[['all','همه'],['main','اصلی'],['side','فرعی'],['done','انجام‌شده']].map(function(t,i){
+     return '<button role="tab" data-quest-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-quest-list">'+rows+'</div>'
+  +(cur?menuCard('📍','هدف فعلی: '+escHtml(cur.nameFa),'روی نقشه با راه‌رفتن به هدف برس؛ دکمه سفر وجود ندارد.')
+       :menuCard('🏆','ماموریت‌های این منطقه تمام شد','از دروازه روی نقشه راه برو و وارد منطقه بعدی شو.'))
+  +'</div>';
+}
+function bindQuestLog(root){
+ root.querySelectorAll('[data-quest-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-quest-filter');
+  root.querySelectorAll('[data-quest-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('.etr-quest-row').forEach(function(r){
+   var show=f==='all'||r.getAttribute('data-kind')===f||r.getAttribute('data-status')===f;
+   r.style.display=show?'flex':'none';});
+ };});
+}
+
+
 var MENU_SECTIONS=[
- ['quest','📜','ماموریت','ماموریت‌های منطقه تو',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){var qs=d.quests.filter(function(q){return q.region===region;});var q=qs[Math.min(qs.length-1,p.wins||0)]||qs[0];return menuCard('📜','ماموریت بعدی · منطقه '+region,q.nameFa+'<br>'+(q.kind==='main'?'ماموریت اصلی':'ماموریت فرعی')+' · '+qs.length+' ماموریت در این منطقه');});}],
+ ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','هدف شکار بعدی',function(p){var lvl=p.level||1,region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var m=ms.filter(function(x){return x.level>=lvl;})[0]||ms[ms.length-1];var drop=m.drops&&m.drops[0];return menuCard('👹',m.nameFa,'منطقه '+region+' · محدوده '+m.zone+' · سطح '+m.level+' · جان '+m.hp+(drop?'<br>دراپ: '+drop.material+' ('+drop.chancePct+'٪)':''));});}],
  ['tower','🗼','برج','برج منطقه تو',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/towers.json').then(function(d){var t=d.towers.filter(function(x){return x.region===region;})[0];return menuCard('🗼','برج منطقه '+region+' · '+t.themeFa,t.floors+' طبقه<br>باس طبقه‌های '+t.bossFloors.join('، ')+' · شانس کلید '+t.keyDropPct+'٪');});}],
  ['npc','🧑','NPC','مردم و خدمت‌های منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){var ns=d.npcs.slice(10+(region-1)*8,10+region*8);return ns.map(function(n){return menuCard('🧑',n.nameFa,n.serviceFa+'<br>'+n.locationFa);}).join('');});}],
@@ -5801,7 +5838,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

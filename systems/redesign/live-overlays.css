@@ -304,3 +304,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-char-stats b{color:#ffe9a8;font-size:14px}
 .etr-char-hint{color:#cdbcf5;font-size:11px;line-height:1.9;text-align:center;margin:10px 0 0}
 @media(max-width:520px){.etr-char-doll{grid-template-columns:62px 1fr 62px;gap:7px}.etr-char-portrait{min-height:290px}.etr-char-portrait img{max-height:250px}.etr-char-slot{min-height:56px}.etr-char-slot-icon{font-size:20px}.etr-char-bar span{flex-basis:92px}}
+
+/* RPG quest log: journal header, filter tabs, status rows in fixed homes. */
+.etr-quest-window{border:1px solid rgba(212,175,55,.55);border-radius:20px;padding:14px;background:radial-gradient(circle at 50% 0,rgba(212,175,55,.22),transparent 55%),linear-gradient(160deg,rgba(42,27,71,.92),rgba(16,11,29,.96))}
+.etr-quest-head{text-align:center;color:#cdbcf5;font-size:12px}.etr-quest-head b{display:block;color:#ffe9a8;font-size:18px;margin-bottom:4px}
+.etr-quest-progress{height:10px;margin:10px 0 12px;border:1px solid rgba(212,175,55,.8);border-radius:999px;background:rgba(10,6,20,.88);overflow:hidden}
+.etr-quest-progress i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#d4af37)}
+.etr-quest-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.etr-quest-tabs button{min-height:46px;border-radius:12px;border:1px solid rgba(139,92,246,.6);background:rgba(28,18,46,.94);color:#cdbcf5;font:700 13px Tahoma,sans-serif}
+.etr-quest-tabs button.active{border-color:#ffe9a8;color:#ffe9a8;background:linear-gradient(160deg,rgba(176,116,32,.85),rgba(74,36,64,.96))}
+.etr-quest-list{display:flex;flex-direction:column;gap:7px}
+.etr-quest-row{display:flex;align-items:center;gap:10px;text-align:right;border:1px solid rgba(139,92,246,.45);border-radius:14px;background:rgba(16,11,29,.82);padding:10px}
+.etr-quest-row.current{border-color:#d4af37;box-shadow:0 0 16px rgba(212,175,55,.35)}
+.etr-quest-row.done{opacity:.72}.etr-quest-row.locked{opacity:.58}
+.etr-quest-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle,rgba(212,175,55,.3),rgba(24,16,44,.9));font-size:21px}
+.etr-quest-row b{color:#ffe9a8;font-size:13px}.etr-quest-row small{display:block;color:#cdbcf5;font-size:11px;line-height:1.8;margin-top:2px}
