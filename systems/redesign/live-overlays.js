@@ -8002,7 +8002,7 @@ function drawCity(t,playerEnt){
  var mainMapReady=ok(A.mainMap); /* REAL IMAGE: detailed isometric Ash City plate (ground+fountain+buildings) replaces painted tiles/buildings; painted isoGround only while loading */
  if(mainMapReady){
   ctx.fillStyle='#241d33';ctx.fillRect(0,0,WW,WH);
-  try{ctx.filter='brightness(1.14) saturate(1.10) contrast(1.04)';}catch(e){}
+  try{ctx.filter='brightness(1.28) saturate(1.16) contrast(1.05)';}catch(e){}
   ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
   var _ir=A.mainMap.naturalWidth/A.mainMap.naturalHeight,_wr=WW/WH,_dw,_dh;
   if(_ir>_wr){_dh=WH;_dw=WH*_ir;}else{_dw=WW;_dh=WW/_ir;}
@@ -11173,4 +11173,77 @@ window.__etrVideoField={dungeonGate:true,skillCluster:SKILLS.length,interiorColl
   var w=IsoCore.screenToWorld(e.clientX-r.left,e.clientY-r.top,view);
   window.__etrWalkTo(.05+(w.x/9320)*.9,.22+(w.y/6850)*.72);
  },{passive:true});
+})();
+
+/* Eron approved concept video: hero + NPC bodies as direct DOM sprites
+   above the map canvas (bottom-centre anchored, depth by screen Y),
+   so the full-body character is always readable like the video and
+   never only a name/ring. Canvas keeps plate/fountain/signs. */
+(function(){
+ var layer=document.createElement('div');layer.id='etr-body-layer';
+ layer.style.cssText='position:fixed;inset:0;z-index:2600;pointer-events:none;overflow:hidden;display:none';
+ document.body.appendChild(layer);
+ function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+ function mk(src,name,col){
+  var d=document.createElement('div');
+  d.style.cssText='position:absolute;left:0;top:0;transform:translate(-50%,-100%);text-align:center;will-change:transform';
+  var im=document.createElement('img');im.src=src;im.alt=name;
+  im.style.cssText='display:block;margin:0 auto;filter:brightness(1.38) saturate(1.18) drop-shadow(0 6px 6px rgba(0,0,0,.65)) drop-shadow(0 0 10px rgba(255,217,138,.35))';
+  var lb=document.createElement('div');lb.textContent=name;
+  lb.style.cssText='font:800 12px Tahoma,sans-serif;color:'+(col||'#fff')+';text-shadow:0 2px 6px #000,0 0 10px #000;margin-top:-4px;white-space:nowrap';
+  d.appendChild(im);d.appendChild(lb);layer.appendChild(d);
+  return {d:d,im:im,src:src};
+ }
+ var CITY=[['برام','gunner_1',.32,.70],['الا','priest_1',.17,.59],['لیورا','shaman_3',.71,.46],
+  ['تورن','paladin_2',.85,.52],['نارا','priest_4',.73,.66],['آمون','summoner_3',.38,.37],
+  ['سنا','paladin_3',.24,.45],['میرا','ranger_2',.12,.75],['آردن','paladin_1',.44,.33],['رن','assassin_1',.57,.78]];
+ var INN={smith:0,inn:1,alchemy:2,guild:3,clinic:4,enchanter:5,shrine:6,stable:7,guard:8,market:9};
+ var SETTLE={grainfield:[['امید','ranger_1',.24,.48],['طلا','priest_1',.76,.48],['وارو','paladin_2',.50,.40],['وسا','shaman_1',.54,.76]],
+  rootwood:[['داران','monk_1',.24,.48],['نیما','gunner_3',.76,.48],['سورین','ranger_4',.24,.78]],
+  ironhollow:[['کاوه','monk_3',.24,.48],['روها','shaman_3',.76,.48],['بوران','paladin_4',.54,.40]]};
+ var npcs=CITY.map(function(n){return mk('./assets/redesign/sprites/'+n[1]+'.webp',n[0],'#ffe9a8');});
+ var hero=mk('./assets/redesign/sprites/gunner_2.webp','Eron','#9fe8ff');
+ var lastX=null,face=1;
+ function place(o,x,y,h,bob,flip){
+  if(!window.__etrProject){o.d.style.display='none';return;}
+  var s=window.__etrProject(x,y);
+  if(s[0]<-90||s[0]>innerWidth+90||s[1]<-160||s[1]>innerHeight+60){o.d.style.display='none';return;}
+  o.d.style.display='block';
+  o.im.style.height=h+'px';o.im.style.width='auto';
+  o.im.style.transform='scaleX('+(flip?-1:1)+')';
+  o.d.style.transform='translate('+(s[0])+'px,'+(s[1]+bob)+'px) translate(-50%,-100%)';
+  o.d.style.zIndex=String(1000+Math.round(s[1]));
+ }
+ function tick(){
+  requestAnimationFrame(tick);
+  var p=window.__etrPos,inWorld=!!document.querySelector('.explore-viewport');
+  if(!inWorld||!p||!window.__etrProject){layer.style.display='none';return;}
+  layer.style.display='block';
+  var t=Date.now(),portrait=innerWidth<innerHeight;
+  var heroH=portrait?104:118,npcH=portrait?86:96;
+  var spec=prog().spec||prog().specialization||'gunner_2';
+  var src='./assets/redesign/sprites/'+spec+'.webp';
+  if(hero.src!==src){hero.src=src;hero.im.src=src;}
+  if(lastX!=null&&Math.abs(p.x-lastX)>.0004)face=p.x<lastX?-1:1;
+  var moving=lastX!=null&&Math.abs(p.x-lastX)>.00005;lastX=p.x;
+  var bob=moving?-Math.abs(Math.sin(t/130))*7:Math.sin(t/700)*2;
+  var list=[];
+  if(!p.inside)list=CITY.map(function(n,i){
+   var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph;
+   return {o:npcs[i],x:n[2]+(leg-.5)*.035,y:n[3]+Math.sin(leg*Math.PI*2+i)*.006,flip:ph>=1};});
+  else if(SETTLE[p.inside])list=SETTLE[p.inside].map(function(n,i){
+   var idx=CITY.findIndex(function(c){return c[0]===n[0];});
+   var o=idx>=0?npcs[idx]:npcs[i%npcs.length];
+   if(o.src.indexOf(n[1])<0){o.src='./assets/redesign/sprites/'+n[1]+'.webp';o.im.src=o.src;o.d.lastChild.textContent=n[0];}
+   return {o:o,x:n[2],y:n[3],flip:false};});
+  else if(p.inside!=='region'&&INN[p.inside]!=null){
+   var n2=CITY[INN[p.inside]];
+   list=[{o:npcs[INN[p.inside]],x:.70,y:.66,flip:true}];
+  }
+  npcs.forEach(function(o){o.d.style.display='none';});
+  list.forEach(function(e,i){place(e.o,e.x,e.y,npcH,-Math.abs(Math.sin(t/300+i))*3,e.flip);});
+  place(hero,p.x,p.y,heroH,bob,face<0);
+ }
+ requestAnimationFrame(tick);
+ window.__etrBodyLayer={hero:true,npcs:CITY.length};
 })();
