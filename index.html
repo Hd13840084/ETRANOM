@@ -1702,6 +1702,17 @@ if(inside==='region'){var mons=[['گرگ وحشی',.24,.58],['مرد مرده',.
 mons.forEach(function(m,i){var mx=c.width*(m[1]+Math.sin(Date.now()/1100+i*2)*.035),my=c.height*m[2];
 if(Math.hypot(px*c.width-mx,py*c.height-my)<90){ctx.fillStyle='rgba(60,10,20,.92)';ctx.fillRect(c.width/2-170,c.height*.76,340,32);ctx.fillStyle='#ffb3b3';ctx.font='bold 13px sans-serif';ctx.fillText('⚔ '+m[0]+' نزدیک است · دکمه نبرد را بزن',c.width/2,c.height*.76+21);}});}
 if(saveTick%30===0){var db=document.getElementById('etr-door-btn');if(db){db.textContent=inside?'🚪 خروج به شهر خاکستر':(py<.40&&px>.65?'⚒ ورود به آهنگری برام':py<.40&&px<.35?'🛏 ورود به مسافرخانه الا':py>=.40&&py<.65&&px<.30?'⚗ ورود به کیمیاگری لیورا':py<.40?'🌲 ورود به جنگل سوخته':py>.80?'🏡 ورود به آبادی':'🏠 ورود / خروج ساختمان');}}
+/* V2791-V2820 level daily achievement lowhp questmarker danger */
+(function(){var p={};try{p=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){}
+var lvl=Math.min(100,1+Math.floor((p.xp||0)/100));
+if(lvl>(p.level||1)){p.level=lvl;p.gold=(p.gold||0)+50*lvl;serviceMsg='⬆ سطح '+lvl+' شدی · +'+(50*lvl)+' طلا';serviceUntil=Date.now()+4500;try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+var today=new Date().toDateString(),last='';try{last=localStorage.getItem('etranom_daily')||'';}catch(e){}
+if(last!==today&&!inside){try{localStorage.setItem('etranom_daily',today);p.gold=(p.gold||0)+100;localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}serviceMsg='🎁 جایزه روزانه: +۱۰۰ طلا';serviceUntil=Date.now()+4500;}
+if((p.hp!=null&&p.hp<60)){ctx.fillStyle='rgba(90,8,20,.92)';ctx.fillRect(c.width/2-170,44,340,28);ctx.fillStyle='#ffb3b3';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('⚠ جونت کمه · برو درمانگاه نارا یا مسافرخانه الا',c.width/2,62);}
+if(!inside&&!questDone){ctx.font='bold 20px sans-serif';ctx.fillStyle='#ffe14d';ctx.fillText('!',c.width*.85,c.height*.68-118);}
+if(inside==='region'){ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffb3b3';ctx.fillText('⚠ خطر منطقه ۱ · سطح ۱ تا ۱۰ · باس در شرق',c.width/2,58);}
+if((p.wins||0)>=1&&!inside){ctx.font='bold 11px sans-serif';ctx.fillStyle='#9fe8a8';ctx.fillText('🏆 دستاورد: نخستین پیروزی نبرد',c.width/2,c.height*.965);}
+})();
 if(serviceMsg&&Date.now()<serviceUntil){ctx.fillStyle='rgba(18,12,32,.94)';ctx.fillRect(c.width/2-190,c.height*.70,380,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(serviceMsg,c.width/2,c.height*.70+22);}
 if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}
 if(saveTick%300===0&&window.__ETRANOM_SUPABASE__&&window.__ETRANOM_CURRENT_USER__){var u=window.__ETRANOM_CURRENT_USER__();if(u&&u.id){var sb=window.__ETRANOM_SUPABASE__;sb.from('etranom_presence_heartbeat').upsert({user_id:u.id,display_name:(u.user_metadata&&u.user_metadata.display_name)||'Eron',area:inside||'ash_city',pos_x:px,pos_y:py,inside:inside,updated_at:new Date().toISOString()}).then(function(){});sb.from('etranom_presence_heartbeat').select('user_id,display_name,pos_x,pos_y,inside,updated_at').neq('user_id',u.id).gt('updated_at',new Date(Date.now()-30000).toISOString()).limit(20).then(function(r){if(r&&r.data)remotePlayers=r.data;});}}
