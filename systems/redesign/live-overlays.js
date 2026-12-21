@@ -6035,18 +6035,44 @@ function drawRegion(t,playerEnt){
  label('منطقه ۱ · جنگل سوخته · جنوب برگشت به شهر خاکستر',WW/2,54,'#ffe9a8',18);
 }
 function drawInside(inside,t,playerEnt){
+ /* Furnished live interior map: cover-cropped room art (never a black void,
+    never stretched) + readable floor, counter, props and south exit rug.
+    Pattern from top-down RPG interiors; original ETRANOM ash-purple room. */
  var im=A['in_'+inside]||A[inside]||A.ground;
- if(ok(im))ctx.drawImage(im,0,0,WW,WH);
- else{ctx.fillStyle='#4a3a30';ctx.fillRect(0,0,WW,WH);ctx.fillStyle='rgba(255,255,255,.06)';
-  for(var fi=0;fi<14;fi++)ctx.fillRect(0,fi*92,WW,3);
-  ctx.fillStyle='#33261e';ctx.fillRect(0,0,WW,190);ctx.fillStyle='#5b4230';ctx.fillRect(WW*.58,WH*.40,WW*.34,90);
-  ctx.strokeStyle='#d4af37';ctx.lineWidth=4;ctx.strokeRect(WW*.58,WH*.40,WW*.34,90);
-  ctx.fillStyle='#7c2d4e';ctx.fillRect(WW*.42,WH*.78,WW*.16,WH*.22);label('خروج جنوب',WW/2,WH*.94,'#ffe9a8',20);}
- ctx.fillStyle='rgba(12,8,22,.22)';ctx.fillRect(0,0,WW,WH);
+ ctx.fillStyle='#3d2d24';ctx.fillRect(0,0,WW,WH);
+ if(ok(im)){var ir=im.naturalWidth/im.naturalHeight,wr=WW/WH,dw,dh;
+  if(ir>wr){dh=WH;dw=WH*ir;}else{dw=WW;dh=WW/ir;}
+  ctx.drawImage(im,(WW-dw)/2,(WH-dh)/2,dw,dh);}
+ ctx.fillStyle='rgba(16,10,26,.18)';ctx.fillRect(0,0,WW,WH);
+ /* wooden floor planks + central ash-purple carpet to the exit */
+ ctx.strokeStyle='rgba(40,26,18,.35)';ctx.lineWidth=3;
+ for(var fi=0;fi<14;fi++){ctx.beginPath();ctx.moveTo(0,fi*92);ctx.lineTo(WW,fi*92);ctx.stroke();}
+ ctx.fillStyle='rgba(76,29,79,.82)';ctx.fillRect(WW*.43,WH*.46,WW*.14,WH*.54);
+ ctx.strokeStyle='rgba(212,175,55,.8)';ctx.lineWidth=3;ctx.strokeRect(WW*.43,WH*.46,WW*.14,WH*.54);
+ /* service counter north-east, where the NPC stands */
+ ctx.fillStyle='#5b4230';ctx.beginPath();ctx.roundRect(WW*.58,WH*.40,WW*.34,86,12);ctx.fill();
+ ctx.strokeStyle='#d4af37';ctx.lineWidth=4;ctx.stroke();
+ ctx.fillStyle='rgba(255,233,168,.18)';ctx.fillRect(WW*.58,WH*.40,WW*.34,18);
+ label('پیشخوان خدمت',WW*.75,WH*.40+58,'#ffe9a8',15);
+ /* tables, crates, barrels and warm lamps: Y-sorted with people below */
+ var props=[];
+ [[.20,.52],[.30,.70],[.86,.76]].forEach(function(q){props.push([wy(q[1]),function(){
+  var x=wx(q[0]),y=wy(q[1]);shadow(x,y,64);ctx.fillStyle='#6d5138';
+  ctx.beginPath();ctx.ellipse(x,y-26,66,30,0,0,7);ctx.fill();
+  ctx.strokeStyle='#3a2a20';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#c084fc';ctx.beginPath();ctx.arc(x-18,y-34,8,0,7);ctx.fill();
+  ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x+20,y-30,6,0,7);ctx.fill();}]);});
+ [[.12,.86],[.90,.88]].forEach(function(q){props.push([wy(q[1]),function(){crate(wx(q[0]),wy(q[1]));}]);});
+ [[.16,.86],[.86,.86]].forEach(function(q){props.push([wy(q[1]),function(){barrel(wx(q[0]),wy(q[1]));}]);});
+ [[.14,.40],[.50,.34],[.92,.40]].forEach(function(q){props.push([wy(q[1]),function(){lamp(wx(q[0]),wy(q[1]),t);}]);});
+ /* south exit door glow on the carpet */
+ ctx.fillStyle='rgba(125,211,252,'+(.35+.2*Math.sin(t/450))+')';
+ ctx.fillRect(WW*.45,WH*.90,WW*.10,WH*.10);
+ label('🚪 خروج جنوب',WW/2,WH*.965,'#dff3ff',17);
  var names={smith:'داخلی آهنگری برام',inn:'داخلی مسافرخانه الا',alchemy:'داخلی کیمیاگری لیورا',guild:'تالار انجمن تورن',clinic:'درمانگاه نارا',enchanter:'مغازه افسونگر آمون',shrine:'معبد آتش سنا',stable:'اصطبل میرا',guard:'پاسگاه آردن',market:'بازار بازیکنان رن',grainfield:'آبادی کشتزار',rootwood:'آبادی ریشه‌چوب',ironhollow:'آبادی سنگ‌آهن'};
  label((names[inside]||'داخل ساختمان')+' · جنوب خروج',WW/2,54,'#ffe9a8',18);
  var wi={smith:0,inn:1,alchemy:2,guild:3,clinic:4,enchanter:5,shrine:6,stable:7,guard:8,market:9}[inside];
- var ents=[];if(playerEnt)ents.push(playerEnt);
+ var ents=props.map(function(q){return{y:q[0],fn:q[1]};});if(playerEnt)ents.push(playerEnt);
  if(wi!=null)ents.push({y:WH*.66,fn:function(){person(npcDefs[wi][4],WW*.72,WH*.66+Math.sin(t/500)*3,150,npcDefs[wi][0],'#ffe9a8',0);}});
  sortDraw(ents);
 }
@@ -6176,7 +6202,7 @@ function drawMinimap(p){
   dot(.5,.60,'#7dd3fc',5); /* fountain */
   g.fillStyle='#ffe9a8';g.font='bold 10px Tahoma';g.textAlign='center';
   g.fillText('دروازه',X(.5),Y(.30)-12);
- }else if(p.inside){
+ }else if(p.inside&&!region){
   /* interior minimap: room, counter, NPC, south exit — never an empty box */
   g.fillStyle='#3a2c22';g.fillRect(14,28,156,104);
   g.strokeStyle='rgba(212,175,55,.8)';g.lineWidth=2;g.strokeRect(14,28,156,104);
