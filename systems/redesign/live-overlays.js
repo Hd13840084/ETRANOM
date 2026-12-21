@@ -6193,6 +6193,71 @@ function bindWorldMapWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Daily window (inspired by classic RPG daily-quest boards and mobile RPG
+   login calendars, ETRANOM style): 7-day login calendar on top, today's
+   tasks and weekly goals as progress rows in fixed homes, tap for detail.
+   Lives only in the game menu daily section; bag and map stay clean. */
+function dailyWindow(p){
+ var today=new Date().toISOString().slice(0,10);
+ var claimed=p.dailyDay===today, streak=Math.max(0,p.loginStreak||0);
+ var rewards=[['🪙','۱۰۰ طلا'],['🧪','۲ معجون'],['🌿','۵ گیاه'],['💎','۱ جواهر'],['⛏','۵ سنگ معدن'],['🗝','کلید برج'],['👑','صندوق افسانه‌ای']];
+ var cal=rewards.map(function(r,i){
+  var day=i+1, st=day<=streak%7||(streak>=7&&day<7)?'done':(day===(streak%7)+1?'today':'locked');
+  if(claimed&&st==='today')st='done';
+  var icon=st==='done'?'✅':r[0];
+  var meta='پاداش روز '+day+': '+r[1]+'<br>'+(st==='done'?'گرفته شد':st==='today'?'جایزه امروز توست؛ در بازی بمان تا ثبت شود':'با ورود روزانه باز می‌شود')
+   +'<br>زنجیره ورود تو: '+streak+' روز · صندوق بازشده: '+(p.chestsOpened||0);
+  return '<button class="etr-daily-day '+st+'" data-daily-day="'+day+'" data-name="روز '+day+' · '+r[1]+'" data-meta="'+meta+'">'
+   +'<span>'+icon+'</span><b>روز '+day+'</b><small>'+r[1]+'</small></button>';
+ }).join('');
+ var tasks=[
+  ['⚔','پیروزی در نبرد',p.wins||0,5,'daily','روی نقشه راه برو، به هیولا برس و در کادر نبرد پیروز شو.'],
+  ['👑','باس‌کشی',p.bossKills||0,1,'daily','از محدوده‌ها بگذر و مینی‌باس یا باس نهایی منطقه را بکش.'],
+  ['🗼','صعود برج',p.towerFloor||0,5,'daily','با راه‌رفتن به برج منطقه برس و طبقه‌ها را بالا برو.'],
+  ['🎁','باز کردن صندوق',p.chestsOpened||0,3,'daily','صندوق‌ها را روی نقشه و در محدوده‌ها پیدا کن.'],
+  ['🏰','کمک به انجمن',p.guildDonations||0,3,'weekly','در تالار انجمن شهر خاکستر به انجمن کمک کن.'],
+  ['🏆','برد PvP',p.arenaWins||0,3,'weekly','در تالار نبرد شهر خاکستر دوئل کن.'],
+  ['🐉','برد رید گروهی',p.raidWins||0,2,'weekly','با گروهت در میدان شهر باس گروهی را بکش.'],
+  ['📜','ماموریت انجمن',p.guildQuests||0,7,'weekly','از تورن در تالار انجمن ماموریت بگیر.']
+ ];
+ var rows=tasks.map(function(t){
+  var cur=Math.min(t[2],t[3]), pct=Math.round(cur/t[3]*100), done=cur>=t[3];
+  var meta='پیشرفت: '+t[2]+' از '+t[3]+(done?' · ✅ کامل شد':' · مانده '+(t[3]-cur))
+   +'<br>'+t[5]+'<br>دکمه سفر وجود ندارد؛ همه کارها با راه‌رفتن روی نقشه انجام می‌شوند.';
+  return '<button class="etr-daily-task'+(done?' done':'')+'" data-daily-task="'+t[4]+'" data-name="'+t[0]+' '+t[1]+'" data-meta="'+meta+'">'
+   +'<span class="etr-daily-medal">'+(done?'✅':t[0])+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+t[1]+(done?' · کامل شد':'')+'</b>'
+   +'<small>'+(t[4]==='daily'?'کار امروز':'هدف هفتگی')+' · '+t[2]+' از '+t[3]+'</small>'
+   +'<span class="etr-world-bar"><i style="width:'+pct+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">'+pct+'٪</span></button>';
+ }).join('');
+ var doneCount=tasks.filter(function(t){return t[2]>=t[3];}).length;
+ return '<div class="etr-daily-window"><div class="etr-skill-head"><b>تابلوی روزانه ETRANOM</b>'
+  +'<span>'+(claimed?'✅ جایزه روزانه امروز گرفته شد':'🎁 جایزه روزانه امروز هنوز گرفته نشده')
+  +' · زنجیره ورود '+streak+' روز · کارهای کامل '+doneCount+' از '+tasks.length
+  +'<br>سطح تو '+(p.level||1)+' از ۱۰۰ · منطقه '+menuRegion(p)+'</span></div>'
+  +'<h4 class="etr-menu-zone">📅 تقویم ورود ۷ روزه</h4><div class="etr-daily-cal">'+cal+'</div>'
+  +'<div class="etr-quest-tabs etr-daily-tabs" role="tablist">'
+  +[['all','همه کارها'],['daily','امروز'],['weekly','هفتگی']].map(function(t,i){
+     return '<button role="tab" data-daily-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-daily-list">'+rows+'</div>'
+  +'<div class="etr-bag-detail" id="etr-daily-detail">روی یک روز یا کار بزن تا جزئیات و جای انجامش را ببینی.</div>'
+  +'</div>';
+}
+function bindDailyWindow(root){
+ root.querySelectorAll('[data-daily-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-daily-filter');
+  root.querySelectorAll('[data-daily-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-daily-task]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-daily-task')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-daily-day],[data-daily-task]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-daily-day],[data-daily-task]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-daily-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">📅</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6204,7 +6269,7 @@ var MENU_SECTIONS=[
  ['zones','🗺','محدوده‌ها','شش محدوده منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var out='';for(var z=1;z<=6;z++){var zm=ms.filter(function(m){return m.zone===z;});var lv=zm.map(function(m){return m.level;});var head=zm.filter(function(m){return m.kind!=='normal';})[0];out+=menuCard('🗺','محدوده '+z+' · سطح '+Math.min.apply(null,lv)+'–'+Math.max.apply(null,lv),head?((head.kind==='final_boss'?'باس نهایی: ':'مینی‌باس: ')+head.nameFa):'');}return out;});}],
  ['character','🧙','شخصیت','پنجره شخصیت و تجهیزات',function(p){return Promise.resolve(characterWindow(p));}],
  ['social','🏰','انجمن و دوستان','انجمن، گروه و رتبه',function(p){return Promise.resolve(menuCard('🏰',p.guildName||'نگهبانان خاکستر','کمک به انجمن '+(p.guildDonations||0)+' · ماموریت انجمن '+(p.guildQuests||0))+menuCard('🏆','رتبه و نبرد','امتیاز PvP '+(p.arenaRating||0)+' · برد PvP '+(p.arenaWins||0)+'<br>پیروزی کل '+(p.wins||0)+' · باس‌کشی '+(p.bossKills||0)));}],
- ['daily','📅','روزانه','جایزه و ماموریت امروز',function(p){var today=new Date().toISOString().slice(0,10);return Promise.resolve(menuCard('📅','امروز در ETRANOM',(p.dailyDay===today?'✅ جایزه روزانه گرفته شده':'🎁 جایزه روزانه هنوز گرفته نشده')+'<br>زنجیره ورود '+(p.loginStreak||0)+' روز · صندوق بازشده '+(p.chestsOpened||0)));}],
+ ['daily','📅','روزانه','تقویم ورود و کارهای امروز',function(p){return Promise.resolve(dailyWindow(p));}],
  ['equipment','🛡','تجهیزات','سلاح، زره و افسون',function(p){return Promise.resolve(menuCard('🗡','سلاح و زره','سطح سلاح '+(p.weaponLevel||0)+' · سطح زره '+(p.armorLevel||0)+'<br>ستاره تجهیزات '+(p.gearStar||0)+' از ۵ · سطح افسون '+(p.enchantLevel||0))+menuCard('🔧','دوام و تعمیر','دوام تجهیزات '+(p.durability==null?100:p.durability)+'٪ · تعمیرها '+(p.repairs||0)+'<br>برای تعمیر و ارتقا با راه‌رفتن پیش برام در آهنگری برو.'));}],
  ['worldmap','🌍','نقشه جهان','ده منطقه و سطح آن‌ها',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return worldMapWindow(p,d);});}],
  ['party','👥','گروه','مهمانی و رید گروهی',function(p){return Promise.resolve(menuCard('👥','گروه تو','اعضای گروه '+(p.partySize||1)+' از ۵ · دعوت‌ها '+(p.partyInvites||0))+menuCard('🐉','رید و باس گروهی','برد رید '+(p.raidWins||0)+' · صف رید '+(p.raidQueues||0)+'<br>برای نبرد گروهی در میدان شهر و تالار انجمن بازیکن‌ها را پیدا کن.'));}],
@@ -6222,7 +6287,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

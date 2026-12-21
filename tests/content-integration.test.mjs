@@ -82,3 +82,11 @@ assert.ok(live.includes('function worldMapWindow'),'world map window present');
 assert.ok(live.includes('data-world-filter'),'world map open/locked tabs present');
 assert.ok(menuCss.includes('.etr-world-window'),'world map artwork present');
 for(let r=1;r<=10;r++){const rm=monsters.filter(m=>m.region===r);assert.ok(rm[0].themeFa,'region theme '+r);assert.equal(rm.filter(m=>m.kind==='final_boss').length,1,'world map final boss '+r);}
+
+// Daily board lives only in its game-menu section, bag stays items only.
+assert.match(live, /function dailyWindow\(p\)/);
+assert.match(live, /bindDailyWindow\(detail\)/);
+assert.match(live, /data-daily-filter/);
+assert.match(live, /تقویم ورود ۷ روزه/);
+assert.match(menuCss, /\.etr-daily-cal/);
+assert.doesNotMatch(live, /etr-bag-grid[\s\S]{0,200}dailyWindow/);
