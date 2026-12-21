@@ -23,53 +23,178 @@
 <button class="hud pill" id="act" onclick="action()">✋ تعامل</button>
 <div id="panel"></div>
 <script>
-// ETRANOM simple engine: one canvas, painted plates, sprites, one loop.
+// ETRANOM living simple engine: one canvas, painted plates, world camera, wandering NPCs.
+// Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
+// NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d');
-let W,H,DPR;function rs(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',rs);rs();
+let W,H,DPR;function rs(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR}addEventListener('resize',rs);rs();
 const IMG={};function im(k,src){const i=new Image();i.src=src;IMG[k]=i;return i}
 im('city','assets/redesign/designed/ash-city-designed.webp');
 im('inside','assets/redesign/live/live-interior.webp');
 im('forest','assets/redesign/world-map/region-one-burnt-forest-overview.webp');
 im('hero','assets/redesign/sprites/warrior_2.webp');
-['priest_1','wizard_1','ranger_1','paladin_1','shaman_1'].forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
+['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
+ .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3};
 function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
-let scene='city',px=.5,py=.62,tx=null,ty=null,dir=1,walk=0,joy={x:0,y:0},near=null,insideName='';
-const doors=[{n:'آهنگری برام',x:.30,y:.42},{n:'مسافرخانه الا',x:.70,y:.42},{n:'کیمیاگری لیورا',x:.22,y:.66},{n:'انجمن تورن',x:.78,y:.66},{n:'دروازه شمالی · جنگل سوخته',x:.5,y:.16,forest:1}];
-const npcs=[{n:'تورن',x:.62,y:.55,i:0},{n:'لیورا',x:.38,y:.55,i:1},{n:'برام',x:.30,y:.50,i:2},{n:'سنا',x:.70,y:.50,i:3},{n:'میرا',x:.5,y:.78,i:4}];
+// World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
+const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'}};
+let scene='city',near=null,insideName='',insideNpc=1,tNow=0;
+const hero={x:1024,y:960,tx:null,ty:null,dir:1,phase:0,moving:false,h:134};
+let cam={x:hero.x,y:hero.y},joy={x:0,y:0};
+const doors=[
+ {n:'معبد آتش سنا',x:470,y:470},{n:'دروازه شمالی · جنگل سوخته',x:1024,y:255,forest:1},
+ {n:'کیمیاگری لیورا',x:1455,y:470},{n:'مسافرخانه الا',x:330,y:700},
+ {n:'انجمن تورن',x:1760,y:650},{n:'آهنگری برام',x:640,y:1010},
+ {n:'درمانگاه نارا',x:1530,y:905},{n:'بازار رن',x:1230,y:1215},
+ {n:'تالار نبرد',x:650,y:1415}];
+// Building bodies are solid; doors sit on their front steps.
+const solids=[[330,260,300,180],[700,140,160,220],[1200,190,260,170],[1430,320,220,150],
+ [1660,420,340,210],[110,540,320,150],[460,830,370,170],[1430,740,290,150],
+ [980,1030,520,170],[390,1150,560,240]];
+const fountain={x:1024,y:715,rx:265,ry:185};
+function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,phase:Math.random()*7,moving:false,h:114+((i*7)%16),say,talk:4+i*2.7}}
+const npcs=[
+ npc('تورن',0,1800,700,[[1800,700],[1900,800],[1800,920],[1720,760]],'مأموریت تازه داریم!'),
+ npc('لیورا',1,1390,560,[[1390,560],[1300,650],[1420,700]],'معجون تازه رسید'),
+ npc('برام',2,760,1040,[[760,1040],[900,1060],[850,1120]],'شمشیرت رو تیز کنم؟'),
+ npc('سنا',3,560,540,[[560,540],[680,600],[580,680]],'آتش معبد روشنه'),
+ npc('میرا',4,300,930,[[300,930],[430,980],[330,1060]],'اسب‌ها آماده‌ان'),
+ npc('الا',5,400,730,[[400,730],[520,760],[430,800]],'اتاق خالی داریم'),
+ npc('نارا',6,1460,950,[[1460,950],[1360,1010],[1520,1020]],'زخمی؟ بیا درمانگاه'),
+ npc('آمون',7,760,430,[[760,430],[860,500],[720,540]],'کریستال‌ها می‌درخشن'),
+ npc('رن',8,1150,1240,[[1150,1240],[1350,1260],[1250,1330]],'بهترین قیمت بازار!'),
+ npc('آردن',9,1024,380,[[1024,380],[900,470],[1150,470],[1024,500]],'شهر امنه، قهرمان')];
+const wolf={n:'گرگ خاکستر',i:2,x:1280,y:720,route:[[1280,720],[1050,820],[900,650],[1150,560]],ri:0,wait:0,dir:-1,phase:0,moving:false,h:124};
+const lamps=[[820,430],[1230,430],[800,700],[1250,700],[850,980],[1200,980],[500,620],[1560,620]];
+let parts=[],embers=Array.from({length:46},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
-function plate(img){if(!img.complete||!img.naturalWidth){x.fillStyle='#2a1b4d';x.fillRect(0,0,W,H);return}
- const s=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*s,h=img.naturalHeight*s;
- x.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
-function sprite(img,cx,cy,h,name){x.fillStyle='#000a';x.beginPath();x.ellipse(cx,cy,26,8,0,0,7);x.fill();
- if(img.complete&&img.naturalWidth){const w=h*img.naturalWidth/img.naturalHeight;
- x.save();x.translate(cx,cy);x.scale(dir<0&&img===IMG.hero?-1:1,1);x.drawImage(img,-w/2,-h,w,h);x.restore()}
- if(name){x.font='800 14px Tahoma';x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=4;x.strokeText(name,cx,cy+22);x.fillText(name,cx,cy+22)}}
-function sign(t,cx,cy){x.font='800 15px Tahoma';const w=x.measureText(t).width+22;x.fillStyle='#5b3a1ecc';x.strokeStyle='#c9a227';x.lineWidth=2;
- x.beginPath();x.roundRect(cx-w/2,cy-16,w,32,9);x.fill();x.stroke();x.fillStyle='#ffe9a8';x.textAlign='center';x.fillText(t,cx,cy+5)}
-let last=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;
+function viewW(){return W<H?640:1000}
+function scale(){return W/viewW()}
+function blocked(nx,ny){
+ if(scene==='city'){
+  const dx=(nx-fountain.x)/fountain.rx,dy=(ny-fountain.y)/fountain.ry;
+  if(dx*dx+dy*dy<1)return true;
+  for(const r of solids)if(nx>r[0]&&nx<r[0]+r[2]&&ny>r[1]&&ny<r[1]+r[3])return true;
+ }
+ const w=WORLD[scene];return nx<50||ny<70||nx>w.w-50||ny>w.h-40;
+}
+function move(e,dx,dy){ // axis-separated sliding collision
+ if(!blocked(e.x+dx,e.y))e.x+=dx;
+ if(!blocked(e.x,e.y+dy))e.y+=dy;
+}
+function updateNpc(e,dt,speed){
+ if(e.wait>0){e.wait-=dt;e.moving=false;return}
+ const t=e.route[e.ri],dx=t[0]-e.x,dy=t[1]-e.y,d=Math.hypot(dx,dy);
+ if(d<14){e.ri=(e.ri+1)%e.route.length;e.wait=1.2+Math.random()*2.6;e.moving=false;return}
+ e.moving=true;e.dir=dx<0?-1:1;e.phase+=dt*8.5;
+ move(e,dx/d*speed*dt,dy/d*speed*dt*.82);
+}
+function sprite(img,e,name){
+ const bob=e.moving?Math.abs(Math.sin(e.phase))*7:Math.sin(tNow*2+e.phase)*1.6;
+ const sway=e.moving?Math.sin(e.phase)*.045:Math.sin(tNow*1.4+e.phase)*.012;
+ x.fillStyle='rgba(0,0,0,.42)';x.beginPath();
+ x.ellipse(e.x,e.y+4,e.h*.30*(e.moving?1-Math.abs(Math.sin(e.phase))*.14:1),e.h*.085,0,0,7);x.fill();
+ if(img.complete&&img.naturalWidth){
+  const h=e.h,w=h*img.naturalWidth/img.naturalHeight;
+  x.save();x.translate(e.x,e.y-bob);x.rotate(sway);x.scale(e.dir,1);
+  x.drawImage(img,-w/2,-h,w,h);x.restore();
+ }
+ if(name){x.font='800 25px Tahoma';x.textAlign='center';x.fillStyle='#fff';
+  x.strokeStyle='rgba(0,0,0,.85)';x.lineWidth=6;x.strokeText(name,e.x,e.y+34);x.fillText(name,e.x,e.y+34)}
+ if(e.say&&e.talk!==undefined&&((tNow+e.talk)%16)<3.2){ // occasional speech bubble
+  x.font='700 22px Tahoma';const w=x.measureText(e.say).width+28;
+  x.fillStyle='rgba(255,251,235,.94)';x.beginPath();x.roundRect(e.x-w/2,e.y-e.h-58,w,38,14);x.fill();
+  x.beginPath();x.moveTo(e.x-8,e.y-e.h-20);x.lineTo(e.x+8,e.y-e.h-20);x.lineTo(e.x,e.y-e.h-8);x.fill();
+  x.fillStyle='#3a2400';x.textAlign='center';x.fillText(e.say,e.x,e.y-e.h-32);
+ }
+}
+function sign(t,cx,cy,alpha){x.save();x.globalAlpha=alpha;x.font='800 26px Tahoma';
+ const w=x.measureText(t).width+34;x.fillStyle='rgba(73,44,24,.92)';x.strokeStyle='#c9a227';x.lineWidth=3;
+ x.beginPath();x.roundRect(cx-w/2,cy-24,w,46,12);x.fill();x.stroke();
+ x.fillStyle='#ffe9a8';x.textAlign='center';x.fillText(t,cx,cy+9);x.restore()}
+function ring(cx,cy,r,col){x.strokeStyle=col;x.lineWidth=5;x.beginPath();x.ellipse(cx,cy,r,r*.42,0,0,7);x.stroke()}
+let last=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;tNow=t/1000;
+ // hero movement (joystick / tap target), diagonal-normalised
  let mx=joy.x,my=joy.y;
- if(tx!==null){const dx=tx-px,dy=ty-py,d=Math.hypot(dx,dy);if(d<.012)tx=null;else{mx=dx/d;my=dy/d}}
- if(mx||my){px=Math.max(.04,Math.min(.96,px+mx*dt*.28));py=Math.max(.12,Math.min(.94,py+my*dt*.28));if(mx)dir=mx>0?1:-1;walk+=dt*9}
- plate(IMG[scene==='city'?'city':scene==='inside'?'inside':'forest']);
- if(scene==='city'){doors.forEach(d=>sign(d.n,d.x*W,d.y*H-70));npcs.forEach(n=>sprite(IMG['npc'+n.i],n.x*W,n.y*H,110,n.n))}
- if(scene==='inside'){sign(insideName,W/2,H*.18);sprite(IMG.npc1,W/2,H*.48,150,'پشت پیشخوان');sign('خروج · جنوب',W/2,H*.92)}
- if(scene==='forest'){sign('جنگل سوخته · سطح ۱ تا ۱۰',W/2,H*.16);sprite(IMG.npc2,W*.68,H*.55,130,'گرگ خاکستر');sign('برگشت به شهر · جنوب',W/2,H*.92)}
- sprite(IMG.hero,px*W,py*H+Math.abs(Math.sin(walk))*6,150,'Eron');
+ if(hero.tx!==null){const dx=hero.tx-hero.x,dy=hero.ty-hero.y,d=Math.hypot(dx,dy);
+  if(d<16)hero.tx=null;else{mx=dx/d;my=dy/d}}
+ const ml=Math.hypot(mx,my);hero.moving=ml>.12;
+ if(hero.moving){const sp=265;move(hero,mx/ml*sp*dt,my/ml*sp*dt*.84);
+  if(Math.abs(mx)>.15)hero.dir=mx>0?1:-1;hero.phase+=dt*9.5;
+  if(Math.random()<dt*14)parts.push({x:hero.x+(Math.random()-.5)*24,y:hero.y+2,vx:(Math.random()-.5)*22,vy:-14-Math.random()*20,l:.7,r:5+Math.random()*7});
+ }
+ // living NPCs
+ if(scene==='city')npcs.forEach((e,i)=>updateNpc(e,dt,52+(i%4)*9));
+ if(scene==='forest')updateNpc(wolf,dt,74);
+ // camera follows hero smoothly, clamped to plate
+ const w=WORLD[scene],sc=scale(),vw=W/sc,vh=H/sc;
+ cam.x+=(hero.x-cam.x)*Math.min(1,dt*4.5);cam.y+=(hero.y-cam.y)*Math.min(1,dt*4.5);
+ cam.x=Math.max(vw/2,Math.min(w.w-vw/2,cam.x));cam.y=Math.max(vh/2,Math.min(w.h-vh/2,cam.y));
+ if(vw>=w.w)cam.x=w.w/2;if(vh>=w.h)cam.y=w.h/2;
+ x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#17102a';x.fillRect(0,0,W,H);
+ x.save();x.translate(W/2,H/2);x.scale(sc,sc);x.translate(-cam.x,-cam.y);
+ const img=IMG[w.img];
+ if(img.complete&&img.naturalWidth)x.drawImage(img,0,0,w.w,w.h);
+ else{x.fillStyle='#2a1b4d';x.fillRect(0,0,w.w,w.h)}
+ // lamp glow flicker + drifting embers (city life)
+ if(scene==='city'){
+  for(const L of lamps){const g=x.createRadialGradient(L[0],L[1],4,L[0],L[1],95);
+   g.addColorStop(0,'rgba(255,190,90,'+(.34+Math.sin(tNow*7+L[0])*.07)+')');g.addColorStop(1,'rgba(255,190,90,0)');
+   x.fillStyle=g;x.beginPath();x.arc(L[0],L[1],95,0,7);x.fill()}
+  // fountain sparkles
+  for(let i=0;i<26;i++){const a=i*2.4+tNow*.7,r=70+((i*53)%150);
+   x.fillStyle='rgba(216,180,255,'+(.35+.35*Math.sin(tNow*3+i))+')';
+   x.beginPath();x.arc(fountain.x+Math.cos(a)*r,fountain.y-40-((tNow*46+i*37)%150),3.4,0,7);x.fill()}
+ }
+ for(const p of embers){p.x+=Math.sin(tNow+p.p)*12*dt+7*dt;p.y-=9*dt*p.s;
+  if(p.y<0){p.y=w.h;p.x=Math.random()*w.w}if(p.x>w.w)p.x=0;
+  x.fillStyle='rgba(255,205,130,.55)';x.beginPath();x.arc(p.x,p.y,2.6*p.s,0,7);x.fill()}
+ if(hero.tx!==null)ring(hero.tx,hero.ty,30+Math.sin(tNow*6)*6,'rgba(255,215,106,.95)');
+ // signs + door rings (brighter when near)
+ if(scene==='city')for(const d of doors){const dist=Math.hypot(hero.x-d.x,hero.y-d.y);
+  ring(d.x,d.y,44,'rgba(255,215,106,'+(dist<170?.95:.38)+')');
+  sign(d.n,d.x,d.y-118,dist<430?1:.55)}
+ if(scene==='inside'){sign(insideName,w.w/2,150,1);sign('خروج · جنوب',w.w/2,w.h-70,1)}
+ if(scene==='forest'){sign('جنگل سوخته · سطح ۱ تا ۱۰',w.w/2,150,1);sign('برگشت به شهر · جنوب',w.w/2,w.h-70,1)}
+ // dust particles under feet
+ parts=parts.filter(p=>(p.l-=dt)>0);
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;
+  x.fillStyle='rgba(230,215,190,'+(p.l*.5)+')';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+ // depth-sorted bodies: whoever's feet are lower is in front
+ const bodies=[];
+ if(scene==='city')npcs.forEach(e=>bodies.push({e,img:IMG['npc'+e.i],name:e.n}));
+ if(scene==='inside')bodies.push({e:{x:w.w/2,y:w.h*.5,dir:-1,phase:2,moving:false,h:140},img:IMG['npc'+insideNpc],name:'پشت پیشخوان'});
+ if(scene==='forest')bodies.push({e:wolf,img:IMG.npc2,name:wolf.n});
+ bodies.push({e:hero,img:IMG.hero,name:'Eron'});
+ ring(hero.x,hero.y+4,42+Math.sin(tNow*4)*4,'rgba(255,215,106,.8)');
+ bodies.sort((a,b)=>a.e.y-b.e.y).forEach(b=>sprite(b.img,b.e,b.name));
+ x.restore();
+ // soft vignette
+ const vg=x.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.88);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,4,24,.42)');
+ x.fillStyle=vg;x.fillRect(0,0,W,H);
+ // nearest interaction
  near=null;
- if(scene==='city'){for(const d of doors)if(Math.hypot(px-d.x,py-d.y)<.13)near={t:'🚪 ورود به '+d.n,d};
-  for(const n of npcs)if(Math.hypot(px-n.x,py-n.y)<.10)near={t:'💬 گفت‌وگو با '+n.n,n}}
- if(scene==='inside')near=py>.84?{t:'🚪 خروج',exit:1}:{t:'🛎 پیشخوان · خدمات',counter:1};
- if(scene==='forest')near=py>.84?{t:'🏙 برگشت به شهر',back:1}:Math.hypot(px-.68,py-.55)<.16?{t:'⚔ نبرد با گرگ خاکستر',battle:1}:{t:'✋ تعامل'};
+ if(scene==='city'){
+  for(const d of doors)if(Math.hypot(hero.x-d.x,hero.y-d.y)<125)near={t:'🚪 ورود به '+d.n,d};
+  if(!near)for(const n of npcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:'💬 گفت‌وگو با '+n.n,n};
+ }
+ if(scene==='inside')near=hero.y>w.h-190?{t:'🚪 خروج',exit:1}:{t:'🛎 پیشخوان · خدمات',counter:1};
+ if(scene==='forest')near=hero.y>w.h-190?{t:'🏙 برگشت به شهر',back:1}
+  :Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر',battle:1}:{t:'✋ تعامل'};
  document.getElementById('act').textContent=near?near.t:'✋ تعامل';
  document.getElementById('stat').textContent='🧙 Eron · سطح '+S.lv+'/۱۰۰ · 🪙 '+S.coin+' · ❤ '+S.hp;
 }
 requestAnimationFrame(loop);
+function go(s,x,y){scene=s;hero.x=x;hero.y=y;hero.tx=null;cam.x=x;cam.y=y}
 function action(){if(!near)return;
- if(near.d){if(near.d.forest){scene='forest';px=.5;py=.85;toast('جنگل سوخته')}else{scene='inside';insideName=near.d.n;px=.5;py=.82;toast(near.d.n)}}
- else if(near.exit||near.back){scene='city';px=.5;py=.62}
+ if(near.d){if(near.d.forest){go('forest',960,1080);toast('جنگل سوخته')}
+  else{insideName=near.d.n;insideNpc=Math.abs(near.d.n.length)%10;go('inside',896,1120);toast(near.d.n)}}
+ else if(near.exit||near.back)go('city',1024,960);
  else if(near.counter)services();
- else if(near.n)show('<h2>'+near.n.n+'</h2><p>به شهر خاکستر خوش آمدی، قهرمان. مأموریت تازه در انجمن تورن منتظر توست.</p>'+closeBtn());
+ else if(near.n)show('<h2>'+near.n.n+'</h2><p>'+(near.n.say||'به شهر خاکستر خوش آمدی، قهرمان.')+'</p><p>مأموریت تازه در انجمن تورن منتظر توست.</p>'+closeBtn());
  else if(near.battle)battle();
  save()}
 function closeBtn(){return '<button class="pill" onclick="hide()">بستن</button>'}
@@ -96,8 +221,9 @@ joyEl.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
 function jend(){jid=null;joy={x:0,y:0};knob.style.left='34px';knob.style.top='34px'}
 joyEl.addEventListener('pointerup',jend);joyEl.addEventListener('pointercancel',jend);
 function jmove(e){const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left+59),dy=e.clientY-(r.top+59);const d=Math.hypot(dx,dy);
- if(d>42){dx*=42/d;dy*=42/d}knob.style.left=(34+dx)+'px';knob.style.top=(34+dy)+'px';joy={x:dx/42,y:dy/42};tx=null}
-cv.addEventListener('pointerdown',e=>{tx=e.clientX/W;ty=e.clientY/H});
-addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k){joy={x:k[0],y:k[1]};tx=null}});
+ if(d>42){dx*=42/d;dy*=42/d}knob.style.left=(34+dx)+'px';knob.style.top=(34+dy)+'px';joy={x:dx/42,y:dy/42};hero.tx=null}
+cv.addEventListener('pointerdown',e=>{const sc=scale();
+ hero.tx=cam.x+(e.clientX-W/2)/sc;hero.ty=cam.y+(e.clientY-H/2)/sc});
+addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k){joy={x:k[0],y:k[1]};hero.tx=null}});
 addEventListener('keyup',()=>joy={x:0,y:0});
 </script></body></html>
