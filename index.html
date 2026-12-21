@@ -379,6 +379,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { 
 // Owner Control is loaded after successful game startup and session initialization.
 const gate = document.getElementById('auth-gate'), form = document.getElementById('auth-form'), note = document.getElementById('auth-note'), loginBtn = document.getElementById('login-btn'), signupBtn = document.getElementById('signup-btn');
 let currentUser = null, started = false, startupPromise = null, currentSaveRevision = null;
+window.__ETRANOM_SUPABASE__ = supabase; window.__ETRANOM_CURRENT_USER__ = () => currentUser;
 const say = t => { note.textContent = t; };
 function setBusy(v) { loginBtn.disabled = v; signupBtn.disabled = v; }
 // Publish the authentication actions immediately after Supabase and the form are ready.
@@ -1572,14 +1573,14 @@ var street=img('./assets/redesign/ash-city/exterior/building-exteriors-street.we
 var interiorSmith=img('./assets/redesign/ash-city/interiors/blacksmith-interior-bram.webp');
 var interiorInn=img('./assets/redesign/ash-city/interiors/inn-interior-ella.webp');
 var interiorAlchemy=img('./assets/redesign/ash-city/interiors/alchemy-interior-liora.webp');
-var inside=null,lastTap=0;
+var inside=null,lastTap=0,remotePlayers=[];
 var npcSprites=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_2',.50,.72],['آمون','summoner_1',.32,.66],['سنا','shaman_1',.68,.66],['میرا','ranger_1',.22,.80],['آردن','paladin_1',.50,.34],['رن','assassin_1',.78,.80]].map(function(n){return{name:n[0],im:img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'),x:n[2],y:n[3]};});
 window.addEventListener('touchend',function(){var now=Date.now();if(now-lastTap<350){if(inside)inside=null;else if(py<.40&&px>.65)inside='smith';else if(py<.40&&px<.35)inside='inn';else if(py>=.40&&py<.65&&px<.30)inside='alchemy';}lastTap=now;});
 function ok(i){return i.complete&&i.naturalWidth;}
 var saved=null;try{saved=JSON.parse(localStorage.getItem('etranom_pos')||'null');}catch(e){}var px=saved?saved.x:.5,py=saved?saved.y:.58,tx=px,ty=py,keys={},saveTick=0;
 window.addEventListener('keydown',function(e){keys[e.key]=true;});
 window.addEventListener('keyup',function(e){keys[e.key]=false;});
-var joy=document.createElement('div');joy.textContent='◉';joy.style.cssText='position:fixed;left:18px;bottom:86px;width:84px;height:84px;border-radius:50%;background:rgba(24,16,44,.75);border:2px solid #d4af37;color:#ffe9a8;font-size:34px;display:flex;align-items:center;justify-content:center;z-index:1001;touch-action:none;user-select:none';document.body.appendChild(joy);
+var joy=document.createElement('div');joy.textContent='◉';joy.style.cssText='display:none;position:fixed;left:18px;bottom:86px;width:84px;height:84px;border-radius:50%;background:rgba(24,16,44,.75);border:2px solid #d4af37;color:#ffe9a8;font-size:34px;display:flex;align-items:center;justify-content:center;z-index:1001;touch-action:none;user-select:none';document.body.appendChild(joy);
 var joyOn=false;joy.addEventListener('touchstart',function(e){joyOn=true;e.preventDefault();},{passive:false});
 window.addEventListener('touchend',function(){joyOn=false;joy.textContent='◉';});
 joy.addEventListener('touchmove',function(e){if(!joyOn)return;var r=joy.getBoundingClientRect(),t=e.touches[0],dx=(t.clientX-(r.left+r.width/2))/r.width,dy=(t.clientY-(r.top+r.height/2))/r.height;tx=Math.max(.12,Math.min(.88,tx+dx*.03));ty=Math.max(.30,Math.min(.86,ty+dy*.03));joy.textContent=dx<-.2?'◀':dx>.2?'▶':dy<-.2?'▲':dy>.2?'▼':'◉';e.preventDefault();},{passive:false});
@@ -1587,7 +1588,12 @@ window.addEventListener('touchmove',function(e){var v=document.querySelector('.e
 function draw(){var v=document.querySelector('.explore-viewport');if(!v){c.style.display='none';requestAnimationFrame(draw);return;}
 var r=v.getBoundingClientRect();c.style.display='block';c.style.left=r.left+'px';c.style.top=r.top+'px';if(c.width!==Math.round(r.width)){c.width=r.width;c.height=r.height;}
 ctx.fillStyle='#171320';ctx.fillRect(0,0,c.width,c.height);
-if(inside){var im=inside==='smith'?interiorSmith:inside==='inn'?interiorInn:interiorAlchemy;if(ok(im))ctx.drawImage(im,0,0,c.width,c.height);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(c.width/2-150,10,300,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText((inside==='smith'?'داخلی آهنگری برام':inside==='inn'?'داخلی مسافرخانه الا':'داخلی کیمیاگری لیورا')+' · دوبار بزن بیرون',c.width/2,32);if(ok(avatar)){var iax=c.width*px,iay=c.height*Math.max(.55,py);ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;ctx.drawImage(avatar,iax-60,iay-170,120,170);ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.fillText('Eron',iax,iay+20);}}
+if(inside){var im=inside==='smith'?interiorSmith:inside==='inn'?interiorInn:interiorAlchemy;if(ok(im))ctx.drawImage(im,0,0,c.width,c.height);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(c.width/2-150,10,300,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText((inside==='smith'?'داخلی آهنگری برام':inside==='inn'?'داخلی مسافرخانه الا':'داخلی کیمیاگری لیورا')+' · دوبار بزن بیرون',c.width/2,32);if(ok(avatar)){var iax=c.width*px,iay=c.height*Math.max(.55,py);ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;ctx.drawImage(avatar,iax-60,iay-170,120,170);ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.fillText('Eron',iax,iay+20);}
+var worker=inside==='smith'?npcSprites[0]:inside==='inn'?npcSprites[1]:npcSprites[2];
+var wx=c.width*.72,wy=c.height*.62+Math.sin(Date.now()/500)*3;
+if(ok(worker.im))ctx.drawImage(worker.im,wx-45,wy-130,90,130);
+ctx.fillStyle='#ffe9a8';ctx.font='bold 13px sans-serif';ctx.fillText(worker.name+(inside==='smith'?' · در حال آهنگری':inside==='inn'?' · در حال پذیرایی':' · در حال ساخت معجون'),wx,wy+18);
+if(Math.abs(px-.72)<.14){ctx.fillStyle='rgba(18,12,32,.92)';ctx.fillRect(c.width/2-170,c.height*.76,340,32);ctx.fillStyle='#fff';ctx.fillText(inside==='smith'?'برام: تعمیر و ساخت سلاح اینجاست':inside==='inn'?'الا: استراحت کن، جونت پر می‌شه':'لیورا: معجون و مواد کیمیاگری دارم',c.width/2,c.height*.76+21);}}
 else if(ok(ground)){var gw=c.width*1.05,gh=gw*ground.naturalHeight/ground.naturalWidth;ctx.drawImage(ground,(c.width-gw)/2,(c.height-gh)/2,gw,gh);}
 if(!inside){if(ok(inn))ctx.drawImage(inn,c.width*.03,c.height*.05,c.width*.27,c.height*.24);
 if(ok(smith))ctx.drawImage(smith,c.width*.70,c.height*.05,c.width*.27,c.height*.24);
@@ -1599,16 +1605,18 @@ ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';c
 ctx.fillText('مسافرخانه',c.width*.165,c.height*.31);ctx.fillText('آهنگری',c.width*.835,c.height*.31);ctx.fillText('دروازه شمالی',c.width*.5,c.height*.24);ctx.fillText('کیمیاگری',c.width*.15,c.height*.57);ctx.fillText('خیابان ساختمان‌ها',c.width*.85,c.height*.57);ctx.shadowBlur=0;}
 if(keys['ArrowLeft']||keys['a'])tx-=.008;if(keys['ArrowRight']||keys['d'])tx+=.008;if(keys['ArrowUp']||keys['w'])ty-=.008;if(keys['ArrowDown']||keys['s'])ty+=.008;tx=Math.max(.12,Math.min(.88,tx));ty=Math.max(.30,Math.min(.86,ty));px+=(tx-px)*.08;py+=(ty-py)*.08;
 var solids=[[.03,.05,.30,.29],[.70,.05,.97,.29],[.38,.02,.62,.22],[.03,.34,.27,.55],[.73,.34,.97,.55]];
-solids.forEach(function(s){if(px>s[0]&&px<s[2]&&py>s[1]&&py<s[3]){py=s[3]+.01;ty=py;}});var ax=c.width*px,ay=c.height*py;
+if(!inside)solids.forEach(function(s){if(px>s[0]&&px<s[2]&&py>s[1]&&py<s[3]){py=s[3]+.01;ty=py;}});var ax=c.width*px,ay=c.height*py;
 if(!inside)npcSprites.forEach(function(n,i){var nx=c.width*(n.x+Math.sin(Date.now()/900+i)*.015),ny=c.height*n.y;if(ok(n.im))ctx.drawImage(n.im,nx-35,ny-100,70,100);ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(n.name,nx,ny+14);ctx.shadowBlur=0;});
 ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(ax,ay,42,12,0,0,7);ctx.fill();
-if(ok(avatar)){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;var bob=Math.sin(Date.now()/280)*4;ctx.drawImage(avatar,ax-70,ay-200+bob,140,200);ctx.shadowBlur=0;}
+if(!inside&&ok(avatar)){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;var bob=Math.sin(Date.now()/280)*4;ctx.drawImage(avatar,ax-70,ay-200+bob,140,200);ctx.shadowBlur=0;}
 ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('Eron · سطح ۱',ax,ay+22);ctx.font='bold 11px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText('برام · الا · لیورا · تورن · نارا · آمون · سنا · میرا · آردن · رن',c.width/2,c.height*.88);ctx.fillStyle='#ffe9a8';ctx.fillText('شهر خاکستر · فواره مرکزی',c.width/2,c.height*.93);
 var near=py<.36?(px<.35?'مسافرخانه الا':px>.65?'آهنگری برام':'دروازه شمالی'):py<.62?(px<.3?'کیمیاگری لیورا':px>.7?'خیابان ساختمان‌ها':'فواره مرکزی'):'NPCهای شهر';
 ctx.fillStyle='rgba(20,14,34,.85)';ctx.fillRect(c.width/2-110,c.height*.84,220,26);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('نزدیک: '+near+' · برای گفتگو نزدیک شو',c.width/2,c.height*.84+18);
 var talk={'برام':'برام: شمشیرت رو تیز کنم؟','الا':'الا: به مسافرخانه خوش آمدی','لیورا':'لیورا: معجون تازه دارم','تورن':'تورن: انجمن آماده نبرده','نارا':'نارا: زخمت رو درمان می‌کنم','آمون':'آمون: افسون روی سلاحت می‌ذارم','سنا':'سنا: شعلهٔ معبد ازت محافظت کنه','میرا':'میرا: اسب تازه برای سفر دارم','آردن':'آردن: دروازه شمالی امنه، جنگل سوخته نه','رن':'رن: بازار بازیکن‌ها اینجاست'};
 if(!inside)npcSprites.forEach(function(n){if(Math.abs(px-n.x)<.09&&Math.abs(py-n.y)<.09){ctx.fillStyle='rgba(18,12,32,.92)';ctx.fillRect(c.width/2-160,c.height*.76,320,30);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText(talk[n.name]||n.name,c.width/2,c.height*.76+20);}});ctx.shadowBlur=0;
-if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}requestAnimationFrame(draw);}draw();})();
+if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}
+if(saveTick%300===0&&window.__ETRANOM_SUPABASE__&&window.__ETRANOM_CURRENT_USER__){var u=window.__ETRANOM_CURRENT_USER__();if(u&&u.id){var sb=window.__ETRANOM_SUPABASE__;sb.from('etranom_presence_heartbeat').upsert({user_id:u.id,display_name:(u.user_metadata&&u.user_metadata.display_name)||'Eron',area:inside||'ash_city',pos_x:px,pos_y:py,inside:inside,updated_at:new Date().toISOString()}).then(function(){});sb.from('etranom_presence_heartbeat').select('user_id,display_name,pos_x,pos_y,inside,updated_at').neq('user_id',u.id).gt('updated_at',new Date(Date.now()-30000).toISOString()).limit(20).then(function(r){if(r&&r.data)remotePlayers=r.data;});}}
+if(!inside)remotePlayers.forEach(function(rp){if(rp.inside)return;var rx=c.width*rp.pos_x,ry=c.height*rp.pos_y;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(rx,ry,30,9,0,0,7);ctx.fill();if(ok(avatar))ctx.drawImage(avatar,rx-35,ry-100,70,100);ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#9fe8ff';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(rp.display_name||'بازیکن',rx,ry+16);ctx.shadowBlur=0;});requestAnimationFrame(draw);}draw();})();
 </script>
 
 <script>
