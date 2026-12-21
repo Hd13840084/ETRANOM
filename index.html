@@ -3060,3 +3060,38 @@ document.getElementById('etr2651-rest').onclick=function(){prog.stamina=62;prog.
 window.ETRANOM_V2651={inventory:inv,power:function(){return prog.power;}};
 })();
 </script>
+<script>
+/* ETRANOM V2701-V2730 real city life: bank/auction/fishing/cooking/pet/mine/treasure/arena/login/title */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+prog.gold=prog.gold||0;prog.bank=prog.bank||0;prog.fish=prog.fish||0;prog.meals=prog.meals||0;prog.petLevel=prog.petLevel||1;prog.mineDepth=prog.mineDepth||0;prog.arenaWins=prog.arenaWins||0;prog.stamina=prog.stamina==null?62:prog.stamina;prog.hp=prog.hp||243;prog.power=prog.power||0;
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:500px;transform:translateX(-50%);z-index:1024;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},6000);}
+function st(){return '💰 طلا '+prog.gold+' · 🏦 بانک '+prog.bank+' · 🐟 ماهی '+prog.fish+' · 🍲 غذا '+prog.meals+' · 🐺 همراه سطح '+prog.petLevel+' · ⚡ '+prog.stamina;}
+var toggle=document.createElement('button');toggle.textContent='🏙 زندگی شهر';
+toggle.style.cssText='position:fixed;left:10px;top:192px;z-index:1019;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:242px;z-index:1019;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2701-deposit','🏦 سپرده ۱۰۰ طلا در بانک')+btn('etr2701-withdraw','🏦 برداشت ۱۰۰ طلا از بانک')+btn('etr2701-fish','🎣 ماهیگیری رود ورداش (-۸ استقامت)')+btn('etr2701-cook','🍲 پخت غذا با ۲ ماهی')+btn('etr2701-eat','🍽 خوردن غذا (+جان و استقامت)')+btn('etr2701-pet','🐺 آموزش همراه (۵۰ طلا)')+btn('etr2701-mine','⛏ معدن عمیق (-۱۵ استقامت)')+btn('etr2701-treasure','🗺 نقشه گنج (۸۰ طلا)')+btn('etr2701-arena','🏟 نبرد آرنا')+btn('etr2701-login','🎁 پاداش ورود روزانه')+btn('etr2701-title','🏅 عنوان من');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';show(st());};
+function on(id,f){document.getElementById(id).onclick=f;}
+on('etr2701-deposit',function(){if(prog.gold<100){show('💰 ۱۰۰ طلا نداری.<br>'+st());return;}prog.gold-=100;prog.bank+=100;save();show('🏦 ۱۰۰ طلا در بانک سپرده شد.<br>'+st());});
+on('etr2701-withdraw',function(){if(prog.bank<100){show('🏦 موجودی بانک کمه.<br>'+st());return;}prog.bank-=100;prog.gold+=100;save();show('🏦 ۱۰۰ طلا برداشت شد.<br>'+st());});
+on('etr2701-fish',function(){var now=Date.now();if(prog.stamina<8){show('⚡ استقامت کمه.');return;}if(now-(prog.lastFish||0)<15000){show('⏳ ماهی‌ها هنوز نیامده‌اند؛ صبر کن.');return;}prog.stamina-=8;prog.lastFish=now;prog.fish+=2;prog.xp=(prog.xp||0)+8;save();show('🎣 ۲ ماهی گرفتی.<br>'+st());});
+on('etr2701-cook',function(){if(prog.fish<2){show('🐟 ۲ ماهی لازم است.<br>'+st());return;}prog.fish-=2;prog.meals+=1;save();show('🍲 غذا پخته شد.<br>'+st());});
+on('etr2701-eat',function(){if(prog.meals<1){show('🍲 غذا نداری؛ اول بپز.');return;}prog.meals-=1;prog.hp=243;prog.stamina=Math.min(62,prog.stamina+20);save();show('🍽 غذا خوردی؛ جان پر و استقامت +۲۰.<br>'+st());});
+on('etr2701-pet',function(){if(prog.gold<50){show('💰 ۵۰ طلا لازم است.');return;}prog.gold-=50;prog.petLevel+=1;prog.power+=3;save();show('🐺 همراه سطح '+prog.petLevel+' شد و قدرت +۳.<br>'+st());});
+on('etr2701-mine',function(){if(prog.stamina<15){show('⚡ استقامت کمه.');return;}prog.stamina-=15;prog.mineDepth+=1;prog.ore=(prog.ore||0)+3;if(prog.mineDepth%5===0){prog.gold+=120;show('⛏ عمق '+prog.mineDepth+': رگه طلا! +۱۲۰ طلا +۳ سنگ.<br>'+st());}else show('⛏ عمق معدن '+prog.mineDepth+' · +۳ سنگ.<br>'+st());save();});
+on('etr2701-treasure',function(){var day=new Date().toISOString().slice(0,10);if(prog.treasureDay===day){show('🗺 نقشه امروز را استفاده کرده‌ای.');return;}if(prog.gold<80){show('💰 ۸۰ طلا لازم است.');return;}prog.gold-=80;prog.treasureDay=day;prog.gold+=200;prog.xp=(prog.xp||0)+30;save();show('🗺 گنج پیدا شد: +۲۰۰ طلا +۳۰ تجربه.<br>'+st());});
+on('etr2701-arena',function(){if(prog.stamina<12){show('⚡ استقامت کمه.');return;}prog.stamina-=12;var foe=40+prog.arenaWins*8;if(prog.power+prog.petLevel*5>=foe){prog.arenaWins+=1;prog.gold+=70;prog.xp=(prog.xp||0)+20;show('🏟 در آرنا بردی! بردها: '+prog.arenaWins+' · +۷۰ طلا.<br>'+st());}else show('🏟 حریف قوی بود (قدرت لازم '+foe+')؛ تجهیزات و همراه را قوی کن.<br>'+st());save();});
+on('etr2701-login',function(){var day=new Date().toISOString().slice(0,10);if(prog.loginDay===day){show('🎁 پاداش امروز را گرفته‌ای.');return;}prog.loginDay=day;prog.loginStreak=(prog.loginStreak||0)+1;var reward=50+Math.min(6,prog.loginStreak)*10;prog.gold+=reward;save();show('🎁 ورود روزانه روز '+prog.loginStreak+': +'+reward+' طلا.<br>'+st());});
+on('etr2701-title',function(){var t=prog.arenaWins>=10?'قهرمان آرنا':prog.mineDepth>=10?'معدن‌کار ژرفا':prog.petLevel>=5?'دوست همراهان':prog.bank>=500?'بازرگان شهر خاکستر':'ماجراجوی خاکستر';prog.title=t;save();show('🏅 عنوان تو: '+t+'<br>'+st());});
+window.ETRANOM_V2701={state:st};
+})();
+</script>
