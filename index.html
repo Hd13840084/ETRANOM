@@ -1702,22 +1702,3 @@ document.getElementById('etr-battle-btn').onclick=function(){
 window.ETRANOM_V2352={progress:function(){return prog;},battle:function(){return B;}};
 })();
 </script>
-<script>
-(function(){var b=document.createElement('button');b.textContent='⚔ نبرد';b.style.cssText='position:fixed;right:14px;bottom:86px;z-index:1002;background:linear-gradient(180deg,#3a2410,#1c1206);color:#ffe9a8;border:2px solid #d4af37;border-radius:16px;padding:14px 20px;font-size:17px;font-weight:bold';document.body.appendChild(b);
-var p=document.createElement('div');p.style.cssText='position:fixed;inset:8% 5%;z-index:1003;background:linear-gradient(180deg,rgba(26,18,44,.97),rgba(12,8,24,.97));border:2px solid #d4af37;border-radius:20px;color:#fff;padding:18px;display:none;font-family:sans-serif;text-align:center;overflow:auto';document.body.appendChild(p);
-var php=243,ehp=210,log=[];
-function bar(v,m,col){return '<div style="background:#222;border-radius:8px;height:16px;margin:4px 0"><div style="width:'+Math.max(0,v/m*100)+'%;background:'+col+';height:16px;border-radius:8px"></div></div>';}
-function render(){p.innerHTML='<h2 style="color:#ffe9a8">⚔ نبرد ETRANOM</h2><div>Eron · جنگجو · سطح ۱</div>'+bar(php,243,'#dc2645')+'<div>جان '+php+'/243 · مانا 196/196 · استقامت 62/62</div><h3 style="color:#cdb8ff">VS</h3><div>گرگ وحشی · سطح ۳</div>'+bar(ehp,210,'#dc2645')+'<div>جان '+ehp+'/210</div><div style="text-align:right;background:rgba(0,0,0,.4);border-radius:12px;padding:10px;margin:12px 0;min-height:70px">'+(log.slice(-5).join('<br>')||'نبرد شروع شد')+'</div>'
-+'<button data-a="atk">حمله عادی</button> <button data-a="skill">مهارت‌ها</button> <button data-a="guard">دفاع / جاخالی</button> <button data-a="item">آیتم</button> <button data-a="guild">انجمن‌ها</button> <button data-a="social">اجتماع با بازیکنان</button> <button data-a="close">بستن</button>';
-p.querySelectorAll('button').forEach(function(x){x.style.cssText='margin:4px;padding:10px 14px;border-radius:12px;border:1px solid #d4af37;background:#241640;color:#ffe9a8;font-weight:bold';x.onclick=function(){var a=x.dataset.a;
-if(a==='close'){p.style.display='none';return;}
-if(a==='guild'){log.push('انجمن‌ها: Dark Fenrir و انجمن‌های شهر');render();return;}
-if(a==='social'){log.push('اجتماع: دوستان و گروه از اینجا در دسترس‌اند');render();return;}
-if(ehp<=0||php<=0){log.push(ehp<=0?'پیروزی! صندوق پاداش گرفتی':'شکست خوردی');render();return;}
-var dmg=a==='atk'?27:a==='skill'?45:a==='item'?0:0;
-if(a==='item'){php=Math.min(243,php+40);log.push('معجون خوردی، ۴۰ جان برگشت');}
-else if(a==='guard'){log.push('دفاع کردی، آسیب دشمن نصف شد');php-=14;}
-else{ehp-=dmg;log.push('به گرگ وحشی '+dmg+' آسیب زدی، جانش '+Math.max(0,ehp)+'/210 شد');if(ehp>0){php-=28;log.push('گرگ وحشی ۲۸ آسیب زد، جانت '+Math.max(0,php)+'/243 شد');}}
-render();};});}
-b.onclick=function(){php=243;ehp=210;log=['گرگ وحشی جلویت ایستاد'];p.style.display='block';render();};})();
-</script>
