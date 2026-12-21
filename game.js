@@ -7263,6 +7263,8 @@ async function run(mode) {
                     }
                 });
                 const safeMapAsset = api.getAsset && api.getAsset('etranom_world_map_master');
+                const redesignGroundImage = new Image();
+                redesignGroundImage.src = './assets/redesign/live/live-ash-city.webp';
                 const safeMapImage = new Image();
                 if (safeMapAsset && safeMapAsset.url) {
                     safeMapImage.src = safeMapAsset.url;
@@ -9961,6 +9963,7 @@ async function run(mode) {
                         window.etranomWorldPresence.updateLocation({ world_id: 'starting_world', region_id: state.currentDangerRegion || (state.inWesternDanger ? 'region_vardash_west' : 'starting_region'), x: p.x, y: p.y, name: cp.name || 'ماجراجو', level: cp.level || state.level || 1, player_class: cp.archetype || cp.classId || '', specialization_id: resolveMapSpecializationV2066(cp), direction: playerFacing, animation: playerAnimationTiming.state });
                     }
                     ctx.clearRect(0, 0, 720, 650);
+                    if (redesignGroundImage.complete && redesignGroundImage.naturalWidth) { ctx.save(); ctx.globalAlpha = .92; const gx = -((cameraPosition.x % 360) / 3), gy = -((cameraPosition.y % 300) / 3); ctx.drawImage(redesignGroundImage, gx - 60, gy - 40, 840, 730); ctx.restore(); }
                     ctx.save();
                     // V2028: تبدیل نمای جهان به ایزومتریک ۲:۱؛ مختصات منطقی، برخوردها و Presence دست‌نخورده می‌مانند.
                     ctx.imageSmoothingEnabled = false;
