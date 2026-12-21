@@ -635,13 +635,13 @@ body.etr-in-world #etr-overlay-joy{display:none!important}
 body.etr-in-world .explore-controls{display:none!important}
 body.etr-in-world #etr-joy-bar{display:flex!important;position:fixed!important;left:calc(14px + env(safe-area-inset-left,0px))!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;z-index:3010!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:none!important}
 body.etr-in-world #etr-joy{width:104px!important;height:104px!important;box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 18px rgba(139,92,246,.35)}
-body.etr-in-world #etr-rpg-minimap{top:calc(70px + env(safe-area-inset-top,0px))!important;right:calc(10px + env(safe-area-inset-right,0px))!important}
-body.etr-in-world #etr-rpg-wallet{top:calc(152px + env(safe-area-inset-top,0px))!important;right:calc(10px + env(safe-area-inset-right,0px))!important}
+body.etr-video-guide #etr-rpg-minimap{top:calc(128px + env(safe-area-inset-top,0px))!important;right:calc(10px + env(safe-area-inset-right,0px))!important}
+body.etr-video-guide #etr-rpg-wallet{top:calc(214px + env(safe-area-inset-top,0px))!important;right:calc(10px + env(safe-area-inset-right,0px))!important}
 @media (orientation:landscape) and (max-height:500px){
  body.etr-in-world #etr-joy-bar{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
  body.etr-in-world #etr-joy{width:84px!important;height:84px!important}
- body.etr-in-world #etr-rpg-minimap{top:calc(58px + env(safe-area-inset-top,0px))!important;width:76px!important;height:61px!important}
- body.etr-in-world #etr-rpg-wallet{top:calc(124px + env(safe-area-inset-top,0px))!important}
+ body.etr-video-guide #etr-rpg-minimap{top:calc(112px + env(safe-area-inset-top,0px))!important;width:76px!important;height:61px!important}
+ body.etr-video-guide #etr-rpg-wallet{top:calc(180px + env(safe-area-inset-top,0px))!important}
 }
 
 /* Reference-video guide: gear top-right, bag/menu below it, golden pill */
@@ -834,3 +834,11 @@ body.etr-video-guide #etr-move-interact.etr-golden-action{
  .etr-skill-btn.attack{width:62px;height:62px}
  .etr-skill-icon{font-size:20px}
  #etr-field-toast{bottom:calc(122px + env(safe-area-inset-bottom,0px))}}
+
+/* Live-audit fix: golden pill always (video), minimap/wallet clear of bag+menu, panels above HUD */
+body.etr-video-guide #etr-move-interact{background:linear-gradient(180deg,#ffe9a8,#e8a93c 55%,#b96f16)!important;color:#3a2205!important;border:2px solid #fff0c0!important;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(232,169,60,.75)!important}
+body.etr-video-guide #etr-rpg-minimap{top:calc(128px + env(safe-area-inset-top,0px))!important}
+body.etr-video-guide #etr-rpg-wallet{top:calc(214px + env(safe-area-inset-top,0px))!important}
+@media (orientation:landscape) and (max-height:500px){body.etr-video-guide #etr-rpg-minimap{top:calc(112px + env(safe-area-inset-top,0px))!important}body.etr-video-guide #etr-rpg-wallet{top:calc(180px + env(safe-area-inset-top,0px))!important}}
+#etr-game-menu-sheet,#etr-move-sheet{z-index:3050!important}
+body:has(#etr-game-menu-sheet[style*="block"]) #etr-joy-bar,body:has(#etr-move-sheet[style*="block"]) #etr-joy-bar{display:none!important}

@@ -82,9 +82,8 @@ else if(Math.abs(px-.50)<.10&&Math.abs(py-.72)<.10)inside='clinic';
 else if(Math.abs(px-.32)<.10&&Math.abs(py-.66)<.10)inside='enchanter';
 else if(Math.abs(px-.68)<.10&&Math.abs(py-.66)<.10)inside='shrine';
 else if(Math.abs(px-.22)<.10&&Math.abs(py-.80)<.10)inside='stable';
-else if(Math.abs(px-.50)<.10&&Math.abs(py-.34)<.10)inside='guard';
+else if(Math.abs(px-.38)<.10&&Math.abs(py-.28)<.10)inside='guard';
 else if(Math.abs(px-.78)<.10&&Math.abs(py-.80)<.10)inside='market';
-else if(Math.abs(px-.50)<.10&&Math.abs(py-.34)<.10)inside='guard';
 else if(Math.abs(px-.62)<.10&&Math.abs(py-.82)<.10)inside='pvp';
 else if(py>.80){inside=px<.38?'grainfield':px<.66?'rootwood':'ironhollow';}else if(py<.40&&px>.65)inside='smith';else if(py<.40&&px<.35)inside='inn';else if(py>=.40&&py<.65&&px<.30)inside='alchemy';else if(py<.40&&px>=.35&&px<=.65)inside='region';}lastTap=now;});
 function ok(i){return i.complete&&i.naturalWidth;}
@@ -7089,7 +7088,7 @@ function openMenuSection(id){
  var p=prog(),sec=null;MENU_SECTIONS.forEach(function(x){if(x[0]===id)sec=x;});if(!sec)return;
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
- detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
+ detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';menuSheet.scrollTop=0;
  sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);bindArenaWindow(detail);bindDungeonWindow(detail);bindCompanionWindow(detail);bindEventsWindow(detail);bindCodexWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
@@ -7097,13 +7096,14 @@ menuBtn.onclick=function(){
  var p=prog(),region=menuRegion(p);
  sheet.style.display='none';
  menuSheet.innerHTML='<div class="etr-menu-head"><div><h3>☰ منوی بازی</h3><span>منطقه '+region+' · سطح '+(p.level||1)+' از ۱۰۰</span></div><button id="etr-game-menu-close">✕</button></div>'
+ +'<div id="etr-game-menu-detail"><div class="etr-menu-loading">یک بخش را انتخاب کن؛ هر محتوا بخش جداگانه خودش را دارد.</div></div>'
  +MENU_ZONES.map(function(zone){return '<h4 class="etr-menu-zone">'+zone[0]+'</h4><div class="etr-menu-grid">'+zone[1].map(function(id){var sec=null;MENU_SECTIONS.forEach(function(x){if(x[0]===id)sec=x;});return sec?'<button class="etr-menu-tile" data-section="'+sec[0]+'"><span>'+sec[1]+'</span><b>'+sec[2]+'</b><small>'+sec[3]+'</small></button>':'';}).join('')+'</div>';}).join('')
- +'<div id="etr-game-menu-detail"><div class="etr-menu-loading">یک بخش را انتخاب کن؛ هر محتوا بخش جداگانه خودش را دارد.</div></div>';
+;
  menuSheet.style.display='block';showBackdrop();
  document.getElementById('etr-game-menu-close').onclick=closePanels;
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.onclick=function(){openMenuSection(b.getAttribute('data-section'));};});
 };
-var npcs=[['برام',.82,.42],['الا',.18,.42],['لیورا',.15,.68],['تورن',.85,.68],['نارا',.50,.72],['آمون',.32,.66],['سنا',.68,.66],['میرا',.22,.80],['آردن',.50,.34],['رن',.78,.80]];
+var npcs=[['برام',.82,.42],['الا',.18,.42],['لیورا',.15,.68],['تورن',.85,.68],['نارا',.50,.72],['آمون',.32,.66],['سنا',.68,.66],['میرا',.22,.80],['آردن',.38,.34],['رن',.78,.80]];
 var mons=[['گرگ وحشی',.24,.58],['مرد مرده',.48,.66],['جادوگر مرده',.66,.58]];
 function context(pos){
  if(!pos)return{interact:null,battle:null};
@@ -7131,7 +7131,7 @@ function context(pos){
  if(y<.42&&x<.35)return{interact:'🛏 ورود به مسافرخانه الا',battle:null};
  if(y<.42&&x>.65)return{interact:'⚒ ورود به آهنگری برام',battle:null};
  if(y>=.42&&y<.65&&x<.30)return{interact:'⚗ ورود به کیمیاگری لیورا',battle:null};
- var doorCtx=[['🏰 ورود به انجمن تورن',.85,.68],['✚ ورود به درمانگاه نارا',.50,.72],['🔮 ورود به افسونگر آمون',.32,.66],['🔥 ورود به معبد آتش سنا',.68,.66],['🐴 ورود به اصطبل میرا',.22,.80],['🏪 ورود به بازار رن',.78,.80],['🛡 ورود به نگهبانی آردن',.50,.34]];
+ var doorCtx=[['🏰 ورود به انجمن تورن',.85,.68],['✚ ورود به درمانگاه نارا',.50,.72],['🔮 ورود به افسونگر آمون',.32,.66],['🔥 ورود به معبد آتش سنا',.68,.66],['🐴 ورود به اصطبل میرا',.22,.80],['🏪 ورود به بازار رن',.78,.80],['🛡 ورود به نگهبانی آردن',.38,.28]];
  for(var d2=0;d2<doorCtx.length;d2++){if(Math.abs(x-doorCtx[d2][1])<.11&&Math.abs(y-doorCtx[d2][2])<.11)return{interact:doorCtx[d2][0],battle:null};}
  if(y>.80)return{interact:'🏡 ورود به آبادی',battle:null};
  for(var j=0;j<npcs.length;j++){if(Math.abs(x-npcs[j][1])<.09&&Math.abs(y-npcs[j][2])<.09)return{interact:'💬 گفتگو با '+npcs[j][0],battle:null};}
@@ -7354,7 +7354,7 @@ Object.keys(interiors).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash
 var extraIn={guild:'guild-interior-topdown-toren',clinic:'clinic-interior-topdown-nara',enchanter:'enchanter-interior-topdown-amon',shrine:'shrine-interior-topdown-sena',stable:'stable-interior-topdown-mira',guard:'guardhouse-interior-topdown-arden',market:'market-interior-topdown-ren',pvp:'pvp-interior-topdown'};
 Object.keys(extraIn).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/video-style/'+extraIn[k]+'.webp');});
 ['grainfield','rootwood','ironhollow'].forEach(function(k){A[k]=img('./assets/redesign/settlements/'+k+'-overview.webp');A[k+'_b']=img('./assets/redesign/settlements/'+k+'-remaining-buildings.webp');});
-var npcDefs=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_4',.50,.72],['آمون','summoner_3',.32,.66],['سنا','paladin_3',.68,.66],['میرا','ranger_2',.22,.80],['آردن','paladin_1',.50,.36],['رن','assassin_1',.78,.80]];
+var npcDefs=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_4',.50,.72],['آمون','summoner_3',.32,.66],['سنا','paladin_3',.68,.66],['میرا','ranger_2',.22,.80],['آردن','paladin_1',.38,.34],['رن','assassin_1',.78,.80]];
 npcDefs.forEach(function(n){n.push(img('./assets/redesign/sprites/'+n[1]+'.webp','high'));});
 var monDefs=[['گرگ وحشی','assassin_2',.24,.58],['مرد مرده','summoner_3',.48,.66],['جادوگر مرده','shaman_4',.66,.58]];
 monDefs.forEach(function(n){n.push(img('./assets/redesign/sprites/'+n[1]+'.webp'));});
@@ -7495,7 +7495,11 @@ function building(im,x,y,w,labelText){
   ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(cx+dx*.45,cy+dy*.45-hh*.48,Math.max(5,w*.012),0,7);ctx.fill();
   poly([[cx,cy+dy+w*.05],[cx+w*.20,cy+w*.02],[cx,cy-w*.06],[cx-w*.20,cy+w*.02]],'rgba(112,96,118,.85)');
  })();
- if(labelText)label(labelText,x,y+w*.11,'#ffe9a8',Math.max(36,w*.042));
+ if(labelText){var _fs=Math.max(38,w*.045);ctx.font='bold '+_fs+'px Tahoma,sans-serif';
+  var _tw=ctx.measureText(labelText).width+72,_ty=A[1]-34;
+  ctx.fillStyle='rgba(58,36,18,.94)';ctx.beginPath();ctx.roundRect(x-_tw/2,_ty-_fs*.78,_tw,_fs*1.18,22);ctx.fill();
+  ctx.strokeStyle='#d4af37';ctx.lineWidth=5;ctx.stroke();
+  label(labelText,x,_ty+_fs*.08,'#ffe9a8',_fs);}
 }
 function spriteRim(im){if(im._rim)return im._rim;var cv=document.createElement('canvas');
  cv.width=im.naturalWidth;cv.height=im.naturalHeight;var g=cv.getContext('2d');
@@ -7719,10 +7723,10 @@ function isoGround(kind,t){
       :((row+col)%2?'#3d3748':'#463f52');
     if(Math.abs(fy-.55)<.05||Math.abs(fx-.5)<.04)base=(row+col)%2?'#6b5a52':'#756258';
    }else{ /* Ash City */
-    var plaza=Math.hypot((cx-WW/2)/1050,(cy-WH*.55)/680);
+    var plaza=Math.hypot((cx-WW/2)/1050,(cy-wy(.55))/680);
     if(plaza<.42)base=(row+col)%2?'#2c4a78':'#35608f'; /* fountain water ring */
     else if(plaza<1)base=(row+col)%2?'#6d5a72':'#7a6580'; /* plaza stone */
-    else if(Math.abs(fx-.5)<.038||Math.abs(fy-.55)<.048)base=(row+col)%2?'#655668':'#716075'; /* avenues */
+    else if(Math.abs(fx-.5)<.038||Math.abs(cy-wy(.55))<330)base=(row+col)%2?'#655668':'#716075'; /* avenues */
     else{
      var di=0;for(var k=0;k<DISTRICTS.length;k++){var dd=DISTRICTS[k];
       if(fx>=dd[1]&&fx<dd[3]&&fy>=dd[2]&&fy<dd[4])di=k;}
@@ -7979,11 +7983,11 @@ function drawCity(t,playerEnt){
    ctx.beginPath();ctx.moveTo(x0-px*half,y0-py*half+26);ctx.lineTo(x1-px*half,y1-py*half+26);ctx.stroke();
   }
   avenue(WW/2,0,WW/2,WH,300);
-  avenue(0,WH*.55,WW,WH*.55,270);
+  avenue(0,wy(.55),WW,wy(.55),270);
   ctx.strokeStyle='rgba(212,175,55,.6)';ctx.lineWidth=12;
-  ctx.beginPath();ctx.ellipse(WW/2,WH*.55,980,610,0,0,7);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(WW/2,wy(.55),980,610,0,0,7);ctx.stroke();
   ctx.strokeStyle='rgba(255,235,200,.18)';ctx.lineWidth=4;
-  ctx.beginPath();ctx.ellipse(WW/2,WH*.55,820,505,0,0,7);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(WW/2,wy(.55),820,505,0,0,7);ctx.stroke();
  })();
  if(!mainMapReady)groundDetail(t,false);
  /* Isometric diamond paving over the whole partitioned city plate:
@@ -7991,7 +7995,7 @@ function drawCity(t,playerEnt){
  /* iso tile tops already drawn by isoGround */
  var ents=[];
  function ent(y,fn){ents.push({y:y,fn:fn});}
- if(!mainMapReady)ent(WH*.55,function(){var x=WW/2,y=WH*.55;shadow(x,y,430);
+ if(!mainMapReady)ent(wy(.55),function(){var x=WW/2,y=wy(.55);shadow(x,y,430);
   ctx.fillStyle='#3d3558';ctx.beginPath();ctx.ellipse(x,y,460,270,0,0,7);ctx.fill();
   ctx.fillStyle='#5f7fb8';ctx.beginPath();ctx.ellipse(x,y-30,392,214,0,0,7);ctx.fill();
   ctx.strokeStyle='rgba(190,225,255,.9)';ctx.lineWidth=12;
@@ -8012,15 +8016,14 @@ function drawCity(t,playerEnt){
    ctx.strokeStyle='#5f9e6a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(fx2,fy2+27);ctx.lineTo(fx2,fy2-15);ctx.stroke();
    ctx.fillStyle=f%3?'#c084fc':'#ffd98a';ctx.beginPath();ctx.arc(fx2,fy2-27,15,0,7);ctx.fill();}});});
  (mainMapReady?[]:[[A.gate,.50,.34,1250,'دروازه شمالی ← جنگل سوخته'],[A.inn,.18,.40,1150,'مسافرخانه الا'],
-  [A.smith,.82,.40,1150,'آهنگری برام'],[A.alchemy,.15,.62,1080,'کیمیاگری لیورا'],
-  [A.street,.85,.62,1150,'خیابان ساختمان‌ها · انجمن و بازار'],[A.houses,.50,.86,1400,'محله مسکونی · جنوب: آبادی‌ها']
+  [A.smith,.82,.40,1150,'آهنگری برام'],[A.alchemy,.15,.62,1080,'کیمیاگری لیورا']
  ]).forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
  /* All 11 Ash City buildings at real size vs the avatar (not one street
     block): guild, clinic, enchanter, shrine, stable, guard, market, PvP. */
- (mainMapReady?[]:[[A.street,.92,.50,980,'تالار انجمن تورن'],[A.inn,.60,.76,980,'درمانگاه نارا'],
-  [A.alchemy,.30,.60,940,'افسونگر آمون'],[A.gate,.70,.60,940,'معبد آتش سنا'],
-  [A.houses,.12,.86,980,'اصطبل میرا'],[A.gate,.38,.28,900,'نگهبانی آردن'],
-  [A.street,.86,.86,980,'بازار بازیکن رن'],[A.gate,.62,.28,900,'تالار PvP']
+ (mainMapReady?[]:[[A.street,.85,.68,1080,'تالار انجمن تورن'],[A.inn,.50,.72,980,'درمانگاه نارا'],
+  [A.alchemy,.32,.66,940,'افسونگر آمون'],[A.gate,.68,.66,940,'معبد آتش سنا'],
+  [A.houses,.22,.80,980,'اصطبل میرا'],[A.gate,.38,.28,900,'نگهبانی آردن'],
+  [A.street,.78,.80,980,'بازار بازیکن رن'],[A.gate,.62,.82,900,'تالار نبرد']
  ]).forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
  (mainMapReady?[]:[[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
   [.26,.36],[.74,.36],[.12,.82],[.88,.82]]).forEach(function(p){ent(wy(p[1]),function(){tree(wx(p[0]),wy(p[1]),4.2,t);});});
@@ -8029,9 +8032,9 @@ function drawCity(t,playerEnt){
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*320,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*44;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){person(n[4],nx,ny-bob,520,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){person(n[4],nx,ny-bob,360,n[0],'#fff',0,ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
- [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.68,'🚪 انجمن'],[.50,.72,'🚪 درمانگاه'],[.32,.66,'🚪 افسونگر'],[.68,.66,'🚪 معبد آتش'],[.22,.80,'🚪 اصطبل'],[.78,.80,'🚪 بازار'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
+ [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.68,'🚪 انجمن'],[.50,.72,'🚪 درمانگاه'],[.32,.66,'🚪 افسونگر'],[.68,.66,'🚪 معبد آتش'],[.22,.80,'🚪 اصطبل'],[.78,.80,'🚪 بازار'],[.62,.82,'🚪 تالار نبرد'],[.38,.28,'🚪 نگهبانی'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
   ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+150,r=86+Math.sin(t/380)*12;
    ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
    ctx.strokeStyle='rgba(139,92,246,.75)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+44,(r+44)*.34,0,0,7);ctx.stroke();
@@ -8445,7 +8448,7 @@ function draw(t){
  window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
- var ah=inRoom?430:660; /* full-body avatar, never shadow-only */
+ var ah=inRoom?400:400; /* full-body avatar, never shadow-only */
  person(A.avatar,ax,ay+bob,ah,'Eron','#9fe8ff',0,draw._face);
  var pr=prog(),hp=pr.hp==null?243:pr.hp,hpy=ay-ah*1.12-72;
  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-120,hpy,240,30);
@@ -10707,9 +10710,9 @@ function tick(){
  show(gear,'flex');
  var interact=document.getElementById('etr-move-interact');
  if(interact){var near=(interact.textContent||'').trim()!=='✋ تعامل';
-  interact.classList.toggle('etr-golden-action',near);
+  interact.classList.add('etr-golden-action');
   interact.style.setProperty('display','block','important');}
- var canProject=!!window.__etrProject&&p&&!p.inside;
+ var canProject=false; /* canvas wooden sign is attached to each building; DOM plates floated disconnected in live audit */
  BUILDINGS.forEach(function(b,i){
   var el=plates[i];if(!canProject){show(el,'none');return;}
   var q=window.__etrProject(b[1],b[2]);
