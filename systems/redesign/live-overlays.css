@@ -121,7 +121,7 @@ body.etr-reduce-motion *,body.etr-reduce-motion *:before,body.etr-reduce-motion 
 
 /* --- overlay style 13/16 --- */
 #etr-pro-menu-btn,#etr-pro-menu,#etr-quick-bar,#etr-ui-tools,#etr-ui-chips,#etranom-button-dock,.etr-floating-shortcuts{display:none!important}
-#etr-rpg-canvas{position:fixed;left:0;top:0;z-index:1980;opacity:1;visibility:visible;pointer-events:none;border-radius:0}
+#etr-rpg-canvas{position:fixed;left:0;top:0;z-index:1995;opacity:1;visibility:visible;pointer-events:none;border-radius:0}
 #etr-rpg-vitals{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:2000;display:none;background:rgba(14,10,26,.78);border:1px solid rgba(212,175,55,.65);border-radius:14px;padding:8px 10px;font:700 11px Tahoma,sans-serif;color:#ffe9a8;min-width:148px;backdrop-filter:blur(3px)}
 #etr-rpg-vitals .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.14);margin:4px 0;overflow:hidden}
 #etr-rpg-vitals .fill{height:100%;border-radius:99px}
@@ -133,7 +133,7 @@ body.etr-reduce-motion *,body.etr-reduce-motion *:before,body.etr-reduce-motion 
 #etr-rpg-banner{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1998;display:none;background:rgba(14,10,26,.88);border:1px solid rgba(212,175,55,.75);border-radius:999px;color:#ffe9a8;padding:8px 18px;font:800 14px Tahoma,sans-serif;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.55)}
 
 /* --- overlay style 15/16 --- */
-#etr-rpg-fx{position:fixed;left:0;top:0;z-index:1990;opacity:1;visibility:visible;pointer-events:none}
+#etr-rpg-fx{position:fixed;left:0;top:0;z-index:1996;opacity:1;visibility:visible;pointer-events:none}
 #etr-rpg-objective{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1997;display:none;background:rgba(14,10,26,.72);border:1px solid rgba(139,92,246,.55);border-radius:999px;color:#e9d5ff;padding:5px 14px;font:700 11px Tahoma,sans-serif;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 
 /* --- overlay style 16/16 --- */

@@ -5950,7 +5950,7 @@ function drawCity(t,playerEnt){
  ctx.fillStyle='#38304a';for(var gy=0;gy<10;gy++)for(var gx=0;gx<14;gx++)if((gx+gy)%2)ctx.fillRect(gx*128,gy*128,128,128);
  ctx.fillStyle='rgba(76,58,96,.55)';for(var gp=0;gp<46;gp++){ctx.beginPath();ctx.ellipse(hash(gp+700)*WW,hash(gp+800)*WH,34+hash(gp+900)*70,16+hash(gp+1000)*30,0,0,7);ctx.fill();}
  if(ok(A.ground))ctx.drawImage(A.ground,0,0,WW,WH);
- ctx.fillStyle='rgba(24,18,38,.22)';ctx.fillRect(0,0,WW,WH);
+ ctx.fillStyle='rgba(24,18,38,.07)';ctx.fillRect(0,0,WW,WH);
  /* stone roads: north-south + east-west + plaza */
  ctx.fillStyle='rgba(96,82,86,.88)';
  ctx.fillRect(WW/2-70,0,140,WH);ctx.fillRect(0,WH*.55-58,WW,116);
@@ -6157,7 +6157,7 @@ function draw(t){
  if(c.parentElement!==document.body)document.body.appendChild(c);
  c.style.setProperty('position','fixed','important');
  c.style.setProperty('left','0px','important');c.style.setProperty('top','0px','important');
- c.style.setProperty('z-index','1980','important');
+ c.style.setProperty('z-index','1995','important');
  c.style.setProperty('display','block','important');
  c.style.setProperty('opacity','1','important');
  c.style.setProperty('visibility','visible','important');
@@ -6169,14 +6169,22 @@ function draw(t){
  if(!isFinite(p.x))p={x:.5,y:isFinite(p.y)?p.y:.58,inside:p.inside||null};
  if(!isFinite(p.y))p={x:p.x,y:.58,inside:p.inside||null};
  if(!isFinite(cam.x)||!isFinite(cam.y)){cam.x=WW/2;cam.y=WH/2;}
- var scale=Math.max(r.width/WW,r.height/WH)*1.12; /* low zoom: see town/interior around player, no black void */
+ /* Portrait phone: fit ~760 world px across (low zoom, whole town height
+    visible) instead of cover-height zoom that cropped the city to darkness.
+    Landscape: fit height. Painted surround below fills any remainder. */
+ var scale=r.width<r.height?r.width/760:Math.max(r.width/WW,r.height/WH)*1.02;
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
  cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
  cam.x=Math.max(vw/2,Math.min(WW-vw/2,cam.x));cam.y=Math.max(vh/2,Math.min(WH-vh/2,cam.y));
  if(vw>=WW)cam.x=WW/2;if(vh>=WH)cam.y=WH/2;
  ctx.setTransform(dpr,0,0,dpr,0,0);
- ctx.fillStyle='#2a2338';ctx.fillRect(0,0,r.width,r.height);
+ /* painted ash surround: never a black void around the world on portrait */
+ var sg=ctx.createLinearGradient(0,0,0,r.height);
+ sg.addColorStop(0,'#3a3152');sg.addColorStop(.5,'#2e2745');sg.addColorStop(1,'#241d38');
+ ctx.fillStyle=sg;ctx.fillRect(0,0,r.width,r.height);
+ ctx.fillStyle='rgba(192,132,252,.20)';
+ for(var sp=0;sp<70;sp++){ctx.beginPath();ctx.arc((sp*173)%r.width,(sp*257)%r.height,2+(sp%3),0,7);ctx.fill();}
  ctx.save();ctx.scale(scale,scale);ctx.translate(-(cam.x-vw/2),-(cam.y-vh/2));
  var playerEnt={y:ty2,fn:drawAvatar};
  try{
@@ -6379,7 +6387,7 @@ function draw(t){
  var cx=r.width/2,cy=r.height*.56;
  /* day/night tint by real hour */
  var h=new Date().getHours(),night=(h>=19||h<6);
- if(night){g.fillStyle='rgba(18,10,44,.12)';g.fillRect(0,0,r.width,r.height);
+ if(night){g.fillStyle='rgba(18,10,44,.05)';g.fillRect(0,0,r.width,r.height);
   var lg=g.createRadialGradient(cx,cy-40,10,cx,cy-40,190);lg.addColorStop(0,'rgba(255,190,90,.20)');lg.addColorStop(1,'rgba(255,190,90,0)');
   g.fillStyle=lg;g.beginPath();g.arc(cx,cy-40,190,0,7);g.fill();}
  /* ash rain weather */
@@ -6417,7 +6425,7 @@ function draw(t){
  }
  /* soft vignette */
  var vg=g.createRadialGradient(cx,cy,r.height*.34,cx,cy,r.height*.78);
- vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,3,12,.18)');
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,3,12,.08)');
  g.fillStyle=vg;g.fillRect(0,0,r.width,r.height);
 }
 requestAnimationFrame(draw);
