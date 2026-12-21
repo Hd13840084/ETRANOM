@@ -555,3 +555,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
  #etr-rpg-wallet{right:calc(8px + env(safe-area-inset-right,0px));top:calc(72px + env(safe-area-inset-top,0px))}
  #etr-rpg-status{left:calc(8px + env(safe-area-inset-left,0px));top:calc(88px + env(safe-area-inset-top,0px))}
 }
+
+/* RPG achievements window: progress bars inside market-style rows. */
+.etr-ach-bar{display:block;height:8px;margin-top:5px;border-radius:999px;border:1px solid rgba(212,175,55,.55);background:rgba(10,7,20,.9);overflow:hidden}
+.etr-ach-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#8b5cf6,#d4af37,#ffe9a8);box-shadow:0 0 10px rgba(212,175,55,.65)}
+.etr-ach-row.done{border:2px solid #d4af37;box-shadow:0 0 16px rgba(212,175,55,.45)}

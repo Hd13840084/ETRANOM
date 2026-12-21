@@ -6502,6 +6502,58 @@ function bindMarketWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Classic RPG achievements window (inspired by MMO achievement/codex
+   screens; original ETRANOM implementation, no copy): title banner, badge
+   strip, category tabs, progress-bar rows and a detail plaque. Menu
+   achievements section only; nothing added to the map or the bag. */
+function achievementsWindow(p){
+ var rows=[
+  ['⚔','پیروز میدان','battle',p.wins||0,100,'۱۰۰ نبرد ببر','نبرد با راه‌رفتن روی نقشه و رسیدن به هیولا شروع می‌شود؛ مهارت‌ها در نبرد منو هستند، نه کارت دست.'],
+  ['👑','باس‌کش خاکستر','battle',p.bossKills||0,10,'۱۰ باس منطقه را شکست بده','باس نهایی هر منطقه در محدوده ششم است و روی نقشه با راه‌رفتن به او می‌رسی.'],
+  ['🏰','فاتح سیاه‌چال','battle',p.dungeonWave||0,6,'هر ۶ موج سیاه‌چال را رد کن','سیاه‌چال بیشه خارزار در منطقه ۱ است؛ ورودش با راه‌رفتن روی نقشه انجام می‌شود.'],
+  ['🗼','بالارونده برج باستانی','progress',p.towerFloor||0,20,'به طبقه ۲۰ برج برس','باس برج در طبقه‌های ۴، ۸، ۱۲، ۱۶ و ۲۰ است و کلید برج ۱۲٪ شانس دراپ دارد.'],
+  ['⭐','ماجراجوی باتجربه','progress',p.level||1,100,'به سطح ۱۰۰ برس','هر منطقه ۱۰ سطح دارد؛ سطح تو منطقه و ماموریت و هیولای بعدی را مشخص می‌کند.'],
+  ['🔨','سازنده تجهیزات','progress',p.crafted||0,50,'۵۰ آیتم بساز','ساخت در بخش ساخت منو خوانده می‌شود و موادش از شکار و جمع‌کردن روی نقشه می‌آید.'],
+  ['🤝','دوست ماجراجوها','social',p.friends||0,20,'۲۰ دوست پیدا کن','بازیکن‌ها را در شهر خاکستر و میدان پیدا کن، دوست شو و با هم گروه بساز.'],
+  ['🏰','یاور انجمن','social',p.guildQuests||0,30,'۳۰ ماموریت انجمن انجام بده','تورن در انجمن ماجراجویان شهر خاکستر ماموریت می‌دهد؛ با راه‌رفتن وارد انجمن شو.']
+ ];
+ var done=rows.filter(function(r){return r[3]>=r[4];}).length;
+ var list=rows.map(function(r){
+  var pct=Math.min(100,Math.round(r[3]/r[4]*100)),fin=r[3]>=r[4];
+  return '<button class="etr-market-row etr-ach-row'+(fin?' done':'')+'" data-ach-row="'+r[2]+'" data-name="'+r[0]+' '+r[1]+'"'
+   +' data-meta="'+r[6]+'<br>هدف: '+r[5]+' · پیشرفت تو '+r[3]+' از '+r[4]+(fin?' · ✅ کامل شده':'')+'">'
+   +'<span class="etr-market-medal">'+r[0]+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+r[1]+(fin?' ✅':'')+'</b><small>'+r[5]+'</small>'
+   +'<span class="etr-ach-bar"><i style="width:'+pct+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">'+r[3]+'/'+r[4]+'</span></button>';
+ }).join('');
+ return '<div class="etr-market-window"><div class="etr-market-banner"><span class="etr-market-crest">🏆</span><div>'
+  +'<b>تالار دستاوردها</b>'
+  +'<small>لقب فعلی: '+(p.titleName||p.title||'ماجراجوی خاکستر')+' · قدرت لقب '+(p.titlePower||0)+' · نشان‌ها '+(p.badges||0)+'</small>'
+  +'<small>دستاورد کامل‌شده '+done+' از '+rows.length+'؛ روی هر دستاورد بزن تا راه کامل‌کردنش را ببینی.</small></div></div>'
+  +'<div class="etr-market-strip"><span>🏆 دستاورد کامل<b>'+done+'/'+rows.length+'</b></span><span>🎖 نشان<b>'+(p.badges||0)+'</b></span>'
+  +'<span>⚔ پیروزی<b>'+(p.wins||0)+'</b></span><span>👑 باس‌کشی<b>'+(p.bossKills||0)+'</b></span></div>'
+  +'<div class="etr-quest-tabs etr-market-tabs" role="tablist">'
+  +[['all','همه'],['battle','نبرد'],['progress','پیشرفت'],['social','اجتماعی']].map(function(t,i){
+     return '<button role="tab" data-ach-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-market-list">'+list+'</div>'
+  +'<div class="etr-bag-detail" id="etr-ach-detail">روی یک دستاورد بزن تا هدف و راه کامل‌کردنش را ببینی؛ دستاوردها فقط همین‌جا در منو هستند و روی نقشه دکمه‌ای ندارند.</div>'
+  +'</div>';
+}
+function bindAchievementsWindow(root){
+ root.querySelectorAll('[data-ach-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-ach-filter');
+  root.querySelectorAll('[data-ach-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-ach-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-ach-row')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-ach-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-ach-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-ach-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🏆</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6518,7 +6570,7 @@ var MENU_SECTIONS=[
  ['worldmap','🌍','نقشه جهان','ده منطقه و سطح آن‌ها',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return worldMapWindow(p,d);});}],
  ['party','👥','گروه','قاب گروه، نقش‌ها و رید',function(p){return Promise.resolve(partyWindow(p));}],
  ['market','🏪','بازار','خرید، فروش و حراج',function(p){return Promise.resolve(marketWindow(p));}],
- ['achievements','🏆','دستاورد','نشان، لقب و رکورد',function(p){return Promise.resolve(menuCard('🏆','رکوردهای تو','پیروزی '+(p.wins||0)+' · باس‌کشی '+(p.bossKills||0)+'<br>طبقه برج '+(p.towerFloor||0)+' از ۲۰ · نشان‌ها '+(p.badges||0))+menuCard('👑','لقب فعلی',(p.titleName||p.title||'ماجراجوی خاکستر')+'<br>قدرت لقب '+(p.titlePower||0)));}],
+ ['achievements','🏆','دستاورد','تالار دستاورد و لقب',function(p){return Promise.resolve(achievementsWindow(p));}],
  ['professions','🔨','حرفه‌ها','ماهیگیری، آشپزی و ساخت',function(p){return Promise.resolve(menuCard('🎣','حرفه‌های زندگی','ماهیگیری سطح '+(p.fishingLevel||0)+' · آشپزی سطح '+(p.cookingLevel||0))+menuCard('⚒','حرفه اصلی','سطح حرفه '+(p.professionLevel||p.profLevel||0)+' · تجربه حرفه '+(p.professionXp||0)+'<br>برای کار پیش NPC هر حرفه در شهر و آبادی‌ها برو.'));}],
  ['mail','✉','نامه و هدیه','نامه، هدیه و پیام خصوصی',function(p){return Promise.resolve(menuCard('✉','نامه‌های تو','زنجیره نامه روزانه '+(p.mailStreak||0)+' روز · پیام خصوصی '+(p.privateMsgs||0))+menuCard('🎁','هدیه‌ها','هدیه فرستاده '+(p.giftsSent||0)+' · امتیاز مهربانی '+(p.kindness||0)));}],
  ['settings','⚙','تنظیمات','صدا، ذخیره و راهنما',function(p){return Promise.resolve(menuCard('🔊','صدا و نمایش','صدا '+(p.sound===false?'خاموش':'روشن')+' · ذخیره ابری '+(p.cloudSaves||0)+' بار')+menuCard('🧭','راهنمای حرکت','جوی‌استیک پایین چپ · تعامل و نبرد فقط وقتی نزدیک چیزی هستی<br>ورود به منطقه و ساختمان با راه‌رفتن روی نقشه است.'));}],
@@ -6531,7 +6583,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){
