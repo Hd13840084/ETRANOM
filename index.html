@@ -14,6 +14,34 @@
 #panel h2{margin:0 0 10px;color:#ffd76a}.row{display:flex;justify-content:space-between;align-items:center;background:#ffffff14;border-radius:12px;padding:10px 12px;margin:8px 0}
 .row button{background:linear-gradient(#ffd76a,#e8a91c);border:0;border-radius:999px;padding:8px 16px;font:800 14px Tahoma;cursor:pointer}
 #toast{left:50%;transform:translateX(-50%);top:70px;background:#000a;border-radius:999px;padding:8px 18px;display:none;font-weight:700}
+
+#battle{position:fixed;inset:0;z-index:20;display:none;overflow-y:auto;background:linear-gradient(rgba(16,8,32,.88),rgba(16,8,32,.96)),url('assets/redesign/world-map/region-one-burnt-forest-overview.webp') center/cover;color:#fff}
+.bwrap{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
+.bhead{display:flex;justify-content:space-between;align-items:center}.bhead h1{margin:0;font-size:30px;letter-spacing:4px;color:#f3d98b;text-align:center}.bhead small{display:block;letter-spacing:2px;color:#cbb8ff;font-size:10px}
+.chip{border:1px solid #c9a227;border-radius:999px;padding:7px 12px;background:#241638cc;font-weight:700}
+.bcard{border:2px solid #c9a227;border-radius:20px;background:linear-gradient(160deg,#2b1748ee,#170d2bee);padding:14px;margin-top:12px;box-shadow:0 12px 34px #000a}
+.bar{height:15px;background:#0009;border-radius:99px;overflow:hidden;margin:5px 0 9px}.bar i{display:block;height:100%;border-radius:99px;transition:width .55s ease}
+.hp i{background:linear-gradient(90deg,#ff3b57,#ff7a5c)}.mp i{background:linear-gradient(90deg,#2477ff,#54c8ff)}.st i{background:linear-gradient(90deg,#8b3dff,#d66bff)}
+.vs{text-align:center;font-size:30px;font-weight:900;color:#f3d98b;margin:8px 0;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.13);text-shadow:0 0 22px #ffb52e}}
+.foes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.foe{border:2px solid #6d4ca8;border-radius:16px;overflow:hidden;background:#1b0f33;cursor:pointer;animation:floaty 2.6s ease-in-out infinite}
+.foe:nth-child(2){animation-delay:.7s}.foe:nth-child(3){animation-delay:1.3s}
+@keyframes floaty{50%{transform:translateY(-6px)}}
+.foe.sel{border-color:#ffd76a;box-shadow:0 0 0 2px #ffd76a66,0 0 24px #ffb52e66}
+.foe .pic{height:128px;background-image:url('assets/redesign/characters-items/region-one-monsters-bosses.webp');background-size:340% auto;animation:breath 2.2s ease-in-out infinite}
+@keyframes breath{50%{filter:brightness(1.18);transform:scale(1.035)}}
+.foe .nm{text-align:center;font-weight:800;padding:7px 2px}.foe .bar{margin:0 8px 8px;height:12px}
+.foe.dead{filter:grayscale(1);opacity:.45;transform:rotate(-3deg) translateY(8px);animation:none}
+.foe.hit{animation:shake .45s}@keyframes shake{20%{transform:translateX(-8px) rotate(-2deg)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
+.blog{min-height:74px;max-height:110px;overflow:auto;line-height:1.9;color:#eadfff}
+.bbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bbtns button,.bsocial button{background:linear-gradient(160deg,#3a2163,#21113f);color:#fff;border:2px solid #8b6fd8;border-radius:16px;padding:15px 8px;font:800 16px Tahoma;cursor:pointer}
+.bbtns button:active,.bsocial button:active{transform:scale(.97);border-color:#ffd76a}
+.bbtns button:disabled{opacity:.45}.wide{grid-column:1/-1}
+.bsocial{display:flex;justify-content:space-between;gap:12px;margin-top:14px}.bsocial button{flex:1}
+.loot{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff22;padding:11px 2px}
+@media(max-width:480px){.foe .pic{height:96px}.bhead h1{font-size:24px}}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div class="hud" id="stat"></div>
@@ -21,7 +49,7 @@
 <div class="hud" id="toast"></div>
 <div class="hud" id="joy"><div id="knob"></div></div>
 <button class="hud pill" id="act" onclick="action()">✋ تعامل</button>
-<div id="panel"></div>
+<div id="panel"></div><div id="battle"></div>
 <script>
 // ETRANOM living simple engine: one canvas, painted plates, world camera, wandering NPCs.
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
@@ -35,8 +63,8 @@ im('forest','assets/redesign/world-map/region-one-burnt-forest-overview.webp');
 im('hero','assets/redesign/sprites/warrior_2.webp');
 ['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
-let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3};
-function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
+let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
+S.st??=60;S.xp??=0;S.mat??={};function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
 const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'}};
 let scene='city',near=null,insideName='',insideNpc=1,tNow=0;
@@ -84,11 +112,11 @@ function move(e,dx,dy){ // axis-separated sliding collision
  if(!blocked(e.x,e.y+dy))e.y+=dy;
 }
 function updateNpc(e,dt,speed){
- if(e.wait>0){e.wait-=dt;e.moving=false;return}
+ if(e.wait>0){e.wait-=dt;e.moving=false;e.phase+=dt*2;if(Math.sin(tNow*.9+e.phase*3)>.92)e.dir*=-1;return}
  const t=e.route[e.ri],dx=t[0]-e.x,dy=t[1]-e.y,d=Math.hypot(dx,dy);
  if(d<14){e.ri=(e.ri+1)%e.route.length;e.wait=1.2+Math.random()*2.6;e.moving=false;return}
  e.moving=true;e.dir=dx<0?-1:1;e.phase+=dt*8.5;
- move(e,dx/d*speed*dt,dy/d*speed*dt*.82);
+ move(e,dx/d*speed*dt,dy/d*speed*dt*.82);if(Math.random()<dt*7)parts.push({x:e.x+(Math.random()-.5)*18,y:e.y+2,vx:(Math.random()-.5)*16,vy:-10-Math.random()*14,l:.55,r:4+Math.random()*5});
 }
 function sprite(img,e,name){
  const bob=e.moving?Math.abs(Math.sin(e.phase))*7:Math.sin(tNow*2+e.phase)*1.6;
@@ -97,7 +125,7 @@ function sprite(img,e,name){
  x.ellipse(e.x,e.y+4,e.h*.30*(e.moving?1-Math.abs(Math.sin(e.phase))*.14:1),e.h*.085,0,0,7);x.fill();
  if(img.complete&&img.naturalWidth){
   const h=e.h,w=h*img.naturalWidth/img.naturalHeight;
-  x.save();x.translate(e.x,e.y-bob);x.rotate(sway);x.scale(e.dir,1);
+  x.save();x.translate(e.x,e.y-bob);x.rotate(sway);x.scale(e.dir*(1+Math.sin(e.phase)*.018),1+(e.moving?Math.cos(e.phase*2)*.025:Math.sin(tNow*2.2+e.phase)*.014));
   x.drawImage(img,-w/2,-h,w,h);x.restore();
  }
  if(name){x.font='800 25px Tahoma';x.textAlign='center';x.fillStyle='#fff';
@@ -158,6 +186,32 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   sign(d.n,d.x,d.y-118,dist<430?1:.55)}
  if(scene==='inside'){sign(insideName,w.w/2,150,1);sign('خروج · جنوب',w.w/2,w.h-70,1)}
  if(scene==='forest'){sign('جنگل سوخته · سطح ۱ تا ۱۰',w.w/2,150,1);sign('برگشت به شهر · جنوب',w.w/2,w.h-70,1)}
+
+ // living objects: chimney smoke, swaying banners/grass, birds, fountain rings, candle flames
+ if(scene==='city'){
+  for(let i=0;i<5;i++){const bx=[520,760,1390,1760,1024][i],by=[300,210,300,430,180][i];
+   for(let j=0;j<4;j++){const ph=((tNow*.22+j*.25+i*.17)%1);
+    x.fillStyle='rgba(220,210,235,'+(.28*(1-ph))+')';x.beginPath();
+    x.arc(bx+Math.sin(tNow+j)*10+ph*36,by-ph*105,9+ph*24,0,7);x.fill()}}
+  for(const d of doors){const sw=Math.sin(tNow*2.4+d.x)*7;
+   x.fillStyle='#7b1e3a';x.beginPath();x.moveTo(d.x-58,d.y-92);x.lineTo(d.x-34,d.y-92);
+   x.lineTo(d.x-40+sw,d.y-38);x.lineTo(d.x-52+sw,d.y-48);x.closePath();x.fill();
+   x.strokeStyle='#ffd76a';x.lineWidth=2;x.stroke()}
+  for(let i=0;i<4;i++){const r=((tNow*55+i*42)%170);
+   x.strokeStyle='rgba(190,220,255,'+(.5-r/340)+')';x.lineWidth=3;x.beginPath();
+   x.ellipse(fountain.x,fountain.y+18,r,r*.38,0,0,7);x.stroke()}
+ }
+ if(scene!=='inside')for(let i=0;i<70;i++){const gx=(i*173)%w.w,gy=180+(i*211)%(w.h-260),sw=Math.sin(tNow*2.6+i)*5;
+  x.strokeStyle=scene==='forest'?'rgba(255,150,70,.55)':'rgba(140,230,160,.5)';x.lineWidth=3;
+  x.beginPath();x.moveTo(gx,gy);x.quadraticCurveTo(gx+sw,gy-18,gx+sw*1.7,gy-34);x.stroke();
+  if(i%5===0){x.fillStyle=i%10?'#ffb7d5':'#ffe27a';x.beginPath();x.arc(gx+sw*1.7,gy-36,4.5,0,7);x.fill()}}
+ if(scene==='inside')for(let i=0;i<14;i++){const fx=260+(i*97)%1270,fy=430+(i*61)%520,fl=1+Math.sin(tNow*11+i*2)*.28;
+  const g=x.createRadialGradient(fx,fy,2,fx,fy,42);g.addColorStop(0,'rgba(255,205,110,.75)');g.addColorStop(1,'rgba(255,140,40,0)');
+  x.fillStyle=g;x.beginPath();x.arc(fx,fy,42,0,7);x.fill();
+  x.fillStyle='#ffd76a';x.beginPath();x.ellipse(fx,fy,4,9*fl,Math.sin(tNow*7+i)*.25,0,7);x.fill()}
+ for(let i=0;i<6;i++){const bx=((tNow*(34+i*7)+i*360)%(w.w+240))-120,by=120+i*54+Math.sin(tNow*2+i)*18,fl=Math.sin(tNow*10+i)*9;
+  x.strokeStyle='rgba(20,12,34,.85)';x.lineWidth=4;x.beginPath();
+  x.moveTo(bx-16,by-fl);x.quadraticCurveTo(bx,by+5,bx,by);x.quadraticCurveTo(bx,by+5,bx+16,by-fl);x.stroke()}
  // dust particles under feet
  parts=parts.filter(p=>(p.l-=dt)>0);
  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;
@@ -207,14 +261,93 @@ function buy(c,n){if(S.coin<c)return toast('سکه کافی نیست');S.coin-=c
 function bag(){show('<h2>🎒 کیف</h2><div class="row"><span>معجون جان</span><b>'+S.pot+'</b></div><div class="row"><span>سکه</span><b>'+S.coin+'</b></div><div class="row"><span>شمشیر خاکستر</span><b>مجهز</b></div>'+closeBtn())}
 function menu(){show('<h2>☰ منو</h2>'+['شخصیت','مأموریت‌ها','مهارت‌ها','انجمن','نقشه جهان','تنظیمات'].map(m=>'<div class="row"><span>'+m+'</span><button onclick="toast(\''+m+'\')">باز کردن</button></div>').join('')+
  '<div class="row"><span>نسخه کامل آنلاین</span><button onclick="location.href=\'classic.html\'">ورود</button></div>'+closeBtn())}
-let foe=60;function battle(){show('<h2>⚔ گرگ خاکستر</h2><p>❤ تو '+S.hp+' · جان هیولا '+foe+'</p>'+
- '<div class="row"><span>حمله عادی</span><button onclick="hit(18)">حمله</button></div>'+
- '<div class="row"><span>مهارت آتش · مانا '+S.mp+'</span><button onclick="hit(30,10)">آتش</button></div>'+
- '<div class="row"><span>معجون · '+S.pot+'</span><button onclick="drink()">نوشیدن</button></div>'+
- '<button class="pill" onclick="hide()">فرار</button>')}
-function hit(d,mp){if(mp){if(S.mp<mp)return toast('مانا کافی نیست');S.mp-=mp}foe-=d;S.hp-=8;
- if(foe<=0){foe=60;S.coin+=45;S.lv=Math.min(100,S.lv+1);hide();toast('پیروزی! +۴۵ سکه 🎉')}else battle();save()}
-function drink(){if(!S.pot)return toast('معجون نداری');S.pot--;S.hp=Math.min(100,S.hp+40);battle();save()}
+
+// Full-screen turn battle like reference: hero card, VS, enemy cards, log, actions, loot report.
+let B=null;
+const maxHp=()=>100+(S.lv-1)*24,maxMp=()=>50+(S.lv-1)*10,maxSt=()=>60+(S.lv-1)*4;
+function bar(cls,v,m){return '<div class="bar '+cls+'"><i style="width:'+Math.max(0,Math.min(100,v/m*100))+'%"></i></div>'}
+function battle(){
+ B={sel:0,turn:1,busy:false,def:false,log:['چند هیولا هم‌زمان به میدان آمده‌اند؛ هدف را انتخاب کن.'],
+  foes:[
+   {n:'گرگ خاکستر',lv:S.lv,hp:150+S.lv*18,mhp:150+S.lv*18,mp:0,mmp:1,atk:11,bg:'8% 82%',loot:'پوست خاکستر'},
+   {n:'خارپشت سوخته',lv:S.lv,hp:185+S.lv*20,mhp:185+S.lv*20,mp:35,mmp:51,atk:13,bg:'42% 72%',loot:'خار آتش‌زخم'},
+   {n:'گولم خاکستر',lv:S.lv,hp:230+S.lv*24,mhp:230+S.lv*24,mp:0,mmp:1,atk:15,bg:'68% 66%',loot:'سنگ مذاب'}]};
+ document.getElementById('battle').style.display='block';renderBattle();
+}
+function renderBattle(hitIdx=-1){
+ const alive=B.foes.filter(f=>f.hp>0).length;
+ document.getElementById('battle').innerHTML='<div class="bwrap">'+
+ '<div class="bhead"><span class="chip">سرزمین‌های بی‌کران</span><h1>ETRANOM<small>CHRONICLES OF THE VEIL</small></h1><span class="chip">✦</span></div>'+
+ '<div class="bcard"><div style="display:flex;justify-content:space-between"><b>🛡 قهرمان</b><span><b>Eron</b><br><small>جنگجو · سطح '+S.lv+'</small></span></div>'+
+ 'سلامتی <b style="float:left">'+Math.max(0,S.hp)+' / '+maxHp()+'</b>'+bar('hp',S.hp,maxHp())+
+ 'مانا <b style="float:left">'+S.mp+' / '+maxMp()+'</b>'+bar('mp',S.mp,maxMp())+
+ 'استقامت <b style="float:left">'+S.st+' / '+maxSt()+'</b>'+bar('st',S.st,maxSt())+'</div>'+
+ '<div class="vs">⚔ VS ⚔</div><div style="display:flex;justify-content:space-between"><span>'+alive+' دشمن باقی‌مانده از ۳</span><b>دشمنان ☠</b></div>'+
+ '<div class="foes">'+B.foes.map((f,i)=>'<div class="foe '+(B.sel===i?'sel':'')+(f.hp<=0?' dead':'')+(hitIdx===i?' hit':'')+'" onclick="B.sel='+i+';renderBattle()">'+
+ '<div class="pic" style="background-position:'+f.bg+'"></div><div class="nm">سطح '+f.lv+' · '+f.n+'</div>'+
+ '<div style="text-align:center">'+Math.max(0,f.hp)+' / '+f.mhp+'</div>'+bar('hp',f.hp,f.mhp)+
+ (f.mmp>1?'<div style="text-align:center">'+f.mp+' / '+f.mmp+'</div>'+bar('mp',f.mp,f.mmp):'')+'</div>').join('')+'</div>'+
+ '<div class="bcard blog"><b>گزارش نبرد</b><br>'+B.log.slice(-5).join('<br>')+'</div>'+
+ '<div class="bbtns">'+
+ '<button '+(B.busy?'disabled':'')+' onclick="bAct(\'atk\')">حمله عادی ⚔</button>'+
+ '<button '+(B.busy?'disabled':'')+' onclick="bSkills()">مهارت‌ها ✦</button>'+
+ '<button '+(B.busy?'disabled':'')+' onclick="bAct(\'def\')">دفاع / جاخالی 🛡</button>'+
+ '<button '+(B.busy?'disabled':'')+' onclick="bAct(\'item\')">آیتم 🎒<br><small>معجون '+S.pot+'</small></button>'+
+ '<button class="wide" onclick="bFlee()">عقب‌نشینی تاکتیکی از نبرد ↩</button></div>'+
+ '<div id="bskills"></div>'+
+ '<div class="bsocial"><button onclick="toast(\'اجتماع بازیکنان به‌زودی در جهان آنلاین\')">اجتماع بازیکنان 👥</button>'+
+ '<button onclick="toast(\'انجمن‌ها: تورن در شهر منتظر توست\')">انجمن‌ها ⚜</button></div></div>';
+}
+function bSkills(){document.getElementById('bskills').innerHTML='<div class="bbtns">'+
+ '<button onclick="bAct(\'fire\')">🔥 ضربه آتشین · ۱۴ مانا</button>'+
+ '<button onclick="bAct(\'slash\')">🌀 چرخش شمشیر · ۱۰ استقامت</button>'+
+ '<button class="wide" onclick="bAct(\'heal\')">✨ نور درمان · ۱۸ مانا</button></div>'}
+function bLog(t){B.log.push(t)}
+function bAct(kind){
+ if(!B||B.busy)return;let f=B.foes[B.sel];if(f.hp<=0)f=B.foes.find(e=>e.hp>0);
+ if(!f)return bVictory();B.busy=true;let dmg=0;
+ if(kind==='atk'){dmg=34+Math.floor(Math.random()*18)+S.lv*3;bLog('⚔ به '+f.n+' '+dmg+' آسیب زدی.')}
+ if(kind==='fire'){if(S.mp<14){B.busy=false;return toast('مانا کافی نیست')}S.mp-=14;dmg=58+Math.floor(Math.random()*24);bLog('🔥 ضربه آتشین '+dmg+' آسیب به '+f.n+' زد.')}
+ if(kind==='slash'){if(S.st<10){B.busy=false;return toast('استقامت کافی نیست')}S.st-=10;dmg=46+Math.floor(Math.random()*20);bLog('🌀 چرخش شمشیر '+dmg+' آسیب زد.')}
+ if(kind==='heal'){if(S.mp<18){B.busy=false;return toast('مانا کافی نیست')}S.mp-=18;const h=45;S.hp=Math.min(maxHp(),S.hp+h);bLog('✨ نور درمان '+h+' جان برگرداند.')}
+ if(kind==='def'){B.def=true;S.st=Math.min(maxSt(),S.st+14);bLog('🛡 دفاع گرفتی و استقامت برگشت.')}
+ if(kind==='item'){if(!S.pot){B.busy=false;return toast('معجون نداری')}S.pot--;S.hp=Math.min(maxHp(),S.hp+55);bLog('🎒 معجون نوشیدی و ۵۵ جان برگشت.')}
+ if(dmg){f.hp-=dmg;if(f.hp<=0)bLog('☠ '+f.n+' شکست خورد!')}
+ renderBattle(B.foes.indexOf(f));save();
+ setTimeout(()=>{if(B.foes.every(e=>e.hp<=0))return bVictory();
+  let total=0;for(const e of B.foes)if(e.hp>0){let d=e.atk+Math.floor(Math.random()*8);
+   if(B.def&&Math.random()<.45){bLog('💨 جاخالی دادی و حمله '+e.n+' خطا رفت.');continue}
+   if(B.def)d=Math.ceil(d/2);total+=d;bLog('🩸 '+e.n+' '+d+' آسیب زد.')}
+  S.hp-=total;B.def=false;B.turn++;B.busy=false;
+  S.mp=Math.min(maxMp(),S.mp+5);S.st=Math.min(maxSt(),S.st+6);save();
+  if(S.hp<=0)return bDefeat();renderBattle()},750);
+}
+function bFlee(){if(B&&B.busy)return;closeBattle();toast('عقب‌نشینی کردی؛ هیولا هنوز در جنگل است')}
+function closeBattle(){document.getElementById('battle').style.display='none';B=null}
+function bVictory(){
+ const coin=34+S.lv*9,xp=63+S.lv*12,old=S.lv;
+ S.coin+=coin;S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}
+ const mats=B.foes.map(f=>f.loot);mats.forEach(m=>S.mat[m]=(S.mat[m]||0)+1);
+ S.hp=Math.min(maxHp(),S.hp+18);save();
+ document.getElementById('battle').innerHTML='<div class="bwrap"><div class="bcard">'+
+ '<h2 style="text-align:center;color:#f3d98b">نبرد با موفقیت پایان یافت 🏆</h2>'+
+ '<p>دشمنان شکست خوردند و غنایم به موجودی‌ات افزوده شد.</p>'+
+ '<div class="loot"><span>محدوده / مکان</span><b>جنگل سوخته</b></div>'+
+ '<div class="loot"><span>دشمنان</span><b>'+B.foes.map(f=>f.n).join('، ')+'</b></div>'+
+ '<h3 style="text-align:center">☠ گزارش لژیون نکرومنسر</h3>'+
+ B.foes.map(f=>'<div class="loot"><span>'+f.n+'</span><b>'+(Math.random()<.35?'تصاحب موفق؛ به لژیون پیوست ✓':'تصاحب ناموفق؛ جسد مصرف شد ×')+'</b></div>').join('')+
+ '<h3 style="text-align:center">غنایم</h3>'+
+ '<div class="loot"><span>سکه‌های دریافت‌شده</span><b>'+coin+' 🪙</b></div>'+
+ '<div class="loot"><span>تجربه دریافت‌شده</span><b>XP '+xp+' ✦</b></div>'+
+ mats.map(m=>'<div class="loot"><span>'+m+'</span><b>۱×</b></div>').join('')+
+ '<div class="loot"><span>سطح فعلی</span><b>'+S.lv+(S.lv>old?' 🎉 ارتقا!':'')+'</b></div>'+
+ '<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();wolf.x=1250;wolf.y=560;toast(\'غنایم به کیف اضافه شد 🎒\')">ادامه ماجراجویی</button>'+
+ '</div></div>';B=null;
+}
+function bDefeat(){S.hp=Math.ceil(maxHp()/2);S.coin=Math.max(0,S.coin-20);save();
+ document.getElementById('battle').innerHTML='<div class="bwrap"><div class="bcard">'+
+ '<h2 style="text-align:center;color:#ff7a8a">شکست خوردی ☠</h2><p>در درمانگاه نارا بیدار شدی؛ ۲۰ سکه از دست رفت و نصف جانت برگشت.</p>'+
+ '<button class="pill" style="width:100%" onclick="closeBattle();go(\'city\',1024,960)">برگشت به شهر خاکستر</button></div></div>';B=null}
 const joyEl=document.getElementById('joy'),knob=document.getElementById('knob');let jid=null;
 joyEl.addEventListener('pointerdown',e=>{jid=e.pointerId;joyEl.setPointerCapture(jid);jmove(e)});
 joyEl.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
