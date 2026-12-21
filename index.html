@@ -8950,3 +8950,156 @@ requestAnimationFrame(draw);
 window.__etrRpgV5161={spots:SPOTS.length};
 })();
 </script>
+
+<script>
+/* V5251-V5340 walk-only walk-bells: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "bell-temple", 0.22, 0.3, "🔔 زنگ معبد سنا"], [null, "bell-guild", 0.78, 0.3, "🔔 زنگ تالار انجمن"], [null, "bell-gate", 0.5, 0.12, "🔔 زنگ دروازه شمالی"], ["region", "bell-ruins", 0.82, 0.3, "🔔 زنگ ویرانه ریشه‌پوش"], ["grainfield", "bell-grain", 0.5, 0.3, "🔔 زنگ کشتزار"], ["ironhollow", "bell-iron", 0.5, 0.3, "🔔 زنگ سنگ‌آهن"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.bells=pr.bells||{day:null,done:[]};
+  if(pr.bells.day!==today)pr.bells={day:today,done:[]};
+  if(pr.bells.done.indexOf(s[1])>=0){toast(s[4]+' · امروز انجام شده');return;}
+  pr.bells.done.push(s[1]);pr.xp=(pr.xp||0)+25;pr.gold=(pr.gold||0)+20;
+  var msg=s[4]+' · +۲۰ طلا +۲۵ تجربه ('+pr.bells.done.length+'/'+SPOTS.length+')';
+  if(pr.bells.done.length>=SPOTS.length){pr.gold+=150;pr.power=(pr.power||0)+1;msg+=' · 🌟 کامل شد · +150 طلا قدرت +۱';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#fde68a';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5251={spots:SPOTS.length};
+})();
+</script>
+
+<script>
+/* V5341-V5430 walk-only walk-tracks: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[["region", "track-1", 0.18, 0.45, "🐾 ردپای ۱ · جنگل سوخته"], ["region", "track-2", 0.38, 0.55, "🐾 ردپای ۲ · بیشه خارزار"], ["region", "track-3", 0.55, 0.45, "🐾 ردپای ۳ · تپه‌های خاکستر"], ["region", "track-4", 0.72, 0.55, "🐾 ردپای ۴ · رود ورداش"], ["region", "track-5", 0.88, 0.45, "🐾 ردپای ۵ · دشت جنوبی"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.tracks=pr.tracks||{day:null,step:0};
+  if(pr.tracks.day!==today)pr.tracks={day:today,step:0};
+  if(i!==pr.tracks.step){toast('ردپای شکار · اول برو ردپای '+(pr.tracks.step+1));return;}
+  pr.tracks.step+=1;pr.xp=(pr.xp||0)+20;pr.gold=(pr.gold||0)+15;
+  var msg=s[4]+' · +۱۵ طلا +۲۰ تجربه';
+  if(pr.tracks.step>=SPOTS.length){pr.gold+=180;pr.power=(pr.power||0)+1;pr.materials=(pr.materials||0)+4;msg+=' · 🌟 شکار کامل · +180 طلا قدرت +۱ +۴ مواد';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#fde68a';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5341={spots:SPOTS.length};
+})();
+</script>
+
+<script>
+/* V5431-V5520 walk-only walk-parcels: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "parcel-bram", 0.8, 0.38, "📦 بسته برای برام"], [null, "parcel-ella", 0.2, 0.38, "📦 بسته برای الا"], [null, "parcel-liora", 0.18, 0.68, "📦 بسته برای لیورا"], [null, "parcel-toren", 0.82, 0.68, "📦 بسته برای تورن"], ["grainfield", "parcel-tala", 0.65, 0.45, "📦 بسته برای طلا"], ["rootwood", "parcel-nima", 0.65, 0.45, "📦 بسته برای نیما"], ["ironhollow", "parcel-roha", 0.65, 0.45, "📦 بسته برای روها"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.parcels=pr.parcels||{day:null,done:[]};
+  if(pr.parcels.day!==today)pr.parcels={day:today,done:[]};
+  if(pr.parcels.done.indexOf(s[1])>=0){toast(s[4]+' · امروز انجام شده');return;}
+  pr.parcels.done.push(s[1]);pr.xp=(pr.xp||0)+25;pr.gold=(pr.gold||0)+20;
+  var msg=s[4]+' · +۲۰ طلا +۲۵ تجربه ('+pr.parcels.done.length+'/'+SPOTS.length+')';
+  if(pr.parcels.done.length>=SPOTS.length){pr.gold+=150;pr.power=(pr.power||0)+1;msg+=' · 🌟 کامل شد · +150 طلا قدرت +۱';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#fde68a';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5431={spots:SPOTS.length};
+})();
+</script>
