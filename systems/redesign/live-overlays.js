@@ -6104,16 +6104,35 @@ function drawInside(inside,t,playerEnt){
   if(ir>wr){dh=WH;dw=WH*ir;}else{dw=WW;dh=WW/ir;}
   try{ctx.filter='brightness(1.38) saturate(1.12)';}catch(e){}ctx.drawImage(im,(WW-dw)/2,(WH-dh)/2,dw,dh);try{ctx.filter='none';}catch(e){}}
  ctx.fillStyle='rgba(255,196,110,.10)';ctx.fillRect(0,0,WW,WH);
- /* wooden floor planks + central ash-purple carpet to the exit */
- ctx.strokeStyle='rgba(40,26,18,.35)';ctx.lineWidth=3;
- for(var fi=0;fi<14;fi++){ctx.beginPath();ctx.moveTo(0,fi*92);ctx.lineTo(WW,fi*92);ctx.stroke();}
- ctx.fillStyle='rgba(76,29,79,.82)';ctx.fillRect(WW*.43,WH*.46,WW*.14,WH*.54);
- ctx.strokeStyle='rgba(212,175,55,.8)';ctx.lineWidth=3;ctx.strokeRect(WW*.43,WH*.46,WW*.14,WH*.54);
+ /* Readable room shell (video fix): walls, plank floor and a narrow runner,
+    instead of giant empty rectangles filling the phone screen. */
+ ctx.fillStyle='rgba(43,30,52,.92)';ctx.fillRect(0,0,WW,92);ctx.fillRect(0,WH-54,WW,54);
+ ctx.fillRect(0,0,54,WH);ctx.fillRect(WW-54,0,54,WH);
+ ctx.strokeStyle='rgba(212,175,55,.75)';ctx.lineWidth=4;ctx.strokeRect(54,92,WW-108,WH-146);
+ ctx.fillStyle='rgba(122,82,54,.34)';ctx.fillRect(54,92,WW-108,WH-146);
+ ctx.strokeStyle='rgba(40,26,18,.38)';ctx.lineWidth=3;
+ for(var fi=0;fi<14;fi++){ctx.beginPath();ctx.moveTo(54,92+fi*80);ctx.lineTo(WW-54,92+fi*80);ctx.stroke();}
+ for(var fj=0;fj<12;fj++){ctx.beginPath();ctx.moveTo(54+fj*140,92);ctx.lineTo(54+fj*140,WH-54);ctx.stroke();}
+ ctx.fillStyle='rgba(76,29,79,.88)';ctx.fillRect(WW*.465,WH*.50,WW*.07,WH*.50);
+ ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=3;ctx.strokeRect(WW*.465,WH*.50,WW*.07,WH*.50);
+ ctx.fillStyle='rgba(255,217,138,.9)';
+ for(var rd=0;rd<9;rd++){ctx.beginPath();ctx.arc(WW/2,WH*.54+rd*58,5,0,7);ctx.fill();}
+ /* shelves and wall banners fill the room without blocking movement */
+ [[.16,.30],[.84,.30]].forEach(function(q){var x=wx(q[0]),y=wy(q[1]);
+  ctx.fillStyle='#4a3524';ctx.fillRect(x-105,y-92,210,118);
+  ctx.strokeStyle='#d4af37';ctx.lineWidth=3;ctx.strokeRect(x-105,y-92,210,118);
+  for(var sh=0;sh<3;sh++){ctx.fillStyle='#6d5138';ctx.fillRect(x-96,y-58+sh*38,192,10);
+   for(var bk=0;bk<6;bk++){ctx.fillStyle=['#8b5cf6','#dc2645','#3b82f6','#d4af37','#5f9e6a','#c084fc'][(bk+sh)%6];
+    ctx.fillRect(x-88+bk*30,y-86+sh*38,18,28);}}});
+ [[.34,.28],[.66,.28]].forEach(function(q,i){var x=wx(q[0]),y=wy(q[1]);
+  ctx.fillStyle=i?'#7c3aed':'#8f2438';ctx.beginPath();ctx.moveTo(x-42,y-86);ctx.lineTo(x+42,y-86);
+  ctx.lineTo(x+42,y+34);ctx.lineTo(x,y+66);ctx.lineTo(x-42,y+34);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#d4af37';ctx.lineWidth=3;ctx.stroke();label('✦',x,y-18,'#ffe9a8',28);});
  /* service counter north-east, where the NPC stands */
- ctx.fillStyle='#5b4230';ctx.beginPath();ctx.roundRect(WW*.62,WH*.42,WW*.28,62,12);ctx.fill();
+ ctx.fillStyle='#5b4230';ctx.beginPath();ctx.roundRect(WW*.64,WH*.44,WW*.20,54,12);ctx.fill();
  ctx.strokeStyle='#d4af37';ctx.lineWidth=4;ctx.stroke();
- ctx.fillStyle='rgba(255,233,168,.22)';ctx.fillRect(WW*.62,WH*.42,WW*.28,16);
- label('پیشخوان خدمت',WW*.76,WH*.42+42,'#ffe9a8',15);
+ ctx.fillStyle='rgba(255,233,168,.22)';ctx.fillRect(WW*.64,WH*.44,WW*.20,14);
+ label('پیشخوان خدمت',WW*.74,WH*.44+38,'#ffe9a8',15);
  /* tables, crates, barrels and warm lamps: Y-sorted with people below */
  var props=[];
  [[.20,.52],[.30,.70],[.86,.76]].forEach(function(q){props.push([wy(q[1]),function(){
@@ -6136,7 +6155,7 @@ function drawInside(inside,t,playerEnt){
  [[.14,.40],[.50,.34],[.92,.40]].forEach(function(q){props.push([wy(q[1]),function(){lamp(wx(q[0]),wy(q[1]),t);}]);});
  /* south exit door glow on the carpet */
  ctx.fillStyle='rgba(125,211,252,'+(.35+.2*Math.sin(t/450))+')';
- ctx.fillRect(WW*.45,WH*.90,WW*.10,WH*.10);
+ ctx.fillRect(WW*.465,WH*.92,WW*.07,WH*.08);
  label('🚪 خروج جنوب',WW/2,WH*.965,'#dff3ff',17);
  var names={smith:'داخلی آهنگری برام',inn:'داخلی مسافرخانه الا',alchemy:'داخلی کیمیاگری لیورا',guild:'تالار انجمن تورن',clinic:'درمانگاه نارا',enchanter:'مغازه افسونگر آمون',shrine:'معبد آتش سنا',stable:'اصطبل میرا',guard:'پاسگاه آردن',market:'بازار بازیکنان رن',grainfield:'آبادی کشتزار',rootwood:'آبادی ریشه‌چوب',ironhollow:'آبادی سنگ‌آهن'};
  label((names[inside]||'داخل ساختمان')+' · جنوب خروج',WW/2,54,'#ffe9a8',18);
