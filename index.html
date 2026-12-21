@@ -3607,3 +3607,47 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V3251={auctionSales:function(){return prog.auctionSales||0;},fishing:function(){return prog.fishingLevel||0;},daily:function(){return prog.dailyChainStreak||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1052;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🏟️ آرنا و باس جهانی';
+toggle.style.cssText='position:fixed;left:10px;bottom:254px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;bottom:306px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+btn('🏟️ نبرد آرنا PvP',function(){
+ var rating=prog.arenaRating||0,opp=120+rating*2,have=100+(prog.power||0)*3+(prog.level||1)*12;
+ if(have>=opp){prog.arenaRating=rating+18;prog.arenaWins=(prog.arenaWins||0)+1;prog.gold=(prog.gold||0)+120;prog.seasonPoints=(prog.seasonPoints||0)+15;save();
+  show('🏟️ آرنا را بردی · قدرت تو '+have+' / حریف '+opp+'<br>رتبه: '+prog.arenaRating+' · +۱۲۰ طلا · +۱۵ امتیاز فصل');}
+ else{prog.arenaRating=Math.max(0,rating-12);prog.arenaLosses=(prog.arenaLosses||0)+1;save();
+  show('🏟️ آرنا را باختی · قدرت تو '+have+' / حریف '+opp+'<br>رتبه: '+prog.arenaRating+' · قوی‌تر شو و برگرد');}
+});
+btn('🌍 ضربه به باس جهانی',function(){
+ var dmg=50+(prog.power||0)*2+(prog.level||1)*10;
+ prog.worldBossDamage=(prog.worldBossDamage||0)+dmg;
+ var g=Math.floor(dmg/2),s=Math.floor(dmg/20);
+ prog.gold=(prog.gold||0)+g;prog.seasonPoints=(prog.seasonPoints||0)+s;save();
+ show('🌍 به باس جهانی '+dmg+' آسیب زدی · سهم کل: '+prog.worldBossDamage+'<br>+'+g+' طلا · +'+s+' امتیاز فصل');
+});
+btn('⚔️ جنگ انجمن',function(){
+ var members=Math.min(5,1+(prog.partySize||0));
+ var score=members*100+(prog.power||0)*5+(prog.guildPower||0);
+ prog.guildWarScore=(prog.guildWarScore||0)+score;
+ var g=Math.floor(score/2);prog.gold=(prog.gold||0)+g;prog.seasonPoints=(prog.seasonPoints||0)+20;save();
+ show('⚔️ جنگ انجمن با '+members+' نفر · امتیاز این نبرد: '+score+'<br>امتیاز کل جنگ: '+prog.guildWarScore+' · +'+g+' طلا');
+});
+btn('📊 وضعیت آرنا و باس و جنگ',function(){
+ show('🏟️ رتبه آرنا: '+(prog.arenaRating||0)+' · برد '+(prog.arenaWins||0)+' · باخت '+(prog.arenaLosses||0)+'<br>🌍 آسیب باس جهانی: '+(prog.worldBossDamage||0)+' · ⚔️ امتیاز جنگ انجمن: '+(prog.guildWarScore||0));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3341={arena:function(){return prog.arenaRating||0;},worldBoss:function(){return prog.worldBossDamage||0;},guildWar:function(){return prog.guildWarScore||0;}};
+})();
+</script>
