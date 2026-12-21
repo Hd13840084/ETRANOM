@@ -6606,6 +6606,64 @@ function bindProfessionsWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Classic RPG zones window (inspired by MMO region/zone codex screens and
+   mobile RPG map journals; original ETRANOM implementation, no copy):
+   banner, summary strip, six fixed zone rows with level band, head monster
+   and hunt progress, tap a zone for its monsters and drops. Menu zones
+   section only; entering a zone is by walking on the map, no travel button. */
+function zonesWindow(p,d){
+ var lvl=p.level||1,region=menuRegion(p);
+ var ms=d.monsters.filter(function(m){return m.region===region;});
+ var theme=ms[0]?ms[0].themeFa:'';
+ var rows='';
+ for(var z=1;z<=6;z++){
+  var zm=ms.filter(function(m){return m.zone===z;}).sort(function(a,b){return a.level-b.level;});
+  if(!zm.length)continue;
+  var lo=zm[0].level,hi=zm[zm.length-1].level;
+  var head=zm.filter(function(m){return m.kind!=='normal';})[0]||zm[zm.length-1];
+  var state=lvl>hi?'done':lvl>=lo?'current':'locked';
+  var icon=state==='done'?'✅':state==='current'?'📍':'🔒';
+  var pct=state==='done'?100:state==='current'?Math.round((lvl-lo+1)/(hi-lo+1)*100):0;
+  var names=zm.map(function(m){return escHtml(m.nameFa)+' (سطح '+m.level+')';}).join('، ');
+  var drops=[];zm.forEach(function(m){(m.drops||[]).forEach(function(x){if(drops.indexOf(x.material)<0)drops.push(x.material);});});
+  rows+='<button class="etr-market-row etr-zone-row '+state+'" data-zone-row="'+state+'" data-name="'+icon+' محدوده '+z+' از ۶"'
+   +' data-meta="سطح '+lo+' تا '+hi+' · '+zm.length+' هیولا<br>سر محدوده: '+escHtml(head.nameFa)+' ('+(head.kind==='final_boss'?'باس نهایی':'مینی‌باس')+' · جان '+head.hp+')'
+   +'<br>هیولاها: '+names+'<br>دراپ‌های محدوده: '+escHtml(drops.join('، ')||'ندارد')
+   +'<br>برای ورود روی نقشه راه برو و از دروازه محدوده رد شو؛ دکمه سفر وجود ندارد.">'
+   +'<span class="etr-market-medal">'+icon+'</span>'
+   +'<span class="etr-bestiary-main"><b>محدوده '+z+' · سطح '+lo+'–'+hi+'</b>'
+   +'<small>'+(head.kind==='final_boss'?'👑 باس نهایی: ':'👺 مینی‌باس: ')+escHtml(head.nameFa)+' · '+zm.length+' هیولا</small>'
+   +'<span class="etr-ach-bar"><i style="width:'+pct+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">'+(state==='done'?'تمام شد':state==='current'?'اینجایی':'قفل')+'</span></button>';
+ }
+ var cur=Math.min(6,Math.max(1,Math.ceil(((lvl-1)%10+1)/2)));
+ return '<div class="etr-market-window etr-zones-window"><div class="etr-market-banner"><span class="etr-market-crest">🗺</span><div>'
+  +'<b>محدوده‌های منطقه '+region+'</b>'
+  +'<small>'+escHtml(theme)+' · شش محدوده، هر منطقه ۱۰ سطح، سقف ۱۰۰</small>'
+  +'<small>سطح تو '+lvl+' · محدوده فعلی '+cur+' از ۶ · ورود به هر محدوده با راه‌رفتن روی نقشه است.</small></div></div>'
+  +'<div class="etr-market-strip"><span>🗺 محدوده<b>۶</b></span><span>👹 هیولا<b>'+ms.length+'</b></span>'
+  +'<span>📍 محدوده تو<b>'+cur+'</b></span><span>⭐ سطح تو<b>'+lvl+'</b></span></div>'
+  +'<div class="etr-quest-tabs etr-market-tabs" role="tablist">'
+  +[['all','همه'],['current','فعلی'],['done','تمام‌شده'],['locked','قفل']].map(function(t,i){
+     return '<button role="tab" data-zone-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-market-list">'+rows+'</div>'
+  +'<div class="etr-bag-detail" id="etr-zone-detail">روی یک محدوده بزن تا هیولاها و دراپ‌هایش را ببینی؛ محدوده‌ها فقط همین‌جا در منو هستند و روی نقشه دکمه‌ای ندارند.</div>'
+  +'</div>';
+}
+function bindZonesWindow(root){
+ root.querySelectorAll('[data-zone-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-zone-filter');
+  root.querySelectorAll('[data-zone-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-zone-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-zone-row')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-zone-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-zone-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-zone-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🗺</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6614,7 +6672,7 @@ var MENU_SECTIONS=[
  ['skill','✨','مهارت','پنجره مهارت تخصص تو',function(p){return menuJson('./content/packs/complete-systems/skills.json').then(function(d){return skillWindow(p,d);});}],
  ['craft','⚒','ساخت','دفتر ساخت منطقه تو',function(p){var region=menuRegion(p);var base=region===1?'./content/packs/region_one_master_v2/':'./content/packs/region_'+String(region).padStart(2,'0')+'_recipes/';var recipes=region===1?base+'recipes/recipes.json':base+'recipes.json';var materials=region===1?base+'materials/materials.json':base+'materials.json';return Promise.all([menuJson(recipes),menuJson(materials)]).then(function(all){return craftWindow(p,all[0],all[1]);});}],
  ['boss','👑','باس','تالار باس‌های منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bossWindow(p,d);});}],
- ['zones','🗺','محدوده‌ها','شش محدوده منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var out='';for(var z=1;z<=6;z++){var zm=ms.filter(function(m){return m.zone===z;});var lv=zm.map(function(m){return m.level;});var head=zm.filter(function(m){return m.kind!=='normal';})[0];out+=menuCard('🗺','محدوده '+z+' · سطح '+Math.min.apply(null,lv)+'–'+Math.max.apply(null,lv),head?((head.kind==='final_boss'?'باس نهایی: ':'مینی‌باس: ')+head.nameFa):'');}return out;});}],
+ ['zones','🗺','محدوده‌ها','شش محدوده منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return zonesWindow(p,d);});}],
  ['character','🧙','شخصیت','پنجره شخصیت و تجهیزات',function(p){return Promise.resolve(characterWindow(p));}],
  ['social','🏰','انجمن و دوستان','تالار انجمن، دوستان و رتبه',function(p){return Promise.resolve(guildWindow(p));}],
  ['daily','📅','روزانه','تقویم ورود و کارهای امروز',function(p){return Promise.resolve(dailyWindow(p));}],
@@ -6635,7 +6693,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

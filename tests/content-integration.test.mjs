@@ -93,3 +93,4 @@ assert.doesNotMatch(live, /etr-bag-grid[\s\S]{0,200}dailyWindow/);
 assert.ok(live.includes('achievementsWindow')&&live.includes('data-ach-filter'),'achievements graphical window with tabs present');
 
 assert.ok(live.includes('professionsWindow')&&live.includes('data-prof-filter'),'professions graphical window with tabs present');
+assert.ok(live.includes('zonesWindow')&&live.includes('data-zone-filter'),'zones graphical window with tabs present');
