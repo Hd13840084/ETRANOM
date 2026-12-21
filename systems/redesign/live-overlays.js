@@ -6140,6 +6140,59 @@ function bindBossWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Classic RPG world map window: fixed region route, current marker, locked lands, no travel button. */
+function worldMapWindow(p,d){
+ var region=menuRegion(p),lvl=p.level||1;
+ var icons=['🌲','❄','🏜','🌿','💀','🏛','🌳','🌋','🧊','🏰'];
+ var rows='';
+ for(var r=1;r<=10;r++){
+  var ms=d.monsters.filter(function(m){return m.region===r;});
+  var fin=ms.filter(function(m){return m.kind==='final_boss';})[0];
+  var theme=ms.length?ms[0].themeFa:('منطقه '+r);
+  var status=r<region?'done':(r===region?'current':'locked');
+  var statusFa=status==='done'?'✅ باز شده':(status==='current'?'📍 منطقه فعلی تو':'🔒 هنوز قفل است');
+  var lo=(r-1)*10+1,hi=r*10;
+  var pct=status==='done'?100:(status==='current'?Math.max(10,Math.min(100,(lvl-lo+1)*10)):0);
+  var zones='';
+  for(var z=1;z<=6;z++){var zm=ms.filter(function(m){return m.zone===z;});var lv=zm.map(function(m){return m.level;});
+   zones+='محدوده '+z+': سطح '+Math.min.apply(null,lv)+'–'+Math.max.apply(null,lv)+(z<6?' · ':'');}
+  var meta='سطح '+lo+' تا '+hi+' · ۶ محدوده · ۳۶ هیولا · ۵ مینی‌باس'
+   +'<br>'+zones
+   +(fin?'<br>باس نهایی: '+escHtml(fin.nameFa)+' · سطح '+fin.level+' · جان '+fin.hp:'')
+   +'<br>دکمه سفر وجود ندارد؛ از دروازه و جاده روی نقشه راه برو و وارد منطقه‌ها و ساختمان‌ها شو.';
+  rows+='<button class="etr-world-row '+status+'" data-world="'+r+'" data-world-status="'+status+'"'
+   +' data-name="'+escHtml(theme)+'" data-meta="'+meta+'">'
+   +'<span class="etr-world-node">'+icons[r-1]+'<small>'+r+'</small></span>'
+   +'<span class="etr-bestiary-main"><b>منطقه '+r+' · '+escHtml(theme)+'</b>'
+   +'<small>سطح '+lo+' تا '+hi+' · '+statusFa+(fin?' · باس نهایی سطح '+fin.level:'')+'</small>'
+   +'<span class="etr-world-bar"><i style="width:'+pct+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">'+(status==='locked'?'🔒':pct+'٪')+'</span></button>';
+ }
+ return '<div class="etr-world-window"><div class="etr-skill-head"><b>نقشه جهان ETRANOM</b>'
+  +'<span>ده منطقه · هر منطقه ۱۰ سطح و ۶ محدوده · سقف سطح ۱۰۰ · سطح تو '+lvl
+  +'<br>تو در منطقه '+region+' هستی؛ منطقه‌های بعدی با بالا رفتن سطح باز می‌شوند و سفر فقط با راه‌رفتن روی نقشه است.</span></div>'
+  +'<div class="etr-quest-tabs etr-world-tabs" role="tablist">'
+  +[['all','همه منطقه‌ها'],['open','بازشده‌ها'],['locked','قفل‌ها']].map(function(t,i){
+     return '<button role="tab" data-world-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-world-route">'+rows+'</div>'
+  +'<div class="etr-bag-detail" id="etr-world-detail">روی یک منطقه بزن تا محدوده‌ها و باس نهاییش را ببینی.</div>'
+  +'</div>';
+}
+function bindWorldMapWindow(root){
+ root.querySelectorAll('[data-world-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-world-filter');
+  root.querySelectorAll('[data-world-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-world]').forEach(function(r){
+   var st=r.getAttribute('data-world-status');
+   r.style.display=(f==='all'||(f==='open'&&st!=='locked')||(f==='locked'&&st==='locked'))?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-world]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-world]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-world-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🌍</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6153,7 +6206,7 @@ var MENU_SECTIONS=[
  ['social','🏰','انجمن و دوستان','انجمن، گروه و رتبه',function(p){return Promise.resolve(menuCard('🏰',p.guildName||'نگهبانان خاکستر','کمک به انجمن '+(p.guildDonations||0)+' · ماموریت انجمن '+(p.guildQuests||0))+menuCard('🏆','رتبه و نبرد','امتیاز PvP '+(p.arenaRating||0)+' · برد PvP '+(p.arenaWins||0)+'<br>پیروزی کل '+(p.wins||0)+' · باس‌کشی '+(p.bossKills||0)));}],
  ['daily','📅','روزانه','جایزه و ماموریت امروز',function(p){var today=new Date().toISOString().slice(0,10);return Promise.resolve(menuCard('📅','امروز در ETRANOM',(p.dailyDay===today?'✅ جایزه روزانه گرفته شده':'🎁 جایزه روزانه هنوز گرفته نشده')+'<br>زنجیره ورود '+(p.loginStreak||0)+' روز · صندوق بازشده '+(p.chestsOpened||0)));}],
  ['equipment','🛡','تجهیزات','سلاح، زره و افسون',function(p){return Promise.resolve(menuCard('🗡','سلاح و زره','سطح سلاح '+(p.weaponLevel||0)+' · سطح زره '+(p.armorLevel||0)+'<br>ستاره تجهیزات '+(p.gearStar||0)+' از ۵ · سطح افسون '+(p.enchantLevel||0))+menuCard('🔧','دوام و تعمیر','دوام تجهیزات '+(p.durability==null?100:p.durability)+'٪ · تعمیرها '+(p.repairs||0)+'<br>برای تعمیر و ارتقا با راه‌رفتن پیش برام در آهنگری برو.'));}],
- ['worldmap','🌍','نقشه جهان','ده منطقه و سطح آن‌ها',function(p){var region=menuRegion(p),names=['جنگل سوخته','کوهستان برفی','بیابان شن‌خفته','باتلاق تاریک','سرزمین نفرین‌شده','سرزمین باستانی','جنگل ژرف','آتشفشان','سرزمین یخی','قلعه تاریک نهایی'];return Promise.resolve(names.map(function(n,i){var r=i+1;return menuCard(r===region?'📍':(r<region?'✅':'🔒'),'منطقه '+r+' · '+n,'سطح '+((r-1)*10+1)+' تا '+(r*10)+(r===region?' · منطقه فعلی تو':r<region?' · باز شده':' · هنوز قفل است'));}).join('')+menuCard('🚶','راه سفر','دکمه سفر وجود ندارد؛ از دروازه و جاده روی نقشه راه برو و وارد منطقه‌ها و ساختمان‌ها شو.'));}],
+ ['worldmap','🌍','نقشه جهان','ده منطقه و سطح آن‌ها',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return worldMapWindow(p,d);});}],
  ['party','👥','گروه','مهمانی و رید گروهی',function(p){return Promise.resolve(menuCard('👥','گروه تو','اعضای گروه '+(p.partySize||1)+' از ۵ · دعوت‌ها '+(p.partyInvites||0))+menuCard('🐉','رید و باس گروهی','برد رید '+(p.raidWins||0)+' · صف رید '+(p.raidQueues||0)+'<br>برای نبرد گروهی در میدان شهر و تالار انجمن بازیکن‌ها را پیدا کن.'));}],
  ['market','🏪','بازار','خرید، فروش و حراج',function(p){return Promise.resolve(menuCard('🛒','بازار بازیکنان رن','فروش بازار '+(p.marketSales||0)+' · فروش حراج '+(p.auctionSales||0)+'<br>کارمزد بازار ۵٪ · امتیاز وفاداری رن '+(p.loyalty||0))+menuCard('🚶','جای بازار','بازار در بخش تجاری شهر خاکستر است؛ روی نقشه راه برو و وارد بازار رن شو.'));}],
  ['achievements','🏆','دستاورد','نشان، لقب و رکورد',function(p){return Promise.resolve(menuCard('🏆','رکوردهای تو','پیروزی '+(p.wins||0)+' · باس‌کشی '+(p.bossKills||0)+'<br>طبقه برج '+(p.towerFloor||0)+' از ۲۰ · نشان‌ها '+(p.badges||0))+menuCard('👑','لقب فعلی',(p.titleName||p.title||'ماجراجوی خاکستر')+'<br>قدرت لقب '+(p.titlePower||0)));}],
@@ -6169,7 +6222,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

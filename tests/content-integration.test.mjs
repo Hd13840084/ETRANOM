@@ -77,3 +77,8 @@ assert.ok(live.includes('function bossWindow'),'boss codex window present');
 assert.ok(live.includes('data-boss-filter'),'boss kind tabs present');
 assert.ok(menuCss.includes('.etr-boss-window'),'boss codex artwork present');
 for(let r=1;r<=10;r++){const rb=monsters.filter(m=>m.region===r&&m.kind!=='normal');assert.equal(rb.filter(m=>m.kind==='mini_boss').length,5,'mini bosses '+r);assert.equal(rb.filter(m=>m.kind==='final_boss').length,1,'final boss '+r);}
+
+assert.ok(live.includes('function worldMapWindow'),'world map window present');
+assert.ok(live.includes('data-world-filter'),'world map open/locked tabs present');
+assert.ok(menuCss.includes('.etr-world-window'),'world map artwork present');
+for(let r=1;r<=10;r++){const rm=monsters.filter(m=>m.region===r);assert.ok(rm[0].themeFa,'region theme '+r);assert.equal(rm.filter(m=>m.kind==='final_boss').length,1,'world map final boss '+r);}

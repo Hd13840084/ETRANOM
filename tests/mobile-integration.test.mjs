@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu14/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu14/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu15/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu15/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -107,3 +107,11 @@ assert.match(js, /data-boss-filter/);
 assert.match(js, /تالار باس‌های منطقه/);
 assert.match(css, /\.etr-boss-hero/);
 assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}bossWindow/);
+
+// World map lives only in its game-menu section, bag stays items only, no travel button.
+assert.match(js, /function worldMapWindow\(p,d\)/);
+assert.match(js, /bindWorldMapWindow\(detail\)/);
+assert.match(js, /data-world-filter/);
+assert.match(js, /نقشه جهان ETRANOM/);
+assert.match(css, /\.etr-world-node/);
+assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}worldMapWindow/);
