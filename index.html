@@ -6812,7 +6812,7 @@ var summary=document.createElement('div');summary.className='etr-menu-summary';s
 var search=document.getElementById('etr-pro-search');
 if(search&&search.nextSibling)menu.insertBefore(summary,search.nextSibling);else menu.prepend(summary);
 function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
-function refreshSummary(){var p=prog();summary.innerHTML='🧙 <b>Eron</b> · سطح '+(p.level||1)+' از ۱۰۰<br>💰 '+(p.gold||0)+' طلا · 🏆 '+(p.wins||0)+' پیروزی · 🐉 '+(p.bossKills||0)+' باس‌کشی';}
+function refreshSummary(){var p=prog();summary.innerHTML='🧙 <b>'+(p.name||'ماجراجو')+'</b> · سطح '+(p.level||1)+' از ۱۰۰<br>💰 '+(p.gold||0)+' طلا · 🏆 '+(p.wins||0)+' پیروزی · 🐉 '+(p.bossKills||0)+' باس‌کشی';}
 refreshSummary();
 if(menuBtn)menuBtn.addEventListener('click',refreshSummary);
 function sheets(){return [].slice.call(document.querySelectorAll('.etr-sheet'));}
@@ -7385,5 +7385,246 @@ setInterval(function(){
  }
 },240);
 window.__etrWalkDoors=doors.map(function(d){return d[0];});
+})();
+</script>
+
+<script>
+/* V4172-V4198 Ash City life live: 10 locked NPC dialogue, daily errands, city reputation tiers */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;
+prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;
+prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.cityRep=prog.cityRep||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},9000);}
+var toggle=document.createElement('button');toggle.textContent='🏙 زندگی شهر خاکستر و اعتبار NPCها';
+toggle.style.cssText='position:fixed;left:10px;top:4198px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);return b;}
+var NPCS=[
+ ['bram','برام','آهنگری','ore','سنگ معدن',2,90,35,'آتش کوره هنوز زنده است؛ اگر سنگ معدن بیاوری، تیغه‌ات را مثل روز اول می‌کنم.'],
+ ['ella','الا','مسافرخانه','herbs','گیاه دارویی',2,70,30,'مسافر خسته در شهر خاکستر همیشه یک کاسه سوپ گرم دارد.'],
+ ['liora','لیورا','کیمیاگری','herbs','گیاه دارویی',3,110,45,'خاکستر و گیاه، اگر درست ترکیب شوند، از شمشیر هم تیزترند.'],
+ ['toren','تورن','انجمن ماجراجویان','materials','مواد ساخت',3,120,50,'انجمن به ماجراجویی نیاز دارد که فقط قوی نباشد؛ قابل اعتماد هم باشد.'],
+ ['nara','نارا','درمانگاه','potions','معجون',1,80,40,'هر معجونی که به درمانگاه می‌رسد، شاید یک نفر را از جنگل برگرداند.'],
+ ['amon','آمون','افسونگر','gems','جواهر',1,220,70,'جواهر خام صدا دارد؛ افسون یعنی گوش دادن به همان صدا.'],
+ ['sena','سنا','معبد آتش','materials','مواد ساخت',2,85,42,'شعلهٔ معبد برای کسی می‌سوزد که راه برگشت را گم نکرده باشد.'],
+ ['mira','میرا','اصطبل','herbs','گیاه دارویی',2,75,32,'اسب‌ها قبل از ما خطر را بو می‌کشند؛ به آن‌ها خوب برس.'],
+ ['arden','آردن','نگهبانی','ore','سنگ معدن',2,95,44,'دیوار شهر فقط سنگ نیست؛ نگهبانانی است که شب بیدار می‌مانند.'],
+ ['ren','رن','بازار بازیکنان','materials','مواد ساخت',2,105,38,'در بازار رن، اعتبار از طلا سنگین‌تر است.']
+];
+var TIERS=[[10,'آشنای شهر خاکستر',200,1,1],[25,'دوست شهر خاکستر',500,2,2],[50,'قهرمان شهر خاکستر',1200,3,4],[100,'افسانهٔ شهر خاکستر',3000,5,8]];
+function title(){var t='تازه‌وارد شهر خاکستر';TIERS.forEach(function(x){if(prog.cityRep>=x[0])t=x[1];});return t;}
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+NPCS.forEach(function(n){
+ item('💬 گفتگو با '+n[1]+' · '+n[2],function(){
+  show('💬 <b>'+n[1]+'</b> · '+n[2]+'<br>«'+n[8]+'»<br>کار امروز: '+n[5]+' '+n[4]+' ← '+n[6]+' طلا، '+n[7]+' تجربه، اعتبار شهر +۲');
+ });
+ item('🤝 کار روزانه '+n[1]+' · بده '+n[5]+' '+n[4],function(){
+  prog.cityErrands=prog.cityErrands||{};
+  var key=today()+':'+n[0];
+  if(prog.cityErrands[key]){show('کار امروز '+n[1]+' انجام شده؛ فردا دوباره بیا.');return;}
+  if((prog[n[3]]||0)<n[5]){show(n[5]+' '+n[4]+' برای '+n[1]+' لازم است؛ داری '+(prog[n[3]]||0));return;}
+  prog[n[3]]-=n[5];prog.cityErrands[key]=true;prog.cityRep+=2;prog.gold+=n[6];prog.xp+=n[7];save();
+  show('🤝 کار '+n[1]+' انجام شد<br>+'+n[6]+' طلا، +'+n[7]+' تجربه، اعتبار شهر '+prog.cityRep+'<br>لقب تو: '+title());
+ });
+});
+TIERS.forEach(function(t,i){
+ item('🏅 جایزه اعتبار '+t[0]+' · '+t[1],function(){
+  prog.cityRepClaimed=prog.cityRepClaimed||{};
+  if(prog.cityRep<t[0]){show(t[0]+' اعتبار شهر لازم است؛ داری '+prog.cityRep);return;}
+  if(prog.cityRepClaimed[i]){show('جایزه «'+t[1]+'» قبلاً گرفته شده.');return;}
+  prog.cityRepClaimed[i]=true;prog.gold+=t[2];prog.potions+=t[3];prog.power+=t[4];save();
+  show('🏅 '+t[1]+' شدی<br>+'+t[2]+' طلا، +'+t[3]+' معجون، قدرت +'+t[4]);
+ });
+});
+item('🏙 وضعیت اعتبار شهر خاکستر',function(){
+ prog.cityErrands=prog.cityErrands||{};prog.cityRepClaimed=prog.cityRepClaimed||{};
+ var doneToday=NPCS.filter(function(n){return prog.cityErrands[today()+':'+n[0]];}).length;
+ show('🏙 '+title()+'<br>اعتبار شهر: '+prog.cityRep+'<br>کارهای امروز: '+doneToday+' از ۱۰ NPC<br>جایزه‌های اعتبار: '+Object.keys(prog.cityRepClaimed).length+' از ۴<br>طلا '+prog.gold+' · قدرت '+prog.power);
+});
+window.ETRANOM_V4172={npcs:function(){return NPCS.length;},rep:function(){return prog.cityRep;},title:title};
+})();
+</script>
+
+<style id="etr-rpg-v4172-style">
+#etr-pro-menu-btn,#etr-pro-menu,#etr-quick-bar,#etr-ui-tools,#etr-ui-chips,#etranom-button-dock,.etr-floating-shortcuts{display:none!important}
+#etr-rpg-canvas{position:fixed;z-index:1500;pointer-events:none;border-radius:0}
+#etr-rpg-vitals{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:2000;display:none;background:rgba(14,10,26,.78);border:1px solid rgba(212,175,55,.65);border-radius:14px;padding:8px 10px;font:700 11px Tahoma,sans-serif;color:#ffe9a8;min-width:148px;backdrop-filter:blur(3px)}
+#etr-rpg-vitals .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.14);margin:4px 0;overflow:hidden}
+#etr-rpg-vitals .fill{height:100%;border-radius:99px}
+#etr-move-bag{left:auto!important;right:12px!important;top:calc(10px + env(safe-area-inset-top,0px))!important;width:46px!important;height:46px!important;font-size:20px!important}
+#etr-move-hint{bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;font-size:11px!important;padding:5px 12px!important;opacity:.92}
+</style>
+<script>
+/* V4172 RPG world: living Ash City map, camera follow, minimal HUD. Inspired by mobile top-down/isometric RPG patterns (joystick left, contextual action right, small vitals top-left); original ETRANOM ash-purple implementation, no copied code/art. */
+(function(){
+var c=document.createElement('canvas');c.id='etr-rpg-canvas';document.body.appendChild(c);
+var ctx=c.getContext('2d');
+var vit=document.createElement('div');vit.id='etr-rpg-vitals';document.body.appendChild(vit);
+function img(src){var i=new Image();i.src=src;return i;}
+var A={
+ ground:img('./assets/redesign/live/live-ash-city.webp'),
+ inn:img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp'),
+ smith:img('./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp'),
+ gate:img('./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp'),
+ alchemy:img('./assets/redesign/ash-city/exterior/alchemy-exterior-yard-liora.webp'),
+ street:img('./assets/redesign/ash-city/exterior/building-exteriors-street.webp'),
+ houses:img('./assets/redesign/ash-city/exterior/residential-district-detail.webp'),
+ roads:img('./assets/redesign/ash-city/exterior/roads-paths-detail.webp'),
+ region:img('./assets/redesign/region-one/six-zones-map.webp'),
+ dungeon:img('./assets/redesign/region-one/dungeon-entrance.webp'),
+ tower:img('./assets/redesign/region-one/ancient-tower-entrance.webp'),
+ boss:img('./assets/redesign/region-one/boss-encounter.webp'),
+ avatar:img('./assets/characters/v2063-fullbody/gunner_2.webp')
+};
+var interiors={smith:'blacksmith-interior-bram',inn:'inn-interior-ella',alchemy:'alchemy-interior-liora'};
+Object.keys(interiors).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/interiors/'+interiors[k]+'.webp');});
+['grainfield','rootwood','ironhollow'].forEach(function(k){A[k]=img('./assets/redesign/settlements/'+k+'-overview.webp');});
+var npcDefs=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_4',.50,.72],['آمون','summoner_3',.32,.66],['سنا','paladin_3',.68,.66],['میرا','ranger_2',.22,.80],['آردن','paladin_1',.50,.36],['رن','assassin_1',.78,.80]];
+npcDefs.forEach(function(n){n.push(img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'));});
+var monDefs=[['گرگ وحشی','assassin_2',.24,.58],['مرد مرده','summoner_3',.48,.66],['جادوگر مرده','shaman_4',.66,.58]];
+monDefs.forEach(function(n){n.push(img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'));});
+function ok(i){return i&&i.complete&&i.naturalWidth;}
+var WW=1700,WH=1250;
+function wx(x){return (x-.05)/.9*WW;} function wy(y){return (y-.22)/.72*WH;}
+var cam={x:WW/2,y:WH/2};
+function label(t,x,y,col,size){ctx.font='bold '+(size||13)+'px Tahoma,sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillStyle=col||'#ffe9a8';ctx.fillText(t,x,y);ctx.shadowBlur=0;}
+function shadow(x,y,w){ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(x,y,w,w*.28,0,0,7);ctx.fill();}
+function tree(x,y,s,t){shadow(x,y,26*s);ctx.fillStyle='#3a2a20';ctx.fillRect(x-4*s,y-34*s,8*s,34*s);
+ ctx.fillStyle='#24382b';[[0,-58,30],[-20,-42,22],[20,-42,22],[0,-34,24]].forEach(function(b){ctx.beginPath();ctx.arc(x+b[0]*s,y+b[1]*s,b[2]*s,0,7);ctx.fill();});
+ ctx.fillStyle='rgba(139,92,246,.35)';ctx.beginPath();ctx.arc(x-8*s,y-62*s,7*s,0,7);ctx.fill();}
+function lamp(x,y,t){ctx.strokeStyle='#2a2138';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-52);ctx.stroke();
+ var g=ctx.createRadialGradient(x,y-58,2,x,y-58,46);g.addColorStop(0,'rgba(255,190,90,.85)');g.addColorStop(1,'rgba(255,190,90,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-58,46,0,7);ctx.fill();ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x,y-58,6,0,7);ctx.fill();}
+function building(im,x,y,w,labelText){var h=w*.72;shadow(x,y,w*.42);
+ if(ok(im)){ctx.save();ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.clip();ctx.drawImage(im,x-w/2,y-h,w,h);ctx.restore();
+ ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.stroke();}
+ label(labelText,x,y+20,'#ffe9a8',14);}
+function person(im,x,y,h,name,col,bob){shadow(x,y,h*.30);if(ok(im))ctx.drawImage(im,x-h*.36,y-h+bob,h*.72,h);label(name,x,y+17,col||'#fff',12);}
+function drawCity(t){
+ if(ok(A.ground))ctx.drawImage(A.ground,0,0,WW,WH);
+ ctx.fillStyle='rgba(24,18,38,.34)';ctx.fillRect(0,0,WW,WH);
+ /* stone roads: north-south + east-west + plaza */
+ ctx.fillStyle='rgba(96,82,86,.88)';
+ ctx.fillRect(WW/2-70,0,140,WH);ctx.fillRect(0,WH*.55-58,WW,116);
+ ctx.beginPath();ctx.ellipse(WW/2,WH*.55,230,150,0,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(212,175,55,.35)';ctx.lineWidth=3;
+ ctx.beginPath();ctx.ellipse(WW/2,WH*.55,230,150,0,0,7);ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.07)';
+ for(var i=0;i<26;i++){ctx.fillRect(WW/2-62+(i%3)*44,20+i*48,34,22);ctx.fillRect(30+i*64,WH*.55-46+(i%2)*52,42,24);}
+ /* fountain */
+ var fx=WW/2,fy=WH*.55;
+ ctx.fillStyle='#3d3558';ctx.beginPath();ctx.ellipse(fx,fy,105,62,0,0,7);ctx.fill();
+ ctx.fillStyle='#5f7fb8';ctx.beginPath();ctx.ellipse(fx,fy-6,88,48,0,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(190,225,255,.85)';ctx.lineWidth=3;
+ for(var w=0;w<3;w++){ctx.beginPath();ctx.ellipse(fx,fy-6,26+w*24+Math.sin(t/420+w)*4,14+w*13,0,0,7);ctx.stroke();}
+ ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(fx,fy-46+Math.sin(t/500)*3,13,0,7);ctx.fill();
+ label('⛲ فواره مرکزی',fx,fy+86,'#cfe6ff',13);
+ building(A.gate,wx(.50),wy(.34),330,'دروازه شمالی ← جنگل سوخته');
+ building(A.inn,wx(.18),wy(.40),330,'مسافرخانه الا');
+ building(A.smith,wx(.82),wy(.40),330,'آهنگری برام');
+ building(A.alchemy,wx(.15),wy(.62),300,'کیمیاگری لیورا');
+ building(A.street,wx(.85),wy(.62),330,'خیابان ساختمان‌ها · انجمن و بازار');
+ building(A.houses,wx(.50),wy(.86),430,'محله مسکونی · جنوب: آبادی‌ها');
+ [[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90]].forEach(function(p,i){tree(wx(p[0]),wy(p[1]),1.15,t);});
+ [[.42,.50],[.58,.50],[.42,.62],[.58,.62],[.24,.56],[.76,.56]].forEach(function(p){lamp(wx(p[0]),wy(p[1]),t);});
+ /* market stalls */
+ [[.36,.66,'غرفه معجون'],[.64,.66,'غرفه بازار']].forEach(function(s){var x=wx(s[0]),y=wy(s[1]);shadow(x,y,58);
+  ctx.fillStyle='#4a3049';ctx.fillRect(x-58,y-42,116,42);ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.moveTo(x-68,y-42);ctx.lineTo(x,y-78);ctx.lineTo(x+68,y-42);ctx.closePath();ctx.fill();label(s[2],x,y+18,'#f3dfbd',12);});
+ npcDefs.forEach(function(n,i){var bob=Math.sin(t/480+i*1.7)*3;person(n[4],wx(n[2]),wy(n[3])+bob,104,n[0],'#fff',0);});
+}
+function drawRegion(t){
+ if(ok(A.region))ctx.drawImage(A.region,0,0,WW,WH);
+ ctx.fillStyle='rgba(10,14,12,.30)';ctx.fillRect(0,0,WW,WH);
+ for(var i=0;i<34;i++)tree(60+(i*173)%(WW-120),150+(i*211)%(WH-220),1+((i*7)%5)*.12,t);
+ building(A.dungeon,wx(.16),wy(.42),300,'سیاه‌چال بیشه خارزار');
+ building(A.tower,wx(.50),wy(.40),260,'برج باستانی · ۲۰ طبقه');
+ building(A.boss,wx(.82),wy(.42),320,'باس منطقه ۱');
+ monDefs.forEach(function(m,i){var x=wx(m[2]+Math.sin(t/1100+i*2)*.02),y=wy(m[3]);
+  person(m[3],x,y+Math.sin(t/380+i)*3,112,m[0],'#ffb3b3',0);
+  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-40,y-126,80,8);ctx.fillStyle='#dc2645';ctx.fillRect(x-39,y-125,78,6);});
+ label('منطقه ۱ · جنگل سوخته · جنوب برگشت به شهر خاکستر',WW/2,54,'#ffe9a8',18);
+}
+function drawInside(inside,t){
+ var im=A['in_'+inside]||A[inside]||A.ground;
+ if(ok(im))ctx.drawImage(im,0,0,WW,WH);
+ ctx.fillStyle='rgba(12,8,22,.22)';ctx.fillRect(0,0,WW,WH);
+ var names={smith:'داخلی آهنگری برام',inn:'داخلی مسافرخانه الا',alchemy:'داخلی کیمیاگری لیورا',guild:'تالار انجمن تورن',clinic:'درمانگاه نارا',enchanter:'مغازه افسونگر آمون',shrine:'معبد آتش سنا',stable:'اصطبل میرا',guard:'پاسگاه آردن',market:'بازار بازیکنان رن',grainfield:'آبادی کشتزار',rootwood:'آبادی ریشه‌چوب',ironhollow:'آبادی سنگ‌آهن'};
+ label((names[inside]||'داخل ساختمان')+' · جنوب خروج',WW/2,54,'#ffe9a8',18);
+ var wi={smith:0,inn:1,alchemy:2,guild:3,clinic:4,enchanter:5,shrine:6,stable:7,guard:8,market:9}[inside];
+ if(wi!=null)person(npcDefs[wi][4],WW*.72,WH*.66+Math.sin(t/500)*3,150,npcDefs[wi][0],'#ffe9a8',0);
+}
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+var lastVit='';
+function vitals(inWorld){
+ vit.style.display=inWorld?'block':'none';if(!inWorld)return;
+ var p=prog(),hp=p.hp==null?243:p.hp,mana=p.mana==null?196:p.mana,st=p.stamina==null?62:p.stamina;
+ var html='🧙 Eron · سطح '+(p.level||1)+'/۱۰۰ · 🪙 '+(p.gold||0)
+  +'<div class="bar"><div class="fill" style="width:'+Math.max(0,Math.min(100,hp/243*100))+'%;background:#dc2645"></div></div>'
+  +'<div class="bar"><div class="fill" style="width:'+Math.max(0,Math.min(100,mana/196*100))+'%;background:#3b82f6"></div></div>'
+  +'<div class="bar"><div class="fill" style="width:'+Math.max(0,Math.min(100,st/62*100))+'%;background:#a855f7"></div></div>';
+ if(html!==lastVit){vit.innerHTML=html;lastVit=html;}
+}
+function enforce(){
+ var inWorld=!!document.querySelector('.explore-viewport');
+ vitals(inWorld);
+ Array.prototype.forEach.call(document.body.children,function(el){
+  if(el===c||el===vit)return;
+  if(el.tagName==='CANVAS'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+  if(['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-walk-toast'].indexOf(el.id)>=0)return;
+  if(el.querySelector&&el.querySelector('.explore-viewport'))return;
+  if(el.querySelector&&el.querySelector('[data-act]'))return;
+  var st=window.getComputedStyle(el);
+  if(st.position==='fixed')el.style.setProperty('display','none','important');
+ });
+}
+setInterval(enforce,450);enforce();
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport');
+ if(!v){c.style.display='none';vit.style.display='none';return;}
+ var r=v.getBoundingClientRect();
+ c.style.display='block';c.style.left=r.left+'px';c.style.top=r.top+'px';
+ c.style.width=r.width+'px';c.style.height=r.height+'px';
+ var dpr=Math.min(2,window.devicePixelRatio||1);
+ if(c.width!==Math.round(r.width*dpr)){c.width=r.width*dpr;c.height=r.height*dpr;}
+ var p=window.__etrPos||{x:.5,y:.58,inside:null};
+ var scale=Math.max(r.width/WW,r.height/WH)*1.55; /* low zoom: see town around player */
+ var vw=r.width/scale,vh=r.height/scale;
+ var tx2=wx(p.x),ty2=wy(p.y);
+ cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
+ cam.x=Math.max(vw/2,Math.min(WW-vw/2,cam.x));cam.y=Math.max(vh/2,Math.min(WH-vh/2,cam.y));
+ if(vw>=WW)cam.x=WW/2;if(vh>=WH)cam.y=WH/2;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle='#171320';ctx.fillRect(0,0,r.width,r.height);
+ ctx.save();ctx.scale(scale,scale);ctx.translate(-(cam.x-vw/2),-(cam.y-vh/2));
+ if(p.inside==='region')drawRegion(t);
+ else if(p.inside)drawInside(p.inside,t);
+ else drawCity(t);
+ /* avatar full-body, depth shadow, name, hp */
+ var ax=tx2,ay=ty2,bob=Math.sin(t/260)*2;
+ ctx.shadowColor='#8b5cf6';ctx.shadowBlur=22;
+ person(A.avatar,ax,ay+bob,138,'Eron','#9fe8ff',0);
+ ctx.shadowBlur=0;
+ var pr=prog(),hp=pr.hp==null?243:pr.hp;
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-42,ay-156,84,9);
+ ctx.fillStyle='#dc2645';ctx.fillRect(ax-41,ay-155,82*Math.max(0,Math.min(1,hp/243)),7);
+ /* ash embers */
+ ctx.fillStyle='rgba(255,170,80,.75)';
+ for(var i=0;i<22;i++){var ex=cam.x-vw/2+((i*173+t/24)%vw),ey=cam.y+vh/2-((i*131+t/11)%vh);ctx.beginPath();ctx.arc(ex,ey,2,0,7);ctx.fill();}
+ ctx.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4172={world:[WW,WH],npcs:npcDefs.length};
 })();
 </script>
