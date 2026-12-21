@@ -7696,3 +7696,97 @@ setInterval(function(){
 window.__etrRpgV4174={nodes:nodes.length,doors:doors.length};
 })();
 </script>
+
+<style id="etr-rpg-v4183-style">
+#etr-rpg-fx{position:fixed;z-index:1600;pointer-events:none}
+#etr-rpg-objective{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1997;display:none;background:rgba(14,10,26,.72);border:1px solid rgba(139,92,246,.55);border-radius:999px;color:#e9d5ff;padding:5px 14px;font:700 11px Tahoma,sans-serif;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+</style>
+<script>
+/* V4183-V4200 RPG world: companion follows, quest marker, ash weather, day/night, walk-east zones, walk-over chests.
+   Movement-first: no new buttons. Joystick + contextual action + bag only. */
+(function(){
+var fx=document.createElement('canvas');fx.id='etr-rpg-fx';document.body.appendChild(fx);
+var obj=document.createElement('div');obj.id='etr-rpg-objective';document.body.appendChild(obj);
+var wolf=new Image();wolf.src='./assets/characters/v2063-fullbody/ranger_4.webp';
+var ZONES=['جنگل سوخته · سطح ۱ تا ۲','بیشه خارزار · سطح ۳ تا ۴','تپه‌های خاکستر · سطح ۵ تا ۶','رود ورداش · سطح ۷ تا ۸','دشت جنوبی · سطح ۹','ویرانه‌های ریشه‌پوش · سطح ۱۰ · باس'];
+var CHESTS=[['chest1',.34,.72,60],['chest2',.62,.48,105],['chest3',.88,.70,160]];
+var lastPos=null,lastZone=0,dust=[];
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},3200);}}
+function zoneByX(x){return Math.max(0,Math.min(5,Math.floor((x-.08)/.15)));}
+setInterval(function(){
+ var inWorld=!!document.querySelector('.explore-viewport'),p=window.__etrPos;
+ obj.style.display=inWorld&&p?'block':'none';
+ if(!inWorld||!p)return;
+ var pr=prog();
+ obj.textContent=!p.inside?((pr.wins||0)>=3?'🎯 هدف: دروازه شمالی ← جنگل سوخته':'🎯 هدف: با تورن صحبت کن (شرق شهر)')
+  :p.inside==='region'?'🎯 '+ZONES[zoneByX(p.x)]+' · شرق: محدوده بعدی':'🎯 جنوب: خروج از ساختمان';
+ if(p.inside==='region'){
+  var z=zoneByX(p.x);
+  if(z!==lastZone){lastZone=z;toast('🌲 محدوده '+(z+1)+' · '+ZONES[z]);}
+  pr.walkChests=pr.walkChests||{};var today=new Date().toDateString(),changed=false;
+  CHESTS.forEach(function(ch){
+   if(Math.abs(p.x-ch[1])<.05&&Math.abs(p.y-ch[2])<.05&&pr.walkChests[ch[0]]!==today){
+    pr.walkChests[ch[0]]=today;pr.gold=(pr.gold||0)+ch[3];pr.xp=(pr.xp||0)+30;pr.materials=(pr.materials||0)+3;changed=true;
+    toast('🧰 صندوق جنگل سوخته باز شد · +'+ch[3]+' طلا · +۳۰ تجربه · +۳ مواد');
+   }});
+  if(changed)save(pr);
+ }
+},350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p){fx.style.display='none';return;}
+ var r=v.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+ fx.style.display='block';fx.style.left=r.left+'px';fx.style.top=r.top+'px';fx.style.width=r.width+'px';fx.style.height=r.height+'px';
+ if(fx.width!==Math.round(r.width*dpr)){fx.width=r.width*dpr;fx.height=r.height*dpr;}
+ var g=fx.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);
+ var cx=r.width/2,cy=r.height*.56;
+ /* day/night tint by real hour */
+ var h=new Date().getHours(),night=(h>=19||h<6);
+ if(night){g.fillStyle='rgba(18,10,44,.30)';g.fillRect(0,0,r.width,r.height);
+  var lg=g.createRadialGradient(cx,cy-40,10,cx,cy-40,190);lg.addColorStop(0,'rgba(255,190,90,.20)');lg.addColorStop(1,'rgba(255,190,90,0)');
+  g.fillStyle=lg;g.beginPath();g.arc(cx,cy-40,190,0,7);g.fill();}
+ /* ash rain weather */
+ g.strokeStyle='rgba(190,170,220,.35)';g.lineWidth=1;g.beginPath();
+ for(var i=0;i<36;i++){var x=(i*97+t/6)%r.width,y=(i*61+t/3)%r.height;g.moveTo(x,y);g.lineTo(x-4,y+11);}
+ g.stroke();
+ /* footstep dust when moving */
+ if(lastPos&&(Math.abs(p.x-lastPos.x)>.0015||Math.abs(p.y-lastPos.y)>.0015)&&dust.length<26)
+  dust.push({x:cx+(Math.random()*36-18),y:cy+8,a:.55,r:5+Math.random()*7});
+ lastPos={x:p.x,y:p.y};
+ dust=dust.filter(function(d){return d.a>.03;});
+ dust.forEach(function(d){g.fillStyle='rgba(190,170,150,'+d.a+')';g.beginPath();g.ellipse(d.x,d.y,d.r,d.r*.4,0,0,7);g.fill();d.a-=.035;d.r+=.7;d.y+=.6;});
+ /* companion Ash Wolf follows behind player */
+ if(!p.inside||p.inside==='region'){
+  var wx2=cx-72+Math.sin(t/700)*7,wy2=cy+16+Math.cos(t/600)*4;
+  g.fillStyle='rgba(0,0,0,.38)';g.beginPath();g.ellipse(wx2,wy2,26,8,0,0,7);g.fill();
+  if(wolf.complete&&wolf.naturalWidth)g.drawImage(wolf,wx2-30,wy2-84,60,84);
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=5;g.fillStyle='#c4b5fd';
+  g.fillText('🐺 گرگ خاکستر',wx2,wy2+16);g.shadowBlur=0;
+ }
+ /* quest ! marker toward Toren (east) in city until 3 wins */
+ var pr=prog();
+ if(!p.inside&&(pr.wins||0)<3){
+  var mx=cx+Math.min(150,r.width*.32),my=cy-120+Math.sin(t/320)*7;
+  g.fillStyle='#d4af37';g.beginPath();g.arc(mx,my,15,0,7);g.fill();
+  g.fillStyle='#241a08';g.font='900 19px Tahoma';g.textAlign='center';g.fillText('!',mx,my+7);
+ }
+ /* chest markers in region */
+ if(p.inside==='region'){
+  CHESTS.forEach(function(ch){
+   var x=cx+(ch[1]-p.x)*r.width*1.15,y=cy+(ch[2]-p.y)*r.height*1.15;
+   if(x<-40||x>r.width+40||y<-40||y>r.height+40)return;
+   g.font='30px Tahoma';g.textAlign='center';g.fillText('🧰',x,y+Math.sin(t/400)*3);
+  });
+ }
+ /* soft vignette */
+ var vg=g.createRadialGradient(cx,cy,r.height*.34,cx,cy,r.height*.78);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,3,12,.42)');
+ g.fillStyle=vg;g.fillRect(0,0,r.width,r.height);
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4183={zones:ZONES.length,chests:CHESTS.length};
+})();
+</script>
