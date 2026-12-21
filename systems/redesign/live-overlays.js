@@ -7412,6 +7412,17 @@ function spriteRim(im){if(im._rim)return im._rim;var cv=document.createElement('
  cv.width=im.naturalWidth;cv.height=im.naturalHeight;var g=cv.getContext('2d');
  g.drawImage(im,0,0);g.globalCompositeOperation='source-in';
  g.fillStyle='#ffe9a8';g.fillRect(0,0,cv.width,cv.height);im._rim=cv;return cv;}
+function spriteBright(im){if(im._bright)return im._bright;var cv=document.createElement('canvas');
+ cv.width=im.naturalWidth;cv.height=im.naturalHeight;var g=cv.getContext('2d');
+ try{g.filter='brightness(1.55) saturate(1.25) contrast(1.06)';}catch(e){}
+ g.drawImage(im,0,0);
+ /* warm light wash clipped to the body alpha: face/armour readable even
+    where canvas filter is ignored, never a dark silhouette */
+ g.globalCompositeOperation='source-atop';g.globalAlpha=.20;
+ var lg=g.createLinearGradient(0,0,0,cv.height);
+ lg.addColorStop(0,'#fff3d6');lg.addColorStop(.55,'#ffd9a0');lg.addColorStop(1,'#c084fc');
+ g.fillStyle=lg;g.fillRect(0,0,cv.width,cv.height);
+ im._bright=cv;return cv;}
 function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
  /* Real generated full-body art as a TRANSPARENT CUTOUT sprite
     (assets/redesign/sprites/*.webp, background removed from
@@ -7427,10 +7438,9 @@ function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
   ctx.save();ctx.translate(x+sway,y+bob);ctx.rotate(lean);ctx.scale((flip?-1:1)/squash,squash);
   /* bright body-shaped rim behind the real sprite: full body readable
      on the dark map, never a shadow/silhouette */
-  ctx.globalAlpha=.62;ctx.drawImage(spriteRim(im),-pw*.545,-ph*1.035,pw*1.09,ph*1.035);
+  ctx.globalAlpha=.38;ctx.drawImage(spriteRim(im),-pw*.53,-ph*1.02,pw*1.06,ph*1.02);
   ctx.globalAlpha=1;
-  try{ctx.filter='brightness(1.48) saturate(1.16) contrast(1.05)';}catch(e){}
-  ctx.drawImage(im,-pw/2,-ph,pw,ph);ctx.restore();
+  ctx.drawImage(spriteBright(im),-pw/2,-ph,pw,ph);ctx.restore();
  }else{ /* sprite still loading: detailed painted full-body hero, NEVER shadow-only */
   ctx.save();ctx.translate(x,y+bob);ctx.scale(flip?-1:1,1);
   var u=h/100;
@@ -7456,7 +7466,7 @@ function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
   ctx.beginPath();ctx.moveTo(7*u,-38*u);ctx.lineTo(10*u,-2*u);ctx.stroke();
   ctx.restore();
  }
- label(name,x,y+48,col||'#fff',Math.max(30,h*.15));}
+ label(name,x,y+44,col||'#fff',Math.max(30,h*.11));}
 function monster(im,x,y,h,name,t,flip,kind){
  /* Volumetric Region 1 monsters at real scale vs the avatar: quadruped
     ash wolf, looming undead/wizard photo bodies, giant boss with aura.
@@ -7748,7 +7758,8 @@ function drawCity(t,playerEnt){
      collage of separate scenes, no seams, no painted duplicates over
      it. Camera is pulled back (see draw) so the phone actually sees
      the main map around the avatar. */
-  try{ctx.filter='brightness(1.22) saturate(1.14) contrast(1.05)';}catch(e){}
+  try{ctx.filter='brightness(1.16) saturate(1.12) contrast(1.04)';}catch(e){}
+  ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
   ctx.drawImage(mainMapArt,0,0,WW,WH);
   try{ctx.filter='none';}catch(e){}
  }else if(ok(A.ground)){try{ctx.filter='brightness(1.42) saturate(1.18) contrast(1.05)';}catch(e){}
@@ -7848,13 +7859,13 @@ function drawCity(t,playerEnt){
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*460,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*52;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){person(n[4],nx,ny-bob,390,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){person(n[4],nx,ny-bob,340,n[0],'#fff',0,ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
  [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.62,'🚪 انجمن و بازار'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
-  ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+190,r=128+Math.sin(t/380)*18;
+  ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+150,r=86+Math.sin(t/380)*12;
    ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
    ctx.strokeStyle='rgba(139,92,246,.75)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+44,(r+44)*.34,0,0,7);ctx.stroke();
-   label(d[2],x,y+122,'#ffe9a8',44);});});
+   label(d[2],x,y+86,'#ffe9a8',36);});});
  /* District gateway arches at the road crossings between the five
     partitioned sections: real generated gate art at real scale vs the
     avatar (~3.2x avatar height), Y-sorted so the player walks behind
@@ -8227,7 +8238,7 @@ function draw(t){
     (one district at a time, buildings at real size vs the avatar);
     landscape ~2400 across. The minimap shows the whole partitioned world. */
  var inRoom=p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow';
- var scale=r.width<r.height?r.width/(inRoom?1600:2450):r.width/3400;
+ var scale=r.width<r.height?r.width/(inRoom?1250:1550):r.width/2150;
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
  cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
@@ -8267,11 +8278,11 @@ function draw(t){
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
  ctx.shadowColor='#8b5cf6';ctx.shadowBlur=22;
  var halo=ctx.createRadialGradient(ax,ay-190,20,ax,ay-190,300);halo.addColorStop(0,'rgba(192,132,252,.42)');halo.addColorStop(1,'rgba(192,132,252,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(ax,ay-190,230,300,0,0,7);ctx.fill();
- person(A.avatar,ax,ay+bob,540,'Eron','#9fe8ff',0,draw._face);
+ person(A.avatar,ax,ay+bob,500,'Eron','#9fe8ff',0,draw._face);
  ctx.shadowBlur=0;
  var pr=prog(),hp=pr.hp==null?243:pr.hp;
- ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-92,ay-632,184,20);
- ctx.fillStyle='#dc2645';ctx.fillRect(ax-90,ay-630,180*Math.max(0,Math.min(1,hp/243)),16);
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-92,ay-588,184,20);
+ ctx.fillStyle='#dc2645';ctx.fillRect(ax-90,ay-586,180*Math.max(0,Math.min(1,hp/243)),16);
  }
  /* ash embers */
  ctx.fillStyle='rgba(255,170,80,.75)';
