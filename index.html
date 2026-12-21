@@ -5082,3 +5082,49 @@ item('🎁 جایزه رتبه قدرت',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3791-V3799 home furniture party live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:510px;transform:translateX(-50%);z-index:1073;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏠 خانه و مهمانی';
+toggle.style.cssText='position:fixed;left:10px;top:1796px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1848px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+var FURN=[['🛏 تخت خاکستر',300],['🍽 میز مهمانی',250],['📚 کتابخانه ارغوانی',400],['🔥 شومینه شعله',350],['🌱 باغچه خانه',200]];
+FURN.forEach(function(f,i){item(f[0]+' ('+f[1]+' طلا)',function(){
+ prog.furniture=prog.furniture||[];
+ if(prog.furniture.indexOf(i)>=0){show(f[0]+' را داری؛ آسایش خانه '+(prog.comfort||0));return;}
+ if(prog.gold<f[1]){show(f[0]+' '+f[1]+' طلا لازم دارد.');return;}
+ prog.gold-=f[1];prog.furniture.push(i);prog.comfort=(prog.comfort||0)+20;save();
+ show(f[0]+' خریدی · آسایش خانه شد '+prog.comfort);
+});});
+item('😴 استراحت در خانه',function(){
+ var today=new Date().toISOString().slice(0,10);
+ if(prog.homeRestDay===today){show('😴 امروز در خانه استراحت کرده‌ای.');return;}
+ prog.homeRestDay=today;var heal=50+(prog.comfort||0);
+ prog.hp=Math.min(prog.maxHp||243,(prog.hp||0)+heal);prog.xp+=10+Math.floor((prog.comfort||0)/2);save();
+ show('😴 استراحت کردی · جان +'+heal+' · جان تو '+prog.hp);
+});
+item('🎉 مهمانی خانه (۲ ماهی)',function(){
+ if((prog.furniture||[]).length<2){show('🎉 برای مهمانی دست‌کم ۲ مبلمان خانه لازم است.');return;}
+ var today=new Date().toISOString().slice(0,10);
+ if(prog.homePartyDay===today){show('🎉 مهمانی امروز برگزار شده.');return;}
+ if((prog.fish||0)<2){show('🎉 برای مهمانی ۲ ماهی لازم است؛ از رود ورداش ماهی بگیر.');return;}
+ prog.fish-=2;prog.homePartyDay=today;var gold=80+(prog.comfort||0);prog.gold+=gold;prog.power+=1;save();
+ show('🎉 مهمانی برگزار شد!<br>+'+gold+' طلا و قدرت +۱');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
