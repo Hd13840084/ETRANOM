@@ -55,3 +55,15 @@ assert.match(html, /دفتر مأموریت‌ها/, 'quest journal panel');
 assert.match(html, /نقشه جهان/, 'world map panel');
 assert.match(html, /مهارت‌های جنگجو/, 'skill cards panel');
 console.log('simple-engine epic-panels ok');
+
+// NPC-coordinated stage (Avalim-inspired): quest beside its NPC, own building/services
+assert.match(html, /NPC_HOME/, 'each NPC bound to own building');
+assert.match(html, /NPC_QUESTS/, 'each NPC owns a personal quest');
+assert.match(html, /function npcPanel/, 'unified NPC dialogue/quest/services panel');
+assert.match(html, /acceptNpcQuest/, 'accept quest from the NPC');
+assert.match(html, /turnNpcQuest/, 'turn quest in to the same NPC');
+assert.match(html, /qMarker/, 'quest markers above NPCs');
+assert.match(html, /خدمات مخصوص/, 'NPC-specific services in dialogue');
+for (const n of ['تورن','لیورا','برام','سنا','میرا','الا','نارا','آمون','رن','آردن'])
+  assert.ok(html.includes("'"+n+"':{title:"), 'personal quest for ' + n);
+console.log('simple-engine npc-coordinated ok');

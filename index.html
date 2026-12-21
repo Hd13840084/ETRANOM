@@ -122,7 +122,7 @@ im('hero','assets/redesign/sprites/warrior_2.webp');
 ['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
 const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'}};
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0;
@@ -149,6 +149,39 @@ const BUILDINGS={
  'بازار رن':{npc:8,who:'رن',desc:'همه‌چیز پیدا می‌شود، با قیمت منصفانه.',svc:[['فروش همه مواد ساخت',0],['معجون جان',28],['معجون مانا',22]]},
  'تالار نبرد':{npc:9,who:'داور تالار',desc:'صدای تمرین جنگجوها می‌آید.',svc:[['نبرد تمرینی تالار',0],['درمان کامل',12]]}};
 const TALK={'تورن':'گرگ‌های جنگل سوخته زیاد شده‌اند؛ از تابلوی انجمن مأموریت بگیر.','لیورا':'پوست خاکستر بیاور تا معجون قوی‌تر بسازم.','برام':'سلاحت را ارتقا بده، در جنگل لازم می‌شود.','سنا':'برکت آتش در نبرد به کارت می‌آید.','میرا':'اسب خاکستر سرعتت را در شهر و جنگل بیشتر می‌کند.','الا':'بعد از نبرد، استراحت جان و مانا را پر می‌کند.','نارا':'اگر شکست خوردی، اینجا بیدار می‌شوی.','آمون':'افسون من حمله‌ات را برای همیشه بیشتر می‌کند.','رن':'مواد ساخت را اینجا به سکه تبدیل کن.','آردن':'دروازه شمالی به جنگل سوخته می‌رسد؛ جنوب شهر آبادی‌هاست.'};
+// Avalim-inspired NPC coordination (original implementation): every keeper lives in
+// their own building, patrols beside it, shows ! / ? markers, and owns dialogue,
+// a personal quest and their building's services in one dialogue menu.
+const NPC_HOME={
+ 'تورن':['انجمن تورن','استاد انجمن'],'لیورا':['کیمیاگری لیورا','کیمیاگر شهر'],
+ 'برام':['آهنگری برام','آهنگر شهر'],'سنا':['معبد آتش سنا','نگهبان معبد آتش'],
+ 'میرا':['اصطبل میرا','اسب‌دار شهر'],'الا':['مسافرخانه الا','صاحب مسافرخانه'],
+ 'نارا':['درمانگاه نارا','درمانگر شهر'],'آمون':['افسونگر آمون','افسونگر شهر'],
+ 'رن':['بازار رن','بازرگان شهر'],'آردن':['نگهبانی آردن','فرمانده نگهبانی']};
+const NPC_QUESTS={
+ 'تورن':{title:'گرگ‌های جنگل سوخته',desc:'دو دسته هیولای جنگل سوخته را شکست بده و به تورن برگرد.',type:'battle',need:2,coin:120,xp:80},
+ 'لیورا':{title:'پوست برای معجون',desc:'دو پوست خاکستر از هیولاهای جنگل بیاور تا معجون قوی بسازم.',type:'mat',mat:'پوست خاکستر',need:2,coin:90,xp:55,pot:1},
+ 'برام':{title:'سنگ کوره',desc:'یک سنگ مذاب بیاور؛ کوره آهنگری به آن نیاز دارد.',type:'mat',mat:'سنگ مذاب',need:1,coin:80,xp:50},
+ 'سنا':{title:'نذر فواره کریستال',desc:'از فواره کریستال شهر بنوش و پیش سنا برگرد.',type:'fountain',need:1,coin:45,xp:40},
+ 'میرا':{title:'پیام اصطبل',desc:'پیام میرا را به نارا در درمانگاه برسان.',type:'talk',target:'نارا',need:1,coin:55,xp:45},
+ 'الا':{title:'امنیت مسافرخانه',desc:'یک دسته هیولای جنگل را شکست بده تا راه مسافران امن شود.',type:'battle',need:1,coin:70,xp:50},
+ 'نارا':{title:'آب شفابخش',desc:'از فواره کریستال بنوش تا اثر آبش را برای درمانگاه بررسی کنم.',type:'fountain',need:1,coin:50,xp:45,pot:1},
+ 'آمون':{title:'خار آتش‌زخم',desc:'دو خار آتش‌زخم برای افسون تازه‌ام بیاور.',type:'mat',mat:'خار آتش‌زخم',need:2,coin:110,xp:70},
+ 'رن':{title:'راه بازار',desc:'یک دسته هیولای جنگل را شکست بده تا کاروان بازار رد شود.',type:'battle',need:1,coin:85,xp:55},
+ 'آردن':{title:'گشت دروازه شمالی',desc:'به جنگل سوخته سر بزن و گزارشش را برای آردن بیاور.',type:'forest',need:1,coin:65,xp:50}};
+function qState(n){return S.nq[n]||{state:0,have:0}}
+function qHave(n){const q=NPC_QUESTS[n],st=qState(n);
+ return q.type==='mat'?Math.min(q.need,S.mat[q.mat]||0):Math.min(q.need,st.have||0)}
+function qReady(n){return qState(n).state===1&&qHave(n)>=NPC_QUESTS[n].need}
+function qMarker(n){const st=qState(n).state;return st===1?(qReady(n)?'?':'؟'): '!' }
+function qEvent(type,target,amount=1){let changed=false;
+ for(const n in NPC_QUESTS){const q=NPC_QUESTS[n],st=qState(n);
+  if(st.state!==1||q.type!==type)continue;
+  if(type==='talk'&&q.target!==target)continue;
+  st.have=Math.min(q.need,(st.have||0)+amount);S.nq[n]=st;changed=true;
+  if(st.have>=q.need)toast('مأموریت «'+q.title+'» کامل شد؛ پیش '+n+' برگرد ؟')}
+ if(changed){save();hudKey='';renderHud()}}
+function gainXp(xp){S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}}
 // Building bodies are solid; doors sit on their front steps.
 const solids=[[330,260,300,180],[700,140,160,220],[1200,190,260,170],[1430,320,220,150],
  [1660,420,340,210],[110,540,320,150],[460,830,370,170],[1430,740,290,150],
@@ -309,6 +342,15 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   x.quadraticCurveTo(-42,-34+Math.sin(tNow*6+e.phase)*8,-38,-52+Math.sin(tNow*6+e.phase)*10);x.stroke();
   x.fillStyle='#ffd76a';x.beginPath();x.arc(28,-27,2.4,0,7);x.fill();x.restore()}
  else sprite(b.img,b.e,b.name)});
+ // quest markers float above the exact NPC who owns the quest (! new, ؟ active, ? ready)
+ const marker=(e,n)=>{const m=qMarker(n),bob=Math.sin(tNow*3.2+e.x)*6;
+  x.font='900 44px Tahoma';x.textAlign='center';
+  x.strokeStyle='rgba(40,20,0,.9)';x.lineWidth=8;
+  x.strokeText(m,e.x,e.y-e.h-26+bob);
+  x.fillStyle=m==='؟'?'#cbb8ff':'#ffd76a';x.fillText(m,e.x,e.y-e.h-26+bob)};
+ if(scene==='city')npcs.forEach(e=>marker(e,e.n));
+ if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
+  if(keeper)marker({x:w.w/2,y:w.h*.5,h:140},keeper)}
  x.restore();
  // soft vignette
  const vg=x.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.88);
@@ -326,7 +368,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
  near=null;
  if(scene==='city'){
   for(const d of doors)if(Math.hypot(hero.x-d.x,hero.y-d.y)<125)near={t:'🚪 ورود به '+d.n,d};
-  if(!near)for(const n of npcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:'💬 گفت‌وگو با '+n.n,n};
+  if(!near)for(const n of npcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],n};
   if(!near&&Math.hypot(hero.x-fountain.x,hero.y-(fountain.y+215))<130)near={t:'⛲ نوشیدن از فواره کریستال',fountain:1};
  }
  if(scene==='inside')near=hero.y>w.h-190?{t:'🚪 خروج',exit:1}:{t:'🛎 پیشخوان · خدمات',counter:1};
@@ -338,19 +380,19 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
 requestAnimationFrame(loop);
 function go(s,x,y){scene=s;hero.x=x;hero.y=y;hero.tx=null;cam.x=x;cam.y=y}
 function action(){if(!near)return;
- if(near.d){if(near.d.forest){go('forest',960,1080);toast('جنگل سوخته')}
+ if(near.d){if(near.d.forest){go('forest',960,1080);toast('جنگل سوخته');qEvent('forest')}
   else{insideName=near.d.n;const b=BUILDINGS[near.d.n]||{};insideNpc=b.npc??1;insideWho=b.who||'';go('inside',896,1120);toast(near.d.n)}}
  else if(near.exit||near.back)go('city',1024,960);
- else if(near.fountain){S.hp=Math.min(maxHp(),S.hp+35);S.mp=Math.min(maxMp(),S.mp+20);toast('آب فواره جان و مانا را برگرداند ⛲')}
- else if(near.counter)services();
- else if(near.n)show('<div class="dlg"><img src="assets/redesign/sprites/'+['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1'][near.n.i]+'.webp"><div class="card" style="flex:1;margin:0">«'+(TALK[near.n.n]||near.n.say||'به شهر خاکستر خوش آمدی، قهرمان.')+'»</div></div>'+closeBtn(),near.n.n,'💬','شهر خاکستر');
+ else if(near.fountain){qEvent('fountain');S.hp=Math.min(maxHp(),S.hp+35);S.mp=Math.min(maxMp(),S.mp+20);toast('آب فواره جان و مانا را برگرداند ⛲')}
+ else if(near.counter){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);keeper?npcPanel(keeper):services()}
+ else if(near.n){qEvent('talk',near.n.n);npcPanel(near.n.n)}
  else if(near.battle)battle();
  save()}
 // Epic RPG panels & buttons: medallion HUD, quest tracker, ornate gold panels.
 const fa=n=>Number(n).toLocaleString('fa-IR');
 let hudKey='';
 function renderHud(){
- const key=[S.lv,S.coin,S.hp,S.mp,S.xp,S.pot,S.quest?S.quest.have:-1].join('|');
+ const key=[S.lv,S.coin,S.hp,S.mp,S.xp,S.pot,S.quest?S.quest.have:-1,JSON.stringify(S.nq),JSON.stringify(S.mat)].join('|');
  if(key===hudKey)return;hudKey=key;
  const $=id=>document.getElementById(id);
  $('lvb').textContent='سطح '+fa(S.lv)+' / ۱۰۰';$('coinv').textContent=fa(S.coin);$('potn').textContent=fa(S.pot);
@@ -358,7 +400,10 @@ function renderHud(){
  $('mpb').style.width=Math.max(0,S.mp/maxMp()*100)+'%';
  $('xpb').style.width=Math.min(100,S.xp/(S.lv*100)*100)+'%';
  const tr=$('tracker');
- if(S.quest){tr.style.display='block';
+ const activeQ=Object.keys(NPC_QUESTS).filter(n=>qState(n).state===1);
+ if(activeQ.length){tr.style.display='block';const n=activeQ[0],q=NPC_QUESTS[n];
+  tr.innerHTML='<b>'+(qReady(n)?'?':'📜')+' '+q.title+'</b><br>'+q.desc+'<br>پیشرفت: <b>'+fa(qHave(n))+' از '+fa(q.need)+'</b><br>'+(qReady(n)?'✅ پیش '+n+' در '+NPC_HOME[n][0]+' برگرد':'دهنده: '+n+' · '+NPC_HOME[n][0])+(activeQ.length>1?'<br>+'+fa(activeQ.length-1)+' مأموریت دیگر':'')}
+ else if(S.quest){tr.style.display='block';
   tr.innerHTML='<b>📜 مأموریت انجمن</b><br>دو دسته گرگ جنگل سوخته را شکست بده<br>پیشرفت: <b>'+fa(S.quest.have)+' از '+fa(S.quest.need)+'</b>'+(S.quest.have>=S.quest.need?'<br>✅ به انجمن تورن برگرد':'')}
  else tr.style.display='none';
 }
@@ -371,6 +416,31 @@ function show(body,title,icon,sub){const p=document.getElementById('panel');
  p.innerHTML='<div class="phead"><div class="ic">'+(icon||'✦')+'</div><div><h2>'+(title||'ETRANOM')+'</h2>'+(sub?'<small>'+sub+'</small>':'')+'</div><button class="px" onclick="hide()">✕</button></div>'+body;
  p.style.display='block';p.scrollTop=0;document.getElementById('veil').style.display='block'}
 function hide(){document.getElementById('panel').style.display='none';document.getElementById('veil').style.display='none'}
+function npcPanel(n){
+ const home=NPC_HOME[n],q=NPC_QUESTS[n],st=qState(n),spr=['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1'];
+ const npcObj=npcs.find(e=>e.n===n),idx=npcObj?npcObj.i:0;
+ let quest='';
+ if(st.state!==1)quest='<div class="card"><b>! مأموریت: '+q.title+'</b><br>'+q.desc+'<br><span class="price">جایزه: 🪙 '+fa(q.coin)+' سکه + '+fa(q.xp)+' تجربه'+(q.pot?' + معجون جان':'')+'</span></div>'+
+  '<button class="pill widebtn" onclick="acceptNpcQuest(\''+n+'\')">📜 پذیرفتن مأموریت از '+n+'</button>';
+ else if(qReady(n))quest='<div class="card"><b>? مأموریت کامل: '+q.title+'</b><br>'+q.desc+'<br>پیشرفت: <b>'+fa(qHave(n))+' از '+fa(q.need)+'</b></div>'+
+  '<button class="pill widebtn" onclick="turnNpcQuest(\''+n+'\')">🏆 تحویل مأموریت و گرفتن جایزه</button>';
+ else quest='<div class="card"><b>؟ مأموریت در حال انجام: '+q.title+'</b><br>'+q.desc+
+  '<div class="mbar mxp" style="width:100%"><i style="width:'+(qHave(n)/q.need*100)+'%"></i></div>'+
+  'پیشرفت: <b>'+fa(qHave(n))+' از '+fa(q.need)+'</b> · بعد از انجام پیش '+n+' برگرد</div>';
+ const b=BUILDINGS[home[0]];
+ show('<div class="dlg"><img src="assets/redesign/sprites/'+spr[idx]+'.webp"><div class="card" style="flex:1;margin:0">'+
+ '<b>'+n+' · '+home[1]+'</b><br><small style="color:#cbb8ff">📍 '+home[0]+' · همین ساختمان محل کار اوست</small><br>«'+(TALK[n]||'به شهر خاکستر خوش آمدی، قهرمان.')+'»</div></div>'+
+ quest+
+ '<div class="card"><b>🛎 خدمات مخصوص '+n+'</b><br>'+b.desc+'</div>'+
+ b.svc.map(a=>'<div class="row"><span>'+a[0]+(a[1]?'<br><span class="price">🪙 '+fa(a[1])+' سکه</span>':'<br><span class="price">رایگان</span>')+'</span><button onclick="buy('+a[1]+',\''+a[0]+'\',\''+n+'\')">انجام ✦</button></div>').join('')+
+ closeBtn(),n+' · '+home[1],'💬',home[0]+' · شهر خاکستر')}
+function acceptNpcQuest(n){S.nq[n]={state:1,have:0};save();hudKey='';renderHud();
+ toast('مأموریت «'+NPC_QUESTS[n].title+'» از '+n+' پذیرفته شد 📜');npcPanel(n)}
+function turnNpcQuest(n){const q=NPC_QUESTS[n];if(!qReady(n))return;
+ if(q.type==='mat')S.mat[q.mat]=Math.max(0,(S.mat[q.mat]||0)-q.need);
+ S.coin+=q.coin;gainXp(q.xp);if(q.pot)S.pot++;
+ S.nq[n]={state:0,have:0};S.nqDone[n]=(S.nqDone[n]||0)+1;S.qdone++;save();hudKey='';renderHud();
+ toast('جایزه '+n+' گرفتی: '+fa(q.coin)+' سکه و '+fa(q.xp)+' تجربه 🏆');npcPanel(n)}
 function services(){const b=BUILDINGS[insideName]||{desc:'',svc:[['معجون جان',30]]};
  let h='<div class="card">'+b.desc+'</div>';
  if(insideName==='انجمن تورن'){
@@ -381,10 +451,10 @@ function services(){const b=BUILDINGS[insideName]||{desc:'',svc:[['معجون ج
  show(h+b.svc.map(a=>'<div class="row"><span>'+a[0]+(a[1]?'<br><span class="price">🪙 '+fa(a[1])+' سکه</span>':'<br><span class="price">رایگان</span>')+'</span><button onclick="buy('+a[1]+',\''+a[0]+'\')">انجام ✦</button></div>').join('')+closeBtn(),insideName,'🛎',b.who||'خدمات ساختمان')}
 function acceptQuest(){S.quest={need:2,have:0,coin:120,xp:80};save();toast('مأموریت انجمن پذیرفته شد 📜');services()}
 function turnQuest(){S.coin+=S.quest.coin;S.xp+=S.quest.xp;S.qdone++;S.quest=null;save();toast('جایزه مأموریت گرفتی 🏆');services()}
-function buy(c,n){
+function buy(c,n,keeper){const back=()=>keeper?npcPanel(keeper):services();
  if(n.includes('فروش همه مواد')){let total=0;for(const k in S.mat){total+=S.mat[k]*12;S.mat[k]=0}
-  if(!total)return toast('ماده‌ای برای فروش نداری');S.coin+=total;save();toast('مواد فروخته شد: +'+total+' سکه 🪙');return services()}
- if(n.includes('جایزه گشت')){S.coin+=25;save();toast('آردن ۲۵ سکه جایزه گشت داد 🛡');return services()}
+  if(!total)return toast('ماده‌ای برای فروش نداری');S.coin+=total;save();toast('مواد فروخته شد: +'+total+' سکه 🪙');return back()}
+ if(n.includes('جایزه گشت')){S.coin+=25;save();toast('آردن ۲۵ سکه جایزه گشت داد 🛡');return back()}
  if(n.includes('نبرد تمرینی')){hide();return battle()}
  if(S.coin<c)return toast('سکه کافی نیست');S.coin-=c;
  if(n.includes('معجون جان'))S.pot++;
@@ -399,7 +469,7 @@ function buy(c,n){
  if(n.includes('طلسم مانا'))S.mp=Math.min(maxMp(),S.mp+20);
  if(n.includes('برکت آتش'))S.bless=5;
  if(n.includes('اسب خاکستر'))S.mount=1;
- save();toast(n+' انجام شد ✅');services()}
+ save();toast(n+' انجام شد ✅');back()}
 function bag(){
  const mats=Object.entries(S.mat).filter(a=>a[1]>0);
  const slot=(ic,nm,c,rar)=>'<div class="slot '+(rar||'')+'"><span>'+ic+'</span>'+nm+(c!==null?'<em>'+fa(c)+'×</em>':'')+'</div>';
@@ -435,15 +505,15 @@ function charPanel(){
  '<div><span>📜 مأموریت کامل</span><b>'+fa(S.qdone)+'</b></div><div><span>🏆 لقب</span><b>'+(S.lv>=10?'قهرمان خاکستر':S.lv>=5?'گرگ‌کش':'تازه‌وارد')+'</b></div></div>'+closeBtn(),
  'شخصیت قهرمان','🧙','برگه شخصیت Eron')}
 function questPanel(){
- let body='';
- if(S.quest)body+='<div class="card"><b>📜 گرگ‌های جنگل سوخته</b><br>دو دسته گرگ خاکستر را شکست بده و به انجمن تورن برگرد.'+
-  '<div class="mbar mxp" style="width:100%"><i style="width:'+(S.quest.have/S.quest.need*100)+'%"></i></div>'+
-  'پیشرفت: <b>'+fa(S.quest.have)+' از '+fa(S.quest.need)+'</b> · جایزه: <span class="price">🪙 ۱۲۰ سکه + ۸۰ تجربه</span>'+
-  (S.quest.have>=S.quest.need?'<br>✅ کامل شد؛ جایزه را از تورن بگیر.':'')+'</div>';
- else body+='<div class="card">مأموریت فعالی نداری.<br>به <b>انجمن تورن</b> در شرق شهر برو و از تابلو مأموریت بگیر.</div>';
+ let body='<div class="card">مأموریت‌ها کنار خود NPC دیده می‌شوند: <b style="color:#ffd76a">!</b> مأموریت تازه، <b>؟</b> در حال انجام، <b style="color:#ffd76a">?</b> آماده تحویل. برای گرفتن و تحویل، پیش همان NPC در ساختمان خودش برو.</div>';
+ for(const n in NPC_QUESTS){const q=NPC_QUESTS[n],st=qState(n),home=NPC_HOME[n];
+  body+='<div class="card"><b>'+qMarker(n)+' '+q.title+'</b> · '+n+'<br>'+q.desc+
+  '<br><small style="color:#cbb8ff">📍 '+home[0]+' · '+home[1]+'</small>'+
+  (st.state===1?'<div class="mbar mxp" style="width:100%"><i style="width:'+(qHave(n)/q.need*100)+'%"></i></div>پیشرفت: <b>'+fa(qHave(n))+' از '+fa(q.need)+'</b>'+(qReady(n)?' · ✅ پیش '+n+' برگرد':''):'<br><span class="price">جایزه: 🪙 '+fa(q.coin)+' + '+fa(q.xp)+' تجربه</span>')+
+  ((S.nqDone[n]||0)?'<br><small>انجام‌شده: '+fa(S.nqDone[n])+' بار</small>':'')+'</div>'}
  body+='<div class="card lock"><b>🌒 مأموریت‌های آبادی‌ها</b><br>با رسیدن به ۳ آبادی جنوبی باز می‌شود.</div>'+
- '<div class="row"><span>🏆 مأموریت‌های کامل‌شده</span><b>'+fa(S.qdone)+'</b></div>';
- show(body+closeBtn(),'دفتر مأموریت‌ها','📜','انجمن تورن · شهر خاکستر')}
+ '<div class="row"><span>🏆 مجموع مأموریت‌های کامل‌شده</span><b>'+fa(S.qdone)+'</b></div>';
+ show(body+closeBtn(),'دفتر مأموریت‌ها','📜','هر مأموریت کنار NPC خودش')}
 function skillPanel(){
  const sk=[['⚔','حمله عادی','آسیب پایه شمشیر خاکستر','بدون هزینه','★★★'],
  ['🔥','ضربه آتشین','آتش معبد روی دشمن می‌بارد','۱۴ مانا','★★★★'],
@@ -536,7 +606,7 @@ function bAct(kind){
 function bFlee(){if(B&&B.busy)return;closeBattle();toast('عقب‌نشینی کردی؛ هیولا هنوز در جنگل است')}
 function closeBattle(){document.getElementById('battle').style.display='none';B=null}
 function bVictory(){
- if(S.quest)S.quest.have=Math.min(S.quest.need,S.quest.have+1);if(S.bless)S.bless--;const coin=34+S.lv*9,xp=63+S.lv*12,old=S.lv;
+ if(S.quest)S.quest.have=Math.min(S.quest.need,S.quest.have+1);qEvent('battle');if(S.bless)S.bless--;const coin=34+S.lv*9,xp=63+S.lv*12,old=S.lv;
  S.coin+=coin;S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}
  const mats=B.foes.map(f=>f.loot);mats.forEach(m=>S.mat[m]=(S.mat[m]||0)+1);
  S.hp=Math.min(maxHp(),S.hp+18);save();
