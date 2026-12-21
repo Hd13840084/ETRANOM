@@ -10,7 +10,7 @@ assert.match(html, /classic\.html/);
 assert.match(html, /updateNpc/, 'NPCs patrol waypoints');
 assert.match(html, /route:\[\[/, 'NPC routes defined');
 assert.match(html, /bodies\.sort\(\(a,b\)=>a\.e\.y-b\.e\.y\)/, 'depth sort by feet');
-assert.match(html, /cam\.x\+=\(hero\.x\+joy\.x\*46-cam\.x\)/, 'camera follows hero');
+assert.match(html, /cam\.x=damp\(cam\.x,hero\.x\+lx/, 'camera follows hero frame-rate independently');
 assert.match(html, /function blocked/, 'building/fountain collision');
 assert.match(html, /fountain sparkles/, 'ambient fountain life');
 assert.match(html, /speech bubble/, 'NPC speech bubbles');
@@ -88,7 +88,7 @@ assert.match(html, /super-graphical living light/, 'hero glow crystal pulse fog'
 assert.match(html, /region-one-monsters-bosses\.webp/, 'real ash wolf plate');
 assert.match(html, /wolf\.respawn/, 'wolf respawns, no standing corpse');
 assert.match(html, /skip waypoint|e\.ri=\(e\.ri\+1\)%e\.route\.length;e\.wait=\.4/, 'NPC patrol unstuck');
-assert.match(html, /joy\.x\*46/, 'camera lookahead');
+assert.match(html,/velocity lookahead/,'camera velocity lookahead');
 console.log('simple-engine super-graphical ok');
 
 // scale/collision/light fix: unified people-door-cat scale, roofs/boundaries solid, light on bodies
@@ -106,7 +106,27 @@ assert.match(html,/THE DOOR: recessed into the front wall/,'door belongs to buil
 assert.match(html,/sign mounted flat on the front wall/,'sign on wall above own door');
 // living articulated animation: legs, arms, walk and run gaits
 assert.match(html,/articulated living limbs/,'legs and arms animate');
-assert.match(html,/hero\.run=ml>\.82/,'run gait on full joystick');
-assert.match(html,/hero\.phase\+=dt\*\(hero\.run\?15\.5:9\.5\)/,'run cycle faster than walk');
+assert.match(html,/hero\.run=want&&\(ml>\.82/,'run gait on full joystick');
+assert.match(html,/phase from real distance/,'gait phase from travelled distance, feet never slide');
 assert.match(html,/e\.run=speed>80/,'NPCs sometimes run');
 console.log('simple-engine building-redesign-living-animation ok');
+
+// high-frame stage: 240Hz fixed simulation, smooth accel/turn/gait, adaptive quality
+assert.match(html,/const STEP=1\/240/,'240 fixed simulation steps per second');
+assert.match(html,/while\(acc>=STEP&&n<28\)\{stepSim\(STEP\)/,'accumulator loop, render at display rate');
+assert.match(html,/function stepSim\(dt\)/,'simulation split from rendering');
+assert.match(html,/hero\.vx=damp\(hero\.vx,tvx/,'hero acceleration and braking are damped, never snap');
+assert.match(html,/tap-to-move decelerates/,'tap target eases to a stop');
+assert.match(html,/e\.face=damp/,'facing turns smoothly instead of flipping');
+assert.match(html,/moveBlend=damp/,'walk blend eases in and out');
+assert.match(html,/runBlend=damp/,'run blend eases between gaits');
+assert.match(html,/Multi-harmonic gait/,'legs arms bob squash from one continuous phase');
+assert.match(html,/trailing scarf\/cape/,'secondary cloth motion');
+assert.match(html,/run speed lines/,'run streaks at full speed');
+assert.match(html,/trot legs/,'cats trot with four legs');
+assert.match(html,/gallop legs/,'wolf gallops with four legs');
+assert.match(html,/speech bubble fades/,'bubbles fade instead of popping');
+assert.match(html,/adaptive quality keeps the frame rate high/,'DPR adapts to hold frame rate');
+assert.match(html,/id="fps"/,'live FPS counter on screen');
+assert.doesNotMatch(html,/shadowBlur/,'no per-sprite shadowBlur: too slow for high frame rate');
+console.log('simple-engine high-frame ok');
