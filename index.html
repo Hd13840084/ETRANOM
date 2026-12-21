@@ -1705,6 +1705,23 @@ if(saveTick%30===0){var db=document.getElementById('etr-door-btn');if(db){db.tex
 if(serviceMsg&&Date.now()<serviceUntil){ctx.fillStyle='rgba(18,12,32,.94)';ctx.fillRect(c.width/2-190,c.height*.70,380,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(serviceMsg,c.width/2,c.height*.70+22);}
 if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}
 if(saveTick%300===0&&window.__ETRANOM_SUPABASE__&&window.__ETRANOM_CURRENT_USER__){var u=window.__ETRANOM_CURRENT_USER__();if(u&&u.id){var sb=window.__ETRANOM_SUPABASE__;sb.from('etranom_presence_heartbeat').upsert({user_id:u.id,display_name:(u.user_metadata&&u.user_metadata.display_name)||'Eron',area:inside||'ash_city',pos_x:px,pos_y:py,inside:inside,updated_at:new Date().toISOString()}).then(function(){});sb.from('etranom_presence_heartbeat').select('user_id,display_name,pos_x,pos_y,inside,updated_at').neq('user_id',u.id).gt('updated_at',new Date(Date.now()-30000).toISOString()).limit(20).then(function(r){if(r&&r.data)remotePlayers=r.data;});}}
+/* V2621-V2650 living HUD quest clock compass xp birds stalls danger */
+var _pr={};try{_pr=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){}
+ctx.fillStyle='rgba(14,10,26,.88)';ctx.fillRect(c.width-168,8,160,64);ctx.strokeStyle='#c9a45c';ctx.strokeRect(c.width-168,8,160,64);
+ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffe9a8';ctx.textAlign='center';
+ctx.fillText('📜 ماموریت: '+(questDone?'کامل شد ✓':'تورن را پیدا کن'),c.width-88,26);
+ctx.fillStyle='#cdb8ff';ctx.fillText('سطح '+(_pr.level||1)+' · طلا '+(_pr.gold||0)+' · برد '+(_pr.wins||0),c.width-88,44);
+ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(c.width-152,52,128,7);ctx.fillStyle='#8b5cf6';ctx.fillRect(c.width-152,52,128*Math.min(1,((_pr.xp||0)%100)/100),7);
+var _hr=Math.floor((Date.now()/60000)%24),_mn=Math.floor((Date.now()/1000)%60);
+ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText('🕐 '+(_hr<10?'0':'')+_hr+':'+(_mn<10?'0':'')+_mn+' · شمال ▲',c.width/2,20);
+if(!inside){for(var bi=0;bi<5;bi++){var bx=((Date.now()/28+bi*180)%(c.width+120))-60,by=54+bi*16+Math.sin(Date.now()/400+bi)*6;
+ctx.strokeStyle='rgba(230,220,255,.8)';ctx.beginPath();ctx.moveTo(bx-8,by);ctx.quadraticCurveTo(bx,by-6,bx+2,by);ctx.quadraticCurveTo(bx+6,by-6,bx+12,by);ctx.stroke();}
+[[.28,.60],[.72,.60]].forEach(function(s,i){var fl=.5+.5*Math.sin(Date.now()/260+i*3);
+ctx.fillStyle='rgba(255,180,80,'+(.12+.10*fl)+')';ctx.beginPath();ctx.ellipse(c.width*s[0],c.height*s[1],64,20,0,0,7);ctx.fill();
+ctx.font='12px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText(i?'🛒 غرفه بازار':'⚗ غرفه معجون',c.width*s[0],c.height*s[1]+4);});}
+if(inside==='region'){var danger=Math.round(20+px*70);ctx.fillStyle='rgba(40,6,16,.9)';ctx.fillRect(8,8,150,40);ctx.strokeStyle='#dc2645';ctx.strokeRect(8,8,150,40);
+ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffb3b3';ctx.fillText('⚠ خطر منطقه '+danger+'٪',83,24);
+ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(18,32,130,7);ctx.fillStyle='#dc2645';ctx.fillRect(18,32,130*danger/100,7);}
 if(!inside)remotePlayers.forEach(function(rp){if(rp.inside)return;var rx=c.width*rp.pos_x,ry=c.height*rp.pos_y;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(rx,ry,30,9,0,0,7);ctx.fill();if(ok(avatar))ctx.drawImage(avatar,rx-35,ry-100,70,100);ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#9fe8ff';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(rp.display_name||'بازیکن',rx,ry+16);ctx.shadowBlur=0;});requestAnimationFrame(draw);}draw();})();
 </script>
 
