@@ -155,6 +155,10 @@ export const REDESIGN_ASSETS_V2213 = Object.freeze([
   Object.freeze({ id: "engine-smooth-movement", file: "assets/redesign/engine/engine-smooth-movement.webp", category: "engine", labelFa: "engine smooth movement" }),
   Object.freeze({ id: "engine-multiplayer-world", file: "assets/redesign/engine/engine-multiplayer-world.webp", category: "engine", labelFa: "engine multiplayer world" }),
   Object.freeze({ id: "engine-masterpiece-world", file: "assets/redesign/engine/engine-masterpiece-world.webp", category: "engine", labelFa: "engine masterpiece world" }),
+  Object.freeze({ id: "content-complete-world", file: "assets/redesign/content-style/content-complete-world.webp", category: "content-style", labelFa: "content complete world" }),
+  Object.freeze({ id: "content-named-bosses", file: "assets/redesign/content-style/content-named-bosses.webp", category: "content-style", labelFa: "content named bosses" }),
+  Object.freeze({ id: "content-quest-chains", file: "assets/redesign/content-style/content-quest-chains.webp", category: "content-style", labelFa: "content quest chains" }),
+  Object.freeze({ id: "content-legendary-items", file: "assets/redesign/content-style/content-legendary-items.webp", category: "content-style", labelFa: "content legendary items" }),
 ]);
 
 export function getRedesignAssetV2213(id) {
@@ -167,6 +171,6 @@ export function auditRedesignAssetsV2213() {
   const badPaths = REDESIGN_ASSETS_V2213.filter((a) => !a.file.startsWith('assets/redesign/'));
   const categories = {};
   for (const a of REDESIGN_ASSETS_V2213) categories[a.category] = (categories[a.category] || 0) + 1;
-  const ok = REDESIGN_ASSETS_V2213.length === 153 && duplicates.length === 0 && badPaths.length === 0;
+  const ok = REDESIGN_ASSETS_V2213.length === 157 && duplicates.length === 0 && badPaths.length === 0;
   return Object.freeze({ ok, total: REDESIGN_ASSETS_V2213.length, categories: Object.freeze(categories), duplicates: Object.freeze(duplicates), badPaths: Object.freeze(badPaths.map((a) => a.file)) });
 }
