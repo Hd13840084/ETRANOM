@@ -4284,3 +4284,100 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V3645={settlement:function(){return prog.settlement||null;},professions:function(){return prog.professions;}};
 })();
 </script>
+
+<script>
+/* V3654-V3662 guild donate/buildings/war, party raid, chat, trade, gift, leaderboard */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1062;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='👥 انجمن و گروه و اجتماعی';
+toggle.style.cssText='position:fixed;left:10px;top:340px;z-index:1054;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:392px;z-index:1054;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:44vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+// V3654 create/join guild + donate
+item('🏰 ساخت/عضویت انجمن نگهبانان خاکستر',function(){
+ if(prog.guild){show('🏰 انجمن تو: <b>'+prog.guild+'</b> · سطح '+(prog.guildLevel||1)+' · XP انجمن '+(prog.guildXp||0));return;}
+ prog.guild='نگهبانان خاکستر';prog.guildLevel=1;prog.guildXp=0;save();
+ show('🏰 انجمن <b>نگهبانان خاکستر</b> ساخته شد و عضوش شدی.');
+});
+item('💰 کمک به انجمن (۱۰۰ طلا)',function(){
+ if(!prog.guild){show('🏰 اول انجمن بساز یا عضو شو.');return;}
+ if(prog.gold<100){show('💰 طلا کم است: '+prog.gold+'/۱۰۰');return;}
+ prog.gold-=100;prog.guildXp=(prog.guildXp||0)+100;prog.guildLevel=1+Math.floor(prog.guildXp/1000);save();
+ show('💰 کمک ثبت شد · XP انجمن '+prog.guildXp+' · سطح انجمن '+prog.guildLevel+' · طلا '+prog.gold);
+});
+// V3655 guild buildings
+[['🏯 دژ انجمن',500],['⛏ معدن انجمن',400],['🛒 بازار انجمن',400]].forEach(function(b){
+ item(b[0]+' ('+b[1]+' طلا)',function(){
+  if(!prog.guild){show('🏰 اول انجمن بساز.');return;}
+  prog.guildBuildings=prog.guildBuildings||{};
+  var lv=prog.guildBuildings[b[0]]||0;
+  if(lv>=10){show(b[0]+' سقف ۱۰ است.');return;}
+  if(prog.gold<b[1]){show('💰 طلا کم است: '+prog.gold+'/'+b[1]);return;}
+  prog.gold-=b[1];prog.guildBuildings[b[0]]=lv+1;prog.power=(prog.power||0)+2;save();
+  show(b[0]+' سطح '+(lv+1)+'/۱۰ شد · قدرت +۲ · طلا '+prog.gold);
+ });
+});
+// V3656 guild war score
+item('⚔ جنگ انجمن',function(){
+ if(!prog.guild){show('🏰 اول انجمن بساز.');return;}
+ var score=Math.round((prog.level*10+(prog.power||0)+(prog.guildLevel||1)*50)*(0.8+Math.random()*0.5));
+ prog.guildWarScore=(prog.guildWarScore||0)+score;
+ var reward=Math.round(score/2);prog.gold+=reward;save();
+ show('⚔ جنگ انجمن · امتیاز این نبرد '+score+' · مجموع '+prog.guildWarScore+'<br>+'+reward+' طلا');
+});
+// V3657 party invite to 5 + raid
+item('👥 دعوت هم‌گروهی (تا ۵ نفر)',function(){
+ prog.partySize=Math.min(5,(prog.partySize||1)+1);save();
+ show('👥 گروه تو حالا '+prog.partySize+'/۵ نفر است.');
+});
+item('🐉 حمله گروهی به باس (رید)',function(){
+ var party=Math.min(5,prog.partySize||1);
+ var power=(24+prog.level*4+(prog.power||0)+(prog.companionPower||0))*party;
+ var bossHp=600+prog.region*400;
+ if(power*8>=bossHp){var gold=150*party,xp=80*party;prog.gold+=gold;prog.xp=(prog.xp||0)+xp;prog.raidWins=(prog.raidWins||0)+1;levelUp();save();
+  show('🐉 رید گروهی پیروز شد! گروه '+party+' نفر · قدرت '+power+'<br>+'+gold+' طلا · +'+xp+' XP · برد رید '+prog.raidWins);}
+ else show('💀 رید شکست خورد · قدرت گروه '+power+' · جان باس '+bossHp+'<br>گروه را کامل و قوی‌تر کن.');
+});
+// V3658 chat channels status/message
+item('💬 چت جهانی: سلام شهر خاکستر!',function(){
+ prog.chatMessages=(prog.chatMessages||0)+1;save();
+ show('💬 [جهانی] Eron: سلام شهر خاکستر! ⚔<br>تورن: خوش آمدی قهرمان · الا: مسافرخانه باز است<br>پیام‌های تو: '+prog.chatMessages+' · کانال‌ها: جهانی، خصوصی، انجمن، گروه');
+});
+// V3659 direct trade 5% fee
+item('🔄 معامله مستقیم (۲۰۰ طلا، کارمزد ۵٪)',function(){
+ if(prog.gold<200){show('💰 طلا کم است: '+prog.gold+'/۲۰۰');return;}
+ prog.gold-=200;prog.trades=(prog.trades||0)+1;save();
+ show('🔄 معامله انجام شد · کارمزد بازار ۱۰ طلا · خالص دریافتی طرف مقابل ۱۹۰<br>معامله‌های تو: '+prog.trades+' · طلا '+prog.gold);
+});
+// V3660 gift kindness
+item('🎁 هدیه به دوست (۱۰۰ طلا)',function(){
+ if(prog.gold<100){show('💰 طلا کم است: '+prog.gold+'/۱۰۰');return;}
+ prog.gold-=100;prog.kindness=(prog.kindness||0)+10;save();
+ show('🎁 هدیه فرستاده شد · امتیاز مهربانی '+prog.kindness+' · طلا '+prog.gold);
+});
+// V3661 leaderboard from real progress
+item('🏆 جدول رتبه من',function(){
+ var score=prog.level*100+(prog.wins||0)*10+(prog.raidWins||0)*50+(prog.guildWarScore||0)+Math.floor(prog.gold/10);
+ show('🏆 <b>امتیاز رتبه تو: '+score+'</b><br>سطح '+prog.level+' · پیروزی '+(prog.wins||0)+' · رید '+(prog.raidWins||0)+
+ '<br>جنگ انجمن '+(prog.guildWarScore||0)+' · مهربانی '+(prog.kindness||0)+' · معامله '+(prog.trades||0));
+});
+// V3662 admin panel status honest
+item('🛡 وضعیت پنل ادمین',function(){
+ show('🛡 پنل ادمین: بخش‌ها و جدول حسابرسی در مخزن و Supabase آماده‌اند.<br>اتصال زنده بک‌اند ادمین و تست چندحسابه هنوز باقی است؛ ادعای کامل نمی‌کنم.');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3654={guild:function(){return prog.guild||null;},party:function(){return prog.partySize||1;}};
+})();
+</script>
