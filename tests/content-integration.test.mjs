@@ -50,3 +50,8 @@ assert.ok(live.includes("'zones'"),'region zones wired into game menu section');
 for(let r=1;r<=10;r++)for(let z=1;z<=6;z++){const zm=monsters.filter(m=>m.region===r&&m.zone===z);assert.equal(zm.filter(m=>m.kind==='normal').length,5,'normal '+r+'-'+z);assert.equal(zm.filter(m=>m.kind!=='normal').length,1,'zone head '+r+'-'+z);}
 console.log('content-integration ok',summary);
 assert.ok(live.includes("'boss'"),'boss menu section present');
+
+const menuCss=fs.readFileSync('systems/redesign/live-overlays.css','utf8');
+assert.ok(menuCss.includes('Graphical menu art'),'graphical menu artwork present');
+assert.ok(menuCss.includes('ui-menus-pages.webp'),'menu uses real ETRANOM artwork');
+assert.ok(!live.includes('etr-next-quest'),'quest content not shown in bag');
