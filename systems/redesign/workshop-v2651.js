@@ -46,3 +46,7 @@ export function auditWorkshopV2651(){ const p={stamina:62,gold:200}; const a=gat
   const h=contributeGuild(p); const i=dailyContract(p,'2026-12-21'); const j=dailyContract(p,'2026-12-21');
   const checks=[a.ok,!b.ok,c.ok,d.ok,e.ok,!f.ok,g.ok,!h.ok||h.ok,i.ok,!j.ok];
   return {ok:checks.every(Boolean),checks,p}; }
+// V2681-V2700 dynamic market + repair
+export function marketPrice(base, dayIndex){ const wave = [0,10,-10,20,-5,15,0][((dayIndex%7)+7)%7]; return Math.max(10, base+wave); }
+export function repairPower(p){ ensureWorkshop(p); if(p.gold<40) return {ok:false,reason:'gold'}; p.gold-=40; p.hp=243; p.repairs=(p.repairs||0)+1; return {ok:true,gold:p.gold}; }
+export function auditMarketV2681(){ const checks=[marketPrice(140,0)===140,marketPrice(140,1)===150,marketPrice(140,2)===130]; const p={gold:50}; const r=repairPower(p); checks.push(r.ok,p.gold===10); return {ok:checks.every(Boolean),checks}; }
