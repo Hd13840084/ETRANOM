@@ -4808,3 +4808,45 @@ item('🌍 وضعیت جهان امروز',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3736-V3744 achievements claim badges equip title live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var ACH=[['wins10','شکارچی جنگل سوخته','wins',10,200,0,'شکارچی خاکستر'],['wins50','کهنه‌سرباز خاکستر','wins',50,800,2,'کهنه‌سرباز خاکستر'],['boss5','باس‌کش شهر خاکستر','bossKills',5,1000,3,'باس‌کش خاکستر'],['level25','ماجراجوی منطقه سوم','level',25,1500,3,'ماجراجوی ارغوانی'],['level50','قهرمان نیمه راه','level',50,3000,5,'قهرمان خاکستر'],['gold10000','ثروتمند بازار رن','gold',10000,2000,0,'بازرگان خاکستر'],['level100','فرمانروای قلعه تاریک','level',100,10000,15,'فرمانروای خاکستر']];
+function unlocked(){return ACH.filter(function(a){return (prog[a[2]]||0)>=a[3];});}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:420px;transform:translateX(-50%);z-index:1067;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏆 دستاورد و نشان و لقب';
+toggle.style.cssText='position:fixed;left:10px;top:1172px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1224px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('🏆 گرفتن جایزه دستاوردها',function(){
+ prog.achClaimed=prog.achClaimed||{};var gold=0,power=0,names=[];
+ unlocked().forEach(function(a){if(prog.achClaimed[a[0]])return;prog.achClaimed[a[0]]=true;gold+=a[4];power+=a[5];names.push(a[1]);});
+ prog.badges=Object.keys(prog.achClaimed).length;
+ if(!names.length){show('🏆 دستاورد تازه‌ای برای گرفتن نیست · نشان‌های تو '+prog.badges+'/۷');return;}
+ prog.gold+=gold;prog.power=(prog.power||0)+power;save();
+ show('🏆 دستاورد گرفتی: '+names.join(' · ')+'<br>+'+gold+' طلا'+(power?' · قدرت +'+power:'')+' · نشان '+prog.badges+'/۷');
+});
+item('👑 تجهیز بهترین لقب',function(){
+ var un=unlocked();
+ if(!un.length){show('👑 هنوز لقبی باز نشده؛ ۱۰ پیروزی بگیر تا «شکارچی خاکستر» شوی.');return;}
+ prog.title=un[un.length-1][6];save();
+ show('👑 لقب تو شد: <b>'+prog.title+'</b>');
+});
+item('🏅 نشان‌ها و رکورد من',function(){
+ show('🏅 نشان '+(prog.badges||0)+'/۷ · لقب '+(prog.title||'تازه‌وارد')+'<br>سطح '+prog.level+'/۱۰۰ · پیروزی '+(prog.wins||0)+' · باس‌کشی '+(prog.bossKills||0)+' · طلا '+prog.gold);
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
