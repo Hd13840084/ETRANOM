@@ -1491,6 +1491,15 @@ catch (sessionError) {
 <script>
 (function(){var ctx=null,on=false,osc=null,gain=null;var b=document.createElement('button');b.textContent='🎵 موسیقی';b.style.cssText='position:fixed;left:10px;bottom:86px;z-index:99999;padding:9px 13px;border-radius:12px;border:1px solid #8b5cf6;background:#1a1620;color:#f3dfbd;font-family:Tahoma';b.onclick=function(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.gain.value=.04;gain.connect(ctx.destination);osc=ctx.createOscillator();osc.type='triangle';osc.frequency.value=220;osc.connect(gain);}if(on){osc.stop();on=false;b.textContent='🎵 موسیقی';ctx=null;}else{osc.start();on=true;b.textContent='🔇 قطع موسیقی';}};document.body.appendChild(b);})();
 </script>
+<script>
+(function(){var b=document.createElement('button');b.textContent='📦 محتوای واقعی بازی';b.style.cssText='position:fixed;left:10px;bottom:132px;z-index:99999;padding:9px 13px;border-radius:12px;border:1px solid #d4af37;background:#1a1620;color:#f3dfbd;font-family:Tahoma';
+b.onclick=async function(){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(8,6,14,.96);color:#f3dfbd;font-family:Tahoma;padding:18px;overflow:auto';o.innerHTML='<h2>محتوای واقعی ETRANOM</h2><p>در حال خواندن داده واقعی بازی...</p>';document.body.appendChild(o);
+try{var files=[['آیتم','content/packs/content-mega/items-5200.json'],['ماموریت','content/packs/content-mega/quests-1000.json'],['هیولا','content/packs/content-mega/monsters-1000.json'],['NPC','content/packs/content-mega/npcs-500.json']];var html='<h2>محتوای واقعی ETRANOM</h2>';
+for(var i=0;i<files.length;i++){var r=await fetch('./'+files[i][1]);var d=await r.json();html+='<h3>'+files[i][0]+': '+d.length+'</h3><p>'+d.slice(0,5).map(function(x){return x.name;}).join('، ')+'</p>';}
+html+='<button id="cm-close" style="padding:10px 22px;border-radius:12px;border:1px solid #d4af37;background:#241a2e;color:#f3dfbd;font-family:Tahoma">بستن</button>';o.innerHTML=html;o.querySelector('#cm-close').onclick=function(){o.remove();};}
+catch(e){o.innerHTML='<p>خطا در خواندن داده: '+e.message+'</p>';}};
+document.body.appendChild(b);})();
+</script>
 </body>
 </html>
 
