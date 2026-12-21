@@ -209,7 +209,7 @@ if(inside==='region'){ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffb3b3';ct
 if((p.wins||0)>=1&&!inside){ctx.font='bold 11px sans-serif';ctx.fillStyle='#9fe8a8';ctx.fillText('🏆 دستاورد: نخستین پیروزی نبرد',c.width/2,c.height*.965);}
 })();
 if(serviceMsg&&Date.now()<serviceUntil){ctx.fillStyle='rgba(18,12,32,.94)';ctx.fillRect(c.width/2-190,c.height*.70,380,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(serviceMsg,c.width/2,c.height*.70+22);}
-window.__etrPos={x:px,y:py,inside:inside};if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}
+window.__etrPos={x:px,y:py,inside:inside};window.__etrTeleport=function(nx,ny){px=tx=nx;py=ty=ny;};if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}
 if(saveTick%300===0&&window.__ETRANOM_SUPABASE__&&window.__ETRANOM_CURRENT_USER__){var u=window.__ETRANOM_CURRENT_USER__();if(u&&u.id){var sb=window.__ETRANOM_SUPABASE__;sb.from('etranom_presence_heartbeat').upsert({user_id:u.id,display_name:(u.user_metadata&&u.user_metadata.display_name)||'Eron',area:inside||'ash_city',pos_x:px,pos_y:py,inside:inside,updated_at:new Date().toISOString()}).then(function(){});sb.from('etranom_presence_heartbeat').select('user_id,display_name,pos_x,pos_y,inside,updated_at').neq('user_id',u.id).gt('updated_at',new Date(Date.now()-30000).toISOString()).limit(20).then(function(r){if(r&&r.data)remotePlayers=r.data;});}}
 /* V2621-V2650 living HUD quest clock compass xp birds stalls danger */
 var _pr={};try{_pr=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){}
@@ -319,8 +319,11 @@ function act(a){
  render();
 }
 document.getElementById('etr-battle-btn').onclick=function(){
- B={maxHp:121,hp:121,mana:60,stam:63,potions:3,over:false,log:['وارد جنگل سوخته شدی؛ سه دشمن جلویت ایستادند.'],
- enemies:[{name:'مرد نامرده',lv:2+prog.level,hp:80+prog.level*12,max:80+prog.level*12,atk:9+prog.level*2},{name:'گرگ وحشی',lv:2+prog.level,hp:68+prog.level*10,max:68+prog.level*10,atk:11+prog.level*2},{name:'جادوگر مرده',lv:2+prog.level,hp:62+prog.level*9,max:62+prog.level*9,atk:10+prog.level*2,mana:90,manaMax:90}]};
+ var _r=Math.max(1,Math.min(10,prog.currentRegion||prog.region||1)),_z=Math.max(1,Math.min(6,prog.regionZone||1));
+ var _rn=['جنگل سوخته','کوهستان برفی','بیابان شن‌خفته','باتلاق تاریک','سرزمین نفرین‌شده','سرزمین باستانی','جنگل ژرف','آتشفشان','سرزمین یخی','قلعه تاریک نهایی'][_r-1];
+ var _base=(_r-1)*10+(_z<=4?(_z-1)*2+1:_z+4),_sc=1+(_base-1)*.55;
+ B={maxHp:121+prog.level*8,hp:121+prog.level*8,mana:60,stam:63,potions:3,over:false,log:['وارد '+_rn+' · محدوده '+_z+' از ۶ شدی؛ سه دشمن سطح '+_base+' جلویت ایستادند.'],
+ enemies:[{name:_z===6?'👑 باس '+_rn:'هیولای '+_rn+' '+_z+'-۱',lv:_base+1,hp:Math.round((80+prog.level*12)*_sc),max:Math.round((80+prog.level*12)*_sc),atk:Math.round((9+prog.level*2)*_sc)},{name:'هیولای '+_rn+' '+_z+'-۲',lv:_base,hp:Math.round((68+prog.level*10)*_sc),max:Math.round((68+prog.level*10)*_sc),atk:Math.round((11+prog.level*2)*_sc)},{name:_z===6?'مینی‌باس '+_rn:'هیولای '+_rn+' '+_z+'-۳',lv:_base,hp:Math.round((62+prog.level*9)*_sc),max:Math.round((62+prog.level*9)*_sc),atk:Math.round((10+prog.level*2)*_sc),mana:90,manaMax:90}]};
  ov.style.display='flex';render();};
 window.ETRANOM_V2352={progress:function(){return prog;},battle:function(){return B;}};
 })();
@@ -7243,6 +7246,16 @@ setInterval(function(){
      if(near(x,y,.5,.60,.07)&&lastTalk!=='fountain'){lastTalk='fountain';say('⛲ فواره مرکزی شهر خاکستر · جونت آرام پر می‌شه');}
    }
  } else if(inside==='region'){
+   var _pr={};try{_pr=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){}
+   var _cr=Math.max(1,Math.min(10,_pr.currentRegion||_pr.region||1));
+   if(x>.855&&Date.now()-lastFire>2500){lastFire=Date.now();
+     if(_cr>=10)say('👑 قلعه تاریک نهایی · آخرین منطقه است');
+     else if((_pr.level||1)<_cr*10)say('🔒 منطقه '+(_cr+1)+' با سطح '+(_cr*10)+' باز می‌شود · سطح تو '+(_pr.level||1));
+     else{_pr.currentRegion=_cr+1;_pr.region=_cr+1;_pr.regionZone=1;try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(_pr));}catch(e){}
+       if(window.__etrTeleport)window.__etrTeleport(.15,.55);lastZone=-1;say('🗺 وارد منطقه '+(_cr+1)+' شدی · ۶ محدوده، به شرق برو');}}
+   else if(x<.145&&_cr>1&&Date.now()-lastFire>2500){lastFire=Date.now();
+     _pr.currentRegion=_cr-1;_pr.region=_cr-1;_pr.regionZone=6;try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(_pr));}catch(e){}
+     if(window.__etrTeleport)window.__etrTeleport(.84,.55);lastZone=-1;say('🗺 برگشتی به منطقه '+(_cr-1));}
    var zi=Math.min(5,Math.max(0,Math.floor(x*6)));
    if(zi!==lastZone){lastZone=zi;try{var pr=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');pr.regionZone=zi+1;localStorage.setItem('etranom_v2352_progress',JSON.stringify(pr));}catch(e){}
      say('🗺 محدوده '+(zi+1)+' از ۶ · '+zones[zi]);}
@@ -7344,6 +7357,12 @@ var A={
  houses:img('./assets/redesign/ash-city/exterior/residential-district-detail.webp'),
  roads:img('./assets/redesign/ash-city/exterior/roads-paths-detail.webp'),
  region:img('./assets/redesign/region-one/six-zones-map.webp'),
+ region234:img('./assets/redesign/regions-two-ten/regions-two-three-four.webp','high'),
+ region567:img('./assets/redesign/regions-two-ten/regions-five-six-seven.webp','high'),
+ region8910:img('./assets/redesign/regions-two-ten/regions-eight-nine-ten.webp','high'),
+ regionNpc234:img('./assets/redesign/regions-two-ten/npcs-regions-two-three-four.webp'),
+ regionNpc567:img('./assets/redesign/regions-two-ten/npcs-regions-five-six-seven.webp'),
+ regionNpc8910:img('./assets/redesign/regions-two-ten/npcs-regions-eight-nine-ten.webp'),
  dungeon:img('./assets/redesign/region-one/dungeon-entrance.webp'),
  tower:img('./assets/redesign/region-one/ancient-tower-entrance.webp'),
  boss:img('./assets/redesign/region-one/boss-encounter.webp'),
@@ -7361,6 +7380,21 @@ var npcDefs=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['ل�
 npcDefs.forEach(function(n){n.push(img('./assets/redesign/sprites/'+n[1]+'.webp','high'));});
 var monDefs=[['گرگ وحشی','assassin_2',.24,.58],['مرد مرده','summoner_3',.48,.66],['جادوگر مرده','shaman_4',.66,.58]];
 monDefs.forEach(function(n){n.push(img('./assets/redesign/sprites/'+n[1]+'.webp'));});
+/* All 10 regions x 6 zones (video pattern everywhere, ETRANOM style):
+   real generated isometric plate per region (thirds of the region plates
+   are distinct crops), named zones, guide NPC, dungeon+tower+boss. */
+var REGION_WORLD=[
+ {fa:'جنگل سوخته',plate:'region',crop:0,tint:'rgba(46,64,48,.20)',guide:'راهنمای جنگل سوخته',zones:['جنگل سوخته','بیشه خارزار','تپه‌های خاکستر','رود ورداش','دشت جنوبی','ویرانه‌های ریشه‌پوش']},
+ {fa:'کوهستان برفی',plate:'region234',crop:0,tint:'rgba(120,170,220,.20)',guide:'راهنمای کوهستان',zones:['دامنه برفی','گذرگاه یخ‌زده','غار بلور','قله بادگیر','دره بهمن','لانه اژدهای یخ']},
+ {fa:'بیابان شن‌خفته',plate:'region234',crop:1,tint:'rgba(220,170,80,.20)',guide:'راهنمای بیابان',zones:['شن‌های آغاز','واحه خشک','تپه‌های سراب','معبد مدفون','طوفان شن','هرم خوابیده']},
+ {fa:'باتلاق تاریک',plate:'region234',crop:2,tint:'rgba(60,120,80,.24)',guide:'راهنمای باتلاق',zones:['نیزار مه‌آلود','آب‌های راکد','کلبه‌های غرق‌شده','جنگل مردگان','چشم باتلاق','قلب تاریکی']},
+ {fa:'سرزمین نفرین‌شده',plate:'region567',crop:0,tint:'rgba(140,60,180,.22)',guide:'راهنمای نفرین',zones:['دشت خاکستر بنفش','روستای خاموش','مقبره‌های باز','برج جادوگر','میدان نفرین','تخت نفرین']},
+ {fa:'سرزمین باستانی',plate:'region567',crop:1,tint:'rgba(200,160,90,.20)',guide:'راهنمای باستان',zones:['جاده سنگی کهن','ستون‌های شکسته','کتابخانه مدفون','تالار پادشاهان','گنجینه باستان','محراب نخستین']},
+ {fa:'جنگل ژرف',plate:'region567',crop:2,tint:'rgba(40,140,90,.22)',guide:'راهنمای جنگل ژرف',zones:['حاشیه سبز','رودخانه جنگلی','درخت مادر','لانه درندگان','گل‌های گوشت‌خوار','قلب جنگل']},
+ {fa:'آتشفشان',plate:'region8910',crop:0,tint:'rgba(220,90,40,.22)',guide:'راهنمای آتشفشان',zones:['دامنه گدازه','رود آتش','غار ماگما','پل خاکستر','دهانه سوزان','لانه ققنوس خاکستر']},
+ {fa:'سرزمین یخی',plate:'region8910',crop:1,tint:'rgba(150,210,255,.22)',guide:'راهنمای یخستان',zones:['دشت یخ','دریاچه منجمد','جنگل بلور','قلعه یخی','طوفان قطبی','تخت پادشاه یخ']},
+ {fa:'قلعه تاریک نهایی',plate:'region8910',crop:2,tint:'rgba(90,40,140,.28)',guide:'نگهبان دروازه تاریک',zones:['دروازه تاریک','حیاط نفرین‌شده','تالار سایه‌ها','زندان ابدی','برج تاریک','تخت فرمانروای تاریکی']}];
+function currentRegion(){var pr=prog();return Math.max(1,Math.min(10,pr.currentRegion||pr.region||1));}
 function ok(i){return i&&i.complete&&i.naturalWidth;}
 var WW=9320,WH=6850; /* 9320x6850 = 30.04x the old 1700x1250 world area */
 function viewBounds(){var v=window.__etrMapView;if(!v)return{x0:-600,y0:-600,x1:WW+600,y1:WH+600};return{x0:v.camx-v.vw/2-700,y0:v.camy-v.vh/2-700,x1:v.camx+v.vw/2+700,y1:v.camy+v.vh/2+700};}
@@ -7897,20 +7931,26 @@ function drawSettlement(name,t,playerEnt){
    label(q,qlx,qly+16,'#ffe9a8',52);}
  });
  /* raised iso avenue east-west through the quarters + south exit road */
- ctx.fillStyle='rgba(112,96,118,.30)';ctx.fillRect(0,WH*.55-240,WW,480);
+ if(!_settleReady){ctx.fillStyle='rgba(112,96,118,.30)';ctx.fillRect(0,WH*.55-240,WW,480);
  ctx.fillRect(WW/2-260,WH*.55,520,WH*.45);
  ctx.strokeStyle='rgba(212,175,55,.5)';ctx.lineWidth=10;
  ctx.beginPath();ctx.moveTo(0,WH*.55-240);ctx.lineTo(WW,WH*.55-240);
- ctx.moveTo(0,WH*.55+240);ctx.lineTo(WW,WH*.55+240);ctx.stroke();
+ ctx.moveTo(0,WH*.55+240);ctx.lineTo(WW,WH*.55+240);ctx.stroke();}
  var ents=[];function ent(y,fn){ents.push({y:y,fn:fn});}
  meta.b.forEach(function(b,i){
   var im=i%2?A[name+'_b']:A[name];
-  ent(wy(b[1]),function(){building(im,wx(b[0]),wy(b[1]),1080,b[2]);});});
+  ent(wy(b[1]),function(){
+   if(_settleReady){var x=wx(b[0]),y=wy(b[1])+150,r=86+Math.sin(t/380+i)*12;
+    ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
+    ctx.fillStyle='rgba(18,12,30,.84)';ctx.beginPath();ctx.roundRect(x-360,y-560,720,84,42);ctx.fill();
+    ctx.strokeStyle='rgba(212,175,55,.8)';ctx.lineWidth=4;ctx.stroke();
+    label('🚪 '+b[2],x,y-502,'#ffe9a8',46);}
+   else building(im,wx(b[0]),wy(b[1]),1080,b[2]);});});
  meta.n.forEach(function(n,i){
   if(!n[4])n.push(img('./assets/redesign/sprites/'+n[1]+'.webp'));
   var ph=(t/2600+i*.41)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*420,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*46;
-  ent(ny,function(){person(n[4],nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,380,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){person(n[4],nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,450,n[0],'#fff',0,ph>=1);});});
  ent(wy(.92),function(){var x=wx(.50),y=wy(.92),r=140+Math.sin(t/380)*18;
   ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;
   ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
@@ -8064,28 +8104,35 @@ function drawCity(t,playerEnt){
  /* video declutter: district plates removed; door rings + building labels remain */
 }
 function drawRegion(t,playerEnt){
- /* painted burnt-forest ground first: never black while art loads */
- if(ok(A.region)){ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}var _rw=A.region.naturalWidth,_rh=A.region.naturalHeight;ctx.drawImage(A.region,_rw*.035,_rh*.035,_rw*.93,_rh*.93,0,0,WW,WH);}else isoGround('region',t); /* REAL IMAGE six-zone plate replaces painted ground */
+ var _cr=currentRegion(),_rm=REGION_WORLD[_cr-1],_plate=A[_rm.plate];
+ /* REAL IMAGE plate for every region (distinct crop per region), never
+    painted ground while the plate is ready; iso tiles only as loading
+    fallback so the map is never a black void. */
+ if(ok(_plate)){ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
+  try{ctx.filter='brightness(1.12) saturate(1.10) contrast(1.04)';}catch(e){}
+  var _rw=_plate.naturalWidth,_rh=_plate.naturalHeight;
+  if(_cr===1)ctx.drawImage(_plate,_rw*.035,_rh*.035,_rw*.93,_rh*.93,0,0,WW,WH);
+  else ctx.drawImage(_plate,_rw*(_rm.crop/3+.012),_rh*.03,_rw*(1/3-.024),_rh*.94,0,0,WW,WH);
+  try{ctx.filter='none';}catch(e){}}else isoGround('region',t);
  /* Region 1 partitioned like real RPG zones: six eastward zones, each its
     own ground tint over the photo plate, diamond paving, boundary arch
     pillars and a name/level plate; walk east through the arches. */
- var ZONES=[['جنگل سوخته','۱-۲','rgba(46,64,48,.34)'],['بیشه خارزار','۳-۴','rgba(74,52,84,.34)'],
-  ['تپه‌های خاکستر','۵-۶','rgba(96,76,58,.36)'],['رود ورداش','۷-۸','rgba(44,78,110,.36)'],
-  ['دشت جنوبی','۹','rgba(104,92,52,.34)'],['ویرانه ریشه‌پوش','۱۰','rgba(88,40,64,.38)']];
+ var _lv=function(z){var b=(_cr-1)*10;return z<=4?(b+(z-1)*2+1)+'-'+(b+z*2):''+(b+z+4);};
+ var ZONES=_rm.zones.map(function(zn,zi){return[zn,_lv(zi+1),_rm.tint];});
  ZONES.forEach(function(z,zi){
   var zx=zi*WW/6,zw=WW/6;
   if(inView(zx+zw/2,WH/2)){
-   ctx.fillStyle=z[2];ctx.fillRect(zx,0,zw,WH);
+   if(!ok(_plate)){ctx.fillStyle=z[2];ctx.fillRect(zx,0,zw,WH);}
    ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=8;ctx.setLineDash([52,34]);
    ctx.strokeRect(zx+10,10,zw-20,WH-20);ctx.setLineDash([]);
    /* diamond paving clipped to this zone */
-   ctx.save();ctx.beginPath();ctx.rect(zx,0,zw,WH);ctx.clip();
+   if(!ok(_plate)){ctx.save();ctx.beginPath();ctx.rect(zx,0,zw,WH);ctx.clip();
    ctx.strokeStyle='rgba(255,235,200,.12)';ctx.lineWidth=3;
    for(var dy=0;dy<WH;dy+=215){var off=((dy/215)%2)?215:0;
     for(var dx=zx-430;dx<zx+zw+430;dx+=430){
      ctx.beginPath();ctx.moveTo(dx+off,dy);ctx.lineTo(dx+off+215,dy+107);
      ctx.lineTo(dx+off,dy+215);ctx.lineTo(dx+off-215,dy+107);ctx.closePath();ctx.stroke();}}
-   ctx.restore();
+   ctx.restore();}
    var lx=zx+zw/2,ly=330;
    if(inView(lx,ly)){ctx.fillStyle='rgba(18,12,30,.84)';
     ctx.beginPath();ctx.roundRect(lx-470,ly-58,940,96,48);ctx.fill();
@@ -8095,7 +8142,7 @@ function drawRegion(t,playerEnt){
  });
  var ents=[];function ent(y,fn){ents.push({y:y,fn:fn});}
  /* zone boundary arches: twin stone pillars + purple flame, real size */
- for(var zi2=1;zi2<6;zi2++){(function(bx){
+ if(!ok(_plate))for(var zi2=1;zi2<6;zi2++){(function(bx){
   [.30,.55,.80].forEach(function(fy){ent(wy(fy),function(){
    var y=wy(fy);shadow(bx,y,190);
    [-150,150].forEach(function(dx){
@@ -8113,15 +8160,26 @@ function drawRegion(t,playerEnt){
    ctx.beginPath();ctx.moveTo(bx-150,y-620);ctx.quadraticCurveTo(bx,y-760,bx+150,y-620);ctx.stroke();
   });});
  })(zi2*WW/6);}
- [[A.dungeon,.16,.42,1150,'سیاه‌چال بیشه خارزار'],[A.tower,.50,.40,1050,'برج باستانی · ۲۰ طبقه'],
+ [[A.dungeon,.16,.42,1150,'سیاه‌چال '+_rm.fa],[A.tower,.50,.40,1050,'برج '+_rm.fa+' · ۲۰ طبقه'],
  ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
- ent(wy(.56),function(){monster(A.boss,wx(.84),wy(.56),620,'👑 باس منطقه ۱ · پادشاه ریشه‌ها',t,false,'boss');
+ ent(wy(.56),function(){monster(A.boss,wx(.84),wy(.56),620,'👑 باس '+_rm.fa,t,false,'boss');
   ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(wx(.84)-230,wy(.56)-760,460,30);
   ctx.fillStyle='#dc2645';ctx.fillRect(wx(.84)-226,wy(.56)-756,452,22);});
- monDefs.forEach(function(m,i){var x=wx(m[2]+Math.sin(t/1100+i*2)*.02),y=wy(m[3]);
-  var kind=i===0?'wolf':(i===1?'undead':'wizard'),mh=i===0?300:360;
-  ent(y,function(){monster(m[4],x,y-Math.abs(Math.sin(t/220+i*2))*15,mh,m[0],t,Math.cos(t/1100+i*2)<0,kind);
-  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-110,y-mh-120,220,22);ctx.fillStyle='#dc2645';ctx.fillRect(x-106,y-mh-116,212,14);});});
+ /* one real-sprite monster per zone (6 per region, mini-boss zone 5),
+    guide NPC at zone 1, east gate to next region / west gate back */
+ var _sprites=['assassin_2','summoner_3','shaman_4','warrior_3','ranger_3','monk_4'];
+ _rm.zones.forEach(function(zn,zi){
+  var mx=wx(.08+zi*.155+Math.sin(t/1100+zi*2)*.012),my=wy(zi%2?.66:.46);
+  var kind=zi%3===0?'wolf':(zi%3===1?'undead':'wizard'),mh=zi===4?430:340;
+  var mn=(zi===4?'⭐ مینی‌باس ':'هیولای ')+zn;
+  ent(my,function(){monster(monDefs[zi%3][4],mx,my-Math.abs(Math.sin(t/220+zi*2))*15,mh,mn,t,Math.cos(t/1100+zi*2)<0,kind);
+  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(mx-130,my-mh-130,260,24);ctx.fillStyle='#dc2645';ctx.fillRect(mx-126,my-mh-126,252,16);});});
+ ent(wy(.60),function(){person(npcDefs[3][4],wx(.10),wy(.60),450,_rm.guide,'#9fe8ff',0,false);});
+ [[.88,_cr<10?'⬆ دروازه منطقه '+(_cr+1):'👑 پایان جهان'],[.12,_cr>1?'⬇ دروازه منطقه '+(_cr-1):'⬇ شهر خاکستر']].forEach(function(g){
+  ent(wy(.55)+190,function(){var x=wx(g[0]),y=wy(.55)+150,r=96+Math.sin(t/380)*13;
+   ctx.strokeStyle='rgba(212,175,55,.95)';ctx.lineWidth=15;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
+   ctx.strokeStyle='rgba(139,92,246,.8)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+48,(r+48)*.34,0,0,7);ctx.stroke();
+   label(g[1],x,y+104,'#ffe9a8',50);});});
  /* Volumetric zone life at real scale: burnt trees, thorn thickets, ash
     rocks, Vardash river with animated current, ruin columns. Y-sorted
     with monsters/avatar; view-culled so mobile stays light. */
@@ -8153,7 +8211,7 @@ function drawRegion(t,playerEnt){
   ctx.beginPath();ctx.moveTo(x-95*sc,y-190*sc);ctx.lineTo(x+30*sc,y-270*sc);
   ctx.lineTo(x+165*sc,y-120*sc);ctx.stroke();
  }
- for(var ti=0;ti<150;ti++){
+ if(!ok(_plate))for(var ti=0;ti<150;ti++){
   var tx3=hash(ti+3100)*WW,ty3=260+hash(ti+3200)*(WH-520);
   if(Math.abs(ty3-WH*.55)<300)continue; /* keep east road clear */
   if(!inView(tx3,ty3))continue;
@@ -8164,7 +8222,7 @@ function drawRegion(t,playerEnt){
     else burntTree(x,y,sc);}});})(tx3,ty3,ti);
  }
  /* Vardash river across zone 4 (levels 7-8): isometric banks + current */
- (function(){
+ if(_cr===1&&!ok(_plate))(function(){
   var rx=WW*3.5/6;
   if(!inView(rx,WH/2))return;
   ctx.fillStyle='#4a3b2c';ctx.beginPath();
@@ -8189,7 +8247,7 @@ function drawRegion(t,playerEnt){
     242-unit avatar. Y-sorted just north of the road centre so the
     avatar walks ON the deck, behind the south rail. No button:
     crossing is by walking east through zone 4. */
- (function(){
+ if(_cr===1&&!ok(_plate))(function(){
   var bx=WW*3.5/6+95,by=WH*.55;
   if(!inView(bx,by))return;
   ents.push({y:by-40,fn:function(){
@@ -8251,7 +8309,7 @@ function drawRegion(t,playerEnt){
   }});
  })();
  /* Rootbound ruins columns in zone 6 (level 10) */
- for(var ci=0;ci<10;ci++){
+ if(!ok(_plate))for(var ci=0;ci<10;ci++){
   var cx2=WW*5/6+260+(ci%5)*270,cy2=WH*(.24+Math.floor(ci/5)*.52);
   if(!inView(cx2,cy2))continue;
   (function(x,y,i){ents.push({y:y,fn:function(){
@@ -8269,7 +8327,7 @@ function drawRegion(t,playerEnt){
  }
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
- label('منطقه ۱ · جنگل سوخته · جنوب برگشت به شهر خاکستر',WW/2,210,'#ffe9a8',54);
+ label('منطقه '+_cr+' · '+_rm.fa+' · سطح '+((_cr-1)*10+1)+' تا '+(_cr*10)+' · شرق منطقه بعد، جنوب شهر',WW/2,210,'#ffe9a8',54);
 }
 function drawInside(inside,t,playerEnt){
  /* Partitioned isometric interior at real scale: four named zones
