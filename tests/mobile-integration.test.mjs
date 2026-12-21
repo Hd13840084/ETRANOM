@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=mapclose1/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=mapclose1/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=hudbuttons1/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=hudbuttons1/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -228,6 +228,18 @@ assert.ok(html.includes('sprites/gunner_2.webp" as="image"'));
 // Eron 00:08: main map visible (not simple crop), avatar never shadow-only.
 assert.match(js,/brightness\(1\.95\)/);
 assert.match(js,/main map fills the phone/);
-assert.ok(html.includes('live-overlays.js?v=mapclose1'));
+assert.ok(html.includes('live-overlays.js?v=hudbuttons1'));
 assert.match(js,/close isometric RPG camera: main map fills the phone/);
 assert.match(js,/main isometric map guaranteed behind the camera canvas/);
+
+
+// Eron 00:18: bag/menu/interact/joystick always visible above the map.
+assert.match(css,/body\.etr-in-world #etr-move-bag,body\.etr-in-world #etr-game-menu-btn\{display:flex!important/);
+assert.match(css,/body\.etr-in-world \.explore-controls\{display:block!important/);
+assert.match(css,/body\.etr-in-world #etr-overlay-joy\{display:flex!important/);
+assert.match(css,/z-index:3010!important/);
+assert.match(js,/etr-in-world/);
+assert.match(js,/🎒 کیف/);
+assert.match(js,/☰ منو/);
+assert.match(js,/interactBtn\.textContent=ctx\.interact\|\|'✋ تعامل'/);
+assert.ok(html.includes('live-overlays.js?v=hudbuttons1'));

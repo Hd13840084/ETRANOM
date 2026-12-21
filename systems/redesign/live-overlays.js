@@ -7123,7 +7123,7 @@ function context(pos){
 window.__etrMoveContext=context;
 function enforce(){
  var inWorld=!!document.querySelector('.explore-viewport');
- hud.style.display=inWorld?'flex':'none';bag.style.display=inWorld?'block':'none';menuBtn.style.display=inWorld?'block':'none';hint.style.display=inWorld?'block':'none';xpBar.style.display=inWorld?'flex':'none';if(!inWorld)closePanels();
+ hud.style.setProperty('display',inWorld?'flex':'none','important');bag.style.setProperty('display',inWorld?'flex':'none','important');menuBtn.style.setProperty('display',inWorld?'flex':'none','important');hint.style.display=inWorld?'block':'none';xpBar.style.display=inWorld?'flex':'none';if(!inWorld)closePanels();
  if(!inWorld){sheet.style.display='none';menuSheet.style.display='none';}
  /* joystick bar: keep only joystick, bottom-left */
  var joy=document.getElementById('etr-joy');
@@ -7144,7 +7144,7 @@ function enforce(){
  var pos=window.__etrPos||null;
  if(!pos){try{pos=JSON.parse(localStorage.getItem('etranom_pos')||'null');}catch(e){}}
  var ctx=context(pos);
- interactBtn.style.display=ctx.interact?'block':'none';if(ctx.interact)interactBtn.textContent=ctx.interact;
+ interactBtn.style.setProperty('display','block','important');interactBtn.textContent=ctx.interact||'✋ تعامل';document.body.classList.toggle('etr-near-monster',!!ctx.battle);
  battleBtn.style.display=ctx.battle?'block':'none';if(ctx.battle)battleBtn.textContent=ctx.battle;
 }
 setInterval(enforce,350);enforce();
@@ -10477,4 +10477,37 @@ setInterval(function(){
   return '<span title="'+x[1]+'">'+x[0]+'<small>'+x[1]+'</small></span>';}).join('');
 },300);
 window.__etrRpgHudZones={compass:true,target:true,wallet:true,status:true};
+})();
+
+
+/* Eron 00:18 HUD guard: bag/menu/interact/joystick can never be buried or
+   hidden by map canvas, HUD cleaners, or a stale inline display:none.
+   Bag = items only; menu = separate sections; no travel/extra buttons. */
+(function(){
+function force(el,display){if(!el)return;if(el.parentElement!==document.body)document.body.appendChild(el);
+ el.style.setProperty('display',display,'important');el.style.setProperty('visibility','visible','important');
+ el.style.setProperty('opacity','1','important');el.style.setProperty('pointer-events','auto','important');
+ el.style.setProperty('z-index','3010','important');}
+function guard(){
+ var inWorld=!!document.querySelector('.explore-viewport');
+ document.body.classList.toggle('etr-in-world',inWorld);
+ var bag=document.getElementById('etr-move-bag'),menu=document.getElementById('etr-game-menu-btn'),
+     hud=document.getElementById('etr-move-hud'),joy=document.getElementById('etr-overlay-joy'),
+     interact=document.getElementById('etr-move-interact');
+ if(bag&&bag.textContent.indexOf('کیف')<0)bag.textContent='🎒 کیف';
+ if(menu&&menu.textContent.indexOf('منو')<0)menu.textContent='☰ منو';
+ if(!inWorld){[bag,menu,hud,joy].forEach(function(el){if(el)el.style.setProperty('display','none','important');});return;}
+ force(bag,'flex');force(menu,'flex');force(joy,'flex');
+ if(hud){if(hud.parentElement!==document.body)document.body.appendChild(hud);
+  hud.style.setProperty('display','flex','important');hud.style.setProperty('visibility','visible','important');
+  hud.style.setProperty('z-index','3010','important');hud.style.setProperty('pointer-events','none','important');}
+ if(interact){if(!interact.textContent.trim())interact.textContent='✋ تعامل';
+  interact.style.setProperty('display','block','important');interact.style.setProperty('visibility','visible','important');
+  interact.style.setProperty('pointer-events','auto','important');}
+ var controls=document.querySelector('.explore-controls');
+ if(controls){controls.style.setProperty('display','block','important');
+  controls.style.setProperty('visibility','visible','important');controls.style.setProperty('z-index','3005','important');}
+}
+setInterval(guard,200);guard();
+window.__etrHudGuard=guard;
 })();

@@ -600,3 +600,28 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 
 .etr-codex-window .etr-market-crest{background:radial-gradient(circle at 35% 30%,#7ee2a8,#14532d 70%);box-shadow:0 0 18px rgba(74,222,128,.45)}
 .etr-codex-row .etr-ach-bar i{background:linear-gradient(90deg,#22c55e,#facc15)}
+
+
+/* Eron 00:18 fix: bag/menu/interact/joystick always visible+tappable above map.
+   Cause: .explore-controls was display:none!important and bag/menu only got
+   inline display (no !important), so HUD cleaners/canvas buried them.
+   Pattern (mobile RPG HUDs): bag+menu top-right, joystick bottom-left,
+   contextual action bottom-right; original ETRANOM styling, no copied art. */
+body.etr-in-world #etr-move-bag,body.etr-in-world #etr-game-menu-btn{display:flex!important;align-items:center;justify-content:center;gap:5px;position:fixed!important;top:calc(10px + env(safe-area-inset-top,0px))!important;z-index:3010!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:auto!important;min-width:74px!important;height:52px!important;min-height:52px!important;padding:0 14px!important;border-radius:16px!important;border:2px solid #d4af37!important;color:#ffe9a8!important;font:800 15px Tahoma,sans-serif!important;box-shadow:0 8px 24px rgba(0,0,0,.65),0 0 16px rgba(212,175,55,.35)!important;touch-action:manipulation}
+body.etr-in-world #etr-move-bag{right:calc(10px + env(safe-area-inset-right,0px))!important;left:auto!important;background:linear-gradient(160deg,rgba(90,58,140,.97),rgba(24,16,44,.97))!important}
+body.etr-in-world #etr-game-menu-btn{right:calc(92px + env(safe-area-inset-right,0px))!important;left:auto!important;background:linear-gradient(160deg,rgba(176,116,32,.97),rgba(74,36,64,.97))!important}
+body.etr-in-world #etr-move-hud{display:flex!important;position:fixed!important;right:calc(12px + env(safe-area-inset-right,0px))!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;z-index:3010!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
+body.etr-in-world #etr-move-hud button{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;min-width:132px!important;min-height:56px!important;touch-action:manipulation}
+body.etr-in-world #etr-move-hud #etr-move-battle{display:none!important}
+body.etr-in-world.etr-near-monster #etr-move-hud #etr-move-battle{display:block!important}
+body.etr-in-world .explore-controls{display:block!important;position:fixed!important;left:calc(8px + env(safe-area-inset-left,0px))!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;z-index:3005!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
+body.etr-in-world .explore-controls .joystick-wrap{display:block!important;visibility:visible!important;pointer-events:auto!important;touch-action:none!important}
+body.etr-in-world #etr-overlay-joy{display:flex!important;position:fixed!important;left:calc(14px + env(safe-area-inset-left,0px))!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;z-index:3010!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:none!important}
+body:not(.etr-in-world) #etr-overlay-joy{display:none!important}
+@media (orientation:landscape) and (max-height:500px){
+ body.etr-in-world #etr-move-bag,body.etr-in-world #etr-game-menu-btn{top:calc(6px + env(safe-area-inset-top,0px))!important;height:46px!important;min-height:46px!important;min-width:68px!important;font-size:14px!important}
+ body.etr-in-world #etr-game-menu-btn{right:calc(84px + env(safe-area-inset-right,0px))!important}
+ body.etr-in-world #etr-move-hud{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+ body.etr-in-world #etr-move-hud button{min-height:48px!important;min-width:118px!important}
+ body.etr-in-world #etr-overlay-joy{width:76px!important;height:76px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+}
