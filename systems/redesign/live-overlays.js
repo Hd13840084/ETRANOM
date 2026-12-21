@@ -7989,8 +7989,7 @@ function drawSettlement(name,t,playerEnt){
   var ph=(t/2600+i*.41)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*420,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*46;
   ent(ny,function(){atlasPerson(i%10,nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,450,n[0],'#fff',ph>=1);});});
- designedScatter(ents,name==='grainfield'?5100:name==='rootwood'?6100:7100,[2,14,1,15],[7,8,11,12,14,15],34);
- meta.b.forEach(function(b,i){ent(wy(b[1]),function(){atlasCell(A.landmarkAtlas,[0,1,2,10,11][i%5],wx(b[0]),wy(b[1]),900,900,false);});});
+ designedScatter(ents,name==='grainfield'?5100:name==='rootwood'?6100:7100,[14,15],[12,11],14); /* plate buildings only, no duplicate landmarks */
  ent(wy(.92),function(){var x=wx(.50),y=wy(.92),r=140+Math.sin(t/380)*18;
   ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;
   ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
@@ -8115,24 +8114,22 @@ function drawCity(t,playerEnt){
 
  /* Designed real-image city: fountain + named buildings + every prop,
     Y-sorted over the plate so each thing is a real sprite with depth. */
- [[0,.50,.55,980,900],[2,.18,.40,1050,1050],[1,.82,.40,1050,950],[3,.15,.62,950,1050],
-  [4,.85,.68,1050,1150],[5,.78,.80,900,760],[6,.50,.72,760,760],[15,.34,.55,260,520],
-  [15,.66,.55,260,520],[14,.28,.60,520,460],[14,.72,.60,520,460]].forEach(function(b){
-  ent(wy(b[2]),function(){atlasCell(A.envAtlas,b[0],wx(b[1]),wy(b[2]),b[3],b[4],false);});});
- [[0,.32,.66],[7,.68,.66],[8,.22,.80],[9,.62,.82],[12,.38,.28]].forEach(function(b){
-  ent(wy(b[2]),function(){atlasCell(A.landmarkAtlas,b[0],wx(b[1]),wy(b[2]),950,950,false);});});
- designedScatter(ents,4100,[0,15,5,2],[11,12,13,10,8,15,14],46);
+ /* Video-clean city: designed plate already contains fountain+buildings;
+    no duplicate atlas buildings/scatter over it. Only lamps + pebbles. */
+ [[15,.34,.55],[15,.66,.55],[15,.42,.72],[15,.58,.72]].forEach(function(b){
+  ent(wy(b[2]),function(){atlasCell(A.envAtlas,b[0],wx(b[1]),wy(b[2]),240,480,false);});});
+ designedScatter(ents,4100,[15],[12],10);
  /* NPCs patrol a short beat around their post: walk, pause, turn back. */
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*320,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*44;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){atlasPerson(i,nx,ny-bob,450,n[0],'#fff',ph>=1);});});
+  ent(ny,function(){atlasPerson(i,nx,ny-bob,520,n[0],'#fff',ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
  [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.68,'🚪 انجمن'],[.50,.72,'🚪 درمانگاه'],[.32,.66,'🚪 افسونگر'],[.68,.66,'🚪 معبد آتش'],[.22,.80,'🚪 اصطبل'],[.78,.80,'🚪 بازار'],[.62,.82,'🚪 تالار نبرد'],[.38,.28,'🚪 نگهبانی'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
-  ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+150,r=86+Math.sin(t/380)*12;
+  ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+150,r=58+Math.sin(t/380)*8;
    ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
    ctx.strokeStyle='rgba(139,92,246,.75)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+44,(r+44)*.34,0,0,7);ctx.stroke();
-   label(d[2],x,y+96,'#ffe9a8',52);});});
+   label(d[2],x,y+82,'#ffe9a8',42);});});
  /* District gateway arches at the road crossings between the five
     partitioned sections: real generated gate art at real scale vs the
     avatar (~3.2x avatar height), Y-sorted so the player walks behind
@@ -8210,11 +8207,7 @@ function drawRegion(t,playerEnt){
    ctx.beginPath();ctx.moveTo(bx-150,y-620);ctx.quadraticCurveTo(bx,y-760,bx+150,y-620);ctx.stroke();
   });});
  })(zi2*WW/6);}
- [[A.dungeon,.16,.42,1150,'سیاه‌چال '+_rm.fa],[A.tower,.50,.40,1050,'برج '+_rm.fa+' · ۲۰ طبقه'],
- ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
- ent(wy(.56),function(){monster(A.boss,wx(.84),wy(.56),620,'👑 باس '+_rm.fa,t,false,'boss');
-  ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(wx(.84)-230,wy(.56)-760,460,30);
-  ctx.fillStyle='#dc2645';ctx.fillRect(wx(.84)-226,wy(.56)-756,452,22);});
+ /* dungeon/tower/boss drawn once from designed atlases below */
  /* one real-sprite monster per zone (6 per region, mini-boss zone 5),
     guide NPC at zone 1, east gate to next region / west gate back */
  var _sprites=['assassin_2','summoner_3','shaman_4','warrior_3','ranger_3','monk_4'];
@@ -8231,7 +8224,7 @@ function drawRegion(t,playerEnt){
    ctx.strokeStyle='rgba(139,92,246,.8)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+48,(r+48)*.34,0,0,7);ctx.stroke();
    label(g[1],x,y+104,'#ffe9a8',50);});});
 
- designedScatter(ents,8100+_cr*100,[_cr===2?4:_cr===3?5:_cr===4?6:_cr===8?7:_cr===9?8:3,15,12,2],[9,10,11,12,13,8,15],52);
+ designedScatter(ents,8100+_cr*100,[15,12],[11,12,13,10],24);
  ent(wy(.42),function(){atlasCell(A.landmarkAtlas,4,wx(.16),wy(.42),1050,1050,false);});
  ent(wy(.40),function(){atlasCell(A.landmarkAtlas,3,wx(.50),wy(.40),950,1250,false);});
  ent(wy(.56),function(){atlasPerson(15,wx(.84),wy(.56),700,'👑 باس '+_rm.fa,'#ffb3b3',false);});
@@ -8539,13 +8532,13 @@ function draw(t){
  ctx.fillStyle='rgba(192,132,252,.20)';
  for(var sp=0;sp<70;sp++){ctx.beginPath();ctx.arc((sp*173)%r.width,(sp*257)%r.height,2+(sp%3),0,7);ctx.fill();}
  ctx.save();ctx.scale(scale,scale);ctx.translate(-(cam.x-vw/2),-(cam.y-vh/2));
- var playerEnt={y:ty2,fn:drawAvatar};
+ var playerEnt={y:ty2,fn:function(){}}; /* avatar drawn once on top after scene: never hidden behind buildings */
  try{
   if(p.inside==='region')drawRegion(t,playerEnt);
   else if(p.inside==='grainfield'||p.inside==='rootwood'||p.inside==='ironhollow')drawSettlement(p.inside,t,playerEnt);
   else if(p.inside)drawInside(p.inside,t,playerEnt);
   else drawCity(t,playerEnt);
-  /* avatar drawn once via Y-sorted playerEnt: full body, never double/shadow-only */
+  drawAvatar(); /* full-body avatar on top, like video readability */
  }catch(err){
   /* never a black screen: painted ground + avatar even if a prop throws */
   ctx.fillStyle='#38304a';ctx.fillRect(0,0,WW,WH);
