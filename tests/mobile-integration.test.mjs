@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=mapcomplete2/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=mapcomplete2/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=videoguide1/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=videoguide1/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -226,7 +226,7 @@ assert.ok(html.includes('sprites/gunner_2.webp" as="image"'));
 
 // Eron 00:08: main map visible (not simple crop), avatar never shadow-only.
 assert.match(js,/brightness\(1\.95\)/);
-assert.ok(html.includes('live-overlays.js?v=mapcomplete2'));
+assert.ok(html.includes('live-overlays.js?v=videoguide1'));
 assert.match(js,/true isometric main-map camera/);
 assert.match(js,/main isometric map guaranteed while plate loads/);
 
@@ -240,7 +240,7 @@ assert.match(js,/etr-in-world/);
 assert.match(js,/🎒 کیف/);
 assert.match(js,/☰ منو/);
 assert.match(js,/interactBtn\.textContent=ctx\.interact\|\|'✋ تعامل'/);
-assert.ok(html.includes('live-overlays.js?v=mapcomplete2'));
+assert.ok(html.includes('live-overlays.js?v=videoguide1'));
 
 assert.match(css,/body\.etr-in-world #etr-rpg-minimap\{top:calc\(70px/);
 assert.match(js,/duplicate stick\/buttons/);
@@ -268,4 +268,13 @@ assert.match(js,/🚪 درمانگاه/);
 assert.match(js,/🚪 معبد آتش/);
 assert.match(js,/bar\.id='etr-joy-bar';/);
 assert.doesNotMatch(js,/bar\.id='etr-joy-bar','etr-overlay-joy'/);
-assert.ok(html.includes('live-overlays.js?v=mapcomplete2'));
+assert.ok(html.includes('live-overlays.js?v=videoguide1'));
+
+// Eron reference-video guide: gear top-right, named building plates,
+// golden bottom action pill, bag/menu/joystick still visible.
+assert.match(js,/etr-video-gear/);
+assert.match(js,/etr-video-plate/);
+assert.match(js,/etr-golden-action/);
+assert.match(js,/⛲ فواره شهر خاکستر/);
+assert.match(css,/body\.etr-video-guide #etr-move-interact\.etr-golden-action/);
+assert.ok(html.includes('live-overlays.js?v=videoguide1'));

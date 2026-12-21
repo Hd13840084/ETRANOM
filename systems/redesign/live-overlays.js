@@ -10655,3 +10655,52 @@ function guard(){
 setInterval(guard,200);guard();
 window.__etrHudGuard=guard;
 })();
+
+/* Eron reference-video guide stage: top-down city pattern only (central
+   fountain, named buildings, readable small player/NPC, walk-in entry,
+   golden bottom action pill, furnished partitioned interior, graphical
+   service panel, vitals top-left, gear top-right, clear centre).
+   Original ETRANOM ash-purple/gold implementation; no copied art/text. */
+(function(){
+var BUILDINGS=[['⚒ آهنگری برام',.82,.40],['🛏 مسافرخانه الا',.18,.40],
+ ['⚗ کیمیاگری لیورا',.15,.66],['🏰 انجمن تورن',.85,.66],
+ ['✚ درمانگاه نارا',.50,.70],['🔮 افسونگر آمون',.32,.64],
+ ['🔥 معبد آتش سنا',.68,.64],['🐴 اصطبل میرا',.22,.78],
+ ['🛡 نگهبانی آردن',.50,.32],['🏪 بازار رن',.78,.78],
+ ['⚔ تالار نبرد',.62,.82],['⛲ فواره شهر خاکستر',.50,.50]];
+var gear=document.getElementById('etr-video-gear');
+if(!gear){gear=document.createElement('button');gear.id='etr-video-gear';
+ gear.textContent='⚙';gear.title='تنظیمات';gear.setAttribute('aria-label','تنظیمات');
+ document.body.appendChild(gear);}
+gear.onclick=function(){
+ var menu=document.getElementById('etr-game-menu-btn');if(menu)menu.click();
+ setTimeout(function(){var tile=document.querySelector(
+  '#etr-game-menu-sheet .etr-menu-tile[data-section="settings"]');
+  if(tile)tile.click();},80);};
+var plates=BUILDINGS.map(function(b){
+ var el=document.createElement('div');el.className='etr-video-plate';
+ el.textContent=b[0];document.body.appendChild(el);return el;});
+function show(el,display){el.style.setProperty('display',display,'important');
+ el.style.setProperty('visibility','visible','important');
+ el.style.setProperty('opacity','1','important');}
+function tick(){
+ var inWorld=!!document.querySelector('.explore-viewport'),p=window.__etrPos;
+ document.body.classList.toggle('etr-video-guide',inWorld);
+ if(!inWorld){show(gear,'none');plates.forEach(function(el){show(el,'none');});return;}
+ show(gear,'flex');
+ var interact=document.getElementById('etr-move-interact');
+ if(interact){var near=(interact.textContent||'').trim()!=='✋ تعامل';
+  interact.classList.toggle('etr-golden-action',near);
+  interact.style.setProperty('display','block','important');}
+ var canProject=!!window.__etrProject&&p&&!p.inside;
+ BUILDINGS.forEach(function(b,i){
+  var el=plates[i];if(!canProject){show(el,'none');return;}
+  var q=window.__etrProject(b[1],b[2]);
+  if(!q||q[0]<-90||q[0]>innerWidth+90||q[1]<-70||q[1]>innerHeight+70){
+   show(el,'none');return;}
+  show(el,'block');
+  el.style.left=q[0]+'px';el.style.top=(q[1]-118)+'px';});
+}
+setInterval(tick,200);tick();
+window.__etrVideoGuide={buildings:BUILDINGS.length,gear:true,goldenAction:true};
+})();
