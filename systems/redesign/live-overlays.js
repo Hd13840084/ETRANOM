@@ -5899,7 +5899,7 @@ function building(im,x,y,w,labelText){var h=w*.72;shadow(x,y,w*.42);
  if(ok(im)){ctx.save();ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.clip();ctx.drawImage(im,x-w/2,y-h,w,h);ctx.restore();
  ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.stroke();}
  label(labelText,x,y+20,'#ffe9a8',14);}
-function person(im,x,y,h,name,col,bob){shadow(x,y,h*.30);if(ok(im))ctx.drawImage(im,x-h*.36,y-h+bob,h*.72,h);label(name,x,y+17,col||'#fff',12);}
+function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);if(ok(im)){ctx.save();ctx.translate(x,y+bob);ctx.scale(flip?-1:1,1);ctx.drawImage(im,-h*.36,-h,h*.72,h);ctx.restore();}label(name,x,y+17,col||'#fff',12);}
 function drawCity(t){
  if(ok(A.ground))ctx.drawImage(A.ground,0,0,WW,WH);
  ctx.fillStyle='rgba(24,18,38,.34)';ctx.fillRect(0,0,WW,WH);
@@ -6000,10 +6000,19 @@ function draw(t){
  if(p.inside==='region')drawRegion(t);
  else if(p.inside)drawInside(p.inside,t);
  else drawCity(t);
- /* avatar full-body, depth shadow, name, hp */
- var ax=tx2,ay=ty2,bob=Math.sin(t/260)*2;
+ /* avatar full-body: faces movement direction, walk bob scales with speed,
+    idle breathing when still, footstep dust while walking */
+ var ax=tx2,ay=ty2;
+ var dx=ax-(draw._px==null?ax:draw._px),dy=ay-(draw._py==null?ay:draw._py);
+ draw._px=ax;draw._py=ay;
+ if(dx<-.4)draw._face=true;else if(dx>.4)draw._face=false;
+ var speed=Math.min(1,Math.hypot(dx,dy)/7);
+ draw._walk=(draw._walk||0)+speed*.55;
+ var bob=speed>.04?-Math.abs(Math.sin(draw._walk))*7*speed:Math.sin(t/700)*2;
+ if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
+  for(var fd=0;fd<4;fd++){ctx.beginPath();ctx.arc(ax-18+fd*12,ay+5+Math.sin(draw._walk*2+fd)*2,3.2,0,7);ctx.fill();}}
  ctx.shadowColor='#8b5cf6';ctx.shadowBlur=22;
- person(A.avatar,ax,ay+bob,138,'Eron','#9fe8ff',0);
+ person(A.avatar,ax,ay+bob,138,'Eron','#9fe8ff',0,draw._face);
  ctx.shadowBlur=0;
  var pr=prog(),hp=pr.hp==null?243:pr.hp;
  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-42,ay-156,84,9);
