@@ -3548,3 +3548,62 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V3161={guildPower:function(){return prog.guildPower||0;},comfort:function(){return (prog.furniture||0)*10;},mount:function(){return prog.mountLevel||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1051;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🔨 حراج و حرفه‌ها';
+toggle.style.cssText='position:fixed;right:10px;bottom:202px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;bottom:254px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+// V3251-V3280 auction
+btn('🔨 حراج ۵ مواد (قیمت ۳۰۰، کارمزد ۵٪)',function(){
+ if((prog.materials||0)<5){show('🔨 مواد کم است: '+(prog.materials||0)+'/۵');return;}
+ prog.materials-=5;prog.gold=(prog.gold||0)+285;prog.auctionSales=(prog.auctionSales||0)+1;save();
+ show('🔨 حراج فروخته شد · +۲۸۵ طلا (۱۵ کارمزد) · فروش‌های حراج: '+prog.auctionSales);
+});
+btn('🛍️ خرید از حراج (۲۵۰ طلا = ۴ مواد + ۱ جواهر)',function(){
+ if((prog.gold||0)<250){show('💰 طلا کم است: '+(prog.gold||0)+'/۲۵۰');return;}
+ prog.gold-=250;prog.materials=(prog.materials||0)+4;prog.gems=(prog.gems||0)+1;save();
+ show('🛍️ خرید حراج انجام شد · +۴ مواد · +۱ جواهر');
+});
+// V3281-V3310 professions
+btn('🎣 ماهیگیری (حرفه)',function(){
+ prog.fishingXp=(prog.fishingXp||0)+10;
+ var lv=Math.floor(prog.fishingXp/50);prog.fishingLevel=lv;
+ var g=20+lv*8,m=1+Math.floor(lv/3);
+ prog.gold=(prog.gold||0)+g;prog.materials=(prog.materials||0)+m;save();
+ show('🎣 ماهی گرفتی · +'+g+' طلا · +'+m+' مواد<br>سطح ماهیگیری: '+lv+' · تجربه حرفه: '+prog.fishingXp);
+});
+btn('🍳 آشپزی و خوردن غذا (۲ مواد، درمان)',function(){
+ if((prog.materials||0)<2){show('🍳 مواد کم است: '+(prog.materials||0)+'/۲');return;}
+ prog.materials-=2;prog.cookingXp=(prog.cookingXp||0)+10;
+ var lv=Math.floor(prog.cookingXp/50);prog.cookingLevel=lv;
+ var maxHp=prog.maxHp||100,heal=Math.floor(maxHp*(0.25+Math.min(10,lv)*0.02));
+ prog.hp=Math.min(maxHp,(prog.hp||0)+heal);save();
+ show('🍳 غذا آماده و خورده شد · درمان +'+heal+' · جان: '+prog.hp+'/'+maxHp+'<br>سطح آشپزی: '+lv);
+});
+// V3311-V3340 daily chain
+btn('📜 ماموریت روزانه زنجیره‌ای',function(){
+ var today=new Date().toDateString();
+ if(prog.dailyChainDay===today){show('📜 ماموریت امروز انجام شده · زنجیره: '+(prog.dailyChainStreak||0)+' روز');return;}
+ prog.dailyChainDay=today;prog.dailyChainStreak=(prog.dailyChainStreak||0)+1;
+ var g=60+prog.dailyChainStreak*15,x=30+prog.dailyChainStreak*10;
+ prog.gold=(prog.gold||0)+g;prog.xp=(prog.xp||0)+x;save();
+ show('📜 ماموریت روز '+prog.dailyChainStreak+' تمام شد · +'+g+' طلا · +'+x+' تجربه');
+});
+btn('📊 وضعیت حراج و حرفه‌ها',function(){
+ show('🔨 فروش حراج: '+(prog.auctionSales||0)+'<br>🎣 ماهیگیری سطح '+(prog.fishingLevel||0)+' · 🍳 آشپزی سطح '+(prog.cookingLevel||0)+'<br>📜 زنجیره روزانه: '+(prog.dailyChainStreak||0)+' روز');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3251={auctionSales:function(){return prog.auctionSales||0;},fishing:function(){return prog.fishingLevel||0;},daily:function(){return prog.dailyChainStreak||0;}};
+})();
+</script>
