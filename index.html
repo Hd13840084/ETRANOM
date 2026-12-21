@@ -2086,3 +2086,51 @@ document.getElementById('etr4-prof-btn').onclick=function(){
 window.ETRANOM_V2396={raidWins:function(){return prog.raidWins||0;},houseLevel:function(){return prog.houseLevel||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1015;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;left:10px;bottom:170px;z-index:1011;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+bar.innerHTML=btn('etr5-fish-btn','🎣 ماهیگیری','#5cc8d7')+btn('etr5-mine-btn','⛏ معدن','#c9a45c')+btn('etr5-cook-btn','🍲 آشپزی','#dc2645')+btn('etr5-enchant-btn','✨ افسونگری','#8b5cf6')+btn('etr5-daily-btn','📜 روزانه','#5cc87a');
+document.body.appendChild(bar);
+/* V2401 fishing: deterministic by day+attempts */
+document.getElementById('etr5-fish-btn').onclick=function(){
+ prog.fishAttempts=(prog.fishAttempts||0)+1;
+ var roll=(prog.fishAttempts*37+new Date().getDate()*13)%100;
+ var fish=roll<10?'ماهی افسانه‌ای ارغوانی':roll<40?'ماهی نقره‌ای':'ماهی معمولی';
+ var gold=roll<10?80:roll<40?30:10;prog.gold=(prog.gold||0)+gold;prog.fish=(prog.fish||0)+1;save();
+ show('🎣 '+fish+' گرفتی! +'+gold+' طلا<br>ماهی‌های گرفته‌شده: '+prog.fish+' · طلا: '+prog.gold);};
+/* V2402 mining ore for forge */
+document.getElementById('etr5-mine-btn').onclick=function(){
+ prog.mineAttempts=(prog.mineAttempts||0)+1;
+ var ore=1+(prog.mineAttempts%3);prog.ore=(prog.ore||0)+ore;save();
+ show('⛏ '+ore+' سنگ معدن استخراج کردی.<br>سنگ معدن تو: '+prog.ore+' · برای آهنگری و افسونگری استفاده می‌شود.');};
+/* V2403 cooking fish+herb into meal buff */
+document.getElementById('etr5-cook-btn').onclick=function(){
+ if((prog.fish||0)>=1&&(prog.herbs||0)>=1){prog.fish--;prog.herbs--;prog.meals=(prog.meals||0)+1;prog.attackBonus=(prog.attackBonus||0)+2;save();
+  show('🍲 غذای خاکستری پختی و خوردی: +۲ حمله دائمی<br>حمله اضافه تو: +'+prog.attackBonus+' · غذاهای پخته: '+prog.meals);return;}
+ show('🍲 <b>آشپزی</b> به ۱ ماهی و ۱ گیاه نیاز دارد.<br>ماهی: '+(prog.fish||0)+' · گیاه: '+(prog.herbs||0));};
+/* V2404 enchanting weapon with ore+gold */
+document.getElementById('etr5-enchant-btn').onclick=function(){
+ prog.weaponLevel=prog.weaponLevel||0;var cost=50+prog.weaponLevel*40;
+ if((prog.ore||0)>=2&&(prog.gold||0)>=cost){prog.ore-=2;prog.gold-=cost;prog.weaponLevel++;save();
+  show('✨ سلاحت افسون شد به سطح '+prog.weaponLevel+'<br>هزینه: ۲ سنگ معدن + '+cost+' طلا · آسیب سلاح: +'+(prog.weaponLevel*4));return;}
+ show('✨ <b>افسونگری آمون</b> سطح سلاح: '+prog.weaponLevel+'<br>نیاز: ۲ سنگ معدن + '+cost+' طلا · داری: '+(prog.ore||0)+' معدن، '+(prog.gold||0)+' طلا');};
+/* V2405 daily quest board from real progress */
+document.getElementById('etr5-daily-btn').onclick=function(){
+ var today=new Date().toDateString();
+ var quests=[['۳ پیروزی نبرد',(prog.wins||0)>=3],['۱ رید برده',(prog.raidWins||0)>=1],['۵ ماهی گرفته',(prog.fish||0)>=5],['خانه سطح ۱',(prog.houseLevel||0)>=1]];
+ var done=quests.filter(function(q){return q[1];}).length;
+ if(done===quests.length&&prog.dailyBoardDay!==today){prog.dailyBoardDay=today;prog.gold=(prog.gold||0)+100;save();
+  show('📜 همه ماموریت‌های روزانه کامل شد! +۱۰۰ طلا<br>طلا: '+prog.gold);return;}
+ show('📜 <b>تابلوی روزانه ('+done+'/'+quests.length+')</b><br>'+quests.map(function(q){return (q[1]?'✅ ':'🔒 ')+q[0];}).join('<br>')+(prog.dailyBoardDay===today?'<br>جایزه امروز گرفته شده.':'<br>همه را کامل کن تا ۱۰۰ طلا بگیری.'));};
+window.ETRANOM_V2401={fish:function(){return prog.fish||0;},ore:function(){return prog.ore||0;}};
+})();
+</script>
