@@ -5998,6 +5998,15 @@ function drawCity(t,playerEnt){
    label(d[2],x,y+34,'#ffe9a8',13);});});
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
+ /* warm light pools spilling from doors and lamps onto the stone roads */
+ [[.50,.38],[.18,.44],[.82,.44],[.15,.66],[.85,.66],[.42,.52],[.58,.52],[.24,.58],[.76,.58]].forEach(function(L,i){
+  var x=wx(L[0]),y=wy(L[1])+34,flick=.82+.18*Math.sin(t/260+i*1.7);
+  var g=ctx.createRadialGradient(x,y,6,x,y,118*flick);
+  g.addColorStop(0,'rgba(255,196,96,.34)');g.addColorStop(.55,'rgba(255,170,80,.13)');g.addColorStop(1,'rgba(255,170,80,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,118*flick,44*flick,0,0,7);ctx.fill();});
+ /* gold road-edge studs guide the eye north to the gate and south to settlements */
+ ctx.fillStyle='rgba(255,222,150,.9)';
+ for(var rs=0;rs<18;rs++){var ry2=36+rs*68;[-82,82].forEach(function(off){ctx.beginPath();ctx.arc(WW/2+off,ry2,3.2,0,7);ctx.fill();});}
  overheadBanners(t);
  /* district nameplates: five Ash City sections readable on the map */
  [['بخش مرکزی',.50,.46],['بخش تجاری',.78,.56],['خدمات و حرفه‌ها',.20,.56],['اجتماعی و ماجراجویان',.68,.78],['مسکونی آرام',.34,.82]].forEach(function(d){
