@@ -1984,3 +1984,52 @@ document.getElementById('etr2-login-btn').onclick=function(){
 window.ETRANOM_V2385={regions:regions.length,chat:function(){return (prog.chatLog||[]).length;},streak:function(){return prog.loginStreak||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1013;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;left:10px;top:104px;z-index:1009;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+bar.innerHTML=btn('etr3-pvp-btn','⚔ میدان PvP','#dc2645')+btn('etr3-auction-btn','🔨 حراجی','#c9a45c')+btn('etr3-gwar-btn','🏰 جنگ انجمن','#8b5cf6')+btn('etr3-hidden-btn','🌑 کلاس مخفی','#5cc8d7')+btn('etr3-secret-btn','🗝 ماموریت مخفی','#5cc87a');
+document.body.appendChild(bar);
+/* V2391 PvP arena duel, unified stats */
+document.getElementById('etr3-pvp-btn').onclick=function(){
+ var lvl=prog.level||1;
+ var player={hp:200+lvl*20,attack:30+lvl*6+(prog.weaponLevel||0)*4,defense:10+lvl*2};
+ var rival={hp:180+lvl*18,attack:26+lvl*5,defense:8+lvl*2};
+ function dmg(a,d){return Math.max(1,Math.round(a.attack*100/(100+d.defense)));}
+ var ph=player.hp,rh=rival.hp,turns=0,log=[];
+ while(ph>0&&rh>0&&turns<50){turns++;var pd=dmg(player,rival);rh-=pd;log.push('تو '+pd+' زدی، حریف '+Math.max(0,rh)+'/'+rival.hp);if(rh<=0)break;var rd=dmg(rival,player);ph-=rd;log.push('حریف '+rd+' زد، تو '+Math.max(0,ph)+'/'+player.hp);}
+ var win=rh<=0;prog.pvpRating=(prog.pvpRating||1000)+(win?25:-15);if(win){prog.wins=(prog.wins||0)+1;prog.gold=(prog.gold||0)+30;}save();
+ show('⚔ <b>میدان PvP</b><br>'+log.slice(-4).join('<br>')+'<br>'+(win?'🏆 بردی! +۳۰ طلا':'💀 باختی')+' · رتبه PvP: '+prog.pvpRating);};
+/* V2392 auction house, 5% fee */
+document.getElementById('etr3-auction-btn').onclick=function(){
+ prog.auction=prog.auction||[{item:'معجون بزرگ',price:40},{item:'شمشیر خاکستر',price:300},{item:'حلقه ارغوانی',price:180}];
+ if((prog.herbs||0)>=2){prog.herbs-=2;var price=50,fee=Math.max(1,Math.round(price*.05));prog.gold=(prog.gold||0)+price-fee;save();
+  show('🔨 دو گیاه در حراجی فروخته شد: '+price+' طلا، کارمزد '+fee+'، خالص '+(price-fee)+'<br>طلا: '+prog.gold);return;}
+ show('🔨 <b>حراجی شهر خاکستر</b><br>'+prog.auction.map(function(a){return a.item+' — '+a.price+' طلا';}).join('<br>')+'<br>دو گیاه جمع کن تا در حراجی بفروشی (کارمزد ۵٪).');};
+/* V2393 guild war contribution */
+document.getElementById('etr3-gwar-btn').onclick=function(){
+ if(!prog.guild){show('🏰 اول عضو انجمن شو تا در جنگ انجمن شرکت کنی.');return;}
+ prog.guildDonations=(prog.guildDonations||0)+10;var score=(prog.wins||0)*100+prog.guildDonations*2;save();
+ show('🏰 <b>جنگ انجمن '+prog.guild+'</b><br>امتیاز تو: '+score+' (پیروزی‌ها '+(prog.wins||0)+'، کمک '+prog.guildDonations+')<br>انجمن رقیب: '+(score+150)+' — ادامه بده تا جلو بزنی.');};
+/* V2394 hidden class unlock checklist */
+document.getElementById('etr3-hidden-btn').onclick=function(){
+ var steps=[['شکست باس منطقه ۱',(prog.bossKills||0)>0],['یافتن مکان مخفی',!!prog.hiddenFound],['ماموریت سوگند خاکستر',!!prog.secretQuest]];
+ var ready=steps.every(function(s){return s[1];});
+ if(ready&&!prog.hiddenClass){prog.hiddenClass='نگهبان خاکستر';save();}
+ show('🌑 <b>کلاس مخفی: نگهبان خاکستر</b><br>'+steps.map(function(s){return (s[1]?'✅ ':'🔒 ')+s[0];}).join('<br>')+(prog.hiddenClass?'<br>🎉 کلاس مخفی باز شد!':'<br>هر سه قدم را کامل کن.'));};
+/* V2395 secret missions from real progress */
+document.getElementById('etr3-secret-btn').onclick=function(){
+ var missions=[['سوگند خاکستر',!!prog.secretQuest],['ده پیروزی نبرد',(prog.wins||0)>=10],['طبقه دهم برج',(prog.towerFloor||0)>=10],['پاکسازی سیاه‌چال',(prog.dungeonWave||0)>=6],['رتبه PvP بالای ۱۱۰۰',(prog.pvpRating||1000)>=1100]];
+ var done=missions.filter(function(m){return m[1];}).length;
+ show('🗝 <b>ماموریت‌های مخفی ('+done+'/'+missions.length+')</b><br>'+missions.map(function(m){return (m[1]?'✅ ':'🔒 ')+m[0];}).join('<br>'));};
+window.ETRANOM_V2391={rating:function(){return prog.pvpRating||1000;},hiddenClass:function(){return prog.hiddenClass||null;}};
+})();
+</script>
