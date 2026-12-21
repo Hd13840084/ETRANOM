@@ -5808,13 +5808,49 @@ function bindQuestLog(root){
  };});
 }
 
+/* Skill window (inspired by classic MMO skill trees and mobile RPG skill
+   screens, ETRANOM style): the player's own spec, ten tier rows in fixed
+   homes, locked tiers dimmed with their unlock level, tap a skill for its
+   detail card. Skills stay menu buttons in battle, never a hand of cards.
+   Lives only in the game menu skill section; bag and map stay clean. */
+var SKILL_TYPE={attack:['⚔','حمله'],defense:['🛡','دفاع'],heal:['💚','درمان'],buff:['✨','تقویت'],debuff:['☠','تضعیف'],summon:['🐺','احضار'],control:['🌀','کنترل'],ultimate:['👑','نهایی']};
+function skillWindow(p,d){
+ var lvl=p.level||1;
+ var specId=/^[a-z_]+_[1-4]$/.test(p.specId||'')?p.specId:'gunner_2';
+ var spec=d.specs.filter(function(s){return s.id===specId;})[0]||d.specs[0];
+ var mine=d.skills.filter(function(s){return s.specId===spec.id;}).sort(function(a,b){return a.tier-b.tier;});
+ var open=mine.filter(function(s){return s.unlockLevel<=lvl;}).length;
+ var pct=mine.length?Math.round(open/mine.length*100):0;
+ var rows=mine.map(function(s){
+  var t=SKILL_TYPE[s.type]||['✨',s.type],unlocked=s.unlockLevel<=lvl;
+  return '<button class="etr-skill-row '+(unlocked?'open':'locked')+'" data-skill="'+s.id+'" data-name="'+escHtml(s.nameFa)+'"'
+   +' data-meta="'+t[1]+' · رده '+s.tier+' · قدرت '+s.power+'<br>مانا '+s.mana+' · استقامت '+s.stamina+' · خنک‌شدن '+s.cooldownTurns+' نوبت<br>'
+   +(unlocked?'✅ باز است؛ در نبرد از منوی مهارت‌ها انتخابش کن.':'🔒 در سطح '+s.unlockLevel+' باز می‌شود.')+'">'
+   +'<span class="etr-skill-icon">'+(unlocked?t[0]:'🔒')+'</span><span class="etr-skill-main"><b>'+escHtml(s.nameFa)+'</b>'
+   +'<small>'+t[1]+' · رده '+s.tier+' · قدرت '+s.power+' · مانا '+s.mana+'</small></span>'
+   +'<span class="etr-skill-lv">'+(unlocked?'باز':'سطح '+s.unlockLevel)+'</span></button>';
+ }).join('');
+ return '<div class="etr-skill-window"><div class="etr-skill-head"><b>'+escHtml(spec.classFa)+' · '+escHtml(spec.nameFa)+'</b>'
+  +'<span>مهارت باز '+open+' از '+mine.length+' · سطح تو '+lvl+' از ۱۰۰ · کل بازی '+d.skills.length+' مهارت و '+d.specs.length+' تخصص</span>'
+  +'<div class="etr-quest-progress"><i style="width:'+pct+'%"></i></div></div>'
+  +'<div class="etr-skill-list">'+rows+'</div>'
+  +'<div class="etr-bag-detail" id="etr-skill-detail">روی یک مهارت بزن تا جزئیاتش را ببینی؛ مهارت‌ها در نبرد منو هستند، نه کارت دست.</div>'
+  +'</div>';
+}
+function bindSkillWindow(root){
+ root.querySelectorAll('[data-skill]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-skill]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-skill-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">✨</span><div><b>'+b.getAttribute('data-name')+'</b><p>'+b.getAttribute('data-meta')+'</p></div>';
+ };});
+}
 
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','هدف شکار بعدی',function(p){var lvl=p.level||1,region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var m=ms.filter(function(x){return x.level>=lvl;})[0]||ms[ms.length-1];var drop=m.drops&&m.drops[0];return menuCard('👹',m.nameFa,'منطقه '+region+' · محدوده '+m.zone+' · سطح '+m.level+' · جان '+m.hp+(drop?'<br>دراپ: '+drop.material+' ('+drop.chancePct+'٪)':''));});}],
  ['tower','🗼','برج','برج منطقه تو',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/towers.json').then(function(d){var t=d.towers.filter(function(x){return x.region===region;})[0];return menuCard('🗼','برج منطقه '+region+' · '+t.themeFa,t.floors+' طبقه<br>باس طبقه‌های '+t.bossFloors.join('، ')+' · شانس کلید '+t.keyDropPct+'٪');});}],
  ['npc','🧑','NPC','مردم و خدمت‌های منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){var ns=d.npcs.slice(10+(region-1)*8,10+region*8);return ns.map(function(n){return menuCard('🧑',n.nameFa,n.serviceFa+'<br>'+n.locationFa);}).join('');});}],
- ['skill','✨','مهارت','پیشرفت مهارت‌های تخصص',function(p){var lvl=p.level||1;return menuJson('./content/packs/complete-systems/skills.json').then(function(d){var tiers={};d.skills.forEach(function(x){tiers[x.unlockLevel]=1;});var lv=Object.keys(tiers).map(Number).sort(function(a,b){return a-b;});var open=lv.filter(function(x){return x<=lvl;}).length;var next=lv.filter(function(x){return x>lvl;})[0];return menuCard('✨','مهارت‌های باز هر تخصص',open+' از '+lv.length+' رده<br>'+(next?'مهارت بعدی در سطح '+next:'همه مهارت‌ها باز شده‌اند')+'<br>'+d.skills.length+' مهارت · '+d.specs.length+' تخصص');});}],
+ ['skill','✨','مهارت','پنجره مهارت تخصص تو',function(p){return menuJson('./content/packs/complete-systems/skills.json').then(function(d){return skillWindow(p,d);});}],
  ['craft','⚒','ساخت','هدف ساخت منطقه',function(p){var region=menuRegion(p);var base=region===1?'./content/packs/region_one_master_v2/':'./content/packs/region_'+String(region).padStart(2,'0')+'_recipes/';var recipes=region===1?base+'recipes/recipes.json':base+'recipes.json';var materials=region===1?base+'materials/materials.json':base+'materials.json';return Promise.all([menuJson(recipes),menuJson(materials)]).then(function(all){var names={};all[1].forEach(function(m){names[m.id]=m.name;});var ranked=all[0].slice().sort(function(a,b){var qa=a.ingredients.reduce(function(s,x){return s+x.quantity;},0),qb=b.ingredients.reduce(function(s,x){return s+x.quantity;},0);return qa-qb||(b.drop_chance_percent||0)-(a.drop_chance_percent||0);});var recipe=ranked[Math.min(ranked.length-1,p.wins||0)];return menuCard('⚒',recipe.name,recipe.slot+' · '+recipe.rarity+'<br>مواد: '+recipe.ingredients.map(function(x){return (names[x.material_id]||x.material_id)+' ×'+x.quantity;}).join('، ')+(recipe.drop_source_label_fa?'<br>منبع دستور: '+recipe.drop_source_label_fa+' ('+(recipe.drop_chance_percent||0)+'٪)':''));});}],
  ['boss','👑','باس','باس نهایی منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var boss=ms.filter(function(m){return m.kind==='final_boss';})[0];var mini=ms.filter(function(m){return m.kind==='mini_boss';}).length;return menuCard('👑',boss.nameFa,'باس نهایی منطقه '+region+'<br>سطح '+boss.level+' · جان '+boss.hp+'<br>'+mini+' مینی‌باس در ۶ محدوده');});}],
  ['zones','🗺','محدوده‌ها','شش محدوده منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var out='';for(var z=1;z<=6;z++){var zm=ms.filter(function(m){return m.zone===z;});var lv=zm.map(function(m){return m.level;});var head=zm.filter(function(m){return m.kind!=='normal';})[0];out+=menuCard('🗺','محدوده '+z+' · سطح '+Math.min.apply(null,lv)+'–'+Math.max.apply(null,lv),head?((head.kind==='final_boss'?'باس نهایی: ':'مینی‌باس: ')+head.nameFa):'');}return out;});}],
@@ -5838,7 +5874,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

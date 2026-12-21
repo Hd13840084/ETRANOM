@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu8/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu8/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu9/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu9/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -72,3 +72,8 @@ assert.match(js, /دفتر ماموریت منطقه/);
 assert.match(css, /\.etr-quest-row\.current/);
 assert.match(css, /\.etr-quest-tabs button\{min-height:46px/);
 assert.doesNotMatch(js, /etr-content-summary/);
+
+// Skill window lives only in its game-menu section, bag stays items only.
+assert.match(js, /function skillWindow\(p,d\)/);
+assert.match(js, /bindSkillWindow\(detail\)/);
+assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}skillWindow/);
