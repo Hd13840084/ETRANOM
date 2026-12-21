@@ -1,0 +1,105 @@
+{
+ "version": "V2339",
+ "parts": [
+  {
+   "id": 1,
+   "name": "نقشه واقعی",
+   "live": true
+  },
+  {
+   "id": 2,
+   "name": "آواتار بازیکن",
+   "live": true
+  },
+  {
+   "id": 3,
+   "name": "انیمیشن آواتار",
+   "live": true
+  },
+  {
+   "id": 4,
+   "name": "ساختمان آهنگری",
+   "live": true
+  },
+  {
+   "id": 5,
+   "name": "مسافرخانه",
+   "live": true
+  },
+  {
+   "id": 6,
+   "name": "کیمیاگری",
+   "live": true
+  },
+  {
+   "id": 7,
+   "name": "دروازه شمالی",
+   "live": true
+  },
+  {
+   "id": 8,
+   "name": "خیابان ساختمان‌ها",
+   "live": true
+  },
+  {
+   "id": 9,
+   "name": "NPCها",
+   "live": true
+  },
+  {
+   "id": 10,
+   "name": "اسم ساختمان‌ها",
+   "live": true
+  },
+  {
+   "id": 11,
+   "name": "نبرد کارتی",
+   "live": true
+  },
+  {
+   "id": 12,
+   "name": "مهارت‌ها منو",
+   "live": true
+  },
+  {
+   "id": 13,
+   "name": "کوله‌پشتی",
+   "live": true
+  },
+  {
+   "id": 14,
+   "name": "بازار بازیکن",
+   "live": true
+  },
+  {
+   "id": 15,
+   "name": "انجمن",
+   "live": true
+  },
+  {
+   "id": 16,
+   "name": "چت جهانی",
+   "live": true
+  },
+  {
+   "id": 17,
+   "name": "دوستان و گروه",
+   "live": true
+  },
+  {
+   "id": 18,
+   "name": "برج و سیاه‌چال",
+   "live": true
+  },
+  {
+   "id": 19,
+   "name": "صندوق‌ها",
+   "live": true
+  },
+  {
+   "id": 20,
+   "name": "پنل ادمین",
+   "live": true
+  }
+ ]
+}
