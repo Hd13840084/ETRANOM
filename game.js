@@ -10008,7 +10008,7 @@ async function run(mode) {
                             ctx.stroke();
                         }
                     ctx.restore();
-                    redesignBuildingImages.forEach(b => { if (b.img.complete && b.img.naturalWidth) { ctx.save(); ctx.globalAlpha = .96; ctx.drawImage(b.img, b.x - 150, b.y - 170, 300, 220); ctx.restore(); } });
+                    redesignBuildingImages.forEach(b => { if (Math.abs(b.x-p.x)>1400||Math.abs(b.y-p.y)>1400) return; if (b.img.complete && b.img.naturalWidth) { ctx.save(); ctx.globalAlpha = .96; ctx.drawImage(b.img, b.x - 150, b.y - 170, 300, 220); ctx.restore(); } });
                     if (redesignPlayerImage.complete && redesignPlayerImage.naturalWidth) { ctx.save(); ctx.drawImage(redesignPlayerImage, p.x - 42, p.y - 118, 84, 118); ctx.restore(); }
                     // لکه‌های زمینی و سنگ‌ریزه‌ها برای خوانایی بافت پیکسلی.
                     for (let gy = Math.floor((p.y - 900) / 128) * 128; gy < p.y + 950; gy += 128)
