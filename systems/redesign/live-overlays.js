@@ -6720,7 +6720,8 @@ function draw(t){
  requestAnimationFrame(draw);
  var v=document.querySelector('.explore-viewport');
  if(!v){c.style.display='none';vit.style.display='none';return;}
- var r={left:0,top:0,width:window.innerWidth,height:window.innerHeight};
+ var vv=window.visualViewport;
+ var r={left:0,top:0,width:Math.round(vv?vv.width:window.innerWidth),height:Math.round(vv?vv.height:window.innerHeight)};
  /* City canvas must composite above the game shell (fixed, opaque gradient)
     and below HUD: inline !important so no stylesheet/cleaner can bury it.
     Screenshot 22:45: HUD/minimap visible, city canvas black under shell. */
@@ -6733,8 +6734,11 @@ function draw(t){
  c.style.setProperty('visibility','visible','important');
  c.style.setProperty('pointer-events','none','important');
  c.style.width=r.width+'px';c.style.height=r.height+'px';
- var dpr=Math.min(2,window.devicePixelRatio||1);
- if(c.width!==Math.round(r.width*dpr)){c.width=r.width*dpr;c.height=r.height*dpr;}
+ /* Cap backing-store pixels on phones: full DPR on two stacked canvases
+    janks movement; 1.5 keeps the map crisp at a fraction of the fill cost. */
+ var dpr=Math.min(r.width<=520?1.5:2,window.devicePixelRatio||1);
+ var bw=Math.round(r.width*dpr),bh=Math.round(r.height*dpr);
+ if(c.width!==bw||c.height!==bh){c.width=bw;c.height=bh;}
  var p=window.__etrPos||{x:.5,y:.58,inside:null};
  if(!isFinite(p.x))p={x:.5,y:isFinite(p.y)?p.y:.58,inside:p.inside||null};
  if(!isFinite(p.y))p={x:p.x,y:.58,inside:p.inside||null};
@@ -6969,7 +6973,8 @@ function draw(t){
  requestAnimationFrame(draw);
  var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
  if(!v||!p){fx.style.display='none';return;}
- var r={left:0,top:0,width:window.innerWidth,height:window.innerHeight},dpr=Math.min(2,window.devicePixelRatio||1);
+ var vv=window.visualViewport;
+ var r={left:0,top:0,width:Math.round(vv?vv.width:window.innerWidth),height:Math.round(vv?vv.height:window.innerHeight)},dpr=Math.min(r.width<=520?1.5:2,window.devicePixelRatio||1);
  if(fx.parentElement!==document.body)document.body.appendChild(fx);
  fx.style.setProperty('position','fixed','important');
  fx.style.setProperty('left','0px','important');fx.style.setProperty('top','0px','important');
@@ -6979,7 +6984,8 @@ function draw(t){
  fx.style.setProperty('visibility','visible','important');
  fx.style.setProperty('pointer-events','none','important');
  fx.style.width=r.width+'px';fx.style.height=r.height+'px';
- if(fx.width!==Math.round(r.width*dpr)){fx.width=r.width*dpr;fx.height=r.height*dpr;}
+ var bw=Math.round(r.width*dpr),bh=Math.round(r.height*dpr);
+ if(fx.width!==bw||fx.height!==bh){fx.width=bw;fx.height=bh;}
  var g=fx.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);
  var _pp=window.__etrProject(p.x,p.y),cx=_pp[0],cy=_pp[1];
  /* day/night tint by real hour */
