@@ -8277,3 +8277,66 @@ requestAnimationFrame(draw);
 window.__etrRpgV4351={spots:SPOTS.length};
 })();
 </script>
+<script>
+/* V4441-V4530 walk-only RPG life: city well/training/garden, region gathering,
+   settlement daily work. Walk there; no buttons, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null,'city-well',.50,.86,'⛲ چاه شهر خاکستر'],[null,'training-dummy',.14,.56,'🎯 آدمک تمرین'],[null,'flower-garden',.38,.86,'🌸 باغ گل شهر'],['region','fishing-dock',.66,.30,'🎣 اسکله رود ورداش'],['region','ore-vein',.18,.30,'⛏ رگه سنگ خاکستر'],['region','herb-patch',.38,.30,'🌿 بوته گیاه سوخته'],['region','ruins-altar',.88,.30,'🕯 محراب ویرانه'],['grainfield','village-well',.50,.68,'💧 چاه کشتزار'],['rootwood','apiary',.50,.68,'🍯 زنبورستان ریشه‌چوب'],['ironhollow','cartwright',.50,.68,'🛞 گاری‌سازی سنگ‌آهن']];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function apply(pr,id){
+ switch(id){
+  case 'city-well':pr.hp=243;pr.xp=(pr.xp||0)+15;return '⛲ آب چاه شهر · جان کامل +۱۵ تجربه';
+  case 'training-dummy':pr.power=(pr.power||0)+1;pr.xp=(pr.xp||0)+30;return '🎯 تمرین با آدمک · قدرت +۱ +۳۰ تجربه';
+  case 'flower-garden':pr.herbs=(pr.herbs||0)+2;pr.xp=(pr.xp||0)+20;return '🌸 باغ گل شهر · +۲ گیاه +۲۰ تجربه';
+  case 'fishing-dock':pr.fish=(pr.fish||0)+2;pr.xp=(pr.xp||0)+25;return '🎣 ماهی رود ورداش · +۲ ماهی +۲۵ تجربه';
+  case 'ore-vein':pr.ore=(pr.ore||0)+2;pr.xp=(pr.xp||0)+25;return '⛏ رگه سنگ خاکستر · +۲ سنگ معدن +۲۵ تجربه';
+  case 'herb-patch':pr.herbs=(pr.herbs||0)+3;pr.xp=(pr.xp||0)+25;return '🌿 گیاه سوخته · +۳ گیاه +۲۵ تجربه';
+  case 'ruins-altar':pr.power=(pr.power||0)+3;pr.gold=(pr.gold||0)+180;return '🕯 برکت محراب ویرانه · قدرت +۳ +۱۸۰ طلا';
+  case 'village-well':pr.hp=243;pr.herbs=(pr.herbs||0)+1;return '💧 چاه کشتزار · جان کامل +۱ گیاه';
+  case 'apiary':pr.gold=(pr.gold||0)+70;pr.xp=(pr.xp||0)+25;return '🍯 عسل ریشه‌چوب · +۷۰ طلا +۲۵ تجربه';
+  case 'cartwright':pr.materials=(pr.materials||0)+2;pr.gold=(pr.gold||0)+50;return '🛞 گاری‌سازی سنگ‌آهن · +۲ مواد +۵۰ طلا';
+ }
+ return '';
+}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};
+  var key='life-'+k;
+  if(pr.walkClaims[key]===today){toast(s[4]+' امروز انجام شده');return;}
+  if(s[1]==='ruins-altar'&&(pr.power||0)<60){toast('🕯 محراب ویرانه قدرت ۶۰ می‌خواهد · قدرت تو '+(pr.power||0));return;}
+  var msg=apply(pr,s[1]);pr.walkClaims[key]=today;save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/540+i*1.3)*.10;
+  g.strokeStyle='rgba(52,211,153,.9)';g.lineWidth=2.5;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#a7f3d0';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4441={spots:SPOTS.length};
+})();
+</script>
