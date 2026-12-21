@@ -3438,3 +3438,45 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V2981={sockets:function(){return prog.sockets||0;},enchant:function(){return prog.enchantLevel||0;},title:function(){return prog.titleName||'تازه‌وارد';}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1049;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='👑 تولد دوباره و فصل';
+toggle.style.cssText='position:fixed;right:10px;bottom:150px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;bottom:202px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+btn('👑 تولد دوباره (سطح ۵۰+، قدرت دائمی +۱۰)',function(){
+  if((prog.level||1)<50){show('👑 تولد دوباره از سطح ۵۰ باز می‌شود · سطح تو: '+(prog.level||1));return;}
+  prog.prestige=(prog.prestige||0)+1;prog.level=1;prog.xp=0;prog.power=(prog.power||0)+10;save();
+  show('👑 تولد دوباره '+prog.prestige+' انجام شد · قدرت دائمی +۱۰ · از سطح ۱ شروع می‌کنی');
+});
+btn('🏆 رتبه فصلی من',function(){
+  var p=prog.seasonPoints||0,rank=p>=1000?'الماس خاکستر':p>=500?'طلایی':p>=200?'نقره‌ای':p>=50?'برنزی':'بدون رتبه';
+  show('🏆 امتیاز فصل: '+p+' · رتبه: <b>'+rank+'</b><br>از نبرد و باس و سیاه‌چال گروهی امتیاز بگیر');
+});
+btn('👥 سیاه‌چال گروهی (موج بعدی)',function(){
+  var members=Math.min(5,1+(prog.partySize||0));
+  var w=(prog.partyWave||0)+1;if(w>6){prog.partyWave=0;prog.seasonPoints=(prog.seasonPoints||0)+100;save();show('🏆 سیاه‌چال گروهی کامل شد! +۱۰۰ امتیاز فصل');return;}
+  var need=200+w*180+(prog.level||1)*10,have=100+(prog.power||0)*3+(prog.level||1)*12+members*40;
+  if(have<need){show('👥 موج '+w+' سخت است · قدرت گروه: '+have+'/'+need+'<br>قوی‌تر شو یا هم‌گروهی بیشتر بیاور');return;}
+  prog.partyWave=w;prog.gold=(prog.gold||0)+w*60*members;prog.xp=(prog.xp||0)+w*45*members;prog.seasonPoints=(prog.seasonPoints||0)+w*10;save();
+  show('👥 موج '+w+'/۶ سیاه‌چال گروهی با '+members+' نفر تمام شد<br>+'+(w*60*members)+' طلا · +'+(w*45*members)+' تجربه · +'+(w*10)+' امتیاز فصل');
+});
+btn('➕ دعوت هم‌گروهی (تا ۵ نفر)',function(){
+  if((prog.partySize||0)>=4){show('👥 گروه پر است: ۵/۵');return;}
+  prog.partySize=(prog.partySize||0)+1;save();
+  show('👥 هم‌گروهی اضافه شد · گروه: '+(1+prog.partySize)+'/۵ نفر');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3071={prestige:function(){return prog.prestige||0;},season:function(){return prog.seasonPoints||0;}};
+})();
+</script>
