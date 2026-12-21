@@ -6316,6 +6316,69 @@ function bindGuildWindow(root){
 }
 
 
+/* Party window (inspired by classic RPG party frames and mobile MMORPG
+   raid lobbies, ETRANOM style): five fixed member frames with leader and
+   roles on top, companion in its own strip, party/raid/social rows with
+   progress below. Lives only in the game menu party section; meeting and
+   joining players happens by walking the map, no travel button. */
+function partyWindow(p){
+ var size=Math.max(1,Math.min(5,p.partySize||1));
+ var roles=[['👑','رهبر گروه','تو'],['🛡','تانک','نگه‌دارنده خط جلو'],['✚','درمانگر','نگه‌دارنده جان گروه'],['⚔','آسیب‌زن','ضربه اصلی گروه'],['✨','پشتیبان','تقویت و کنترل میدان']];
+ var frames=roles.map(function(r,i){
+  var filled=i<size;
+  return '<button class="etr-party-frame'+(i===0?' leader':'')+(filled?' filled':' empty')+'" data-party-frame="'+(filled?'filled':'empty')+'"'
+   +' data-name="'+r[0]+' '+r[1]+'" data-meta="'+(filled?r[2]+'<br>جای '+(i+1)+' از ۵ گروه پر است.':'جای خالی گروه است؛ در میدان شهر و تالار انجمن بازیکن پیدا کن و دعوتش کن.')+'<br>دکمه سفر وجود ندارد؛ برای رسیدن به بازیکن‌ها روی نقشه راه برو.">'
+   +'<span class="etr-party-face">'+(filled?r[0]:'＋')+'<small>'+(i+1)+'</small></span><b>'+r[1]+'</b><small>'+(filled?r[2]:'جای خالی')+'</small>'
+   +'<span class="etr-party-vitals"><i class="hp" style="width:'+(filled?100:0)+'%"></i><i class="mp" style="width:'+(filled?100:0)+'%"></i></span></button>';
+ }).join('');
+ var rows=[
+  ['✉','دعوت‌های گروه',p.partyInvites||0,10,'party','دعوت‌ها و درخواست‌های پیوستن اینجا شمرده می‌شوند؛ بازیکن‌ها را در شهر و میدان پیدا کن.'],
+  ['🤝','دوستان آماده گروه',p.friends||0,20,'party','دوستان تو '+(p.friends||0)+' نفرند؛ امتیاز دوستی '+(p.friendPoints||0)+' است.'],
+  ['🐉','برد رید گروهی',p.raidWins||0,10,'raid','رید ۵ نفره با باس گروهی؛ برای شروع با گروهت در میدان و تالار انجمن جمع شو.'],
+  ['⏳','صف رید',p.raidQueues||0,5,'raid','دفعات ورود به صف رید؛ وقتی گروه کامل شد نبرد در کادر کارتی متنی شروع می‌شود.'],
+  ['👑','باس گروهی و پیروزی',(p.bossKills||0)+(p.wins||0),50,'raid','پیروزی کل '+(p.wins||0)+' و باس‌کشی '+(p.bossKills||0)+'؛ با راه‌رفتن روی نقشه به هیولا و باس برس.'],
+  ['🏰','انجمن و هم‌گروهی‌ها',p.guildQuests||0,7,'social','ماموریت انجمن '+(p.guildQuests||0)+' و مشارکت تو '+(p.guildContrib||p.guildPoints||0)+'؛ تورن در تالار انجمن شهر خاکستر است.'],
+  ['🎁','هدیه و مهربانی',(p.giftsSent||0)+(p.kindness||0),20,'social','هدیه فرستاده '+(p.giftsSent||0)+' و امتیاز مهربانی '+(p.kindness||0)+'؛ هدیه‌ها در بخش نامه و هدیه منو هستند.']
+ ];
+ var list=rows.map(function(r){
+  var pct=Math.max(0,Math.min(100,Math.round(r[2]/r[3]*100))),done=r[2]>=r[3];
+  return '<button class="etr-party-row'+(done?' done':'')+'" data-party-row="'+r[4]+'" data-name="'+r[0]+' '+r[1]+'"'
+   +' data-meta="پیشرفت: '+r[2]+' از '+r[3]+(done?' · ✅ کامل شد':' · مانده '+(r[3]-r[2]))+'<br>'+r[5]+'">'
+   +'<span class="etr-party-medal">'+(done?'✅':r[0])+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+r[1]+(done?' · کامل شد':'')+'</b>'
+   +'<small>'+({party:'گروه',raid:'رید و باس گروهی',social:'اجتماعی'}[r[4]])+' · '+r[2]+' از '+r[3]+'</small>'
+   +'<span class="etr-world-bar"><i style="width:'+pct+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">'+pct+'٪</span></button>';
+ }).join('');
+ return '<div class="etr-party-window"><div class="etr-party-banner"><span class="etr-party-crest">👥</span><div>'
+  +'<b>گروه ماجراجویان خاکستر</b>'
+  +'<small>اعضا '+size+' از ۵ · سطح تو '+(p.level||1)+' از ۱۰۰ · منطقه '+menuRegion(p)+'</small>'
+  +'<span class="etr-world-bar"><i style="width:'+(size*20)+'%"></i></span>'
+  +'<small>'+(size>=5?'گروه کامل است و برای رید آماده‌اید.':'برای رید کامل '+(5-size)+' هم‌گروهی دیگر لازم است.')+'</small></div></div>'
+  +'<div class="etr-party-frames">'+frames+'</div>'
+  +'<div class="etr-party-companion"><span>🐺</span><div><b>'+escHtml(p.companion||'همراه جنگی نداری')+'</b>'
+  +'<small>'+(p.companion?('سطح همراه '+(p.companionLevel||1)+' · قدرت '+(p.companionPower||0)+' · جدا از پنج جای گروه در نبرد کمک می‌کند.'):'همراه جدا از پنج جای گروه است؛ در شهر و آبادی‌ها پیدایش کن.')+'</small></div></div>'
+  +'<div class="etr-quest-tabs etr-party-tabs" role="tablist">'
+  +[['all','همه'],['party','گروه'],['raid','رید'],['social','اجتماعی']].map(function(t,i){
+     return '<button role="tab" data-party-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-party-list">'+list+'</div>'
+  +'<div class="etr-bag-detail" id="etr-party-detail">روی یک جای گروه یا ردیف بزن تا نقش و جایش را ببینی؛ بازیکن‌ها را با راه‌رفتن در شهر و میدان پیدا کن.</div>'
+  +'</div>';
+}
+function bindPartyWindow(root){
+ root.querySelectorAll('[data-party-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-party-filter');
+  root.querySelectorAll('[data-party-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-party-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-party-row')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-party-frame],[data-party-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-party-frame],[data-party-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-party-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">👥</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6330,7 +6393,7 @@ var MENU_SECTIONS=[
  ['daily','📅','روزانه','تقویم ورود و کارهای امروز',function(p){return Promise.resolve(dailyWindow(p));}],
  ['equipment','🛡','تجهیزات','سلاح، زره و افسون',function(p){return Promise.resolve(menuCard('🗡','سلاح و زره','سطح سلاح '+(p.weaponLevel||0)+' · سطح زره '+(p.armorLevel||0)+'<br>ستاره تجهیزات '+(p.gearStar||0)+' از ۵ · سطح افسون '+(p.enchantLevel||0))+menuCard('🔧','دوام و تعمیر','دوام تجهیزات '+(p.durability==null?100:p.durability)+'٪ · تعمیرها '+(p.repairs||0)+'<br>برای تعمیر و ارتقا با راه‌رفتن پیش برام در آهنگری برو.'));}],
  ['worldmap','🌍','نقشه جهان','ده منطقه و سطح آن‌ها',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return worldMapWindow(p,d);});}],
- ['party','👥','گروه','مهمانی و رید گروهی',function(p){return Promise.resolve(menuCard('👥','گروه تو','اعضای گروه '+(p.partySize||1)+' از ۵ · دعوت‌ها '+(p.partyInvites||0))+menuCard('🐉','رید و باس گروهی','برد رید '+(p.raidWins||0)+' · صف رید '+(p.raidQueues||0)+'<br>برای نبرد گروهی در میدان شهر و تالار انجمن بازیکن‌ها را پیدا کن.'));}],
+ ['party','👥','گروه','قاب گروه، نقش‌ها و رید',function(p){return Promise.resolve(partyWindow(p));}],
  ['market','🏪','بازار','خرید، فروش و حراج',function(p){return Promise.resolve(menuCard('🛒','بازار بازیکنان رن','فروش بازار '+(p.marketSales||0)+' · فروش حراج '+(p.auctionSales||0)+'<br>کارمزد بازار ۵٪ · امتیاز وفاداری رن '+(p.loyalty||0))+menuCard('🚶','جای بازار','بازار در بخش تجاری شهر خاکستر است؛ روی نقشه راه برو و وارد بازار رن شو.'));}],
  ['achievements','🏆','دستاورد','نشان، لقب و رکورد',function(p){return Promise.resolve(menuCard('🏆','رکوردهای تو','پیروزی '+(p.wins||0)+' · باس‌کشی '+(p.bossKills||0)+'<br>طبقه برج '+(p.towerFloor||0)+' از ۲۰ · نشان‌ها '+(p.badges||0))+menuCard('👑','لقب فعلی',(p.titleName||p.title||'ماجراجوی خاکستر')+'<br>قدرت لقب '+(p.titlePower||0)));}],
  ['professions','🔨','حرفه‌ها','ماهیگیری، آشپزی و ساخت',function(p){return Promise.resolve(menuCard('🎣','حرفه‌های زندگی','ماهیگیری سطح '+(p.fishingLevel||0)+' · آشپزی سطح '+(p.cookingLevel||0))+menuCard('⚒','حرفه اصلی','سطح حرفه '+(p.professionLevel||p.profLevel||0)+' · تجربه حرفه '+(p.professionXp||0)+'<br>برای کار پیش NPC هر حرفه در شهر و آبادی‌ها برو.'));}],
@@ -6345,7 +6408,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

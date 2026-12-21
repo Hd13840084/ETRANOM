@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu17/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu17/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu18/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu18/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -124,3 +124,14 @@ assert.match(js, /data-guild-filter/);
 assert.match(js, /bindGuildWindow\(detail\)/);
 assert.match(css, /\.etr-guild-crest/);
 assert.match(css, /\.etr-guild-row\.done/);
+
+
+// RPG party window: five fixed frames, roles, companion strip, raid tabs in menu only.
+assert.match(js, /partyWindow/);
+assert.match(js, /etr-party-frames/);
+assert.match(js, /etr-party-companion/);
+assert.match(js, /data-party-filter/);
+assert.match(js, /bindPartyWindow\(detail\)/);
+assert.match(css, /\.etr-party-frame\.leader/);
+assert.match(css, /\.etr-party-row\.done/);
+assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}partyWindow/);

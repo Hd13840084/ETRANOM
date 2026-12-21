@@ -452,3 +452,33 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-guild-row.selected{transform:translateY(-1px);box-shadow:0 0 20px rgba(56,189,248,.5)}
 .etr-guild-medal{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(56,189,248,.85);background:radial-gradient(circle at 35% 25%,rgba(56,189,248,.5),rgba(16,24,44,.95) 65%);font-size:24px}
 @media(max-width:560px){.etr-guild-treasury{grid-template-columns:repeat(2,1fr)}}
+
+
+/* RPG party window: five fixed member frames, roles, companion strip, raid rows. */
+.etr-party-window{border:1px solid rgba(212,175,55,.55);border-radius:20px;padding:14px;background:radial-gradient(circle at 50% 0,rgba(52,211,153,.26),transparent 55%),linear-gradient(160deg,rgba(27,64,52,.92),rgba(16,11,29,.96))}
+.etr-party-banner{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:12px;border:2px solid rgba(212,175,55,.7);border-radius:18px;background:radial-gradient(circle at 85% 15%,rgba(212,175,55,.38),transparent 55%),linear-gradient(135deg,rgba(32,76,58,.94),rgba(20,14,38,.96));box-shadow:0 0 22px rgba(52,211,153,.28),inset 0 1px 0 rgba(255,255,255,.16)}
+.etr-party-banner>div{flex:1}.etr-party-banner b{display:block;color:#ffe9a8;font-size:17px}
+.etr-party-banner small{display:block;color:#cdbcf5;font-size:11px;line-height:1.9}
+.etr-party-crest{width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;border-radius:16px;border:2px solid #ffe9a8;background:radial-gradient(circle at 35% 25%,rgba(255,233,168,.6),rgba(18,52,40,.95) 65%);font-size:34px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.etr-party-frames{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:10px}
+.etr-party-frame{min-height:118px;border-radius:16px;border:1px solid rgba(52,211,153,.55);background:linear-gradient(160deg,rgba(36,76,58,.94),rgba(16,11,29,.94));color:#f3e9d2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 4px;font-family:Tahoma,sans-serif;cursor:pointer;text-align:center}
+.etr-party-frame.leader{border:2px solid #d4af37;box-shadow:0 0 18px rgba(212,175,55,.42)}
+.etr-party-frame.empty{opacity:.62;filter:saturate(.45);border-style:dashed}
+.etr-party-frame.selected{transform:translateY(-2px);box-shadow:0 0 20px rgba(52,211,153,.55)}
+.etr-party-frame b{color:#ffe9a8;font-size:12px}.etr-party-frame>small{color:#cdbcf5;font-size:9px;line-height:1.6}
+.etr-party-face{position:relative;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(212,175,55,.85);background:radial-gradient(circle at 35% 25%,rgba(255,233,168,.55),rgba(16,40,30,.95) 65%);font-size:23px;filter:drop-shadow(0 5px 9px rgba(0,0,0,.5))}
+.etr-party-face small{position:absolute;inset-inline-end:-3px;bottom:-3px;width:19px;height:19px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffe9a8;background:#12312a;color:#ffe9a8;font-size:10px;font-weight:800}
+.etr-party-vitals{display:flex;flex-direction:column;gap:3px;width:82%}
+.etr-party-vitals i{display:block;height:5px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.etr-party-vitals i.hp{background:linear-gradient(90deg,#34d399,#a7f3d0)}
+.etr-party-vitals i.mp{background:linear-gradient(90deg,#38bdf8,#8b5cf6)}
+.etr-party-companion{display:flex;align-items:center;gap:11px;margin-bottom:10px;padding:10px 12px;border:1px solid rgba(139,92,246,.6);border-radius:15px;background:linear-gradient(135deg,rgba(58,36,82,.92),rgba(16,11,29,.92));color:#f3e9d2;text-align:right}
+.etr-party-companion>span{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(139,92,246,.85);background:radial-gradient(circle at 35% 25%,rgba(139,92,246,.5),rgba(24,16,44,.95) 65%);font-size:24px}
+.etr-party-companion b{display:block;color:#ffe9a8}.etr-party-companion small{display:block;color:#cdbcf5;font-size:11px;line-height:1.8}
+.etr-party-tabs{grid-template-columns:repeat(4,1fr)}
+.etr-party-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.etr-party-row{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;text-align:right;border:1px solid rgba(52,211,153,.5);border-radius:14px;background:linear-gradient(135deg,rgba(36,76,58,.92),rgba(16,11,29,.92));color:#f3e9d2;padding:9px 10px;font-family:Tahoma,sans-serif;cursor:pointer}
+.etr-party-row.done{border-color:rgba(212,175,55,.9)}
+.etr-party-row.selected{transform:translateY(-1px);box-shadow:0 0 20px rgba(52,211,153,.5)}
+.etr-party-medal{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(52,211,153,.85);background:radial-gradient(circle at 35% 25%,rgba(52,211,153,.5),rgba(16,36,28,.95) 65%);font-size:24px}
+@media(max-width:560px){.etr-party-frames{grid-template-columns:repeat(3,1fr)}.etr-party-frame{min-height:108px}}
