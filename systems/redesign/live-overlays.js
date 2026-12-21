@@ -7318,7 +7318,7 @@ function img(src,pri){var i=new Image();i.decoding='async';try{i.fetchPriority=p
 var A={
  ground:img('./assets/redesign/live/live-ash-city.webp','high'),
  districts:img('./assets/redesign/ash-city/exterior/five-districts-overview.webp','high'),
- mainMap:img('./assets/redesign/ash-city/overview/ash-city-overview.webp','high'),
+ mainMap:img('./assets/redesign/live/live-ash-city.webp','high'), /* Eron main map: detailed isometric Ash City plate */
  inn:img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp'),
  smith:img('./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp'),
  gate:img('./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp'),
@@ -7897,8 +7897,21 @@ function drawSettlement(name,t,playerEnt){
 }
 function drawCity(t,playerEnt){
  /* painted ash-city ground first: map is never a black void while art loads */
- isoGround('city',t); /* true isometric tile map, never a flat photo plate */
- var mainMapReady=false; /* plate retired: iso tiles + iso buildings are the main map */
+ /* MAIN MAP (Eron): live-ash-city detailed isometric Ash City as ONE
+    coherent plate across the whole world - fountain plaza, market,
+    smithy, alchemy and gate in place. Iso tile ground is only the
+    loading fallback until the plate arrives; no duplicate painted
+    buildings/avenues/fountain are drawn over the real map. */
+ var mainMapReady=ok(A.mainMap);
+ if(mainMapReady){
+  ctx.fillStyle='#241d33';ctx.fillRect(0,0,WW,WH);
+  try{ctx.filter='brightness(1.22) saturate(1.12) contrast(1.04)';}catch(e){}
+  ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
+  var _ir=A.mainMap.naturalWidth/A.mainMap.naturalHeight,_wr=WW/WH,_dw,_dh;
+  if(_ir>_wr){_dh=WH;_dw=WH*_ir;}else{_dw=WW;_dh=WW/_ir;}
+  ctx.drawImage(A.mainMap,(WW-_dw)/2,(WH-_dh)/2,_dw,_dh);
+  try{ctx.filter='none';}catch(e){}
+ }else isoGround('city',t);
  /* stone roads: north-south + east-west + plaza (fallback; plate has its own) */
  var fx=WW/2,fy=WH*.55;
  if(false){
@@ -7920,7 +7933,7 @@ function drawCity(t,playerEnt){
     lit top edge and shaded side edge, so roads read as built stone
     streets at real scale (not flat paint), north gate to settlements
     and market to guild. View-culled diamonds keep mobile light. */
- if(true)(function(){
+ if(!mainMapReady)(function(){
   function avenue(x0,y0,x1,y1,half){
    var dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,px=-uy,py=ux;
    ctx.fillStyle='rgba(38,30,52,.55)';
@@ -7953,13 +7966,13 @@ function drawCity(t,playerEnt){
   ctx.strokeStyle='rgba(255,235,200,.18)';ctx.lineWidth=4;
   ctx.beginPath();ctx.ellipse(WW/2,WH*.55,820,505,0,0,7);ctx.stroke();
  })();
- groundDetail(t,false);
+ if(!mainMapReady)groundDetail(t,false);
  /* Isometric diamond paving over the whole partitioned city plate:
     2:1 tiles give the ground real iso depth under buildings/avatar. */
  /* iso tile tops already drawn by isoGround */
  var ents=[];
  function ent(y,fn){ents.push({y:y,fn:fn});}
- ent(WH*.55,function(){var x=WW/2,y=WH*.55;shadow(x,y,430);
+ if(!mainMapReady)ent(WH*.55,function(){var x=WW/2,y=WH*.55;shadow(x,y,430);
   ctx.fillStyle='#3d3558';ctx.beginPath();ctx.ellipse(x,y,460,270,0,0,7);ctx.fill();
   ctx.fillStyle='#5f7fb8';ctx.beginPath();ctx.ellipse(x,y-30,392,214,0,0,7);ctx.fill();
   ctx.strokeStyle='rgba(190,225,255,.9)';ctx.lineWidth=12;
@@ -7968,29 +7981,29 @@ function drawCity(t,playerEnt){
   ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(x,y-390+Math.sin(t/500)*14,62,0,7);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(x-20,y-412+Math.sin(t/500)*14,17,0,7);ctx.fill();
   label('⛲ فواره مرکزی',x,y+330,'#dff3ff',44);});
- ([[.38,.60],[.62,.60],[.44,.68],[.56,.68]]).forEach(function(q){ent(wy(q[1]),function(){
+ (mainMapReady?[]:[[.38,.60],[.62,.60],[.44,.68],[.56,.68]]).forEach(function(q){ent(wy(q[1]),function(){
   var x=wx(q[0]),y=wy(q[1]);shadow(x,y,205);
   ctx.fillStyle='#4a3a2c';ctx.fillRect(x-198,y-68,396,46);ctx.fillRect(x-198,y-145,396,38);
   ctx.fillStyle='#2a2138';ctx.fillRect(x-168,y-23,34,68);ctx.fillRect(x+134,y-23,34,68);});});
- ([[.34,.66],[.66,.66],[.40,.50],[.60,.50]]).forEach(function(q){ent(wy(q[1]),function(){
+ (mainMapReady?[]:[[.34,.66],[.66,.66],[.40,.50],[.60,.50]]).forEach(function(q){ent(wy(q[1]),function(){
   var x=wx(q[0]),y=wy(q[1]);shadow(x,y,220);
   ctx.fillStyle='#3c2d24';ctx.beginPath();ctx.ellipse(x,y,236,92,0,0,7);ctx.fill();
   ctx.strokeStyle='#8d7048';ctx.lineWidth=11;ctx.stroke();
   for(var f=0;f<14;f++){var fx2=x-183+(f*141)%366,fy2=y-38+(f*88)%76;
    ctx.strokeStyle='#5f9e6a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(fx2,fy2+27);ctx.lineTo(fx2,fy2-15);ctx.stroke();
    ctx.fillStyle=f%3?'#c084fc':'#ffd98a';ctx.beginPath();ctx.arc(fx2,fy2-27,15,0,7);ctx.fill();}});});
- ([[A.gate,.50,.34,1250,'دروازه شمالی ← جنگل سوخته'],[A.inn,.18,.40,1150,'مسافرخانه الا'],
+ (mainMapReady?[]:[[A.gate,.50,.34,1250,'دروازه شمالی ← جنگل سوخته'],[A.inn,.18,.40,1150,'مسافرخانه الا'],
   [A.smith,.82,.40,1150,'آهنگری برام'],[A.alchemy,.15,.62,1080,'کیمیاگری لیورا'],
   [A.street,.85,.62,1150,'خیابان ساختمان‌ها · انجمن و بازار'],[A.houses,.50,.86,1400,'محله مسکونی · جنوب: آبادی‌ها']
  ]).forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
  /* All 11 Ash City buildings at real size vs the avatar (not one street
     block): guild, clinic, enchanter, shrine, stable, guard, market, PvP. */
- ([[A.street,.92,.50,980,'تالار انجمن تورن'],[A.inn,.60,.76,980,'درمانگاه نارا'],
+ (mainMapReady?[]:[[A.street,.92,.50,980,'تالار انجمن تورن'],[A.inn,.60,.76,980,'درمانگاه نارا'],
   [A.alchemy,.30,.60,940,'افسونگر آمون'],[A.gate,.70,.60,940,'معبد آتش سنا'],
   [A.houses,.12,.86,980,'اصطبل میرا'],[A.gate,.38,.28,900,'نگهبانی آردن'],
   [A.street,.86,.86,980,'بازار بازیکن رن'],[A.gate,.62,.28,900,'تالار PvP']
  ]).forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
- ([[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
+ (mainMapReady?[]:[[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
   [.26,.36],[.74,.36],[.12,.82],[.88,.82]]).forEach(function(p){ent(wy(p[1]),function(){tree(wx(p[0]),wy(p[1]),4.2,t);});});
  /* video declutter: no signpost labels competing with door/building labels */
  /* NPCs patrol a short beat around their post: walk, pause, turn back. */
@@ -8009,19 +8022,19 @@ function drawCity(t,playerEnt){
     avatar (~3.2x avatar height), Y-sorted so the player walks behind
     the arch entering a section and in front of it leaving. No travel
     button: sections are entered only by walking the avenue. */
- ([[.34,.55,'دروازه بخش خدمات و حرفه‌ها'],[.66,.55,'دروازه بخش تجاری'],
+ (mainMapReady?[]:[[.34,.55,'دروازه بخش خدمات و حرفه‌ها'],[.66,.55,'دروازه بخش تجاری'],
   [.50,.78,'دروازه بخش مسکونی آرام']]).forEach(function(g){
   ent(wy(g[1]),function(){building(A.gate,wx(g[0]),wy(g[1]),980,g[2]);});});
  /* Partitioned city made real: stone district walls with road gaps,
     corner towers and avenue lamps, all Y-sorted with buildings, NPCs
     and the avatar (walk behind a wall/tower, emerge in front of it).
     Sections are entered only by walking the avenue gaps. */
- districtWalls(ents);districtHouses(ents);
+ if(!mainMapReady){districtWalls(ents);districtHouses(ents);}
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
  /* Overhead layer: animated ash-purple/gold banner strings across the
     main avenue, drawn above buildings and avatar for real RPG depth. */
- overheadBanners(t);
+ if(!mainMapReady)overheadBanners(t);
  /* video declutter: district plates removed; door rings + building labels remain */
 }
 function drawRegion(t,playerEnt){
@@ -8360,7 +8373,7 @@ function draw(t){
  c.style.setProperty('visibility','visible','important');
  c.style.setProperty('pointer-events','none','important');
  c.style.width=r.width+'px';c.style.height=r.height+'px';
- c.style.background='#241d33'; /* iso tile map is drawn on canvas; no flat overview photo behind it */
+ c.style.background=(window.__etrPos&&window.__etrPos.inside)?'#241d33':"#241d33 url('./assets/redesign/live/live-ash-city.webp') center/cover no-repeat"; /* main isometric map guaranteed while plate loads */
  /* Cap backing-store pixels on phones: full DPR on two stacked canvases
     janks movement; 1.5 keeps the map crisp at a fraction of the fill cost. */
  var dpr=Math.min(r.width<=520?1.5:2,window.devicePixelRatio||1);
@@ -8393,7 +8406,7 @@ function draw(t){
   else if(p.inside==='grainfield'||p.inside==='rootwood'||p.inside==='ironhollow')drawSettlement(p.inside,t,playerEnt);
   else if(p.inside)drawInside(p.inside,t,playerEnt);
   else drawCity(t,playerEnt);
-  drawAvatar(); /* avatar last: full body always above map props, never shadow-only */
+  /* avatar drawn once via Y-sorted playerEnt: full body, never double/shadow-only */
  }catch(err){
   /* never a black screen: painted ground + avatar even if a prop throws */
   ctx.fillStyle='#38304a';ctx.fillRect(0,0,WW,WH);

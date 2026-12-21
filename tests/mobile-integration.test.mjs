@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=isomap1/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=isomap1/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=liveiso1/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=liveiso1/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -200,13 +200,13 @@ assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}companionWindow/);
 // Main map + avatar never shadow-only / black void (Eron screenshot fix).
 assert.match(js, /NEVER shadow-only/);
 assert.match(js, /person\(A\.avatar,ax,ay\+bob,440/);
-assert.match(js, /iso tile map is drawn on canvas/);
+assert.match(js, /live-ash-city detailed isometric/);
 assert.match(js, /five-districts-overview\.webp','high'/);
 assert.doesNotMatch(js, /drop-shadow\(0 10px/);
 
 // Main map: ONE coherent isometric Ash City map, camera pulled back so it is
 // actually visible; avatar large, bright-rimmed full body, never shadow-only.
-assert.match(js, /mainMap:img\('\.\/assets\/redesign\/ash-city\/overview\/ash-city-overview\.webp','high'\)/);
+assert.match(js, /mainMap:img\('\.\/assets\/redesign\/live\/live-ash-city\.webp','high'\)/);
 assert.doesNotMatch(js, /mainPlates=/);
 assert.match(js, /r\.width\/\(inRoom\?1450:2000\)/);
 assert.match(js, /function spriteRim\(im\)/);
@@ -219,16 +219,16 @@ assert.match(js, /drawImage\(spriteBright\(im\),-pw\/2,-ph,pw,ph\)/);
 assert.match(js, /Readability first/);
 assert.match(js, /imageSmoothingQuality='high'/);
 
-assert.match(js,/iso tile map is drawn on canvas/);
+assert.match(js,/live-ash-city detailed isometric/);
 
-assert.ok(html.includes('ash-city-overview.webp" as="image"'));
+assert.ok(html.includes('live/live-ash-city.webp" as="image"'));
 assert.ok(html.includes('sprites/gunner_2.webp" as="image"'));
 
 // Eron 00:08: main map visible (not simple crop), avatar never shadow-only.
 assert.match(js,/brightness\(1\.95\)/);
-assert.ok(html.includes('live-overlays.js?v=isomap1'));
+assert.ok(html.includes('live-overlays.js?v=liveiso1'));
 assert.match(js,/true isometric tile-map camera/);
-assert.match(js,/iso tile map is drawn on canvas; no flat overview photo/);
+assert.match(js,/main isometric map guaranteed while plate loads/);
 
 
 // Eron 00:18: bag/menu/interact/joystick always visible above the map.
@@ -240,7 +240,7 @@ assert.match(js,/etr-in-world/);
 assert.match(js,/🎒 کیف/);
 assert.match(js,/☰ منو/);
 assert.match(js,/interactBtn\.textContent=ctx\.interact\|\|'✋ تعامل'/);
-assert.ok(html.includes('live-overlays.js?v=isomap1'));
+assert.ok(html.includes('live-overlays.js?v=liveiso1'));
 
 assert.match(css,/body\.etr-in-world #etr-rpg-minimap\{top:calc\(70px/);
 assert.match(js,/duplicate stick\/buttons/);
@@ -248,9 +248,13 @@ assert.match(js,/duplicate stick\/buttons/);
 // Eron 00:20: TRUE isometric tile map, not a flat overview photo.
 assert.match(js,/function isoGround\(kind,t\)/);
 assert.match(js,/TRUE ISOMETRIC TILE MAP \(2:1 dimetric/);
-assert.match(js,/isoGround\('city',t\)/);
+assert.match(js,/else isoGround\('city',t\)/);
+assert.match(js,/mainMap:img\('\.\/assets\/redesign\/live\/live-ash-city\.webp','high'\)/);
+assert.match(js,/MAIN MAP \(Eron\): live-ash-city detailed isometric Ash City/);
+assert.match(js,/avatar drawn once via Y-sorted playerEnt/);
+assert.doesNotMatch(js,/drawAvatar\(\); \/\* avatar last/);
 assert.match(js,/isoGround\('region',t\)/);
 assert.match(js,/TRUE isometric building/);
 assert.match(js,/hip roof/);
-assert.doesNotMatch(js,/MAIN MAP: ONE coherent detailed isometric Ash City map/);
+assert.doesNotMatch(js,/ash-city-overview\.webp','high'\)/);
 assert.doesNotMatch(js,/ash-city-overview\.webp'\) center\/cover/);
