@@ -1488,6 +1488,9 @@ catch (sessionError) {
 .hub-tabs button{flex:0 0 auto;white-space:nowrap}
 @media(max-width:600px){.necromancer-battle-controls button{min-height:46px;font-size:12px}}
 </style>
+<script>
+(function(){var ctx=null,on=false,osc=null,gain=null;var b=document.createElement('button');b.textContent='🎵 موسیقی';b.style.cssText='position:fixed;left:10px;bottom:86px;z-index:99999;padding:9px 13px;border-radius:12px;border:1px solid #8b5cf6;background:#1a1620;color:#f3dfbd;font-family:Tahoma';b.onclick=function(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.gain.value=.04;gain.connect(ctx.destination);osc=ctx.createOscillator();osc.type='triangle';osc.frequency.value=220;osc.connect(gain);}if(on){osc.stop();on=false;b.textContent='🎵 موسیقی';ctx=null;}else{osc.start();on=true;b.textContent='🔇 قطع موسیقی';}};document.body.appendChild(b);})();
+</script>
 </body>
 </html>
 
@@ -1543,5 +1546,5 @@ body:has(.starting-region-map) #etr-social-launch,body:has(.starting-region-map)
 
 <style id="etranom-v2028-isometric-pixel-world">
 .explore-viewport canvas{image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
-.exploration-screen .explore-viewport{background:#17191a url('./assets/redesign/live/live-ash-city.webp') center/cover no-repeat}.explore-viewport canvas{opacity:.86}.etr-battle-screen{background-image:linear-gradient(rgba(10,8,16,.82),rgba(10,8,16,.9)),url('./assets/redesign/battle-card-frame/battle-card-frame-main.webp')!important;background-size:cover!important;background-position:center!important}
+.exploration-screen .explore-viewport{background:#17191a url('./assets/redesign/live/live-ash-city.webp') center/cover no-repeat}.explore-viewport canvas{opacity:.86}.shell,.panel{background-image:linear-gradient(rgba(12,10,18,.88),rgba(12,10,18,.94)),url('./assets/redesign/ui-complete/ui-menus-pages.webp')!important;background-size:cover!important}.etr-battle-screen{background-image:linear-gradient(rgba(10,8,16,.82),rgba(10,8,16,.9)),url('./assets/redesign/battle-card-frame/battle-card-frame-main.webp')!important;background-size:cover!important;background-position:center!important}
 </style>
