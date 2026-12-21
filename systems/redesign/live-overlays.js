@@ -5630,6 +5630,8 @@ hud.innerHTML='<button id="etr-move-battle" style="display:none">⚔ نبرد</b
 document.body.appendChild(hud);
 var bag=document.createElement('button');bag.id='etr-move-bag';bag.textContent='🎒';bag.title='شخصیت و کوله';document.body.appendChild(bag);
 var sheet=document.createElement('div');sheet.id='etr-move-sheet';document.body.appendChild(sheet);
+var menuBtn=document.createElement('button');menuBtn.id='etr-game-menu-btn';menuBtn.textContent='☰';menuBtn.title='منوی بازی';document.body.appendChild(menuBtn);
+var menuSheet=document.createElement('div');menuSheet.id='etr-game-menu-sheet';menuSheet.setAttribute('dir','rtl');document.body.appendChild(menuSheet);
 var hint=document.createElement('div');hint.id='etr-move-hint';hint.textContent='با جوی‌استیک حرکت کن · برو تا دروازه، در ساختمان یا NPC';document.body.appendChild(hint);
 var interactBtn=document.getElementById('etr-move-interact'),battleBtn=document.getElementById('etr-move-battle');
 function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
@@ -5650,19 +5652,54 @@ interactBtn.onclick=function(){
  doubleTap();
 };
 battleBtn.onclick=function(){var b=document.getElementById('etr-battle-btn');if(b)b.click();};
-bag.onclick=function(){var p=prog();sheet.innerHTML='<h3 style="margin:0;color:#ffe9a8">🧙 Eron · سطح '+(p.level||1)+' از ۱۰۰</h3>❤ جان '+(p.hp==null?243:p.hp)+' · 🪙 طلا '+(p.gold||0)+' · ⚔ برد '+(p.wins||0)+'<br>🧪 معجون '+(p.potions||0)+' · 🌿 گیاه '+(p.herbs||0)+' · ⛏ سنگ '+(p.ore||0)+'<br><span id="etr-content-summary">🌍 در حال بارگذاری محتوای جهان…</span><br><span id="etr-next-quest">📜 در حال بارگذاری ماموریت بعدی…</span><br><span id="etr-next-monster">👹 در حال بارگذاری هدف بعدی…</span><br><span id="etr-next-tower">🗼 در حال بارگذاری برج منطقه…</span><br><span id="etr-region-npcs">🧑 در حال بارگذاری NPCهای منطقه…</span><br><span id="etr-skill-unlock">✨ در حال بارگذاری مهارت‌ها…</span><br><span id="etr-craft-goal">⚒ در حال بارگذاری هدف ساخت…</span><br><span id="etr-region-boss">👑 در حال بارگذاری باس منطقه…</span><br><span id="etr-region-zones">🗺 در حال بارگذاری محدوده‌های منطقه…</span><br><button id="etr-move-potion">🧪 خوردن معجون</button><button id="etr-move-close">✕ بستن</button>';
-sheet.style.display='block';
-fetch('./content/packs/content-complete/npcs-quests.json').then(function(r){return r.json();}).then(function(d){var el=document.getElementById('etr-next-quest');if(!el)return;var region=Math.min(10,Math.floor(((p.level||1)-1)/10)+1);var qs=d.quests.filter(function(q){return q.region===region;});var q=qs[Math.min(qs.length-1,p.wins||0)]||qs[0];if(q)el.innerHTML='📜 ماموریت بعدی منطقه '+region+': '+q.nameFa+' ('+(q.kind==='main'?'اصلی':'فرعی')+')';}).catch(function(){});
-fetch('./content/packs/content-complete/npcs-quests.json').then(function(r){return r.json();}).then(function(d){var el=document.getElementById('etr-region-npcs');if(!el)return;var region=Math.min(10,Math.floor(((p.level||1)-1)/10)+1);var ns=d.npcs.slice(10+(region-1)*8,10+region*8);if(ns.length)el.innerHTML='🧑 NPCهای منطقه '+region+' ('+ns[0].locationFa+'): '+ns.map(function(n){return n.nameFa+' · '+n.serviceFa;}).join('، ');}).catch(function(){});
-fetch('./content/packs/content-complete/monsters-all-regions.json').then(function(r){return r.json();}).then(function(d){var el=document.getElementById('etr-next-monster');if(!el)return;var lvl=p.level||1;var region=Math.min(10,Math.floor((lvl-1)/10)+1);var ms=d.monsters.filter(function(m){return m.region===region;});var m=ms.filter(function(x){return x.level>=lvl;})[0]||ms[ms.length-1];if(m){var drop=m.drops&&m.drops[0];el.innerHTML='👹 هدف بعدی منطقه '+region+' (محدوده '+m.zone+'): '+m.nameFa+' · سطح '+m.level+' · جان '+m.hp+(drop?' · دراپ '+drop.material+' ('+drop.chancePct+'٪)':'');}}).catch(function(){});
-fetch('./content/packs/content-complete/towers.json').then(function(r){return r.json();}).then(function(d){var el=document.getElementById('etr-next-tower');if(!el)return;var region=Math.min(10,Math.floor(((p.level||1)-1)/10)+1);var t=d.towers.filter(function(x){return x.region===region;})[0];if(t)el.innerHTML='🗼 برج منطقه '+region+' ('+t.themeFa+'): '+t.floors+' طبقه · باس طبقه‌های '+t.bossFloors.join('، ')+' · شانس کلید '+t.keyDropPct+'٪';}).catch(function(){});
-fetch('./content/packs/complete-systems/skills.json').then(function(r){return r.json();}).then(function(d){var el=document.getElementById('etr-skill-unlock');if(!el)return;var lvl=p.level||1;var tiers={};d.skills.forEach(function(x){tiers[x.unlockLevel]=1;});var lv=Object.keys(tiers).map(Number).sort(function(a,b){return a-b;});var open=lv.filter(function(x){return x<=lvl;}).length;var next=lv.filter(function(x){return x>lvl;})[0];el.innerHTML='✨ مهارت‌های باز هر تخصص: '+open+' از '+lv.length+(next?' · مهارت بعدی در سطح '+next:' · همه مهارت‌ها باز شده‌اند')+' ('+d.skills.length+' مهارت، '+d.specs.length+' تخصص)';}).catch(function(){});
-var craftRegion=Math.min(10,Math.floor(((p.level||1)-1)/10)+1);var craftBase=craftRegion===1?'./content/packs/region_one_master_v2/':'./content/packs/region_'+String(craftRegion).padStart(2,'0')+'_recipes/';var craftRecipes=craftRegion===1?craftBase+'recipes/recipes.json':craftBase+'recipes.json';var craftMaterials=craftRegion===1?craftBase+'materials/materials.json':craftBase+'materials.json';Promise.all([fetch(craftRecipes).then(function(r){return r.json();}),fetch(craftMaterials).then(function(r){return r.json();})]).then(function(all){var el=document.getElementById('etr-craft-goal');if(!el)return;var names={};all[1].forEach(function(m){names[m.id]=m.name;});var ranked=all[0].slice().sort(function(a,b){var qa=a.ingredients.reduce(function(s,x){return s+x.quantity;},0),qb=b.ingredients.reduce(function(s,x){return s+x.quantity;},0);return qa-qb||(b.drop_chance_percent||0)-(a.drop_chance_percent||0);});var recipe=ranked[Math.min(ranked.length-1,p.wins||0)];if(recipe)el.innerHTML='⚒ هدف ساخت منطقه '+craftRegion+': '+recipe.name+' ('+recipe.slot+' · '+recipe.rarity+')<br>مواد: '+recipe.ingredients.map(function(x){return (names[x.material_id]||x.material_id)+' ×'+x.quantity;}).join('، ')+(recipe.drop_source_label_fa?' · منبع دستور: '+recipe.drop_source_label_fa+' ('+(recipe.drop_chance_percent||0)+'٪)':'');}).catch(function(){});
-fetch('./content/packs/content-complete/monsters-all-regions.json').then(function(r){return r.json();}).then(function(d){var el=document.getElementById('etr-region-boss');if(!el)return;var region=Math.min(10,Math.floor(((p.level||1)-1)/10)+1);var ms=d.monsters.filter(function(m){return m.region===region;});var boss=ms.filter(function(m){return m.kind==='final_boss';})[0];var mini=ms.filter(function(m){return m.kind==='mini_boss';}).length;if(boss)el.innerHTML='👑 باس نهایی منطقه '+region+': '+boss.nameFa+' · سطح '+boss.level+' · جان '+boss.hp+' · '+mini+' مینی‌باس در ۶ محدوده';}).catch(function(){});
-fetch('./content/packs/content-complete/monsters-all-regions.json').then(function(r){return r.json();}).then(function(d){var el=document.getElementById('etr-region-zones');if(!el)return;var region=Math.min(10,Math.floor(((p.level||1)-1)/10)+1);var ms=d.monsters.filter(function(m){return m.region===region;});var parts=[];for(var z=1;z<=6;z++){var zm=ms.filter(function(m){return m.zone===z;});var lv=zm.map(function(m){return m.level;});var head=zm.filter(function(m){return m.kind!=='normal';})[0];parts.push('محدوده '+z+' سطح '+Math.min.apply(null,lv)+'–'+Math.max.apply(null,lv)+(head?' · '+(head.kind==='final_boss'?'باس نهایی ':'مینی‌باس ')+head.nameFa:''));}el.innerHTML='🗺 شش محدوده منطقه '+region+':<br>'+parts.join('<br>');}).catch(function(){});
-fetch('./content/packs/content-complete/summary.json').then(function(r){return r.json();}).then(function(c){var el=document.getElementById('etr-content-summary');if(el)el.innerHTML='🌍 محتوای جهان: '+c.regions+' منطقه · '+c.monsters+' هیولا · '+c.quests+' ماموریت · '+c.npcs+' NPC<br>🗼 '+c.towers+' برج ('+c.towerFloors+' طبقه) · ✨ '+c.playerSkills+' مهارت · 🎒 '+c.items+' آیتم و دستور ساخت';}).catch(function(){});
-document.getElementById('etr-move-close').onclick=function(){sheet.style.display='none';};
-document.getElementById('etr-move-potion').onclick=function(){window.dispatchEvent(new KeyboardEvent('keydown',{key:'h'}));sheet.style.display='none';};};
+bag.onclick=function(){var p=prog();
+ sheet.innerHTML='<h3 style="margin:0;color:#ffe9a8">🎒 کوله Eron · سطح '+(p.level||1)+' از ۱۰۰</h3>'
+ +'<div class="etr-bag-grid">'
+ +'<div>❤<b>'+(p.hp==null?243:p.hp)+'</b><span>جان</span></div>'
+ +'<div>🪙<b>'+(p.gold||0)+'</b><span>طلا</span></div>'
+ +'<div>🧪<b>'+(p.potions||0)+'</b><span>معجون</span></div>'
+ +'<div>🌿<b>'+(p.herbs||0)+'</b><span>گیاه</span></div>'
+ +'<div>⛏<b>'+(p.ore||0)+'</b><span>سنگ معدن</span></div>'
+ +'<div>🪵<b>'+(typeof p.materials==='number'?p.materials:0)+'</b><span>مواد</span></div>'
+ +'<div>💎<b>'+(p.gems||0)+'</b><span>جواهر</span></div>'
+ +'<div>🐟<b>'+(p.fish||0)+'</b><span>ماهی</span></div>'
+ +'</div><button id="etr-move-potion">🧪 خوردن معجون</button><button id="etr-move-close">✕ بستن</button>';
+ sheet.style.display='block';menuSheet.style.display='none';
+ document.getElementById('etr-move-close').onclick=function(){sheet.style.display='none';};
+ document.getElementById('etr-move-potion').onclick=function(){window.dispatchEvent(new KeyboardEvent('keydown',{key:'h'}));sheet.style.display='none';};
+};
+/* Game menu: content lives in separate graphical sections, never in the bag or on the map. */
+function menuRegion(p){return Math.min(10,Math.floor(((p.level||1)-1)/10)+1);}
+function menuCard(icon,title,body){return '<div class="etr-menu-card"><div class="etr-menu-card-icon">'+icon+'</div><div><b>'+title+'</b><p>'+body+'</p></div></div>';}
+function menuJson(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+var MENU_SECTIONS=[
+ ['quest','📜','ماموریت','ماموریت‌های منطقه تو',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){var qs=d.quests.filter(function(q){return q.region===region;});var q=qs[Math.min(qs.length-1,p.wins||0)]||qs[0];return menuCard('📜','ماموریت بعدی · منطقه '+region,q.nameFa+'<br>'+(q.kind==='main'?'ماموریت اصلی':'ماموریت فرعی')+' · '+qs.length+' ماموریت در این منطقه');});}],
+ ['monster','👹','هیولا','هدف شکار بعدی',function(p){var lvl=p.level||1,region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var m=ms.filter(function(x){return x.level>=lvl;})[0]||ms[ms.length-1];var drop=m.drops&&m.drops[0];return menuCard('👹',m.nameFa,'منطقه '+region+' · محدوده '+m.zone+' · سطح '+m.level+' · جان '+m.hp+(drop?'<br>دراپ: '+drop.material+' ('+drop.chancePct+'٪)':''));});}],
+ ['tower','🗼','برج','برج منطقه تو',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/towers.json').then(function(d){var t=d.towers.filter(function(x){return x.region===region;})[0];return menuCard('🗼','برج منطقه '+region+' · '+t.themeFa,t.floors+' طبقه<br>باس طبقه‌های '+t.bossFloors.join('، ')+' · شانس کلید '+t.keyDropPct+'٪');});}],
+ ['npc','🧑','NPC','مردم و خدمت‌های منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){var ns=d.npcs.slice(10+(region-1)*8,10+region*8);return ns.map(function(n){return menuCard('🧑',n.nameFa,n.serviceFa+'<br>'+n.locationFa);}).join('');});}],
+ ['skill','✨','مهارت','پیشرفت مهارت‌های تخصص',function(p){var lvl=p.level||1;return menuJson('./content/packs/complete-systems/skills.json').then(function(d){var tiers={};d.skills.forEach(function(x){tiers[x.unlockLevel]=1;});var lv=Object.keys(tiers).map(Number).sort(function(a,b){return a-b;});var open=lv.filter(function(x){return x<=lvl;}).length;var next=lv.filter(function(x){return x>lvl;})[0];return menuCard('✨','مهارت‌های باز هر تخصص',open+' از '+lv.length+' رده<br>'+(next?'مهارت بعدی در سطح '+next:'همه مهارت‌ها باز شده‌اند')+'<br>'+d.skills.length+' مهارت · '+d.specs.length+' تخصص');});}],
+ ['craft','⚒','ساخت','هدف ساخت منطقه',function(p){var region=menuRegion(p);var base=region===1?'./content/packs/region_one_master_v2/':'./content/packs/region_'+String(region).padStart(2,'0')+'_recipes/';var recipes=region===1?base+'recipes/recipes.json':base+'recipes.json';var materials=region===1?base+'materials/materials.json':base+'materials.json';return Promise.all([menuJson(recipes),menuJson(materials)]).then(function(all){var names={};all[1].forEach(function(m){names[m.id]=m.name;});var ranked=all[0].slice().sort(function(a,b){var qa=a.ingredients.reduce(function(s,x){return s+x.quantity;},0),qb=b.ingredients.reduce(function(s,x){return s+x.quantity;},0);return qa-qb||(b.drop_chance_percent||0)-(a.drop_chance_percent||0);});var recipe=ranked[Math.min(ranked.length-1,p.wins||0)];return menuCard('⚒',recipe.name,recipe.slot+' · '+recipe.rarity+'<br>مواد: '+recipe.ingredients.map(function(x){return (names[x.material_id]||x.material_id)+' ×'+x.quantity;}).join('، ')+(recipe.drop_source_label_fa?'<br>منبع دستور: '+recipe.drop_source_label_fa+' ('+(recipe.drop_chance_percent||0)+'٪)':''));});}],
+ ['boss','👑','باس','باس نهایی منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var boss=ms.filter(function(m){return m.kind==='final_boss';})[0];var mini=ms.filter(function(m){return m.kind==='mini_boss';}).length;return menuCard('👑',boss.nameFa,'باس نهایی منطقه '+region+'<br>سطح '+boss.level+' · جان '+boss.hp+'<br>'+mini+' مینی‌باس در ۶ محدوده');});}],
+ ['zones','🗺','محدوده‌ها','شش محدوده منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var out='';for(var z=1;z<=6;z++){var zm=ms.filter(function(m){return m.zone===z;});var lv=zm.map(function(m){return m.level;});var head=zm.filter(function(m){return m.kind!=='normal';})[0];out+=menuCard('🗺','محدوده '+z+' · سطح '+Math.min.apply(null,lv)+'–'+Math.max.apply(null,lv),head?((head.kind==='final_boss'?'باس نهایی: ':'مینی‌باس: ')+head.nameFa):'');}return out;});}]
+];
+function openMenuSection(id){
+ var p=prog(),sec=null;MENU_SECTIONS.forEach(function(x){if(x[0]===id)sec=x;});if(!sec)return;
+ var detail=document.getElementById('etr-game-menu-detail');
+ menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
+ detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;})
+ .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
+}
+menuBtn.onclick=function(){
+ var p=prog(),region=menuRegion(p);
+ sheet.style.display='none';
+ menuSheet.innerHTML='<div class="etr-menu-head"><div><h3>☰ منوی بازی</h3><span>منطقه '+region+' · سطح '+(p.level||1)+' از ۱۰۰</span></div><button id="etr-game-menu-close">✕</button></div>'
+ +'<div class="etr-menu-grid">'+MENU_SECTIONS.map(function(sec){return '<button class="etr-menu-tile" data-section="'+sec[0]+'"><span>'+sec[1]+'</span><b>'+sec[2]+'</b><small>'+sec[3]+'</small></button>';}).join('')+'</div>'
+ +'<div id="etr-game-menu-detail"><div class="etr-menu-loading">یک بخش را انتخاب کن؛ هر محتوا بخش جداگانه خودش را دارد.</div></div>';
+ menuSheet.style.display='block';
+ document.getElementById('etr-game-menu-close').onclick=function(){menuSheet.style.display='none';};
+ menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.onclick=function(){openMenuSection(b.getAttribute('data-section'));};});
+};
 var npcs=[['برام',.82,.42],['الا',.18,.42],['لیورا',.15,.68],['تورن',.85,.68],['نارا',.50,.72],['آمون',.32,.66],['سنا',.68,.66],['میرا',.22,.80],['آردن',.50,.34],['رن',.78,.80]];
 var mons=[['گرگ وحشی',.24,.58],['مرد مرده',.48,.66],['جادوگر مرده',.66,.58]];
 function context(pos){
@@ -5698,8 +5735,8 @@ function context(pos){
 window.__etrMoveContext=context;
 function enforce(){
  var inWorld=!!document.querySelector('.explore-viewport');
- hud.style.display=inWorld?'flex':'none';bag.style.display=inWorld?'block':'none';hint.style.display=inWorld?'block':'none';
- if(!inWorld)sheet.style.display='none';
+ hud.style.display=inWorld?'flex':'none';bag.style.display=inWorld?'block':'none';menuBtn.style.display=inWorld?'block':'none';hint.style.display=inWorld?'block':'none';
+ if(!inWorld){sheet.style.display='none';menuSheet.style.display='none';}
  /* joystick bar: keep only joystick, bottom-left */
  var joy=document.getElementById('etr-joy');
  if(joy&&joy.parentElement){var bar=joy.parentElement;bar.id='etr-joy-bar','etr-overlay-joy';
@@ -5708,7 +5745,7 @@ function enforce(){
    if(inWorld)bar.style.setProperty('display','flex','important');}
  /* hide every other fixed button/panel/toast/menu (travel, menus, panels, social, music...) */
  Array.prototype.forEach.call(document.body.children,function(el){
-   if(el===hud||el===bag||el===sheet||el===hint)return;
+   if(el===hud||el===bag||el===sheet||el===menuBtn||el===menuSheet||el===hint)return;
    if(el.tagName==='CANVAS'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
    if(el.id==='etr-joy-bar','etr-overlay-joy')return;
    if(el.querySelector&&el.querySelector('.explore-viewport'))return;
@@ -6717,7 +6754,7 @@ function enforce(){
  Array.prototype.forEach.call(document.body.children,function(el){
   if(el===c||el===vit)return;
   if(el.tagName==='CANVAS'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
-  if(['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast'].indexOf(el.id)>=0)return;
+  if(['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast'].indexOf(el.id)>=0)return;
   if(el.querySelector&&el.querySelector('.explore-viewport'))return;
   if(el.querySelector&&el.querySelector('[data-act]'))return;
   var st=window.getComputedStyle(el);
@@ -6832,7 +6869,7 @@ function cleanHud(){
  mm.style.display=inWorld?'block':'none';
  if(!inWorld){banner.style.display='none';return;}
  /* hide duplicate old fixed overlays/minimaps/menus; keep movement HUD only */
- var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner'];
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner'];
  Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
   if(keep.indexOf(el.id)>=0)return;
   if(el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
@@ -7061,7 +7098,7 @@ function clean(){
  var inWorld=!!document.querySelector('.explore-viewport');
  guide.style.display=inWorld?'block':'none';
  if(!inWorld)return;
- var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner','etr-rpg-fx','etr-rpg-objective','etr-rpg-guide'];
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner','etr-rpg-fx','etr-rpg-objective','etr-rpg-guide'];
  Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
   if(keep.indexOf(el.id)>=0||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
   if(el.querySelector&&el.querySelector('.explore-viewport'))return;

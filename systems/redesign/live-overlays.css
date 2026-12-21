@@ -182,3 +182,25 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
  .explore-controls .joystick-base{width:88px;height:88px}
  #etr-overlay-joy{width:76px!important;height:76px!important}
 }
+
+/* Game menu correction: bag = player items only; content in separate graphical menu sections. */
+#etr-game-menu-btn{position:fixed;right:64px;top:calc(10px + env(safe-area-inset-top,0px));z-index:2000;display:none;width:46px;height:46px;border-radius:50%;border:1px solid #d4af37;background:radial-gradient(circle at 35% 30%,rgba(139,92,246,.95),rgba(24,16,44,.96) 70%);color:#ffe9a8;font-size:20px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+#etr-game-menu-sheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2002;display:none;width:min(560px,94vw);max-height:min(88dvh,760px);overflow:auto;border:1px solid rgba(212,175,55,.85);border-radius:24px;background:radial-gradient(circle at 85% 0,rgba(139,92,246,.38),transparent 42%),linear-gradient(160deg,#2a1b47,#100b1d 72%);color:#f3e9d2;padding:18px;font-family:Tahoma,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.78)}
+.etr-menu-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.etr-menu-head h3{margin:0;color:#ffe9a8;font-size:22px}.etr-menu-head span{color:#cdbcf5;font-size:12px}
+#etr-game-menu-close{width:44px;height:44px;border-radius:50%;border:1px solid #d4af37;background:rgba(24,16,44,.92);color:#ffe9a8;font-size:18px}
+.etr-menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.etr-menu-tile{min-height:104px;border:1px solid rgba(212,175,55,.55);border-radius:18px;background:linear-gradient(160deg,rgba(90,58,140,.72),rgba(28,18,46,.94));color:#f3e9d2;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.35)}
+.etr-menu-tile span{font-size:30px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
+.etr-menu-tile b{color:#ffe9a8;font-size:14px}.etr-menu-tile small{color:#cdbcf5;font-size:10px;line-height:1.6}
+.etr-menu-tile.active{border-color:#ffe9a8;background:linear-gradient(160deg,rgba(176,116,32,.88),rgba(74,36,64,.96));transform:translateY(-2px)}
+#etr-game-menu-detail{margin-top:14px;border-top:1px solid rgba(212,175,55,.35);padding-top:12px}
+#etr-game-menu-detail h4{margin:0 0 10px;color:#ffe9a8;font-size:17px}
+.etr-menu-card{display:flex;gap:12px;align-items:center;text-align:right;border:1px solid rgba(139,92,246,.55);border-radius:16px;background:linear-gradient(135deg,rgba(58,36,82,.9),rgba(20,14,34,.94));padding:12px;margin:8px 0;box-shadow:0 8px 22px rgba(0,0,0,.32)}
+.etr-menu-card-icon{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:16px;background:radial-gradient(circle,rgba(212,175,55,.34),rgba(24,16,44,.9));font-size:28px}
+.etr-menu-card b{color:#ffe9a8}.etr-menu-card p{margin:4px 0 0;color:#e7dcff;line-height:1.9;font-size:13px}
+.etr-menu-loading{text-align:center;color:#cdbcf5;padding:18px;line-height:1.9}
+.etr-bag-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.etr-bag-grid div{border:1px solid rgba(139,92,246,.55);border-radius:14px;background:rgba(36,26,56,.92);padding:9px 4px;display:flex;flex-direction:column;gap:2px}
+.etr-bag-grid b{color:#ffe9a8;font-size:16px}.etr-bag-grid span{color:#cdbcf5;font-size:10px}
+@media(max-width:520px){.etr-menu-grid{grid-template-columns:repeat(2,1fr)}.etr-menu-tile{min-height:92px}.etr-bag-grid{grid-template-columns:repeat(4,1fr)}}
