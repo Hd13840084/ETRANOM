@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=video1/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=video1/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=video2/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=video2/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -226,7 +226,7 @@ assert.ok(html.includes('sprites/gunner_2.webp" as="image"'));
 
 // Eron 00:08: main map visible (not simple crop), avatar never shadow-only.
 assert.match(js,/brightness\(1\.95\)/);
-assert.ok(html.includes('live-overlays.js?v=video1'));
+assert.ok(html.includes('live-overlays.js?v=video2'));
 assert.match(js,/true isometric main-map camera/);
 assert.match(js,/canvas draws real iso ground every frame/);
 
@@ -240,7 +240,7 @@ assert.match(js,/etr-in-world/);
 assert.match(js,/🎒 کیف/);
 assert.match(js,/☰ منو/);
 assert.match(js,/interactBtn\.textContent=ctx\.interact\|\|'✋ تعامل'/);
-assert.ok(html.includes('live-overlays.js?v=video1'));
+assert.ok(html.includes('live-overlays.js?v=video2'));
 
 assert.match(css,/body\.etr-video-guide #etr-rpg-minimap\{top:calc\(128px/);
 assert.match(js,/duplicate stick\/buttons/);
@@ -262,13 +262,13 @@ assert.match(js,/hip roof/);
 // larger full-body avatar/NPC, door rings for all buildings, HUD guard fix.
 assert.match(js,/plate-true: doors\/NPC\/physics/);
 assert.doesNotMatch(js,/ctx\.translate\(WW,0\);ctx\.scale\(-1,1\)/);
-assert.match(js,/r\.width\/3900/);
-assert.match(js,/atlasPerson\(i,nx,ny-bob,300/);
+assert.match(js,/r\.width\/3300/);
+assert.match(js,/atlasPerson\(i,nx,ny-bob,350/);
 assert.match(js,/🚪 درمانگاه/);
 assert.match(js,/🚪 معبد آتش/);
 assert.match(js,/bar\.id='etr-joy-bar';/);
 assert.doesNotMatch(js,/bar\.id='etr-joy-bar','etr-overlay-joy'/);
-assert.ok(html.includes('live-overlays.js?v=video1'));
+assert.ok(html.includes('live-overlays.js?v=video2'));
 
 // Eron reference-video guide: gear top-right, named building plates,
 // golden bottom action pill, bag/menu/joystick still visible.
@@ -277,7 +277,7 @@ assert.match(js,/etr-video-plate/);
 assert.match(js,/etr-golden-action/);
 assert.match(js,/⛲ فواره شهر خاکستر/);
 assert.match(css,/body\.etr-video-guide #etr-move-interact\.etr-golden-action/);
-assert.ok(html.includes('live-overlays.js?v=video1'));
+assert.ok(html.includes('live-overlays.js?v=video2'));
 
 // Eron reference-video timeline (15-37s interior, 92-104s guild): wooden
 // interior sign, named sections, golden counter pill, graphical service
@@ -291,7 +291,7 @@ assert.match(js,/ماموریت روزانه انجمن/);
 assert.match(js,/__etrVideoInterior/);
 assert.match(css,/#etr-video-panel\{/);
 assert.match(css,/\.etr-video-row-price\{/);
-assert.ok(html.includes('live-overlays.js?v=video1'));
+assert.ok(html.includes('live-overlays.js?v=video2'));
 
 // Eron reference-video timeline (76-86s dungeon gate, 111-114s open
 // field): golden gate pill + graphical dungeon panel with six-wave
@@ -309,14 +309,14 @@ assert.match(js,/__etrVideoField/);
 assert.match(css,/#etr-dungeon-panel\{/);
 assert.match(css,/#etr-skill-cluster\{/);
 assert.match(css,/\.etr-skill-btn\.attack\{/);
-assert.ok(html.includes('live-overlays.js?v=video1'));
-assert.ok(html.includes('live-overlays.css?v=video1'));
+assert.ok(html.includes('live-overlays.js?v=video2'));
+assert.ok(html.includes('live-overlays.css?v=video2'));
 
 // Live inspection fix: real iso ground+fountain+buildings always, avatar visible.
 assert.match(js,/var mainMapReady=ok\(A\.mainMap\)/);
 assert.match(js,/isoGround\('city',t\)/);
 assert.match(js,/فواره مرکزی/);
-assert.match(js,/var ah=inRoom\?340:360/);
+assert.match(js,/var ah=inRoom\?400:430/);
 assert.match(js,/doorCtx/);
 assert.doesNotMatch(js,/c\.style\.background=.*ash-city-overview/);
 
@@ -335,7 +335,7 @@ assert.match(js,/z-index','2500'/);
 assert.match(css,/#etr-rpg-canvas\{z-index:2500!important\}/);
 assert.match(css,/#etr-move-interact\{background:linear-gradient\(180deg,#ffe9a8/);
 assert.match(js,/etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner'/);
-assert.match(js,/inRoom\?2200:2750/);
+assert.match(js,/inRoom\?1900:2350/);
 console.log('live-audit render fix ok');
 
 // All 10 regions x 6 zones: real plate per region, guide NPC, east/west gates.
@@ -362,7 +362,7 @@ assert.match(js, /\['تورن','paladin_2',\.85,\.52\]/);
 assert.match(js, /_doors=\[\['smith',\.32,\.70\]/);
 assert.match(js, /\['pvp','تالار نبرد',\.33,\.85\]/);
 assert.match(js, /plate-true: doors\/NPC\/physics/);
-assert.ok(html.includes('live-overlays.js?v=video1'));
+assert.ok(html.includes('live-overlays.js?v=video2'));
 console.log('plate-true city ok');
 
 // One press = one transition; slide physics; per-region zone content.
@@ -376,5 +376,24 @@ assert.match(css,/#etr-rpg-fx,#etr-rpg-minimap/);
 assert.match(js,/video-simple: see the city, small readable player/);
 assert.match(js,/video-simple interior: one furnished room image/);
 assert.match(js,/sign only near its building/);
-assert.ok(html.includes('live-overlays.js?v=video1'));
+assert.ok(html.includes('live-overlays.js?v=video2'));
 console.log('video-simple ok');
+
+// IsoCore: original isometric projection/depth/picking wired into renderer.
+assert.ok(html.includes('iso-core.js?v=1'));
+assert.ok(html.indexOf('<script src="./systems/redesign/iso-core.js') < html.indexOf('<script src="./systems/redesign/live-overlays.js'));
+assert.match(js, /IsoCore\.depthSort/);
+assert.match(js, /IsoCore\.screenToWorld/);
+assert.match(js, /__etrWalkTo/);
+console.log('iso core integration ok');
+
+// Video-readable town: closer camera, bigger avatar/NPC, wooden roof sign
+// plates for every named building, cover-cropped furnished interior with
+// no duplicate NPC sprite over the painted counter NPC.
+assert.match(js,/video-readable: closer camera/);
+assert.match(js,/video-readable named buildings/);
+assert.match(js,/تالار انجمن تورن/);
+assert.match(js,/video-readable interior: cover-crop/);
+assert.match(js,/no duplicate sprite/);
+assert.ok(html.includes('live-overlays.js?v=video2'));
+console.log('video-readable town ok');

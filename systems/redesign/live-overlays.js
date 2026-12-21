@@ -220,7 +220,7 @@ if(inside==='region'){ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffb3b3';ct
 if((p.wins||0)>=1&&!inside){ctx.font='bold 11px sans-serif';ctx.fillStyle='#9fe8a8';ctx.fillText('🏆 دستاورد: نخستین پیروزی نبرد',c.width/2,c.height*.965);}
 })();
 if(serviceMsg&&Date.now()<serviceUntil){ctx.fillStyle='rgba(18,12,32,.94)';ctx.fillRect(c.width/2-190,c.height*.70,380,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(serviceMsg,c.width/2,c.height*.70+22);}
-window.__etrPos={x:px,y:py,inside:inside};window.__etrTeleport=function(nx,ny){px=tx=nx;py=ty=ny;};if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}
+window.__etrPos={x:px,y:py,inside:inside};window.__etrTeleport=function(nx,ny){px=tx=nx;py=ty=ny;};window.__etrWalkTo=function(nx,ny){tx=Math.max(.12,Math.min(.88,nx));ty=Math.max(.30,Math.min(.86,ny));window.__etrDest={x:tx,y:ty,until:Date.now()+6000};};if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}
 if(saveTick%300===0&&window.__ETRANOM_SUPABASE__&&window.__ETRANOM_CURRENT_USER__){var u=window.__ETRANOM_CURRENT_USER__();if(u&&u.id){var sb=window.__ETRANOM_SUPABASE__;sb.from('etranom_presence_heartbeat').upsert({user_id:u.id,display_name:(u.user_metadata&&u.user_metadata.display_name)||'Eron',area:inside||'ash_city',pos_x:px,pos_y:py,inside:inside,updated_at:new Date().toISOString()}).then(function(){});sb.from('etranom_presence_heartbeat').select('user_id,display_name,pos_x,pos_y,inside,updated_at').neq('user_id',u.id).gt('updated_at',new Date(Date.now()-30000).toISOString()).limit(20).then(function(r){if(r&&r.data)remotePlayers=r.data;});}}
 /* V2621-V2650 living HUD quest clock compass xp birds stalls danger */
 var _pr={};try{_pr=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){}
@@ -7736,7 +7736,7 @@ function overheadBanners(t){[.44,.70].forEach(function(yy,bi){var y=wy(yy);
  ctx.quadraticCurveTo(WW/2,y-385,WW/2+620,y-490);ctx.stroke();
  for(var i=0;i<9;i++){var bx=WW/2-550+i*138,by=y-478+Math.sin(i/8*Math.PI)*86+Math.sin(t/420+i+bi*3)*10;
   ctx.fillStyle=i%2?'#7c3aed':'#d4af37';ctx.beginPath();ctx.moveTo(bx-46,by);ctx.lineTo(bx+46,by);ctx.lineTo(bx,by+112);ctx.closePath();ctx.fill();}});}
-function sortDraw(ents){ents.sort(function(a,b){return a.y-b.y;});ents.forEach(function(e){e.fn();});}
+function sortDraw(ents){var list=(window.IsoCore?IsoCore.depthSort(ents.map(function(e){return{x:0,y:e.y,fn:e.fn};})):ents.slice().sort(function(a,b){return a.y-b.y;}));list.forEach(function(e){e.fn();});}
 
 /* 30x world districts: five Ash City sections, each its own ground tint,
    border and name plate; isometric diamond paving under the whole city. */
@@ -8114,7 +8114,7 @@ function drawCity(t,playerEnt){
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*320,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*44;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){atlasPerson(i,nx,ny-bob,300,n[0],'#fff',ph>=1);});});
+  ent(ny,function(){atlasPerson(i,nx,ny-bob,350,n[0],'#fff',ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
  [[.50,.34,'⬆ دروازه شمالی'],[.17,.59,'🚪 مسافرخانه'],[.32,.70,'🚪 آهنگری'],[.71,.46,'🚪 کیمیاگری'],[.85,.52,'🚪 انجمن'],[.73,.66,'🚪 درمانگاه'],[.38,.37,'🚪 افسونگر'],[.24,.45,'🚪 معبد آتش'],[.12,.75,'🚪 اصطبل'],[.57,.78,'🚪 بازار'],[.33,.85,'🚪 تالار نبرد'],[.44,.33,'🚪 نگهبانی'],[.80,.86,'⬇ آبادی‌ها']].forEach(function(d){
   ent(wy(d[1])+190,function(){var _pp=window.__etrPos||{x:.5,y:.58};
@@ -8137,6 +8137,17 @@ function drawCity(t,playerEnt){
  if(!mainMapReady){districtWalls(ents);districtHouses(ents);}
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
+ /* video-readable named buildings: wooden sign plate over every drawn roof */
+ if(mainMapReady)[[.50,.075,'دروازه شمالی'],[.22,.20,'معبد آتش سنا'],[.37,.13,'افسونگر آمون'],
+  [.62,.17,'نگهبانی آردن'],[.74,.24,'کیمیاگری لیورا'],[.87,.27,'تالار انجمن تورن'],
+  [.14,.36,'مسافرخانه الا'],[.76,.50,'درمانگاه نارا'],[.28,.54,'آهنگری برام'],
+  [.10,.60,'اصطبل میرا'],[.58,.66,'بازار رن'],[.33,.76,'تالار نبرد']].forEach(function(b){
+   var x=b[0]*WW,y=b[1]*WH;if(!inView(x,y))return;
+   ctx.font='bold 44px Tahoma,sans-serif';
+   var w=ctx.measureText(b[2]).width+64;
+   ctx.fillStyle='rgba(58,36,18,.92)';ctx.beginPath();ctx.roundRect(x-w/2,y-34,w,68,20);ctx.fill();
+   ctx.strokeStyle='#d4af37';ctx.lineWidth=5;ctx.stroke();
+   label(b[2],x,y+16,'#ffe9a8',44);});
  /* Overhead layer: animated ash-purple/gold banner strings across the
     main avenue, drawn above buildings and avatar for real RPG depth. */
  if(!mainMapReady)overheadBanners(t);
@@ -8378,10 +8389,13 @@ function drawInside(inside,t,playerEnt){
  ctx.fillStyle='#241a30';ctx.fillRect(0,0,WW,WH);
  if(ok(_im)){try{ctx.filter='brightness(1.18) saturate(1.10)';}catch(e){}
   ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
-  ctx.drawImage(_im,0,0,WW,WH);try{ctx.filter='none';}catch(e){}}
- var _wi={smith:0,inn:1,alchemy:2,guild:3,clinic:4,enchanter:5,shrine:6,stable:7,guard:8,market:9}[inside];
+  /* video-readable interior: cover-crop the furnished room art, never stretch portrait art */
+  var _ir=_im.naturalWidth/_im.naturalHeight,_wr=WW/WH,_sw,_sh,_sx,_sy;
+  if(_ir>_wr){_sh=_im.naturalHeight;_sw=_sh*_wr;_sx=(_im.naturalWidth-_sw)/2;_sy=0;}
+  else{_sw=_im.naturalWidth;_sh=_sw/_wr;_sx=0;_sy=(_im.naturalHeight-_sh)*.42;}
+  ctx.drawImage(_im,_sx,_sy,_sw,_sh,0,0,WW,WH);try{ctx.filter='none';}catch(e){}}
  var _ents=[];if(playerEnt)_ents.push(playerEnt);
- if(_wi!=null)_ents.push({y:WH*.66,fn:function(){person(npcDefs[_wi][4],WW*.70,WH*.66+Math.sin(t/500)*11,320,npcDefs[_wi][0],'#ffe9a8',0);}});
+ /* room art already carries its NPC at the counter; no duplicate sprite */
  sortDraw(_ents);return;
  /* Partitioned isometric interior at real scale: four named zones
     (service counter, work area, rest corner, storage) on a 2:1 diamond
@@ -8524,7 +8538,7 @@ function draw(t){
     (one district at a time, buildings at real size vs the avatar);
     landscape ~2400 across. The minimap shows the whole partitioned world. */
  var inRoom=p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow';
- var scale=r.width<r.height?r.width/(inRoom?2200:2750):r.width/3900; /* video-simple: see the city, small readable player */ /* true isometric main-map camera: whole districts visible, avatar/NPC at RPG scale */
+ var scale=r.width<r.height?r.width/(inRoom?1900:2350):r.width/3300; /* video-readable: closer camera, small readable player like reference */ /* true isometric main-map camera: whole districts visible, avatar/NPC at RPG scale */
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
  if(Math.hypot(tx2-cam.x,ty2-cam.y)>vw*.55){cam.x=tx2;cam.y=ty2;}else{cam.x+=(tx2-cam.x)*.14;cam.y+=(ty2-cam.y)*.14;}
@@ -8543,6 +8557,7 @@ function draw(t){
   else if(p.inside==='grainfield'||p.inside==='rootwood'||p.inside==='ironhollow')drawSettlement(p.inside,t,playerEnt);
   else if(p.inside)drawInside(p.inside,t,playerEnt);
   else drawCity(t,playerEnt);
+  if(window.__etrDest&&Date.now()<window.__etrDest.until){var _dx=wx(window.__etrDest.x),_dy=wy(window.__etrDest.y),_pr=58+Math.sin(t/240)*12;ctx.strokeStyle='rgba(255,215,94,.95)';ctx.lineWidth=13;ctx.beginPath();ctx.ellipse(_dx,_dy,_pr,_pr*.36,0,0,7);ctx.stroke();ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.arc(_dx,_dy,15,0,7);ctx.fill();}
   drawAvatar(); /* full-body avatar on top, like video readability */
  }catch(err){
   /* never a black screen: painted ground + avatar even if a prop throws */
@@ -8563,7 +8578,7 @@ function draw(t){
  window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
- var ah=inRoom?340:360; /* full-body avatar readable at city camera distance */ /* full-body avatar, never shadow-only */
+ var ah=inRoom?400:430; /* video-readable full-body avatar, never shadow-only */ /* full-body avatar, never shadow-only */
  var _spec=(prog().spec||prog().specialization||'gunner_2');
  if(A._specId!==_spec){A._specId=_spec;A.avatar=img('./assets/redesign/sprites/'+_spec+'.webp','high');}
  if(speed>.04&&ok(A.walkSheet)){ /* designed 8-frame walk cycle */
@@ -11141,4 +11156,21 @@ function tick(){
 }
 setInterval(tick,200);tick();
 window.__etrVideoField={dungeonGate:true,skillCluster:SKILLS.length,interiorCollision:true};
+})();
+
+/* IsoCore tap-to-walk: tap the ground, hero walks there (video-simple).
+   Inverse camera projection from IsoCore; joystick still works. */
+(function(){
+ var downAt=0,downX=0,downY=0;
+ window.addEventListener('pointerdown',function(e){downAt=Date.now();downX=e.clientX;downY=e.clientY;},{passive:true});
+ window.addEventListener('pointerup',function(e){
+  if(Date.now()-downAt>350||Math.hypot(e.clientX-downX,e.clientY-downY)>14)return;
+  if(e.target&&e.target.closest&&e.target.closest('button,#etr-joy-bar,#etr-overlay-joy,#etr-game-menu-sheet,#etr-move-sheet,#etr-panel-backdrop'))return;
+  var v=document.querySelector('.explore-viewport'),view=window.__etrMapView;
+  if(!v||!view||!window.IsoCore||!window.__etrWalkTo)return;
+  var r=v.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+  var w=IsoCore.screenToWorld(e.clientX-r.left,e.clientY-r.top,view);
+  window.__etrWalkTo(.05+(w.x/9320)*.9,.22+(w.y/6850)*.72);
+ },{passive:true});
 })();
