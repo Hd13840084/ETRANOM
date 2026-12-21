@@ -8693,3 +8693,76 @@ function draw(t){
 requestAnimationFrame(draw);
 window.__etrMapAmbient={petals:26,butterflies:7,birds:3,embers:22};
 })();
+
+/* Commercial district market stalls: volumetric isometric stalls with striped
+   awnings, iso counters, goods and swaying lanterns around Ren's market.
+   Real-size vs avatar, camera-projected, depth-sorted. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');if(!fx)return;
+var last=0;
+var STALLS=[
+ [.700,.760,'#8b5cf6','#e8ddff'],[.755,.735,'#dc2645','#ffe3c2'],[.815,.760,'#d4af37','#fff3c4'],
+ [.700,.845,'#2f9e8f','#d8fff4'],[.760,.870,'#8b5cf6','#ffe9a8'],[.820,.845,'#dc2645','#e8ddff']];
+function draw(t){
+ requestAnimationFrame(draw);
+ if(t-last<33)return;last=t;
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||p.inside)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var unit=Math.abs(window.__etrProject(.51,p.y)[0]-window.__etrProject(.50,p.y)[0])||26;
+ var W=unit*5.2,H=W*.52,post=H*1.55;
+ STALLS.slice().sort(function(a,b){return a[1]-b[1];}).forEach(function(s,i){
+  var q=window.__etrProject(s[0],s[1]),x=q[0],y=q[1];
+  if(x<-W||x>r.width+W||y<-post*2||y>r.height+W)return;
+  var sway=Math.sin(t/620+i*1.9)*2;
+  g.save();
+  /* ground shadow diamond */
+  g.fillStyle='rgba(10,6,20,.38)';
+  g.beginPath();g.moveTo(x-W*.58,y+4);g.lineTo(x,y+H*.34+4);g.lineTo(x+W*.58,y+4);g.lineTo(x,y-H*.30+4);g.closePath();g.fill();
+  /* iso counter box: front + side + top */
+  var cy=y-H*.55;
+  g.fillStyle='#5b3d26';g.beginPath();g.moveTo(x-W/2,cy);g.lineTo(x,cy+H/2);g.lineTo(x,y);g.lineTo(x-W/2,y-H/2);g.closePath();g.fill();
+  g.fillStyle='#7a5330';g.beginPath();g.moveTo(x+W/2,cy);g.lineTo(x,cy+H/2);g.lineTo(x,y);g.lineTo(x+W/2,y-H/2);g.closePath();g.fill();
+  g.fillStyle='#9a6b3d';g.beginPath();g.moveTo(x-W/2,cy);g.lineTo(x,cy-H/2);g.lineTo(x+W/2,cy);g.lineTo(x,cy+H/2);g.closePath();g.fill();
+  g.strokeStyle='rgba(255,214,140,.5)';g.lineWidth=1.4;g.stroke();
+  /* goods on counter */
+  for(var k=0;k<7;k++){
+   var gx=x-W*.34+k*W*.11,gy=cy-H*.10+Math.abs(k-3)*H*.045;
+   g.fillStyle=['#e8b64c','#b07fe8','#e86a7a','#7fd8a4','#f2e3b3','#e8863c','#8fd0e8'][(k+i)%7];
+   g.beginPath();g.arc(gx,gy,unit*.16,0,7);g.fill();
+   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(gx-unit*.05,gy-unit*.06,unit*.05,0,7);g.fill();
+  }
+  /* posts */
+  g.strokeStyle='#4a3018';g.lineWidth=Math.max(3,unit*.14);g.lineCap='round';
+  [[-W/2,cy-H*.1],[W/2,cy-H*.1],[0,cy+H*.42]].forEach(function(pt){
+   g.beginPath();g.moveTo(x+pt[0],pt[1]);g.lineTo(x+pt[0],pt[1]-post);g.stroke();});
+  /* striped iso awning diamond with scalloped front edge */
+  var ay=cy-post;
+  for(var s2=0;s2<6;s2++){
+   var t0=s2/6,t1=(s2+1)/6;
+   g.fillStyle=s2%2?s[3]:s[2];
+   g.beginPath();
+   g.moveTo(x-W*.62+W*1.24*t0,ay+H*.18-Math.abs(t0-.5)*H*.5);
+   g.lineTo(x-W*.62+W*1.24*t1,ay+H*.18-Math.abs(t1-.5)*H*.5);
+   g.lineTo(x-W*.50+W*1.0*t1,ay+H*.62-Math.abs(t1-.5)*H*.42);
+   g.lineTo(x-W*.50+W*1.0*t0,ay+H*.62-Math.abs(t0-.5)*H*.42);
+   g.closePath();g.fill();
+  }
+  g.strokeStyle='rgba(30,16,48,.55)';g.lineWidth=1.6;
+  g.beginPath();g.moveTo(x-W*.62,ay-H*.07);g.lineTo(x,ay-H*.32);g.lineTo(x+W*.62,ay-H*.07);g.lineTo(x,ay+H*.62);g.closePath();g.stroke();
+  /* hanging lantern */
+  var lx=x+sway,ly=ay+H*.78;
+  g.strokeStyle='rgba(40,26,14,.9)';g.lineWidth=1.6;
+  g.beginPath();g.moveTo(x,ay+H*.55);g.lineTo(lx,ly);g.stroke();
+  var fl=.75+.25*Math.sin(t/170+i*2.3);
+  var lg=g.createRadialGradient(lx,ly+unit*.22,2,lx,ly+unit*.22,unit*1.15);
+  lg.addColorStop(0,'rgba(255,196,96,'+(.5*fl)+')');lg.addColorStop(1,'rgba(255,196,96,0)');
+  g.fillStyle=lg;g.beginPath();g.arc(lx,ly+unit*.22,unit*1.15,0,7);g.fill();
+  g.fillStyle='#ffcf7a';g.beginPath();g.ellipse(lx,ly+unit*.22,unit*.17,unit*.23,0,0,7);g.fill();
+  g.strokeStyle='#6b4a1e';g.lineWidth=1.4;g.stroke();
+  g.restore();
+ });
+}
+requestAnimationFrame(draw);
+window.__etrMarketStalls={stalls:STALLS.length};
+})();
