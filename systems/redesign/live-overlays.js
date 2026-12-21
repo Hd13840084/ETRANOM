@@ -5862,6 +5862,7 @@ window.ETRANOM_V4172={npcs:function(){return NPCS.length;},rep:function(){return
 (function(){
 var c=document.createElement('canvas');c.id='etr-rpg-canvas';document.body.appendChild(c);
 var ctx=c.getContext('2d');
+if(ctx&&!ctx.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);return this;};}
 var vit=document.createElement('div');vit.id='etr-rpg-vitals';document.body.appendChild(vit);
 function img(src){var i=new Image();i.src=src;return i;}
 var A={
@@ -6114,11 +6115,24 @@ function draw(t){
  var v=document.querySelector('.explore-viewport');
  if(!v){c.style.display='none';vit.style.display='none';return;}
  var r={left:0,top:0,width:window.innerWidth,height:window.innerHeight};
- c.style.display='block';c.style.left='0px';c.style.top='0px';
+ /* City canvas must composite above the game shell (fixed, opaque gradient)
+    and below HUD: inline !important so no stylesheet/cleaner can bury it.
+    Screenshot 22:45: HUD/minimap visible, city canvas black under shell. */
+ if(c.parentElement!==document.body)document.body.appendChild(c);
+ c.style.setProperty('position','fixed','important');
+ c.style.setProperty('left','0px','important');c.style.setProperty('top','0px','important');
+ c.style.setProperty('z-index','1900','important');
+ c.style.setProperty('display','block','important');
+ c.style.setProperty('opacity','1','important');
+ c.style.setProperty('visibility','visible','important');
+ c.style.setProperty('pointer-events','none','important');
  c.style.width=r.width+'px';c.style.height=r.height+'px';
  var dpr=Math.min(2,window.devicePixelRatio||1);
  if(c.width!==Math.round(r.width*dpr)){c.width=r.width*dpr;c.height=r.height*dpr;}
  var p=window.__etrPos||{x:.5,y:.58,inside:null};
+ if(!isFinite(p.x))p={x:.5,y:isFinite(p.y)?p.y:.58,inside:p.inside||null};
+ if(!isFinite(p.y))p={x:p.x,y:.58,inside:p.inside||null};
+ if(!isFinite(cam.x)||!isFinite(cam.y)){cam.x=WW/2;cam.y=WH/2;}
  var scale=Math.max(r.width/WW,r.height/WH)*1.12; /* low zoom: see town/interior around player, no black void */
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
@@ -6129,9 +6143,16 @@ function draw(t){
  ctx.fillStyle='#2a2338';ctx.fillRect(0,0,r.width,r.height);
  ctx.save();ctx.scale(scale,scale);ctx.translate(-(cam.x-vw/2),-(cam.y-vh/2));
  var playerEnt={y:ty2,fn:drawAvatar};
- if(p.inside==='region')drawRegion(t,playerEnt);
- else if(p.inside)drawInside(p.inside,t,playerEnt);
- else drawCity(t,playerEnt);
+ try{
+  if(p.inside==='region')drawRegion(t,playerEnt);
+  else if(p.inside)drawInside(p.inside,t,playerEnt);
+  else drawCity(t,playerEnt);
+ }catch(err){
+  /* never a black screen: painted ground + avatar even if a prop throws */
+  ctx.fillStyle='#38304a';ctx.fillRect(0,0,WW,WH);
+  ctx.fillStyle='rgba(96,82,86,.9)';ctx.fillRect(WW/2-70,0,140,WH);ctx.fillRect(0,WH*.55-58,WW,116);
+  try{drawAvatar();}catch(e2){}
+ }
  /* avatar full-body: faces movement direction, walk bob scales with speed,
     idle breathing when still, footstep dust while walking */
  function drawAvatar(){
@@ -6308,7 +6329,15 @@ function draw(t){
  var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
  if(!v||!p){fx.style.display='none';return;}
  var r={left:0,top:0,width:window.innerWidth,height:window.innerHeight},dpr=Math.min(2,window.devicePixelRatio||1);
- fx.style.display='block';fx.style.left='0px';fx.style.top='0px';fx.style.width=r.width+'px';fx.style.height=r.height+'px';
+ if(fx.parentElement!==document.body)document.body.appendChild(fx);
+ fx.style.setProperty('position','fixed','important');
+ fx.style.setProperty('left','0px','important');fx.style.setProperty('top','0px','important');
+ fx.style.setProperty('z-index','1950','important');
+ fx.style.setProperty('display','block','important');
+ fx.style.setProperty('opacity','1','important');
+ fx.style.setProperty('visibility','visible','important');
+ fx.style.setProperty('pointer-events','none','important');
+ fx.style.width=r.width+'px';fx.style.height=r.height+'px';
  if(fx.width!==Math.round(r.width*dpr)){fx.width=r.width*dpr;fx.height=r.height*dpr;}
  var g=fx.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);
  var cx=r.width/2,cy=r.height*.56;
