@@ -5764,3 +5764,154 @@ item('🌿 وضعیت باغ لیورا',function(){show('🌿 گیاه '+prog.h
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3935 panel visibility fix: older live panels/toasts were positioned off-screen */
+(function(){
+function fix(){
+  [].slice.call(document.querySelectorAll('div')).forEach(function(d){
+    if(d.style.position!=='fixed')return;
+    var top=parseInt(d.style.top,10),bottom=parseInt(d.style.bottom,10);
+    if(top>900){d.style.top='124px';d.style.maxHeight='62vh';d.style.overflow='auto';}
+    if(bottom>500){d.style.bottom='150px';}
+  });
+}
+fix();setTimeout(fix,900);setTimeout(fix,2500);
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🛡 دروازه شمالی و نگهبانان آردن';
+toggle.style.cssText='position:fixed;left:10px;top:3148px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🛡 ارتقای نگهبانان دروازه شمالی تا سطح ۱۰ · قدرت +۲ هر سطح',function(){
+ prog.gateGuardLevel=prog.gateGuardLevel||1;
+ if(prog.gateGuardLevel>=10){show('🛡 نگهبانان دروازه به سطح ۱۰ رسیده‌اند.');return;}
+ var cost=120*prog.gateGuardLevel;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.gateGuardLevel+=1;prog.power+=2;save();
+ show('🛡 نگهبانان دروازه سطح '+prog.gateGuardLevel+' شدند! قدرت +۲');
+});
+var WAVES=[['🌲 دفاع از دروازه · موج گرگ‌های خاکستر · قدرت ۲۵',25,180,90],['💀 دفاع از دروازه · موج مردگان جنگل سوخته · قدرت ۶۰',60,420,210],['🧙 دفاع از دروازه · موج جادوگران مرده · قدرت ۱۱۰',110,900,450]];
+WAVES.forEach(function(w,i){item(w[0],function(){
+ prog.gateDefenseDone=prog.gateDefenseDone||{};var key=today()+':'+i;
+ if(prog.gateDefenseDone[key]){show('🛡 این موج امروز دفع شده.');return;}
+ if(prog.power<w[1]){show('قدرت '+w[1]+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.gateDefenseDone[key]=true;prog.gold+=w[2];prog.xp+=w[3];prog.gateDefenses=(prog.gateDefenses||0)+1;save();
+ show('🛡 دروازه شمالی حفظ شد!<br>+'+w[2]+' طلا و +'+w[3]+' تجربه');
+});});
+item('🔨 تعمیر دروازه شمالی · ۵ مواد · +۱۵۰ طلا و قدرت +۱',function(){
+ if(prog.materials<5){show('۵ مواد لازم است؛ مواد تو '+prog.materials);return;}
+ prog.materials-=5;prog.gold+=150;prog.power+=1;prog.gateRepairs=(prog.gateRepairs||0)+1;save();
+ show('🔨 دروازه شمالی تعمیر شد! +۱۵۰ طلا و قدرت +۱');
+});
+item('🛡 وضعیت دروازه شمالی آردن',function(){show('🛡 سطح نگهبانان '+(prog.gateGuardLevel||1)+'<br>دفاع‌های موفق '+(prog.gateDefenses||0)+'<br>تعمیرها '+(prog.gateRepairs||0)+'<br>قدرت تو '+prog.power);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⛲ فواره مرکزی شهر خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:3200px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('⛲ ارتقای فواره مرکزی تا پله ۱۰ · قدرت +۱ و جان بیشتر',function(){
+ prog.fountainTier=prog.fountainTier||1;
+ if(prog.fountainTier>=10){show('⛲ فواره مرکزی به پله ۱۰ رسیده.');return;}
+ var cost=100*prog.fountainTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.fountainTier+=1;prog.power+=1;prog.hp=243+prog.fountainTier*10;save();
+ show('⛲ فواره مرکزی پله '+prog.fountainTier+' شد! جان '+prog.hp);
+});
+item('✨ برکت روزانه فواره مرکزی · جان کامل و تجربه',function(){
+ prog.fountainBlessed=prog.fountainBlessed||{};var day=today();
+ if(prog.fountainBlessed[day]){show('✨ برکت امروز فواره گرفته شده.');return;}
+ var tier=prog.fountainTier||1;
+ prog.fountainBlessed[day]=true;prog.hp=243+tier*10;prog.xp+=20*tier;save();
+ show('✨ برکت فواره! جان '+prog.hp+' و +'+(20*tier)+' تجربه');
+});
+item('🧴 پر کردن بطری آب فواره · ۲۰ طلا · معجون +۱',function(){
+ if(prog.gold<20){show('۲۰ طلا لازم است.');return;}
+ prog.gold-=20;prog.potions+=1;prog.fountainBottles=(prog.fountainBottles||0)+1;save();
+ show('🧴 بطری آب فواره پر شد! معجون '+prog.potions);
+});
+item('⛲ وضعیت فواره مرکزی شهر خاکستر',function(){show('⛲ پله فواره '+(prog.fountainTier||1)+'<br>جان '+prog.hp+'<br>معجون '+prog.potions+'<br>بطری‌های پرشده '+(prog.fountainBottles||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🗼 برج دیده‌بانی شهر خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:3252px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🗼 ارتقای برج دیده‌بانی شهر تا سطح ۱۰ · قدرت +۲ هر سطح',function(){
+ prog.watchtowerLevel=prog.watchtowerLevel||1;
+ if(prog.watchtowerLevel>=10){show('🗼 برج دیده‌بانی به سطح ۱۰ رسیده.');return;}
+ var cost=140*prog.watchtowerLevel;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.watchtowerLevel+=1;prog.power+=2;save();
+ show('🗼 برج دیده‌بانی سطح '+prog.watchtowerLevel+' شد! قدرت +۲');
+});
+var SCOUTS=[['🔭 دیده‌بانی جنگل سوخته · سطح ۱ · مواد و طلا',1,3,80],['🔭 دیده‌بانی آبادی‌ها · سطح ۱۱ · مواد و طلا',11,6,200],['🔭 دیده‌بانی قلعه تاریک · سطح ۵۱ · مواد و طلا',51,12,600]];
+SCOUTS.forEach(function(s,i){item(s[0],function(){
+ prog.scoutDone=prog.scoutDone||{};var key=today()+':'+i;
+ if(prog.scoutDone[key]){show('🔭 این دیده‌بانی امروز انجام شده.');return;}
+ if(prog.level<s[1]){show('سطح '+s[1]+' لازم است؛ سطح تو '+prog.level);return;}
+ prog.scoutDone[key]=true;prog.materials+=s[2];prog.gold+=s[3];prog.scouts=(prog.scouts||0)+1;
+ var gem='';if(prog.scouts%5===0){prog.gems+=1;gem='<br>💎 یک جواهر در افق دیده شد!';}
+ save();show('🔭 دیده‌بانی انجام شد!<br>+'+s[2]+' مواد و +'+s[3]+' طلا'+gem);
+});});
+item('🗼 وضعیت برج دیده‌بانی',function(){show('🗼 سطح برج '+(prog.watchtowerLevel||1)+'<br>دیده‌بانی‌ها '+(prog.scouts||0)+'<br>مواد '+prog.materials+'<br>جواهر '+prog.gems);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
