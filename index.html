@@ -3773,3 +3773,64 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V3521={bounties:function(){return prog.bountiesDone||0;},races:function(){return prog.races||0;},contracts:function(){return prog.contractsDone||0;}};
 })();
 </script>
+
+<script>
+/* V3612 clean menu hub + V3613 world travel + V3614 quest tracker HUD */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1060;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6000);}
+/* V3612: collect scattered left toggle buttons into one clean hub */
+var hub=document.createElement('button');hub.textContent='☰ منوی بازی';
+hub.style.cssText='position:fixed;left:10px;top:70px;z-index:1055;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid #c9a45c;background:rgba(24,18,38,.96);color:#ffe9a8;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(hub);
+var hubPanel=document.createElement('div');
+hubPanel.style.cssText='position:fixed;left:10px;top:124px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:78vw';
+document.body.appendChild(hubPanel);
+setTimeout(function(){
+ var scattered=[].slice.call(document.querySelectorAll('button')).filter(function(b){
+   return b!==hub&&b.style.position==='fixed'&&b.style.left==='10px'&&b.textContent.trim().length>1;});
+ scattered.forEach(function(b){
+   var item=document.createElement('button');item.textContent=b.textContent;
+   item.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+   item.onclick=function(){hubPanel.style.display='none';b.click();};
+   hubPanel.appendChild(item);b.style.display='none';});
+ window.ETRANOM_V3612={hubItems:function(){return hubPanel.children.length;}};
+},800);
+hub.onclick=function(){hubPanel.style.display=hubPanel.style.display==='none'?'flex':'none';};
+/* V3613: world travel, 10 regions, level gate, cap 100 */
+var regions=[['جنگل سوخته',1],['کوهستان برفی',11],['بیابان شن‌خفته',21],['باتلاق تاریک',31],['سرزمین نفرین‌شده',41],['سرزمین باستانی',51],['جنگل ژرف',61],['آتشفشان',71],['سرزمین یخی',81],['قلعه تاریک نهایی',91]];
+var travelBtn=document.createElement('button');travelBtn.textContent='🗺 سفر به منطقه‌ها';
+travelBtn.style.cssText='position:fixed;left:10px;top:124px;z-index:1054;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8d7048;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(travelBtn);
+var travelPanel=document.createElement('div');
+travelPanel.style.cssText='position:fixed;left:10px;top:176px;z-index:1054;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:58vh;overflow:auto';
+document.body.appendChild(travelPanel);
+regions.forEach(function(r,i){
+ var b=document.createElement('button');
+ b.textContent=(i+1)+'. '+r[0]+' · سطح '+r[1]+' تا '+(r[1]+9);
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=function(){
+   if((prog.level||1)<r[1]){show('🔒 '+r[0]+' از سطح '+r[1]+' باز می‌شود؛ سطح تو '+(prog.level||1)+' است.');return;}
+   prog.region=i+1;prog.regionName=r[0];save();travelPanel.style.display='none';
+   show('🗺 به <b>'+r[0]+'</b> سفر کردی · محدوده سطح '+r[1]+' تا '+(r[1]+9)+'<br>۶ محدوده · ۵ هیولا و مینی‌باس در هر محدوده');};
+ travelPanel.appendChild(b);});
+travelBtn.onclick=function(){travelPanel.style.display=travelPanel.style.display==='none'?'flex':'none';};
+/* V3614: quest tracker HUD, always visible objective */
+var hud=document.createElement('div');
+hud.style.cssText='position:fixed;right:10px;top:170px;z-index:1053;max-width:62vw;background:rgba(18,12,32,.9);border:1px solid #8d7048;border-radius:12px;color:#ffe9a8;padding:8px 12px;font-family:Tahoma,sans-serif;font-size:13px;line-height:1.8;text-align:right';
+document.body.appendChild(hud);
+function objective(){
+ if((prog.wins||0)<3)return '🎯 هدف: ۳ نبرد در جنگل سوخته ('+(prog.wins||0)+'/۳)';
+ if((prog.bountiesDone||0)<1)return '🎯 هدف: یک شکار جایزه‌دار انجام بده';
+ if((prog.contractsDone||0)<1)return '🎯 هدف: یک قرارداد NPC تمام کن';
+ if((prog.level||1)<11)return '🎯 هدف: به سطح ۱۱ برس تا کوهستان برفی باز شود';
+ return '🎯 هدف: به منطقه بعدی سفر کن و باسش را بزن';}
+function drawHud(){hud.innerHTML='📍 '+(prog.regionName||'شهر خاکستر')+'<br>'+objective();}
+drawHud();setInterval(drawHud,2000);
+window.ETRANOM_V3613={region:function(){return prog.region||1;},objective:objective};
+})();
+</script>
