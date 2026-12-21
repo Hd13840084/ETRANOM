@@ -208,7 +208,7 @@ assert.doesNotMatch(js, /drop-shadow\(0 10px/);
 // actually visible; avatar large, bright-rimmed full body, never shadow-only.
 assert.match(js, /mainMap:img\('\.\/assets\/redesign\/designed\/ash-city-designed\.webp','high'\)/);
 assert.doesNotMatch(js, /mainPlates=/);
-assert.match(js, /r\.width\/\(inRoom\?2200:2750\)/);
+assert.match(js, /r\.width\/\(inRoom\?1900:2350\)/);
 assert.match(js, /function spriteRim\(im\)/);
 assert.match(js, /bright body-shaped rim behind the real sprite/);
 assert.match(js, /person\(A\.avatar,ax,ay\+bob,ah/);
@@ -369,11 +369,11 @@ console.log('plate-true city ok');
 assert.match(js, /one press, one transition/);
 assert.match(js, /slide: keep tangential/);
 assert.match(js, /REGION_ZONES/);
-assert.match(js, /ah=inRoom\?340:360/);
+assert.match(js, /ah=inRoom\?400:430/);
 
 // Eron video-simple: clear centre, one golden pill, no extra HUD layers.
 assert.match(css,/#etr-rpg-fx,#etr-rpg-minimap/);
-assert.match(js,/video-simple: see the city, small readable player/);
+assert.match(js,/video-readable: closer camera, small readable player/);
 assert.match(js,/video-simple interior: one furnished room image/);
 assert.match(js,/sign only near its building/);
 assert.ok(html.includes('live-overlays.js?v=video2'));
