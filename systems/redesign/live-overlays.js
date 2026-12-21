@@ -6248,6 +6248,43 @@ function drawCity(t,playerEnt){
  for(var w=0;w<3;w++){ctx.beginPath();ctx.ellipse(fx,fy-24,100+w*92+Math.sin(t/420+w)*15,54+w*50,0,0,7);ctx.stroke();}
  ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(fx,fy-176+Math.sin(t/500)*12,50,0,7);ctx.fill();
  }else{ctx.fillStyle='rgba(255,220,170,.05)';ctx.fillRect(0,0,WW,WH);}
+ /* Raised isometric avenues over the plate: 2:1 diamond paving with a
+    lit top edge and shaded side edge, so roads read as built stone
+    streets at real scale (not flat paint), north gate to settlements
+    and market to guild. View-culled diamonds keep mobile light. */
+ (function(){
+  function avenue(x0,y0,x1,y1,half){
+   var dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,px=-uy,py=ux;
+   ctx.fillStyle='rgba(38,30,52,.55)';
+   ctx.beginPath();
+   ctx.moveTo(x0+px*half,y0+py*half+26);ctx.lineTo(x1+px*half,y1+py*half+26);
+   ctx.lineTo(x1-px*half,y1-py*half+26);ctx.lineTo(x0-px*half,y0-py*half+26);
+   ctx.closePath();ctx.fill();
+   ctx.fillStyle='rgba(112,96,118,.34)';
+   ctx.beginPath();
+   ctx.moveTo(x0+px*half,y0+py*half);ctx.lineTo(x1+px*half,y1+py*half);
+   ctx.lineTo(x1-px*half,y1-py*half);ctx.lineTo(x0-px*half,y0-py*half);
+   ctx.closePath();ctx.fill();
+   ctx.strokeStyle='rgba(255,235,200,.20)';ctx.lineWidth=4;
+   for(var s=0;s<len;s+=300){
+    var cx=x0+ux*s,cy=y0+uy*s;
+    if(!inView(cx,cy))continue;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy-half*.52);ctx.lineTo(cx+half*.92,cy);
+    ctx.lineTo(cx,cy+half*.52);ctx.lineTo(cx-half*.92,cy);
+    ctx.closePath();ctx.stroke();}
+   ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=10;
+   ctx.beginPath();ctx.moveTo(x0+px*half,y0+py*half);ctx.lineTo(x1+px*half,y1+py*half);ctx.stroke();
+   ctx.strokeStyle='rgba(24,16,38,.65)';
+   ctx.beginPath();ctx.moveTo(x0-px*half,y0-py*half+26);ctx.lineTo(x1-px*half,y1-py*half+26);ctx.stroke();
+  }
+  avenue(WW/2,0,WW/2,WH,300);
+  avenue(0,WH*.55,WW,WH*.55,270);
+  ctx.strokeStyle='rgba(212,175,55,.6)';ctx.lineWidth=12;
+  ctx.beginPath();ctx.ellipse(WW/2,WH*.55,980,610,0,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba(255,235,200,.18)';ctx.lineWidth=4;
+  ctx.beginPath();ctx.ellipse(WW/2,WH*.55,820,505,0,0,7);ctx.stroke();
+ })();
  if(!ok(A.districts))groundDetail(t,false);
  var ents=[];
  function ent(y,fn){ents.push({y:y,fn:fn});}
