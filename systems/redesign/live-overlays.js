@@ -7347,6 +7347,9 @@ var A={
  dungeon:img('./assets/redesign/region-one/dungeon-entrance.webp'),
  tower:img('./assets/redesign/region-one/ancient-tower-entrance.webp'),
  boss:img('./assets/redesign/region-one/boss-encounter.webp'),
+ grainfield:img('./assets/redesign/settlements/grainfield-overview.webp','high'),
+ rootwood:img('./assets/redesign/settlements/rootwood-overview.webp','high'),
+ ironhollow:img('./assets/redesign/settlements/ironhollow-overview.webp','high'),
  avatar:img('./assets/redesign/sprites/gunner_2.webp','high')
 };
 var interiors={smith:'blacksmith-interior-bram',inn:'inn-interior-ella',alchemy:'alchemy-interior-liora'};
@@ -7511,7 +7514,7 @@ function spriteBright(im){if(im._bright)return im._bright;var cv=document.create
  g.drawImage(im,0,0);
  /* warm light wash clipped to the body alpha: face/armour readable even
     where canvas filter is ignored, never a dark silhouette */
- g.globalCompositeOperation='source-atop';g.globalAlpha=.34;
+ g.globalCompositeOperation='source-atop';g.globalAlpha=.12;
  var lg=g.createLinearGradient(0,0,0,cv.height);
  lg.addColorStop(0,'#fff3d6');lg.addColorStop(.55,'#ffd9a0');lg.addColorStop(1,'#c084fc');
  g.fillStyle=lg;g.fillRect(0,0,cv.width,cv.height);
@@ -7534,9 +7537,9 @@ function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
   /* Readability first (isometric RPG pattern): warm body-shaped outline
      on four sides + pre-brightened sprite, so dark armour never reads
      as a shadow on the dark isometric map. */
-  var halo=ctx.createRadialGradient(0,-ph*.52,ph*.08,0,-ph*.52,ph*.62);halo.addColorStop(0,'rgba(255,220,150,.34)');halo.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(0,-ph*.52,pw*.78,ph*.58,0,0,7);ctx.fill();
+  var halo=ctx.createRadialGradient(0,-ph*.52,ph*.08,0,-ph*.52,ph*.62);halo.addColorStop(0,'rgba(255,220,150,.14)');halo.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(0,-ph*.52,pw*.78,ph*.58,0,0,7);ctx.fill();
   var rim=spriteRim(im),ro=Math.max(10,ph*.030);
-  ctx.globalAlpha=.95;
+  ctx.globalAlpha=.45;
   [[-ro,0],[ro,0],[0,-ro],[0,ro]].forEach(function(o){
    ctx.drawImage(rim,-pw/2+o[0],-ph+o[1],pw,ph);});
   ctx.globalAlpha=1;try{ctx.filter='brightness(1.10) saturate(1.08)';}catch(e){}
@@ -7866,14 +7869,14 @@ function drawSettlement(name,t,playerEnt){
    b:[[.20,.40,'معدن کاوه'],[.80,.40,'ذوب روها'],[.20,.72,'گاری‌سازی'],[.80,.72,'تالار معدنچیان'],[.50,.30,'سنگ‌تراشی بوران']],
    n:[['کاوه','monk_3',.24,.48],['روها','shaman_3',.76,.48],['بوران','paladin_4',.54,.40]]}
  }[name]||{fa:name,tint:'#2e2a3a',q:[],b:[],n:[]};
- isoGround(name,t); /* true isometric tiles for the settlement quarters */
+ var _settleReady=ok(A[name]);if(_settleReady){ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}ctx.drawImage(A[name],0,0,WW,WH);}else isoGround(name,t); /* REAL IMAGE settlement overview replaces painted ground */
  /* Partitioned settlement quarters at real scale: three named districts
     across the big world, each with its own ground tint, gold dashed
     border, 2:1 isometric diamond paving and a name plate. Buildings
     and NPCs below draw Y-sorted above; quarters are entered only by
     walking, no travel button. */
  var QTINT=['rgba(95,158,106,.26)','rgba(124,58,237,.24)','rgba(212,175,55,.22)'];
- meta.q.forEach(function(q,qi){
+ if(!_settleReady)meta.q.forEach(function(q,qi){
   var qx=qi*WW/3,qw=WW/3;
   if(!inView(qx+qw/2,WH/2))return;
   ctx.fillStyle=QTINT[qi%3];ctx.fillRect(qx,0,qw,WH);
@@ -7924,7 +7927,7 @@ function drawCity(t,playerEnt){
     smithy stands NE and the inn NW, matching walk-in zones and NPC
     posts. Iso tile ground is only the loading fallback until the plate
     arrives; no duplicate painted buildings are drawn over the real map. */
- var mainMapReady=false; /* LIVE FIX: real iso tile ground+fountain+named buildings always drawn; flat overview plate removed (purple void/no fountain/invisible avatar) */
+ var mainMapReady=ok(A.mainMap); /* REAL IMAGE: detailed isometric Ash City plate (ground+fountain+buildings) replaces painted tiles/buildings; painted isoGround only while loading */
  if(mainMapReady){
   ctx.fillStyle='#241d33';ctx.fillRect(0,0,WW,WH);
   try{ctx.filter='brightness(1.14) saturate(1.10) contrast(1.04)';}catch(e){}
@@ -7932,7 +7935,7 @@ function drawCity(t,playerEnt){
   var _ir=A.mainMap.naturalWidth/A.mainMap.naturalHeight,_wr=WW/WH,_dw,_dh;
   if(_ir>_wr){_dh=WH;_dw=WH*_ir;}else{_dw=WW;_dh=WW/_ir;}
   ctx.save();ctx.translate(WW,0);ctx.scale(-1,1); /* mirror: smithy NE, inn NW, gate/fountain centre */
-  ctx.drawImage(A.mainMap,(WW-_dw)/2,(WH-_dh)/2,_dw,_dh);ctx.restore();
+  ctx.drawImage(A.mainMap,0,0,WW,WH);ctx.restore();
   try{ctx.filter='none';}catch(e){}
  }else isoGround('city',t);
  /* stone roads: north-south + east-west + plaza (fallback; plate has its own) */
@@ -8062,7 +8065,7 @@ function drawCity(t,playerEnt){
 }
 function drawRegion(t,playerEnt){
  /* painted burnt-forest ground first: never black while art loads */
- isoGround('region',t); /* true isometric tiles: six zones, river, east road */
+ if(ok(A.region)){ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}var _rw=A.region.naturalWidth,_rh=A.region.naturalHeight;ctx.drawImage(A.region,_rw*.035,_rh*.035,_rw*.93,_rh*.93,0,0,WW,WH);}else isoGround('region',t); /* REAL IMAGE six-zone plate replaces painted ground */
  /* Region 1 partitioned like real RPG zones: six eastward zones, each its
     own ground tint over the photo plate, diamond paving, boundary arch
     pillars and a name/level plate; walk east through the arches. */
