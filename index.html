@@ -6469,6 +6469,182 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 </script>
 
 <script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🗝 کلید برج و سیاه‌چال منطقه‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:3800px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+
+item('🗝 گرفتن کلید برج از باس‌کشی و پیروزی',function(){
+ prog.towerKeys=prog.towerKeys||0;prog.keysClaimed=prog.keysClaimed||0;
+ var earned=prog.bossKills+Math.floor(prog.wins/10);
+ if(prog.keysClaimed>=earned){show('کلید تازه‌ای نداری؛ باس بکش یا ۱۰ پیروزی بگیر.<br>کلیدها: '+prog.towerKeys);return;}
+ prog.keysClaimed++;prog.towerKeys++;save();
+ show('🗝 کلید برج گرفتی<br>کلیدها: '+prog.towerKeys);
+});
+item('🏰 بالا رفتن برج باستانی (۲۰ طبقه)',function(){
+ prog.towerFloor=prog.towerFloor||0;prog.towerKeys=prog.towerKeys||0;
+ if(prog.towerFloor>=20){show('برج باستانی کامل شده؛ فرمانروای برجی!');return;}
+ if(prog.towerFloor%4===0){if(prog.towerKeys<1){show('برای ورود به بخش بعدی برج کلید لازم است.');return;}prog.towerKeys--;}
+ var need=20+prog.towerFloor*15;
+ if(prog.power<need){show('قدرت '+need+' برای طبقه '+(prog.towerFloor+1)+' لازم است؛ قدرت تو '+prog.power);prog.towerKeys+= (prog.towerFloor%4===0?1:0);return;}
+ prog.towerFloor++;var boss=prog.towerFloor%4===0;
+ var gold=30+prog.towerFloor*10+(boss?150:0),xp=20+prog.towerFloor*8;
+ prog.gold+=gold;prog.xp+=xp;if(boss)prog.power+=2;save();
+ show('🏰 طبقه '+prog.towerFloor+' از ۲۰'+(boss?' · باس طبقه شکست خورد! قدرت +۲':'')+'<br>+'+gold+' طلا و +'+xp+' تجربه');
+});
+for(var r=1;r<=10;r++)(function(region){
+ item('🌑 سیاه‌چال منطقه '+region+' · ۶ موج · سطح '+((region-1)*10+1)+'+',function(){
+  var needLevel=(region-1)*10+1;
+  if(prog.level<needLevel){show('سطح '+needLevel+' لازم است؛ سطح تو '+prog.level);return;}
+  prog.dungeonWaves=prog.dungeonWaves||{};
+  var wave=(prog.dungeonWaves[region]||0)%6+1;
+  var need=15+(region-1)*40+wave*10;
+  if(prog.power<need){show('موج '+wave+' سیاه‌چال منطقه '+region+' قدرت '+need+' می‌خواهد؛ قدرت تو '+prog.power);return;}
+  prog.dungeonWaves[region]=wave;
+  var gold=25*region+wave*10,xp=15*region+wave*6,mat=wave===6?3:1;
+  prog.gold+=gold;prog.xp+=xp;prog.materials+=mat;
+  if(wave===6){prog.bossKills++;prog.towerKeys=(prog.towerKeys||0)+1;}
+  save();
+  show('🌑 موج '+wave+' از ۶ سیاه‌چال منطقه '+region+' تمام شد'+(wave===6?'<br>باس سیاه‌چال شکست خورد! کلید برج +۱':'')+'<br>+'+gold+' طلا، +'+xp+' تجربه، +'+mat+' مواد');
+ });
+})(r);
+item('🗝 وضعیت برج و سیاه‌چال',function(){show('طبقه برج '+(prog.towerFloor||0)+' از ۲۰ · کلیدها '+(prog.towerKeys||0)+'<br>باس‌کشی '+prog.bossKills+' · پیروزی '+prog.wins);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🎒 کوله و انبار شهر خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:3860px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+
+function carried(){return prog.materials+prog.herbs+prog.ore+prog.potions;}
+function capacity(){return 50+(prog.backpackTier||0)*25;}
+item('🎒 وضعیت کوله و انبار',function(){
+ prog.storage=prog.storage||{materials:0,herbs:0,ore:0};
+ show('کوله: '+carried()+' از '+capacity()+'<br>مواد '+prog.materials+' · گیاه '+prog.herbs+' · سنگ '+prog.ore+' · معجون '+prog.potions+'<br>انبار: مواد '+prog.storage.materials+' · گیاه '+prog.storage.herbs+' · سنگ '+prog.storage.ore);
+});
+item('⬆ ارتقای کوله (+۲۵ خانه)',function(){
+ prog.backpackTier=prog.backpackTier||0;
+ if(prog.backpackTier>=6){show('کوله در بیشترین اندازه است: '+capacity()+' خانه');return;}
+ var cost=200+prog.backpackTier*200;
+ if(prog.gold<cost){show(cost+' طلا برای ارتقای کوله لازم است.');return;}
+ prog.gold-=cost;prog.backpackTier++;save();
+ show('🎒 کوله بزرگ‌تر شد: '+capacity()+' خانه');
+});
+[['materials','مواد'],['herbs','گیاه'],['ore','سنگ معدن']].forEach(function(f){
+ item('📦 گذاشتن ۱۰ '+f[1]+' در انبار شهر',function(){
+  prog.storage=prog.storage||{materials:0,herbs:0,ore:0};
+  var move=Math.min(10,prog[f[0]]);
+  if(move<=0){show(f[1]+' برای انبار نداری.');return;}
+  prog[f[0]]-=move;prog.storage[f[0]]+=move;save();
+  show('📦 '+move+' '+f[1]+' در انبار شهر گذاشته شد<br>کوله: '+carried()+' از '+capacity());
+ });
+ item('🎒 برداشتن ۱۰ '+f[1]+' از انبار شهر',function(){
+  prog.storage=prog.storage||{materials:0,herbs:0,ore:0};
+  var room=capacity()-carried();
+  var move=Math.min(10,prog.storage[f[0]],Math.max(0,room));
+  if(move<=0){show(room<=0?'کوله پر است؛ اول ارتقا بده یا بفروش.':'در انبار '+f[1]+' نداری.');return;}
+  prog.storage[f[0]]-=move;prog[f[0]]+=move;save();
+  show('🎒 '+move+' '+f[1]+' از انبار برداشته شد<br>کوله: '+carried()+' از '+capacity());
+ });
+});
+item('💰 فروش اضافه کوله (هر قلم ۵ طلا)',function(){
+ var over=carried()-capacity();
+ if(over<=0){show('کوله اضافه ندارد: '+carried()+' از '+capacity());return;}
+ var left=over,sold=0;
+ ['materials','herbs','ore'].forEach(function(f){var take=Math.min(left,prog[f]);prog[f]-=take;left-=take;sold+=take;});
+ prog.gold+=sold*5;save();
+ show('💰 '+sold+' قلم اضافه فروخته شد<br>+'+(sold*5)+' طلا');
+});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='📖 راهنمای ماجراجو و هدف بعدی';
+toggle.style.cssText='position:fixed;left:10px;top:3920px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+
+var STEPS=[
+ ['first_win','نخستین پیروزی در نبرد',function(){return prog.wins>=1;},50,30],
+ ['visit_districts','بازدید از ۳ بخش شهر خاکستر',function(){return (prog.districtVisits||0)>=3;},80,40],
+ ['travel','سفر به یک آبادی یا منطقه',function(){return (prog.travels||0)>=1;},80,40],
+ ['ten_wins','۱۰ پیروزی در نبرد',function(){return prog.wins>=10;},200,100],
+ ['boss','شکست یک باس یا مینی‌باس',function(){return prog.bossKills>=1;},300,150],
+ ['level11','رسیدن به سطح ۱۱ و منطقه ۲',function(){return prog.level>=11;},400,200],
+ ['tower4','رسیدن به طبقه ۴ برج باستانی',function(){return (prog.towerFloor||0)>=4;},500,250],
+ ['level50','رسیدن به سطح ۵۰',function(){return prog.level>=50;},1500,800],
+ ['level100','رسیدن به سطح ۱۰۰، سقف جهان',function(){return prog.level>=100;},5000,2000]
+];
+function nextStep(){prog.guideClaimed=prog.guideClaimed||{};for(var i=0;i<STEPS.length;i++)if(!prog.guideClaimed[STEPS[i][0]])return STEPS[i];return null;}
+item('🎯 هدف بعدی من چیست؟',function(){
+ var s=nextStep();
+ if(!s){show('👑 همه هدف‌های راهنما کامل شده؛ فرمانروای خاکستری!');return;}
+ show('🎯 هدف بعدی: '+s[1]+'<br>جایزه: '+s[3]+' طلا و '+s[4]+' تجربه'+(s[2]()?'<br>انجام شده؛ جایزه را بگیر!':'<br>هنوز انجام نشده.'));
+});
+item('🏅 گرفتن جایزه هدف انجام‌شده',function(){
+ var s=nextStep();
+ if(!s){show('👑 همه هدف‌های راهنما کامل شده است.');return;}
+ if(!s[2]()){show('هدف «'+s[1]+'» هنوز انجام نشده.');return;}
+ prog.guideClaimed[s[0]]=true;prog.gold+=s[3];prog.xp+=s[4];save();
+ var n=nextStep();
+ show('🏅 «'+s[1]+'» کامل شد<br>+'+s[3]+' طلا و +'+s[4]+' تجربه'+(n?'<br>هدف بعدی: '+n[1]:'<br>👑 همه هدف‌ها کامل شد!'));
+});
+item('📖 وضعیت راهنمای ماجراجو',function(){
+ prog.guideClaimed=prog.guideClaimed||{};
+ var done=STEPS.filter(function(s){return prog.guideClaimed[s[0]];}).length;
+ show('هدف‌های کامل: '+done+' از '+STEPS.length+'<br>سطح '+prog.level+' از ۱۰۰ · پیروزی '+prog.wins+' · باس‌کشی '+prog.bossKills);
+});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
 /* V4043 button dock fix: live-panel toggle buttons were fixed off-screen (top>3000px); collect them into one clean scrollable dock, one panel open at a time */
 (function(){
 var dock=document.createElement('div');dock.id='etranom-button-dock';
