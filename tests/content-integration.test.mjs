@@ -16,4 +16,7 @@ assert.ok(monsters.every(m=>m.hp>0&&m.level>=1&&m.level<=100&&m.skills.length&&m
 assert.ok(towers.every(t=>t.floors===20&&t.bossFloors.join()=== '4,8,12,16,20'));
 const live=fs.readFileSync('systems/redesign/live-overlays.js','utf8');
 assert.ok(live.includes('content-complete/summary.json'),'summary wired into existing bag sheet');
+assert.ok(live.includes('content-complete/npcs-quests.json'),'next quest wired into existing bag sheet');
+assert.ok(live.includes('etr-next-quest'),'next quest element present');
+for(let r=1;r<=10;r++)assert.equal(quests.filter(q=>q.region===r).length,12,'quests region '+r);
 console.log('content-integration ok',summary);
