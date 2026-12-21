@@ -4222,3 +4222,65 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V3636={spec:function(){return prog.specId||null;},skills:function(){return prog.skillsLearned||0;}};
 })();
 </script>
+
+<script>
+/* V3645-V3653 settlements travel/services + 10 professions */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.materials=prog.materials||{};prog.professions=prog.professions||{};
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:290px;transform:translateX(-50%);z-index:1062;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏘 آبادی‌ها و حرفه‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:286px;z-index:1054;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:338px;z-index:1054;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:48vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+// V3645-3647 three settlements real services
+[['grainfield','🌾 آبادی کشتزار · امید و طلا و وارو و وسا · نان تازه ۳۰ طلا (+۸۰ جان)',30,function(){prog.hp=Math.min(prog.maxHp||243,(prog.hp||243)+80);return 'جان: '+prog.hp;}],
+ ['rootwood','🌲 آبادی ریشه‌چوب · داران و نیما و سورین · چوب ریشه ۴۰ طلا (+۳ چوب)',40,function(){prog.materials['چوب ریشه']=(prog.materials['چوب ریشه']||0)+3;return 'چوب ریشه: '+prog.materials['چوب ریشه'];}],
+ ['ironhollow','⛏ آبادی سنگ‌آهن · کاوه و روها و بوران · سنگ آهن ۵۰ طلا (+۳ سنگ، قدرت +۱)',50,function(){prog.materials['سنگ آهن']=(prog.materials['سنگ آهن']||0)+3;prog.power=(prog.power||0)+1;return 'سنگ آهن: '+prog.materials['سنگ آهن']+' · قدرت: '+prog.power;}]
+].forEach(function(s){item(s[1],function(){
+ if(prog.gold<s[2]){show('💰 طلا کم است: '+prog.gold+'/'+s[2]);return;}
+ prog.gold-=s[2];prog.settlement=s[0];prog.settlementVisits=(prog.settlementVisits||0)+1;
+ var msg=s[3]();save();
+ show(s[1].split('·')[0]+' انجام شد · '+msg+'<br>طلا: '+prog.gold+' · سفرهای آبادی: '+prog.settlementVisits);
+});});
+// V3648 return Ash City
+item('🏰 برگشت به شهر خاکستر',function(){prog.settlement=null;save();show('🏰 به شهر خاکستر برگشتی · فواره مرکزی');});
+// V3649-3652 professions train (10)
+['آهنگری','کیمیاگری','افسونگری','آشپزی','ماهیگیری','معدن‌کاری','گیاه‌شناسی','خیاطی','جواهرسازی','مهندسی باروت'].forEach(function(n){
+ item('🔨 آموزش حرفه '+n,function(){
+  var lv=prog.professions[n]||0;
+  if(lv>=10){show('🔨 '+n+' سقف ۱۰ است.');return;}
+  var cost=40*(lv+1);
+  if(prog.gold<cost){show('💰 طلا کم است: '+prog.gold+'/'+cost);return;}
+  prog.gold-=cost;prog.professions[n]=lv+1;prog.xp=(prog.xp||0)+30*(lv+1);levelUp();save();
+  show('🔨 '+n+' سطح '+(lv+1)+'/۱۰ شد · +'+(30*(lv+1))+' XP · طلا: '+prog.gold);
+ });
+});
+// V3653 professions sheet + daily settlement quest
+item('📋 حرفه‌های من و ماموریت آبادی',function(){
+ var lines=Object.keys(prog.professions).map(function(k){return k+': سطح '+prog.professions[k];});
+ var today=new Date().toDateString();
+ show('📋 <b>حرفه‌ها</b><br>'+(lines.join('<br>')||'هنوز حرفه‌ای آموزش ندیده‌ای')+
+ '<br>🏘 سفر آبادی: '+(prog.settlementVisits||0)+(prog.settlementQuestDay===today?'<br>✅ ماموریت امروز آبادی انجام شده':'<br>🎯 ماموریت: امروز یک خدمت آبادی بگیر'));
+});
+item('🎁 جایزه ماموریت آبادی روزانه',function(){
+ var today=new Date().toDateString();
+ if(prog.settlementQuestDay===today){show('🎁 جایزه امروز را گرفته‌ای.');return;}
+ if(!(prog.settlementVisits>0)){show('🏘 اول به یک آبادی سفر کن و خدمت بگیر.');return;}
+ prog.settlementQuestDay=today;prog.gold+=120;prog.xp=(prog.xp||0)+60;levelUp();save();
+ show('🎁 ماموریت آبادی کامل شد · +۱۲۰ طلا · +۶۰ XP');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3645={settlement:function(){return prog.settlement||null;},professions:function(){return prog.professions;}};
+})();
+</script>
