@@ -6221,6 +6221,7 @@ function draw(t){
  cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
  cam.x=Math.max(vw/2,Math.min(WW-vw/2,cam.x));cam.y=Math.max(vh/2,Math.min(WH-vh/2,cam.y));
  if(vw>=WW)cam.x=WW/2;if(vh>=WH)cam.y=WH/2;
+ window.__etrMapView={scale:scale,camx:cam.x,camy:cam.y,vw:vw,vh:vh,width:r.width,height:r.height};
  ctx.setTransform(dpr,0,0,dpr,0,0);
  /* painted ash surround: never a black void around the world on portrait */
  var sg=ctx.createLinearGradient(0,0,0,r.height);
@@ -6383,6 +6384,15 @@ window.__etrRpgV4174={nodes:nodes.length,doors:doors.length};
    Movement-first: no new buttons. Joystick + contextual action + bag only. */
 (function(){
 var fx=document.createElement('canvas');fx.id='etr-rpg-fx';document.body.appendChild(fx);
+/* Shared map projection: FX detail (companion, weather, walk rings/labels)
+   must sit on the same camera as the RPG map canvas, not a guessed centre.
+   Inverse of the map world mapping wx/wy in the RPG world script. */
+window.__etrProject=function(x,y){
+ var v=window.__etrMapView;
+ if(!v)return [window.innerWidth/2,window.innerHeight*.56];
+ var wx2=(x-.05)/.9*1700,wy2=(y-.22)/.72*1250;
+ return [(wx2-(v.camx-v.vw/2))*v.scale,(wy2-(v.camy-v.vh/2))*v.scale];
+};
 var obj=document.createElement('div');obj.id='etr-rpg-objective';document.body.appendChild(obj);
 var wolf=new Image();wolf.src='./assets/characters/v2063-fullbody/ranger_4.webp';
 var ZONES=['جنگل سوخته · سطح ۱ تا ۲','بیشه خارزار · سطح ۳ تا ۴','تپه‌های خاکستر · سطح ۵ تا ۶','رود ورداش · سطح ۷ تا ۸','دشت جنوبی · سطح ۹','ویرانه‌های ریشه‌پوش · سطح ۱۰ · باس'];
@@ -6419,7 +6429,7 @@ function draw(t){
  if(fx.parentElement!==document.body)document.body.appendChild(fx);
  fx.style.setProperty('position','fixed','important');
  fx.style.setProperty('left','0px','important');fx.style.setProperty('top','0px','important');
- fx.style.setProperty('z-index','1990','important');
+ fx.style.setProperty('z-index','1996','important');
  fx.style.setProperty('display','block','important');
  fx.style.setProperty('opacity','1','important');
  fx.style.setProperty('visibility','visible','important');
@@ -6427,7 +6437,7 @@ function draw(t){
  fx.style.width=r.width+'px';fx.style.height=r.height+'px';
  if(fx.width!==Math.round(r.width*dpr)){fx.width=r.width*dpr;fx.height=r.height*dpr;}
  var g=fx.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);
- var cx=r.width/2,cy=r.height*.56;
+ var _pp=window.__etrProject(p.x,p.y),cx=_pp[0],cy=_pp[1];
  /* day/night tint by real hour */
  var h=new Date().getHours(),night=(h>=19||h<6);
  if(night){g.fillStyle='rgba(18,10,44,.05)';g.fillRect(0,0,r.width,r.height);
@@ -6462,7 +6472,7 @@ function draw(t){
  /* chest markers in region */
  if(p.inside==='region'){
   CHESTS.forEach(function(ch){
-   var x=cx+(ch[1]-p.x)*r.width*1.15,y=cy+(ch[2]-p.y)*r.height*1.15;
+   var _pr=window.__etrProject(ch[1],ch[2]),x=_pr[0],y=_pr[1];
    if(x<-40||x>r.width+40||y<-40||y>r.height+40)return;
    g.font='30px Tahoma';g.textAlign='center';g.fillText('🧰',x,y+Math.sin(t/400)*3);
   });
@@ -6523,8 +6533,8 @@ function draw(t){
  if(!v||!p||!fx)return;
  var r=v.getBoundingClientRect(),g=fx.getContext('2d');
  var cx=r.width/2,cy=r.height*.56;
- function sx(x){return cx+(x-p.x)*r.width*1.18;}
- function sy(y){return cy+(y-p.y)*r.height*1.18;}
+ function sx(x){return window.__etrProject(x,p.y)[0];}
+ function sy(y){return window.__etrProject(p.x,y)[1];}
  g.save();
  if(!p.inside){
   /* glowing walk-in door rings + labels, depth cue */
@@ -6683,8 +6693,8 @@ function draw(t){
  if(!v||!p||!fx)return;
  var r=v.getBoundingClientRect(),g=fx.getContext('2d');
  var cx=r.width/2,cy=r.height*.56;
- function sx(x){return cx+(x-p.x)*r.width*1.18;}
- function sy(y){return cy+(y-p.y)*r.height*1.18;}
+ function sx(x){return window.__etrProject(x,p.y)[0];}
+ function sy(y){return window.__etrProject(p.x,y)[1];}
  var marks=p.inside==='region'?LAND:(!p.inside?CITY:(SETTLE[p.inside]?[['work',.50,.55,SETTLE[p.inside][0]]]:[]));
  g.save();
  marks.forEach(function(m,i){
@@ -6747,8 +6757,8 @@ function draw(t){
  if(!v||!p||p.inside!=='region'||!fx)return;
  var r=v.getBoundingClientRect(),g=fx.getContext('2d'),pr=prog(),rn=pr.regionNum||1;
  var cx=r.width/2,cy=r.height*.56;
- function sx(x){return cx+(x-p.x)*r.width*1.18;}
- function sy(y){return cy+(y-p.y)*r.height*1.18;}
+ function sx(x){return window.__etrProject(x,p.y)[0];}
+ function sy(y){return window.__etrProject(p.x,y)[1];}
  var marks=[[.95,.30,'🌀 '+(rn<10?REGIONS[rn]+' · سطح '+(rn*10+1):'قلعه تاریک نهایی')],[.05,.30,'🌀 '+(rn>1?REGIONS[rn-2]:'راه شهر خاکستر')],[.50,.82,'🔥 آتش اردوگاه']];
  g.save();
  marks.forEach(function(m,i){
@@ -6821,7 +6831,7 @@ function draw(t){
  if(!v||!p||!COUNTERS[p.inside]||!fx)return;
  var r=v.getBoundingClientRect(),g=fx.getContext('2d');
  var cx=r.width/2,cy=r.height*.56;
- var x=cx+(.50-p.x)*r.width*1.18,y=cy+(.34-p.y)*r.height*1.18;
+ var _pr=window.__etrProject(.50,.34),x=_pr[0],y=_pr[1];
  g.save();
  var pulse=1+Math.sin(t/460)*.10;
  g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
@@ -6875,7 +6885,7 @@ function draw(t){
  var cx=r.width/2,cy=r.height*.56;
  g.save();
  SPOTS.forEach(function(s,i){
-  var x=cx+(s[1]-p.x)*r.width*1.18,y=cy+(s[2]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[1],s[2]),x=_pr[0],y=_pr[1];
   if(x<-120||x>r.width+120||y<-80||y>r.height+80)return;
   var pulse=1+Math.sin(t/500+i*1.2)*.10;
   g.strokeStyle='rgba(212,175,55,.85)';g.lineWidth=2.5;
@@ -6940,7 +6950,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var pulse=1+Math.sin(t/520+i*1.1)*.10;
   g.strokeStyle='rgba(167,139,250,.9)';g.lineWidth=2.5;
@@ -7004,7 +7014,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var pulse=1+Math.sin(t/540+i*1.3)*.10;
   g.strokeStyle='rgba(52,211,153,.9)';g.lineWidth=2.5;
@@ -7145,7 +7155,7 @@ function draw(t){
  var pr=prog(),rn=pr.regionNum||1;
  if(cooldownLeft(pr)>0)return;
  var r=v.getBoundingClientRect(),g=fx.getContext('2d'),e=elitePos(t);
- var x=r.width/2+(e.x-p.x)*r.width*1.18,y=r.height*.56+(e.y-p.y)*r.height*1.18;
+ var _pr=window.__etrProject(e.x,e.y),x=_pr[0],y=_pr[1];
  if(x<-140||x>r.width+140||y<-100||y>r.height+100)return;
  var pulse=1+Math.sin(t/300)*.14;
  g.save();
@@ -7224,7 +7234,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var trail=trailOf(s[0]),idx=-1;trail.forEach(function(tt,ii){if(tt[1]===s[1])idx=ii;});
   var next=false;
@@ -7289,7 +7299,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var done=pr.walkClaims&&pr.walkClaims['camp-'+(s[0]||'city')+'-'+s[1]]===today;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
@@ -7345,7 +7355,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var done=pr.walkClaims&&pr.walkClaims['walk-bridges-'+(s[0]||'city')+'-'+s[1]]===today;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
@@ -7401,7 +7411,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var done=pr.walkClaims&&pr.walkClaims['walk-shrines-'+(s[0]||'city')+'-'+s[1]]===today;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
@@ -7457,7 +7467,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var done=pr.walkClaims&&pr.walkClaims['walk-gates-'+(s[0]||'city')+'-'+s[1]]===today;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
@@ -7510,7 +7520,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
 
@@ -7562,7 +7572,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
 
@@ -7613,7 +7623,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
 
@@ -7665,7 +7675,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
   g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
@@ -7716,7 +7726,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
   g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
@@ -7767,7 +7777,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
   g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
@@ -7818,7 +7828,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
   g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
@@ -7869,7 +7879,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
   g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
@@ -7923,7 +7933,7 @@ function draw(t){
  g.save();
  SPOTS.forEach(function(s,i){
   if((p.inside||null)!==s[0])return;
-  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  var _pr=window.__etrProject(s[2],s[3]),x=_pr[0],y=_pr[1];
   if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
   var pulse=1+Math.sin(t/480+i*1.3)*.10;
   g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
@@ -7951,7 +7961,7 @@ function draw(t){
  if(!v||!p)return;
  var r=v.getBoundingClientRect(),g=fx.getContext('2d');
  var cx=r.width/2,cy=r.height*.56;
- function pt(x,y){return [cx+(x-p.x)*r.width*1.18,cy+(y-p.y)*r.height*1.18];}
+ function pt(x,y){return window.__etrProject(x,y);}
  g.save();
  if(!p.inside){
   LANTERNS.forEach(function(s,i){
@@ -8002,7 +8012,7 @@ function draw(t){
  if(!v||!p)return;
  var r=v.getBoundingClientRect(),g=fx.getContext('2d');
  var cx=r.width/2,cy=r.height*.56,tg=target(p);
- var tx=cx+(tg[0]-p.x)*r.width*1.18,ty=cy+(tg[1]-p.y)*r.height*1.18;
+ var _tg=window.__etrProject(tg[0],tg[1]),tx=_tg[0],ty=_tg[1];
  var dist=Math.hypot(tg[0]-p.x,tg[1]-p.y);
  if(dist<.045)return; /* arrived: trail hides itself */
  g.save();
@@ -8044,7 +8054,7 @@ function draw(t){
  if(p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow')return;
  var r=v.getBoundingClientRect(),g=fx.getContext('2d');
  var cx=r.width/2,cy=r.height*.56;
- function pt(x,y){return [cx+(x-p.x)*r.width*1.18,cy+(y-p.y)*r.height*1.18];}
+ function pt(x,y){return window.__etrProject(x,y);}
  g.save();
  /* cobblestone cross roads in Ash City */
  if(!p.inside){
