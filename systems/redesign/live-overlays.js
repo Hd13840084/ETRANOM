@@ -5867,6 +5867,7 @@ var vit=document.createElement('div');vit.id='etr-rpg-vitals';document.body.appe
 function img(src){var i=new Image();i.decoding='async';try{i.fetchPriority='high';}catch(e){}i.onerror=function(){if(!i._retried){i._retried=1;i.src=src+'?r=1';}};i.src=src;return i;}
 var A={
  ground:img('./assets/redesign/live/live-ash-city.webp'),
+ districts:img('./assets/redesign/ash-city/exterior/five-districts-overview.webp'),
  inn:img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp'),
  smith:img('./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp'),
  gate:img('./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp'),
@@ -6022,7 +6023,7 @@ function isoTiles(){
 function drawDistricts(){
  DISTRICTS.forEach(function(d){
   var x=d[1]*WW,y=d[2]*WH,w=(d[3]-d[1])*WW,h=(d[4]-d[2])*WH;
-  ctx.fillStyle=d[5];ctx.fillRect(x,y,w,h);
+  ctx.globalAlpha=ok(A.districts)?.35:1;ctx.fillStyle=d[5];ctx.fillRect(x,y,w,h);ctx.globalAlpha=1;
   ctx.strokeStyle='rgba(212,175,55,.5)';ctx.lineWidth=7;ctx.setLineDash([46,30]);
   ctx.strokeRect(x+8,y+8,w-16,h-16);ctx.setLineDash([]);
   var lx=x+w/2,ly=y+86;
@@ -6041,13 +6042,14 @@ function districtHouses(ents){
   if(Math.hypot(fx-.5,fy-.55)<.17)continue; /* keep plaza clear */
   spots.push([fx,fy,i]);
  }
+ if(ok(A.districts))spots=[]; /* plate already carries real-size houses in every district */
  spots.forEach(function(q){
   var x=q[0]*WW,y=q[1]*WH;if(!inView(x,y))return;
   var im=q[1]>.74?A.houses:(q[0]>.62?A.street:A.houses);
   var w=560+hash(q[2]+2300)*300;
   ents.push({y:y,fn:function(){building(im,x,y,w,'');}});
  });
- for(var j=0;j<110;j++){
+ for(var j=0;j<(ok(A.districts)?0:110);j++){
   var tx2=hash(j+2400)*WW,ty2=hash(j+2500)*WH;
   if(Math.abs(tx2-WW/2)<360||Math.abs(ty2-WH*.55)<330)continue;
   if(!inView(tx2,ty2))continue;
@@ -6065,16 +6067,25 @@ function drawCity(t,playerEnt){
  ctx.fillStyle='#2e2a3a';ctx.fillRect(0,0,WW,WH);
  ctx.fillStyle='#38304a';for(var gy=0;gy<10;gy++)for(var gx=0;gx<14;gx++)if((gx+gy)%2)ctx.fillRect(gx*700,gy*700,700,700);
  ctx.fillStyle='rgba(76,58,96,.55)';for(var gp=0;gp<46;gp++){ctx.beginPath();ctx.ellipse(hash(gp+700)*WW,hash(gp+800)*WH,34+hash(gp+900)*70,16+hash(gp+1000)*30,0,0,7);ctx.fill();}
- if(ok(A.ground)){try{ctx.filter='brightness(1.42) saturate(1.18) contrast(1.05)';}catch(e){}
+ if(ok(A.districts)){
+  /* One partitioned isometric city plate across the whole 30x world:
+     five walled districts, central fountain plaza, market, smithy,
+     residential and guild quarters with real-size buildings baked in.
+     Interactive labeled buildings/doors/NPCs draw above it, Y-sorted. */
+  try{ctx.filter='brightness(1.30) saturate(1.14) contrast(1.04)';}catch(e){}
+  ctx.drawImage(A.districts,0,0,WW,WH);try{ctx.filter='none';}catch(e){}
+ }else if(ok(A.ground)){try{ctx.filter='brightness(1.42) saturate(1.18) contrast(1.05)';}catch(e){}
   for(var tyi=0;tyi<3;tyi++)for(var txi=0;txi<4;txi++){var twd=WW/4,thd=WH/3;
    if(!inView(txi*twd+twd/2,tyi*thd+thd/2))continue;
    ctx.save();ctx.translate(txi*twd+twd/2,tyi*thd+thd/2);
-   ctx.scale(txi%2?-1:1,tyi%2?-1:1); /* mirrored tiles: no visible repeat seams */
+   ctx.scale(txi%2?-1:1,tyi%2?-1:1);
    ctx.drawImage(A.ground,-twd/2,-thd/2,twd,thd);ctx.restore();}
   try{ctx.filter='none';}catch(e){}}
  drawDistricts();isoTiles();
  ctx.fillStyle='rgba(255,220,170,.06)';ctx.fillRect(0,0,WW,WH);
- /* stone roads: north-south + east-west + plaza */
+ /* stone roads: north-south + east-west + plaza (fallback; plate has its own) */
+ var fx=WW/2,fy=WH*.55;
+ if(!ok(A.districts)){
  ctx.fillStyle='rgba(96,82,86,.88)';
  ctx.fillRect(WW/2-265,0,530,WH);ctx.fillRect(0,WH*.55-220,WW,440);
  ctx.beginPath();ctx.ellipse(WW/2,WH*.55,880,575,0,0,7);ctx.fill();
@@ -6083,13 +6094,13 @@ function drawCity(t,playerEnt){
  ctx.fillStyle='rgba(255,255,255,.07)';
  for(var i=0;i<90;i++){ctx.fillRect(WW/2-235+(i%3)*168,60+i*76,128,84);ctx.fillRect(90+i*104,WH*.55-175+(i%2)*198,160,92);}
  /* fountain */
- var fx=WW/2,fy=WH*.55;
  ctx.fillStyle='#3d3558';ctx.beginPath();ctx.ellipse(fx,fy,400,238,0,0,7);ctx.fill();
  ctx.fillStyle='#5f7fb8';ctx.beginPath();ctx.ellipse(fx,fy-24,336,184,0,0,7);ctx.fill();
  ctx.strokeStyle='rgba(190,225,255,.85)';ctx.lineWidth=11;
  for(var w=0;w<3;w++){ctx.beginPath();ctx.ellipse(fx,fy-24,100+w*92+Math.sin(t/420+w)*15,54+w*50,0,0,7);ctx.stroke();}
  ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(fx,fy-176+Math.sin(t/500)*12,50,0,7);ctx.fill();
- groundDetail(t,false);
+ }else{ctx.fillStyle='rgba(255,220,170,.05)';ctx.fillRect(0,0,WW,WH);}
+ if(!ok(A.districts))groundDetail(t,false);
  var ents=[];
  function ent(y,fn){ents.push({y:y,fn:fn});}
  ent(fy+160,function(){label('⛲ فواره مرکزی',fx,fy+330,'#cfe6ff',44);});
@@ -6103,11 +6114,11 @@ function drawCity(t,playerEnt){
   for(var d=0;d<22;d++){var a=d/22*Math.PI*2,rr=130+((t/9+d*17)%224);
    ctx.beginPath();ctx.arc(fx+Math.cos(a)*rr,fy-62+Math.sin(a)*rr*.34-((t/14+d*11)%100),8,0,7);ctx.fill();}
   ctx.fillStyle='#d8c9ff';ctx.beginPath();ctx.arc(fx,fy-224+Math.sin(t/500)*12,27,0,7);ctx.fill();});
- [[.38,.60],[.62,.60],[.44,.68],[.56,.68]].forEach(function(q){ent(wy(q[1]),function(){
+ (ok(A.districts)?[]:[[.38,.60],[.62,.60],[.44,.68],[.56,.68]]).forEach(function(q){ent(wy(q[1]),function(){
   var x=wx(q[0]),y=wy(q[1]);shadow(x,y,205);
   ctx.fillStyle='#4a3a2c';ctx.fillRect(x-198,y-68,396,46);ctx.fillRect(x-198,y-145,396,38);
   ctx.fillStyle='#2a2138';ctx.fillRect(x-168,y-23,34,68);ctx.fillRect(x+134,y-23,34,68);});});
- [[.34,.66],[.66,.66],[.40,.50],[.60,.50]].forEach(function(q){ent(wy(q[1]),function(){
+ (ok(A.districts)?[]:[[.34,.66],[.66,.66],[.40,.50],[.60,.50]]).forEach(function(q){ent(wy(q[1]),function(){
   var x=wx(q[0]),y=wy(q[1]);shadow(x,y,220);
   ctx.fillStyle='#3c2d24';ctx.beginPath();ctx.ellipse(x,y,236,92,0,0,7);ctx.fill();
   ctx.strokeStyle='#8d7048';ctx.lineWidth=11;ctx.stroke();
@@ -6118,10 +6129,10 @@ function drawCity(t,playerEnt){
   [A.smith,.82,.40,1150,'آهنگری برام'],[A.alchemy,.15,.62,1080,'کیمیاگری لیورا'],
   [A.street,.85,.62,1150,'خیابان ساختمان‌ها · انجمن و بازار'],[A.houses,.50,.86,1400,'محله مسکونی · جنوب: آبادی‌ها']
  ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
- [[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
-  [.26,.36],[.74,.36],[.12,.82],[.88,.82]].forEach(function(p){ent(wy(p[1]),function(){tree(wx(p[0]),wy(p[1]),4.2,t);});});
+ (ok(A.districts)?[]:[[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
+  [.26,.36],[.74,.36],[.12,.82],[.88,.82]]).forEach(function(p){ent(wy(p[1]),function(){tree(wx(p[0]),wy(p[1]),4.2,t);});});
  [[.42,.50],[.58,.50],[.42,.62],[.58,.62],[.24,.56],[.76,.56],[.50,.30]].forEach(function(p){ent(wy(p[1]),function(){lamp(wx(p[0]),wy(p[1]),t);});});
- [[.36,.66,'غرفه معجون'],[.64,.66,'غرفه بازار']].forEach(function(s){ent(wy(s[1]),function(){var x=wx(s[0]),y=wy(s[1]);shadow(x,y,220);
+ (ok(A.districts)?[]:[[.36,.66,'غرفه معجون'],[.64,.66,'غرفه بازار']]).forEach(function(s){ent(wy(s[1]),function(){var x=wx(s[0]),y=wy(s[1]);shadow(x,y,220);
   ctx.fillStyle='#4a3049';ctx.fillRect(x-220,y-160,440,160);ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.moveTo(x-258,y-160);ctx.lineTo(x,y-296);ctx.lineTo(x+258,y-160);ctx.closePath();ctx.fill();label(s[2],x,y+68,'#f3dfbd',42);});});
  /* crates, barrels, fences, signposts: tall props Y-sorted with people */
  [[.74,.48],[.77,.50],[.24,.48]].forEach(function(p){ent(wy(p[1]),function(){crate(wx(p[0]),wy(p[1]));});});
