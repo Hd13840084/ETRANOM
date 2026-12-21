@@ -66,3 +66,9 @@ assert.ok(menuCss.includes('.etr-craft-window'),'crafting book artwork present')
 assert.ok(live.includes('function towerWindow'),'tower climb window present');
 assert.ok(live.includes('data-tower-filter'),'tower filter tabs present');
 assert.ok(menuCss.includes('.etr-tower-ladder'),'tower ladder artwork present');
+
+assert.ok(live.includes('function npcWindow'),'NPC directory window present');
+assert.ok(live.includes('data-npc-filter'),'NPC town/region tabs present');
+assert.ok(menuCss.includes('.etr-npc-window'),'NPC directory artwork present');
+assert.equal(npcs.slice(0,10).length,10,'Ash City service NPCs present');
+for(let r=1;r<=10;r++)assert.equal(npcs.slice(10+(r-1)*8,10+r*8).length,8,'region NPCs '+r);

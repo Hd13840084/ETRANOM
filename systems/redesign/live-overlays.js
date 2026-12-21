@@ -6022,11 +6022,72 @@ function bindTowerWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+
+/* NPC directory window (inspired by classic RPG town-service directories
+   and mobile RPG codex lists, ETRANOM style): fixed tabs for Ash City
+   services and the player's region, portrait medallions, service icons,
+   location rows, tap for detail. Lives only in the game menu NPC section;
+   reaching an NPC is by walking on the map, never a travel button. */
+var NPC_SERVICE_ICON={'آهنگری':'⚒','مسافرخانه':'🛏','کیمیاگری':'⚗','انجمن ماجراجویان':'🛡','درمانگاه':'✚','افسونگری':'✦','معبد آتش':'🔥','نگهبانی':'⚔','بازار بازیکن':'🛒','اصطبل':'🐴','راهنمای منطقه':'🧭','فروشنده متریال':'🎒'};
+function npcWindow(p,d){
+ var region=menuRegion(p);
+ var city=d.npcs.slice(0,10).map(function(n){return {n:n,group:'city',home:'شهر خاکستر · ساختمان و خدمت ثابت'};});
+ var local=d.npcs.slice(10+(region-1)*8,10+region*8).map(function(n){return {n:n,group:'region',home:'منطقه '+region+' · با راه‌رفتن در منطقه پیدایش کن'};});
+ var all=city.concat(local);
+ var rows=all.map(function(x){
+  var n=x.n,icon=NPC_SERVICE_ICON[n.serviceFa]||'🧑';
+  var meta=escHtml(n.serviceFa)+' · '+escHtml(n.locationFa)
+   +'<br>'+x.home
+   +'<br>برای صحبت روی نقشه راه برو، وارد ساختمان یا محدوده‌اش شو و نزدیکش تعامل کن؛ دکمه سفر وجود ندارد.';
+  return '<button class="etr-npc-row group-'+x.group+'" data-npc="'+escHtml(n.nameFa)+'" data-group="'+x.group+'"'
+   +' data-name="'+escHtml(n.nameFa)+'" data-icon="'+icon+'" data-meta="'+meta+'"'
+   +' data-search="'+escHtml((n.nameFa+' '+n.serviceFa+' '+n.locationFa).toLowerCase())+'">'
+   +'<span class="etr-npc-portrait"><i>'+icon+'</i><small>'+escHtml(n.nameFa.slice(0,1))+'</small></span>'
+   +'<span class="etr-bestiary-main"><b>'+escHtml(n.nameFa)+'</b>'
+   +'<small>'+icon+' '+escHtml(n.serviceFa)+' · 📍 '+escHtml(n.locationFa)+'</small></span>'
+   +'<span class="etr-skill-lv">'+(x.group==='city'?'شهر':'منطقه '+region)+'</span></button>';
+ }).join('');
+ return '<div class="etr-npc-window"><div class="etr-skill-head"><b>مردم و خدمت‌های ETRANOM</b>'
+  +'<span>'+city.length+' NPC ثابت شهر خاکستر · '+local.length+' NPC منطقه '+region+' · کل بازی '+d.npcs.length+' NPC · سطح تو '+(p.level||1)+' از ۱۰۰</span></div>'
+  +'<input class="etr-craft-search" id="etr-npc-search" type="search" placeholder="🔎 جستجوی نام، خدمت یا مکان…" aria-label="جستجوی NPC">'
+  +'<div class="etr-quest-tabs etr-npc-tabs" role="tablist">'
+  +[['all','همه'],['city','خدمات شهر'],['region','منطقه من']].map(function(t,i){
+     return '<button role="tab" data-npc-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-craft-count" id="etr-npc-count"></div>'
+  +'<div class="etr-npc-list">'+rows+'</div>'
+  +'<div class="etr-bag-detail" id="etr-npc-detail">روی یک NPC بزن تا خدمتش و جای پیداکردنش را ببینی.</div></div>';
+}
+function bindNpcWindow(root){
+ var list=root.querySelector('.etr-npc-list');if(!list)return;
+ var group='all',query='';
+ function apply(){
+  var shown=0;
+  list.querySelectorAll('.etr-npc-row').forEach(function(r){
+   var show=(group==='all'||r.getAttribute('data-group')===group)
+    &&(!query||r.getAttribute('data-search').indexOf(query)>-1);
+   r.style.display=show?'flex':'none';if(show)shown++;
+  });
+  var c=root.querySelector('#etr-npc-count');
+  if(c)c.textContent=shown+' NPC در این بخش دیده می‌شود';
+ }
+ root.querySelectorAll('[data-npc-filter]').forEach(function(b){b.onclick=function(){
+  group=b.getAttribute('data-npc-filter');
+  root.querySelectorAll('[data-npc-filter]').forEach(function(x){x.classList.toggle('active',x===b);});apply();};});
+ var search=root.querySelector('#etr-npc-search');
+ if(search)search.addEventListener('input',function(){query=search.value.trim().toLowerCase();apply();});
+ list.querySelectorAll('.etr-npc-row').forEach(function(b){b.onclick=function(){
+  list.querySelectorAll('.etr-npc-row').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-npc-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">'+b.getAttribute('data-icon')+'</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+ apply();
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
  ['tower','🗼','برج','نردبان ۲۰ طبقه برج منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/towers.json').then(function(d){var t=d.towers.filter(function(x){return x.region===region;})[0];return towerWindow(p,t);});}],
- ['npc','🧑','NPC','مردم و خدمت‌های منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){var ns=d.npcs.slice(10+(region-1)*8,10+region*8);return ns.map(function(n){return menuCard('🧑',n.nameFa,n.serviceFa+'<br>'+n.locationFa);}).join('');});}],
+ ['npc','🧑','NPC','مردم شهر و منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return npcWindow(p,d);});}],
  ['skill','✨','مهارت','پنجره مهارت تخصص تو',function(p){return menuJson('./content/packs/complete-systems/skills.json').then(function(d){return skillWindow(p,d);});}],
  ['craft','⚒','ساخت','دفتر ساخت منطقه تو',function(p){var region=menuRegion(p);var base=region===1?'./content/packs/region_one_master_v2/':'./content/packs/region_'+String(region).padStart(2,'0')+'_recipes/';var recipes=region===1?base+'recipes/recipes.json':base+'recipes.json';var materials=region===1?base+'materials/materials.json':base+'materials.json';return Promise.all([menuJson(recipes),menuJson(materials)]).then(function(all){return craftWindow(p,all[0],all[1]);});}],
  ['boss','👑','باس','باس نهایی منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var boss=ms.filter(function(m){return m.kind==='final_boss';})[0];var mini=ms.filter(function(m){return m.kind==='mini_boss';}).length;return menuCard('👑',boss.nameFa,'باس نهایی منطقه '+region+'<br>سطح '+boss.level+' · جان '+boss.hp+'<br>'+mini+' مینی‌باس در ۶ محدوده');});}],
@@ -6051,7 +6112,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){
