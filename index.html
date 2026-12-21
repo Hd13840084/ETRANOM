@@ -2421,3 +2421,77 @@ document.getElementById('etr9-profile-btn').onclick=function(){
 window.ETRANOM_V2431={towerFloor:function(){return prog.towerFloor||0;},secretStep:function(){return prog.secretStep||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1029;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='🌍 جهان و پیشرفت';
+toggle.style.cssText='position:fixed;left:10px;top:218px;z-index:1024;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:268px;z-index:1024;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr10-region-btn','🗺 سفر منطقه بعدی','#8b5cf6')+btn('etr10-miniboss-btn','👹 مینی‌باس محدوده','#dc2645')+btn('etr10-boss-btn','🐉 باس نهایی منطقه','#dc2645')+btn('etr10-quest-btn','📜 ماموریت اصلی','#d4af37')+btn('etr10-craft-btn','⚒ ساخت تجهیزات','#c9a45c')+btn('etr10-enchant-btn','✨ افسون آمون','#8b5cf6')+btn('etr10-guild-btn','🏰 کمک به انجمن','#5cc8d7')+btn('etr10-gift-btn','🎁 هدیه به دوست','#5cc87a')+btn('etr10-rank-btn','🏆 جدول رتبه','#d4af37')+btn('etr10-cloud-btn','☁ وضعیت ذخیره ابری','#5cc8d7');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+var regions=['جنگل سوخته','کوهستان برفی','بیابان شن‌خفته','باتلاق تاریک','سرزمین نفرین‌شده','سرزمین باستانی','جنگل ژرف','آتشفشان','سرزمین یخی','قلعه تاریک نهایی'];
+/* V2441 region travel: unlock by level cap 100, 10 levels per region */
+document.getElementById('etr10-region-btn').onclick=function(){
+ prog.region=prog.region||1;var need=prog.region*10;
+ if(prog.region>=10){show('🗺 در منطقه نهایی هستی: قلعه تاریک نهایی (سطح ۹۱ تا ۱۰۰)');return;}
+ if((prog.level||1)<need){show('🗺 منطقه '+(prog.region+1)+' «'+regions[prog.region]+'» با سطح '+need+' باز می‌شود.<br>سطح تو: '+(prog.level||1));return;}
+ prog.region++;save();show('🗺 وارد منطقه '+prog.region+' شدی: <b>'+regions[prog.region-1]+'</b><br>۶ محدوده · ۵ هیولا و مینی‌باس در هر محدوده');};
+/* V2442 mini-boss per zone, needs wins */
+document.getElementById('etr10-miniboss-btn').onclick=function(){
+ prog.miniBossKills=prog.miniBossKills||0;
+ if((prog.wins||0)<2){show('👹 مینی‌باس بعد از ۲ پیروزی در محدوده ظاهر می‌شود. پیروزی تو: '+(prog.wins||0));return;}
+ prog.miniBossKills++;prog.gold=(prog.gold||0)+120;prog.xp=(prog.xp||0)+90;save();
+ show('👹 مینی‌باس محدوده شکست خورد! ('+prog.miniBossKills+' مینی‌باس)<br>+۱۲۰ طلا و +۹۰ تجربه و ۲ ماده کمیاب');};
+/* V2443 final boss gate */
+document.getElementById('etr10-boss-btn').onclick=function(){
+ if((prog.miniBossKills||0)<5){show('🐉 باس نهایی منطقه بعد از شکست ۵ مینی‌باس محدوده‌ها باز می‌شود.<br>مینی‌باس‌های تو: '+(prog.miniBossKills||0)+'/۵');return;}
+ prog.bossKills=(prog.bossKills||0)+1;prog.miniBossKills=0;prog.gold=(prog.gold||0)+500;prog.xp=(prog.xp||0)+400;save();
+ show('🐉 باس نهایی منطقه شکست خورد! ('+prog.bossKills+' باس)<br>+۵۰۰ طلا و +۴۰۰ تجربه · شانس کلید برج ۱۲٪');};
+/* V2444 main quest chain 10 chapters */
+document.getElementById('etr10-quest-btn').onclick=function(){
+ prog.chapter=prog.chapter||0;
+ if(prog.chapter>=10){show('📜 داستان اصلی کامل شده: هر ۱۰ فصل تمام است.');return;}
+ if((prog.bossKills||0)<=prog.chapter){show('📜 فصل '+(prog.chapter+1)+' داستان: باس منطقه را شکست بده تا فصل تمام شود.');return;}
+ prog.chapter++;prog.gold=(prog.gold||0)+200;save();
+ show('📜 فصل '+prog.chapter+'/۱۰ داستان اصلی کامل شد: +۲۰۰ طلا');};
+/* V2445 crafting with materials */
+document.getElementById('etr10-craft-btn').onclick=function(){
+ if((prog.ore||0)<2||(prog.herbs||0)<1){show('⚒ ساخت تجهیزات: ۲ سنگ معدن و ۱ گیاه لازم است.<br>داری: '+(prog.ore||0)+' معدن و '+(prog.herbs||0)+' گیاه');return;}
+ prog.ore-=2;prog.herbs-=1;prog.weaponLevel=(prog.weaponLevel||0)+1;save();
+ show('⚒ تجهیزات ساخته شد! سطح سلاح: '+prog.weaponLevel);};
+/* V2446 enchant by Amon costs gold */
+document.getElementById('etr10-enchant-btn').onclick=function(){
+ var cost=100+((prog.enchantLevel||0)*50);
+ if((prog.gold||0)<cost){show('✨ افسون آمون '+cost+' طلا می‌خواهد. طلای تو: '+(prog.gold||0));return;}
+ prog.gold-=cost;prog.enchantLevel=(prog.enchantLevel||0)+1;prog.attackBonus=(prog.attackBonus||0)+2;save();
+ show('✨ آمون سلاحت را افسون کرد: سطح افسون '+prog.enchantLevel+' · +۲ حمله دائمی');};
+/* V2447 guild donate */
+document.getElementById('etr10-guild-btn').onclick=function(){
+ if((prog.gold||0)<50){show('🏰 کمک به انجمن ۵۰ طلا می‌خواهد.');return;}
+ prog.gold-=50;prog.guildPoints=(prog.guildPoints||0)+10;save();
+ show('🏰 به انجمن کمک کردی: +۱۰ امتیاز انجمن (مجموع '+prog.guildPoints+')');};
+/* V2448 gift friend */
+document.getElementById('etr10-gift-btn').onclick=function(){
+ if((prog.gold||0)<30){show('🎁 هدیه به دوست ۳۰ طلا می‌خواهد.');return;}
+ prog.gold-=30;prog.friendPoints=(prog.friendPoints||0)+5;save();
+ show('🎁 هدیه فرستادی: +۵ امتیاز دوستی (مجموع '+prog.friendPoints+')');};
+/* V2449 leaderboard from real progress */
+document.getElementById('etr10-rank-btn').onclick=function(){
+ var score=(prog.wins||0)*10+(prog.bossKills||0)*100+(prog.towerFloor||0)*20+(prog.level||1)*50;
+ show('🏆 <b>جدول رتبه</b><br>امتیاز تو: '+score+'<br>پیروزی '+(prog.wins||0)+' · باس '+(prog.bossKills||0)+' · برج طبقه '+(prog.towerFloor||0)+' · سطح '+(prog.level||1));};
+/* V2450 cloud save status */
+document.getElementById('etr10-cloud-btn').onclick=function(){
+ save();show('☁ پیشرفتت ذخیره شد.<br>سطح '+(prog.level||1)+' · منطقه '+(prog.region||1)+' · طلا '+(prog.gold||0)+'<br>هم‌گام‌سازی ابری Supabase در مرحله بعدی فعال می‌شود.');};
+window.ETRANOM_V2441={region:function(){return prog.region||1;},chapter:function(){return prog.chapter||0;}};
+})();
+</script>
