@@ -4850,3 +4850,50 @@ item('🏅 نشان‌ها و رکورد من',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3745-V3753 login calendar offline reward stamina meal live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var REW=[{gold:100,xp:20},{gold:150,herbs:2},{gold:200,potions:1},{gold:300,ore:3},{gold:400,xp:80},{gold:600,potions:2},{gold:1000,xp:150,ore:5}];
+var NAMES={gold:'طلا',xp:'XP',herbs:'گیاه',potions:'معجون',ore:'سنگ معدن'};
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:430px;transform:translateX(-50%);z-index:1068;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='📅 تقویم ورود و آفلاین';
+toggle.style.cssText='position:fixed;left:10px;top:1276px;z-index:1056;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1328px;z-index:1056;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('📅 جایزه ورود امروز',function(){
+ var today=new Date().toISOString().slice(0,10);
+ if(prog.loginCalLast===today){show('📅 جایزه امروز را گرفته‌ای · روز تقویم '+(prog.loginCalDay||0)+'/۷');return;}
+ var gap=prog.loginCalLast?Math.round((Date.parse(today)-Date.parse(prog.loginCalLast))/86400000):1;
+ prog.loginCalDay=(gap===1)?((prog.loginCalDay||0)%7)+1:1;prog.loginCalLast=today;
+ var r=REW[prog.loginCalDay-1],parts=[];
+ Object.keys(r).forEach(function(k){prog[k]=(prog[k]||0)+r[k];parts.push('+'+r[k]+' '+NAMES[k]);});
+ save();show('📅 روز '+prog.loginCalDay+' از ۷ تقویم ورود<br>'+parts.join(' · '));
+});
+item('🌙 پاداش آفلاین',function(){
+ var now=Date.now(),last=prog.offlineLast||now;
+ var hours=Math.min(24,Math.max(0,Math.floor((now-last)/3600000)));
+ prog.offlineLast=now;
+ if(!hours){save();show('🌙 هنوز یک ساعت آفلاین نشده‌ای؛ بعداً برگرد.');return;}
+ prog.gold+=hours*10;prog.xp+=hours*5;save();
+ show('🌙 '+hours+' ساعت آفلاین بودی<br>+'+(hours*10)+' طلا · +'+(hours*5)+' XP');
+});
+item('🍲 غذای گیاهی (۲ گیاه)',function(){
+ if((prog.herbs||0)<2){show('🍲 گیاه کافی نداری؛ از جنگل سوخته گیاه جمع کن.');return;}
+ prog.herbs-=2;prog.hp=Math.min(243,(prog.hp||121)+60);save();
+ show('🍲 غذا خوردی و جانت شد '+prog.hp);
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
