@@ -6194,6 +6194,38 @@ function drawSettlement(name,t,playerEnt){
  var plate=A[name];
  if(ok(plate)){try{ctx.filter='brightness(1.30) saturate(1.14) contrast(1.04)';}catch(e){}
   ctx.drawImage(plate,0,0,WW,WH);try{ctx.filter='none';}catch(e){}}
+ /* Partitioned settlement quarters at real scale: three named districts
+    across the big world, each with its own ground tint, gold dashed
+    border, 2:1 isometric diamond paving and a name plate. Buildings
+    and NPCs below draw Y-sorted above; quarters are entered only by
+    walking, no travel button. */
+ var QTINT=['rgba(95,158,106,.26)','rgba(124,58,237,.24)','rgba(212,175,55,.22)'];
+ meta.q.forEach(function(q,qi){
+  var qx=qi*WW/3,qw=WW/3;
+  if(!inView(qx+qw/2,WH/2))return;
+  ctx.fillStyle=QTINT[qi%3];ctx.fillRect(qx,0,qw,WH);
+  ctx.save();ctx.beginPath();ctx.rect(qx,0,qw,WH);ctx.clip();
+  ctx.strokeStyle='rgba(255,235,200,.13)';ctx.lineWidth=3;
+  for(var qdy=0;qdy<WH;qdy+=215){var qoff=((qdy/215)%2)?215:0;
+   for(var qdx=qx-430;qdx<qx+qw+430;qdx+=430){
+    ctx.beginPath();ctx.moveTo(qdx+qoff,qdy);ctx.lineTo(qdx+qoff+215,qdy+107);
+    ctx.lineTo(qdx+qoff,qdy+215);ctx.lineTo(qdx+qoff-215,qdy+107);
+    ctx.closePath();ctx.stroke();}}
+  ctx.restore();
+  ctx.strokeStyle='rgba(212,175,55,.6)';ctx.lineWidth=8;ctx.setLineDash([52,34]);
+  ctx.strokeRect(qx+12,12,qw-24,WH-24);ctx.setLineDash([]);
+  var qlx=qx+qw/2,qly=330;
+  if(inView(qlx,qly)){ctx.fillStyle='rgba(18,12,30,.84)';
+   ctx.beginPath();ctx.roundRect(qlx-560,qly-58,1120,96,48);ctx.fill();
+   ctx.strokeStyle='rgba(212,175,55,.8)';ctx.lineWidth=4;ctx.stroke();
+   label(q,qlx,qly+16,'#ffe9a8',52);}
+ });
+ /* raised iso avenue east-west through the quarters + south exit road */
+ ctx.fillStyle='rgba(112,96,118,.30)';ctx.fillRect(0,WH*.55-240,WW,480);
+ ctx.fillRect(WW/2-260,WH*.55,520,WH*.45);
+ ctx.strokeStyle='rgba(212,175,55,.5)';ctx.lineWidth=10;
+ ctx.beginPath();ctx.moveTo(0,WH*.55-240);ctx.lineTo(WW,WH*.55-240);
+ ctx.moveTo(0,WH*.55+240);ctx.lineTo(WW,WH*.55+240);ctx.stroke();
  var ents=[];function ent(y,fn){ents.push({y:y,fn:fn});}
  meta.b.forEach(function(b,i){
   var im=i%2?A[name+'_b']:A[name];
