@@ -11,7 +11,7 @@ export function claimLogin(prog,today){
   return {ok:true,day:prog.loginCalDay,reward:r};
 }
 export function offlineReward(prog,nowMs){
-  const last=prog.offlineLast||nowMs;
+  const last=(prog.offlineLast==null?nowMs:prog.offlineLast);
   const hours=Math.min(24,Math.max(0,Math.floor((nowMs-last)/3600000)));
   prog.offlineLast=nowMs;
   const gold=hours*10,xp=hours*5;

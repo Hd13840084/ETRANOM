@@ -4882,7 +4882,7 @@ item('📅 جایزه ورود امروز',function(){
  save();show('📅 روز '+prog.loginCalDay+' از ۷ تقویم ورود<br>'+parts.join(' · '));
 });
 item('🌙 پاداش آفلاین',function(){
- var now=Date.now(),last=prog.offlineLast||now;
+ var now=Date.now(),last=(prog.offlineLast==null?now:prog.offlineLast);
  var hours=Math.min(24,Math.max(0,Math.floor((now-last)/3600000)));
  prog.offlineLast=now;
  if(!hours){save();show('🌙 هنوز یک ساعت آفلاین نشده‌ای؛ بعداً برگرد.');return;}
