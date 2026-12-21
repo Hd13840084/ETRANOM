@@ -5944,8 +5944,12 @@ function overheadBanners(t){[.44,.70].forEach(function(yy,bi){var y=wy(yy);
   ctx.fillStyle=i%2?'#7c3aed':'#d4af37';ctx.beginPath();ctx.moveTo(bx-14,by);ctx.lineTo(bx+14,by);ctx.lineTo(bx,by+34);ctx.closePath();ctx.fill();}});}
 function sortDraw(ents){ents.sort(function(a,b){return a.y-b.y;});ents.forEach(function(e){e.fn();});}
 function drawCity(t,playerEnt){
+ /* painted ash-city ground first: map is never a black void while art loads */
+ ctx.fillStyle='#2e2a3a';ctx.fillRect(0,0,WW,WH);
+ ctx.fillStyle='#38304a';for(var gy=0;gy<10;gy++)for(var gx=0;gx<14;gx++)if((gx+gy)%2)ctx.fillRect(gx*128,gy*128,128,128);
+ ctx.fillStyle='rgba(76,58,96,.55)';for(var gp=0;gp<46;gp++){ctx.beginPath();ctx.ellipse(hash(gp+700)*WW,hash(gp+800)*WH,34+hash(gp+900)*70,16+hash(gp+1000)*30,0,0,7);ctx.fill();}
  if(ok(A.ground))ctx.drawImage(A.ground,0,0,WW,WH);
- ctx.fillStyle='rgba(24,18,38,.34)';ctx.fillRect(0,0,WW,WH);
+ ctx.fillStyle='rgba(24,18,38,.22)';ctx.fillRect(0,0,WW,WH);
  /* stone roads: north-south + east-west + plaza */
  ctx.fillStyle='rgba(96,82,86,.88)';
  ctx.fillRect(WW/2-70,0,140,WH);ctx.fillRect(0,WH*.55-58,WW,116);
@@ -5996,8 +6000,12 @@ function drawCity(t,playerEnt){
   label(d[0],x,y+5,'#ffe9a8',13);});
 }
 function drawRegion(t,playerEnt){
+ /* painted burnt-forest ground first: never black while art loads */
+ ctx.fillStyle='#26302a';ctx.fillRect(0,0,WW,WH);
+ ctx.fillStyle='#2f3a30';for(var ry=0;ry<10;ry++)for(var rx=0;rx<14;rx++)if((rx+ry)%2)ctx.fillRect(rx*128,ry*128,128,128);
+ ctx.fillStyle='rgba(58,44,34,.6)';for(var rp=0;rp<46;rp++){ctx.beginPath();ctx.ellipse(hash(rp+1100)*WW,hash(rp+1200)*WH,36+hash(rp+1300)*76,16+hash(rp+1400)*30,0,0,7);ctx.fill();}
  if(ok(A.region))ctx.drawImage(A.region,0,0,WW,WH);
- ctx.fillStyle='rgba(10,14,12,.30)';ctx.fillRect(0,0,WW,WH);
+ ctx.fillStyle='rgba(10,14,12,.18)';ctx.fillRect(0,0,WW,WH);
  /* burnt path east through the six zones + flat detail */
  ctx.fillStyle='rgba(92,74,62,.85)';ctx.fillRect(0,WH*.58-46,WW,92);
  ctx.fillStyle='rgba(255,255,255,.06)';for(var pi=0;pi<26;pi++)ctx.fillRect(24+pi*64,WH*.58-34+(pi%2)*40,40,22);
@@ -6118,7 +6126,7 @@ function draw(t){
  cam.x=Math.max(vw/2,Math.min(WW-vw/2,cam.x));cam.y=Math.max(vh/2,Math.min(WH-vh/2,cam.y));
  if(vw>=WW)cam.x=WW/2;if(vh>=WH)cam.y=WH/2;
  ctx.setTransform(dpr,0,0,dpr,0,0);
- ctx.fillStyle='#171320';ctx.fillRect(0,0,r.width,r.height);
+ ctx.fillStyle='#2a2338';ctx.fillRect(0,0,r.width,r.height);
  ctx.save();ctx.scale(scale,scale);ctx.translate(-(cam.x-vw/2),-(cam.y-vh/2));
  var playerEnt={y:ty2,fn:drawAvatar};
  if(p.inside==='region')drawRegion(t,playerEnt);
