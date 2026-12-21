@@ -109,3 +109,6 @@ assert.ok(menuCss.includes('.etr-companion-window'),'companion window artwork pr
 
 assert.ok(live.includes('eventsWindow')&&live.includes('data-events-filter'),'events graphical window with tabs present');
 assert.ok(menuCss.includes('.etr-events-window'),'events window artwork present');
+
+assert.ok(live.includes('codexWindow')&&live.includes('data-codex-filter'),'codex talent graphical window with tabs present');
+assert.ok(menuCss.includes('.etr-codex-window'),'codex window artwork present');

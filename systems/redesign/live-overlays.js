@@ -6992,6 +6992,56 @@ function bindEventsWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Classic RPG talent tree + codex window: fixed home for build choices and
+   lore, inspired by talent-tree/codex screens in other RPGs, original layout. */
+function codexWindow(p){
+ var lvl=p.level||1,points=Math.max(0,Math.floor((lvl-1)/5)),spent=p.talentPointsSpent||0;
+ var rows=[
+  ['🌳','talent','درخت استعداد','۶۲۴ استعداد · ۵۲ تخصص',(points-spent)+' امتیاز آزاد',Math.min(100,points*5),
+   'هر ۵ سطح یک امتیاز استعداد می‌گیری؛ امتیاز آزاد تو: '+(points-spent)+'<br>مهارت‌های نبرد در بخش مهارت منو جای جدا دارند.'],
+  ['⚔','talent','شاخه نبرد','قدرت، ضربه بحرانی و سرعت','قدرت '+(p.power||0),Math.min(100,(p.power||0)),
+   'شاخه نبرد برای آسیب و بقا در نبرد کارتی است؛ قدرت ثبت‌شده تو: '+(p.power||0)],
+  ['🛡','talent','شاخه دفاع','جان، زره و مقاومت','جان '+(p.hp==null?243:p.hp),Math.min(100,((p.hp==null?243:p.hp)/243)*100),
+   'شاخه دفاع برای زنده‌ماندن برابر باس و سیاه‌چال است؛ تجهیزات دفاعی در بخش تجهیزات جای جدا دارد.'],
+  ['📖','story','دانش‌نامه جهان','۱۰ منطقه · ۶۰ محدوده · ۳۶۰ هیولا','منطقه '+menuRegion(p),menuRegion(p)*10,
+   'هر منطقه ۱۰ سطح دارد و سقف سطح ۱۰۰ است؛ نقشه جهان و دفترچه هیولا در منو بخش جدا دارند.'],
+  ['👑','story','فصل‌های داستان','۱۰ فصل اصلی · ۶۰ داستان فرعی',(p.storyChapter||0)+'/۱۰ فصل',(p.storyChapter||0)*10,
+   'فصل اصلی تو: '+(p.storyChapter||0)+' از ۱۰ · داستان فرعی: '+(p.sideStories||0)+' از ۶۰<br>ماموریت‌ها در دفتر ماموریت جای جدا دارند.'],
+  ['🌑','story','کلاس و قدرت مخفی','مکان مخفی و ماموریت سوگند خاکستر',(p.secretStage||0)+'/۳۰ مخفی',Math.min(100,(p.secretStage||0)/30*100),
+   'ماموریت مخفی تو: '+(p.secretStage||0)+' از ۳۰ · قدرت مخفی: '+(p.hiddenPower||'هنوز باز نشده')]
+ ];
+ var list=rows.map(function(r){
+  return '<button class="etr-market-row etr-codex-row" data-codex-row="'+r[1]+'" data-name="'+r[0]+' '+r[2]+'" data-meta="'+r[6]+'">'
+   +'<span class="etr-market-medal">'+r[0]+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+r[2]+'</b><small>'+r[3]+'</small>'
+   +'<span class="etr-ach-bar"><i style="width:'+Math.min(100,r[5])+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">'+r[4]+'</span></button>';}).join('');
+ return '<div class="etr-market-window etr-codex-window"><div class="etr-market-banner"><span class="etr-market-crest">🌳</span><div>'
+  +'<b>استعداد و دانش‌نامه</b><small>درخت استعداد، داستان و رازهای جهان</small>'
+  +'<small>استعداد و دانش فقط همین‌جا در منو بخش جدا دارند؛ کوله فقط وسایل بازیکن است و روی نقشه دکمه‌ای اضافه نمی‌شود.</small></div></div>'
+  +'<div class="etr-market-strip"><span>⭐ سطح<b>'+lvl+'/۱۰۰</b></span>'
+  +'<span>🌳 امتیاز آزاد<b>'+(points-spent)+'</b></span>'
+  +'<span>📖 فصل داستان<b>'+(p.storyChapter||0)+'/۱۰</b></span>'
+  +'<span>🌑 ماموریت مخفی<b>'+(p.secretStage||0)+'/۳۰</b></span></div>'
+  +'<div class="etr-quest-tabs etr-market-tabs" role="tablist">'
+  +[['all','همه'],['talent','استعداد'],['story','داستان و دانش']].map(function(t,i){
+     return '<button role="tab" data-codex-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-market-list">'+list+'</div>'
+  +'<div class="etr-bag-detail" id="etr-codex-detail">روی یک شاخه یا فصل بزن تا جزئیاتش را ببینی.</div></div>';
+}
+function bindCodexWindow(root){
+ root.querySelectorAll('[data-codex-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-codex-filter');
+  root.querySelectorAll('[data-codex-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-codex-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-codex-row')===f)?'flex':'none';});};});
+ root.querySelectorAll('[data-codex-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-codex-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-codex-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🌳</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -7015,16 +7065,17 @@ var MENU_SECTIONS=[
  ['settings','⚙','تنظیمات','صدا، نمایش، کنترل و حساب',function(p){return Promise.resolve(settingsWindow(p));}],
  ['arena','⚔','آرنا و PvP','رتبه، فصل و سالن نبرد',function(p){return Promise.resolve(arenaWindow(p));}],
  ['companion','🐺','همراه و مرکب','همراه نبرد و اصطبل میرا',function(p){return Promise.resolve(companionWindow(p));}],
- ['events','🎪','رویدادها','تقویم باس جهانی و جشن و فصل',function(p){return Promise.resolve(eventsWindow(p));}]
+ ['events','🎪','رویدادها','تقویم باس جهانی و جشن و فصل',function(p){return Promise.resolve(eventsWindow(p));}],
+ ['codex','🌳','استعداد و دانش','درخت استعداد و دانش‌نامه جهان',function(p){return Promise.resolve(codexWindow(p));}]
 ];
 /* RPG menu zones: every feature has one fixed home, like other RPG lobbies. */
-var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower','dungeon']],['🧙 شخصیت',['character','equipment','skill','companion','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','arena','mail']],['📅 امروز و سیستم',['daily','events','settings']]];
+var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower','dungeon']],['🧙 شخصیت',['character','equipment','skill','codex','companion','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','arena','mail']],['📅 امروز و سیستم',['daily','events','settings']]];
 function openMenuSection(id){
  var p=prog(),sec=null;MENU_SECTIONS.forEach(function(x){if(x[0]===id)sec=x;});if(!sec)return;
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);bindArenaWindow(detail);bindDungeonWindow(detail);bindCompanionWindow(detail);bindEventsWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);bindArenaWindow(detail);bindDungeonWindow(detail);bindCompanionWindow(detail);bindEventsWindow(detail);bindCodexWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){
