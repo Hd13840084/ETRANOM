@@ -44,4 +44,6 @@ for(let r=1;r<=10;r++){
  const materialIds=new Set(materials.map(m=>m.id));
  assert.ok(recipes.every(x=>x.ingredients.length===2&&x.ingredients.every(i=>materialIds.has(i.material_id)&&i.quantity>0)),'craft ingredients region '+r);
 }
+assert.ok(live.includes('etr-region-zones'),'region zones wired into existing bag sheet');
+for(let r=1;r<=10;r++)for(let z=1;z<=6;z++){const zm=monsters.filter(m=>m.region===r&&m.zone===z);assert.equal(zm.filter(m=>m.kind==='normal').length,5,'normal '+r+'-'+z);assert.equal(zm.filter(m=>m.kind!=='normal').length,1,'zone head '+r+'-'+z);}
 console.log('content-integration ok',summary);
