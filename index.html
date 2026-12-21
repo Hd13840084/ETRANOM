@@ -125,6 +125,7 @@ im('city','assets/redesign/designed/ash-city-designed.webp');
 im('inside','assets/redesign/live/live-interior.webp');
 im('forest','assets/redesign/world-map/region-one-burnt-forest-overview.webp');
 im('hero','assets/redesign/sprites/warrior_2.webp');
+im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
 ['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
@@ -132,8 +133,8 @@ S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.ques
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
 const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'}};
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
-const insideKeeper={x:896,y:560,dir:-1,phase:2,moving:false,h:150};
-const hero={x:1024,y:960,tx:null,ty:null,dir:1,phase:0,moving:false,h:134};
+const insideKeeper={x:896,y:560,dir:-1,phase:2,moving:false,h:112};
+const hero={x:1024,y:960,tx:null,ty:null,dir:1,phase:0,moving:false,h:98};
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0};
 const doors=[
  {n:'معبد آتش سنا',x:470,y:470},{n:'دروازه شمالی · جنگل سوخته',x:1024,y:255,forest:1},
@@ -194,7 +195,7 @@ const solids=[[330,260,300,180],[700,140,160,220],[1200,190,260,170],[1430,320,2
  [1660,420,340,210],[110,540,320,150],[460,830,370,170],[1430,740,290,150],
  [980,1030,520,170],[390,1150,560,240]];
 const fountain={x:1024,y:715,rx:265,ry:185};
-function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,phase:Math.random()*7,moving:false,h:114+((i*7)%16),say,talk:4+i*2.7}}
+function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,phase:Math.random()*7,moving:false,h:86+((i*7)%12),say,talk:4+i*2.7}}
 const npcs=[
  npc('تورن',0,1800,700,[[1800,700],[1900,800],[1800,920],[1720,760]],'مأموریت تازه داریم!'),
  npc('لیورا',1,1390,560,[[1390,560],[1300,650],[1420,700]],'معجون تازه رسید'),
@@ -206,14 +207,14 @@ const npcs=[
  npc('آمون',7,760,430,[[760,430],[860,500],[720,540]],'کریستال‌ها می‌درخشن'),
  npc('رن',8,1150,1240,[[1150,1240],[1350,1260],[1250,1330]],'بهترین قیمت بازار!'),
  npc('آردن',9,1024,380,[[1024,380],[900,470],[1150,470],[1024,500]],'شهر امنه، قهرمان')];
-const wolf={n:'گرگ خاکستر',i:2,x:1280,y:720,route:[[1280,720],[1050,820],[900,650],[1150,560]],ri:0,wait:0,dir:-1,phase:0,moving:false,h:124};
+const wolf={n:'گرگ خاکستر',i:2,x:1280,y:720,route:[[1280,720],[1050,820],[900,650],[1150,560]],ri:0,wait:0,dir:-1,phase:0,moving:false,h:86,respawn:0};
 const lamps=[[820,430],[1230,430],[800,700],[1250,700],[850,980],[1200,980],[500,620],[1560,620]];
 const pets=[{x:900,y:860,route:[[900,860],[1150,900],[1024,1020],[850,980]],ri:0,wait:0,dir:1,phase:1,moving:false,h:40,c:'#3a2b4d'},
 {x:1500,y:760,route:[[1500,760],[1650,850],[1500,900]],ri:0,wait:1,dir:-1,phase:3,moving:false,h:36,c:'#8a5a34'},
 {x:520,y:820,route:[[520,820],[700,880],[560,950]],ri:0,wait:2,dir:1,phase:5,moving:false,h:34,c:'#d8d2e8'}];
 let parts=[],embers=Array.from({length:46},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
-function viewW(){return W<H?640:1000}
+function viewW(){return W<H?600:940}
 function scale(){return W/viewW()}
 function blocked(nx,ny){
  if(scene==='city'){
@@ -233,7 +234,8 @@ function updateNpc(e,dt,speed){
  const t=e.route[e.ri],dx=t[0]-e.x,dy=t[1]-e.y,d=Math.hypot(dx,dy);
  if(d<14){e.ri=(e.ri+1)%e.route.length;e.wait=1.2+Math.random()*2.6;e.moving=false;return}
  e.moving=true;e.dir=dx<0?-1:1;e.phase+=dt*8.5;
- move(e,dx/d*speed*dt,dy/d*speed*dt*.82);if(Math.random()<dt*7)parts.push({x:e.x+(Math.random()-.5)*18,y:e.y+2,vx:(Math.random()-.5)*16,vy:-10-Math.random()*14,l:.55,r:4+Math.random()*5});
+ const ox=e.x,oy=e.y;move(e,dx/d*speed*dt,dy/d*speed*dt*.82);
+ if(Math.abs(e.x-ox)+Math.abs(e.y-oy)<speed*dt*.12){e.ri=(e.ri+1)%e.route.length;e.wait=.4}if(Math.random()<dt*7)parts.push({x:e.x+(Math.random()-.5)*18,y:e.y+2,vx:(Math.random()-.5)*16,vy:-10-Math.random()*14,l:.55,r:4+Math.random()*5});
 }
 function sprite(img,e,name){
  const bob=e.moving?Math.abs(Math.sin(e.phase))*7:Math.sin(tNow*2+e.phase)*1.6;
@@ -243,10 +245,12 @@ function sprite(img,e,name){
  if(img.complete&&img.naturalWidth){
   const h=e.h,w=h*img.naturalWidth/img.naturalHeight;
   x.save();x.translate(e.x,e.y-bob);x.rotate(sway);x.scale(e.dir*(1+Math.sin(e.phase)*.018),1+(e.moving?Math.cos(e.phase*2)*.025:Math.sin(tNow*2.2+e.phase)*.014));
-  x.drawImage(img,-w/2,-h,w,h);x.restore();
+  x.shadowColor='rgba(255,205,110,.55)';x.shadowBlur=14;x.drawImage(img,-w/2,-h,w,h);x.restore();
  }
- if(name){x.font='800 25px Tahoma';x.textAlign='center';x.fillStyle='#fff';
-  x.strokeStyle='rgba(0,0,0,.85)';x.lineWidth=6;x.strokeText(name,e.x,e.y+34);x.fillText(name,e.x,e.y+34)}
+ if(name){x.font='800 22px Tahoma';x.textAlign='center';const nw=x.measureText(name).width+22;
+  x.fillStyle='rgba(23,13,43,.72)';x.strokeStyle='rgba(255,215,106,.65)';x.lineWidth=1.6;
+  x.beginPath();x.roundRect(e.x-nw/2,e.y+10,nw,30,15);x.fill();x.stroke();
+  x.fillStyle='#ffe9a8';x.fillText(name,e.x,e.y+32)}
  if(e.say&&e.talk!==undefined&&((tNow+e.talk)%16)<3.2){ // occasional speech bubble
   x.font='700 22px Tahoma';const w=x.measureText(e.say).width+28;
   x.fillStyle='rgba(255,251,235,.94)';x.beginPath();x.roundRect(e.x-w/2,e.y-e.h-58,w,38,14);x.fill();
@@ -345,7 +349,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
  if(scene==='forest')updateNpc(wolf,dt,74);
  // camera follows hero smoothly, clamped to plate
  const w=WORLD[scene],sc=scale(),vw=W/sc,vh=H/sc;
- cam.x+=(hero.x-cam.x)*Math.min(1,dt*4.5);cam.y+=(hero.y-cam.y)*Math.min(1,dt*4.5);
+ cam.x+=(hero.x+joy.x*46-cam.x)*Math.min(1,dt*4.5);cam.y+=(hero.y+joy.y*34-cam.y)*Math.min(1,dt*4.5);
  cam.x=Math.max(vw/2,Math.min(w.w-vw/2,cam.x));cam.y=Math.max(vh/2,Math.min(w.h-vh/2,cam.y));
  if(vw>=w.w)cam.x=w.w/2;if(vh>=w.h)cam.y=w.h/2;
  x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#17102a';x.fillRect(0,0,W,H);
@@ -353,6 +357,25 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
  const img=IMG[w.img];
  if(img.complete&&img.naturalWidth)x.drawImage(img,0,0,w.w,w.h);
  else{x.fillStyle='#2a1b4d';x.fillRect(0,0,w.w,w.h)}
+ // super-graphical living light (video style): hero glow, crystal pulse, fog
+ {const hg=x.createRadialGradient(hero.x,hero.y-40,8,hero.x,hero.y-40,210);
+  hg.addColorStop(0,'rgba(255,220,150,.30)');hg.addColorStop(1,'rgba(255,220,150,0)');
+  x.fillStyle=hg;x.beginPath();x.arc(hero.x,hero.y-40,210,0,7);x.fill()}
+ if(scene==='city'){const pu=.5+Math.sin(tNow*2.2)*.18;
+  const cg=x.createRadialGradient(fountain.x,fountain.y-190,10,fountain.x,fountain.y-190,430);
+  cg.addColorStop(0,'rgba(190,110,255,'+pu*.5+')');cg.addColorStop(1,'rgba(150,70,255,0)');
+  x.fillStyle=cg;x.beginPath();x.arc(fountain.x,fountain.y-190,430,0,7);x.fill();
+  for(let i=0;i<22;i++){const wx=180+(i*173)%1700,wy=240+(i*149)%1050;
+   x.fillStyle='rgba(255,190,90,'+(.25+.3*Math.abs(Math.sin(tNow*3+i*1.7)))+')';
+   x.beginPath();x.arc(wx,wy,5,0,7);x.fill()}}
+ if(scene==='forest')for(let i=0;i<5;i++){const fx=((tNow*(16+i*6)+i*430)%(w.w+520))-260,fy=210+i*215;
+  const fg=x.createRadialGradient(fx,fy,10,fx,fy,330);
+  fg.addColorStop(0,'rgba(205,190,235,.20)');fg.addColorStop(1,'rgba(205,190,235,0)');
+  x.save();x.translate(fx,fy);x.scale(1,.34);x.translate(-fx,-fy);x.fillStyle=fg;
+  x.beginPath();x.arc(fx,fy,330,0,7);x.fill();x.restore()}
+ if(scene==='inside'){const ig=x.createRadialGradient(w.w/2,520,40,w.w/2,520,760);
+  ig.addColorStop(0,'rgba(255,205,120,.22)');ig.addColorStop(1,'rgba(255,160,60,0)');
+  x.fillStyle=ig;x.beginPath();x.arc(w.w/2,520,760,0,7);x.fill()}
  // lamp glow flicker + drifting embers (city life)
  if(scene==='city'){
   for(const L of lamps){const g=x.createRadialGradient(L[0],L[1],4,L[0],L[1],95);
@@ -406,7 +429,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
  if(scene==='city')npcs.forEach(e=>bodies.push({e,img:IMG['npc'+e.i],name:e.n}));
  if(scene==='inside'){insideKeeper.phase+=dt*1.6;insideKeeper.dir=Math.sin(tNow*.55)>0?1:-1;
   bodies.push({e:insideKeeper,img:IMG['npc'+insideNpc],name:insideWho})}
- if(scene==='forest')bodies.push({e:wolf,img:IMG.npc2,name:wolf.n});
+ if(scene==='forest'&&tNow>wolf.respawn)bodies.push({e:wolf,wolf:1,name:wolf.n});
  if(scene==='city')pets.forEach(e=>bodies.push({e,pet:1}));
  bodies.push({e:hero,img:IMG.hero,name:'Eron'});
  ring(hero.x,hero.y+4,42+Math.sin(tNow*4)*4,'rgba(255,215,106,.8)');
@@ -418,6 +441,14 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   x.strokeStyle=e.c;x.lineWidth=6;x.beginPath();x.moveTo(-24,-20);
   x.quadraticCurveTo(-42,-34+Math.sin(tNow*6+e.phase)*8,-38,-52+Math.sin(tNow*6+e.phase)*10);x.stroke();
   x.fillStyle='#ffd76a';x.beginPath();x.arc(28,-27,2.4,0,7);x.fill();x.restore()}
+ else if(b.wolf){const e=b.e,bob=e.moving?Math.abs(Math.sin(e.phase))*5:Math.sin(tNow*2.4)*2;
+  x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(e.x,e.y+4,58,15,0,0,7);x.fill();
+  if(IMG.monsters.complete&&IMG.monsters.naturalWidth){x.save();x.translate(e.x,e.y-bob);x.scale(e.dir,1);
+   x.beginPath();x.ellipse(0,-42,72,46,0,0,7);x.clip();
+   x.shadowColor='rgba(255,120,40,.8)';x.shadowBlur=16;
+   x.drawImage(IMG.monsters,190,920,470,230,-78,-92,156,92);x.restore()}
+  x.font='800 22px Tahoma';x.textAlign='center';x.fillStyle='#ffb7a8';
+  x.strokeStyle='rgba(0,0,0,.85)';x.lineWidth=5;x.strokeText(b.name,e.x,e.y+32);x.fillText(b.name,e.x,e.y+32)}
  else sprite(b.img,b.e,b.name)});
  if(scene==='inside')drawCounter(w); // counter stands in front of the keeper
  // quest markers float above the exact NPC who owns the quest (! new, ؟ active, ? ready)
@@ -454,7 +485,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
    :Math.hypot(hero.x-insideKeeper.x,hero.y-800)<250?{t:(keeper?qMarker(keeper)+' ':'')+'🛎 گفت‌وگو با '+insideWho,counter:1}
    :{t:'✋ تعامل'}}
  if(scene==='forest')near=hero.y>w.h-190?{t:'🏙 برگشت به شهر',back:1}
-  :Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر',battle:1}:{t:'✋ تعامل'};
+  :tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر',battle:1}:{t:'✋ تعامل'};
  document.getElementById('act').textContent=near?near.t:'✋ تعامل';
  renderHud();
 }
@@ -718,7 +749,7 @@ function bVictory(){
  '<div class="loot"><span>تجربه دریافت‌شده</span><b>XP '+xp+' ✦</b></div>'+
  mats.map(m=>'<div class="loot"><span>'+m+'</span><b>۱×</b></div>').join('')+
  '<div class="loot"><span>سطح فعلی</span><b>'+S.lv+(S.lv>old?' 🎉 ارتقا!':'')+'</b></div>'+
- '<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();wolf.x=1250;wolf.y=560;toast(\'غنایم به کیف اضافه شد 🎒\')">ادامه ماجراجویی</button>'+
+ '<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();wolf.respawn=performance.now()/1000+25;wolf.x=1250;wolf.y=560;toast(\'غنایم به کیف اضافه شد 🎒\')">ادامه ماجراجویی</button>'+
  '</div></div>';B=null;
 }
 function bDefeat(){S.hp=Math.ceil(maxHp()/2);S.coin=Math.max(0,S.coin-20);save();

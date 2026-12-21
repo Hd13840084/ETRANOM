@@ -10,7 +10,7 @@ assert.match(html, /classic\.html/);
 assert.match(html, /updateNpc/, 'NPCs patrol waypoints');
 assert.match(html, /route:\[\[/, 'NPC routes defined');
 assert.match(html, /bodies\.sort\(\(a,b\)=>a\.e\.y-b\.e\.y\)/, 'depth sort by feet');
-assert.match(html, /cam\.x\+=\(hero\.x-cam\.x\)/, 'camera follows hero');
+assert.match(html, /cam\.x\+=\(hero\.x\+joy\.x\*46-cam\.x\)/, 'camera follows hero');
 assert.match(html, /function blocked/, 'building/fountain collision');
 assert.match(html, /fountain sparkles/, 'ambient fountain life');
 assert.match(html, /speech bubble/, 'NPC speech bubbles');
@@ -81,3 +81,12 @@ assert.match(html, /insideKeeper/, 'keeper NPC visible inside own building');
 assert.match(html, /پشت پیشخوان منتظر توست/, 'entry tells who waits inside');
 assert.match(html, /counter is solid/, 'counter collision inside');
 console.log('simple-engine building-entrance ok');
+
+// super-graphical video/isekai style: door-scale people, living light, real wolf
+assert.match(html, /h:98/, 'hero sized to doors, readable not giant');
+assert.match(html, /super-graphical living light/, 'hero glow crystal pulse fog');
+assert.match(html, /region-one-monsters-bosses\.webp/, 'real ash wolf plate');
+assert.match(html, /wolf\.respawn/, 'wolf respawns, no standing corpse');
+assert.match(html, /skip waypoint|e\.ri=\(e\.ri\+1\)%e\.route\.length;e\.wait=\.4/, 'NPC patrol unstuck');
+assert.match(html, /joy\.x\*46/, 'camera lookahead');
+console.log('simple-engine super-graphical ok');
