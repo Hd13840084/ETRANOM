@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu37/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu37/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu38/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu38/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -199,7 +199,7 @@ assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}companionWindow/);
 
 // Main map + avatar never shadow-only / black void (Eron screenshot fix).
 assert.match(js, /NEVER shadow-only/);
-assert.match(js, /person\(A\.avatar,ax,ay\+bob,920/);
+assert.match(js, /person\(A\.avatar,ax,ay\+bob,760/);
 assert.match(js, /camera-matched main map drawn below/);
 assert.match(js, /five-districts-overview\.webp','high'/);
 assert.doesNotMatch(js, /drop-shadow\(0 10px/);
@@ -212,7 +212,7 @@ assert.doesNotMatch(js, /mainPlates=/);
 assert.match(js, /r\.width\/\(inRoom\?1450:3200\)/);
 assert.match(js, /function spriteRim\(im\)/);
 assert.match(js, /bright body-shaped rim behind the real sprite/);
-assert.match(js, /person\(A\.avatar,ax,ay\+bob,920/);
+assert.match(js, /person\(A\.avatar,ax,ay\+bob,760/);
 
 // Close isometric camera + pre-brightened full-body sprite (not shadow).
 assert.match(js, /function spriteBright\(im\)/);
@@ -221,3 +221,6 @@ assert.match(js, /Readability first/);
 assert.match(js, /imageSmoothingQuality='high'/);
 
 assert.match(js,/one camera-matched main map only/);
+
+assert.ok(html.includes('ash-city-overview.webp" as="image"'));
+assert.ok(html.includes('sprites/gunner_2.webp" as="image"'));

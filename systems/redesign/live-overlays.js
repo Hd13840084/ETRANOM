@@ -7767,7 +7767,7 @@ function drawCity(t,playerEnt){
      the main map around the avatar. */
   try{ctx.filter='brightness(1.16) saturate(1.12) contrast(1.04)';}catch(e){}
   ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
-  ctx.drawImage(mainMapArt,0,0,WW,WH);
+  var _ir=mainMapArt.naturalWidth/mainMapArt.naturalHeight,_wr=WW/WH,_dw,_dh;if(_ir>_wr){_dh=WH;_dw=WH*_ir;}else{_dw=WW;_dh=WW/_ir;}ctx.drawImage(mainMapArt,(WW-_dw)/2,(WH-_dh)/2,_dw,_dh);
   try{ctx.filter='none';}catch(e){}
  }else if(ok(A.ground)){try{ctx.filter='brightness(1.42) saturate(1.18) contrast(1.05)';}catch(e){}
   for(var tyi=0;tyi<3;tyi++)for(var txi=0;txi<4;txi++){var twd=WW/4,thd=WH/3;
@@ -8265,6 +8265,7 @@ function draw(t){
   else if(p.inside==='grainfield'||p.inside==='rootwood'||p.inside==='ironhollow')drawSettlement(p.inside,t,playerEnt);
   else if(p.inside)drawInside(p.inside,t,playerEnt);
   else drawCity(t,playerEnt);
+  drawAvatar(); /* avatar last: full body always above map props, never shadow-only */
  }catch(err){
   /* never a black screen: painted ground + avatar even if a prop throws */
   ctx.fillStyle='#38304a';ctx.fillRect(0,0,WW,WH);
@@ -8284,13 +8285,10 @@ function draw(t){
  window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
- ctx.shadowColor='#8b5cf6';ctx.shadowBlur=22;
- var halo=ctx.createRadialGradient(ax,ay-190,20,ax,ay-190,300);halo.addColorStop(0,'rgba(192,132,252,.42)');halo.addColorStop(1,'rgba(192,132,252,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(ax,ay-190,230,300,0,0,7);ctx.fill();
- person(A.avatar,ax,ay+bob,920,'Eron','#9fe8ff',0,draw._face);
- ctx.shadowBlur=0;
+ person(A.avatar,ax,ay+bob,760,'Eron','#9fe8ff',0,draw._face);
  var pr=prog(),hp=pr.hp==null?243:pr.hp;
- ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-120,ay-1060,240,26);
- ctx.fillStyle='#dc2645';ctx.fillRect(ax-118,ay-1058,236*Math.max(0,Math.min(1,hp/243)),20);
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-120,ay-880,240,26);
+ ctx.fillStyle='#dc2645';ctx.fillRect(ax-118,ay-878,236*Math.max(0,Math.min(1,hp/243)),20);
  }
  /* ash embers */
  ctx.fillStyle='rgba(255,170,80,.75)';
