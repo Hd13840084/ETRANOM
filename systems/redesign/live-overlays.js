@@ -6008,7 +6008,10 @@ function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
   /* full-body generated art, larger, edges feathered with an elliptical
      mask so the rectangular portrait blends into the isometric world */
   var pw=h*.78,ph=h*1.12;
-  ctx.save();ctx.translate(x,y+bob);ctx.scale(flip?-1:1,1);
+  /* real walk cycle: stride lean, squash-and-stretch and side sway follow
+     the bob phase so the full-body art walks instead of sliding */
+  var wp=(window.__etrWalkPhase||0)+x*.01,lean=Math.sin(wp)*.055*(bob?1:.35),squash=1+Math.sin(wp*2)*.022*(bob?1:.3),sway=Math.sin(wp)*h*.018*(bob?1:.25);
+  ctx.save();ctx.translate(x+sway,y+bob);ctx.rotate(lean);ctx.scale((flip?-1:1)/squash,squash);
   ctx.beginPath();ctx.ellipse(0,-ph*.48,pw*.52,ph*.54,0,0,7);ctx.clip();
   try{ctx.filter='brightness(1.28) saturate(1.12)';}catch(e){}
   ctx.drawImage(im,-pw/2,-ph,pw,ph);ctx.restore();
@@ -6509,8 +6512,9 @@ function draw(t){
  var speed=Math.min(1,Math.hypot(dx,dy)/7);
  draw._walk=(draw._walk||0)+speed*.55;
  var bob=speed>.04?-Math.abs(Math.sin(draw._walk))*16*speed:Math.sin(t/700)*5;
+ window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
-  for(var fd=0;fd<4;fd++){ctx.beginPath();ctx.arc(ax-42+fd*28,ay+12+Math.sin(draw._walk*2+fd)*5,8,0,7);ctx.fill();}}
+  for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
  ctx.shadowColor='#8b5cf6';ctx.shadowBlur=22;
  person(A.avatar,ax,ay+bob,242,'Eron','#9fe8ff',0,draw._face);
  ctx.shadowBlur=0;
