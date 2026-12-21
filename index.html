@@ -5493,3 +5493,52 @@ item('📚 وضعیت دانش باستان',function(){show('📚 کتاب‌ه
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3881-V3889 advanced forge live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1079;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⚒ آهنگری پیشرفته برام';
+toggle.style.cssText='position:fixed;left:10px;top:2836px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2888px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+function week(){var d=new Date();return d.getFullYear()+'-W'+Math.ceil((((d-new Date(d.getFullYear(),0,1))/864e5)+1)/7);}
+
+item('⚒ پالایش سلاح برام · تا سطح ۱۰',function(){
+ prog.refineLevel=prog.refineLevel||0;
+ if(prog.refineLevel>=10){show('⚒ سلاح در پالایش نهایی ۱۰ است.');return;}
+ var gold=100*(prog.refineLevel+1),mat=2+prog.refineLevel;
+ if(prog.gold<gold){show(gold+' طلا لازم است.');return;}
+ if(prog.materials<mat){show(mat+' مواد لازم است؛ مواد تو '+prog.materials);return;}
+ prog.gold-=gold;prog.materials-=mat;prog.refineLevel++;prog.power+=3;save();
+ show('⚒ سلاح پالایش سطح '+prog.refineLevel+' شد!<br>قدرت +۳');
+});
+item('🗡 تیز کردن روزانه سلاح · ۳۰ طلا',function(){
+ prog.sharpenDone=prog.sharpenDone||{};
+ if(prog.sharpenDone[today()]){show('🗡 امروز سلاح تیز شده.');return;}
+ if(prog.gold<30){show('۳۰ طلا لازم است.');return;}
+ prog.gold-=30;prog.sharpenDone[today()]=true;prog.power+=1;prog.sharpens=(prog.sharpens||0)+1;save();
+ show('🗡 سلاح تیز شد! قدرت +۱');
+});
+item('🛡 صیقل زره · ۲ مواد',function(){
+ if(prog.materials<2){show('۲ مواد لازم است.');return;}
+ prog.materials-=2;prog.hp+=40;prog.polishes=(prog.polishes||0)+1;save();
+ show('🛡 زره صیقل خورد! جان +۴۰');
+});
+item('⚒ وضعیت آهنگری پیشرفته',function(){show('⚒ پالایش سلاح '+(prog.refineLevel||0)+'/۱۰<br>تیز کردن '+(prog.sharpens||0)+' · صیقل '+(prog.polishes||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
