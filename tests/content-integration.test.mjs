@@ -25,4 +25,6 @@ for(let r=1;r<=10;r++)assert.equal(monsters.filter(m=>m.region===r).length,36,'m
 assert.ok(live.includes('content-complete/towers.json'),'next tower wired into existing bag sheet');
 assert.ok(live.includes('etr-next-tower'),'next tower element present');
 for(let r=1;r<=10;r++)assert.equal(towers.filter(t=>t.region===r).length,1,'tower region '+r);
+assert.ok(live.includes('etr-region-npcs'),'region NPCs wired into existing bag sheet');
+assert.equal(npcs.length,90); assert.equal(npcs.slice(10).length,80);
 console.log('content-integration ok',summary);
