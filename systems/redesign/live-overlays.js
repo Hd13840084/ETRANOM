@@ -6471,6 +6471,73 @@ function drawRegion(t,playerEnt){
    ctx.beginPath();ctx.ellipse(wx2,wy2,120,30,0,0,7);ctx.stroke();}
   label('🌊 رود ورداش',rx+90,WH*.30,'#dff3ff',52);
  })();
+ /* Vardash stone bridge where the east road crosses the river: raised
+    isometric deck (2:1 diamond paving), arched piers standing in the
+    water, shaded side face, rails and lamps at real scale vs the
+    242-unit avatar. Y-sorted just north of the road centre so the
+    avatar walks ON the deck, behind the south rail. No button:
+    crossing is by walking east through zone 4. */
+ (function(){
+  var bx=WW*3.5/6+95,by=WH*.55;
+  if(!inView(bx,by))return;
+  ents.push({y:by-40,fn:function(){
+   shadow(bx,by+300,760);
+   /* piers + arches in the water */
+   [-430,0,430].forEach(function(dx){
+    ctx.fillStyle='#3d2f47';ctx.fillRect(bx+dx-86,by+60,172,430);
+    ctx.fillStyle='#574a68';ctx.fillRect(bx+dx-86,by+60,70,430);
+    ctx.fillStyle='rgba(190,225,255,.55)';
+    ctx.beginPath();ctx.ellipse(bx+dx,by+492,190,44,0,0,7);ctx.fill();});
+   ctx.strokeStyle='#2e2440';ctx.lineWidth=54;
+   [-215,215].forEach(function(dx){
+    ctx.beginPath();ctx.arc(bx+dx,by+250,215,Math.PI,0);ctx.stroke();});
+   /* shaded south side face of the deck */
+   ctx.fillStyle='#463a55';ctx.beginPath();
+   ctx.moveTo(bx-820,by-150);ctx.lineTo(bx+820,by-150);
+   ctx.lineTo(bx+700,by+190);ctx.lineTo(bx-700,by+190);
+   ctx.closePath();ctx.fill();
+   ctx.strokeStyle='rgba(20,14,32,.6)';ctx.lineWidth=7;
+   for(var sx=-640;sx<=640;sx+=160){
+    ctx.beginPath();ctx.moveTo(bx+sx,by-150);ctx.lineTo(bx+sx*.88,by+190);ctx.stroke();}
+   /* raised deck top: lit stone with iso diamond paving */
+   var dg=ctx.createLinearGradient(bx,by-430,bx,by-140);
+   dg.addColorStop(0,'#8a7a8e');dg.addColorStop(1,'#6b5a72');
+   ctx.fillStyle=dg;ctx.beginPath();
+   ctx.moveTo(bx-820,by-150);ctx.lineTo(bx-700,by-430);
+   ctx.lineTo(bx+700,by-430);ctx.lineTo(bx+820,by-150);
+   ctx.closePath();ctx.fill();
+   ctx.save();ctx.beginPath();
+   ctx.moveTo(bx-820,by-150);ctx.lineTo(bx-700,by-430);
+   ctx.lineTo(bx+700,by-430);ctx.lineTo(bx+820,by-150);
+   ctx.closePath();ctx.clip();
+   ctx.strokeStyle='rgba(255,235,200,.28)';ctx.lineWidth=4;
+   for(var px3=-860;px3<900;px3+=215){
+    ctx.beginPath();ctx.moveTo(bx+px3,by-430);ctx.lineTo(bx+px3+150,by-140);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx+px3,by-140);ctx.lineTo(bx+px3+150,by-430);ctx.stroke();}
+   ctx.restore();
+   ctx.strokeStyle='rgba(212,175,55,.8)';ctx.lineWidth=11;
+   ctx.beginPath();ctx.moveTo(bx-820,by-150);ctx.lineTo(bx+820,by-150);ctx.stroke();
+   /* rails: north rail behind the walker, posts + double bar */
+   [-418,-168].forEach(function(dy,ri){
+    var inset=ri?820:700;
+    ctx.strokeStyle='#2a2138';ctx.lineWidth=17;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(bx-inset,by+dy-118);ctx.lineTo(bx+inset,by+dy-118);ctx.stroke();
+    ctx.lineWidth=11;
+    ctx.beginPath();ctx.moveTo(bx-inset,by+dy-58);ctx.lineTo(bx+inset,by+dy-58);ctx.stroke();
+    for(var rx2=-inset;rx2<=inset;rx2+=205){
+     ctx.fillStyle='#4b3a52';ctx.fillRect(bx+rx2-17,by+dy-132,34,132);
+     ctx.fillStyle='#d4af37';ctx.beginPath();ctx.arc(bx+rx2,by+dy-142,15,0,7);ctx.fill();}});
+   /* end lamps with warm pools on the deck */
+   [-700,700].forEach(function(dx){
+    ctx.strokeStyle='#2a2138';ctx.lineWidth=15;
+    ctx.beginPath();ctx.moveTo(bx+dx,by-430);ctx.lineTo(bx+dx,by-640);ctx.stroke();
+    var lg=ctx.createRadialGradient(bx+dx,by-662,8,bx+dx,by-662,190);
+    lg.addColorStop(0,'rgba(255,190,90,.9)');lg.addColorStop(1,'rgba(255,190,90,0)');
+    ctx.fillStyle=lg;ctx.beginPath();ctx.arc(bx+dx,by-662,190,0,7);ctx.fill();
+    ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(bx+dx,by-662,24,0,7);ctx.fill();});
+   label('🌉 پل ورداش',bx,by+330,'#dff3ff',52);
+  }});
+ })();
  /* Rootbound ruins columns in zone 6 (level 10) */
  for(var ci=0;ci<10;ci++){
   var cx2=WW*5/6+260+(ci%5)*270,cy2=WH*(.24+Math.floor(ci/5)*.52);
