@@ -6046,6 +6046,48 @@ function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
   ctx.fillStyle='#5b3a8c';ctx.beginPath();ctx.roundRect(x-h*.21,y-h*.68+bob,h*.42,h*.68,14);ctx.fill();
   ctx.strokeStyle='#d4af37';ctx.lineWidth=3;ctx.stroke();}
  label(name,x,y+48,col||'#fff',Math.max(30,h*.15));}
+function monster(im,x,y,h,name,t,flip,kind){
+ /* Volumetric Region 1 monsters at real scale vs the avatar: quadruped
+    ash wolf, looming undead/wizard photo bodies, giant boss with aura.
+    Y-sorted by caller; red danger ring + HP plate above. */
+ var pulse=1+Math.sin(t/420+x*.01)*.035;
+ ctx.strokeStyle='rgba(220,38,69,.8)';ctx.lineWidth=7;
+ ctx.beginPath();ctx.ellipse(x,y+8,h*.42,h*.13,0,0,7);ctx.stroke();
+ shadow(x,y,h*.40);
+ if(kind==='wolf'){
+  ctx.save();ctx.translate(x,y);ctx.scale((flip?-1:1)*pulse,pulse);
+  var g=ctx.createLinearGradient(0,-h,0,0);g.addColorStop(0,'#4a4458');g.addColorStop(1,'#211c2c');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,-h*.48,h*.52,h*.30,-.08,0,7);ctx.fill();
+  ctx.fillStyle='#332d42';ctx.beginPath();ctx.ellipse(h*.48,-h*.66,h*.30,h*.24,-.25,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(h*.66,-h*.58);ctx.lineTo(h*.98,-h*.42);ctx.lineTo(h*.62,-h*.34);ctx.closePath();ctx.fill();
+  [[.34,-.92],[.58,-.98]].forEach(function(e){ctx.beginPath();ctx.moveTo(h*e[0],h*e[1]+h*.22);
+   ctx.lineTo(h*(e[0]+.10),h*e[1]);ctx.lineTo(h*(e[0]+.20),h*e[1]+h*.24);ctx.closePath();ctx.fill();});
+  ctx.strokeStyle='#2a2438';ctx.lineWidth=h*.11;ctx.lineCap='round';
+  [[-.34,-.28,-.42,0],[-.12,-.24,-.16,0],[.28,-.24,.34,0],[.46,-.30,.56,0]].forEach(function(l){
+   ctx.beginPath();ctx.moveTo(h*l[0],h*l[1]);ctx.lineTo(h*l[2],h*l[3]);ctx.stroke();});
+  ctx.strokeStyle='#3a334c';ctx.lineWidth=h*.13;ctx.beginPath();
+  ctx.moveTo(-h*.48,-h*.58);ctx.quadraticCurveTo(-h*.86,-h*.78,-h*.92,-h*.34);ctx.stroke();
+  ctx.fillStyle='#ff3b57';ctx.beginPath();ctx.arc(h*.58,-h*.68,h*.045,0,7);ctx.fill();
+  ctx.fillStyle='#fff';[0,1,2].forEach(function(i){ctx.beginPath();
+   ctx.moveTo(h*(.78+i*.07),-h*.45);ctx.lineTo(h*(.815+i*.07),-h*.34);ctx.lineTo(h*(.85+i*.07),-h*.45);ctx.closePath();ctx.fill();});
+  ctx.restore();
+ }else{
+  var aura=ctx.createRadialGradient(x,y-h*.55,10,x,y-h*.55,h*.78);
+  aura.addColorStop(0,kind==='boss'?'rgba(220,38,69,.42)':'rgba(124,58,237,.34)');
+  aura.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=aura;
+  ctx.beginPath();ctx.ellipse(x,y-h*.52,h*.62,h*.72,0,0,7);ctx.fill();
+  person(im,x,y,h,name,'#ffb3b3',Math.sin(t/300+x)*8,flip);
+  ctx.fillStyle='#ff3b57';
+  [-1,1].forEach(function(s2){ctx.beginPath();ctx.arc(x+s2*h*.07,y-h*.88,h*.028,0,7);ctx.fill();});
+  if(kind==='boss'){
+   ctx.strokeStyle='#2a1c34';ctx.lineWidth=h*.07;ctx.lineCap='round';
+   [-1,1].forEach(function(s2){ctx.beginPath();ctx.moveTo(x+s2*h*.16,y-h*.98);
+    ctx.quadraticCurveTo(x+s2*h*.48,y-h*1.22,x+s2*h*.55,y-h*.92);ctx.stroke();});
+  }
+  return;
+ }
+ label(name,x,y+52,'#ffb3b3',Math.max(34,h*.16));
+}
 /* Layered RPG map (pattern inspired by top-down RPGs, original ETRANOM art):
    flat ground detail -> Y-sorted props/people by foot -> overhead banners/glow. */
 function hash(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
@@ -6384,13 +6426,17 @@ function drawRegion(t,playerEnt){
  for(var i=0;i<220;i++)(function(i){var tx3=240+hash(i+3100)*(WW-480),ty3=420+hash(i+3200)*(WH-760);
   if(!inView(tx3,ty3))return;ent(ty3,function(){tree(tx3,ty3,3.6+hash(i+3300)*1.6,t);});})(i);
  [[A.dungeon,.16,.42,1150,'سیاه‌چال بیشه خارزار'],[A.tower,.50,.40,1050,'برج باستانی · ۲۰ طبقه'],
-  [A.boss,.82,.42,1250,'باس منطقه ۱']].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
+ ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
+ ent(wy(.56),function(){monster(A.boss,wx(.84),wy(.56),620,'👑 باس منطقه ۱ · پادشاه ریشه‌ها',t,false,'boss');
+  ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(wx(.84)-230,wy(.56)-760,460,30);
+  ctx.fillStyle='#dc2645';ctx.fillRect(wx(.84)-226,wy(.56)-756,452,22);});
  [[.30,.52],[.62,.52],[.86,.66]].forEach(function(p){ent(wy(p[1]),function(){lamp(wx(p[0]),wy(p[1]),t);});});
  ent(wy(.70),function(){signpost(wx(.12),wy(.70),['← شهر خاکستر','→ ویرانه ریشه‌پوش']);});
  [[.38,.74],[.74,.74]].forEach(function(p){ent(wy(p[1]),function(){crate(wx(p[0]),wy(p[1]));});});
  monDefs.forEach(function(m,i){var x=wx(m[2]+Math.sin(t/1100+i*2)*.02),y=wy(m[3]);
-  ent(y,function(){person(m[4],x,y-Math.abs(Math.sin(t/220+i*2))*15,205,m[0],'#ffb3b3',0,Math.cos(t/1100+i*2)<0);
-  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-76,y-240,152,16);ctx.fillStyle='#dc2645';ctx.fillRect(x-74,y-238,148,12);});});
+  var kind=i===0?'wolf':(i===1?'undead':'wizard'),mh=i===0?300:360;
+  ent(y,function(){monster(m[4],x,y-Math.abs(Math.sin(t/220+i*2))*15,mh,m[0],t,Math.cos(t/1100+i*2)<0,kind);
+  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-110,y-mh-120,220,22);ctx.fillStyle='#dc2645';ctx.fillRect(x-106,y-mh-116,212,14);});});
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
  label('منطقه ۱ · جنگل سوخته · جنوب برگشت به شهر خاکستر',WW/2,210,'#ffe9a8',54);
