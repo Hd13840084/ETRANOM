@@ -15,6 +15,21 @@
   };
 })();
 
+/* Mobile integration: overlay timers pause while the game tab/app is hidden,
+   so background intervals do not burn battery/CPU on the phone. The game
+   engine (game.js) keeps its own timers untouched. */
+(function(){
+  var nativeSetInterval=window.setInterval.bind(window);
+  window.__etrNativeSetInterval=nativeSetInterval;
+  window.setInterval=function(cb,delay){
+    if(typeof cb!=='function')return nativeSetInterval(cb,delay);
+    return nativeSetInterval(function(){
+      if(document.hidden)return;
+      cb.apply(null,arguments);
+    },delay);
+  };
+})();
+
 /* ETRANOM live overlays bundle: consolidated from index.html inline scripts, order preserved. */
 
 /* --- overlay script 1/133 --- */
@@ -8903,3 +8918,5 @@ function draw(t){
 requestAnimationFrame(draw);
 window.__etrServicesProps={props:PROPS.length};
 })();
+/* Restore native timers after overlay registration; engine timers stay native. */
+if(window.__etrNativeSetInterval){window.setInterval=window.__etrNativeSetInterval;delete window.__etrNativeSetInterval;}
