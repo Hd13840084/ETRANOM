@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 84000, 'simple index stays light');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 115000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /ash-city-designed\.webp/);
 assert.match(html, /live-interior\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -9,7 +9,7 @@ assert.match(html, /classic\.html/);
 // living city: wandering NPCs, camera, depth sort, collision, ambient life
 assert.match(html, /updateNpc/, 'NPCs patrol waypoints');
 assert.match(html, /route:\[\[/, 'NPC routes defined');
-assert.match(html, /bodies\.sort\(\(a,b\)=>a\.e\.y-b\.e\.y\)/, 'depth sort by feet');
+assert.match(html, /ents\.sort\(\(a,b\)=>a\.y-b\.y\)/, 'depth sort by feet');
 assert.match(html, /cam\.x=damp\(cam\.x,hero\.x\+lx/, 'camera follows hero frame-rate independently');
 assert.match(html, /function blocked/, 'building/fountain collision');
 assert.match(html, /fountain sparkles/, 'ambient fountain life');
@@ -130,3 +130,22 @@ assert.match(html,/adaptive quality keeps the frame rate high/,'DPR adapts to ho
 assert.match(html,/id="fps"/,'live FPS counter on screen');
 assert.doesNotMatch(html,/shadowBlur/,'no per-sprite shadowBlur: too slow for high frame rate');
 console.log('simple-engine high-frame ok');
+
+// framed separate entities: no single plate map, everything designed/placed/animated
+assert.match(html,/Separate framed world entities/,'separate entity system');
+assert.match(html,/function drawGround\(w\)/,'ground drawn tile by tile');
+assert.match(html,/function drawGroundDetails\(w\)/,'ground detail entities');
+assert.match(html,/function drawProp\(q\)/,'each prop designed separately');
+assert.match(html,/function drawFountain\(\)/,'fountain is its own animated structure');
+for(const k of ['pebble','grass','flower','tree','burntTree','bush','rock','crystal','barrel','crate','lamp','stump','column','shelf','table','chair','plant','candle'])
+  assert.match(html,new RegExp("case '"+k+"':"),'framed prop kind '+k);
+assert.match(html,/scatter\('city','pebble',300/,'hundreds of placed pebble clusters');
+assert.match(html,/scatter\('forest','burntTree',62/,'placed burnt trees');
+assert.match(html,/unified painter's algorithm/,'buildings props bodies depth-sort together');
+assert.match(html,/ents\.sort\(\(a,b\)=>a\.y-b\.y\)/,'ground-contact Y sort every frame');
+assert.match(html,/trees\/rocks\/furniture are solid/,'prop base collision');
+assert.match(html,/flowing water frames/,'river animated frame by frame');
+assert.match(html,/expanding ripple frames/,'fountain ripples animated');
+assert.match(html,/orbiting shards/,'crystal shards orbit');
+assert.doesNotMatch(html,/x\.drawImage\(img,0,0,w\.w,w\.h\)/,'no single plate image as the map');
+console.log('simple-engine framed-separate-entities ok');
