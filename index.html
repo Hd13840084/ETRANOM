@@ -6085,3 +6085,146 @@ item('🏪 وضعیت بازار بازیکن رن',function(){show('🏪 پله
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏰 تالار انجمن تورن';
+toggle.style.cssText='position:fixed;left:10px;top:3470px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🏰 ارتقای تالار انجمن تورن تا پله ۱۰ · قدرت +۲ هر پله',function(){
+ prog.guildHallTier=prog.guildHallTier||1;
+ if(prog.guildHallTier>=10){show('🏰 تالار انجمن به پله ۱۰ رسیده.');return;}
+ var cost=200*prog.guildHallTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.guildHallTier+=1;prog.power+=2;save();
+ show('🏰 تالار انجمن تورن پله '+prog.guildHallTier+' شد! قدرت +۲');
+});
+item('📜 ماموریت روزانه تورن · ۳ پیروزی · طلا و تجربه',function(){
+ prog.guildQuestDone=prog.guildQuestDone||{};var day=today();
+ if(prog.guildQuestDone[day]){show('📜 ماموریت امروز تورن انجام شده.');return;}
+ if(prog.wins<3){show('۳ پیروزی لازم است؛ پیروزی تو '+prog.wins);return;}
+ prog.guildQuestDone[day]=true;var gold=100+20*(prog.guildHallTier||1);
+ prog.gold+=gold;prog.xp+=30;save();
+ show('📜 ماموریت تورن کامل شد! +'+gold+' طلا و +۳۰ تجربه');
+});
+item('🚩 ساخت پرچم انجمن · ۵ مواد · قدرت +۲',function(){
+ if(prog.materials<5){show('۵ مواد لازم است؛ مواد تو '+prog.materials);return;}
+ prog.materials-=5;prog.power+=2;prog.guildBanners=(prog.guildBanners||0)+1;save();
+ show('🚩 پرچم انجمن ساخته شد! قدرت +۲ · پرچم‌ها '+prog.guildBanners);
+});
+item('🏰 وضعیت تالار انجمن تورن',function(){show('🏰 پله تالار '+(prog.guildHallTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>پیروزی '+prog.wins+' مواد '+prog.materials+'<br>پرچم‌های انجمن '+(prog.guildBanners||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='✨ افسونگر آمون';
+toggle.style.cssText='position:fixed;left:10px;top:3526px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('✨ ارتقای دکان افسونگر آمون تا پله ۱۰ · قدرت +۲ هر پله',function(){
+ prog.enchanterTier=prog.enchanterTier||1;
+ if(prog.enchanterTier>=10){show('✨ دکان آمون به پله ۱۰ رسیده.');return;}
+ var cost=180*prog.enchanterTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.enchanterTier+=1;prog.power+=2;save();
+ show('✨ دکان افسونگر آمون پله '+prog.enchanterTier+' شد! قدرت +۲');
+});
+item('🪄 افسون روزانه آمون · ۸۰ طلا · قدرت +۱',function(){
+ prog.enchantDone=prog.enchantDone||{};var day=today();
+ if(prog.enchantDone[day]){show('🪄 افسون امروز آمون انجام شده.');return;}
+ if(prog.gold<80){show('۸۰ طلا لازم است.');return;}
+ prog.enchantDone[day]=true;prog.gold-=80;prog.power+=1;save();
+ show('🪄 آمون سلاحت را افسون کرد! قدرت +۱');
+});
+item('🔮 ساخت رون ارغوانی · ۳ سنگ معدن و ۵۰ طلا · قدرت +۳',function(){
+ if(prog.ore<3){show('۳ سنگ معدن لازم است؛ سنگ تو '+prog.ore);return;}
+ if(prog.gold<50){show('۵۰ طلا لازم است.');return;}
+ prog.ore-=3;prog.gold-=50;prog.power+=3;prog.runes=(prog.runes||0)+1;save();
+ show('🔮 رون ارغوانی ساخته شد! قدرت +۳ · رون‌ها '+prog.runes);
+});
+item('✨ وضعیت افسونگر آمون',function(){show('✨ پله دکان '+(prog.enchanterTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>سنگ معدن '+prog.ore+' رون‌ها '+(prog.runes||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⚔ تالار نبرد PvP';
+toggle.style.cssText='position:fixed;left:10px;top:3582px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('⚔ ارتقای تالار نبرد تا پله ۱۰ · قدرت +۲ هر پله',function(){
+ prog.arenaTier=prog.arenaTier||1;
+ if(prog.arenaTier>=10){show('⚔ تالار نبرد به پله ۱۰ رسیده.');return;}
+ var cost=200*prog.arenaTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.arenaTier+=1;prog.power+=2;save();
+ show('⚔ تالار نبرد پله '+prog.arenaTier+' شد! قدرت +۲');
+});
+item('🥊 دوئل روزانه · قدرت ۴۰ · طلا و تجربه و رتبه',function(){
+ prog.duelDone=prog.duelDone||{};var day=today();
+ if(prog.duelDone[day]){show('🥊 دوئل امروز انجام شده.');return;}
+ if(prog.power<40){show('قدرت ۴۰ لازم است؛ قدرت تو '+prog.power);return;}
+ prog.duelDone[day]=true;var gold=120+20*(prog.arenaTier||1);
+ prog.gold+=gold;prog.xp+=40;prog.pvpRating=(prog.pvpRating||1000)+25;save();
+ show('🥊 در دوئل پیروز شدی! +'+gold+' طلا و +۴۰ تجربه · رتبه '+prog.pvpRating);
+});
+item('👑 چالش قهرمان هفتگی · قدرت ۱۰۰ · قدرت +۵ و جواهر',function(){
+ prog.championDone=prog.championDone||{};var d=new Date(),week=d.getUTCFullYear()+'-W'+Math.ceil((((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000)+1)/7);
+ if(prog.championDone[week]){show('👑 چالش قهرمان این هفته انجام شده.');return;}
+ if(prog.power<100){show('قدرت ۱۰۰ لازم است؛ قدرت تو '+prog.power);return;}
+ prog.championDone[week]=true;prog.power+=5;prog.gems+=1;prog.pvpRating=(prog.pvpRating||1000)+50;save();
+ show('👑 قهرمان تالار نبرد شدی! قدرت +۵ و 💎 جواهر +۱ · رتبه '+prog.pvpRating);
+});
+item('⚔ وضعیت تالار نبرد PvP',function(){show('⚔ پله تالار '+(prog.arenaTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>رتبه PvP '+(prog.pvpRating||1000)+' جواهر '+prog.gems);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
