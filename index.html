@@ -1576,7 +1576,7 @@ var inside=null,lastTap=0;
 var npcSprites=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_2',.50,.72],['آمون','summoner_1',.32,.66],['سنا','shaman_1',.68,.66],['میرا','ranger_1',.22,.80],['آردن','paladin_1',.50,.34],['رن','assassin_1',.78,.80]].map(function(n){return{name:n[0],im:img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'),x:n[2],y:n[3]};});
 window.addEventListener('touchend',function(){var now=Date.now();if(now-lastTap<350){if(inside)inside=null;else if(py<.40&&px>.65)inside='smith';else if(py<.40&&px<.35)inside='inn';else if(py>=.40&&py<.65&&px<.30)inside='alchemy';}lastTap=now;});
 function ok(i){return i.complete&&i.naturalWidth;}
-var px=.5,py=.58,tx=.5,ty=.58,keys={};
+var saved=null;try{saved=JSON.parse(localStorage.getItem('etranom_pos')||'null');}catch(e){}var px=saved?saved.x:.5,py=saved?saved.y:.58,tx=px,ty=py,keys={},saveTick=0;
 window.addEventListener('keydown',function(e){keys[e.key]=true;});
 window.addEventListener('keyup',function(e){keys[e.key]=false;});
 var joy=document.createElement('div');joy.textContent='◉';joy.style.cssText='position:fixed;left:18px;bottom:86px;width:84px;height:84px;border-radius:50%;background:rgba(24,16,44,.75);border:2px solid #d4af37;color:#ffe9a8;font-size:34px;display:flex;align-items:center;justify-content:center;z-index:1001;touch-action:none;user-select:none';document.body.appendChild(joy);
@@ -1608,7 +1608,7 @@ var near=py<.36?(px<.35?'مسافرخانه الا':px>.65?'آهنگری برا�
 ctx.fillStyle='rgba(20,14,34,.85)';ctx.fillRect(c.width/2-110,c.height*.84,220,26);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('نزدیک: '+near+' · برای گفتگو نزدیک شو',c.width/2,c.height*.84+18);
 var talk={'برام':'برام: شمشیرت رو تیز کنم؟','الا':'الا: به مسافرخانه خوش آمدی','لیورا':'لیورا: معجون تازه دارم','تورن':'تورن: انجمن آماده نبرده','نارا':'نارا: زخمت رو درمان می‌کنم','آمون':'آمون: افسون روی سلاحت می‌ذارم','سنا':'سنا: شعلهٔ معبد ازت محافظت کنه','میرا':'میرا: اسب تازه برای سفر دارم','آردن':'آردن: دروازه شمالی امنه، جنگل سوخته نه','رن':'رن: بازار بازیکن‌ها اینجاست'};
 if(!inside)npcSprites.forEach(function(n){if(Math.abs(px-n.x)<.09&&Math.abs(py-n.y)<.09){ctx.fillStyle='rgba(18,12,32,.92)';ctx.fillRect(c.width/2-160,c.height*.76,320,30);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText(talk[n.name]||n.name,c.width/2,c.height*.76+20);}});ctx.shadowBlur=0;
-requestAnimationFrame(draw);}draw();})();
+if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}requestAnimationFrame(draw);}draw();})();
 </script>
 
 <script>
