@@ -6401,6 +6401,84 @@ function drawRegion(t,playerEnt){
   var kind=i===0?'wolf':(i===1?'undead':'wizard'),mh=i===0?300:360;
   ent(y,function(){monster(m[4],x,y-Math.abs(Math.sin(t/220+i*2))*15,mh,m[0],t,Math.cos(t/1100+i*2)<0,kind);
   ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-110,y-mh-120,220,22);ctx.fillStyle='#dc2645';ctx.fillRect(x-106,y-mh-116,212,14);});});
+ /* Volumetric zone life at real scale: burnt trees, thorn thickets, ash
+    rocks, Vardash river with animated current, ruin columns. Y-sorted
+    with monsters/avatar; view-culled so mobile stays light. */
+ function burntTree(x,y,sc){
+  shadow(x,y,120*sc);
+  ctx.strokeStyle='#241a16';ctx.lineCap='round';
+  ctx.lineWidth=34*sc;ctx.beginPath();ctx.moveTo(x,y);
+  ctx.quadraticCurveTo(x-18*sc,y-260*sc,x+8*sc,y-470*sc);ctx.stroke();
+  ctx.lineWidth=17*sc;
+  [[-190,-560],[-110,-640],[150,-590],[205,-505],[40,-700]].forEach(function(b){
+   ctx.beginPath();ctx.moveTo(x+4*sc,y-430*sc);
+   ctx.quadraticCurveTo(x+b[0]*.55*sc,y+(b[1]+90)*sc,x+b[0]*sc,y+b[1]*sc);ctx.stroke();});
+  ctx.strokeStyle='rgba(255,120,50,.75)';ctx.lineWidth=6*sc;
+  ctx.beginPath();ctx.moveTo(x-8*sc,y-60*sc);
+  ctx.quadraticCurveTo(x-22*sc,y-250*sc,x-2*sc,y-420*sc);ctx.stroke();
+  var fl=.55+.45*Math.sin(t/300+x*.01);
+  ctx.fillStyle='rgba(255,'+(130+Math.round(fl*70))+',50,'+(.35+fl*.45)+')';
+  ctx.beginPath();ctx.arc(x+8*sc,y-478*sc,13*sc*fl+5,0,7);ctx.fill();
+ }
+ function ashRock(x,y,sc){
+  shadow(x,y,150*sc);
+  ctx.fillStyle='#3c3548';ctx.beginPath();
+  ctx.moveTo(x-170*sc,y);ctx.lineTo(x-95*sc,y-190*sc);ctx.lineTo(x+30*sc,y-270*sc);
+  ctx.lineTo(x+165*sc,y-120*sc);ctx.lineTo(x+185*sc,y);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#574a68';ctx.beginPath();
+  ctx.moveTo(x-95*sc,y-190*sc);ctx.lineTo(x+30*sc,y-270*sc);
+  ctx.lineTo(x+55*sc,y-60*sc);ctx.lineTo(x-40*sc,y-40*sc);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(192,132,252,.8)';ctx.lineWidth=7*sc;
+  ctx.beginPath();ctx.moveTo(x-95*sc,y-190*sc);ctx.lineTo(x+30*sc,y-270*sc);
+  ctx.lineTo(x+165*sc,y-120*sc);ctx.stroke();
+ }
+ for(var ti=0;ti<150;ti++){
+  var tx3=hash(ti+3100)*WW,ty3=260+hash(ti+3200)*(WH-520);
+  if(Math.abs(ty3-WH*.55)<300)continue; /* keep east road clear */
+  if(!inView(tx3,ty3))continue;
+  (function(x,y,i){var sc=.8+hash(i+3300)*.9;
+   ents.push({y:y,fn:function(){
+    if(i%5===4)ashRock(x,y,sc);
+    else if(i%5===3)tree(x,y,4.2*sc,t);
+    else burntTree(x,y,sc);}});})(tx3,ty3,ti);
+ }
+ /* Vardash river across zone 4 (levels 7-8): isometric banks + current */
+ (function(){
+  var rx=WW*3.5/6;
+  if(!inView(rx,WH/2))return;
+  ctx.fillStyle='#4a3b2c';ctx.beginPath();
+  ctx.moveTo(rx-330,0);ctx.lineTo(rx+330,0);ctx.lineTo(rx+520,WH);ctx.lineTo(rx-140,WH);
+  ctx.closePath();ctx.fill();
+  var wg=ctx.createLinearGradient(rx-260,0,rx+420,0);
+  wg.addColorStop(0,'#2c4a78');wg.addColorStop(.5,'#4a7ab8');wg.addColorStop(1,'#2c4a78');
+  ctx.fillStyle=wg;ctx.beginPath();
+  ctx.moveTo(rx-250,0);ctx.lineTo(rx+250,0);ctx.lineTo(rx+440,WH);ctx.lineTo(rx-60,WH);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(190,225,255,.75)';ctx.lineWidth=9;
+  for(var wi2=0;wi2<16;wi2++){
+   var wy2=((wi2*430+t*.14)%(WH+300))-150;
+   var wx2=rx-120+((wi2*173)%300)+(wy2/WH)*190;
+   if(!inView(wx2,wy2))continue;
+   ctx.beginPath();ctx.ellipse(wx2,wy2,120,30,0,0,7);ctx.stroke();}
+  label('🌊 رود ورداش',rx+90,WH*.30,'#dff3ff',52);
+ })();
+ /* Rootbound ruins columns in zone 6 (level 10) */
+ for(var ci=0;ci<10;ci++){
+  var cx2=WW*5/6+260+(ci%5)*270,cy2=WH*(.24+Math.floor(ci/5)*.52);
+  if(!inView(cx2,cy2))continue;
+  (function(x,y,i){ents.push({y:y,fn:function(){
+   shadow(x,y,150);
+   var hh=560+hash(i+3400)*340;
+   ctx.fillStyle='#4b3a52';ctx.fillRect(x-78,y-hh,78,hh);
+   ctx.fillStyle='#3d2f47';ctx.fillRect(x,y-hh,78,hh);
+   ctx.fillStyle='#5d4a68';ctx.fillRect(x-108,y-hh-64,216,64);
+   ctx.fillStyle='#5d4a68';ctx.fillRect(x-108,y-54,216,54);
+   ctx.strokeStyle='rgba(95,158,106,.9)';ctx.lineWidth=13;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(x-70,y-hh+40);
+   ctx.quadraticCurveTo(x+90,y-hh*.55,x-60,y-70);ctx.stroke();
+   ctx.fillStyle='#c084fc';ctx.beginPath();ctx.arc(x,y-hh-96,17,0,7);ctx.fill();
+  }});})(cx2,cy2,ci);
+ }
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
  label('منطقه ۱ · جنگل سوخته · جنوب برگشت به شهر خاکستر',WW/2,210,'#ffe9a8',54);
