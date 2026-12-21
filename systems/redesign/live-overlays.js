@@ -6379,6 +6379,80 @@ function bindPartyWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Equipment window (inspired by classic MMO equipment screens and mobile
+   RPG gear pages, ETRANOM style): gear-score banner, ten fixed slots with
+   rarity frames, upgrade/enchant/repair rows in their fixed homes.
+   Lives only in the game menu equipment section; bag holds items only and
+   no button is added to the map. */
+function equipmentWindow(p){
+ var star=Math.min(5,p.gearStar||0),rarity=star>=5?'legendary':star>=4?'epic':star>=3?'rare':star>=2?'uncommon':'common';
+ var rarityFa={common:'عادی',uncommon:'غیرعادی',rare:'کمیاب',epic:'حماسی',legendary:'افسانه‌ای'}[rarity];
+ var dur=p.durability==null?100:p.durability;
+ var score=(p.weaponLevel||0)*10+(p.armorLevel||0)*10+star*25+(p.enchantLevel||0)*8+(p.gearLevel||0)*6;
+ var slots=[
+  ['⛑','کلاه‌خود',0,'خانه خالی؛ از ساخت و باس‌های منطقه پر می‌شود.'],
+  ['📿','گردنبند',0,'خانه خالی؛ از ماموریت و صندوق‌های منطقه پر می‌شود.'],
+  ['🧥','شنل',0,'خانه خالی؛ از ساخت حرفه‌ای و بازار رن پر می‌شود.'],
+  ['🧤','دستکش',0,'خانه خالی؛ از ساخت و دراپ هیولاها پر می‌شود.'],
+  ['➰','کمربند',0,'خانه خالی؛ از ساخت و ماموریت‌های فرعی پر می‌شود.'],
+  ['🗡','سلاح',p.weaponLevel||0,'سطح سلاح '+(p.weaponLevel||0)+' · ستاره '+star+' از ۵ · برای ارتقا با راه‌رفتن پیش برام در آهنگری برو.'],
+  ['🛡','زره',p.armorLevel||0,'سطح زره '+(p.armorLevel||0)+' · افسون +'+(p.enchantLevel||0)+' · برای افسون با راه‌رفتن پیش آمون برو.'],
+  ['🔰','سپر',0,'خانه خالی؛ از ساخت و باس‌های برج پر می‌شود.'],
+  ['💍','حلقه',0,'خانه خالی؛ از صندوق مخفی و باس نهایی پر می‌شود.'],
+  ['🥾','چکمه',0,'خانه خالی؛ از ساخت و ماموریت‌های منطقه پر می‌شود.']
+ ];
+ var grid=slots.map(function(r){
+  var filled=r[2]>0;
+  return '<button class="etr-equip-slot '+(filled?'filled rarity-'+rarity:'empty')+'" data-equip-slot'
+   +' data-name="'+r[0]+' '+r[1]+'" data-meta="'+r[3]+'<br>دکمه سفر وجود ندارد؛ برای رسیدن به آهنگری و افسونگر روی نقشه راه برو.">'
+   +'<span class="etr-equip-icon">'+r[0]+'</span><b>'+r[1]+'</b>'
+   +'<small>'+(filled?'سطح '+r[2]+(star?' · '+'★'.repeat(star):''):'خالی')+'</small></button>';
+ }).join('');
+ var rows=[
+  ['⚒','ارتقای سلاح و زره',(p.weaponLevel||0)+(p.armorLevel||0),40,'upgrade','سلاح سطح '+(p.weaponLevel||0)+' و زره سطح '+(p.armorLevel||0)+'؛ ارتقا پیش برام در آهنگری شهر خاکستر با طلا و سنگ معدن انجام می‌شود.'],
+  ['⭐','ستاره تجهیزات',star,5,'upgrade','ستاره تجهیزات '+star+' از ۵ · کمیابی فعلی '+rarityFa+'؛ ستاره بالاتر قدرت و قاب طلایی خانه‌ها را بیشتر می‌کند.'],
+  ['✨','افسون آمون',p.enchantLevel||0,10,'enchant','سطح افسون '+(p.enchantLevel||0)+'؛ آمون در مغازه افسونگر شهر خاکستر سلاح و زره را افسون می‌کند.'],
+  ['💎','جواهر و نشاندن',p.gems||0,20,'enchant','جواهر تو '+(p.gems||0)+' عدد است؛ نشاندن جواهر در تجهیزات قدرت اضافه می‌دهد.'],
+  ['🔧','دوام و تعمیر',dur,100,'repair','دوام تجهیزات '+dur+'٪ و تعمیرها '+(p.repairs||0)+' بار؛ تعمیر کامل پیش برام در آهنگری انجام می‌شود.'],
+  ['🧱','مواد ارتقا',p.materials||0,50,'repair','مواد ساخت '+(p.materials||0)+' و سنگ معدن '+(p.ore||0)+' داری؛ مواد از شکار، معدن‌کاری و دراپ هیولاها جمع می‌شود.']
+ ];
+ var list=rows.map(function(r){
+  var pct=Math.max(0,Math.min(100,Math.round(r[2]/r[3]*100))),done=r[2]>=r[3];
+  return '<button class="etr-equip-row'+(done?' done':'')+'" data-equip-row="'+r[4]+'" data-name="'+r[0]+' '+r[1]+'"'
+   +' data-meta="پیشرفت: '+r[2]+' از '+r[3]+(done?' · ✅ کامل شد':' · مانده '+(r[3]-r[2]))+'<br>'+r[5]+'">'
+   +'<span class="etr-equip-medal">'+(done?'✅':r[0])+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+r[1]+(done?' · کامل شد':'')+'</b>'
+   +'<small>'+({upgrade:'ارتقا',enchant:'افسون و جواهر',repair:'دوام و مواد'}[r[4]])+' · '+r[2]+' از '+r[3]+'</small>'
+   +'<span class="etr-world-bar"><i style="width:'+pct+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">'+pct+'٪</span></button>';
+ }).join('');
+ return '<div class="etr-equip-window"><div class="etr-equip-banner"><span class="etr-equip-crest">🛡</span><div>'
+  +'<b>تجهیزات '+escHtml(p.name||'Eron')+'</b>'
+  +'<small>امتیاز تجهیزات '+score+' · کمیابی '+rarityFa+' · ستاره '+star+' از ۵ · سطح تو '+(p.level||1)+' از ۱۰۰</small>'
+  +'<span class="etr-world-bar"><i style="width:'+dur+'%"></i></span>'
+  +'<small>دوام تجهیزات '+dur+'٪'+(dur<40?' · ⚠ نزدیک خرابی است؛ پیش برام تعمیر کن.':' · سالم است.')+'</small></div></div>'
+  +'<div class="etr-equip-slots">'+grid+'</div>'
+  +'<div class="etr-quest-tabs etr-equip-tabs" role="tablist">'
+  +[['all','همه'],['upgrade','ارتقا'],['enchant','افسون'],['repair','تعمیر']].map(function(t,i){
+     return '<button role="tab" data-equip-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-equip-list">'+list+'</div>'
+  +'<div class="etr-bag-detail" id="etr-equip-detail">روی یک خانه تجهیزات یا ردیف بزن تا جایش و راه پرکردنش را ببینی؛ ارتقا و تعمیر با راه‌رفتن پیش برام و آمون انجام می‌شود.</div>'
+  +'</div>';
+}
+function bindEquipmentWindow(root){
+ root.querySelectorAll('[data-equip-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-equip-filter');
+  root.querySelectorAll('[data-equip-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-equip-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-equip-row')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-equip-slot],[data-equip-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-equip-slot],[data-equip-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-equip-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🛡</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6391,7 +6465,7 @@ var MENU_SECTIONS=[
  ['character','🧙','شخصیت','پنجره شخصیت و تجهیزات',function(p){return Promise.resolve(characterWindow(p));}],
  ['social','🏰','انجمن و دوستان','تالار انجمن، دوستان و رتبه',function(p){return Promise.resolve(guildWindow(p));}],
  ['daily','📅','روزانه','تقویم ورود و کارهای امروز',function(p){return Promise.resolve(dailyWindow(p));}],
- ['equipment','🛡','تجهیزات','سلاح، زره و افسون',function(p){return Promise.resolve(menuCard('🗡','سلاح و زره','سطح سلاح '+(p.weaponLevel||0)+' · سطح زره '+(p.armorLevel||0)+'<br>ستاره تجهیزات '+(p.gearStar||0)+' از ۵ · سطح افسون '+(p.enchantLevel||0))+menuCard('🔧','دوام و تعمیر','دوام تجهیزات '+(p.durability==null?100:p.durability)+'٪ · تعمیرها '+(p.repairs||0)+'<br>برای تعمیر و ارتقا با راه‌رفتن پیش برام در آهنگری برو.'));}],
+ ['equipment','🛡','تجهیزات','پنجره تجهیزات و افسون',function(p){return Promise.resolve(equipmentWindow(p));}],
  ['worldmap','🌍','نقشه جهان','ده منطقه و سطح آن‌ها',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return worldMapWindow(p,d);});}],
  ['party','👥','گروه','قاب گروه، نقش‌ها و رید',function(p){return Promise.resolve(partyWindow(p));}],
  ['market','🏪','بازار','خرید، فروش و حراج',function(p){return Promise.resolve(menuCard('🛒','بازار بازیکنان رن','فروش بازار '+(p.marketSales||0)+' · فروش حراج '+(p.auctionSales||0)+'<br>کارمزد بازار ۵٪ · امتیاز وفاداری رن '+(p.loyalty||0))+menuCard('🚶','جای بازار','بازار در بخش تجاری شهر خاکستر است؛ روی نقشه راه برو و وارد بازار رن شو.'));}],
@@ -6408,7 +6482,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

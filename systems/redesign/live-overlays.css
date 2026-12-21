@@ -482,3 +482,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-party-row.selected{transform:translateY(-1px);box-shadow:0 0 20px rgba(52,211,153,.5)}
 .etr-party-medal{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(52,211,153,.85);background:radial-gradient(circle at 35% 25%,rgba(52,211,153,.5),rgba(16,36,28,.95) 65%);font-size:24px}
 @media(max-width:560px){.etr-party-frames{grid-template-columns:repeat(3,1fr)}.etr-party-frame{min-height:108px}}
+
+
+/* RPG equipment window: gear banner, ten fixed rarity slots, upgrade rows. */
+.etr-equip-window{border:1px solid rgba(212,175,55,.55);border-radius:20px;padding:14px;background:radial-gradient(circle at 50% 0,rgba(249,115,22,.26),transparent 55%),linear-gradient(160deg,rgba(71,42,27,.92),rgba(16,11,29,.96))}
+.etr-equip-banner{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:12px;border:2px solid rgba(212,175,55,.7);border-radius:18px;background:radial-gradient(circle at 85% 15%,rgba(212,175,55,.38),transparent 55%),linear-gradient(135deg,rgba(92,52,32,.94),rgba(20,14,38,.96));box-shadow:0 0 22px rgba(249,115,22,.28),inset 0 1px 0 rgba(255,255,255,.16)}
+.etr-equip-banner>div{flex:1}.etr-equip-banner b{display:block;color:#ffe9a8;font-size:17px}
+.etr-equip-banner small{display:block;color:#cdbcf5;font-size:11px;line-height:1.9}
+.etr-equip-crest{width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;border-radius:16px;border:2px solid #ffe9a8;background:radial-gradient(circle at 35% 25%,rgba(255,233,168,.6),rgba(58,32,18,.95) 65%);font-size:34px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.etr-equip-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:10px}
+.etr-equip-slot{min-height:96px;border-radius:16px;border:1px solid rgba(249,115,22,.55);background:linear-gradient(160deg,rgba(92,52,32,.94),rgba(16,11,29,.94));color:#f3e9d2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 3px;font-family:Tahoma,sans-serif;cursor:pointer;text-align:center}
+.etr-equip-slot.empty{opacity:.6;filter:saturate(.45);border-style:dashed}
+.etr-equip-slot.filled.rarity-rare{border-color:#38bdf8;box-shadow:0 0 14px rgba(56,189,248,.4)}
+.etr-equip-slot.filled.rarity-epic{border-color:#c084fc;box-shadow:0 0 16px rgba(192,132,252,.5)}
+.etr-equip-slot.filled.rarity-legendary{border:2px solid #d4af37;box-shadow:0 0 20px rgba(212,175,55,.6)}
+.etr-equip-slot.selected{transform:translateY(-2px);box-shadow:0 0 20px rgba(249,115,22,.55)}
+.etr-equip-slot b{color:#ffe9a8;font-size:11px}.etr-equip-slot small{color:#cdbcf5;font-size:9px;line-height:1.6}
+.etr-equip-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(212,175,55,.85);background:radial-gradient(circle at 35% 25%,rgba(255,233,168,.5),rgba(44,24,16,.95) 65%);font-size:22px;filter:drop-shadow(0 5px 9px rgba(0,0,0,.5))}
+.etr-equip-tabs{grid-template-columns:repeat(4,1fr)}
+.etr-equip-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.etr-equip-row{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;text-align:right;border:1px solid rgba(249,115,22,.5);border-radius:14px;background:linear-gradient(135deg,rgba(82,46,30,.92),rgba(16,11,29,.92));color:#f3e9d2;padding:9px 10px;font-family:Tahoma,sans-serif;cursor:pointer}
+.etr-equip-row.done{border-color:rgba(212,175,55,.9)}
+.etr-equip-row.selected{transform:translateY(-1px);box-shadow:0 0 20px rgba(249,115,22,.5)}
+.etr-equip-medal{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(249,115,22,.85);background:radial-gradient(circle at 35% 25%,rgba(249,115,22,.5),rgba(44,24,16,.95) 65%);font-size:24px}
+@media(max-width:560px){.etr-equip-slots{grid-template-columns:repeat(3,1fr)}.etr-equip-slot{min-height:88px}}
