@@ -5906,13 +5906,80 @@ function bindBestiaryWindow(root){
  };});
 }
 
+/* Crafting window (inspired by classic MMO profession/recipe books and
+   mobile RPG crafting screens, ETRANOM style): search, rarity tabs, slot
+   chips, recipe rows in fixed homes, tap for materials and drop source.
+   Lives only in the game menu craft section; bag and map stay clean. */
+var RARITY_CLASS={'معمولی':'common','غیرمعمول':'uncommon','کمیاب':'rare','حماسی':'epic','افسانه‌ای':'legendary','اسطوره‌ای':'mythic'};
+var SLOT_ICON={'سلاح اصلی':'🗡','سلاح دوم':'🗡','زره':'🧥','کلاه':'⛑','چکمه':'🥾','دستکش':'🧤','ساق‌پوش':'🦵','بازوبند':'💪','حلقه ۱':'💍','حلقه ۲':'💍','گردنبند':'📿','شنل':'🧣','نشان':'🎖'};
+function craftWindow(p,recipes,materials){
+ var region=menuRegion(p),names={};
+ materials.forEach(function(m){names[m.id]=m.name;});
+ var rarities=['همه','معمولی','غیرمعمول','کمیاب','حماسی','افسانه‌ای','اسطوره‌ای'];
+ var slots=['همه'];recipes.forEach(function(r){if(slots.indexOf(r.slot)<0)slots.push(r.slot);});
+ var rows=recipes.map(function(r){
+  var mats=r.ingredients.map(function(x){return escHtml(names[x.material_id]||x.material_id)+' ×'+x.quantity;}).join('، ');
+  var meta=escHtml(r.slot)+' · '+escHtml(r.rarity)+' · سطح آیتم '+(r.item_level||r.recipe_level||1)
+   +'<br>مواد لازم: '+mats
+   +(r.drop_source_label_fa?'<br>منبع دستور: '+escHtml(r.drop_source_label_fa)+' ('+(r.drop_chance_percent||0)+'٪)':'')
+   +'<br>برای ساخت روی نقشه راه برو و پیش برام در آهنگری یا لیورا در کیمیاگری برو؛ دکمه سفر وجود ندارد.';
+  return '<button class="etr-craft-row rarity-'+(RARITY_CLASS[r.rarity]||'common')+'" data-recipe="'+escHtml(r.id)+'"'
+   +' data-rarity="'+escHtml(r.rarity)+'" data-slot="'+escHtml(r.slot)+'" data-name="'+escHtml(r.name)+'"'
+   +' data-search="'+escHtml((r.name+' '+r.slot+' '+r.rarity).toLowerCase())+'" data-meta="'+meta+'">'
+   +'<span class="etr-craft-icon">'+(SLOT_ICON[r.slot]||'⚒')+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+escHtml(r.name)+'</b>'
+   +'<small>'+escHtml(r.slot)+' · '+escHtml(r.rarity)+' · '+mats+'</small></span>'
+   +'<span class="etr-skill-lv">سطح '+(r.item_level||r.recipe_level||1)+'</span></button>';
+ }).join('');
+ return '<div class="etr-craft-window"><div class="etr-skill-head"><b>دفتر ساخت منطقه '+region+'</b>'
+  +'<span>'+recipes.length+' دستور ساخت · '+materials.length+' ماده · '+slots.length+' جایگاه تجهیزات · سطح تو '+(p.level||1)+' از ۱۰۰</span></div>'
+  +'<input class="etr-craft-search" id="etr-craft-search" type="search" placeholder="🔎 جستجوی دستور، جایگاه یا کمیابی…" aria-label="جستجوی دستور ساخت">'
+  +'<div class="etr-craft-tabs" role="tablist">'+rarities.map(function(r,i){
+     return '<button role="tab" data-rarity-filter="'+r+'" class="'+(i===0?'active':'')+'">'+r+'</button>';}).join('')+'</div>'
+  +'<div class="etr-craft-chips">'+slots.map(function(sl,i){
+     return '<button data-slot-filter="'+escHtml(sl)+'" class="'+(i===0?'active':'')+'">'+escHtml(sl)+'</button>';}).join('')+'</div>'
+  +'<div class="etr-craft-count" id="etr-craft-count"></div>'
+  +'<div class="etr-craft-list">'+rows+'</div>'
+  +'<div class="etr-bag-detail" id="etr-craft-detail">روی یک دستور بزن تا مواد و منبعش را ببینی.</div></div>';
+}
+function bindCraftWindow(root){
+ var list=root.querySelector('.etr-craft-list');if(!list)return;
+ var rarity='همه',slot='همه',query='';
+ function apply(){
+  var shown=0;
+  list.querySelectorAll('.etr-craft-row').forEach(function(r){
+   var show=(rarity==='همه'||r.getAttribute('data-rarity')===rarity)
+    &&(slot==='همه'||r.getAttribute('data-slot')===slot)
+    &&(!query||r.getAttribute('data-search').indexOf(query)>-1);
+   r.style.display=show?'flex':'none';if(show)shown++;
+  });
+  var c=root.querySelector('#etr-craft-count');
+  if(c)c.textContent=shown+' دستور در این بخش دیده می‌شود';
+ }
+ root.querySelectorAll('[data-rarity-filter]').forEach(function(b){b.onclick=function(){
+  rarity=b.getAttribute('data-rarity-filter');
+  root.querySelectorAll('[data-rarity-filter]').forEach(function(x){x.classList.toggle('active',x===b);});apply();};});
+ root.querySelectorAll('[data-slot-filter]').forEach(function(b){b.onclick=function(){
+  slot=b.getAttribute('data-slot-filter');
+  root.querySelectorAll('[data-slot-filter]').forEach(function(x){x.classList.toggle('active',x===b);});apply();};});
+ var search=root.querySelector('#etr-craft-search');
+ if(search)search.addEventListener('input',function(){query=search.value.trim().toLowerCase();apply();});
+ list.querySelectorAll('.etr-craft-row').forEach(function(b){b.onclick=function(){
+  list.querySelectorAll('.etr-craft-row').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-craft-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">⚒</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+ apply();
+}
+
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
  ['tower','🗼','برج','برج منطقه تو',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/towers.json').then(function(d){var t=d.towers.filter(function(x){return x.region===region;})[0];return menuCard('🗼','برج منطقه '+region+' · '+t.themeFa,t.floors+' طبقه<br>باس طبقه‌های '+t.bossFloors.join('، ')+' · شانس کلید '+t.keyDropPct+'٪');});}],
  ['npc','🧑','NPC','مردم و خدمت‌های منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){var ns=d.npcs.slice(10+(region-1)*8,10+region*8);return ns.map(function(n){return menuCard('🧑',n.nameFa,n.serviceFa+'<br>'+n.locationFa);}).join('');});}],
  ['skill','✨','مهارت','پنجره مهارت تخصص تو',function(p){return menuJson('./content/packs/complete-systems/skills.json').then(function(d){return skillWindow(p,d);});}],
- ['craft','⚒','ساخت','هدف ساخت منطقه',function(p){var region=menuRegion(p);var base=region===1?'./content/packs/region_one_master_v2/':'./content/packs/region_'+String(region).padStart(2,'0')+'_recipes/';var recipes=region===1?base+'recipes/recipes.json':base+'recipes.json';var materials=region===1?base+'materials/materials.json':base+'materials.json';return Promise.all([menuJson(recipes),menuJson(materials)]).then(function(all){var names={};all[1].forEach(function(m){names[m.id]=m.name;});var ranked=all[0].slice().sort(function(a,b){var qa=a.ingredients.reduce(function(s,x){return s+x.quantity;},0),qb=b.ingredients.reduce(function(s,x){return s+x.quantity;},0);return qa-qb||(b.drop_chance_percent||0)-(a.drop_chance_percent||0);});var recipe=ranked[Math.min(ranked.length-1,p.wins||0)];return menuCard('⚒',recipe.name,recipe.slot+' · '+recipe.rarity+'<br>مواد: '+recipe.ingredients.map(function(x){return (names[x.material_id]||x.material_id)+' ×'+x.quantity;}).join('، ')+(recipe.drop_source_label_fa?'<br>منبع دستور: '+recipe.drop_source_label_fa+' ('+(recipe.drop_chance_percent||0)+'٪)':''));});}],
+ ['craft','⚒','ساخت','دفتر ساخت منطقه تو',function(p){var region=menuRegion(p);var base=region===1?'./content/packs/region_one_master_v2/':'./content/packs/region_'+String(region).padStart(2,'0')+'_recipes/';var recipes=region===1?base+'recipes/recipes.json':base+'recipes.json';var materials=region===1?base+'materials/materials.json':base+'materials.json';return Promise.all([menuJson(recipes),menuJson(materials)]).then(function(all){return craftWindow(p,all[0],all[1]);});}],
  ['boss','👑','باس','باس نهایی منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var boss=ms.filter(function(m){return m.kind==='final_boss';})[0];var mini=ms.filter(function(m){return m.kind==='mini_boss';}).length;return menuCard('👑',boss.nameFa,'باس نهایی منطقه '+region+'<br>سطح '+boss.level+' · جان '+boss.hp+'<br>'+mini+' مینی‌باس در ۶ محدوده');});}],
  ['zones','🗺','محدوده‌ها','شش محدوده منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var out='';for(var z=1;z<=6;z++){var zm=ms.filter(function(m){return m.zone===z;});var lv=zm.map(function(m){return m.level;});var head=zm.filter(function(m){return m.kind!=='normal';})[0];out+=menuCard('🗺','محدوده '+z+' · سطح '+Math.min.apply(null,lv)+'–'+Math.max.apply(null,lv),head?((head.kind==='final_boss'?'باس نهایی: ':'مینی‌باس: ')+head.nameFa):'');}return out;});}],
  ['character','🧙','شخصیت','پنجره شخصیت و تجهیزات',function(p){return Promise.resolve(characterWindow(p));}],
@@ -5935,7 +6002,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){
