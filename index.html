@@ -2343,3 +2343,81 @@ document.getElementById('etr8-weekly-btn').onclick=function(){
 window.ETRANOM_V2421={armorLevel:function(){return prog.armorLevel||0;},chestsOpened:function(){return prog.chestsOpened||0;},durability:function(){return prog.durability==null?100:prog.durability;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1019;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #5cc8d7;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='🗺 سفر و ماجراجویی';
+toggle.style.cssText='position:fixed;left:10px;top:168px;z-index:1014;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5cc8d7;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:218px;z-index:1014;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr9-tower-btn','🗼 برج باستانی','#8b5cf6')+btn('etr9-dungeon-btn','🏰 سیاه‌چال','#dc2645')+btn('etr9-ruins-btn','🏛 کاوش ویرانه','#c9a45c')+btn('etr9-hidden-btn','🔮 مکان مخفی','#8b5cf6')+btn('etr9-secret-btn','🤫 ماموریت مخفی','#5cc8d7')+btn('etr9-race-btn','🧬 نژاد و قدرت مخفی','#5cc87a')+btn('etr9-event-btn','🎉 ایونت شهر','#d4af37')+btn('etr9-ach-btn','🏅 دستاوردها','#d4af37')+btn('etr9-title-btn','👑 لقب بازیکن','#dc2645')+btn('etr9-profile-btn','📊 پروفایل کامل','#5cc8d7');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2431 ancient tower climb: floor by floor, boss every 4 */
+document.getElementById('etr9-tower-btn').onclick=function(){
+ prog.towerFloor=prog.towerFloor||0;
+ if(prog.towerFloor>=20){show('🗼 برج باستانی کامل شده: طبقه ۲۰/۲۰');return;}
+ prog.towerFloor++;var boss=prog.towerFloor%4===0;var g=boss?200:40;prog.gold=(prog.gold||0)+g;prog.xp=(prog.xp||0)+(boss?150:40);save();
+ show('🗼 طبقه '+prog.towerFloor+'/۲۰ برج باستانی را فتح کردی'+(boss?' · باس طبقه شکست خورد!':'')+'<br>+'+g+' طلا');};
+/* V2432 dungeon wave */
+document.getElementById('etr9-dungeon-btn').onclick=function(){
+ prog.dungeonWave=prog.dungeonWave||0;
+ if(prog.dungeonWave>=6){prog.dungeonWave=0;prog.gold=(prog.gold||0)+300;save();show('🏰 سیاه‌چال کامل شد! +۳۰۰ طلا · موج‌ها از اول شروع می‌شوند');return;}
+ prog.dungeonWave++;prog.gold=(prog.gold||0)+50;prog.xp=(prog.xp||0)+50;save();
+ show('🏰 موج '+prog.dungeonWave+'/۶ سیاه‌چال تمام شد: +۵۰ طلا و +۵۰ تجربه');};
+/* V2433 ruins exploration 5 stages */
+document.getElementById('etr9-ruins-btn').onclick=function(){
+ prog.ruinsStage=prog.ruinsStage||0;
+ if(prog.ruinsStage>=5){show('🏛 ویرانه‌های ریشه‌پوش کامل کاوش شده‌اند (۵/۵)');return;}
+ prog.ruinsStage++;prog.herbs=(prog.herbs||0)+2;prog.ore=(prog.ore||0)+1;save();
+ show('🏛 مرحله '+prog.ruinsStage+'/۵ کاوش ویرانه: +۲ گیاه و +۱ سنگ معدن'+(prog.ruinsStage===5?'<br>گنج مهرشده پیدا شد!':''));};
+/* V2434 hidden place once */
+document.getElementById('etr9-hidden-btn').onclick=function(){
+ if(prog.hiddenPlaceFound){show('🔮 مکان مخفی جنگل سوخته را قبلاً پیدا کرده‌ای.');return;}
+ if((prog.wins||0)<3){show('🔮 مکان مخفی با ۳ پیروزی در منطقه ۱ باز می‌شود. پیروزی‌های تو: '+(prog.wins||0));return;}
+ prog.hiddenPlaceFound=true;prog.gold=(prog.gold||0)+250;prog.xp=(prog.xp||0)+200;save();
+ show('🔮 مکان مخفی پیدا شد: محراب خاکستر ارغوانی!<br>+۲۵۰ طلا و +۲۰۰ تجربه');};
+/* V2435 secret mission chain */
+document.getElementById('etr9-secret-btn').onclick=function(){
+ prog.secretStep=prog.secretStep||0;
+ var steps=['سوگند خاکستر: با سنا در معبد آتش حرف بزن','ریشه تباه: ۵ پیروزی بگیر','دروازه ارغوانی: مکان مخفی را پیدا کن'];
+ if(prog.secretStep>=3){show('🤫 ماموریت مخفی «سوگند خاکستر» کامل شده است.');return;}
+ if(prog.secretStep===1&&(prog.wins||0)<5){show('🤫 '+steps[1]+'<br>پیروزی‌های تو: '+(prog.wins||0)+'/۵');return;}
+ if(prog.secretStep===2&&!prog.hiddenPlaceFound){show('🤫 '+steps[2]);return;}
+ prog.secretStep++;prog.xp=(prog.xp||0)+100;save();
+ show('🤫 ماموریت مخفی پیش رفت ('+prog.secretStep+'/۳): '+steps[prog.secretStep-1]+'<br>+۱۰۰ تجربه');};
+/* V2436 hidden race/power unlock */
+document.getElementById('etr9-race-btn').onclick=function(){
+ if(prog.hiddenPower){show('🧬 قدرت مخفی تو فعال است: شعله ارغوانی (+۵ حمله)');return;}
+ if(!prog.hiddenPlaceFound||(prog.secretStep||0)<3){show('🧬 قدرت مخفی «فرزند خاکستر» بعد از مکان مخفی و ماموریت مخفی باز می‌شود.');return;}
+ prog.hiddenPower=true;prog.attackBonus=(prog.attackBonus||0)+5;save();
+ show('🧬 قدرت مخفی بیدار شد: فرزند خاکستر، شعله ارغوانی +۵ حمله دائمی');};
+/* V2437 city event once per day */
+document.getElementById('etr9-event-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.eventDay===today){show('🎉 ایونت امروز شهر خاکستر تمام شده. فردا ایونت تازه است.');return;}
+ prog.eventDay=today;prog.gold=(prog.gold||0)+80;prog.xp=(prog.xp||0)+60;save();
+ show('🎉 در ایونت شهر خاکستر شرکت کردی: +۸۰ طلا و +۶۰ تجربه');};
+/* V2438 achievements from real progress */
+document.getElementById('etr9-ach-btn').onclick=function(){
+ var list=[['نخستین پیروزی',(prog.wins||0)>=1],['۱۰ پیروزی',(prog.wins||0)>=10],['برج‌نورد طبقه ۱۰',(prog.towerFloor||0)>=10],['کاوشگر ویرانه',(prog.ruinsStage||0)>=5],['یابنده مکان مخفی',!!prog.hiddenPlaceFound],['ثروتمند ۱۰۰۰ طلا',(prog.gold||0)>=1000]];
+ var done=list.filter(function(a){return a[1];});
+ show('🏅 <b>دستاوردها</b> '+done.length+'/'+list.length+'<br>'+list.map(function(a){return (a[1]?'✅ ':'⬜ ')+a[0];}).join('<br>'));};
+/* V2439 title by level/wins */
+document.getElementById('etr9-title-btn').onclick=function(){
+ var w=prog.wins||0;var t=w>=50?'فرمانروای خاکستر':w>=25?'قهرمان شهر خاکستر':w>=10?'شکارچی هیولا':w>=3?'ماجراجوی تازه‌کار':'تازه‌وارد';
+ prog.title=t;save();show('👑 لقب تو: <b>'+t+'</b><br>بر اساس '+w+' پیروزی');};
+/* V2440 full profile */
+document.getElementById('etr9-profile-btn').onclick=function(){
+ show('📊 <b>پروفایل Eron</b><br>سطح: '+(prog.level||1)+' · تجربه: '+(prog.xp||0)+'<br>جان: '+(prog.hp==null?(prog.maxHp||243):prog.hp)+'/'+(prog.maxHp||243)+' · طلا: '+(prog.gold||0)+'<br>پیروزی: '+(prog.wins||0)+' · سلاح: سطح '+(prog.weaponLevel||0)+' · زره: سطح '+(prog.armorLevel||0)+'<br>برج: طبقه '+(prog.towerFloor||0)+'/۲۰ · لقب: '+(prog.title||'تازه‌وارد'));};
+window.ETRANOM_V2431={towerFloor:function(){return prog.towerFloor||0;},secretStep:function(){return prog.secretStep||0;}};
+})();
+</script>
