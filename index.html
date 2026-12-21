@@ -2257,3 +2257,89 @@ document.getElementById('etr7-patrol-btn').onclick=function(){
 window.ETRANOM_V2416={mountLevel:function(){return prog.mountLevel||0;},patrols:function(){return prog.patrols||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1018;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='⚒ کارگاه و سفر';
+toggle.style.cssText='position:fixed;left:10px;top:112px;z-index:1013;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:162px;z-index:1013;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:60vh;overflow:auto';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr8-repair-btn','🔨 تعمیر تجهیزات برام','#c9a45c')+btn('etr8-potion-btn','🧪 نوشیدن معجون','#5cc87a')+btn('etr8-armor-btn','🛡 ارتقای زره','#8b5cf6')+btn('etr8-inn-btn','🛏 استراحت مسافرخانه الا','#dc2645')+btn('etr8-bounty-btn','📜 جایزه شکار','#d4af37')+btn('etr8-chest-btn','🎁 صندوق ارغوانی','#8b5cf6')+btn('etr8-companion-btn','🐺 درمان همراه','#5cc8d7')+btn('etr8-garden-btn','🌿 باغ خانه','#5cc87a')+btn('etr8-buy-btn','🛒 خرید مواد بازار','#c9a45c')+btn('etr8-weekly-btn','🏆 پاداش هفتگی','#d4af37');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2421 blacksmith repair: durability restored for gold, worn by wins */
+document.getElementById('etr8-repair-btn').onclick=function(){
+ prog.durability=prog.durability==null?100:prog.durability;
+ if(prog.durability>=100){show('🔨 تجهیزاتت سالم است: دوام ۱۰۰/۱۰۰');return;}
+ var cost=Math.ceil((100-prog.durability)/2);
+ if((prog.gold||0)>=cost){prog.gold-=cost;prog.durability=100;save();
+  show('🔨 برام تجهیزاتت را تعمیر کرد. دوام: ۱۰۰/۱۰۰ · هزینه: '+cost+' طلا');return;}
+ show('🔨 تعمیر '+cost+' طلا می‌خواهد. طلای تو: '+(prog.gold||0)+' · دوام: '+prog.durability);};
+/* V2422 drink potion: heal 40% maxHp */
+document.getElementById('etr8-potion-btn').onclick=function(){
+ prog.maxHp=prog.maxHp||243;prog.hp=prog.hp==null?prog.maxHp:prog.hp;
+ if((prog.potions||0)<1){show('🧪 معجون نداری. از کیمیاگری لیورا با گیاه بساز.');return;}
+ if(prog.hp>=prog.maxHp){show('🧪 جانت کامل است، معجون هدر نمی‌رود.');return;}
+ prog.potions--;var heal=Math.ceil(prog.maxHp*0.4);prog.hp=Math.min(prog.maxHp,prog.hp+heal);save();
+ show('🧪 معجون نوشیدی: +'+heal+' جان → '+prog.hp+'/'+prog.maxHp+'<br>معجون باقی‌مانده: '+prog.potions);};
+/* V2423 armor upgrade: ore+gold, +maxHp */
+document.getElementById('etr8-armor-btn').onclick=function(){
+ prog.armorLevel=prog.armorLevel||0;var cost=80+prog.armorLevel*80,ore=2+prog.armorLevel;
+ if(prog.armorLevel>=10){show('🛡 زرهت کامل است: سطح ۱۰');return;}
+ if((prog.gold||0)>=cost&&(prog.ore||0)>=ore){prog.gold-=cost;prog.ore-=ore;prog.armorLevel++;prog.maxHp=(prog.maxHp||243)+15;prog.hp=(prog.hp||prog.maxHp)+15;save();
+  show('🛡 زره ارتقا یافت به سطح '+prog.armorLevel+'/۱۰<br>جان بیشینه: '+prog.maxHp+' · هزینه: '+cost+' طلا و '+ore+' سنگ معدن');return;}
+ show('🛡 <b>ارتقای زره</b> سطح: '+prog.armorLevel+'/۱۰<br>نیاز: '+cost+' طلا و '+ore+' سنگ معدن<br>داری: '+(prog.gold||0)+' طلا و '+(prog.ore||0)+' سنگ معدن');};
+/* V2424 inn rest once per day: full heal + xp */
+document.getElementById('etr8-inn-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.innDay===today){show('🛏 امروز در مسافرخانه الا استراحت کرده‌ای. فردا برگرد.');return;}
+ if((prog.gold||0)<15){show('🛏 استراحت ۱۵ طلا می‌خواهد. طلای تو: '+(prog.gold||0));return;}
+ prog.gold-=15;prog.innDay=today;prog.maxHp=prog.maxHp||243;prog.hp=prog.maxHp;prog.mana=prog.maxMana||prog.mana;prog.xp=(prog.xp||0)+30;save();
+ show('🛏 در مسافرخانه الا خوابیدی: جان و مانا کامل +۳۰ تجربه<br>هزینه: ۱۵ طلا');};
+/* V2425 bounty: every 5 wins claim gold */
+document.getElementById('etr8-bounty-btn').onclick=function(){
+ prog.bountyClaimed=prog.bountyClaimed||0;var earned=Math.floor((prog.wins||0)/5);
+ if(earned>prog.bountyClaimed){var n=earned-prog.bountyClaimed;prog.bountyClaimed=earned;prog.gold=(prog.gold||0)+n*100;save();
+  show('📜 جایزه شکار گرفتی: +'+(n*100)+' طلا برای '+(prog.wins||0)+' پیروزی<br>طلا: '+prog.gold);return;}
+ show('📜 <b>جایزه شکار</b>: هر ۵ پیروزی ۱۰۰ طلا<br>پیروزی‌های تو: '+(prog.wins||0)+' · بعدی در پیروزی '+( (earned+1)*5 ));};
+/* V2426 purple chest: 50 gold, deterministic loot by opens */
+document.getElementById('etr8-chest-btn').onclick=function(){
+ if((prog.gold||0)<50){show('🎁 صندوق ارغوانی ۵۰ طلا می‌خواهد. طلای تو: '+(prog.gold||0));return;}
+ prog.gold-=50;prog.chestsOpened=(prog.chestsOpened||0)+1;
+ var roll=(prog.chestsOpened*37+new Date().getDate()*11)%100;
+ var loot=roll<10?{t:'جواهر افسانه‌ای',g:400}:roll<40?{t:'کیسه طلای حماسی',g:150}:{t:'سکه‌های خاکستری',g:60};
+ prog.gold+=loot.g;save();
+ show('🎁 صندوق باز شد: '+loot.t+' +'+loot.g+' طلا<br>صندوق‌های بازشده: '+prog.chestsOpened+' · طلا: '+prog.gold);};
+/* V2427 companion heal/train with meals */
+document.getElementById('etr8-companion-btn').onclick=function(){
+ if((prog.meals||0)>=1){prog.meals--;prog.companionLevel=(prog.companionLevel||1)+1;save();
+  show('🐺 همراهت غذا خورد و قوی‌تر شد: سطح '+prog.companionLevel+'<br>غذای باقی‌مانده: '+prog.meals);return;}
+ show('🐺 برای درمان و تمرین همراه ۱ غذا لازم است. از آشپزی ماهی غذا بساز.');};
+/* V2428 house garden: herbs by house level, once per day */
+document.getElementById('etr8-garden-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.gardenDay===today){show('🌿 باغ امروز برداشت شده. فردا گیاه تازه می‌روید.');return;}
+ prog.gardenDay=today;var n=2+(prog.houseLevel||0);prog.herbs=(prog.herbs||0)+n;save();
+ show('🌿 از باغ خانه برداشت کردی: +'+n+' گیاه<br>گیاه تو: '+prog.herbs);};
+/* V2429 market buy materials pack */
+document.getElementById('etr8-buy-btn').onclick=function(){
+ if((prog.gold||0)>=60){prog.gold-=60;prog.ore=(prog.ore||0)+3;prog.herbs=(prog.herbs||0)+3;save();
+  show('🛒 بسته مواد خریدی: +۳ سنگ معدن و +۳ گیاه · هزینه ۶۰ طلا<br>معدن: '+prog.ore+' · گیاه: '+prog.herbs);return;}
+ show('🛒 بسته مواد ۶۰ طلا می‌خواهد. طلای تو: '+(prog.gold||0));};
+/* V2430 weekly reward by login streak */
+document.getElementById('etr8-weekly-btn').onclick=function(){
+ var week=Math.floor(Date.now()/(7*24*3600*1000));
+ if(prog.weeklyClaim===week){show('🏆 پاداش این هفته را گرفته‌ای. هفته بعد برگرد.');return;}
+ prog.weeklyClaim=week;var g=100+(prog.loginStreak||0)*20;prog.gold=(prog.gold||0)+g;prog.xp=(prog.xp||0)+100;save();
+ show('🏆 پاداش هفتگی: +'+g+' طلا و +۱۰۰ تجربه<br>طلا: '+prog.gold);};
+window.ETRANOM_V2421={armorLevel:function(){return prog.armorLevel||0;},chestsOpened:function(){return prog.chestsOpened||0;},durability:function(){return prog.durability==null?100:prog.durability;}};
+})();
+</script>
