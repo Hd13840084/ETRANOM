@@ -6554,6 +6554,58 @@ function bindAchievementsWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Classic RPG professions window (inspired by MMO life-skill/codex
+   screens; original ETRANOM implementation, no copy): banner, summary
+   strip, gathering/crafting/service tabs, level progress bars and a
+   detail plaque. Menu professions section only; work itself is done by
+   walking to the NPC/place on the map, never a travel button. */
+function professionsWindow(p){
+ var rows=[
+  ['🎣','ماهیگیری','gather',p.fishingLevel||0,p.fishingXp||0,'ماهی گرفته‌شده '+(p.fish||0)+' · تلاش '+(p.fishAttempts||0),'کنار رود ورداش و آب‌های منطقه ماهی بگیر؛ ماهی در کوله می‌نشیند و برای آشپزی و فروش بازار است.'],
+  ['🌿','گیاه‌چینی','gather',Math.min(50,Math.floor((p.herbs||0)/10)),p.herbs||0,'گیاه در کوله '+(p.herbs||0),'گیاه درمان از بیشه و محدوده‌های منطقه جمع می‌شود و پیش لیورا در کیمیاگری معجون می‌شود.'],
+  ['⛏','معدن‌کاری','gather',Math.min(50,Math.floor((p.ore||0)/10)),p.ore||0,'سنگ معدن در کوله '+(p.ore||0),'سنگ معدن خاکستر از تپه‌های خاکستر و کوه‌ها درمی‌آید و پیش برام برای ساخت و تعمیر لازم است.'],
+  ['⚒','آهنگری و ساخت','craft',p.professionLevel||p.profLevel||0,p.professionXp||0,'آیتم ساخته‌شده '+(p.crafted||0)+' · سفارش برام '+(p.smithOrders||0),'دفتر ساخت در بخش ساخت منو خوانده می‌شود؛ ساخت و ارتقا و تعمیر با راه‌رفتن پیش برام در آهنگری انجام می‌شود.'],
+  ['⚗','کیمیاگری','craft',Math.min(50,Math.floor((p.potions||0)*2)),p.potions||0,'معجون در کوله '+(p.potions||0),'گیاه و مواد را پیش لیورا ببر تا معجون بسازد؛ معجون فقط در کوله و منوی آیتم نبرد دیده می‌شود.'],
+  ['🍳','آشپزی','craft',p.cookingLevel||0,p.cookingXp||0,'تجربه آشپزی '+(p.cookingXp||0),'ماهی و مواد خوراکی پیش الا در مسافرخانه غذا می‌شود و جان و استقامت را برمی‌گرداند.'],
+  ['✨','افسونگری','service',Math.min(50,p.enchantLevel||0),p.enchants||0,'افسون انجام‌شده '+(p.enchants||0),'آمون در مغازه افسونگر شهر خاکستر تجهیزات را افسون می‌کند؛ با راه‌رفتن وارد مغازه‌اش شو.'],
+  ['🐴','پرورش مرکب','service',Math.min(50,p.mountLevel||0),p.mountXp||0,'مرکب '+(p.mountName||'نداری'),'میرا در اصطبل مرکب می‌دهد و پرورش می‌دهد؛ اصطبل در بخش مسکونی شهر خاکستر است.']
+ ];
+ var list=rows.map(function(r){
+  var lv=Math.max(0,Math.min(50,r[3])),pct=Math.min(100,Math.round(lv/50*100));
+  return '<button class="etr-market-row etr-prof-row" data-prof-row="'+r[2]+'" data-name="'+r[0]+' '+r[1]+'"'
+   +' data-meta="'+r[6]+'<br>سطح حرفه '+lv+' از ۵۰ · '+r[5]+'">'
+   +'<span class="etr-market-medal">'+r[0]+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+r[1]+'</b><small>'+r[5]+'</small>'
+   +'<span class="etr-ach-bar"><i style="width:'+pct+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">سطح '+lv+'</span></button>';
+ }).join('');
+ return '<div class="etr-market-window etr-prof-window"><div class="etr-market-banner"><span class="etr-market-crest">🔨</span><div>'
+  +'<b>کارگاه حرفه‌های زندگی</b>'
+  +'<small>حرفه اصلی سطح '+(p.professionLevel||p.profLevel||0)+' · تجربه حرفه '+(p.professionXp||0)+' · ساخته‌شده '+(p.crafted||0)+'</small>'
+  +'<small>هر حرفه جای مشخص خودش را در شهر و منطقه دارد؛ با راه‌رفتن پیش NPC آن حرفه برو، دکمه سفر وجود ندارد.</small></div></div>'
+  +'<div class="etr-market-strip"><span>🎣 ماهیگیری<b>'+(p.fishingLevel||0)+'</b></span><span>🍳 آشپزی<b>'+(p.cookingLevel||0)+'</b></span>'
+  +'<span>⚒ ساخت<b>'+(p.crafted||0)+'</b></span><span>🌿 گیاه<b>'+(p.herbs||0)+'</b></span></div>'
+  +'<div class="etr-quest-tabs etr-market-tabs" role="tablist">'
+  +[['all','همه'],['gather','جمع‌آوری'],['craft','ساخت'],['service','خدمت شهر']].map(function(t,i){
+     return '<button role="tab" data-prof-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-market-list">'+list+'</div>'
+  +'<div class="etr-bag-detail" id="etr-prof-detail">روی یک حرفه بزن تا سطح و جایش و راه پیشرفتش را ببینی؛ حرفه‌ها فقط همین‌جا در منو هستند و روی نقشه دکمه‌ای ندارند.</div>'
+  +'</div>';
+}
+function bindProfessionsWindow(root){
+ root.querySelectorAll('[data-prof-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-prof-filter');
+  root.querySelectorAll('[data-prof-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-prof-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-prof-row')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-prof-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-prof-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-prof-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🔨</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6571,7 +6623,7 @@ var MENU_SECTIONS=[
  ['party','👥','گروه','قاب گروه، نقش‌ها و رید',function(p){return Promise.resolve(partyWindow(p));}],
  ['market','🏪','بازار','خرید، فروش و حراج',function(p){return Promise.resolve(marketWindow(p));}],
  ['achievements','🏆','دستاورد','تالار دستاورد و لقب',function(p){return Promise.resolve(achievementsWindow(p));}],
- ['professions','🔨','حرفه‌ها','ماهیگیری، آشپزی و ساخت',function(p){return Promise.resolve(menuCard('🎣','حرفه‌های زندگی','ماهیگیری سطح '+(p.fishingLevel||0)+' · آشپزی سطح '+(p.cookingLevel||0))+menuCard('⚒','حرفه اصلی','سطح حرفه '+(p.professionLevel||p.profLevel||0)+' · تجربه حرفه '+(p.professionXp||0)+'<br>برای کار پیش NPC هر حرفه در شهر و آبادی‌ها برو.'));}],
+ ['professions','🔨','حرفه‌ها','کارگاه حرفه‌های زندگی',function(p){return Promise.resolve(professionsWindow(p));}],
  ['mail','✉','نامه و هدیه','نامه، هدیه و پیام خصوصی',function(p){return Promise.resolve(menuCard('✉','نامه‌های تو','زنجیره نامه روزانه '+(p.mailStreak||0)+' روز · پیام خصوصی '+(p.privateMsgs||0))+menuCard('🎁','هدیه‌ها','هدیه فرستاده '+(p.giftsSent||0)+' · امتیاز مهربانی '+(p.kindness||0)));}],
  ['settings','⚙','تنظیمات','صدا، ذخیره و راهنما',function(p){return Promise.resolve(menuCard('🔊','صدا و نمایش','صدا '+(p.sound===false?'خاموش':'روشن')+' · ذخیره ابری '+(p.cloudSaves||0)+' بار')+menuCard('🧭','راهنمای حرکت','جوی‌استیک پایین چپ · تعامل و نبرد فقط وقتی نزدیک چیزی هستی<br>ورود به منطقه و ساختمان با راه‌رفتن روی نقشه است.'));}],
  ['system','⚙','سیستم','ذخیره، راهنما و تنظیمات',function(p){return Promise.resolve(menuCard('⚙','ذخیره و راهنما','ذخیره ابری '+(p.cloudSaves||0)+' بار<br>حرکت با جوی‌استیک · ورود به ساختمان و منطقه با راه‌رفتن روی نقشه<br>نبرد فقط کادر کارتی متنی است و مهارت‌ها منو هستند.'));}]
@@ -6583,7 +6635,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

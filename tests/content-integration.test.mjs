@@ -91,3 +91,5 @@ assert.match(live, /تقویم ورود ۷ روزه/);
 assert.match(menuCss, /\.etr-daily-cal/);
 assert.doesNotMatch(live, /etr-bag-grid[\s\S]{0,200}dailyWindow/);
 assert.ok(live.includes('achievementsWindow')&&live.includes('data-ach-filter'),'achievements graphical window with tabs present');
+
+assert.ok(live.includes('professionsWindow')&&live.includes('data-prof-filter'),'professions graphical window with tabs present');
