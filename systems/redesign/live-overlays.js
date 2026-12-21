@@ -5957,7 +5957,15 @@ function inView(x,y){var b=viewBounds();return x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1;}
 function wx(x){return (x-.05)/.9*WW;} function wy(y){return (y-.22)/.72*WH;}
 var cam={x:WW/2,y:WH/2};
 function label(t,x,y,col,size){ctx.font='bold '+(size||13)+'px Tahoma,sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillStyle=col||'#ffe9a8';ctx.fillText(t,x,y);ctx.shadowBlur=0;}
-function shadow(x,y,w){ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(x,y,w,w*.28,0,0,7);ctx.fill();}
+function shadow(x,y,w){/* directional isometric cast shadow: long soft
+ shadow thrown east-down the ground plane + dark contact core, so
+ buildings/trees/characters sit in the world with real volume */
+ var g=ctx.createLinearGradient(x-w*.4,y,x+w*1.7,y+w*.55);
+ g.addColorStop(0,'rgba(8,5,16,.46)');g.addColorStop(1,'rgba(8,5,16,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-w*.55,y-w*.06);
+ ctx.lineTo(x+w*.45,y-w*.10);ctx.lineTo(x+w*1.75,y+w*.52);
+ ctx.lineTo(x+w*.35,y+w*.42);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.40)';ctx.beginPath();ctx.ellipse(x,y,w,w*.28,0,0,7);ctx.fill();}
 function tree(x,y,s,t){shadow(x,y,34*s);
  /* volumetric isometric tree: tapered trunk with roots, three shaded
     canopy layers (dark base, mid, lit top), hanging ash-purple crystals */
@@ -6039,6 +6047,11 @@ function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
   var fg=ctx.createRadialGradient(0,-ph*.48,ph*.30,0,-ph*.48,ph*.56);
   fg.addColorStop(0,'rgba(0,0,0,0)');fg.addColorStop(1,'rgba(24,16,38,.55)');
   ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(0,-ph*.48,pw*.52,ph*.54,0,0,7);ctx.fill();
+  /* warm rim light on the lit side + cool ash fill opposite */
+  ctx.strokeStyle='rgba(255,205,120,.75)';ctx.lineWidth=Math.max(3,h*.016);
+  ctx.beginPath();ctx.ellipse(0,-ph*.48,pw*.52,ph*.54,0,-2.25,-.55);ctx.stroke();
+  ctx.strokeStyle='rgba(150,120,255,.45)';
+  ctx.beginPath();ctx.ellipse(0,-ph*.48,pw*.52,ph*.54,0,.65,2.15);ctx.stroke();
   ctx.restore();
  }else{
   /* painted fallback only while the photo loads */
