@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../systems/redesign/live-overlays.css', import.meta.url), 'utf8');
+const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.meta.url), 'utf8');
+
+// Phone viewport: device width, cover for notch safe areas.
+assert.match(html, /name="viewport"[^>]*width=device-width/);
+assert.match(html, /viewport-fit=cover/);
+// Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
+assert.equal((html.match(/live-overlays\.js\?v=mobile-input/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=mobile-input/g) || []).length, 2);
+// No focus auto-zoom: form controls are 16px on narrow phones.
+assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
+assert.match(css, /-webkit-text-size-adjust:100%/);
+// Safe areas and dynamic viewport height are used for the game shell.
+assert.match(html, /env\(safe-area-inset-bottom/);
+assert.match(html, /100dvh/);
+// Canvas sizing follows the visual viewport with a phone pixel cap.
+assert.match(js, /visualViewport/);
+assert.match(js, /r\.width<=520\?1\.5:2/);
+// Joystick stays above the full-screen map; no extra explore action buttons.
+assert.match(css, /#etr-overlay-joy\{z-index:2005!important/);
+assert.match(css, /\.explore-controls \.explore-actions\{display:none!important\}/);
+// Page shell stays light enough for mobile first paint.
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 200_000, 'index.html under 200KB');
+
+console.log('mobile integration ok');

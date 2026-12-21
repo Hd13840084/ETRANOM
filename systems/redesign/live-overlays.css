@@ -161,3 +161,11 @@ body.etr-reduce-motion *,body.etr-reduce-motion *:before,body.etr-reduce-motion 
 .explore-controls .explore-actions{display:none!important}
 .explore-controls .joystick-base{width:104px;height:104px;background:radial-gradient(circle,rgba(88,60,140,.85),rgba(24,16,44,.88) 68%)}
 #etr-overlay-joy{z-index:2005!important;display:flex!important}
+
+/* Mobile integration: prevent focus auto-zoom and text inflation on phones.
+   Inputs below 16px make mobile browsers zoom the whole game on tap. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+@media (max-width:640px){
+ input,textarea,select{font-size:16px!important}
+ button,a,input,textarea,select{touch-action:manipulation}
+}
