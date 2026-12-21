@@ -1582,7 +1582,7 @@ if(ok(npcs))ctx.drawImage(npcs,c.width*.36,c.height*.62,c.width*.28,c.height*.22
 ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';ctx.shadowColor='#000';ctx.shadowBlur=5;
 ctx.fillText('مسافرخانه',c.width*.165,c.height*.31);ctx.fillText('آهنگری',c.width*.835,c.height*.31);ctx.fillText('دروازه شمالی',c.width*.5,c.height*.24);ctx.fillText('کیمیاگری',c.width*.15,c.height*.57);ctx.fillText('خیابان ساختمان‌ها',c.width*.85,c.height*.57);ctx.shadowBlur=0;
 ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(c.width/2,c.height*.58,42,12,0,0,7);ctx.fill();
-if(ok(avatar)){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;ctx.drawImage(avatar,c.width/2-60,c.height*.58-172,120,172);ctx.shadowBlur=0;}
-ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('Eron',c.width/2,c.height*.58+22);ctx.shadowBlur=0;
+if(ok(avatar)){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;var bob=Math.sin(Date.now()/280)*4;ctx.drawImage(avatar,c.width/2-60,c.height*.58-172+bob,120,172);ctx.shadowBlur=0;}
+ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('Eron · سطح ۱',c.width/2,c.height*.58+22);ctx.font='bold 11px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText('برام · الا · لیورا · تورن · نارا',c.width/2,c.height*.88);ctx.shadowBlur=0;
 requestAnimationFrame(draw);}draw();})();
 </script>
