@@ -5903,31 +5903,65 @@ function tree(x,y,s,t){shadow(x,y,26*s);ctx.fillStyle='#3a2a20';ctx.fillRect(x-4
 function lamp(x,y,t){ctx.strokeStyle='#2a2138';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-175);ctx.stroke();
  var g=ctx.createRadialGradient(x,y-195,6,x,y-195,155);g.addColorStop(0,'rgba(255,190,90,.85)');g.addColorStop(1,'rgba(255,190,90,0)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-195,155,0,7);ctx.fill();ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x,y-195,20,0,7);ctx.fill();}
-function building(im,x,y,w,labelText){var h=w*.72;shadow(x,y,w*.46);
- /* isometric stone base the building stands on */
- ctx.fillStyle='#55465e';ctx.beginPath();ctx.moveTo(x,y+26);ctx.lineTo(x+w*.58,y-w*.16);ctx.lineTo(x,y-w*.34);ctx.lineTo(x-w*.58,y-w*.16);ctx.closePath();ctx.fill();
+function building(im,x,y,w,labelText){var h=w*.78;shadow(x,y+18,w*.52);
+ /* Isometric volume (Eron: real-size buildings, not flat painting):
+    diamond stone base, two photo faces meeting at a front corner,
+    roof diamond on top. Photo art fills both faces; painted facade is
+    only the loading fallback under the same silhouette. */
+ var top=y-h,peak=top-h*.30,frontY=y-h*.10;
+ ctx.fillStyle='#55465e';ctx.beginPath();ctx.moveTo(x,y+34);ctx.lineTo(x+w*.62,y-w*.14);
+ ctx.lineTo(x,y-w*.36);ctx.lineTo(x-w*.62,y-w*.14);ctx.closePath();ctx.fill();
  ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=5;ctx.stroke();
- /* painted facade first: building is visible even while its photo loads */
- ctx.fillStyle='#4b3a52';ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.fill();
- ctx.fillStyle='#2e2440';ctx.beginPath();ctx.moveTo(x-w/2-8,y-h+6);ctx.lineTo(x,y-h-h*.34);ctx.lineTo(x+w/2+8,y-h+6);ctx.closePath();ctx.fill();
- ctx.fillStyle='#ffd98a';[-.34,-.18,.18,.34].forEach(function(o){ctx.fillRect(x+o*w-w*.035,y-h*.66,w*.07,h*.16);});
- ctx.fillStyle='#241a30';ctx.fillRect(x-w*.065,y-h*.30,w*.13,h*.30);
- ctx.strokeStyle='#d4af37';ctx.lineWidth=6;ctx.strokeRect(x-w*.065,y-h*.30,w*.13,h*.30);
- if(ok(im)){ctx.save();ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.clip();
- try{ctx.filter='brightness(1.32) saturate(1.12)';}catch(e){}
- ctx.drawImage(im,x-w/2,y-h,w,h);ctx.restore();}
- ctx.strokeStyle='rgba(212,175,55,.75)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.stroke();
- label(labelText,x,y+58,'#ffe9a8',42);}
+ function face(side){ /* side -1 left face, +1 right face */
+  ctx.beginPath();
+  ctx.moveTo(x,peak);ctx.lineTo(x+side*w*.52,top);ctx.lineTo(x+side*w*.52,frontY+w*.10);
+  ctx.lineTo(x,frontY+w*.20);ctx.closePath();}
+ [-1,1].forEach(function(side){
+  face(side);ctx.fillStyle=side<0?'#4b3a52':'#3d2f47';ctx.fill();
+  if(ok(im)){ctx.save();face(side);ctx.clip();
+   /* skew the photo onto the isometric face plane */
+   ctx.transform(1,side*.16,0,1,0,-side*x*.16);
+   try{ctx.filter='brightness('+(side<0?1.38:1.16)+') saturate(1.14)';}catch(e){}
+   var iw=w*.62,ih=h*1.02;
+   ctx.drawImage(im,side<0?x-iw:x,peak,iw,ih);
+   ctx.restore();}
+  face(side);ctx.strokeStyle='rgba(212,175,55,.65)';ctx.lineWidth=4;ctx.stroke();});
+ /* roof diamond with ridge glow */
+ ctx.fillStyle='#2e2440';ctx.beginPath();ctx.moveTo(x,peak-h*.22);
+ ctx.lineTo(x+w*.56,peak+h*.04);ctx.lineTo(x,peak+h*.20);ctx.lineTo(x-w*.56,peak+h*.04);
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(192,132,252,.8)';ctx.lineWidth=6;ctx.stroke();
+ ctx.strokeStyle='rgba(255,217,138,.9)';ctx.lineWidth=7;ctx.beginPath();
+ ctx.moveTo(x-w*.56,peak+h*.04);ctx.lineTo(x,peak+h*.20);ctx.lineTo(x+w*.56,peak+h*.04);ctx.stroke();
+ /* door on the front corner + warm windows */
+ ctx.fillStyle='#1d1428';ctx.beginPath();ctx.roundRect(x-w*.055,frontY-w*.02,w*.11,w*.20,10);ctx.fill();
+ ctx.strokeStyle='#d4af37';ctx.lineWidth=6;ctx.stroke();
+ ctx.fillStyle='rgba(255,217,138,.95)';
+ [-.34,-.20,.20,.34].forEach(function(o){ctx.fillRect(x+o*w-w*.028,top+h*.30,w*.056,h*.13);});
+ if(labelText)label(labelText,x,y+72,'#ffe9a8',42);}
 function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
- /* painted body first: avatar/NPC visible even while photo loads (video fix) */
- ctx.fillStyle='#e8b98a';ctx.beginPath();ctx.arc(x,y-h*.84+bob,h*.15,0,7);ctx.fill();
- ctx.fillStyle='#5b3a8c';ctx.beginPath();ctx.roundRect(x-h*.21,y-h*.68+bob,h*.42,h*.68,14);ctx.fill();
- ctx.strokeStyle='#d4af37';ctx.lineWidth=3;ctx.stroke();
- ctx.fillStyle='#ffd98a';ctx.fillRect(x-h*.21,y-h*.40+bob,h*.42,7);
- if(ok(im)){ctx.save();ctx.translate(x,y+bob);ctx.scale(flip?-1:1,1);
- try{ctx.filter='brightness(1.30) saturate(1.10)';}catch(e){}
- ctx.drawImage(im,-h*.36,-h,h*.72,h);ctx.restore();}
- label(name,x,y+44,col||'#fff',Math.max(30,h*.15));}
+ /* glowing foot ring: character stands in the world, not on a card */
+ ctx.strokeStyle='rgba(192,132,252,.65)';ctx.lineWidth=5;
+ ctx.beginPath();ctx.ellipse(x,y+6,h*.30,h*.09,0,0,7);ctx.stroke();
+ if(ok(im)){
+  /* full-body generated art, larger, edges feathered with an elliptical
+     mask so the rectangular portrait blends into the isometric world */
+  var pw=h*.78,ph=h*1.12;
+  ctx.save();ctx.translate(x,y+bob);ctx.scale(flip?-1:1,1);
+  ctx.beginPath();ctx.ellipse(0,-ph*.48,pw*.52,ph*.54,0,0,7);ctx.clip();
+  try{ctx.filter='brightness(1.28) saturate(1.12)';}catch(e){}
+  ctx.drawImage(im,-pw/2,-ph,pw,ph);ctx.restore();
+  ctx.save();ctx.translate(x,y+bob);
+  var fg=ctx.createRadialGradient(0,-ph*.48,ph*.30,0,-ph*.48,ph*.56);
+  fg.addColorStop(0,'rgba(0,0,0,0)');fg.addColorStop(1,'rgba(24,16,38,.55)');
+  ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(0,-ph*.48,pw*.52,ph*.54,0,0,7);ctx.fill();
+  ctx.restore();
+ }else{
+  /* painted fallback only while the photo loads */
+  ctx.fillStyle='#e8b98a';ctx.beginPath();ctx.arc(x,y-h*.84+bob,h*.15,0,7);ctx.fill();
+  ctx.fillStyle='#5b3a8c';ctx.beginPath();ctx.roundRect(x-h*.21,y-h*.68+bob,h*.42,h*.68,14);ctx.fill();
+  ctx.strokeStyle='#d4af37';ctx.lineWidth=3;ctx.stroke();}
+ label(name,x,y+48,col||'#fff',Math.max(30,h*.15));}
 /* Layered RPG map (pattern inspired by top-down RPGs, original ETRANOM art):
    flat ground detail -> Y-sorted props/people by foot -> overhead banners/glow. */
 function hash(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
@@ -6031,7 +6065,13 @@ function drawCity(t,playerEnt){
  ctx.fillStyle='#2e2a3a';ctx.fillRect(0,0,WW,WH);
  ctx.fillStyle='#38304a';for(var gy=0;gy<10;gy++)for(var gx=0;gx<14;gx++)if((gx+gy)%2)ctx.fillRect(gx*700,gy*700,700,700);
  ctx.fillStyle='rgba(76,58,96,.55)';for(var gp=0;gp<46;gp++){ctx.beginPath();ctx.ellipse(hash(gp+700)*WW,hash(gp+800)*WH,34+hash(gp+900)*70,16+hash(gp+1000)*30,0,0,7);ctx.fill();}
- if(ok(A.ground)){try{ctx.filter='brightness(1.45) saturate(1.15)';}catch(e){}for(var tyi=0;tyi<3;tyi++)for(var txi=0;txi<4;txi++){var twd=WW/4,thd=WH/3;if(inView(txi*twd+twd/2,tyi*thd+thd/2))ctx.drawImage(A.ground,txi*twd,tyi*thd,twd,thd);}try{ctx.filter='none';}catch(e){}}
+ if(ok(A.ground)){try{ctx.filter='brightness(1.42) saturate(1.18) contrast(1.05)';}catch(e){}
+  for(var tyi=0;tyi<3;tyi++)for(var txi=0;txi<4;txi++){var twd=WW/4,thd=WH/3;
+   if(!inView(txi*twd+twd/2,tyi*thd+thd/2))continue;
+   ctx.save();ctx.translate(txi*twd+twd/2,tyi*thd+thd/2);
+   ctx.scale(txi%2?-1:1,tyi%2?-1:1); /* mirrored tiles: no visible repeat seams */
+   ctx.drawImage(A.ground,-twd/2,-thd/2,twd,thd);ctx.restore();}
+  try{ctx.filter='none';}catch(e){}}
  drawDistricts();isoTiles();
  ctx.fillStyle='rgba(255,220,170,.06)';ctx.fillRect(0,0,WW,WH);
  /* stone roads: north-south + east-west + plaza */
