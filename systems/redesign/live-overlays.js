@@ -84,9 +84,11 @@ else if(Math.abs(px-.68)<.10&&Math.abs(py-.66)<.10)inside='shrine';
 else if(Math.abs(px-.22)<.10&&Math.abs(py-.80)<.10)inside='stable';
 else if(Math.abs(px-.50)<.10&&Math.abs(py-.34)<.10)inside='guard';
 else if(Math.abs(px-.78)<.10&&Math.abs(py-.80)<.10)inside='market';
+else if(Math.abs(px-.50)<.10&&Math.abs(py-.34)<.10)inside='guard';
+else if(Math.abs(px-.62)<.10&&Math.abs(py-.82)<.10)inside='pvp';
 else if(py>.80){inside=px<.38?'grainfield':px<.66?'rootwood':'ironhollow';}else if(py<.40&&px>.65)inside='smith';else if(py<.40&&px<.35)inside='inn';else if(py>=.40&&py<.65&&px<.30)inside='alchemy';else if(py<.40&&px>=.35&&px<=.65)inside='region';}lastTap=now;});
 function ok(i){return i.complete&&i.naturalWidth;}
-var saved=null;try{saved=JSON.parse(localStorage.getItem('etranom_pos')||'null');}catch(e){}var px=saved?saved.x:.5,py=saved?saved.y:.58,tx=px,ty=py,keys={},saveTick=0;if(saved&&saved.inside)inside=saved.inside;
+var saved=null;try{saved=JSON.parse(localStorage.getItem('etranom_pos')||'null');}catch(e){}var px=saved&&isFinite(saved.x)?Math.max(.12,Math.min(.88,saved.x)):.5,py=saved&&isFinite(saved.y)?Math.max(.30,Math.min(.86,saved.y)):.58,tx=px,ty=py,keys={},saveTick=0;if(saved&&['region','smith','inn','alchemy','guild','clinic','enchanter','shrine','stable','guard','market','pvp','grainfield','rootwood','ironhollow'].indexOf(saved.inside)>=0)inside=saved.inside;
 window.addEventListener('keydown',function(e){keys[e.key]=true;
 if(e.key==='h'||e.key==='H'){try{var p=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');if((p.potions||0)>0){p.potions--;p.hp=Math.min(243,(p.hp||243)+80);serviceMsg='🧪 معجون خوردی · +۸۰ جان';}else serviceMsg='🧪 معجون نداری · از لیورا بخر';localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(err){}serviceUntil=Date.now()+3500;}
 if(e.key==='r'||e.key==='R'){tx=.5;ty=.58;serviceMsg='🏠 برگشتی به فواره مرکزی شهر خاکستر';serviceUntil=Date.now()+3000;}});
@@ -7129,6 +7131,8 @@ function context(pos){
  if(y<.42&&x<.35)return{interact:'🛏 ورود به مسافرخانه الا',battle:null};
  if(y<.42&&x>.65)return{interact:'⚒ ورود به آهنگری برام',battle:null};
  if(y>=.42&&y<.65&&x<.30)return{interact:'⚗ ورود به کیمیاگری لیورا',battle:null};
+ var doorCtx=[['🏰 ورود به انجمن تورن',.85,.68],['✚ ورود به درمانگاه نارا',.50,.72],['🔮 ورود به افسونگر آمون',.32,.66],['🔥 ورود به معبد آتش سنا',.68,.66],['🐴 ورود به اصطبل میرا',.22,.80],['🏪 ورود به بازار رن',.78,.80],['🛡 ورود به نگهبانی آردن',.50,.34]];
+ for(var d2=0;d2<doorCtx.length;d2++){if(Math.abs(x-doorCtx[d2][1])<.11&&Math.abs(y-doorCtx[d2][2])<.11)return{interact:doorCtx[d2][0],battle:null};}
  if(y>.80)return{interact:'🏡 ورود به آبادی',battle:null};
  for(var j=0;j<npcs.length;j++){if(Math.abs(x-npcs[j][1])<.09&&Math.abs(y-npcs[j][2])<.09)return{interact:'💬 گفتگو با '+npcs[j][0],battle:null};}
  return{interact:null,battle:null};
@@ -7916,7 +7920,7 @@ function drawCity(t,playerEnt){
     smithy stands NE and the inn NW, matching walk-in zones and NPC
     posts. Iso tile ground is only the loading fallback until the plate
     arrives; no duplicate painted buildings are drawn over the real map. */
- var mainMapReady=ok(A.mainMap);
+ var mainMapReady=false; /* LIVE FIX: real iso tile ground+fountain+named buildings always drawn; flat overview plate removed (purple void/no fountain/invisible avatar) */
  if(mainMapReady){
   ctx.fillStyle='#241d33';ctx.fillRect(0,0,WW,WH);
   try{ctx.filter='brightness(1.14) saturate(1.10) contrast(1.04)';}catch(e){}
@@ -8025,7 +8029,7 @@ function drawCity(t,playerEnt){
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*320,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*44;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){person(n[4],nx,ny-bob,460,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){person(n[4],nx,ny-bob,520,n[0],'#fff',0,ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
  [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.68,'🚪 انجمن'],[.50,.72,'🚪 درمانگاه'],[.32,.66,'🚪 افسونگر'],[.68,.66,'🚪 معبد آتش'],[.22,.80,'🚪 اصطبل'],[.78,.80,'🚪 بازار'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
   ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+150,r=86+Math.sin(t/380)*12;
@@ -8388,7 +8392,7 @@ function draw(t){
  c.style.setProperty('visibility','visible','important');
  c.style.setProperty('pointer-events','none','important');
  c.style.width=r.width+'px';c.style.height=r.height+'px';
- c.style.background=(window.__etrPos&&window.__etrPos.inside)?'#241d33':"#241d33 url('./assets/redesign/ash-city/overview/ash-city-overview.webp') center/cover no-repeat"; /* main isometric map guaranteed while plate loads */
+ c.style.background='#2c2438'; /* canvas draws real iso ground every frame; no flat plate behind it */
  /* Cap backing-store pixels on phones: full DPR on two stacked canvases
     janks movement; 1.5 keeps the map crisp at a fraction of the fill cost. */
  var dpr=Math.min(r.width<=520?1.5:2,window.devicePixelRatio||1);
@@ -8402,10 +8406,10 @@ function draw(t){
     (one district at a time, buildings at real size vs the avatar);
     landscape ~2400 across. The minimap shows the whole partitioned world. */
  var inRoom=p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow';
- var scale=r.width<r.height?r.width/(inRoom?1450:2800):r.width/4200; /* true isometric main-map camera: whole districts visible, avatar/NPC at RPG scale */
+ var scale=r.width<r.height?r.width/(inRoom?1450:2350):r.width/3500; /* true isometric main-map camera: whole districts visible, avatar/NPC at RPG scale */
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
- cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
+ if(Math.hypot(tx2-cam.x,ty2-cam.y)>vw*.55){cam.x=tx2;cam.y=ty2;}else{cam.x+=(tx2-cam.x)*.14;cam.y+=(ty2-cam.y)*.14;}
  cam.x=Math.max(vw/2,Math.min(WW-vw/2,cam.x));cam.y=Math.max(vh/2,Math.min(WH-vh/2,cam.y));
  if(vw>=WW)cam.x=WW/2;if(vh>=WH)cam.y=WH/2;
  window.__etrMapView={scale:scale,camx:cam.x,camy:cam.y,vw:vw,vh:vh,width:r.width,height:r.height};
@@ -8441,7 +8445,7 @@ function draw(t){
  window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
- var ah=inRoom?400:560; /* full-body avatar, never shadow-only */
+ var ah=inRoom?430:660; /* full-body avatar, never shadow-only */
  person(A.avatar,ax,ay+bob,ah,'Eron','#9fe8ff',0,draw._face);
  var pr=prog(),hp=pr.hp==null?243:pr.hp,hpy=ay-ah*1.12-72;
  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-120,hpy,240,30);
