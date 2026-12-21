@@ -6358,22 +6358,87 @@ function drawRegion(t,playerEnt){
  label('منطقه ۱ · جنگل سوخته · جنوب برگشت به شهر خاکستر',WW/2,210,'#ffe9a8',54);
 }
 function drawInside(inside,t,playerEnt){
- /* Furnished live interior map: cover-cropped room art (never a black void,
-    never stretched) + readable floor, counter, props and south exit rug.
-    Pattern from top-down RPG interiors; original ETRANOM ash-purple room. */
+ /* Partitioned isometric interior at real scale: four named zones
+    (service counter, work area, rest corner, storage) on a 2:1 diamond
+    floor, tall back/side walls carrying the generated room art, and
+    Y-sorted furniture sized against the 242-unit avatar. Walk south
+    to exit; no buttons. Original ETRANOM ash-purple room. */
  var im=A['in_'+inside]||A[inside]||A.ground;
- ctx.fillStyle='#6b4a36';ctx.fillRect(0,0,WW,WH);
- if(ok(im)){var ir=im.naturalWidth/im.naturalHeight,wr=WW/WH,dw,dh;
-  if(ir>wr){dh=WH;dw=WH*ir;}else{dw=WW;dh=WW/ir;}
-  try{ctx.filter='brightness(1.38) saturate(1.12)';}catch(e){}ctx.drawImage(im,(WW-dw)/2,(WH-dh)/2,dw,dh);try{ctx.filter='none';}catch(e){}}
- /* south exit door glow on the carpet */
- ctx.fillStyle='rgba(125,211,252,'+(.35+.2*Math.sin(t/450))+')';
- ctx.fillRect(WW*.484,WH*.92,WW*.032,WH*.08);
- label('🚪 خروج جنوب',WW/2,WH*.965,'#dff3ff',56);
- var names={smith:'داخلی آهنگری برام',inn:'داخلی مسافرخانه الا',alchemy:'داخلی کیمیاگری لیورا',guild:'تالار انجمن تورن',clinic:'درمانگاه نارا',enchanter:'مغازه افسونگر آمون',shrine:'معبد آتش سنا',stable:'اصطبل میرا',guard:'پاسگاه آردن',market:'بازار بازیکنان رن',grainfield:'آبادی کشتزار',rootwood:'آبادی ریشه‌چوب',ironhollow:'آبادی سنگ‌آهن'};
- label((names[inside]||'داخل ساختمان')+' · جنوب خروج',WW/2,210,'#ffe9a8',56);
- var wi={smith:0,inn:1,alchemy:2,guild:3,clinic:4,enchanter:5,shrine:6,stable:7,guard:8,market:9}[inside];
+ var names={smith:'داخلی آهنگری برام',inn:'داخلی مسافرخانه الا',alchemy:'داخلی کیمیاگری لیورا',guild:'تالار انجمن تورن',clinic:'درمانگاه نارا',enchanter:'مغازه افسونگر آمون',shrine:'معبد آتش سنا',stable:'اصطبل میرا',guard:'پاسگاه آردن',market:'بازار بازیکنان رن',pvp:'تالار نبرد PvP'};
+ var work={smith:'کوره و سندان',inn:'آشپزخانه و میزها',alchemy:'میز معجون‌سازی',guild:'تابلوی مأموریت',clinic:'تخت‌های درمان',enchanter:'میز افسون',shrine:'محراب آتش',stable:'آخور اسب‌ها',guard:'قفسه سلاح',market:'غرفه‌های بازار',pvp:'میدان تمرین'}[inside]||'بخش کار';
+ /* warm surround, never black */
+ var bg=ctx.createLinearGradient(0,0,0,WH);
+ bg.addColorStop(0,'#241a30');bg.addColorStop(1,'#171020');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,WW,WH);
+ /* room shell: floor diamond spans the big world, walls rise north */
+ var fx=WW/2,fy=WH*.30,fw=WW*.94,fh=WH*.62;
+ function diamond(cx,cy,w,h,fill){ctx.fillStyle=fill;ctx.beginPath();
+  ctx.moveTo(cx,cy-h/2);ctx.lineTo(cx+w/2,cy);ctx.lineTo(cx,cy+h/2);
+  ctx.lineTo(cx-w/2,cy);ctx.closePath();ctx.fill();}
+ /* back wall with generated interior art (cover, bright, not stretched) */
+ ctx.save();ctx.beginPath();
+ ctx.moveTo(fx-fw/2,fy);ctx.lineTo(fx,fy-fh/2);ctx.lineTo(fx+fw/2,fy);
+ ctx.lineTo(fx+fw/2,fy-WH*.34);ctx.lineTo(fx,fy-fh/2-WH*.34);
+ ctx.lineTo(fx-fw/2,fy-WH*.34);ctx.closePath();ctx.clip();
+ ctx.fillStyle='#4a3428';ctx.fillRect(fx-fw/2,fy-fh/2-WH*.34,fw,fh/2+WH*.34);
+ if(ok(im)){var ir=im.naturalWidth/im.naturalHeight,bw=fw,bh=fh/2+WH*.34,dw,dh;
+  if(ir>bw/bh){dh=bh;dw=bh*ir;}else{dw=bw;dh=bw/ir;}
+  try{ctx.filter='brightness(1.30) saturate(1.12)';}catch(e){}
+  ctx.drawImage(im,fx-dw/2,fy-fh/2-WH*.34+(bh-dh)/2,dw,dh);
+  try{ctx.filter='none';}catch(e){}}
+ ctx.restore();
+ ctx.strokeStyle='rgba(212,175,55,.65)';ctx.lineWidth=10;ctx.beginPath();
+ ctx.moveTo(fx-fw/2,fy);ctx.lineTo(fx,fy-fh/2);ctx.lineTo(fx+fw/2,fy);ctx.stroke();
+ /* isometric plank floor: alternating diamond tiles clipped to room */
+ ctx.save();ctx.beginPath();
+ ctx.moveTo(fx,fy-fh/2);ctx.lineTo(fx+fw/2,fy);ctx.lineTo(fx,fy+fh/2);
+ ctx.lineTo(fx-fw/2,fy);ctx.closePath();ctx.clip();
+ ctx.fillStyle='#5d4230';ctx.fillRect(fx-fw/2,fy-fh/2,fw,fh);
+ var tw=620,th=310;
+ for(var row=-2;row<fh/th+2;row++)for(var col=-2;col<fw/tw+2;col++){
+  var tx=fx-fw/2+col*tw+((row%2)?tw/2:0),ty=fy-fh/2+row*th;
+  diamond(tx,ty,tw-14,th-7,(row+col)%2?'rgba(122,90,60,.85)':'rgba(96,68,44,.85)');}
+ /* four partitioned zones with tinted rugs, borders and name plates */
+ var zones=[
+  ['پیشخوان خدمت',fx+fw*.20,fy-fh*.10,fw*.34,fh*.34,'rgba(124,58,237,.30)'],
+  [work,fx-fw*.22,fy-fh*.12,fw*.34,fh*.34,'rgba(220,38,69,.24)'],
+  ['گوشه استراحت',fx-fw*.20,fy+fh*.20,fw*.32,fh*.30,'rgba(95,158,106,.26)'],
+  ['انبار و قفسه‌ها',fx+fw*.22,fy+fh*.20,fw*.32,fh*.30,'rgba(212,175,55,.24)']];
+ zones.forEach(function(z){diamond(z[1],z[2],z[3],z[4],z[5]);
+  ctx.strokeStyle='rgba(255,233,168,.55)';ctx.lineWidth=6;ctx.setLineDash([36,24]);
+  ctx.beginPath();ctx.moveTo(z[1],z[2]-z[4]/2);ctx.lineTo(z[1]+z[3]/2,z[2]);
+  ctx.lineTo(z[1],z[2]+z[4]/2);ctx.lineTo(z[1]-z[3]/2,z[2]);ctx.closePath();
+  ctx.stroke();ctx.setLineDash([]);});
+ ctx.restore();
+ zones.forEach(function(z){label(z[0],z[1],z[2]-z[4]*.30,'#ffe9a8',52);});
+ /* south exit carpet + door glow at the floor diamond tip */
+ diamond(fx,fy+fh*.40,760,380,'rgba(124,45,78,.9)');
+ ctx.fillStyle='rgba(125,211,252,'+(.4+.2*Math.sin(t/450))+')';
+ ctx.beginPath();ctx.ellipse(fx,fy+fh*.46,230,74,0,0,7);ctx.fill();
+ label('🚪 خروج جنوب',fx,fy+fh*.40,'#dff3ff',56);
+ label((names[inside]||'داخل ساختمان')+' · جنوب خروج',WW/2,240,'#ffe9a8',60);
+ /* real-size furniture, Y-sorted with NPC and avatar (avatar = 242) */
+ function table(x,y,w){shadow(x,y,w*.42);
+  diamond(x,y-w*.34,w,w*.5,'#7a5a3c');
+  ctx.fillStyle='#4a3423';ctx.fillRect(x-w*.40,y-w*.30,w*.10,w*.30);
+  ctx.fillRect(x+w*.30,y-w*.30,w*.10,w*.30);
+  ctx.fillStyle='#d4af37';ctx.beginPath();ctx.arc(x,y-w*.36,26,0,7);ctx.fill();}
+ function shelf(x,y){shadow(x,y,240);
+  ctx.fillStyle='#3d2b1e';ctx.fillRect(x-260,y-560,520,560);
+  ctx.fillStyle='#5b4230';ctx.fillRect(x-260,y-560,150,560);
+  for(var r2=0;r2<4;r2++){ctx.fillStyle='#2e2016';ctx.fillRect(x-240,y-500+r2*130,480,22);
+   for(var b2=0;b2<7;b2++){ctx.fillStyle=['#7c3aed','#dc2645','#d4af37','#3b82f6'][(r2+b2)%4];
+    ctx.fillRect(x-220+b2*64,y-478+r2*130,42,96);}}}
+ function bed(x,y){shadow(x,y,300);
+  diamond(x,y-70,760,380,'#4a3566');diamond(x-190,y-130,330,190,'#e8ddc8');
+  diamond(x+80,y-80,520,270,'#7c2d4e');}
  var ents=[];if(playerEnt)ents.push(playerEnt);
+ ents.push({y:fy-fh*.02,fn:function(){table(fx+fw*.20,fy-fh*.02,980);}});
+ ents.push({y:fy-fh*.04,fn:function(){table(fx-fw*.22,fy-fh*.04,860);
+  lamp(fx-fw*.22,fy-fh*.04-60,t);}});
+ ents.push({y:fy+fh*.24,fn:function(){bed(fx-fw*.20,fy+fh*.24);}});
+ ents.push({y:fy+fh*.16,fn:function(){shelf(fx+fw*.24,fy+fh*.16);crate(fx+fw*.13,fy+fh*.26);barrel(fx+fw*.33,fy+fh*.27);}});
+ var wi={smith:0,inn:1,alchemy:2,guild:3,clinic:4,enchanter:5,shrine:6,stable:7,guard:8,market:9}[inside];
  if(wi!=null)ents.push({y:WH*.66,fn:function(){person(npcDefs[wi][4],WW*.70,WH*.66+Math.sin(t/500)*11,262,npcDefs[wi][0],'#ffe9a8',0);}});
  sortDraw(ents);
 }
