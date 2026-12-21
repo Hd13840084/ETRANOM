@@ -8483,3 +8483,83 @@ requestAnimationFrame(draw);
 window.__etrRpgV4441={elites:ELITES.length};
 })();
 </script>
+
+<script>
+/* V4531-V4620 walk-only trails: follow markers in order on foot in Ash City,
+   Burnt Forest and settlements; companion bowl, mount track, buried cache.
+   No buttons, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var TRAILS={city:[[null,'trail-fountain',.50,.62,'🚩 مسیر خاکستر ۱ · فواره'],[null,'trail-market',.66,.62,'🚩 مسیر خاکستر ۲ · بازار'],[null,'trail-gate',.50,.20,'🚩 مسیر خاکستر ۳ · دروازه شمالی']],
+region:[['region','trail-z1',.14,.86,'🚩 ردپای جنگل ۱'],['region','trail-z2',.30,.86,'🚩 ردپای جنگل ۲'],['region','trail-z3',.46,.86,'🚩 ردپای جنگل ۳'],['region','trail-z4',.62,.86,'🚩 ردپای جنگل ۴'],['region','trail-z5',.78,.86,'🚩 ردپای جنگل ۵'],['region','trail-z6',.92,.86,'🚩 ردپای جنگل ۶ · ویرانه']],
+grainfield:[['grainfield','trail-g1',.30,.86,'🚩 مسیر کشتزار ۱'],['grainfield','trail-g2',.70,.86,'🚩 مسیر کشتزار ۲']],
+rootwood:[['rootwood','trail-r1',.30,.86,'🚩 مسیر ریشه‌چوب ۱'],['rootwood','trail-r2',.70,.86,'🚩 مسیر ریشه‌چوب ۲']],
+ironhollow:[['ironhollow','trail-i1',.30,.86,'🚩 مسیر سنگ‌آهن ۱'],['ironhollow','trail-i2',.70,.86,'🚩 مسیر سنگ‌آهن ۲']]};
+var SPOTS=[];Object.keys(TRAILS).forEach(function(k){TRAILS[k].forEach(function(s){SPOTS.push(s);});});
+SPOTS.push([null,'companion-bowl',.86,.86,'🐺 کاسه گرگ خاکستر'],[null,'mount-track',.14,.86,'🐴 میدان تمرین مرکب'],['region','dig-cache',.52,.44,'🪙 گنج مدفون جنگل'],['region','ancient-tree',.36,.44,'🌳 درخت باستانی']);
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function trailOf(area){return TRAILS[area||'city']||[];}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  var trail=trailOf(s[0]),idx=-1;
+  trail.forEach(function(t,i){if(t[1]===s[1])idx=i;});
+  if(idx>=0){
+   pr.trailDay=pr.trailDay||{};pr.trailStep=pr.trailStep||{};
+   var key=s[0]||'city';
+   if(pr.trailDay[key]!==today){pr.trailDay[key]=today;pr.trailStep[key]=0;}
+   if(pr.trailStep[key]>=trail.length){toast(s[4]+' · مسیر امروز کامل شده');save(pr);return;}
+   if(idx!==pr.trailStep[key]){toast('🚩 اول برو: '+trail[pr.trailStep[key]][4]);save(pr);return;}
+   pr.trailStep[key]++;pr.xp=(pr.xp||0)+20;
+   if(pr.trailStep[key]>=trail.length){var g=trail.length*40;pr.gold=(pr.gold||0)+g;pr.power=(pr.power||0)+1;save(pr);toast('🏁 مسیر کامل شد · +'+g+' طلا · قدرت +۱');}
+   else{save(pr);toast(s[4]+' · +۲۰ تجربه · بعدی: '+trail[pr.trailStep[key]][4]);}
+   return;
+  }
+  pr.walkClaims=pr.walkClaims||{};var ck='trail-'+k;
+  if(pr.walkClaims[ck]===today){toast(s[4]+' امروز انجام شده');return;}
+  if(s[1]==='companion-bowl'){
+   if((pr.fish||0)<1){toast('🐺 گرگ خاکستر ماهی می‌خواهد · از رود ورداش ماهی بگیر');return;}
+   pr.fish--;pr.power=(pr.power||0)+1;pr.xp=(pr.xp||0)+25;
+   pr.walkClaims[ck]=today;save(pr);toast('🐺 گرگ خاکستر سیر شد · قدرت +۱ +۲۵ تجربه');return;
+  }
+  if(s[1]==='mount-track'){pr.staminaFull=1;pr.xp=(pr.xp||0)+30;pr.walkClaims[ck]=today;save(pr);toast('🐴 تمرین مرکب · استقامت کامل +۳۰ تجربه');return;}
+  if(s[1]==='dig-cache'){pr.gold=(pr.gold||0)+150;pr.materials=(pr.materials||0)+2;pr.walkClaims[ck]=today;save(pr);toast('🪙 گنج مدفون · +۱۵۰ طلا +۲ مواد');return;}
+  if(s[1]==='ancient-tree'){pr.herbs=(pr.herbs||0)+3;pr.xp=(pr.xp||0)+40;pr.walkClaims[ck]=today;save(pr);toast('🌳 درخت باستانی · +۳ گیاه +۴۰ تجربه');return;}
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ var pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var trail=trailOf(s[0]),idx=-1;trail.forEach(function(tt,ii){if(tt[1]===s[1])idx=ii;});
+  var next=false;
+  if(idx>=0){var key=s[0]||'city';var step=(pr.trailDay&&pr.trailDay[key]===today&&pr.trailStep)?(pr.trailStep[key]||0):0;next=(idx===step);}
+  var pulse=1+Math.sin(t/520+i*1.1)*.10;
+  g.strokeStyle=next?'rgba(255,215,64,.98)':'rgba(167,139,250,.55)';g.lineWidth=next?3.5:2;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle=next?'#ffe9a8':'#cbb8ff';
+  g.fillText((next?'⭐ ':'')+s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4531={spots:SPOTS.length};
+})();
+</script>
