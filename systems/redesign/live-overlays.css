@@ -222,3 +222,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-menu-card{backdrop-filter:blur(4px);background-image:linear-gradient(135deg,rgba(58,36,82,.88),rgba(20,14,34,.94)),url('../../assets/redesign/ui-complete/ui-menus-pages.webp');background-size:cover;background-position:center}
 .etr-bag-grid div{min-height:72px;justify-content:center;background:radial-gradient(circle at 50% 18%,rgba(212,175,55,.28),transparent 48%),linear-gradient(160deg,rgba(58,36,82,.96),rgba(20,14,34,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 18px rgba(0,0,0,.35)}
 @media(max-width:520px){.etr-menu-tile{min-height:104px}}
+
+.etr-menu-zone{margin:16px 0 8px;color:#ffe9a8;font-size:15px;text-align:right;border-bottom:1px solid rgba(212,175,55,.35);padding-bottom:6px}

@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu2/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu2/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu3/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu3/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -31,3 +31,9 @@ assert.match(css, /@media \(orientation:landscape\) and \(max-height:500px\)/);
 assert.match(css, /#etr-rpg-minimap\{right:calc\(8px \+ env\(safe-area-inset-right,0px\)\);top:calc\(6px/);
 assert.match(css, /#etr-move-hint\{bottom:calc\(10px \+ env\(safe-area-inset-bottom,0px\)\)!important;max-width:46vw/);
 console.log('mobile integration ok');
+
+// RPG menu zones: every feature has one fixed home; bag stays items only.
+assert.match(js, /MENU_ZONES/);
+assert.match(js, /ماجراجویی/);
+assert.match(js, /شخصیت و قدرت/);
+assert.match(js, /اجتماعی/);
