@@ -8212,3 +8212,68 @@ requestAnimationFrame(draw);
 window.__etrRpgV4321={spots:SPOTS.length};
 })();
 </script>
+
+<script>
+/* V4351-V4440 walk-only world life: settlement work spots, region shrines/camp,
+   Ash City lanterns/stable yard. Walk there; no buttons, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[['grainfield','mill',.30,.42,'🌾 آسیاب امید'],['grainfield','bakery',.70,.42,'🍞 نانوایی طلا'],['rootwood','sawmill',.30,.42,'🪵 چوب‌بری داران'],['rootwood','hunter',.70,.42,'🏹 کلبه سورین'],['ironhollow','mine',.30,.42,'⛏ معدن کاوه'],['ironhollow','smelter',.70,.42,'🔥 ذوب‌خانه روها'],['region','shrine-west',.24,.72,'🔥 زیارتگاه ریشه'],['region','camp',.52,.72,'⛺ اردوگاه ورداش'],['region','shrine-east',.80,.72,'🗿 زیارتگاه ویرانه'],[null,'lantern-west',.20,.78,'🏮 چراغ غرب شهر'],[null,'lantern-east',.80,.78,'🏮 چراغ شرق شهر'],[null,'stable-yard',.86,.56,'🐴 حیاط اصطبل میرا']];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function apply(pr,id){
+ switch(id){
+  case 'mill':pr.herbs=(pr.herbs||0)+3;pr.xp=(pr.xp||0)+25;return '🌾 آسیاب امید · +۳ گیاه +۲۵ تجربه';
+  case 'bakery':pr.hp=243;pr.xp=(pr.xp||0)+20;return '🍞 نان طلا · جان کامل +۲۰ تجربه';
+  case 'sawmill':pr.materials=(pr.materials||0)+3;pr.xp=(pr.xp||0)+25;return '🪵 چوب ریشه · +۳ مواد +۲۵ تجربه';
+  case 'hunter':pr.power=(pr.power||0)+1;pr.xp=(pr.xp||0)+30;return '🏹 آموزش سورین · قدرت +۱ +۳۰ تجربه';
+  case 'mine':pr.ore=(pr.ore||0)+3;pr.xp=(pr.xp||0)+25;return '⛏ معدن کاوه · +۳ سنگ معدن +۲۵ تجربه';
+  case 'smelter':pr.power=(pr.power||0)+1;pr.ore=(pr.ore||0)+1;return '🔥 شمش روها · قدرت +۱ +۱ سنگ معدن';
+  case 'shrine-west':pr.hp=243;pr.xp=(pr.xp||0)+30;return '🔥 برکت زیارتگاه ریشه · جان کامل +۳۰ تجربه';
+  case 'camp':pr.hp=243;pr.staminaFull=1;pr.xp=(pr.xp||0)+20;return '⛺ استراحت اردوگاه · جان و استقامت کامل';
+  case 'shrine-east':pr.power=(pr.power||0)+2;pr.gold=(pr.gold||0)+120;return '🗿 برکت ویرانه · قدرت +۲ +۱۲۰ طلا';
+  case 'lantern-west':case 'lantern-east':pr.xp=(pr.xp||0)+15;pr.gold=(pr.gold||0)+20;return '🏮 چراغ شهر را روشن کردی · +۲۰ طلا +۱۵ تجربه';
+  case 'stable-yard':pr.staminaFull=1;pr.xp=(pr.xp||0)+20;return '🐴 اسب خاکستر آماده شد · استقامت کامل +۲۰ تجربه';
+ }
+ return '';
+}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};
+  var key='world-'+k;
+  if(pr.walkClaims[key]===today){toast(s[4]+' امروز انجام شده');return;}
+  if(s[1]==='shrine-east'&&(pr.power||0)<40){toast('🗿 زیارتگاه ویرانه قدرت ۴۰ می‌خواهد · قدرت تو '+(pr.power||0));return;}
+  var msg=apply(pr,s[1]);pr.walkClaims[key]=today;save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/520+i*1.1)*.10;
+  g.strokeStyle='rgba(167,139,250,.9)';g.lineWidth=2.5;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#e9d5ff';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4351={spots:SPOTS.length};
+})();
+</script>
