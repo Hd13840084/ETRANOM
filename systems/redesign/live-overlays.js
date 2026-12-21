@@ -5845,9 +5845,70 @@ function bindSkillWindow(root){
  };});
 }
 
+
+/* Bestiary window (inspired by classic MMO monster journals / codex screens,
+   ETRANOM style): region header, kind filter tabs, zone-grouped monster rows
+   in fixed homes, next hunt target highlighted, tap for drops and skills.
+   Lives only in the game menu monster section; bag and map stay clean. */
+var MONSTER_KIND={normal:['👹','هیولای عادی'],mini_boss:['👺','مینی‌باس'],final_boss:['👑','باس نهایی']};
+function bestiaryWindow(p,d){
+ var lvl=p.level||1,region=menuRegion(p);
+ var ms=d.monsters.filter(function(m){return m.region===region;})
+   .sort(function(a,b){return a.zone-b.zone||a.level-b.level;});
+ var target=ms.filter(function(m){return m.level>=lvl;})[0]||ms[ms.length-1];
+ var counts={normal:0,mini_boss:0,final_boss:0};
+ ms.forEach(function(m){counts[m.kind]=(counts[m.kind]||0)+1;});
+ var rows='',lastZone=0;
+ ms.forEach(function(m){
+  if(m.zone!==lastZone){lastZone=m.zone;
+   rows+='<h5 class="etr-bestiary-zone" data-zone-head="'+m.zone+'">محدوده '+m.zone+' از ۶</h5>';}
+  var k=MONSTER_KIND[m.kind]||MONSTER_KIND.normal;
+  var drops=(m.drops||[]).map(function(x){return escHtml(x.material)+' ('+x.chancePct+'٪)';}).join('، ')||'ندارد';
+  var skills=(m.skills||[]).map(escHtml).join('، ')||'ندارد';
+  rows+='<button class="etr-bestiary-row kind-'+m.kind+(target&&m.id===target.id?' target':'')+'"'
+   +' data-monster="'+m.id+'" data-kind="'+m.kind+'" data-zone="'+m.zone+'"'
+   +' data-name="'+escHtml(m.nameFa)+'"'
+   +' data-meta="'+k[1]+' · محدوده '+m.zone+' · سطح '+m.level+'<br>جان '+m.hp+' · مانا '+(m.mp||0)
+   +'<br>مهارت‌ها: '+skills+'<br>دراپ: '+drops
+   +'<br>برای نبرد روی نقشه راه برو و به هیولا برس؛ دکمه سفر وجود ندارد.">'
+   +'<span class="etr-bestiary-icon">'+k[0]+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+escHtml(m.nameFa)+(target&&m.id===target.id?' · هدف بعدی':'')+'</b>'
+   +'<small>'+k[1]+' · محدوده '+m.zone+' · جان '+m.hp+'</small></span>'
+   +'<span class="etr-skill-lv">سطح '+m.level+'</span></button>';
+ });
+ return '<div class="etr-bestiary-window"><div class="etr-skill-head"><b>دفترچه هیولاهای منطقه '+region+'</b>'
+  +'<span>'+escHtml(ms[0]?ms[0].themeFa:'')+' · '+ms.length+' هیولا در ۶ محدوده · عادی '+counts.normal
+  +' · مینی‌باس '+counts.mini_boss+' · باس نهایی '+counts.final_boss+' · سطح تو '+lvl+' از ۱۰۰</span></div>'
+  +'<div class="etr-quest-tabs" role="tablist">'
+  +[['all','همه'],['normal','عادی'],['mini_boss','مینی‌باس'],['final_boss','باس نهایی']].map(function(t,i){
+     return '<button role="tab" data-monster-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-bestiary-list">'+rows+'</div>'
+  +'<div class="etr-bag-detail" id="etr-bestiary-detail">روی یک هیولا بزن تا مهارت و دراپش را ببینی.</div>'
+  +'</div>';
+}
+function bindBestiaryWindow(root){
+ root.querySelectorAll('[data-monster-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-monster-filter');
+  root.querySelectorAll('[data-monster-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  var visibleZones={};
+  root.querySelectorAll('.etr-bestiary-row').forEach(function(r){
+   var show=f==='all'||r.getAttribute('data-kind')===f;
+   r.style.display=show?'flex':'none';
+   if(show)visibleZones[r.getAttribute('data-zone')]=true;});
+  root.querySelectorAll('[data-zone-head]').forEach(function(h){
+   h.style.display=visibleZones[h.getAttribute('data-zone-head')]?'block':'none';});
+ };});
+ root.querySelectorAll('[data-monster]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-monster]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-bestiary-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">👹</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';
+ };});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
- ['monster','👹','هیولا','هدف شکار بعدی',function(p){var lvl=p.level||1,region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var m=ms.filter(function(x){return x.level>=lvl;})[0]||ms[ms.length-1];var drop=m.drops&&m.drops[0];return menuCard('👹',m.nameFa,'منطقه '+region+' · محدوده '+m.zone+' · سطح '+m.level+' · جان '+m.hp+(drop?'<br>دراپ: '+drop.material+' ('+drop.chancePct+'٪)':''));});}],
+ ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
  ['tower','🗼','برج','برج منطقه تو',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/towers.json').then(function(d){var t=d.towers.filter(function(x){return x.region===region;})[0];return menuCard('🗼','برج منطقه '+region+' · '+t.themeFa,t.floors+' طبقه<br>باس طبقه‌های '+t.bossFloors.join('، ')+' · شانس کلید '+t.keyDropPct+'٪');});}],
  ['npc','🧑','NPC','مردم و خدمت‌های منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){var ns=d.npcs.slice(10+(region-1)*8,10+region*8);return ns.map(function(n){return menuCard('🧑',n.nameFa,n.serviceFa+'<br>'+n.locationFa);}).join('');});}],
  ['skill','✨','مهارت','پنجره مهارت تخصص تو',function(p){return menuJson('./content/packs/complete-systems/skills.json').then(function(d){return skillWindow(p,d);});}],
@@ -5874,7 +5935,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

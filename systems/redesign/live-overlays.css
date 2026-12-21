@@ -332,3 +332,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-skill-main{flex:1}.etr-skill-main b{color:#ffe9a8;font-size:13px}.etr-skill-main small{display:block;color:#cdbcf5;font-size:11px;line-height:1.8;margin-top:2px}
 .etr-skill-lv{color:#ffe9a8;font-size:11px;font-weight:800;border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:4px 9px;background:rgba(16,11,29,.82);white-space:nowrap}
 .etr-skill-row.locked .etr-skill-lv{color:#cdbcf5;border-color:rgba(139,92,246,.45)}
+
+/* RPG bestiary: monster journal header, kind tabs, zone groups, target row. */
+.etr-bestiary-window{border:1px solid rgba(212,175,55,.55);border-radius:20px;padding:14px;background:radial-gradient(circle at 50% 0,rgba(220,38,69,.26),transparent 55%),linear-gradient(160deg,rgba(42,27,71,.92),rgba(16,11,29,.96))}
+.etr-bestiary-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;max-height:52vh;overflow:auto;padding-inline-end:2px}
+.etr-bestiary-zone{margin:8px 2px 1px;color:#ffe9a8;font-size:12px}
+.etr-bestiary-row{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;text-align:right;border:1px solid rgba(139,92,246,.5);border-radius:14px;background:linear-gradient(135deg,rgba(58,36,82,.9),rgba(16,11,29,.9));color:#f3e9d2;padding:8px 10px;font-family:Tahoma,sans-serif;cursor:pointer}
+.etr-bestiary-row.kind-mini_boss{border-color:rgba(249,115,22,.7)}
+.etr-bestiary-row.kind-final_boss{border-color:#d4af37;box-shadow:0 0 16px rgba(212,175,55,.4)}
+.etr-bestiary-row.target{outline:2px solid #ffe9a8}
+.etr-bestiary-row.selected{transform:translateY(-1px);box-shadow:0 0 18px rgba(139,92,246,.55)}
+.etr-bestiary-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:13px;background:radial-gradient(circle,rgba(220,38,69,.34),rgba(24,16,44,.92));font-size:22px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.etr-bestiary-main{flex:1}.etr-bestiary-main b{color:#ffe9a8;font-size:13px}.etr-bestiary-main small{display:block;color:#cdbcf5;font-size:11px;line-height:1.8;margin-top:2px}
