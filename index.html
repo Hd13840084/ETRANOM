@@ -3287,3 +3287,52 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V2891={state:state,region:function(){return prog.travelRegion||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1046;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+function atk(){return 20+(prog.level||1)*3+(prog.power||0)+(prog.weaponLevel||0)*5;}
+function fight(name,ehp,eatk,xp,gold){
+  var turns=Math.max(1,Math.ceil(ehp/atk())),dmg=Math.max(0,(turns-1)*Math.max(1,eatk-((prog.defense||0)+5)));
+  prog.hp=(prog.hp==null?243:prog.hp)-dmg;
+  if(prog.hp<=0){prog.hp=60;save();show('💀 در <b>'+name+'</b> شکست خوردی و به شهر خاکستر برگشتی.');return false;}
+  prog.xp=(prog.xp||0)+xp;prog.gold=(prog.gold||0)+gold;prog.wins=(prog.wins||0)+1;
+  var up='';while(prog.xp>=(prog.level||1)*200&&(prog.level||1)<100){prog.xp-=(prog.level||1)*200;prog.level=(prog.level||1)+1;prog.hp=243;up='<br>🎉 سطح '+prog.level;}
+  save();show('⚔ <b>'+name+'</b> · جان دشمن '+ehp+' · '+turns+' نوبت · آسیب '+dmg+'<br>+'+xp+' تجربه · +'+gold+' طلا'+up+'<br>جان تو: '+prog.hp);
+  return true;
+}
+var toggle=document.createElement('button');toggle.textContent='🏰 سیاه‌چال و برج';
+toggle.style.cssText='position:fixed;right:10px;top:318px;z-index:1044;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:368px;z-index:1044;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:50vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);return b;}
+btn('🕳 موج بعدی سیاه‌چال خارزار (۶ موج)',function(){
+  var w=(prog.dungeonWave||0)+1;if(w>6){prog.dungeonWave=0;prog.materials=(prog.materials||0)+5;save();show('🏆 سیاه‌چال خارزار کامل شد! +۵ مواد. از موج ۱ دوباره شروع می‌شود.');return;}
+  if(fight('موج '+w+' سیاه‌چال خارزار',300+w*220,10+w*4,w*40,w*30)){prog.dungeonWave=w;save();}
+});
+btn('🗼 طبقه بعدی برج باستانی (۲۰ طبقه، کلید لازم)',function(){
+  if(!(prog.towerKeys>0)&&!(prog.towerFloor>0)){show('🗝 کلید برج نداری؛ از باس منطقه ۱ با شانس ۱۲٪ می‌افتد.');return;}
+  var f=(prog.towerFloor||0)+1;if(f>20){prog.towerFloor=0;prog.gold=(prog.gold||0)+500;save();show('🏆 برج باستانی کامل شد! +۵۰۰ طلا.');return;}
+  var boss=f%4===0;
+  if(fight((boss?'👑 باس طبقه ':'طبقه ')+f+' برج باستانی',Math.round((400+f*260)*(boss?2.2:1)),12+f*2,f*(boss?90:35),f*(boss?70:25))){
+    prog.towerFloor=f;if(boss){prog.materials=(prog.materials||0)+2;}save();
+  }
+});
+btn('🏺 مرحله بعدی کاوش ویرانه (۵ مرحله، بدون نبرد)',function(){
+  var s=(prog.ruinsStage2||0)+1;
+  if(s>5){prog.ruinsStage2=0;prog.gold=(prog.gold||0)+200;save();show('💎 گنج مهرشده ویرانه باز شد! +۲۰۰ طلا.');return;}
+  prog.ruinsStage2=s;prog.materials=(prog.materials||0)+2;if(Math.random()<.35)prog.materials+=1;save();
+  show('🏺 مرحله '+s+'/۵ کاوش ویرانه‌های ریشه‌پوش<br>+۲ مواد قطعی'+(Math.random()<.35?' و مواد اضافه':'')+' · مواد کل: '+prog.materials);
+});
+btn('📊 وضعیت ماجراجویی',function(){show('🕳 موج سیاه‌چال: '+(prog.dungeonWave||0)+'/۶<br>🗼 طبقه برج: '+(prog.towerFloor||0)+'/۲۰ · کلید: '+(prog.towerKeys||0)+'<br>🏺 مرحله ویرانه: '+(prog.ruinsStage2||0)+'/۵');});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V2921={wave:function(){return prog.dungeonWave||0;},floor:function(){return prog.towerFloor||0;}};
+})();
+</script>
