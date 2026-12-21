@@ -3128,3 +3128,33 @@ on('etr2731-rent',function(){var day=new Date().toISOString().slice(0,10);if(pro
 window.ETRANOM_V2731={state:st};
 })();
 </script>
+<script>
+/* ETRANOM V2761-V2790 real guild war/world boss/season/weekly/lottery */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.guildScore=prog.guildScore||0;prog.bossHits=prog.bossHits||0;prog.seasonPoints=prog.seasonPoints||0;prog.stamina=prog.stamina==null?62:prog.stamina;
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:500px;transform:translateX(-50%);z-index:1026;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},6000);}
+function st(){return '💰 '+prog.gold+' · 🏰 امتیاز انجمن '+prog.guildScore+' · 🐉 ضربه باس '+prog.bossHits+' · 🏆 امتیاز فصل '+prog.seasonPoints+' · ⚔ قدرت '+prog.power;}
+var toggle=document.createElement('button');toggle.textContent='🐉 رویداد و انجمن';
+toggle.style.cssText='position:fixed;left:10px;top:288px;z-index:1021;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:338px;z-index:1021;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2761-war','🏰 جنگ انجمن (-۱۵ استقامت)')+btn('etr2761-boss','🐉 حمله به باس جهانی (-۱۰ استقامت)')+btn('etr2761-season','🏆 ماموریت فصل')+btn('etr2761-weekly','📅 چالش هفتگی')+btn('etr2761-lottery','🎲 لاتاری شهر (۳۰ طلا)')+btn('etr2761-donate','💎 کمک بزرگ به انجمن (۲۰۰ طلا)');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';show(st());};
+function on(id,f){document.getElementById(id).onclick=f;}
+on('etr2761-war',function(){if(prog.stamina<15){show('⚡ استقامت کمه.');return;}prog.stamina-=15;var score=10+Math.floor(prog.power/5);prog.guildScore+=score;prog.seasonPoints+=5;prog.gold+=50;save();show('🏰 جنگ انجمن: +'+score+' امتیاز انجمن +۵۰ طلا.<br>'+st());});
+on('etr2761-boss',function(){if(prog.stamina<10){show('⚡ استقامت کمه.');return;}prog.stamina-=10;prog.bossHits+=1;var dmg=30+prog.power;prog.seasonPoints+=3;if(prog.bossHits%10===0){prog.gold+=300;prog.gems=(prog.gems||0)+1;show('🐉 ضربه پایانی به باس جهانی! آسیب '+dmg+' · +۳۰۰ طلا +۱ جواهر.<br>'+st());}else show('🐉 به باس جهانی '+dmg+' آسیب زدی · ضربه‌ها: '+prog.bossHits+'<br>'+st());save();});
+on('etr2761-season',function(){var day=new Date().toISOString().slice(0,10);if(prog.seasonDay===day){show('🏆 ماموریت فصل امروز تمام شده.');return;}prog.seasonDay=day;prog.seasonPoints+=20;prog.gold+=80;prog.xp=(prog.xp||0)+35;save();show('🏆 ماموریت فصل: +۲۰ امتیاز +۸۰ طلا +۳۵ تجربه.<br>'+st());});
+on('etr2761-weekly',function(){var week=new Date().toISOString().slice(0,10);var key=week.slice(0,4)+'-W'+Math.ceil((new Date().getDate())/7);if(prog.weeklyKey===key){show('📅 چالش این هفته را گرفته‌ای.');return;}prog.weeklyKey=key;prog.gold+=250;prog.seasonPoints+=30;save();show('📅 چالش هفتگی: +۲۵۰ طلا +۳۰ امتیاز فصل.<br>'+st());});
+on('etr2761-lottery',function(){if(prog.gold<30){show('💰 ۳۰ طلا لازم است.');return;}prog.gold-=30;var roll=(Date.now()%10);if(roll===0){prog.gold+=300;show('🎲 برنده لاتاری! +۳۰۰ طلا.<br>'+st());}else if(roll<4){prog.gold+=60;show('🎲 جایزه کوچک لاتاری: +۶۰ طلا.<br>'+st());}else show('🎲 این بار نشد؛ دوباره تلاش کن.<br>'+st());save();});
+on('etr2761-donate',function(){if(prog.gold<200){show('💰 ۲۰۰ طلا لازم است.');return;}prog.gold-=200;prog.guildScore+=50;prog.guildRenown=(prog.guildRenown||0)+20;save();show('💎 کمک بزرگ: +۵۰ امتیاز انجمن و اعتبار بیشتر.<br>'+st());});
+window.ETRANOM_V2761={state:st};
+})();
+</script>
