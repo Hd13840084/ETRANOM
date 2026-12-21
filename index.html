@@ -5365,3 +5365,131 @@ item('🎆 وضعیت جشنواره',function(){show('🎆 پیروزی '+prog.
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3854-V3862 fire temple live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1077;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🔥 معبد و نذر';
+toggle.style.cssText='position:fixed;left:10px;top:2524px;z-index:1062;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2576px;z-index:1062;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var PRAYERS=[['🔥 نیایش شعله · رایگان',0,40,0],['🕯 نیایش خاکستر · ۵۰ طلا',50,90,1],['💜 نیایش ارغوانی · ۱۵۰ طلا',150,180,2]];
+PRAYERS.forEach(function(p,i){item(p[0],function(){
+ prog.prayDone=prog.prayDone||{};var key=today()+':'+i;
+ if(prog.prayDone[key]){show(p[0]+' امروز انجام شده.');return;}
+ if(prog.gold<p[1]){show('طلا کافی نیست؛ '+p[1]+' طلا لازم است.');return;}
+ prog.gold-=p[1];prog.xp+=p[2];prog.power+=p[3];prog.prayDone[key]=true;prog.prayers=(prog.prayers||0)+1;save();
+ show(p[0].split(' ·')[0]+' در معبد سنا انجام شد!<br>+'+p[2]+' تجربه'+(p[3]?' و قدرت +'+p[3]:''));
+});});
+[100,500,1000].forEach(function(amount){item('🎁 نذر معبد · '+amount+' طلا',function(){
+ if(prog.gold<amount){show('طلا کافی نیست؛ '+amount+' طلا لازم است.');return;}
+ prog.gold-=amount;prog.donated=(prog.donated||0)+amount;prog.reputation=(prog.reputation||0)+amount/10;
+ var tier=Math.floor(prog.donated/1000);var bonus=0;
+ if(tier>(prog.donationTier||0)){bonus=(tier-(prog.donationTier||0))*2;prog.power+=bonus;prog.donationTier=tier;}
+ save();show('🎁 نذر '+amount+' طلا پذیرفته شد!<br>شهرت '+(prog.reputation||0)+(bonus?'<br>برکت معبد: قدرت +'+bonus:''));
+});});
+item('🔥 وضعیت معبد',function(){show('🔥 نیایش‌ها '+(prog.prayers||0)+'<br>نذر کل '+(prog.donated||0)+' طلا · شهرت '+(prog.reputation||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+/* V3863-V3871 sea voyage live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1078;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⛵ سفر دریایی و جزیره‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:2628px;z-index:1063;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2680px;z-index:1063;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var ISLANDS=[['🏝 سفر جزیره خاکستر · قدرت ۲۰',20,150,80,4],['🌿 سفر جزیره ریشه‌های شناور · قدرت ۵۰',50,350,180,8],['💜 سفر جزیره قلب ارغوانی · قدرت ۹۰',90,700,350,14]];
+ISLANDS.forEach(function(s,i){item(s[0],function(){
+ prog.sailDone=prog.sailDone||{};var key=today()+':'+i;
+ if(prog.sailDone[key]){show(s[0]+' امروز انجام شده.');return;}
+ if(prog.power<s[1]){show('قدرت '+s[1]+' لازم است؛ قدرت تو '+prog.power);return;}
+ var boat=prog.boatLevel||0;var gold=s[2]+boat*25;var xp=s[3]+boat*10;var mats=s[4]+boat;
+ prog.gold+=gold;prog.xp+=xp;prog.materials+=mats;prog.sailDone[key]=true;prog.voyages=(prog.voyages||0)+1;save();
+ show(s[0].split(' ·')[0]+' کامل شد!<br>+'+gold+' طلا و +'+xp+' تجربه و +'+mats+' مواد');
+});});
+item('⛵ ارتقای کشتی خاکستر',function(){
+ var lvl=prog.boatLevel||0;
+ if(lvl>=5){show('⛵ کشتی در سطح نهایی ۵ است.');return;}
+ var cost=200*(lvl+1);
+ if(prog.gold<cost){show('برای ارتقای کشتی '+cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.boatLevel=lvl+1;prog.power+=2;save();
+ show('⛵ کشتی سطح '+prog.boatLevel+' شد! قدرت +۲ و غنیمت سفر بیشتر شد.');
+});
+item('🌊 وضعیت سفر دریایی',function(){show('🌊 سفرها '+(prog.voyages||0)+'<br>سطح کشتی '+(prog.boatLevel||0)+'/۵');});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+/* V3872-V3880 ancient library live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1079;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='📚 کتابخانه و دانش باستان';
+toggle.style.cssText='position:fixed;left:10px;top:2732px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2784px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var BOOKS=[['📖 کتاب جنگل سوخته · سطح ۱ · ۵۰ طلا',1,50,80,1],['📘 کتاب کوهستان برفی · سطح ۱۱ · ۱۵۰ طلا',11,150,200,2],['📙 کتاب بیابان شن‌خفته · سطح ۲۱ · ۳۰۰ طلا',21,300,400,2],['📗 کتاب باتلاق تاریک · سطح ۳۱ · ۵۰۰ طلا',31,500,700,3],['📕 کتاب سرزمین نفرین‌شده · سطح ۴۱ · ۸۰۰ طلا',41,800,1100,3],['👑 کتاب قلعه تاریک نهایی · سطح ۹۱ · ۲۵۰۰ طلا',91,2500,4000,6]];
+BOOKS.forEach(function(b,i){item(b[0],function(){
+ prog.booksRead=prog.booksRead||{};
+ if(prog.booksRead[i]){show(b[0]+' را خوانده‌ای.');return;}
+ if(prog.level<b[1]){show('سطح '+b[1]+' لازم است؛ سطح تو '+prog.level);return;}
+ if(prog.gold<b[2]){show('طلا کافی نیست؛ '+b[2]+' طلا لازم است.');return;}
+ prog.gold-=b[2];prog.xp+=b[3];prog.power+=b[4];prog.booksRead[i]=true;prog.knowledge=(prog.knowledge||0)+1;save();
+ show(b[0].split(' ·')[0]+' خوانده شد!<br>+'+b[3]+' تجربه و قدرت +'+b[4]);
+});});
+item('🕯 مطالعه روزانه کتابخانه',function(){
+ prog.studyDone=prog.studyDone||{};
+ if(prog.studyDone[today()]){show('🕯 مطالعه امروز انجام شده.');return;}
+ var xp=50+(prog.knowledge||0)*25;prog.studyDone[today()]=true;prog.xp+=xp;prog.studies=(prog.studies||0)+1;save();
+ show('🕯 مطالعه کامل شد!<br>+'+xp+' تجربه');
+});
+item('📚 وضعیت دانش باستان',function(){show('📚 کتاب‌های خوانده '+(prog.knowledge||0)+'/۶<br>مطالعه‌ها '+(prog.studies||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
