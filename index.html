@@ -8159,3 +8159,56 @@ requestAnimationFrame(draw);
 window.__etrRpgV4291={counters:Object.keys(COUNTERS).length};
 })();
 </script>
+
+<script>
+/* V4321-V4350 Ash City walk-over life: fountain wish, training yard, caravan,
+   reading corner, festival plaza. Walk there; no buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[['fountain',.50,.56,'⛲ فواره مرکزی'],['training',.78,.34,'🏹 میدان تمرین'],['caravan',.50,.92,'🐫 کاروان جنوب'],['reading',.16,.34,'📚 گوشه مطالعه'],['festival',.62,.70,'🎆 میدان جشنواره']];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||p.inside||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if(Math.abs(p.x-s[1])>.055||Math.abs(p.y-s[2])>.055)return;
+  var now=Date.now();if(s[0]===lastKey&&now-lastAt<8000)return;lastKey=s[0];lastAt=now;
+  var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};
+  var key='city-'+s[0];
+  if(pr.walkClaims[key]===today){toast(s[3]+' امروز انجام شده');return;}
+  function done(msg){pr.walkClaims[key]=today;save(pr);toast(msg);}
+  if(s[0]==='fountain'){pr.hp=243;pr.staminaFull=1;pr.xp=(pr.xp||0)+10;done('⛲ آرزوی فواره · جان و استقامت کامل · +۱۰ تجربه');}
+  else if(s[0]==='training'){pr.power=(pr.power||0)+1;pr.xp=(pr.xp||0)+20;done('🏹 تمرین میدان · قدرت +۱ · +۲۰ تجربه');}
+  else if(s[0]==='caravan'){
+   if((pr.power||0)<25){toast('🐫 اسکورت کاروان قدرت ۲۵ می‌خواهد · قدرت تو '+(pr.power||0));return;}
+   pr.gold=(pr.gold||0)+90;pr.xp=(pr.xp||0)+45;pr.materials=(pr.materials||0)+2;done('🐫 کاروان را اسکورت کردی · +۹۰ طلا +۴۵ تجربه +۲ مواد');
+  }
+  else if(s[0]==='reading'){pr.xp=(pr.xp||0)+35;done('📚 مطالعه دانش باستان · +۳۵ تجربه');}
+  else{pr.gold=(pr.gold||0)+40;pr.herbs=(pr.herbs||0)+2;done('🎆 جشنواره خاکستر · +۴۰ طلا +۲ گیاه');}
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||p.inside||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  var x=cx+(s[1]-p.x)*r.width*1.18,y=cy+(s[2]-p.y)*r.height*1.18;
+  if(x<-120||x>r.width+120||y<-80||y>r.height+80)return;
+  var pulse=1+Math.sin(t/500+i*1.2)*.10;
+  g.strokeStyle='rgba(212,175,55,.85)';g.lineWidth=2.5;
+  g.beginPath();g.ellipse(x,y,44*pulse,15*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ffe9a8';
+  g.fillText(s[3],x,y+32);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4321={spots:SPOTS.length};
+})();
+</script>
