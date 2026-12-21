@@ -1592,6 +1592,6 @@ ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(ax,ay,42,12,0,0,7);c
 if(ok(avatar)){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;var bob=Math.sin(Date.now()/280)*4;ctx.drawImage(avatar,ax-70,ay-200+bob,140,200);ctx.shadowBlur=0;}
 ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('Eron · سطح ۱',ax,ay+22);ctx.font='bold 11px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText('برام · الا · لیورا · تورن · نارا · آمون · سنا · میرا · آردن · رن',c.width/2,c.height*.88);ctx.fillStyle='#ffe9a8';ctx.fillText('شهر خاکستر · فواره مرکزی',c.width/2,c.height*.93);
 var near=py<.36?(px<.35?'مسافرخانه الا':px>.65?'آهنگری برام':'دروازه شمالی'):py<.62?(px<.3?'کیمیاگری لیورا':px>.7?'خیابان ساختمان‌ها':'فواره مرکزی'):'NPCهای شهر';
-ctx.fillStyle='rgba(20,14,34,.85)';ctx.fillRect(c.width/2-110,c.height*.84,220,26);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('نزدیک: '+near,c.width/2,c.height*.84+18);ctx.shadowBlur=0;
+ctx.fillStyle='rgba(20,14,34,.85)';ctx.fillRect(c.width/2-110,c.height*.84,220,26);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('نزدیک: '+near+' · برای گفتگو نزدیک شو',c.width/2,c.height*.84+18);ctx.shadowBlur=0;
 requestAnimationFrame(draw);}draw();})();
 </script>
