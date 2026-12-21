@@ -5250,3 +5250,118 @@ item('🎁 صندوق هفت چالش',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3827-V3835 advanced alchemy live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1074;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⚗ کیمیاگری پیشرفته';
+toggle.style.cssText='position:fixed;left:10px;top:2212px;z-index:1059;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2264px;z-index:1059;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var BREWS=[['🧪 اکسیر قدرت · ۳ گیاه + ۲ مواد',3,2,'power',2],['✨ اکسیر تجربه · ۲ گیاه',2,0,'xp',150],['❤ معجون جان بزرگ · ۱ گیاه + ۱ مواد',1,1,'heal',0],['☠ سم شکار هیولا · ۳ مواد',0,3,'power',1]];
+BREWS.forEach(function(b){item(b[0],function(){
+ if(prog.herbs<b[1]||prog.materials<b[2]){show('مواد کافی نیست؛ گیاه '+prog.herbs+' و مواد '+prog.materials+' داری.');return;}
+ prog.herbs-=b[1];prog.materials-=b[2];prog.brews=(prog.brews||0)+1;
+ if(b[3]==='power')prog.power+=b[4];else if(b[3]==='xp')prog.xp+=b[4];else prog.hp=prog.maxHp||243;
+ save();show(b[0].split(' ·')[0]+' ساخته و استفاده شد!<br>قدرت '+prog.power+' · تجربه '+prog.xp+' · دم‌کردن‌ها '+prog.brews);
+});});
+item('⚗ وضعیت کیمیاگری',function(){show('⚗ گیاه '+prog.herbs+' · مواد '+prog.materials+'<br>دم‌کردن‌ها '+(prog.brews||0)+' · قدرت '+prog.power);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+/* V3836-V3844 training duel live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1075;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏹 تمرین و دوئل آموزشی';
+toggle.style.cssText='position:fixed;left:10px;top:2316px;z-index:1060;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2368px;z-index:1060;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var TRAININGS=[['⚔ تمرین شمشیر · قدرت ۱۰',10,60,40],['🏹 تمرین تیراندازی · قدرت ۲۵',25,90,60],['🔮 تمرین جادو · قدرت ۴۵',45,130,90]];
+TRAININGS.forEach(function(t,i){item(t[0],function(){
+ prog.trainDone=prog.trainDone||{};var key=today()+':'+i;
+ if(prog.trainDone[key]){show(t[0]+' امروز انجام شده.');return;}
+ if(prog.power<t[1]){show('قدرت '+t[1]+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.trainDone[key]=true;prog.trainings=(prog.trainings||0)+1;prog.xp+=t[2];prog.gold+=t[3];save();
+ show(t[0]+' کامل شد!<br>+'+t[2]+' تجربه و +'+t[3]+' طلا');
+});});
+var DUELS=[['🛡 دوئل آردن · قدرت ۳۰',30,150],['🏰 دوئل تورن · قدرت ۶۰',60,300],['🔨 دوئل برام · قدرت ۹۰',90,500]];
+DUELS.forEach(function(d,i){item(d[0],function(){
+ prog.duelDone=prog.duelDone||{};var key=today()+':'+i;
+ if(prog.duelDone[key]){show(d[0]+' امروز انجام شده.');return;}
+ if(prog.power<d[1]){show('قدرت '+d[1]+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.duelDone[key]=true;prog.duelsWon=(prog.duelsWon||0)+1;prog.gold+=d[2];prog.xp+=80;save();
+ show(d[0]+' را بردی!<br>+'+d[2]+' طلا و +۸۰ تجربه · دوئل‌ها '+prog.duelsWon);
+});});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+/* V3845-V3853 ash festival live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1076;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🎆 جشنواره خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:2420px;z-index:1061;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2472px;z-index:1061;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🎟 گرفتن نشان جشنواره از پیروزی‌ها',function(){
+ var earned=Math.floor(prog.wins/2);var ready=earned-(prog.festivalClaimed||0);
+ if(ready<=0){show('🎟 برای نشان بعدی '+(2-(prog.wins%2))+' پیروزی دیگر لازم است.');return;}
+ prog.festivalClaimed=earned;prog.festivalTokens=(prog.festivalTokens||0)+ready;save();
+ show('🎟 +'+ready+' نشان جشنواره گرفتی!<br>نشان‌ها '+prog.festivalTokens);
+});
+var SHOP=[['✨ قدرت +۳ · ۱۰ نشان',10,'power',3],['📦 مواد +۸ · ۵ نشان',5,'materials',8],['🌿 گیاه +۶ · ۳ نشان',3,'herbs',6],['🪙 طلا +۳۰۰ · ۸ نشان',8,'gold',300]];
+SHOP.forEach(function(s){item(s[0],function(){
+ if((prog.festivalTokens||0)<s[1]){show('نشان کافی نیست؛ '+(prog.festivalTokens||0)+' نشان داری.');return;}
+ prog.festivalTokens-=s[1];prog[s[2]]=(prog[s[2]]||0)+s[3];save();
+ show(s[0].split(' ·')[0]+' خریدی!<br>نشان باقی‌مانده '+prog.festivalTokens);
+});});
+item('🎆 وضعیت جشنواره',function(){show('🎆 پیروزی '+prog.wins+'<br>نشان جشنواره '+(prog.festivalTokens||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
