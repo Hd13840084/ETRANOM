@@ -5620,3 +5620,147 @@ item('🏟 وضعیت تورنمنت هفتگی',function(){show('🏟 تورن�
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3908-V3916 Mira stable race live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1082;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🐴 اصطبل و مسابقه میرا';
+toggle.style.cssText='position:fixed;left:10px;top:2992px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:3044px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🌿 خوراک مرکب میرا · ۲ گیاه · انرژی +۱',function(){
+ if(prog.herbs<2){show('۲ گیاه لازم است؛ گیاه تو '+prog.herbs);return;}
+ prog.herbs-=2;prog.mountEnergy=(prog.mountEnergy||0)+1;save();
+ show('🐴 مرکب خوراک خورد! انرژی '+prog.mountEnergy);
+});
+item('🏇 آموزش مرکب تا سطح ۱۰ · قدرت +۲ هر سطح',function(){
+ prog.mountLevel=prog.mountLevel||1;
+ if(prog.mountLevel>=10){show('🐴 مرکب به سطح ۱۰ رسیده.');return;}
+ var cost=80*prog.mountLevel;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.mountLevel+=1;prog.power+=2;save();
+ show('🏇 مرکب سطح '+prog.mountLevel+' شد! قدرت +۲');
+});
+var RACES=[['🏁 مسابقه روستا · مرکب سطح ۱',1,120,60],['🌲 مسابقه جنگل سوخته · مرکب سطح ۳',3,300,150],['🏰 مسابقه دروازه شمالی · مرکب سطح ۶',6,650,320],['👑 مسابقه قهرمان خاکستر · مرکب سطح ۱۰',10,1400,700]];
+RACES.forEach(function(r,i){item(r[0],function(){
+ prog.raceDone=prog.raceDone||{};var key=today()+':'+i;
+ if(prog.raceDone[key]){show('🏁 این مسابقه امروز انجام شده.');return;}
+ if((prog.mountLevel||1)<r[1]){show('مرکب سطح '+r[1]+' لازم است؛ سطح مرکب تو '+(prog.mountLevel||1));return;}
+ if((prog.mountEnergy||0)<1){show('🐴 اول به مرکب خوراک بده.');return;}
+ prog.mountEnergy-=1;prog.raceDone[key]=true;prog.gold+=r[2];prog.xp+=r[3];prog.races=(prog.races||0)+1;save();
+ show(r[0].split(' ·')[0]+' برده شد!<br>+'+r[2]+' طلا و +'+r[3]+' تجربه');
+});});
+item('🐴 وضعیت اصطبل میرا',function(){show('🐴 سطح مرکب '+(prog.mountLevel||1)+'<br>انرژی '+(prog.mountEnergy||0)+'<br>مسابقه‌های برده '+(prog.races||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+/* V3917-V3925 deep mine live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1082;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⛏ معدن عمیق سنگ‌آهن';
+toggle.style.cssText='position:fixed;left:10px;top:3044px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:3096px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('⛏ حفاری معدن عمیق سنگ‌آهن · روزی ۳ بار',function(){
+ prog.mineDigs=prog.mineDigs||{};var day=today();var used=prog.mineDigs[day]||0;
+ if(used>=3){show('⛏ حفاری امروز تمام شده؛ فردا دوباره.');return;}
+ var depth=prog.mineDepth||1;prog.mineDigs[day]=used+1;
+ var ore=2+depth,gold=30*depth;prog.ore+=ore;prog.gold+=gold;prog.mineTotal=(prog.mineTotal||0)+1;
+ var gem='';if(prog.mineTotal%5===0){prog.gems+=1;gem='<br>💎 یک جواهر پیدا شد!';}
+ save();show('⛏ +'+ore+' سنگ معدن و +'+gold+' طلا'+gem+'<br>حفاری باقی‌مانده امروز '+(2-used));
+});
+item('🕳 عمیق‌تر کردن معدن تا عمق ۱۰ · قدرت +۲ هر عمق',function(){
+ prog.mineDepth=prog.mineDepth||1;
+ if(prog.mineDepth>=10){show('🕳 معدن به عمق ۱۰ رسیده.');return;}
+ var cost=150*prog.mineDepth;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.mineDepth+=1;prog.power+=2;save();
+ show('🕳 عمق معدن '+prog.mineDepth+' شد! قدرت +۲');
+});
+item('💰 فروش ۵ سنگ معدن · +۱۰۰ طلا',function(){
+ if(prog.ore<5){show('۵ سنگ معدن لازم است؛ سنگ تو '+prog.ore);return;}
+ prog.ore-=5;prog.gold+=100;save();show('💰 سنگ معدن فروخته شد! +۱۰۰ طلا');
+});
+item('⛏ وضعیت معدن عمیق',function(){show('🕳 عمق '+(prog.mineDepth||1)+'<br>سنگ معدن '+prog.ore+'<br>جواهر '+prog.gems+'<br>حفاری کل '+(prog.mineTotal||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+/* V3926-V3934 herb garden live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1082;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌿 باغ گیاهان لیورا';
+toggle.style.cssText='position:fixed;left:10px;top:3096px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:3148px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var CROPS=[['🌱 کاشت گیاه خاکستر · ۲۰ طلا · برداشت ۳ گیاه',20,3],['🟣 کاشت ریشه ارغوانی · ۶۰ طلا · برداشت ۶ گیاه',60,6],['🌸 کاشت گل فواره · ۱۵۰ طلا · برداشت ۱۲ گیاه',150,12]];
+CROPS.forEach(function(c,i){item(c[0],function(){
+ prog.gardenPlanted=prog.gardenPlanted||{};var day=today();
+ if(prog.gardenPlanted[day]){show('🌿 امروز در باغ لیورا کاشته‌ای؛ برداشت کن.');return;}
+ if(prog.gold<c[1]){show(c[1]+' طلا لازم است.');return;}
+ prog.gold-=c[1];prog.gardenPlanted[day]=i+1;save();
+ show(c[0].split(' ·')[0]+' کاشته شد! حالا برداشت کن.');
+});});
+item('🧺 برداشت باغ گیاهان لیورا',function(){
+ prog.gardenPlanted=prog.gardenPlanted||{};prog.gardenHarvested=prog.gardenHarvested||{};var day=today();
+ var planted=prog.gardenPlanted[day];
+ if(!planted){show('🌿 اول در باغ بکار.');return;}
+ if(prog.gardenHarvested[day]){show('🧺 برداشت امروز انجام شده.');return;}
+ var herbs=CROPS[planted-1][2];prog.gardenHarvested[day]=true;prog.herbs+=herbs;prog.gardenTotal=(prog.gardenTotal||0)+1;save();
+ show('🧺 برداشت شد! +'+herbs+' گیاه');
+});
+item('🧪 دم‌کردن معجون باغ · ۴ گیاه · قدرت +۱',function(){
+ if(prog.herbs<4){show('۴ گیاه لازم است؛ گیاه تو '+prog.herbs);return;}
+ prog.herbs-=4;prog.potions+=1;prog.power+=1;save();
+ show('🧪 معجون باغ دم شد! قدرت +۱');
+});
+item('🌿 وضعیت باغ لیورا',function(){show('🌿 گیاه '+prog.herbs+'<br>معجون '+prog.potions+'<br>برداشت کل '+(prog.gardenTotal||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
