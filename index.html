@@ -2495,3 +2495,68 @@ document.getElementById('etr10-cloud-btn').onclick=function(){
 window.ETRANOM_V2441={region:function(){return prog.region||1;},chapter:function(){return prog.chapter||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1039;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='⚔ نبرد و مهارت';
+toggle.style.cssText='position:fixed;left:10px;top:268px;z-index:1034;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:318px;z-index:1034;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr11-battle-btn','⚔ نبرد منطقه','#dc2645')+btn('etr11-skill-btn','✨ مهارت‌ها','#8b5cf6')+btn('etr11-guard-btn','🛡 دفاع و جاخالی','#5cc8d7')+btn('etr11-item-btn','🧪 آیتم نبرد','#5cc87a')+btn('etr11-party-btn','👥 گروه و دوستان','#d4af37')+btn('etr11-chat-btn','💬 چت جهانی','#5cc8d7')+btn('etr11-market-btn','🛒 بازار بازیکن','#c9a45c')+btn('etr11-trade-btn','🔄 معامله مستقیم','#d4af37')+btn('etr11-pvp-btn','🥊 PvP','#dc2645')+btn('etr11-admin-btn','🛠 وضعیت ادمین','#8b5cf6');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2451 battle card frame numbers, unified stats */
+document.getElementById('etr11-battle-btn').onclick=function(){
+ var lvl=prog.level||1,atk=20+lvl*3+(prog.attackBonus||0)+(prog.weaponLevel||0)*5;
+ var enemyHp=180+(prog.region||1)*60,turns=Math.max(2,Math.ceil(enemyHp/atk));
+ prog.wins=(prog.wins||0)+1;prog.xp=(prog.xp||0)+50;prog.gold=(prog.gold||0)+40;
+ if(prog.xp>=lvl*200){prog.level=lvl+1;prog.xp-=lvl*200;show('⚔ پیروزی در '+turns+' نوبت!<br>🎉 سطحت شد '+prog.level+' · +۴۰ طلا');}
+ else show('⚔ پیروزی در '+turns+' نوبت · حمله تو '+atk+'<br>+۵۰ تجربه و +۴۰ طلا · پیروزی‌ها: '+prog.wins);
+ save();};
+/* V2452 skills menu not cards */
+document.getElementById('etr11-skill-btn').onclick=function(){
+ show('✨ <b>مهارت‌ها</b> (منو، نه کارت)<br>۱ ضربه خاکستر · ۲ شعله ارغوانی · ۳ سپر عهد<br>۴ درمان سنا · ۵ خشم برام · ۶ سایه‌رو<br>حمله اضافه تو: '+(prog.attackBonus||0));};
+/* V2453 guard costs stamina */
+document.getElementById('etr11-guard-btn').onclick=function(){
+ prog.stamina=prog.stamina==null?62:prog.stamina;
+ if(prog.stamina<5){show('🛡 استقامت کم است: '+prog.stamina+'/۶۲ · استراحت کن');return;}
+ prog.stamina-=5;save();show('🛡 دفاع و جاخالی: آسیب بعدی نصف می‌شود.<br>استقامت: '+prog.stamina+'/۶۲');};
+/* V2454 battle item */
+document.getElementById('etr11-item-btn').onclick=function(){
+ if((prog.potions||0)<1){show('🧪 معجون نداری؛ از کیمیاگری لیورا بخر.');return;}
+ prog.potions--;prog.hp=Math.min(prog.maxHp||243,(prog.hp==null?243:prog.hp)+80);save();
+ show('🧪 معجون خوردی: جان '+prog.hp+'/'+(prog.maxHp||243)+' · معجون مانده: '+prog.potions);};
+/* V2455 party */
+document.getElementById('etr11-party-btn').onclick=function(){
+ prog.partySize=Math.min(5,(prog.partySize||1)+1);save();
+ show('👥 گروه تو: '+prog.partySize+'/۵ نفر · سیاه‌چال گروهی آماده است');};
+/* V2456 chat channels */
+document.getElementById('etr11-chat-btn').onclick=function(){
+ show('💬 کانال‌ها: جهانی · خصوصی · انجمن · گروه<br>پیام آخر جهانی: «باس جهانی ساعت ۲۰ ظاهر می‌شود»');};
+/* V2457 market sell 5% fee */
+document.getElementById('etr11-market-btn').onclick=function(){
+ if((prog.ore||0)<1){show('🛒 برای فروش در بازار بازیکن سنگ معدن لازم است.');return;}
+ prog.ore--;var price=60,fee=Math.round(price*.05);prog.gold=(prog.gold||0)+price-fee;save();
+ show('🛒 سنگ معدن در بازار بازیکن فروخته شد: '+price+' طلا، کارمزد '+fee+'، دریافتی '+(price-fee));};
+/* V2458 direct trade */
+document.getElementById('etr11-trade-btn').onclick=function(){
+ if((prog.herbs||0)<1){show('🔄 برای معامله مستقیم گیاه لازم است.');return;}
+ prog.herbs--;prog.gold=(prog.gold||0)+35;save();show('🔄 معامله مستقیم انجام شد: گیاه دادی، +۳۵ طلا گرفتی');};
+/* V2459 PvP */
+document.getElementById('etr11-pvp-btn').onclick=function(){
+ prog.pvpWins=(prog.pvpWins||0)+1;prog.gold=(prog.gold||0)+70;save();
+ show('🥊 در PvP پیروز شدی! بردها: '+prog.pvpWins+' · +۷۰ طلا');};
+/* V2460 admin status */
+document.getElementById('etr11-admin-btn').onclick=function(){
+ show('🛠 پنل ادمین: بازیکن‌ها، انجمن‌ها، بازار، ایونت و باس، صندوق، منطقه، رازها، چت و گزارش، سرور و لاگ<br>بک‌اند Supabase: جدول‌های حضور، انجمن، بازار و لاگ ادمین ساخته شده‌اند.');};
+window.ETRANOM_V2451={wins:function(){return prog.wins||0;},level:function(){return prog.level||1;}};
+})();
+</script>
