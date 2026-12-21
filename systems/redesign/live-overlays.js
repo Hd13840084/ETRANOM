@@ -6129,6 +6129,24 @@ function drawCity(t,playerEnt){
    ctx.scale(txi%2?-1:1,tyi%2?-1:1);
    ctx.drawImage(A.ground,-twd/2,-thd/2,twd,thd);ctx.restore();}
   try{ctx.filter='none';}catch(e){}}
+ /* Sharp partitioned detail: each district gets its own real photo texture
+    tiled at native scale over the city plate, so the 30x map stays detailed
+    instead of one stretched painting. */
+ DISTRICTS.forEach(function(d,di){
+  var dx=d[1]*WW,dy=d[2]*WH,dw=(d[3]-d[1])*WW,dh=(d[4]-d[2])*WH;
+  var tex=[A.ground,A.street,A.alchemy,A.houses,A.houses,A.roads][di];
+  if(!ok(tex))return;
+  ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw,dh);ctx.clip();
+  ctx.globalAlpha=.42;
+  try{ctx.filter='brightness(1.22) saturate(1.16) contrast(1.06)';}catch(e){}
+  var tw2=2330,th2=1712;
+  for(var yy=dy-th2/2;yy<dy+dh;yy+=th2)for(var xx=dx-tw2/2;xx<dx+dw;xx+=tw2){
+   if(!inView(xx+tw2/2,yy+th2/2))continue;
+   ctx.save();ctx.translate(xx+tw2/2,yy+th2/2);
+   ctx.scale(((xx/tw2)|0)%2?-1:1,((yy/th2)|0)%2?-1:1);
+   ctx.drawImage(tex,-tw2/2,-th2/2,tw2,th2);ctx.restore();}
+  ctx.restore();try{ctx.filter='none';}catch(e){}
+ });
  drawDistricts();isoTiles();
  ctx.fillStyle='rgba(255,220,170,.06)';ctx.fillRect(0,0,WW,WH);
  /* stone roads: north-south + east-west + plaza (fallback; plate has its own) */
@@ -6176,6 +6194,13 @@ function drawCity(t,playerEnt){
  [[A.gate,.50,.34,1250,'دروازه شمالی ← جنگل سوخته'],[A.inn,.18,.40,1150,'مسافرخانه الا'],
   [A.smith,.82,.40,1150,'آهنگری برام'],[A.alchemy,.15,.62,1080,'کیمیاگری لیورا'],
   [A.street,.85,.62,1150,'خیابان ساختمان‌ها · انجمن و بازار'],[A.houses,.50,.86,1400,'محله مسکونی · جنوب: آبادی‌ها']
+ ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
+ /* All 11 Ash City buildings at real size vs the avatar (not one street
+    block): guild, clinic, enchanter, shrine, stable, guard, market, PvP. */
+ [[A.street,.92,.50,980,'تالار انجمن تورن'],[A.inn,.60,.76,980,'درمانگاه نارا'],
+  [A.alchemy,.30,.60,940,'افسونگر آمون'],[A.gate,.70,.60,940,'معبد آتش سنا'],
+  [A.houses,.12,.86,980,'اصطبل میرا'],[A.gate,.38,.28,900,'نگهبانی آردن'],
+  [A.street,.86,.86,980,'بازار بازیکن رن'],[A.gate,.62,.28,900,'تالار PvP']
  ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
  (ok(A.districts)?[]:[[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
   [.26,.36],[.74,.36],[.12,.82],[.88,.82]]).forEach(function(p){ent(wy(p[1]),function(){tree(wx(p[0]),wy(p[1]),4.2,t);});});
