@@ -8563,3 +8563,66 @@ requestAnimationFrame(draw);
 window.__etrRpgV4531={spots:SPOTS.length};
 })();
 </script>
+
+<script>
+/* V4621-V4710 walk-only camps & lanterns: rest, light, drink by walking.
+   No buttons, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null,'lantern-west',.24,.36,'🏮 چراغ غربی شهر'],[null,'lantern-east',.76,.36,'🏮 چراغ شرقی شهر'],[null,'lantern-south',.50,.88,'🏮 چراغ جنوبی شهر'],[null,'notice-board',.60,.50,'📌 تابلوی اعلان شهر'],['region','campfire-z2',.30,.34,'🔥 آتش اردوگاه خارزار'],['region','campfire-z4',.62,.34,'🔥 آتش اردوگاه ورداش'],['region','campfire-z6',.92,.34,'🔥 آتش اردوگاه ویرانه'],['region','wolf-tracks',.46,.62,'🐾 ردپای گرگ خاکستر'],['region','ash-spring',.78,.62,'💧 چشمه خاکستر'],['grainfield','well-grain',.50,.50,'🪣 چاه کشتزار'],['rootwood','well-root',.50,.50,'🪣 چاه ریشه‌چوب'],['ironhollow','well-iron',.50,.50,'🪣 چاه سنگ‌آهن']];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function apply(pr,id){
+ if(id.indexOf('lantern-')===0){pr.xp=(pr.xp||0)+15;pr.gold=(pr.gold||0)+10;return '🏮 چراغ شهر روشن شد · +۱۰ طلا +۱۵ تجربه';}
+ if(id==='notice-board'){pr.xp=(pr.xp||0)+30;return '📌 تابلوی اعلان · +۳۰ تجربه';}
+ if(id.indexOf('campfire-')===0){pr.hp=9999;pr.manaFull=1;pr.staminaFull=1;pr.xp=(pr.xp||0)+20;return '🔥 کنار آتش اردوگاه استراحت کردی · جان و مانا و استقامت کامل';}
+ if(id==='wolf-tracks'){pr.xp=(pr.xp||0)+35;pr.herbs=(pr.herbs||0)+1;return '🐾 ردپای گرگ خاکستر · +۱ گیاه +۳۵ تجربه';}
+ if(id==='ash-spring'){pr.hp=9999;pr.xp=(pr.xp||0)+25;return '💧 چشمه خاکستر · جان کامل +۲۵ تجربه';}
+ if(id==='well-grain'){pr.herbs=(pr.herbs||0)+2;pr.xp=(pr.xp||0)+20;return '🪣 چاه کشتزار · +۲ گیاه +۲۰ تجربه';}
+ if(id==='well-root'){pr.materials=(pr.materials||0)+2;pr.xp=(pr.xp||0)+20;return '🪣 چاه ریشه‌چوب · +۲ مواد +۲۰ تجربه';}
+ if(id==='well-iron'){pr.ore=(pr.ore||0)+2;pr.xp=(pr.xp||0)+20;return '🪣 چاه سنگ‌آهن · +۲ سنگ معدن +۲۰ تجربه';}
+ return '';
+}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.walkClaims=pr.walkClaims||{};var ck='camp-'+k;
+  if(pr.walkClaims[ck]===today){toast(s[4]+' امروز انجام شده');return;}
+  pr.walkClaims[ck]=today;var msg=apply(pr,s[1]);
+  var lit=['lantern-west','lantern-east','lantern-south'].filter(function(id){return pr.walkClaims['camp-city-'+id]===today;}).length;
+  if(lit>=3&&pr.walkClaims['camp-lantern-bonus']!==today){pr.walkClaims['camp-lantern-bonus']=today;pr.gold=(pr.gold||0)+90;pr.power=(pr.power||0)+1;msg+=' · 🌟 هر سه چراغ روشن · +۹۰ طلا قدرت +۱';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var done=pr.walkClaims&&pr.walkClaims['camp-'+(s[0]||'city')+'-'+s[1]]===today;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle=done?'rgba(120,120,140,.45)':'rgba(255,183,77,.9)';g.lineWidth=done?2:3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle=done?'#9a93ad':'#ffd9a0';
+  g.fillText((done?'✓ ':'')+s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4621={spots:SPOTS.length};
+})();
+</script>
