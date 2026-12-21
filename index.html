@@ -2630,4 +2630,79 @@ document.getElementById('etr12-cloud-btn').onclick=function(){
 window.ETRANOM_V2461={settlement:function(){return prog.settleIdx||0;},karma:function(){return prog.karma||0;},houseLevel:function(){return prog.houseLevel||0;}};
 })();
 </script>
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1021;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='⚔ مناطق و باس‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:276px;z-index:1016;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:326px;z-index:1016;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr13-region-btn','🗺 سفر منطقه‌ها ۱ تا ۱۰')+btn('etr13-hunt-btn','🐺 شکار محدوده')+btn('etr13-mini-btn','👺 مینی‌باس')+btn('etr13-boss-btn','👑 باس منطقه')+btn('etr13-dungeon-btn','🏰 موج‌های سیاه‌چال')+btn('etr13-tower-btn','🗼 طبقات برج')+btn('etr13-ruins-btn','🏛 مراحل ویرانه')+btn('etr13-chest-btn','🎁 صندوق‌های طبقه‌ای')+btn('etr13-hiddenclass-btn','🔮 کلاس مخفی نگهبان خاکستر')+btn('etr13-secret-btn','🤫 ماموریت مخفی سوگند خاکستر');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+var regions=['جنگل سوخته','کوهستان برفی','بیابان شن‌خفته','باتلاق تاریک','سرزمین نفرین‌شده','سرزمین باستانی','جنگل ژرف','آتشفشان','سرزمین یخی','قلعه تاریک نهایی'];
+/* V2471 region travel unlock by level cap100, 10 levels each */
+document.getElementById('etr13-region-btn').onclick=function(){
+ var lvl=prog.level||1,maxR=Math.min(10,Math.floor((lvl-1)/10)+1);
+ prog.regionIdx=((prog.regionIdx||0)+1)%maxR;save();
+ show('🗺 منطقه '+(prog.regionIdx+1)+': '+regions[prog.regionIdx]+' (سطح '+(prog.regionIdx*10+1)+' تا '+(prog.regionIdx*10+10)+')<br>سطح تو: '+lvl+' · منطقه‌های باز: '+maxR+'/۱۰');};
+/* V2472 hunt zone monster unified stats */
+document.getElementById('etr13-hunt-btn').onclick=function(){
+ prog.hunts=(prog.hunts||0)+1;prog.wins=(prog.wins||0)+1;var g=20+(prog.regionIdx||0)*15;
+ prog.gold=(prog.gold||0)+g;prog.xp=(prog.xp||0)+30;prog.ore=(prog.ore||0)+1;save();
+ show('🐺 هیولای '+regions[prog.regionIdx||0]+' شکست خورد! +'+g+' طلا، +۳۰ تجربه، +۱ ماده<br>شکارها: '+prog.hunts);};
+/* V2473 mini boss needs party or level */
+document.getElementById('etr13-mini-btn').onclick=function(){
+ if((prog.partySize||1)<2&&(prog.level||1)<5){show('👺 مینی‌باس تنهایی سخت است؛ گروه بساز یا سطح ۵ شو.');return;}
+ prog.miniWins=(prog.miniWins||0)+1;prog.gold=(prog.gold||0)+120;prog.xp=(prog.xp||0)+80;save();
+ show('👺 مینی‌باس شکست خورد! +۱۲۰ طلا، +۸۰ تجربه · بردها: '+prog.miniWins);};
+/* V2474 final boss */
+document.getElementById('etr13-boss-btn').onclick=function(){
+ if((prog.miniWins||0)<1){show('👑 اول مینی‌باس منطقه را شکست بده، بعد باس نهایی.');return;}
+ prog.bossWins=(prog.bossWins||0)+1;prog.gold=(prog.gold||0)+300;prog.xp=(prog.xp||0)+200;prog.towerKeys=(prog.towerKeys||0)+1;save();
+ show('👑 باس '+regions[prog.regionIdx||0]+' شکست خورد! +۳۰۰ طلا، +۲۰۰ تجربه، +۱ کلید برج');};
+/* V2475 dungeon 6 waves */
+document.getElementById('etr13-dungeon-btn').onclick=function(){
+ prog.dungeonWave=((prog.dungeonWave||0)%6)+1;prog.xp=(prog.xp||0)+40;
+ if(prog.dungeonWave===6){prog.gold=(prog.gold||0)+250;prog.dungeonClears=(prog.dungeonClears||0)+1;save();
+  show('🏰 موج ۶/۶ و باس سیاه‌چال شکست خورد! +۲۵۰ طلا · پاک‌سازی‌ها: '+prog.dungeonClears);return;}
+ save();show('🏰 موج '+prog.dungeonWave+'/۶ سیاه‌چال پاک شد · +۴۰ تجربه');};
+/* V2476 tower 20 floors key */
+document.getElementById('etr13-tower-btn').onclick=function(){
+ if((prog.towerFloor||0)===0&&(prog.towerKeys||0)<1){show('🗼 برای ورود برج باستانی کلید لازم است؛ از باس منطقه می‌افتد.');return;}
+ if((prog.towerFloor||0)===0)prog.towerKeys--;
+ prog.towerFloor=((prog.towerFloor||0)%20)+1;prog.xp=(prog.xp||0)+50;
+ var boss=[4,8,12,16,20].indexOf(prog.towerFloor)>=0;
+ if(boss)prog.gold=(prog.gold||0)+150;save();
+ show('🗼 طبقه '+prog.towerFloor+'/۲۰ برج'+(boss?' · باس طبقه شکست خورد +۱۵۰ طلا و دستور افسانه‌ای':'')+' · +۵۰ تجربه');};
+/* V2477 ruins 5 stages no combat */
+document.getElementById('etr13-ruins-btn').onclick=function(){
+ prog.ruinsStage=((prog.ruinsStage||0)%5)+1;prog.herbs=(prog.herbs||0)+2;
+ if(prog.ruinsStage===5){prog.gold=(prog.gold||0)+180;save();show('🏛 مرحله ۵/۵ ویرانه: گنج مهرشده باز شد +۱۸۰ طلا و +۲ گیاه');return;}
+ save();show('🏛 مرحله '+prog.ruinsStage+'/۵ کاوش ویرانه · +۲ گیاه (بدون نبرد)');};
+/* V2478 chest tiers */
+document.getElementById('etr13-chest-btn').onclick=function(){
+ var tiers=['معمولی','کمیاب','حماسی','افسانه‌ای','اسطوره‌ای','مخفی','انجمن'];
+ prog.chestTier=((prog.chestTier||0)+1)%7;var g=30+prog.chestTier*40;prog.gold=(prog.gold||0)+g;save();
+ show('🎁 صندوق '+tiers[prog.chestTier]+' باز شد: +'+g+' طلا');};
+/* V2479 hidden class unlock progress */
+document.getElementById('etr13-hiddenclass-btn').onclick=function(){
+ var done=(prog.bossWins||0)>0?1:0,hid=(prog.hunts||0)>=5?1:0,sec=(prog.secretDone||0)?1:0;
+ show('🔮 کلاس مخفی نگهبان خاکستر<br>'+(done?'✅':'⬜')+' باس منطقه ۱ · '+(hid?'✅':'⬜')+' مکان مخفی (۵ شکار) · '+(sec?'✅':'⬜')+' ماموریت سوگند خاکستر'+((done+hid+sec)===3?'<br>🎉 کلاس مخفی باز شد!':''));};
+/* V2480 secret mission */
+document.getElementById('etr13-secret-btn').onclick=function(){
+ if(prog.secretDone){show('🤫 ماموریت مخفی سوگند خاکستر انجام شده است.');return;}
+ if((prog.hunts||0)<5){show('🤫 سوگند خاکستر: ۵ هیولا شکار کن ('+(prog.hunts||0)+'/۵)');return;}
+ prog.secretDone=1;prog.xp=(prog.xp||0)+300;prog.gold=(prog.gold||0)+200;save();
+ show('🤫 ماموریت مخفی سوگند خاکستر کامل شد! +۳۰۰ تجربه، +۲۰۰ طلا');};
+window.ETRANOM_V2471={region:function(){return (prog.regionIdx||0)+1;},bossWins:function(){return prog.bossWins||0;},towerFloor:function(){return prog.towerFloor||0;}};
+})();
+</script>
 
