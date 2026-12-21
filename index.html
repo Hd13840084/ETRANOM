@@ -4758,3 +4758,53 @@ item('💬 وضعیت روابط من',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3727-V3735 daily weather blessing + rotating world event live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}if(prog.level>=100)prog.xp=Math.min(prog.xp,99);}
+var WEATHERS=[['🌧 باران خاکستر','+۸ مواد'],['🌫 مه ارغوانی','+۶۰ XP'],['☀ آفتاب خاکستری','+۱۲۰ طلا'],['⛈ طوفان ویرانه','جان کامل']];
+var EVENTS=[['🛒 روز بازار رن',0,150,0],['🏹 روز شکار جنگل سوخته',3,100,80],['🏰 روز انجمن تورن',5,250,50]];
+function dayIndex(){return Math.floor(Date.now()/86400000);}
+function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:390px;transform:translateX(-50%);z-index:1066;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌦 آب‌وهوا و رویداد جهان';
+toggle.style.cssText='position:fixed;left:10px;top:1068px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1120px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('🌦 برکت آب‌وهوای امروز',function(){
+ var w=WEATHERS[dayIndex()%4];
+ if(prog.weatherClaimDay===dayKey()){show('🌦 برکت امروز را گرفته‌ای · هوای امروز '+w[0]);return;}
+ prog.weatherClaimDay=dayKey();
+ var idx=dayIndex()%4;
+ if(idx===0){if(typeof prog.materials==='number')prog.materials+=8;else{prog.materials=prog.materials||{};prog.materials.ash=(prog.materials.ash||0)+8;}}
+ if(idx===1){prog.xp+=60;levelUp();}
+ if(idx===2)prog.gold+=120;
+ if(idx===3)prog.hp=prog.maxHp||243;
+ save();show('🌦 هوای امروز <b>'+w[0]+'</b> · برکت گرفتی: '+w[1]);
+});
+item('🎉 رویداد امروز جهان',function(){
+ var e=EVENTS[dayIndex()%3];
+ if(prog.eventClaimDay===dayKey()){show('🎉 رویداد امروز را گرفته‌ای · '+e[0]);return;}
+ if((prog.wins||0)<e[1]){show('🎉 '+e[0]+' به '+e[1]+' پیروزی نیاز دارد · پیروزی تو '+(prog.wins||0));return;}
+ var scale=1+Math.floor((prog.level-1)/10),gold=e[2]*scale,xp=e[3]*scale;
+ prog.eventClaimDay=dayKey();prog.gold+=gold;prog.xp+=xp;prog.eventsDone=(prog.eventsDone||0)+1;levelUp();save();
+ show('🎉 <b>'+e[0]+'</b> کامل شد! +'+gold+' طلا'+(xp?' · +'+xp+' XP':'')+'<br>رویدادهای انجام‌شده '+(prog.eventsDone||0));
+});
+item('🌍 وضعیت جهان امروز',function(){
+ show('🌍 هوای امروز '+WEATHERS[dayIndex()%4][0]+' ('+WEATHERS[dayIndex()%4][1]+')<br>رویداد امروز '+EVENTS[dayIndex()%3][0]+' · رویدادهای تو '+(prog.eventsDone||0));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
