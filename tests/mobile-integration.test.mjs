@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=livefix2/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=livefix2/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=livefix3/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=livefix3/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -208,7 +208,7 @@ assert.doesNotMatch(js, /drop-shadow\(0 10px/);
 // actually visible; avatar large, bright-rimmed full body, never shadow-only.
 assert.match(js, /mainMap:img\('\.\/assets\/redesign\/ash-city\/overview\/ash-city-overview\.webp','high'\)/);
 assert.doesNotMatch(js, /mainPlates=/);
-assert.match(js, /r\.width\/\(inRoom\?1450:2350\)/);
+assert.match(js, /r\.width\/\(inRoom\?1450:1900\)/);
 assert.match(js, /function spriteRim\(im\)/);
 assert.match(js, /bright body-shaped rim behind the real sprite/);
 assert.match(js, /person\(A\.avatar,ax,ay\+bob,ah/);
@@ -226,7 +226,7 @@ assert.ok(html.includes('sprites/gunner_2.webp" as="image"'));
 
 // Eron 00:08: main map visible (not simple crop), avatar never shadow-only.
 assert.match(js,/brightness\(1\.95\)/);
-assert.ok(html.includes('live-overlays.js?v=livefix2'));
+assert.ok(html.includes('live-overlays.js?v=livefix3'));
 assert.match(js,/true isometric main-map camera/);
 assert.match(js,/canvas draws real iso ground every frame/);
 
@@ -240,7 +240,7 @@ assert.match(js,/etr-in-world/);
 assert.match(js,/🎒 کیف/);
 assert.match(js,/☰ منو/);
 assert.match(js,/interactBtn\.textContent=ctx\.interact\|\|'✋ تعامل'/);
-assert.ok(html.includes('live-overlays.js?v=livefix2'));
+assert.ok(html.includes('live-overlays.js?v=livefix3'));
 
 assert.match(css,/body\.etr-video-guide #etr-rpg-minimap\{top:calc\(128px/);
 assert.match(js,/duplicate stick\/buttons/);
@@ -262,13 +262,13 @@ assert.match(js,/hip roof/);
 // larger full-body avatar/NPC, door rings for all buildings, HUD guard fix.
 assert.match(js,/mirror: smithy NE, inn NW, gate\/fountain centre/);
 assert.match(js,/ctx\.translate\(WW,0\);ctx\.scale\(-1,1\)/);
-assert.match(js,/r\.width\/3500/);
-assert.match(js,/person\(n\[4\],nx,ny-bob,360/);
+assert.match(js,/r\.width\/2900/);
+assert.match(js,/person\(n\[4\],nx,ny-bob,450/);
 assert.match(js,/🚪 درمانگاه/);
 assert.match(js,/🚪 معبد آتش/);
 assert.match(js,/bar\.id='etr-joy-bar';/);
 assert.doesNotMatch(js,/bar\.id='etr-joy-bar','etr-overlay-joy'/);
-assert.ok(html.includes('live-overlays.js?v=livefix2'));
+assert.ok(html.includes('live-overlays.js?v=livefix3'));
 
 // Eron reference-video guide: gear top-right, named building plates,
 // golden bottom action pill, bag/menu/joystick still visible.
@@ -277,7 +277,7 @@ assert.match(js,/etr-video-plate/);
 assert.match(js,/etr-golden-action/);
 assert.match(js,/⛲ فواره شهر خاکستر/);
 assert.match(css,/body\.etr-video-guide #etr-move-interact\.etr-golden-action/);
-assert.ok(html.includes('live-overlays.js?v=livefix2'));
+assert.ok(html.includes('live-overlays.js?v=livefix3'));
 
 // Eron reference-video timeline (15-37s interior, 92-104s guild): wooden
 // interior sign, named sections, golden counter pill, graphical service
@@ -291,7 +291,7 @@ assert.match(js,/ماموریت روزانه انجمن/);
 assert.match(js,/__etrVideoInterior/);
 assert.match(css,/#etr-video-panel\{/);
 assert.match(css,/\.etr-video-row-price\{/);
-assert.ok(html.includes('live-overlays.js?v=livefix2'));
+assert.ok(html.includes('live-overlays.js?v=livefix3'));
 
 // Eron reference-video timeline (76-86s dungeon gate, 111-114s open
 // field): golden gate pill + graphical dungeon panel with six-wave
@@ -309,14 +309,14 @@ assert.match(js,/__etrVideoField/);
 assert.match(css,/#etr-dungeon-panel\{/);
 assert.match(css,/#etr-skill-cluster\{/);
 assert.match(css,/\.etr-skill-btn\.attack\{/);
-assert.ok(html.includes('live-overlays.js?v=livefix2'));
-assert.ok(html.includes('live-overlays.css?v=livefix2'));
+assert.ok(html.includes('live-overlays.js?v=livefix3'));
+assert.ok(html.includes('live-overlays.css?v=livefix3'));
 
 // Live inspection fix: real iso ground+fountain+buildings always, avatar visible.
 assert.match(js,/var mainMapReady=false/);
 assert.match(js,/isoGround\('city',t\)/);
 assert.match(js,/فواره مرکزی/);
-assert.match(js,/var ah=inRoom\?400:400/);
+assert.match(js,/var ah=inRoom\?460:540/);
 assert.match(js,/doorCtx/);
 assert.doesNotMatch(js,/c\.style\.background=.*ash-city-overview/);
 
@@ -326,3 +326,14 @@ assert.match(js, /تالار انجمن تورن/);
 assert.match(js, /etr-golden-action/);
 assert.match(css, /#etr-rpg-minimap\{top:calc\(128px/);
 console.log('live audit fix ok');
+
+// Live-audit render fix: canvas above shell, HUD guard keeps RPG layers,
+// direct tap action (no synthetic double-touchend toggle-back), golden pill.
+assert.match(js,/__etrTapAction=doTapAction/);
+assert.doesNotMatch(js,/dispatchEvent\(new Event\('touchend'\)\)/);
+assert.match(js,/z-index','2500'/);
+assert.match(css,/#etr-rpg-canvas\{z-index:2500!important\}/);
+assert.match(css,/#etr-move-interact\{background:linear-gradient\(180deg,#ffe9a8/);
+assert.match(js,/etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner'/);
+assert.match(js,/inRoom\?1450:1900/);
+console.log('live-audit render fix ok');

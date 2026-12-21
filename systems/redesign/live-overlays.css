@@ -842,3 +842,20 @@ body.etr-video-guide #etr-rpg-wallet{top:calc(214px + env(safe-area-inset-top,0p
 @media (orientation:landscape) and (max-height:500px){body.etr-video-guide #etr-rpg-minimap{top:calc(112px + env(safe-area-inset-top,0px))!important}body.etr-video-guide #etr-rpg-wallet{top:calc(180px + env(safe-area-inset-top,0px))!important}}
 #etr-game-menu-sheet,#etr-move-sheet{z-index:3050!important}
 body:has(#etr-game-menu-sheet[style*="block"]) #etr-joy-bar,body:has(#etr-move-sheet[style*="block"]) #etr-joy-bar{display:none!important}
+
+/* Live-audit render fix: map canvas above shell, golden action pill bottom-centre
+   (reference-video pattern, ETRANOM ash/gold), minimap clear of bag+menu. */
+#etr-rpg-canvas{z-index:2500!important}
+#etr-rpg-fx{z-index:2501!important}
+#etr-rpg-minimap{top:calc(128px + env(safe-area-inset-top,0px))!important;z-index:2600!important}
+#etr-rpg-wallet{top:calc(214px + env(safe-area-inset-top,0px))!important}
+#etr-move-hud{left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+ bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;align-items:center!important}
+#etr-move-interact{background:linear-gradient(180deg,#ffe9a8,#e8a93c 55%,#b96f16)!important;
+ color:#3a2205!important;border:2px solid #fff0c0!important;border-radius:999px!important;
+ min-width:min(62vw,330px)!important;min-height:56px!important;font-size:16px!important;
+ box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(232,169,60,.75)!important}
+@media (orientation:landscape) and (max-height:500px){
+ #etr-rpg-minimap{top:calc(112px + env(safe-area-inset-top,0px))!important}
+ #etr-rpg-wallet{top:calc(180px + env(safe-area-inset-top,0px))!important}
+ #etr-move-interact{min-height:48px!important}}
