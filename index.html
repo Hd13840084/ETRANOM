@@ -7052,3 +7052,145 @@ item(panel,'⭐ وضعیت ستاره و منابع',function(){
 });
 })();
 </script>
+
+<style>
+/* V4126-V4134 professional menu: category chips, favorites, recent, clean sections */
+#etr-pro-menu{scroll-padding-top:118px}
+#etr-ui-tools{position:sticky;top:-12px;z-index:8;margin:-12px -12px 4px;padding:12px;background:linear-gradient(160deg,rgba(30,21,48,.99),rgba(18,13,32,.99));border-bottom:1px solid rgba(212,175,55,.45)}
+#etr-ui-chips{display:flex;gap:5px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+#etr-ui-chips button{flex:0 0 auto;min-height:34px;padding:0 11px;border-radius:999px;border:1px solid rgba(139,92,246,.65);background:rgba(36,26,56,.92);color:#f3e9d2;font:800 12px Tahoma,sans-serif;cursor:pointer}
+#etr-ui-chips button.active{background:linear-gradient(135deg,#8b5cf6,#5b21b6);border-color:#d4af37;color:#fff}
+.etr-ui-special{display:flex;flex-direction:column;gap:4px}
+.etr-ui-special:empty{display:none}
+#etr-pro-menu .etr-menu-item{position:relative!important;padding-left:42px!important}
+.etr-fav-star{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#d4af37;background:rgba(212,175,55,.12);font-size:17px}
+.etr-fav-star.on{background:#d4af37;color:#24163d}
+#etr-pro-menu h3{display:flex;align-items:center;gap:8px}
+#etr-pro-menu h3:after{content:'';flex:1;height:1px;background:rgba(139,92,246,.35)}
+@media(max-width:520px){#etr-pro-menu-btn{min-height:44px;padding:0 14px}#etr-pro-menu{top:calc(60px + env(safe-area-inset-top))!important}}
+</style>
+<script>
+/* V4126-V4134: professional categorized menu with chips, favorites, recent and continuous collection */
+(function(){
+var menu=document.getElementById('etr-pro-menu'),search=document.getElementById('etr-pro-search');if(!menu||!search)return;
+var tools=document.createElement('div');tools.id='etr-ui-tools';
+var chips=document.createElement('div');chips.id='etr-ui-chips';
+var favHead=document.createElement('h3');favHead.textContent='⭐ علاقه‌مندی‌ها';
+var favBox=document.createElement('div');favBox.className='etr-ui-special';
+var recentHead=document.createElement('h3');recentHead.textContent='🕘 اخیراً استفاده‌شده';
+var recentBox=document.createElement('div');recentBox.className='etr-ui-special';
+tools.appendChild(search);tools.appendChild(chips);menu.insertBefore(tools,menu.firstChild);
+menu.insertBefore(favHead,tools.nextSibling);menu.insertBefore(favBox,favHead.nextSibling);
+menu.insertBefore(recentHead,favBox.nextSibling);menu.insertBefore(recentBox,recentHead.nextSibling);
+function load(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var favorites=load('etranom_ui_favorites',[]),recent=load('etranom_ui_recent',[]),active='همه';
+var cats=['همه','⭐ علاقه‌مندی‌ها','🏙 شهر','⚔ نبرد','🧭 سفر','👥 انجمن و اجتماعی','💰 اقتصاد و حرفه‌ها','📈 پیشرفت'];
+cats.forEach(function(c){var b=document.createElement('button');b.textContent=c;if(c==='همه')b.classList.add('active');
+ b.onclick=function(){active=c;chips.querySelectorAll('button').forEach(function(x){x.classList.toggle('active',x===b);});apply();};chips.appendChild(b);});
+function label(b){return (b.dataset.etrLabel||b.textContent.replace(/[☆★]/g,'')).trim().replace(/\s+/g,' ');}
+function sectionOf(b){var n=b.previousElementSibling;while(n&&n.tagName!=='H3')n=n.previousElementSibling;return n?n.textContent.trim():'';}
+function decorate(b){
+ if(b.dataset.etrDecorated)return;b.dataset.etrDecorated='1';b.dataset.etrLabel=label(b);
+ var star=document.createElement('span');star.className='etr-fav-star';star.textContent=favorites.indexOf(b.dataset.etrLabel)>-1?'★':'☆';
+ if(favorites.indexOf(b.dataset.etrLabel)>-1)star.classList.add('on');
+ star.onclick=function(e){e.preventDefault();e.stopPropagation();var key=b.dataset.etrLabel,i=favorites.indexOf(key);
+  if(i>-1)favorites.splice(i,1);else favorites.unshift(key);favorites=favorites.slice(0,24);store('etranom_ui_favorites',favorites);refreshSpecial();apply();};
+ b.appendChild(star);
+ b.addEventListener('click',function(){var key=b.dataset.etrLabel;recent=[key].concat(recent.filter(function(x){return x!==key;})).slice(0,8);store('etranom_ui_recent',recent);setTimeout(refreshSpecial,50);});
+}
+function cloneInto(box,key){
+ var src=[].slice.call(menu.querySelectorAll('.etr-menu-item')).find(function(b){return b.dataset.etrLabel===key;});if(!src)return;
+ var c=document.createElement('button');c.className='etr-menu-item';c.textContent=key;
+ c.onclick=function(){menu.classList.remove('open');src.click();};box.appendChild(c);
+}
+function refreshSpecial(){
+ menu.querySelectorAll('.etr-menu-item').forEach(function(b){if(!b.closest('.etr-ui-special')){decorate(b);
+  var star=b.querySelector('.etr-fav-star');if(star){var on=favorites.indexOf(b.dataset.etrLabel)>-1;star.textContent=on?'★':'☆';star.classList.toggle('on',on);}}});
+ favBox.innerHTML='';recentBox.innerHTML='';
+ favorites.forEach(function(k){cloneInto(favBox,k);});recent.forEach(function(k){cloneInto(recentBox,k);});
+ favHead.style.display=favBox.children.length?'flex':'none';recentHead.style.display=recentBox.children.length?'flex':'none';
+}
+function apply(){
+ var q=search.value.trim();
+ menu.querySelectorAll('h3').forEach(function(h){
+  if(h===favHead||h===recentHead)return;
+  var show=active==='همه'||active===h.textContent.trim();h.style.display=show?'flex':'none';
+  var n=h.nextElementSibling;
+  while(n&&n.tagName!=='H3'){if(n.classList.contains('etr-menu-item'))n.style.display=(show&&(!q||label(n).indexOf(q)>-1))?'block':'none';n=n.nextElementSibling;}
+ });
+ var special=active==='همه'||active==='⭐ علاقه‌مندی‌ها';
+ favHead.style.display=special&&favBox.children.length?'flex':'none';favBox.style.display=special?'flex':'none';
+ recentHead.style.display=active==='همه'&&recentBox.children.length?'flex':'none';recentBox.style.display=active==='همه'?'flex':'none';
+}
+search.addEventListener('input',apply);
+var keywords=[['🏙 شهر',['شهر','آبادی','مسافرخانه','درمانگاه','فواره','دروازه','خانه','باغ','اصطبل','معبد','کتابخانه']],['⚔ نبرد',['نبرد','PvP','آرنا','سیاه‌چال','برج','باس','تورنمنت','دوئل','شکار','چالش']],['🧭 سفر',['سفر','منطقه','محدوده','کاروان','دریایی','اعزام','اکتشاف']],['👥 انجمن و اجتماعی',['انجمن','اجتماعی','گروه','چت','هدیه','معامله','همراه']],['💰 اقتصاد و حرفه‌ها',['اقتصاد','حرفه','حراج','بانک','ماهیگیری','معدن','آشپزی','کیمیاگری','ساخت','کارگاه','بازار','قرارداد']]];
+function collectNew(){
+ var existing={};menu.querySelectorAll('.etr-menu-item').forEach(function(b){existing[label(b)]=true;});
+ document.querySelectorAll('body>button').forEach(function(b){
+  if(b.id==='etr-pro-menu-btn'||b.id==='etr-battle-btn'||b.id==='etr-door-btn'||menu.contains(b))return;
+  var text=(b.textContent||'').trim();if(!text||text.indexOf('نبرد ETRANOM')>-1)return;
+  if(existing[text]){b.style.display='none';return;}
+  var sec='📈 پیشرفت';for(var i=0;i<keywords.length;i++)if(keywords[i][1].some(function(k){return text.indexOf(k)>-1;})){sec=keywords[i][0];break;}
+  var heads=[].slice.call(menu.querySelectorAll('h3'));var h=heads.find(function(x){return x.textContent.trim()===sec;});if(!h)return;
+  var anchor=h.nextElementSibling;while(anchor&&anchor.tagName!=='H3')anchor=anchor.nextElementSibling;
+  b.classList.add('etr-menu-item');b.style.display='block';menu.insertBefore(b,anchor);existing[text]=true;
+ });
+ refreshSpecial();apply();
+}
+collectNew();setInterval(collectNew,2500);
+window.ETRANOM_V4126={collect:collectNew,favorites:function(){return favorites.slice();},recent:function(){return recent.slice();}};
+})();
+</script>
+<script>
+/* V4135-V4143 daily contracts live panel */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.wins=prog.wins||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function day(){return new Date().toISOString().slice(0,10);}
+var toast=document.createElement('div');toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='📜 قراردادهای روزانه شهر';toggle.style.cssText='position:fixed;left:10px;top:4220px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';document.body.appendChild(toggle);
+var panel=document.createElement('div');panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+function item(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';b.onclick=fn;panel.appendChild(b);}
+function claim(id,check,consume,gold,xp,name){
+ prog.contractClaims=prog.contractClaims||{};var key=day()+':'+id;
+ if(prog.contractClaims[key]){show('قرارداد «'+name+'» امروز انجام شده.');return;}
+ var err=check();if(err){show(err);return;}if(consume)consume();
+ prog.contractClaims[key]=true;prog.gold+=gold;prog.xp+=xp;save();
+ show('📜 قرارداد «'+name+'» کامل شد<br>+'+gold+' طلا، +'+xp+' تجربه<br>طلا: '+prog.gold);
+}
+item('⚔ قرارداد شکار · ۳ پیروزی · ۱۸۰ طلا',function(){claim('hunt',function(){return prog.wins<3?'۳ پیروزی لازم است؛ داری '+prog.wins:null;},null,180,90,'شکار');});
+item('👑 قرارداد باس · ۱ باس‌کشی · ۳۲۰ طلا',function(){claim('boss',function(){return prog.bossKills<1?'۱ باس‌کشی لازم است؛ داری '+prog.bossKills:null;},null,320,160,'باس');});
+item('📦 قرارداد تأمین شهر · ۵ مواد · ۲۴۰ طلا',function(){claim('supply',function(){return prog.materials<5?'۵ مواد لازم است؛ داری '+prog.materials:null;},function(){prog.materials-=5;},240,110,'تأمین شهر');});
+item('📜 وضعیت قراردادهای امروز',function(){prog.contractClaims=prog.contractClaims||{};var n=['hunt','boss','supply'].filter(function(id){return prog.contractClaims[day()+':'+id];}).length;show('قراردادهای امروز: '+n+' از ۳<br>پیروزی '+prog.wins+' · باس‌کشی '+prog.bossKills+' · مواد '+prog.materials+' · طلا '+prog.gold);});
+})();
+</script>
+<script>
+/* V4144-V4152 settlement expeditions live panel */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.gems=prog.gems||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function day(){return new Date().toISOString().slice(0,10);}
+var toast=document.createElement('div');toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🧭 اعزام به آبادی‌ها';toggle.style.cssText='position:fixed;left:10px;top:4280px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';document.body.appendChild(toggle);
+var panel=document.createElement('div');panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+function item(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';b.onclick=fn;panel.appendChild(b);}
+function run(id,name,cost,gold,xp,materials,gems){
+ prog.expeditionClaims=prog.expeditionClaims||{};var key=day()+':'+id;
+ if(prog.expeditionClaims[key]){show('اعزام «'+name+'» امروز انجام شده.');return;}
+ if(prog.gold<cost){show(cost+' طلا برای اعزام لازم است؛ داری '+prog.gold);return;}
+ prog.gold+=gold-cost;prog.xp+=xp;prog.materials+=materials;prog.gems+=gems;prog.expeditionClaims[key]=true;save();
+ show('🧭 اعزام «'+name+'» برگشت<br>+'+gold+' طلا، +'+xp+' تجربه، +'+materials+' مواد'+(gems?'، +'+gems+' جواهر':'')+'<br>طلا: '+prog.gold);
+}
+item('🌾 اعزام کشتزار · هزینه ۶۰ · پاداش ۱۵۰ طلا',function(){run('grain','کشتزار',60,150,80,2,0);});
+item('🪵 اعزام ریشه‌چوب · هزینه ۱۰۰ · پاداش ۲۴۰ طلا',function(){run('root','ریشه‌چوب',100,240,130,4,0);});
+item('⛏ اعزام سنگ‌آهن · هزینه ۱۶۰ · پاداش ۳۸۰ طلا و جواهر',function(){run('iron','سنگ‌آهن',160,380,210,6,1);});
+item('🧭 وضعیت اعزام‌های امروز',function(){prog.expeditionClaims=prog.expeditionClaims||{};var n=['grain','root','iron'].filter(function(id){return prog.expeditionClaims[day()+':'+id];}).length;show('اعزام‌های امروز: '+n+' از ۳<br>طلا '+prog.gold+' · مواد '+prog.materials+' · جواهر '+prog.gems+' · سطح '+prog.level);});
+})();
+</script>
