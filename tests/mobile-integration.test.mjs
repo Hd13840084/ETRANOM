@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../classic.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../systems/redesign/live-overlays.css', import.meta.url), 'utf8');
 const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.meta.url), 'utf8');
 
@@ -24,7 +24,7 @@ assert.match(js, /r\.width<=520\?1\.5:2/);
 assert.match(css, /#etr-overlay-joy\{z-index:2005!important/);
 assert.match(css, /\.explore-controls \.explore-actions\{display:none!important\}/);
 // Page shell stays light enough for mobile first paint.
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 200_000, 'index.html under 200KB');
+assert.ok(statSync(new URL('../classic.html', import.meta.url)).size < 200_000, 'index.html under 200KB');
 
 // Short landscape phones get a compact HUD that clears map and joystick.
 assert.match(css, /@media \(orientation:landscape\) and \(max-height:500px\)/);
