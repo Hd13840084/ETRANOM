@@ -1739,3 +1739,31 @@ function drawMM(){var pos=null;try{pos=JSON.parse(localStorage.getItem('etranom_
 window.ETRANOM_V2359={chest:function(){return prog.chestDay||null;}};
 })();
 </script>
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:1003;display:none;max-width:92vw;background:rgba(18,12,32,.95);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},4500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;right:10px;bottom:76px;z-index:1000;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+bar.innerHTML='<button id="etr-travel-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(36,22,49,.94);color:#e9ddff;font-weight:700">🌲 سفر به جنگل سوخته</button>'
++'<button id="etr-fountain-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #5cc8d7;background:rgba(16,34,44,.94);color:#d8f6ff;font-weight:700">⛲ درمان در فواره</button>'
++'<button id="etr-daynight-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #c9a45c;background:rgba(28,20,42,.94);color:#ffe9a8;font-weight:700">🌙 شب / روز</button>';
+document.body.appendChild(bar);
+var inRegion=prog.area==='region1';
+function applyArea(){var v=document.querySelector('.explore-viewport');if(v){v.style.backgroundImage=inRegion?"url('./assets/redesign/region-one/six-zones-map.webp')":"url('./assets/redesign/live/live-ash-city.webp')";v.style.backgroundSize='cover';v.style.backgroundPosition='center';}
+document.getElementById('etr-travel-btn').textContent=inRegion?'🏰 بازگشت به شهر خاکستر':'🌲 سفر به جنگل سوخته';}
+document.getElementById('etr-travel-btn').onclick=function(){inRegion=!inRegion;prog.area=inRegion?'region1':'ashcity';save();applyArea();
+show(inRegion?'🌲 وارد <b>جنگل سوخته</b> شدی؛ منطقه ۱، سطح ۱ تا ۱۰<br>از دکمه ⚔ نبرد با هیولاها بجنگ.':'🏰 به <b>شهر خاکستر</b> برگشتی؛ منطقه امن.');};
+document.getElementById('etr-fountain-btn').onclick=function(){if(inRegion){show('⛲ فواره فقط در شهر خاکستر است؛ اول برگرد شهر.');return;}
+prog.hp=prog.maxHp||prog.hp;prog.mana=prog.maxMana||prog.mana;save();show('⛲ در فواره مرکزی درمان شدی؛ جون و مانا پر شد.');};
+var night=false;
+document.getElementById('etr-daynight-btn').onclick=function(){night=!night;document.body.style.filter=night?'brightness(.72) saturate(1.15)':'';
+show(night?'🌙 شب خاکستر ارغوانی شد؛ چراغ‌های شهر روشن‌اند.':'☀️ روز شهر خاکستر شد.');};
+setInterval(applyArea,1500);applyArea();
+window.ETRANOM_V2360={area:function(){return prog.area||'ashcity';}};
+})();
+</script>
