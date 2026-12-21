@@ -131,8 +131,20 @@ if(ok(npcs))ctx.drawImage(npcs,c.width*.36,c.height*.62,c.width*.28,c.height*.22
 ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';ctx.shadowColor='#000';ctx.shadowBlur=5;
 ctx.fillText('مسافرخانه',c.width*.165,c.height*.31);ctx.fillText('آهنگری',c.width*.835,c.height*.31);ctx.fillText('دروازه شمالی',c.width*.5,c.height*.24);ctx.fillText('کیمیاگری',c.width*.15,c.height*.57);ctx.fillText('خیابان ساختمان‌ها',c.width*.85,c.height*.57);ctx.shadowBlur=0;}
 if(keys['ArrowLeft']||keys['a'])tx-=.003;if(keys['ArrowRight']||keys['d'])tx+=.003;if(keys['ArrowUp']||keys['w'])ty-=.003;if(keys['ArrowDown']||keys['s'])ty+=.003;tx=Math.max(.12,Math.min(.88,tx));ty=Math.max(.30,Math.min(.86,ty));var spd=keys['Shift']?.16:.08;px+=(tx-px)*spd;py+=(ty-py)*spd; /* V2370 sprint */
-var solids=[[.03,.05,.30,.29],[.70,.05,.97,.29],[.38,.02,.62,.22],[.03,.34,.27,.55],[.73,.34,.97,.55]];
-if(!inside)solids.forEach(function(s){if(px>s[0]&&px<s[2]&&py>s[1]&&py<s[3]){py=s[3]+.01;ty=py;}});
+/* Physics: solid ellipses for fountain, 11 buildings, trees, rocks,
+   crystals, barrels and lanterns; slide along the smallest penetration
+   edge so movement stays smooth and doors (south of buildings) stay open. */
+var solids=[[.50,.55,.075,.045],[.18,.40,.070,.040],[.82,.40,.070,.040],[.15,.62,.065,.040],
+ [.85,.68,.070,.040],[.50,.72,.060,.035],[.32,.66,.060,.035],[.68,.66,.060,.035],
+ [.22,.80,.060,.035],[.78,.80,.065,.035],[.62,.82,.060,.035],[.38,.28,.060,.035],
+ [.34,.46,.028,.022],[.66,.46,.028,.022],[.30,.74,.028,.022],[.70,.74,.028,.022],
+ [.08,.50,.028,.022],[.92,.50,.028,.022],[.28,.60,.035,.024],[.72,.60,.035,.024]];
+if(!inside)solids.forEach(function(s){var dx=(px-s[0])/s[2],dy=(py-s[1])/s[3],d=dx*dx+dy*dy;
+ if(d<1&&d>0.0001){var k=1/Math.sqrt(d);px=s[0]+(px-s[0])*k;py=s[1]+(py-s[1])*k;tx=px;ty=py;}
+ else if(d<=0.0001){py=s[1]+s[3]+.005;ty=py;}});
+if(inside==='region'||settleImgs[inside]){[.24,.42,.60,.78].forEach(function(sx){[.40,.72].forEach(function(sy){
+ var dx=(px-sx)/.045,dy=(py-sy)/.032,d=dx*dx+dy*dy;
+ if(d<1&&d>0.0001){var k=1/Math.sqrt(d);px=sx+(px-sx)*k;py=sy+(py-sy)*k;tx=px;ty=py;}});});}
 /* Reference-video interior collision: counter, left/right sections and the
    centre table are solid furniture; the player slides out along the
    smallest penetration edge and can still reach the counter pill (y<=.50)
@@ -7371,7 +7383,11 @@ var A={
  ironhollow:img('./assets/redesign/settlements/ironhollow-overview.webp','high'),
  avatar:img('./assets/redesign/sprites/gunner_2.webp','high'),
  walkSheet:img('./assets/redesign/designed/hero-walk-sheet.webp','high'),
- battleSheet:img('./assets/redesign/designed/hero-battle-sheet.webp','high')
+ battleSheet:img('./assets/redesign/designed/hero-battle-sheet.webp','high'),
+ envAtlas:img('./assets/redesign/designed/environment-atlas.webp','high'),
+ charAtlas:img('./assets/redesign/designed/characters-atlas.webp','high'),
+ terrainAtlas:img('./assets/redesign/designed/terrain-atlas.webp','high'),
+ landmarkAtlas:img('./assets/redesign/designed/landmarks-atlas.webp','high')
 };
 var interiors={smith:'blacksmith-interior-bram',inn:'inn-interior-ella',alchemy:'alchemy-interior-liora'};
 Object.keys(interiors).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/interiors/'+interiors[k]+'.webp');});
@@ -7652,6 +7668,26 @@ function monster(im,x,y,h,name,t,flip,kind){
 /* Layered RPG map (pattern inspired by top-down RPGs, original ETRANOM art):
    flat ground detail -> Y-sorted props/people by foot -> overhead banners/glow. */
 function hash(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+
+/* Designed real-image atlases (Eron: design every thing, even pebbles):
+   4x4 transparent sprite sheets drawn Y-sorted in city/settlements/regions. */
+function atlasCell(im,idx,x,y,w,h,flip){if(!ok(im)||!inView(x,y))return;var cw=im.naturalWidth/4,ch=im.naturalHeight/4;
+ shadow(x,y,w*.34);ctx.save();ctx.translate(x,y);ctx.scale(flip?-1:1,1);
+ ctx.drawImage(im,(idx%4)*cw,Math.floor(idx/4)*ch,cw,ch,-w/2,-h,w,h);ctx.restore();}
+function atlasPerson(idx,x,y,h,name,col,flip){if(!ok(A.charAtlas)){person(npcDefs[0][4],x,y,h,name,col,0,flip);return;}
+ atlasCell(A.charAtlas,idx,x,y,h*.82,h,flip);label(name,x,y+52,col||'#fff',Math.max(42,h*.12));}
+function designedScatter(ents,seed,terrainIdx,propIdx,count){
+ for(var i=0;i<count;i++){var x=260+hash(seed+i*3)*(WW-520),y=300+hash(seed+i*3+1)*(WH-600);
+  if(Math.abs(y-WH*.55)<210||Math.abs(x-WW/2)<230)continue; /* roads stay walkable */
+  if(!inView(x,y))continue;
+  (function(x,y,i){ents.push({y:y-8,fn:function(){
+   atlasCell(A.terrainAtlas,terrainIdx[i%terrainIdx.length],x,y,520,300,false);}});})(x,y,i);}
+ for(var j=0;j<count;j++){var x2=300+hash(seed+900+j*5)*(WW-600),y2=340+hash(seed+901+j*5)*(WH-680);
+  if(Math.abs(y2-WH*.55)<300||Math.abs(x2-WW/2)<320)continue;
+  if(!inView(x2,y2))continue;
+  (function(x,y,i){var idx=propIdx[i%propIdx.length],big=idx===7||idx===8||idx===9;
+   ents.push({y:y,fn:function(){atlasCell(A.envAtlas,idx,x,y,big?620:430,big?760:500,false);}});})(x2,y2,j);}
+}
 function groundDetail(t,burnt){
  /* ash/grass patches, cracks, puddles, tufts: flat decals, never block movement */
  for(var i=0;i<650;i++){var x=hash(i)*WW,y=hash(i+90)*WH;if(!inView(x,y))continue;var r=60+hash(i+180)*190;
@@ -7952,7 +7988,9 @@ function drawSettlement(name,t,playerEnt){
   if(!n[4])n.push(img('./assets/redesign/sprites/'+n[1]+'.webp'));
   var ph=(t/2600+i*.41)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*420,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*46;
-  ent(ny,function(){person(n[4],nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,450,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){atlasPerson(i%10,nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,450,n[0],'#fff',ph>=1);});});
+ designedScatter(ents,name==='grainfield'?5100:name==='rootwood'?6100:7100,[2,14,1,15],[7,8,11,12,14,15],34);
+ meta.b.forEach(function(b,i){ent(wy(b[1]),function(){atlasCell(A.landmarkAtlas,[0,1,2,10,11][i%5],wx(b[0]),wy(b[1]),900,900,false);});});
  ent(wy(.92),function(){var x=wx(.50),y=wy(.92),r=140+Math.sin(t/380)*18;
   ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;
   ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
@@ -8074,11 +8112,21 @@ function drawCity(t,playerEnt){
  (mainMapReady?[]:[[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
   [.26,.36],[.74,.36],[.12,.82],[.88,.82]]).forEach(function(p){ent(wy(p[1]),function(){tree(wx(p[0]),wy(p[1]),4.2,t);});});
  /* video declutter: no signpost labels competing with door/building labels */
+
+ /* Designed real-image city: fountain + named buildings + every prop,
+    Y-sorted over the plate so each thing is a real sprite with depth. */
+ [[0,.50,.55,980,900],[2,.18,.40,1050,1050],[1,.82,.40,1050,950],[3,.15,.62,950,1050],
+  [4,.85,.68,1050,1150],[5,.78,.80,900,760],[6,.50,.72,760,760],[15,.34,.55,260,520],
+  [15,.66,.55,260,520],[14,.28,.60,520,460],[14,.72,.60,520,460]].forEach(function(b){
+  ent(wy(b[2]),function(){atlasCell(A.envAtlas,b[0],wx(b[1]),wy(b[2]),b[3],b[4],false);});});
+ [[0,.32,.66],[7,.68,.66],[8,.22,.80],[9,.62,.82],[12,.38,.28]].forEach(function(b){
+  ent(wy(b[2]),function(){atlasCell(A.landmarkAtlas,b[0],wx(b[1]),wy(b[2]),950,950,false);});});
+ designedScatter(ents,4100,[0,15,5,2],[11,12,13,10,8,15,14],46);
  /* NPCs patrol a short beat around their post: walk, pause, turn back. */
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*320,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*44;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){person(n[4],nx,ny-bob,450,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){atlasPerson(i,nx,ny-bob,450,n[0],'#fff',ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
  [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.68,'🚪 انجمن'],[.50,.72,'🚪 درمانگاه'],[.32,.66,'🚪 افسونگر'],[.68,.66,'🚪 معبد آتش'],[.22,.80,'🚪 اصطبل'],[.78,.80,'🚪 بازار'],[.62,.82,'🚪 تالار نبرد'],[.38,.28,'🚪 نگهبانی'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
   ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+150,r=86+Math.sin(t/380)*12;
@@ -8174,14 +8222,19 @@ function drawRegion(t,playerEnt){
   var mx=wx(.08+zi*.155+Math.sin(t/1100+zi*2)*.012),my=wy(zi%2?.66:.46);
   var kind=zi%3===0?'wolf':(zi%3===1?'undead':'wizard'),mh=zi===4?430:340;
   var mn=(zi===4?'⭐ مینی‌باس ':'هیولای ')+zn;
-  ent(my,function(){monster(monDefs[zi%3][4],mx,my-Math.abs(Math.sin(t/220+zi*2))*15,mh,mn,t,Math.cos(t/1100+zi*2)<0,kind);
+  ent(my,function(){atlasPerson(10+(zi%5),mx,my-Math.abs(Math.sin(t/220+zi*2))*15,mh+180,mn,'#ffb3b3',Math.cos(t/1100+zi*2)<0);
   ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(mx-130,my-mh-130,260,24);ctx.fillStyle='#dc2645';ctx.fillRect(mx-126,my-mh-126,252,16);});});
- ent(wy(.60),function(){person(npcDefs[3][4],wx(.10),wy(.60),450,_rm.guide,'#9fe8ff',0,false);});
+ ent(wy(.60),function(){atlasPerson(3,wx(.10),wy(.60),450,_rm.guide,'#9fe8ff',false);});
  [[.88,_cr<10?'⬆ دروازه منطقه '+(_cr+1):'👑 پایان جهان'],[.12,_cr>1?'⬇ دروازه منطقه '+(_cr-1):'⬇ شهر خاکستر']].forEach(function(g){
   ent(wy(.55)+190,function(){var x=wx(g[0]),y=wy(.55)+150,r=96+Math.sin(t/380)*13;
    ctx.strokeStyle='rgba(212,175,55,.95)';ctx.lineWidth=15;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
    ctx.strokeStyle='rgba(139,92,246,.8)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+48,(r+48)*.34,0,0,7);ctx.stroke();
    label(g[1],x,y+104,'#ffe9a8',50);});});
+
+ designedScatter(ents,8100+_cr*100,[_cr===2?4:_cr===3?5:_cr===4?6:_cr===8?7:_cr===9?8:3,15,12,2],[9,10,11,12,13,8,15],52);
+ ent(wy(.42),function(){atlasCell(A.landmarkAtlas,4,wx(.16),wy(.42),1050,1050,false);});
+ ent(wy(.40),function(){atlasCell(A.landmarkAtlas,3,wx(.50),wy(.40),950,1250,false);});
+ ent(wy(.56),function(){atlasPerson(15,wx(.84),wy(.56),700,'👑 باس '+_rm.fa,'#ffb3b3',false);});
  /* Volumetric zone life at real scale: burnt trees, thorn thickets, ash
     rocks, Vardash river with animated current, ruin columns. Y-sorted
     with monsters/avatar; view-culled so mobile stays light. */
