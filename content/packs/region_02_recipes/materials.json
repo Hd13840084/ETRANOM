@@ -1,0 +1,506 @@
+[
+  {
+    "id": "r2_z1_snowy_mountain_0",
+    "name": "برف کوهستان برفی",
+    "region_id": "region_02_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_1_0"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z1_snowy_mountain_1",
+    "name": "یخ کوهستان برفی",
+    "region_id": "region_02_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_1_1"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z1_snowy_mountain_2",
+    "name": "کوه کوهستان برفی",
+    "region_id": "region_02_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_1_2"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z1_snowy_mountain_3",
+    "name": "یتی کوهستان برفی",
+    "region_id": "region_02_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_1_3"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z1_snowy_mountain_4",
+    "name": "کاج کوهستان برفی",
+    "region_id": "region_02_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_1_4"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z1_snowy_mountain_5",
+    "name": "یخچال کوهستان برفی",
+    "region_id": "region_02_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_1_5"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z1_snowy_mountain_6",
+    "name": "سنگ کوهستان برفی",
+    "region_id": "region_02_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_1_6"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z2_snowy_mountain_0",
+    "name": "برف کوهستان برفی",
+    "region_id": "region_02_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_2_0"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z2_snowy_mountain_1",
+    "name": "یخ کوهستان برفی",
+    "region_id": "region_02_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_2_1"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z2_snowy_mountain_2",
+    "name": "کوه کوهستان برفی",
+    "region_id": "region_02_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_2_2"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z2_snowy_mountain_3",
+    "name": "یتی کوهستان برفی",
+    "region_id": "region_02_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_2_3"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z2_snowy_mountain_4",
+    "name": "کاج کوهستان برفی",
+    "region_id": "region_02_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_2_4"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z2_snowy_mountain_5",
+    "name": "یخچال کوهستان برفی",
+    "region_id": "region_02_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_2_5"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z2_snowy_mountain_6",
+    "name": "سنگ کوهستان برفی",
+    "region_id": "region_02_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_2_6"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z3_snowy_mountain_0",
+    "name": "برف کوهستان برفی",
+    "region_id": "region_02_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_3_0"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z3_snowy_mountain_1",
+    "name": "یخ کوهستان برفی",
+    "region_id": "region_02_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_3_1"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z3_snowy_mountain_2",
+    "name": "کوه کوهستان برفی",
+    "region_id": "region_02_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_3_2"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z3_snowy_mountain_3",
+    "name": "یتی کوهستان برفی",
+    "region_id": "region_02_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_3_3"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z3_snowy_mountain_4",
+    "name": "کاج کوهستان برفی",
+    "region_id": "region_02_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_3_4"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z3_snowy_mountain_5",
+    "name": "یخچال کوهستان برفی",
+    "region_id": "region_02_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_3_5"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z3_snowy_mountain_6",
+    "name": "سنگ کوهستان برفی",
+    "region_id": "region_02_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_3_6"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z4_snowy_mountain_0",
+    "name": "برف کوهستان برفی",
+    "region_id": "region_02_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_4_0"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z4_snowy_mountain_1",
+    "name": "یخ کوهستان برفی",
+    "region_id": "region_02_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_4_1"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z4_snowy_mountain_2",
+    "name": "کوه کوهستان برفی",
+    "region_id": "region_02_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_4_2"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z4_snowy_mountain_3",
+    "name": "یتی کوهستان برفی",
+    "region_id": "region_02_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_4_3"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z4_snowy_mountain_4",
+    "name": "کاج کوهستان برفی",
+    "region_id": "region_02_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_4_4"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z4_snowy_mountain_5",
+    "name": "یخچال کوهستان برفی",
+    "region_id": "region_02_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_4_5"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z4_snowy_mountain_6",
+    "name": "سنگ کوهستان برفی",
+    "region_id": "region_02_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_4_6"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z5_snowy_mountain_0",
+    "name": "برف کوهستان برفی",
+    "region_id": "region_02_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_5_0"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z5_snowy_mountain_1",
+    "name": "یخ کوهستان برفی",
+    "region_id": "region_02_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_5_1"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z5_snowy_mountain_2",
+    "name": "کوه کوهستان برفی",
+    "region_id": "region_02_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_5_2"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z5_snowy_mountain_3",
+    "name": "یتی کوهستان برفی",
+    "region_id": "region_02_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_5_3"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z5_snowy_mountain_4",
+    "name": "کاج کوهستان برفی",
+    "region_id": "region_02_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_5_4"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z5_snowy_mountain_5",
+    "name": "یخچال کوهستان برفی",
+    "region_id": "region_02_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_5_5"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z5_snowy_mountain_6",
+    "name": "سنگ کوهستان برفی",
+    "region_id": "region_02_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_5_6"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z6_snowy_mountain_0",
+    "name": "برف کوهستان برفی",
+    "region_id": "region_02_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_6_0"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z6_snowy_mountain_1",
+    "name": "یخ کوهستان برفی",
+    "region_id": "region_02_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_6_1"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z6_snowy_mountain_2",
+    "name": "کوه کوهستان برفی",
+    "region_id": "region_02_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_6_2"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z6_snowy_mountain_3",
+    "name": "یتی کوهستان برفی",
+    "region_id": "region_02_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_6_3"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z6_snowy_mountain_4",
+    "name": "کاج کوهستان برفی",
+    "region_id": "region_02_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_6_4"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z6_snowy_mountain_5",
+    "name": "یخچال کوهستان برفی",
+    "region_id": "region_02_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_6_5"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r2_z6_snowy_mountain_6",
+    "name": "سنگ کوهستان برفی",
+    "region_id": "region_02_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r2_monster_6_6"
+    ],
+    "description_fa": "ماده اختصاصی کوهستان برفی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  }
+]

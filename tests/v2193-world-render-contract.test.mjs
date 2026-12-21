@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ETRANOM_WORLD_RENDER_CONTRACT_V2193, auditWorldRenderContractV2193 } from '../systems/world/world-render-contract-v2193.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+test('V2193 defines a unique complete world render stack', () => { const a=auditWorldRenderContractV2193(); assert.equal(a.ok,true); assert.equal(new Set(a.layers).size,a.layers.length); });
+test('V2193 keeps substrate and terrain behind roads and structures', () => { const l=ETRANOM_WORLD_RENDER_CONTRACT_V2193.layers; assert.ok(l.indexOf('substrate')<l.indexOf('roads-and-plazas')); assert.ok(l.indexOf('terrain-relief')<l.indexOf('buildings-and-yards')); });
+test('V2193 uses rear/local/front actor and occluder ordering', () => { const l=ETRANOM_WORLD_RENDER_CONTRACT_V2193.layers; assert.ok(l.indexOf('rear-actors')<l.indexOf('local-actor')); assert.ok(l.indexOf('local-actor')<l.indexOf('front-actors')); assert.ok(l.indexOf('front-actors')<l.indexOf('foreground-occluders')); });
+test('V2193 wires audit and moves terrain depth before static props', () => { const g=fs.readFileSync(path.join(root,'game.js'),'utf8'); assert.match(g,/auditWorldRenderContractV2193/); assert.ok(g.indexOf('drawTerrainDepth(t, camX, camY)')<g.indexOf('drawEnvironmentPropsV2099(ctx, camX, camY')); assert.match(g,/2201-phase17-terrain-road-integration-repair/); });
+test('V2193 keeps safe-world tilemap substrate pass bounded to the safe-world clip', () => { const t=fs.readFileSync(path.join(root,'systems/world/safe-world-tilemap-v2184.js'),'utf8'); assert.match(t,/substrateMarks/); assert.match(t,/ctx\.clip\(\)/); assert.match(t,/nearestBiomeId\(x, y\)/); });

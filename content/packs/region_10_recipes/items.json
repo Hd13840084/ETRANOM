@@ -1,0 +1,5202 @@
+[
+  {
+    "id": "item_recipe_10_0",
+    "name": "تفنگِ قلعه تاریک نهایی — 001",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_1",
+    "name": "تفنگِ قلعه تاریک نهایی — 002",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_2",
+    "name": "تفنگِ قلعه تاریک نهایی — 003",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_3",
+    "name": "تفنگِ قلعه تاریک نهایی — 004",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_4",
+    "name": "تفنگِ قلعه تاریک نهایی — 005",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_5",
+    "name": "تفنگِ قلعه تاریک نهایی — 006",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_6",
+    "name": "تفنگِ قلعه تاریک نهایی — 007",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_7",
+    "name": "تفنگِ قلعه تاریک نهایی — 008",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_8",
+    "name": "تفنگِ قلعه تاریک نهایی — 009",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_9",
+    "name": "تفنگِ قلعه تاریک نهایی — 010",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_10",
+    "name": "تفنگِ قلعه تاریک نهایی — 011",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_11",
+    "name": "تفنگِ قلعه تاریک نهایی — 012",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_12",
+    "name": "تفنگِ قلعه تاریک نهایی — 013",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_13",
+    "name": "تفنگِ قلعه تاریک نهایی — 014",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_14",
+    "name": "تفنگِ قلعه تاریک نهایی — 015",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_15",
+    "name": "تفنگِ قلعه تاریک نهایی — 016",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_16",
+    "name": "تفنگِ قلعه تاریک نهایی — 017",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_17",
+    "name": "تفنگِ قلعه تاریک نهایی — 018",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_18",
+    "name": "تفنگِ قلعه تاریک نهایی — 019",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_19",
+    "name": "تفنگِ قلعه تاریک نهایی — 020",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_20",
+    "name": "تپانچهِ قلعه تاریک نهایی — 021",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_21",
+    "name": "تپانچهِ قلعه تاریک نهایی — 022",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_22",
+    "name": "تپانچهِ قلعه تاریک نهایی — 023",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_23",
+    "name": "تپانچهِ قلعه تاریک نهایی — 024",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_24",
+    "name": "تپانچهِ قلعه تاریک نهایی — 025",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_25",
+    "name": "تپانچهِ قلعه تاریک نهایی — 026",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_26",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 027",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_27",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 028",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_28",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 029",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_29",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 030",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_30",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 031",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_31",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 032",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_32",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 033",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_33",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 034",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_34",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 035",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_35",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 036",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_36",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 037",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_37",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 038",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_38",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 039",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_39",
+    "name": "چوب‌دستی کوتاهِ قلعه تاریک نهایی — 040",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_40",
+    "name": "زره سینهِ قلعه تاریک نهایی — 041",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_41",
+    "name": "زره سینهِ قلعه تاریک نهایی — 042",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_42",
+    "name": "زره سینهِ قلعه تاریک نهایی — 043",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_43",
+    "name": "زره سینهِ قلعه تاریک نهایی — 044",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_44",
+    "name": "زره سینهِ قلعه تاریک نهایی — 045",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_45",
+    "name": "زره سینهِ قلعه تاریک نهایی — 046",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_46",
+    "name": "زره سینهِ قلعه تاریک نهایی — 047",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_47",
+    "name": "زره سینهِ قلعه تاریک نهایی — 048",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_48",
+    "name": "زره سینهِ قلعه تاریک نهایی — 049",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_49",
+    "name": "زره سینهِ قلعه تاریک نهایی — 050",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_50",
+    "name": "زره سینهِ قلعه تاریک نهایی — 051",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_51",
+    "name": "زره سینهِ قلعه تاریک نهایی — 052",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_52",
+    "name": "زره سینهِ قلعه تاریک نهایی — 053",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_53",
+    "name": "زره سینهِ قلعه تاریک نهایی — 054",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_54",
+    "name": "زره سینهِ قلعه تاریک نهایی — 055",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_55",
+    "name": "زره سینهِ قلعه تاریک نهایی — 056",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_56",
+    "name": "زره سینهِ قلعه تاریک نهایی — 057",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_57",
+    "name": "زره سینهِ قلعه تاریک نهایی — 058",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_58",
+    "name": "زره سینهِ قلعه تاریک نهایی — 059",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_59",
+    "name": "زره سینهِ قلعه تاریک نهایی — 060",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_60",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 061",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_61",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 062",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_62",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 063",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_63",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 064",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_64",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 065",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_65",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 066",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_66",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 067",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_67",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 068",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_68",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 069",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_69",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 070",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_70",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 071",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_71",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 072",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_72",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 073",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_73",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 074",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_74",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 075",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_75",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 076",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_76",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 077",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_77",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 078",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_78",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 079",
+    "slot": "کلاه",
+    "class_name": "جادوگر",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_79",
+    "name": "کلاه‌خودِ قلعه تاریک نهایی — 080",
+    "slot": "کلاه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_80",
+    "name": "پوتینِ قلعه تاریک نهایی — 081",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_81",
+    "name": "پوتینِ قلعه تاریک نهایی — 082",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_82",
+    "name": "پوتینِ قلعه تاریک نهایی — 083",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_83",
+    "name": "پوتینِ قلعه تاریک نهایی — 084",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_84",
+    "name": "پوتینِ قلعه تاریک نهایی — 085",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_85",
+    "name": "پوتینِ قلعه تاریک نهایی — 086",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_86",
+    "name": "پوتینِ قلعه تاریک نهایی — 087",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_87",
+    "name": "پوتینِ قلعه تاریک نهایی — 088",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_88",
+    "name": "پوتینِ قلعه تاریک نهایی — 089",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_89",
+    "name": "پوتینِ قلعه تاریک نهایی — 090",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_90",
+    "name": "پوتینِ قلعه تاریک نهایی — 091",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_91",
+    "name": "پوتینِ قلعه تاریک نهایی — 092",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_92",
+    "name": "پوتینِ قلعه تاریک نهایی — 093",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_93",
+    "name": "پوتینِ قلعه تاریک نهایی — 094",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_94",
+    "name": "پوتینِ قلعه تاریک نهایی — 095",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_95",
+    "name": "پوتینِ قلعه تاریک نهایی — 096",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_96",
+    "name": "پوتینِ قلعه تاریک نهایی — 097",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_97",
+    "name": "پوتینِ قلعه تاریک نهایی — 098",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_98",
+    "name": "پوتینِ قلعه تاریک نهایی — 099",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_99",
+    "name": "پوتینِ قلعه تاریک نهایی — 100",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_100",
+    "name": "دستکشِ قلعه تاریک نهایی — 101",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_101",
+    "name": "دستکشِ قلعه تاریک نهایی — 102",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_102",
+    "name": "دستکشِ قلعه تاریک نهایی — 103",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_103",
+    "name": "دستکشِ قلعه تاریک نهایی — 104",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_104",
+    "name": "دستکشِ قلعه تاریک نهایی — 105",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_105",
+    "name": "دستکشِ قلعه تاریک نهایی — 106",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_106",
+    "name": "دستکشِ قلعه تاریک نهایی — 107",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_107",
+    "name": "دستکشِ قلعه تاریک نهایی — 108",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_108",
+    "name": "دستکشِ قلعه تاریک نهایی — 109",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_109",
+    "name": "دستکشِ قلعه تاریک نهایی — 110",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_110",
+    "name": "دستکشِ قلعه تاریک نهایی — 111",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_111",
+    "name": "دستکشِ قلعه تاریک نهایی — 112",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_112",
+    "name": "دستکشِ قلعه تاریک نهایی — 113",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_113",
+    "name": "دستکشِ قلعه تاریک نهایی — 114",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_114",
+    "name": "دستکشِ قلعه تاریک نهایی — 115",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_115",
+    "name": "دستکشِ قلعه تاریک نهایی — 116",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_116",
+    "name": "دستکشِ قلعه تاریک نهایی — 117",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_117",
+    "name": "دستکشِ قلعه تاریک نهایی — 118",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_118",
+    "name": "دستکشِ قلعه تاریک نهایی — 119",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_119",
+    "name": "دستکشِ قلعه تاریک نهایی — 120",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_120",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 121",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_121",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 122",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_122",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 123",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_123",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 124",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_124",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 125",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_125",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 126",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_126",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 127",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_127",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 128",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_128",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 129",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_129",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 130",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_130",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 131",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_131",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 132",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_132",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 133",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_133",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 134",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_134",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 135",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_135",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 136",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_136",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 137",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_137",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 138",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_138",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 139",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_139",
+    "name": "ساق‌بندِ قلعه تاریک نهایی — 140",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_140",
+    "name": "بازوبندِ قلعه تاریک نهایی — 141",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_141",
+    "name": "بازوبندِ قلعه تاریک نهایی — 142",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_142",
+    "name": "بازوبندِ قلعه تاریک نهایی — 143",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_143",
+    "name": "بازوبندِ قلعه تاریک نهایی — 144",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_144",
+    "name": "بازوبندِ قلعه تاریک نهایی — 145",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_145",
+    "name": "بازوبندِ قلعه تاریک نهایی — 146",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_146",
+    "name": "بازوبندِ قلعه تاریک نهایی — 147",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_147",
+    "name": "بازوبندِ قلعه تاریک نهایی — 148",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_148",
+    "name": "بازوبندِ قلعه تاریک نهایی — 149",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_149",
+    "name": "بازوبندِ قلعه تاریک نهایی — 150",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_150",
+    "name": "بازوبندِ قلعه تاریک نهایی — 151",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_151",
+    "name": "بازوبندِ قلعه تاریک نهایی — 152",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_152",
+    "name": "بازوبندِ قلعه تاریک نهایی — 153",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_153",
+    "name": "بازوبندِ قلعه تاریک نهایی — 154",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_154",
+    "name": "بازوبندِ قلعه تاریک نهایی — 155",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_155",
+    "name": "بازوبندِ قلعه تاریک نهایی — 156",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_156",
+    "name": "بازوبندِ قلعه تاریک نهایی — 157",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_157",
+    "name": "بازوبندِ قلعه تاریک نهایی — 158",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_158",
+    "name": "بازوبندِ قلعه تاریک نهایی — 159",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_159",
+    "name": "بازوبندِ قلعه تاریک نهایی — 160",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_160",
+    "name": "انگشترِ قلعه تاریک نهایی — 161",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_161",
+    "name": "انگشترِ قلعه تاریک نهایی — 162",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_162",
+    "name": "انگشترِ قلعه تاریک نهایی — 163",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_163",
+    "name": "انگشترِ قلعه تاریک نهایی — 164",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_164",
+    "name": "انگشترِ قلعه تاریک نهایی — 165",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_165",
+    "name": "انگشترِ قلعه تاریک نهایی — 166",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_166",
+    "name": "انگشترِ قلعه تاریک نهایی — 167",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_167",
+    "name": "انگشترِ قلعه تاریک نهایی — 168",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_168",
+    "name": "انگشترِ قلعه تاریک نهایی — 169",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_169",
+    "name": "انگشترِ قلعه تاریک نهایی — 170",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_170",
+    "name": "انگشترِ قلعه تاریک نهایی — 171",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_171",
+    "name": "انگشترِ قلعه تاریک نهایی — 172",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_172",
+    "name": "انگشترِ قلعه تاریک نهایی — 173",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_173",
+    "name": "انگشترِ قلعه تاریک نهایی — 174",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_174",
+    "name": "انگشترِ قلعه تاریک نهایی — 175",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_175",
+    "name": "انگشترِ قلعه تاریک نهایی — 176",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_176",
+    "name": "انگشترِ قلعه تاریک نهایی — 177",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_177",
+    "name": "انگشترِ قلعه تاریک نهایی — 178",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_178",
+    "name": "انگشترِ قلعه تاریک نهایی — 179",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_179",
+    "name": "انگشترِ قلعه تاریک نهایی — 180",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_180",
+    "name": "خاتمِ قلعه تاریک نهایی — 181",
+    "slot": "حلقه ۲",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_181",
+    "name": "خاتمِ قلعه تاریک نهایی — 182",
+    "slot": "حلقه ۲",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_182",
+    "name": "خاتمِ قلعه تاریک نهایی — 183",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_183",
+    "name": "خاتمِ قلعه تاریک نهایی — 184",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_184",
+    "name": "خاتمِ قلعه تاریک نهایی — 185",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_185",
+    "name": "خاتمِ قلعه تاریک نهایی — 186",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_186",
+    "name": "خاتمِ قلعه تاریک نهایی — 187",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_187",
+    "name": "خاتمِ قلعه تاریک نهایی — 188",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_188",
+    "name": "خاتمِ قلعه تاریک نهایی — 189",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_189",
+    "name": "خاتمِ قلعه تاریک نهایی — 190",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_190",
+    "name": "خاتمِ قلعه تاریک نهایی — 191",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_191",
+    "name": "خاتمِ قلعه تاریک نهایی — 192",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_192",
+    "name": "خاتمِ قلعه تاریک نهایی — 193",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_193",
+    "name": "خاتمِ قلعه تاریک نهایی — 194",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_194",
+    "name": "خاتمِ قلعه تاریک نهایی — 195",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_195",
+    "name": "خاتمِ قلعه تاریک نهایی — 196",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_196",
+    "name": "خاتمِ قلعه تاریک نهایی — 197",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_197",
+    "name": "خاتمِ قلعه تاریک نهایی — 198",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_198",
+    "name": "خاتمِ قلعه تاریک نهایی — 199",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_199",
+    "name": "خاتمِ قلعه تاریک نهایی — 200",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_200",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 201",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_201",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 202",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_202",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 203",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_203",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 204",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_204",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 205",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_205",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 206",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_206",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 207",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_207",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 208",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_208",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 209",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_209",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 210",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_210",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 211",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_211",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 212",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_212",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 213",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_213",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 214",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_214",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 215",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_215",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 216",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_216",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 217",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_217",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 218",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_218",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 219",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_219",
+    "name": "گردن‌آویزِ قلعه تاریک نهایی — 220",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_220",
+    "name": "شنلِ قلعه تاریک نهایی — 221",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_221",
+    "name": "شنلِ قلعه تاریک نهایی — 222",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_222",
+    "name": "شنلِ قلعه تاریک نهایی — 223",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_223",
+    "name": "شنلِ قلعه تاریک نهایی — 224",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_224",
+    "name": "شنلِ قلعه تاریک نهایی — 225",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_225",
+    "name": "شنلِ قلعه تاریک نهایی — 226",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_226",
+    "name": "شنلِ قلعه تاریک نهایی — 227",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_227",
+    "name": "شنلِ قلعه تاریک نهایی — 228",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_228",
+    "name": "شنلِ قلعه تاریک نهایی — 229",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_229",
+    "name": "شنلِ قلعه تاریک نهایی — 230",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_230",
+    "name": "شنلِ قلعه تاریک نهایی — 231",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_231",
+    "name": "شنلِ قلعه تاریک نهایی — 232",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_232",
+    "name": "شنلِ قلعه تاریک نهایی — 233",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_233",
+    "name": "شنلِ قلعه تاریک نهایی — 234",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_234",
+    "name": "شنلِ قلعه تاریک نهایی — 235",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_235",
+    "name": "شنلِ قلعه تاریک نهایی — 236",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_236",
+    "name": "شنلِ قلعه تاریک نهایی — 237",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_237",
+    "name": "شنلِ قلعه تاریک نهایی — 238",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_238",
+    "name": "شنلِ قلعه تاریک نهایی — 239",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_239",
+    "name": "شنلِ قلعه تاریک نهایی — 240",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_240",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 241",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_241",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 242",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_242",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 243",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_243",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 244",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_244",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 245",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 106,
+      "vitality": 35,
+      "hp": 212,
+      "mp": 106
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_10_245",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 246",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_246",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 247",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_247",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 248",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "معمولی",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 94,
+      "vitality": 31,
+      "hp": 188,
+      "mp": 94
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_10_248",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 249",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_249",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 250",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_250",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 251",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_251",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 252",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_252",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 253",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_10_253",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 254",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_254",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 255",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "اسطوره‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 121,
+      "vitality": 40,
+      "hp": 242,
+      "mp": 121
+    },
+    "region_id": "region_10_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_10_255",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 256",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_256",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 257",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_257",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 258",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 113,
+      "vitality": 37,
+      "hp": 226,
+      "mp": 113
+    },
+    "region_id": "region_10_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_10_258",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 259",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 97,
+      "vitality": 32,
+      "hp": 194,
+      "mp": 97
+    },
+    "region_id": "region_10_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_10_259",
+    "name": "نشان جنگیِ قلعه تاریک نهایی — 260",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 91,
+    "recipe_level": 1,
+    "stats": {
+      "power": 101,
+      "vitality": 33,
+      "hp": 202,
+      "mp": 101
+    },
+    "region_id": "region_10_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "قلعه تاریک نهایی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  }
+]

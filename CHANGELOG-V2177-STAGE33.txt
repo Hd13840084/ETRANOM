@@ -1,0 +1,217 @@
+ETRANOM V2177 – Stage 33
+- Removed five-continent atlas from active map UI.
+- Replaced the world map with Ashen City + three settlements + ten locked future danger-region placeholders.
+- Added current player position marker using in-game world coordinates.
+- Removed old six-frontier layout from the active starting map.
+- Set known-world map scale metadata and emptied worldRegistry.continents.
+- Legacy non-map registries retained for compatibility; see Stage 33 report.
+
+ETRANOM V2178 – Stage 34
+- Consolidated safe-settlement visual road/plaza rendering to the V2173 connected street layout.
+- Disabled overlapping V2142/V2143/V2118/V2167 road and path visual passes in the active safe-settlement render loop; navigation/collision data remains available.
+- Reduced procedural ground micro-detail density from 440 samples at 55-unit spacing to 220 at 82-unit spacing.
+- Refreshed game build/cache key for V2178.
+- Added focused regression tests and Persian implementation report.
+
+V2179 — Stage 35: Continuous biome ground underlay
+- Added region-specific solid ground underlays beneath transparent terrain PNG tiles for all four safe settlements.
+- Extended terrain catalog audit to validate the four underlay colors.
+- Activated V2179 build/cache-busting identifiers.
+- No gameplay, collision, online, combat, or region-content systems changed.
+
+V2180 — Stage 36 / Phase 1: Complete safe-world scope baseline
+- Added an audit-only baseline covering Ash City, Grainfield, Rootwood, Ironhollow, all inter-settlement links, the ten safe perimeter gates and current danger-frontier interfaces.
+- Connected the audit to the live game startup as window.ETRANOM_PHASE1_WORLD_SCOPE_AUDIT_V2180.
+- Clarified that the six existing danger polygons are the six subzones of Danger Region 1; the target is ten danger regions with six subzones each (60 total). Detailed danger-region design remains deferred until the safe world is complete.
+- Added Phase 1 tests and updated two stale test expectations to the current active build/map contract.
+- No combat, player-save, online, movement, collision or danger-region gameplay data was changed.
+
+
+V2181 — Stage 37 / Phase 2: Continuous safe-world ground foundation
+- Added one irregular continuous ground envelope covering the safe capital, all three settlements, their connective land and the ten safe perimeter gate coordinates.
+- Added four soft biome color transitions and deterministic low-density ground grain beneath the existing authored terrain sprites.
+- Exposed live frame diagnostics for the continuous safe-world ground pass and refreshed the active game/cache identifiers.
+- Corrected the danger-world count contract: six current subzones belong to Danger Region 1; the full target is 10 regions × 6 subzones = 60.
+- Added Phase 2 geometry/renderer tests; 25 focused tests passed. Android/browser visual QA remains pending.
+
+
+V2182 — Stage 38 / Phase 3: Safe-world circulation, waterways and bridges
+- Re-enabled only the three canonical inter-settlement connector roads and five authored landmark footpaths from the V2167 art kit; added two explicitly visual supplemental trails.
+- Restored ten layered sealed-gate approach tracks; retained existing gate rules and kept legacy duplicate road/path passes disabled.
+- Increased material and edge detail across all 30 V2173 local streets with biome-specific surface wear and stone edging.
+- Added a landmark-anchored northern river and Sunbridge artwork as render-only survey interpolation; did not alter physical waterway, collision or navigation registries.
+- Preserved two existing physical bridge registrations and all existing waterways/basins.
+- Moved the new river into the ground render layer below roads, vegetation, buildings and actors; bridge remains above water.
+- Added the V2182 live circulation audit, frame diagnostics, regression tests and refreshed browser cache key.
+- Reviewed both complete supplied videos again (57 reference frames / 103 ETRANOM frames at 2 fps).
+- Focused safe-world tests: 46 passed. Full suite: 946 passed / 191 failed (baseline input: 938 / 192). Android-device visual QA remains pending.
+- Danger-world contract unchanged: 10 danger regions × 6 subzones = 60; current six shapes remain Region 1 subzones only.
+
+ETRANOM V2183 — Restart Phase 1: authoritative safe-world scope baseline
+- Restarted Phase 1 against the fully integrated V2182 source tree.
+- Added a read-only live audit for all four safe settlements, 27 buildings, 20 NPCs, 30 local roads, three settlement connectors, ten perimeter gates, eight landmarks and the six subzones of Danger Region 1.
+- Made the world contract explicit: 10 danger regions × 6 subzones each = 60 total; current six frontier polygons represent Region 1 only.
+- Added runtime audit exposure as window.ETRANOM_PHASE1_WORLD_SCOPE_AUDIT_V2183.
+- Refreshed active game build and browser cache key.
+- Re-reviewed both supplied videos end-to-end (full decode; one visual sample per second: 29 reference samples and 52 ETRANOM samples).
+- Focused regression suite: 13 passed.
+- No gameplay, online, combat, save, collision, movement or danger-region content changes.
+
+
+ETRANOM V2184 — Stage 40 / Restart Program Phase 2: unified safe-world Tilemap
+- Replaced the four independently-originated settlement terrain tile loops with one world-global isometric lattice across the complete safe-world ground envelope.
+- Retained the same 200x132 tile footprint, 100x66 pitch, 50-unit alternate-row offset, original world coordinate plane and all 16 authored terrain PNGs.
+- Resolved each global tile to Ash City, Farmland, Rootwood or Ironstone material by normalized biome distance, using a deterministic transition band to avoid abrupt biome seams.
+- Kept a clipped continuous ground foundation and soft biome color underlays beneath transparent sprite margins and asynchronous image loading.
+- Normalized the two legacy 141x132 crop assets into the shared 200x132 logical destination footprint without changing source artwork.
+- Kept route surfaces, roads, buildings, plazas, props, NPCs, player movement, collisions, pathfinding, save data, online presence/chat/party/guild/marketplace/PvP, combat and danger-region gameplay data unchanged.
+- Kept the safe-world scope complete: Ash City + three settlements + all interstitial land + 10 perimeter gates and 3 inter-settlement connectors.
+- Preserved danger-world rule: 10 danger regions × 6 subzones = 60; six existing frontier polygons continue to represent Danger Region 1 only.
+- Added the live tilemap audit and per-frame render diagnostics, refreshed game/index cache identifiers and updated the terrain asset manifest.
+- Re-decoded both complete supplied recordings: reference 1,639 frames / 28.502s and ETRANOM 1,090 frames / 51.454s; no fatal decode errors (source timestamps include non-monotonic DTS warnings). Visual review used timeline contact sheets at one-second intervals.
+- Focused safe-world regression suite: 57 tests passed. Browser/Android visual QA remains pending; no production backend write or remote GitHub push was performed.
+
+V2185 — Stage 41 / Phase 3: Safe-world building architecture reconstruction
+- Added a measured-alpha architectural placement contract for all 27 existing safe-zone building sprites.
+- Normalized visible sprite placement to the shared ground-contact anchor; retained each asset's native aspect ratio and existing art.
+- Unified foreground and background building passes so both use the same placement transform.
+- Added runtime architecture audit and dedicated tests; POI identities, positions, interactions, collision, NPCs, and online systems remain unchanged.
+
+V2186 / Stage 42 — Phase 4: Safe-world building detail dressing
+- Added 59 role-specific exterior prop placements covering all 27 safe-zone buildings.
+- Reused existing ETRANOM yard-sprite and safe-zone prop artwork; no reference-game assets copied.
+- Added depth-aware foreground rendering and startup audit; preserved POIs, interactions, collision, NPCs and online/gameplay systems.
+- Targeted regression suite: 28/28 passing; browser/mobile QA not performed.
+
+
+V2187 / Stage 43 — Phase 5: Safe-world central fountain plaza
+- Replaced the live procedural central square with the existing authored ETRANOM gothic central_plaza sprite, preserving its native aspect ratio.
+- Retained the canonical plaza center (1500,1050) and all four existing street approaches.
+- Added a restrained contact shadow, animated water shimmer and optional night water bounce.
+- Kept the old procedural plaza available to other callers but disabled it only in the live game render path to prevent duplicate layering.
+- No POI, building/NPC position, collision, navigation, save, combat, online or danger-region gameplay changes.
+- Full video decode: reference 1,639 frames / 29 one-second visual samples; ETRANOM 1,090 frames / 52 samples. Non-monotonic DTS timestamp warnings noted.
+- Targeted regression suite: 34/34 passed; browser/mobile QA not performed.
+
+V2188 / Stage 44 — Phase 6: Safe-world Ash City main entrance
+- Added a dedicated visual-only city entrance renderer using existing ETRANOM mossy stone arch, watchtower, wall and road sprites.
+- Built the north main gate at the existing (1500,520) anchor with two watchtowers, six wall segments, a stone threshold, road approach and restrained night braziers.
+- Kept the approach on the ground pass and the gatehouse on the structure pass; enabled only in the safe world.
+- Preserved the ten canonical perimeter gates, world coordinates, roads, collision, navigation, NPCs, buildings, gameplay and online systems.
+- Re-decoded both supplied videos: reference 1,639 frames / 29 one-second samples; ETRANOM 1,090 frames / 52 one-second samples. Non-monotonic DTS warnings noted.
+- Targeted regression suite: 24/24 passed; syntax checks passed. Browser/mobile QA remains pending.
+
+V2189 / Stage 45 — Phase 6B: Gate overlap and approach correction
+- Replaced the cluttered V2188 live gate composition: removed the two overlapping freestanding watchtowers and the rotated road stamp.
+- Re-aligned six existing wall sprites into closer, continuous-looking left/right runs around the arch.
+- Added a centered tapered stone approach and threshold; the corridor is repainted after vegetation so trees/props cannot visually bleed through the gate opening.
+- Kept the canonical gate anchor and all collision, navigation, buildings, NPCs, online/gameplay data unchanged.
+- Full decode re-confirmed: reference 1,639 frames / 29 visual samples; ETRANOM 1,090 frames / 52 visual samples. Non-monotonic DTS warnings noted.
+- Targeted regression suite: 32/32 passed; syntax checks passed. Browser/mobile QA not performed.
+- Remaining global foliage/prop/road overlaps are explicitly deferred to Phase 7; this stage fixes the main entrance composition only.
+
+V2190 — Stage 46 / Phase 7: Safe-world vegetation clearance and composition
+- Added road/plaza/gate clearance filtering and deterministic spacing to tree/understory registry.
+- Repositioned city-edge tree anchors; active registry now contains 27 trees and 31 understory placements across four safe biomes.
+- Preserved existing rendering exports, seasonal foliage and wind integration; refreshed game build/cache key.
+- Added V2190 vegetation clearance tests and synchronized legacy test expectations.
+- Targeted verification: 40/40 tests pass; browser/mobile QA not performed.
+
+
+V2191 — Stage 47 / Phase 8: Safe-world NPC placement
+- Repositioned 20 named residents around their relevant service buildings; separated guard pair.
+- Re-spaced 16 ambient sprite residents to reduce crowding with named NPCs.
+- Added startup NPC placement audit and refreshed sprite-renderer cache key.
+- Preserved NPC IDs, dialogue, interactions, services, online systems, collision and movement.
+- Tests: 34/34 passed; browser/mobile runtime QA not performed.
+
+V2192 — Stage 48 / Phase 9: player and avatar world presentation
+- Canonicalized visible foot-contact anchors for local, remote and NPC actors; kept logical movement/collision coordinates unchanged.
+- Unified local and remote avatar map scale at 48x64 and replaced remote oval halo with a ground-contact shadow.
+- Rebased NPC and foreground prop/tree/building/vehicle occlusion checks on the player's foot-contact depth.
+- Added runtime presentation audit and six focused tests.
+
+V2193 — Stage 49 / Phase 10: Complete world render stack and continuous ground substrate
+- Re-reviewed both supplied gameplay videos from beginning to end: reference 1,639 decoded frames / 29 one-second samples; ETRANOM 1,090 decoded frames / 52 one-second samples. Non-monotonic DTS warnings remain non-fatal.
+- Added a deterministic, biome-aware material substrate under the safe-world tilemap: compact soil/stone/grass/farmland grain, subtle surface flecks and a clipped edge falloff to prevent transparent tile gaps and hard polygon cut edges.
+- Moved terrain-depth/cliff and background biome-nature rendering into the terrain-backplane stage so they no longer paint over roads, props, buildings or actors.
+- Added an explicit world render contract covering substrate, relief, water, roads/plazas, ground dressing, structures, vegetation, rear/local/front actors, foreground occluders, lighting and screen UI.
+- Added startup audit and regression coverage; preserved the four-settlement safe-world footprint, 10 perimeter gates, 3 inter-settlement connectors and the rule of 10 danger regions × 6 subzones = 60 total subzones (danger regions remain out of scope in this safe-world phase).
+- No changes to logical movement, collision, pathfinding, NPC identity/dialogue, saves, combat, party, guild, chat, marketplace, presence or other online gameplay systems.
+- Targeted suite: 59/59 passed. Syntax checks passed. Chromium headless screenshot attempt timed out; live browser/mobile QA is not claimed.
+
+V2194 — Stage 50 / Phase 11: safe-world depth lighting refinement
+- Added registry-driven soft contact and directional ground shadows for all visible authored safe-world buildings and accepted tree placements.
+- Uses existing logical ground anchors and world clock; renders beneath roads/props/actors to avoid overlaying gameplay entities.
+- Preserves existing V2154 ambient/day-night and point-light systems; no gameplay, collision, NPC, online, or persistence changes.
+- Added mobile-friendly shadow diagnostics and audit coverage.
+
+
+V2195 — Stage 51 / Phase 12: Large authored interiors and full indoor residency
+- Re-reviewed and fully decoded both supplied videos: reference 1,639 frames / 29 one-second visual samples; ETRANOM 1,090 frames / 52 samples. Non-monotonic DTS warnings were non-fatal.
+- Reframed the 27 authored building interiors for a larger, room-first presentation, expanded the interior SVG viewport and scaled authored room content while keeping the mobile interior dialog full-screen.
+- Removed the overlapping fake center service counter, duplicate primitive furniture boxes, obsolete volume overlay in the visual pass and the floating center-door graphic; retained interior movement, floor state, walls, partitions and collision contracts.
+- Assigned all 20 named residents and all 23 ambient workers to exactly one home building: 43 indoor residents across all 27 safe-zone building interiors. Every building now has at least one resident or worker.
+- Removed outdoor rendering/coordinates for ambient settlement workers and suppressed named NPC outdoor actor passes; NPCs appear in their assigned interiors. Named residents remain talkable from their workstations; ambient workers are visual-only.
+- Added resident-aware workstation spacing, entry-spawn clearance and movement collision so the player cannot walk through an indoor resident.
+- Preserved all 27 authored room SVG assets, existing building IDs, service/dialogue identities, movement, combat, saves and online systems.
+- Added 12 focused V2195 residency/interior tests; combined targeted regression suite: 61/61 passed. Syntax checks passed. Chromium headless preview attempt timed out; live browser/mobile QA is not claimed.
+
+V2196 / Stage 52 / Phase 13 — Unified Art Direction & Cleanup
+- Removed duplicate vector NPC overlays; each indoor resident now uses one canonical authored PNG sprite.
+- Removed repeated generic interior banners, emblems, sconces, floor ornaments, generic rug and duplicate window detailing.
+- Reduced interior dressing to four corner candidates, filtered dynamically against resident workstations; reduced prop scale to 50–56%.
+- Added unified Ash-Gothic art-direction tokens, runtime audit, responsive interior styling and subtle world-canvas grade.
+- Preserved all gameplay, world coordinates, collisions, NPC home assignments, dialogue/services and online systems.
+- Added V2196 tests and Persian phase report. 17 focused tests passed; browser/mobile live QA remains unconfirmed.
+
+[V2197 / Stage 53 / Phase 14] Camera motion stability: added smooth dead-zone follow, bounded directional look-ahead, discontinuity reset and runtime audit. Integrated through the existing camera rig without changing world coordinates, collision, projection or presence. Added 8 focused tests.
+
+[2026-11-29] V2198 / Stage 54 / Phase 15 — Online world integrity with camera motion
+- Added deterministic Supabase Presence multi-session reconciliation: one newest valid location per account key.
+- Prevented stale secondary sessions from overwriting a newer remote avatar location; malformed session coordinates are ignored without hiding a valid session.
+- Kept world presence on the existing shared global Presence channel; no duplicate channel, database schema, permission, combat, or reward authority changes.
+- Preserved world-space player coordinates independently of camera offsets and kept camera transform as a render-only projection.
+- Added focused regression tests for duplicate sessions, malformed metadata, shared-channel use, 100-player existing coverage, cross-zone visibility and camera wiring.
+
+[V2199 / Stage 55 / Phase 16] Mobile runtime optimization
+- Added a device-aware render policy using memory, CPU core count, Save-Data and reduced-motion preferences.
+- Introduced 30/45/60 FPS target pacing for low-end, mid-range and high-capability devices; existing performance governor can still lower quality when frame timing degrades.
+- Reduced expensive environmental detail, dynamic shadows and particle work on constrained devices without changing world geometry, collision, actor coordinates, camera projection, combat or online presence.
+- Paused the world animation loop while the page is hidden and restarted it with a fresh timing baseline when visible.
+- Updated historical regression assertions to recognize the current build while retaining V2193/V2196/V2198 behavioral coverage.
+- Reviewed and fully decoded both supplied videos again. 35 focused regression tests passed; live Chromium/mobile QA remains unconfirmed because headless execution timed out.
+
+
+[V2200 / Stage 56 / Comprehensive audit of phases 1–16]
+- Re-reviewed and decoded both supplied videos (reference 1,639 frames / 29 one-second samples; ETRANOM 1,090 frames / 52 samples).
+- Added a runtime 16-phase audit aggregator covering world scope, tilemap, buildings, dressing, plaza, entrance, vegetation, NPCs, character presentation, render stack, lighting, interiors, art direction, camera, online presence and mobile runtime.
+- Fixed Presence coordinate validation so null/empty coordinates cannot be coerced to the world origin (0,0); added regression coverage.
+- Fixed mobile fallback: mobile browsers without memory and CPU hints now default to a balanced profile rather than the highest-cost profile.
+- Reconciled outdated historical assertions with the current 32-node/22-edge path graph, post-clearance vegetation counts and V2193 substrate renderer.
+- Phase 1–16 targeted regression: 130/130 passed. Syntax: 588 JS/MJS files, zero errors. Local module references: 97 checked, zero missing.
+- Broad legacy repository suite: 1,243 tests, 1,054 passed and 189 failed across historical non-phase-specific areas; these remain visible in the QA log and are not claimed as passed.
+- Live browser/Android/Supabase multi-account QA remains unconfirmed.
+
+[V2201 / Stage 57 / Phase 17 — terrain, paving and road-stack integration repair]
+- Re-decoded both supplied recordings end-to-end and compared the reference's readable plaza/street/organic-ground transitions with ETRANOM's current safe-world render.
+- Found a real terrain classification defect: the nearest of the four settlement biomes was being applied to every tile in the safe-world polygon, so inter-settlement land inherited paved city or settlement ground beyond its authored footprint.
+- Added four original 200x132 natural frontier ground tiles and a feathered deterministic biome rim. The city and three village centers retain their own authored surfaces; remote/interstitial safe land now resolves to a distinct natural frontier surface.
+- Removed the old hard-edged rectangular material overlay from the live render stack; replaced it with a bounded, deterministic ground-detail pass clipped to the safe-world polygon and explicitly kept clear of all local and connector road corridors.
+- Reduced paving-detail entanglement at road junctions by precomputing 53 road intersections and suppressing transverse joints/edge-stone decals inside the junction cores. Road beds remain continuous.
+- Audited the active render stack: local streets are rendered by V2173 only; inter-settlement connectors/footpaths are rendered by V2167; legacy V2142/V2143 duplicate ground render passes remain disabled. Geometry, camera, collision, navigation, player movement, NPCs and online presence are unchanged.
+- Added V2201 world-surface integration audit and six regression tests; updated historical active-build assertions to the current V2201 cache key.
+- Reviewed both supplied videos again: reference 1,639 frames / 28.502433s; ETRANOM 1,090 frames / 51.453844s. Full ffmpeg decode completed; non-monotonic DTS warnings remain in the source recordings.
+- Phase 1–16 regression bundle plus V2201 surface tests: 133/133 passed. Syntax check: 590 JS/MJS files, zero errors.
+- Broad historical repository suite: 1,249 tests, 1,060 passed / 189 failed. Remaining failures span legacy combat/class/economy/inventory/save/PvP tests and are not represented as passed by this phase. Live Android/browser/Supabase QA remains unconfirmed.
+
+V2202 / Stage 58 — Phase 18: Final Safe-World Acceptance Gate
+- Added a live final-acceptance audit that gates completion on all 16 earlier phase audits and the Phase 17 terrain/road integration audit.
+- Added a canonical world render-stack contract to detect missing passes, duplicate passes and legacy overdraw renderers.
+- Strengthened Phase 17 frontier tile auditing: the natural-ground renderer now cross-checks its asset root and four filenames against the actual safe-world tilemap registry instead of checking only whether hard-coded strings end in .png.
+- Added file-existence regression checks for all 20 unique safe-world biome tile assets, including the four frontier tiles.
+- Integrated the final acceptance report into the live game startup diagnostics; it is read-only and does not mutate world geometry, collision, navigation, saves or online state.
+- Refreshed game build ID and index cache-buster to V2202.
+- Verification: 14/14 focused final-acceptance and terrain integration tests passed; 592 JS/MJS files passed node --check with zero syntax errors.
+- Full historical suite: 1,254 tests, 1,041 passed and 213 failed. These remaining failures are not represented as resolved; see the Persian Stage 58 report and full regression log.
+- Chromium headless smoke capture timed out in this environment; live browser/mobile/Supabase multi-account QA remains pending.

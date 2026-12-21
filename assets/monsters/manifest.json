@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "description": "فهرست هویت دشمنان حفظ شده است؛ تصاویر دشمنان در بازطراحی بصری بعدی دوباره تولید و متصل خواهند شد.",
+  "monsters": [
+    {
+      "id": "ash_crow",
+      "name": "کلاغ خاکستر",
+      "regionId": "burnt_forest",
+      "level": 1,
+      "kind": "normal"
+    },
+    {
+      "id": "ashen_flame_stalker",
+      "name": "سایه‌بان شعله‌مرده",
+      "regionId": "burnt_forest",
+      "level": 1,
+      "kind": "normal"
+    },
+    {
+      "id": "burnt_ash_wolf",
+      "name": "گرگ خاکستری سوخته",
+      "regionId": "burnt_forest",
+      "level": 1,
+      "kind": "normal"
+    },
+    {
+      "id": "deadroot_crawler",
+      "name": "ریشه‌خوار مرده",
+      "regionId": "burnt_forest",
+      "level": 1,
+      "kind": "normal"
+    },
+    {
+      "id": "emberwound_stinger",
+      "name": "حشره آتش‌زخم",
+      "regionId": "burnt_forest",
+      "level": 1,
+      "kind": "normal"
+    },
+    {
+      "id": "ashroot_warden",
+      "name": "ریشه‌سالار خاکستر",
+      "regionId": "burnt_forest",
+      "level": 1,
+      "kind": "miniboss"
+    },
+    {
+      "id": "thorn_grove_monster_1",
+      "name": "روباه خارپوش",
+      "regionId": "thorn_grove",
+      "level": 2,
+      "kind": "normal"
+    },
+    {
+      "id": "thorn_grove_monster_2",
+      "name": "کلاغ تیغ‌دار",
+      "regionId": "thorn_grove",
+      "level": 2,
+      "kind": "normal"
+    },
+    {
+      "id": "thorn_grove_monster_3",
+      "name": "کرم ریشه‌خوار",
+      "regionId": "thorn_grove",
+      "level": 2,
+      "kind": "normal"
+    },
+    {
+      "id": "thorn_grove_monster_4",
+      "name": "سوسک خارخون",
+      "regionId": "thorn_grove",
+      "level": 2,
+      "kind": "normal"
+    },
+    {
+      "id": "thorn_grove_monster_5",
+      "name": "گرگ بیشه‌خار",
+      "regionId": "thorn_grove",
+      "level": 2,
+      "kind": "normal"
+    },
+    {
+      "id": "thorn_grove_miniboss",
+      "name": "مادر بیشه‌خار",
+      "regionId": "thorn_grove",
+      "level": 2,
+      "kind": "miniboss"
+    },
+    {
+      "id": "ash_hills_monster_1",
+      "name": "سوسک سنگستر",
+      "regionId": "ash_hills",
+      "level": 3,
+      "kind": "normal"
+    },
+    {
+      "id": "ash_hills_monster_2",
+      "name": "مار خاکسترپوش",
+      "regionId": "ash_hills",
+      "level": 3,
+      "kind": "normal"
+    },
+    {
+      "id": "ash_hills_monster_3",
+      "name": "خرگوش خاکستری",
+      "regionId": "ash_hills",
+      "level": 3,
+      "kind": "normal"
+    },
+    {
+      "id": "ash_hills_monster_4",
+      "name": "خفاش زغالین",
+      "regionId": "ash_hills",
+      "level": 3,
+      "kind": "normal"
+    },
+    {
+      "id": "ash_hills_monster_5",
+      "name": "دندان‌سنگ تپه",
+      "regionId": "ash_hills",
+      "level": 3,
+      "kind": "normal"
+    },
+    {
+      "id": "ash_hills_miniboss",
+      "name": "سنگ‌شکن اخگر",
+      "regionId": "ash_hills",
+      "level": 3,
+      "kind": "miniboss"
+    },
+    {
+      "id": "vardash_river_monster_1",
+      "name": "ماهی فلس‌خاکستری",
+      "regionId": "vardash_river",
+      "level": 4,
+      "kind": "normal"
+    },
+    {
+      "id": "vardash_river_monster_2",
+      "name": "مارماهی ورداش",
+      "regionId": "vardash_river",
+      "level": 4,
+      "kind": "normal"
+    },
+    {
+      "id": "vardash_river_monster_3",
+      "name": "خرچنگ گِل‌سنگ",
+      "regionId": "vardash_river",
+      "level": 4,
+      "kind": "normal"
+    },
+    {
+      "id": "vardash_river_monster_4",
+      "name": "پرنده نیزار",
+      "regionId": "vardash_river",
+      "level": 4,
+      "kind": "normal"
+    },
+    {
+      "id": "vardash_river_monster_5",
+      "name": "شکارچی آب‌تیره",
+      "regionId": "vardash_river",
+      "level": 4,
+      "kind": "normal"
+    },
+    {
+      "id": "vardash_river_miniboss",
+      "name": "مارسالار ورداش",
+      "regionId": "vardash_river",
+      "level": 4,
+      "kind": "miniboss"
+    },
+    {
+      "id": "southern_plains_monster_1",
+      "name": "گرگ دشت‌گرد",
+      "regionId": "southern_plains",
+      "level": 5,
+      "kind": "normal"
+    },
+    {
+      "id": "southern_plains_monster_2",
+      "name": "شاهین آفتاب‌سوخته",
+      "regionId": "southern_plains",
+      "level": 5,
+      "kind": "normal"
+    },
+    {
+      "id": "southern_plains_monster_3",
+      "name": "موش‌خرمای خاکی",
+      "regionId": "southern_plains",
+      "level": 5,
+      "kind": "normal"
+    },
+    {
+      "id": "southern_plains_monster_4",
+      "name": "گراز غبارآلود",
+      "regionId": "southern_plains",
+      "level": 5,
+      "kind": "normal"
+    },
+    {
+      "id": "southern_plains_monster_5",
+      "name": "شیر علفزار",
+      "regionId": "southern_plains",
+      "level": 5,
+      "kind": "normal"
+    },
+    {
+      "id": "southern_plains_miniboss",
+      "name": "شاخ‌دار دشت جنوبی",
+      "regionId": "southern_plains",
+      "level": 5,
+      "kind": "miniboss"
+    },
+    {
+      "id": "rootbound_ruins_monster_1",
+      "name": "نگهبان شکسته",
+      "regionId": "rootbound_ruins",
+      "level": 5,
+      "kind": "normal"
+    },
+    {
+      "id": "rootbound_ruins_monster_2",
+      "name": "عنکبوت رون‌خورده",
+      "regionId": "rootbound_ruins",
+      "level": 5,
+      "kind": "normal"
+    },
+    {
+      "id": "rootbound_ruins_monster_3",
+      "name": "پیکر ریشه‌ای",
+      "regionId": "rootbound_ruins",
+      "level": 5,
+      "kind": "normal"
+    },
+    {
+      "id": "rootbound_ruins_monster_4",
+      "name": "سایه کتیبه",
+      "regionId": "rootbound_ruins",
+      "level": 5,
+      "kind": "normal"
+    },
+    {
+      "id": "rootbound_ruins_monster_5",
+      "name": "پاسدار بی‌نام",
+      "regionId": "rootbound_ruins",
+      "level": 5,
+      "kind": "normal"
+    },
+    {
+      "id": "rootbound_region_boss",
+      "name": "نگهبان واپسین ریشه‌پوش",
+      "regionId": "rootbound_ruins",
+      "level": 5,
+      "kind": "boss"
+    }
+  ],
+  "visual_assets_status": "retired_pending_redesign"
+}

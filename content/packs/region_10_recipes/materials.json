@@ -1,0 +1,506 @@
+[
+  {
+    "id": "r10_z1_final_dark_castle_0",
+    "name": "تاریکی قلعه تاریک نهایی",
+    "region_id": "region_10_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_1_0"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z1_final_dark_castle_1",
+    "name": "پادشاه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_1_1"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z1_final_dark_castle_2",
+    "name": "قلعه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_1_2"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z1_final_dark_castle_3",
+    "name": "شمشیر قلعه تاریک نهایی",
+    "region_id": "region_10_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_1_3"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z1_final_dark_castle_4",
+    "name": "تاج قلعه تاریک نهایی",
+    "region_id": "region_10_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_1_4"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z1_final_dark_castle_5",
+    "name": "سایه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_1_5"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z1_final_dark_castle_6",
+    "name": "آتش قلعه تاریک نهایی",
+    "region_id": "region_10_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_1_6"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z2_final_dark_castle_0",
+    "name": "تاریکی قلعه تاریک نهایی",
+    "region_id": "region_10_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_2_0"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z2_final_dark_castle_1",
+    "name": "پادشاه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_2_1"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z2_final_dark_castle_2",
+    "name": "قلعه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_2_2"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z2_final_dark_castle_3",
+    "name": "شمشیر قلعه تاریک نهایی",
+    "region_id": "region_10_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_2_3"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z2_final_dark_castle_4",
+    "name": "تاج قلعه تاریک نهایی",
+    "region_id": "region_10_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_2_4"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z2_final_dark_castle_5",
+    "name": "سایه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_2_5"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z2_final_dark_castle_6",
+    "name": "آتش قلعه تاریک نهایی",
+    "region_id": "region_10_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_2_6"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z3_final_dark_castle_0",
+    "name": "تاریکی قلعه تاریک نهایی",
+    "region_id": "region_10_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_3_0"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z3_final_dark_castle_1",
+    "name": "پادشاه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_3_1"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z3_final_dark_castle_2",
+    "name": "قلعه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_3_2"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z3_final_dark_castle_3",
+    "name": "شمشیر قلعه تاریک نهایی",
+    "region_id": "region_10_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_3_3"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z3_final_dark_castle_4",
+    "name": "تاج قلعه تاریک نهایی",
+    "region_id": "region_10_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_3_4"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z3_final_dark_castle_5",
+    "name": "سایه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_3_5"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z3_final_dark_castle_6",
+    "name": "آتش قلعه تاریک نهایی",
+    "region_id": "region_10_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_3_6"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z4_final_dark_castle_0",
+    "name": "تاریکی قلعه تاریک نهایی",
+    "region_id": "region_10_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_4_0"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z4_final_dark_castle_1",
+    "name": "پادشاه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_4_1"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z4_final_dark_castle_2",
+    "name": "قلعه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_4_2"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z4_final_dark_castle_3",
+    "name": "شمشیر قلعه تاریک نهایی",
+    "region_id": "region_10_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_4_3"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z4_final_dark_castle_4",
+    "name": "تاج قلعه تاریک نهایی",
+    "region_id": "region_10_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_4_4"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z4_final_dark_castle_5",
+    "name": "سایه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_4_5"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z4_final_dark_castle_6",
+    "name": "آتش قلعه تاریک نهایی",
+    "region_id": "region_10_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_4_6"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z5_final_dark_castle_0",
+    "name": "تاریکی قلعه تاریک نهایی",
+    "region_id": "region_10_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_5_0"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z5_final_dark_castle_1",
+    "name": "پادشاه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_5_1"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z5_final_dark_castle_2",
+    "name": "قلعه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_5_2"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z5_final_dark_castle_3",
+    "name": "شمشیر قلعه تاریک نهایی",
+    "region_id": "region_10_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_5_3"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z5_final_dark_castle_4",
+    "name": "تاج قلعه تاریک نهایی",
+    "region_id": "region_10_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_5_4"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z5_final_dark_castle_5",
+    "name": "سایه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_5_5"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z5_final_dark_castle_6",
+    "name": "آتش قلعه تاریک نهایی",
+    "region_id": "region_10_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_5_6"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z6_final_dark_castle_0",
+    "name": "تاریکی قلعه تاریک نهایی",
+    "region_id": "region_10_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_6_0"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z6_final_dark_castle_1",
+    "name": "پادشاه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_6_1"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z6_final_dark_castle_2",
+    "name": "قلعه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_6_2"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z6_final_dark_castle_3",
+    "name": "شمشیر قلعه تاریک نهایی",
+    "region_id": "region_10_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_6_3"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z6_final_dark_castle_4",
+    "name": "تاج قلعه تاریک نهایی",
+    "region_id": "region_10_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_6_4"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z6_final_dark_castle_5",
+    "name": "سایه قلعه تاریک نهایی",
+    "region_id": "region_10_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_6_5"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r10_z6_final_dark_castle_6",
+    "name": "آتش قلعه تاریک نهایی",
+    "region_id": "region_10_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r10_monster_6_6"
+    ],
+    "description_fa": "ماده اختصاصی قلعه تاریک نهایی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  }
+]

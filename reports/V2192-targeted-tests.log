@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: camera contract preserves fixed isometric projection and viewport
+ok 1 - camera contract preserves fixed isometric projection and viewport
+  ---
+  duration_ms: 1.31776
+  type: 'test'
+  ...
+# Subtest: camera snaps to the initial target and then follows smoothly
+ok 2 - camera snaps to the initial target and then follows smoothly
+  ---
+  duration_ms: 0.380564
+  type: 'test'
+  ...
+# Subtest: camera respects legacy edge bounds and remains finite for invalid input
+ok 3 - camera respects legacy edge bounds and remains finite for invalid input
+  ---
+  duration_ms: 1.605414
+  type: 'test'
+  ...
+# Subtest: sorts by ground anchor x+y with stable ties
+ok 4 - sorts by ground anchor x+y with stable ties
+  ---
+  duration_ms: 1.178249
+  type: 'test'
+  ...
+# Subtest: splits actor depth into rear and foreground sets
+ok 5 - splits actor depth into rear and foreground sets
+  ---
+  duration_ms: 0.282277
+  type: 'test'
+  ...
+# Subtest: runtime audit passes
+ok 6 - runtime audit passes
+  ---
+  duration_ms: 0.826758
+  type: 'test'
+  ...
+# Subtest: all 20 named safe-world residents receive authored positions
+ok 7 - all 20 named safe-world residents receive authored positions
+  ---
+  duration_ms: 1.530121
+  type: 'test'
+  ...
+# Subtest: named residents have no ground-anchor overlaps
+ok 8 - named residents have no ground-anchor overlaps
+  ---
+  duration_ms: 0.727608
+  type: 'test'
+  ...
+# Subtest: missing resident IDs are reported instead of silently ignored
+ok 9 - missing resident IDs are reported instead of silently ignored
+  ---
+  duration_ms: 0.124137
+  type: 'test'
+  ...
+# Subtest: guard pair is deliberately separated for readable labels
+ok 10 - guard pair is deliberately separated for readable labels
+  ---
+  duration_ms: 0.140662
+  type: 'test'
+  ...
+# Subtest: build entry loads phase 8 placement before world audits
+ok 11 - build entry loads phase 8 placement before world audits
+  ---
+  duration_ms: 9.124888
+  type: 'test'
+  ...
+# Subtest: local and remote avatars share the canonical foot anchor
+ok 12 - local and remote avatars share the canonical foot anchor
+  ---
+  duration_ms: 1.02658
+  type: 'test'
+  ...
+# Subtest: NPC anchor includes its authored 17-unit foot contact
+ok 13 - NPC anchor includes its authored 17-unit foot contact
+  ---
+  duration_ms: 0.133491
+  type: 'test'
+  ...
+# Subtest: sprite rectangle scales around the ground-contact point
+ok 14 - sprite rectangle scales around the ground-contact point
+  ---
+  duration_ms: 0.305581
+  type: 'test'
+  ...
+# Subtest: contact shadow remains at the foot anchor and independent of body scale
+ok 15 - contact shadow remains at the foot anchor and independent of body scale
+  ---
+  duration_ms: 0.160342
+  type: 'test'
+  ...
+# Subtest: NPCs are partitioned by foot-contact depth rather than sprite origin
+ok 16 - NPCs are partitioned by foot-contact depth rather than sprite origin
+  ---
+  duration_ms: 0.234314
+  type: 'test'
+  ...
+# Subtest: presentation audit and explicit safety contract pass
+ok 17 - presentation audit and explicit safety contract pass
+  ---
+  duration_ms: 0.233452
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 219.863741

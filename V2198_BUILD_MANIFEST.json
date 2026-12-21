@@ -1,0 +1,21 @@
+{
+  "build": "2198-phase15-online-integrity",
+  "stage": 54,
+  "phase": 15,
+  "title": "Online world integrity with camera motion",
+  "base": "V2197-STAGE53-PHASE14-CAMERA-MOTION-STABILITY",
+  "changes": [
+    "Deterministic newest-valid-session selection per Supabase Presence account key",
+    "One remote avatar per account across multiple sessions",
+    "Malformed location metadata rejection with valid-session fallback",
+    "Preserved shared Presence channel and display-only authority boundary",
+    "Preserved world coordinates independently from camera render offsets"
+  ],
+  "tests": "tests/v2198/online-world-integrity-v2198.test.mjs",
+  "browser_qa": "not_run_live_device_or_supabase",
+  "test_result": {
+    "passed": 25,
+    "failed": 0,
+    "suite": "focused online presence + camera regression"
+  }
+}

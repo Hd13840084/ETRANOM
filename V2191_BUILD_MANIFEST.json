@@ -1,0 +1,33 @@
+{
+  "version": "V2191",
+  "stage": 47,
+  "phase": 8,
+  "title": "Safe-world NPC placement",
+  "base": "ETRANOM V2190 Stage 46",
+  "changes": {
+    "named_npcs_repositioned": 20,
+    "ambient_sprite_residents_repositioned": 16,
+    "minimum_named_anchor_separation": 76,
+    "guard_pair_separation": 130,
+    "new_module": "systems/safe-zone/npc-placement-v2191.js"
+  },
+  "tests": {
+    "passed": 34,
+    "failed": 0
+  },
+  "video_review": {
+    "reference": {
+      "decoded_frames": 1639,
+      "sampled_frames": 29,
+      "duration_seconds": 28.502433
+    },
+    "etranom": {
+      "decoded_frames": 1090,
+      "sampled_frames": 52,
+      "duration_seconds": 51.453844
+    }
+  },
+  "runtime_browser_mobile_qa": "not_performed",
+  "safe_world_only": true,
+  "danger_world_rule": "10 regions x 6 zones = 60 zones"
+}

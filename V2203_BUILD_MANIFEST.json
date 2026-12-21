@@ -1,0 +1,35 @@
+{
+  "build": "V2203-CLASS-PORTRAITS-ONLY",
+  "base_build": "V2202-STAGE58-PHASE18-FINAL-SAFE-WORLD-ACCEPTANCE",
+  "visual_policy": "class_portraits_only",
+  "retained_class_portraits": [
+    "assets/classes/apocalypse_harbinger_portrait.webp",
+    "assets/classes/arcane_mage_portrait.webp",
+    "assets/classes/chaos_warrior_portrait.webp",
+    "assets/classes/elementalist_portrait.webp",
+    "assets/classes/iron_bastion_portrait.webp",
+    "assets/classes/necromancer_portrait.webp",
+    "assets/classes/sword_ascetic_portrait.webp",
+    "assets/classes/warlock_portrait.webp"
+  ],
+  "deleted_image_count": 2090,
+  "retained_image_count": 8,
+  "core_game_systems_changed": false,
+  "social_events_menu_found": false,
+  "notes": [
+    "Only visual asset files and image bindings were changed.",
+    "Legacy visual requests are intercepted before the main application module.",
+    "Gameplay, identity and online data are retained."
+  ],
+  "retained_embedded_collision_masks": 106,
+  "focused_test_status": "passed",
+  "runtime_image_firewall": [
+    "img-src",
+    "img-srcset",
+    "picture-source-srcset",
+    "css-image-url",
+    "video-poster",
+    "svg-image-href",
+    "canvas-drawImage"
+  ]
+}

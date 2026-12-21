@@ -1,0 +1,25 @@
+{
+  "version": "2199",
+  "stage": 55,
+  "phase": 16,
+  "name": "mobile-runtime-optimization",
+  "buildId": "2199-phase16-mobile-runtime-optimization",
+  "base": "V2198-STAGE54-PHASE15-ONLINE-WORLD-INTEGRITY",
+  "videoReview": {
+    "reference": { "width": 1080, "height": 2400, "durationSeconds": 28.502433, "decodedFrames": 1639, "visualSamples": 29 },
+    "etranom": { "width": 1080, "height": 2400, "durationSeconds": 51.453844, "decodedFrames": 1090, "visualSamples": 52 },
+    "decodeExitCode": 0,
+    "timestampWarnings": "non-monotonic DTS warnings observed; no fatal decode error"
+  },
+  "changes": [
+    "device-aware mobile rendering profiles based on memory, CPU cores and Save-Data",
+    "adaptive 30/45/60 FPS target pacing and governor-bounded quality",
+    "reduced environmental detail, dynamic shadows and particles on constrained devices",
+    "reduced decorative motion when prefers-reduced-motion is active",
+    "pause hidden-tab world rendering and restart with a clean timing baseline",
+    "preserved world geometry, camera projection, collision, gameplay and online presence"
+  ],
+  "tests": { "targetedPassed": 35, "targetedFailed": 0 },
+  "browserMobileQA": "not confirmed; Chromium headless screenshot attempt timed out",
+  "worldScope": { "safeSettlements": 4, "dangerRegionsTarget": 10, "subzonesPerDangerRegion": 6, "totalDangerSubzonesTarget": 60 }
+}

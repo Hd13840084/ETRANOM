@@ -1,0 +1,506 @@
+[
+  {
+    "id": "r3_z1_desert_0",
+    "name": "شن بیابان",
+    "region_id": "region_03_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_1_0"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z1_desert_1",
+    "name": "آفتاب بیابان",
+    "region_id": "region_03_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_1_1"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z1_desert_2",
+    "name": "مقبره بیابان",
+    "region_id": "region_03_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_1_2"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z1_desert_3",
+    "name": "کرم بیابان",
+    "region_id": "region_03_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_1_3"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z1_desert_4",
+    "name": "کاکتوس بیابان",
+    "region_id": "region_03_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_1_4"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z1_desert_5",
+    "name": "سنگ بیابان",
+    "region_id": "region_03_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_1_5"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z1_desert_6",
+    "name": "طلا بیابان",
+    "region_id": "region_03_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_1_6"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z2_desert_0",
+    "name": "شن بیابان",
+    "region_id": "region_03_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_2_0"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z2_desert_1",
+    "name": "آفتاب بیابان",
+    "region_id": "region_03_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_2_1"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z2_desert_2",
+    "name": "مقبره بیابان",
+    "region_id": "region_03_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_2_2"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z2_desert_3",
+    "name": "کرم بیابان",
+    "region_id": "region_03_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_2_3"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z2_desert_4",
+    "name": "کاکتوس بیابان",
+    "region_id": "region_03_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_2_4"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z2_desert_5",
+    "name": "سنگ بیابان",
+    "region_id": "region_03_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_2_5"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z2_desert_6",
+    "name": "طلا بیابان",
+    "region_id": "region_03_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_2_6"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z3_desert_0",
+    "name": "شن بیابان",
+    "region_id": "region_03_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_3_0"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z3_desert_1",
+    "name": "آفتاب بیابان",
+    "region_id": "region_03_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_3_1"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z3_desert_2",
+    "name": "مقبره بیابان",
+    "region_id": "region_03_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_3_2"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z3_desert_3",
+    "name": "کرم بیابان",
+    "region_id": "region_03_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_3_3"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z3_desert_4",
+    "name": "کاکتوس بیابان",
+    "region_id": "region_03_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_3_4"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z3_desert_5",
+    "name": "سنگ بیابان",
+    "region_id": "region_03_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_3_5"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z3_desert_6",
+    "name": "طلا بیابان",
+    "region_id": "region_03_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_3_6"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z4_desert_0",
+    "name": "شن بیابان",
+    "region_id": "region_03_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_4_0"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z4_desert_1",
+    "name": "آفتاب بیابان",
+    "region_id": "region_03_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_4_1"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z4_desert_2",
+    "name": "مقبره بیابان",
+    "region_id": "region_03_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_4_2"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z4_desert_3",
+    "name": "کرم بیابان",
+    "region_id": "region_03_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_4_3"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z4_desert_4",
+    "name": "کاکتوس بیابان",
+    "region_id": "region_03_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_4_4"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z4_desert_5",
+    "name": "سنگ بیابان",
+    "region_id": "region_03_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_4_5"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z4_desert_6",
+    "name": "طلا بیابان",
+    "region_id": "region_03_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_4_6"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z5_desert_0",
+    "name": "شن بیابان",
+    "region_id": "region_03_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_5_0"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z5_desert_1",
+    "name": "آفتاب بیابان",
+    "region_id": "region_03_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_5_1"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z5_desert_2",
+    "name": "مقبره بیابان",
+    "region_id": "region_03_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_5_2"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z5_desert_3",
+    "name": "کرم بیابان",
+    "region_id": "region_03_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_5_3"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z5_desert_4",
+    "name": "کاکتوس بیابان",
+    "region_id": "region_03_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_5_4"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z5_desert_5",
+    "name": "سنگ بیابان",
+    "region_id": "region_03_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_5_5"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z5_desert_6",
+    "name": "طلا بیابان",
+    "region_id": "region_03_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_5_6"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z6_desert_0",
+    "name": "شن بیابان",
+    "region_id": "region_03_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_6_0"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z6_desert_1",
+    "name": "آفتاب بیابان",
+    "region_id": "region_03_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_6_1"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z6_desert_2",
+    "name": "مقبره بیابان",
+    "region_id": "region_03_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_6_2"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z6_desert_3",
+    "name": "کرم بیابان",
+    "region_id": "region_03_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_6_3"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z6_desert_4",
+    "name": "کاکتوس بیابان",
+    "region_id": "region_03_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_6_4"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z6_desert_5",
+    "name": "سنگ بیابان",
+    "region_id": "region_03_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_6_5"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r3_z6_desert_6",
+    "name": "طلا بیابان",
+    "region_id": "region_03_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r3_monster_6_6"
+    ],
+    "description_fa": "ماده اختصاصی بیابان — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  }
+]

@@ -1,0 +1,74 @@
+{
+ "races": [
+  {
+   "id": "human",
+   "nameFa": "انسان",
+   "traitFa": "متعادل، شانس بیشتر",
+   "mods": {
+    "luck": 10
+   }
+  },
+  {
+   "id": "dark_elf",
+   "nameFa": "الف تاریک",
+   "traitFa": "سرعت و جاخالی",
+   "mods": {
+    "speed": 15,
+    "dodge": 10
+   }
+  },
+  {
+   "id": "ash_dwarf",
+   "nameFa": "دورف خاکستر",
+   "traitFa": "جون و دفاع",
+   "mods": {
+    "hp": 20,
+    "defense": 15
+   }
+  },
+  {
+   "id": "orc",
+   "nameFa": "اورک",
+   "traitFa": "حمله و خشم",
+   "mods": {
+    "attack": 20
+   }
+  },
+  {
+   "id": "shadow_born",
+   "nameFa": "سایه‌زاد",
+   "traitFa": "ضربه بحرانی",
+   "mods": {
+    "crit": 15
+   }
+  },
+  {
+   "id": "dragon_born",
+   "nameFa": "اژدهازاد",
+   "traitFa": "جادو و آتش",
+   "mods": {
+    "magic": 20
+   }
+  },
+  {
+   "id": "ruin_born",
+   "nameFa": "ویرانه‌زاد",
+   "traitFa": "مانا و قدرت مخفی",
+   "mods": {
+    "mana": 20
+   }
+  },
+  {
+   "id": "hidden_race",
+   "nameFa": "نژاد مخفی: فرزند خاکستر",
+   "traitFa": "همه آمار کمی بهتر، با ماموریت مخفی باز می‌شود",
+   "mods": {
+    "hp": 10,
+    "attack": 10,
+    "magic": 10,
+    "luck": 10
+   },
+   "hidden": true
+  }
+ ]
+}

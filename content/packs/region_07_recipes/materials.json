@@ -1,0 +1,506 @@
+[
+  {
+    "id": "r7_z1_deep_forest_0",
+    "name": "جنگل جنگل عمیق",
+    "region_id": "region_07_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_1_0"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z1_deep_forest_1",
+    "name": "درخت جنگل عمیق",
+    "region_id": "region_07_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_1_1"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z1_deep_forest_2",
+    "name": "گرگ جنگل عمیق",
+    "region_id": "region_07_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_1_2"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z1_deep_forest_3",
+    "name": "روح جنگل عمیق",
+    "region_id": "region_07_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_1_3"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z1_deep_forest_4",
+    "name": "برگ جنگل عمیق",
+    "region_id": "region_07_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_1_4"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z1_deep_forest_5",
+    "name": "گل جنگل عمیق",
+    "region_id": "region_07_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_1_5"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z1_deep_forest_6",
+    "name": "رود جنگل عمیق",
+    "region_id": "region_07_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_1_6"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z2_deep_forest_0",
+    "name": "جنگل جنگل عمیق",
+    "region_id": "region_07_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_2_0"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z2_deep_forest_1",
+    "name": "درخت جنگل عمیق",
+    "region_id": "region_07_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_2_1"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z2_deep_forest_2",
+    "name": "گرگ جنگل عمیق",
+    "region_id": "region_07_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_2_2"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z2_deep_forest_3",
+    "name": "روح جنگل عمیق",
+    "region_id": "region_07_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_2_3"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z2_deep_forest_4",
+    "name": "برگ جنگل عمیق",
+    "region_id": "region_07_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_2_4"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z2_deep_forest_5",
+    "name": "گل جنگل عمیق",
+    "region_id": "region_07_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_2_5"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z2_deep_forest_6",
+    "name": "رود جنگل عمیق",
+    "region_id": "region_07_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_2_6"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z3_deep_forest_0",
+    "name": "جنگل جنگل عمیق",
+    "region_id": "region_07_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_3_0"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z3_deep_forest_1",
+    "name": "درخت جنگل عمیق",
+    "region_id": "region_07_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_3_1"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z3_deep_forest_2",
+    "name": "گرگ جنگل عمیق",
+    "region_id": "region_07_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_3_2"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z3_deep_forest_3",
+    "name": "روح جنگل عمیق",
+    "region_id": "region_07_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_3_3"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z3_deep_forest_4",
+    "name": "برگ جنگل عمیق",
+    "region_id": "region_07_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_3_4"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z3_deep_forest_5",
+    "name": "گل جنگل عمیق",
+    "region_id": "region_07_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_3_5"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z3_deep_forest_6",
+    "name": "رود جنگل عمیق",
+    "region_id": "region_07_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_3_6"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z4_deep_forest_0",
+    "name": "جنگل جنگل عمیق",
+    "region_id": "region_07_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_4_0"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z4_deep_forest_1",
+    "name": "درخت جنگل عمیق",
+    "region_id": "region_07_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_4_1"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z4_deep_forest_2",
+    "name": "گرگ جنگل عمیق",
+    "region_id": "region_07_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_4_2"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z4_deep_forest_3",
+    "name": "روح جنگل عمیق",
+    "region_id": "region_07_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_4_3"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z4_deep_forest_4",
+    "name": "برگ جنگل عمیق",
+    "region_id": "region_07_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_4_4"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z4_deep_forest_5",
+    "name": "گل جنگل عمیق",
+    "region_id": "region_07_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_4_5"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z4_deep_forest_6",
+    "name": "رود جنگل عمیق",
+    "region_id": "region_07_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_4_6"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z5_deep_forest_0",
+    "name": "جنگل جنگل عمیق",
+    "region_id": "region_07_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_5_0"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z5_deep_forest_1",
+    "name": "درخت جنگل عمیق",
+    "region_id": "region_07_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_5_1"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z5_deep_forest_2",
+    "name": "گرگ جنگل عمیق",
+    "region_id": "region_07_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_5_2"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z5_deep_forest_3",
+    "name": "روح جنگل عمیق",
+    "region_id": "region_07_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_5_3"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z5_deep_forest_4",
+    "name": "برگ جنگل عمیق",
+    "region_id": "region_07_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_5_4"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z5_deep_forest_5",
+    "name": "گل جنگل عمیق",
+    "region_id": "region_07_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_5_5"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z5_deep_forest_6",
+    "name": "رود جنگل عمیق",
+    "region_id": "region_07_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_5_6"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z6_deep_forest_0",
+    "name": "جنگل جنگل عمیق",
+    "region_id": "region_07_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_6_0"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z6_deep_forest_1",
+    "name": "درخت جنگل عمیق",
+    "region_id": "region_07_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_6_1"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z6_deep_forest_2",
+    "name": "گرگ جنگل عمیق",
+    "region_id": "region_07_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_6_2"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z6_deep_forest_3",
+    "name": "روح جنگل عمیق",
+    "region_id": "region_07_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_6_3"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z6_deep_forest_4",
+    "name": "برگ جنگل عمیق",
+    "region_id": "region_07_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_6_4"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z6_deep_forest_5",
+    "name": "گل جنگل عمیق",
+    "region_id": "region_07_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_6_5"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r7_z6_deep_forest_6",
+    "name": "رود جنگل عمیق",
+    "region_id": "region_07_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r7_monster_6_6"
+    ],
+    "description_fa": "ماده اختصاصی جنگل عمیق — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  }
+]

@@ -1,0 +1,5202 @@
+[
+  {
+    "id": "item_recipe_9_0",
+    "name": "تفنگِ سرزمین یخی — 001",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_1",
+    "name": "تفنگِ سرزمین یخی — 002",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_2",
+    "name": "تفنگِ سرزمین یخی — 003",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_3",
+    "name": "تفنگِ سرزمین یخی — 004",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_4",
+    "name": "تفنگِ سرزمین یخی — 005",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_5",
+    "name": "تفنگِ سرزمین یخی — 006",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_6",
+    "name": "تفنگِ سرزمین یخی — 007",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_7",
+    "name": "تفنگِ سرزمین یخی — 008",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_8",
+    "name": "تفنگِ سرزمین یخی — 009",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_9",
+    "name": "تفنگِ سرزمین یخی — 010",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_10",
+    "name": "تفنگِ سرزمین یخی — 011",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_11",
+    "name": "تفنگِ سرزمین یخی — 012",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_12",
+    "name": "تفنگِ سرزمین یخی — 013",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_13",
+    "name": "تفنگِ سرزمین یخی — 014",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_14",
+    "name": "تفنگِ سرزمین یخی — 015",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_15",
+    "name": "تفنگِ سرزمین یخی — 016",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_16",
+    "name": "تفنگِ سرزمین یخی — 017",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_17",
+    "name": "تفنگِ سرزمین یخی — 018",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_18",
+    "name": "تفنگِ سرزمین یخی — 019",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_19",
+    "name": "تفنگِ سرزمین یخی — 020",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_20",
+    "name": "تپانچهِ سرزمین یخی — 021",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_21",
+    "name": "تپانچهِ سرزمین یخی — 022",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_22",
+    "name": "تپانچهِ سرزمین یخی — 023",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_23",
+    "name": "تپانچهِ سرزمین یخی — 024",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_24",
+    "name": "تپانچهِ سرزمین یخی — 025",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_25",
+    "name": "تپانچهِ سرزمین یخی — 026",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_26",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 027",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_27",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 028",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_28",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 029",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_29",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 030",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_30",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 031",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_31",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 032",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_32",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 033",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_33",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 034",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_34",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 035",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_35",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 036",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_36",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 037",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_37",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 038",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_38",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 039",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_39",
+    "name": "چوب‌دستی کوتاهِ سرزمین یخی — 040",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_40",
+    "name": "زره سینهِ سرزمین یخی — 041",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_41",
+    "name": "زره سینهِ سرزمین یخی — 042",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_42",
+    "name": "زره سینهِ سرزمین یخی — 043",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_43",
+    "name": "زره سینهِ سرزمین یخی — 044",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_44",
+    "name": "زره سینهِ سرزمین یخی — 045",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_45",
+    "name": "زره سینهِ سرزمین یخی — 046",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_46",
+    "name": "زره سینهِ سرزمین یخی — 047",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_47",
+    "name": "زره سینهِ سرزمین یخی — 048",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_48",
+    "name": "زره سینهِ سرزمین یخی — 049",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_49",
+    "name": "زره سینهِ سرزمین یخی — 050",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_50",
+    "name": "زره سینهِ سرزمین یخی — 051",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_51",
+    "name": "زره سینهِ سرزمین یخی — 052",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_52",
+    "name": "زره سینهِ سرزمین یخی — 053",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_53",
+    "name": "زره سینهِ سرزمین یخی — 054",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_54",
+    "name": "زره سینهِ سرزمین یخی — 055",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_55",
+    "name": "زره سینهِ سرزمین یخی — 056",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_56",
+    "name": "زره سینهِ سرزمین یخی — 057",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_57",
+    "name": "زره سینهِ سرزمین یخی — 058",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_58",
+    "name": "زره سینهِ سرزمین یخی — 059",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_59",
+    "name": "زره سینهِ سرزمین یخی — 060",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_60",
+    "name": "کلاه‌خودِ سرزمین یخی — 061",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_61",
+    "name": "کلاه‌خودِ سرزمین یخی — 062",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_62",
+    "name": "کلاه‌خودِ سرزمین یخی — 063",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_63",
+    "name": "کلاه‌خودِ سرزمین یخی — 064",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_64",
+    "name": "کلاه‌خودِ سرزمین یخی — 065",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_65",
+    "name": "کلاه‌خودِ سرزمین یخی — 066",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_66",
+    "name": "کلاه‌خودِ سرزمین یخی — 067",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_67",
+    "name": "کلاه‌خودِ سرزمین یخی — 068",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_68",
+    "name": "کلاه‌خودِ سرزمین یخی — 069",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_69",
+    "name": "کلاه‌خودِ سرزمین یخی — 070",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_70",
+    "name": "کلاه‌خودِ سرزمین یخی — 071",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_71",
+    "name": "کلاه‌خودِ سرزمین یخی — 072",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_72",
+    "name": "کلاه‌خودِ سرزمین یخی — 073",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_73",
+    "name": "کلاه‌خودِ سرزمین یخی — 074",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_74",
+    "name": "کلاه‌خودِ سرزمین یخی — 075",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_75",
+    "name": "کلاه‌خودِ سرزمین یخی — 076",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_76",
+    "name": "کلاه‌خودِ سرزمین یخی — 077",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_77",
+    "name": "کلاه‌خودِ سرزمین یخی — 078",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_78",
+    "name": "کلاه‌خودِ سرزمین یخی — 079",
+    "slot": "کلاه",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_79",
+    "name": "کلاه‌خودِ سرزمین یخی — 080",
+    "slot": "کلاه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_80",
+    "name": "پوتینِ سرزمین یخی — 081",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_81",
+    "name": "پوتینِ سرزمین یخی — 082",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_82",
+    "name": "پوتینِ سرزمین یخی — 083",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_83",
+    "name": "پوتینِ سرزمین یخی — 084",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_84",
+    "name": "پوتینِ سرزمین یخی — 085",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_85",
+    "name": "پوتینِ سرزمین یخی — 086",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_86",
+    "name": "پوتینِ سرزمین یخی — 087",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_87",
+    "name": "پوتینِ سرزمین یخی — 088",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_88",
+    "name": "پوتینِ سرزمین یخی — 089",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_89",
+    "name": "پوتینِ سرزمین یخی — 090",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_90",
+    "name": "پوتینِ سرزمین یخی — 091",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_91",
+    "name": "پوتینِ سرزمین یخی — 092",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_92",
+    "name": "پوتینِ سرزمین یخی — 093",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_93",
+    "name": "پوتینِ سرزمین یخی — 094",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_94",
+    "name": "پوتینِ سرزمین یخی — 095",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_95",
+    "name": "پوتینِ سرزمین یخی — 096",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_96",
+    "name": "پوتینِ سرزمین یخی — 097",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_97",
+    "name": "پوتینِ سرزمین یخی — 098",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_98",
+    "name": "پوتینِ سرزمین یخی — 099",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_99",
+    "name": "پوتینِ سرزمین یخی — 100",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_100",
+    "name": "دستکشِ سرزمین یخی — 101",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_101",
+    "name": "دستکشِ سرزمین یخی — 102",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_102",
+    "name": "دستکشِ سرزمین یخی — 103",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_103",
+    "name": "دستکشِ سرزمین یخی — 104",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_104",
+    "name": "دستکشِ سرزمین یخی — 105",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_105",
+    "name": "دستکشِ سرزمین یخی — 106",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_106",
+    "name": "دستکشِ سرزمین یخی — 107",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_107",
+    "name": "دستکشِ سرزمین یخی — 108",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_108",
+    "name": "دستکشِ سرزمین یخی — 109",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_109",
+    "name": "دستکشِ سرزمین یخی — 110",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_110",
+    "name": "دستکشِ سرزمین یخی — 111",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_111",
+    "name": "دستکشِ سرزمین یخی — 112",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_112",
+    "name": "دستکشِ سرزمین یخی — 113",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_113",
+    "name": "دستکشِ سرزمین یخی — 114",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_114",
+    "name": "دستکشِ سرزمین یخی — 115",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_115",
+    "name": "دستکشِ سرزمین یخی — 116",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_116",
+    "name": "دستکشِ سرزمین یخی — 117",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_117",
+    "name": "دستکشِ سرزمین یخی — 118",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_118",
+    "name": "دستکشِ سرزمین یخی — 119",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_119",
+    "name": "دستکشِ سرزمین یخی — 120",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_120",
+    "name": "ساق‌بندِ سرزمین یخی — 121",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_121",
+    "name": "ساق‌بندِ سرزمین یخی — 122",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_122",
+    "name": "ساق‌بندِ سرزمین یخی — 123",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_123",
+    "name": "ساق‌بندِ سرزمین یخی — 124",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_124",
+    "name": "ساق‌بندِ سرزمین یخی — 125",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_125",
+    "name": "ساق‌بندِ سرزمین یخی — 126",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_126",
+    "name": "ساق‌بندِ سرزمین یخی — 127",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_127",
+    "name": "ساق‌بندِ سرزمین یخی — 128",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_128",
+    "name": "ساق‌بندِ سرزمین یخی — 129",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_129",
+    "name": "ساق‌بندِ سرزمین یخی — 130",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_130",
+    "name": "ساق‌بندِ سرزمین یخی — 131",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_131",
+    "name": "ساق‌بندِ سرزمین یخی — 132",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_132",
+    "name": "ساق‌بندِ سرزمین یخی — 133",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_133",
+    "name": "ساق‌بندِ سرزمین یخی — 134",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_134",
+    "name": "ساق‌بندِ سرزمین یخی — 135",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_135",
+    "name": "ساق‌بندِ سرزمین یخی — 136",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_136",
+    "name": "ساق‌بندِ سرزمین یخی — 137",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_137",
+    "name": "ساق‌بندِ سرزمین یخی — 138",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_138",
+    "name": "ساق‌بندِ سرزمین یخی — 139",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_139",
+    "name": "ساق‌بندِ سرزمین یخی — 140",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_140",
+    "name": "بازوبندِ سرزمین یخی — 141",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_141",
+    "name": "بازوبندِ سرزمین یخی — 142",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_142",
+    "name": "بازوبندِ سرزمین یخی — 143",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_143",
+    "name": "بازوبندِ سرزمین یخی — 144",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_144",
+    "name": "بازوبندِ سرزمین یخی — 145",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_145",
+    "name": "بازوبندِ سرزمین یخی — 146",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_146",
+    "name": "بازوبندِ سرزمین یخی — 147",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_147",
+    "name": "بازوبندِ سرزمین یخی — 148",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_148",
+    "name": "بازوبندِ سرزمین یخی — 149",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_149",
+    "name": "بازوبندِ سرزمین یخی — 150",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_150",
+    "name": "بازوبندِ سرزمین یخی — 151",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_151",
+    "name": "بازوبندِ سرزمین یخی — 152",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_152",
+    "name": "بازوبندِ سرزمین یخی — 153",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_153",
+    "name": "بازوبندِ سرزمین یخی — 154",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_154",
+    "name": "بازوبندِ سرزمین یخی — 155",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_155",
+    "name": "بازوبندِ سرزمین یخی — 156",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_156",
+    "name": "بازوبندِ سرزمین یخی — 157",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_157",
+    "name": "بازوبندِ سرزمین یخی — 158",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_158",
+    "name": "بازوبندِ سرزمین یخی — 159",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_159",
+    "name": "بازوبندِ سرزمین یخی — 160",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_160",
+    "name": "انگشترِ سرزمین یخی — 161",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_161",
+    "name": "انگشترِ سرزمین یخی — 162",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_162",
+    "name": "انگشترِ سرزمین یخی — 163",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_163",
+    "name": "انگشترِ سرزمین یخی — 164",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_164",
+    "name": "انگشترِ سرزمین یخی — 165",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_165",
+    "name": "انگشترِ سرزمین یخی — 166",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_166",
+    "name": "انگشترِ سرزمین یخی — 167",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_167",
+    "name": "انگشترِ سرزمین یخی — 168",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_168",
+    "name": "انگشترِ سرزمین یخی — 169",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_169",
+    "name": "انگشترِ سرزمین یخی — 170",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_170",
+    "name": "انگشترِ سرزمین یخی — 171",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_171",
+    "name": "انگشترِ سرزمین یخی — 172",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_172",
+    "name": "انگشترِ سرزمین یخی — 173",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_173",
+    "name": "انگشترِ سرزمین یخی — 174",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_174",
+    "name": "انگشترِ سرزمین یخی — 175",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_175",
+    "name": "انگشترِ سرزمین یخی — 176",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_176",
+    "name": "انگشترِ سرزمین یخی — 177",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_177",
+    "name": "انگشترِ سرزمین یخی — 178",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_178",
+    "name": "انگشترِ سرزمین یخی — 179",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_179",
+    "name": "انگشترِ سرزمین یخی — 180",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_180",
+    "name": "خاتمِ سرزمین یخی — 181",
+    "slot": "حلقه ۲",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_181",
+    "name": "خاتمِ سرزمین یخی — 182",
+    "slot": "حلقه ۲",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_182",
+    "name": "خاتمِ سرزمین یخی — 183",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_183",
+    "name": "خاتمِ سرزمین یخی — 184",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_184",
+    "name": "خاتمِ سرزمین یخی — 185",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_185",
+    "name": "خاتمِ سرزمین یخی — 186",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_186",
+    "name": "خاتمِ سرزمین یخی — 187",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_187",
+    "name": "خاتمِ سرزمین یخی — 188",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_188",
+    "name": "خاتمِ سرزمین یخی — 189",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_189",
+    "name": "خاتمِ سرزمین یخی — 190",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_190",
+    "name": "خاتمِ سرزمین یخی — 191",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_191",
+    "name": "خاتمِ سرزمین یخی — 192",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_192",
+    "name": "خاتمِ سرزمین یخی — 193",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_193",
+    "name": "خاتمِ سرزمین یخی — 194",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_194",
+    "name": "خاتمِ سرزمین یخی — 195",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_195",
+    "name": "خاتمِ سرزمین یخی — 196",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_196",
+    "name": "خاتمِ سرزمین یخی — 197",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_197",
+    "name": "خاتمِ سرزمین یخی — 198",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_198",
+    "name": "خاتمِ سرزمین یخی — 199",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_199",
+    "name": "خاتمِ سرزمین یخی — 200",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_200",
+    "name": "گردن‌آویزِ سرزمین یخی — 201",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_201",
+    "name": "گردن‌آویزِ سرزمین یخی — 202",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_202",
+    "name": "گردن‌آویزِ سرزمین یخی — 203",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_203",
+    "name": "گردن‌آویزِ سرزمین یخی — 204",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_204",
+    "name": "گردن‌آویزِ سرزمین یخی — 205",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_205",
+    "name": "گردن‌آویزِ سرزمین یخی — 206",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_206",
+    "name": "گردن‌آویزِ سرزمین یخی — 207",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_207",
+    "name": "گردن‌آویزِ سرزمین یخی — 208",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_208",
+    "name": "گردن‌آویزِ سرزمین یخی — 209",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_209",
+    "name": "گردن‌آویزِ سرزمین یخی — 210",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_210",
+    "name": "گردن‌آویزِ سرزمین یخی — 211",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_211",
+    "name": "گردن‌آویزِ سرزمین یخی — 212",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_212",
+    "name": "گردن‌آویزِ سرزمین یخی — 213",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_213",
+    "name": "گردن‌آویزِ سرزمین یخی — 214",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_214",
+    "name": "گردن‌آویزِ سرزمین یخی — 215",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_215",
+    "name": "گردن‌آویزِ سرزمین یخی — 216",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_216",
+    "name": "گردن‌آویزِ سرزمین یخی — 217",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_217",
+    "name": "گردن‌آویزِ سرزمین یخی — 218",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_218",
+    "name": "گردن‌آویزِ سرزمین یخی — 219",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_219",
+    "name": "گردن‌آویزِ سرزمین یخی — 220",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_220",
+    "name": "شنلِ سرزمین یخی — 221",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_221",
+    "name": "شنلِ سرزمین یخی — 222",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_222",
+    "name": "شنلِ سرزمین یخی — 223",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_223",
+    "name": "شنلِ سرزمین یخی — 224",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_224",
+    "name": "شنلِ سرزمین یخی — 225",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_225",
+    "name": "شنلِ سرزمین یخی — 226",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_226",
+    "name": "شنلِ سرزمین یخی — 227",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_227",
+    "name": "شنلِ سرزمین یخی — 228",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_228",
+    "name": "شنلِ سرزمین یخی — 229",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_229",
+    "name": "شنلِ سرزمین یخی — 230",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_230",
+    "name": "شنلِ سرزمین یخی — 231",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_231",
+    "name": "شنلِ سرزمین یخی — 232",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_232",
+    "name": "شنلِ سرزمین یخی — 233",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_233",
+    "name": "شنلِ سرزمین یخی — 234",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_234",
+    "name": "شنلِ سرزمین یخی — 235",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_235",
+    "name": "شنلِ سرزمین یخی — 236",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_9_236",
+    "name": "شنلِ سرزمین یخی — 237",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_237",
+    "name": "شنلِ سرزمین یخی — 238",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_238",
+    "name": "شنلِ سرزمین یخی — 239",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_239",
+    "name": "شنلِ سرزمین یخی — 240",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_240",
+    "name": "نشان جنگیِ سرزمین یخی — 241",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_241",
+    "name": "نشان جنگیِ سرزمین یخی — 242",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_242",
+    "name": "نشان جنگیِ سرزمین یخی — 243",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_243",
+    "name": "نشان جنگیِ سرزمین یخی — 244",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_244",
+    "name": "نشان جنگیِ سرزمین یخی — 245",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_245",
+    "name": "نشان جنگیِ سرزمین یخی — 246",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_246",
+    "name": "نشان جنگیِ سرزمین یخی — 247",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_247",
+    "name": "نشان جنگیِ سرزمین یخی — 248",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_248",
+    "name": "نشان جنگیِ سرزمین یخی — 249",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_249",
+    "name": "نشان جنگیِ سرزمین یخی — 250",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_250",
+    "name": "نشان جنگیِ سرزمین یخی — 251",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 96,
+      "vitality": 32,
+      "hp": 192,
+      "mp": 96
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_9_251",
+    "name": "نشان جنگیِ سرزمین یخی — 252",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_252",
+    "name": "نشان جنگیِ سرزمین یخی — 253",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_253",
+    "name": "نشان جنگیِ سرزمین یخی — 254",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_254",
+    "name": "نشان جنگیِ سرزمین یخی — 255",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 103,
+      "vitality": 34,
+      "hp": 206,
+      "mp": 103
+    },
+    "region_id": "region_09_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_9_255",
+    "name": "نشان جنگیِ سرزمین یخی — 256",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_256",
+    "name": "نشان جنگیِ سرزمین یخی — 257",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 87,
+      "vitality": 29,
+      "hp": 174,
+      "mp": 87
+    },
+    "region_id": "region_09_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_9_257",
+    "name": "نشان جنگیِ سرزمین یخی — 258",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "اسطوره‌ای",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 111,
+      "vitality": 37,
+      "hp": 222,
+      "mp": 111
+    },
+    "region_id": "region_09_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_9_258",
+    "name": "نشان جنگیِ سرزمین یخی — 259",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "معمولی",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 84,
+      "vitality": 28,
+      "hp": 168,
+      "mp": 84
+    },
+    "region_id": "region_09_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_9_259",
+    "name": "نشان جنگیِ سرزمین یخی — 260",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 81,
+    "recipe_level": 1,
+    "stats": {
+      "power": 91,
+      "vitality": 30,
+      "hp": 182,
+      "mp": 91
+    },
+    "region_id": "region_09_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "سرزمین یخی؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  }
+]

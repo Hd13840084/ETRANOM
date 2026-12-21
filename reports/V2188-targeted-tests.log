@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: Stage 32 authored world placement has no building, tree-anchor, or vehicle-footprint conflicts
+ok 1 - Stage 32 authored world placement has no building, tree-anchor, or vehicle-footprint conflicts
+  ---
+  duration_ms: 4.190508
+  type: 'test'
+  ...
+# Subtest: Stage 32 rejects overlapping building footprints
+ok 2 - Stage 32 rejects overlapping building footprints
+  ---
+  duration_ms: 0.253982
+  type: 'test'
+  ...
+# Subtest: Stage 32 reports the calibrated physical scale and checks door clearance
+ok 3 - Stage 32 reports the calibrated physical scale and checks door clearance
+  ---
+  duration_ms: 2.556017
+  type: 'test'
+  ...
+# Subtest: The world map icon, tab route, and exact local player marker are wired into the game
+ok 4 - The world map icon, tab route, and exact local player marker are wired into the game
+  ---
+  duration_ms: 1.668772
+  type: 'test'
+  ...
+# Subtest: Stage 32 road widths are physically calibrated and the street layout passes its own audit
+ok 5 - Stage 32 road widths are physically calibrated and the street layout passes its own audit
+  ---
+  duration_ms: 0.340613
+  type: 'test'
+  ...
+# Subtest: Stage 32 reused environment and vehicle sprite assets all exist in the full package
+ok 6 - Stage 32 reused environment and vehicle sprite assets all exist in the full package
+  ---
+  duration_ms: 0.665141
+  type: 'test'
+  ...
+# Subtest: safe-world circulation has all settlement connectors, all ten gate tracks and full landmark coverage
+ok 7 - safe-world circulation has all settlement connectors, all ten gate tracks and full landmark coverage
+  ---
+  duration_ms: 1.344524
+  type: 'test'
+  ...
+# Subtest: all ten approach paths and the northern landmark river stay within the safe-world envelope
+ok 8 - all ten approach paths and the northern landmark river stay within the safe-world envelope
+  ---
+  duration_ms: 0.489968
+  type: 'test'
+  ...
+# Subtest: renderers are camera-safe and keep new northern bridge separate from the physical bridge registry
+ok 9 - renderers are camera-safe and keep new northern bridge separate from the physical bridge registry
+  ---
+  duration_ms: 3.252365
+  type: 'test'
+  ...
+# Subtest: the new pass is active exactly in the safe-world render stack and does not create danger-zone content
+ok 10 - the new pass is active exactly in the safe-world render stack and does not create danger-zone content
+  ---
+  duration_ms: 8.262516
+  type: 'test'
+  ...
+# Subtest: phase 4 decorates 27 distinct safe-zone buildings with multiple authored details
+ok 11 - phase 4 decorates 27 distinct safe-zone buildings with multiple authored details
+  ---
+  duration_ms: 0.837531
+  type: 'test'
+  ...
+# Subtest: every detail uses an existing asset and valid bounded sprite size
+ok 12 - every detail uses an existing asset and valid bounded sprite size
+  ---
+  duration_ms: 1.197242
+  type: 'test'
+  ...
+# Subtest: game and index wire the visual-only detail layer into back and foreground passes
+ok 13 - game and index wire the visual-only detail layer into back and foreground passes
+  ---
+  duration_ms: 6.552493
+  type: 'test'
+  ...
+# Subtest: phase 5 plaza registry preserves the canonical city center and four approaches
+ok 14 - phase 5 plaza registry preserves the canonical city center and four approaches
+  ---
+  duration_ms: 1.071713
+  type: 'test'
+  ...
+# Subtest: authored fountain sprite exists and has useful transparent artwork
+ok 15 - authored fountain sprite exists and has useful transparent artwork
+  ---
+  duration_ms: 0.401024
+  type: 'test'
+  ...
+# Subtest: renderer skips distant camera windows without touching canvas
+ok 16 - renderer skips distant camera windows without touching canvas
+  ---
+  duration_ms: 0.201243
+  type: 'test'
+  ...
+# Subtest: renderer handles asynchronous loading then draws the authored fountain sprite
+ok 17 - renderer handles asynchronous loading then draws the authored fountain sprite
+  ---
+  duration_ms: 0.248354
+  type: 'test'
+  ...
+# Subtest: game renders authored plaza and disables legacy procedural duplicate
+ok 18 - game renders authored plaza and disables legacy procedural duplicate
+  ---
+  duration_ms: 7.097193
+  type: 'test'
+  ...
+# Subtest: plaza integration is decorative and does not alter world dimensions or movement contracts
+ok 19 - plaza integration is decorative and does not alter world dimensions or movement contracts
+  ---
+  duration_ms: 4.988038
+  type: 'test'
+  ...
+# Subtest: V2188 city entrance composition is complete and visual-only
+ok 20 - V2188 city entrance composition is complete and visual-only
+  ---
+  duration_ms: 0.656989
+  type: 'test'
+  ...
+# Subtest: main entrance remains aligned with canonical north wall opening
+ok 21 - main entrance remains aligned with canonical north wall opening
+  ---
+  duration_ms: 0.656608
+  type: 'test'
+  ...
+# Subtest: all entrance art references resolve to existing ETRANOM assets
+ok 22 - all entrance art references resolve to existing ETRANOM assets
+  ---
+  duration_ms: 0.273201
+  type: 'test'
+  ...
+# Subtest: game renderer wires both entrance passes and updates cache-busted build
+ok 23 - game renderer wires both entrance passes and updates cache-busted build
+  ---
+  duration_ms: 6.295116
+  type: 'test'
+  ...
+# Subtest: phase 6 does not alter world movement, collision, or canonical perimeter gate data
+ok 24 - phase 6 does not alter world movement, collision, or canonical perimeter gate data
+  ---
+  duration_ms: 5.791477
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 408.59606

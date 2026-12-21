@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { applyNpcPlacementsV2191, auditNpcPlacementsV2191 } from '../../systems/safe-zone/npc-placement-v2191.js';
+const ids=['captain_arden','guard_mira','elder_sena','merchant_ren','alchemist_liora','smith_bram','innkeeper_ella','guildmaster_toren','healer_nara','priest_amon','grain_miller_omid','grain_baker_tala','grain_headman_varo','grain_herbalist_vesa','rootwood_sawyer_daran','rootwood_carpenter_nima','rootwood_hunter_sorin','iron_miner_kaveh','iron_smelter_roha','iron_stonecutter_boran'];
+const residents=ids.map(id=>({id,x:0,y:0}));
+test('all 20 named safe-world residents receive authored positions',()=>{const a=applyNpcPlacementsV2191(residents);assert.equal(a.ok,true);assert.equal(a.placed,20);assert.ok(residents.every(n=>n.placementVersion===2191));});
+test('named residents have no ground-anchor overlaps',()=>{applyNpcPlacementsV2191(residents);const a=auditNpcPlacementsV2191(residents);assert.deepEqual(a.overlaps,[]);});
+test('missing resident IDs are reported instead of silently ignored',()=>{const a=auditNpcPlacementsV2191(residents.slice(1));assert.equal(a.ok,false);assert.ok(a.missing.includes('captain_arden'));});
+test('guard pair is deliberately separated for readable labels',()=>{applyNpcPlacementsV2191(residents);const a=residents.find(n=>n.id==='captain_arden'),b=residents.find(n=>n.id==='guard_mira');assert.equal(Math.hypot(a.x-b.x,a.y-b.y),130);});
+test('build entry loads phase 8 placement before world audits',()=>{const game=fs.readFileSync(new URL('../../game.js',import.meta.url),'utf8');assert.match(game,/applyNpcPlacementsV2191\(safeNPCs\)/);assert.match(game,/2201-phase17-terrain-road-integration-repair/);assert.match(game,/sprite-conversion-v2118.js\?v=2191/);});

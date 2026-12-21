@@ -1,0 +1,68 @@
+{
+  "version": "2200",
+  "stage": 56,
+  "phase": 16,
+  "name": "phases-01-16-comprehensive-audit-and-repair",
+  "buildId": "2200-phase16-comprehensive-audit-repair",
+  "base": "V2199-STAGE55-PHASE16-MOBILE-RUNTIME-OPTIMIZATION",
+  "videoReview": {
+    "reference": {
+      "width": 1080,
+      "height": 2400,
+      "durationSeconds": 28.502433,
+      "decodedFrames": 1639,
+      "visualSamples": 29
+    },
+    "etranom": {
+      "width": 1080,
+      "height": 2400,
+      "durationSeconds": 51.453844,
+      "decodedFrames": 1090,
+      "visualSamples": 52
+    },
+    "decodeExitCode": 0,
+    "timestampWarnings": "non-monotonic DTS warnings observed; no fatal decode error"
+  },
+  "changes": [
+    "added a consolidated runtime audit for safe-world phases 1 through 16",
+    "rejected null and empty-string Supabase Presence coordinates to prevent false world-origin avatars",
+    "defaulted mobile devices without hardware hints to balanced 45 FPS profile",
+    "refreshed stale historical integration assertions to the actual active source build and world registry counts",
+    "preserved authored safe-world geometry, player coordinates, collision, combat, save and online gameplay contracts"
+  ],
+  "audits": {
+    "phasesCovered": 16,
+    "phaseSpecificTestsPassed": 130,
+    "phaseSpecificTestsFailed": 0,
+    "legacyFullSuite": {
+      "total": 1243,
+      "passed": 1054,
+      "failed": 189,
+      "note": "Failures remain in broad historical tests across unrelated combat, classes, economy, save and legacy integration areas; not counted as phase 1-16 passes."
+    }
+  },
+  "staticChecks": {
+    "javascriptFilesSyntaxChecked": 588,
+    "syntaxFailures": 0,
+    "gameLocalModuleReferences": 92,
+    "indexLocalModuleReferences": 5,
+    "missingLocalModules": 0
+  },
+  "browserMobileQA": "not confirmed; Chromium headless screenshot attempt timed out in previous runs; no real Android device or live Supabase multi-account test claimed",
+  "worldScope": {
+    "safeSettlements": 4,
+    "buildings": 27,
+    "interSettlementRoadLinks": 3,
+    "perimeterGates": 10,
+    "currentDangerRegionOneSubzones": 6,
+    "dangerRegionsTarget": 10,
+    "subzonesPerDangerRegion": 6,
+    "totalDangerSubzonesTarget": 60,
+    "activePathNodes": 32,
+    "activePathEdges": 22,
+    "activeTrees": 27,
+    "activeUnderstory": 31,
+    "indoorResidents": 43,
+    "interactionTargets": 69
+  }
+}

@@ -1,0 +1,316 @@
+{
+ "epicQuests": [
+  {
+   "id": "epic_quest_assassin_1",
+   "specId": "assassin_1",
+   "nameFa": "کوئست حماسی Ø³Ø§ÛÙâØ±Ù",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_assassin_2",
+   "specId": "assassin_2",
+   "nameFa": "کوئست حماسی Ø²ÙØ±ÙØ´Ø§Ù",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_assassin_3",
+   "specId": "assassin_3",
+   "nameFa": "کوئست حماسی Ø±ÙØµÙØ¯Ù ØªÛØº",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_assassin_4",
+   "specId": "assassin_4",
+   "nameFa": "کوئست حماسی Ø´Ú©Ø§Ø±ÚÛ Ø´Ø¨",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_gunner_1",
+   "specId": "gunner_1",
+   "nameFa": "کوئست حماسی ØªÛØ±Ø§ÙØ¯Ø§Ø² Ø¯ÙØ±Ø¨Ø±Ø¯",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_gunner_2",
+   "specId": "gunner_2",
+   "nameFa": "کوئست حماسی ÙÙÙØ¯Ø³ Ø¨Ø§Ø±ÙØª",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_gunner_3",
+   "specId": "gunner_3",
+   "nameFa": "کوئست حماسی Ø¢ØªØ´âØ¨Ø§Ø±",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_gunner_4",
+   "specId": "gunner_4",
+   "nameFa": "کوئست حماسی Ø´Ú©Ø§Ø±ÚÛ ÙØªØ­Ø±Ú©",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_monk_1",
+   "specId": "monk_1",
+   "nameFa": "کوئست حماسی ÙØ´Øª Ø¢ÙÙÛÙ",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_monk_2",
+   "specId": "monk_2",
+   "nameFa": "کوئست حماسی Ø±Ø§Ù Ø³Ø§ÙÚ©",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_monk_3",
+   "specId": "monk_3",
+   "nameFa": "کوئست حماسی Ø±ÙØµ Ø¨Ø§Ø¯",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_monk_4",
+   "specId": "monk_4",
+   "nameFa": "کوئست حماسی ÙÚ¯ÙØ¨Ø§Ù Ø¢Ø±Ø§ÙØ´",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_paladin_1",
+   "specId": "paladin_1",
+   "nameFa": "کوئست حماسی Ø³ÙÚ¯ÙØ¯ Ø³Ù¾ÛØ¯Ù",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_paladin_2",
+   "specId": "paladin_2",
+   "nameFa": "کوئست حماسی Ø³Ù¾Ø± Ø¹ÙØ¯",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_paladin_3",
+   "specId": "paladin_3",
+   "nameFa": "کوئست حماسی Ø¯Ø§ÙØ± Ø¢ØªØ´",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_paladin_4",
+   "specId": "paladin_4",
+   "nameFa": "کوئست حماسی Ù¾Ø§Ø³Ø¯Ø§Ø± Ø³Ù¾ÛØ¯ÙâØ¯Ù",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_priest_1",
+   "specId": "priest_1",
+   "nameFa": "کوئست حماسی Ø´ÙØ§Ø¨Ø®Ø´",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_priest_2",
+   "specId": "priest_2",
+   "nameFa": "کوئست حماسی Ø³Ø±ÙØ¯Ø®ÙØ§Ù",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_priest_3",
+   "specId": "priest_3",
+   "nameFa": "کوئست حماسی Ø§Ø¹ØªØ±Ø§ÙâÚ¯ÛØ±",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_priest_4",
+   "specId": "priest_4",
+   "nameFa": "کوئست حماسی Ø­Ø§ÙØ¸ Ø¢Ø³ØªØ§Ù",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ranger_1",
+   "specId": "ranger_1",
+   "nameFa": "کوئست حماسی Ø±Ø¯ÛØ§Ø¨ Ø¬ÙÚ¯Ù",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ranger_2",
+   "specId": "ranger_2",
+   "nameFa": "کوئست حماسی Ø´Ø§ÙÛÙâØ¨Ø§Ù",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ranger_3",
+   "specId": "ranger_3",
+   "nameFa": "کوئست حماسی ÙÚ¯ÙØ¨Ø§Ù Ú¯Ø°Ø±Ú¯Ø§Ù",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ranger_4",
+   "specId": "ranger_4",
+   "nameFa": "کوئست حماسی Ø´Ú©Ø§Ø±ÚÛ ÙÛÙÙØ§",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_shaman_1",
+   "specId": "shaman_1",
+   "nameFa": "کوئست حماسی Ù¾ÚÙØ§Ú©âØ®ÙØ§Ù",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_shaman_2",
+   "specId": "shaman_2",
+   "nameFa": "کوئست حماسی Ù¾Ø§Ø³Ø¯Ø§Ø± ØªÙØªÙ",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_shaman_3",
+   "specId": "shaman_3",
+   "nameFa": "کوئست حماسی Ø¢Ø°Ø±Ø´ÙÙ",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_shaman_4",
+   "specId": "shaman_4",
+   "nameFa": "کوئست حماسی Ø´ÙÙ ÚØ±ÙØ§",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_summoner_1",
+   "specId": "summoner_1",
+   "nameFa": "کوئست حماسی Ù¾ÛÙØ§ÙâÙÙÛØ³",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_summoner_2",
+   "specId": "summoner_2",
+   "nameFa": "کوئست حماسی Ø¬Ø§ÙÙØ±Ù¾ÛÙÙØ¯",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_summoner_3",
+   "specId": "summoner_3",
+   "nameFa": "کوئست حماسی Ø´Ú©Ø§ÙâÚ¯Ø´Ø§",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_summoner_4",
+   "specId": "summoner_4",
+   "nameFa": "کوئست حماسی ÙØ±ÙØ§ÙØ±ÙØ§Û Ø§Ø±ÙØ§Ø­",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_warrior_1",
+   "specId": "warrior_1",
+   "nameFa": "کوئست حماسی شمشیرزاهد",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_warrior_2",
+   "specId": "warrior_2",
+   "nameFa": "کوئست حماسی دژ پولادین",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_warrior_3",
+   "specId": "warrior_3",
+   "nameFa": "کوئست حماسی جنگجوی آشوب",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_warrior_4",
+   "specId": "warrior_4",
+   "nameFa": "کوئست حماسی منادی آخرالزمان",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_wizard_1",
+   "specId": "wizard_1",
+   "nameFa": "کوئست حماسی جادوگر اسرار",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_wizard_2",
+   "specId": "wizard_2",
+   "nameFa": "کوئست حماسی عنصرگرا",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_wizard_3",
+   "specId": "wizard_3",
+   "nameFa": "کوئست حماسی وارلاک",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_wizard_4",
+   "specId": "wizard_4",
+   "nameFa": "کوئست حماسی نکرومنسر",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ash_warden_1",
+   "specId": "ash_warden_1",
+   "nameFa": "کوئست حماسی داس‌دار خاکستر",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ash_warden_2",
+   "specId": "ash_warden_2",
+   "nameFa": "کوئست حماسی نگهبان دروازه",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ash_warden_3",
+   "specId": "ash_warden_3",
+   "nameFa": "کوئست حماسی شعله‌بان ارغوانی",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ash_warden_4",
+   "specId": "ash_warden_4",
+   "nameFa": "کوئست حماسی وارث ویرانه",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_dragon_heir_1",
+   "specId": "dragon_heir_1",
+   "nameFa": "کوئست حماسی شوالیه آتش",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_dragon_heir_2",
+   "specId": "dragon_heir_2",
+   "nameFa": "کوئست حماسی بال‌دار اژدها",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_dragon_heir_3",
+   "specId": "dragon_heir_3",
+   "nameFa": "کوئست حماسی قلب گدازه",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_dragon_heir_4",
+   "specId": "dragon_heir_4",
+   "nameFa": "کوئست حماسی فرمانروای آسمان",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ruin_prophet_1",
+   "specId": "ruin_prophet_1",
+   "nameFa": "کوئست حماسی راوی ریشه",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ruin_prophet_2",
+   "specId": "ruin_prophet_2",
+   "nameFa": "کوئست حماسی چشم ویرانه",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ruin_prophet_3",
+   "specId": "ruin_prophet_3",
+   "nameFa": "کوئست حماسی سرودخوان خاکستر",
+   "rewardFa": "سلاح حماسی تخصص"
+  },
+  {
+   "id": "epic_quest_ruin_prophet_4",
+   "specId": "ruin_prophet_4",
+   "nameFa": "کوئست حماسی مُهر واپسین",
+   "rewardFa": "سلاح حماسی تخصص"
+  }
+ ]
+}

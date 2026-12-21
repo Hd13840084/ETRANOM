@@ -1,0 +1,32 @@
+{
+  "build": "2196-phase13-unified-art-direction-cleanup",
+  "stage": 52,
+  "phase": 13,
+  "title": "Unified Art Direction and Visual Cleanup",
+  "base": "ETRANOM V2195 Stage 51 full project ZIP",
+  "scope": "safe-world visual presentation and all 27 safe-zone interiors",
+  "changes": [
+    "single canonical authored sprite per indoor resident",
+    "removed duplicate vector resident rendering",
+    "removed redundant generic interior ornament overlays",
+    "four-corner furnishing candidates filtered against resident workstations",
+    "unified Ash-Gothic palette and final responsive interior style layer",
+    "subtle outdoor canvas color grade",
+    "runtime art-direction audit for 27 safe-world buildings"
+  ],
+  "preserved": [
+    "world coordinates and map geometry",
+    "collision and navigation",
+    "NPC identity, canonical home assignments and dialogue/service logic",
+    "save state and progression",
+    "combat, party, guild, chat, marketplace, PvP and online presence"
+  ],
+  "safe_world_buildings": 27,
+  "named_indoor_residents": 20,
+  "ambient_indoor_workers": 23,
+  "total_indoor_residents": 43,
+  "tests_passed": 17,
+  "tests_failed": 0,
+  "browser_mobile_live_qa": "not confirmed; Chromium headless timed out",
+  "danger_world_plan": "10 regions x 6 subzones = 60 subzones"
+}

@@ -1,0 +1,5202 @@
+[
+  {
+    "id": "item_recipe_3_0",
+    "name": "تفنگِ بیابان — 001",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_1",
+    "name": "تفنگِ بیابان — 002",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_2",
+    "name": "تفنگِ بیابان — 003",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_3",
+    "name": "تفنگِ بیابان — 004",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_4",
+    "name": "تفنگِ بیابان — 005",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_5",
+    "name": "تفنگِ بیابان — 006",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_6",
+    "name": "تفنگِ بیابان — 007",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_7",
+    "name": "تفنگِ بیابان — 008",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_8",
+    "name": "تفنگِ بیابان — 009",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_9",
+    "name": "تفنگِ بیابان — 010",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_10",
+    "name": "تفنگِ بیابان — 011",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_11",
+    "name": "تفنگِ بیابان — 012",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_12",
+    "name": "تفنگِ بیابان — 013",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_13",
+    "name": "تفنگِ بیابان — 014",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_14",
+    "name": "تفنگِ بیابان — 015",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_15",
+    "name": "تفنگِ بیابان — 016",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_16",
+    "name": "تفنگِ بیابان — 017",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_17",
+    "name": "تفنگِ بیابان — 018",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_18",
+    "name": "تفنگِ بیابان — 019",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_19",
+    "name": "تفنگِ بیابان — 020",
+    "slot": "سلاح اصلی",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تفنگ",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_20",
+    "name": "تپانچهِ بیابان — 021",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_21",
+    "name": "تپانچهِ بیابان — 022",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_22",
+    "name": "تپانچهِ بیابان — 023",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_23",
+    "name": "تپانچهِ بیابان — 024",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_24",
+    "name": "تپانچهِ بیابان — 025",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_25",
+    "name": "تپانچهِ بیابان — 026",
+    "slot": "سلاح دوم",
+    "class_name": "تفنگدار",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "تپانچه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_26",
+    "name": "چوب‌دستی کوتاهِ بیابان — 027",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_27",
+    "name": "چوب‌دستی کوتاهِ بیابان — 028",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_28",
+    "name": "چوب‌دستی کوتاهِ بیابان — 029",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_29",
+    "name": "چوب‌دستی کوتاهِ بیابان — 030",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_30",
+    "name": "چوب‌دستی کوتاهِ بیابان — 031",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_31",
+    "name": "چوب‌دستی کوتاهِ بیابان — 032",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_32",
+    "name": "چوب‌دستی کوتاهِ بیابان — 033",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_33",
+    "name": "چوب‌دستی کوتاهِ بیابان — 034",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_34",
+    "name": "چوب‌دستی کوتاهِ بیابان — 035",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_35",
+    "name": "چوب‌دستی کوتاهِ بیابان — 036",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_36",
+    "name": "چوب‌دستی کوتاهِ بیابان — 037",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_37",
+    "name": "چوب‌دستی کوتاهِ بیابان — 038",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_38",
+    "name": "چوب‌دستی کوتاهِ بیابان — 039",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_39",
+    "name": "چوب‌دستی کوتاهِ بیابان — 040",
+    "slot": "سلاح دوم",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "چوب‌دستی کوتاه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_40",
+    "name": "زره سینهِ بیابان — 041",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_41",
+    "name": "زره سینهِ بیابان — 042",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_42",
+    "name": "زره سینهِ بیابان — 043",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_43",
+    "name": "زره سینهِ بیابان — 044",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_44",
+    "name": "زره سینهِ بیابان — 045",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_45",
+    "name": "زره سینهِ بیابان — 046",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_46",
+    "name": "زره سینهِ بیابان — 047",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_47",
+    "name": "زره سینهِ بیابان — 048",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_48",
+    "name": "زره سینهِ بیابان — 049",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_49",
+    "name": "زره سینهِ بیابان — 050",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_50",
+    "name": "زره سینهِ بیابان — 051",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_51",
+    "name": "زره سینهِ بیابان — 052",
+    "slot": "زره",
+    "class_name": "راهب",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_52",
+    "name": "زره سینهِ بیابان — 053",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_53",
+    "name": "زره سینهِ بیابان — 054",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_54",
+    "name": "زره سینهِ بیابان — 055",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_55",
+    "name": "زره سینهِ بیابان — 056",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_56",
+    "name": "زره سینهِ بیابان — 057",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_57",
+    "name": "زره سینهِ بیابان — 058",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_58",
+    "name": "زره سینهِ بیابان — 059",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_59",
+    "name": "زره سینهِ بیابان — 060",
+    "slot": "زره",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "زره سینه",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_60",
+    "name": "کلاه‌خودِ بیابان — 061",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_61",
+    "name": "کلاه‌خودِ بیابان — 062",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_62",
+    "name": "کلاه‌خودِ بیابان — 063",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_63",
+    "name": "کلاه‌خودِ بیابان — 064",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_64",
+    "name": "کلاه‌خودِ بیابان — 065",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_65",
+    "name": "کلاه‌خودِ بیابان — 066",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_66",
+    "name": "کلاه‌خودِ بیابان — 067",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_67",
+    "name": "کلاه‌خودِ بیابان — 068",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_68",
+    "name": "کلاه‌خودِ بیابان — 069",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_69",
+    "name": "کلاه‌خودِ بیابان — 070",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_70",
+    "name": "کلاه‌خودِ بیابان — 071",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_71",
+    "name": "کلاه‌خودِ بیابان — 072",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_72",
+    "name": "کلاه‌خودِ بیابان — 073",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_73",
+    "name": "کلاه‌خودِ بیابان — 074",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_74",
+    "name": "کلاه‌خودِ بیابان — 075",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_75",
+    "name": "کلاه‌خودِ بیابان — 076",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_76",
+    "name": "کلاه‌خودِ بیابان — 077",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_77",
+    "name": "کلاه‌خودِ بیابان — 078",
+    "slot": "کلاه",
+    "class_name": "جنگجو",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_78",
+    "name": "کلاه‌خودِ بیابان — 079",
+    "slot": "کلاه",
+    "class_name": "جادوگر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_79",
+    "name": "کلاه‌خودِ بیابان — 080",
+    "slot": "کلاه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "کلاه‌خود",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_80",
+    "name": "پوتینِ بیابان — 081",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_81",
+    "name": "پوتینِ بیابان — 082",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_82",
+    "name": "پوتینِ بیابان — 083",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_83",
+    "name": "پوتینِ بیابان — 084",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_84",
+    "name": "پوتینِ بیابان — 085",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_85",
+    "name": "پوتینِ بیابان — 086",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_86",
+    "name": "پوتینِ بیابان — 087",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_87",
+    "name": "پوتینِ بیابان — 088",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_88",
+    "name": "پوتینِ بیابان — 089",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_89",
+    "name": "پوتینِ بیابان — 090",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_90",
+    "name": "پوتینِ بیابان — 091",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_91",
+    "name": "پوتینِ بیابان — 092",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_92",
+    "name": "پوتینِ بیابان — 093",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_93",
+    "name": "پوتینِ بیابان — 094",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_94",
+    "name": "پوتینِ بیابان — 095",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_95",
+    "name": "پوتینِ بیابان — 096",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_96",
+    "name": "پوتینِ بیابان — 097",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_97",
+    "name": "پوتینِ بیابان — 098",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_98",
+    "name": "پوتینِ بیابان — 099",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_99",
+    "name": "پوتینِ بیابان — 100",
+    "slot": "چکمه",
+    "class_name": "جادوگر",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "پوتین",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_100",
+    "name": "دستکشِ بیابان — 101",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_101",
+    "name": "دستکشِ بیابان — 102",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_102",
+    "name": "دستکشِ بیابان — 103",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_103",
+    "name": "دستکشِ بیابان — 104",
+    "slot": "دستکش",
+    "class_name": "جادوگر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_104",
+    "name": "دستکشِ بیابان — 105",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_105",
+    "name": "دستکشِ بیابان — 106",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_106",
+    "name": "دستکشِ بیابان — 107",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_107",
+    "name": "دستکشِ بیابان — 108",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_108",
+    "name": "دستکشِ بیابان — 109",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_109",
+    "name": "دستکشِ بیابان — 110",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_110",
+    "name": "دستکشِ بیابان — 111",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_111",
+    "name": "دستکشِ بیابان — 112",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_112",
+    "name": "دستکشِ بیابان — 113",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_113",
+    "name": "دستکشِ بیابان — 114",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_114",
+    "name": "دستکشِ بیابان — 115",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_115",
+    "name": "دستکشِ بیابان — 116",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_116",
+    "name": "دستکشِ بیابان — 117",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_117",
+    "name": "دستکشِ بیابان — 118",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_118",
+    "name": "دستکشِ بیابان — 119",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_119",
+    "name": "دستکشِ بیابان — 120",
+    "slot": "دستکش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "دستکش",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_120",
+    "name": "ساق‌بندِ بیابان — 121",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_121",
+    "name": "ساق‌بندِ بیابان — 122",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_122",
+    "name": "ساق‌بندِ بیابان — 123",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_123",
+    "name": "ساق‌بندِ بیابان — 124",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_124",
+    "name": "ساق‌بندِ بیابان — 125",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_125",
+    "name": "ساق‌بندِ بیابان — 126",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_126",
+    "name": "ساق‌بندِ بیابان — 127",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_127",
+    "name": "ساق‌بندِ بیابان — 128",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_128",
+    "name": "ساق‌بندِ بیابان — 129",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_129",
+    "name": "ساق‌بندِ بیابان — 130",
+    "slot": "ساق‌پوش",
+    "class_name": "رنجر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_130",
+    "name": "ساق‌بندِ بیابان — 131",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_131",
+    "name": "ساق‌بندِ بیابان — 132",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_132",
+    "name": "ساق‌بندِ بیابان — 133",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_133",
+    "name": "ساق‌بندِ بیابان — 134",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_134",
+    "name": "ساق‌بندِ بیابان — 135",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_135",
+    "name": "ساق‌بندِ بیابان — 136",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_136",
+    "name": "ساق‌بندِ بیابان — 137",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_137",
+    "name": "ساق‌بندِ بیابان — 138",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_138",
+    "name": "ساق‌بندِ بیابان — 139",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_139",
+    "name": "ساق‌بندِ بیابان — 140",
+    "slot": "ساق‌پوش",
+    "class_name": "آدمکش",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "ساق‌بند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_140",
+    "name": "بازوبندِ بیابان — 141",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_141",
+    "name": "بازوبندِ بیابان — 142",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_142",
+    "name": "بازوبندِ بیابان — 143",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_143",
+    "name": "بازوبندِ بیابان — 144",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_144",
+    "name": "بازوبندِ بیابان — 145",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_145",
+    "name": "بازوبندِ بیابان — 146",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_146",
+    "name": "بازوبندِ بیابان — 147",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_147",
+    "name": "بازوبندِ بیابان — 148",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_148",
+    "name": "بازوبندِ بیابان — 149",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_149",
+    "name": "بازوبندِ بیابان — 150",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_150",
+    "name": "بازوبندِ بیابان — 151",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_151",
+    "name": "بازوبندِ بیابان — 152",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_152",
+    "name": "بازوبندِ بیابان — 153",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_153",
+    "name": "بازوبندِ بیابان — 154",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_154",
+    "name": "بازوبندِ بیابان — 155",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_155",
+    "name": "بازوبندِ بیابان — 156",
+    "slot": "بازوبند",
+    "class_name": "آدمکش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_156",
+    "name": "بازوبندِ بیابان — 157",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_157",
+    "name": "بازوبندِ بیابان — 158",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_158",
+    "name": "بازوبندِ بیابان — 159",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_159",
+    "name": "بازوبندِ بیابان — 160",
+    "slot": "بازوبند",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "بازوبند",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_160",
+    "name": "انگشترِ بیابان — 161",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_161",
+    "name": "انگشترِ بیابان — 162",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_162",
+    "name": "انگشترِ بیابان — 163",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_163",
+    "name": "انگشترِ بیابان — 164",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_164",
+    "name": "انگشترِ بیابان — 165",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_165",
+    "name": "انگشترِ بیابان — 166",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_166",
+    "name": "انگشترِ بیابان — 167",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_167",
+    "name": "انگشترِ بیابان — 168",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_168",
+    "name": "انگشترِ بیابان — 169",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_169",
+    "name": "انگشترِ بیابان — 170",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_170",
+    "name": "انگشترِ بیابان — 171",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_171",
+    "name": "انگشترِ بیابان — 172",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_172",
+    "name": "انگشترِ بیابان — 173",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_173",
+    "name": "انگشترِ بیابان — 174",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_174",
+    "name": "انگشترِ بیابان — 175",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_175",
+    "name": "انگشترِ بیابان — 176",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_176",
+    "name": "انگشترِ بیابان — 177",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_177",
+    "name": "انگشترِ بیابان — 178",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_178",
+    "name": "انگشترِ بیابان — 179",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_179",
+    "name": "انگشترِ بیابان — 180",
+    "slot": "حلقه ۱",
+    "class_name": "کشیش",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "انگشتر",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_180",
+    "name": "خاتمِ بیابان — 181",
+    "slot": "حلقه ۲",
+    "class_name": "کشیش",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_181",
+    "name": "خاتمِ بیابان — 182",
+    "slot": "حلقه ۲",
+    "class_name": "کشیش",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_182",
+    "name": "خاتمِ بیابان — 183",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_183",
+    "name": "خاتمِ بیابان — 184",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_184",
+    "name": "خاتمِ بیابان — 185",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_185",
+    "name": "خاتمِ بیابان — 186",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_186",
+    "name": "خاتمِ بیابان — 187",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_187",
+    "name": "خاتمِ بیابان — 188",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_188",
+    "name": "خاتمِ بیابان — 189",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_189",
+    "name": "خاتمِ بیابان — 190",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_190",
+    "name": "خاتمِ بیابان — 191",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_191",
+    "name": "خاتمِ بیابان — 192",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_192",
+    "name": "خاتمِ بیابان — 193",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_193",
+    "name": "خاتمِ بیابان — 194",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_194",
+    "name": "خاتمِ بیابان — 195",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_195",
+    "name": "خاتمِ بیابان — 196",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_196",
+    "name": "خاتمِ بیابان — 197",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_197",
+    "name": "خاتمِ بیابان — 198",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_198",
+    "name": "خاتمِ بیابان — 199",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_199",
+    "name": "خاتمِ بیابان — 200",
+    "slot": "حلقه ۲",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "خاتم",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_200",
+    "name": "گردن‌آویزِ بیابان — 201",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_201",
+    "name": "گردن‌آویزِ بیابان — 202",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_202",
+    "name": "گردن‌آویزِ بیابان — 203",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_203",
+    "name": "گردن‌آویزِ بیابان — 204",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_204",
+    "name": "گردن‌آویزِ بیابان — 205",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_205",
+    "name": "گردن‌آویزِ بیابان — 206",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_206",
+    "name": "گردن‌آویزِ بیابان — 207",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_207",
+    "name": "گردن‌آویزِ بیابان — 208",
+    "slot": "گردنبند",
+    "class_name": "پالادین",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_208",
+    "name": "گردن‌آویزِ بیابان — 209",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_209",
+    "name": "گردن‌آویزِ بیابان — 210",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_210",
+    "name": "گردن‌آویزِ بیابان — 211",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_211",
+    "name": "گردن‌آویزِ بیابان — 212",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_212",
+    "name": "گردن‌آویزِ بیابان — 213",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_213",
+    "name": "گردن‌آویزِ بیابان — 214",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_214",
+    "name": "گردن‌آویزِ بیابان — 215",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_215",
+    "name": "گردن‌آویزِ بیابان — 216",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_216",
+    "name": "گردن‌آویزِ بیابان — 217",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_217",
+    "name": "گردن‌آویزِ بیابان — 218",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_218",
+    "name": "گردن‌آویزِ بیابان — 219",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_219",
+    "name": "گردن‌آویزِ بیابان — 220",
+    "slot": "گردنبند",
+    "class_name": "شمن",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "گردن‌آویز",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_220",
+    "name": "شنلِ بیابان — 221",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_221",
+    "name": "شنلِ بیابان — 222",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_222",
+    "name": "شنلِ بیابان — 223",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_223",
+    "name": "شنلِ بیابان — 224",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_224",
+    "name": "شنلِ بیابان — 225",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_225",
+    "name": "شنلِ بیابان — 226",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_226",
+    "name": "شنلِ بیابان — 227",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_227",
+    "name": "شنلِ بیابان — 228",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_228",
+    "name": "شنلِ بیابان — 229",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_229",
+    "name": "شنلِ بیابان — 230",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_230",
+    "name": "شنلِ بیابان — 231",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_231",
+    "name": "شنلِ بیابان — 232",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_232",
+    "name": "شنلِ بیابان — 233",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_233",
+    "name": "شنلِ بیابان — 234",
+    "slot": "شنل",
+    "class_name": "شمن",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_234",
+    "name": "شنلِ بیابان — 235",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_235",
+    "name": "شنلِ بیابان — 236",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_236",
+    "name": "شنلِ بیابان — 237",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_237",
+    "name": "شنلِ بیابان — 238",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_238",
+    "name": "شنلِ بیابان — 239",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_239",
+    "name": "شنلِ بیابان — 240",
+    "slot": "شنل",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "شنل",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_240",
+    "name": "نشان جنگیِ بیابان — 241",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_241",
+    "name": "نشان جنگیِ بیابان — 242",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_242",
+    "name": "نشان جنگیِ بیابان — 243",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_243",
+    "name": "نشان جنگیِ بیابان — 244",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_244",
+    "name": "نشان جنگیِ بیابان — 245",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  },
+  {
+    "id": "item_recipe_3_245",
+    "name": "نشان جنگیِ بیابان — 246",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_246",
+    "name": "نشان جنگیِ بیابان — 247",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_247",
+    "name": "نشان جنگیِ بیابان — 248",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_248",
+    "name": "نشان جنگیِ بیابان — 249",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_249",
+    "name": "نشان جنگیِ بیابان — 250",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "غیرمعمول",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 27,
+      "vitality": 9,
+      "hp": 54,
+      "mp": 27
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده غیرمعمول."
+  },
+  {
+    "id": "item_recipe_3_250",
+    "name": "نشان جنگیِ بیابان — 251",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_251",
+    "name": "نشان جنگیِ بیابان — 252",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "معمولی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 24,
+      "vitality": 8,
+      "hp": 48,
+      "mp": 24
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده معمولی."
+  },
+  {
+    "id": "item_recipe_3_252",
+    "name": "نشان جنگیِ بیابان — 253",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_253",
+    "name": "نشان جنگیِ بیابان — 254",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_254",
+    "name": "نشان جنگیِ بیابان — 255",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "حماسی",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 36,
+      "vitality": 12,
+      "hp": 72,
+      "mp": 36
+    },
+    "region_id": "region_03_zone_3",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده حماسی."
+  },
+  {
+    "id": "item_recipe_3_255",
+    "name": "نشان جنگیِ بیابان — 256",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_4",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_256",
+    "name": "نشان جنگیِ بیابان — 257",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_5",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_257",
+    "name": "نشان جنگیِ بیابان — 258",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "کمیاب",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 31,
+      "vitality": 10,
+      "hp": 62,
+      "mp": 31
+    },
+    "region_id": "region_03_zone_6",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده کمیاب."
+  },
+  {
+    "id": "item_recipe_3_258",
+    "name": "نشان جنگیِ بیابان — 259",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "افسانه‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 43,
+      "vitality": 14,
+      "hp": 86,
+      "mp": 43
+    },
+    "region_id": "region_03_zone_1",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده افسانه‌ای."
+  },
+  {
+    "id": "item_recipe_3_259",
+    "name": "نشان جنگیِ بیابان — 260",
+    "slot": "نشان",
+    "class_name": "احضارگر",
+    "rarity": "اسطوره‌ای",
+    "level": 21,
+    "recipe_level": 1,
+    "stats": {
+      "power": 51,
+      "vitality": 17,
+      "hp": 102,
+      "mp": 51
+    },
+    "region_id": "region_03_zone_2",
+    "version": 2,
+    "balance_version": 139,
+    "equipment_type_label_fa": "نشان جنگی",
+    "description_fa": "بیابان؛ ساخته‌شده از یادگارهای این سرزمین، با نقوشی کهن و اثری متناسب با رده اسطوره‌ای."
+  }
+]

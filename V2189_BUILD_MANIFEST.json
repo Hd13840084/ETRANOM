@@ -1,0 +1,21 @@
+{
+  "version": 2189,
+  "stage": 45,
+  "phase": "6B-gate-overlap-correction",
+  "base": "V2188-STAGE44-PHASE6-SAFE-WORLD-ASH-CITY-MAIN-ENTRANCE",
+  "mainGateAnchor": {"x": 1500, "y": 520},
+  "gateComposition": {"arch": 1, "wallSegments": 6, "watchtowerSprites": 0, "continuousApproach": true, "renderApproachAfterVegetation": true},
+  "removedVisualConflicts": ["overlapping-freestanding-watchtowers", "rotated-road-stamp-through-gate", "tree-prop-bleed-through-opening"],
+  "gameplayChanges": false,
+  "collisionNavigationNpcPoiOnlineChanges": false,
+  "targetedTests": {"passed": 32, "failed": 0},
+  "syntaxChecks": "passed",
+  "browserMobileQa": "not-performed",
+  "videoReview": {
+    "reference": {"decodedFrames": 1639, "durationSeconds": 28.502433, "visualSamples": 29},
+    "etranom": {"decodedFrames": 1090, "durationSeconds": 51.453844, "visualSamples": 52},
+    "decodeNotes": "Full framemd5 decode completed; non-monotonic source DTS warnings noted."
+  },
+  "remainingKnownWork": "Global foliage/prop/road/building overlap review continues in Phase 7; this release corrects the main gate only.",
+  "dangerWorldScope": "10-regions-x-6-subzones=60-subzones; safe-world-only-phase"
+}

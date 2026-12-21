@@ -1,0 +1,45 @@
+{
+  "project": "ETRANOM",
+  "version": "V2201",
+  "stage": 57,
+  "phase": 17,
+  "buildId": "2201-phase17-terrain-road-integration-repair",
+  "baseArchive": "ETRANOM-V2200-STAGE56-PHASE16-COMPREHENSIVE-AUDIT-REPAIR.zip",
+  "scope": "safe-world terrain surface, biome boundaries, road junction detail and phase 1-16 regression review",
+  "changes": [
+    "Added four authored natural frontier terrain tiles (200x132)",
+    "Added feathered frontier transition beyond four settlement biome footprints",
+    "Removed old hard-edged material texture overlay from live render stack",
+    "Added bounded safe-world-clipped biome-aware ground accents with road clearance",
+    "Precomputed 53 local road junctions and suppresses paving decals inside junction cores",
+    "Added runtime world-surface integration audit",
+    "Updated current game build and cache-buster to V2201"
+  ],
+  "preserved": [
+    "world coordinates and global tile lattice",
+    "camera and character transforms",
+    "collision and navigation",
+    "NPC placement and building placement",
+    "online presence, chat, party, guild, marketplace and PvP systems"
+  ],
+  "audit": {
+    "settlementBiomes": 4,
+    "tileAssets": 20,
+    "localRoads": 30,
+    "connectorRoads": 3,
+    "registeredFootpaths": 22,
+    "roadJunctions": 53,
+    "phase1to16AndSurfaceTestsPassed": 133,
+    "phase1to16AndSurfaceTestsFailed": 0,
+    "syntaxFilesChecked": 590,
+    "syntaxErrors": 0,
+    "fullHistoricalSuiteTests": 1249,
+    "fullHistoricalSuitePassed": 1060,
+    "fullHistoricalSuiteFailed": 189,
+    "liveAndroidBrowserSupabaseQA": "not confirmed"
+  },
+  "referenceVideos": [
+    { "file": "Screen_Recording_20261128-083550_Chrome.mp4", "width": 1080, "height": 2400, "durationSeconds": 28.502433, "frames": 1639, "fullDecode": true },
+    { "file": "Screen_Recording_20261128-235238_Chrome.mp4", "width": 1080, "height": 2400, "durationSeconds": 51.453844, "frames": 1090, "fullDecode": true }
+  ]
+}

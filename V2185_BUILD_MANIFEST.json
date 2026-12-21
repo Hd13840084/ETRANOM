@@ -1,0 +1,18 @@
+{
+  "version": "V2185",
+  "stage": 41,
+  "phase": 3,
+  "name": "Safe-world building architecture reconstruction",
+  "base": "ETRANOM V2184 Stage 40",
+  "buildId": "2185-phase3-building-architecture",
+  "scope": ["27 safe-world building sprites", "measured alpha ground-contact placement", "shared foreground/background sprite transform", "runtime architectural audit"],
+  "preserved": ["POI ids and coordinates", "collision footprints", "NPCs and interactions", "interiors", "online systems", "combat", "save data", "V2184 global safe-world tilemap"],
+  "dangerWorldRule": {"regions": 10, "zonesPerRegion": 6, "totalZones": 60, "currentlyObservedSixZonesBelongToRegion": 1},
+  "videoReview": {
+    "reference": {"durationSeconds": 28.502433, "decodedFrames": 1639, "visualSamplesAtOneSecond": 29},
+    "etranom": {"durationSeconds": 51.453844, "decodedFrames": 1090, "visualSamplesAtOneSecond": 52},
+    "fullDecode": "completed; non-monotonic DTS warnings were reported by ffmpeg for some timestamps"
+  },
+  "tests": {"focusedPassed": 25, "focusedFailed": 0, "browserRuntime": "not verified; headless Chromium attempt timed out"},
+  "mobileQA": "not performed"
+}

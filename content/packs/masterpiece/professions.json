@@ -1,0 +1,44 @@
+{
+ "professions": [
+  {
+   "id": "smith",
+   "nameFa": "آهنگری"
+  },
+  {
+   "id": "alchemy",
+   "nameFa": "کیمیاگری"
+  },
+  {
+   "id": "enchant",
+   "nameFa": "افسونگری"
+  },
+  {
+   "id": "cooking",
+   "nameFa": "آشپزی"
+  },
+  {
+   "id": "fishing",
+   "nameFa": "ماهیگیری"
+  },
+  {
+   "id": "mining",
+   "nameFa": "معدن‌کاری"
+  },
+  {
+   "id": "herbalism",
+   "nameFa": "گیاه‌شناسی"
+  },
+  {
+   "id": "tailoring",
+   "nameFa": "خیاطی"
+  },
+  {
+   "id": "jewelcraft",
+   "nameFa": "جواهرسازی"
+  },
+  {
+   "id": "engineering",
+   "nameFa": "مهندسی باروت"
+  }
+ ]
+}

@@ -1,0 +1,506 @@
+[
+  {
+    "id": "r8_z1_volcanic_land_0",
+    "name": "گدازه سرزمین آتشفشانی",
+    "region_id": "region_08_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_1_0"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z1_volcanic_land_1",
+    "name": "آتش سرزمین آتشفشانی",
+    "region_id": "region_08_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_1_1"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z1_volcanic_land_2",
+    "name": "سنگ سرزمین آتشفشانی",
+    "region_id": "region_08_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_1_2"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z1_volcanic_land_3",
+    "name": "شیطان سرزمین آتشفشانی",
+    "region_id": "region_08_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_1_3"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z1_volcanic_land_4",
+    "name": "خاکستر سرزمین آتشفشانی",
+    "region_id": "region_08_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_1_4"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z1_volcanic_land_5",
+    "name": "آهن سرزمین آتشفشانی",
+    "region_id": "region_08_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_1_5"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z1_volcanic_land_6",
+    "name": "دود سرزمین آتشفشانی",
+    "region_id": "region_08_zone_1",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_1_6"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 1؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z2_volcanic_land_0",
+    "name": "گدازه سرزمین آتشفشانی",
+    "region_id": "region_08_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_2_0"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z2_volcanic_land_1",
+    "name": "آتش سرزمین آتشفشانی",
+    "region_id": "region_08_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_2_1"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z2_volcanic_land_2",
+    "name": "سنگ سرزمین آتشفشانی",
+    "region_id": "region_08_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_2_2"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z2_volcanic_land_3",
+    "name": "شیطان سرزمین آتشفشانی",
+    "region_id": "region_08_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_2_3"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z2_volcanic_land_4",
+    "name": "خاکستر سرزمین آتشفشانی",
+    "region_id": "region_08_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_2_4"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z2_volcanic_land_5",
+    "name": "آهن سرزمین آتشفشانی",
+    "region_id": "region_08_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_2_5"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z2_volcanic_land_6",
+    "name": "دود سرزمین آتشفشانی",
+    "region_id": "region_08_zone_2",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_2_6"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 2؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z3_volcanic_land_0",
+    "name": "گدازه سرزمین آتشفشانی",
+    "region_id": "region_08_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_3_0"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z3_volcanic_land_1",
+    "name": "آتش سرزمین آتشفشانی",
+    "region_id": "region_08_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_3_1"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z3_volcanic_land_2",
+    "name": "سنگ سرزمین آتشفشانی",
+    "region_id": "region_08_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_3_2"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z3_volcanic_land_3",
+    "name": "شیطان سرزمین آتشفشانی",
+    "region_id": "region_08_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_3_3"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z3_volcanic_land_4",
+    "name": "خاکستر سرزمین آتشفشانی",
+    "region_id": "region_08_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_3_4"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z3_volcanic_land_5",
+    "name": "آهن سرزمین آتشفشانی",
+    "region_id": "region_08_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_3_5"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z3_volcanic_land_6",
+    "name": "دود سرزمین آتشفشانی",
+    "region_id": "region_08_zone_3",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_3_6"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 3؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z4_volcanic_land_0",
+    "name": "گدازه سرزمین آتشفشانی",
+    "region_id": "region_08_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_4_0"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z4_volcanic_land_1",
+    "name": "آتش سرزمین آتشفشانی",
+    "region_id": "region_08_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_4_1"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z4_volcanic_land_2",
+    "name": "سنگ سرزمین آتشفشانی",
+    "region_id": "region_08_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_4_2"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z4_volcanic_land_3",
+    "name": "شیطان سرزمین آتشفشانی",
+    "region_id": "region_08_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_4_3"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z4_volcanic_land_4",
+    "name": "خاکستر سرزمین آتشفشانی",
+    "region_id": "region_08_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_4_4"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z4_volcanic_land_5",
+    "name": "آهن سرزمین آتشفشانی",
+    "region_id": "region_08_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_4_5"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z4_volcanic_land_6",
+    "name": "دود سرزمین آتشفشانی",
+    "region_id": "region_08_zone_4",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_4_6"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 4؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z5_volcanic_land_0",
+    "name": "گدازه سرزمین آتشفشانی",
+    "region_id": "region_08_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_5_0"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z5_volcanic_land_1",
+    "name": "آتش سرزمین آتشفشانی",
+    "region_id": "region_08_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_5_1"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z5_volcanic_land_2",
+    "name": "سنگ سرزمین آتشفشانی",
+    "region_id": "region_08_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_5_2"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z5_volcanic_land_3",
+    "name": "شیطان سرزمین آتشفشانی",
+    "region_id": "region_08_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_5_3"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z5_volcanic_land_4",
+    "name": "خاکستر سرزمین آتشفشانی",
+    "region_id": "region_08_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_5_4"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z5_volcanic_land_5",
+    "name": "آهن سرزمین آتشفشانی",
+    "region_id": "region_08_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_5_5"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z5_volcanic_land_6",
+    "name": "دود سرزمین آتشفشانی",
+    "region_id": "region_08_zone_5",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_5_6"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 5؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z6_volcanic_land_0",
+    "name": "گدازه سرزمین آتشفشانی",
+    "region_id": "region_08_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_6_0"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z6_volcanic_land_1",
+    "name": "آتش سرزمین آتشفشانی",
+    "region_id": "region_08_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_6_1"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z6_volcanic_land_2",
+    "name": "سنگ سرزمین آتشفشانی",
+    "region_id": "region_08_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_6_2"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z6_volcanic_land_3",
+    "name": "شیطان سرزمین آتشفشانی",
+    "region_id": "region_08_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_6_3"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z6_volcanic_land_4",
+    "name": "خاکستر سرزمین آتشفشانی",
+    "region_id": "region_08_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_6_4"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z6_volcanic_land_5",
+    "name": "آهن سرزمین آتشفشانی",
+    "region_id": "region_08_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_6_5"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  },
+  {
+    "id": "r8_z6_volcanic_land_6",
+    "name": "دود سرزمین آتشفشانی",
+    "region_id": "region_08_zone_6",
+    "tier": 1,
+    "category": "crafting",
+    "source_ids": [
+      "r8_monster_6_6"
+    ],
+    "description_fa": "ماده اختصاصی سرزمین آتشفشانی — محدوده 6؛ فقط از منبع ثبت‌شده همین محدوده به دست می‌آید.",
+    "version": 2
+  }
+]
