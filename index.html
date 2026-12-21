@@ -1800,3 +1800,30 @@ document.getElementById('etr-rank-btn').onclick=function(){
 window.ETRANOM_V2361={potions:function(){return prog.potions||0;},guild:function(){return prog.guild||null;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:214px;transform:translateX(-50%);z-index:1005;display:none;max-width:92vw;background:rgba(18,12,32,.96);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},4500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;left:10px;top:150px;z-index:1000;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+bar.innerHTML='<button id="etr-companion-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(36,22,49,.94);color:#e9ddff;font-weight:700">🐺 همراه من</button>'
++'<button id="etr-ach-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #c9a45c;background:rgba(28,20,42,.94);color:#ffe9a8;font-weight:700">🎖 دستاوردها</button>'
++'<button id="etr-event-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #dc2645;background:rgba(44,16,24,.94);color:#ffd8de;font-weight:700">🔥 ایونت و باس جهانی</button>';
+document.body.appendChild(bar);
+document.getElementById('etr-companion-btn').onclick=function(){
+ if(!prog.companion){prog.companion='گرگ خاکستر';prog.companionLevel=1;save();show('🐺 همراه <b>گرگ خاکستر</b> به تو پیوست؛ در نبرد کمکت می‌کند.');}
+ else{prog.companionLevel=(prog.companionLevel||1)+1;save();show('🐺 '+prog.companion+' تمرین کرد؛ سطح همراه: '+prog.companionLevel);}};
+document.getElementById('etr-ach-btn').onclick=function(){
+ var w=prog.wins||0;var list=[['اولین برد',w>=1],['۳ برد',w>=3],['۱۰ برد',w>=10],['عضو انجمن',!!prog.guild],['همراه‌دار',!!prog.companion]];
+ show('🎖 <b>دستاوردها</b><br>'+list.map(function(a){return (a[1]?'✅ ':'⬜ ')+a[0];}).join('<br>'));};
+document.getElementById('etr-event-btn').onclick=function(){
+ var hour=new Date().getHours();var next=(hour<20?'امشب ساعت ۲۰':'فردا ساعت ۲۰');
+ show('🔥 <b>باس جهانی: اژدهای خاکستر</b><br>شروع ایونت: '+next+'<br>با انجمن و گروهت بیا؛ پاداش بر اساس سهم آسیب.');};
+window.ETRANOM_V2364={companion:function(){return prog.companion||null;}};
+})();
+</script>
