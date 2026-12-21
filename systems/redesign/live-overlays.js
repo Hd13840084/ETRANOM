@@ -7857,3 +7857,67 @@ function draw(t){
 requestAnimationFrame(draw);
 window.__etrMapGuide={target:target};
 })();
+
+
+/* Map ground detail: cobblestone roads, ash tufts, purple flowers, rocks.
+   Deterministic world-space scatter (pattern from top-down RPG tile detail),
+   original ETRANOM implementation. Moves with camera. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');if(!fx)return;
+var last=0;
+function hash(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+function draw(t){
+ requestAnimationFrame(draw);
+ if(t-last<33)return;last=t;
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p)return;
+ if(p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow')return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ function pt(x,y){return [cx+(x-p.x)*r.width*1.18,cy+(y-p.y)*r.height*1.18];}
+ g.save();
+ /* cobblestone cross roads in Ash City */
+ if(!p.inside){
+  for(var i=0;i<64;i++){
+   var along=i/63,off=(hash(i*3+1)-.5)*.045;
+   var q1=pt(.5+off,.08+along*.86),q2=pt(.08+along*.84,.56+off);
+   [q1,q2].forEach(function(q,j){
+    if(q[0]<-30||q[0]>r.width+30||q[1]<-30||q[1]>r.height+30)return;
+    var s=7+hash(i*7+j)*7;
+    g.fillStyle='rgba(148,140,158,.34)';
+    g.beginPath();g.ellipse(q[0],q[1],s,s*.42,hash(i+j)*.8,0,7);g.fill();
+    g.fillStyle='rgba(226,220,238,.20)';
+    g.beginPath();g.ellipse(q[0]-s*.25,q[1]-s*.14,s*.45,s*.18,0,0,7);g.fill();
+   });
+  }
+ }
+ /* scattered ground life: tufts, flowers, rocks */
+ for(var k=0;k<110;k++){
+  var wx=.04+hash(k*11+2)*.92,wy=.06+hash(k*13+5)*.88;
+  var q=pt(wx,wy);
+  if(q[0]<-24||q[0]>r.width+24||q[1]<-24||q[1]>r.height+24)continue;
+  var kind=k%4,sway=Math.sin(t/700+k*1.7)*1.6;
+  if(kind===0){ /* ash tuft */
+   g.strokeStyle='rgba(122,132,110,.85)';g.lineWidth=2;
+   for(var b=-1;b<=1;b++){g.beginPath();g.moveTo(q[0]+b*3,q[1]);g.quadraticCurveTo(q[0]+b*5+sway,q[1]-7,q[0]+b*7+sway*1.6,q[1]-12);g.stroke();}
+  }else if(kind===1){ /* purple flower */
+   g.strokeStyle='rgba(90,120,84,.9)';g.lineWidth=2;
+   g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[0]+sway,q[1]-9);g.stroke();
+   g.fillStyle='rgba(167,110,255,.95)';
+   for(var f=0;f<5;f++){var a=f/5*6.283;g.beginPath();g.arc(q[0]+sway+Math.cos(a)*3.4,q[1]-11+Math.sin(a)*3.4,2.6,0,7);g.fill();}
+   g.fillStyle='#ffe9a8';g.beginPath();g.arc(q[0]+sway,q[1]-11,2,0,7);g.fill();
+  }else if(kind===2){ /* rock */
+   g.fillStyle='rgba(96,92,108,.92)';
+   g.beginPath();g.ellipse(q[0],q[1],8,5,hash(k)*.6,0,7);g.fill();
+   g.fillStyle='rgba(196,190,212,.35)';
+   g.beginPath();g.ellipse(q[0]-2.5,q[1]-2,4,2,0,0,7);g.fill();
+  }else{ /* ash patch */
+   g.fillStyle='rgba(70,64,82,.30)';
+   g.beginPath();g.ellipse(q[0],q[1],13,5,hash(k*3)*3,0,7);g.fill();
+  }
+ }
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrMapGround={scatter:110};
+})();
