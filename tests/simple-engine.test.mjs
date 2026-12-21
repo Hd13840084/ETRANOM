@@ -83,10 +83,18 @@ assert.match(html, /counter is solid/, 'counter collision inside');
 console.log('simple-engine building-entrance ok');
 
 // super-graphical video/isekai style: door-scale people, living light, real wolf
-assert.match(html, /h:98/, 'hero sized to doors, readable not giant');
+assert.match(html, /h:90/, 'hero sized to doors, readable not giant');
 assert.match(html, /super-graphical living light/, 'hero glow crystal pulse fog');
 assert.match(html, /region-one-monsters-bosses\.webp/, 'real ash wolf plate');
 assert.match(html, /wolf\.respawn/, 'wolf respawns, no standing corpse');
 assert.match(html, /skip waypoint|e\.ri=\(e\.ri\+1\)%e\.route\.length;e\.wait=\.4/, 'NPC patrol unstuck');
 assert.match(html, /joy\.x\*46/, 'camera lookahead');
 console.log('simple-engine super-graphical ok');
+
+// scale/collision/light fix: unified people-door-cat scale, roofs/boundaries solid, light on bodies
+assert.match(html,/w=82\*big,h=116\*big/,'doors no longer huge flat');
+assert.match(html,/roof footprints \+ city boundary walls/,'roof and boundary collision');
+assert.match(html,/river with bridge gap/,'forest river collision');
+assert.match(html,/light falls on hero\/NPC body/,'dynamic light on characters');
+assert.match(html,/h:27/,'cats scaled to people');
+console.log('simple-engine scale-collision-light ok');

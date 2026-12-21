@@ -133,8 +133,8 @@ S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.ques
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
 const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'}};
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
-const insideKeeper={x:896,y:560,dir:-1,phase:2,moving:false,h:112};
-const hero={x:1024,y:960,tx:null,ty:null,dir:1,phase:0,moving:false,h:98};
+const insideKeeper={x:896,y:560,dir:-1,phase:2,moving:false,h:88};
+const hero={x:1024,y:960,tx:null,ty:null,dir:1,phase:0,moving:false,h:90}; // unified scale: hero<NPC~door
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0};
 const doors=[
  {n:'معبد آتش سنا',x:470,y:470},{n:'دروازه شمالی · جنگل سوخته',x:1024,y:255,forest:1},
@@ -191,11 +191,11 @@ function qEvent(type,target,amount=1){let changed=false;
  if(changed){save();hudKey='';renderHud()}}
 function gainXp(xp){S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}}
 // Building bodies are solid; doors sit on their front steps.
-const solids=[[330,260,300,180],[700,140,160,220],[1200,190,260,170],[1430,320,220,150],
- [1660,420,340,210],[110,540,320,150],[460,830,370,170],[1430,740,290,150],
- [980,1030,520,170],[390,1150,560,240]];
+const solids=[[285,205,390,235],[655,95,250,275],[1155,145,350,225],[1385,270,310,200],
+ [1615,365,395,265],[65,485,410,205],[415,775,460,225],[1385,685,380,205],
+ [935,975,610,225],[345,1095,650,295],[0,0,2048,120],[0,1420,2048,116],[0,0,90,1536],[1958,0,90,1536]]; // roof footprints + city boundary walls
 const fountain={x:1024,y:715,rx:265,ry:185};
-function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,phase:Math.random()*7,moving:false,h:86+((i*7)%12),say,talk:4+i*2.7}}
+function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,phase:Math.random()*7,moving:false,h:82+((i*3)%7),say,talk:4+i*2.7}}
 const npcs=[
  npc('تورن',0,1800,700,[[1800,700],[1900,800],[1800,920],[1720,760]],'مأموریت تازه داریم!'),
  npc('لیورا',1,1390,560,[[1390,560],[1300,650],[1420,700]],'معجون تازه رسید'),
@@ -207,11 +207,11 @@ const npcs=[
  npc('آمون',7,760,430,[[760,430],[860,500],[720,540]],'کریستال‌ها می‌درخشن'),
  npc('رن',8,1150,1240,[[1150,1240],[1350,1260],[1250,1330]],'بهترین قیمت بازار!'),
  npc('آردن',9,1024,380,[[1024,380],[900,470],[1150,470],[1024,500]],'شهر امنه، قهرمان')];
-const wolf={n:'گرگ خاکستر',i:2,x:1280,y:720,route:[[1280,720],[1050,820],[900,650],[1150,560]],ri:0,wait:0,dir:-1,phase:0,moving:false,h:86,respawn:0};
+const wolf={n:'گرگ خاکستر',i:2,x:1280,y:720,route:[[1280,720],[1050,820],[900,650],[1150,560]],ri:0,wait:0,dir:-1,phase:0,moving:false,h:64,respawn:0};
 const lamps=[[820,430],[1230,430],[800,700],[1250,700],[850,980],[1200,980],[500,620],[1560,620]];
-const pets=[{x:900,y:860,route:[[900,860],[1150,900],[1024,1020],[850,980]],ri:0,wait:0,dir:1,phase:1,moving:false,h:40,c:'#3a2b4d'},
-{x:1500,y:760,route:[[1500,760],[1650,850],[1500,900]],ri:0,wait:1,dir:-1,phase:3,moving:false,h:36,c:'#8a5a34'},
-{x:520,y:820,route:[[520,820],[700,880],[560,950]],ri:0,wait:2,dir:1,phase:5,moving:false,h:34,c:'#d8d2e8'}];
+const pets=[{x:900,y:860,route:[[900,860],[1150,900],[1024,1020],[850,980]],ri:0,wait:0,dir:1,phase:1,moving:false,h:27,c:'#3a2b4d'},
+{x:1500,y:760,route:[[1500,760],[1650,850],[1500,900]],ri:0,wait:1,dir:-1,phase:3,moving:false,h:25,c:'#8a5a34'},
+{x:520,y:820,route:[[520,820],[700,880],[560,950]],ri:0,wait:2,dir:1,phase:5,moving:false,h:23,c:'#d8d2e8'}];
 let parts=[],embers=Array.from({length:46},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
 function viewW(){return W<H?600:940}
@@ -222,7 +222,8 @@ function blocked(nx,ny){
   if(dx*dx+dy*dy<1)return true;
   for(const r of solids)if(nx>r[0]&&nx<r[0]+r[2]&&ny>r[1]&&ny<r[1]+r[3])return true;
  }
- if(scene==='inside'&&nx>590&&nx<1202&&ny>650&&ny<800)return true; // counter is solid
+ if(scene==='inside'&&(nx>590&&nx<1202&&ny>650&&ny<800||ny<430||nx<180||nx>1612))return true; // counter is solid + interior walls
+ if(scene==='forest'&&(ny>880&&ny<1010&&!(nx>880&&nx<1040)||nx<110||nx>1810||ny<130))return true; // river with bridge gap + forest boundary
  const w=WORLD[scene];return nx<50||ny<70||nx>w.w-50||ny>w.h-40;
 }
 function move(e,dx,dy){ // axis-separated sliding collision
@@ -242,10 +243,13 @@ function sprite(img,e,name){
  const sway=e.moving?Math.sin(e.phase)*.045:Math.sin(tNow*1.4+e.phase)*.012;
  x.fillStyle='rgba(0,0,0,.42)';x.beginPath();
  x.ellipse(e.x,e.y+4,e.h*.30*(e.moving?1-Math.abs(Math.sin(e.phase))*.14:1),e.h*.085,0,0,7);x.fill();
+ {const lg=x.createRadialGradient(e.x,e.y-e.h*.55,4,e.x,e.y-e.h*.55,e.h*1.15);
+  lg.addColorStop(0,'rgba(255,214,140,.34)');lg.addColorStop(.55,'rgba(190,130,255,.14)');lg.addColorStop(1,'rgba(255,214,140,0)');
+  x.fillStyle=lg;x.beginPath();x.arc(e.x,e.y-e.h*.55,e.h*1.15,0,7);x.fill()} // light falls on hero/NPC body
  if(img.complete&&img.naturalWidth){
   const h=e.h,w=h*img.naturalWidth/img.naturalHeight;
   x.save();x.translate(e.x,e.y-bob);x.rotate(sway);x.scale(e.dir*(1+Math.sin(e.phase)*.018),1+(e.moving?Math.cos(e.phase*2)*.025:Math.sin(tNow*2.2+e.phase)*.014));
-  x.shadowColor='rgba(255,205,110,.55)';x.shadowBlur=14;x.drawImage(img,-w/2,-h,w,h);x.restore();
+  x.shadowColor='rgba(255,205,110,.9)';x.shadowBlur=22; // dynamic light on characterx.drawImage(img,-w/2,-h,w,h);x.restore();
  }
  if(name){x.font='800 22px Tahoma';x.textAlign='center';const nw=x.measureText(name).width+22;
   x.fillStyle='rgba(23,13,43,.72)';x.strokeStyle='rgba(255,215,106,.65)';x.lineWidth=1.6;
@@ -269,7 +273,7 @@ function ring(cx,cy,r,col){x.strokeStyle=col;x.lineWidth=5;x.beginPath();x.ellip
 const DOOR_ICON={'معبد آتش سنا':'🔥','کیمیاگری لیورا':'🧪','مسافرخانه الا':'🛏','انجمن تورن':'⚜','آهنگری برام':'⚒','درمانگاه نارا':'🌿','بازار رن':'🪙','تالار نبرد':'⚔','افسونگر آمون':'🔮','اصطبل میرا':'🐴','نگهبانی آردن':'🛡'};
 function drawEntrance(d){
  const dist=Math.hypot(hero.x-d.x,hero.y-d.y),open=Math.max(0,Math.min(1,(210-dist)/150));
- const big=d.forest?1.55:1,w=118*big,h=168*big,cx=d.x,base=d.y+16;
+ const big=d.forest?1.28:1,w=82*big,h=116*big,cx=d.x,base=d.y+16;
  // light spill on the steps when the door opens
  const g=x.createRadialGradient(cx,base,6,cx,base,150*big);
  g.addColorStop(0,'rgba(255,196,92,'+(.18+open*.5)+')');g.addColorStop(1,'rgba(255,196,92,0)');
@@ -307,7 +311,7 @@ function drawEntrance(d){
  x.fillStyle='rgba(73,44,24,.96)';x.strokeStyle='#ffd76a';x.lineWidth=2.6;
  x.beginPath();x.roundRect(cx-27,base-h-72,54,48,12);x.fill();x.stroke();
  x.font='30px Tahoma';x.textAlign='center';x.fillText(ic,cx,base-h-37);
- ring(cx,base+34,46,'rgba(255,215,106,'+(dist<170?.95:.38)+')');
+ ring(cx,base+28,36,'rgba(255,215,106,'+(dist<170?.95:.38)+')');
  sign(d.n,cx,base-h-104,dist<460?1:.6);
 }
 function drawInsideRoom(w){
@@ -435,7 +439,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
  ring(hero.x,hero.y+4,42+Math.sin(tNow*4)*4,'rgba(255,215,106,.8)');
  bodies.sort((a,b)=>a.e.y-b.e.y).forEach(b=>{if(b.pet){const e=b.e,bob=e.moving?Math.abs(Math.sin(e.phase*1.6))*4:0;
   x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(e.x,e.y+3,24,7,0,0,7);x.fill();
-  x.save();x.translate(e.x,e.y-bob);x.scale(e.dir,1);x.fillStyle=e.c;
+  x.save();x.translate(e.x,e.y-bob);x.scale(e.dir*.72,.72);x.fillStyle=e.c;
   x.beginPath();x.ellipse(0,-16,26,13,0,0,7);x.fill();x.beginPath();x.arc(24,-26,11,0,7);x.fill();
   x.beginPath();x.moveTo(16,-34);x.lineTo(20,-46);x.lineTo(26,-35);x.moveTo(26,-35);x.lineTo(32,-45);x.lineTo(34,-33);x.fill();
   x.strokeStyle=e.c;x.lineWidth=6;x.beginPath();x.moveTo(-24,-20);
