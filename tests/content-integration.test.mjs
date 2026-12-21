@@ -19,4 +19,7 @@ assert.ok(live.includes('content-complete/summary.json'),'summary wired into exi
 assert.ok(live.includes('content-complete/npcs-quests.json'),'next quest wired into existing bag sheet');
 assert.ok(live.includes('etr-next-quest'),'next quest element present');
 for(let r=1;r<=10;r++)assert.equal(quests.filter(q=>q.region===r).length,12,'quests region '+r);
+assert.ok(live.includes('content-complete/monsters-all-regions.json'),'next monster wired into existing bag sheet');
+assert.ok(live.includes('etr-next-monster'),'next monster element present');
+for(let r=1;r<=10;r++)assert.equal(monsters.filter(m=>m.region===r).length,36,'monsters region '+r);
 console.log('content-integration ok',summary);
