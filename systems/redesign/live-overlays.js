@@ -6286,6 +6286,9 @@ function drawCity(t,playerEnt){
   ctx.beginPath();ctx.ellipse(WW/2,WH*.55,820,505,0,0,7);ctx.stroke();
  })();
  if(!ok(A.districts))groundDetail(t,false);
+ /* Isometric diamond paving over the whole partitioned city plate:
+    2:1 tiles give the ground real iso depth under buildings/avatar. */
+ isoTiles();
  var ents=[];
  function ent(y,fn){ents.push({y:y,fn:fn});}
  (ok(A.districts)?[]:[[.38,.60],[.62,.60],[.44,.68],[.56,.68]]).forEach(function(q){ent(wy(q[1]),function(){
@@ -6332,6 +6335,12 @@ function drawCity(t,playerEnt){
  [[.34,.55,'دروازه بخش خدمات و حرفه‌ها'],[.66,.55,'دروازه بخش تجاری'],
   [.50,.78,'دروازه بخش مسکونی آرام']].forEach(function(g){
   ent(wy(g[1]),function(){building(A.gate,wx(g[0]),wy(g[1]),980,g[2]);});});
+ /* Partitioned city made real: stone district walls with road gaps,
+    corner towers and avenue lamps, all Y-sorted with buildings, NPCs
+    and the avatar (walk behind a wall/tower, emerge in front of it).
+    Sections are entered only by walking the avenue gaps. */
+ districtWalls(ents);
+ districtHouses(ents);
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
  /* Overhead layer: animated ash-purple/gold banner strings across the
