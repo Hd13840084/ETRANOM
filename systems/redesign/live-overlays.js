@@ -7383,31 +7383,103 @@ function tree(x,y,s,t){shadow(x,y,34*s);
 function lamp(x,y,t){ctx.strokeStyle='#2a2138';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-175);ctx.stroke();
  var g=ctx.createRadialGradient(x,y-195,6,x,y-195,155);g.addColorStop(0,'rgba(255,190,90,.85)');g.addColorStop(1,'rgba(255,190,90,0)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-195,155,0,7);ctx.fill();ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x,y-195,20,0,7);ctx.fill();}
-function building(im,x,y,w,labelText){var h=w*.78;shadow(x,y,w*.46);
- /* Real generated exterior art clipped to an isometric hexagon footprint
-    (pointed roofline/base like a 2:1 iso tile): no painted facade, no card frame. */
- if(ok(im)){ctx.save();ctx.beginPath();
-  ctx.moveTo(x,y-h);ctx.lineTo(x+w/2,y-h*.78);ctx.lineTo(x+w/2,y-h*.20);
-  ctx.lineTo(x,y);ctx.lineTo(x-w/2,y-h*.20);ctx.lineTo(x-w/2,y-h*.78);ctx.closePath();ctx.clip();
-  var ir=im.naturalWidth/im.naturalHeight,dr=w/h,dw,dh;
-  if(ir>dr){dh=h;dw=h*ir;}else{dw=w;dh=w/ir;}
-  try{ctx.filter='brightness(1.22) saturate(1.10)';}catch(e){}
-  ctx.drawImage(im,x-dw/2,y-h-(dh-h)/2,dw,dh);ctx.restore();
-  /* soft iso ground diamond under the building */
-  ctx.strokeStyle='rgba(212,175,55,.35)';ctx.lineWidth=Math.max(3,w*.006);ctx.beginPath();
-  ctx.moveTo(x-w/2,y-h*.20);ctx.lineTo(x,y);ctx.lineTo(x+w/2,y-h*.20);ctx.stroke();}
- else{ /* art still loading: full isometric house, never an empty shadow */
-  ctx.fillStyle='#5b4a63';ctx.beginPath();ctx.moveTo(x-w/2,y-h*.20);ctx.lineTo(x,y);
-  ctx.lineTo(x,y-h*.58);ctx.lineTo(x-w/2,y-h*.78);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#463a52';ctx.beginPath();ctx.moveTo(x+w/2,y-h*.20);ctx.lineTo(x,y);
-  ctx.lineTo(x,y-h*.58);ctx.lineTo(x+w/2,y-h*.78);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#2e2440';ctx.beginPath();ctx.moveTo(x,y-h);ctx.lineTo(x+w/2,y-h*.78);
-  ctx.lineTo(x,y-h*.58);ctx.lineTo(x-w/2,y-h*.78);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='rgba(212,175,55,.85)';ctx.lineWidth=Math.max(4,w*.008);ctx.stroke();
-  ctx.fillStyle='#ffd98a';ctx.fillRect(x-w*.06,y-h*.42,w*.12,h*.26);
-  ctx.fillStyle='rgba(255,217,138,.9)';
-  [[-.30,-.52],[.22,-.52],[-.16,-.34],[.30,-.34]].forEach(function(q){ctx.fillRect(x+q[0]*w,y+q[1]*h,w*.09,h*.11);});}
- if(labelText)label(labelText,x,y+72,'#ffe9a8',Math.max(34,w*.04));}
+function building(im,x,y,w,labelText){
+ /* TRUE isometric building (2:1 dimetric RPG pattern, original ETRANOM):
+    diamond footprint, two extruded shaded walls, hip roof with lit/shaded
+    slopes, chimney, glowing windows, door on the front corner. Generated
+    exterior art is sheared onto the wall faces as texture, never a flat
+    photo card. Foot corner = (x,y); Y-sort by caller. */
+ var hw=w/2,d=w*.27,wh=w*.50,rh=w*.36;
+ var F=[x,y],L=[x-hw,y-d],R=[x+hw,y-d],B=[x,y-2*d];
+ var Ft=[x,y-wh],Lt=[x-hw,y-d-wh],Rt=[x+hw,y-d-wh],Bt=[x,y-2*d-wh];
+ var A=[x,y-d-wh-rh];
+ var seed=0;for(var si=0;si<(labelText||'').length;si++)seed+=labelText.charCodeAt(si);
+ var roofs=[['#5b2a4a','#3d1c38','#6d3560'],['#2e3a5c','#1f2942','#3d4c78'],
+  ['#5c3a22','#402818','#75502e'],['#274a3d','#1a352b','#356653'],
+  ['#4a2a5c','#331c42','#5f3a78']][seed%5];
+ shadow(x,y,w*.52);
+ function poly(pts,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+  for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(16,10,26,.75)';ctx.lineWidth=Math.max(4,w*.007);ctx.stroke();}
+ /* ground footprint diamond */
+ poly([B,R,F,L],'rgba(30,22,44,.55)');
+ /* walls: left lit, right shaded */
+ poly([L,F,Ft,Lt],'#7a6472');
+ poly([F,R,Rt,Ft],'#55455c');
+ /* exterior art sheared onto both wall faces as texture */
+ if(ok(im)){
+  [[L,F,'rgba(255,230,200,.10)'],[F,R,'rgba(20,12,34,.28)']].forEach(function(face){
+   var p0=face[0],p1=face[1];
+   ctx.save();ctx.beginPath();
+   ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);
+   ctx.lineTo(p1[0],p1[1]-wh);ctx.lineTo(p0[0],p0[1]-wh);ctx.closePath();ctx.clip();
+   ctx.globalAlpha=.62;
+   ctx.transform(p1[0]-p0[0],p1[1]-p0[1],0,-wh,p0[0],p0[1]);
+   try{ctx.filter='brightness(1.25) saturate(1.12)';}catch(e){}
+   ctx.drawImage(im,0,0,1,1);
+   try{ctx.filter='none';}catch(e){}
+   ctx.restore();
+   ctx.save();ctx.beginPath();
+   ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);
+   ctx.lineTo(p1[0],p1[1]-wh);ctx.lineTo(p0[0],p0[1]-wh);ctx.closePath();ctx.clip();
+   ctx.fillStyle=face[2];ctx.fillRect(Math.min(p0[0],p1[0])-4,Math.min(p0[1],p1[1])-wh-4,w+8,wh+8);
+   ctx.restore();});
+ }
+ /* stone courses on walls */
+ ctx.strokeStyle='rgba(20,14,32,.35)';ctx.lineWidth=Math.max(3,w*.005);
+ [.28,.52,.76].forEach(function(f){
+  ctx.beginPath();ctx.moveTo(L[0],L[1]-wh*f);ctx.lineTo(F[0],F[1]-wh*f);ctx.lineTo(R[0],R[1]-wh*f);ctx.stroke();});
+ /* corner post + eave beam */
+ ctx.strokeStyle='#2a1c34';ctx.lineWidth=Math.max(8,w*.016);ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(F[0],F[1]);ctx.lineTo(Ft[0],Ft[1]);ctx.stroke();
+ ctx.strokeStyle='#d4af37';ctx.lineWidth=Math.max(4,w*.008);
+ ctx.beginPath();ctx.moveTo(Lt[0],Lt[1]);ctx.lineTo(Ft[0],Ft[1]);ctx.lineTo(Rt[0],Rt[1]);ctx.stroke();
+ /* hip roof: back slopes dark, front slopes lit/shaded */
+ poly([Lt,Bt,A],roofs[1]);
+ poly([Bt,Rt,A],roofs[1]);
+ poly([Lt,Ft,A],roofs[2]);
+ poly([Ft,Rt,A],roofs[0]);
+ /* roof tile lines front slopes */
+ ctx.strokeStyle='rgba(255,235,200,.22)';ctx.lineWidth=Math.max(3,w*.005);
+ [.34,.58,.82].forEach(function(f){
+  ctx.beginPath();
+  ctx.moveTo(Lt[0]+(A[0]-Lt[0])*f,Lt[1]+(A[1]-Lt[1])*f);
+  ctx.lineTo(Ft[0]+(A[0]-Ft[0])*f,Ft[1]+(A[1]-Ft[1])*f);
+  ctx.lineTo(Rt[0]+(A[0]-Rt[0])*f,Rt[1]+(A[1]-Rt[1])*f);ctx.stroke();});
+ ctx.strokeStyle='rgba(255,233,168,.8)';ctx.lineWidth=Math.max(4,w*.008);
+ ctx.beginPath();ctx.moveTo(Ft[0],Ft[1]);ctx.lineTo(A[0],A[1]);ctx.stroke();
+ /* chimney with ash smoke */
+ var chx=x+hw*.34,chy=y-d-wh-rh*.42;
+ ctx.fillStyle='#4b3a52';ctx.fillRect(chx-w*.045,chy-w*.20,w*.09,w*.22);
+ ctx.fillStyle='#6d5f7d';ctx.fillRect(chx-w*.06,chy-w*.24,w*.12,w*.05);
+ ctx.fillStyle='rgba(220,210,235,.35)';
+ for(var sm=0;sm<3;sm++){ctx.beginPath();
+  ctx.ellipse(chx+sm*w*.035,chy-w*(.32+sm*.13),w*(.05+sm*.02),w*(.032+sm*.012),0,0,7);ctx.fill();}
+ /* glowing windows as wall parallelograms */
+ function win(face,u,v){
+  var p0=face[0],p1=face[1];
+  var cx=p0[0]+(p1[0]-p0[0])*u,cy=p0[1]+(p1[1]-p0[1])*u-wh*v;
+  var dx=(p1[0]-p0[0])*.085,dy=(p1[1]-p0[1])*.085,hh=wh*.20;
+  ctx.fillStyle='#ffd98a';ctx.beginPath();
+  ctx.moveTo(cx-dx,cy-dy);ctx.lineTo(cx+dx,cy+dy);
+  ctx.lineTo(cx+dx,cy+dy-hh);ctx.lineTo(cx-dx,cy-dy-hh);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#2a1c34';ctx.lineWidth=Math.max(3,w*.006);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx,cy-hh);ctx.stroke();}
+ win([L,F],.30,.42);win([L,F],.68,.42);win([F,R],.34,.42);win([F,R],.72,.42);
+ win([L,F],.50,.80);win([F,R],.54,.80);
+ /* door on right face near front corner + step diamond + lantern */
+ (function(){
+  var u=.16,cx=F[0]+(R[0]-F[0])*u,cy=F[1]+(R[1]-F[1])*u;
+  var dx=(R[0]-F[0])*.11,dy=(R[1]-F[1])*.11,hh=wh*.58;
+  ctx.fillStyle='#2e1f16';ctx.beginPath();
+  ctx.moveTo(cx-dx,cy-dy);ctx.lineTo(cx+dx,cy+dy);
+  ctx.lineTo(cx+dx,cy+dy-hh);ctx.lineTo(cx-dx,cy-dy-hh);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#d4af37';ctx.lineWidth=Math.max(4,w*.008);ctx.stroke();
+  ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(cx+dx*.45,cy+dy*.45-hh*.48,Math.max(5,w*.012),0,7);ctx.fill();
+  poly([[cx,cy+dy+w*.05],[cx+w*.20,cy+w*.02],[cx,cy-w*.06],[cx-w*.20,cy+w*.02]],'rgba(112,96,118,.85)');
+ })();
+ if(labelText)label(labelText,x,y+w*.11,'#ffe9a8',Math.max(36,w*.042));
+}
 function spriteRim(im){if(im._rim)return im._rim;var cv=document.createElement('canvas');
  cv.width=im.naturalWidth;cv.height=im.naturalHeight;var g=cv.getContext('2d');
  g.drawImage(im,0,0);g.globalCompositeOperation='source-in';
@@ -7596,6 +7668,79 @@ function isoTiles(){
    ctx.beginPath();ctx.moveTo(x+off,y);ctx.lineTo(x+off+tw/2,y+th/2);
    ctx.lineTo(x+off,y+th);ctx.lineTo(x+off-tw/2,y+th/2);ctx.closePath();ctx.stroke();}}
 }
+
+/* TRUE ISOMETRIC TILE MAP (2:1 dimetric RPG pattern, original ETRANOM):
+   the world is a grid of filled diamond tiles, not one flat overview photo
+   stretched over the world. Each tile's material comes from its place:
+   roads, plaza, district ground, grass, river, burnt ash. Tiles have a
+   lit top, stone joints and a shaded south edge, so the ground itself
+   has volume under buildings/NPC/avatar. View-culled for mobile. */
+function isoGround(kind,t){
+ var tw=460,th=230,b=viewBounds();
+ ctx.fillStyle=kind==='region'?'#1e2a22':'#241d33';
+ ctx.fillRect(b.x0-500,b.y0-500,(b.x1-b.x0)+1000,(b.y1-b.y0)+1000);
+ var row0=Math.max(0,Math.floor(b.y0/th)-1),row1=Math.min(Math.ceil(WH/th),Math.ceil(b.y1/th)+1);
+ for(var row=row0;row<=row1;row++){
+  var cy=row*th,off=(row%2)?tw/2:0;
+  var col0=Math.max(-1,Math.floor((b.x0-off)/tw)-1),col1=Math.min(Math.ceil(WW/tw)+1,Math.ceil((b.x1-off)/tw)+1);
+  for(var col=col0;col<=col1;col++){
+   var cx=col*tw+off;
+   if(cx<-tw||cx>WW+tw)continue;
+   var fx=cx/WW,fy=cy/WH,h=hash(row*131+col*17+((kind==='region')?7000:0));
+   var base,edge='rgba(12,8,22,.55)';
+   if(kind==='region'){
+    var zone=Math.min(5,Math.max(0,Math.floor(fx*6)));
+    base=[['#33473a','#2c4034'],['#3d3a4a','#342f42'],['#4a4038','#40362e'],
+     ['#33506a','#2b445c'],['#4f4a34','#443f2c'],['#45304a','#3a283f']][zone][(row+col)%2?1:0];
+    var riverX=WW*3.5/6+(fy-.5)*380;
+    if(Math.abs(cx-riverX)<300)base=(row+col)%2?'#2c4a78':'#35608f';
+    else if(Math.abs(fy-.55)<.045)base=(row+col)%2?'#6b5a4a':'#75634f'; /* east road */
+    else if(h>.86)base='#241c1a'; /* burnt patch */
+   }else if(kind==='grainfield'||kind==='rootwood'||kind==='ironhollow'){
+    base=kind==='grainfield'?((row+col)%2?'#4a4a30':'#545236')
+      :kind==='rootwood'?((row+col)%2?'#2c4234':'#33503c')
+      :((row+col)%2?'#3d3748':'#463f52');
+    if(Math.abs(fy-.55)<.05||Math.abs(fx-.5)<.04)base=(row+col)%2?'#6b5a52':'#756258';
+   }else{ /* Ash City */
+    var plaza=Math.hypot((cx-WW/2)/1050,(cy-WH*.55)/680);
+    if(plaza<.42)base=(row+col)%2?'#2c4a78':'#35608f'; /* fountain water ring */
+    else if(plaza<1)base=(row+col)%2?'#6d5a72':'#7a6580'; /* plaza stone */
+    else if(Math.abs(fx-.5)<.038||Math.abs(fy-.55)<.048)base=(row+col)%2?'#655668':'#716075'; /* avenues */
+    else{
+     var di=0;for(var k=0;k<DISTRICTS.length;k++){var dd=DISTRICTS[k];
+      if(fx>=dd[1]&&fx<dd[3]&&fy>=dd[2]&&fy<dd[4])di=k;}
+     base=[['#4a3f5c','#524664'],['#55483e','#5f5144'],['#3e4658','#465064'],
+      ['#503e4e','#594656'],['#3c4c40','#445648'],['#4c4c5a','#555564']][di][(row+col)%2?1:0];
+     if(h>.90)base='#33473a'; /* grass tuft tile */
+    }
+   }
+   /* shaded south edge (tile thickness) */
+   ctx.fillStyle=edge;ctx.beginPath();
+   ctx.moveTo(cx-tw/2,cy);ctx.lineTo(cx,cy+th/2);ctx.lineTo(cx+tw/2,cy);
+   ctx.lineTo(cx+tw/2,cy+16);ctx.lineTo(cx,cy+th/2+16);ctx.lineTo(cx-tw/2,cy+16);
+   ctx.closePath();ctx.fill();
+   /* lit diamond top */
+   ctx.fillStyle=base;ctx.beginPath();
+   ctx.moveTo(cx,cy-th/2);ctx.lineTo(cx+tw/2,cy);ctx.lineTo(cx,cy+th/2);
+   ctx.lineTo(cx-tw/2,cy);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='rgba(255,235,200,.13)';ctx.lineWidth=3;ctx.stroke();
+   /* inner stone joints */
+   ctx.strokeStyle='rgba(16,10,26,.28)';ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(cx,cy-th/2);ctx.lineTo(cx,cy+th/2);
+   ctx.moveTo(cx-tw/2,cy);ctx.lineTo(cx+tw/2,cy);ctx.stroke();
+   /* deterministic detail: pebbles / cracks / crystal / grass */
+   if(h>.62){ctx.fillStyle='rgba(255,240,210,.16)';
+    ctx.beginPath();ctx.ellipse(cx+(h-.8)*420,cy+(h-.75)*160,34,13,0,0,7);ctx.fill();}
+   if(h>.93){ctx.fillStyle='rgba(192,132,252,.9)';ctx.beginPath();
+    var kx=cx+90,ky=cy+26;
+    ctx.moveTo(kx,ky-44);ctx.lineTo(kx+18,ky);ctx.lineTo(kx,ky+30);ctx.lineTo(kx-18,ky);
+    ctx.closePath();ctx.fill();}
+   if(kind!=='city'&&h<.16){ctx.strokeStyle='rgba(120,190,120,.75)';ctx.lineWidth=6;
+    for(var gb=-1;gb<2;gb++){ctx.beginPath();
+     ctx.moveTo(cx+gb*26,cy+30);ctx.lineTo(cx+gb*40,cy-34-h*90);ctx.stroke();}}
+  }
+ }
+}
 function drawDistricts(){
  DISTRICTS.forEach(function(d){
   var x=d[1]*WW,y=d[2]*WH,w=(d[3]-d[1])*WW,h=(d[4]-d[2])*WH;
@@ -7660,20 +7805,19 @@ function districtWalls(ents){
 function districtHouses(ents){
  /* real photo houses/streets filling every district, Y-sorted, view-culled */
  var spots=[];
- for(var i=0;i<72;i++){
+ for(var i=0;i<40;i++){
   var fx=.04+hash(i+2100)*.92,fy=.08+hash(i+2200)*.88;
   if(Math.abs(fx-.5)<.075||Math.abs(fy-.55)<.065)continue; /* keep roads clear */
   if(Math.hypot(fx-.5,fy-.55)<.17)continue; /* keep plaza clear */
   spots.push([fx,fy,i]);
  }
- if(ok(A.districts))spots=[]; /* plate already carries real-size houses in every district */
  spots.forEach(function(q){
   var x=q[0]*WW,y=q[1]*WH;if(!inView(x,y))return;
   var im=q[1]>.74?A.houses:(q[0]>.62?A.street:A.houses);
-  var w=560+hash(q[2]+2300)*300;
+  var w=640+hash(q[2]+2300)*260;
   ents.push({y:y,fn:function(){building(im,x,y,w,'');}});
  });
- for(var j=0;j<(ok(A.districts)?0:110);j++){
+ for(var j=0;j<110;j++){
   var tx2=hash(j+2400)*WW,ty2=hash(j+2500)*WH;
   if(Math.abs(tx2-WW/2)<360||Math.abs(ty2-WH*.55)<330)continue;
   if(!inView(tx2,ty2))continue;
@@ -7701,10 +7845,7 @@ function drawSettlement(name,t,playerEnt){
    b:[[.20,.40,'معدن کاوه'],[.80,.40,'ذوب روها'],[.20,.72,'گاری‌سازی'],[.80,.72,'تالار معدنچیان'],[.50,.30,'سنگ‌تراشی بوران']],
    n:[['کاوه','monk_3',.24,.48],['روها','shaman_3',.76,.48],['بوران','paladin_4',.54,.40]]}
  }[name]||{fa:name,tint:'#2e2a3a',q:[],b:[],n:[]};
- ctx.fillStyle=meta.tint;ctx.fillRect(0,0,WW,WH);
- var plate=A[name];
- if(ok(plate)){try{ctx.filter='brightness(1.30) saturate(1.14) contrast(1.04)';}catch(e){}
-  ctx.drawImage(plate,0,0,WW,WH);try{ctx.filter='none';}catch(e){}}
+ isoGround(name,t); /* true isometric tiles for the settlement quarters */
  /* Partitioned settlement quarters at real scale: three named districts
     across the big world, each with its own ground tint, gold dashed
     border, 2:1 isometric diamond paving and a name plate. Buildings
@@ -7745,7 +7886,7 @@ function drawSettlement(name,t,playerEnt){
   if(!n[4])n.push(img('./assets/redesign/sprites/'+n[1]+'.webp'));
   var ph=(t/2600+i*.41)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*420,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*46;
-  ent(ny,function(){person(n[4],nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,318,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){person(n[4],nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,380,n[0],'#fff',0,ph>=1);});});
  ent(wy(.92),function(){var x=wx(.50),y=wy(.92),r=140+Math.sin(t/380)*18;
   ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;
   ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
@@ -7756,31 +7897,11 @@ function drawSettlement(name,t,playerEnt){
 }
 function drawCity(t,playerEnt){
  /* painted ash-city ground first: map is never a black void while art loads */
- if(ok(A.districts)||ok(A.ground)){ctx.fillStyle='#2e2a3a';ctx.fillRect(0,0,WW,WH);} /* else transparent: CSS main map visible */
- var mainMapArt=ok(A.mainMap)?A.mainMap:(ok(A.districts)?A.districts:null);
- var mainMapReady=!!mainMapArt;
- if(mainMapReady){
-  /* MAIN MAP: ONE coherent detailed isometric Ash City map across the
-     whole world (fountain plaza centre, north gate, market, smithy,
-     residential and guild quarters in their real places) - no 3x3
-     collage of separate scenes, no seams, no painted duplicates over
-     it. Camera is pulled back (see draw) so the phone actually sees
-     the main map around the avatar. */
-  try{ctx.filter='brightness(1.30) saturate(1.18) contrast(1.06)';}catch(e){}
-  ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
-  var _ir=mainMapArt.naturalWidth/mainMapArt.naturalHeight,_wr=WW/WH,_dw,_dh;if(_ir>_wr){_dh=WH;_dw=WH*_ir;}else{_dw=WW;_dh=WW/_ir;}ctx.drawImage(mainMapArt,(WW-_dw)/2,(WH-_dh)/2,_dw,_dh);
-  try{ctx.filter='none';}catch(e){}
- }else if(ok(A.ground)){try{ctx.filter='brightness(1.42) saturate(1.18) contrast(1.05)';}catch(e){}
-  for(var tyi=0;tyi<3;tyi++)for(var txi=0;txi<4;txi++){var twd=WW/4,thd=WH/3;
-   if(!inView(txi*twd+twd/2,tyi*thd+thd/2))continue;
-   ctx.save();ctx.translate(txi*twd+twd/2,tyi*thd+thd/2);
-   ctx.scale(txi%2?-1:1,tyi%2?-1:1);
-   ctx.drawImage(A.ground,-twd/2,-thd/2,twd,thd);ctx.restore();}
-  try{ctx.filter='none';}catch(e){}}
- ctx.fillStyle='rgba(255,220,170,.06)';ctx.fillRect(0,0,WW,WH);
+ isoGround('city',t); /* true isometric tile map, never a flat photo plate */
+ var mainMapReady=false; /* plate retired: iso tiles + iso buildings are the main map */
  /* stone roads: north-south + east-west + plaza (fallback; plate has its own) */
  var fx=WW/2,fy=WH*.55;
- if(!mainMapReady&&!ok(A.districts)){
+ if(false){
  ctx.fillStyle='rgba(96,82,86,.88)';
  ctx.fillRect(WW/2-265,0,530,WH);ctx.fillRect(0,WH*.55-220,WW,440);
  ctx.beginPath();ctx.ellipse(WW/2,WH*.55,880,575,0,0,7);ctx.fill();
@@ -7794,12 +7915,12 @@ function drawCity(t,playerEnt){
  ctx.strokeStyle='rgba(190,225,255,.85)';ctx.lineWidth=11;
  for(var w=0;w<3;w++){ctx.beginPath();ctx.ellipse(fx,fy-24,100+w*92+Math.sin(t/420+w)*15,54+w*50,0,0,7);ctx.stroke();}
  ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(fx,fy-176+Math.sin(t/500)*12,50,0,7);ctx.fill();
- }else{ctx.fillStyle='rgba(255,220,170,.05)';ctx.fillRect(0,0,WW,WH);}
+ }
  /* Raised isometric avenues over the plate: 2:1 diamond paving with a
     lit top edge and shaded side edge, so roads read as built stone
     streets at real scale (not flat paint), north gate to settlements
     and market to guild. View-culled diamonds keep mobile light. */
- if(!mainMapReady)(function(){
+ if(true)(function(){
   function avenue(x0,y0,x1,y1,half){
    var dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,px=-uy,py=ux;
    ctx.fillStyle='rgba(38,30,52,.55)';
@@ -7832,42 +7953,51 @@ function drawCity(t,playerEnt){
   ctx.strokeStyle='rgba(255,235,200,.18)';ctx.lineWidth=4;
   ctx.beginPath();ctx.ellipse(WW/2,WH*.55,820,505,0,0,7);ctx.stroke();
  })();
- if(!mainMapReady&&!ok(A.districts))groundDetail(t,false);
+ groundDetail(t,false);
  /* Isometric diamond paving over the whole partitioned city plate:
     2:1 tiles give the ground real iso depth under buildings/avatar. */
- if(!mainMapReady)isoTiles();
+ /* iso tile tops already drawn by isoGround */
  var ents=[];
  function ent(y,fn){ents.push({y:y,fn:fn});}
- (mainMapReady||ok(A.districts)?[]:[[.38,.60],[.62,.60],[.44,.68],[.56,.68]]).forEach(function(q){ent(wy(q[1]),function(){
+ ent(WH*.55,function(){var x=WW/2,y=WH*.55;shadow(x,y,430);
+  ctx.fillStyle='#3d3558';ctx.beginPath();ctx.ellipse(x,y,460,270,0,0,7);ctx.fill();
+  ctx.fillStyle='#5f7fb8';ctx.beginPath();ctx.ellipse(x,y-30,392,214,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(190,225,255,.9)';ctx.lineWidth=12;
+  for(var w2=0;w2<3;w2++){ctx.beginPath();ctx.ellipse(x,y-30,120+w2*105+Math.sin(t/420+w2)*16,64+w2*56,0,0,7);ctx.stroke();}
+  ctx.fillStyle='#4b3a52';ctx.fillRect(x-42,y-330,84,300);
+  ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(x,y-390+Math.sin(t/500)*14,62,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(x-20,y-412+Math.sin(t/500)*14,17,0,7);ctx.fill();
+  label('⛲ فواره مرکزی',x,y+330,'#dff3ff',44);});
+ ([[.38,.60],[.62,.60],[.44,.68],[.56,.68]]).forEach(function(q){ent(wy(q[1]),function(){
   var x=wx(q[0]),y=wy(q[1]);shadow(x,y,205);
   ctx.fillStyle='#4a3a2c';ctx.fillRect(x-198,y-68,396,46);ctx.fillRect(x-198,y-145,396,38);
   ctx.fillStyle='#2a2138';ctx.fillRect(x-168,y-23,34,68);ctx.fillRect(x+134,y-23,34,68);});});
- (ok(A.districts)?[]:[[.34,.66],[.66,.66],[.40,.50],[.60,.50]]).forEach(function(q){ent(wy(q[1]),function(){
+ ([[.34,.66],[.66,.66],[.40,.50],[.60,.50]]).forEach(function(q){ent(wy(q[1]),function(){
   var x=wx(q[0]),y=wy(q[1]);shadow(x,y,220);
   ctx.fillStyle='#3c2d24';ctx.beginPath();ctx.ellipse(x,y,236,92,0,0,7);ctx.fill();
   ctx.strokeStyle='#8d7048';ctx.lineWidth=11;ctx.stroke();
   for(var f=0;f<14;f++){var fx2=x-183+(f*141)%366,fy2=y-38+(f*88)%76;
    ctx.strokeStyle='#5f9e6a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(fx2,fy2+27);ctx.lineTo(fx2,fy2-15);ctx.stroke();
    ctx.fillStyle=f%3?'#c084fc':'#ffd98a';ctx.beginPath();ctx.arc(fx2,fy2-27,15,0,7);ctx.fill();}});});
- (mainMapReady?[]:[[A.gate,.50,.34,1250,'دروازه شمالی ← جنگل سوخته'],[A.inn,.18,.40,1150,'مسافرخانه الا'],
+ ([[A.gate,.50,.34,1250,'دروازه شمالی ← جنگل سوخته'],[A.inn,.18,.40,1150,'مسافرخانه الا'],
   [A.smith,.82,.40,1150,'آهنگری برام'],[A.alchemy,.15,.62,1080,'کیمیاگری لیورا'],
   [A.street,.85,.62,1150,'خیابان ساختمان‌ها · انجمن و بازار'],[A.houses,.50,.86,1400,'محله مسکونی · جنوب: آبادی‌ها']
  ]).forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
  /* All 11 Ash City buildings at real size vs the avatar (not one street
     block): guild, clinic, enchanter, shrine, stable, guard, market, PvP. */
- (mainMapReady?[]:[[A.street,.92,.50,980,'تالار انجمن تورن'],[A.inn,.60,.76,980,'درمانگاه نارا'],
+ ([[A.street,.92,.50,980,'تالار انجمن تورن'],[A.inn,.60,.76,980,'درمانگاه نارا'],
   [A.alchemy,.30,.60,940,'افسونگر آمون'],[A.gate,.70,.60,940,'معبد آتش سنا'],
   [A.houses,.12,.86,980,'اصطبل میرا'],[A.gate,.38,.28,900,'نگهبانی آردن'],
   [A.street,.86,.86,980,'بازار بازیکن رن'],[A.gate,.62,.28,900,'تالار PvP']
  ]).forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
- (mainMapReady||ok(A.districts)?[]:[[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
+ ([[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
   [.26,.36],[.74,.36],[.12,.82],[.88,.82]]).forEach(function(p){ent(wy(p[1]),function(){tree(wx(p[0]),wy(p[1]),4.2,t);});});
  /* video declutter: no signpost labels competing with door/building labels */
  /* NPCs patrol a short beat around their post: walk, pause, turn back. */
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*460,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*52;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){person(n[4],nx,ny-bob,640,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){person(n[4],nx,ny-bob,400,n[0],'#fff',0,ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
  [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.62,'🚪 انجمن و بازار'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
   ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+150,r=86+Math.sin(t/380)*12;
@@ -7879,27 +8009,24 @@ function drawCity(t,playerEnt){
     avatar (~3.2x avatar height), Y-sorted so the player walks behind
     the arch entering a section and in front of it leaving. No travel
     button: sections are entered only by walking the avenue. */
- (mainMapReady?[]:[[.34,.55,'دروازه بخش خدمات و حرفه‌ها'],[.66,.55,'دروازه بخش تجاری'],
+ ([[.34,.55,'دروازه بخش خدمات و حرفه‌ها'],[.66,.55,'دروازه بخش تجاری'],
   [.50,.78,'دروازه بخش مسکونی آرام']]).forEach(function(g){
   ent(wy(g[1]),function(){building(A.gate,wx(g[0]),wy(g[1]),980,g[2]);});});
  /* Partitioned city made real: stone district walls with road gaps,
     corner towers and avenue lamps, all Y-sorted with buildings, NPCs
     and the avatar (walk behind a wall/tower, emerge in front of it).
     Sections are entered only by walking the avenue gaps. */
- if(!mainMapReady){districtWalls(ents);districtHouses(ents);}
+ districtWalls(ents);districtHouses(ents);
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
  /* Overhead layer: animated ash-purple/gold banner strings across the
     main avenue, drawn above buildings and avatar for real RPG depth. */
- if(!mainMapReady)overheadBanners(t);
+ overheadBanners(t);
  /* video declutter: district plates removed; door rings + building labels remain */
 }
 function drawRegion(t,playerEnt){
  /* painted burnt-forest ground first: never black while art loads */
- ctx.fillStyle='#26302a';ctx.fillRect(0,0,WW,WH);
- ctx.fillStyle='#2f3a30';for(var ry=0;ry<10;ry++)for(var rx=0;rx<14;rx++)if((rx+ry)%2)ctx.fillRect(rx*700,ry*700,700,700);
- ctx.fillStyle='rgba(58,44,34,.6)';for(var rp=0;rp<46;rp++){ctx.beginPath();ctx.ellipse(hash(rp+1100)*WW,hash(rp+1200)*WH,36+hash(rp+1300)*76,16+hash(rp+1400)*30,0,0,7);ctx.fill();}
- if(ok(A.region)){for(var ryi=0;ryi<2;ryi++)for(var rxi=0;rxi<3;rxi++){var rwd=WW/3,rhd=WH/2;if(inView(rxi*rwd+rwd/2,ryi*rhd+rhd/2))ctx.drawImage(A.region,rxi*rwd,ryi*rhd,rwd,rhd);}}
+ isoGround('region',t); /* true isometric tiles: six zones, river, east road */
  /* Region 1 partitioned like real RPG zones: six eastward zones, each its
     own ground tint over the photo plate, diamond paving, boundary arch
     pillars and a name/level plate; walk east through the arches. */
@@ -8233,7 +8360,7 @@ function draw(t){
  c.style.setProperty('visibility','visible','important');
  c.style.setProperty('pointer-events','none','important');
  c.style.width=r.width+'px';c.style.height=r.height+'px';
- var _p0=window.__etrPos||{};if(!_p0.inside){c.style.background="#241d33 url('./assets/redesign/ash-city/overview/ash-city-overview.webp') center/cover no-repeat";}else{c.style.background='#241d33';} /* main isometric map guaranteed behind the camera canvas while art loads; canvas plate then matches camera */
+ c.style.background='#241d33'; /* iso tile map is drawn on canvas; no flat overview photo behind it */
  /* Cap backing-store pixels on phones: full DPR on two stacked canvases
     janks movement; 1.5 keeps the map crisp at a fraction of the fill cost. */
  var dpr=Math.min(r.width<=520?1.5:2,window.devicePixelRatio||1);
@@ -8247,14 +8374,14 @@ function draw(t){
     (one district at a time, buildings at real size vs the avatar);
     landscape ~2400 across. The minimap shows the whole partitioned world. */
  var inRoom=p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow';
- var scale=r.width<r.height?r.width/(inRoom?1450:2600):r.width/5200; /* close isometric RPG camera: main map fills the phone, buildings/avatar at readable real scale, no purple bands */
+ var scale=r.width<r.height?r.width/(inRoom?1450:2000):r.width/3400; /* true isometric tile-map camera: 2:1 diamond tiles fill the phone, iso buildings/avatar at RPG scale */
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
  cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
  cam.x=Math.max(vw/2,Math.min(WW-vw/2,cam.x));cam.y=Math.max(vh/2,Math.min(WH-vh/2,cam.y));
  if(vw>=WW)cam.x=WW/2;if(vh>=WH)cam.y=WH/2;
  window.__etrMapView={scale:scale,camx:cam.x,camy:cam.y,vw:vw,vh:vh,width:r.width,height:r.height};
- ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
  /* painted ash surround: never a black void around the world on portrait */
  ctx.clearRect(0,0,r.width,r.height); /* camera-matched main map drawn below; no black void, no double map */
  ctx.fillStyle='rgba(192,132,252,.20)';
@@ -8286,10 +8413,10 @@ function draw(t){
  window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
- person(A.avatar,ax,ay+bob,760,'Eron','#9fe8ff',0,draw._face);
+ person(A.avatar,ax,ay+bob,440,'Eron','#9fe8ff',0,draw._face);
  var pr=prog(),hp=pr.hp==null?243:pr.hp;
- ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-140,ay-890,280,30);
- ctx.fillStyle='#dc2645';ctx.fillRect(ax-138,ay-888,276*Math.max(0,Math.min(1,hp/243)),24);
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-105,ay-545,210,26);
+ ctx.fillStyle='#dc2645';ctx.fillRect(ax-103,ay-543,206*Math.max(0,Math.min(1,hp/243)),24);
  }
  /* ash embers */
  ctx.fillStyle='rgba(255,170,80,.75)';
