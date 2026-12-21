@@ -3480,3 +3480,71 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V3071={prestige:function(){return prog.prestige||0;},season:function(){return prog.seasonPoints||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1050;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🏰 انجمن، خانه، همراه';
+toggle.style.cssText='position:fixed;left:10px;bottom:202px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;bottom:254px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+// V3161-V3190 guild buildings
+function guildBtn(label,key,desc){
+ btn(label,function(){
+  var lv=prog[key]||0;if(lv>=10){show('🏰 '+desc+' به سقف ۱۰ رسیده.');return;}
+  var cg=200+lv*150,cm=3+lv*2;
+  if((prog.gold||0)<cg||(prog.materials||0)<cm){show('🏰 لازم: '+cg+' طلا + '+cm+' مواد<br>داری: '+(prog.gold||0)+' طلا · '+(prog.materials||0)+' مواد');return;}
+  prog.gold-=cg;prog.materials-=cm;prog[key]=lv+1;prog.power=(prog.power||0)+2;prog.guildPower=(prog.guildPower||0)+5;save();
+  show('🏰 '+desc+' سطح '+(lv+1)+'/۱۰ شد · قدرت +۲ · قدرت انجمن +۵');
+ });
+}
+guildBtn('🏰 ارتقای دژ انجمن','guildFort','دژ انجمن');
+guildBtn('⛏️ ارتقای معدن انجمن','guildMine','معدن انجمن');
+guildBtn('🛒 ارتقای بازار انجمن','guildMarket','بازار انجمن');
+btn('⛏️ برداشت معدن انجمن',function(){
+ var lv=prog.guildMine||0;if(lv<1){show('⛏️ اول معدن انجمن را بساز.');return;}
+ var today=new Date().toDateString();if(prog.guildMineDay===today){show('⛏️ معدن امروز برداشت شده؛ فردا دوباره.');return;}
+ prog.guildMineDay=today;prog.materials=(prog.materials||0)+lv*2;prog.gold=(prog.gold||0)+lv*30;save();
+ show('⛏️ از معدن انجمن: +'+(lv*2)+' مواد · +'+(lv*30)+' طلا');
+});
+// V3191-V3220 housing
+btn('🛋️ خرید مبلمان خانه (۱۵۰ طلا، آسایش +۱۰)',function(){
+ if((prog.furniture||0)>=10){show('🏠 خانه کامل مبله است: آسایش ۱۰۰');return;}
+ if((prog.gold||0)<150){show('💰 طلا کم است: '+(prog.gold||0)+'/۱۵۰');return;}
+ prog.gold-=150;prog.furniture=(prog.furniture||0)+1;save();
+ show('🛋️ مبلمان اضافه شد · آسایش خانه: '+(prog.furniture*10)+'/۱۰۰');
+});
+btn('🏠 استراحت در خانه (درمان با آسایش)',function(){
+ var comfort=(prog.furniture||0)*10,maxHp=prog.maxHp||100;
+ var heal=Math.floor(maxHp*(0.2+comfort/500));
+ prog.hp=Math.min(maxHp,(prog.hp||0)+heal);save();
+ show('🏠 استراحت کردی · درمان +'+heal+' · جان: '+prog.hp+'/'+maxHp+' · آسایش: '+comfort);
+});
+// V3221-V3250 companion + mount
+btn('🐺 آموزش همراه (۸۰ طلا، قدرت همراه +۴)',function(){
+ if((prog.gold||0)<80){show('💰 طلا کم است: '+(prog.gold||0)+'/۸۰');return;}
+ prog.gold-=80;prog.companionTraining=(prog.companionTraining||0)+1;prog.power=(prog.power||0)+1;save();
+ var cp=10+(prog.level||1)*3+prog.companionTraining*4;
+ show('🐺 همراه آموزش دید · قدرت همراه: '+cp+' · آموزش: '+prog.companionTraining);
+});
+btn('🐴 ارتقای مرکب (۲۰۰ طلا، سرعت +۶٪)',function(){
+ var lv=prog.mountLevel||0;if(lv>=5){show('🐴 مرکب به سقف ۵ رسیده · سرعت +۳۰٪');return;}
+ if((prog.gold||0)<200){show('💰 طلا کم است: '+(prog.gold||0)+'/۲۰۰');return;}
+ prog.gold-=200;prog.mountLevel=lv+1;save();
+ show('🐴 مرکب سطح '+(lv+1)+'/۵ شد · سرعت حرکت +'+((lv+1)*6)+'٪');
+});
+btn('📊 وضعیت انجمن و خانه و همراه',function(){
+ show('🏰 دژ '+(prog.guildFort||0)+' · معدن '+(prog.guildMine||0)+' · بازار '+(prog.guildMarket||0)+' · قدرت انجمن '+(prog.guildPower||0)+'<br>🏠 آسایش '+((prog.furniture||0)*10)+'/۱۰۰ · 🐺 آموزش همراه '+(prog.companionTraining||0)+' · 🐴 مرکب '+(prog.mountLevel||0)+'/۵');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3161={guildPower:function(){return prog.guildPower||0;},comfort:function(){return (prog.furniture||0)*10;},mount:function(){return prog.mountLevel||0;}};
+})();
+</script>
