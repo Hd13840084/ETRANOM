@@ -6887,6 +6887,61 @@ function bindDungeonWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Classic RPG companion & stable window (inspired by MMO pet/mount
+   screens: portrait banner, stat strip, category tabs, detail plaque;
+   original ETRANOM implementation, no copy). Menu only; the bag stays
+   items-only and no map/travel button is added. */
+function companionWindow(p){
+ var cLv=p.companionLevel||p.petLevel||1,cXp=(p.companionXp||p.petXp||0)%100;
+ var training=p.companionTraining||0,mLv=p.mountLevel||0,rides=p.mountRides||0;
+ var power=10+(p.level||1)*3+training*4+(cLv-1)*5;
+ var rows=[
+  ['🐺','companion',(p.companion||'گرگ خاکستر'),'همراه نبرد تو · سطح '+cLv,cLv+'/۱۰۰',cLv,
+   'همراه کنار تو روی نقشه راه می‌رود و در کادر کارتی نبرد کمک می‌کند.<br>قدرت همراه '+power+' · آموزش '+training+' بار<br>تمرین با گیاه و غذا در جهان انجام می‌شود؛ این پنجره فقط جای مشخص همراه در منوست.'],
+  ['❤','companion','پیوند همراه','تجربه پیوند و سطح بعدی',cXp+'/۱۰۰',cXp,
+   'با نبرد و سفر پیوند قوی‌تر می‌شود.<br>تجربه فعلی '+cXp+' از ۱۰۰ تا سطح بعدی همراه.<br>غذا و گیاه در کوله می‌مانند؛ کوله فقط وسایل توست.'],
+  ['🐴','mount',(typeof p.mount==='string'?p.mount:'اسب خاکستر'),'مرکب اصطبل میرا · سطح '+mLv,mLv+'/۵',mLv*20,
+   'مرکب از اصطبل میرا در شهر خاکستر گرفته و ارتقا داده می‌شود؛ با راه‌رفتن وارد اصطبل شو.<br>سرعت حرکت +'+(mLv*10)+'٪ · سواری‌ها '+rides+'<br>دکمه سفر وجود ندارد؛ در جهان خودت حرکت می‌کنی.'],
+  ['🌾','care','مراقبت و غذا','گیاه '+(p.herbs||0)+' · غذا '+(p.meals||0)+' · ماهی '+(p.fish||0),(p.herbs||0)+(p.meals||0)+(p.fish||0),Math.min(100,((p.herbs||0)+(p.meals||0)+(p.fish||0))*10),
+   'گیاه از جمع‌کردن، ماهی از رود ورداش و غذا از آشپزی می‌آید.<br>همه در کوله به‌عنوان وسیله می‌نشینند و همین‌جا فقط مصرفشان برای همراه خوانده می‌شود.'],
+  ['🧭','care','سفر همراه','فرستادن همراه برای آوردن پاداش',p.expeditionUntil?'در سفر':'آماده',p.expeditionUntil?60:100,
+   'همراه را از جهان به سفر کوتاه می‌فرستی و پاداشش به کوله می‌آید.<br>این بخش جای ثابت سفر همراه در منوست و روی نقشه دکمه تازه‌ای نمی‌سازد.']
+ ];
+ var list=rows.map(function(r){
+  return '<button class="etr-market-row etr-companion-row" data-companion-row="'+r[1]+'" data-name="'+r[0]+' '+r[2]+'"'
+   +' data-meta="'+r[6]+'">'
+   +'<span class="etr-market-medal">'+r[0]+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+r[2]+'</b><small>'+r[3]+'</small>'
+   +'<span class="etr-ach-bar"><i style="width:'+Math.min(100,r[5])+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">'+r[4]+'</span></button>';
+ }).join('');
+ return '<div class="etr-market-window etr-companion-window"><div class="etr-market-banner"><span class="etr-market-crest">🐺</span><div>'
+  +'<b>همراه و اصطبل</b>'
+  +'<small>'+(p.companion||'گرگ خاکستر')+' سطح '+cLv+' · قدرت '+power+' · مرکب سطح '+mLv+' از ۵</small>'
+  +'<small>همراه و مرکب فقط همین‌جا در منو بخش جدا دارند؛ روی نقشه دکمه‌ای اضافه نمی‌شود.</small></div></div>'
+  +'<div class="etr-market-strip"><span>🐺 سطح همراه<b>'+cLv+'</b></span><span>⚔ قدرت همراه<b>'+power+'</b></span>'
+  +'<span>🐴 سطح مرکب<b>'+mLv+'/۵</b></span><span>🏇 سواری<b>'+rides+'</b></span></div>'
+  +'<div class="etr-quest-tabs etr-market-tabs" role="tablist">'
+  +[['all','همه'],['companion','همراه'],['mount','مرکب'],['care','مراقبت']].map(function(t,i){
+     return '<button role="tab" data-companion-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-market-list">'+list+'</div>'
+  +'<div class="etr-bag-detail" id="etr-companion-detail">روی همراه، مرکب یا مراقبت بزن تا جزئیاتش را ببینی؛ برای اصطبل روی نقشه راه برو و وارد ساختمان میرا شو.</div>'
+  +'</div>';
+}
+function bindCompanionWindow(root){
+ root.querySelectorAll('[data-companion-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-companion-filter');
+  root.querySelectorAll('[data-companion-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-companion-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-companion-row')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-companion-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-companion-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-companion-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🐺</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6908,16 +6963,17 @@ var MENU_SECTIONS=[
  ['professions','🔨','حرفه‌ها','کارگاه حرفه‌های زندگی',function(p){return Promise.resolve(professionsWindow(p));}],
  ['mail','✉','نامه و هدیه','صندوق پست، هدیه و خبر سیستم',function(p){return Promise.resolve(mailWindow(p));}],
  ['settings','⚙','تنظیمات','صدا، نمایش، کنترل و حساب',function(p){return Promise.resolve(settingsWindow(p));}],
- ['arena','⚔','آرنا و PvP','رتبه، فصل و سالن نبرد',function(p){return Promise.resolve(arenaWindow(p));}]
+ ['arena','⚔','آرنا و PvP','رتبه، فصل و سالن نبرد',function(p){return Promise.resolve(arenaWindow(p));}],
+ ['companion','🐺','همراه و مرکب','همراه نبرد و اصطبل میرا',function(p){return Promise.resolve(companionWindow(p));}]
 ];
 /* RPG menu zones: every feature has one fixed home, like other RPG lobbies. */
-var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower','dungeon']],['🧙 شخصیت',['character','equipment','skill','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','arena','mail']],['📅 امروز و سیستم',['daily','settings']]];
+var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower','dungeon']],['🧙 شخصیت',['character','equipment','skill','companion','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','arena','mail']],['📅 امروز و سیستم',['daily','settings']]];
 function openMenuSection(id){
  var p=prog(),sec=null;MENU_SECTIONS.forEach(function(x){if(x[0]===id)sec=x;});if(!sec)return;
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);bindArenaWindow(detail);bindDungeonWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);bindArenaWindow(detail);bindDungeonWindow(detail);bindCompanionWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

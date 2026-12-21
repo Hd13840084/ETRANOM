@@ -589,3 +589,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-dungeon-row.locked{opacity:.72}
 .etr-dungeon-row.selected{border-color:#ffe9a8;box-shadow:0 0 14px rgba(255,233,168,.5)}
 .etr-dungeon-row .etr-ach-bar i{background:linear-gradient(90deg,#dc2645,#d4af37,#ffe9a8)}
+
+/* Companion & stable window: teal-violet rows reuse market frame + bars. */
+.etr-companion-window{background:radial-gradient(circle at 50% 0,rgba(92,200,215,.30),transparent 55%),linear-gradient(160deg,rgba(28,52,64,.94),rgba(14,9,26,.97))}
+.etr-companion-row{min-height:58px}
+.etr-companion-row.selected{border-color:#5cc8d7;box-shadow:0 0 14px rgba(92,200,215,.5)}
+.etr-companion-row .etr-ach-bar i{background:linear-gradient(90deg,#2f9e8f,#5cc8d7,#ffe9a8)}

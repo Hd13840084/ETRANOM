@@ -103,3 +103,6 @@ assert.ok(menuCss.includes('.etr-settings-window'),'settings window artwork pres
 
 assert.ok(live.includes('dungeonWindow')&&live.includes('data-dungeon-filter'),'dungeon graphical window with tabs present');
 assert.ok(menuCss.includes('.etr-dungeon-window'),'dungeon window artwork present');
+
+assert.ok(live.includes('companionWindow')&&live.includes('data-companion-filter'),'companion graphical window with tabs present');
+assert.ok(menuCss.includes('.etr-companion-window'),'companion window artwork present');

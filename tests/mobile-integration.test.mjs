@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu28/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu28/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu29/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu29/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -187,3 +187,12 @@ assert.match(js, /سیاه‌چال منطقه/);
 assert.match(js, /'dungeon'/);
 assert.match(css, /\.etr-dungeon-row\.current/);
 assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}dungeonWindow/);
+
+// RPG companion/stable window: tabs in menu only, bag stays items.
+assert.match(js, /function companionWindow\(p\)/);
+assert.match(js, /bindCompanionWindow\(detail\)/);
+assert.match(js, /data-companion-filter/);
+assert.match(js, /همراه و اصطبل/);
+assert.match(js, /'companion'/);
+assert.match(css, /\.etr-companion-row\.selected/);
+assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}companionWindow/);
