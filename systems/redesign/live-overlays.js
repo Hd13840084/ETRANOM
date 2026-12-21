@@ -5903,7 +5903,43 @@ function building(im,x,y,w,labelText){var h=w*.72;shadow(x,y,w*.42);
  ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.stroke();}
  label(labelText,x,y+20,'#ffe9a8',14);}
 function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);if(ok(im)){ctx.save();ctx.translate(x,y+bob);ctx.scale(flip?-1:1,1);ctx.drawImage(im,-h*.36,-h,h*.72,h);ctx.restore();}label(name,x,y+17,col||'#fff',12);}
-function drawCity(t){
+/* Layered RPG map (pattern inspired by top-down RPGs, original ETRANOM art):
+   flat ground detail -> Y-sorted props/people by foot -> overhead banners/glow. */
+function hash(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+function groundDetail(t,burnt){
+ /* ash/grass patches, cracks, puddles, tufts: flat decals, never block movement */
+ for(var i=0;i<90;i++){var x=hash(i)*WW,y=hash(i+90)*WH,r=18+hash(i+180)*54;
+  ctx.fillStyle=burnt?'rgba(28,22,20,.35)':(i%3?'rgba(46,64,48,.28)':'rgba(88,72,96,.25)');
+  ctx.beginPath();ctx.ellipse(x,y,r,r*.42,hash(i+7)*3,0,7);ctx.fill();}
+ ctx.strokeStyle=burnt?'rgba(255,110,50,.5)':'rgba(20,16,28,.45)';ctx.lineWidth=2;
+ for(var j=0;j<26;j++){var cx=hash(j+300)*WW,cy=hash(j+400)*WH;ctx.beginPath();ctx.moveTo(cx,cy);
+  ctx.lineTo(cx+26-hash(j)*52,cy+10-hash(j+5)*20);ctx.lineTo(cx+52-hash(j+9)*80,cy+22-hash(j+3)*30);ctx.stroke();}
+ for(var k=0;k<10;k++){var px2=120+hash(k+500)*(WW-240),py2=120+hash(k+600)*(WH-240);
+  ctx.fillStyle='rgba(96,120,190,.34)';ctx.beginPath();ctx.ellipse(px2,py2,44,17,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(190,160,255,'+(.35+.25*Math.sin(t/600+k))+')';ctx.beginPath();ctx.ellipse(px2,py2,30+Math.sin(t/500+k)*5,10,0,0,7);ctx.stroke();}
+ for(var m=0;m<70;m++){var gx=hash(m+700)*WW,gy=hash(m+800)*WH;
+  ctx.strokeStyle=burnt?'rgba(120,90,60,.8)':'rgba(90,150,96,.85)';ctx.lineWidth=2;
+  for(var b=-1;b<2;b++){ctx.beginPath();ctx.moveTo(gx+b*4,gy);ctx.lineTo(gx+b*7,gy-11-hash(m+b)*8);ctx.stroke();}
+  if(!burnt&&m%5===0){ctx.fillStyle='#c084fc';ctx.beginPath();ctx.arc(gx,gy-13,3.4,0,7);ctx.fill();}}
+}
+function crate(x,y){shadow(x,y,34);ctx.fillStyle='#5b4230';ctx.fillRect(x-26,y-44,52,44);
+ ctx.strokeStyle='#33241a';ctx.lineWidth=3;ctx.strokeRect(x-26,y-44,52,44);
+ ctx.beginPath();ctx.moveTo(x-26,y-44);ctx.lineTo(x+26,y);ctx.moveTo(x+26,y-44);ctx.lineTo(x-26,y);ctx.stroke();}
+function barrel(x,y){shadow(x,y,26);ctx.fillStyle='#6b4a33';ctx.beginPath();ctx.ellipse(x,y-24,24,30,0,0,7);ctx.fill();
+ ctx.strokeStyle='#3a2a20';ctx.lineWidth=3;[-42,-24,-6].forEach(function(dy){ctx.beginPath();ctx.ellipse(x,y+dy,24,7,0,0,7);ctx.stroke();});}
+function signpost(x,y,lines){shadow(x,y,24);ctx.fillStyle='#4a3524';ctx.fillRect(x-4,y-86,8,86);
+ lines.forEach(function(L,i){ctx.fillStyle='#6d5138';ctx.fillRect(x-58,y-92+i*26,116,22);
+  ctx.strokeStyle='#d4af37';ctx.lineWidth=1.5;ctx.strokeRect(x-58,y-92+i*26,116,22);label(L,x,y-76+i*26,'#ffe9a8',12);});}
+function fence(x,y,w){shadow(x,y,w*.5);ctx.strokeStyle='#4a3a2c';ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(x-w/2,y-26);ctx.lineTo(x+w/2,y-26);ctx.moveTo(x-w/2,y-10);ctx.lineTo(x+w/2,y-10);ctx.stroke();
+ for(var i=0;i<=6;i++){var fx2=x-w/2+i*w/6;ctx.fillStyle='#5b4634';ctx.fillRect(fx2-4,y-42,8,42);}}
+function overheadBanners(t){[.44,.70].forEach(function(yy,bi){var y=wy(yy);
+ ctx.strokeStyle='rgba(30,22,44,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(WW/2-190,y-150);
+ ctx.quadraticCurveTo(WW/2,y-118,WW/2+190,y-150);ctx.stroke();
+ for(var i=0;i<9;i++){var bx=WW/2-168+i*42,by=y-146+Math.sin(i/8*Math.PI)*26+Math.sin(t/420+i+bi*3)*3;
+  ctx.fillStyle=i%2?'#7c3aed':'#d4af37';ctx.beginPath();ctx.moveTo(bx-14,by);ctx.lineTo(bx+14,by);ctx.lineTo(bx,by+34);ctx.closePath();ctx.fill();}});}
+function sortDraw(ents){ents.sort(function(a,b){return a.y-b.y;});ents.forEach(function(e){e.fn();});}
+function drawCity(t,playerEnt){
  if(ok(A.ground))ctx.drawImage(A.ground,0,0,WW,WH);
  ctx.fillStyle='rgba(24,18,38,.34)';ctx.fillRect(0,0,WW,WH);
  /* stone roads: north-south + east-west + plaza */
@@ -5921,44 +5957,66 @@ function drawCity(t){
  ctx.strokeStyle='rgba(190,225,255,.85)';ctx.lineWidth=3;
  for(var w=0;w<3;w++){ctx.beginPath();ctx.ellipse(fx,fy-6,26+w*24+Math.sin(t/420+w)*4,14+w*13,0,0,7);ctx.stroke();}
  ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(fx,fy-46+Math.sin(t/500)*3,13,0,7);ctx.fill();
- label('⛲ فواره مرکزی',fx,fy+86,'#cfe6ff',13);
- building(A.gate,wx(.50),wy(.34),330,'دروازه شمالی ← جنگل سوخته');
- building(A.inn,wx(.18),wy(.40),330,'مسافرخانه الا');
- building(A.smith,wx(.82),wy(.40),330,'آهنگری برام');
- building(A.alchemy,wx(.15),wy(.62),300,'کیمیاگری لیورا');
- building(A.street,wx(.85),wy(.62),330,'خیابان ساختمان‌ها · انجمن و بازار');
- building(A.houses,wx(.50),wy(.86),430,'محله مسکونی · جنوب: آبادی‌ها');
- [[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90]].forEach(function(p,i){tree(wx(p[0]),wy(p[1]),1.15,t);});
- [[.42,.50],[.58,.50],[.42,.62],[.58,.62],[.24,.56],[.76,.56]].forEach(function(p){lamp(wx(p[0]),wy(p[1]),t);});
- /* market stalls */
- [[.36,.66,'غرفه معجون'],[.64,.66,'غرفه بازار']].forEach(function(s){var x=wx(s[0]),y=wy(s[1]);shadow(x,y,58);
-  ctx.fillStyle='#4a3049';ctx.fillRect(x-58,y-42,116,42);ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.moveTo(x-68,y-42);ctx.lineTo(x,y-78);ctx.lineTo(x+68,y-42);ctx.closePath();ctx.fill();label(s[2],x,y+18,'#f3dfbd',12);});
+ groundDetail(t,false);
+ var ents=[];
+ function ent(y,fn){ents.push({y:y,fn:fn});}
+ ent(fy+40,function(){label('⛲ فواره مرکزی',fx,fy+86,'#cfe6ff',13);});
+ [[A.gate,.50,.34,330,'دروازه شمالی ← جنگل سوخته'],[A.inn,.18,.40,330,'مسافرخانه الا'],
+  [A.smith,.82,.40,330,'آهنگری برام'],[A.alchemy,.15,.62,300,'کیمیاگری لیورا'],
+  [A.street,.85,.62,330,'خیابان ساختمان‌ها · انجمن و بازار'],[A.houses,.50,.86,430,'محله مسکونی · جنوب: آبادی‌ها']
+ ].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
+ [[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90],
+  [.26,.36],[.74,.36],[.12,.82],[.88,.82]].forEach(function(p){ent(wy(p[1]),function(){tree(wx(p[0]),wy(p[1]),1.15,t);});});
+ [[.42,.50],[.58,.50],[.42,.62],[.58,.62],[.24,.56],[.76,.56],[.50,.30]].forEach(function(p){ent(wy(p[1]),function(){lamp(wx(p[0]),wy(p[1]),t);});});
+ [[.36,.66,'غرفه معجون'],[.64,.66,'غرفه بازار']].forEach(function(s){ent(wy(s[1]),function(){var x=wx(s[0]),y=wy(s[1]);shadow(x,y,58);
+  ctx.fillStyle='#4a3049';ctx.fillRect(x-58,y-42,116,42);ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.moveTo(x-68,y-42);ctx.lineTo(x,y-78);ctx.lineTo(x+68,y-42);ctx.closePath();ctx.fill();label(s[2],x,y+18,'#f3dfbd',12);});});
+ /* crates, barrels, fences, signposts: tall props Y-sorted with people */
+ [[.74,.48],[.77,.50],[.24,.48]].forEach(function(p){ent(wy(p[1]),function(){crate(wx(p[0]),wy(p[1]));});});
+ [[.70,.50],[.27,.50],[.90,.72]].forEach(function(p){ent(wy(p[1]),function(){barrel(wx(p[0]),wy(p[1]));});});
+ [[.30,.92,300],[.70,.92,300],[.10,.70,220],[.90,.70,220]].forEach(function(f){ent(wy(f[1]),function(){fence(wx(f[0]),wy(f[1]),f[2]);});});
+ ent(wy(.52),function(){signpost(wx(.40),wy(.52),['↑ دروازه شمالی','→ بازار و انجمن']);});
+ ent(wy(.68),function(){signpost(wx(.60),wy(.68),['↓ آبادی‌ها','← کیمیاگری']);});
  /* NPCs patrol a short beat around their post: walk, pause, turn back. */
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*90,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*10;
   var bob=Math.abs(Math.sin(t/170+i))*5*walk;
-  person(n[4],nx,ny-bob,104,n[0],'#fff',0,ph>=1);});
+  ent(ny,function(){person(n[4],nx,ny-bob,104,n[0],'#fff',0,ph>=1);});});
+ if(playerEnt)ents.push(playerEnt);
+ sortDraw(ents);
+ overheadBanners(t);
 }
-function drawRegion(t){
+function drawRegion(t,playerEnt){
  if(ok(A.region))ctx.drawImage(A.region,0,0,WW,WH);
  ctx.fillStyle='rgba(10,14,12,.30)';ctx.fillRect(0,0,WW,WH);
- for(var i=0;i<34;i++)tree(60+(i*173)%(WW-120),150+(i*211)%(WH-220),1+((i*7)%5)*.12,t);
- building(A.dungeon,wx(.16),wy(.42),300,'سیاه‌چال بیشه خارزار');
- building(A.tower,wx(.50),wy(.40),260,'برج باستانی · ۲۰ طبقه');
- building(A.boss,wx(.82),wy(.42),320,'باس منطقه ۱');
+ /* burnt path east through the six zones + flat detail */
+ ctx.fillStyle='rgba(92,74,62,.85)';ctx.fillRect(0,WH*.58-46,WW,92);
+ ctx.fillStyle='rgba(255,255,255,.06)';for(var pi=0;pi<26;pi++)ctx.fillRect(24+pi*64,WH*.58-34+(pi%2)*40,40,22);
+ groundDetail(t,true);
+ var ents=[];function ent(y,fn){ents.push({y:y,fn:fn});}
+ for(var i=0;i<34;i++)(function(i){var tx3=60+(i*173)%(WW-120),ty3=150+(i*211)%(WH-220);
+  ent(ty3,function(){tree(tx3,ty3,1+((i*7)%5)*.12,t);});})(i);
+ [[A.dungeon,.16,.42,300,'سیاه‌چال بیشه خارزار'],[A.tower,.50,.40,260,'برج باستانی · ۲۰ طبقه'],
+  [A.boss,.82,.42,320,'باس منطقه ۱']].forEach(function(b){ent(wy(b[2]),function(){building(b[0],wx(b[1]),wy(b[2]),b[3],b[4]);});});
+ [[.30,.52],[.62,.52],[.86,.66]].forEach(function(p){ent(wy(p[1]),function(){lamp(wx(p[0]),wy(p[1]),t);});});
+ ent(wy(.70),function(){signpost(wx(.12),wy(.70),['← شهر خاکستر','→ ویرانه ریشه‌پوش']);});
+ [[.38,.74],[.74,.74]].forEach(function(p){ent(wy(p[1]),function(){crate(wx(p[0]),wy(p[1]));});});
  monDefs.forEach(function(m,i){var x=wx(m[2]+Math.sin(t/1100+i*2)*.02),y=wy(m[3]);
-  person(m[4],x,y-Math.abs(Math.sin(t/220+i*2))*4,112,m[0],'#ffb3b3',0,Math.cos(t/1100+i*2)<0);
-  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-40,y-126,80,8);ctx.fillStyle='#dc2645';ctx.fillRect(x-39,y-125,78,6);});
+  ent(y,function(){person(m[4],x,y-Math.abs(Math.sin(t/220+i*2))*4,112,m[0],'#ffb3b3',0,Math.cos(t/1100+i*2)<0);
+  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-40,y-126,80,8);ctx.fillStyle='#dc2645';ctx.fillRect(x-39,y-125,78,6);});});
+ if(playerEnt)ents.push(playerEnt);
+ sortDraw(ents);
  label('منطقه ۱ · جنگل سوخته · جنوب برگشت به شهر خاکستر',WW/2,54,'#ffe9a8',18);
 }
-function drawInside(inside,t){
+function drawInside(inside,t,playerEnt){
  var im=A['in_'+inside]||A[inside]||A.ground;
  if(ok(im))ctx.drawImage(im,0,0,WW,WH);
  ctx.fillStyle='rgba(12,8,22,.22)';ctx.fillRect(0,0,WW,WH);
  var names={smith:'داخلی آهنگری برام',inn:'داخلی مسافرخانه الا',alchemy:'داخلی کیمیاگری لیورا',guild:'تالار انجمن تورن',clinic:'درمانگاه نارا',enchanter:'مغازه افسونگر آمون',shrine:'معبد آتش سنا',stable:'اصطبل میرا',guard:'پاسگاه آردن',market:'بازار بازیکنان رن',grainfield:'آبادی کشتزار',rootwood:'آبادی ریشه‌چوب',ironhollow:'آبادی سنگ‌آهن'};
  label((names[inside]||'داخل ساختمان')+' · جنوب خروج',WW/2,54,'#ffe9a8',18);
  var wi={smith:0,inn:1,alchemy:2,guild:3,clinic:4,enchanter:5,shrine:6,stable:7,guard:8,market:9}[inside];
- if(wi!=null)person(npcDefs[wi][4],WW*.72,WH*.66+Math.sin(t/500)*3,150,npcDefs[wi][0],'#ffe9a8',0);
+ var ents=[];if(playerEnt)ents.push(playerEnt);
+ if(wi!=null)ents.push({y:WH*.66,fn:function(){person(npcDefs[wi][4],WW*.72,WH*.66+Math.sin(t/500)*3,150,npcDefs[wi][0],'#ffe9a8',0);}});
+ sortDraw(ents);
 }
 function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
 var lastVit='';
@@ -6004,11 +6062,13 @@ function draw(t){
  ctx.setTransform(dpr,0,0,dpr,0,0);
  ctx.fillStyle='#171320';ctx.fillRect(0,0,r.width,r.height);
  ctx.save();ctx.scale(scale,scale);ctx.translate(-(cam.x-vw/2),-(cam.y-vh/2));
- if(p.inside==='region')drawRegion(t);
- else if(p.inside)drawInside(p.inside,t);
- else drawCity(t);
+ var playerEnt={y:ty2,fn:drawAvatar};
+ if(p.inside==='region')drawRegion(t,playerEnt);
+ else if(p.inside)drawInside(p.inside,t,playerEnt);
+ else drawCity(t,playerEnt);
  /* avatar full-body: faces movement direction, walk bob scales with speed,
     idle breathing when still, footstep dust while walking */
+ function drawAvatar(){
  var ax=tx2,ay=ty2;
  var dx=ax-(draw._px==null?ax:draw._px),dy=ay-(draw._py==null?ay:draw._py);
  draw._px=ax;draw._py=ay;
@@ -6024,6 +6084,7 @@ function draw(t){
  var pr=prog(),hp=pr.hp==null?243:pr.hp;
  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-42,ay-156,84,9);
  ctx.fillStyle='#dc2645';ctx.fillRect(ax-41,ay-155,82*Math.max(0,Math.min(1,hp/243)),7);
+ }
  /* ash embers */
  ctx.fillStyle='rgba(255,170,80,.75)';
  for(var i=0;i<22;i++){var ex=cam.x-vw/2+((i*173+t/24)%vw),ey=cam.y+vh/2-((i*131+t/11)%vh);ctx.beginPath();ctx.arc(ex,ey,2,0,7);ctx.fill();}
