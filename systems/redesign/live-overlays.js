@@ -5930,7 +5930,11 @@ function drawCity(t){
  /* market stalls */
  [[.36,.66,'غرفه معجون'],[.64,.66,'غرفه بازار']].forEach(function(s){var x=wx(s[0]),y=wy(s[1]);shadow(x,y,58);
   ctx.fillStyle='#4a3049';ctx.fillRect(x-58,y-42,116,42);ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.moveTo(x-68,y-42);ctx.lineTo(x,y-78);ctx.lineTo(x+68,y-42);ctx.closePath();ctx.fill();label(s[2],x,y+18,'#f3dfbd',12);});
- npcDefs.forEach(function(n,i){var bob=Math.sin(t/480+i*1.7)*3;person(n[4],wx(n[2]),wy(n[3])+bob,104,n[0],'#fff',0);});
+ /* NPCs patrol a short beat around their post: walk, pause, turn back. */
+ npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
+  var nx=wx(n[2])+(leg-.5)*90,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*10;
+  var bob=Math.abs(Math.sin(t/170+i))*5*walk;
+  person(n[4],nx,ny-bob,104,n[0],'#fff',0,ph>=1);});
 }
 function drawRegion(t){
  if(ok(A.region))ctx.drawImage(A.region,0,0,WW,WH);
@@ -5940,7 +5944,7 @@ function drawRegion(t){
  building(A.tower,wx(.50),wy(.40),260,'برج باستانی · ۲۰ طبقه');
  building(A.boss,wx(.82),wy(.42),320,'باس منطقه ۱');
  monDefs.forEach(function(m,i){var x=wx(m[2]+Math.sin(t/1100+i*2)*.02),y=wy(m[3]);
-  person(m[3],x,y+Math.sin(t/380+i)*3,112,m[0],'#ffb3b3',0);
+  person(m[4],x,y-Math.abs(Math.sin(t/220+i*2))*4,112,m[0],'#ffb3b3',0,Math.cos(t/1100+i*2)<0);
   ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-40,y-126,80,8);ctx.fillStyle='#dc2645';ctx.fillRect(x-39,y-125,78,6);});
  label('منطقه ۱ · جنگل سوخته · جنوب برگشت به شهر خاکستر',WW/2,54,'#ffe9a8',18);
 }
