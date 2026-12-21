@@ -5915,3 +5915,173 @@ item('🗼 وضعیت برج دیده‌بانی',function(){show('🗼 سطح �
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏨 مسافرخانه الا';
+toggle.style.cssText='position:fixed;left:10px;top:3306px;z-index:1066;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1067;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🏨 ارتقای مسافرخانه الا تا پله ۱۰ · قدرت +۱ هر پله',function(){
+ prog.innTier=prog.innTier||1;
+ if(prog.innTier>=10){show('🏨 مسافرخانه الا به پله ۱۰ رسیده.');return;}
+ var cost=120*prog.innTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.innTier+=1;prog.power+=1;save();
+ show('🏨 مسافرخانه الا پله '+prog.innTier+' شد! قدرت +۱');
+});
+item('🍲 غذای روزانه الا · ۱ ماهی و ۱ گیاه · جان کامل و تجربه',function(){
+ prog.innMealDone=prog.innMealDone||{};var day=today();
+ if(prog.innMealDone[day]){show('🍲 غذای امروز الا خورده شده.');return;}
+ if(prog.fish<1||prog.herbs<1){show('۱ ماهی و ۱ گیاه لازم است.');return;}
+ prog.innMealDone[day]=true;prog.fish-=1;prog.herbs-=1;
+ var tier=prog.innTier||1;prog.hp=243+tier*10;prog.xp+=15*tier;save();
+ show('🍲 غذای الا! جان '+prog.hp+' و +'+(15*tier)+' تجربه');
+});
+item('🛏 اجاره اتاق مسافرخانه · جان و استقامت کامل',function(){
+ prog.innRoomDone=prog.innRoomDone||{};var day=today();
+ if(prog.innRoomDone[day]){show('🛏 اتاق امروز اجاره شده.');return;}
+ var tier=prog.innTier||1,cost=40+10*tier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.innRoomDone[day]=true;prog.gold-=cost;prog.hp=243+tier*10;prog.stamina=62+tier*2;save();
+ show('🛏 استراحت در مسافرخانه الا! جان '+prog.hp+' استقامت '+prog.stamina);
+});
+item('🎵 آواز خنیاگر مسافرخانه · تجربه روزانه',function(){
+ prog.bardDone=prog.bardDone||{};var day=today();
+ if(prog.bardDone[day]){show('🎵 آواز امروز شنیده شده.');return;}
+ prog.bardDone[day]=true;var xp=20+5*(prog.innTier||1);
+ prog.xp+=xp;prog.bardSongs=(prog.bardSongs||0)+1;
+ var extra='';if(prog.bardSongs%5===0){prog.power+=1;extra='<br>✨ قدرت +۱ از آوازها!';}
+ save();show('🎵 آواز خنیاگر! +'+xp+' تجربه'+extra);
+});
+item('🏨 وضعیت مسافرخانه الا',function(){show('🏨 پله مسافرخانه '+(prog.innTier||1)+'<br>جان '+prog.hp+'<br>ماهی '+prog.fish+' گیاه '+prog.herbs+'<br>آوازها '+(prog.bardSongs||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏥 درمانگاه نارا';
+toggle.style.cssText='position:fixed;left:10px;top:3360px;z-index:1068;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1069;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🏥 ارتقای درمانگاه نارا تا پله ۱۰ · قدرت +۱ هر پله',function(){
+ prog.clinicTier=prog.clinicTier||1;
+ if(prog.clinicTier>=10){show('🏥 درمانگاه نارا به پله ۱۰ رسیده.');return;}
+ var cost=130*prog.clinicTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.clinicTier+=1;prog.power+=1;save();
+ show('🏥 درمانگاه نارا پله '+prog.clinicTier+' شد! قدرت +۱');
+});
+item('💚 درمان روزانه نارا · جان و مانای کامل',function(){
+ prog.clinicDone=prog.clinicDone||{};var day=today();
+ if(prog.clinicDone[day]){show('💚 درمان امروز نارا انجام شده.');return;}
+ var tier=prog.clinicTier||1,cost=Math.max(5,30-2*tier);
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.clinicDone[day]=true;prog.gold-=cost;prog.hp=243+tier*15;prog.mana=196+tier*5;save();
+ show('💚 نارا درمانت کرد! جان '+prog.hp+' مانا '+prog.mana);
+});
+item('🧪 ساخت پادزهر نارا · ۳ گیاه · معجون +۱',function(){
+ if(prog.herbs<3){show('۳ گیاه لازم است؛ گیاه تو '+prog.herbs);return;}
+ prog.herbs-=3;prog.potions+=1;prog.antidotes=(prog.antidotes||0)+1;
+ var extra='';if(prog.antidotes%5===0){prog.power+=1;extra='<br>✨ قدرت +۱ از پادزهرها!';}
+ save();show('🧪 پادزهر نارا ساخته شد! معجون '+prog.potions+extra);
+});
+item('🌿 برکت سلامت نارا · تجربه و جان روزانه',function(){
+ prog.healthBlessDone=prog.healthBlessDone||{};var day=today();
+ if(prog.healthBlessDone[day]){show('🌿 برکت امروز نارا گرفته شده.');return;}
+ prog.healthBlessDone[day]=true;var tier=prog.clinicTier||1,xp=10+5*tier;
+ prog.xp+=xp;prog.hp=243+tier*15;save();
+ show('🌿 برکت سلامت نارا! جان '+prog.hp+' و +'+xp+' تجربه');
+});
+item('🏥 وضعیت درمانگاه نارا',function(){show('🏥 پله درمانگاه '+(prog.clinicTier||1)+'<br>جان '+prog.hp+' مانا '+prog.mana+'<br>گیاه '+prog.herbs+' معجون '+prog.potions+'<br>پادزهرها '+(prog.antidotes||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏪 بازار بازیکن رن';
+toggle.style.cssText='position:fixed;left:10px;top:3414px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🏪 ارتقای غرفه بازار رن تا پله ۱۰ · قدرت +۱ هر پله',function(){
+ prog.stallTier=prog.stallTier||1;
+ if(prog.stallTier>=10){show('🏪 غرفه بازار رن به پله ۱۰ رسیده.');return;}
+ var cost=150*prog.stallTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.stallTier+=1;prog.power+=1;save();
+ show('🏪 غرفه بازار رن پله '+prog.stallTier+' شد! قدرت +۱');
+});
+item('🧺 چانه روزانه رن · ۶۰ طلا · مواد و گیاه',function(){
+ prog.bargainDone=prog.bargainDone||{};var day=today();
+ if(prog.bargainDone[day]){show('🧺 چانه امروز رن زده شده.');return;}
+ if(prog.gold<60){show('۶۰ طلا لازم است.');return;}
+ prog.bargainDone[day]=true;prog.gold-=60;
+ var tier=prog.stallTier||1,mats=4+tier,herbs=2+tier;
+ prog.materials+=mats;prog.herbs+=herbs;save();
+ show('🧺 چانه رن! +'+mats+' مواد و +'+herbs+' گیاه');
+});
+item('💎 فروش جواهر به رن · طلا متناسب با پله غرفه',function(){
+ if(prog.gems<1){show('جواهری برای فروش نداری.');return;}
+ prog.gems-=1;var gold=180+20*(prog.stallTier||1);
+ prog.gold+=gold;prog.gemsSold=(prog.gemsSold||0)+1;save();
+ show('💎 جواهر به رن فروخته شد! +'+gold+' طلا');
+});
+item('🔨 حراج روزانه رن · قدرت ۵۰ · ۲۰۰ طلا · قدرت +۲ و جواهر',function(){
+ prog.auctionDone=prog.auctionDone||{};var day=today();
+ if(prog.auctionDone[day]){show('🔨 حراج امروز رن تمام شده.');return;}
+ if(prog.power<50){show('قدرت ۵۰ لازم است؛ قدرت تو '+prog.power);return;}
+ if(prog.gold<200){show('۲۰۰ طلا لازم است.');return;}
+ prog.auctionDone[day]=true;prog.gold-=200;prog.power+=2;prog.gems+=1;save();
+ show('🔨 در حراج رن برنده شدی! قدرت +۲ و 💎 جواهر +۱');
+});
+item('🏪 وضعیت بازار بازیکن رن',function(){show('🏪 پله غرفه '+(prog.stallTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>مواد '+prog.materials+' گیاه '+prog.herbs+' جواهر '+prog.gems+'<br>جواهر فروخته‌شده '+(prog.gemsSold||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
