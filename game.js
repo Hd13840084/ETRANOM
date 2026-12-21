@@ -7265,6 +7265,8 @@ async function run(mode) {
                 const safeMapAsset = api.getAsset && api.getAsset('etranom_world_map_master');
                 const redesignGroundImage = new Image();
                 redesignGroundImage.src = './assets/redesign/live/live-ash-city.webp';
+                const redesignBackdropImages = { city: './assets/redesign/live/live-ash-city.webp', grain: './assets/redesign/settlements/grainfield-overview.webp', rootwood: './assets/redesign/settlements/rootwood-overview.webp', ironhollow: './assets/redesign/settlements/ironhollow-overview.webp', danger: './assets/redesign/world-map/region-one-burnt-forest-overview.webp' };
+                Object.keys(redesignBackdropImages).forEach(k => { const img = new Image(); img.src = redesignBackdropImages[k]; redesignBackdropImages[k] = img; });
                 const redesignPlayerImage = new Image();
                 redesignPlayerImage.src = './assets/characters/v2063-fullbody/gunner_2.webp';
                 const redesignBuildingImages = [['./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp',1880,1080],['./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp',1120,1080],['./assets/redesign/ash-city/exterior/alchemy-exterior-yard-liora.webp',1330,1390],['./assets/redesign/ash-city/exterior/building-exteriors-street.webp',1690,1390],['./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp',1500,520],['./assets/redesign/ash-city/npcs/ash-city-npcs-group.webp',1500,1050],['./assets/redesign/settlements/grainfield-overview.webp',700,1700],['./assets/redesign/settlements/rootwood-overview.webp',2300,1700],['./assets/redesign/settlements/ironhollow-overview.webp',1500,2000]].map(([src,x,y]) => { const img = new Image(); img.src = src; return { img, x, y }; });
@@ -9966,7 +9968,7 @@ async function run(mode) {
                         window.etranomWorldPresence.updateLocation({ world_id: 'starting_world', region_id: state.currentDangerRegion || (state.inWesternDanger ? 'region_vardash_west' : 'starting_region'), x: p.x, y: p.y, name: cp.name || 'ماجراجو', level: cp.level || state.level || 1, player_class: cp.archetype || cp.classId || '', specialization_id: resolveMapSpecializationV2066(cp), direction: playerFacing, animation: playerAnimationTiming.state });
                     }
                     ctx.clearRect(0, 0, 720, 650);
-                    if (redesignGroundImage.complete && redesignGroundImage.naturalWidth) { ctx.save(); ctx.globalAlpha = .92; const gx = -((cameraPosition.x % 360) / 3), gy = -((cameraPosition.y % 300) / 3); ctx.drawImage(redesignGroundImage, gx - 60, gy - 40, 840, 730); ctx.restore(); }
+                    { const bk = (state.inWesternDanger || state.currentDangerRegion) ? 'danger' : ((resolveSafeSettlementV2138(p.x, p.y) || {}).id || 'city'); const bimg = redesignBackdropImages[bk] || redesignGroundImage; if (bimg.complete && bimg.naturalWidth) { ctx.save(); ctx.globalAlpha = .92; const gx = -((((cameraPosition.x % 360) + 360) % 360) / 3), gy = -((((cameraPosition.y % 300) + 300) % 300) / 3); ctx.drawImage(bimg, gx - 60, gy - 40, 840, 730); ctx.restore(); } }
                     ctx.save();
                     // V2028: تبدیل نمای جهان به ایزومتریک ۲:۱؛ مختصات منطقی، برخوردها و Presence دست‌نخورده می‌مانند.
                     ctx.imageSmoothingEnabled = false;
@@ -9988,8 +9990,6 @@ async function run(mode) {
                     const floorA = (floorPalette === null || floorPalette === void 0 ? void 0 : floorPalette.floorA) || '#343b35', floorB = (floorPalette === null || floorPalette === void 0 ? void 0 : floorPalette.floorB) || '#3b423a';
                     ctx.fillStyle = floorA;
                     ctx.fillRect(-1800, -200, W + 1800, H + 200);
-                    redesignBuildingImages.forEach(b => { if (b.img.complete && b.img.naturalWidth) { ctx.save(); ctx.globalAlpha = .96; ctx.drawImage(b.img, b.x - 150, b.y - 170, 300, 220); ctx.restore(); } });
-                    if (redesignPlayerImage.complete && redesignPlayerImage.naturalWidth) { ctx.save(); ctx.drawImage(redesignPlayerImage, p.x - 42, p.y - 118, 84, 118); ctx.restore(); }
                     for (let y = Math.floor((p.y - 1000) / 64) * 64; y < p.y + 1050; y += 64)
                         for (let x = Math.floor((p.x - 1100) / 64) * 64; x < p.x + 1100; x += 64) {
                             const alt = ((Math.floor(x / 64) + Math.floor(y / 64)) & 1) === 0;
@@ -10005,6 +10005,8 @@ async function run(mode) {
                             ctx.lineWidth = 1;
                             ctx.stroke();
                         }
+                    redesignBuildingImages.forEach(b => { if (b.img.complete && b.img.naturalWidth) { ctx.save(); ctx.globalAlpha = .96; ctx.drawImage(b.img, b.x - 150, b.y - 170, 300, 220); ctx.restore(); } });
+                    if (redesignPlayerImage.complete && redesignPlayerImage.naturalWidth) { ctx.save(); ctx.drawImage(redesignPlayerImage, p.x - 42, p.y - 118, 84, 118); ctx.restore(); }
                     // لکه‌های زمینی و سنگ‌ریزه‌ها برای خوانایی بافت پیکسلی.
                     for (let gy = Math.floor((p.y - 900) / 128) * 128; gy < p.y + 950; gy += 128)
                         for (let gx = Math.floor((p.x - 1000) / 128) * 128; gx < p.x + 1000; gx += 128) {
