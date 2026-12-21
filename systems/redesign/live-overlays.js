@@ -7442,7 +7442,7 @@ function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
      on four sides + pre-brightened sprite, so dark armour never reads
      as a shadow on the dark isometric map. */
   var halo=ctx.createRadialGradient(0,-ph*.52,ph*.08,0,-ph*.52,ph*.62);halo.addColorStop(0,'rgba(255,220,150,.34)');halo.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(0,-ph*.52,pw*.78,ph*.58,0,0,7);ctx.fill();
-  var rim=spriteRim(im),ro=Math.max(8,ph*.020);
+  var rim=spriteRim(im),ro=Math.max(10,ph*.030);
   ctx.globalAlpha=.95;
   [[-ro,0],[ro,0],[0,-ro],[0,ro]].forEach(function(o){
    ctx.drawImage(rim,-pw/2+o[0],-ph+o[1],pw,ph);});
@@ -8233,7 +8233,7 @@ function draw(t){
  c.style.setProperty('visibility','visible','important');
  c.style.setProperty('pointer-events','none','important');
  c.style.width=r.width+'px';c.style.height=r.height+'px';
- var _p0=window.__etrPos||{};c.style.background='#241d33'; /* one camera-matched main map only; no mismatched whole-map layer behind it */
+ var _p0=window.__etrPos||{};if(!_p0.inside){c.style.background="#241d33 url('./assets/redesign/ash-city/overview/ash-city-overview.webp') center/cover no-repeat";}else{c.style.background='#241d33';} /* main isometric map guaranteed behind the camera canvas while art loads; canvas plate then matches camera */
  /* Cap backing-store pixels on phones: full DPR on two stacked canvases
     janks movement; 1.5 keeps the map crisp at a fraction of the fill cost. */
  var dpr=Math.min(r.width<=520?1.5:2,window.devicePixelRatio||1);
@@ -8247,7 +8247,7 @@ function draw(t){
     (one district at a time, buildings at real size vs the avatar);
     landscape ~2400 across. The minimap shows the whole partitioned world. */
  var inRoom=p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow';
- var scale=r.width<r.height?r.width/(inRoom?1450:4600):r.width/5200; /* pulled back: whole main isometric map district visible, avatar enlarged below */
+ var scale=r.width<r.height?r.width/(inRoom?1450:2600):r.width/5200; /* close isometric RPG camera: main map fills the phone, buildings/avatar at readable real scale, no purple bands */
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
  cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
@@ -8286,10 +8286,10 @@ function draw(t){
  window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
- person(A.avatar,ax,ay+bob,980,'Eron','#9fe8ff',0,draw._face);
+ person(A.avatar,ax,ay+bob,760,'Eron','#9fe8ff',0,draw._face);
  var pr=prog(),hp=pr.hp==null?243:pr.hp;
- ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-140,ay-1120,280,30);
- ctx.fillStyle='#dc2645';ctx.fillRect(ax-138,ay-1118,276*Math.max(0,Math.min(1,hp/243)),24);
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-140,ay-890,280,30);
+ ctx.fillStyle='#dc2645';ctx.fillRect(ax-138,ay-888,276*Math.max(0,Math.min(1,hp/243)),24);
  }
  /* ash embers */
  ctx.fillStyle='rgba(255,170,80,.75)';
