@@ -5984,6 +5984,12 @@ function drawCity(t,playerEnt){
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
  overheadBanners(t);
+ /* district nameplates: five Ash City sections readable on the map */
+ [['بخش مرکزی',.50,.46],['بخش تجاری',.78,.56],['خدمات و حرفه‌ها',.20,.56],['اجتماعی و ماجراجویان',.68,.78],['مسکونی آرام',.34,.82]].forEach(function(d){
+  var x=wx(d[1]),y=wy(d[2]);ctx.fillStyle='rgba(18,12,30,.72)';
+  ctx.beginPath();ctx.roundRect(x-86,y-16,172,30,15);ctx.fill();
+  ctx.strokeStyle='rgba(212,175,55,.6)';ctx.lineWidth=1.5;ctx.stroke();
+  label(d[0],x,y+5,'#ffe9a8',13);});
 }
 function drawRegion(t,playerEnt){
  if(ok(A.region))ctx.drawImage(A.region,0,0,WW,WH);
@@ -5992,7 +5998,24 @@ function drawRegion(t,playerEnt){
  ctx.fillStyle='rgba(92,74,62,.85)';ctx.fillRect(0,WH*.58-46,WW,92);
  ctx.fillStyle='rgba(255,255,255,.06)';for(var pi=0;pi<26;pi++)ctx.fillRect(24+pi*64,WH*.58-34+(pi%2)*40,40,22);
  groundDetail(t,true);
+ /* Vardash river crossing the path, animated banks (flat, walkable) */
+ ctx.strokeStyle='rgba(70,110,180,.75)';ctx.lineWidth=54;ctx.beginPath();
+ ctx.moveTo(WW*.56,-40);ctx.bezierCurveTo(WW*.50,WH*.3,WW*.62,WH*.62,WW*.54,WH+40);ctx.stroke();
+ ctx.strokeStyle='rgba(190,225,255,'+(.45+.3*Math.sin(t/500))+')';ctx.lineWidth=4;
+ for(var rv=0;rv<5;rv++){ctx.beginPath();ctx.moveTo(WW*.545+rv*9,WH*.52+rv*26);
+  ctx.quadraticCurveTo(WW*.575+rv*9,WH*.56+rv*26,WW*.545+rv*9,WH*.60+rv*26);ctx.stroke();}
+ label('🌊 رود ورداش',WW*.60,WH*.50,'#cfe6ff',14);
  var ents=[];function ent(y,fn){ents.push({y:y,fn:fn});}
+ /* zone arches eastward: six Region 1 zones with level ranges */
+ [['جنگل سوخته ۱-۲',.10],['بیشه خارزار ۳-۴',.27],['تپه‌های خاکستر ۵-۶',.43],['رود ورداش ۷-۸',.59],['دشت جنوبی ۹',.74],['ویرانه ریشه‌پوش ۱۰',.90]].forEach(function(z){
+  var x=wx(z[1]),y=wy(.60);
+  ent(y+70,function(){ctx.strokeStyle='#4a3524';ctx.lineWidth=10;
+   ctx.beginPath();ctx.moveTo(x-70,y+66);ctx.lineTo(x-70,y-96);ctx.moveTo(x+70,y+66);ctx.lineTo(x+70,y-96);ctx.stroke();
+   ctx.strokeStyle='#7c3aed';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(x-78,y-96);
+   ctx.quadraticCurveTo(x,y-140,x+78,y-96);ctx.stroke();
+   ctx.fillStyle='rgba(18,12,30,.78)';ctx.beginPath();ctx.roundRect(x-92,y-176,184,32,16);ctx.fill();
+   ctx.strokeStyle='rgba(212,175,55,.65)';ctx.lineWidth=1.5;ctx.stroke();
+   label(z[0],x,y-154,'#ffe9a8',13);});});
  for(var i=0;i<34;i++)(function(i){var tx3=60+(i*173)%(WW-120),ty3=150+(i*211)%(WH-220);
   ent(ty3,function(){tree(tx3,ty3,1+((i*7)%5)*.12,t);});})(i);
  [[A.dungeon,.16,.42,300,'سیاه‌چال بیشه خارزار'],[A.tower,.50,.40,260,'برج باستانی · ۲۰ طبقه'],
