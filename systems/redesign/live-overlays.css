@@ -169,3 +169,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
  input,textarea,select{font-size:16px!important}
  button,a,input,textarea,select{touch-action:manipulation}
 }
+/* Mobile integration: short landscape phones. Keep the map readable:
+   compact vitals/minimap/objective, banner under the top row, hint/guide
+   clear of the joystick and contextual action. */
+@media (orientation:landscape) and (max-height:500px){
+ #etr-rpg-vitals{left:calc(8px + env(safe-area-inset-left,0px));top:calc(6px + env(safe-area-inset-top,0px));width:142px;padding:5px 8px;font-size:9px}
+ #etr-rpg-objective{left:calc(158px + env(safe-area-inset-left,0px));right:auto;top:calc(6px + env(safe-area-inset-top,0px));transform:none;max-width:calc(100vw - 286px);font-size:10px;padding:4px 10px}
+ #etr-rpg-minimap{right:calc(8px + env(safe-area-inset-right,0px));top:calc(6px + env(safe-area-inset-top,0px));width:76px;height:61px}
+ #etr-rpg-banner{top:calc(42px + env(safe-area-inset-top,0px));max-width:70vw;white-space:normal;text-align:center;font-size:11px;padding:5px 12px}
+ #etr-move-hint{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;max-width:46vw;white-space:normal;text-align:center;line-height:1.5;font-size:10px!important}
+ #etr-rpg-guide{bottom:calc(52px + env(safe-area-inset-bottom,0px));font-size:20px}
+ .explore-controls .joystick-base{width:88px;height:88px}
+ #etr-overlay-joy{width:76px!important;height:76px!important}
+}
