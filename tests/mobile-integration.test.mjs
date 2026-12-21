@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu24/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu24/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu25/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu25/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -170,3 +170,11 @@ assert.match(js, /data-prof-filter/);
 assert.match(js, /کارگاه حرفه‌های زندگی/);
 assert.match(css, /\.etr-prof-row\.selected/);
 assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}professionsWindow/);
+
+// RPG mailbox window: inbox/gift/system tabs in menu only, bag stays items.
+assert.match(js, /function mailWindow\(p\)/);
+assert.match(js, /bindMailWindow\(detail\)/);
+assert.match(js, /data-mail-filter/);
+assert.match(js, /صندوق پست خاکستر/);
+assert.match(css, /\.etr-mail-row\.selected/);
+assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}mailWindow/);

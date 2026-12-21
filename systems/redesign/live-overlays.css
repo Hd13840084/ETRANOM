@@ -565,3 +565,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-prof-window .etr-prof-row{min-height:58px}
 .etr-prof-row .etr-ach-bar i{background:linear-gradient(90deg,#2f9e8f,#5cc87a,#ffe9a8)}
 .etr-prof-row.selected{border-color:#5cc87a;box-shadow:0 0 14px rgba(92,200,122,.45)}
+.etr-mail-window .etr-mail-row{min-height:58px}
+.etr-mail-row.selected{border-color:#e8b64c;box-shadow:0 0 14px rgba(232,182,76,.5)}

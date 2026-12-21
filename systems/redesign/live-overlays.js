@@ -6664,6 +6664,53 @@ function bindZonesWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Classic RPG mailbox window (inspired by MMO mailbox screens: inbox
+   tabs, letter rows with sender and attachment mark, detail plaque;
+   original ETRANOM implementation, no copy). Menu mail section only;
+   gifts land in the bag, nothing added to the map. */
+function mailWindow(p){
+ var streak=p.mailStreak||0,priv=p.privateMsgs||0,sent=p.giftsSent||0,kind=p.kindness||0;
+ var rows=[
+  ['✉','نامه روزانه شهر خاکستر','inbox',streak>0?'زنجیره '+streak+' روز':'امروز خوانده نشده','فرستنده: شورای شهر خاکستر','هر روز که وارد بازی شوی یک نامه روزانه می‌رسد؛ زنجیره فعلی تو '+streak+' روز است و با ورود روزانه ادامه پیدا می‌کند.'],
+  ['💬','پیام‌های خصوصی بازیکن‌ها','inbox',priv+' پیام','پیام خصوصی','گفتگوی خصوصی با بازیکن‌های دیگر همین‌جا در صندوق پست نگه داشته می‌شود؛ روی نقشه فقط چت عمومی میدان دیده می‌شود.'],
+  ['🎁','هدیه‌های فرستاده‌شده','gift',sent+' هدیه','امتیاز مهربانی '+kind,'هدیه‌ای که برای دوست یا هم‌انجمنی می‌فرستی امتیاز مهربانی می‌دهد؛ هدیه دریافتی مستقیم در کوله می‌نشیند و کوله فقط وسایل توست.'],
+  ['🏰','خبر انجمن و رتبه','system','سیستم','انجمن و بازار','خبر انجمن، رتبه و نتیجه فروش بازار به‌صورت نامه سیستمی می‌رسد تا روی نقشه دکمه و اعلان اضافی نباشد.'],
+  ['📜','اعلان ماموریت و باس','system','سیستم','ماموریت و رویداد','شروع رویداد، باس جهانی و ماموریت تازه با نامه سیستمی خبر داده می‌شود؛ رفتن به آن‌ها با راه‌رفتن روی نقشه است، دکمه سفر وجود ندارد.']
+ ];
+ var list=rows.map(function(r){
+  return '<button class="etr-market-row etr-mail-row" data-mail-row="'+r[2]+'" data-name="'+r[0]+' '+r[1]+'"'
+   +' data-meta="'+r[5]+'<br>'+r[4]+' · '+r[3]+'">'
+   +'<span class="etr-market-medal">'+r[0]+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+r[1]+'</b><small>'+r[4]+'</small></span>'
+   +'<span class="etr-skill-lv">'+r[3]+'</span></button>';
+ }).join('');
+ return '<div class="etr-market-window etr-mail-window"><div class="etr-market-banner"><span class="etr-market-crest">✉</span><div>'
+  +'<b>صندوق پست خاکستر</b>'
+  +'<small>زنجیره نامه روزانه '+streak+' روز · پیام خصوصی '+priv+' · هدیه فرستاده '+sent+'</small>'
+  +'<small>نامه و هدیه و خبر سیستم فقط همین‌جا در منو هستند؛ روی نقشه دکمه پست نیست.</small></div></div>'
+  +'<div class="etr-market-strip"><span>✉ زنجیره روزانه<b>'+streak+'</b></span><span>💬 پیام خصوصی<b>'+priv+'</b></span>'
+  +'<span>🎁 هدیه<b>'+sent+'</b></span><span>💛 مهربانی<b>'+kind+'</b></span></div>'
+  +'<div class="etr-quest-tabs etr-market-tabs" role="tablist">'
+  +[['all','همه'],['inbox','نامه'],['gift','هدیه'],['system','سیستم']].map(function(t,i){
+     return '<button role="tab" data-mail-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-market-list">'+list+'</div>'
+  +'<div class="etr-bag-detail" id="etr-mail-detail">روی یک نامه بزن تا متن و فرستنده‌اش را ببینی؛ هدیه دریافتی در کوله می‌نشیند و کوله فقط وسایل توست.</div>'
+  +'</div>';
+}
+function bindMailWindow(root){
+ root.querySelectorAll('[data-mail-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-mail-filter');
+  root.querySelectorAll('[data-mail-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-mail-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-mail-row')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-mail-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-mail-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-mail-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">✉</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6682,7 +6729,7 @@ var MENU_SECTIONS=[
  ['market','🏪','بازار','خرید، فروش و حراج',function(p){return Promise.resolve(marketWindow(p));}],
  ['achievements','🏆','دستاورد','تالار دستاورد و لقب',function(p){return Promise.resolve(achievementsWindow(p));}],
  ['professions','🔨','حرفه‌ها','کارگاه حرفه‌های زندگی',function(p){return Promise.resolve(professionsWindow(p));}],
- ['mail','✉','نامه و هدیه','نامه، هدیه و پیام خصوصی',function(p){return Promise.resolve(menuCard('✉','نامه‌های تو','زنجیره نامه روزانه '+(p.mailStreak||0)+' روز · پیام خصوصی '+(p.privateMsgs||0))+menuCard('🎁','هدیه‌ها','هدیه فرستاده '+(p.giftsSent||0)+' · امتیاز مهربانی '+(p.kindness||0)));}],
+ ['mail','✉','نامه و هدیه','صندوق پست، هدیه و خبر سیستم',function(p){return Promise.resolve(mailWindow(p));}],
  ['settings','⚙','تنظیمات','صدا، ذخیره و راهنما',function(p){return Promise.resolve(menuCard('🔊','صدا و نمایش','صدا '+(p.sound===false?'خاموش':'روشن')+' · ذخیره ابری '+(p.cloudSaves||0)+' بار')+menuCard('🧭','راهنمای حرکت','جوی‌استیک پایین چپ · تعامل و نبرد فقط وقتی نزدیک چیزی هستی<br>ورود به منطقه و ساختمان با راه‌رفتن روی نقشه است.'));}],
  ['system','⚙','سیستم','ذخیره، راهنما و تنظیمات',function(p){return Promise.resolve(menuCard('⚙','ذخیره و راهنما','ذخیره ابری '+(p.cloudSaves||0)+' بار<br>حرکت با جوی‌استیک · ورود به ساختمان و منطقه با راه‌رفتن روی نقشه<br>نبرد فقط کادر کارتی متنی است و مهارت‌ها منو هستند.'));}]
 ];
@@ -6693,7 +6740,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){
