@@ -9989,7 +9989,7 @@ async function run(mode) {
                     window.ETRANOM_CURRENT_SEASON_V2158 = currentWeatherV2157.season;
                     ETRANOM_ENVIRONMENT_AUDIO_V2160.update({ regionId: weatherRegionId, season: currentWeatherV2157.season, weather: currentWeatherV2157, hour: state.worldClock.hour || 0, minute: state.worldClock.minute || 0 }, t);
                     const floorA = (floorPalette === null || floorPalette === void 0 ? void 0 : floorPalette.floorA) || '#343b35', floorB = (floorPalette === null || floorPalette === void 0 ? void 0 : floorPalette.floorB) || '#3b423a';
-                    ctx.save(); if (window.__etranomBackdropReadyV2257) ctx.globalAlpha = .18;
+                    ctx.save(); if (window.__etranomBackdropReadyV2257) ctx.globalAlpha = .04;
                     ctx.fillStyle = floorA;
                     ctx.fillRect(-1800, -200, W + 1800, H + 200);
                     for (let y = Math.floor((p.y - 1000) / 64) * 64; y < p.y + 1050; y += 64)
@@ -10008,8 +10008,8 @@ async function run(mode) {
                             ctx.stroke();
                         }
                     ctx.restore();
-                    redesignBuildingImages.forEach(b => { if (Math.abs(b.x-p.x)>1400||Math.abs(b.y-p.y)>1400) return; if (b.img.complete && b.img.naturalWidth) { ctx.save(); ctx.globalAlpha = .96; ctx.drawImage(b.img, b.x - 150, b.y - 170, 300, 220); ctx.restore(); } });
-                    if (redesignPlayerImage.complete && redesignPlayerImage.naturalWidth) { ctx.save(); ctx.drawImage(redesignPlayerImage, p.x - 42, p.y - 118, 84, 118); ctx.restore(); }
+                    redesignBuildingImages.forEach(b => { if (Math.abs(b.x-p.x)>1400||Math.abs(b.y-p.y)>1400) return; if (b.img.complete && b.img.naturalWidth) { ctx.save(); ctx.globalAlpha = .96; ctx.drawImage(b.img, b.x - 220, b.y - 250, 440, 320); ctx.restore(); } });
+                    if (redesignPlayerImage.complete && redesignPlayerImage.naturalWidth) { ctx.save(); ctx.shadowColor='#8b5cf6'; ctx.shadowBlur=18; ctx.drawImage(redesignPlayerImage, p.x - 60, p.y - 170, 120, 170); ctx.restore(); }
                     // لکه‌های زمینی و سنگ‌ریزه‌ها برای خوانایی بافت پیکسلی.
                     for (let gy = Math.floor((p.y - 900) / 128) * 128; gy < p.y + 950; gy += 128)
                         for (let gx = Math.floor((p.x - 1000) / 128) * 128; gx < p.x + 1000; gx += 128) {
