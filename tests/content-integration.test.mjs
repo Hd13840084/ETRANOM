@@ -22,4 +22,7 @@ for(let r=1;r<=10;r++)assert.equal(quests.filter(q=>q.region===r).length,12,'que
 assert.ok(live.includes('content-complete/monsters-all-regions.json'),'next monster wired into existing bag sheet');
 assert.ok(live.includes('etr-next-monster'),'next monster element present');
 for(let r=1;r<=10;r++)assert.equal(monsters.filter(m=>m.region===r).length,36,'monsters region '+r);
+assert.ok(live.includes('content-complete/towers.json'),'next tower wired into existing bag sheet');
+assert.ok(live.includes('etr-next-tower'),'next tower element present');
+for(let r=1;r<=10;r++)assert.equal(towers.filter(t=>t.region===r).length,1,'tower region '+r);
 console.log('content-integration ok',summary);
