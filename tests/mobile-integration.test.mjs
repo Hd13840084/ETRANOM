@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu20/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu20/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu21/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu21/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -156,3 +156,9 @@ assert.match(js, /data-market-filter/);
 assert.match(js, /bindMarketWindow\(detail\)/);
 assert.match(css, /\.etr-market-row\.rarity-legendary/);
 assert.doesNotMatch(js, /etr-bag-grid[\s\S]{0,200}marketWindow/);
+
+// Classic RPG HUD zones: compass/target/wallet/status, display-only.
+assert.match(js, /etr-rpg-compass/);
+assert.match(js, /etr-rpg-target/);
+assert.match(css, /#etr-rpg-wallet/);
+assert.match(css, /pointer-events:none/);

@@ -525,3 +525,33 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-market-row.selected{transform:translateY(-1px);box-shadow:0 0 20px rgba(234,179,8,.55)}
 .etr-market-medal{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(234,179,8,.85);background:radial-gradient(circle at 35% 25%,rgba(234,179,8,.55),rgba(44,34,10,.95) 65%);font-size:24px}
 @media(max-width:560px){.etr-market-strip{grid-template-columns:repeat(2,1fr)}}
+
+/* Classic RPG HUD zones: compass + target top-center, wallet under minimap,
+   status icons under player frame. Display-only, never blocks touches. */
+#etr-rpg-compass,#etr-rpg-target,#etr-rpg-wallet,#etr-rpg-status{position:fixed;z-index:1998;display:none;align-items:center;gap:7px;pointer-events:none;background:linear-gradient(160deg,rgba(38,24,64,.88),rgba(12,8,24,.88));border:1px solid rgba(212,175,55,.65);border-radius:999px;color:#ffe9a8;font:700 11px Tahoma,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.5);backdrop-filter:blur(3px)}
+#etr-rpg-compass{left:50%;top:calc(40px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:4px 12px;max-width:94vw}
+#etr-rpg-compass .etr-compass-arrow{color:#d4af37;font-size:14px}
+#etr-rpg-compass .etr-compass-strip{display:flex;gap:6px;color:#9d8fc7;font-size:9px}
+#etr-rpg-compass .etr-compass-strip i{font-style:normal;opacity:.55}
+#etr-rpg-compass .etr-compass-strip i.on{opacity:1;color:#ffe9a8;font-weight:900}
+#etr-rpg-target{left:50%;top:calc(74px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:5px 14px 5px 8px;border-radius:16px;max-width:94vw}
+#etr-rpg-target .etr-target-icon{font-size:20px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+#etr-rpg-target b{display:block;font-size:12px;line-height:1.5}
+#etr-rpg-target small{display:block;color:#cdbcf5;font-size:10px;line-height:1.5}
+#etr-rpg-wallet{right:12px;top:calc(142px + env(safe-area-inset-top,0px));padding:4px 11px;font-variant-numeric:tabular-nums}
+#etr-rpg-status{left:12px;top:calc(118px + env(safe-area-inset-top,0px));padding:4px 9px;border-radius:14px;max-width:46vw;overflow:hidden}
+#etr-rpg-status span{display:flex;align-items:center;gap:3px;white-space:nowrap}
+#etr-rpg-status small{color:#cdbcf5;font-size:9px;max-width:74px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){
+ #etr-rpg-compass{top:calc(118px + env(safe-area-inset-top,0px))}
+ #etr-rpg-compass .etr-compass-strip{display:none}
+ #etr-rpg-target{top:calc(150px + env(safe-area-inset-top,0px))}
+ #etr-rpg-wallet{right:10px;top:calc(134px + env(safe-area-inset-top,0px))}
+ #etr-rpg-status{left:10px;top:calc(96px + env(safe-area-inset-top,0px))}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #etr-rpg-compass{top:calc(38px + env(safe-area-inset-top,0px))}
+ #etr-rpg-target{top:calc(70px + env(safe-area-inset-top,0px));padding:3px 11px 3px 6px}
+ #etr-rpg-wallet{right:calc(8px + env(safe-area-inset-right,0px));top:calc(72px + env(safe-area-inset-top,0px))}
+ #etr-rpg-status{left:calc(8px + env(safe-area-inset-left,0px));top:calc(88px + env(safe-area-inset-top,0px))}
+}

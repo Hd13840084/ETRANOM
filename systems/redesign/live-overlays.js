@@ -7713,7 +7713,7 @@ function cleanHud(){
  mm.style.display=inWorld?'block':'none';
  if(!inWorld){banner.style.display='none';return;}
  /* hide duplicate old fixed overlays/minimaps/menus; keep movement HUD only */
- var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-xp-bar','etr-panel-backdrop','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner'];
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-xp-bar','etr-panel-backdrop','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner','etr-rpg-compass','etr-rpg-target','etr-rpg-wallet','etr-rpg-status'];
  Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
   if(keep.indexOf(el.id)>=0)return;
   if(el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
@@ -7942,7 +7942,7 @@ function clean(){
  var inWorld=!!document.querySelector('.explore-viewport');
  guide.style.display=inWorld?'block':'none';
  if(!inWorld)return;
- var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-xp-bar','etr-panel-backdrop','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner','etr-rpg-fx','etr-rpg-objective','etr-rpg-guide'];
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-game-menu-btn','etr-game-menu-sheet','etr-move-hint','etr-xp-bar','etr-panel-backdrop','etr-joy-bar','etr-overlay-joy','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner','etr-rpg-fx','etr-rpg-objective','etr-rpg-guide','etr-rpg-compass','etr-rpg-target','etr-rpg-wallet','etr-rpg-status'];
  Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
   if(keep.indexOf(el.id)>=0||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
   if(el.querySelector&&el.querySelector('.explore-viewport'))return;
@@ -9816,3 +9816,60 @@ window.__etrServicesProps={props:PROPS.length};
 })();
 /* Restore native timers after overlay registration; engine timers stay native. */
 if(window.__etrNativeSetInterval){window.setInterval=window.__etrNativeSetInterval;delete window.__etrNativeSetInterval;}
+
+/* Classic RPG HUD zones (inspired by MMO/RPG layouts & RuneScape Mobile
+   context-sensitive UI lessons; original ETRANOM implementation, no copy):
+   player frame top-left (existing), minimap top-right (existing), compass +
+   target frame top-center, currency under minimap, status icons under the
+   player frame. Display-only: no new buttons, no travel button. */
+(function(){
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function mk(id){var el=document.getElementById(id);if(!el){el=document.createElement('div');el.id=id;document.body.appendChild(el);}return el;}
+var compass=mk('etr-rpg-compass'),target=mk('etr-rpg-target'),
+    wallet=mk('etr-rpg-wallet'),status=mk('etr-rpg-status');
+var CITY=[['برام · آهنگری',.82,.42],['الا · مسافرخانه',.18,.42],['لیورا · کیمیاگری',.15,.68],
+ ['تورن · انجمن',.85,.68],['نارا · درمانگاه',.50,.72],['آمون · افسونگر',.32,.66],
+ ['سنا · معبد آتش',.68,.66],['میرا · اصطبل',.22,.80],['آردن · نگهبانی',.50,.34],
+ ['رن · بازار بازیکنان',.78,.80],['دروازه شمالی ← جنگل سوخته',.50,.16],['فواره شهر خاکستر',.50,.52]];
+var REGION=[['گرگ وحشی',.24,.58],['مرد مرده',.48,.66],['جادوگر مرده',.66,.58],
+ ['سیاه‌چال بیشه خارزار',.16,.48],['برج باستانی',.50,.44],['باس منطقه',.82,.40],
+ ['برگشت به شهر خاکستر',.50,.88]];
+var heading=-Math.PI/2,last=null;
+var DIRS=['شمال','شمال‌شرق','شرق','جنوب‌شرق','جنوب','جنوب‌غرب','غرب','شمال‌غرب'];
+var ARROWS=['⬆','⬈','➡','⬊','⬇','⬋','⬅','⬉'];
+function dirIdx(dx,dy){var a=Math.atan2(dy,dx)+Math.PI/2;if(a<0)a+=Math.PI*2;return Math.round(a/(Math.PI/4))%8;}
+function fa(n){return String(n).replace(/[0-9]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d];});}
+setInterval(function(){
+ var inWorld=!!document.querySelector('.explore-viewport'),p=window.__etrPos;
+ var show=inWorld&&p;
+ [compass,target,wallet,status].forEach(function(el){el.style.display=show?'flex':'none';});
+ if(!show){last=null;return;}
+ if(last){var dx=p.x-last.x,dy=p.y-last.y;
+  if(Math.abs(dx)+Math.abs(dy)>.0004)heading=Math.atan2(dy,dx);}
+ last={x:p.x,y:p.y};
+ var hi=dirIdx(Math.cos(heading),Math.sin(heading));
+ compass.innerHTML='<span class="etr-compass-arrow">'+ARROWS[hi]+'</span><b>'+DIRS[hi]+'</b>'
+  +'<span class="etr-compass-strip">'+DIRS.map(function(d,i){
+     return '<i class="'+(i===hi?'on':'')+'">'+d+'</i>';}).join('')+'</span>';
+ var pois=p.inside==='region'?REGION:CITY,best=null,bd=1e9;
+ if(!p.inside||p.inside==='region'){
+  pois.forEach(function(q){var d=Math.hypot((q[1]-p.x)*932,(q[2]-p.y)*685);
+   if(d<bd){bd=d;best=q;}});
+ }
+ if(best){var ti=dirIdx(best[1]-p.x,best[2]-p.y);
+  target.innerHTML='<span class="etr-target-icon">'+(p.inside==='region'?'⚔':'📍')+'</span>'
+   +'<span><b>'+best[0]+'</b><small>'+ARROWS[ti]+' '+DIRS[ti]+' · '+fa(Math.max(1,Math.round(bd)))+' متر'
+   +(bd<70?' · نزدیک هستی':'')+'</small></span>';
+ }else target.innerHTML='<span class="etr-target-icon">🏠</span><span><b>داخل ساختمان</b><small>⬇ جنوب: خروج با راه‌رفتن</small></span>';
+ var pr=prog();
+ wallet.innerHTML='<span>🪙 '+fa(pr.gold||0)+'</span><span>💎 '+fa(pr.gems||0)+'</span>';
+ var icons=[];
+ if(pr.titleName||pr.title)icons.push(['👑',pr.titleName||pr.title]);
+ if(pr.guildName)icons.push(['🏰',pr.guildName]);
+ if(pr.companionName||pr.petName)icons.push(['🐺',pr.companionName||pr.petName]);
+ icons.push(['🏆','پیروزی '+fa(pr.wins||0)]);
+ status.innerHTML=icons.slice(0,4).map(function(x){
+  return '<span title="'+x[1]+'">'+x[0]+'<small>'+x[1]+'</small></span>';}).join('');
+},300);
+window.__etrRpgHudZones={compass:true,target:true,wallet:true,status:true};
+})();
