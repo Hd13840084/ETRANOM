@@ -30,3 +30,15 @@ assert.match(html, /chimney smoke/, 'animated smoke');
 assert.match(html, /swaying banners/, 'animated banners/grass');
 assert.match(html, /candle flames/, 'animated flames');
 console.log('simple-engine battle+living ok');
+
+// Ash City complete stage: 11 buildings, services, guild quest, fountain, minimap, pets
+for (const b of ['آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','انجمن تورن','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','اصطبل میرا','نگهبانی آردن','بازار رن','تالار نبرد'])
+  assert.ok(html.includes(b), 'building ' + b);
+assert.match(html, /acceptQuest/, 'guild quest accept');
+assert.match(html, /turnQuest/, 'guild quest turn-in');
+assert.match(html, /فواره کریستال/, 'fountain interaction');
+assert.match(html, /city minimap/, 'minimap');
+assert.match(html, /const pets=/, 'wandering city pets');
+assert.match(html, /فروش همه مواد/, 'market sells materials');
+assert.match(html, /اسب خاکستر \(سرعت بیشتر\)/, 'stable mount');
+console.log('simple-engine ash-city-complete ok');
