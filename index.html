@@ -1558,7 +1558,7 @@ body:has(.starting-region-map) #etr-social-launch,body:has(.starting-region-map)
 .exploration-screen .explore-viewport{background:#17191a url('./assets/redesign/live/live-ash-city.webp') center/cover no-repeat}.explore-viewport canvas{opacity:0}.explore-viewport{background-size:cover!important}.shell,.panel{background-image:linear-gradient(rgba(12,10,18,.88),rgba(12,10,18,.94)),url('./assets/redesign/ui-complete/ui-menus-pages.webp')!important;background-size:cover!important}.etr-battle-screen{background-image:linear-gradient(rgba(10,8,16,.82),rgba(10,8,16,.9)),url('./assets/redesign/battle-card-frame/battle-card-frame-main.webp')!important;background-size:cover!important;background-position:center!important}
 </style>
 <script>
-(function(){var c=document.createElement('canvas');c.style.cssText='position:fixed;z-index:55;pointer-events:none;border-radius:12px';document.body.appendChild(c);var ctx=c.getContext('2d');
+(function(){var c=document.createElement('canvas');c.style.cssText='position:fixed;z-index:999;pointer-events:none;border-radius:12px';document.body.appendChild(c);var ctx=c.getContext('2d');
 function img(s){var i=new Image();i.src=s;return i;}
 var ground=img('./assets/redesign/live/live-ash-city.webp');
 var avatar=img('./assets/characters/v2063-fullbody/gunner_2.webp');
@@ -1589,7 +1589,7 @@ if(keys['ArrowLeft']||keys['a'])tx-=.008;if(keys['ArrowRight']||keys['d'])tx+=.0
 var solids=[[.03,.05,.30,.29],[.70,.05,.97,.29],[.38,.02,.62,.22],[.03,.34,.27,.55],[.73,.34,.97,.55]];
 solids.forEach(function(s){if(px>s[0]&&px<s[2]&&py>s[1]&&py<s[3]){py=s[3]+.01;ty=py;}});var ax=c.width*px,ay=c.height*py;
 ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(ax,ay,42,12,0,0,7);ctx.fill();
-if(ok(avatar)){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;var bob=Math.sin(Date.now()/280)*4;ctx.drawImage(avatar,ax-60,ay-172+bob,120,172);ctx.shadowBlur=0;}
+if(ok(avatar)){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;var bob=Math.sin(Date.now()/280)*4;ctx.drawImage(avatar,ax-70,ay-200+bob,140,200);ctx.shadowBlur=0;}
 ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('Eron · سطح ۱',ax,ay+22);ctx.font='bold 11px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText('برام · الا · لیورا · تورن · نارا · آمون · سنا · میرا · آردن · رن',c.width/2,c.height*.88);ctx.fillStyle='#ffe9a8';ctx.fillText('شهر خاکستر · فواره مرکزی',c.width/2,c.height*.93);
 var near=py<.36?(px<.35?'مسافرخانه الا':px>.65?'آهنگری برام':'دروازه شمالی'):py<.62?(px<.3?'کیمیاگری لیورا':px>.7?'خیابان ساختمان‌ها':'فواره مرکزی'):'NPCهای شهر';
 ctx.fillStyle='rgba(20,14,34,.85)';ctx.fillRect(c.width/2-110,c.height*.84,220,26);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('نزدیک: '+near,c.width/2,c.height*.84+18);ctx.shadowBlur=0;
