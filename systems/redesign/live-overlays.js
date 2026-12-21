@@ -6711,6 +6711,70 @@ function bindMailWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Classic RPG settings window (inspired by mobile RPG options screens:
+   category tabs, toggle switches, volume sliders, segmented quality;
+   original ETRANOM implementation, no copy). One fixed home in the menu;
+   the old duplicate system card is merged here. Settings persist in the
+   player progress and apply immediately (sound flag + page dataset). */
+function settingsOf(p){var d={sound:p.sound!==false,music:70,effects:80,quality:'high',effectsFx:true,shake:true,joystick:'normal',vibrate:true,chatFilter:true,nameplates:true};var st=p.settings||{};for(var k in d)if(st[k]!==undefined)d[k]=st[k];return d;}
+function applySettings(p){var st=settingsOf(p);p.settings=st;p.sound=st.sound;try{document.documentElement.dataset.etrQuality=st.quality;document.documentElement.dataset.etrJoystick=st.joystick;document.documentElement.dataset.etrFx=st.effectsFx?'on':'off';}catch(e){}return st;}
+function settingsWindow(p){
+ var st=applySettings(p);
+ function tog(tab,key,icon,title,desc){return '<button class="etr-market-row etr-set-row" data-set-row="'+tab+'" data-set-toggle="'+key+'">'
+  +'<span class="etr-market-medal">'+icon+'</span><span class="etr-bestiary-main"><b>'+title+'</b><small>'+desc+'</small></span>'
+  +'<span class="etr-set-switch'+(st[key]?' on':'')+'"><i></i></span></button>';}
+ function slider(tab,key,icon,title){return '<div class="etr-market-row etr-set-row" data-set-row="'+tab+'">'
+  +'<span class="etr-market-medal">'+icon+'</span><span class="etr-bestiary-main"><b>'+title+' · <span data-set-val="'+key+'">'+st[key]+'</span>٪</b>'
+  +'<input type="range" min="0" max="100" step="5" value="'+st[key]+'" data-set-slider="'+key+'" aria-label="'+title+'"></span></div>';}
+ function seg(tab,key,icon,title,opts){return '<div class="etr-market-row etr-set-row" data-set-row="'+tab+'">'
+  +'<span class="etr-market-medal">'+icon+'</span><span class="etr-bestiary-main"><b>'+title+'</b>'
+  +'<span class="etr-set-seg">'+opts.map(function(o){return '<button data-set-seg="'+key+'" data-set-opt="'+o[0]+'" class="'+(st[key]===o[0]?'active':'')+'">'+o[1]+'</button>';}).join('')+'</span></span></div>';}
+ var rows=tog('sound','sound','🔊','صدای بازی','روشن و خاموش کردن همه صداها')
+  +slider('sound','music','🎵','موسیقی محیط و شهر')
+  +slider('sound','effects','⚔','صدای نبرد و مهارت')
+  +seg('display','quality','🖼','کیفیت گرافیک',[['low','سبک'],['normal','معمولی'],['high','بالا']])
+  +tog('display','effectsFx','✨','جلوه‌های محیط','برگ و جرقه و پروانه روی نقشه')
+  +tog('display','nameplates','🏷','نام بازیکن و NPC','نشان دادن نام بالای سر شخصیت‌ها')
+  +tog('display','shake','📳','لرزش صفحه نبرد','لرزش کوتاه هنگام ضربه سنگین')
+  +seg('control','joystick','🕹','اندازه جوی‌استیک',[['small','کوچک'],['normal','معمولی'],['big','بزرگ']])
+  +tog('control','vibrate','📱','لرزش گوشی','لرزش هنگام ضربه و باز شدن صندوق')
+  +tog('account','chatFilter','💬','پالایه چت','پنهان کردن واژه‌های نامناسب در چت')
+  +'<div class="etr-market-row etr-set-row" data-set-row="account"><span class="etr-market-medal">☁</span>'
+  +'<span class="etr-bestiary-main"><b>ذخیره و حساب</b><small>ذخیره ابری '+(p.cloudSaves||0)+' بار · سطح '+(p.level||1)+' از ۱۰۰ · منطقه '+menuRegion(p)+'<br>حرکت با جوی‌استیک؛ ورود به ساختمان و منطقه با راه‌رفتن روی نقشه است و دکمه سفر وجود ندارد. نبرد فقط کادر کارتی متنی است و مهارت‌ها منو هستند.</small></span></div>';
+ return '<div class="etr-market-window etr-settings-window"><div class="etr-market-banner"><span class="etr-market-crest">⚙</span><div>'
+  +'<b>تنظیمات بازی</b><small>صدا، نمایش، کنترل و حساب؛ هر تغییر همان لحظه ذخیره می‌شود.</small>'
+  +'<small>تنظیمات فقط همین‌جا در منو هستند و روی نقشه دکمه اضافه نیست.</small></div></div>'
+  +'<div class="etr-market-strip"><span>🔊 صدا<b>'+(st.sound?'روشن':'خاموش')+'</b></span><span>🎵 موسیقی<b>'+st.music+'٪</b></span>'
+  +'<span>🖼 کیفیت<b>'+({low:'سبک',normal:'معمولی',high:'بالا'})[st.quality]+'</b></span><span>☁ ذخیره ابری<b>'+(p.cloudSaves||0)+'</b></span></div>'
+  +'<div class="etr-quest-tabs etr-market-tabs" role="tablist">'
+  +[['all','همه'],['sound','صدا'],['display','نمایش'],['control','کنترل'],['account','حساب']].map(function(t,i){
+     return '<button role="tab" data-set-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-market-list">'+rows+'</div>'
+  +'<div class="etr-bag-detail" id="etr-set-detail">روی هر کلید بزن تا همان لحظه اعمال و ذخیره شود؛ کوله فقط وسایل توست و تنظیمات در کوله نیست.</div>'
+  +'</div>';
+}
+function bindSettingsWindow(root){
+ function persist(mut,msg){var p=prog();var st=settingsOf(p);mut(st);p.settings=st;applySettings(p);
+  try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}
+  var det=root.querySelector('#etr-set-detail');if(det)det.innerHTML='<span class="etr-bag-icon">⚙</span><div><b>ذخیره شد</b><p>'+msg+'</p></div>';}
+ root.querySelectorAll('[data-set-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-set-filter');
+  root.querySelectorAll('[data-set-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-set-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-set-row')===f)?'flex':'none';});};});
+ root.querySelectorAll('[data-set-toggle]').forEach(function(b){b.onclick=function(){
+  var key=b.getAttribute('data-set-toggle');var sw=b.querySelector('.etr-set-switch');
+  persist(function(st){st[key]=!st[key];if(sw)sw.classList.toggle('on',st[key]);},'تنظیم «'+key+'» اعمال شد.');};});
+ root.querySelectorAll('[data-set-slider]').forEach(function(inp){inp.oninput=function(){
+  var key=inp.getAttribute('data-set-slider');var val=root.querySelector('[data-set-val="'+key+'"]');
+  if(val)val.textContent=inp.value;
+  persist(function(st){st[key]=Number(inp.value);},'بلندی صدا روی '+inp.value+'٪ ذخیره شد.');};});
+ root.querySelectorAll('[data-set-seg]').forEach(function(b){b.onclick=function(){
+  var key=b.getAttribute('data-set-seg'),opt=b.getAttribute('data-set-opt');
+  root.querySelectorAll('[data-set-seg="'+key+'"]').forEach(function(x){x.classList.toggle('active',x===b);});
+  persist(function(st){st[key]=opt;},'گزینه تازه اعمال و ذخیره شد.');};});
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6730,17 +6794,16 @@ var MENU_SECTIONS=[
  ['achievements','🏆','دستاورد','تالار دستاورد و لقب',function(p){return Promise.resolve(achievementsWindow(p));}],
  ['professions','🔨','حرفه‌ها','کارگاه حرفه‌های زندگی',function(p){return Promise.resolve(professionsWindow(p));}],
  ['mail','✉','نامه و هدیه','صندوق پست، هدیه و خبر سیستم',function(p){return Promise.resolve(mailWindow(p));}],
- ['settings','⚙','تنظیمات','صدا، ذخیره و راهنما',function(p){return Promise.resolve(menuCard('🔊','صدا و نمایش','صدا '+(p.sound===false?'خاموش':'روشن')+' · ذخیره ابری '+(p.cloudSaves||0)+' بار')+menuCard('🧭','راهنمای حرکت','جوی‌استیک پایین چپ · تعامل و نبرد فقط وقتی نزدیک چیزی هستی<br>ورود به منطقه و ساختمان با راه‌رفتن روی نقشه است.'));}],
- ['system','⚙','سیستم','ذخیره، راهنما و تنظیمات',function(p){return Promise.resolve(menuCard('⚙','ذخیره و راهنما','ذخیره ابری '+(p.cloudSaves||0)+' بار<br>حرکت با جوی‌استیک · ورود به ساختمان و منطقه با راه‌رفتن روی نقشه<br>نبرد فقط کادر کارتی متنی است و مهارت‌ها منو هستند.'));}]
+ ['settings','⚙','تنظیمات','صدا، نمایش، کنترل و حساب',function(p){return Promise.resolve(settingsWindow(p));}]
 ];
 /* RPG menu zones: every feature has one fixed home, like other RPG lobbies. */
-var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower']],['🧙 شخصیت',['character','equipment','skill','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','mail']],['📅 امروز و سیستم',['daily','settings','system']]];
+var MENU_ZONES=[['⚔ ماجراجویی',['quest','worldmap','monster','boss','zones','tower']],['🧙 شخصیت',['character','equipment','skill','achievements']],['💰 اقتصاد و حرفه‌ها',['market','craft','professions','npc']],['👥 اجتماعی',['social','party','mail']],['📅 امروز و سیستم',['daily','settings']]];
 function openMenuSection(id){
  var p=prog(),sec=null;MENU_SECTIONS.forEach(function(x){if(x[0]===id)sec=x;});if(!sec)return;
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);bindPartyWindow(detail);bindEquipmentWindow(detail);bindMarketWindow(detail);bindAchievementsWindow(detail);bindProfessionsWindow(detail);bindZonesWindow(detail);bindMailWindow(detail);bindSettingsWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){

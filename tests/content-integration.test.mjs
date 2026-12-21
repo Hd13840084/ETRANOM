@@ -95,3 +95,8 @@ assert.ok(live.includes('achievementsWindow')&&live.includes('data-ach-filter'),
 assert.ok(live.includes('professionsWindow')&&live.includes('data-prof-filter'),'professions graphical window with tabs present');
 assert.ok(live.includes('zonesWindow')&&live.includes('data-zone-filter'),'zones graphical window with tabs present');
 assert.ok(live.includes('mailWindow')&&live.includes('data-mail-filter'),'mail graphical mailbox window with tabs present');
+
+assert.ok(live.includes('function settingsWindow'),'settings window present');
+assert.ok(live.includes('data-set-toggle')&&live.includes('data-set-slider')&&live.includes('data-set-seg'),'settings toggles sliders segmented present');
+assert.ok(!live.includes("['system','⚙'"),'duplicate system section merged into settings');
+assert.ok(menuCss.includes('.etr-settings-window'),'settings window artwork present');
