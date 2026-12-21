@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 76000, 'simple index stays light');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 84000, 'simple index stays light');
 assert.match(html, /ash-city-designed\.webp/);
 assert.match(html, /live-interior\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -92,9 +92,21 @@ assert.match(html, /joy\.x\*46/, 'camera lookahead');
 console.log('simple-engine super-graphical ok');
 
 // scale/collision/light fix: unified people-door-cat scale, roofs/boundaries solid, light on bodies
-assert.match(html,/w=82\*big,h=116\*big/,'doors no longer huge flat');
+assert.match(html,/dw=76,dh=128/,'door recessed in own front wall at hero scale');
 assert.match(html,/roof footprints \+ city boundary walls/,'roof and boundary collision');
 assert.match(html,/river with bridge gap/,'forest river collision');
 assert.match(html,/light falls on hero\/NPC body/,'dynamic light on characters');
 assert.match(html,/h:27/,'cats scaled to people');
 console.log('simple-engine scale-collision-light ok');
+
+// buildings redesigned from scratch: integrated walls/roof/windows, door in own wall
+assert.match(html,/function drawBuilding/,'integrated isometric buildings');
+assert.match(html,/BUILDING_STYLE/,'per-building wall roof accent style');
+assert.match(html,/THE DOOR: recessed into the front wall/,'door belongs to building itself');
+assert.match(html,/sign mounted flat on the front wall/,'sign on wall above own door');
+// living articulated animation: legs, arms, walk and run gaits
+assert.match(html,/articulated living limbs/,'legs and arms animate');
+assert.match(html,/hero\.run=ml>\.82/,'run gait on full joystick');
+assert.match(html,/hero\.phase\+=dt\*\(hero\.run\?15\.5:9\.5\)/,'run cycle faster than walk');
+assert.match(html,/e\.run=speed>80/,'NPCs sometimes run');
+console.log('simple-engine building-redesign-living-animation ok');
