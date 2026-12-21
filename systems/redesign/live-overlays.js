@@ -7318,6 +7318,7 @@ function img(src,pri){var i=new Image();i.decoding='async';try{i.fetchPriority=p
 var A={
  ground:img('./assets/redesign/live/live-ash-city.webp','high'),
  districts:img('./assets/redesign/ash-city/exterior/five-districts-overview.webp','high'),
+ mainMap:img('./assets/redesign/ash-city/overview/ash-city-overview.webp','high'),
  inn:img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp'),
  smith:img('./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp'),
  gate:img('./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp'),
@@ -7407,6 +7408,10 @@ function building(im,x,y,w,labelText){var h=w*.78;shadow(x,y,w*.46);
   ctx.fillStyle='rgba(255,217,138,.9)';
   [[-.30,-.52],[.22,-.52],[-.16,-.34],[.30,-.34]].forEach(function(q){ctx.fillRect(x+q[0]*w,y+q[1]*h,w*.09,h*.11);});}
  if(labelText)label(labelText,x,y+72,'#ffe9a8',Math.max(34,w*.04));}
+function spriteRim(im){if(im._rim)return im._rim;var cv=document.createElement('canvas');
+ cv.width=im.naturalWidth;cv.height=im.naturalHeight;var g=cv.getContext('2d');
+ g.drawImage(im,0,0);g.globalCompositeOperation='source-in';
+ g.fillStyle='#ffe9a8';g.fillRect(0,0,cv.width,cv.height);im._rim=cv;return cv;}
 function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
  /* Real generated full-body art as a TRANSPARENT CUTOUT sprite
     (assets/redesign/sprites/*.webp, background removed from
@@ -7420,7 +7425,11 @@ function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
   /* walk cycle: stride lean, squash-and-stretch, side sway */
   var wp=(window.__etrWalkPhase||0)+x*.01,lean=Math.sin(wp)*.055*(bob?1:.35),squash=1+Math.sin(wp*2)*.022*(bob?1:.3),sway=Math.sin(wp)*h*.018*(bob?1:.25);
   ctx.save();ctx.translate(x+sway,y+bob);ctx.rotate(lean);ctx.scale((flip?-1:1)/squash,squash);
-  try{ctx.filter='brightness(1.22) saturate(1.12)';}catch(e){}
+  /* bright body-shaped rim behind the real sprite: full body readable
+     on the dark map, never a shadow/silhouette */
+  ctx.globalAlpha=.62;ctx.drawImage(spriteRim(im),-pw*.545,-ph*1.035,pw*1.09,ph*1.035);
+  ctx.globalAlpha=1;
+  try{ctx.filter='brightness(1.48) saturate(1.16) contrast(1.05)';}catch(e){}
   ctx.drawImage(im,-pw/2,-ph,pw,ph);ctx.restore();
  }else{ /* sprite still loading: detailed painted full-body hero, NEVER shadow-only */
   ctx.save();ctx.translate(x,y+bob);ctx.scale(flip?-1:1,1);
@@ -7730,21 +7739,17 @@ function drawSettlement(name,t,playerEnt){
 function drawCity(t,playerEnt){
  /* painted ash-city ground first: map is never a black void while art loads */
  if(ok(A.districts)||ok(A.ground)){ctx.fillStyle='#2e2a3a';ctx.fillRect(0,0,WW,WH);} /* else transparent: CSS main map visible */
- var mainPlates=[A.gate,A.inn,A.smith,A.alchemy,A.ground,A.street,A.houses,A.roads,A.districts];
- var mainMapReady=mainPlates.filter(ok).length>=5;
+ var mainMapArt=ok(A.mainMap)?A.mainMap:(ok(A.districts)?A.districts:null);
+ var mainMapReady=!!mainMapArt;
  if(mainMapReady){
-  /* MAIN MAP: nine detailed isometric district plates (3x3), never one
-     stretched overview. Each plate is ~3106 world units wide, so the
-     phone camera sees real stone, roofs, stalls and lamps at source
-     resolution instead of a blurry painting. Centre plate is the
-     purple Ash City fountain plaza. No painted duplicate buildings,
-     walls or avenues are drawn over the real map art. */
-  try{ctx.filter='brightness(1.18) saturate(1.12) contrast(1.05)';}catch(e){}
-  for(var pyi=0;pyi<3;pyi++)for(var pxi=0;pxi<3;pxi++){
-   var plate=mainPlates[pyi*3+pxi];if(!ok(plate))plate=A.ground;
-   var pwd=WW/3,phd=WH/3;
-   if(ok(plate)&&inView(pxi*pwd+pwd/2,pyi*phd+phd/2))
-    ctx.drawImage(plate,pxi*pwd,pyi*phd,pwd+2,phd+2);}
+  /* MAIN MAP: ONE coherent detailed isometric Ash City map across the
+     whole world (fountain plaza centre, north gate, market, smithy,
+     residential and guild quarters in their real places) - no 3x3
+     collage of separate scenes, no seams, no painted duplicates over
+     it. Camera is pulled back (see draw) so the phone actually sees
+     the main map around the avatar. */
+  try{ctx.filter='brightness(1.22) saturate(1.14) contrast(1.05)';}catch(e){}
+  ctx.drawImage(mainMapArt,0,0,WW,WH);
   try{ctx.filter='none';}catch(e){}
  }else if(ok(A.ground)){try{ctx.filter='brightness(1.42) saturate(1.18) contrast(1.05)';}catch(e){}
   for(var tyi=0;tyi<3;tyi++)for(var txi=0;txi<4;txi++){var twd=WW/4,thd=WH/3;
@@ -7843,7 +7848,7 @@ function drawCity(t,playerEnt){
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*460,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*52;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){person(n[4],nx,ny-bob,318,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){person(n[4],nx,ny-bob,390,n[0],'#fff',0,ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
  [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.62,'🚪 انجمن و بازار'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
   ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+190,r=128+Math.sin(t/380)*18;
@@ -8222,7 +8227,7 @@ function draw(t){
     (one district at a time, buildings at real size vs the avatar);
     landscape ~2400 across. The minimap shows the whole partitioned world. */
  var inRoom=p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow';
- var scale=r.width<r.height?r.width/(inRoom?1350:1180):r.width/2000;
+ var scale=r.width<r.height?r.width/(inRoom?1600:2450):r.width/3400;
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
  cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
@@ -8262,11 +8267,11 @@ function draw(t){
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
  ctx.shadowColor='#8b5cf6';ctx.shadowBlur=22;
  var halo=ctx.createRadialGradient(ax,ay-190,20,ax,ay-190,300);halo.addColorStop(0,'rgba(192,132,252,.42)');halo.addColorStop(1,'rgba(192,132,252,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(ax,ay-190,230,300,0,0,7);ctx.fill();
- person(A.avatar,ax,ay+bob,440,'Eron','#9fe8ff',0,draw._face);
+ person(A.avatar,ax,ay+bob,540,'Eron','#9fe8ff',0,draw._face);
  ctx.shadowBlur=0;
  var pr=prog(),hp=pr.hp==null?243:pr.hp;
- ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-92,ay-512,184,20);
- ctx.fillStyle='#dc2645';ctx.fillRect(ax-90,ay-510,180*Math.max(0,Math.min(1,hp/243)),16);
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-92,ay-632,184,20);
+ ctx.fillStyle='#dc2645';ctx.fillRect(ax-90,ay-630,180*Math.max(0,Math.min(1,hp/243)),16);
  }
  /* ash embers */
  ctx.fillStyle='rgba(255,170,80,.75)';
