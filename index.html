@@ -6675,3 +6675,115 @@ function collect(){
 collect();setTimeout(collect,900);setTimeout(collect,2500);
 })();
 </script>
+
+<style>
+/* V4098 professional UI gate: nothing game-related on auth screen */
+body.etr-auth-mode>*:not(#auth-gate):not(script):not(style){display:none!important}
+#etr-pro-menu-btn{position:fixed;top:10px;right:10px;z-index:1300;min-height:46px;padding:0 18px;border-radius:14px;border:1px solid #d4af37;background:linear-gradient(135deg,rgba(58,36,82,.97),rgba(24,18,38,.97));color:#ffe9a8;font:800 15px Tahoma,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer}
+#etr-pro-menu{position:fixed;top:64px;right:10px;z-index:1299;width:min(88vw,360px);max-height:calc(100dvh - 84px);overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;gap:4px;padding:12px;border-radius:18px;border:1px solid rgba(212,175,55,.65);background:linear-gradient(160deg,rgba(30,21,48,.98),rgba(13,10,22,.98));box-shadow:0 18px 50px rgba(0,0,0,.65);font-family:Tahoma,sans-serif;scrollbar-width:thin}
+#etr-pro-menu.open{display:flex}
+#etr-pro-menu h3{margin:12px 2px 4px;color:#d4af37;font-size:13px;border-bottom:1px solid rgba(139,92,246,.4);padding-bottom:4px}
+#etr-pro-menu h3:first-of-type{margin-top:2px}
+#etr-pro-menu .etr-menu-item{position:static!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;display:block!important;width:100%!important;min-height:44px!important;margin:0!important;padding:8px 12px!important;border-radius:12px!important;border:1px solid rgba(139,92,246,.55)!important;background:rgba(36,26,56,.92)!important;color:#f3e9d2!important;font:700 13px Tahoma,sans-serif!important;text-align:right!important;white-space:normal!important;cursor:pointer}
+#etr-pro-menu .etr-menu-item:active{background:rgba(90,58,140,.95)!important}
+#etr-pro-search{width:100%;min-height:42px;border-radius:12px;border:1px solid rgba(212,175,55,.6);background:rgba(10,8,20,.9);color:#ffe9a8;padding:0 12px;font:700 13px Tahoma,sans-serif}
+.etr-sheet{left:50%!important;right:auto!important;top:70px!important;bottom:auto!important;transform:translateX(-50%)!important;width:min(92vw,430px)!important;max-width:92vw!important;max-height:calc(100dvh - 150px)!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:1250!important;padding:10px!important;border-radius:18px!important;background:linear-gradient(160deg,rgba(30,21,48,.98),rgba(13,10,22,.98))!important;border:1px solid rgba(212,175,55,.6)!important;box-shadow:0 18px 50px rgba(0,0,0,.65)!important;scrollbar-width:thin}
+.etr-sheet>button{width:100%!important;white-space:normal!important}
+#etr-action-bar{left:12px!important;right:12px!important;bottom:14px!important;width:auto!important;justify-content:space-between!important;align-items:flex-end!important;pointer-events:none;z-index:1200!important}
+#etr-action-bar>*{pointer-events:auto}
+#etr-battle-btn{min-height:54px!important;border-radius:16px!important;font-size:16px!important;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+@media(max-width:520px){#etr-pro-menu{width:min(92vw,340px)}#etr-battle-btn{padding:0 14px!important}}
+</style>
+<script>
+/* V4098: auth gate hides all game UI; scattered buttons collected into one professional categorized menu; battle+joystick placed correctly */
+(function(){
+var SECTIONS=[['🏙 شهر',['شهر خاکستر','آبادی','مسافرخانه','درمانگاه','فواره','دروازه','برج دیده','خانه و مهمانی','باغ','اصطبل','معبد','کتابخانه','بخش شهر','روابط NPC','زندگی شهر','خدمات شهر','امکانات شهر','کارهای زنده','جشنواره','بازار شبانه','آهنگری','افسونگر','بازار بازیکن رن','پنج بخش']],
+['⚔ نبرد',['نبرد پیشرفته','PvP','آرنا','سیاه‌چال','برج باستانی','باس','تورنمنت','دوئل','تمرین','شکار','چالش','میدان','جنگ انجمن','کلید برج']],
+['🧭 سفر',['سفر','منطقه','محدوده','جهان و آبادی','کاروان','دریایی','گشت‌وگذار','شش محدوده']],
+['👥 انجمن و اجتماعی',['انجمن','اجتماعی','گروه','چت','هدیه','معامله','همراه','دوستان','رید']],
+['💰 اقتصاد و حرفه‌ها',['اقتصاد','حرفه','حراج','بانک','ماهیگیری','معدن','آشپزی','کیمیاگری','ساخت و تجهیز','کارگاه','گنج','حفاری','مهارت‌های زندگی','بازار','شهرت']],
+['📈 پیشرفت',['پیشرفت','دستاورد','لقب','استعداد','کلاس','مهارت','ماموریت','مأموریت','داستان','روزانه','تقویم','فصل','اندگیم','تولد دوباره','ذخیره','پروفایل','راهنما','کوله','ست تجهیزات','جواهر','آب‌وهوا','رویداد','مکان مخفی','شخصیت','تنظیمات','موسیقی']]];
+var menuBtn=document.createElement('button');menuBtn.id='etr-pro-menu-btn';menuBtn.textContent='☰ منوی بازی';document.body.appendChild(menuBtn);
+var menu=document.createElement('div');menu.id='etr-pro-menu';menu.setAttribute('dir','rtl');
+menu.innerHTML='<input id="etr-pro-search" placeholder="🔎 جستجو در منو…">';
+document.body.appendChild(menu);
+var sectionEls={};
+SECTIONS.forEach(function(s){var h=document.createElement('h3');h.textContent=s[0];menu.appendChild(h);sectionEls[s[0]]=h;});
+menuBtn.onclick=function(){menu.classList.toggle('open');};
+document.addEventListener('click',function(e){if(menu.classList.contains('open')&&!menu.contains(e.target)&&e.target!==menuBtn)menu.classList.remove('open');});
+menu.querySelector('#etr-pro-search').addEventListener('input',function(){
+ var q=this.value.trim();
+ menu.querySelectorAll('.etr-menu-item').forEach(function(b){b.style.display=(!q||b.textContent.indexOf(q)>-1)?'block':'none';});
+ SECTIONS.forEach(function(s){var h=sectionEls[s[0]],any=false,n=h.nextElementSibling;
+  while(n&&n.tagName!=='H3'){if(n.classList.contains('etr-menu-item')&&n.style.display!=='none')any=true;n=n.nextElementSibling;}
+  h.style.display=any?'block':'none';});
+});
+function sectionFor(text){
+ for(var i=0;i<SECTIONS.length;i++)for(var j=0;j<SECTIONS[i][1].length;j++)
+  if(text.indexOf(SECTIONS[i][1][j])>-1)return SECTIONS[i][0];
+ return '📈 پیشرفت';
+}
+var seen={};
+function collect(){
+ var cands=[];
+ document.querySelectorAll('body>button').forEach(function(b){cands.push(b);});
+ document.querySelectorAll('#etranom-button-dock button').forEach(function(b){cands.push(b);});
+ document.querySelectorAll('body>div').forEach(function(d){
+  if(d===menu||d.id==='auth-gate'||d.id==='etr-game-root')return;
+  var bs=d.querySelectorAll(':scope>button');
+  if(bs.length&&bs.length<=6&&d.style.position==='fixed'&&parseInt(d.style.top,10)<=200)
+   bs.forEach(function(b){cands.push(b);});
+ });
+ cands.forEach(function(b){
+  if(b===menuBtn||menu.contains(b))return;
+  var text=(b.textContent||'').trim();
+  if(!text||text==='☰ منوی بازی'){if(b!==menuBtn)b.style.display='none';return;}
+  if(b.id==='etr-battle-btn'||b.id==='etr-door-btn')return;
+  if(text.indexOf('نبرد جنگل')>-1||text.indexOf('نبرد ETRANOM')>-1)return;
+  var key=text.replace(/\s+/g,' ');
+  if(seen[key]){b.style.display='none';return;}
+  seen[key]=true;
+  b.classList.add('etr-menu-item');b.style.display='block';
+  b.addEventListener('click',function(){menu.classList.remove('open');},true);
+  var h=sectionEls[sectionFor(text)];
+  var anchor=h.nextElementSibling;
+  while(anchor&&anchor.tagName!=='H3')anchor=anchor.nextElementSibling;
+  menu.insertBefore(b,anchor);
+ });
+ /* hide emptied docks/bars and duplicate clone-hub panels */
+ document.querySelectorAll('body>div').forEach(function(d){
+  if(d===menu||d.id==='auth-gate'||d.id==='etr-game-root')return;
+  if(d.id==='etranom-button-dock'){d.style.display='none';return;}
+  var bs=[].slice.call(d.querySelectorAll(':scope>button'));
+  if(bs.length>=3&&d.style.position==='fixed'){
+   var dup=bs.filter(function(b){return seen[(b.textContent||'').trim().replace(/\s+/g,' ')];}).length;
+   if(dup/bs.length>=0.7){d.style.display='none';d.classList.add('etr-clone-hub');return;}
+   if(!d.classList.contains('etr-sheet'))d.classList.add('etr-sheet');
+  }
+ });
+ /* battle bar: joystick bottom-left, battle/door bottom-right */
+ var battle=document.getElementById('etr-battle-btn');
+ if(battle&&battle.parentElement&&battle.parentElement.parentElement)
+  battle.parentElement.parentElement.id='etr-action-bar';
+ /* duplicate round joystick from overlay renderer */
+ document.querySelectorAll('body>div').forEach(function(d){
+  var t=(d.textContent||'').trim();
+  if(d.style.position==='fixed'&&d.style.borderRadius==='50%'&&(t==='◉'||t==='◀'||t==='▶'||t==='▲'||t==='▼'))d.style.display='none';
+ });
+}
+function gate(){
+ var g=document.getElementById('auth-gate');
+ var auth=!!g&&!g.classList.contains('hidden')&&getComputedStyle(g).display!=='none';
+ document.body.classList.toggle('etr-auth-mode',auth);
+ if(auth)menu.classList.remove('open');
+ return auth;
+}
+collect();gate();
+[400,900,1800,3200,6000].forEach(function(ms){setTimeout(function(){collect();gate();},ms);});
+setInterval(gate,350);
+var g=document.getElementById('auth-gate');
+if(g&&window.MutationObserver)new MutationObserver(gate).observe(g,{attributes:true,attributeFilter:['class','style']});
+window.ETRANOM_V4098={menuItems:function(){return menu.querySelectorAll('.etr-menu-item').length;},
+ sections:function(){return SECTIONS.map(function(s){return s[0];});},authMode:gate};
+})();
+</script>
