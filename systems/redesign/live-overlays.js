@@ -6033,6 +6033,54 @@ function drawDistricts(){
    label(d[0],lx,ly+14,'#ffe9a8',46);}
  });
 }
+
+function districtWalls(ents){
+ /* Partitioned RPG city: stone district walls with road gaps and corner
+    towers, Y-sorted so the avatar walks behind/in front of them. */
+ function wallSeg(x,y,len,horiz){
+  ents.push({y:y,fn:function(){
+   shadow(x,y,len*.48);
+   ctx.fillStyle='#4c4258';
+   if(horiz){ctx.fillRect(x-len/2,y-118,len,118);
+    ctx.fillStyle='#5d5069';ctx.fillRect(x-len/2,y-158,len,44);
+    ctx.fillStyle='#6d5f7d';for(var i=0;i<len;i+=150)ctx.fillRect(x-len/2+i,y-196,86,42);
+   }else{ctx.fillRect(x-52,y-len/2,104,len);
+    ctx.fillStyle='#5d5069';ctx.fillRect(x-72,y-len/2,144,len);
+    ctx.fillStyle='#6d5f7d';for(var j=0;j<len;j+=150)ctx.fillRect(x-88,y-len/2+j,176,72);}
+   ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=6;
+   if(horiz){ctx.beginPath();ctx.moveTo(x-len/2,y-158);ctx.lineTo(x+len/2,y-158);ctx.stroke();}
+  }});
+ }
+ function tower(x,y){
+  ents.push({y:y,fn:function(){
+   shadow(x,y,210);
+   ctx.fillStyle='#55465e';ctx.beginPath();ctx.moveTo(x,y+40);ctx.lineTo(x+230,y-60);
+   ctx.lineTo(x,y-150);ctx.lineTo(x-230,y-60);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#4b3a52';ctx.fillRect(x-150,y-560,150,500);
+   ctx.fillStyle='#3d2f47';ctx.fillRect(x,y-560,150,500);
+   ctx.fillStyle='#2e2440';ctx.beginPath();ctx.moveTo(x,y-820);
+   ctx.lineTo(x+210,y-560);ctx.lineTo(x,y-470);ctx.lineTo(x-210,y-560);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='rgba(192,132,252,.85)';ctx.lineWidth=8;ctx.stroke();
+   ctx.fillStyle='#ffd98a';ctx.fillRect(x-24,y-430,48,92);
+   ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.moveTo(x,y-820);ctx.lineTo(x+118,y-760);
+   ctx.lineTo(x,y-700);ctx.closePath();ctx.fill();
+  }});
+ }
+ /* vertical partition walls, gaps at the east-west road (y=.55) */
+ [.34,.66].forEach(function(fx){
+  wallSeg(fx*WW,WH*.20,WH*.34,false);
+  wallSeg(fx*WW,WH*.80,WH*.34,false);
+  tower(fx*WW,WH*.03);tower(fx*WW,WH*.55);tower(fx*WW,WH*.97);
+ });
+ /* horizontal partition walls, gaps at the north-south road (x=.5) */
+ [.34,.78].forEach(function(fy){
+  wallSeg(WW*.17,fy*WH,WW*.30,true);
+  wallSeg(WW*.83,fy*WH,WW*.30,true);
+ });
+ wallSeg(WW*.83,WH*.62,WW*.30,true);
+ tower(WW*.03,WH*.34);tower(WW*.97,WH*.34);
+ tower(WW*.03,WH*.78);tower(WW*.97,WH*.78);
+}
 function districtHouses(ents){
  /* real photo houses/streets filling every district, Y-sorted, view-culled */
  var spots=[];
@@ -6150,6 +6198,7 @@ function drawCity(t,playerEnt){
    ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
    ctx.strokeStyle='rgba(139,92,246,.75)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+44,(r+44)*.34,0,0,7);ctx.stroke();
    label(d[2],x,y+122,'#ffe9a8',44);});});
+ districtWalls(ents);
  districtHouses(ents);
  if(playerEnt)ents.push(playerEnt);
  sortDraw(ents);
