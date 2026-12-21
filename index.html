@@ -1791,12 +1791,12 @@ function enemyTurn(guarded){
   var dmg=Math.round(e.atk*(0.85+Math.random()*0.4));if(guarded)dmg=Math.max(1,Math.round(dmg/2));
   B.hp-=dmg;B.log.push(e.name+' به تو '+dmg+' آسیب زد'+(guarded?' (دفاع گرفتی)':''));});
  if(B.hp<=0){B.hp=0;B.over=true;var lost=Math.floor(prog.gold*0.01);prog.gold-=lost;save();showProg();
-  B.log.push('💀 شکست خوردی و به شهر خاکستر برگشتی. جریمه: ۳٪ XP و '+lost+' طلا.');}
+  prog.hp=60;save();B.log.push('💀 شکست خوردی و به شهر خاکستر برگشتی. جریمه: ۳٪ XP و '+lost+' طلا. نارا درمانت می‌کند.');}
 }
 function checkWin(){if(B.enemies.every(function(e){return e.hp<=0;})){B.over=true;prog.wins++;
  var xp=35+prog.level*5,gold=18+Math.floor(Math.random()*15);prog.xp+=xp;prog.gold+=gold;
  while(prog.xp>=100){prog.xp-=100;prog.level++;B.log.push('🎉 سطحت شد '+prog.level+'!');}
- save();showProg();B.log.push('🏆 پیروزی! +'+xp+' XP و +'+gold+' طلا گرفتی.');return true;}return false;}
+ prog.ore=(prog.ore||0)+1;prog.herbs=(prog.herbs||0)+1;if(Math.random()<0.4)prog.potions=(prog.potions||0)+1;prog.hp=Math.max(1,Math.round(B.hp/121*243));save();showProg();B.log.push('🏆 پیروزی! +'+xp+' XP و +'+gold+' طلا و مواد جنگل گرفتی.');return true;}return false;}
 function act(a){
  if(a==='close'){ov.style.display='none';return;}
  if(a==='retreat'){B.log.push('عقب‌نشینی کردی و به شهر برگشتی.');B.over=true;render();return;}
@@ -1809,7 +1809,7 @@ function act(a){
  if(a==='skill'){if(B.mana<15){B.log.push('🔮 مانا کافی نیست.');render();return;}
   B.mana-=15;var d=Math.round((26+prog.level*4)*1.8*(0.9+Math.random()*0.25));t.hp-=d;
   B.log.push('✨ مهارت شعله خاکستر به '+t.name+' '+d+' آسیب زد.');}
- else{var d2=Math.round((24+prog.level*4)*(0.85+Math.random()*0.4));t.hp-=d2;
+ else{var crit=Math.random()<0.18;var d2=Math.round((24+prog.level*4+(prog.power||0))*(0.85+Math.random()*0.4)*(crit?1.7:1));t.hp-=d2;if(crit)B.log.push('💥 ضربه بحرانی!');
   B.log.push('⚔ حمله‌ات به '+t.name+' '+d2+' آسیب زد.');}
  if(t.hp<=0)B.log.push('☠ '+t.name+' افتاد.');
  if(!checkWin()){enemyTurn(false);B.stam=Math.min(63,B.stam+6);B.mana=Math.min(60,B.mana+4);}
@@ -1817,7 +1817,7 @@ function act(a){
 }
 document.getElementById('etr-battle-btn').onclick=function(){
  B={maxHp:121,hp:121,mana:60,stam:63,potions:3,over:false,log:['وارد جنگل سوخته شدی؛ سه دشمن جلویت ایستادند.'],
- enemies:[{name:'مرد نامرده',lv:3,hp:90,max:90,atk:11},{name:'گرگ وحشی',lv:3,hp:75,max:75,atk:13},{name:'جادوگر مرده',lv:3,hp:70,max:70,atk:12,mana:90,manaMax:90}]};
+ enemies:[{name:'مرد نامرده',lv:2+prog.level,hp:80+prog.level*12,max:80+prog.level*12,atk:9+prog.level*2},{name:'گرگ وحشی',lv:2+prog.level,hp:68+prog.level*10,max:68+prog.level*10,atk:11+prog.level*2},{name:'جادوگر مرده',lv:2+prog.level,hp:62+prog.level*9,max:62+prog.level*9,atk:10+prog.level*2,mana:90,manaMax:90}]};
  ov.style.display='flex';render();};
 window.ETRANOM_V2352={progress:function(){return prog;},battle:function(){return B;}};
 })();
