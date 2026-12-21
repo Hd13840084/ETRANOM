@@ -7414,11 +7414,11 @@ function spriteRim(im){if(im._rim)return im._rim;var cv=document.createElement('
  g.fillStyle='#ffe9a8';g.fillRect(0,0,cv.width,cv.height);im._rim=cv;return cv;}
 function spriteBright(im){if(im._bright)return im._bright;var cv=document.createElement('canvas');
  cv.width=im.naturalWidth;cv.height=im.naturalHeight;var g=cv.getContext('2d');
- try{g.filter='brightness(1.55) saturate(1.25) contrast(1.06)';}catch(e){}
+ try{g.filter='brightness(1.95) saturate(1.35) contrast(1.08)';}catch(e){}
  g.drawImage(im,0,0);
  /* warm light wash clipped to the body alpha: face/armour readable even
     where canvas filter is ignored, never a dark silhouette */
- g.globalCompositeOperation='source-atop';g.globalAlpha=.20;
+ g.globalCompositeOperation='source-atop';g.globalAlpha=.34;
  var lg=g.createLinearGradient(0,0,0,cv.height);
  lg.addColorStop(0,'#fff3d6');lg.addColorStop(.55,'#ffd9a0');lg.addColorStop(1,'#c084fc');
  g.fillStyle=lg;g.fillRect(0,0,cv.width,cv.height);
@@ -7441,8 +7441,9 @@ function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
   /* Readability first (isometric RPG pattern): warm body-shaped outline
      on four sides + pre-brightened sprite, so dark armour never reads
      as a shadow on the dark isometric map. */
-  var rim=spriteRim(im),ro=Math.max(5,ph*.012);
-  ctx.globalAlpha=.82;
+  var halo=ctx.createRadialGradient(0,-ph*.52,ph*.08,0,-ph*.52,ph*.62);halo.addColorStop(0,'rgba(255,220,150,.34)');halo.addColorStop(1,'rgba(255,220,150,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(0,-ph*.52,pw*.78,ph*.58,0,0,7);ctx.fill();
+  var rim=spriteRim(im),ro=Math.max(8,ph*.020);
+  ctx.globalAlpha=.95;
   [[-ro,0],[ro,0],[0,-ro],[0,ro]].forEach(function(o){
    ctx.drawImage(rim,-pw/2+o[0],-ph+o[1],pw,ph);});
   ctx.globalAlpha=1;try{ctx.filter='brightness(1.10) saturate(1.08)';}catch(e){}
@@ -7765,7 +7766,7 @@ function drawCity(t,playerEnt){
      collage of separate scenes, no seams, no painted duplicates over
      it. Camera is pulled back (see draw) so the phone actually sees
      the main map around the avatar. */
-  try{ctx.filter='brightness(1.16) saturate(1.12) contrast(1.04)';}catch(e){}
+  try{ctx.filter='brightness(1.30) saturate(1.18) contrast(1.06)';}catch(e){}
   ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
   var _ir=mainMapArt.naturalWidth/mainMapArt.naturalHeight,_wr=WW/WH,_dw,_dh;if(_ir>_wr){_dh=WH;_dw=WH*_ir;}else{_dw=WW;_dh=WW/_ir;}ctx.drawImage(mainMapArt,(WW-_dw)/2,(WH-_dh)/2,_dw,_dh);
   try{ctx.filter='none';}catch(e){}
@@ -7866,7 +7867,7 @@ function drawCity(t,playerEnt){
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*460,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*52;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){person(n[4],nx,ny-bob,520,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){person(n[4],nx,ny-bob,640,n[0],'#fff',0,ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
  [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.62,'🚪 انجمن و بازار'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
   ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+150,r=86+Math.sin(t/380)*12;
@@ -8246,7 +8247,7 @@ function draw(t){
     (one district at a time, buildings at real size vs the avatar);
     landscape ~2400 across. The minimap shows the whole partitioned world. */
  var inRoom=p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow';
- var scale=r.width<r.height?r.width/(inRoom?1450:3200):r.width/3600; /* pulled back: main isometric map visible, avatar enlarged below */
+ var scale=r.width<r.height?r.width/(inRoom?1450:4600):r.width/5200; /* pulled back: whole main isometric map district visible, avatar enlarged below */
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
  cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
@@ -8285,10 +8286,10 @@ function draw(t){
  window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
- person(A.avatar,ax,ay+bob,760,'Eron','#9fe8ff',0,draw._face);
+ person(A.avatar,ax,ay+bob,980,'Eron','#9fe8ff',0,draw._face);
  var pr=prog(),hp=pr.hp==null?243:pr.hp;
- ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-120,ay-880,240,26);
- ctx.fillStyle='#dc2645';ctx.fillRect(ax-118,ay-878,236*Math.max(0,Math.min(1,hp/243)),20);
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-140,ay-1120,280,30);
+ ctx.fillStyle='#dc2645';ctx.fillRect(ax-138,ay-1118,276*Math.max(0,Math.min(1,hp/243)),24);
  }
  /* ash embers */
  ctx.fillStyle='rgba(255,170,80,.75)';
