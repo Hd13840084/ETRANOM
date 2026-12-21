@@ -1717,7 +1717,7 @@ if(inside==='region'){ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffb3b3';ct
 if((p.wins||0)>=1&&!inside){ctx.font='bold 11px sans-serif';ctx.fillStyle='#9fe8a8';ctx.fillText('🏆 دستاورد: نخستین پیروزی نبرد',c.width/2,c.height*.965);}
 })();
 if(serviceMsg&&Date.now()<serviceUntil){ctx.fillStyle='rgba(18,12,32,.94)';ctx.fillRect(c.width/2-190,c.height*.70,380,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(serviceMsg,c.width/2,c.height*.70+22);}
-if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}
+window.__etrPos={x:px,y:py,inside:inside};if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}
 if(saveTick%300===0&&window.__ETRANOM_SUPABASE__&&window.__ETRANOM_CURRENT_USER__){var u=window.__ETRANOM_CURRENT_USER__();if(u&&u.id){var sb=window.__ETRANOM_SUPABASE__;sb.from('etranom_presence_heartbeat').upsert({user_id:u.id,display_name:(u.user_metadata&&u.user_metadata.display_name)||'Eron',area:inside||'ash_city',pos_x:px,pos_y:py,inside:inside,updated_at:new Date().toISOString()}).then(function(){});sb.from('etranom_presence_heartbeat').select('user_id,display_name,pos_x,pos_y,inside,updated_at').neq('user_id',u.id).gt('updated_at',new Date(Date.now()-30000).toISOString()).limit(20).then(function(r){if(r&&r.data)remotePlayers=r.data;});}}
 /* V2621-V2650 living HUD quest clock compass xp birds stalls danger */
 var _pr={};try{_pr=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){}
@@ -7194,3 +7194,86 @@ item('⛏ اعزام سنگ‌آهن · هزینه ۱۶۰ · پاداش ۳۸۰ �
 item('🧭 وضعیت اعزام‌های امروز',function(){prog.expeditionClaims=prog.expeditionClaims||{};var n=['grain','root','iron'].filter(function(id){return prog.expeditionClaims[day()+':'+id];}).length;show('اعزام‌های امروز: '+n+' از ۳<br>طلا '+prog.gold+' · مواد '+prog.materials+' · جواهر '+prog.gems+' · سطح '+prog.level);});
 })();
 </script>
+
+<style id="etr-move-style">
+#etr-pro-menu-btn{display:none!important}
+#etr-move-hud{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:2000;display:none;flex-direction:column;gap:10px;align-items:flex-end;font-family:Tahoma,sans-serif}
+#etr-move-hud button{min-height:56px;min-width:132px;padding:0 18px;border-radius:16px;border:1px solid #d4af37;background:linear-gradient(135deg,rgba(74,36,64,.96),rgba(28,18,46,.96));color:#ffe9a8;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+#etr-move-battle{border-color:#dc2645!important;background:linear-gradient(135deg,rgba(120,18,38,.97),rgba(40,10,28,.97))!important}
+#etr-move-bag{position:fixed;left:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:2000;display:none;width:52px;height:52px;border-radius:50%;border:1px solid #d4af37;background:rgba(24,16,44,.92);color:#ffe9a8;font-size:22px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#etr-move-sheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2001;display:none;width:min(340px,92vw);border:1px solid #d4af37;border-radius:16px;background:linear-gradient(160deg,#221737,#120d1e);color:#f3e9d2;padding:16px;font-family:Tahoma,sans-serif;text-align:center;line-height:2;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+#etr-move-sheet button{min-height:44px;padding:0 16px;margin:4px;border-radius:12px;border:1px solid #8d7048;background:#2c1f42;color:#f3dfbd;font-weight:700}
+#etr-move-hint{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:1999;display:none;background:rgba(18,12,32,.88);border:1px solid rgba(212,175,55,.6);border-radius:999px;color:#f3e9d2;padding:7px 16px;font:700 12px Tahoma,sans-serif;white-space:nowrap}
+</style>
+<script>
+/* V4153 movement-first: walk on map to gate/buildings/NPCs/monsters; extra buttons removed */
+(function(){
+var hud=document.createElement('div');hud.id='etr-move-hud';
+hud.innerHTML='<button id="etr-move-battle" style="display:none">⚔ نبرد</button><button id="etr-move-interact" style="display:none">✋ تعامل</button>';
+document.body.appendChild(hud);
+var bag=document.createElement('button');bag.id='etr-move-bag';bag.textContent='🎒';bag.title='شخصیت و کوله';document.body.appendChild(bag);
+var sheet=document.createElement('div');sheet.id='etr-move-sheet';document.body.appendChild(sheet);
+var hint=document.createElement('div');hint.id='etr-move-hint';hint.textContent='با جوی‌استیک حرکت کن · برو تا دروازه، در ساختمان یا NPC';document.body.appendChild(hint);
+var interactBtn=document.getElementById('etr-move-interact'),battleBtn=document.getElementById('etr-move-battle');
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function doubleTap(){window.dispatchEvent(new Event('touchend'));setTimeout(function(){window.dispatchEvent(new Event('touchend'));},70);}
+interactBtn.onclick=doubleTap;
+battleBtn.onclick=function(){var b=document.getElementById('etr-battle-btn');if(b)b.click();};
+bag.onclick=function(){var p=prog();sheet.innerHTML='<h3 style="margin:0;color:#ffe9a8">🧙 Eron · سطح '+(p.level||1)+' از ۱۰۰</h3>❤ جان '+(p.hp==null?243:p.hp)+' · 🪙 طلا '+(p.gold||0)+' · ⚔ برد '+(p.wins||0)+'<br>🧪 معجون '+(p.potions||0)+' · 🌿 گیاه '+(p.herbs||0)+' · ⛏ سنگ '+(p.ore||0)+'<br><button id="etr-move-potion">🧪 خوردن معجون</button><button id="etr-move-close">✕ بستن</button>';
+sheet.style.display='block';
+document.getElementById('etr-move-close').onclick=function(){sheet.style.display='none';};
+document.getElementById('etr-move-potion').onclick=function(){window.dispatchEvent(new KeyboardEvent('keydown',{key:'h'}));sheet.style.display='none';};};
+var npcs=[['برام',.82,.42],['الا',.18,.42],['لیورا',.15,.68],['تورن',.85,.68],['نارا',.50,.72],['آمون',.32,.66],['سنا',.68,.66],['میرا',.22,.80],['آردن',.50,.34],['رن',.78,.80]];
+var mons=[['گرگ وحشی',.24,.58],['مرد مرده',.48,.66],['جادوگر مرده',.66,.58]];
+function context(pos){
+ if(!pos)return{interact:null,battle:null};
+ var x=pos.x,y=pos.y,inside=pos.inside;
+ if(inside==='region'){
+   for(var i=0;i<mons.length;i++){if(Math.abs(x-mons[i][1])<.13&&Math.abs(y-mons[i][2])<.13)return{interact:null,battle:'⚔ نبرد با '+mons[i][0]};}
+   if(y>.78)return{interact:'🏰 برگشت به شهر خاکستر',battle:null};
+   return{interact:null,battle:null};
+ }
+ if(inside){
+   if(Math.abs(x-.72)<.16&&['smith','inn','alchemy','guild','clinic','enchanter','shrine','stable','guard','market','pvp'].indexOf(inside)>=0)return{interact:'✋ تعامل با NPC',battle:null};
+   if(y>.78)return{interact:'🚪 خروج از ساختمان',battle:null};
+   return{interact:null,battle:null};
+ }
+ if(y<.42&&x>=.38&&x<=.62)return{interact:'🌲 ورود به جنگل سوخته',battle:null};
+ if(y<.42&&x<.35)return{interact:'🛏 ورود به مسافرخانه الا',battle:null};
+ if(y<.42&&x>.65)return{interact:'⚒ ورود به آهنگری برام',battle:null};
+ if(y>=.42&&y<.65&&x<.30)return{interact:'⚗ ورود به کیمیاگری لیورا',battle:null};
+ if(y>.80)return{interact:'🏡 ورود به آبادی',battle:null};
+ for(var j=0;j<npcs.length;j++){if(Math.abs(x-npcs[j][1])<.09&&Math.abs(y-npcs[j][2])<.09)return{interact:'💬 گفتگو با '+npcs[j][0],battle:null};}
+ return{interact:null,battle:null};
+}
+window.__etrMoveContext=context;
+function enforce(){
+ var inWorld=!!document.querySelector('.explore-viewport');
+ hud.style.display=inWorld?'flex':'none';bag.style.display=inWorld?'block':'none';hint.style.display=inWorld?'block':'none';
+ if(!inWorld)sheet.style.display='none';
+ /* joystick bar: keep only joystick, bottom-left */
+ var joy=document.getElementById('etr-joy');
+ if(joy&&joy.parentElement){var bar=joy.parentElement;bar.id='etr-joy-bar';
+   bar.style.setProperty('left','14px','important');bar.style.setProperty('bottom','calc(18px + env(safe-area-inset-bottom,0px))','important');
+   Array.prototype.forEach.call(bar.children,function(ch){if(ch!==joy)ch.style.setProperty('display','none','important');});
+   if(inWorld)bar.style.setProperty('display','flex','important');}
+ /* hide every other fixed button/panel/toast/menu (travel, menus, panels, social, music...) */
+ Array.prototype.forEach.call(document.body.children,function(el){
+   if(el===hud||el===bag||el===sheet||el===hint)return;
+   if(el.tagName==='CANVAS'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+   if(el.id==='etr-joy-bar')return;
+   if(el.querySelector&&el.querySelector('.explore-viewport'))return;
+   if(el.querySelector&&el.querySelector('[data-act]'))return; /* battle card frame */
+   var st=window.getComputedStyle(el);
+   if(st.position==='fixed')el.style.setProperty('display','none','important');
+ });
+ var pos=window.__etrPos||null;
+ if(!pos){try{pos=JSON.parse(localStorage.getItem('etranom_pos')||'null');}catch(e){}}
+ var ctx=context(pos);
+ interactBtn.style.display=ctx.interact?'block':'none';if(ctx.interact)interactBtn.textContent=ctx.interact;
+ battleBtn.style.display=ctx.battle?'block':'none';if(ctx.battle)battleBtn.textContent=ctx.battle;
+}
+setInterval(enforce,350);enforce();
+})();
+</script>
+
