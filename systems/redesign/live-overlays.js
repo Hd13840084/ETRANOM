@@ -6258,6 +6258,64 @@ function bindDailyWindow(root){
    +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
 }
 
+/* Guild hall window (inspired by classic MMO guild halls and mobile RPG
+   guild lobbies, ETRANOM style): crest banner and guild level on top,
+   treasury and contribution in fixed homes, activity and arena rows with
+   progress bars, tap a row for where it is done. Lives only in the game
+   menu social section; bag and map stay clean, no travel button. */
+function guildWindow(p){
+ var lvl=p.guildLevel||1, xp=p.guildXp||0, xpNeed=lvl*100;
+ var xpPct=Math.max(0,Math.min(100,Math.round((xp%xpNeed)/xpNeed*100)));
+ var rows=[
+  ['🏰','کمک به انجمن',p.guildDonations||0,10,'activity','در تالار انجمن شهر خاکستر پیش تورن کمک کن تا خزانه و قدرت انجمن بالا برود.'],
+  ['📜','ماموریت انجمن',p.guildQuests||0,7,'activity','ماموریت‌های تورن را بگیر، روی نقشه انجام بده و برای جایزه برگرد.'],
+  ['⚔','جنگ انجمن',p.guildWarScore||0,100,'activity','امتیاز جنگ انجمن از نبرد گروهی در میدان شهر و تالار نبرد جمع می‌شود.'],
+  ['🤝','دوستان و امتیاز دوستی',(p.friends||0)+(p.friendPoints||0),20,'activity','بازیکن‌ها را در شهر و میدان پیدا کن، دوست شو و با هم گروه بساز.'],
+  ['🏆','امتیاز PvP',p.arenaRating||0,1000,'arena','در تالار نبرد شهر خاکستر دوئل کن؛ برد امتیاز رتبه را بالا می‌برد.'],
+  ['🥇','برد PvP',p.arenaWins||0,25,'arena','بردهای تالار نبرد اینجاست؛ باخت‌های تو '+(p.arenaLosses||0)+' است.'],
+  ['👑','باس‌کشی و پیروزی',(p.bossKills||0)+(p.wins||0),50,'arena','پیروزی کل '+(p.wins||0)+' و باس‌کشی '+(p.bossKills||0)+'؛ روی نقشه راه برو و به هیولا برس.']
+ ];
+ var list=rows.map(function(r){
+  var pct=Math.max(0,Math.min(100,Math.round(r[2]/r[3]*100))), done=r[2]>=r[3];
+  return '<button class="etr-guild-row'+(done?' done':'')+'" data-guild-row="'+r[4]+'" data-name="'+r[0]+' '+r[1]+'"'
+   +' data-meta="پیشرفت: '+r[2]+' از '+r[3]+(done?' · ✅ کامل شد':' · مانده '+(r[3]-r[2]))+'<br>'+r[5]+'<br>دکمه سفر وجود ندارد؛ با راه‌رفتن روی نقشه به شهر و ساختمان‌ها برس.">'
+   +'<span class="etr-guild-medal">'+(done?'✅':r[0])+'</span>'
+   +'<span class="etr-bestiary-main"><b>'+r[1]+(done?' · کامل شد':'')+'</b>'
+   +'<small>'+(r[4]==='activity'?'فعالیت انجمن':'رتبه و نبرد')+' · '+r[2]+' از '+r[3]+'</small>'
+   +'<span class="etr-world-bar"><i style="width:'+pct+'%"></i></span></span>'
+   +'<span class="etr-skill-lv">'+pct+'٪</span></button>';
+ }).join('');
+ return '<div class="etr-guild-window"><div class="etr-guild-banner"><span class="etr-guild-crest">🏰</span><div>'
+  +'<b>'+escHtml(p.guildName||'نگهبانان خاکستر')+'</b>'
+  +'<small>سطح انجمن '+lvl+' · قدرت '+(p.guildPower||0)+' · شهرت '+(p.guildRenown||0)+' · تالار رده '+(p.guildHallTier||1)+'</small>'
+  +'<span class="etr-world-bar"><i style="width:'+xpPct+'%"></i></span>'
+  +'<small>تجربه انجمن تا سطح بعد: '+xpPct+'٪</small></div></div>'
+  +'<div class="etr-guild-treasury"><span>🏦 خزانه <b>'+(p.guildBank||0)+'</b></span>'
+  +'<span>🪙 سکه انجمن <b>'+(p.guildCoins||0)+'</b></span>'
+  +'<span>⭐ مشارکت تو <b>'+(p.guildContrib||p.guildPoints||0)+'</b></span>'
+  +'<span>🚩 پرچم <b>'+(p.guildBanners||0)+'</b></span></div>'
+  +'<div class="etr-quest-tabs etr-guild-tabs" role="tablist">'
+  +[['all','همه'],['activity','فعالیت انجمن'],['arena','رتبه و نبرد']].map(function(t,i){
+     return '<button role="tab" data-guild-filter="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-guild-list">'+list+'</div>'
+  +'<div class="etr-bag-detail" id="etr-guild-detail">روی یک ردیف بزن تا جایش در شهر و نقشه را ببینی؛ رهبر انجمن تورن در تالار انجمن شهر خاکستر است.</div>'
+  +'</div>';
+}
+function bindGuildWindow(root){
+ root.querySelectorAll('[data-guild-filter]').forEach(function(b){b.onclick=function(){
+  var f=b.getAttribute('data-guild-filter');
+  root.querySelectorAll('[data-guild-filter]').forEach(function(x){x.classList.toggle('active',x===b);});
+  root.querySelectorAll('[data-guild-row]').forEach(function(r){
+   r.style.display=(f==='all'||r.getAttribute('data-guild-row')===f)?'flex':'none';});
+ };});
+ root.querySelectorAll('[data-guild-row]').forEach(function(b){b.onclick=function(){
+  root.querySelectorAll('[data-guild-row]').forEach(function(x){x.classList.toggle('selected',x===b);});
+  var det=root.querySelector('#etr-guild-detail');if(!det)return;
+  det.innerHTML='<span class="etr-bag-icon">🏰</span><div><b>'+b.getAttribute('data-name')
+   +'</b><p>'+b.getAttribute('data-meta')+'</p></div>';};});
+}
+
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','دفتر ماموریت منطقه تو',function(p){return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){return questLog(p,d);});}],
  ['monster','👹','هیولا','دفترچه هیولاهای منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bestiaryWindow(p,d);});}],
@@ -6268,7 +6326,7 @@ var MENU_SECTIONS=[
  ['boss','👑','باس','تالار باس‌های منطقه تو',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return bossWindow(p,d);});}],
  ['zones','🗺','محدوده‌ها','شش محدوده منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var out='';for(var z=1;z<=6;z++){var zm=ms.filter(function(m){return m.zone===z;});var lv=zm.map(function(m){return m.level;});var head=zm.filter(function(m){return m.kind!=='normal';})[0];out+=menuCard('🗺','محدوده '+z+' · سطح '+Math.min.apply(null,lv)+'–'+Math.max.apply(null,lv),head?((head.kind==='final_boss'?'باس نهایی: ':'مینی‌باس: ')+head.nameFa):'');}return out;});}],
  ['character','🧙','شخصیت','پنجره شخصیت و تجهیزات',function(p){return Promise.resolve(characterWindow(p));}],
- ['social','🏰','انجمن و دوستان','انجمن، گروه و رتبه',function(p){return Promise.resolve(menuCard('🏰',p.guildName||'نگهبانان خاکستر','کمک به انجمن '+(p.guildDonations||0)+' · ماموریت انجمن '+(p.guildQuests||0))+menuCard('🏆','رتبه و نبرد','امتیاز PvP '+(p.arenaRating||0)+' · برد PvP '+(p.arenaWins||0)+'<br>پیروزی کل '+(p.wins||0)+' · باس‌کشی '+(p.bossKills||0)));}],
+ ['social','🏰','انجمن و دوستان','تالار انجمن، دوستان و رتبه',function(p){return Promise.resolve(guildWindow(p));}],
  ['daily','📅','روزانه','تقویم ورود و کارهای امروز',function(p){return Promise.resolve(dailyWindow(p));}],
  ['equipment','🛡','تجهیزات','سلاح، زره و افسون',function(p){return Promise.resolve(menuCard('🗡','سلاح و زره','سطح سلاح '+(p.weaponLevel||0)+' · سطح زره '+(p.armorLevel||0)+'<br>ستاره تجهیزات '+(p.gearStar||0)+' از ۵ · سطح افسون '+(p.enchantLevel||0))+menuCard('🔧','دوام و تعمیر','دوام تجهیزات '+(p.durability==null?100:p.durability)+'٪ · تعمیرها '+(p.repairs||0)+'<br>برای تعمیر و ارتقا با راه‌رفتن پیش برام در آهنگری برو.'));}],
  ['worldmap','🌍','نقشه جهان','ده منطقه و سطح آن‌ها',function(p){return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){return worldMapWindow(p,d);});}],
@@ -6287,7 +6345,7 @@ function openMenuSection(id){
  var detail=document.getElementById('etr-game-menu-detail');
  menuSheet.querySelectorAll('.etr-menu-tile').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-section')===id);});
  detail.innerHTML='<div class="etr-menu-loading">'+sec[1]+' در حال بارگذاری '+sec[2]+'…</div>';
- sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);})
+ sec[4](p).then(function(html){detail.innerHTML='<h4>'+sec[1]+' '+sec[2]+'</h4>'+html;bindQuestLog(detail);bindSkillWindow(detail);bindBestiaryWindow(detail);bindCraftWindow(detail);bindTowerWindow(detail);bindNpcWindow(detail);bindBossWindow(detail);bindWorldMapWindow(detail);bindDailyWindow(detail);bindGuildWindow(detail);})
  .catch(function(){detail.innerHTML=menuCard('⚠','بارگذاری نشد','اتصال را بررسی کن و دوباره این بخش را بزن.');});
 }
 menuBtn.onclick=function(){
