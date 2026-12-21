@@ -74,3 +74,17 @@ try {
     window.ETRANOM_ADVENTURE_LOOP_AUDIT_V2330 = loop.auditAdventureLoopV2330();
   }
 } catch (e) { /* game continues without the loop */ }
+
+// V2331-V2334 chain: live daily board, world events, achievements, balance audit.
+try {
+  const [daily, events, achievements, balance] = await Promise.all([
+    import('./daily-board-v2331.js'), import('./world-events-v2332.js'),
+    import('./achievements-v2333.js'), import('./balance-audit-v2334.js'),
+  ]);
+  if (typeof window !== 'undefined') {
+    window.ETRANOM_DAILY_BOARD_V2331 = daily;
+    window.ETRANOM_WORLD_EVENTS_V2332 = events;
+    window.ETRANOM_ACHIEVEMENTS_V2333 = achievements;
+    window.ETRANOM_BALANCE_AUDIT_V2334 = balance.auditBalanceV2334();
+  }
+} catch (e) { /* game continues without the chain */ }

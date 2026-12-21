@@ -8,6 +8,9 @@ import {
   createPlayerV2242, createBattleV2242, battleActionV2242,
   skillsForSpecV2242, renderBattleCardTextV2242, LEVEL_CAP_V2242,
 } from './playable-core-v2242.js';
+import { tehranDayIndexV2331, boardForV2331, claimDailyV2331, loadClaimsV2331, saveClaimsV2331 } from './daily-board-v2331.js';
+import { scheduleForV2332, formatCountdownFaV2332 } from './world-events-v2332.js';
+import { achievementsForV2333, currentTitleV2333 } from './achievements-v2333.js';
 
 export const LIVE_UI_VERSION_V2243 = '2243.0.0';
 export const BACKPACK_CAPACITY_V2243 = 50;
@@ -204,7 +207,8 @@ export function mountLiveUiV2243({ storage = null } = {}) {
   function render() {
     row.replaceChildren();
     if (!battle) {
-      body.textContent = `${player.name} — سطح ${player.level} — طلا ${player.gold}\nجون ${player.hp}/${player.maxHp}  مانا ${player.mana}/${player.maxMana}\nکوله: ${backpackUsedV2243(player)}/${BACKPACK_CAPACITY_V2243}`;
+      const title = currentTitleV2333(player);
+      body.textContent = `${player.name}${title ? ` «${title}»` : ''} — سطح ${player.level} — طلا ${player.gold}\nجون ${player.hp}/${player.maxHp}  مانا ${player.mana}/${player.maxMana}\nکوله: ${backpackUsedV2243(player)}/${BACKPACK_CAPACITY_V2243}`;
       row.append(
         btn('شروع نبرد منطقه ۱', () => {
           battle = createBattleV2242(player, [
@@ -214,6 +218,32 @@ export function mountLiveUiV2243({ storage = null } = {}) {
           render();
         }),
         btn('خرید معجون جون (۴۰ طلا)', () => { buyItemV2243(player, 'معجون جون'); savePlayerV2243(player, store); render(); }),
+        btn('⭐ فعالیت‌های امروز', () => {
+          const day = tehranDayIndexV2331();
+          let claimed = loadClaimsV2331(store, day);
+          const drawBoard = () => {
+            const board = boardForV2331(player, day, claimed);
+            body.textContent = '⭐ فعالیت‌های امروز (پاداش ×۱٫۵)\n' + board.map((e) =>
+              `${e.claimed ? '✅' : e.locked ? '🔒' : '•'} ${e.fa}${e.locked ? ` — از سطح ${e.minLevel}` : ` — ${e.xp} تجربه، ${e.gold} طلا`}${e.soloWarning ? ' ⚠ گروهی' : ''}`).join('\n');
+            row.replaceChildren(...board.filter((e) => !e.locked && !e.claimed).map((e) =>
+              btn(`انجام شد: ${e.fa}`, () => {
+                const r = claimDailyV2331(player, e.id, day, claimed);
+                if (r.ok) { claimed = [...r.claimedIds]; saveClaimsV2331(store, day, claimed); savePlayerV2243(player, store); }
+                drawBoard();
+              })), btn('برگشت', render));
+          };
+          drawBoard();
+        }),
+        btn('🌍 رویدادهای جهان', () => {
+          body.textContent = '🌍 رویدادهای جهان\n' + scheduleForV2332(player).map((e) =>
+            `${e.live ? '🔴 زنده' : '⏳'} ${e.fa}${e.locked ? ` — از سطح ${e.minLevel}` : ''}${e.live ? '' : ` — تا شروع بعدی: ${formatCountdownFaV2332(e.minutesUntil)}`}`).join('\n');
+          row.replaceChildren(btn('برگشت', render));
+        }),
+        btn('🏆 دستاوردها', () => {
+          body.textContent = '🏆 دستاوردها و لقب‌ها\n' + achievementsForV2333(player).map((a) =>
+            `${a.unlocked ? '✅' : '•'} ${a.fa} — ${a.value}/${a.target} ${a.unitFa} (${a.pct}٪)${a.unlocked ? ` — لقب: ${a.titleFa}` : ''}`).join('\n');
+          row.replaceChildren(btn('برگشت', render));
+        }),
         btn('بستن', () => { panel.style.display = 'none'; }),
       );
       return;
