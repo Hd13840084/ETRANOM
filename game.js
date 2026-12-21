@@ -7265,6 +7265,7 @@ async function run(mode) {
                 const safeMapAsset = api.getAsset && api.getAsset('etranom_world_map_master');
                 const redesignGroundImage = new Image();
                 redesignGroundImage.src = './assets/redesign/live/live-ash-city.webp';
+                const redesignBuildingImages = [['./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp',1880,1080],['./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp',1120,1080],['./assets/redesign/ash-city/exterior/alchemy-exterior-yard-liora.webp',1330,1390],['./assets/redesign/ash-city/exterior/building-exteriors-street.webp',1690,1390],['./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp',1500,520],['./assets/redesign/ash-city/npcs/ash-city-npcs-group.webp',1500,1050]].map(([src,x,y]) => { const img = new Image(); img.src = src; return { img, x, y }; });
                 const safeMapImage = new Image();
                 if (safeMapAsset && safeMapAsset.url) {
                     safeMapImage.src = safeMapAsset.url;
@@ -9985,6 +9986,7 @@ async function run(mode) {
                     const floorA = (floorPalette === null || floorPalette === void 0 ? void 0 : floorPalette.floorA) || '#343b35', floorB = (floorPalette === null || floorPalette === void 0 ? void 0 : floorPalette.floorB) || '#3b423a';
                     ctx.fillStyle = floorA;
                     ctx.fillRect(-1800, -200, W + 1800, H + 200);
+                    redesignBuildingImages.forEach(b => { if (b.img.complete && b.img.naturalWidth) { ctx.save(); ctx.globalAlpha = .96; ctx.drawImage(b.img, b.x - 150, b.y - 170, 300, 220); ctx.restore(); } });
                     for (let y = Math.floor((p.y - 1000) / 64) * 64; y < p.y + 1050; y += 64)
                         for (let x = Math.floor((p.x - 1100) / 64) * 64; x < p.x + 1100; x += 64) {
                             const alt = ((Math.floor(x / 64) + Math.floor(y / 64)) & 1) === 0;
