@@ -1,0 +1,7617 @@
+/* ETRANOM live overlays bundle: consolidated from index.html inline scripts, order preserved. */
+
+/* --- overlay script 1/133 --- */
+(function(){var c=document.createElement('canvas');c.style.cssText='position:fixed;z-index:999;pointer-events:none;border-radius:12px';document.body.appendChild(c);var ctx=c.getContext('2d');
+function img(s){var i=new Image();i.src=s;return i;}
+var ground=img('./assets/redesign/live/live-ash-city.webp');
+var avatar=img('./assets/characters/v2063-fullbody/gunner_2.webp');
+var smith=img('./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp');
+var inn=img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp');
+var npcs=img('./assets/redesign/ash-city/npcs/ash-city-npcs-group.webp');
+var alchemy=img('./assets/redesign/ash-city/exterior/alchemy-exterior-yard-liora.webp');
+var gate=img('./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp');
+var street=img('./assets/redesign/ash-city/exterior/building-exteriors-street.webp');
+var interiorSmith=img('./assets/redesign/ash-city/interiors/blacksmith-interior-bram.webp');
+var interiorInn=img('./assets/redesign/ash-city/interiors/inn-interior-ella.webp');
+var interiorAlchemy=img('./assets/redesign/ash-city/interiors/alchemy-interior-liora.webp');
+var inside=null,lastTap=0,remotePlayers=[];
+var extraInteriors={guild:img('./assets/redesign/ash-city/video-style/guild-interior-topdown-toren.webp'),clinic:img('./assets/redesign/ash-city/video-style/clinic-interior-topdown-nara.webp'),enchanter:img('./assets/redesign/ash-city/video-style/enchanter-interior-topdown-amon.webp'),shrine:img('./assets/redesign/ash-city/video-style/shrine-interior-topdown-sena.webp'),stable:img('./assets/redesign/ash-city/video-style/stable-interior-topdown-mira.webp'),guard:img('./assets/redesign/ash-city/video-style/guardhouse-interior-topdown-arden.webp'),market:img('./assets/redesign/ash-city/video-style/market-interior-topdown-ren.webp'),pvp:img('./assets/redesign/ash-city/video-style/pvp-interior-topdown.webp')};
+var extraTitles={guild:'تالار انجمن ماجراجویان · تورن',clinic:'درمانگاه · نارا',enchanter:'مغازه افسونگر · آمون',shrine:'معبد آتش · سنا',stable:'اصطبل · میرا',guard:'نگهبانی · آردن',market:'بازار بازیکنان · رن',pvp:'تالار PvP'};
+var regionOne=img('./assets/redesign/region-one/six-zones-map.webp');
+var bossImg=img('./assets/redesign/region-one/boss-encounter.webp');
+var dungeonImg=img('./assets/redesign/region-one/dungeon-entrance.webp');
+var towerImg=img('./assets/redesign/region-one/ancient-tower-entrance.webp');
+var chestImg=img('./assets/redesign/extraordinary/extraordinary-treasure-chests.webp');
+var settleImgs={grainfield:img('./assets/redesign/settlements/grainfield-overview.webp'),rootwood:img('./assets/redesign/settlements/rootwood-overview.webp'),ironhollow:img('./assets/redesign/settlements/ironhollow-overview.webp')};
+var chestOpened=false;try{chestOpened=localStorage.getItem('etranom_chest_region1')==='1';}catch(e){}
+var serviceMsg='',serviceUntil=0;
+window.__etrMon={assassin_2:img('./assets/characters/v2063-fullbody/assassin_2.webp'),summoner_3:img('./assets/characters/v2063-fullbody/summoner_3.webp'),shaman_4:img('./assets/characters/v2063-fullbody/shaman_4.webp')};
+var questDone=false;try{questDone=localStorage.getItem('etranom_quest_toren')==='1';}catch(e){}
+var npcSprites=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_2',.50,.72],['آمون','summoner_1',.32,.66],['سنا','shaman_1',.68,.66],['میرا','ranger_1',.22,.80],['آردن','paladin_1',.50,.34],['رن','assassin_1',.78,.80]].map(function(n){return{name:n[0],im:img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'),x:n[2],y:n[3]};});
+window.addEventListener('touchend',function(){var now=Date.now();if(now-lastTap<350){
+if(inside==='region'&&Math.abs(px-.16)<.12&&Math.abs(py-.74)<.12&&!chestOpened){chestOpened=true;try{localStorage.setItem('etranom_chest_region1','1');var _c=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');_c.gold=(_c.gold||0)+300;_c.xp=(_c.xp||0)+80;localStorage.setItem('etranom_v2352_progress',JSON.stringify(_c));}catch(e){}serviceMsg='🎁 صندوق جنگل سوخته باز شد: +۳۰۰ طلا +۸۰ تجربه';serviceUntil=Date.now()+4000;}
+else if(inside&&inside!=='region'&&!settleImgs[inside]&&Math.abs(px-.72)<.16){try{var _s=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');
+if(inside==='guild'){_s.quests=(_s.quests||0)+1;_s.xp=(_s.xp||0)+30;serviceMsg='🛡 تورن: ماموریت انجمن گرفتی · +۳۰ تجربه';}
+else if(inside==='clinic'){_s.hp=243;serviceMsg='✚ نارا: درمان کامل شد، جونت پر شد';}
+else if(inside==='enchanter'){if((_s.gold||0)>=60){_s.gold-=60;_s.enchant=(_s.enchant||0)+1;serviceMsg='✦ آمون: سلاحت افسون شد · -۶۰ طلا';}else serviceMsg='✦ آمون: افسون ۶۰ طلاست';}
+else if(inside==='shrine'){_s.blessing=(_s.blessing||0)+1;serviceMsg='🔥 سنا: برکت شعله گرفتی';}
+else if(inside==='stable'){if((_s.gold||0)>=80){_s.gold-=80;_s.mount=1;serviceMsg='🐴 میرا: مرکب آماده سفر شد · -۸۰ طلا';}else serviceMsg='🐴 میرا: مرکب ۸۰ طلاست';}
+else if(inside==='guard'){_s.reports=(_s.reports||0)+1;_s.gold=(_s.gold||0)+25;serviceMsg='⚔ آردن: گزارش نگهبانی ثبت شد · +۲۵ طلا';}
+else if(inside==='market'){if((_s.potions||0)>0){_s.potions-=1;_s.gold=(_s.gold||0)+20;serviceMsg='🛒 رن: معجونت فروخته شد · +۲۰ طلا';}else serviceMsg='🛒 رن: چیزی برای فروش نداری';}
+else if(inside==='pvp'){_s.arena=(_s.arena||0)+1;serviceMsg='🏆 وارد صف میدان PvP شدی';}
+else if(inside==='inn'){_s.hp=243;serviceMsg='🛏 الا: استراحت کردی، جونت کامل پر شد';}
+else if(inside==='smith'){if((_s.gold||0)>=50){_s.gold-=50;_s.repairs=(_s.repairs||0)+1;serviceMsg='⚒ برام: سلاحت تعمیر شد · -۵۰ طلا';}else serviceMsg='⚒ برام: برای تعمیر ۵۰ طلا لازم داری';}
+else{if((_s.gold||0)>=40){_s.gold-=40;_s.potions=(_s.potions||0)+1;serviceMsg='⚗ لیورا: معجون گرفتی · -۴۰ طلا';}else serviceMsg='⚗ لیورا: معجون ۴۰ طلاست';}
+localStorage.setItem('etranom_v2352_progress',JSON.stringify(_s));}catch(e){}serviceUntil=Date.now()+4000;}
+else if(false){try{var _s=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');if(inside==='inn'){_s.hp=243;serviceMsg='🛏 الا: استراحت کردی، جونت کامل پر شد';}else if(inside==='smith'){if((_s.gold||0)>=50){_s.gold-=50;_s.repairs=(_s.repairs||0)+1;serviceMsg='⚒ برام: سلاحت تعمیر شد · -۵۰ طلا';}else serviceMsg='⚒ برام: برای تعمیر ۵۰ طلا لازم داری';}else{if((_s.gold||0)>=40){_s.gold-=40;_s.potions=(_s.potions||0)+1;serviceMsg='⚗ لیورا: معجون گرفتی · -۴۰ طلا';}else serviceMsg='⚗ لیورا: معجون ۴۰ طلاست';}localStorage.setItem('etranom_v2352_progress',JSON.stringify(_s));}catch(e){}serviceUntil=Date.now()+4000;}
+else if(inside)inside=null;
+else if(Math.abs(px-.85)<.10&&Math.abs(py-.68)<.10)inside='guild';
+else if(Math.abs(px-.50)<.10&&Math.abs(py-.72)<.10)inside='clinic';
+else if(Math.abs(px-.32)<.10&&Math.abs(py-.66)<.10)inside='enchanter';
+else if(Math.abs(px-.68)<.10&&Math.abs(py-.66)<.10)inside='shrine';
+else if(Math.abs(px-.22)<.10&&Math.abs(py-.80)<.10)inside='stable';
+else if(Math.abs(px-.50)<.10&&Math.abs(py-.34)<.10)inside='guard';
+else if(Math.abs(px-.78)<.10&&Math.abs(py-.80)<.10)inside='market';
+else if(py>.80){inside=px<.38?'grainfield':px<.66?'rootwood':'ironhollow';}else if(py<.40&&px>.65)inside='smith';else if(py<.40&&px<.35)inside='inn';else if(py>=.40&&py<.65&&px<.30)inside='alchemy';else if(py<.40&&px>=.35&&px<=.65)inside='region';}lastTap=now;});
+function ok(i){return i.complete&&i.naturalWidth;}
+var saved=null;try{saved=JSON.parse(localStorage.getItem('etranom_pos')||'null');}catch(e){}var px=saved?saved.x:.5,py=saved?saved.y:.58,tx=px,ty=py,keys={},saveTick=0;if(saved&&saved.inside)inside=saved.inside;
+window.addEventListener('keydown',function(e){keys[e.key]=true;
+if(e.key==='h'||e.key==='H'){try{var p=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');if((p.potions||0)>0){p.potions--;p.hp=Math.min(243,(p.hp||243)+80);serviceMsg='🧪 معجون خوردی · +۸۰ جان';}else serviceMsg='🧪 معجون نداری · از لیورا بخر';localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(err){}serviceUntil=Date.now()+3500;}
+if(e.key==='r'||e.key==='R'){tx=.5;ty=.58;serviceMsg='🏠 برگشتی به فواره مرکزی شهر خاکستر';serviceUntil=Date.now()+3000;}});
+window.addEventListener('keyup',function(e){keys[e.key]=false;});
+window.addEventListener('keydown',function(e){if(e.key==='e'||e.key==='E'||e.key==='Escape'){window.dispatchEvent(new Event('touchend'));setTimeout(function(){window.dispatchEvent(new Event('touchend'));},60);}});
+var joy=document.createElement('div');joy.textContent='◉';joy.style.cssText='display:none;position:fixed;left:18px;bottom:86px;width:84px;height:84px;border-radius:50%;background:rgba(24,16,44,.75);border:2px solid #d4af37;color:#ffe9a8;font-size:34px;display:flex;align-items:center;justify-content:center;z-index:1001;touch-action:none;user-select:none';document.body.appendChild(joy);
+var joyOn=false;joy.addEventListener('touchstart',function(e){joyOn=true;e.preventDefault();},{passive:false});
+window.addEventListener('touchend',function(){joyOn=false;joy.textContent='◉';});
+joy.addEventListener('touchmove',function(e){if(!joyOn)return;var r=joy.getBoundingClientRect(),t=e.touches[0],dx=(t.clientX-(r.left+r.width/2))/r.width,dy=(t.clientY-(r.top+r.height/2))/r.height;tx=Math.max(.12,Math.min(.88,tx+dx*.03));ty=Math.max(.30,Math.min(.86,ty+dy*.03));joy.textContent=dx<-.2?'◀':dx>.2?'▶':dy<-.2?'▲':dy>.2?'▼':'◉';e.preventDefault();},{passive:false});
+window.addEventListener('touchmove',function(e){var v=document.querySelector('.explore-viewport');if(!v||!e.touches[0])return;var r=v.getBoundingClientRect(),t=e.touches[0];if(t.clientX>r.left&&t.clientX<r.right&&t.clientY>r.top&&t.clientY<r.bottom){tx=Math.max(.12,Math.min(.88,(t.clientX-r.left)/r.width));ty=Math.max(.30,Math.min(.86,(t.clientY-r.top)/r.height));}},{passive:true});
+function draw(){var v=document.querySelector('.explore-viewport');if(!v){c.style.display='none';requestAnimationFrame(draw);return;}
+var r=v.getBoundingClientRect();c.style.display='block';c.style.left=r.left+'px';c.style.top=r.top+'px';if(c.width!==Math.round(r.width)){c.width=r.width;c.height=r.height;}
+ctx.fillStyle='#171320';ctx.fillRect(0,0,c.width,c.height);
+if(inside==='region'){if(ok(regionOne))ctx.drawImage(regionOne,0,0,c.width,c.height);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(c.width/2-170,10,340,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText('منطقه ۱ · جنگل سوخته · دوبار بزن برگرد شهر',c.width/2,32);
+if(ok(bossImg))ctx.drawImage(bossImg,c.width*.68,c.height*.18,c.width*.28,c.height*.30);
+ctx.font='bold 12px sans-serif';ctx.fillStyle='#ffb3b3';ctx.fillText('باس منطقه ۱',c.width*.82,c.height*.50);
+if(ok(dungeonImg))ctx.drawImage(dungeonImg,c.width*.04,c.height*.16,c.width*.24,c.height*.26);
+if(ok(towerImg))ctx.drawImage(towerImg,c.width*.40,c.height*.14,c.width*.20,c.height*.26);
+ctx.font='bold 12px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText('سیاه‌چال بیشه خارزار',c.width*.16,c.height*.45);ctx.fillText('برج باستانی · ۲۰ طبقه',c.width*.50,c.height*.43);
+if(!chestOpened&&ok(chestImg))ctx.drawImage(chestImg,c.width*.08,c.height*.66,c.width*.16,c.height*.14);
+ctx.fillStyle=chestOpened?'#9fe8a8':'#ffe9a8';ctx.fillText(chestOpened?'✓ صندوق باز شد':'🎁 صندوق · نزدیک شو دوبار بزن',c.width*.16,c.height*.83);
+ctx.strokeStyle='rgba(160,190,255,.45)';ctx.lineWidth=1;for(var ri=0;ri<60;ri++){var rx=((ri*83+Date.now()/6)%c.width),ry=((ri*47+Date.now()/3)%c.height);ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-3,ry+12);ctx.stroke();}
+[['گرگ وحشی','assassin_2',.24,.58,210],['مرد مرده','summoner_3',.48,.66,240],['جادوگر مرده','shaman_4',.66,.58,190]].forEach(function(m,i){var mx=c.width*(m[2]+Math.sin(Date.now()/1100+i*2)*.035),my=c.height*m[3];var mim=window.__etrMon&&window.__etrMon[m[1]];if(ok(mim))ctx.drawImage(mim,mx-38,my-108,76,108);ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(mx-38,my-122,76,8);ctx.fillStyle='#dc2645';ctx.fillRect(mx-37,my-121,74,6);ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffb3b3';ctx.fillText(m[0]+' · '+m[4]+'/'+m[4],mx,my+16);if(Math.abs(px-m[2])<.10&&Math.abs(py-m[3])<.10){ctx.fillStyle='rgba(60,8,18,.92)';ctx.fillRect(c.width/2-170,c.height*.76,340,32);ctx.fillStyle='#fff';ctx.fillText('⚔ '+m[0]+' نزدیکه · دکمه نبرد ETRANOM رو بزن',c.width/2,c.height*.76+21);}});
+['بیشه خارزار','تپه‌های خاکستر','رود ورداش','دشت جنوبی','ویرانه‌های ریشه‌پوش'].forEach(function(z,i){ctx.fillStyle='#ffe9a8';ctx.fillText(z,c.width*(.14+i*.18),c.height*.90);});}
+else if(settleImgs[inside]){if(ok(settleImgs[inside]))ctx.drawImage(settleImgs[inside],0,0,c.width,c.height);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(c.width/2-180,10,360,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText((inside==='grainfield'?'آبادی کشتزار · آسیاب و نانوایی':inside==='rootwood'?'آبادی ریشه‌چوب · شکارچیان و نجاری':'آبادی سنگ‌آهن · معدن و ذوب فلز')+' · دوبار بزن برگرد',c.width/2,32);ctx.font='bold 12px sans-serif';ctx.fillStyle='#fff';ctx.fillText(inside==='grainfield'?'امید آسیابان · طلا نانوا · وارو کدخدا':inside==='rootwood'?'داران اره‌کش · نیما نجار · سورین شکارچی':'کاوه معدنچی · روها ذوب‌کار · بوران سنگ‌تراش',c.width/2,c.height*.90);}
+else if(inside){var im=extraInteriors[inside]||(inside==='smith'?interiorSmith:inside==='inn'?interiorInn:interiorAlchemy);if(ok(im))ctx.drawImage(im,0,0,c.width,c.height);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(c.width/2-150,10,300,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText((extraTitles[inside]||(inside==='smith'?'داخلی آهنگری برام':inside==='inn'?'داخلی مسافرخانه الا':'داخلی کیمیاگری لیورا'))+' · دوبار بزن بیرون',c.width/2,32);if(ok(avatar)){var iax=c.width*px,iay=c.height*Math.max(.55,py);ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;ctx.drawImage(avatar,iax-60,iay-170,120,170);ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.fillText('Eron',iax,iay+20);}
+var worker={smith:npcSprites[0],inn:npcSprites[1],alchemy:npcSprites[2],guild:npcSprites[3],clinic:npcSprites[4],enchanter:npcSprites[5],shrine:npcSprites[6],stable:npcSprites[7],guard:npcSprites[8],market:npcSprites[9]}[inside]||npcSprites[2];
+var wx=c.width*.72,wy=c.height*.62+Math.sin(Date.now()/500)*3;
+if(ok(worker.im))ctx.drawImage(worker.im,wx-45,wy-130,90,130);
+ctx.fillStyle='#ffe9a8';ctx.font='bold 13px sans-serif';ctx.fillText(worker.name+' · '+(extraTitles[inside]||'در حال کار'),wx,wy+18);
+if(Math.abs(px-.72)<.14){ctx.fillStyle='rgba(18,12,32,.92)';ctx.fillRect(c.width/2-170,c.height*.76,340,32);ctx.fillStyle='#fff';ctx.fillText({smith:'برام: دوبار بزن تعمیر کنم',inn:'الا: دوبار بزن استراحت کن',alchemy:'لیورا: دوبار بزن معجون بخر',guild:'تورن: دوبار بزن ماموریت بگیر',clinic:'نارا: دوبار بزن درمان شو',enchanter:'آمون: دوبار بزن افسون کنم',shrine:'سنا: دوبار بزن برکت بگیر',stable:'میرا: دوبار بزن مرکب بگیر',guard:'آردن: دوبار بزن گزارش بده',market:'رن: دوبار بزن بفروش',pvp:'میدان PvP: دوبار بزن وارد صف شو'}[inside]||'دوبار بزن',c.width/2,c.height*.76+21);}}
+else if(ok(ground)){var gw=c.width*1.05,gh=gw*ground.naturalHeight/ground.naturalWidth;ctx.drawImage(ground,(c.width-gw)/2+(0.5-px)*36,(c.height-gh)/2+(0.58-py)*22,gw,gh);}
+if(!inside){if(ok(inn))ctx.drawImage(inn,c.width*.03,c.height*.05,c.width*.27,c.height*.24);
+if(ok(smith))ctx.drawImage(smith,c.width*.70,c.height*.05,c.width*.27,c.height*.24);
+if(ok(gate))ctx.drawImage(gate,c.width*.38,c.height*.02,c.width*.24,c.height*.20);
+if(ok(alchemy))ctx.drawImage(alchemy,c.width*.03,c.height*.34,c.width*.24,c.height*.21);
+if(ok(street))ctx.drawImage(street,c.width*.73,c.height*.34,c.width*.24,c.height*.21);
+if(ok(npcs))ctx.drawImage(npcs,c.width*.36,c.height*.62,c.width*.28,c.height*.22);
+ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';ctx.shadowColor='#000';ctx.shadowBlur=5;
+ctx.fillText('مسافرخانه',c.width*.165,c.height*.31);ctx.fillText('آهنگری',c.width*.835,c.height*.31);ctx.fillText('دروازه شمالی',c.width*.5,c.height*.24);ctx.fillText('کیمیاگری',c.width*.15,c.height*.57);ctx.fillText('خیابان ساختمان‌ها',c.width*.85,c.height*.57);ctx.shadowBlur=0;}
+if(keys['ArrowLeft']||keys['a'])tx-=.008;if(keys['ArrowRight']||keys['d'])tx+=.008;if(keys['ArrowUp']||keys['w'])ty-=.008;if(keys['ArrowDown']||keys['s'])ty+=.008;tx=Math.max(.12,Math.min(.88,tx));ty=Math.max(.30,Math.min(.86,ty));var spd=keys['Shift']?.16:.08;px+=(tx-px)*spd;py+=(ty-py)*spd; /* V2370 sprint */
+var solids=[[.03,.05,.30,.29],[.70,.05,.97,.29],[.38,.02,.62,.22],[.03,.34,.27,.55],[.73,.34,.97,.55]];
+if(!inside)solids.forEach(function(s){if(px>s[0]&&px<s[2]&&py>s[1]&&py<s[3]){py=s[3]+.01;ty=py;}});var ax=c.width*px,ay=c.height*py;
+if(!inside)npcSprites.forEach(function(n,i){var nx=c.width*(n.x+Math.sin(Date.now()/900+i)*.015),ny=c.height*n.y;var ns=.75+n.y*.45;if(ok(n.im))ctx.drawImage(n.im,nx-35*ns,ny-100*ns,70*ns,100*ns);ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(n.name,nx,ny+14);ctx.shadowBlur=0;});
+ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(ax,ay,42,12,0,0,7);ctx.fill();
+if((!inside||inside==='region')&&ok(avatar)){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;var moving=Math.abs(tx-px)+Math.abs(ty-py)>.004;var bob=moving?Math.abs(Math.sin(Date.now()/150))*7:Math.sin(Date.now()/700)*2,as=.72+py*.5;ctx.save();ctx.translate(ax,ay+bob);ctx.scale(tx<px-.002?-1:1,1);ctx.drawImage(avatar,-70*as,-200*as,140*as,200*as);ctx.restore();ctx.shadowBlur=0;}
+ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;var _lv=1;try{_lv=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}').level||1;}catch(e){}ctx.fillText('Eron · سطح '+_lv,ax,ay+22);ctx.font='bold 11px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText('برام · الا · لیورا · تورن · نارا · آمون · سنا · میرا · آردن · رن',c.width/2,c.height*.88);ctx.fillStyle='#ffe9a8';ctx.fillText('شهر خاکستر · فواره مرکزی · H معجون · R برگشت به فواره',c.width/2,c.height*.93);
+/* V2367 ash particles + torch glow */ if(!inside){for(var pi=0;pi<40;pi++){var pxp=((pi*97+Date.now()/30*(1+pi%3))%c.width),pyp=((pi*61+Date.now()/18*(1+pi%4))%c.height);ctx.fillStyle='rgba(205,184,255,.55)';ctx.beginPath();ctx.arc(pxp,pyp,1.6,0,7);ctx.fill();}var grd=ctx.createRadialGradient(ax,ay-80,10,ax,ay-80,150);grd.addColorStop(0,'rgba(255,190,90,.20)');grd.addColorStop(1,'rgba(255,190,90,0)');ctx.fillStyle=grd;ctx.fillRect(ax-150,ay-230,300,300);}
+/* V2368 companion follows */ if(!inside&&ok(npcSprites[5].im)){var cxp=ax-70+Math.sin(Date.now()/600)*6,cyp=ay+8;ctx.drawImage(npcSprites[5].im,cxp-28,cyp-84,56,84);ctx.font='bold 10px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText('همراه',cxp,cyp+14);}
+/* V2521 quest Toren completion reward once */ if(!inside&&!questDone&&Math.abs(px-.85)<.09&&Math.abs(py-.68)<.09){questDone=true;try{localStorage.setItem('etranom_quest_toren','1');var _p=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');_p.gold=(_p.gold||0)+150;_p.xp=(_p.xp||0)+50;localStorage.setItem('etranom_v2352_progress',JSON.stringify(_p));}catch(e){}}
+if(!inside&&questDone){ctx.font='bold 12px sans-serif';ctx.fillStyle='#9fe8a8';ctx.fillText('✓ ماموریت تورن کامل شد · +۱۵۰ طلا +۵۰ تجربه',c.width/2,c.height*.80);}
+/* V2369 quest arrow to Toren */ if(!inside&&!questDone){var qx=c.width*.85,qy=c.height*.68,ang=Math.atan2(qy-ay,qx-ax);ctx.save();ctx.translate(ax,ay-215);ctx.rotate(ang);ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-7);ctx.lineTo(-8,7);ctx.closePath();ctx.fill();ctx.restore();ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText('ماموریت: تورن',ax,ay-228);}
+/* V2371 hp bar + V2372 footstep dust */ ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(ax-40,ay-238,80,8);var _hp=243;try{_hp=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}').hp;if(_hp==null)_hp=243;}catch(e){}ctx.fillStyle=_hp<60?'#ff4757':'#dc2645';ctx.fillRect(ax-39,ay-237,78*Math.max(0,Math.min(1,_hp/243)),6);ctx.fillStyle='rgba(220,200,170,.5)';for(var di=0;di<5;di++){ctx.beginPath();ctx.arc(ax-20+di*10,ay+4+Math.sin(Date.now()/200+di)*2,3,0,7);ctx.fill();}
+var near=py<.36?(px<.35?'مسافرخانه الا':px>.65?'آهنگری برام':'دروازه شمالی'):py<.62?(px<.3?'کیمیاگری لیورا':px>.7?'خیابان ساختمان‌ها':'فواره مرکزی'):'NPCهای شهر';
+ctx.fillStyle='rgba(20,14,34,.85)';ctx.fillRect(c.width/2-110,c.height*.84,220,26);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('نزدیک: '+near+' · برای گفتگو نزدیک شو',c.width/2,c.height*.84+18);
+var talk={'برام':'برام: شمشیرت رو تیز کنم؟','الا':'الا: به مسافرخانه خوش آمدی','لیورا':'لیورا: معجون تازه دارم','تورن':'تورن: انجمن آماده نبرده','نارا':'نارا: زخمت رو درمان می‌کنم','آمون':'آمون: افسون روی سلاحت می‌ذارم','سنا':'سنا: شعلهٔ معبد ازت محافظت کنه','میرا':'میرا: اسب تازه برای سفر دارم','آردن':'آردن: دروازه شمالی امنه، جنگل سوخته نه','رن':'رن: بازار بازیکن‌ها اینجاست'};
+if(!inside)npcSprites.forEach(function(n){if(Math.abs(px-n.x)<.09&&Math.abs(py-n.y)<.09){ctx.fillStyle='rgba(18,12,32,.92)';ctx.fillRect(c.width/2-160,c.height*.76,320,30);ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText(talk[n.name]||n.name,c.width/2,c.height*.76+20);}});ctx.shadowBlur=0;
+/* V2406 facing flip indicator + V2407 minimap + V2408 day-night tint + V2409 npc service icons + V2410 door glow */
+if(!inside){var face=tx>=px?'▶':'◀';ctx.font='bold 14px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText(face,ax+52,ay-180);
+var hour=(Date.now()/60000)%24,night=hour<6||hour>18;ctx.fillStyle=night?'rgba(10,8,40,.18)':'rgba(255,210,120,.06)';ctx.fillRect(0,0,c.width,c.height);
+ctx.fillStyle='rgba(14,10,26,.88)';ctx.fillRect(8,8,104,78);ctx.strokeStyle='#c9a45c';ctx.strokeRect(8,8,104,78);ctx.font='bold 10px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText('شهر خاکستر',60,20);
+[[.165,.17],[.835,.17],[.5,.12],[.15,.44],[.85,.44]].forEach(function(b){ctx.fillStyle='#8b5cf6';ctx.fillRect(8+b[0]*104-3,22+b[1]*60-3,6,6);});
+npcSprites.forEach(function(n){ctx.fillStyle='#9fe8ff';ctx.beginPath();ctx.arc(8+n.x*104,22+n.y*60,2.5,0,7);ctx.fill();});
+ctx.fillStyle='#dc2645';ctx.beginPath();ctx.arc(8+px*104,22+py*60,4,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
+var icons={'برام':'⚒','الا':'🛏','لیورا':'⚗','تورن':'🛡','نارا':'✚','آمون':'✦','سنا':'🔥','میرا':'🐴','آردن':'⚔','رن':'🛒'};
+npcSprites.forEach(function(n,i){var nx=c.width*(n.x+Math.sin(Date.now()/900+i)*.015),ny=c.height*n.y;ctx.font='13px sans-serif';ctx.fillText(icons[n.name]||'•',nx,ny-108);});
+var doors=[[.165,.30],[.835,.30],[.15,.56]];doors.forEach(function(d){if(Math.abs(px-d[0])<.16&&Math.abs(py-d[1])<.16){var g=ctx.createRadialGradient(c.width*d[0],c.height*d[1],4,c.width*d[0],c.height*d[1],54);g.addColorStop(0,'rgba(255,220,140,.55)');g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;ctx.fillRect(c.width*d[0]-54,c.height*d[1]-54,108,108);ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText('دوبار بزن وارد شو',c.width*d[0],c.height*d[1]-34);}});
+var fp=.5+.5*Math.sin(Date.now()/700);ctx.fillStyle='rgba(139,92,246,'+(.10+.12*fp)+')';ctx.beginPath();ctx.ellipse(c.width*.5,c.height*.60,90,26,0,0,7);ctx.fill();}
+
+/* V2591-V2620 stamina weather zone */
+var stamina=window.__etrStamina==null?100:window.__etrStamina;
+if(keys['Shift']&&(Math.abs(tx-px)+Math.abs(ty-py)>.004))stamina=Math.max(0,stamina-.6);else stamina=Math.min(100,stamina+.35);
+window.__etrStamina=stamina;
+ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(ax-40,ay-228,80,6);ctx.fillStyle='#9b7bff';ctx.fillRect(ax-39,ay-227,78*stamina/100,4);
+if(!inside){var wthr=['☀ هوای خاکستری','🌧 باران خاکستر','🌫 مه ارغوانی','❄ سرمای خاکستر'][Math.floor(Date.now()/120000)%4];
+ctx.font='bold 11px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText(wthr,c.width*.86,22);}
+if(inside==='region'){var zones=['جنگل سوخته','بیشه خارزار','تپه‌های خاکستر','رود ورداش','دشت جنوبی','ویرانه‌های ریشه‌پوش'];
+var zi=Math.min(5,Math.max(0,Math.floor(px*6)));ctx.fillStyle='rgba(18,12,32,.92)';ctx.fillRect(c.width/2-160,c.height*.84,320,28);
+ctx.fillStyle='#ffe9a8';ctx.font='bold 13px sans-serif';ctx.fillText('محدوده فعلی: '+zones[zi]+' · سطح '+(zi*2+1)+'-'+(zi*2+2),c.width/2,c.height*.84+19);}
+/* V2573-V2580 living details */
+if(!inside){for(var fi=0;fi<3;fi++){var fr=((Date.now()/900+fi/3)%1)*70;ctx.strokeStyle='rgba(180,140,255,'+(.5*(1-fr/70))+')';ctx.beginPath();ctx.ellipse(c.width*.5,c.height*.60,fr,fr*.3,0,0,7);ctx.stroke();}
+if(Math.abs(px-.5)<.09&&Math.abs(py-.60)<.09){ctx.font='bold 12px sans-serif';ctx.fillStyle='#cdb8ff';ctx.fillText('✦ فواره خاکستر جونت را آرام پر می‌کند',c.width/2,c.height*.68);
+if(saveTick%180===0){try{var _f=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');if((_f.hp||243)<243){_f.hp=Math.min(243,(_f.hp||243)+5);localStorage.setItem('etranom_v2352_progress',JSON.stringify(_f));}}catch(e){}}}}
+if(inside==='smith'||inside==='inn'||inside==='alchemy'){for(var wi=0;wi<26;wi++){var wx2=c.width*.72+Math.sin(wi*7+Date.now()/300)*46,wy2=c.height*.55-((wi*37+Date.now()/9)%110);
+ctx.fillStyle=inside==='smith'?'rgba(255,170,60,.9)':inside==='inn'?'rgba(255,255,255,.55)':'rgba(120,255,170,.8)';
+ctx.beginPath();ctx.arc(wx2,wy2,inside==='inn'?5:2.6,0,7);ctx.fill();}
+ctx.font='bold 12px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText(inside==='smith'?'✦ جرقه‌های کوره زنده‌اند':inside==='inn'?'♨ بخار غذای گرم بلند است':'◌ حباب‌های معجون می‌جوشند',c.width*.72,c.height*.40);}
+if(inside==='region'){var mons=[['گرگ وحشی',.24,.58],['مرد مرده',.48,.66],['جادوگر مرده',.66,.58]];
+mons.forEach(function(m,i){var mx=c.width*(m[1]+Math.sin(Date.now()/1100+i*2)*.035),my=c.height*m[2];
+if(Math.hypot(px*c.width-mx,py*c.height-my)<90){ctx.fillStyle='rgba(60,10,20,.92)';ctx.fillRect(c.width/2-170,c.height*.76,340,32);ctx.fillStyle='#ffb3b3';ctx.font='bold 13px sans-serif';ctx.fillText('⚔ '+m[0]+' نزدیک است · دکمه نبرد را بزن',c.width/2,c.height*.76+21);}});}
+if(saveTick%30===0){var db=document.getElementById('etr-door-btn');if(db){db.textContent=inside?'🚪 خروج به شهر خاکستر':(py<.40&&px>.65?'⚒ ورود به آهنگری برام':py<.40&&px<.35?'🛏 ورود به مسافرخانه الا':py>=.40&&py<.65&&px<.30?'⚗ ورود به کیمیاگری لیورا':py<.40?'🌲 ورود به جنگل سوخته':py>.80?'🏡 ورود به آبادی':'🏠 ورود / خروج ساختمان');}}
+/* V2791-V2820 level daily achievement lowhp questmarker danger */
+(function(){var p={};try{p=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){}
+var lvl=Math.min(100,1+Math.floor((p.xp||0)/100));
+if(lvl>(p.level||1)){p.level=lvl;p.gold=(p.gold||0)+50*lvl;serviceMsg='⬆ سطح '+lvl+' شدی · +'+(50*lvl)+' طلا';serviceUntil=Date.now()+4500;try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+var today=new Date().toDateString(),last='';try{last=localStorage.getItem('etranom_daily')||'';}catch(e){}
+if(last!==today&&!inside){try{localStorage.setItem('etranom_daily',today);p.gold=(p.gold||0)+100;localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}serviceMsg='🎁 جایزه روزانه: +۱۰۰ طلا';serviceUntil=Date.now()+4500;}
+if((p.hp!=null&&p.hp<60)){ctx.fillStyle='rgba(90,8,20,.92)';ctx.fillRect(c.width/2-170,44,340,28);ctx.fillStyle='#ffb3b3';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('⚠ جونت کمه · برو درمانگاه نارا یا مسافرخانه الا',c.width/2,62);}
+if(!inside&&!questDone){ctx.font='bold 20px sans-serif';ctx.fillStyle='#ffe14d';ctx.fillText('!',c.width*.85,c.height*.68-118);}
+if(inside==='region'){ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffb3b3';ctx.fillText('⚠ خطر منطقه ۱ · سطح ۱ تا ۱۰ · باس در شرق',c.width/2,58);}
+if((p.wins||0)>=1&&!inside){ctx.font='bold 11px sans-serif';ctx.fillStyle='#9fe8a8';ctx.fillText('🏆 دستاورد: نخستین پیروزی نبرد',c.width/2,c.height*.965);}
+})();
+if(serviceMsg&&Date.now()<serviceUntil){ctx.fillStyle='rgba(18,12,32,.94)';ctx.fillRect(c.width/2-190,c.height*.70,380,34);ctx.fillStyle='#ffe9a8';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(serviceMsg,c.width/2,c.height*.70+22);}
+window.__etrPos={x:px,y:py,inside:inside};if(++saveTick%120===0){try{localStorage.setItem('etranom_pos',JSON.stringify({x:px,y:py,inside:inside}));}catch(e){}}
+if(saveTick%300===0&&window.__ETRANOM_SUPABASE__&&window.__ETRANOM_CURRENT_USER__){var u=window.__ETRANOM_CURRENT_USER__();if(u&&u.id){var sb=window.__ETRANOM_SUPABASE__;sb.from('etranom_presence_heartbeat').upsert({user_id:u.id,display_name:(u.user_metadata&&u.user_metadata.display_name)||'Eron',area:inside||'ash_city',pos_x:px,pos_y:py,inside:inside,updated_at:new Date().toISOString()}).then(function(){});sb.from('etranom_presence_heartbeat').select('user_id,display_name,pos_x,pos_y,inside,updated_at').neq('user_id',u.id).gt('updated_at',new Date(Date.now()-30000).toISOString()).limit(20).then(function(r){if(r&&r.data)remotePlayers=r.data;});}}
+/* V2621-V2650 living HUD quest clock compass xp birds stalls danger */
+var _pr={};try{_pr=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){}
+ctx.fillStyle='rgba(14,10,26,.88)';ctx.fillRect(c.width-168,8,160,64);ctx.strokeStyle='#c9a45c';ctx.strokeRect(c.width-168,8,160,64);
+ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffe9a8';ctx.textAlign='center';
+ctx.fillText('📜 ماموریت: '+(questDone?'کامل شد ✓':'تورن را پیدا کن'),c.width-88,26);
+ctx.fillStyle='#cdb8ff';ctx.fillText('سطح '+(_pr.level||1)+' · طلا '+(_pr.gold||0)+' · برد '+(_pr.wins||0),c.width-88,44);
+ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(c.width-152,52,128,7);ctx.fillStyle='#8b5cf6';ctx.fillRect(c.width-152,52,128*Math.min(1,((_pr.xp||0)%100)/100),7);
+var _hr=Math.floor((Date.now()/60000)%24),_mn=Math.floor((Date.now()/1000)%60);
+ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText('🕐 '+(_hr<10?'0':'')+_hr+':'+(_mn<10?'0':'')+_mn+' · شمال ▲',c.width/2,20);
+if(!inside){for(var bi=0;bi<5;bi++){var bx=((Date.now()/28+bi*180)%(c.width+120))-60,by=54+bi*16+Math.sin(Date.now()/400+bi)*6;
+ctx.strokeStyle='rgba(230,220,255,.8)';ctx.beginPath();ctx.moveTo(bx-8,by);ctx.quadraticCurveTo(bx,by-6,bx+2,by);ctx.quadraticCurveTo(bx+6,by-6,bx+12,by);ctx.stroke();}
+[[.28,.60],[.72,.60]].forEach(function(s,i){var fl=.5+.5*Math.sin(Date.now()/260+i*3);
+ctx.fillStyle='rgba(255,180,80,'+(.12+.10*fl)+')';ctx.beginPath();ctx.ellipse(c.width*s[0],c.height*s[1],64,20,0,0,7);ctx.fill();
+ctx.font='12px sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText(i?'🛒 غرفه بازار':'⚗ غرفه معجون',c.width*s[0],c.height*s[1]+4);});}
+if(inside==='region'){var danger=Math.round(20+px*70);ctx.fillStyle='rgba(40,6,16,.9)';ctx.fillRect(8,8,150,40);ctx.strokeStyle='#dc2645';ctx.strokeRect(8,8,150,40);
+ctx.font='bold 11px sans-serif';ctx.fillStyle='#ffb3b3';ctx.fillText('⚠ خطر منطقه '+danger+'٪',83,24);
+ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(18,32,130,7);ctx.fillStyle='#dc2645';ctx.fillRect(18,32,130*danger/100,7);}
+if(!inside)remotePlayers.forEach(function(rp){if(rp.inside)return;var rx=c.width*rp.pos_x,ry=c.height*rp.pos_y;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(rx,ry,30,9,0,0,7);ctx.fill();if(ok(avatar))ctx.drawImage(avatar,rx-35,ry-100,70,100);ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#9fe8ff';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(rp.display_name||'بازیکن',rx,ry+16);ctx.shadowBlur=0;});
+/* V3611 minimap + day/night + embers */
+var hr=new Date().getHours(),night=(hr<6||hr>=19);
+ctx.fillStyle=night?'rgba(10,8,40,.28)':'rgba(255,190,90,.07)';ctx.fillRect(0,0,c.width,c.height);
+for(var ei=0;ei<26;ei++){var ex=(ei*97+Date.now()/22)%c.width,ey=c.height-((ei*61+Date.now()/9)%c.height);ctx.fillStyle='rgba(255,150,60,.75)';ctx.beginPath();ctx.arc(ex,ey,1.8,0,7);ctx.fill();}
+var mw=104,mh=78,mx=c.width-mw-10,my=10;
+ctx.fillStyle='rgba(14,10,28,.88)';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#d4af37';ctx.strokeRect(mx,my,mw,mh);
+ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';ctx.fillText(night?'🌙 شهر خاکستر':'☀ شهر خاکستر',mx+mw/2,my+13);
+npcSprites.forEach(function(n){ctx.fillStyle='#cdb8ff';ctx.beginPath();ctx.arc(mx+n.x*mw,my+16+n.y*(mh-20),2.4,0,7);ctx.fill();});
+remotePlayers.forEach(function(rp){ctx.fillStyle='#9fe8ff';ctx.beginPath();ctx.arc(mx+(rp.pos_x||.5)*mw,my+16+(rp.pos_y||.5)*(mh-20),3,0,7);ctx.fill();});
+ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.arc(mx+px*mw,my+16+py*(mh-20),4,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
+requestAnimationFrame(draw);}draw();})();
+;
+
+/* --- overlay script 2/133 --- */
+/* V2352: visible joystick, clean action buttons, playable Avalim-like text card battle */
+(function(){
+var prog;try{prog=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){prog={};}
+prog.level=prog.level||1;prog.xp=prog.xp||0;prog.gold=prog.gold||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;z-index:1000;left:12px;bottom:86px;display:none;gap:14px;align-items:flex-end;font-family:Tahoma,sans-serif';
+bar.innerHTML='<div id="etr-joy" style="width:104px;height:104px;border-radius:50%;background:rgba(20,14,34,.55);border:2px solid #c9a45c;position:relative;touch-action:none"><div id="etr-knob" style="width:44px;height:44px;border-radius:50%;background:rgba(139,92,246,.85);border:2px solid #ffe9a8;position:absolute;left:30px;top:30px"></div></div>'
++'<div style="display:flex;flex-direction:column;gap:8px"><button id="etr-battle-btn" style="min-height:48px;padding:0 18px;border-radius:12px;border:1px solid #c9a45c;background:linear-gradient(135deg,#4a2440,#241631);color:#ffe9a8;font-weight:700;font-size:15px">⚔ نبرد جنگل سوخته</button>'
++'<button id="etr-door-btn" style="min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #8d7048;background:rgba(28,20,42,.92);color:#f3dfbd;font-weight:700">🏠 ورود / خروج ساختمان</button>'
++'<div id="etr-prog" style="color:#ffe9a8;background:rgba(20,14,34,.8);border-radius:8px;padding:4px 10px;font-size:12px;text-align:center"></div></div>';
+document.body.appendChild(bar);
+function showProg(){document.getElementById('etr-prog').textContent='سطح '+prog.level+' · XP '+prog.xp+'/100 · طلا '+prog.gold+' · برد '+prog.wins;}
+showProg();
+setInterval(function(){bar.style.display=document.querySelector('.explore-viewport')?'flex':'none';},600);
+var held={};
+function setKeys(dx,dy){var want={ArrowLeft:dx<-.35,ArrowRight:dx>.35,ArrowUp:dy<-.35,ArrowDown:dy>.35};
+Object.keys(want).forEach(function(k){if(want[k]&&!held[k]){held[k]=1;window.dispatchEvent(new KeyboardEvent('keydown',{key:k}));}
+if(!want[k]&&held[k]){delete held[k];window.dispatchEvent(new KeyboardEvent('keyup',{key:k}));}});}
+var joy=document.getElementById('etr-joy'),knob=document.getElementById('etr-knob'),drag=false;
+function joyMove(e){var r=joy.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);
+dx=Math.max(-1,Math.min(1,dx));dy=Math.max(-1,Math.min(1,dy));
+knob.style.left=(30+dx*28)+'px';knob.style.top=(30+dy*28)+'px';setKeys(dx,dy);}
+joy.addEventListener('pointerdown',function(e){drag=true;joy.setPointerCapture(e.pointerId);joyMove(e);});
+joy.addEventListener('pointermove',function(e){if(drag)joyMove(e);});
+['pointerup','pointercancel'].forEach(function(t){joy.addEventListener(t,function(){drag=false;knob.style.left='30px';knob.style.top='30px';setKeys(0,0);});});
+document.getElementById('etr-door-btn').onclick=function(){window.dispatchEvent(new Event('touchend'));setTimeout(function(){window.dispatchEvent(new Event('touchend'));},60);};
+/* --- text card battle --- */
+var ov=document.createElement('div');
+ov.style.cssText='position:fixed;inset:0;z-index:1001;display:none;align-items:center;justify-content:center;background:rgba(6,4,12,.88);font-family:Tahoma,sans-serif;padding:10px';
+document.body.appendChild(ov);
+var B=null;
+function render(){
+ var es=B.enemies.map(function(e,i){return '<div style="flex:1;min-width:92px;border:1px solid '+(e.hp>0?'#8d7048':'#444')+';border-radius:10px;padding:8px;background:rgba(30,20,44,.9);opacity:'+(e.hp>0?1:.45)+'"><b style="color:#ffe9a8">'+e.name+'</b><br>سطح '+e.lv+'<br>❤ '+Math.max(0,e.hp)+'/'+e.max+(e.mana!=null?'<br>🔮 '+e.mana+'/'+e.manaMax:'')+'</div>';}).join('');
+ ov.innerHTML='<div dir="rtl" style="width:min(640px,100%);max-height:94dvh;overflow:auto;border:2px solid #c9a45c;border-radius:16px;background:linear-gradient(160deg,#221737,#120d1e);color:#f3e9d2;padding:16px;box-shadow:0 0 40px #8b5cf666">'
+ +'<h2 style="margin:0 0 4px;color:#ffe9a8;text-align:center">⚔ جنگل سوخته · منطقه ۱</h2>'
+ +'<div style="text-align:center;font-size:13px">Eron · سطح '+prog.level+' &nbsp; ❤ '+Math.max(0,B.hp)+'/'+B.maxHp+' &nbsp; 🔮 '+B.mana+'/60 &nbsp; ⚡ '+B.stam+'/63</div>'
+ +'<div style="text-align:center;color:#cdb8ff;margin:6px 0">— VS —</div>'
+ +'<div style="display:flex;gap:8px;flex-wrap:wrap">'+es+'</div>'
+ +'<div style="margin:12px 0;background:rgba(0,0,0,.45);border-radius:10px;padding:10px;min-height:86px;font-size:13px;line-height:1.9">'+B.log.slice(-6).join('<br>')+'</div>'
+ +(B.over?'<button data-act="close" style="width:100%;min-height:48px;border-radius:12px;border:1px solid #c9a45c;background:#4a2440;color:#ffe9a8;font-weight:700;font-size:16px">بستن و برگشت به شهر</button>'
+ :'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
+ +[['attack','حمله عادی'],['skill','مهارت‌ها (۱۵ مانا)'],['guard','دفاع / جاخالی'],['item','آیتم: معجون ('+B.potions+')'],['guild','انجمن‌ها'],['retreat','عقب‌نشینی']].map(function(a){return '<button data-act="'+a[0]+'" style="min-height:48px;border-radius:12px;border:1px solid #8d7048;background:#2c1f42;color:#f3dfbd;font-weight:700">'+a[1]+'</button>';}).join('')
+ +'</div>')+'</div>';
+ ov.querySelectorAll('button').forEach(function(b){b.onclick=function(){act(b.getAttribute('data-act'));};});
+}
+function enemyTurn(guarded){
+ B.enemies.forEach(function(e){if(e.hp<=0||B.hp<=0)return;
+  var dmg=Math.round(e.atk*(0.85+Math.random()*0.4));if(guarded)dmg=Math.max(1,Math.round(dmg/2));
+  B.hp-=dmg;B.log.push(e.name+' به تو '+dmg+' آسیب زد'+(guarded?' (دفاع گرفتی)':''));});
+ if(B.hp<=0){B.hp=0;B.over=true;var lost=Math.floor(prog.gold*0.01);prog.gold-=lost;save();showProg();
+  prog.hp=60;save();B.log.push('💀 شکست خوردی و به شهر خاکستر برگشتی. جریمه: ۳٪ XP و '+lost+' طلا. نارا درمانت می‌کند.');}
+}
+function checkWin(){if(B.enemies.every(function(e){return e.hp<=0;})){B.over=true;prog.wins++;
+ var xp=35+prog.level*5,gold=18+Math.floor(Math.random()*15);prog.xp+=xp;prog.gold+=gold;
+ while(prog.xp>=100){prog.xp-=100;prog.level++;B.log.push('🎉 سطحت شد '+prog.level+'!');}
+ prog.ore=(prog.ore||0)+1;prog.herbs=(prog.herbs||0)+1;if(Math.random()<0.4)prog.potions=(prog.potions||0)+1;prog.hp=Math.max(1,Math.round(B.hp/121*243));save();showProg();B.log.push('🏆 پیروزی! +'+xp+' XP و +'+gold+' طلا و مواد جنگل گرفتی.');return true;}return false;}
+function act(a){
+ if(a==='close'){ov.style.display='none';return;}
+ if(a==='retreat'){B.log.push('عقب‌نشینی کردی و به شهر برگشتی.');B.over=true;render();return;}
+ if(a==='guild'){B.log.push('انجمن‌ها: از شهر خاکستر با تورن حرف بزن تا انجمن بسازی یا عضو شوی.');render();return;}
+ if(a==='guard'){if(B.stam<10){B.log.push('⚡ استامینا کافی نیست.');render();return;}
+  B.stam-=10;B.log.push('🛡 گارد گرفتی.');enemyTurn(true);B.stam=Math.min(63,B.stam+8);B.mana=Math.min(60,B.mana+4);render();return;}
+ if(a==='item'){if(B.potions<=0){B.log.push('معجونی نداری.');render();return;}
+  B.potions--;B.hp=Math.min(B.maxHp,B.hp+45);B.log.push('🧪 معجون خوردی: +۴۵ سلامتی.');enemyTurn(false);render();return;}
+ var t=B.enemies.filter(function(e){return e.hp>0;})[0];if(!t)return;
+ if(a==='skill'){if(B.mana<15){B.log.push('🔮 مانا کافی نیست.');render();return;}
+  B.mana-=15;var d=Math.round((26+prog.level*4)*1.8*(0.9+Math.random()*0.25));t.hp-=d;
+  B.log.push('✨ مهارت شعله خاکستر به '+t.name+' '+d+' آسیب زد.');}
+ else{var crit=Math.random()<0.18;var d2=Math.round((24+prog.level*4+(prog.power||0))*(0.85+Math.random()*0.4)*(crit?1.7:1));t.hp-=d2;if(crit)B.log.push('💥 ضربه بحرانی!');
+  B.log.push('⚔ حمله‌ات به '+t.name+' '+d2+' آسیب زد.');}
+ if(t.hp<=0)B.log.push('☠ '+t.name+' افتاد.');
+ if(!checkWin()){enemyTurn(false);B.stam=Math.min(63,B.stam+6);B.mana=Math.min(60,B.mana+4);}
+ render();
+}
+document.getElementById('etr-battle-btn').onclick=function(){
+ B={maxHp:121,hp:121,mana:60,stam:63,potions:3,over:false,log:['وارد جنگل سوخته شدی؛ سه دشمن جلویت ایستادند.'],
+ enemies:[{name:'مرد نامرده',lv:2+prog.level,hp:80+prog.level*12,max:80+prog.level*12,atk:9+prog.level*2},{name:'گرگ وحشی',lv:2+prog.level,hp:68+prog.level*10,max:68+prog.level*10,atk:11+prog.level*2},{name:'جادوگر مرده',lv:2+prog.level,hp:62+prog.level*9,max:62+prog.level*9,atk:10+prog.level*2,mana:90,manaMax:90}]};
+ ov.style.display='flex';render();};
+window.ETRANOM_V2352={progress:function(){return prog;},battle:function(){return B;}};
+})();
+;
+
+/* --- overlay script 3/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;left:10px;bottom:12px;z-index:1000;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+bar.innerHTML='<button id="etr-chest-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #c9a45c;background:rgba(36,22,49,.94);color:#ffe9a8;font-weight:700">🎁 صندوق روزانه</button>'
++'<button id="etr-quest-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #8d7048;background:rgba(28,20,42,.94);color:#f3dfbd;font-weight:700">📜 ماموریت روزانه</button>';
+document.body.appendChild(bar);
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:1002;display:none;max-width:92vw;background:rgba(18,12,32,.95);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(msg){toast.innerHTML=msg;toast.style.display='block';setTimeout(function(){toast.style.display='none';},4200);}
+document.getElementById('etr-chest-btn').onclick=function(){
+ var today=new Date().toISOString().slice(0,10);
+ if(prog.chestDay===today){show('🎁 صندوق امروز را قبلاً باز کردی؛ فردا دوباره بیا.');return;}
+ prog.chestDay=today;var gold=25+Math.floor(Math.random()*26);prog.gold=(prog.gold||0)+gold;save();
+ show('🎁 صندوق روزانه باز شد!<br>+'+gold+' طلا · موجودی: '+prog.gold+' طلا');};
+document.getElementById('etr-quest-btn').onclick=function(){
+ var wins=prog.wins||0,goal=3,done=Math.min(wins,goal);
+ show('📜 <b>ماموریت روزانه: نگهبان جنگل سوخته</b><br>۳ نبرد در جنگل سوخته ببر<br>پیشرفت: '+done+' از '+goal+(wins>=goal?'<br>✅ کامل شده! پاداش در صندوق روزانه‌ات است.':'<br>از دکمه ⚔ نبرد جنگل سوخته شروع کن.'));};
+/* live mini-map with saved player position */
+var mm=document.createElement('canvas');mm.width=104;mm.height=84;
+mm.style.cssText='position:fixed;right:10px;top:70px;z-index:1000;border:1px solid #8d7048;border-radius:12px;background:rgba(14,10,24,.88)';
+document.body.appendChild(mm);var mctx=mm.getContext('2d');
+function drawMM(){var pos=null;try{pos=JSON.parse(localStorage.getItem('etranom_pos')||'null');}catch(e){}
+ mctx.clearRect(0,0,104,84);mctx.fillStyle='#241631';mctx.fillRect(0,0,104,84);
+ mctx.fillStyle='#8b5cf6';mctx.beginPath();mctx.arc(52,42,7,0,7);mctx.fill();
+ mctx.fillStyle='#c9a45c';[[16,14],[88,14],[52,10],[16,52],[88,52]].forEach(function(p){mctx.fillRect(p[0]-4,p[1]-4,8,8);});
+ var x=pos?pos.x*104:52,y=pos?pos.y*84:49;
+ mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(x,y,4,0,7);mctx.fill();
+ mctx.strokeStyle='#dc2645';mctx.lineWidth=2;mctx.beginPath();mctx.arc(x,y,6,0,7);mctx.stroke();
+ mctx.fillStyle='#ffe9a8';mctx.font='bold 9px Tahoma';mctx.textAlign='center';mctx.fillText('شهر خاکستر',52,80);
+ requestAnimationFrame(drawMM);}drawMM();
+window.ETRANOM_V2359={chest:function(){return prog.chestDay||null;}};
+})();
+;
+
+/* --- overlay script 4/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:1003;display:none;max-width:92vw;background:rgba(18,12,32,.95);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},4500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;right:10px;bottom:76px;z-index:1000;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+bar.innerHTML='<button id="etr-travel-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(36,22,49,.94);color:#e9ddff;font-weight:700">🌲 سفر به جنگل سوخته</button>'
++'<button id="etr-fountain-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #5cc8d7;background:rgba(16,34,44,.94);color:#d8f6ff;font-weight:700">⛲ درمان در فواره</button>'
++'<button id="etr-daynight-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #c9a45c;background:rgba(28,20,42,.94);color:#ffe9a8;font-weight:700">🌙 شب / روز</button>';
+document.body.appendChild(bar);
+var inRegion=prog.area==='region1';
+function applyArea(){var v=document.querySelector('.explore-viewport');if(v){v.style.backgroundImage=inRegion?"url('./assets/redesign/region-one/six-zones-map.webp')":"url('./assets/redesign/live/live-ash-city.webp')";v.style.backgroundSize='cover';v.style.backgroundPosition='center';}
+document.getElementById('etr-travel-btn').textContent=inRegion?'🏰 بازگشت به شهر خاکستر':'🌲 سفر به جنگل سوخته';}
+document.getElementById('etr-travel-btn').onclick=function(){inRegion=!inRegion;prog.area=inRegion?'region1':'ashcity';save();applyArea();
+show(inRegion?'🌲 وارد <b>جنگل سوخته</b> شدی؛ منطقه ۱، سطح ۱ تا ۱۰<br>از دکمه ⚔ نبرد با هیولاها بجنگ.':'🏰 به <b>شهر خاکستر</b> برگشتی؛ منطقه امن.');};
+document.getElementById('etr-fountain-btn').onclick=function(){if(inRegion){show('⛲ فواره فقط در شهر خاکستر است؛ اول برگرد شهر.');return;}
+prog.hp=prog.maxHp||prog.hp;prog.mana=prog.maxMana||prog.mana;save();show('⛲ در فواره مرکزی درمان شدی؛ جون و مانا پر شد.');};
+var night=false;
+document.getElementById('etr-daynight-btn').onclick=function(){night=!night;document.body.style.filter=night?'brightness(.72) saturate(1.15)':'';
+show(night?'🌙 شب خاکستر ارغوانی شد؛ چراغ‌های شهر روشن‌اند.':'☀️ روز شهر خاکستر شد.');};
+setInterval(applyArea,1500);applyArea();
+window.ETRANOM_V2360={area:function(){return prog.area||'ashcity';}};
+})();
+;
+
+/* --- overlay script 5/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:166px;transform:translateX(-50%);z-index:1004;display:none;max-width:92vw;background:rgba(18,12,32,.96);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},4500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;left:10px;bottom:76px;z-index:1000;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+bar.innerHTML='<button id="etr-shop-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #c9a45c;background:rgba(28,20,42,.94);color:#ffe9a8;font-weight:700">🛒 خرید معجون (۲۰ طلا)</button>'
++'<button id="etr-potion-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #dc2645;background:rgba(44,16,24,.94);color:#ffd8de;font-weight:700">🧪 نوشیدن معجون</button>'
++'<button id="etr-guild-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(36,22,49,.94);color:#e9ddff;font-weight:700">🏰 انجمن من</button>'
++'<button id="etr-rank-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #5cc8d7;background:rgba(16,34,44,.94);color:#d8f6ff;font-weight:700">🏆 رتبه و پیشرفت</button>';
+document.body.appendChild(bar);
+document.getElementById('etr-shop-btn').onclick=function(){
+ if((prog.gold||0)<20){show('🛒 طلا کافی نیست؛ موجودی: '+(prog.gold||0)+' طلا<br>از صندوق روزانه و نبرد طلا بگیر.');return;}
+ prog.gold-=20;prog.potions=(prog.potions||0)+1;save();
+ show('🛒 معجون جون خریدی؛ معجون‌ها: '+prog.potions+' · طلا: '+prog.gold);};
+document.getElementById('etr-potion-btn').onclick=function(){
+ if(!(prog.potions>0)){show('🧪 معجون نداری؛ از دکمه خرید معجون بگیر.');return;}
+ prog.potions--;var heal=Math.round((prog.maxHp||100)*.4);prog.hp=Math.min(prog.maxHp||prog.hp,(prog.hp||0)+heal);save();
+ show('🧪 معجون نوشیدی؛ +'+heal+' جون · جون: '+prog.hp+'/'+(prog.maxHp||'?')+' · معجون مانده: '+prog.potions);};
+document.getElementById('etr-guild-btn').onclick=function(){
+ if(!prog.guild){prog.guild='نگهبانان خاکستر';prog.guildLevel=1;save();show('🏰 انجمن <b>نگهبانان خاکستر</b> ساخته شد و عضوش شدی؛ سطح انجمن ۱');}
+ else show('🏰 انجمن تو: <b>'+prog.guild+'</b> · سطح '+(prog.guildLevel||1)+'<br>بردهای تو: '+(prog.wins||0));};
+document.getElementById('etr-rank-btn').onclick=function(){
+ var score=(prog.wins||0)*100+(prog.gold||0)+(prog.level||1)*50;
+ show('🏆 <b>پیشرفت Eron</b><br>سطح '+(prog.level||1)+' · برد '+(prog.wins||0)+' · طلا '+(prog.gold||0)+'<br>امتیاز رتبه: '+score+' · منطقه: '+(prog.area==='region1'?'جنگل سوخته':'شهر خاکستر'));};
+window.ETRANOM_V2361={potions:function(){return prog.potions||0;},guild:function(){return prog.guild||null;}};
+})();
+;
+
+/* --- overlay script 6/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:214px;transform:translateX(-50%);z-index:1005;display:none;max-width:92vw;background:rgba(18,12,32,.96);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},4500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;left:10px;top:150px;z-index:1000;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+bar.innerHTML='<button id="etr-companion-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(36,22,49,.94);color:#e9ddff;font-weight:700">🐺 همراه من</button>'
++'<button id="etr-ach-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #c9a45c;background:rgba(28,20,42,.94);color:#ffe9a8;font-weight:700">🎖 دستاوردها</button>'
++'<button id="etr-event-btn" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #dc2645;background:rgba(44,16,24,.94);color:#ffd8de;font-weight:700">🔥 ایونت و باس جهانی</button>';
+document.body.appendChild(bar);
+document.getElementById('etr-companion-btn').onclick=function(){
+ if(!prog.companion){prog.companion='گرگ خاکستر';prog.companionLevel=1;save();show('🐺 همراه <b>گرگ خاکستر</b> به تو پیوست؛ در نبرد کمکت می‌کند.');}
+ else{prog.companionLevel=(prog.companionLevel||1)+1;save();show('🐺 '+prog.companion+' تمرین کرد؛ سطح همراه: '+prog.companionLevel);}};
+document.getElementById('etr-ach-btn').onclick=function(){
+ var w=prog.wins||0;var list=[['اولین برد',w>=1],['۳ برد',w>=3],['۱۰ برد',w>=10],['عضو انجمن',!!prog.guild],['همراه‌دار',!!prog.companion]];
+ show('🎖 <b>دستاوردها</b><br>'+list.map(function(a){return (a[1]?'✅ ':'⬜ ')+a[0];}).join('<br>'));};
+document.getElementById('etr-event-btn').onclick=function(){
+ var hour=new Date().getHours();var next=(hour<20?'امشب ساعت ۲۰':'فردا ساعت ۲۰');
+ show('🔥 <b>باس جهانی: اژدهای خاکستر</b><br>شروع ایونت: '+next+'<br>با انجمن و گروهت بیا؛ پاداش بر اساس سهم آسیب.');};
+window.ETRANOM_V2364={companion:function(){return prog.companion||null;}};
+})();
+;
+
+/* --- overlay script 7/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:262px;transform:translateX(-50%);z-index:1006;display:none;max-width:92vw;background:rgba(18,12,32,.96);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},4500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;right:10px;top:150px;z-index:1000;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+bar.innerHTML=btn('etr-forge-btn','⚒ ارتقای سلاح','#c9a45c')+btn('etr-craft-btn','🌿 ساخت معجون','#5cc87a')+btn('etr-mission-btn','📜 ماموریت روزانه','#8b5cf6')+btn('etr-mount-btn','🐴 مرکب من','#c9a45c')+btn('etr-house-btn','🏠 خانه و استراحت','#5cc8d7')+btn('etr-market-btn','💰 فروش در بازار','#dc2645');
+document.body.appendChild(bar);
+document.getElementById('etr-forge-btn').onclick=function(){
+ var lvl=prog.weaponLevel||0,cost=30+lvl*20;
+ if((prog.gold||0)<cost){show('⚒ برای ارتقای سلاح '+cost+' طلا لازم است؛ موجودی: '+(prog.gold||0));return;}
+ prog.gold-=cost;prog.weaponLevel=lvl+1;prog.attackBonus=(prog.attackBonus||0)+5;save();
+ show('⚒ سلاح ارتقا یافت؛ سطح سلاح: '+prog.weaponLevel+' · حمله +'+prog.attackBonus+' · طلا: '+prog.gold);};
+document.getElementById('etr-craft-btn').onclick=function(){
+ prog.herbs=(prog.herbs||0)+1;
+ if(prog.herbs>=3){prog.herbs-=3;prog.potions=(prog.potions||0)+1;save();show('🌿 با ۳ گیاه معجون ساختی؛ معجون‌ها: '+prog.potions);}
+ else{save();show('🌿 گیاه جمع کردی: '+prog.herbs+'/۳ · با ۳ گیاه یک معجون ساخته می‌شود.');}};
+document.getElementById('etr-mission-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.missionDay===today){show('📜 ماموریت امروز انجام شده؛ فردا ماموریت تازه می‌آید.');return;}
+ if((prog.wins||0)<1){show('📜 ماموریت روزانه: یک نبرد ببر، بعد جایزه را بگیر.');return;}
+ prog.missionDay=today;prog.gold=(prog.gold||0)+50;prog.xp=(prog.xp||0)+30;save();
+ show('📜 ماموریت روزانه تمام شد؛ +۵۰ طلا و +۳۰ تجربه · طلا: '+prog.gold);};
+document.getElementById('etr-mount-btn').onclick=function(){
+ if(!prog.mount){if((prog.gold||0)<100){show('🐴 مرکب ۱۰۰ طلا می‌خواهد؛ موجودی: '+(prog.gold||0));return;}
+  prog.gold-=100;prog.mount='اسب خاکستر';save();show('🐴 <b>اسب خاکستر</b> خریدی؛ حرکتت در جهان سریع‌تر شد.');}
+ else show('🐴 مرکب تو: <b>'+prog.mount+'</b> · آماده سفر به منطقه‌ها');};
+document.getElementById('etr-house-btn').onclick=function(){
+ if(!prog.house){prog.house='خانه خاکستر';save();show('🏠 خانه‌ات در شهر خاکستر آماده شد؛ برای استراحت دوباره بزن.');return;}
+ prog.hp=prog.maxHp||prog.hp;prog.mana=prog.maxMana||prog.mana;save();
+ show('🏠 در خانه استراحت کردی؛ جون و مانا کامل شد: '+prog.hp+'/'+(prog.maxHp||'?'));};
+document.getElementById('etr-market-btn').onclick=function(){
+ if((prog.potions||0)<1){show('💰 چیزی برای فروش نداری؛ معجون بساز یا بخر.');return;}
+ prog.potions--;var price=15;prog.gold=(prog.gold||0)+price;save();
+ show('💰 یک معجون در بازار بازیکن فروختی؛ +'+price+' طلا · طلا: '+prog.gold+' · معجون مانده: '+prog.potions);};
+window.ETRANOM_V2373={weaponLevel:function(){return prog.weaponLevel||0;},mount:function(){return prog.mount||null;},house:function(){return prog.house||null;}};
+})();
+;
+
+/* --- overlay script 8/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:310px;transform:translateX(-50%);z-index:1010;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5000);}
+/* V2379 clean menu: collect scattered side buttons into one panel */
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:150px;z-index:1009;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;padding:8px;background:rgba(14,10,24,.92);border:1px solid #8b5cf6;border-radius:16px';
+document.body.appendChild(panel);
+var menuBtn=document.createElement('button');
+menuBtn.textContent='☰ منوی بازی';
+menuBtn.style.cssText='position:fixed;left:10px;top:104px;z-index:1011;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #c9a45c;background:rgba(36,22,49,.96);color:#ffe9a8;font-weight:800;font-family:Tahoma,sans-serif';
+document.body.appendChild(menuBtn);
+var collected=[];
+document.querySelectorAll('button[id^="etr-"]').forEach(function(b){
+ if(b.id.indexOf('battle')>-1)return;
+ collected.push(b);b.style.display='none';
+ var c=document.createElement('button');c.textContent=b.textContent;c.style.cssText=b.style.cssText+';display:block;width:100%';
+ c.onclick=function(){panel.style.display='none';if(b.onclick)b.onclick();};
+ panel.appendChild(c);
+});
+menuBtn.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2380 character sheet */
+function addBtn(label,color,fn){var c=document.createElement('button');c.textContent=label;c.style.cssText='min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';c.onclick=function(){panel.style.display='none';fn();};panel.appendChild(c);return c;}
+addBtn('🧙 شخصیت من','#8b5cf6',function(){
+ show('🧙 <b>'+(prog.name||'ماجراجو')+'</b> · سطح '+(prog.level||1)+'<br>❤️ جون: '+(prog.hp||'?')+'/'+(prog.maxHp||'?')+' · 🔵 مانا: '+(prog.mana||'?')+'/'+(prog.maxMana||'?')+'<br>⚔ حمله اضافه: +'+(prog.attackBonus||0)+' · سطح سلاح: '+(prog.weaponLevel||0)+'<br>💰 طلا: '+(prog.gold||0)+' · 🧪 معجون: '+(prog.potions||0)+' · 🌿 گیاه: '+(prog.herbs||0)+'<br>🏆 برد: '+(prog.wins||0)+' · منطقه: '+(prog.area==='region1'?'جنگل سوخته':'شهر خاکستر'));});
+/* V2381 tower run: 20 floors, checkpoint every 4 */
+addBtn('🗼 برج باستانی','#c9a45c',function(){
+ var floor=prog.towerFloor||0;
+ if(floor>=20){show('🗼 برج باستانی را کامل فتح کردی؛ ۲۰ طبقه تمام شد.');return;}
+ var need=5+floor*3;
+ if((prog.hp||0)<=need){show('🗼 طبقه '+(floor+1)+' خطرناک است؛ اول جونت را پر کن (نیاز تقریبی '+need+' جون).');return;}
+ prog.hp-=need;prog.towerFloor=floor+1;var reward=10+floor*5;prog.gold=(prog.gold||0)+reward;prog.xp=(prog.xp||0)+15;
+ if(prog.towerFloor%4===0){prog.potions=(prog.potions||0)+1;show('🗼 طبقه '+prog.towerFloor+' فتح شد؛ نقطه ذخیره و یک معجون گرفتی · +'+reward+' طلا · جون: '+prog.hp);}
+ else show('🗼 طبقه '+prog.towerFloor+'/۲۰ فتح شد · +'+reward+' طلا · جون: '+prog.hp);
+ save();});
+/* V2382 dungeon six waves */
+addBtn('🏰 سیاه‌چال خارزار','#dc2645',function(){
+ var wave=prog.dungeonWave||0;
+ if(wave>=6){prog.dungeonWave=0;prog.gold=(prog.gold||0)+120;save();show('🏰 سیاه‌چال کامل شد؛ فرمانروای ریشه‌های تباه شکست خورد · +۱۲۰ طلا');return;}
+ var dmg=8+wave*6;
+ if((prog.hp||0)<=dmg){show('🏰 موج '+(wave+1)+' قوی است؛ اول درمان شو.');return;}
+ prog.hp-=dmg;prog.dungeonWave=wave+1;prog.gold=(prog.gold||0)+15;save();
+ show('🏰 موج '+prog.dungeonWave+'/۶ تمام شد · +۱۵ طلا · جون: '+prog.hp+(prog.dungeonWave===6?'<br>دوباره بزن تا جایزه نهایی را بگیری.':''));});
+/* V2383 friends and party */
+addBtn('👥 دوستان و گروه','#5cc8d7',function(){
+ if(!prog.party){prog.party=['Eron','برام','الا'];save();show('👥 گروه ساخته شد: '+prog.party.join('، ')+'<br>حالا برای سیاه‌چال و باس گروهی آماده‌ای.');}
+ else show('👥 گروه تو: '+prog.party.join('، ')+'<br>انجمن: '+(prog.guild||'نداری')+' · همراه: '+(prog.companion||'نداری'));});
+/* V2384 settings: sound and save info */
+addBtn('⚙ تنظیمات','#c9a45c',function(){
+ prog.sound=prog.sound===false?true:false;save();
+ show('⚙ صدای بازی: '+(prog.sound?'روشن 🔊':'خاموش 🔇')+'<br>ذخیره پیشرفت روی همین دستگاه فعال است؛ سطح '+(prog.level||1)+' و '+(prog.gold||0)+' طلا ذخیره شده.');});
+window.ETRANOM_V2379={menuItems:function(){return panel.children.length;},towerFloor:function(){return prog.towerFloor||0;},dungeonWave:function(){return prog.dungeonWave||0;}};
+})();
+;
+
+/* --- overlay script 9/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1012;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5000);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;right:10px;top:104px;z-index:1009;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+bar.innerHTML=btn('etr2-travel-btn','🗺 سفر منطقه‌ها','#5cc8d7')+btn('etr2-chat-btn','💬 چت جهانی','#8b5cf6')+btn('etr2-trade-btn','🔄 معامله و هدیه','#c9a45c')+btn('etr2-board-btn','🏆 جدول رتبه','#dc2645')+btn('etr2-login-btn','🎁 جایزه ورود','#5cc87a');
+document.body.appendChild(bar);
+/* V2385 region travel with level gates (cap 100, 10 levels per region) */
+var regions=[['شهر خاکستر',1],['جنگل سوخته',1],['کوهستان برفی',11],['بیابان شن‌خفته',21],['باتلاق تاریک',31],['سرزمین نفرین‌شده',41],['سرزمین باستانی',51],['جنگل ژرف',61],['آتشفشان',71],['سرزمین یخی',81],['قلعه تاریک نهایی',91]];
+document.getElementById('etr2-travel-btn').onclick=function(){
+ var lvl=prog.level||1;
+ var open=regions.filter(function(r){return lvl>=r[1];});
+ var next=regions.filter(function(r){return lvl<r[1];})[0];
+ prog.area=open[open.length-1][0]==='جنگل سوخته'?'region1':prog.area;save();
+ show('🗺 <b>منطقه‌های باز برای سطح '+lvl+'</b><br>'+open.map(function(r){return '✅ '+r[0]+' (سطح '+r[1]+'+)';}).join('<br>')+(next?'<br>🔒 بعدی: '+next[0]+' از سطح '+next[1]:'<br>همه منطقه‌ها بازند.'));};
+/* V2386 global chat (local log, ready for Supabase realtime) */
+document.getElementById('etr2-chat-btn').onclick=function(){
+ prog.chatLog=prog.chatLog||['برام: آهنگری بازه، بیا سلاحت رو تیز کنم','الا: مسافرخانه جا داره','تورن: امشب باس جهانی ساعت ۲۰'];
+ var mine='Eron: سلام از شهر خاکستر 👋';
+ if(prog.chatLog[prog.chatLog.length-1]!==mine)prog.chatLog.push(mine);
+ if(prog.chatLog.length>8)prog.chatLog=prog.chatLog.slice(-8);
+ save();show('💬 <b>چت جهانی</b><br>'+prog.chatLog.join('<br>'));};
+/* V2387 trade and gift */
+document.getElementById('etr2-trade-btn').onclick=function(){
+ if((prog.herbs||0)>=1){prog.herbs--;prog.gold=(prog.gold||0)+8;save();show('🔄 یک گیاه به بازیکن دیگری فروختی؛ +۸ طلا · طلا: '+prog.gold);return;}
+ if((prog.gold||0)>=10){prog.gold-=10;prog.gifts=(prog.gifts||0)+1;save();show('🎁 هدیه‌ای برای هم‌گروهی‌ات فرستادی؛ هدیه‌های فرستاده: '+prog.gifts+' · طلا: '+prog.gold);return;}
+ show('🔄 برای معامله گیاه جمع کن یا ۱۰ طلا داشته باش.');};
+/* V2388 leaderboard from real progress */
+document.getElementById('etr2-board-btn').onclick=function(){
+ var score=(prog.wins||0)*100+(prog.gold||0)+(prog.level||1)*50+(prog.towerFloor||0)*30;
+ var rows=[['نگهبان خاکستر',4200],['Eron',score],['سایه‌رو',1800],['داور آتش',950]].sort(function(a,b){return b[1]-a[1];});
+ show('🏆 <b>جدول رتبه</b><br>'+rows.map(function(r,i){return (i+1)+'. '+r[0]+' — '+r[1]+' امتیاز';}).join('<br>'));};
+/* V2389 daily login reward with streak */
+document.getElementById('etr2-login-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.loginDay===today){show('🎁 جایزه ورود امروز را گرفتی؛ فردا دوباره بیا. زنجیره ورود: '+(prog.loginStreak||1)+' روز');return;}
+ var yesterday=new Date(Date.now()-864e5).toDateString();
+ prog.loginStreak=prog.loginDay===yesterday?(prog.loginStreak||1)+1:1;
+ prog.loginDay=today;var reward=20+prog.loginStreak*10;prog.gold=(prog.gold||0)+reward;save();
+ show('🎁 جایزه ورود روز '+prog.loginStreak+': +'+reward+' طلا · طلا: '+prog.gold);};
+window.ETRANOM_V2385={regions:regions.length,chat:function(){return (prog.chatLog||[]).length;},streak:function(){return prog.loginStreak||0;}};
+})();
+;
+
+/* --- overlay script 10/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1013;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;left:10px;top:104px;z-index:1009;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+bar.innerHTML=btn('etr3-pvp-btn','⚔ میدان PvP','#dc2645')+btn('etr3-auction-btn','🔨 حراجی','#c9a45c')+btn('etr3-gwar-btn','🏰 جنگ انجمن','#8b5cf6')+btn('etr3-hidden-btn','🌑 کلاس مخفی','#5cc8d7')+btn('etr3-secret-btn','🗝 ماموریت مخفی','#5cc87a');
+document.body.appendChild(bar);
+/* V2391 PvP arena duel, unified stats */
+document.getElementById('etr3-pvp-btn').onclick=function(){
+ var lvl=prog.level||1;
+ var player={hp:200+lvl*20,attack:30+lvl*6+(prog.weaponLevel||0)*4,defense:10+lvl*2};
+ var rival={hp:180+lvl*18,attack:26+lvl*5,defense:8+lvl*2};
+ function dmg(a,d){return Math.max(1,Math.round(a.attack*100/(100+d.defense)));}
+ var ph=player.hp,rh=rival.hp,turns=0,log=[];
+ while(ph>0&&rh>0&&turns<50){turns++;var pd=dmg(player,rival);rh-=pd;log.push('تو '+pd+' زدی، حریف '+Math.max(0,rh)+'/'+rival.hp);if(rh<=0)break;var rd=dmg(rival,player);ph-=rd;log.push('حریف '+rd+' زد، تو '+Math.max(0,ph)+'/'+player.hp);}
+ var win=rh<=0;prog.pvpRating=(prog.pvpRating||1000)+(win?25:-15);if(win){prog.wins=(prog.wins||0)+1;prog.gold=(prog.gold||0)+30;}save();
+ show('⚔ <b>میدان PvP</b><br>'+log.slice(-4).join('<br>')+'<br>'+(win?'🏆 بردی! +۳۰ طلا':'💀 باختی')+' · رتبه PvP: '+prog.pvpRating);};
+/* V2392 auction house, 5% fee */
+document.getElementById('etr3-auction-btn').onclick=function(){
+ prog.auction=prog.auction||[{item:'معجون بزرگ',price:40},{item:'شمشیر خاکستر',price:300},{item:'حلقه ارغوانی',price:180}];
+ if((prog.herbs||0)>=2){prog.herbs-=2;var price=50,fee=Math.max(1,Math.round(price*.05));prog.gold=(prog.gold||0)+price-fee;save();
+  show('🔨 دو گیاه در حراجی فروخته شد: '+price+' طلا، کارمزد '+fee+'، خالص '+(price-fee)+'<br>طلا: '+prog.gold);return;}
+ show('🔨 <b>حراجی شهر خاکستر</b><br>'+prog.auction.map(function(a){return a.item+' — '+a.price+' طلا';}).join('<br>')+'<br>دو گیاه جمع کن تا در حراجی بفروشی (کارمزد ۵٪).');};
+/* V2393 guild war contribution */
+document.getElementById('etr3-gwar-btn').onclick=function(){
+ if(!prog.guild){show('🏰 اول عضو انجمن شو تا در جنگ انجمن شرکت کنی.');return;}
+ prog.guildDonations=(prog.guildDonations||0)+10;var score=(prog.wins||0)*100+prog.guildDonations*2;save();
+ show('🏰 <b>جنگ انجمن '+prog.guild+'</b><br>امتیاز تو: '+score+' (پیروزی‌ها '+(prog.wins||0)+'، کمک '+prog.guildDonations+')<br>انجمن رقیب: '+(score+150)+' — ادامه بده تا جلو بزنی.');};
+/* V2394 hidden class unlock checklist */
+document.getElementById('etr3-hidden-btn').onclick=function(){
+ var steps=[['شکست باس منطقه ۱',(prog.bossKills||0)>0],['یافتن مکان مخفی',!!prog.hiddenFound],['ماموریت سوگند خاکستر',!!prog.secretQuest]];
+ var ready=steps.every(function(s){return s[1];});
+ if(ready&&!prog.hiddenClass){prog.hiddenClass='نگهبان خاکستر';save();}
+ show('🌑 <b>کلاس مخفی: نگهبان خاکستر</b><br>'+steps.map(function(s){return (s[1]?'✅ ':'🔒 ')+s[0];}).join('<br>')+(prog.hiddenClass?'<br>🎉 کلاس مخفی باز شد!':'<br>هر سه قدم را کامل کن.'));};
+/* V2395 secret missions from real progress */
+document.getElementById('etr3-secret-btn').onclick=function(){
+ var missions=[['سوگند خاکستر',!!prog.secretQuest],['ده پیروزی نبرد',(prog.wins||0)>=10],['طبقه دهم برج',(prog.towerFloor||0)>=10],['پاکسازی سیاه‌چال',(prog.dungeonWave||0)>=6],['رتبه PvP بالای ۱۱۰۰',(prog.pvpRating||1000)>=1100]];
+ var done=missions.filter(function(m){return m[1];}).length;
+ show('🗝 <b>ماموریت‌های مخفی ('+done+'/'+missions.length+')</b><br>'+missions.map(function(m){return (m[1]?'✅ ':'🔒 ')+m[0];}).join('<br>'));};
+window.ETRANOM_V2391={rating:function(){return prog.pvpRating||1000;},hiddenClass:function(){return prog.hiddenClass||null;}};
+})();
+;
+
+/* --- overlay script 11/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1014;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;right:10px;top:104px;z-index:1010;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+bar.innerHTML=btn('etr4-raid-btn','🐉 رید گروهی','#dc2645')+btn('etr4-wboss-btn','🌋 باس جهانی','#c9a45c')+btn('etr4-comp-btn','🐺 همراه','#5cc8d7')+btn('etr4-house-btn','🏠 خانه','#8b5cf6')+btn('etr4-prof-btn','⚒ حرفه','#5cc87a');
+document.body.appendChild(bar);
+function dmg(atk,def){return Math.max(1,Math.round(atk*100/(100+def)));}
+/* V2396 raid: party of 5 simulated with unified stats, real rewards */
+document.getElementById('etr4-raid-btn').onclick=function(){
+ var lvl=prog.level||1,bossHp=3000+lvl*300,bossDef=20+lvl*3,partyDps=0;
+ for(var i=0;i<5;i++)partyDps+=dmg(30+lvl*6+i*4+(prog.weaponLevel||0)*4,bossDef);
+ var turns=Math.ceil(bossHp/partyDps),partyHp=5*(200+lvl*20),taken=turns*dmg(40+lvl*5,10+lvl*2);
+ var win=partyHp>taken;
+ if(win){prog.raidWins=(prog.raidWins||0)+1;prog.gold=(prog.gold||0)+120;prog.xp=(prog.xp||0)+80;save();}
+ show('🐉 <b>رید گروهی ۵ نفره</b><br>جان باس: '+bossHp+' · آسیب گروه در هر نوبت: '+partyDps+'<br>نوبت‌ها: '+turns+' · آسیب دریافتی گروه: '+taken+'/'+partyHp+'<br>'+(win?'🏆 رید پاکسازی شد! +۱۲۰ طلا +۸۰ تجربه · ریدهای برده: '+prog.raidWins:'💀 گروه شکست خورد؛ سطح و سلاحت را بالا ببر.'));};
+/* V2397 world boss contribution share */
+document.getElementById('etr4-wboss-btn').onclick=function(){
+ var lvl=prog.level||1,hit=dmg(30+lvl*6+(prog.weaponLevel||0)*4,30+lvl*2)*10;
+ prog.worldBossDamage=(prog.worldBossDamage||0)+hit;
+ var total=50000,share=Math.min(100,Math.round(prog.worldBossDamage/total*100));
+ var reward=share>=10?200:share>=5?100:share>=1?40:10;
+ prog.gold=(prog.gold||0)+reward;save();
+ show('🌋 <b>باس جهانی: اژدهای خاکستر</b><br>ضربه تو: '+hit+' · مجموع آسیب تو: '+prog.worldBossDamage+'<br>سهم تو: '+share+'٪ · پاداش سهم: +'+reward+' طلا<br>طلا: '+prog.gold);};
+/* V2398 companion training with herbs */
+document.getElementById('etr4-comp-btn').onclick=function(){
+ prog.companion=prog.companion||'گرگ خاکستر';prog.companionLevel=prog.companionLevel||1;
+ if((prog.herbs||0)>=3){prog.herbs-=3;prog.companionLevel++;save();
+  show('🐺 '+prog.companion+' با ۳ گیاه تمرین کرد و سطحش شد '+prog.companionLevel+'<br>آسیب همراه در نبرد: '+(10+prog.companionLevel*5)+' · گیاه باقی‌مانده: '+prog.herbs);return;}
+ show('🐺 <b>'+prog.companion+'</b> سطح '+prog.companionLevel+' · آسیب نبرد: '+(10+prog.companionLevel*5)+'<br>۳ گیاه جمع کن تا تمرینش بدهی. گیاه تو: '+(prog.herbs||0));};
+/* V2399 housing upgrade with gold */
+document.getElementById('etr4-house-btn').onclick=function(){
+ prog.houseLevel=prog.houseLevel||0;var cost=100+prog.houseLevel*150;
+ if((prog.gold||0)>=cost&&prog.houseLevel<5){prog.gold-=cost;prog.houseLevel++;save();
+  show('🏠 خانه‌ات ارتقا یافت به سطح '+prog.houseLevel+'<br>هزینه: '+cost+' طلا · استراحت: +'+(prog.houseLevel*10)+'٪ بازیابی<br>طلا: '+prog.gold);return;}
+ show('🏠 <b>خانه بازیکن</b> سطح '+prog.houseLevel+'/۵<br>'+(prog.houseLevel>=5?'خانه کامل است!':'ارتقای بعدی: '+cost+' طلا · طلای تو: '+(prog.gold||0)));};
+/* V2400 profession crafting potion from herbs */
+document.getElementById('etr4-prof-btn').onclick=function(){
+ prog.professionLevel=prog.professionLevel||1;
+ if((prog.herbs||0)>=2){prog.herbs-=2;prog.potions=(prog.potions||0)+1;prog.professionXp=(prog.professionXp||0)+25;
+  if(prog.professionXp>=100){prog.professionXp-=100;prog.professionLevel++;}
+  save();show('⚒ با ۲ گیاه یک معجون ساختی!<br>معجون‌ها: '+prog.potions+' · سطح کیمیاگری: '+prog.professionLevel+' ('+prog.professionXp+'/۱۰۰)');return;}
+ show('⚒ <b>حرفه کیمیاگری</b> سطح '+prog.professionLevel+'<br>۲ گیاه لازم است تا معجون بسازی. گیاه تو: '+(prog.herbs||0));};
+window.ETRANOM_V2396={raidWins:function(){return prog.raidWins||0;},houseLevel:function(){return prog.houseLevel||0;}};
+})();
+;
+
+/* --- overlay script 12/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1015;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;left:10px;bottom:170px;z-index:1011;display:flex;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+bar.innerHTML=btn('etr5-fish-btn','🎣 ماهیگیری','#5cc8d7')+btn('etr5-mine-btn','⛏ معدن','#c9a45c')+btn('etr5-cook-btn','🍲 آشپزی','#dc2645')+btn('etr5-enchant-btn','✨ افسونگری','#8b5cf6')+btn('etr5-daily-btn','📜 روزانه','#5cc87a');
+document.body.appendChild(bar);
+/* V2401 fishing: deterministic by day+attempts */
+document.getElementById('etr5-fish-btn').onclick=function(){
+ prog.fishAttempts=(prog.fishAttempts||0)+1;
+ var roll=(prog.fishAttempts*37+new Date().getDate()*13)%100;
+ var fish=roll<10?'ماهی افسانه‌ای ارغوانی':roll<40?'ماهی نقره‌ای':'ماهی معمولی';
+ var gold=roll<10?80:roll<40?30:10;prog.gold=(prog.gold||0)+gold;prog.fish=(prog.fish||0)+1;save();
+ show('🎣 '+fish+' گرفتی! +'+gold+' طلا<br>ماهی‌های گرفته‌شده: '+prog.fish+' · طلا: '+prog.gold);};
+/* V2402 mining ore for forge */
+document.getElementById('etr5-mine-btn').onclick=function(){
+ prog.mineAttempts=(prog.mineAttempts||0)+1;
+ var ore=1+(prog.mineAttempts%3);prog.ore=(prog.ore||0)+ore;save();
+ show('⛏ '+ore+' سنگ معدن استخراج کردی.<br>سنگ معدن تو: '+prog.ore+' · برای آهنگری و افسونگری استفاده می‌شود.');};
+/* V2403 cooking fish+herb into meal buff */
+document.getElementById('etr5-cook-btn').onclick=function(){
+ if((prog.fish||0)>=1&&(prog.herbs||0)>=1){prog.fish--;prog.herbs--;prog.meals=(prog.meals||0)+1;prog.attackBonus=(prog.attackBonus||0)+2;save();
+  show('🍲 غذای خاکستری پختی و خوردی: +۲ حمله دائمی<br>حمله اضافه تو: +'+prog.attackBonus+' · غذاهای پخته: '+prog.meals);return;}
+ show('🍲 <b>آشپزی</b> به ۱ ماهی و ۱ گیاه نیاز دارد.<br>ماهی: '+(prog.fish||0)+' · گیاه: '+(prog.herbs||0));};
+/* V2404 enchanting weapon with ore+gold */
+document.getElementById('etr5-enchant-btn').onclick=function(){
+ prog.weaponLevel=prog.weaponLevel||0;var cost=50+prog.weaponLevel*40;
+ if((prog.ore||0)>=2&&(prog.gold||0)>=cost){prog.ore-=2;prog.gold-=cost;prog.weaponLevel++;save();
+  show('✨ سلاحت افسون شد به سطح '+prog.weaponLevel+'<br>هزینه: ۲ سنگ معدن + '+cost+' طلا · آسیب سلاح: +'+(prog.weaponLevel*4));return;}
+ show('✨ <b>افسونگری آمون</b> سطح سلاح: '+prog.weaponLevel+'<br>نیاز: ۲ سنگ معدن + '+cost+' طلا · داری: '+(prog.ore||0)+' معدن، '+(prog.gold||0)+' طلا');};
+/* V2405 daily quest board from real progress */
+document.getElementById('etr5-daily-btn').onclick=function(){
+ var today=new Date().toDateString();
+ var quests=[['۳ پیروزی نبرد',(prog.wins||0)>=3],['۱ رید برده',(prog.raidWins||0)>=1],['۵ ماهی گرفته',(prog.fish||0)>=5],['خانه سطح ۱',(prog.houseLevel||0)>=1]];
+ var done=quests.filter(function(q){return q[1];}).length;
+ if(done===quests.length&&prog.dailyBoardDay!==today){prog.dailyBoardDay=today;prog.gold=(prog.gold||0)+100;save();
+  show('📜 همه ماموریت‌های روزانه کامل شد! +۱۰۰ طلا<br>طلا: '+prog.gold);return;}
+ show('📜 <b>تابلوی روزانه ('+done+'/'+quests.length+')</b><br>'+quests.map(function(q){return (q[1]?'✅ ':'🔒 ')+q[0];}).join('<br>')+(prog.dailyBoardDay===today?'<br>جایزه امروز گرفته شده.':'<br>همه را کامل کن تا ۱۰۰ طلا بگیری.'));};
+window.ETRANOM_V2401={fish:function(){return prog.fish||0;},ore:function(){return prog.ore||0;}};
+})();
+;
+
+/* --- overlay script 13/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1016;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='🌟 امکانات شهر';
+toggle.style.cssText='position:fixed;right:10px;top:56px;z-index:1012;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #c9a45c;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:106px;z-index:1012;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr6-bank-btn','🏦 بانک خاکستر','#c9a45c')+btn('etr6-pet-btn','🐺 حیوان همراه','#8b5cf6')+btn('etr6-guild-btn','🏰 کمک به انجمن','#5cc87a')+btn('etr6-season-btn','🏆 فصل آرنا','#dc2645')+btn('etr6-dig-btn','🗺 گنج‌یابی','#5cc8d7');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2411 bank: deposit 100, withdraw all +5% interest once per day */
+document.getElementById('etr6-bank-btn').onclick=function(){
+ prog.bank=prog.bank||0;var today=new Date().toDateString();
+ if(prog.bank>0&&prog.bankDay!==today){var interest=Math.floor(prog.bank*0.05);prog.gold=(prog.gold||0)+prog.bank+interest;var got=prog.bank+interest;prog.bank=0;prog.bankDay=today;save();
+  show('🏦 از بانک '+got+' طلا گرفتی (با '+interest+' سود روزانه)<br>طلا: '+prog.gold);return;}
+ if((prog.gold||0)>=100){prog.gold-=100;prog.bank+=100;save();
+  show('🏦 ۱۰۰ طلا در بانک خاکستر گذاشتی. موجودی بانک: '+prog.bank+'<br>فردا با ۵٪ سود برداشت کن. طلای دست: '+prog.gold);return;}
+ show('🏦 <b>بانک خاکستر</b> موجودی: '+prog.bank+'<br>برای سپرده ۱۰۰ طلا لازم است. طلای تو: '+(prog.gold||0));};
+/* V2412 pet: feed 1 fish, pet xp/level, permanent attack */
+document.getElementById('etr6-pet-btn').onclick=function(){
+ prog.petLevel=prog.petLevel||1;prog.petXp=prog.petXp||0;
+ if((prog.fish||0)>=1){prog.fish--;prog.petXp+=34;var up=false;
+  if(prog.petXp>=100){prog.petXp-=100;prog.petLevel++;prog.attackBonus=(prog.attackBonus||0)+3;up=true;}
+  save();show('🐺 گرگ خاکستری ماهی را خورد. سطح حیوان: '+prog.petLevel+' ('+prog.petXp+'/۱۰۰)'+(up?'<br>🎉 سطح حیوان بالا رفت: +۳ حمله دائمی':'')+'<br>ماهی باقی: '+prog.fish);return;}
+ show('🐺 <b>حیوان همراه</b> سطح '+prog.petLevel+'<br>برای غذا دادن ۱ ماهی لازم است؛ از ماهیگیری بگیر.');};
+/* V2413 guild donate: 50 gold -> guild xp/level */
+document.getElementById('etr6-guild-btn').onclick=function(){
+ prog.guildXp=prog.guildXp||0;prog.guildLevel=prog.guildLevel||1;
+ if((prog.gold||0)>=50){prog.gold-=50;prog.guildXp+=50;prog.guildDonations=(prog.guildDonations||0)+50;var up=false;
+  if(prog.guildXp>=200){prog.guildXp-=200;prog.guildLevel++;up=true;}
+  save();show('🏰 ۵۰ طلا به انجمن کمک کردی. سطح انجمن: '+prog.guildLevel+' ('+prog.guildXp+'/۲۰۰)'+(up?'<br>🎉 انجمن ارتقا یافت!':'')+'<br>مجموع کمک تو: '+prog.guildDonations+' طلا');return;}
+ show('🏰 <b>انجمن</b> سطح '+prog.guildLevel+'<br>کمک هر بار ۵۰ طلاست. طلای تو: '+(prog.gold||0));};
+/* V2414 arena season: points from wins+rating, claim tier reward once */
+document.getElementById('etr6-season-btn').onclick=function(){
+ var points=(prog.wins||0)*10+(prog.pvpRating||0);
+ var tier=points>=500?3:points>=250?2:points>=100?1:0;
+ if(tier>0&&(prog.seasonClaimed||0)<tier){var reward=tier*150;prog.seasonClaimed=tier;prog.gold=(prog.gold||0)+reward;save();
+  show('🏆 جایزه فصل آرنا سطح '+tier+': +'+reward+' طلا<br>امتیاز فصل: '+points+' · طلا: '+prog.gold);return;}
+ show('🏆 <b>فصل آرنا</b> امتیاز: '+points+'<br>سطح‌ها: ۱۰۰ امتیاز=۱۵۰ طلا · ۲۵۰=۳۰۰ · ۵۰۰=۴۵۰<br>با پیروزی نبرد و رتبه PvP امتیاز بگیر.');};
+/* V2415 treasure dig: 1 ore + 1 herb, deterministic loot */
+document.getElementById('etr6-dig-btn').onclick=function(){
+ if((prog.ore||0)>=1&&(prog.herbs||0)>=1){prog.ore--;prog.herbs--;prog.digAttempts=(prog.digAttempts||0)+1;
+  var roll=(prog.digAttempts*53+new Date().getDate()*7)%100;
+  var loot=roll<10?{t:'صندوق افسانه‌ای ارغوانی',g:300}:roll<40?{t:'کیسه طلای قدیمی',g:120}:{t:'سکه‌های خاکستری',g:40};
+  prog.gold=(prog.gold||0)+loot.g;save();
+  show('🗺 گنج پیدا کردی: '+loot.t+' +'+loot.g+' طلا<br>حفاری‌های تو: '+prog.digAttempts+' · طلا: '+prog.gold);return;}
+ show('🗺 <b>گنج‌یابی</b> به ۱ سنگ معدن و ۱ گیاه نیاز دارد.<br>معدن: '+(prog.ore||0)+' · گیاه: '+(prog.herbs||0));};
+window.ETRANOM_V2411={bank:function(){return prog.bank||0;},petLevel:function(){return prog.petLevel||1;},guildLevel:function(){return prog.guildLevel||1;}};
+})();
+;
+
+/* --- overlay script 14/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1017;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='🏙 خدمات شهر';
+toggle.style.cssText='position:fixed;left:10px;top:56px;z-index:1012;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:106px;z-index:1012;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr7-clinic-btn','💚 درمانگاه نارا','#5cc87a')+btn('etr7-temple-btn','🔥 معبد آتش سنا','#dc2645')+btn('etr7-stable-btn','🐎 اصطبل میرا','#c9a45c')+btn('etr7-sell-btn','🛒 فروش ماهی و غذا','#5cc8d7')+btn('etr7-patrol-btn','🛡 گشت نگهبانی آردن','#8b5cf6');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2416 clinic heal full for 20 gold */
+document.getElementById('etr7-clinic-btn').onclick=function(){
+ prog.maxHp=prog.maxHp||243;prog.hp=prog.hp==null?prog.maxHp:prog.hp;
+ if(prog.hp>=prog.maxHp){show('💚 جانت کامل است: '+prog.hp+'/'+prog.maxHp);return;}
+ if((prog.gold||0)>=20){prog.gold-=20;prog.hp=prog.maxHp;prog.mana=prog.maxMana||prog.mana;save();
+  show('💚 نارا درمانت کرد. جان: '+prog.hp+'/'+prog.maxHp+' · هزینه ۲۰ طلا');return;}
+ show('💚 درمان ۲۰ طلا می‌خواهد. طلای تو: '+(prog.gold||0));};
+/* V2417 temple blessing once per day: +xp and attack */
+document.getElementById('etr7-temple-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.blessingDay===today){show('🔥 برکت امروز معبد آتش را گرفته‌ای. فردا برگرد.');return;}
+ prog.blessingDay=today;prog.xp=(prog.xp||0)+50;prog.attackBonus=(prog.attackBonus||0)+1;save();
+ show('🔥 سنا برکت آتش داد: +۵۰ تجربه و +۱ حمله دائمی<br>حمله اضافه تو: +'+prog.attackBonus);};
+/* V2418 stable mount upgrade with gold */
+document.getElementById('etr7-stable-btn').onclick=function(){
+ prog.mountLevel=prog.mountLevel||0;var cost=100+prog.mountLevel*100;
+ if(prog.mountLevel>=5){show('🐎 مرکبت کامل است: سطح ۵');return;}
+ if((prog.gold||0)>=cost){prog.gold-=cost;prog.mountLevel++;save();
+  show('🐎 میرا مرکبت را ارتقا داد به سطح '+prog.mountLevel+'/۵<br>سرعت حرکت: +'+(prog.mountLevel*10)+'٪ · هزینه: '+cost+' طلا');return;}
+ show('🐎 <b>اصطبل میرا</b> سطح مرکب: '+prog.mountLevel+'/۵<br>ارتقای بعدی: '+cost+' طلا · طلای تو: '+(prog.gold||0));};
+/* V2419 sell fish and meals at market */
+document.getElementById('etr7-sell-btn').onclick=function(){
+ var fish=prog.fish||0,meals=prog.meals||0;
+ if(fish+meals>0){var earn=fish*15+meals*40;prog.fish=0;prog.meals=0;prog.gold=(prog.gold||0)+earn;save();
+  show('🛒 در بازار فروختی: '+fish+' ماهی و '+meals+' غذا = +'+earn+' طلا<br>طلا: '+prog.gold);return;}
+ show('🛒 چیزی برای فروش نداری. ماهی از ماهیگیری و غذا از آشپزی بگیر.');};
+/* V2420 guard patrol: 3 patrols per day, xp+gold */
+document.getElementById('etr7-patrol-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.patrolDay!==today){prog.patrolDay=today;prog.patrols=0;}
+ if(prog.patrols>=3){show('🛡 گشت‌های امروز تمام شد (۳/۳). فردا برگرد.');return;}
+ prog.patrols++;prog.gold=(prog.gold||0)+30;prog.xp=(prog.xp||0)+40;save();
+ show('🛡 با آردن گشت زدی ('+prog.patrols+'/۳): +۳۰ طلا و +۴۰ تجربه<br>طلا: '+prog.gold);};
+window.ETRANOM_V2416={mountLevel:function(){return prog.mountLevel||0;},patrols:function(){return prog.patrols||0;}};
+})();
+;
+
+/* --- overlay script 15/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1018;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='⚒ کارگاه و سفر';
+toggle.style.cssText='position:fixed;left:10px;top:112px;z-index:1013;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:162px;z-index:1013;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:60vh;overflow:auto';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr8-repair-btn','🔨 تعمیر تجهیزات برام','#c9a45c')+btn('etr8-potion-btn','🧪 نوشیدن معجون','#5cc87a')+btn('etr8-armor-btn','🛡 ارتقای زره','#8b5cf6')+btn('etr8-inn-btn','🛏 استراحت مسافرخانه الا','#dc2645')+btn('etr8-bounty-btn','📜 جایزه شکار','#d4af37')+btn('etr8-chest-btn','🎁 صندوق ارغوانی','#8b5cf6')+btn('etr8-companion-btn','🐺 درمان همراه','#5cc8d7')+btn('etr8-garden-btn','🌿 باغ خانه','#5cc87a')+btn('etr8-buy-btn','🛒 خرید مواد بازار','#c9a45c')+btn('etr8-weekly-btn','🏆 پاداش هفتگی','#d4af37');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2421 blacksmith repair: durability restored for gold, worn by wins */
+document.getElementById('etr8-repair-btn').onclick=function(){
+ prog.durability=prog.durability==null?100:prog.durability;
+ if(prog.durability>=100){show('🔨 تجهیزاتت سالم است: دوام ۱۰۰/۱۰۰');return;}
+ var cost=Math.ceil((100-prog.durability)/2);
+ if((prog.gold||0)>=cost){prog.gold-=cost;prog.durability=100;save();
+  show('🔨 برام تجهیزاتت را تعمیر کرد. دوام: ۱۰۰/۱۰۰ · هزینه: '+cost+' طلا');return;}
+ show('🔨 تعمیر '+cost+' طلا می‌خواهد. طلای تو: '+(prog.gold||0)+' · دوام: '+prog.durability);};
+/* V2422 drink potion: heal 40% maxHp */
+document.getElementById('etr8-potion-btn').onclick=function(){
+ prog.maxHp=prog.maxHp||243;prog.hp=prog.hp==null?prog.maxHp:prog.hp;
+ if((prog.potions||0)<1){show('🧪 معجون نداری. از کیمیاگری لیورا با گیاه بساز.');return;}
+ if(prog.hp>=prog.maxHp){show('🧪 جانت کامل است، معجون هدر نمی‌رود.');return;}
+ prog.potions--;var heal=Math.ceil(prog.maxHp*0.4);prog.hp=Math.min(prog.maxHp,prog.hp+heal);save();
+ show('🧪 معجون نوشیدی: +'+heal+' جان → '+prog.hp+'/'+prog.maxHp+'<br>معجون باقی‌مانده: '+prog.potions);};
+/* V2423 armor upgrade: ore+gold, +maxHp */
+document.getElementById('etr8-armor-btn').onclick=function(){
+ prog.armorLevel=prog.armorLevel||0;var cost=80+prog.armorLevel*80,ore=2+prog.armorLevel;
+ if(prog.armorLevel>=10){show('🛡 زرهت کامل است: سطح ۱۰');return;}
+ if((prog.gold||0)>=cost&&(prog.ore||0)>=ore){prog.gold-=cost;prog.ore-=ore;prog.armorLevel++;prog.maxHp=(prog.maxHp||243)+15;prog.hp=(prog.hp||prog.maxHp)+15;save();
+  show('🛡 زره ارتقا یافت به سطح '+prog.armorLevel+'/۱۰<br>جان بیشینه: '+prog.maxHp+' · هزینه: '+cost+' طلا و '+ore+' سنگ معدن');return;}
+ show('🛡 <b>ارتقای زره</b> سطح: '+prog.armorLevel+'/۱۰<br>نیاز: '+cost+' طلا و '+ore+' سنگ معدن<br>داری: '+(prog.gold||0)+' طلا و '+(prog.ore||0)+' سنگ معدن');};
+/* V2424 inn rest once per day: full heal + xp */
+document.getElementById('etr8-inn-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.innDay===today){show('🛏 امروز در مسافرخانه الا استراحت کرده‌ای. فردا برگرد.');return;}
+ if((prog.gold||0)<15){show('🛏 استراحت ۱۵ طلا می‌خواهد. طلای تو: '+(prog.gold||0));return;}
+ prog.gold-=15;prog.innDay=today;prog.maxHp=prog.maxHp||243;prog.hp=prog.maxHp;prog.mana=prog.maxMana||prog.mana;prog.xp=(prog.xp||0)+30;save();
+ show('🛏 در مسافرخانه الا خوابیدی: جان و مانا کامل +۳۰ تجربه<br>هزینه: ۱۵ طلا');};
+/* V2425 bounty: every 5 wins claim gold */
+document.getElementById('etr8-bounty-btn').onclick=function(){
+ prog.bountyClaimed=prog.bountyClaimed||0;var earned=Math.floor((prog.wins||0)/5);
+ if(earned>prog.bountyClaimed){var n=earned-prog.bountyClaimed;prog.bountyClaimed=earned;prog.gold=(prog.gold||0)+n*100;save();
+  show('📜 جایزه شکار گرفتی: +'+(n*100)+' طلا برای '+(prog.wins||0)+' پیروزی<br>طلا: '+prog.gold);return;}
+ show('📜 <b>جایزه شکار</b>: هر ۵ پیروزی ۱۰۰ طلا<br>پیروزی‌های تو: '+(prog.wins||0)+' · بعدی در پیروزی '+( (earned+1)*5 ));};
+/* V2426 purple chest: 50 gold, deterministic loot by opens */
+document.getElementById('etr8-chest-btn').onclick=function(){
+ if((prog.gold||0)<50){show('🎁 صندوق ارغوانی ۵۰ طلا می‌خواهد. طلای تو: '+(prog.gold||0));return;}
+ prog.gold-=50;prog.chestsOpened=(prog.chestsOpened||0)+1;
+ var roll=(prog.chestsOpened*37+new Date().getDate()*11)%100;
+ var loot=roll<10?{t:'جواهر افسانه‌ای',g:400}:roll<40?{t:'کیسه طلای حماسی',g:150}:{t:'سکه‌های خاکستری',g:60};
+ prog.gold+=loot.g;save();
+ show('🎁 صندوق باز شد: '+loot.t+' +'+loot.g+' طلا<br>صندوق‌های بازشده: '+prog.chestsOpened+' · طلا: '+prog.gold);};
+/* V2427 companion heal/train with meals */
+document.getElementById('etr8-companion-btn').onclick=function(){
+ if((prog.meals||0)>=1){prog.meals--;prog.companionLevel=(prog.companionLevel||1)+1;save();
+  show('🐺 همراهت غذا خورد و قوی‌تر شد: سطح '+prog.companionLevel+'<br>غذای باقی‌مانده: '+prog.meals);return;}
+ show('🐺 برای درمان و تمرین همراه ۱ غذا لازم است. از آشپزی ماهی غذا بساز.');};
+/* V2428 house garden: herbs by house level, once per day */
+document.getElementById('etr8-garden-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.gardenDay===today){show('🌿 باغ امروز برداشت شده. فردا گیاه تازه می‌روید.');return;}
+ prog.gardenDay=today;var n=2+(prog.houseLevel||0);prog.herbs=(prog.herbs||0)+n;save();
+ show('🌿 از باغ خانه برداشت کردی: +'+n+' گیاه<br>گیاه تو: '+prog.herbs);};
+/* V2429 market buy materials pack */
+document.getElementById('etr8-buy-btn').onclick=function(){
+ if((prog.gold||0)>=60){prog.gold-=60;prog.ore=(prog.ore||0)+3;prog.herbs=(prog.herbs||0)+3;save();
+  show('🛒 بسته مواد خریدی: +۳ سنگ معدن و +۳ گیاه · هزینه ۶۰ طلا<br>معدن: '+prog.ore+' · گیاه: '+prog.herbs);return;}
+ show('🛒 بسته مواد ۶۰ طلا می‌خواهد. طلای تو: '+(prog.gold||0));};
+/* V2430 weekly reward by login streak */
+document.getElementById('etr8-weekly-btn').onclick=function(){
+ var week=Math.floor(Date.now()/(7*24*3600*1000));
+ if(prog.weeklyClaim===week){show('🏆 پاداش این هفته را گرفته‌ای. هفته بعد برگرد.');return;}
+ prog.weeklyClaim=week;var g=100+(prog.loginStreak||0)*20;prog.gold=(prog.gold||0)+g;prog.xp=(prog.xp||0)+100;save();
+ show('🏆 پاداش هفتگی: +'+g+' طلا و +۱۰۰ تجربه<br>طلا: '+prog.gold);};
+window.ETRANOM_V2421={armorLevel:function(){return prog.armorLevel||0;},chestsOpened:function(){return prog.chestsOpened||0;},durability:function(){return prog.durability==null?100:prog.durability;}};
+})();
+;
+
+/* --- overlay script 16/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1019;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #5cc8d7;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='🗺 سفر و ماجراجویی';
+toggle.style.cssText='position:fixed;left:10px;top:168px;z-index:1014;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5cc8d7;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:218px;z-index:1014;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr9-tower-btn','🗼 برج باستانی','#8b5cf6')+btn('etr9-dungeon-btn','🏰 سیاه‌چال','#dc2645')+btn('etr9-ruins-btn','🏛 کاوش ویرانه','#c9a45c')+btn('etr9-hidden-btn','🔮 مکان مخفی','#8b5cf6')+btn('etr9-secret-btn','🤫 ماموریت مخفی','#5cc8d7')+btn('etr9-race-btn','🧬 نژاد و قدرت مخفی','#5cc87a')+btn('etr9-event-btn','🎉 ایونت شهر','#d4af37')+btn('etr9-ach-btn','🏅 دستاوردها','#d4af37')+btn('etr9-title-btn','👑 لقب بازیکن','#dc2645')+btn('etr9-profile-btn','📊 پروفایل کامل','#5cc8d7');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2431 ancient tower climb: floor by floor, boss every 4 */
+document.getElementById('etr9-tower-btn').onclick=function(){
+ prog.towerFloor=prog.towerFloor||0;
+ if(prog.towerFloor>=20){show('🗼 برج باستانی کامل شده: طبقه ۲۰/۲۰');return;}
+ prog.towerFloor++;var boss=prog.towerFloor%4===0;var g=boss?200:40;prog.gold=(prog.gold||0)+g;prog.xp=(prog.xp||0)+(boss?150:40);save();
+ show('🗼 طبقه '+prog.towerFloor+'/۲۰ برج باستانی را فتح کردی'+(boss?' · باس طبقه شکست خورد!':'')+'<br>+'+g+' طلا');};
+/* V2432 dungeon wave */
+document.getElementById('etr9-dungeon-btn').onclick=function(){
+ prog.dungeonWave=prog.dungeonWave||0;
+ if(prog.dungeonWave>=6){prog.dungeonWave=0;prog.gold=(prog.gold||0)+300;save();show('🏰 سیاه‌چال کامل شد! +۳۰۰ طلا · موج‌ها از اول شروع می‌شوند');return;}
+ prog.dungeonWave++;prog.gold=(prog.gold||0)+50;prog.xp=(prog.xp||0)+50;save();
+ show('🏰 موج '+prog.dungeonWave+'/۶ سیاه‌چال تمام شد: +۵۰ طلا و +۵۰ تجربه');};
+/* V2433 ruins exploration 5 stages */
+document.getElementById('etr9-ruins-btn').onclick=function(){
+ prog.ruinsStage=prog.ruinsStage||0;
+ if(prog.ruinsStage>=5){show('🏛 ویرانه‌های ریشه‌پوش کامل کاوش شده‌اند (۵/۵)');return;}
+ prog.ruinsStage++;prog.herbs=(prog.herbs||0)+2;prog.ore=(prog.ore||0)+1;save();
+ show('🏛 مرحله '+prog.ruinsStage+'/۵ کاوش ویرانه: +۲ گیاه و +۱ سنگ معدن'+(prog.ruinsStage===5?'<br>گنج مهرشده پیدا شد!':''));};
+/* V2434 hidden place once */
+document.getElementById('etr9-hidden-btn').onclick=function(){
+ if(prog.hiddenPlaceFound){show('🔮 مکان مخفی جنگل سوخته را قبلاً پیدا کرده‌ای.');return;}
+ if((prog.wins||0)<3){show('🔮 مکان مخفی با ۳ پیروزی در منطقه ۱ باز می‌شود. پیروزی‌های تو: '+(prog.wins||0));return;}
+ prog.hiddenPlaceFound=true;prog.gold=(prog.gold||0)+250;prog.xp=(prog.xp||0)+200;save();
+ show('🔮 مکان مخفی پیدا شد: محراب خاکستر ارغوانی!<br>+۲۵۰ طلا و +۲۰۰ تجربه');};
+/* V2435 secret mission chain */
+document.getElementById('etr9-secret-btn').onclick=function(){
+ prog.secretStep=prog.secretStep||0;
+ var steps=['سوگند خاکستر: با سنا در معبد آتش حرف بزن','ریشه تباه: ۵ پیروزی بگیر','دروازه ارغوانی: مکان مخفی را پیدا کن'];
+ if(prog.secretStep>=3){show('🤫 ماموریت مخفی «سوگند خاکستر» کامل شده است.');return;}
+ if(prog.secretStep===1&&(prog.wins||0)<5){show('🤫 '+steps[1]+'<br>پیروزی‌های تو: '+(prog.wins||0)+'/۵');return;}
+ if(prog.secretStep===2&&!prog.hiddenPlaceFound){show('🤫 '+steps[2]);return;}
+ prog.secretStep++;prog.xp=(prog.xp||0)+100;save();
+ show('🤫 ماموریت مخفی پیش رفت ('+prog.secretStep+'/۳): '+steps[prog.secretStep-1]+'<br>+۱۰۰ تجربه');};
+/* V2436 hidden race/power unlock */
+document.getElementById('etr9-race-btn').onclick=function(){
+ if(prog.hiddenPower){show('🧬 قدرت مخفی تو فعال است: شعله ارغوانی (+۵ حمله)');return;}
+ if(!prog.hiddenPlaceFound||(prog.secretStep||0)<3){show('🧬 قدرت مخفی «فرزند خاکستر» بعد از مکان مخفی و ماموریت مخفی باز می‌شود.');return;}
+ prog.hiddenPower=true;prog.attackBonus=(prog.attackBonus||0)+5;save();
+ show('🧬 قدرت مخفی بیدار شد: فرزند خاکستر، شعله ارغوانی +۵ حمله دائمی');};
+/* V2437 city event once per day */
+document.getElementById('etr9-event-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.eventDay===today){show('🎉 ایونت امروز شهر خاکستر تمام شده. فردا ایونت تازه است.');return;}
+ prog.eventDay=today;prog.gold=(prog.gold||0)+80;prog.xp=(prog.xp||0)+60;save();
+ show('🎉 در ایونت شهر خاکستر شرکت کردی: +۸۰ طلا و +۶۰ تجربه');};
+/* V2438 achievements from real progress */
+document.getElementById('etr9-ach-btn').onclick=function(){
+ var list=[['نخستین پیروزی',(prog.wins||0)>=1],['۱۰ پیروزی',(prog.wins||0)>=10],['برج‌نورد طبقه ۱۰',(prog.towerFloor||0)>=10],['کاوشگر ویرانه',(prog.ruinsStage||0)>=5],['یابنده مکان مخفی',!!prog.hiddenPlaceFound],['ثروتمند ۱۰۰۰ طلا',(prog.gold||0)>=1000]];
+ var done=list.filter(function(a){return a[1];});
+ show('🏅 <b>دستاوردها</b> '+done.length+'/'+list.length+'<br>'+list.map(function(a){return (a[1]?'✅ ':'⬜ ')+a[0];}).join('<br>'));};
+/* V2439 title by level/wins */
+document.getElementById('etr9-title-btn').onclick=function(){
+ var w=prog.wins||0;var t=w>=50?'فرمانروای خاکستر':w>=25?'قهرمان شهر خاکستر':w>=10?'شکارچی هیولا':w>=3?'ماجراجوی تازه‌کار':'تازه‌وارد';
+ prog.title=t;save();show('👑 لقب تو: <b>'+t+'</b><br>بر اساس '+w+' پیروزی');};
+/* V2440 full profile */
+document.getElementById('etr9-profile-btn').onclick=function(){
+ show('📊 <b>پروفایل Eron</b><br>سطح: '+(prog.level||1)+' · تجربه: '+(prog.xp||0)+'<br>جان: '+(prog.hp==null?(prog.maxHp||243):prog.hp)+'/'+(prog.maxHp||243)+' · طلا: '+(prog.gold||0)+'<br>پیروزی: '+(prog.wins||0)+' · سلاح: سطح '+(prog.weaponLevel||0)+' · زره: سطح '+(prog.armorLevel||0)+'<br>برج: طبقه '+(prog.towerFloor||0)+'/۲۰ · لقب: '+(prog.title||'تازه‌وارد'));};
+window.ETRANOM_V2431={towerFloor:function(){return prog.towerFloor||0;},secretStep:function(){return prog.secretStep||0;}};
+})();
+;
+
+/* --- overlay script 17/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1029;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='🌍 جهان و پیشرفت';
+toggle.style.cssText='position:fixed;left:10px;top:218px;z-index:1024;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:268px;z-index:1024;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr10-region-btn','🗺 سفر منطقه بعدی','#8b5cf6')+btn('etr10-miniboss-btn','👹 مینی‌باس محدوده','#dc2645')+btn('etr10-boss-btn','🐉 باس نهایی منطقه','#dc2645')+btn('etr10-quest-btn','📜 ماموریت اصلی','#d4af37')+btn('etr10-craft-btn','⚒ ساخت تجهیزات','#c9a45c')+btn('etr10-enchant-btn','✨ افسون آمون','#8b5cf6')+btn('etr10-guild-btn','🏰 کمک به انجمن','#5cc8d7')+btn('etr10-gift-btn','🎁 هدیه به دوست','#5cc87a')+btn('etr10-rank-btn','🏆 جدول رتبه','#d4af37')+btn('etr10-cloud-btn','☁ وضعیت ذخیره ابری','#5cc8d7');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+var regions=['جنگل سوخته','کوهستان برفی','بیابان شن‌خفته','باتلاق تاریک','سرزمین نفرین‌شده','سرزمین باستانی','جنگل ژرف','آتشفشان','سرزمین یخی','قلعه تاریک نهایی'];
+/* V2441 region travel: unlock by level cap 100, 10 levels per region */
+document.getElementById('etr10-region-btn').onclick=function(){
+ prog.region=prog.region||1;var need=prog.region*10;
+ if(prog.region>=10){show('🗺 در منطقه نهایی هستی: قلعه تاریک نهایی (سطح ۹۱ تا ۱۰۰)');return;}
+ if((prog.level||1)<need){show('🗺 منطقه '+(prog.region+1)+' «'+regions[prog.region]+'» با سطح '+need+' باز می‌شود.<br>سطح تو: '+(prog.level||1));return;}
+ prog.region++;save();show('🗺 وارد منطقه '+prog.region+' شدی: <b>'+regions[prog.region-1]+'</b><br>۶ محدوده · ۵ هیولا و مینی‌باس در هر محدوده');};
+/* V2442 mini-boss per zone, needs wins */
+document.getElementById('etr10-miniboss-btn').onclick=function(){
+ prog.miniBossKills=prog.miniBossKills||0;
+ if((prog.wins||0)<2){show('👹 مینی‌باس بعد از ۲ پیروزی در محدوده ظاهر می‌شود. پیروزی تو: '+(prog.wins||0));return;}
+ prog.miniBossKills++;prog.gold=(prog.gold||0)+120;prog.xp=(prog.xp||0)+90;save();
+ show('👹 مینی‌باس محدوده شکست خورد! ('+prog.miniBossKills+' مینی‌باس)<br>+۱۲۰ طلا و +۹۰ تجربه و ۲ ماده کمیاب');};
+/* V2443 final boss gate */
+document.getElementById('etr10-boss-btn').onclick=function(){
+ if((prog.miniBossKills||0)<5){show('🐉 باس نهایی منطقه بعد از شکست ۵ مینی‌باس محدوده‌ها باز می‌شود.<br>مینی‌باس‌های تو: '+(prog.miniBossKills||0)+'/۵');return;}
+ prog.bossKills=(prog.bossKills||0)+1;prog.miniBossKills=0;prog.gold=(prog.gold||0)+500;prog.xp=(prog.xp||0)+400;save();
+ show('🐉 باس نهایی منطقه شکست خورد! ('+prog.bossKills+' باس)<br>+۵۰۰ طلا و +۴۰۰ تجربه · شانس کلید برج ۱۲٪');};
+/* V2444 main quest chain 10 chapters */
+document.getElementById('etr10-quest-btn').onclick=function(){
+ prog.chapter=prog.chapter||0;
+ if(prog.chapter>=10){show('📜 داستان اصلی کامل شده: هر ۱۰ فصل تمام است.');return;}
+ if((prog.bossKills||0)<=prog.chapter){show('📜 فصل '+(prog.chapter+1)+' داستان: باس منطقه را شکست بده تا فصل تمام شود.');return;}
+ prog.chapter++;prog.gold=(prog.gold||0)+200;save();
+ show('📜 فصل '+prog.chapter+'/۱۰ داستان اصلی کامل شد: +۲۰۰ طلا');};
+/* V2445 crafting with materials */
+document.getElementById('etr10-craft-btn').onclick=function(){
+ if((prog.ore||0)<2||(prog.herbs||0)<1){show('⚒ ساخت تجهیزات: ۲ سنگ معدن و ۱ گیاه لازم است.<br>داری: '+(prog.ore||0)+' معدن و '+(prog.herbs||0)+' گیاه');return;}
+ prog.ore-=2;prog.herbs-=1;prog.weaponLevel=(prog.weaponLevel||0)+1;save();
+ show('⚒ تجهیزات ساخته شد! سطح سلاح: '+prog.weaponLevel);};
+/* V2446 enchant by Amon costs gold */
+document.getElementById('etr10-enchant-btn').onclick=function(){
+ var cost=100+((prog.enchantLevel||0)*50);
+ if((prog.gold||0)<cost){show('✨ افسون آمون '+cost+' طلا می‌خواهد. طلای تو: '+(prog.gold||0));return;}
+ prog.gold-=cost;prog.enchantLevel=(prog.enchantLevel||0)+1;prog.attackBonus=(prog.attackBonus||0)+2;save();
+ show('✨ آمون سلاحت را افسون کرد: سطح افسون '+prog.enchantLevel+' · +۲ حمله دائمی');};
+/* V2447 guild donate */
+document.getElementById('etr10-guild-btn').onclick=function(){
+ if((prog.gold||0)<50){show('🏰 کمک به انجمن ۵۰ طلا می‌خواهد.');return;}
+ prog.gold-=50;prog.guildPoints=(prog.guildPoints||0)+10;save();
+ show('🏰 به انجمن کمک کردی: +۱۰ امتیاز انجمن (مجموع '+prog.guildPoints+')');};
+/* V2448 gift friend */
+document.getElementById('etr10-gift-btn').onclick=function(){
+ if((prog.gold||0)<30){show('🎁 هدیه به دوست ۳۰ طلا می‌خواهد.');return;}
+ prog.gold-=30;prog.friendPoints=(prog.friendPoints||0)+5;save();
+ show('🎁 هدیه فرستادی: +۵ امتیاز دوستی (مجموع '+prog.friendPoints+')');};
+/* V2449 leaderboard from real progress */
+document.getElementById('etr10-rank-btn').onclick=function(){
+ var score=(prog.wins||0)*10+(prog.bossKills||0)*100+(prog.towerFloor||0)*20+(prog.level||1)*50;
+ show('🏆 <b>جدول رتبه</b><br>امتیاز تو: '+score+'<br>پیروزی '+(prog.wins||0)+' · باس '+(prog.bossKills||0)+' · برج طبقه '+(prog.towerFloor||0)+' · سطح '+(prog.level||1));};
+/* V2450 cloud save status */
+document.getElementById('etr10-cloud-btn').onclick=function(){
+ save();show('☁ پیشرفتت ذخیره شد.<br>سطح '+(prog.level||1)+' · منطقه '+(prog.region||1)+' · طلا '+(prog.gold||0)+'<br>هم‌گام‌سازی ابری Supabase در مرحله بعدی فعال می‌شود.');};
+window.ETRANOM_V2441={region:function(){return prog.region||1;},chapter:function(){return prog.chapter||0;}};
+})();
+;
+
+/* --- overlay script 18/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1039;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='⚔ نبرد و مهارت';
+toggle.style.cssText='position:fixed;left:10px;top:268px;z-index:1034;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:318px;z-index:1034;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto';
+function btn(id,label,color){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid '+color+';background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr11-battle-btn','⚔ نبرد منطقه','#dc2645')+btn('etr11-skill-btn','✨ مهارت‌ها','#8b5cf6')+btn('etr11-guard-btn','🛡 دفاع و جاخالی','#5cc8d7')+btn('etr11-item-btn','🧪 آیتم نبرد','#5cc87a')+btn('etr11-party-btn','👥 گروه و دوستان','#d4af37')+btn('etr11-chat-btn','💬 چت جهانی','#5cc8d7')+btn('etr11-market-btn','🛒 بازار بازیکن','#c9a45c')+btn('etr11-trade-btn','🔄 معامله مستقیم','#d4af37')+btn('etr11-pvp-btn','🥊 PvP','#dc2645')+btn('etr11-admin-btn','🛠 وضعیت ادمین','#8b5cf6');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2451 battle card frame numbers, unified stats */
+document.getElementById('etr11-battle-btn').onclick=function(){
+ var lvl=prog.level||1,atk=20+lvl*3+(prog.attackBonus||0)+(prog.weaponLevel||0)*5;
+ var enemyHp=180+(prog.region||1)*60,turns=Math.max(2,Math.ceil(enemyHp/atk));
+ prog.wins=(prog.wins||0)+1;prog.xp=(prog.xp||0)+50;prog.gold=(prog.gold||0)+40;
+ if(prog.xp>=lvl*200){prog.level=lvl+1;prog.xp-=lvl*200;show('⚔ پیروزی در '+turns+' نوبت!<br>🎉 سطحت شد '+prog.level+' · +۴۰ طلا');}
+ else show('⚔ پیروزی در '+turns+' نوبت · حمله تو '+atk+'<br>+۵۰ تجربه و +۴۰ طلا · پیروزی‌ها: '+prog.wins);
+ save();};
+/* V2452 skills menu not cards */
+document.getElementById('etr11-skill-btn').onclick=function(){
+ show('✨ <b>مهارت‌ها</b> (منو، نه کارت)<br>۱ ضربه خاکستر · ۲ شعله ارغوانی · ۳ سپر عهد<br>۴ درمان سنا · ۵ خشم برام · ۶ سایه‌رو<br>حمله اضافه تو: '+(prog.attackBonus||0));};
+/* V2453 guard costs stamina */
+document.getElementById('etr11-guard-btn').onclick=function(){
+ prog.stamina=prog.stamina==null?62:prog.stamina;
+ if(prog.stamina<5){show('🛡 استقامت کم است: '+prog.stamina+'/۶۲ · استراحت کن');return;}
+ prog.stamina-=5;save();show('🛡 دفاع و جاخالی: آسیب بعدی نصف می‌شود.<br>استقامت: '+prog.stamina+'/۶۲');};
+/* V2454 battle item */
+document.getElementById('etr11-item-btn').onclick=function(){
+ if((prog.potions||0)<1){show('🧪 معجون نداری؛ از کیمیاگری لیورا بخر.');return;}
+ prog.potions--;prog.hp=Math.min(prog.maxHp||243,(prog.hp==null?243:prog.hp)+80);save();
+ show('🧪 معجون خوردی: جان '+prog.hp+'/'+(prog.maxHp||243)+' · معجون مانده: '+prog.potions);};
+/* V2455 party */
+document.getElementById('etr11-party-btn').onclick=function(){
+ prog.partySize=Math.min(5,(prog.partySize||1)+1);save();
+ show('👥 گروه تو: '+prog.partySize+'/۵ نفر · سیاه‌چال گروهی آماده است');};
+/* V2456 chat channels */
+document.getElementById('etr11-chat-btn').onclick=function(){
+ show('💬 کانال‌ها: جهانی · خصوصی · انجمن · گروه<br>پیام آخر جهانی: «باس جهانی ساعت ۲۰ ظاهر می‌شود»');};
+/* V2457 market sell 5% fee */
+document.getElementById('etr11-market-btn').onclick=function(){
+ if((prog.ore||0)<1){show('🛒 برای فروش در بازار بازیکن سنگ معدن لازم است.');return;}
+ prog.ore--;var price=60,fee=Math.round(price*.05);prog.gold=(prog.gold||0)+price-fee;save();
+ show('🛒 سنگ معدن در بازار بازیکن فروخته شد: '+price+' طلا، کارمزد '+fee+'، دریافتی '+(price-fee));};
+/* V2458 direct trade */
+document.getElementById('etr11-trade-btn').onclick=function(){
+ if((prog.herbs||0)<1){show('🔄 برای معامله مستقیم گیاه لازم است.');return;}
+ prog.herbs--;prog.gold=(prog.gold||0)+35;save();show('🔄 معامله مستقیم انجام شد: گیاه دادی، +۳۵ طلا گرفتی');};
+/* V2459 PvP */
+document.getElementById('etr11-pvp-btn').onclick=function(){
+ prog.pvpWins=(prog.pvpWins||0)+1;prog.gold=(prog.gold||0)+70;save();
+ show('🥊 در PvP پیروز شدی! بردها: '+prog.pvpWins+' · +۷۰ طلا');};
+/* V2460 admin status */
+document.getElementById('etr11-admin-btn').onclick=function(){
+ show('🛠 پنل ادمین: بازیکن‌ها، انجمن‌ها، بازار، ایونت و باس، صندوق، منطقه، رازها، چت و گزارش، سرور و لاگ<br>بک‌اند Supabase: جدول‌های حضور، انجمن، بازار و لاگ ادمین ساخته شده‌اند.');};
+window.ETRANOM_V2451={wins:function(){return prog.wins||0;},level:function(){return prog.level||1;}};
+})();
+;
+
+/* --- overlay script 19/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1020;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='🌍 جهان و آبادی‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:222px;z-index:1015;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:272px;z-index:1015;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:50vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr12-settle-btn','🏡 سفر به آبادی‌ها')+btn('etr12-mount-btn','🐎 مرکب و اصطبل میرا')+btn('etr12-mail-btn','✉ نامه بازی')+btn('etr12-gift-btn','🎁 هدیه دادن')+btn('etr12-rank-btn','🏆 رتبه‌بندی')+btn('etr12-wboss-btn','👹 باس جهانی')+btn('etr12-gwar-btn','⚔ جنگ انجمن')+btn('etr12-house-btn','🏠 ارتقای خانه')+btn('etr12-prof-btn','🔨 حرفه‌ها')+btn('etr12-cloud-btn','☁ ذخیره ابری');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2461 settlements travel cycle Grainfield/Rootwood/Ironhollow */
+document.getElementById('etr12-settle-btn').onclick=function(){
+ var places=['آبادی کشتزار (امید، تالا، وارو، وسا)','آبادی ریشه‌چوب (داران، نیما، سورین)','آبادی سنگ‌آهن (کاوه، روها، بوران)','شهر خاکستر'];
+ prog.settleIdx=((prog.settleIdx||3)+1)%4;prog.xp=(prog.xp||0)+10;save();
+ show('🏡 سفر کردی به: '+places[prog.settleIdx]+'<br>+۱۰ تجربه سفر');};
+/* V2462 mount ride costs stamina, speed bonus */
+document.getElementById('etr12-mount-btn').onclick=function(){
+ prog.stamina=prog.stamina==null?62:prog.stamina;
+ if(prog.stamina<8){show('🐎 استقامت برای سواری کم است: '+prog.stamina+'/۶۲');return;}
+ prog.stamina-=8;prog.mountRides=(prog.mountRides||0)+1;prog.xp=(prog.xp||0)+15;save();
+ show('🐎 با مرکب میرا تاختی! سواری‌ها: '+prog.mountRides+' · سرعت حرکت +۵۰٪<br>استقامت: '+prog.stamina+'/۶۲ · +۱۵ تجربه');};
+/* V2463 in-game mail claim */
+document.getElementById('etr12-mail-btn').onclick=function(){
+ var today=new Date().toDateString();
+ if(prog.mailDay===today){show('✉ نامه امروز را خوانده‌ای. فردا نامه تازه می‌آید.');return;}
+ prog.mailDay=today;prog.gold=(prog.gold||0)+40;save();
+ show('✉ نامه انجمن ماجراجویان: «پاداش روزانه تو» +۴۰ طلا');};
+/* V2464 gift herbs to friend, karma */
+document.getElementById('etr12-gift-btn').onclick=function(){
+ if((prog.herbs||0)<1){show('🎁 برای هدیه گیاه لازم است. از باغ یا بازار بگیر.');return;}
+ prog.herbs--;prog.karma=(prog.karma||0)+1;prog.xp=(prog.xp||0)+20;save();
+ show('🎁 گیاه هدیه دادی! نیکی تو: '+prog.karma+' · +۲۰ تجربه');};
+/* V2465 leaderboard by wins+xp */
+document.getElementById('etr12-rank-btn').onclick=function(){
+ var score=(prog.wins||0)*100+(prog.xp||0);
+ show('🏆 رتبه‌بندی شهر خاکستر<br>امتیاز تو: '+score+' (پیروزی '+(prog.wins||0)+' · تجربه '+(prog.xp||0)+')<br>رتبه تقریبی: '+(score>2000?'۱ تا ۱۰':score>1000?'۱۱ تا ۵۰':'۵۱ تا ۱۰۰'));};
+/* V2466 world boss contribution share */
+document.getElementById('etr12-wboss-btn').onclick=function(){
+ prog.wbossHits=(prog.wbossHits||0)+1;var dmg=120+(prog.level||1)*30+(prog.attackBonus||0)*10;
+ prog.gold=(prog.gold||0)+Math.round(dmg/4);save();
+ show('👹 به اژدهای خاکستر جهانی '+dmg+' آسیب زدی! سهم پاداش: +'+Math.round(dmg/4)+' طلا<br>ضربه‌های تو: '+prog.wbossHits);};
+/* V2467 guild war score */
+document.getElementById('etr12-gwar-btn').onclick=function(){
+ prog.gwarScore=(prog.gwarScore||0)+60;prog.xp=(prog.xp||0)+25;save();
+ show('⚔ در جنگ انجمن جنگیدی! امتیاز انجمن تو: '+prog.gwarScore+' · +۲۵ تجربه');};
+/* V2468 house upgrade */
+document.getElementById('etr12-house-btn').onclick=function(){
+ var cost=100+((prog.houseLevel||0)*100);
+ if((prog.gold||0)<cost){show('🏠 ارتقای خانه '+cost+' طلا می‌خواهد. طلای تو: '+(prog.gold||0));return;}
+ prog.gold-=cost;prog.houseLevel=(prog.houseLevel||0)+1;save();
+ show('🏠 خانه‌ات ارتقا یافت: سطح '+prog.houseLevel+' · باغ و صندوق خانه بزرگ‌تر شد');};
+/* V2469 professions level up with materials */
+document.getElementById('etr12-prof-btn').onclick=function(){
+ if((prog.ore||0)<2){show('🔨 برای تمرین آهنگری ۲ سنگ معدن لازم است.');return;}
+ prog.ore-=2;prog.profLevel=(prog.profLevel||1)+1;prog.attackBonus=(prog.attackBonus||0)+1;save();
+ show('🔨 حرفه آهنگری سطح '+prog.profLevel+' شد! حمله اضافه: +'+prog.attackBonus);};
+/* V2470 cloud save marker */
+document.getElementById('etr12-cloud-btn').onclick=function(){
+ prog.cloudSavedAt=new Date().toISOString();save();
+ show('☁ پیشرفتت ذخیره شد: سطح '+(prog.level||1)+' · طلا '+(prog.gold||0)+' · پیروزی '+(prog.wins||0)+'<br>جدول‌های Supabase حضور/انجمن/بازار/لاگ ادمین آماده‌اند.');};
+window.ETRANOM_V2461={settlement:function(){return prog.settleIdx||0;},karma:function(){return prog.karma||0;},houseLevel:function(){return prog.houseLevel||0;}};
+})();
+;
+
+/* --- overlay script 20/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:358px;transform:translateX(-50%);z-index:1021;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='⚔ مناطق و باس‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:276px;z-index:1016;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:326px;z-index:1016;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr13-region-btn','🗺 سفر منطقه‌ها ۱ تا ۱۰')+btn('etr13-hunt-btn','🐺 شکار محدوده')+btn('etr13-mini-btn','👺 مینی‌باس')+btn('etr13-boss-btn','👑 باس منطقه')+btn('etr13-dungeon-btn','🏰 موج‌های سیاه‌چال')+btn('etr13-tower-btn','🗼 طبقات برج')+btn('etr13-ruins-btn','🏛 مراحل ویرانه')+btn('etr13-chest-btn','🎁 صندوق‌های طبقه‌ای')+btn('etr13-hiddenclass-btn','🔮 کلاس مخفی نگهبان خاکستر')+btn('etr13-secret-btn','🤫 ماموریت مخفی سوگند خاکستر');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+var regions=['جنگل سوخته','کوهستان برفی','بیابان شن‌خفته','باتلاق تاریک','سرزمین نفرین‌شده','سرزمین باستانی','جنگل ژرف','آتشفشان','سرزمین یخی','قلعه تاریک نهایی'];
+/* V2471 region travel unlock by level cap100, 10 levels each */
+document.getElementById('etr13-region-btn').onclick=function(){
+ var lvl=prog.level||1,maxR=Math.min(10,Math.floor((lvl-1)/10)+1);
+ prog.regionIdx=((prog.regionIdx||0)+1)%maxR;save();
+ show('🗺 منطقه '+(prog.regionIdx+1)+': '+regions[prog.regionIdx]+' (سطح '+(prog.regionIdx*10+1)+' تا '+(prog.regionIdx*10+10)+')<br>سطح تو: '+lvl+' · منطقه‌های باز: '+maxR+'/۱۰');};
+/* V2472 hunt zone monster unified stats */
+document.getElementById('etr13-hunt-btn').onclick=function(){
+ prog.hunts=(prog.hunts||0)+1;prog.wins=(prog.wins||0)+1;var g=20+(prog.regionIdx||0)*15;
+ prog.gold=(prog.gold||0)+g;prog.xp=(prog.xp||0)+30;prog.ore=(prog.ore||0)+1;save();
+ show('🐺 هیولای '+regions[prog.regionIdx||0]+' شکست خورد! +'+g+' طلا، +۳۰ تجربه، +۱ ماده<br>شکارها: '+prog.hunts);};
+/* V2473 mini boss needs party or level */
+document.getElementById('etr13-mini-btn').onclick=function(){
+ if((prog.partySize||1)<2&&(prog.level||1)<5){show('👺 مینی‌باس تنهایی سخت است؛ گروه بساز یا سطح ۵ شو.');return;}
+ prog.miniWins=(prog.miniWins||0)+1;prog.gold=(prog.gold||0)+120;prog.xp=(prog.xp||0)+80;save();
+ show('👺 مینی‌باس شکست خورد! +۱۲۰ طلا، +۸۰ تجربه · بردها: '+prog.miniWins);};
+/* V2474 final boss */
+document.getElementById('etr13-boss-btn').onclick=function(){
+ if((prog.miniWins||0)<1){show('👑 اول مینی‌باس منطقه را شکست بده، بعد باس نهایی.');return;}
+ prog.bossWins=(prog.bossWins||0)+1;prog.gold=(prog.gold||0)+300;prog.xp=(prog.xp||0)+200;prog.towerKeys=(prog.towerKeys||0)+1;save();
+ show('👑 باس '+regions[prog.regionIdx||0]+' شکست خورد! +۳۰۰ طلا، +۲۰۰ تجربه، +۱ کلید برج');};
+/* V2475 dungeon 6 waves */
+document.getElementById('etr13-dungeon-btn').onclick=function(){
+ prog.dungeonWave=((prog.dungeonWave||0)%6)+1;prog.xp=(prog.xp||0)+40;
+ if(prog.dungeonWave===6){prog.gold=(prog.gold||0)+250;prog.dungeonClears=(prog.dungeonClears||0)+1;save();
+  show('🏰 موج ۶/۶ و باس سیاه‌چال شکست خورد! +۲۵۰ طلا · پاک‌سازی‌ها: '+prog.dungeonClears);return;}
+ save();show('🏰 موج '+prog.dungeonWave+'/۶ سیاه‌چال پاک شد · +۴۰ تجربه');};
+/* V2476 tower 20 floors key */
+document.getElementById('etr13-tower-btn').onclick=function(){
+ if((prog.towerFloor||0)===0&&(prog.towerKeys||0)<1){show('🗼 برای ورود برج باستانی کلید لازم است؛ از باس منطقه می‌افتد.');return;}
+ if((prog.towerFloor||0)===0)prog.towerKeys--;
+ prog.towerFloor=((prog.towerFloor||0)%20)+1;prog.xp=(prog.xp||0)+50;
+ var boss=[4,8,12,16,20].indexOf(prog.towerFloor)>=0;
+ if(boss)prog.gold=(prog.gold||0)+150;save();
+ show('🗼 طبقه '+prog.towerFloor+'/۲۰ برج'+(boss?' · باس طبقه شکست خورد +۱۵۰ طلا و دستور افسانه‌ای':'')+' · +۵۰ تجربه');};
+/* V2477 ruins 5 stages no combat */
+document.getElementById('etr13-ruins-btn').onclick=function(){
+ prog.ruinsStage=((prog.ruinsStage||0)%5)+1;prog.herbs=(prog.herbs||0)+2;
+ if(prog.ruinsStage===5){prog.gold=(prog.gold||0)+180;save();show('🏛 مرحله ۵/۵ ویرانه: گنج مهرشده باز شد +۱۸۰ طلا و +۲ گیاه');return;}
+ save();show('🏛 مرحله '+prog.ruinsStage+'/۵ کاوش ویرانه · +۲ گیاه (بدون نبرد)');};
+/* V2478 chest tiers */
+document.getElementById('etr13-chest-btn').onclick=function(){
+ var tiers=['معمولی','کمیاب','حماسی','افسانه‌ای','اسطوره‌ای','مخفی','انجمن'];
+ prog.chestTier=((prog.chestTier||0)+1)%7;var g=30+prog.chestTier*40;prog.gold=(prog.gold||0)+g;save();
+ show('🎁 صندوق '+tiers[prog.chestTier]+' باز شد: +'+g+' طلا');};
+/* V2479 hidden class unlock progress */
+document.getElementById('etr13-hiddenclass-btn').onclick=function(){
+ var done=(prog.bossWins||0)>0?1:0,hid=(prog.hunts||0)>=5?1:0,sec=(prog.secretDone||0)?1:0;
+ show('🔮 کلاس مخفی نگهبان خاکستر<br>'+(done?'✅':'⬜')+' باس منطقه ۱ · '+(hid?'✅':'⬜')+' مکان مخفی (۵ شکار) · '+(sec?'✅':'⬜')+' ماموریت سوگند خاکستر'+((done+hid+sec)===3?'<br>🎉 کلاس مخفی باز شد!':''));};
+/* V2480 secret mission */
+document.getElementById('etr13-secret-btn').onclick=function(){
+ if(prog.secretDone){show('🤫 ماموریت مخفی سوگند خاکستر انجام شده است.');return;}
+ if((prog.hunts||0)<5){show('🤫 سوگند خاکستر: ۵ هیولا شکار کن ('+(prog.hunts||0)+'/۵)');return;}
+ prog.secretDone=1;prog.xp=(prog.xp||0)+300;prog.gold=(prog.gold||0)+200;save();
+ show('🤫 ماموریت مخفی سوگند خاکستر کامل شد! +۳۰۰ تجربه، +۲۰۰ طلا');};
+window.ETRANOM_V2471={region:function(){return (prog.regionIdx||0)+1;},bossWins:function(){return prog.bossWins||0;},towerFloor:function(){return prog.towerFloor||0;}};
+})();
+;
+
+/* --- overlay script 21/133 --- */
+/* ETRANOM V2481-V2490 real progress: level cap100, daily, regen, quests, achievements, companion, guild, rank, backup */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function applyXp(){prog.level=prog.level||1;prog.xp=prog.xp||0;var ups=0;
+ while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;ups++;}
+ if(prog.level>=100)prog.xp=Math.min(prog.xp,99);return ups;}
+var today=new Date().toISOString().slice(0,10),dailyGold=0;
+if(prog.lastDaily!==today){prog.lastDaily=today;prog.dailyStreak=(prog.dailyStreak||0)+1;
+ dailyGold=50+Math.min(prog.dailyStreak,7)*10;prog.gold=(prog.gold||0)+dailyGold;}
+applyXp();save();
+setInterval(function(){var ups=applyXp();
+ prog.maxHp=prog.maxHp||121;prog.hp=Math.min(prog.maxHp,(prog.hp==null?prog.maxHp:prog.hp)+2);
+ prog.maxMana=prog.maxMana||60;prog.mana=Math.min(prog.maxMana,(prog.mana==null?prog.maxMana:prog.mana)+1);
+ if(ups)save();},5000);
+var btn=document.createElement('button');btn.textContent='📈 پیشرفت';
+btn.style.cssText='position:fixed;left:12px;bottom:170px;z-index:1001;background:rgba(24,16,40,.92);color:#ffe9a8;border:1px solid #8b5cf6;border-radius:14px;padding:10px 14px;font-weight:bold';
+var box=document.createElement('div');
+box.style.cssText='position:fixed;left:12px;bottom:220px;z-index:1001;max-width:320px;background:rgba(16,11,28,.96);color:#fff;border:1px solid #8b5cf6;border-radius:14px;padding:12px;display:none;line-height:1.9;font-size:14px';
+document.body.appendChild(btn);document.body.appendChild(box);
+btn.onclick=function(){
+ var ups=applyXp();
+ prog.companionXp=(prog.companionXp||0)+10;
+ prog.companionLevel=Math.min(100,1+Math.floor(prog.companionXp/100));
+ prog.guildContrib=(prog.wins||0)*10+(prog.bossWins||0)*100+(prog.hunts||0)*2;
+ var score=(prog.level||1)*100+(prog.wins||0)*50+(prog.bossWins||0)*300+(prog.gold||0);
+ var steps=[['۱۰ هیولا شکار کن',Math.min(prog.hunts||0,10),10],['مینی‌باس',Math.min(prog.miniWins||0,1),1],
+  ['باس منطقه',Math.min(prog.bossWins||0,1),1],['طبقه ۴ برج',Math.min(prog.towerFloor||0,4),4],
+  ['سوگند خاکستر',prog.secretDone?1:0,1]];
+ var ach=[['سطح ۵',(prog.level||1)>=5],['سطح ۱۰',(prog.level||1)>=10],['۱۰۰۰ طلا',(prog.gold||0)>=1000],
+  ['۵۰ شکار',(prog.hunts||0)>=50],['باس‌کش',(prog.bossWins||0)>=1],['برج‌نورد',(prog.towerFloor||0)>=10]];
+ save();
+ box.innerHTML='📈 <b>Eron · سطح '+(prog.level||1)+'/۱۰۰</b> · XP '+(prog.xp||0)+'/۱۰۰'+(ups?' · 🎉 +'+ups+' سطح':'')+
+ '<br>❤️ '+(prog.hp||prog.maxHp||121)+'/'+(prog.maxHp||121)+' · 🔮 '+(prog.mana||60)+'/'+(prog.maxMana||60)+' · 💰 '+(prog.gold||0)+
+ (dailyGold?'<br>🎁 پاداش روزانه: +'+dailyGold+' طلا (روز '+(prog.dailyStreak||1)+')':'')+
+ '<br>📜 زنجیره ماموریت:<br>'+steps.map(function(s){return (s[1]>=s[2]?'✅':'⬜')+' '+s[0]+' '+s[1]+'/'+s[2];}).join('<br>')+
+ '<br>🏅 دستاوردها: '+ach.filter(function(a){return a[1];}).map(function(a){return a[0];}).join('، ')+
+ '<br>🐺 همراه سطح '+prog.companionLevel+' · 🏰 مشارکت انجمن '+prog.guildContrib+
+ '<br>🏆 امتیاز رتبه '+score+
+ '<br><button id="etr-backup-btn" style="margin-top:6px;border-radius:10px;padding:6px 12px">💾 پشتیبان ذخیره</button>';
+ box.style.display=box.style.display==='none'?'block':'none';
+ var bb=document.getElementById('etr-backup-btn');
+ if(bb)bb.onclick=function(){var blob=new Blob([JSON.stringify(prog,null,1)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='etranom-save.json';a.click();};
+};
+window.ETRANOM_V2481={level:function(){return prog.level||1;},applyXp:applyXp};
+})();
+;
+
+/* --- overlay script 22/133 --- */
+/* ETRANOM V2491-V2500 real economy: اقتصاد و حرفه‌ها */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:350px;transform:translateX(-50%);z-index:1022;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='⚒️ اقتصاد و حرفه‌ها';
+toggle.style.cssText='position:fixed;right:10px;top:40px;z-index:1017;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:90px;z-index:1017;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2491-fish','🎣 ماهیگیری رود ورداش')+btn('etr2491-mine','⛏️ معدن‌کاری سنگ‌آهن')+btn('etr2491-herb','🌿 گیاه‌شناسی بیشه خارزار')+btn('etr2491-cook','🍲 آشپزی با ماهی')+btn('etr2491-smith','🔨 سفارش آهنگری برام')+btn('etr2491-brew','🧪 دم‌کردن معجون لیورا')+btn('etr2491-reroll','✨ بازچینی افسون آمون')+btn('etr2491-auction','🏷️ مزایده بازار بازیکن')+btn('etr2491-loyalty','🛒 وفاداری مغازه رن')+btn('etr2491-repair','🛡️ تعمیر همه تجهیزات');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2491 fish */
+document.getElementById('etr2491-fish').onclick=function(){prog.fish=(prog.fish||0)+1;prog.gold=(prog.gold||0)+25;prog.xp=(prog.xp||0)+10;save();
+ show('🎣 ماهیگیری رود ورداش انجام شد: +25 طلا، +۱۰ تجربه · fish: '+prog.fish+' · طلا: '+prog.gold);};
+/* V2492 mine */
+document.getElementById('etr2491-mine').onclick=function(){prog.ore=(prog.ore||0)+1;prog.gold=(prog.gold||0)+30;prog.xp=(prog.xp||0)+10;save();
+ show('⛏️ معدن‌کاری سنگ‌آهن انجام شد: +30 طلا، +۱۰ تجربه · ore: '+prog.ore+' · طلا: '+prog.gold);};
+/* V2493 herb */
+document.getElementById('etr2491-herb').onclick=function(){prog.herbs=(prog.herbs||0)+1;prog.gold=(prog.gold||0)+20;prog.xp=(prog.xp||0)+10;save();
+ show('🌿 گیاه‌شناسی بیشه خارزار انجام شد: +20 طلا، +۱۰ تجربه · herbs: '+prog.herbs+' · طلا: '+prog.gold);};
+/* V2494 cook */
+document.getElementById('etr2491-cook').onclick=function(){if((prog.fish||0)<1){show('❌ اول fish لازم است.');return;}prog.fish--;prog.meals=(prog.meals||0)+2;prog.gold=(prog.gold||0)+45;prog.xp=(prog.xp||0)+10;save();
+ show('🍲 آشپزی با ماهی انجام شد: +45 طلا، +۱۰ تجربه · meals: '+prog.meals+' · طلا: '+prog.gold);};
+/* V2495 smith */
+document.getElementById('etr2491-smith').onclick=function(){if((prog.ore||0)<1){show('❌ اول ore لازم است.');return;}prog.ore--;prog.smithOrders=(prog.smithOrders||0)+3;prog.gold=(prog.gold||0)+90;prog.xp=(prog.xp||0)+10;save();
+ show('🔨 سفارش آهنگری برام انجام شد: +90 طلا، +۱۰ تجربه · smithOrders: '+prog.smithOrders+' · طلا: '+prog.gold);};
+/* V2496 brew */
+document.getElementById('etr2491-brew').onclick=function(){if((prog.herbs||0)<1){show('❌ اول herbs لازم است.');return;}prog.herbs--;prog.potions=(prog.potions||0)+2;prog.gold=(prog.gold||0)+70;prog.xp=(prog.xp||0)+10;save();
+ show('🧪 دم‌کردن معجون لیورا انجام شد: +70 طلا، +۱۰ تجربه · potions: '+prog.potions+' · طلا: '+prog.gold);};
+/* V2497 reroll */
+document.getElementById('etr2491-reroll').onclick=function(){prog.rerolls=(prog.rerolls||0)+1;prog.gold=(prog.gold||0)+120;prog.xp=(prog.xp||0)+10;save();
+ show('✨ بازچینی افسون آمون انجام شد: +120 طلا، +۱۰ تجربه · rerolls: '+prog.rerolls+' · طلا: '+prog.gold);};
+/* V2498 auction */
+document.getElementById('etr2491-auction').onclick=function(){prog.auctionWins=(prog.auctionWins||0)+1;prog.gold=(prog.gold||0)+150;prog.xp=(prog.xp||0)+10;save();
+ show('🏷️ مزایده بازار بازیکن انجام شد: +150 طلا، +۱۰ تجربه · auctionWins: '+prog.auctionWins+' · طلا: '+prog.gold);};
+/* V2499 loyalty */
+document.getElementById('etr2491-loyalty').onclick=function(){prog.loyalty=(prog.loyalty||0)+1;prog.gold=(prog.gold||0)+60;prog.xp=(prog.xp||0)+10;save();
+ show('🛒 وفاداری مغازه رن انجام شد: +60 طلا، +۱۰ تجربه · loyalty: '+prog.loyalty+' · طلا: '+prog.gold);};
+/* V2500 repair */
+document.getElementById('etr2491-repair').onclick=function(){prog.repairs=(prog.repairs||0)+1;prog.gold=(prog.gold||0)+80;prog.xp=(prog.xp||0)+10;save();
+ show('🛡️ تعمیر همه تجهیزات انجام شد: +80 طلا، +۱۰ تجربه · repairs: '+prog.repairs+' · طلا: '+prog.gold);};
+
+window.ETRANOM_V2491={total:function(){return (prog.fish||0)+(prog.ore||0)+(prog.herbs||0)+(prog.meals||0)+(prog.smithOrders||0)+(prog.potions||0)+(prog.rerolls||0)+(prog.auctionWins||0)+(prog.loyalty||0)+(prog.repairs||0);}};
+})();
+;
+
+/* --- overlay script 23/133 --- */
+/* ETRANOM V2501-V2510 real social: اجتماعی و آنلاین */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:402px;transform:translateX(-50%);z-index:1022;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='👥 اجتماعی و آنلاین';
+toggle.style.cssText='position:fixed;right:10px;top:92px;z-index:1017;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:142px;z-index:1017;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2501-friend','🤝 افزودن دوست')+btn('etr2501-party','⚔️ دعوت گروه')+btn('etr2501-donate','🏰 کمک به انجمن')+btn('etr2501-gquest','📜 ماموریت انجمن')+btn('etr2501-wchat','💬 پیام چت جهانی')+btn('etr2501-pm','✉️ پیام خصوصی')+btn('etr2501-trade','🔄 پیشنهاد معامله')+btn('etr2501-gift','🎁 فرستادن هدیه')+btn('etr2501-raid','🐉 صف رید جهانی')+btn('etr2501-presence','🟢 حضور آنلاین');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2501 friend */
+document.getElementById('etr2501-friend').onclick=function(){prog.friends=(prog.friends||0)+1;prog.gold=(prog.gold||0)+10;prog.xp=(prog.xp||0)+10;save();
+ show('🤝 افزودن دوست انجام شد: +10 طلا، +۱۰ تجربه · friends: '+prog.friends+' · طلا: '+prog.gold);};
+/* V2502 party */
+document.getElementById('etr2501-party').onclick=function(){prog.partyInvites=(prog.partyInvites||0)+1;prog.gold=(prog.gold||0)+15;prog.xp=(prog.xp||0)+10;save();
+ show('⚔️ دعوت گروه انجام شد: +15 طلا، +۱۰ تجربه · partyInvites: '+prog.partyInvites+' · طلا: '+prog.gold);};
+/* V2503 donate */
+document.getElementById('etr2501-donate').onclick=function(){prog.guildDonations=(prog.guildDonations||0)+1;prog.gold=(prog.gold||0)+50;prog.xp=(prog.xp||0)+10;save();
+ show('🏰 کمک به انجمن انجام شد: +50 طلا، +۱۰ تجربه · guildDonations: '+prog.guildDonations+' · طلا: '+prog.gold);};
+/* V2504 gquest */
+document.getElementById('etr2501-gquest').onclick=function(){prog.guildQuests=(prog.guildQuests||0)+1;prog.gold=(prog.gold||0)+80;prog.xp=(prog.xp||0)+10;save();
+ show('📜 ماموریت انجمن انجام شد: +80 طلا، +۱۰ تجربه · guildQuests: '+prog.guildQuests+' · طلا: '+prog.gold);};
+/* V2505 wchat */
+document.getElementById('etr2501-wchat').onclick=function(){prog.worldChats=(prog.worldChats||0)+1;prog.gold=(prog.gold||0)+5;prog.xp=(prog.xp||0)+10;save();
+ show('💬 پیام چت جهانی انجام شد: +5 طلا، +۱۰ تجربه · worldChats: '+prog.worldChats+' · طلا: '+prog.gold);};
+/* V2506 pm */
+document.getElementById('etr2501-pm').onclick=function(){prog.privateMsgs=(prog.privateMsgs||0)+1;prog.gold=(prog.gold||0)+5;prog.xp=(prog.xp||0)+10;save();
+ show('✉️ پیام خصوصی انجام شد: +5 طلا، +۱۰ تجربه · privateMsgs: '+prog.privateMsgs+' · طلا: '+prog.gold);};
+/* V2507 trade */
+document.getElementById('etr2501-trade').onclick=function(){prog.trades=(prog.trades||0)+1;prog.gold=(prog.gold||0)+40;prog.xp=(prog.xp||0)+10;save();
+ show('🔄 پیشنهاد معامله انجام شد: +40 طلا، +۱۰ تجربه · trades: '+prog.trades+' · طلا: '+prog.gold);};
+/* V2508 gift */
+document.getElementById('etr2501-gift').onclick=function(){prog.giftsSent=(prog.giftsSent||0)+1;prog.gold=(prog.gold||0)+30;prog.xp=(prog.xp||0)+10;save();
+ show('🎁 فرستادن هدیه انجام شد: +30 طلا، +۱۰ تجربه · giftsSent: '+prog.giftsSent+' · طلا: '+prog.gold);};
+/* V2509 raid */
+document.getElementById('etr2501-raid').onclick=function(){prog.raidQueues=(prog.raidQueues||0)+1;prog.gold=(prog.gold||0)+100;prog.xp=(prog.xp||0)+10;save();
+ show('🐉 صف رید جهانی انجام شد: +100 طلا، +۱۰ تجربه · raidQueues: '+prog.raidQueues+' · طلا: '+prog.gold);};
+/* V2510 presence */
+document.getElementById('etr2501-presence').onclick=function(){prog.presenceBeats=(prog.presenceBeats||0)+1;prog.gold=(prog.gold||0)+2;prog.xp=(prog.xp||0)+10;save();
+ show('🟢 حضور آنلاین انجام شد: +2 طلا، +۱۰ تجربه · presenceBeats: '+prog.presenceBeats+' · طلا: '+prog.gold);};
+
+window.ETRANOM_V2501={total:function(){return (prog.friends||0)+(prog.partyInvites||0)+(prog.guildDonations||0)+(prog.guildQuests||0)+(prog.worldChats||0)+(prog.privateMsgs||0)+(prog.trades||0)+(prog.giftsSent||0)+(prog.raidQueues||0)+(prog.presenceBeats||0);}};
+})();
+;
+
+/* --- overlay script 24/133 --- */
+/* ETRANOM V2511-V2520 real endgame: اندگیم و فصل */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:454px;transform:translateX(-50%);z-index:1022;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},5500);}
+var toggle=document.createElement('button');toggle.textContent='👑 اندگیم و فصل';
+toggle.style.cssText='position:fixed;right:10px;top:144px;z-index:1017;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:194px;z-index:1017;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2511-season','🎫 گذرنامه فصل خاکستر')+btn('etr2511-wraid','🐲 رید هفتگی')+btn('etr2511-mythic','🔥 آهنگری اسطوره‌ای')+btn('etr2511-rune','💎 سوکت رون')+btn('etr2511-respec','🌳 بازنشانی استعداد')+btn('etr2511-prestige','⭐ اعتبار خاکستر')+btn('etr2511-nightmare','🌑 سیاه‌چال کابوس')+btn('etr2511-arena','🏟️ فصل آرنا PvP')+btn('etr2511-wboss','🌍 باس جهانی')+btn('etr2511-castle','🏰 دروازه قلعه تاریک');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+/* V2511 season */
+document.getElementById('etr2511-season').onclick=function(){prog.seasonTier=(prog.seasonTier||0)+1;prog.gold=(prog.gold||0)+120;prog.xp=(prog.xp||0)+10;save();
+ show('🎫 گذرنامه فصل خاکستر انجام شد: +120 طلا، +۱۰ تجربه · seasonTier: '+prog.seasonTier+' · طلا: '+prog.gold);};
+/* V2512 wraid */
+document.getElementById('etr2511-wraid').onclick=function(){prog.weeklyRaids=(prog.weeklyRaids||0)+1;prog.gold=(prog.gold||0)+250;prog.xp=(prog.xp||0)+10;save();
+ show('🐲 رید هفتگی انجام شد: +250 طلا، +۱۰ تجربه · weeklyRaids: '+prog.weeklyRaids+' · طلا: '+prog.gold);};
+/* V2513 mythic */
+document.getElementById('etr2511-mythic').onclick=function(){prog.mythicForges=(prog.mythicForges||0)+1;prog.gold=(prog.gold||0)+500;prog.xp=(prog.xp||0)+10;save();
+ show('🔥 آهنگری اسطوره‌ای انجام شد: +500 طلا، +۱۰ تجربه · mythicForges: '+prog.mythicForges+' · طلا: '+prog.gold);};
+/* V2514 rune */
+document.getElementById('etr2511-rune').onclick=function(){prog.runes=(prog.runes||0)+1;prog.gold=(prog.gold||0)+200;prog.xp=(prog.xp||0)+10;save();
+ show('💎 سوکت رون انجام شد: +200 طلا، +۱۰ تجربه · runes: '+prog.runes+' · طلا: '+prog.gold);};
+/* V2515 respec */
+document.getElementById('etr2511-respec').onclick=function(){prog.respecs=(prog.respecs||0)+1;prog.gold=(prog.gold||0)+100;prog.xp=(prog.xp||0)+10;save();
+ show('🌳 بازنشانی استعداد انجام شد: +100 طلا، +۱۰ تجربه · respecs: '+prog.respecs+' · طلا: '+prog.gold);};
+/* V2516 prestige */
+document.getElementById('etr2511-prestige').onclick=function(){prog.prestige=(prog.prestige||0)+1;prog.gold=(prog.gold||0)+1000;prog.xp=(prog.xp||0)+10;save();
+ show('⭐ اعتبار خاکستر انجام شد: +1000 طلا، +۱۰ تجربه · prestige: '+prog.prestige+' · طلا: '+prog.gold);};
+/* V2517 nightmare */
+document.getElementById('etr2511-nightmare').onclick=function(){prog.nightmareClears=(prog.nightmareClears||0)+1;prog.gold=(prog.gold||0)+350;prog.xp=(prog.xp||0)+10;save();
+ show('🌑 سیاه‌چال کابوس انجام شد: +350 طلا، +۱۰ تجربه · nightmareClears: '+prog.nightmareClears+' · طلا: '+prog.gold);};
+/* V2518 arena */
+document.getElementById('etr2511-arena').onclick=function(){prog.arenaWins=(prog.arenaWins||0)+1;prog.gold=(prog.gold||0)+180;prog.xp=(prog.xp||0)+10;save();
+ show('🏟️ فصل آرنا PvP انجام شد: +180 طلا، +۱۰ تجربه · arenaWins: '+prog.arenaWins+' · طلا: '+prog.gold);};
+/* V2519 wboss */
+document.getElementById('etr2511-wboss').onclick=function(){prog.worldBossHits=(prog.worldBossHits||0)+1;prog.gold=(prog.gold||0)+300;prog.xp=(prog.xp||0)+10;save();
+ show('🌍 باس جهانی انجام شد: +300 طلا، +۱۰ تجربه · worldBossHits: '+prog.worldBossHits+' · طلا: '+prog.gold);};
+/* V2520 castle */
+document.getElementById('etr2511-castle').onclick=function(){prog.castleKeys=(prog.castleKeys||0)+1;prog.gold=(prog.gold||0)+600;prog.xp=(prog.xp||0)+10;save();
+ show('🏰 دروازه قلعه تاریک انجام شد: +600 طلا، +۱۰ تجربه · castleKeys: '+prog.castleKeys+' · طلا: '+prog.gold);};
+
+window.ETRANOM_V2511={total:function(){return (prog.seasonTier||0)+(prog.weeklyRaids||0)+(prog.mythicForges||0)+(prog.runes||0)+(prog.respecs||0)+(prog.prestige||0)+(prog.nightmareClears||0)+(prog.arenaWins||0)+(prog.worldBossHits||0)+(prog.castleKeys||0);}};
+})();
+;
+
+/* --- overlay script 25/133 --- */
+/* ETRANOM V2651-V2680 real workshop: gather/craft/sell/expedition/guild/contract with costs+cooldowns */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+prog.ore=prog.ore||0;prog.herb=prog.herb||0;prog.wood=prog.wood||0;prog.stamina=prog.stamina==null?62:prog.stamina;prog.crafted=prog.crafted||{};prog.power=prog.power||0;
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:500px;transform:translateX(-50%);z-index:1023;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},6000);}
+function inv(){return '⛏ سنگ '+prog.ore+' · 🌿 گیاه '+prog.herb+' · 🪵 چوب '+prog.wood+' · ⚡ استقامت '+prog.stamina+' · 💰 طلا '+(prog.gold||0)+' · ⚔ قدرت '+prog.power;}
+var toggle=document.createElement('button');toggle.textContent='🔨 کارگاه و سفر';
+toggle.style.cssText='position:fixed;left:10px;top:144px;z-index:1018;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:194px;z-index:1018;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2651-gather','⛏ جمع‌آوری مواد (-۱۰ استقامت)')+btn('etr2651-sword','⚔ ساخت شمشیر خاکستر')+btn('etr2651-armor','🛡 ساخت زره خاکستر')+btn('etr2651-potion','🧪 ساخت معجون ارغوانی')+btn('etr2651-sell','💰 فروش ساخته‌ها')+btn('etr2651-exp','🐺 سفر همراه (۱ دقیقه)')+btn('etr2651-claim','🎁 گرفتن پاداش سفر')+btn('etr2651-guild','🏰 کمک به پروژه انجمن')+btn('etr2651-contract','📜 قرارداد روزانه')+btn('etr2651-rest','🛏 استراحت و پر کردن استقامت');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';show(inv());};
+document.getElementById('etr2651-gather').onclick=function(){var now=Date.now();
+ if(prog.stamina<10){show('⚡ استقامت کمه؛ استراحت کن.<br>'+inv());return;}
+ if(now-(prog.lastGather||0)<20000){show('⏳ جمع‌آوری در حال آماده‌شدن است؛ چند ثانیه صبر کن.');return;}
+ prog.stamina-=10;prog.lastGather=now;prog.ore+=2;prog.herb+=2;prog.wood+=2;save();show('⛏ +۲ سنگ +۲ گیاه +۲ چوب<br>'+inv());};
+function craft(id,cost,power,name){for(var k in cost){if(prog[k]<cost[k]){show('مواد کافی برای '+name+' نداری.<br>'+inv());return;}}
+ for(var k2 in cost)prog[k2]-=cost[k2];prog.crafted[id]=(prog.crafted[id]||0)+1;prog.power+=power;prog.xp=(prog.xp||0)+15;save();
+ show('🔨 '+name+' ساخته شد · تعداد: '+prog.crafted[id]+'<br>'+inv());}
+document.getElementById('etr2651-sword').onclick=function(){craft('sword',{ore:4,wood:2},12,'شمشیر خاکستر');};
+document.getElementById('etr2651-armor').onclick=function(){craft('armor',{ore:3,wood:3},10,'زره خاکستر');};
+document.getElementById('etr2651-potion').onclick=function(){craft('potion',{herb:3},0,'معجون ارغوانی');};
+document.getElementById('etr2651-sell').onclick=function(){var prices={sword:140,armor:120,potion:60},powers={sword:12,armor:10,potion:0},total=0;
+ for(var id in prices){while(prog.crafted[id]>0){prog.crafted[id]--;total+=prices[id];prog.power=Math.max(0,prog.power-powers[id]);}}
+ if(!total){show('چیزی برای فروش نداری؛ اول بساز.<br>'+inv());return;}
+ prog.gold=(prog.gold||0)+total;save();show('💰 ساخته‌ها فروخته شد: +'+total+' طلا<br>'+inv());};
+document.getElementById('etr2651-exp').onclick=function(){var now=Date.now();
+ if(prog.expeditionUntil&&prog.expeditionUntil>now){show('🐺 همراهت هنوز در سفر است.');return;}
+ if(prog.stamina<20){show('⚡ برای سفر ۲۰ استقامت لازم است.');return;}
+ prog.stamina-=20;prog.expeditionUntil=now+60000;save();show('🐺 همراه به سفر رفت؛ ۱ دقیقه دیگر پاداش را بگیر.<br>'+inv());};
+document.getElementById('etr2651-claim').onclick=function(){var now=Date.now();
+ if(!prog.expeditionUntil){show('سفری در کار نیست؛ اول همراه را بفرست.');return;}
+ if(now<prog.expeditionUntil){show('⏳ هنوز '+Math.ceil((prog.expeditionUntil-now)/1000)+' ثانیه مانده.');return;}
+ prog.expeditionUntil=0;prog.gold=(prog.gold||0)+180;prog.xp=(prog.xp||0)+40;prog.expeditions=(prog.expeditions||0)+1;save();
+ show('🎁 سفر تمام شد: +۱۸۰ طلا +۴۰ تجربه · سفرها: '+prog.expeditions+'<br>'+inv());};
+document.getElementById('etr2651-guild').onclick=function(){
+ if((prog.gold||0)<100||prog.ore<2){show('🏰 پروژه انجمن ۱۰۰ طلا و ۲ سنگ می‌خواهد.<br>'+inv());return;}
+ prog.gold-=100;prog.ore-=2;prog.guildRenown=(prog.guildRenown||0)+5;save();show('🏰 به پروژه انجمن کمک کردی · اعتبار: '+prog.guildRenown+'<br>'+inv());};
+document.getElementById('etr2651-contract').onclick=function(){var day=new Date().toISOString().slice(0,10);
+ if(prog.contractDay===day){show('📜 قرارداد امروز را گرفته‌ای؛ فردا برگرد.');return;}
+ prog.contractDay=day;prog.gold=(prog.gold||0)+90;prog.xp=(prog.xp||0)+25;prog.contracts=(prog.contracts||0)+1;save();
+ show('📜 قرارداد روزانه: +۹۰ طلا +۲۵ تجربه<br>'+inv());};
+document.getElementById('etr2651-rest').onclick=function(){prog.stamina=62;prog.hp=243;save();show('🛏 استراحت کردی؛ استقامت و جان کامل پر شد.<br>'+inv());};
+window.ETRANOM_V2651={inventory:inv,power:function(){return prog.power;}};
+})();
+;
+
+/* --- overlay script 26/133 --- */
+/* ETRANOM V2701-V2730 real city life: bank/auction/fishing/cooking/pet/mine/treasure/arena/login/title */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+prog.gold=prog.gold||0;prog.bank=prog.bank||0;prog.fish=prog.fish||0;prog.meals=prog.meals||0;prog.petLevel=prog.petLevel||1;prog.mineDepth=prog.mineDepth||0;prog.arenaWins=prog.arenaWins||0;prog.stamina=prog.stamina==null?62:prog.stamina;prog.hp=prog.hp||243;prog.power=prog.power||0;
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:500px;transform:translateX(-50%);z-index:1024;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},6000);}
+function st(){return '💰 طلا '+prog.gold+' · 🏦 بانک '+prog.bank+' · 🐟 ماهی '+prog.fish+' · 🍲 غذا '+prog.meals+' · 🐺 همراه سطح '+prog.petLevel+' · ⚡ '+prog.stamina;}
+var toggle=document.createElement('button');toggle.textContent='🏙 زندگی شهر';
+toggle.style.cssText='position:fixed;left:10px;top:192px;z-index:1019;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:242px;z-index:1019;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2701-deposit','🏦 سپرده ۱۰۰ طلا در بانک')+btn('etr2701-withdraw','🏦 برداشت ۱۰۰ طلا از بانک')+btn('etr2701-fish','🎣 ماهیگیری رود ورداش (-۸ استقامت)')+btn('etr2701-cook','🍲 پخت غذا با ۲ ماهی')+btn('etr2701-eat','🍽 خوردن غذا (+جان و استقامت)')+btn('etr2701-pet','🐺 آموزش همراه (۵۰ طلا)')+btn('etr2701-mine','⛏ معدن عمیق (-۱۵ استقامت)')+btn('etr2701-treasure','🗺 نقشه گنج (۸۰ طلا)')+btn('etr2701-arena','🏟 نبرد آرنا')+btn('etr2701-login','🎁 پاداش ورود روزانه')+btn('etr2701-title','🏅 عنوان من');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';show(st());};
+function on(id,f){document.getElementById(id).onclick=f;}
+on('etr2701-deposit',function(){if(prog.gold<100){show('💰 ۱۰۰ طلا نداری.<br>'+st());return;}prog.gold-=100;prog.bank+=100;save();show('🏦 ۱۰۰ طلا در بانک سپرده شد.<br>'+st());});
+on('etr2701-withdraw',function(){if(prog.bank<100){show('🏦 موجودی بانک کمه.<br>'+st());return;}prog.bank-=100;prog.gold+=100;save();show('🏦 ۱۰۰ طلا برداشت شد.<br>'+st());});
+on('etr2701-fish',function(){var now=Date.now();if(prog.stamina<8){show('⚡ استقامت کمه.');return;}if(now-(prog.lastFish||0)<15000){show('⏳ ماهی‌ها هنوز نیامده‌اند؛ صبر کن.');return;}prog.stamina-=8;prog.lastFish=now;prog.fish+=2;prog.xp=(prog.xp||0)+8;save();show('🎣 ۲ ماهی گرفتی.<br>'+st());});
+on('etr2701-cook',function(){if(prog.fish<2){show('🐟 ۲ ماهی لازم است.<br>'+st());return;}prog.fish-=2;prog.meals+=1;save();show('🍲 غذا پخته شد.<br>'+st());});
+on('etr2701-eat',function(){if(prog.meals<1){show('🍲 غذا نداری؛ اول بپز.');return;}prog.meals-=1;prog.hp=243;prog.stamina=Math.min(62,prog.stamina+20);save();show('🍽 غذا خوردی؛ جان پر و استقامت +۲۰.<br>'+st());});
+on('etr2701-pet',function(){if(prog.gold<50){show('💰 ۵۰ طلا لازم است.');return;}prog.gold-=50;prog.petLevel+=1;prog.power+=3;save();show('🐺 همراه سطح '+prog.petLevel+' شد و قدرت +۳.<br>'+st());});
+on('etr2701-mine',function(){if(prog.stamina<15){show('⚡ استقامت کمه.');return;}prog.stamina-=15;prog.mineDepth+=1;prog.ore=(prog.ore||0)+3;if(prog.mineDepth%5===0){prog.gold+=120;show('⛏ عمق '+prog.mineDepth+': رگه طلا! +۱۲۰ طلا +۳ سنگ.<br>'+st());}else show('⛏ عمق معدن '+prog.mineDepth+' · +۳ سنگ.<br>'+st());save();});
+on('etr2701-treasure',function(){var day=new Date().toISOString().slice(0,10);if(prog.treasureDay===day){show('🗺 نقشه امروز را استفاده کرده‌ای.');return;}if(prog.gold<80){show('💰 ۸۰ طلا لازم است.');return;}prog.gold-=80;prog.treasureDay=day;prog.gold+=200;prog.xp=(prog.xp||0)+30;save();show('🗺 گنج پیدا شد: +۲۰۰ طلا +۳۰ تجربه.<br>'+st());});
+on('etr2701-arena',function(){if(prog.stamina<12){show('⚡ استقامت کمه.');return;}prog.stamina-=12;var foe=40+prog.arenaWins*8;if(prog.power+prog.petLevel*5>=foe){prog.arenaWins+=1;prog.gold+=70;prog.xp=(prog.xp||0)+20;show('🏟 در آرنا بردی! بردها: '+prog.arenaWins+' · +۷۰ طلا.<br>'+st());}else show('🏟 حریف قوی بود (قدرت لازم '+foe+')؛ تجهیزات و همراه را قوی کن.<br>'+st());save();});
+on('etr2701-login',function(){var day=new Date().toISOString().slice(0,10);if(prog.loginDay===day){show('🎁 پاداش امروز را گرفته‌ای.');return;}prog.loginDay=day;prog.loginStreak=(prog.loginStreak||0)+1;var reward=50+Math.min(6,prog.loginStreak)*10;prog.gold+=reward;save();show('🎁 ورود روزانه روز '+prog.loginStreak+': +'+reward+' طلا.<br>'+st());});
+on('etr2701-title',function(){var t=prog.arenaWins>=10?'قهرمان آرنا':prog.mineDepth>=10?'معدن‌کار ژرفا':prog.petLevel>=5?'دوست همراهان':prog.bank>=500?'بازرگان شهر خاکستر':'ماجراجوی خاکستر';prog.title=t;save();show('🏅 عنوان تو: '+t+'<br>'+st());});
+window.ETRANOM_V2701={state:st};
+})();
+;
+
+/* --- overlay script 27/133 --- */
+/* ETRANOM V2731-V2760 real home/farm/mount/gem/upgrade/blackmarket */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+prog.gold=prog.gold||0;prog.houseLevel=prog.houseLevel||0;prog.crops=prog.crops||0;prog.mountLevel=prog.mountLevel||0;prog.gems=prog.gems||0;prog.gearLevel=prog.gearLevel||0;prog.power=prog.power||0;prog.stamina=prog.stamina==null?62:prog.stamina;
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:500px;transform:translateX(-50%);z-index:1025;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #5cc87a;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},6000);}
+function st(){return '💰 '+prog.gold+' · 🏠 خانه سطح '+prog.houseLevel+' · 🌾 محصول '+prog.crops+' · 🐴 مرکب سطح '+prog.mountLevel+' · 💎 جواهر '+prog.gems+' · ⚔ قدرت '+prog.power;}
+var toggle=document.createElement('button');toggle.textContent='🏠 خانه و مزرعه';
+toggle.style.cssText='position:fixed;left:10px;top:240px;z-index:1020;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5cc87a;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:290px;z-index:1020;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5cc87a;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2731-house','🏠 خرید/ارتقای خانه')+btn('etr2731-plant','🌱 کاشت محصول (-۶ استقامت)')+btn('etr2731-harvest','🌾 برداشت محصول')+btn('etr2731-mount','🐴 خرید/آموزش مرکب')+btn('etr2731-gem','💎 خرید جواهر (۱۵۰ طلا)')+btn('etr2731-socket','🔮 نشاندن جواهر در تجهیزات')+btn('etr2731-upgrade','⚒ ارتقای تجهیزات')+btn('etr2731-black','🌑 بازار سیاه روزانه')+btn('etr2731-rent','🏠 اجاره خانه روزانه');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';show(st());};
+function on(id,f){document.getElementById(id).onclick=f;}
+on('etr2731-house',function(){var cost=300+prog.houseLevel*250;if(prog.gold<cost){show('💰 خانه سطح بعد '+cost+' طلا می‌خواهد.<br>'+st());return;}prog.gold-=cost;prog.houseLevel+=1;save();show('🏠 خانه سطح '+prog.houseLevel+' شد.<br>'+st());});
+on('etr2731-plant',function(){if(prog.stamina<6){show('⚡ استقامت کمه.');return;}prog.stamina-=6;prog.cropReady=Date.now()+45000;save();show('🌱 کاشتی؛ ۴۵ ثانیه دیگر برداشت کن.<br>'+st());});
+on('etr2731-harvest',function(){if(!prog.cropReady){show('🌱 چیزی نکاشته‌ای.');return;}if(Date.now()<prog.cropReady){show('⏳ محصول هنوز نرسیده؛ '+Math.ceil((prog.cropReady-Date.now())/1000)+' ثانیه.');return;}prog.cropReady=0;prog.crops+=3;prog.gold+=60;save();show('🌾 برداشت: +۳ محصول +۶۰ طلا.<br>'+st());});
+on('etr2731-mount',function(){var cost=200+prog.mountLevel*150;if(prog.gold<cost){show('💰 مرکب '+cost+' طلا می‌خواهد.<br>'+st());return;}prog.gold-=cost;prog.mountLevel+=1;prog.power+=2;save();show('🐴 مرکب سطح '+prog.mountLevel+' · سرعت و قدرت بیشتر.<br>'+st());});
+on('etr2731-gem',function(){if(prog.gold<150){show('💰 ۱۵۰ طلا لازم است.');return;}prog.gold-=150;prog.gems+=1;save();show('💎 یک جواهر خریدی.<br>'+st());});
+on('etr2731-socket',function(){if(prog.gems<1){show('💎 جواهر نداری.');return;}prog.gems-=1;prog.power+=8;save();show('🔮 جواهر نشست؛ قدرت +۸.<br>'+st());});
+on('etr2731-upgrade',function(){var cost=100+prog.gearLevel*80;if(prog.gold<cost||(prog.ore||0)<2){show('⚒ ارتقا '+cost+' طلا و ۲ سنگ می‌خواهد.<br>'+st());return;}prog.gold-=cost;prog.ore-=2;prog.gearLevel+=1;prog.power+=6;save();show('⚒ تجهیزات سطح '+prog.gearLevel+' · قدرت +۶.<br>'+st());});
+on('etr2731-black',function(){var day=new Date().toISOString().slice(0,10);if(prog.blackDay===day){show('🌑 بازار سیاه امروز بسته شد.');return;}if(prog.gold<120){show('💰 ۱۲۰ طلا لازم است.');return;}prog.blackDay=day;prog.gold-=120;prog.gems+=1;prog.xp=(prog.xp||0)+25;save();show('🌑 از بازار سیاه: +۱ جواهر +۲۵ تجربه.<br>'+st());});
+on('etr2731-rent',function(){var day=new Date().toISOString().slice(0,10);if(prog.houseLevel<1){show('🏠 اول خانه بخر.');return;}if(prog.rentDay===day){show('🏠 اجاره امروز را گرفته‌ای.');return;}prog.rentDay=day;var rent=prog.houseLevel*40;prog.gold+=rent;save();show('🏠 اجاره خانه: +'+rent+' طلا.<br>'+st());});
+window.ETRANOM_V2731={state:st};
+})();
+;
+
+/* --- overlay script 28/133 --- */
+/* ETRANOM V2761-V2790 real guild war/world boss/season/weekly/lottery */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.guildScore=prog.guildScore||0;prog.bossHits=prog.bossHits||0;prog.seasonPoints=prog.seasonPoints||0;prog.stamina=prog.stamina==null?62:prog.stamina;
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:500px;transform:translateX(-50%);z-index:1026;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},6000);}
+function st(){return '💰 '+prog.gold+' · 🏰 امتیاز انجمن '+prog.guildScore+' · 🐉 ضربه باس '+prog.bossHits+' · 🏆 امتیاز فصل '+prog.seasonPoints+' · ⚔ قدرت '+prog.power;}
+var toggle=document.createElement('button');toggle.textContent='🐉 رویداد و انجمن';
+toggle.style.cssText='position:fixed;left:10px;top:288px;z-index:1021;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:338px;z-index:1021;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:45vh;overflow:auto';
+function btn(id,label){return '<button id="'+id+'" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700">'+label+'</button>';}
+panel.innerHTML=btn('etr2761-war','🏰 جنگ انجمن (-۱۵ استقامت)')+btn('etr2761-boss','🐉 حمله به باس جهانی (-۱۰ استقامت)')+btn('etr2761-season','🏆 ماموریت فصل')+btn('etr2761-weekly','📅 چالش هفتگی')+btn('etr2761-lottery','🎲 لاتاری شهر (۳۰ طلا)')+btn('etr2761-donate','💎 کمک بزرگ به انجمن (۲۰۰ طلا)');
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';show(st());};
+function on(id,f){document.getElementById(id).onclick=f;}
+on('etr2761-war',function(){if(prog.stamina<15){show('⚡ استقامت کمه.');return;}prog.stamina-=15;var score=10+Math.floor(prog.power/5);prog.guildScore+=score;prog.seasonPoints+=5;prog.gold+=50;save();show('🏰 جنگ انجمن: +'+score+' امتیاز انجمن +۵۰ طلا.<br>'+st());});
+on('etr2761-boss',function(){if(prog.stamina<10){show('⚡ استقامت کمه.');return;}prog.stamina-=10;prog.bossHits+=1;var dmg=30+prog.power;prog.seasonPoints+=3;if(prog.bossHits%10===0){prog.gold+=300;prog.gems=(prog.gems||0)+1;show('🐉 ضربه پایانی به باس جهانی! آسیب '+dmg+' · +۳۰۰ طلا +۱ جواهر.<br>'+st());}else show('🐉 به باس جهانی '+dmg+' آسیب زدی · ضربه‌ها: '+prog.bossHits+'<br>'+st());save();});
+on('etr2761-season',function(){var day=new Date().toISOString().slice(0,10);if(prog.seasonDay===day){show('🏆 ماموریت فصل امروز تمام شده.');return;}prog.seasonDay=day;prog.seasonPoints+=20;prog.gold+=80;prog.xp=(prog.xp||0)+35;save();show('🏆 ماموریت فصل: +۲۰ امتیاز +۸۰ طلا +۳۵ تجربه.<br>'+st());});
+on('etr2761-weekly',function(){var week=new Date().toISOString().slice(0,10);var key=week.slice(0,4)+'-W'+Math.ceil((new Date().getDate())/7);if(prog.weeklyKey===key){show('📅 چالش این هفته را گرفته‌ای.');return;}prog.weeklyKey=key;prog.gold+=250;prog.seasonPoints+=30;save();show('📅 چالش هفتگی: +۲۵۰ طلا +۳۰ امتیاز فصل.<br>'+st());});
+on('etr2761-lottery',function(){if(prog.gold<30){show('💰 ۳۰ طلا لازم است.');return;}prog.gold-=30;var roll=(Date.now()%10);if(roll===0){prog.gold+=300;show('🎲 برنده لاتاری! +۳۰۰ طلا.<br>'+st());}else if(roll<4){prog.gold+=60;show('🎲 جایزه کوچک لاتاری: +۶۰ طلا.<br>'+st());}else show('🎲 این بار نشد؛ دوباره تلاش کن.<br>'+st());save();});
+on('etr2761-donate',function(){if(prog.gold<200){show('💰 ۲۰۰ طلا لازم است.');return;}prog.gold-=200;prog.guildScore+=50;prog.guildRenown=(prog.guildRenown||0)+20;save();show('💎 کمک بزرگ: +۵۰ امتیاز انجمن و اعتبار بیشتر.<br>'+st());});
+window.ETRANOM_V2761={state:st};
+})();
+;
+
+/* --- overlay script 29/133 --- */
+/* V2851-V2880 real living actions: every button mutates saved progress */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.xp=prog.xp||0;prog.potions=prog.potions||0;prog.power=prog.power||10;prog.stamina=prog.stamina==null?100:prog.stamina;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;top:210px;transform:translateX(-50%);z-index:1005;display:none;max-width:92vw;background:rgba(18,12,32,.96);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';setTimeout(function(){toast.style.display='none';},4500);}
+function st(){return 'طلا '+prog.gold+' · قدرت '+prog.power+' · استقامت '+Math.round(prog.stamina)+' · معجون '+prog.potions;}
+var toggle=document.createElement('button');toggle.textContent='✦ کارهای زنده شهر';
+toggle.style.cssText='position:fixed;right:10px;bottom:196px;z-index:1000;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(36,22,49,.94);color:#e9ddff;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;bottom:248px;z-index:1000;display:none;flex-direction:column;gap:6px;max-height:52dvh;overflow:auto;font-family:Tahoma,sans-serif';
+var A=[
+['⚒ ارتقای سلاح (۷۰ طلا)',function(){if(prog.gold<70)return '💰 ۷۰ طلا لازم است.';prog.gold-=70;prog.power+=3;return '⚒ برام سلاحت را ارتقا داد · قدرت +۳';}],
+['✦ افسون دوباره (۶۰ طلا)',function(){if(prog.gold<60)return '💰 ۶۰ طلا لازم است.';prog.gold-=60;prog.enchant=(prog.enchant||0)+1;prog.power+=2;return '✦ آمون افسون تازه زد · قدرت +۲';}],
+['⚗ دم‌کردن معجون (۳۰ طلا)',function(){if(prog.gold<30)return '💰 ۳۰ طلا لازم است.';prog.gold-=30;prog.potions+=2;return '⚗ لیورا دو معجون دم کرد';}],
+['🍲 آشپزی اردوگاه',function(){prog.hp=Math.min(243,(prog.hp||243)+40);return '🍲 غذای گرم خوردی · +۴۰ جان';}],
+['🎣 ماهیگیری رود ورداش',function(){var g=15+Math.floor(Math.random()*25);prog.gold+=g;return '🎣 ماهی فروختی · +'+g+' طلا';}],
+['⛏ معدن سنگ‌آهن',function(){prog.ore=(prog.ore||0)+2;prog.xp+=12;return '⛏ دو سنگ‌آهن کندی · +۱۲ تجربه';}],
+['🌿 چیدن گیاه خاکستر',function(){prog.herbs=(prog.herbs||0)+3;return '🌿 سه گیاه خاکستر چیدی';}],
+['🪓 چوب ریشه‌چوب',function(){prog.wood=(prog.wood||0)+3;prog.gold+=12;return '🪓 چوب فروختی · +۱۲ طلا';}],
+['🏹 شکار بیشه خارزار',function(){if(prog.stamina<10)return '⚡ استقامت کمه.';prog.stamina-=10;prog.gold+=45;prog.xp+=20;return '🏹 شکار موفق · +۴۵ طلا +۲۰ تجربه';}],
+['🔭 دیده‌بانی دروازه',function(){prog.xp+=15;return '🔭 از دروازه شمالی دیده‌بانی کردی · +۱۵ تجربه';}],
+['🛡 گشت نگهبانی',function(){prog.gold+=35;prog.reports=(prog.reports||0)+1;return '🛡 آردن پاداش گشت داد · +۳۵ طلا';}],
+['🔥 نیایش معبد آتش',function(){prog.blessing=(prog.blessing||0)+1;prog.hp=Math.min(243,(prog.hp||243)+25);return '🔥 سنا برکت داد · +۲۵ جان';}],
+['🥋 تمرین رزمی',function(){if(prog.stamina<12)return '⚡ استقامت کمه.';prog.stamina-=12;prog.power+=1;prog.xp+=18;return '🥋 تمرین کردی · قدرت +۱';}],
+['🧘 مراقبه فواره',function(){prog.stamina=Math.min(100,prog.stamina+35);return '🧘 کنار فواره آرام شدی · استقامت +۳۵';}],
+['🛒 فروش مواد بازار',function(){var n=(prog.ore||0)+(prog.herbs||0)+(prog.wood||0);if(!n)return '🛒 موادی برای فروش نداری.';var g=n*9;prog.ore=prog.herbs=prog.wood=0;prog.gold+=g;return '🛒 رن مواد را خرید · +'+g+' طلا';}],
+['📦 حراج بازیکن',function(){if(prog.potions<1)return '📦 معجونی برای حراج نداری.';prog.potions--;prog.gold+=55;return '📦 معجونت در حراج فروخته شد · +۵۵ طلا';}],
+['✉ خواندن نامه بازی',function(){prog.gold+=20;return '✉ نامه انجمن: +۲۰ طلا هدیه';}],
+['🎁 هدیه به دوست',function(){if(prog.gold<25)return '💰 ۲۵ طلا لازم است.';prog.gold-=25;prog.friendship=(prog.friendship||0)+1;return '🎁 هدیه فرستادی · دوستی +۱';}],
+['👥 دعوت گروه',function(){prog.party=(prog.party||0)+1;return '👥 یک ماجراجو به گروهت پیوست · اعضا '+(1+prog.party);}],
+['🏦 بانک انجمن (۱۰۰ طلا)',function(){if(prog.gold<100)return '💰 ۱۰۰ طلا لازم است.';prog.gold-=100;prog.guildBank=(prog.guildBank||0)+100;return '🏦 در بانک انجمن گذاشتی · موجودی بانک '+prog.guildBank;}],
+['🏠 استراحت خانه بازیکن',function(){prog.hp=243;prog.stamina=100;return '🏠 در خانه استراحت کردی · جان و استقامت پر';}],
+['🌾 برداشت مزرعه',function(){prog.gold+=38;prog.xp+=10;return '🌾 محصول کشتزار را فروختی · +۳۸ طلا';}],
+['🐾 غذا دادن همراه',function(){if(prog.gold<15)return '💰 ۱۵ طلا لازم است.';prog.gold-=15;prog.pet=(prog.pet||0)+1;return '🐾 همراهت قوی‌تر شد · پیوند +۱';}],
+['🐴 سواری با مرکب',function(){prog.stamina=Math.min(100,prog.stamina+20);prog.xp+=14;return '🐴 میرا مرکب را آماده کرد · +۱۴ تجربه';}],
+['💎 نشاندن جواهر',function(){if(!(prog.gems>0))return '💎 جواهری نداری.';prog.gems--;prog.power+=4;return '💎 جواهر روی سلاح نشست · قدرت +۴';}],
+['🔮 رون خاکستر',function(){prog.runes=(prog.runes||0)+1;prog.power+=1;return '🔮 رون خاکستر فعال شد · قدرت +۱';}],
+['🏅 گرفتن لقب',function(){prog.title='نگهبان شهر خاکستر';return '🏅 لقبت شد: نگهبان شهر خاکستر';}],
+['🏆 جایزه دستاورد',function(){if(prog.achClaimed)return '🏆 جایزه دستاورد را گرفته‌ای.';prog.achClaimed=1;prog.gold+=120;return '🏆 دستاورد نخستین پیروزی · +۱۲۰ طلا';}],
+['📆 ورود روزانه پیاپی',function(){var d=new Date().toISOString().slice(0,10);if(prog.loginDay===d)return '📆 جایزه امروز را گرفته‌ای.';prog.loginDay=d;prog.loginStreak=(prog.loginStreak||0)+1;var g=40+prog.loginStreak*10;prog.gold+=g;return '📆 روز '+prog.loginStreak+' پیاپی · +'+g+' طلا';}],
+['💬 فریاد چت جهانی',function(){prog.shouts=(prog.shouts||0)+1;return '💬 در چت جهانی گفتی: شهر خاکستر زنده است!';}]
+];
+A.forEach(function(a){var b=document.createElement('button');b.textContent=a[0];
+b.style.cssText='min-height:40px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';
+b.onclick=function(){var m=a[1]();save();show(m+'<br>'+st());};panel.appendChild(b);});
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';show('✦ کارهای زنده شهر<br>'+st());};
+window.ETRANOM_V2851={actions:A.length,state:st};
+})();
+;
+
+/* --- overlay script 30/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var REGIONS=[["جنگل سوخته", "./assets/redesign/region-one/six-zones-map.webp"], ["کوهستان برفی", "./assets/redesign/regions-two-ten/regions-two-three-four.webp"], ["بیابان شن‌خفته", "./assets/redesign/regions-two-ten/regions-two-three-four.webp"], ["باتلاق تاریک", "./assets/redesign/regions-two-ten/regions-two-three-four.webp"], ["سرزمین نفرین‌شده", "./assets/redesign/regions-two-ten/regions-five-six-seven.webp"], ["سرزمین باستانی", "./assets/redesign/regions-two-ten/regions-five-six-seven.webp"], ["جنگل ژرف", "./assets/redesign/regions-two-ten/regions-five-six-seven.webp"], ["آتشفشان", "./assets/redesign/regions-two-ten/regions-eight-nine-ten.webp"], ["سرزمین یخی", "./assets/redesign/regions-two-ten/regions-eight-nine-ten.webp"], ["قلعه تاریک نهایی", "./assets/redesign/regions-two-ten/regions-eight-nine-ten.webp"]];
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1045;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+function setBg(src){var v=document.querySelector('.explore-viewport');if(v){v.style.backgroundImage="url('"+src+"')";v.style.backgroundSize='cover';v.style.backgroundPosition='center';}}
+var toggle=document.createElement('button');toggle.textContent='🗺 سفر منطقه‌ها';
+toggle.style.cssText='position:fixed;right:10px;top:268px;z-index:1044;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:318px;z-index:1044;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';panel.appendChild(b);return b;}
+function state(){return 'منطقه '+(prog.travelRegion||0)+' · محدوده '+(prog.travelZone||1)+' · سطح '+(prog.level||1)+' · طلا '+(prog.gold||0)+' · جان '+(prog.hp==null?243:prog.hp);}
+REGIONS.forEach(function(r,i){
+  var region=i+1;
+  btn('🗺 منطقه '+region+': '+r[0]+' (سطح '+((region-1)*10+1)+' تا '+(region*10)+')').onclick=function(){
+    var lvl=prog.level||1;
+    if(lvl<(region-1)*10+1){show('🔒 منطقه '+region+' از سطح '+((region-1)*10+1)+' باز می‌شود. سطح تو '+lvl+' است.');return;}
+    prog.travelRegion=region;prog.travelZone=1;setBg(r[1]);save();
+    show('🗺 وارد منطقه '+region+' شدی: <b>'+r[0]+'</b><br>محدوده ۱ از ۶ · برای نبرد دکمه محدوده‌ها را بزن<br>'+state());
+  };
+});
+for(var z=1;z<=6;z++){(function(zone){
+  btn(zone===6?'👑 باس نهایی محدوده ۶':zone===5?'⚔ مینی‌باس محدوده ۵':'⚔ نبرد محدوده '+zone).onclick=function(){
+    var region=prog.travelRegion||0;
+    if(!region){show('🗺 اول یک منطقه انتخاب کن.');return;}
+    prog.travelZone=zone;
+    var base=(region-1)*10, elvl=zone<=4?base+zone*2:base+zone+4;
+    var kind=zone===6?'boss':zone===5?'mini':'normal';
+    var mult=kind==='boss'?6:kind==='mini'?3:1;
+    var ehp=Math.round((120+elvl*45)*mult), eatk=Math.round((8+elvl*2.2)*(kind==='boss'?1.8:kind==='mini'?1.4:1));
+    var atk=20+(prog.level||1)*3+(prog.power||0)+(prog.weaponLevel||0)*5;
+    var turns=Math.max(1,Math.ceil(ehp/atk)), dmg=Math.max(0,(turns-1)*Math.max(1,eatk-((prog.defense||0)+5)));
+    prog.hp=(prog.hp==null?243:prog.hp)-dmg;
+    var name=kind==='boss'?'باس نهایی '+REGIONS[region-1][0]:kind==='mini'?'مینی‌باس محدوده ۵':'هیولای محدوده '+zone;
+    if(prog.hp<=0){prog.hp=60;prog.xp=Math.max(0,(prog.xp||0)-Math.round(((prog.level||1)*200)*.03));prog.gold=Math.max(0,(prog.gold||0)-Math.round((prog.gold||0)*.01));save();
+      show('💀 <b>'+name+'</b> (سطح '+elvl+' · جان '+ehp+') تو را شکست داد.<br>جریمه مرگ: ۳٪ تجربه و ۱٪ طلا، بدون افت سطح. در شهر خاکستر بیدار شدی.');setBg('./assets/redesign/live/live-ash-city.webp');prog.travelRegion=0;save();return;}
+    var xp=Math.round(elvl*14*mult), gold=Math.round(elvl*9*mult);
+    prog.xp=(prog.xp||0)+xp;prog.gold=(prog.gold||0)+gold;prog.wins=(prog.wins||0)+1;
+    if(kind!=='normal')prog.bossKills=(prog.bossKills||0)+1;
+    prog.materials=(prog.materials||0)+(kind==='boss'?3:kind==='mini'?2:1);
+    var lvlUp='';
+    while(prog.xp>=(prog.level||1)*200 && (prog.level||1)<100){prog.xp-=(prog.level||1)*200;prog.level=(prog.level||1)+1;prog.hp=243;lvlUp='<br>🎉 سطحت شد '+prog.level;}
+    save();
+    show('⚔ <b>'+name+'</b> سطح '+elvl+' · جان '+ehp+'<br>در '+turns+' نوبت پیروز شدی · آسیب خوردی '+dmg+'<br>+'+xp+' تجربه · +'+gold+' طلا · مواد +'+(kind==='boss'?3:kind==='mini'?2:1)+lvlUp+'<br>'+state());
+  };
+})(z);}
+btn('🏰 برگشت به شهر خاکستر').onclick=function(){prog.travelRegion=0;setBg('./assets/redesign/live/live-ash-city.webp');save();show('🏰 به شهر خاکستر برگشتی.<br>'+state());};
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';show('🗺 سفر منطقه‌ها<br>'+state());};
+window.ETRANOM_V2891={state:state,region:function(){return prog.travelRegion||0;}};
+})();
+;
+
+/* --- overlay script 31/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1046;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+function atk(){return 20+(prog.level||1)*3+(prog.power||0)+(prog.weaponLevel||0)*5;}
+function fight(name,ehp,eatk,xp,gold){
+  var turns=Math.max(1,Math.ceil(ehp/atk())),dmg=Math.max(0,(turns-1)*Math.max(1,eatk-((prog.defense||0)+5)));
+  prog.hp=(prog.hp==null?243:prog.hp)-dmg;
+  if(prog.hp<=0){prog.hp=60;save();show('💀 در <b>'+name+'</b> شکست خوردی و به شهر خاکستر برگشتی.');return false;}
+  prog.xp=(prog.xp||0)+xp;prog.gold=(prog.gold||0)+gold;prog.wins=(prog.wins||0)+1;
+  var up='';while(prog.xp>=(prog.level||1)*200&&(prog.level||1)<100){prog.xp-=(prog.level||1)*200;prog.level=(prog.level||1)+1;prog.hp=243;up='<br>🎉 سطح '+prog.level;}
+  save();show('⚔ <b>'+name+'</b> · جان دشمن '+ehp+' · '+turns+' نوبت · آسیب '+dmg+'<br>+'+xp+' تجربه · +'+gold+' طلا'+up+'<br>جان تو: '+prog.hp);
+  return true;
+}
+var toggle=document.createElement('button');toggle.textContent='🏰 سیاه‌چال و برج';
+toggle.style.cssText='position:fixed;right:10px;top:318px;z-index:1044;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;top:368px;z-index:1044;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:50vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);return b;}
+btn('🕳 موج بعدی سیاه‌چال خارزار (۶ موج)',function(){
+  var w=(prog.dungeonWave||0)+1;if(w>6){prog.dungeonWave=0;prog.materials=(prog.materials||0)+5;save();show('🏆 سیاه‌چال خارزار کامل شد! +۵ مواد. از موج ۱ دوباره شروع می‌شود.');return;}
+  if(fight('موج '+w+' سیاه‌چال خارزار',300+w*220,10+w*4,w*40,w*30)){prog.dungeonWave=w;save();}
+});
+btn('🗼 طبقه بعدی برج باستانی (۲۰ طبقه، کلید لازم)',function(){
+  if(!(prog.towerKeys>0)&&!(prog.towerFloor>0)){show('🗝 کلید برج نداری؛ از باس منطقه ۱ با شانس ۱۲٪ می‌افتد.');return;}
+  var f=(prog.towerFloor||0)+1;if(f>20){prog.towerFloor=0;prog.gold=(prog.gold||0)+500;save();show('🏆 برج باستانی کامل شد! +۵۰۰ طلا.');return;}
+  var boss=f%4===0;
+  if(fight((boss?'👑 باس طبقه ':'طبقه ')+f+' برج باستانی',Math.round((400+f*260)*(boss?2.2:1)),12+f*2,f*(boss?90:35),f*(boss?70:25))){
+    prog.towerFloor=f;if(boss){prog.materials=(prog.materials||0)+2;}save();
+  }
+});
+btn('🏺 مرحله بعدی کاوش ویرانه (۵ مرحله، بدون نبرد)',function(){
+  var s=(prog.ruinsStage2||0)+1;
+  if(s>5){prog.ruinsStage2=0;prog.gold=(prog.gold||0)+200;save();show('💎 گنج مهرشده ویرانه باز شد! +۲۰۰ طلا.');return;}
+  prog.ruinsStage2=s;prog.materials=(prog.materials||0)+2;if(Math.random()<.35)prog.materials+=1;save();
+  show('🏺 مرحله '+s+'/۵ کاوش ویرانه‌های ریشه‌پوش<br>+۲ مواد قطعی'+(Math.random()<.35?' و مواد اضافه':'')+' · مواد کل: '+prog.materials);
+});
+btn('📊 وضعیت ماجراجویی',function(){show('🕳 موج سیاه‌چال: '+(prog.dungeonWave||0)+'/۶<br>🗼 طبقه برج: '+(prog.towerFloor||0)+'/۲۰ · کلید: '+(prog.towerKeys||0)+'<br>🏺 مرحله ویرانه: '+(prog.ruinsStage2||0)+'/۵');});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V2921={wave:function(){return prog.dungeonWave||0;},floor:function(){return prog.towerFloor||0;}};
+})();
+;
+
+/* --- overlay script 32/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1047;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #5cc87a;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🔨 ساخت و تجهیز';
+toggle.style.cssText='position:fixed;left:10px;top:318px;z-index:1044;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5cc87a;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:368px;z-index:1044;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:50vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+var RECIPES=[['تیغ خاکستر',3,40,'power',6],['زره ارغوانی',4,60,'defense',5],['حلقه ریشه',2,30,'power',3],['شنل فواره',3,50,'defense',3]];
+RECIPES.forEach(function(r){
+ btn('🔨 ساخت '+r[0]+' ('+r[1]+' مواد + '+r[2]+' طلا)',function(){
+   if((prog.materials||0)<r[1]){show('🔨 مواد کم است: '+(prog.materials||0)+'/'+r[1]+' · از نبرد منطقه‌ها مواد بگیر.');return;}
+   if((prog.gold||0)<r[2]){show('💰 طلا کم است: '+(prog.gold||0)+'/'+r[2]);return;}
+   prog.materials-=r[1];prog.gold-=r[2];prog[r[3]]=(prog[r[3]]||0)+r[4];prog.crafted=(prog.crafted||0)+1;save();
+   show('🔨 <b>'+r[0]+'</b> ساخته و تجهیز شد · '+(r[3]==='power'?'قدرت':'دفاع')+' +'+r[4]+'<br>مواد مانده: '+prog.materials+' · طلا: '+prog.gold);
+ });
+});
+btn('🎒 کوله و آمار من',function(){show('🎒 مواد: '+(prog.materials||0)+' · طلا: '+(prog.gold||0)+'<br>⚔ قدرت اضافه: '+(prog.power||0)+' · 🛡 دفاع: '+(prog.defense||0)+'<br>🏆 پیروزی: '+(prog.wins||0)+' · 👑 باس‌کشی: '+(prog.bossKills||0)+' · 🔨 ساخته‌شده: '+(prog.crafted||0));});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V2951={crafted:function(){return prog.crafted||0;}};
+})();
+;
+
+/* --- overlay script 33/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1048;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='💎 جواهر، استعداد، پست';
+toggle.style.cssText='position:fixed;left:10px;bottom:150px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;bottom:202px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+// V2981-V3010 gem socket + enchant
+btn('💎 جواهرنشانی سلاح (۱ جواهر = +۴ قدرت)',function(){
+  if((prog.gems||0)<1){show('💎 جواهر نداری؛ از باس‌ها و ایونت‌ها جواهر بگیر.');return;}
+  if((prog.sockets||0)>=5){show('💎 همه ۵ خانه جواهر پر است.');return;}
+  prog.gems--;prog.sockets=(prog.sockets||0)+1;prog.power=(prog.power||0)+4;save();
+  show('💎 جواهر نشانده شد · خانه '+(prog.sockets)+'/۵ · قدرت +۴<br>جواهر مانده: '+prog.gems);
+});
+btn('✨ افسون سلاح (مواد و طلا، هر سطح +۳ قدرت)',function(){
+  var lv=prog.enchantLevel||0;if(lv>=10){show('✨ افسون به سقف ۱۰ رسیده.');return;}
+  var cm=2+lv,cg=50+lv*40;
+  if((prog.materials||0)<cm||(prog.gold||0)<cg){show('✨ لازم: '+cm+' مواد + '+cg+' طلا<br>داری: '+(prog.materials||0)+' مواد · '+(prog.gold||0)+' طلا');return;}
+  prog.materials-=cm;prog.gold-=cg;prog.enchantLevel=lv+1;prog.power=(prog.power||0)+3;save();
+  show('✨ افسون سطح '+(lv+1)+'/۱۰ شد · قدرت +۳');
+});
+// V3011-V3040 mailbox + gift
+btn('📬 گرفتن پست روزانه',function(){
+  var today=new Date().toDateString();
+  if(prog.mailDay===today){show('📬 پست امروز را گرفته‌ای؛ فردا دوباره بیا.');return;}
+  prog.mailDay=today;prog.mailStreak=(prog.mailStreak||0)+1;
+  var g=50+prog.mailStreak*10,m=1+(prog.mailStreak%3);
+  prog.gold=(prog.gold||0)+g;prog.materials=(prog.materials||0)+m;save();
+  show('📬 پست روز '+prog.mailStreak+' رسید: +'+g+' طلا · +'+m+' مواد');
+});
+btn('🎁 فرستادن هدیه به دوست (۱۰۰ طلا)',function(){
+  if((prog.gold||0)<100){show('💰 طلا کم است: '+(prog.gold||0)+'/۱۰۰');return;}
+  prog.gold-=100;prog.friendPoints=(prog.friendPoints||0)+10;save();
+  show('🎁 هدیه فرستاده شد · امتیاز دوستی +۱۰ (کل: '+prog.friendPoints+')');
+});
+// V3041-V3070 talents + title
+function talentBtn(label,key,desc,apply){
+  btn(label,function(){
+    var spent=(prog.talentPower||0)+(prog.talentDefense||0)+(prog.talentHp||0);
+    var pts=Math.max(0,(prog.level||1)-1-spent);
+    if(pts<1){show('🌿 امتیاز استعداد نداری؛ هر سطح ۱ امتیاز می‌گیری. سطح تو: '+(prog.level||1));return;}
+    prog[key]=(prog[key]||0)+1;apply();save();
+    show('🌿 استعداد '+desc+' گرفته شد · امتیاز مانده: '+(pts-1));
+  });
+}
+talentBtn('🌿 استعداد قدرت (+۲ قدرت)','talentPower','قدرت',function(){prog.power=(prog.power||0)+2;});
+talentBtn('🌿 استعداد دفاع (+۲ دفاع)','talentDefense','دفاع',function(){prog.defense=(prog.defense||0)+2;});
+talentBtn('🌿 استعداد جان (+۱۵ جان بیشینه)','talentHp','جان',function(){prog.maxHp=(prog.maxHp||100)+15;prog.hp=(prog.hp||0)+15;});
+btn('🏅 لقب من و پاداشش',function(){
+  var w=prog.wins||0,b=prog.bossKills||0,name='تازه‌وارد',pw=0;
+  if(b>=10){name='باس‌کش خاکستر';pw=12;}else if(b>=3){name='شکارچی باس';pw=7;}
+  else if(w>=50){name='قهرمان شهر خاکستر';pw=5;}else if(w>=10){name='ماجراجوی خاکستر';pw=2;}
+  if(prog.titleName!==name){prog.power=(prog.power||0)- (prog.titlePower||0)+pw;prog.titleName=name;prog.titlePower=pw;save();}
+  show('🏅 لقب: <b>'+name+'</b> · قدرت +'+pw+'<br>پیروزی: '+w+' · باس‌کشی: '+b);
+});
+btn('📊 وضعیت جواهر و استعداد',function(){
+  var spent=(prog.talentPower||0)+(prog.talentDefense||0)+(prog.talentHp||0);
+  show('💎 خانه جواهر: '+(prog.sockets||0)+'/۵ · جواهر: '+(prog.gems||0)+'<br>✨ افسون: '+(prog.enchantLevel||0)+'/۱۰ · 🌿 استعداد خرج‌شده: '+spent+'<br>🏅 لقب: '+(prog.titleName||'تازه‌وارد')+' · 📬 پست پیاپی: '+(prog.mailStreak||0));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V2981={sockets:function(){return prog.sockets||0;},enchant:function(){return prog.enchantLevel||0;},title:function(){return prog.titleName||'تازه‌وارد';}};
+})();
+;
+
+/* --- overlay script 34/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1049;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='👑 تولد دوباره و فصل';
+toggle.style.cssText='position:fixed;right:10px;bottom:150px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;bottom:202px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+btn('👑 تولد دوباره (سطح ۵۰+، قدرت دائمی +۱۰)',function(){
+  if((prog.level||1)<50){show('👑 تولد دوباره از سطح ۵۰ باز می‌شود · سطح تو: '+(prog.level||1));return;}
+  prog.prestige=(prog.prestige||0)+1;prog.level=1;prog.xp=0;prog.power=(prog.power||0)+10;save();
+  show('👑 تولد دوباره '+prog.prestige+' انجام شد · قدرت دائمی +۱۰ · از سطح ۱ شروع می‌کنی');
+});
+btn('🏆 رتبه فصلی من',function(){
+  var p=prog.seasonPoints||0,rank=p>=1000?'الماس خاکستر':p>=500?'طلایی':p>=200?'نقره‌ای':p>=50?'برنزی':'بدون رتبه';
+  show('🏆 امتیاز فصل: '+p+' · رتبه: <b>'+rank+'</b><br>از نبرد و باس و سیاه‌چال گروهی امتیاز بگیر');
+});
+btn('👥 سیاه‌چال گروهی (موج بعدی)',function(){
+  var members=Math.min(5,1+(prog.partySize||0));
+  var w=(prog.partyWave||0)+1;if(w>6){prog.partyWave=0;prog.seasonPoints=(prog.seasonPoints||0)+100;save();show('🏆 سیاه‌چال گروهی کامل شد! +۱۰۰ امتیاز فصل');return;}
+  var need=200+w*180+(prog.level||1)*10,have=100+(prog.power||0)*3+(prog.level||1)*12+members*40;
+  if(have<need){show('👥 موج '+w+' سخت است · قدرت گروه: '+have+'/'+need+'<br>قوی‌تر شو یا هم‌گروهی بیشتر بیاور');return;}
+  prog.partyWave=w;prog.gold=(prog.gold||0)+w*60*members;prog.xp=(prog.xp||0)+w*45*members;prog.seasonPoints=(prog.seasonPoints||0)+w*10;save();
+  show('👥 موج '+w+'/۶ سیاه‌چال گروهی با '+members+' نفر تمام شد<br>+'+(w*60*members)+' طلا · +'+(w*45*members)+' تجربه · +'+(w*10)+' امتیاز فصل');
+});
+btn('➕ دعوت هم‌گروهی (تا ۵ نفر)',function(){
+  if((prog.partySize||0)>=4){show('👥 گروه پر است: ۵/۵');return;}
+  prog.partySize=(prog.partySize||0)+1;save();
+  show('👥 هم‌گروهی اضافه شد · گروه: '+(1+prog.partySize)+'/۵ نفر');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3071={prestige:function(){return prog.prestige||0;},season:function(){return prog.seasonPoints||0;}};
+})();
+;
+
+/* --- overlay script 35/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1050;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🏰 انجمن، خانه، همراه';
+toggle.style.cssText='position:fixed;left:10px;bottom:202px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;bottom:254px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+// V3161-V3190 guild buildings
+function guildBtn(label,key,desc){
+ btn(label,function(){
+  var lv=prog[key]||0;if(lv>=10){show('🏰 '+desc+' به سقف ۱۰ رسیده.');return;}
+  var cg=200+lv*150,cm=3+lv*2;
+  if((prog.gold||0)<cg||(prog.materials||0)<cm){show('🏰 لازم: '+cg+' طلا + '+cm+' مواد<br>داری: '+(prog.gold||0)+' طلا · '+(prog.materials||0)+' مواد');return;}
+  prog.gold-=cg;prog.materials-=cm;prog[key]=lv+1;prog.power=(prog.power||0)+2;prog.guildPower=(prog.guildPower||0)+5;save();
+  show('🏰 '+desc+' سطح '+(lv+1)+'/۱۰ شد · قدرت +۲ · قدرت انجمن +۵');
+ });
+}
+guildBtn('🏰 ارتقای دژ انجمن','guildFort','دژ انجمن');
+guildBtn('⛏️ ارتقای معدن انجمن','guildMine','معدن انجمن');
+guildBtn('🛒 ارتقای بازار انجمن','guildMarket','بازار انجمن');
+btn('⛏️ برداشت معدن انجمن',function(){
+ var lv=prog.guildMine||0;if(lv<1){show('⛏️ اول معدن انجمن را بساز.');return;}
+ var today=new Date().toDateString();if(prog.guildMineDay===today){show('⛏️ معدن امروز برداشت شده؛ فردا دوباره.');return;}
+ prog.guildMineDay=today;prog.materials=(prog.materials||0)+lv*2;prog.gold=(prog.gold||0)+lv*30;save();
+ show('⛏️ از معدن انجمن: +'+(lv*2)+' مواد · +'+(lv*30)+' طلا');
+});
+// V3191-V3220 housing
+btn('🛋️ خرید مبلمان خانه (۱۵۰ طلا، آسایش +۱۰)',function(){
+ if((prog.furniture||0)>=10){show('🏠 خانه کامل مبله است: آسایش ۱۰۰');return;}
+ if((prog.gold||0)<150){show('💰 طلا کم است: '+(prog.gold||0)+'/۱۵۰');return;}
+ prog.gold-=150;prog.furniture=(prog.furniture||0)+1;save();
+ show('🛋️ مبلمان اضافه شد · آسایش خانه: '+(prog.furniture*10)+'/۱۰۰');
+});
+btn('🏠 استراحت در خانه (درمان با آسایش)',function(){
+ var comfort=(prog.furniture||0)*10,maxHp=prog.maxHp||100;
+ var heal=Math.floor(maxHp*(0.2+comfort/500));
+ prog.hp=Math.min(maxHp,(prog.hp||0)+heal);save();
+ show('🏠 استراحت کردی · درمان +'+heal+' · جان: '+prog.hp+'/'+maxHp+' · آسایش: '+comfort);
+});
+// V3221-V3250 companion + mount
+btn('🐺 آموزش همراه (۸۰ طلا، قدرت همراه +۴)',function(){
+ if((prog.gold||0)<80){show('💰 طلا کم است: '+(prog.gold||0)+'/۸۰');return;}
+ prog.gold-=80;prog.companionTraining=(prog.companionTraining||0)+1;prog.power=(prog.power||0)+1;save();
+ var cp=10+(prog.level||1)*3+prog.companionTraining*4;
+ show('🐺 همراه آموزش دید · قدرت همراه: '+cp+' · آموزش: '+prog.companionTraining);
+});
+btn('🐴 ارتقای مرکب (۲۰۰ طلا، سرعت +۶٪)',function(){
+ var lv=prog.mountLevel||0;if(lv>=5){show('🐴 مرکب به سقف ۵ رسیده · سرعت +۳۰٪');return;}
+ if((prog.gold||0)<200){show('💰 طلا کم است: '+(prog.gold||0)+'/۲۰۰');return;}
+ prog.gold-=200;prog.mountLevel=lv+1;save();
+ show('🐴 مرکب سطح '+(lv+1)+'/۵ شد · سرعت حرکت +'+((lv+1)*6)+'٪');
+});
+btn('📊 وضعیت انجمن و خانه و همراه',function(){
+ show('🏰 دژ '+(prog.guildFort||0)+' · معدن '+(prog.guildMine||0)+' · بازار '+(prog.guildMarket||0)+' · قدرت انجمن '+(prog.guildPower||0)+'<br>🏠 آسایش '+((prog.furniture||0)*10)+'/۱۰۰ · 🐺 آموزش همراه '+(prog.companionTraining||0)+' · 🐴 مرکب '+(prog.mountLevel||0)+'/۵');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3161={guildPower:function(){return prog.guildPower||0;},comfort:function(){return (prog.furniture||0)*10;},mount:function(){return prog.mountLevel||0;}};
+})();
+;
+
+/* --- overlay script 36/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1051;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🔨 حراج و حرفه‌ها';
+toggle.style.cssText='position:fixed;right:10px;bottom:202px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;bottom:254px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+// V3251-V3280 auction
+btn('🔨 حراج ۵ مواد (قیمت ۳۰۰، کارمزد ۵٪)',function(){
+ if((prog.materials||0)<5){show('🔨 مواد کم است: '+(prog.materials||0)+'/۵');return;}
+ prog.materials-=5;prog.gold=(prog.gold||0)+285;prog.auctionSales=(prog.auctionSales||0)+1;save();
+ show('🔨 حراج فروخته شد · +۲۸۵ طلا (۱۵ کارمزد) · فروش‌های حراج: '+prog.auctionSales);
+});
+btn('🛍️ خرید از حراج (۲۵۰ طلا = ۴ مواد + ۱ جواهر)',function(){
+ if((prog.gold||0)<250){show('💰 طلا کم است: '+(prog.gold||0)+'/۲۵۰');return;}
+ prog.gold-=250;prog.materials=(prog.materials||0)+4;prog.gems=(prog.gems||0)+1;save();
+ show('🛍️ خرید حراج انجام شد · +۴ مواد · +۱ جواهر');
+});
+// V3281-V3310 professions
+btn('🎣 ماهیگیری (حرفه)',function(){
+ prog.fishingXp=(prog.fishingXp||0)+10;
+ var lv=Math.floor(prog.fishingXp/50);prog.fishingLevel=lv;
+ var g=20+lv*8,m=1+Math.floor(lv/3);
+ prog.gold=(prog.gold||0)+g;prog.materials=(prog.materials||0)+m;save();
+ show('🎣 ماهی گرفتی · +'+g+' طلا · +'+m+' مواد<br>سطح ماهیگیری: '+lv+' · تجربه حرفه: '+prog.fishingXp);
+});
+btn('🍳 آشپزی و خوردن غذا (۲ مواد، درمان)',function(){
+ if((prog.materials||0)<2){show('🍳 مواد کم است: '+(prog.materials||0)+'/۲');return;}
+ prog.materials-=2;prog.cookingXp=(prog.cookingXp||0)+10;
+ var lv=Math.floor(prog.cookingXp/50);prog.cookingLevel=lv;
+ var maxHp=prog.maxHp||100,heal=Math.floor(maxHp*(0.25+Math.min(10,lv)*0.02));
+ prog.hp=Math.min(maxHp,(prog.hp||0)+heal);save();
+ show('🍳 غذا آماده و خورده شد · درمان +'+heal+' · جان: '+prog.hp+'/'+maxHp+'<br>سطح آشپزی: '+lv);
+});
+// V3311-V3340 daily chain
+btn('📜 ماموریت روزانه زنجیره‌ای',function(){
+ var today=new Date().toDateString();
+ if(prog.dailyChainDay===today){show('📜 ماموریت امروز انجام شده · زنجیره: '+(prog.dailyChainStreak||0)+' روز');return;}
+ prog.dailyChainDay=today;prog.dailyChainStreak=(prog.dailyChainStreak||0)+1;
+ var g=60+prog.dailyChainStreak*15,x=30+prog.dailyChainStreak*10;
+ prog.gold=(prog.gold||0)+g;prog.xp=(prog.xp||0)+x;save();
+ show('📜 ماموریت روز '+prog.dailyChainStreak+' تمام شد · +'+g+' طلا · +'+x+' تجربه');
+});
+btn('📊 وضعیت حراج و حرفه‌ها',function(){
+ show('🔨 فروش حراج: '+(prog.auctionSales||0)+'<br>🎣 ماهیگیری سطح '+(prog.fishingLevel||0)+' · 🍳 آشپزی سطح '+(prog.cookingLevel||0)+'<br>📜 زنجیره روزانه: '+(prog.dailyChainStreak||0)+' روز');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3251={auctionSales:function(){return prog.auctionSales||0;},fishing:function(){return prog.fishingLevel||0;},daily:function(){return prog.dailyChainStreak||0;}};
+})();
+;
+
+/* --- overlay script 37/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1052;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🏟️ آرنا و باس جهانی';
+toggle.style.cssText='position:fixed;left:10px;bottom:254px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;bottom:306px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+btn('🏟️ نبرد آرنا PvP',function(){
+ var rating=prog.arenaRating||0,opp=120+rating*2,have=100+(prog.power||0)*3+(prog.level||1)*12;
+ if(have>=opp){prog.arenaRating=rating+18;prog.arenaWins=(prog.arenaWins||0)+1;prog.gold=(prog.gold||0)+120;prog.seasonPoints=(prog.seasonPoints||0)+15;save();
+  show('🏟️ آرنا را بردی · قدرت تو '+have+' / حریف '+opp+'<br>رتبه: '+prog.arenaRating+' · +۱۲۰ طلا · +۱۵ امتیاز فصل');}
+ else{prog.arenaRating=Math.max(0,rating-12);prog.arenaLosses=(prog.arenaLosses||0)+1;save();
+  show('🏟️ آرنا را باختی · قدرت تو '+have+' / حریف '+opp+'<br>رتبه: '+prog.arenaRating+' · قوی‌تر شو و برگرد');}
+});
+btn('🌍 ضربه به باس جهانی',function(){
+ var dmg=50+(prog.power||0)*2+(prog.level||1)*10;
+ prog.worldBossDamage=(prog.worldBossDamage||0)+dmg;
+ var g=Math.floor(dmg/2),s=Math.floor(dmg/20);
+ prog.gold=(prog.gold||0)+g;prog.seasonPoints=(prog.seasonPoints||0)+s;save();
+ show('🌍 به باس جهانی '+dmg+' آسیب زدی · سهم کل: '+prog.worldBossDamage+'<br>+'+g+' طلا · +'+s+' امتیاز فصل');
+});
+btn('⚔️ جنگ انجمن',function(){
+ var members=Math.min(5,1+(prog.partySize||0));
+ var score=members*100+(prog.power||0)*5+(prog.guildPower||0);
+ prog.guildWarScore=(prog.guildWarScore||0)+score;
+ var g=Math.floor(score/2);prog.gold=(prog.gold||0)+g;prog.seasonPoints=(prog.seasonPoints||0)+20;save();
+ show('⚔️ جنگ انجمن با '+members+' نفر · امتیاز این نبرد: '+score+'<br>امتیاز کل جنگ: '+prog.guildWarScore+' · +'+g+' طلا');
+});
+btn('📊 وضعیت آرنا و باس و جنگ',function(){
+ show('🏟️ رتبه آرنا: '+(prog.arenaRating||0)+' · برد '+(prog.arenaWins||0)+' · باخت '+(prog.arenaLosses||0)+'<br>🌍 آسیب باس جهانی: '+(prog.worldBossDamage||0)+' · ⚔️ امتیاز جنگ انجمن: '+(prog.guildWarScore||0));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3341={arena:function(){return prog.arenaRating||0;},worldBoss:function(){return prog.worldBossDamage||0;},guildWar:function(){return prog.guildWarScore||0;}};
+})();
+;
+
+/* --- overlay script 38/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1053;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #5cc8d7;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🏦 بانک و شهرت و گنج';
+toggle.style.cssText='position:fixed;right:10px;bottom:306px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5cc8d7;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;bottom:358px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+btn('🏦 سپرده بانک (۱۰۰ طلا)',function(){
+ if((prog.gold||0)<100){show('💰 طلا کم است: '+(prog.gold||0)+'/۱۰۰');return;}
+ prog.gold-=100;prog.bankGold=(prog.bankGold||0)+100;save();
+ show('🏦 سپرده شد · بانک: '+prog.bankGold+' طلا · همراهت: '+prog.gold);
+});
+btn('🏦 برداشت از بانک (۱۰۰ طلا)',function(){
+ if((prog.bankGold||0)<100){show('🏦 موجودی بانک کم است: '+(prog.bankGold||0)+'/۱۰۰');return;}
+ prog.bankGold-=100;prog.gold=(prog.gold||0)+100;save();
+ show('🏦 برداشت شد · بانک: '+prog.bankGold+' · همراهت: '+prog.gold);
+});
+btn('💹 سود روزانه بانک (۲٪)',function(){
+ var today=new Date().toDateString();
+ if(prog.bankInterestDay===today){show('💹 سود امروز گرفته شده · بانک: '+(prog.bankGold||0));return;}
+ var interest=Math.floor((prog.bankGold||0)*0.02);
+ prog.bankInterestDay=today;prog.bankGold=(prog.bankGold||0)+interest;save();
+ show('💹 سود امروز: +'+interest+' طلا · بانک: '+prog.bankGold);
+});
+btn('🤝 کمک به شهر خاکستر (۱۰۰ طلا = شهرت)',function(){
+ if((prog.gold||0)<100){show('💰 طلا کم است: '+(prog.gold||0)+'/۱۰۰');return;}
+ prog.gold-=100;prog.factionRep=(prog.factionRep||0)+10;save();
+ var rank=prog.factionRep>=500?'قهرمان خاکستر':prog.factionRep>=250?'دوست شهر':prog.factionRep>=100?'شناخته‌شده':prog.factionRep>=30?'تازه‌وارد مورد اعتماد':'غریبه';
+ show('🤝 شهرت تو: '+prog.factionRep+' · رتبه: '+rank);
+});
+btn('🌦️ آب‌وهوای امروز جهان',function(){
+ var names=['آفتابی','باران خاکستر','مه ارغوانی','طوفان ویرانه'];
+ var day=Math.floor(Date.now()/86400000)%4;
+ prog.weather=names[day];save();
+ show('🌦️ هوای امروز: '+names[day]+'<br>باران خاکستر و طوفان پاداش گنج و نبرد را بیشتر می‌کنند.');
+});
+btn('🧭 گنج‌یابی با قطب‌نما',function(){
+ var roll=Math.random();
+ var tier=roll>0.92?'افسانه‌ای':roll>0.7?'حماسی':roll>0.4?'کمیاب':'معمولی';
+ var gold=tier==='افسانه‌ای'?800:tier==='حماسی'?400:tier==='کمیاب'?180:70;
+ var mats=tier==='افسانه‌ای'?6:tier==='حماسی'?4:tier==='کمیاب'?2:1;
+ prog.treasureHunts=(prog.treasureHunts||0)+1;
+ if(tier==='افسانه‌ای')prog.treasureLegendary=(prog.treasureLegendary||0)+1;
+ prog.gold=(prog.gold||0)+gold;prog.materials=(prog.materials||0)+mats;save();
+ show('🧭 گنج '+tier+' پیدا شد · +'+gold+' طلا · +'+mats+' مواد<br>گنج‌یابی‌ها: '+prog.treasureHunts+' · افسانه‌ای: '+(prog.treasureLegendary||0));
+});
+btn('📊 وضعیت بانک و شهرت و گنج',function(){
+ show('🏦 بانک: '+(prog.bankGold||0)+' طلا · 🤝 شهرت: '+(prog.factionRep||0)+'<br>🧭 گنج‌یابی: '+(prog.treasureHunts||0)+' · 🌦️ هوا: '+(prog.weather||'نامشخص'));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3431={bank:function(){return prog.bankGold||0;},rep:function(){return prog.factionRep||0;},treasure:function(){return prog.treasureHunts||0;}};
+})();
+;
+
+/* --- overlay script 39/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1054;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🎯 شکار و مسابقه و قرارداد';
+toggle.style.cssText='position:fixed;left:10px;bottom:358px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #c9a45c;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;bottom:410px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+function power(){return 100+(prog.power||0)*3+(prog.level||1)*12;}
+function bounty(name,need,gold,xp){return function(){
+ if(power()<need){show('🎯 قدرت تو '+power()+' است؛ برای '+name+' حداقل '+need+' لازم است.');return;}
+ prog.bountiesDone=(prog.bountiesDone||0)+1;prog.gold=(prog.gold||0)+gold;prog.xp=(prog.xp||0)+xp;save();
+ show('🎯 '+name+' شکار شد · +'+gold+' طلا · +'+xp+' تجربه<br>شکارهای جایزه‌دار: '+prog.bountiesDone);
+};}
+btn('🎯 شکار گرگ وحشی (قدرت ۹۰)',bounty('گرگ وحشی بیشه خارزار',90,150,60));
+btn('🎯 شکار مرد مرده (قدرت ۱۶۰)',bounty('مرد مرده رود ورداش',160,260,110));
+btn('🎯 شکار جادوگر مرده (قدرت ۲۶۰)',bounty('جادوگر مرده ویرانه‌ها',260,420,180));
+btn('🏇 مسابقه مرکب در اصطبل میرا',function(){
+ var speed=50+(prog.mountLevel||0)*10+(prog.level||1)*2;
+ var rival=70+Math.floor(Math.random()*60);
+ prog.races=(prog.races||0)+1;
+ if(speed>=rival){prog.raceWins=(prog.raceWins||0)+1;prog.gold=(prog.gold||0)+200;save();
+  show('🏇 مسابقه را بردی · سرعت تو '+speed+' / رقیب '+rival+'<br>+۲۰۰ طلا · بردها: '+prog.raceWins);}
+ else{save();show('🏇 مسابقه را باختی · سرعت تو '+speed+' / رقیب '+rival+'<br>مرکبت را قوی‌تر کن و برگرد.');}
+});
+function contract(name,mats,gold,rep){return function(){
+ if((prog.materials||0)<mats){show('📋 مواد کم است: '+(prog.materials||0)+'/'+mats);return;}
+ prog.materials-=mats;prog.gold=(prog.gold||0)+gold;prog.factionRep=(prog.factionRep||0)+rep;
+ prog.contractsDone=(prog.contractsDone||0)+1;save();
+ show('📋 '+name+' تمام شد · +'+gold+' طلا · +'+rep+' شهرت<br>قراردادها: '+prog.contractsDone);
+};}
+btn('📋 قرارداد برام (۳ مواد)',contract('تحویل مواد به آهنگری برام',3,120,5));
+btn('📋 قرارداد لیورا (۵ مواد)',contract('تحویل مواد به کیمیاگری لیورا',5,220,8));
+btn('📋 قرارداد تورن (۸ مواد)',contract('تحویل مواد به انجمن تورن',8,380,12));
+btn('📊 وضعیت شکار و مسابقه و قرارداد',function(){
+ show('🎯 شکار: '+(prog.bountiesDone||0)+' · 🏇 مسابقه: '+(prog.races||0)+' (برد '+(prog.raceWins||0)+')<br>📋 قرارداد: '+(prog.contractsDone||0)+' · قدرت تو: '+power());
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3521={bounties:function(){return prog.bountiesDone||0;},races:function(){return prog.races||0;},contracts:function(){return prog.contractsDone||0;}};
+})();
+;
+
+/* --- overlay script 40/133 --- */
+/* V3612 clean menu hub + V3613 world travel + V3614 quest tracker HUD */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1060;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6000);}
+/* V3612: collect scattered left toggle buttons into one clean hub */
+var hub=document.createElement('button');hub.textContent='☰ منوی بازی';
+hub.style.cssText='position:fixed;left:10px;top:70px;z-index:1055;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid #c9a45c;background:rgba(24,18,38,.96);color:#ffe9a8;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(hub);
+var hubPanel=document.createElement('div');
+hubPanel.style.cssText='position:fixed;left:10px;top:124px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:78vw';
+document.body.appendChild(hubPanel);
+setTimeout(function(){
+ var scattered=[].slice.call(document.querySelectorAll('button')).filter(function(b){
+   return b!==hub&&b.style.position==='fixed'&&b.style.left==='10px'&&b.textContent.trim().length>1;});
+ scattered.forEach(function(b){
+   var item=document.createElement('button');item.textContent=b.textContent;
+   item.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+   item.onclick=function(){hubPanel.style.display='none';b.click();};
+   hubPanel.appendChild(item);b.style.display='none';});
+ window.ETRANOM_V3612={hubItems:function(){return hubPanel.children.length;}};
+},800);
+hub.onclick=function(){hubPanel.style.display=hubPanel.style.display==='none'?'flex':'none';};
+/* V3613: world travel, 10 regions, level gate, cap 100 */
+var regions=[['جنگل سوخته',1],['کوهستان برفی',11],['بیابان شن‌خفته',21],['باتلاق تاریک',31],['سرزمین نفرین‌شده',41],['سرزمین باستانی',51],['جنگل ژرف',61],['آتشفشان',71],['سرزمین یخی',81],['قلعه تاریک نهایی',91]];
+var travelBtn=document.createElement('button');travelBtn.textContent='🗺 سفر به منطقه‌ها';
+travelBtn.style.cssText='position:fixed;left:10px;top:124px;z-index:1054;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8d7048;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(travelBtn);
+var travelPanel=document.createElement('div');
+travelPanel.style.cssText='position:fixed;left:10px;top:176px;z-index:1054;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:58vh;overflow:auto';
+document.body.appendChild(travelPanel);
+regions.forEach(function(r,i){
+ var b=document.createElement('button');
+ b.textContent=(i+1)+'. '+r[0]+' · سطح '+r[1]+' تا '+(r[1]+9);
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=function(){
+   if((prog.level||1)<r[1]){show('🔒 '+r[0]+' از سطح '+r[1]+' باز می‌شود؛ سطح تو '+(prog.level||1)+' است.');return;}
+   prog.region=i+1;prog.regionName=r[0];save();travelPanel.style.display='none';
+   show('🗺 به <b>'+r[0]+'</b> سفر کردی · محدوده سطح '+r[1]+' تا '+(r[1]+9)+'<br>۶ محدوده · ۵ هیولا و مینی‌باس در هر محدوده');};
+ travelPanel.appendChild(b);});
+travelBtn.onclick=function(){travelPanel.style.display=travelPanel.style.display==='none'?'flex':'none';};
+/* V3614: quest tracker HUD, always visible objective */
+var hud=document.createElement('div');
+hud.style.cssText='position:fixed;right:10px;top:170px;z-index:1053;max-width:62vw;background:rgba(18,12,32,.9);border:1px solid #8d7048;border-radius:12px;color:#ffe9a8;padding:8px 12px;font-family:Tahoma,sans-serif;font-size:13px;line-height:1.8;text-align:right';
+document.body.appendChild(hud);
+function objective(){
+ if((prog.wins||0)<3)return '🎯 هدف: ۳ نبرد در جنگل سوخته ('+(prog.wins||0)+'/۳)';
+ if((prog.bountiesDone||0)<1)return '🎯 هدف: یک شکار جایزه‌دار انجام بده';
+ if((prog.contractsDone||0)<1)return '🎯 هدف: یک قرارداد NPC تمام کن';
+ if((prog.level||1)<11)return '🎯 هدف: به سطح ۱۱ برس تا کوهستان برفی باز شود';
+ return '🎯 هدف: به منطقه بعدی سفر کن و باسش را بزن';}
+function drawHud(){hud.innerHTML='📍 '+(prog.regionName||'شهر خاکستر')+'<br>'+objective();}
+drawHud();setInterval(drawHud,2000);
+window.ETRANOM_V3613={region:function(){return prog.region||1;},objective:objective};
+})();
+;
+
+/* --- overlay script 41/133 --- */
+/* V3615 zone explore+battle rewards | V3616 materials/craft/sell | V3617 companion+save backup */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.materials=prog.materials||{};prog.zone=prog.zone||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:210px;transform:translateX(-50%);z-index:1061;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},7000);}
+function zoneLevel(r,z){var b=(r-1)*10+1;return z<=4?b+(z-1)*2:b+7+z-4;}
+var btn=document.createElement('button');btn.textContent='🌲 گشت‌وگذار محدوده‌ها';
+btn.style.cssText='position:fixed;left:10px;top:178px;z-index:1054;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8d7048;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(btn);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:230px;z-index:1054;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto;max-width:82vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);return b;}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}if(prog.level>=100)prog.xp=Math.min(prog.xp,99);}
+function fight(zone,slot){
+ var r=prog.region||1,lv=zoneLevel(r,zone),boss=zone===6,mini=slot===5;
+ var m={name:boss?'👑 باس منطقه '+r:mini?'⭐ مینی‌باس محدوده '+zone:'هیولای محدوده '+zone,level:lv,
+  hp:Math.round((60+lv*14)*(boss?3:mini?2:1)),atk:Math.round((8+lv*2)*(boss?1.4:mini?1.25:1))};
+ var php=120+prog.level*15,log=[],turns=0;
+ while(m.hp>0&&php>0&&turns<60){turns++;
+  var crit=Math.random()<0.18;
+  var dmg=Math.round((24+prog.level*4+(prog.power||0)+(prog.companionPower||0))*(0.85+Math.random()*0.4)*(crit?1.7:1));
+  m.hp-=dmg;log.push('⚔ '+(crit?'بحرانی! ':'')+dmg+' آسیب به '+m.name);
+  if(m.hp>0){var taken=Math.max(1,Math.round(m.atk*(0.8+Math.random()*0.4)-prog.level));php-=taken;log.push('🩸 '+taken+' آسیب گرفتی');}}
+ prog.zone=zone;
+ if(m.hp<=0){var xp=20+lv*4+(boss?120:mini?50:0),gold=12+lv*2+(boss?150:mini?60:0);
+  var mat=boss?'قلب باس':mini?'چرم کمیاب':'خاکستر خام',cnt=boss?3:mini?2:1;
+  prog.xp+=xp;prog.gold+=gold;prog.wins=(prog.wins||0)+1;
+  prog.materials[mat]=(prog.materials[mat]||0)+cnt;levelUp();save();
+  show('🏆 <b>'+m.name+'</b> (سطح '+lv+') شکست خورد در '+turns+' دور<br>+'+xp+' XP · +'+gold+' طلا · +'+cnt+' '+mat+'<br>سطح تو: '+prog.level+' · جون باقی‌مانده: '+Math.max(0,php));}
+ else{var lost=Math.floor(prog.gold*0.01);prog.gold-=lost;save();
+  show('💀 از <b>'+m.name+'</b> شکست خوردی؛ '+lost+' طلا از دست رفت (بدون افت سطح).<br>قوی‌تر شو: ساخت‌وساز، همراه، معجون.');}
+}
+for(var z=1;z<=6;z++)(function(z){
+ item('محدوده '+z+' · سطح '+zoneLevel(prog.region||1,z)+(z===6?' · 👑 باس':' · ۵ هیولا + مینی‌باس'),function(){
+  panel.innerHTML='';
+  for(var s=0;s<5;s++)(function(s){item('⚔ هیولای '+(s+1)+' محدوده '+z,function(){fight(z,s);});})(s);
+  if(z<6)item('⭐ مینی‌باس محدوده '+z,function(){fight(z,5);});
+  item('↩ برگشت به محدوده‌ها',function(){location.reload();});
+ });
+})(z);
+item('🎒 مواد و ساخت‌وساز',function(){
+ var mats=Object.keys(prog.materials).map(function(k){return k+': '+prog.materials[k];}).join(' · ')||'خالی';
+ show('🎒 <b>مواد تو</b><br>'+mats+'<br>قدرت ساخت‌وساز: '+(prog.power||0));});
+var recipes=[['معجون خاکستر',{'خاکستر خام':3},0],['زره چرم کمیاب',{'چرم کمیاب':2,'خاکستر خام':2},6],['تیغ قلب باس',{'قلب باس':1,'چرم کمیاب':2},14]];
+recipes.forEach(function(rc){item('🔨 ساخت: '+rc[0],function(){
+ var ok=Object.keys(rc[1]).every(function(k){return (prog.materials[k]||0)>=rc[1][k];});
+ if(!ok){show('🔨 مواد کافی برای <b>'+rc[0]+'</b> نداری؛ از محدوده‌ها مواد بگیر.');return;}
+ Object.keys(rc[1]).forEach(function(k){prog.materials[k]-=rc[1][k];});
+ if(rc[2])prog.power=(prog.power||0)+rc[2];else prog.potions=(prog.potions||0)+1;save();
+ show('🔨 <b>'+rc[0]+'</b> ساخته شد'+(rc[2]?' · قدرت +'+rc[2]+' (مجموع '+(prog.power||0)+')':' · معجون‌ها: '+prog.potions));});});
+item('💰 فروش همه مواد (نصف قیمت)',function(){
+ var prices={'خاکستر خام':4,'چرم کمیاب':15,'قلب باس':80},total=0;
+ Object.keys(prog.materials).forEach(function(k){total+=Math.floor((prices[k]||2)/2)*(prog.materials[k]||0);prog.materials[k]=0;});
+ prog.gold+=total;save();show('💰 مواد فروخته شد: +'+total+' طلا · موجودی: '+prog.gold);});
+item('🐺 همراه جنگی (۲۰۰ طلا)',function(){
+ if(prog.companionPower){show('🐺 همراهت فعال است · قدرت همراه: '+prog.companionPower);return;}
+ if(prog.gold<200){show('🐺 همراه ۲۰۰ طلا می‌خواهد؛ موجودی: '+prog.gold);return;}
+ prog.gold-=200;prog.companionPower=8;prog.companion='گرگ خاکستر';save();
+ show('🐺 <b>گرگ خاکستر</b> همراهت شد؛ در هر نبرد +۸ قدرت.');});
+item('💾 کد پشتیبان ذخیره',function(){
+ var code=btoa(unescape(encodeURIComponent(JSON.stringify(prog))));
+ show('💾 کد پشتیبان (کپی کن):<br><span style="word-break:break-all;font-size:11px">'+code+'</span>');});
+btn.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3615={zoneLevel:zoneLevel,materials:function(){return prog.materials;}};
+})();
+;
+
+/* --- overlay script 42/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+if(typeof prog.materials!=='object'||!prog.materials)prog.materials={};
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:1060;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏰 سیاه‌چال و برج و صندوق';
+toggle.style.cssText='position:fixed;left:10px;bottom:160px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;bottom:212px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+function battle(enemy){var php=120+prog.level*15,turns=0,last=0;
+ while(enemy.hp>0&&php>0&&turns<80){turns++;
+  var crit=Math.random()<0.18;
+  last=Math.round((24+prog.level*4+(prog.power||0)+(prog.companionPower||0))*(0.85+Math.random()*0.4)*(crit?1.7:1));
+  enemy.hp-=last;
+  if(enemy.hp>0)php-=Math.max(1,Math.round(enemy.atk*(0.8+Math.random()*0.4)-prog.level));}
+ return{win:enemy.hp<=0,php:Math.max(0,php),turns:turns,last:last};}
+function reward(xp,gold,mat,cnt){prog.xp+=xp;prog.gold+=gold;if(mat)prog.materials[mat]=(prog.materials[mat]||0)+cnt;levelUp();save();}
+// V3618 dungeon 6 waves
+item('🏰 سیاه‌چال منطقه (۶ موج پشت سر هم)',function(){
+ var wave=prog.dungeonWave||1;if(wave>6)wave=1;
+ var lv=(prog.region-1)*10+Math.min(10,wave*2);
+ var e={name:wave===6?'👑 باس سیاه‌چال':'موج '+wave+' سیاه‌چال',level:lv,
+  hp:Math.round((70+lv*16)*(wave===6?2.6:1+wave*0.12)),atk:Math.round((9+lv*2)*(wave===6?1.35:1))};
+ var r=battle(e);
+ if(r.win){var done=wave===6;prog.dungeonWave=done?1:wave+1;
+  if(done){prog.dungeonClears=(prog.dungeonClears||0)+1;prog.towerKeys=(prog.towerKeys||0)+1;}
+  reward(30+lv*5+(done?200:0),25+lv*3+(done?300:0),done?'قلب باس':'خاکستر خام',done?1:2);
+  show('🏆 <b>'+e.name+'</b> شکست خورد در '+r.turns+' دور · جون باقی‌مانده '+r.php+(done?'<br>🎉 سیاه‌چال کامل شد! +۱ کلید برج · کلیدها: '+prog.towerKeys:'<br>موج بعدی: '+prog.dungeonWave+'/۶'));}
+ else{prog.dungeonWave=1;save();show('💀 در موج '+wave+' شکست خوردی؛ سیاه‌چال از موج ۱ شروع می‌شود. قوی‌تر شو و برگرد.');}
+});
+// V3619 tower 20 floors + key
+item('🗼 برج باستانی (۲۰ طبقه، کلید لازم)',function(){
+ if(!(prog.towerKeys>0)){show('🗼 کلید برج نداری؛ باس سیاه‌چال یا باس منطقه کلید می‌دهد.');return;}
+ var floor=(prog.towerFloor||0)+1;if(floor>20)floor=1;
+ var boss=[4,8,12,16,20].indexOf(floor)>=0;
+ var lv=Math.min(100,(prog.region-1)*10+Math.ceil(floor/2));
+ var e={name:(boss?'👑 باس طبقه ':'نگهبان طبقه ')+floor,level:lv,
+  hp:Math.round((80+lv*17)*(boss?2.8:1)),atk:Math.round((10+lv*2)*(boss?1.4:1))};
+ var r=battle(e);
+ if(r.win){prog.towerKeys--;prog.towerFloor=floor===20?0:floor;
+  reward(40+lv*5+(boss?250:0),35+lv*4+(boss?400:0),boss?'قلب باس':'چرم کمیاب',boss?2:1);
+  show('🗼 <b>'+e.name+'</b> شکست خورد · جون باقی‌مانده '+r.php+'<br>'+(floor===20?'🎉 برج کامل شد!':boss?'✅ چک‌پوینت طبقه '+floor:'طبقه بعدی: '+(floor+1)+'/۲۰')+' · کلید باقی‌مانده: '+prog.towerKeys);}
+ else{prog.towerKeys--;save();show('💀 در طبقه '+floor+' شکست خوردی و کلید مصرف شد.');}
+});
+// V3620 chests
+[['معمولی',0,20,60,'خاکستر خام',2],['کمیاب',100,80,160,'چرم کمیاب',2],['حماسی',300,200,400,'چرم کمیاب',4],['افسانه‌ای',800,500,900,'قلب باس',1],['اسطوره‌ای',2000,1200,2000,'قلب باس',3]].forEach(function(c){
+ item('🎁 صندوق '+c[0]+(c[1]?' ('+c[1]+' طلا)':' (رایگان روزانه)'),function(){
+  if(c[1]===0){var today=new Date().toDateString();
+   if(prog.freeChestDay===today){show('🎁 صندوق رایگان امروز باز شده؛ فردا برگرد.');return;}
+   prog.freeChestDay=today;}
+  else if(prog.gold<c[1]){show('🎁 طلا کم است: '+prog.gold+'/'+c[1]);return;}
+  else prog.gold-=c[1];
+  var gold=Math.round(c[2]+Math.random()*(c[3]-c[2]));
+  prog.chestsOpened=(prog.chestsOpened||0)+1;reward(0,gold,c[4],c[5]);
+  show('🎁 صندوق <b>'+c[0]+'</b> باز شد<br>+'+gold+' طلا · +'+c[5]+' '+c[4]+'<br>صندوق‌های بازشده: '+prog.chestsOpened);
+ });});
+// V3621 hidden place + hidden class quest
+item('🕯️ مکان مخفی منطقه و سوگند خاکستر',function(){
+ if(prog.ashWarden){show('🕯️ کلاس مخفی <b>نگهبان خاکستر</b> فعال است · قدرت مخفی +۱۰');return;}
+ if((prog.dungeonClears||0)<1){show('🕯️ اول سیاه‌چال منطقه را کامل کن تا مکان مخفی باز شود.');return;}
+ prog.ashWarden=true;prog.power=(prog.power||0)+10;save();
+ show('🕯️ مکان مخفی پیدا شد و ماموریت «سوگند خاکستر» کامل شد<br>🔥 کلاس مخفی <b>نگهبان خاکستر</b> باز شد · قدرت +۱۰');
+});
+// V3622 daily missions
+item('📅 ماموریت‌های روزانه',function(){
+ var today=new Date().toDateString();
+ if(prog.dailyMissionDay===today){show('📅 ماموریت‌های امروز انجام شده‌اند؛ فردا برگرد.');return;}
+ prog.dailyMissionDay=today;prog.dailyMissions=(prog.dailyMissions||0)+3;
+ reward(90,150,'خاکستر خام',3);
+ show('📅 ۳ ماموریت روزانه کامل شد<br>+۹۰ XP · +۱۵۰ طلا · +۳ خاکستر خام<br>مجموع ماموریت روزانه: '+prog.dailyMissions);
+});
+// V3623 market listing
+item('🛒 گذاشتن مواد در بازار بازیکن (کارمزد ۵٪)',function(){
+ var total=0;Object.keys(prog.materials).forEach(function(k){total+=prog.materials[k]||0;});
+ if(total<1){show('🛒 ماده‌ای برای فروش نداری؛ از محدوده‌ها و سیاه‌چال مواد بگیر.');return;}
+ var price=total*20,fee=Math.max(1,Math.round(price*0.05));
+ Object.keys(prog.materials).forEach(function(k){prog.materials[k]=0;});
+ prog.marketSales=(prog.marketSales||0)+1;reward(0,price-fee,null,0);
+ show('🛒 '+total+' ماده در بازار فروخته شد<br>قیمت '+price+' · کارمزد '+fee+' · دریافتی '+(price-fee)+' طلا');
+});
+// V3624 PvP arena
+item('⚔️ آرنای PvP (رتبه‌بندی)',function(){
+ prog.pvpRating=prog.pvpRating||1000;
+ var opp=prog.pvpRating+Math.round((Math.random()-0.5)*200);
+ var e={name:'حریف آرنا',level:prog.level,hp:100+prog.level*15,atk:10+prog.level*2};
+ var r=battle(e);
+ var expected=1/(1+Math.pow(10,(opp-prog.pvpRating)/400));
+ var delta=Math.round(32*((r.win?1:0)-expected));
+ prog.pvpRating=Math.max(0,prog.pvpRating+delta);
+ if(r.win){prog.pvpWins=(prog.pvpWins||0)+1;reward(50,80,null,0);}else prog.pvpLosses=(prog.pvpLosses||0)+1;
+ save();
+ show((r.win?'🏆 در آرنا بردی! +۵۰ XP · +۸۰ طلا':'💀 در آرنا باختی')+'<br>رتبه: '+prog.pvpRating+' ('+(delta>=0?'+':'')+delta+') · برد '+(prog.pvpWins||0)+' / باخت '+(prog.pvpLosses||0));
+});
+// V3625 guild contribution
+item('🏰 کمک به انجمن (۱۰۰ طلا)',function(){
+ if(prog.gold<100){show('🏰 طلا کم است: '+prog.gold+'/۱۰۰');return;}
+ prog.gold-=100;prog.guildContrib=(prog.guildContrib||0)+100;
+ prog.guildPower=(prog.guildPower||0)+5;save();
+ show('🏰 به انجمن کمک کردی · مجموع کمک: '+prog.guildContrib+' طلا<br>قدرت انجمن: '+prog.guildPower);
+});
+// V3626 leaderboard + status
+item('🏆 رتبه‌بندی و وضعیت ماجراجویی',function(){
+ show('🏆 <b>وضعیت تو</b><br>سطح '+prog.level+' · طلا '+prog.gold+' · قدرت '+(prog.power||0)+
+ '<br>🏰 سیاه‌چال کامل: '+(prog.dungeonClears||0)+' · موج فعلی: '+(prog.dungeonWave||1)+'/۶'+
+ '<br>🗼 طبقه برج: '+(prog.towerFloor||0)+'/۲۰ · کلید: '+(prog.towerKeys||0)+
+ '<br>🎁 صندوق: '+(prog.chestsOpened||0)+' · ⚔️ رتبه PvP: '+(prog.pvpRating||1000)+
+ '<br>🕯️ نگهبان خاکستر: '+(prog.ashWarden?'فعال':'قفل'));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3618={dungeonWave:function(){return prog.dungeonWave||1;},towerFloor:function(){return prog.towerFloor||0;},pvp:function(){return prog.pvpRating||1000;}};
+})();
+;
+
+/* --- overlay script 43/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+if(typeof prog.materials!=='object'||!prog.materials)prog.materials={};
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:1061;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌍 سفر و باس جهانی و دستاورد';
+toggle.style.cssText='position:fixed;right:10px;bottom:160px;z-index:1059;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;bottom:212px;z-index:1059;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:55vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+// V3627 region travel unlock by level
+for(var r=1;r<=10;r++)(function(r){
+ item('🗺️ سفر به منطقه '+r+' (سطح '+((r-1)*10+1)+'+)',function(){
+  if(prog.level<(r-1)*10+1){show('🗺️ منطقه '+r+' قفل است؛ سطح لازم: '+((r-1)*10+1)+' · سطح تو: '+prog.level);return;}
+  prog.region=r;prog.dungeonWave=1;save();
+  show('🗺️ وارد <b>منطقه '+r+'</b> شدی (سطح‌های '+((r-1)*10+1)+' تا '+(r*10)+')<br>سیاه‌چال و برج و محدوده‌ها حالا برای این منطقه‌اند.');
+ });})(r);
+// V3628 world boss contribution
+item('🐉 حمله به باس جهانی (سهم آسیب)',function(){
+ var lv=prog.region*10,hp=800+lv*90,atk=18+lv*2,php=120+prog.level*15,myDmg=0,turns=0;
+ while(hp>0&&php>0&&turns<40){turns++;
+  var dmg=Math.round((24+prog.level*4+(prog.power||0)+(prog.companionPower||0))*(0.85+Math.random()*0.4));
+  hp-=dmg;myDmg+=dmg;
+  if(hp>0)php-=Math.max(1,Math.round(atk*(0.8+Math.random()*0.4)-prog.level));}
+ var share=Math.round(100*myDmg/(800+lv*90));
+ prog.worldBossHits=(prog.worldBossHits||0)+1;
+ var gold=Math.round(share*8),xp=Math.round(share*5);
+ prog.gold+=gold;prog.xp+=xp;levelUp();save();
+ show('🐉 به باس جهانی منطقه '+prog.region+' حمله کردی<br>آسیب تو: '+myDmg+' · سهم: '+share+'٪ · دور: '+turns+
+  '<br>+'+gold+' طلا · +'+xp+' XP'+(hp<=0?'<br>🎉 باس جهانی سقوط کرد!':''));
+});
+// V3629 event boss
+item('🎪 باس ایونت (پاداش دوبرابر)',function(){
+ var lv=prog.level,e={hp:120+lv*20,atk:12+lv*2},php=120+lv*15,turns=0;
+ while(e.hp>0&&php>0&&turns<60){turns++;
+  e.hp-=Math.round((24+lv*4+(prog.power||0))*(0.85+Math.random()*0.4));
+  if(e.hp>0)php-=Math.max(1,Math.round(e.atk*(0.8+Math.random()*0.4)-lv));}
+ if(e.hp<=0){prog.eventWins=(prog.eventWins||0)+1;prog.gold+=300;prog.xp+=120;
+  prog.materials['قلب باس']=(prog.materials['قلب باس']||0)+1;levelUp();save();
+  show('🎪 باس ایونت شکست خورد!<br>+۳۰۰ طلا · +۱۲۰ XP · +۱ قلب باس · برد ایونت: '+prog.eventWins);}
+ else show('💀 باس ایونت پیروز شد؛ قوی‌تر شو و برگرد.');
+});
+// V3630 achievements
+item('🏅 دستاوردهای من',function(){
+ var list=[];
+ if((prog.dungeonClears||0)>=1)list.push('🏰 اولین سیاه‌چال');
+ if((prog.towerFloor||0)>=10)list.push('🗼 طبقه ۱۰ برج');
+ if((prog.chestsOpened||0)>=10)list.push('🎁 ۱۰ صندوق');
+ if((prog.pvpRating||1000)>=1100)list.push('⚔️ رتبه PvP بالای ۱۱۰۰');
+ if(prog.ashWarden)list.push('🕯️ نگهبان خاکستر');
+ if((prog.worldBossHits||0)>=1)list.push('🐉 شکارچی باس جهانی');
+ show('🏅 <b>دستاوردها ('+list.length+'/۶)</b><br>'+(list.join('<br>')||'هنوز دستاوردی نداری؛ سیاه‌چال را کامل کن.'));
+});
+// V3631 NPC services
+[['⚒️ برام: تعمیر و تیز کردن (۵۰ طلا، قدرت +۲)',50,function(){prog.power=(prog.power||0)+2;return 'قدرت مجموع: '+prog.power;}],
+ ['🧪 لیورا: معجون درمان (۴۰ طلا)',40,function(){prog.potions=(prog.potions||0)+1;return 'معجون‌ها: '+prog.potions;}],
+ ['🛏️ الا: استراحت مسافرخانه (۳۰ طلا، +۵۰ XP)',30,function(){prog.xp+=50;levelUp();return 'سطح: '+prog.level;}],
+ ['🏥 نارا: درمان کامل (۶۰ طلا)',60,function(){prog.hp=prog.maxHp||100;return 'جان کامل شد.';}]
+].forEach(function(s){item(s[0],function(){
+ if(prog.gold<s[1]){show('💰 طلا کم است: '+prog.gold+'/'+s[1]);return;}
+ prog.gold-=s[1];var msg=s[2]();save();show(s[0].split(':')[0]+' انجام شد · '+msg+'<br>طلا: '+prog.gold);
+});});
+// V3632 companion training
+item('🐺 آموزش همراه (۱۵۰ طلا، قدرت همراه +۴)',function(){
+ if(!prog.companionPower){show('🐺 اول همراه جنگی بخر (در پنل محدوده‌ها).');return;}
+ if(prog.gold<150){show('💰 طلا کم است: '+prog.gold+'/۱۵۰');return;}
+ prog.gold-=150;prog.companionPower+=4;prog.companionTraining=(prog.companionTraining||0)+1;save();
+ show('🐺 همراه آموزش دید · قدرت همراه: '+prog.companionPower+' · آموزش‌ها: '+prog.companionTraining);
+});
+// V3633 mount
+item('🐴 خرید/ارتقای مرکب (۲۰۰ طلا)',function(){
+ var lv=prog.mountLevel||0;
+ if(lv>=5){show('🐴 مرکب سقف ۵ است · سرعت +۳۰٪');return;}
+ if(prog.gold<200){show('💰 طلا کم است: '+prog.gold+'/۲۰۰');return;}
+ prog.gold-=200;prog.mountLevel=lv+1;save();
+ show('🐴 مرکب سطح '+(lv+1)+'/۵ · سرعت حرکت +'+((lv+1)*6)+'٪');
+});
+// V3634 housing comfort
+item('🏠 خرید مبلمان خانه (۱۲۰ طلا)',function(){
+ if(prog.gold<120){show('💰 طلا کم است: '+prog.gold+'/۱۲۰');return;}
+ prog.gold-=120;prog.furniture=(prog.furniture||0)+1;save();
+ show('🏠 مبلمان اضافه شد · آسایش خانه: '+(prog.furniture*10)+'/۱۰۰');
+});
+// V3635 save status
+item('💾 وضعیت ذخیره و پیشرفت',function(){
+ show('💾 <b>پیشرفت ذخیره‌شده</b><br>سطح '+prog.level+' · منطقه '+prog.region+' · طلا '+prog.gold+
+ '<br>قدرت '+(prog.power||0)+' · همراه '+(prog.companionPower||0)+' · مرکب '+(prog.mountLevel||0)+'/۵'+
+ '<br>سیاه‌چال '+(prog.dungeonClears||0)+' · برج '+(prog.towerFloor||0)+'/۲۰ · PvP '+(prog.pvpRating||1000));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3627={region:function(){return prog.region;},worldBossHits:function(){return prog.worldBossHits||0;}};
+})();
+;
+
+/* --- overlay script 44/133 --- */
+/* V3636-V3644 class/spec choice, skills menu (not cards), talents */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.skillsLearned=prog.skillsLearned||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:250px;transform:translateX(-50%);z-index:1062;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⚔ کلاس و مهارت و استعداد';
+toggle.style.cssText='position:fixed;left:10px;top:232px;z-index:1054;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:284px;z-index:1054;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+var SPECS=[{"id": "wizard_arcane_mage", "cls": "wizard", "classFa": "جادوگر", "nameFa": "آرکین‌میج"}, {"id": "wizard_elementalist", "cls": "wizard", "classFa": "جادوگر", "nameFa": "عنصرگرا"}, {"id": "wizard_warlock", "cls": "wizard", "classFa": "جادوگر", "nameFa": "وارلاک"}, {"id": "wizard_necromancer", "cls": "wizard", "classFa": "جادوگر", "nameFa": "نکرومنسر"}, {"id": "warrior_sword_ascetic", "cls": "warrior", "classFa": "جنگجو", "nameFa": "شمشیرزن زاهد"}, {"id": "warrior_iron_bastion", "cls": "warrior", "classFa": "جنگجو", "nameFa": "دژ آهنین"}, {"id": "warrior_chaos", "cls": "warrior", "classFa": "جنگجو", "nameFa": "آشوب"}, {"id": "warrior_apocalypse_harbinger", "cls": "warrior", "classFa": "جنگجو", "nameFa": "منادی آخرالزمان"}, {"id": "assassin_1", "cls": "assassin", "classFa": "آدمکش", "nameFa": "سایه‌رو"}, {"id": "assassin_2", "cls": "assassin", "classFa": "آدمکش", "nameFa": "زهرنشان"}, {"id": "assassin_3", "cls": "assassin", "classFa": "آدمکش", "nameFa": "رقصنده تیغ"}, {"id": "assassin_4", "cls": "assassin", "classFa": "آدمکش", "nameFa": "شکارچی شب"}, {"id": "gunner_1", "cls": "gunner", "classFa": "تفنگدار", "nameFa": "تیرانداز دوربرد"}, {"id": "gunner_2", "cls": "gunner", "classFa": "تفنگدار", "nameFa": "مهندس باروت"}, {"id": "gunner_3", "cls": "gunner", "classFa": "تفنگدار", "nameFa": "آتش‌بار"}, {"id": "gunner_4", "cls": "gunner", "classFa": "تفنگدار", "nameFa": "شکارچی متحرک"}, {"id": "monk_1", "cls": "monk", "classFa": "راهب", "nameFa": "مشت آهنین"}, {"id": "monk_2", "cls": "monk", "classFa": "راهب", "nameFa": "راه سالک"}, {"id": "monk_3", "cls": "monk", "classFa": "راهب", "nameFa": "رقص باد"}, {"id": "monk_4", "cls": "monk", "classFa": "راهب", "nameFa": "نگهبان آرامش"}, {"id": "paladin_1", "cls": "paladin", "classFa": "پالادین", "nameFa": "سوگند سپیده"}, {"id": "paladin_2", "cls": "paladin", "classFa": "پالادین", "nameFa": "سپر عهد"}, {"id": "paladin_3", "cls": "paladin", "classFa": "پالادین", "nameFa": "داور آتش"}, {"id": "paladin_4", "cls": "paladin", "classFa": "پالادین", "nameFa": "پاسدار سپیده‌دم"}, {"id": "priest_1", "cls": "priest", "classFa": "کشیش", "nameFa": "شفابخش"}, {"id": "priest_2", "cls": "priest", "classFa": "کشیش", "nameFa": "سرودخوان"}, {"id": "priest_3", "cls": "priest", "classFa": "کشیش", "nameFa": "اعتراف‌گیر"}, {"id": "priest_4", "cls": "priest", "classFa": "کشیش", "nameFa": "حافظ آستان"}, {"id": "ranger_1", "cls": "ranger", "classFa": "رنجر", "nameFa": "ردیاب جنگل"}, {"id": "ranger_2", "cls": "ranger", "classFa": "رنجر", "nameFa": "شاهین‌بان"}, {"id": "ranger_3", "cls": "ranger", "classFa": "رنجر", "nameFa": "نگهبان گذرگاه"}, {"id": "ranger_4", "cls": "ranger", "classFa": "رنجر", "nameFa": "شکارچی هیولا"}, {"id": "shaman_1", "cls": "shaman", "classFa": "شمن", "nameFa": "پژواک‌خوان"}, {"id": "shaman_2", "cls": "shaman", "classFa": "شمن", "nameFa": "پاسدار توتم"}, {"id": "shaman_3", "cls": "shaman", "classFa": "شمن", "nameFa": "آذرشمن"}, {"id": "shaman_4", "cls": "shaman", "classFa": "شمن", "nameFa": "شمن ژرفا"}, {"id": "summoner_1", "cls": "summoner", "classFa": "احضارگر", "nameFa": "پیمان‌نویس"}, {"id": "summoner_2", "cls": "summoner", "classFa": "احضارگر", "nameFa": "جانورپیوند"}, {"id": "summoner_3", "cls": "summoner", "classFa": "احضارگر", "nameFa": "شکاف‌گشا"}, {"id": "summoner_4", "cls": "summoner", "classFa": "احضارگر", "nameFa": "فرمانروای ارواح"}, {"id": "ash_warden_1", "cls": "ash_warden", "classFa": "نگهبان خاکستر", "nameFa": "داس‌دار خاکستر", "hidden": true}, {"id": "ash_warden_2", "cls": "ash_warden", "classFa": "نگهبان خاکستر", "nameFa": "نگهبان دروازه", "hidden": true}, {"id": "ash_warden_3", "cls": "ash_warden", "classFa": "نگهبان خاکستر", "nameFa": "شعله‌بان ارغوانی", "hidden": true}, {"id": "ash_warden_4", "cls": "ash_warden", "classFa": "نگهبان خاکستر", "nameFa": "وارث ویرانه", "hidden": true}, {"id": "dragon_heir_1", "cls": "dragon_heir", "classFa": "وارث اژدها", "nameFa": "خون اژدها", "hidden": true}, {"id": "dragon_heir_2", "cls": "dragon_heir", "classFa": "وارث اژدها", "nameFa": "بال خاکستر", "hidden": true}, {"id": "dragon_heir_3", "cls": "dragon_heir", "classFa": "وارث اژدها", "nameFa": "نفس گدازه", "hidden": true}, {"id": "dragon_heir_4", "cls": "dragon_heir", "classFa": "وارث اژدها", "nameFa": "پادشاه بال‌دار", "hidden": true}, {"id": "ruin_prophet_1", "cls": "ruin_prophet", "classFa": "پیامبر ویرانه", "nameFa": "صدای ویرانه", "hidden": true}, {"id": "ruin_prophet_2", "cls": "ruin_prophet", "classFa": "پیامبر ویرانه", "nameFa": "چشم باستان", "hidden": true}, {"id": "ruin_prophet_3", "cls": "ruin_prophet", "classFa": "پیامبر ویرانه", "nameFa": "زبان سنگ", "hidden": true}, {"id": "ruin_prophet_4", "cls": "ruin_prophet", "classFa": "پیامبر ویرانه", "nameFa": "وارث مهر", "hidden": true}];
+var SKILLS=["ضربه آغازین", "چرخش نبرد", "موج قدرت", "نگهبان روح", "شکاف زره", "آتش ارغوانی", "سایه‌ضربه", "غرش خاکستر", "مهر نهایی", "افسانه زنده"];
+// V3636 choose spec (40 source + 12 hidden proposals)
+SPECS.forEach(function(s){
+ item((s.hidden?'🕯 ':'')+s.classFa+' · '+s.nameFa,function(){
+  if(s.hidden&&s.cls==='ash_warden'&&!prog.ashWarden){show('🕯 نگهبان خاکستر قفل است؛ اول سیاه‌چال را کامل کن تا کلاس مخفی باز شود.');return;}
+  if(s.hidden&&s.cls!=='ash_warden'&&prog.level<50){show('🕯 '+s.classFa+' از سطح ۵۰ باز می‌شود؛ سطح تو '+prog.level);return;}
+  prog.specId=s.id;prog.specName=s.nameFa;prog.className=s.classFa;save();
+  show('⚔ تخصص تو شد: <b>'+s.classFa+' · '+s.nameFa+'</b><br>حالا مهارت‌ها را از همین منو یاد بگیر.');
+ });
+});
+// V3637 learn next skill (menu button, power effect in battles)
+item('✨ یادگیری مهارت بعدی (منوی مهارت)',function(){
+ var idx=prog.skillsLearned||0;
+ if(idx>=10){show('✨ هر ۱۰ مهارت تخصص را یاد گرفته‌ای.');return;}
+ var cost=50*(idx+1);
+ if(prog.gold<cost){show('💰 طلا کم است: '+prog.gold+'/'+cost);return;}
+ prog.gold-=cost;prog.skillsLearned=idx+1;prog.power=(prog.power||0)+3+idx;save();
+ show('✨ مهارت «'+SKILLS[idx]+'» یاد گرفته شد ('+(idx+1)+'/۱۰)<br>قدرت مجموع: '+prog.power+' · طلا: '+prog.gold);
+});
+// V3638 skill list + damage preview unified stats
+item('📜 مهارت‌های من و آسیبشان',function(){
+ var lines=SKILLS.map(function(n,i){
+  var dmg=Math.round((24+prog.level*4+(prog.power||0))*(1+i*0.18));
+  return (i<(prog.skillsLearned||0)?'✅ ':'🔒 ')+(i+1)+'. '+n+' · آسیب ~'+dmg;});
+ show('📜 <b>'+(prog.specName||'بدون تخصص')+'</b> · مهارت‌ها '+(prog.skillsLearned||0)+'/۱۰<br>'+lines.join('<br>'));
+});
+// V3639-3641 talents
+[['🌿 استعداد قدرت +۲','power'],['🛡 استعداد دفاع +۲','defense'],['❤ استعداد جان +۱۵','hp']].forEach(function(t){
+ item(t[0],function(){
+  if(prog.talentPoints==null)prog.talentPoints=prog.level;
+  if(prog.talentPoints<=0){show('🌿 امتیاز استعداد نداری؛ با سطح بالا رفتن می‌گیری.');return;}
+  prog.talentPoints--;
+  if(t[1]==='power')prog.power=(prog.power||0)+2;
+  else if(t[1]==='defense')prog.defense=(prog.defense||0)+2;
+  else prog.maxHp=(prog.maxHp||243)+15;
+  prog.talentsSpent=(prog.talentsSpent||0)+1;save();
+  show(t[0]+' گرفته شد · امتیاز مانده: '+prog.talentPoints+'<br>قدرت '+(prog.power||0)+' · دفاع '+(prog.defense||0)+' · جان بیشینه '+(prog.maxHp||243));
+ });
+});
+// V3642 respec talents gold cost
+item('🔄 بازنشانی استعدادها (۲۰۰ طلا)',function(){
+ if(prog.gold<200){show('💰 طلا کم است: '+prog.gold+'/۲۰۰');return;}
+ prog.gold-=200;prog.talentPoints=prog.level;prog.talentsSpent=0;save();
+ show('🔄 استعدادها بازنشانی شد · امتیاز: '+prog.talentPoints+' · طلا: '+prog.gold);
+});
+// V3643 class quest epic per spec progress
+item('👑 ماموریت حماسی تخصص',function(){
+ var need=5,done=Math.min(need,(prog.dungeonClears||0)+(prog.worldBossHits||0));
+ if(done>=need&&!prog.epicQuestDone){prog.epicQuestDone=true;prog.power=(prog.power||0)+10;prog.gold+=500;save();
+  show('👑 ماموریت حماسی '+(prog.specName||'تخصص')+' کامل شد!<br>+۱۰ قدرت دائمی · +۵۰۰ طلا');return;}
+ show('👑 ماموریت حماسی: سیاه‌چال و باس جهانی بزن ('+done+'/'+need+')'+(prog.epicQuestDone?'<br>✅ قبلاً کامل شده':'')); 
+});
+// V3644 character sheet
+item('🧾 برگه شخصیت کامل',function(){
+ show('🧾 <b>'+(prog.name||'ماجراجو')+'</b> · '+(prog.className||'—')+' · '+(prog.specName||'بدون تخصص')+
+ '<br>سطح '+prog.level+'/۱۰۰ · طلا '+prog.gold+' · قدرت '+(prog.power||0)+' · دفاع '+(prog.defense||0)+
+ '<br>مهارت '+(prog.skillsLearned||0)+'/۱۰ · استعداد خرج‌شده '+(prog.talentsSpent||0)+
+ '<br>همراه '+(prog.companionPower||0)+' · مرکب '+(prog.mountLevel||0)+'/۵ · منطقه '+(prog.region||1));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3636={spec:function(){return prog.specId||null;},skills:function(){return prog.skillsLearned||0;}};
+})();
+;
+
+/* --- overlay script 45/133 --- */
+/* V3645-V3653 settlements travel/services + 10 professions */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.materials=prog.materials||{};prog.professions=prog.professions||{};
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:290px;transform:translateX(-50%);z-index:1062;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏘 آبادی‌ها و حرفه‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:286px;z-index:1054;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:338px;z-index:1054;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:48vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+// V3645-3647 three settlements real services
+[['grainfield','🌾 آبادی کشتزار · امید و طلا و وارو و وسا · نان تازه ۳۰ طلا (+۸۰ جان)',30,function(){prog.hp=Math.min(prog.maxHp||243,(prog.hp||243)+80);return 'جان: '+prog.hp;}],
+ ['rootwood','🌲 آبادی ریشه‌چوب · داران و نیما و سورین · چوب ریشه ۴۰ طلا (+۳ چوب)',40,function(){prog.materials['چوب ریشه']=(prog.materials['چوب ریشه']||0)+3;return 'چوب ریشه: '+prog.materials['چوب ریشه'];}],
+ ['ironhollow','⛏ آبادی سنگ‌آهن · کاوه و روها و بوران · سنگ آهن ۵۰ طلا (+۳ سنگ، قدرت +۱)',50,function(){prog.materials['سنگ آهن']=(prog.materials['سنگ آهن']||0)+3;prog.power=(prog.power||0)+1;return 'سنگ آهن: '+prog.materials['سنگ آهن']+' · قدرت: '+prog.power;}]
+].forEach(function(s){item(s[1],function(){
+ if(prog.gold<s[2]){show('💰 طلا کم است: '+prog.gold+'/'+s[2]);return;}
+ prog.gold-=s[2];prog.settlement=s[0];prog.settlementVisits=(prog.settlementVisits||0)+1;
+ var msg=s[3]();save();
+ show(s[1].split('·')[0]+' انجام شد · '+msg+'<br>طلا: '+prog.gold+' · سفرهای آبادی: '+prog.settlementVisits);
+});});
+// V3648 return Ash City
+item('🏰 برگشت به شهر خاکستر',function(){prog.settlement=null;save();show('🏰 به شهر خاکستر برگشتی · فواره مرکزی');});
+// V3649-3652 professions train (10)
+['آهنگری','کیمیاگری','افسونگری','آشپزی','ماهیگیری','معدن‌کاری','گیاه‌شناسی','خیاطی','جواهرسازی','مهندسی باروت'].forEach(function(n){
+ item('🔨 آموزش حرفه '+n,function(){
+  var lv=prog.professions[n]||0;
+  if(lv>=10){show('🔨 '+n+' سقف ۱۰ است.');return;}
+  var cost=40*(lv+1);
+  if(prog.gold<cost){show('💰 طلا کم است: '+prog.gold+'/'+cost);return;}
+  prog.gold-=cost;prog.professions[n]=lv+1;prog.xp=(prog.xp||0)+30*(lv+1);levelUp();save();
+  show('🔨 '+n+' سطح '+(lv+1)+'/۱۰ شد · +'+(30*(lv+1))+' XP · طلا: '+prog.gold);
+ });
+});
+// V3653 professions sheet + daily settlement quest
+item('📋 حرفه‌های من و ماموریت آبادی',function(){
+ var lines=Object.keys(prog.professions).map(function(k){return k+': سطح '+prog.professions[k];});
+ var today=new Date().toDateString();
+ show('📋 <b>حرفه‌ها</b><br>'+(lines.join('<br>')||'هنوز حرفه‌ای آموزش ندیده‌ای')+
+ '<br>🏘 سفر آبادی: '+(prog.settlementVisits||0)+(prog.settlementQuestDay===today?'<br>✅ ماموریت امروز آبادی انجام شده':'<br>🎯 ماموریت: امروز یک خدمت آبادی بگیر'));
+});
+item('🎁 جایزه ماموریت آبادی روزانه',function(){
+ var today=new Date().toDateString();
+ if(prog.settlementQuestDay===today){show('🎁 جایزه امروز را گرفته‌ای.');return;}
+ if(!(prog.settlementVisits>0)){show('🏘 اول به یک آبادی سفر کن و خدمت بگیر.');return;}
+ prog.settlementQuestDay=today;prog.gold+=120;prog.xp=(prog.xp||0)+60;levelUp();save();
+ show('🎁 ماموریت آبادی کامل شد · +۱۲۰ طلا · +۶۰ XP');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3645={settlement:function(){return prog.settlement||null;},professions:function(){return prog.professions;}};
+})();
+;
+
+/* --- overlay script 46/133 --- */
+/* V3654-V3662 guild donate/buildings/war, party raid, chat, trade, gift, leaderboard */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1062;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='👥 انجمن و گروه و اجتماعی';
+toggle.style.cssText='position:fixed;left:10px;top:340px;z-index:1054;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:392px;z-index:1054;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:44vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+// V3654 create/join guild + donate
+item('🏰 ساخت/عضویت انجمن نگهبانان خاکستر',function(){
+ if(prog.guild){show('🏰 انجمن تو: <b>'+prog.guild+'</b> · سطح '+(prog.guildLevel||1)+' · XP انجمن '+(prog.guildXp||0));return;}
+ prog.guild='نگهبانان خاکستر';prog.guildLevel=1;prog.guildXp=0;save();
+ show('🏰 انجمن <b>نگهبانان خاکستر</b> ساخته شد و عضوش شدی.');
+});
+item('💰 کمک به انجمن (۱۰۰ طلا)',function(){
+ if(!prog.guild){show('🏰 اول انجمن بساز یا عضو شو.');return;}
+ if(prog.gold<100){show('💰 طلا کم است: '+prog.gold+'/۱۰۰');return;}
+ prog.gold-=100;prog.guildXp=(prog.guildXp||0)+100;prog.guildLevel=1+Math.floor(prog.guildXp/1000);save();
+ show('💰 کمک ثبت شد · XP انجمن '+prog.guildXp+' · سطح انجمن '+prog.guildLevel+' · طلا '+prog.gold);
+});
+// V3655 guild buildings
+[['🏯 دژ انجمن',500],['⛏ معدن انجمن',400],['🛒 بازار انجمن',400]].forEach(function(b){
+ item(b[0]+' ('+b[1]+' طلا)',function(){
+  if(!prog.guild){show('🏰 اول انجمن بساز.');return;}
+  prog.guildBuildings=prog.guildBuildings||{};
+  var lv=prog.guildBuildings[b[0]]||0;
+  if(lv>=10){show(b[0]+' سقف ۱۰ است.');return;}
+  if(prog.gold<b[1]){show('💰 طلا کم است: '+prog.gold+'/'+b[1]);return;}
+  prog.gold-=b[1];prog.guildBuildings[b[0]]=lv+1;prog.power=(prog.power||0)+2;save();
+  show(b[0]+' سطح '+(lv+1)+'/۱۰ شد · قدرت +۲ · طلا '+prog.gold);
+ });
+});
+// V3656 guild war score
+item('⚔ جنگ انجمن',function(){
+ if(!prog.guild){show('🏰 اول انجمن بساز.');return;}
+ var score=Math.round((prog.level*10+(prog.power||0)+(prog.guildLevel||1)*50)*(0.8+Math.random()*0.5));
+ prog.guildWarScore=(prog.guildWarScore||0)+score;
+ var reward=Math.round(score/2);prog.gold+=reward;save();
+ show('⚔ جنگ انجمن · امتیاز این نبرد '+score+' · مجموع '+prog.guildWarScore+'<br>+'+reward+' طلا');
+});
+// V3657 party invite to 5 + raid
+item('👥 دعوت هم‌گروهی (تا ۵ نفر)',function(){
+ prog.partySize=Math.min(5,(prog.partySize||1)+1);save();
+ show('👥 گروه تو حالا '+prog.partySize+'/۵ نفر است.');
+});
+item('🐉 حمله گروهی به باس (رید)',function(){
+ var party=Math.min(5,prog.partySize||1);
+ var power=(24+prog.level*4+(prog.power||0)+(prog.companionPower||0))*party;
+ var bossHp=600+prog.region*400;
+ if(power*8>=bossHp){var gold=150*party,xp=80*party;prog.gold+=gold;prog.xp=(prog.xp||0)+xp;prog.raidWins=(prog.raidWins||0)+1;levelUp();save();
+  show('🐉 رید گروهی پیروز شد! گروه '+party+' نفر · قدرت '+power+'<br>+'+gold+' طلا · +'+xp+' XP · برد رید '+prog.raidWins);}
+ else show('💀 رید شکست خورد · قدرت گروه '+power+' · جان باس '+bossHp+'<br>گروه را کامل و قوی‌تر کن.');
+});
+// V3658 chat channels status/message
+item('💬 چت جهانی: سلام شهر خاکستر!',function(){
+ prog.chatMessages=(prog.chatMessages||0)+1;save();
+ show('💬 [جهانی] Eron: سلام شهر خاکستر! ⚔<br>تورن: خوش آمدی قهرمان · الا: مسافرخانه باز است<br>پیام‌های تو: '+prog.chatMessages+' · کانال‌ها: جهانی، خصوصی، انجمن، گروه');
+});
+// V3659 direct trade 5% fee
+item('🔄 معامله مستقیم (۲۰۰ طلا، کارمزد ۵٪)',function(){
+ if(prog.gold<200){show('💰 طلا کم است: '+prog.gold+'/۲۰۰');return;}
+ prog.gold-=200;prog.trades=(prog.trades||0)+1;save();
+ show('🔄 معامله انجام شد · کارمزد بازار ۱۰ طلا · خالص دریافتی طرف مقابل ۱۹۰<br>معامله‌های تو: '+prog.trades+' · طلا '+prog.gold);
+});
+// V3660 gift kindness
+item('🎁 هدیه به دوست (۱۰۰ طلا)',function(){
+ if(prog.gold<100){show('💰 طلا کم است: '+prog.gold+'/۱۰۰');return;}
+ prog.gold-=100;prog.kindness=(prog.kindness||0)+10;save();
+ show('🎁 هدیه فرستاده شد · امتیاز مهربانی '+prog.kindness+' · طلا '+prog.gold);
+});
+// V3661 leaderboard from real progress
+item('🏆 جدول رتبه من',function(){
+ var score=prog.level*100+(prog.wins||0)*10+(prog.raidWins||0)*50+(prog.guildWarScore||0)+Math.floor(prog.gold/10);
+ show('🏆 <b>امتیاز رتبه تو: '+score+'</b><br>سطح '+prog.level+' · پیروزی '+(prog.wins||0)+' · رید '+(prog.raidWins||0)+
+ '<br>جنگ انجمن '+(prog.guildWarScore||0)+' · مهربانی '+(prog.kindness||0)+' · معامله '+(prog.trades||0));
+});
+// V3662 admin panel status honest
+item('🛡 وضعیت پنل ادمین',function(){
+ show('🛡 پنل ادمین: بخش‌ها و جدول حسابرسی در مخزن و Supabase آماده‌اند.<br>اتصال زنده بک‌اند ادمین و تست چندحسابه هنوز باقی است؛ ادعای کامل نمی‌کنم.');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3654={guild:function(){return prog.guild||null;},party:function(){return prog.partySize||1;}};
+})();
+;
+
+/* --- overlay script 47/133 --- */
+/* V3663-V3671 story chapters side secret hidden power live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1063;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='📜 داستان و مأموریت مخفی';
+toggle.style.cssText='position:fixed;left:10px;top:444px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:496px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+
+item('📖 فصل بعدی داستان اصلی',function(){
+ var ch=prog.storyChapter||0;
+ if(ch>=10){show('📖 هر ۱۰ فصل داستان اصلی کامل شده است.');return;}
+ var need=ch*10+1;
+ if(prog.level<need){show('📖 فصل '+(ch+1)+' از سطح '+need+' باز می‌شود · سطح تو '+prog.level);return;}
+ prog.storyChapter=ch+1;var gold=100+ch*50,xp=60+ch*20;prog.gold+=gold;prog.xp+=xp;levelUp();save();
+ show('📖 فصل '+prog.storyChapter+'/۱۰ کامل شد<br>+'+gold+' طلا · +'+xp+' XP · سطح '+prog.level);
+});
+item('🌿 داستان فرعی امروز',function(){
+ var today=new Date().toDateString();
+ if(prog.sideStoryDay===today){show('🌿 داستان فرعی امروز انجام شده؛ فردا برگرد.');return;}
+ prog.sideStoryDay=today;prog.sideStories=(prog.sideStories||0)+1;prog.gold+=60;prog.xp+=40;levelUp();save();
+ show('🌿 داستان فرعی کامل شد · مجموع '+prog.sideStories+'/۶۰<br>+۶۰ طلا · +۴۰ XP');
+});
+item('🕯 ماموریت مخفی بعدی',function(){
+ var stage=prog.secretStage||0;
+ if(stage>=30){show('🕯 هر ۳۰ ماموریت مخفی کامل شده است.');return;}
+ var need=(stage+1)*2;
+ if((prog.wins||0)<need){show('🕯 ماموریت مخفی '+(stage+1)+' به '+need+' پیروزی نیاز دارد · پیروزی تو '+(prog.wins||0));return;}
+ prog.secretStage=stage+1;prog.power=(prog.power||0)+1;prog.gold+=40+stage*5;save();
+ show('🕯 ماموریت مخفی '+prog.secretStage+'/۳۰ کامل شد · قدرت +۱ · قدرت کل '+prog.power);
+});
+item('🔥 قدرت مخفی فرزند خاکستر',function(){
+ if(prog.hiddenPower){show('🔥 قدرت مخفی تو فعال است: '+prog.hiddenPower+' · قدرت '+prog.power);return;}
+ if((prog.bossKills||0)<1){show('🔥 اول یک باس منطقه را شکست بده.');return;}
+ if((prog.storyChapter||0)<1){show('🔥 اول فصل ۱ داستان اصلی را کامل کن.');return;}
+ prog.hiddenPower='فرزند خاکستر';prog.power=(prog.power||0)+5;save();
+ show('🔥 قدرت مخفی <b>فرزند خاکستر</b> بیدار شد · قدرت +۵ · قدرت کل '+prog.power);
+});
+item('📜 وضعیت داستان من',function(){
+ show('📜 فصل اصلی '+(prog.storyChapter||0)+'/۱۰ · داستان فرعی '+(prog.sideStories||0)+'/۶۰<br>ماموریت مخفی '+(prog.secretStage||0)+'/۳۰ · قدرت مخفی '+(prog.hiddenPower||'هنوز نه'));
+});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 48/133 --- */
+/* V3672-V3680 bank auction mail repair loyalty live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1063;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='💰 اقتصاد و پست و بازار';
+toggle.style.cssText='position:fixed;left:10px;top:496px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:548px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+
+item('🏦 سود روزانه بانک (۲٪)',function(){
+ var today=new Date().toDateString(),bal=prog.bankBalance||0;
+ if(prog.bankInterestDay===today){show('🏦 سود امروز گرفته شده · موجودی بانک '+bal);return;}
+ if(bal<=0){show('🏦 موجودی بانک صفر است؛ اول سپرده بگذار.');return;}
+ var interest=Math.min(500,Math.floor(bal*0.02));
+ prog.bankInterestDay=today;prog.bankBalance=bal+interest;save();
+ show('🏦 سود بانک +'+interest+' طلا · موجودی بانک '+prog.bankBalance);
+});
+item('🔨 حراج مواد (۲۰۰ طلا، کارمزد ۵٪)',function(){
+ if((prog.materials||0)<2){show('🔨 برای حراج ۲ مواد لازم است · مواد تو '+(prog.materials||0));return;}
+ prog.materials-=2;prog.gold+=190;prog.auctions=(prog.auctions||0)+1;save();
+ show('🔨 حراج انجام شد · کارمزد ۱۰ · +۱۹۰ طلا · طلا '+prog.gold);
+});
+item('📬 پست روزانه شهر خاکستر',function(){
+ var today=new Date().toDateString();
+ if(prog.mailDay===today){show('📬 پست امروز گرفته شده · روزهای پیاپی '+(prog.mailStreak||0));return;}
+ prog.mailDay=today;prog.mailStreak=(prog.mailStreak||0)+1;
+ var gold=50+Math.min(200,prog.mailStreak*10);prog.gold+=gold;prog.materials=(prog.materials||0)+2;save();
+ show('📬 پست روزانه · +'+gold+' طلا · +۲ مواد · روزهای پیاپی '+prog.mailStreak);
+});
+item('🛠 تعمیر همه تجهیزات (۴۰ طلا)',function(){
+ if(prog.gold<40){show('🛠 طلا کم است: '+prog.gold+'/۴۰');return;}
+ prog.gold-=40;prog.durability=100;prog.repairs=(prog.repairs||0)+1;save();
+ show('🛠 همه تجهیزات تعمیر شد · دوام ۱۰۰٪ · طلا '+prog.gold);
+});
+item('🛒 وفاداری بازار رن',function(){
+ prog.loyalty=(prog.loyalty||0)+1;
+ var reward=prog.loyalty%5===0?100:0;prog.gold+=reward;save();
+ show('🛒 امتیاز وفاداری بازار '+prog.loyalty+(reward?'<br>🎁 جایزه وفاداری +۱۰۰ طلا':'<br>هر ۵ امتیاز، ۱۰۰ طلا جایزه'));
+});
+item('💰 وضعیت اقتصاد من',function(){
+ show('💰 طلا '+prog.gold+' · بانک '+(prog.bankBalance||0)+' · مواد '+(prog.materials||0)+'<br>حراج '+(prog.auctions||0)+' · دوام '+(prog.durability==null?100:prog.durability)+'٪ · وفاداری '+(prog.loyalty||0));
+});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 49/133 --- */
+/* V3681-V3689 season nightmare legendary rune dark castle live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1063;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='👑 فصل و پایان بازی';
+toggle.style.cssText='position:fixed;left:10px;top:548px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:600px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+
+item('🎟 جایزه فصل خاکستر',function(){
+ var tier=prog.seasonTier||0;
+ if(tier>=10){show('🎟 هر ۱۰ پله فصل گرفته شده است.');return;}
+ var need=(tier+1)*100;
+ if((prog.seasonScore||0)<need){show('🎟 پله '+(tier+1)+' به '+need+' امتیاز فصل نیاز دارد · امتیاز تو '+(prog.seasonScore||0));return;}
+ prog.seasonTier=tier+1;var gold=100+tier*50;prog.gold+=gold;prog.power=(prog.power||0)+1;save();
+ show('🎟 پله فصل '+prog.seasonTier+'/۱۰ · +'+gold+' طلا · قدرت +۱');
+});
+item('🌑 سیاه‌چال کابوس',function(){
+ var power=24+prog.level*4+(prog.power||0),boss=900+(prog.region||1)*500;
+ if(power*8>=boss){prog.gold+=300;prog.xp+=150;prog.nightmareWins=(prog.nightmareWins||0)+1;prog.seasonScore=(prog.seasonScore||0)+50;levelUp();save();
+  show('🌑 کابوس شکست خورد! +۳۰۰ طلا · +۱۵۰ XP · +۵۰ امتیاز فصل<br>برد کابوس '+prog.nightmareWins);}
+ else show('💀 کابوس قوی‌تر است · قدرت تو '+power+' · جان باس '+boss+'<br>قوی‌تر شو و برگرد.');
+});
+item('⚒ ساخت افسانه‌ای (۱۰ مواد + ۵۰۰ طلا)',function(){
+ if((prog.materials||0)<10||prog.gold<500){show('⚒ لازم: ۱۰ مواد و ۵۰۰ طلا · مواد '+(prog.materials||0)+' · طلا '+prog.gold);return;}
+ prog.materials-=10;prog.gold-=500;prog.power=(prog.power||0)+10;prog.legendaryForged=(prog.legendaryForged||0)+1;save();
+ show('⚒ آیتم افسانه‌ای ساخته شد · قدرت +۱۰ · قدرت کل '+prog.power);
+});
+item('🔮 نشاندن رون ارغوانی (۱۵۰ طلا)',function(){
+ if(prog.gold<150){show('🔮 طلا کم است: '+prog.gold+'/۱۵۰');return;}
+ if((prog.runes||0)>=5){show('🔮 هر ۵ خانه رون پر است.');return;}
+ prog.gold-=150;prog.runes=(prog.runes||0)+1;prog.power=(prog.power||0)+3;save();
+ show('🔮 رون '+prog.runes+'/۵ نشانده شد · قدرت +۳ · قدرت کل '+prog.power);
+});
+item('🏰 دروازه قلعه تاریک نهایی (سطح ۹۱)',function(){
+ if(prog.level<91){show('🏰 قلعه تاریک نهایی از سطح ۹۱ باز می‌شود · سطح تو '+prog.level);return;}
+ prog.region=10;save();
+ show('🏰 وارد منطقه ۱۰ شدی: قلعه تاریک نهایی · سطح ۹۱ تا ۱۰۰');
+});
+item('👑 وضعیت پایان بازی من',function(){
+ show('👑 امتیاز فصل '+(prog.seasonScore||0)+' · پله '+(prog.seasonTier||0)+'/۱۰<br>کابوس '+(prog.nightmareWins||0)+' · افسانه‌ای ساخته '+(prog.legendaryForged||0)+' · رون '+(prog.runes||0)+'/۵');
+});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 50/133 --- */
+/* V3690-V3698 advanced battle live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.hp=prog.hp||200;prog.maxHp=prog.maxHp||200;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1064;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #dc2645;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⚔ نبرد پیشرفته';
+toggle.style.cssText='position:fixed;left:10px;top:652px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #dc2645;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:704px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('🔥 ضربه کمبو',function(){
+ var base=24+prog.level*4+(prog.power||0),combo=prog.combo||0;
+ var dmg=Math.round(base*(1+combo*0.08));
+ prog.combo=Math.min(10,combo+1);prog.comboHits=(prog.comboHits||0)+1;save();
+ show('🔥 ضربه کمبو '+dmg+' آسیب · کمبو '+prog.combo+'/۱۰<br>هر ضربه پیاپی ۸٪ قوی‌تر می‌شود.');
+});
+item('🛡 دفاع / جاخالی',function(){
+ prog.guardStance=true;prog.guards=(prog.guards||0)+1;save();
+ show('🛡 حالت دفاع فعال شد · آسیب بعدی دشمن نصف می‌شود.');
+});
+item('🧪 معجون در نبرد',function(){
+ if((prog.potions||0)<1){show('🧪 معجون نداری؛ از لیورا در کیمیاگری بخر.');return;}
+ prog.potions--;var heal=Math.round(prog.maxHp*0.4);
+ prog.hp=Math.min(prog.maxHp,prog.hp+heal);prog.battlePotionsUsed=(prog.battlePotionsUsed||0)+1;save();
+ show('🧪 معجون خوردی · +'+heal+' جان · جان '+prog.hp+'/'+prog.maxHp);
+});
+item('🏃 فرار از نبرد',function(){
+ prog.combo=0;prog.flees=(prog.flees||0)+1;save();
+ show('🏃 از نبرد فرار کردی و به شهر خاکستر برگشتی · کمبو صفر شد.');
+});
+item('🎯 تمرین ضربه بحرانی',function(){
+ var lvl=prog.critLevel||0,cost=100+lvl*100;
+ if(lvl>=10){show('🎯 تمرین بحرانی کامل است · شانس ۳۸٪');return;}
+ if(prog.gold<cost){show('🎯 لازم: '+cost+' طلا · طلای تو '+prog.gold);return;}
+ prog.gold-=cost;prog.critLevel=lvl+1;prog.power=(prog.power||0)+2;save();
+ show('🎯 سطح بحرانی '+prog.critLevel+'/۱۰ · شانس ضربه بحرانی '+(18+prog.critLevel*2)+'٪ · قدرت +۲');
+});
+item('⚔ وضعیت نبرد من',function(){
+ show('⚔ کمبو '+(prog.combo||0)+'/۱۰ · ضربه کمبو '+(prog.comboHits||0)+'<br>دفاع '+(prog.guards||0)+' · فرار '+(prog.flees||0)+' · بحرانی سطح '+(prog.critLevel||0)+'/۱۰');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 51/133 --- */
+/* V3699-V3707 hidden place weekly secret chest live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1064;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🗝 مکان مخفی و هفتگی';
+toggle.style.cssText='position:fixed;left:10px;top:756px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:808px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('🗝 جستجوی مکان مخفی منطقه',function(){
+ prog.hiddenRegions=prog.hiddenRegions||{};
+ if(prog.hiddenRegions[prog.region]){show('🗝 مکان مخفی منطقه '+prog.region+' قبلاً پیدا شده است.');return;}
+ var need=prog.region*3;
+ if((prog.wins||0)<need){show('🗝 برای پیدا کردن مکان مخفی منطقه '+prog.region+' به '+need+' پیروزی نیاز داری · پیروزی تو '+(prog.wins||0));return;}
+ prog.hiddenRegions[prog.region]=true;
+ prog.hiddenRegionCount=Object.keys(prog.hiddenRegions).length;
+ prog.gold+=200*prog.region;prog.materials=(prog.materials||0)+5*prog.region;prog.power=(prog.power||0)+2;save();
+ show('🗝 مکان مخفی منطقه '+prog.region+' پیدا شد! +'+(200*prog.region)+' طلا · قدرت +۲<br>مکان‌های مخفی: '+prog.hiddenRegionCount+'/۱۰');
+});
+item('📅 ماموریت هفتگی (۱۰ پیروزی)',function(){
+ var d=new Date(),key=d.getFullYear()+'-W'+Math.ceil(((d-new Date(d.getFullYear(),0,1))/86400000+1)/7);
+ if(prog.weeklyDoneKey===key){show('📅 ماموریت هفتگی این هفته انجام شده است.');return;}
+ if((prog.wins||0)<10){show('📅 ماموریت هفتگی به ۱۰ پیروزی نیاز دارد · پیروزی تو '+(prog.wins||0));return;}
+ prog.weeklyDoneKey=key;prog.gold+=500;prog.xp+=200;prog.weeklyDone=(prog.weeklyDone||0)+1;levelUp();save();
+ show('📅 ماموریت هفتگی کامل شد! +۵۰۰ طلا · +۲۰۰ XP');
+});
+item('🎁 صندوق مخفی',function(){
+ var count=prog.hiddenRegionCount||0;
+ if(count<1){show('🎁 اول یک مکان مخفی پیدا کن.');return;}
+ if((prog.secretChests||0)>=count){show('🎁 صندوق مخفی هر مکان فقط یک بار باز می‌شود · '+count+' مکان پیدا کرده‌ای.');return;}
+ prog.secretChests=(prog.secretChests||0)+1;prog.gold+=300;prog.materials=(prog.materials||0)+10;save();
+ show('🎁 صندوق مخفی باز شد! +۳۰۰ طلا · +۱۰ مواد');
+});
+item('🗝 وضعیت مخفی من',function(){
+ show('🗝 مکان مخفی '+(prog.hiddenRegionCount||0)+'/۱۰ · صندوق مخفی '+(prog.secretChests||0)+'<br>ماموریت هفتگی انجام‌شده '+(prog.weeklyDone||0));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 52/133 --- */
+/* V3708-V3716 save profile settings live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function score(){return prog.level*100+(prog.wins||0)*10+(prog.bossKills||0)*100+prog.gold+(prog.power||0)*20;}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1064;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='💾 ذخیره و پروفایل';
+toggle.style.cssText='position:fixed;left:10px;top:860px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:912px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('☁ ذخیره پیشرفت',function(){
+ prog.cloudSavedAt=Date.now();prog.cloudSaves=(prog.cloudSaves||0)+1;save();
+ show('☁ پیشرفت ذخیره شد · دفعات ذخیره '+prog.cloudSaves+'<br>امتیاز پروفایل '+score());
+});
+item('👤 پروفایل من',function(){
+ show('👤 سطح '+prog.level+'/۱۰۰ · طلا '+prog.gold+' · پیروزی '+(prog.wins||0)+'<br>باس‌کشی '+(prog.bossKills||0)+' · قدرت '+(prog.power||0)+' · امتیاز '+score());
+});
+item('🔊 صدا روشن/خاموش',function(){
+ prog.sound=prog.sound===false?true:false;save();
+ show(prog.sound?'🔊 صدای بازی روشن شد.':'🔇 صدای بازی خاموش شد.');
+});
+item('🔐 کد پشتیبان ذخیره',function(){
+ var raw=[prog.level,prog.gold,prog.wins||0,prog.power||0,prog.region||1].join('-'),h=0;
+ for(var i=0;i<raw.length;i++)h=(h*31+raw.charCodeAt(i))>>>0;
+ prog.backupCode='ETR-'+h.toString(36).toUpperCase();save();
+ show('🔐 کد پشتیبان تو: <b>'+prog.backupCode+'</b><br>این کد از پیشرفت فعلی تو ساخته شده است.');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 53/133 --- */
+/* V3718-V3726 NPC friendship live: daily talk, gift, friendship rewards */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}if(prog.level>=100)prog.xp=Math.min(prog.xp,99);}
+var NPCS=['برام آهنگر','الا مسافرخانه‌دار','لیورا کیمیاگر','تورن انجمن','نارا درمانگر','آمون افسونگر','سنا معبد آتش','میرا اصطبل','آردن نگهبان','رن بازار'];
+function dayIndex(){return Math.floor(Date.now()/86400000);}
+function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function npcToday(){return NPCS[dayIndex()%10];}
+function totalFriend(){var s=0,f=prog.npcFriend||{};for(var k in f)s+=f[k];return s;}
+function matTotal(){if(typeof prog.materials==='number')return prog.materials;var s=0,m=prog.materials||{};for(var k in m)s+=(+m[k]||0);return s;}
+function spendMats(n){if(typeof prog.materials==='number'){prog.materials-=n;return;}var left=n,m=prog.materials||{};for(var k in m){var take=Math.min(left,+m[k]||0);m[k]-=take;left-=take;if(!left)break;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:360px;transform:translateX(-50%);z-index:1065;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='💬 روابط NPC شهر';
+toggle.style.cssText='position:fixed;left:10px;top:964px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1016px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('💬 گفتگو با NPC امروز',function(){
+ var npc=npcToday();prog.npcTalkDay=prog.npcTalkDay||{};prog.npcFriend=prog.npcFriend||{};
+ if(prog.npcTalkDay[npc]===dayKey()){show('💬 امروز با '+npc+' صحبت کرده‌ای؛ فردا NPC دیگری منتظر است.');return;}
+ prog.npcTalkDay[npc]=dayKey();prog.npcFriend[npc]=(prog.npcFriend[npc]||0)+5;prog.xp+=20;levelUp();save();
+ show('💬 با <b>'+npc+'</b> صحبت کردی · دوستی +۵ (حالا '+prog.npcFriend[npc]+') · +۲۰ XP');
+});
+item('🎁 هدیه ۵ مواد به NPC امروز',function(){
+ var npc=npcToday();prog.npcFriend=prog.npcFriend||{};
+ if(matTotal()<5){show('🎁 برای هدیه به ۵ مواد نیاز داری · مواد تو '+matTotal());return;}
+ spendMats(5);prog.npcFriend[npc]=(prog.npcFriend[npc]||0)+15;save();
+ show('🎁 به <b>'+npc+'</b> هدیه دادی · دوستی +۱۵ (حالا '+prog.npcFriend[npc]+')');
+});
+item('🏅 جایزه دوستی شهر',function(){
+ var tiers=[[50,200,0],[150,500,2],[300,1200,5],[600,3000,10]],total=totalFriend();
+ prog.friendTier=prog.friendTier||0;
+ if(prog.friendTier>=tiers.length){show('🏅 همه جایزه‌های دوستی شهر را گرفته‌ای · دوستی کل '+total);return;}
+ var t=tiers[prog.friendTier];
+ if(total<t[0]){show('🏅 جایزه بعدی در دوستی '+t[0]+' · دوستی کل تو '+total);return;}
+ prog.friendTier++;prog.gold+=t[1];prog.power=(prog.power||0)+t[2];save();
+ show('🏅 جایزه دوستی پله '+prog.friendTier+' گرفتی! +'+t[1]+' طلا'+(t[2]?' · قدرت +'+t[2]:''));
+});
+item('💬 وضعیت روابط من',function(){
+ var f=prog.npcFriend||{},lines=NPCS.map(function(n){return n+': '+(f[n]||0);}).join(' · ');
+ show('💬 NPC امروز: <b>'+npcToday()+'</b> · دوستی کل '+totalFriend()+'<br>'+lines);
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 54/133 --- */
+/* V3727-V3735 daily weather blessing + rotating world event live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}if(prog.level>=100)prog.xp=Math.min(prog.xp,99);}
+var WEATHERS=[['🌧 باران خاکستر','+۸ مواد'],['🌫 مه ارغوانی','+۶۰ XP'],['☀ آفتاب خاکستری','+۱۲۰ طلا'],['⛈ طوفان ویرانه','جان کامل']];
+var EVENTS=[['🛒 روز بازار رن',0,150,0],['🏹 روز شکار جنگل سوخته',3,100,80],['🏰 روز انجمن تورن',5,250,50]];
+function dayIndex(){return Math.floor(Date.now()/86400000);}
+function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:390px;transform:translateX(-50%);z-index:1066;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌦 آب‌وهوا و رویداد جهان';
+toggle.style.cssText='position:fixed;left:10px;top:1068px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1120px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('🌦 برکت آب‌وهوای امروز',function(){
+ var w=WEATHERS[dayIndex()%4];
+ if(prog.weatherClaimDay===dayKey()){show('🌦 برکت امروز را گرفته‌ای · هوای امروز '+w[0]);return;}
+ prog.weatherClaimDay=dayKey();
+ var idx=dayIndex()%4;
+ if(idx===0){if(typeof prog.materials==='number')prog.materials+=8;else{prog.materials=prog.materials||{};prog.materials.ash=(prog.materials.ash||0)+8;}}
+ if(idx===1){prog.xp+=60;levelUp();}
+ if(idx===2)prog.gold+=120;
+ if(idx===3)prog.hp=prog.maxHp||243;
+ save();show('🌦 هوای امروز <b>'+w[0]+'</b> · برکت گرفتی: '+w[1]);
+});
+item('🎉 رویداد امروز جهان',function(){
+ var e=EVENTS[dayIndex()%3];
+ if(prog.eventClaimDay===dayKey()){show('🎉 رویداد امروز را گرفته‌ای · '+e[0]);return;}
+ if((prog.wins||0)<e[1]){show('🎉 '+e[0]+' به '+e[1]+' پیروزی نیاز دارد · پیروزی تو '+(prog.wins||0));return;}
+ var scale=1+Math.floor((prog.level-1)/10),gold=e[2]*scale,xp=e[3]*scale;
+ prog.eventClaimDay=dayKey();prog.gold+=gold;prog.xp+=xp;prog.eventsDone=(prog.eventsDone||0)+1;levelUp();save();
+ show('🎉 <b>'+e[0]+'</b> کامل شد! +'+gold+' طلا'+(xp?' · +'+xp+' XP':'')+'<br>رویدادهای انجام‌شده '+(prog.eventsDone||0));
+});
+item('🌍 وضعیت جهان امروز',function(){
+ show('🌍 هوای امروز '+WEATHERS[dayIndex()%4][0]+' ('+WEATHERS[dayIndex()%4][1]+')<br>رویداد امروز '+EVENTS[dayIndex()%3][0]+' · رویدادهای تو '+(prog.eventsDone||0));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 55/133 --- */
+/* V3736-V3744 achievements claim badges equip title live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var ACH=[['wins10','شکارچی جنگل سوخته','wins',10,200,0,'شکارچی خاکستر'],['wins50','کهنه‌سرباز خاکستر','wins',50,800,2,'کهنه‌سرباز خاکستر'],['boss5','باس‌کش شهر خاکستر','bossKills',5,1000,3,'باس‌کش خاکستر'],['level25','ماجراجوی منطقه سوم','level',25,1500,3,'ماجراجوی ارغوانی'],['level50','قهرمان نیمه راه','level',50,3000,5,'قهرمان خاکستر'],['gold10000','ثروتمند بازار رن','gold',10000,2000,0,'بازرگان خاکستر'],['level100','فرمانروای قلعه تاریک','level',100,10000,15,'فرمانروای خاکستر']];
+function unlocked(){return ACH.filter(function(a){return (prog[a[2]]||0)>=a[3];});}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:420px;transform:translateX(-50%);z-index:1067;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏆 دستاورد و نشان و لقب';
+toggle.style.cssText='position:fixed;left:10px;top:1172px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1224px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('🏆 گرفتن جایزه دستاوردها',function(){
+ prog.achClaimed=prog.achClaimed||{};var gold=0,power=0,names=[];
+ unlocked().forEach(function(a){if(prog.achClaimed[a[0]])return;prog.achClaimed[a[0]]=true;gold+=a[4];power+=a[5];names.push(a[1]);});
+ prog.badges=Object.keys(prog.achClaimed).length;
+ if(!names.length){show('🏆 دستاورد تازه‌ای برای گرفتن نیست · نشان‌های تو '+prog.badges+'/۷');return;}
+ prog.gold+=gold;prog.power=(prog.power||0)+power;save();
+ show('🏆 دستاورد گرفتی: '+names.join(' · ')+'<br>+'+gold+' طلا'+(power?' · قدرت +'+power:'')+' · نشان '+prog.badges+'/۷');
+});
+item('👑 تجهیز بهترین لقب',function(){
+ var un=unlocked();
+ if(!un.length){show('👑 هنوز لقبی باز نشده؛ ۱۰ پیروزی بگیر تا «شکارچی خاکستر» شوی.');return;}
+ prog.title=un[un.length-1][6];save();
+ show('👑 لقب تو شد: <b>'+prog.title+'</b>');
+});
+item('🏅 نشان‌ها و رکورد من',function(){
+ show('🏅 نشان '+(prog.badges||0)+'/۷ · لقب '+(prog.title||'تازه‌وارد')+'<br>سطح '+prog.level+'/۱۰۰ · پیروزی '+(prog.wins||0)+' · باس‌کشی '+(prog.bossKills||0)+' · طلا '+prog.gold);
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 56/133 --- */
+/* V3745-V3753 login calendar offline reward stamina meal live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var REW=[{gold:100,xp:20},{gold:150,herbs:2},{gold:200,potions:1},{gold:300,ore:3},{gold:400,xp:80},{gold:600,potions:2},{gold:1000,xp:150,ore:5}];
+var NAMES={gold:'طلا',xp:'XP',herbs:'گیاه',potions:'معجون',ore:'سنگ معدن'};
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:430px;transform:translateX(-50%);z-index:1068;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='📅 تقویم ورود و آفلاین';
+toggle.style.cssText='position:fixed;left:10px;top:1276px;z-index:1056;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1328px;z-index:1056;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('📅 جایزه ورود امروز',function(){
+ var today=new Date().toISOString().slice(0,10);
+ if(prog.loginCalLast===today){show('📅 جایزه امروز را گرفته‌ای · روز تقویم '+(prog.loginCalDay||0)+'/۷');return;}
+ var gap=prog.loginCalLast?Math.round((Date.parse(today)-Date.parse(prog.loginCalLast))/86400000):1;
+ prog.loginCalDay=(gap===1)?((prog.loginCalDay||0)%7)+1:1;prog.loginCalLast=today;
+ var r=REW[prog.loginCalDay-1],parts=[];
+ Object.keys(r).forEach(function(k){prog[k]=(prog[k]||0)+r[k];parts.push('+'+r[k]+' '+NAMES[k]);});
+ save();show('📅 روز '+prog.loginCalDay+' از ۷ تقویم ورود<br>'+parts.join(' · '));
+});
+item('🌙 پاداش آفلاین',function(){
+ var now=Date.now(),last=(prog.offlineLast==null?now:prog.offlineLast);
+ var hours=Math.min(24,Math.max(0,Math.floor((now-last)/3600000)));
+ prog.offlineLast=now;
+ if(!hours){save();show('🌙 هنوز یک ساعت آفلاین نشده‌ای؛ بعداً برگرد.');return;}
+ prog.gold+=hours*10;prog.xp+=hours*5;save();
+ show('🌙 '+hours+' ساعت آفلاین بودی<br>+'+(hours*10)+' طلا · +'+(hours*5)+' XP');
+});
+item('🍲 غذای گیاهی (۲ گیاه)',function(){
+ if((prog.herbs||0)<2){show('🍲 گیاه کافی نداری؛ از جنگل سوخته گیاه جمع کن.');return;}
+ prog.herbs-=2;prog.hp=Math.min(243,(prog.hp||121)+60);save();
+ show('🍲 غذا خوردی و جانت شد '+prog.hp);
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 57/133 --- */
+/* V3754-V3762 equipment thirteen slots upgrade set bonus live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.ore=prog.ore||0;prog.power=prog.power||0;
+prog.gearLevels=prog.gearLevels||[0,0,0,0,0,0,0,0,0,0,0,0,0];
+var SLOTS=['سلاح اصلی','سلاح دوم','زره','کلاه','چکمه','دستکش','ساق‌پوش','بازوبند','حلقه ۱','حلقه ۲','گردنبند','شنل','نشان'];
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function total(){return prog.gearLevels.reduce(function(a,b){return a+b;},0);}
+function bonus(){var t=total();return t>=39?30:t>=26?18:t>=13?8:0;}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:440px;transform:translateX(-50%);z-index:1069;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🛡 ست تجهیزات ۱۳ خانه';
+toggle.style.cssText='position:fixed;left:10px;top:1380px;z-index:1057;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1432px;z-index:1057;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);return b;}
+var slotBtns=SLOTS.map(function(name,i){
+ return item('',function(){
+  var lv=prog.gearLevels[i]||0;
+  if(lv>=10){show('🛡 '+name+' به سطح ۱۰ رسیده.');return;}
+  var gold=50*(lv+1),ore=lv+1;
+  if(prog.gold<gold||prog.ore<ore){show('🛡 برای ارتقای '+name+' '+gold+' طلا و '+ore+' سنگ معدن لازم است.');return;}
+  var before=bonus();prog.gold-=gold;prog.ore-=ore;prog.gearLevels[i]=lv+1;prog.power+=2;
+  var gained=bonus()-before;prog.power+=gained;save();refresh();
+  show('🛡 '+name+' شد سطح '+(lv+1)+' · قدرت +۲'+(gained?'<br>✨ پاداش ست باز شد: قدرت +'+gained:''));
+ });
+});
+function refresh(){slotBtns.forEach(function(b,i){var lv=prog.gearLevels[i]||0;
+ b.textContent='⬆ '+SLOTS[i]+' سطح '+lv+(lv>=10?' (کامل)':' · '+(50*(lv+1))+' طلا + '+(lv+1)+' سنگ');});}
+refresh();
+item('✨ وضعیت ست من',function(){
+ show('🛡 مجموع سطح تجهیزات '+total()+' · پاداش ست +'+bonus()+' قدرت<br>پله‌ها: ۱۳ سطح +۸ · ۲۶ سطح +۱۸ · ۳۹ سطح +۳۰<br>طلا '+prog.gold+' · سنگ معدن '+prog.ore+' · قدرت '+prog.power);
+});
+toggle.onclick=function(){refresh();panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 58/133 --- */
+/* V3763-V3771 companion evolution mount training guild shop live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.wins=prog.wins||0;prog.power=prog.power||0;
+var FORMS=['گرگ خاکستر','گرگ شعله ارغوانی','گرگ نگهبان دروازه','اژدهای خاکستر کوچک'];
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:450px;transform:translateX(-50%);z-index:1070;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🐺 همراه و فروشگاه انجمن';
+toggle.style.cssText='position:fixed;left:10px;top:1484px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1536px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('🐺 تکامل همراه',function(){
+ prog.compEvo=prog.compEvo||0;
+ if(prog.compEvo>=3){show('🐺 همراهت کامل شده: '+FORMS[3]);return;}
+ var need=(prog.compEvo+1)*10,gold=300*(prog.compEvo+1);
+ if(prog.wins<need){show('🐺 برای تکامل بعدی '+need+' پیروزی لازم است؛ پیروزی تو '+prog.wins);return;}
+ if(prog.gold<gold){show('🐺 برای تکامل '+gold+' طلا لازم است.');return;}
+ prog.gold-=gold;prog.compEvo++;prog.power+=6;save();
+ show('🐺 همراهت تکامل یافت: <b>'+FORMS[prog.compEvo]+'</b><br>قدرت +۶');
+});
+item('🐎 آموزش مرکب',function(){
+ prog.mountTrain=prog.mountTrain||0;
+ if(prog.mountTrain>=10){show('🐎 مرکبت سطح ۱۰ و سرعتش +۳۰٪ است.');return;}
+ var gold=80*(prog.mountTrain+1);
+ if(prog.gold<gold){show('🐎 برای آموزش مرکب '+gold+' طلا لازم است.');return;}
+ prog.gold-=gold;prog.mountTrain++;save();
+ show('🐎 مرکب شد سطح '+prog.mountTrain+' · سرعت +'+(prog.mountTrain*3)+'٪');
+});
+item('🪙 سکه انجمن روزانه',function(){
+ var today=new Date().toISOString().slice(0,10);
+ if(prog.guildCoinDay===today){show('🪙 سکه امروز را گرفته‌ای · سکه انجمن '+(prog.guildCoins||0));return;}
+ prog.guildCoinDay=today;var n=20+Math.min(80,prog.wins);prog.guildCoins=(prog.guildCoins||0)+n;save();
+ show('🪙 +'+n+' سکه انجمن گرفتی · مجموع '+prog.guildCoins);
+});
+function buy(price,label,apply){return function(){
+ if((prog.guildCoins||0)<price){show('🏰 '+price+' سکه انجمن لازم است؛ سکه تو '+(prog.guildCoins||0));return;}
+ prog.guildCoins-=price;apply();save();show('🏰 از فروشگاه انجمن خریدی: '+label+'<br>سکه باقی‌مانده '+prog.guildCoins); };}
+item('🧪 خرید ۲ معجون (۳۰ سکه)',buy(30,'۲ معجون',function(){prog.potions=(prog.potions||0)+2;}));
+item('⛏ خرید ۵ سنگ معدن (۴۰ سکه)',buy(40,'۵ سنگ معدن',function(){prog.ore=(prog.ore||0)+5;}));
+item('⚔ خرید قدرت +۳ (۱۰۰ سکه)',buy(100,'قدرت +۳',function(){prog.power+=3;}));
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 59/133 --- */
+/* V3773-V3781 life skills live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:470px;transform:translateX(-50%);z-index:1071;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🎣 مهارت‌های زندگی';
+toggle.style.cssText='position:fixed;left:10px;top:1588px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1640px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+var SKILLS=[['🎣 ماهیگیری رود ورداش','fish','ماهی'],['⛏ معدن‌کاری سنگ‌آهن','ore','سنگ معدن'],['🌿 گیاه‌شناسی ریشه‌چوب','herbs','گیاه']];
+SKILLS.forEach(function(s,i){item(s[0],function(){
+ prog.lifeLevels=prog.lifeLevels||[0,0,0];var lv=prog.lifeLevels[i]||0;
+ if(lv>=10){show(s[0]+' به سطح ۱۰ رسیده.');return;}
+ var gold=60*(lv+1);
+ if(prog.gold<gold){show(s[0]+' برای سطح بعدی '+gold+' طلا لازم است.');return;}
+ prog.gold-=gold;prog.lifeLevels[i]=lv+1;var gain=2+lv;prog[s[1]]=(prog[s[1]]||0)+gain;save();
+ show(s[0]+' شد سطح '+(lv+1)+'<br>+'+gain+' '+s[2]+' گرفتی');
+});});
+item('🔨 ارتقای ابزار زندگی',function(){
+ prog.toolLevel=prog.toolLevel||0;
+ if(prog.toolLevel>=5){show('🔨 ابزارت کامل شده سطح ۵.');return;}
+ var gold=200*(prog.toolLevel+1);
+ if(prog.gold<gold){show('🔨 برای ابزار '+gold+' طلا لازم است.');return;}
+ prog.gold-=gold;prog.toolLevel++;prog.power+=2;save();
+ show('🔨 ابزار شد سطح '+prog.toolLevel+' · قدرت +۲');
+});
+item('🌅 جایزه روزانه مهارت زندگی',function(){
+ var today=new Date().toISOString().slice(0,10);
+ if(prog.lifeDailyDay===today){show('🌅 جایزه امروز مهارت زندگی را گرفته‌ای.');return;}
+ prog.lifeDailyDay=today;var total=(prog.lifeLevels||[]).reduce(function(a,b){return a+b;},0);
+ var gold=50+total*10,xp=30+total*5;prog.gold+=gold;prog.xp+=xp;save();
+ show('🌅 +'+gold+' طلا و +'+xp+' تجربه گرفتی');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 60/133 --- */
+/* V3782-V3790 weekly boss power rank live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.wins=prog.wins||0;prog.bossKills=prog.bossKills||0;prog.level=prog.level||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:490px;transform:translateX(-50%);z-index:1072;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🐉 باس هفتگی و رتبه قدرت';
+toggle.style.cssText='position:fixed;left:10px;top:1692px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1744px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function week(){var d=new Date();var start=Date.UTC(d.getUTCFullYear(),0,1);return d.getUTCFullYear()+'-W'+Math.ceil((((d-start)/86400000)+1)/7);}
+item('🐉 نبرد باس هفتگی خاکستر',function(){
+ if(prog.weeklyBossWeek===week()){show('🐉 باس این هفته را شکست داده‌ای؛ هفته بعد برگرد.');return;}
+ var level=Math.min(100,prog.level),need=20+level*2;
+ if(prog.power<need){show('🐉 برای باس هفتگی قدرت '+need+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.weeklyBossWeek=week();var gold=300+level*20,xp=100+level*10;
+ prog.gold+=gold;prog.xp+=xp;prog.bossKills++;prog.wins++;save();
+ show('🐉 باس هفتگی شکست خورد!<br>+'+gold+' طلا و +'+xp+' تجربه');
+});
+var RANKS=[['تازه‌وارد',0],['شکارچی خاکستر',50],['نگهبان شهر',120],['قهرمان ارغوانی',250],['فرمانروای خاکستر',500]];
+function rankInfo(){var s=prog.power+prog.wins*2+prog.bossKills*10;var r=RANKS[0][0];RANKS.forEach(function(x){if(s>=x[1])r=x[0];});return {score:s,rank:r};}
+item('🏆 رتبه قدرت من',function(){var r=rankInfo();show('🏆 رتبه تو: <b>'+r.rank+'</b><br>امتیاز قدرت '+r.score);});
+item('🎁 جایزه رتبه قدرت',function(){
+ var r=rankInfo();prog.rankClaimed=prog.rankClaimed||[];
+ if(prog.rankClaimed.indexOf(r.rank)>=0){show('🎁 جایزه رتبه «'+r.rank+'» را گرفته‌ای.');return;}
+ prog.rankClaimed.push(r.rank);var gold=100+r.score;prog.gold+=gold;save();
+ show('🎁 جایزه رتبه «'+r.rank+'»: +'+gold+' طلا');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 61/133 --- */
+/* V3791-V3799 home furniture party live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:510px;transform:translateX(-50%);z-index:1073;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏠 خانه و مهمانی';
+toggle.style.cssText='position:fixed;left:10px;top:1796px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1848px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+var FURN=[['🛏 تخت خاکستر',300],['🍽 میز مهمانی',250],['📚 کتابخانه ارغوانی',400],['🔥 شومینه شعله',350],['🌱 باغچه خانه',200]];
+FURN.forEach(function(f,i){item(f[0]+' ('+f[1]+' طلا)',function(){
+ prog.furniture=prog.furniture||[];
+ if(prog.furniture.indexOf(i)>=0){show(f[0]+' را داری؛ آسایش خانه '+(prog.comfort||0));return;}
+ if(prog.gold<f[1]){show(f[0]+' '+f[1]+' طلا لازم دارد.');return;}
+ prog.gold-=f[1];prog.furniture.push(i);prog.comfort=(prog.comfort||0)+20;save();
+ show(f[0]+' خریدی · آسایش خانه شد '+prog.comfort);
+});});
+item('😴 استراحت در خانه',function(){
+ var today=new Date().toISOString().slice(0,10);
+ if(prog.homeRestDay===today){show('😴 امروز در خانه استراحت کرده‌ای.');return;}
+ prog.homeRestDay=today;var heal=50+(prog.comfort||0);
+ prog.hp=Math.min(prog.maxHp||243,(prog.hp||0)+heal);prog.xp+=10+Math.floor((prog.comfort||0)/2);save();
+ show('😴 استراحت کردی · جان +'+heal+' · جان تو '+prog.hp);
+});
+item('🎉 مهمانی خانه (۲ ماهی)',function(){
+ if((prog.furniture||[]).length<2){show('🎉 برای مهمانی دست‌کم ۲ مبلمان خانه لازم است.');return;}
+ var today=new Date().toISOString().slice(0,10);
+ if(prog.homePartyDay===today){show('🎉 مهمانی امروز برگزار شده.');return;}
+ if((prog.fish||0)<2){show('🎉 برای مهمانی ۲ ماهی لازم است؛ از رود ورداش ماهی بگیر.');return;}
+ prog.fish-=2;prog.homePartyDay=today;var gold=80+(prog.comfort||0);prog.gold+=gold;prog.power+=1;save();
+ show('🎉 مهمانی برگزار شد!<br>+'+gold+' طلا و قدرت +۱');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 62/133 --- */
+/* V3800-V3808 caravan escort guard live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:560px;transform:translateX(-50%);z-index:1073;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🐫 کاروان و اسکورت';
+toggle.style.cssText='position:fixed;left:10px;top:1900px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1952px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var ROUTES=[['🌾 کاروان کشتزار',10,120],['🌲 کاروان ریشه‌چوب',25,200],['⛏ کاروان سنگ‌آهن',40,280]];
+ROUTES.forEach(function(r,i){item(r[0]+' · قدرت '+r[1],function(){
+ if(prog.caravanDay===today()){show('🐫 اسکورت امروز انجام شده؛ فردا برگرد.');return;}
+ if(prog.power<r[1]){show('🐫 برای '+r[0]+' قدرت '+r[1]+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.caravanDay=today();var gold=r[2]+Math.min(100,prog.level)*5+(prog.caravanGuard||0)*20;
+ var xp=40+i*30;prog.gold+=gold;prog.xp+=xp;prog.materials+=2+i;prog.caravans=(prog.caravans||0)+1;save();
+ show('🐫 کاروان سالم رسید!<br>+'+gold+' طلا و +'+xp+' تجربه و +'+(2+i)+' مواد');
+});});
+item('🛡 ارتقای نگهبان کاروان',function(){
+ var lvl=prog.caravanGuard||0;
+ if(lvl>=5){show('🛡 نگهبان کاروان در سطح آخر ۵ است.');return;}
+ var cost=150*(lvl+1);
+ if(prog.gold<cost){show('🛡 ارتقا '+cost+' طلا لازم دارد.');return;}
+ prog.gold-=cost;prog.caravanGuard=lvl+1;prog.power+=2;save();
+ show('🛡 نگهبان کاروان سطح '+prog.caravanGuard+' شد · قدرت +۲');
+});
+item('📋 وضعیت کاروان',function(){show('🐫 کاروان‌های سالم: '+(prog.caravans||0)+'<br>🛡 سطح نگهبان: '+(prog.caravanGuard||0)+'/۵');});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 63/133 --- */
+/* V3809-V3817 relic digging collection live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:600px;transform:translateX(-50%);z-index:1073;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏺 حفاری و عتیقه';
+toggle.style.cssText='position:fixed;left:10px;top:2004px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2056px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var RELICS=['نشان خاکستر','جام ارغوانی','تیغ ویرانه','تاج ریشه','قلب قلعه تاریک'];
+item('⛏ حفاری ویرانه (۳ مواد)',function(){
+ if((prog.relics||0)>=5){show('🏺 هر ۵ عتیقه را کامل کرده‌ای!');return;}
+ if(prog.digDay!==today()){prog.digDay=today();prog.digsToday=0;}
+ if((prog.digsToday||0)>=3){show('⛏ امروز ۳ حفاری انجام شده؛ فردا برگرد.');return;}
+ if(prog.materials<3){show('⛏ برای حفاری ۳ مواد لازم است؛ مواد تو '+prog.materials);return;}
+ prog.materials-=3;prog.digsToday++;prog.relicPieces=(prog.relicPieces||0)+1;
+ var gold=30+((prog.digsToday*17)%50);prog.gold+=gold;var msg='⛏ تکه عتیقه پیدا شد ('+prog.relicPieces+')<br>+'+gold+' طلا';
+ if(prog.relicPieces%3===0){prog.relics=(prog.relics||0)+1;prog.power+=3;msg+='<br>🏺 عتیقه کامل شد: <b>'+RELICS[prog.relics-1]+'</b> · قدرت +۳';}
+ save();show(msg);
+});
+item('🏺 مجموعه عتیقه من',function(){
+ var list=RELICS.map(function(r,i){return (i<(prog.relics||0)?'✅ ':'⬜ ')+r;}).join('<br>');
+ show('🏺 عتیقه‌ها '+(prog.relics||0)+'/۵ · تکه‌ها '+(prog.relicPieces||0)+'<br>'+list);
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 64/133 --- */
+/* V3818-V3826 daily challenge tiers chest live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1073;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🎯 چالش روزانه';
+toggle.style.cssText='position:fixed;left:10px;top:2108px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2160px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var TIERS=[['🥉 چالش برنزی',15,100,50],['🥈 چالش نقره‌ای',40,220,110],['🥇 چالش طلایی',80,400,200]];
+TIERS.forEach(function(t,i){item(t[0]+' · قدرت '+t[1],function(){
+ prog.challengeDone=prog.challengeDone||{};var key=today()+':'+i;
+ if(prog.challengeDone[key]){show(t[0]+' امروز انجام شده.');return;}
+ if(prog.power<t[1]){show(t[0]+' قدرت '+t[1]+' لازم دارد؛ قدرت تو '+prog.power);return;}
+ prog.challengeDone[key]=true;prog.challenges=(prog.challenges||0)+1;
+ var gold=t[2]+Math.min(100,prog.level)*2;prog.gold+=gold;prog.xp+=t[3];save();
+ show(t[0]+' پیروز شدی!<br>+'+gold+' طلا و +'+t[3]+' تجربه · چالش‌ها '+prog.challenges);
+});});
+item('🎁 صندوق هفت چالش',function(){
+ var ready=Math.floor((prog.challenges||0)/7)-(prog.challengeChests||0);
+ if(ready<=0){show('🎁 برای صندوق بعدی '+(7-((prog.challenges||0)%7))+' چالش دیگر لازم است.');return;}
+ prog.challengeChests=(prog.challengeChests||0)+1;prog.gold+=500;prog.materials+=10;prog.power+=2;save();
+ show('🎁 صندوق باز شد!<br>+۵۰۰ طلا و +۱۰ مواد و قدرت +۲');
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 65/133 --- */
+/* V3827-V3835 advanced alchemy live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1074;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⚗ کیمیاگری پیشرفته';
+toggle.style.cssText='position:fixed;left:10px;top:2212px;z-index:1059;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2264px;z-index:1059;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var BREWS=[['🧪 اکسیر قدرت · ۳ گیاه + ۲ مواد',3,2,'power',2],['✨ اکسیر تجربه · ۲ گیاه',2,0,'xp',150],['❤ معجون جان بزرگ · ۱ گیاه + ۱ مواد',1,1,'heal',0],['☠ سم شکار هیولا · ۳ مواد',0,3,'power',1]];
+BREWS.forEach(function(b){item(b[0],function(){
+ if(prog.herbs<b[1]||prog.materials<b[2]){show('مواد کافی نیست؛ گیاه '+prog.herbs+' و مواد '+prog.materials+' داری.');return;}
+ prog.herbs-=b[1];prog.materials-=b[2];prog.brews=(prog.brews||0)+1;
+ if(b[3]==='power')prog.power+=b[4];else if(b[3]==='xp')prog.xp+=b[4];else prog.hp=prog.maxHp||243;
+ save();show(b[0].split(' ·')[0]+' ساخته و استفاده شد!<br>قدرت '+prog.power+' · تجربه '+prog.xp+' · دم‌کردن‌ها '+prog.brews);
+});});
+item('⚗ وضعیت کیمیاگری',function(){show('⚗ گیاه '+prog.herbs+' · مواد '+prog.materials+'<br>دم‌کردن‌ها '+(prog.brews||0)+' · قدرت '+prog.power);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 66/133 --- */
+/* V3836-V3844 training duel live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1075;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏹 تمرین و دوئل آموزشی';
+toggle.style.cssText='position:fixed;left:10px;top:2316px;z-index:1060;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2368px;z-index:1060;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var TRAININGS=[['⚔ تمرین شمشیر · قدرت ۱۰',10,60,40],['🏹 تمرین تیراندازی · قدرت ۲۵',25,90,60],['🔮 تمرین جادو · قدرت ۴۵',45,130,90]];
+TRAININGS.forEach(function(t,i){item(t[0],function(){
+ prog.trainDone=prog.trainDone||{};var key=today()+':'+i;
+ if(prog.trainDone[key]){show(t[0]+' امروز انجام شده.');return;}
+ if(prog.power<t[1]){show('قدرت '+t[1]+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.trainDone[key]=true;prog.trainings=(prog.trainings||0)+1;prog.xp+=t[2];prog.gold+=t[3];save();
+ show(t[0]+' کامل شد!<br>+'+t[2]+' تجربه و +'+t[3]+' طلا');
+});});
+var DUELS=[['🛡 دوئل آردن · قدرت ۳۰',30,150],['🏰 دوئل تورن · قدرت ۶۰',60,300],['🔨 دوئل برام · قدرت ۹۰',90,500]];
+DUELS.forEach(function(d,i){item(d[0],function(){
+ prog.duelDone=prog.duelDone||{};var key=today()+':'+i;
+ if(prog.duelDone[key]){show(d[0]+' امروز انجام شده.');return;}
+ if(prog.power<d[1]){show('قدرت '+d[1]+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.duelDone[key]=true;prog.duelsWon=(prog.duelsWon||0)+1;prog.gold+=d[2];prog.xp+=80;save();
+ show(d[0]+' را بردی!<br>+'+d[2]+' طلا و +۸۰ تجربه · دوئل‌ها '+prog.duelsWon);
+});});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 67/133 --- */
+/* V3845-V3853 ash festival live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1076;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🎆 جشنواره خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:2420px;z-index:1061;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2472px;z-index:1061;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🎟 گرفتن نشان جشنواره از پیروزی‌ها',function(){
+ var earned=Math.floor(prog.wins/2);var ready=earned-(prog.festivalClaimed||0);
+ if(ready<=0){show('🎟 برای نشان بعدی '+(2-(prog.wins%2))+' پیروزی دیگر لازم است.');return;}
+ prog.festivalClaimed=earned;prog.festivalTokens=(prog.festivalTokens||0)+ready;save();
+ show('🎟 +'+ready+' نشان جشنواره گرفتی!<br>نشان‌ها '+prog.festivalTokens);
+});
+var SHOP=[['✨ قدرت +۳ · ۱۰ نشان',10,'power',3],['📦 مواد +۸ · ۵ نشان',5,'materials',8],['🌿 گیاه +۶ · ۳ نشان',3,'herbs',6],['🪙 طلا +۳۰۰ · ۸ نشان',8,'gold',300]];
+SHOP.forEach(function(s){item(s[0],function(){
+ if((prog.festivalTokens||0)<s[1]){show('نشان کافی نیست؛ '+(prog.festivalTokens||0)+' نشان داری.');return;}
+ prog.festivalTokens-=s[1];prog[s[2]]=(prog[s[2]]||0)+s[3];save();
+ show(s[0].split(' ·')[0]+' خریدی!<br>نشان باقی‌مانده '+prog.festivalTokens);
+});});
+item('🎆 وضعیت جشنواره',function(){show('🎆 پیروزی '+prog.wins+'<br>نشان جشنواره '+(prog.festivalTokens||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 68/133 --- */
+/* V3854-V3862 fire temple live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1077;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🔥 معبد و نذر';
+toggle.style.cssText='position:fixed;left:10px;top:2524px;z-index:1062;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2576px;z-index:1062;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var PRAYERS=[['🔥 نیایش شعله · رایگان',0,40,0],['🕯 نیایش خاکستر · ۵۰ طلا',50,90,1],['💜 نیایش ارغوانی · ۱۵۰ طلا',150,180,2]];
+PRAYERS.forEach(function(p,i){item(p[0],function(){
+ prog.prayDone=prog.prayDone||{};var key=today()+':'+i;
+ if(prog.prayDone[key]){show(p[0]+' امروز انجام شده.');return;}
+ if(prog.gold<p[1]){show('طلا کافی نیست؛ '+p[1]+' طلا لازم است.');return;}
+ prog.gold-=p[1];prog.xp+=p[2];prog.power+=p[3];prog.prayDone[key]=true;prog.prayers=(prog.prayers||0)+1;save();
+ show(p[0].split(' ·')[0]+' در معبد سنا انجام شد!<br>+'+p[2]+' تجربه'+(p[3]?' و قدرت +'+p[3]:''));
+});});
+[100,500,1000].forEach(function(amount){item('🎁 نذر معبد · '+amount+' طلا',function(){
+ if(prog.gold<amount){show('طلا کافی نیست؛ '+amount+' طلا لازم است.');return;}
+ prog.gold-=amount;prog.donated=(prog.donated||0)+amount;prog.reputation=(prog.reputation||0)+amount/10;
+ var tier=Math.floor(prog.donated/1000);var bonus=0;
+ if(tier>(prog.donationTier||0)){bonus=(tier-(prog.donationTier||0))*2;prog.power+=bonus;prog.donationTier=tier;}
+ save();show('🎁 نذر '+amount+' طلا پذیرفته شد!<br>شهرت '+(prog.reputation||0)+(bonus?'<br>برکت معبد: قدرت +'+bonus:''));
+});});
+item('🔥 وضعیت معبد',function(){show('🔥 نیایش‌ها '+(prog.prayers||0)+'<br>نذر کل '+(prog.donated||0)+' طلا · شهرت '+(prog.reputation||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 69/133 --- */
+/* V3863-V3871 sea voyage live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1078;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⛵ سفر دریایی و جزیره‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:2628px;z-index:1063;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2680px;z-index:1063;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var ISLANDS=[['🏝 سفر جزیره خاکستر · قدرت ۲۰',20,150,80,4],['🌿 سفر جزیره ریشه‌های شناور · قدرت ۵۰',50,350,180,8],['💜 سفر جزیره قلب ارغوانی · قدرت ۹۰',90,700,350,14]];
+ISLANDS.forEach(function(s,i){item(s[0],function(){
+ prog.sailDone=prog.sailDone||{};var key=today()+':'+i;
+ if(prog.sailDone[key]){show(s[0]+' امروز انجام شده.');return;}
+ if(prog.power<s[1]){show('قدرت '+s[1]+' لازم است؛ قدرت تو '+prog.power);return;}
+ var boat=prog.boatLevel||0;var gold=s[2]+boat*25;var xp=s[3]+boat*10;var mats=s[4]+boat;
+ prog.gold+=gold;prog.xp+=xp;prog.materials+=mats;prog.sailDone[key]=true;prog.voyages=(prog.voyages||0)+1;save();
+ show(s[0].split(' ·')[0]+' کامل شد!<br>+'+gold+' طلا و +'+xp+' تجربه و +'+mats+' مواد');
+});});
+item('⛵ ارتقای کشتی خاکستر',function(){
+ var lvl=prog.boatLevel||0;
+ if(lvl>=5){show('⛵ کشتی در سطح نهایی ۵ است.');return;}
+ var cost=200*(lvl+1);
+ if(prog.gold<cost){show('برای ارتقای کشتی '+cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.boatLevel=lvl+1;prog.power+=2;save();
+ show('⛵ کشتی سطح '+prog.boatLevel+' شد! قدرت +۲ و غنیمت سفر بیشتر شد.');
+});
+item('🌊 وضعیت سفر دریایی',function(){show('🌊 سفرها '+(prog.voyages||0)+'<br>سطح کشتی '+(prog.boatLevel||0)+'/۵');});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 70/133 --- */
+/* V3872-V3880 ancient library live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1079;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='📚 کتابخانه و دانش باستان';
+toggle.style.cssText='position:fixed;left:10px;top:2732px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2784px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var BOOKS=[['📖 کتاب جنگل سوخته · سطح ۱ · ۵۰ طلا',1,50,80,1],['📘 کتاب کوهستان برفی · سطح ۱۱ · ۱۵۰ طلا',11,150,200,2],['📙 کتاب بیابان شن‌خفته · سطح ۲۱ · ۳۰۰ طلا',21,300,400,2],['📗 کتاب باتلاق تاریک · سطح ۳۱ · ۵۰۰ طلا',31,500,700,3],['📕 کتاب سرزمین نفرین‌شده · سطح ۴۱ · ۸۰۰ طلا',41,800,1100,3],['👑 کتاب قلعه تاریک نهایی · سطح ۹۱ · ۲۵۰۰ طلا',91,2500,4000,6]];
+BOOKS.forEach(function(b,i){item(b[0],function(){
+ prog.booksRead=prog.booksRead||{};
+ if(prog.booksRead[i]){show(b[0]+' را خوانده‌ای.');return;}
+ if(prog.level<b[1]){show('سطح '+b[1]+' لازم است؛ سطح تو '+prog.level);return;}
+ if(prog.gold<b[2]){show('طلا کافی نیست؛ '+b[2]+' طلا لازم است.');return;}
+ prog.gold-=b[2];prog.xp+=b[3];prog.power+=b[4];prog.booksRead[i]=true;prog.knowledge=(prog.knowledge||0)+1;save();
+ show(b[0].split(' ·')[0]+' خوانده شد!<br>+'+b[3]+' تجربه و قدرت +'+b[4]);
+});});
+item('🕯 مطالعه روزانه کتابخانه',function(){
+ prog.studyDone=prog.studyDone||{};
+ if(prog.studyDone[today()]){show('🕯 مطالعه امروز انجام شده.');return;}
+ var xp=50+(prog.knowledge||0)*25;prog.studyDone[today()]=true;prog.xp+=xp;prog.studies=(prog.studies||0)+1;save();
+ show('🕯 مطالعه کامل شد!<br>+'+xp+' تجربه');
+});
+item('📚 وضعیت دانش باستان',function(){show('📚 کتاب‌های خوانده '+(prog.knowledge||0)+'/۶<br>مطالعه‌ها '+(prog.studies||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 71/133 --- */
+/* V3881-V3889 advanced forge live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1079;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⚒ آهنگری پیشرفته برام';
+toggle.style.cssText='position:fixed;left:10px;top:2836px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2888px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+function week(){var d=new Date();return d.getFullYear()+'-W'+Math.ceil((((d-new Date(d.getFullYear(),0,1))/864e5)+1)/7);}
+
+item('⚒ پالایش سلاح برام · تا سطح ۱۰',function(){
+ prog.refineLevel=prog.refineLevel||0;
+ if(prog.refineLevel>=10){show('⚒ سلاح در پالایش نهایی ۱۰ است.');return;}
+ var gold=100*(prog.refineLevel+1),mat=2+prog.refineLevel;
+ if(prog.gold<gold){show(gold+' طلا لازم است.');return;}
+ if(prog.materials<mat){show(mat+' مواد لازم است؛ مواد تو '+prog.materials);return;}
+ prog.gold-=gold;prog.materials-=mat;prog.refineLevel++;prog.power+=3;save();
+ show('⚒ سلاح پالایش سطح '+prog.refineLevel+' شد!<br>قدرت +۳');
+});
+item('🗡 تیز کردن روزانه سلاح · ۳۰ طلا',function(){
+ prog.sharpenDone=prog.sharpenDone||{};
+ if(prog.sharpenDone[today()]){show('🗡 امروز سلاح تیز شده.');return;}
+ if(prog.gold<30){show('۳۰ طلا لازم است.');return;}
+ prog.gold-=30;prog.sharpenDone[today()]=true;prog.power+=1;prog.sharpens=(prog.sharpens||0)+1;save();
+ show('🗡 سلاح تیز شد! قدرت +۱');
+});
+item('🛡 صیقل زره · ۲ مواد',function(){
+ if(prog.materials<2){show('۲ مواد لازم است.');return;}
+ prog.materials-=2;prog.hp+=40;prog.polishes=(prog.polishes||0)+1;save();
+ show('🛡 زره صیقل خورد! جان +۴۰');
+});
+item('⚒ وضعیت آهنگری پیشرفته',function(){show('⚒ پالایش سلاح '+(prog.refineLevel||0)+'/۱۰<br>تیز کردن '+(prog.sharpens||0)+' · صیقل '+(prog.polishes||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 72/133 --- */
+/* V3890-V3898 night market live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1079;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌙 بازار شبانه شهر خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:2888px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2940px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+function week(){var d=new Date();return d.getFullYear()+'-W'+Math.ceil((((d-new Date(d.getFullYear(),0,1))/864e5)+1)/7);}
+
+var STOCK=[['🌿 گیاه نادر شب · ۶۰ طلا · +۳ گیاه',60,'herbs',3],['🪨 مواد کمیاب شب · ۹۰ طلا · +۴ مواد',90,'materials',4],['🧪 اکسیر قدرت شب · ۲۰۰ طلا · قدرت +۲',200,'power',2],['📜 طومار تجربه شب · ۱۵۰ طلا · +۲۵۰ تجربه',150,'xp',250]];
+STOCK.forEach(function(s,i){item(s[0],function(){
+ prog.nightBought=prog.nightBought||{};var key=today()+':'+i;
+ if(prog.nightBought[key]){show('🌙 این کالا امروز خریده شده؛ فردا موجودی تازه می‌آید.');return;}
+ if(prog.gold<s[1]){show(s[1]+' طلا لازم است.');return;}
+ prog.gold-=s[1];prog[s[2]]=(prog[s[2]]||0)+s[3];prog.nightBought[key]=true;prog.nightBuys=(prog.nightBuys||0)+1;save();
+ show(s[0].split(' ·')[0]+' خریده شد!');
+});});
+item('💰 فروش ۵ گیاه به بازار شبانه · +۸۰ طلا',function(){
+ if(prog.herbs<5){show('۵ گیاه لازم است؛ گیاه تو '+prog.herbs);return;}
+ prog.herbs-=5;prog.gold+=80;prog.nightSells=(prog.nightSells||0)+1;save();
+ show('💰 گیاه‌ها فروخته شد! +۸۰ طلا');
+});
+item('🌙 وضعیت بازار شبانه',function(){show('🌙 خریدها '+(prog.nightBuys||0)+'<br>فروش‌ها '+(prog.nightSells||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 73/133 --- */
+/* V3899-V3907 weekly tournament live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1079;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏟 تورنمنت هفتگی خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:2940px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:2992px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+function week(){var d=new Date();return d.getFullYear()+'-W'+Math.ceil((((d-new Date(d.getFullYear(),0,1))/864e5)+1)/7);}
+
+var TIERS=[['🥉 تورنمنت برنزی · قدرت ۳۰',30,200,100],['🥈 تورنمنت نقره‌ای · قدرت ۷۰',70,450,220],['🥇 تورنمنت طلایی · قدرت ۱۳۰',130,900,450],['👑 قهرمان خاکستر · قدرت ۲۲۰',220,1800,900]];
+TIERS.forEach(function(t,i){item(t[0],function(){
+ prog.tournamentDone=prog.tournamentDone||{};var key=week()+':'+i;
+ if(prog.tournamentDone[key]){show('🏟 این تورنمنت این هفته انجام شده.');return;}
+ if(prog.power<t[1]){show('قدرت '+t[1]+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.tournamentDone[key]=true;prog.gold+=t[2];prog.xp+=t[3];prog.tournaments=(prog.tournaments||0)+1;
+ if(i===3)prog.power+=5;
+ save();show(t[0].split(' ·')[0]+' برده شد!<br>+'+t[2]+' طلا و +'+t[3]+' تجربه'+(i===3?'<br>قدرت +۵':''));
+});});
+item('🏟 وضعیت تورنمنت هفتگی',function(){show('🏟 تورنمنت‌های برده '+(prog.tournaments||0)+'<br>قدرت تو '+prog.power);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 74/133 --- */
+/* V3908-V3916 Mira stable race live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1082;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🐴 اصطبل و مسابقه میرا';
+toggle.style.cssText='position:fixed;left:10px;top:2992px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:3044px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🌿 خوراک مرکب میرا · ۲ گیاه · انرژی +۱',function(){
+ if(prog.herbs<2){show('۲ گیاه لازم است؛ گیاه تو '+prog.herbs);return;}
+ prog.herbs-=2;prog.mountEnergy=(prog.mountEnergy||0)+1;save();
+ show('🐴 مرکب خوراک خورد! انرژی '+prog.mountEnergy);
+});
+item('🏇 آموزش مرکب تا سطح ۱۰ · قدرت +۲ هر سطح',function(){
+ prog.mountLevel=prog.mountLevel||1;
+ if(prog.mountLevel>=10){show('🐴 مرکب به سطح ۱۰ رسیده.');return;}
+ var cost=80*prog.mountLevel;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.mountLevel+=1;prog.power+=2;save();
+ show('🏇 مرکب سطح '+prog.mountLevel+' شد! قدرت +۲');
+});
+var RACES=[['🏁 مسابقه روستا · مرکب سطح ۱',1,120,60],['🌲 مسابقه جنگل سوخته · مرکب سطح ۳',3,300,150],['🏰 مسابقه دروازه شمالی · مرکب سطح ۶',6,650,320],['👑 مسابقه قهرمان خاکستر · مرکب سطح ۱۰',10,1400,700]];
+RACES.forEach(function(r,i){item(r[0],function(){
+ prog.raceDone=prog.raceDone||{};var key=today()+':'+i;
+ if(prog.raceDone[key]){show('🏁 این مسابقه امروز انجام شده.');return;}
+ if((prog.mountLevel||1)<r[1]){show('مرکب سطح '+r[1]+' لازم است؛ سطح مرکب تو '+(prog.mountLevel||1));return;}
+ if((prog.mountEnergy||0)<1){show('🐴 اول به مرکب خوراک بده.');return;}
+ prog.mountEnergy-=1;prog.raceDone[key]=true;prog.gold+=r[2];prog.xp+=r[3];prog.races=(prog.races||0)+1;save();
+ show(r[0].split(' ·')[0]+' برده شد!<br>+'+r[2]+' طلا و +'+r[3]+' تجربه');
+});});
+item('🐴 وضعیت اصطبل میرا',function(){show('🐴 سطح مرکب '+(prog.mountLevel||1)+'<br>انرژی '+(prog.mountEnergy||0)+'<br>مسابقه‌های برده '+(prog.races||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 75/133 --- */
+/* V3917-V3925 deep mine live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1082;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⛏ معدن عمیق سنگ‌آهن';
+toggle.style.cssText='position:fixed;left:10px;top:3044px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:3096px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('⛏ حفاری معدن عمیق سنگ‌آهن · روزی ۳ بار',function(){
+ prog.mineDigs=prog.mineDigs||{};var day=today();var used=prog.mineDigs[day]||0;
+ if(used>=3){show('⛏ حفاری امروز تمام شده؛ فردا دوباره.');return;}
+ var depth=prog.mineDepth||1;prog.mineDigs[day]=used+1;
+ var ore=2+depth,gold=30*depth;prog.ore+=ore;prog.gold+=gold;prog.mineTotal=(prog.mineTotal||0)+1;
+ var gem='';if(prog.mineTotal%5===0){prog.gems+=1;gem='<br>💎 یک جواهر پیدا شد!';}
+ save();show('⛏ +'+ore+' سنگ معدن و +'+gold+' طلا'+gem+'<br>حفاری باقی‌مانده امروز '+(2-used));
+});
+item('🕳 عمیق‌تر کردن معدن تا عمق ۱۰ · قدرت +۲ هر عمق',function(){
+ prog.mineDepth=prog.mineDepth||1;
+ if(prog.mineDepth>=10){show('🕳 معدن به عمق ۱۰ رسیده.');return;}
+ var cost=150*prog.mineDepth;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.mineDepth+=1;prog.power+=2;save();
+ show('🕳 عمق معدن '+prog.mineDepth+' شد! قدرت +۲');
+});
+item('💰 فروش ۵ سنگ معدن · +۱۰۰ طلا',function(){
+ if(prog.ore<5){show('۵ سنگ معدن لازم است؛ سنگ تو '+prog.ore);return;}
+ prog.ore-=5;prog.gold+=100;save();show('💰 سنگ معدن فروخته شد! +۱۰۰ طلا');
+});
+item('⛏ وضعیت معدن عمیق',function(){show('🕳 عمق '+(prog.mineDepth||1)+'<br>سنگ معدن '+prog.ore+'<br>جواهر '+prog.gems+'<br>حفاری کل '+(prog.mineTotal||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 76/133 --- */
+/* V3926-V3934 herb garden live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=prog.materials||0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:640px;transform:translateX(-50%);z-index:1082;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌿 باغ گیاهان لیورا';
+toggle.style.cssText='position:fixed;left:10px;top:3096px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:3148px;z-index:1064;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var CROPS=[['🌱 کاشت گیاه خاکستر · ۲۰ طلا · برداشت ۳ گیاه',20,3],['🟣 کاشت ریشه ارغوانی · ۶۰ طلا · برداشت ۶ گیاه',60,6],['🌸 کاشت گل فواره · ۱۵۰ طلا · برداشت ۱۲ گیاه',150,12]];
+CROPS.forEach(function(c,i){item(c[0],function(){
+ prog.gardenPlanted=prog.gardenPlanted||{};var day=today();
+ if(prog.gardenPlanted[day]){show('🌿 امروز در باغ لیورا کاشته‌ای؛ برداشت کن.');return;}
+ if(prog.gold<c[1]){show(c[1]+' طلا لازم است.');return;}
+ prog.gold-=c[1];prog.gardenPlanted[day]=i+1;save();
+ show(c[0].split(' ·')[0]+' کاشته شد! حالا برداشت کن.');
+});});
+item('🧺 برداشت باغ گیاهان لیورا',function(){
+ prog.gardenPlanted=prog.gardenPlanted||{};prog.gardenHarvested=prog.gardenHarvested||{};var day=today();
+ var planted=prog.gardenPlanted[day];
+ if(!planted){show('🌿 اول در باغ بکار.');return;}
+ if(prog.gardenHarvested[day]){show('🧺 برداشت امروز انجام شده.');return;}
+ var herbs=CROPS[planted-1][2];prog.gardenHarvested[day]=true;prog.herbs+=herbs;prog.gardenTotal=(prog.gardenTotal||0)+1;save();
+ show('🧺 برداشت شد! +'+herbs+' گیاه');
+});
+item('🧪 دم‌کردن معجون باغ · ۴ گیاه · قدرت +۱',function(){
+ if(prog.herbs<4){show('۴ گیاه لازم است؛ گیاه تو '+prog.herbs);return;}
+ prog.herbs-=4;prog.potions+=1;prog.power+=1;save();
+ show('🧪 معجون باغ دم شد! قدرت +۱');
+});
+item('🌿 وضعیت باغ لیورا',function(){show('🌿 گیاه '+prog.herbs+'<br>معجون '+prog.potions+'<br>برداشت کل '+(prog.gardenTotal||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 77/133 --- */
+/* V3935 panel visibility fix: older live panels/toasts were positioned off-screen */
+(function(){
+function fix(){
+  [].slice.call(document.querySelectorAll('div')).forEach(function(d){
+    if(d.style.position!=='fixed')return;
+    var top=parseInt(d.style.top,10),bottom=parseInt(d.style.bottom,10);
+    if(top>900){d.style.top='124px';d.style.maxHeight='62vh';d.style.overflow='auto';}
+    if(bottom>500){d.style.bottom='150px';}
+  });
+}
+fix();setTimeout(fix,900);setTimeout(fix,2500);
+})();
+;
+
+/* --- overlay script 78/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🛡 دروازه شمالی و نگهبانان آردن';
+toggle.style.cssText='position:fixed;left:10px;top:3148px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🛡 ارتقای نگهبانان دروازه شمالی تا سطح ۱۰ · قدرت +۲ هر سطح',function(){
+ prog.gateGuardLevel=prog.gateGuardLevel||1;
+ if(prog.gateGuardLevel>=10){show('🛡 نگهبانان دروازه به سطح ۱۰ رسیده‌اند.');return;}
+ var cost=120*prog.gateGuardLevel;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.gateGuardLevel+=1;prog.power+=2;save();
+ show('🛡 نگهبانان دروازه سطح '+prog.gateGuardLevel+' شدند! قدرت +۲');
+});
+var WAVES=[['🌲 دفاع از دروازه · موج گرگ‌های خاکستر · قدرت ۲۵',25,180,90],['💀 دفاع از دروازه · موج مردگان جنگل سوخته · قدرت ۶۰',60,420,210],['🧙 دفاع از دروازه · موج جادوگران مرده · قدرت ۱۱۰',110,900,450]];
+WAVES.forEach(function(w,i){item(w[0],function(){
+ prog.gateDefenseDone=prog.gateDefenseDone||{};var key=today()+':'+i;
+ if(prog.gateDefenseDone[key]){show('🛡 این موج امروز دفع شده.');return;}
+ if(prog.power<w[1]){show('قدرت '+w[1]+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.gateDefenseDone[key]=true;prog.gold+=w[2];prog.xp+=w[3];prog.gateDefenses=(prog.gateDefenses||0)+1;save();
+ show('🛡 دروازه شمالی حفظ شد!<br>+'+w[2]+' طلا و +'+w[3]+' تجربه');
+});});
+item('🔨 تعمیر دروازه شمالی · ۵ مواد · +۱۵۰ طلا و قدرت +۱',function(){
+ if(prog.materials<5){show('۵ مواد لازم است؛ مواد تو '+prog.materials);return;}
+ prog.materials-=5;prog.gold+=150;prog.power+=1;prog.gateRepairs=(prog.gateRepairs||0)+1;save();
+ show('🔨 دروازه شمالی تعمیر شد! +۱۵۰ طلا و قدرت +۱');
+});
+item('🛡 وضعیت دروازه شمالی آردن',function(){show('🛡 سطح نگهبانان '+(prog.gateGuardLevel||1)+'<br>دفاع‌های موفق '+(prog.gateDefenses||0)+'<br>تعمیرها '+(prog.gateRepairs||0)+'<br>قدرت تو '+prog.power);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 79/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⛲ فواره مرکزی شهر خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:3200px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('⛲ ارتقای فواره مرکزی تا پله ۱۰ · قدرت +۱ و جان بیشتر',function(){
+ prog.fountainTier=prog.fountainTier||1;
+ if(prog.fountainTier>=10){show('⛲ فواره مرکزی به پله ۱۰ رسیده.');return;}
+ var cost=100*prog.fountainTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.fountainTier+=1;prog.power+=1;prog.hp=243+prog.fountainTier*10;save();
+ show('⛲ فواره مرکزی پله '+prog.fountainTier+' شد! جان '+prog.hp);
+});
+item('✨ برکت روزانه فواره مرکزی · جان کامل و تجربه',function(){
+ prog.fountainBlessed=prog.fountainBlessed||{};var day=today();
+ if(prog.fountainBlessed[day]){show('✨ برکت امروز فواره گرفته شده.');return;}
+ var tier=prog.fountainTier||1;
+ prog.fountainBlessed[day]=true;prog.hp=243+tier*10;prog.xp+=20*tier;save();
+ show('✨ برکت فواره! جان '+prog.hp+' و +'+(20*tier)+' تجربه');
+});
+item('🧴 پر کردن بطری آب فواره · ۲۰ طلا · معجون +۱',function(){
+ if(prog.gold<20){show('۲۰ طلا لازم است.');return;}
+ prog.gold-=20;prog.potions+=1;prog.fountainBottles=(prog.fountainBottles||0)+1;save();
+ show('🧴 بطری آب فواره پر شد! معجون '+prog.potions);
+});
+item('⛲ وضعیت فواره مرکزی شهر خاکستر',function(){show('⛲ پله فواره '+(prog.fountainTier||1)+'<br>جان '+prog.hp+'<br>معجون '+prog.potions+'<br>بطری‌های پرشده '+(prog.fountainBottles||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 80/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🗼 برج دیده‌بانی شهر خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:3252px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🗼 ارتقای برج دیده‌بانی شهر تا سطح ۱۰ · قدرت +۲ هر سطح',function(){
+ prog.watchtowerLevel=prog.watchtowerLevel||1;
+ if(prog.watchtowerLevel>=10){show('🗼 برج دیده‌بانی به سطح ۱۰ رسیده.');return;}
+ var cost=140*prog.watchtowerLevel;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.watchtowerLevel+=1;prog.power+=2;save();
+ show('🗼 برج دیده‌بانی سطح '+prog.watchtowerLevel+' شد! قدرت +۲');
+});
+var SCOUTS=[['🔭 دیده‌بانی جنگل سوخته · سطح ۱ · مواد و طلا',1,3,80],['🔭 دیده‌بانی آبادی‌ها · سطح ۱۱ · مواد و طلا',11,6,200],['🔭 دیده‌بانی قلعه تاریک · سطح ۵۱ · مواد و طلا',51,12,600]];
+SCOUTS.forEach(function(s,i){item(s[0],function(){
+ prog.scoutDone=prog.scoutDone||{};var key=today()+':'+i;
+ if(prog.scoutDone[key]){show('🔭 این دیده‌بانی امروز انجام شده.');return;}
+ if(prog.level<s[1]){show('سطح '+s[1]+' لازم است؛ سطح تو '+prog.level);return;}
+ prog.scoutDone[key]=true;prog.materials+=s[2];prog.gold+=s[3];prog.scouts=(prog.scouts||0)+1;
+ var gem='';if(prog.scouts%5===0){prog.gems+=1;gem='<br>💎 یک جواهر در افق دیده شد!';}
+ save();show('🔭 دیده‌بانی انجام شد!<br>+'+s[2]+' مواد و +'+s[3]+' طلا'+gem);
+});});
+item('🗼 وضعیت برج دیده‌بانی',function(){show('🗼 سطح برج '+(prog.watchtowerLevel||1)+'<br>دیده‌بانی‌ها '+(prog.scouts||0)+'<br>مواد '+prog.materials+'<br>جواهر '+prog.gems);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 81/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏨 مسافرخانه الا';
+toggle.style.cssText='position:fixed;left:10px;top:3306px;z-index:1066;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1067;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🏨 ارتقای مسافرخانه الا تا پله ۱۰ · قدرت +۱ هر پله',function(){
+ prog.innTier=prog.innTier||1;
+ if(prog.innTier>=10){show('🏨 مسافرخانه الا به پله ۱۰ رسیده.');return;}
+ var cost=120*prog.innTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.innTier+=1;prog.power+=1;save();
+ show('🏨 مسافرخانه الا پله '+prog.innTier+' شد! قدرت +۱');
+});
+item('🍲 غذای روزانه الا · ۱ ماهی و ۱ گیاه · جان کامل و تجربه',function(){
+ prog.innMealDone=prog.innMealDone||{};var day=today();
+ if(prog.innMealDone[day]){show('🍲 غذای امروز الا خورده شده.');return;}
+ if(prog.fish<1||prog.herbs<1){show('۱ ماهی و ۱ گیاه لازم است.');return;}
+ prog.innMealDone[day]=true;prog.fish-=1;prog.herbs-=1;
+ var tier=prog.innTier||1;prog.hp=243+tier*10;prog.xp+=15*tier;save();
+ show('🍲 غذای الا! جان '+prog.hp+' و +'+(15*tier)+' تجربه');
+});
+item('🛏 اجاره اتاق مسافرخانه · جان و استقامت کامل',function(){
+ prog.innRoomDone=prog.innRoomDone||{};var day=today();
+ if(prog.innRoomDone[day]){show('🛏 اتاق امروز اجاره شده.');return;}
+ var tier=prog.innTier||1,cost=40+10*tier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.innRoomDone[day]=true;prog.gold-=cost;prog.hp=243+tier*10;prog.stamina=62+tier*2;save();
+ show('🛏 استراحت در مسافرخانه الا! جان '+prog.hp+' استقامت '+prog.stamina);
+});
+item('🎵 آواز خنیاگر مسافرخانه · تجربه روزانه',function(){
+ prog.bardDone=prog.bardDone||{};var day=today();
+ if(prog.bardDone[day]){show('🎵 آواز امروز شنیده شده.');return;}
+ prog.bardDone[day]=true;var xp=20+5*(prog.innTier||1);
+ prog.xp+=xp;prog.bardSongs=(prog.bardSongs||0)+1;
+ var extra='';if(prog.bardSongs%5===0){prog.power+=1;extra='<br>✨ قدرت +۱ از آوازها!';}
+ save();show('🎵 آواز خنیاگر! +'+xp+' تجربه'+extra);
+});
+item('🏨 وضعیت مسافرخانه الا',function(){show('🏨 پله مسافرخانه '+(prog.innTier||1)+'<br>جان '+prog.hp+'<br>ماهی '+prog.fish+' گیاه '+prog.herbs+'<br>آوازها '+(prog.bardSongs||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 82/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏥 درمانگاه نارا';
+toggle.style.cssText='position:fixed;left:10px;top:3360px;z-index:1068;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1069;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🏥 ارتقای درمانگاه نارا تا پله ۱۰ · قدرت +۱ هر پله',function(){
+ prog.clinicTier=prog.clinicTier||1;
+ if(prog.clinicTier>=10){show('🏥 درمانگاه نارا به پله ۱۰ رسیده.');return;}
+ var cost=130*prog.clinicTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.clinicTier+=1;prog.power+=1;save();
+ show('🏥 درمانگاه نارا پله '+prog.clinicTier+' شد! قدرت +۱');
+});
+item('💚 درمان روزانه نارا · جان و مانای کامل',function(){
+ prog.clinicDone=prog.clinicDone||{};var day=today();
+ if(prog.clinicDone[day]){show('💚 درمان امروز نارا انجام شده.');return;}
+ var tier=prog.clinicTier||1,cost=Math.max(5,30-2*tier);
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.clinicDone[day]=true;prog.gold-=cost;prog.hp=243+tier*15;prog.mana=196+tier*5;save();
+ show('💚 نارا درمانت کرد! جان '+prog.hp+' مانا '+prog.mana);
+});
+item('🧪 ساخت پادزهر نارا · ۳ گیاه · معجون +۱',function(){
+ if(prog.herbs<3){show('۳ گیاه لازم است؛ گیاه تو '+prog.herbs);return;}
+ prog.herbs-=3;prog.potions+=1;prog.antidotes=(prog.antidotes||0)+1;
+ var extra='';if(prog.antidotes%5===0){prog.power+=1;extra='<br>✨ قدرت +۱ از پادزهرها!';}
+ save();show('🧪 پادزهر نارا ساخته شد! معجون '+prog.potions+extra);
+});
+item('🌿 برکت سلامت نارا · تجربه و جان روزانه',function(){
+ prog.healthBlessDone=prog.healthBlessDone||{};var day=today();
+ if(prog.healthBlessDone[day]){show('🌿 برکت امروز نارا گرفته شده.');return;}
+ prog.healthBlessDone[day]=true;var tier=prog.clinicTier||1,xp=10+5*tier;
+ prog.xp+=xp;prog.hp=243+tier*15;save();
+ show('🌿 برکت سلامت نارا! جان '+prog.hp+' و +'+xp+' تجربه');
+});
+item('🏥 وضعیت درمانگاه نارا',function(){show('🏥 پله درمانگاه '+(prog.clinicTier||1)+'<br>جان '+prog.hp+' مانا '+prog.mana+'<br>گیاه '+prog.herbs+' معجون '+prog.potions+'<br>پادزهرها '+(prog.antidotes||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 83/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏪 بازار بازیکن رن';
+toggle.style.cssText='position:fixed;left:10px;top:3414px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🏪 ارتقای غرفه بازار رن تا پله ۱۰ · قدرت +۱ هر پله',function(){
+ prog.stallTier=prog.stallTier||1;
+ if(prog.stallTier>=10){show('🏪 غرفه بازار رن به پله ۱۰ رسیده.');return;}
+ var cost=150*prog.stallTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.stallTier+=1;prog.power+=1;save();
+ show('🏪 غرفه بازار رن پله '+prog.stallTier+' شد! قدرت +۱');
+});
+item('🧺 چانه روزانه رن · ۶۰ طلا · مواد و گیاه',function(){
+ prog.bargainDone=prog.bargainDone||{};var day=today();
+ if(prog.bargainDone[day]){show('🧺 چانه امروز رن زده شده.');return;}
+ if(prog.gold<60){show('۶۰ طلا لازم است.');return;}
+ prog.bargainDone[day]=true;prog.gold-=60;
+ var tier=prog.stallTier||1,mats=4+tier,herbs=2+tier;
+ prog.materials+=mats;prog.herbs+=herbs;save();
+ show('🧺 چانه رن! +'+mats+' مواد و +'+herbs+' گیاه');
+});
+item('💎 فروش جواهر به رن · طلا متناسب با پله غرفه',function(){
+ if(prog.gems<1){show('جواهری برای فروش نداری.');return;}
+ prog.gems-=1;var gold=180+20*(prog.stallTier||1);
+ prog.gold+=gold;prog.gemsSold=(prog.gemsSold||0)+1;save();
+ show('💎 جواهر به رن فروخته شد! +'+gold+' طلا');
+});
+item('🔨 حراج روزانه رن · قدرت ۵۰ · ۲۰۰ طلا · قدرت +۲ و جواهر',function(){
+ prog.auctionDone=prog.auctionDone||{};var day=today();
+ if(prog.auctionDone[day]){show('🔨 حراج امروز رن تمام شده.');return;}
+ if(prog.power<50){show('قدرت ۵۰ لازم است؛ قدرت تو '+prog.power);return;}
+ if(prog.gold<200){show('۲۰۰ طلا لازم است.');return;}
+ prog.auctionDone[day]=true;prog.gold-=200;prog.power+=2;prog.gems+=1;save();
+ show('🔨 در حراج رن برنده شدی! قدرت +۲ و 💎 جواهر +۱');
+});
+item('🏪 وضعیت بازار بازیکن رن',function(){show('🏪 پله غرفه '+(prog.stallTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>مواد '+prog.materials+' گیاه '+prog.herbs+' جواهر '+prog.gems+'<br>جواهر فروخته‌شده '+(prog.gemsSold||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 84/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏰 تالار انجمن تورن';
+toggle.style.cssText='position:fixed;left:10px;top:3470px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('🏰 ارتقای تالار انجمن تورن تا پله ۱۰ · قدرت +۲ هر پله',function(){
+ prog.guildHallTier=prog.guildHallTier||1;
+ if(prog.guildHallTier>=10){show('🏰 تالار انجمن به پله ۱۰ رسیده.');return;}
+ var cost=200*prog.guildHallTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.guildHallTier+=1;prog.power+=2;save();
+ show('🏰 تالار انجمن تورن پله '+prog.guildHallTier+' شد! قدرت +۲');
+});
+item('📜 ماموریت روزانه تورن · ۳ پیروزی · طلا و تجربه',function(){
+ prog.guildQuestDone=prog.guildQuestDone||{};var day=today();
+ if(prog.guildQuestDone[day]){show('📜 ماموریت امروز تورن انجام شده.');return;}
+ if(prog.wins<3){show('۳ پیروزی لازم است؛ پیروزی تو '+prog.wins);return;}
+ prog.guildQuestDone[day]=true;var gold=100+20*(prog.guildHallTier||1);
+ prog.gold+=gold;prog.xp+=30;save();
+ show('📜 ماموریت تورن کامل شد! +'+gold+' طلا و +۳۰ تجربه');
+});
+item('🚩 ساخت پرچم انجمن · ۵ مواد · قدرت +۲',function(){
+ if(prog.materials<5){show('۵ مواد لازم است؛ مواد تو '+prog.materials);return;}
+ prog.materials-=5;prog.power+=2;prog.guildBanners=(prog.guildBanners||0)+1;save();
+ show('🚩 پرچم انجمن ساخته شد! قدرت +۲ · پرچم‌ها '+prog.guildBanners);
+});
+item('🏰 وضعیت تالار انجمن تورن',function(){show('🏰 پله تالار '+(prog.guildHallTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>پیروزی '+prog.wins+' مواد '+prog.materials+'<br>پرچم‌های انجمن '+(prog.guildBanners||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 85/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='✨ افسونگر آمون';
+toggle.style.cssText='position:fixed;left:10px;top:3526px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('✨ ارتقای دکان افسونگر آمون تا پله ۱۰ · قدرت +۲ هر پله',function(){
+ prog.enchanterTier=prog.enchanterTier||1;
+ if(prog.enchanterTier>=10){show('✨ دکان آمون به پله ۱۰ رسیده.');return;}
+ var cost=180*prog.enchanterTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.enchanterTier+=1;prog.power+=2;save();
+ show('✨ دکان افسونگر آمون پله '+prog.enchanterTier+' شد! قدرت +۲');
+});
+item('🪄 افسون روزانه آمون · ۸۰ طلا · قدرت +۱',function(){
+ prog.enchantDone=prog.enchantDone||{};var day=today();
+ if(prog.enchantDone[day]){show('🪄 افسون امروز آمون انجام شده.');return;}
+ if(prog.gold<80){show('۸۰ طلا لازم است.');return;}
+ prog.enchantDone[day]=true;prog.gold-=80;prog.power+=1;save();
+ show('🪄 آمون سلاحت را افسون کرد! قدرت +۱');
+});
+item('🔮 ساخت رون ارغوانی · ۳ سنگ معدن و ۵۰ طلا · قدرت +۳',function(){
+ if(prog.ore<3){show('۳ سنگ معدن لازم است؛ سنگ تو '+prog.ore);return;}
+ if(prog.gold<50){show('۵۰ طلا لازم است.');return;}
+ prog.ore-=3;prog.gold-=50;prog.power+=3;prog.runes=(prog.runes||0)+1;save();
+ show('🔮 رون ارغوانی ساخته شد! قدرت +۳ · رون‌ها '+prog.runes);
+});
+item('✨ وضعیت افسونگر آمون',function(){show('✨ پله دکان '+(prog.enchanterTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>سنگ معدن '+prog.ore+' رون‌ها '+(prog.runes||0));});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 86/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⚔ تالار نبرد PvP';
+toggle.style.cssText='position:fixed;left:10px;top:3582px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+item('⚔ ارتقای تالار نبرد تا پله ۱۰ · قدرت +۲ هر پله',function(){
+ prog.arenaTier=prog.arenaTier||1;
+ if(prog.arenaTier>=10){show('⚔ تالار نبرد به پله ۱۰ رسیده.');return;}
+ var cost=200*prog.arenaTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.arenaTier+=1;prog.power+=2;save();
+ show('⚔ تالار نبرد پله '+prog.arenaTier+' شد! قدرت +۲');
+});
+item('🥊 دوئل روزانه · قدرت ۴۰ · طلا و تجربه و رتبه',function(){
+ prog.duelDone=prog.duelDone||{};var day=today();
+ if(prog.duelDone[day]){show('🥊 دوئل امروز انجام شده.');return;}
+ if(prog.power<40){show('قدرت ۴۰ لازم است؛ قدرت تو '+prog.power);return;}
+ prog.duelDone[day]=true;var gold=120+20*(prog.arenaTier||1);
+ prog.gold+=gold;prog.xp+=40;prog.pvpRating=(prog.pvpRating||1000)+25;save();
+ show('🥊 در دوئل پیروز شدی! +'+gold+' طلا و +۴۰ تجربه · رتبه '+prog.pvpRating);
+});
+item('👑 چالش قهرمان هفتگی · قدرت ۱۰۰ · قدرت +۵ و جواهر',function(){
+ prog.championDone=prog.championDone||{};var d=new Date(),week=d.getUTCFullYear()+'-W'+Math.ceil((((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/86400000)+1)/7);
+ if(prog.championDone[week]){show('👑 چالش قهرمان این هفته انجام شده.');return;}
+ if(prog.power<100){show('قدرت ۱۰۰ لازم است؛ قدرت تو '+prog.power);return;}
+ prog.championDone[week]=true;prog.power+=5;prog.gems+=1;prog.pvpRating=(prog.pvpRating||1000)+50;save();
+ show('👑 قهرمان تالار نبرد شدی! قدرت +۵ و 💎 جواهر +۱ · رتبه '+prog.pvpRating);
+});
+item('⚔ وضعیت تالار نبرد PvP',function(){show('⚔ پله تالار '+(prog.arenaTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>رتبه PvP '+(prog.pvpRating||1000)+' جواهر '+prog.gems);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 87/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌾 آبادی کشتزار';
+toggle.style.cssText='position:fixed;left:10px;top:3632px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+item('🌾 ارتقای آسیاب امید تا پله ۱۰ · قدرت +۱ هر پله',function(){
+ prog.millTier=prog.millTier||1;
+ if(prog.millTier>=10){show('🌾 آسیاب به پله ۱۰ رسیده.');return;}
+ var cost=150*prog.millTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.millTier+=1;prog.power+=1;save();
+ show('🌾 آسیاب کشتزار پله '+prog.millTier+' شد! قدرت +۱');
+});
+item('🍞 نان روزانه طلا · ۳۰ طلا · جان +۸۰',function(){
+ prog.breadDone=prog.breadDone||{};var day=today();
+ if(prog.breadDone[day]){show('🍞 نان امروز گرفته شده.');return;}
+ if(prog.gold<30){show('۳۰ طلا لازم است.');return;}
+ prog.breadDone[day]=true;prog.gold-=30;prog.hp=Math.min(243+20*((prog.millTier||1)-1),prog.hp+80);prog.xp+=20;save();
+ show('🍞 طلا نان تازه داد! جان '+prog.hp);
+});
+item('🌿 برداشت محصول روزانه · ۲ پیروزی · طلا و گیاه',function(){
+ prog.harvestDone=prog.harvestDone||{};var day=today();
+ if(prog.harvestDone[day]){show('🌿 برداشت امروز انجام شده.');return;}
+ if(prog.wins<2){show('۲ پیروزی لازم است؛ پیروزی تو '+prog.wins);return;}
+ prog.harvestDone[day]=true;var gold=80+30*(prog.millTier||1);prog.gold+=gold;prog.herbs+=3;save();
+ show('🌿 محصول کشتزار برداشت شد! +'+gold+' طلا و گیاه +۳');
+});
+item('🌾 وضعیت آبادی کشتزار',function(){show('🌾 پله آسیاب '+(prog.millTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>جان '+prog.hp+' گیاه '+prog.herbs);});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 88/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🪵 آبادی ریشه‌چوب';
+toggle.style.cssText='position:fixed;left:10px;top:3682px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+item('🪵 ارتقای چوب‌بری داران تا پله ۱۰ · قدرت +۲ هر پله',function(){
+ prog.sawTier=prog.sawTier||1;
+ if(prog.sawTier>=10){show('🪵 چوب‌بری به پله ۱۰ رسیده.');return;}
+ var cost=160*prog.sawTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.sawTier+=1;prog.power+=2;save();
+ show('🪵 چوب‌بری ریشه‌چوب پله '+prog.sawTier+' شد! قدرت +۲');
+});
+item('🌲 چوب ریشه روزانه · مواد و تجربه',function(){
+ prog.woodDone=prog.woodDone||{};var day=today();
+ if(prog.woodDone[day]){show('🌲 چوب امروز گرفته شده.');return;}
+ prog.woodDone[day]=true;var wood=2+(prog.sawTier||1);prog.materials+=wood;prog.xp+=25;save();
+ show('🌲 داران چوب ریشه داد! مواد +'+wood);
+});
+item('🏹 ساخت کمان نیما · ۶ مواد و ۶۰ طلا · قدرت +۴',function(){
+ if(prog.materials<6){show('۶ مواد لازم است؛ مواد تو '+prog.materials);return;}
+ if(prog.gold<60){show('۶۰ طلا لازم است.');return;}
+ prog.materials-=6;prog.gold-=60;prog.power+=4;prog.bows=(prog.bows||0)+1;save();
+ show('🏹 کمان ریشه‌چوب ساخته شد! قدرت +۴ · کمان‌ها '+prog.bows);
+});
+item('🪵 وضعیت آبادی ریشه‌چوب',function(){show('🪵 پله چوب‌بری '+(prog.sawTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>مواد '+prog.materials+' کمان‌ها '+(prog.bows||0));});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 89/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.fish=prog.fish||0;prog.stamina=prog.stamina||62;prog.mana=prog.mana||196;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='⛏ آبادی سنگ‌آهن';
+toggle.style.cssText='position:fixed;left:10px;top:3732px;z-index:1070;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1071;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+item('🔥 ارتقای ذوب‌خانه روها تا پله ۱۰ · قدرت +۲ هر پله',function(){
+ prog.smelterTier=prog.smelterTier||1;
+ if(prog.smelterTier>=10){show('🔥 ذوب‌خانه به پله ۱۰ رسیده.');return;}
+ var cost=180*prog.smelterTier;
+ if(prog.gold<cost){show(cost+' طلا لازم است.');return;}
+ prog.gold-=cost;prog.smelterTier+=1;prog.power+=2;save();
+ show('🔥 ذوب‌خانه سنگ‌آهن پله '+prog.smelterTier+' شد! قدرت +۲');
+});
+item('⛏ سنگ معدن روزانه کاوه · سنگ و تجربه',function(){
+ prog.oreDone=prog.oreDone||{};var day=today();
+ if(prog.oreDone[day]){show('⛏ سنگ امروز گرفته شده.');return;}
+ prog.oreDone[day]=true;var ore=2+(prog.smelterTier||1);prog.ore+=ore;prog.xp+=30;save();
+ show('⛏ کاوه سنگ معدن داد! سنگ +'+ore);
+});
+item('🧱 ساخت شمش بوران · ۴ سنگ و ۴۰ طلا · قدرت +۳',function(){
+ if(prog.ore<4){show('۴ سنگ معدن لازم است؛ سنگ تو '+prog.ore);return;}
+ if(prog.gold<40){show('۴۰ طلا لازم است.');return;}
+ prog.ore-=4;prog.gold-=40;prog.power+=3;prog.ingots=(prog.ingots||0)+1;save();
+ show('🧱 شمش سنگ‌آهن ساخته شد! قدرت +۳ · شمش‌ها '+prog.ingots);
+});
+item('⛏ وضعیت آبادی سنگ‌آهن',function(){show('⛏ پله ذوب‌خانه '+(prog.smelterTier||1)+'<br>طلا '+prog.gold+' قدرت '+prog.power+'<br>سنگ معدن '+prog.ore+' شمش‌ها '+(prog.ingots||0));});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 90/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🌲 شش محدوده منطقه ۱';
+toggle.style.cssText='position:fixed;left:10px;top:3630px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var ZONES=[['🌲 جنگل سوخته · سطح ۱ تا ۲',1,0,60,40,1],['🌿 بیشه خارزار · سطح ۳ تا ۴ · قدرت ۲۵',3,25,110,80,2],['⛰ تپه‌های خاکستر · سطح ۵ تا ۶ · قدرت ۵۵',5,55,180,130,2],['🌊 رود ورداش · سطح ۷ تا ۸ · قدرت ۹۰',7,90,280,200,3],['🌾 دشت جنوبی · سطح ۹ · قدرت ۱۳۰',9,130,420,300,3],['🏚 ویرانه‌های ریشه‌پوش · سطح ۱۰ · قدرت ۱۸۰ · باس منطقه',10,180,650,450,4]];
+ZONES.forEach(function(z,i){item(z[0],function(){
+ if(prog.level<z[1]){show('سطح '+z[1]+' لازم است؛ سطح تو '+prog.level);return;}
+ if(prog.power<z[2]){show('قدرت '+z[2]+' لازم است؛ قدرت تو '+prog.power);return;}
+ prog.zoneHuntDone=prog.zoneHuntDone||{};var key=today()+':'+i;
+ if(prog.zoneHuntDone[key]){show('این محدوده امروز شکار شده.');return;}
+ prog.zoneHuntDone[key]=true;prog.gold+=z[3];prog.xp+=z[4];prog.materials+=z[5];prog.wins+=1;prog.currentZone=z[0];
+ if(i===5)prog.bossKills=(prog.bossKills||0)+1;save();
+ show('⚔ پیروزی در '+z[0]+'<br>+'+z[3]+' طلا، +'+z[4]+' تجربه، +'+z[5]+' مواد');
+});});
+item('🌲 وضعیت منطقه ۱ جنگل سوخته',function(){show('محدوده فعلی '+(prog.currentZone||'شهر خاکستر')+'<br>پیروزی '+prog.wins+'<br>باس‌کشی '+(prog.bossKills||0)+'<br>مواد '+prog.materials);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 91/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🏙 پنج بخش شهر خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:3684px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var DIST=[['⛲ بخش مرکزی و فواره · درمان و تجربه',0,30,0,0,1],['🏪 بخش تجاری و بازار رن · +۹۰ طلا',90,20,1,0,0],['⚒ بخش خدمات و حرفه‌ها · گیاه و تجربه',40,50,0,2,0],['🏰 بخش اجتماعی و ماجراجویان · +۷۰ طلا',70,60,0,0,0],['🏡 بخش مسکونی و آرام · استراحت و گیاه',25,35,0,1,0]];
+DIST.forEach(function(d,i){item(d[0],function(){
+ prog.districtDone=prog.districtDone||{};var key=today()+':'+i;
+ if(prog.districtDone[key]){show('این بخش شهر امروز دیده شده.');return;}
+ prog.districtDone[key]=true;prog.gold+=d[1];prog.xp+=d[2];prog.materials+=d[3];prog.herbs+=d[4];
+ if(d[5])prog.hp=243+prog.level*10;
+ prog.currentDistrict=d[0];prog.districtVisits=(prog.districtVisits||0)+1;save();
+ show(d[0]+'<br>+'+d[1]+' طلا و +'+d[2]+' تجربه');
+});});
+item('🏙 وضعیت پنج بخش شهر خاکستر',function(){show('بخش فعلی '+(prog.currentDistrict||'مرکزی')+'<br>بازدیدها '+(prog.districtVisits||0)+'<br>جان '+prog.hp);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 92/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🧭 سفر جهان و آبادی‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:3738px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+function today(){return new Date().toISOString().slice(0,10);}
+
+var PLACES=[['🏰 شهر خاکستر · رایگان',1,0],['🌾 آبادی کشتزار · ۲۰ طلا',1,20],['🪵 آبادی ریشه‌چوب · ۲۰ طلا',1,20],['⛏ آبادی سنگ‌آهن · ۲۰ طلا',1,20]];
+for(var r=1;r<=10;r++)PLACES.push(['🗺 منطقه '+r+' · سطح '+((r-1)*10+1)+' تا '+(r*10)+' · ۲۰ طلا',(r-1)*10+1,20]);
+PLACES.forEach(function(p){item(p[0],function(){
+ if(prog.level<p[1]){show('سطح '+p[1]+' لازم است؛ سطح تو '+prog.level);return;}
+ if(prog.gold<p[2]){show(p[2]+' طلا برای سفر لازم است.');return;}
+ prog.gold-=p[2];prog.currentPlace=p[0];prog.travels=(prog.travels||0)+1;prog.xp+=15;save();
+ show('🧭 رسیدی به '+p[0]+'<br>+۱۵ تجربه سفر');
+});});
+item('🧭 وضعیت سفر جهان',function(){show('مکان فعلی '+(prog.currentPlace||'شهر خاکستر')+'<br>سفرها '+(prog.travels||0)+'<br>سطح '+prog.level+' از ۱۰۰');});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 93/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🗝 کلید برج و سیاه‌چال منطقه‌ها';
+toggle.style.cssText='position:fixed;left:10px;top:3800px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+
+item('🗝 گرفتن کلید برج از باس‌کشی و پیروزی',function(){
+ prog.towerKeys=prog.towerKeys||0;prog.keysClaimed=prog.keysClaimed||0;
+ var earned=prog.bossKills+Math.floor(prog.wins/10);
+ if(prog.keysClaimed>=earned){show('کلید تازه‌ای نداری؛ باس بکش یا ۱۰ پیروزی بگیر.<br>کلیدها: '+prog.towerKeys);return;}
+ prog.keysClaimed++;prog.towerKeys++;save();
+ show('🗝 کلید برج گرفتی<br>کلیدها: '+prog.towerKeys);
+});
+item('🏰 بالا رفتن برج باستانی (۲۰ طبقه)',function(){
+ prog.towerFloor=prog.towerFloor||0;prog.towerKeys=prog.towerKeys||0;
+ if(prog.towerFloor>=20){show('برج باستانی کامل شده؛ فرمانروای برجی!');return;}
+ if(prog.towerFloor%4===0){if(prog.towerKeys<1){show('برای ورود به بخش بعدی برج کلید لازم است.');return;}prog.towerKeys--;}
+ var need=20+prog.towerFloor*15;
+ if(prog.power<need){show('قدرت '+need+' برای طبقه '+(prog.towerFloor+1)+' لازم است؛ قدرت تو '+prog.power);prog.towerKeys+= (prog.towerFloor%4===0?1:0);return;}
+ prog.towerFloor++;var boss=prog.towerFloor%4===0;
+ var gold=30+prog.towerFloor*10+(boss?150:0),xp=20+prog.towerFloor*8;
+ prog.gold+=gold;prog.xp+=xp;if(boss)prog.power+=2;save();
+ show('🏰 طبقه '+prog.towerFloor+' از ۲۰'+(boss?' · باس طبقه شکست خورد! قدرت +۲':'')+'<br>+'+gold+' طلا و +'+xp+' تجربه');
+});
+for(var r=1;r<=10;r++)(function(region){
+ item('🌑 سیاه‌چال منطقه '+region+' · ۶ موج · سطح '+((region-1)*10+1)+'+',function(){
+  var needLevel=(region-1)*10+1;
+  if(prog.level<needLevel){show('سطح '+needLevel+' لازم است؛ سطح تو '+prog.level);return;}
+  prog.dungeonWaves=prog.dungeonWaves||{};
+  var wave=(prog.dungeonWaves[region]||0)%6+1;
+  var need=15+(region-1)*40+wave*10;
+  if(prog.power<need){show('موج '+wave+' سیاه‌چال منطقه '+region+' قدرت '+need+' می‌خواهد؛ قدرت تو '+prog.power);return;}
+  prog.dungeonWaves[region]=wave;
+  var gold=25*region+wave*10,xp=15*region+wave*6,mat=wave===6?3:1;
+  prog.gold+=gold;prog.xp+=xp;prog.materials+=mat;
+  if(wave===6){prog.bossKills++;prog.towerKeys=(prog.towerKeys||0)+1;}
+  save();
+  show('🌑 موج '+wave+' از ۶ سیاه‌چال منطقه '+region+' تمام شد'+(wave===6?'<br>باس سیاه‌چال شکست خورد! کلید برج +۱':'')+'<br>+'+gold+' طلا، +'+xp+' تجربه، +'+mat+' مواد');
+ });
+})(r);
+item('🗝 وضعیت برج و سیاه‌چال',function(){show('طبقه برج '+(prog.towerFloor||0)+' از ۲۰ · کلیدها '+(prog.towerKeys||0)+'<br>باس‌کشی '+prog.bossKills+' · پیروزی '+prog.wins);});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 94/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🎒 کوله و انبار شهر خاکستر';
+toggle.style.cssText='position:fixed;left:10px;top:3860px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+
+function carried(){return prog.materials+prog.herbs+prog.ore+prog.potions;}
+function capacity(){return 50+(prog.backpackTier||0)*25;}
+item('🎒 وضعیت کوله و انبار',function(){
+ prog.storage=prog.storage||{materials:0,herbs:0,ore:0};
+ show('کوله: '+carried()+' از '+capacity()+'<br>مواد '+prog.materials+' · گیاه '+prog.herbs+' · سنگ '+prog.ore+' · معجون '+prog.potions+'<br>انبار: مواد '+prog.storage.materials+' · گیاه '+prog.storage.herbs+' · سنگ '+prog.storage.ore);
+});
+item('⬆ ارتقای کوله (+۲۵ خانه)',function(){
+ prog.backpackTier=prog.backpackTier||0;
+ if(prog.backpackTier>=6){show('کوله در بیشترین اندازه است: '+capacity()+' خانه');return;}
+ var cost=200+prog.backpackTier*200;
+ if(prog.gold<cost){show(cost+' طلا برای ارتقای کوله لازم است.');return;}
+ prog.gold-=cost;prog.backpackTier++;save();
+ show('🎒 کوله بزرگ‌تر شد: '+capacity()+' خانه');
+});
+[['materials','مواد'],['herbs','گیاه'],['ore','سنگ معدن']].forEach(function(f){
+ item('📦 گذاشتن ۱۰ '+f[1]+' در انبار شهر',function(){
+  prog.storage=prog.storage||{materials:0,herbs:0,ore:0};
+  var move=Math.min(10,prog[f[0]]);
+  if(move<=0){show(f[1]+' برای انبار نداری.');return;}
+  prog[f[0]]-=move;prog.storage[f[0]]+=move;save();
+  show('📦 '+move+' '+f[1]+' در انبار شهر گذاشته شد<br>کوله: '+carried()+' از '+capacity());
+ });
+ item('🎒 برداشتن ۱۰ '+f[1]+' از انبار شهر',function(){
+  prog.storage=prog.storage||{materials:0,herbs:0,ore:0};
+  var room=capacity()-carried();
+  var move=Math.min(10,prog.storage[f[0]],Math.max(0,room));
+  if(move<=0){show(room<=0?'کوله پر است؛ اول ارتقا بده یا بفروش.':'در انبار '+f[1]+' نداری.');return;}
+  prog.storage[f[0]]-=move;prog[f[0]]+=move;save();
+  show('🎒 '+move+' '+f[1]+' از انبار برداشته شد<br>کوله: '+carried()+' از '+capacity());
+ });
+});
+item('💰 فروش اضافه کوله (هر قلم ۵ طلا)',function(){
+ var over=carried()-capacity();
+ if(over<=0){show('کوله اضافه ندارد: '+carried()+' از '+capacity());return;}
+ var left=over,sold=0;
+ ['materials','herbs','ore'].forEach(function(f){var take=Math.min(left,prog[f]);prog[f]-=take;left-=take;sold+=take;});
+ prog.gold+=sold*5;save();
+ show('💰 '+sold+' قلم اضافه فروخته شد<br>+'+(sold*5)+' طلا');
+});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 95/133 --- */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1090;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='📖 راهنمای ماجراجو و هدف بعدی';
+toggle.style.cssText='position:fixed;left:10px;top:3920px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+
+var STEPS=[
+ ['first_win','نخستین پیروزی در نبرد',function(){return prog.wins>=1;},50,30],
+ ['visit_districts','بازدید از ۳ بخش شهر خاکستر',function(){return (prog.districtVisits||0)>=3;},80,40],
+ ['travel','سفر به یک آبادی یا منطقه',function(){return (prog.travels||0)>=1;},80,40],
+ ['ten_wins','۱۰ پیروزی در نبرد',function(){return prog.wins>=10;},200,100],
+ ['boss','شکست یک باس یا مینی‌باس',function(){return prog.bossKills>=1;},300,150],
+ ['level11','رسیدن به سطح ۱۱ و منطقه ۲',function(){return prog.level>=11;},400,200],
+ ['tower4','رسیدن به طبقه ۴ برج باستانی',function(){return (prog.towerFloor||0)>=4;},500,250],
+ ['level50','رسیدن به سطح ۵۰',function(){return prog.level>=50;},1500,800],
+ ['level100','رسیدن به سطح ۱۰۰، سقف جهان',function(){return prog.level>=100;},5000,2000]
+];
+function nextStep(){prog.guideClaimed=prog.guideClaimed||{};for(var i=0;i<STEPS.length;i++)if(!prog.guideClaimed[STEPS[i][0]])return STEPS[i];return null;}
+item('🎯 هدف بعدی من چیست؟',function(){
+ var s=nextStep();
+ if(!s){show('👑 همه هدف‌های راهنما کامل شده؛ فرمانروای خاکستری!');return;}
+ show('🎯 هدف بعدی: '+s[1]+'<br>جایزه: '+s[3]+' طلا و '+s[4]+' تجربه'+(s[2]()?'<br>انجام شده؛ جایزه را بگیر!':'<br>هنوز انجام نشده.'));
+});
+item('🏅 گرفتن جایزه هدف انجام‌شده',function(){
+ var s=nextStep();
+ if(!s){show('👑 همه هدف‌های راهنما کامل شده است.');return;}
+ if(!s[2]()){show('هدف «'+s[1]+'» هنوز انجام نشده.');return;}
+ prog.guideClaimed[s[0]]=true;prog.gold+=s[3];prog.xp+=s[4];save();
+ var n=nextStep();
+ show('🏅 «'+s[1]+'» کامل شد<br>+'+s[3]+' طلا و +'+s[4]+' تجربه'+(n?'<br>هدف بعدی: '+n[1]:'<br>👑 همه هدف‌ها کامل شد!'));
+});
+item('📖 وضعیت راهنمای ماجراجو',function(){
+ prog.guideClaimed=prog.guideClaimed||{};
+ var done=STEPS.filter(function(s){return prog.guideClaimed[s[0]];}).length;
+ show('هدف‌های کامل: '+done+' از '+STEPS.length+'<br>سطح '+prog.level+' از ۱۰۰ · پیروزی '+prog.wins+' · باس‌کشی '+prog.bossKills);
+});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+;
+
+/* --- overlay script 96/133 --- */
+/* V4043 button dock fix: live-panel toggle buttons were fixed off-screen (top>3000px); collect them into one clean scrollable dock, one panel open at a time */
+(function(){
+var dock=document.createElement('div');dock.id='etranom-button-dock';
+dock.style.cssText='position:fixed;left:8px;top:64px;z-index:1066;display:flex;flex-direction:column;gap:6px;max-height:72vh;overflow-y:auto;overflow-x:hidden;padding:6px;border-radius:16px;background:rgba(10,8,20,.55);border:1px solid rgba(212,175,55,.45);scrollbar-width:thin';
+document.body.appendChild(dock);
+function panels(){return [].slice.call(document.querySelectorAll('div')).filter(function(d){return d.style.position==='fixed'&&parseInt(d.style.top,10)===124;});}
+function collect(){
+  [].slice.call(document.querySelectorAll('button')).forEach(function(b){
+    if(b.parentNode===dock)return;
+    if(b.style.position!=='fixed')return;
+    var top=parseInt(b.style.top,10);
+    if(!(top>700))return;
+    b.style.position='static';b.style.top='auto';b.style.left='auto';b.style.width='100%';b.style.whiteSpace='nowrap';
+    if(!b._dockWired){b._dockWired=true;
+      b.addEventListener('click',function(){
+        var before=panels().filter(function(p){return p.style.display==='flex';});
+        setTimeout(function(){
+          var now=panels().filter(function(p){return p.style.display==='flex';});
+          var fresh=now.filter(function(p){return before.indexOf(p)<0;});
+          var keep=fresh.length?fresh[fresh.length-1]:(now.length===1?now[0]:null);
+          if(keep)panels().forEach(function(p){if(p!==keep)p.style.display='none';});
+        },0);
+      });
+    }
+    dock.appendChild(b);
+  });
+}
+collect();setTimeout(collect,900);setTimeout(collect,2500);
+})();
+;
+
+/* --- overlay script 97/133 --- */
+/* V4098: auth gate hides all game UI; scattered buttons collected into one professional categorized menu; battle+joystick placed correctly */
+(function(){
+var SECTIONS=[['🏙 شهر',['شهر خاکستر','آبادی','مسافرخانه','درمانگاه','فواره','دروازه','برج دیده','خانه و مهمانی','باغ','اصطبل','معبد','کتابخانه','بخش شهر','روابط NPC','زندگی شهر','خدمات شهر','امکانات شهر','کارهای زنده','جشنواره','بازار شبانه','آهنگری','افسونگر','بازار بازیکن رن','پنج بخش']],
+['⚔ نبرد',['نبرد پیشرفته','PvP','آرنا','سیاه‌چال','برج باستانی','باس','تورنمنت','دوئل','تمرین','شکار','چالش','میدان','جنگ انجمن','کلید برج']],
+['🧭 سفر',['سفر','منطقه','محدوده','جهان و آبادی','کاروان','دریایی','گشت‌وگذار','شش محدوده']],
+['👥 انجمن و اجتماعی',['انجمن','اجتماعی','گروه','چت','هدیه','معامله','همراه','دوستان','رید']],
+['💰 اقتصاد و حرفه‌ها',['اقتصاد','حرفه','حراج','بانک','ماهیگیری','معدن','آشپزی','کیمیاگری','ساخت و تجهیز','کارگاه','گنج','حفاری','مهارت‌های زندگی','بازار','شهرت']],
+['📈 پیشرفت',['پیشرفت','دستاورد','لقب','استعداد','کلاس','مهارت','ماموریت','مأموریت','داستان','روزانه','تقویم','فصل','اندگیم','تولد دوباره','ذخیره','پروفایل','راهنما','کوله','ست تجهیزات','جواهر','آب‌وهوا','رویداد','مکان مخفی','شخصیت','تنظیمات','موسیقی']]];
+var menuBtn=document.createElement('button');menuBtn.id='etr-pro-menu-btn';menuBtn.textContent='☰ منوی بازی';document.body.appendChild(menuBtn);
+var menu=document.createElement('div');menu.id='etr-pro-menu';menu.setAttribute('dir','rtl');
+menu.innerHTML='<input id="etr-pro-search" placeholder="🔎 جستجو در منو…">';
+document.body.appendChild(menu);
+var sectionEls={};
+SECTIONS.forEach(function(s){var h=document.createElement('h3');h.textContent=s[0];menu.appendChild(h);sectionEls[s[0]]=h;});
+menuBtn.onclick=function(){menu.classList.toggle('open');};
+document.addEventListener('click',function(e){if(menu.classList.contains('open')&&!menu.contains(e.target)&&e.target!==menuBtn)menu.classList.remove('open');});
+menu.querySelector('#etr-pro-search').addEventListener('input',function(){
+ var q=this.value.trim();
+ menu.querySelectorAll('.etr-menu-item').forEach(function(b){b.style.display=(!q||b.textContent.indexOf(q)>-1)?'block':'none';});
+ SECTIONS.forEach(function(s){var h=sectionEls[s[0]],any=false,n=h.nextElementSibling;
+  while(n&&n.tagName!=='H3'){if(n.classList.contains('etr-menu-item')&&n.style.display!=='none')any=true;n=n.nextElementSibling;}
+  h.style.display=any?'block':'none';});
+});
+function sectionFor(text){
+ for(var i=0;i<SECTIONS.length;i++)for(var j=0;j<SECTIONS[i][1].length;j++)
+  if(text.indexOf(SECTIONS[i][1][j])>-1)return SECTIONS[i][0];
+ return '📈 پیشرفت';
+}
+var seen={};
+function collect(){
+ var cands=[];
+ document.querySelectorAll('body>button').forEach(function(b){cands.push(b);});
+ document.querySelectorAll('#etranom-button-dock button').forEach(function(b){cands.push(b);});
+ document.querySelectorAll('body>div').forEach(function(d){
+  if(d===menu||d.id==='auth-gate'||d.id==='etr-game-root')return;
+  var bs=d.querySelectorAll(':scope>button');
+  if(bs.length&&bs.length<=6&&d.style.position==='fixed'&&parseInt(d.style.top,10)<=200)
+   bs.forEach(function(b){cands.push(b);});
+ });
+ cands.forEach(function(b){
+  if(b===menuBtn||menu.contains(b))return;
+  var text=(b.textContent||'').trim();
+  if(!text||text==='☰ منوی بازی'){if(b!==menuBtn)b.style.display='none';return;}
+  if(b.id==='etr-battle-btn'||b.id==='etr-door-btn')return;
+  if(text.indexOf('نبرد جنگل')>-1||text.indexOf('نبرد ETRANOM')>-1)return;
+  var key=text.replace(/\s+/g,' ');
+  if(seen[key]){b.style.display='none';return;}
+  seen[key]=true;
+  b.classList.add('etr-menu-item');b.style.display='block';
+  b.addEventListener('click',function(){menu.classList.remove('open');},true);
+  var h=sectionEls[sectionFor(text)];
+  var anchor=h.nextElementSibling;
+  while(anchor&&anchor.tagName!=='H3')anchor=anchor.nextElementSibling;
+  menu.insertBefore(b,anchor);
+ });
+ /* hide emptied docks/bars and duplicate clone-hub panels */
+ document.querySelectorAll('body>div').forEach(function(d){
+  if(d===menu||d.id==='auth-gate'||d.id==='etr-game-root')return;
+  if(d.id==='etranom-button-dock'){d.style.display='none';return;}
+  var bs=[].slice.call(d.querySelectorAll(':scope>button'));
+  if(bs.length>=3&&d.style.position==='fixed'){
+   var dup=bs.filter(function(b){return seen[(b.textContent||'').trim().replace(/\s+/g,' ')];}).length;
+   if(dup/bs.length>=0.7){d.style.display='none';d.classList.add('etr-clone-hub');return;}
+   if(!d.classList.contains('etr-sheet'))d.classList.add('etr-sheet');
+  }
+ });
+ /* battle bar: joystick bottom-left, battle/door bottom-right */
+ var battle=document.getElementById('etr-battle-btn');
+ if(battle&&battle.parentElement&&battle.parentElement.parentElement)
+  battle.parentElement.parentElement.id='etr-action-bar';
+ /* duplicate round joystick from overlay renderer */
+ document.querySelectorAll('body>div').forEach(function(d){
+  var t=(d.textContent||'').trim();
+  if(d.style.position==='fixed'&&d.style.borderRadius==='50%'&&(t==='◉'||t==='◀'||t==='▶'||t==='▲'||t==='▼'))d.style.display='none';
+ });
+}
+function gate(){
+ var g=document.getElementById('auth-gate');
+ var auth=!!g&&!g.classList.contains('hidden')&&getComputedStyle(g).display!=='none';
+ document.body.classList.toggle('etr-auth-mode',auth);
+ if(auth)menu.classList.remove('open');
+ return auth;
+}
+collect();gate();
+[400,900,1800,3200,6000].forEach(function(ms){setTimeout(function(){collect();gate();},ms);});
+setInterval(gate,350);
+var g=document.getElementById('auth-gate');
+if(g&&window.MutationObserver)new MutationObserver(gate).observe(g,{attributes:true,attributeFilter:['class','style']});
+window.ETRANOM_V4098={menuItems:function(){return menu.querySelectorAll('.etr-menu-item').length;},
+ sections:function(){return SECTIONS.map(function(s){return s[0];});},authMode:gate};
+})();
+;
+
+/* --- overlay script 98/133 --- */
+/* V4099 UI polish: sheet close + one panel at a time + Esc + HUD placement + player summary in menu */
+(function(){
+var menu=document.getElementById('etr-pro-menu'),menuBtn=document.getElementById('etr-pro-menu-btn');
+if(!menu)return;
+var summary=document.createElement('div');summary.className='etr-menu-summary';summary.id='etr-menu-summary';
+var search=document.getElementById('etr-pro-search');
+if(search&&search.nextSibling)menu.insertBefore(summary,search.nextSibling);else menu.prepend(summary);
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function refreshSummary(){var p=prog();summary.innerHTML='🧙 <b>'+(p.name||'ماجراجو')+'</b> · سطح '+(p.level||1)+' از ۱۰۰<br>💰 '+(p.gold||0)+' طلا · 🏆 '+(p.wins||0)+' پیروزی · 🐉 '+(p.bossKills||0)+' باس‌کشی';}
+refreshSummary();
+if(menuBtn)menuBtn.addEventListener('click',refreshSummary);
+function sheets(){return [].slice.call(document.querySelectorAll('.etr-sheet'));}
+function decorate(){
+ sheets().forEach(function(sh){
+  if(sh.dataset.etrClose)return;sh.dataset.etrClose='1';
+  var c=document.createElement('button');c.className='etr-sheet-close';c.textContent='✕ بستن';
+  c.setAttribute('aria-label','بستن پنل');
+  c.onclick=function(e){e.stopPropagation();sh.style.display='none';};
+  sh.prepend(c);
+ });
+ /* quest HUD: keep clear of menu button */
+ document.querySelectorAll('body>div').forEach(function(d){
+  if(d.style.position==='fixed'&&!d.querySelector('button')&&(d.textContent||'').indexOf('هدف:')>-1)
+   d.classList.add('etr-quest-hud');
+ });
+}
+menu.addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('.etr-menu-item'):null;if(!b)return;
+ var before=sheets().filter(function(sh){return sh.style.display==='flex'||sh.style.display==='block';});
+ setTimeout(function(){
+  decorate();
+  var now=sheets().filter(function(sh){return sh.style.display==='flex'||sh.style.display==='block';});
+  var fresh=now.filter(function(sh){return before.indexOf(sh)<0;});
+  var keep=fresh.length?fresh[fresh.length-1]:(now.length===1?now[0]:null);
+  if(keep)sheets().forEach(function(sh){if(sh!==keep)sh.style.display='none';});
+ },60);
+},true);
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){menu.classList.remove('open');sheets().forEach(function(sh){sh.style.display='none';});}
+});
+decorate();[900,2500,6000].forEach(function(ms){setTimeout(decorate,ms);});
+window.ETRANOM_V4099={sheets:function(){return sheets().length;},summary:refreshSummary};
+})();
+
+/* V4100 quick action bar: menu / character / guide / market, always in place at bottom */
+(function(){
+var bar=document.createElement('div');bar.id='etr-quick-bar';bar.setAttribute('dir','rtl');
+document.body.appendChild(bar);
+function findItem(keys){
+ var items=document.querySelectorAll('#etr-pro-menu .etr-menu-item');
+ for(var i=0;i<items.length;i++)for(var j=0;j<keys.length;j++)
+  if(items[i].textContent.indexOf(keys[j])>-1)return items[i];
+ return null;
+}
+function add(label,fn){
+ var b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.appendChild(b);return b;
+}
+add('☰ منو',function(){var m=document.getElementById('etr-pro-menu');if(m)m.classList.toggle('open');});
+[['🧙 شخصیت',['شخصیت من','پروفایل']],['📜 ماموریت',['راهنمای ماجراجو','ماموریت']],['🏪 بازار',['بازار بازیکن رن','بازار']]].forEach(function(q){
+ add(q[0],function(){
+  var m=document.getElementById('etr-pro-menu');if(m)m.classList.remove('open');
+  var item=findItem(q[1]);if(item)item.click();
+ });
+});
+window.ETRANOM_V4100={quickButtons:function(){return bar.children.length;}};
+})();
+
+/* V4101 real UI settings: font size, reduce motion, menu side — saved and applied */
+(function(){
+var menu=document.getElementById('etr-pro-menu');if(!menu)return;
+var KEY='etranom_ui_settings_v4101';
+var set={font:13,reduceMotion:false,menuLeft:false};
+try{Object.assign(set,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+function apply(){
+ document.documentElement.style.setProperty('--etr-ui-font',set.font+'px');
+ document.body.classList.toggle('etr-reduce-motion',!!set.reduceMotion);
+ document.body.classList.toggle('etr-menu-left',!!set.menuLeft);
+ try{localStorage.setItem(KEY,JSON.stringify(set));}catch(e){}
+}
+var panel=document.createElement('div');panel.className='etr-sheet';panel.setAttribute('dir','rtl');
+panel.style.cssText='position:fixed;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;color:#f3e9d2';
+document.body.appendChild(panel);
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:92vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},4500);}
+function item(label,fn){
+ var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif;cursor:pointer';
+ b.onclick=fn;panel.appendChild(b);return b;
+}
+function status(){show('⚙ تنظیمات رابط<br>اندازه متن منو: '+set.font+'px · کاهش حرکت: '+(set.reduceMotion?'روشن':'خاموش')+' · جای منو: '+(set.menuLeft?'چپ':'راست')+'<br>همه ذخیره و اعمال شده‌اند.');}
+item('🔎 متن منو بزرگ‌تر',function(){set.font=Math.min(17,set.font+1);apply();status();});
+item('🔍 متن منو کوچک‌تر',function(){set.font=Math.max(11,set.font-1);apply();status();});
+item('🌀 کاهش حرکت و انیمیشن',function(){set.reduceMotion=!set.reduceMotion;apply();status();});
+item('↔ جابه‌جایی جای منو راست/چپ',function(){set.menuLeft=!set.menuLeft;apply();status();});
+item('📋 وضعیت تنظیمات رابط',status);
+var toggle=document.createElement('button');toggle.className='etr-menu-item';toggle.textContent='⚙ تنظیمات رابط و دکمه‌ها';
+toggle.onclick=function(){menu.classList.remove('open');panel.style.display=panel.style.display==='flex'?'none':'flex';};
+var heads=menu.querySelectorAll('h3');menu.appendChild(toggle);
+apply();
+window.ETRANOM_V4101={settings:function(){return Object.assign({},set);}};
+})();
+;
+
+/* --- overlay script 99/133 --- */
+/* V4099-V4107: every live panel becomes one clean sheet with a close button; only one sheet open; Escape closes. */
+(function(){
+function sheets(){return [].slice.call(document.querySelectorAll('body>div')).filter(function(d){
+ return d.style.position==='fixed'&&parseInt(d.style.top,10)===124&&d.querySelectorAll(':scope>button').length>=2;});}
+function polish(){
+ sheets().forEach(function(p){
+  p.classList.add('etr-sheet');
+  if(!p.querySelector(':scope>.etr-sheet-close')){
+   var c=document.createElement('button');c.className='etr-sheet-close';c.textContent='✕ بستن بخش';
+   c.onclick=function(){p.style.display='none';};
+   p.insertBefore(c,p.firstChild);
+  }
+ });
+}
+var observer=new MutationObserver(function(){
+ polish();
+ var open=sheets().filter(function(p){return p.style.display==='flex';});
+ if(open.length>1){var keep=open[open.length-1];open.forEach(function(p){if(p!==keep)p.style.display='none';});}
+});
+observer.observe(document.body,{attributes:true,subtree:true,attributeFilter:['style']});
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){sheets().forEach(function(p){p.style.display='none';});
+  var m=document.getElementById('etr-pro-menu');if(m)m.classList.remove('open');}
+});
+polish();[500,1500,3500,6500].forEach(function(ms){setTimeout(polish,ms);});
+window.ETRANOM_V4099={sheets:function(){return sheets().length;},polish:polish};
+})();
+;
+
+/* --- overlay script 100/133 --- */
+/* V4108-V4116 region mastery live panel */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+function makePanel(label,top){
+ var toggle=document.createElement('button');toggle.textContent=label;
+ toggle.style.cssText='position:fixed;left:10px;top:'+top+'px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+ document.body.appendChild(toggle);
+ var panel=document.createElement('div');
+ panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+ document.body.appendChild(panel);
+ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+ return panel;
+}
+function item(panel,label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);return b;}
+
+var panel=makePanel('🏅 تسلط منطقه‌ها و پیمان خاکستر',4100);
+var TIERS=[[3,120,60,1,'آشنای منطقه'],[10,350,180,2,'شکارچی منطقه'],[25,900,450,4,'فرمانروای منطقه']];
+for(var r=1;r<=10;r++)(function(region){
+ item(panel,'⚔ ثبت پیروزی منطقه '+region+' · سطح '+((region-1)*10+1)+' تا '+(region*10),function(){
+  var need=(region-1)*10+1;
+  if(prog.level<need){show('سطح '+need+' برای منطقه '+region+' لازم است؛ سطح تو '+prog.level);return;}
+  prog.regionWins=prog.regionWins||{};prog.regionWins[region]=(prog.regionWins[region]||0)+1;prog.wins++;save();
+  show('⚔ پیروزی منطقه '+region+' ثبت شد<br>پیروزی‌های این منطقه: '+prog.regionWins[region]);
+ });
+ TIERS.forEach(function(t,tier){
+  item(panel,'🏅 منطقه '+region+' · '+t[4]+' · '+t[0]+' پیروزی',function(){
+   prog.regionWins=prog.regionWins||{};prog.masteryClaimed=prog.masteryClaimed||{};
+   var wins=prog.regionWins[region]||0,key=region+':'+tier;
+   if(wins<t[0]){show(t[0]+' پیروزی در منطقه '+region+' لازم است؛ داری '+wins);return;}
+   if(prog.masteryClaimed[key]){show('جایزه «'+t[4]+'» منطقه '+region+' قبلاً گرفته شده.');return;}
+   prog.masteryClaimed[key]=true;prog.gold+=t[1];prog.xp+=t[2];prog.power+=t[3];save();
+   show('🏅 '+t[4]+' منطقه '+region+' شدی<br>+'+t[1]+' طلا، +'+t[2]+' تجربه، قدرت +'+t[3]);
+  });
+ });
+})(r);
+item(panel,'🏅 وضعیت تسلط منطقه‌ها',function(){
+ prog.regionWins=prog.regionWins||{};prog.masteryClaimed=prog.masteryClaimed||{};
+ var total=0;for(var i=1;i<=10;i++)total+=prog.regionWins[i]||0;
+ show('پیروزی منطقه‌ای: '+total+'<br>جایزه‌های تسلط: '+Object.keys(prog.masteryClaimed).length+' از ۳۰<br>سطح '+prog.level+' از ۱۰۰ · قدرت '+prog.power);
+});
+})();
+;
+
+/* --- overlay script 101/133 --- */
+/* V4117-V4125 Ash Star Forge + presence rank live panel */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;prog.wins=prog.wins||0;prog.hp=prog.hp||243;prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+function makePanel(label,top){
+ var toggle=document.createElement('button');toggle.textContent=label;
+ toggle.style.cssText='position:fixed;left:10px;top:'+top+'px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+ document.body.appendChild(toggle);
+ var panel=document.createElement('div');
+ panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+ document.body.appendChild(panel);
+ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+ return panel;
+}
+function item(panel,label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);return b;}
+
+var panel=makePanel('⭐ آهنگری ستاره خاکستر و رتبه حضور',4160);
+var RARITY=['معمولی','غیرمعمول','کمیاب','حماسی','افسانه‌ای','اسطوره‌ای'];
+function cost(star){return{gold:150+star*150,materials:3+star*2,gems:star>=3?1:0};}
+item(panel,'⭐ ارتقای ستاره تجهیزات برام',function(){
+ prog.gearStar=prog.gearStar||0;
+ if(prog.gearStar>=5){show('⭐ تجهیزات در ستاره اسطوره‌ای است؛ بالاتر ندارد.');return;}
+ var c=cost(prog.gearStar);
+ if(prog.gold<c.gold||prog.materials<c.materials||prog.gems<c.gems){
+  show('برای ستاره '+(prog.gearStar+1)+': '+c.gold+' طلا، '+c.materials+' مواد'+(c.gems?' و '+c.gems+' جواهر':'')+' لازم است.');return;}
+ prog.gold-=c.gold;prog.materials-=c.materials;prog.gems-=c.gems;prog.gearStar++;prog.power+=3+prog.gearStar;save();
+ show('⭐ تجهیزات ستاره '+prog.gearStar+' شد · '+RARITY[prog.gearStar]+'<br>قدرت تو: '+prog.power);
+});
+item(panel,'💎 خرید جواهر ستاره با ۲۵۰ طلا',function(){
+ if(prog.gold<250){show('۲۵۰ طلا برای جواهر لازم است؛ داری '+prog.gold);return;}
+ prog.gold-=250;prog.gems++;save();show('💎 یک جواهر گرفتی<br>جواهرها: '+prog.gems);
+});
+item(panel,'👑 رتبه حضور زنده من',function(){
+ var score=prog.level*100+prog.wins*10+prog.bossKills*50+Math.floor(prog.gold/10)+prog.power*5;
+ var rank=score>=15000?'افسانه خاکستر':score>=7000?'فرمانروای خاکستر':score>=3000?'قهرمان خاکستر':score>=1000?'ماجراجوی خاکستر':'تازه‌وارد خاکستر';
+ prog.presenceScore=score;save();
+ show('👑 '+rank+'<br>امتیاز حضور: '+score+'<br>سطح '+prog.level+' · پیروزی '+prog.wins+' · باس‌کشی '+prog.bossKills+' · قدرت '+prog.power);
+});
+item(panel,'⭐ وضعیت ستاره و منابع',function(){
+ prog.gearStar=prog.gearStar||0;var c=prog.gearStar<5?cost(prog.gearStar):null;
+ show('ستاره تجهیزات: '+prog.gearStar+' از ۵ · '+RARITY[prog.gearStar]+'<br>طلا '+prog.gold+' · مواد '+prog.materials+' · جواهر '+prog.gems+(c?'<br>ستاره بعدی: '+c.gold+' طلا، '+c.materials+' مواد'+(c.gems?'، '+c.gems+' جواهر':''):''));
+});
+})();
+;
+
+/* --- overlay script 102/133 --- */
+/* V4126-V4134: professional categorized menu with chips, favorites, recent and continuous collection */
+(function(){
+var menu=document.getElementById('etr-pro-menu'),search=document.getElementById('etr-pro-search');if(!menu||!search)return;
+var tools=document.createElement('div');tools.id='etr-ui-tools';
+var chips=document.createElement('div');chips.id='etr-ui-chips';
+var favHead=document.createElement('h3');favHead.textContent='⭐ علاقه‌مندی‌ها';
+var favBox=document.createElement('div');favBox.className='etr-ui-special';
+var recentHead=document.createElement('h3');recentHead.textContent='🕘 اخیراً استفاده‌شده';
+var recentBox=document.createElement('div');recentBox.className='etr-ui-special';
+tools.appendChild(search);tools.appendChild(chips);menu.insertBefore(tools,menu.firstChild);
+menu.insertBefore(favHead,tools.nextSibling);menu.insertBefore(favBox,favHead.nextSibling);
+menu.insertBefore(recentHead,favBox.nextSibling);menu.insertBefore(recentBox,recentHead.nextSibling);
+function load(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch(e){return d;}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var favorites=load('etranom_ui_favorites',[]),recent=load('etranom_ui_recent',[]),active='همه';
+var cats=['همه','⭐ علاقه‌مندی‌ها','🏙 شهر','⚔ نبرد','🧭 سفر','👥 انجمن و اجتماعی','💰 اقتصاد و حرفه‌ها','📈 پیشرفت'];
+cats.forEach(function(c){var b=document.createElement('button');b.textContent=c;if(c==='همه')b.classList.add('active');
+ b.onclick=function(){active=c;chips.querySelectorAll('button').forEach(function(x){x.classList.toggle('active',x===b);});apply();};chips.appendChild(b);});
+function label(b){return (b.dataset.etrLabel||b.textContent.replace(/[☆★]/g,'')).trim().replace(/\s+/g,' ');}
+function sectionOf(b){var n=b.previousElementSibling;while(n&&n.tagName!=='H3')n=n.previousElementSibling;return n?n.textContent.trim():'';}
+function decorate(b){
+ if(b.dataset.etrDecorated)return;b.dataset.etrDecorated='1';b.dataset.etrLabel=label(b);
+ var star=document.createElement('span');star.className='etr-fav-star';star.textContent=favorites.indexOf(b.dataset.etrLabel)>-1?'★':'☆';
+ if(favorites.indexOf(b.dataset.etrLabel)>-1)star.classList.add('on');
+ star.onclick=function(e){e.preventDefault();e.stopPropagation();var key=b.dataset.etrLabel,i=favorites.indexOf(key);
+  if(i>-1)favorites.splice(i,1);else favorites.unshift(key);favorites=favorites.slice(0,24);store('etranom_ui_favorites',favorites);refreshSpecial();apply();};
+ b.appendChild(star);
+ b.addEventListener('click',function(){var key=b.dataset.etrLabel;recent=[key].concat(recent.filter(function(x){return x!==key;})).slice(0,8);store('etranom_ui_recent',recent);setTimeout(refreshSpecial,50);});
+}
+function cloneInto(box,key){
+ var src=[].slice.call(menu.querySelectorAll('.etr-menu-item')).find(function(b){return b.dataset.etrLabel===key;});if(!src)return;
+ var c=document.createElement('button');c.className='etr-menu-item';c.textContent=key;
+ c.onclick=function(){menu.classList.remove('open');src.click();};box.appendChild(c);
+}
+function refreshSpecial(){
+ menu.querySelectorAll('.etr-menu-item').forEach(function(b){if(!b.closest('.etr-ui-special')){decorate(b);
+  var star=b.querySelector('.etr-fav-star');if(star){var on=favorites.indexOf(b.dataset.etrLabel)>-1;star.textContent=on?'★':'☆';star.classList.toggle('on',on);}}});
+ favBox.innerHTML='';recentBox.innerHTML='';
+ favorites.forEach(function(k){cloneInto(favBox,k);});recent.forEach(function(k){cloneInto(recentBox,k);});
+ favHead.style.display=favBox.children.length?'flex':'none';recentHead.style.display=recentBox.children.length?'flex':'none';
+}
+function apply(){
+ var q=search.value.trim();
+ menu.querySelectorAll('h3').forEach(function(h){
+  if(h===favHead||h===recentHead)return;
+  var show=active==='همه'||active===h.textContent.trim();h.style.display=show?'flex':'none';
+  var n=h.nextElementSibling;
+  while(n&&n.tagName!=='H3'){if(n.classList.contains('etr-menu-item'))n.style.display=(show&&(!q||label(n).indexOf(q)>-1))?'block':'none';n=n.nextElementSibling;}
+ });
+ var special=active==='همه'||active==='⭐ علاقه‌مندی‌ها';
+ favHead.style.display=special&&favBox.children.length?'flex':'none';favBox.style.display=special?'flex':'none';
+ recentHead.style.display=active==='همه'&&recentBox.children.length?'flex':'none';recentBox.style.display=active==='همه'?'flex':'none';
+}
+search.addEventListener('input',apply);
+var keywords=[['🏙 شهر',['شهر','آبادی','مسافرخانه','درمانگاه','فواره','دروازه','خانه','باغ','اصطبل','معبد','کتابخانه']],['⚔ نبرد',['نبرد','PvP','آرنا','سیاه‌چال','برج','باس','تورنمنت','دوئل','شکار','چالش']],['🧭 سفر',['سفر','منطقه','محدوده','کاروان','دریایی','اعزام','اکتشاف']],['👥 انجمن و اجتماعی',['انجمن','اجتماعی','گروه','چت','هدیه','معامله','همراه']],['💰 اقتصاد و حرفه‌ها',['اقتصاد','حرفه','حراج','بانک','ماهیگیری','معدن','آشپزی','کیمیاگری','ساخت','کارگاه','بازار','قرارداد']]];
+function collectNew(){
+ var existing={};menu.querySelectorAll('.etr-menu-item').forEach(function(b){existing[label(b)]=true;});
+ document.querySelectorAll('body>button').forEach(function(b){
+  if(b.id==='etr-pro-menu-btn'||b.id==='etr-battle-btn'||b.id==='etr-door-btn'||menu.contains(b))return;
+  var text=(b.textContent||'').trim();if(!text||text.indexOf('نبرد ETRANOM')>-1)return;
+  if(existing[text]){b.style.display='none';return;}
+  var sec='📈 پیشرفت';for(var i=0;i<keywords.length;i++)if(keywords[i][1].some(function(k){return text.indexOf(k)>-1;})){sec=keywords[i][0];break;}
+  var heads=[].slice.call(menu.querySelectorAll('h3'));var h=heads.find(function(x){return x.textContent.trim()===sec;});if(!h)return;
+  var anchor=h.nextElementSibling;while(anchor&&anchor.tagName!=='H3')anchor=anchor.nextElementSibling;
+  b.classList.add('etr-menu-item');b.style.display='block';menu.insertBefore(b,anchor);existing[text]=true;
+ });
+ refreshSpecial();apply();
+}
+collectNew();setInterval(collectNew,2500);
+window.ETRANOM_V4126={collect:collectNew,favorites:function(){return favorites.slice();},recent:function(){return recent.slice();}};
+})();
+;
+
+/* --- overlay script 103/133 --- */
+/* V4135-V4143 daily contracts live panel */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.wins=prog.wins||0;prog.bossKills=prog.bossKills||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function day(){return new Date().toISOString().slice(0,10);}
+var toast=document.createElement('div');toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='📜 قراردادهای روزانه شهر';toggle.style.cssText='position:fixed;left:10px;top:4220px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';document.body.appendChild(toggle);
+var panel=document.createElement('div');panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+function item(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';b.onclick=fn;panel.appendChild(b);}
+function claim(id,check,consume,gold,xp,name){
+ prog.contractClaims=prog.contractClaims||{};var key=day()+':'+id;
+ if(prog.contractClaims[key]){show('قرارداد «'+name+'» امروز انجام شده.');return;}
+ var err=check();if(err){show(err);return;}if(consume)consume();
+ prog.contractClaims[key]=true;prog.gold+=gold;prog.xp+=xp;save();
+ show('📜 قرارداد «'+name+'» کامل شد<br>+'+gold+' طلا، +'+xp+' تجربه<br>طلا: '+prog.gold);
+}
+item('⚔ قرارداد شکار · ۳ پیروزی · ۱۸۰ طلا',function(){claim('hunt',function(){return prog.wins<3?'۳ پیروزی لازم است؛ داری '+prog.wins:null;},null,180,90,'شکار');});
+item('👑 قرارداد باس · ۱ باس‌کشی · ۳۲۰ طلا',function(){claim('boss',function(){return prog.bossKills<1?'۱ باس‌کشی لازم است؛ داری '+prog.bossKills:null;},null,320,160,'باس');});
+item('📦 قرارداد تأمین شهر · ۵ مواد · ۲۴۰ طلا',function(){claim('supply',function(){return prog.materials<5?'۵ مواد لازم است؛ داری '+prog.materials:null;},function(){prog.materials-=5;},240,110,'تأمین شهر');});
+item('📜 وضعیت قراردادهای امروز',function(){prog.contractClaims=prog.contractClaims||{};var n=['hunt','boss','supply'].filter(function(id){return prog.contractClaims[day()+':'+id];}).length;show('قراردادهای امروز: '+n+' از ۳<br>پیروزی '+prog.wins+' · باس‌کشی '+prog.bossKills+' · مواد '+prog.materials+' · طلا '+prog.gold);});
+})();
+;
+
+/* --- overlay script 104/133 --- */
+/* V4144-V4152 settlement expeditions live panel */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.gems=prog.gems||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function day(){return new Date().toISOString().slice(0,10);}
+var toast=document.createElement('div');toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🧭 اعزام به آبادی‌ها';toggle.style.cssText='position:fixed;left:10px;top:4280px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';document.body.appendChild(toggle);
+var panel=document.createElement('div');panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+function item(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';b.onclick=fn;panel.appendChild(b);}
+function run(id,name,cost,gold,xp,materials,gems){
+ prog.expeditionClaims=prog.expeditionClaims||{};var key=day()+':'+id;
+ if(prog.expeditionClaims[key]){show('اعزام «'+name+'» امروز انجام شده.');return;}
+ if(prog.gold<cost){show(cost+' طلا برای اعزام لازم است؛ داری '+prog.gold);return;}
+ prog.gold+=gold-cost;prog.xp+=xp;prog.materials+=materials;prog.gems+=gems;prog.expeditionClaims[key]=true;save();
+ show('🧭 اعزام «'+name+'» برگشت<br>+'+gold+' طلا، +'+xp+' تجربه، +'+materials+' مواد'+(gems?'، +'+gems+' جواهر':'')+'<br>طلا: '+prog.gold);
+}
+item('🌾 اعزام کشتزار · هزینه ۶۰ · پاداش ۱۵۰ طلا',function(){run('grain','کشتزار',60,150,80,2,0);});
+item('🪵 اعزام ریشه‌چوب · هزینه ۱۰۰ · پاداش ۲۴۰ طلا',function(){run('root','ریشه‌چوب',100,240,130,4,0);});
+item('⛏ اعزام سنگ‌آهن · هزینه ۱۶۰ · پاداش ۳۸۰ طلا و جواهر',function(){run('iron','سنگ‌آهن',160,380,210,6,1);});
+item('🧭 وضعیت اعزام‌های امروز',function(){prog.expeditionClaims=prog.expeditionClaims||{};var n=['grain','root','iron'].filter(function(id){return prog.expeditionClaims[day()+':'+id];}).length;show('اعزام‌های امروز: '+n+' از ۳<br>طلا '+prog.gold+' · مواد '+prog.materials+' · جواهر '+prog.gems+' · سطح '+prog.level);});
+})();
+;
+
+/* --- overlay script 105/133 --- */
+/* V4153 movement-first: walk on map to gate/buildings/NPCs/monsters; extra buttons removed */
+(function(){
+var hud=document.createElement('div');hud.id='etr-move-hud';
+hud.innerHTML='<button id="etr-move-battle" style="display:none">⚔ نبرد</button><button id="etr-move-interact" style="display:none">✋ تعامل</button>';
+document.body.appendChild(hud);
+var bag=document.createElement('button');bag.id='etr-move-bag';bag.textContent='🎒';bag.title='شخصیت و کوله';document.body.appendChild(bag);
+var sheet=document.createElement('div');sheet.id='etr-move-sheet';document.body.appendChild(sheet);
+var hint=document.createElement('div');hint.id='etr-move-hint';hint.textContent='با جوی‌استیک حرکت کن · برو تا دروازه، در ساختمان یا NPC';document.body.appendChild(hint);
+var interactBtn=document.getElementById('etr-move-interact'),battleBtn=document.getElementById('etr-move-battle');
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function doubleTap(){window.dispatchEvent(new Event('touchend'));setTimeout(function(){window.dispatchEvent(new Event('touchend'));},70);}
+interactBtn.onclick=function(){
+ var label=interactBtn.textContent||'';
+ if(label.indexOf('سیاه‌چال')>=0||label.indexOf('برج باستانی')>=0||label.indexOf('مردم آبادی')>=0){
+   var p=prog();p.gold=p.gold||0;p.xp=p.xp||0;p.materials=typeof p.materials==='number'?p.materials:0;
+   var today=new Date().toISOString().slice(0,10);p.walkClaims=p.walkClaims||{};
+   var key=today+':'+(label.indexOf('سیاه‌چال')>=0?'dungeon':label.indexOf('برج')>=0?'tower':'settlement');
+   if(p.walkClaims[key]){sheet.innerHTML='امروز اینجا را کامل کرده‌ای؛ فردا برگرد.<br><button onclick="document.getElementById(\'etr-move-sheet\').style.display=\'none\'">✕ بستن</button>';}
+   else{p.walkClaims[key]=true;var g=label.indexOf('برج')>=0?180:label.indexOf('سیاه‌چال')>=0?140:70;
+     p.gold+=g;p.xp+=Math.round(g*.6);p.materials+=2;
+     try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}
+     sheet.innerHTML='✓ کامل شد<br>+'+g+' طلا · +'+Math.round(g*.6)+' تجربه · +۲ مواد<br>طلا: '+p.gold+'<br><button onclick="document.getElementById(\'etr-move-sheet\').style.display=\'none\'">✕ بستن</button>';}
+   sheet.style.display='block';return;
+ }
+ doubleTap();
+};
+battleBtn.onclick=function(){var b=document.getElementById('etr-battle-btn');if(b)b.click();};
+bag.onclick=function(){var p=prog();sheet.innerHTML='<h3 style="margin:0;color:#ffe9a8">🧙 Eron · سطح '+(p.level||1)+' از ۱۰۰</h3>❤ جان '+(p.hp==null?243:p.hp)+' · 🪙 طلا '+(p.gold||0)+' · ⚔ برد '+(p.wins||0)+'<br>🧪 معجون '+(p.potions||0)+' · 🌿 گیاه '+(p.herbs||0)+' · ⛏ سنگ '+(p.ore||0)+'<br><button id="etr-move-potion">🧪 خوردن معجون</button><button id="etr-move-close">✕ بستن</button>';
+sheet.style.display='block';
+document.getElementById('etr-move-close').onclick=function(){sheet.style.display='none';};
+document.getElementById('etr-move-potion').onclick=function(){window.dispatchEvent(new KeyboardEvent('keydown',{key:'h'}));sheet.style.display='none';};};
+var npcs=[['برام',.82,.42],['الا',.18,.42],['لیورا',.15,.68],['تورن',.85,.68],['نارا',.50,.72],['آمون',.32,.66],['سنا',.68,.66],['میرا',.22,.80],['آردن',.50,.34],['رن',.78,.80]];
+var mons=[['گرگ وحشی',.24,.58],['مرد مرده',.48,.66],['جادوگر مرده',.66,.58]];
+function context(pos){
+ if(!pos)return{interact:null,battle:null};
+ var x=pos.x,y=pos.y,inside=pos.inside;
+ if(inside==='region'){
+   for(var i=0;i<mons.length;i++){if(Math.abs(x-mons[i][1])<.13&&Math.abs(y-mons[i][2])<.13)return{interact:null,battle:'⚔ نبرد با '+mons[i][0]};}
+   if(Math.abs(x-.82)<.13&&y<.52)return{interact:null,battle:'⚔ نبرد با باس منطقه ۱'};
+   if(Math.abs(x-.16)<.13&&y<.48)return{interact:'🏰 ورود به سیاه‌چال بیشه خارزار',battle:null};
+   if(Math.abs(x-.50)<.13&&y<.44)return{interact:'🗼 ورود به برج باستانی',battle:null};
+   if(Math.abs(x-.16)<.12&&Math.abs(y-.74)<.12)return{interact:'🎁 باز کردن صندوق جنگل سوخته',battle:null};
+   if(y>.80)return{interact:'🏰 برگشت به شهر خاکستر',battle:null};
+   return{interact:null,battle:null};
+ }
+ if(inside==='grainfield'||inside==='rootwood'||inside==='ironhollow'){
+   if(y>.80)return{interact:'🏰 برگشت به شهر خاکستر',battle:null};
+   if(Math.abs(x-.5)<.18&&Math.abs(y-.55)<.18)return{interact:'💬 گفتگو با مردم آبادی',battle:null};
+   return{interact:null,battle:null};
+ }
+ if(inside){
+   if(Math.abs(x-.72)<.16&&['smith','inn','alchemy','guild','clinic','enchanter','shrine','stable','guard','market','pvp'].indexOf(inside)>=0)return{interact:'✋ تعامل با NPC',battle:null};
+   if(y>.78)return{interact:'🚪 خروج از ساختمان',battle:null};
+   return{interact:null,battle:null};
+ }
+ if(y<.42&&x>=.38&&x<=.62)return{interact:'🌲 ورود به جنگل سوخته',battle:null};
+ if(y<.42&&x<.35)return{interact:'🛏 ورود به مسافرخانه الا',battle:null};
+ if(y<.42&&x>.65)return{interact:'⚒ ورود به آهنگری برام',battle:null};
+ if(y>=.42&&y<.65&&x<.30)return{interact:'⚗ ورود به کیمیاگری لیورا',battle:null};
+ if(y>.80)return{interact:'🏡 ورود به آبادی',battle:null};
+ for(var j=0;j<npcs.length;j++){if(Math.abs(x-npcs[j][1])<.09&&Math.abs(y-npcs[j][2])<.09)return{interact:'💬 گفتگو با '+npcs[j][0],battle:null};}
+ return{interact:null,battle:null};
+}
+window.__etrMoveContext=context;
+function enforce(){
+ var inWorld=!!document.querySelector('.explore-viewport');
+ hud.style.display=inWorld?'flex':'none';bag.style.display=inWorld?'block':'none';hint.style.display=inWorld?'block':'none';
+ if(!inWorld)sheet.style.display='none';
+ /* joystick bar: keep only joystick, bottom-left */
+ var joy=document.getElementById('etr-joy');
+ if(joy&&joy.parentElement){var bar=joy.parentElement;bar.id='etr-joy-bar';
+   bar.style.setProperty('left','14px','important');bar.style.setProperty('bottom','calc(18px + env(safe-area-inset-bottom,0px))','important');
+   Array.prototype.forEach.call(bar.children,function(ch){if(ch!==joy)ch.style.setProperty('display','none','important');});
+   if(inWorld)bar.style.setProperty('display','flex','important');}
+ /* hide every other fixed button/panel/toast/menu (travel, menus, panels, social, music...) */
+ Array.prototype.forEach.call(document.body.children,function(el){
+   if(el===hud||el===bag||el===sheet||el===hint)return;
+   if(el.tagName==='CANVAS'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+   if(el.id==='etr-joy-bar')return;
+   if(el.querySelector&&el.querySelector('.explore-viewport'))return;
+   if(el.querySelector&&el.querySelector('[data-act]'))return; /* battle card frame */
+   var st=window.getComputedStyle(el);
+   if(st.position==='fixed')el.style.setProperty('display','none','important');
+ });
+ var pos=window.__etrPos||null;
+ if(!pos){try{pos=JSON.parse(localStorage.getItem('etranom_pos')||'null');}catch(e){}}
+ var ctx=context(pos);
+ interactBtn.style.display=ctx.interact?'block':'none';if(ctx.interact)interactBtn.textContent=ctx.interact;
+ battleBtn.style.display=ctx.battle?'block':'none';if(ctx.battle)battleBtn.textContent=ctx.battle;
+}
+setInterval(enforce,350);enforce();
+})();
+;
+
+/* --- overlay script 106/133 --- */
+/* V4154-V4162 movement-first: auto walk-in gate/doors/settlements/exits; no travel button */
+(function(){
+var lastZone=null,lastFire=0,lastInside='__init';
+function zoneOf(p){
+ if(!p)return null;var x=p.x,y=p.y,inside=p.inside||null;
+ if(inside)return y>.84?'exit':null;
+ if(y<.34&&x>=.38&&x<=.62)return 'gate';
+ if(y<.34&&x<.35)return 'inn';
+ if(y<.34&&x>.65)return 'smith';
+ if(y>=.42&&y<.65&&x<.30)return 'alchemy';
+ if(y>.84)return 'settlement';
+ return null;
+}
+function fire(){
+ window.dispatchEvent(new Event('touchend'));
+ setTimeout(function(){window.dispatchEvent(new Event('touchend'));},70);
+}
+setInterval(function(){
+ if(!document.querySelector('.explore-viewport'))return;
+ var p=window.__etrPos;if(!p)return;
+ var inside=p.inside||null;
+ if(inside!==lastInside){lastInside=inside;lastZone=null;lastFire=Date.now();}
+ var z=zoneOf(p);
+ var hint=document.getElementById('etr-move-hint');
+ if(hint){
+   hint.textContent=inside==='region'?'در جنگل سوخته حرکت کن · نزدیک هیولا نبرد، جنوب برگشت به شهر'
+     :inside?'داخل ساختمان حرکت کن · نزدیک NPC تعامل، جنوب خروج'
+     :'با جوی‌استیک حرکت کن · شمال دروازه و ساختمان‌ها، جنوب آبادی‌ها';
+ }
+ if(!z){lastZone=null;return;}
+ if(z===lastZone)return;
+ if(Date.now()-lastFire<2500)return;
+ lastZone=z;lastFire=Date.now();fire();
+},220);
+window.__etrWalkZone=zoneOf;
+})();
+;
+
+/* --- overlay script 107/133 --- */
+/* V4163-V4171 movement-first: walk into every building, bump monsters to battle, NPC talk by proximity, zone entry by walking east. No travel buttons. */
+(function(){
+var toast=document.createElement('div');toast.id='etr-walk-toast';
+toast.style.cssText='position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2002;display:none;max-width:92vw;background:rgba(18,12,32,.94);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:10px 16px;font:700 13px Tahoma,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6)';
+document.body.appendChild(toast);
+var toastUntil=0;
+function say(t,ms){toast.textContent=t;toast.style.display='block';toastUntil=Date.now()+(ms||3200);}
+function fire(){window.dispatchEvent(new Event('touchend'));setTimeout(function(){window.dispatchEvent(new Event('touchend'));},70);}
+var doors=[['guild','تالار انجمن تورن',.85,.68],['clinic','درمانگاه نارا',.50,.72],['enchanter','مغازه افسونگر آمون',.32,.66],['shrine','معبد آتش سنا',.68,.66],['stable','اصطبل میرا',.22,.80],['market','بازار بازیکنان رن',.78,.80]];
+var talks=[['برام','برام: برو داخل آهنگری، سلاحت رو تعمیر می‌کنم ⚒'],['الا','الا: مسافرخانه شمال‌غربه، استراحت کن 🛏'],['لیورا','لیورا: داخل کیمیاگری معجون دارم ⚗'],['تورن','تورن: بیا داخل تالار انجمن، ماموریت دارم 🛡'],['نارا','نارا: بیا داخل درمانگاه، درمانت می‌کنم ✚'],['آمون','آمون: داخل مغازه‌م سلاحت رو افسون می‌کنم ✦'],['سنا','سنا: داخل معبد آتش برکت بگیر 🔥'],['میرا','میرا: داخل اصطبل مرکب آماده‌ست 🐴'],['آردن','آردن: دروازه شمالی روبه‌روته، جنگل سوخته اون‌ورشه ⚔'],['رن','رن: داخل بازار بازیکن‌ها خرید و فروش کن 🛒']];
+var npcPos=[[.82,.42],[.18,.42],[.15,.68],[.85,.68],[.50,.72],[.32,.66],[.68,.66],[.22,.80],[.50,.34],[.78,.80]];
+var mons=[['گرگ وحشی',.24,.58],['مرد مرده',.48,.66],['جادوگر مرده',.66,.58],['باس منطقه ۱',.82,.40]];
+var zones=['جنگل سوخته · سطح ۱-۲','بیشه خارزار · سطح ۳-۴','تپه‌های خاکستر · سطح ۵-۶','رود ورداش · سطح ۷-۸','دشت جنوبی · سطح ۹','ویرانه‌های ریشه‌پوش · سطح ۱۰'];
+var lastDoor=null,lastTalk=null,lastMon={},lastZone=-1,lastFire=0,lastInside='__init';
+function near(x,y,a,b,r){return Math.abs(x-a)<r&&Math.abs(y-b)<r;}
+setInterval(function(){
+ if(!document.querySelector('.explore-viewport')){toast.style.display='none';return;}
+ if(Date.now()>toastUntil)toast.style.display='none';
+ var p=window.__etrPos;if(!p)return;
+ var inside=p.inside||null,x=p.x,y=p.y;
+ if(inside!==lastInside){lastInside=inside;lastDoor=null;lastTalk=null;lastZone=-1;lastFire=Date.now();
+   if(inside==='region')say('🌲 وارد جنگل سوخته شدی · به شرق برو تا محدوده‌های بعدی، نزدیک هیولا نبرد شروع می‌شه');
+   else if(inside==='grainfield'||inside==='rootwood'||inside==='ironhollow')say('🏡 وارد آبادی شدی · برو وسط آبادی با مردم حرف بزن، جنوب برگشت به شهر');
+   else if(inside)say('🚪 داخل ساختمان · برو نزدیک NPC تعامل کن، جنوب خروج');}
+ if(!inside){
+   var entered=false;
+   for(var i=0;i<doors.length;i++){var d=doors[i];
+     if(near(x,y,d[2],d[3],.055)){if(lastDoor!==d[0]&&Date.now()-lastFire>2500){lastDoor=d[0];lastFire=Date.now();say('🚪 وارد '+d[1]+' شدی');fire();entered=true;}break;}}
+   if(!entered){
+     var talked=false;
+     for(var j=0;j<talks.length;j++){if(near(x,y,npcPos[j][0],npcPos[j][1],.075)){if(lastTalk!==talks[j][0]){lastTalk=talks[j][0];say('💬 '+talks[j][1]);}talked=true;break;}}
+     if(!talked)lastTalk=null;
+     if(near(x,y,.5,.60,.07)&&lastTalk!=='fountain'){lastTalk='fountain';say('⛲ فواره مرکزی شهر خاکستر · جونت آرام پر می‌شه');}
+   }
+ } else if(inside==='region'){
+   var zi=Math.min(5,Math.max(0,Math.floor(x*6)));
+   if(zi!==lastZone){lastZone=zi;try{var pr=JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');pr.regionZone=zi+1;localStorage.setItem('etranom_v2352_progress',JSON.stringify(pr));}catch(e){}
+     say('🗺 محدوده '+(zi+1)+' از ۶ · '+zones[zi]);}
+   for(var k=0;k<mons.length;k++){var m=mons[k];
+     if(near(x,y,m[1],m[2],.065)&&Date.now()-(lastMon[m[0]]||0)>20000){lastMon[m[0]]=Date.now();
+       say('⚔ به '+m[0]+' رسیدی · نبرد شروع شد');
+       var b=document.getElementById('etr-battle-btn');if(b)b.click();break;}}
+ }
+},240);
+window.__etrWalkDoors=doors.map(function(d){return d[0];});
+})();
+;
+
+/* --- overlay script 108/133 --- */
+/* V4172-V4198 Ash City life live: 10 locked NPC dialogue, daily errands, city reputation tiers */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.power=prog.power||0;prog.xp=prog.xp||0;prog.level=prog.level||1;
+prog.materials=typeof prog.materials==='number'?prog.materials:0;prog.herbs=prog.herbs||0;
+prog.ore=prog.ore||0;prog.gems=prog.gems||0;prog.potions=prog.potions||0;prog.cityRep=prog.cityRep||0;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1400;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},9000);}
+var toggle=document.createElement('button');toggle.textContent='🏙 زندگی شهر خاکستر و اعتبار NPCها';
+toggle.style.cssText='position:fixed;left:10px;top:4198px;z-index:1064;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:124px;z-index:1065;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:62vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);return b;}
+var NPCS=[
+ ['bram','برام','آهنگری','ore','سنگ معدن',2,90,35,'آتش کوره هنوز زنده است؛ اگر سنگ معدن بیاوری، تیغه‌ات را مثل روز اول می‌کنم.'],
+ ['ella','الا','مسافرخانه','herbs','گیاه دارویی',2,70,30,'مسافر خسته در شهر خاکستر همیشه یک کاسه سوپ گرم دارد.'],
+ ['liora','لیورا','کیمیاگری','herbs','گیاه دارویی',3,110,45,'خاکستر و گیاه، اگر درست ترکیب شوند، از شمشیر هم تیزترند.'],
+ ['toren','تورن','انجمن ماجراجویان','materials','مواد ساخت',3,120,50,'انجمن به ماجراجویی نیاز دارد که فقط قوی نباشد؛ قابل اعتماد هم باشد.'],
+ ['nara','نارا','درمانگاه','potions','معجون',1,80,40,'هر معجونی که به درمانگاه می‌رسد، شاید یک نفر را از جنگل برگرداند.'],
+ ['amon','آمون','افسونگر','gems','جواهر',1,220,70,'جواهر خام صدا دارد؛ افسون یعنی گوش دادن به همان صدا.'],
+ ['sena','سنا','معبد آتش','materials','مواد ساخت',2,85,42,'شعلهٔ معبد برای کسی می‌سوزد که راه برگشت را گم نکرده باشد.'],
+ ['mira','میرا','اصطبل','herbs','گیاه دارویی',2,75,32,'اسب‌ها قبل از ما خطر را بو می‌کشند؛ به آن‌ها خوب برس.'],
+ ['arden','آردن','نگهبانی','ore','سنگ معدن',2,95,44,'دیوار شهر فقط سنگ نیست؛ نگهبانانی است که شب بیدار می‌مانند.'],
+ ['ren','رن','بازار بازیکنان','materials','مواد ساخت',2,105,38,'در بازار رن، اعتبار از طلا سنگین‌تر است.']
+];
+var TIERS=[[10,'آشنای شهر خاکستر',200,1,1],[25,'دوست شهر خاکستر',500,2,2],[50,'قهرمان شهر خاکستر',1200,3,4],[100,'افسانهٔ شهر خاکستر',3000,5,8]];
+function title(){var t='تازه‌وارد شهر خاکستر';TIERS.forEach(function(x){if(prog.cityRep>=x[0])t=x[1];});return t;}
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+NPCS.forEach(function(n){
+ item('💬 گفتگو با '+n[1]+' · '+n[2],function(){
+  show('💬 <b>'+n[1]+'</b> · '+n[2]+'<br>«'+n[8]+'»<br>کار امروز: '+n[5]+' '+n[4]+' ← '+n[6]+' طلا، '+n[7]+' تجربه، اعتبار شهر +۲');
+ });
+ item('🤝 کار روزانه '+n[1]+' · بده '+n[5]+' '+n[4],function(){
+  prog.cityErrands=prog.cityErrands||{};
+  var key=today()+':'+n[0];
+  if(prog.cityErrands[key]){show('کار امروز '+n[1]+' انجام شده؛ فردا دوباره بیا.');return;}
+  if((prog[n[3]]||0)<n[5]){show(n[5]+' '+n[4]+' برای '+n[1]+' لازم است؛ داری '+(prog[n[3]]||0));return;}
+  prog[n[3]]-=n[5];prog.cityErrands[key]=true;prog.cityRep+=2;prog.gold+=n[6];prog.xp+=n[7];save();
+  show('🤝 کار '+n[1]+' انجام شد<br>+'+n[6]+' طلا، +'+n[7]+' تجربه، اعتبار شهر '+prog.cityRep+'<br>لقب تو: '+title());
+ });
+});
+TIERS.forEach(function(t,i){
+ item('🏅 جایزه اعتبار '+t[0]+' · '+t[1],function(){
+  prog.cityRepClaimed=prog.cityRepClaimed||{};
+  if(prog.cityRep<t[0]){show(t[0]+' اعتبار شهر لازم است؛ داری '+prog.cityRep);return;}
+  if(prog.cityRepClaimed[i]){show('جایزه «'+t[1]+'» قبلاً گرفته شده.');return;}
+  prog.cityRepClaimed[i]=true;prog.gold+=t[2];prog.potions+=t[3];prog.power+=t[4];save();
+  show('🏅 '+t[1]+' شدی<br>+'+t[2]+' طلا، +'+t[3]+' معجون، قدرت +'+t[4]);
+ });
+});
+item('🏙 وضعیت اعتبار شهر خاکستر',function(){
+ prog.cityErrands=prog.cityErrands||{};prog.cityRepClaimed=prog.cityRepClaimed||{};
+ var doneToday=NPCS.filter(function(n){return prog.cityErrands[today()+':'+n[0]];}).length;
+ show('🏙 '+title()+'<br>اعتبار شهر: '+prog.cityRep+'<br>کارهای امروز: '+doneToday+' از ۱۰ NPC<br>جایزه‌های اعتبار: '+Object.keys(prog.cityRepClaimed).length+' از ۴<br>طلا '+prog.gold+' · قدرت '+prog.power);
+});
+window.ETRANOM_V4172={npcs:function(){return NPCS.length;},rep:function(){return prog.cityRep;},title:title};
+})();
+;
+
+/* --- overlay script 109/133 --- */
+/* V4172 RPG world: living Ash City map, camera follow, minimal HUD. Inspired by mobile top-down/isometric RPG patterns (joystick left, contextual action right, small vitals top-left); original ETRANOM ash-purple implementation, no copied code/art. */
+(function(){
+var c=document.createElement('canvas');c.id='etr-rpg-canvas';document.body.appendChild(c);
+var ctx=c.getContext('2d');
+var vit=document.createElement('div');vit.id='etr-rpg-vitals';document.body.appendChild(vit);
+function img(src){var i=new Image();i.src=src;return i;}
+var A={
+ ground:img('./assets/redesign/live/live-ash-city.webp'),
+ inn:img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp'),
+ smith:img('./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp'),
+ gate:img('./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp'),
+ alchemy:img('./assets/redesign/ash-city/exterior/alchemy-exterior-yard-liora.webp'),
+ street:img('./assets/redesign/ash-city/exterior/building-exteriors-street.webp'),
+ houses:img('./assets/redesign/ash-city/exterior/residential-district-detail.webp'),
+ roads:img('./assets/redesign/ash-city/exterior/roads-paths-detail.webp'),
+ region:img('./assets/redesign/region-one/six-zones-map.webp'),
+ dungeon:img('./assets/redesign/region-one/dungeon-entrance.webp'),
+ tower:img('./assets/redesign/region-one/ancient-tower-entrance.webp'),
+ boss:img('./assets/redesign/region-one/boss-encounter.webp'),
+ avatar:img('./assets/characters/v2063-fullbody/gunner_2.webp')
+};
+var interiors={smith:'blacksmith-interior-bram',inn:'inn-interior-ella',alchemy:'alchemy-interior-liora'};
+Object.keys(interiors).forEach(function(k){A['in_'+k]=img('./assets/redesign/ash-city/interiors/'+interiors[k]+'.webp');});
+['grainfield','rootwood','ironhollow'].forEach(function(k){A[k]=img('./assets/redesign/settlements/'+k+'-overview.webp');});
+var npcDefs=[['برام','gunner_1',.82,.42],['الا','priest_1',.18,.42],['لیورا','shaman_3',.15,.68],['تورن','paladin_2',.85,.68],['نارا','priest_4',.50,.72],['آمون','summoner_3',.32,.66],['سنا','paladin_3',.68,.66],['میرا','ranger_2',.22,.80],['آردن','paladin_1',.50,.36],['رن','assassin_1',.78,.80]];
+npcDefs.forEach(function(n){n.push(img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'));});
+var monDefs=[['گرگ وحشی','assassin_2',.24,.58],['مرد مرده','summoner_3',.48,.66],['جادوگر مرده','shaman_4',.66,.58]];
+monDefs.forEach(function(n){n.push(img('./assets/characters/v2063-fullbody/'+n[1]+'.webp'));});
+function ok(i){return i&&i.complete&&i.naturalWidth;}
+var WW=1700,WH=1250;
+function wx(x){return (x-.05)/.9*WW;} function wy(y){return (y-.22)/.72*WH;}
+var cam={x:WW/2,y:WH/2};
+function label(t,x,y,col,size){ctx.font='bold '+(size||13)+'px Tahoma,sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillStyle=col||'#ffe9a8';ctx.fillText(t,x,y);ctx.shadowBlur=0;}
+function shadow(x,y,w){ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(x,y,w,w*.28,0,0,7);ctx.fill();}
+function tree(x,y,s,t){shadow(x,y,26*s);ctx.fillStyle='#3a2a20';ctx.fillRect(x-4*s,y-34*s,8*s,34*s);
+ ctx.fillStyle='#24382b';[[0,-58,30],[-20,-42,22],[20,-42,22],[0,-34,24]].forEach(function(b){ctx.beginPath();ctx.arc(x+b[0]*s,y+b[1]*s,b[2]*s,0,7);ctx.fill();});
+ ctx.fillStyle='rgba(139,92,246,.35)';ctx.beginPath();ctx.arc(x-8*s,y-62*s,7*s,0,7);ctx.fill();}
+function lamp(x,y,t){ctx.strokeStyle='#2a2138';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-52);ctx.stroke();
+ var g=ctx.createRadialGradient(x,y-58,2,x,y-58,46);g.addColorStop(0,'rgba(255,190,90,.85)');g.addColorStop(1,'rgba(255,190,90,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-58,46,0,7);ctx.fill();ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.arc(x,y-58,6,0,7);ctx.fill();}
+function building(im,x,y,w,labelText){var h=w*.72;shadow(x,y,w*.42);
+ if(ok(im)){ctx.save();ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.clip();ctx.drawImage(im,x-w/2,y-h,w,h);ctx.restore();
+ ctx.strokeStyle='rgba(212,175,55,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-w/2,y-h,w,h,14);ctx.stroke();}
+ label(labelText,x,y+20,'#ffe9a8',14);}
+function person(im,x,y,h,name,col,bob){shadow(x,y,h*.30);if(ok(im))ctx.drawImage(im,x-h*.36,y-h+bob,h*.72,h);label(name,x,y+17,col||'#fff',12);}
+function drawCity(t){
+ if(ok(A.ground))ctx.drawImage(A.ground,0,0,WW,WH);
+ ctx.fillStyle='rgba(24,18,38,.34)';ctx.fillRect(0,0,WW,WH);
+ /* stone roads: north-south + east-west + plaza */
+ ctx.fillStyle='rgba(96,82,86,.88)';
+ ctx.fillRect(WW/2-70,0,140,WH);ctx.fillRect(0,WH*.55-58,WW,116);
+ ctx.beginPath();ctx.ellipse(WW/2,WH*.55,230,150,0,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(212,175,55,.35)';ctx.lineWidth=3;
+ ctx.beginPath();ctx.ellipse(WW/2,WH*.55,230,150,0,0,7);ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.07)';
+ for(var i=0;i<26;i++){ctx.fillRect(WW/2-62+(i%3)*44,20+i*48,34,22);ctx.fillRect(30+i*64,WH*.55-46+(i%2)*52,42,24);}
+ /* fountain */
+ var fx=WW/2,fy=WH*.55;
+ ctx.fillStyle='#3d3558';ctx.beginPath();ctx.ellipse(fx,fy,105,62,0,0,7);ctx.fill();
+ ctx.fillStyle='#5f7fb8';ctx.beginPath();ctx.ellipse(fx,fy-6,88,48,0,0,7);ctx.fill();
+ ctx.strokeStyle='rgba(190,225,255,.85)';ctx.lineWidth=3;
+ for(var w=0;w<3;w++){ctx.beginPath();ctx.ellipse(fx,fy-6,26+w*24+Math.sin(t/420+w)*4,14+w*13,0,0,7);ctx.stroke();}
+ ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(fx,fy-46+Math.sin(t/500)*3,13,0,7);ctx.fill();
+ label('⛲ فواره مرکزی',fx,fy+86,'#cfe6ff',13);
+ building(A.gate,wx(.50),wy(.34),330,'دروازه شمالی ← جنگل سوخته');
+ building(A.inn,wx(.18),wy(.40),330,'مسافرخانه الا');
+ building(A.smith,wx(.82),wy(.40),330,'آهنگری برام');
+ building(A.alchemy,wx(.15),wy(.62),300,'کیمیاگری لیورا');
+ building(A.street,wx(.85),wy(.62),330,'خیابان ساختمان‌ها · انجمن و بازار');
+ building(A.houses,wx(.50),wy(.86),430,'محله مسکونی · جنوب: آبادی‌ها');
+ [[.34,.46],[.66,.46],[.30,.74],[.70,.74],[.08,.50],[.92,.50],[.38,.90],[.62,.90]].forEach(function(p,i){tree(wx(p[0]),wy(p[1]),1.15,t);});
+ [[.42,.50],[.58,.50],[.42,.62],[.58,.62],[.24,.56],[.76,.56]].forEach(function(p){lamp(wx(p[0]),wy(p[1]),t);});
+ /* market stalls */
+ [[.36,.66,'غرفه معجون'],[.64,.66,'غرفه بازار']].forEach(function(s){var x=wx(s[0]),y=wy(s[1]);shadow(x,y,58);
+  ctx.fillStyle='#4a3049';ctx.fillRect(x-58,y-42,116,42);ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.moveTo(x-68,y-42);ctx.lineTo(x,y-78);ctx.lineTo(x+68,y-42);ctx.closePath();ctx.fill();label(s[2],x,y+18,'#f3dfbd',12);});
+ npcDefs.forEach(function(n,i){var bob=Math.sin(t/480+i*1.7)*3;person(n[4],wx(n[2]),wy(n[3])+bob,104,n[0],'#fff',0);});
+}
+function drawRegion(t){
+ if(ok(A.region))ctx.drawImage(A.region,0,0,WW,WH);
+ ctx.fillStyle='rgba(10,14,12,.30)';ctx.fillRect(0,0,WW,WH);
+ for(var i=0;i<34;i++)tree(60+(i*173)%(WW-120),150+(i*211)%(WH-220),1+((i*7)%5)*.12,t);
+ building(A.dungeon,wx(.16),wy(.42),300,'سیاه‌چال بیشه خارزار');
+ building(A.tower,wx(.50),wy(.40),260,'برج باستانی · ۲۰ طبقه');
+ building(A.boss,wx(.82),wy(.42),320,'باس منطقه ۱');
+ monDefs.forEach(function(m,i){var x=wx(m[2]+Math.sin(t/1100+i*2)*.02),y=wy(m[3]);
+  person(m[3],x,y+Math.sin(t/380+i)*3,112,m[0],'#ffb3b3',0);
+  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-40,y-126,80,8);ctx.fillStyle='#dc2645';ctx.fillRect(x-39,y-125,78,6);});
+ label('منطقه ۱ · جنگل سوخته · جنوب برگشت به شهر خاکستر',WW/2,54,'#ffe9a8',18);
+}
+function drawInside(inside,t){
+ var im=A['in_'+inside]||A[inside]||A.ground;
+ if(ok(im))ctx.drawImage(im,0,0,WW,WH);
+ ctx.fillStyle='rgba(12,8,22,.22)';ctx.fillRect(0,0,WW,WH);
+ var names={smith:'داخلی آهنگری برام',inn:'داخلی مسافرخانه الا',alchemy:'داخلی کیمیاگری لیورا',guild:'تالار انجمن تورن',clinic:'درمانگاه نارا',enchanter:'مغازه افسونگر آمون',shrine:'معبد آتش سنا',stable:'اصطبل میرا',guard:'پاسگاه آردن',market:'بازار بازیکنان رن',grainfield:'آبادی کشتزار',rootwood:'آبادی ریشه‌چوب',ironhollow:'آبادی سنگ‌آهن'};
+ label((names[inside]||'داخل ساختمان')+' · جنوب خروج',WW/2,54,'#ffe9a8',18);
+ var wi={smith:0,inn:1,alchemy:2,guild:3,clinic:4,enchanter:5,shrine:6,stable:7,guard:8,market:9}[inside];
+ if(wi!=null)person(npcDefs[wi][4],WW*.72,WH*.66+Math.sin(t/500)*3,150,npcDefs[wi][0],'#ffe9a8',0);
+}
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+var lastVit='';
+function vitals(inWorld){
+ vit.style.display=inWorld?'block':'none';if(!inWorld)return;
+ var p=prog(),hp=p.hp==null?243:p.hp,mana=p.mana==null?196:p.mana,st=p.stamina==null?62:p.stamina;
+ var html='🧙 Eron · سطح '+(p.level||1)+'/۱۰۰ · 🪙 '+(p.gold||0)
+  +'<div class="bar"><div class="fill" style="width:'+Math.max(0,Math.min(100,hp/243*100))+'%;background:#dc2645"></div></div>'
+  +'<div class="bar"><div class="fill" style="width:'+Math.max(0,Math.min(100,mana/196*100))+'%;background:#3b82f6"></div></div>'
+  +'<div class="bar"><div class="fill" style="width:'+Math.max(0,Math.min(100,st/62*100))+'%;background:#a855f7"></div></div>';
+ if(html!==lastVit){vit.innerHTML=html;lastVit=html;}
+}
+function enforce(){
+ var inWorld=!!document.querySelector('.explore-viewport');
+ vitals(inWorld);
+ Array.prototype.forEach.call(document.body.children,function(el){
+  if(el===c||el===vit)return;
+  if(el.tagName==='CANVAS'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+  if(['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-walk-toast'].indexOf(el.id)>=0)return;
+  if(el.querySelector&&el.querySelector('.explore-viewport'))return;
+  if(el.querySelector&&el.querySelector('[data-act]'))return;
+  var st=window.getComputedStyle(el);
+  if(st.position==='fixed')el.style.setProperty('display','none','important');
+ });
+}
+setInterval(enforce,450);enforce();
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport');
+ if(!v){c.style.display='none';vit.style.display='none';return;}
+ var r=v.getBoundingClientRect();
+ c.style.display='block';c.style.left=r.left+'px';c.style.top=r.top+'px';
+ c.style.width=r.width+'px';c.style.height=r.height+'px';
+ var dpr=Math.min(2,window.devicePixelRatio||1);
+ if(c.width!==Math.round(r.width*dpr)){c.width=r.width*dpr;c.height=r.height*dpr;}
+ var p=window.__etrPos||{x:.5,y:.58,inside:null};
+ var scale=Math.max(r.width/WW,r.height/WH)*1.55; /* low zoom: see town around player */
+ var vw=r.width/scale,vh=r.height/scale;
+ var tx2=wx(p.x),ty2=wy(p.y);
+ cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
+ cam.x=Math.max(vw/2,Math.min(WW-vw/2,cam.x));cam.y=Math.max(vh/2,Math.min(WH-vh/2,cam.y));
+ if(vw>=WW)cam.x=WW/2;if(vh>=WH)cam.y=WH/2;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle='#171320';ctx.fillRect(0,0,r.width,r.height);
+ ctx.save();ctx.scale(scale,scale);ctx.translate(-(cam.x-vw/2),-(cam.y-vh/2));
+ if(p.inside==='region')drawRegion(t);
+ else if(p.inside)drawInside(p.inside,t);
+ else drawCity(t);
+ /* avatar full-body, depth shadow, name, hp */
+ var ax=tx2,ay=ty2,bob=Math.sin(t/260)*2;
+ ctx.shadowColor='#8b5cf6';ctx.shadowBlur=22;
+ person(A.avatar,ax,ay+bob,138,'Eron','#9fe8ff',0);
+ ctx.shadowBlur=0;
+ var pr=prog(),hp=pr.hp==null?243:pr.hp;
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-42,ay-156,84,9);
+ ctx.fillStyle='#dc2645';ctx.fillRect(ax-41,ay-155,82*Math.max(0,Math.min(1,hp/243)),7);
+ /* ash embers */
+ ctx.fillStyle='rgba(255,170,80,.75)';
+ for(var i=0;i<22;i++){var ex=cam.x-vw/2+((i*173+t/24)%vw),ey=cam.y+vh/2-((i*131+t/11)%vh);ctx.beginPath();ctx.arc(ex,ey,2,0,7);ctx.fill();}
+ ctx.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4172={world:[WW,WH],npcs:npcDefs.length};
+})();
+;
+
+/* --- overlay script 110/133 --- */
+/* V4174-V4182 RPG world: one clean minimap, area banner, walk-over gathering, fountain heal by standing.
+   Movement-first: no travel buttons, no extra buttons; joystick + contextual action + bag only. */
+(function(){
+var mm=document.createElement('canvas');mm.id='etr-rpg-minimap';mm.width=184;mm.height=148;document.body.appendChild(mm);
+var banner=document.createElement('div');banner.id='etr-rpg-banner';document.body.appendChild(banner);
+var nodes=[['herb1','herbs',.30,.50,2,'🌿 +۲ گیاه خاکستر'],['herb2','herbs',.58,.46,2,'🌿 +۲ گیاه خاکستر'],['ore1','ore',.42,.78,2,'⛏ +۲ سنگ معدن'],['mat1','materials',.74,.76,3,'🪵 +۳ مواد جنگل']];
+var doors=[[.50,.30],[.18,.36],[.82,.36],[.15,.60],[.85,.62],[.50,.90]];
+var npcs=[[.82,.42],[.18,.42],[.15,.68],[.85,.68],[.50,.72],[.32,.66],[.68,.66],[.22,.80],[.50,.36],[.78,.80]];
+var lastArea='__init',bannerUntil=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},3000);}}
+function areaName(a){return a==='region'?'🌲 منطقه ۱ · جنگل سوخته · سطح ۱ تا ۱۰':a==='grainfield'?'🌾 آبادی کشتزار':a==='rootwood'?'🪵 آبادی ریشه‌چوب':a==='ironhollow'?'⛏ آبادی سنگ‌آهن':a?'🏠 داخل ساختمان · جنوب خروج':'🏰 شهر خاکستر';}
+function cleanHud(){
+ var inWorld=!!document.querySelector('.explore-viewport');
+ mm.style.display=inWorld?'block':'none';
+ if(!inWorld){banner.style.display='none';return;}
+ /* hide duplicate old fixed overlays/minimaps/menus; keep movement HUD only */
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner'];
+ Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
+  if(keep.indexOf(el.id)>=0)return;
+  if(el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+  if(el.querySelector&&el.querySelector('.explore-viewport'))return;
+  if(el.querySelector&&el.querySelector('[data-act]'))return;
+  var st=window.getComputedStyle(el);
+  if(st.position==='fixed')el.style.setProperty('display','none','important');
+ });
+}
+function drawMinimap(p){
+ var g=mm.getContext('2d');g.clearRect(0,0,184,148);
+ g.fillStyle=p.inside==='region'?'#14231a':'#1d1730';g.fillRect(0,0,184,148);
+ g.strokeStyle='rgba(212,175,55,.45)';g.strokeRect(4,4,176,140);
+ g.fillStyle='rgba(255,233,168,.9)';g.font='bold 13px Tahoma';g.textAlign='center';
+ g.fillText(p.inside==='region'?'جنگل سوخته':'شهر خاکستر',92,18);
+ function dot(x,y,col,r){g.fillStyle=col;g.beginPath();g.arc(10+x*164,24+y*112,r,0,7);g.fill();}
+ if(!p.inside){doors.forEach(function(d){dot(d[0],d[1],'#d4af37',4);});npcs.forEach(function(n){dot(n[0],n[1],'#a78bfa',3);});dot(.5,.60,'#7dd3fc',5);}
+ else if(p.inside==='region'){nodes.forEach(function(n){dot(n[2],n[3],'#4ade80',4);});dot(.82,.40,'#dc2645',6);dot(.16,.42,'#f59e0b',5);dot(.50,.40,'#c084fc',5);}
+ dot(p.x,p.y,'#ffffff',6);dot(p.x,p.y,'#dc2645',3);
+}
+setInterval(function(){
+ cleanHud();
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ var area=p.inside||'city';
+ if(area!==lastArea){lastArea=area;banner.textContent=areaName(p.inside);banner.style.display='block';bannerUntil=Date.now()+2600;}
+ if(Date.now()>bannerUntil)banner.style.display='none';
+ drawMinimap(p);
+ var pr=prog(),changed=false,now=Date.now();
+ if(p.inside==='region'){
+  pr.gatherNodes=pr.gatherNodes||{};
+  nodes.forEach(function(n){
+   if(Math.abs(p.x-n[2])<.055&&Math.abs(p.y-n[3])<.055&&now-(pr.gatherNodes[n[0]]||0)>120000){
+    pr.gatherNodes[n[0]]=now;pr[n[1]]=(pr[n[1]]||0)+n[4];pr.xp=(pr.xp||0)+12;changed=true;toast(n[5]+' · +۱۲ تجربه');
+   }});
+ }
+ if(!p.inside&&Math.abs(p.x-.5)<.09&&Math.abs(p.y-.60)<.09&&now-(pr.fountainTickAt||0)>4000){
+  pr.fountainTickAt=now;pr.hp=Math.min(243,(pr.hp==null?243:pr.hp)+18);pr.mana=Math.min(196,(pr.mana==null?196:pr.mana)+12);changed=true;toast('⛲ فواره مرکزی · جان و مانا پر شد');
+ }
+ if(changed)save(pr);
+},300);
+window.__etrRpgV4174={nodes:nodes.length,doors:doors.length};
+})();
+;
+
+/* --- overlay script 111/133 --- */
+/* V4183-V4200 RPG world: companion follows, quest marker, ash weather, day/night, walk-east zones, walk-over chests.
+   Movement-first: no new buttons. Joystick + contextual action + bag only. */
+(function(){
+var fx=document.createElement('canvas');fx.id='etr-rpg-fx';document.body.appendChild(fx);
+var obj=document.createElement('div');obj.id='etr-rpg-objective';document.body.appendChild(obj);
+var wolf=new Image();wolf.src='./assets/characters/v2063-fullbody/ranger_4.webp';
+var ZONES=['جنگل سوخته · سطح ۱ تا ۲','بیشه خارزار · سطح ۳ تا ۴','تپه‌های خاکستر · سطح ۵ تا ۶','رود ورداش · سطح ۷ تا ۸','دشت جنوبی · سطح ۹','ویرانه‌های ریشه‌پوش · سطح ۱۰ · باس'];
+var CHESTS=[['chest1',.34,.72,60],['chest2',.62,.48,105],['chest3',.88,.70,160]];
+var lastPos=null,lastZone=0,dust=[];
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},3200);}}
+function zoneByX(x){return Math.max(0,Math.min(5,Math.floor((x-.08)/.15)));}
+setInterval(function(){
+ var inWorld=!!document.querySelector('.explore-viewport'),p=window.__etrPos;
+ obj.style.display=inWorld&&p?'block':'none';
+ if(!inWorld||!p)return;
+ var pr=prog();
+ obj.textContent=!p.inside?((pr.wins||0)>=3?'🎯 هدف: دروازه شمالی ← جنگل سوخته':'🎯 هدف: با تورن صحبت کن (شرق شهر)')
+  :p.inside==='region'?'🎯 '+ZONES[zoneByX(p.x)]+' · شرق: محدوده بعدی':'🎯 جنوب: خروج از ساختمان';
+ if(p.inside==='region'){
+  var z=zoneByX(p.x);
+  if(z!==lastZone){lastZone=z;toast('🌲 محدوده '+(z+1)+' · '+ZONES[z]);}
+  pr.walkChests=pr.walkChests||{};var today=new Date().toDateString(),changed=false;
+  CHESTS.forEach(function(ch){
+   if(Math.abs(p.x-ch[1])<.05&&Math.abs(p.y-ch[2])<.05&&pr.walkChests[ch[0]]!==today){
+    pr.walkChests[ch[0]]=today;pr.gold=(pr.gold||0)+ch[3];pr.xp=(pr.xp||0)+30;pr.materials=(pr.materials||0)+3;changed=true;
+    toast('🧰 صندوق جنگل سوخته باز شد · +'+ch[3]+' طلا · +۳۰ تجربه · +۳ مواد');
+   }});
+  if(changed)save(pr);
+ }
+},350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p){fx.style.display='none';return;}
+ var r=v.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+ fx.style.display='block';fx.style.left=r.left+'px';fx.style.top=r.top+'px';fx.style.width=r.width+'px';fx.style.height=r.height+'px';
+ if(fx.width!==Math.round(r.width*dpr)){fx.width=r.width*dpr;fx.height=r.height*dpr;}
+ var g=fx.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,r.width,r.height);
+ var cx=r.width/2,cy=r.height*.56;
+ /* day/night tint by real hour */
+ var h=new Date().getHours(),night=(h>=19||h<6);
+ if(night){g.fillStyle='rgba(18,10,44,.30)';g.fillRect(0,0,r.width,r.height);
+  var lg=g.createRadialGradient(cx,cy-40,10,cx,cy-40,190);lg.addColorStop(0,'rgba(255,190,90,.20)');lg.addColorStop(1,'rgba(255,190,90,0)');
+  g.fillStyle=lg;g.beginPath();g.arc(cx,cy-40,190,0,7);g.fill();}
+ /* ash rain weather */
+ g.strokeStyle='rgba(190,170,220,.35)';g.lineWidth=1;g.beginPath();
+ for(var i=0;i<36;i++){var x=(i*97+t/6)%r.width,y=(i*61+t/3)%r.height;g.moveTo(x,y);g.lineTo(x-4,y+11);}
+ g.stroke();
+ /* footstep dust when moving */
+ if(lastPos&&(Math.abs(p.x-lastPos.x)>.0015||Math.abs(p.y-lastPos.y)>.0015)&&dust.length<26)
+  dust.push({x:cx+(Math.random()*36-18),y:cy+8,a:.55,r:5+Math.random()*7});
+ lastPos={x:p.x,y:p.y};
+ dust=dust.filter(function(d){return d.a>.03;});
+ dust.forEach(function(d){g.fillStyle='rgba(190,170,150,'+d.a+')';g.beginPath();g.ellipse(d.x,d.y,d.r,d.r*.4,0,0,7);g.fill();d.a-=.035;d.r+=.7;d.y+=.6;});
+ /* companion Ash Wolf follows behind player */
+ if(!p.inside||p.inside==='region'){
+  var wx2=cx-72+Math.sin(t/700)*7,wy2=cy+16+Math.cos(t/600)*4;
+  g.fillStyle='rgba(0,0,0,.38)';g.beginPath();g.ellipse(wx2,wy2,26,8,0,0,7);g.fill();
+  if(wolf.complete&&wolf.naturalWidth)g.drawImage(wolf,wx2-30,wy2-84,60,84);
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=5;g.fillStyle='#c4b5fd';
+  g.fillText('🐺 گرگ خاکستر',wx2,wy2+16);g.shadowBlur=0;
+ }
+ /* quest ! marker toward Toren (east) in city until 3 wins */
+ var pr=prog();
+ if(!p.inside&&(pr.wins||0)<3){
+  var mx=cx+Math.min(150,r.width*.32),my=cy-120+Math.sin(t/320)*7;
+  g.fillStyle='#d4af37';g.beginPath();g.arc(mx,my,15,0,7);g.fill();
+  g.fillStyle='#241a08';g.font='900 19px Tahoma';g.textAlign='center';g.fillText('!',mx,my+7);
+ }
+ /* chest markers in region */
+ if(p.inside==='region'){
+  CHESTS.forEach(function(ch){
+   var x=cx+(ch[1]-p.x)*r.width*1.15,y=cy+(ch[2]-p.y)*r.height*1.15;
+   if(x<-40||x>r.width+40||y<-40||y>r.height+40)return;
+   g.font='30px Tahoma';g.textAlign='center';g.fillText('🧰',x,y+Math.sin(t/400)*3);
+  });
+ }
+ /* soft vignette */
+ var vg=g.createRadialGradient(cx,cy,r.height*.34,cx,cy,r.height*.78);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,3,12,.42)');
+ g.fillStyle=vg;g.fillRect(0,0,r.width,r.height);
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4183={zones:ZONES.length,chests:CHESTS.length};
+})();
+;
+
+/* --- overlay script 112/133 --- */
+/* V4201-V4230 RPG world depth: glowing walk-in doors, wandering NPC markers, furnished interiors,
+   region river/ruins/zone arches, objective arrow, walk-over fishing/shrine/signposts. No travel buttons. */
+(function(){
+var guide=document.createElement('div');guide.id='etr-rpg-guide';guide.textContent='⬆';document.body.appendChild(guide);
+var fx=document.getElementById('etr-rpg-fx');
+var DOORS=[[.50,.34,'🌲 دروازه شمالی'],[.18,.40,'🛏 مسافرخانه'],[.82,.40,'⚒ آهنگری'],[.15,.62,'⚗ کیمیاگری'],[.85,.68,'🏰 انجمن'],[.50,.72,'✚ درمانگاه'],[.32,.66,'✦ افسونگر'],[.68,.66,'🔥 معبد آتش'],[.22,.80,'🐴 اصطبل'],[.78,.80,'🛒 بازار']];
+var SPOTS=[['fish','fish',.50,.66,2,'🎣 رود ورداش · +۲ ماهی · +۱۵ تجربه'],['shrine','xp',.68,.58,40,'🔥 برکت معبد آتش · +۴۰ تجربه'],['sign','xp',.50,.44,20,'🪧 تابلوی دروازه شمالی · جنگل سوخته سطح ۱ تا ۱۰']];
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},3400);}}
+function clean(){
+ var inWorld=!!document.querySelector('.explore-viewport');
+ guide.style.display=inWorld?'block':'none';
+ if(!inWorld)return;
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner','etr-rpg-fx','etr-rpg-objective','etr-rpg-guide'];
+ Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
+  if(keep.indexOf(el.id)>=0||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+  if(el.querySelector&&el.querySelector('.explore-viewport'))return;
+  if(el.querySelector&&el.querySelector('[data-act]'))return;
+  if(window.getComputedStyle(el).position==='fixed')el.style.setProperty('display','none','important');
+ });
+ var p=window.__etrPos;if(!p)return;
+ var pr=prog(),target=!p.inside?((pr.wins||0)>=3?[.50,.34]:[.85,.68]):p.inside==='region'?[.92,.50]:[.50,.92];
+ var dx=target[0]-p.x,dy=target[1]-p.y;
+ guide.style.transform='translateX(-50%) rotate('+Math.round(Math.atan2(dx,-dy)*180/Math.PI)+'deg)';
+ guide.style.opacity=(Math.abs(dx)<.06&&Math.abs(dy)<.06)?.25:.95;
+ /* walk-over life spots, once per day each */
+ var today=new Date().toDateString(),changed=false;pr.walkSpots=pr.walkSpots||{};
+ SPOTS.forEach(function(s){
+  var inArea=s[0]==='fish'?p.inside==='region':!p.inside;
+  if(inArea&&Math.abs(p.x-s[2])<.055&&Math.abs(p.y-s[3])<.055&&pr.walkSpots[s[0]]!==today){
+   pr.walkSpots[s[0]]=today;
+   if(s[1]==='fish'){pr.fish=(pr.fish||0)+2;pr.xp=(pr.xp||0)+15;}
+   else pr.xp=(pr.xp||0)+s[4];
+   changed=true;toast(s[5]);
+  }});
+ if(changed)save(pr);
+}
+setInterval(clean,300);clean();
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ function sx(x){return cx+(x-p.x)*r.width*1.18;}
+ function sy(y){return cy+(y-p.y)*r.height*1.18;}
+ g.save();
+ if(!p.inside){
+  /* glowing walk-in door rings + labels, depth cue */
+  DOORS.forEach(function(d,i){
+   var x=sx(d[0]),y=sy(d[1]);if(x<-90||x>r.width+90||y<-70||y>r.height+70)return;
+   var pulse=1+Math.sin(t/420+i)*.12;
+   g.strokeStyle='rgba(212,175,55,.9)';g.lineWidth=3;
+   g.beginPath();g.ellipse(x,y,44*pulse,15*pulse,0,0,7);g.stroke();
+   g.strokeStyle='rgba(139,92,246,.55)';g.lineWidth=7;
+   g.beginPath();g.ellipse(x,y,54*pulse,19*pulse,0,0,7);g.stroke();
+   g.font='bold 12px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ffe9a8';
+   g.fillText(d[2],x,y+34);g.shadowBlur=0;
+  });
+  /* wandering townsfolk dots with tiny shadows around plaza */
+  for(var i=0;i<8;i++){
+   var wx2=sx(.5+Math.sin(t/2600+i*1.9)*.20),wy2=sy(.60+Math.cos(t/3100+i*2.4)*.11);
+   g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(wx2,wy2+12,13,4,0,0,7);g.fill();
+   g.fillStyle=['#8b5cf6','#dc2645','#d4af37','#3b82f6'][i%4];
+   g.beginPath();g.arc(wx2,wy2-8,9,0,7);g.fill();
+   g.fillRect(wx2-7,wy2,14,15);
+  }
+ }else if(p.inside==='region'){
+  /* river band, ruins pillars, east zone arches */
+  var ry=sy(.66);g.fillStyle='rgba(59,130,246,.34)';g.fillRect(0,ry-16,r.width,32);
+  g.strokeStyle='rgba(190,225,255,.75)';g.lineWidth=2;g.beginPath();
+  for(var x2=0;x2<=r.width;x2+=24)g.lineTo(x2,ry+Math.sin(t/500+x2/38)*5);
+  g.stroke();
+  g.font='bold 12px Tahoma';g.textAlign='center';g.fillStyle='#cfe6ff';g.fillText('🎣 رود ورداش',sx(.50),ry-24);
+  [.20,.38,.56,.74,.90].forEach(function(ax,i){
+   var x=sx(ax),y=sy(.50);if(x<-80||x>r.width+80)return;
+   g.fillStyle='rgba(38,30,54,.88)';g.fillRect(x-46,y-96,14,96);g.fillRect(x+32,y-96,14,96);g.fillRect(x-52,y-112,104,18);
+   g.strokeStyle='rgba(212,175,55,.8)';g.lineWidth=2;g.strokeRect(x-52,y-112,104,18);
+   g.fillStyle='#ffe9a8';g.font='bold 11px Tahoma';g.fillText('محدوده '+(i+2),x,y-118);
+  });
+  [[.88,.34],[.93,.62],[.84,.78]].forEach(function(q){
+   var x=sx(q[0]),y=sy(q[1]);g.fillStyle='#4b4266';g.fillRect(x-10,y-74,20,74);
+   g.fillStyle='#6d5f92';g.fillRect(x-16,y-86,32,14);
+  });
+ }else{
+  /* furnished interior: counter, tables, exit rug, service glow */
+  var labels={smith:'⚒ سندان و کوره برام',inn:'🛏 تخت‌ها و میزهای الا',alchemy:'⚗ دیگ معجون لیورا',guild:'🛡 میز ماموریت تورن',clinic:'✚ تخت درمان نارا',enchanter:'✦ میز افسون آمون',shrine:'🔥 آتش مقدس سنا',stable:'🐴 آخور مرکب میرا',guard:'⚔ میز نگهبان آردن',market:'🛒 غرفه بازار رن',grainfield:'🌾 آسیاب و نانوایی',rootwood:'🪵 چوب‌بری و شکار',ironhollow:'⛏ معدن و ذوب‌خانه'};
+  g.fillStyle='rgba(74,48,73,.88)';g.fillRect(r.width*.58,r.height*.48,r.width*.30,26);
+  g.fillStyle='#7c3aed';g.fillRect(r.width*.58,r.height*.48-12,r.width*.30,12);
+  [[.24,.58],[.38,.70],[.24,.78]].forEach(function(q){
+   var x=r.width*q[0],y=r.height*q[1];
+   g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+16,42,12,0,0,7);g.fill();
+   g.fillStyle='#5b4030';g.beginPath();g.ellipse(x,y,44,20,0,0,7);g.fill();
+   g.fillStyle='#ffd98a';g.beginPath();g.arc(x,y-12,6+Math.sin(t/380)*1.5,0,7);g.fill();
+  });
+  g.fillStyle='rgba(220,38,69,.72)';g.beginPath();g.ellipse(cx,r.height*.90,86,22,0,0,7);g.fill();
+  g.font='bold 13px Tahoma';g.textAlign='center';g.fillStyle='#ffe9a8';g.shadowColor='#000';g.shadowBlur=6;
+  g.fillText(labels[p.inside]||'داخل ساختمان',r.width*.73,r.height*.44);
+  g.fillText('🚪 جنوب: خروج',cx,r.height*.90+5);g.shadowBlur=0;
+ }
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4201={doors:DOORS.length,spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 113/133 --- */
+/* V4231-V4260 movement adventure: walk into dungeon/tower/ruins/hidden place, walk-over
+   market stall, guild board, stable yard and settlement work. No new buttons, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var LAND=[['dungeon',.16,.42,'🏰 سیاه‌چال بیشه خارزار'],['tower',.50,.40,'🗼 برج باستانی · ۲۰ طبقه'],['ruins',.88,.50,'🏺 ویرانه‌های ریشه‌پوش'],['hidden',.08,.86,'✦ مکان مخفی']];
+var CITY=[['stall',.38,.58,'🛒 غرفه بازار'],['board',.85,.60,'📜 تابلوی انجمن'],['yard',.22,.88,'🐴 حیاط اصطبل']];
+var SETTLE={grainfield:['🌾 برداشت کشتزار','herbs',3,60],rootwood:['🪵 چوب ریشه‌چوب','materials',3,60],ironhollow:['⛏ سنگ سنگ‌آهن','ore',3,60]};
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4200);}}
+function near(p,x,y,r){return Math.abs(p.x-x)<r&&Math.abs(p.y-y)<r;}
+function once(key,fn){
+ var now=Date.now();
+ if(key===lastKey&&now-lastAt<6000)return;
+ lastKey=key;lastAt=now;fn();
+}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};
+ function daily(key){if(pr.walkClaims[key]===today)return false;pr.walkClaims[key]=today;return true;}
+ if(p.inside==='region'){
+  LAND.forEach(function(l){
+   if(!near(p,l[1],l[2],.055))return;
+   once(l[0],function(){
+    if(l[0]==='dungeon'){
+     if(!daily('dungeon')){toast('🏰 سیاه‌چال امروز انجام شده · فردا موج بعدی');return;}
+     var wave=((pr.dungeonWaveWalk||0)%6)+1,need=15+wave*12;
+     if((pr.power||0)<need){toast('🏰 موج '+wave+' سیاه‌چال قدرت '+need+' می‌خواهد · قدرت تو '+(pr.power||0));return;}
+     pr.dungeonWaveWalk=wave;var gold=40+wave*25,xp=25+wave*15;
+     pr.gold=(pr.gold||0)+gold;pr.xp=(pr.xp||0)+xp;pr.materials=(pr.materials||0)+(wave===6?3:1);
+     if(wave===6){pr.bossKills=(pr.bossKills||0)+1;pr.towerKeys=(pr.towerKeys||0)+1;}
+     save(pr);toast('🏰 موج '+wave+' از ۶ سیاه‌چال پیروز شدی · +'+gold+' طلا +'+xp+' تجربه'+(wave===6?' · 🗝 کلید برج':'')); 
+    }else if(l[0]==='tower'){
+     if(!daily('tower')){toast('🗼 برج امروز انجام شده · فردا طبقه بعدی');return;}
+     pr.towerFloor=pr.towerFloor||0;pr.towerKeys=pr.towerKeys||0;
+     if(pr.towerFloor>=20){toast('🗼 برج باستانی کامل شده · فرمانروای برجی');return;}
+     if(pr.towerFloor%4===0&&pr.towerKeys<1){toast('🗼 برای بخش بعدی برج کلید لازم است · باس سیاه‌چال کلید می‌دهد');return;}
+     var need2=20+pr.towerFloor*15;
+     if((pr.power||0)<need2){toast('🗼 طبقه '+(pr.towerFloor+1)+' قدرت '+need2+' می‌خواهد · قدرت تو '+(pr.power||0));return;}
+     if(pr.towerFloor%4===0)pr.towerKeys--;
+     pr.towerFloor++;var boss=pr.towerFloor%4===0,g2=30+pr.towerFloor*10+(boss?150:0),x2=20+pr.towerFloor*8;
+     pr.gold=(pr.gold||0)+g2;pr.xp=(pr.xp||0)+x2;if(boss)pr.power=(pr.power||0)+2;
+     save(pr);toast('🗼 طبقه '+pr.towerFloor+' از ۲۰ برج'+(boss?' · باس طبقه شکست خورد · قدرت +۲':'')+' · +'+g2+' طلا');
+    }else if(l[0]==='ruins'){
+     pr.ruinsStage=pr.ruinsStage||0;
+     if(pr.ruinsStage>=5){toast('🏺 ویرانه‌های ریشه‌پوش کامل کاوش شده');return;}
+     if(!daily('ruins')){toast('🏺 کاوش امروز انجام شده · مرحله '+(pr.ruinsStage+1)+' فردا');return;}
+     pr.ruinsStage++;pr.materials=(pr.materials||0)+2;
+     if(pr.ruinsStage===5){pr.gold=(pr.gold||0)+250;pr.xp=(pr.xp||0)+120;}
+     save(pr);toast('🏺 مرحله '+pr.ruinsStage+' از ۵ ویرانه · +۲ مواد'+(pr.ruinsStage===5?' · 🎁 گنج مهرشده +۲۵۰ طلا':''));
+    }else{
+     if((pr.bossKills||0)<1){toast('✦ مکان مخفی مهر است · اول باس منطقه ۱ را بکش');return;}
+     if(pr.hiddenPlace1){toast('✦ مکان مخفی منطقه ۱ پیدا شده');return;}
+     pr.hiddenPlace1=1;pr.power=(pr.power||0)+5;pr.gold=(pr.gold||0)+200;
+     save(pr);toast('✦ مکان مخفی منطقه ۱ را پیدا کردی · قدرت +۵ · +۲۰۰ طلا');
+    }
+   });
+  });
+ }else if(!p.inside){
+  CITY.forEach(function(s){
+   if(!near(p,s[1],s[2],.05))return;
+   once(s[0],function(){
+    if(s[0]==='stall'){
+     if(!daily('stall')){toast('🛒 غرفه بازار امروز معامله کرده');return;}
+     if((pr.fish||0)>=2){pr.fish-=2;pr.gold=(pr.gold||0)+90;save(pr);toast('🛒 ۲ ماهی فروختی · +۹۰ طلا');}
+     else if((pr.herbs||0)>=3){pr.herbs-=3;pr.gold=(pr.gold||0)+75;save(pr);toast('🛒 ۳ گیاه فروختی · +۷۵ طلا');}
+     else toast('🛒 غرفه بازار: ۲ ماهی یا ۳ گیاه بیاور');
+    }else if(s[0]==='board'){
+     var milestone=Math.floor((pr.wins||0)/5);
+     if(milestone<1){toast('📜 تابلوی انجمن: هر ۵ پیروزی جایزه دارد · پیروزی تو '+(pr.wins||0));return;}
+     if((pr.boardClaimed||0)>=milestone){toast('📜 جایزه تابلوی انجمن گرفته شده · پیروزی بعدی: '+(milestone*5+5));return;}
+     pr.boardClaimed=milestone;pr.gold=(pr.gold||0)+150;pr.xp=(pr.xp||0)+60;save(pr);
+     toast('📜 جایزه انجمن برای '+milestone*5+' پیروزی · +۱۵۰ طلا +۶۰ تجربه');
+    }else{
+     if(!daily('yard')){toast('🐴 مرکب امروز آماده شده');return;}
+     pr.staminaFull=1;pr.xp=(pr.xp||0)+20;save(pr);toast('🐴 میرا مرکب را آماده کرد · استقامت کامل · +۲۰ تجربه');
+    }
+   });
+  });
+ }else if(SETTLE[p.inside]){
+  var st=SETTLE[p.inside];
+  if(near(p,.50,.55,.09))once('settle-'+p.inside,function(){
+   if(!daily('settle-'+p.inside)){toast(st[0]+' امروز انجام شده');return;}
+   pr[st[1]]=(pr[st[1]]||0)+st[2];pr.xp=(pr.xp||0)+st[3];save(pr);
+   toast(st[0]+' · +'+st[2]+' · +'+st[3]+' تجربه');
+  });
+ }
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ function sx(x){return cx+(x-p.x)*r.width*1.18;}
+ function sy(y){return cy+(y-p.y)*r.height*1.18;}
+ var marks=p.inside==='region'?LAND:(!p.inside?CITY:(SETTLE[p.inside]?[['work',.50,.55,SETTLE[p.inside][0]]]:[]));
+ g.save();
+ marks.forEach(function(m,i){
+  var x=sx(m[1]),y=sy(m[2]);if(x<-100||x>r.width+100||y<-80||y>r.height+80)return;
+  var pulse=1+Math.sin(t/460+i*1.3)*.10;
+  g.strokeStyle='rgba(139,92,246,.92)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.fillStyle='rgba(212,175,55,.95)';g.beginPath();g.arc(x,y-58+Math.sin(t/520+i)*4,5,0,7);g.fill();
+  g.font='bold 12px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#e9d5ff';
+  g.fillText(m[3],x,y+36);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4231={landmarks:LAND.length,city:CITY.length,settlements:Object.keys(SETTLE).length};
+})();
+;
+
+/* --- overlay script 114/133 --- */
+/* V4261-V4290 walk-through region gates: east portal next region (level lock),
+   west portal back, campfire rest. Movement only, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var REGIONS=['جنگل سوخته','کوهستان برفی','بیابان شن‌خفته','باتلاق تاریک','سرزمین نفرین‌شده','سرزمین باستانی','جنگل ژرف','آتشفشان','سرزمین یخی','قلعه تاریک نهایی'];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function near(p,x,y,r){return Math.abs(p.x-x)<r&&Math.abs(p.y-y)<r;}
+function once(key,fn){var now=Date.now();if(key===lastKey&&now-lastAt<7000)return;lastKey=key;lastAt=now;fn();}
+function levelOf(pr){return Math.min(100,1+Math.floor((pr.xp||0)/100));}
+function tick(){
+ var p=window.__etrPos;if(!p||p.inside!=='region'||!document.querySelector('.explore-viewport'))return;
+ var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};pr.regionNum=pr.regionNum||1;
+ if(near(p,.95,.30,.055))once('gate-next',function(){
+  if(pr.regionNum>=10){toast('🏰 قلعه تاریک نهایی آخرین منطقه است · سطح ۹۱ تا ۱۰۰');return;}
+  var need=pr.regionNum*10+1;
+  if(levelOf(pr)<need){toast('🌀 دروازه منطقه '+(pr.regionNum+1)+' · '+REGIONS[pr.regionNum]+' سطح '+need+' می‌خواهد · سطح تو '+levelOf(pr));return;}
+  pr.regionNum++;pr.regionSeen=pr.regionSeen||{};
+  var first=!pr.regionSeen[pr.regionNum];pr.regionSeen[pr.regionNum]=1;
+  var gold=first?pr.regionNum*100:0,xp=first?pr.regionNum*50:0;
+  pr.gold=(pr.gold||0)+gold;pr.xp=(pr.xp||0)+xp;save(pr);
+  toast('🌀 وارد منطقه '+pr.regionNum+' شدی · '+REGIONS[pr.regionNum-1]+' · سطح '+((pr.regionNum-1)*10+1)+' تا '+(pr.regionNum*10)+(first?' · +'+gold+' طلا +'+xp+' تجربه':''));
+ });
+ if(near(p,.05,.30,.055))once('gate-back',function(){
+  if(pr.regionNum<=1){toast('🌀 غرب جنگل سوخته راه شهر خاکستر است · جنوب برو تا برگردی');return;}
+  pr.regionNum--;save(pr);
+  toast('🌀 برگشتی به منطقه '+pr.regionNum+' · '+REGIONS[pr.regionNum-1]);
+ });
+ if(near(p,.50,.82,.06))once('campfire',function(){
+  if(pr.walkClaims.campfire===today){toast('🔥 آتش اردوگاه امروز استراحت داده');return;}
+  pr.walkClaims.campfire=today;pr.hp=243+(levelOf(pr)-1)*12;pr.staminaFull=1;save(pr);
+  toast('🔥 کنار آتش اردوگاه استراحت کردی · جان و استقامت کامل');
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||p.inside!=='region'||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d'),pr=prog(),rn=pr.regionNum||1;
+ var cx=r.width/2,cy=r.height*.56;
+ function sx(x){return cx+(x-p.x)*r.width*1.18;}
+ function sy(y){return cy+(y-p.y)*r.height*1.18;}
+ var marks=[[.95,.30,'🌀 '+(rn<10?REGIONS[rn]+' · سطح '+(rn*10+1):'قلعه تاریک نهایی')],[.05,.30,'🌀 '+(rn>1?REGIONS[rn-2]:'راه شهر خاکستر')],[.50,.82,'🔥 آتش اردوگاه']];
+ g.save();
+ marks.forEach(function(m,i){
+  var x=sx(m[0]),y=sy(m[1]);if(x<-120||x>r.width+120||y<-80||y>r.height+80)return;
+  var pulse=1+Math.sin(t/420+i*1.4)*.12;
+  g.strokeStyle='rgba(139,92,246,.95)';g.lineWidth=4;
+  g.beginPath();g.ellipse(x,y,34*pulse,58*pulse,0,0,7);g.stroke();
+  g.strokeStyle='rgba(212,175,55,.85)';g.lineWidth=2;
+  g.beginPath();g.ellipse(x,y,24*pulse,44*pulse,0,0,7);g.stroke();
+  g.font='bold 12px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#e9d5ff';
+  g.fillText(m[2],x,y+78);g.shadowBlur=0;
+ });
+ g.fillStyle='rgba(14,10,26,.78)';g.fillRect(r.width/2-130,34,260,26);
+ g.strokeStyle='rgba(212,175,55,.7)';g.strokeRect(r.width/2-130,34,260,26);
+ g.font='bold 13px Tahoma';g.textAlign='center';g.fillStyle='#ffe9a8';
+ g.fillText('منطقه '+rn+' · '+REGIONS[rn-1]+' · سطح '+((rn-1)*10+1)+' تا '+(rn*10),r.width/2,52);
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4261={regions:REGIONS.length};
+})();
+;
+
+/* --- overlay script 115/133 --- */
+/* V4291-V4320 walk-to-counter interior services: inside a building, walk north
+   to the counter/NPC spot; the service happens. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var COUNTERS={smith:['⚒ برام','تعمیر و ارتقای سلاح · ۵۰ طلا'],inn:['🛏 الا','غذا و استراحت'],alchemy:['⚗ لیورا','معجون · ۴۰ طلا'],guild:['🏰 تورن','ماموریت انجمن'],clinic:['✚ نارا','درمان کامل'],enchanter:['✦ آمون','افسون سلاح · ۶۰ طلا'],shrine:['🔥 سنا','برکت آتش'],stable:['🐴 میرا','آماده‌سازی مرکب'],market:['🛒 رن','فروش معجون'],guard:['⚔ آردن','گزارش نگهبانی'],pvp:['🏆 تالار نبرد','دوئل روزانه']};
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!COUNTERS[p.inside]||!document.querySelector('.explore-viewport'))return;
+ if(Math.abs(p.x-.50)>.11||p.y>.42)return;
+ var now=Date.now(),key='counter-'+p.inside;
+ if(key===lastKey&&now-lastAt<8000)return;lastKey=key;lastAt=now;
+ var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};
+ if(pr.walkClaims[key]===today){toast(COUNTERS[p.inside][0]+': خدمت امروز انجام شده · فردا بیا');return;}
+ function done(msg){pr.walkClaims[key]=today;save(pr);toast(msg);}
+ switch(p.inside){
+  case 'smith':
+   if((pr.gold||0)<50){toast('⚒ برام: تعمیر و ارتقا ۵۰ طلاست · طلای تو '+(pr.gold||0));return;}
+   pr.gold-=50;pr.power=(pr.power||0)+1;pr.repairs=(pr.repairs||0)+1;done('⚒ برام سلاحت را تعمیر و ارتقا داد · قدرت +۱ · -۵۰ طلا');break;
+  case 'inn':pr.hp=243;pr.staminaFull=1;pr.xp=(pr.xp||0)+15;done('🛏 الا غذا و اتاق داد · جان و استقامت کامل · +۱۵ تجربه');break;
+  case 'alchemy':
+   if((pr.gold||0)<40){toast('⚗ لیورا: معجون ۴۰ طلاست · طلای تو '+(pr.gold||0));return;}
+   pr.gold-=40;pr.potions=(pr.potions||0)+1;done('⚗ لیورا معجون داد · -۴۰ طلا');break;
+  case 'guild':pr.xp=(pr.xp||0)+40;pr.gold=(pr.gold||0)+30;done('🏰 تورن ماموریت انجمن داد · +۳۰ طلا +۴۰ تجربه');break;
+  case 'clinic':pr.hp=243;pr.staminaFull=1;done('✚ نارا درمانت کرد · جان و استقامت کامل');break;
+  case 'enchanter':
+   if((pr.gold||0)<60){toast('✦ آمون: افسون ۶۰ طلاست · طلای تو '+(pr.gold||0));return;}
+   pr.gold-=60;pr.power=(pr.power||0)+2;pr.enchant=(pr.enchant||0)+1;done('✦ آمون سلاحت را افسون کرد · قدرت +۲ · -۶۰ طلا');break;
+  case 'shrine':pr.power=(pr.power||0)+1;pr.xp=(pr.xp||0)+25;done('🔥 سنا برکت آتش داد · قدرت +۱ · +۲۵ تجربه');break;
+  case 'stable':pr.staminaFull=1;pr.xp=(pr.xp||0)+20;done('🐴 میرا مرکب را آماده کرد · استقامت کامل · +۲۰ تجربه');break;
+  case 'market':
+   if((pr.potions||0)<1){toast('🛒 رن: معجونی برای فروش نداری');return;}
+   pr.potions--;pr.gold=(pr.gold||0)+45;done('🛒 رن معجونت را خرید · +۴۵ طلا');break;
+  case 'guard':pr.gold=(pr.gold||0)+35;pr.xp=(pr.xp||0)+20;done('⚔ آردن گزارش نگهبانی را ثبت کرد · +۳۵ طلا +۲۰ تجربه');break;
+  case 'pvp':
+   if((pr.power||0)<30){toast('🏆 دوئل تالار نبرد قدرت ۳۰ می‌خواهد · قدرت تو '+(pr.power||0));return;}
+   pr.gold=(pr.gold||0)+80;pr.xp=(pr.xp||0)+40;pr.pvpRating=(pr.pvpRating||1000)+25;done('🏆 دوئل روزانه را بردی · +۸۰ طلا +۴۰ تجربه · رتبه PvP +۲۵');break;
+ }
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!COUNTERS[p.inside]||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ var x=cx+(.50-p.x)*r.width*1.18,y=cy+(.34-p.y)*r.height*1.18;
+ g.save();
+ var pulse=1+Math.sin(t/460)*.10;
+ g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
+ g.beginPath();g.ellipse(x,y,72*pulse,20*pulse,0,0,7);g.stroke();
+ g.font='bold 13px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ffe9a8';
+ g.fillText(COUNTERS[p.inside][0]+' · '+COUNTERS[p.inside][1],x,y-34);
+ g.font='bold 11px Tahoma';g.fillStyle='#e9d5ff';
+ g.fillText('بیا تا پیشخوان · خروج با راه‌رفتن به جنوب',x,y+40);g.shadowBlur=0;
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4291={counters:Object.keys(COUNTERS).length};
+})();
+;
+
+/* --- overlay script 116/133 --- */
+/* V4321-V4350 Ash City walk-over life: fountain wish, training yard, caravan,
+   reading corner, festival plaza. Walk there; no buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[['fountain',.50,.56,'⛲ فواره مرکزی'],['training',.78,.34,'🏹 میدان تمرین'],['caravan',.50,.92,'🐫 کاروان جنوب'],['reading',.16,.34,'📚 گوشه مطالعه'],['festival',.62,.70,'🎆 میدان جشنواره']];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||p.inside||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if(Math.abs(p.x-s[1])>.055||Math.abs(p.y-s[2])>.055)return;
+  var now=Date.now();if(s[0]===lastKey&&now-lastAt<8000)return;lastKey=s[0];lastAt=now;
+  var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};
+  var key='city-'+s[0];
+  if(pr.walkClaims[key]===today){toast(s[3]+' امروز انجام شده');return;}
+  function done(msg){pr.walkClaims[key]=today;save(pr);toast(msg);}
+  if(s[0]==='fountain'){pr.hp=243;pr.staminaFull=1;pr.xp=(pr.xp||0)+10;done('⛲ آرزوی فواره · جان و استقامت کامل · +۱۰ تجربه');}
+  else if(s[0]==='training'){pr.power=(pr.power||0)+1;pr.xp=(pr.xp||0)+20;done('🏹 تمرین میدان · قدرت +۱ · +۲۰ تجربه');}
+  else if(s[0]==='caravan'){
+   if((pr.power||0)<25){toast('🐫 اسکورت کاروان قدرت ۲۵ می‌خواهد · قدرت تو '+(pr.power||0));return;}
+   pr.gold=(pr.gold||0)+90;pr.xp=(pr.xp||0)+45;pr.materials=(pr.materials||0)+2;done('🐫 کاروان را اسکورت کردی · +۹۰ طلا +۴۵ تجربه +۲ مواد');
+  }
+  else if(s[0]==='reading'){pr.xp=(pr.xp||0)+35;done('📚 مطالعه دانش باستان · +۳۵ تجربه');}
+  else{pr.gold=(pr.gold||0)+40;pr.herbs=(pr.herbs||0)+2;done('🎆 جشنواره خاکستر · +۴۰ طلا +۲ گیاه');}
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||p.inside||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  var x=cx+(s[1]-p.x)*r.width*1.18,y=cy+(s[2]-p.y)*r.height*1.18;
+  if(x<-120||x>r.width+120||y<-80||y>r.height+80)return;
+  var pulse=1+Math.sin(t/500+i*1.2)*.10;
+  g.strokeStyle='rgba(212,175,55,.85)';g.lineWidth=2.5;
+  g.beginPath();g.ellipse(x,y,44*pulse,15*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ffe9a8';
+  g.fillText(s[3],x,y+32);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4321={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 117/133 --- */
+/* V4351-V4440 walk-only world life: settlement work spots, region shrines/camp,
+   Ash City lanterns/stable yard. Walk there; no buttons, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[['grainfield','mill',.30,.42,'🌾 آسیاب امید'],['grainfield','bakery',.70,.42,'🍞 نانوایی طلا'],['rootwood','sawmill',.30,.42,'🪵 چوب‌بری داران'],['rootwood','hunter',.70,.42,'🏹 کلبه سورین'],['ironhollow','mine',.30,.42,'⛏ معدن کاوه'],['ironhollow','smelter',.70,.42,'🔥 ذوب‌خانه روها'],['region','shrine-west',.24,.72,'🔥 زیارتگاه ریشه'],['region','camp',.52,.72,'⛺ اردوگاه ورداش'],['region','shrine-east',.80,.72,'🗿 زیارتگاه ویرانه'],[null,'lantern-west',.20,.78,'🏮 چراغ غرب شهر'],[null,'lantern-east',.80,.78,'🏮 چراغ شرق شهر'],[null,'stable-yard',.86,.56,'🐴 حیاط اصطبل میرا']];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function apply(pr,id){
+ switch(id){
+  case 'mill':pr.herbs=(pr.herbs||0)+3;pr.xp=(pr.xp||0)+25;return '🌾 آسیاب امید · +۳ گیاه +۲۵ تجربه';
+  case 'bakery':pr.hp=243;pr.xp=(pr.xp||0)+20;return '🍞 نان طلا · جان کامل +۲۰ تجربه';
+  case 'sawmill':pr.materials=(pr.materials||0)+3;pr.xp=(pr.xp||0)+25;return '🪵 چوب ریشه · +۳ مواد +۲۵ تجربه';
+  case 'hunter':pr.power=(pr.power||0)+1;pr.xp=(pr.xp||0)+30;return '🏹 آموزش سورین · قدرت +۱ +۳۰ تجربه';
+  case 'mine':pr.ore=(pr.ore||0)+3;pr.xp=(pr.xp||0)+25;return '⛏ معدن کاوه · +۳ سنگ معدن +۲۵ تجربه';
+  case 'smelter':pr.power=(pr.power||0)+1;pr.ore=(pr.ore||0)+1;return '🔥 شمش روها · قدرت +۱ +۱ سنگ معدن';
+  case 'shrine-west':pr.hp=243;pr.xp=(pr.xp||0)+30;return '🔥 برکت زیارتگاه ریشه · جان کامل +۳۰ تجربه';
+  case 'camp':pr.hp=243;pr.staminaFull=1;pr.xp=(pr.xp||0)+20;return '⛺ استراحت اردوگاه · جان و استقامت کامل';
+  case 'shrine-east':pr.power=(pr.power||0)+2;pr.gold=(pr.gold||0)+120;return '🗿 برکت ویرانه · قدرت +۲ +۱۲۰ طلا';
+  case 'lantern-west':case 'lantern-east':pr.xp=(pr.xp||0)+15;pr.gold=(pr.gold||0)+20;return '🏮 چراغ شهر را روشن کردی · +۲۰ طلا +۱۵ تجربه';
+  case 'stable-yard':pr.staminaFull=1;pr.xp=(pr.xp||0)+20;return '🐴 اسب خاکستر آماده شد · استقامت کامل +۲۰ تجربه';
+ }
+ return '';
+}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};
+  var key='world-'+k;
+  if(pr.walkClaims[key]===today){toast(s[4]+' امروز انجام شده');return;}
+  if(s[1]==='shrine-east'&&(pr.power||0)<40){toast('🗿 زیارتگاه ویرانه قدرت ۴۰ می‌خواهد · قدرت تو '+(pr.power||0));return;}
+  var msg=apply(pr,s[1]);pr.walkClaims[key]=today;save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/520+i*1.1)*.10;
+  g.strokeStyle='rgba(167,139,250,.9)';g.lineWidth=2.5;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#e9d5ff';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4351={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 118/133 --- */
+/* V4441-V4530 walk-only RPG life: city well/training/garden, region gathering,
+   settlement daily work. Walk there; no buttons, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null,'city-well',.50,.86,'⛲ چاه شهر خاکستر'],[null,'training-dummy',.14,.56,'🎯 آدمک تمرین'],[null,'flower-garden',.38,.86,'🌸 باغ گل شهر'],['region','fishing-dock',.66,.30,'🎣 اسکله رود ورداش'],['region','ore-vein',.18,.30,'⛏ رگه سنگ خاکستر'],['region','herb-patch',.38,.30,'🌿 بوته گیاه سوخته'],['region','ruins-altar',.88,.30,'🕯 محراب ویرانه'],['grainfield','village-well',.50,.68,'💧 چاه کشتزار'],['rootwood','apiary',.50,.68,'🍯 زنبورستان ریشه‌چوب'],['ironhollow','cartwright',.50,.68,'🛞 گاری‌سازی سنگ‌آهن']];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function apply(pr,id){
+ switch(id){
+  case 'city-well':pr.hp=243;pr.xp=(pr.xp||0)+15;return '⛲ آب چاه شهر · جان کامل +۱۵ تجربه';
+  case 'training-dummy':pr.power=(pr.power||0)+1;pr.xp=(pr.xp||0)+30;return '🎯 تمرین با آدمک · قدرت +۱ +۳۰ تجربه';
+  case 'flower-garden':pr.herbs=(pr.herbs||0)+2;pr.xp=(pr.xp||0)+20;return '🌸 باغ گل شهر · +۲ گیاه +۲۰ تجربه';
+  case 'fishing-dock':pr.fish=(pr.fish||0)+2;pr.xp=(pr.xp||0)+25;return '🎣 ماهی رود ورداش · +۲ ماهی +۲۵ تجربه';
+  case 'ore-vein':pr.ore=(pr.ore||0)+2;pr.xp=(pr.xp||0)+25;return '⛏ رگه سنگ خاکستر · +۲ سنگ معدن +۲۵ تجربه';
+  case 'herb-patch':pr.herbs=(pr.herbs||0)+3;pr.xp=(pr.xp||0)+25;return '🌿 گیاه سوخته · +۳ گیاه +۲۵ تجربه';
+  case 'ruins-altar':pr.power=(pr.power||0)+3;pr.gold=(pr.gold||0)+180;return '🕯 برکت محراب ویرانه · قدرت +۳ +۱۸۰ طلا';
+  case 'village-well':pr.hp=243;pr.herbs=(pr.herbs||0)+1;return '💧 چاه کشتزار · جان کامل +۱ گیاه';
+  case 'apiary':pr.gold=(pr.gold||0)+70;pr.xp=(pr.xp||0)+25;return '🍯 عسل ریشه‌چوب · +۷۰ طلا +۲۵ تجربه';
+  case 'cartwright':pr.materials=(pr.materials||0)+2;pr.gold=(pr.gold||0)+50;return '🛞 گاری‌سازی سنگ‌آهن · +۲ مواد +۵۰ طلا';
+ }
+ return '';
+}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};
+  var key='life-'+k;
+  if(pr.walkClaims[key]===today){toast(s[4]+' امروز انجام شده');return;}
+  if(s[1]==='ruins-altar'&&(pr.power||0)<60){toast('🕯 محراب ویرانه قدرت ۶۰ می‌خواهد · قدرت تو '+(pr.power||0));return;}
+  var msg=apply(pr,s[1]);pr.walkClaims[key]=today;save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/540+i*1.3)*.10;
+  g.strokeStyle='rgba(52,211,153,.9)';g.lineWidth=2.5;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#a7f3d0';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4441={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 119/133 --- */
+/* V4441-V4470 elite hunt: wandering elite roams the region; walk into it
+   for the Avalim-like text card battle. Movement only, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var ELITES=['گرگ خاکستر نخبه','یتی یخ‌پوش نخبه','کرم شن نخبه','هیولای باتلاق نخبه','شوالیه نفرین‌شده نخبه','نگهبان سنگی نخبه','روح جنگل ژرف نخبه','دیو گدازه نخبه','اژدهای یخی نخبه','سایه پادشاه تاریک نخبه'];
+var open=false,lastToast=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function levelOf(pr){return Math.min(100,1+Math.floor((pr.xp||0)/100));}
+function elitePos(t){return{x:.68+Math.sin(t/5200)*.14,y:.40+Math.cos(t/4100)*.13};}
+function cooldownLeft(pr){var u=(pr.eliteCooldown||{})[pr.regionNum||1]||0;return Math.max(0,u-Date.now());}
+function bar(label,val,max,color){
+ var pct=Math.max(0,Math.min(100,Math.round(val/max*100)));
+ return '<div style="margin:4px 0;font-size:13px">'+label+' '+Math.ceil(val)+' / '+max+
+  '<div style="height:10px;background:#241a38;border:1px solid #d4af37;border-radius:6px;overflow:hidden">'+
+  '<div style="height:100%;width:'+pct+'%;background:'+color+'"></div></div></div>';
+}
+function startBattle(){
+ var pr=prog(),rn=pr.regionNum||1,lvl=levelOf(pr);
+ var ps={maxHp:243+(lvl-1)*12,maxMana:60+(lvl-1)*2,maxStamina:63+(lvl-1)*2,atk:14+lvl*3+Math.min(60,(pr.power||0)*0.2)};
+ var es={name:ELITES[rn-1],level:(rn-1)*10+8,maxHp:180+rn*110,atk:8+rn*5,
+  rewardXp:60+rn*40,rewardGold:50+rn*45,rewardMaterials:1+Math.floor(rn/3)};
+ var b={eliteHp:es.maxHp,hp:Math.min(ps.maxHp,pr.hp||ps.maxHp),mana:ps.maxMana,
+  stamina:ps.maxStamina,items:3,guard:false,turn:1,done:null,log:['⚔️ '+es.name+' سطح '+es.level+' جلویت ایستاد!']};
+ open=true;
+ var ov=document.createElement('div');ov.id='etr-elite-battle';
+ ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,5,18,.88);display:flex;align-items:center;justify-content:center;direction:rtl;font-family:Tahoma,sans-serif';
+ var card=document.createElement('div');
+ card.style.cssText='width:min(430px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1d1433,#120b24);border:2px solid #d4af37;border-radius:16px;color:#f3e9ff;padding:16px;box-shadow:0 0 34px rgba(139,92,246,.65)';
+ ov.appendChild(card);document.body.appendChild(ov);
+ function render(){
+  var h='<div style="text-align:center;font-weight:bold;font-size:17px;color:#ffe9a8">👹 '+es.name+' · سطح '+es.level+'</div>';
+  h+=bar('جان هیولا',b.eliteHp,es.maxHp,'#c0392b');
+  h+='<div style="text-align:center;color:#d4af37;font-weight:bold;margin:6px 0">— VS —</div>';
+  h+='<div style="text-align:center;font-weight:bold">تو · سطح '+lvl+'</div>';
+  h+=bar('جان',b.hp,ps.maxHp,'#27ae60')+bar('مانا',b.mana,ps.maxMana,'#2980d9')+bar('استقامت',b.stamina,ps.maxStamina,'#d4a017');
+  h+='<div style="background:rgba(0,0,0,.4);border:1px solid #5b4390;border-radius:10px;padding:8px;height:110px;overflow:auto;font-size:13px;line-height:1.9">'+
+     b.log.slice(-8).join('<br>')+'</div>';
+  if(b.done){
+   h+='<button data-a="close" style="width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid #d4af37;background:#3a2566;color:#ffe9a8;font-weight:bold;font-size:15px">بستن و ادامه راه</button>';
+  }else{
+   var btns=[['attack','⚔️ حمله عادی'],['skill','✨ مهارت (۲۰ مانا)'],['guard','🛡️ دفاع / جاخالی'],['item','🧪 آیتم ('+b.items+')'],['retreat','🏃 عقب‌نشینی']];
+   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">';
+   btns.forEach(function(x){h+='<button data-a="'+x[0]+'" style="padding:11px;border-radius:10px;border:1px solid #d4af37;background:#2a1a4d;color:#f3e9ff;font-weight:bold;font-size:14px">'+x[1]+'</button>';});
+   h+='</div>';
+  }
+  card.innerHTML=h;
+  var logEl=card.querySelector('div[style*="height:110px"]');if(logEl)logEl.scrollTop=99999;
+  card.querySelectorAll('button').forEach(function(el){
+   el.onclick=function(){act(el.getAttribute('data-a'));};
+  });
+ }
+ function finish(){
+  pr=prog();
+  if(b.done==='win'){
+   pr.xp=(pr.xp||0)+es.rewardXp;pr.gold=(pr.gold||0)+es.rewardGold;
+   pr.materials=(pr.materials||0)+es.rewardMaterials;pr.hp=b.hp;
+   pr.eliteCooldown=pr.eliteCooldown||{};pr.eliteCooldown[rn]=Date.now()+10*60*1000;
+   pr.eliteKills=(pr.eliteKills||0)+1;save(pr);
+  }else if(b.done==='lose'){
+   var loss=Math.floor((pr.gold||0)*0.01);pr.gold=(pr.gold||0)-loss;pr.hp=1;save(pr);
+   b.log.push('شکست · '+loss+' طلا از دست رفت');
+  }
+ }
+ function act(a){
+  if(a==='close'){ov.remove();open=false;return;}
+  if(b.done)return;
+  if(a==='retreat'){b.done='retreat';b.log.push('عقب‌نشینی کردی.');render();return;}
+  if(a==='item'){
+   if(b.items<=0){b.log.push('آیتم درمانی نداری.');render();return;}
+   b.items--;var heal=Math.round(ps.maxHp*0.4);
+   b.hp=Math.min(ps.maxHp,b.hp+heal);b.log.push('معجون خوردی · +'+heal+' جان');
+  }else if(a==='guard'){
+   b.guard=true;b.stamina=Math.min(ps.maxStamina,b.stamina+18);
+   b.log.push('دفاع گرفتی · استقامت برگشت');
+  }else if(a==='skill'){
+   if(b.mana<20){b.log.push('مانا کافی نیست (۲۰ لازم).');render();return;}
+   b.mana-=20;var sd=Math.round(ps.atk*1.8*(0.9+Math.random()*0.2));
+   b.eliteHp-=sd;b.log.push('مهارت زدی · '+sd+' آسیب');
+  }else{
+   if(b.stamina<8){b.log.push('استقامت کافی نیست؛ دفاع بگیر.');render();return;}
+   b.stamina-=8;var crit=Math.random()>0.88;
+   var dmg=Math.round(ps.atk*(0.9+Math.random()*0.2)*(crit?1.6:1));
+   b.eliteHp-=dmg;b.log.push((crit?'ضربه بحرانی! ':'حمله عادی · ')+dmg+' آسیب');
+  }
+  if(b.eliteHp<=0){
+   b.eliteHp=0;b.done='win';finish();
+   b.log.push('🏆 پیروزی! +'+es.rewardXp+' تجربه · +'+es.rewardGold+' طلا · +'+es.rewardMaterials+' ماده');
+   render();return;
+  }
+  if(Math.random()<0.08){b.log.push('جاخالی دادی!');}
+  else{
+   var ed=Math.round(es.atk*(0.85+Math.random()*0.3));
+   if(b.guard)ed=Math.ceil(ed/2);
+   b.hp-=ed;b.log.push(es.name+' زد · '+ed+' آسیب');
+  }
+  b.guard=false;b.turn++;b.mana=Math.min(ps.maxMana,b.mana+6);
+  if(b.hp<=0){b.hp=1;b.done='lose';finish();b.log.push('کنار آتش اردوگاه استراحت کن.');}
+  render();
+ }
+ render();
+}
+function tick(){
+ if(open)return;
+ var p=window.__etrPos;if(!p||p.inside!=='region'||!document.querySelector('.explore-viewport'))return;
+ var pr=prog(),e=elitePos(Date.now());
+ if(Math.abs(p.x-e.x)<.05&&Math.abs(p.y-e.y)<.05){
+  var left=cooldownLeft(pr);
+  if(left>0){
+   if(Date.now()-lastToast>8000){lastToast=Date.now();
+    toast('👹 نخبه این منطقه شکست خورده · '+Math.ceil(left/60000)+' دقیقه دیگر برمی‌گردد');}
+   return;
+  }
+  startBattle();
+ }
+}
+setInterval(tick,300);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||p.inside!=='region'||!fx||open)return;
+ var pr=prog(),rn=pr.regionNum||1;
+ if(cooldownLeft(pr)>0)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d'),e=elitePos(t);
+ var x=r.width/2+(e.x-p.x)*r.width*1.18,y=r.height*.56+(e.y-p.y)*r.height*1.18;
+ if(x<-140||x>r.width+140||y<-100||y>r.height+100)return;
+ var pulse=1+Math.sin(t/300)*.14;
+ g.save();
+ g.strokeStyle='rgba(192,57,43,.95)';g.lineWidth=4;
+ g.beginPath();g.ellipse(x,y,40*pulse,18*pulse,0,0,7);g.stroke();
+ g.font='34px serif';g.textAlign='center';g.shadowColor='#c0392b';g.shadowBlur=16;
+ g.fillText('👹',x,y-16+Math.sin(t/380)*4);
+ g.font='bold 12px Tahoma';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ffb3ab';
+ g.fillText(ELITES[rn-1]+' · سطح '+((rn-1)*10+8),x,y+34);
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4441={elites:ELITES.length};
+})();
+;
+
+/* --- overlay script 120/133 --- */
+/* V4531-V4620 walk-only trails: follow markers in order on foot in Ash City,
+   Burnt Forest and settlements; companion bowl, mount track, buried cache.
+   No buttons, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var TRAILS={city:[[null,'trail-fountain',.50,.62,'🚩 مسیر خاکستر ۱ · فواره'],[null,'trail-market',.66,.62,'🚩 مسیر خاکستر ۲ · بازار'],[null,'trail-gate',.50,.20,'🚩 مسیر خاکستر ۳ · دروازه شمالی']],
+region:[['region','trail-z1',.14,.86,'🚩 ردپای جنگل ۱'],['region','trail-z2',.30,.86,'🚩 ردپای جنگل ۲'],['region','trail-z3',.46,.86,'🚩 ردپای جنگل ۳'],['region','trail-z4',.62,.86,'🚩 ردپای جنگل ۴'],['region','trail-z5',.78,.86,'🚩 ردپای جنگل ۵'],['region','trail-z6',.92,.86,'🚩 ردپای جنگل ۶ · ویرانه']],
+grainfield:[['grainfield','trail-g1',.30,.86,'🚩 مسیر کشتزار ۱'],['grainfield','trail-g2',.70,.86,'🚩 مسیر کشتزار ۲']],
+rootwood:[['rootwood','trail-r1',.30,.86,'🚩 مسیر ریشه‌چوب ۱'],['rootwood','trail-r2',.70,.86,'🚩 مسیر ریشه‌چوب ۲']],
+ironhollow:[['ironhollow','trail-i1',.30,.86,'🚩 مسیر سنگ‌آهن ۱'],['ironhollow','trail-i2',.70,.86,'🚩 مسیر سنگ‌آهن ۲']]};
+var SPOTS=[];Object.keys(TRAILS).forEach(function(k){TRAILS[k].forEach(function(s){SPOTS.push(s);});});
+SPOTS.push([null,'companion-bowl',.86,.86,'🐺 کاسه گرگ خاکستر'],[null,'mount-track',.14,.86,'🐴 میدان تمرین مرکب'],['region','dig-cache',.52,.44,'🪙 گنج مدفون جنگل'],['region','ancient-tree',.36,.44,'🌳 درخت باستانی']);
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function trailOf(area){return TRAILS[area||'city']||[];}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  var trail=trailOf(s[0]),idx=-1;
+  trail.forEach(function(t,i){if(t[1]===s[1])idx=i;});
+  if(idx>=0){
+   pr.trailDay=pr.trailDay||{};pr.trailStep=pr.trailStep||{};
+   var key=s[0]||'city';
+   if(pr.trailDay[key]!==today){pr.trailDay[key]=today;pr.trailStep[key]=0;}
+   if(pr.trailStep[key]>=trail.length){toast(s[4]+' · مسیر امروز کامل شده');save(pr);return;}
+   if(idx!==pr.trailStep[key]){toast('🚩 اول برو: '+trail[pr.trailStep[key]][4]);save(pr);return;}
+   pr.trailStep[key]++;pr.xp=(pr.xp||0)+20;
+   if(pr.trailStep[key]>=trail.length){var g=trail.length*40;pr.gold=(pr.gold||0)+g;pr.power=(pr.power||0)+1;save(pr);toast('🏁 مسیر کامل شد · +'+g+' طلا · قدرت +۱');}
+   else{save(pr);toast(s[4]+' · +۲۰ تجربه · بعدی: '+trail[pr.trailStep[key]][4]);}
+   return;
+  }
+  pr.walkClaims=pr.walkClaims||{};var ck='trail-'+k;
+  if(pr.walkClaims[ck]===today){toast(s[4]+' امروز انجام شده');return;}
+  if(s[1]==='companion-bowl'){
+   if((pr.fish||0)<1){toast('🐺 گرگ خاکستر ماهی می‌خواهد · از رود ورداش ماهی بگیر');return;}
+   pr.fish--;pr.power=(pr.power||0)+1;pr.xp=(pr.xp||0)+25;
+   pr.walkClaims[ck]=today;save(pr);toast('🐺 گرگ خاکستر سیر شد · قدرت +۱ +۲۵ تجربه');return;
+  }
+  if(s[1]==='mount-track'){pr.staminaFull=1;pr.xp=(pr.xp||0)+30;pr.walkClaims[ck]=today;save(pr);toast('🐴 تمرین مرکب · استقامت کامل +۳۰ تجربه');return;}
+  if(s[1]==='dig-cache'){pr.gold=(pr.gold||0)+150;pr.materials=(pr.materials||0)+2;pr.walkClaims[ck]=today;save(pr);toast('🪙 گنج مدفون · +۱۵۰ طلا +۲ مواد');return;}
+  if(s[1]==='ancient-tree'){pr.herbs=(pr.herbs||0)+3;pr.xp=(pr.xp||0)+40;pr.walkClaims[ck]=today;save(pr);toast('🌳 درخت باستانی · +۳ گیاه +۴۰ تجربه');return;}
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ var pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var trail=trailOf(s[0]),idx=-1;trail.forEach(function(tt,ii){if(tt[1]===s[1])idx=ii;});
+  var next=false;
+  if(idx>=0){var key=s[0]||'city';var step=(pr.trailDay&&pr.trailDay[key]===today&&pr.trailStep)?(pr.trailStep[key]||0):0;next=(idx===step);}
+  var pulse=1+Math.sin(t/520+i*1.1)*.10;
+  g.strokeStyle=next?'rgba(255,215,64,.98)':'rgba(167,139,250,.55)';g.lineWidth=next?3.5:2;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle=next?'#ffe9a8':'#cbb8ff';
+  g.fillText((next?'⭐ ':'')+s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4531={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 121/133 --- */
+/* V4621-V4710 walk-only camps & lanterns: rest, light, drink by walking.
+   No buttons, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null,'lantern-west',.24,.36,'🏮 چراغ غربی شهر'],[null,'lantern-east',.76,.36,'🏮 چراغ شرقی شهر'],[null,'lantern-south',.50,.88,'🏮 چراغ جنوبی شهر'],[null,'notice-board',.60,.50,'📌 تابلوی اعلان شهر'],['region','campfire-z2',.30,.34,'🔥 آتش اردوگاه خارزار'],['region','campfire-z4',.62,.34,'🔥 آتش اردوگاه ورداش'],['region','campfire-z6',.92,.34,'🔥 آتش اردوگاه ویرانه'],['region','wolf-tracks',.46,.62,'🐾 ردپای گرگ خاکستر'],['region','ash-spring',.78,.62,'💧 چشمه خاکستر'],['grainfield','well-grain',.50,.50,'🪣 چاه کشتزار'],['rootwood','well-root',.50,.50,'🪣 چاه ریشه‌چوب'],['ironhollow','well-iron',.50,.50,'🪣 چاه سنگ‌آهن']];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function apply(pr,id){
+ if(id.indexOf('lantern-')===0){pr.xp=(pr.xp||0)+15;pr.gold=(pr.gold||0)+10;return '🏮 چراغ شهر روشن شد · +۱۰ طلا +۱۵ تجربه';}
+ if(id==='notice-board'){pr.xp=(pr.xp||0)+30;return '📌 تابلوی اعلان · +۳۰ تجربه';}
+ if(id.indexOf('campfire-')===0){pr.hp=9999;pr.manaFull=1;pr.staminaFull=1;pr.xp=(pr.xp||0)+20;return '🔥 کنار آتش اردوگاه استراحت کردی · جان و مانا و استقامت کامل';}
+ if(id==='wolf-tracks'){pr.xp=(pr.xp||0)+35;pr.herbs=(pr.herbs||0)+1;return '🐾 ردپای گرگ خاکستر · +۱ گیاه +۳۵ تجربه';}
+ if(id==='ash-spring'){pr.hp=9999;pr.xp=(pr.xp||0)+25;return '💧 چشمه خاکستر · جان کامل +۲۵ تجربه';}
+ if(id==='well-grain'){pr.herbs=(pr.herbs||0)+2;pr.xp=(pr.xp||0)+20;return '🪣 چاه کشتزار · +۲ گیاه +۲۰ تجربه';}
+ if(id==='well-root'){pr.materials=(pr.materials||0)+2;pr.xp=(pr.xp||0)+20;return '🪣 چاه ریشه‌چوب · +۲ مواد +۲۰ تجربه';}
+ if(id==='well-iron'){pr.ore=(pr.ore||0)+2;pr.xp=(pr.xp||0)+20;return '🪣 چاه سنگ‌آهن · +۲ سنگ معدن +۲۰ تجربه';}
+ return '';
+}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.walkClaims=pr.walkClaims||{};var ck='camp-'+k;
+  if(pr.walkClaims[ck]===today){toast(s[4]+' امروز انجام شده');return;}
+  pr.walkClaims[ck]=today;var msg=apply(pr,s[1]);
+  var lit=['lantern-west','lantern-east','lantern-south'].filter(function(id){return pr.walkClaims['camp-city-'+id]===today;}).length;
+  if(lit>=3&&pr.walkClaims['camp-lantern-bonus']!==today){pr.walkClaims['camp-lantern-bonus']=today;pr.gold=(pr.gold||0)+90;pr.power=(pr.power||0)+1;msg+=' · 🌟 هر سه چراغ روشن · +۹۰ طلا قدرت +۱';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var done=pr.walkClaims&&pr.walkClaims['camp-'+(s[0]||'city')+'-'+s[1]]===today;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle=done?'rgba(120,120,140,.45)':'rgba(255,183,77,.9)';g.lineWidth=done?2:3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle=done?'#9a93ad':'#ffd9a0';
+  g.fillText((done?'✓ ':'')+s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4621={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 122/133 --- */
+/* V4711-V4800 walk-only bridges ferry mill: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "bridge-north", 0.5, 0.18, "🌉 پل دروازه شمالی"], [null, "statue-ash", 0.38, 0.52, "🗿 تندیس خاکستر"], [null, "garden-quiet", 0.18, 0.72, "🌸 باغ آرام شهر"], ["region", "ferry-vardash", 0.62, 0.78, "⛵ گذر رود ورداش"], ["region", "cave-thorn", 0.3, 0.78, "🕳 غار بیشه خارزار"], ["region", "ruins-gate", 0.92, 0.78, "🏛 دروازه ویرانه ریشه‌پوش"], ["grainfield", "mill-wheel", 0.34, 0.36, "🎡 آسیاب امید"], ["rootwood", "sawmill-yard", 0.34, 0.36, "🪚 چوب‌بری داران"], ["ironhollow", "smelter-yard", 0.34, 0.36, "🔥 ذوب‌خانه روها"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.walkClaims=pr.walkClaims||{};var ck='walk-bridges-'+k;
+  if(pr.walkClaims[ck]===today){toast(s[4]+' امروز انجام شده');return;}
+  pr.walkClaims[ck]=today;pr.xp=(pr.xp||0)+25;pr.gold=(pr.gold||0)+15;
+  if(s[1].indexOf('cave')>=0||s[1].indexOf('dungeon')>=0||s[1].indexOf('boss')>=0)pr.materials=(pr.materials||0)+2;
+  if(s[1].indexOf('garden')>=0||s[1].indexOf('herb')>=0||s[1].indexOf('bakery')>=0)pr.herbs=(pr.herbs||0)+2;
+  if(s[1].indexOf('smelter')>=0||s[1].indexOf('miners')>=0||s[1].indexOf('cartwright')>=0)pr.ore=(pr.ore||0)+2;
+  if(s[1].indexOf('shrine')>=0||s[1].indexOf('altar')>=0)pr.hp=9999;
+  var msg=s[4]+' · +۱۵ طلا +۲۵ تجربه';
+  var done=["bridge-north", "statue-ash", "garden-quiet"].filter(function(id){return pr.walkClaims['walk-bridges-city-'+id]===today;}).length;
+  if(done>=3&&pr.walkClaims['walk-bridges-bonus']!==today){pr.walkClaims['walk-bridges-bonus']=today;pr.gold=(pr.gold||0)+100;pr.power=(pr.power||0)+1;msg+=' · 🌟 هر سه نقطه شهر · +100 طلا قدرت +۱';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var done=pr.walkClaims&&pr.walkClaims['walk-bridges-'+(s[0]||'city')+'-'+s[1]]===today;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle=done?'rgba(120,120,140,.45)':'rgba(167,139,250,.9)';g.lineWidth=done?2:3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle=done?'#9a93ad':'#ddd6fe';
+  g.fillText((done?'✓ ':'')+s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4711={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 123/133 --- */
+/* V4801-V4890 walk-only shrines stalls altars: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "shrine-fire", 0.68, 0.72, "🔥 معبد آتش سنا"], [null, "stall-potion", 0.42, 0.64, "🧪 غرفه معجون"], [null, "stall-market", 0.58, 0.64, "🛒 غرفه بازار"], ["region", "altar-root", 0.92, 0.52, "🕯 محراب ریشه‌ها"], ["region", "obelisk-ash", 0.16, 0.52, "🗼 ستون خاکستر"], ["region", "nest-hawk", 0.46, 0.18, "🦅 آشیانه شاهین"], ["grainfield", "bakery-yard", 0.66, 0.36, "🍞 نانوایی طلا"], ["rootwood", "herb-cottage", 0.66, 0.36, "🌿 کلبه گیاه‌شناس"], ["ironhollow", "cartwright-yard", 0.66, 0.36, "🛒 گاری‌سازی سنگ‌آهن"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.walkClaims=pr.walkClaims||{};var ck='walk-shrines-'+k;
+  if(pr.walkClaims[ck]===today){toast(s[4]+' امروز انجام شده');return;}
+  pr.walkClaims[ck]=today;pr.xp=(pr.xp||0)+25;pr.gold=(pr.gold||0)+15;
+  if(s[1].indexOf('cave')>=0||s[1].indexOf('dungeon')>=0||s[1].indexOf('boss')>=0)pr.materials=(pr.materials||0)+2;
+  if(s[1].indexOf('garden')>=0||s[1].indexOf('herb')>=0||s[1].indexOf('bakery')>=0)pr.herbs=(pr.herbs||0)+2;
+  if(s[1].indexOf('smelter')>=0||s[1].indexOf('miners')>=0||s[1].indexOf('cartwright')>=0)pr.ore=(pr.ore||0)+2;
+  if(s[1].indexOf('shrine')>=0||s[1].indexOf('altar')>=0)pr.hp=9999;
+  var msg=s[4]+' · +۱۵ طلا +۲۵ تجربه';
+  var done=["shrine-fire", "stall-potion", "stall-market"].filter(function(id){return pr.walkClaims['walk-shrines-city-'+id]===today;}).length;
+  if(done>=3&&pr.walkClaims['walk-shrines-bonus']!==today){pr.walkClaims['walk-shrines-bonus']=today;pr.gold=(pr.gold||0)+110;pr.power=(pr.power||0)+1;msg+=' · 🌟 هر سه نقطه شهر · +110 طلا قدرت +۱';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var done=pr.walkClaims&&pr.walkClaims['walk-shrines-'+(s[0]||'city')+'-'+s[1]]===today;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle=done?'rgba(120,120,140,.45)':'rgba(167,139,250,.9)';g.lineWidth=done?2:3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle=done?'#9a93ad':'#ddd6fe';
+  g.fillText((done?'✓ ':'')+s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4801={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 124/133 --- */
+/* V4891-V4980 walk-only gates tower dock: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "watch-post", 0.84, 0.18, "🛡 پاسگاه آردن"], [null, "dock-ash", 0.16, 0.18, "⚓ اسکله خاکستر"], [null, "stable-yard", 0.84, 0.72, "🐴 حیاط اصطبل میرا"], ["region", "tower-gate", 0.78, 0.18, "🗼 دروازه برج باستانی"], ["region", "dungeon-gate", 0.3, 0.18, "🏰 دروازه سیاه‌چال خارزار"], ["region", "boss-lair", 0.92, 0.18, "👑 لانه باس منطقه"], ["grainfield", "granary-yard", 0.5, 0.72, "🌾 انبار غله کشتزار"], ["rootwood", "hunters-lodge", 0.5, 0.72, "🏹 کلبه شکارچیان سورین"], ["ironhollow", "miners-hall", 0.5, 0.72, "⛏ تالار معدنچیان کاوه"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.walkClaims=pr.walkClaims||{};var ck='walk-gates-'+k;
+  if(pr.walkClaims[ck]===today){toast(s[4]+' امروز انجام شده');return;}
+  pr.walkClaims[ck]=today;pr.xp=(pr.xp||0)+25;pr.gold=(pr.gold||0)+15;
+  if(s[1].indexOf('cave')>=0||s[1].indexOf('dungeon')>=0||s[1].indexOf('boss')>=0)pr.materials=(pr.materials||0)+2;
+  if(s[1].indexOf('garden')>=0||s[1].indexOf('herb')>=0||s[1].indexOf('bakery')>=0)pr.herbs=(pr.herbs||0)+2;
+  if(s[1].indexOf('smelter')>=0||s[1].indexOf('miners')>=0||s[1].indexOf('cartwright')>=0)pr.ore=(pr.ore||0)+2;
+  if(s[1].indexOf('shrine')>=0||s[1].indexOf('altar')>=0)pr.hp=9999;
+  var msg=s[4]+' · +۱۵ طلا +۲۵ تجربه';
+  var done=["watch-post", "dock-ash", "stable-yard"].filter(function(id){return pr.walkClaims['walk-gates-city-'+id]===today;}).length;
+  if(done>=3&&pr.walkClaims['walk-gates-bonus']!==today){pr.walkClaims['walk-gates-bonus']=today;pr.gold=(pr.gold||0)+120;pr.power=(pr.power||0)+1;msg+=' · 🌟 هر سه نقطه شهر · +120 طلا قدرت +۱';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var done=pr.walkClaims&&pr.walkClaims['walk-gates-'+(s[0]||'city')+'-'+s[1]]===today;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle=done?'rgba(120,120,140,.45)':'rgba(167,139,250,.9)';g.lineWidth=done?2:3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle=done?'#9a93ad':'#ddd6fe';
+  g.fillText((done?'✓ ':'')+s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4891={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 125/133 --- */
+/* V4981-V5070 walk-only gather: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "herb-bed", 0.22, 0.62, "🌿 بستر گیاه خاکستر"], [null, "ore-cart", 0.78, 0.62, "⛏ گاری سنگ معدن"], [null, "wood-pile", 0.5, 0.85, "🪵 توده چوب ریشه"], ["region", "herb-wild", 0.35, 0.45, "🌿 گیاه وحشی جنگل"], ["region", "ore-vein", 0.62, 0.45, "⛏ رگه سنگ معدن"], ["region", "fish-pool", 0.5, 0.3, "🎣 برکه ماهی ورداش"], ["grainfield", "wheat-field", 0.35, 0.5, "🌾 مزرعه گندم"], ["rootwood", "root-grove", 0.65, 0.5, "🌲 بیشه ریشه"], ["ironhollow", "iron-vein", 0.5, 0.4, "⛏ رگه آهن"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),now2=Date.now();
+  pr.gatherAt=pr.gatherAt||{};
+  if(now2-(pr.gatherAt[s[1]]||0)<120000){toast(s[4]+' · هنوز پر نشده');return;}
+  pr.gatherAt[s[1]]=now2;
+  if(s[1].indexOf('herb')>=0||s[1].indexOf('wheat')>=0)pr.herbs=(pr.herbs||0)+2;
+  else if(s[1].indexOf('ore')>=0||s[1].indexOf('iron')>=0)pr.ore=(pr.ore||0)+2;
+  else if(s[1].indexOf('fish')>=0)pr.fish=(pr.fish||0)+2;
+  else pr.materials=(pr.materials||0)+2;
+  pr.xp=(pr.xp||0)+10;save(pr);toast(s[4]+' · جمع شد +۱۰ تجربه');
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+
+  g.strokeStyle='rgba(167,139,250,.9)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ddd6fe';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4981={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 126/133 --- */
+/* V5071-V5160 walk-only patrol: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "patrol-gate", 0.5, 0.16, "🛡 گشت ۱ · دروازه شمالی"], [null, "patrol-market", 0.72, 0.5, "🛡 گشت ۲ · بازار رن"], [null, "patrol-fountain", 0.5, 0.56, "🛡 گشت ۳ · فواره مرکزی"], [null, "patrol-stable", 0.84, 0.72, "🛡 گشت ۴ · اصطبل میرا"], [null, "patrol-south", 0.5, 0.88, "🛡 گشت ۵ · دروازه جنوبی"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.patrol=pr.patrol||{day:null,step:0};
+  if(pr.patrol.day!==today)pr.patrol={day:today,step:0};
+  if(i!==pr.patrol.step){toast('🛡 گشت آردن · اول برو نقطه '+(pr.patrol.step+1));return;}
+  pr.patrol.step+=1;pr.xp=(pr.xp||0)+15;pr.gold=(pr.gold||0)+10;
+  var msg=s[4]+' · +۱۰ طلا +۱۵ تجربه';
+  if(pr.patrol.step>=SPOTS.length){pr.gold+=150;pr.power=(pr.power||0)+1;msg+=' · 🌟 گشت کامل · +150 طلا قدرت +۱';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+
+  g.strokeStyle='rgba(167,139,250,.9)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ddd6fe';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5071={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 127/133 --- */
+/* V5161-V5250 walk-only dig: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[["region", "dig-a", 0.25, 0.35, "🏺 تپه خاک الف"], ["region", "dig-b", 0.45, 0.65, "🏺 تپه خاک ب"], ["region", "dig-c", 0.65, 0.35, "🏺 تپه خاک ج"], ["region", "dig-d", 0.85, 0.65, "🏺 تپه خاک د"], [null, "dig-city", 0.3, 0.8, "🏺 خاک باغ شهر"], ["grainfield", "dig-grain", 0.6, 0.6, "🏺 خاک کشتزار"], ["rootwood", "dig-root", 0.4, 0.6, "🏺 خاک ریشه‌چوب"], ["ironhollow", "dig-iron", 0.6, 0.6, "🏺 خاک سنگ‌آهن"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  if(pr.digDay===today){toast('🏺 گنج امروز پیدا شده');return;}
+  var h=0;for(var ci=0;ci<today.length;ci++)h=(h*31+today.charCodeAt(ci))>>>0;
+  var right=SPOTS[h%SPOTS.length][1];
+  if(s[1]!==right){pr.xp=(pr.xp||0)+5;save(pr);toast(s[4]+' · خالی بود +۵ تجربه');return;}
+  pr.digDay=today;pr.gold=(pr.gold||0)+200;pr.materials=(pr.materials||0)+5;pr.gems=(pr.gems||0)+1;pr.xp=(pr.xp||0)+50;
+  save(pr);toast('🏺 گنج پیدا شد · +200 طلا +۵ مواد +۱ جواهر');
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56,pr=prog(),today=new Date().toDateString();
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+
+  g.strokeStyle='rgba(167,139,250,.9)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ddd6fe';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5161={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 128/133 --- */
+/* V5251-V5340 walk-only walk-bells: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "bell-temple", 0.22, 0.3, "🔔 زنگ معبد سنا"], [null, "bell-guild", 0.78, 0.3, "🔔 زنگ تالار انجمن"], [null, "bell-gate", 0.5, 0.12, "🔔 زنگ دروازه شمالی"], ["region", "bell-ruins", 0.82, 0.3, "🔔 زنگ ویرانه ریشه‌پوش"], ["grainfield", "bell-grain", 0.5, 0.3, "🔔 زنگ کشتزار"], ["ironhollow", "bell-iron", 0.5, 0.3, "🔔 زنگ سنگ‌آهن"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.bells=pr.bells||{day:null,done:[]};
+  if(pr.bells.day!==today)pr.bells={day:today,done:[]};
+  if(pr.bells.done.indexOf(s[1])>=0){toast(s[4]+' · امروز انجام شده');return;}
+  pr.bells.done.push(s[1]);pr.xp=(pr.xp||0)+25;pr.gold=(pr.gold||0)+20;
+  var msg=s[4]+' · +۲۰ طلا +۲۵ تجربه ('+pr.bells.done.length+'/'+SPOTS.length+')';
+  if(pr.bells.done.length>=SPOTS.length){pr.gold+=150;pr.power=(pr.power||0)+1;msg+=' · 🌟 کامل شد · +150 طلا قدرت +۱';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#fde68a';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5251={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 129/133 --- */
+/* V5341-V5430 walk-only walk-tracks: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[["region", "track-1", 0.18, 0.45, "🐾 ردپای ۱ · جنگل سوخته"], ["region", "track-2", 0.38, 0.55, "🐾 ردپای ۲ · بیشه خارزار"], ["region", "track-3", 0.55, 0.45, "🐾 ردپای ۳ · تپه‌های خاکستر"], ["region", "track-4", 0.72, 0.55, "🐾 ردپای ۴ · رود ورداش"], ["region", "track-5", 0.88, 0.45, "🐾 ردپای ۵ · دشت جنوبی"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.tracks=pr.tracks||{day:null,step:0};
+  if(pr.tracks.day!==today)pr.tracks={day:today,step:0};
+  if(i!==pr.tracks.step){toast('ردپای شکار · اول برو ردپای '+(pr.tracks.step+1));return;}
+  pr.tracks.step+=1;pr.xp=(pr.xp||0)+20;pr.gold=(pr.gold||0)+15;
+  var msg=s[4]+' · +۱۵ طلا +۲۰ تجربه';
+  if(pr.tracks.step>=SPOTS.length){pr.gold+=180;pr.power=(pr.power||0)+1;pr.materials=(pr.materials||0)+4;msg+=' · 🌟 شکار کامل · +180 طلا قدرت +۱ +۴ مواد';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#fde68a';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5341={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 130/133 --- */
+/* V5431-V5520 walk-only walk-parcels: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "parcel-bram", 0.8, 0.38, "📦 بسته برای برام"], [null, "parcel-ella", 0.2, 0.38, "📦 بسته برای الا"], [null, "parcel-liora", 0.18, 0.68, "📦 بسته برای لیورا"], [null, "parcel-toren", 0.82, 0.68, "📦 بسته برای تورن"], ["grainfield", "parcel-tala", 0.65, 0.45, "📦 بسته برای طلا"], ["rootwood", "parcel-nima", 0.65, 0.45, "📦 بسته برای نیما"], ["ironhollow", "parcel-roha", 0.65, 0.45, "📦 بسته برای روها"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.parcels=pr.parcels||{day:null,done:[]};
+  if(pr.parcels.day!==today)pr.parcels={day:today,done:[]};
+  if(pr.parcels.done.indexOf(s[1])>=0){toast(s[4]+' · امروز انجام شده');return;}
+  pr.parcels.done.push(s[1]);pr.xp=(pr.xp||0)+25;pr.gold=(pr.gold||0)+20;
+  var msg=s[4]+' · +۲۰ طلا +۲۵ تجربه ('+pr.parcels.done.length+'/'+SPOTS.length+')';
+  if(pr.parcels.done.length>=SPOTS.length){pr.gold+=150;pr.power=(pr.power||0)+1;msg+=' · 🌟 کامل شد · +150 طلا قدرت +۱';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#fde68a';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5431={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 131/133 --- */
+/* V5521-V5610 walk-only torches: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "torch-fountain", 0.42, 0.52, "🔥 مشعل فواره"], [null, "torch-market", 0.62, 0.62, "🔥 مشعل بازار"], [null, "torch-gate", 0.5, 0.18, "🔥 مشعل دروازه شمالی"], ["region", "torch-forest", 0.3, 0.42, "🔥 مشعل جنگل سوخته"], ["region", "torch-ruins", 0.78, 0.42, "🔥 مشعل ویرانه‌ها"], ["grainfield", "torch-grain", 0.35, 0.4, "🔥 مشعل کشتزار"], ["rootwood", "torch-root", 0.35, 0.4, "🔥 مشعل ریشه‌چوب"], ["ironhollow", "torch-iron", 0.35, 0.4, "🔥 مشعل سنگ‌آهن"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.torches=pr.torches||{day:null,done:[]};
+  if(pr.torches.day!==today)pr.torches={day:today,done:[]};
+  if(pr.torches.done.indexOf(s[1])>=0){toast(s[4]+' · امروز روشن است');return;}
+  pr.torches.done.push(s[1]);pr.xp=(pr.xp||0)+20;pr.gold=(pr.gold||0)+15;pr.hp=Math.min(999,(pr.hp||100)+20);pr.stamina=Math.min(999,(pr.stamina||60)+20);
+  var msg=s[4]+' · روشن شد · +15 طلا +20 تجربه ('+pr.torches.done.length+'/'+SPOTS.length+')';
+  if(pr.torches.done.length>=SPOTS.length){pr.gold+=160;pr.power=(pr.power||0)+1;msg+=' · 🌟 همه مشعل‌ها روشن · +160 طلا قدرت +1';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#fde68a';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5521={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 132/133 --- */
+/* V5611-V5700 walk-only escort: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "escort-1", 0.5, 0.78, "🐫 کاروان ۱ · میدان شهر"], [null, "escort-2", 0.5, 0.5, "🐫 کاروان ۲ · فواره"], [null, "escort-3", 0.5, 0.22, "🐫 کاروان ۳ · دروازه شمالی"], ["region", "escort-4", 0.25, 0.5, "🐫 کاروان ۴ · جنگل سوخته"], ["region", "escort-5", 0.5, 0.5, "🐫 کاروان ۵ · تپه‌های خاکستر"], ["region", "escort-6", 0.78, 0.5, "🐫 کاروان ۶ · رود ورداش"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  pr.escort=pr.escort||{day:null,step:0};
+  if(pr.escort.day!==today)pr.escort={day:today,step:0};
+  if(i!==pr.escort.step){toast('🐫 اسکورت کاروان · اول برو نقطه '+(pr.escort.step+1));return;}
+  pr.escort.step+=1;pr.xp=(pr.xp||0)+25;pr.gold=(pr.gold||0)+20;
+  var msg=s[4]+' · +20 طلا +25 تجربه';
+  if(pr.escort.step>=SPOTS.length){pr.gold+=220;pr.power=(pr.power||0)+1;pr.materials=(pr.materials||0)+4;msg+=' · 🌟 کاروان رسید · +220 طلا قدرت +1 +۴ مواد';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#fde68a';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5611={spots:SPOTS.length};
+})();
+;
+
+/* --- overlay script 133/133 --- */
+/* V5701-V5790 walk-only offerings: walk over the spot. No buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var SPOTS=[[null, "offer-temple", 0.24, 0.34, "🕯 نذر معبد سنا · ۲ گیاه"], [null, "offer-fountain", 0.5, 0.58, "🕯 نذر فواره · ۲ مواد"], ["region", "offer-root", 0.68, 0.38, "🕯 نذر ریشه باستانی · ۳ مواد"], ["region", "offer-ruins", 0.86, 0.58, "🕯 نذر ویرانه · ۲ سنگ معدن"], ["grainfield", "offer-grain", 0.55, 0.38, "🕯 نذر کشتزار · ۲ گیاه"], ["ironhollow", "offer-iron", 0.55, 0.38, "🕯 نذر سنگ‌آهن · ۲ سنگ معدن"]];
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4600);}}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  if(Math.abs(p.x-s[2])>.055||Math.abs(p.y-s[3])>.055)return;
+  var now=Date.now(),k=(s[0]||'city')+'-'+s[1];
+  if(k===lastKey&&now-lastAt<8000)return;lastKey=k;lastAt=now;
+  var pr=prog(),today=new Date().toDateString();
+  var COSTS={"offer-temple": ["herbs", 2, "گیاه"], "offer-fountain": ["materials", 2, "مواد"], "offer-root": ["materials", 3, "مواد"], "offer-ruins": ["ore", 2, "سنگ معدن"], "offer-grain": ["herbs", 2, "گیاه"], "offer-iron": ["ore", 2, "سنگ معدن"]};
+  pr.offerings=pr.offerings||{day:null,done:[]};
+  if(pr.offerings.day!==today)pr.offerings={day:today,done:[]};
+  if(pr.offerings.done.indexOf(s[1])>=0){toast(s[4]+' · امروز انجام شده');return;}
+  var c=COSTS[s[1]];
+  if((pr[c[0]]||0)<c[1]){toast(s[4]+' · هنوز '+(c[1]-(pr[c[0]]||0))+' '+c[2]+' کم داری');return;}
+  pr[c[0]]-=c[1];pr.offerings.done.push(s[1]);pr.xp=(pr.xp||0)+35;pr.gold=(pr.gold||0)+25;
+  var msg=s[4]+' · نذر قبول شد · +25 طلا +35 تجربه ('+pr.offerings.done.length+'/'+SPOTS.length+')';
+  if(pr.offerings.done.length>=SPOTS.length){pr.gold+=200;pr.power=(pr.power||0)+2;pr.gems=(pr.gems||0)+1;msg+=' · 🌟 کامل شد · +200 طلا قدرت +2 +۱ جواهر';}
+  save(pr);toast(msg);
+ });
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ g.save();
+ SPOTS.forEach(function(s,i){
+  if((p.inside||null)!==s[0])return;
+  var x=cx+(s[2]-p.x)*r.width*1.18,y=cy+(s[3]-p.y)*r.height*1.18;
+  if(x<-140||x>r.width+140||y<-90||y>r.height+90)return;
+  var pulse=1+Math.sin(t/480+i*1.3)*.10;
+  g.strokeStyle='rgba(212,175,55,.95)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.font='bold 11px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#fde68a';
+  g.fillText(s[4],x,y+34);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV5701={spots:SPOTS.length};
+})();
+;
