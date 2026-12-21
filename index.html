@@ -7908,3 +7908,120 @@ requestAnimationFrame(draw);
 window.__etrRpgV4201={doors:DOORS.length,spots:SPOTS.length};
 })();
 </script>
+
+<script>
+/* V4231-V4260 movement adventure: walk into dungeon/tower/ruins/hidden place, walk-over
+   market stall, guild board, stable yard and settlement work. No new buttons, no travel buttons. */
+(function(){
+var fx=document.getElementById('etr-rpg-fx');
+var LAND=[['dungeon',.16,.42,'🏰 سیاه‌چال بیشه خارزار'],['tower',.50,.40,'🗼 برج باستانی · ۲۰ طبقه'],['ruins',.88,.50,'🏺 ویرانه‌های ریشه‌پوش'],['hidden',.08,.86,'✦ مکان مخفی']];
+var CITY=[['stall',.38,.58,'🛒 غرفه بازار'],['board',.85,.60,'📜 تابلوی انجمن'],['yard',.22,.88,'🐴 حیاط اصطبل']];
+var SETTLE={grainfield:['🌾 برداشت کشتزار','herbs',3,60],rootwood:['🪵 چوب ریشه‌چوب','materials',3,60],ironhollow:['⛏ سنگ سنگ‌آهن','ore',3,60]};
+var lastKey='',lastAt=0;
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},4200);}}
+function near(p,x,y,r){return Math.abs(p.x-x)<r&&Math.abs(p.y-y)<r;}
+function once(key,fn){
+ var now=Date.now();
+ if(key===lastKey&&now-lastAt<6000)return;
+ lastKey=key;lastAt=now;fn();
+}
+function tick(){
+ var p=window.__etrPos;if(!p||!document.querySelector('.explore-viewport'))return;
+ var pr=prog(),today=new Date().toDateString();pr.walkClaims=pr.walkClaims||{};
+ function daily(key){if(pr.walkClaims[key]===today)return false;pr.walkClaims[key]=today;return true;}
+ if(p.inside==='region'){
+  LAND.forEach(function(l){
+   if(!near(p,l[1],l[2],.055))return;
+   once(l[0],function(){
+    if(l[0]==='dungeon'){
+     if(!daily('dungeon')){toast('🏰 سیاه‌چال امروز انجام شده · فردا موج بعدی');return;}
+     var wave=((pr.dungeonWaveWalk||0)%6)+1,need=15+wave*12;
+     if((pr.power||0)<need){toast('🏰 موج '+wave+' سیاه‌چال قدرت '+need+' می‌خواهد · قدرت تو '+(pr.power||0));return;}
+     pr.dungeonWaveWalk=wave;var gold=40+wave*25,xp=25+wave*15;
+     pr.gold=(pr.gold||0)+gold;pr.xp=(pr.xp||0)+xp;pr.materials=(pr.materials||0)+(wave===6?3:1);
+     if(wave===6){pr.bossKills=(pr.bossKills||0)+1;pr.towerKeys=(pr.towerKeys||0)+1;}
+     save(pr);toast('🏰 موج '+wave+' از ۶ سیاه‌چال پیروز شدی · +'+gold+' طلا +'+xp+' تجربه'+(wave===6?' · 🗝 کلید برج':'')); 
+    }else if(l[0]==='tower'){
+     if(!daily('tower')){toast('🗼 برج امروز انجام شده · فردا طبقه بعدی');return;}
+     pr.towerFloor=pr.towerFloor||0;pr.towerKeys=pr.towerKeys||0;
+     if(pr.towerFloor>=20){toast('🗼 برج باستانی کامل شده · فرمانروای برجی');return;}
+     if(pr.towerFloor%4===0&&pr.towerKeys<1){toast('🗼 برای بخش بعدی برج کلید لازم است · باس سیاه‌چال کلید می‌دهد');return;}
+     var need2=20+pr.towerFloor*15;
+     if((pr.power||0)<need2){toast('🗼 طبقه '+(pr.towerFloor+1)+' قدرت '+need2+' می‌خواهد · قدرت تو '+(pr.power||0));return;}
+     if(pr.towerFloor%4===0)pr.towerKeys--;
+     pr.towerFloor++;var boss=pr.towerFloor%4===0,g2=30+pr.towerFloor*10+(boss?150:0),x2=20+pr.towerFloor*8;
+     pr.gold=(pr.gold||0)+g2;pr.xp=(pr.xp||0)+x2;if(boss)pr.power=(pr.power||0)+2;
+     save(pr);toast('🗼 طبقه '+pr.towerFloor+' از ۲۰ برج'+(boss?' · باس طبقه شکست خورد · قدرت +۲':'')+' · +'+g2+' طلا');
+    }else if(l[0]==='ruins'){
+     pr.ruinsStage=pr.ruinsStage||0;
+     if(pr.ruinsStage>=5){toast('🏺 ویرانه‌های ریشه‌پوش کامل کاوش شده');return;}
+     if(!daily('ruins')){toast('🏺 کاوش امروز انجام شده · مرحله '+(pr.ruinsStage+1)+' فردا');return;}
+     pr.ruinsStage++;pr.materials=(pr.materials||0)+2;
+     if(pr.ruinsStage===5){pr.gold=(pr.gold||0)+250;pr.xp=(pr.xp||0)+120;}
+     save(pr);toast('🏺 مرحله '+pr.ruinsStage+' از ۵ ویرانه · +۲ مواد'+(pr.ruinsStage===5?' · 🎁 گنج مهرشده +۲۵۰ طلا':''));
+    }else{
+     if((pr.bossKills||0)<1){toast('✦ مکان مخفی مهر است · اول باس منطقه ۱ را بکش');return;}
+     if(pr.hiddenPlace1){toast('✦ مکان مخفی منطقه ۱ پیدا شده');return;}
+     pr.hiddenPlace1=1;pr.power=(pr.power||0)+5;pr.gold=(pr.gold||0)+200;
+     save(pr);toast('✦ مکان مخفی منطقه ۱ را پیدا کردی · قدرت +۵ · +۲۰۰ طلا');
+    }
+   });
+  });
+ }else if(!p.inside){
+  CITY.forEach(function(s){
+   if(!near(p,s[1],s[2],.05))return;
+   once(s[0],function(){
+    if(s[0]==='stall'){
+     if(!daily('stall')){toast('🛒 غرفه بازار امروز معامله کرده');return;}
+     if((pr.fish||0)>=2){pr.fish-=2;pr.gold=(pr.gold||0)+90;save(pr);toast('🛒 ۲ ماهی فروختی · +۹۰ طلا');}
+     else if((pr.herbs||0)>=3){pr.herbs-=3;pr.gold=(pr.gold||0)+75;save(pr);toast('🛒 ۳ گیاه فروختی · +۷۵ طلا');}
+     else toast('🛒 غرفه بازار: ۲ ماهی یا ۳ گیاه بیاور');
+    }else if(s[0]==='board'){
+     var milestone=Math.floor((pr.wins||0)/5);
+     if(milestone<1){toast('📜 تابلوی انجمن: هر ۵ پیروزی جایزه دارد · پیروزی تو '+(pr.wins||0));return;}
+     if((pr.boardClaimed||0)>=milestone){toast('📜 جایزه تابلوی انجمن گرفته شده · پیروزی بعدی: '+(milestone*5+5));return;}
+     pr.boardClaimed=milestone;pr.gold=(pr.gold||0)+150;pr.xp=(pr.xp||0)+60;save(pr);
+     toast('📜 جایزه انجمن برای '+milestone*5+' پیروزی · +۱۵۰ طلا +۶۰ تجربه');
+    }else{
+     if(!daily('yard')){toast('🐴 مرکب امروز آماده شده');return;}
+     pr.staminaFull=1;pr.xp=(pr.xp||0)+20;save(pr);toast('🐴 میرا مرکب را آماده کرد · استقامت کامل · +۲۰ تجربه');
+    }
+   });
+  });
+ }else if(SETTLE[p.inside]){
+  var st=SETTLE[p.inside];
+  if(near(p,.50,.55,.09))once('settle-'+p.inside,function(){
+   if(!daily('settle-'+p.inside)){toast(st[0]+' امروز انجام شده');return;}
+   pr[st[1]]=(pr[st[1]]||0)+st[2];pr.xp=(pr.xp||0)+st[3];save(pr);
+   toast(st[0]+' · +'+st[2]+' · +'+st[3]+' تجربه');
+  });
+ }
+}
+setInterval(tick,350);
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ function sx(x){return cx+(x-p.x)*r.width*1.18;}
+ function sy(y){return cy+(y-p.y)*r.height*1.18;}
+ var marks=p.inside==='region'?LAND:(!p.inside?CITY:(SETTLE[p.inside]?[['work',.50,.55,SETTLE[p.inside][0]]]:[]));
+ g.save();
+ marks.forEach(function(m,i){
+  var x=sx(m[1]),y=sy(m[2]);if(x<-100||x>r.width+100||y<-80||y>r.height+80)return;
+  var pulse=1+Math.sin(t/460+i*1.3)*.10;
+  g.strokeStyle='rgba(139,92,246,.92)';g.lineWidth=3;
+  g.beginPath();g.ellipse(x,y,46*pulse,16*pulse,0,0,7);g.stroke();
+  g.fillStyle='rgba(212,175,55,.95)';g.beginPath();g.arc(x,y-58+Math.sin(t/520+i)*4,5,0,7);g.fill();
+  g.font='bold 12px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#e9d5ff';
+  g.fillText(m[3],x,y+36);g.shadowBlur=0;
+ });
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4231={landmarks:LAND.length,city:CITY.length,settlements:Object.keys(SETTLE).length};
+})();
+</script>
