@@ -129,7 +129,20 @@ ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';c
 ctx.fillText('مسافرخانه',c.width*.165,c.height*.31);ctx.fillText('آهنگری',c.width*.835,c.height*.31);ctx.fillText('دروازه شمالی',c.width*.5,c.height*.24);ctx.fillText('کیمیاگری',c.width*.15,c.height*.57);ctx.fillText('خیابان ساختمان‌ها',c.width*.85,c.height*.57);ctx.shadowBlur=0;}
 if(keys['ArrowLeft']||keys['a'])tx-=.003;if(keys['ArrowRight']||keys['d'])tx+=.003;if(keys['ArrowUp']||keys['w'])ty-=.003;if(keys['ArrowDown']||keys['s'])ty+=.003;tx=Math.max(.12,Math.min(.88,tx));ty=Math.max(.30,Math.min(.86,ty));var spd=keys['Shift']?.16:.08;px+=(tx-px)*spd;py+=(ty-py)*spd; /* V2370 sprint */
 var solids=[[.03,.05,.30,.29],[.70,.05,.97,.29],[.38,.02,.62,.22],[.03,.34,.27,.55],[.73,.34,.97,.55]];
-if(!inside)solids.forEach(function(s){if(px>s[0]&&px<s[2]&&py>s[1]&&py<s[3]){py=s[3]+.01;ty=py;}});var ax=c.width*px,ay=c.height*py;
+if(!inside)solids.forEach(function(s){if(px>s[0]&&px<s[2]&&py>s[1]&&py<s[3]){py=s[3]+.01;ty=py;}});
+/* Reference-video interior collision: counter, left/right sections and the
+   centre table are solid furniture; the player slides out along the
+   smallest penetration edge and can still reach the counter pill (y<=.50)
+   and the south exit. Settlements/region stay open ground. */
+if(inside&&inside!=='region'&&!settleImgs[inside]){
+ var furniture=[[.34,.30,.66,.44],[.10,.44,.28,.64],[.72,.44,.90,.64],[.42,.62,.58,.72]];
+ furniture.forEach(function(f){
+  if(px>f[0]&&px<f[2]&&py>f[1]&&py<f[3]){
+   var dl=px-f[0],dr=f[2]-px,du=py-f[1],dd=f[3]-py,m=Math.min(dl,dr,du,dd);
+   if(m===dl)px=f[0]-.005;else if(m===dr)px=f[2]+.005;
+   else if(m===du)py=f[1]-.005;else py=f[3]+.005;
+   tx=px;ty=py;}});}
+var ax=c.width*px,ay=c.height*py;
 function drawNpc(n,i){var nx=c.width*(n.x+Math.sin(Date.now()/900+i)*.015),ny=c.height*n.y;var ns=.75+n.y*.45;ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(nx,ny,30*ns,9*ns,0,0,7);ctx.fill();if(ok(n.im))ctx.drawImage(n.im,nx-35*ns,ny-100*ns,70*ns,100*ns);ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';ctx.shadowColor='#000';ctx.shadowBlur=5;ctx.fillText(n.name,nx,ny+14);ctx.shadowBlur=0;}
 /* RPG depth: NPCs behind the player draw first, NPCs in front draw after the avatar. */
 if(!inside)npcSprites.forEach(function(n,i){if(n.y<py)drawNpc(n,i);});
@@ -10852,4 +10865,151 @@ function tick(){
 }
 setInterval(tick,200);tick();
 window.__etrVideoInterior={buildings:Object.keys(IN).length,servicePanel:true,sign:true,sections:true};
+})();
+
+/* Eron reference-video timeline, seconds 76-86 + 111-114 pattern:
+   walking up to a dungeon gate in the open field raises a golden gate
+   pill, then a graphical dungeon panel (header art, six-wave ladder,
+   mode rows, rewards, golden enter button); out in the open field a
+   circular skill cluster sits bottom-right (attack, fire skill, guard,
+   potion) with real cooldowns/costs against the nearest monster.
+   Original ETRANOM ash-purple/gold implementation; no copied art/text.
+   City/interiors keep the clean centre; entry stays walk-only. */
+(function(){
+var GATE={x:.16,y:.50};
+var WAVES=['نگهبانان بیشه','گرگ‌های خارزار','مردگان ریشه','جادوگران خاکستر','سایه‌های ویرانه','فرمانروای ریشه‌های تباه'];
+var MODES={normal:['⚔ عادی',1,'شش موج پشت سر هم'],party:['👥 گروهی',1.5,'جایزه و آسیب بیشتر'],nightmare:['🌑 کابوس',2,'بعد از اولین پاک‌سازی · جایزه دوبرابر']};
+var MONS=[['گرگ وحشی',.24,.58,210,14],['مرد مرده',.48,.66,240,17],['جادوگر مرده',.66,.58,190,20]];
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function fa(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d];});}
+var pill=document.createElement('button');pill.id='etr-dungeon-gate-pill';
+pill.textContent='🕳 دروازه سیاه‌چال بیشه خارزار';document.body.appendChild(pill);
+var panel=document.createElement('div');panel.id='etr-dungeon-panel';
+panel.setAttribute('dir','rtl');document.body.appendChild(panel);
+var toast=document.createElement('div');toast.id='etr-field-toast';document.body.appendChild(toast);
+var toastUntil=0;
+function say(t){toast.textContent=t;toastUntil=Date.now()+3400;
+ toast.style.setProperty('display','block','important');}
+var cluster=document.createElement('div');cluster.id='etr-skill-cluster';
+var SKILLS=[['attack','⚔','حمله',1200],['fire','🔥','آتش · ۱۵ مانا',4000],
+ ['guard','🛡','دفاع',6000],['potion','🧪','معجون',3000]];
+var coolUntil={};
+SKILLS.forEach(function(s){
+ var b=document.createElement('button');b.className='etr-skill-btn '+s[0];
+ b.setAttribute('data-skill',s[0]);b.setAttribute('aria-label',s[2]);
+ b.innerHTML='<span class="etr-skill-icon">'+s[1]+'</span><small>'+s[2]+'</small><i class="etr-skill-cd"></i>';
+ b.onclick=function(){useSkill(s);};cluster.appendChild(b);});
+document.body.appendChild(cluster);
+var mode='normal',open=false;
+function waveOf(p){return Math.min(6,Math.max(1,p.dungeonWave||1));}
+function openPanel(){
+ var p=prog(),wave=waveOf(p);open=true;
+ panel.innerHTML='<div class="etr-dungeon-head">'
+  +'<button id="etr-dungeon-x" aria-label="بستن">✕</button>'
+  +'<h3>🕳 سیاه‌چال بیشه خارزار</h3></div>'
+  +'<div class="etr-dungeon-sub">منطقه ۱ · جنگل سوخته · شش موج · باس نهایی موج ششم</div>'
+  +'<div class="etr-dungeon-currency"><span>❤ جان <b>'+fa(p.hp==null?243:p.hp)+'</b></span>'
+  +'<span>🪙 طلا <b>'+fa(p.gold||0)+'</b></span>'
+  +'<span>🏆 پاک‌سازی <b>'+fa(p.dungeonClears||0)+'</b></span>'
+  +'<span>🗝 کلید برج <b>'+fa(p.towerKeys||0)+'</b></span></div>'
+  +'<div class="etr-dungeon-modes">'+Object.keys(MODES).map(function(k){
+     var locked=k==='nightmare'&&!(p.dungeonClears>0);
+     return '<button class="etr-dungeon-mode'+(mode===k?' on':'')+(locked?' locked':'')
+      +'" data-mode="'+k+'"><b>'+MODES[k][0]+'</b><small>'
+      +(locked?'قفل · اول عادی را کامل کن':MODES[k][2])+'</small></button>';}).join('')+'</div>'
+  +WAVES.map(function(w,i){var n=i+1,state=n<wave?'done':n===wave?'current':'locked';
+     return '<button class="etr-dungeon-wave '+state+'" data-wave="'+n+'">'
+      +'<span class="etr-dungeon-medal">'+(n===6?'👑':fa(n))+'</span>'
+      +'<span class="etr-dungeon-main"><b>موج '+fa(n)+' · '+w+'</b>'
+      +'<small>'+(n===6?'باس نهایی · کلید برج و جایزه بزرگ':'جایزه موج: '+fa(40+n*15)+' طلا و '+fa(30+n*10)+' تجربه')+'</small></span>'
+      +'<span class="etr-dungeon-state">'+(state==='done'?'تمام شد':state==='current'?'موج تو':'قفل')+'</span></button>';}).join('')
+  +'<div id="etr-dungeon-msg">حالت '+MODES[mode][0]+' · ورود موج '+fa(wave)+' از ۶</div>'
+  +'<button id="etr-dungeon-enter">⚔ ورود به موج '+fa(wave)+'</button>';
+ panel.style.setProperty('display','block','important');
+ document.getElementById('etr-dungeon-x').onclick=closePanel;
+ panel.querySelectorAll('.etr-dungeon-mode').forEach(function(b){
+  b.onclick=function(){var k=b.getAttribute('data-mode'),q=prog();
+   if(k==='nightmare'&&!(q.dungeonClears>0)){
+    document.getElementById('etr-dungeon-msg').textContent='🌑 کابوس قفل است؛ اول سیاه‌چال عادی را کامل کن.';return;}
+   mode=k;openPanel();};});
+ panel.querySelectorAll('.etr-dungeon-wave').forEach(function(b){
+  b.onclick=function(){var n=+b.getAttribute('data-wave');
+   document.getElementById('etr-dungeon-msg').textContent=
+    'موج '+fa(n)+' · '+WAVES[n-1]+(n===waveOf(prog())?' · همین موج را با دکمه طلایی شروع کن':'');};});
+ document.getElementById('etr-dungeon-enter').onclick=enterWave;
+}
+function closePanel(){open=false;panel.style.setProperty('display','none','important');}
+function enterWave(){
+ var p=prog(),wave=waveOf(p),mult=MODES[mode][1];
+ var cost=Math.round((12+wave*4)*mult),hp=p.hp==null?243:p.hp;
+ var msg=document.getElementById('etr-dungeon-msg');
+ if(hp<=cost){msg.textContent='❤ جانت برای این موج کم است؛ درمانگاه نارا یا معجون لازم داری.';return;}
+ p.hp=hp-cost;
+ var gold=Math.round((40+wave*15)*mult),xp=Math.round((30+wave*10)*mult);
+ p.gold=(p.gold||0)+gold;p.xp=(p.xp||0)+xp;p.wins=(p.wins||0)+1;
+ if(wave===6){p.dungeonWave=1;p.dungeonClears=(p.dungeonClears||0)+1;
+  p.towerKeys=(p.towerKeys||0)+1;p.gold+=300;
+  save(p);closePanel();
+  say('👑 فرمانروای ریشه‌های تباه شکست خورد · +'+fa(gold+300)+' طلا · +۱ کلید برج');return;}
+ p.dungeonWave=wave+1;save(p);openPanel();
+ document.getElementById('etr-dungeon-msg').textContent=
+  '✓ موج '+fa(wave)+' پاک شد · +'+fa(gold)+' طلا و +'+fa(xp)+' تجربه · جان '+fa(p.hp);
+}
+pill.onclick=openPanel;
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePanel();});
+function nearestMon(pos){
+ var best=null,bd=1e9;
+ MONS.forEach(function(m){var d=Math.hypot(pos.x-m[1],pos.y-m[2]);
+  if(d<bd){bd=d;best=m;}});
+ return bd<=.24?best:null;
+}
+function useSkill(s){
+ var pos=window.__etrPos;if(!pos||pos.inside!=='region')return;
+ var now=Date.now();
+ if(now<(coolUntil[s[0]]||0))return;
+ var p=prog();p.hp=p.hp==null?243:p.hp;p.mana=p.mana==null?60:p.mana;
+ if(s[0]==='potion'){
+  if(!(p.potions>0)){say('🧪 معجون نداری · از لیورا بخر');return;}
+  p.potions--;p.hp=Math.min(243,p.hp+80);coolUntil.potion=now+s[3];save(p);
+  say('🧪 معجون خوردی · جان '+fa(p.hp)+' · معجون باقی‌مانده '+fa(p.potions));return;}
+ if(s[0]==='guard'){
+  p.fieldShield=40;coolUntil.guard=now+s[3];save(p);
+  say('🛡 دفاع گرفتی · سپر ۴۰ آسیب بعدی را می‌گیرد');return;}
+ var mon=nearestMon(pos);
+ if(!mon){say('⚔ هیولایی نزدیک نیست · روی نقشه به هیولا نزدیک شو');return;}
+ if(s[0]==='fire'&&p.mana<15){say('🔥 مانا کم است · فواره شهر مانا را پر می‌کند');return;}
+ if(s[0]==='fire')p.mana-=15;
+ var dmg=(s[0]==='fire'?55:28)+(p.power||0);
+ p.fieldHp=p.fieldHp||{};
+ var cur=p.fieldHp[mon[0]]==null?mon[3]:p.fieldHp[mon[0]];
+ cur-=dmg;coolUntil[s[0]]=now+s[3];
+ if(cur<=0){delete p.fieldHp[mon[0]];
+  var gold=35+Math.round(mon[3]/10),xp=40;
+  p.gold=(p.gold||0)+gold;p.xp=(p.xp||0)+xp;p.wins=(p.wins||0)+1;save(p);
+  say('🏆 '+mon[0]+' شکست خورد · +'+fa(gold)+' طلا و +'+fa(xp)+' تجربه');return;}
+ p.fieldHp[mon[0]]=cur;
+ var hit=mon[4],shield=p.fieldShield||0,absorbed=Math.min(shield,hit);
+ p.fieldShield=shield-absorbed;p.hp=Math.max(1,p.hp-(hit-absorbed));save(p);
+ say((s[0]==='fire'?'🔥':'⚔')+' '+mon[0]+' · -'+fa(dmg)+' · جان هیولا '+fa(cur)+'/'+fa(mon[3])
+  +(absorbed?' · سپر '+fa(absorbed)+' گرفت':' · جانت '+fa(p.hp)));
+}
+function tick(){
+ var pos=window.__etrPos,inWorld=!!document.querySelector('.explore-viewport');
+ var field=inWorld&&pos&&pos.inside==='region';
+ cluster.style.setProperty('display',field?'grid':'none','important');
+ var nearGate=field&&Math.abs(pos.x-GATE.x)<.15&&pos.y>.36&&pos.y<.66;
+ pill.style.setProperty('display',nearGate&&!open?'block':'none','important');
+ if(open&&!field)closePanel();
+ if(Date.now()>toastUntil)toast.style.setProperty('display','none','important');
+ var now=Date.now();
+ cluster.querySelectorAll('.etr-skill-btn').forEach(function(b){
+  var k=b.getAttribute('data-skill'),left=(coolUntil[k]||0)-now;
+  var cd=b.querySelector('.etr-skill-cd');
+  if(left>0){b.classList.add('cooling');
+   cd.textContent=Math.ceil(left/1000);cd.style.display='flex';}
+  else{b.classList.remove('cooling');cd.style.display='none';}});
+}
+setInterval(tick,200);tick();
+window.__etrVideoField={dungeonGate:true,skillCluster:SKILLS.length,interiorCollision:true};
 })();

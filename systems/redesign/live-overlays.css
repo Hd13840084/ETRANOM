@@ -740,3 +740,97 @@ body.etr-video-guide #etr-move-interact.etr-golden-action{
  #etr-video-counter{bottom:calc(70px + env(safe-area-inset-bottom,0px));min-height:44px;font-size:14px}
  #etr-video-exit{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
  .etr-video-panel-head{height:96px}}
+
+/* Reference-video dungeon gate + open-field skill cluster (76-86s,
+   111-114s pattern; original ash-purple/gold styling). */
+#etr-dungeon-gate-pill{position:fixed;left:50%;transform:translateX(-50%);
+ bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:3020;display:none;
+ min-width:min(64vw,340px);min-height:54px;padding:0 26px;border-radius:999px;
+ border:2px solid #fff0c0;color:#3a2205;font:900 16px Tahoma,sans-serif;
+ background:linear-gradient(180deg,#ffe9a8,#e8a93c 55%,#b96f16);
+ box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(232,169,60,.75);
+ touch-action:manipulation}
+#etr-dungeon-panel{position:fixed;inset:calc(14px + env(safe-area-inset-top,0px)) 12px
+ calc(14px + env(safe-area-inset-bottom,0px)) 12px;z-index:3040;display:none;
+ overflow-y:auto;border-radius:20px;border:2px solid #d4af37;color:#f5e9c9;
+ background:linear-gradient(180deg,#2e1c12,#1c1230 55%,#140c22);
+ box-shadow:0 24px 70px rgba(0,0,0,.8);font-family:Tahoma,sans-serif;padding:0 14px 18px}
+.etr-dungeon-head{position:relative;height:170px;margin:0 -14px;
+ border-radius:18px 18px 0 0;display:flex;align-items:flex-end;justify-content:center;
+ background:url('../../assets/redesign/region-one/dungeon-entrance.webp') center 35%/cover no-repeat;
+ box-shadow:inset 0 -70px 60px rgba(20,12,34,.92)}
+.etr-dungeon-head h3{margin:0 0 12px;padding:6px 24px;border-radius:11px;
+ border:2px solid #d4af37;color:#ffe9a8;background:linear-gradient(180deg,#6b4423,#3d2412);
+ font-size:20px;text-shadow:0 2px 4px #000}
+#etr-dungeon-x{position:absolute;top:10px;left:10px;width:44px;height:44px;
+ border-radius:50%;border:2px solid #d4af37;background:rgba(28,16,44,.92);
+ color:#ffe9a8;font-size:18px}
+.etr-dungeon-sub{text-align:center;color:#e9d5ff;font-size:14px;margin:12px 0 8px}
+.etr-dungeon-currency{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.etr-dungeon-currency span{padding:6px 14px;border-radius:999px;
+ border:1px solid rgba(212,175,55,.7);background:rgba(28,16,44,.85);font-size:13px}
+.etr-dungeon-modes{display:flex;gap:8px;margin-bottom:12px}
+.etr-dungeon-mode{flex:1;min-height:58px;border-radius:13px;cursor:pointer;
+ border:1px solid rgba(212,175,55,.55);color:#f5e9c9;padding:8px 6px;
+ background:linear-gradient(160deg,rgba(74,44,28,.8),rgba(36,22,54,.92));
+ font-family:Tahoma,sans-serif;touch-action:manipulation}
+.etr-dungeon-mode b{display:block;color:#ffe9a8;font-size:15px}
+.etr-dungeon-mode small{color:#cdb8ff;font-size:11px}
+.etr-dungeon-mode.on{border-color:#ffe9a8;box-shadow:0 0 16px rgba(232,169,60,.55)}
+.etr-dungeon-mode.locked{opacity:.55}
+.etr-dungeon-wave{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;
+ margin:0 0 9px;padding:9px 14px;border-radius:14px;text-align:right;cursor:pointer;
+ border:1px solid rgba(212,175,55,.5);color:#f5e9c9;
+ background:linear-gradient(160deg,rgba(74,44,28,.8),rgba(36,22,54,.92));
+ font-family:Tahoma,sans-serif;touch-action:manipulation}
+.etr-dungeon-wave.current{border-color:#ffe9a8;box-shadow:0 0 16px rgba(232,169,60,.5)}
+.etr-dungeon-wave.done{opacity:.72}
+.etr-dungeon-wave.locked{opacity:.5}
+.etr-dungeon-medal{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;
+ justify-content:center;border-radius:50%;font-size:19px;color:#ffe9a8;
+ border:2px solid rgba(212,175,55,.85);background:radial-gradient(circle at 35% 30%,#7c5cbf,#241636 72%)}
+.etr-dungeon-main{flex:1;display:flex;flex-direction:column;gap:3px}
+.etr-dungeon-main b{font-size:15px;color:#ffe9a8}
+.etr-dungeon-main small{font-size:12px;color:#cdb8ff}
+.etr-dungeon-state{flex:0 0 auto;padding:6px 12px;border-radius:999px;font-size:12px;
+ border:1px solid rgba(212,175,55,.7);background:rgba(28,16,44,.85)}
+#etr-dungeon-msg{text-align:center;color:#ffe9a8;font-size:13px;min-height:20px;margin:6px 0 12px}
+#etr-dungeon-enter{display:block;margin:0 auto;min-width:min(58vw,300px);min-height:54px;
+ padding:0 30px;border-radius:999px;border:2px solid #fff0c0;color:#3a2205;
+ background:linear-gradient(180deg,#ffe9a8,#e8a93c 55%,#b96f16);
+ font:900 17px Tahoma,sans-serif;touch-action:manipulation;
+ box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(232,169,60,.7)}
+#etr-skill-cluster{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));
+ bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:3020;display:none;
+ grid-template-columns:62px 62px;gap:10px}
+.etr-skill-btn{position:relative;width:62px;height:62px;border-radius:50%;cursor:pointer;
+ border:2px solid #d4af37;color:#ffe9a8;padding:0;touch-action:manipulation;
+ background:radial-gradient(circle at 35% 28%,#7c5cbf,#241636 74%);
+ box-shadow:0 10px 26px rgba(0,0,0,.65),0 0 16px rgba(139,92,246,.4);
+ font-family:Tahoma,sans-serif}
+.etr-skill-btn.attack{width:74px;height:74px;margin:-6px 0 0 -6px;
+ background:radial-gradient(circle at 35% 28%,#e8a93c,#7a3410 76%)}
+.etr-skill-btn.fire{background:radial-gradient(circle at 35% 28%,#ff8a5c,#5c1608 76%)}
+.etr-skill-btn.guard{background:radial-gradient(circle at 35% 28%,#5cc8d7,#123a4a 76%)}
+.etr-skill-btn.potion{background:radial-gradient(circle at 35% 28%,#ff7aa8,#57122e 76%)}
+.etr-skill-icon{display:block;font-size:24px;line-height:1.1}
+.etr-skill-btn small{display:block;font-size:9px;font-weight:800;text-shadow:0 1px 2px #000}
+.etr-skill-cd{position:absolute;inset:0;border-radius:50%;display:none;
+ align-items:center;justify-content:center;background:rgba(10,6,20,.68);
+ color:#fff;font:900 20px Tahoma,sans-serif;font-style:normal}
+.etr-skill-btn.cooling{filter:grayscale(.55)}
+#etr-field-toast{position:fixed;left:50%;transform:translateX(-50%);
+ bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:3030;display:none;
+ max-width:min(88vw,460px);padding:9px 18px;border-radius:999px;text-align:center;
+ border:1px solid rgba(212,175,55,.9);color:#ffe9a8;pointer-events:none;
+ background:linear-gradient(160deg,rgba(74,44,28,.95),rgba(28,16,44,.95));
+ font:800 13px Tahoma,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.6)}
+@media (max-height:500px){
+ #etr-dungeon-gate-pill{bottom:calc(70px + env(safe-area-inset-bottom,0px));min-height:46px;font-size:14px}
+ .etr-dungeon-head{height:104px}
+ #etr-skill-cluster{bottom:calc(66px + env(safe-area-inset-bottom,0px));
+  grid-template-columns:52px 52px;gap:8px}
+ .etr-skill-btn{width:52px;height:52px}
+ .etr-skill-btn.attack{width:62px;height:62px}
+ .etr-skill-icon{font-size:20px}
+ #etr-field-toast{bottom:calc(122px + env(safe-area-inset-bottom,0px))}}
