@@ -9,8 +9,8 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=menu5/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=menu5/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.js\?v=menu6/g) || []).length, 2);
+assert.equal((html.match(/live-overlays\.css\?v=menu6/g) || []).length, 2);
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
@@ -46,3 +46,12 @@ assert.match(js, /etr-xp-bar/);
 assert.match(js, /e\.key==='Escape'/);
 assert.match(css, /#etr-xp-bar\{position:fixed/);
 assert.match(css, /min-width:46px;min-height:46px/);
+
+// RPG inventory window: tabs, rarity slots, capacity, detail card; bag items only.
+assert.match(js, /etr-bag-tabs/);
+assert.match(js, /etr-bag-currency/);
+assert.match(js, /etr-bag-detail/);
+assert.match(js, /rarity-legendary|legendary/);
+assert.match(css, /\.etr-bag-slot\.rarity-epic/);
+assert.match(css, /\.etr-bag-tabs button\{min-height:46px/);
+assert.doesNotMatch(js, /etr-content-summary/);

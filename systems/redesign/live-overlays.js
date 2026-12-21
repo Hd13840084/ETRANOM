@@ -5661,21 +5661,64 @@ interactBtn.onclick=function(){
  doubleTap();
 };
 battleBtn.onclick=function(){var b=document.getElementById('etr-battle-btn');if(b)b.click();};
+/* RPG inventory window (inspired by classic MMO bag layouts, ETRANOM style):
+   currency bar on top, category tabs, rarity-framed item slots with stack
+   counts, empty slots to real capacity, tap an item for its detail card.
+   The bag holds player items only; world content stays in the game menu. */
+var BAG_ITEMS=[
+ ['potions','🧪','معجون جان','consumable','مصرفی','common','عادی','در نبرد و روی نقشه جان برمی‌گرداند.'],
+ ['fish','🐟','ماهی','consumable','مصرفی','common','عادی','از ماهیگیری؛ برای آشپزی و فروش.'],
+ ['herbs','🌿','گیاه دارویی','material','مواد','common','عادی','ماده کیمیاگری پیش لیورا.'],
+ ['ore','⛏','سنگ معدن','material','مواد','uncommon','غیرعادی','ماده آهنگری پیش برام.'],
+ ['wood','🪵','چوب','material','مواد','common','عادی','برای ساخت و حرفه‌ها.'],
+ ['materials','🧱','مواد ساخت','material','مواد','uncommon','غیرعادی','ماده عمومی دستورهای ساخت.'],
+ ['towerKeys','🗝','کلید برج باستانی','valuable','ارزشمند','epic','حماسی','درِ طبقه‌های برج را باز می‌کند.'],
+ ['castleKeys','🔑','کلید قلعه','valuable','ارزشمند','legendary','افسانه‌ای','کلید بخش‌های قلعه تاریک.'],
+ ['festivalTokens','🎟','نشان جشن','valuable','ارزشمند','rare','کمیاب','در جشن‌ها خرج می‌شود.'],
+ ['guildCoins','🪙','سکه انجمن','valuable','ارزشمند','rare','کمیاب','ارز تالار انجمن تورن.']
+];
+function bagQty(p,id){var v=p[id];return typeof v==='number'?v:0;}
 bag.onclick=function(){var p=prog();
- sheet.innerHTML='<h3 style="margin:0;color:#ffe9a8">🎒 کوله Eron · سطح '+(p.level||1)+' از ۱۰۰</h3>'
- +'<div class="etr-bag-grid">'
- +'<div>❤<b>'+(p.hp==null?243:p.hp)+'</b><span>جان</span></div>'
- +'<div>🪙<b>'+(p.gold||0)+'</b><span>طلا</span></div>'
- +'<div>🧪<b>'+(p.potions||0)+'</b><span>معجون</span></div>'
- +'<div>🌿<b>'+(p.herbs||0)+'</b><span>گیاه</span></div>'
- +'<div>⛏<b>'+(p.ore||0)+'</b><span>سنگ معدن</span></div>'
- +'<div>🪵<b>'+(typeof p.materials==='number'?p.materials:0)+'</b><span>مواد</span></div>'
- +'<div>💎<b>'+(p.gems||0)+'</b><span>جواهر</span></div>'
- +'<div>🐟<b>'+(p.fish||0)+'</b><span>ماهی</span></div>'
- +'</div><button id="etr-move-potion">🧪 خوردن معجون</button><button id="etr-move-close">✕ بستن</button>';
+ var capacity=50+(p.backpackTier||0)*25;
+ var owned=BAG_ITEMS.filter(function(it){return bagQty(p,it[0])>0;});
+ function grid(cat){
+  var list=owned.filter(function(it){return cat==='all'||it[3]===cat;});
+  var html=list.map(function(it){
+   return '<button class="etr-bag-slot rarity-'+it[5]+'" data-item="'+it[0]+'" title="'+it[2]+'">'
+    +'<span class="etr-bag-icon">'+it[1]+'</span><b class="etr-bag-count">×'+bagQty(p,it[0])+'</b>'
+    +'<small>'+it[2]+'</small></button>';}).join('');
+  var empties=Math.max(0,Math.min(capacity,20)-list.length);
+  for(var i=0;i<empties;i++)html+='<div class="etr-bag-slot empty" aria-hidden="true"></div>';
+  if(!list.length)html='<div class="etr-bag-none">در این دسته چیزی نداری؛ روی نقشه راه برو، جمع کن و شکار کن.</div>'+html;
+  return html;
+ }
+ sheet.innerHTML='<div class="etr-bag-head"><div><h3>🎒 کوله Eron</h3><span>خانه‌های پر '+owned.length+' از '+capacity+' · سطح '+(p.level||1)+' از ۱۰۰</span></div>'
+  +'<button id="etr-move-close" aria-label="بستن کوله">✕</button></div>'
+  +'<div class="etr-bag-currency"><span>🪙 طلا <b>'+(p.gold||0)+'</b></span><span>💎 جواهر <b>'+(p.gems||0)+'</b></span><span>❤ جان <b>'+(p.hp==null?243:p.hp)+'</b></span></div>'
+  +'<div class="etr-bag-tabs" role="tablist">'
+  +[['all','همه'],['consumable','مصرفی'],['material','مواد'],['valuable','ارزشمند']].map(function(t,i){
+     return '<button role="tab" data-cat="'+t[0]+'" class="'+(i===0?'active':'')+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="etr-bag-grid" id="etr-bag-grid">'+grid('all')+'</div>'
+  +'<div class="etr-bag-detail" id="etr-bag-detail">روی یک وسیله بزن تا جزئیاتش را ببینی.</div>'
+  +'<div class="etr-bag-actions"><button id="etr-move-potion">🧪 خوردن معجون</button></div>';
  sheet.style.display='block';menuSheet.style.display='none';showBackdrop();
  document.getElementById('etr-move-close').onclick=closePanels;
  document.getElementById('etr-move-potion').onclick=function(){window.dispatchEvent(new KeyboardEvent('keydown',{key:'h'}));closePanels();};
+ function bindSlots(){
+  sheet.querySelectorAll('.etr-bag-slot[data-item]').forEach(function(b){b.onclick=function(){
+   var it=BAG_ITEMS.filter(function(x){return x[0]===b.getAttribute('data-item');})[0];if(!it)return;
+   sheet.querySelectorAll('.etr-bag-slot').forEach(function(x){x.classList.toggle('selected',x===b);});
+   document.getElementById('etr-bag-detail').innerHTML='<span class="etr-bag-icon">'+it[1]+'</span><div><b>'+it[2]+' · ×'+bagQty(p,it[0])+'</b>'
+    +'<p>'+it[4]+' · کمیابی: '+it[6]+'<br>'+it[7]+'</p></div>';
+  };});
+ }
+ bindSlots();
+ sheet.querySelectorAll('.etr-bag-tabs button').forEach(function(b){b.onclick=function(){
+  sheet.querySelectorAll('.etr-bag-tabs button').forEach(function(x){x.classList.toggle('active',x===b);});
+  document.getElementById('etr-bag-grid').innerHTML=grid(b.getAttribute('data-cat'));
+  document.getElementById('etr-bag-detail').textContent='روی یک وسیله بزن تا جزئیاتش را ببینی.';
+  bindSlots();
+ };});
 };
 /* Game menu: content lives in separate graphical sections, never in the bag or on the map. */
 function menuRegion(p){return Math.min(10,Math.floor(((p.level||1)-1)/10)+1);}

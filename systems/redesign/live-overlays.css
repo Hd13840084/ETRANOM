@@ -243,3 +243,28 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-menu-tile[data-section="settings"]{background-image:url('../../assets/redesign/ui-complete/ui-intro-guide.webp')}
 .etr-menu-tile{min-height:104px}
 @media(max-width:520px){.etr-menu-tile{min-height:96px}}
+
+/* RPG inventory window: currency bar, category tabs, rarity item slots. */
+.etr-bag-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.etr-bag-head h3{margin:0;color:#ffe9a8}.etr-bag-head span{color:#cdbcf5;font-size:11px}
+#etr-move-close{min-width:46px;min-height:46px;border-radius:14px;border:1px solid rgba(212,175,55,.7);background:rgba(36,22,49,.95);color:#ffe9a8;font-size:18px}
+.etr-bag-currency{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
+.etr-bag-currency span{flex:1;min-width:92px;text-align:center;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:rgba(16,11,29,.82);color:#e7dcff;padding:8px 4px;font-size:12px}
+.etr-bag-currency b{color:#ffe9a8}
+.etr-bag-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.etr-bag-tabs button{min-height:46px;border-radius:12px;border:1px solid rgba(139,92,246,.6);background:rgba(28,18,46,.94);color:#cdbcf5;font:700 13px Tahoma,sans-serif}
+.etr-bag-tabs button.active{border-color:#ffe9a8;color:#ffe9a8;background:linear-gradient(160deg,rgba(176,116,32,.85),rgba(74,36,64,.96))}
+.etr-bag-slot{position:relative;min-height:82px;border-radius:14px;border:2px solid #8a7f9e;background:radial-gradient(circle at 50% 22%,rgba(212,175,55,.26),transparent 52%),linear-gradient(160deg,rgba(58,36,82,.96),rgba(20,14,34,.96));color:#f3e9d2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 18px rgba(0,0,0,.35);font-family:Tahoma,sans-serif}
+.etr-bag-slot .etr-bag-icon{font-size:30px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
+.etr-bag-slot small{color:#e7dcff;font-size:10px;line-height:1.5}
+.etr-bag-count{position:absolute;top:5px;inset-inline-end:7px;color:#ffe9a8;font-size:12px;text-shadow:0 2px 5px #000}
+.etr-bag-slot.rarity-uncommon{border-color:#3fae6a}.etr-bag-slot.rarity-rare{border-color:#3f7fd4}
+.etr-bag-slot.rarity-epic{border-color:#9b4dff;box-shadow:0 0 14px rgba(155,77,255,.45)}
+.etr-bag-slot.rarity-legendary{border-color:#d4af37;box-shadow:0 0 16px rgba(212,175,55,.55)}
+.etr-bag-slot.selected{outline:2px solid #ffe9a8;transform:translateY(-2px)}
+.etr-bag-slot.empty{border-style:dashed;border-color:rgba(139,92,246,.35);background:rgba(16,11,29,.55);box-shadow:none}
+.etr-bag-none{grid-column:1/-1;color:#cdbcf5;text-align:center;line-height:1.9;padding:8px}
+.etr-bag-detail{display:flex;gap:12px;align-items:center;text-align:right;border:1px solid rgba(212,175,55,.5);border-radius:16px;background:rgba(16,11,29,.86);padding:12px;color:#e7dcff;line-height:1.9;min-height:64px}
+.etr-bag-detail .etr-bag-icon{font-size:34px}.etr-bag-detail b{color:#ffe9a8}.etr-bag-detail p{margin:2px 0 0;font-size:12px}
+.etr-bag-actions{margin-top:10px}.etr-bag-actions button{width:100%;min-height:48px;border-radius:14px;border:1px solid #d4af37;background:linear-gradient(160deg,rgba(176,116,32,.9),rgba(74,36,64,.96));color:#ffe9a8;font:800 14px Tahoma,sans-serif}
+@media(max-width:520px){.etr-bag-slot{min-height:76px}.etr-bag-slot .etr-bag-icon{font-size:27px}}
