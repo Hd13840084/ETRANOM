@@ -7127,7 +7127,7 @@ function enforce(){
  if(!inWorld){sheet.style.display='none';menuSheet.style.display='none';}
  /* joystick bar: keep only joystick, bottom-left */
  var joy=document.getElementById('etr-joy');
- if(joy&&joy.parentElement){var bar=joy.parentElement;bar.id='etr-joy-bar','etr-overlay-joy';
+ if(joy&&joy.parentElement){var bar=joy.parentElement;bar.id='etr-joy-bar';
    bar.style.setProperty('left','14px','important');bar.style.setProperty('bottom','calc(18px + env(safe-area-inset-bottom,0px))','important');
    Array.prototype.forEach.call(bar.children,function(ch){if(ch!==joy)ch.style.setProperty('display','none','important');});
    if(inWorld)bar.style.setProperty('display','flex','important');}
@@ -7135,7 +7135,7 @@ function enforce(){
  Array.prototype.forEach.call(document.body.children,function(el){
    if(el===hud||el===bag||el===sheet||el===menuBtn||el===menuSheet||el===hint)return;
    if(el.tagName==='CANVAS'||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
-   if(el.id==='etr-joy-bar','etr-overlay-joy')return;
+   if(el.id==='etr-joy-bar'||el.id==='etr-overlay-joy')return;
    if(el.querySelector&&el.querySelector('.explore-viewport'))return;
    if(el.querySelector&&el.querySelector('[data-act]'))return; /* battle card frame */
    var st=window.getComputedStyle(el);
@@ -7318,7 +7318,7 @@ function img(src,pri){var i=new Image();i.decoding='async';try{i.fetchPriority=p
 var A={
  ground:img('./assets/redesign/live/live-ash-city.webp','high'),
  districts:img('./assets/redesign/ash-city/exterior/five-districts-overview.webp','high'),
- mainMap:img('./assets/redesign/live/live-ash-city.webp','high'), /* Eron main map: detailed isometric Ash City plate */
+ mainMap:img('./assets/redesign/ash-city/overview/ash-city-overview.webp','high'), /* Eron main map: whole detailed isometric Ash City, gate+fountain+districts in place */
  inn:img('./assets/redesign/ash-city/exterior/inn-exterior-yard-ella.webp'),
  smith:img('./assets/redesign/ash-city/exterior/blacksmith-exterior-yard-bram.webp'),
  gate:img('./assets/redesign/ash-city/exterior/outer-walls-north-gate.webp'),
@@ -7546,7 +7546,7 @@ function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
   ctx.beginPath();ctx.moveTo(7*u,-38*u);ctx.lineTo(10*u,-2*u);ctx.stroke();
   ctx.restore();
  }
- label(name,x,y+44,col||'#fff',Math.max(30,h*.11));}
+ label(name,x,y+52,col||'#fff',Math.max(46,h*.13));}
 function monster(im,x,y,h,name,t,flip,kind){
  /* Volumetric Region 1 monsters at real scale vs the avatar: quadruped
     ash wolf, looming undead/wizard photo bodies, giant boss with aura.
@@ -7897,19 +7897,21 @@ function drawSettlement(name,t,playerEnt){
 }
 function drawCity(t,playerEnt){
  /* painted ash-city ground first: map is never a black void while art loads */
- /* MAIN MAP (Eron): live-ash-city detailed isometric Ash City as ONE
-    coherent plate across the whole world - fountain plaza, market,
-    smithy, alchemy and gate in place. Iso tile ground is only the
-    loading fallback until the plate arrives; no duplicate painted
-    buildings/avenues/fountain are drawn over the real map. */
+ /* MAIN MAP (Eron): whole detailed isometric Ash City as ONE coherent
+    plate across the whole world - north gate, fountain plaza, market,
+    smithy, inn, guild and temple in place. The plate is mirrored so the
+    smithy stands NE and the inn NW, matching walk-in zones and NPC
+    posts. Iso tile ground is only the loading fallback until the plate
+    arrives; no duplicate painted buildings are drawn over the real map. */
  var mainMapReady=ok(A.mainMap);
  if(mainMapReady){
   ctx.fillStyle='#241d33';ctx.fillRect(0,0,WW,WH);
-  try{ctx.filter='brightness(1.22) saturate(1.12) contrast(1.04)';}catch(e){}
+  try{ctx.filter='brightness(1.14) saturate(1.10) contrast(1.04)';}catch(e){}
   ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
   var _ir=A.mainMap.naturalWidth/A.mainMap.naturalHeight,_wr=WW/WH,_dw,_dh;
   if(_ir>_wr){_dh=WH;_dw=WH*_ir;}else{_dw=WW;_dh=WW/_ir;}
-  ctx.drawImage(A.mainMap,(WW-_dw)/2,(WH-_dh)/2,_dw,_dh);
+  ctx.save();ctx.translate(WW,0);ctx.scale(-1,1); /* mirror: smithy NE, inn NW, gate/fountain centre */
+  ctx.drawImage(A.mainMap,(WW-_dw)/2,(WH-_dh)/2,_dw,_dh);ctx.restore();
   try{ctx.filter='none';}catch(e){}
  }else isoGround('city',t);
  /* stone roads: north-south + east-west + plaza (fallback; plate has its own) */
@@ -8008,15 +8010,15 @@ function drawCity(t,playerEnt){
  /* video declutter: no signpost labels competing with door/building labels */
  /* NPCs patrol a short beat around their post: walk, pause, turn back. */
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
-  var nx=wx(n[2])+(leg-.5)*460,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*52;
+  var nx=wx(n[2])+(leg-.5)*320,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*44;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){person(n[4],nx,ny-bob,400,n[0],'#fff',0,ph>=1);});});
+  ent(ny,function(){person(n[4],nx,ny-bob,460,n[0],'#fff',0,ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
- [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.62,'🚪 انجمن و بازار'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
+ [[.50,.34,'⬆ دروازه شمالی'],[.18,.40,'🚪 مسافرخانه'],[.82,.40,'🚪 آهنگری'],[.15,.62,'🚪 کیمیاگری'],[.85,.68,'🚪 انجمن'],[.50,.72,'🚪 درمانگاه'],[.32,.66,'🚪 افسونگر'],[.68,.66,'🚪 معبد آتش'],[.22,.80,'🚪 اصطبل'],[.78,.80,'🚪 بازار'],[.50,.86,'⬇ آبادی‌ها']].forEach(function(d){
   ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+150,r=86+Math.sin(t/380)*12;
    ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
    ctx.strokeStyle='rgba(139,92,246,.75)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+44,(r+44)*.34,0,0,7);ctx.stroke();
-   label(d[2],x,y+86,'#ffe9a8',36);});});
+   label(d[2],x,y+96,'#ffe9a8',52);});});
  /* District gateway arches at the road crossings between the five
     partitioned sections: real generated gate art at real scale vs the
     avatar (~3.2x avatar height), Y-sorted so the player walks behind
@@ -8373,7 +8375,7 @@ function draw(t){
  c.style.setProperty('visibility','visible','important');
  c.style.setProperty('pointer-events','none','important');
  c.style.width=r.width+'px';c.style.height=r.height+'px';
- c.style.background=(window.__etrPos&&window.__etrPos.inside)?'#241d33':"#241d33 url('./assets/redesign/live/live-ash-city.webp') center/cover no-repeat"; /* main isometric map guaranteed while plate loads */
+ c.style.background=(window.__etrPos&&window.__etrPos.inside)?'#241d33':"#241d33 url('./assets/redesign/ash-city/overview/ash-city-overview.webp') center/cover no-repeat"; /* main isometric map guaranteed while plate loads */
  /* Cap backing-store pixels on phones: full DPR on two stacked canvases
     janks movement; 1.5 keeps the map crisp at a fraction of the fill cost. */
  var dpr=Math.min(r.width<=520?1.5:2,window.devicePixelRatio||1);
@@ -8387,7 +8389,7 @@ function draw(t){
     (one district at a time, buildings at real size vs the avatar);
     landscape ~2400 across. The minimap shows the whole partitioned world. */
  var inRoom=p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow';
- var scale=r.width<r.height?r.width/(inRoom?1450:2000):r.width/3400; /* true isometric tile-map camera: 2:1 diamond tiles fill the phone, iso buildings/avatar at RPG scale */
+ var scale=r.width<r.height?r.width/(inRoom?1450:2800):r.width/4200; /* true isometric main-map camera: whole districts visible, avatar/NPC at RPG scale */
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
  cam.x+=(tx2-cam.x)*.08;cam.y+=(ty2-cam.y)*.08;
@@ -8426,10 +8428,11 @@ function draw(t){
  window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
- person(A.avatar,ax,ay+bob,440,'Eron','#9fe8ff',0,draw._face);
- var pr=prog(),hp=pr.hp==null?243:pr.hp;
- ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-105,ay-545,210,26);
- ctx.fillStyle='#dc2645';ctx.fillRect(ax-103,ay-543,206*Math.max(0,Math.min(1,hp/243)),24);
+ var ah=inRoom?400:560; /* full-body avatar, never shadow-only */
+ person(A.avatar,ax,ay+bob,ah,'Eron','#9fe8ff',0,draw._face);
+ var pr=prog(),hp=pr.hp==null?243:pr.hp,hpy=ay-ah*1.12-72;
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(ax-120,hpy,240,30);
+ ctx.fillStyle='#dc2645';ctx.fillRect(ax-117,hpy+3,234*Math.max(0,Math.min(1,hp/243)),24);
  }
  /* ash embers */
  ctx.fillStyle='rgba(255,170,80,.75)';
