@@ -268,3 +268,39 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 .etr-bag-detail .etr-bag-icon{font-size:34px}.etr-bag-detail b{color:#ffe9a8}.etr-bag-detail p{margin:2px 0 0;font-size:12px}
 .etr-bag-actions{margin-top:10px}.etr-bag-actions button{width:100%;min-height:48px;border-radius:14px;border:1px solid #d4af37;background:linear-gradient(160deg,rgba(176,116,32,.9),rgba(74,36,64,.96));color:#ffe9a8;font:800 14px Tahoma,sans-serif}
 @media(max-width:520px){.etr-bag-slot{min-height:76px}.etr-bag-slot .etr-bag-icon{font-size:27px}}
+
+/* RPG character window: paper-doll portrait, fixed equipment slots, vitals, stats. */
+.etr-char-window{border:1px solid rgba(212,175,55,.55);border-radius:20px;padding:14px;background:radial-gradient(circle at 50% 0,rgba(139,92,246,.34),transparent 55%),linear-gradient(160deg,rgba(42,27,71,.92),rgba(16,11,29,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.4)}
+.etr-char-name{text-align:center;margin-bottom:12px}
+.etr-char-name b{display:block;color:#ffe9a8;font-size:20px}
+.etr-char-name span{color:#cdbcf5;font-size:12px}
+.etr-char-name small{color:#cdbcf5;font-size:10px}
+.etr-char-xp{height:8px;margin:8px auto 4px;max-width:320px;border:1px solid rgba(212,175,55,.8);border-radius:999px;background:rgba(10,6,20,.88);overflow:hidden}
+.etr-char-xp i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#d4af37)}
+.etr-char-doll{display:grid;grid-template-columns:74px 1fr 74px;gap:10px;align-items:stretch}
+.etr-char-col{display:flex;flex-direction:column;gap:8px}
+.etr-char-slot{flex:1;min-height:64px;border-radius:14px;border:2px solid #8a7f9e;background:radial-gradient(circle at 50% 22%,rgba(212,175,55,.24),transparent 52%),linear-gradient(160deg,rgba(58,36,82,.96),rgba(20,14,34,.96));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px;text-align:center}
+.etr-char-slot-icon{font-size:24px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
+.etr-char-slot b{color:#ffe9a8;font-size:11px}
+.etr-char-slot small{color:#cdbcf5;font-size:9px;line-height:1.5}
+.etr-char-slot.empty{border-style:dashed;border-color:rgba(139,92,246,.4);opacity:.72}
+.etr-char-slot.rarity-uncommon{border-color:#3fae6a}.etr-char-slot.rarity-rare{border-color:#3f7fd4}
+.etr-char-slot.rarity-epic{border-color:#9b4dff;box-shadow:0 0 14px rgba(155,77,255,.45)}
+.etr-char-slot.rarity-legendary{border-color:#d4af37;box-shadow:0 0 16px rgba(212,175,55,.55)}
+.etr-char-portrait{border:1px solid rgba(212,175,55,.65);border-radius:18px;background:radial-gradient(circle at 50% 82%,rgba(212,175,55,.3),transparent 46%),linear-gradient(180deg,rgba(24,16,44,.55),rgba(10,7,20,.94));display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;min-height:340px}
+.etr-char-portrait img{max-width:100%;max-height:300px;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.65))}
+.etr-char-portrait span{color:#ffe9a8;font:800 12px Tahoma,sans-serif;padding:8px 4px;text-shadow:0 2px 8px #000}
+.etr-char-vitals{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.etr-char-bar{display:flex;align-items:center;gap:8px;color:#e7dcff;font-size:11px}
+.etr-char-bar span{flex:0 0 104px}
+.etr-char-bar>div{flex:1;height:10px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(10,6,20,.88);overflow:hidden}
+.etr-char-bar i{display:block;height:100%;border-radius:999px}
+.etr-char-bar.hp i{background:linear-gradient(90deg,#8f1226,#e63950)}
+.etr-char-bar.mana i{background:linear-gradient(90deg,#1d4ed8,#38bdf8)}
+.etr-char-bar.stam i{background:linear-gradient(90deg,#b45309,#facc15)}
+.etr-char-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.etr-char-stats div{border:1px solid rgba(139,92,246,.5);border-radius:12px;background:rgba(16,11,29,.82);padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.etr-char-stats span{color:#cdbcf5;font-size:10px}
+.etr-char-stats b{color:#ffe9a8;font-size:14px}
+.etr-char-hint{color:#cdbcf5;font-size:11px;line-height:1.9;text-align:center;margin:10px 0 0}
+@media(max-width:520px){.etr-char-doll{grid-template-columns:62px 1fr 62px;gap:7px}.etr-char-portrait{min-height:290px}.etr-char-portrait img{max-height:250px}.etr-char-slot{min-height:56px}.etr-char-slot-icon{font-size:20px}.etr-char-bar span{flex-basis:92px}}

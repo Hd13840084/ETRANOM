@@ -5724,6 +5724,54 @@ bag.onclick=function(){var p=prog();
 function menuRegion(p){return Math.min(10,Math.floor(((p.level||1)-1)/10)+1);}
 function menuCard(icon,title,body){return '<div class="etr-menu-card"><div class="etr-menu-card-icon">'+icon+'</div><div><b>'+title+'</b><p>'+body+'</p></div></div>';}
 function menuJson(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+
+/* Character window (inspired by classic MMO paper-doll layouts and mobile
+   RPG character screens, ETRANOM style): portrait in the middle, fixed
+   equipment slots on both sides, vitals and stats in their fixed homes.
+   Lives only in the game menu character section; nothing added to the map. */
+function escHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function charSlot(icon,label,value,filled,rarity){
+ return '<div class="etr-char-slot'+(filled?' filled rarity-'+rarity:' empty')+'" title="'+label+'">'
+  +'<span class="etr-char-slot-icon">'+icon+'</span><b>'+label+'</b><small>'+value+'</small></div>';
+}
+function characterWindow(p){
+ var lvl=p.level||1,xpPct=lvl>=100?100:Math.max(0,Math.min(100,(p.xp||0)%100));
+ var spec=/^[a-z]+_[1-4]$/.test(p.specId||'')?p.specId:'gunner_2';
+ var star=p.gearStar||0,rarity=star>=5?'legendary':star>=4?'epic':star>=3?'rare':star>=2?'uncommon':'common';
+ var hp=p.hp==null?243:p.hp,maxHp=p.maxHp||Math.max(hp,243);
+ var mana=p.mana==null?60:p.mana,maxMana=p.maxMana||Math.max(mana,60);
+ var stam=p.stamina==null?63:p.stamina;
+ function bar(cls,label,val,max){var pct=max>0?Math.max(0,Math.min(100,Math.round(val/max*100))):0;
+  return '<div class="etr-char-bar '+cls+'"><span>'+label+' '+val+'/'+max+'</span><div><i style="width:'+pct+'%"></i></div></div>';}
+ var left=charSlot('⛑','کلاه‌خود','خالی',false)
+  +charSlot('📿','گردنبند','خالی',false)
+  +charSlot('🧥','شنل','خالی',false)
+  +charSlot('🧤','دستکش','خالی',false)
+  +charSlot('➰','کمربند','خالی',false);
+ var right=charSlot('🗡','سلاح',(p.weaponLevel?'سطح '+p.weaponLevel:'خالی')+(star?' · '+'★'.repeat(star):''),!!p.weaponLevel,rarity)
+  +charSlot('🛡','زره',(p.armorLevel?'سطح '+p.armorLevel:'خالی')+(p.enchantLevel?' · افسون +'+p.enchantLevel:''),!!p.armorLevel,rarity)
+  +charSlot('🔰','سپر','خالی',false)
+  +charSlot('💍','حلقه','خالی',false)
+  +charSlot('🥾','چکمه','خالی',false);
+ var stats=[['⚔ قدرت',p.power||0],['🛡 دفاع',p.defense||0],['➕ حمله اضافه',p.attackBonus||0],
+  ['🏆 پیروزی',p.wins||0],['👑 باس‌کشی',p.bossKills||0],['🗼 طبقه برج',(p.towerFloor||0)+' از ۲۰'],
+  ['🪙 طلا',p.gold||0],['💎 جواهر',p.gems||0],['🎖 نشان',p.badges||0]];
+ return '<div class="etr-char-window">'
+  +'<div class="etr-char-name"><b>'+escHtml(p.name||'Eron')+'</b><span>'
+  +escHtml(p.className||'ماجراجو')+(p.specName?' · '+escHtml(p.specName):'')+' · سطح '+lvl+' از ۱۰۰</span>'
+  +'<div class="etr-char-xp"><i style="width:'+xpPct+'%"></i></div><small>تجربه سطح بعد: '+xpPct+'٪</small></div>'
+  +'<div class="etr-char-doll"><div class="etr-char-col">'+left+'</div>'
+  +'<div class="etr-char-portrait"><img src="./assets/redesign/sprites/'+spec+'.webp" alt="شخصیت تو" loading="lazy">'
+  +'<span>'+escHtml(p.titleName||p.title||'ماجراجوی خاکستر')+'</span></div>'
+  +'<div class="etr-char-col">'+right+'</div></div>'
+  +'<div class="etr-char-vitals">'+bar('hp','❤ جان',hp,maxHp)+bar('mana','🔮 مانا',mana,maxMana)+bar('stam','⚡ استقامت',stam,100)+'</div>'
+  +'<div class="etr-char-stats">'+stats.map(function(x){return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('')+'</div>'
+  +'<p class="etr-char-hint">خانه خالی را با راه‌رفتن پیش برام در آهنگری و رن در بازار پر کن؛ دوام تجهیزات '+(p.durability==null?100:p.durability)+'٪</p>'
+  +'</div>'
+  +(p.companion?menuCard('🐺','همراه جنگی','سطح همراه '+(p.companionLevel||1)+' · قدرت همراه '+(p.companionPower||0))
+               :menuCard('🐺','همراه جنگی','هنوز همراهی نداری؛ در شهر خاکستر همراه بگیر.'));
+}
+
 var MENU_SECTIONS=[
  ['quest','📜','ماموریت','ماموریت‌های منطقه تو',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/npcs-quests.json').then(function(d){var qs=d.quests.filter(function(q){return q.region===region;});var q=qs[Math.min(qs.length-1,p.wins||0)]||qs[0];return menuCard('📜','ماموریت بعدی · منطقه '+region,q.nameFa+'<br>'+(q.kind==='main'?'ماموریت اصلی':'ماموریت فرعی')+' · '+qs.length+' ماموریت در این منطقه');});}],
  ['monster','👹','هیولا','هدف شکار بعدی',function(p){var lvl=p.level||1,region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var m=ms.filter(function(x){return x.level>=lvl;})[0]||ms[ms.length-1];var drop=m.drops&&m.drops[0];return menuCard('👹',m.nameFa,'منطقه '+region+' · محدوده '+m.zone+' · سطح '+m.level+' · جان '+m.hp+(drop?'<br>دراپ: '+drop.material+' ('+drop.chancePct+'٪)':''));});}],
@@ -5733,7 +5781,7 @@ var MENU_SECTIONS=[
  ['craft','⚒','ساخت','هدف ساخت منطقه',function(p){var region=menuRegion(p);var base=region===1?'./content/packs/region_one_master_v2/':'./content/packs/region_'+String(region).padStart(2,'0')+'_recipes/';var recipes=region===1?base+'recipes/recipes.json':base+'recipes.json';var materials=region===1?base+'materials/materials.json':base+'materials.json';return Promise.all([menuJson(recipes),menuJson(materials)]).then(function(all){var names={};all[1].forEach(function(m){names[m.id]=m.name;});var ranked=all[0].slice().sort(function(a,b){var qa=a.ingredients.reduce(function(s,x){return s+x.quantity;},0),qb=b.ingredients.reduce(function(s,x){return s+x.quantity;},0);return qa-qb||(b.drop_chance_percent||0)-(a.drop_chance_percent||0);});var recipe=ranked[Math.min(ranked.length-1,p.wins||0)];return menuCard('⚒',recipe.name,recipe.slot+' · '+recipe.rarity+'<br>مواد: '+recipe.ingredients.map(function(x){return (names[x.material_id]||x.material_id)+' ×'+x.quantity;}).join('، ')+(recipe.drop_source_label_fa?'<br>منبع دستور: '+recipe.drop_source_label_fa+' ('+(recipe.drop_chance_percent||0)+'٪)':''));});}],
  ['boss','👑','باس','باس نهایی منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var boss=ms.filter(function(m){return m.kind==='final_boss';})[0];var mini=ms.filter(function(m){return m.kind==='mini_boss';}).length;return menuCard('👑',boss.nameFa,'باس نهایی منطقه '+region+'<br>سطح '+boss.level+' · جان '+boss.hp+'<br>'+mini+' مینی‌باس در ۶ محدوده');});}],
  ['zones','🗺','محدوده‌ها','شش محدوده منطقه',function(p){var region=menuRegion(p);return menuJson('./content/packs/content-complete/monsters-all-regions.json').then(function(d){var ms=d.monsters.filter(function(m){return m.region===region;});var out='';for(var z=1;z<=6;z++){var zm=ms.filter(function(m){return m.zone===z;});var lv=zm.map(function(m){return m.level;});var head=zm.filter(function(m){return m.kind!=='normal';})[0];out+=menuCard('🗺','محدوده '+z+' · سطح '+Math.min.apply(null,lv)+'–'+Math.max.apply(null,lv),head?((head.kind==='final_boss'?'باس نهایی: ':'مینی‌باس: ')+head.nameFa):'');}return out;});}],
- ['character','🧙','شخصیت','سطح، قدرت و پیروزی‌ها',function(p){return Promise.resolve(menuCard('🧙','Eron · سطح '+(p.level||1)+' از ۱۰۰','جان '+(p.hp==null?243:p.hp)+' · طلا '+(p.gold||0)+'<br>قدرت اضافه '+(p.power||0)+' · دفاع '+(p.defense||0)+'<br>پیروزی '+(p.wins||0)+' · باس‌کشی '+(p.bossKills||0))+(p.companion?menuCard('🐺','همراه جنگی','سطح همراه '+(p.companionLevel||1)+' · قدرت همراه '+(p.companionPower||0)):menuCard('🐺','همراه جنگی','هنوز همراهی نداری؛ در شهر خاکستر همراه بگیر.')));}],
+ ['character','🧙','شخصیت','پنجره شخصیت و تجهیزات',function(p){return Promise.resolve(characterWindow(p));}],
  ['social','🏰','انجمن و دوستان','انجمن، گروه و رتبه',function(p){return Promise.resolve(menuCard('🏰',p.guildName||'نگهبانان خاکستر','کمک به انجمن '+(p.guildDonations||0)+' · ماموریت انجمن '+(p.guildQuests||0))+menuCard('🏆','رتبه و نبرد','امتیاز PvP '+(p.arenaRating||0)+' · برد PvP '+(p.arenaWins||0)+'<br>پیروزی کل '+(p.wins||0)+' · باس‌کشی '+(p.bossKills||0)));}],
  ['daily','📅','روزانه','جایزه و ماموریت امروز',function(p){var today=new Date().toISOString().slice(0,10);return Promise.resolve(menuCard('📅','امروز در ETRANOM',(p.dailyDay===today?'✅ جایزه روزانه گرفته شده':'🎁 جایزه روزانه هنوز گرفته نشده')+'<br>زنجیره ورود '+(p.loginStreak||0)+' روز · صندوق بازشده '+(p.chestsOpened||0)));}],
  ['equipment','🛡','تجهیزات','سلاح، زره و افسون',function(p){return Promise.resolve(menuCard('🗡','سلاح و زره','سطح سلاح '+(p.weaponLevel||0)+' · سطح زره '+(p.armorLevel||0)+'<br>ستاره تجهیزات '+(p.gearStar||0)+' از ۵ · سطح افسون '+(p.enchantLevel||0))+menuCard('🔧','دوام و تعمیر','دوام تجهیزات '+(p.durability==null?100:p.durability)+'٪ · تعمیرها '+(p.repairs||0)+'<br>برای تعمیر و ارتقا با راه‌رفتن پیش برام در آهنگری برو.'));}],
