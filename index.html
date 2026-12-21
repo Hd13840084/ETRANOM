@@ -4941,3 +4941,56 @@ item('✨ وضعیت ست من',function(){
 toggle.onclick=function(){refresh();panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3763-V3771 companion evolution mount training guild shop live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.gold=prog.gold||0;prog.wins=prog.wins||0;prog.power=prog.power||0;
+var FORMS=['گرگ خاکستر','گرگ شعله ارغوانی','گرگ نگهبان دروازه','اژدهای خاکستر کوچک'];
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:450px;transform:translateX(-50%);z-index:1070;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #d4af37;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='🐺 همراه و فروشگاه انجمن';
+toggle.style.cssText='position:fixed;left:10px;top:1484px;z-index:1058;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:1536px;z-index:1058;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+item('🐺 تکامل همراه',function(){
+ prog.compEvo=prog.compEvo||0;
+ if(prog.compEvo>=3){show('🐺 همراهت کامل شده: '+FORMS[3]);return;}
+ var need=(prog.compEvo+1)*10,gold=300*(prog.compEvo+1);
+ if(prog.wins<need){show('🐺 برای تکامل بعدی '+need+' پیروزی لازم است؛ پیروزی تو '+prog.wins);return;}
+ if(prog.gold<gold){show('🐺 برای تکامل '+gold+' طلا لازم است.');return;}
+ prog.gold-=gold;prog.compEvo++;prog.power+=6;save();
+ show('🐺 همراهت تکامل یافت: <b>'+FORMS[prog.compEvo]+'</b><br>قدرت +۶');
+});
+item('🐎 آموزش مرکب',function(){
+ prog.mountTrain=prog.mountTrain||0;
+ if(prog.mountTrain>=10){show('🐎 مرکبت سطح ۱۰ و سرعتش +۳۰٪ است.');return;}
+ var gold=80*(prog.mountTrain+1);
+ if(prog.gold<gold){show('🐎 برای آموزش مرکب '+gold+' طلا لازم است.');return;}
+ prog.gold-=gold;prog.mountTrain++;save();
+ show('🐎 مرکب شد سطح '+prog.mountTrain+' · سرعت +'+(prog.mountTrain*3)+'٪');
+});
+item('🪙 سکه انجمن روزانه',function(){
+ var today=new Date().toISOString().slice(0,10);
+ if(prog.guildCoinDay===today){show('🪙 سکه امروز را گرفته‌ای · سکه انجمن '+(prog.guildCoins||0));return;}
+ prog.guildCoinDay=today;var n=20+Math.min(80,prog.wins);prog.guildCoins=(prog.guildCoins||0)+n;save();
+ show('🪙 +'+n+' سکه انجمن گرفتی · مجموع '+prog.guildCoins);
+});
+function buy(price,label,apply){return function(){
+ if((prog.guildCoins||0)<price){show('🏰 '+price+' سکه انجمن لازم است؛ سکه تو '+(prog.guildCoins||0));return;}
+ prog.guildCoins-=price;apply();save();show('🏰 از فروشگاه انجمن خریدی: '+label+'<br>سکه باقی‌مانده '+prog.guildCoins); };}
+item('🧪 خرید ۲ معجون (۳۰ سکه)',buy(30,'۲ معجون',function(){prog.potions=(prog.potions||0)+2;}));
+item('⛏ خرید ۵ سنگ معدن (۴۰ سکه)',buy(40,'۵ سنگ معدن',function(){prog.ore=(prog.ore||0)+5;}));
+item('⚔ خرید قدرت +۳ (۱۰۰ سکه)',buy(100,'قدرت +۳',function(){prog.power+=3;}));
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
