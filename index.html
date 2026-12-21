@@ -3713,3 +3713,52 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V3431={bank:function(){return prog.bankGold||0;},rep:function(){return prog.factionRep||0;},treasure:function(){return prog.treasureHunts||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1054;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #c9a45c;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🎯 شکار و مسابقه و قرارداد';
+toggle.style.cssText='position:fixed;left:10px;bottom:358px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #c9a45c;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;bottom:410px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+function power(){return 100+(prog.power||0)*3+(prog.level||1)*12;}
+function bounty(name,need,gold,xp){return function(){
+ if(power()<need){show('🎯 قدرت تو '+power()+' است؛ برای '+name+' حداقل '+need+' لازم است.');return;}
+ prog.bountiesDone=(prog.bountiesDone||0)+1;prog.gold=(prog.gold||0)+gold;prog.xp=(prog.xp||0)+xp;save();
+ show('🎯 '+name+' شکار شد · +'+gold+' طلا · +'+xp+' تجربه<br>شکارهای جایزه‌دار: '+prog.bountiesDone);
+};}
+btn('🎯 شکار گرگ وحشی (قدرت ۹۰)',bounty('گرگ وحشی بیشه خارزار',90,150,60));
+btn('🎯 شکار مرد مرده (قدرت ۱۶۰)',bounty('مرد مرده رود ورداش',160,260,110));
+btn('🎯 شکار جادوگر مرده (قدرت ۲۶۰)',bounty('جادوگر مرده ویرانه‌ها',260,420,180));
+btn('🏇 مسابقه مرکب در اصطبل میرا',function(){
+ var speed=50+(prog.mountLevel||0)*10+(prog.level||1)*2;
+ var rival=70+Math.floor(Math.random()*60);
+ prog.races=(prog.races||0)+1;
+ if(speed>=rival){prog.raceWins=(prog.raceWins||0)+1;prog.gold=(prog.gold||0)+200;save();
+  show('🏇 مسابقه را بردی · سرعت تو '+speed+' / رقیب '+rival+'<br>+۲۰۰ طلا · بردها: '+prog.raceWins);}
+ else{save();show('🏇 مسابقه را باختی · سرعت تو '+speed+' / رقیب '+rival+'<br>مرکبت را قوی‌تر کن و برگرد.');}
+});
+function contract(name,mats,gold,rep){return function(){
+ if((prog.materials||0)<mats){show('📋 مواد کم است: '+(prog.materials||0)+'/'+mats);return;}
+ prog.materials-=mats;prog.gold=(prog.gold||0)+gold;prog.factionRep=(prog.factionRep||0)+rep;
+ prog.contractsDone=(prog.contractsDone||0)+1;save();
+ show('📋 '+name+' تمام شد · +'+gold+' طلا · +'+rep+' شهرت<br>قراردادها: '+prog.contractsDone);
+};}
+btn('📋 قرارداد برام (۳ مواد)',contract('تحویل مواد به آهنگری برام',3,120,5));
+btn('📋 قرارداد لیورا (۵ مواد)',contract('تحویل مواد به کیمیاگری لیورا',5,220,8));
+btn('📋 قرارداد تورن (۸ مواد)',contract('تحویل مواد به انجمن تورن',8,380,12));
+btn('📊 وضعیت شکار و مسابقه و قرارداد',function(){
+ show('🎯 شکار: '+(prog.bountiesDone||0)+' · 🏇 مسابقه: '+(prog.races||0)+' (برد '+(prog.raceWins||0)+')<br>📋 قرارداد: '+(prog.contractsDone||0)+' · قدرت تو: '+power());
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3521={bounties:function(){return prog.bountiesDone||0;},races:function(){return prog.races||0;},contracts:function(){return prog.contractsDone||0;}};
+})();
+</script>
