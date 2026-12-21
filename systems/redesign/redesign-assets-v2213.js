@@ -171,6 +171,10 @@ export const REDESIGN_ASSETS_V2213 = Object.freeze([
   Object.freeze({ id: "runtime-live-renderer", file: "assets/redesign/runtime/runtime-live-renderer.webp", category: "runtime", labelFa: "runtime live renderer" }),
   Object.freeze({ id: "runtime-online-test", file: "assets/redesign/runtime/runtime-online-test.webp", category: "runtime", labelFa: "runtime online test" }),
   Object.freeze({ id: "runtime-admin-security", file: "assets/redesign/runtime/runtime-admin-security.webp", category: "runtime", labelFa: "runtime admin security" }),
+  Object.freeze({ id: "live-ash-city", file: "assets/redesign/live/live-ash-city.webp", category: "live", labelFa: "live ash city" }),
+  Object.freeze({ id: "live-interior", file: "assets/redesign/live/live-interior.webp", category: "live", labelFa: "live interior" }),
+  Object.freeze({ id: "live-area-transition", file: "assets/redesign/live/live-area-transition.webp", category: "live", labelFa: "live area transition" }),
+  Object.freeze({ id: "live-battle-entry", file: "assets/redesign/live/live-battle-entry.webp", category: "live", labelFa: "live battle entry" }),
 ]);
 
 export function getRedesignAssetV2213(id) {
@@ -183,6 +187,6 @@ export function auditRedesignAssetsV2213() {
   const badPaths = REDESIGN_ASSETS_V2213.filter((a) => !a.file.startsWith('assets/redesign/'));
   const categories = {};
   for (const a of REDESIGN_ASSETS_V2213) categories[a.category] = (categories[a.category] || 0) + 1;
-  const ok = REDESIGN_ASSETS_V2213.length === 169 && duplicates.length === 0 && badPaths.length === 0;
+  const ok = REDESIGN_ASSETS_V2213.length === 173 && duplicates.length === 0 && badPaths.length === 0;
   return Object.freeze({ ok, total: REDESIGN_ASSETS_V2213.length, categories: Object.freeze(categories), duplicates: Object.freeze(duplicates), badPaths: Object.freeze(badPaths.map((a) => a.file)) });
 }
