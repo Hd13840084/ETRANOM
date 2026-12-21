@@ -4439,3 +4439,62 @@ item('📜 وضعیت داستان من',function(){
 toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
 })();
 </script>
+
+<script>
+/* V3672-V3680 bank auction mail repair loyalty live */
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+prog.level=prog.level||1;prog.gold=prog.gold||0;prog.xp=prog.xp||0;prog.region=prog.region||1;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+function levelUp(){while(prog.xp>=100&&prog.level<100){prog.xp-=100;prog.level++;}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:330px;transform:translateX(-50%);z-index:1063;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #8b5cf6;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},8000);}
+var toggle=document.createElement('button');toggle.textContent='💰 اقتصاد و پست و بازار';
+toggle.style.cssText='position:fixed;left:10px;top:496px;z-index:1055;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #8b5cf6;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;left:10px;top:548px;z-index:1055;display:none;flex-direction:column;gap:6px;font-family:Tahoma,sans-serif;max-height:40vh;overflow:auto;max-width:84vw';
+document.body.appendChild(panel);
+function item(label,fn){var b=document.createElement('button');b.textContent=label;
+ b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.96);color:#f3e9d2;font-weight:700;text-align:right;font-family:Tahoma,sans-serif';
+ b.onclick=fn;panel.appendChild(b);}
+
+item('🏦 سود روزانه بانک (۲٪)',function(){
+ var today=new Date().toDateString(),bal=prog.bankBalance||0;
+ if(prog.bankInterestDay===today){show('🏦 سود امروز گرفته شده · موجودی بانک '+bal);return;}
+ if(bal<=0){show('🏦 موجودی بانک صفر است؛ اول سپرده بگذار.');return;}
+ var interest=Math.min(500,Math.floor(bal*0.02));
+ prog.bankInterestDay=today;prog.bankBalance=bal+interest;save();
+ show('🏦 سود بانک +'+interest+' طلا · موجودی بانک '+prog.bankBalance);
+});
+item('🔨 حراج مواد (۲۰۰ طلا، کارمزد ۵٪)',function(){
+ if((prog.materials||0)<2){show('🔨 برای حراج ۲ مواد لازم است · مواد تو '+(prog.materials||0));return;}
+ prog.materials-=2;prog.gold+=190;prog.auctions=(prog.auctions||0)+1;save();
+ show('🔨 حراج انجام شد · کارمزد ۱۰ · +۱۹۰ طلا · طلا '+prog.gold);
+});
+item('📬 پست روزانه شهر خاکستر',function(){
+ var today=new Date().toDateString();
+ if(prog.mailDay===today){show('📬 پست امروز گرفته شده · روزهای پیاپی '+(prog.mailStreak||0));return;}
+ prog.mailDay=today;prog.mailStreak=(prog.mailStreak||0)+1;
+ var gold=50+Math.min(200,prog.mailStreak*10);prog.gold+=gold;prog.materials=(prog.materials||0)+2;save();
+ show('📬 پست روزانه · +'+gold+' طلا · +۲ مواد · روزهای پیاپی '+prog.mailStreak);
+});
+item('🛠 تعمیر همه تجهیزات (۴۰ طلا)',function(){
+ if(prog.gold<40){show('🛠 طلا کم است: '+prog.gold+'/۴۰');return;}
+ prog.gold-=40;prog.durability=100;prog.repairs=(prog.repairs||0)+1;save();
+ show('🛠 همه تجهیزات تعمیر شد · دوام ۱۰۰٪ · طلا '+prog.gold);
+});
+item('🛒 وفاداری بازار رن',function(){
+ prog.loyalty=(prog.loyalty||0)+1;
+ var reward=prog.loyalty%5===0?100:0;prog.gold+=reward;save();
+ show('🛒 امتیاز وفاداری بازار '+prog.loyalty+(reward?'<br>🎁 جایزه وفاداری +۱۰۰ طلا':'<br>هر ۵ امتیاز، ۱۰۰ طلا جایزه'));
+});
+item('💰 وضعیت اقتصاد من',function(){
+ show('💰 طلا '+prog.gold+' · بانک '+(prog.bankBalance||0)+' · مواد '+(prog.materials||0)+'<br>حراج '+(prog.auctions||0)+' · دوام '+(prog.durability==null?100:prog.durability)+'٪ · وفاداری '+(prog.loyalty||0));
+});
+
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+})();
+</script>
