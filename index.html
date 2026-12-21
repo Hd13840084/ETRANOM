@@ -3651,3 +3651,65 @@ toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex
 window.ETRANOM_V3341={arena:function(){return prog.arenaRating||0;},worldBoss:function(){return prog.worldBossDamage||0;},guildWar:function(){return prog.guildWarScore||0;}};
 })();
 </script>
+
+<script>
+(function(){
+var prog=window.ETRANOM_V2352?window.ETRANOM_V2352.progress():null;if(!prog)return;
+function save(){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(prog));}catch(e){}}
+var toast=document.createElement('div');
+toast.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:1053;display:none;max-width:94vw;background:rgba(18,12,32,.97);border:1px solid #5cc8d7;border-radius:14px;color:#f3e9d2;padding:12px 16px;font-family:Tahoma,sans-serif;text-align:center;line-height:1.9';
+document.body.appendChild(toast);
+function show(m){toast.innerHTML=m;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){toast.style.display='none';},6500);}
+var toggle=document.createElement('button');toggle.textContent='🏦 بانک و شهرت و گنج';
+toggle.style.cssText='position:fixed;right:10px;bottom:306px;z-index:1045;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #5cc8d7;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;font-family:Tahoma,sans-serif';
+document.body.appendChild(toggle);
+var panel=document.createElement('div');
+panel.style.cssText='position:fixed;right:10px;bottom:358px;z-index:1045;display:none;flex-direction:column;gap:8px;font-family:Tahoma,sans-serif;max-height:52vh;overflow:auto';
+document.body.appendChild(panel);
+function btn(label,fn){var b=document.createElement('button');b.textContent=label;b.style.cssText='min-height:42px;padding:0 14px;border-radius:12px;border:1px solid #d4af37;background:rgba(24,18,38,.94);color:#f3e9d2;font-weight:700;text-align:right';b.onclick=fn;panel.appendChild(b);}
+btn('🏦 سپرده بانک (۱۰۰ طلا)',function(){
+ if((prog.gold||0)<100){show('💰 طلا کم است: '+(prog.gold||0)+'/۱۰۰');return;}
+ prog.gold-=100;prog.bankGold=(prog.bankGold||0)+100;save();
+ show('🏦 سپرده شد · بانک: '+prog.bankGold+' طلا · همراهت: '+prog.gold);
+});
+btn('🏦 برداشت از بانک (۱۰۰ طلا)',function(){
+ if((prog.bankGold||0)<100){show('🏦 موجودی بانک کم است: '+(prog.bankGold||0)+'/۱۰۰');return;}
+ prog.bankGold-=100;prog.gold=(prog.gold||0)+100;save();
+ show('🏦 برداشت شد · بانک: '+prog.bankGold+' · همراهت: '+prog.gold);
+});
+btn('💹 سود روزانه بانک (۲٪)',function(){
+ var today=new Date().toDateString();
+ if(prog.bankInterestDay===today){show('💹 سود امروز گرفته شده · بانک: '+(prog.bankGold||0));return;}
+ var interest=Math.floor((prog.bankGold||0)*0.02);
+ prog.bankInterestDay=today;prog.bankGold=(prog.bankGold||0)+interest;save();
+ show('💹 سود امروز: +'+interest+' طلا · بانک: '+prog.bankGold);
+});
+btn('🤝 کمک به شهر خاکستر (۱۰۰ طلا = شهرت)',function(){
+ if((prog.gold||0)<100){show('💰 طلا کم است: '+(prog.gold||0)+'/۱۰۰');return;}
+ prog.gold-=100;prog.factionRep=(prog.factionRep||0)+10;save();
+ var rank=prog.factionRep>=500?'قهرمان خاکستر':prog.factionRep>=250?'دوست شهر':prog.factionRep>=100?'شناخته‌شده':prog.factionRep>=30?'تازه‌وارد مورد اعتماد':'غریبه';
+ show('🤝 شهرت تو: '+prog.factionRep+' · رتبه: '+rank);
+});
+btn('🌦️ آب‌وهوای امروز جهان',function(){
+ var names=['آفتابی','باران خاکستر','مه ارغوانی','طوفان ویرانه'];
+ var day=Math.floor(Date.now()/86400000)%4;
+ prog.weather=names[day];save();
+ show('🌦️ هوای امروز: '+names[day]+'<br>باران خاکستر و طوفان پاداش گنج و نبرد را بیشتر می‌کنند.');
+});
+btn('🧭 گنج‌یابی با قطب‌نما',function(){
+ var roll=Math.random();
+ var tier=roll>0.92?'افسانه‌ای':roll>0.7?'حماسی':roll>0.4?'کمیاب':'معمولی';
+ var gold=tier==='افسانه‌ای'?800:tier==='حماسی'?400:tier==='کمیاب'?180:70;
+ var mats=tier==='افسانه‌ای'?6:tier==='حماسی'?4:tier==='کمیاب'?2:1;
+ prog.treasureHunts=(prog.treasureHunts||0)+1;
+ if(tier==='افسانه‌ای')prog.treasureLegendary=(prog.treasureLegendary||0)+1;
+ prog.gold=(prog.gold||0)+gold;prog.materials=(prog.materials||0)+mats;save();
+ show('🧭 گنج '+tier+' پیدا شد · +'+gold+' طلا · +'+mats+' مواد<br>گنج‌یابی‌ها: '+prog.treasureHunts+' · افسانه‌ای: '+(prog.treasureLegendary||0));
+});
+btn('📊 وضعیت بانک و شهرت و گنج',function(){
+ show('🏦 بانک: '+(prog.bankGold||0)+' طلا · 🤝 شهرت: '+(prog.factionRep||0)+'<br>🧭 گنج‌یابی: '+(prog.treasureHunts||0)+' · 🌦️ هوا: '+(prog.weather||'نامشخص'));
+});
+toggle.onclick=function(){panel.style.display=panel.style.display==='none'?'flex':'none';};
+window.ETRANOM_V3431={bank:function(){return prog.bankGold||0;},rep:function(){return prog.factionRep||0;},treasure:function(){return prog.treasureHunts||0;}};
+})();
+</script>
