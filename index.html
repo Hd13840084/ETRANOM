@@ -7790,3 +7790,121 @@ requestAnimationFrame(draw);
 window.__etrRpgV4183={zones:ZONES.length,chests:CHESTS.length};
 })();
 </script>
+
+<style id="etr-rpg-v4201-style">
+/* V4201-V4230 real RPG shape: one map, one joystick, one contextual action, one bag. */
+.explore-top,.explore-mini-hud,.explore-controls,.world-hint,.world-coords,.world-player-legend,
+#etr-pro-menu-btn,#etr-pro-menu,#etr-quick-bar,#etr-ui-tools,#etr-ui-chips,#etranom-button-dock,
+#etr-battle-btn,#etr-door-btn,.etr-floating-shortcuts{display:none!important}
+.exploration-screen{margin:0!important;border-radius:0!important;min-height:100dvh!important}
+.explore-viewport{min-height:100dvh!important}
+#etr-rpg-guide{position:fixed;left:50%;bottom:calc(42px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:1996;display:none;pointer-events:none;color:#ffe9a8;font:900 24px Tahoma,sans-serif;text-shadow:0 2px 10px #000,0 0 18px rgba(212,175,55,.8)}
+</style>
+<script>
+/* V4201-V4230 RPG world depth: glowing walk-in doors, wandering NPC markers, furnished interiors,
+   region river/ruins/zone arches, objective arrow, walk-over fishing/shrine/signposts. No travel buttons. */
+(function(){
+var guide=document.createElement('div');guide.id='etr-rpg-guide';guide.textContent='⬆';document.body.appendChild(guide);
+var fx=document.getElementById('etr-rpg-fx');
+var DOORS=[[.50,.34,'🌲 دروازه شمالی'],[.18,.40,'🛏 مسافرخانه'],[.82,.40,'⚒ آهنگری'],[.15,.62,'⚗ کیمیاگری'],[.85,.68,'🏰 انجمن'],[.50,.72,'✚ درمانگاه'],[.32,.66,'✦ افسونگر'],[.68,.66,'🔥 معبد آتش'],[.22,.80,'🐴 اصطبل'],[.78,.80,'🛒 بازار']];
+var SPOTS=[['fish','fish',.50,.66,2,'🎣 رود ورداش · +۲ ماهی · +۱۵ تجربه'],['shrine','xp',.68,.58,40,'🔥 برکت معبد آتش · +۴۰ تجربه'],['sign','xp',.50,.44,20,'🪧 تابلوی دروازه شمالی · جنگل سوخته سطح ۱ تا ۱۰']];
+function prog(){try{return JSON.parse(localStorage.getItem('etranom_v2352_progress')||'{}');}catch(e){return{};}}
+function save(p){try{localStorage.setItem('etranom_v2352_progress',JSON.stringify(p));}catch(e){}}
+function toast(t){var el=document.getElementById('etr-walk-toast');if(el){el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none';},3400);}}
+function clean(){
+ var inWorld=!!document.querySelector('.explore-viewport');
+ guide.style.display=inWorld?'block':'none';
+ if(!inWorld)return;
+ var keep=['etr-move-hud','etr-move-bag','etr-move-sheet','etr-move-hint','etr-joy-bar','etr-walk-toast','etr-rpg-canvas','etr-rpg-vitals','etr-rpg-minimap','etr-rpg-banner','etr-rpg-fx','etr-rpg-objective','etr-rpg-guide'];
+ Array.prototype.forEach.call(document.querySelectorAll('body > *'),function(el){
+  if(keep.indexOf(el.id)>=0||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+  if(el.querySelector&&el.querySelector('.explore-viewport'))return;
+  if(el.querySelector&&el.querySelector('[data-act]'))return;
+  if(window.getComputedStyle(el).position==='fixed')el.style.setProperty('display','none','important');
+ });
+ var p=window.__etrPos;if(!p)return;
+ var pr=prog(),target=!p.inside?((pr.wins||0)>=3?[.50,.34]:[.85,.68]):p.inside==='region'?[.92,.50]:[.50,.92];
+ var dx=target[0]-p.x,dy=target[1]-p.y;
+ guide.style.transform='translateX(-50%) rotate('+Math.round(Math.atan2(dx,-dy)*180/Math.PI)+'deg)';
+ guide.style.opacity=(Math.abs(dx)<.06&&Math.abs(dy)<.06)?.25:.95;
+ /* walk-over life spots, once per day each */
+ var today=new Date().toDateString(),changed=false;pr.walkSpots=pr.walkSpots||{};
+ SPOTS.forEach(function(s){
+  var inArea=s[0]==='fish'?p.inside==='region':!p.inside;
+  if(inArea&&Math.abs(p.x-s[2])<.055&&Math.abs(p.y-s[3])<.055&&pr.walkSpots[s[0]]!==today){
+   pr.walkSpots[s[0]]=today;
+   if(s[1]==='fish'){pr.fish=(pr.fish||0)+2;pr.xp=(pr.xp||0)+15;}
+   else pr.xp=(pr.xp||0)+s[4];
+   changed=true;toast(s[5]);
+  }});
+ if(changed)save(pr);
+}
+setInterval(clean,300);clean();
+function draw(t){
+ requestAnimationFrame(draw);
+ var v=document.querySelector('.explore-viewport'),p=window.__etrPos;
+ if(!v||!p||!fx)return;
+ var r=v.getBoundingClientRect(),g=fx.getContext('2d');
+ var cx=r.width/2,cy=r.height*.56;
+ function sx(x){return cx+(x-p.x)*r.width*1.18;}
+ function sy(y){return cy+(y-p.y)*r.height*1.18;}
+ g.save();
+ if(!p.inside){
+  /* glowing walk-in door rings + labels, depth cue */
+  DOORS.forEach(function(d,i){
+   var x=sx(d[0]),y=sy(d[1]);if(x<-90||x>r.width+90||y<-70||y>r.height+70)return;
+   var pulse=1+Math.sin(t/420+i)*.12;
+   g.strokeStyle='rgba(212,175,55,.9)';g.lineWidth=3;
+   g.beginPath();g.ellipse(x,y,44*pulse,15*pulse,0,0,7);g.stroke();
+   g.strokeStyle='rgba(139,92,246,.55)';g.lineWidth=7;
+   g.beginPath();g.ellipse(x,y,54*pulse,19*pulse,0,0,7);g.stroke();
+   g.font='bold 12px Tahoma';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=6;g.fillStyle='#ffe9a8';
+   g.fillText(d[2],x,y+34);g.shadowBlur=0;
+  });
+  /* wandering townsfolk dots with tiny shadows around plaza */
+  for(var i=0;i<8;i++){
+   var wx2=sx(.5+Math.sin(t/2600+i*1.9)*.20),wy2=sy(.60+Math.cos(t/3100+i*2.4)*.11);
+   g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(wx2,wy2+12,13,4,0,0,7);g.fill();
+   g.fillStyle=['#8b5cf6','#dc2645','#d4af37','#3b82f6'][i%4];
+   g.beginPath();g.arc(wx2,wy2-8,9,0,7);g.fill();
+   g.fillRect(wx2-7,wy2,14,15);
+  }
+ }else if(p.inside==='region'){
+  /* river band, ruins pillars, east zone arches */
+  var ry=sy(.66);g.fillStyle='rgba(59,130,246,.34)';g.fillRect(0,ry-16,r.width,32);
+  g.strokeStyle='rgba(190,225,255,.75)';g.lineWidth=2;g.beginPath();
+  for(var x2=0;x2<=r.width;x2+=24)g.lineTo(x2,ry+Math.sin(t/500+x2/38)*5);
+  g.stroke();
+  g.font='bold 12px Tahoma';g.textAlign='center';g.fillStyle='#cfe6ff';g.fillText('🎣 رود ورداش',sx(.50),ry-24);
+  [.20,.38,.56,.74,.90].forEach(function(ax,i){
+   var x=sx(ax),y=sy(.50);if(x<-80||x>r.width+80)return;
+   g.fillStyle='rgba(38,30,54,.88)';g.fillRect(x-46,y-96,14,96);g.fillRect(x+32,y-96,14,96);g.fillRect(x-52,y-112,104,18);
+   g.strokeStyle='rgba(212,175,55,.8)';g.lineWidth=2;g.strokeRect(x-52,y-112,104,18);
+   g.fillStyle='#ffe9a8';g.font='bold 11px Tahoma';g.fillText('محدوده '+(i+2),x,y-118);
+  });
+  [[.88,.34],[.93,.62],[.84,.78]].forEach(function(q){
+   var x=sx(q[0]),y=sy(q[1]);g.fillStyle='#4b4266';g.fillRect(x-10,y-74,20,74);
+   g.fillStyle='#6d5f92';g.fillRect(x-16,y-86,32,14);
+  });
+ }else{
+  /* furnished interior: counter, tables, exit rug, service glow */
+  var labels={smith:'⚒ سندان و کوره برام',inn:'🛏 تخت‌ها و میزهای الا',alchemy:'⚗ دیگ معجون لیورا',guild:'🛡 میز ماموریت تورن',clinic:'✚ تخت درمان نارا',enchanter:'✦ میز افسون آمون',shrine:'🔥 آتش مقدس سنا',stable:'🐴 آخور مرکب میرا',guard:'⚔ میز نگهبان آردن',market:'🛒 غرفه بازار رن',grainfield:'🌾 آسیاب و نانوایی',rootwood:'🪵 چوب‌بری و شکار',ironhollow:'⛏ معدن و ذوب‌خانه'};
+  g.fillStyle='rgba(74,48,73,.88)';g.fillRect(r.width*.58,r.height*.48,r.width*.30,26);
+  g.fillStyle='#7c3aed';g.fillRect(r.width*.58,r.height*.48-12,r.width*.30,12);
+  [[.24,.58],[.38,.70],[.24,.78]].forEach(function(q){
+   var x=r.width*q[0],y=r.height*q[1];
+   g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+16,42,12,0,0,7);g.fill();
+   g.fillStyle='#5b4030';g.beginPath();g.ellipse(x,y,44,20,0,0,7);g.fill();
+   g.fillStyle='#ffd98a';g.beginPath();g.arc(x,y-12,6+Math.sin(t/380)*1.5,0,7);g.fill();
+  });
+  g.fillStyle='rgba(220,38,69,.72)';g.beginPath();g.ellipse(cx,r.height*.90,86,22,0,0,7);g.fill();
+  g.font='bold 13px Tahoma';g.textAlign='center';g.fillStyle='#ffe9a8';g.shadowColor='#000';g.shadowBlur=6;
+  g.fillText(labels[p.inside]||'داخل ساختمان',r.width*.73,r.height*.44);
+  g.fillText('🚪 جنوب: خروج',cx,r.height*.90+5);g.shadowBlur=0;
+ }
+ g.restore();
+}
+requestAnimationFrame(draw);
+window.__etrRpgV4201={doors:DOORS.length,spots:SPOTS.length};
+})();
+</script>
