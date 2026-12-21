@@ -859,3 +859,45 @@ body:has(#etr-game-menu-sheet[style*="block"]) #etr-joy-bar,body:has(#etr-move-s
  #etr-rpg-minimap{top:calc(112px + env(safe-area-inset-top,0px))!important}
  #etr-rpg-wallet{top:calc(180px + env(safe-area-inset-top,0px))!important}
  #etr-move-interact{min-height:48px!important}}
+
+/* Eron video-simple: exactly the reference pattern, nothing extra.
+   City from above, vitals top-left, gear/bag/menu top-right, joystick
+   bottom-left, ONE golden pill bottom-centre, clear centre.
+   Removed from view: FX label layer, minimap, compass, target card,
+   wallet, status chips, objective pill, guide arrow, banner, xp bar,
+   hint bar. Panels (bag/menu/service) still open above everything. */
+#etr-rpg-fx,#etr-rpg-minimap,#etr-rpg-compass,#etr-rpg-target,
+#etr-rpg-wallet,#etr-rpg-status,#etr-rpg-objective,#etr-rpg-guide,
+#etr-rpg-banner,#etr-xp-bar,#etr-move-hint,.etr-video-plate{
+ display:none!important}
+body.etr-in-world #etr-rpg-vitals{display:block!important;
+ left:calc(10px + env(safe-area-inset-left,0px))!important;
+ top:calc(10px + env(safe-area-inset-top,0px))!important;
+ width:150px!important;min-width:0!important;padding:7px 10px!important;
+ border-radius:14px!important;font-size:11px!important;z-index:3010!important}
+body.etr-in-world #etr-video-gear{display:flex!important;
+ right:calc(10px + env(safe-area-inset-right,0px))!important;
+ top:calc(10px + env(safe-area-inset-top,0px))!important;
+ width:46px!important;height:46px!important;font-size:22px!important;z-index:3010!important}
+body.etr-in-world #etr-move-bag,body.etr-in-world #etr-game-menu-btn{
+ top:calc(64px + env(safe-area-inset-top,0px))!important;
+ width:46px!important;min-width:46px!important;height:46px!important;
+ min-height:46px!important;padding:0!important;border-radius:50%!important;
+ font-size:19px!important;overflow:hidden!important;white-space:nowrap!important}
+body.etr-in-world #etr-move-bag{right:calc(10px + env(safe-area-inset-right,0px))!important}
+body.etr-in-world #etr-game-menu-btn{right:calc(64px + env(safe-area-inset-right,0px))!important}
+body.etr-in-world #etr-move-hud{left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;align-items:center!important;
+ bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+body.etr-in-world #etr-move-interact{min-width:min(58vw,300px)!important;
+ min-height:54px!important;border-radius:999px!important;font-size:16px!important}
+body.etr-in-world #etr-joy{width:92px!important;height:92px!important;opacity:.92}
+@media (orientation:landscape) and (max-height:500px){
+ body.etr-in-world #etr-rpg-vitals{width:132px!important;font-size:10px!important}
+ body.etr-in-world #etr-video-gear{width:40px!important;height:40px!important}
+ body.etr-in-world #etr-move-bag,body.etr-in-world #etr-game-menu-btn{
+  top:calc(56px + env(safe-area-inset-top,0px))!important;
+  width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
+ body.etr-in-world #etr-game-menu-btn{right:calc(56px + env(safe-area-inset-right,0px))!important}
+ body.etr-in-world #etr-move-interact{min-height:46px!important;font-size:14px!important}
+ body.etr-in-world #etr-joy{width:76px!important;height:76px!important}}

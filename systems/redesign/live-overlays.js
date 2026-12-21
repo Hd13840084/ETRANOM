@@ -7616,7 +7616,7 @@ function person(im,x,y,h,name,col,bob,flip){shadow(x,y,h*.30);
   ctx.beginPath();ctx.moveTo(7*u,-38*u);ctx.lineTo(10*u,-2*u);ctx.stroke();
   ctx.restore();
  }
- label(name,x,y+52,col||'#fff',Math.max(46,h*.13));}
+ label(name,x,y+40,col||'#fff',Math.max(34,h*.11));}
 function monster(im,x,y,h,name,t,flip,kind){
  /* Volumetric Region 1 monsters at real scale vs the avatar: quadruped
     ash wolf, looming undead/wizard photo bodies, giant boss with aura.
@@ -7669,7 +7669,7 @@ function atlasCell(im,idx,x,y,w,h,flip){if(!ok(im)||!inView(x,y))return;var cw=i
  shadow(x,y,w*.34);ctx.save();ctx.translate(x,y);ctx.scale(flip?-1:1,1);
  ctx.drawImage(im,(idx%4)*cw,Math.floor(idx/4)*ch,cw,ch,-w/2,-h,w,h);ctx.restore();}
 function atlasPerson(idx,x,y,h,name,col,flip){if(!ok(A.charAtlas)){person(npcDefs[0][4],x,y,h,name,col,0,flip);return;}
- atlasCell(A.charAtlas,idx,x,y,h*.82,h,flip);label(name,x,y+52,col||'#fff',Math.max(42,h*.12));}
+ atlasCell(A.charAtlas,idx,x,y,h*.82,h,flip);label(name,x,y+40,col||'#fff',Math.max(34,h*.11));}
 function designedScatter(ents,seed,terrainIdx,propIdx,count){
  for(var i=0;i<count;i++){var x=260+hash(seed+i*3)*(WW-520),y=300+hash(seed+i*3+1)*(WH-600);
   if(Math.abs(y-WH*.55)<210||Math.abs(x-WW/2)<230)continue; /* roads stay walkable */
@@ -7982,8 +7982,8 @@ function drawSettlement(name,t,playerEnt){
   if(!n[4])n.push(img('./assets/redesign/sprites/'+n[1]+'.webp'));
   var ph=(t/2600+i*.41)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*420,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*46;
-  ent(ny,function(){atlasPerson(i%10,nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,450,n[0],'#fff',ph>=1);});});
- designedScatter(ents,name==='grainfield'?5100:name==='rootwood'?6100:7100,[14,15],[12,11],14); /* plate buildings only, no duplicate landmarks */
+  ent(ny,function(){atlasPerson(i%10,nx,ny-Math.abs(Math.sin(t/170+i))*13*walk,300,n[0],'#fff',ph>=1);});});
+ /* video-simple settlement: plate + NPCs only */
  ent(wy(.92),function(){var x=wx(.50),y=wy(.92),r=140+Math.sin(t/380)*18;
   ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;
   ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
@@ -8108,20 +8108,20 @@ function drawCity(t,playerEnt){
     Y-sorted over the plate so each thing is a real sprite with depth. */
  /* Video-clean city: designed plate already contains fountain+buildings;
     no duplicate atlas buildings/scatter over it. Only lamps + pebbles. */
- [[15,.34,.55],[15,.66,.55],[15,.42,.72],[15,.58,.72]].forEach(function(b){
-  ent(wy(b[2]),function(){atlasCell(A.envAtlas,b[0],wx(b[1]),wy(b[2]),240,480,false);});});
+ /* video-simple: plate already has lamps/props; nothing drawn over it */
  /* plate already carries pebbles/grass/props: no scatter over it */
  /* NPCs patrol a short beat around their post: walk, pause, turn back. */
  npcDefs.forEach(function(n,i){var ph=(t/2600+i*.37)%2,leg=ph<1?ph:2-ph,walk=Math.sin(ph*Math.PI);
   var nx=wx(n[2])+(leg-.5)*320,ny=wy(n[3])+Math.sin(leg*Math.PI*2+i)*44;
   var bob=Math.abs(Math.sin(t/170+i))*14*walk;
-  ent(ny,function(){atlasPerson(i,nx,ny-bob,430,n[0],'#fff',ph>=1);});});
+  ent(ny,function(){atlasPerson(i,nx,ny-bob,300,n[0],'#fff',ph>=1);});});
  /* glowing door rings: entrances readable on mobile, walk in (no buttons) */
  [[.50,.34,'⬆ دروازه شمالی'],[.17,.59,'🚪 مسافرخانه'],[.32,.70,'🚪 آهنگری'],[.71,.46,'🚪 کیمیاگری'],[.85,.52,'🚪 انجمن'],[.73,.66,'🚪 درمانگاه'],[.38,.37,'🚪 افسونگر'],[.24,.45,'🚪 معبد آتش'],[.12,.75,'🚪 اصطبل'],[.57,.78,'🚪 بازار'],[.33,.85,'🚪 تالار نبرد'],[.44,.33,'🚪 نگهبانی'],[.80,.86,'⬇ آبادی‌ها']].forEach(function(d){
-  ent(wy(d[1])+190,function(){var x=wx(d[0]),y=wy(d[1])+150,r=58+Math.sin(t/380)*8;
-   ctx.strokeStyle='rgba(212,175,55,.9)';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
-   ctx.strokeStyle='rgba(139,92,246,.75)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+44,(r+44)*.34,0,0,7);ctx.stroke();
-   label(d[2],x,y+82,'#ffe9a8',42);});});
+  ent(wy(d[1])+190,function(){var _pp=window.__etrPos||{x:.5,y:.58};
+   if(Math.hypot(_pp.x-d[0],_pp.y-d[1])>.17)return; /* video-simple: sign only near its building */
+   var x=wx(d[0]),y=wy(d[1])+150,r=58+Math.sin(t/380)*8;
+   ctx.strokeStyle='rgba(212,175,55,.95)';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
+   label(d[2],x,y+92,'#ffe9a8',52);});});
  /* District gateway arches at the road crossings between the five
     partitioned sections: real generated gate art at real scale vs the
     avatar (~3.2x avatar height), Y-sorted so the player walks behind
@@ -8205,21 +8205,21 @@ function drawRegion(t,playerEnt){
  var _sprites=['assassin_2','summoner_3','shaman_4','warrior_3','ranger_3','monk_4'];
  _rm.zones.forEach(function(zn,zi){
   var mx=wx(.08+zi*.155+Math.sin(t/1100+zi*2)*.012),my=wy(zi%2?.66:.46);
-  var kind=zi%3===0?'wolf':(zi%3===1?'undead':'wizard'),mh=zi===4?430:340;
+  var kind=zi%3===0?'wolf':(zi%3===1?'undead':'wizard'),mh=zi===4?330:260;
   var mn=(zi===4?'⭐ مینی‌باس ':'هیولای ')+zn;
   ent(my,function(){atlasPerson(10+(zi%5),mx,my-Math.abs(Math.sin(t/220+zi*2))*15,mh+180,mn,'#ffb3b3',Math.cos(t/1100+zi*2)<0);
   ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(mx-130,my-mh-130,260,24);ctx.fillStyle='#dc2645';ctx.fillRect(mx-126,my-mh-126,252,16);});});
- ent(wy(.60),function(){atlasPerson(3,wx(.10),wy(.60),450,_rm.guide,'#9fe8ff',false);});
+ ent(wy(.60),function(){atlasPerson(3,wx(.10),wy(.60),300,_rm.guide,'#9fe8ff',false);});
  [[.88,_cr<10?'⬆ دروازه منطقه '+(_cr+1):'👑 پایان جهان'],[.12,_cr>1?'⬇ دروازه منطقه '+(_cr-1):'⬇ شهر خاکستر']].forEach(function(g){
   ent(wy(.55)+190,function(){var x=wx(g[0]),y=wy(.55)+150,r=96+Math.sin(t/380)*13;
    ctx.strokeStyle='rgba(212,175,55,.95)';ctx.lineWidth=15;ctx.beginPath();ctx.ellipse(x,y,r,r*.34,0,0,7);ctx.stroke();
    ctx.strokeStyle='rgba(139,92,246,.8)';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(x,y,r+48,(r+48)*.34,0,0,7);ctx.stroke();
    label(g[1],x,y+104,'#ffe9a8',50);});});
 
- designedScatter(ents,8100+_cr*100,[15,12],[11,12,13,10],24);
+ /* video-simple region: plate + monsters + gates only, no scatter clutter */
  ent(wy(.42),function(){atlasCell(A.landmarkAtlas,4,wx(.16),wy(.42),1050,1050,false);});
  ent(wy(.40),function(){atlasCell(A.landmarkAtlas,3,wx(.50),wy(.40),950,1250,false);});
- ent(wy(.56),function(){atlasPerson(15,wx(.84),wy(.56),700,'👑 باس '+_rm.fa,'#ffb3b3',false);});
+ ent(wy(.56),function(){atlasPerson(15,wx(.84),wy(.56),520,'👑 باس '+_rm.fa,'#ffb3b3',false);});
  /* Volumetric zone life at real scale: burnt trees, thorn thickets, ash
     rocks, Vardash river with animated current, ruin columns. Y-sorted
     with monsters/avatar; view-culled so mobile stays light. */
@@ -8370,6 +8370,19 @@ function drawRegion(t,playerEnt){
  label('منطقه '+_cr+' · '+_rm.fa+' · سطح '+((_cr-1)*10+1)+' تا '+(_cr*10)+' · شرق منطقه بعد، جنوب شهر',WW/2,210,'#ffe9a8',54);
 }
 function drawInside(inside,t,playerEnt){
+ /* video-simple interior: one furnished room image, NPC at counter,
+    player walks in; wooden sign + section labels + golden counter pill
+    + service panel are the DOM layer. No zone rugs/labels/furniture
+    drawn over the room art. */
+ var _im=A['in_'+inside]||A[inside]||A.ground;
+ ctx.fillStyle='#241a30';ctx.fillRect(0,0,WW,WH);
+ if(ok(_im)){try{ctx.filter='brightness(1.18) saturate(1.10)';}catch(e){}
+  ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high';}catch(e){}
+  ctx.drawImage(_im,0,0,WW,WH);try{ctx.filter='none';}catch(e){}}
+ var _wi={smith:0,inn:1,alchemy:2,guild:3,clinic:4,enchanter:5,shrine:6,stable:7,guard:8,market:9}[inside];
+ var _ents=[];if(playerEnt)_ents.push(playerEnt);
+ if(_wi!=null)_ents.push({y:WH*.66,fn:function(){person(npcDefs[_wi][4],WW*.70,WH*.66+Math.sin(t/500)*11,320,npcDefs[_wi][0],'#ffe9a8',0);}});
+ sortDraw(_ents);return;
  /* Partitioned isometric interior at real scale: four named zones
     (service counter, work area, rest corner, storage) on a 2:1 diamond
     floor, tall back/side walls carrying the generated room art, and
@@ -8511,7 +8524,7 @@ function draw(t){
     (one district at a time, buildings at real size vs the avatar);
     landscape ~2400 across. The minimap shows the whole partitioned world. */
  var inRoom=p.inside&&p.inside!=='region'&&p.inside!=='grainfield'&&p.inside!=='rootwood'&&p.inside!=='ironhollow';
- var scale=r.width<r.height?r.width/(inRoom?1450:1900):r.width/2900; /* true isometric main-map camera: whole districts visible, avatar/NPC at RPG scale */
+ var scale=r.width<r.height?r.width/(inRoom?2200:2750):r.width/3900; /* video-simple: see the city, small readable player */ /* true isometric main-map camera: whole districts visible, avatar/NPC at RPG scale */
  var vw=r.width/scale,vh=r.height/scale;
  var tx2=wx(p.x),ty2=wy(p.y);
  if(Math.hypot(tx2-cam.x,ty2-cam.y)>vw*.55){cam.x=tx2;cam.y=ty2;}else{cam.x+=(tx2-cam.x)*.14;cam.y+=(ty2-cam.y)*.14;}
@@ -8550,7 +8563,7 @@ function draw(t){
  window.__etrWalkPhase=draw._walk;
  if(speed>.04){ctx.fillStyle='rgba(220,200,170,.45)';
   for(var fd=0;fd<6;fd++){var fp=(draw._walk+fd)%6.28;ctx.globalAlpha=.18+.4*Math.abs(Math.sin(fp));ctx.beginPath();ctx.ellipse(ax-64+fd*26,ay+14+Math.sin(fp*2)*6,13,5,0,0,7);ctx.fill();}ctx.globalAlpha=1;}
- var ah=inRoom?520:560; /* full-body avatar readable at city camera distance */ /* full-body avatar, never shadow-only */
+ var ah=inRoom?340:360; /* full-body avatar readable at city camera distance */ /* full-body avatar, never shadow-only */
  var _spec=(prog().spec||prog().specialization||'gunner_2');
  if(A._specId!==_spec){A._specId=_spec;A.avatar=img('./assets/redesign/sprites/'+_spec+'.webp','high');}
  if(speed>.04&&ok(A.walkSheet)){ /* designed 8-frame walk cycle */
