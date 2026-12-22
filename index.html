@@ -129,7 +129,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-regions-zone-patrol-v18'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-settlement-npc-services-v19'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -1905,6 +1905,16 @@ function show(body,title,icon,sub){const p=document.getElementById('panel');
  p.innerHTML='<div class="phead"><div class="ic">'+(icon||'✦')+'</div><div><h2>'+(title||'ETRANOM')+'</h2>'+(sub?'<small>'+sub+'</small>':'')+'</div><button class="px" onclick="hide()">✕</button></div>'+body;
  p.style.display='block';p.scrollTop=0;document.getElementById('veil').style.display='block'}
 function hide(){document.getElementById('panel').style.display='none';document.getElementById('veil').style.display='none'}
+const NPC_SVC={ // settlement NPC own services beside them (Avalim pattern), never generic
+ 'امید آسیابان':{desc:'آسیاب گرین‌فیلد؛ آرد و نان سفره آبادی از اینجاست.',svc:[['غذای گرم آسیاب (+۳۰ جان)',8],['معجون جان',26],['استراحت کنار آسیاب',8]]},
+ 'طلا نانوا':{desc:'تنور طلا همیشه گرم است؛ نان تازه برای راه.',svc:[['غذای گرم نان تازه (+۳۰ جان)',6],['معجون جان',24]]},
+ 'پیرمرد آبادی':{desc:'بزرگ گرین‌فیلد؛ قصه و دعای خیر برای قهرمان.',svc:[['برکت آتش پیرمرد (۵ نبرد)',25],['درمان و دعا',8]]},
+ 'سورین شکارچی':{desc:'شکارچی روت‌وود؛ پوست و رد گرگ را می‌شناسد.',svc:[['ساخت زره پوست (۳ پوست خاکستر)',0],['معجون جان',27],['ارتقای سلاح شکار (+۴ حمله)',75]]},
+ 'داران چوب‌بر':{desc:'بلوط سیاه روت‌وود؛ چوب کمان و در خانه.',svc:[['ارتقای سلاح چوبی (+۴ حمله)',65],['استراحت کلبه چوب‌بر',8]]},
+ 'نیما نجار':{desc:'نجار روت‌وود؛ سپر و درِ محکم می‌سازد.',svc:[['زره چوبی نیما (+۲ دفاع)',55],['معجون جان',26]]},
+ 'کاوه معدنچی':{desc:'معدن آیرون‌هالو؛ آهن و سنگ مذاب تازه.',svc:[['ساخت شمشیر مذاب (۲ سنگ مذاب)',0],['معجون جان',27]]},
+ 'روها آهنگر':{desc:'کوره روها؛ شمشیر شهر از آهن اینجاست.',svc:[['ارتقای سلاح آهنگری روها (+۴ حمله)',70],['زره آهن آیرون‌هالو (+۲ دفاع)',60],['تعمیر تجهیزات',15]]},
+ 'بوران نگهبان معدن':{desc:'نگهبان معدن؛ گشت شبانه و امنیت راه.',svc:[['جایزه گشت معدن',0],['معجون جان',25],['درمان نگهبانی معدن',10]]}};
 function npcPanel(n){
  const home=NPC_HOME[n],q=NPC_QUESTS[n],st=qState(n),spr=['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1'];
  const npcObj=[...npcs,...snpcs,...rnpcs,...inpcs].find(e=>e.n===n),idx=npcObj?npcObj.i:0;
@@ -1916,7 +1926,7 @@ function npcPanel(n){
  else quest='<div class="card"><b>؟ مأموریت در حال انجام: '+q.title+'</b><br>'+q.desc+
   '<div class="mbar mxp" style="width:100%"><i style="width:'+(qHave(n)/qNeed(n)*100)+'%"></i></div>'+
   'پیشرفت: <b>'+fa(qHave(n))+' از '+fa(qNeed(n))+'</b> · بعد از انجام پیش '+n+' برگرد</div>';
- const b=BUILDINGS[home[0]]||{desc:'اهالی '+home[0]+'؛ مأموریت و گفت‌وگو همین‌جا کنار خود اوست.',svc:[['معجون جان',30],['استراحت و درمان',10]]};
+ const b=NPC_SVC[n]||BUILDINGS[home[0]]||{desc:'اهالی '+home[0]+'؛ مأموریت و گفت‌وگو همین‌جا کنار خود اوست.',svc:[['معجون جان',30],['استراحت و درمان',10]]};
  show('<div class="dlg"><img src="assets/redesign/anime/npc-'+['guild','alchemy','blacksmith','priestess','stable','inn','healer','enchanter','merchant','guard'][idx]+'.webp"><div class="card" style="flex:1;margin:0">'+
  '<b>'+n+' · '+home[1]+'</b><br><small style="color:#cbb8ff">📍 '+home[0]+' · همین ساختمان محل کار اوست</small><br>«'+(TALK[n]||'به شهر خاکستر خوش آمدی، قهرمان.')+'»</div></div>'+
  quest+
