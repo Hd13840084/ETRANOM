@@ -288,7 +288,7 @@ const hash2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.f
 
 let parts=[],embers=Array.from({length:28},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
-function viewW(){return W<H?760:1150} // RPG camera: hero, doors and several buildings readable at once
+function viewW(){return W<H?640:980} // RPG camera: hero, doors and several buildings readable at once
 function scale(){return W/viewW()}
 function blocked(nx,ny){
  if(scene==='city'){
