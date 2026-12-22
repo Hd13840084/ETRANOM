@@ -59,7 +59,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-hero-alive-v133'; /* v133 live-check fix: hero alive readable walk legs arms, no smile on back of head, ground interact ring under feet, hero silhouette when occluded, menu icon not tofu. design shown first: ash-city-early-method-design-v132; early good method: one exact city plate, hero/NPC on top, few HUD, no code houses/labels/layers, old shapes replaced */
+const BUILD='2026-12-22-solid-ground-v134'; /* v134 live-check fix: wall/building collision on the real plate footprints, hero never walks on wall/gate crown/roofs, NPC keepers stand on ground in front yards not on roofs/canopy, door anchors on the real photo doors. v133 kept: hero alive readable walk legs arms, no smile on back of head, ground interact ring under feet, hero silhouette when occluded, menu icon not tofu, exit label beside door; design shown first: ash-city-early-method-design-v132; early good method: one exact city plate, hero/NPC on top, few HUD, no code houses/labels/layers, old shapes replaced */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* Design shown first: ash-city-early-method-design-v132 + ash-city-exact-map-living-design-v128. Early good method (1b50906): ONE exact painted city plate drawn in one drawImage, hero/NPC/cats on top, one golden pill, bag+menu only. No tiles, no code houses, no floating labels, no vignette/night tint over the photo. Hybrid 2.5D bands 1-23, Ash City only. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -74,17 +74,17 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v, dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
 const hash=(a,b)=>{let h=(a*374761393+b*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295};
 const WORLD={w:1760,h:2200,wall:90}; /* exact photo aspect 1408x1760 scaled 1.25, no stretch */
 const B=[
-{id:'guild', name:'انجمن ماجراجویان',npc:'تورن',icon:'⚔️',x:256,y:456,w:330,roof:'#2446a8',wall:'#e8dcc4',acc:'#d4af37',sec:['ثبت ماجراجو','تابلوی مأموریت','تالار افتخار'],svc:'guild',desc:'قلب شهر خاکستر؛ مأموریت و رتبه از اینجا شروع می‌شود.'},
-{id:'pvp',   name:'تالار نبرد',npc:'کای',icon:'🏟️',x:556,y:438,w:330,roof:'#8e2438',wall:'#e2d4c2',acc:'#ff7a9a',sec:['میدان نبرد','رده‌بندی','تمرین'],svc:'arena',desc:'با حریف تمرینی بجنگ و جایزه بگیر.'},
-{id:'stable',name:'اصطبل میرا',npc:'میرا',icon:'🐴',x:1106,y:456,w:330,roof:'#5a4632',wall:'#e8d8b8',acc:'#c9a86a',sec:['اسب‌ها','زینی و افسار','علوفه'],svc:'stable',desc:'اسب کرایه کن و تندتر در شهر بدو.'},
-{id:'smith', name:'آهنگری برام',npc:'برام',icon:'🔨',x:1519,y:488,w:330,roof:'#343a4a',wall:'#ddd0ba',acc:'#ff9a4a',sec:['سلاح‌ها','زره‌ها','کوره'],svc:'smith',desc:'سلاح را تیز و زره را محکم کن.'},
-{id:'inn',   name:'مسافرخانه الا',npc:'الا',icon:'🛏️',x:281,y:919,w:330,roof:'#2c447e',wall:'#f0e2c8',acc:'#ffd75e',sec:['غذا','اتاق خواب','چای‌خانه'],svc:'inn',desc:'بخواب، غذا بخور و جانت را کامل کن.'},
-{id:'alch',  name:'کیمیاگری لیورا',npc:'لیورا',icon:'🧪',x:594,y:850,w:330,roof:'#205e4a',wall:'#e4e0cc',acc:'#6affc9',sec:['معجون‌ها','گیاهان','پاتیل'],svc:'alch',desc:'معجون جان و مانا از لیورا بخر.'},
-{id:'clinic',name:'درمانگاه نارا',npc:'نارا',icon:'💚',x:1450,y:1213,w:330,roof:'#2c5aa8',wall:'#f2f2ee',acc:'#7affa8',sec:['درمان','داروها','بستر'],svc:'clinic',desc:'نارا جانت را کامل درمان می‌کند.'},
-{id:'ench',  name:'افسونگر آمون',npc:'آمون',icon:'🔮',x:1469,y:863,w:330,roof:'#6a2aa0',wall:'#e0d4ea',acc:'#c99aff',sec:['افسون سلاح','کریستال‌ها','طلسم‌ها'],svc:'ench',desc:'آمون سلاحت را افسون می‌کند.'},
-{id:'temple',name:'معبد آتش سنا',npc:'سنا',icon:'🔥',x:256,y:1556,w:330,roof:'#a82c1e',wall:'#ead8c0',acc:'#ffb04a',sec:['آتش مقدس','دعا','نذری'],svc:'temple',desc:'برکت آتش سنا قدرتت را زیاد می‌کند.'},
-{id:'guard', name:'نگهبانی آردن',npc:'آردن',icon:'🛡️',x:631,y:1669,w:330,roof:'#46536e',wall:'#d8dce2',acc:'#9ac9ff',sec:['گشت شهر','گزارش','زره نگهبان'],svc:'guard',desc:'آردن نگهبان شهر است؛ گشت روزانه با اوست.'},
-{id:'market',name:'بازار رن',npc:'رن',icon:'🛒',x:1231,y:1606,w:330,roof:'#b9822e',wall:'#eee0c0',acc:'#ffe27a',sec:['کالاها','مواد','معامله'],svc:'market',desc:'رن موادت را می‌خرد و معجون می‌فروشد.'}];
+{id:'guild', name:'انجمن ماجراجویان',npc:'تورن',icon:'⚔️',x:255,y:533,w:330,fp:[175,410,350],roof:'#2446a8',wall:'#e8dcc4',acc:'#d4af37',sec:['ثبت ماجراجو','تابلوی مأموریت','تالار افتخار'],svc:'guild',desc:'قلب شهر خاکستر؛ مأموریت و رتبه از اینجا شروع می‌شود.'},
+{id:'pvp',   name:'تالار نبرد',npc:'کای',icon:'🏟️',x:546,y:555,w:330,fp:[465,725,360],roof:'#8e2438',wall:'#e2d4c2',acc:'#ff7a9a',sec:['میدان نبرد','رده‌بندی','تمرین'],svc:'arena',desc:'با حریف تمرینی بجنگ و جایزه بگیر.'},
+{id:'stable',name:'اصطبل میرا',npc:'میرا',icon:'🐴',x:1130,y:555,w:330,fp:[1000,1290,360],roof:'#5a4632',wall:'#e8d8b8',acc:'#c9a86a',sec:['اسب‌ها','زینی و افسار','علوفه'],svc:'stable',desc:'اسب کرایه کن و تندتر در شهر بدو.'},
+{id:'smith', name:'آهنگری برام',npc:'برام',icon:'🔨',x:1434,y:632,w:330,fp:[1310,1620,420],roof:'#343a4a',wall:'#ddd0ba',acc:'#ff9a4a',sec:['سلاح‌ها','زره‌ها','کوره'],svc:'smith',desc:'سلاح را تیز و زره را محکم کن.'},
+{id:'inn',   name:'مسافرخانه الا',npc:'الا',icon:'🛏️',x:255,y:973,w:330,fp:[175,410,760],roof:'#2c447e',wall:'#f0e2c8',acc:'#ffd75e',sec:['غذا','اتاق خواب','چای‌خانه'],svc:'inn',desc:'بخواب، غذا بخور و جانت را کامل کن.'},
+{id:'alch',  name:'کیمیاگری لیورا',npc:'لیورا',icon:'🧪',x:555,y:951,w:330,fp:[480,750,700],roof:'#205e4a',wall:'#e4e0cc',acc:'#6affc9',sec:['معجون‌ها','گیاهان','پاتیل'],svc:'alch',desc:'معجون جان و مانا از لیورا بخر.'},
+{id:'clinic',name:'درمانگاه نارا',npc:'نارا',icon:'💚',x:1395,y:1281,w:330,fp:[1325,1620,1045],roof:'#2c5aa8',wall:'#f2f2ee',acc:'#7affa8',sec:['درمان','داروها','بستر'],svc:'clinic',desc:'نارا جانت را کامل درمان می‌کند.'},
+{id:'ench',  name:'افسونگر آمون',npc:'آمون',icon:'🔮',x:1385,y:985,w:330,fp:[1300,1620,700],roof:'#6a2aa0',wall:'#e0d4ea',acc:'#c99aff',sec:['افسون سلاح','کریستال‌ها','طلسم‌ها'],svc:'ench',desc:'آمون سلاحت را افسون می‌کند.'},
+{id:'temple',name:'معبد آتش سنا',npc:'سنا',icon:'🔥',x:255,y:1655,w:330,fp:[110,505,1400],roof:'#a82c1e',wall:'#ead8c0',acc:'#ffb04a',sec:['آتش مقدس','دعا','نذری'],svc:'temple',desc:'برکت آتش سنا قدرتت را زیاد می‌کند.'},
+{id:'guard', name:'نگهبانی آردن',npc:'آردن',icon:'🛡️',x:585,y:1787,w:330,fp:[480,790,1500],roof:'#46536e',wall:'#d8dce2',acc:'#9ac9ff',sec:['گشت شهر','گزارش','زره نگهبان'],svc:'guard',desc:'آردن نگهبان شهر است؛ گشت روزانه با اوست.'},
+{id:'market',name:'بازار رن',npc:'رن',icon:'🛒',x:1130,y:1754,w:330,fp:[1035,1405,1420],roof:'#b9822e',wall:'#eee0c0',acc:'#ffe27a',sec:['کالاها','مواد','معامله'],svc:'market',desc:'رن موادت را می‌خرد و معجون می‌فروشد.'}];
 const FOUNTAIN={x:881,y:1100,r:150};
 const GATES=[ /* exact design: 1 exit gate + 3 settlement gates, side gates cut sideways into side walls */
  {id:'north',x:881,y:356,label:'🌌 دروازه شمالی — خروج از شهر',desc:'دروازه بزرگ خروج از شهر خاکستر؛ بیرون شهر در مرحله بعدی از صفر ساخته می‌شود.'},
@@ -111,7 +111,7 @@ addEventListener('pagehide',()=>{try{localStorage.setItem('etranom-ashcity-v118'
 const hero={x:881,y:1420,dir:1,face:'s',phase:0,moving:false,speed:340}; /* early method spawn south of fountain */
 let scene='city',curB=null,near=null,panelOpen=false,battle=null,doorAnim=null,heroAlpha=1;
 for(const b of B)b.door=0; /* epic houses: every door opens/closes and is the real entrance */
-const npcs=B.map((b,i)=>{const sd=b.x<881?1:-1;return{b,x:b.x+sd*165,y:b.y+28,home:b.x+sd*165,t:i*1.7,dir:sd}}); /* band12 keeper beside own photo door, never on door step */
+const npcs=B.map((b,i)=>{const sd=b.x<881?1:-1;const gx=clamp(b.x+sd*150,215,1545),gy=Math.min(b.y+58,1808);return{b,x:gx,y:gy,home:gx,t:i*1.7,dir:sd}}); /* v134 band12 keeper on ground in front yard beside own photo door, never on roof/canopy/door step */
 let AC=null;function beep(f){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
  const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||660;o.type='sine';
  g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.15);
@@ -225,8 +225,8 @@ function solidAt(px,py){const r=15;
   if(py>700&&Math.abs(px-600)>55)return true;
   if(px>330&&px<870&&py>330&&py<455)return true;
   return false}
- if(px<118+r||px>1642-r||py<252+r||py>1892-r)return true; /* photo wall impassable, gates are interaction points */
- for(const b of B){if(px>b.x-150+r&&px<b.x+150-r&&py>b.y-198&&py<b.y-4)return true} /* band19 photo house body solid, door step south open */
+ if(px<178+r||px>1582-r||py<348+r||py>1832-r)return true; /* v134 inner wall faces solid: no walking on wall/gate crown/towers, gates interact from inside */
+ for(const b of B){const f=b.fp;if(px>f[0]-r&&px<f[1]+r&&py>f[2]&&py<b.y+2)return true} /* v134 band19 photo house footprint solid incl roof, door step south open */
  if(dist(px,py,FOUNTAIN.x,FOUNTAIN.y)<FOUNTAIN.r+r)return true;
  return false}
 function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;
@@ -274,7 +274,7 @@ function updateDoor(dt){ /* doors open as hero approaches, close when he leaves;
   hero.moving=q>0&&q<1;hero.phase+=dt*11;heroAlpha=a.t>.62?clamp(1-(a.t-.62)/.18,0,1):1;
   if(a.t>=.8){scene='city';curB=null;hero.x=b.x;hero.y=b.y+20;hero.face='s';heroAlpha=1;b.door=1;
    doorAnim={b,mode:'close',t:0,fromX:b.x,fromY:b.y+20};hud()}}
- else if(a.mode==='close'){const q=ease(a.t/.55);hero.y=a.fromY+(b.y+66-a.fromY)*q;
+ else if(a.mode==='close'){const q=ease(a.t/.55);hero.y=a.fromY+(Math.min(b.y+66,1810)-a.fromY)*q;
   hero.face='s';hero.moving=q<1;hero.phase+=dt*11;
   if(a.t>=.55){b.door=0;b.doorHold=true;doorAnim=null}}}
 function camera(){const base=scene==='in'?(W<H?1020:1280):(W<H?1240:1760);const viewW=base/S.zoom /* early method: house ~330/1240=27% portrait width, exact plate fills screen, single zoom both axes */;const z=W/viewW;const viewH=H/z;
