@@ -4,7 +4,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 105000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-23-regions-normal-sharp-v170'"), 'build v162 FPS first, regions/settlements/cats/online kept');
+assert.ok(html.includes("const BUILD='2026-12-23-regions-redo-like-settlements-v172'"), 'build v162 FPS first, regions/settlements/cats/online kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -70,4 +70,8 @@ for(const k of ['v162 FPS first','cached per scene','no world render behind logi
   assert.ok(html.includes(k),'v162 fps '+k);
 for(const k of ['v168 instant loading exact v167 design approved by Eron','preloaded and decoded in background before entry','function queueWarm','function pumpWarm','function warmNeighbours','function warmNear','function startWarm','setTimeout(startWarm,700)','fetchPriority','saveData'])
   assert.ok(html.includes(k),'v168 instant '+k);
+for(const k of ['v172 regions redo exact v171 approved','exactly like the 3 settlements','const HUB={w:2048,h:2027},ZONEW={w:2048,h:2027}','old landscape region plates deleted and replaced','five zone entrances around each hub camp'])
+  assert.ok(html.includes(k),'v172 regions redo '+k);
+for(let n=1;n<=10;n++){assert.ok(statSync(new URL('../assets/regions/r'+n+'.webp',import.meta.url)).size>150000,'settlement-size region plate '+n);
+ for(let zi=1;zi<=5;zi++)assert.ok(statSync(new URL('../assets/regions/z'+n+'-'+zi+'.webp',import.meta.url)).size>150000,'settlement-size zone plate '+n+'-'+zi)}
 console.log('simple-engine ok: settlements complete, city NPCs only, cats on ground, online account, no extra buttons v162 FPS kept, v166 regions 10 separate + 50 separate zones, v168 instant loading settlements+regions');
