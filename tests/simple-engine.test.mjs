@@ -416,3 +416,6 @@ console.log('simple-engine anime-lantern-picnic-banner ok');
 
 for(const k of ['MENU_CATS','menuCat','زندگی انیمه‌ای','function menu(cat)'])assert(html.includes(k),'menu-sections '+k);
 console.log('simple-engine menu-sections ok');
+
+for(const k of ['GEMS','gemPanel','upGem','gemLv','گوهر و سوکت'])assert(html.includes(k),'gems '+k);
+console.log('simple-engine anime-gem-sockets ok');
