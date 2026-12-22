@@ -112,8 +112,8 @@ assert.match(html,/e\.run=speed>80/,'NPCs sometimes run');
 console.log('simple-engine building-redesign-living-animation ok');
 
 // high-frame stage: fixed simulation, smooth accel/turn/gait, adaptive quality
-assert.match(html,/const STEP=1\/60/,'60 fixed simulation steps per second');
-assert.match(html,/while\(acc>=STEP&&n<4\)\{stepSim\(STEP\)/,'accumulator loop, render at display rate');
+assert.match(html,/const STEP=1\/30/,'60 fixed simulation steps per second');
+assert.match(html,/while\(acc>=STEP&&n<3\)\{stepSim\(STEP\)/,'accumulator loop, render at display rate');
 assert.match(html,/function stepSim\(dt\)/,'simulation split from rendering');
 assert.match(html,/hero\.vx=damp\(hero\.vx,tvx/,'hero acceleration and braking are damped, never snap');
 assert.match(html,/tap-to-move decelerates/,'tap target eases to a stop');
@@ -151,8 +151,8 @@ assert.doesNotMatch(html,/x\.drawImage\(img,0,0,w\.w,w\.h\)/,'no single plate im
 console.log('simple-engine framed-separate-entities ok');
 
 // FPS + scale fix stage (live check: 10 FPS, oversized pebbles, displaced roofs)
-assert.match(html,/qDpr=innerWidth>900\?.42:\.52,detail=\.3/,'render starts at light DPR/detail for high FPS');
-assert.match(html,/fpsEma<28/,'adaptive quality drops DPR and detail in tiers');
+assert.match(html,/qDpr=innerWidth>900\?.36:\.44,detail=\.22/,'render starts at light DPR/detail for high FPS');
+assert.match(html,/fpsEma<24/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/frameProps\)if\(q\.tall\)/,'tall props culled to viewport via spatial grid');
 assert.match(html,/bodies\.forEach\(b=>\{if\(b\.e===hero\|\|inView\(b\.e,frameBounds\)\)/,'bodies culled to viewport');
@@ -261,7 +261,7 @@ assert.ok(!html.includes('(.82+.18'), 'old .82 slice turn removed');
 console.log('simple-engine fps-turn-seam-root-fix ok');
 
 // map 10x + roads + graphics + FPS + region gates
-for(const t of ['MAP10=3.1623','10x AREA','drawOuter','grand avenue','ring road','solidGrid','spatial grid','function drawRegionGate','REGION_GATE','ورودی ویژه منطقه','never through a building','plateCanvas(img,maxW=1400)'])
+for(const t of ['MAP10=3.1623','10x AREA','drawOuter','grand avenue','ring road','solidGrid','spatial grid','function drawRegionGate','REGION_GATE','ورودی ویژه منطقه','never through a building','plateCanvas(img,maxW=1100)'])
  assert.ok(html.includes(t),'map10 stage '+t);
 console.log('simple-engine map10-roads-region-gates ok');
 
@@ -319,7 +319,7 @@ if(!headers.includes('/index.html')||!headers.includes('no-store'))throw new Err
 console.log('simple-engine purple-recovery2 ok');
 
 // FPS24 raise: cached DOM/text widths, flat lite props, anti-thrash adaptive DPR
-for(const k of ['FPS24 raise','cached DOM: no per-frame lookup','cached measureText (FPS)','upscale only after sustained smooth','never thrash DPR',"qDpr=innerWidth>900?.42:.52"])
+for(const k of ['FPS24 raise','cached DOM: no per-frame lookup','cached measureText (FPS)','upscale only after sustained smooth','never thrash DPR',"qDpr=innerWidth>900?.36:.44"])
  if(!html.includes(k))throw new Error('fps24 missing '+k);
 console.log('simple-engine fps24-raise ok');
 
@@ -492,3 +492,9 @@ console.log('simple-engine anime-herb-groom-auction ok');
 
 for(const k of ['dyePanel','doDye','prayerPanel','doPrayer','deliveryPanel','doDelivery'])assert(html.includes(k),'dye-prayer-delivery '+k);
 console.log('simple-engine anime-dye-prayer-delivery ok');
+
+// fps17-21 hot-loop raise: 30Hz sim, no double ground blit, bounded lamp loops,
+// cached weather/markers, throttled HUD/minimap, closure-free depth dispatch
+for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%4===0','dispatch, no closures','fpsEma<24?[.24,.04]','off-screen sign culled'])assert(html.includes(k),'fps17-21 '+k);
+assert(!html.includes('JSON.stringify(S.zm'),'fps17-21 no stringify in HUD key');
+console.log('simple-engine fps17-21-hot-loop ok');
