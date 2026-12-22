@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-online-account-v150">
-<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-22-online-account-v150"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-22-online-account-v150"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-22-online-account-v150">
+<meta name="etranom-build" content="2026-12-22-sprite-edge-fix-v151">
+<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-22-sprite-edge-fix-v151"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-22-sprite-edge-fix-v151"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-22-sprite-edge-fix-v151">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -46,7 +46,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 @media (max-width:640px){#status{min-width:164px;padding:6px 9px}#status .nm{font-size:14px}#coins{font-size:12px}.qb{width:52px;height:52px;font-size:11px}#mini{top:calc(136px + env(safe-area-inset-top,0px))}#mini canvas{width:118px;height:91px}#joy{width:104px;height:104px}#act{padding:12px 28px;font-size:17px}} /* v129 compact HUD portrait: houses/map visible, not covered */
 
 #onlineBadge{position:fixed;z-index:11;top:calc(42px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#10251acc;border:1.5px solid #4ade80;border-radius:999px;padding:2px 12px;font-weight:900;font-size:12px;color:#bbf7d0;display:none}
-#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=2026-12-22-online-account-v150') center/cover}
+#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=2026-12-22-sprite-edge-fix-v151') center/cover}
 #authGate.hidden{display:none}
 #authCard{width:min(430px,94vw);background:linear-gradient(165deg,#2e1f52f2,#180f30f5);border:2.5px solid #d4af37;border-radius:24px;padding:24px 22px;box-shadow:0 18px 55px #000;text-align:center}
 #authCard h1{margin:0;color:#ffe9a8;font-size:34px;letter-spacing:1px}
@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-online-account-v150'; /* design shown first v149 online account login, design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced, Supabase account first, realtime presence, cloud save merge */
+const BUILD='2026-12-22-sprite-edge-fix-v151'; /* design shown first v149 online account login, design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced, Supabase account first, realtime presence, cloud save merge */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -376,7 +376,11 @@ function drawFrame(img,idx,px,py,h,dir,alpha,bob,tilt,opts){ /* one animation fr
   x.translate(px+(o.sway||0),py-(bob||0));if(tilt)x.rotate(tilt);
   x.scale((dir<0?-1:1)*(o.sx||1),o.sy||1);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v148 lighter sprite scaling */
-  x.drawImage(img,(id%8)*cell,Math.floor(id/8)*cell,cell,cell,-w/2,-h,w,h);x.restore()};
+  /* v151 atlas edge guard: NPC/cat frames touch their cell edges, so inset the
+     source rect or the neighbouring row bleeds in as a thin dark line above
+     the sprite when scaled. Dest rect shrinks by the same fraction. */
+  const ix=2,iy=3,sx=(id%8)*cell+ix,sy=Math.floor(id/8)*cell+iy,sw=cell-2*ix,sh=cell-2*iy;
+  x.drawImage(img,sx,sy,sw,sh,-w/2+w*ix/cell,-h+h*iy/cell,w*sw/cell,h*sh/cell);x.restore()};
  const mix=clamp(o.mix||0,0,1);drawOne(idx,1-mix);
  if(o.next!==undefined&&mix>0)drawOne(o.next,mix); /* short frame blend removes popping without turning into a ghost */
  x.globalAlpha=1}
