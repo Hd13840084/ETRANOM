@@ -184,7 +184,7 @@ const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'}
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
 const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:76};
 const hero={x:1024,y:960,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72}; // chibi scale like reference video: hero slightly shorter than its 88px door
-let cam={x:hero.x,y:hero.y},joy={x:0,y:0};
+let cam={x:hero.x,y:hero.y},joy={x:0,y:0},keyVec={x:0,y:0},keyRun=false;
 const doors=[
  {n:'معبد آتش سنا',x:470,y:470},{n:'دروازه شمالی · جنگل سوخته',x:1024,y:255,forest:1},
  {n:'کیمیاگری لیورا',x:1455,y:470},{n:'مسافرخانه الا',x:1720,y:760},
@@ -377,10 +377,18 @@ function blocked(nx,ny){
   if(dx*dx+dy*dy<q.solid*q.solid)return true} // trees/rocks/furniture are solid at their base
  const w=WORLD[scene];return nx<50||ny<70||nx>w.w-50||ny>w.h-40;
 }
-function move(e,dx,dy){ // axis-separated sliding collision
- if(!blocked(e.x+dx,e.y))e.x+=dx;
- if(!blocked(e.x,e.y+dy))e.y+=dy;
+function move(e,dx,dy){ // substepped axis-separated sliding: never tunnels, glides along walls
+ const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/9));
+ for(let i=0;i<n;i++){const sx=dx/n,sy=dy/n;
+  if(!blocked(e.x+sx,e.y))e.x+=sx;
+  if(!blocked(e.x,e.y+sy))e.y+=sy;}
 }
+function nearestFree(px,py){ // tap target snapped out of walls/water to nearest walkable point
+ const w=WORLD[scene];px=Math.max(60,Math.min(w.w-60,px));py=Math.max(80,Math.min(w.h-50,py));
+ if(!blocked(px,py))return[px,py];
+ for(let r=24;r<=360;r+=24)for(let a=0;a<16;a++){const qx=px+Math.cos(a/16*6.283)*r,qy=py+Math.sin(a/16*6.283)*r*.8;
+  if(qx>55&&qy>75&&qx<w.w-55&&qy<w.h-45&&!blocked(qx,qy))return[qx,qy]}
+ return[hero.x,hero.y]}
 // High-frame locomotion: exponential damping is frame-rate independent, so
 // acceleration, turning and gait blends look identical at 60/90/120 Hz.
 const damp=(a,b,rate,dt)=>a+(b-a)*(1-Math.exp(-rate*dt));
@@ -445,7 +453,7 @@ function sprite(img,e,name){
   x.scale((e.face||e.dir)*(1+mb*Math.sin(ph*2)*.012),1+mb*Math.cos(ph*2)*(.016+.014*rb));
   x.drawImage(img,-w/2,-h,w,h);x.restore();
  }
- if(name){x.font='800 15px Tahoma';x.textAlign='center';const nw=x.measureText(name).width+20;
+ if(name&&(e===hero||Math.hypot(e.x-hero.x,e.y-hero.y)<560)){x.font='800 15px Tahoma';x.textAlign='center';const nw=x.measureText(name).width+20;
   x.fillStyle='rgba(23,13,43,.68)';x.strokeStyle='rgba(255,215,106,.55)';x.lineWidth=1.2;
   x.beginPath();x.roundRect(e.x-nw/2,e.y+6,nw,26,12);x.fill();x.stroke();
   x.fillStyle='#ffe9a8';x.fillText(name,e.x,e.y+24)}
@@ -458,7 +466,8 @@ function sprite(img,e,name){
   x.fillStyle='#3a2400';x.textAlign='center';x.fillText(e.say,e.x,by+22);x.restore()}}
 }
 function sign(t,cx,cy,alpha){x.save();x.globalAlpha=alpha;x.font='800 16px Tahoma';
- const w=x.measureText(t).width+26;x.fillStyle='rgba(73,44,24,.92)';x.strokeStyle='#c9a227';x.lineWidth=3;
+ const w=x.measureText(t).width+26,b=viewBounds();
+ cx=Math.max(b.x0+120+w/2,Math.min(b.x1-120-w/2,cx)); // label never clipped at screen edgex.fillStyle='rgba(73,44,24,.92)';x.strokeStyle='#c9a227';x.lineWidth=3;
  x.beginPath();x.roundRect(cx-w/2,cy-19,w,37,11);x.fill();x.stroke();
  x.fillStyle='#ffe9a8';x.textAlign='center';x.fillText(t,cx,cy+8);x.restore()}
 function ring(cx,cy,r,col){x.strokeStyle=col;x.lineWidth=5;x.beginPath();x.ellipse(cx,cy,r,r*.42,0,0,7);x.stroke()}
@@ -881,11 +890,11 @@ let last=0,acc=0,frameNo=0,fpsEma=60,fpsTick=0,actText='';
 const STEP=1/60; // 60 fixed sim steps/sec; rendering/animation still run at display rate
 function stepSim(dt){
  // hero movement (joystick / tap target) with smooth acceleration and braking
- let mx=joy.x,my=joy.y,tapDist=0;
+ let mx=joy.x+keyVec.x,my=joy.y+keyVec.y,tapDist=0;
  if(hero.tx!==null){const dx=hero.tx-hero.x,dy=hero.ty-hero.y;tapDist=Math.hypot(dx,dy);
   if(tapDist<14&&Math.hypot(hero.vx,hero.vy)<70)hero.tx=null;else if(tapDist>1){mx=dx/tapDist;my=dy/tapDist}}
  const ml=Math.hypot(mx,my),want=ml>.12&&!transLock;
- hero.run=want&&(ml>.82||(hero.tx!==null&&tapDist>420));
+ hero.run=want&&(keyRun||ml>.82||(hero.tx!==null&&tapDist>420));
  const top=S.mount?430+(S.mountLv-1)*18:hero.run?395:215;
  const ease=hero.tx!==null?Math.min(1,.28+tapDist/240):Math.min(1,ml); // tap-to-move decelerates into the ring
  const tvx=want?mx/ml*top*ease:0,tvy=want?my/ml*top*ease*.84:0;
@@ -893,6 +902,13 @@ function stepSim(dt){
  if(Math.abs(mx)>.15&&want)hero.dir=mx>0?1:-1;
  const ox=hero.x,oy=hero.y;move(hero,hero.vx*dt,hero.vy*dt);
  const moved=Math.hypot(hero.x-ox,hero.y-oy);
+ if(hero.tx!==null&&want){ // tap path blocked: sidestep around obstacle, else stop cleanly
+  if(moved<1.2&&Math.hypot(hero.vx,hero.vy)>90){hero.stuck=(hero.stuck||0)+dt;
+   if(hero.stuck>.35){const a=Math.atan2(hero.ty-hero.y,hero.tx-hero.x)+(hero.stuck>.8?-1:1)*1.25;
+    const q=nearestFree(hero.x+Math.cos(a)*190,hero.y+Math.sin(a)*150);
+    hero.wx=hero.tx;hero.wy=hero.ty;hero.tx=q[0];hero.ty=q[1];hero.stuck=.55}}
+  else hero.stuck=Math.max(0,(hero.stuck||0)-dt*2);
+  if(hero.wx!==undefined&&Math.hypot(hero.tx-hero.x,hero.ty-hero.y)<26){hero.tx=hero.wx;hero.ty=hero.wy;delete hero.wx;delete hero.wy;hero.stuck=0}}
  hero.moving=Math.hypot(hero.vx,hero.vy)>22;
  gait(hero,dt,moved);
  hero.dustAcc+=dt*hero.speed*(hero.run?.075:.04);
@@ -914,8 +930,9 @@ function stepSim(dt){
  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-2.2*dt)}
  // camera: frame-rate independent damping + velocity lookahead, clamped to plate
  const sc=scale(),vw=W/sc,vh=H/sc;
- const lx=Math.max(-70,Math.min(70,hero.vx*.16))+joy.x*30,ly=Math.max(-50,Math.min(50,hero.vy*.16))+joy.y*22;
- cam.x=damp(cam.x,hero.x+lx*.35,7.5,dt);cam.y=damp(cam.y,hero.y+ly*.35,7.5,dt);
+ const lx=Math.max(-46,Math.min(46,hero.vx*.1)),ly=Math.max(-34,Math.min(34,hero.vy*.1));
+ cam.x=damp(cam.x,hero.x+lx,9.5,dt);cam.y=damp(cam.y,hero.y+ly,9.5,dt);
+ if(Math.hypot(hero.x-cam.x,hero.y-cam.y)>Math.min(vw,vh)*.42){cam.x=hero.x;cam.y=hero.y} // hero never lost off-centre
  cam.x=Math.max(vw/2,Math.min(w.w-vw/2,cam.x));cam.y=Math.max(vh/2,Math.min(w.h-vh/2,cam.y));
  if(vw>=w.w)cam.x=w.w/2;if(vh>=w.h)cam.y=w.h/2;
 }
@@ -1066,6 +1083,13 @@ function draw(){
   x.beginPath();x.roundRect(mx0,my0,mw,mh,10);x.fill();x.stroke();x.clip();
   x.fillStyle='#2c2145';x.fillRect(mx0,my0,mw,mh);
   const dot=(px,py,c,r)=>{x.fillStyle=c;x.beginPath();x.arc(mx0+px/w.w*mw,my0+py/w.h*mh,r,0,7);x.fill()};
+  x.strokeStyle='rgba(255,215,106,.4)';x.lineWidth=3;x.beginPath();
+  x.moveTo(mx0+mw/2,my0+4);x.lineTo(mx0+mw/2,my0+mh-4);x.moveTo(mx0+4,my0+mh/2);x.lineTo(mx0+mw-4,my0+mh/2);x.stroke();
+  if(scene==='city')dot(fountain.x,fountain.y,'#c99aff',4);
+  const sc2=scale(),vw2=W/sc2,vh2=H/sc2;
+  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=1.6;
+  x.strokeRect(mx0+(cam.x-vw2/2)/w.w*mw,my0+(cam.y-vh2/2)/w.h*mh,vw2/w.w*mw,vh2/w.h*mh);
+  x.fillStyle='#ffe9a8';x.font='900 11px Tahoma';x.textAlign='center';x.fillText('N',mx0+mw-9,my0+13);
   if(scene==='city'){doors.forEach(d=>dot(d.x,d.y,'#ffd76a',2.6));npcs.forEach(n=>dot(n.x,n.y,'#8fd0ff',2.4))}
   if(scene==='settlement')snpcs.forEach(n=>dot(n.x,n.y,'#9affc9',2.4))
   if(scene==='rootwood')rnpcs.forEach(n=>dot(n.x,n.y,'#7dff9a',2.4))
@@ -1511,7 +1535,20 @@ joyEl.addEventListener('pointerup',jend);joyEl.addEventListener('pointercancel',
 function jmove(e){const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left+59),dy=e.clientY-(r.top+59);const d=Math.hypot(dx,dy);
  if(d>42){dx*=42/d;dy*=42/d}knob.style.left=(34+dx)+'px';knob.style.top=(34+dy)+'px';joy={x:dx/42,y:dy/42};hero.tx=null}
 cv.addEventListener('pointerdown',e=>{const sc=scale();
- hero.tx=cam.x+(e.clientX-W/2)/sc;hero.ty=cam.y+(e.clientY-H/2)/sc});
-addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k){joy={x:k[0],y:k[1]};hero.tx=null}});
-addEventListener('keyup',()=>joy={x:0,y:0});
+ const q=nearestFree(cam.x+(e.clientX-W/2)/sc,cam.y+(e.clientY-H/2)/sc);
+ hero.tx=q[0];hero.ty=q[1];hero.stuck=0;delete hero.wx;delete hero.wy});
+const keysDown=new Set();
+function syncKeys(){let kx=0,ky=0;
+ if(keysDown.has('arrowleft')||keysDown.has('a'))kx-=1;
+ if(keysDown.has('arrowright')||keysDown.has('d'))kx+=1;
+ if(keysDown.has('arrowup')||keysDown.has('w'))ky-=1;
+ if(keysDown.has('arrowdown')||keysDown.has('s'))ky+=1;
+ const m=Math.hypot(kx,ky);keyVec=m?{x:kx/m,y:ky/m}:{x:0,y:0};
+ keyRun=keysDown.has('shift');if(m)hero.tx=null}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+ if(k==='e'||k==='enter'){action();return}
+ keysDown.add(k);syncKeys()});
+addEventListener('keyup',e=>{keysDown.delete(e.key.toLowerCase());syncKeys()});
+addEventListener('blur',()=>{keysDown.clear();syncKeys();joy={x:0,y:0}});
 </script></body></html>

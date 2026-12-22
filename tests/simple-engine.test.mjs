@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 165000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 180000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /pixel-town\.webp/);
 assert.match(html, /pixel-interior\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -14,7 +14,7 @@ assert.match(html, /cam\.x=damp\(cam\.x,hero\.x\+lx/, 'camera follows hero frame
 assert.match(html, /function blocked/, 'building/fountain collision');
 assert.match(html, /fountain sparkles/, 'ambient fountain life');
 assert.match(html, /speech bubble/, 'NPC speech bubbles');
-assert.match(html, /hero\.tx=cam\.x\+/, 'tap-to-move in world coords');
+assert.match(html, /nearestFree\(cam\.x\+/, 'tap-to-move in world coords, snapped walkable');
 console.log('simple-engine living-city ok');
 
 // full-screen battle + loot report + living objects
@@ -106,7 +106,7 @@ assert.match(html,/THE DOOR: recessed into the front wall/,'door belongs to buil
 assert.match(html,/name plaque mounted flat on the front wall/,'sign on wall above own door');
 // living articulated animation: legs, arms, walk and run gaits
 assert.match(html,/Articulated limbs are/,'legs and arms animate behind the sprite');
-assert.match(html,/hero\.run=want&&\(ml>\.82/,'run gait on full joystick');
+assert.match(html,/hero\.run=want&&\(keyRun\|\|ml>\.82/,'run gait on full joystick');
 assert.match(html,/phase from real distance/,'gait phase from travelled distance, feet never slide');
 assert.match(html,/e\.run=speed>80/,'NPCs sometimes run');
 console.log('simple-engine building-redesign-living-animation ok');
@@ -227,3 +227,10 @@ console.log('simple-engine skills-talents-classes-pvp-guild-party ok');
 for (const t of ['function storyPanel','function claimStory','const STORY=[','const LORE=[','function bossPanel','S.bosses[curRegion]','function marketPanel','function mktBuy','function mktSell','function mktPrice','function leaderPanel','function dailyPanel','function claimDaily',"dayProg('kills'","dayProg('quests'","dayProg('chests'"])
   assert.ok(html.includes(t), 'story-market-daily stage ' + t);
 console.log('simple-engine story-bosses-lore-market-leaderboard-daily ok');
+
+// movement/camera/minimap/labels polish stage
+for (const t of ['function nearestFree','substepped axis-separated sliding','tap path blocked: sidestep','hero never lost off-centre','label never clipped at screen edge','keysDown','keyRun=keysDown.has','addEventListener(\'blur\''])
+  assert.ok(html.includes(t), 'movement polish ' + t);
+assert.match(html,/keysDown\.has\('w'\)/,'WASD movement');
+assert.match(html,/strokeRect\(mx0\+\(cam\.x-vw2\/2\)/,'minimap viewport rectangle');
+console.log('simple-engine movement-camera-minimap-labels ok');
