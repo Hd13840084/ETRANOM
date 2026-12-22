@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
-assert.ok(html.includes('extracted-city-anime-v138'),'current engine: extracted city anime doors');
+assert.ok(html.includes('animations-wall-gates-v141'),'current engine: animations wall gates');
 assert.ok(!html.includes('classic.html'),'no old classic link');
 assert.match(html, /env\(safe-area-inset-bottom/);
 assert.match(html, /100dvh/);
