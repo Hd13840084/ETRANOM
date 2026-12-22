@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 645000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 647000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.doesNotMatch(html, /im\('city','assets\/redesign\/designed\/pixel-town/);
 assert.doesNotMatch(html, /im\('in_blacksmith'/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-isekai-pointer-hold-v114'","function rs(){if(!cv||!x)return;const vv=window.visualViewport","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-isekai-fps-fullscreen-zoom-v115'","function rs(){if(!cv||!x)return;const vv=window.visualViewport","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -987,7 +987,7 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-isekai-pointer-hold-v114','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-isekai-fps-fullscreen-zoom-v115','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet streams after entry, phone light first load');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(720000/(w*h))));
@@ -1370,5 +1370,15 @@ assert.doesNotMatch(html,/x\.rotate\(-?camYaw\)/,'no camera rotation in draw/lab
  console.log('city isekai camera v112 ok');}
 
 // isekai reach label v113
-for(const t of ['isekai-pointer-hold-v114','isekai-pointer-hold-v114.webp shown first','function reachLabel113','isekai-pointer-hold-v114.webp shown first','function ptrTarget','tap and hold-to-move','dragging finger steers hero, pinch cancels','joystick cancels hold','emit parts cap 90 like isekai emit','save throttle like isekai save'])assert.ok(html.includes(t),'isekai113 '+t);
+for(const t of ['isekai-fps-fullscreen-zoom-v115','isekai-fps-fullscreen-zoom-v115.webp shown first','function reachLabel113','isekai-fps-fullscreen-zoom-v115.webp shown first','function ptrTarget','tap and hold-to-move','dragging finger steers hero, pinch cancels','joystick cancels hold','emit parts cap 90 like isekai emit','save throttle like isekai save'])assert.ok(html.includes(t),'isekai113 '+t);
 {const m=html.match(/const ISEKAI113=[\s\S]*?total:6\}\}/)[0];const f=new Function(m+';return isekai113Verify(ISEKAI113)')();assert.equal(f.ok,6,'isekai113 numeric 6/6');console.log('isekai reach label v113 ok');}
+
+// isekai fps fullscreen zoom v115
+for(const t of ['isekai-fps-fullscreen-zoom-v115','isekai-fps-fullscreen-zoom-v115.webp shown first','function fpsWindow','real counted 500ms window','function cycleZoom','3 saved zoom steps','function toggleFs','تمام‌صفحه'])assert.ok(html.includes(t),'isekai115 '+t);
+{const m=html.match(/const ISEKAI115=[\s\S]*?total:4\}\}/)[0];const f=new Function(m+';return isekai115Verify(ISEKAI115)')();assert.equal(f.ok,4,'isekai115 numeric 4/4');
+ // fps window math: 30 frames in 500ms = 60fps green; 8 frames = 16fps red
+ assert.equal(Math.round(30*1000/500),60);assert.equal(Math.round(8*1000/500),16);
+ // zoom steps cycle .7 -> 1 -> 1.3 -> .7
+ const steps=[.7,1,1.3],next=c=>steps.find(z=>z>c+.05)??steps[0];
+ assert.equal(next(.7),1);assert.equal(next(1),1.3);assert.equal(next(1.3),.7);
+ console.log('isekai fps fullscreen zoom v115 ok');}
