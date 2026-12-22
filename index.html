@@ -892,8 +892,9 @@ function drawProp(q){
   x.quadraticCurveTo(sw*3,-62,sw*6,-112);x.stroke();
   x.lineWidth=8;for(const sd of[-1,1]){x.beginPath();x.moveTo(sw*4,-84);
    x.quadraticCurveTo(sd*34,-112+sw2*3,sd*52,-138+sw*4);x.stroke()}
-  for(let i=0;i<(lite?4:7);i++){const a=i*2.4+ph,cx=Math.cos(a)*34+sw*(4+i),cy=-132+Math.sin(a)*26+Math.cos(tNow*2+i+ph)*3;
-   x.fillStyle=lite?(i%2?'#356b47':'#417d53'):(()=>{const g=x.createRadialGradient(cx-10,cy-12,4,cx,cy,42);g.addColorStop(0,i%2?'#4a8a5e':'#5da06e');g.addColorStop(1,'#22452f');return g})();x.beginPath();x.arc(cx,cy,36-(i%3)*5,0,7);x.fill()}
+  const sakura=scene==='city'&&(ph*7)%1<.38; // anime sakura trees in Ash City
+  for(let i=0;i<(lite?3:7);i++){const a=i*2.4+ph,cx=Math.cos(a)*34+sw*(4+i),cy=-132+Math.sin(a)*26+Math.cos(tNow*2+i+ph)*3;
+   x.fillStyle=sakura?(i%2?'#ff9ec7':'#ffc2dd'):lite?(i%2?'#356b47':'#417d53'):(()=>{const g=x.createRadialGradient(cx-10,cy-12,4,cx,cy,42);g.addColorStop(0,i%2?'#4a8a5e':'#5da06e');g.addColorStop(1,'#22452f');return g})();x.beginPath();x.arc(cx,cy,36-(i%3)*5,0,7);x.fill()}
   x.fillStyle='rgba(255,220,150,.5)';
   for(let i=0;i<5;i++){x.beginPath();x.arc(-30+i*16+sw*6,-168+((i*23)%44),3,0,7);x.fill()}break}
  case 'burntTree':{shadow(46,12);

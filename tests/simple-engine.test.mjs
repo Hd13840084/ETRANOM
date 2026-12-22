@@ -372,3 +372,5 @@ console.log('simple-engine zone-mastery ok');
 
 for(const t of ['namePlate','minimap half-rate'])assert(html.includes(t),'fps2 '+t);
 console.log('simple-engine fps-nameplate ok');
+
+assert(html.includes('anime sakura trees'),'sakura');console.log('simple-engine anime-sakura ok');
