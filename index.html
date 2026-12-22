@@ -129,7 +129,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-city-ground-fallback-v31'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-hybrid-exhaustive-city-settlements-v32'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -565,7 +565,11 @@ function scale(){return W/viewW()}
 // Hybrid 2.5D core (Eron spec): 55deg three-quarter camera, pixel-perfect,
 // terrain elevation terraces, 8-direction facing, directional sun shadow.
 const HYBRID25={camAngle:55,tilt:.82,pixelPerfect:1,dirs:['E','SE','S','SW','W','NW','N','NE'], // Hybrid 20-23: final standard registry
- systems:['camera','render','pixel','terrain','building','collision','depth','animation','lighting','npc','interaction','interior','weather','world','ui','save'],style:'Hybrid 2.5D Pixel Art RPG'};
+ systems:['camera','render','pixel','terrain','building','collision','depth','animation','lighting','npc','interaction','interior','weather','world','ui','save'],style:'Hybrid 2.5D Pixel Art RPG',
+ scope:['city','settlement','rootwood','ironhollow'], // exhaustive scope: Ash City + 3 settlements first
+ audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'pixel-perfect DPR1 multi-step shade outline',3:'terrain layers terraces footprints leaves pebbles roots',4:'building volume door steps wall-lantern chimney-smoke roof-fade solid',5:'cobble avenues curb cart-tracks plaza rings',6:'trees roots fruit sway trunk-solid',7:'bench lamp signpost crate barrel brazier scale shadow',8:'8dir idle walk run turn jump sit sleep interact',9:'depth feet-Y plus elevation occluder',10:'dawn noon dusk night midnight windows lanterns',11:'fountain well pond ripples foam shallow-slow deep-blocked',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
+let camShake=0,footprints=[],printAcc=0,printSide=1; // Hybrid 1/3/8/15: limited shake + fading footprints
+function dayPhase(){const ph=(tNow%240)/240;return ph<.18?'morning':ph<.38?'noon':ph<.55?'evening':ph<.72?'dusk':ph<.9?'night':'midnight'} // Hybrid 10/12/16
 function face8(vx,vy,prev){if(Math.hypot(vx,vy)<8)return prev??2;let a=Math.atan2(vy/.82,vx);if(a<0)a+=Math.PI*2;return Math.round(a/(Math.PI/4))%8}
 function elevationAt(sc,px,py){if(sc==='inside')return 0;const w=WORLD[sc];if(!w)return 0;
  const band=Math.floor(Math.max(0,Math.min(.999,py/Math.max(1,w.ph)))*6); // 6 terrain terraces north(high)->south(low)
@@ -618,7 +622,8 @@ function updateNpc(e,dt,speed){
  if(blocked(e.x,e.y)){const q=nearestFree(e.x,e.y+140);e.x=q[0];e.y=q[1]} // never stand on roof / inside solid
  let tvx=0,tvy=0;
  if(e.wait>0){e.wait-=dt;e.moving=false;e.phase+=dt*1.6; // Hybrid 12: NPC life - idle NPC turns to face nearby hero
-  if(Math.hypot(hero.x-e.x,hero.y-e.y)<190){e.dir=hero.x<e.x?-1:1;e.face8=face8(hero.x-e.x,hero.y-e.y,e.face8)}
+  if(Math.hypot(hero.x-e.x,hero.y-e.y)<190){e.dir=hero.x<e.x?-1:1;e.face8=face8(hero.x-e.x,hero.y-e.y,e.face8); // Hybrid 12: npc greets hero, night greeting
+   if(e.n&&(!e.greetAt||tNow-e.greetAt>26)){e.greetAt=tNow;e.say=(dayPhase()==='night'||dayPhase()==='midnight')?'شب بخیر ارون 🌙':'سلام ارون! 👋';e.talk=tNow}}
   else if(Math.sin(tNow*.9+e.phase*3)>.995)e.dir*=-1}
  else{const t=e.route[e.ri],dx=t[0]-e.x,dy=t[1]-e.y,d=Math.hypot(dx,dy);
   if(d<16){e.ri=(e.ri+1)%e.route.length;e.wait=1.2+Math.random()*2.6;e.moving=false}
@@ -643,7 +648,8 @@ function sprite(img,e,name){
  // drawn BEHIND the full-body sprite, so hips/shoulders stay attached to the
  // body and only natural stride/swing extensions show past the silhouette.
  const mb=e.moveBlend??(e.moving?1:0),rb=e.runBlend??(e.run?1:0),ph=e.phase;
- const bob=mb*Math.abs(Math.sin(ph))*(4+5*rb)+(1-mb)*Math.sin(tNow*2+ph)*1.2;
+ const jumpArc=e.jumpT>0?Math.sin(Math.min(1,e.jumpT/.42)*Math.PI)*46:0; // Hybrid 8: jump arc, shadow grounded
+ const bob=mb*Math.abs(Math.sin(ph))*(4+5*rb)+(1-mb)*Math.sin(tNow*2+ph)*1.2+jumpArc-(e.sitT>0?16:0); // sit/sleep lower pose
  const sway=mb*Math.sin(ph)*(.022+.028*rb)+(1-mb)*Math.sin(tNow*1.4+ph)*.009;
  {const sh=sunShadow(),ez=e.z||0;x.fillStyle='rgba(0,0,0,'+sh.a+')';x.beginPath(); // directional sun shadow, ground stays at feet
  x.ellipse(e.x+sh.x*e.h*.22,e.y+3+sh.y*8,e.h*.27*(1-mb*Math.abs(Math.sin(ph))*.14),e.h*.07,0,0,7);x.fill()}
@@ -978,6 +984,16 @@ function drawHybridTerrain(w){ // Hybrid 2.5D terrain layers: terrace cliff edge
  if(scene==='settlement'&&detail>.2)for(let i=0;i<3;i++){const r=((tNow*26+i*38)%110); // Hybrid 11: pond ripple rings
   x.strokeStyle='rgba(190,235,255,'+(.55-r/220)+')';x.lineWidth=2.6;
   x.beginPath();x.ellipse(1180,1580,r,r*.36,0,0,7);x.stroke()}
+ if(detail>.18&&(scene==='city'||SETTLE[scene])){ // Hybrid 3: ground micro-detail leaves/pebbles/roots/dirt, view-culled grid
+  const gx0=Math.floor(Math.max(0,b.x0)/170)*170,gy0=Math.floor(Math.max(0,b.y0)/170)*170;
+  for(let gy=gy0;gy<Math.min(w.ph,b.y1);gy+=170)for(let gx=gx0;gx<Math.min(w.pw,b.x1);gx+=170){
+   const v=hash2(gx*.31,gy*.17),px=gx+v*120,py=gy+hash2(gy,gx)*110;
+   if(v<.3){x.fillStyle='rgba(201,138,74,.5)';x.beginPath();x.ellipse(px,py,9,4,v*3,0,7);x.fill()} // fallen leaf
+   else if(v<.55){x.fillStyle='rgba(140,128,160,.55)';x.beginPath();x.ellipse(px,py,7,3.4,0,0,7);x.fill();x.beginPath();x.ellipse(px+13,py+4,4.6,2.4,0,0,7);x.fill()} // pebbles
+   else if(v<.78){x.strokeStyle='rgba(74,47,28,.55)';x.lineWidth=3;x.beginPath();x.moveTo(px-16,py);x.quadraticCurveTo(px,py-7,px+18,py+3);x.stroke()} // root / broken branch
+   else{x.fillStyle='rgba(30,20,14,.28)';x.beginPath();x.ellipse(px,py,20,7,0,0,7);x.fill()}}} // dirt patch
+ if(scene==='settlement'&&detail>.2)for(let i=0;i<7;i++){const bx=1110+((i*47+tNow*13)%150),by=1545+((i*31)%70); // Hybrid 11: pond bubbles + shore foam
+  x.strokeStyle='rgba(220,245,255,.65)';x.lineWidth=1.8;x.beginPath();x.arc(bx,by,3+Math.sin(tNow*3+i)*1.2,0,7);x.stroke()}
  if(scene==='city'){const ph=(tNow%240)/240,night=Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2));
   if(night>.25&&detail>.3)for(const d of doors){if(d.forest||d.settlement||d.rootwood||d.ironhollow)continue;
    if(Math.hypot(hero.x-d.x,hero.y-d.y)>900)continue; // lit windows at night, culled
@@ -1079,6 +1095,9 @@ function drawProp(q){
   x.ellipse(sh.x*ew*.28,4+sh.y*6,ew*.36,ew*.09,sh.x*.35,0,7);x.fill();x.imageSmoothingEnabled=false;
   if(q.kind==='tree'||q.kind==='grass'||q.kind==='flower'||q.kind==='bush')x.rotate(Math.sin(tNow*1.8+ph)*.014); // Hybrid 6: vegetation wind sway, gentle living sway, one piece
   x.drawImage(envImg,env[1]*256,env[2]*448,256,448,-ew/2,-eh+8,ew,eh);
+  if(q.kind==='tree'&&detail>.25){x.strokeStyle='rgba(58,36,18,.8)';x.lineWidth=4; // Hybrid 6: visible roots at trunk base
+   for(const sd of[-1,1]){x.beginPath();x.moveTo(0,2);x.quadraticCurveTo(sd*ew*.16,6,sd*ew*.3,10);x.stroke()}
+   x.fillStyle='#e04a5a';for(let i=0;i<5;i++){x.beginPath();x.arc((hash2(ph,i)-.5)*ew*.62,-eh*(.62+hash2(i,ph)*.24),4,0,7);x.fill()}} // fruit dots
   if(q.kind==='lamp'||q.kind==='brazier'){const fl=.7+Math.sin(tNow*8+ph)*.25; // Hybrid 7/10: lantern flicker glow, flat fill FPS-safe
    x.fillStyle='rgba(255,190,90,'+(.16*fl)+')';x.beginPath();x.arc(0,-eh*.82,ew*.42,0,7);x.fill();
    x.fillStyle='rgba(255,220,150,'+(.35*fl)+')';x.beginPath();x.arc(0,-eh*.82,ew*.16,0,7);x.fill()}
@@ -1515,6 +1534,11 @@ function stepSim(dt){
   else hero.stuck=Math.max(0,(hero.stuck||0)-dt*2);
   if(hero.wx!==undefined&&Math.hypot(hero.tx-hero.x,hero.ty-hero.y)<26){hero.tx=hero.wx;hero.ty=hero.wy;delete hero.wx;delete hero.wy;hero.stuck=0}}
  hero.moving=Math.hypot(hero.vx,hero.vy)>22;
+ if(hero.jumpT>0){hero.jumpT-=dt;if(hero.jumpT<=0){camShake=Math.max(camShake,2.2);for(let i=0;i<6;i++)parts.push({x:hero.x+(Math.random()-.5)*30,y:hero.y+3,vx:(Math.random()-.5)*36,vy:-8-Math.random()*12,l:.45,r:4+Math.random()*4})}} // Hybrid 8: landing dust + tiny shake
+ if(hero.sitT>0)hero.sitT-=dt;
+ if(hero.moving&&scene!=='inside'){printAcc+=moved;if(printAcc>42){printAcc=0;printSide*=-1; // Hybrid 3: alternating footprints fade
+   footprints.push({x:hero.x+printSide*9,y:hero.y+4,a:Math.atan2(hero.vy,hero.vx),l:6,sc:scene});if(footprints.length>90)footprints.shift()}}
+ footprints=footprints.filter(f=>(f.l-=dt)>0&&f.sc===scene);
  gait(hero,dt,moved);
  hero.dustAcc+=dt*hero.speed*(hero.run?.075:.04);
  while(hero.dustAcc>1){hero.dustAcc--;parts.push({x:hero.x+(Math.random()-.5)*24,y:hero.y+2,vx:-hero.vx*.14+(Math.random()-.5)*22,vy:-14-Math.random()*20,l:.7,r:5+Math.random()*7})}
@@ -1577,7 +1601,7 @@ function draw(){
  if(!W||!H||!DPR)rs();
  const w=WORLD[scene]||WORLD.city,sc=scale();frameBounds=viewBounds();frameProps=propsInView(frameBounds); // one spatial query per frame, reused (FPS)
  x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#17102a';x.fillRect(0,0,W,H);
- x.save();x.translate(W/2,H/2);x.scale(sc,sc);x.translate(-cam.x,-cam.y);
+ x.save();x.translate(W/2+(camShake?(Math.random()-.5)*camShake:0),H/2+(camShake?(Math.random()-.5)*camShake:0));x.scale(sc,sc);x.translate(-cam.x,-cam.y);if(camShake>0)camShake*=.82; // Hybrid 1: very limited camera shake
  const img=IMG[w.img];
  drawGround(w);drawHybridTerrain(w);if(scene!=='city'&&scene!=='settlement')drawRoadLife(w);drawGroundDetails(w); // pixel plate core, living bodies on top
  // super-graphical living light (video style): hero glow, crystal pulse, fog
@@ -1615,7 +1639,10 @@ function draw(){
  if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1);
   sign('🧪 معجون‌ها',300,330,.82);sign('⚔ سلاح‌ها',w.w-300,330,.82);sign('🛡 زره و مواد',w.w-300,560,.82);sign('🛎 پیشخوان · '+insideWho,w.w/2,690,.9)} // video interior sections: potions / weapons / armor, counter top
  if(scene==='city'){drawGatePlaza();drawJobTower();sign('🌲 دروازه شمالی · جنگل سوخته · سطح ۱ تا ۱۰',704,150,1);
-  for(const d of doors)if(Math.hypot(hero.x-d.x,hero.y-d.y)<560)sign(d.n,d.x,d.y-70,.95); // named buildings like reference video, near only (FPS)
+  for(const d of doors)if(Math.hypot(hero.x-d.x,hero.y-d.y)<560){sign(d.n,d.x,d.y-70,.95); // named buildings like reference video, Hybrid 4: door steps + wall lantern beside entrance
+   x.fillStyle='rgba(90,78,110,.9)';x.fillRect(d.x-34,d.y+38,68,9);x.fillRect(d.x-26,d.y+47,52,8);
+   const fl=.75+Math.sin(tNow*8+d.x)*.2;x.fillStyle='rgba(255,190,90,'+(.5*fl)+')';x.beginPath();x.arc(d.x+52,d.y-6,13,0,7);x.fill();
+   x.fillStyle='#ffd76a';x.beginPath();x.arc(d.x+52,d.y-6,4.5,0,7);x.fill();x.strokeStyle='#3a2400';x.lineWidth=2;x.strokeRect(d.x+46,d.y-16,12,20)}
   for(const[dn,dx,dy]of CITY_DISTRICTS)if(Math.hypot(hero.x-dx,hero.y-dy)<820)sign(dn,dx,dy,.9)} // five Ash City districts, culled signs
  if(SETTLE[scene]){const st=SETTLE[scene]; // settlements first-superb parity: named houses like city/video, near only (FPS)
   sign(st.icon+' '+st.name+' · برگشت به شهر خاکستر · شمال',w.pw/2,120,1);
@@ -1629,7 +1656,7 @@ function draw(){
 
  // living objects: chimney smoke, swaying banners/grass, birds, fountain rings, candle flames
  if(scene==='city'){
-  if(false)doors.filter(d=>!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow&&inView(d,frameBounds)).forEach((d,i)=>{const bx=d.x+47,by=d.y-202; // smoke culled + shed under load (FPS17-21)
+  if(detail>.35)doors.filter(d=>!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow&&inView(d,frameBounds)).forEach((d,i)=>{const bx=d.x+47,by=d.y-202; // smoke culled + shed under load (FPS17-21)
    for(let j=0;j<(detail>.55?3:1);j++){const ph=((tNow*.22+j*.33+i*.17)%1);
     x.fillStyle='rgba(220,210,235,'+(.28*(1-ph))+')';x.beginPath();
     x.arc(bx+Math.sin(tNow+j)*8+ph*28,by-ph*82,7+ph*18,0,7);x.fill()}})
@@ -1651,6 +1678,7 @@ function draw(){
   x.moveTo(bx-16,by-fl);x.quadraticCurveTo(bx,by+5,bx,by);x.quadraticCurveTo(bx,by+5,bx+16,by-fl);x.stroke()}
  // dust particles under feet (simulated in stepSim)
  for(const p of parts){x.fillStyle='rgba(230,215,190,'+(p.l*.5)+')';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+ for(const f of footprints){x.save();x.translate(f.x,f.y);x.rotate(f.a);x.fillStyle='rgba(20,12,8,'+(f.l/6*.4)+')';x.beginPath();x.ellipse(0,0,8,3.6,0,0,7);x.fill();x.restore()} // Hybrid 3 footprints
  // depth-sorted bodies: whoever's feet are lower is in front
  const bodies=[];
  if(scene==='city')npcs.forEach(e=>bodies.push({e,img:IMG['npc'+e.i],name:e.n}));
@@ -1857,7 +1885,12 @@ function draw(){
  if(scene==='forest')near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🌲 رفتن به منطقه ۲ · بیشه خار (سطح ۱۱)',nextRegion:2}:(hero.y>w.ph-190&&Math.abs(hero.x-704)<300)?{t:'🏙 برگشت به شهر',back:1}
   :tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر '+ZONE_FOE[curArea()],battle:1}:Math.hypot(hero.x-zoneNodePos().x,hero.y-zoneNodePos().y)<150?{t:ZONE_NODE[curArea()][0]+' جمع‌آوری '+ZONE_NODE[curArea()][1]+' '+areaName(),gather:1}:{t:'✋ تعامل'};
  if(scene==='region')near=(hero.y<300&&Math.abs(hero.x-704)<340)?(curRegion<10?{t:'🌲 رفتن به منطقه '+(curRegion+1)+' (سطح '+(curRegion*10+1)+')',nextRegion:curRegion+1}:{t:'✋ تعامل'}):(hero.y>w.ph-190&&Math.abs(hero.x-704)<300)?{t:'↩ برگشت به منطقه قبل',prevRegion:1}:tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با '+REGIONS[curRegion].foe+' '+ZONE_FOE[curArea()],battle:1}:Math.hypot(hero.x-zoneNodePos().x,hero.y-zoneNodePos().y)<150?{t:ZONE_NODE[curArea()][0]+' جمع‌آوری '+ZONE_NODE[curArea()][1]+' '+areaName(),gather:1}:{t:'✋ تعامل'};
- if((!near||near.t==='✋ تعامل')&&frameProps)for(const q of frameProps){if(q.kind==='bench'&&Math.hypot(hero.x-q.x,hero.y-q.y)<115){near={t:'🪑 نشستن و استراحت روی نیمکت',bench:1};break}if(q.kind==='lamp'&&Math.hypot(hero.x-q.x,hero.y-q.y)<105){near={t:'🏮 روشن‌کردن فانوس خیابان',lamp:1};break}} // Hybrid 13: bench sit + lamp interaction
+ if(scene==='inside'&&hero.x<520&&hero.y>820)near={t:'🔥 استراحت کنار شومینه و خواب کوتاه',rest:1}; // Hybrid 14: interior fireplace/bed rest
+ if((!near||near.t==='✋ تعامل')&&frameProps)for(const q of frameProps){
+  if(q.kind==='signpost'&&Math.hypot(hero.x-q.x,hero.y-q.y)<115){near={t:'🪧 خواندن تابلوی راهنما',signpost:1};break}
+  if((q.kind==='crate'||q.kind==='barrel')&&Math.hypot(hero.x-q.x,hero.y-q.y)<110){near={t:'📦 جست‌وجوی صندوق و بشکه',search:q};break}
+  if(q.kind==='brazier'&&Math.hypot(hero.x-q.x,hero.y-q.y)<120){near={t:'🔥 گرم‌شدن کنار آتشدان',brazier:1};break}
+  if(q.kind==='bench'&&Math.hypot(hero.x-q.x,hero.y-q.y)<115){near={t:'🪑 نشستن و استراحت روی نیمکت',bench:1};break}if(q.kind==='lamp'&&Math.hypot(hero.x-q.x,hero.y-q.y)<105){near={t:'🏮 روشن‌کردن فانوس خیابان',lamp:1};break}} // Hybrid 13: bench sit + lamp interaction
  const at=near?near.t:'✋ تعامل';if(at!==actText){actText=at;actEl.textContent=at;actEl.style.outline=near&&near.d?'3px solid #fff':'none'}
  if(frameNo%6===0)renderHud(); // HUD DOM check at ~10Hz, actions still call renderHud directly (FPS17-21)
 }
@@ -1912,7 +1945,12 @@ function action(){ambience();if(!near||transLock)return;
   if(S.sakura!==day){S.sakura=day;S.bless=(S.bless||0)+2;S.coin+=30;sfx('quest'); // جشن ساکورا: آرزوی روزانه کنار فواره
    toast('🌸 جشن ساکورا! آرزویت برآورده شد: +۲ برکت آتش و ۳۰ سکه، جان و مانا برگشت ⛲')}
   else toast('آب فواره جان و مانا را برگرداند ⛲')}
- else if(near.bench){S.hp=Math.min(maxHp(),S.hp+20);S.mp=Math.min(maxMp(),S.mp+12);sfx('quest');toast('🪑 روی نیمکت استراحت کردی: جان +۲۰ و مانا +۱۲')}
+ else if(near.bench){hero.sitT=2;S.hp=Math.min(maxHp(),S.hp+20);S.mp=Math.min(maxMp(),S.mp+12);sfx('quest');toast('🪑 روی نیمکت استراحت کردی: جان +۲۰ و مانا +۱۲')}
+ else if(near.signpost){toast(scene==='city'?'🪧 شمال: دروازه مناطق · جنوب: گرین‌فیلد · غرب: روت‌وود · شرق: آیرون‌هالو':'🪧 شمال: برگشت به شهر خاکستر · چاه و خانه‌ها همین‌جا هستند')}
+ else if(near.search){const key='search-'+scene+'-'+Math.round(near.search.x)+'-'+Math.round(near.search.y)+'-'+new Date().toDateString();
+  if(S.chests[key])toast('📦 امروز جست‌وجو شده؛ فردا دوباره پر می‌شود');else{S.chests[key]=1;const c=12+Math.floor(Math.random()*24);S.coin+=c;sfx('quest');toast('📦 داخلش '+c+' سکه پیدا کردی!')}}
+ else if(near.brazier){S.hp=Math.min(maxHp(),S.hp+10);hero.sitT=1.6;toast('🔥 کنار آتشدان گرم شدی: جان +۱۰')}
+ else if(near.rest){S.hp=maxHp();S.mp=maxMp();hero.sitT=2.4;sfx('quest');toast('🔥 کنار شومینه خوابیدی؛ جان و مانا کامل برگشت')}
  else if(near.lamp){S.xp+=5;sfx('quest');toast('🏮 فانوس روشن شد و نورش راه را نشان داد: +۵ تجربه')}
  else if(near.jobTower)jobPanel();
  else if(near.counter){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);keeper?npcPanel(keeper):services()}
@@ -1950,7 +1988,8 @@ function renderHud(){
  const key=Math.round(hero.x/60)+'|'+Math.round(hero.y/60)+'|'+S.lv+'|'+S.coin+'|'+S.hp+'|'+S.mp+'|'+S.xp+'|'+S.pot+'|'+S.qdone+'|'+S.kills+'|'+scene+'|'+Math.floor((tNow%240)/30)+'|'+((scene==='forest'||scene==='region')?curArea():-1); // no JSON.stringify in hot loop (FPS17-21)
  if(key===hudKey)return;hudKey=key;
  const $=id=>document.getElementById(id);
- $('lvb').textContent='سطح '+fa(S.lv)+' از ۱۰۰';{const ph=(tNow%240)/240;$('clockv').textContent=ph<.18?'🌅 صبح':ph<.38?'☀ ظهر':ph<.55?'🌇 عصر':ph<.72?'🌆 غروب':ph<.9?'🌙 شب':'🌌 نیمه‌شب'} // Hybrid 16: day phase clock$('coinv').textContent=fa(S.coin);$('potn').textContent=fa(S.pot);
+ $('lvb').textContent='سطح '+fa(S.lv)+' از ۱۰۰';{const ph=(tNow%240)/240;$('clockv').textContent=ph<.18?'🌅 صبح':ph<.38?'☀ ظهر':ph<.55?'🌇 عصر':ph<.72?'🌆 غروب':ph<.9?'🌙 شب':'🌌 نیمه‌شب'} // Hybrid 16: day phase clock
+ $('coinv').textContent=fa(S.coin);$('potn').textContent=fa(S.pot);
  $('hpb').style.width=Math.max(0,S.hp/maxHp()*100)+'%';
  $('mpb').style.width=Math.max(0,S.mp/maxMp()*100)+'%';
  $('xpb').style.width=Math.min(100,S.xp/(S.lv*100)*100)+'%';
@@ -2690,7 +2729,7 @@ function hybridPanel(){const rows=[['۱ دوربین سه‌ربع','زاویه 
  show('<div class="card"><b>🧭 دنیای ۲٫۵ بعدی ETRANOM</b><br>دوربین سه‌ربع از بالا با عمق ایزومتریک کنترل‌شده؛ زمین خوانا، ساختمان و درخت و کاراکتر حجمی.</div>'+
  '<div class="row"><span>🔍 زوم دوربین</span><button onclick="S.set.zoom=S.set.zoom>=1.25?.85:S.set.zoom+.2;save();hybridPanel()">'+Math.round(S.set.zoom*100)+'٪</button></div>'+
  '<div class="row"><span>✨ جلوه‌های زنده محیط</span><button onclick="S.fx=S.fx===0?1:0;save();hybridPanel()">'+(S.fx===0?'خاموش':'روشن')+'</button></div>'+
- rows.map(r=>'<div class="row"><span>✅ '+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+closeBtn(),'دنیای ۲٫۵ بعدی','🧭','از ۱ تا ۲۳')}
+ rows.map(r=>'<div class="row"><span>✅ '+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+closeBtn(),'دنیای ۲٫۵ بعدی','🧭','از ۱ تا ۲۳ · شهر خاکستر و ۳ آبادی')}
 function settingsPanel(){
  show('<div class="row"><span>✨ ذرات و جلوه‌های زنده محیط</span><button onclick="S.fx=S.fx===0?1:0;save();settingsPanel()">'+(S.fx===0?'خاموش':'روشن')+'</button></div>'+
  '<div class="row"><span>🔊 صدای بازی</span><button onclick="S.snd=S.snd?0:1;if(!S.snd)stopAmb();save();settingsPanel()">'+(S.snd?'روشن':'خاموش')+'</button></div>'+
@@ -2854,7 +2893,9 @@ function syncKeys(){let kx=0,ky=0;
 addEventListener('keydown',e=>{const k=physKey(e);
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(k))e.preventDefault();
  if(k==='KeyE'||k==='Enter'){if(!e.repeat)action();return}
+ if(k==='Space'){if(!e.repeat&&!(hero.jumpT>0)){hero.jumpT=.42;sfx('quest')}return} // Hybrid 8: jump
  keysDown.add(k);syncKeys()});
 addEventListener('keyup',e=>{keysDown.delete(physKey(e));syncKeys()});
 addEventListener('blur',()=>{keysDown.clear();syncKeys();joy={x:0,y:0}});
+cv.addEventListener('wheel',e=>{e.preventDefault();S.set.zoom=Math.max(.7,Math.min(1.5,(S.set.zoom||1)+(e.deltaY<0?.08:-.08)));save()},{passive:false}); // Hybrid 1/15: adjustable zoom
 </script></body></html>
