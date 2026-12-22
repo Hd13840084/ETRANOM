@@ -311,7 +311,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-pixel-env-designed-v12'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-mature-dark-redesign-v13'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -511,14 +511,14 @@ assert(!html.includes('#tracker{display:none!important}'),'tracker must stay vis
 console.log('simple-engine quest-compass-mobile-tracker ok');
 
 for(const t of ['pixel-town plate core exactly like Grainfield','no simple vector ground/buildings/fountain overlay','sharp pixel rendering','never blur','pixel plate buildings/fountain are the core'])assert.ok(html.includes(t),t);
-for(const t of ['SPAWN={x:704,y:1015}','pixel-town fountain centre, Grainfield scale','PIXEL_SOLID'])assert.ok(html.includes(t),t);
+for(const t of ['SPAWN={x:704,y:980}','mature Ash City crystal fountain centre','PIXEL_SOLID'])assert.ok(html.includes(t),t);
 console.log('sharp-city-restore fountain-core ok');
 
 for(const t of ['fountainBase','segmented cobble rim','tapered stone column','never a purple rectangle','each cobble framed separately, detailed','stone speckles','FPS12-15','sharp DPR1 floor, always'])assert.ok(html.includes(t),t);
 assert(!html.includes("x.roundRect(cx-42,cy-96,84,150,16)"),'purple fountain pedestal rectangle removed');
 console.log('fountain-stone detailed-cobble fps12-15 ok');
 
-for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','pixel-env-designed-v12'])assert.ok(html.includes(t),t);
+for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','mature-dark-redesign-v13'])assert.ok(html.includes(t),t);
 console.log('designed-framed-roads settlements-forest-regions ok');
 for(const t of ['lamps/signposts aligned to designed framed roads','میدان چاه'])assert.ok(html.includes(t),t);
 console.log('designed-roads lamps-signposts aligned ok');
@@ -527,17 +527,17 @@ for(const t of ['pixel-settlement.webp','pixel-rootwood.webp','pixel-ironhollow.
 assert.ok(!html.includes("im('city','assets/redesign/anime/anime-town.webp')"),'anime town plate removed from city core');
 console.log('pixel-video-town settlements-exact fps ok');
 
-for(const t of ['pixel-env-designed-v12','pixel house entity from designed sheet','dense pixel dressing everywhere','placed<300','region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
+for(const t of ['mature-dark-redesign-v13','pixel house entity from designed sheet','dense pixel dressing everywhere','placed<300','region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
 assert.ok(!html.includes('anime-region2.webp'),'anime region plates replaced by pixel');
 console.log('big-pixel-world outer-houses-dressing regions ok');
 
 for(const t of ['districts hug the gates','buildings line east/west gates'])assert.ok(html.includes(t),'east-gate '+t);
 console.log('east-gate districts-full ok');
 
-for(const t of ['pixel-env-designed-v12','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
+for(const t of ['mature-dark-redesign-v13','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
 console.log('ash-city-complete lazy-plates districts prewarm ok');
 
-for(const t of ['pixel-env-designed-v12','unified city camera: buildings no longer huge','W<H?860:1280','label clamped inside view, never clipped','no purple fringe','FPS10: shed detail/particles hard and early'])assert.ok(html.includes(t),'city-scale-camera '+t);
+for(const t of ['mature-dark-redesign-v13','unified city camera: buildings no longer huge','W<H?860:1280','label clamped inside view, never clipped','no purple fringe','FPS10: shed detail/particles hard and early'])assert.ok(html.includes(t),'city-scale-camera '+t);
 assert.ok(!html.includes("['#a79cc0','#948bb0'"),'purple cobble palette removed');
 console.log('ash-city scale-camera-unify fps10 labels ok');
 // settlements pixel rebuild: Grainfield -> Rootwood -> Ironhollow, own solids/wells/NPC doors
@@ -546,3 +546,6 @@ console.log('simple-engine settlements-pixel-rebuild ok');
 // pixel env designed individually diverse
 for(const t of ['pixel-env1.webp','pixel-env2.webp','48 individually designed pixel env entities','every detail individually designed/framed/diverse, city then settlements',"scatter(scn,'pebble'","scatter(scn,'lamp'","scatter(scn,'tree'",'gentle living sway, one piece'])assert.ok(html.includes(t),'pixel-env '+t);
 console.log('pixel-env-designed pebbles-trees-lanterns ok');
+
+for(const t of ['mature dark-fantasy Ash City complete map redesign','mature dark-fantasy buildings redesign sheet 4x3','mature dark environment redesign sheet 7x3','mature-dark-redesign-v13'])assert.ok(html.includes(t),'mature '+t);
+console.log('mature-dark-redesign city-buildings-env ok');

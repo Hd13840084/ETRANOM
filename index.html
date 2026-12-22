@@ -128,7 +128,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-pixel-env-designed-v12'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-mature-dark-redesign-v13'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -149,7 +149,7 @@ addEventListener('error',e=>recoverFromError(e.error||e.message));
 addEventListener('unhandledrejection',e=>recoverFromError(e.reason));
 const IMG={},IMG_SRC={};function im(k,src,now){const i=new Image();i.decoding='async';IMG[k]=i;IMG_SRC[k]=src+(src.includes('?')?'&':'?')+'v='+BUILD;if(now){i.fetchPriority='high';i.src=IMG_SRC[k]}return i} // Ash City first: only city plates load at boot, settlements/regions/interiors lazy (lag root: 25 plates decoded at once)
 function ensureImg(k){const i=IMG[k];if(i&&IMG_SRC[k]&&!i.src)i.src=IMG_SRC[k];return i} // lazy plate load on scene entry, cache-bust: new build never mixes old plates
-im('city','assets/redesign/designed/pixel-town.webp',1); // pixel town exactly like settlements/reference video
+im('city','assets/redesign/designed/pixel-town.webp',1); // mature dark-fantasy Ash City complete map redesign, detailed pixel, not childish
 im('inside','assets/redesign/designed/pixel-interior.webp');
 im('in_blacksmith','assets/redesign/designed/interior-blacksmith.webp');
 im('in_inn','assets/redesign/designed/interior-inn.webp');
@@ -333,18 +333,18 @@ const WORLD={city:mkW(1408,1760,'city'),inside:mkW(1792,1344,'inside',0),forest:
 const wMin=w=>[-w.ox,-w.oy],wMax=w=>[w.pw+w.ox,w.ph+w.oy];
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
 const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:72} // same scale as hero (Bram never towers over Eron);
-const SPAWN={x:704,y:1015}; // fountain core spawn: plaza, cobble roads and buildings in first frame
+const SPAWN={x:704,y:980}; // fountain core spawn: plaza, cobble roads and buildings in first frame
 const hero={x:SPAWN.x,y:SPAWN.y,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72}; // chibi scale like reference video: hero slightly shorter than its 88px door
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0},keyVec={x:0,y:0},keyRun=false;
 const doors=[
- {n:'معبد آتش سنا',x:985,y:1335},{n:'دروازه شمالی · جنگل سوخته',x:704,y:92,forest:1},
- {n:'کیمیاگری لیورا',x:1205,y:590},{n:'مسافرخانه الا',x:205,y:835},
- {n:'انجمن تورن',x:704,y:382},{n:'آهنگری برام',x:300,y:510},
- {n:'درمانگاه نارا',x:430,y:1145},{n:'بازار رن',x:1170,y:860},
- {n:'تالار نبرد',x:930,y:382},{n:'افسونگر آمون',x:1285,y:675},
- {n:'اصطبل میرا',x:180,y:1415},{n:'نگهبانی آردن',x:704,y:1595},
+ {n:'معبد آتش سنا',x:390,y:1160},{n:'دروازه شمالی · جنگل سوخته',x:704,y:92,forest:1},
+ {n:'کیمیاگری لیورا',x:420,y:470},{n:'مسافرخانه الا',x:230,y:810},
+ {n:'انجمن تورن',x:704,y:360},{n:'آهنگری برام',x:190,y:370},
+ {n:'درمانگاه نارا',x:1210,y:830},{n:'بازار رن',x:900,y:1210},
+ {n:'تالار نبرد',x:1250,y:1170},{n:'افسونگر آمون',x:1150,y:430},
+ {n:'اصطبل میرا',x:170,y:1340},{n:'نگهبانی آردن',x:620,y:1450},
  {n:'دروازه جنوبی · آبادی گرین‌فیلد',x:704,y:1685,settlement:1},
- {n:'دروازه غربی · آبادی روت‌وود',x:92,y:880,rootwood:1},{n:'دروازه شرقی · آبادی آیرون‌هالو',x:1320,y:880,ironhollow:1}];
+ {n:'دروازه غربی · آبادی روت‌وود',x:92,y:880,rootwood:1},{n:'دروازه شرقی · آبادی آیرون‌هالو',x:1320,y:880,ironhollow:1}]; // doors on mature map buildings
 // Ash City complete: 11 buildings, each with its keeper, story and real services.
 const BUILDINGS={
  'آهنگری برام':{npc:2,who:'برام آهنگر',desc:'کوره داغ است و بوی فولاد می‌آید.',svc:[['ارتقای سلاح (+۴ حمله)',80],['زره خاکستر (+۲ دفاع)',70],['ساخت شمشیر مذاب (۲ سنگ مذاب)',0],['ساخت زره پوست (۳ پوست خاکستر)',0],['ساخت تیغه کهربا (۳ خار کهربایی)',0],['ساخت زره کریستال یخ (۳ کریستال یخ)',0],['ساخت تیغه ابسیدین (۲ ابسیدین سیاه)',0],['ساخت زره خلأ (۲ کریستال خلأ)',0],['تعمیر تجهیزات',20]]},
@@ -415,7 +415,7 @@ function gainXp(xp){S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv
 // Every one of the 11 buildings is a solid body, not a photo: footprint sits
 // on its door, front step (door.y-30) stays walkable so entry still works.
 // North-row buildings are narrower so alleys to the north gate stay open.
-const PIXEL_SOLID={'انجمن تورن':[470,55,470,300],'تالار نبرد':[940,80,250,275],'آهنگری برام':[105,285,360,205],'کیمیاگری لیورا':[1010,300,360,265],'افسونگر آمون':[1160,470,235,185],'مسافرخانه الا':[15,545,330,265],'بازار رن':[985,680,410,250],'درمانگاه نارا':[205,930,330,190],'معبد آتش سنا':[825,1025,430,285],'اصطبل میرا':[0,1200,330,195],'نگهبانی آردن':[560,1460,288,105]};
+const PIXEL_SOLID={}; // mature map solids from door footprints
 const BUILDING_SOLIDS=doors.filter(d=>!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow)
  .map(d=>{const r=PIXEL_SOLID[d.n]||[d.x-120,d.y-240,240,210];return[r[0],r[1],r[2],r[3],d]}); // pixel-plate buildings solid, front step open
 // South gate wall: solid wall segments flank the gate gap so the wall
@@ -431,7 +431,7 @@ const SETTLE={
  rootwood:{well:[718,520],solids:[[40,40,420,360],[430,0,330,230],[900,0,460,210],[10,470,380,300],[980,650,420,300],[60,1120,420,340]]]}, // Rootwood: cabins, herb shop, purple house, river (bridges at gaps in route)
  ironhollow:{well:[676,1120],solids:[[430,0,520,250],[110,300,330,220],[300,520,340,240],[40,760,360,260],[800,620,500,300],[140,1080,360,300],[740,1200,360,260],[1080,1280,328,480]]}}; // Ironhollow: mine, houses, forge, stream
 const SETTLEMENT_SOLIDS=SETTLE.settlement.solids;
-const fountain={x:704,y:805,rx:150,ry:92}; // pixel-town fountain centre, Grainfield scale
+const fountain={x:704,y:740,rx:150,ry:92}; // mature Ash City crystal fountain centre
 const CITY_DISTRICTS=[['🏛 بخش مرکزی · فواره کریستال',704,620],['🛍 بخش تجاری · بازار و مسافرخانه',300,760],['⚒ بخش خدمات و حرفه‌ها',1120,560],['⚔ بخش اجتماعی و ماجراجویان',820,300],['🏠 بخش مسکونی و آرام',420,1320]]; // Ash City five sections complete
 function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:68+((i*3)%5),say,talk:4+i*2.7}}
 const npcs=[
@@ -746,7 +746,7 @@ function drawOuterDistricts(w,g,key){ // fill outer districts: anime houses, gar
   if(ringD<.14)continue; // ring road clear
   const kind=rnd();
   if(kind<.58){ // pixel house entity from designed sheet, exactly like core buildings
-   const hw=210+rnd()*110,hh=hw*1.25;
+   const hw=210+rnd()*110,hh=hw; // mature square building frames
    g.fillStyle='rgba(70,120,70,.5)';g.beginPath();g.ellipse(px,py+hh*.34,hw*.72,hh*.22,0,0,7);g.fill();
    g.fillStyle='rgba(15,10,28,.42)';g.beginPath();g.ellipse(px,py+hh*.42,hw*.5,18,0,0,7);g.fill();
    if(IMG.houses&&IMG.houses.complete&&IMG.houses.naturalWidth){const cells=Object.values(HOUSE_CELL),cell=cells[(rnd()*cells.length)|0];
@@ -1013,18 +1013,18 @@ function drawProp(q){
  const ph=q.seed,sw=Math.sin(tNow*2.3+ph),sw2=Math.sin(tNow*3.7+ph*2),lite=detail<.85;
  x.save();x.translate(q.x,q.y);x.scale(q.s,q.s);x.lineCap='round';x.lineJoin='round';
  const shadow=(rx,ry)=>{x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.ellipse(0,3,rx,ry,0,0,7);x.fill()};
- const ENV={tree:[1,0,0,205],burntTree:[1,4,0,200],lamp:[1,1,1,118],pebble:[1,0,2,78],rock:[1,2,2,112],crystal:[1,3,2,104],bush:[1,4,2,104],barrel:[1,0,3,84],crate:[1,1,3,88],grass:[1,5,3,82],flower:[1,5,2,96],signpost:[1,5,1,112],brazier:[1,4,1,104],mushroom:[1,4,3,88],fence:[2,0,0,118],bench:[2,3,0,112],pot:[2,2,0,92],column:[2,4,1,150],stump:[2,0,3,104]};
+ const ENV={tree:[1,0,0,205],burntTree:[1,1,0,200],lamp:[1,4,0,92],pebble:[1,6,0,86],rock:[1,0,1,112],crystal:[1,1,1,104],bush:[1,5,2,104],barrel:[1,2,1,84],crate:[1,3,1,88],grass:[1,5,2,82],flower:[1,6,2,88],signpost:[1,3,0,92],brazier:[1,5,0,96],mushroom:[1,6,2,88],fence:[1,6,1,118],bench:[1,4,1,112],pot:[1,2,1,80],column:[1,2,2,110],stump:[1,1,0,104]}; // mature dark environment redesign sheet 7x3
  let env=ENV[q.kind];
- if(env&&q.kind==='tree')env=[1,[0,1,2,3,5][Math.abs(ph*7|0)%5],0,205];
- if(env&&q.kind==='lamp')env=[1,[0,1,2,3][Math.abs(ph*5|0)%4],1,118];
- if(env&&q.kind==='pebble')env=[1,Math.abs(ph*3|0)%2,2,78];
- if(env&&q.kind==='bush')env=[1,4+Math.abs(ph*3|0)%2,2,104];
- if(env&&q.kind==='crystal')env=[2,Math.abs(ph*3|0)%3,1,104];
+ if(env&&q.kind==='tree')env=[1,[0,0,2,1][Math.abs(ph*7|0)%4],0,205];
+ if(env&&q.kind==='lamp')env=[1,[3,4][Math.abs(ph*5|0)%2],0,92];
+ 
+ 
+ 
  const envImg=env&&IMG['env'+env[0]];
- if(envImg&&envImg.complete&&envImg.naturalWidth){const ew=env[3],eh=ew;
+ if(envImg&&envImg.complete&&envImg.naturalWidth){const ew=env[3],eh=ew*448/256; // mature sheet cell 256x448
   shadow(ew*.34,ew*.09);x.imageSmoothingEnabled=false;
   if(q.kind==='tree'||q.kind==='grass'||q.kind==='flower')x.rotate(Math.sin(tNow*1.8+ph)*.012); // gentle living sway, one piece
-  x.drawImage(envImg,env[1]*320,env[2]*320,320,320,-ew/2,-eh+8,ew,eh);x.restore();return}
+  x.drawImage(envImg,env[1]*256,env[2]*448,256,448,-ew/2,-eh+8,ew,eh);x.restore();return}
  switch(q.kind){
  case 'pebble':{ // a cluster of individual stones with a travelling glint
   for(let i=0;i<5;i++){const px=(hash2(ph,i)-.5)*26,py=(hash2(i,ph)-.5)*8,r=2.4+hash2(ph*3,i)*3.4;
@@ -1286,7 +1286,7 @@ const BUILDING_STYLE={
  'بازار رن':['#5a3a24','#a06a30','#ffd76a'],'تالار نبرد':['#40242c','#7a2438','#ff5a6a'],
  'افسونگر آمون':['#34245a','#5a3a9a','#c99aff'],'اصطبل میرا':['#4a3520','#7a5228','#e8c98a'],
  'نگهبانی آردن':['#2c3448','#46587a','#bcd2ff'],'دروازه شمالی · جنگل سوخته':['#33302c','#54443a','#ffb36a']};
-const HOUSE_CELL={'مسافرخانه الا':[0,30,352,540],'آهنگری برام':[352,30,352,540],'کیمیاگری لیورا':[704,30,352,540],'انجمن تورن':[1056,30,352,540],'معبد آتش سنا':[0,600,352,540],'بازار رن':[352,600,352,540],'افسونگر آمون':[704,600,352,540],'تالار نبرد':[1056,600,352,540],'درمانگاه نارا':[0,1170,469,560],'اصطبل میرا':[469,1170,469,560],'نگهبانی آردن':[938,1170,470,560]};
+const HOUSE_CELL={'آهنگری برام':[0,0,448,448],'مسافرخانه الا':[448,0,448,448],'کیمیاگری لیورا':[896,0,448,448],'انجمن تورن':[1344,0,448,448],'درمانگاه نارا':[0,448,448,448],'افسونگر آمون':[448,448,448,448],'معبد آتش سنا':[896,448,448,448],'نگهبانی آردن':[1344,448,448,448],'بازار رن':[0,896,448,448],'تالار نبرد':[448,896,448,448],'اصطبل میرا':[896,896,448,448]}; // mature dark-fantasy buildings redesign sheet 4x3
 function drawBuilding(d){
  const cell=HOUSE_CELL[d.n];
  if(cell&&IMG.houses.complete&&IMG.houses.naturalWidth){
