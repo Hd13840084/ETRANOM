@@ -355,3 +355,8 @@ console.log('simple-engine anime-cooking ok');
 for(const k of ['CROPS','gardenPanel','function plant(','function harvest(','باغ انیمه‌ای','S.garden','FPS-budgeted particle count'])
  if(!html.includes(k))throw new Error('garden missing '+k);
 console.log('simple-engine anime-garden-fps ok');
+
+// anime fashion aura + FPS sparkle guard
+for(const k of ['AURAS','fashionPanel','buyAura','pickAura','مد انیمه‌ای','FPS guard: sparkle trail'])
+ if(!html.includes(k))throw new Error('fashion missing '+k);
+console.log('simple-engine anime-fashion-fps ok');
