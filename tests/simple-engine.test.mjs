@@ -4,7 +4,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 90000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-22-no-door-shapes-interiors-legs-v143'"), 'build v143');
+assert.ok(html.includes("const BUILD='2026-12-22-wall-collision-tap-move-v144'"), 'build v144');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -39,4 +39,6 @@ for(const k of ['W<H?880:1240','old-video HUD minimap','FPS60 adaptive','imageSm
 assert.ok(!html.includes('<b>☰</b>'),'menu icon not tofu glyph');
 for(const k of ['function loadPlate','plateReady','rel="preload" as="image"','no floating entrances/NPCs/hero until the city plate is really ready','retry on error or 12s stall'])
   assert.ok(html.includes(k),'loading '+k);
-console.log('simple-engine ok: no door shapes + harmonious interiors + slower hero legs v143');
+for(const k of ['v144 wall collision inset','62px inset from every wall edge','never on wall crown','v144 tap-to-move','tap target kept','arrive: stop at tapped point','joystick overrides tap target','blocked: cancel tap walk','v144 one label at a time','gate label above hero','v144 NPC scale harmonized','v144 cat scale harmonized'])
+  assert.ok(html.includes(k),'v144 fix '+k);
+console.log('simple-engine ok: wall collision inset + tap-to-move + label/scale fixes v144');
