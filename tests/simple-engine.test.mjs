@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 180000, 'simple index stays light (separate framed entities, still ~100KB)');
-assert.match(html, /pixel-town\.webp/);
+assert.match(html, /anime-town\.webp/);
 assert.match(html, /pixel-interior\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
 assert.match(html, /classic\.html/);
@@ -151,8 +151,8 @@ assert.doesNotMatch(html,/x\.drawImage\(img,0,0,w\.w,w\.h\)/,'no single plate im
 console.log('simple-engine framed-separate-entities ok');
 
 // FPS + scale fix stage (live check: 10 FPS, oversized pebbles, displaced roofs)
-assert.match(html,/qDpr=innerWidth>900\?\.68:\.8,detail=\.6/,'render starts at light DPR/detail for high FPS');
-assert.match(html,/fpsEma<24/,'adaptive quality drops DPR and detail in tiers');
+assert.match(html,/qDpr=innerWidth>900\?\.55:\.65,detail=\.45/,'render starts at light DPR/detail for high FPS');
+assert.match(html,/fpsEma<20/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/if\(q\.tall&&inView\(q,frameBounds\)\)/,'tall props culled to viewport');
 assert.match(html,/bodies\.forEach\(b=>\{if\(b\.e===hero\|\|inView\(b\.e,frameBounds\)\)/,'bodies culled to viewport');
@@ -236,7 +236,7 @@ assert.match(html,/strokeRect\(mx0\+\(cam\.x-vw2\/2\)/,'minimap viewport rectang
 console.log('simple-engine movement-camera-minimap-labels ok');
 
 // smooth unified turn + solid prominent buildings stage
-for (const t of ['function turnX','function applyTurn','width never collapses below 82%','no page-flip/sheet','share ONE transform','smooth turn: face crosses zero gradually','const BUILDING_SOLIDS','Every one of the 11 buildings is a solid body','const SETTLEMENT_SOLIDS','settlement houses solid','Buildings stand proud of the ground','occluded and','grounded base shadow'])
+for (const t of ['function turnX','function applyTurn','width never collapses below 94%','no page-flip/sheet','share ONE','const BUILDING_SOLIDS','Every one of the 11 buildings is a solid body','const SETTLEMENT_SOLIDS','Settlement houses are solid','occluder'])
   assert.ok(html.includes(t), 'turn-buildings stage ' + t);
 assert.ok(!html.includes('e.face=.16*Math.sign'), 'sheet-flip clamp removed');
 console.log('simple-engine smooth-turn-solid-buildings ok');
@@ -245,9 +245,17 @@ console.log('simple-engine smooth-turn-solid-buildings ok');
 assert.match(html,/#act\{position:fixed/,'interact button fixed, not overridden by .pill relative');
 assert.match(html,/physical WASD: works on Persian keyboard/,'WASD uses physical key codes');
 assert.match(html,/never stand on roof/,'NPC inside solid steps out');
-assert.match(html,/real map thumbnail, not dark dots/,'minimap shows plate thumbnail');
+assert.match(html,/cached thumbnail, not dark dots/,'minimap shows plate thumbnail');
 assert.match(html,/unicode-bidi:isolate/,'HUD coin/level bidi isolated');
-assert.match(html,/visible crop only/,'plate drawn as visible crop for FPS');
+assert.match(html,/visible crop of pre-rendered plate only/,'plate drawn as visible crop for FPS');
 assert.match(html,/no prop may sit on a roof/,'props pruned off roofs');
 assert.match(html,/faCanvas/,'canvas Persian ZWNJ normalised');
 console.log('simple-engine live-faults-fix ok');
+
+// live FPS10/turn/seam/interact/roofs/scale/cat/minimap root fix
+for (const t of ['function plateCanvas','function blitPlate','Pre-rendered plate cache','never disappears','feathered edges','only drawn when a body is actually behind it','cached thumbnail, not dark dots','minimap readability','same scale as hero','cat outline: never a black silhouette','eyes + whiskers','sim culling far bodies','FPS10 root fix'])
+  assert.ok(html.includes(t), 'root fix ' + t);
+assert.match(html,/\.94\+\.06\*Math\.min/,'turnX magnitude never below .94');
+assert.match(html,/#act\{[^}]*display:block!important[^}]*z-index:60|#act\{position:fixed;z-index:60;display:block!important/,'interact always visible above veil/panel');
+assert.ok(!html.includes('(.82+.18'), 'old .82 slice turn removed');
+console.log('simple-engine fps-turn-seam-root-fix ok');

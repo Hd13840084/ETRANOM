@@ -8,7 +8,8 @@
 .pill:after{content:'';position:absolute;top:0;bottom:0;width:38%;left:-45%;background:linear-gradient(100deg,transparent,#ffffff90,transparent);animation:shine 2.8s infinite}
 @keyframes shine{55%,100%{left:115%}}
 .pill:active{transform:translateX(-50%) scale(.96)}
-#act{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));animation:actGlow 1.9s ease-in-out infinite;max-width:92vw;white-space:nowrap}
+#act{position:fixed;z-index:60;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));animation:actGlow 1.9s ease-in-out infinite;max-width:92vw;white-space:nowrap}
+@media(max-height:500px){#act{padding:9px 20px;font-size:15px;bottom:8px}#joy{width:92px;height:92px;bottom:56px}}
 @keyframes actGlow{50%{box-shadow:0 6px 26px #000a,0 0 34px #ffb52eaa,inset 0 2px 0 #fff9}}
 #top{top:calc(10px + env(safe-area-inset-top));right:10px;display:flex;gap:8px}
 #top button{width:58px;padding:7px 2px 5px;background:linear-gradient(165deg,#3a2163e8,#1b0f33f0);color:#ffe9a8;border:2px solid #c9a227;border-radius:16px;font:800 11px Tahoma;cursor:pointer;box-shadow:0 5px 16px #0009,inset 0 0 0 2px #8b6fd866}
@@ -98,9 +99,17 @@
 #fade.on{opacity:1;pointer-events:auto}
 #fade b{display:block;font-size:30px;color:#ffd76a;text-shadow:0 0 26px #ffb52e88}
 #fade small{color:#cbb8ff;font-size:15px}
+
+/* ETRANOM anime style: pastel violet/pink, rounded chibi JRPG panels */
+body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#241038f8);border-color:#ffb7d9;outline-color:#c9a7ff;border-radius:30px}
+.phead h2{color:#ffd7ec}.phead .ic{border-color:#ffb7d9;background:radial-gradient(circle at 40% 30%,#8b5cc9,#3a2163)}
+.tile,.row,.card{border-color:#c9a7ff88;border-radius:20px}.dlg img{border-color:#ffb7d9;border-radius:22px;background:radial-gradient(circle at 50% 25%,#8b5cc9,#241638)}
+#stat,#top button{border-color:#ffb7d9;border-radius:22px}#stat .face{border-color:#ffb7d9}
+.pill{background:linear-gradient(#ffe3f1,#ffb7d9 55%,#e88ac0);color:#4a1030;border-color:#fff0f7}
+#battle{background:linear-gradient(rgba(42,16,64,.82),rgba(24,8,48,.94)),url('assets/redesign/anime/anime-town.webp') center/cover}
 </style></head><body>
 <canvas id="cv"></canvas>
-<div class="hud" id="stat"><img class="face" src="assets/redesign/sprites/warrior_2.webp" alt="Eron"><div>
+<div class="hud" id="stat"><img class="face" src="assets/redesign/anime/hero-warrior.webp" alt="Eron"><div>
 <div><b>Eron</b> <span id="lvb">سطح ۱</span> <span class="price">🪙 <span id="coinv">۰</span></span></div>
 <div class="mbar mhp"><i id="hpb"></i></div><div class="mbar mmp"><i id="mpb"></i></div><div class="mbar mxp"><i id="xpb"></i></div>
 </div></div>
@@ -122,9 +131,9 @@
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d');
-let W,H,DPR,qDpr=innerWidth>900?.68:.8,detail=.6;function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);x.imageSmoothingEnabled=false}addEventListener('resize',rs);rs();
+let W,H,DPR,qDpr=innerWidth>900?.55:.65,detail=.45;function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);x.imageSmoothingEnabled=false}addEventListener('resize',rs);rs();
 const IMG={};function im(k,src){const i=new Image();i.src=src;IMG[k]=i;return i}
-im('city','assets/redesign/designed/pixel-town.webp');
+im('city','assets/redesign/anime/anime-town.webp'); // ETRANOM anime style
 im('inside','assets/redesign/designed/pixel-interior.webp');
 im('in_blacksmith','assets/redesign/designed/interior-blacksmith.webp');
 im('in_inn','assets/redesign/designed/interior-inn.webp');
@@ -152,19 +161,34 @@ let curRegion=1;
 im('forest','assets/redesign/designed/pixel-forest.webp');
 im('settlement','assets/redesign/designed/pixel-settlement.webp');
 im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
-im('hero','assets/redesign/sprites/warrior_2.webp');
+im('hero','assets/redesign/anime/hero-warrior.webp');
 im('houses','assets/redesign/designed/pixel-houses.webp');
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
-['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
- .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
+['guild','alchemy','blacksmith','priestess','stable','inn','healer','enchanter','merchant','guard']
+ .forEach((s,i)=>im('npc'+i,'assets/redesign/anime/npc-'+s+'.webp')); // anime NPCs
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;S.story??=0;S.bosses??={};S.lore??={};S.day??=null;S.mkt??={sold:0,bought:0};IMG.hero.src='assets/redesign/sprites/'+S.cls+'_'+S.spec+'.webp';if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;S.story??=0;S.bosses??={};S.lore??={};S.day??=null;S.mkt??={sold:0,bought:0};IMG.hero.src='assets/redesign/anime/hero-'+S.cls+'.webp';if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
 // save integrity (security): clamp tampered/corrupt values, checksum on every save
 function clampSave(){S.lv=Math.min(100,Math.max(1,S.lv|0||1));S.coin=Math.min(9999999,Math.max(0,S.coin|0));S.pot=Math.min(999,Math.max(0,S.pot|0));S.atk=Math.min(9999,Math.max(0,S.atk|0));S.def=Math.min(9999,Math.max(0,S.def|0));S.hp=Math.max(1,Math.min(100+(S.lv-1)*24,S.hp|0||100));S.mp=Math.max(0,Math.min(50+(S.lv-1)*10,S.mp|0));for(const k in S.mat)S.mat[k]=Math.min(9999,Math.max(0,S.mat[k]|0))}
 function saveSig(){let h=5381;const t=[S.lv,S.coin,S.pot,S.atk,S.def,S.kills,S.qdone].join(':');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h}
 if(S._sig!==undefined&&S._sig!==saveSig())clampSave(); // tampered save: values re-clamped, never trusted raw
 clampSave();
 function save(){clampSave();S._sig=saveSig();localStorage.setItem('etranom-simple',JSON.stringify(S))}
+// Pre-rendered plate cache: each plate is downscaled ONCE to an offscreen
+// canvas; per frame we blit only the visible crop of that small canvas
+// (never re-rasterise a 2048px plate, never full-plate minimap redraw).
+const plateCache=new Map();
+function plateCanvas(img,maxW=1024){if(!img||!img.complete||!img.naturalWidth)return null;
+ const k=img.src+'@'+maxW;let c=plateCache.get(k);
+ if(!c){c=document.createElement('canvas');const sc=Math.min(1,maxW/img.naturalWidth);
+  c.width=Math.max(2,Math.round(img.naturalWidth*sc));c.height=Math.max(2,Math.round(img.naturalHeight*sc));
+  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.drawImage(img,0,0,c.width,c.height);
+  plateCache.set(k,c)}return c}
+function blitPlate(img,w,b){const c=plateCanvas(img);if(!c)return false;
+ const sx=c.width/w.w,sy=c.height/w.h;
+ const vx=Math.max(0,b.x0),vy=Math.max(0,b.y0),vx1=Math.min(w.w,b.x1),vy1=Math.min(w.h,b.y1);
+ if(vx1<=vx||vy1<=vy)return true;
+ x.drawImage(c,vx*sx,vy*sy,(vx1-vx)*sx,(vy1-vy)*sy,vx,vy,vx1-vx,vy1-vy);return true}
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
 
 const ZONES={1:['جنگل سوخته','بیشه خار','تپه‌های خاکستر','رود وارداش','دشت جنوبی','خرابه‌های ریشه‌بند'],
@@ -182,7 +206,7 @@ function areaName(){const r=scene==='forest'?1:curRegion;return ZONES[r][curArea
 function areaLv(){const r=scene==='forest'?1:curRegion;return (r-1)*10+[1,3,5,7,9,10][curArea()]}
 const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'},settlement:{w:1408,h:1760,img:'settlement'},rootwood:{w:1408,h:1760,img:'rootwood'},ironhollow:{w:1408,h:1760,img:'ironhollow'},region:{w:1408,h:1760,img:'region2'}};
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
-const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:76};
+const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:72} // same scale as hero (Bram never towers over Eron);
 const hero={x:1024,y:960,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72}; // chibi scale like reference video: hero slightly shorter than its 88px door
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0},keyVec={x:0,y:0},keyRun=false;
 const doors=[
@@ -271,21 +295,21 @@ const solids=[...BUILDING_SOLIDS.map(r=>r.slice(0,4)),
 // Settlement houses are solid bodies too (shared by all 3 settlements).
 const SETTLEMENT_SOLIDS=[[60,90,460,470],[920,60,440,460],[40,800,440,440],[930,820,430,410],[60,1330,400,350],[520,1420,360,300]];
 const fountain={x:1024,y:715,rx:265,ry:185};
-function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:64+((i*3)%5),say,talk:4+i*2.7}}
+function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:68+((i*3)%5),say,talk:4+i*2.7}}
 const npcs=[
- npc('تورن',0,1024,560,[[1024,560],[900,600],[1150,600]],'مأموریت تازه داریم!'),
- npc('لیورا',1,1455,590,[[1455,590],[1330,650],[1455,700]],'معجون تازه رسید'),
+ npc('تورن',0,1024,600,[[1024,600],[900,640],[1150,640]],'مأموریت تازه داریم!'),
+ npc('لیورا',1,1455,640,[[1455,640],[1330,700],[1455,740]],'معجون تازه رسید'),
  npc('برام',2,640,1130,[[640,1130],[780,1140],[700,1210]],'شمشیرت رو تیز کنم؟'),
- npc('سنا',3,470,590,[[470,590],[600,640],[520,720]],'آتش معبد روشنه'),
+ npc('سنا',3,470,640,[[470,640],[600,700],[520,760]],'آتش معبد روشنه'),
  npc('میرا',4,360,1240,[[360,1240],[500,1250],[430,1320]],'اسب‌ها آماده‌ان'),
- npc('الا',5,1600,880,[[1600,880],[1500,940],[1620,980]],'اتاق خالی داریم'),
+ npc('الا',5,1600,960,[[1600,960],[1500,1010],[1620,1050]],'اتاق خالی داریم'),
  npc('نارا',6,1530,1025,[[1530,1025],[1400,1080],[1530,1140]],'زخمی؟ بیا درمانگاه'),
- npc('آمون',7,780,525,[[780,525],[880,580],[760,640]],'کریستال‌ها می‌درخشن'),
- npc('رن',8,450,880,[[450,880],[560,900],[480,960]],'بهترین قیمت بازار!'),
- npc('آردن',9,1240,525,[[1240,525],[1130,580],[1300,620]],'شهر امنه، قهرمان')];
+ npc('آمون',7,780,590,[[780,590],[880,640],[760,700]],'کریستال‌ها می‌درخشن'),
+ npc('رن',8,470,980,[[470,980],[590,1000],[500,1060]],'بهترین قیمت بازار!'),
+ npc('آردن',9,1240,590,[[1240,590],[1130,640],[1300,690]],'شهر امنه، قهرمان')];
 const snpcs=[
  npc('امید آسیابان',4,704,330,[[704,330],[704,560],[520,760],[704,900]],'گندم تازه آسیاب شد'),
- npc('طلا نانوا',5,980,760,[[980,760],[820,880],[860,1080]],'نان گرم داریم!'),
+ npc('طلا نانوا',5,820,900,[[820,900],[760,1020],[860,1120]],'نان گرم داریم!'),
  npc('پیرمرد آبادی',9,560,1150,[[560,1150],[640,1280],[560,1390]],'چاه آبادی شفابخش است')];
 const rnpcs=[
  npc('سورین شکارچی',2,704,380,[[704,380],[704,620],[540,820],[704,980]],'رد گرگ‌ها تا روت‌وود آمده'),
@@ -298,7 +322,7 @@ const inpcs=[
 const compE={n:'همراه',x:960,y:980,route:[[960,980]],ri:0,wait:0,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:44,c:'#ffd76a'};
 const wolf={n:'گرگ خاکستر',i:2,x:1280,y:720,route:[[1280,720],[1050,820],[900,650],[1150,560]],ri:0,wait:0,dir:-1,face:-1,phase:0,moving:false,run:true,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:64,respawn:0};
 const lamps=[[820,430],[1230,430],[800,700],[1250,700],[850,980],[1200,980],[500,620],[1560,620]];
-const pets=[{x:900,y:860,route:[[900,860],[1150,900],[1024,1020],[850,980]],ri:0,wait:0,dir:1,face:1,phase:1,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:27,c:'#3a2b4d'},
+const pets=[{x:900,y:860,route:[[900,860],[1150,900],[1024,1020],[850,980]],ri:0,wait:0,dir:1,face:1,phase:1,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:27,c:'#6b5a8a'},
 {x:1500,y:760,route:[[1500,760],[1650,850],[1500,900]],ri:0,wait:1,dir:-1,face:-1,phase:3,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:25,c:'#8a5a34'},
 {x:520,y:820,route:[[520,820],[700,880],[560,950]],ri:0,wait:2,dir:1,face:1,phase:5,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:23,c:'#d8d2e8'}];
 
@@ -405,7 +429,7 @@ function gait(e,dt,moved){ // phase from real distance: feet never slide
  const stride=34+30*e.runBlend;e.phase+=moved*Math.PI/stride;
  e.moveBlend=damp(e.moveBlend,e.moving?1:0,e.moving?9:6,dt);
  e.runBlend=damp(e.runBlend,e.moving&&e.run?1:0,5,dt);
- e.face=damp(e.face??e.dir,e.dir,6.5,dt); // smooth turn: face crosses zero gradually, never clamped into a thin sheet
+ e.face=damp(e.face??e.dir,e.dir,9,dt); // smooth turn: face crosses zero gradually, width floor keeps body whole
  e.speed=Math.hypot(e.vx||0,e.vy||0)}
 function updateNpc(e,dt,speed){
  if(blocked(e.x,e.y)){const q=nearestFree(e.x,e.y+140);e.x=q[0];e.y=q[1]} // never stand on roof / inside solid
@@ -422,13 +446,13 @@ function updateNpc(e,dt,speed){
  gait(e,dt,moved);
  if(e.moving&&Math.random()<dt*9*e.moveBlend)parts.push({x:e.x+(Math.random()-.5)*18,y:e.y+2,vx:(Math.random()-.5)*16,vy:-10-Math.random()*14,l:.55,r:4+Math.random()*5});
 }
-// Unified body turn: width never collapses below 82% (no page-flip/sheet
-// look); the turn reads through a gentle lean + skew while limbs and sprite
-// share ONE transform, so the character stays a single solid piece.
-function turnX(e){const f=e.face??e.dir;return (f<0?-1:1)*(.82+.18*Math.min(1,Math.abs(f)))}
+// Unified body turn: width never collapses below 94% (no page-flip/sheet,
+// no vertical slice, never disappears); limbs and sprite share ONE
+// transform, so the character stays a single solid piece.
+function turnX(e){const f=e.face??e.dir;return (f<0?-1:1)*(.94+.06*Math.min(1,Math.abs(f)))}
 function applyTurn(e,bob,sway){x.translate(e.x,e.y-bob);const f=e.face??e.dir,
- lag=Math.max(-1,Math.min(1,(e.dir||1)-f)); // turn lag drives lean/skew
- x.rotate(sway+lag*.06);x.transform(1,0,lag*.15,1,0,0);x.scale(turnX(e),1)}
+ lag=Math.max(-1,Math.min(1,(e.dir||1)-f)); // turn lag drives a whisper of lean
+ x.rotate(sway+lag*.025);x.transform(1,0,lag*.05,1,0,0);x.scale(turnX(e),1)}
 function sprite(img,e,name){
  // Multi-harmonic gait sampled every display frame. Articulated limbs are
  // drawn BEHIND the full-body sprite, so hips/shoulders stay attached to the
@@ -438,8 +462,8 @@ function sprite(img,e,name){
  const sway=mb*Math.sin(ph)*(.022+.028*rb)+(1-mb)*Math.sin(tNow*1.4+ph)*.009;
  x.fillStyle='rgba(0,0,0,.4)';x.beginPath();
  x.ellipse(e.x,e.y+3,e.h*.27*(1-mb*Math.abs(Math.sin(ph))*.14),e.h*.07,0,0,7);x.fill();
- x.fillStyle='rgba(255,214,140,.22)';x.beginPath(); // cheap body light, no gradient per NPC
- x.ellipse(e.x,e.y-e.h*.48,e.h*.52,e.h*.58,0,0,7);x.fill();
+ if(detail>.5){x.fillStyle='rgba(255,214,140,.22)';x.beginPath(); // cheap body light, no gradient per NPC
+ x.ellipse(e.x,e.y-e.h*.48,e.h*.52,e.h*.58,0,0,7);x.fill()}
  if(rb>.35&&mb>.5&&detail>.55){x.strokeStyle='rgba(255,233,168,'+(.22*rb)+')';x.lineWidth=2.4;x.lineCap='round';
   for(let i=0;i<2;i++){const ly=e.y-8-i*15-Math.sin(ph*2+i)*2;
    x.beginPath();x.moveTo(e.x-e.face*(22+i*8),ly);x.lineTo(e.x-e.face*(42+i*13),ly);x.stroke()}} // run speed lines
@@ -449,7 +473,7 @@ function sprite(img,e,name){
   x.moveTo(-5,-e.h*.76);
   x.quadraticCurveTo(-19-12*rb,-e.h*.68+Math.sin(ph*2-1.2)*5*mb,
    -27-20*rb,-e.h*.54+Math.sin(ph*2-2.1)*8*mb);x.stroke();
-  for(const side of[-1,1]){const cyc=ph+(side>0?Math.PI:0);
+  for(const side of(detail>.35||e===hero?[-1,1]:[])){const cyc=ph+(side>0?Math.PI:0); // prop/body culling: far NPC limbs shed first
    const sw=Math.sin(cyc)*amp,lift=mb*Math.pow(Math.max(0,Math.cos(cyc)),1.35)*(5+9*rb);
    const hipX=side*6,hipY=-e.h*.38,kneeX=side*7+sw*.45+lift*.35,kneeY=-e.h*.19-lift*.55;
    const footX=side*8+sw,footY=-lift;
@@ -482,8 +506,8 @@ function sprite(img,e,name){
   x.fillStyle='#3a2400';x.textAlign='center';x.fillText(faCanvas(e.say),e.x,by+22);x.restore()}}
 }
 const faCanvas=t=>String(t).replace(/\u200c/g,' '); // canvas Tahoma mangles ZWNJ: نیم‌فاصله -> space on canvas only
-function sign(t,cx,cy,alpha){t=faCanvas(t);x.save();x.globalAlpha=alpha;x.font='800 16px Tahoma';
- const w=x.measureText(t).width+26,b=frameBounds||viewBounds();
+const signW=new Map();function sign(t,cx,cy,alpha){t=faCanvas(t);x.save();x.globalAlpha=alpha;x.font='800 16px Tahoma';
+ let w=signW.get(t);if(!w){w=x.measureText(t).width+26;signW.set(t,w)}const b=frameBounds||viewBounds();
  cx=Math.max(b.x0+120+w/2,Math.min(b.x1-120-w/2,cx)); // label never clipped at screen edge
  x.fillStyle='rgba(73,44,24,.92)';x.strokeStyle='#c9a227';x.lineWidth=3;
  x.beginPath();x.roundRect(cx-w/2,cy-19,w,37,11);x.fill();x.stroke();
@@ -495,9 +519,7 @@ function drawGround(w){
  const b=viewBounds();
  if(scene==='inside'){
   const ik=insideName.includes('آهنگری')?'in_blacksmith':insideName.includes('مسافرخانه')?'in_inn':insideName.includes('کیمیاگری')?'in_alchemy':insideName.includes('انجمن')?'in_guild':insideName.includes('درمانگاه')?'in_clinic':insideName.includes('افسونگر')?'in_enchanter':insideName.includes('معبد')?'in_temple':insideName.includes('نگهبانی')?'in_guard':insideName.includes('بازار')?'in_market':insideName.includes('اصطبل')?'in_stable':insideName.includes('تالار')?'in_arena':'inside';
-  if(IMG[ik].complete&&IMG[ik].naturalWidth){const im2=IMG[ik],sx=im2.naturalWidth/w.w,sy=im2.naturalHeight/w.h;
-   const vx=Math.max(0,b.x0),vy=Math.max(0,b.y0),vx1=Math.min(w.w,b.x1),vy1=Math.min(w.h,b.y1);
-   x.drawImage(im2,vx*sx,vy*sy,(vx1-vx)*sx,(vy1-vy)*sy,vx,vy,vx1-vx,vy1-vy);return}
+  if(blitPlate(IMG[ik],w,b))return; // cached interior plate crop
   const wg=x.createLinearGradient(0,0,0,520);wg.addColorStop(0,'#3a2450');wg.addColorStop(1,'#241638');
   x.fillStyle=wg;x.fillRect(0,0,w.w,520);
   x.strokeStyle='rgba(201,162,39,.35)';x.lineWidth=3;
@@ -518,11 +540,8 @@ function drawGround(w){
   return;
  }
  const plate=scene==='region'?IMG[REGIONS[curRegion].img]:IMG[scene];
- if(plate&&plate.complete&&plate.naturalWidth){ // visible crop only: never rasterise the whole plate per frame
-  const sx=plate.naturalWidth/w.w,sy=plate.naturalHeight/w.h;
-  const vx=Math.max(0,b.x0),vy=Math.max(0,b.y0),vx1=Math.min(w.w,b.x1),vy1=Math.min(w.h,b.y1);
-  x.drawImage(plate,vx*sx,vy*sy,(vx1-vx)*sx,(vy1-vy)*sy,vx,vy,vx1-vx,vy1-vy);
-  if(scene==='rootwood'){x.fillStyle='rgba(16,64,34,.30)';x.fillRect(vx,vy,vx1-vx,vy1-vy)}
+ if(blitPlate(plate,w,b)){ // visible crop of pre-rendered plate only
+  if(scene==='rootwood'){x.fillStyle='rgba(16,64,34,.30)';x.fillRect(Math.max(0,b.x0),Math.max(0,b.y0),Math.min(w.w,b.x1)-Math.max(0,b.x0),Math.min(w.h,b.y1)-Math.max(0,b.y0))}
   return}
  const base=x.createLinearGradient(0,0,0,w.h);
  if(scene==='city'){base.addColorStop(0,'#2c2145');base.addColorStop(.55,'#241a3d');base.addColorStop(1,'#1b1233')}
@@ -575,7 +594,7 @@ function drawGround(w){
 let frameBounds=null;
 function drawProp(q){
  const b=frameBounds||viewBounds();if(!inView(q,b))return;
- const ph=q.seed,sw=Math.sin(tNow*2.3+ph),sw2=Math.sin(tNow*3.7+ph*2),lite=detail<.7;
+ const ph=q.seed,sw=Math.sin(tNow*2.3+ph),sw2=Math.sin(tNow*3.7+ph*2),lite=detail<.85;
  x.save();x.translate(q.x,q.y);x.scale(q.s,q.s);x.lineCap='round';x.lineJoin='round';
  const shadow=(rx,ry)=>{x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.ellipse(0,3,rx,ry,0,0,7);x.fill()};
  switch(q.kind){
@@ -936,7 +955,7 @@ function stepSim(dt){
  hero.dustAcc+=dt*hero.speed*(hero.run?.075:.04);
  while(hero.dustAcc>1){hero.dustAcc--;parts.push({x:hero.x+(Math.random()-.5)*24,y:hero.y+2,vx:-hero.vx*.14+(Math.random()-.5)*22,vy:-14-Math.random()*20,l:.7,r:5+Math.random()*7})}
  // living NPCs, pets and wolf share the same smooth locomotion
- if(scene==='city'){npcs.forEach((e,i)=>updateNpc(e,dt,((tNow+i*7)%23<4)?96:52+(i%4)*9));pets.forEach(e=>updateNpc(e,dt,88))}
+ if(scene==='city'){npcs.forEach((e,i)=>{if(Math.hypot(e.x-hero.x,e.y-hero.y)<1050)updateNpc(e,dt,((tNow+i*7)%23<4)?96:52+(i%4)*9)});pets.forEach(e=>{if(Math.hypot(e.x-hero.x,e.y-hero.y)<1050)updateNpc(e,dt,88)})} // sim culling far bodies
  if((scene==='forest'||scene==='region')&&tNow>wolf.respawn)updateNpc(wolf,dt,96);
  if(scene==='settlement')snpcs.forEach((e,i)=>updateNpc(e,dt,46+(i%3)*8));
  if(scene==='rootwood')rnpcs.forEach((e,i)=>updateNpc(e,dt,48+(i%3)*8));
@@ -966,7 +985,7 @@ function loop(t){requestAnimationFrame(loop);
  if(n>=4)acc=0;
  if(t-fpsTick>350){fpsTick=t;document.getElementById('fps').textContent=Math.round(fpsEma)+' FPS';
   // Adaptive quality budget: shed DPR + ground detail before frame rate falls.
-  const want=fpsEma<24?[.45,.25]:fpsEma<36?[.55,.4]:fpsEma<50?[.68,.6]:fpsEma<58?[.8,.8]:[.95,1];
+  const want=fpsEma<20?[.38,.18]:fpsEma<32?[.45,.3]:fpsEma<45?[.55,.45]:fpsEma<56?[.68,.65]:[.85,.85]; // FPS10 root fix: shed DPR/detail hard and early
   detail=want[1];
   if(Math.abs(want[0]-qDpr)>.03){qDpr=want[0];rs()}}
  draw();
@@ -978,10 +997,10 @@ function draw(){
  const img=IMG[w.img];
  drawGround(w);drawGroundDetails(w); // separate tiles/props, never one plate image
  // super-graphical living light (video style): hero glow, crystal pulse, fog
- {const hg=x.createRadialGradient(hero.x,hero.y-40,8,hero.x,hero.y-40,210);
+ if(detail>.55){const hg=x.createRadialGradient(hero.x,hero.y-40,8,hero.x,hero.y-40,210);
   hg.addColorStop(0,'rgba(255,220,150,.30)');hg.addColorStop(1,'rgba(255,220,150,0)');
   x.fillStyle=hg;x.beginPath();x.arc(hero.x,hero.y-40,210,0,7);x.fill()}
- if(scene==='city'){const pu=.5+Math.sin(tNow*2.2)*.18;
+ if(scene==='city'&&detail>.55){const pu=.5+Math.sin(tNow*2.2)*.18;
   const cg=x.createRadialGradient(fountain.x,fountain.y-190,10,fountain.x,fountain.y-190,430);
   cg.addColorStop(0,'rgba(190,110,255,'+pu*.5+')');cg.addColorStop(1,'rgba(150,70,255,0)');
   x.fillStyle=cg;x.beginPath();x.arc(fountain.x,fountain.y-190,430,0,7);x.fill();
@@ -993,7 +1012,7 @@ function draw(){
   fg.addColorStop(0,'rgba(205,190,235,.20)');fg.addColorStop(1,'rgba(205,190,235,0)');
   x.save();x.translate(fx,fy);x.scale(1,.34);x.translate(-fx,-fy);x.fillStyle=fg;
   x.beginPath();x.arc(fx,fy,330,0,7);x.fill();x.restore()}
- if(scene==='inside'){const ig=x.createRadialGradient(w.w/2,520,40,w.w/2,520,760);
+ if(scene==='inside'&&detail>.55){const ig=x.createRadialGradient(w.w/2,520,40,w.w/2,520,760);
   ig.addColorStop(0,'rgba(255,205,120,.22)');ig.addColorStop(1,'rgba(255,160,60,0)');
   x.fillStyle=ig;x.beginPath();x.arc(w.w/2,520,760,0,7);x.fill()}
  // lamp glow flicker + drifting embers (city life)
@@ -1055,14 +1074,15 @@ function draw(){
   x.strokeStyle=e.c;x.lineWidth=6;x.lineCap='round';
   for(let i=0;i<4;i++){const lx=i<2?14:-16,sw=Math.sin(e.phase+(i%2?Math.PI:0)+(i>1?.5:0))*11*mb;
    x.beginPath();x.moveTo(lx,-12);x.lineTo(lx+sw*.6,-4);x.lineTo(lx+sw,2-Math.max(0,Math.cos(e.phase+(i%2?Math.PI:0)))*5*mb);x.stroke()} // trot legs
-  x.fillStyle=e.c;x.beginPath();x.ellipse(0,-16,26,13,0,0,7);x.fill();
+  x.fillStyle=e.c;x.strokeStyle='rgba(255,233,168,.85)';x.lineWidth=2;x.beginPath();x.ellipse(0,-16,26,13,0,0,7);x.fill();x.stroke(); // cat outline: never a black silhouette
+  x.fillStyle='rgba(255,240,220,.9)';x.beginPath();x.ellipse(4,-11,15,6,0,0,7);x.fill(); // pale belly/chest
   const hy=-26+mb*Math.sin(e.phase*2)*2.2;x.beginPath();x.arc(24,hy,11,0,7);x.fill();
   const tw=Math.sin(tNow*7+e.phase)*.18;x.save();x.translate(20,hy-7);x.rotate(tw);
   x.beginPath();x.moveTo(-4,0);x.lineTo(0,-12);x.lineTo(6,0);x.fill();x.restore();
   x.beginPath();x.moveTo(28,hy-8);x.lineTo(32,hy-19);x.lineTo(34,hy-7);x.fill();
   x.strokeStyle=e.c;x.lineWidth=6;x.beginPath();x.moveTo(-24,-20);
   x.quadraticCurveTo(-42,-34+Math.sin(tNow*6+e.phase)*8,-38,-52+Math.sin(tNow*6+e.phase)*10);x.stroke();
-  x.fillStyle='#ffd76a';x.beginPath();x.arc(28,hy-1,2.4,0,7);x.fill();x.restore()}
+  x.fillStyle='#fff';x.beginPath();x.arc(27,hy-2,3.6,0,7);x.fill();x.fillStyle='#17102a';x.beginPath();x.arc(28,hy-2,1.9,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.2;x.beginPath();x.moveTo(30,hy+3);x.lineTo(40,hy+1);x.moveTo(30,hy+5);x.lineTo(40,hy+7);x.stroke();x.restore()} // eyes + whiskers read at small size
  else if(b.wolf){const e=b.e,mb=e.moveBlend||0,bob=mb*Math.abs(Math.sin(e.phase))*7+(1-mb)*Math.sin(tNow*2.4)*2;
   x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(e.x,e.y+4,58*(1-mb*Math.abs(Math.sin(e.phase))*.12),15,0,0,7);x.fill();
   x.save();applyTurn(e,bob,0);x.rotate(mb*Math.sin(e.phase)*.05);
@@ -1085,15 +1105,27 @@ function draw(){
  // Buildings stand proud of the ground: contact shadow at the base, and the
  // building body re-drawn in Y order so anyone behind it is occluded and
  // anyone at its front step stands in front (depth sort, not a flat photo).
- const occluder=(img,r,baseY)=>{if(!img.complete||!img.naturalWidth)return;
-  const sx=img.naturalWidth/w.w,sy=img.naturalHeight/w.h;
-  x.drawImage(img,r[0]*sx,r[1]*sy,r[2]*sx,r[3]*sy,r[0],r[1],r[2],r[3]);
-  x.fillStyle='rgba(10,5,20,.38)';x.beginPath(); // grounded base shadow
-  x.ellipse(r[0]+r[2]/2,baseY+8,r[2]*.54,17,0,0,7);x.fill()};
+ // Occluder cache: building slice pre-rendered once with feathered edges
+ // (no hard seam), and only drawn when a body is actually behind it.
+ const occluder=(img,r,baseY)=>{const c=plateCanvas(img);if(!c)return;
+  const key=img.src+'|occ|'+r.join(',');let o=plateCache.get(key);
+  if(!o){o=document.createElement('canvas');o.width=Math.max(2,r[2]>>1);o.height=Math.max(2,r[3]>>1);
+   const g=o.getContext('2d'),sx=c.width/w.w,sy=c.height/w.h;
+   g.drawImage(c,r[0]*sx,r[1]*sy,r[2]*sx,r[3]*sy,0,0,o.width,o.height);
+   g.globalCompositeOperation='destination-in';
+   const fx=g.createLinearGradient(0,0,o.width,0);fx.addColorStop(0,'rgba(0,0,0,0)');fx.addColorStop(.08,'#000');fx.addColorStop(.92,'#000');fx.addColorStop(1,'rgba(0,0,0,0)');
+   g.fillStyle=fx;g.fillRect(0,0,o.width,o.height);
+   const fy=g.createLinearGradient(0,0,0,o.height);fy.addColorStop(0,'rgba(0,0,0,0)');fy.addColorStop(.1,'#000');fy.addColorStop(1,'#000');
+   g.fillStyle=fy;g.fillRect(0,0,o.width,o.height);plateCache.set(key,o)}
+  x.drawImage(o,r[0],r[1],r[2],r[3]);
+  x.fillStyle='rgba(10,5,20,.30)';x.beginPath(); // grounded base shadow
+  x.ellipse(r[0]+r[2]/2,baseY+8,r[2]*.5,15,0,0,7);x.fill()};
+ const bodyBehind=(rx,rw,baseY)=>bodies.some(b=>b.e.y<baseY&&b.e.y>baseY-330&&Math.abs(b.e.x-(rx+rw/2))<rw/2+30);
  if(scene==='city')for(const r of BUILDING_SOLIDS){const d=r[4];if(!inView(d,frameBounds))continue;
-  ents.push({y:d.y-55,fn:()=>occluder(IMG.city,[d.x-r[2]/2-22,d.y-322,r[2]+44,267],d.y-55)})}
+  const rect=[d.x-r[2]/2-22,d.y-322,r[2]+44,267];
+  if(bodyBehind(rect[0],rect[2],d.y-55))ents.push({y:d.y-55,fn:()=>occluder(IMG.city,rect,d.y-55)})}
  if(scene==='settlement'||scene==='rootwood'||scene==='ironhollow')
-  for(const r of SETTLEMENT_SOLIDS)if(r[0]<frameBounds.x1&&r[0]+r[2]>frameBounds.x0&&r[1]<frameBounds.y1&&r[1]+r[3]>frameBounds.y0)ents.push({y:r[1]+r[3]-12,fn:()=>occluder(IMG[scene],r,r[1]+r[3]-12)});
+  for(const r of SETTLEMENT_SOLIDS)if(r[0]<frameBounds.x1&&r[0]+r[2]>frameBounds.x0&&r[1]<frameBounds.y1&&r[1]+r[3]>frameBounds.y0&&bodyBehind(r[0],r[2],r[1]+r[3]-12))ents.push({y:r[1]+r[3]-12,fn:()=>occluder(IMG[scene],r,r[1]+r[3]-12)});
  bodies.forEach(b=>{if(b.e===hero||inView(b.e,frameBounds))ents.push({y:b.e.y,fn:()=>renderBody(b)})});
  if(scene==='inside')ents.push({y:790,fn:()=>drawCounter(w)}); // counter in front of keeper
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.fn());
@@ -1108,17 +1140,17 @@ function draw(){
   if(keeper)marker(insideKeeper,keeper)}
  x.restore();
  // soft vignette
- if(detail>.35){const vg=x.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.88);
+ if(detail>.6){const vg=x.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.88);
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,4,24,.42)');
  x.fillStyle=vg;x.fillRect(0,0,W,H)}
  // city minimap: hero, keepers, doors
- if(scene!=='inside'){const mw=Math.min(132,W*.34),mh=mw*w.h/w.w,mx0=10,my0=64;
+ if(scene!=='inside'){const mw=Math.min(152,W*.38),mh=mw*w.h/w.w,mx0=10,my0=64; // minimap readability: bigger, cached thumbnail
   x.save();x.globalAlpha=.94;x.fillStyle='#1b0f33';x.strokeStyle='#c9a227';x.lineWidth=2;
   x.beginPath();x.roundRect(mx0,my0,mw,mh,10);x.fill();x.stroke();x.clip();
   const mmImg=scene==='region'?IMG[REGIONS[curRegion].img]:IMG[scene];
-  if(mmImg&&mmImg.complete&&mmImg.naturalWidth)x.drawImage(mmImg,mx0,my0,mw,mh); // real map thumbnail, not dark dots
+  const mmC=plateCanvas(mmImg,304); // cached thumbnail, not dark dots, no per-frame full plate
+  if(mmC)x.drawImage(mmC,mx0,my0,mw,mh);
   else{x.fillStyle='#3d3160';x.fillRect(mx0,my0,mw,mh)}
-  x.fillStyle='rgba(20,12,38,.18)';x.fillRect(mx0,my0,mw,mh);
   if(scene==='city'){x.fillStyle='rgba(255,215,106,.55)';for(const r of BUILDING_SOLIDS)x.fillRect(mx0+r[0]/w.w*mw,my0+r[1]/w.h*mh,Math.max(3,r[2]/w.w*mw),Math.max(3,r[3]/w.h*mh))}
   const dot=(px,py,c,r)=>{x.fillStyle=c;x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=1.2;x.beginPath();x.arc(mx0+px/w.w*mw,my0+py/w.h*mh,r,0,7);x.fill();x.stroke()};
   x.strokeStyle='rgba(255,215,106,.4)';x.lineWidth=3;x.beginPath();
@@ -1132,7 +1164,7 @@ function draw(){
   if(scene==='settlement')snpcs.forEach(n=>dot(n.x,n.y,'#9affc9',2.4))
   if(scene==='rootwood')rnpcs.forEach(n=>dot(n.x,n.y,'#7dff9a',2.4))
   if(scene==='ironhollow')inpcs.forEach(n=>dot(n.x,n.y,'#ffb36a',2.4))
-  dot(hero.x,hero.y,'#fff',4);dot(hero.x,hero.y,'#ff3b57',2.4);x.restore()}
+  x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(mx0+hero.x/w.w*mw,my0+hero.y/w.h*mh,6+Math.sin(tNow*5)*1.4,0,7);x.stroke();dot(hero.x,hero.y,'#fff',4.4);dot(hero.x,hero.y,'#ff3b57',2.8);x.restore()}
  // nearest interaction
  near=null;
  if(scene==='city'){
@@ -1249,7 +1281,7 @@ function npcPanel(n){
   '<div class="mbar mxp" style="width:100%"><i style="width:'+(qHave(n)/qNeed(n)*100)+'%"></i></div>'+
   'پیشرفت: <b>'+fa(qHave(n))+' از '+fa(qNeed(n))+'</b> · بعد از انجام پیش '+n+' برگرد</div>';
  const b=BUILDINGS[home[0]]||{desc:'اهالی '+home[0]+'؛ مأموریت و گفت‌وگو همین‌جا کنار خود اوست.',svc:[['معجون جان',30],['استراحت و درمان',10]]};
- show('<div class="dlg"><img src="assets/redesign/sprites/'+spr[idx]+'.webp"><div class="card" style="flex:1;margin:0">'+
+ show('<div class="dlg"><img src="assets/redesign/anime/npc-'+['guild','alchemy','blacksmith','priestess','stable','inn','healer','enchanter','merchant','guard'][idx]+'.webp"><div class="card" style="flex:1;margin:0">'+
  '<b>'+n+' · '+home[1]+'</b><br><small style="color:#cbb8ff">📍 '+home[0]+' · همین ساختمان محل کار اوست</small><br>«'+(TALK[n]||'به شهر خاکستر خوش آمدی، قهرمان.')+'»</div></div>'+
  quest+
  '<div class="card"><b>🛎 خدمات مخصوص '+n+'</b><br>'+b.desc+'</div>'+
@@ -1352,7 +1384,7 @@ function menu(){
  'منوی ETRANOM','☰','سرزمین‌های بی‌کران')}
 function charPanel(){
  const eq=['🪖','⚔','🛡','🧥','💍','👢'].map(e=>'<div class="eq">'+e+'</div>').join('');
- show('<div class="dlg"><img src="assets/redesign/sprites/'+S.cls+'_'+S.spec+'.webp"><div style="flex:1">'+
+ show('<div class="dlg"><img src="assets/redesign/anime/hero-'+S.cls+'.webp"><div style="flex:1">'+
  '<b style="color:#ffd76a;font-size:19px">Eron · '+clsName()+' · '+specName()+'</b><br>سطح '+fa(S.lv)+' از ۱۰۰ · رتبه PvP '+fa(S.pvp.r)+'<br>گروه: '+(S.party.length?S.party.join('، '):'تنها')+' · '+S.guild+
  '<div>❤ جان <b>'+fa(S.hp)+' / '+fa(maxHp())+'</b></div><div class="mbar mhp" style="width:100%"><i style="width:'+(S.hp/maxHp()*100)+'%"></i></div>'+
  '<div>🔷 مانا <b>'+fa(S.mp)+' / '+fa(maxMp())+'</b></div><div class="mbar mmp" style="width:100%"><i style="width:'+(S.mp/maxMp()*100)+'%"></i></div>'+
@@ -1377,8 +1409,8 @@ function questPanel(){
 const CLASSES=[['warrior','جنگجو','شمشیرزن زاهد|دژ آهنین|آشوب|منادی آخرالزمان'],['wizard','جادوگر','آرکین‌میج|عنصرگرا|وارلاک|نکرومنسر'],['gunner','تفنگدار','تیرانداز دوربرد|مهندس باروت|آتش‌بار|شکارچی متحرک'],['monk','راهب','مشت آهنین|راه سالک|رقص باد|نگهبان آرامش'],['ranger','رنجر','ردیاب جنگل|شاهین‌بان|نگهبان گذرگاه|شکارچی هیولا'],['assassin','آدمکش','سایه‌رو|زهرنشان|رقصنده تیغ|شکارچی شب'],['priest','کشیش','شفابخش|سرودخوان|اعتراف‌گیر|حافظ آستان'],['paladin','پالادین','سوگند سپیده|سپر عهد|داور آتش|پاسدار سپیده‌دم'],['shaman','شمن','پژواک‌خوان|پاسدار توتم|آذرشمن|شمن ژرفا'],['summoner','احضارگر','پیمان‌نویس|جانورپیوند|شکاف‌گشا|فرمانروای ارواح']];
 const clsOf=()=>CLASSES.find(c=>c[0]===S.cls)||CLASSES[0],clsName=()=>clsOf()[1],specName=()=>clsOf()[2].split('|')[S.spec-1];
 function classPanel(){show('<div class="card">کلاس و تخصص فعلی: <b>'+clsName()+' · '+specName()+'</b><br><small>هر ۱۰ کلاس و هر ۴ تخصص با ظاهر واقعی خودش قابل بازی است؛ تغییر، اسپرایت قهرمان در جهان و نبرد را عوض می‌کند.</small></div>'+
- CLASSES.map(c=>'<div class="card"><b>'+c[1]+'</b><div class="tiles">'+c[2].split('|').map((n,i)=>'<button class="tile" onclick="pickSpec(\''+c[0]+'\','+(i+1)+')"><img src="assets/redesign/sprites/'+c[0]+'_'+(i+1)+'.webp" style="width:54px;height:72px;object-fit:contain">'+n+(S.cls===c[0]&&S.spec===i+1?' ✅':'')+'</button>').join('')+'</div></div>').join('')+closeBtn(),'کلاس‌ها و تخصص‌ها','🧬','۱۰ کلاس · ۴۰ تخصص')}
-function pickSpec(c,i){S.cls=c;S.spec=i;IMG.hero.src='assets/redesign/sprites/'+c+'_'+i+'.webp';save();sfx('win');toast('🧬 '+clsName()+' · '+specName()+' شدی');classPanel()}
+ CLASSES.map(c=>'<div class="card"><b>'+c[1]+'</b><div class="tiles">'+c[2].split('|').map((n,i)=>'<button class="tile" onclick="pickSpec(\''+c[0]+'\','+(i+1)+')"><img src="assets/redesign/anime/hero-'+c[0]+'.webp" style="width:54px;height:72px;object-fit:contain">'+n+(S.cls===c[0]&&S.spec===i+1?' ✅':'')+'</button>').join('')+'</div></div>').join('')+closeBtn(),'کلاس‌ها و تخصص‌ها','🧬','۱۰ کلاس · ۴۰ تخصص')}
+function pickSpec(c,i){S.cls=c;S.spec=i;IMG.hero.src='assets/redesign/anime/hero-'+c+'.webp';save();sfx('win');toast('🧬 '+clsName()+' · '+specName()+' شدی');classPanel()}
 const TAL=[['power','💪 قدرت','+۴٪ آسیب هر رتبه'],['guard','🛡 نگهبانی','-۱ آسیب دریافتی هر رتبه'],['vital','❤ حیات','+۱۲ جان بیشینه هر رتبه'],['focus','🔷 تمرکز','+۶ مانا و +۲٪ ضربه بحرانی هر رتبه']];
 const talSpent=()=>Object.values(S.tal).reduce((a,b)=>a+b,0),talPts=()=>Math.max(0,2+Math.floor((S.lv-1)/2)-talSpent());
 function skillPanel(){const sk=[['fire','🔥','ضربه آتشین','۱۴ مانا'],['slash','🌀','چرخش شمشیر','۱۰ استقامت'],['heal','✨','نور درمان','۱۸ مانا']];
