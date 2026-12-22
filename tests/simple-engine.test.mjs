@@ -434,3 +434,6 @@ console.log('simple-engine anime-runes ok');
 
 for(const k of ['academyPanel','trainAcademy','آکادمی تمرین','S.academy'])assert(html.includes(k),'academy '+k);
 console.log('simple-engine anime-academy ok');
+// no comment may swallow code (mh/minimap reload-loop bug)
+if(/\/\/[^\n']*,[a-zA-Z_$][a-zA-Z0-9_$]*=/.test(html))throw new Error('comment-swallowed declaration present');
+console.log('simple-engine no-comment-swallow ok');

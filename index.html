@@ -1488,7 +1488,7 @@ function draw(){
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,4,24,.42)');draw._vg=vg}
  x.fillStyle=draw._vg;x.fillRect(0,0,W,H)}
  // city minimap: hero, keepers, doors
- if(scene!=='inside'&&(fpsEma>=35||frameNo%2===0)){const mw=Math.min(196,W*.44) // minimap half-rate under load (FPS),mh=Math.round(mw*w.h/w.w),mx0=10,my0=64; // minimap readability: bigger, labelled, cached static layer
+ if(scene!=='inside'&&(fpsEma>=35||frameNo%2===0)){const mw=Math.min(196,W*.44),mh=Math.round(mw*w.h/w.w),mx0=10,my0=64; // minimap half-rate under load (FPS) // minimap readability: bigger, labelled, cached static layer
   const mmKey=scene+'|'+mw+'|'+(scene==='region'?curRegion:0);
   if(!draw._mm||draw._mmKey!==mmKey){const c=document.createElement('canvas');c.width=mw;c.height=mh;const g=c.getContext('2d');
    g.fillStyle='#241638';g.fillRect(0,0,mw,mh);
