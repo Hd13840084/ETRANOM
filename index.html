@@ -136,13 +136,13 @@ S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.ques
 const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'}};
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
 const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:76};
-const hero={x:1024,y:960,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:56}; // chibi scale like reference video: hero slightly shorter than its 88px door
+const hero={x:1024,y:960,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72}; // chibi scale like reference video: hero slightly shorter than its 88px door
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0};
 const doors=[
  {n:'معبد آتش سنا',x:470,y:470},{n:'دروازه شمالی · جنگل سوخته',x:1024,y:255,forest:1},
- {n:'کیمیاگری لیورا',x:1455,y:470},{n:'مسافرخانه الا',x:330,y:700},
- {n:'انجمن تورن',x:1760,y:650},{n:'آهنگری برام',x:640,y:1010},
- {n:'درمانگاه نارا',x:1530,y:905},{n:'بازار رن',x:1230,y:1215},
+ {n:'کیمیاگری لیورا',x:1455,y:470},{n:'مسافرخانه الا',x:1720,y:760},
+ {n:'انجمن تورن',x:1024,y:430},{n:'آهنگری برام',x:640,y:1010},
+ {n:'درمانگاه نارا',x:1530,y:905},{n:'بازار رن',x:330,y:760},
  {n:'تالار نبرد',x:650,y:1415},{n:'افسونگر آمون',x:780,y:405},
  {n:'اصطبل میرا',x:240,y:1140},{n:'نگهبانی آردن',x:1240,y:405}];
 // Ash City complete: 11 buildings, each with its keeper, story and real services.
@@ -197,7 +197,7 @@ const solids=[[285,205,390,235],[655,95,250,275],[1155,145,350,225],[1385,270,31
  [1615,365,395,265],[65,485,410,205],[415,775,460,225],[1385,685,380,205],
  [935,975,610,225],[345,1095,650,295],[0,0,2048,120],[0,1420,2048,116],[0,0,90,1536],[1958,0,90,1536]]; // roof footprints + city boundary walls
 const fountain={x:1024,y:715,rx:265,ry:185};
-function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:50+((i*3)%5),say,talk:4+i*2.7}}
+function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:64+((i*3)%5),say,talk:4+i*2.7}}
 const npcs=[
  npc('تورن',0,1800,700,[[1800,700],[1900,800],[1800,920],[1720,760]],'مأموریت تازه داریم!'),
  npc('لیورا',1,1390,560,[[1390,560],[1300,650],[1420,700]],'معجون تازه رسید'),
@@ -269,7 +269,7 @@ const hash2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.f
 
 let parts=[],embers=Array.from({length:28},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
-function viewW(){return W<H?1080:1600} // RPG camera: hero, doors and several buildings readable at once
+function viewW(){return W<H?760:1150} // RPG camera: hero, doors and several buildings readable at once
 function scale(){return W/viewW()}
 function blocked(nx,ny){
  if(scene==='city'){
