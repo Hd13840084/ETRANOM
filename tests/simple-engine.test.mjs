@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-fps-idle-v104'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-fps-static-v105'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -498,7 +498,7 @@ console.log('simple-engine anime-dye-prayer-delivery ok');
 
 // fps17-21 hot-loop raise: 30Hz sim, no double ground blit, bounded lamp loops,
 // cached weather/markers, throttled HUD/minimap, closure-free depth dispatch
-for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%(fpsEma<20?30:4)===0','shadow pass then body pass','fps<22?.01:fps<30?.03','off-screen sign culled both axes'])assert(html.includes(k),'fps17-21 '+k);
+for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%(fpsEma<20?90:4)===0','shadow pass then body pass','fps<22?.01:fps<30?.03','off-screen sign culled both axes'])assert(html.includes(k),'fps17-21 '+k);
 assert(!html.includes('JSON.stringify(S.zm'),'fps17-21 no stringify in HUD key');
 console.log('simple-engine fps17-21-hot-loop ok');
 
@@ -987,7 +987,7 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-fps-idle-v104','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-fps-static-v105','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet streams after entry, phone light first load');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(720000/(w*h))));
@@ -1125,7 +1125,7 @@ for(const k of ['fps-roadgrid-v100','const WIDE={factor:1.8','NO buildings added
  console.log('wide-spread numeric self-check ok');}
 
 // Sharp graphics self-check: blur roots removed
-for(const k of ['fps-roadgrid-v100','PIXEL_BUDGET=IS_MOBILE?220000:300000','plateCanvas(img,maxW){maxW=maxW||(IS_MOBILE?704:1024)','phone entry FPS: mobile plate raster 1024, desktop sharp 1408','imageSmoothingQuality','sharp outer cache, was .12 blurry','sharp pixel upscale'])assert.ok(html.includes(k),'sharp-graphics '+k);
+for(const k of ['fps-roadgrid-v100','PIXEL_BUDGET=IS_MOBILE?160000:190000','plateCanvas(img,maxW){maxW=maxW||(IS_MOBILE?704:1024)','phone entry FPS: mobile plate raster 1024, desktop sharp 1408','imageSmoothingQuality','sharp outer cache, was .12 blurry','sharp pixel upscale'])assert.ok(html.includes(k),'sharp-graphics '+k);
 {const phoneCap=Math.sqrt(360000/(390*844));assert.ok(phoneCap>1,'phone canvas DPR cap above 1.25, FPS-balanced pixelated sharp');
  const plateSrc=1408,viewWorld=620,plateWorld=2534,screen=390;
  const srcPx=plateSrc*viewWorld/plateWorld;assert.ok(srcPx>screen*.85,'plate source pixels cover screen width, no blurry stretch');
@@ -1195,7 +1195,7 @@ console.log('core-edge muted self-check ok');
 // fps-cellfix v85: building cell never comment-swallowed, lighter budgets
 assert.ok(html.includes("ensureImg('houses');const cell=HOUSE_CELL[d.n];"),'cellfix cell defined');
 assert.ok(!html.includes('entry framesconst'),'cellfix no swallowed code');
-assert.ok(html.includes('PIXEL_BUDGET=IS_MOBILE?220000:300000'),'cellfix pixel budget');
+assert.ok(html.includes('PIXEL_BUDGET=IS_MOBILE?160000:190000'),'cellfix pixel budget');
 assert.ok(html.includes('fps<18?.3:fps<26?.45'),'cellfix dpr shed');
 console.log('fps-cellfix numeric self-check ok');
 // city tidy exact v86: design first, every thing own place, no overlap piles
@@ -1262,7 +1262,7 @@ for(const t of ['fps-roadgrid-v100','LORE_PLACES','lorePanel','پیمان دان
  assert.ok(LORE_PLACES.every(n=>html.includes("'"+n+"'")),'lore places are real city buildings');
  console.log('chain lore pact numeric self-check ok');}
 // chain fps road v96
-for(const t of ['fps-roadgrid-v100','ROAD_PLACES','roadPanel','پیمان راه هفتگی','chain-fps-v96.webp shown first','PIXEL_BUDGET=IS_MOBILE?220000:300000','IS_MOBILE?704:1024'])assert.ok(html.includes(t),'road '+t);
+for(const t of ['fps-roadgrid-v100','ROAD_PLACES','roadPanel','پیمان راه هفتگی','chain-fps-v96.webp shown first','PIXEL_BUDGET=IS_MOBILE?160000:190000','IS_MOBILE?704:1024'])assert.ok(html.includes(t),'road '+t);
 {const src=html.match(/const ROAD_PLACES=\[[\s\S]*?\];/)[0]+html.match(/function roadVerify\(m\)\{return\{[^}]*\}\}/)[0];
  (0,eval)(src.replace(/const ROAD_PLACES/,'globalThis.ROAD_PLACES').replace(/function roadVerify/,'globalThis.roadVerify=function roadVerify'));
  const v=roadVerify({places:ROAD_PLACES.length,unique:new Set(ROAD_PLACES.map(r=>r[0])).size,reward:460,budget:360000});
@@ -1305,8 +1305,13 @@ for(const t of ['fps-layer-v103','FPS103','chain-fps-layer-v103.webp','will-chan
  const v=fps103Verify(FPS103);
  assert.equal(v.ok,6,'fps103 numeric 6/6');
  console.log('fps layer numeric self-check ok');}
-for(const t of ['fps-idle-v104','FPS104','chain-fps-idle-v104.webp','fpsEma=30','cur+.004','fpsEma>42','idleDraw','buildingCell'])assert.ok(html.includes(t),'fps104 '+t);
+for(const t of ['fps-static-v105','FPS104','chain-fps-static-v105.webp','fpsEma=30','cur+.004','fpsEma>42','idleDraw','buildingCell'])assert.ok(html.includes(t),'fps104 '+t);
 {const src=html.match(/const FPS104=\{[^}]*\};function fps104Verify\(m\)\{return\{[^}]*\}\}/)[0];
  (0,eval)(src.replace(/const FPS104/,'globalThis.FPS104').replace(/function fps104Verify/,'globalThis.fps104Verify=function fps104Verify'));
  const v=fps104Verify(FPS104);
  assert.equal(v.ok,7,'fps104 numeric 7/7');}
+for(const t of ['fps-static-v105','FPS105','chain-fps-static-v105.webp','PIXEL_BUDGET=IS_MOBILE?160000:190000'])assert.ok(html.includes(t),'fps105 '+t);
+{const src=html.match(/const FPS105=\{[^}]*\};function fps105Verify\(m\)\{return\{[^}]*\}\}/)[0];
+ (0,eval)(src.replace(/const FPS105/,'globalThis.FPS105').replace(/function fps105Verify/,'globalThis.fps105Verify=function fps105Verify'));
+ const v=fps105Verify(FPS105);
+ assert.equal(v.ok,5,'fps105 numeric 5/5');}
