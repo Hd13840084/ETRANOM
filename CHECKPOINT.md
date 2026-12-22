@@ -34,6 +34,7 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime boss rush milestones (1/3/5/10/20 total boss kills, one-time rewards)
 - Anime library daily lore quiz; arena season PvP tiers; settlement festival rotation (claim on site)
 - Anime concert rhythm timing; companion trick training; weekly world-boss milestone (30 kills)
+- Anime sky lantern daily wish; picnic heal; guild banner weekly donation
 
 ## Remaining (exact)
 1. Live-verify latest commits in browser (city/settlements/forest/interiors, FPS, interact button)
