@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-integrated-buildings-v72"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-purple-recovery-2"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-superb-interiors-v73"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-superb-interiors-v73"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -143,7 +143,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-integrated-buildings-v72'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-superb-interiors-v73'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.16; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function mkCanvas(w,h){const c=document.createElement('canvas');c.width=Math.max(2,Math.round(w)||2);c.height=Math.max(2,Math.round(h)||2);return c} // safe canvas: width assignment can never hit undefined
@@ -356,8 +356,8 @@ const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP20:1)),h:Math.r
 const WORLD={city:mkW(1408,1760,'city'),inside:mkW(1792,1344,'inside',0),forest:mkW(1408,1760,'forest'),settlement:mkW(1408,1760,'settlement'),rootwood:mkW(1408,1760,'rootwood'),ironhollow:mkW(1408,1760,'ironhollow'),region:mkW(1408,1760,'region2')};
 const wMin=w=>[-w.ox,-w.oy],wMax=w=>[w.pw+w.ox,w.ph+w.oy];
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',insideFrom='city',tNow=0,returnDoor=null,transLock=0; // Band14 interior origin scene for exit
-const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:72};
-const insideGuest={x:520,y:920,dir:1,face:1,phase:4,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:68,r:13,ri:0,wait:2,sitT:0} // Band14 guest NPC lives inside, walks sits talks // same scale as hero (Bram never towers over Eron);
+const insideKeeper={x:896,y:664,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:72};
+const insideGuest={x:470,y:940,dir:1,face:1,phase:4,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:68,r:13,ri:0,wait:2,sitT:0} // Band14 guest NPC lives inside, walks sits talks // same scale as hero (Bram never towers over Eron);
 const SPAWN={x:704,y:980}; // fountain core spawn: plaza, cobble roads and buildings in first frame
 const hero={x:SPAWN.x,y:SPAWN.y,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72,r:14,face8:2,anim:'idle',jumpT:0,sitT:0,sleepT:0,climbT:0,interactT:0,turnT:0}; // chibi scale like reference video: hero slightly shorter than its 88px door
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0},keyVec={x:0,y:0},keyRun=false;
@@ -608,7 +608,8 @@ const BAND7={scope:['city','settlement','rootwood','ironhollow'],heroH:78,
  checklist:'Band7 props: urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well, rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence, natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves, every prop defined size placement shadow collision-if-needed, cart never building-size, flower-pot never taller than hero, base-footprint collision only, directional sun shadow, depth order by base Y'};
 const BAND7_KINDS=new Set([...BAND7.urban,...BAND7.rural,...BAND7.natural,'brazier','crystal']);
 const BAND8={scope:['city','settlement','rootwood','ironhollow'],dirs:['E','SE','S','SW','W','NW','N','NE'],states:['idle','walk','run','turn','jump','fall','climb','interact','sit','sleep'],
- ladders:{city:[[566,408],[92,858]],settlement:[[150,545],[980,475]],rootwood:[[120,475],[1000,285]],ironhollow:[[560,325],[920,825]]}, // ladders lean on a building wall, base on its foundation, never in river
+ ladders:{city:[[596,392],[338,842]],settlement:[[392,577],[1222,507]],rootwood:[[357,507],[1237,317]],ironhollow:[[797,357],[1157,857]]} // ladder base on building foundation beside its door, never street/river/green edge
+ ,
  checklist:'Band8 character: defined proportions, recognizable head and face, detailed clothes, shoes, hands, hair, visible equipment, shadow under feet, 8 directions E SE S SW W NW N NE, animations idle natural stand, walk, run, turn, jump, fall, climb, interact, sit, sleep, smooth movement, alternating legs, swinging arms, slight body bob, shadow stable and proportional, back view cloak and backpack, front view belt gem, side profile narrower, diagonal shoulder offset'};
 function animState(e){ // Band8 animation state machine, priority: sleep sit climb fall jump interact turn run walk idle
  if(e.sleepT>0)return'sleep';if(e.sitT>0)return'sit';if(e.climbT>0)return'climb';
@@ -664,7 +665,7 @@ const hash2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.f
 let parts=[],embers=Array.from({length:28},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 const toastQ=[];let toastBusy=0;function toast(t){if(toastQ.length>4)toastQ.shift();toastQ.push(t);pumpToast()} // Band16 notification queue: no message overwritten
 function pumpToast(){if(toastBusy||!toastQ.length)return;toastBusy=1;const e=document.getElementById('toast');e.textContent=toastQ.shift();e.style.display='block';e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>{e.style.display='none';toastBusy=0;pumpToast()},260)},2200)}
-let camZoom=1;function viewW(){return (W<H?700:1080)/Math.max(.55,Math.min(1.8,camZoom))} // first superb core camera restored, Band15 smooth zoom state, never instant jump; hero large fully visible sizes untouched
+let camZoom=1;function viewW(){const base=scene==='inside'?(W<H?1160:1480):(W<H?700:1080);return base/Math.max(.55,Math.min(1.8,camZoom))} // interior wide sectioned view like video: counter+sections+carpet in frame, furniture never huge // first superb core camera restored, Band15 smooth zoom state, never instant jump; hero large fully visible sizes untouched
 function scale(){return W/viewW()}
 // Hybrid 2.5D core (Eron spec): 55deg three-quarter camera, pixel-perfect,
 // terrain elevation terraces, 8-direction facing, directional sun shadow.
@@ -789,7 +790,7 @@ function band14Furniture(name){const r=band14Room(name);let seed=0;for(const ch 
  ['shelf',250,560-dy,150,170,'📚 قفسه'],['table',430+dx,830,170,90,'🍽 میز'],['chair',430+dx,930,64,64,'🪑 صندلی'],
  ['table',1360-dx,830,170,90,'🍽 میز دوم'],['chair',1360-dx,930,64,64,'🪑 صندلی دوم'],['lamp',560,880,54,90,'🏮 چراغ'],
  ['lamp',1232,880,54,90,'🏮 چراغ دوم'],['decor',300,1220,90,90,'🪴 تزئین خانه'],['decor',1492,1220,90,90,'🗿 تزئین دوم'],
- ['carpet',896,980,340,300,'🧶 فرش'],['counter',896,725,612,110,'🛎 پیشخوان']]} // Band14 furniture template
+ ['carpet',896,980,340,300,'🧶 فرش'],['counter',896,725,440,110,'🛎 پیشخوان']]} // Band14 furniture template
 function pickInteract(cands){let best=null,bs=1e9;for(const c of cands){const sc=c.dist-(c.pri||0);if(sc<bs){bs=sc;best=c}}return best} // Band13 nearest+priority wins, pure
 function doorPick(hx,hy,ds){let best=null,bd=1e9,gate=null,gd=1e9;for(const d of ds){const travel=d.settlement||d.rootwood||d.ironhollow||d.forest,dx=hx-d.x,dy=hy-d.y,dist=Math.hypot(dx,dy);
  if(travel){if(dist<190&&dist<gd){gd=dist;gate=d}continue} // travel gate: own threshold only, no score bonus
@@ -827,7 +828,7 @@ const frontLow=q=>!q.tall&&['grass','flower','mushroom','pebble'].includes(q.kin
 const depthKey=(y,px,tie)=>y+elevationAt(scene,px,y)*.6+tie; // Band9 height/elevation considered for every entity
 const CAM1={angle:55,tilt:.82,ortho:1,rotation:'adjustable-yaw-QE-buttons',zoomMin:.7,zoomMax:1.5,deadX:34,deadY:26,lookX:30,lookY:20,shakeMax:3,scope:['city','settlement','rootwood','ironhollow'],checklist:'Band1 camera: 50-60 three-quarter roof front side height full-body orthographic adjustable-yaw-rotation-QE-buttons building-prism-extrusion terrain-elevation-prisms smooth-smart-follow zoom wheel pinch shake-limited depth pixel-perfect straight diagonal curved paths natural 4dir one zoom range everywhere'}; // Band1 exhaustive camera spec
 const BAND15={scope:['city','settlement','rootwood','ironhollow','inside'],deadX:34,deadY:26,lookMaxX:34,lookMaxY:24,safeX:.36,safeY:.34,checklist:'Band15 camera and movement in environment: camera follows character, smooth movement, prevent jitter, suitable zoom, prevent hero leaving view, show large buildings correctly, keep hero centre of focus, special places change zoom or angle when needed, interior closer and yaw straightens, gate and plaza wider, near large building focus blends hero and building and zooms out, smooth zoom wheel pinch settings, smoothed velocity lookahead, deadzone, frame-rate independent damping, pixel snap, minimal shift never snap hero to centre'};
-function band15Profile(sc,nearDoor,nearPlaza){if(sc==='inside')return{zoom:1.12,yaw:0,focus:'interior'};if(nearDoor)return{zoom:.9,yaw:null,focus:'large-building'};if(nearPlaza)return{zoom:.92,yaw:null,focus:'gate-plaza'};return{zoom:1,yaw:null,focus:'hero'}} // Band15 special places zoom/angle
+function band15Profile(sc,nearDoor,nearPlaza){if(sc==='inside')return{zoom:1,yaw:0,focus:'interior'};if(nearDoor)return{zoom:.9,yaw:null,focus:'large-building'};if(nearPlaza)return{zoom:.92,yaw:null,focus:'gate-plaza'};return{zoom:1,yaw:null,focus:'hero'}} // Band15 special places zoom/angle
 function band15Target(cam,hero,look,focus){const soft=(d,dead)=>Math.abs(d)<=dead?0:d-Math.sign(d)*dead;const fx=focus?hero.x+(focus.x-hero.x)*.25:hero.x,fy=focus?hero.y+(focus.y-hero.y)*.25:hero.y;return{x:cam.x+soft(fx-cam.x,BAND15.deadX)+look.x,y:cam.y+soft(fy+34-cam.y,BAND15.deadY)+look.y}} // Band15 deadzone + smoothed lookahead + large building focus blend, hero remains centre of focus
 function band15KeepHero(cam,hero,vw,vh){const mx=vw*BAND15.safeX,my=vh*BAND15.safeY;let x=cam.x,y=cam.y;if(hero.x-x>mx)x=hero.x-mx;if(x-hero.x>mx)x=hero.x+mx;if(hero.y+34-y>my)y=hero.y+34-my;if(y-(hero.y+34)>my)y=hero.y+34+my;return{x,y}} // Band15 hero never leaves view, minimal shift never snap to centre
 let camLook={x:0,y:0}; // Band15 smoothed velocity lookahead state
@@ -1296,7 +1297,7 @@ function blocked(nx,ny,fx,fy,r=0){ // Band19 entity feet radius r; Band3 from-po
  if(BAND4.scope.includes(scene)){ // Band4 physics: column-collision + door-collision-zone, wall/roof bodies already solid
   for(const c of BAND4_COLUMNS[scene]){const dx=nx-c[0],dy=(ny-c[1])*1.6,cr=16+r*.7;if(dx*dx+dy*dy<cr*cr)return true} // Band19 column solid with feet radius
   if(scene==='city')for(const d of doors)if(!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow&&nx>d.x-28-r&&nx<d.x+28+r&&ny>d.y-78-r*.62&&ny<d.y-26+r*.62)return true} // door recess solid, front step open
- if(scene==='inside'){if(band19RectHit(nx,ny,r,[590,650,612,150])||ny<430+r*.62||nx<180+r||nx>1612-r)return true; // Band19 counter is solid + interior walls impassable with feet radius
+ if(scene==='inside'){if(band19RectHit(nx,ny,r,[676,652,440,138])||ny<430+r*.62||nx<180+r||nx>1612-r)return true; // Band19 counter is solid + interior walls impassable with feet radius
   if(ny>1246-r*.62&&Math.abs(nx-896)>96-r)return true; // Band14 south wall solid, only entrance door gap passes
   for(const f of band14Furniture(insideName)){if(f[0]==='carpet'||f[0]==='chair'||f[0]==='counter')continue; // Band14 furniture solid base, carpet and chair passable
    if(Math.abs(nx-f[1])<f[3]/2-8+r&&ny>f[2]-f[4]/2-r*.62&&ny<f[2]+f[4]/2+r*.62)return true}} // Band19 furniture base solid
@@ -1845,13 +1846,13 @@ function drawHybridTerrain(w){ // Hybrid 2.5D terrain layers: terrace cliff edge
     win(h[1]-86,h[2]-128,h[1]);win(h[1]+66,h[2]-128,h[1]+9)}}}}
 function drawGround(w){
  const b=frameBounds||viewBounds(); // reuse the frame's bounds (FPS17-21)
- if(scene==='inside'){
+ if(scene==='inside'){ // FPS: wall bricks and floor tiles culled to visible crop only
   /* Interior rebuilt as separate framed entities, never one photo plate:
      wall bricks, window frames, skirting, floor tiles each drawn alone */
   const room=band14Room(insideName),wall=room?room[5]:'#2c1e44',accent=room?room[6]:'#ffd76a',L=lightState();
   x.fillStyle='#17102a';x.fillRect(0,0,w.w,w.h);
   const bw=112,bh=56;
-  for(let ty=0;ty<448;ty+=bh)for(let tx=-bw;tx<w.w+bw;tx+=bw){
+  for(let ty=Math.max(0,Math.floor(b.y0/bh)*bh);ty<Math.min(448,b.y1);ty+=bh)for(let tx=Math.floor(b.x0/bw)*bw-bw;tx<Math.min(w.w+bw,b.x1+bw);tx+=bw){
    const ox=(ty/bh)%2?bw/2:0,v=hash2(tx+ox,ty);
    x.fillStyle=v>.5?wall:'#241638';x.fillRect(tx+ox+2,ty+2,bw-4,bh-4);
    x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=2;x.strokeRect(tx+ox+2,ty+2,bw-4,bh-4);
@@ -1864,7 +1865,7 @@ function drawGround(w){
    x.fillStyle=accent;x.fillRect(wx-72,wy+192,144,12);x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=2;x.strokeRect(wx-72,wy+192,144,12)}
   x.fillStyle='#2c1a0c';x.fillRect(0,448,w.w,18);x.fillStyle=accent;x.fillRect(0,448,w.w,4);
   const ts=112;
-  for(let ty=466;ty<w.h;ty+=ts)for(let tx=0;tx<w.w;tx+=ts){
+  for(let ty=466+Math.max(0,Math.floor((b.y0-466)/ts)*ts);ty<Math.min(w.h,b.y1);ty+=ts)for(let tx=Math.max(0,Math.floor(b.x0/ts)*ts);tx<Math.min(w.w,b.x1);tx+=ts){
    const v=hash2(tx,ty),chk=((tx/ts)+(ty/ts))%2===0;
    x.fillStyle=chk?(v>.5?'#4a3220':'#43301f'):(v>.5?'#3d2919':'#37251a');
    x.fillRect(tx+2,ty+2,ts-4,ts-4);
@@ -1878,7 +1879,7 @@ function drawGround(w){
   return;
  }
  if(b.x0<0||b.y0<0||b.x1>w.pw||b.y1>w.ph){const heroCore=hero.x>-40&&hero.x<w.pw+40&&hero.y>-40&&hero.y<w.ph+40;
-  if(heroCore&&['city','settlement','rootwood','ironhollow'].includes(scene)){try{x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0)}catch(e){x.fillStyle='#2e4429';x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0)}} // edge: plain ground only, no unrelated outer tiles/houses at core edge
+  if(heroCore&&['city','settlement','rootwood','ironhollow'].includes(scene)){try{x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0)}catch(e){x.fillStyle='#3d4a3a';x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0)}} // edge: plain ground only, no unrelated outer tiles/houses at core edge
   else drawOuter(w,b)} // outer districts only when hero truly leaves core: no double full-screen blit
  if(scene==='city'){if(!blitPlate(IMG.city,w,b)){ensureImg('city');drawDesignedCityGround(w,b)}return} // pixel-town plate core exactly like Grainfield; designed ground fallback, never black void if plate late; no simple vector ground/buildings/fountain overlay
  const plate=scene==='region'?IMG[REGIONS[curRegion].img]:IMG[scene];
@@ -2365,10 +2366,20 @@ function foundationPatch(cx,baseY,bw,sceneKey){ // cobble apron under the base o
  x.save();x.globalAlpha=.96;x.drawImage(_foundCv,cx-bw*.54,baseY-64,bw*1.08,92);x.restore()}
 function drawIntegratedBuilding(name,img,cellX,cellY,doorX,doorY,bw){
  const baseY=doorY+48,a=buildingAnchor(name,doorX,baseY,bw),cx=a.x+bw/2;
- if(depthPass===1){foundationPatch(cx,baseY,bw,scene);return}
+ if(depthPass===1){foundationPatch(cx,baseY,bw,scene);
+  for(let i=0;i<5;i++){const py=baseY+16+i*26,px=doorX+Math.sin(i*1.7+doorX)*7; // designed stepping-stone path: door combined with street, each stone framed alone
+   x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(px,py+4,30-i*2,9,0,0,7);x.fill();
+   x.fillStyle=i%2?'#655c52':'#57504a';x.beginPath();x.ellipse(px,py,30-i*2,10,0,0,7);x.fill();
+   x.strokeStyle='rgba(255,215,106,.28)';x.lineWidth=1.6;x.stroke()}
+  return}
  if(!img||!img.complete||!img.naturalWidth)return; // plate building shows until sheet arrives, never a floating facade
  x.save();if(heroBehindBuilding(cx,baseY,bw))x.globalAlpha=.55; // roof fade only, body stays one piece
  x.drawImage(img,cellX,cellY,448,448,a.x,a.y,a.w,a.h);x.restore(); // entrance integrated in wall: no Band4 facade, no separate steps/lantern overlay
+ {const st=(BUILDING_STYLE[name]||['','','#ffd76a'])[2],bx2=doorX+54,by2=doorY-118,wv=Math.sin(tNow*3+doorX)*4;
+  x.strokeStyle='#2c1a0c';x.lineWidth=4;x.beginPath();x.moveTo(bx2,by2-34);x.lineTo(bx2,by2+44);x.stroke(); // banner pole mounted beside door
+  x.fillStyle=st;x.beginPath();x.moveTo(bx2,by2-32);x.quadraticCurveTo(bx2+26,by2-26+wv,bx2+40,by2-14+wv);x.quadraticCurveTo(bx2+24,by2-4+wv,bx2,by2+2);x.closePath();x.fill();
+  x.strokeStyle='rgba(20,10,0,.6)';x.lineWidth=1.6;x.stroke();
+  const fl=.75+Math.sin(tNow*8+doorX)*.18;x.fillStyle='rgba(255,196,92,'+(.20*fl)+')';x.beginPath();x.ellipse(doorX,baseY+8,58,18,0,0,7);x.fill()} // warm door light pool, dark-style building combined with map
  const dist=Math.hypot(hero.x-doorX,hero.y-doorY);
  if(dist<300)sign(name,cx,a.y-10,dist<220?1:.8)} // one near label only
 function drawSettleBuilding(h){ensureImg('settleHouses');const[n,bx,by,ci]=h;
@@ -2476,6 +2487,14 @@ function drawBand14Interior(w){const room=band14Room(insideName);if(!room)return
   x.fillStyle='#241638';x.beginPath();x.roundRect(sx-118,sy-38,236,62,10);x.fill();
   x.strokeStyle=room[6];x.lineWidth=3;x.stroke();
   x.fillStyle='#fff3d6';x.font='800 25px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(room[7][i],sx,sy+4)}
+ for(let i=0;i<3;i++){const sx=[330,1462,896][i],sy=[760,760,520][i],ic=(room[8]||'✦ ✦ ✦').split(' ')[i]||'✦';
+  if(i===2&&Math.abs(sx-896)<10)continue; // back station is counter ware row, sides are floor stations
+  x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(sx,sy+52,86,16,0,0,7);x.fill();
+  x.fillStyle='#4a2c14';x.fillRect(sx-72,sy+18,14,36);x.fillRect(sx+58,sy+18,14,36);
+  x.fillStyle='#6e4423';x.fillRect(sx-84,sy-6,168,28);x.strokeStyle='#1c1008';x.lineWidth=3;x.strokeRect(sx-84,sy-6,168,28);
+  x.strokeStyle=room[6];x.lineWidth=2;x.strokeRect(sx-74,sy+2,148,12);
+  x.fillStyle='#241638';x.beginPath();x.roundRect(sx-40,sy-74,80,62,10);x.fill();x.strokeStyle=room[6];x.lineWidth=3;x.stroke();
+  x.font='40px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(ic,sx,sy-30)} // themed section station entity per building, grounded, framed
  for(const lx of[560,896,1232]){x.strokeStyle='#2c1a0c';x.lineWidth=4;x.beginPath();x.moveTo(lx,448);x.lineTo(lx,500);x.stroke();
   const fl=.8+Math.sin(tNow*7+lx)*.18;x.fillStyle='rgba(255,190,90,'+(.30*fl)+')';x.beginPath();x.arc(lx,518,40,0,7);x.fill();
   x.fillStyle='#3a2400';x.fillRect(lx-14,498,28,40);x.fillStyle='#ffd76a';x.beginPath();x.arc(lx,518,10,0,7);x.fill();
@@ -2527,29 +2546,28 @@ function drawBand14Interior(w){const room=band14Room(insideName);if(!room)return
 }
 function drawInsideRoom(w){drawBand14Interior(w);
  /* Rectangular framed rug tiles, never a trapezoid carpet overlay */
- const rugX=w.w/2-170,rugY=812,rugW=340,rugH=392,cell=85;
+ const rugX=w.w/2-150,rugY=838,rugW=300,rugH=288,room2=band14Room(insideName),acc=room2?room2[6]:'#ffd76a';
  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(rugX+6,rugY+8,rugW,rugH);
- for(let ry=0;ry<rugH/cell;ry++)for(let rx=0;rx<rugW/cell;rx++){
-  x.fillStyle=(rx+ry)%2?'#6e1a34':'#7b1e3a';x.fillRect(rugX+rx*cell+2,rugY+ry*cell+2,cell-4,cell-4);
-  x.strokeStyle='rgba(255,215,106,.55)';x.lineWidth=2;x.strokeRect(rugX+rx*cell+8,rugY+ry*cell+8,cell-16,cell-16);
-  x.fillStyle='rgba(255,215,106,.75)';x.beginPath();x.arc(rugX+rx*cell+cell/2,rugY+ry*cell+cell/2,5,0,7);x.fill()}
- x.strokeStyle='#ffd76a';x.lineWidth=4;x.strokeRect(rugX,rugY,rugW,rugH);
+ x.fillStyle='#3d2b3a';x.fillRect(rugX,rugY,rugW,rugH); // woven rug base, muted dark, never red grid
+ x.fillStyle='#46334a';x.fillRect(rugX+18,rugY+18,rugW-36,rugH-36);
+ x.strokeStyle=acc;x.globalAlpha=.55;x.lineWidth=3;x.strokeRect(rugX+10,rugY+10,rugW-20,rugH-20);x.strokeRect(rugX+26,rugY+26,rugW-52,rugH-52);x.globalAlpha=1;
+ x.fillStyle=acc;x.globalAlpha=.5;for(let i=0;i<5;i++)for(let j=0;j<4;j++){const mx=rugX+58+i*46,my=rugY+54+j*58;x.save();x.translate(mx,my);x.rotate(Math.PI/4);x.fillRect(-7,-7,14,14);x.restore()}x.globalAlpha=1; // sparse woven diamonds
  const dx=w.w/2,dy=w.h-24,fl=.8+Math.sin(tNow*5)*.15;
  x.fillStyle='rgba(255,210,130,'+(.20*fl)+')';x.beginPath();x.ellipse(dx,dy-8,150,34,0,0,7);x.fill();
- x.fillStyle='#2c1a0c';x.fillRect(dx-92,dy-218,184,218);
- x.fillStyle='#17102a';x.beginPath();x.moveTo(dx-72,dy);x.lineTo(dx-72,dy-150);x.arc(dx,dy-150,72,Math.PI,0);x.lineTo(dx+72,dy);x.closePath();x.fill();
+ x.fillStyle='#2c1a0c';x.fillRect(dx-78,dy-196,156,196);
+ x.fillStyle='#17102a';x.beginPath();x.moveTo(dx-60,dy);x.lineTo(dx-60,dy-132);x.arc(dx,dy-132,60,Math.PI,0);x.lineTo(dx+60,dy);x.closePath();x.fill();
  x.strokeStyle='#ffd76a';x.lineWidth=5;x.stroke();
- for(const sd of[-1,1]){x.fillStyle=sd<0?'#6e4423':'#7d4f28';x.fillRect(sd<0?dx-72:dx+34,dy-196,38,196);
-  x.strokeStyle='#1c1008';x.lineWidth=3;x.strokeRect(sd<0?dx-72:dx+34,dy-196,38,196);
-  x.fillStyle='#ffd76a';x.beginPath();x.arc(sd<0?dx-42:dx+42,dy-96,6,0,7);x.fill()}
- x.fillStyle='#8a6a48';x.fillRect(dx-104,dy-232,208,16);x.strokeStyle='#1c1008';x.lineWidth=3;x.strokeRect(dx-104,dy-232,208,16);
- sign('خروج · جنوب',dx,dy-262,.95);
+ for(const sd of[-1,1]){x.fillStyle=sd<0?'#6e4423':'#7d4f28';x.fillRect(sd<0?dx-60:dx+28,dy-176,32,176);
+  x.strokeStyle='#1c1008';x.lineWidth=3;x.strokeRect(sd<0?dx-60:dx+28,dy-176,32,176);
+  x.fillStyle='#ffd76a';x.beginPath();x.arc(sd<0?dx-36:dx+36,dy-88,6,0,7);x.fill()}
+ x.fillStyle='#8a6a48';x.fillRect(dx-88,dy-208,176,15);x.strokeStyle='#1c1008';x.lineWidth=3;x.strokeRect(dx-88,dy-208,176,15);
+ sign('خروج · جنوب',dx,dy-228,.85); // exit plaque clear of rug and guest path
 }
 function drawCounter(w){
  /* Segmented counter entity: legs, framed front panels, top slab, ware slots.
     No single counter bar floating over a plate. */
- const room=band14Room(insideName),cx=w.w/2,cy=690,cw=584;
- x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(cx,cy+96,302,30,0,0,7);x.fill();
+ const room=band14Room(insideName),cx=w.w/2,cy=690,cw=440; // counter human scale vs hero 72, keeper visible behind it
+ x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(cx,cy+96,232,26,0,0,7);x.fill();
  x.fillStyle='#3a2400';for(const sd of[-1,1])x.fillRect(cx+sd*(cw/2-34)-12,cy+58,24,38);
  for(let i=0;i<6;i++){const px=cx-cw/2+i*cw/6;
   x.fillStyle=i%2?'#6e4423':'#7d4f28';x.fillRect(px+3,cy+18,cw/6-6,72);
@@ -2559,11 +2577,11 @@ function drawCounter(w){
  x.strokeStyle='#1c1008';x.lineWidth=3;x.strokeRect(cx-cw/2-16,cy-14,cw+32,34);
  x.strokeStyle='rgba(255,215,106,.45)';x.lineWidth=2;x.beginPath();x.moveTo(cx-cw/2-8,cy+2);x.lineTo(cx+cw/2+8,cy+2);x.stroke();
  const wares=((room&&room[8])||'✦ ✦ ✦').split(' ');
- wares.forEach((it,i)=>{const wx=cx+(i-(wares.length-1)/2)*150;
+ wares.forEach((it,i)=>{const wx=cx+(i-(wares.length-1)/2)*118;
   x.fillStyle='#241638';x.beginPath();x.roundRect(wx-42,cy-78,84,58,9);x.fill();
   x.strokeStyle=(room&&room[6])||'#ffd76a';x.lineWidth=3;x.stroke();
   x.font='38px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(it,wx,cy-36)});
- sign('پیشخوان '+insideWho,cx,cy+132,.95);
+ sign('پیشخوان '+insideWho,cx,cy+126,.88);
 }
 let last=0,acc=0,frameNo=0,fpsEma=60,fpsTick=0,actText='';
 const STEP=1/30; // 30 fixed sim steps/sec (FPS17-21: halves sim cost at low FPS; gait/damping are dt-based so motion stays smooth)
@@ -2615,8 +2633,8 @@ function stepSim(dt){
  if(scene==='ironhollow')inpcs.forEach((e,i)=>updateNpc(e,dt,48+(i%3)*8));
  if(scene==='inside'){insideKeeper.phase+=dt*1.6; // Band14 keeper continues activity inside: patrols behind counter, works, faces hero
   const heroNearCounter=Math.hypot(hero.x-insideKeeper.x,hero.y-800)<300;
-  insideKeeper.moving=!heroNearCounter;if(!heroNearCounter){insideKeeper.x=896+Math.sin(tNow*.32)*132;insideKeeper.dir=Math.cos(tNow*.32)>0?1:-1;insideKeeper.face8=face8(insideKeeper.dir,0,insideKeeper.face8)} // Band14 keeper patrol behind counter
-  {const gp=[[520,920],[1272,920],[896,1010]],gt=gp[insideGuest.ri%3],gdx=gt[0]-insideGuest.x,gdy=gt[1]-insideGuest.y,gd=Math.hypot(gdx,gdy); // Band14 guest NPC activity inside
+  insideKeeper.moving=!heroNearCounter;if(!heroNearCounter){insideKeeper.x=896+Math.sin(tNow*.32)*104;insideKeeper.dir=Math.cos(tNow*.32)>0?1:-1;insideKeeper.face8=face8(insideKeeper.dir,0,insideKeeper.face8)} // Band14 keeper patrol behind counter
+  {const gp=[[470,940],[1322,940],[560,1120]],gt=gp[insideGuest.ri%3],gdx=gt[0]-insideGuest.x,gdy=gt[1]-insideGuest.y,gd=Math.hypot(gdx,gdy); // Band14 guest NPC activity inside
    if(insideGuest.wait>0){insideGuest.wait-=dt;insideGuest.moving=false;insideGuest.sitT=Math.max(insideGuest.sitT||0,.2)}
    else if(gd<18){insideGuest.ri++;insideGuest.wait=2.4+Math.random()*2;insideGuest.moving=false}
    else{insideGuest.moving=true;insideGuest.sitT=0;insideGuest.dir=gdx<0?-1:1;insideGuest.face8=face8(gdx,gdy,insideGuest.face8);move(insideGuest,gdx/gd*72*dt,gdy/gd*60*dt)} // Band19 interior guest same collision
@@ -2684,7 +2702,7 @@ function loopBody(t){
 function draw(){
  if(!W||!H||!DPR)rs();
  const w=WORLD[scene]||WORLD.city,sc=scale();frameBounds=viewBounds();frameProps=propsInView(frameBounds); // one spatial query per frame, reused (FPS)
- x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#2e4429';x.fillRect(0,0,W,H);if(Math.abs(camYaw)>.01) // clean map edge: dark grass, never purple void edge{try{x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(0,0,W,H)}catch(e){}} // rotation corners filled ground, never empty void
+ x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle=scene==='inside'?'#17102a':scene==='ironhollow'?'#4a3d33':scene==='rootwood'?'#2b4a31':scene==='settlement'?'#54683a':'#3d4a3a';x.fillRect(0,0,W,H); // edge fill harmonised per place, no bright green bandsif(Math.abs(camYaw)>.01) // clean map edge: dark grass, never purple void edge{try{x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(0,0,W,H)}catch(e){}} // rotation corners filled ground, never empty void
  x.save();const rcx=snapCam(cam.x,sc),rcy=snapCam(cam.y,sc);x.translate(W/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0),H/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0));x.rotate(camYaw);x.scale(sc,sc);x.translate(-rcx,-rcy); // Band1: orthographic uniform scale + adjustable yaw rotation, pixel-snapped, shake <=3px
  const img=IMG[w.img];
  const cleanCore=['city','settlement','rootwood','ironhollow'].includes(scene); // clean first-superb map: plate is the map, band systems stay, overlay layers off
@@ -2882,6 +2900,7 @@ function draw(){
  // Band10 unified day/night cycle grade: morning soft -> noon bright -> evening warm ->
  // sunset orange -> night cold -> midnight darkest; ambient keyframes lerped, dawn/dusk warm grade, no jump
  if(scene!=='inside'&&BAND10.scope.includes(scene)){const L=lightState(),A=L.amb;
+  if(cleanCore){x.fillStyle='rgba(22,14,46,.17)';x.fillRect(0,0,W,H)} // first-superb map in dark style: indigo grade over clean plate, buildings and roads stay readable, not a linear painting
   const ambA=Math.min(.5,A[4]/L.bright);if(ambA>.045){x.fillStyle='rgba('+(A[1]|0)+','+(A[2]|0)+','+(A[3]|0)+','+ambA.toFixed(3)+')';x.fillRect(0,0,W,H)} // ambient grade, skipped when invisible (FPS full-screen pass saved)
   if(L.dark>.45){x.fillStyle='rgba(255,240,200,1)'; // stars fade in, never pop
    for(let i=0;i<(fpsEma<35?10:26);i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55),tw=((L.dark-.45)*1.6)*(.6+.4*Math.sin(tNow*2.4+i*1.9));x.globalAlpha=Math.max(0,Math.min(1,tw));x.fillRect(sx,sy,2.4,2.4)}x.globalAlpha=1}
@@ -2969,9 +2988,9 @@ function draw(){
  // nearest interaction
  near=null;
  if(scene==='city'){
-  for(const g of GATE_PLAZA)if(Math.hypot(hero.x-g.x,hero.y-g.y)<230)
-   near={t:REGION_GATE[g.r][2]+' ورود به منطقه '+g.r+' · '+REGION_GATE[g.r][0]+' (سطح '+((g.r-1)*10+1)+')',nextRegion:g.r};
-  if(!near){const d=doorPick(hero.x,hero.y,doors);if(d)near={t:'🚪 ورود به '+d.n,d,x:d.x,y:d.y}} // Band18 prompt names the building whose front step the hero truly stands on; gates interact from further
+  {const d=doorPick(hero.x,hero.y,doors);if(d)near={t:'🚪 ورود به '+d.n,d,x:d.x,y:d.y}} // building door always beats gate plaza
+  if(!near)for(const g of GATE_PLAZA)if(Math.hypot(hero.x-g.x,hero.y-g.y)<190)
+   near={t:REGION_GATE[g.r][2]+' ورود به منطقه '+g.r+' · '+REGION_GATE[g.r][0]+' (سطح '+((g.r-1)*10+1)+')',nextRegion:g.r}; // Band18 prompt names the building whose front step the hero truly stands on; gates interact from further
   if(!near)for(const n of npcs)if(!(n.insideT>0)&&Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],n};
   if(!near&&Math.hypot(hero.x-JOB_TOWER.x,hero.y-(JOB_TOWER.y+64))<175)near={t:'🏯 برج تغییر شغل · ورود و ارتقا',jobTower:1};
   if(!near&&Math.hypot(hero.x-fountain.x,hero.y-(fountain.y+150))<130)near={t:'⛲ نوشیدن از فواره کریستال',fountain:1};
@@ -3058,7 +3077,7 @@ function enterBuilding(d,origin){const b=BUILDINGS[d.n]||{},room=band14Room(d.n)
  const originName={city:'شهر خاکستر',settlement:'آبادی گرین‌فیلد',rootwood:'آبادی روت‌وود',ironhollow:'آبادی آیرون‌هالو'}[insideFrom]||'شهر خاکستر';
  throughDoor(d.n,((room&&room[2])||b.who?(room?room[2]:b.who)+' پشت پیشخوان منتظر توست':'')+' · '+originName,()=>{
   insideName=d.n;insideNpc=room?room[3]:(b.npc??1);insideWho=room?room[2]:(b.who||'');
-  insideKeeper.x=896;insideKeeper.y=560;insideGuest.x=520;insideGuest.y=920;insideGuest.ri=0;insideGuest.wait=2;
+  insideKeeper.x=896;insideKeeper.y=664;insideGuest.x=470;insideGuest.y=940;insideGuest.ri=0;insideGuest.wait=2;
   go('inside',896,1060);hero.dir=1;hero.face8=6;toast('وارد '+d.n+' شدی 🚪')})} // Band14 hero spawns at entrance, NPCs continue inside
 function exitBuilding(){const d=returnDoor,origin=insideFrom||'city'; // Band14 exit places hero outside own door in origin place
  const originName={city:'شهر خاکستر',settlement:'آبادی گرین‌فیلد',rootwood:'آبادی روت‌وود',ironhollow:'آبادی آیرون‌هالو'}[origin]||'شهر خاکستر';
