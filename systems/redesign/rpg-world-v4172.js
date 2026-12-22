@@ -1,2 +1,0 @@
-export const RPG_WORLD_V4172={world:[1700,1250],hud:['vitals','joystick','interact-near','battle-near-monster','bag'],removed:['big-menu','travel-buttons','duplicate-minimaps','scattered-panels'],entry:'walk-to-gate-or-door',npcs:10,buildings:6};
-export function auditRpgWorldV4172(){const checks=[RPG_WORLD_V4172.hud.length===5,RPG_WORLD_V4172.removed.length===4,RPG_WORLD_V4172.entry==='walk-to-gate-or-door',RPG_WORLD_V4172.npcs===10];return{ok:checks.every(Boolean),checks:checks.length};}

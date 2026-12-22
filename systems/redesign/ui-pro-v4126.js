@@ -1,5 +1,0 @@
-export const UI_SECTIONS_V4126=['شهر','نبرد','سفر','انجمن و اجتماعی','اقتصاد و حرفه‌ها','پیشرفت'];
-export function sectionForV4126(text=''){const rules=[['شهر',['شهر','آبادی','مسافرخانه','درمانگاه','فواره','دروازه','خانه','باغ','اصطبل','معبد','کتابخانه']],['نبرد',['نبرد','PvP','آرنا','سیاه‌چال','برج','باس','تورنمنت','دوئل','شکار','چالش']],['سفر',['سفر','منطقه','محدوده','کاروان','دریایی','اکتشاف','اعزام']],['انجمن و اجتماعی',['انجمن','اجتماعی','گروه','چت','هدیه','معامله','همراه']],['اقتصاد و حرفه‌ها',['اقتصاد','حرفه','حراج','بانک','ماهیگیری','معدن','آشپزی','کیمیاگری','ساخت','کارگاه','بازار','قرارداد']]];
- for(const [name,keys] of rules) if(keys.some(k=>text.includes(k))) return name; return 'پیشرفت';}
-export function filterItemsV4126(items,query='',section='همه'){return items.filter(x=>(section==='همه'||sectionForV4126(x)===section)&&(!query||x.includes(query)));}
-export function auditUiProV4126(){const items=['🏙 شهر خاکستر','⚔ نبرد پیشرفته','🧭 سفر جهان','👥 انجمن','💰 بانک','📈 پیشرفت'];const ok=items.every((x,i)=>sectionForV4126(x)===UI_SECTIONS_V4126[i])&&filterItemsV4126(items,'','نبرد').length===1;return{ok,sections:UI_SECTIONS_V4126.length};}

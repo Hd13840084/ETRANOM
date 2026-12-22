@@ -1,9 +1,0 @@
-{
-  "version": "V2210",
-  "date": "2026-12-09",
-  "world_map": "assets/redesign/world-map/world-map.webp",
-  "frontier": "assets/redesign/world-map/frontier-between-safe-and-danger.webp",
-  "region_one": "assets/redesign/world-map/region-one-burnt-forest-overview.webp",
-  "dungeons": "assets/redesign/world-map/dangerous-regions-dungeon-ruins-tower.webp",
-  "note": "Region 1 is source-locked. Regions 2-10 names/themes are NOT in V2203 source (not_authored) — see ETRANOM-WORLD-MAP.md, need Eron lock."
-}
