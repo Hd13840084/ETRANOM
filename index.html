@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-phone-entry-fps-v84"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-phone-entry-fps-v84"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-fps-cellfix-v85"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-fps-cellfix-v85"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -145,9 +145,9 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-phone-entry-fps-v84'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
-const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?520000:1100000; // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
-let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.08:.16; // phone entry: first frame light, DPR rises only when FPS proves it // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
+const BUILD='2026-12-22-fps-cellfix-v85'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?420000:850000; // fps-cellfix lighter render budget, pixelated upscale sharp // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
+let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.05:.12; // phone entry: first frame light, DPR rises only when FPS proves it // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function mkCanvas(w,h){const c=document.createElement('canvas');c.width=Math.max(2,Math.round(w)||2);c.height=Math.max(2,Math.round(h)||2);return c} // safe canvas: width assignment can never hit undefined
 function rs(){if(!cv||!x)return;W=innerWidth;H=innerHeight;const cap=Math.sqrt(PIXEL_BUDGET/Math.max(1,W*H));DPR=Math.max(IS_MOBILE?.45:.55,Math.min(devicePixelRatio||1,qDpr,cap));cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering, FPS10-11 root: render-pixel budget, pixelated upscale stays sharp chunky, never blur
@@ -308,7 +308,7 @@ function save(){clampSave();S._sig=saveSig();try{const prev=localStorage.getItem
 // canvas; per frame we blit only the visible crop of that small canvas
 // (never re-rasterise a 2048px plate, never full-plate minimap redraw).
 const plateCache=new Map(),plateMiss=new Map();
-function plateCanvas(img,maxW){maxW=maxW||(IS_MOBILE?1024:1408); // phone entry FPS: mobile plate raster 1024, desktop sharp 1408
+function plateCanvas(img,maxW){maxW=maxW||(IS_MOBILE?832:1152); // phone entry FPS: mobile plate raster 1024, desktop sharp 1408
  if(!img||!img.complete||!img.naturalWidth)return null; // green-map root: decode gate held plate forever on mobile, complete image draws now // first-load dark root: wait for real decode, never rasterise blank plate
  const k=img.src+'@'+maxW;let c=plateCache.get(k);if(c)return c;
  if(performance.now()-(plateMiss.get(k)||0)<700)return null; // full-res sharp pixel raster, cached once
@@ -2557,7 +2557,7 @@ function drawSettlePlazaArch(p){const pu=.7+Math.sin(tNow*2.8+p.x)*.25;
 
 function drawSettleBuilding(h){ensureImg('settleHouses');const[n,bx,by,ci]=h;
  drawIntegratedBuilding(n,IMG.settleHouses,(ci%4)*448,((ci/4)|0)*448,bx,by,ANIME_BIG.settle)} // settlement house same video scale as city, door anchored
-function drawBuilding(d){if(frameNo>75)ensureImg('houses'); // phone entry: building sheet after entry framesconst cell=HOUSE_CELL[d.n];
+function drawBuilding(d){if(frameNo>75)ensureImg('houses');const cell=HOUSE_CELL[d.n]; // fps-cellfix: cell definition was swallowed by comment, every building frame threw
  if(cell){drawIntegratedBuilding(d.n,IMG.houses,cell[0],cell[1],d.x,d.y,ANIME_BIG.building);return} // city building entity over plate, entrance invisible-seam integrated
  const st=BUILDING_STYLE[d.n]||['#3a2c57','#5d4878','#ffd76a'];
  const dist2=Math.hypot(hero.x-d.x,hero.y-d.y),open=Math.max(0,Math.min(1,(170-dist2)/115));
@@ -2847,7 +2847,7 @@ function stepSim(dt){
   cam.y=Math.max(Math.min(vh/2,w.ph/2),Math.min(Math.max(w.ph-vh/2,w.ph/2),cam.y))}
  if(vw>=w.w)cam.x=w.pw/2;if(vh>=w.h)cam.y=w.ph/2;
 }
-function fpsDprStep(fps){return fps<22?.62:fps<30?.75:fps<40?.88:1} // FPS adaptive DPR: shed resolution under lag, recover slow, pixelated sharp
+function fpsDprStep(fps){return fps<18?.5:fps<26?.62:fps<36?.75:fps<48?.88:1} // fps-cellfix shed earlier // FPS adaptive DPR: shed resolution under lag, recover slow, pixelated sharp
 function fpsDetailStep(fps,cur){const want=fps<22?.01:fps<30?.03:fps<40?.08:fps<50?.16:fps<56?.3:.45;return want<cur?Math.max(want,cur-.08):Math.min(want,cur+.015)} // FPS-stable hysteresis: shed fast, restore slow, no detail oscillation
 function loop(t){requestAnimationFrame(loop);
 try{loopBody(t)}catch(e){recoverFromError(e)}} // draw loop catches: never purple-freeze
@@ -3113,7 +3113,7 @@ function draw(){
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,2,14,.55)');draw._vg=vg} // superb dark fantasy vignette cached
  x.fillStyle=draw._vg;x.fillRect(0,0,W,H)}
  // city minimap: hero, keepers, doors
- if(scene!=='inside'&&(fpsEma>=35||frameNo%(fpsEma<20?10:4)===0)){const mw=Math.min(118,W*.30),mh=Math.round(mw*w.h/w.w),mx0=10,my0=88; // tidy minimap under stat, never overlapping HUD (video tidy) // minimap half-rate under load (FPS) // minimap readability: bigger, labelled, cached static layer
+ if(scene!=='inside'&&(fpsEma>=35||frameNo%(fpsEma<20?14:4)===0)){const mw=Math.min(118,W*.30),mh=Math.round(mw*w.h/w.w),mx0=10,my0=88; // tidy minimap under stat, never overlapping HUD (video tidy) // minimap half-rate under load (FPS) // minimap readability: bigger, labelled, cached static layer
   const mmKey=scene+'|'+mw+'|'+(scene==='region'?curRegion:0);
   if(!draw._mm||draw._mmKey!==mmKey){const c=mkCanvas(mw,mh);const g=c.getContext('2d');
    g.fillStyle='#241638';g.fillRect(0,0,mw,mh);
