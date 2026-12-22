@@ -8,7 +8,7 @@
 .pill:after{content:'';position:absolute;top:0;bottom:0;width:38%;left:-45%;background:linear-gradient(100deg,transparent,#ffffff90,transparent);animation:shine 2.8s infinite}
 @keyframes shine{55%,100%{left:115%}}
 .pill:active{transform:translateX(-50%) scale(.96)}
-#act{left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));animation:actGlow 1.9s ease-in-out infinite;max-width:92vw;white-space:nowrap}
+#act{z-index:15;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));animation:actGlow 1.9s ease-in-out infinite;max-width:92vw;white-space:nowrap}
 @keyframes actGlow{50%{box-shadow:0 6px 26px #000a,0 0 34px #ffb52eaa,inset 0 2px 0 #fff9}}
 #top{top:calc(10px + env(safe-area-inset-top));right:10px;display:flex;gap:8px}
 #top button{width:58px;padding:7px 2px 5px;background:linear-gradient(165deg,#3a2163e8,#1b0f33f0);color:#ffe9a8;border:2px solid #c9a227;border-radius:16px;font:800 11px Tahoma;cursor:pointer;box-shadow:0 5px 16px #0009,inset 0 0 0 2px #8b6fd866}
@@ -28,7 +28,7 @@
 #quick{right:16px;bottom:calc(104px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#7b1e3a,#2b0f22);border:2.5px solid #ffd76a;font-size:27px;cursor:pointer;box-shadow:0 6px 18px #000a,0 0 16px #ff3b5755}
 #quick:active{transform:scale(.92)}
 #quick em{position:absolute;top:-4px;left:-4px;background:linear-gradient(#ffd76a,#e8a91c);color:#3a2400;font:900 13px Tahoma;border-radius:99px;padding:1px 8px;border:1.5px solid #fff2c4}
-#veil{position:fixed;inset:0;z-index:8;background:rgba(10,4,24,.62);backdrop-filter:blur(3px);display:none}
+#veil{position:fixed;inset:0;z-index:8;background:rgba(10,4,24,.62);display:none}
 #panel{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,500px);max-height:86vh;overflow:auto;background:radial-gradient(120% 60% at 50% 0,#3a2163f5,#1b0f33f8),#241638;border:3px solid #c9a227;outline:2px solid #8b6fd8;outline-offset:-9px;border-radius:24px;padding:20px 20px 18px;display:none;box-shadow:0 24px 60px #000d,0 0 44px #8b6fd855;animation:pop .28s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:translate(-50%,-46%) scale(.9);opacity:0}}
 #panel::-webkit-scrollbar{width:6px}#panel::-webkit-scrollbar-thumb{background:#c9a227;border-radius:99px}
@@ -593,7 +593,7 @@ function drawProp(q){
 }
 function drawGroundDetails(w){
  const b=frameBounds||viewBounds();
- for(const q of PROPS[scene])if(!q.tall&&inView(q,b)&&((q.seed*37)%1)<detail+.25)drawProp(q); // detail budget sheds ground dressing first
+ for(const q of PROPS[scene])if(scene!=='city'&&scene!=='forest'&&!q.tall&&inView(q,b)&&((q.seed*37)%1)<detail+.25)drawProp(q); // detail budget sheds ground dressing first
 }
 // the crystal fountain as its own animated structure, not part of a plate
 function drawFountain(){
