@@ -189,6 +189,20 @@ function drawRegionGate(r,cx,cy,label){const[n,col,icon]=REGION_GATE[r],pu=.65+M
  x.globalAlpha=1;x.restore();
  sign(icon+' ورودی ویژه منطقه '+r+' · '+n+(label?' · '+label:''),cx,cy-452,.98);
  ring(cx,cy+18,150+Math.sin(tNow*4)*10,col)}
+// Region Gate Plaza: every region has its OWN entrance in the north outer
+// district of Ash City (wide avenue, 10 themed gates) - never through a building.
+const GATE_PLAZA=Array.from({length:10},(_,i)=>({r:i+1,x:-1500+i*560,y:-720}));
+function drawGatePlaza(){ // culled: only gates near hero are drawn (FPS)
+ x.save();x.strokeStyle='rgba(106,88,150,.9)';x.lineCap='round';
+ for(const g of GATE_PLAZA){if(Math.hypot(hero.x-g.x,hero.y-g.y)>1500)continue;
+  x.lineWidth=150;x.beginPath();x.moveTo(g.x,g.y+40);x.lineTo(g.x,120);x.stroke();
+  x.strokeStyle='rgba(255,215,106,.5)';x.lineWidth=6;x.setLineDash([36,30]);
+  x.beginPath();x.moveTo(g.x,g.y+40);x.lineTo(g.x,120);x.stroke();x.setLineDash([]);
+  x.strokeStyle='rgba(106,88,150,.9)'}
+ x.restore();
+ for(const g of GATE_PLAZA)if(Math.hypot(hero.x-g.x,hero.y-g.y)<1150)
+  drawRegionGate(g.r,g.x,g.y,'سطح '+((g.r-1)*10+1)+' تا '+(g.r*10));
+ if(Math.hypot(hero.x-1024,hero.y+720)<1600)sign('🌌 میدان دروازه‌های مناطق · هر منطقه ورودی ویژه خودش را دارد',1024,-1180,1.05)}
 im('forest','assets/redesign/anime/anime-forest.webp');
 im('settlement','assets/redesign/anime/anime-grainfield.webp');
 im('rootwood','assets/redesign/anime/anime-rootwood.webp');
@@ -434,6 +448,7 @@ for(const scn of['city','forest','settlement','rootwood','ironhollow','region'])
   addProp(scn,k,px,py,.7+rnd()*.55,tall,tall?18:0)}
  for(let d=-w.ox+260;d<w.pw+w.ox-200;d+=340){addProp(scn,'lamp',d,w.ph/2-150,1,1,12);addProp(scn,'lamp',d,w.ph/2+150,1,1,12)}
  for(let d=-w.oy+260;d<w.ph+w.oy-200;d+=340){addProp(scn,'lamp',w.pw/2-170,d,1,1,12);addProp(scn,'lamp',w.pw/2+170,d,1,1,12)}}
+PROPS.city=PROPS.city.filter(q=>!GATE_PLAZA.some(g=>Math.abs(q.x-g.x)<210&&q.y>-980&&q.y<180)); // gate avenues kept walkable
 const solidProps={city:PROPS.city.filter(q=>q.solid),forest:PROPS.forest.filter(q=>q.solid),inside:PROPS.inside.filter(q=>q.solid),settlement:PROPS.settlement.filter(q=>q.solid),rootwood:PROPS.rootwood.filter(q=>q.solid),ironhollow:PROPS.ironhollow.filter(q=>q.solid),region:PROPS.region.filter(q=>q.solid)};
 // trees/rocks/furniture are solid at their base; spatial grid: collision checks only nearby solids (FPS with thousands of props)
 const solidGrid={};for(const scn in solidProps){const g=new Map();for(const q of solidProps[scn]){const k=Math.floor(q.x/256)+','+Math.floor(q.y/256);if(!g.has(k))g.set(k,[]);g.get(k).push(q)}solidGrid[scn]=g}
@@ -1165,7 +1180,7 @@ function draw(){
  if(hero.tx!==null)ring(hero.tx,hero.ty,30+Math.sin(tNow*6)*6,'rgba(255,215,106,.95)');
  // designed entrances: arch, opening door, steps, lanterns, hanging sign
  if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1)}
- if(scene==='city'){drawSouthWall();drawRegionGate(1,1024,205,'سطح ۱ تا ۱۰');for(const d of doors)if((d.settlement||d.rootwood||d.ironhollow)&&Math.hypot(hero.x-d.x,hero.y-d.y)<520)sign(d.n,d.x,d.y-70,.95)}
+ if(scene==='city'){drawSouthWall();drawGatePlaza();drawRegionGate(1,1024,205,'سطح ۱ تا ۱۰');for(const d of doors)if((d.settlement||d.rootwood||d.ironhollow)&&Math.hypot(hero.x-d.x,hero.y-d.y)<520)sign(d.n,d.x,d.y-70,.95)}
  if(scene==='rootwood'){sign('آبادی روت‌وود',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
  if(scene==='ironhollow'){sign('آبادی آیرون‌هالو',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
  if(scene==='settlement'){sign('آبادی گرین‌فیلد',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
@@ -1328,8 +1343,10 @@ function draw(){
  // nearest interaction
  near=null;
  if(scene==='city'){
+  for(const g of GATE_PLAZA)if(Math.hypot(hero.x-g.x,hero.y-g.y)<230)
+   near={t:REGION_GATE[g.r][2]+' ورود به منطقه '+g.r+' · '+REGION_GATE[g.r][0]+' (سطح '+((g.r-1)*10+1)+')',nextRegion:g.r};
   let bd=1e9;for(const d of doors){const dist=Math.hypot(hero.x-d.x,hero.y-d.y),rad=(d.settlement||d.rootwood||d.ironhollow||d.forest)?210:135;
-   if(dist<rad&&dist<bd){bd=dist;near={t:'🚪 ورود به '+d.n,d}}} // nearest door wins; gates interact from further, button always visible
+   if(!near&&dist<rad&&dist<bd){bd=dist;near={t:'🚪 ورود به '+d.n,d}}} // nearest door wins; gates interact from further, button always visible
   if(!near)for(const n of npcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],n};
   if(!near&&Math.hypot(hero.x-fountain.x,hero.y-(fountain.y+215))<130)near={t:'⛲ نوشیدن از فواره کریستال',fountain:1};
  }
@@ -1393,7 +1410,7 @@ function action(){ambience();if(!near||transLock)return;
  else if(near.fountain){qEvent('fountain');S.hp=Math.min(maxHp(),S.hp+35);S.mp=Math.min(maxMp(),S.mp+20);toast('آب فواره جان و مانا را برگرداند ⛲')}
  else if(near.counter){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);keeper?npcPanel(keeper):services()}
  else if(near.n){qEvent('talk',near.n.n);npcPanel(near.n.n)}
- else if(near.nextRegion){const r=near.nextRegion,need=(r-1)*10+1;if(S.lv<need)toast('🔒 منطقه '+r+' از سطح '+need+' باز می‌شود؛ سطح تو '+S.lv+' است');else throughDoor('منطقه '+r+' · '+REGIONS[r].n,'سطح '+need+' تا '+(r*10),()=>{curRegion=r;wolf.n=REGIONS[r].foe;wolf.respawn=0;go('region',704,1500)})}
+ else if(near.nextRegion){const r=near.nextRegion,need=(r-1)*10+1;if(r===1)throughDoor('جنگل سوخته','منطقه ۱ · سطح ۱ تا ۱۰',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',704,1560);qEvent('forest')});else if(S.lv<need)toast('🔒 منطقه '+r+' از سطح '+need+' باز می‌شود؛ سطح تو '+S.lv+' است');else throughDoor('منطقه '+r+' · '+REGIONS[r].n,'سطح '+need+' تا '+(r*10),()=>{curRegion=r;wolf.n=REGIONS[r].foe;wolf.respawn=0;go('region',704,1500)})}
  else if(near.prevRegion){if(curRegion<=2)throughDoor('جنگل سوخته','منطقه ۱',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',704,300)});else throughDoor('منطقه '+(curRegion-1),'برگشت',()=>{curRegion--;wolf.n=REGIONS[curRegion].foe;go('region',704,300)})}
  else if(near.battle)battle();
  else if(scene==='region'||scene==='forest'){const rg=scene==='region'?curRegion:1,shKey=rg+'-a'+curArea(),shX=320+curArea()*190,shY=1760-(curArea()+.5)*(1760/6);
