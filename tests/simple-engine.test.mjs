@@ -322,3 +322,8 @@ console.log('simple-engine purple-recovery2 ok');
 for(const k of ['FPS24 raise','cached DOM: no per-frame lookup','cached measureText (FPS)','upscale only after sustained smooth','never thrash DPR',"qDpr=innerWidth>900?.42:.52"])
  if(!html.includes(k))throw new Error('fps24 missing '+k);
 console.log('simple-engine fps24-raise ok');
+
+// anime polish + sakura festival content
+for(const k of ['anime sakura petals at every quality','anime sparkle trail behind running hero','anime heart: quest ready','جشن ساکورا','S.sakura'])
+ if(!html.includes(k))throw new Error('anime polish missing '+k);
+console.log('simple-engine anime-sakura-polish ok');

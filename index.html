@@ -237,7 +237,7 @@ function loadSave(){const parse=k=>{try{const v=JSON.parse(localStorage.getItem(
  if(main&&bak&&rich(bak)>rich(main)&&main.lv<=1&&!(main.coin>0))return bak; // empty/reset main, richer backup wins
  return main||bak||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}}}
 let S=loadSave();
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;S.story??=0;S.bosses??={};S.lore??={};S.day??=null;S.audit??=[];S.admin??=0;S.mkt??={sold:0,bought:0};IMG.hero.src='assets/redesign/anime/hero-'+S.cls+'.webp?v='+BUILD;if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;S.story??=0;S.bosses??={};S.lore??={};S.day??=null;S.audit??=[];S.admin??=0;S.mkt??={sold:0,bought:0};S.sakura??='';IMG.hero.src='assets/redesign/anime/hero-'+S.cls+'.webp?v='+BUILD;if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
 // save integrity (security): clamp tampered/corrupt values, checksum on every save
 function clampSave(){if(!S.mat||typeof S.mat!=='object')S.mat={};if(!S.set||typeof S.set!=='object')S.set={zoom:1,labels:1,vibe:1};S.set.zoom=Math.min(1.25,Math.max(.85,+S.set.zoom||1));if(!['warrior','wizard','ranger','priest','assassin','paladin','shaman','summoner','monk','gunner'].includes(S.cls))S.cls='warrior';S.lv=Math.min(100,Math.max(1,S.lv|0||1));S.coin=Math.min(9999999,Math.max(0,S.coin|0));S.pot=Math.min(999,Math.max(0,S.pot|0));S.atk=Math.min(9999,Math.max(0,S.atk|0));S.def=Math.min(9999,Math.max(0,S.def|0));S.hp=Math.max(1,Math.min(100+(S.lv-1)*24,S.hp|0||100));S.mp=Math.max(0,Math.min(50+(S.lv-1)*10,S.mp|0));for(const k in S.mat)S.mat[k]=Math.min(9999,Math.max(0,S.mat[k]|0))}
 function saveSig(){let h=5381;const t=[S.lv,S.coin,S.pot,S.atk,S.def,S.kills,S.qdone].join(':');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h}
@@ -998,7 +998,7 @@ function drawRoadLife(w){ // anime road life: lamps, signposts, sakura petals �
  const posts=scene==='city'?[[cx+190,cy-190,'⬆ میدان دروازه‌ها'],[cx+190,cy+230,'⬇ گرین‌فیلد'],[cx-430,cy-190,'⬅ روت‌وود'],[cx+430,cy+230,'➡ آیرون‌هالو']]:[[cx+190,cy-190,'⬆ ادامه راه'],[cx+190,cy+230,'⬇ برگشت']];
  for(const[px,py,tx]of posts)if(Math.hypot(hero.x-px,hero.y-py)<850){
   x.fillStyle='#4a3220';x.fillRect(px-6,py-70,12,70);sign(tx,px,py-92,.92)}
- if(detail>.5)for(let i=0;i<18;i++){ // drifting sakura petals, deterministic, no allocation
+ for(let i=0;i<(detail>.5?18:detail>.25?10:6);i++){ // anime sakura petals at every quality, count scales (FPS)
   const px=b.x0+((hash2(i,3)*1600+tNow*(24+i))%Math.max(1,b.x1-b.x0));
   const py=b.y0+((hash2(3,i)*1100+tNow*(16+i*.7))%Math.max(1,b.y1-b.y0));
   x.save();x.translate(px,py);x.rotate(tNow+i);x.fillStyle='rgba(255,183,213,.75)';
@@ -1363,6 +1363,9 @@ function draw(){
  if(S.comp)bodies.push({e:compE,pet:1,name:S.comp});
  bodies.push({e:hero,img:IMG.hero,name:'Eron'});
  ring(hero.x,hero.y+4,42+Math.sin(tNow*4)*4,'rgba(255,215,106,.8)');
+ if(hero.run&&hero.moving&&detail>.2)for(let i=0;i<5;i++){const ph=((tNow*2.2+i*.2)%1); // anime sparkle trail behind running hero
+  x.fillStyle='rgba(255,183,213,'+(.75*(1-ph))+')';const sx=hero.x-hero.dir*(18+ph*64),sy=hero.y-14-ph*36+Math.sin(tNow*6+i*2)*5;
+  x.beginPath();x.moveTo(sx,sy-6*(1-ph));x.lineTo(sx+3,sy);x.lineTo(sx,sy+6*(1-ph));x.lineTo(sx-3,sy);x.closePath();x.fill()}
  const renderBody=b=>{if(b.pet){const e=b.e,mb=e.moveBlend||0,bob=mb*Math.abs(Math.sin(e.phase))*4+(1-mb)*Math.sin(tNow*2.6+e.phase)*1.2;
   x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(e.x,e.y+3,24,7,0,0,7);x.fill();
   x.save();x.translate(e.x,e.y-bob);x.scale(turnX(e)*.72,.72);x.rotate(mb*Math.sin(e.phase*2)*.04);
@@ -1432,7 +1435,8 @@ function draw(){
   x.font='900 32px Tahoma';x.textAlign='center';
   x.strokeStyle='rgba(40,20,0,.9)';x.lineWidth=6;
   x.strokeText(m,e.x,e.y-e.h-14+bob);
-  x.fillStyle=m==='؟'?'#cbb8ff':'#ffd76a';x.fillText(m,e.x,e.y-e.h-14+bob)};
+  x.fillStyle=m==='؟'?'#cbb8ff':'#ffd76a';x.fillText(m,e.x,e.y-e.h-14+bob);
+  if(m==='?'){x.font='16px Tahoma';x.fillText('💗',e.x+20,e.y-e.h-24+bob)}}; // anime heart: quest ready to turn in
  if(scene==='city')npcs.forEach(e=>{if(inView(e,frameBounds))marker(e,e.n)});
  if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
   if(keeper)marker(insideKeeper,keeper)}
@@ -1558,7 +1562,11 @@ function action(){ambience();if(!near||transLock)return;
  else if(near.backCity)throughDoor('شهر خاکستر','دروازه جنوبی',()=>go('city',1423,1240));
  else if(near.well){qEvent('well');S.hp=Math.min(maxHp(),S.hp+25);S.mp=Math.min(maxMp(),S.mp+15);toast('آب چاه گرین‌فیلد جانت را برگرداند 💧')}
  else if(near.sn){qEvent('talk',near.sn.n);npcPanel(near.sn.n)}
- else if(near.fountain){qEvent('fountain');S.hp=Math.min(maxHp(),S.hp+35);S.mp=Math.min(maxMp(),S.mp+20);toast('آب فواره جان و مانا را برگرداند ⛲')}
+ else if(near.fountain){qEvent('fountain');S.hp=Math.min(maxHp(),S.hp+35);S.mp=Math.min(maxMp(),S.mp+20);
+  const day=new Date().toDateString();
+  if(S.sakura!==day){S.sakura=day;S.bless=(S.bless||0)+2;S.coin+=30;sfx('quest'); // جشن ساکورا: آرزوی روزانه کنار فواره
+   toast('🌸 جشن ساکورا! آرزویت برآورده شد: +۲ برکت آتش و ۳۰ سکه، جان و مانا برگشت ⛲')}
+  else toast('آب فواره جان و مانا را برگرداند ⛲')}
  else if(near.counter){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);keeper?npcPanel(keeper):services()}
  else if(near.n){qEvent('talk',near.n.n);npcPanel(near.n.n)}
  else if(near.nextRegion){const r=near.nextRegion,need=(r-1)*10+1;if(r===1)throughDoor('جنگل سوخته','منطقه ۱ · سطح ۱ تا ۱۰',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',704,1560);qEvent('forest')});else if(S.lv<need)toast('🔒 منطقه '+r+' از سطح '+need+' باز می‌شود؛ سطح تو '+S.lv+' است');else throughDoor('منطقه '+r+' · '+REGIONS[r].n,'سطح '+need+' تا '+(r*10),()=>{curRegion=r;wolf.n=REGIONS[r].foe;wolf.respawn=0;go('region',704,1500)})}
