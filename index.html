@@ -132,8 +132,8 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-fountain-core-sharp-v2'; // cache-bust version: bump every recovery deploy
-let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.55; // sharp DPR1 always: adapt detail/particles only, never resolution/blur
+const BUILD='2026-12-22-fountain-stone-cobble-fps-v3'; // cache-bust version: bump every recovery deploy
+let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.55; // sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'} // anime plates smooth, never pixel-stretched
 addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,80));rs();
@@ -640,7 +640,7 @@ function sprite(img,e,name){
    x.scale(1+mb*Math.sin(ph*2)*.012,1+mb*Math.cos(ph*2)*(.016+.014*rb));
    x.drawImage(img,-w/2,-h,w,h);x.restore()}
   x.restore()}
- if(name&&(e===hero||Math.hypot(e.x-hero.x,e.y-hero.y)<560)){const np=namePlate(name);x.drawImage(np.c,e.x-np.w/2,e.y+5,np.w,28)} // cached anime nameplate blit (FPS)
+ if(name&&(e===hero||Math.hypot(e.x-hero.x,e.y-hero.y)<440)){const np=namePlate(name);x.drawImage(np.c,e.x-np.w/2,e.y+5,np.w,28)} // cached anime nameplate blit (FPS)
  if(e.say&&e.talk!==undefined&&detail>.45){const cyc=(tNow+e.talk)%16; // speech bubble fades, never pops
   if(cyc<3.2){const a=Math.min(1,cyc/.4,(3.2-cyc)/.5);
   x.save();x.globalAlpha=Math.max(0,a);x.font='700 14px Tahoma';const w=textW('700 14px Tahoma',faCanvas(e.say))+22;
@@ -707,14 +707,16 @@ function animeGroundPattern(key){
  pat=groundPat[key]=g.createPattern(c,'repeat');return pat}
 function animeRoadPattern(key){
  let pat=roadPat[key];if(pat)return pat;
- const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
  const stones=key==='farm'?['#b89a6c','#a8895c','#c8aa7c','#987a4e']:key==='city'?['#a79cc0','#948bb0','#b8afd0','#857ca2']:['#9a8a80','#87766c','#aa9a8e','#78665c'];
  g.fillStyle='#4a4058';g.fillRect(0,0,256,256); // grout between cobbles
- for(let ry=0;ry<6;ry++)for(let rx=0;rx<6;rx++){const cx=rx*43+21+(ry%2)*14-7,cy=ry*43+21,v=hash2(rx*3+key.length,ry*7);
-  g.fillStyle='rgba(18,12,30,.45)';g.beginPath();g.ellipse(cx,cy+3,20,14,0,0,7);g.fill();
-  g.fillStyle=stones[(rx+ry*2)%4];g.beginPath();g.ellipse(cx,cy,19+v*3,13+v*2,(v-.5)*.5,0,7);g.fill();
-  g.strokeStyle='rgba(30,22,48,.55)';g.lineWidth=2;g.stroke();
-  g.fillStyle='rgba(255,248,225,.4)';g.beginPath();g.ellipse(cx-6,cy-5,7,3.4,-.5,0,7);g.fill()}
+ for(let ry=0;ry<12;ry++)for(let rx=-1;rx<12;rx++){const cx=rx*44+22+(ry%2)*22,cy=ry*44+22,v=hash2(rx*3+key.length,ry*7);
+  g.fillStyle='rgba(18,12,30,.5)';g.beginPath();g.ellipse(cx,cy+4,21,15,0,0,7);g.fill(); // grout shadow per stone
+  g.fillStyle=stones[(rx+ry*2+8)%4];g.beginPath();g.ellipse(cx,cy,20+v*3,14+v*2,(v-.5)*.45,0,7);g.fill();
+  g.strokeStyle='rgba(28,20,44,.65)';g.lineWidth=2.4;g.stroke(); // framed cobble edge
+  g.fillStyle='rgba(255,248,225,.42)';g.beginPath();g.ellipse(cx-7,cy-6,8,3.6,-.5,0,7);g.fill(); // top light
+  g.fillStyle='rgba(255,255,255,.28)';for(let k=0;k<3;k++){g.beginPath();g.arc(cx-10+hash2(rx+k,ry)*20,cy-6+hash2(ry,rx+k)*12,1.5,0,7);g.fill()} // stone speckles
+  g.strokeStyle='rgba(40,30,60,.35)';g.lineWidth=1.4;g.beginPath();g.moveTo(cx-12,cy+7);g.quadraticCurveTo(cx,cy+11,cx+13,cy+6);g.stroke()} // worn crack line
  pat=roadPat[key]=g.createPattern(c,'repeat');return pat}
 function drawOuterDistricts(w,g,key){ // fill outer districts: anime houses, gardens, ponds, stalls (cached once)
  const cx=w.pw/2,cy=w.ph/2,rnd=mulberry(key.length*977+41);
@@ -838,19 +840,26 @@ function drawDesignedCityGround(w,b){
    g.save();g.translate(x0,y0);g.rotate(ang);
    g.fillStyle='#5d5478';g.fillRect(0,-wd/2-16,len,wd+32); // stone curb frame
    g.fillStyle='#c9a227';g.fillRect(0,-wd/2-16,len,5);g.fillRect(0,wd/2+11,len,5); // gold inlay edges
-   for(let px=0;px<len;px+=58)for(let py=-wd/2+8;py<wd/2-20;py+=42){const v=rnd(px+x0,py+y0);
-    g.fillStyle=v>.66?'#c4b9d9':v>.33?'#afa2c6':'#9a8db5';
-    g.beginPath();g.roundRect(px+3,py+3,52,36,13);g.fill(); // each cobble framed separately
-    g.strokeStyle='rgba(35,26,55,.65)';g.lineWidth=2.5;g.stroke();
-    g.strokeStyle='rgba(255,240,210,.35)';g.beginPath();g.moveTo(px+10,py+10);g.lineTo(px+42,py+10);g.stroke()}
+   g.fillStyle='#463a5e';g.fillRect(0,-wd/2,len,wd); // dark grout bed under detailed cobbles
+   for(let row=0,py=-wd/2+6;py<wd/2-22;py+=34,row++)for(let px=(row%2)*-24;px<len;px+=48){const v=rnd(px+x0,py+y0);
+    g.fillStyle='rgba(15,10,28,.5)';g.beginPath();g.ellipse(px+24,py+17,22,15,0,0,7);g.fill();
+    g.fillStyle=v>.75?'#d2c7e6':v>.5?'#c0b3d6':v>.25?'#aa9cc4':'#9587b2';
+    g.beginPath();g.ellipse(px+24,py+14,21+v*2,14+v*1.5,(v-.5)*.35,0,7);g.fill(); // each cobble framed separately, detailed
+    g.strokeStyle='rgba(32,24,52,.7)';g.lineWidth=2.4;g.stroke();
+    g.fillStyle='rgba(255,248,225,.45)';g.beginPath();g.ellipse(px+16,py+8,8,3.4,-.45,0,7);g.fill();
+    g.fillStyle='rgba(255,255,255,.3)';for(let k=0;k<3;k++){g.beginPath();g.arc(px+12+rnd(px+k,py)*24,py+7+rnd(py,px+k)*14,1.6,0,7);g.fill()}
+    g.strokeStyle='rgba(50,38,76,.35)';g.lineWidth=1.3;g.beginPath();g.moveTo(px+11,py+21);g.quadraticCurveTo(px+24,py+25,px+37,py+20);g.stroke()}
    g.restore()};
   cobbleRoad(1024,60,1024,1536,300);cobbleRoad(40,735,2008,735,280);
   cobbleRoad(276,822,799,1044,170);cobbleRoad(1628,945,1884,845,170);cobbleRoad(369,1298,1024,1400,170);
   // plaza: concentric framed cobble rings around fountain
   for(let ringI=0;ringI<5;ringI++){const rx=300+ringI*62,ry=rx*.66,n=26+ringI*8;
    for(let i=0;i<n;i++){const a=i/n*Math.PI*2+ringI*.11,px=fountain.x+Math.cos(a)*rx,py=fountain.y+Math.sin(a)*ry;
-    g.fillStyle=(i+ringI)%2?'#c4b9d9':'#a293bd';g.beginPath();g.ellipse(px,py,42,19,a,0,7);g.fill();
-    g.strokeStyle='rgba(35,26,55,.6)';g.lineWidth=2.5;g.stroke()}}
+    g.fillStyle='rgba(15,10,28,.45)';g.beginPath();g.ellipse(px,py+4,43,20,a,0,7);g.fill();
+    g.fillStyle=(i+ringI)%3===0?'#d2c7e6':(i+ringI)%2?'#bcaed4':'#9d8fbc';g.beginPath();g.ellipse(px,py,42,19,a,0,7);g.fill();
+    g.strokeStyle='rgba(32,24,52,.68)';g.lineWidth=2.6;g.stroke();
+    g.fillStyle='rgba(255,248,225,.4)';g.beginPath();g.ellipse(px-13,py-7,13,4.5,a-.4,0,7);g.fill();
+    g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.arc(px+9,py+3,2,0,7);g.arc(px+19,py-4,1.6,0,7);g.fill()}}
   g.strokeStyle='#c9a227';g.lineWidth=6;g.beginPath();g.ellipse(fountain.x,fountain.y,610,402,0,0,7);g.stroke();
   cityGroundCache=c}
  const vx=Math.max(0,b.x0),vy=Math.max(0,b.y0),vx1=Math.min(w.pw,b.x1),vy1=Math.min(w.ph,b.y1);
@@ -1095,7 +1104,8 @@ function drawWeather(){const wt=weather();if(scene==='inside'||wt[2]===0||fpsEma
  x.restore()}
 const PETAL=Array.from({length:18},(_,i)=>[((i*613)%1600),((i*389)%1100)]); // precomputed petal seeds (FPS)
 function drawRoadLife(w){ // anime road life: lamps, signposts, sakura petals — all viewport-culled (FPS)
- if(scene==='inside')return;const b=frameBounds||viewBounds(),cx=w.pw/2,cy=w.ph/2;
+ if(scene==='inside'||fpsEma<19)return; // FPS12-15: road dressing sheds first, sharpness/buildings never
+ const b=frameBounds||viewBounds(),cx=w.pw/2,cy=w.ph/2;
  const lamp=(lx,ly)=>{if(lx<b.x0-80||lx>b.x1+80||ly<b.y0-160||ly>b.y1+80)return;
   x.strokeStyle='#2a1c44';x.lineWidth=7;x.beginPath();x.moveTo(lx,ly);x.lineTo(lx,ly-92);x.stroke();
   const fl=.75+Math.sin(tNow*5+lx*.01)*.2;
@@ -1119,48 +1129,73 @@ function drawGroundDetails(w){
  for(const q of frameProps)if(scene!=='city'&&scene!=='forest'&&!q.tall&&((q.seed*37)%1)<detail+.25)drawProp(q); // detail budget sheds ground dressing first
 }
 // the crystal fountain as its own animated structure, not part of a plate
+let fountainBase=null;
 function drawFountain(){
- const cx=fountain.x,cy=fountain.y,pu=.72+Math.sin(tNow*2.4)*.28;
+ const cx=fountain.x,cy=fountain.y;
+ if(!fountainBase){ // static stone fountain pre-rendered once: segmented cobble rim, tapered column — never a purple rectangle
+  const c=document.createElement('canvas');c.width=760;c.height=560;const g=c.getContext('2d');
+  const ox=380,oy=330; // fountain centre inside sprite
+  g.fillStyle='rgba(0,0,0,.42)';g.beginPath();g.ellipse(ox,oy+104,292,48,0,0,7);g.fill();
+  // outer basin wall: individual framed stones around the ellipse
+  for(let i=0;i<36;i++){const a=i/36*Math.PI*2,px=ox+Math.cos(a)*268,py=oy+52+Math.sin(a)*92;
+   g.fillStyle='rgba(15,10,28,.5)';g.beginPath();g.ellipse(px,py+7,40,20,a,0,7);g.fill();
+   g.fillStyle=i%3===0?'#cfc4e2':i%2?'#b3a6cc':'#978bb5';
+   g.beginPath();g.ellipse(px,py,39,19,a,0,7);g.fill();
+   g.strokeStyle='rgba(32,24,52,.72)';g.lineWidth=2.6;g.stroke();
+   g.fillStyle='rgba(255,248,225,.42)';g.beginPath();g.ellipse(px-12,py-7,13,4.4,a-.4,0,7);g.fill()}
+  // inner rim ring of smaller stones
+  for(let i=0;i<30;i++){const a=i/30*Math.PI*2+.1,px=ox+Math.cos(a)*228,py=oy+46+Math.sin(a)*76;
+   g.fillStyle=i%2?'#a293bd':'#c2b5d9';g.beginPath();g.ellipse(px,py,31,15,a,0,7);g.fill();
+   g.strokeStyle='rgba(32,24,52,.6)';g.lineWidth=2.2;g.stroke()}
+  // tapered stone column (trapezoid courses, not a rectangle) with gold bands
+  for(let i=0;i<5;i++){const wTop=34+i*7,wBot=41+i*7,y0=oy-92+i*30;
+   g.fillStyle=i%2?'#9d8fbc':'#b7aad0';g.beginPath();
+   g.moveTo(ox-wTop,y0);g.lineTo(ox+wTop,y0);g.lineTo(ox+wBot,y0+30);g.lineTo(ox-wBot,y0+30);g.closePath();g.fill();
+   g.strokeStyle='rgba(32,24,52,.65)';g.lineWidth=2.4;g.stroke();
+   g.strokeStyle='rgba(255,248,225,.35)';g.beginPath();g.moveTo(ox-wTop+6,y0+5);g.lineTo(ox+wTop-6,y0+5);g.stroke()}
+  g.fillStyle='#c9a227';g.fillRect(ox-52,oy-24,104,7);g.fillRect(ox-44,oy-96,88,7);
+  // upper bowl: stone segments
+  for(let i=0;i<16;i++){const a=i/16*Math.PI*2,px=ox+Math.cos(a)*82,py=oy-104+Math.sin(a)*24;
+   g.fillStyle=i%2?'#bcaed4':'#9d8fbc';g.beginPath();g.ellipse(px,py,25,12,a,0,7);g.fill();
+   g.strokeStyle='rgba(32,24,52,.62)';g.lineWidth=2.2;g.stroke()}
+  fountainBase=c}
  x.save();x.translate(cx,cy);x.scale(.8,.8);x.translate(-cx,-cy);
- x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(cx,cy+118,300,52,0,0,7);x.fill();
- const bg=x.createLinearGradient(0,cy-40,0,cy+130);bg.addColorStop(0,'#57497d');bg.addColorStop(1,'#2e2450');
- x.fillStyle=bg;x.beginPath();x.ellipse(cx,cy+62,292,112,0,0,7);x.fill();
- x.strokeStyle='#c9a227';x.lineWidth=5;x.stroke();
- const wg=x.createRadialGradient(cx,cy+34,20,cx,cy+34,260);
- wg.addColorStop(0,'rgba(170,225,255,.95)');wg.addColorStop(.6,'rgba(70,140,220,.9)');wg.addColorStop(1,'rgba(30,70,150,.95)');
- x.fillStyle=wg;x.beginPath();x.ellipse(cx,cy+48,258,88,0,0,7);x.fill();
- for(let i=0;i<5;i++){const r=((tNow*64+i*52)%240); // expanding ripple frames
-  x.strokeStyle='rgba(220,245,255,'+(.65-r/380)+')';x.lineWidth=3.4;
-  x.beginPath();x.ellipse(cx,cy+48,r,r*.34,0,0,7);x.stroke()}
- x.fillStyle='#453a63';x.beginPath();x.roundRect(cx-42,cy-96,84,150,16);x.fill();
- x.strokeStyle='#c9a227';x.lineWidth=3.4;x.stroke();
- x.fillStyle='#57497d';x.beginPath();x.ellipse(cx,cy-92,96,30,0,0,7);x.fill();x.stroke();
- // water jets: arcs of droplets on continuous frame phases
- x.fillStyle='rgba(200,240,255,.9)';
- for(let j=0;j<(detail>.55?8:5);j++){const a=j/8*Math.PI*2;
-  for(let i=0;i<6;i++){const f=((tNow*.85+i/6+j*.13)%1);
-   const px=cx+Math.cos(a)*f*225,py=cy-118-Math.sin(f*Math.PI)*118+f*f*196;
-   x.globalAlpha=.9*(1-f*.55);x.beginPath();x.arc(px,py,4.6-f*2,0,7);x.fill()}}
+ x.drawImage(fountainBase,cx-380,cy-330); // one blit for all static stonework (FPS)
+ // animated water surface only
+ const wg=x.createRadialGradient(cx,cy+34,20,cx,cy+34,245);
+ wg.addColorStop(0,'rgba(185,232,255,.96)');wg.addColorStop(.6,'rgba(84,155,225,.92)');wg.addColorStop(1,'rgba(38,84,165,.95)');
+ x.fillStyle=wg;x.beginPath();x.ellipse(cx,cy+46,238,78,0,0,7);x.fill();
+ x.fillStyle='rgba(140,205,245,.9)';x.beginPath();x.ellipse(cx,cy-104,72,20,0,0,7);x.fill();
+ for(let i=0;i<(fpsEma<24?2:4);i++){const r=((tNow*58+i*56)%215); // expanding ripple frames, shed under load
+  x.strokeStyle='rgba(225,246,255,'+(.6-r/420)+')';x.lineWidth=3.2;
+  x.beginPath();x.ellipse(cx,cy+46,r,r*.33,0,0,7);x.stroke()}
+ // water jets: fewer droplets at low FPS, still alive
+ x.fillStyle='rgba(205,242,255,.9)';
+ const jets=fpsEma<20?4:fpsEma<35?6:8,drops=fpsEma<20?3:5;
+ for(let j=0;j<jets;j++){const a=j/jets*Math.PI*2;
+  for(let i=0;i<drops;i++){const f=((tNow*.85+i/drops+j*.13)%1);
+   const px=cx+Math.cos(a)*f*218,py=cy-122-Math.sin(f*Math.PI)*112+f*f*188;
+   x.globalAlpha=.9*(1-f*.55);x.beginPath();x.arc(px,py,4.4-f*2,0,7);x.fill()}}
  x.globalAlpha=1;
- // central crystal: rotating facets, pulsing halo, orbiting shards
- const hg=x.createRadialGradient(cx,cy-196,8,cx,cy-196,240);
- hg.addColorStop(0,'rgba(205,140,255,'+(.55*pu)+')');hg.addColorStop(1,'rgba(160,80,255,0)');
- x.fillStyle=hg;x.beginPath();x.arc(cx,cy-196,240,0,7);x.fill();
+ // central crystal: rotating facets, pulsing halo, orbiting shards, soft small halo (no big purple wash/rectangle)
+ const pu=.72+Math.sin(tNow*2.4)*.28;
+ if(fpsEma>=24){const hg=x.createRadialGradient(cx,cy-196,8,cx,cy-196,150);
+  hg.addColorStop(0,'rgba(205,150,255,'+(.34*pu)+')');hg.addColorStop(1,'rgba(160,80,255,0)');
+  x.fillStyle=hg;x.beginPath();x.arc(cx,cy-196,150,0,7);x.fill()}
  x.save();x.translate(cx,cy-196+Math.sin(tNow*1.8)*7);
- for(const [ox,h,wd] of [[0,150,38],[-52,96,24],[52,110,26]]){
-  const cg=x.createLinearGradient(ox,-h,ox,h*.5);
+ for(const [ox2,h,wd] of [[0,150,38],[-52,96,24],[52,110,26]]){
+  const cg=x.createLinearGradient(ox2,-h,ox2,h*.5);
   cg.addColorStop(0,'#f0dcff');cg.addColorStop(.5,'#a86ae8');cg.addColorStop(1,'#4a2478');
-  x.fillStyle=cg;x.beginPath();x.moveTo(ox-wd,h*.48);x.lineTo(ox-wd*.5,-h*.66);x.lineTo(ox,-h);
-  x.lineTo(ox+wd*.5,-h*.66);x.lineTo(ox+wd,h*.48);x.lineTo(ox,h*.72);x.closePath();x.fill();
+  x.fillStyle=cg;x.beginPath();x.moveTo(ox2-wd,h*.48);x.lineTo(ox2-wd*.5,-h*.66);x.lineTo(ox2,-h);
+  x.lineTo(ox2+wd*.5,-h*.66);x.lineTo(ox2+wd,h*.48);x.lineTo(ox2,h*.72);x.closePath();x.fill();
   x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2.4;x.stroke();
-  x.beginPath();x.moveTo(ox,-h);x.lineTo(ox,h*.72);x.stroke()}
- for(let i=0;i<7;i++){const a=tNow*1.5+i*2.4,ox=Math.cos(a)*104,oy=Math.sin(a)*34-16;
-  x.save();x.translate(ox,oy);x.rotate(a);x.fillStyle='#d9b8ff';
+  x.beginPath();x.moveTo(ox2,-h);x.lineTo(ox2,h*.72);x.stroke()}
+ if(fpsEma>=24)for(let i=0;i<7;i++){const a=tNow*1.5+i*2.4,ox2=Math.cos(a)*104,oy2=Math.sin(a)*34-16;
+  x.save();x.translate(ox2,oy2);x.rotate(a);x.fillStyle='#d9b8ff';
   x.beginPath();x.moveTo(0,-15);x.lineTo(7,6);x.lineTo(0,15);x.lineTo(-7,6);x.closePath();x.fill();x.restore()}
  x.restore();x.restore();
  if(Math.hypot(hero.x-cx,hero.y-cy)<470)sign('⛲ فواره کریستال',cx,cy+158,.92);
 }
-
 // Designed building entrance: stone arch, wooden double door that opens as the
 // hero approaches, warm light spill, steps, lanterns and a hanging sign.
 // Entering shows the building's own NPC behind the counter inside.
@@ -1382,7 +1417,7 @@ function loopBody(t){
  if(t-fpsTick>160){fpsTick=t;fpsEl.textContent=Math.round(fpsEma)+' FPS';
   // Adaptive quality budget — FPS10 root fix + FPS24 raise: movement FPS: shed DPR/detail early, hard; upscale only after sustained smooth
   // frames (canvas realloc is itself a hitch, so never thrash DPR).
-  const want=fpsEma<24?[1,.06]:fpsEma<32?[1,.16]:fpsEma<44?[1,.3]:fpsEma<54?[1,.45]:fpsEma<58?[1,.58]:[1,.72]; // sharp DPR1 floor: shed detail/particles only, never blur
+  const want=fpsEma<18?[1,.03]:fpsEma<24?[1,.06]:fpsEma<32?[1,.16]:fpsEma<44?[1,.3]:fpsEma<54?[1,.45]:fpsEma<58?[1,.58]:[1,.72]; // FPS12-15: sharp DPR1 floor, always, shed detail/particles only, never blur
   detail=want[1];
   if(want[0]<qDpr-.02){qDpr=want[0];rs();loopBody._up=0}
   else if(want[0]>qDpr+.04){if(++loopBody._up>=14){qDpr=Math.min(want[0],qDpr+.08);rs();loopBody._up=0}}
@@ -1445,7 +1480,7 @@ function draw(){
    for(let j=0;j<(detail>.55?3:1);j++){const ph=((tNow*.22+j*.33+i*.17)%1);
     x.fillStyle='rgba(220,210,235,'+(.28*(1-ph))+')';x.beginPath();
     x.arc(bx+Math.sin(tNow+j)*8+ph*28,by-ph*82,7+ph*18,0,7);x.fill()}})
-  for(const d of doors){if(d.forest||d.settlement||d.rootwood||d.ironhollow)continue;
+  for(const d of doors){if(fpsEma<20)break;if(d.forest||d.settlement||d.rootwood||d.ironhollow)continue; // flags shed FPS12-15
    if(Math.hypot(hero.x-d.x,hero.y-d.y)>760)continue; // flag culling for FPS
    const sw=Math.sin(tNow*2.4+d.x)*6,fx=d.x-96; // grounded flag pole beside the door, never floating
    x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(fx,d.y+34,20,6,0,0,7);x.fill();
@@ -1513,7 +1548,7 @@ function draw(){
  // counter and bodies all sort by their ground-contact Y, frame by frame
  const ents=[];
  for(const q of frameProps)if(q.tall){ // movement FPS prop budget: small dressing sheds first
-  if(detail<.3&&q.kind!=='tree'&&q.kind!=='burntTree'&&Math.hypot(q.x-hero.x,q.y-hero.y)>520)continue;
+  if((detail<.3||fpsEma<20)&&q.kind!=='tree'&&q.kind!=='burntTree'&&Math.hypot(q.x-hero.x,q.y-hero.y)>(fpsEma<20?380:520))continue; // FPS12-15 prop budget, buildings/fountain untouched
   if(detail<.18&&(q.kind==='bush'||q.kind==='crate'||q.kind==='barrel')&&Math.hypot(q.x-hero.x,q.y-hero.y)>340)continue;
   ents.push({y:q.y,q})} // tall props depth-sorted with bodies in every scene; no closure alloc per prop (FPS17-21)
  // Buildings stand proud of the ground: contact shadow at the base, and the
@@ -1537,7 +1572,7 @@ function draw(){
  const bodyBehind=(rx,rw,baseY)=>bodies.some(b=>b.e.y<baseY&&b.e.y>baseY-330&&Math.abs(b.e.x-(rx+rw/2))<rw/2+30);
  if(scene==='city')for(const r of BUILDING_SOLIDS){const d=r[4];if(!inView(d,frameBounds))continue;
   const rect=[d.x-r[2]/2-22,d.y-322,r[2]+44,267];
-  if(bodyBehind(rect[0],rect[2],d.y-55))ents.push({y:d.y-55,occ:[IMG.city,rect,d.y-55]})}
+  if(fpsEma>=20&&bodyBehind(rect[0],rect[2],d.y-55))ents.push({y:d.y-55,occ:[IMG.city,rect,d.y-55]})}
  if(scene==='settlement'||scene==='rootwood'||scene==='ironhollow')
   for(const r of SETTLEMENT_SOLIDS)if(r[0]<frameBounds.x1&&r[0]+r[2]>frameBounds.x0&&r[1]<frameBounds.y1&&r[1]+r[3]>frameBounds.y0&&bodyBehind(r[0],r[2],r[1]+r[3]-12))ents.push({y:r[1]+r[3]-12,occ:[IMG[scene],r,r[1]+r[3]-12]});
  if(scene==='city'){for(const d of doors)if(!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow&&d.x+230>frameBounds.x0&&d.x-230<frameBounds.x1&&d.y+80>frameBounds.y0&&d.y-640<frameBounds.y1)ents.push({y:d.y+48,bld:d}); // buildings guaranteed draw: every framed entity intersecting view
@@ -1552,7 +1587,7 @@ function draw(){
   x.strokeText(m,e.x,e.y-e.h-14+bob);
   x.fillStyle=m==='؟'?'#cbb8ff':'#ffd76a';x.fillText(m,e.x,e.y-e.h-14+bob);
   if(m==='?'){x.font='16px Tahoma';x.fillText('💗',e.x+20,e.y-e.h-24+bob)}}; // anime heart: quest ready to turn in
- if(scene==='city')npcs.forEach(e=>{if(inView(e,frameBounds))marker(e,e.n)});
+ if(scene==='city'&&(fpsEma>=20||frameNo%2===0))npcs.forEach(e=>{if(inView(e,frameBounds)&&Math.hypot(e.x-hero.x,e.y-hero.y)<760)marker(e,e.n)}); // markers culled FPS12-15
  if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
   if(keeper)marker(insideKeeper,keeper)}
  x.restore();
@@ -1567,7 +1602,7 @@ function draw(){
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,4,24,.42)');draw._vg=vg}
  x.fillStyle=draw._vg;x.fillRect(0,0,W,H)}
  // city minimap: hero, keepers, doors
- if(scene!=='inside'&&(fpsEma>=35||frameNo%4===0)){const mw=Math.min(196,W*.44),mh=Math.round(mw*w.h/w.w),mx0=10,my0=64; // minimap half-rate under load (FPS) // minimap readability: bigger, labelled, cached static layer
+ if(scene!=='inside'&&(fpsEma>=35||frameNo%(fpsEma<20?10:4)===0)){const mw=Math.min(196,W*.44),mh=Math.round(mw*w.h/w.w),mx0=10,my0=64; // minimap half-rate under load (FPS) // minimap readability: bigger, labelled, cached static layer
   const mmKey=scene+'|'+mw+'|'+(scene==='region'?curRegion:0);
   if(!draw._mm||draw._mmKey!==mmKey){const c=document.createElement('canvas');c.width=mw;c.height=mh;const g=c.getContext('2d');
    g.fillStyle='#241638';g.fillRect(0,0,mw,mh);

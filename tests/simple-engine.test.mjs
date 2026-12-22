@@ -311,7 +311,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-fountain-core-sharp-v2'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-fountain-stone-cobble-fps-v3'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -495,7 +495,7 @@ console.log('simple-engine anime-dye-prayer-delivery ok');
 
 // fps17-21 hot-loop raise: 30Hz sim, no double ground blit, bounded lamp loops,
 // cached weather/markers, throttled HUD/minimap, closure-free depth dispatch
-for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%4===0','dispatch, no closures','fpsEma<24?[1,.06]','off-screen sign culled'])assert(html.includes(k),'fps17-21 '+k);
+for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%(fpsEma<20?10:4)===0','dispatch, no closures','fpsEma<18?[1,.03]','off-screen sign culled'])assert(html.includes(k),'fps17-21 '+k);
 assert(!html.includes('JSON.stringify(S.zm'),'fps17-21 no stringify in HUD key');
 console.log('simple-engine fps17-21-hot-loop ok');
 
@@ -513,3 +513,7 @@ console.log('simple-engine quest-compass-mobile-tracker ok');
 for(const t of ['drawDesignedCityGround','each cobble framed separately','separate framed designed building entity','sharp DPR1 floor','never blur','buildings + fountain: separate framed entities'])assert.ok(html.includes(t),t);
 for(const t of ['fountain core spawn','buildings guaranteed draw','SPAWN={x:1024,y:905}'])assert.ok(html.includes(t),t);
 console.log('sharp-city-restore fountain-core ok');
+
+for(const t of ['fountainBase','segmented cobble rim','tapered stone column','never a purple rectangle','each cobble framed separately, detailed','stone speckles','FPS12-15','sharp DPR1 floor, always'])assert.ok(html.includes(t),t);
+assert(!html.includes("x.roundRect(cx-42,cy-96,84,150,16)"),'purple fountain pedestal rectangle removed');
+console.log('fountain-stone detailed-cobble fps12-15 ok');
