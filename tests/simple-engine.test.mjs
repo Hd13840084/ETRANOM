@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 245000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 252000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /anime-town\.webp/);
 assert.match(html, /anime-interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -398,3 +398,12 @@ console.log('simple-engine anime-evo-stars ok');
 
 for(const k of ['RUSH','rushPanel','claimRush','bossKills','هجوم باس‌ها'])assert(html.includes(k),'rush '+k);
 console.log('simple-engine anime-boss-rush ok');
+
+for(const k of ['QUIZ','quizPanel','answerQuiz','کتابخانه انیمه‌ای'])assert(html.includes(k),'quiz '+k);
+console.log('simple-engine anime-library-quiz ok');
+
+for(const k of ['SEASON','seasonPanel','claimSeason','فصل تالار'])assert(html.includes(k),'season '+k);
+console.log('simple-engine anime-arena-season ok');
+
+for(const k of ['FEST','festPanel','claimFest','جشن آبادی‌ها'])assert(html.includes(k),'fest '+k);
+console.log('simple-engine anime-settlement-festival ok');

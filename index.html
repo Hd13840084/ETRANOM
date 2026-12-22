@@ -1830,9 +1830,38 @@ function bossKills(){return Object.values(S.bosses||{}).reduce((a,b)=>a+b,0)}
 function rushPanel(){S.rush??={};const k=bossKills();show('<div class="card"><b>👑 هجوم باس‌های انیمه‌ای Eron</b><br>باس محدوده ۶ هر منطقه را شکست بده؛ مجموع شکست‌ها: <b>'+fa(k)+'</b></div>'+RUSH.map((r,i)=>'<div class="row"><span>👑 '+fa(r[0])+' باس</span>'+(S.rush[i]?'<b>✅ گرفته شد</b>':k>=r[0]?'<button onclick="claimRush('+i+')">گرفتن '+fa(r[1])+' سکه</button>':'<small>'+fa(r[0]-k)+' مانده</small>')+'</div>').join('')+closeBtn(),'هجوم باس‌ها','👑','افتخار شکارچی باس')}
 function claimRush(i){const r=RUSH[i];if(!r||S.rush[i]||bossKills()<r[0])return;S.rush[i]=1;S.coin+=r[1];S.xp+=r[0]*30;save();sfx('win');toast('👑 جایزه هجوم باس: +'+fa(r[1])+' سکه');rushPanel()}
 
+// anime library: daily lore quiz, one answer/day, xp+coin (content)
+const QUIZ=[['سقف سطح قهرمان در اترانوم چقدر است؟',['۵۰','۱۰۰','۲۰۰'],1],['منطقه ۱ چه نام دارد؟',['جنگل سوخته','دشت طوفان','تخت خلأ'],0],['آهنگر شهر خاکستر کیست؟',['تورن','برام','رن'],1],['هر منطقه چند محدوده دارد؟',['۳','۶','۱۰'],1],['جریمه مرگ چقدر تجربه است؟',['۳٪','۱۰٪','نصف'],0],['برج باستانی چند طبقه است؟',['۱۰','۲۰','۵۰'],1],['افسونگر شهر کیست؟',['آمون','سنا','میرا'],0]];
+function quizPanel(){S.quiz??={day:'',done:0,right:0};const day=new Date().toDateString();if(S.quiz.day!==day)S.quiz={day,done:0,right:S.quiz.right||0};
+ const q=QUIZ[Math.floor(Date.now()/864e5)%QUIZ.length];
+ show('<div class="card"><b>📚 کتابخانه انیمه‌ای Eron</b><br>هر روز یک پرسش از دانش اترانوم؛ پاسخ درست تجربه و سکه می‌دهد.<br><b>'+q[0]+'</b></div>'+
+ (S.quiz.done?'<div class="row"><span>✅ آزمون امروز انجام شد</span><b>پاسخ‌های درست: '+fa(S.quiz.right)+'</b></div>'
+ :q[1].map((a,i)=>'<div class="row"><span>'+a+'</span><button onclick="answerQuiz('+i+')">انتخاب</button></div>').join(''))+closeBtn(),'کتابخانه انیمه‌ای','📚','دانش اترانوم')}
+function answerQuiz(i){const q=QUIZ[Math.floor(Date.now()/864e5)%QUIZ.length];if(S.quiz.done)return;S.quiz.done=1;
+ if(i===q[2]){S.quiz.right=(S.quiz.right||0)+1;S.coin+=70;S.xp+=45;sfx('win');toast('📚 درست! +۷۰ سکه +۴۵ تجربه')}else{sfx('coin');toast('📚 پاسخ درست: '+q[1][q[2]])}
+ save();quizPanel()}
+
+// anime arena season: PvP rating tiers, one-time season rewards (content)
+const SEASON=[[1050,'🥉 برنزی',200],[1150,'🥈 نقره‌ای',450],[1300,'🥇 طلایی',900],[1500,'💎 الماسی',1800],[1800,'👑 افسانه‌ای',3600]];
+function seasonPanel(){S.season??={};const r=S.pvp.r;show('<div class="card"><b>🏟 فصل تالار انیمه‌ای Eron</b><br>رتبه PvP تو: <b>'+fa(r)+'</b> · برد '+fa(S.pvp.w)+' · باخت '+fa(S.pvp.l)+'<br><small>با برد در تالار نبرد رتبه بگیر و جایزه هر رده را یک‌بار دریافت کن.</small></div>'+
+ SEASON.map((v,i)=>'<div class="row"><span>'+v[1]+' · رتبه '+fa(v[0])+'</span>'+(S.season[i]?'<b>✅ گرفته شد</b>':r>=v[0]?'<button onclick="claimSeason('+i+')">گرفتن '+fa(v[2])+' سکه</button>':'<small>'+fa(v[0]-r)+' رتبه مانده</small>')+'</div>').join('')+
+ '<button class="pill widebtn" onclick="hide();battle(\'pvp\')">⚔ نبرد PvP رتبه‌ای</button>'+closeBtn(),'فصل تالار','🏟','رده‌های رتبه‌بندی')}
+function claimSeason(i){const v=SEASON[i];if(!v||S.season[i]||S.pvp.r<v[0])return;S.season[i]=1;S.coin+=v[2];S.xp+=v[0]/5;save();sfx('win');toast('🏟 رده '+v[1]+': +'+fa(v[2])+' سکه');seasonPanel()}
+
+// anime settlement festival: rotating daily festival in one settlement, claim on site (content)
+const FEST=[['🌾','جشن برداشت گرین‌فیلد','settlement'],['🌲','جشن بلوط روت‌وود','rootwood'],['⛏','جشن معدن آیرون‌هالو','ironhollow']];
+function festToday(){return FEST[Math.floor(Date.now()/864e5)%3]}
+function festPanel(){S.fest??={day:'',done:0};const day=new Date().toDateString();if(S.fest.day!==day)S.fest={day,done:0};
+ const f=festToday(),here=scene===f[2];
+ show('<div class="card"><b>'+f[0]+' '+f[1]+'</b><br>جشن امروز در این آبادی است؛ خودت را برسان و هدیه جشن را بگیر.<br><small>گرین‌فیلد جنوب، روت‌وود غرب و آیرون‌هالو شرق شهر خاکستر است.</small></div>'+
+ (S.fest.done?'<div class="row"><span>✅ هدیه جشن امروز گرفته شد</span><b>فردا جشن بعدی</b></div>'
+ :here?'<div class="row"><span>🎁 در جشن هستی!</span><button onclick="claimFest()">گرفتن هدیه جشن</button></div>'
+ :'<div class="row"><span>🧭 به آبادی جشن برو</span><b>هنوز نرسیده‌ای</b></div>')+closeBtn(),'جشن آبادی‌ها','🎉','هر روز یک آبادی جشن دارد')}
+function claimFest(){const f=festToday();if(S.fest.done||scene!==f[2])return;S.fest.done=1;const coin=90+S.lv*6;S.coin+=coin;S.pot+=1;S.xp+=50;save();sfx('win');toast(f[0]+' هدیه جشن: +'+fa(coin)+' سکه +۱ معجون');festPanel()}
+
 function menu(){
  const t=[['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],
- ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات انیمه‌ای','emotePanel()'],['🎣','ماهیگیری انیمه‌ای','fishPanel()'],['🍰','کافه و آشپزی انیمه‌ای','cookPanel()'],['🌷','باغ انیمه‌ای','gardenPanel()'],['👗','مد انیمه‌ای','fashionPanel()'],['📸','آلبوم انیمه‌ای','albumPanel()'],['🔮','فال انیمه‌ای','fortunePanel()'],['💝','دوستی انیمه‌ای','bondPanel()'],['🏠','خانه انیمه‌ای','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب انیمه‌ای','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['⚙','تنظیمات','setPanel()'],['🛡','مدیریت','adminPanel()']];
+ ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات انیمه‌ای','emotePanel()'],['🎣','ماهیگیری انیمه‌ای','fishPanel()'],['🍰','کافه و آشپزی انیمه‌ای','cookPanel()'],['🌷','باغ انیمه‌ای','gardenPanel()'],['👗','مد انیمه‌ای','fashionPanel()'],['📸','آلبوم انیمه‌ای','albumPanel()'],['🔮','فال انیمه‌ای','fortunePanel()'],['💝','دوستی انیمه‌ای','bondPanel()'],['🏠','خانه انیمه‌ای','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب انیمه‌ای','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['📚','کتابخانه انیمه‌ای','quizPanel()'],['🏟','فصل تالار','seasonPanel()'],['🎉','جشن آبادی‌ها','festPanel()'],['⚙','تنظیمات','setPanel()'],['🛡','مدیریت','adminPanel()']];
  show('<div class="tiles">'+t.map(m=>'<button class="tile" onclick="'+m[2]+'"><span>'+m[0]+'</span>'+m[1]+'</button>').join('')+'</div>'+
  '<div class="row" style="margin-top:13px"><span>🌐 نسخه کامل آنلاین</span><button onclick="location.href=\'classic.html\'">ورود</button></div>'+closeBtn(),
  'منوی ETRANOM','☰','سرزمین‌های بی‌کران')}

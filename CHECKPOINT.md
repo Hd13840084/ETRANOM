@@ -32,6 +32,7 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime expedition contract: daily hunt target scaled by level, guild reward
 - Anime companion evolution tiers (lv5/10/15/25 permanent atk/def) + star atlas (10 constellations from region postcards)
 - Anime boss rush milestones (1/3/5/10/20 total boss kills, one-time rewards)
+- Anime library daily lore quiz; arena season PvP tiers; settlement festival rotation (claim on site)
 
 ## Remaining (exact)
 1. Live-verify latest commits in browser (city/settlements/forest/interiors, FPS, interact button)
