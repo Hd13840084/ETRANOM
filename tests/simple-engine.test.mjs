@@ -380,3 +380,6 @@ console.log('simple-engine anime-album-fps ok');
 
 for(const k of ['FORTUNES','fortunePanel','drawFortune','فال انیمه‌ای'])assert(html.includes(k),'fortune '+k);
 console.log('simple-engine anime-fortune ok');
+
+for(const k of ['BONDS','bondPanel','giftBond','دوستی انیمه‌ای','S.bond'])assert(html.includes(k),'bond '+k);
+console.log('simple-engine anime-bond ok');
