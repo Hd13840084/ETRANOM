@@ -11,6 +11,11 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Achievements/professions/mail/settings/companion/mount, events, hidden shrines, ambient audio
 - Story/bosses/lore/market/leaderboard/daily panels; crafting recipes; balance/drops/quest tiers
 - Presence heartbeat lightened to ~90s (Supabase Disk IO budget)
+- Anime overhaul: city/interiors/3 settlements/10 regions anime plates, chibi heroes/NPCs, pastel UI
+- Map 10x area, wide grand avenues/ring road/diagonals/plazas, road lamps/signposts/sakura (culled)
+- Each region own themed entrance gate in Gate Plaza (never through a building)
+- Zone-independent gameplay: foe variants + gather node per zone (60 zones), shrines/chests
+- FPS: pre-rendered plate/outer/minimap caches, spatial grid, cached gradients, adaptive DPR/detail
 
 ## Remaining (exact)
 1. Live-verify latest commits in browser (city/settlements/forest/interiors, FPS, interact button)

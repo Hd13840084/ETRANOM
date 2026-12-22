@@ -161,11 +161,12 @@ let curRegion=1;
 // Each region has its OWN special entrance gate (never through a building):
 // themed arch, portal glow, emblem and name sign on the grand avenue.
 const REGION_GATE={1:['جنگل سوخته','#ff8a3c','🔥'],2:['بیشه خار','#9aff6a','🌿'],3:['تپه‌های خاکستر','#ff5a3c','🌋'],4:['دره کریستال یخ','#7ae0ff','❄'],5:['خرابه‌های شن','#ffd76a','🏜'],6:['مرداب سم','#6aff9a','🐍'],7:['جزیره‌های آسمان','#a8d8ff','🪽'],8:['جهان زیرین ابسیدین','#c99aff','🔮'],9:['دشت طوفان','#ffe27a','⚡'],10:['تخت خلأ','#e8ccff','🌌']};
+const _gateGlow={};function gateGlow(col){let g=_gateGlow[col];if(!g){g=x.createRadialGradient(0,-120,10,0,-120,230);
+ g.addColorStop(0,col+'cc');g.addColorStop(.55,col+'55');g.addColorStop(1,col+'00');_gateGlow[col]=g}return g}
 function drawRegionGate(r,cx,cy,label){const[n,col,icon]=REGION_GATE[r],pu=.65+Math.sin(tNow*2.6+r)*.3;
  x.save();x.translate(cx,cy);
  x.fillStyle='rgba(10,5,20,.45)';x.beginPath();x.ellipse(0,14,240,44,0,0,7);x.fill();
- const pg=x.createRadialGradient(0,-120,10,0,-120,230);
- pg.addColorStop(0,col+'cc');pg.addColorStop(.55,col+'55');pg.addColorStop(1,col+'00');
+ const pg=gateGlow(col); // cached portal gradient: no per-frame allocation (FPS)
  x.fillStyle=pg;x.beginPath();x.ellipse(0,-118,205,190,0,0,7);x.fill(); // portal glow
  x.fillStyle='rgba(24,14,44,.88)';x.beginPath(); // portal opening
  x.moveTo(-128,8);x.lineTo(-128,-190);x.quadraticCurveTo(0,-300,128,-190);x.lineTo(128,8);x.closePath();x.fill();
@@ -183,7 +184,7 @@ function drawRegionGate(r,cx,cy,label){const[n,col,icon]=REGION_GATE[r],pu=.65+M
  x.fillStyle='#241638';x.beginPath();x.arc(0,-352,52,0,7);x.fill(); // emblem medallion
  x.strokeStyle=col;x.lineWidth=6;x.stroke();
  x.font='44px Tahoma';x.textAlign='center';x.fillText(icon,0,-336);
- for(let i=0;i<10;i++){const a=tNow*1.4+i*2.4; // orbiting portal sparks
+ for(let i=0;i<(detail>.4?10:4);i++){const a=tNow*1.4+i*2.4; // orbiting portal sparks, shed at low detail (FPS)
   x.fillStyle=col;x.globalAlpha=.5+.4*Math.sin(tNow*3+i);
   x.beginPath();x.arc(Math.cos(a)*150,-140+Math.sin(a)*105,4.5,0,7);x.fill()}
  x.globalAlpha=1;x.restore();

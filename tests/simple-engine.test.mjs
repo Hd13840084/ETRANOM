@@ -282,3 +282,7 @@ console.log('simple-engine zone-gameplay ok');
 // anime road life culled
 for(const k of ['drawRoadLife','sakura petals','grand avenue lamps','میدان دروازه‌ها'])if(!html.includes(k))throw new Error('road life missing '+k);
 console.log('simple-engine anime-road-life ok');
+
+// FPS cached gate gradient
+for(const k of ['gateGlow','cached portal gradient','shed at low detail'])if(!html.includes(k))throw new Error('fps gate missing '+k);
+console.log('simple-engine fps-gate-cache ok');
