@@ -129,7 +129,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-hybrid25-interact-panel-v30'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-city-ground-fallback-v31'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -1008,7 +1008,7 @@ function drawGround(w){
   return;
  }
  if(b.x0<0||b.y0<0||b.x1>w.pw||b.y1>w.ph)drawOuter(w,b); // outer districts only when view leaves the core plate: no double full-screen blit (FPS17-21)
- if(scene==='city'){blitPlate(IMG.city,w,b);return} // pixel-town plate core exactly like Grainfield; no simple vector ground/buildings/fountain overlay
+ if(scene==='city'){if(!blitPlate(IMG.city,w,b)){ensureImg('city');drawDesignedCityGround(w,b)}return} // pixel-town plate core exactly like Grainfield; designed ground fallback, never black void if plate late; no simple vector ground/buildings/fountain overlay
  const plate=scene==='region'?IMG[REGIONS[curRegion].img]:IMG[scene];
  if(blitPlate(plate,w,b)){ // visible crop of full-res pre-rendered plate only, sharp
   return} // pixel plate roads already designed; no vector road overlay
