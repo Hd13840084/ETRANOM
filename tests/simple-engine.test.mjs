@@ -4,7 +4,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 90000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-22-npc-natural-no-flicker-v152'"), 'build v152 NPC natural no flicker, online account kept');
+assert.ok(html.includes("const BUILD='2026-12-22-sprite-atlas-clean-v153'"), 'build v153 sprite atlas clean, NPC natural no flicker kept, online account kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -55,4 +55,4 @@ for(const k of ['design shown first v151 NPC natural no flicker approved by Eron
   assert.ok(html.includes(k),'v152 NPC natural '+k);
 assert.ok(!html.includes('phase:n.phase+travel*n.range/13'),'compounding NPC phase deleted');
 assert.ok(!html.includes('gesture>.18?{idx:base+1,next:base,mix:'),'NPC talk ghost blend deleted');
-console.log('simple-engine ok: NPC natural no flicker, online account, realtime presence, cloud save merge, no extra buttons v152');
+console.log('simple-engine ok: NPC natural no flicker, online account, realtime presence, cloud save merge, no extra buttons v153');
