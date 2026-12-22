@@ -52,3 +52,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 
 - Anime caravan trade: daily escort to Grainfield/Rootwood/Ironhollow, risk/reward, ambush partial loot
 - Anime season pass: weekly 5 tiers from kills+quests, one-time claims
+
+- Anime runes: 4 engraved runes x10 levels, coin+material, real atk/def/crit/regen in battle

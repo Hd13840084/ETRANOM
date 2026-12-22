@@ -1905,7 +1905,7 @@ function donateBanner(){S.banner??={week:weekKey(),donated:0,claimed:0};if(S.coi
 function claimBanner(){if(!S.banner||S.banner.claimed||S.banner.donated<500)return;S.banner.claimed=1;S.coin+=350;S.pot+=2;S.xp+=120;save();sfx('win');toast('🚩 جایزه پرچم انجمن: +۳۵۰ سکه +۲ معجون');bannerPanel()}
 
 let menuCat='قهرمان';
-const MENU_CATS={'قهرمان':['charPanel','questPanel','skillPanel','gemPanel','classPanel','achPanel','profPanel','mailPanel','compPanel','evoPanel','trickPanel'],
+const MENU_CATS={'قهرمان':['charPanel','questPanel','skillPanel','gemPanel','runePanel','classPanel','achPanel','profPanel','mailPanel','compPanel','evoPanel','trickPanel'],
 'نبرد':['elitePanel','arenaPanel','seasonPanel','bossPanel','rushPanel','wbossPanel','expedPanel','leaderPanel','guildPanel','bannerPanel'],
 'جهان':['mapPanel','cardPanel','storyPanel','starPanel','treasurePanel','onlinePanel','marketPanel','caravanPanel'],
 'زندگی انیمه‌ای':['emotePanel','fishPanel','cookPanel','gardenPanel','fashionPanel','albumPanel','fortunePanel','bondPanel','homePanel','racePanel','quizPanel','concertPanel','lanternPanel','picnicPanel'],
@@ -1917,6 +1917,16 @@ function gemPanel(){S.gems??={atk:0,def:0,hp:0};
  show('<div class="card"><b>💎 سوکت گوهر انیمه‌ای Eron</b><br>گوهرها در تجهیزاتت می‌نشینند و در نبرد اثر واقعی دارند. سکه: <b>'+fa(S.coin)+'</b></div>'+
  GEMS.map(g=>{const lv=S.gems[g[0]]||0,cost=80+lv*70;return '<div class="row"><span>'+g[1]+' '+g[2]+' · سطح '+fa(lv)+' از ۱۰<br><small>'+g[3]+'</small></span>'+(lv>=10?'<b>کامل ✨</b>':'<button onclick="upGem(\''+g[0]+'\')">ارتقا · '+fa(cost)+' سکه</button>')+'</div>'}).join('')+closeBtn(),'گوهر و سوکت','💎','قدرت در تجهیزات')}
 function upGem(k){S.gems??={atk:0,def:0,hp:0};const lv=S.gems[k]||0;if(lv>=10)return;const cost=80+lv*70;if(S.coin<cost)return toast('سکه کافی نداری');S.coin-=cost;S.gems[k]=lv+1;if(k==='hp')S.hp=Math.min(maxHp(),S.hp+15);save();sfx('win');toast('💎 گوهر سطح '+fa(lv+1)+' شد!');gemPanel()}
+// anime runes: 4 engraved runes, coin+material upgrade, real battle effect
+const RUNES=[['atk','⚔','رون تیغه','+۲ حمله نبرد هر سطح','پوست خاکستر'],['def','🛡','رون سپر','-۱ آسیب دریافتی هر سطح','سنگ مذاب'],['crit','💥','رون ستاره','+۱٪ ضربه بحرانی هر سطح','کریستال یخ'],['regen','🌸','رون ساکورا','+۳ جان بعد از هر نبرد هر سطح','گیاه دارویی']];
+function runeLv(k){return (S.runes&&S.runes[k])||0}
+function runePanel(){S.runes??={};
+ show('<div class="card"><b>🔮 رون‌های انیمه‌ای Eron</b><br>رون‌ها روی تجهیزاتت حک می‌شوند و در نبرد اثر واقعی دارند. سکه: <b>'+fa(S.coin)+'</b></div>'+
+ RUNES.map(r=>{const lv=runeLv(r[0]),cost=100+lv*90;return '<div class="row"><span>'+r[1]+' '+r[2]+' · سطح '+fa(lv)+' از ۱۰<br><small>'+r[3]+' · ماده: '+r[4]+' (داری '+fa(S.mat[r[4]]||0)+')</small></span>'+(lv>=10?'<b>کامل ✨</b>':'<button onclick="upRune(\''+r[0]+'\')">حک کردن · '+fa(cost)+' سکه + ۱ ماده</button>')+'</div>'}).join('')+closeBtn(),'رون‌های انیمه‌ای','🔮','حکاکی قدرت')}
+function upRune(k){S.runes??={};const r=RUNES.find(v=>v[0]===k),lv=runeLv(k);if(!r||lv>=10)return;const cost=100+lv*90;
+ if(S.coin<cost)return toast('سکه کافی نداری');if(!(S.mat[r[4]]>0))return toast('ماده لازم نداری: '+r[4]);
+ S.coin-=cost;S.mat[r[4]]--;S.runes[k]=lv+1;save();sfx('win');toast(r[1]+' '+r[2]+' سطح '+fa(lv+1)+' شد!');runePanel()}
+
 
 // anime elite hunt: one elite battle per unlocked region, bonus loot
 function elitePanel(){S.elite??={};
@@ -1962,7 +1972,7 @@ function claimPass(i){const pts=passPts(),t=PASS[i];if(!t||S.pass.claimed[i]||pt
 
 function menu(cat){
  if(cat)menuCat=cat;
- const t=[['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],['💎','گوهر و سوکت','gemPanel()'],
+ const t=[['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],['💎','گوهر و سوکت','gemPanel()'],['🔮','رون‌های انیمه‌ای','runePanel()'],
  ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🐪','کاروان تجاری','caravanPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['🎫','گذرنامه فصل','passPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات انیمه‌ای','emotePanel()'],['🎣','ماهیگیری انیمه‌ای','fishPanel()'],['🍰','کافه و آشپزی انیمه‌ای','cookPanel()'],['🌷','باغ انیمه‌ای','gardenPanel()'],['👗','مد انیمه‌ای','fashionPanel()'],['📸','آلبوم انیمه‌ای','albumPanel()'],['🔮','فال انیمه‌ای','fortunePanel()'],['💝','دوستی انیمه‌ای','bondPanel()'],['🏠','خانه انیمه‌ای','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب انیمه‌ای','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['⭐','شکار نخبه','elitePanel()'],['📚','کتابخانه انیمه‌ای','quizPanel()'],['🏟','فصل تالار','seasonPanel()'],['🎉','جشن آبادی‌ها','festPanel()'],['🎵','کنسرت انیمه‌ای','concertPanel()'],['🎪','آموزش همراه','trickPanel()'],['🌋','باس جهانی','wbossPanel()'],['🏮','فانوس آسمانی','lanternPanel()'],['🧺','پیک‌نیک انیمه‌ای','picnicPanel()'],['🚩','پرچم انجمن','bannerPanel()'],['⚙','تنظیمات','setPanel()'],['🛡','مدیریت','adminPanel()']];
  const cats=Object.keys(MENU_CATS);
  const shown=t.filter(m=>MENU_CATS[menuCat].some(f=>m[2].startsWith(f)));
@@ -2167,18 +2177,18 @@ function bLog(t){B.log.push(t)}
 function bAct(kind){
  if(!B||B.busy)return;let f=B.foes[B.sel];if(f.hp<=0)f=B.foes.find(e=>e.hp>0);
  if(!f)return bVictory();B.busy=true;let dmg=0;
- if(kind==='atk'){dmg=Math.round((30+S.lv*8+Math.floor(Math.random()*(16+S.lv/2))+S.atk+gemLv('atk')*3+(S.bless?8:0)+(S.comp?6+S.compLv*3:0)+S.party.length*5)*(1+S.tal.power*.04));bLog('⚔ به '+f.n+' '+dmg+' آسیب زدی.')}
+ if(kind==='atk'){dmg=Math.round((30+S.lv*8+Math.floor(Math.random()*(16+S.lv/2))+S.atk+gemLv('atk')*3+runeLv('atk')*2+(S.bless?8:0)+(S.comp?6+S.compLv*3:0)+S.party.length*5)*(1+S.tal.power*.04));bLog('⚔ به '+f.n+' '+dmg+' آسیب زدی.')}
  if(kind==='fire'){if(S.mp<14){B.busy=false;return toast('مانا کافی نیست')}S.mp-=14;dmg=Math.round((50+S.lv*10+Math.floor(Math.random()*(20+S.lv)))*(1+(S.sk.fire-1)*.18+S.tal.power*.04));bLog('🔥 ضربه آتشین '+dmg+' آسیب به '+f.n+' زد.')}
  if(kind==='slash'){if(S.st<10){B.busy=false;return toast('استقامت کافی نیست')}S.st-=10;dmg=Math.round((42+S.lv*8+Math.floor(Math.random()*(18+S.lv/2))+S.atk)*(1+(S.sk.slash-1)*.18+S.tal.power*.04));bLog('🌀 چرخش شمشیر '+dmg+' آسیب زد.')}
  if(kind==='heal'){if(S.mp<18){B.busy=false;return toast('مانا کافی نیست')}S.mp-=18;const h=Math.round((40+S.lv*3)*(1+(S.sk.heal-1)*.18));S.hp=Math.min(maxHp(),S.hp+h);bLog('✨ نور درمان '+h+' جان برگرداند.')}
  if(kind==='def'){B.def=true;S.st=Math.min(maxSt(),S.st+14);bLog('🛡 دفاع گرفتی و استقامت برگشت.')}
  if(kind==='item'){if(!S.pot){B.busy=false;return toast('معجون نداری')}S.pot--;const ph=55+S.lv*4;S.hp=Math.min(maxHp(),S.hp+ph);bLog('🎒 معجون نوشیدی و '+ph+' جان برگشت.')}
- if(dmg){let crit=false;if(Math.random()<.15+S.tal.focus*.02){dmg=Math.round(dmg*1.6);crit=true;bLog('💥 ضربه بحرانی!')}B.lastDmg=dmg;B.lastCrit=crit;f.hp-=dmg;if(f.hp<=0)bLog('☠ '+f.n+' شکست خورد!')}
+ if(dmg){let crit=false;if(Math.random()<.15+S.tal.focus*.02+runeLv('crit')*.01){dmg=Math.round(dmg*1.6);crit=true;bLog('💥 ضربه بحرانی!')}B.lastDmg=dmg;B.lastCrit=crit;f.hp-=dmg;if(f.hp<=0)bLog('☠ '+f.n+' شکست خورد!')}
  renderBattle(B.foes.indexOf(f));save();
  setTimeout(()=>{if(B.foes.every(e=>e.hp<=0))return bVictory();
   let total=0;for(const e of B.foes)if(e.hp>0){let d=e.atk+Math.floor(Math.random()*8);
    if(B.def&&Math.random()<.45){bLog('💨 جاخالی دادی و حمله '+e.n+' خطا رفت.');continue}
-   d=Math.max(1,d-S.def-gemLv('def')*2-S.tal.guard);if(B.def)d=Math.ceil(d/2);total+=d;bLog('🩸 '+e.n+' '+d+' آسیب زد.')}
+   d=Math.max(1,d-S.def-gemLv('def')*2-runeLv('def')-S.tal.guard);if(B.def)d=Math.ceil(d/2);total+=d;bLog('🩸 '+e.n+' '+d+' آسیب زد.')}
   S.hp-=total;B.def=false;B.turn++;B.busy=false;
   S.mp=Math.min(maxMp(),S.mp+5);S.st=Math.min(maxSt(),S.st+6);save();
   if(S.hp<=0)return bDefeat();renderBattle()},750);
@@ -2195,7 +2205,7 @@ function bVictory(){sfx('win');
   if(Math.random()<.12){S.pot++;mats.push('معجون جان 🧪')}});
  if(curRegion===10&&curArea()===5&&Math.random()<.02)mats.push('کریستال خلأ اسطوره‌ای ✦'); // mythic 2% final boss (source)
  mats.forEach(m=>{if(!m.includes('🧪'))S.mat[m]=(S.mat[m]||0)+1});
- if(mode==='pvp'){S.pvp.w++;S.pvp.r+=24;S.gxp+=5} S.hp=Math.min(maxHp(),S.hp+18+S.party.length*8);save();
+ if(mode==='pvp'){S.pvp.w++;S.pvp.r+=24;S.gxp+=5} S.hp=Math.min(maxHp(),S.hp+18+S.party.length*8+runeLv('regen')*3);save();
  document.getElementById('battle').innerHTML='<div class="bwrap"><div class="bcard">'+
  '<h2 style="text-align:center;color:#f3d98b">'+(mode==='pvp'?'در PvP پیروز شدی ⚔ رتبه تازه: '+S.pvp.r:'نبرد با موفقیت پایان یافت 🏆')+'</h2>'+
  '<p>دشمنان شکست خوردند و غنایم به موجودی‌ات افزوده شد.</p>'+
