@@ -71,3 +71,4 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime world tour: 14 real-location stamps (city, 3 settlements, 10 regions), milestone rewards
 
 - Anime onsen/tea/shrine offering daily systems
+- Anime bakery/apprentice/stargaze daily systems
