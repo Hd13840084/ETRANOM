@@ -128,7 +128,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-settlements-pixel-rebuild-v11'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-pixel-env-designed-v12'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -260,6 +260,7 @@ im('forest','assets/redesign/designed/pixel-forest.webp');
 im('settlement','assets/redesign/designed/pixel-settlement.webp');
 im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
 im('hero','assets/redesign/anime/hero-warrior.webp',1);
+im('env1','assets/redesign/designed/pixel-env1.webp',1);im('env2','assets/redesign/designed/pixel-env2.webp',1); // 48 individually designed pixel env entities
 im('houses','assets/redesign/designed/pixel-houses.webp',1);IMG.houses.onload=()=>{for(const k in outerCache)delete outerCache[k]}; // rebuild outer districts with pixel houses once sheet arrives
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
 ['guild','alchemy','blacksmith','priestess','stable','inn','healer','enchanter','merchant','guard']
@@ -516,6 +517,16 @@ scatter('rootwood','grass',130,1408,1760,0,0,.55,.9);scatter('rootwood','flower'
 scatter('rootwood','pebble',110,1408,1760,0,0,.3,.5);scatter('rootwood','leaf',70,1408,1760,0,0,.55,.9);
 scatter('rootwood','rock',18,1408,1760,1,20,.55,.85);scatter('rootwood','crystal',8,1408,1760,1,15,.5,.75);
 scatter('rootwood','barrel',10,1408,1760,1,18,.7,1);scatter('rootwood','crate',10,1408,1760,1,20,.7,1);
+// pixel-env-designed: every detail individually designed/framed/diverse, city then settlements
+for(const [scn,Wd,Ht] of [['city',2048,1536],['settlement',1408,1760],['rootwood',1408,1760],['ironhollow',1408,1760]]){
+ scatter(scn,'pebble',scn==='city'?150:90,Wd,Ht,0,0,.55,.95);scatter(scn,'grass',110,Wd,Ht,0,0,.6,1);
+ scatter(scn,'flower',55,Wd,Ht,0,0,.6,.95);scatter(scn,'bush',34,Wd,Ht,1,18,.65,1);
+ scatter(scn,'tree',scn==='rootwood'?26:18,Wd,Ht,1,24,.75,1.05);scatter(scn,'lamp',16,Wd,Ht,1,12,.8,1);
+ scatter(scn,'rock',14,Wd,Ht,1,20,.6,.9);scatter(scn,'crystal',8,Wd,Ht,1,15,.55,.85);
+ scatter(scn,'barrel',12,Wd,Ht,1,18,.65,.9);scatter(scn,'crate',12,Wd,Ht,1,20,.65,.9);
+ scatter(scn,'fence',14,Wd,Ht,1,16,.7,1);scatter(scn,'bench',8,Wd,Ht,1,18,.7,.95);
+ scatter(scn,'pot',14,Wd,Ht,1,14,.6,.9);scatter(scn,'mushroom',12,Wd,Ht,1,12,.6,.9);
+ scatter(scn,'signpost',6,Wd,Ht,1,12,.7,.95);scatter(scn,'brazier',6,Wd,Ht,1,16,.7,.95)}
 // no prop may sit on a roof: prune anything inside a building footprint
 PROPS.city=PROPS.city.filter(q=>!BUILDING_SOLIDS.some(r=>q.x>r[0]-24&&q.x<r[0]+r[2]+24&&q.y>r[1]-30&&q.y<r[1]+r[3]+40));
 // NPC routes clear of bushes/trees/towers: no tall prop within 95 of any waypoint path
@@ -1002,6 +1013,18 @@ function drawProp(q){
  const ph=q.seed,sw=Math.sin(tNow*2.3+ph),sw2=Math.sin(tNow*3.7+ph*2),lite=detail<.85;
  x.save();x.translate(q.x,q.y);x.scale(q.s,q.s);x.lineCap='round';x.lineJoin='round';
  const shadow=(rx,ry)=>{x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.ellipse(0,3,rx,ry,0,0,7);x.fill()};
+ const ENV={tree:[1,0,0,205],burntTree:[1,4,0,200],lamp:[1,1,1,118],pebble:[1,0,2,78],rock:[1,2,2,112],crystal:[1,3,2,104],bush:[1,4,2,104],barrel:[1,0,3,84],crate:[1,1,3,88],grass:[1,5,3,82],flower:[1,5,2,96],signpost:[1,5,1,112],brazier:[1,4,1,104],mushroom:[1,4,3,88],fence:[2,0,0,118],bench:[2,3,0,112],pot:[2,2,0,92],column:[2,4,1,150],stump:[2,0,3,104]};
+ let env=ENV[q.kind];
+ if(env&&q.kind==='tree')env=[1,[0,1,2,3,5][Math.abs(ph*7|0)%5],0,205];
+ if(env&&q.kind==='lamp')env=[1,[0,1,2,3][Math.abs(ph*5|0)%4],1,118];
+ if(env&&q.kind==='pebble')env=[1,Math.abs(ph*3|0)%2,2,78];
+ if(env&&q.kind==='bush')env=[1,4+Math.abs(ph*3|0)%2,2,104];
+ if(env&&q.kind==='crystal')env=[2,Math.abs(ph*3|0)%3,1,104];
+ const envImg=env&&IMG['env'+env[0]];
+ if(envImg&&envImg.complete&&envImg.naturalWidth){const ew=env[3],eh=ew;
+  shadow(ew*.34,ew*.09);x.imageSmoothingEnabled=false;
+  if(q.kind==='tree'||q.kind==='grass'||q.kind==='flower')x.rotate(Math.sin(tNow*1.8+ph)*.012); // gentle living sway, one piece
+  x.drawImage(envImg,env[1]*320,env[2]*320,320,320,-ew/2,-eh+8,ew,eh);x.restore();return}
  switch(q.kind){
  case 'pebble':{ // a cluster of individual stones with a travelling glint
   for(let i=0;i<5;i++){const px=(hash2(ph,i)-.5)*26,py=(hash2(i,ph)-.5)*8,r=2.4+hash2(ph*3,i)*3.4;
