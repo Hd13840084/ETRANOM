@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 145000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 155000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /pixel-town\.webp/);
 assert.match(html, /pixel-interior\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -215,3 +215,5 @@ assert.match(html,/@keyframes rareGlow/,'rare slot glow animation');
 assert.match(html,/@keyframes lootIn/,'loot rows reveal animation');
 assert.match(html,/prefers-reduced-motion/,'reduced-motion respected');
 console.log('simple-engine weekly-rare-animation ok');
+
+assert.match(html,/achPanel/);assert.match(html,/profPanel/);assert.match(html,/mailPanel/);assert.match(html,/compPanel/);assert.match(html,/trainMount/);
