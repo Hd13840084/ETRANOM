@@ -72,3 +72,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 
 - Anime onsen/tea/shrine offering daily systems
 - Anime bakery/apprentice/stargaze daily systems
+
+- Anime herb clinic/stable grooming/market auction daily systems
