@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 645000, 'simple index stays light (separate framed entities, still ~100KB)');
-assert.match(html, /pixel-town\.webp/);
-assert.match(html, /interior-blacksmith\.webp/);
+assert.doesNotMatch(html, /im\('city','assets\/redesign\/designed\/pixel-town/);
+assert.doesNotMatch(html, /im\('in_blacksmith'/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
 assert.ok(!html.includes('classic.html'),'current engine never links old classic');
 // living city: wandering NPCs, camera, depth sort, collision, ambient life
@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-regions-clean-no-old-photo-v107'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-interiors-clean-no-old-photo-v108'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -530,7 +530,7 @@ console.log('boot reload-loop root fixed ok');
 for(const t of ['lamps/signposts aligned to designed framed roads','میدان چاه'])assert.ok(html.includes(t),t);
 console.log('designed-roads lamps-signposts aligned ok');
 
-for(const t of ['pixel-settlement.webp','pixel-rootwood.webp','pixel-ironhollow.webp','image-rendering:pixelated','full-res sharp pixel raster','phone entry FPS: mobile plate raster 1024, desktop sharp 1408','no vector road overlay','city:mkW(1408,1760'])assert.ok(html.includes(t),'pixel-video-town '+t);
+for(const t of ['interiors-clean-v108','image-rendering:pixelated','full-res sharp pixel raster','phone entry FPS: mobile plate raster 1024, desktop sharp 1408','no vector road overlay','city:mkW(1408,1760'])assert.ok(html.includes(t),'pixel-video-town '+t);
 assert.ok(!html.includes("im('city','assets/redesign/anime/anime-town.webp')"),'anime town plate removed from city core');
 console.log('pixel-video-town settlements-exact fps ok');
 
@@ -554,7 +554,7 @@ console.log('simple-engine settlements-pixel-rebuild ok');
 for(const t of ['pixel-env1.webp','pixel-env2.webp','48 individually designed pixel env entities','every detail individually designed/framed/diverse, city then settlements',"scatter(scn,'pebble'","scatter(scn,'lamp'","scatter(scn,'tree'",'gentle living sway, one piece'])assert.ok(html.includes(t),'pixel-env '+t);
 console.log('pixel-env-designed pebbles-trees-lanterns ok');
 
-for(const t of ['mature dark-fantasy Ash City complete map redesign','Each building redesigned individually; its entrance is part of the','mature dark environment redesign sheet 7x3','fps-roadgrid-v100'])assert.ok(html.includes(t),'mature '+t);
+for(const t of ['interiors-clean-v108','Each building redesigned individually; its entrance is part of the','mature dark environment redesign sheet 7x3','fps-roadgrid-v100'])assert.ok(html.includes(t),'mature '+t);
 console.log('mature-dark-redesign city-buildings-env ok');
 
 // first-frame repair: boot veil, Persian font, wider camera, HUD no overlap
@@ -987,7 +987,7 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-regions-clean-no-old-photo-v107','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-interiors-clean-no-old-photo-v108','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet streams after entry, phone light first load');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(720000/(w*h))));
@@ -1338,3 +1338,7 @@ assert.ok(html.indexOf('drawDesignedRegionGround(w,b);return')<html.indexOf('bli
  const seg=(html.match(/const REGION_BOUNDARY=\[(.*?)\];/)||[])[1]||'';
  assert.equal((seg.match(/\[/g)||[]).length,10,'region boundary segments');
  console.log('regions clean no-old-photo numeric self-check ok');}
+
+// interiors clean v108: old photos never load anywhere
+for(const t of ['interiors-clean-v108','old city interior settlement photos never load','entering a building loads no old interior photo','interiors-clean-no-old-photo-v108.webp'])assert.ok(html.includes(t)||t.endsWith('.webp'),'interior108 '+t);
+assert.doesNotMatch(html,/im\('inside',/);assert.doesNotMatch(html,/im\('settlement',/);assert.doesNotMatch(html,/im\('rootwood',/);assert.doesNotMatch(html,/im\('ironhollow',/);

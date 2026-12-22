@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-regions-clean-no-old-photo-v107"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-regions-clean-no-old-photo-v107"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-interiors-clean-no-old-photo-v108"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-interiors-clean-no-old-photo-v108"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -151,7 +151,7 @@ body.lowfps .hud,body.lowfps #fps,body.lowfps #act,body.lowfps #top button,body.
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-regions-clean-no-old-photo-v107'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy; hybrid-exhaustive ground micro-detail; sharp DPR1 floor, always
+const BUILD='2026-12-22-interiors-clean-no-old-photo-v108'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy; hybrid-exhaustive ground micro-detail; sharp DPR1 floor, always
 const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?160000:190000; // fps-static-v105 idle-drop root: smaller raster, pixelated sharp, no blur // fps-layer-v103 profiled: JS 0.29ms/frame, raster+compositor is bottleneck, budget cut pixelated sharp // fps-overdraw-v102 profiled root: 3.9x pixel overdraw, budget cut, pixelated sharp no blur // fps-cellfix lighter render budget, pixelated upscale sharp // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.05:.12; // phone entry: first frame light, DPR rises only when FPS proves it
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -173,20 +173,7 @@ addEventListener('error',e=>recoverFromError(e.error||e.message));
 addEventListener('unhandledrejection',e=>recoverFromError(e.reason));
 const IMG={},IMG_SRC={};function im(k,src,now){const i=new Image();i.decoding='async';IMG[k]=i;IMG_SRC[k]=src+(src.includes('?')?'&':'?')+'v='+BUILD;i._ready=false;i.addEventListener('load',()=>{const done=()=>{i._ready=true;try{for(const key of[...plateCache.keys()])if(key.startsWith(i.src))plateCache.delete(key)}catch(_){}};if(i.decode)i.decode().then(done).catch(done);else done()});if(now){i.fetchPriority='high';i.src=IMG_SRC[k]}return i} // first-load: decode gate tracked once, blank raster never rebuilt per frame // Ash City first: only city plates load at boot, settlements/regions/interiors lazy (lag root: 25 plates decoded at once)
 function ensureImg(k){const i=IMG[k];if(i&&IMG_SRC[k]&&!i.src)i.src=IMG_SRC[k];return i} // lazy plate load on scene entry, cache-bust: new build never mixes old plates
-im('city','assets/redesign/designed/pixel-town.webp',1); // mature dark-fantasy Ash City complete map redesign, detailed pixel, not childish
-im('inside','assets/redesign/designed/pixel-interior.webp');
-im('in_blacksmith','assets/redesign/designed/interior-blacksmith.webp');
-im('in_inn','assets/redesign/designed/interior-inn.webp');
-im('in_alchemy','assets/redesign/designed/interior-alchemy.webp');
-im('in_guild','assets/redesign/designed/interior-guild.webp');
-im('in_clinic','assets/redesign/designed/interior-clinic.webp');
-im('in_enchanter','assets/redesign/designed/interior-enchanter.webp');
-im('in_temple','assets/redesign/designed/interior-temple.webp');
-im('in_guard','assets/redesign/designed/interior-guard.webp');
-im('in_market','assets/redesign/designed/interior-market.webp');
-im('in_stable','assets/redesign/designed/interior-stable.webp');
-im('in_arena','assets/redesign/designed/interior-arena.webp');
-im('ironhollow','assets/redesign/designed/pixel-ironhollow.webp');
+/* interiors-clean-v108 old city interior settlement photos never load: designed ground and separate entities only, nothing painted underneath */
 const REGIONS={1:{n:'جنگل سوخته',img:'forest',foe:'گرگ خاکستر',loot:'پوست خاکستر'},2:{n:'بیشه خار',img:'region2',foe:'خارپشت وحشی',loot:'خار کهربایی'},3:{n:'تپه‌های خاکستر',img:'region3',foe:'گولم مذاب',loot:'سنگ مذاب'},4:{n:'دره کریستال یخ',img:'region4',foe:'گرگ یخی',loot:'کریستال یخ'},5:{n:'خرابه‌های شن',img:'region5',foe:'عقرب شن',loot:'کهربای شن'},6:{n:'مرداب سم',img:'region6',foe:'مار مرداب',loot:'زهر مرداب'},7:{n:'جزیره‌های آسمان',img:'region7',foe:'عقاب طوفان',loot:'پر آسمان'},8:{n:'جهان زیرین ابسیدین',img:'region8',foe:'شیطان ابسیدین',loot:'ابسیدین سیاه'},9:{n:'دشت طوفان',img:'region9',foe:'گرگ طوفان',loot:'سنگ طوفان'},10:{n:'تخت خلأ',img:'region10',foe:'نگهبان خلأ',loot:'کریستال خلأ'}};
 let curRegion=1;
 // Each region has its OWN special entrance gate (never through a building):
@@ -282,8 +269,6 @@ function drawJobTower(){const tx=JOB_TOWER.x,ty=JOB_TOWER.y;
  x.restore();
  if(Math.hypot(hero.x-tx,hero.y-ty)<700)sign('🏯 برج تغییر شغل · سطح ۱۰+',tx,ty-410,1);
  ring(tx,ty+48,92+Math.sin(tNow*4)*7,'rgba(255,183,217,.9)')}
-im('settlement','assets/redesign/designed/pixel-settlement.webp');
-im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
 im('hero','assets/redesign/anime/hero-warrior.webp',1);
 im('env1','assets/redesign/designed/pixel-env1.webp');im('env2','assets/redesign/designed/pixel-env2.webp'); // 48 individually designed pixel env entities
 im('houses','assets/redesign/designed/band2-city-buildings.webp'); // phone entry: 9MB building sheet streams after first frames, plate buildings show meanwhileim('settleHouses','assets/redesign/designed/band2-settlement-buildings.webp'); // each building redesigned alone: city 11 + settlements 12, entrance integrated in sprite wall, alpha sheet 4x3 cells 448
@@ -3622,7 +3607,7 @@ setTimeout(()=>{const warm=()=>{try{}catch(_){ } // clean first: no heavy outer-
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,1200)},2500);
 function trimSceneCaches(keep){try{for(const k in outerCache)if(k!==keep){outerCache[k].width=outerCache[k].height=1;delete outerCache[k]}for(const k in roadCache)if(k!==keep){roadCache[k].width=roadCache[k].height=1;delete roadCache[k]}for(const k in roadOverlayCache)if(k!==keep&&!k.startsWith(keep)){roadOverlayCache[k].width=roadOverlayCache[k].height=1;delete roadOverlayCache[k]}if(signCache.size>90)signCache.clear();if(_textW.size>400)_textW.clear()}catch(_){}} // free previous-scene canvases on travel: memory stays flat
 function go(s,x,y){if(!WORLD[s]||!isFinite(x)||!isFinite(y)){s='city';x=SPAWN.x;y=SPAWN.y} // invalid scene/coords recover to city fountain
- const w=WORLD[s];scene=s;if(SETTLE[s])ensureImg('settleHouses');else if(s!=='forest'&&s!=='region')ensureImg(w.img);trimSceneCaches(s); /* regions-clean-v107 old region plates never load */
+ const w=WORLD[s];scene=s;if(SETTLE[s])ensureImg('settleHouses');/* interiors-clean-v108 entering a building loads no old interior photo */trimSceneCaches(s); /* regions-clean-v107 old region plates never load */
  if(s==='forest'||s==='region')ensureImg('monsters'); // crashfix: interiors drawn separate, loading all 11 interior plates (~100MB decoded) kicked mobile browser out // lazy plates arrive with their scene, Ash City boot stays light
  hero.x=Math.max(-w.ox+90,Math.min(w.pw+w.ox-90,x));hero.y=Math.max(-w.oy+110,Math.min(w.ph+w.oy-80,y));
  hero.tx=null;hero.ty=null;hero.vx=hero.vy=0;hero.moveBlend=hero.runBlend=0;cam.x=hero.x;cam.y=hero.y;band17Discover(s);try{errandVisit(s);journeyVisit(s);roadVisit(s);if(s==='inside'){pactVisit(insideName);craftVisit(insideName);mercyVisit(insideName);loreVisit(insideName)}}catch(_){}} // Band17 discovery on entering place
