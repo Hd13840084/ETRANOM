@@ -1907,7 +1907,7 @@ function claimBanner(){if(!S.banner||S.banner.claimed||S.banner.donated<500)retu
 let menuCat='قهرمان';
 const MENU_CATS={'قهرمان':['charPanel','questPanel','skillPanel','gemPanel','classPanel','achPanel','profPanel','mailPanel','compPanel','evoPanel','trickPanel'],
 'نبرد':['elitePanel','arenaPanel','seasonPanel','bossPanel','rushPanel','wbossPanel','expedPanel','leaderPanel','guildPanel','bannerPanel'],
-'جهان':['mapPanel','cardPanel','storyPanel','starPanel','treasurePanel','onlinePanel','marketPanel'],
+'جهان':['mapPanel','cardPanel','storyPanel','starPanel','treasurePanel','onlinePanel','marketPanel','caravanPanel'],
 'زندگی انیمه‌ای':['emotePanel','fishPanel','cookPanel','gardenPanel','fashionPanel','albumPanel','fortunePanel','bondPanel','homePanel','racePanel','quizPanel','concertPanel','lanternPanel','picnicPanel'],
 'روزانه':['eventPanel','dailyPanel','festPanel'],
 'سیستم':['setPanel','adminPanel']};
@@ -1924,10 +1924,31 @@ function elitePanel(){S.elite??={};
  Object.keys(REGIONS).map(r=>{r=+r;const open=S.lv>=(r-1)*10+1;return '<div class="row"><span>⭐ منطقه '+fa(r)+' · '+REGIONS[r].n+'<br><small>نخبه: '+REGIONS[r].foe+' · بردهای تو: '+fa(S.elite[r]||0)+'</small></span>'+(open?'<button onclick="startElite('+r+')">نبرد نخبه</button>':'<b>🔒 سطح '+fa((r-1)*10+1)+'</b>')+'</div>'}).join('')+closeBtn(),'شکار نخبه','⭐','نخبه‌های ده منطقه')}
 function startElite(r){hide();curRegion=r;battle('elite',r)}
 
+// anime caravan trade route: daily escort between the 3 settlements, real risk/reward
+const CARAVAN=[['🌾','گرین‌فیلد','گندم و نان تازه',40,110],['🌲','روت‌وود','چوب بلوط و گیاه دارویی',60,165],['⛏','آیرون‌هالو','سنگ آهن و کریستال',85,240]];
+function caravanDay(){return Math.floor(Date.now()/86400000)}
+function caravanPanel(){S.caravan??={day:-1,route:-1,done:0};
+ const today=S.caravan.day===caravanDay();
+ show('<div class="card"><b>🐪 کاروان تجاری انیمه‌ای Eron</b><br>هر روز یک کاروان را از شهر خاکستر تا آبادی مقصد اسکورت کن. مسیر دورتر = سود بیشتر و خطر راهزنان بیشتر. سکه: <b>'+fa(S.coin)+'</b></div>'+
+ CARAVAN.map((c,i)=>{const risk=15+i*15+((caravanDay()+i*7)%11);
+  return '<div class="row"><span>'+c[0]+' شهر خاکستر ← '+c[1]+'<br><small>بار: '+c[2]+' · هزینه اسکورت '+fa(c[3])+' سکه · سود '+fa(c[4])+' سکه · خطر راهزن '+fa(risk)+'٪</small></span>'+
+  (today?'<b>'+(S.caravan.route===i?'✅ انجام شد':'فردا برگرد')+'</b>':'<button onclick="sendCaravan('+i+')">اسکورت کن</button>')+'</div>'}).join('')+
+ '<div class="row"><span>🏅 سفرهای موفق کاروان تو</span><b>'+fa(S.caravan.done||0)+'</b></div>'+closeBtn(),'کاروان تجاری','🐪','تجارت سه آبادی')}
+function sendCaravan(i){S.caravan??={day:-1,route:-1,done:0};if(S.caravan.day===caravanDay())return toast('کاروان امروز رفته؛ فردا برگرد');
+ const c=CARAVAN[i];if(S.coin<c[3])return toast('سکه کافی برای اسکورت نداری');
+ S.coin-=c[3];const risk=15+i*15+((caravanDay()+i*7)%11);
+ const ambush=Math.random()*100<risk;
+ S.caravan.day=caravanDay();S.caravan.route=i;
+ if(ambush){const lost=Math.min(S.hp-1,8+i*6);S.hp=Math.max(1,S.hp-lost);S.coin+=Math.round(c[4]*.35);save();sfx('hit');
+  toast('⚔ راهزنان به کاروان '+c[1]+' حمله کردند! جان -'+fa(lost)+' ولی بخشی از بار رسید: +'+fa(Math.round(c[4]*.35))+' سکه')}
+ else{S.caravan.done=(S.caravan.done||0)+1;S.coin+=c[4];S.xp+=40+i*25;if(i===2)S.pot+=1;save();sfx('coin');
+  toast('🐪 کاروان '+c[1]+' سالم رسید! +'+fa(c[4])+' سکه'+(i===2?' +۱ معجون':''))}
+ caravanPanel()}
+
 function menu(cat){
  if(cat)menuCat=cat;
  const t=[['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],['💎','گوهر و سوکت','gemPanel()'],
- ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات انیمه‌ای','emotePanel()'],['🎣','ماهیگیری انیمه‌ای','fishPanel()'],['🍰','کافه و آشپزی انیمه‌ای','cookPanel()'],['🌷','باغ انیمه‌ای','gardenPanel()'],['👗','مد انیمه‌ای','fashionPanel()'],['📸','آلبوم انیمه‌ای','albumPanel()'],['🔮','فال انیمه‌ای','fortunePanel()'],['💝','دوستی انیمه‌ای','bondPanel()'],['🏠','خانه انیمه‌ای','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب انیمه‌ای','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['⭐','شکار نخبه','elitePanel()'],['📚','کتابخانه انیمه‌ای','quizPanel()'],['🏟','فصل تالار','seasonPanel()'],['🎉','جشن آبادی‌ها','festPanel()'],['🎵','کنسرت انیمه‌ای','concertPanel()'],['🎪','آموزش همراه','trickPanel()'],['🌋','باس جهانی','wbossPanel()'],['🏮','فانوس آسمانی','lanternPanel()'],['🧺','پیک‌نیک انیمه‌ای','picnicPanel()'],['🚩','پرچم انجمن','bannerPanel()'],['⚙','تنظیمات','setPanel()'],['🛡','مدیریت','adminPanel()']];
+ ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🐪','کاروان تجاری','caravanPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات انیمه‌ای','emotePanel()'],['🎣','ماهیگیری انیمه‌ای','fishPanel()'],['🍰','کافه و آشپزی انیمه‌ای','cookPanel()'],['🌷','باغ انیمه‌ای','gardenPanel()'],['👗','مد انیمه‌ای','fashionPanel()'],['📸','آلبوم انیمه‌ای','albumPanel()'],['🔮','فال انیمه‌ای','fortunePanel()'],['💝','دوستی انیمه‌ای','bondPanel()'],['🏠','خانه انیمه‌ای','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب انیمه‌ای','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['⭐','شکار نخبه','elitePanel()'],['📚','کتابخانه انیمه‌ای','quizPanel()'],['🏟','فصل تالار','seasonPanel()'],['🎉','جشن آبادی‌ها','festPanel()'],['🎵','کنسرت انیمه‌ای','concertPanel()'],['🎪','آموزش همراه','trickPanel()'],['🌋','باس جهانی','wbossPanel()'],['🏮','فانوس آسمانی','lanternPanel()'],['🧺','پیک‌نیک انیمه‌ای','picnicPanel()'],['🚩','پرچم انجمن','bannerPanel()'],['⚙','تنظیمات','setPanel()'],['🛡','مدیریت','adminPanel()']];
  const cats=Object.keys(MENU_CATS);
  const shown=t.filter(m=>MENU_CATS[menuCat].some(f=>m[2].startsWith(f)));
  show('<div class="row" style="flex-wrap:wrap;gap:6px">'+cats.map(c=>'<button onclick="menu(\''+c+'\')" style="'+(c===menuCat?'background:linear-gradient(135deg,#ff7ab8,#8b5cf6);color:#fff':'')+'">'+c+'</button>').join('')+'</div>'+

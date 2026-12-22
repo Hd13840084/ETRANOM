@@ -422,3 +422,6 @@ console.log('simple-engine anime-gem-sockets ok');
 
 for(const k of ['elitePanel','startElite','شکار نخبه',"mode==='elite'"])assert(html.includes(k),'elite '+k);
 console.log('simple-engine anime-elite-hunt ok');
+
+for(const k of ['CARAVAN','caravanPanel','sendCaravan','کاروان تجاری','S.caravan'])assert(html.includes(k),'caravan '+k);
+console.log('simple-engine anime-caravan ok');
