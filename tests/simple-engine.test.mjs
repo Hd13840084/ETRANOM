@@ -166,7 +166,7 @@ assert.match(html,/warm trouser legs, never purple/,'hero legs warm, attached an
 console.log('simple-engine fps-scale-fix ok');
 
 // live-check repair: wider RPG camera, unified scale, roof fade, detail budget
-assert.match(html,/W<H\?620:940/,'first superb camera: hero large/full, buildings readable');
+assert.match(html,/W<H\?700:1020/,'first superb camera: hero large/full, buildings readable');
 assert.match(html,/hero 78, door 54x88, wall 214x158, roof 58/,'one scale system for hero door building roof');
 assert.match(html,/if\(behind\)x\.globalAlpha=\.48/,'roof fades when hero walks behind the building');
 assert.match(html,/chimney embedded in the roof slope/,'chimney seated in roof, never floating');
@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-interiors-clean-no-old-photo-v108'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-screenshot-disaster-fix-v109'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -544,7 +544,7 @@ console.log('small outer ring exact rows ok');
 for(const t of ['fps-roadgrid-v100','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
 console.log('ash-city-complete lazy-plates districts prewarm ok');
 
-for(const t of ['fps-roadgrid-v100','first superb core camera restored','W<H?620:940','label clamp always incl yaw','no purple fringe','FPS-stable hysteresis detail'])assert.ok(html.includes(t),'city-scale-camera '+t);
+for(const t of ['fps-roadgrid-v100','first superb core camera restored','W<H?700:1020','label clamp always incl yaw','no purple fringe','FPS-stable hysteresis detail'])assert.ok(html.includes(t),'city-scale-camera '+t);
 assert.ok(!html.includes("['#a79cc0','#948bb0'"),'purple cobble palette removed');
 console.log('ash-city scale-camera-unify fps10 labels ok');
 // settlements pixel rebuild: Grainfield -> Rootwood -> Ironhollow, own solids/wells/NPC doors
@@ -558,7 +558,7 @@ for(const t of ['interiors-clean-v108','Each building redesigned individually; i
 console.log('mature-dark-redesign city-buildings-env ok');
 
 // first-frame repair: boot veil, Persian font, wider camera, HUD no overlap
-for(const k of ['id="boot"','boot veil stays until city plate','Vazirmatn','px Vazirmatn,Tahoma','first superb core camera restored','W<H?620:940','#tracker{top:calc(280px','#fps{display:block'])assert.ok(html.includes(k),'first-frame '+k);
+for(const k of ['id="boot"','boot veil stays until city plate','Vazirmatn','px Vazirmatn,Tahoma','first superb core camera restored','W<H?700:1020','#tracker{top:calc(280px','#fps{display:block'])assert.ok(html.includes(k),'first-frame '+k);
 console.log('first-frame boot-font-camera-hud ok');
 
 // big Ash City itself: dense blocks fill whole map, no extra empty ring
@@ -987,7 +987,7 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-interiors-clean-no-old-photo-v108','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-screenshot-disaster-fix-v109','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet streams after entry, phone light first load');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(720000/(w*h))));
@@ -1127,7 +1127,7 @@ for(const k of ['fps-roadgrid-v100','const WIDE={factor:1.8','NO buildings added
 // Sharp graphics self-check: blur roots removed
 for(const k of ['fps-roadgrid-v100','PIXEL_BUDGET=IS_MOBILE?160000:190000','plateCanvas(img,maxW){maxW=maxW||(IS_MOBILE?704:1024)','phone entry FPS: mobile plate raster 1024, desktop sharp 1408','imageSmoothingQuality','sharp outer cache, was .12 blurry','sharp pixel upscale'])assert.ok(html.includes(k),'sharp-graphics '+k);
 {const phoneCap=Math.sqrt(360000/(390*844));assert.ok(phoneCap>1,'phone canvas DPR cap above 1.25, FPS-balanced pixelated sharp');
- const plateSrc=1408,viewWorld=620,plateWorld=2534,screen=390;
+ const plateSrc=1408,viewWorld=700,plateWorld=2534,screen=390;
  const srcPx=plateSrc*viewWorld/plateWorld;assert.ok(srcPx>screen*.85,'plate source pixels cover screen width, no blurry stretch');
  console.log('sharp-graphics numeric self-check ok');}
 
@@ -1340,5 +1340,7 @@ assert.ok(html.indexOf('drawDesignedRegionGround(w,b);return')<html.indexOf('bli
  console.log('regions clean no-old-photo numeric self-check ok');}
 
 // interiors clean v108: old photos never load anywhere
-for(const t of ['interiors-clean-v108','old city interior settlement photos never load','entering a building loads no old interior photo','interiors-clean-no-old-photo-v108.webp'])assert.ok(html.includes(t)||t.endsWith('.webp'),'interior108 '+t);
+for(const t of ['interiors-clean-v108','old city interior settlement photos never load','entering a building loads no old interior photo','screenshot-disaster-fix-v109.webp'])assert.ok(html.includes(t)||t.endsWith('.webp'),'interior108 '+t);
 assert.doesNotMatch(html,/im\('inside',/);assert.doesNotMatch(html,/im\('settlement',/);assert.doesNotMatch(html,/im\('rootwood',/);assert.doesNotMatch(html,/im\('ironhollow',/);
+
+{const m=html.match(/const SHOTFIX=[\s\S]*?total:6\}\}/)[0];const f=new Function(m+';return shotFixVerify(SHOTFIX)')();assert.equal(f.ok,6,'screenshot disaster fix 6/6');for(const k of ['screenshot-fix-v109','yaw always zero','no diagonal rain streaks','fountain fits plaza','ground readable, never black','#rotL,#rotR{display:none'])assert.ok(html.includes(k),'shotfix '+k);console.log('screenshot disaster fix ok')}
