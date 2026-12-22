@@ -128,7 +128,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-big-pixel-world-v8'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-ash-city-complete-v9'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.55; // sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -147,8 +147,9 @@ function recoverFromError(e){errCount++;try{x.setTransform(1,0,0,1,0,0)}catch(_)
 }
 addEventListener('error',e=>recoverFromError(e.error||e.message));
 addEventListener('unhandledrejection',e=>recoverFromError(e.reason));
-const IMG={};function im(k,src){const i=new Image();i.src=src+(src.includes('?')?'&':'?')+'v='+BUILD;IMG[k]=i;return i} // cache-bust: new build never mixes old plates
-im('city','assets/redesign/designed/pixel-town.webp'); // pixel town exactly like settlements/reference video
+const IMG={},IMG_SRC={};function im(k,src,now){const i=new Image();i.decoding='async';IMG[k]=i;IMG_SRC[k]=src+(src.includes('?')?'&':'?')+'v='+BUILD;if(now){i.fetchPriority='high';i.src=IMG_SRC[k]}return i} // Ash City first: only city plates load at boot, settlements/regions/interiors lazy (lag root: 25 plates decoded at once)
+function ensureImg(k){const i=IMG[k];if(i&&IMG_SRC[k]&&!i.src)i.src=IMG_SRC[k];return i} // lazy plate load on scene entry, cache-bust: new build never mixes old plates
+im('city','assets/redesign/designed/pixel-town.webp',1); // pixel town exactly like settlements/reference video
 im('inside','assets/redesign/designed/pixel-interior.webp');
 im('in_blacksmith','assets/redesign/designed/interior-blacksmith.webp');
 im('in_inn','assets/redesign/designed/interior-inn.webp');
@@ -258,11 +259,11 @@ function drawJobTower(){const tx=JOB_TOWER.x,ty=JOB_TOWER.y;
 im('forest','assets/redesign/designed/pixel-forest.webp');
 im('settlement','assets/redesign/designed/pixel-settlement.webp');
 im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
-im('hero','assets/redesign/anime/hero-warrior.webp');
-im('houses','assets/redesign/designed/pixel-houses.webp');IMG.houses.onload=()=>{for(const k in outerCache)delete outerCache[k]}; // rebuild outer districts with pixel houses once sheet arrives
+im('hero','assets/redesign/anime/hero-warrior.webp',1);
+im('houses','assets/redesign/designed/pixel-houses.webp',1);IMG.houses.onload=()=>{for(const k in outerCache)delete outerCache[k]}; // rebuild outer districts with pixel houses once sheet arrives
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
 ['guild','alchemy','blacksmith','priestess','stable','inn','healer','enchanter','merchant','guard']
- .forEach((s,i)=>im('npc'+i,'assets/redesign/anime/npc-'+s+'.webp')); // anime NPCs
+ .forEach((s,i)=>im('npc'+i,'assets/redesign/anime/npc-'+s+'.webp',1)); // anime NPCs
 function loadSave(){const parse=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v==='object'&&!Array.isArray(v)?v:null}catch(e){return null}};
  const main=parse('etranom-simple'),bak=parse('etranom-simple-backup');
  const rich=v=>v?((v.lv|0)*100000+(v.coin|0)+(v.kills|0)*10+(v.qdone|0)*100):-1;
@@ -280,7 +281,8 @@ function save(){clampSave();S._sig=saveSig();try{const prev=localStorage.getItem
 // canvas; per frame we blit only the visible crop of that small canvas
 // (never re-rasterise a 2048px plate, never full-plate minimap redraw).
 const plateCache=new Map();
-function plateCanvas(img,maxW=704){ // half-res pixel raster, nearest upscale = chunky sharp pixels + 4x less raster (FPS root)
+function plateCanvas(img,maxW=704){if(!img||!img.naturalWidth)return null; // lazy plate not arrived yet: never cache an empty 2x2 raster
+ // half-res pixel raster, nearest upscale = chunky sharp pixels + 4x less raster (FPS root)
  const k=img.src+'@'+maxW;let c=plateCache.get(k);
  if(!c){c=document.createElement('canvas');const sc=Math.min(1,maxW/img.naturalWidth);
   c.width=Math.max(2,Math.round(img.naturalWidth*sc));c.height=Math.max(2,Math.round(img.naturalHeight*sc));
@@ -422,6 +424,7 @@ const solids=[...BUILDING_SOLIDS.map(r=>r.slice(0,4)),...SOUTH_WALL,[JOB_TOWER.x
 // Settlement houses are solid bodies too (shared by all 3 settlements).
 const SETTLEMENT_SOLIDS=[[60,90,460,470],[920,60,440,460],[40,800,440,440],[930,820,430,410],[60,1330,400,350],[520,1420,360,300]];
 const fountain={x:704,y:805,rx:150,ry:92}; // pixel-town fountain centre, Grainfield scale
+const CITY_DISTRICTS=[['🏛 بخش مرکزی · فواره کریستال',704,620],['🛍 بخش تجاری · بازار و مسافرخانه',300,760],['⚒ بخش خدمات و حرفه‌ها',1120,560],['⚔ بخش اجتماعی و ماجراجویان',820,300],['🏠 بخش مسکونی و آرام',420,1320]]; // Ash City five sections complete
 function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:68+((i*3)%5),say,talk:4+i*2.7}}
 const npcs=[
  npc('تورن',0,704,455,[[704,455],[620,520],[790,520]],'مأموریت تازه داریم!'),
@@ -1508,7 +1511,9 @@ function draw(){
  // designed entrances: arch, opening door, steps, lanterns, hanging sign
  if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1);
   sign('🧪 معجون‌ها',300,330,.82);sign('⚔ سلاح‌ها',w.w-300,330,.82);sign('🛡 زره و مواد',w.w-300,560,.82);sign('🛎 پیشخوان · '+insideWho,w.w/2,690,.9)} // video interior sections: potions / weapons / armor, counter top
- if(scene==='city'){drawGatePlaza();drawJobTower();sign('🌲 دروازه شمالی · جنگل سوخته · سطح ۱ تا ۱۰',704,150,1);for(const d of doors)if((d.settlement||d.rootwood||d.ironhollow)&&Math.hypot(hero.x-d.x,hero.y-d.y)<520)sign(d.n,d.x,d.y-70,.95)}
+ if(scene==='city'){drawGatePlaza();drawJobTower();sign('🌲 دروازه شمالی · جنگل سوخته · سطح ۱ تا ۱۰',704,150,1);
+  for(const d of doors)if(Math.hypot(hero.x-d.x,hero.y-d.y)<560)sign(d.n,d.x,d.y-70,.95); // named buildings like reference video, near only (FPS)
+  for(const[dn,dx,dy]of CITY_DISTRICTS)if(Math.hypot(hero.x-dx,hero.y-dy)<820)sign(dn,dx,dy,.9)} // five Ash City districts, culled signs
  if(scene==='rootwood'){sign('آبادی روت‌وود',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
  if(scene==='ironhollow'){sign('آبادی آیرون‌هالو',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
  if(scene==='settlement'){sign('آبادی گرین‌فیلد',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
@@ -1735,8 +1740,15 @@ function draw(){
  if(frameNo%6===0)renderHud(); // HUD DOM check at ~10Hz, actions still call renderHud directly (FPS17-21)
 }
 requestAnimationFrame(loop);
+// Ash City complete first, then Grainfield/Rootwood/Ironhollow: prewarm the
+// big outer-city cache in idle time so leaving the core never hitches, and
+// stagger lazy settlement plates in afterwards (order: city, Grainfield,
+// Rootwood, Ironhollow, forest, interiors, regions).
+setTimeout(()=>{const warm=()=>{try{if(scene==='city')drawOuter(WORLD.city,{x0:0,y0:0,x1:1,y1:1})}catch(_){ }
+  ['settlement','rootwood','ironhollow','forest'].forEach((k,i)=>setTimeout(()=>ensureImg(k),600*(i+1)))};
+ if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,1200)},2500);
 function go(s,x,y){if(!WORLD[s]||!isFinite(x)||!isFinite(y)){s='city';x=SPAWN.x;y=SPAWN.y} // invalid scene/coords recover to city fountain
- const w=WORLD[s];scene=s;
+ const w=WORLD[s];scene=s;ensureImg(w.img);if(s==='inside')for(const k in IMG)if(k.startsWith('in_'))ensureImg(k);if(s==='forest'||s==='region')ensureImg('monsters'); // lazy plates arrive with their scene, Ash City boot stays light
  hero.x=Math.max(-w.ox+90,Math.min(w.pw+w.ox-90,x));hero.y=Math.max(-w.oy+110,Math.min(w.ph+w.oy-80,y));
  hero.tx=null;hero.ty=null;hero.vx=hero.vy=0;hero.moveBlend=hero.runBlend=0;cam.x=hero.x;cam.y=hero.y}
 // Walk through the doorway: fade, place title, spawn just inside the entrance.
