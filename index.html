@@ -130,6 +130,7 @@ im('in_alchemy','assets/redesign/designed/interior-alchemy.webp');
 im('in_guild','assets/redesign/designed/interior-guild.webp');
 im('forest','assets/redesign/designed/pixel-forest.webp');
 im('settlement','assets/redesign/designed/pixel-settlement.webp');
+im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
 im('hero','assets/redesign/sprites/warrior_2.webp');
 im('houses','assets/redesign/designed/pixel-houses.webp');
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
@@ -138,7 +139,7 @@ im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp'
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
 S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
-const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'},settlement:{w:1408,h:1760,img:'settlement'},rootwood:{w:1408,h:1760,img:'settlement'}};
+const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'},settlement:{w:1408,h:1760,img:'settlement'},rootwood:{w:1408,h:1760,img:'rootwood'}};
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
 const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:76};
 const hero={x:1024,y:960,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72}; // chibi scale like reference video: hero slightly shorter than its 88px door
@@ -151,7 +152,7 @@ const doors=[
  {n:'تالار نبرد',x:650,y:1415},{n:'افسونگر آمون',x:780,y:405},
  {n:'اصطبل میرا',x:240,y:1140},{n:'نگهبانی آردن',x:1240,y:405},
  {n:'دروازه جنوبی · آبادی گرین‌فیلد',x:1024,y:1395,settlement:1},
- {n:'دروازه غربی · آبادی روت‌وود',x:175,y:735,rootwood:1}];
+ {n:'دروازه غربی · آبادی روت‌وود',x:320,y:760,rootwood:1}];
 // Ash City complete: 11 buildings, each with its keeper, story and real services.
 const BUILDINGS={
  'آهنگری برام':{npc:2,who:'برام آهنگر',desc:'کوره داغ است و بوی فولاد می‌آید.',svc:[['ارتقای سلاح (+۴ حمله)',80],['زره خاکستر (+۲ دفاع)',70],['تعمیر تجهیزات',20]]},
@@ -422,7 +423,7 @@ function drawGround(w){
     x.moveTo(tx+10,ty+ts*(.3+v*.4));x.lineTo(tx+ts-10,ty+ts*(.3+v*.4));x.stroke()}
   return;
  }
- if(scene==='rootwood'&&IMG.settlement.complete&&IMG.settlement.naturalWidth){x.drawImage(IMG.settlement,0,0,w.w,w.h);
+ if(scene==='rootwood'&&IMG.rootwood.complete&&IMG.rootwood.naturalWidth){x.drawImage(IMG.rootwood,0,0,w.w,w.h);
   x.fillStyle='rgba(16,64,34,.30)';x.fillRect(0,0,w.w,w.h);return} // deep-forest shade over the village plate
  if((scene==='city'||scene==='forest'||scene==='settlement')&&IMG[scene].complete&&IMG[scene].naturalWidth){x.drawImage(IMG[scene],0,0,w.w,w.h);return}
  const base=x.createLinearGradient(0,0,0,w.h);
