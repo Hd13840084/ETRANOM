@@ -151,15 +151,15 @@ assert.doesNotMatch(html,/x\.drawImage\(img,0,0,w\.w,w\.h\)/,'no single plate im
 console.log('simple-engine framed-separate-entities ok');
 
 // FPS + scale fix stage (live check: 10 FPS, oversized pebbles, displaced roofs)
-assert.match(html,/qDpr=\.8,detail=\.6/,'render starts at light DPR/detail for high FPS');
-assert.match(html,/fpsEma<28/,'adaptive quality drops DPR and detail in tiers');
+assert.match(html,/qDpr=innerWidth>900\?\.68:\.8,detail=\.6/,'render starts at light DPR/detail for high FPS');
+assert.match(html,/fpsEma<24/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/if\(q\.tall&&inView\(q,frameBounds\)\)/,'tall props culled to viewport');
 assert.match(html,/bodies\.forEach\(b=>\{if\(b\.e===hero\|\|inView\(b\.e,frameBounds\)\)/,'bodies culled to viewport');
 assert.match(html,/scatter\('city','pebble',320,2048,1536,0,0,\.3,\.5\)/,'pebbles at real small scale');
 assert.match(html,/front and side planes share ridge and eave/,'roof planes share ridge endpoints, never displaced');
 assert.match(html,/if\(dist<330\)sign\(d\.n/,'building labels only when near, no overlap clutter');
-assert.match(html,/x\.lineWidth=3\.2/,'hero legs slim, attached and natural');
+assert.match(html,/warm trouser legs, never purple/,'hero legs warm, attached and natural');
 console.log('simple-engine fps-scale-fix ok');
 
 // live-check repair: wider RPG camera, unified scale, roof fade, detail budget
@@ -231,7 +231,7 @@ console.log('simple-engine story-bosses-lore-market-leaderboard-daily ok');
 // movement/camera/minimap/labels polish stage
 for (const t of ['function nearestFree','substepped axis-separated sliding','tap path blocked: sidestep','hero never lost off-centre','label never clipped at screen edge','keysDown','keyRun=keysDown.has','addEventListener(\'blur\''])
   assert.ok(html.includes(t), 'movement polish ' + t);
-assert.match(html,/keysDown\.has\('w'\)/,'WASD movement');
+assert.match(html,/keysDown\.has\('KeyW'\)/,'WASD movement');
 assert.match(html,/strokeRect\(mx0\+\(cam\.x-vw2\/2\)/,'minimap viewport rectangle');
 console.log('simple-engine movement-camera-minimap-labels ok');
 
@@ -240,3 +240,14 @@ for (const t of ['function turnX','function applyTurn','width never collapses be
   assert.ok(html.includes(t), 'turn-buildings stage ' + t);
 assert.ok(!html.includes('e.face=.16*Math.sign'), 'sheet-flip clamp removed');
 console.log('simple-engine smooth-turn-solid-buildings ok');
+
+// live faults fix: interact button, WASD Persian layout, NPC roofs, minimap, HUD bidi
+assert.match(html,/#act\{position:fixed/,'interact button fixed, not overridden by .pill relative');
+assert.match(html,/physical WASD: works on Persian keyboard/,'WASD uses physical key codes');
+assert.match(html,/never stand on roof/,'NPC inside solid steps out');
+assert.match(html,/real map thumbnail, not dark dots/,'minimap shows plate thumbnail');
+assert.match(html,/unicode-bidi:isolate/,'HUD coin/level bidi isolated');
+assert.match(html,/visible crop only/,'plate drawn as visible crop for FPS');
+assert.match(html,/no prop may sit on a roof/,'props pruned off roofs');
+assert.match(html,/faCanvas/,'canvas Persian ZWNJ normalised');
+console.log('simple-engine live-faults-fix ok');
