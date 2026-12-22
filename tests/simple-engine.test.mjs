@@ -346,3 +346,7 @@ console.log('simple-engine anime-weather ok');
 for(const k of ['fishPanel','castFish','FISH','ماهیگیری انیمه‌ای','S.fish'])
  if(!html.includes(k))throw new Error('fishing missing '+k);
 console.log('simple-engine anime-fishing ok');
+// anime cooking content
+for(const k of ['RECIPES','cookPanel','function cook(','کافه و آشپزی انیمه‌ای','کیک ساکورا'])
+ if(!html.includes(k))throw new Error('cooking missing '+k);
+console.log('simple-engine anime-cooking ok');
