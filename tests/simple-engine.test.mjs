@@ -395,3 +395,6 @@ console.log('simple-engine anime-expedition ok');
 
 for(const k of ['EVOS','evoPanel','claimEvo','تکامل همراه','STARS','starPanel','claimStar','اطلس ستاره‌ها'])assert(html.includes(k),'evo-star '+k);
 console.log('simple-engine anime-evo-stars ok');
+
+for(const k of ['RUSH','rushPanel','claimRush','bossKills','هجوم باس‌ها'])assert(html.includes(k),'rush '+k);
+console.log('simple-engine anime-boss-rush ok');
