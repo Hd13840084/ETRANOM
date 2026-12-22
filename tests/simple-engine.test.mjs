@@ -461,3 +461,7 @@ console.log('simple-engine anime-equipment-sets ok');
 
 for(const k of ['BOSS_WEEK','bossWeekPanel','claimBossWeek','چالش هفتگی باس'])assert(html.includes(k),'bossweek '+k);
 console.log('simple-engine anime-weekly-boss ok');
+
+for(const k of ['GACHA','gachaPanel','drawGacha','settingsPanel','کارت‌های انیمه‌ای'])assert(html.includes(k),'gacha '+k);
+assert((html.match(/function setPanel/g)||[]).length===1,'setPanel defined once');
+console.log('simple-engine anime-gacha-settings-fix ok');

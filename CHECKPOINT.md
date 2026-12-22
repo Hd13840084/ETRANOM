@@ -65,3 +65,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 
 - Anime bounty board: 3 rotating daily material commissions, coin/xp rewards
 - Anime titles: 6 unlockable, equip one, real battle atk
+
+- Anime card collection: daily free draw, duplicates to coin, permanent atk; fixed duplicate setPanel settings bug
