@@ -299,3 +299,7 @@ console.log('simple-engine anime-battle-floaters ok');
 // balance 1-100 simulation-verified scaling
 for(const k of ['(60+areaLv()*9)*(1+(curRegion-1)*.12)','30+S.lv*8'])if(!html.includes(k))throw new Error('balance missing '+k);
 console.log('simple-engine balance-1-100 ok');
+
+// online presence + admin audit
+for(const k of ['BroadcastChannel','etranom-presence','adminPanel','adminAct','لاگ حسابرسی','حاضر الان'])if(!html.includes(k))throw new Error('online-admin missing '+k);
+console.log('simple-engine online-admin-audit ok');
