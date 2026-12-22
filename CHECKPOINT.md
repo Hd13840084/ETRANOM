@@ -58,3 +58,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime training academy: daily 3 tries, accuracy tiers coin/xp
 
 - Anime login streak: 7-day calendar, consecutive-day chain, real coin/potion/xp rewards
+
+- Anime transmutation (daily material conversion) + weapon sharpening (10 levels, +2 atk each)

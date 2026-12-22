@@ -440,3 +440,6 @@ console.log('simple-engine no-comment-swallow ok');
 
 for(const k of ['loginPanel','claimLogin','ورود روزانه','S.login','LOGIN_REWARDS'])assert(html.includes(k),'login '+k);
 console.log('simple-engine anime-login ok');
+
+for(const k of ['transmutePanel','doTransmute','sharpenPanel','doSharpen','S.sharpen'])assert(html.includes(k),'craft2 '+k);
+console.log('simple-engine anime-transmute-sharpen ok');
