@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-firstload-fps-content-v66"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-purple-recovery-2"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-gate-special-roads-v68"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-purple-recovery-2"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -123,7 +123,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 @media(max-width:480px){#top{display:grid;grid-template-columns:1fr 1fr;gap:5px}#top button{width:46px}#place{top:calc(242px + env(safe-area-inset-top));max-width:118px;font-size:11px}}
 @media(max-height:500px){#place{display:none}#tracker{top:calc(190px + env(safe-area-inset-top));font-size:11px;line-height:1.5}}
 </style></head><body>
-<canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div><script>const bootOff=()=>{const b=document.getElementById('boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),600)}};setTimeout(bootOff,9000);addEventListener('pointerdown',bootOff,{once:true});/* boot failsafe: veil never traps the player boot-failsafe-syntax-v22 clean entry tap or 2.5s */</script>
+<canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div><script>const bootOff=()=>{const b=document.getElementById('boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),600)}};setTimeout(bootOff,2500);addEventListener('pointerdown',bootOff,{once:true});/* boot failsafe: veil never traps the player boot-failsafe-syntax-v22 clean entry tap or 2.5s */</script>
 <div class="hud" id="stat"><img class="face" src="assets/redesign/anime/hero-warrior.webp" alt="Eron"><div>
 <div><b>Eron</b> <span id="lvb">سطح ۱</span> <span class="price">🪙 <span id="coinv">۰</span></span> <span id="clockv">🌅 صبح</span></div> <!-- Hybrid 16: UI game clock -->
 <div class="barwrap"><div class="mbar mhp" role="progressbar" aria-label="جان"><i id="hpb"></i></div><small id="hpv"></small></div><div class="barwrap"><div class="mbar mmp" role="progressbar" aria-label="مانا"><i id="mpb"></i></div><small id="mpv"></small></div><div class="barwrap"><div class="mbar mxp" role="progressbar" aria-label="تجربه"><i id="xpb"></i></div><small id="xpv"></small></div>
@@ -143,7 +143,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-firstload-fps-content-v66'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-gate-special-roads-v68'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.16; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){W=innerWidth;H=innerHeight;const cap=Math.sqrt(650000/Math.max(1,W*H));DPR=Math.max(.55,Math.min(devicePixelRatio||1,qDpr,cap));cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering, FPS10-11 root: render-pixel budget, pixelated upscale stays sharp chunky, never blur
@@ -224,14 +224,22 @@ function drawRegionGate(r,cx,cy,label){const[n,col,icon]=REGION_GATE[r],pu=.65+M
 // Region Gate Plaza: every region has its OWN entrance in the north outer
 // district of Ash City (wide avenue, 10 themed gates) - never through a building.
 const GATE_PLAZA=Array.from({length:10},(_,i)=>({r:i+1,x:-2100+i*700,y:-1050}));
+// Each gate has its OWN special road: material, colour, curve and markers
+const GATE_ROADS={1:['جاده اخگر','#4a2c22','#ff8a3c',0,'🔥'],2:['مسیر خار و پیچک','#2e4423','#9aff6a',120,'🌿'],3:['جاده بازالت مذاب','#33222b','#ff5a3c',-150,'🌋'],4:['مسیر کریستال یخ','#24384a','#7ae0ff',90,'❄'],5:['جاده سنگ‌شن','#5a4a2e','#ffd76a',-90,'🏜'],6:['پل تخته‌ای مرداب','#2c3d2a','#6aff9a',160,'🐍'],7:['مسیر سنگ ابر','#3a4a66','#a8d8ff',-180,'🪽'],8:['جاده ابسیدین','#2b213d','#c99aff',110,'🔮'],9:['مسیر برق طوفان','#4a4230','#ffe27a',-120,'⚡'],10:['جاده ستاره خلأ','#241a3d','#e8ccff',180,'🌌']};
+function gateRoadPoints(g){const bend=GATE_ROADS[g.r][3],pts=[];for(let i=0;i<=12;i++){const t=i/12;pts.push([g.x+Math.sin(t*Math.PI)*bend+(t>0&&t<1?Math.sin(t*Math.PI*2+g.r)*28:0),g.y+40+(120-(g.y+40))*t])}return pts} // own curved path per gate, exact gate/plaza ends
+function drawGateRoad(g){const[name,base,col,bend,icon]=GATE_ROADS[g.r],pts=gateRoadPoints(g);
+ const trace=()=>{x.beginPath();x.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)x.lineTo(pts[i][0],pts[i][1])};
+ x.lineCap='round';x.lineJoin='round';
+ x.strokeStyle='rgba(12,8,24,.72)';x.lineWidth=168;trace();x.stroke(); // framed road bed
+ x.strokeStyle=base;x.lineWidth=150;trace();x.stroke(); // special material of this region
+ x.strokeStyle=col;x.globalAlpha=.34;x.lineWidth=118;trace();x.stroke();x.globalAlpha=1;
+ x.strokeStyle=col;x.lineWidth=7;x.setLineDash([34,26]);trace();x.stroke();x.setLineDash([]); // themed centre line
+ // side marker stones + region icon, near gate only (FPS culled by caller)
+ for(let i=1;i<pts.length-1;i+=2){const[px,py]=pts[i];for(const sd of[-1,1]){x.fillStyle=col;x.beginPath();x.arc(px+sd*86,py,9,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.65)';x.lineWidth=2;x.stroke()}}
+ if(detail>.03){x.font='30px Vazirmatn,Tahoma';x.textAlign='center';for(let i=2;i<pts.length-1;i+=3)x.fillText(icon,pts[i][0],pts[i][1]+10)}
+ if(Math.hypot(hero.x-g.x,hero.y-(g.y+520))<760)sign(icon+' '+name+' · منطقه '+g.r,g.x+bend*.55,g.y+560,.82)}
 function drawGatePlaza(){ // culled: only gates near hero are drawn (FPS)
- x.save();x.strokeStyle='rgba(106,88,150,.9)';x.lineCap='round';
- for(const g of GATE_PLAZA){if(Math.hypot(hero.x-g.x,hero.y-g.y)>1500)continue;
-  x.lineWidth=150;x.beginPath();x.moveTo(g.x,g.y+40);x.lineTo(g.x,120);x.stroke();
-  x.strokeStyle='rgba(255,215,106,.5)';x.lineWidth=6;x.setLineDash([36,30]);
-  x.beginPath();x.moveTo(g.x,g.y+40);x.lineTo(g.x,120);x.stroke();x.setLineDash([]);
-  x.strokeStyle='rgba(106,88,150,.9)'}
- x.restore();
+ x.save();for(const g of GATE_PLAZA){if(Math.hypot(hero.x-g.x,hero.y-g.y)>1650)continue;drawGateRoad(g)}x.restore();
  for(const g of GATE_PLAZA)if(Math.hypot(hero.x-g.x,hero.y-g.y)<1150)
   drawRegionGate(g.r,g.x,g.y,'سطح '+((g.r-1)*10+1)+' تا '+(g.r*10));
  if(Math.hypot(hero.x-1024,hero.y+720)<1600)sign('🌌 میدان دروازه‌های مناطق · هر منطقه ورودی ویژه خودش را دارد',1024,-1180,1.05)}
@@ -299,12 +307,11 @@ function save(){clampSave();S._sig=saveSig();try{const prev=localStorage.getItem
 const plateCache=new Map(),plateMiss=new Map();
 function plateCanvas(img,maxW=704){if(!img||!img.complete||!img.naturalWidth||img._ready===false)return null; // first-load dark root: wait for real decode, never rasterise blank plate
  const k=img.src+'@'+maxW;let c=plateCache.get(k);if(c)return c;
- if(performance.now()-(plateMiss.get(k)||0)<700)return null; // half-res pixel raster, 4x less raster (FPS root), negative cache: blank check at most ~1.4/s, not every frame (FPS root)
+ if(performance.now()-(plateMiss.get(k)||0)<700)return null; // half-res pixel raster, 4x less raster (FPS root)
  if(!c){c=document.createElement('canvas');const sc=Math.min(1,maxW/img.naturalWidth);
   c.width=Math.max(2,Math.round(img.naturalWidth*sc));c.height=Math.max(2,Math.round(img.naturalHeight*sc));
   const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,0,0,c.width,c.height);
-  try{let solid=0;for(const[fx,fy]of[[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){if(g.getImageData(Math.min(c.width-1,c.width*fx|0),Math.min(c.height-1,c.height*fy|0),1,1).data[3]>0)solid++}
-   if(!solid){plateMiss.set(k,performance.now());return null}}catch(_){} // blank raster never cached: v38-plate-decode-gate fallback ground draws until the real plate decodes
+  // FPS-stable: no getImageData GPU readback stall; decode gate (_ready) proves the plate before raster
   plateCache.set(k,c)}return c}
 function plateMap(img,w){const c=plateCanvas(img);if(!c)return null;
  const sc=Math.max(w.pw/c.width,w.ph/c.height); // cover-fit: uniform scale, aspect preserved, no stretch
@@ -1654,14 +1661,14 @@ function drawOuterRaw(w,b,g){
 const outerCache={};
 function drawOuter(w,b){ // outer roads/pattern/plazas pre-rendered ONCE per scene; per frame only a crop blit (FPS)
  let c=outerCache[scene];
- if(!c){const sc=.16;c=document.createElement('canvas'); // FPS10-11 outer cache lighter, core plate stays sharp pixel
+ if(!c){const sc=.12; // FPS-stable outer cache 44% fewer pixels, core plate sharpc=document.createElement('canvas'); // FPS10-11 outer cache lighter, core plate stays sharp pixel
   c.width=Math.ceil(w.w*sc);c.height=Math.ceil(w.h*sc);
   const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   g.setTransform(sc,0,0,sc,w.ox*sc,w.oy*sc);
   drawOuterRaw(w,{x0:-w.ox,y0:-w.oy,x1:w.pw+w.ox,y1:w.ph+w.oy},g);
   outerCache[scene]=c}
  const vx=Math.max(-w.ox,b.x0),vy=Math.max(-w.oy,b.y0),vx1=Math.min(w.pw+w.ox,b.x1),vy1=Math.min(w.ph+w.oy,b.y1);
- if(vx1<=vx||vy1<=vy)return;const sc=.16;
+ if(vx1<=vx||vy1<=vy)return;const sc=.12;
  x.drawImage(c,(vx+w.ox)*sc,(vy+w.oy)*sc,(vx1-vx)*sc,(vy1-vy)*sc,vx,vy,vx1-vx,vy1-vy)}
 
 // Hand-designed Ash City ground: every cobble framed separately, wide stone
@@ -2599,12 +2606,13 @@ function stepSim(dt){
   cam.y=Math.max(Math.min(vh/2,w.ph/2),Math.min(Math.max(w.ph-vh/2,w.ph/2),cam.y))}
  if(vw>=w.w)cam.x=w.pw/2;if(vh>=w.h)cam.y=w.ph/2;
 }
+function fpsDetailStep(fps,cur){const want=fps<22?.01:fps<30?.03:fps<40?.08:fps<50?.16:fps<56?.3:.45;return want<cur?Math.max(want,cur-.08):Math.min(want,cur+.015)} // FPS-stable hysteresis: shed fast, restore slow, no detail oscillation
 function loop(t){requestAnimationFrame(loop);
 try{loopBody(t)}catch(e){recoverFromError(e)}} // draw loop catches: never purple-freeze
 function loopBody(t){
  if(!W||!H||!DPR)rs();
  if(!last)last=t;const frame=Math.min(.1,(t-last)/1000);last=t;tNow=t/1000;frameNo++;
- if(frame>0)fpsEma=damp(fpsEma,1/frame,2.5,frame);
+ if(frame>0&&frame<.25)fpsEma=damp(fpsEma,Math.min(120,1/frame),2.5,frame); // FPS-stable: tab-switch/long-task spike never poisons adaptive quality
  const uiOpen=panelEl.style.display==='block'||battleEl.style.display==='block';
  if(uiOpen){ // panel open: world paused, canvas not re-rendered behind panel (panel FPS)
   if(t-fpsTick>350){fpsTick=t;fpsEl.textContent=Math.round(fpsEma)+' FPS'}
@@ -2616,7 +2624,7 @@ function loopBody(t){
  if(t-fpsTick>160){fpsTick=t;fpsEl.textContent=Math.round(fpsEma)+' FPS';
   // Adaptive quality budget — FPS10 root fix + FPS24 raise: movement FPS: shed DPR/detail early, hard; upscale only after sustained smooth
   // frames (canvas realloc is itself a hitch, so never thrash DPR).
-  const want=fpsEma<22?[1,.01]:fpsEma<30?[1,.03]:fpsEma<40?[1,.08]:fpsEma<50?[1,.16]:fpsEma<56?[1,.3]:[1,.45]; // FPS10: shed detail/particles hard and early, never blur // FPS12-15: sharp DPR1 floor, always, shed detail/particles only, never blur
+  const want=[1,fpsDetailStep(fpsEma,detail)]; // FPS-stable hysteresis detail, sharp DPR floor, never blur
   detail=want[1];
   if(want[0]<qDpr-.02){qDpr=want[0];rs();loopBody._up=0}
   else if(want[0]>qDpr+.04){if(++loopBody._up>=14){qDpr=Math.min(want[0],qDpr+.08);rs();loopBody._up=0}}
@@ -2879,7 +2887,7 @@ function draw(){
      const lab=d.forest?'شمال':d.settlement?'جنوب':d.rootwood?'غرب':d.ironhollow?'شرق':'';
      if(lab){g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.9)';g.lineWidth=3;g.strokeText(lab,gx,gy-8);g.fillText(lab,gx,gy-8)}}}
    if(scene==='city'){for(const gt of GATE_PLAZA){const gx=(gt.x+w.ox)/w.w*mw,gy=(gt.y+w.oy)/w.h*mh;
-     g.fillStyle=REGION_GATE[gt.r][1];g.beginPath();g.arc(gx,gy,4.5,0,7);g.fill();
+     g.strokeStyle=REGION_GATE[gt.r][1];g.globalAlpha=.75;g.lineWidth=2;g.beginPath();g.moveTo(gx,gy);g.quadraticCurveTo(gx+GATE_ROADS[gt.r][3]/w.w*mw,gy+28,gx,(120+w.oy)/w.h*mh);g.stroke();g.globalAlpha=1;g.fillStyle=REGION_GATE[gt.r][1];g.beginPath();g.arc(gx,gy,4.5,0,7);g.fill();
      g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke();
      g.fillStyle='#fff';g.font='900 9px Vazirmatn,Tahoma';g.textAlign='center';g.fillText(gt.r,gx,gy+3)}
     g.fillStyle='#ffe9a8';g.font='900 11px Vazirmatn,Tahoma';g.textAlign='center';
@@ -2968,6 +2976,7 @@ function draw(){
   const best=pickInteract(cands);if(best&&(!near||near.t==='✋ تعامل'||best.dist+25<td))near=best;
   if(near&&near.d){near.x=near.d.x;near.y=near.d.y}if(near&&(near.n||near.sn)){near.x=(near.n||near.sn).x;near.y=(near.n||near.sn).y}}
  const at=near?near.t:'✋ تعامل';if(at!==actText){actText=at;actEl.innerHTML=at+(near&&near.t!=='✋ تعامل'?' <small>[E]</small>':'');actEl.classList.toggle('on',!!(near&&near.t!=='✋ تعامل'))} // Band16 interaction notification distinct + key hint
+ if(frameNo%30===0){try{patrolCheck(scene,hero.x,hero.y)}catch(_){}} // patrol district check 2Hz, FPS-stable
  if(frameNo%6===0)renderHud(); // HUD DOM check at ~10Hz, actions still call renderHud directly (FPS17-21)
 }
 requestAnimationFrame(loop);
@@ -2977,8 +2986,8 @@ requestAnimationFrame(loop);
  const off=()=>{if(done)return;done=true;boot.classList.add('off');setTimeout(()=>boot.remove(),600)};
  const dec=i=>i&&i.decode?i.decode().catch(()=>{}):Promise.resolve();
  const fontP=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('800 16px Vazirmatn'),document.fonts.load('900 15px Vazirmatn')]).then(()=>{try{signCache.clear();_textW.clear()}catch(_){}}).catch(()=>{}):Promise.resolve();
- const slow=setTimeout(()=>{const sm=boot.querySelector('small');if(sm&&!done)sm.textContent='در حال بارگذاری شهر خاکستر… اینترنت کند است، کمی صبر کن یا لمس کن'},1800);Promise.race([Promise.all([dec(IMG.city),dec(IMG.hero),fontP]),new Promise(r=>setTimeout(r,7000))]).then(()=>{clearTimeout(slow);off()});
- boot.addEventListener('pointerdown',off);setTimeout(off,9000)})(); // clean entry: enter immediately, plate streams in// Ash City complete first, then Grainfield/Rootwood/Ironhollow: prewarm the
+ Promise.race([Promise.all([dec(IMG.city),dec(IMG.hero),fontP]),new Promise(r=>setTimeout(r,1200))]).then(off); // FPS-stable: dark veil max 1.2s, plate streams over bright fallback
+ boot.addEventListener('pointerdown',off);setTimeout(off,2500)})(); // clean entry: enter immediately, plate streams in// Ash City complete first, then Grainfield/Rootwood/Ironhollow: prewarm the
 // big outer-city cache in idle time so leaving the core never hitches, and
 // stagger lazy settlement plates in afterwards (order: city, Grainfield,
 // Rootwood, Ironhollow, forest, interiors, regions).
@@ -3683,7 +3692,7 @@ function doDelivery(){S.delivery??={day:'',done:0};const today=new Date().toDate
 function menu(cat){
  if(cat)menuCat=cat;
  const t=[['🎒','کیف و موجودی','bag()'],['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],['💎','گوهر و سوکت','gemPanel()'],['🔮','رون‌های فانتزی تاریک','runePanel()'],
- ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🏯','برج تغییر شغل و ارتقا','jobPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🏅','اطلس مناطق و تسلط','atlasPanel()'],['🧺','سفارش‌های آبادی‌ها','errandPanel()'],['🧭','دنیای ۲٫۵ بعدی','hybridPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🐪','کاروان تجاری','caravanPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['🎫','گذرنامه فصل','passPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات فانتزی تاریک','emotePanel()'],['🎣','ماهیگیری فانتزی تاریک','fishPanel()'],['🍰','کافه و آشپزی فانتزی تاریک','cookPanel()'],['🌷','باغ فانتزی تاریک','gardenPanel()'],['👗','مد فانتزی تاریک','fashionPanel()'],['📸','آلبوم فانتزی تاریک','albumPanel()'],['🔮','فال فانتزی تاریک','fortunePanel()'],['💝','دوستی فانتزی تاریک','bondPanel()'],['🏠','خانه فانتزی تاریک','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب فانتزی تاریک','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['⭐','شکار نخبه','elitePanel()'],['📚','کتابخانه فانتزی تاریک','quizPanel()'],['🏟','فصل تالار','seasonPanel()'],['🎉','جشن آبادی‌ها','festPanel()'],['🎵','کنسرت فانتزی تاریک','concertPanel()'],['🎪','آموزش همراه','trickPanel()'],['🌋','باس جهانی','wbossPanel()'],['🏮','فانوس آسمانی','lanternPanel()'],['🧺','پیک‌نیک فانتزی تاریک','picnicPanel()'],['🚩','پرچم انجمن','bannerPanel()'],['🎯','آکادمی تمرین','academyPanel()'],['📅','ورود روزانه','loginPanel()'],['⚗','تبدیل کیمیاگری','transmutePanel()'],['🗡','تیزکردن سلاح','sharpenPanel()'],['🏅','فروشگاه افتخار','honorPanel()'],['📌','تابلوی سفارش','bountyPanel()'],['🏷','لقب‌های قهرمان','titlePanel()'],['🏛','موزه یادگارها','museumPanel()'],['👘','ست تجهیزات','setPanel()'],['🐉','چالش هفتگی باس','bossWeekPanel()'],['🎴','کارت‌های فانتزی تاریک','gachaPanel()'],['🐾','میدان همراه','petArenaPanel()'],['🏰','جنگ انجمن فانتزی تاریک','guildWarPanel()'],['🌙','سیاه‌چال رویا','dreamPanel()'],['🏆','مسابقه عکس فانتزی تاریک','photoContestPanel()'],['🧳','تور جهان فانتزی تاریک','tourPanel()'],['♨','چشمه آب گرم','onsenPanel()'],['🍵','مراسم چای','teaPanel()'],['⛩','نذر زیارتگاه','offeringPanel()'],['🥐','نانوایی طلا','bakeryPanel()'],['🔨','شاگردی برام','apprenticePanel()'],['🔭','تماشای ستاره','stargazePanel()'],['🌿','درمانگاه گیاهی','herbPanel()'],['🐴','تیمار اسب','groomPanel()'],['🔔','حراج بازار','auctionPanel()'],['🎨','رنگرزی فانتزی تاریک','dyePanel()'],['🕯','دعای معبد','prayerPanel()'],['📦','تحویل بسته','deliveryPanel()'],['⚙','تنظیمات','settingsPanel()'],['🛡','مدیریت','adminPanel()']];
+ ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🏯','برج تغییر شغل و ارتقا','jobPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🏅','اطلس مناطق و تسلط','atlasPanel()'],['🧺','سفارش‌های آبادی‌ها','errandPanel()'],['🛡','گشت شهر خاکستر','patrolPanel()'],['🧭','دنیای ۲٫۵ بعدی','hybridPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🐪','کاروان تجاری','caravanPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['🎫','گذرنامه فصل','passPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات فانتزی تاریک','emotePanel()'],['🎣','ماهیگیری فانتزی تاریک','fishPanel()'],['🍰','کافه و آشپزی فانتزی تاریک','cookPanel()'],['🌷','باغ فانتزی تاریک','gardenPanel()'],['👗','مد فانتزی تاریک','fashionPanel()'],['📸','آلبوم فانتزی تاریک','albumPanel()'],['🔮','فال فانتزی تاریک','fortunePanel()'],['💝','دوستی فانتزی تاریک','bondPanel()'],['🏠','خانه فانتزی تاریک','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب فانتزی تاریک','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['⭐','شکار نخبه','elitePanel()'],['📚','کتابخانه فانتزی تاریک','quizPanel()'],['🏟','فصل تالار','seasonPanel()'],['🎉','جشن آبادی‌ها','festPanel()'],['🎵','کنسرت فانتزی تاریک','concertPanel()'],['🎪','آموزش همراه','trickPanel()'],['🌋','باس جهانی','wbossPanel()'],['🏮','فانوس آسمانی','lanternPanel()'],['🧺','پیک‌نیک فانتزی تاریک','picnicPanel()'],['🚩','پرچم انجمن','bannerPanel()'],['🎯','آکادمی تمرین','academyPanel()'],['📅','ورود روزانه','loginPanel()'],['⚗','تبدیل کیمیاگری','transmutePanel()'],['🗡','تیزکردن سلاح','sharpenPanel()'],['🏅','فروشگاه افتخار','honorPanel()'],['📌','تابلوی سفارش','bountyPanel()'],['🏷','لقب‌های قهرمان','titlePanel()'],['🏛','موزه یادگارها','museumPanel()'],['👘','ست تجهیزات','setPanel()'],['🐉','چالش هفتگی باس','bossWeekPanel()'],['🎴','کارت‌های فانتزی تاریک','gachaPanel()'],['🐾','میدان همراه','petArenaPanel()'],['🏰','جنگ انجمن فانتزی تاریک','guildWarPanel()'],['🌙','سیاه‌چال رویا','dreamPanel()'],['🏆','مسابقه عکس فانتزی تاریک','photoContestPanel()'],['🧳','تور جهان فانتزی تاریک','tourPanel()'],['♨','چشمه آب گرم','onsenPanel()'],['🍵','مراسم چای','teaPanel()'],['⛩','نذر زیارتگاه','offeringPanel()'],['🥐','نانوایی طلا','bakeryPanel()'],['🔨','شاگردی برام','apprenticePanel()'],['🔭','تماشای ستاره','stargazePanel()'],['🌿','درمانگاه گیاهی','herbPanel()'],['🐴','تیمار اسب','groomPanel()'],['🔔','حراج بازار','auctionPanel()'],['🎨','رنگرزی فانتزی تاریک','dyePanel()'],['🕯','دعای معبد','prayerPanel()'],['📦','تحویل بسته','deliveryPanel()'],['⚙','تنظیمات','settingsPanel()'],['🛡','مدیریت','adminPanel()']];
  const cats=Object.keys(MENU_CATS);
  const shown=t.filter(m=>MENU_CATS[menuCat].some(f=>m[2].startsWith(f)));
  const q=(menu._q||'').trim();const shownF=q?t.filter(m=>m[1].includes(q)):shown; // Band16 main menu search
@@ -3839,6 +3848,18 @@ function errandPanel(){const e=errandState(),n=Object.keys(e.visits).length;
  ERRAND_PLACES.map(v=>(e.visits[v[0]]?'✅':'○')+' '+v[1]+' · '+v[2]).join('<br>')+'<br>پیشرفت: <b>'+fa(n)+' از ۳</b><br>'+
  (!e.accepted?'<button onclick="errandAccept()">پذیرفتن سفارش امروز</button>':e.claimed?'<b>✅ جایزه امروز گرفته شد؛ فردا سفارش تازه می‌آید</b>':n>=3?'<button onclick="errandClaim()">گرفتن جایزه · ۲۴۰ سکه</button>':'<small>سفارش فعال است؛ آبادی‌های مانده را با پا برو.</small>')+'</div>';
  show(h+closeBtn(),'سفارش‌های آبادی‌ها','🧺','گرین‌فیلد · روت‌وود · آیرون‌هالو')}
+
+// Ash City daily patrol content: walk the 5 districts, clean map untouched
+const PATROL_POINTS=[['central','⛲ مرکزی · فواره کریستال',704,980],['commercial','🏪 تجاری · بازار رن',900,1210],['services','⚗ خدمات · کیمیاگری لیورا',420,470],['social','⚜ اجتماعی · انجمن تورن',704,360],['quiet','🌙 مسکونی و آرام · اصطبل میرا',170,1340]];
+function patrolState(){const d=rcDay();S.patrol??={day:d,accepted:0,visits:{},claimed:0};if(S.patrol.day!==d)S.patrol={day:d,accepted:0,visits:{},claimed:0};return S.patrol}
+function patrolCheck(sc,x,y){const e=patrolState();if(sc!=='city'||!e.accepted||e.claimed)return 0;let n=0;for(const pt of PATROL_POINTS){if(!e.visits[pt[0]]&&Math.hypot(x-pt[2],y-pt[3])<190){e.visits[pt[0]]=1;n++;save();toast('🛡 گشت شهر: '+pt[1]+' ('+fa(Object.keys(e.visits).length)+' از ۵)')}}return n}
+function patrolAccept(){const e=patrolState();if(e.accepted)return;e.accepted=1;patrolCheck(scene,hero.x,hero.y);save();sfx('quest');toast('🛡 گشت روزانه پذیرفته شد: هر ۵ بخش شهر خاکستر را با پا بگرد');patrolPanel()}
+function patrolClaim(){const e=patrolState();if(!e.accepted||e.claimed||Object.keys(e.visits).length<5)return;e.claimed=1;S.coin+=180;S.xp+=70;S.pot+=1;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}save();sfx('win');toast('🛡 جایزه گشت شهر: +۱۸۰ سکه +۱ معجون');patrolPanel()}
+function patrolPanel(){const e=patrolState(),n=Object.keys(e.visits).length;
+ let h='<div class="card"><b>🛡 گشت روزانه شهر خاکستر</b><br><small>هر روز از آردن مأموریت بگیر و هر پنج بخش شهر را با پا بگرد؛ نقشه تمیز می‌ماند، بدون لایه اضافی.</small><br>'+
+ PATROL_POINTS.map(v=>(e.visits[v[0]]?'✅':'○')+' '+v[1]).join('<br>')+'<br>پیشرفت: <b>'+fa(n)+' از ۵</b><br>'+
+ (!e.accepted?'<button onclick="patrolAccept()">پذیرفتن گشت امروز</button>':e.claimed?'<b>✅ جایزه امروز گرفته شد؛ فردا گشت تازه می‌آید</b>':n>=5?'<button onclick="patrolClaim()">گرفتن جایزه · ۱۸۰ سکه</button>':'<small>گشت فعال است؛ بخش‌های مانده را با پا برو.</small>')+'</div>';
+ show(h+closeBtn(),'گشت شهر خاکستر','🛡','پنج بخش شهر، هر روز')}
 function atlasPanel(){S.zm??={};S.atlas??={};const total=Object.values(S.zm).filter(z=>z&&z.done).length;
  let body=rcCard()+'<div class="card"><b>🏅 اطلس مناطق اترانوم</b><br>تسلط محدوده‌ها: <b>'+fa(total)+' از ۶۰</b> · هر محدوده: ۳ پیروزی + ۱ جمع‌آوری<br><small>هر ۶ محدوده یک منطقه را کامل کن تا جایزه بزرگ همان منطقه را بگیری. نام مناطق ۲ تا ۱۰ پیشنهادی‌اند تا ارون قفلشان کند.</small></div>';
  for(let r=1;r<=10;r++){const m=regionMastered(r),open=S.lv>=(r-1)*10+1,loot=r===1?'پوست خاکستر':REGIONS[r].loot;
