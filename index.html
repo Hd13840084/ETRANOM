@@ -158,7 +158,7 @@ im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp'
 ['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;IMG.hero.src='assets/redesign/sprites/'+S.cls+'_'+S.spec+'.webp';if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
 // save integrity (security): clamp tampered/corrupt values, checksum on every save
 function clampSave(){S.lv=Math.min(100,Math.max(1,S.lv|0||1));S.coin=Math.min(9999999,Math.max(0,S.coin|0));S.pot=Math.min(999,Math.max(0,S.pot|0));S.atk=Math.min(9999,Math.max(0,S.atk|0));S.def=Math.min(9999,Math.max(0,S.def|0));S.hp=Math.max(1,Math.min(100+(S.lv-1)*24,S.hp|0||100));S.mp=Math.max(0,Math.min(50+(S.lv-1)*10,S.mp|0));for(const k in S.mat)S.mat[k]=Math.min(9999,Math.max(0,S.mat[k]|0))}
 function saveSig(){let h=5381;const t=[S.lv,S.coin,S.pot,S.atk,S.def,S.kills,S.qdone].join(':');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h}
@@ -206,7 +206,7 @@ const BUILDINGS={
  'اصطبل میرا':{npc:4,who:'میرا',desc:'اسب‌ها شیهه می‌کشند.',svc:[['اسب خاکستر (سرعت بیشتر)',150],['تیمار و خوراک اسب',10]]},
  'نگهبانی آردن':{npc:9,who:'آردن',desc:'نقشه شهر و گزارش گشت روی میز است.',svc:[['جایزه گشت شهر',0],['معجون جان',30]]},
  'بازار رن':{npc:8,who:'رن',desc:'همه‌چیز پیدا می‌شود، با قیمت منصفانه.',svc:[['فروش همه مواد ساخت',0],['معجون جان',28],['معجون مانا',22]]},
- 'تالار نبرد':{npc:9,who:'داور تالار',desc:'صدای تمرین جنگجوها می‌آید.',svc:[['نبرد تمرینی تالار',0],['برج باستانی (موج دشمن)',0],['سیاه‌چال خاکستر (موج دشمن)',0],['درمان کامل',12]]}};
+ 'تالار نبرد':{npc:9,who:'داور تالار',desc:'صدای تمرین جنگجوها می‌آید.',svc:[['نبرد PvP رتبه‌ای تالار',0],['نبرد تمرینی تالار',0],['برج باستانی (موج دشمن)',0],['سیاه‌چال خاکستر (موج دشمن)',0],['درمان کامل',12]]}};
 const TALK={'تورن':'گرگ‌های جنگل سوخته زیاد شده‌اند؛ از تابلوی انجمن مأموریت بگیر.','لیورا':'پوست خاکستر بیاور تا معجون قوی‌تر بسازم.','برام':'سلاحت را ارتقا بده، در جنگل لازم می‌شود.','سنا':'برکت آتش در نبرد به کارت می‌آید.','میرا':'اسب خاکستر سرعتت را در شهر و جنگل بیشتر می‌کند.','الا':'بعد از نبرد، استراحت جان و مانا را پر می‌کند.','نارا':'اگر شکست خوردی، اینجا بیدار می‌شوی.','آمون':'افسون من حمله‌ات را برای همیشه بیشتر می‌کند.','رن':'مواد ساخت را اینجا به سکه تبدیل کن.','آردن':'دروازه شمالی به جنگل سوخته می‌رسد؛ جنوب شهر آبادی‌هاست.',
 'امید آسیابان':'آسیاب گرین‌فیلد گندم همه آبادی‌های جنوب را آسیاب می‌کند.','طلا نانوا':'نان تازه از تنور درآمده!','پیرمرد آبادی':'سه آبادی دور شهر است: گرین‌فیلد جنوب، روت‌وود غرب، آیرون‌هالو شرق.',
 'سورین شکارچی':'روت‌وود آبادی شکارچیان است؛ رد گرگ‌ها تا لبه جنگل ما آمده.','داران چوب‌بر':'بلوط‌های سیاه روت‌وود چوب کمان و درِ خانه می‌شوند.','نیما نجار':'خانه‌های روت‌وود را ما ساخته‌ایم؛ هر در کار یک نجار است.',
@@ -1216,7 +1216,7 @@ function buy(c,n,keeper){const back=()=>keeper?npcPanel(keeper):services();
  if(n.includes('جایزه گشت')){S.coin+=25;save();toast('آردن ۲۵ سکه جایزه گشت داد 🛡');return back()}
  if(n.includes('برج باستانی')){hide();curRegion=Math.min(10,Math.max(1,Math.ceil(S.lv/10)));return battle('tower',S.tower)} if(n.includes('سیاه‌چال')){hide();curRegion=Math.min(10,Math.max(1,Math.ceil(S.lv/10)));return battle('dungeon',1)}
  if(n.includes('جایزه روزانه')){const d=new Date().toDateString();if(S.daily===d)return toast('جایزه امروز را گرفتی؛ فردا برگرد 🎁');S.daily=d;S.coin+=60;S.pot++;save();toast('🎁 جایزه روزانه: ۶۰ سکه و ۱ معجون');return back()}
- if(n.includes('نبرد تمرینی')){hide();return battle()}
+ if(n.includes('PvP')){hide();return battle('pvp')} if(n.includes('نبرد تمرینی')){hide();return battle()}
  if(n.includes('ساخت شمشیر مذاب')){if((S.mat['سنگ مذاب']||0)<2)return toast('۲ سنگ مذاب لازم است؛ داری '+(S.mat['سنگ مذاب']||0));S.mat['سنگ مذاب']-=2;S.atk+=7;save();toast('⚔ شمشیر مذاب ساخته شد؛ +۷ حمله');return back()}
  if(n.includes('ساخت زره پوست')){if((S.mat['پوست خاکستر']||0)<3)return toast('۳ پوست خاکستر لازم است؛ داری '+(S.mat['پوست خاکستر']||0));S.mat['پوست خاکستر']-=3;S.def+=4;save();toast('🛡 زره پوست ساخته شد؛ +۴ دفاع');return back()}
  const REC={'ساخت تیغه کهربا':['خار کهربایی',3,'atk',10,'⚔ تیغه کهربا ساخته شد؛ +۱۰ حمله'],'ساخت زره کریستال یخ':['کریستال یخ',3,'def',8,'🛡 زره کریستال یخ ساخته شد؛ +۸ دفاع'],'ساخت تیغه ابسیدین':['ابسیدین سیاه',2,'atk',18,'⚔ تیغه ابسیدین ساخته شد؛ +۱۸ حمله'],'ساخت زره خلأ':['کریستال خلأ',2,'def',16,'🛡 زره خلأ ساخته شد؛ +۱۶ دفاع'],'ساخت اکسیر کهربای شن':['کهربای شن',2,'atk',6,'🧪 اکسیر کهربای شن؛ +۶ حمله'],'ساخت پادزهر مرداب':['زهر مرداب',2,'def',5,'🧪 پادزهر مرداب؛ +۵ دفاع'],'ساخت اکسیر پر آسمان':['پر آسمان',2,'atk',9,'🧪 اکسیر پر آسمان؛ +۹ حمله'],'ساخت اکسیر سنگ طوفان':['سنگ طوفان',2,'atk',12,'🧪 اکسیر سنگ طوفان؛ +۱۲ حمله']};
@@ -1284,14 +1284,14 @@ function eventPanel(){const e=todayEvent(),key=new Date().toDateString(),w=weekS
 function claimEvent(){const key=new Date().toDateString();if(S.evDone[key])return;S.evDone[key]=1;const c=60+S.lv*10;S.coin+=c;S.pot++;save();sfx('coin');toast('🎁 جایزه رویداد: +'+c+' سکه و معجون');eventPanel()}
 function menu(){
  const t=[['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],
- ['⚜','انجمن','guildPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['⚙','تنظیمات','setPanel()']];
+ ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['⚙','تنظیمات','setPanel()']];
  show('<div class="tiles">'+t.map(m=>'<button class="tile" onclick="'+m[2]+'"><span>'+m[0]+'</span>'+m[1]+'</button>').join('')+'</div>'+
  '<div class="row" style="margin-top:13px"><span>🌐 نسخه کامل آنلاین</span><button onclick="location.href=\'classic.html\'">ورود</button></div>'+closeBtn(),
  'منوی ETRANOM','☰','سرزمین‌های بی‌کران')}
 function charPanel(){
  const eq=['🪖','⚔','🛡','🧥','💍','👢'].map(e=>'<div class="eq">'+e+'</div>').join('');
- show('<div class="dlg"><img src="assets/redesign/sprites/warrior_2.webp"><div style="flex:1">'+
- '<b style="color:#ffd76a;font-size:19px">Eron · جنگجو</b><br>سطح '+fa(S.lv)+' از ۱۰۰'+
+ show('<div class="dlg"><img src="assets/redesign/sprites/'+S.cls+'_'+S.spec+'.webp"><div style="flex:1">'+
+ '<b style="color:#ffd76a;font-size:19px">Eron · '+clsName()+' · '+specName()+'</b><br>سطح '+fa(S.lv)+' از ۱۰۰ · رتبه PvP '+fa(S.pvp.r)+'<br>گروه: '+(S.party.length?S.party.join('، '):'تنها')+' · '+S.guild+
  '<div>❤ جان <b>'+fa(S.hp)+' / '+fa(maxHp())+'</b></div><div class="mbar mhp" style="width:100%"><i style="width:'+(S.hp/maxHp()*100)+'%"></i></div>'+
  '<div>🔷 مانا <b>'+fa(S.mp)+' / '+fa(maxMp())+'</b></div><div class="mbar mmp" style="width:100%"><i style="width:'+(S.mp/maxMp()*100)+'%"></i></div>'+
  '<div>✦ تجربه <b>'+fa(S.xp)+' / '+fa(S.lv*100)+'</b></div><div class="mbar mxp" style="width:100%"><i style="width:'+Math.min(100,S.xp/(S.lv*100)*100)+'%"></i></div>'+
@@ -1312,27 +1312,36 @@ function questPanel(){
  body+=
  '<div class="row"><span>🏆 مجموع مأموریت‌های کامل‌شده</span><b>'+fa(S.qdone)+'</b></div>';
  show(body+closeBtn(),'دفتر مأموریت‌ها','📜','هر مأموریت کنار NPC خودش')}
-function skillPanel(){
- const sk=[['⚔','حمله عادی','آسیب پایه شمشیر خاکستر','بدون هزینه','★★★'],
- ['🔥','ضربه آتشین','آتش معبد روی دشمن می‌بارد','۱۴ مانا','★★★★'],
- ['🌀','چرخش شمشیر','چرخش حماسی و برش عمیق','۱۰ استقامت','★★★★'],
- ['✨','نور درمان','نور مقدس جان برمی‌گرداند','۱۸ مانا','★★★'],
- ['🛡','دفاع / جاخالی','نصف آسیب و شانس جاخالی کامل','استقامت برمی‌گردد','★★★']];
- show(sk.map(k=>'<div class="card"><b>'+k[0]+' '+k[1]+'</b> <span class="price">'+k[4]+'</span><br>'+k[2]+'<br><small style="color:#cbb8ff">هزینه: '+k[3]+' · آماده نبرد</small></div>').join('')+closeBtn(),
- 'مهارت‌های جنگجو','✦','در نبرد تمام‌صفحه استفاده می‌شود')}
+const CLASSES=[['warrior','جنگجو','شمشیرزن زاهد|دژ آهنین|آشوب|منادی آخرالزمان'],['wizard','جادوگر','آرکین‌میج|عنصرگرا|وارلاک|نکرومنسر'],['gunner','تفنگدار','تیرانداز دوربرد|مهندس باروت|آتش‌بار|شکارچی متحرک'],['monk','راهب','مشت آهنین|راه سالک|رقص باد|نگهبان آرامش'],['ranger','رنجر','ردیاب جنگل|شاهین‌بان|نگهبان گذرگاه|شکارچی هیولا'],['assassin','آدمکش','سایه‌رو|زهرنشان|رقصنده تیغ|شکارچی شب'],['priest','کشیش','شفابخش|سرودخوان|اعتراف‌گیر|حافظ آستان'],['paladin','پالادین','سوگند سپیده|سپر عهد|داور آتش|پاسدار سپیده‌دم'],['shaman','شمن','پژواک‌خوان|پاسدار توتم|آذرشمن|شمن ژرفا'],['summoner','احضارگر','پیمان‌نویس|جانورپیوند|شکاف‌گشا|فرمانروای ارواح']];
+const clsOf=()=>CLASSES.find(c=>c[0]===S.cls)||CLASSES[0],clsName=()=>clsOf()[1],specName=()=>clsOf()[2].split('|')[S.spec-1];
+function classPanel(){show('<div class="card">کلاس و تخصص فعلی: <b>'+clsName()+' · '+specName()+'</b><br><small>هر ۱۰ کلاس و هر ۴ تخصص با ظاهر واقعی خودش قابل بازی است؛ تغییر، اسپرایت قهرمان در جهان و نبرد را عوض می‌کند.</small></div>'+
+ CLASSES.map(c=>'<div class="card"><b>'+c[1]+'</b><div class="tiles">'+c[2].split('|').map((n,i)=>'<button class="tile" onclick="pickSpec(\''+c[0]+'\','+(i+1)+')"><img src="assets/redesign/sprites/'+c[0]+'_'+(i+1)+'.webp" style="width:54px;height:72px;object-fit:contain">'+n+(S.cls===c[0]&&S.spec===i+1?' ✅':'')+'</button>').join('')+'</div></div>').join('')+closeBtn(),'کلاس‌ها و تخصص‌ها','🧬','۱۰ کلاس · ۴۰ تخصص')}
+function pickSpec(c,i){S.cls=c;S.spec=i;IMG.hero.src='assets/redesign/sprites/'+c+'_'+i+'.webp';save();sfx('win');toast('🧬 '+clsName()+' · '+specName()+' شدی');classPanel()}
+const TAL=[['power','💪 قدرت','+۴٪ آسیب هر رتبه'],['guard','🛡 نگهبانی','-۱ آسیب دریافتی هر رتبه'],['vital','❤ حیات','+۱۲ جان بیشینه هر رتبه'],['focus','🔷 تمرکز','+۶ مانا و +۲٪ ضربه بحرانی هر رتبه']];
+const talSpent=()=>Object.values(S.tal).reduce((a,b)=>a+b,0),talPts=()=>Math.max(0,2+Math.floor((S.lv-1)/2)-talSpent());
+function skillPanel(){const sk=[['fire','🔥','ضربه آتشین','۱۴ مانا'],['slash','🌀','چرخش شمشیر','۱۰ استقامت'],['heal','✨','نور درمان','۱۸ مانا']];
+ show('<div class="card"><b>'+clsName()+' · '+specName()+'</b><br>مهارت‌ها در نبرد تمام‌صفحه استفاده می‌شوند و رتبه‌شان آسیب/درمان واقعی را بیشتر می‌کند.</div>'+
+ sk.map(k=>{const r=S.sk[k[0]]||1,cost=40*r;return '<div class="card"><b>'+k[1]+' '+k[2]+'</b> · رتبه '+fa(r)+' از ۵<br><small>هزینه نبرد: '+k[3]+' · قدرت ×'+(1+(r-1)*.18).toFixed(2)+'</small>'+(r<5?'<br><button onclick="upSkill(\''+k[0]+'\')">ارتقا به رتبه '+(r+1)+' · '+fa(cost)+' سکه</button>':' · ✅ بیشینه')+'</div>'}).join('')+
+ '<div class="card"><b>🌿 استعدادها</b> · امتیاز آزاد: <b>'+fa(talPts())+'</b> <small>(با سطح بیشتر می‌شود)</small></div>'+
+ TAL.map(t=>'<div class="row"><span>'+t[1]+' · رتبه '+fa(S.tal[t[0]])+' از ۵<br><small>'+t[2]+'</small></span>'+(S.tal[t[0]]<5&&talPts()>0?'<button onclick="upTalent(\''+t[0]+'\')">+۱ استعداد</button>':'<b>'+(S.tal[t[0]]>=5?'بیشینه':'امتیاز نداری')+'</b>')+'</div>').join('')+
+ '<button class="pill widebtn" onclick="resetTalents()">بازنشانی استعدادها · ۳۰ سکه</button>'+closeBtn(),'مهارت‌ها و استعدادها','✦',clsName()+' · '+specName())}
+function upSkill(id){const r=S.sk[id]||1;if(r>=5)return;if(S.coin<40*r)return toast('سکه کافی نیست');S.coin-=40*r;S.sk[id]=r+1;save();sfx('win');toast('✦ مهارت رتبه '+(r+1)+' شد');skillPanel()}
+function upTalent(id){if(talPts()<=0||S.tal[id]>=5)return toast('امتیاز استعداد نداری');S.tal[id]++;S.hp=Math.min(maxHp(),S.hp+12);save();sfx('win');skillPanel()}
+function resetTalents(){if(S.coin<30)return toast('سکه کافی نیست');S.coin-=30;S.tal={power:0,guard:0,vital:0,focus:0};S.hp=Math.min(S.hp,maxHp());save();toast('🌿 استعدادها بازنشانی شد');skillPanel()}
+function arenaPanel(){show('<div class="card" style="text-align:center"><div style="font-size:42px">⚔</div><b>تالار نبرد PvP</b><br>رتبه: <b>'+fa(S.pvp.r)+'</b> · برد '+fa(S.pvp.w)+' · باخت '+fa(S.pvp.l)+'<br><small>حریف‌ها قهرمان‌های هم‌سطح با کلاس و تخصص واقعی‌اند؛ برد رتبه و سکه می‌دهد، باخت رتبه کم می‌کند و جریمه مرگ ندارد.</small></div><button class="pill widebtn" onclick="hide();battle(\'pvp\')">⚔ شروع نبرد PvP رتبه‌ای</button>'+closeBtn(),'PvP و تالار نبرد','⚔','رتبه‌بندی قهرمان‌ها')}
 function onlinePanel(){
  show('<div class="card"><b>🌐 جهان آنلاین ETRANOM</b><br>حضور بازیکنان، دوستان، گروه، انجمن، بازار بازیکنان، نبرد PvP و جدول رتبه در نسخه کامل آنلاین فعال است؛ ورود با حساب خودت.</div>'+
  [['👥','حضور و بازیکنان آنلاین'],['🤝','دوستان و گروه'],['⚜','انجمن و چت انجمن'],['🏪','بازار بازیکنان'],['⚔','نبرد PvP و رتبه‌بندی']]
  .map(v=>'<div class="row"><span>'+v[0]+' '+v[1]+'</span><button onclick="location.href=\'classic.html\'">ورود آنلاین</button></div>').join('')+
  '<div class="row"><span>🏆 پیشرفت تو</span><b>سطح '+fa(S.lv)+' · '+fa(S.kills)+' کشته · '+fa(S.qdone)+' مأموریت</b></div>'+closeBtn(),
  'آنلاین','🌐','چندنفره ETRANOM')}
-function guildPanel(){
- show('<div class="card" style="text-align:center"><div style="font-size:44px">⚜</div><b>انجمن تورن</b><br>خانه ماجراجویان شهر خاکستر<br>'+
- 'رتبه تو: <span class="price">'+(S.qdone>=3?'نقره‌ای':S.qdone>=1?'برنزی':'تازه‌وارد')+'</span> · مأموریت کامل: <b>'+fa(S.qdone)+'</b></div>'+
- ['تورن · استاد انجمن','برام · آهنگر','لیورا · کیمیاگر','سنا · نگهبان معبد آتش','آردن · فرمانده نگهبانی']
- .map(n=>'<div class="row"><span>👤 '+n+'</span><b>در شهر</b></div>').join('')+
- '<div class="row"><span>📜 مأموریت فعال</span><b>'+(S.quest?fa(S.quest.have)+' از '+fa(S.quest.need):'نداری')+'</b></div>'+closeBtn(),
- 'انجمن‌ها','⚜','اجتماع ماجراجویان')}
+function guildPanel(){const mates=['تورن','برام','لیورا','سنا','آردن','میرا'];
+ show('<div class="card" style="text-align:center"><div style="font-size:44px">⚜</div><b>'+S.guild+'</b><br>سطح انجمن '+fa(1+Math.floor(S.gxp/100))+' · تجربه انجمن '+fa(S.gxp)+'<br>رتبه تو: <span class="price">'+(S.qdone>=3?'نقره‌ای':S.qdone>=1?'برنزی':'تازه‌وارد')+'</span> · مأموریت کامل: <b>'+fa(S.qdone)+'</b><br><button onclick="donateGuild()">کمک به انجمن · ۲۵ سکه ← +۱۰ تجربه انجمن</button></div>'+
+ '<div class="card"><b>👥 گروه تو ('+fa(S.party.length)+' از ۳)</b><br><small>هر هم‌گروهی در نبرد +۵ آسیب و پایان نبرد درمان اضافه می‌دهد.</small></div>'+
+ mates.map(n=>'<div class="row"><span>👤 '+n+'</span>'+(S.party.includes(n)?'<button onclick="toggleParty(\''+n+'\')">✅ در گروه · خروج</button>':'<button onclick="toggleParty(\''+n+'\')">دعوت به گروه</button>')+'</div>').join('')+
+ '<div class="row"><span>📜 مأموریت فعال</span><b>'+(S.quest?fa(S.quest.have)+' از '+fa(S.quest.need):'نداری')+'</b></div>'+closeBtn(),'انجمن و گروه','⚜','اجتماع ماجراجویان')}
+function toggleParty(n){const i=S.party.indexOf(n);if(i>=0)S.party.splice(i,1);else if(S.party.length>=3)return toast('گروه پر است؛ حداکثر ۳ هم‌گروهی');else S.party.push(n);save();toast(i>=0?n+' از گروه رفت':'👥 '+n+' به گروه پیوست');guildPanel()}
+function donateGuild(){if(S.coin<25)return toast('سکه کافی نیست');S.coin-=25;S.gxp+=10;save();sfx('coin');toast('⚜ تجربه انجمن +۱۰');guildPanel()}
 function mapPanel(){
  let body='<div class="card"><b>🏙 شهر خاکستر</b> · امن<br><small>۱۱ ساختمان، فواره کریستال، انجمن و بازار</small></div>'+
   '<div class="card"><b>🌲 منطقه ۱ · جنگل سوخته</b> · سطح ۱ تا ۱۰<br><small>۶ محدوده: '+ZONES[1].join(' ← ')+'</small></div>'+
@@ -1370,21 +1379,21 @@ function setPanel(){
 
 // Full-screen turn battle like reference: hero card, VS, enemy cards, log, actions, loot report.
 let B=null;
-const maxHp=()=>100+(S.lv-1)*24,maxMp=()=>50+(S.lv-1)*10,maxSt=()=>60+(S.lv-1)*4;
+const maxHp=()=>100+(S.lv-1)*24+(S.tal?.vital||0)*12,maxMp=()=>50+(S.lv-1)*10+(S.tal?.focus||0)*6,maxSt=()=>60+(S.lv-1)*4;
 function bar(cls,v,m){return '<div class="bar '+cls+'"><i style="width:'+Math.max(0,Math.min(100,v/m*100))+'%"></i></div>'}
 function battle(mode,wave){const wm=mode?1+(wave-1)*.35:1;
- B={mode:mode||'',wave:wave||1,sel:0,turn:1,busy:false,def:false,log:[mode==='tower'?'🏯 برج باستانی · طبقه '+wave+' از ۲۰':mode==='dungeon'?'🕳 سیاه‌چال خاکستر · موج '+wave+' از ۶':'چند هیولا هم‌زمان به میدان آمده‌اند؛ هدف را انتخاب کن.'],
+ B={mode:mode||'',wave:wave||1,sel:0,turn:1,busy:false,def:false,log:[mode==='pvp'?'⚔ نبرد PvP رتبه‌ای · رتبه تو '+S.pvp.r+' · حریف قهرمان هم‌سطح است':mode==='tower'?'🏯 برج باستانی · طبقه '+wave+' از ۲۰':mode==='dungeon'?'🕳 سیاه‌چال خاکستر · موج '+wave+' از ۶':'چند هیولا هم‌زمان به میدان آمده‌اند؛ هدف را انتخاب کن.'],
   foes:[
    {n:(curArea()===5?'👑 باس ':'')+(scene==='region'?REGIONS[curRegion].foe:'گرگ خاکستر'),lv:areaLv(),hp:Math.round((75+areaLv()*9)*(1+(curRegion-1)*.3)*(curArea()===5?1.7:1+curArea()*.1)*wm),mhp:Math.round((75+areaLv()*9)*(1+(curRegion-1)*.3)*(curArea()===5?1.7:1+curArea()*.1)*wm),mp:0,mmp:1,atk:5+Math.floor(areaLv()/2)+(curRegion-1)*3+curArea(),bg:'8% 82%',loot:scene==='region'?REGIONS[curRegion].loot:'پوست خاکستر'},
    {n:'خارپشت سوخته',lv:areaLv(),hp:Math.round((90+areaLv()*10)*(1+(curRegion-1)*.28)*wm),mhp:Math.round((90+areaLv()*10)*(1+(curRegion-1)*.28)*wm),mp:35,mmp:51,atk:6+Math.floor(areaLv()/2)+(curRegion-1)*3,bg:'42% 72%',loot:'خار آتش‌زخم'},
    {n:'گولم خاکستر',lv:areaLv()+1,hp:Math.round((110+areaLv()*11)*(1+(curRegion-1)*.28)*wm),mhp:Math.round((110+areaLv()*11)*(1+(curRegion-1)*.28)*wm),mp:0,mmp:1,atk:7+Math.floor(areaLv()/2)+(curRegion-1)*3,bg:'68% 66%',loot:'سنگ مذاب'}]};
- document.getElementById('battle').style.display='block';renderBattle();
+ if(mode==='pvp'){const rivals=[['رقیب جنگجو · دژ آهنین','8% 82%'],['رقیب جادوگر · عنصرگرا','42% 72%'],['رقیب پالادین · داور آتش','68% 66%']];B.foes=rivals.map((r,i)=>({n:r[0],lv:S.lv+i,hp:150+S.lv*16+i*25,mhp:150+S.lv*16+i*25,mp:40,mmp:60,atk:8+S.lv+i*2,bg:r[1],loot:'نشان تالار'}))} document.getElementById('battle').style.display='block';renderBattle();
 }
 function renderBattle(hitIdx=-1){
  const alive=B.foes.filter(f=>f.hp>0).length;
  document.getElementById('battle').innerHTML='<div class="bwrap">'+
  '<div class="bhead"><span class="chip">سرزمین‌های بی‌کران</span><h1>ETRANOM<small>CHRONICLES OF THE VEIL</small></h1><span class="chip">✦</span></div>'+
- '<div class="bcard"><div style="display:flex;justify-content:space-between"><b>🛡 قهرمان</b><span><b>Eron</b><br><small>جنگجو · سطح '+S.lv+'</small></span></div>'+
+ '<div class="bcard"><div style="display:flex;justify-content:space-between"><b>🛡 قهرمان</b><span><b>Eron</b><br><small>'+clsName()+' · '+specName()+' · سطح '+S.lv+(S.party.length?' · گروه '+S.party.length:'')+'</small></span></div>'+
  'سلامتی <b style="float:left">'+Math.max(0,S.hp)+' / '+maxHp()+'</b>'+bar('hp',S.hp,maxHp())+
  'مانا <b style="float:left">'+S.mp+' / '+maxMp()+'</b>'+bar('mp',S.mp,maxMp())+
  'استقامت <b style="float:left">'+S.st+' / '+maxSt()+'</b>'+bar('st',S.st,maxSt())+'</div>'+
@@ -1412,18 +1421,18 @@ function bLog(t){B.log.push(t)}
 function bAct(kind){
  if(!B||B.busy)return;let f=B.foes[B.sel];if(f.hp<=0)f=B.foes.find(e=>e.hp>0);
  if(!f)return bVictory();B.busy=true;let dmg=0;
- if(kind==='atk'){dmg=30+S.lv*7+Math.floor(Math.random()*(16+S.lv/2))+S.atk+(S.bless?8:0)+(S.comp?6+S.compLv*3:0);bLog('⚔ به '+f.n+' '+dmg+' آسیب زدی.')}
- if(kind==='fire'){if(S.mp<14){B.busy=false;return toast('مانا کافی نیست')}S.mp-=14;dmg=50+S.lv*10+Math.floor(Math.random()*(20+S.lv));bLog('🔥 ضربه آتشین '+dmg+' آسیب به '+f.n+' زد.')}
- if(kind==='slash'){if(S.st<10){B.busy=false;return toast('استقامت کافی نیست')}S.st-=10;dmg=42+S.lv*8+Math.floor(Math.random()*(18+S.lv/2))+S.atk;bLog('🌀 چرخش شمشیر '+dmg+' آسیب زد.')}
- if(kind==='heal'){if(S.mp<18){B.busy=false;return toast('مانا کافی نیست')}S.mp-=18;const h=40+S.lv*3;S.hp=Math.min(maxHp(),S.hp+h);bLog('✨ نور درمان '+h+' جان برگرداند.')}
+ if(kind==='atk'){dmg=Math.round((30+S.lv*7+Math.floor(Math.random()*(16+S.lv/2))+S.atk+(S.bless?8:0)+(S.comp?6+S.compLv*3:0)+S.party.length*5)*(1+S.tal.power*.04));bLog('⚔ به '+f.n+' '+dmg+' آسیب زدی.')}
+ if(kind==='fire'){if(S.mp<14){B.busy=false;return toast('مانا کافی نیست')}S.mp-=14;dmg=Math.round((50+S.lv*10+Math.floor(Math.random()*(20+S.lv)))*(1+(S.sk.fire-1)*.18+S.tal.power*.04));bLog('🔥 ضربه آتشین '+dmg+' آسیب به '+f.n+' زد.')}
+ if(kind==='slash'){if(S.st<10){B.busy=false;return toast('استقامت کافی نیست')}S.st-=10;dmg=Math.round((42+S.lv*8+Math.floor(Math.random()*(18+S.lv/2))+S.atk)*(1+(S.sk.slash-1)*.18+S.tal.power*.04));bLog('🌀 چرخش شمشیر '+dmg+' آسیب زد.')}
+ if(kind==='heal'){if(S.mp<18){B.busy=false;return toast('مانا کافی نیست')}S.mp-=18;const h=Math.round((40+S.lv*3)*(1+(S.sk.heal-1)*.18));S.hp=Math.min(maxHp(),S.hp+h);bLog('✨ نور درمان '+h+' جان برگرداند.')}
  if(kind==='def'){B.def=true;S.st=Math.min(maxSt(),S.st+14);bLog('🛡 دفاع گرفتی و استقامت برگشت.')}
  if(kind==='item'){if(!S.pot){B.busy=false;return toast('معجون نداری')}S.pot--;const ph=55+S.lv*4;S.hp=Math.min(maxHp(),S.hp+ph);bLog('🎒 معجون نوشیدی و '+ph+' جان برگشت.')}
- if(dmg){if(Math.random()<.15){dmg=Math.round(dmg*1.6);bLog('💥 ضربه بحرانی!')}f.hp-=dmg;if(f.hp<=0)bLog('☠ '+f.n+' شکست خورد!')}
+ if(dmg){if(Math.random()<.15+S.tal.focus*.02){dmg=Math.round(dmg*1.6);bLog('💥 ضربه بحرانی!')}f.hp-=dmg;if(f.hp<=0)bLog('☠ '+f.n+' شکست خورد!')}
  renderBattle(B.foes.indexOf(f));save();
  setTimeout(()=>{if(B.foes.every(e=>e.hp<=0))return bVictory();
   let total=0;for(const e of B.foes)if(e.hp>0){let d=e.atk+Math.floor(Math.random()*8);
    if(B.def&&Math.random()<.45){bLog('💨 جاخالی دادی و حمله '+e.n+' خطا رفت.');continue}
-   d=Math.max(1,d-S.def);if(B.def)d=Math.ceil(d/2);total+=d;bLog('🩸 '+e.n+' '+d+' آسیب زد.')}
+   d=Math.max(1,d-S.def-S.tal.guard);if(B.def)d=Math.ceil(d/2);total+=d;bLog('🩸 '+e.n+' '+d+' آسیب زد.')}
   S.hp-=total;B.def=false;B.turn++;B.busy=false;
   S.mp=Math.min(maxMp(),S.mp+5);S.st=Math.min(maxSt(),S.st+6);save();
   if(S.hp<=0)return bDefeat();renderBattle()},750);
@@ -1440,9 +1449,9 @@ function bVictory(){sfx('win');
   if(Math.random()<.12){S.pot++;mats.push('معجون جان 🧪')}});
  if(curRegion===10&&curArea()===5&&Math.random()<.02)mats.push('کریستال خلأ اسطوره‌ای ✦'); // mythic 2% final boss (source)
  mats.forEach(m=>{if(!m.includes('🧪'))S.mat[m]=(S.mat[m]||0)+1});
- S.hp=Math.min(maxHp(),S.hp+18);save();
+ if(mode==='pvp'){S.pvp.w++;S.pvp.r+=24;S.gxp+=5} S.hp=Math.min(maxHp(),S.hp+18+S.party.length*8);save();
  document.getElementById('battle').innerHTML='<div class="bwrap"><div class="bcard">'+
- '<h2 style="text-align:center;color:#f3d98b">نبرد با موفقیت پایان یافت 🏆</h2>'+
+ '<h2 style="text-align:center;color:#f3d98b">'+(mode==='pvp'?'در PvP پیروز شدی ⚔ رتبه تازه: '+S.pvp.r:'نبرد با موفقیت پایان یافت 🏆')+'</h2>'+
  '<p>دشمنان شکست خوردند و غنایم به موجودی‌ات افزوده شد.</p>'+
   '<div class="loot"><span>محدوده / مکان</span><b>'+(scene==='region'?'منطقه '+curRegion+' · '+REGIONS[curRegion].n+' · '+areaName():'جنگل سوخته · '+areaName())+'</b></div>'+
  '<div class="loot"><span>دشمنان</span><b>'+B.foes.map(f=>f.n).join('، ')+'</b></div>'+
@@ -1458,7 +1467,7 @@ function bVictory(){sfx('win');
  '<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();wolf.respawn=performance.now()/1000+25;wolf.x=1250;wolf.y=560;toast(\'غنایم به کیف اضافه شد 🎒\')">ادامه ماجراجویی</button>'+
  '</div></div>';B=null;
 }
-function bDefeat(){const lostCoin=Math.ceil(S.coin*.01),lostXp=Math.floor(S.xp*.03);S.xp-=lostXp;S.coin-=lostCoin;S.hp=Math.ceil(maxHp()/2);save();
+function bDefeat(){if(B&&B.mode==='pvp'){S.pvp.l++;S.pvp.r=Math.max(100,S.pvp.r-16);S.hp=Math.ceil(maxHp()/2);save();document.getElementById('battle').innerHTML='<div class="bwrap"><div class="bcard"><h2 style="text-align:center;color:#ff7a8a">در PvP باختی ⚔</h2><p>رتبه تازه: '+S.pvp.r+' · جریمه مرگ نداری و نصف جانت برگشت.</p><button class="pill" style="width:100%" onclick="closeBattle()">برگشت به تالار</button></div></div>';B=null;return} const lostCoin=Math.ceil(S.coin*.01),lostXp=Math.floor(S.xp*.03);S.xp-=lostXp;S.coin-=lostCoin;S.hp=Math.ceil(maxHp()/2);save();
  document.getElementById('battle').innerHTML='<div class="bwrap"><div class="bcard">'+
  '<h2 style="text-align:center;color:#ff7a8a">شکست خوردی ☠</h2><p>در درمانگاه نارا بیدار شدی؛ جریمه مرگ سورس: ۳٪ تجربه و ۱٪ سکه از دست رفت و نصف جانت برگشت.</p>'+
  '<button class="pill" style="width:100%" onclick="closeBattle();go(\'city\',1024,960)">برگشت به شهر خاکستر</button></div></div>';B=null}

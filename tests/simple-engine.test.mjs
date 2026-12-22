@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 155000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 165000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /pixel-town\.webp/);
 assert.match(html, /pixel-interior\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -53,7 +53,7 @@ assert.match(html, /slot\.legend/, 'rarity frames');
 assert.match(html, /id="veil"/, 'panel backdrop veil');
 assert.match(html, /دفتر مأموریت‌ها/, 'quest journal panel');
 assert.match(html, /نقشه جهان/, 'world map panel');
-assert.match(html, /مهارت‌های جنگجو/, 'skill cards panel');
+assert.match(html, /مهارت‌ها و استعدادها/, 'skill cards panel');
 console.log('simple-engine epic-panels ok');
 
 // NPC-coordinated stage (Avalim-inspired): quest beside its NPC, own building/services
@@ -217,3 +217,8 @@ assert.match(html,/prefers-reduced-motion/,'reduced-motion respected');
 console.log('simple-engine weekly-rare-animation ok');
 
 assert.match(html,/achPanel/);assert.match(html,/profPanel/);assert.match(html,/mailPanel/);assert.match(html,/compPanel/);assert.match(html,/trainMount/);
+
+// skills talents classes specs PvP guild party playable stage
+for (const t of ['function classPanel','function pickSpec','۱۰ کلاس · ۴۰ تخصص','function upSkill','function upTalent','function resetTalents','مهارت‌ها و استعدادها','function arenaPanel',"battle('pvp')",'نبرد PvP رتبه‌ای','function toggleParty','function donateGuild','انجمن و گروه','S.party.length*5','S.tal.power','S.sk.fire'])
+  assert.ok(html.includes(t), 'playable stage ' + t);
+console.log('simple-engine skills-talents-classes-pvp-guild-party ok');
