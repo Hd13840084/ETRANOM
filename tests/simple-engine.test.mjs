@@ -4,7 +4,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 105000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-23-fps-v162'"), 'build v162 FPS first, regions/settlements/cats/online kept');
+assert.ok(html.includes("const BUILD='2026-12-23-regions-separate-v166'"), 'build v162 FPS first, regions/settlements/cats/online kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -19,7 +19,7 @@ const images=[];
 (function walk(d){for(const e of readdirSync(d,{withFileTypes:true})){if(e.name==='.git')continue;
  const p=d+'/'+e.name; if(e.isDirectory())walk(p);
  else if(/\.(webp|png|jpe?g|gif|svg|ico|avif|mp4|webm)$/i.test(e.name))images.push(p)}})(new URL('..',import.meta.url).pathname.replace(/\/$/,''));
-assert.equal(images.length,43,'city plate + hero/npc/settlement atlases + 11 city interiors + 3 settlement plates + 16 settlement interiors + 8 V2203 class portraits: '+images.join(','));
+assert.equal(images.length,102,'previous 43 + 10 separate region plates + 50 separate zone plates - old compressed regions map: '+images.join(','));
 for(const k of ['v143 legs slower','natural entrance in city plate + golden button only','wider interior camera so furniture is smaller and harmonious','old unnatural motion replaced'])
   assert.ok(html.includes(k),'v142/v143 design '+k);
 for(const k of ['function updateEntrance','entranceAnim','type:\'entrance\'','⬆️ ورود به','⬇️ خروج از','natural entrance in city plate + golden button only','exit entrance ring only, no door shape','building footprint solid, natural entrance step open','complete wall around city impassable','function insideWall','WALL_POLY'])
@@ -60,9 +60,12 @@ for(const k of ['v154 cats stay on open plaza ground','never on clinic roof edge
 for(const k of ['v157 settlements complete','assets/settlements/grainfield.webp','assets/settlement-npc-animations.webp','function drawSettlement','v158 city NPCs only','settlement NPCs stay in their settlements','placeNpcs().some'])
   assert.ok(html.includes(k),'v157/v158 '+k);
 assert.ok(!html.includes('for(const n of npcs)ents.push'),'settlement NPCs not drawn in Ash City');
-for(const k of ['v161 regions exact v160 design approved by Eron','assets/regions-10.webp','function drawRegions','const REGIONS=','const ZONES=','regionReturn','online players in regions','جنگل سوخته','پایتخت ابسیدین','ویرانه‌های ریشه‌پوش'])
-  assert.ok(html.includes(k),'v161 regions '+k);
-assert.equal([...html.matchAll(/zones:\[\[/g)].length,10,'exactly 10 regions');
+for(const k of ['v166 regions separate exact v165 design approved by Eron','10 separate region maps each with own entrance','each region 5 separate zone maps each own entrance','old compressed combined map deleted','function drawRegionScene','const REGIONS=','ZONE_GATES','zoneGate','zoneNext','online players in regions','جنگل سوخته','پایتخت ابسیدین','ویرانه‌های ریشه‌پوش'])
+  assert.ok(html.includes(k),'v166 regions '+k);
+assert.ok(!html.includes('assets/regions-10.webp'),'old compressed regions map replaced');
+assert.equal([...html.matchAll(/zones:\[/g)].length,10,'exactly 10 regions');
+for(let n=1;n<=10;n++){assert.ok(existsSync(new URL('../assets/regions/r'+n+'.webp',import.meta.url)),'region plate '+n);
+ for(let zi=1;zi<=5;zi++)assert.ok(existsSync(new URL('../assets/regions/z'+n+'-'+zi+'.webp',import.meta.url)),'zone plate '+n+'-'+zi)}
 for(const k of ['v162 FPS first','cached per scene','no world render behind login gate','adaptive-resolution cooldown','near scan throttled','minimap plate/buildings/title cached','authOpen=false'])
   assert.ok(html.includes(k),'v162 fps '+k);
-console.log('simple-engine ok: settlements complete, city NPCs only, cats on ground, online account, no extra buttons v162 FPS, v161 regions 10x5 kept');
+console.log('simple-engine ok: settlements complete, city NPCs only, cats on ground, online account, no extra buttons v162 FPS kept, v166 regions 10 separate + 50 separate zones');
