@@ -1,7 +1,8 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-extracted-city-anime-v138">
+<meta name="etranom-build" content="2026-12-22-extracted-city-anime-v138.1">
+<link rel="preload" as="image" href="assets/ash-city-extracted.webp?v=2026-12-22-extracted-city-anime-v138.1"><link rel="preload" as="image" href="assets/anime-characters.webp?v=2026-12-22-extracted-city-anime-v138.1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -59,7 +60,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-extracted-city-anime-v138'; /* designs shown first v134-v137, Eron approved apply all: extracted bright city 2b26559 exact plate, new-quality animated doors, original adult anime player/NPC atlas, extracted interiors, old dark shapes replaced, code combines photo pieces not describe */
+const BUILD='2026-12-22-extracted-city-anime-v138.1'; /* v138.1 loading reliability only, no design change: preload, retry on error/timeout, no floating doors/NPCs before plate ready */ /* designs shown first v134-v137, Eron approved apply all: extracted bright city 2b26559 exact plate, new-quality animated doors, original adult anime player/NPC atlas, extracted interiors, old dark shapes replaced, code combines photo pieces not describe */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* Design shown first: ash-city-early-method-design-v132 + ash-city-exact-map-living-design-v128. Early good method (1b50906): ONE exact painted city plate drawn in one drawImage, hero/NPC/cats on top, one golden pill, bag+menu only. No tiles, no code houses, no floating labels, no vignette/night tint over the photo. Hybrid 2.5D bands 1-23, Ash City only. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -290,9 +291,18 @@ const labelW={};function label(px,py,text,acc){x.font='800 25px Vazirmatn,Tahoma
  x.fillStyle='#1a1230e6';rr(px-w/2,py-34,w,40,12);x.fill();x.strokeStyle=acc||'#d4af37';x.lineWidth=2.5;x.stroke();
  x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';x.fillText(text,px,py-13)}
 let T=0;
-const cityPhoto=new Image();cityPhoto.decoding='async';cityPhoto.src='assets/ash-city-extracted.webp?v='+BUILD; /* extracted exact bright city from 2b26559, code combines it not describe */
-const animePhoto=new Image();animePhoto.decoding='async';animePhoto.src='assets/anime-characters.webp?v='+BUILD; /* original adult anime hero/NPC atlas from approved v137 */
-const interiorPhotos={};function interiorPhoto(id){if(!interiorPhotos[id]){const im=new Image();im.decoding='async';im.src='assets/interiors/'+id+'.webp?v='+BUILD;interiorPhotos[id]=im}return interiorPhotos[id]} /* extracted distinct interiors, lazy-loaded */
+function loadPlate(im,src){im.decoding='async';im._tries=0;im._ready=false; /* plate loader: retry on error or 12s stall, never stuck on loading text */
+ const attempt=()=>{im._tries++;clearTimeout(im._loadTimer);
+  im._loadTimer=setTimeout(()=>{if(!im._ready&&im._tries<4)attempt()},12000);
+  im.src=src+(im._tries>1?'&retry='+im._tries:'')};
+ im.onload=()=>{const done=()=>{im._ready=true;clearTimeout(im._loadTimer)};
+  if(im.decode)im.decode().then(done).catch(done);else done()};
+ im.onerror=()=>{clearTimeout(im._loadTimer);if(im._tries<4)setTimeout(attempt,800*im._tries)};
+ attempt();return im}
+const plateReady=im=>!!(im&&(im._ready||(im.complete&&im.naturalWidth>0)));
+const cityPhoto=loadPlate(new Image(),'assets/ash-city-extracted.webp?v='+BUILD); /* extracted exact bright city from 2b26559, code combines it not describe */
+const animePhoto=loadPlate(new Image(),'assets/anime-characters.webp?v='+BUILD); /* original adult anime hero/NPC atlas from approved v137 */
+const interiorPhotos={};function interiorPhoto(id){if(!interiorPhotos[id])interiorPhotos[id]=loadPlate(new Image(),'assets/interiors/'+id+'.webp?v='+BUILD);return interiorPhotos[id]} /* extracted distinct interiors, lazy-loaded with retry */
 function drawGround(cam){const x0=cam.x-cam.viewW/2-90,x1=cam.x+cam.viewW/2+90,y0=cam.y-cam.viewH/2-90,y1=cam.y+cam.viewH/2+90;
  /* band3/5 terrain+roads: ash ground, cobble avenues to every door, plaza rings, no photo under map */
  x.fillStyle='#241d33';x.fillRect(x0,y0,x1-x0,y1-y0);
@@ -787,7 +797,7 @@ function drawAnime(px,py,index,dir,phase,moving,alpha,height){ /* anime player/N
  const h=height||150,w=h*160/256,bob=moving?Math.abs(Math.sin(phase))*6:Math.sin(T*2+px)*1.8;
  shadow(px,py+5,34);x.save();x.globalAlpha=alpha===undefined?1:alpha;
  x.translate(px,py-bob);x.rotate(moving?Math.sin(phase)*.025:0);x.scale(dir<0?-1:1,1);
- if(animePhoto.complete&&animePhoto.naturalWidth){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ if(plateReady(animePhoto)){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
   x.drawImage(animePhoto,index*160,0,160,256,-w/2,-h,w,h)}
  x.restore();x.globalAlpha=1}
 function heroAnimeIndex(){const base=S.heroStyle?3:0;return base+(hero.face==='n'?2:hero.face==='e'||hero.face==='w'?1:0)}
@@ -800,13 +810,16 @@ function drawCat(c){shadow(c.x,c.y+3,20);x.fillStyle=c.c;
  x.quadraticCurveTo(c.x-42,c.y-30+Math.sin(T*3+c.a)*6,c.x-38,c.y-48);x.stroke();
  x.fillStyle='#241a30';x.beginPath();x.arc(c.x+27,c.y-25,2.6,0,7);x.fill()}
 function drawCity(cam){ /* extracted city exact plate, anime hero/NPC and animated doors on top, old dark shapes replaced */ /* early good method: one exact plate, hero/NPC on top, nothing else over the photo */
- if(cityPhoto.complete&&cityPhoto.naturalWidth){const k=cityPhoto.naturalWidth/WORLD.w; /* world->plate scale, no stretch */
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ if(plateReady(cityPhoto)){const k=cityPhoto.naturalWidth/WORLD.w; /* world->plate scale, no stretch */
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality=perfScale<1?'medium':'high'; /* FPS60: cheaper resample only while adaptive scale is shed */
   x.drawImage(cityPhoto,(cam.x-cam.viewW/2)*k,(cam.y-cam.viewH/2)*k,cam.viewW*k,cam.viewH*k,
    cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
  }else{x.fillStyle='#1d2a22';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
-  x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';
-  x.fillText('🏰 شهر خاکستر در حال بارگذاری…',880,1013)}
+  x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('🏰 شهر خاکستر در حال بارگذاری…',cam.x,cam.y-20);
+  x.font='800 22px Vazirmatn,Tahoma';x.fillStyle='#cbb8ff';
+  x.fillText(cityPhoto._tries>1?'اتصال کند است؛ تلاش دوباره '+fa(cityPhoto._tries)+' از ۴':'چند لحظه صبر کن…',cam.x,cam.y+28);
+  return} /* no floating doors/NPCs/hero until the city plate is really ready */
  if(near&&near.type!=='gate'){let p=[hero.x,hero.y+6]; /* v133 ground interact ring under feet, never through body */
   if(near.type==='door')p=[near.b.x,near.b.y+42];
   else if(near.type==='fountain')p=[FOUNTAIN.x,FOUNTAIN.y+180];
@@ -832,8 +845,11 @@ function drawCity(cam){ /* extracted city exact plate, anime hero/NPC and animat
   drawAnime(hero.x,hero.y,heroAnimeIndex(),hero.dir,hero.phase,hero.moving,.62,154)}
 function drawInterior(){const b=curB;const im=interiorPhoto(b.id); /* extracted distinct interior, quality plate */
  x.fillStyle='#241638';x.fillRect(0,0,1408,1760);
- if(im.complete&&im.naturalWidth){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,1408,1760)}
- else{x.fillStyle='#ffe9a8';x.font='800 38px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(b.icon+' '+b.name+' در حال بارگذاری…',704,880)}
+ if(plateReady(im)){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,1408,1760)}
+ else{x.fillStyle='#ffe9a8';x.font='800 38px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
+  x.fillText(b.icon+' '+b.name+' در حال بارگذاری…',704,850);
+  x.font='800 24px Vazirmatn,Tahoma';x.fillStyle='#cbb8ff';
+  x.fillText(im._tries>1?'اتصال کند است؛ تلاش دوباره '+fa(im._tries)+' از ۴':'چند لحظه صبر کن…',704,905);return} /* no floating NPC/hero/door before interior plate ready */
  label(704,150,b.icon+' '+b.npc+' — '+b.name,b.acc);
  b.sec.forEach((s,i)=>label(300+i*404,245,b.icon+' '+s,b.acc));
  const ents=[];
@@ -846,7 +862,7 @@ function drawInterior(){const b=curB;const im=interiorPhoto(b.id); /* extracted 
  drawDoorLeaves(704,1695,96,122,doorAnim&&doorAnim.mode==='exit'?ease(doorAnim.t/.38):0,b.acc); /* interior door opens/closes too */
  label(850,1645,'🚪 خروج',b.acc)}
 function drawMini(){const m=$('miniCv').getContext('2d');m.fillStyle='#16241c';m.fillRect(0,0,150,116);
- if(cityPhoto.complete&&cityPhoto.naturalWidth)m.drawImage(cityPhoto,28,0,94,116);
+ if(plateReady(cityPhoto))m.drawImage(cityPhoto,28,0,94,116);
  for(const b of B){m.fillStyle=b.roof;m.fillRect(28+b.x/WORLD.w*94-3,b.y/WORLD.h*116-3,6,6)}
  if(scene==='city'){m.fillStyle='#ff5a5a';m.beginPath();m.arc(28+hero.x/WORLD.w*94,hero.y/WORLD.h*116,4.5,0,7);m.fill();
   m.strokeStyle='#fff';m.lineWidth=1.6;m.stroke()}
