@@ -16,6 +16,9 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Each region own themed entrance gate in Gate Plaza (never through a building)
 - Zone-independent gameplay: foe variants + gather node per zone (60 zones), shrines/chests
 - FPS: pre-rendered plate/outer/minimap caches, spatial grid, cached gradients, adaptive DPR/detail
+- FPS24 raise: cached DOM/text widths, flat lite props, anti-thrash adaptive DPR (7c4ec79)
+- Anime polish: sakura petals all qualities, sparkle trail, quest heart, sakura festival daily wish (0b0e61f)
+- Region postcards: stamp on entry, panel + one-time coin reward, REGIONS[1] added (0f5b7c1)
 - Anime battle damage floaters + slash + crit (93c8af6); balance 1-100 simulation-verified (8cf33a8): lv1 ~64% bare, lv5-100 winnable 6-11 turns
 
 ## Remaining (exact)
