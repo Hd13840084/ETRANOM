@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-fps-roadgrid-v100'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-gatehouses-v101'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -987,7 +987,7 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-fps-roadgrid-v100','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-gatehouses-v101','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet streams after entry, phone light first load');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(720000/(w*h))));
@@ -1278,3 +1278,14 @@ for(const t of ['fps-roadgrid-v100','ROAD_GRID','chain-fps-roadgrid-v100.webp','
  assert.equal(v.ok,4,'fps100 numeric 4/4');
  assert.equal(FPS100.cell,192,'road grid cell');
  console.log('fps roadgrid numeric self-check ok');}
+
+// gatehouses v101: real gatehouses at 4 wall gaps, pillars solid, passage open
+for(const t of ['gatehouses-v101','GATE_PILLARS','gatehouseVerify','real gatehouse: stone pillars, lintel, banners, torches','gate pillar collision, gate passage open'])assert.ok(html.includes(t),'gate101 '+t);
+{const src=html.match(/const GATE_PILLARS=\[\[[\s\S]*?\]\];/)[0]+html.match(/const GATEHOUSE=\{[^}]*\};function gatehouseVerify\(m\)\{return\{[^}]*\}\}/)[0];
+ (0,eval)(src.replace(/const GATE_PILLARS/,'globalThis.GATE_PILLARS').replace(/const GATEHOUSE/,'globalThis.GATEHOUSE').replace(/function gatehouseVerify/,'globalThis.gatehouseVerify=function gatehouseVerify'));
+ assert.equal(GATE_PILLARS.length,8,'8 gate pillars');
+ const pass=GATE_PILLARS[1][0]-(GATE_PILLARS[0][0]+GATE_PILLARS[0][2]);assert.equal(pass,168,'north passage open 168');
+ const vpass=GATE_PILLARS[5][1]-(GATE_PILLARS[4][1]+GATE_PILLARS[4][3]);assert.equal(vpass,168,'west passage open 168');
+ const v=gatehouseVerify({gates:GATEHOUSE.gates,pillars:GATE_PILLARS.length,passage:pass,design:GATEHOUSE.design});
+ assert.equal(v.ok,4,'gatehouse numeric 4/4');
+ console.log('gatehouses numeric self-check ok');}
