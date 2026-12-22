@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-interior-counter-keeper-v90"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-interior-counter-keeper-v90"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-outside-very-small-tidy-v91"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-outside-very-small-tidy-v91"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -145,7 +145,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-interior-counter-keeper-v90'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-outside-very-small-tidy-v91'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
 const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?420000:850000; // fps-cellfix lighter render budget, pixelated upscale sharp // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.05:.12; // phone entry: first frame light, DPR rises only when FPS proves it // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -198,7 +198,7 @@ const REGION_GATE={1:['جنگل سوخته','#ff8a3c','🔥'],2:['بیشه خا�
 const _gateGlow={};function gateGlow(col){let g=_gateGlow[col];if(!g){g=x.createRadialGradient(0,-120,10,0,-120,230);
  g.addColorStop(0,col+'cc');g.addColorStop(.55,col+'55');g.addColorStop(1,col+'00');_gateGlow[col]=g}return g}
 function drawRegionGate(r,cx,cy,label){const[n,col,icon]=REGION_GATE[r],pu=.65+Math.sin(tNow*2.6+r)*.3;
- x.save();x.translate(cx,cy);
+ x.save();x.translate(cx,cy);x.scale(.62,.62); // outside-very-small: gate fits its 320 slot, never overlaps neighbour
  x.fillStyle='rgba(10,5,20,.45)';x.beginPath();x.ellipse(0,14,240,44,0,0,7);x.fill();
  const pg=gateGlow(col); // cached portal gradient: no per-frame allocation (FPS)
  x.fillStyle=pg;x.beginPath();x.ellipse(0,-118,205,190,0,0,7);x.fill(); // portal glow
@@ -222,8 +222,8 @@ function drawRegionGate(r,cx,cy,label){const[n,col,icon]=REGION_GATE[r],pu=.65+M
   x.fillStyle=col;x.globalAlpha=.5+.4*Math.sin(tNow*3+i);
   x.beginPath();x.arc(Math.cos(a)*150,-140+Math.sin(a)*105,4.5,0,7);x.fill()}
  x.globalAlpha=1;x.restore();
- sign(icon+' ورودی ویژه منطقه '+r+' · '+n+(label?' · '+label:''),cx,cy-452,.98);
- ring(cx,cy+18,150+Math.sin(tNow*4)*10,col)}
+ if(Math.hypot(hero.x-cx,hero.y-cy)<560)sign(icon+' '+n+' · منطقه '+r,cx,cy-292,.95); // one near gate label only, never roof rectangle labels
+ ring(cx,cy+14,96+Math.sin(tNow*4)*7,col)}
 // Region Gate Plaza: every region has its OWN entrance in the north outer
 // district of Ash City (wide avenue, 10 themed gates) - never through a building.
 const GATE_PLAZA=Array.from({length:10},(_,i)=>({r:i+1,x:-740+i*320,y:-1050})); // 10 gates exact row in small north outer ring, own road each
@@ -233,25 +233,25 @@ function gateRoadPoints(g){const bend=GATE_ROADS[g.r][3],pts=[];for(let i=0;i<=1
 function drawGateRoad(g){const[name,base,col,bend,icon]=GATE_ROADS[g.r],pts=gateRoadPoints(g);
  const trace=()=>{x.beginPath();x.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)x.lineTo(pts[i][0],pts[i][1])};
  x.lineCap='round';x.lineJoin='round';
- x.strokeStyle='rgba(12,8,24,.72)';x.lineWidth=168;trace();x.stroke(); // framed road bed
- x.strokeStyle=base;x.lineWidth=150;trace();x.stroke(); // special material of this region
- x.strokeStyle=col;x.globalAlpha=.34;x.lineWidth=118;trace();x.stroke();x.globalAlpha=1;
+ x.strokeStyle='rgba(12,8,24,.72)';x.lineWidth=92;trace();x.stroke(); // narrow framed road bed, outside very small tidy
+ x.strokeStyle=base;x.lineWidth=78;trace();x.stroke(); // special material of this region
+ x.strokeStyle=col;x.globalAlpha=.3;x.lineWidth=54;trace();x.stroke();x.globalAlpha=1;
  x.strokeStyle=col;x.lineWidth=7;x.setLineDash([34,26]);trace();x.stroke();x.setLineDash([]); // themed centre line
  // side marker stones + region icon, near gate only (FPS culled by caller)
- for(let i=1;i<pts.length-1;i+=2){const[px,py]=pts[i];for(const sd of[-1,1]){x.fillStyle=col;x.beginPath();x.arc(px+sd*86,py,9,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.65)';x.lineWidth=2;x.stroke()}}
+ for(let i=1;i<pts.length-1;i+=2){const[px,py]=pts[i];for(const sd of[-1,1]){x.fillStyle=col;x.beginPath();x.arc(px+sd*48,py,7,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.65)';x.lineWidth=2;x.stroke()}}
  if(detail>.03){x.font='30px Vazirmatn,Tahoma';x.textAlign='center';for(let i=2;i<pts.length-1;i+=3)x.fillText(icon,pts[i][0],pts[i][1]+10)}
- if(Math.hypot(hero.x-g.x,hero.y-(g.y+520))<760)sign(icon+' '+name+' · منطقه '+g.r,g.x+bend*.55,g.y+560,.82)}
+ if(Math.hypot(hero.x-g.x,hero.y-(g.y+520))<430)sign(icon+' '+name,g.x+bend*.55,g.y+560,.82)} // nearest road label only
 function drawGatePlaza(){ // culled: only gates near hero are drawn (FPS)
  x.save();for(const g of GATE_PLAZA){if(Math.hypot(hero.x-g.x,hero.y-g.y)>1650)continue;drawGateRoad(g)}x.restore();
  for(const g of GATE_PLAZA)if(Math.hypot(hero.x-g.x,hero.y-g.y)<1150)
   drawRegionGate(g.r,g.x,g.y,'سطح '+((g.r-1)*10+1)+' تا '+(g.r*10));
- if(Math.hypot(hero.x-700,hero.y+720)<1600)sign('🌌 میدان دروازه‌های مناطق · هر منطقه ورودی ویژه خودش را دارد',700,-1210,1.05)}
+ if(Math.hypot(hero.x-700,hero.y+720)<1600)sign('🌌 میدان دروازه‌های مناطق',700,-980,1)}
 // Job-Change Tower: a real solid building in the east outer district.
 // The player walks to its door and interacts there - no travel button.
-const JOB_TOWER={x:2280,y:880}; // job tower exact place in small east outer ring
+const JOB_TOWER={x:2140,y:880}; // job tower exact place in very small east outer ring
 function drawJobTower(){const tx=JOB_TOWER.x,ty=JOB_TOWER.y;
  if(Math.hypot(hero.x-tx,hero.y-ty)>1250)return; // culled far away (FPS)
- x.save();x.translate(tx,ty);
+ x.save();x.translate(tx,ty);x.scale(.72,.72); // outside-very-small: tower not a scattered big house
  x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(0,26,190,42,0,0,7);x.fill(); // contact shadow
  const body=x.createLinearGradient(-130,0,130,0); // stone body with side shading = solid, not a photo
  body.addColorStop(0,'#3a2c55');body.addColorStop(.5,'#5a4780');body.addColorStop(1,'#2e2247');
@@ -280,8 +280,8 @@ function drawJobTower(){const tx=JOB_TOWER.x,ty=JOB_TOWER.y;
   x.fillStyle=lg;x.beginPath();x.arc(sx,-112,42,0,7);x.fill();
   x.fillStyle='#ffd76a';x.beginPath();x.arc(sx,-112,11,0,7);x.fill()}
  x.restore();
- sign('🏯 برج تغییر شغل · سطح ۱۰+',tx,ty-560,1);
- ring(tx,ty+64,120+Math.sin(tNow*4)*9,'rgba(255,183,217,.9)')}
+ if(Math.hypot(hero.x-tx,hero.y-ty)<700)sign('🏯 برج تغییر شغل · سطح ۱۰+',tx,ty-410,1);
+ ring(tx,ty+48,92+Math.sin(tNow*4)*7,'rgba(255,183,217,.9)')}
 im('forest','assets/redesign/designed/pixel-forest.webp');
 im('settlement','assets/redesign/designed/pixel-settlement.webp');
 im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
@@ -364,8 +364,8 @@ function zmProg(kind){if(scene!=='forest'&&scene!=='region')return '';const cm=r
  return cm}
 function zmLine(){if(scene!=='forest'&&scene!=='region')return '';const z=zmState();
  return '<br>🏅 تسلط '+areaName()+': '+(z.done?'✅ کامل':'⚔ '+z.k+'/۳ · '+ZONE_NODE[curArea()][0]+' '+z.g+'/۱')}
-const MAP20=2.5; // outside-city-small-tidy: outside map very small, narrow tidy ring only (design outside-city-small-tidy-plan.webp shown first); hero/building sizes unchanged
-const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP20:1)),h:Math.round(ph*(big?MAP20:1)),ox:Math.round(pw*(big?MAP20-1:0)/2),oy:Math.round(ph*(big?MAP20-1:0)/2)}); // small outer ring 3520x4400 per scene, exact tidy places
+const MAP20=2.2; // outside-very-small-tidy-v91: outside map very small, narrow tidy ring only (design outside-very-small-tidy-v91.webp shown first); hero/building sizes unchanged
+const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP20:1)),h:Math.round(ph*(big?MAP20:1)),ox:Math.round(pw*(big?MAP20-1:0)/2),oy:Math.round(ph*(big?MAP20-1:0)/2)}); // very small outer ring 3098x3872 per scene, exact tidy places, no dense outside
 const WORLD={city:mkW(1408,1760,'city'),inside:mkW(1792,1344,'inside',0),forest:mkW(1408,1760,'forest'),settlement:mkW(1408,1760,'settlement'),rootwood:mkW(1408,1760,'rootwood'),ironhollow:mkW(1408,1760,'ironhollow'),region:mkW(1408,1760,'region2')};
 const wMin=w=>[-w.ox,-w.oy],wMax=w=>[w.pw+w.ox,w.ph+w.oy];
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',insideFrom='city',tNow=0,returnDoor=null,transLock=0; // Band14 interior origin scene for exit
@@ -590,14 +590,15 @@ for(const scn of['settlement','rootwood','ironhollow'])PROPS[scn]=PROPS[scn].fil
 // Outer 9x districts: parks, avenues, lamps, trees, rocks in the ring around each core plate, roads kept clear
 for(const scn of['city','forest','settlement','rootwood','ironhollow','region']){const w=WORLD[scn],rnd=mulberry(scn.length*31337+7);
  const kinds=scn==='forest'||scn==='region'?['burntTree','rock','crystal','bush','grass','pebble']:scn==='rootwood'?['tree','bush','flower','grass','rock','lamp']:['tree','bush','flower','grass','lamp','pebble','crate','barrel'];
- for(let i=0;i<240;i++){const px=-w.ox+90+rnd()*(w.w-180),py=-w.oy+90+rnd()*(w.h-180);
+ for(let i=0;i<42;i++){const px=-w.ox+90+rnd()*(w.w-180),py=-w.oy+90+rnd()*(w.h-180); // outside-very-small: sparse exact ring, never dense scattered
   if(px>-160&&px<w.pw+160&&py>-160&&py<w.ph+160)continue; // core plate untouched
   if(Math.abs(px-w.pw/2)<190||Math.abs(py-w.ph/2)<170)continue; // grand avenues N-S / E-W clear
   if(Math.abs(Math.abs(px-w.pw/2)- (w.ox*.62))<120&&Math.abs(py-w.ph/2)<w.oy)continue; // ring road clear-ish
+  if(PROPS[scn].some(q=>Math.hypot(q.x-px,q.y-py)<280))continue; // real spacing outside, no piles
   const k=kinds[(rnd()*kinds.length)|0],tall=['tree','burntTree','rock','crystal','lamp','bush','crate','barrel'].includes(k)?1:0;
-  addProp(scn,k,px,py,.7+rnd()*.55,tall,tall?18:0)}
- for(let d=-w.ox+260;d<w.pw+w.ox-200;d+=340){addProp(scn,'lamp',d,w.ph/2-150,1,1,12);addProp(scn,'lamp',d,w.ph/2+150,1,1,12)}
- for(let d=-w.oy+260;d<w.ph+w.oy-200;d+=340){addProp(scn,'lamp',w.pw/2-170,d,1,1,12);addProp(scn,'lamp',w.pw/2+170,d,1,1,12)}}
+  addProp(scn,k,px,py,.62+rnd()*.3,tall,tall?18:0)}
+ for(let d=-w.ox+260;d<w.pw+w.ox-200;d+=760){addProp(scn,'lamp',d,w.ph/2-150,1,1,12);addProp(scn,'lamp',d,w.ph/2+150,1,1,12)}
+ for(let d=-w.oy+260;d<w.ph+w.oy-200;d+=760){addProp(scn,'lamp',w.pw/2-170,d,1,1,12);addProp(scn,'lamp',w.pw/2+170,d,1,1,12)}}
 PROPS.city=PROPS.city.filter(q=>!GATE_PLAZA.some(g=>Math.abs(q.x-g.x)<210&&q.y>-980&&q.y<180)); // gate avenues kept walkable
 for(const scn of['city','forest','settlement','rootwood','ironhollow','region']){const w=WORLD[scn];PROPS[scn]=PROPS[scn].filter(q=>q.x>-w.ox+80&&q.x<w.pw+w.ox-80&&q.y>-w.oy+100&&q.y<w.ph+w.oy-80)} // outside-city-small-tidy: no prop lives in deleted huge outer world
 // Band6 vegetation exhaustive: Ash City + 3 settlements. Every tree has
@@ -1732,7 +1733,7 @@ function drawOuterDistricts(w,g,key){ // outside-city-small-tidy redesign: narro
  const inCore=(px,py,m)=>px>core[0]-m&&px<core[2]+m&&py>core[1]-m&&py<core[3]+m;
  const garden=(px,py)=>{if(inCore(px,py,90))return;
   g.fillStyle='rgba(15,10,28,.35)';g.beginPath();g.ellipse(px,py+34,118,24,0,0,7);g.fill();
-  g.fillStyle='#3f6b3a';g.beginPath();g.roundRect(px-105,py-34,210,68,18);g.fill();
+  g.fillStyle='#3f6b3a';g.beginPath();g.roundRect(px-70,py-24,140,48,14);g.fill();
   g.strokeStyle='rgba(201,162,39,.55)';g.lineWidth=3;g.stroke();
   for(let i=0;i<5;i++){g.fillStyle=['#ff9ecb','#ffd76a','#c99aff','#ffffff','#ff8a6a'][i];
    g.beginPath();g.arc(px-72+i*36,py-10+(i%2)*22,9,0,7);g.fill()}};
@@ -1740,30 +1741,30 @@ function drawOuterDistricts(w,g,key){ // outside-city-small-tidy redesign: narro
   g.fillStyle='rgba(15,10,28,.4)';g.beginPath();g.ellipse(px,py+42,72,16,0,0,7);g.fill();
   g.fillStyle='#5a4028';g.fillRect(px-8,py-8,16,52);
   g.fillStyle=key==='mine'?'#2e5b46':key==='wood'?'#2e6b34':'#3f7a44';
-  g.beginPath();g.arc(px,py-52,58,0,7);g.arc(px-42,py-24,40,0,7);g.arc(px+42,py-24,40,0,7);g.fill();
+  g.beginPath();g.arc(px,py-38,38,0,7);g.arc(px-28,py-18,27,0,7);g.arc(px+28,py-18,27,0,7);g.fill();
   g.fillStyle='rgba(255,183,213,.75)';for(let i=0;i<6;i++){g.beginPath();g.arc(px-38+i*16,py-70+(i%3)*24,5,0,7);g.fill()}};
  const lamp=(px,py)=>{if(inCore(px,py,70))return;
   g.fillStyle='#3a2c18';g.fillRect(px-4,py-58,8,62);
   g.fillStyle='#ffd76a';g.fillRect(px-13,py-80,26,26);
   g.strokeStyle='#2c1a0c';g.lineWidth=3;g.strokeRect(px-13,py-80,26,26)};
  // exact rows inside boundary: garden, tree, lamp alternating, real spacing
- for(let px=x0+300;px<x1-200;px+=360){garden(px,y0+150);tree(px+180,y0+150);garden(px,y1-150);tree(px+180,y1-150)}
- for(let py=y0+420;py<y1-300;py+=360){garden(x0+150,py);tree(x0+150,py+180);garden(x1-150,py);tree(x1-150,py+180)}
- for(let px=x0+240;px<x1-100;px+=480){lamp(px,y0+255);lamp(px,y1-255)}
- for(let py=y0+360;py<y1-200;py+=480){lamp(x0+255,py);lamp(x1-255,py)}
+ for(let px=x0+300;px<x1-200;px+=760){garden(px,y0+150);tree(px+380,y0+150);garden(px,y1-150);tree(px+380,y1-150)}
+ for(let py=y0+420;py<y1-300;py+=760){garden(x0+150,py);tree(x0+150,py+380);garden(x1-150,py);tree(x1-150,py+380)}
+ for(let px=x0+240;px<x1-100;px+=900){lamp(px,y0+255);lamp(px,y1-255)}
+ for(let py=y0+360;py<y1-200;py+=900){lamp(x0+255,py);lamp(x1-255,py)}
  // textured stone boundary wall with towers around the small outer map
- const wallSeg=(ax,ay,bx,by)=>{g.lineCap='round';g.strokeStyle='#5d5478';g.lineWidth=46;
+ const wallSeg=(ax,ay,bx,by)=>{g.lineCap='round';g.strokeStyle='#5d5478';g.lineWidth=22; // thin tidy boundary, no big roof rectangle
   g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
-  g.strokeStyle='#8d84a8';g.lineWidth=34;g.beginPath();g.moveTo(ax,ay-5);g.lineTo(bx,by-5);g.stroke();
+  g.strokeStyle='#8d84a8';g.lineWidth=15;g.beginPath();g.moveTo(ax,ay-5);g.lineTo(bx,by-5);g.stroke();
   g.strokeStyle='rgba(40,32,60,.5)';g.lineWidth=3;g.setLineDash([42,28]);
   g.beginPath();g.moveTo(ax,ay-5);g.lineTo(bx,by-5);g.stroke();g.setLineDash([]);
   g.strokeStyle='#c9a227';g.lineWidth=4;g.beginPath();g.moveTo(ax,ay-24);g.lineTo(bx,by-24);g.stroke()};
  wallSeg(x0,y0,x1,y0);wallSeg(x0,y1,x1,y1);wallSeg(x0,y0,x0,y1);wallSeg(x1,y0,x1,y1);
  for(const[tx,ty]of[[x0,y0],[x1,y0],[x0,y1],[x1,y1],[(x0+x1)/2,y0],[(x0+x1)/2,y1],[x0,(y0+y1)/2],[x1,(y0+y1)/2]]){
-  g.fillStyle='#7a7196';g.beginPath();g.arc(tx,ty,52,0,7);g.fill();
+  g.fillStyle='#7a7196';g.beginPath();g.arc(tx,ty,30,0,7);g.fill();
   g.strokeStyle='#4a4058';g.lineWidth=5;g.stroke();
-  g.fillStyle='#8a3d6e';g.beginPath();g.moveTo(tx-56,ty-28);g.lineTo(tx,ty-100);g.lineTo(tx+56,ty-28);g.closePath();g.fill();
-  g.fillStyle='rgba(255,214,140,.95)';g.fillRect(tx-10,ty-22,20,30)}}
+  g.fillStyle='#8a3d6e';g.beginPath();g.moveTo(tx-32,ty-16);g.lineTo(tx,ty-58);g.lineTo(tx+32,ty-16);g.closePath();g.fill(); // small tower cap only
+  g.fillStyle='rgba(255,214,140,.95)';g.fillRect(tx-6,ty-12,12,18)}}
 function drawOuterRaw(w,b,g){
  const key=scene==='forest'||scene==='region'?'wild':scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city';
  const pat=animeGroundPattern(key),roadPatFill=animeRoadPattern(key);
@@ -1781,18 +1782,12 @@ function drawOuterRaw(w,b,g){
   g.strokeStyle='rgba(255,225,160,.8)';g.lineWidth=5;g.setLineDash([34,30]);
   g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([])};
  // first superb core: no secondary street grid, only grand avenues + ring road
- road(cx,-w.oy+60,cx,w.ph+w.oy-60,170); // north-south avenue in small outer ring
- road(-w.ox+60,cy,w.pw+w.ox-60,cy,170); // east-west avenue in small outer ring
- const rx=w.w/2-300,ry=w.h/2-300; // ring road exact inside small outer boundary
- g.strokeStyle='rgba(46,66,44,.85)';g.lineWidth=194;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.stroke();
- g.strokeStyle='#6d6488';g.lineWidth=168;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.stroke();
- g.save();g.translate(-w.ox,-w.oy);g.strokeStyle=roadPatFill;g.lineWidth=150;
- g.beginPath();g.ellipse(cx+w.ox,cy+w.oy,rx,ry,0,0,7);g.stroke();g.restore();
- g.strokeStyle='rgba(255,225,160,.65)';g.lineWidth=5;g.setLineDash([34,30]);
- g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.stroke();g.setLineDash([]);
+ road(cx,-w.oy+60,cx,w.ph+w.oy-60,88); // narrow north-south road in very small outer ring
+ road(-w.ox+60,cy,w.pw+w.ox-60,cy,88); // narrow east-west road in very small outer ring
+ // no ring road: outside very small tidy, narrow cross roads only
 }
-const OUTSIDE_SMALL={design:'outside-city-small-tidy-plan.webp',factor:2.5,ring:[352,440],gates:10,tower:[2280,880]};
-function outsideSmallVerify(m){return{ok:(m.factor===2.5)+(m.areaRatio<.2)+(m.gatesIn===10)+(m.towerIn===1)+(m.propsOut===0)+(m.design.includes('outside-city-small')),total:6}}
+const OUTSIDE_SMALL={design:'outside-very-small-tidy-v91.webp',factor:2.2,ring:[141,176],gates:10,tower:[2140,880],road:88,gateScale:.62,outerProps:42};
+function outsideSmallVerify(m){return{ok:(m.factor===2.2)+(m.areaRatio<.15)+(m.gatesIn===10)+(m.towerIn===1)+(m.propsOut===0)+(m.design.includes('outside-very-small')),total:6}}
 const outerCache={};
 function drawOuter(w,b){ // outer roads/pattern/plazas pre-rendered ONCE per scene; per frame only a crop blit (FPS)
  let c=outerCache[scene];
