@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 340000, 'simple index stays light (separate framed entities, still ~100KB)');
-assert.match(html, /anime-town\.webp/);
-assert.match(html, /anime-interior-blacksmith\.webp/);
+assert.match(html, /pixel-town\.webp/);
+assert.match(html, /interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
 assert.match(html, /classic\.html/);
 // living city: wandering NPCs, camera, depth sort, collision, ambient life
@@ -139,7 +139,7 @@ assert.match(html,/function drawProp\(q\)/,'each prop designed separately');
 assert.match(html,/function drawFountain\(\)/,'fountain is its own animated structure');
 for(const k of ['pebble','grass','flower','tree','burntTree','bush','rock','crystal','barrel','crate','lamp','stump','column','shelf','table','chair','plant','candle'])
   assert.match(html,new RegExp("case '"+k+"':"),'framed prop kind '+k);
-assert.match(html,/scatter\('city','pebble',320/,'placed pebble clusters within detail budget');
+assert.ok(html.includes('no simple vector props over buildings/roads/fountain'),'pixel core no vector props');
 assert.match(html,/scatter\('forest','burntTree',42/,'placed burnt trees');
 assert.match(html,/unified painter's algorithm/,'buildings props bodies depth-sort together');
 assert.match(html,/ents\.sort\(\(a,b\)=>a\.y-b\.y\)/,'ground-contact Y sort every frame');
@@ -156,7 +156,7 @@ assert.match(html,/fpsEma<24/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/frameProps\)if\(q\.tall\)/,'tall props culled to viewport via spatial grid');
 assert.match(html,/bodies\.forEach\(b=>\{if\(b\.e===hero\|\|inView\(b\.e,frameBounds\)\)/,'bodies culled to viewport');
-assert.match(html,/scatter\('city','pebble',320,2048,1536,0,0,\.3,\.5\)/,'pebbles at real small scale');
+assert.ok(html.includes('pixel plate core: no simple vector props'),'pebbles are in pixel plate');
 assert.match(html,/front and side planes share ridge and eave/,'roof planes share ridge endpoints, never displaced');
 assert.match(html,/if\(dist<330\)sign\(d\.n/,'building labels only when near, no overlap clutter');
 assert.match(html,/warm trouser legs, never purple/,'hero legs warm, attached and natural');
@@ -261,14 +261,14 @@ assert.ok(!html.includes('(.82+.18'), 'old .82 slice turn removed');
 console.log('simple-engine fps-turn-seam-root-fix ok');
 
 // map 10x + roads + graphics + FPS + region gates
-for(const t of ['MAP10=3.1623','10x AREA','drawOuter','grand avenue','ring road','solidGrid','spatial grid','function drawRegionGate','REGION_GATE','ورودی ویژه منطقه','never through a building','plateCanvas(img,maxW=2048)'])
+for(const t of ['MAP10=3.1623','10x AREA','drawOuter','grand avenue','ring road','solidGrid','spatial grid','function drawRegionGate','REGION_GATE','ورودی ویژه منطقه','never through a building','plateCanvas(img,maxW=704)'])
  assert.ok(html.includes(t),'map10 stage '+t);
 console.log('simple-engine map10-roads-region-gates ok');
 
 // live FPS/panels/south-gate/interact/NPC/flags/minimap/stretch fix
-for(const t of ['outerCache','pre-rendered ONCE per scene','panel open: world paused','SOUTH_WALL','only the gate opening passes','nearest door wins','gates interact from further','grounded flag pole beside the door, never floating','NPC routes clear of bushes/trees/towers','tall props depth-sorted with bodies in every scene','minimap readability: bigger, labelled, cached static layer','hero direction arrow','cover-fit: uniform scale, aspect preserved, no stretch','never pixel-stretched','propsInView','never scan thousands of props per frame','drawSouthWall'])
+for(const t of ['outerCache','pre-rendered ONCE per scene','panel open: world paused','SOUTH_WALL','only the gate opening passes','nearest door wins','gates interact from further','grounded flag pole beside the door, never floating','NPC routes clear of bushes/trees/towers','tall props depth-sorted with bodies in every scene','minimap readability: bigger, labelled, cached static layer','hero direction arrow','cover-fit: uniform scale, aspect preserved, no stretch','sharp pixel rendering','propsInView','never scan thousands of props per frame','drawSouthWall'])
  assert.ok(html.includes(t),'live-fix stage '+t);
-assert.ok(!html.includes('imageSmoothingEnabled=false'),'pixelated smoothing removed');
+assert.ok(html.includes('image-rendering:pixelated')&&html.includes('imageSmoothingEnabled=false'),'sharp pixel rendering on');
 console.log('simple-engine live-fps-gate-minimap-stretch ok');
 
 // gate-plaza: each region own entrance
@@ -288,7 +288,7 @@ for(const k of ['gateGlow','cached portal gradient','shed at low detail'])if(!ht
 console.log('simple-engine fps-gate-cache ok');
 
 // outer map texture + filled districts + movement FPS
-for(const k of ['animeGroundPattern','animeRoadPattern','cobble stone clusters','grass blades','drawOuterDistricts','filled outer districts, not empty purple','small anime house','textured stone boundary wall','brick courses, textured wall','movement FPS prop budget','movement FPS: shed DPR/detail early','designed outer texture cache'])
+for(const k of ['animeGroundPattern','animeRoadPattern','cobble stone clusters','grass blades','drawOuterDistricts','filled outer districts, not empty purple','small anime house','textured stone boundary wall','brick courses, textured wall','movement FPS prop budget','movement FPS: shed DPR/detail early','outer pixel cache light'])
  if(!html.includes(k))throw new Error('outer texture missing '+k);
 console.log('simple-engine outer-texture-districts-fps ok');
 
@@ -305,13 +305,13 @@ for(const k of ['BroadcastChannel','etranom-presence','adminPanel','adminAct','�
 console.log('simple-engine online-admin-audit ok');
 
 // critical recovery: purple void / save / gates / bounds
-for(const k of ['loadSave','etranom-simple-backup','richer backup wins','invalid scene/coords recover to city fountain','hero.x=Math.max(-w.ox+70','score=dist-','go(\'inside\',896,1060)','c=document.createElement(\'canvas\'); // designed outer texture cache'])
+for(const k of ['loadSave','etranom-simple-backup','richer backup wins','invalid scene/coords recover to city fountain','hero.x=Math.max(-w.ox+70','score=dist-','go(\'inside\',896,1060)','c=document.createElement(\'canvas\'); // outer pixel cache light'])
  if(!html.includes(k))throw new Error('critical recovery missing '+k);
 if(html.includes('cachec=document'))throw new Error('outer cache commented-out bug returned');
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-designed-framed-roads-v4'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-pixel-video-town-v5'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -510,15 +510,19 @@ for(const k of ['JOB_TOWER','drawJobTower','jobTower:1','near.jobTower','برج 
 assert(!html.includes('#tracker{display:none!important}'),'tracker must stay visible on mobile');
 console.log('simple-engine quest-compass-mobile-tracker ok');
 
-for(const t of ['drawDesignedCityGround','each cobble framed separately','separate framed designed building entity','sharp DPR1 floor','never blur','buildings + fountain: separate framed entities'])assert.ok(html.includes(t),t);
-for(const t of ['fountain core spawn','buildings guaranteed draw','SPAWN={x:1024,y:905}'])assert.ok(html.includes(t),t);
+for(const t of ['pixel-town plate core exactly like Grainfield','no simple vector ground/buildings/fountain overlay','sharp pixel rendering','never blur','pixel plate buildings/fountain are the core'])assert.ok(html.includes(t),t);
+for(const t of ['SPAWN={x:704,y:1015}','pixel-town fountain centre, Grainfield scale','PIXEL_SOLID'])assert.ok(html.includes(t),t);
 console.log('sharp-city-restore fountain-core ok');
 
 for(const t of ['fountainBase','segmented cobble rim','tapered stone column','never a purple rectangle','each cobble framed separately, detailed','stone speckles','FPS12-15','sharp DPR1 floor, always'])assert.ok(html.includes(t),t);
 assert(!html.includes("x.roundRect(cx-42,cy-96,84,150,16)"),'purple fountain pedestal rectangle removed');
 console.log('fountain-stone detailed-cobble fps12-15 ok');
 
-for(const t of ['drawDesignedRoads','hand-designed framed cobble roads','stone curb frame','plaza rings around the well','designed-framed-roads-v4'])assert.ok(html.includes(t),t);
+for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','pixel-video-town-v5'])assert.ok(html.includes(t),t);
 console.log('designed-framed-roads settlements-forest-regions ok');
 for(const t of ['lamps/signposts aligned to designed framed roads','میدان چاه'])assert.ok(html.includes(t),t);
 console.log('designed-roads lamps-signposts aligned ok');
+
+for(const t of ['pixel-settlement.webp','pixel-rootwood.webp','pixel-ironhollow.webp','image-rendering:pixelated','half-res pixel raster','4x less raster (FPS root)','no vector road overlay','city:mkW(1408,1760'])assert.ok(html.includes(t),'pixel-video-town '+t);
+assert.ok(!html.includes("im('city','assets/redesign/anime/anime-town.webp')"),'anime town plate removed from city core');
+console.log('pixel-video-town settlements-exact fps ok');
