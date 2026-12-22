@@ -471,3 +471,6 @@ console.log('simple-engine anime-pet-arena ok');
 
 for(const k of ['guildWarPanel','fightGuildWar','جنگ انجمن'])assert(html.includes(k),'guildWar '+k);
 console.log('simple-engine guildWar ok');
+
+for(const k of ['dreamPanel','enterDream','سیاه‌چال رویا'])assert(html.includes(k),'dream '+k);
+console.log('simple-engine dream ok');
