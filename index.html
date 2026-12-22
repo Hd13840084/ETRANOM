@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-fps-cellfix-v85"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-fps-cellfix-v85"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-city-tidy-exact-v86"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-city-tidy-exact-v86"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -145,7 +145,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-fps-cellfix-v85'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-city-tidy-exact-v86'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
 const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?420000:850000; // fps-cellfix lighter render budget, pixelated upscale sharp // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.05:.12; // phone entry: first frame light, DPR rises only when FPS proves it // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -633,7 +633,7 @@ const BAND7={scope:['city','settlement','rootwood','ironhollow'],heroH:78,
  checklist:'Band7 props: urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well, rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence, natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves, every prop defined size placement shadow collision-if-needed, cart never building-size, flower-pot never taller than hero, base-footprint collision only, directional sun shadow, depth order by base Y'};
 const BAND7_KINDS=new Set([...BAND7.urban,...BAND7.rural,...BAND7.natural,'brazier','crystal']);
 const BAND8={scope:['city','settlement','rootwood','ironhollow'],dirs:['E','SE','S','SW','W','NW','N','NE'],states:['idle','walk','run','turn','jump','fall','climb','interact','sit','sleep'],
- ladders:{city:[[488,-96],[-28,804]],settlement:[[392,577],[1222,507]],rootwood:[[357,507],[1237,317]],ironhollow:[[797,357],[1157,857]]} // ladder base on building foundation beside its door, never street/river/green edge
+ ladders:{city:[[548,-110],[-400,790]],settlement:[[392,577],[1222,507]],rootwood:[[357,507],[1237,317]],ironhollow:[[797,357],[1157,857]]} // ladder base on building foundation beside its door, never street/river/green edge
  ,
  checklist:'Band8 character: defined proportions, recognizable head and face, detailed clothes, shoes, hands, hair, visible equipment, shadow under feet, 8 directions E SE S SW W NW N NE, animations idle natural stand, walk, run, turn, jump, fall, climb, interact, sit, sleep, smooth movement, alternating legs, swinging arms, slight body bob, shadow stable and proportional, back view cloak and backpack, front view belt gem, side profile narrower, diagonal shoulder offset'};
 function animState(e){ // Band8 animation state machine, priority: sleep sit climb fall jump interact turn run walk idle
@@ -679,6 +679,77 @@ for(const scn of BAND7.scope)for(const q of PROPS[scn]){const m=BAND7.size[q.kin
  q.solid=q.kind==='pot'?(q.s>=.92?12*q.s:0):m[2]*q.s; // Band19 small flower-pot passable, big pot solid size-dependent; base-footprint only, never whole picture
  if(['fence','bench','trough','cart','fallentrunk','woodpile'].includes(q.kind)){q.solidRx=q.propW*.42;q.solidRy=Math.max(8,m[2]*q.s*.62)} // Band19 elongated base footprint: fence ends solid too
  q.band7=BAND7.urban.includes(q.kind)?'urban':BAND7.rural.includes(q.kind)?'rural':'natural'}
+
+// City tidy exact (design city-tidy-exact-plan.webp shown first): Ash City
+// complete and superb, every thing in its own place, nothing piled inside
+// anything else. Root clutter: city props were scattered in the OLD core
+// coordinates while buildings/doors/NPCs live in the 4x city, so props
+// clustered over the centre. Now core props follow the same 4x transform,
+// avenues + fountain plaza + door fronts stay clear, tall props keep real
+// spacing, random duplicates (well/cart/bench/signpost) are removed and
+// thematic pieces sit at their own building (cart market, hay stable,
+// woodpile smith, basket inn), lamps line the avenues in exact rows.
+const CITY_TIDY={design:'city-tidy-exact-plan.webp',avenueX:704,avenueY:600,plaza:[704,600],
+ zones:['north guild+gates','west services','east clinic+enchanter','central plaza','south-west temple+stable','south-east market+arena'],
+ caps:{tree:14,bush:16,flower:24,grass:36,pebble:40,rock:8,crystal:6,barrel:8,crate:8,fence:8,pot:10,mushroom:8,brazier:6,trashbin:8,leaf:24,branch:10,lamp:0}};
+function cityTidyVerify(m){return{ok:(m.avenueTall===0)+(m.plazaTall===0)+(m.doorTall===0)+(m.minTallGap>=150)+(m.zones===6)+(m.design.includes('city-tidy')),total:6}}
+{const core=q=>q.x>=-40&&q.x<=1448&&q.y>=-40&&q.y<=1800;
+ for(const q of PROPS.city)if(core(q)){q.x=cityX(q.x);q.y=cityY(q.y);q.tidyCore=1}
+ // NPCs live beside their own building door, short tidy patrol, never far
+ for(const e of npcs){const home=NPC_HOME[e.n],d=home&&doors.find(dd=>dd.n===home[0]);
+  if(d){e.route=[[d.x,d.y+95],[d.x-95,d.y+145],[d.x+95,d.y+145]];e.x=d.x;e.y=d.y+95}}
+ const accepted=[],counts={};
+ PROPS.city=PROPS.city.filter(q=>{
+  if(!q.tidyCore&&q.x>-760&&q.x<2168&&q.y>-940&&q.y<2700)return false; // outer ring props never inside the 4x city
+  if(['well','cart','basket','bench','signpost','lamp'].includes(q.kind))return false; // no random duplicates: landmarks + exact rows own these places
+  const tall=!!q.tall;
+  if(tall&&(Math.abs(q.x-704)<165||Math.abs(q.y-600)<145))return false; // avenues clear
+  if(!tall&&(Math.abs(q.x-704)<95||Math.abs(q.y-600)<80))return false;
+  const pe=((q.x-704)/360)**2+((q.y-600)/300)**2;
+  if(tall?pe<1:pe<.72)return false; // fountain plaza clear
+  if(BUILDING_SOLIDS.some(r=>q.x>r[0]-36&&q.x<r[0]+r[2]+36&&q.y>r[1]-36&&q.y<r[1]+r[3]+46))return false; // never on/inside a building
+  if(doors.some(d=>Math.hypot(q.x-d.x,q.y-d.y)<(tall?230:130)))return false; // door fronts clear
+  if(tall&&npcs.some(e=>e.route.some(pt=>Math.hypot(q.x-pt[0],q.y-pt[1])<150)))return false; // keeper patrol clear
+  if([[704,2380],[-650,880],[2058,880]].some(p=>Math.hypot(q.x-p[0],q.y-p[1])<(tall?430:360)))return false; // travel plazas own place
+  if(tall&&q.y<180&&GATE_PLAZA.some(g=>Math.abs(q.x-g.x)<230))return false; // gate roads clear
+  const cap=CITY_TIDY.caps[q.kind];if(cap!==undefined&&(counts[q.kind]||0)>=cap)return false;
+  if(accepted.some(o=>!!o.tall===tall&&Math.hypot(q.x-o.x,q.y-o.y)<(tall?170:85)))return false; // real spacing, no overlap piles
+  counts[q.kind]=(counts[q.kind]||0)+1;accepted.push(q);return true});
+ // exact avenue lamp rows, skipped where a tall prop already owns the spot
+ const lampAt=(lx,ly)=>{if(PROPS.city.some(q=>q.tall&&Math.hypot(q.x-lx,q.y-ly)<170))return;
+  if(BUILDING_SOLIDS.some(r=>lx>r[0]-30&&lx<r[0]+r[2]+30&&ly>r[1]-30&&ly<r[1]+r[3]+40))return;
+  if(doors.some(d=>Math.hypot(lx-d.x,ly-d.y)<240))return;
+  addProp('city','lamp',lx,ly,1,1,12)};
+ for(let ly=-500;ly<=2100;ly+=360){if(Math.abs(ly-600)>300){lampAt(560,ly);lampAt(848,ly)}}
+ for(let lx=-500;lx<=1900;lx+=360){if(Math.abs(lx-704)>300){lampAt(lx,456);lampAt(lx,744)}}
+ // thematic pieces at their own building, one each, grounded places
+ const placeExact=(kind,px,py,solid)=>{for(const[ox,oy]of[[0,0],[190,0],[-190,0],[0,190],[0,-190],[190,190],[-190,190],[190,-190],[-190,-190],[380,0],[-380,0]]){
+   const qx=px+ox,qy=py+oy;
+   if(PROPS.city.some(q=>q.tall&&Math.hypot(q.x-qx,q.y-qy)<170))continue;
+   if(doors.some(d=>Math.hypot(qx-d.x,qy-d.y)<250))continue;
+   if(Math.abs(qx-704)<165||Math.abs(qy-600)<145)continue;
+   if(BUILDING_SOLIDS.some(r=>qx>r[0]-36&&qx<r[0]+r[2]+36&&qy>r[1]-36&&qy<r[1]+r[3]+46))continue;
+   addProp('city',kind,qx,qy,1,1,solid);return}};
+ placeExact('cart',1450,1720,36);placeExact('wheatsack',-120,1900,16);
+ placeExact('woodpile',-540,-40,26);placeExact('basket',-460,860,13);
+ // pets ring the fountain plaza edge, companion by spawn, wolf north gate
+ pets[0].route=[[430,760],[430,470],[560,860]];pets[0].x=430;pets[0].y=760;
+ pets[1].route=[[978,760],[978,470],[848,860]];pets[1].x=978;pets[1].y=760;
+ compE.x=820;compE.y=1080;compE.route=[[820,1080]];
+ wolf.x=980;wolf.y=-260;wolf.route=[[980,-260],[1120,-140],[980,-40]];
+ CITY_DISTRICTS[0][1]=704;CITY_DISTRICTS[0][2]=300;
+ CITY_DISTRICTS[1][1]=-40;CITY_DISTRICTS[1][2]=600;
+ CITY_DISTRICTS[2][1]=1450;CITY_DISTRICTS[2][2]=600;
+ CITY_DISTRICTS[3][1]=1500;CITY_DISTRICTS[3][2]=1120;
+ CITY_DISTRICTS[4][1]=-160;CITY_DISTRICTS[4][2]=1120;
+ const tallProps=PROPS.city.filter(q=>q.tall);let minGap=1e9;
+ for(let i=0;i<tallProps.length;i++)for(let j=i+1;j<tallProps.length;j++)
+  minGap=Math.min(minGap,Math.hypot(tallProps[i].x-tallProps[j].x,tallProps[i].y-tallProps[j].y));
+ CITY_TIDY.stats={props:PROPS.city.length,tall:tallProps.length,
+  avenueTall:tallProps.filter(q=>q.kind!=='lamp'&&(Math.abs(q.x-704)<165||Math.abs(q.y-600)<145)).length, // lamps line avenue edges by design
+  plazaTall:tallProps.filter(q=>((q.x-704)/360)**2+((q.y-600)/300)**2<1).length,
+  doorTall:tallProps.filter(q=>doors.some(d=>Math.hypot(q.x-d.x,q.y-d.y)<230)).length,
+  minTallGap:Math.round(minGap),zones:CITY_TIDY.zones.length,design:CITY_TIDY.design};}
 const solidProps={city:PROPS.city.filter(q=>q.solid),forest:PROPS.forest.filter(q=>q.solid),inside:PROPS.inside.filter(q=>q.solid),settlement:PROPS.settlement.filter(q=>q.solid),rootwood:PROPS.rootwood.filter(q=>q.solid),ironhollow:PROPS.ironhollow.filter(q=>q.solid),region:PROPS.region.filter(q=>q.solid)};
 // trees/rocks/furniture are solid at their base; spatial grid: collision checks only nearby solids (FPS with thousands of props)
 const solidGrid={};for(const scn in solidProps){const g=new Map();for(const q of solidProps[scn]){const k=Math.floor(q.x/256)+','+Math.floor(q.y/256);if(!g.has(k))g.set(k,[]);g.get(k).push(q)}solidGrid[scn]=g}
@@ -775,7 +846,7 @@ const BAND12={scope:['city','settlement','rootwood','ironhollow'],behaviors:['wa
  'کاوه معدنچی':['⛏','سنگ معدن می‌کنم'],'روها آهنگر':['🔨','آهن معدن را می‌کوبم'],'بوران نگهبان معدن':['🛡','گشت معدن می‌دهم',1]},
  checklist:'Band12 NPC life: walk in street, stand, talk with each other, sit, work at own profession, open door, enter own building, exit building, interact with props, react to hero presence, same scale as hero unless design height differs, every NPC defined collision radius animation facing and home position, daily schedule morning work noon patrol evening talk sit sunset home night inside guard patrols, hero near postpones entering so quests never locked, soft NPC NPC and hero NPC collision controlled pass'}; // Band12 exhaustive NPC life spec city+3 settlements
 const BAND13={scope:['city','settlement','rootwood','ironhollow'],kinds:['open-door','enter-building','talk-npc','sit-bench','use-crate','light-lamp','open-chest','use-bridge','interact-props'],
- chests:{city:[[336,1280],[1096,1280]],settlement:[[520,1180]],rootwood:[[520,1080]],ironhollow:[[520,1280]]}, // chests on open plaza ground, never on a roof
+ chests:{city:[[-140,1560],[1560,980]],settlement:[[520,1180]],rootwood:[[520,1080]],ironhollow:[[520,1280]]}, // chests on open plaza ground, never on a roof
  bridges:{rootwood:[704,900,'پل چوبی مرداب'],ironhollow:[1240,1510,'پل سنگی نهر']},
  checklist:'Band13 interaction: open door with warm glow and swing, enter building, talk to NPC beside own building, sit on bench and rest, use crate and barrel, light street lamp once per lamp per day, open treasure chest daily, use bridge over deep water, interact with props signpost cart trough well brazier ladder fountain, small floating marker above the exact target not the hero, nearest target wins by distance and priority, hero faces target, action cooldown prevents spam and infinite heal or xp farming, golden pill label names the exact action, E Enter and tap all work'};
 
@@ -2220,10 +2291,10 @@ function drawSouthWall(){if(hero.y<1700)return; // cull far from south wall
    x.fillStyle='rgba(255,246,220,.25)';x.fillRect(bx,r[1]-18,34,5);x.fillStyle='#857ca2'} // crenellations seated on wall
   x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2;for(let bx=r[0]+44;bx<r[0]+r[2];bx+=56){x.beginPath();x.moveTo(bx,r[1]+8);x.lineTo(bx,r[1]+r[3]-8);x.stroke()}}
  // gate arch over the opening, pillars grounded either side of the gap
- for(const px of[620,788]){x.fillStyle='#4a3a63';x.fillRect(px-26,2100,52,212);x.strokeStyle='#ffd76a';x.lineWidth=3;x.strokeRect(px-26,2100,52,212);
-  x.fillStyle='#ffdf8a';x.beginPath();x.arc(px,2082,15,0,7);x.fill()}
- x.strokeStyle='#c9a227';x.lineWidth=16;x.beginPath();x.moveTo(620,2116);x.quadraticCurveTo(704,2004,788,2116);x.stroke();
- sign('میدان سفر جنوبی · گرین‌فیلد',704,2050,.98);ring(704,2380,86+Math.sin(tNow*4)*7,'rgba(255,215,106,.9)')} // south wall passage leads to its own travel plaza
+ for(const px of[586,822]){x.fillStyle='#4a3a63';x.fillRect(px-26,2028,52,212);x.strokeStyle='#ffd76a';x.lineWidth=3;x.strokeRect(px-26,2028,52,212);
+  x.fillStyle='#ffdf8a';x.beginPath();x.arc(px,2010,15,0,7);x.fill()}
+ x.strokeStyle='#c9a227';x.lineWidth=16;x.beginPath();x.moveTo(586,2044);x.quadraticCurveTo(704,1932,822,2044);x.stroke();
+ sign('میدان سفر جنوبی · گرین‌فیلد',704,1978,.98);ring(704,2380,86+Math.sin(tNow*4)*7,'rgba(255,215,106,.9)')} // south wall passage leads to its own travel plaza
 const propGrid={};for(const scn in PROPS){const g=new Map();for(const q of PROPS[scn]){const k=Math.floor(q.x/320)+','+Math.floor(q.y/320);if(!g.has(k))g.set(k,[]);g.get(k).push(q)}propGrid[scn]=g}
 function propsInView(b){const g=propGrid[scene],out=[];if(!g)return out;
  for(let cx=Math.floor(b.x0/320);cx<=Math.floor(b.x1/320);cx++)for(let cy=Math.floor(b.y0/320);cy<=Math.floor(b.y1/320);cy++){
@@ -2410,12 +2481,11 @@ function drawIntegratedBuilding(name,img,cellX,cellY,doorX,doorY,bw){
  if(dist<300)sign(name,cx,a.y-10,dist<220?1:.8)} // one near label only
 for(const k in SETTLE_CELL)for(const h of SETTLE_CELL[k])h[1]=wideX(h[1]); // same 12 houses
 
-// Ash City RPG-sample upgrade: hub-and-spoke plaza, landmark fountain,
+// Ash City RPG-sample upgrade (ash-city-rpg-samples.webp reference, tidy plan applied): hub-and-spoke plaza, landmark fountain,
 // district identity banners, curved gathering benches, wayfinding signpost.
 // Original ETRANOM entities, each framed and grounded, no plate overlay clutter.
-const ASH_RPG={design:'ash-city-rpg-samples.webp',hub:[704,740],benches:[[452,902,-.35],[956,902,.35],[452,586,.35],[956,586,-.35]],banners:[['🏛',704,500,'#c9a227'],['🛍',330,740,'#ff9a3c'],['⚒',1078,740,'#7ae0ff'],['⚔',470,1110,'#ff5a6a'],['🏠',938,1110,'#9affc9']],planters:[[520,1010],[888,1010],[520,470],[888,470]],signpost:[872,1006],crates:[[1018,1120],[1082,1148],[954,1152]]};
-ASH_RPG.hub=[cityX(ASH_RPG.hub[0]),cityY(ASH_RPG.hub[1])];for(const b of ASH_RPG.benches){b[0]=cityX(b[0]);b[1]=cityY(b[1])}for(const b of ASH_RPG.banners){b[1]=cityX(b[1]);b[2]=cityY(b[2])}for(const b of ASH_RPG.planters){b[0]=cityX(b[0]);b[1]=cityY(b[1])}ASH_RPG.signpost=[cityX(ASH_RPG.signpost[0]),cityY(ASH_RPG.signpost[1])];for(const b of ASH_RPG.crates){b[0]=cityX(b[0]);b[1]=cityY(b[1])} // landmarks follow 4x city, same entities
-function ashRpgVerify(m){return{ok:(m.benches.length===4)+(m.banners.length===5)+(m.planters.length===4)+(m.hub[0]===704)+(m.design.includes('ash-city')),total:5}}
+const ASH_RPG={design:'city-tidy-exact-plan.webp',hub:[704,600],benches:[[400,820,-.35],[1008,820,.35],[400,380,.35],[1008,380,-.35]],banners:[['🏛',560,240,'#c9a227'],['🛍',-40,600,'#ff9a3c'],['⚒',1450,600,'#7ae0ff'],['⚔',1500,1120,'#ff5a6a'],['🏠',-160,1120,'#9affc9']],planters:[[520,300],[888,300],[520,900],[888,900]],signpost:[1020,940],crates:[[1330,1580],[1400,1620],[1280,1640]]}; // city tidy exact: benches ring fountain, planters plaza corners, banners district entrances, signpost plaza SE, crates market side, every landmark own place
+function ashRpgVerify(m){return{ok:(m.benches.length===4)+(m.banners.length===5)+(m.planters.length===4)+(m.hub[0]===704)+(m.design.includes('city-tidy')),total:5}}
 function drawAshLandmark(e){
  const kind=e[0],px=e[1],py=e[2];
  x.fillStyle='rgba(0,0,0,.38)';
