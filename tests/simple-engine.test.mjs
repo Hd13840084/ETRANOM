@@ -10,7 +10,7 @@ assert.match(html, /classic\.html/);
 assert.match(html, /updateNpc/, 'NPCs patrol waypoints');
 assert.match(html, /route:\[\[/, 'NPC routes defined');
 assert.match(html, /ents\.sort\(\(a,b\)=>a\.y-b\.y\)/, 'depth sort by feet');
-assert.match(html, /cam\.x=damp\(cam\.x,hero\.x\+lx/, 'camera follows hero frame-rate independently');
+assert.match(html, /cam\.x=damp\(cam\.x,tx,lam,dt\)/, 'Band1 camera soft-deadzone follow frame-rate independently');
 assert.match(html, /function blocked/, 'building/fountain collision');
 assert.match(html, /fountain sparkles/, 'ambient fountain life');
 assert.match(html, /speech bubble/, 'NPC speech bubbles');
@@ -311,7 +311,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-hybrid-exhaustive-city-settlements-v32'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-band1-camera-city-settlements-v33'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -518,7 +518,7 @@ for(const t of ['fountainBase','segmented cobble rim','tapered stone column','ne
 assert(!html.includes("x.roundRect(cx-42,cy-96,84,150,16)"),'purple fountain pedestal rectangle removed');
 console.log('fountain-stone detailed-cobble fps12-15 ok');
 
-for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','hybrid-exhaustive-city-settlements-v32'])assert.ok(html.includes(t),t);
+for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','band1-camera-city-settlements-v33'])assert.ok(html.includes(t),t);
 console.log('designed-framed-roads settlements-forest-regions ok');
 for(const t of ['lamps/signposts aligned to designed framed roads','میدان چاه'])assert.ok(html.includes(t),t);
 console.log('designed-roads lamps-signposts aligned ok');
@@ -527,17 +527,17 @@ for(const t of ['pixel-settlement.webp','pixel-rootwood.webp','pixel-ironhollow.
 assert.ok(!html.includes("im('city','assets/redesign/anime/anime-town.webp')"),'anime town plate removed from city core');
 console.log('pixel-video-town settlements-exact fps ok');
 
-for(const t of ['hybrid-exhaustive-city-settlements-v32','pixel house entity (settlements/regions)','dense pixel dressing everywhere',"placed<(key==='city'?540:1080)",'region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
+for(const t of ['band1-camera-city-settlements-v33','pixel house entity (settlements/regions)','dense pixel dressing everywhere',"placed<(key==='city'?540:1080)",'region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
 assert.ok(!html.includes('anime-region2.webp'),'anime region plates replaced by pixel');
 console.log('big-pixel-world outer-houses-dressing regions ok');
 
 for(const t of ['districts hug the gates','buildings line east/west gates'])assert.ok(html.includes(t),'east-gate '+t);
 console.log('east-gate districts-full ok');
 
-for(const t of ['hybrid-exhaustive-city-settlements-v32','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
+for(const t of ['band1-camera-city-settlements-v33','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
 console.log('ash-city-complete lazy-plates districts prewarm ok');
 
-for(const t of ['hybrid-exhaustive-city-settlements-v32','first superb core camera restored','W<H?700:1080','label clamped inside view, never clipped','no purple fringe','FPS10: shed detail/particles hard and early'])assert.ok(html.includes(t),'city-scale-camera '+t);
+for(const t of ['band1-camera-city-settlements-v33','first superb core camera restored','W<H?700:1080','label clamped inside view, never clipped','no purple fringe','FPS10: shed detail/particles hard and early'])assert.ok(html.includes(t),'city-scale-camera '+t);
 assert.ok(!html.includes("['#a79cc0','#948bb0'"),'purple cobble palette removed');
 console.log('ash-city scale-camera-unify fps10 labels ok');
 // settlements pixel rebuild: Grainfield -> Rootwood -> Ironhollow, own solids/wells/NPC doors
@@ -547,7 +547,7 @@ console.log('simple-engine settlements-pixel-rebuild ok');
 for(const t of ['pixel-env1.webp','pixel-env2.webp','48 individually designed pixel env entities','every detail individually designed/framed/diverse, city then settlements',"scatter(scn,'pebble'","scatter(scn,'lamp'","scatter(scn,'tree'",'gentle living sway, one piece'])assert.ok(html.includes(t),'pixel-env '+t);
 console.log('pixel-env-designed pebbles-trees-lanterns ok');
 
-for(const t of ['mature dark-fantasy Ash City complete map redesign','mature dark-fantasy buildings redesign sheet 4x3','mature dark environment redesign sheet 7x3','hybrid-exhaustive-city-settlements-v32'])assert.ok(html.includes(t),'mature '+t);
+for(const t of ['mature dark-fantasy Ash City complete map redesign','mature dark-fantasy buildings redesign sheet 4x3','mature dark environment redesign sheet 7x3','band1-camera-city-settlements-v33'])assert.ok(html.includes(t),'mature '+t);
 console.log('mature-dark-redesign city-buildings-env ok');
 
 // first-frame repair: boot veil, Persian font, wider camera, HUD no overlap
@@ -555,36 +555,36 @@ for(const k of ['id="boot"','boot veil stays until city plate','Vazirmatn','px V
 console.log('first-frame boot-font-camera-hud ok');
 
 // big Ash City itself: dense blocks fill whole map, no extra empty ring
-for(const t of ['hybrid-exhaustive-city-settlements-v32','First superb core restored: NO dense outer city blocks','const CITY_BLOCKS=[]','dense outer houses removed, plate is the city','bigger world filled: districts everywhere, no empty extra','no secondary street grid, only grand avenues','core plate fills frame like first superb version','first superb tidy HUD: no FPS pill clutter'])assert.ok(html.includes(t),'first-superb '+t);
+for(const t of ['band1-camera-city-settlements-v33','First superb core restored: NO dense outer city blocks','const CITY_BLOCKS=[]','dense outer houses removed, plate is the city','bigger world filled: districts everywhere, no empty extra','no secondary street grid, only grand avenues','core plate fills frame like first superb version','first superb tidy HUD: no FPS pill clutter'])assert.ok(html.includes(t),'first-superb '+t);
 console.log('first-superb core camera HUD no-dense-outer ok');
 
 // settlements first-superb parity chained after city
-for(const t of ['hybrid-exhaustive-city-settlements-v32','settlements first-superb parity','named houses like city/video','settlement quest markers above exact NPC','آسیاب امید','کلبه سورین شکارچی','دهانه معدن کاوه'])assert.ok(html.includes(t),'settlements-chain '+t);
+for(const t of ['band1-camera-city-settlements-v33','settlements first-superb parity','named houses like city/video','settlement quest markers above exact NPC','آسیاب امید','کلبه سورین شکارچی','دهانه معدن کاوه'])assert.ok(html.includes(t),'settlements-chain '+t);
 console.log('settlements first-superb houses well markers ok');
 
 // regions chained: foe patrols hero zone, signs near, boss warned
-for(const t of ['hybrid-exhaustive-city-settlements-v32',"foe patrols hero's own zone",'zone signs near only, boss zone warned','👑 باس منطقه','wolf.zone=-1'])assert.ok(html.includes(t),'regions-chain '+t);
+for(const t of ['band1-camera-city-settlements-v33',"foe patrols hero's own zone",'zone signs near only, boss zone warned','👑 باس منطقه','wolf.zone=-1'])assert.ok(html.includes(t),'regions-chain '+t);
 console.log('regions zone-patrol signs boss-warning ok');
 
 // content chained: settlement NPC own services
-for(const t of ['hybrid-exhaustive-city-settlements-v32','settlement NPC own services beside them','NPC_SVC[n]','غذای گرم نان تازه','کوره روها','جایزه گشت معدن'])assert.ok(html.includes(t),'npc-services '+t);
+for(const t of ['band1-camera-city-settlements-v33','settlement NPC own services beside them','NPC_SVC[n]','غذای گرم نان تازه','کوره روها','جایزه گشت معدن'])assert.ok(html.includes(t),'npc-services '+t);
 console.log('settlement npc own services ok');
 
 // region atlas mastery chained content/systems
-for(const t of ['hybrid-exhaustive-city-settlements-v32','Region Atlas: 10 regions x 6 zones mastery','function atlasPanel','function claimAtlas','regionMastered(r)','اطلس مناطق و تسلط','جایزه تکمیل منطقه'])assert.ok(html.includes(t),'atlas '+t);
+for(const t of ['band1-camera-city-settlements-v33','Region Atlas: 10 regions x 6 zones mastery','function atlasPanel','function claimAtlas','regionMastered(r)','اطلس مناطق و تسلط','جایزه تکمیل منطقه'])assert.ok(html.includes(t),'atlas '+t);
 console.log('region-atlas mastery 60-zones completion-reward ok');
 
-for(const t of ['hybrid-exhaustive-city-settlements-v32','dark fantasy superb obsidian gold, not childish pink','dark fantasy superb grade','superb dark fantasy vignette'])assert.ok(html.includes(t),'dark-superb '+t);
+for(const t of ['band1-camera-city-settlements-v33','dark fantasy superb obsidian gold, not childish pink','dark fantasy superb grade','superb dark fantasy vignette'])assert.ok(html.includes(t),'dark-superb '+t);
 assert.ok(!html.includes('#ffb7d9'),'pink panel border removed');
 console.log('dark-fantasy superb grade obsidian-gold ok');
 
 for(const k of ['blood moon dark fantasy superb','rising embers dark fantasy','superb dark fantasy vignette cached','فانتزی تاریک'])assert(html.includes(k),'dark2 '+k);
-console.log('hybrid-exhaustive-city-settlements-v32 ok');
+console.log('band1-camera-city-settlements-v33 ok');
 
 for(const k of ['boot failsafe: veil never traps the player','boot-failsafe-syntax-v22'])assert.ok(html.includes(k),'boot-failsafe '+k);
 console.log('boot-failsafe syntax-fix ok');
 
-for(const k of ['bigger dark fantasy world','MAP20=6','36x AREA','bigger world filled','hybrid-exhaustive-city-settlements-v32'])assert.ok(html.includes(k),'bigworld '+k);
+for(const k of ['bigger dark fantasy world','MAP20=6','36x AREA','bigger world filled','band1-camera-city-settlements-v33'])assert.ok(html.includes(k),'bigworld '+k);
 console.log('bigger dark fantasy 36x-area filled ok');
 
 // Hybrid 2.5D core: 55deg camera, 8-dir, elevation, roof fade, sun shadow
@@ -603,16 +603,19 @@ for(const k of ['Hybrid 9: depth sorting by feet Y','Hybrid 10: dawn/dusk warm g
 console.log('hybrid25 depth-lighting-water-npc-interaction ok');
 
 // Hybrid 2.5D items 15-23: camera, UI clock, world, env anim, physics, standard
-for(const k of ['Hybrid 15: camera deadzone','Hybrid 16: UI game clock','Hybrid 16: day phase clock','Hybrid 18: drifting cloud shadows','Hybrid 19: physics collision','Hybrid 20-23: final standard registry','Hybrid 2.5D Pixel Art RPG'])assert.ok(html.includes(k),'hybrid25-15-23 '+k);
+for(const k of ['Band1 smart follow: soft deadzone','Hybrid 16: UI game clock','Hybrid 16: day phase clock','Hybrid 18: drifting cloud shadows','Hybrid 19: physics collision','Hybrid 20-23: final standard registry','Hybrid 2.5D Pixel Art RPG'])assert.ok(html.includes(k),'hybrid25-15-23 '+k);
 console.log('hybrid25 camera-ui-world-physics-standard ok');
 
 // Hybrid chain: world panel 1-23 + bench/lamp interaction
-for(const k of ['function hybridPanel','دنیای ۲٫۵ بعدی','از ۱ تا ۲۳','Hybrid 13: bench sit + lamp interaction','نشستن و استراحت روی نیمکت','روشن‌کردن فانوس خیابان','hybrid-exhaustive-city-settlements-v32'])assert.ok(html.includes(k),'hybrid-chain '+k);
+for(const k of ['function hybridPanel','دنیای ۲٫۵ بعدی','از ۱ تا ۲۳','Hybrid 13: bench sit + lamp interaction','نشستن و استراحت روی نیمکت','روشن‌کردن فانوس خیابان','band1-camera-city-settlements-v33'])assert.ok(html.includes(k),'hybrid-chain '+k);
 console.log('hybrid25 world-panel bench-lamp-interaction ok');
 
-for(const k of ['designed ground fallback, never black void','hybrid-exhaustive-city-settlements-v32'])assert.ok(html.includes(k),'ground-fallback '+k);
+for(const k of ['designed ground fallback, never black void','band1-camera-city-settlements-v33'])assert.ok(html.includes(k),'ground-fallback '+k);
 console.log('city-ground-fallback ok');
 
 // Hybrid exhaustive city+settlements: every detail of bands 1-23
-for(const k of ['hybrid-exhaustive-city-settlements-v32','exhaustive scope: Ash City + 3 settlements','audit:{1:','limited camera shake','adjustable zoom','ground micro-detail','alternating footprints','door steps + wall lantern','visible roots at trunk base','fruit dots','jump arc','landing dust','npc greets hero','pond bubbles + shore foam','خواندن تابلوی راهنما','search-','interior fireplace/bed rest','dayPhase()'])assert.ok(html.includes(k),'hybrid-exhaustive '+k);
+for(const k of ['band1-camera-city-settlements-v33','exhaustive scope: Ash City + 3 settlements','audit:{1:','shake <=3px','adjustable zoom','ground micro-detail','alternating footprints','door steps + wall lantern','visible roots at trunk base','fruit dots','jump arc','landing dust','npc greets hero','pond bubbles + shore foam','خواندن تابلوی راهنما','search-','interior fireplace/bed rest','dayPhase()'])assert.ok(html.includes(k),'hybrid-exhaustive '+k);
 console.log('hybrid exhaustive city-settlements 1-23 details ok');
+// Band1 camera exhaustive: city + 3 settlements
+for(const k of ['band1-camera-city-settlements-v33','const CAM1={angle:55','orthographic uniform scale','pixel-snapped','function snapCam','soft deadzone','full-body framing above golden pill','speed-adaptive damping','shake <=3px','pinch zoom','drawBand1Paths','curved beziers','diagonal stone path','one zoom range everywhere'])assert.ok(html.includes(k),'band1-camera '+k);
+console.log('band1 camera city-settlements exhaustive ok');

@@ -129,7 +129,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-hybrid-exhaustive-city-settlements-v32'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-band1-camera-city-settlements-v33'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -274,7 +274,7 @@ function loadSave(){const parse=k=>{try{const v=JSON.parse(localStorage.getItem(
 let S=loadSave();
 S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;S.story??=0;S.bosses??={};S.lore??={};S.day??=null;S.audit??=[];S.admin??=0;S.mkt??={sold:0,bought:0};S.sakura??='';S.cards??={};S.fish??={};S.garden??={};S.aura??=0;S.auras??={0:1};S.zm??={};S.album??={};S.fortune??='';S.bond??={};S.bondDay??='';S.home??={};S.treasure??='';S.race??={day:'',best:0,wins:0};S.exped??={day:'',base:0,need:5,done:0};S.evo??={};S.stars??={};S.rush??={};IMG.hero.src='assets/redesign/anime/hero-'+S.cls+'.webp?v='+BUILD;if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
 // save integrity (security): clamp tampered/corrupt values, checksum on every save
-function clampSave(){if(!S.mat||typeof S.mat!=='object')S.mat={};if(!S.set||typeof S.set!=='object')S.set={zoom:1,labels:1,vibe:1};S.set.zoom=Math.min(1.25,Math.max(.85,+S.set.zoom||1));if(!['warrior','wizard','ranger','priest','assassin','paladin','shaman','summoner','monk','gunner'].includes(S.cls))S.cls='warrior';S.lv=Math.min(100,Math.max(1,S.lv|0||1));S.coin=Math.min(9999999,Math.max(0,S.coin|0));S.pot=Math.min(999,Math.max(0,S.pot|0));S.atk=Math.min(9999,Math.max(0,S.atk|0));S.def=Math.min(9999,Math.max(0,S.def|0));S.hp=Math.max(1,Math.min(100+(S.lv-1)*24,S.hp|0||100));S.mp=Math.max(0,Math.min(50+(S.lv-1)*10,S.mp|0));for(const k in S.mat)S.mat[k]=Math.min(9999,Math.max(0,S.mat[k]|0))}
+function clampSave(){if(!S.mat||typeof S.mat!=='object')S.mat={};if(!S.set||typeof S.set!=='object')S.set={zoom:1,labels:1,vibe:1};S.set.zoom=Math.min(1.5,Math.max(.7,+S.set.zoom||1));if(!['warrior','wizard','ranger','priest','assassin','paladin','shaman','summoner','monk','gunner'].includes(S.cls))S.cls='warrior';S.lv=Math.min(100,Math.max(1,S.lv|0||1));S.coin=Math.min(9999999,Math.max(0,S.coin|0));S.pot=Math.min(999,Math.max(0,S.pot|0));S.atk=Math.min(9999,Math.max(0,S.atk|0));S.def=Math.min(9999,Math.max(0,S.def|0));S.hp=Math.max(1,Math.min(100+(S.lv-1)*24,S.hp|0||100));S.mp=Math.max(0,Math.min(50+(S.lv-1)*10,S.mp|0));for(const k in S.mat)S.mat[k]=Math.min(9999,Math.max(0,S.mat[k]|0))}
 function saveSig(){let h=5381;const t=[S.lv,S.coin,S.pot,S.atk,S.def,S.kills,S.qdone].join(':');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h}
 if(S._sig!==undefined&&S._sig!==saveSig())clampSave(); // tampered save: values re-clamped, never trusted raw
 clampSave();
@@ -568,6 +568,8 @@ const HYBRID25={camAngle:55,tilt:.82,pixelPerfect:1,dirs:['E','SE','S','SW','W',
  systems:['camera','render','pixel','terrain','building','collision','depth','animation','lighting','npc','interaction','interior','weather','world','ui','save'],style:'Hybrid 2.5D Pixel Art RPG',
  scope:['city','settlement','rootwood','ironhollow'], // exhaustive scope: Ash City + 3 settlements first
  audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'pixel-perfect DPR1 multi-step shade outline',3:'terrain layers terraces footprints leaves pebbles roots',4:'building volume door steps wall-lantern chimney-smoke roof-fade solid',5:'cobble avenues curb cart-tracks plaza rings',6:'trees roots fruit sway trunk-solid',7:'bench lamp signpost crate barrel brazier scale shadow',8:'8dir idle walk run turn jump sit sleep interact',9:'depth feet-Y plus elevation occluder',10:'dawn noon dusk night midnight windows lanterns',11:'fountain well pond ripples foam shallow-slow deep-blocked',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
+const CAM1={angle:55,tilt:.82,ortho:1,rotation:'fixed',zoomMin:.7,zoomMax:1.5,deadX:34,deadY:26,lookX:30,lookY:20,shakeMax:3,scope:['city','settlement','rootwood','ironhollow'],checklist:'Band1 camera: 50-60 three-quarter roof front side height full-body orthographic fixed-rotation smooth-smart-follow zoom wheel pinch shake-limited depth pixel-perfect straight diagonal curved paths natural 4dir one zoom range everywhere'}; // Band1 exhaustive camera spec
+function snapCam(v,sc){return Math.round(v*sc)/sc} // Band1 pixel-perfect: camera snapped to screen pixel grid, no shimmer
 let camShake=0,footprints=[],printAcc=0,printSide=1; // Hybrid 1/3/8/15: limited shake + fading footprints
 function dayPhase(){const ph=(tNow%240)/240;return ph<.18?'morning':ph<.38?'noon':ph<.55?'evening':ph<.72?'dusk':ph<.9?'night':'midnight'} // Hybrid 10/12/16
 function face8(vx,vy,prev){if(Math.hypot(vx,vy)<8)return prev??2;let a=Math.atan2(vy/.82,vx);if(a<0)a+=Math.PI*2;return Math.round(a/(Math.PI/4))%8}
@@ -1256,6 +1258,20 @@ function drawWeather(){const wt=weather();if(scene==='inside'||wt[2]===0||fpsEma
   else{x.fillStyle='rgba(210,190,255,.35)';x.beginPath();x.arc(px,py,9+(i%4)*4,0,7);x.fill()}}
  x.restore()}
 const PETAL=Array.from({length:18},(_,i)=>[((i*613)%1600),((i*389)%1100)]); // precomputed petal seeds (FPS)
+function drawBand1Paths(w){ // Band1 paths: straight avenues exist; add diagonal + curved cobble paths in city+3 settlements, depth-flat on ground
+ if(!CAM1.scope.includes(scene))return;const b=frameBounds;
+ const paths=[[.08,.86,.30,.62,.52,.70,.74,.50],[.12,.30,.34,.44,.58,.34,.88,.46],[.20,.92,.38,.74,.62,.80,.86,.62]]; // curved beziers across plate
+ for(const q of paths){for(let i=0;i<=44;i++){const t=i/44,u=1-t;
+  const px=(u*u*u*q[0]+3*u*u*t*q[2]+3*u*t*t*q[4]+t*t*t*q[6])*w.pw;
+  const py=(u*u*u*q[1]+3*u*u*t*q[3]+3*u*t*t*q[5]+t*t*t*q[7])*w.ph;
+  if(px<b.x0||px>b.x1||py<b.y0||py>b.y1)continue;
+  x.fillStyle=i%2?'rgba(214,196,168,.50)':'rgba(168,150,128,.50)';
+  x.beginPath();x.ellipse(px,py,17,17*CAM1.tilt*.62,0,0,7);x.fill(); // foreshortened by 55deg tilt
+  x.fillStyle='rgba(70,58,48,.35)';x.beginPath();x.ellipse(px,py+5,15,4,0,0,7);x.fill()}}
+ // diagonal stone path NW-SE
+ for(let i=0;i<=30;i++){const px=(.16+.68*i/30)*w.pw,py=(.16+.62*i/30)*w.ph;
+  if(px<b.x0||px>b.x1||py<b.y0||py>b.y1)continue;
+  x.fillStyle='rgba(196,178,150,.45)';x.beginPath();x.ellipse(px,py,15,15*CAM1.tilt*.62,.6,0,7);x.fill()}}
 function drawRoadLife(w){ // anime road life: lamps, signposts, sakura petals — all viewport-culled (FPS)
  if(scene==='inside'||fpsEma<19)return; // FPS12-15: road dressing sheds first, sharpness/buildings never
  const b=frameBounds||viewBounds(),cx=w.pw/2,cy=scene==='city'?w.ph/2:w.ph*.54; // lamps/signposts aligned to designed framed roads
@@ -1534,7 +1550,7 @@ function stepSim(dt){
   else hero.stuck=Math.max(0,(hero.stuck||0)-dt*2);
   if(hero.wx!==undefined&&Math.hypot(hero.tx-hero.x,hero.ty-hero.y)<26){hero.tx=hero.wx;hero.ty=hero.wy;delete hero.wx;delete hero.wy;hero.stuck=0}}
  hero.moving=Math.hypot(hero.vx,hero.vy)>22;
- if(hero.jumpT>0){hero.jumpT-=dt;if(hero.jumpT<=0){camShake=Math.max(camShake,2.2);for(let i=0;i<6;i++)parts.push({x:hero.x+(Math.random()-.5)*30,y:hero.y+3,vx:(Math.random()-.5)*36,vy:-8-Math.random()*12,l:.45,r:4+Math.random()*4})}} // Hybrid 8: landing dust + tiny shake
+ if(hero.jumpT>0){hero.jumpT-=dt;if(hero.jumpT<=0){camShake=Math.min(CAM1.shakeMax,Math.max(camShake,2.2));for(let i=0;i<6;i++)parts.push({x:hero.x+(Math.random()-.5)*30,y:hero.y+3,vx:(Math.random()-.5)*36,vy:-8-Math.random()*12,l:.45,r:4+Math.random()*4})}} // Hybrid 8: landing dust + tiny shake
  if(hero.sitT>0)hero.sitT-=dt;
  if(hero.moving&&scene!=='inside'){printAcc+=moved;if(printAcc>42){printAcc=0;printSide*=-1; // Hybrid 3: alternating footprints fade
    footprints.push({x:hero.x+printSide*9,y:hero.y+4,a:Math.atan2(hero.vy,hero.vx),l:6,sc:scene});if(footprints.length>90)footprints.shift()}}
@@ -1564,9 +1580,14 @@ function stepSim(dt){
  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-2.2*dt)}
  // camera: frame-rate independent damping + velocity lookahead, clamped to plate
  const sc=scale(),vw=W/sc,vh=H/sc;
- let lx=Math.max(-26,Math.min(26,hero.vx*.055)),ly=Math.max(-18,Math.min(18,hero.vy*.055));
- if(Math.abs(hero.x-cam.x)<34)lx=cam.x-hero.x;if(Math.abs(hero.y-cam.y)<26)ly=cam.y-hero.y; // Hybrid 15: camera deadzone, no jitter
- cam.x=damp(cam.x,hero.x+lx,12,dt);cam.y=damp(cam.y,hero.y+ly,12,dt)
+ // Band1 smart follow: soft deadzone (no jitter, no snap), velocity lookahead, speed-adaptive damping, full-body framing above golden pill
+ const dxh=hero.x-cam.x,dyh=hero.y+34-cam.y; // +34: hero full body framed above bottom pill, head below HUD
+ const soft=(d,dead)=>Math.abs(d)<=dead?0:d-Math.sign(d)*dead;
+ const tx=cam.x+soft(dxh,CAM1.deadX)+Math.max(-CAM1.lookX,Math.min(CAM1.lookX,hero.vx*.06));
+ const ty=cam.y+soft(dyh,CAM1.deadY)+Math.max(-CAM1.lookY,Math.min(CAM1.lookY,hero.vy*.06));
+ const spd=Math.hypot(hero.vx,hero.vy),lam=spd>320?9:spd>40?6.5:4; // gentle idle, firmer run, frame-rate independent
+ cam.x=damp(cam.x,tx,lam,dt);cam.y=damp(cam.y,ty,lam,dt);
+ camShake*=Math.exp(-9*dt);if(camShake<.02)camShake=0; // Band1 shake: time-based decay, capped below
  if(Math.hypot(hero.x-cam.x,hero.y-cam.y)>Math.min(vw,vh)*.30){cam.x=hero.x;cam.y=hero.y} // hero never lost off-centre
  cam.x=Math.max(-w.ox+vw/2,Math.min(w.pw+w.ox-vw/2,cam.x));cam.y=Math.max(-w.oy+vh/2,Math.min(w.ph+w.oy-vh/2,cam.y));
  if(scene==='city'&&hero.x>-80&&hero.x<w.pw+80&&hero.y>-80&&hero.y<w.ph+80){ // core plate fills frame like first superb version
@@ -1601,9 +1622,9 @@ function draw(){
  if(!W||!H||!DPR)rs();
  const w=WORLD[scene]||WORLD.city,sc=scale();frameBounds=viewBounds();frameProps=propsInView(frameBounds); // one spatial query per frame, reused (FPS)
  x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#17102a';x.fillRect(0,0,W,H);
- x.save();x.translate(W/2+(camShake?(Math.random()-.5)*camShake:0),H/2+(camShake?(Math.random()-.5)*camShake:0));x.scale(sc,sc);x.translate(-cam.x,-cam.y);if(camShake>0)camShake*=.82; // Hybrid 1: very limited camera shake
+ x.save();const rcx=snapCam(cam.x,sc),rcy=snapCam(cam.y,sc);x.translate(W/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0),H/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0));x.scale(sc,sc);x.translate(-rcx,-rcy); // Band1: orthographic uniform scale, pixel-snapped, shake <=3px
  const img=IMG[w.img];
- drawGround(w);drawHybridTerrain(w);if(scene!=='city'&&scene!=='settlement')drawRoadLife(w);drawGroundDetails(w); // pixel plate core, living bodies on top
+ drawGround(w);drawHybridTerrain(w);drawBand1Paths(w);if(scene!=='city'&&scene!=='settlement')drawRoadLife(w);drawGroundDetails(w); // pixel plate core, living bodies on top
  // super-graphical living light (video style): hero glow, crystal pulse, fog
  if(detail>.55){const hg=x.createRadialGradient(hero.x,hero.y-40,8,hero.x,hero.y-40,210);
   hg.addColorStop(0,'rgba(255,220,150,.30)');hg.addColorStop(1,'rgba(255,220,150,0)');
@@ -2727,14 +2748,14 @@ function trainComp(){if(S.coin<60)return toast('سکه کافی نیست');S.coi
 function trainMount(){if(!S.mount||S.coin<50)return toast('سکه کافی نیست');S.coin-=50;S.mountLv++;save();toast('🐴 اسب خاکستر سطح '+S.mountLv+' · سریع‌تر شد');compPanel()}
 function hybridPanel(){const rows=[['۱ دوربین سه‌ربع','زاویه ۵۵ درجه، سقف و دیوار و بدن کامل دیده می‌شود'],['۲ گرافیک پیکسلی','جزئیات بالا، پیکسل تیز و سایه چندمرحله‌ای'],['۳ زمین لایه‌ای','چمن، خاک، سنگ‌فرش، آب و اختلاف ارتفاع'],['۴ ساختمان حجمی','در و پنجره و سقف، جامد، سقف پشت ساختمان شفاف'],['۵ جاده‌ها','سنگ‌فرش متصل به ساختمان و میدان و دروازه'],['۶ پوشش گیاهی','درخت متنوع با تنه جامد و سایه'],['۷ اشیای محیطی','نیمکت، فانوس، بشکه، صندوق با مقیاس درست'],['۸ کاراکتر ۸ جهته','راه‌رفتن و دویدن با دست و پا و سایه'],['۹ عمق و سورت','ترتیب نمایش بر اساس جای واقعی پا'],['۱۰ نورپردازی','چرخه شب و روز و نور فانوس و پنجره'],['۱۱ آب زنده','موج و برق نور و پل روی رود'],['۱۲ NPC زنده','گشت، گفت‌وگو و خدمات کنار ساختمان خودشان'],['۱۳ تعامل','در، نیمکت، فانوس، چاه، صندوق و NPC'],['۱۴ داخلی ساختمان','هر ساختمان فضای داخلی مستقل خودش'],['۱۵ دوربین هوشمند','دنبال‌کردن نرم و زوم قابل تنظیم'],['۱۶ رابط کاربری','HUD خلوت، مینی‌مپ و پنل طلایی'],['۱۷ جهان','شهر، ۳ آبادی و ۱۰ منطقه با ۶ محدوده'],['۱۸ انیمیشن محیط','باد، دود، پرنده، آب و خاکستر شب'],['۱۹ فیزیک و برخورد','ساختمان و درخت و سنگ جامد، چمن قابل عبور'],['۲۰ معماری فنی','دوربین، رندر، برخورد، عمق، ذخیره'],['۲۱ تفاوت سبک','خوانایی بالا و عمق زیاد با هم'],['۲۲ نمونه نهایی','شهری، جنگلی و روستایی پیکسلی'],['۲۳ استاندارد نهایی','Hybrid 2.5D Pixel Art RPG']];
  show('<div class="card"><b>🧭 دنیای ۲٫۵ بعدی ETRANOM</b><br>دوربین سه‌ربع از بالا با عمق ایزومتریک کنترل‌شده؛ زمین خوانا، ساختمان و درخت و کاراکتر حجمی.</div>'+
- '<div class="row"><span>🔍 زوم دوربین</span><button onclick="S.set.zoom=S.set.zoom>=1.25?.85:S.set.zoom+.2;save();hybridPanel()">'+Math.round(S.set.zoom*100)+'٪</button></div>'+
+ '<div class="row"><span>🔍 زوم دوربین</span><button onclick="S.set.zoom=S.set.zoom>=1.5?.7:Math.min(1.5,S.set.zoom+.2);save();hybridPanel()">'+Math.round(S.set.zoom*100)+'٪</button></div>'+
  '<div class="row"><span>✨ جلوه‌های زنده محیط</span><button onclick="S.fx=S.fx===0?1:0;save();hybridPanel()">'+(S.fx===0?'خاموش':'روشن')+'</button></div>'+
  rows.map(r=>'<div class="row"><span>✅ '+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+closeBtn(),'دنیای ۲٫۵ بعدی','🧭','از ۱ تا ۲۳ · شهر خاکستر و ۳ آبادی')}
 function settingsPanel(){
  show('<div class="row"><span>✨ ذرات و جلوه‌های زنده محیط</span><button onclick="S.fx=S.fx===0?1:0;save();settingsPanel()">'+(S.fx===0?'خاموش':'روشن')+'</button></div>'+
  '<div class="row"><span>🔊 صدای بازی</span><button onclick="S.snd=S.snd?0:1;if(!S.snd)stopAmb();save();settingsPanel()">'+(S.snd?'روشن':'خاموش')+'</button></div>'+
  '<div class="row"><span>🎵 موسیقی محیطی هر مکان</span><button onclick="S.amb=S.amb?0:1;if(!S.amb)stopAmb();else ambience();save();settingsPanel()">'+(S.amb?'روشن':'خاموش')+'</button></div>'+
- '<div class="row"><span>🔍 زوم دوربین</span><button onclick="S.set.zoom=S.set.zoom>=1.25?.85:S.set.zoom+.2;save();settingsPanel()">'+Math.round(S.set.zoom*100)+'٪</button></div>'+
+ '<div class="row"><span>🔍 زوم دوربین</span><button onclick="S.set.zoom=S.set.zoom>=1.5?.7:Math.min(1.5,S.set.zoom+.2);save();settingsPanel()">'+Math.round(S.set.zoom*100)+'٪</button></div>'+
  '<div class="row"><span>📳 لرزش گوشی در نبرد</span><button onclick="S.set.vibe=S.set.vibe?0:1;save();settingsPanel()">'+(S.set.vibe?'روشن':'خاموش')+'</button></div>'+
  '<div class="row"><span>💾 ذخیره خودکار روی گوشی</span><b>روشن</b></div>'+
  '<div class="row"><span>🕹 کنترل</span><b>جوی‌استیک + لمس زمین</b></div>'+
@@ -2878,7 +2899,8 @@ function jend(){jid=null;joy={x:0,y:0};knob.style.left='34px';knob.style.top='34
 joyEl.addEventListener('pointerup',jend);joyEl.addEventListener('pointercancel',jend);
 function jmove(e){const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left+59),dy=e.clientY-(r.top+59);const d=Math.hypot(dx,dy);
  if(d>42){dx*=42/d;dy*=42/d}knob.style.left=(34+dx)+'px';knob.style.top=(34+dy)+'px';joy={x:dx/42,y:dy/42};hero.tx=null}
-cv.addEventListener('pointerdown',e=>{const sc=scale();
+const pinchPts=new Map();let pinchD=0; // Band1 pinch zoom (mobile), cancels tap-to-walk
+cv.addEventListener('pointerdown',e=>{pinchPts.set(e.pointerId,[e.clientX,e.clientY]);if(pinchPts.size===2){hero.tx=null;const a=[...pinchPts.values()];pinchD=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);return}const sc=scale();
  const q=nearestFree(cam.x+(e.clientX-W/2)/sc,cam.y+(e.clientY-H/2)/sc);
  hero.tx=q[0];hero.ty=q[1];hero.stuck=0;delete hero.wx;delete hero.wy});
 const keysDown=new Set();
@@ -2897,5 +2919,10 @@ addEventListener('keydown',e=>{const k=physKey(e);
  keysDown.add(k);syncKeys()});
 addEventListener('keyup',e=>{keysDown.delete(physKey(e));syncKeys()});
 addEventListener('blur',()=>{keysDown.clear();syncKeys();joy={x:0,y:0}});
+cv.addEventListener('pointermove',e=>{if(!pinchPts.has(e.pointerId))return;pinchPts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinchPts.size===2&&pinchD>0){const a=[...pinchPts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+ S.set.zoom=Math.max(CAM1.zoomMin,Math.min(CAM1.zoomMax,(S.set.zoom||1)*d/pinchD));pinchD=d}});
+const pinchEnd=e=>{pinchPts.delete(e.pointerId);if(pinchPts.size<2){pinchD=0;save()}};
+cv.addEventListener('pointerup',pinchEnd);cv.addEventListener('pointercancel',pinchEnd);
 cv.addEventListener('wheel',e=>{e.preventDefault();S.set.zoom=Math.max(.7,Math.min(1.5,(S.set.zoom||1)+(e.deltaY<0?.08:-.08)));save()},{passive:false}); // Hybrid 1/15: adjustable zoom
 </script></body></html>
