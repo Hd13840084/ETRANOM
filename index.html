@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-chain-fps-road-v96"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-chain-fps-road-v96"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-city-wall-clean-map-v97"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-city-wall-clean-map-v97"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -145,7 +145,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-chain-fps-road-v96'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-city-wall-clean-map-v97'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
 const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?360000:720000; // fps-cellfix lighter render budget, pixelated upscale sharp // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.05:.12; // phone entry: first frame light, DPR rises only when FPS proves it // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -364,7 +364,7 @@ function zmProg(kind){if(scene!=='forest'&&scene!=='region')return '';const cm=r
  return cm}
 function zmLine(){if(scene!=='forest'&&scene!=='region')return '';const z=zmState();
  return '<br>🏅 تسلط '+areaName()+': '+(z.done?'✅ کامل':'⚔ '+z.k+'/۳ · '+ZONE_NODE[curArea()][0]+' '+z.g+'/۱')}
-const MAP20=2.2; // chain-fps-road-v96: outside map very small, narrow tidy ring only (design outside-very-small-tidy-v91.webp shown first); hero/building sizes unchanged
+const MAP20=2.2; // city-wall-clean-map-v97: outside map very small, narrow tidy ring only (design outside-very-small-tidy-v91.webp shown first); hero/building sizes unchanged
 const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP20:1)),h:Math.round(ph*(big?MAP20:1)),ox:Math.round(pw*(big?MAP20-1:0)/2),oy:Math.round(ph*(big?MAP20-1:0)/2)}); // very small outer ring 3098x3872 per scene, exact tidy places, no dense outside
 const WORLD={city:mkW(1408,1760,'city'),inside:mkW(1792,1344,'inside',0),forest:mkW(1408,1760,'forest'),settlement:mkW(1408,1760,'settlement'),rootwood:mkW(1408,1760,'rootwood'),ironhollow:mkW(1408,1760,'ironhollow'),region:mkW(1408,1760,'region2')};
 const wMin=w=>[-w.ox,-w.oy],wMax=w=>[w.pw+w.ox,w.ph+w.oy];
@@ -459,6 +459,8 @@ const BUILDING_SOLIDS=doors.filter(d=>!d.forest&&!d.settlement&&!d.rootwood&&!d.
 // South gate wall: solid wall segments flank the gate gap so the wall
 // beside the gate cannot be bypassed/clipped through; only the gate opening passes.
 const SOUTH_WALL=[[430,1560,215,70],[763,1560,215,70]]; // pixel south gate flanks
+const CITY_WALL=[[-640,-760,1226,70],[822,-760,1290,70],[-640,2240,1226,70],[822,2240,1290,70],[-640,-690,70,1452],[-640,998,70,1242],[2042,-690,70,1452],[2042,998,70,1242]]; // complete city wall impassable, only 4 gate gaps pass: north/south x586-822, west/east y762-998
+const CITY_WALL_DESIGN='city-wall-clean-map-v97.webp';function cityWallVerify(m){return{ok:(m.segments===8)+(m.gaps===4)+(m.oldPlate===0)+(m.buildings===11)+(m.design.includes('city-wall')),total:5}}
 const solids=[...BUILDING_SOLIDS.map(r=>r.slice(0,4)),...SOUTH_WALL,[JOB_TOWER.x-132,JOB_TOWER.y-340,264,352]]; // buildings + south wall + job tower solid; gate gap and tower step open
 // First superb core restored: NO dense outer city blocks. The mature
 // pixel-town plate IS the city (guild top, crystal fountain centre, shop
@@ -510,7 +512,7 @@ const pets=[{x:560,y:920,route:[[560,920],[650,975],[560,1030]],ri:0,wait:0,dir:
 for(const d of doors){if(d.plaza)continue;d.x=cityX(d.x);d.y=cityY(d.y)}
 for(const r of BUILDING_SOLIDS){r[0]=r[4].x-120;r[1]=r[4].y-240}
 for(const r of SOUTH_WALL){const x0=cityX(r[0]),x1=cityX(r[0]+r[2]);r[0]=x0;r[2]=x1-x0;r[1]=cityY(r[1])}
-solids.splice(0,BUILDING_SOLIDS.length+SOUTH_WALL.length,...BUILDING_SOLIDS.map(r=>r.slice(0,4)),...SOUTH_WALL.map(r=>r.slice()));
+solids.splice(0,BUILDING_SOLIDS.length+SOUTH_WALL.length,...BUILDING_SOLIDS.map(r=>r.slice(0,4)),...SOUTH_WALL.map(r=>r.slice()));solids.push(...CITY_WALL.map(r=>r.slice())); // complete wall collision
 for(const k in SETTLE){const st=SETTLE[k];st.well[0]=wideX(st.well[0]);for(const h of st.houses)h[1]=wideX(h[1]);for(const r of st.solids)wideRect(r)}
 for(const d of CITY_DISTRICTS){d[1]=cityX(d[1]);d[2]=cityY(d[2])}
 for(const e of npcs){e.x=cityX(e.x);e.y=cityY(e.y);for(const pt of e.route){pt[0]=cityX(pt[0]);pt[1]=cityY(pt[1])}}
@@ -1827,17 +1829,17 @@ function drawDesignedCityGround(w,b){
     g.fillStyle='rgba(255,255,255,.3)';for(let k=0;k<3;k++){g.beginPath();g.arc(px+12+rnd(px+k,py)*24,py+7+rnd(py,px+k)*14,1.6,0,7);g.fill()}
     g.strokeStyle='rgba(50,38,76,.35)';g.lineWidth=1.3;g.beginPath();g.moveTo(px+11,py+21);g.quadraticCurveTo(px+24,py+25,px+37,py+20);g.stroke()}
    g.restore()};
-  cobbleRoad(1024,60,1024,1536,300);cobbleRoad(40,735,2008,735,280);
-  cobbleRoad(276,822,799,1044,170);cobbleRoad(1628,945,1884,845,170);cobbleRoad(369,1298,1024,1400,170);
+  cobbleRoad(704,40,704,1720,150);cobbleRoad(40,740,1368,740,140); // clean designed ground roads aligned fountain/buildings, no old photo under map
+  cobbleRoad(704,740,230,810,85);cobbleRoad(704,740,1210,830,85);cobbleRoad(704,740,704,1450,85);cobbleRoad(704,740,390,1160,85);cobbleRoad(704,740,1150,430,85);
   // plaza: concentric framed cobble rings around fountain
-  for(let ringI=0;ringI<5;ringI++){const rx=300+ringI*62,ry=rx*.66,n=26+ringI*8;
-   for(let i=0;i<n;i++){const a=i/n*Math.PI*2+ringI*.11,px=fountain.x+Math.cos(a)*rx,py=fountain.y+Math.sin(a)*ry;
+  for(let ringI=0;ringI<5;ringI++){const rx=150+ringI*31,ry=rx*.66,n=26+ringI*8;
+   for(let i=0;i<n;i++){const a=i/n*Math.PI*2+ringI*.11,px=704+Math.cos(a)*rx,py=740+Math.sin(a)*ry;
     g.fillStyle='rgba(15,10,28,.45)';g.beginPath();g.ellipse(px,py+4,43,20,a,0,7);g.fill();
     g.fillStyle=(i+ringI)%3===0?'#d2c7e6':(i+ringI)%2?'#bcaed4':'#9d8fbc';g.beginPath();g.ellipse(px,py,42,19,a,0,7);g.fill();
     g.strokeStyle='rgba(32,24,52,.68)';g.lineWidth=2.6;g.stroke();
     g.fillStyle='rgba(255,248,225,.4)';g.beginPath();g.ellipse(px-13,py-7,13,4.5,a-.4,0,7);g.fill();
     g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.arc(px+9,py+3,2,0,7);g.arc(px+19,py-4,1.6,0,7);g.fill()}}
-  g.strokeStyle='rgba(90,78,110,.45)';g.lineWidth=4;g.beginPath();g.ellipse(fountain.x,fountain.y,610,402,0,0,7);g.stroke(); // muted plaza edge, no yellow ellipse
+  g.strokeStyle='rgba(90,78,110,.45)';g.lineWidth=4;g.beginPath();g.ellipse(704,740,305,201,0,0,7);g.stroke(); // muted plaza edge, no yellow ellipse
   cityGroundCache=c}
  const ox=CITY4.cx-w.pw,oy=CITY4.cy-w.ph,vx=Math.max(ox,b.x0),vy=Math.max(oy,b.y0),vx1=Math.min(ox+w.pw*2,b.x1),vy1=Math.min(oy+w.ph*2,b.y1); // fallback follows 4x city coords, dark ash ground never green-only
  if(vx1>vx&&vy1>vy)x.drawImage(cityGroundCache,(vx-ox)/2,(vy-oy)/2,(vx1-vx)/2,(vy1-vy)/2,vx,vy,vx1-vx,vy1-vy)}
@@ -2009,7 +2011,7 @@ function drawGround(w){
  if(b.x0<0||b.y0<0||b.x1>w.pw||b.y1>w.ph){const heroCore=scene==='city'?(hero.x>cityX(0)-40&&hero.x<cityX(w.pw)+40&&hero.y>cityY(0)-40&&hero.y<cityY(w.ph)+40):(hero.x>wideX(0)-40&&hero.x<wideX(w.pw)+40&&hero.y>-40&&hero.y<w.ph+40); // 4x city core bounds
   if(heroCore&&['city','settlement','rootwood','ironhollow'].includes(scene)){x.fillStyle=scene==='ironhollow'?'#4a3d33':scene==='rootwood'?'#2b4a31':scene==='settlement'?'#54683a':'#3d4a3a';x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);try{x.globalAlpha=.26;x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);x.globalAlpha=1}catch(e){x.globalAlpha=1}} // edge: plain ground only, no unrelated outer tiles/houses at core edge; muted, no bright green corner
   else drawOuter(w,b)} // outer districts only when hero truly leaves core: no double full-screen blit
- if(scene==='city'){if(!blitPlate(IMG.city,w,b)){ensureImg('city');drawDesignedCityGround(w,b)}return} // pixel-town plate core exactly like Grainfield; designed ground fallback, never black void if plate late; no simple vector ground/buildings/fountain overlay
+ if(scene==='city'){drawDesignedCityGround(w,b);return} // old city photo plate removed: designed cobble ground only, buildings are separate entities, nothing painted underneath
  const plate=scene==='region'?IMG[REGIONS[curRegion].img]:IMG[scene];
  if(blitPlate(plate,w,b)){ // visible crop of full-res pre-rendered plate only, sharp
   return} // pixel plate roads already designed; no vector road overlay
@@ -2312,6 +2314,25 @@ function drawProp(q){
  }
  x.restore();
 }
+function drawCityWall(){const b=frameBounds; // complete designed wall: brick segments, crenellations, corner towers, 4 gate arches
+ for(const r of CITY_WALL){if(r[0]>b.x1||r[0]+r[2]<b.x0||r[1]>b.y1+80||r[1]+r[3]<b.y0)continue;
+  x.fillStyle='rgba(0,0,0,.42)';x.fillRect(r[0]+6,r[1]+r[3]-4,r[2],18);
+  const g=x.createLinearGradient(0,r[1],0,r[1]+r[3]);g.addColorStop(0,'#8d84a8');g.addColorStop(.5,'#655a82');g.addColorStop(1,'#453a5e');
+  x.fillStyle=g;x.fillRect(r[0],r[1],r[2],r[3]);x.strokeStyle='#c9a227';x.lineWidth=3;x.strokeRect(r[0],r[1],r[2],r[3]);
+  x.fillStyle='#7a6f96';const horiz=r[2]>r[3];
+  if(horiz)for(let bx=r[0]+8;bx<r[0]+r[2]-34;bx+=56)x.fillRect(bx,r[1]-20,34,22);
+  else for(let by=r[1]+8;by<r[1]+r[3]-34;by+=56)x.fillRect(r[0]-20,by,22,34);
+  x.strokeStyle='rgba(30,22,48,.45)';x.lineWidth=2;
+  if(horiz)for(let bx=r[0]+44;bx<r[0]+r[2];bx+=56){x.beginPath();x.moveTo(bx,r[1]+8);x.lineTo(bx,r[1]+r[3]-8);x.stroke()}
+  else for(let by=r[1]+44;by<r[1]+r[3];by+=56){x.beginPath();x.moveTo(r[0]+8,by);x.lineTo(r[0]+r[2]-8,by);x.stroke()}}
+ for(const [tx,ty] of [[-640,-760],[2042,-760],[-640,2240],[2042,2240]]){if(tx<b.x0-160||tx>b.x1+80||ty<b.y0-220||ty>b.y1+80)continue;
+  x.fillStyle='#554870';x.fillRect(tx-18,ty-120,106,190);x.strokeStyle='#c9a227';x.lineWidth=3;x.strokeRect(tx-18,ty-120,106,190);
+  x.fillStyle='#3a2c57';x.beginPath();x.moveTo(tx-30,ty-120);x.lineTo(tx+35,ty-190);x.lineTo(tx+100,ty-120);x.closePath();x.fill();x.stroke();
+  x.fillStyle='#ffdf8a';x.fillRect(tx+22,ty-92,26,38);x.strokeRect(tx+22,ty-92,26,38)}
+ for(const [gx,gy,vert] of [[704,-725,0],[704,2275,0],[-605,880,1],[2077,880,1]]){if(gx<b.x0-260||gx>b.x1+260||gy<b.y0-320||gy>b.y1+260)continue;
+  x.strokeStyle='#c9a227';x.lineWidth=16;x.beginPath();
+  if(vert){x.moveTo(gx,gy-118);x.quadraticCurveTo(gx+(gx<704?-70:70),gy,gx,gy+118)}else{x.moveTo(gx-118,gy);x.quadraticCurveTo(gx,gy-112,gx+118,gy)}x.stroke();
+  x.fillStyle='#ffdf8a';x.beginPath();x.arc(gx,gy-(vert?0:96),13,0,7);x.fill()}}
 function drawSouthWall(){if(hero.y<1700)return; // cull far from south wall
  for(const r of SOUTH_WALL){x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(r[0]+r[2]/2,r[1]+r[3]+8,r[2]/2,16,0,0,7);x.fill();
   const g=x.createLinearGradient(0,r[1],0,r[1]+r[3]);g.addColorStop(0,'#9c93b5');g.addColorStop(1,'#655a82');
@@ -2986,7 +3007,7 @@ function draw(){
  x.save();const rcx=snapCam(cam.x,sc),rcy=snapCam(cam.y,sc);x.translate(W/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0),H/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0));x.rotate(camYaw);x.scale(sc,sc);x.translate(-rcx,-rcy); // Band1: orthographic uniform scale + adjustable yaw rotation, pixel-snapped, shake <=3px
  const img=IMG[w.img];
  const cleanCore=['city','settlement','rootwood','ironhollow'].includes(scene); // clean first-superb map: plate is the map, band systems stay, overlay layers off
- drawGround(w);if(scene==='city')for(const p of SETTLE_PLAZAS)drawSettlePlazaGround(p); // settlement plaza ground detail by detail, no photo
+ drawGround(w);if(scene==='city'){drawCityWall();for(const p of SETTLE_PLAZAS)drawSettlePlazaGround(p)} // settlement plaza ground detail by detail, no photo
  if(!cleanCore)drawHybridTerrain(w);if(!cleanCore)drawBand3Terrain(w);if(!cleanCore)drawBand11Water(w); // Band11 water waves reflection foam shore shallow deep city+3 settlements // Band3 layered terrain types details elevation city+3 settlements
  if(!cleanCore)drawBand5Roads(w); // Band5 road network types width plaza curves edges elevation NPC city+3 settlements
  if(!cleanCore){drawBand17Identity(w);drawBand18Env(w)} else if(detail>.08&&fpsEma>28)drawBand18Env(w);if(cleanCore&&scene==='city'&&detail>.08&&fpsEma>28){for(let i=0;i<12;i++){const px=cam.x-560+((i*173+tNow*(24+i*3))%1120),py=cam.y-420+((i*149+tNow*(18+i*2))%840);x.save();x.translate(px,py);x.rotate(tNow+i);x.fillStyle='rgba(255,170,205,.72)';x.beginPath();x.ellipse(0,0,9,5,0,0,7);x.fill();x.restore()}} /* anime sakura petals, FPS budgeted, no map overlay clutter */ // clean: subtle env only when FPS proves it // Band18 environmental animation leaves grass water smoke lamp birds clouds npc shadows-time
@@ -3153,7 +3174,7 @@ function draw(){
  if(scene==='city')for(const d of doors)if(HOUSE_CELL[d.n]&&inView(d,frameBounds))ents.push({y:depthKey(d.y+48,d.x,1),tie:1,bld:d}); // integrated building entities depth-sorted in clean core too, foundation covers plate building
  if(SETTLE_CELL[scene])for(const h of SETTLE_CELL[scene])if(h[1]>frameBounds.x0-260&&h[1]<frameBounds.x1+260&&h[2]>frameBounds.y0-260&&h[2]<frameBounds.y1+260)ents.push({y:depthKey(h[2]+48,h[1],1),tie:1,sbld:h}); // Band2 settlement buildings separate sprite entities depth-sorted
  frameBodies=bodies;bodies.forEach(b=>{if(b.e===hero||inView(b.e,frameBounds))ents.push({y:b.e.y+(b.e.z||0)*.6+(b.e===hero?1.5:0),tie:2,b})}); // Band9 feet Y + elevation, hero anti-flicker passing NPC, jump never changes depth
- if(!cleanCore&&scene==='city'&&inView(fountain,frameBounds))ents.push({y:depthKey(fountain.y+92,fountain.x,1),tie:1,fnt:1}); // fountain in depth queue; clean core plate fountain only
+ if(scene==='city'&&inView(fountain,frameBounds))ents.push({y:depthKey(fountain.y+92,fountain.x,1),tie:1,fnt:1}); // fountain separate entity, old plate removed
  if(scene==='city'){const inB=(lx,ly)=>lx>frameBounds.x0-220&&lx<frameBounds.x1+220&&ly>frameBounds.y0-260&&ly<frameBounds.y1+220;for(const b of ASH_RPG.benches)if(inB(b[0],b[1]))ents.push({y:b[1]+24,tie:1,land:['bench',b[0],b[1],b[2]]});for(const b of ASH_RPG.banners)if(inB(b[1],b[2]))ents.push({y:b[2],tie:1,land:['banner',b[1],b[2],b[0],b[3]]});for(const b of ASH_RPG.planters)if(inB(b[0],b[1]))ents.push({y:b[1]+10,tie:1,land:['planter',b[0],b[1]]});for(const b of ASH_RPG.crates)if(inB(b[0],b[1]))ents.push({y:b[1],tie:1,land:['crate',b[0],b[1]]});if(inB(ASH_RPG.signpost[0],ASH_RPG.signpost[1]))ents.push({y:ASH_RPG.signpost[1],tie:1,land:['signpost',ASH_RPG.signpost[0],ASH_RPG.signpost[1]]})} // FPS: RPG landmarks culled to view, depth-sorted separate entities
  if(scene==='city')for(const p of SETTLE_PLAZAS)if(Math.hypot(hero.x-p.x,hero.y-p.y)<1250)ents.push({y:p.y+14,tie:1,plaza:p}); // plaza arch depth-sorted separate entity
  if(scene==='inside')ents.push({y:790,tie:3,counter:1}); // counter in front of keeper
@@ -3224,7 +3245,7 @@ function draw(){
   if(!draw._mm||draw._mmKey!==mmKey){const c=mkCanvas(mw,mh);const g=c.getContext('2d');
    g.fillStyle='#241638';g.fillRect(0,0,mw,mh);
    const mmImg=scene==='region'?IMG[REGIONS[curRegion].img]:IMG[scene];
-   const mmC=plateCanvas(mmImg,392); // cached thumbnail, not dark dots
+   const mmC=scene==='city'?null:plateCanvas(mmImg,392); // city minimap designed, no old photo // cached thumbnail, not dark dots
    if(mmC){const dw=mw*w.pw/w.w,dh=mh*w.ph/w.h,dx=mw*w.ox/w.w,dy=mh*w.oy/w.h;
     const sc2=Math.max(dw/mmC.width,dh/mmC.height),sw=dw/sc2,sh=dh/sc2; // cover-fit, no stretch
     g.drawImage(mmC,(mmC.width-sw)/2,(mmC.height-sh)/2,sw,sh,dx,dy,dw,dh)}
@@ -3340,7 +3361,7 @@ requestAnimationFrame(loop);
  const off=()=>{if(done)return;done=true;boot.classList.add('off');setTimeout(()=>boot.remove(),600)};
  const dec=i=>i&&i.decode?i.decode().catch(()=>{}):Promise.resolve();
  const fontP=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('800 16px Vazirmatn'),document.fonts.load('900 15px Vazirmatn')]).then(()=>{try{signCache.clear();_textW.clear()}catch(_){}}).catch(()=>{}):Promise.resolve();
- Promise.race([Promise.all([dec(IMG.city),dec(IMG.hero),fontP]),new Promise(r=>setTimeout(r,1200))]).then(off); // FPS-stable: dark veil max 1.2s, plate streams over bright fallback
+ Promise.race([Promise.all([dec(IMG.houses),dec(IMG.hero),fontP]),new Promise(r=>setTimeout(r,1200))]).then(off); // FPS-stable: dark veil max 1.2s, plate streams over bright fallback
  boot.addEventListener('pointerdown',off);setTimeout(off,2500)})(); // clean entry: enter immediately, plate streams in// Ash City complete first, then Grainfield/Rootwood/Ironhollow: prewarm the
 // big outer-city cache in idle time so leaving the core never hitches, and
 // stagger lazy settlement plates in afterwards (order: city, Grainfield,
