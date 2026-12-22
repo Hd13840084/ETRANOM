@@ -222,3 +222,8 @@ assert.match(html,/achPanel/);assert.match(html,/profPanel/);assert.match(html,/
 for (const t of ['function classPanel','function pickSpec','۱۰ کلاس · ۴۰ تخصص','function upSkill','function upTalent','function resetTalents','مهارت‌ها و استعدادها','function arenaPanel',"battle('pvp')",'نبرد PvP رتبه‌ای','function toggleParty','function donateGuild','انجمن و گروه','S.party.length*5','S.tal.power','S.sk.fire'])
   assert.ok(html.includes(t), 'playable stage ' + t);
 console.log('simple-engine skills-talents-classes-pvp-guild-party ok');
+
+// story bosses lore codex market leaderboard daily stage
+for (const t of ['function storyPanel','function claimStory','const STORY=[','const LORE=[','function bossPanel','S.bosses[curRegion]','function marketPanel','function mktBuy','function mktSell','function mktPrice','function leaderPanel','function dailyPanel','function claimDaily',"dayProg('kills'","dayProg('quests'","dayProg('chests'"])
+  assert.ok(html.includes(t), 'story-market-daily stage ' + t);
+console.log('simple-engine story-bosses-lore-market-leaderboard-daily ok');
