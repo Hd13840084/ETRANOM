@@ -131,7 +131,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-band13-interaction-v49'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-band14-interiors-v50'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -336,8 +336,9 @@ const MAP20=6; // bigger dark fantasy world: 36x AREA (linear x6) grand outer wo
 const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP20:1)),h:Math.round(ph*(big?MAP20:1)),ox:Math.round(pw*(big?MAP20-1:0)/2),oy:Math.round(ph*(big?MAP20-1:0)/2)}); // bigger world 8448x10560 per scene
 const WORLD={city:mkW(1408,1760,'city'),inside:mkW(1792,1344,'inside',0),forest:mkW(1408,1760,'forest'),settlement:mkW(1408,1760,'settlement'),rootwood:mkW(1408,1760,'rootwood'),ironhollow:mkW(1408,1760,'ironhollow'),region:mkW(1408,1760,'region2')};
 const wMin=w=>[-w.ox,-w.oy],wMax=w=>[w.pw+w.ox,w.ph+w.oy];
-let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
-const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:72} // same scale as hero (Bram never towers over Eron);
+let scene='city',near=null,insideName='',insideNpc=1,insideWho='',insideFrom='city',tNow=0,returnDoor=null,transLock=0; // Band14 interior origin scene for exit
+const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:72};
+const insideGuest={x:520,y:920,dir:1,face:1,phase:4,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:68,ri:0,wait:2,sitT:0} // Band14 guest NPC lives inside, walks sits talks // same scale as hero (Bram never towers over Eron);
 const SPAWN={x:704,y:980}; // fountain core spawn: plaza, cobble roads and buildings in first frame
 const hero={x:SPAWN.x,y:SPAWN.y,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72,face8:2,anim:'idle',jumpT:0,sitT:0,sleepT:0,climbT:0,interactT:0,turnT:0}; // chibi scale like reference video: hero slightly shorter than its 88px door
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0},keyVec={x:0,y:0},keyRun=false;
@@ -649,7 +650,7 @@ function scale(){return W/viewW()}
 const HYBRID25={camAngle:55,tilt:.82,pixelPerfect:1,dirs:['E','SE','S','SW','W','NW','N','NE'], // Hybrid 20-23: final standard registry
  systems:['camera','render','pixel','terrain','building','collision','depth','animation','lighting','npc','interaction','interior','weather','world','ui','save'],style:'Hybrid 2.5D Pixel Art RPG',
  scope:['city','settlement','rootwood','ironhollow'], // exhaustive scope: Ash City + 3 settlements first
- audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'Band3 terrain layered types subtypes details elevation stairs ramp bridge cliff rock-wall no-level-teleport',4:'Band4 buildings roof tile wood stone gable chimney dormer snow leaves walls stone brick wood plaster beams columns cracks wear entrance canopy windows stained-glass shutter curtain physics column-collision layered-fade',5:'Band5 roads cobble dirt grass street forest mountain woodbridge stonebridge alley width building plaza curves edges elevation npc-passable segment-joining',6:'Band6 vegetation tree trunk branches leaves shadow roots leaf-color branch-sway oak pine dry fruit bush flower mushroom forest-plants tall-grass swamp-plants trunk-collision depth-behind-tree',7:'Band7 props urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well, rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence, natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves, every prop size placement shadow collision-if-needed, cart never building-size, flower-pot never taller than hero',8:'Band8 character proportions head face detailed clothes shoes hands hair equipment shadow, 8 directions E SE S SW W NW N NE, animations idle walk run turn jump fall climb interact sit sleep, alternating legs swinging arms body bob stable proportional shadow, back cloak front gem side profile diagonal shoulder',9:'Band9 depth real-position height-elevation tall-vs-ground shadow-pass npc-pass tie-break building-layered no-fixed-layers fountain-queue low-front canopy-fade jump-ground-y tidy-declutter',10:'Band10 lighting sun moon lamp window fire ambient building-shadow morning-soft noon-bright evening-warm sunset-orange night-cold midnight-darkest lamps-on-at-night windows-interior-light smooth-transition',11:'Band11 water waves light-reflection color-change bubbles river-flow waterfall-foam object-shadow shore-edge shore-stones shallow-wade deep-swim bridge-passable shore-boundary',12:'Band12 npc life walk-street stand talk sit work open-door enter-building exit-building interact-props react-hero same-scale collision animation facing position daily-schedule',13:'Band13 interaction open-door enter-building talk-npc sit-bench use-crate light-lamp open-chest use-bridge interact-props marker-above-target nearest-priority face-target cooldown no-spam-farm',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
+ audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'Band3 terrain layered types subtypes details elevation stairs ramp bridge cliff rock-wall no-level-teleport',4:'Band4 buildings roof tile wood stone gable chimney dormer snow leaves walls stone brick wood plaster beams columns cracks wear entrance canopy windows stained-glass shutter curtain physics column-collision layered-fade',5:'Band5 roads cobble dirt grass street forest mountain woodbridge stonebridge alley width building plaza curves edges elevation npc-passable segment-joining',6:'Band6 vegetation tree trunk branches leaves shadow roots leaf-color branch-sway oak pine dry fruit bush flower mushroom forest-plants tall-grass swamp-plants trunk-collision depth-behind-tree',7:'Band7 props urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well, rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence, natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves, every prop size placement shadow collision-if-needed, cart never building-size, flower-pot never taller than hero',8:'Band8 character proportions head face detailed clothes shoes hands hair equipment shadow, 8 directions E SE S SW W NW N NE, animations idle walk run turn jump fall climb interact sit sleep, alternating legs swinging arms body bob stable proportional shadow, back cloak front gem side profile diagonal shoulder',9:'Band9 depth real-position height-elevation tall-vs-ground shadow-pass npc-pass tie-break building-layered no-fixed-layers fountain-queue low-front canopy-fade jump-ground-y tidy-declutter',10:'Band10 lighting sun moon lamp window fire ambient building-shadow morning-soft noon-bright evening-warm sunset-orange night-cold midnight-darkest lamps-on-at-night windows-interior-light smooth-transition',11:'Band11 water waves light-reflection color-change bubbles river-flow waterfall-foam object-shadow shore-edge shore-stones shallow-wade deep-swim bridge-passable shore-boundary',12:'Band12 npc life walk-street stand talk sit work open-door enter-building exit-building interact-props react-hero same-scale collision animation facing position daily-schedule',13:'Band13 interaction open-door enter-building talk-npc sit-bench use-crate light-lamp open-chest use-bridge interact-props marker-above-target nearest-priority face-target cooldown no-spam-farm',14:'Band14 interiors every building independent interior floor wall window door table chair bed wardrobe shelf fireplace lamp carpet decor counter sections, door opens exterior leaves interior shows hero at entrance npcs continue inside exit outside own door, city 11 settlement houses 12 enterable',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
 const BAND9={scope:['city','settlement','rootwood','ironhollow'],checklist:'Band9 depth: order by real ground-contact position, height and terrace elevation considered, tall objects never confused with ground objects, shadows independent shadow pass before bodies, character passing NPC correct anti-flicker tie-break, buildings layered display roof fade, never fixed layers only painter sort every frame, fountain in depth queue, low grass flower mushroom overlap feet in front, canopy fade any body behind tree, jump height never changes depth ground Y'}; // Band9 exhaustive depth spec city+3 settlements
 const BAND10={scope:['city','settlement','rootwood','ironhollow'],cycleSec:240,phases:['morning','noon','evening','sunset','night','midnight'],labels:{morning:'🌅 صبح',noon:'☀ ظهر',evening:'🌇 عصر',sunset:'🌆 غروب',night:'🌙 شب',midnight:'🌌 نیمه‌شب'},sources:['sun','moon','lamp','window','fire','ambient','building-shadow'],checklist:'Band10 lighting: sun light, moon light, lamp light, window light, ambient fire light, ambient light, building shadows on ground, morning soft light, noon bright light, evening warm light, sunset orange light, night cold dark light, midnight darkest, lamps turn on at night, windows show interior light at night, smooth no-jump transitions, directional sun and moon shadows, light pools above darkness, FPS flat fills culled glows'}; // Band10 exhaustive lighting spec city+3 settlements
 const BAND11={scope:['city','settlement','rootwood','ironhollow'],deepAt:.62,shallowSpeed:.55,swimSpeed:.38,
@@ -669,6 +670,44 @@ const BAND13={scope:['city','settlement','rootwood','ironhollow'],kinds:['open-d
  chests:{city:[[286,1240],[1760,1240]],settlement:[[300,1320]],rootwood:[[300,1320]],ironhollow:[[1108,1320]]},
  bridges:{rootwood:[704,900,'پل چوبی مرداب'],ironhollow:[1240,1510,'پل سنگی نهر']},
  checklist:'Band13 interaction: open door with warm glow and swing, enter building, talk to NPC beside own building, sit on bench and rest, use crate and barrel, light street lamp once per lamp per day, open treasure chest daily, use bridge over deep water, interact with props signpost cart trough well brazier ladder fountain, small floating marker above the exact target not the hero, nearest target wins by distance and priority, hero faces target, action cooldown prevents spam and infinite heal or xp farming, golden pill label names the exact action, E Enter and tap all work'};
+
+const BAND14={scope:['city','settlement','rootwood','ironhollow'],parts:['floor','wall','window','door','table','chair','bed','wardrobe','shelf','fireplace','lamp','carpet','decor','counter'],
+ rooms:{
+ 'آهنگری برام':['city','برام','برام آهنگر',2,'#4a3220','#3a2450','#ff9a3c',['⚔ سلاح‌ها','🛡 زره‌ها','⚒ کوره و مواد'],'⚔ 🛡 ⚒'],
+ 'مسافرخانه الا':['city','الا','الا',5,'#54381f','#40284a','#ffd76a',['🍞 غذا و نان','🛏 اتاق‌های خواب','🍵 چای و نوشیدنی'],'🍞 🍵 🕯'],
+ 'کیمیاگری لیورا':['city','لیورا','لیورا',1,'#3d2c4a','#2c1e44','#7be0a3',['🧪 معجون‌ها','🌿 گیاهان دارویی','⚗ میز تقطیر'],'🧪 ⚗ 🌿'],
+ 'انجمن تورن':['city','تورن','تورن',0,'#46311f','#33204a','#ffd76a',['📜 تابلوی مأموریت','⚜ نشان انجمن','🗺 نقشه مناطق'],'📜 ⚜ 🗺'],
+ 'درمانگاه نارا':['city','نارا','نارا',6,'#3c4636','#2a3a34','#9affc9',['🌿 گیاه درمانی','🛏 تخت بیماران','🧪 پانسمان و دارو'],'🌿 🧪 ✨'],
+ 'افسونگر آمون':['city','آمون','آمون',7,'#34264e','#241638','#c99aff',['🔮 کریستال‌ها','🪄 عصا و افسون','✨ طلسم‌ها'],'🔮 ✨ 🪄'],
+ 'معبد آتش سنا':['city','سنا','سنا',3,'#4a2c1c','#3a1c28','#ff7a3c',['🔥 شعله مقدس','🕯 شمع‌های نذر','📿 دعا و برکت'],'🔥 🕯 🔥'],
+ 'اصطبل میرا':['city','میرا','میرا',4,'#4a3a20','#33281c','#e8c97a',['🐴 آخور اسب‌ها','🌾 یونجه و خوراک','🪣 تیمار و زین'],'🐴 🌾 🪣'],
+ 'نگهبانی آردن':['city','آردن','آردن',9,'#3a3f4a','#262c3a','#a8c8ff',['🗺 نقشه شهر','🛡 زره نگهبانان','📜 گزارش گشت'],'🛡 📜 ⚔'],
+ 'بازار رن':['city','رن','رن',8,'#4a3a24','#38284a','#ffd76a',['🪙 کالای بازار','🎒 کوله و ابزار','🧪 معجون ارزان'],'🪙 🎒 🧪'],
+ 'تالار نبرد':['city','','داور تالار',9,'#46302a','#331e2e','#ff8f6a',['⚔ میدان تمرین','🏆 جام قهرمانان','🛡 زره نبرد'],'⚔ 🏆 🛡'],
+ '🌾 آسیاب امید':['settlement','امید آسیابان','امید آسیابان',4,'#54401f','#3d2c1c','#e8c97a',['🌾 کیسه‌های گندم','⚙ سنگ آسیاب','🍞 آرد تازه'],'🌾 ⚙ 🍞'],
+ '🏠 خانه آبی':['settlement','پیرمرد آبادی','پیرمرد آبادی',9,'#3c4250','#2a3044','#8fc8ff',['🪑 گوشه استراحت','📚 کتاب‌های کهن','🕯 چراغ خانه'],'🪑 📚 🕯'],
+ '🍞 نانوایی طلا':['settlement','طلا نانوا','طلا نانوا',5,'#54381f','#402a1c','#ffb35c',['🍞 نان تازه','🔥 تنور داغ','🌾 آرد و خمیر'],'🍞 🔥 🌾'],
+ '🛍 غرفه بازار طلا':['settlement','طلا نانوا','طلا نانوا',5,'#4a3a24','#38284a','#ffd76a',['🍞 نان و شیرینی','🧺 سبد بازار','🪙 صندوق فروش'],'🍞 🧺 🪙'],
+ '🌿 مغازه گیاهان':['rootwood','سورین شکارچی','سورین شکارچی',2,'#36462c','#24331f','#9affc9',['🌿 گیاهان جنگلی','🍄 قارچ‌ها','🧪 عصاره گیاه'],'🌿 🍄 🧪'],
+ '🏹 کلبه سورین شکارچی':['rootwood','سورین شکارچی','سورین شکارچی',2,'#46311f','#2e2418','#c9a35c',['🏹 کمان و تیر','🦌 پوست شکار','🔥 آتش کلبه'],'🏹 🦌 🔥'],
+ '💜 خانه بنفش کنار رود':['rootwood','نیما نجار','نیما نجار',8,'#42304e','#2c1e3a','#c99aff',['🪟 پنجره رو به رود','🛏 گوشه خواب','📚 قفسه چوبی'],'💜 🪟 📚'],
+ '🪓 خانه داران چوب‌بر':['rootwood','داران چوب‌بر','داران چوب‌بر',7,'#4a3620','#332414','#e0aa5c',['🪓 تبرها','🪵 تنه‌های بلوط','🪚 میز برش'],'🪓 🪵 🪚'],
+ '⛏ دهانه معدن کاوه':['ironhollow','کاوه معدنچی','کاوه معدنچی',2,'#40382e','#2a2620','#ffb35c',['⛏ ابزار معدن','🪨 سنگ آهن','🏮 فانوس معدن'],'⛏ 🪨 🏮'],
+ '🏠 خانه سنگی معدنچیان':['ironhollow','بوران نگهبان معدن','بوران نگهبان معدن',8,'#44403c','#2e2a28','#d8c8a8',['🛏 تخت معدنچیان','🍲 دیگ غذا','🪑 میز استراحت'],'🛏 🍲 🪑'],
+ '🔥 کوره روها':['ironhollow','روها آهنگر','روها آهنگر',7,'#4a2c1c','#331c14','#ff9a3c',['🔥 کوره ذوب','⚔ شمشیرها','🪨 شمش آهن'],'🔥 ⚔ 🪨'],
+ '🏠 خانه‌های سنگی':['ironhollow','بوران نگهبان معدن','بوران نگهبان معدن',8,'#44403c','#2e2a28','#d8c8a8',['🪑 نشیمن سنگی','🕯 چراغ خانه','🧺 انبار خانه'],'🪑 🕯 🧺']},
+ doors:{settlement:[['🌾 آسیاب امید',285,545],['🏠 خانه آبی',1115,475],['🍞 نانوایی طلا',245,1205],['🛍 غرفه بازار طلا',990,835]],
+  rootwood:[['🌿 مغازه گیاهان',250,800],['🏹 کلبه سورین شکارچی',1130,285],['💜 خانه بنفش کنار رود',1190,1025],['🪓 خانه داران چوب‌بر',270,1535]],
+  ironhollow:[['⛏ دهانه معدن کاوه',690,325],['🏠 خانه سنگی معدنچیان',275,595],['🔥 کوره روها',1050,965],['🏠 خانه‌های سنگی',220,1065]]},
+ checklist:'Band14 interiors: buildings are not decor, every building has its own independent interior, floor wall window door table chair bed wardrobe shelf fireplace lamp carpet decor counter, entry door opens exterior leaves interior shows hero spawns at entrance NPCs inside continue activity exit places hero outside own door, Ash City 11 buildings and 12 settlement houses all enterable, distinct sections per building not generic, furniture solid and interactable, keeper works behind counter and guest lives inside'};
+function band14Room(name){return BAND14.rooms[name]||null} // Band14 pure room lookup
+function band14Keeper(){const r=band14Room(insideName);return r&&r[1]?r[1]:null} // Band14 keeper of this interior
+function band14Furniture(name){const r=band14Room(name);let seed=0;for(const ch of (name||''))seed+=ch.codePointAt(0);const dx=(seed%5-2)*26,dy=(seed%3-1)*22; // Band14 distinct layout per building, safe zones kept clear
+ return [['fireplace',300,980,170,120,'🔥 شومینه'],['bed',1470+dx,980,190,110,'🛏 تخت خواب'],['wardrobe',1560,560+dy,120,170,'🚪 کمد لباس'],
+ ['shelf',250,560-dy,150,170,'📚 قفسه'],['table',430+dx,830,170,90,'🍽 میز'],['chair',430+dx,930,64,64,'🪑 صندلی'],
+ ['table',1360-dx,830,170,90,'🍽 میز دوم'],['chair',1360-dx,930,64,64,'🪑 صندلی دوم'],['lamp',560,880,54,90,'🏮 چراغ'],
+ ['lamp',1232,880,54,90,'🏮 چراغ دوم'],['decor',300,1220,90,90,'🪴 تزئین خانه'],['decor',1492,1220,90,90,'🗿 تزئین دوم'],
+ ['carpet',896,980,340,300,'🧶 فرش'],['counter',896,725,612,110,'🛎 پیشخوان']]} // Band14 furniture template
 function pickInteract(cands){let best=null,bs=1e9;for(const c of cands){const sc=c.dist-(c.pri||0);if(sc<bs){bs=sc;best=c}}return best} // Band13 nearest+priority wins, pure
 function drawBand13Chests(){if(!BAND13.scope.includes(scene))return;const b=frameBounds||viewBounds(); // Band13 treasure chests, culled
  for(const c of BAND13.chests[scene]){if(c[0]<b.x0-80||c[0]>b.x1+80||c[1]<b.y0-80||c[1]>b.y1+80)continue;
@@ -1160,7 +1199,10 @@ function blocked(nx,ny,fx,fy){ // Band3: from-point enables cliff rule (no level
  if(BAND4.scope.includes(scene)){ // Band4 physics: column-collision + door-collision-zone, wall/roof bodies already solid
   for(const c of BAND4_COLUMNS[scene]){const dx=nx-c[0],dy=(ny-c[1])*1.6;if(dx*dx+dy*dy<256)return true}
   if(scene==='city')for(const d of doors)if(!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow&&nx>d.x-28&&nx<d.x+28&&ny>d.y-78&&ny<d.y-26)return true} // door recess solid, front step open
- if(scene==='inside'&&(nx>590&&nx<1202&&ny>650&&ny<800||ny<430||nx<180||nx>1612))return true; // counter is solid + interior walls
+ if(scene==='inside'){if(nx>590&&nx<1202&&ny>650&&ny<800||ny<430||nx<180||nx>1612)return true; // counter is solid + interior walls
+  if(ny>1246&&Math.abs(nx-896)>96)return true; // Band14 south wall solid, only entrance door gap passes
+  for(const f of band14Furniture(insideName)){if(f[0]==='carpet'||f[0]==='chair'||f[0]==='counter')continue; // Band14 furniture solid base, carpet and chair passable
+   if(Math.abs(nx-f[1])<f[3]/2-8&&ny>f[2]-f[4]/2&&ny<f[2]+f[4]/2)return true}}
  if(scene==='settlement'||scene==='rootwood'||scene==='ironhollow'){
   const wl=SETTLE[scene].well,wx=(nx-wl[0])/120,wy=(ny-(wl[1]-40))/80;if(wx*wx+wy*wy<1)return true; // drawn well solid
   for(const r of SETTLE[scene].solids)if(nx>r[0]&&nx<r[0]+r[2]&&ny>r[1]&&ny<r[1]+r[3])return true; // settlement houses solid
@@ -2300,7 +2342,47 @@ function drawBuilding(d){if(depthPass===1){x.fillStyle='rgba(0,0,0,.42)';x.begin
  if(dist2<330)sign(d.n,cx,fy-18,dist2<230?1:.72); // small label, only when near
 }
 function drawEntrance(d){drawBuilding(d)} // inside exit reuses the integrated door design
-function drawInsideRoom(w){
+
+function drawBand14Interior(w){const room=band14Room(insideName);if(!room)return;const L=lightState(); // Band14 floor wall window door architecture layer
+ // north wall with three arched windows: daylight by day, warm interior light at night
+ x.fillStyle=room[4];x.fillRect(150,84,w.w-300,300);x.strokeStyle='rgba(255,215,106,.35)';x.lineWidth=3;x.strokeRect(150,84,w.w-300,300);
+ for(let i=0;i<3;i++){const wx=430+i*466,wy=150,fl=.35+.65*L.window+Math.sin(tNow*3+i*2)*.06;
+  x.fillStyle='rgba(255,205,120,'+(.28+.55*fl)+')';x.beginPath();x.roundRect(wx-58,wy,116,190,54);x.fill();
+  x.strokeStyle='#17102a';x.lineWidth=6;x.stroke();x.beginPath();x.moveTo(wx,wy);x.lineTo(wx,wy+190);x.moveTo(wx-58,wy+95);x.lineTo(wx+58,wy+95);x.stroke();
+  x.fillStyle=room[6];x.fillRect(wx-70,wy-16,140,12)} // Band14 window frame sill accent
+ // side walls + floor border tiles, each tile framed
+ x.fillStyle='rgba(20,12,34,.55)';x.fillRect(120,384,60,w.h-384);x.fillRect(w.w-180,384,60,w.h-384);
+ for(let tx=180;tx<w.w-180;tx+=92){x.strokeStyle='rgba(255,215,106,.16)';x.lineWidth=2;x.strokeRect(tx,w.h-96,88,52)} // Band14 floor tiles at entrance
+ // hanging lamps with flicker above the room
+ for(const lx of[560,896,1232]){x.strokeStyle='#2c1a0c';x.lineWidth=4;x.beginPath();x.moveTo(lx,384);x.lineTo(lx,452);x.stroke();
+  const fl=.8+Math.sin(tNow*7+lx)*.18;x.fillStyle='rgba(255,190,90,'+(.35*fl)+')';x.beginPath();x.arc(lx,472,44,0,7);x.fill();
+  x.fillStyle='#ffd76a';x.beginPath();x.arc(lx,472,11,0,7);x.fill();x.strokeStyle='#3a2400';x.strokeRect(lx-13,454,26,36)} // Band14 lamp
+ // furniture entities depth-drawn at their floor base, shadow first
+ for(const f of band14Furniture(insideName)){const[kind,fx,fy,fw,fh]=f;if(kind==='carpet'||kind==='counter')continue;
+  x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.ellipse(fx,fy+fh/2-4,fw*.52,15,0,0,7);x.fill(); // Band14 furniture shadow
+  x.save();x.translate(fx,fy);
+  if(kind==='fireplace'){x.fillStyle='#5a4636';x.fillRect(-fw/2,-fh/2,fw,fh);x.strokeStyle='#2c1a0c';x.lineWidth=4;x.strokeRect(-fw/2,-fh/2,fw,fh);
+   x.fillStyle='#241016';x.beginPath();x.roundRect(-52,-6,104,58,24);x.fill();
+   for(let i=0;i<4;i++){const fh2=34+Math.sin(tNow*9+i*2.1)*9;x.fillStyle=i%2?'#ff9a3c':'#ffd76a';x.beginPath();x.moveTo(-36+i*24,48);x.quadraticCurveTo(-26+i*24,48-fh2,-16+i*24,48);x.fill()} // Band14 fireplace living fire
+   x.fillStyle='#8a6a48';x.fillRect(-fw/2-8,-fh/2-14,fw+16,16)}
+  else if(kind==='bed'){x.fillStyle='#6e4423';x.fillRect(-fw/2,-fh/2,fw,fh);x.fillStyle='#7b1e3a';x.fillRect(-fw/2+10,-fh/2+16,fw-20,fh-26);
+   x.fillStyle='#f2e6d0';x.beginPath();x.roundRect(-fw/2+14,-fh/2+8,58,34,10);x.fill();x.strokeStyle='#ffd76a';x.lineWidth=3;x.strokeRect(-fw/2,-fh/2,fw,fh)} // Band14 bed
+  else if(kind==='wardrobe'){x.fillStyle='#5a3a1c';x.fillRect(-fw/2,-fh/2,fw,fh);x.strokeStyle='#2c1a0c';x.lineWidth=4;x.strokeRect(-fw/2,-fh/2,fw,fh);
+   x.beginPath();x.moveTo(0,-fh/2);x.lineTo(0,fh/2);x.stroke();x.fillStyle='#ffd76a';x.beginPath();x.arc(-12,0,6,0,7);x.arc(12,0,6,0,7);x.fill()} // Band14 wardrobe
+  else if(kind==='shelf'){x.fillStyle='#4a2f18';x.fillRect(-fw/2,-fh/2,fw,fh);for(let r2=0;r2<3;r2++){x.fillStyle='#6e4423';x.fillRect(-fw/2+8,-fh/2+14+r2*52,fw-16,8);
+    for(let b2=0;b2<6;b2++){x.fillStyle=['#7b1e3a','#2a5a8a','#2e6e4a','#8a5a2e','#5d4878','#a03a2a'][(b2+r2)%6];x.fillRect(-fw/2+16+b2*21,-fh/2+22+r2*52,15,30)}}} // Band14 shelf books wares
+  else if(kind==='table'){x.fillStyle='#7d4f28';x.beginPath();x.ellipse(0,-8,fw/2,fh/2,0,0,7);x.fill();x.strokeStyle='#3a2400';x.lineWidth=3;x.stroke();
+   x.font='30px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(room[8].split(' ')[0],0,4)} // Band14 table with building ware
+  else if(kind==='chair'){x.fillStyle='#6e4423';x.fillRect(-26,-30,52,14);x.fillRect(-26,-16,52,34);x.strokeStyle='#2c1a0c';x.strokeRect(-26,-30,52,48)} // Band14 chair
+  else if(kind==='lamp'){x.strokeStyle='#2c1a0c';x.lineWidth=5;x.beginPath();x.moveTo(0,44);x.lineTo(0,-30);x.stroke();
+   const fl=.8+Math.sin(tNow*8+fx)*.2;x.fillStyle='rgba(255,190,90,'+(.4*fl)+')';x.beginPath();x.arc(0,-42,36,0,7);x.fill();
+   x.fillStyle='#ffd76a';x.beginPath();x.arc(0,-42,10,0,7);x.fill()} // Band14 standing lamp
+  else{x.font='52px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(fx<896?'🪴':'🗿',0,18)} // Band14 decor
+  x.restore();
+  if(Math.hypot(hero.x-fx,hero.y-fy)<300)sign(f[5],fx,fy-fh/2-26,.78)} // Band14 furniture label near only tidy
+}
+function drawInsideRoom(w){drawBand14Interior(w); // Band14 architecture furniture layer
+
  // carpet path from the entrance door (south) to the counter
  x.fillStyle='rgba(123,30,58,.82)';x.beginPath();
  x.moveTo(w.w/2-95,w.h-40);x.lineTo(w.w/2-150,760);x.lineTo(w.w/2+150,760);x.lineTo(w.w/2+95,w.h-40);x.closePath();x.fill();
@@ -2332,7 +2414,7 @@ function drawCounter(w){
  for(let i=1;i<7;i++){x.beginPath();x.moveTo(cx-292+584*i/7,cy+16);x.lineTo(cx-292+584*i/7,cy+84);x.stroke()}
  const wares={'آهنگری برام':'⚔ 🛡 ⚒','کیمیاگری لیورا':'🧪 ⚗ 🌿','مسافرخانه الا':'🍞 🍵 🕯','انجمن تورن':'📜 ⚜ 🗺','درمانگاه نارا':'🌿 🧪 ✨','افسونگر آمون':'🔮 ✨ 🪄','معبد آتش سنا':'🔥 🕯 🔥','اصطبل میرا':'🐴 🌾 🪣','نگهبانی آردن':'🛡 📜 ⚔','بازار رن':'🪙 🎒 🧪','تالار نبرد':'⚔ 🏆 🛡'};
  x.font='40px Vazirmatn,Tahoma';x.textAlign='center';
- x.fillText(wares[insideName]||'✦ ✦ ✦',cx,cy-30);
+ x.fillText((band14Room(insideName)||[])[8]||wares[insideName]||'✦ ✦ ✦',cx,cy-30); // Band14 counter wares per building
  sign('پیشخوان '+insideWho,cx,cy+128,.95);
 }
 let last=0,acc=0,frameNo=0,fpsEma=60,fpsTick=0,actText='';
@@ -2383,8 +2465,15 @@ function stepSim(dt){
  if(scene==='settlement')snpcs.forEach((e,i)=>updateNpc(e,dt,46+(i%3)*8));
  if(scene==='rootwood')rnpcs.forEach((e,i)=>updateNpc(e,dt,48+(i%3)*8));
  if(scene==='ironhollow')inpcs.forEach((e,i)=>updateNpc(e,dt,48+(i%3)*8));
- if(scene==='inside'){insideKeeper.phase+=dt*1.6;insideKeeper.moving=false; // Band12 keeper life inside: work at counter, face hero, talk
-  const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName),job=keeper&&BAND12.jobs[keeper];
+ if(scene==='inside'){insideKeeper.phase+=dt*1.6; // Band14 keeper continues activity inside: patrols behind counter, works, faces hero
+  const heroNearCounter=Math.hypot(hero.x-insideKeeper.x,hero.y-800)<300;
+  insideKeeper.moving=!heroNearCounter;if(!heroNearCounter){insideKeeper.x=896+Math.sin(tNow*.32)*132;insideKeeper.dir=Math.cos(tNow*.32)>0?1:-1;insideKeeper.face8=face8(insideKeeper.dir,0,insideKeeper.face8)} // Band14 keeper patrol behind counter
+  {const gp=[[520,920],[1272,920],[896,1010]],gt=gp[insideGuest.ri%3],gdx=gt[0]-insideGuest.x,gdy=gt[1]-insideGuest.y,gd=Math.hypot(gdx,gdy); // Band14 guest NPC activity inside
+   if(insideGuest.wait>0){insideGuest.wait-=dt;insideGuest.moving=false;insideGuest.sitT=Math.max(insideGuest.sitT||0,.2)}
+   else if(gd<18){insideGuest.ri++;insideGuest.wait=2.4+Math.random()*2;insideGuest.moving=false}
+   else{insideGuest.moving=true;insideGuest.sitT=0;insideGuest.dir=gdx<0?-1:1;insideGuest.face8=face8(gdx,gdy,insideGuest.face8);insideGuest.x+=gdx/gd*72*dt;insideGuest.y+=gdy/gd*60*dt}
+   gait(insideGuest,dt,insideGuest.moving?72*dt:0)}
+  const keeper=band14Keeper(),job=keeper&&BAND12.jobs[keeper];
   if(Math.hypot(hero.x-insideKeeper.x,hero.y-800)<300){insideKeeper.dir=hero.x<insideKeeper.x?-1:1;insideKeeper.face8=face8(hero.x-insideKeeper.x,hero.y-800,insideKeeper.face8);
    if(!insideKeeper.greetAt||tNow-insideKeeper.greetAt>24){insideKeeper.greetAt=tNow;insideKeeper.say='خوش آمدی ارون! 👋';insideKeeper.talk=tNow}}
   else{insideKeeper.dir=Math.sin(tNow*.55)>0?1:-1;insideKeeper.interactT=Math.sin(tNow*2.6)>.55?.35:0; // Band12 work gesture behind counter
@@ -2485,7 +2574,7 @@ function draw(){
  if(hero.tx!==null)ring(hero.tx,hero.ty,30+Math.sin(tNow*6)*6,'rgba(255,215,106,.95)');
  // designed entrances: arch, opening door, steps, lanterns, hanging sign
  if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1);
-  sign('🧪 معجون‌ها',300,330,.82);sign('⚔ سلاح‌ها',w.w-300,330,.82);sign('🛡 زره و مواد',w.w-300,560,.82);sign('🛎 پیشخوان · '+insideWho,w.w/2,690,.9)} // video interior sections: potions / weapons / armor, counter top
+  {const sec=(band14Room(insideName)||[])[7]||['🧪 معجون‌ها','⚔ سلاح‌ها','🛡 زره و مواد'];sign(sec[0],300,330,.82);sign(sec[1],w.w-300,330,.82);sign(sec[2],w.w-300,560,.82)};sign('🛎 پیشخوان · '+insideWho,w.w/2,690,.9)} // Band14 distinct sections per building, counter top
  if(scene==='city'){drawGatePlaza();drawJobTower();sign('🌲 دروازه شمالی · جنگل سوخته · سطح ۱ تا ۱۰',704,150,1);
   for(const d of doors)if(Math.hypot(hero.x-d.x,hero.y-d.y)<340){/* building label once in drawBuilding, no duplicate sign */ // named buildings like reference video, Hybrid 4: door steps + wall lantern beside entrance
    x.fillStyle='rgba(90,78,110,.9)';x.fillRect(d.x-34,d.y+38,68,9);x.fillRect(d.x-26,d.y+47,52,8);
@@ -2530,7 +2619,7 @@ function draw(){
  // depth-sorted bodies: whoever's feet are lower is in front
  const bodies=[];
  if(scene==='city')npcs.forEach(e=>bodies.push({e,img:IMG['npc'+e.i],name:e.n}));
- if(scene==='inside')bodies.push({e:insideKeeper,img:IMG['npc'+insideNpc],name:insideWho});
+ if(scene==='inside'){bodies.push({e:insideKeeper,img:IMG['npc'+insideNpc],name:insideWho});bodies.push({e:insideGuest,img:IMG['npc'+((insideNpc+3)%10)],name:'مسافر'})} // Band14 keeper + guest inside
  if((scene==='forest'||scene==='region')&&tNow>wolf.respawn)bodies.push({e:wolf,wolf:1,name:wolf.n});
  if(scene==='settlement')snpcs.forEach(e=>bodies.push({e,img:IMG['npc'+e.i],name:e.n}));
  if(scene==='rootwood')rnpcs.forEach(e=>bodies.push({e,img:IMG['npc'+e.i],name:e.n}));
@@ -2622,7 +2711,7 @@ function draw(){
   if(m==='?'){x.font='16px Vazirmatn,Tahoma';x.fillText('💗',e.x+20,e.y-e.h-24+bob)}}; // anime heart: quest ready to turn in
  if(scene==='city'&&(fpsEma>=20||frameNo%2===0))npcs.forEach(e=>{if(!(e.insideT>0)&&inView(e,frameBounds)&&Math.hypot(e.x-hero.x,e.y-hero.y)<760)marker(e,e.n)}); // markers culled FPS12-15
  if(SETTLE[scene]&&(fpsEma>=20||frameNo%2===0)){const list=scene==='settlement'?snpcs:scene==='rootwood'?rnpcs:inpcs;list.forEach(e=>{if(!(e.insideT>0)&&inView(e,frameBounds)&&Math.hypot(e.x-hero.x,e.y-hero.y)<760)marker(e,e.n)})} // settlement quest markers above exact NPC
- if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
+ if(scene==='inside'){const keeper=band14Keeper();
   if(keeper)marker(insideKeeper,keeper)}
  if(near&&detail>.1){const bob=Math.sin(tNow*4.5)*5; // Hybrid 13: floating interaction marker above nearest target
   x.font='900 30px Vazirmatn,Tahoma';x.textAlign='center';
@@ -2725,24 +2814,26 @@ function draw(){
   if(!near&&Math.hypot(hero.x-JOB_TOWER.x,hero.y-(JOB_TOWER.y+64))<175)near={t:'🏯 برج تغییر شغل · ورود و ارتقا',jobTower:1};
   if(!near&&Math.hypot(hero.x-fountain.x,hero.y-(fountain.y+150))<130)near={t:'⛲ نوشیدن از فواره کریستال',fountain:1};
  }
- if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
+ if(scene==='inside'){const keeper=band14Keeper();
   near=hero.y>w.h-150?{t:'🚪 خروج از '+insideName,exit:1}
    :Math.hypot(hero.x-insideKeeper.x,hero.y-800)<250?{t:(keeper?qMarker(keeper)+' ':'')+'🛎 گفت‌وگو با '+insideWho,counter:1}
    :{t:'✋ تعامل'}}
+ if(BAND14.doors[scene]){let bd2=1e9;for(const hd of BAND14.doors[scene]){const dist=Math.hypot(hero.x-hd[1],hero.y-hd[2]); // Band14 settlement houses enterable at own door step
+   if(dist<150&&dist<bd2){bd2=dist;near={t:'🚪 ورود به '+hd[0],d:{n:hd[0],x:hd[1],y:hd[2]-55},settleDoor:scene,x:hd[1],y:hd[2]}}}}
  if(scene==='settlement'){
-  near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backCity:1}:null;
+  if(!near)near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backCity:1}:null; // Band14 door priority kept
   if(!near)for(const n of snpcs)if(!(n.insideT>0)&&Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],sn:n};
   if(!near&&Math.hypot(hero.x-SETTLE.settlement.well[0],hero.y-SETTLE.settlement.well[1])<150)near={t:'💧 نوشیدن از چاه گرین‌فیلد',well:1};
   if(!near)near={t:'✋ تعامل'};
  }
  if(scene==='rootwood'){
-  near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backWest:1}:null;
+  if(!near)near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backWest:1}:null; // Band14 door priority kept
   if(!near)for(const n of rnpcs)if(!(n.insideT>0)&&Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],sn:n};
   if(!near&&Math.hypot(hero.x-SETTLE.rootwood.well[0],hero.y-SETTLE.rootwood.well[1])<150)near={t:'💧 نوشیدن از چشمه روت‌وود',well:1};
   if(!near)near={t:'✋ تعامل'};
  }
  if(scene==='ironhollow'){
-  near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backEast:1}:null;
+  if(!near)near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backEast:1}:null; // Band14 door priority kept
   if(!near)for(const n of inpcs)if(!(n.insideT>0)&&Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],sn:n};
   if(!near&&Math.hypot(hero.x-SETTLE.ironhollow.well[0],hero.y-SETTLE.ironhollow.well[1])<150)near={t:'💧 نوشیدن از چاه آیرون‌هالو',well:1};
   if(!near)near={t:'✋ تعامل'};
@@ -2750,7 +2841,8 @@ function draw(){
  if(scene==='forest')near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🌲 رفتن به منطقه ۲ · بیشه خار (سطح ۱۱)',nextRegion:2}:(hero.y>w.ph-190&&Math.abs(hero.x-704)<300)?{t:'🏙 برگشت به شهر',back:1}
   :tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر '+ZONE_FOE[curArea()],battle:1}:Math.hypot(hero.x-zoneNodePos().x,hero.y-zoneNodePos().y)<150?{t:ZONE_NODE[curArea()][0]+' جمع‌آوری '+ZONE_NODE[curArea()][1]+' '+areaName(),gather:1}:{t:'✋ تعامل'};
  if(scene==='region')near=(hero.y<300&&Math.abs(hero.x-704)<340)?(curRegion<10?{t:'🌲 رفتن به منطقه '+(curRegion+1)+' (سطح '+(curRegion*10+1)+')',nextRegion:curRegion+1}:{t:'✋ تعامل'}):(hero.y>w.ph-190&&Math.abs(hero.x-704)<300)?{t:'↩ برگشت به منطقه قبل',prevRegion:1}:tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با '+REGIONS[curRegion].foe+' '+ZONE_FOE[curArea()],battle:1}:Math.hypot(hero.x-zoneNodePos().x,hero.y-zoneNodePos().y)<150?{t:ZONE_NODE[curArea()][0]+' جمع‌آوری '+ZONE_NODE[curArea()][1]+' '+areaName(),gather:1}:{t:'✋ تعامل'};
- if(scene==='inside'&&hero.x<520&&hero.y>820)near={t:'🔥 استراحت کنار شومینه و خواب کوتاه',rest:1}; // Hybrid 14: interior fireplace/bed rest
+ if(scene==='inside'&&(!near||near.t==='✋ تعامل')){let bf=null,bd3=1e9;for(const f of band14Furniture(insideName)){if(f[0]==='carpet'||f[0]==='counter')continue;const dist=Math.hypot(hero.x-f[1],hero.y-f[2]);if(dist<170&&dist<bd3){bd3=dist;bf=f}} // Band14 furniture interaction nearest
+  if(bf)near={t:bf[0]==='fireplace'?'🔥 استراحت کنار شومینه و خواب کوتاه':bf[0]==='bed'?'🛏 خوابیدن روی تخت و درمان کامل':bf[0]==='chair'?'🪑 نشستن روی صندلی و استراحت':bf[0]==='lamp'?'🏮 روشن‌کردن چراغ داخلی':bf[5]+' · تعامل',furn:bf,rest:(bf[0]==='fireplace'||bf[0]==='bed')?1:0,x:bf[1],y:bf[2]}} // interior fireplace/bed rest
  if((!near||near.t==='✋ تعامل')&&BAND8.scope.includes(scene))for(const L of BAND8.ladders[scene])if(Math.hypot(hero.x-L[0],hero.y-L[1])<105){near={t:'🪜 بالا رفتن از نردبان',ladder:L};break} // Band8 climb interaction
  if((!near||near.t==='✋ تعامل')&&frameProps)for(const q of frameProps){
   if(q.kind==='signpost'&&Math.hypot(hero.x-q.x,hero.y-q.y)<115){near={t:'🪧 خواندن تابلوی راهنما',signpost:1};break}
@@ -2799,19 +2891,22 @@ function throughDoor(title,sub,fn){if(transLock)return;transLock=1;hero.tx=null;
  document.getElementById('fadeS').textContent=sub||'';
  f.classList.add('on');
  setTimeout(()=>{fn();setTimeout(()=>{f.classList.remove('on');transLock=0},260)},400)}
-function enterBuilding(d){const b=BUILDINGS[d.n]||{};returnDoor=d;
- throughDoor(d.n,(b.who?b.who+' پشت پیشخوان منتظر توست':'')+' · شهر خاکستر',()=>{
-  insideName=d.n;insideNpc=b.npc??1;insideWho=b.who||'';
-  go('inside',896,1060);hero.dir=1;toast('وارد '+d.n+' شدی 🚪')})}
-function exitBuilding(){const d=returnDoor;
- throughDoor('شهر خاکستر',d?'جلوی ورودی '+d.n:'فواره کریستال',()=>{
-  go('city',d?d.x:SPAWN.x,d?d.y+55:SPAWN.y);hero.dir=1})}
+function enterBuilding(d,origin){const b=BUILDINGS[d.n]||{},room=band14Room(d.n);returnDoor=d;insideFrom=origin||(room?room[0]:'city'); // Band14 door opens, exterior leaves, interior shows
+ const originName={city:'شهر خاکستر',settlement:'آبادی گرین‌فیلد',rootwood:'آبادی روت‌وود',ironhollow:'آبادی آیرون‌هالو'}[insideFrom]||'شهر خاکستر';
+ throughDoor(d.n,((room&&room[2])||b.who?(room?room[2]:b.who)+' پشت پیشخوان منتظر توست':'')+' · '+originName,()=>{
+  insideName=d.n;insideNpc=room?room[3]:(b.npc??1);insideWho=room?room[2]:(b.who||'');
+  insideKeeper.x=896;insideKeeper.y=560;insideGuest.x=520;insideGuest.y=920;insideGuest.ri=0;insideGuest.wait=2;
+  go('inside',896,1060);hero.dir=1;hero.face8=6;toast('وارد '+d.n+' شدی 🚪')})} // Band14 hero spawns at entrance, NPCs continue inside
+function exitBuilding(){const d=returnDoor,origin=insideFrom||'city'; // Band14 exit places hero outside own door in origin place
+ const originName={city:'شهر خاکستر',settlement:'آبادی گرین‌فیلد',rootwood:'آبادی روت‌وود',ironhollow:'آبادی آیرون‌هالو'}[origin]||'شهر خاکستر';
+ throughDoor(originName,d?'جلوی ورودی '+d.n:'فواره کریستال',()=>{
+  go(origin,d?d.x:SPAWN.x,d?d.y+55:SPAWN.y);hero.dir=1;hero.face8=2})}
 let actCd=0;function action(){ambience();if(!near||transLock||tNow<actCd)return;actCd=tNow+.45;hero.interactT=.55;if(near.x!=null)hero.face8=face8(near.x-hero.x,near.y-hero.y,hero.face8); // Band13 face target + cooldown anti-spam // Band8 interact animation reach
  if(near.d){if(near.d.ironhollow)throughDoor('آبادی آیرون‌هالو','شرق شهر خاکستر · معدنچیان و آهنگران',()=>go('ironhollow',704,300));
   else if(near.d.rootwood)throughDoor('آبادی روت‌وود','غرب شهر خاکستر · شکارچیان و چوب‌برها',()=>go('rootwood',704,300));
   else if(near.d.settlement)throughDoor('آبادی گرین‌فیلد','جنوب شهر خاکستر · مزرعه و آسیاب',()=>go('settlement',704,300));
   else if(near.d.forest)throughDoor('جنگل سوخته','منطقه ۱ · سطح ۱ تا ۱۰',()=>{go('forest',704,1560);qEvent('forest')});
-  else enterBuilding(near.d)}
+  else enterBuilding(near.d,near.settleDoor||scene)} // Band14 city + settlement building entry
  else if(near.exit)exitBuilding();
  else if(near.back)throughDoor('شهر خاکستر','دروازه شمالی',()=>go('city',704,190));
  else if(near.backEast)throughDoor('شهر خاکستر','دروازه شرقی',()=>go('city',1240,880));
@@ -2830,12 +2925,16 @@ let actCd=0;function action(){ambience();if(!near||transLock||tNow<actCd)return;
   if(S.chests[key])toast('📦 امروز جست‌وجو شده؛ فردا دوباره پر می‌شود');else{S.chests[key]=1;const c=12+Math.floor(Math.random()*24);S.coin+=c;sfx('quest');toast('📦 داخلش '+c+' سکه پیدا کردی!')}}
  else if(near.brazier){S.hp=Math.min(maxHp(),S.hp+10);hero.sitT=1.6;toast('🔥 کنار آتشدان گرم شدی: جان +۱۰')}
  else if(near.ladder){hero.climbT=1.6;hero.y-=92;hero.face8=6;sfx('quest');toast('🪜 از نردبان بالا رفتی')}
- else if(near.rest){S.hp=maxHp();S.mp=maxMp();hero.sleepT=2.6;sfx('quest');toast('🔥 کنار شومینه خوابیدی؛ جان و مانا کامل برگشت')}
+ else if(near.furn){const fk=near.furn[0]; // Band14 furniture interaction effects, daily where farmable
+  if(fk==='fireplace'||fk==='bed'){S.hp=maxHp();S.mp=maxMp();hero.sleepT=2.6;sfx('quest');toast(fk==='bed'?'🛏 روی تخت خوابیدی؛ جان و مانا کامل برگشت':'🔥 کنار شومینه خوابیدی؛ جان و مانا کامل برگشت')}
+  else if(fk==='chair'){hero.sitT=2;S.hp=Math.min(maxHp(),S.hp+15);S.mp=Math.min(maxMp(),S.mp+10);toast('🪑 روی صندلی نشستی و استراحت کردی: جان +۱۵')}
+  else if(fk==='lamp'){const lk='band14-lamp-'+insideName+'-'+Math.round(near.furn[1])+'-'+new Date().toDateString();if(S.chests[lk])toast('🏮 این چراغ امروز روشن شده');else{S.chests[lk]=1;S.xp+=4;toast('🏮 چراغ داخلی روشن شد: +۴ تجربه')}}
+  else{const dk='band14-'+fk+'-'+insideName+'-'+new Date().toDateString();if(S.chests[dk])toast(near.furn[5]+' را امروز بررسی کردی');else{S.chests[dk]=1;S.xp+=6;sfx('quest');toast(near.furn[5]+' را بررسی کردی: +۶ تجربه')}}}
  else if(near.lamp){const lk='lamp-'+scene+'-'+Math.round(near.lamp.x||near.x)+'-'+new Date().toDateString();if(S.chests[lk])toast('🏮 این فانوس امروز روشن شده');else{S.chests[lk]=1;S.xp+=5;sfx('quest');toast('🏮 فانوس روشن شد و نورش راه را نشان داد: +۵ تجربه')}} // Band13 lamp once per day, no xp farm
  else if(near.chest){const ck='band13-'+scene+'-'+near.chest[0]+'-'+new Date().toDateString();if(S.chests[ck])toast('🎁 صندوقچه امروز باز شده؛ فردا دوباره پر می‌شود');else{S.chests[ck]=1;const c=35+Math.floor(Math.random()*45);S.coin+=c;S.pot++;sfx('quest');toast('🎁 صندوقچه گنج باز شد: +'+c+' سکه و ۱ معجون')}}
  else if(near.bridge){toast('🌉 روی '+near.bridge[2]+' هستی؛ از روی آب عمیق با پل رد شو')}
  else if(near.jobTower)jobPanel();
- else if(near.counter){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);keeper?npcPanel(keeper):services()}
+ else if(near.counter){const keeper=band14Keeper();keeper?npcPanel(keeper):services()}
  else if(near.n){qEvent('talk',near.n.n);npcPanel(near.n.n)}
  else if(near.nextRegion){const r=near.nextRegion,need=(r-1)*10+1;if(r===1)throughDoor('جنگل سوخته','منطقه ۱ · سطح ۱ تا ۱۰',()=>{curRegion=1;wolf.n='گرگ خاکستر';stampCard(1);go('forest',704,1560);qEvent('forest')});else if(S.lv<need)toast('🔒 منطقه '+r+' از سطح '+need+' باز می‌شود؛ سطح تو '+S.lv+' است');else throughDoor('منطقه '+r+' · '+REGIONS[r].n,'سطح '+need+' تا '+(r*10),()=>{curRegion=r;wolf.n=REGIONS[r].foe;wolf.respawn=0;stampCard(r);go('region',704,1500)})}
  else if(near.prevRegion){if(curRegion<=2)throughDoor('جنگل سوخته','منطقه ۱',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',704,300)});else throughDoor('منطقه '+(curRegion-1),'برگشت',()=>{curRegion--;wolf.n=REGIONS[curRegion].foe;go('region',704,300)})}
@@ -3607,7 +3706,7 @@ function compPanel(){let b='<div class="card"><b>🐴 مرکب: '+(S.mount?'اس
 function adoptComp(n,c){if(S.coin<c)return toast('سکه کافی نیست');S.coin-=c;S.comp=n;S.compLv=1;compE.x=hero.x-78;compE.y=hero.y+34;save();sfx('win');toast('🐺 '+n+' همسفرت شد');compPanel()}
 function trainComp(){if(S.coin<60)return toast('سکه کافی نیست');S.coin-=60;S.compLv++;save();toast('همراه سطح '+S.compLv+' شد');compPanel()}
 function trainMount(){if(!S.mount||S.coin<50)return toast('سکه کافی نیست');S.coin-=50;S.mountLv++;save();toast('🐴 اسب خاکستر سطح '+S.mountLv+' · سریع‌تر شد');compPanel()}
-function hybridPanel(){const rows=[['۱ دوربین سه‌ربع','زاویه ۵۵ درجه، سقف و دیوار و بدن کامل دیده می‌شود'],['۲ گرافیک پیکسلی','جزئیات بالا، پیکسل تیز و سایه چندمرحله‌ای'],['۳ زمین لایه‌ای','۹ نوع زمین با زیرنوع، جزئیات طبیعی، تپه و صخره و پله و پل؛ بدون پله از سطحی به سطح دیگر نمی‌روی'],['۴ ساختمان حجمی','در و پنجره و سقف، جامد، سقف پشت ساختمان شفاف'],['۵ جاده‌ها','۹ نوع جاده با عرض مشخص، متصل به در ساختمان‌ها و میدان و دروازه، منحنی و جدول‌دار، پل و پله برای ارتفاع'],['۶ پوشش گیاهی','درخت متنوع با تنه جامد و سایه'],['۷ اشیای محیطی','نیمکت، فانوس، بشکه، صندوق با مقیاس درست'],['۸ کاراکتر ۸ جهته','راه‌رفتن و دویدن با دست و پا و سایه'],['۹ عمق و سورت','ترتیب نمایش بر اساس جای واقعی پا'],['۱۰ نورپردازی','خورشید، ماه، فانوس، پنجره، آتش و سایه ساختمان؛ صبح نرم، ظهر روشن، عصر گرم، غروب نارنجی، شب سرد، نیمه‌شب تاریک‌ترین'],['۱۱ آب زنده','موج متحرک، بازتاب نور، تغییر رنگ روز، حباب، جریان رود، کف آبشار، سایه اجسام روی آب، ساحل سنگی، آب کم‌عمق برای راه‌رفتن و عمیق برای شنا، پل روی آب عمیق'],['۱۲ NPC زنده','گشت، گفت‌وگو و خدمات کنار ساختمان خودشان'],['۱۳ تعامل','باز کردن در و ورود، گفت‌وگو با NPC، نشستن روی نیمکت، صندوق و صندوقچه، روشن‌کردن فانوس، پل روی آب عمیق و نشانگر بالای هدف دقیق'],['۱۴ داخلی ساختمان','هر ساختمان فضای داخلی مستقل خودش'],['۱۵ دوربین هوشمند','دنبال‌کردن نرم و زوم قابل تنظیم'],['۱۶ رابط کاربری','HUD خلوت، مینی‌مپ و پنل طلایی'],['۱۷ جهان','شهر، ۳ آبادی و ۱۰ منطقه با ۶ محدوده'],['۱۸ انیمیشن محیط','باد، دود، پرنده، آب و خاکستر شب'],['۱۹ فیزیک و برخورد','ساختمان و درخت و سنگ جامد، چمن قابل عبور'],['۲۰ معماری فنی','دوربین، رندر، برخورد، عمق، ذخیره'],['۲۱ تفاوت سبک','خوانایی بالا و عمق زیاد با هم'],['۲۲ نمونه نهایی','شهری، جنگلی و روستایی پیکسلی'],['۲۳ استاندارد نهایی','Hybrid 2.5D Pixel Art RPG']];
+function hybridPanel(){const rows=[['۱ دوربین سه‌ربع','زاویه ۵۵ درجه، سقف و دیوار و بدن کامل دیده می‌شود'],['۲ گرافیک پیکسلی','جزئیات بالا، پیکسل تیز و سایه چندمرحله‌ای'],['۳ زمین لایه‌ای','۹ نوع زمین با زیرنوع، جزئیات طبیعی، تپه و صخره و پله و پل؛ بدون پله از سطحی به سطح دیگر نمی‌روی'],['۴ ساختمان حجمی','در و پنجره و سقف، جامد، سقف پشت ساختمان شفاف'],['۵ جاده‌ها','۹ نوع جاده با عرض مشخص، متصل به در ساختمان‌ها و میدان و دروازه، منحنی و جدول‌دار، پل و پله برای ارتفاع'],['۶ پوشش گیاهی','درخت متنوع با تنه جامد و سایه'],['۷ اشیای محیطی','نیمکت، فانوس، بشکه، صندوق با مقیاس درست'],['۸ کاراکتر ۸ جهته','راه‌رفتن و دویدن با دست و پا و سایه'],['۹ عمق و سورت','ترتیب نمایش بر اساس جای واقعی پا'],['۱۰ نورپردازی','خورشید، ماه، فانوس، پنجره، آتش و سایه ساختمان؛ صبح نرم، ظهر روشن، عصر گرم، غروب نارنجی، شب سرد، نیمه‌شب تاریک‌ترین'],['۱۱ آب زنده','موج متحرک، بازتاب نور، تغییر رنگ روز، حباب، جریان رود، کف آبشار، سایه اجسام روی آب، ساحل سنگی، آب کم‌عمق برای راه‌رفتن و عمیق برای شنا، پل روی آب عمیق'],['۱۲ NPC زنده','گشت، گفت‌وگو و خدمات کنار ساختمان خودشان'],['۱۳ تعامل','باز کردن در و ورود، گفت‌وگو با NPC، نشستن روی نیمکت، صندوق و صندوقچه، روشن‌کردن فانوس، پل روی آب عمیق و نشانگر بالای هدف دقیق'],['۱۴ داخلی ساختمان','هر ساختمان فضای داخلی مستقل: کف، دیوار، پنجره، در، میز، صندلی، تخت، کمد، قفسه، شومینه، چراغ، فرش و تزئین؛ خانه‌های آبادی‌ها هم قابل ورودند'],['۱۵ دوربین هوشمند','دنبال‌کردن نرم و زوم قابل تنظیم'],['۱۶ رابط کاربری','HUD خلوت، مینی‌مپ و پنل طلایی'],['۱۷ جهان','شهر، ۳ آبادی و ۱۰ منطقه با ۶ محدوده'],['۱۸ انیمیشن محیط','باد، دود، پرنده، آب و خاکستر شب'],['۱۹ فیزیک و برخورد','ساختمان و درخت و سنگ جامد، چمن قابل عبور'],['۲۰ معماری فنی','دوربین، رندر، برخورد، عمق، ذخیره'],['۲۱ تفاوت سبک','خوانایی بالا و عمق زیاد با هم'],['۲۲ نمونه نهایی','شهری، جنگلی و روستایی پیکسلی'],['۲۳ استاندارد نهایی','Hybrid 2.5D Pixel Art RPG']];
  show('<div class="card"><b>🧭 دنیای ۲٫۵ بعدی ETRANOM</b><br>دوربین سه‌ربع از بالا با عمق ایزومتریک کنترل‌شده؛ زمین خوانا، ساختمان و درخت و کاراکتر حجمی.</div>'+
  '<div class="row"><span>🔍 زوم دوربین</span><button onclick="S.set.zoom=S.set.zoom>=1.5?.7:Math.min(1.5,S.set.zoom+.2);save();hybridPanel()">'+Math.round(S.set.zoom*100)+'٪</button></div>'+
  '<div class="row"><span>✨ جلوه‌های زنده محیط</span><button onclick="S.fx=S.fx===0?1:0;save();hybridPanel()">'+(S.fx===0?'خاموش':'روشن')+'</button></div>'+
