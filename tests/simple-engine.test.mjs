@@ -452,3 +452,6 @@ console.log('simple-engine anime-bounty-board ok');
 
 for(const k of ['TITLES','titlePanel','equipTitle','titleAtk()','لقب‌های قهرمان'])assert(html.includes(k),'titles '+k);
 console.log('simple-engine anime-titles ok');
+
+for(const k of ['MUSEUM','museumPanel','claimMuseum','موزه یادگارها'])assert(html.includes(k),'museum '+k);
+console.log('simple-engine anime-relic-museum ok');
