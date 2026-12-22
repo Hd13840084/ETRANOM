@@ -504,3 +504,7 @@ console.log('simple-engine job-change-promotion-soul-cursed-fusion ok');
 
 for(const k of ['SOUL_TIERS','JOB_ITEMS','JOB_BOSSES','stoneRegions','penalty.def','fuseSkills('])assert(html.includes(k),'job-detail '+k);
 console.log('simple-engine job-detail-polish ok');
+
+for(const k of ['questCompass','قدم تا','مقصد:','width:150px;font-size:11px'])assert(html.includes(k),'quest-compass-mobile-tracker '+k);
+assert(!html.includes('#tracker{display:none!important}'),'tracker must stay visible on mobile');
+console.log('simple-engine quest-compass-mobile-tracker ok');

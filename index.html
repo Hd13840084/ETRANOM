@@ -64,7 +64,7 @@
 .dlg img{width:92px;height:118px;object-fit:cover;object-position:top;border-radius:17px;border:2.5px solid #ffd76a;background:radial-gradient(circle at 50% 25%,#5a3a8f,#241638)}
 .widebtn{width:100%;margin-top:13px}
 #toast{left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top));background:linear-gradient(160deg,#3a2163f2,#170d2bf2);border:2px solid #ffd76a;border-radius:999px;padding:10px 22px;display:none;font-weight:800;box-shadow:0 8px 24px #000a,0 0 20px #ffb52e44;z-index:30;max-width:92vw;text-align:center}
-@media(max-width:480px){#tracker{display:none!important}#stat{min-width:172px}.mbar{width:104px}#top button{width:50px}}
+@media(max-width:480px){#tracker{top:calc(200px + env(safe-area-inset-top));width:150px;font-size:11px;line-height:1.6;padding:6px 8px;opacity:.95}#stat{min-width:172px}.mbar{width:104px}#top button{width:50px}}
 
 #battle{position:fixed;inset:0;z-index:20;display:none;overflow-y:auto;background:linear-gradient(rgba(16,8,32,.88),rgba(16,8,32,.96)),url('assets/redesign/world-map/region-one-burnt-forest-overview.webp') center/cover;color:#fff}
 .bwrap{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
@@ -1631,8 +1631,20 @@ function action(){ambience();if(!near||transLock)return;
 // Epic RPG panels & buttons: medallion HUD, quest tracker, ornate gold panels.
 const fa=n=>Number(n).toLocaleString('fa-IR');
 let hudKey='';
+// quest compass: live direction + distance to the quest giver (same scene),
+// or the destination place when the giver is in another scene. No teleport button.
+function questCompass(n){
+ const groups=[[npcs,'city','شهر خاکستر'],[snpcs,'settlement','آبادی گرین‌فیلد'],[rnpcs,'rootwood','آبادی روت‌وود'],[inpcs,'ironhollow','آبادی آیرون‌هالو']];
+ for(const g of groups){const e=g[0].find(v=>v.n===n);if(!e)continue;
+  if(scene!==g[1])return '<br>🧭 مقصد: '+g[2]+' · '+NPC_HOME[n][0];
+  const dx=e.x-hero.x,dy=e.y-hero.y,dist=Math.hypot(dx,dy);
+  if(dist<115)return '<br>🧭 ✅ '+n+' همین‌جاست؛ نزدیکش شو و تعامل کن';
+  const arrows=['➡','↘','⬇','↙','⬅','↖','⬆','↗'];
+  const idx=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;
+  return '<br>🧭 '+arrows[idx]+' '+fa(Math.max(1,Math.round(dist/12)))+' قدم تا '+n}
+ return ''}
 function renderHud(){
- const key=S.lv+'|'+S.coin+'|'+S.hp+'|'+S.mp+'|'+S.xp+'|'+S.pot+'|'+S.qdone+'|'+S.kills+'|'+scene+'|'+((scene==='forest'||scene==='region')?curArea():-1); // no JSON.stringify in hot loop (FPS17-21)
+ const key=Math.round(hero.x/60)+'|'+Math.round(hero.y/60)+'|'+S.lv+'|'+S.coin+'|'+S.hp+'|'+S.mp+'|'+S.xp+'|'+S.pot+'|'+S.qdone+'|'+S.kills+'|'+scene+'|'+((scene==='forest'||scene==='region')?curArea():-1); // no JSON.stringify in hot loop (FPS17-21)
  if(key===hudKey)return;hudKey=key;
  const $=id=>document.getElementById(id);
  $('lvb').textContent='سطح '+fa(S.lv)+' از ۱۰۰';$('coinv').textContent=fa(S.coin);$('potn').textContent=fa(S.pot);
@@ -1642,9 +1654,9 @@ function renderHud(){
  const tr=$('tracker');
  const activeQ=Object.keys(NPC_QUESTS).filter(n=>qState(n).state===1);
  if(activeQ.length){tr.style.display='block';const n=activeQ[0],q=NPC_QUESTS[n];
-  tr.innerHTML='<b>'+(qReady(n)?'?':'📜')+' '+q.title+'</b><br>'+q.desc+'<br>پیشرفت: <b>'+fa(qHave(n))+' از '+fa(qNeed(n))+'</b><br>'+(qReady(n)?'✅ پیش '+n+' در '+NPC_HOME[n][0]+' برگرد':'دهنده: '+n+' · '+NPC_HOME[n][0])+(activeQ.length>1?'<br>+'+fa(activeQ.length-1)+' مأموریت دیگر':'')+zmLine()}
+  tr.innerHTML='<b>'+(qReady(n)?'?':'📜')+' '+q.title+'</b><br>'+q.desc+'<br>پیشرفت: <b>'+fa(qHave(n))+' از '+fa(qNeed(n))+'</b><br>'+(qReady(n)?'✅ پیش '+n+' در '+NPC_HOME[n][0]+' برگرد':'دهنده: '+n+' · '+NPC_HOME[n][0])+(activeQ.length>1?'<br>+'+fa(activeQ.length-1)+' مأموریت دیگر':'')+questCompass(n)+zmLine()}
  else if(S.quest){tr.style.display='block';
-  tr.innerHTML='<b>📜 مأموریت انجمن</b><br>دو دسته گرگ جنگل سوخته را شکست بده<br>پیشرفت: <b>'+fa(S.quest.have)+' از '+fa(S.quest.need)+'</b>'+(S.quest.have>=S.quest.need?'<br>✅ به انجمن تورن برگرد':'')+zmLine()}
+  tr.innerHTML='<b>📜 مأموریت انجمن</b><br>دو دسته گرگ جنگل سوخته را شکست بده<br>پیشرفت: <b>'+fa(S.quest.have)+' از '+fa(S.quest.need)+'</b>'+(S.quest.have>=S.quest.need?'<br>✅ به انجمن تورن برگرد'+questCompass('تورن'):'<br>🧭 جنگل سوخته از دروازهٔ شمالی شهر است')+zmLine()}
  else if(zmLine()){tr.style.display='block';tr.innerHTML='<b>🌲 '+(scene==='forest'?'جنگل سوخته':'منطقه '+curRegion+' · '+REGIONS[curRegion].n)+'</b>'+zmLine()+'<br><small>۳ پیروزی + ۱ جمع‌آوری در این محدوده = جایزه تسلط</small>'}
  else tr.style.display='none';
 }
