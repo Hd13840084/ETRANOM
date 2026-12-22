@@ -93,7 +93,7 @@ console.log('simple-engine super-graphical ok');
 
 // scale/collision/light fix: unified people-door-cat scale, roofs/boundaries solid, light on bodies
 assert.match(html,/dw=54,dh=88/,'door recessed in own front wall at hero scale');
-assert.match(html,/roof footprints \+ city boundary walls/,'roof and boundary collision');
+assert.match(html,/BUILDING_SOLIDS/,'building and boundary collision');
 assert.match(html,/river with bridge gap/,'forest river collision');
 assert.match(html,/cheap body light/,'dynamic light on characters without per-NPC gradients');
 assert.match(html,/h:27/,'cats scaled to people');
@@ -234,3 +234,9 @@ for (const t of ['function nearestFree','substepped axis-separated sliding','tap
 assert.match(html,/keysDown\.has\('w'\)/,'WASD movement');
 assert.match(html,/strokeRect\(mx0\+\(cam\.x-vw2\/2\)/,'minimap viewport rectangle');
 console.log('simple-engine movement-camera-minimap-labels ok');
+
+// smooth unified turn + solid prominent buildings stage
+for (const t of ['function turnX','function applyTurn','width never collapses below 82%','no page-flip/sheet','share ONE transform','smooth turn: face crosses zero gradually','const BUILDING_SOLIDS','Every one of the 11 buildings is a solid body','const SETTLEMENT_SOLIDS','settlement houses solid','Buildings stand proud of the ground','occluded and','grounded base shadow'])
+  assert.ok(html.includes(t), 'turn-buildings stage ' + t);
+assert.ok(!html.includes('e.face=.16*Math.sign'), 'sheet-flip clamp removed');
+console.log('simple-engine smooth-turn-solid-buildings ok');
