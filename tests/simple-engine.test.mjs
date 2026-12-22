@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 210000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 215000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /anime-town\.webp/);
 assert.match(html, /anime-interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -309,3 +309,11 @@ for(const k of ['loadSave','etranom-simple-backup','richer backup wins','invalid
  if(!html.includes(k))throw new Error('critical recovery missing '+k);
 if(html.includes('cachec=document'))throw new Error('outer cache commented-out bug returned');
 console.log('simple-engine critical-recovery ok');
+
+// purple-live root: rs() was comment-swallowed, W/H undefined
+for(const k of ["const BUILD='2026-12-22-purple-recovery-2'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+ if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
+if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
+const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
+if(!headers.includes('/index.html')||!headers.includes('no-store'))throw new Error('cache headers missing no-store index');
+console.log('simple-engine purple-recovery2 ok');
