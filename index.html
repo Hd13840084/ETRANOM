@@ -21,11 +21,11 @@
 .mbar{height:9px;background:#000a;border:1px solid #ffffff33;border-radius:99px;overflow:hidden;margin-top:4px;width:128px}
 .mbar i{display:block;height:100%;border-radius:99px;transition:width .5s}
 .mhp i{background:linear-gradient(90deg,#ff3b57,#ff8a5c)}.mmp i{background:linear-gradient(90deg,#2477ff,#54c8ff)}.mxp i{background:linear-gradient(90deg,#b06bff,#ffd76a)}
-#tracker{top:calc(178px + env(safe-area-inset-top));left:10px;width:184px;background:linear-gradient(160deg,#241638d9,#170d2bd9);border:1.5px solid #c9a227;border-radius:14px;padding:8px 11px;font-size:13px;line-height:1.75;display:none;box-shadow:0 5px 16px #0009}
+#tracker{top:calc(196px + env(safe-area-inset-top));left:10px;width:168px;opacity:.92;background:linear-gradient(160deg,#241638d9,#170d2bd9);border:1.5px solid #c9a227;border-radius:14px;padding:8px 11px;font-size:13px;line-height:1.75;display:none;box-shadow:0 5px 16px #0009}
 #tracker b{color:#ffd76a}
 #joy{left:18px;bottom:calc(74px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#ffffff14 55%,#8b6fd833);border:2px solid #c9a22788;box-shadow:inset 0 0 0 7px #ffffff10,0 6px 18px #0008;touch-action:none}
 #knob{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#cbb8ff 55%,#7b5cc9);border:2px solid #ffd76a;box-shadow:0 4px 12px #0009}
-#fps{top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#170d2bcc;border:1.5px solid #c9a22788;border-radius:99px;padding:3px 11px;font:800 12px Tahoma;color:#ffe9a8}
+#fps{display:none;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#170d2bcc;border:1.5px solid #c9a22788;border-radius:99px;padding:3px 11px;font:800 12px Tahoma;color:#ffe9a8}
 #quick{right:16px;bottom:calc(104px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#7b1e3a,#2b0f22);border:2.5px solid #ffd76a;font-size:27px;cursor:pointer;box-shadow:0 6px 18px #000a,0 0 16px #ff3b5755}
 #quick:active{transform:scale(.92)}
 #quick em{position:absolute;top:-4px;left:-4px;background:linear-gradient(#ffd76a,#e8a91c);color:#3a2400;font:900 13px Tahoma;border-radius:99px;padding:1px 8px;border:1.5px solid #fff2c4}
@@ -105,7 +105,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 .phead h2{color:#ffd7ec}.phead .ic{border-color:#ffb7d9;background:radial-gradient(circle at 40% 30%,#8b5cc9,#3a2163)}
 .tile,.row,.card{border-color:#c9a7ff88;border-radius:20px}.dlg img{border-color:#ffb7d9;border-radius:22px;background:radial-gradient(circle at 50% 25%,#8b5cc9,#241638)}
 #stat,#top button{border-color:#ffb7d9;border-radius:22px}#stat .face{border-color:#ffb7d9}
-.pill{background:linear-gradient(#ffe3f1,#ffb7d9 55%,#e88ac0);color:#4a1030;border-color:#fff0f7}
+.pill{background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border-color:#fff2c4} /* golden pill exactly like reference video */
 #battle{background:linear-gradient(rgba(42,16,64,.82),rgba(24,8,48,.94)),url('assets/redesign/anime/anime-town.webp') center/cover}
 #errbox{position:fixed;inset:auto 12px calc(86px + env(safe-area-inset-bottom)) 12px;z-index:99;display:none;background:linear-gradient(160deg,#4a1030f5,#241038f8);border:2px solid #ffb7d9;border-radius:20px;padding:14px 16px;color:#fff;box-shadow:0 12px 34px #000c;line-height:1.9}#errbox b{color:#ffd7ec}#errbox button{margin-top:8px;background:linear-gradient(#ffe3f1,#ffb7d9);border:0;border-radius:999px;padding:10px 20px;font:900 15px Tahoma;cursor:pointer}
 </style></head><body>
@@ -115,11 +115,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 <div class="mbar mhp"><i id="hpb"></i></div><div class="mbar mmp"><i id="mpb"></i></div><div class="mbar mxp"><i id="xpb"></i></div>
 </div></div>
 <div class="hud" id="tracker"></div><div class="hud" id="fps">— FPS</div>
-<div class="hud" id="top">
-<button onclick="bag()"><span>🎒</span>کیف</button>
-<button onclick="questPanel()"><span>📜</span>مأموریت</button>
-<button onclick="mapPanel()"><span>🗺</span>نقشه</button>
-<button onclick="menu()"><span>☰</span>منو</button></div>
+<div class="hud" id="top"><button onclick="menu()" title="منو و تنظیمات"><span>⚙</span>منو</button></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="joy"><div id="knob"></div></div>
 <button class="hud" id="quick" onclick="quickPotion()" title="معجون جان">🧪<em id="potn">۰</em></button>
@@ -132,7 +128,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-pixel-video-town-v5'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-video-tidy-v6'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.55; // sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -1493,7 +1489,8 @@ function draw(){
  if(S.fx!==0&&detail>.4)for(const p of embers){x.fillStyle='rgba(255,205,130,.55)';x.beginPath();x.arc(p.x,p.y,2.6*p.s,0,7);x.fill()}
  if(hero.tx!==null)ring(hero.tx,hero.ty,30+Math.sin(tNow*6)*6,'rgba(255,215,106,.95)');
  // designed entrances: arch, opening door, steps, lanterns, hanging sign
- if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1)}
+ if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1);
+  sign('🧪 معجون‌ها',300,330,.82);sign('⚔ سلاح‌ها',w.w-300,330,.82);sign('🛡 زره و مواد',w.w-300,560,.82);sign('🛎 پیشخوان · '+insideWho,w.w/2,690,.9)} // video interior sections: potions / weapons / armor, counter top
  if(scene==='city'){drawGatePlaza();drawJobTower();sign('🌲 دروازه شمالی · جنگل سوخته · سطح ۱ تا ۱۰',704,150,1);for(const d of doors)if((d.settlement||d.rootwood||d.ironhollow)&&Math.hypot(hero.x-d.x,hero.y-d.y)<520)sign(d.n,d.x,d.y-70,.95)}
  if(scene==='rootwood'){sign('آبادی روت‌وود',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
  if(scene==='ironhollow'){sign('آبادی آیرون‌هالو',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
@@ -1577,7 +1574,7 @@ function draw(){
  // unified painter's algorithm: buildings, fountain, tall props, furniture,
  // counter and bodies all sort by their ground-contact Y, frame by frame
  const ents=[];
- for(const q of frameProps)if(q.tall){ // movement FPS prop budget: small dressing sheds first
+ for(const q of frameProps)if(q.tall&&!((scene==='city'||scene==='settlement'||scene==='rootwood'||scene==='ironhollow')&&q.x>-200&&q.x<1600&&q.y>-200&&q.y<1950)){ // movement FPS prop budget: pixel plate core already designed/diverse, no vector prop overlay, lag fix
   if((detail<.3||fpsEma<20)&&q.kind!=='tree'&&q.kind!=='burntTree'&&Math.hypot(q.x-hero.x,q.y-hero.y)>(fpsEma<20?380:520))continue; // FPS12-15 prop budget, buildings/fountain untouched
   if(detail<.18&&(q.kind==='bush'||q.kind==='crate'||q.kind==='barrel')&&Math.hypot(q.x-hero.x,q.y-hero.y)>340)continue;
   ents.push({y:q.y,q})} // tall props depth-sorted with bodies in every scene; no closure alloc per prop (FPS17-21)
@@ -1631,7 +1628,7 @@ function draw(){
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,4,24,.42)');draw._vg=vg}
  x.fillStyle=draw._vg;x.fillRect(0,0,W,H)}
  // city minimap: hero, keepers, doors
- if(scene!=='inside'&&(fpsEma>=35||frameNo%(fpsEma<20?10:4)===0)){const mw=Math.min(196,W*.44),mh=Math.round(mw*w.h/w.w),mx0=10,my0=64; // minimap half-rate under load (FPS) // minimap readability: bigger, labelled, cached static layer
+ if(scene!=='inside'&&(fpsEma>=35||frameNo%(fpsEma<20?10:4)===0)){const mw=Math.min(118,W*.30),mh=Math.round(mw*w.h/w.w),mx0=10,my0=88; // tidy minimap under stat, never overlapping HUD (video tidy) // minimap half-rate under load (FPS) // minimap readability: bigger, labelled, cached static layer
   const mmKey=scene+'|'+mw+'|'+(scene==='region'?curRegion:0);
   if(!draw._mm||draw._mmKey!==mmKey){const c=document.createElement('canvas');c.width=mw;c.height=mh;const g=c.getContext('2d');
    g.fillStyle='#241638';g.fillRect(0,0,mw,mh);
