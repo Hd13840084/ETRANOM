@@ -3,8 +3,8 @@ import { readFileSync, statSync, readdirSync, existsSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 105000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-23-regions-redo-like-settlements-v172'"), 'build v162 FPS first, regions/settlements/cats/online kept');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 118000, 'city index stays light');
+assert.ok(html.includes("const BUILD='2026-12-23-stats-engine-10-v173'"), 'build v162 FPS first, regions/settlements/cats/online kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])

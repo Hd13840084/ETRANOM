@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-regions-redo-like-settlements-v172">
+<meta name="etranom-build" content="2026-12-23-stats-engine-10-v173">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-regions-redo-like-settlements-v172'; /* v172 regions redo exact v171 approved: 10 hubs + 50 zones redrawn from scratch exactly like the 3 settlements, five zone entrances around each hub camp, each zone own entrance, old landscape region plates deleted and replaced; v168 instant loading exact v167 design approved by Eron: 3 settlements + 10 regions + 50 zones preloaded and decoded in background before entry, gate boost, neighbours warmed, immutable asset cache, no extra buttons; v166 regions separate exact v165 design approved by Eron: 10 separate region maps each with own entrance, each region 5 separate zone maps each own entrance, old compressed combined map deleted, online players in regions; v162 FPS first, adaptive-resolution cooldown; v158 city NPCs only; v157 settlements complete; v154 cats stay on open plaza ground, never on clinic roof edge; design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, old unnatural motion replaced, no extra buttons */
+const BUILD='2026-12-23-stats-engine-10-v173'; /* v173 stats engine: one central 10-stat motor for all 10 classes, exact 40 specs, monsters, NPCs and creatures; v172 regions redo exact v171 approved: 10 hubs + 50 zones redrawn from scratch exactly like the 3 settlements, five zone entrances around each hub camp, each zone own entrance, old landscape region plates deleted and replaced; v168 instant loading exact v167 design approved by Eron: 3 settlements + 10 regions + 50 zones preloaded and decoded in background before entry, gate boost, neighbours warmed, immutable asset cache, no extra buttons; v166 regions separate exact v165 design approved by Eron: 10 separate region maps each with own entrance, each region 5 separate zone maps each own entrance, old compressed combined map deleted, online players in regions; v162 FPS first, adaptive-resolution cooldown; v158 city NPCs only; v157 settlements complete; v154 cats stay on open plaza ground, never on clinic roof edge; design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, old unnatural motion replaced, no extra buttons */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -149,6 +149,69 @@ function zoneObj(r,zi){const R=REGIONS[r-1];return{region:r,regionName:R.name,ic
 function sceneName(sc){const i=sceneInfo(sc);if(i){const R=REGIONS[i.r-1];return i.kind==='hub'?R.icon+' منطقه '+fa(i.r)+' — '+R.name:R.icon+' منطقه '+fa(i.r)+' — '+R.zones[i.zi-1]}
  return sc==='city'?'شهر خاکستر':SETTLEMENTS[sc]?SETTLEMENTS[sc].name:sc}
 
+/* ===== v173 STATS ENGINE: one central 10-stat motor for every class, spec, monster, NPC and creature ===== */
+const STAT_KEYS=['str','agi','int','spi','vit','end','acc','spd','res','luk'];
+const STAT_DEFS={str:['💪','قدرت','آسیب فیزیکی'],agi:['🌀','چابکی','بحرانی و جاخالی'],int:['🧠','هوش','آسیب جادویی و مانا'],spi:['✨','اراده','مانا و دفاع جادویی'],vit:['❤️','بنیه','جان و دفاع فیزیکی'],end:['🫁','استقامت','جان و بازسازی'],acc:['🎯','دقت','اصابت و بحرانی'],spd:['💨','سرعت','نوبت و جاخالی'],res:['🛡️','مقاومت','کاهش هر دو آسیب'],luk:['🍀','شانس','بحرانی و غنیمت']};
+const CLASS_STATS={
+ warrior:{name:'جنگجو',icon:'⚔️',type:'phys',base:[16,10,8,10,15,13,11,10,11,9],growth:[1.7,.8,.5,.7,1.5,1.2,.8,.7,.9,.5]},
+ wizard:{name:'جادوگر',icon:'🧙',type:'magic',base:[8,10,17,14,10,9,12,10,12,10],growth:[.5,.8,1.9,1.3,.9,.7,1,.7,1,.5]},
+ assassin:{name:'آدمکش',icon:'🗡️',type:'phys',base:[12,16,9,8,10,10,14,15,8,12],growth:[1,1.6,.6,.5,.85,.85,1.25,1.35,.6,.85]},
+ gunner:{name:'تفنگدار',icon:'🔫',type:'phys',base:[11,13,11,8,10,11,16,12,9,11],growth:[.9,1.15,.9,.5,.9,.95,1.65,1.05,.7,.8]},
+ monk:{name:'راهب',icon:'👊',type:'hybrid',base:[13,14,9,13,12,14,12,13,11,9],growth:[1.1,1.15,.6,1.1,1,1.3,1,1.1,.85,.5]},
+ paladin:{name:'پالادین',icon:'🌅',type:'hybrid',base:[14,8,10,14,14,12,10,8,13,9],growth:[1.35,.55,.8,1.35,1.35,1.1,.75,.55,1.25,.55]},
+ priest:{name:'کشیش',icon:'🕊️',type:'magic',base:[8,9,13,16,10,10,10,9,13,10],growth:[.55,.65,1.3,1.75,.9,.9,.75,.65,1.3,.65]},
+ ranger:{name:'رنجر',icon:'🏹',type:'phys',base:[12,14,9,10,11,12,15,13,10,11],growth:[1,1.25,.6,.75,.95,1,1.45,1.2,.75,.75]},
+ shaman:{name:'شمن',icon:'🪶',type:'magic',base:[10,10,14,14,11,11,11,10,12,10],growth:[.8,.8,1.45,1.45,1,1,.8,.7,1.1,.65]},
+ summoner:{name:'احضارگر',icon:'👻',type:'magic',base:[8,10,15,14,10,9,11,10,11,11],growth:[.55,.8,1.65,1.45,.9,.75,.9,.75,1,.8]}};
+/* exact 40 specs from source; mods are base deltas and also scale growth by 6% of the delta per level */
+const SPEC_STATS={
+ wizard_arcane_mage:['wizard','آرکین‌میج',{int:4,acc:2,spi:1,str:-1}],wizard_elementalist:['wizard','عنصرگرا',{int:3,spi:2,res:2}],wizard_warlock:['wizard','وارلاک',{int:4,luk:2,spi:1,vit:-1}],wizard_necromancer:['wizard','نکرومنسر',{int:3,spi:3,luk:1,agi:-1}],
+ warrior_sword_ascetic:['warrior','شمشیرزن زاهد',{str:3,agi:2,acc:2,vit:-1}],warrior_iron_bastion:['warrior','دژ آهنین',{vit:4,end:3,res:2,agi:-2,spd:-1}],warrior_chaos:['warrior','آشوب',{str:4,luk:3,res:-2,acc:-1}],warrior_apocalypse_harbinger:['warrior','منادی آخرالزمان',{str:3,int:2,spi:2,luk:1,vit:-1}],
+ assassin_1:['assassin','سایه‌رو',{agi:4,spd:3,acc:1,vit:-1}],assassin_2:['assassin','زهرنشان',{agi:2,int:2,luk:2,acc:2}],assassin_3:['assassin','رقصنده تیغ',{agi:3,acc:3,spd:2,str:1,vit:-1}],assassin_4:['assassin','شکارچی شب',{agi:3,str:2,acc:2,luk:2,spi:-1}],
+ gunner_1:['gunner','تیرانداز دوربرد',{acc:4,agi:2,spd:1}],gunner_2:['gunner','مهندس باروت',{int:3,acc:2,end:2}],gunner_3:['gunner','آتش‌بار',{str:3,acc:2,vit:1,agi:-1}],gunner_4:['gunner','شکارچی متحرک',{agi:3,spd:3,acc:2,end:1}],
+ monk_1:['monk','مشت آهنین',{str:3,vit:2,end:2}],monk_2:['monk','راه سالک',{spi:3,agi:2,acc:1}],monk_3:['monk','رقص باد',{agi:3,spd:3,acc:2}],monk_4:['monk','نگهبان آرامش',{spi:2,vit:2,res:3,end:1}],
+ paladin_1:['paladin','سوگند سپیده',{spi:3,str:2,res:1}],paladin_2:['paladin','سپر عهد',{vit:3,end:2,res:3,agi:-1}],paladin_3:['paladin','داور آتش',{str:3,spi:2,int:1}],paladin_4:['paladin','پاسدار سپیده‌دم',{spi:2,acc:2,res:2,agi:1}],
+ priest_1:['priest','شفابخش',{spi:4,int:2}],priest_2:['priest','سرودخوان',{spi:3,luk:2,acc:1}],priest_3:['priest','اعتراف‌گیر',{int:3,spi:2,acc:2}],priest_4:['priest','حافظ آستان',{res:3,spi:2,vit:2,end:1}],
+ ranger_1:['ranger','ردیاب جنگل',{acc:3,agi:2,spd:2}],ranger_2:['ranger','شاهین‌بان',{acc:4,luk:2,agi:1}],ranger_3:['ranger','نگهبان گذرگاه',{end:3,vit:2,acc:2,res:1}],ranger_4:['ranger','شکارچی هیولا',{str:3,acc:2,vit:1,luk:1}],
+ shaman_1:['shaman','پژواک‌خوان',{spi:3,int:2,luk:1}],shaman_2:['shaman','پاسدار توتم',{vit:3,res:2,spi:2}],shaman_3:['shaman','آذرشمن',{int:3,str:2,spi:1}],shaman_4:['shaman','شمن ژرفا',{spi:3,res:2,int:1,luk:1}],
+ summoner_1:['summoner','پیمان‌نویس',{int:3,spi:2,luk:2}],summoner_2:['summoner','جانورپیوند',{agi:2,vit:2,spi:2,luk:1}],summoner_3:['summoner','شکاف‌گشا',{int:4,luk:1,res:-1}],summoner_4:['summoner','فرمانروای ارواح',{spi:4,int:2,luk:1,agi:-1}]};
+const CREATURE_KINDS={normal:['معمولی',.9],elite:['نخبه',1.05],brute:['سرسخت',1],miniboss:['مینی‌باس',1.28],boss:['باس',1.55],npc:['شخصیت',.92],pet:['حیوان',.45],summon:['احضارشده',1.05],training:['تمرینی',1]};
+const REGION_MOB_PROFILE=[ /* damage type + stat multipliers per region */
+ ['phys',{str:1.15,agi:1.1,vit:1.05}],['hybrid',{int:1.1,spi:1.1,res:1.15,agi:.9}],['phys',{agi:1.2,spd:1.15,res:1.1}],['phys',{acc:1.25,luk:1.1,str:1.05}],['magic',{int:1.25,agi:1.15,res:1.1}],
+ ['phys',{str:1.3,vit:1.2,agi:.85}],['magic',{spi:1.25,int:1.15,vit:1.05,spd:.9}],['phys',{vit:1.3,end:1.25,agi:.85}],['magic',{int:1.3,agi:1.2,spd:1.2}],['hybrid',{str:1.2,int:1.2,vit:1.2,spi:1.15,res:1.15}]];
+function statBlock(base,growth,lv,mods){const o={};STAT_KEYS.forEach((k,i)=>{const m=(mods&&mods[k])||0;o[k]=Math.max(1,Math.round(base[i]+m+(growth[i]+m*.06)*(lv-1)))});return o}
+function deriveStats(st,lv){return{
+ maxHp:Math.round(40+st.vit*4+st.end*2+lv*6),maxMp:Math.round(20+st.int*3+st.spi*2+lv*3),
+ physAtk:Math.round(5+st.str*.85+st.acc*.15),magAtk:Math.round(5+st.int*.9+st.spi*.2),
+ physDef:Math.round(st.vit*.35+st.end*.25+st.res*.15),magDef:Math.round(st.spi*.35+st.res*.35+st.int*.1),
+ crit:Math.round(clamp(3+st.agi*.18+st.acc*.12+st.luk*.1,3,35)*10)/10,
+ dodge:Math.round(clamp(2+st.agi*.15+st.spd*.12,2,30)*10)/10,
+ accuracy:Math.round(clamp(80+st.acc*.5+st.agi*.2,80,97)*10)/10,
+ speed:st.spd,regenHp:Math.round(st.end*.06*10)/10,regenMp:Math.round(st.spi*.08*10)/10,
+ power:STAT_KEYS.reduce((a,k)=>a+st[k],0)}}
+function classStats(clsId,specId,lv){const c=CLASS_STATS[clsId]||CLASS_STATS.warrior,sp=SPEC_STATS[specId];
+ const mods=sp&&sp[0]===clsId?sp[2]:null,st=statBlock(c.base,c.growth,clamp(lv||1,1,100),mods);
+ return{kind:'class',cls:clsId,className:c.name,icon:c.icon,type:c.type,spec:mods?specId:'',specName:mods?sp[1]:'',lv:clamp(lv||1,1,100),stats:st,derived:deriveStats(st,clamp(lv||1,1,100))}}
+function heroStats(){const cls=S.cls&&CLASS_STATS[S.cls]?S.cls:(S.heroStyle?'ranger':'warrior');const e=classStats(cls,S.spec,S.lv);
+ e.derived.physAtk+=S.atkBonus||0;e.derived.magAtk+=S.atkBonus||0;e.derived.physDef+=S.defBonus||0;e.derived.magDef+=S.defBonus||0;return e}
+function monsterStats(mob){const lv=clamp(mob.lv+(mob.mi||0),1,102),rank=mob.zi===5&&(mob.mi||0)===2?'miniboss':(mob.mi||0)===1?'elite':(mob.mi||0)===2?'brute':'normal';
+ const prof=REGION_MOB_PROFILE[mob.region-1],mult=CREATURE_KINDS[rank][1]*(1+(mob.zi-1)*.04);
+ const base=[13,11,10,10,13,12,11,11,10,8],growth=[1.35,1,.95,.9,1.35,1.15,.95,1,.95,.5],mods={};
+ STAT_KEYS.forEach((k,i)=>{mods[k]=Math.round(base[i]*(((prof[1][k]||1)*mult)-1))});
+ const st=statBlock(base,growth,Math.min(lv,100),mods),d=deriveStats(st,Math.min(lv,100));
+ if(lv>100){d.maxHp=Math.round(d.maxHp*1.25);d.physAtk=Math.round(d.physAtk*1.15);d.magAtk=Math.round(d.magAtk*1.15)}
+ return{kind:'monster',rank,rankName:CREATURE_KINDS[rank][0],type:prof[0],lv,stats:st,derived:d}}
+function creatureStats(kind,lv,clsId){const mult=(CREATURE_KINDS[kind]||CREATURE_KINDS.normal)[1],e=classStats(clsId||'warrior','',lv);
+ STAT_KEYS.forEach(k=>e.stats[k]=Math.max(1,Math.round(e.stats[k]*mult)));e.derived=deriveStats(e.stats,e.lv);e.kind=kind;e.rankName=(CREATURE_KINDS[kind]||CREATURE_KINDS.normal)[0];return e}
+function npcStats(b){const classes=Object.keys(CLASS_STATS);let h=0;for(const ch of b.id)h=(h*31+ch.charCodeAt(0))>>>0;
+ return creatureStats('npc',10+h%21,classes[h%classes.length])}
+function statDamage(att,def,skill){const type=skill&&att.type!=='phys'?'magic':att.type==='magic'?'magic':'phys';
+ const hit=clamp(att.derived.accuracy-def.derived.dodge,5,99);if(Math.random()*100>hit)return{dmg:0,miss:true,crit:false,type};
+ const crit=Math.random()*100<att.derived.crit,raw=(type==='magic'?att.derived.magAtk:att.derived.physAtk)*(skill?1.9:1)*(.9+Math.random()*.2)*(crit?1.6:1);
+ const guard=type==='magic'?def.derived.magDef:def.derived.physDef;
+ return{dmg:Math.max(1,Math.round(raw*100/(100+guard*2.5))),miss:false,crit,type}}
+function statsHtml(e){return STAT_KEYS.map(k=>STAT_DEFS[k][0]+' '+STAT_DEFS[k][1]+' <b>'+fa(e.stats[k])+'</b>').join(' &nbsp; ')}
+
 const NPC_FRAMES={omid:[0,1,3,4],tala:[6,7,6,6],varo:[8,9,11,10],vesa:[14,15,12,13],daran:[16,17,19,18],nima:[21,22,20,21],sorin:[23,25,26,24],kaveh:[30,31,29,30],roha:[32,33,35,34],boran:[38,39,36,37]}; /* v157 settlement NPC complete idle talk work walk frames */
 const SETTLEMENTS={
  grainfield:{name:'گرین‌فیلد',icon:'🌾',plate:'assets/settlements/grainfield.webp',spawn:[1024,455],gate:[1024,300],returnTo:[1024,1580],center:[1024,985,105],centerLabel:'⛲ نوشیدن از چاه گرین‌فیلد',buildings:[
@@ -175,10 +238,12 @@ const SETTLEMENT_BUILDINGS=Object.entries(SETTLEMENTS).flatMap(([sid,st])=>st.bu
 const ALL_B=[...B.map(b=>({...b,returnScene:'city'})),...SETTLEMENT_BUILDINGS];
 const OUTDOOR_NPCS=['grain-mill','grain-bakery','grain-farmhouse','grain-herbhouse','root-hunters','root-carpenter','root-apiary','iron-smelter','iron-mine','iron-stonecutter'];
 const CATS=[{x:900,y:1160,c:0,a:0,dir:1,phase:0,pause:1.2,tx:900,ty:1160},{x:1160,y:1120,c:1,a:2,dir:-1,phase:2,pause:.4,tx:1160,ty:1120},{x:1024,y:1330,c:1,a:4,dir:1,phase:4,pause:2,tx:1024,ty:1330}]; /* cats wander, pause, turn and step naturally */
-let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,skin:0,quests:{},done:{},zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
+let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',skin:0,quests:{},done:{},zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
 try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem('etranom-simple-v1');
- if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];}}}catch(e){}
-const maxHp=()=>100+S.lv*12,maxMp=()=>50+S.lv*5,xpNeed=()=>S.lv*100;
+ if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;}}}catch(e){}
+if(!S.atkBonus&&S.atk>14)S.atkBonus=Math.max(0,S.atk-(12+S.lv));if(!S.defBonus&&S.def>6)S.defBonus=Math.max(0,S.def-(4+Math.floor(S.lv/2))); /* v173 migrate old atk/def into equipment/service bonus, stats engine owns the rest */
+const maxHp=()=>heroStats().derived.maxHp,maxMp=()=>heroStats().derived.maxMp,xpNeed=()=>S.lv*100;
+function refreshHeroStats(){const e=heroStats();S.atk=e.type==='magic'?e.derived.magAtk:e.derived.physAtk;S.def=e.derived.physDef;S.hp=clamp(S.hp,0,e.derived.maxHp);S.mp=clamp(S.mp,0,e.derived.maxMp);return e}
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}},400);if(window.scheduleCloudSave)window.scheduleCloudSave()}
 addEventListener('pagehide',()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}});
 const hero={x:1024,y:1160,dir:1,face:'s',phase:0,moving:false,running:false,speed:0,vx:0,vy:0,lean:0,sway:0,actionT:0,turnT:0,dust:[]}; /* v149 natural acceleration, braking, lean and stride state */
@@ -195,14 +260,14 @@ let AC=null;function beep(f){if(!S.sound)return;try{AC=AC||new(window.AudioConte
  g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.15);
  o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.16)}catch(e){}}
 const $=id=>document.getElementById(id);
-function hud(){$('lv').textContent='سطح '+fa(S.lv)+' از ۱۰۰';
+function hud(){refreshHeroStats();$('lv').textContent='سطح '+fa(S.lv)+' از ۱۰۰';
  const set=(id,v,m)=>{const e=$(id);e.querySelector('i').style.width=clamp(v/m*100,0,100)+'%';e.querySelector('span').textContent=fa(Math.round(v))+'/'+fa(m)};
  set('hp',S.hp,maxHp());set('mp',S.mp,maxMp());set('xp',S.xp,xpNeed());
  $('coins').textContent='🪙 '+fa(S.coins)+'   ⚔️ '+fa(S.atk)+'   🛡️ '+fa(S.def);
  $('potN').textContent=fa(S.pot);
  $('place').textContent='📍 '+(scene==='city'?'شهر خاکستر':scene==='in'?curB.name:isRegionScene()?sceneName(scene):SETTLEMENTS[scene].name);}
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
-function gainXp(n){S.xp+=n;while(S.xp>=xpNeed()&&S.lv<100){S.xp-=xpNeed();S.lv++;S.hp=maxHp();S.mp=maxMp();S.atk+=2;S.def+=1;toast('🎉 سطح '+fa(S.lv)+' شدی! جان و مانا کامل شد.');beep(880)}hud();save()}
+function gainXp(n){S.xp+=n;while(S.xp>=xpNeed()&&S.lv<100){S.xp-=xpNeed();S.lv++;S.hp=maxHp();S.mp=maxMp();toast('🎉 سطح '+fa(S.lv)+' شدی! جان و مانا کامل شد.');beep(880)}hud();save()}
 function event(key){for(const b of ALL_B){const q=S.quests[b.id];if(q&&q.state==='active'&&q.event===key){q.state='ready';toast('✅ مأموریت «'+q.title+'» آماده تحویل است؛ پیش '+b.npc+' برگرد.');beep(990)}}save()}
 function openPanel(html){$('panel').innerHTML=html;$('panelWrap').style.display='flex';panelOpen=true}
 function closePanel(){$('panelWrap').style.display='none';panelOpen=false;battle=null}
@@ -216,7 +281,7 @@ function npcPanel(b){const q=S.quests[b.id],nq=questOf(b);
  else if(q.state==='active')qh='<div class="item">📜 مأموریت فعال: '+q.text+'</div>';
  else if(q.state==='ready')qh='<div class="item">✅ مأموریت انجام شد!</div><div class="row"><button class="btn gold" onclick="turnQuest(\''+b.id+'\')">تحویل و گرفتن 🪙 '+fa(q.reward)+'</button></div>';
  else qh='<div class="item">✔️ مأموریت '+b.npc+' انجام شده است.</div>';
- openPanel('<h2>'+b.icon+' '+b.name+'</h2><div class="sub"><b>'+b.npc+'</b>: «'+b.desc+'»</div>'+qh+
+ const ne=npcStats(b);openPanel('<h2>'+b.icon+' '+b.name+'</h2><div class="sub"><b>'+b.npc+'</b>: «'+b.desc+'»<br>'+ne.icon+' '+ne.className+' — سطح '+fa(ne.lv)+' — قدرت کلی '+fa(ne.derived.power)+'</div>'+qh+
  '<div class="row">'+serviceBtns(b)+'</div>'+closeBtn)}
 function serviceBtns(b){const m={guild:'<button class="btn" onclick="svc(\'guild\')">📜 پاداش روزانه انجمن</button>',
  arena:'<button class="btn gold" onclick="startBattle()">🏟️ شروع نبرد</button>',
@@ -235,33 +300,41 @@ function svc(k){const today=new Date().toDateString();
  if(k==='guild'){if(S.done.guild===today)return toast('پاداش امروز انجمن را گرفته‌ای.');S.done.guild=today;S.coins+=80;gainXp(30);toast('📜 پاداش انجمن: 🪙 ۸۰ و تجربه');}
  if(k==='guard'){if(S.done.guard===today)return toast('گشت امروز انجام شده است.');S.done.guard=today;S.coins+=60;gainXp(25);toast('🛡️ گشت شهر تمام شد: 🪙 ۶۰');}
  if(k==='stable'){if(!pay(30))return;S.mount=Date.now()+120000;toast('🐴 اسب کرایه شد؛ دو دقیقه تندتر می‌دوی!');event('mount')}
- if(k==='smith'){if(!pay(50))return;S.atk+=2;toast('🔨 سلاح تیز شد! حمله +۲');event('smith')}
- if(k==='armor'){if(!pay(50))return;S.def+=1;toast('🛡️ زره محکم شد! دفاع +۱')}
+ if(k==='smith'){if(!pay(50))return;S.atkBonus+=2;toast('🔨 سلاح تیز شد! حمله +۲');event('smith')}
+ if(k==='armor'){if(!pay(50))return;S.defBonus+=1;toast('🛡️ زره محکم شد! دفاع +۱')}
  if(k==='inn'){if(!pay(20))return;S.hp=maxHp();S.mp=maxMp();toast('🛏️ استراحت کامل؛ جان و مانا پر شد.');event('rest')}
  if(k==='alch'){if(!pay(25))return;S.pot++;toast('🧪 یک معجون جان گرفتی.');event('potion')}
  if(k==='clinic'){if(!pay(15))return;S.hp=maxHp();toast('💚 نارا جانت را کامل درمان کرد.');event('heal')}
- if(k==='ench'){if(!pay(80))return;S.atk+=3;toast('🔮 سلاح افسون شد! حمله +۳');event('ench')}
- if(k==='temple'){if(!pay(40))return;S.atk+=1;S.mp=maxMp();toast('🔥 برکت آتش گرفتی! حمله +۱');event('bless')}
+ if(k==='ench'){if(!pay(80))return;S.atkBonus+=3;toast('🔮 سلاح افسون شد! حمله +۳');event('ench')}
+ if(k==='temple'){if(!pay(40))return;S.atkBonus+=1;S.mp=maxMp();toast('🔥 برکت آتش گرفتی! حمله +۱');event('bless')}
  if(k==='market'){if(!pay(30))return;S.pot++;toast('🧪 معجون خریدی.');event('potion')}
  if(k==='sell'){if(S.skin<1)return toast('پوست خاکستر نداری؛ از فواره و نبرد به دست می‌آید.');S.skin--;S.coins+=35;toast('💰 پوست خاکستر فروخته شد: 🪙 ۳۵');event('sell')}
- const settleSvc={mill:[20,()=>{S.coins+=35;gainXp(18);toast('🌾 آرد تازه گرفتی و به بازار آبادی فروختی: 🪙 ۳۵')}],bread:[18,()=>{S.hp=clamp(S.hp+55,0,maxHp());toast('🍞 نان گرم تالا؛ +۵۵ جان');event('bread')}],granary:[0,()=>svc('sell')],farmrest:[15,()=>{S.hp=maxHp();S.mp=maxMp();toast('🏡 استراحت مزرعه؛ جان و مانا کامل شد.');event('rest')}],herb:[22,()=>{S.pot++;toast('🌿 معجون گیاهان گرفتی.');event('potion')}],barn:[25,()=>{S.mount=Date.now()+120000;toast('🐴 اسب مزرعه کرایه شد!');event('mount')}],hunt:[20,()=>{gainXp(45);S.skin++;toast('🏹 تمرین شکار تمام شد؛ تجربه و پوست خاکستر گرفتی.');event('hunt')}],sawmill:[0,()=>svc('sell')],carpenter:[45,()=>{S.def++;toast('🪚 سپر چوبی گرفتی؛ دفاع +۱');event('armor')}],honey:[20,()=>{S.hp=maxHp();toast('🍯 عسل سورین جانت را کامل کرد.');event('heal')}],rootpotion:[24,()=>{S.pot++;toast('🍄 معجون جنگل گرفتی.');event('potion')}],smelter:[55,()=>{S.atk+=2;toast('🔥 سلاح تقویت شد؛ حمله +۲');event('smith')}],mine:[0,()=>svc('sell')],stone:[50,()=>{S.def++;toast('🗿 زره سنگی گرفتی؛ دفاع +۱');event('armor')}],hallrest:[18,()=>{S.hp=maxHp();S.mp=maxMp();toast('🍺 غذا و استراحت تالار؛ جان و مانا کامل شد.');event('rest')}],cart:[28,()=>{S.mount=Date.now()+120000;toast('🛒 گاری سریع کرایه شد!');event('mount')}]};
+ const settleSvc={mill:[20,()=>{S.coins+=35;gainXp(18);toast('🌾 آرد تازه گرفتی و به بازار آبادی فروختی: 🪙 ۳۵')}],bread:[18,()=>{S.hp=clamp(S.hp+55,0,maxHp());toast('🍞 نان گرم تالا؛ +۵۵ جان');event('bread')}],granary:[0,()=>svc('sell')],farmrest:[15,()=>{S.hp=maxHp();S.mp=maxMp();toast('🏡 استراحت مزرعه؛ جان و مانا کامل شد.');event('rest')}],herb:[22,()=>{S.pot++;toast('🌿 معجون گیاهان گرفتی.');event('potion')}],barn:[25,()=>{S.mount=Date.now()+120000;toast('🐴 اسب مزرعه کرایه شد!');event('mount')}],hunt:[20,()=>{gainXp(45);S.skin++;toast('🏹 تمرین شکار تمام شد؛ تجربه و پوست خاکستر گرفتی.');event('hunt')}],sawmill:[0,()=>svc('sell')],carpenter:[45,()=>{S.defBonus++;toast('🪚 سپر چوبی گرفتی؛ دفاع +۱');event('armor')}],honey:[20,()=>{S.hp=maxHp();toast('🍯 عسل سورین جانت را کامل کرد.');event('heal')}],rootpotion:[24,()=>{S.pot++;toast('🍄 معجون جنگل گرفتی.');event('potion')}],smelter:[55,()=>{S.atkBonus+=2;toast('🔥 سلاح تقویت شد؛ حمله +۲');event('smith')}],mine:[0,()=>svc('sell')],stone:[50,()=>{S.defBonus++;toast('🗿 زره سنگی گرفتی؛ دفاع +۱');event('armor')}],hallrest:[18,()=>{S.hp=maxHp();S.mp=maxMp();toast('🍺 غذا و استراحت تالار؛ جان و مانا کامل شد.');event('rest')}],cart:[28,()=>{S.mount=Date.now()+120000;toast('🛒 گاری سریع کرایه شد!');event('mount')}]};
  if(settleSvc[k]){const [cost,fn]=settleSvc[k];if(cost&&!pay(cost))return;fn()}
  hud();save();beep(760);if(curB&&panelOpen)npcPanel(curB)}
 function acceptQuest(id){const b=ALL_B.find(v=>v.id===id);S.quests[id]={...questOf(b),state:'active'};toast('📜 مأموریت قبول شد: '+S.quests[id].text);save();npcPanel(b)}
 function turnQuest(id){const q=S.quests[id];S.coins+=q.reward;q.state='done';gainXp(40);toast('🎉 جایزه گرفتی: 🪙 '+fa(q.reward));hud();save();npcPanel(ALL_B.find(v=>v.id===id))}
-function startBattle(mob){const lv=mob?mob.lv:S.lv;const hp=mob?70+lv*16:60+S.lv*18;battle={hp,max:hp,mob:mob||null,log:[(mob?mob.mobIcon+' '+mob.mob+' سطح '+fa(lv)+' از '+mob.name:'🏟️ حریف تمرینی')+' وارد میدان شد!']};battlePanel()}
-function battlePanel(){if(!battle)return;openPanel('<h2>'+(battle.mob?battle.mob.mobIcon+' نبرد '+battle.mob.mob:'🏟️ نبرد تالار')+'</h2><div class="sub">جان حریف: '+fa(Math.max(0,battle.hp))+'/'+fa(battle.max)+' &nbsp;|&nbsp; جان تو: '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp;|&nbsp; مانا: '+fa(Math.round(S.mp))+'</div>'+
+function startBattle(mob){const enemy=mob?monsterStats(mob):creatureStats('training',S.lv,S.heroStyle?'ranger':'warrior');
+ battle={hp:enemy.derived.maxHp,max:enemy.derived.maxHp,mob:mob||null,enemy,log:[(mob?mob.mobIcon+' '+mob.mob+' '+enemy.rankName+' سطح '+fa(enemy.lv)+' از '+mob.name:'🏟️ حریف تمرینی سطح '+fa(enemy.lv))+' وارد میدان شد! قدرت کلی '+fa(enemy.derived.power)]};
+ battlePanel()}
+function battlePanel(){if(!battle)return;const he=heroStats(),ee=battle.enemy;
+ openPanel('<h2>'+(battle.mob?battle.mob.mobIcon+' نبرد '+battle.mob.mob+' '+ee.rankName:'🏟️ نبرد تالار')+'</h2><div class="sub">جان حریف: '+fa(Math.max(0,battle.hp))+'/'+fa(battle.max)+' | حمله '+fa(ee.type==='magic'?ee.derived.magAtk:ee.derived.physAtk)+' | دفاع '+fa(ee.derived.physDef)+' | بحرانی '+fa(ee.derived.crit)+'٪<br>جان تو: '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' | مانا: '+fa(Math.round(S.mp))+'/'+fa(maxMp())+' | '+he.icon+' '+he.className+(he.specName?' — '+he.specName:'')+'</div>'+
  '<div class="log">'+battle.log.slice(-6).join('<br>')+'</div><div class="row">'+
  '<button class="btn gold" onclick="battleAct(\'atk\')">⚔️ حمله</button><button class="btn" onclick="battleAct(\'skill\')">✨ مهارت (۱۰ مانا)</button>'+
  '<button class="btn" onclick="battleAct(\'pot\')">🧪 معجون ('+fa(S.pot)+')</button><button class="btn" onclick="battleAct(\'flee\')">🏃 فرار</button></div>')}
 function battleAct(a){if(!battle)return;
  if(a==='flee'){battle=null;closePanel();toast('از نبرد فرار کردی.');return}
+ const he=heroStats(),ee=battle.enemy;
  if(a==='pot'){if(S.pot<1)return toast('معجون نداری!');S.pot--;S.hp=clamp(S.hp+60,0,maxHp());battle.log.push('🧪 معجون خوردی؛ +۶۰ جان.')}
- else{let dmg=S.atk+Math.random()*8;if(a==='skill'){if(S.mp<10)return toast('مانا کافی نیست!');S.mp-=10;dmg*=1.9;battle.log.push('✨ مهارت آتشین!')}
-  const crit=Math.random()<.15;if(crit)dmg*=1.6;dmg=Math.round(dmg);battle.hp-=dmg;
-  battle.log.push('⚔️ '+fa(dmg)+' آسیب زدی'+(crit?' 💥 بحرانی!':'')+'.')}
- if(battle.hp<=0){const mob=battle.mob;const reward=mob?40+mob.lv*9:50+S.lv*8;S.coins+=reward;S.skin++;battle=null;closePanel();gainXp(mob?30+mob.lv*4:35);toast('🏆 پیروز شدی! 🪙 '+fa(reward)+' و یک پوست خاکستر');if(mob)defeatedMobs[mob.region+'-'+mob.zi+'-'+(mob.mi||0)]=Date.now()+90000;event('arena');hud();save();return}
- const ed=Math.max(1,Math.round(6+(battle.mob?battle.mob.lv:S.lv)*1.6+Math.random()*6-S.def*.6));S.hp-=ed;battle.log.push('🩸 حریف '+fa(ed)+' آسیب زد.');
+ else{if(a==='skill'){if(S.mp<10)return toast('مانا کافی نیست!');S.mp-=10}
+  const hit=statDamage(he,ee,a==='skill');
+  if(hit.miss)battle.log.push('💨 حمله‌ات خطا رفت؛ حریف جاخالی داد.');
+  else{battle.hp-=hit.dmg;battle.log.push((hit.type==='magic'?'🔮 ':'⚔️ ')+fa(hit.dmg)+' آسیب زدی'+(hit.crit?' 💥 بحرانی!':'')+'.')}}
+ if(battle.hp<=0){const mob=battle.mob,lv=ee.lv,reward=Math.round((mob?40+lv*9:50+S.lv*8)*(1+he.stats.luk/200));S.coins+=reward;S.skin++;battle=null;closePanel();gainXp(mob?30+lv*4:35);toast('🏆 پیروز شدی! 🪙 '+fa(reward)+' و یک پوست خاکستر');if(mob)defeatedMobs[mob.region+'-'+mob.zi+'-'+(mob.mi||0)]=Date.now()+90000;event('arena');hud();save();return}
+ const eh=statDamage(ee,he,false);
+ if(eh.miss)battle.log.push('💨 جاخالی دادی؛ حمله حریف خطا رفت.');
+ else{S.hp-=eh.dmg;battle.log.push('🩸 حریف '+fa(eh.dmg)+' آسیب زد'+(eh.crit?' 💥 بحرانی!':'')+'.')}
+ S.hp=clamp(S.hp+he.derived.regenHp,0,maxHp());S.mp=clamp(S.mp+he.derived.regenMp,0,maxMp());
  if(S.hp<=0){S.hp=Math.round(maxHp()*.4);battle=null;closePanel();toast('💀 شکست خوردی؛ در درمانگاه به هوش آمدی.');const _si=sceneInfo();if(_si&&_si.kind==='zone'){hero.x=1024;hero.y=1520}else{hero.x=860;hero.y=1340;scene='city';curB=null}}
  hud();save();battlePanel()}
 function showQuests(){let h='<h2>📜 مأموریت‌ها</h2>';let any=false;
@@ -276,13 +349,13 @@ document.querySelectorAll('.qb').forEach(btn=>btn.addEventListener('click',()=>{
   if(!any)h+='<div class="sub">مأموریت فعالی نداری؛ کنار هر NPC برو و تعامل بزن.</div>';openPanel(h+closeBtn)}
  if(p==='map')openPanel('<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر، هر ۳ آبادی و هر ۱۰ منطقه جدا با ۵۰ محدوده جدا ساخته شده‌اند؛ از دروازه شمالی شهر وارد ورودی منطقه ۱ شو، داخل هر منطقه از ورودی هر محدوده واردش شو.</div>'+
   ALL_B.map(b=>'<div class="item">'+b.icon+' '+b.name+' — '+b.npc+'</div>').join('')+closeBtn);
- if(p==='menu')openPanel('<h2>☰ منو</h2><div class="item">🧙 Eron — سطح '+fa(S.lv)+' از ۱۰۰<br>⚔️ حمله '+fa(S.atk)+' &nbsp; 🛡️ دفاع '+fa(S.def)+'<br>❤️ '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp; 🔷 '+fa(Math.round(S.mp))+'/'+fa(maxMp())+'</div>'+
+ if(p==='menu'){const he=heroStats();openPanel('<h2>☰ منو</h2><div class="item">🧙 Eron — '+he.icon+' '+he.className+(he.specName?' — '+he.specName:'')+' — سطح '+fa(S.lv)+' از ۱۰۰<br>'+statsHtml(he)+'<br>⚔️ حمله فیزیکی '+fa(he.derived.physAtk)+' &nbsp; 🔮 حمله جادویی '+fa(he.derived.magAtk)+' &nbsp; 🛡️ دفاع '+fa(he.derived.physDef)+' &nbsp; ✨ دفاع جادویی '+fa(he.derived.magDef)+'<br>💥 بحرانی '+fa(he.derived.crit)+'٪ &nbsp; 💨 جاخالی '+fa(he.derived.dodge)+'٪ &nbsp; 🎯 اصابت '+fa(he.derived.accuracy)+'٪ &nbsp; ⭐ قدرت کلی '+fa(he.derived.power)+'<br>❤️ '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp; 🔷 '+fa(Math.round(S.mp))+'/'+fa(maxMp())+'</div>'+
   '<div class="row"><button class="btn" onclick="showQuests()">📜 مأموریت‌ها</button><button class="btn" onclick="showMap()">🌍 نقشه</button></div>'+
    '<div class="row"><button class="btn" onclick="toggleHeroStyle()">🧑 قهرمان: '+(S.heroStyle?'کماندار زن':'شوالیه مرد')+'</button><button class="btn" onclick="showMap()">🌍 نقشه شهر</button></div>'+'<div class="row"><button class="btn" onclick="cycleZoom()">🔍 زوم: '+fa(S.zoom*100)+'٪</button><button class="btn" onclick="toggleSound()">🔊 صدا: '+(S.sound?'روشن':'خاموش')+'</button></div>'+
-  '<div class="row"><button class="btn" onclick="showOnline()">🟢 بازیکن‌های آنلاین ('+fa(onlineCount())+')</button><button class="btn" onclick="signOutAccount()">↩️ خروج از حساب</button></div>'+'<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button><button class="btn" onclick="resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}));
+  '<div class="row"><button class="btn" onclick="showOnline()">🟢 بازیکن‌های آنلاین ('+fa(onlineCount())+')</button><button class="btn" onclick="signOutAccount()">↩️ خروج از حساب</button></div>'+'<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button><button class="btn" onclick="resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}}));
 function drink(){if(S.pot<1)return toast('معجون نداری!');S.pot--;S.hp=clamp(S.hp+60,0,maxHp());hud();save();toast('🧪 +۶۰ جان');closePanel()}
 $('pot').addEventListener('click',drink);
-function toggleHeroStyle(){S.heroStyle=S.heroStyle?0:1;save();closePanel();toast(S.heroStyle?'🏹 قهرمان کماندار زن انتخاب شد':'⚔️ قهرمان شوالیه مرد انتخاب شد')}
+function toggleHeroStyle(){S.heroStyle=S.heroStyle?0:1;S.cls=S.heroStyle?'ranger':'warrior';if(S.spec&&SPEC_STATS[S.spec]&&SPEC_STATS[S.spec][0]!==S.cls)S.spec='';S.hp=clamp(S.hp,0,maxHp());S.mp=clamp(S.mp,0,maxMp());save();closePanel();toast(S.heroStyle?'🏹 قهرمان کماندار زن انتخاب شد':'⚔️ قهرمان شوالیه مرد انتخاب شد')}
 function cycleZoom(){S.zoom=S.zoom===1?1.25:S.zoom===1.25?.8:1;save();closePanel();toast('🔍 زوم '+fa(S.zoom*100)+'٪')}
 function toggleSound(){S.sound=!S.sound;save();closePanel();toast(S.sound?'🔊 صدا روشن شد':'🔇 صدا خاموش شد')}
 function goFountain(){scene='city';curB=null;hero.x=1024;hero.y=1160;closePanel();hud()}
@@ -372,7 +445,7 @@ function findNear(){if(entranceAnim)return null;let best=null,bd=1e9;const consi
    consider({type:'regionGate',dest:'r'+i.r,x:1024,y:1780,label:'⬇️ برگشت به مرکز منطقه '+fa(i.r)},dist(hero.x,hero.y,1024,1780));
    consider({type:'zoneNext',r:i.r,zi:i.zi,x:1024,y:300,label:i.zi<5?'⬆️ ورودی محدوده '+fa(i.zi+1)+' — '+R.zones[i.zi]:i.r<10?'➡️ ورودی منطقه '+fa(i.r+1)+' — '+REGIONS[i.r].name:'👑 پایان پایتخت ابسیدین'},dist(hero.x,hero.y,1024,300));
    [[1024,760],[560,1080],[1488,1080]].forEach((mp,mi)=>{if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())return;
-    consider({type:'mob',z:{...z,mi},x:mp[0],y:mp[1],label:'⚔️ نبرد با '+z.mob+' — سطح '+fa(z.lv)},dist(hero.x,hero.y,mp[0],mp[1]))})}}
+    consider({type:'mob',z:{...z,mi},x:mp[0],y:mp[1],label:'⚔️ نبرد با '+z.mob+' '+(z.zi===5&&mi===2?'مینی‌باس':mi===1?'نخبه':mi===2?'سرسخت':'معمولی')+' — سطح '+fa(z.lv+mi)},dist(hero.x,hero.y,mp[0],mp[1]))})}}
  else{const st=SETTLEMENTS[scene];consider({type:'center',label:st.centerLabel},dist(hero.x,hero.y,st.center[0],st.center[1]+st.center[2]));
   consider({type:'returnGate',label:'🏰 برگشت به شهر خاکستر'},dist(hero.x,hero.y,st.gate[0],st.gate[1]))}
  if(best&&bd<520)warmNear(best);return bd<190?best:null}
@@ -571,7 +644,7 @@ function updateCat(c,dt){c.a+=dt;
    const ty=clamp(1080+hash(Math.floor(T*3)+c.c*37+k*11,47)*340,1080,1420);
    if(catGround(tx,ty)){c.tx=tx;c.ty=ty;break}} /* v154 target only on open ground, retry past clinic/market/guard footprints */
   return}
- const sp=40*clamp(d/70,.35,1),vx=(c.tx-c.x)/d*sp,vy=(c.ty-c.y)/d*sp;
+ const sp=creatureStats('pet',1,'ranger').derived.speed*6*clamp(d/70,.35,1) /* v173 cats use stats engine speed */,vx=(c.tx-c.x)/d*sp,vy=(c.ty-c.y)/d*sp;
  let moved=false;
  if(catGround(c.x+vx*dt,c.y)){c.x+=vx*dt;moved=true} /* v154 slide along building edges instead of climbing them */
  if(catGround(c.x,c.y+vy*dt)){c.y+=vy*dt;moved=true}
@@ -661,7 +734,7 @@ function drawRegionScene(cam){const i=sceneInfo(),R=REGIONS[i.r-1],photo=regionP
   [[1024,760],[560,1080],[1488,1080]].forEach((mp,mi)=>{if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())return;
    ents.push({y:mp[1],x:mp[0],f:()=>{const my=mp[1]+Math.sin(T*2+i.r*3+i.zi+mi)*4;
     shadow(mp[0],my+6,34);x.font='64px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';x.fillText(z.mobIcon,mp[0],my-26);
-    if(near&&near.type==='mob'&&near.z.mi===mi)label(mp[0],my-84,z.mobIcon+' '+z.mob+' — سطح '+fa(z.lv),'#ff8a8a',22)}})})}
+    if(near&&near.type==='mob'&&near.z.mi===mi)label(mp[0],my-84,z.mobIcon+' '+z.mob+' '+(z.zi===5&&mi===2?'مینی‌باس':mi===1?'نخبه':mi===2?'سرسخت':'معمولی')+' — سطح '+fa(z.lv+mi),'#ff8a8a',22)}})})}
  for(const rp of remotePlayers.values())if(rp.scene===scene)ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)}); /* online players in regions, same separate map only */
  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
  ents.sort((a,b)=>a.y-b.y);
@@ -764,7 +837,7 @@ async function loadSupabaseClient(){
  throw lastErr||new Error('Supabase SDK load failed')}
 function applyCloudCityState(city){
  if(!city||typeof city!=='object')return;
- for(const k of['lv','xp','coins','hp','mp','pot','atk','def','skin','heroStyle'])if(isFinite(city[k]))S[k]=city[k];
+ for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(city[k]))S[k]=city[k];if(typeof city.cls==='string')S.cls=city.cls;if(typeof city.spec==='string')S.spec=city.spec;
  if(city.quests&&typeof city.quests==='object')S.quests=city.quests;
  if(city.done&&typeof city.done==='object')S.done=city.done;
  hud()}
