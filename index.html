@@ -603,10 +603,7 @@ function sprite(img,e,name){
    x.scale(1+mb*Math.sin(ph*2)*.012,1+mb*Math.cos(ph*2)*(.016+.014*rb));
    x.drawImage(img,-w/2,-h,w,h);x.restore()}
   x.restore()}
- if(name&&(e===hero||Math.hypot(e.x-hero.x,e.y-hero.y)<560)){x.font='800 15px Tahoma';x.textAlign='center';const nw=textW('800 15px Tahoma',faCanvas(name))+20;
-  x.fillStyle='rgba(23,13,43,.68)';x.strokeStyle='rgba(255,215,106,.55)';x.lineWidth=1.2;
-  x.beginPath();x.roundRect(e.x-nw/2,e.y+6,nw,26,12);x.fill();x.stroke();
-  x.fillStyle='#ffe9a8';x.fillText(faCanvas(name),e.x,e.y+24)}
+ if(name&&(e===hero||Math.hypot(e.x-hero.x,e.y-hero.y)<560)){const np=namePlate(name);x.drawImage(np.c,e.x-np.w/2,e.y+5,np.w,28)} // cached anime nameplate blit (FPS)
  if(e.say&&e.talk!==undefined&&detail>.45){const cyc=(tNow+e.talk)%16; // speech bubble fades, never pops
   if(cyc<3.2){const a=Math.min(1,cyc/.4,(3.2-cyc)/.5);
   x.save();x.globalAlpha=Math.max(0,a);x.font='700 14px Tahoma';const w=textW('700 14px Tahoma',faCanvas(e.say))+22;
@@ -615,6 +612,14 @@ function sprite(img,e,name){
   x.beginPath();x.moveTo(e.x-7,by+32);x.lineTo(e.x+7,by+32);x.lineTo(e.x,by+42);x.fill();
   x.fillStyle='#3a2400';x.textAlign='center';x.fillText(faCanvas(e.say),e.x,by+22);x.restore()}}
 }
+const _npCache=new Map();function namePlate(name){let np=_npCache.get(name);if(np)return np;
+ const t=faCanvas(name);x.font='800 15px Tahoma';const w=Math.ceil(x.measureText(t).width)+26;
+ const c=document.createElement('canvas');c.width=w*2;c.height=56;const g=c.getContext('2d');g.scale(2,2);
+ g.fillStyle='rgba(58,22,64,.78)';g.strokeStyle='rgba(255,183,217,.85)';g.lineWidth=1.4;
+ g.beginPath();g.roundRect(1,1,w-2,26,13);g.fill();g.stroke();
+ g.fillStyle='#ffe3f1';g.font='800 15px Tahoma';g.textAlign='center';g.fillText(t,w/2,19);
+ g.fillStyle='#ff8fc0';g.beginPath();g.arc(9,14,2.8,0,7);g.arc(w-9,14,2.8,0,7);g.fill();
+ np={c,w};_npCache.set(name,np);return np}
 const faCanvas=t=>String(t).replace(/\u200c/g,' ');
 const _textW=new Map();function textW(font,t){const k=font+'|'+t;let w=_textW.get(k);if(w===undefined){x.font=font;w=x.measureText(t).width;_textW.set(k,w)}return w} // cached measureText (FPS) // canvas Tahoma mangles ZWNJ: نیم‌فاصله -> space on canvas only
 const signCache=new Map();function sign(t,cx,cy,alpha){t=faCanvas(t); // sign pre-rendered once, blitted per frame: no fillText in hot loop (FPS) + anime pink wood sign
@@ -1475,14 +1480,14 @@ function draw(){
  if(scene!=='inside'){const ph=(tNow%240)/240,night=Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2))*.34;
   if(night>.02){x.fillStyle='rgba(38,28,92,'+night.toFixed(3)+')';x.fillRect(0,0,W,H);
    x.fillStyle='rgba(255,240,200,'+(night*1.6).toFixed(3)+')';
-   for(let i=0;i<26;i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55);x.fillRect(sx,sy,2.4,2.4)}}} // stars at night
+   for(let i=0;i<(fpsEma<35?10:26);i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55);x.fillRect(sx,sy,2.4,2.4)}}} // stars at night
  drawWeather(); // anime weather overlay (screen-space, capped)
  // soft vignette
  if(detail>.6){const vg=x.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.88);
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,4,24,.42)');
  x.fillStyle=vg;x.fillRect(0,0,W,H)}
  // city minimap: hero, keepers, doors
- if(scene!=='inside'){const mw=Math.min(196,W*.44),mh=Math.round(mw*w.h/w.w),mx0=10,my0=64; // minimap readability: bigger, labelled, cached static layer
+ if(scene!=='inside'&&(fpsEma>=35||frameNo%2===0)){const mw=Math.min(196,W*.44) // minimap half-rate under load (FPS),mh=Math.round(mw*w.h/w.w),mx0=10,my0=64; // minimap readability: bigger, labelled, cached static layer
   const mmKey=scene+'|'+mw+'|'+(scene==='region'?curRegion:0);
   if(!draw._mm||draw._mmKey!==mmKey){const c=document.createElement('canvas');c.width=mw;c.height=mh;const g=c.getContext('2d');
    g.fillStyle='#241638';g.fillRect(0,0,mw,mh);
@@ -1633,9 +1638,9 @@ function renderHud(){
  const tr=$('tracker');
  const activeQ=Object.keys(NPC_QUESTS).filter(n=>qState(n).state===1);
  if(activeQ.length){tr.style.display='block';const n=activeQ[0],q=NPC_QUESTS[n];
-  tr.innerHTML='<b>'+(qReady(n)?'?':'📜')+' '+q.title+'</b><br>'+q.desc+'<br>پیشرفت: <b>'+fa(qHave(n))+' از '+fa(qNeed(n))+'</b><br>'+(qReady(n)?'✅ پیش '+n+' در '+NPC_HOME[n][0]+' برگرد':'دهنده: '+n+' · '+NPC_HOME[n][0])+(activeQ.length>1?'<br>+'+fa(activeQ.length-1)+' مأموریت دیگر':'')}
+  tr.innerHTML='<b>'+(qReady(n)?'?':'📜')+' '+q.title+'</b><br>'+q.desc+'<br>پیشرفت: <b>'+fa(qHave(n))+' از '+fa(qNeed(n))+'</b><br>'+(qReady(n)?'✅ پیش '+n+' در '+NPC_HOME[n][0]+' برگرد':'دهنده: '+n+' · '+NPC_HOME[n][0])+(activeQ.length>1?'<br>+'+fa(activeQ.length-1)+' مأموریت دیگر':'')+zmLine()}
  else if(S.quest){tr.style.display='block';
-  tr.innerHTML='<b>📜 مأموریت انجمن</b><br>دو دسته گرگ جنگل سوخته را شکست بده<br>پیشرفت: <b>'+fa(S.quest.have)+' از '+fa(S.quest.need)+'</b>'+(S.quest.have>=S.quest.need?'<br>✅ به انجمن تورن برگرد':'')}
+  tr.innerHTML='<b>📜 مأموریت انجمن</b><br>دو دسته گرگ جنگل سوخته را شکست بده<br>پیشرفت: <b>'+fa(S.quest.have)+' از '+fa(S.quest.need)+'</b>'+(S.quest.have>=S.quest.need?'<br>✅ به انجمن تورن برگرد':'')+zmLine()}
  else if(zmLine()){tr.style.display='block';tr.innerHTML='<b>🌲 '+(scene==='forest'?'جنگل سوخته':'منطقه '+curRegion+' · '+REGIONS[curRegion].n)+'</b>'+zmLine()+'<br><small>۳ پیروزی + ۱ جمع‌آوری در این محدوده = جایزه تسلط</small>'}
  else tr.style.display='none';
 }

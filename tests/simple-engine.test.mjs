@@ -364,3 +364,11 @@ console.log('simple-engine anime-fashion-fps ok');
 // fps-root-anime-signs
 for(const t of ['alpha:false,desynchronized:true','signCache','frameProps=propsInView(frameBounds)','sakura rivets'])assert(html.includes(t),'fps-root '+t);
 console.log('simple-engine fps-root-anime-signs ok');
+// zone mastery + comment-swallow bug fixes (gather material, saved-class hero restore)
+for(const k of ['function zmProg','function zmLine','تسلط محدوده','S.zm??={}','S.mat[loot]=(S.mat[loot]||0)+n;const zm=zmProg'])
+ if(!html.includes(k))throw new Error('zone mastery missing '+k);
+if(html.includes('collectedIMG.hero')||html.includes('bonusS.mat'))throw new Error('comment-swallowed code still present');
+console.log('simple-engine zone-mastery ok');
+
+for(const t of ['namePlate','minimap half-rate'])assert(html.includes(t),'fps2 '+t);
+console.log('simple-engine fps-nameplate ok');
