@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-ash-city-zoom-out-houses-v129">
+<meta name="etranom-build" content="2026-12-22-ash-city-photo-pieces-v130">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -60,12 +60,9 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-ash-city-zoom-out-houses-v129'; /* design shown first: ash-city-zoom-out-houses-design-v129; screenshot houses huge zoom fixed exact, old zoom replaced */
+const BUILD='2026-12-22-ash-city-photo-pieces-v130'; /* design shown first: ash-city-photo-pieces-design-v130; code combines exact photo pieces, not redraw/describe, old code houses replaced */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
-/* Design shown first: ash-city-zoom-out-houses-design-v129 (portrait zoom-out, house ~35% of screen width, streets/fountain/wall visible) + ash-city-exact-map-living-design-v128 (houses exact-shape v127 + corrected side gates + exterior details); applied v128 exact map: full wall, north exit gate, south Grainfield, west Rootwood sideways, east Ironhollow sideways, living environment, FPS60 sprite caches, old shapes replaced. Hybrid 2.5D bands 1-23, Ash City only:
-   three-quarter top-down camera, no rotation, no old map, no image files. Every building, NPC,
-   prop, road and interior is drawn separately in code (framed entities),
-   upright camera, single zoom for both axes (isekai pattern, adapted). */
+/* Design shown first: ash-city-photo-pieces-design-v130 + ash-city-exact-map-living-design-v128. v130 photo pieces: code combines exact photo pieces (8x10 tiles of the approved city/houses/wall/gates/fountain) in world space, not redraw/describe; old shapes replaced. Hero/NPC/doors/labels/living overlays are separate entities. Hybrid 2.5D bands 1-23, Ash City only, upright camera, single zoom both axes (isekai pattern, adapted). */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1,perfScale=1; /* FPS60 adaptive resolution, sharp pixel upscale */
 function rs(){const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?vv.height:innerHeight);
@@ -76,25 +73,25 @@ addEventListener('resize',rs);if(window.visualViewport)visualViewport.addEventLi
 const fa=n=>Number(n).toLocaleString('fa-IR');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
 const hash=(a,b)=>{let h=(a*374761393+b*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295};
-const WORLD={w:2600,h:2000,wall:130};
+const WORLD={w:1760,h:2200,wall:90}; /* exact photo aspect 1408x1760 scaled 1.25, no stretch */
 const B=[
-{id:'guild', name:'انجمن ماجراجویان',npc:'تورن',icon:'⚔️',x:1300,y:600,w:390,roof:'#2446a8',wall:'#e8dcc4',acc:'#d4af37',sec:['ثبت ماجراجو','تابلوی مأموریت','تالار افتخار'],svc:'guild',desc:'قلب شهر خاکستر؛ مأموریت و رتبه از اینجا شروع می‌شود.'},
-{id:'pvp',   name:'تالار نبرد',npc:'کای',icon:'🏟️',x:500, y:540,w:360,roof:'#8e2438',wall:'#e2d4c2',acc:'#ff7a9a',sec:['میدان نبرد','رده‌بندی','تمرین'],svc:'arena',desc:'با حریف تمرینی بجنگ و جایزه بگیر.'},
-{id:'stable',name:'اصطبل میرا',npc:'میرا',icon:'🐴',x:2100,y:540,w:360,roof:'#5a4632',wall:'#e8d8b8',acc:'#c9a86a',sec:['اسب‌ها','زینی و افسار','علوفه'],svc:'stable',desc:'اسب کرایه کن و تندتر در شهر بدو.'},
-{id:'smith', name:'آهنگری برام',npc:'برام',icon:'🔨',x:500, y:940,w:360,roof:'#343a4a',wall:'#ddd0ba',acc:'#ff9a4a',sec:['سلاح‌ها','زره‌ها','کوره'],svc:'smith',desc:'سلاح را تیز و زره را محکم کن.'},
-{id:'inn',   name:'مسافرخانه الا',npc:'الا',icon:'🛏️',x:2100,y:940,w:360,roof:'#2c447e',wall:'#f0e2c8',acc:'#ffd75e',sec:['غذا','اتاق خواب','چای‌خانه'],svc:'inn',desc:'بخواب، غذا بخور و جانت را کامل کن.'},
-{id:'alch',  name:'کیمیاگری لیورا',npc:'لیورا',icon:'🧪',x:500, y:1340,w:360,roof:'#205e4a',wall:'#e4e0cc',acc:'#6affc9',sec:['معجون‌ها','گیاهان','پاتیل'],svc:'alch',desc:'معجون جان و مانا از لیورا بخر.'},
-{id:'clinic',name:'درمانگاه نارا',npc:'نارا',icon:'💚',x:2100,y:1340,w:360,roof:'#2c5aa8',wall:'#f2f2ee',acc:'#7affa8',sec:['درمان','داروها','بستر'],svc:'clinic',desc:'نارا جانت را کامل درمان می‌کند.'},
-{id:'ench',  name:'افسونگر آمون',npc:'آمون',icon:'🔮',x:500, y:1720,w:360,roof:'#6a2aa0',wall:'#e0d4ea',acc:'#c99aff',sec:['افسون سلاح','کریستال‌ها','طلسم‌ها'],svc:'ench',desc:'آمون سلاحت را افسون می‌کند.'},
-{id:'temple',name:'معبد آتش سنا',npc:'سنا',icon:'🔥',x:2100,y:1720,w:360,roof:'#a82c1e',wall:'#ead8c0',acc:'#ffb04a',sec:['آتش مقدس','دعا','نذری'],svc:'temple',desc:'برکت آتش سنا قدرتت را زیاد می‌کند.'},
-{id:'guard', name:'نگهبانی آردن',npc:'آردن',icon:'🛡️',x:950, y:1720,w:360,roof:'#46536e',wall:'#d8dce2',acc:'#9ac9ff',sec:['گشت شهر','گزارش','زره نگهبان'],svc:'guard',desc:'آردن نگهبان شهر است؛ گشت روزانه با اوست.'},
-{id:'market',name:'بازار رن',npc:'رن',icon:'🛒',x:1650,y:1720,w:360,roof:'#b9822e',wall:'#eee0c0',acc:'#ffe27a',sec:['کالاها','مواد','معامله'],svc:'market',desc:'رن موادت را می‌خرد و معجون می‌فروشد.'}];
-const FOUNTAIN={x:1300,y:1000,r:105};
+{id:'guild', name:'انجمن ماجراجویان',npc:'تورن',icon:'⚔️',x:256,y:456,w:330,roof:'#2446a8',wall:'#e8dcc4',acc:'#d4af37',sec:['ثبت ماجراجو','تابلوی مأموریت','تالار افتخار'],svc:'guild',desc:'قلب شهر خاکستر؛ مأموریت و رتبه از اینجا شروع می‌شود.'},
+{id:'pvp',   name:'تالار نبرد',npc:'کای',icon:'🏟️',x:556,y:438,w:330,roof:'#8e2438',wall:'#e2d4c2',acc:'#ff7a9a',sec:['میدان نبرد','رده‌بندی','تمرین'],svc:'arena',desc:'با حریف تمرینی بجنگ و جایزه بگیر.'},
+{id:'stable',name:'اصطبل میرا',npc:'میرا',icon:'🐴',x:1106,y:456,w:330,roof:'#5a4632',wall:'#e8d8b8',acc:'#c9a86a',sec:['اسب‌ها','زینی و افسار','علوفه'],svc:'stable',desc:'اسب کرایه کن و تندتر در شهر بدو.'},
+{id:'smith', name:'آهنگری برام',npc:'برام',icon:'🔨',x:1519,y:488,w:330,roof:'#343a4a',wall:'#ddd0ba',acc:'#ff9a4a',sec:['سلاح‌ها','زره‌ها','کوره'],svc:'smith',desc:'سلاح را تیز و زره را محکم کن.'},
+{id:'inn',   name:'مسافرخانه الا',npc:'الا',icon:'🛏️',x:281,y:919,w:330,roof:'#2c447e',wall:'#f0e2c8',acc:'#ffd75e',sec:['غذا','اتاق خواب','چای‌خانه'],svc:'inn',desc:'بخواب، غذا بخور و جانت را کامل کن.'},
+{id:'alch',  name:'کیمیاگری لیورا',npc:'لیورا',icon:'🧪',x:594,y:850,w:330,roof:'#205e4a',wall:'#e4e0cc',acc:'#6affc9',sec:['معجون‌ها','گیاهان','پاتیل'],svc:'alch',desc:'معجون جان و مانا از لیورا بخر.'},
+{id:'clinic',name:'درمانگاه نارا',npc:'نارا',icon:'💚',x:1450,y:1213,w:330,roof:'#2c5aa8',wall:'#f2f2ee',acc:'#7affa8',sec:['درمان','داروها','بستر'],svc:'clinic',desc:'نارا جانت را کامل درمان می‌کند.'},
+{id:'ench',  name:'افسونگر آمون',npc:'آمون',icon:'🔮',x:1469,y:863,w:330,roof:'#6a2aa0',wall:'#e0d4ea',acc:'#c99aff',sec:['افسون سلاح','کریستال‌ها','طلسم‌ها'],svc:'ench',desc:'آمون سلاحت را افسون می‌کند.'},
+{id:'temple',name:'معبد آتش سنا',npc:'سنا',icon:'🔥',x:256,y:1556,w:330,roof:'#a82c1e',wall:'#ead8c0',acc:'#ffb04a',sec:['آتش مقدس','دعا','نذری'],svc:'temple',desc:'برکت آتش سنا قدرتت را زیاد می‌کند.'},
+{id:'guard', name:'نگهبانی آردن',npc:'آردن',icon:'🛡️',x:631,y:1669,w:330,roof:'#46536e',wall:'#d8dce2',acc:'#9ac9ff',sec:['گشت شهر','گزارش','زره نگهبان'],svc:'guard',desc:'آردن نگهبان شهر است؛ گشت روزانه با اوست.'},
+{id:'market',name:'بازار رن',npc:'رن',icon:'🛒',x:1231,y:1606,w:330,roof:'#b9822e',wall:'#eee0c0',acc:'#ffe27a',sec:['کالاها','مواد','معامله'],svc:'market',desc:'رن موادت را می‌خرد و معجون می‌فروشد.'}];
+const FOUNTAIN={x:881,y:1100,r:150};
 const GATES=[ /* exact design: 1 exit gate + 3 settlement gates, side gates cut sideways into side walls */
- {id:'north',x:1300,y:170,label:'🌌 دروازه شمالی — خروج از شهر',desc:'دروازه بزرگ خروج از شهر خاکستر؛ بیرون شهر در مرحله بعدی از صفر ساخته می‌شود.'},
- {id:'south',x:1300,y:1830,label:'🌾 دروازه جنوبی — گرین‌فیلد',desc:'دروازه مخصوص آبادی گرین‌فیلد با نشان گندم طلایی؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'},
- {id:'west',x:170,y:1000,label:'🌲 دروازه غربی — روت‌وود',desc:'دروازه مخصوص آبادی روت‌وود، از بغل داخل دیوار غربی با ریشه و برگ زنده؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'},
- {id:'east',x:2430,y:1000,label:'⛏️ دروازه شرقی — آیرون‌هالو',desc:'دروازه مخصوص آبادی آیرون‌هالو، از بغل داخل دیوار شرقی با سنگ معدن و کریستال نارنجی؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'}];
+ {id:'north',x:881,y:356,label:'🌌 دروازه شمالی — خروج از شهر',desc:'دروازه بزرگ خروج از شهر خاکستر؛ بیرون شهر در مرحله بعدی از صفر ساخته می‌شود.'},
+ {id:'south',x:881,y:1931,label:'🌾 دروازه جنوبی — گرین‌فیلد',desc:'دروازه مخصوص آبادی گرین‌فیلد با نشان گندم طلایی؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'},
+ {id:'west',x:169,y:1169,label:'🌲 دروازه غربی — روت‌وود',desc:'دروازه مخصوص آبادی روت‌وود، از بغل داخل دیوار غربی با ریشه و برگ زنده؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'},
+ {id:'east',x:1681,y:1231,label:'⛏️ دروازه شرقی — آیرون‌هالو',desc:'دروازه مخصوص آبادی آیرون‌هالو، از بغل داخل دیوار شرقی با سنگ معدن و کریستال نارنجی؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'}];
 const TREES=[[260,300],[2340,300],[260,760],[2340,760],[260,1140],[2340,1140],[260,1500],[2340,1500],[900,300],[1700,300],[900,1450],[1700,1450],[760,760],[1840,760],[760,1240],[1840,1240]];
 const BENCHES=[[1120,860],[1480,860],[1120,1140],[1480,1140]];
 const PLANTERS=[[1060,790],[1540,790],[1060,1210],[1540,1210]];
@@ -105,17 +102,17 @@ const ROCKS=[[350,650],[2250,650],[350,1350],[2250,1350],[850,1150],[1750,1150],
 const MUSHROOMS=[[430,830],[2170,830],[430,1170],[2170,1170],[1020,1520],[1580,1520]];
 const STONE_LAMPS=[[1060,640],[1540,640],[1060,1360],[1540,1360],[700,1000],[1900,1000]];
 const BRAZIERS=[[1120,210],[1480,210],[1120,1790],[1480,1790],[210,880],[210,1120],[2390,880],[2390,1120]];
-const CATS=[{x:1180,y:1120,c:'#e8a84a',a:0},{x:1440,y:900,c:'#9a9ab0',a:2},{x:1300,y:1240,c:'#4a4a5e',a:4}];
-let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,skin:0,quests:{},done:{},zoom:1,sound:true,mount:0,px:1300,py:1210};
+const CATS=[{x:760,y:1240,c:'#e8a84a',a:0},{x:1010,y:1010,c:'#9a9ab0',a:2},{x:881,y:1360,c:'#4a4a5e',a:4}];
+let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,skin:0,quests:{},done:{},zoom:1,sound:true,mount:0,px:881,py:1330};
 try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem('etranom-simple-v1');
  if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','skin'])if(isFinite(o[k]))S[k]=o[k];}}}catch(e){}
 const maxHp=()=>100+S.lv*12,maxMp=()=>50+S.lv*5,xpNeed=()=>S.lv*100;
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}},400)}
 addEventListener('pagehide',()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}});
-const hero={x:1300,y:1210,dir:1,face:'s',phase:0,moving:false,speed:265};
+const hero={x:881,y:1330,dir:1,face:'s',phase:0,moving:false,speed:265};
 let scene='city',curB=null,near=null,panelOpen=false,battle=null,doorAnim=null,heroAlpha=1;
 for(const b of B)b.door=0; /* epic houses: every door opens/closes and is the real entrance */
-const npcs=B.map((b,i)=>({b,x:b.x+218,y:b.y+30,home:b.x+218,t:i*1.7,dir:1})); /* band12 keeper beside own door, never on door step */
+const npcs=B.map((b,i)=>{const sd=b.x<881?1:-1;return{b,x:b.x+sd*165,y:b.y+28,home:b.x+sd*165,t:i*1.7,dir:sd}}); /* band12 keeper beside own photo door, never on door step */
 let AC=null;function beep(f){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
  const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||660;o.type='sine';
  g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.15);
@@ -186,7 +183,7 @@ function battleAct(a){if(!battle)return;
   battle.log.push('⚔️ '+fa(dmg)+' آسیب زدی'+(crit?' 💥 بحرانی!':'')+'.')}
  if(battle.hp<=0){const reward=50+S.lv*8;S.coins+=reward;S.skin++;battle=null;closePanel();gainXp(35);toast('🏆 پیروز شدی! 🪙 '+fa(reward)+' و یک پوست خاکستر');event('arena');hud();save();return}
  const ed=Math.max(1,Math.round(6+S.lv*1.6+Math.random()*6-S.def*.6));S.hp-=ed;battle.log.push('🩸 حریف '+fa(ed)+' آسیب زد.');
- if(S.hp<=0){S.hp=Math.round(maxHp()*.4);battle=null;closePanel();toast('💀 شکست خوردی؛ در درمانگاه به هوش آمدی.');hero.x=2100;hero.y=1400;scene='city';curB=null}
+ if(S.hp<=0){S.hp=Math.round(maxHp()*.4);battle=null;closePanel();toast('💀 شکست خوردی؛ در درمانگاه به هوش آمدی.');hero.x=1450;hero.y=1280;scene='city';curB=null}
  hud();save();battlePanel()}
 document.querySelectorAll('.qb').forEach(btn=>btn.addEventListener('click',()=>{beep(620);const p=btn.dataset.p;
  if(p==='bag')openPanel('<h2>🎒 کیف</h2><div class="item">🧪 معجون جان: '+fa(S.pot)+'<br>🦴 پوست خاکستر: '+fa(S.skin)+'<br>🪙 سکه: '+fa(S.coins)+'</div><div class="row"><button class="btn gold" onclick="drink()">🧪 خوردن معجون</button></div>'+closeBtn);
@@ -202,7 +199,7 @@ function drink(){if(S.pot<1)return toast('معجون نداری!');S.pot--;S.hp=
 $('pot').addEventListener('click',drink);
 function cycleZoom(){S.zoom=S.zoom===1?1.25:S.zoom===1.25?.8:1;save();closePanel();toast('🔍 زوم '+fa(S.zoom*100)+'٪')}
 function toggleSound(){S.sound=!S.sound;save();closePanel();toast(S.sound?'🔊 صدا روشن شد':'🔇 صدا خاموش شد')}
-function goFountain(){scene='city';curB=null;hero.x=1300;hero.y=1210;closePanel();hud()}
+function goFountain(){scene='city';curB=null;hero.x=881;hero.y=1330;closePanel();hud()}
 function resetSave(){if(confirm('همه پیشرفت پاک شود و از اول شروع کنی؟')){localStorage.removeItem('etranom-ashcity-v118');location.reload()}}
 const keys={};let joyVec={x:0,y:0},holdTarget=null;
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Enter')interact();if(e.code==='Escape')closePanel()});
@@ -223,10 +220,9 @@ function solidAt(px,py){const r=15;
   if(py>700&&Math.abs(px-600)>55)return true;
   if(px>330&&px<870&&py>330&&py<455)return true;
   return false}
- const wl=WORLD.wall;if(px<wl+r||px>WORLD.w-wl-r||py<wl+r||py>WORLD.h-wl-r)return true;
- for(const b of B){if(px>b.x-128+r&&px<b.x+232&&py>b.y-152&&py<b.y-6)return true} /* band19 building body+side wall solid, door step south open */
+ if(px<118+r||px>1642-r||py<252+r||py>1892-r)return true; /* photo wall impassable, gates are interaction points */
+ for(const b of B){if(px>b.x-150+r&&px<b.x+150-r&&py>b.y-198&&py<b.y-4)return true} /* band19 photo house body solid, door step south open */
  if(dist(px,py,FOUNTAIN.x,FOUNTAIN.y)<FOUNTAIN.r+r)return true;
- for(const t of TREES)if(dist(px,py,t[0],t[1])<26+r)return true;
  return false}
 function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;
  if(keys.KeyA||keys.ArrowLeft)dx-=1;if(keys.KeyD||keys.ArrowRight)dx+=1;
@@ -276,7 +272,7 @@ function updateDoor(dt){ /* doors open as hero approaches, close when he leaves;
  else if(a.mode==='close'){const q=ease(a.t/.55);hero.y=a.fromY+(b.y+66-a.fromY)*q;
   hero.face='s';hero.moving=q<1;hero.phase+=dt*11;
   if(a.t>=.55){b.door=0;b.doorHold=true;doorAnim=null}}}
-function camera(){const base=scene==='in'?(W<H?1020:1280):(W<H?1320:1680);const viewW=base/S.zoom /* v129 zoom-out exact design: house 456/1320=35% portrait width (was 56% at 820), streets+fountain+wall visible, single zoom both axes, hero full body */;const z=W/viewW;const viewH=H/z;
+function camera(){const base=scene==='in'?(W<H?1020:1280):(W<H?1080:1420);const viewW=base/S.zoom /* v130 photo pieces: house ~330/1080=31% portrait width, streets+fountain+wall visible, single zoom both axes, hero full body */;const z=W/viewW;const viewH=H/z;
  const mw=scene==='in'?1200:WORLD.w,mh=scene==='in'?820:WORLD.h;
  let cx=hero.x,cy=hero.y-30;
  cx=viewW>=mw?mw/2:clamp(cx,viewW/2,mw-viewW/2);
@@ -288,6 +284,7 @@ const labelW={};function label(px,py,text,acc){x.font='800 25px Vazirmatn,Tahoma
  x.fillStyle='#1a1230e6';rr(px-w/2,py-34,w,40,12);x.fill();x.strokeStyle=acc||'#d4af37';x.lineWidth=2.5;x.stroke();
  x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';x.fillText(text,px,py-13)}
 let T=0;
+const cityPhoto=new Image();cityPhoto.decoding='async';cityPhoto.src='assets/ash-city-pieces.webp?v='+BUILD; /* exact approved photo pieces */
 function drawGround(cam){const x0=cam.x-cam.viewW/2-90,x1=cam.x+cam.viewW/2+90,y0=cam.y-cam.viewH/2-90,y1=cam.y+cam.viewH/2+90;
  /* band3/5 terrain+roads: ash ground, cobble avenues to every door, plaza rings, no photo under map */
  x.fillStyle='#241d33';x.fillRect(x0,y0,x1-x0,y1-y0);
@@ -641,49 +638,17 @@ function buildingSprite(b){if(b._sprite)return b._sprite;
  const c=document.createElement('canvas');c.width=775;c.height=675;
  const g=c.getContext('2d');g.scale(1.25,1.25);g.translate(310,450);
  const old=x;x=g;drawBuildingStatic(b);x=old;b._sprite=c;return c}
-function drawBuilding(b,nearest){ /* cached epic sprite + live door/smoke/lanterns: detail without lag */
- x.drawImage(buildingSprite(b),b.x-310,b.y-450,620,540);
- drawDoorLeaves(b.x,b.y,76,112,b.door,b.acc);
- if(dist(hero.x,hero.y,b.x,b.y)>980)return;
- for(const lx of[b.x-58,b.x+58]){const fl=.75+Math.sin(T*7+lx)*.25;
-  x.fillStyle='rgba(255,190,80,'+(.26*fl)+')';x.beginPath();x.arc(lx,b.y-96,30,0,7);x.fill();
-  x.fillStyle='#ffcf7a';rr(lx-10,b.y-110,20,28,6);x.fill();
-  x.strokeStyle='#5a3d22';x.lineWidth=3;x.stroke();
-  x.fillStyle='#33291c';x.beginPath();x.moveTo(lx-14,b.y-110);x.lineTo(lx,b.y-126);x.lineTo(lx+14,b.y-110);x.closePath();x.fill()}
- if(!['market','guard','stable'].includes(b.id)){
-  const chx=b.x-86,chy=b.y-340;
-  for(let i=0;i<3;i++){const p=((T*.32+i/3)%1);
-   x.fillStyle='rgba(230,225,240,'+(.42*(1-p))+')';x.beginPath();
-   x.arc(chx+Math.sin(T+i)*7+p*30,chy-p*70,9+p*16,0,7);x.fill()}}
- if(b.id==='temple')for(const sd of[-1,1]){const fx=b.x+sd*96,fy=b.y-34,fl=1+Math.sin(T*9+sd)*.16;
-  x.fillStyle='rgba(255,140,50,.30)';x.beginPath();x.arc(fx,fy-22,34,0,7);x.fill();
-  x.fillStyle='#ff8a3a';x.beginPath();x.moveTo(fx,fy);
-  x.quadraticCurveTo(fx-16,fy-26,fx,fy-58*fl);x.quadraticCurveTo(fx+16,fy-26,fx,fy);x.fill();
-  x.fillStyle='#ffd75e';x.beginPath();x.moveTo(fx,fy);
-  x.quadraticCurveTo(fx-8,fy-18,fx,fy-36*fl);x.quadraticCurveTo(fx+8,fy-18,fx,fy);x.fill()}
- if(b.id==='ench'||b.id==='guild'){const gx=b.x+(b.id==='ench'?-150:-152);
-  x.fillStyle='rgba(180,120,255,'+(.16+Math.sin(T*2.6)*.06)+')';
-  x.beginPath();x.arc(gx,b.y-52,52,0,7);x.fill()}
- if(nearest)label(b.x+34,b.y-452,b.icon+' '+b.name,b.acc);
- else if(dist(hero.x,hero.y,b.x,b.y)<640){x.font='30px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(b.icon,b.x+34,b.y-442)}}
-function drawFountain(){const f=FOUNTAIN;shadow(f.x,f.y+f.r*.72,f.r*1.05);
- x.fillStyle='#7d718c';x.beginPath();x.ellipse(f.x,f.y,f.r,f.r*.74,0,0,7);x.fill();
- x.fillStyle='#5c526e';for(let i=0;i<18;i++){const a=i/18*Math.PI*2;
-  x.save();x.translate(f.x+Math.cos(a)*f.r*.93,f.y+Math.sin(a)*f.r*.69);x.rotate(a);x.fillRect(-15,-9,30,18);x.restore()}
- const g=x.createRadialGradient(f.x,f.y-16,8,f.x,f.y,f.r*.85);
- g.addColorStop(0,'#bfeaff');g.addColorStop(.55,'#4aa8e8');g.addColorStop(1,'#1e5a9e');
- x.fillStyle=g;x.beginPath();x.ellipse(f.x,f.y,f.r*.84,f.r*.6,0,0,7);x.fill();
- x.strokeStyle='#ffffff88';x.lineWidth=3;
- for(let i=0;i<3;i++){const p=((T*.5+i/3)%1);x.globalAlpha=1-p;
-  x.beginPath();x.ellipse(f.x,f.y,f.r*.84*p,f.r*.6*p,0,0,7);x.stroke()}x.globalAlpha=1;
- x.fillStyle='#6a5f7e';x.fillRect(f.x-17,f.y-92,34,92);
- x.fillStyle='#7d718c';x.beginPath();x.ellipse(f.x,f.y-92,52,19,0,0,7);x.fill();
- const cg=x.createLinearGradient(f.x,f.y-196,f.x,f.y-92);cg.addColorStop(0,'#e8c9ff');cg.addColorStop(1,'#8a4fd0');
- x.fillStyle=cg;x.beginPath();x.moveTo(f.x,f.y-198);x.lineTo(f.x-27,f.y-104);x.lineTo(f.x+27,f.y-104);x.closePath();x.fill();
- x.fillStyle='rgba(200,150,255,.30)';x.beginPath();x.arc(f.x,f.y-140,58+Math.sin(T*2.4)*7,0,7);x.fill();
- x.strokeStyle='#cfeaff';x.lineWidth=4;
- for(const s of[-1,1]){x.beginPath();x.moveTo(f.x+s*20,f.y-100);x.quadraticCurveTo(f.x+s*66,f.y-70+Math.sin(T*6+s)*4,f.x+s*72,f.y-6);x.stroke()}
- if(dist(hero.x,hero.y,f.x,f.y)<560)label(f.x,f.y-f.r-118,'⛲ فواره کریستال')}
+function drawBuilding(b,nearest){ /* photo house piece is already combined in city tiles; only live door/label overlay, old code house replaced */
+ if(b.door>.02)drawDoorLeaves(b.x,b.y+2,58,84,b.door,b.acc);
+ if(nearest)label(b.x,b.y-238,b.icon+' '+b.name,b.acc);
+ else if(dist(hero.x,hero.y,b.x,b.y)<520){x.font='30px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(b.icon,b.x,b.y-224)}}
+function drawFountain(){const f=FOUNTAIN; /* photo fountain piece + living water sparkle only */
+ x.strokeStyle='rgba(190,235,255,.75)';x.lineWidth=3;
+ for(let i=0;i<3;i++){const q=((T*.55+i/3)%1);x.globalAlpha=1-q;
+  x.beginPath();x.ellipse(f.x,f.y+18,34+q*92,14+q*38,0,0,7);x.stroke()}x.globalAlpha=1;
+ x.fillStyle='rgba(200,150,255,'+(.16+Math.sin(T*2.4)*.05)+')';
+ x.beginPath();x.arc(f.x,f.y-92,72+Math.sin(T*2.4)*7,0,7);x.fill();
+ if(dist(hero.x,hero.y,f.x,f.y)<560)label(f.x,f.y-218,'⛲ فواره کریستال')}
 const TREE_KINDS=['oak','sakura','pine','willow','fruit','burnt','dead'];
 function drawTreeShape(kind){ /* exact exterior: each tree designed separately */
  shadow(0,6,46);
@@ -818,33 +783,20 @@ function drawCat(c){shadow(c.x,c.y+3,20);x.fillStyle=c.c;
  x.strokeStyle=c.c;x.lineWidth=6;x.beginPath();x.moveTo(c.x-22,c.y-16);
  x.quadraticCurveTo(c.x-42,c.y-30+Math.sin(T*3+c.a)*6,c.x-38,c.y-48);x.stroke();
  x.fillStyle='#241a30';x.beginPath();x.arc(c.x+27,c.y-25,2.6,0,7);x.fill()}
-let groundCache=null; /* v120 ground+wall painted once, blitted per frame: FPS without blur */
-function drawCity(cam){
- if(!groundCache){groundCache=document.createElement('canvas');groundCache.width=2600;groundCache.height=2000;
-  const g=groundCache.getContext('2d');x=g;
-  drawGround({x:1300,y:1000,viewW:2600,viewH:2000});drawWall();x=mainX}
- /* v129 zoom-out: dark forest surroundings outside wall fill the tall portrait frame, no black bars */
- x.fillStyle='#1c2a24';x.fillRect(cam.x-cam.viewW/2-80,cam.y-cam.viewH/2-80,cam.viewW+160,cam.viewH+160);
- x.fillStyle='#24382c';for(let i=0;i<70;i++){const ox=cam.x-cam.viewW/2+hash(i,91)*(cam.viewW+120)-60,oy=cam.y-cam.viewH/2+hash(91,i)*(cam.viewH+120)-60;
-  if(ox>-40&&ox<2640&&oy>-40&&oy<2040)continue;x.beginPath();x.arc(ox,oy,26+hash(i,7)*30,0,7);x.fill()}
- const gx0=Math.max(0,cam.x-cam.viewW/2-60),gy0=Math.max(0,cam.y-cam.viewH/2-60);
- const gw=Math.min(2600-gx0,cam.viewW+120),gh=Math.min(2000-gy0,cam.viewH+120);
- x.drawImage(groundCache,gx0,gy0,gw,gh,gx0,gy0,gw,gh);
+function drawCity(cam){ /* v130 code combines exact photo pieces: 8x10 tiles, visible only, FPS60 */
+ if(cityPhoto.complete&&cityPhoto.naturalWidth){
+  const tw=WORLD.w/8,th=WORLD.h/10,sw=cityPhoto.naturalWidth/8,sh=cityPhoto.naturalHeight/10;
+  const x0=Math.max(0,Math.floor((cam.x-cam.viewW/2)/tw)),x1=Math.min(7,Math.floor((cam.x+cam.viewW/2)/tw));
+  const y0=Math.max(0,Math.floor((cam.y-cam.viewH/2)/th)),y1=Math.min(9,Math.floor((cam.y+cam.viewH/2)/th));
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)
+   x.drawImage(cityPhoto,tx*sw,ty*sh,sw,sh,tx*tw,ty*th,tw+.6,th+.6);
+ }else{x.fillStyle='#1d2a22';x.fillRect(0,0,WORLD.w,WORLD.h);
+  x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';
+  x.fillText('🏰 شهر خاکستر در حال بارگذاری…',881,1100)}
  const ents=[];
  for(const b of B)ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.b===b)});
  ents.push({y:FOUNTAIN.y+60,x:FOUNTAIN.x,f:drawFountain});
- TREES.forEach((t,i)=>ents.push({y:t[1],x:t[0],f:()=>drawTree(t[0],t[1],i)}));
- for(const p of HEDGES)ents.push({y:p[1],x:p[0],f:()=>drawHedge(p[0],p[1])});
- for(const p of ROCKS)ents.push({y:p[1],x:p[0],f:()=>drawRock(p[0],p[1])});
- for(const p of MUSHROOMS)ents.push({y:p[1],x:p[0],f:()=>drawMushrooms(p[0],p[1])});
- for(const p of STONE_LAMPS)ents.push({y:p[1],x:p[0],f:()=>drawStoneLamp(p[0],p[1])});
- for(const p of BRAZIERS)ents.push({y:p[1],x:p[0],f:()=>drawBrazier(p[0],p[1])});
- ents.push({y:1160,x:1470,f:()=>drawSignpost(1470,1160)});
- for(const p of BENCHES)ents.push({y:p[1],x:p[0],f:()=>drawProp('bench',p[0],p[1])});
- for(const p of PLANTERS)ents.push({y:p[1],x:p[0],f:()=>drawProp('planter',p[0],p[1])});
- for(const p of CRATES)ents.push({y:p[1],x:p[0],f:()=>drawProp('crate',p[0],p[1])});
- for(const p of BARRELS)ents.push({y:p[1],x:p[0],f:()=>drawProp('barrel',p[0],p[1])});
- for(let ly=330;ly<1800;ly+=290){ents.push({y:ly,x:1168,f:()=>drawLantern(1168,ly)});ents.push({y:ly,x:1432,f:()=>drawLantern(1432,ly)})}
  for(const n of npcs)ents.push({y:n.y,x:n.x,f:()=>{drawBody(n.x,n.y,n.dir,n.t*7,true,n.b.roof,'#3a2a1c','#f2c9a0');
    if(dist(hero.x,hero.y,n.x,n.y)<330)label(n.x,n.y-158,n.b.icon+' '+n.b.npc,n.b.acc);
    const q=S.quests[n.b.id];x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
@@ -853,17 +805,17 @@ function drawCity(cam){
  for(const c of CATS)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
  ents.push({y:hero.y,x:hero.x,f:()=>drawBody(hero.x,hero.y,hero.dir,hero.phase,hero.moving,'#3a2a66','#1c1428','#f2c9a0',hero.face,heroAlpha)});
  ents.sort((a,b)=>a.y-b.y);
- const vy0=cam.y-cam.viewH/2-420,vy1=cam.y+cam.viewH/2+220;
- const vx0=cam.x-cam.viewW/2-360,vx1=cam.x+cam.viewW/2+360;
+ const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220;
+ const vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
  for(const e of ents)if(e.y>vy0&&e.y<vy1&&(e.x===undefined||(e.x>vx0&&e.x<vx1)))e.f();
- /* living environment: falling sakura petals + drifting ash, capped for FPS60 */
- for(let i=0;i<26;i++){const px=cam.x-cam.viewW/2+((hash(i,31)*cam.viewW+T*(14+i*2))%(cam.viewW+60))-30;
+ /* living environment: falling sakura petals + drifting ash */
+ for(let i=0;i<22;i++){const px=cam.x-cam.viewW/2+((hash(i,31)*cam.viewW+T*(14+i*2))%(cam.viewW+60))-30;
   const py=cam.y-cam.viewH/2+((hash(31,i)*cam.viewH+T*(22+i*3))%(cam.viewH+60))-30;
-  x.fillStyle=i%3?'rgba(242,168,196,.75)':'rgba(230,225,240,.55)';
+  x.fillStyle=i%3?'rgba(242,168,196,.7)':'rgba(230,225,240,.5)';
   x.save();x.translate(px,py);x.rotate(T*1.6+i);x.beginPath();x.ellipse(0,0,6,3.4,0,0,7);x.fill();x.restore()}
  if(near&&near.type!=='gate'){let p=[hero.x,hero.y];
   if(near.type==='door')p=[near.b.x,near.b.y+40];
-  else if(near.type==='fountain')p=[FOUNTAIN.x,FOUNTAIN.y+130];
+  else if(near.type==='fountain')p=[FOUNTAIN.x,FOUNTAIN.y+178];
   else if(near.type==='npc'){const n=npcs.find(v=>v.b===near.b);p=[n.x,n.y+8]}
   x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
   x.ellipse(p[0],p[1],46+Math.sin(T*5)*6,17+Math.sin(T*5)*2,0,0,7);x.stroke()}}
@@ -903,11 +855,10 @@ function drawInterior(){const b=curB;
  drawBody(300+Math.sin(T*.4)*70,640,Math.cos(T*.4)>0?1:-1,T*7,true,'#4a5a7a','#5a3a20','#e8b890'); /* living guest walks inside */
  label(600,640,'🚪 خروج',b.acc);
  drawBody(hero.x,hero.y,hero.dir,hero.phase,hero.moving,'#3a2a66','#1c1428','#f2c9a0',hero.face,heroAlpha)}
-function drawMini(){const m=$('miniCv').getContext('2d');m.fillStyle='#2e2742';m.fillRect(0,0,150,116);
- m.fillStyle='#6a6076';m.fillRect(70,4,10,108);m.fillRect(4,54,142,9);
- m.fillStyle='#4aa8e8';m.beginPath();m.arc(75,58,9,0,7);m.fill();
- for(const b of B){m.fillStyle=b.roof;m.fillRect(b.x/WORLD.w*150-5,b.y/WORLD.h*116-5,10,10)}
- if(scene==='city'){m.fillStyle='#ff5a5a';m.beginPath();m.arc(hero.x/WORLD.w*150,hero.y/WORLD.h*116,4.5,0,7);m.fill();
+function drawMini(){const m=$('miniCv').getContext('2d');m.fillStyle='#16241c';m.fillRect(0,0,150,116);
+ if(cityPhoto.complete&&cityPhoto.naturalWidth)m.drawImage(cityPhoto,28,0,94,116);
+ for(const b of B){m.fillStyle=b.roof;m.fillRect(28+b.x/WORLD.w*94-3,b.y/WORLD.h*116-3,6,6)}
+ if(scene==='city'){m.fillStyle='#ff5a5a';m.beginPath();m.arc(28+hero.x/WORLD.w*94,hero.y/WORLD.h*116,4.5,0,7);m.fill();
   m.strokeStyle='#fff';m.lineWidth=1.6;m.stroke()}
  m.fillStyle='#ffe9a8';m.font='900 11px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('شمال ↑',75,13)}
 let last=performance.now(),acc=0,fpsN=0,fpsT=performance.now(),miniT=0;
@@ -921,7 +872,7 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
  let steps=0;while(acc>=1/60&&steps<3){steps++;acc-=1/60;if(!panelOpen){updateDoor(1/60);if(!doorAnim)moveHero(1/60);
   for(const n of npcs){n.t+=1/60;n.dir=Math.cos(n.t*.55)>0?1:-1;n.x=n.home+Math.sin(n.t*.55)*26}
   for(const c of CATS){c.a+=1/60;c.x+=Math.cos(c.a*.7)*.55;c.y+=Math.sin(c.a*.9)*.4;
-   c.x=clamp(c.x,1080,1520);c.y=clamp(c.y,830,1180)}}}
+   c.x=clamp(c.x,700,1060);c.y=clamp(c.y,950,1400)}}}
  near=findNear();
  const act=$('act');const lbl=near?near.label:'✋ تعامل';
  if(act.textContent!==lbl)act.textContent=lbl;
