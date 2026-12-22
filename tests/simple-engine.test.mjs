@@ -1076,7 +1076,7 @@ assert.ok(!html.includes("'#7b1e3a';x.fillRect(rugX+rx*cell"),'red grid rug remo
  assert.ok(gateIdx<plazaIdx,'door checked before gate plaza');
  console.log('superb-interiors numeric self-check ok');}
 
-for(const k of ['first-superb map in dark style: indigo grade over clean plate','designed stepping-stone path: door combined with street, each stone framed alone','banner pole mounted beside door','warm door light pool, dark-style building combined with map'])assert.ok(html.includes(k),'first-dark-city '+k);
+for(const k of ['indigo grade follows night: morning/noon bright, midnight dark style','designed stepping-stone path: door combined with street, each stone framed alone','banner pole mounted beside door','warm door light pool, dark-style building combined with map'])assert.ok(html.includes(k),'first-dark-city '+k);
 console.log('first-dark-city ok');
 
 // Anime bigger city buildings interiors self-check
