@@ -110,7 +110,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 #boot{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#3a2163,#170d2b 72%);text-align:center;transition:opacity .45s}#boot.off{opacity:0;pointer-events:none}#boot b{display:block;font-size:34px;color:#ffd76a;letter-spacing:3px}#boot small{color:#cbb8ff;font-size:15px}#boot i{display:block;width:150px;height:8px;margin:16px auto 0;border-radius:99px;background:#ffffff22;overflow:hidden}#boot i:before{content:"";display:block;height:100%;width:45%;border-radius:99px;background:linear-gradient(90deg,#c9a227,#ffd76a);animation:bootBar 1s ease-in-out infinite alternate}@keyframes bootBar{to{transform:translateX(-120px)}}
 #errbox{position:fixed;inset:auto 12px calc(86px + env(safe-area-inset-bottom)) 12px;z-index:99;display:none;background:linear-gradient(160deg,#4a1030f5,#241038f8);border:2px solid #c9a227;border-radius:20px;padding:14px 16px;color:#fff;box-shadow:0 12px 34px #000c;line-height:1.9}#errbox b{color:#ffe9b0}#errbox button{margin-top:8px;background:linear-gradient(#ffe3f1,#c9a227);border:0;border-radius:999px;padding:10px 20px;font:900 15px Vazirmatn,Tahoma;cursor:pointer}
 </style></head><body>
-<canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div>
+<canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div><script>setTimeout(()=>{const b=document.getElementById('boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),600)}},8000);/* boot failsafe: veil never traps the player boot-failsafe-syntax-v22 */</script>
 <div class="hud" id="stat"><img class="face" src="assets/redesign/anime/hero-warrior.webp" alt="Eron"><div>
 <div><b>Eron</b> <span id="lvb">سطح ۱</span> <span class="price">🪙 <span id="coinv">۰</span></span></div>
 <div class="mbar mhp"><i id="hpb"></i></div><div class="mbar mmp"><i id="mpb"></i></div><div class="mbar mxp"><i id="xpb"></i></div>
@@ -129,7 +129,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-dark-fantasy-superb-v21'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-bigger-world-dark-v23'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -328,8 +328,8 @@ function zmProg(kind){if(scene!=='forest'&&scene!=='region')return '';const z=zm
  return ''}
 function zmLine(){if(scene!=='forest'&&scene!=='region')return '';const z=zmState();
  return '<br>🏅 تسلط '+areaName()+': '+(z.done?'✅ کامل':'⚔ '+z.k+'/۳ · '+ZONE_NODE[curArea()][0]+' '+z.g+'/۱')}
-const MAP10=3.1623; // 10x AREA (linear x3.162): spacious outer districts + road network around the anime core plate; hero/building sizes unchanged
-const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP10:1)),h:Math.round(ph*(big?MAP10:1)),ox:Math.round(pw*(big?MAP10-1:0)/2),oy:Math.round(ph*(big?MAP10-1:0)/2)});
+const MAP20=4.4721; // bigger map/world scale: 20x AREA (linear x4.472) grand outer world around the core plate; hero/building sizes unchanged, roads/districts fill it
+const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP20:1)),h:Math.round(ph*(big?MAP20:1)),ox:Math.round(pw*(big?MAP20-1:0)/2),oy:Math.round(ph*(big?MAP20-1:0)/2)}); // bigger world 6297x7871 per scene
 const WORLD={city:mkW(1408,1760,'city'),inside:mkW(1792,1344,'inside',0),forest:mkW(1408,1760,'forest'),settlement:mkW(1408,1760,'settlement'),rootwood:mkW(1408,1760,'rootwood'),ironhollow:mkW(1408,1760,'ironhollow'),region:mkW(1408,1760,'region2')};
 const wMin=w=>[-w.ox,-w.oy],wMax=w=>[w.pw+w.ox,w.ph+w.oy];
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
@@ -434,7 +434,7 @@ const CITY_SOLID_GRID=new Map();
 // live at their own doors, well interaction sits on the drawn well.
 const SETTLE={
  settlement:{icon:'🌾',name:'آبادی گرین‌فیلد',wellName:'چاه گرین‌فیلد',houses:[['🌾 آسیاب امید',285,500],['🏠 خانه آبی',1115,430],['🍞 نانوایی طلا',245,1160],['🛍 غرفه بازار طلا',990,790],['🌾 مزرعه گندم',1270,1020],['💧 برکه گرین‌فیلد',1220,1620]],well:[704,1010],solids:[[70,110,430,360],[900,70,430,330],[30,800,430,330],[800,520,380,240],[1150,740,258,560],[1040,1480,368,280]]}, // Grainfield: mill house, blue house, bakery house, market stall, wheat, pond
- rootwood:{icon:'🌲',name:'آبادی روت‌وود',wellName:'چشمه روت‌وود',houses:[['🌿 مغازه گیاهان',250,430],['🏹 کلبه سورین شکارچی',1130,240],['💜 خانه بنفش کنار رود',1190,980],['🪓 خانه داران چوب‌بر',270,1490],['🌉 پل ریشه',704,900]],well:[718,520],solids:[[40,40,420,360],[430,0,330,230],[900,0,460,210],[10,470,380,300],[980,650,420,300],[60,1120,420,340]]]}, // Rootwood: cabins, herb shop, purple house, river (bridges at gaps in route)
+ rootwood:{icon:'🌲',name:'آبادی روت‌وود',wellName:'چشمه روت‌وود',houses:[['🌿 مغازه گیاهان',250,430],['🏹 کلبه سورین شکارچی',1130,240],['💜 خانه بنفش کنار رود',1190,980],['🪓 خانه داران چوب‌بر',270,1490],['🌉 پل ریشه',704,900]],well:[718,520],solids:[[40,40,420,360],[430,0,330,230],[900,0,460,210],[10,470,380,300],[980,650,420,300],[60,1120,420,340]]}, // Rootwood: cabins, herb shop, purple house, river (bridges at gaps in route)
  ironhollow:{icon:'⛏',name:'آبادی آیرون‌هالو',wellName:'چاه آیرون‌هالو',houses:[['⛏ دهانه معدن کاوه',690,280],['🏠 خانه سنگی معدنچیان',275,550],['🔥 کوره روها',1050,780],['🏠 خانه‌های سنگی',220,900],['💧 نهر آیرون‌هالو',1240,1510]],well:[676,1120],solids:[[430,0,520,250],[110,300,330,220],[300,520,340,240],[40,760,360,260],[800,620,500,300],[140,1080,360,300],[740,1200,360,260],[1080,1280,328,480]]}}; // Ironhollow: mine, houses, forge, stream
 const SETTLEMENT_SOLIDS=SETTLE.settlement.solids;
 const fountain={x:704,y:740,rx:150,ry:92}; // mature Ash City crystal fountain centre
@@ -752,7 +752,7 @@ function drawOuterDistricts(w,g,key){ // fill outer districts: anime houses, gar
   for(const b of CITY_BLOCKS){g.fillStyle='rgba(15,10,28,.42)';g.beginPath();g.ellipse(b.x,b.y+128,150,24,0,0,7);g.fill();
    const cell=cells[b.c%cells.length];g.drawImage(IMG.houses,cell[0],cell[1],cell[2],cell[3],b.x-155,b.y-190,310,310)}}
  let placed=0,guard=0;
- while(placed<(key==='city'?90:300)&&guard++<5200){ // sparse outer gardens/ponds/stalls only, no dense outer
+ while(placed<(key==='city'?300:620)&&guard++<14000){ // bigger world filled: districts everywhere, no empty extra
   const px=-w.ox+260+rnd()*(w.w-520),py=-w.oy+300+rnd()*(w.h-560);
   if(px>-170&&px<w.pw+170&&py>-170&&py<w.ph+170)continue; // core plate clear, districts hug the gates
   if(Math.abs(px-cx)<185||Math.abs(py-cy)<175)continue; // avenues clear but buildings line east/west gates
@@ -797,7 +797,7 @@ function drawOuterDistricts(w,g,key){ // fill outer districts: anime houses, gar
   placed++}
  // dense pixel dressing everywhere: grass tufts, flowers, stones, lamps, fences (cached once, zero frame cost)
  {const r2=mulberry(key.length*31337+7);
-  for(let i=0;i<(key==='city'?900:2600);i++){ // sparse city dressing, core plate carries detail
+  for(let i=0;i<(key==='city'?2400:5200);i++){ // bigger world dressing cached once
    const px=-w.ox+r2()*w.w,py=-w.oy+r2()*w.h;
    if(px>-160&&px<w.pw+160&&py>-160&&py<w.ph+160)continue;
    const t=r2();
@@ -1184,7 +1184,7 @@ const propGrid={};for(const scn in PROPS){const g=new Map();for(const q of PROPS
 function propsInView(b){const g=propGrid[scene],out=[];if(!g)return out;
  for(let cx=Math.floor(b.x0/320);cx<=Math.floor(b.x1/320);cx++)for(let cy=Math.floor(b.y0/320);cy<=Math.floor(b.y1/320);cy++){
   const cell=g.get(cx+','+cy);if(cell)for(const q of cell)if(inView(q,b))out.push(q)}return out} // spatial grid: never scan thousands of props per frame
-const WEATHERS=[['☀️','آفتابی',0],['🌸','بارش ساکورا',1],['🌧','باران انیمه‌ای',2],['❄️','برف ملایم',2],['✨','مه جادویی',1]];
+const WEATHERS=[['☀️','آفتابی',0],['🌸','بارش ساکورا',1],['🌧','باران فانتزی تاریک',2],['❄️','برف ملایم',2],['✨','مه جادویی',1]];
 let _wtKey='',_wt=WEATHERS[0];function weather(){if(scene==='inside')return WEATHERS[0];const k=scene+'|'+curRegion+'|'+Math.floor(Date.now()/60000);if(k!==_wtKey){_wtKey=k;const d=new Date(),seed=d.getFullYear()*372+d.getMonth()*31+d.getDate()+(scene==='region'?curRegion*7:scene.length*13);_wt=WEATHERS[seed%WEATHERS.length]}return _wt} // cached per minute/scene: no Date alloc per frame (FPS17-21)
 function drawWeather(){const wt=weather();if(scene==='inside'||wt[2]===0||fpsEma<24)return;const n=detail>.5?34:detail>.25?20:10,rain=wt[1].includes('باران'),snow=wt[1].includes('برف'),sak=wt[1].includes('ساکورا'); // FPS-capped weather particles, sheds under load (FPS17-21)
  x.save();x.lineCap='round';
@@ -1503,14 +1503,7 @@ function stepSim(dt){
  if(vw>=w.w)cam.x=w.pw/2;if(vh>=w.h)cam.y=w.ph/2;
 }
 function loop(t){requestAnimationFrame(loop);
-// First frame repair: boot veil stays until city plate + hero sprite are
-// decoded and the Persian font is ready, so no half sprites / tofu labels.
-(function(){const boot=document.getElementById('boot');let done=false;
- const off=()=>{if(done)return;done=true;boot.classList.add('off');setTimeout(()=>boot.remove(),600)};
- const dec=i=>i&&i.decode?i.decode().catch(()=>{}):Promise.resolve();
- const fontP=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('800 16px Vazirmatn'),document.fonts.load('900 15px Vazirmatn')]).then(()=>{try{signCache.clear();_textW.clear()}catch(_){}}).catch(()=>{}):Promise.resolve();
- Promise.race([Promise.all([dec(IMG.city),dec(IMG.hero),fontP]),new Promise(r=>setTimeout(r,6000))]).then(off);
- setTimeout(off,7000)})();try{loopBody(t)}catch(e){recoverFromError(e)}} // draw loop catches: never purple-freeze
+try{loopBody(t)}catch(e){recoverFromError(e)}} // draw loop catches: never purple-freeze
 function loopBody(t){
  if(!W||!H||!DPR)rs();
  if(!last)last=t;const frame=Math.min(.1,(t-last)/1000);last=t;tNow=t/1000;frameNo++;
@@ -1707,11 +1700,16 @@ function draw(){
  if(scene!=='inside'){const ph=(tNow%240)/240,night=.07+Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2))*.17;
   if(night>.02){x.fillStyle='rgba(22,16,52,'+night.toFixed(3)+')';x.fillRect(0,0,W,H);
    x.fillStyle='rgba(255,240,200,'+(night*1.6).toFixed(3)+')';
-   for(let i=0;i<(fpsEma<35?10:26);i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55);x.fillRect(sx,sy,2.4,2.4)}}} // stars at night
+   for(let i=0;i<(fpsEma<35?10:26);i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55);x.fillRect(sx,sy,2.4,2.4)}
+   const mx=W*.82,my=H*.13,mr=Math.min(W,H)*.055; // blood moon dark fantasy superb
+   x.fillStyle='rgba(180,40,50,.16)';x.beginPath();x.arc(mx,my,mr*1.9,0,7);x.fill();
+   x.fillStyle='rgba(232,120,110,.85)';x.beginPath();x.arc(mx,my,mr,0,7);x.fill();
+   x.fillStyle='rgba(120,20,35,.5)';x.beginPath();x.arc(mx-mr*.35,my-mr*.2,mr*.22,0,7);x.arc(mx+mr*.3,my+mr*.35,mr*.16,0,7);x.fill();
+   if(fpsEma>=24)for(let i=0;i<18;i++){const ex=(i*173+tNow*14*(1+i%3))%Math.max(1,W),ey=H-((i*97+tNow*22*(1+i%4))%Math.max(1,H));x.fillStyle='rgba(255,150,60,'+(.25+.3*Math.abs(Math.sin(tNow*2+i)))+')';x.fillRect(ex,ey,2.6,2.6)}}} // rising embers dark fantasy
  drawWeather(); // anime weather overlay (screen-space, capped)
  // soft vignette
  if(detail>.6){const vk=W+'x'+H;if(draw._vgKey!==vk){draw._vgKey=vk;const vg=x.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.88); // FPS: vignette gradient cached per size
- vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,2,14,.55)') // superb dark fantasy vignette;draw._vg=vg}
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,2,14,.55)');draw._vg=vg} // superb dark fantasy vignette cached
  x.fillStyle=draw._vg;x.fillRect(0,0,W,H)}
  // city minimap: hero, keepers, doors
  if(scene!=='inside'&&(fpsEma>=35||frameNo%(fpsEma<20?10:4)===0)){const mw=Math.min(118,W*.30),mh=Math.round(mw*w.h/w.w),mx0=10,my0=88; // tidy minimap under stat, never overlapping HUD (video tidy) // minimap half-rate under load (FPS) // minimap readability: bigger, labelled, cached static layer
@@ -1804,7 +1802,14 @@ function draw(){
  if(frameNo%6===0)renderHud(); // HUD DOM check at ~10Hz, actions still call renderHud directly (FPS17-21)
 }
 requestAnimationFrame(loop);
-// Ash City complete first, then Grainfield/Rootwood/Ironhollow: prewarm the
+// First frame repair: boot veil stays until city plate + hero sprite are
+// decoded and the Persian font is ready, so no half sprites / tofu labels.
+(function(){const boot=document.getElementById('boot');let done=false;
+ const off=()=>{if(done)return;done=true;boot.classList.add('off');setTimeout(()=>boot.remove(),600)};
+ const dec=i=>i&&i.decode?i.decode().catch(()=>{}):Promise.resolve();
+ const fontP=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('800 16px Vazirmatn'),document.fonts.load('900 15px Vazirmatn')]).then(()=>{try{signCache.clear();_textW.clear()}catch(_){}}).catch(()=>{}):Promise.resolve();
+ Promise.race([Promise.all([dec(IMG.city),dec(IMG.hero),fontP]),new Promise(r=>setTimeout(r,6000))]).then(off);
+ setTimeout(off,7000)})();// Ash City complete first, then Grainfield/Rootwood/Ironhollow: prewarm the
 // big outer-city cache in idle time so leaving the core never hitches, and
 // stagger lazy settlement plates in afterwards (order: city, Grainfield,
 // Rootwood, Ironhollow, forest, interiors, regions).
@@ -2023,7 +2028,7 @@ function eventPanel(){const e=todayEvent(),key=new Date().toDateString(),w=weekS
  (S.evDone[key]?'<div class="row"><span>✅ جایزه رویداد امروز گرفته شد</span></div>':'<button class="pill widebtn" onclick="claimEvent()">🎁 گرفتن جایزه رویداد امروز</button>')+closeBtn(),'رویدادهای ETRANOM','🎪','رویداد روزانه و هفتگی')}
 function claimEvent(){const key=new Date().toDateString();if(S.evDone[key])return;S.evDone[key]=1;const c=60+S.lv*10;S.coin+=c;S.pot++;save();sfx('coin');toast('🎁 جایزه رویداد: +'+c+' سکه و معجون');eventPanel()}
 function stampCard(r){if(!S.cards[r]){S.cards[r]=1;save();setTimeout(()=>toast('💌 کارت‌پستال منطقه '+r+' · '+REGIONS[r].n+' در دفترت ثبت شد! از منو جایزه‌اش را بگیر'),900)}}
-function cardPanel(){let body='<div class="card">با ورود به هر منطقه، کارت‌پستال انیمه‌ای آن در دفترت ثبت می‌شود. جایزه هر کارت یک‌بار گرفته می‌شود.</div>';
+function cardPanel(){let body='<div class="card">با ورود به هر منطقه، کارت‌پستال فانتزی تاریک آن در دفترت ثبت می‌شود. جایزه هر کارت یک‌بار گرفته می‌شود.</div>';
  for(let r=1;r<=10;r++){const got=S.cards[r],claimed=S.cards[r]===2,coin=40+r*30;
   body+='<div class="row"><span>'+(got?'💌':'🔒')+' منطقه '+fa(r)+' · '+REGIONS[r].n+'<br><small>سطح '+fa((r-1)*10+1)+' تا '+fa(r*10)+'</small></span>'+
   (claimed?'<b>✅ گرفته شد</b>':got?'<button onclick="claimCard('+r+')">جایزه '+fa(coin)+' سکه</button>':'<b>هنوز نرفته‌ای</b>')+'</div>'}
@@ -2033,31 +2038,31 @@ function claimCard(r){if(S.cards[r]!==1)return;S.cards[r]=2;const coin=40+r*30;S
 
 // anime album: photo spots across city, settlements and regions (content)
 const SPOTS=[['⛲','فواره کریستال','city'],['🌌','میدان دروازه‌های مناطق','city'],['🌾','چاه گرین‌فیلد','settlement'],['🌲','چشمه روت‌وود','rootwood'],['⛏','معدن آیرون‌هالو','ironhollow'],['🔥','جنگل سوخته','forest'],['🏯','منطقه‌های دور','region'],['🏠','داخل ساختمان‌ها','inside']];
-function albumPanel(){S.album??={};S.fortune??='';const here=scene;show('<div class="card"><b>📸 آلبوم انیمه‌ای Eron</b><br>در هر مکان عکس بگیر؛ هر عکس یک‌بار جایزه دارد. الان اینجا هستی: <b>'+here+'</b></div>'+SPOTS.map((sp,i)=>'<div class="row"><span>'+sp[0]+' '+sp[1]+'</span>'+(S.album[i]?'<b>✅ در آلبوم</b>':here===sp[2]?'<button onclick="snap('+i+')">📸 عکس بگیر</button>':'<small>برو آنجا</small>')+'</div>').join('')+'<div class="row"><span>📸 عکس‌های آلبوم</span><b>'+fa(Object.keys(S.album).length)+' از '+fa(SPOTS.length)+'</b></div>'+closeBtn(),'آلبوم انیمه‌ای','📸','خاطره‌های سفر')}
+function albumPanel(){S.album??={};S.fortune??='';const here=scene;show('<div class="card"><b>📸 آلبوم فانتزی تاریک Eron</b><br>در هر مکان عکس بگیر؛ هر عکس یک‌بار جایزه دارد. الان اینجا هستی: <b>'+here+'</b></div>'+SPOTS.map((sp,i)=>'<div class="row"><span>'+sp[0]+' '+sp[1]+'</span>'+(S.album[i]?'<b>✅ در آلبوم</b>':here===sp[2]?'<button onclick="snap('+i+')">📸 عکس بگیر</button>':'<small>برو آنجا</small>')+'</div>').join('')+'<div class="row"><span>📸 عکس‌های آلبوم</span><b>'+fa(Object.keys(S.album).length)+' از '+fa(SPOTS.length)+'</b></div>'+closeBtn(),'آلبوم فانتزی تاریک','📸','خاطره‌های سفر')}
 function snap(i){if(S.album[i]||scene!==SPOTS[i][2])return;S.album[i]=1;const coin=30+i*15;S.coin+=coin;S.xp+=20;save();sfx('win');toast('📸 عکس '+SPOTS[i][1]+' ثبت شد! +'+coin+' سکه');albumPanel()}
 
 // anime daily fortune: one draw per day, real buffs (content)
 const FORTUNES=[['🌸','شکوفه ساکورا','+۵۰ سکه',()=>S.coin+=50],['⚔','تیغه سپیده','+۲ حمله دائمی',()=>S.atk+=2],['🛡','سپر ماه','+۲ دفاع دائمی',()=>S.def+=2],['🧪','معجون ستاره','+۲ معجون جان',()=>S.pot+=2],['✨','نور تجربه','+۸۰ تجربه',()=>S.xp+=80],['💖','قلب قهرمان','جان و مانا پر شد',()=>{S.hp=maxHp();S.mp=maxMp()}]];
-function fortunePanel(){const day=new Date().toDateString(),done=S.fortune===day;show('<div class="card"><b>🔮 فال انیمه‌ای Eron</b><br>هر روز یک فال؛ جایزه‌اش واقعی است.</div>'+(done?'<div class="row"><span>✅ فال امروز گرفته شد</span><b>فردا برگرد</b></div>':'<div class="row"><span>🎴 کارت امروزت را بکش</span><button onclick="drawFortune()">کشیدن فال</button></div>')+closeBtn(),'فال انیمه‌ای','🔮','شانس امروز')}
+function fortunePanel(){const day=new Date().toDateString(),done=S.fortune===day;show('<div class="card"><b>🔮 فال فانتزی تاریک Eron</b><br>هر روز یک فال؛ جایزه‌اش واقعی است.</div>'+(done?'<div class="row"><span>✅ فال امروز گرفته شد</span><b>فردا برگرد</b></div>':'<div class="row"><span>🎴 کارت امروزت را بکش</span><button onclick="drawFortune()">کشیدن فال</button></div>')+closeBtn(),'فال فانتزی تاریک','🔮','شانس امروز')}
 function drawFortune(){const day=new Date().toDateString();if(S.fortune===day)return;S.fortune=day;const f=FORTUNES[Math.floor(Math.random()*FORTUNES.length)];f[3]();save();sfx('win');toast(f[0]+' '+f[1]+' — '+f[2]);fortunePanel()}
 // anime NPC friendship: daily gift, hearts, milestone rewards (content)
 const BONDS=[['تورن','🗡'],['لیورا','🧪'],['برام','🔨'],['سنا','🔥'],['میرا','🐴'],['الا','🍰'],['نارا','🌿'],['آمون','✨'],['رن','🛒'],['آردن','🛡']];
-function bondPanel(){S.bond??={};const day=new Date().toDateString();show('<div class="card"><b>💝 دوستی انیمه‌ای Eron</b><br>هر روز به یک نفر هدیه بده (۲۵ سکه)؛ هر ۳ قلب جایزه می‌گیری.</div>'+BONDS.map((b,i)=>{const h=S.bond[i]||0;return '<div class="row"><span>'+b[1]+' '+b[0]+' '+'💖'.repeat(Math.min(5,h%6))+'<br><small>قلب: '+fa(h)+'</small></span>'+(S.bondDay===day?'<b>هدیه امروز داده شد</b>':'<button onclick="giftBond('+i+')">🎁 هدیه</button>')+'</div>'}).join('')+closeBtn(),'دوستی انیمه‌ای','💝','قلب‌های شهر خاکستر')}
+function bondPanel(){S.bond??={};const day=new Date().toDateString();show('<div class="card"><b>💝 دوستی فانتزی تاریک Eron</b><br>هر روز به یک نفر هدیه بده (۲۵ سکه)؛ هر ۳ قلب جایزه می‌گیری.</div>'+BONDS.map((b,i)=>{const h=S.bond[i]||0;return '<div class="row"><span>'+b[1]+' '+b[0]+' '+'💖'.repeat(Math.min(5,h%6))+'<br><small>قلب: '+fa(h)+'</small></span>'+(S.bondDay===day?'<b>هدیه امروز داده شد</b>':'<button onclick="giftBond('+i+')">🎁 هدیه</button>')+'</div>'}).join('')+closeBtn(),'دوستی فانتزی تاریک','💝','قلب‌های شهر خاکستر')}
 function giftBond(i){const day=new Date().toDateString();if(S.bondDay===day)return;if(S.coin<25)return toast('سکه کافی نیست');S.coin-=25;S.bondDay=day;S.bond[i]=(S.bond[i]||0)+1;let msg='💝 '+BONDS[i][0]+' خوشحال شد! قلب '+fa(S.bond[i]);if(S.bond[i]%3===0){S.coin+=90;S.pot+=1;msg+=' · جایزه دوستی: +۹۰ سکه و معجون'}save();sfx('win');toast(msg);bondPanel()}
 // anime home: buy furniture once, permanent comfort buffs (content)
-const FURN=[['🛏','تخت ساکورا',120,'استراحت +جان'],['🪑','میز چای انیمه‌ای',90,'+مانا'],['🪴','گیاه کریستال',100,'+۱ دفاع'],['🖼','قاب خاطره مناطق',140,'+۱ حمله'],['🎹','پیانوی ماه',220,'+تجربه و سکه']];
-function homePanel(){S.home??={};show('<div class="card"><b>🏠 خانه انیمه‌ای Eron</b><br>وسایل خانه یک‌بار خریده می‌شوند و اثرشان دائمی است.</div>'+FURN.map((f,i)=>'<div class="row"><span>'+f[0]+' '+f[1]+'<br><small>'+f[3]+'</small></span>'+(S.home[i]?'<b>✅ در خانه</b>':'<button onclick="buyFurn('+i+')">خرید '+fa(f[2])+' سکه</button>')+'</div>').join('')+'<div class="row"><span>🏠 وسایل خانه</span><b>'+fa(Object.keys(S.home).length)+' از '+fa(FURN.length)+'</b></div>'+closeBtn(),'خانه انیمه‌ای','🏠','آرامش قهرمان')}
+const FURN=[['🛏','تخت ساکورا',120,'استراحت +جان'],['🪑','میز چای فانتزی تاریک',90,'+مانا'],['🪴','گیاه کریستال',100,'+۱ دفاع'],['🖼','قاب خاطره مناطق',140,'+۱ حمله'],['🎹','پیانوی ماه',220,'+تجربه و سکه']];
+function homePanel(){S.home??={};show('<div class="card"><b>🏠 خانه فانتزی تاریک Eron</b><br>وسایل خانه یک‌بار خریده می‌شوند و اثرشان دائمی است.</div>'+FURN.map((f,i)=>'<div class="row"><span>'+f[0]+' '+f[1]+'<br><small>'+f[3]+'</small></span>'+(S.home[i]?'<b>✅ در خانه</b>':'<button onclick="buyFurn('+i+')">خرید '+fa(f[2])+' سکه</button>')+'</div>').join('')+'<div class="row"><span>🏠 وسایل خانه</span><b>'+fa(Object.keys(S.home).length)+' از '+fa(FURN.length)+'</b></div>'+closeBtn(),'خانه فانتزی تاریک','🏠','آرامش قهرمان')}
 function buyFurn(i){const f=FURN[i];if(S.home[i])return;if(S.coin<f[2])return toast('سکه کافی نیست');S.coin-=f[2];S.home[i]=1;if(i===0)S.hp=maxHp();else if(i===1)S.mp=maxMp();else if(i===2)S.def+=1;else if(i===3)S.atk+=1;else{S.xp+=120;S.coin+=60}save();sfx('win');toast(f[0]+' '+f[1]+' به خانه آمد!');homePanel()}
 // anime treasure map: one dig per day, scene-based loot (content)
-function treasurePanel(){const day=new Date().toDateString(),done=S.treasure===day;show('<div class="card"><b>🗺 نقشه گنج انیمه‌ای Eron</b><br>هر روز یک حفاری؛ جایزه به مکانی که هستی بستگی دارد. الان: <b>'+scene+'</b></div>'+(done?'<div class="row"><span>✅ گنج امروز پیدا شد</span><b>فردا برگرد</b></div>':'<div class="row"><span>⛏ اینجا حفاری کن</span><button onclick="digTreasure()">حفاری</button></div>')+closeBtn(),'نقشه گنج انیمه‌ای','🗺','گنج روزانه')}
+function treasurePanel(){const day=new Date().toDateString(),done=S.treasure===day;show('<div class="card"><b>🗺 نقشه گنج فانتزی تاریک Eron</b><br>هر روز یک حفاری؛ جایزه به مکانی که هستی بستگی دارد. الان: <b>'+scene+'</b></div>'+(done?'<div class="row"><span>✅ گنج امروز پیدا شد</span><b>فردا برگرد</b></div>':'<div class="row"><span>⛏ اینجا حفاری کن</span><button onclick="digTreasure()">حفاری</button></div>')+closeBtn(),'نقشه گنج فانتزی تاریک','🗺','گنج روزانه')}
 function digTreasure(){const day=new Date().toDateString();if(S.treasure===day)return;S.treasure=day;const bonus=scene==='region'||scene==='forest'?70:scene==='city'?25:45;const coin=40+bonus+Math.floor(Math.random()*40);S.coin+=coin;S.pot+=Math.random()<.4?1:0;save();sfx('coin');toast('🗺 گنج پیدا شد! +'+fa(coin)+' سکه');treasurePanel()}
 // anime mount race: timing minigame, daily reward + mount training (content)
 let raceStart=0,raceTarget=0;
 function racePanel(){S.race??={day:'',best:0,wins:0};const day=new Date().toDateString(),done=S.race.day===day;
- show('<div class="card"><b>🏇 مسابقه اسب انیمه‌ای Eron</b><br>شروع کن و دقیق سر ثانیه هدف نگه دار؛ هرچه نزدیک‌تر، جایزه بیشتر و اسبت قوی‌تر می‌شود.<br>🏆 بردها: <b>'+fa(S.race.wins||0)+'</b> · بهترین خطا: <b>'+(S.race.best?fa(S.race.best)+' میلی‌ثانیه':'—')+'</b></div>'+
+ show('<div class="card"><b>🏇 مسابقه اسب فانتزی تاریک Eron</b><br>شروع کن و دقیق سر ثانیه هدف نگه دار؛ هرچه نزدیک‌تر، جایزه بیشتر و اسبت قوی‌تر می‌شود.<br>🏆 بردها: <b>'+fa(S.race.wins||0)+'</b> · بهترین خطا: <b>'+(S.race.best?fa(S.race.best)+' میلی‌ثانیه':'—')+'</b></div>'+
  (done?'<div class="row"><span>✅ مسابقه امروز تمام شد</span><b>فردا برگرد</b></div>'
  :raceStart?'<div class="row"><span>🎯 هدف: '+fa(raceTarget/1000)+' ثانیه</span><button onclick="stopRace()">🏁 نگه دار!</button></div>'
- :'<div class="row"><span>🐴 اسب خاکستر آماده است</span><button onclick="startRace()">🏇 شروع مسابقه</button></div>')+closeBtn(),'مسابقه اسب انیمه‌ای','🏇','سرعت و دقت')}
+ :'<div class="row"><span>🐴 اسب خاکستر آماده است</span><button onclick="startRace()">🏇 شروع مسابقه</button></div>')+closeBtn(),'مسابقه اسب فانتزی تاریک','🏇','سرعت و دقت')}
 function startRace(){raceTarget=1800+Math.floor(Math.random()*1600);raceStart=Date.now();sfx('coin');racePanel()}
 function stopRace(){if(!raceStart)return;const err=Math.abs(Date.now()-raceStart-raceTarget);raceStart=0;S.race.day=new Date().toDateString();
  if(!S.race.best||err<S.race.best)S.race.best=err;
@@ -2069,7 +2074,7 @@ function stopRace(){if(!raceStart)return;const err=Math.abs(Date.now()-raceStart
 function expedPanel(){S.exped??={day:'',base:0,need:5,done:0};S.evo??={};S.stars??={};S.rush??={};const day=new Date().toDateString();
  if(S.exped.day!==day)S.exped={day,base:S.kills,need:5+Math.min(15,Math.floor(S.lv/5)),done:0};
  const have=Math.min(S.exped.need,Math.max(0,S.kills-S.exped.base)),coin=60+S.exped.need*18;
- show('<div class="card"><b>🧭 قرارداد اعزامی انیمه‌ای Eron</b><br>امروز '+fa(S.exped.need)+' هیولا در هر منطقه شکست بده و جایزه انجمن را بگیر.</div>'+
+ show('<div class="card"><b>🧭 قرارداد اعزامی فانتزی تاریک Eron</b><br>امروز '+fa(S.exped.need)+' هیولا در هر منطقه شکست بده و جایزه انجمن را بگیر.</div>'+
  '<div class="row"><span>⚔ پیشرفت امروز</span><b>'+fa(have)+' از '+fa(S.exped.need)+'</b></div>'+
  (S.exped.done?'<div class="row"><span>✅ جایزه امروز گرفته شد</span><b>فردا برگرد</b></div>'
  :have>=S.exped.need?'<div class="row"><span>🎁 جایزه آماده است</span><button onclick="claimExped()">گرفتن '+fa(coin)+' سکه</button></div>'
@@ -2078,33 +2083,33 @@ function claimExped(){const e=S.exped;if(!e||e.done||S.kills-e.base<e.need)retur
 
 // anime companion evolution: tiers by companion level, permanent rewards (content)
 const EVOS=[[5,'🌱 بیداری','+۳ حمله دائمی',()=>S.atk+=3],[10,'🔥 شعله‌ور','+۳ دفاع دائمی',()=>S.def+=3],[15,'🌟 ستاره‌ای','+۵ حمله دائمی',()=>S.atk+=5],[25,'👑 افسانه‌ای','+۵ دفاع و +۵ حمله',()=>{S.def+=5;S.atk+=5}]];
-function evoPanel(){S.evo??={};show('<div class="card"><b>🌟 تکامل همراه انیمه‌ای Eron</b><br>'+(S.comp?S.comp+' · سطح '+fa(S.compLv):'اول از «همراه و مرکب» یک همراه بگیر.')+'</div>'+EVOS.map((e,i)=>'<div class="row"><span>'+e[1]+' · سطح '+fa(e[0])+'<br><small>'+e[2]+'</small></span>'+(S.evo[i]?'<b>✅ تکامل‌یافته</b>':S.comp&&S.compLv>=e[0]?'<button onclick="claimEvo('+i+')">تکامل!</button>':'<small>سطح همراه را بالا ببر</small>')+'</div>').join('')+closeBtn(),'تکامل همراه','🌟','همراهت قوی‌تر می‌شود')}
+function evoPanel(){S.evo??={};show('<div class="card"><b>🌟 تکامل همراه فانتزی تاریک Eron</b><br>'+(S.comp?S.comp+' · سطح '+fa(S.compLv):'اول از «همراه و مرکب» یک همراه بگیر.')+'</div>'+EVOS.map((e,i)=>'<div class="row"><span>'+e[1]+' · سطح '+fa(e[0])+'<br><small>'+e[2]+'</small></span>'+(S.evo[i]?'<b>✅ تکامل‌یافته</b>':S.comp&&S.compLv>=e[0]?'<button onclick="claimEvo('+i+')">تکامل!</button>':'<small>سطح همراه را بالا ببر</small>')+'</div>').join('')+closeBtn(),'تکامل همراه','🌟','همراهت قوی‌تر می‌شود')}
 function claimEvo(i){const e=EVOS[i];if(!e||S.evo[i]||!S.comp||S.compLv<e[0])return;S.evo[i]=1;e[3]();save();sfx('win');toast('🌟 '+S.comp+' تکامل یافت: '+e[1]);evoPanel()}
 // anime star atlas: one constellation per visited region card (content)
 const STARS=['🐺 گرگ','🌸 ساکورا','🔥 آتش','❄ یخ','🌊 دریا','⚡ طوفان','🌙 ماه','☀ خورشید','💎 کریستال','🕳 خلأ'];
-function starPanel(){S.stars??={};S.cards??={};show('<div class="card"><b>✨ اطلس ستاره‌های انیمه‌ای Eron</b><br>با کارت‌پستال هر منطقه، صورت فلکی‌اش را روشن کن.</div>'+STARS.map((n,i)=>'<div class="row"><span>'+n+' · منطقه '+fa(i+1)+'</span>'+(S.stars[i]?'<b>✨ روشن</b>':S.cards[i+1]||S.cards[i]?'<button onclick="claimStar('+i+')">روشن کن</button>':'<small>کارت منطقه را بگیر</small>')+'</div>').join('')+'<div class="row"><span>✨ ستاره‌های روشن</span><b>'+fa(Object.keys(S.stars).length)+' از '+fa(STARS.length)+'</b></div>'+closeBtn(),'اطلس ستاره‌ها','✨','آسمان اترانوم')}
+function starPanel(){S.stars??={};S.cards??={};show('<div class="card"><b>✨ اطلس ستاره‌های فانتزی تاریک Eron</b><br>با کارت‌پستال هر منطقه، صورت فلکی‌اش را روشن کن.</div>'+STARS.map((n,i)=>'<div class="row"><span>'+n+' · منطقه '+fa(i+1)+'</span>'+(S.stars[i]?'<b>✨ روشن</b>':S.cards[i+1]||S.cards[i]?'<button onclick="claimStar('+i+')">روشن کن</button>':'<small>کارت منطقه را بگیر</small>')+'</div>').join('')+'<div class="row"><span>✨ ستاره‌های روشن</span><b>'+fa(Object.keys(S.stars).length)+' از '+fa(STARS.length)+'</b></div>'+closeBtn(),'اطلس ستاره‌ها','✨','آسمان اترانوم')}
 function claimStar(i){if(S.stars[i]||!(S.cards[i+1]||S.cards[i]))return;S.stars[i]=1;const coin=50+i*25;S.coin+=coin;S.xp+=30+i*10;save();sfx('win');toast('✨ صورت فلکی '+STARS[i]+' روشن شد! +'+fa(coin)+' سکه');starPanel()}
 
 // anime boss rush milestones: total zone-boss kills, one-time rewards (content)
 const RUSH=[[1,150],[3,350],[5,700],[10,1500],[20,3500]];
 function bossKills(){return Object.values(S.bosses||{}).reduce((a,b)=>a+b,0)}
-function rushPanel(){S.rush??={};const k=bossKills();show('<div class="card"><b>👑 هجوم باس‌های انیمه‌ای Eron</b><br>باس محدوده ۶ هر منطقه را شکست بده؛ مجموع شکست‌ها: <b>'+fa(k)+'</b></div>'+RUSH.map((r,i)=>'<div class="row"><span>👑 '+fa(r[0])+' باس</span>'+(S.rush[i]?'<b>✅ گرفته شد</b>':k>=r[0]?'<button onclick="claimRush('+i+')">گرفتن '+fa(r[1])+' سکه</button>':'<small>'+fa(r[0]-k)+' مانده</small>')+'</div>').join('')+closeBtn(),'هجوم باس‌ها','👑','افتخار شکارچی باس')}
+function rushPanel(){S.rush??={};const k=bossKills();show('<div class="card"><b>👑 هجوم باس‌های فانتزی تاریک Eron</b><br>باس محدوده ۶ هر منطقه را شکست بده؛ مجموع شکست‌ها: <b>'+fa(k)+'</b></div>'+RUSH.map((r,i)=>'<div class="row"><span>👑 '+fa(r[0])+' باس</span>'+(S.rush[i]?'<b>✅ گرفته شد</b>':k>=r[0]?'<button onclick="claimRush('+i+')">گرفتن '+fa(r[1])+' سکه</button>':'<small>'+fa(r[0]-k)+' مانده</small>')+'</div>').join('')+closeBtn(),'هجوم باس‌ها','👑','افتخار شکارچی باس')}
 function claimRush(i){const r=RUSH[i];if(!r||S.rush[i]||bossKills()<r[0])return;S.rush[i]=1;S.coin+=r[1];S.xp+=r[0]*30;save();sfx('win');toast('👑 جایزه هجوم باس: +'+fa(r[1])+' سکه');rushPanel()}
 
 // anime library: daily lore quiz, one answer/day, xp+coin (content)
 const QUIZ=[['سقف سطح قهرمان در اترانوم چقدر است؟',['۵۰','۱۰۰','۲۰۰'],1],['منطقه ۱ چه نام دارد؟',['جنگل سوخته','دشت طوفان','تخت خلأ'],0],['آهنگر شهر خاکستر کیست؟',['تورن','برام','رن'],1],['هر منطقه چند محدوده دارد؟',['۳','۶','۱۰'],1],['جریمه مرگ چقدر تجربه است؟',['۳٪','۱۰٪','نصف'],0],['برج باستانی چند طبقه است؟',['۱۰','۲۰','۵۰'],1],['افسونگر شهر کیست؟',['آمون','سنا','میرا'],0]];
 function quizPanel(){S.quiz??={day:'',done:0,right:0};const day=new Date().toDateString();if(S.quiz.day!==day)S.quiz={day,done:0,right:S.quiz.right||0};
  const q=QUIZ[Math.floor(Date.now()/864e5)%QUIZ.length];
- show('<div class="card"><b>📚 کتابخانه انیمه‌ای Eron</b><br>هر روز یک پرسش از دانش اترانوم؛ پاسخ درست تجربه و سکه می‌دهد.<br><b>'+q[0]+'</b></div>'+
+ show('<div class="card"><b>📚 کتابخانه فانتزی تاریک Eron</b><br>هر روز یک پرسش از دانش اترانوم؛ پاسخ درست تجربه و سکه می‌دهد.<br><b>'+q[0]+'</b></div>'+
  (S.quiz.done?'<div class="row"><span>✅ آزمون امروز انجام شد</span><b>پاسخ‌های درست: '+fa(S.quiz.right)+'</b></div>'
- :q[1].map((a,i)=>'<div class="row"><span>'+a+'</span><button onclick="answerQuiz('+i+')">انتخاب</button></div>').join(''))+closeBtn(),'کتابخانه انیمه‌ای','📚','دانش اترانوم')}
+ :q[1].map((a,i)=>'<div class="row"><span>'+a+'</span><button onclick="answerQuiz('+i+')">انتخاب</button></div>').join(''))+closeBtn(),'کتابخانه فانتزی تاریک','📚','دانش اترانوم')}
 function answerQuiz(i){const q=QUIZ[Math.floor(Date.now()/864e5)%QUIZ.length];if(S.quiz.done)return;S.quiz.done=1;
  if(i===q[2]){S.quiz.right=(S.quiz.right||0)+1;S.coin+=70;S.xp+=45;sfx('win');toast('📚 درست! +۷۰ سکه +۴۵ تجربه')}else{sfx('coin');toast('📚 پاسخ درست: '+q[1][q[2]])}
  save();quizPanel()}
 
 // anime arena season: PvP rating tiers, one-time season rewards (content)
 const SEASON=[[1050,'🥉 برنزی',200],[1150,'🥈 نقره‌ای',450],[1300,'🥇 طلایی',900],[1500,'💎 الماسی',1800],[1800,'👑 افسانه‌ای',3600]];
-function seasonPanel(){S.season??={};const r=S.pvp.r;show('<div class="card"><b>🏟 فصل تالار انیمه‌ای Eron</b><br>رتبه PvP تو: <b>'+fa(r)+'</b> · برد '+fa(S.pvp.w)+' · باخت '+fa(S.pvp.l)+'<br><small>با برد در تالار نبرد رتبه بگیر و جایزه هر رده را یک‌بار دریافت کن.</small></div>'+
+function seasonPanel(){S.season??={};const r=S.pvp.r;show('<div class="card"><b>🏟 فصل تالار فانتزی تاریک Eron</b><br>رتبه PvP تو: <b>'+fa(r)+'</b> · برد '+fa(S.pvp.w)+' · باخت '+fa(S.pvp.l)+'<br><small>با برد در تالار نبرد رتبه بگیر و جایزه هر رده را یک‌بار دریافت کن.</small></div>'+
  SEASON.map((v,i)=>'<div class="row"><span>'+v[1]+' · رتبه '+fa(v[0])+'</span>'+(S.season[i]?'<b>✅ گرفته شد</b>':r>=v[0]?'<button onclick="claimSeason('+i+')">گرفتن '+fa(v[2])+' سکه</button>':'<small>'+fa(v[0]-r)+' رتبه مانده</small>')+'</div>').join('')+
  '<button class="pill widebtn" onclick="hide();battle(\'pvp\')">⚔ نبرد PvP رتبه‌ای</button>'+closeBtn(),'فصل تالار','🏟','رده‌های رتبه‌بندی')}
 function claimSeason(i){const v=SEASON[i];if(!v||S.season[i]||S.pvp.r<v[0])return;S.season[i]=1;S.coin+=v[2];S.xp+=v[0]/5;save();sfx('win');toast('🏟 رده '+v[1]+': +'+fa(v[2])+' سکه');seasonPanel()}
@@ -2123,21 +2128,21 @@ function claimFest(){const f=festToday();if(S.fest.done||scene!==f[2])return;S.f
 // anime concert: daily rhythm timing at fountain (content)
 let concertTarget=0,concertStart=0;
 function concertPanel(){S.concert??={day:'',best:0,plays:0};const day=new Date().toDateString(),done=S.concert.day===day;
- show('<div class="card"><b>🎵 کنسرت انیمه‌ای Eron</b><br>کنار فواره کریستال با ریتم بزن؛ هرچه دقیق‌تر، جایزه بیشتر. بهترین امتیاز: <b>'+fa(S.concert.best||0)+'</b></div>'+
+ show('<div class="card"><b>🎵 کنسرت فانتزی تاریک Eron</b><br>کنار فواره کریستال با ریتم بزن؛ هرچه دقیق‌تر، جایزه بیشتر. بهترین امتیاز: <b>'+fa(S.concert.best||0)+'</b></div>'+
  (done?'<div class="row"><span>✅ کنسرت امروز اجرا شد</span><b>فردا برگرد</b></div>'
  :concertStart?'<div class="row"><span>🎶 ریتم را نگه دار…</span><button onclick="stopConcert()">🎵 بزن!</button></div>'
- :'<div class="row"><span>🎤 اجرای امروز</span><button onclick="startConcert()">شروع کنسرت</button></div>')+closeBtn(),'کنسرت انیمه‌ای','🎵','ریتم فواره کریستال')}
+ :'<div class="row"><span>🎤 اجرای امروز</span><button onclick="startConcert()">شروع کنسرت</button></div>')+closeBtn(),'کنسرت فانتزی تاریک','🎵','ریتم فواره کریستال')}
 function startConcert(){concertTarget=1600+Math.floor(Math.random()*1800);concertStart=Date.now();sfx('coin');concertPanel()}
 function stopConcert(){if(!concertStart)return;const err=Math.abs(Date.now()-concertStart-concertTarget);concertStart=0;S.concert??={day:'',best:0,plays:0};S.concert.day=new Date().toDateString();S.concert.plays=(S.concert.plays||0)+1;const score=Math.max(10,100-Math.floor(err/18));S.concert.best=Math.max(S.concert.best||0,score);const coin=30+score;S.coin+=coin;S.xp+=score;if(score>=85)S.pot+=1;save();sfx('win');toast('🎵 امتیاز کنسرت '+fa(score)+'! +'+fa(coin)+' سکه'+(score>=85?' +۱ معجون':''));concertPanel()}
 // anime companion trick training: daily, companion level up (content)
 const TRICKS=[['🐺','چرخش گرگ خاکستر'],['🐱','پرش گربه معبد'],['🦉','پرواز جغد کریستال'],['✨','درخشش هماهنگ']];
 function trickPanel(){S.trick??={day:'',learned:{}};const day=new Date().toDateString(),done=S.trick.day===day;
- show('<div class="card"><b>🎪 آموزش همراه انیمه‌ای Eron</b><br>'+(S.comp?S.comp+' · سطح '+fa(S.compLv):'اول از «همراه و مرکب» همراه بگیر.')+'<br><small>هر روز یک تمرین؛ همراهت سطح می‌گیرد و ترفند یاد می‌گیرد.</small></div>'+
+ show('<div class="card"><b>🎪 آموزش همراه فانتزی تاریک Eron</b><br>'+(S.comp?S.comp+' · سطح '+fa(S.compLv):'اول از «همراه و مرکب» همراه بگیر.')+'<br><small>هر روز یک تمرین؛ همراهت سطح می‌گیرد و ترفند یاد می‌گیرد.</small></div>'+
  TRICKS.map((t,i)=>'<div class="row"><span>'+t[0]+' '+t[1]+'</span>'+(S.trick.learned[i]?'<b>✅ یاد گرفته</b>':done?'<b>تمرین امروز تمام شد</b>':'<button onclick="trainTrick('+i+')">تمرین</button>')+'</div>').join('')+closeBtn(),'آموزش همراه','🎪','ترفندهای همراه')}
 function trainTrick(i){const day=new Date().toDateString();S.trick??={day:'',learned:{}};if(S.trick.day===day||!S.comp)return toast(S.comp?'تمرین امروز تمام شد':'همراه نداری');S.trick.day=day;S.trick.learned[i]=1;S.compLv=(S.compLv||1)+1;S.xp+=45;save();sfx('win');toast('🎪 '+S.comp+' «'+TRICKS[i][1]+'» را یاد گرفت و سطح '+fa(S.compLv)+' شد!');trickPanel()}
 // anime world boss weekly: shared milestone by kills this week (content)
 function wbossPanel(){S.wboss??={week:'',base:0,claimed:0};const wk=weekKey();if(S.wboss.week!==wk)S.wboss={week:wk,base:S.kills||0,claimed:0};const prog=Math.min(30,(S.kills||0)-S.wboss.base);
- show('<div class="card"><b>🌋 باس جهانی انیمه‌ای Eron</b><br>این هفته با کشتن ۳۰ دشمن، سپر باس جهانی را بشکن. پیشرفت: <b>'+fa(prog)+' از ۳۰</b></div>'+
+ show('<div class="card"><b>🌋 باس جهانی فانتزی تاریک Eron</b><br>این هفته با کشتن ۳۰ دشمن، سپر باس جهانی را بشکن. پیشرفت: <b>'+fa(prog)+' از ۳۰</b></div>'+
  (S.wboss.claimed?'<div class="row"><span>✅ جایزه این هفته گرفته شد</span><b>هفته بعد برگرد</b></div>'
  :prog>=30?'<div class="row"><span>🏆 سپر شکست!</span><button onclick="claimWboss()">گرفتن جایزه</button></div>'
  :'<div class="row"><span>⚔ در جنگل و مناطق دشمن بکش</span><b>'+fa(30-prog)+' مانده</b></div>')+closeBtn(),'باس جهانی','🌋','چالش هفتگی')}
@@ -2146,19 +2151,19 @@ function claimWboss(){const wk=weekKey();if(!S.wboss||S.wboss.week!==wk||S.wboss
 
 // anime sky lantern: nightly wish, daily reward (content)
 function lanternPanel(){S.lantern??={day:'',count:0};const day=new Date().toDateString(),done=S.lantern.day===day;
- show('<div class="card"><b>🏮 فانوس آسمانی انیمه‌ای Eron</b><br>هر روز یک فانوس آرزو از شهر خاکستر رها کن. فانوس‌های تو: <b>'+fa(S.lantern.count||0)+'</b></div>'+
+ show('<div class="card"><b>🏮 فانوس آسمانی فانتزی تاریک Eron</b><br>هر روز یک فانوس آرزو از شهر خاکستر رها کن. فانوس‌های تو: <b>'+fa(S.lantern.count||0)+'</b></div>'+
  (done?'<div class="row"><span>✅ فانوس امروز رها شد</span><b>فردا برگرد</b></div>'
  :'<div class="row"><span>✨ آرزوی امروز</span><button onclick="releaseLantern()">رها کردن فانوس</button></div>')+closeBtn(),'فانوس آسمانی','🏮','آرزوی شهر خاکستر')}
 function releaseLantern(){const day=new Date().toDateString();S.lantern??={day:'',count:0};if(S.lantern.day===day)return;S.lantern.day=day;S.lantern.count=(S.lantern.count||0)+1;const coin=40+S.lv*3;S.coin+=coin;S.mp=Math.min(maxMp(),S.mp+20);S.xp+=35;save();sfx('win');toast('🏮 فانوس آرزو رها شد: +'+fa(coin)+' سکه +۲۰ مانا');lanternPanel()}
 // anime picnic: daily meal with companion, heal (content)
 function picnicPanel(){S.picnic??={day:'',count:0};const day=new Date().toDateString(),done=S.picnic.day===day;
- show('<div class="card"><b>🧺 پیک‌نیک انیمه‌ای Eron</b><br>'+(S.comp?'با '+S.comp+' زیر ساکورا غذا بخور و جان بگیر.':'زیر ساکورا استراحت کن و جان بگیر.')+'<br><small>پیک‌نیک‌ها: '+fa(S.picnic.count||0)+'</small></div>'+
+ show('<div class="card"><b>🧺 پیک‌نیک فانتزی تاریک Eron</b><br>'+(S.comp?'با '+S.comp+' زیر ساکورا غذا بخور و جان بگیر.':'زیر ساکورا استراحت کن و جان بگیر.')+'<br><small>پیک‌نیک‌ها: '+fa(S.picnic.count||0)+'</small></div>'+
  (done?'<div class="row"><span>✅ پیک‌نیک امروز تمام شد</span><b>فردا برگرد</b></div>'
- :'<div class="row"><span>🍙 غذای امروز</span><button onclick="doPicnic()">پیک‌نیک</button></div>')+closeBtn(),'پیک‌نیک انیمه‌ای','🧺','استراحت زیر ساکورا')}
+ :'<div class="row"><span>🍙 غذای امروز</span><button onclick="doPicnic()">پیک‌نیک</button></div>')+closeBtn(),'پیک‌نیک فانتزی تاریک','🧺','استراحت زیر ساکورا')}
 function doPicnic(){const day=new Date().toDateString();S.picnic??={day:'',count:0};if(S.picnic.day===day)return;S.picnic.day=day;S.picnic.count=(S.picnic.count||0)+1;S.hp=Math.min(maxHp(),S.hp+40+S.lv*2);S.mp=Math.min(maxMp(),S.mp+15);if(S.comp)S.compLv=(S.compLv||1)+0;S.xp+=30;save();sfx('win');toast('🧺 پیک‌نیک تمام شد؛ جان و مانا برگشت');picnicPanel()}
 // anime guild banner: weekly donation tiers (content)
 function bannerPanel(){S.banner??={week:'',donated:0,claimed:0};const wk=weekKey();if(S.banner.week!==wk)S.banner={week:wk,donated:0,claimed:0};
- show('<div class="card"><b>🚩 پرچم انجمن انیمه‌ای Eron</b><br>این هفته برای پرچم انجمن سکه اهدا کن؛ با ۵۰۰ سکه جایزه بگیر. اهدای تو: <b>'+fa(S.banner.donated)+' از ۵۰۰</b></div>'+
+ show('<div class="card"><b>🚩 پرچم انجمن فانتزی تاریک Eron</b><br>این هفته برای پرچم انجمن سکه اهدا کن؛ با ۵۰۰ سکه جایزه بگیر. اهدای تو: <b>'+fa(S.banner.donated)+' از ۵۰۰</b></div>'+
  (S.banner.claimed?'<div class="row"><span>✅ جایزه پرچم گرفته شد</span><b>هفته بعد برگرد</b></div>'
  :S.banner.donated>=500?'<div class="row"><span>🏆 پرچم برافراشته شد!</span><button onclick="claimBanner()">گرفتن جایزه</button></div>'
  :'<div class="row"><span>🪙 اهدای ۱۰۰ سکه</span><button onclick="donateBanner()">اهدا</button></div>')+closeBtn(),'پرچم انجمن','🚩','افتخار هفتگی انجمن')}
@@ -2166,7 +2171,7 @@ function donateBanner(){S.banner??={week:weekKey(),donated:0,claimed:0};if(S.coi
 // anime training academy: daily target timing, 3 tries, xp/coin tiers
 function academyPanel(){const day=new Date().toDateString();S.academy??={day:'',tries:0,best:0};
  if(S.academy.day!==day)S.academy={day,tries:0,best:0};
- show('<div class="card"><b>🎯 آکادمی تمرین انیمه‌ای Eron</b><br>هدف متحرک را در لحظهٔ درست بزن؛ ۳ تلاش در روز. تلاش امروز: <b>'+fa(S.academy.tries)+' از ۳</b> · بهترین دقت: <b>'+fa(S.academy.best)+'٪</b></div>'+
+ show('<div class="card"><b>🎯 آکادمی تمرین فانتزی تاریک Eron</b><br>هدف متحرک را در لحظهٔ درست بزن؛ ۳ تلاش در روز. تلاش امروز: <b>'+fa(S.academy.tries)+' از ۳</b> · بهترین دقت: <b>'+fa(S.academy.best)+'٪</b></div>'+
  (S.academy.tries<3?'<button class="pill widebtn" onclick="trainAcademy()">🎯 تمرین ('+fa(3-S.academy.tries)+' تلاش مانده)</button>':'<div class="row"><span>✅ تمرین امروز تمام شد؛ فردا برگرد</span></div>')+
  '<div class="row"><span>🥇 دقت ۹۰٪+</span><b>۱۲۰ سکه + ۸۰ تجربه</b></div><div class="row"><span>🥈 دقت ۷۰٪+</span><b>۷۰ سکه + ۴۵ تجربه</b></div><div class="row"><span>🥉 دقت کمتر</span><b>۳۰ سکه + ۲۰ تجربه</b></div>'+closeBtn(),'آکادمی تمرین','🎯','تمرین روزانه قهرمان')}
 function trainAcademy(){const day=new Date().toDateString();S.academy??={day,tries:0,best:0};
@@ -2183,7 +2188,7 @@ function loginPanel(){const day=new Date().toDateString();S.login??={last:'',str
  const yest=new Date(Date.now()-864e5).toDateString();
  if(S.login.last!==day&&S.login.last!==yest)S.login.streak=0;
  const can=S.login.claimedDay!==day,idx=Math.min(6,S.login.streak);
- show('<div class="card"><b>📅 ورود روزانه انیمه‌ای Eron</b><br>هر روز برگرد؛ زنجیره ورودت: <b>'+fa(S.login.streak)+' روز</b>. جایزه روز هفتم بزرگ است!</div>'+
+ show('<div class="card"><b>📅 ورود روزانه فانتزی تاریک Eron</b><br>هر روز برگرد؛ زنجیره ورودت: <b>'+fa(S.login.streak)+' روز</b>. جایزه روز هفتم بزرگ است!</div>'+
  LOGIN_REWARDS.map((r,i)=>'<div class="row"><span>'+(i<idx||!can&&i===idx?'✅':i===idx?'🌸':'🔒')+' روز '+fa(i+1)+'</span><b>'+[r[0]?fa(r[0])+' سکه':'',r[1]?fa(r[1])+' معجون':'',r[2]?fa(r[2])+' تجربه':''].filter(Boolean).join(' + ')+'</b></div>').join('')+
  (can?'<button class="pill widebtn" onclick="claimLogin()">🌸 گرفتن جایزه امروز</button>':'<div class="row"><span>✅ جایزه امروز گرفته شد؛ فردا برگرد</span></div>')+closeBtn(),'ورود روزانه','📅','زنجیره ورود قهرمان')}
 function claimLogin(){const day=new Date().toDateString();S.login??={last:'',streak:0,claimedDay:''};
@@ -2197,7 +2202,7 @@ function claimLogin(){const day=new Date().toDateString();S.login??={last:'',str
 // anime alchemy transmutation: convert materials, daily limit, real output
 const TRANSMUTE=[['پوست خاکستر','سنگ مذاب',3],['سنگ مذاب','کریستال یخ',3],['گیاه دارویی','پوست خاکستر',3],['کریستال یخ','سنگ مذاب',2]];
 function transmutePanel(){const day=new Date().toDateString();S.transmute??={day:'',n:0};if(S.transmute.day!==day)S.transmute={day,n:0};
- show('<div class="card"><b>⚗ تبدیل کیمیاگری انیمه‌ای Eron</b><br>مواد را به هم تبدیل کن؛ روزی ۵ بار. امروز: <b>'+fa(S.transmute.n)+' از ۵</b></div>'+
+ show('<div class="card"><b>⚗ تبدیل کیمیاگری فانتزی تاریک Eron</b><br>مواد را به هم تبدیل کن؛ روزی ۵ بار. امروز: <b>'+fa(S.transmute.n)+' از ۵</b></div>'+
  TRANSMUTE.map((t,i)=>'<div class="row"><span>'+fa(t[2])+'× '+t[0]+' ← ۱× '+t[1]+'<br><small>داری: '+fa((S.mat&&S.mat[t[0]])||0)+'</small></span><button onclick="doTransmute('+i+')">تبدیل</button></div>').join('')+closeBtn(),'تبدیل کیمیاگری','⚗','کیمیاگری لیورا')}
 function doTransmute(i){const day=new Date().toDateString();S.transmute??={day:'',n:0};if(S.transmute.day!==day)S.transmute={day,n:0};
  if(S.transmute.n>=5)return toast('تبدیل امروز تمام شد');const t=TRANSMUTE[i];S.mat??={};
@@ -2205,7 +2210,7 @@ function doTransmute(i){const day=new Date().toDateString();S.transmute??={day:'
  S.mat[t[0]]-=t[2];S.mat[t[1]]=(S.mat[t[1]]||0)+1;S.transmute.n++;save();sfx('win');toast('⚗ ۱× '+t[1]+' ساخته شد');transmutePanel()}
 // anime blacksmith sharpening: permanent weapon levels, coin+material
 function sharpenPanel(){S.sharpen??=0;const lv=S.sharpen,cost=100+lv*90;
- show('<div class="card"><b>🗡 تیزکردن سلاح انیمه‌ای Eron</b><br>سطح تیزی: <b>'+fa(lv)+' از ۱۰</b> · هر سطح +۲ حمله نبرد. سنگ مذاب داری: <b>'+fa((S.mat&&S.mat['سنگ مذاب'])||0)+'</b></div>'+
+ show('<div class="card"><b>🗡 تیزکردن سلاح فانتزی تاریک Eron</b><br>سطح تیزی: <b>'+fa(lv)+' از ۱۰</b> · هر سطح +۲ حمله نبرد. سنگ مذاب داری: <b>'+fa((S.mat&&S.mat['سنگ مذاب'])||0)+'</b></div>'+
  (lv>=10?'<div class="row"><span>✨ سلاح کامل تیز است</span></div>':'<div class="row"><span>تیزکردن تا سطح '+fa(lv+1)+'</span><button onclick="doSharpen()">'+fa(cost)+' سکه + ۲ سنگ مذاب</button></div>')+closeBtn(),'تیزکردن سلاح','🗡','آهنگری برام')}
 function doSharpen(){S.sharpen??=0;if(S.sharpen>=10)return;const cost=100+S.sharpen*90;S.mat??={};
  if(S.coin<cost)return toast('سکه کافی نداری');if((S.mat['سنگ مذاب']||0)<2)return toast('سنگ مذاب کافی نداری');
@@ -2214,7 +2219,7 @@ function doSharpen(){S.sharpen??=0;if(S.sharpen>=10)return;const cost=100+S.shar
 // anime honor shop: PvP rating spent on real rewards
 const HONOR_SHOP=[['معجون جان',20,'pot',1],['کیسه سکه',30,'coin',150],['اکسیر تجربه',50,'xp',120],['سنگ مذاب',40,'mat','سنگ مذاب']];
 function honorPanel(){S.pvp??={rating:1000};const r=S.pvp.rating||1000;
- show('<div class="card"><b>🏅 فروشگاه افتخار انیمه‌ای Eron</b><br>رتبه PvP تو: <b>'+fa(r)+'</b> · خرج رتبه جایزه واقعی می‌دهد (حداقل رتبه ۸۰۰ می‌ماند).</div>'+
+ show('<div class="card"><b>🏅 فروشگاه افتخار فانتزی تاریک Eron</b><br>رتبه PvP تو: <b>'+fa(r)+'</b> · خرج رتبه جایزه واقعی می‌دهد (حداقل رتبه ۸۰۰ می‌ماند).</div>'+
  HONOR_SHOP.map((h,i)=>'<div class="row"><span>'+h[0]+'</span><button onclick="buyHonor('+i+')">'+fa(h[1])+' رتبه</button></div>').join('')+closeBtn(),'فروشگاه افتخار','🏅','جایزه تالار نبرد')}
 function buyHonor(i){S.pvp??={rating:1000};const h=HONOR_SHOP[i];if((S.pvp.rating||1000)-h[1]<800)return toast('رتبه کافی نداری (حداقل ۸۰۰ می‌ماند)');
  S.pvp.rating-=h[1];if(h[2]==='pot')S.pot++;else if(h[2]==='coin')S.coin+=h[3];else if(h[2]==='xp'){S.xp+=h[3];while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}}else{S.mat??={};S.mat[h[3]]=(S.mat[h[3]]||0)+1}
@@ -2225,7 +2230,7 @@ const BOUNTY=[['برام','پوست خاکستر',3,140,70],['لیورا','گی�
 function bountyDay(){return Math.floor(Date.now()/86400000)}
 function bountyList(){const d=bountyDay();return [0,1,2].map(i=>BOUNTY[(d+i*2)%BOUNTY.length])}
 function bountyPanel(){S.bounty??={day:-1,done:{}};if(S.bounty.day!==bountyDay())S.bounty={day:bountyDay(),done:{}};
- show('<div class="card"><b>📌 تابلوی سفارش انیمه‌ای Eron</b><br>هر روز سه سفارش تازه از اهالی شهر؛ ماده را تحویل بده و سکه و تجربه بگیر.</div>'+
+ show('<div class="card"><b>📌 تابلوی سفارش فانتزی تاریک Eron</b><br>هر روز سه سفارش تازه از اهالی شهر؛ ماده را تحویل بده و سکه و تجربه بگیر.</div>'+
  bountyList().map((b,i)=>'<div class="row"><span>📌 '+b[0]+' · '+fa(b[2])+'× '+b[1]+'<br><small>داری: '+fa((S.mat&&S.mat[b[1]])||0)+' · جایزه '+fa(b[3])+' سکه + '+fa(b[4])+' تجربه</small></span>'+(S.bounty.done[i]?'<b>✅ تحویل شد</b>':'<button onclick="claimBounty('+i+')">تحویل</button>')+'</div>').join('')+closeBtn(),'تابلوی سفارش','📌','سفارش روزانه اهالی')}
 function claimBounty(i){S.bounty??={day:-1,done:{}};if(S.bounty.day!==bountyDay())S.bounty={day:bountyDay(),done:{}};
  const b=bountyList()[i];if(!b||S.bounty.done[i])return;S.mat??={};
@@ -2237,14 +2242,14 @@ function claimBounty(i){S.bounty??={day:-1,done:{}};if(S.bounty.day!==bountyDay(
 const TITLES=[['تازه‌وارد خاکستر',0,()=>true,'شروع راه'],['گرگ‌کش',3,()=>S.kills>=30,'۳۰ هیولا شکست بده'],['یاور شهر',5,()=>S.qdone>=10,'۱۰ مأموریت کامل کن'],['قهرمان خاکستر',9,()=>S.lv>=25,'به سطح ۲۵ برس'],['باس‌شکن',14,()=>Object.keys(S.bosses||{}).length>=3,'۳ باس منطقه‌ای شکست بده'],['افسانه اترانوم',22,()=>S.lv>=60,'به سطح ۶۰ برس']];
 function titleAtk(){const t=TITLES[S.title||0];return t&&t[2]()?t[1]:0}
 function titlePanel(){S.title??=0;
- show('<div class="card"><b>🏷 لقب‌های انیمه‌ای Eron</b><br>لقب تجهیز‌شده در نبرد حمله اضافه می‌دهد. لقب فعلی: <b>'+TITLES[S.title][0]+' (+'+fa(titleAtk())+' حمله)</b></div>'+
+ show('<div class="card"><b>🏷 لقب‌های فانتزی تاریک Eron</b><br>لقب تجهیز‌شده در نبرد حمله اضافه می‌دهد. لقب فعلی: <b>'+TITLES[S.title][0]+' (+'+fa(titleAtk())+' حمله)</b></div>'+
  TITLES.map((t,i)=>'<div class="row"><span>🏷 '+t[0]+' · +'+fa(t[1])+' حمله<br><small>'+t[3]+'</small></span>'+(S.title===i?'<b>✅ تجهیز</b>':t[2]()?'<button onclick="equipTitle('+i+')">تجهیز</button>':'<b>🔒</b>')+'</div>').join('')+closeBtn(),'لقب‌های قهرمان','🏷','افتخار روی نام تو')}
 function equipTitle(i){const t=TITLES[i];if(!t||!t[2]())return;S.title=i;save();sfx('win');toast('🏷 لقب «'+t[0]+'» تجهیز شد (+'+fa(t[1])+' حمله)');titlePanel()}
 
 // anime relic museum: shrine relic milestones, one-time rewards
 const MUSEUM=[[5,150,1],[15,400,2],[30,900,3],[45,1800,5],[60,4000,10]];
 function museumPanel(){S.museum??={};
- show('<div class="card"><b>🏛 موزه یادگارهای انیمه‌ای Eron</b><br>یادگارهای زیارتگاه پنهان تو: <b>'+fa(S.relics)+' از ۶۰</b>. هر ویترین موزه جایزه یک‌باره دارد.</div>'+
+ show('<div class="card"><b>🏛 موزه یادگارهای فانتزی تاریک Eron</b><br>یادگارهای زیارتگاه پنهان تو: <b>'+fa(S.relics)+' از ۶۰</b>. هر ویترین موزه جایزه یک‌باره دارد.</div>'+
  MUSEUM.map((m,i)=>'<div class="row"><span>🏛 ویترین '+fa(i+1)+' · '+fa(m[0])+' یادگار<br><small>جایزه: '+fa(m[1])+' سکه + '+fa(m[2])+' معجون</small></span>'+(S.museum[i]?'<b>✅ گرفته شد</b>':S.relics>=m[0]?'<button onclick="claimMuseum('+i+')">گرفتن جایزه</button>':'<b>🔒 '+fa(m[0]-S.relics)+' یادگار مانده</b>')+'</div>').join('')+closeBtn(),'موزه یادگارها','🏛','گنجینه زیارتگاه‌ها')}
 function claimMuseum(i){S.museum??={};const m=MUSEUM[i];if(!m||S.museum[i]||S.relics<m[0])return;S.museum[i]=1;S.coin+=m[1];S.pot+=m[2];save();sfx('win');toast('🏛 جایزه موزه: +'+fa(m[1])+' سکه');museumPanel()}
 
@@ -2254,7 +2259,7 @@ function setPieces(k){return (S.sets&&S.sets[k])||0}
 function setAtk(){return SETS.reduce((a,t)=>a+(setPieces(t[0])>=4?t[3]:setPieces(t[0])>=2?Math.floor(t[3]/2):0),0)}
 function setDef(){return SETS.reduce((a,t)=>a+(setPieces(t[0])>=4?t[4]:setPieces(t[0])>=2?Math.floor(t[4]/2):0),0)}
 function setPanel(){S.sets??={};
- show('<div class="card"><b>👘 ست تجهیزات انیمه‌ای Eron</b><br>۲ قطعه = نصف پاداش ست، ۴ قطعه = پاداش کامل در نبرد. پاداش فعلی: <b>+'+fa(setAtk())+' حمله · +'+fa(setDef())+' دفاع</b> · سکه: '+fa(S.coin)+'</div>'+
+ show('<div class="card"><b>👘 ست تجهیزات فانتزی تاریک Eron</b><br>۲ قطعه = نصف پاداش ست، ۴ قطعه = پاداش کامل در نبرد. پاداش فعلی: <b>+'+fa(setAtk())+' حمله · +'+fa(setDef())+' دفاع</b> · سکه: '+fa(S.coin)+'</div>'+
  SETS.map(t=>{const n=setPieces(t[0]);return '<div class="row"><span>'+t[1]+' '+t[2]+' · '+fa(n)+' از ۴ قطعه<br><small>کامل: +'+fa(t[3])+' حمله +'+fa(t[4])+' دفاع · هر قطعه '+fa(t[5])+' سکه</small></span>'+(n>=4?'<b>کامل ✨</b>':'<button onclick="buySetPiece(\''+t[0]+'\')">خرید قطعه</button>')+'</div>'}).join('')+closeBtn(),'ست تجهیزات','👘','پاداش ست در نبرد')}
 function buySetPiece(k){S.sets??={};const t=SETS.find(v=>v[0]===k);if(!t||setPieces(k)>=4)return;if(S.coin<t[5])return toast('سکه کافی نداری');S.coin-=t[5];S.sets[k]=setPieces(k)+1;save();sfx('win');toast(t[1]+' قطعه '+fa(S.sets[k])+' از ۴ '+t[2]+' خریدی');setPanel()}
 
@@ -2266,7 +2271,7 @@ function bossWeekPts(){S.bossWeek??={week:weekKey(),base:null,claimed:{}};
  if(S.bossWeek.base===null)S.bossWeek.base=total;
  return Math.max(0,total-S.bossWeek.base)}
 function bossWeekPanel(){const pts=bossWeekPts();
- show('<div class="card"><b>🐉 چالش هفتگی باس انیمه‌ای Eron</b><br>این هفته باس‌های محدوده ششم مناطق را شکست بده. باس‌های این هفته تو: <b>'+fa(pts)+'</b></div>'+
+ show('<div class="card"><b>🐉 چالش هفتگی باس فانتزی تاریک Eron</b><br>این هفته باس‌های محدوده ششم مناطق را شکست بده. باس‌های این هفته تو: <b>'+fa(pts)+'</b></div>'+
  BOSS_WEEK.map((t,i)=>'<div class="row"><span>🐉 '+fa(t[0])+' باس در هفته<br><small>جایزه: '+fa(t[1])+' سکه + '+fa(t[2])+' معجون</small></span>'+(S.bossWeek.claimed[i]?'<b>✅ گرفته شد</b>':pts>=t[0]?'<button onclick="claimBossWeek('+i+')">گرفتن جایزه</button>':'<b>🔒 '+fa(t[0]-pts)+' باس مانده</b>')+'</div>').join('')+closeBtn(),'چالش هفتگی باس','🐉','افتخار هفتگی')}
 function claimBossWeek(i){const pts=bossWeekPts(),t=BOSS_WEEK[i];if(!t||S.bossWeek.claimed[i]||pts<t[0])return;S.bossWeek.claimed[i]=1;S.coin+=t[1];S.pot+=t[2];save();sfx('win');toast('🐉 جایزه چالش باس: +'+fa(t[1])+' سکه');bossWeekPanel()}
 
@@ -2331,21 +2336,21 @@ let menuCat='قهرمان';
 const MENU_CATS={'قهرمان':['jobPanel','setPanel','titlePanel','charPanel','questPanel','skillPanel','gemPanel','runePanel','classPanel','achPanel','profPanel','mailPanel','compPanel','evoPanel','trickPanel'],
 'نبرد':['guildWarPanel','honorPanel','sharpenPanel','elitePanel','arenaPanel','seasonPanel','bossPanel','rushPanel','wbossPanel','expedPanel','leaderPanel','guildPanel','bannerPanel','academyPanel'],
 'جهان':['atlasPanel','tourPanel','museumPanel','mapPanel','cardPanel','storyPanel','starPanel','treasurePanel','onlinePanel','marketPanel','caravanPanel'],
-'زندگی انیمه‌ای':['photoContestPanel','transmutePanel','emotePanel','fishPanel','cookPanel','gardenPanel','fashionPanel','albumPanel','fortunePanel','bondPanel','homePanel','racePanel','quizPanel','concertPanel','lanternPanel','picnicPanel','onsenPanel','teaPanel','offeringPanel','bakeryPanel','apprenticePanel','stargazePanel','herbPanel','groomPanel','auctionPanel','dyePanel','prayerPanel','deliveryPanel'],
+'زندگی فانتزی تاریک':['photoContestPanel','transmutePanel','emotePanel','fishPanel','cookPanel','gardenPanel','fashionPanel','albumPanel','fortunePanel','bondPanel','homePanel','racePanel','quizPanel','concertPanel','lanternPanel','picnicPanel','onsenPanel','teaPanel','offeringPanel','bakeryPanel','apprenticePanel','stargazePanel','herbPanel','groomPanel','auctionPanel','dyePanel','prayerPanel','deliveryPanel'],
 'روزانه':['dreamPanel','petArenaPanel','gachaPanel','bossWeekPanel','bountyPanel','loginPanel','eventPanel','dailyPanel','festPanel','passPanel'],
 'سیستم':['settingsPanel','adminPanel']};
 // anime gem sockets: 3 gems, upgrade with coins, real battle effect
 const GEMS=[['atk','🔴','گوهر آتش','+۳ حمله هر سطح'],['def','🔵','گوهر سپر','+۲ دفاع هر سطح'],['hp','🟢','گوهر زندگی','+۱۵ جان هر سطح']];
 function gemPanel(){S.gems??={atk:0,def:0,hp:0};
- show('<div class="card"><b>💎 سوکت گوهر انیمه‌ای Eron</b><br>گوهرها در تجهیزاتت می‌نشینند و در نبرد اثر واقعی دارند. سکه: <b>'+fa(S.coin)+'</b></div>'+
+ show('<div class="card"><b>💎 سوکت گوهر فانتزی تاریک Eron</b><br>گوهرها در تجهیزاتت می‌نشینند و در نبرد اثر واقعی دارند. سکه: <b>'+fa(S.coin)+'</b></div>'+
  GEMS.map(g=>{const lv=S.gems[g[0]]||0,cost=80+lv*70;return '<div class="row"><span>'+g[1]+' '+g[2]+' · سطح '+fa(lv)+' از ۱۰<br><small>'+g[3]+'</small></span>'+(lv>=10?'<b>کامل ✨</b>':'<button onclick="upGem(\''+g[0]+'\')">ارتقا · '+fa(cost)+' سکه</button>')+'</div>'}).join('')+closeBtn(),'گوهر و سوکت','💎','قدرت در تجهیزات')}
 function upGem(k){S.gems??={atk:0,def:0,hp:0};const lv=S.gems[k]||0;if(lv>=10)return;const cost=80+lv*70;if(S.coin<cost)return toast('سکه کافی نداری');S.coin-=cost;S.gems[k]=lv+1;if(k==='hp')S.hp=Math.min(maxHp(),S.hp+15);save();sfx('win');toast('💎 گوهر سطح '+fa(lv+1)+' شد!');gemPanel()}
 // anime runes: 4 engraved runes, coin+material upgrade, real battle effect
 const RUNES=[['atk','⚔','رون تیغه','+۲ حمله نبرد هر سطح','پوست خاکستر'],['def','🛡','رون سپر','-۱ آسیب دریافتی هر سطح','سنگ مذاب'],['crit','💥','رون ستاره','+۱٪ ضربه بحرانی هر سطح','کریستال یخ'],['regen','🌸','رون ساکورا','+۳ جان بعد از هر نبرد هر سطح','گیاه دارویی']];
 function runeLv(k){return (S.runes&&S.runes[k])||0}
 function runePanel(){S.runes??={};
- show('<div class="card"><b>🔮 رون‌های انیمه‌ای Eron</b><br>رون‌ها روی تجهیزاتت حک می‌شوند و در نبرد اثر واقعی دارند. سکه: <b>'+fa(S.coin)+'</b></div>'+
- RUNES.map(r=>{const lv=runeLv(r[0]),cost=100+lv*90;return '<div class="row"><span>'+r[1]+' '+r[2]+' · سطح '+fa(lv)+' از ۱۰<br><small>'+r[3]+' · ماده: '+r[4]+' (داری '+fa(S.mat[r[4]]||0)+')</small></span>'+(lv>=10?'<b>کامل ✨</b>':'<button onclick="upRune(\''+r[0]+'\')">حک کردن · '+fa(cost)+' سکه + ۱ ماده</button>')+'</div>'}).join('')+closeBtn(),'رون‌های انیمه‌ای','🔮','حکاکی قدرت')}
+ show('<div class="card"><b>🔮 رون‌های فانتزی تاریک Eron</b><br>رون‌ها روی تجهیزاتت حک می‌شوند و در نبرد اثر واقعی دارند. سکه: <b>'+fa(S.coin)+'</b></div>'+
+ RUNES.map(r=>{const lv=runeLv(r[0]),cost=100+lv*90;return '<div class="row"><span>'+r[1]+' '+r[2]+' · سطح '+fa(lv)+' از ۱۰<br><small>'+r[3]+' · ماده: '+r[4]+' (داری '+fa(S.mat[r[4]]||0)+')</small></span>'+(lv>=10?'<b>کامل ✨</b>':'<button onclick="upRune(\''+r[0]+'\')">حک کردن · '+fa(cost)+' سکه + ۱ ماده</button>')+'</div>'}).join('')+closeBtn(),'رون‌های فانتزی تاریک','🔮','حکاکی قدرت')}
 function upRune(k){S.runes??={};const r=RUNES.find(v=>v[0]===k),lv=runeLv(k);if(!r||lv>=10)return;const cost=100+lv*90;
  if(S.coin<cost)return toast('سکه کافی نداری');if(!(S.mat[r[4]]>0))return toast('ماده لازم نداری: '+r[4]);
  S.coin-=cost;S.mat[r[4]]--;S.runes[k]=lv+1;save();sfx('win');toast(r[1]+' '+r[2]+' سطح '+fa(lv+1)+' شد!');runePanel()}
@@ -2353,7 +2358,7 @@ function upRune(k){S.runes??={};const r=RUNES.find(v=>v[0]===k),lv=runeLv(k);if(
 
 // anime elite hunt: one elite battle per unlocked region, bonus loot
 function elitePanel(){S.elite??={};
- show('<div class="card"><b>⭐ شکار نخبه انیمه‌ای Eron</b><br>نخبه هر منطقه باز را به نبرد بکش؛ برد = سکه اضافه و معجون.</div>'+
+ show('<div class="card"><b>⭐ شکار نخبه فانتزی تاریک Eron</b><br>نخبه هر منطقه باز را به نبرد بکش؛ برد = سکه اضافه و معجون.</div>'+
  Object.keys(REGIONS).map(r=>{r=+r;const open=S.lv>=(r-1)*10+1;return '<div class="row"><span>⭐ منطقه '+fa(r)+' · '+REGIONS[r].n+'<br><small>نخبه: '+REGIONS[r].foe+' · بردهای تو: '+fa(S.elite[r]||0)+'</small></span>'+(open?'<button onclick="startElite('+r+')">نبرد نخبه</button>':'<b>🔒 سطح '+fa((r-1)*10+1)+'</b>')+'</div>'}).join('')+closeBtn(),'شکار نخبه','⭐','نخبه‌های ده منطقه')}
 function startElite(r){hide();curRegion=r;battle('elite',r)}
 
@@ -2362,7 +2367,7 @@ const CARAVAN=[['🌾','گرین‌فیلد','گندم و نان تازه',40,11
 function caravanDay(){return Math.floor(Date.now()/86400000)}
 function caravanPanel(){S.caravan??={day:-1,route:-1,done:0};
  const today=S.caravan.day===caravanDay();
- show('<div class="card"><b>🐪 کاروان تجاری انیمه‌ای Eron</b><br>هر روز یک کاروان را از شهر خاکستر تا آبادی مقصد اسکورت کن. مسیر دورتر = سود بیشتر و خطر راهزنان بیشتر. سکه: <b>'+fa(S.coin)+'</b></div>'+
+ show('<div class="card"><b>🐪 کاروان تجاری فانتزی تاریک Eron</b><br>هر روز یک کاروان را از شهر خاکستر تا آبادی مقصد اسکورت کن. مسیر دورتر = سود بیشتر و خطر راهزنان بیشتر. سکه: <b>'+fa(S.coin)+'</b></div>'+
  CARAVAN.map((c,i)=>{const risk=15+i*15+((caravanDay()+i*7)%11);
   return '<div class="row"><span>'+c[0]+' شهر خاکستر ← '+c[1]+'<br><small>بار: '+c[2]+' · هزینه اسکورت '+fa(c[3])+' سکه · سود '+fa(c[4])+' سکه · خطر راهزن '+fa(risk)+'٪</small></span>'+
   (today?'<b>'+(S.caravan.route===i?'✅ انجام شد':'فردا برگرد')+'</b>':'<button onclick="sendCaravan('+i+')">اسکورت کن</button>')+'</div>'}).join('')+
@@ -2386,7 +2391,7 @@ function passPts(){S.pass??={week:weekKey(),base:null,claimed:{}};
  if(S.pass.base===null)S.pass.base=total;
  return Math.max(0,total-S.pass.base)}
 function passPanel(){const pts=passPts();
- show('<div class="card"><b>🎫 گذرنامه فصل انیمه‌ای Eron</b><br>این هفته با کشتن هیولا (۱ امتیاز) و مأموریت (۳ امتیاز) پله‌ها را باز کن. امتیاز تو: <b>'+fa(pts)+'</b></div>'+
+ show('<div class="card"><b>🎫 گذرنامه فصل فانتزی تاریک Eron</b><br>این هفته با کشتن هیولا (۱ امتیاز) و مأموریت (۳ امتیاز) پله‌ها را باز کن. امتیاز تو: <b>'+fa(pts)+'</b></div>'+
  PASS.map((t,i)=>{const got=S.pass.claimed[i],open=pts>=t[0];
   return '<div class="row"><span>🎫 پله '+fa(i+1)+' · '+fa(t[0])+' امتیاز<br><small>جایزه: '+fa(t[1])+' سکه'+(t[2]?' + '+fa(t[2])+' معجون':'')+'</small></span>'+
   (got?'<b>✅ گرفته شد</b>':open?'<button onclick="claimPass('+i+')">گرفتن جایزه</button>':'<b>🔒 '+fa(t[0]-pts)+' امتیاز مانده</b>')+'</div>'}).join('')+closeBtn(),'گذرنامه فصل','🎫','پله‌های هفتگی')}
@@ -2397,9 +2402,9 @@ function claimPass(i){const pts=passPts(),t=PASS[i];if(!t||S.pass.claimed[i]||pt
 const GACHA=[['🌸','کارت ساکورا',1],['🐺','کارت گرگ خاکستر',1],['🔥','کارت شعله سنا',2],['❄','کارت کریستال یخ',2],['🌙','کارت ماه بنفش',3],['👑','کارت تخت خلأ',5]];
 function gachaAtk(){S.gacha??={owned:{},day:''};return GACHA.reduce((a,c,i)=>a+(S.gacha.owned[i]?c[2]:0),0)}
 function gachaPanel(){S.gacha??={owned:{},day:''};const today=new Date().toDateString();
- show('<div class="card"><b>🎴 کارت‌های انیمه‌ای اترانوم</b><br>هر کارت تازه حمله دائمی می‌دهد. مجموع: <b>+'+fa(gachaAtk())+' حمله</b><br>'+(S.gacha.day===today?'قرعه رایگان امروز انجام شد؛ قرعه اضافه ۶۰ سکه.':'قرعه رایگان امروز آماده است!')+'</div>'+
+ show('<div class="card"><b>🎴 کارت‌های فانتزی تاریک اترانوم</b><br>هر کارت تازه حمله دائمی می‌دهد. مجموع: <b>+'+fa(gachaAtk())+' حمله</b><br>'+(S.gacha.day===today?'قرعه رایگان امروز انجام شد؛ قرعه اضافه ۶۰ سکه.':'قرعه رایگان امروز آماده است!')+'</div>'+
  GACHA.map((c,i)=>'<div class="row"><span>'+c[0]+' '+c[1]+' <small>+'+fa(c[2])+' حمله</small></span><b>'+(S.gacha.owned[i]?'✅ داری':'🔒 نداری')+'</b></div>').join('')+
- '<div class="row"><span>🎴 قرعه کارت</span><button onclick="drawGacha()">'+(S.gacha.day===today?'قرعه با ۶۰ سکه':'قرعه رایگان')+'</button></div>'+closeBtn(),'کارت‌های انیمه‌ای','🎴','کلکسیون قهرمان')}
+ '<div class="row"><span>🎴 قرعه کارت</span><button onclick="drawGacha()">'+(S.gacha.day===today?'قرعه با ۶۰ سکه':'قرعه رایگان')+'</button></div>'+closeBtn(),'کارت‌های فانتزی تاریک','🎴','کلکسیون قهرمان')}
 function drawGacha(){S.gacha??={owned:{},day:''};const today=new Date().toDateString(),free=S.gacha.day!==today;
  if(!free&&S.coin<60)return toast('سکه کافی نیست');
  if(!free)S.coin-=60;S.gacha.day=today;
@@ -2410,7 +2415,7 @@ function drawGacha(){S.gacha??={owned:{},day:''};const today=new Date().toDateSt
 
 // anime companion arena: daily timing-free power check vs rival pets, companion level grows
 function petArenaPanel(){S.petArena??={day:'',wins:0};const today=new Date().toDateString(),power=(S.compLv||1)*10+(S.comp?15:0);
- show('<div class="card"><b>🐾 میدان همراه انیمه‌ای</b><br>قدرت همراه تو: <b>'+fa(power)+'</b> · بردها: '+fa(S.petArena.wins)+'<br>'+(S.comp?'همراه فعلی آماده نبرد است.':'از منوی همراه یک همسفر انتخاب کن تا قدرتت بیشتر شود.')+'</div>'+
+ show('<div class="card"><b>🐾 میدان همراه فانتزی تاریک</b><br>قدرت همراه تو: <b>'+fa(power)+'</b> · بردها: '+fa(S.petArena.wins)+'<br>'+(S.comp?'همراه فعلی آماده نبرد است.':'از منوی همراه یک همسفر انتخاب کن تا قدرتت بیشتر شود.')+'</div>'+
  '<div class="row"><span>🐾 نبرد روزانه همراه</span>'+(S.petArena.day===today?'<b>✅ امروز انجام شد</b>':'<button onclick="fightPetArena()">شروع نبرد</button>')+'</div>'+closeBtn(),'میدان همراه','🐾','نبرد دوستانه همراه‌ها')}
 function fightPetArena(){S.petArena??={day:'',wins:0};const today=new Date().toDateString();if(S.petArena.day===today)return;
  S.petArena.day=today;const power=(S.compLv||1)*10+(S.comp?15:0)+Math.floor(Math.random()*25),rival=20+S.lv*2+Math.floor(Math.random()*20);
@@ -2419,17 +2424,17 @@ function fightPetArena(){S.petArena??={day:'',wins:0};const today=new Date().toD
  petArenaPanel()}
 
 function guildWarPanel(){S.guildWar??={day:'',wins:0};const today=new Date().toDateString();
- show('<div class="card"><b>🏰 جنگ انجمن انیمه‌ای</b><br>بردها: '+fa(S.guildWar.wins)+' · قدرت انجمن از سطح و گروهت می‌آید.</div><div class="row"><span>⚔ نبرد روزانه انجمن</span>'+(S.guildWar.day===today?'<b>✅ امروز انجام شد</b>':'<button onclick="fightGuildWar()">شروع جنگ</button>')+'</div>'+closeBtn(),'جنگ انجمن','🏰','نبرد روزانه انجمن‌ها')}
+ show('<div class="card"><b>🏰 جنگ انجمن فانتزی تاریک</b><br>بردها: '+fa(S.guildWar.wins)+' · قدرت انجمن از سطح و گروهت می‌آید.</div><div class="row"><span>⚔ نبرد روزانه انجمن</span>'+(S.guildWar.day===today?'<b>✅ امروز انجام شد</b>':'<button onclick="fightGuildWar()">شروع جنگ</button>')+'</div>'+closeBtn(),'جنگ انجمن','🏰','نبرد روزانه انجمن‌ها')}
 function fightGuildWar(){S.guildWar??={day:'',wins:0};const today=new Date().toDateString();if(S.guildWar.day===today)return;S.guildWar.day=today;
  const power=S.lv*3+(S.guildLv||1)*20+(S.party?.length||0)*15+Math.floor(Math.random()*40),rival=60+S.lv*3+Math.floor(Math.random()*40);
  if(power>=rival){S.guildWar.wins++;S.coin+=150;S.guildXp=(S.guildXp||0)+30;save();sfx('win');toast('🏰 انجمنت پیروز شد! +۱۵۰ سکه و تجربه انجمن')}else{S.xp+=60;save();sfx('hit');toast('🏰 انجمنت باخت ولی +۶۰ تجربه گرفت')}
  guildWarPanel()}
 function dreamPanel(){S.dream??={day:'',floor:0};const today=new Date().toDateString();
- show('<div class="card"><b>🌙 سیاه‌چال رویا انیمه‌ای</b><br>عمیق‌ترین طبقه: '+fa(S.dream.floor)+'<br>هر روز یک رویا؛ هرچه سطحت بالاتر، طبقه عمیق‌تر.</div><div class="row"><span>🌙 ورود به رویا</span>'+(S.dream.day===today?'<b>✅ امروز خوابیدی</b>':'<button onclick="enterDream()">خوابیدن</button>')+'</div>'+closeBtn(),'سیاه‌چال رویا','🌙','رویای روزانه قهرمان')}
+ show('<div class="card"><b>🌙 سیاه‌چال رویا فانتزی تاریک</b><br>عمیق‌ترین طبقه: '+fa(S.dream.floor)+'<br>هر روز یک رویا؛ هرچه سطحت بالاتر، طبقه عمیق‌تر.</div><div class="row"><span>🌙 ورود به رویا</span>'+(S.dream.day===today?'<b>✅ امروز خوابیدی</b>':'<button onclick="enterDream()">خوابیدن</button>')+'</div>'+closeBtn(),'سیاه‌چال رویا','🌙','رویای روزانه قهرمان')}
 function enterDream(){S.dream??={day:'',floor:0};const today=new Date().toDateString();if(S.dream.day===today)return;S.dream.day=today;
  const floor=1+Math.floor(S.lv/10)+Math.floor(Math.random()*3);S.dream.floor=Math.max(S.dream.floor,floor);const coin=40*floor;S.coin+=coin;S.mp=maxMp();save();sfx('win');toast('🌙 در رویا تا طبقه '+fa(floor)+' رفتی! +'+fa(coin)+' سکه و مانا پر شد');dreamPanel()}
 function photoContestPanel(){S.photoContest??={day:'',wins:0};const today=new Date().toDateString();
- show('<div class="card"><b>🏆 مسابقه عکس انیمه‌ای</b><br>بردها: '+fa(S.photoContest.wins)+' · عکس‌های آلبومت شانس برد را بیشتر می‌کند.</div><div class="row"><span>📸 شرکت روزانه</span>'+(S.photoContest.day===today?'<b>✅ امروز شرکت کردی</b>':'<button onclick="enterPhotoContest()">شرکت</button>')+'</div>'+closeBtn(),'مسابقه عکس','🏆','بهترین عکس اترانوم')}
+ show('<div class="card"><b>🏆 مسابقه عکس فانتزی تاریک</b><br>بردها: '+fa(S.photoContest.wins)+' · عکس‌های آلبومت شانس برد را بیشتر می‌کند.</div><div class="row"><span>📸 شرکت روزانه</span>'+(S.photoContest.day===today?'<b>✅ امروز شرکت کردی</b>':'<button onclick="enterPhotoContest()">شرکت</button>')+'</div>'+closeBtn(),'مسابقه عکس','🏆','بهترین عکس اترانوم')}
 function enterPhotoContest(){S.photoContest??={day:'',wins:0};const today=new Date().toDateString();if(S.photoContest.day===today)return;S.photoContest.day=today;
  const score=Object.keys(S.album||{}).length*12+Math.floor(Math.random()*60);
  if(score>=50){S.photoContest.wins++;S.coin+=120;save();sfx('win');toast('🏆 عکست برنده شد! +۱۲۰ سکه')}else{S.coin+=25;save();toast('📸 عکس قشنگی بود؛ +۲۵ سکه تشویقی')}
@@ -2438,45 +2443,45 @@ function enterPhotoContest(){S.photoContest??={day:'',wins:0};const today=new Da
 function tourStops(){return [['city','🏙','شهر خاکستر'],['settlement','🌾','گرین‌فیلد'],['rootwood','🌲','روت‌وود'],['ironhollow','⛏','آیرون‌هالو']].concat(Object.keys(REGIONS).map(r=>['region'+r,'🗺','منطقه '+fa(+r)+' · '+REGIONS[r].n]))}
 function tourHere(){return scene==='forest'?'region1':scene==='region'?'region'+curRegion:scene}
 function tourPanel(){S.tour??={stamps:{},claimed:{}};const here=tourHere(),stops=tourStops(),n=Object.keys(S.tour.stamps).length;
- show('<div class="card"><b>🧳 تور جهان انیمه‌ای Eron</b><br>به هر مکان واقعاً سفر کن و مهرش را همان‌جا بگیر. مهرها: <b>'+fa(n)+' از '+fa(stops.length)+'</b></div>'+
+ show('<div class="card"><b>🧳 تور جهان فانتزی تاریک Eron</b><br>به هر مکان واقعاً سفر کن و مهرش را همان‌جا بگیر. مهرها: <b>'+fa(n)+' از '+fa(stops.length)+'</b></div>'+
  stops.map(t=>'<div class="row"><span>'+t[1]+' '+t[2]+'</span>'+(S.tour.stamps[t[0]]?'<b>✅ مهر داری</b>':here===t[0]?'<button onclick="stampTour(\''+t[0]+'\')">مهر زدن اینجا</button>':'<b>🧭 سفر کن</b>')+'</div>').join('')+
  [4,8,14].map((m,i)=>'<div class="row"><span>🎁 جایزه '+fa(m)+' مهر</span>'+(S.tour.claimed[i]?'<b>✅ گرفته شد</b>':n>=m?'<button onclick="claimTour('+i+')">گرفتن ' + fa(150*(i+1)) + ' سکه</button>':'<b>🔒 '+fa(m-n)+' مهر مانده</b>')+'</div>').join('')+closeBtn(),'تور جهان','🧳','شهر، سه آبادی و ده منطقه')}
 function stampTour(k){S.tour??={stamps:{},claimed:{}};if(tourHere()!==k||S.tour.stamps[k])return;S.tour.stamps[k]=1;S.coin+=30;S.xp+=25;save();sfx('win');toast('🧳 مهر تور گرفته شد! +۳۰ سکه');tourPanel()}
 function claimTour(i){S.tour??={stamps:{},claimed:{}};const m=[4,8,14][i];if(!m||S.tour.claimed[i]||Object.keys(S.tour.stamps).length<m)return;S.tour.claimed[i]=1;S.coin+=150*(i+1);if(i===2)S.pot+=3;save();sfx('win');toast('🎁 جایزه تور جهان گرفته شد!');tourPanel()}
 
 function onsenPanel(){S.onsen??={day:'',visits:0};const today=new Date().toDateString();
- show('<div class="card"><b>♨ چشمه آب گرم انیمه‌ای</b><br>بازدیدها: '+fa(S.onsen.visits)+'<br>آب گرم جان و مانا را کامل می‌کند و خستگی نبرد را می‌شوید.</div><div class="row"><span>♨ حمام روزانه</span>'+(S.onsen.day===today?'<b>✅ امروز رفتی</b>':'<button onclick="enterOnsen()">رفتن به چشمه</button>')+'</div>'+closeBtn(),'چشمه آب گرم','♨','آرامش قهرمان')}
+ show('<div class="card"><b>♨ چشمه آب گرم فانتزی تاریک</b><br>بازدیدها: '+fa(S.onsen.visits)+'<br>آب گرم جان و مانا را کامل می‌کند و خستگی نبرد را می‌شوید.</div><div class="row"><span>♨ حمام روزانه</span>'+(S.onsen.day===today?'<b>✅ امروز رفتی</b>':'<button onclick="enterOnsen()">رفتن به چشمه</button>')+'</div>'+closeBtn(),'چشمه آب گرم','♨','آرامش قهرمان')}
 function enterOnsen(){S.onsen??={day:'',visits:0};const today=new Date().toDateString();if(S.onsen.day===today)return;S.onsen.day=today;S.onsen.visits++;S.hp=maxHp();S.mp=maxMp();S.xp+=30;save();sfx('win');toast('♨ جان و مانا کامل شد و +۳۰ تجربه گرفتی');onsenPanel()}
 function teaPanel(){S.tea??={day:'',cups:0};const today=new Date().toDateString();
- show('<div class="card"><b>🍵 مراسم چای انیمه‌ای</b><br>فنجان‌ها: '+fa(S.tea.cups)+'<br>چای ساکورا با الا در مسافرخانه؛ مانا و تمرکز برمی‌گردد.</div><div class="row"><span>🍵 چای روزانه · ۱۵ سکه</span>'+(S.tea.day===today?'<b>✅ امروز نوشیدی</b>':'<button onclick="drinkTea()">نوشیدن</button>')+'</div>'+closeBtn(),'مراسم چای','🍵','چای ساکورا')}
+ show('<div class="card"><b>🍵 مراسم چای فانتزی تاریک</b><br>فنجان‌ها: '+fa(S.tea.cups)+'<br>چای ساکورا با الا در مسافرخانه؛ مانا و تمرکز برمی‌گردد.</div><div class="row"><span>🍵 چای روزانه · ۱۵ سکه</span>'+(S.tea.day===today?'<b>✅ امروز نوشیدی</b>':'<button onclick="drinkTea()">نوشیدن</button>')+'</div>'+closeBtn(),'مراسم چای','🍵','چای ساکورا')}
 function drinkTea(){S.tea??={day:'',cups:0};const today=new Date().toDateString();if(S.tea.day===today)return;if(S.coin<15)return toast('سکه کافی نداری');S.coin-=15;S.tea.day=today;S.tea.cups++;S.mp=maxMp();S.hp=Math.min(maxHp(),S.hp+25);save();sfx('coin');toast('🍵 مانا پر شد و جان +۲۵');teaPanel()}
 function offeringPanel(){S.offering??={day:'',total:0};const today=new Date().toDateString();
- show('<div class="card"><b>⛩ نذر زیارتگاه انیمه‌ای</b><br>نذرها: '+fa(S.offering.total)+'<br>سکه نذر کن؛ برکت آتش سنا برای نبردهای بعدی می‌گیری.</div><div class="row"><span>⛩ نذر روزانه · ۴۰ سکه</span>'+(S.offering.day===today?'<b>✅ امروز نذر کردی</b>':'<button onclick="makeOffering()">نذر کردن</button>')+'</div>'+closeBtn(),'نذر زیارتگاه','⛩','برکت سنا')}
+ show('<div class="card"><b>⛩ نذر زیارتگاه فانتزی تاریک</b><br>نذرها: '+fa(S.offering.total)+'<br>سکه نذر کن؛ برکت آتش سنا برای نبردهای بعدی می‌گیری.</div><div class="row"><span>⛩ نذر روزانه · ۴۰ سکه</span>'+(S.offering.day===today?'<b>✅ امروز نذر کردی</b>':'<button onclick="makeOffering()">نذر کردن</button>')+'</div>'+closeBtn(),'نذر زیارتگاه','⛩','برکت سنا')}
 function makeOffering(){S.offering??={day:'',total:0};const today=new Date().toDateString();if(S.offering.day===today)return;if(S.coin<40)return toast('سکه کافی نداری');S.coin-=40;S.offering.day=today;S.offering.total++;S.bless=(S.bless||0)+3;save();sfx('win');toast('⛩ برکت آتش +۳ نبرد گرفتی');offeringPanel()}
 
 
 function bakeryPanel(){S.bakery??={day:'',loaves:0};const today=new Date().toDateString();
- show('<div class="card"><b>🥐 نانوایی انیمه‌ای طلا</b><br>نان‌های پخته: '+fa(S.bakery.loaves)+'<br>نان تازه گرین‌فیلد جان را برمی‌گرداند.</div><div class="row"><span>🥐 نان روزانه · ۱۲ سکه</span>'+(S.bakery.day===today?'<b>✅ امروز خریدی</b>':'<button onclick="buyBakery()">خریدن نان</button>')+'</div>'+closeBtn(),'نانوایی طلا','🥐','نان تازه آبادی')}
+ show('<div class="card"><b>🥐 نانوایی فانتزی تاریک طلا</b><br>نان‌های پخته: '+fa(S.bakery.loaves)+'<br>نان تازه گرین‌فیلد جان را برمی‌گرداند.</div><div class="row"><span>🥐 نان روزانه · ۱۲ سکه</span>'+(S.bakery.day===today?'<b>✅ امروز خریدی</b>':'<button onclick="buyBakery()">خریدن نان</button>')+'</div>'+closeBtn(),'نانوایی طلا','🥐','نان تازه آبادی')}
 function buyBakery(){S.bakery??={day:'',loaves:0};const today=new Date().toDateString();if(S.bakery.day===today)return;if(S.coin<12)return toast('سکه کافی نداری');S.coin-=12;S.bakery.day=today;S.bakery.loaves++;S.hp=Math.min(maxHp(),S.hp+40);save();sfx('coin');toast('🥐 جان +۴۰');bakeryPanel()}
 function apprenticePanel(){S.apprentice??={day:'',lessons:0};const today=new Date().toDateString();
- show('<div class="card"><b>🔨 شاگردی آهنگری برام</b><br>درس‌ها: '+fa(S.apprentice.lessons)+'<br>هر درس تجربه و گاهی ماده ساخت می‌دهد.</div><div class="row"><span>🔨 درس روزانه</span>'+(S.apprentice.day===today?'<b>✅ امروز درس گرفتی</b>':'<button onclick="takeApprentice()">شروع درس</button>')+'</div>'+closeBtn(),'شاگردی برام','🔨','آهنگری انیمه‌ای')}
+ show('<div class="card"><b>🔨 شاگردی آهنگری برام</b><br>درس‌ها: '+fa(S.apprentice.lessons)+'<br>هر درس تجربه و گاهی ماده ساخت می‌دهد.</div><div class="row"><span>🔨 درس روزانه</span>'+(S.apprentice.day===today?'<b>✅ امروز درس گرفتی</b>':'<button onclick="takeApprentice()">شروع درس</button>')+'</div>'+closeBtn(),'شاگردی برام','🔨','آهنگری فانتزی تاریک')}
 function takeApprentice(){S.apprentice??={day:'',lessons:0};const today=new Date().toDateString();if(S.apprentice.day===today)return;S.apprentice.day=today;S.apprentice.lessons++;S.xp+=45;if(Math.random()<.5){S.mat['سنگ مذاب']=(S.mat['سنگ مذاب']||0)+1;toast('🔨 +۴۵ تجربه و ۱ سنگ مذاب')}else toast('🔨 +۴۵ تجربه آهنگری');save();sfx('win');apprenticePanel()}
 function stargazePanel(){S.stargaze??={day:'',nights:0};const today=new Date().toDateString();
- show('<div class="card"><b>🔭 تماشای ستاره انیمه‌ای</b><br>شب‌ها: '+fa(S.stargaze.nights)+'<br>آسمان اترانوم مانا و تجربه می‌دهد.</div><div class="row"><span>🔭 تماشای امشب</span>'+(S.stargaze.day===today?'<b>✅ امشب دیدی</b>':'<button onclick="doStargaze()">تماشا</button>')+'</div>'+closeBtn(),'تماشای ستاره','🔭','آسمان اترانوم')}
+ show('<div class="card"><b>🔭 تماشای ستاره فانتزی تاریک</b><br>شب‌ها: '+fa(S.stargaze.nights)+'<br>آسمان اترانوم مانا و تجربه می‌دهد.</div><div class="row"><span>🔭 تماشای امشب</span>'+(S.stargaze.day===today?'<b>✅ امشب دیدی</b>':'<button onclick="doStargaze()">تماشا</button>')+'</div>'+closeBtn(),'تماشای ستاره','🔭','آسمان اترانوم')}
 function doStargaze(){S.stargaze??={day:'',nights:0};const today=new Date().toDateString();if(S.stargaze.day===today)return;S.stargaze.day=today;S.stargaze.nights++;S.mp=maxMp();S.xp+=35;save();sfx('win');toast('🔭 مانا پر شد و +۳۵ تجربه');stargazePanel()}
 
 function herbPanel(){S.herb??={day:'',visits:0};const today=new Date().toDateString();
- show('<div class="card"><b>🌿 درمانگاه گیاهی نارا</b><br>ویزیت‌ها: '+fa(S.herb.visits)+'<br>دمنوش دارویی جان و مانا را برمی‌گرداند.</div><div class="row"><span>🌿 دمنوش روزانه · ۱۵ سکه</span>'+(S.herb.day===today?'<b>✅ امروز نوشیدی</b>':'<button onclick="drinkHerb()">نوشیدن</button>')+'</div>'+closeBtn(),'درمانگاه نارا','🌿','گیاه دارویی انیمه‌ای')}
+ show('<div class="card"><b>🌿 درمانگاه گیاهی نارا</b><br>ویزیت‌ها: '+fa(S.herb.visits)+'<br>دمنوش دارویی جان و مانا را برمی‌گرداند.</div><div class="row"><span>🌿 دمنوش روزانه · ۱۵ سکه</span>'+(S.herb.day===today?'<b>✅ امروز نوشیدی</b>':'<button onclick="drinkHerb()">نوشیدن</button>')+'</div>'+closeBtn(),'درمانگاه نارا','🌿','گیاه دارویی فانتزی تاریک')}
 function drinkHerb(){S.herb??={day:'',visits:0};const today=new Date().toDateString();if(S.herb.day===today)return;if(S.coin<15)return toast('سکه کافی نداری');S.coin-=15;S.herb.day=today;S.herb.visits++;S.hp=Math.min(maxHp(),S.hp+60);S.mp=Math.min(maxMp(),S.mp+30);save();sfx('win');toast('🌿 جان +۶۰ و مانا +۳۰');herbPanel()}
 function groomPanel(){S.groom??={day:'',times:0};const today=new Date().toDateString();
- show('<div class="card"><b>🐴 تیمار اسب میرا</b><br>تیمارها: '+fa(S.groom.times)+'<br>اسب خاکستر با تیمار روزانه تجربه می‌گیرد.</div><div class="row"><span>🐴 تیمار روزانه · ۱۰ سکه</span>'+(S.groom.day===today?'<b>✅ امروز تیمار شد</b>':'<button onclick="doGroom()">تیمار</button>')+'</div>'+closeBtn(),'اصطبل میرا','🐴','اسب انیمه‌ای')}
+ show('<div class="card"><b>🐴 تیمار اسب میرا</b><br>تیمارها: '+fa(S.groom.times)+'<br>اسب خاکستر با تیمار روزانه تجربه می‌گیرد.</div><div class="row"><span>🐴 تیمار روزانه · ۱۰ سکه</span>'+(S.groom.day===today?'<b>✅ امروز تیمار شد</b>':'<button onclick="doGroom()">تیمار</button>')+'</div>'+closeBtn(),'اصطبل میرا','🐴','اسب فانتزی تاریک')}
 function doGroom(){S.groom??={day:'',times:0};const today=new Date().toDateString();if(S.groom.day===today)return;if(S.coin<10)return toast('سکه کافی نداری');S.coin-=10;S.groom.day=today;S.groom.times++;S.mountLv=(S.mountLv||1)+1;S.xp+=25;save();sfx('win');toast('🐴 سطح اسب +۱ و +۲۵ تجربه');groomPanel()}
 function auctionPanel(){S.auction??={day:'',wins:0};const today=new Date().toDateString();
- show('<div class="card"><b>🔔 حراج بازار رن</b><br>بردها: '+fa(S.auction.wins)+'<br>حراج روزانه: ۳۰ سکه بده، شانس معجون و سکه بیشتر داری.</div><div class="row"><span>🔔 حراج روزانه · ۳۰ سکه</span>'+(S.auction.day===today?'<b>✅ امروز شرکت کردی</b>':'<button onclick="doAuction()">شرکت</button>')+'</div>'+closeBtn(),'حراج رن','🔔','بازار انیمه‌ای')}
+ show('<div class="card"><b>🔔 حراج بازار رن</b><br>بردها: '+fa(S.auction.wins)+'<br>حراج روزانه: ۳۰ سکه بده، شانس معجون و سکه بیشتر داری.</div><div class="row"><span>🔔 حراج روزانه · ۳۰ سکه</span>'+(S.auction.day===today?'<b>✅ امروز شرکت کردی</b>':'<button onclick="doAuction()">شرکت</button>')+'</div>'+closeBtn(),'حراج رن','🔔','بازار فانتزی تاریک')}
 function doAuction(){S.auction??={day:'',wins:0};const today=new Date().toDateString();if(S.auction.day===today)return;if(S.coin<30)return toast('سکه کافی نداری');S.coin-=30;S.auction.day=today;if(Math.random()<.55){S.auction.wins++;const c=50+Math.floor(Math.random()*70);S.coin+=c;S.pot++;toast('🔔 حراج را بردی! +'+fa(c)+' سکه و ۱ معجون')}else toast('🔔 این بار حراج را باختی');save();sfx('coin');auctionPanel()}
 
 function dyePanel(){S.dye??={day:'',times:0};const today=new Date().toDateString();
- show('<div class="card"><b>🎨 رنگرزی انیمه‌ای</b><br>رنگ‌ها: '+fa(S.dye.times)+'<br>لباس تازه تجربه و شادی می‌دهد.</div><div class="row"><span>🎨 رنگ روزانه · ۱۸ سکه</span>'+(S.dye.day===today?'<b>✅ امروز رنگ شد</b>':'<button onclick="doDye()">رنگ کردن</button>')+'</div>'+closeBtn(),'رنگرزی','🎨','مد اترانوم')}
+ show('<div class="card"><b>🎨 رنگرزی فانتزی تاریک</b><br>رنگ‌ها: '+fa(S.dye.times)+'<br>لباس تازه تجربه و شادی می‌دهد.</div><div class="row"><span>🎨 رنگ روزانه · ۱۸ سکه</span>'+(S.dye.day===today?'<b>✅ امروز رنگ شد</b>':'<button onclick="doDye()">رنگ کردن</button>')+'</div>'+closeBtn(),'رنگرزی','🎨','مد اترانوم')}
 function doDye(){S.dye??={day:'',times:0};const today=new Date().toDateString();if(S.dye.day===today)return;if(S.coin<18)return toast('سکه کافی نداری');S.coin-=18;S.dye.day=today;S.dye.times++;S.xp+=40;save();sfx('win');toast('🎨 +۴۰ تجربه');dyePanel()}
 function prayerPanel(){S.prayer??={day:'',times:0};const today=new Date().toDateString();
  show('<div class="card"><b>🕯 دعای معبد سنا</b><br>دعاها: '+fa(S.prayer.times)+'<br>شعله مقدس مانا را پر می‌کند.</div><div class="row"><span>🕯 دعای روزانه</span>'+(S.prayer.day===today?'<b>✅ امروز دعا کردی</b>':'<button onclick="doPrayer()">دعا</button>')+'</div>'+closeBtn(),'معبد سنا','🕯','شعله مقدس')}
@@ -2487,8 +2492,8 @@ function doDelivery(){S.delivery??={day:'',done:0};const today=new Date().toDate
 
 function menu(cat){
  if(cat)menuCat=cat;
- const t=[['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],['💎','گوهر و سوکت','gemPanel()'],['🔮','رون‌های انیمه‌ای','runePanel()'],
- ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🏯','برج تغییر شغل و ارتقا','jobPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🏅','اطلس مناطق و تسلط','atlasPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🐪','کاروان تجاری','caravanPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['🎫','گذرنامه فصل','passPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات انیمه‌ای','emotePanel()'],['🎣','ماهیگیری انیمه‌ای','fishPanel()'],['🍰','کافه و آشپزی انیمه‌ای','cookPanel()'],['🌷','باغ انیمه‌ای','gardenPanel()'],['👗','مد انیمه‌ای','fashionPanel()'],['📸','آلبوم انیمه‌ای','albumPanel()'],['🔮','فال انیمه‌ای','fortunePanel()'],['💝','دوستی انیمه‌ای','bondPanel()'],['🏠','خانه انیمه‌ای','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب انیمه‌ای','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['⭐','شکار نخبه','elitePanel()'],['📚','کتابخانه انیمه‌ای','quizPanel()'],['🏟','فصل تالار','seasonPanel()'],['🎉','جشن آبادی‌ها','festPanel()'],['🎵','کنسرت انیمه‌ای','concertPanel()'],['🎪','آموزش همراه','trickPanel()'],['🌋','باس جهانی','wbossPanel()'],['🏮','فانوس آسمانی','lanternPanel()'],['🧺','پیک‌نیک انیمه‌ای','picnicPanel()'],['🚩','پرچم انجمن','bannerPanel()'],['🎯','آکادمی تمرین','academyPanel()'],['📅','ورود روزانه','loginPanel()'],['⚗','تبدیل کیمیاگری','transmutePanel()'],['🗡','تیزکردن سلاح','sharpenPanel()'],['🏅','فروشگاه افتخار','honorPanel()'],['📌','تابلوی سفارش','bountyPanel()'],['🏷','لقب‌های قهرمان','titlePanel()'],['🏛','موزه یادگارها','museumPanel()'],['👘','ست تجهیزات','setPanel()'],['🐉','چالش هفتگی باس','bossWeekPanel()'],['🎴','کارت‌های انیمه‌ای','gachaPanel()'],['🐾','میدان همراه','petArenaPanel()'],['🏰','جنگ انجمن انیمه‌ای','guildWarPanel()'],['🌙','سیاه‌چال رویا','dreamPanel()'],['🏆','مسابقه عکس انیمه‌ای','photoContestPanel()'],['🧳','تور جهان انیمه‌ای','tourPanel()'],['♨','چشمه آب گرم','onsenPanel()'],['🍵','مراسم چای','teaPanel()'],['⛩','نذر زیارتگاه','offeringPanel()'],['🥐','نانوایی طلا','bakeryPanel()'],['🔨','شاگردی برام','apprenticePanel()'],['🔭','تماشای ستاره','stargazePanel()'],['🌿','درمانگاه گیاهی','herbPanel()'],['🐴','تیمار اسب','groomPanel()'],['🔔','حراج بازار','auctionPanel()'],['🎨','رنگرزی انیمه‌ای','dyePanel()'],['🕯','دعای معبد','prayerPanel()'],['📦','تحویل بسته','deliveryPanel()'],['⚙','تنظیمات','settingsPanel()'],['🛡','مدیریت','adminPanel()']];
+ const t=[['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],['💎','گوهر و سوکت','gemPanel()'],['🔮','رون‌های فانتزی تاریک','runePanel()'],
+ ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🏯','برج تغییر شغل و ارتقا','jobPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🏅','اطلس مناطق و تسلط','atlasPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🐪','کاروان تجاری','caravanPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['🎫','گذرنامه فصل','passPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات فانتزی تاریک','emotePanel()'],['🎣','ماهیگیری فانتزی تاریک','fishPanel()'],['🍰','کافه و آشپزی فانتزی تاریک','cookPanel()'],['🌷','باغ فانتزی تاریک','gardenPanel()'],['👗','مد فانتزی تاریک','fashionPanel()'],['📸','آلبوم فانتزی تاریک','albumPanel()'],['🔮','فال فانتزی تاریک','fortunePanel()'],['💝','دوستی فانتزی تاریک','bondPanel()'],['🏠','خانه فانتزی تاریک','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب فانتزی تاریک','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['⭐','شکار نخبه','elitePanel()'],['📚','کتابخانه فانتزی تاریک','quizPanel()'],['🏟','فصل تالار','seasonPanel()'],['🎉','جشن آبادی‌ها','festPanel()'],['🎵','کنسرت فانتزی تاریک','concertPanel()'],['🎪','آموزش همراه','trickPanel()'],['🌋','باس جهانی','wbossPanel()'],['🏮','فانوس آسمانی','lanternPanel()'],['🧺','پیک‌نیک فانتزی تاریک','picnicPanel()'],['🚩','پرچم انجمن','bannerPanel()'],['🎯','آکادمی تمرین','academyPanel()'],['📅','ورود روزانه','loginPanel()'],['⚗','تبدیل کیمیاگری','transmutePanel()'],['🗡','تیزکردن سلاح','sharpenPanel()'],['🏅','فروشگاه افتخار','honorPanel()'],['📌','تابلوی سفارش','bountyPanel()'],['🏷','لقب‌های قهرمان','titlePanel()'],['🏛','موزه یادگارها','museumPanel()'],['👘','ست تجهیزات','setPanel()'],['🐉','چالش هفتگی باس','bossWeekPanel()'],['🎴','کارت‌های فانتزی تاریک','gachaPanel()'],['🐾','میدان همراه','petArenaPanel()'],['🏰','جنگ انجمن فانتزی تاریک','guildWarPanel()'],['🌙','سیاه‌چال رویا','dreamPanel()'],['🏆','مسابقه عکس فانتزی تاریک','photoContestPanel()'],['🧳','تور جهان فانتزی تاریک','tourPanel()'],['♨','چشمه آب گرم','onsenPanel()'],['🍵','مراسم چای','teaPanel()'],['⛩','نذر زیارتگاه','offeringPanel()'],['🥐','نانوایی طلا','bakeryPanel()'],['🔨','شاگردی برام','apprenticePanel()'],['🔭','تماشای ستاره','stargazePanel()'],['🌿','درمانگاه گیاهی','herbPanel()'],['🐴','تیمار اسب','groomPanel()'],['🔔','حراج بازار','auctionPanel()'],['🎨','رنگرزی فانتزی تاریک','dyePanel()'],['🕯','دعای معبد','prayerPanel()'],['📦','تحویل بسته','deliveryPanel()'],['⚙','تنظیمات','settingsPanel()'],['🛡','مدیریت','adminPanel()']];
  const cats=Object.keys(MENU_CATS);
  const shown=t.filter(m=>MENU_CATS[menuCat].some(f=>m[2].startsWith(f)));
  show('<div class="row" style="flex-wrap:wrap;gap:6px">'+cats.map(c=>'<button onclick="menu(\''+c+'\')" style="'+(c===menuCat?'background:linear-gradient(135deg,#8a6a1f,#c9a227);color:#17102a':'')+'">'+c+'</button>').join('')+'</div>'+
@@ -2549,22 +2554,22 @@ function adminPanel(){if(!S.admin){show('<div class="card"><b>🛡 پنل مدی
 function adminAct(k){if(k==='heal'){S.hp=maxHp();S.mp=maxMp()}if(k==='coin')S.coin+=500;if(k==='pot')S.pot+=5;if(k==='home'){hide();go('city',SPAWN.x,SPAWN.y)}audit('اقدام مدیریت: '+k);save();toast('🛡 انجام و در لاگ ثبت شد');if(k!=='home')adminPanel()}
 const FISH=[['🐟','ماهی خاکستر',18],['🐠','ماهی ساکورا',42],['🦐','میگوی کریستال',75],['🐙','اختاپوس بنفش',130],['✨','ماهی ستاره‌ای افسانه‌ای',320]];
 const RECIPES=[['🍰','کیک ساکورا','خار کهربایی',2,'hp',60],['🍜','رامن خاکستر','پوست خاکستر',2,'mp',50],['🍮','پودینگ کریستال','کریستال یخ',2,'hp',120],['🍵','چای طوفان','سنگ طوفان',1,'atk',2],['🌌','دسر خلأ','کریستال خلأ',1,'def',2]];
-function cookPanel(){show(RECIPES.map((r,i)=>'<div class="card"><b>'+r[0]+' '+r[1]+'</b><br>مواد: '+fa(r[3])+' '+r[2]+' (داری: '+fa(S.mat[r[2]]||0)+') → '+(r[4]==='hp'?'+'+fa(r[5])+' جان':r[4]==='mp'?'+'+fa(r[5])+' مانا':'+'+fa(r[5])+(r[4]==='atk'?' حمله دائمی':' دفاع دائمی'))+' <button onclick="cook('+i+')">پختن</button></div>').join('')+closeBtn(),'کافه و آشپزی انیمه‌ای','🍰','با مواد مناطق غذای انیمه‌ای بپز')}
+function cookPanel(){show(RECIPES.map((r,i)=>'<div class="card"><b>'+r[0]+' '+r[1]+'</b><br>مواد: '+fa(r[3])+' '+r[2]+' (داری: '+fa(S.mat[r[2]]||0)+') → '+(r[4]==='hp'?'+'+fa(r[5])+' جان':r[4]==='mp'?'+'+fa(r[5])+' مانا':'+'+fa(r[5])+(r[4]==='atk'?' حمله دائمی':' دفاع دائمی'))+' <button onclick="cook('+i+')">پختن</button></div>').join('')+closeBtn(),'کافه و آشپزی فانتزی تاریک','🍰','با مواد مناطق غذای فانتزی تاریک بپز')}
 function cook(i){const r=RECIPES[i];if((S.mat[r[2]]||0)<r[3])return toast('مواد کافی نیست: '+r[2]);S.mat[r[2]]-=r[3];if(r[4]==='hp')S.hp=Math.min(maxHp(),S.hp+r[5]);else if(r[4]==='mp')S.mp=Math.min(maxMp(),S.mp+r[5]);else S[r[4]]+=r[5];save();sfx('quest');toast(r[0]+' '+r[1]+' آماده شد!');cookPanel()}
-function fishPanel(){const key=new Date().toDateString(),used=S.fish[key]||0;show('<div class="card"><b>🎣 ماهیگیری کنار فواره و رود وارداش</b><br>امروز '+fa(used)+' از ۳ پرتاب انجام شده. هوای '+weather()[1]+' شانس ماهی نادر را بیشتر می‌کند.</div>'+FISH.map(f=>'<div class="row"><span>'+f[0]+' '+f[1]+'</span><b>'+fa(f[2])+' سکه</b></div>').join('')+(used<3?'<button class="pill widebtn" onclick="castFish()">🎣 پرتاب قلاب</button>':'<div class="row"><span>✅ پرتاب‌های امروز تمام شد؛ فردا برگرد</span></div>')+closeBtn(),'ماهیگیری انیمه‌ای','🎣','سه پرتاب روزانه، ماهی نادر با هوای خاص')}
+function fishPanel(){const key=new Date().toDateString(),used=S.fish[key]||0;show('<div class="card"><b>🎣 ماهیگیری کنار فواره و رود وارداش</b><br>امروز '+fa(used)+' از ۳ پرتاب انجام شده. هوای '+weather()[1]+' شانس ماهی نادر را بیشتر می‌کند.</div>'+FISH.map(f=>'<div class="row"><span>'+f[0]+' '+f[1]+'</span><b>'+fa(f[2])+' سکه</b></div>').join('')+(used<3?'<button class="pill widebtn" onclick="castFish()">🎣 پرتاب قلاب</button>':'<div class="row"><span>✅ پرتاب‌های امروز تمام شد؛ فردا برگرد</span></div>')+closeBtn(),'ماهیگیری فانتزی تاریک','🎣','سه پرتاب روزانه، ماهی نادر با هوای خاص')}
 function castFish(){const key=new Date().toDateString();if((S.fish[key]||0)>=3)return toast('پرتاب امروز تمام شد');S.fish[key]=(S.fish[key]||0)+1;const luck=Math.random()+(weather()[2]*.06),f=luck>.97?FISH[4]:luck>.88?FISH[3]:luck>.72?FISH[2]:luck>.45?FISH[1]:FISH[0];S.coin+=f[2];S.prof.hunt=(S.prof.hunt||0)+3;save();sfx('coin');toast(f[0]+' '+f[1]+' گرفتی! +'+f[2]+' سکه');fishPanel()}
 
-const CROPS=[['🌸','شکوفه ساکورا',20,55,'hp'],['🍓','توت‌فرنگی انیمه‌ای',35,90,'hp'],['🌙','گل مهتاب',60,150,'mp'],['⭐','میوه ستاره',110,290,'atk']];
-function gardenPanel(){const day=new Date().toDateString();show('<div class="card"><b>🌷 باغ انیمه‌ای Eron</b><br>بذر بکار، فردا برداشت کن. هوای '+weather()[1]+' برداشت را بیشتر می‌کند.</div>'+CROPS.map((c,i)=>{const g=S.garden[i];return '<div class="row"><span>'+c[0]+' '+c[1]+'<br><small>'+(g?(g===day?'🌱 امروز کاشته شد؛ فردا آماده است':'✅ آماده برداشت!'):'بذر '+fa(c[2])+' سکه → فروش '+fa(c[3])+' سکه')+'</small></span>'+(g&&g!==day?'<button onclick="harvest('+i+')">برداشت</button>':g?'<b>در حال رشد</b>':'<button onclick="plant('+i+')">کاشتن</button>')+'</div>'}).join('')+closeBtn(),'باغ انیمه‌ای','🌷','بکار، فردا برداشت کن')}
+const CROPS=[['🌸','شکوفه ساکورا',20,55,'hp'],['🍓','توت‌فرنگی فانتزی تاریک',35,90,'hp'],['🌙','گل مهتاب',60,150,'mp'],['⭐','میوه ستاره',110,290,'atk']];
+function gardenPanel(){const day=new Date().toDateString();show('<div class="card"><b>🌷 باغ فانتزی تاریک Eron</b><br>بذر بکار، فردا برداشت کن. هوای '+weather()[1]+' برداشت را بیشتر می‌کند.</div>'+CROPS.map((c,i)=>{const g=S.garden[i];return '<div class="row"><span>'+c[0]+' '+c[1]+'<br><small>'+(g?(g===day?'🌱 امروز کاشته شد؛ فردا آماده است':'✅ آماده برداشت!'):'بذر '+fa(c[2])+' سکه → فروش '+fa(c[3])+' سکه')+'</small></span>'+(g&&g!==day?'<button onclick="harvest('+i+')">برداشت</button>':g?'<b>در حال رشد</b>':'<button onclick="plant('+i+')">کاشتن</button>')+'</div>'}).join('')+closeBtn(),'باغ فانتزی تاریک','🌷','بکار، فردا برداشت کن')}
 function plant(i){const c=CROPS[i];if(S.garden[i])return;if(S.coin<c[2])return toast('سکه کافی نیست');S.coin-=c[2];S.garden[i]=new Date().toDateString();save();sfx('quest');toast(c[0]+' '+c[1]+' کاشته شد');gardenPanel()}
 function harvest(i){const c=CROPS[i],day=new Date().toDateString();if(!S.garden[i]||S.garden[i]===day)return;delete S.garden[i];const bonus=weather()[2]>=2?Math.round(c[3]*.3):0;S.coin+=c[3]+bonus;if(c[4]==='hp')S.hp=Math.min(maxHp(),S.hp+40);else if(c[4]==='mp')S.mp=Math.min(maxMp(),S.mp+30);else S.atk+=1;S.prof.herb=(S.prof.herb||0)+4;save();sfx('coin');toast(c[0]+' برداشت شد! +'+(c[3]+bonus)+' سکه');gardenPanel()}
 
 const AURAS=[['🌸','صورتی ساکورا','rgba(255,183,213,',0],['💜','بنفش خلأ','rgba(196,154,255,',120],['⭐','طلایی ستاره','rgba(255,215,106,',200],['❄','آبی یخ','rgba(150,220,255,',160],['🔥','قرمز آتش','rgba(255,130,110,',160]];
-function fashionPanel(){show('<div class="card"><b>👗 مد انیمه‌ای Eron</b><br>رنگ هاله و رد درخشان دویدن قهرمان را انتخاب کن؛ یک‌بار بخر، همیشه مال توست.</div>'+AURAS.map((a,i)=>'<div class="row"><span>'+a[0]+' '+a[1]+'</span>'+(S.aura===i?'<b>✅ فعال</b>':S.auras[i]?'<button onclick="pickAura('+i+')">پوشیدن</button>':'<button onclick="buyAura('+i+')">خرید '+fa(a[3])+' سکه</button>')+'</div>').join('')+closeBtn(),'مد انیمه‌ای','👗','هاله و رد قهرمان')}
+function fashionPanel(){show('<div class="card"><b>👗 مد فانتزی تاریک Eron</b><br>رنگ هاله و رد درخشان دویدن قهرمان را انتخاب کن؛ یک‌بار بخر، همیشه مال توست.</div>'+AURAS.map((a,i)=>'<div class="row"><span>'+a[0]+' '+a[1]+'</span>'+(S.aura===i?'<b>✅ فعال</b>':S.auras[i]?'<button onclick="pickAura('+i+')">پوشیدن</button>':'<button onclick="buyAura('+i+')">خرید '+fa(a[3])+' سکه</button>')+'</div>').join('')+closeBtn(),'مد فانتزی تاریک','👗','هاله و رد قهرمان')}
 function buyAura(i){const a=AURAS[i];if(S.auras[i])return pickAura(i);if(S.coin<a[3])return toast('سکه کافی نیست');S.coin-=a[3];S.auras[i]=1;S.aura=i;save();sfx('win');toast(a[0]+' '+a[1]+' خریده و پوشیده شد');fashionPanel()}
 function pickAura(i){S.aura=i;save();sfx('quest');toast(AURAS[i][0]+' '+AURAS[i][1]+' فعال شد');fashionPanel()}
 function emotePanel(){const em=['💖','😊','😢','😲','💢','✨','🌸','👋','🙏','🔥'];
- show('<div class="card">احساس انیمه‌ای بالای سر قهرمان در جهان دیده می‌شود و به تب‌های باز دیگر هم می‌رسد.</div><div class="tiles">'+em.map(e=>'<button class="tile" style="font-size:30px" onclick="doEmote(\''+e+'\')">'+e+'</button>').join('')+'</div>'+closeBtn(),'احساسات انیمه‌ای','💖','حباب احساس بالای سر قهرمان')}
+ show('<div class="card">احساس فانتزی تاریک بالای سر قهرمان در جهان دیده می‌شود و به تب‌های باز دیگر هم می‌رسد.</div><div class="tiles">'+em.map(e=>'<button class="tile" style="font-size:30px" onclick="doEmote(\''+e+'\')">'+e+'</button>').join('')+'</div>'+closeBtn(),'احساسات فانتزی تاریک','💖','حباب احساس بالای سر قهرمان')}
 function doEmote(e){emoteTxt=e;emoteUntil=tNow+3.2;hide();sfx('quest');try{window._bc&&window._bc.postMessage({id:TAB_ID,type:'emote',txt:e})}catch(_){}toast('💖 '+e)}
 function sendChat(){const el=document.getElementById('chatIn');const v=(el.value||'').trim().slice(0,80);if(!v)return;chatLog.unshift('🧙 تو: '+v);chatLog=chatLog.slice(0,8);try{window._bc&&window._bc.postMessage({id:TAB_ID,type:'chat',txt:v})}catch(_){}save();onlinePanel()}
 function onlinePanel(){
@@ -2753,7 +2758,7 @@ function bVictory(){sfx('win');
  [...new Set(mats)].map(m=>'<div class="loot"><span>'+m+'</span><b>'+mats.filter(v=>v===m).length+'×</b></div>').join('')+
  (jobMsg?'<div class="loot"><span>🏯 شغل و روح و نفرین</span><b>'+jobMsg+'</b></div>':'')+'<div class="loot"><span>سطح فعلی</span><b>'+S.lv+(S.lv>old?' 🎉 ارتقا!':'')+'</b></div>'+(zmMsg?'<div class="loot"><span>تسلط محدوده</span><b>'+zmMsg+'</b></div>':'')+
  (mode==='tower'&&wave<20?'<button class="pill" style="width:100%;margin-top:16px" onclick="battle(\'tower\','+(wave+1)+')">🏯 طبقه بعدی برج ('+(wave+1)+' از ۲۰)</button>':mode==='jobtower'?'<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();jobTowerPanel()">🎁 انتخاب آیتم طبقه '+wave+'</button>':mode==='mirror'?'<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();jobPanel()">⬆ دیدن رتبه ارتقا</button>':mode==='dungeon'&&wave<6?'<button class="pill" style="width:100%;margin-top:16px" onclick="battle(\'dungeon\','+(wave+1)+')">🕳 موج بعدی سیاه‌چال ('+(wave+1)+' از ۶)</button>':'')+
- '<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();wolf.respawn=performance.now()/1000+25;wolf.x=1250;wolf.y=(scene==='region'||scene==='forest')?1760-(curArea()+.5)*(1760/6):560;wolf.zone=-1;toast(\'غنایم به کیف اضافه شد 🎒\')">ادامه ماجراجویی</button>'+
+ '<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();wolf.respawn=performance.now()/1000+25;wolf.x=1250;wolf.y=(scene===\'region\'||scene===\'forest\')?1760-(curArea()+.5)*(1760/6):560;wolf.zone=-1;toast(\'غنایم به کیف اضافه شد 🎒\')">ادامه ماجراجویی</button>'+
  '</div></div>';B=null;
 }
 function bDefeat(){if(B&&B.mode==='pvp'){S.pvp.l++;S.pvp.r=Math.max(100,S.pvp.r-16);S.hp=Math.ceil(maxHp()/2);save();document.getElementById('battle').innerHTML='<div class="bwrap"><div class="bcard"><h2 style="text-align:center;color:#ff7a8a">در PvP باختی ⚔</h2><p>رتبه تازه: '+S.pvp.r+' · جریمه مرگ نداری و نصف جانت برگشت.</p><button class="pill" style="width:100%" onclick="closeBattle()">برگشت به تالار</button></div></div>';B=null;return} const lostCoin=Math.ceil(S.coin*.01),lostXp=Math.floor(S.xp*.03);S.xp-=lostXp;S.coin-=lostCoin;S.hp=Math.ceil(maxHp()/2);save();

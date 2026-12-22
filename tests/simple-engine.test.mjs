@@ -261,7 +261,7 @@ assert.ok(!html.includes('(.82+.18'), 'old .82 slice turn removed');
 console.log('simple-engine fps-turn-seam-root-fix ok');
 
 // map 10x + roads + graphics + FPS + region gates
-for(const t of ['MAP10=3.1623','10x AREA','drawOuter','grand avenue','ring road','solidGrid','spatial grid','function drawRegionGate','REGION_GATE','ورودی ویژه منطقه','never through a building','plateCanvas(img,maxW=704)'])
+for(const t of ['MAP20=4.4721','20x AREA','drawOuter','grand avenue','ring road','solidGrid','spatial grid','function drawRegionGate','REGION_GATE','ورودی ویژه منطقه','never through a building','plateCanvas(img,maxW=704)'])
  assert.ok(html.includes(t),'map10 stage '+t);
 console.log('simple-engine map10-roads-region-gates ok');
 
@@ -311,7 +311,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-dark-fantasy-superb-v21'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-bigger-world-dark-v23'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -333,7 +333,7 @@ for(const k of ['stampCard','cardPanel','claimCard','کارت‌پستال من�
  if(!html.includes(k))throw new Error('postcard missing '+k);
 console.log('simple-engine region-postcards ok');
 // anime emotes + online chat + petal FPS
-for(const k of ['emotePanel','doEmote','sendChat','chatLog','PETAL','احساسات انیمه‌ای'])
+for(const k of ['emotePanel','doEmote','sendChat','chatLog','PETAL','احساسات فانتزی تاریک'])
  if(!html.includes(k))throw new Error('emote/chat missing '+k);
 console.log('simple-engine anime-emote-online-chat ok');
 if(!html.includes('day/night cycle'))throw new Error('day/night missing');
@@ -343,21 +343,21 @@ for(const k of ['WEATHERS','function weather()','drawWeather','weather gather bo
  if(!html.includes(k))throw new Error('weather missing '+k);
 console.log('simple-engine anime-weather ok');
 // anime fishing content
-for(const k of ['fishPanel','castFish','FISH','ماهیگیری انیمه‌ای','S.fish'])
+for(const k of ['fishPanel','castFish','FISH','ماهیگیری فانتزی تاریک','S.fish'])
  if(!html.includes(k))throw new Error('fishing missing '+k);
 console.log('simple-engine anime-fishing ok');
 // anime cooking content
-for(const k of ['RECIPES','cookPanel','function cook(','کافه و آشپزی انیمه‌ای','کیک ساکورا'])
+for(const k of ['RECIPES','cookPanel','function cook(','کافه و آشپزی فانتزی تاریک','کیک ساکورا'])
  if(!html.includes(k))throw new Error('cooking missing '+k);
 console.log('simple-engine anime-cooking ok');
 
 // anime garden content + FPS particle budget
-for(const k of ['CROPS','gardenPanel','function plant(','function harvest(','باغ انیمه‌ای','S.garden','FPS-budgeted particle count'])
+for(const k of ['CROPS','gardenPanel','function plant(','function harvest(','باغ فانتزی تاریک','S.garden','FPS-budgeted particle count'])
  if(!html.includes(k))throw new Error('garden missing '+k);
 console.log('simple-engine anime-garden-fps ok');
 
 // anime fashion aura + FPS sparkle guard
-for(const k of ['AURAS','fashionPanel','buyAura','pickAura','مد انیمه‌ای','FPS guard: sparkle trail'])
+for(const k of ['AURAS','fashionPanel','buyAura','pickAura','مد فانتزی تاریک','FPS guard: sparkle trail'])
  if(!html.includes(k))throw new Error('fashion missing '+k);
 console.log('simple-engine anime-fashion-fps ok');
 
@@ -375,19 +375,19 @@ console.log('simple-engine fps-nameplate ok');
 
 assert(html.includes('anime sakura trees'),'sakura');console.log('simple-engine anime-sakura ok');
 
-for(const k of ['SPOTS','albumPanel','function snap(','آلبوم انیمه‌ای','vignette gradient cached'])assert(html.includes(k),'album '+k);
+for(const k of ['SPOTS','albumPanel','function snap(','آلبوم فانتزی تاریک','vignette gradient cached'])assert(html.includes(k),'album '+k);
 console.log('simple-engine anime-album-fps ok');
 
-for(const k of ['FORTUNES','fortunePanel','drawFortune','فال انیمه‌ای'])assert(html.includes(k),'fortune '+k);
+for(const k of ['FORTUNES','fortunePanel','drawFortune','فال فانتزی تاریک'])assert(html.includes(k),'fortune '+k);
 console.log('simple-engine anime-fortune ok');
 
-for(const k of ['BONDS','bondPanel','giftBond','دوستی انیمه‌ای','S.bond'])assert(html.includes(k),'bond '+k);
+for(const k of ['BONDS','bondPanel','giftBond','دوستی فانتزی تاریک','S.bond'])assert(html.includes(k),'bond '+k);
 console.log('simple-engine anime-bond ok');
 
-for(const k of ['FURN','homePanel','buyFurn','خانه انیمه‌ای','treasurePanel','digTreasure','نقشه گنج'])assert(html.includes(k),'home-treasure '+k);
+for(const k of ['FURN','homePanel','buyFurn','خانه فانتزی تاریک','treasurePanel','digTreasure','نقشه گنج'])assert(html.includes(k),'home-treasure '+k);
 console.log('simple-engine anime-home-treasure ok');
 
-for(const k of ['racePanel','startRace','stopRace','مسابقه اسب انیمه‌ای','S.race'])assert(html.includes(k),'race '+k);
+for(const k of ['racePanel','startRace','stopRace','مسابقه اسب فانتزی تاریک','S.race'])assert(html.includes(k),'race '+k);
 console.log('simple-engine anime-race ok');
 
 for(const k of ['expedPanel','claimExped','قرارداد اعزامی','S.exped'])assert(html.includes(k),'exped '+k);
@@ -399,7 +399,7 @@ console.log('simple-engine anime-evo-stars ok');
 for(const k of ['RUSH','rushPanel','claimRush','bossKills','هجوم باس‌ها'])assert(html.includes(k),'rush '+k);
 console.log('simple-engine anime-boss-rush ok');
 
-for(const k of ['QUIZ','quizPanel','answerQuiz','کتابخانه انیمه‌ای'])assert(html.includes(k),'quiz '+k);
+for(const k of ['QUIZ','quizPanel','answerQuiz','کتابخانه فانتزی تاریک'])assert(html.includes(k),'quiz '+k);
 console.log('simple-engine anime-library-quiz ok');
 
 for(const k of ['SEASON','seasonPanel','claimSeason','فصل تالار'])assert(html.includes(k),'season '+k);
@@ -408,13 +408,13 @@ console.log('simple-engine anime-arena-season ok');
 for(const k of ['FEST','festPanel','claimFest','جشن آبادی‌ها'])assert(html.includes(k),'fest '+k);
 console.log('simple-engine anime-settlement-festival ok');
 
-for(const k of ['concertPanel','startConcert','stopConcert','کنسرت انیمه‌ای','TRICKS','trickPanel','trainTrick','آموزش همراه','wbossPanel','claimWboss','باس جهانی'])assert(html.includes(k),'concert-trick-wboss '+k);
+for(const k of ['concertPanel','startConcert','stopConcert','کنسرت فانتزی تاریک','TRICKS','trickPanel','trainTrick','آموزش همراه','wbossPanel','claimWboss','باس جهانی'])assert(html.includes(k),'concert-trick-wboss '+k);
 console.log('simple-engine anime-concert-trick-wboss ok');
 
-for(const k of ['lanternPanel','releaseLantern','فانوس آسمانی','picnicPanel','doPicnic','پیک‌نیک انیمه‌ای','bannerPanel','donateBanner','claimBanner','پرچم انجمن'])assert(html.includes(k),'lantern-picnic-banner '+k);
+for(const k of ['lanternPanel','releaseLantern','فانوس آسمانی','picnicPanel','doPicnic','پیک‌نیک فانتزی تاریک','bannerPanel','donateBanner','claimBanner','پرچم انجمن'])assert(html.includes(k),'lantern-picnic-banner '+k);
 console.log('simple-engine anime-lantern-picnic-banner ok');
 
-for(const k of ['MENU_CATS','menuCat','زندگی انیمه‌ای','function menu(cat)'])assert(html.includes(k),'menu-sections '+k);
+for(const k of ['MENU_CATS','menuCat','زندگی فانتزی تاریک','function menu(cat)'])assert(html.includes(k),'menu-sections '+k);
 console.log('simple-engine menu-sections ok');
 
 for(const k of ['GEMS','gemPanel','upGem','gemLv','گوهر و سوکت'])assert(html.includes(k),'gems '+k);
@@ -429,7 +429,7 @@ console.log('simple-engine anime-caravan ok');
 for(const k of ['PASS','passPanel','claimPass','passPts','گذرنامه فصل'])assert(html.includes(k),'pass '+k);
 console.log('simple-engine anime-season-pass ok');
 
-for(const k of ['RUNES','runePanel','upRune','runeLv','رون‌های انیمه‌ای',"runeLv('crit')"])assert(html.includes(k),'runes '+k);
+for(const k of ['RUNES','runePanel','upRune','runeLv','رون‌های فانتزی تاریک',"runeLv('crit')"])assert(html.includes(k),'runes '+k);
 console.log('simple-engine anime-runes ok');
 
 for(const k of ['academyPanel','trainAcademy','آکادمی تمرین','S.academy'])assert(html.includes(k),'academy '+k);
@@ -462,7 +462,7 @@ console.log('simple-engine anime-equipment-sets ok');
 for(const k of ['BOSS_WEEK','bossWeekPanel','claimBossWeek','چالش هفتگی باس'])assert(html.includes(k),'bossweek '+k);
 console.log('simple-engine anime-weekly-boss ok');
 
-for(const k of ['GACHA','gachaPanel','drawGacha','settingsPanel','کارت‌های انیمه‌ای'])assert(html.includes(k),'gacha '+k);
+for(const k of ['GACHA','gachaPanel','drawGacha','settingsPanel','کارت‌های فانتزی تاریک'])assert(html.includes(k),'gacha '+k);
 assert((html.match(/function setPanel/g)||[]).length===1,'setPanel defined once');
 console.log('simple-engine anime-gacha-settings-fix ok');
 
@@ -478,7 +478,7 @@ console.log('simple-engine dream ok');
 for(const k of ['photoContestPanel','enterPhotoContest','مسابقه عکس'])assert(html.includes(k),'photoContest '+k);
 console.log('simple-engine photoContest ok');
 
-for(const k of ['tourPanel','stampTour','claimTour','tourHere','تور جهان انیمه‌ای'])assert(html.includes(k),'tour '+k);
+for(const k of ['tourPanel','stampTour','claimTour','tourHere','تور جهان فانتزی تاریک'])assert(html.includes(k),'tour '+k);
 console.log('simple-engine anime-world-tour ok');
 
 for(const k of ['onsenPanel','enterOnsen','teaPanel','drinkTea','offeringPanel','makeOffering','چشمه آب گرم'])assert(html.includes(k),'onsen-tea-offering '+k);
@@ -518,7 +518,7 @@ for(const t of ['fountainBase','segmented cobble rim','tapered stone column','ne
 assert(!html.includes("x.roundRect(cx-42,cy-96,84,150,16)"),'purple fountain pedestal rectangle removed');
 console.log('fountain-stone detailed-cobble fps12-15 ok');
 
-for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','dark-fantasy-superb-v21'])assert.ok(html.includes(t),t);
+for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','bigger-world-dark-v23'])assert.ok(html.includes(t),t);
 console.log('designed-framed-roads settlements-forest-regions ok');
 for(const t of ['lamps/signposts aligned to designed framed roads','میدان چاه'])assert.ok(html.includes(t),t);
 console.log('designed-roads lamps-signposts aligned ok');
@@ -527,17 +527,17 @@ for(const t of ['pixel-settlement.webp','pixel-rootwood.webp','pixel-ironhollow.
 assert.ok(!html.includes("im('city','assets/redesign/anime/anime-town.webp')"),'anime town plate removed from city core');
 console.log('pixel-video-town settlements-exact fps ok');
 
-for(const t of ['dark-fantasy-superb-v21','pixel house entity (settlements/regions)','dense pixel dressing everywhere',"placed<(key==='city'?90:300)",'region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
+for(const t of ['bigger-world-dark-v23','pixel house entity (settlements/regions)','dense pixel dressing everywhere',"placed<(key==='city'?300:620)",'region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
 assert.ok(!html.includes('anime-region2.webp'),'anime region plates replaced by pixel');
 console.log('big-pixel-world outer-houses-dressing regions ok');
 
 for(const t of ['districts hug the gates','buildings line east/west gates'])assert.ok(html.includes(t),'east-gate '+t);
 console.log('east-gate districts-full ok');
 
-for(const t of ['dark-fantasy-superb-v21','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
+for(const t of ['bigger-world-dark-v23','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
 console.log('ash-city-complete lazy-plates districts prewarm ok');
 
-for(const t of ['dark-fantasy-superb-v21','first superb core camera restored','W<H?700:1080','label clamped inside view, never clipped','no purple fringe','FPS10: shed detail/particles hard and early'])assert.ok(html.includes(t),'city-scale-camera '+t);
+for(const t of ['bigger-world-dark-v23','first superb core camera restored','W<H?700:1080','label clamped inside view, never clipped','no purple fringe','FPS10: shed detail/particles hard and early'])assert.ok(html.includes(t),'city-scale-camera '+t);
 assert.ok(!html.includes("['#a79cc0','#948bb0'"),'purple cobble palette removed');
 console.log('ash-city scale-camera-unify fps10 labels ok');
 // settlements pixel rebuild: Grainfield -> Rootwood -> Ironhollow, own solids/wells/NPC doors
@@ -547,7 +547,7 @@ console.log('simple-engine settlements-pixel-rebuild ok');
 for(const t of ['pixel-env1.webp','pixel-env2.webp','48 individually designed pixel env entities','every detail individually designed/framed/diverse, city then settlements',"scatter(scn,'pebble'","scatter(scn,'lamp'","scatter(scn,'tree'",'gentle living sway, one piece'])assert.ok(html.includes(t),'pixel-env '+t);
 console.log('pixel-env-designed pebbles-trees-lanterns ok');
 
-for(const t of ['mature dark-fantasy Ash City complete map redesign','mature dark-fantasy buildings redesign sheet 4x3','mature dark environment redesign sheet 7x3','dark-fantasy-superb-v21'])assert.ok(html.includes(t),'mature '+t);
+for(const t of ['mature dark-fantasy Ash City complete map redesign','mature dark-fantasy buildings redesign sheet 4x3','mature dark environment redesign sheet 7x3','bigger-world-dark-v23'])assert.ok(html.includes(t),'mature '+t);
 console.log('mature-dark-redesign city-buildings-env ok');
 
 // first-frame repair: boot veil, Persian font, wider camera, HUD no overlap
@@ -555,25 +555,34 @@ for(const k of ['id="boot"','boot veil stays until city plate','Vazirmatn','px V
 console.log('first-frame boot-font-camera-hud ok');
 
 // big Ash City itself: dense blocks fill whole map, no extra empty ring
-for(const t of ['dark-fantasy-superb-v21','First superb core restored: NO dense outer city blocks','const CITY_BLOCKS=[]','dense outer houses removed, plate is the city','sparse outer gardens/ponds/stalls only, no dense outer','no secondary street grid, only grand avenues','core plate fills frame like first superb version','first superb tidy HUD: no FPS pill clutter'])assert.ok(html.includes(t),'first-superb '+t);
+for(const t of ['bigger-world-dark-v23','First superb core restored: NO dense outer city blocks','const CITY_BLOCKS=[]','dense outer houses removed, plate is the city','bigger world filled: districts everywhere, no empty extra','no secondary street grid, only grand avenues','core plate fills frame like first superb version','first superb tidy HUD: no FPS pill clutter'])assert.ok(html.includes(t),'first-superb '+t);
 console.log('first-superb core camera HUD no-dense-outer ok');
 
 // settlements first-superb parity chained after city
-for(const t of ['dark-fantasy-superb-v21','settlements first-superb parity','named houses like city/video','settlement quest markers above exact NPC','آسیاب امید','کلبه سورین شکارچی','دهانه معدن کاوه'])assert.ok(html.includes(t),'settlements-chain '+t);
+for(const t of ['bigger-world-dark-v23','settlements first-superb parity','named houses like city/video','settlement quest markers above exact NPC','آسیاب امید','کلبه سورین شکارچی','دهانه معدن کاوه'])assert.ok(html.includes(t),'settlements-chain '+t);
 console.log('settlements first-superb houses well markers ok');
 
 // regions chained: foe patrols hero zone, signs near, boss warned
-for(const t of ['dark-fantasy-superb-v21',"foe patrols hero's own zone",'zone signs near only, boss zone warned','👑 باس منطقه','wolf.zone=-1'])assert.ok(html.includes(t),'regions-chain '+t);
+for(const t of ['bigger-world-dark-v23',"foe patrols hero's own zone",'zone signs near only, boss zone warned','👑 باس منطقه','wolf.zone=-1'])assert.ok(html.includes(t),'regions-chain '+t);
 console.log('regions zone-patrol signs boss-warning ok');
 
 // content chained: settlement NPC own services
-for(const t of ['dark-fantasy-superb-v21','settlement NPC own services beside them','NPC_SVC[n]','غذای گرم نان تازه','کوره روها','جایزه گشت معدن'])assert.ok(html.includes(t),'npc-services '+t);
+for(const t of ['bigger-world-dark-v23','settlement NPC own services beside them','NPC_SVC[n]','غذای گرم نان تازه','کوره روها','جایزه گشت معدن'])assert.ok(html.includes(t),'npc-services '+t);
 console.log('settlement npc own services ok');
 
 // region atlas mastery chained content/systems
-for(const t of ['dark-fantasy-superb-v21','Region Atlas: 10 regions x 6 zones mastery','function atlasPanel','function claimAtlas','regionMastered(r)','اطلس مناطق و تسلط','جایزه تکمیل منطقه'])assert.ok(html.includes(t),'atlas '+t);
+for(const t of ['bigger-world-dark-v23','Region Atlas: 10 regions x 6 zones mastery','function atlasPanel','function claimAtlas','regionMastered(r)','اطلس مناطق و تسلط','جایزه تکمیل منطقه'])assert.ok(html.includes(t),'atlas '+t);
 console.log('region-atlas mastery 60-zones completion-reward ok');
 
-for(const t of ['dark-fantasy-superb-v21','dark fantasy superb obsidian gold, not childish pink','dark fantasy superb grade','superb dark fantasy vignette'])assert.ok(html.includes(t),'dark-superb '+t);
+for(const t of ['bigger-world-dark-v23','dark fantasy superb obsidian gold, not childish pink','dark fantasy superb grade','superb dark fantasy vignette'])assert.ok(html.includes(t),'dark-superb '+t);
 assert.ok(!html.includes('#ffb7d9'),'pink panel border removed');
 console.log('dark-fantasy superb grade obsidian-gold ok');
+
+for(const k of ['blood moon dark fantasy superb','rising embers dark fantasy','superb dark fantasy vignette cached','فانتزی تاریک'])assert(html.includes(k),'dark2 '+k);
+console.log('bigger-world-dark-v23 ok');
+
+for(const k of ['boot failsafe: veil never traps the player','boot-failsafe-syntax-v22'])assert.ok(html.includes(k),'boot-failsafe '+k);
+console.log('boot-failsafe syntax-fix ok');
+
+for(const k of ['bigger map/world scale','MAP20=4.4721','20x AREA','bigger world filled','bigger-world-dark-v23'])assert.ok(html.includes(k),'bigworld '+k);
+console.log('bigger-world 20x-area filled ok');
