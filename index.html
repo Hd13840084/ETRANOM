@@ -128,7 +128,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-ash-city-scale-camera-v10'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-settlements-pixel-rebuild-v11'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -422,7 +422,14 @@ const BUILDING_SOLIDS=doors.filter(d=>!d.forest&&!d.settlement&&!d.rootwood&&!d.
 const SOUTH_WALL=[[430,1560,215,70],[763,1560,215,70]]; // pixel south gate flanks
 const solids=[...BUILDING_SOLIDS.map(r=>r.slice(0,4)),...SOUTH_WALL,[JOB_TOWER.x-132,JOB_TOWER.y-340,264,352]]; // buildings + south wall + job tower solid; gate gap and tower step open
 // Settlement houses are solid bodies too (shared by all 3 settlements).
-const SETTLEMENT_SOLIDS=[[60,90,460,470],[920,60,440,460],[40,800,440,440],[930,820,430,410],[60,1330,400,350],[520,1420,360,300]];
+// Settlements complete rebuild (order Grainfield -> Rootwood -> Ironhollow):
+// each plate's own houses/well are solid at their real pixel positions, NPCs
+// live at their own doors, well interaction sits on the drawn well.
+const SETTLE={
+ settlement:{well:[704,1010],solids:[[70,110,430,360],[900,70,430,330],[30,800,430,330],[800,520,380,240],[1150,740,258,560],[1040,1480,368,280]]}, // Grainfield: mill house, blue house, bakery house, market stall, wheat, pond
+ rootwood:{well:[718,520],solids:[[40,40,420,360],[430,0,330,230],[900,0,460,210],[10,470,380,300],[980,650,420,300],[60,1120,420,340]]]}, // Rootwood: cabins, herb shop, purple house, river (bridges at gaps in route)
+ ironhollow:{well:[676,1120],solids:[[430,0,520,250],[110,300,330,220],[300,520,340,240],[40,760,360,260],[800,620,500,300],[140,1080,360,300],[740,1200,360,260],[1080,1280,328,480]]}}; // Ironhollow: mine, houses, forge, stream
+const SETTLEMENT_SOLIDS=SETTLE.settlement.solids;
 const fountain={x:704,y:805,rx:150,ry:92}; // pixel-town fountain centre, Grainfield scale
 const CITY_DISTRICTS=[['🏛 بخش مرکزی · فواره کریستال',704,620],['🛍 بخش تجاری · بازار و مسافرخانه',300,760],['⚒ بخش خدمات و حرفه‌ها',1120,560],['⚔ بخش اجتماعی و ماجراجویان',820,300],['🏠 بخش مسکونی و آرام',420,1320]]; // Ash City five sections complete
 function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:68+((i*3)%5),say,talk:4+i*2.7}}
@@ -438,17 +445,17 @@ const npcs=[
  npc('رن',8,1080,930,[[1080,930],[980,970],[1080,1010]],'بهترین قیمت بازار!'),
  npc('آردن',9,820,1635,[[820,1635],[704,1660],[600,1635]],'شهر امنه، قهرمان')];
 const snpcs=[
- npc('امید آسیابان',4,704,330,[[704,330],[704,560],[520,760],[704,900]],'گندم تازه آسیاب شد'),
- npc('طلا نانوا',5,820,900,[[820,900],[760,1020],[860,1120]],'نان گرم داریم!'),
- npc('پیرمرد آبادی',9,560,1150,[[560,1150],[640,1280],[560,1390]],'چاه آبادی شفابخش است')];
+ npc('امید آسیابان',4,380,540,[[380,540],[520,620],[704,760],[560,900]],'گندم تازه آسیاب شد'),
+ npc('طلا نانوا',5,940,800,[[940,800],[840,900],[940,980]],'نان گرم داریم!'),
+ npc('پیرمرد آبادی',9,560,1080,[[560,1080],[704,1180],[560,1280]],'چاه آبادی شفابخش است')];
 const rnpcs=[
- npc('سورین شکارچی',2,704,380,[[704,380],[704,620],[540,820],[704,980]],'رد گرگ‌ها تا روت‌وود آمده'),
- npc('داران چوب‌بر',7,960,790,[[960,790],[800,960],[860,1120]],'چوب بلوط سیاه بهترینه'),
- npc('نیما نجار',8,560,1220,[[560,1220],[640,1330],[500,1450]],'درِ خانه‌ات را درست می‌کنم')];
+ npc('سورین شکارچی',2,1040,300,[[1040,300],[860,430],[718,620],[560,820]],'رد گرگ‌ها تا روت‌وود آمده'),
+ npc('داران چوب‌بر',7,380,1500,[[380,1500],[560,1400],[640,1240]],'چوب بلوط سیاه بهترینه'),
+ npc('نیما نجار',8,600,300,[[600,300],[704,460],[600,640]],'درِ خانه‌ات را درست می‌کنم')];
 const inpcs=[
- npc('کاوه معدنچی',2,704,380,[[704,380],[704,620],[540,820],[704,980]],'سنگ آهن تازه از معدن آمد'),
- npc('روها آهنگر',7,960,790,[[960,790],[800,960],[860,1120]],'آهن آیرون‌هالو بهترینه'),
- npc('بوران نگهبان معدن',8,560,1220,[[560,1220],[640,1330],[500,1450]],'معدن امن است، قهرمان')];
+ npc('کاوه معدنچی',2,640,380,[[640,380],[704,620],[560,900],[676,1200]],'سنگ آهن تازه از معدن آمد'),
+ npc('روها آهنگر',7,940,960,[[940,960],[820,1060],[940,1160]],'آهن آیرون‌هالو بهترینه'),
+ npc('بوران نگهبان معدن',8,560,1220,[[560,1220],[676,1300],[560,1420]],'معدن امن است، قهرمان')];
 const compE={n:'همراه',x:960,y:980,route:[[960,980]],ri:0,wait:0,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:44,c:'#ffd76a'};
 const wolf={n:'گرگ خاکستر',i:2,x:1280,y:720,route:[[1280,720],[1050,820],[900,650],[1150,560]],ri:0,wait:0,dir:-1,face:-1,phase:0,moving:false,run:true,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:64,respawn:0};
 const lamps=[]; // pixel plate already has lamps; no vector overlay
@@ -513,7 +520,7 @@ scatter('rootwood','barrel',10,1408,1760,1,18,.7,1);scatter('rootwood','crate',1
 PROPS.city=PROPS.city.filter(q=>!BUILDING_SOLIDS.some(r=>q.x>r[0]-24&&q.x<r[0]+r[2]+24&&q.y>r[1]-30&&q.y<r[1]+r[3]+40));
 // NPC routes clear of bushes/trees/towers: no tall prop within 95 of any waypoint path
 PROPS.city=PROPS.city.filter(q=>!q.tall||!npcs.some(e=>e.route.some(pt=>Math.hypot(q.x-pt[0],q.y-pt[1])<130)));
-for(const scn of['settlement','rootwood','ironhollow'])PROPS[scn]=PROPS[scn].filter(q=>!SETTLEMENT_SOLIDS.some(r=>q.x>r[0]-16&&q.x<r[0]+r[2]+16&&q.y>r[1]-24&&q.y<r[1]+r[3]+30));
+for(const scn of['settlement','rootwood','ironhollow'])PROPS[scn]=PROPS[scn].filter(q=>!SETTLE[scn].solids.some(r=>q.x>r[0]-16&&q.x<r[0]+r[2]+16&&q.y>r[1]-24&&q.y<r[1]+r[3]+30));
 // Outer 9x districts: parks, avenues, lamps, trees, rocks in the ring around each core plate, roads kept clear
 for(const scn of['city','forest','settlement','rootwood','ironhollow','region']){const w=WORLD[scn],rnd=mulberry(scn.length*31337+7);
  const kinds=scn==='forest'||scn==='region'?['burntTree','rock','crystal','bush','grass','pebble']:scn==='rootwood'?['tree','bush','flower','grass','rock','lamp']:['tree','bush','flower','grass','lamp','pebble','crate','barrel'];
@@ -546,8 +553,8 @@ function blocked(nx,ny){
  }
  if(scene==='inside'&&(nx>590&&nx<1202&&ny>650&&ny<800||ny<430||nx<180||nx>1612))return true; // counter is solid + interior walls
  if(scene==='settlement'||scene==='rootwood'||scene==='ironhollow'){
-  const wx=(nx-704)/165,wy=(ny-950)/115;if(wx*wx+wy*wy<1)return true; // village well
-  for(const r of SETTLEMENT_SOLIDS)if(nx>r[0]&&nx<r[0]+r[2]&&ny>r[1]&&ny<r[1]+r[3])return true; // settlement houses solid
+  const wl=SETTLE[scene].well,wx=(nx-wl[0])/120,wy=(ny-(wl[1]-40))/80;if(wx*wx+wy*wy<1)return true; // drawn well solid
+  for(const r of SETTLE[scene].solids)if(nx>r[0]&&nx<r[0]+r[2]&&ny>r[1]&&ny<r[1]+r[3])return true; // settlement houses solid
   if(nx>1010&&ny>1460)return true; // pond
  }
  if(scene==='forest'&&nx>0&&nx<1408&&ny>1170&&ny<1320&&!(nx>620&&nx<790))return true; // river with bridge gap
@@ -1623,7 +1630,7 @@ function draw(){
   const rect=[r[0],r[1],r[2],r[3]];
   if(bodyBehind(rect[0],rect[2],r[1]+r[3]))ents.push({y:r[1]+r[3],occ:[IMG.city,rect,r[1]+r[3]]})}
  if(scene==='settlement'||scene==='rootwood'||scene==='ironhollow')
-  for(const r of SETTLEMENT_SOLIDS)if(r[0]<frameBounds.x1&&r[0]+r[2]>frameBounds.x0&&r[1]<frameBounds.y1&&r[1]+r[3]>frameBounds.y0&&bodyBehind(r[0],r[2],r[1]+r[3]-12))ents.push({y:r[1]+r[3]-12,occ:[IMG[scene],r,r[1]+r[3]-12]});
+  for(const r of (SETTLE[scene]?SETTLE[scene].solids:[]))if(r[0]<frameBounds.x1&&r[0]+r[2]>frameBounds.x0&&r[1]<frameBounds.y1&&r[1]+r[3]>frameBounds.y0&&bodyBehind(r[0],r[2],r[1]+r[3]-12))ents.push({y:r[1]+r[3]-12,occ:[IMG[scene],r,r[1]+r[3]-12]});
  // pixel plate buildings/fountain are the core; only plate-slice occluders depth-sort bodies behind them
  bodies.forEach(b=>{if(b.e===hero||inView(b.e,frameBounds))ents.push({y:b.e.y,b})});
  if(scene==='inside')ents.push({y:790,counter:1}); // counter in front of keeper
@@ -1718,19 +1725,19 @@ function draw(){
  if(scene==='settlement'){
   near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backCity:1}:null;
   if(!near)for(const n of snpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][0],sn:n};
-  if(!near&&Math.hypot(hero.x-704,hero.y-1085)<140)near={t:'💧 نوشیدن از چاه آبادی',well:1};
+  if(!near&&Math.hypot(hero.x-SETTLE.settlement.well[0],hero.y-SETTLE.settlement.well[1])<150)near={t:'💧 نوشیدن از چاه گرین‌فیلد',well:1};
   if(!near)near={t:'✋ تعامل'};
  }
  if(scene==='rootwood'){
   near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backWest:1}:null;
   if(!near)for(const n of rnpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][0],sn:n};
-  if(!near&&Math.hypot(hero.x-704,hero.y-1085)<140)near={t:'💧 نوشیدن از چشمه روت‌وود',well:1};
+  if(!near&&Math.hypot(hero.x-SETTLE.rootwood.well[0],hero.y-SETTLE.rootwood.well[1])<150)near={t:'💧 نوشیدن از چشمه روت‌وود',well:1};
   if(!near)near={t:'✋ تعامل'};
  }
  if(scene==='ironhollow'){
   near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backEast:1}:null;
   if(!near)for(const n of inpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][0],sn:n};
-  if(!near&&Math.hypot(hero.x-704,hero.y-1085)<140)near={t:'💧 نوشیدن از چاه معدن',well:1};
+  if(!near&&Math.hypot(hero.x-SETTLE.ironhollow.well[0],hero.y-SETTLE.ironhollow.well[1])<150)near={t:'💧 نوشیدن از چاه آیرون‌هالو',well:1};
   if(!near)near={t:'✋ تعامل'};
  }
  if(scene==='forest')near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🌲 رفتن به منطقه ۲ · بیشه خار (سطح ۱۱)',nextRegion:2}:(hero.y>w.ph-190&&Math.abs(hero.x-704)<300)?{t:'🏙 برگشت به شهر',back:1}
