@@ -25,6 +25,8 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 
 - Anime album: 8 photo spots city/settlements/forest/region/inside, one-time rewards; vignette gradient cached (FPS)
 
+- Anime daily fortune: 6 fortunes, one draw/day, real buffs/rewards
+
 ## Remaining (exact)
 1. Live-verify latest commits in browser (city/settlements/forest/interiors, FPS, interact button)
 2. Real multi-account online test: presence/movement/party/guild/market/PvP/chat/trade (classic.html)

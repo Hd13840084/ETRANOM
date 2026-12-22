@@ -377,3 +377,6 @@ assert(html.includes('anime sakura trees'),'sakura');console.log('simple-engine 
 
 for(const k of ['SPOTS','albumPanel','function snap(','آلبوم انیمه‌ای','vignette gradient cached'])assert(html.includes(k),'album '+k);
 console.log('simple-engine anime-album-fps ok');
+
+for(const k of ['FORTUNES','fortunePanel','drawFortune','فال انیمه‌ای'])assert(html.includes(k),'fortune '+k);
+console.log('simple-engine anime-fortune ok');
