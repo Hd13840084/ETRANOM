@@ -134,33 +134,33 @@ const cv=document.getElementById('cv'),x=cv.getContext('2d');
 let W,H,DPR,qDpr=innerWidth>900?.55:.65,detail=.45;function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);x.imageSmoothingEnabled=false}addEventListener('resize',rs);rs();
 const IMG={};function im(k,src){const i=new Image();i.src=src;IMG[k]=i;return i}
 im('city','assets/redesign/anime/anime-town.webp'); // ETRANOM anime style
-im('inside','assets/redesign/designed/pixel-interior.webp');
-im('in_blacksmith','assets/redesign/designed/interior-blacksmith.webp');
-im('in_inn','assets/redesign/designed/interior-inn.webp');
-im('in_alchemy','assets/redesign/designed/interior-alchemy.webp');
-im('in_guild','assets/redesign/designed/interior-guild.webp');
-im('in_clinic','assets/redesign/designed/interior-clinic.webp');
-im('in_enchanter','assets/redesign/designed/interior-enchanter.webp');
-im('in_temple','assets/redesign/designed/interior-temple.webp');
-im('in_guard','assets/redesign/designed/interior-guard.webp');
-im('in_market','assets/redesign/designed/interior-market.webp');
-im('in_stable','assets/redesign/designed/interior-stable.webp');
-im('in_arena','assets/redesign/designed/interior-arena.webp');
-im('ironhollow','assets/redesign/designed/pixel-ironhollow.webp');
-im('region2','assets/redesign/designed/region-thorn.webp');
-im('region3','assets/redesign/designed/region-ashhills.webp');
-im('region4','assets/redesign/designed/region-frost.webp');
-im('region5','assets/redesign/designed/region-desert.webp');
-im('region6','assets/redesign/designed/region-swamp.webp');
-im('region7','assets/redesign/designed/region-sky.webp');
-im('region8','assets/redesign/designed/region-obsidian.webp');
-im('region9','assets/redesign/designed/region-storm.webp');
-im('region10','assets/redesign/designed/region-void.webp');
+im('inside','assets/redesign/anime/anime-interior-shop.webp');
+im('in_blacksmith','assets/redesign/anime/anime-interior-blacksmith.webp');
+im('in_inn','assets/redesign/anime/anime-interior-inn.webp');
+im('in_alchemy','assets/redesign/anime/anime-interior-alchemy.webp');
+im('in_guild','assets/redesign/anime/anime-interior-guild.webp');
+im('in_clinic','assets/redesign/anime/anime-interior-clinic.webp');
+im('in_enchanter','assets/redesign/anime/anime-interior-enchanter.webp');
+im('in_temple','assets/redesign/anime/anime-interior-temple.webp');
+im('in_guard','assets/redesign/anime/anime-interior-guard.webp');
+im('in_market','assets/redesign/anime/anime-interior-market.webp');
+im('in_stable','assets/redesign/anime/anime-interior-stable.webp');
+im('in_arena','assets/redesign/anime/anime-interior-arena.webp');
+im('ironhollow','assets/redesign/anime/anime-ironhollow.webp');
+im('region2','assets/redesign/anime/anime-region2.webp');
+im('region3','assets/redesign/anime/anime-region3.webp');
+im('region4','assets/redesign/anime/anime-region4.webp');
+im('region5','assets/redesign/anime/anime-region5.webp');
+im('region6','assets/redesign/anime/anime-region6.webp');
+im('region7','assets/redesign/anime/anime-region7.webp');
+im('region8','assets/redesign/anime/anime-region8.webp');
+im('region9','assets/redesign/anime/anime-region9.webp');
+im('region10','assets/redesign/anime/anime-region10.webp');
 const REGIONS={2:{n:'بیشه خار',img:'region2',foe:'خارپشت وحشی',loot:'خار کهربایی'},3:{n:'تپه‌های خاکستر',img:'region3',foe:'گولم مذاب',loot:'سنگ مذاب'},4:{n:'دره کریستال یخ',img:'region4',foe:'گرگ یخی',loot:'کریستال یخ'},5:{n:'خرابه‌های شن',img:'region5',foe:'عقرب شن',loot:'کهربای شن'},6:{n:'مرداب سم',img:'region6',foe:'مار مرداب',loot:'زهر مرداب'},7:{n:'جزیره‌های آسمان',img:'region7',foe:'عقاب طوفان',loot:'پر آسمان'},8:{n:'جهان زیرین ابسیدین',img:'region8',foe:'شیطان ابسیدین',loot:'ابسیدین سیاه'},9:{n:'دشت طوفان',img:'region9',foe:'گرگ طوفان',loot:'سنگ طوفان'},10:{n:'تخت خلأ',img:'region10',foe:'نگهبان خلأ',loot:'کریستال خلأ'}};
 let curRegion=1;
-im('forest','assets/redesign/designed/pixel-forest.webp');
-im('settlement','assets/redesign/designed/pixel-settlement.webp');
-im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
+im('forest','assets/redesign/anime/anime-forest.webp');
+im('settlement','assets/redesign/anime/anime-grainfield.webp');
+im('rootwood','assets/redesign/anime/anime-rootwood.webp');
 im('hero','assets/redesign/anime/hero-warrior.webp');
 im('houses','assets/redesign/designed/pixel-houses.webp');
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
@@ -204,20 +204,20 @@ const ZONES={1:['جنگل سوخته','بیشه خار','تپه‌های خاک�
 function curArea(){const w=WORLD[scene];const idx=Math.max(0,Math.min(5,5-Math.floor(hero.y/(w.h/6))));return idx}
 function areaName(){const r=scene==='forest'?1:curRegion;return ZONES[r][curArea()]}
 function areaLv(){const r=scene==='forest'?1:curRegion;return (r-1)*10+[1,3,5,7,9,10][curArea()]}
-const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'},settlement:{w:1408,h:1760,img:'settlement'},rootwood:{w:1408,h:1760,img:'rootwood'},ironhollow:{w:1408,h:1760,img:'ironhollow'},region:{w:1408,h:1760,img:'region2'}};
+const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1408,h:1760,img:'forest'},settlement:{w:1408,h:1760,img:'settlement'},rootwood:{w:1408,h:1760,img:'rootwood'},ironhollow:{w:1408,h:1760,img:'ironhollow'},region:{w:1408,h:1760,img:'region2'}};
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
 const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:72} // same scale as hero (Bram never towers over Eron);
 const hero={x:1024,y:960,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72}; // chibi scale like reference video: hero slightly shorter than its 88px door
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0},keyVec={x:0,y:0},keyRun=false;
 const doors=[
- {n:'معبد آتش سنا',x:470,y:470},{n:'دروازه شمالی · جنگل سوخته',x:1024,y:255,forest:1},
- {n:'کیمیاگری لیورا',x:1455,y:470},{n:'مسافرخانه الا',x:1720,y:760},
- {n:'انجمن تورن',x:1024,y:430},{n:'آهنگری برام',x:640,y:1010},
- {n:'درمانگاه نارا',x:1530,y:905},{n:'بازار رن',x:330,y:760},
- {n:'تالار نبرد',x:650,y:1415},{n:'افسونگر آمون',x:780,y:405},
- {n:'اصطبل میرا',x:240,y:1140},{n:'نگهبانی آردن',x:1240,y:405},
- {n:'دروازه جنوبی · آبادی گرین‌فیلد',x:1024,y:1395,settlement:1},
- {n:'دروازه غربی · آبادی روت‌وود',x:320,y:760,rootwood:1},{n:'دروازه شرقی · آبادی آیرون‌هالو',x:1728,y:760,ironhollow:1}];
+ {n:'معبد آتش سنا',x:1024,y:255},{n:'دروازه شمالی · جنگل سوخته',x:1024,y:150,forest:1},
+ {n:'کیمیاگری لیورا',x:1669,y:415},{n:'مسافرخانه الا',x:1628,y:945},
+ {n:'انجمن تورن',x:276,y:438},{n:'آهنگری برام',x:276,y:822},
+ {n:'درمانگاه نارا',x:1884,y:845},{n:'بازار رن',x:799,y:1044},
+ {n:'تالار نبرد',x:1188,y:1152},{n:'افسونگر آمون',x:1802,y:584},
+ {n:'اصطبل میرا',x:369,y:1298},{n:'نگهبانی آردن',x:1270,y:1275},
+ {n:'دروازه جنوبی · آبادی گرین‌فیلد',x:1423,y:1344,settlement:1},
+ {n:'دروازه غربی · آبادی روت‌وود',x:150,y:768,rootwood:1},{n:'دروازه شرقی · آبادی آیرون‌هالو',x:1898,y:768,ironhollow:1}];
 // Ash City complete: 11 buildings, each with its keeper, story and real services.
 const BUILDINGS={
  'آهنگری برام':{npc:2,who:'برام آهنگر',desc:'کوره داغ است و بوی فولاد می‌آید.',svc:[['ارتقای سلاح (+۴ حمله)',80],['زره خاکستر (+۲ دفاع)',70],['ساخت شمشیر مذاب (۲ سنگ مذاب)',0],['ساخت زره پوست (۳ پوست خاکستر)',0],['ساخت تیغه کهربا (۳ خار کهربایی)',0],['ساخت زره کریستال یخ (۳ کریستال یخ)',0],['ساخت تیغه ابسیدین (۲ ابسیدین سیاه)',0],['ساخت زره خلأ (۲ کریستال خلأ)',0],['تعمیر تجهیزات',20]]},
@@ -294,19 +294,19 @@ const solids=[...BUILDING_SOLIDS.map(r=>r.slice(0,4)),
  [0,0,2048,120],[0,1420,2048,116],[0,0,90,1536],[1958,0,90,1536]]; // buildings + city boundary walls
 // Settlement houses are solid bodies too (shared by all 3 settlements).
 const SETTLEMENT_SOLIDS=[[60,90,460,470],[920,60,440,460],[40,800,440,440],[930,820,430,410],[60,1330,400,350],[520,1420,360,300]];
-const fountain={x:1024,y:715,rx:265,ry:185};
+const fountain={x:1024,y:653,rx:265,ry:185}; // anime town fountain centre
 function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:68+((i*3)%5),say,talk:4+i*2.7}}
 const npcs=[
- npc('تورن',0,1024,600,[[1024,600],[900,640],[1150,640]],'مأموریت تازه داریم!'),
- npc('لیورا',1,1455,640,[[1455,640],[1330,700],[1455,740]],'معجون تازه رسید'),
- npc('برام',2,640,1130,[[640,1130],[780,1140],[700,1210]],'شمشیرت رو تیز کنم؟'),
- npc('سنا',3,470,640,[[470,640],[600,700],[520,760]],'آتش معبد روشنه'),
- npc('میرا',4,360,1240,[[360,1240],[500,1250],[430,1320]],'اسب‌ها آماده‌ان'),
- npc('الا',5,1600,960,[[1600,960],[1500,1010],[1620,1050]],'اتاق خالی داریم'),
- npc('نارا',6,1530,1025,[[1530,1025],[1400,1080],[1530,1140]],'زخمی؟ بیا درمانگاه'),
- npc('آمون',7,780,590,[[780,590],[880,640],[760,700]],'کریستال‌ها می‌درخشن'),
- npc('رن',8,470,980,[[470,980],[590,1000],[500,1060]],'بهترین قیمت بازار!'),
- npc('آردن',9,1240,590,[[1240,590],[1130,640],[1300,690]],'شهر امنه، قهرمان')];
+ npc('تورن',0,420,560,[[420,560],[560,620],[420,700]],'مأموریت تازه داریم!'),
+ npc('لیورا',1,1669,560,[[1669,560],[1540,620],[1669,700]],'معجون تازه رسید'),
+ npc('برام',2,430,960,[[430,960],[580,980],[480,1060]],'شمشیرت رو تیز کنم؟'),
+ npc('سنا',3,1024,430,[[1024,430],[900,480],[1150,480]],'آتش معبد روشنه'),
+ npc('میرا',4,540,1400,[[540,1400],[700,1400],[600,1460]],'اسب‌ها آماده‌ان'),
+ npc('الا',5,1628,1080,[[1628,1080],[1500,1120],[1628,1200]],'اتاق خالی داریم'),
+ npc('نارا',6,1884,980,[[1884,980],[1760,1040],[1884,1120]],'زخمی؟ بیا درمانگاه'),
+ npc('آمون',7,1802,720,[[1802,720],[1680,760],[1802,820]],'کریستال‌ها می‌درخشن'),
+ npc('رن',8,799,1180,[[799,1180],[930,1200],[830,1280]],'بهترین قیمت بازار!'),
+ npc('آردن',9,1120,1400,[[1120,1400],[1024,1450],[1220,1450]],'شهر امنه، قهرمان')];
 const snpcs=[
  npc('امید آسیابان',4,704,330,[[704,330],[704,560],[520,760],[704,900]],'گندم تازه آسیاب شد'),
  npc('طلا نانوا',5,820,900,[[820,900],[760,1020],[860,1120]],'نان گرم داریم!'),
@@ -349,7 +349,7 @@ function scatter(scene,kind,count,Wd,Ht,tall=0,solid=0,smin=.75,smax=1.3){
    if(Math.hypot(px-1024,py-960)<120)continue;
   }
   if(scene==='rootwood'&&(Math.abs(px-704)<115||Math.hypot(px-704,py-950)<190))continue; // main road + spring clear
-  if(scene==='forest'&&(py>835&&py<1060||Math.hypot(px-960,py-1120)<150))continue; // river + spawn
+  if(scene==='forest'&&(py>1120&&py<1370||Math.hypot(px-704,py-1560)<150))continue; // river + spawn
   addProp(scene,kind,px,py,smin+rnd()*(smax-smin),tall,solid);placed++;
  }
 }
@@ -361,11 +361,11 @@ scatter('city','rock',22,2048,1536,1,20,.55,.85);scatter('city','crystal',12,204
 scatter('city','barrel',18,2048,1536,1,18,.7,1);scatter('city','crate',16,2048,1536,1,20,.7,1);
 lamps.forEach(L=>addProp('city','lamp',L[0],L[1],1,1,12));
 // forest: burnt trees, stumps, ruins, rocks and embers as separate entities
-scatter('forest','pebble',260,1920,1280,0,0,.3,.5);scatter('forest','grass',190,1920,1280,0,0,.55,.9);
-scatter('forest','ash',70,1920,1280);scatter('forest','burntTree',42,1920,1280,1,22,.65,1.05);
-scatter('forest','stump',20,1920,1280,1,18,.65,1);scatter('forest','rock',30,1920,1280,1,22,.55,.9);
-scatter('forest','crystal',14,1920,1280,1,15,.5,.8);scatter('forest','column',12,1920,1280,1,20,.65,.95);
-scatter('forest','bush',22,1920,1280,1,18,.65,1);
+scatter('forest','pebble',260,1408,1760,0,0,.3,.5);scatter('forest','grass',190,1408,1760,0,0,.55,.9);
+scatter('forest','ash',70,1408,1760);scatter('forest','burntTree',42,1408,1760,1,22,.65,1.05);
+scatter('forest','stump',20,1408,1760,1,18,.65,1);scatter('forest','rock',30,1408,1760,1,22,.55,.9);
+scatter('forest','crystal',14,1408,1760,1,15,.5,.8);scatter('forest','column',12,1408,1760,1,20,.65,.95);
+scatter('forest','bush',22,1408,1760,1,18,.65,1);
 // inside: furniture and dressing placed piece by piece along the walls
 for(let i=0;i<6;i++){addProp('inside','shelf',300+i*238,470,1,1,34);addProp('inside','candle',250+i*260,560+(i%2)*330,1,1,0)}
 [[330,760],[1462,760],[360,1030],[1432,1030]].forEach(q=>addProp('inside','table',q[0],q[1],1,1,42));
@@ -405,7 +405,7 @@ function blocked(nx,ny){
   for(const r of SETTLEMENT_SOLIDS)if(nx>r[0]&&nx<r[0]+r[2]&&ny>r[1]&&ny<r[1]+r[3])return true; // settlement houses solid
   if(nx>1010&&ny>1460)return true; // pond
  }
- if(scene==='forest'&&(ny>880&&ny<1010&&!(nx>880&&nx<1040)||nx<110||nx>1810||ny<130))return true; // river with bridge gap + forest boundary
+ if(scene==='forest'&&(ny>1170&&ny<1320&&!(nx>620&&nx<790)||nx<70||nx>1338||ny<130))return true; // river with bridge gap + forest boundary
  for(const q of solidProps[scene]){const dx=nx-q.x,dy=(ny-q.y)*1.7;
   if(dx*dx+dy*dy<q.solid*q.solid)return true} // trees/rocks/furniture are solid at their base
  const w=WORLD[scene];return nx<50||ny<70||nx>w.w-50||ny>w.h-40;
@@ -1220,7 +1220,7 @@ function action(){ambience();if(!near||transLock)return;
  if(near.d){if(near.d.ironhollow)throughDoor('آبادی آیرون‌هالو','شرق شهر خاکستر · معدنچیان و آهنگران',()=>go('ironhollow',704,300));
   else if(near.d.rootwood)throughDoor('آبادی روت‌وود','غرب شهر خاکستر · شکارچیان و چوب‌برها',()=>go('rootwood',704,300));
   else if(near.d.settlement)throughDoor('آبادی گرین‌فیلد','جنوب شهر خاکستر · مزرعه و آسیاب',()=>go('settlement',704,300));
-  else if(near.d.forest)throughDoor('جنگل سوخته','منطقه ۱ · سطح ۱ تا ۱۰',()=>{go('forest',960,1080);qEvent('forest')});
+  else if(near.d.forest)throughDoor('جنگل سوخته','منطقه ۱ · سطح ۱ تا ۱۰',()=>{go('forest',704,1560);qEvent('forest')});
   else enterBuilding(near.d)}
  else if(near.exit)exitBuilding();
  else if(near.back)throughDoor('شهر خاکستر','دروازه شمالی',()=>go('city',1024,430));
@@ -1233,9 +1233,9 @@ function action(){ambience();if(!near||transLock)return;
  else if(near.counter){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);keeper?npcPanel(keeper):services()}
  else if(near.n){qEvent('talk',near.n.n);npcPanel(near.n.n)}
  else if(near.nextRegion){const r=near.nextRegion,need=(r-1)*10+1;if(S.lv<need)toast('🔒 منطقه '+r+' از سطح '+need+' باز می‌شود؛ سطح تو '+S.lv+' است');else throughDoor('منطقه '+r+' · '+REGIONS[r].n,'سطح '+need+' تا '+(r*10),()=>{curRegion=r;wolf.n=REGIONS[r].foe;wolf.respawn=0;go('region',704,1500)})}
- else if(near.prevRegion){if(curRegion<=2)throughDoor('جنگل سوخته','منطقه ۱',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',960,300)});else throughDoor('منطقه '+(curRegion-1),'برگشت',()=>{curRegion--;wolf.n=REGIONS[curRegion].foe;go('region',704,300)})}
+ else if(near.prevRegion){if(curRegion<=2)throughDoor('جنگل سوخته','منطقه ۱',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',704,300)});else throughDoor('منطقه '+(curRegion-1),'برگشت',()=>{curRegion--;wolf.n=REGIONS[curRegion].foe;go('region',704,300)})}
  else if(near.battle)battle();
- else if(scene==='region'||scene==='forest'){const rg=scene==='region'?curRegion:1,shKey=rg+'-a'+curArea(),shX=320+curArea()*190,shY=(scene==='forest'?1280:1760)-(curArea()+.5)*((scene==='forest'?1280:1760)/6);
+ else if(scene==='region'||scene==='forest'){const rg=scene==='region'?curRegion:1,shKey=rg+'-a'+curArea(),shX=320+curArea()*190,shY=1760-(curArea()+.5)*(1760/6);
   if(!S.shrines[shKey]&&Math.hypot(hero.x-shX,hero.y-shY)<190){S.shrines[shKey]=1;S.relics++;const up=curArea()===5?'def':'atk';S[up]+=2+rg;sfx('quest');save();toast('🗿 زیارتگاه پنهان '+areaName()+' را یافتی! یادگار کهن +'+(2+rg)+' '+(up==='atk'?'حمله':'دفاع')+' (یادگارها: '+S.relics+'/۶۰)')}
   else{const key=scene+rg+'-a'+curArea()+'-'+new Date().toDateString();
   if(S.chests[key])toast('✋ صندوق پنهان این محدوده امروز باز شده؛ فردا دوباره بیا');

@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 180000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /anime-town\.webp/);
-assert.match(html, /pixel-interior\.webp/);
+assert.match(html, /anime-interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
 assert.match(html, /classic\.html/);
 // living city: wandering NPCs, camera, depth sort, collision, ambient life
@@ -171,7 +171,7 @@ assert.match(html,/detail budget sheds ground dressing first/,'ground detail she
 assert.match(html,/x\.font='800 16px Tahoma'/,'readable near-only building/fountain labels');
 assert.match(html,/x\.font='800 15px Tahoma'/,'readable NPC name labels at wider camera');
 console.log('simple-engine live-check-repair ok');
-assert.match(html,/region-storm\.webp/,'region9 own plate');
+assert.match(html,/anime-region9\.webp/,'region9 own plate');
 assert.match(html,/ZONES=\{1:/,'six areas per region');
 assert.match(html,/امید آسیابان.*title|title:'گندم آسیاب'/,'settlement quests');
 assert.match(html,/eventPanel/,'daily events');
