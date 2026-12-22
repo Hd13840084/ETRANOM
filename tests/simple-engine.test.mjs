@@ -449,3 +449,6 @@ console.log('simple-engine anime-honor-shop ok');
 
 for(const k of ['BOUNTY','bountyPanel','claimBounty','تابلوی سفارش','S.bounty'])assert(html.includes(k),'bounty '+k);
 console.log('simple-engine anime-bounty-board ok');
+
+for(const k of ['TITLES','titlePanel','equipTitle','titleAtk()','لقب‌های قهرمان'])assert(html.includes(k),'titles '+k);
+console.log('simple-engine anime-titles ok');
