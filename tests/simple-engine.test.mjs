@@ -4,7 +4,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v138: designs v134-v137 shown first and approved; extracted bright city,
 // new-quality animated doors, original adult anime player/NPCs, extracted interiors.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 90000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-22-extracted-city-anime-v138'"), 'build v138');
+assert.ok(html.includes("const BUILD='2026-12-22-extracted-city-anime-v138.1'"), 'build v138.1');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -29,4 +29,6 @@ for(const k of ['function drawDoorLeaves','function updateDoor','doorHold','ever
 for(const k of ['old-video camera','W<H?800:1180','old-video HUD minimap','FPS60 adaptive','imageSmoothingQuality=\'high\'','دروازه شمالی — خروج از شهر','دروازه جنوبی — گرین‌فیلد','دروازه غربی — روت‌وود','دروازه شرقی — آیرون‌هالو'])
   assert.ok(html.includes(k),'v138 quality/gates '+k);
 assert.ok(!html.includes('<b>☰</b>'),'menu icon not tofu glyph');
-console.log('simple-engine ok: Ash City extracted city + animated doors + anime player/NPCs + 11 interiors v138');
+for(const k of ['function loadPlate','plateReady','rel="preload" as="image"','no floating doors/NPCs/hero until the city plate is really ready','retry on error or 12s stall'])
+  assert.ok(html.includes(k),'v138.1 loading '+k);
+console.log('simple-engine ok: Ash City extracted city + animated doors + anime player/NPCs + 11 interiors v138.1');
