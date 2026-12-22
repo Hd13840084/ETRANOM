@@ -128,8 +128,8 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-ash-city-complete-v9'; // cache-bust version: bump every recovery deploy
-let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.55; // sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
+const BUILD='2026-12-22-ash-city-scale-camera-v10'; // cache-bust version: bump every recovery deploy
+let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
 addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,80));rs();
@@ -536,7 +536,7 @@ const hash2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.f
 
 let parts=[],embers=Array.from({length:28},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
-function viewW(){return (W<H?640:980)/(S.set?.zoom||1)} // RPG camera: hero, doors and several buildings readable at once
+function viewW(){return (W<H?860:1280)/(S.set?.zoom||1)} // unified city camera: buildings no longer huge/overlapping, hero+doors+several buildings readable, sizes untouched
 function scale(){return W/viewW()}
 function blocked(nx,ny){
  if(scene==='city'){
@@ -669,7 +669,7 @@ const signCache=new Map();function sign(t,cx,cy,alpha){t=faCanvas(t); // sign pr
   sp={c,w};signCache.set(t,sp)}
  const b=frameBounds||viewBounds();
  if(cy<b.y0-70||cy>b.y1+70)return; // off-screen sign culled, no blit (FPS17-21)
- cx=Math.max(b.x0+120+sp.w/2,Math.min(b.x1-120-sp.w/2,cx)); // label never clipped at screen edge
+ cx=Math.max(b.x0+sp.w/2+10,Math.min(b.x1-sp.w/2-10,cx)); // label clamped inside view, never clipped at screen edge
  x.save();x.globalAlpha=alpha;x.drawImage(sp.c,cx-sp.w/2,cy-20,sp.w,40);x.restore()}
 function ring(cx,cy,r,col){x.strokeStyle=col;x.lineWidth=5;x.beginPath();x.ellipse(cx,cy,r,r*.42,0,0,7);x.stroke()}
 
@@ -679,7 +679,7 @@ const groundPat={},roadPat={};
 function animeGroundPattern(key){
  let pat=groundPat[key];if(pat)return pat;
  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
- const P={city:{base:'#4c6b4a',grass:['#5d8452','#48663f','#6d9660','#3f5c3a'],stone:['#8d84a8','#7a7196','#9c93b5','#6d6488'],flower:['#ffb7d5','#fff3b0','#c9b8ff']},
+ const P={city:{base:'#4c6b4a',grass:['#5d8452','#48663f','#6d9660','#3f5c3a'],stone:['#9a958c','#86817a','#aaa49a','#76726c'],flower:['#ffb7d5','#fff3b0','#c9b8ff']},
   farm:{base:'#5d7a38',grass:['#719347','#506a2e','#82a455','#47602a'],stone:['#a8895c','#93744c','#b89a6c','#82663f'],flower:['#ffd76a','#ffb7d5','#ffffff']},
   wood:{base:'#33543a',grass:['#406b47','#2b4a31','#4d7d54','#24402a'],stone:['#7d7a72','#6b6860','#8f8c82','#5d5a52'],flower:['#ffb7d5','#b8ffd0','#fff3b0']},
   mine:{base:'#5c4a3e',grass:['#6b5a48','#4e3e32','#7a6852','#42342a'],stone:['#9a8a7a','#85735f','#aa9a88','#746252'],flower:['#ffb36a','#ffd76a','#e8ccff']},
@@ -707,8 +707,8 @@ function animeGroundPattern(key){
 function animeRoadPattern(key){
  let pat=roadPat[key];if(pat)return pat;
  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
- const stones=key==='farm'?['#b89a6c','#a8895c','#c8aa7c','#987a4e']:key==='city'?['#a79cc0','#948bb0','#b8afd0','#857ca2']:['#9a8a80','#87766c','#aa9a8e','#78665c'];
- g.fillStyle='#4a4058';g.fillRect(0,0,256,256); // grout between cobbles
+ const stones=key==='farm'?['#b89a6c','#a8895c','#c8aa7c','#987a4e']:key==='city'?['#b0a89c','#9c9488','#c0b8ac','#8c8478']:['#9a8a80','#87766c','#aa9a8e','#78665c'];
+ g.fillStyle='#4c463e';g.fillRect(0,0,256,256); // grout between cobbles, no purple fringe
  for(let ry=0;ry<12;ry++)for(let rx=-1;rx<12;rx++){const cx=rx*44+22+(ry%2)*22,cy=ry*44+22,v=hash2(rx*3+key.length,ry*7);
   g.fillStyle='rgba(18,12,30,.5)';g.beginPath();g.ellipse(cx,cy+4,21,15,0,0,7);g.fill(); // grout shadow per stone
   g.fillStyle=stones[(rx+ry*2+8)%4];g.beginPath();g.ellipse(cx,cy,20+v*3,14+v*2,(v-.5)*.45,0,7);g.fill();
@@ -1426,7 +1426,7 @@ function stepSim(dt){
  hero.dustAcc+=dt*hero.speed*(hero.run?.075:.04);
  while(hero.dustAcc>1){hero.dustAcc--;parts.push({x:hero.x+(Math.random()-.5)*24,y:hero.y+2,vx:-hero.vx*.14+(Math.random()-.5)*22,vy:-14-Math.random()*20,l:.7,r:5+Math.random()*7})}
  // living NPCs, pets and wolf share the same smooth locomotion
- if(scene==='city'){npcs.forEach((e,i)=>{if(Math.hypot(e.x-hero.x,e.y-hero.y)<1050)updateNpc(e,dt,((tNow+i*7)%23<4)?96:52+(i%4)*9)});pets.forEach(e=>{if(Math.hypot(e.x-hero.x,e.y-hero.y)<1050)updateNpc(e,dt,88)})} // sim culling far bodies
+ if(scene==='city'){npcs.forEach((e,i)=>{if(Math.hypot(e.x-hero.x,e.y-hero.y)<780)updateNpc(e,dt,((tNow+i*7)%23<4)?96:52+(i%4)*9)});pets.forEach(e=>{if(Math.hypot(e.x-hero.x,e.y-hero.y)<780)updateNpc(e,dt,88)})} // sim culling far bodies
  if((scene==='forest'||scene==='region')&&tNow>wolf.respawn)updateNpc(wolf,dt,96);
  if(scene==='settlement')snpcs.forEach((e,i)=>updateNpc(e,dt,46+(i%3)*8));
  if(scene==='rootwood')rnpcs.forEach((e,i)=>updateNpc(e,dt,48+(i%3)*8));
@@ -1463,7 +1463,7 @@ function loopBody(t){
  if(t-fpsTick>160){fpsTick=t;fpsEl.textContent=Math.round(fpsEma)+' FPS';
   // Adaptive quality budget — FPS10 root fix + FPS24 raise: movement FPS: shed DPR/detail early, hard; upscale only after sustained smooth
   // frames (canvas realloc is itself a hitch, so never thrash DPR).
-  const want=fpsEma<18?[1,.03]:fpsEma<24?[1,.06]:fpsEma<32?[1,.16]:fpsEma<44?[1,.3]:fpsEma<54?[1,.45]:fpsEma<58?[1,.58]:[1,.72]; // FPS12-15: sharp DPR1 floor, always, shed detail/particles only, never blur
+  const want=fpsEma<22?[1,.02]:fpsEma<30?[1,.05]:fpsEma<40?[1,.12]:fpsEma<50?[1,.24]:fpsEma<56?[1,.4]:[1,.58]; // FPS10: shed detail/particles hard and early, never blur // FPS12-15: sharp DPR1 floor, always, shed detail/particles only, never blur
   detail=want[1];
   if(want[0]<qDpr-.02){qDpr=want[0];rs();loopBody._up=0}
   else if(want[0]>qDpr+.04){if(++loopBody._up>=14){qDpr=Math.min(want[0],qDpr+.08);rs();loopBody._up=0}}

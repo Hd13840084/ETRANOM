@@ -151,7 +151,7 @@ assert.doesNotMatch(html,/x\.drawImage\(img,0,0,w\.w,w\.h\)/,'no single plate im
 console.log('simple-engine framed-separate-entities ok');
 
 // FPS + scale fix stage (live check: 10 FPS, oversized pebbles, displaced roofs)
-assert.match(html,/qDpr=1,detail=\.55/,'sharp DPR1');
+assert.match(html,/qDpr=1,detail=\.3/,'sharp DPR1');
 assert.match(html,/fpsEma<24/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/frameProps\)if\(q\.tall&&!\(\(scene==='city'/,'tall props culled to viewport via spatial grid');
@@ -163,7 +163,7 @@ assert.match(html,/warm trouser legs, never purple/,'hero legs warm, attached an
 console.log('simple-engine fps-scale-fix ok');
 
 // live-check repair: wider RPG camera, unified scale, roof fade, detail budget
-assert.match(html,/W<H\?640:980/,'camera pulled back: hero, doors and buildings readable together');
+assert.match(html,/W<H\?860:1280/,'camera pulled back: hero, doors and buildings readable together');
 assert.match(html,/hero 78, door 54x88, wall 214x158, roof 58/,'one scale system for hero door building roof');
 assert.match(html,/if\(behind\)x\.globalAlpha=\.48/,'roof fades when hero walks behind the building');
 assert.match(html,/chimney embedded in the roof slope/,'chimney seated in roof, never floating');
@@ -229,7 +229,7 @@ for (const t of ['function storyPanel','function claimStory','const STORY=[','co
 console.log('simple-engine story-bosses-lore-market-leaderboard-daily ok');
 
 // movement/camera/minimap/labels polish stage
-for (const t of ['function nearestFree','substepped axis-separated sliding','tap path blocked: sidestep','hero never lost off-centre','label never clipped at screen edge','keysDown','keyRun=keysDown.has','addEventListener(\'blur\''])
+for (const t of ['function nearestFree','substepped axis-separated sliding','tap path blocked: sidestep','hero never lost off-centre','label clamped inside view, never clipped at screen edge','keysDown','keyRun=keysDown.has','addEventListener(\'blur\''])
   assert.ok(html.includes(t), 'movement polish ' + t);
 assert.match(html,/keysDown\.has\('KeyW'\)/,'WASD movement');
 assert.match(html,/strokeRect\(mx0\+\(cam\.x-vw2\/2\+w\.ox\)/,'minimap viewport rectangle');
@@ -311,7 +311,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-ash-city-complete-v9'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-ash-city-scale-camera-v10'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -495,7 +495,7 @@ console.log('simple-engine anime-dye-prayer-delivery ok');
 
 // fps17-21 hot-loop raise: 30Hz sim, no double ground blit, bounded lamp loops,
 // cached weather/markers, throttled HUD/minimap, closure-free depth dispatch
-for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%(fpsEma<20?10:4)===0','dispatch, no closures','fpsEma<18?[1,.03]','off-screen sign culled'])assert(html.includes(k),'fps17-21 '+k);
+for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%(fpsEma<20?10:4)===0','dispatch, no closures','fpsEma<22?[1,.02]','off-screen sign culled'])assert(html.includes(k),'fps17-21 '+k);
 assert(!html.includes('JSON.stringify(S.zm'),'fps17-21 no stringify in HUD key');
 console.log('simple-engine fps17-21-hot-loop ok');
 
@@ -518,7 +518,7 @@ for(const t of ['fountainBase','segmented cobble rim','tapered stone column','ne
 assert(!html.includes("x.roundRect(cx-42,cy-96,84,150,16)"),'purple fountain pedestal rectangle removed');
 console.log('fountain-stone detailed-cobble fps12-15 ok');
 
-for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','ash-city-complete-v9'])assert.ok(html.includes(t),t);
+for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','ash-city-scale-camera-v10'])assert.ok(html.includes(t),t);
 console.log('designed-framed-roads settlements-forest-regions ok');
 for(const t of ['lamps/signposts aligned to designed framed roads','میدان چاه'])assert.ok(html.includes(t),t);
 console.log('designed-roads lamps-signposts aligned ok');
@@ -527,12 +527,16 @@ for(const t of ['pixel-settlement.webp','pixel-rootwood.webp','pixel-ironhollow.
 assert.ok(!html.includes("im('city','assets/redesign/anime/anime-town.webp')"),'anime town plate removed from city core');
 console.log('pixel-video-town settlements-exact fps ok');
 
-for(const t of ['ash-city-complete-v9','pixel house entity from designed sheet','dense pixel dressing everywhere','placed<300','region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
+for(const t of ['ash-city-scale-camera-v10','pixel house entity from designed sheet','dense pixel dressing everywhere','placed<300','region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
 assert.ok(!html.includes('anime-region2.webp'),'anime region plates replaced by pixel');
 console.log('big-pixel-world outer-houses-dressing regions ok');
 
 for(const t of ['districts hug the gates','buildings line east/west gates'])assert.ok(html.includes(t),'east-gate '+t);
 console.log('east-gate districts-full ok');
 
-for(const t of ['ash-city-complete-v9','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
+for(const t of ['ash-city-scale-camera-v10','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
 console.log('ash-city-complete lazy-plates districts prewarm ok');
+
+for(const t of ['ash-city-scale-camera-v10','unified city camera: buildings no longer huge','W<H?860:1280','label clamped inside view, never clipped','no purple fringe','FPS10: shed detail/particles hard and early'])assert.ok(html.includes(t),'city-scale-camera '+t);
+assert.ok(!html.includes("['#a79cc0','#948bb0'"),'purple cobble palette removed');
+console.log('ash-city scale-camera-unify fps10 labels ok');
