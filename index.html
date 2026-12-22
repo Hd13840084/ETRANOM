@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-ash-city-exact-map-living-v128">
+<meta name="etranom-build" content="2026-12-22-ash-city-zoom-out-houses-v129">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -42,6 +42,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 .item{background:#ffffff10;border:1.5px solid #d4af3766;border-radius:14px;padding:10px 12px;margin-top:9px;line-height:1.9;font-size:14.5px}
 .log{background:#0007;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:2;max-height:180px;overflow:auto}
 @media (max-height:500px){#mini{display:none}#status{min-width:160px;padding:6px 10px}.qb{width:50px;height:50px}}
+@media (max-width:640px){#status{min-width:164px;padding:6px 9px}#status .nm{font-size:14px}#coins{font-size:12px}.qb{width:52px;height:52px;font-size:11px}#mini{top:calc(136px + env(safe-area-inset-top,0px))}#mini canvas{width:118px;height:91px}#joy{width:104px;height:104px}#act{padding:12px 28px;font-size:17px}} /* v129 compact HUD portrait: houses/map visible, not covered */
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="fps">FPS —</div>
@@ -59,9 +60,9 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-ash-city-exact-map-living-v128'; /* design shown first: ash-city-exact-map-living-design-v128; exact photo/map/details applied, old shapes replaced */
+const BUILD='2026-12-22-ash-city-zoom-out-houses-v129'; /* design shown first: ash-city-zoom-out-houses-design-v129; screenshot houses huge zoom fixed exact, old zoom replaced */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
-/* Design shown first: ash-city-exact-map-living-design-v128 (houses exact-shape v127 + corrected side gates + exterior details); applied v128 exact map: full wall, north exit gate, south Grainfield, west Rootwood sideways, east Ironhollow sideways, living environment, FPS60 sprite caches, old shapes replaced. Hybrid 2.5D bands 1-23, Ash City only:
+/* Design shown first: ash-city-zoom-out-houses-design-v129 (portrait zoom-out, house ~35% of screen width, streets/fountain/wall visible) + ash-city-exact-map-living-design-v128 (houses exact-shape v127 + corrected side gates + exterior details); applied v128 exact map: full wall, north exit gate, south Grainfield, west Rootwood sideways, east Ironhollow sideways, living environment, FPS60 sprite caches, old shapes replaced. Hybrid 2.5D bands 1-23, Ash City only:
    three-quarter top-down camera, no rotation, no old map, no image files. Every building, NPC,
    prop, road and interior is drawn separately in code (framed entities),
    upright camera, single zoom for both axes (isekai pattern, adapted). */
@@ -275,7 +276,7 @@ function updateDoor(dt){ /* doors open as hero approaches, close when he leaves;
  else if(a.mode==='close'){const q=ease(a.t/.55);hero.y=a.fromY+(b.y+66-a.fromY)*q;
   hero.face='s';hero.moving=q<1;hero.phase+=dt*11;
   if(a.t>=.55){b.door=0;b.doorHold=true;doorAnim=null}}}
-function camera(){const viewW=(W<H?820:1200)/S.zoom /* band1/15 camera: single zoom both axes, hero full body, building fits frame */;const z=W/viewW;const viewH=H/z;
+function camera(){const base=scene==='in'?(W<H?1020:1280):(W<H?1320:1680);const viewW=base/S.zoom /* v129 zoom-out exact design: house 456/1320=35% portrait width (was 56% at 820), streets+fountain+wall visible, single zoom both axes, hero full body */;const z=W/viewW;const viewH=H/z;
  const mw=scene==='in'?1200:WORLD.w,mh=scene==='in'?820:WORLD.h;
  let cx=hero.x,cy=hero.y-30;
  cx=viewW>=mw?mw/2:clamp(cx,viewW/2,mw-viewW/2);
@@ -822,6 +823,10 @@ function drawCity(cam){
  if(!groundCache){groundCache=document.createElement('canvas');groundCache.width=2600;groundCache.height=2000;
   const g=groundCache.getContext('2d');x=g;
   drawGround({x:1300,y:1000,viewW:2600,viewH:2000});drawWall();x=mainX}
+ /* v129 zoom-out: dark forest surroundings outside wall fill the tall portrait frame, no black bars */
+ x.fillStyle='#1c2a24';x.fillRect(cam.x-cam.viewW/2-80,cam.y-cam.viewH/2-80,cam.viewW+160,cam.viewH+160);
+ x.fillStyle='#24382c';for(let i=0;i<70;i++){const ox=cam.x-cam.viewW/2+hash(i,91)*(cam.viewW+120)-60,oy=cam.y-cam.viewH/2+hash(91,i)*(cam.viewH+120)-60;
+  if(ox>-40&&ox<2640&&oy>-40&&oy<2040)continue;x.beginPath();x.arc(ox,oy,26+hash(i,7)*30,0,7);x.fill()}
  const gx0=Math.max(0,cam.x-cam.viewW/2-60),gy0=Math.max(0,cam.y-cam.viewH/2-60);
  const gw=Math.min(2600-gx0,cam.viewW+120),gh=Math.min(2000-gy0,cam.viewH+120);
  x.drawImage(groundCache,gx0,gy0,gw,gh,gx0,gy0,gw,gh);

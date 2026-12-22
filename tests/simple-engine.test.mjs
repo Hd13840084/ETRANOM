@@ -3,7 +3,7 @@ import { readFileSync, statSync, readdirSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // Ash City from zero v118: no image files, everything code-drawn.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 90000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-22-ash-city-exact-map-living-v128'"), 'build v125');
+assert.ok(html.includes("const BUILD='2026-12-22-ash-city-zoom-out-houses-v129'"), 'build v129');
 assert.ok(!/\.(webp|png|jpe?g|gif|svg|mp4)/i.test(html), 'zero image references in index');
 assert.ok(!html.includes('<img'), 'no img tags');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function drawWall','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -23,4 +23,7 @@ for(const k of ['v127 exact design shape','function drawBuildingStatic','functio
   assert.ok(html.includes(k),'epic houses '+k);
 for(const k of ['exact design: complete wall around city, impassable, only 4 gates','دروازه شمالی — خروج از شهر','دروازه جنوبی — گرین‌فیلد','دروازه غربی — روت‌وود','دروازه شرقی — آیرون‌هالو','sideways in side walls','TREE_KINDS','drawBrazier','drawStoneLamp','drawSignpost','living environment: falling sakura petals','FPS60 adaptive','entitySprite','old shapes replaced'])
   assert.ok(html.includes(k),'exact map v128 '+k);
-console.log('simple-engine ok: Ash City exact map living v128, wall+4 gates, epic houses, animated doors, 11 buildings, zero image files');
+for(const k of ['ash-city-zoom-out-houses-design-v129','W<H?1320:1680','house 456/1320=35% portrait width','compact HUD portrait','dark forest surroundings outside wall'])
+  assert.ok(html.includes(k),'zoom-out v129 '+k);
+assert.ok(!html.includes('W<H?820:1200'),'old huge-zoom camera replaced');
+console.log('simple-engine ok: Ash City zoom-out houses v129, wall+4 gates, epic houses, animated doors, 11 buildings, zero image files');
