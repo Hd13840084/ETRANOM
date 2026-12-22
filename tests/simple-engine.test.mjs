@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 320000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 340000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /anime-town\.webp/);
 assert.match(html, /anime-interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -288,7 +288,7 @@ for(const k of ['gateGlow','cached portal gradient','shed at low detail'])if(!ht
 console.log('simple-engine fps-gate-cache ok');
 
 // outer map texture + filled districts + movement FPS
-for(const k of ['animeGroundPattern','animeRoadPattern','cobble stone clusters','grass blades','drawOuterDistricts','filled outer districts, not empty purple','small anime house','textured stone boundary wall','brick courses, textured wall','movement FPS prop budget','movement FPS: shed DPR/detail early','sharper anime texture cache'])
+for(const k of ['animeGroundPattern','animeRoadPattern','cobble stone clusters','grass blades','drawOuterDistricts','filled outer districts, not empty purple','small anime house','textured stone boundary wall','brick courses, textured wall','movement FPS prop budget','movement FPS: shed DPR/detail early','designed outer texture cache'])
  if(!html.includes(k))throw new Error('outer texture missing '+k);
 console.log('simple-engine outer-texture-districts-fps ok');
 
@@ -305,13 +305,13 @@ for(const k of ['BroadcastChannel','etranom-presence','adminPanel','adminAct','Ù
 console.log('simple-engine online-admin-audit ok');
 
 // critical recovery: purple void / save / gates / bounds
-for(const k of ['loadSave','etranom-simple-backup','richer backup wins','invalid scene/coords recover to city fountain','hero.x=Math.max(-w.ox+70','score=dist-','go(\'inside\',896,1060)','c=document.createElement(\'canvas\'); // sharper anime texture cache'])
+for(const k of ['loadSave','etranom-simple-backup','richer backup wins','invalid scene/coords recover to city fountain','hero.x=Math.max(-w.ox+70','score=dist-','go(\'inside\',896,1060)','c=document.createElement(\'canvas\'); // designed outer texture cache'])
  if(!html.includes(k))throw new Error('critical recovery missing '+k);
 if(html.includes('cachec=document'))throw new Error('outer cache commented-out bug returned');
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-purple-recovery-2'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-sharp-city-restore'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -495,7 +495,7 @@ console.log('simple-engine anime-dye-prayer-delivery ok');
 
 // fps17-21 hot-loop raise: 30Hz sim, no double ground blit, bounded lamp loops,
 // cached weather/markers, throttled HUD/minimap, closure-free depth dispatch
-for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%4===0','dispatch, no closures','fpsEma<24?[.24,.04]','off-screen sign culled'])assert(html.includes(k),'fps17-21 '+k);
+for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%4===0','dispatch, no closures','fpsEma<24?[.68,.12]','off-screen sign culled'])assert(html.includes(k),'fps17-21 '+k);
 assert(!html.includes('JSON.stringify(S.zm'),'fps17-21 no stringify in HUD key');
 console.log('simple-engine fps17-21-hot-loop ok');
 

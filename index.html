@@ -1182,8 +1182,7 @@ function drawBuilding(d){
   x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(d.x,d.y+42,bw*.42,26,0,0,7);x.fill();
   if(!cell.cv){cell.cv=document.createElement('canvas');cell.cv.width=cell[2];cell.cv.height=cell[3]; // full-resolution designed building frame, never chunky upscale
    const c2=cell.cv.getContext('2d');c2.imageSmoothingEnabled=true;c2.drawImage(IMG.houses,cell[0],cell[1],cell[2],cell[3],0,0,cell.cv.width,cell.cv.height)}
-  x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=18;x.shadowOffsetY=10;
-  x.drawImage(cell.cv,d.x-bw/2,d.y+48-bh,bw,bh);x.restore(); // separate framed designed building entity, prominent
+  x.drawImage(cell.cv,d.x-bw/2,d.y+48-bh,bw,bh); // separate framed designed building entity, prominent
   x.strokeStyle='rgba(255,215,106,.55)';x.lineWidth=3;x.beginPath();x.ellipse(d.x,d.y+46,bw*.46,24,0,0,7);x.stroke();
   ring(d.x,d.y+42,34,'rgba(255,215,106,'+(dist<180?.95:.35)+')');
   if(dist<360)sign(d.n,d.x,d.y+48-bh-8,dist<240?1:.75);
