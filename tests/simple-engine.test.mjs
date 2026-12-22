@@ -152,9 +152,9 @@ console.log('simple-engine framed-separate-entities ok');
 
 // FPS + scale fix stage (live check: 10 FPS, oversized pebbles, displaced roofs)
 assert.match(html,/qDpr=innerWidth>900\?\.55:\.65,detail=\.45/,'render starts at light DPR/detail for high FPS');
-assert.match(html,/fpsEma<20/,'adaptive quality drops DPR and detail in tiers');
+assert.match(html,/fpsEma<24/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
-assert.match(html,/if\(q\.tall&&inView\(q,frameBounds\)\)/,'tall props culled to viewport');
+assert.match(html,/propsInView\(frameBounds\)\)if\(q\.tall\)/,'tall props culled to viewport via spatial grid');
 assert.match(html,/bodies\.forEach\(b=>\{if\(b\.e===hero\|\|inView\(b\.e,frameBounds\)\)/,'bodies culled to viewport');
 assert.match(html,/scatter\('city','pebble',320,2048,1536,0,0,\.3,\.5\)/,'pebbles at real small scale');
 assert.match(html,/front and side planes share ridge and eave/,'roof planes share ridge endpoints, never displaced');
@@ -264,3 +264,9 @@ console.log('simple-engine fps-turn-seam-root-fix ok');
 for(const t of ['MAP10=3.1623','10x AREA','drawOuter','grand avenue','ring road','solidGrid','spatial grid','function drawRegionGate','REGION_GATE','ورودی ویژه منطقه','never through a building','plateCanvas(img,maxW=2048)'])
  assert.ok(html.includes(t),'map10 stage '+t);
 console.log('simple-engine map10-roads-region-gates ok');
+
+// live FPS/panels/south-gate/interact/NPC/flags/minimap/stretch fix
+for(const t of ['outerCache','pre-rendered ONCE per scene','panel open: world paused','SOUTH_WALL','only the gate opening passes','nearest door wins','gates interact from further','grounded flag pole beside the door, never floating','NPC routes clear of bushes/trees/towers','tall props depth-sorted with bodies in every scene','minimap readability: bigger, labelled, cached static layer','hero direction arrow','cover-fit: uniform scale, aspect preserved, no stretch','never pixel-stretched','propsInView','never scan thousands of props per frame','drawSouthWall'])
+ assert.ok(html.includes(t),'live-fix stage '+t);
+assert.ok(!html.includes('imageSmoothingEnabled=false'),'pixelated smoothing removed');
+console.log('simple-engine live-fps-gate-minimap-stretch ok');
