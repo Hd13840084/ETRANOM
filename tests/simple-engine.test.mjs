@@ -178,3 +178,14 @@ assert.match(html,/eventPanel/,'daily events');
 assert.match(html,/battle\('tower',S\.tower\)/,'tower waves');
 assert.match(html,/battle\('dungeon',1\)/,'dungeon waves');
 console.log('chain stages ok');
+
+// balance playtest + drops/quest depth + online panel stage
+assert.match(html,/75\+areaLv\(\)\*9/,'playtested foe HP scaling');
+assert.match(html,/30\+S\.lv\*7/,'hero damage scales with level');
+assert.match(html,/ضربه بحرانی/,'critical hits');
+assert.match(html,/Math\.random\(\)<\.35\)mats\.push/,'bonus material drop');
+assert.match(html,/کریستال خلأ اسطوره‌ای/,'mythic 2% final boss drop');
+assert.match(html,/function qTier/,'repeatable quest tiers');
+assert.match(html,/function qNeed/,'quest need scales per tier');
+assert.match(html,/function onlinePanel/,'online systems panel');
+console.log('balance-drops-quests-online ok');
