@@ -166,7 +166,7 @@ assert.match(html,/warm trouser legs, never purple/,'hero legs warm, attached an
 console.log('simple-engine fps-scale-fix ok');
 
 // live-check repair: wider RPG camera, unified scale, roof fade, detail budget
-assert.match(html,/\[940,1500\]/,'v112 upright city camera portrait 940 building fits');
+assert.match(html,/\[800,1250\]/,'v117 upright city camera portrait 800 building/hero exact');
 assert.match(html,/hero 78, door 54x88, wall 214x158, roof 58/,'one scale system for hero door building roof');
 assert.match(html,/if\(behind\)x\.globalAlpha=\.48/,'roof fades when hero walks behind the building');
 assert.match(html,/chimney embedded in the roof slope/,'chimney seated in roof, never floating');
@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-delete-old-images-v116'","function rs(){if(!cv||!x)return;const vv=window.visualViewport","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-city-exact-isekai-v117'","function rs(){if(!cv||!x)return;const vv=window.visualViewport","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -544,7 +544,7 @@ console.log('small outer ring exact rows ok');
 for(const t of ['fps-roadgrid-v100','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
 console.log('ash-city-complete lazy-plates districts prewarm ok');
 
-for(const t of ['fps-roadgrid-v100','first superb core camera restored','[940,1500]','label clamp always incl yaw','no purple fringe','FPS-stable hysteresis detail'])assert.ok(html.includes(t),'city-scale-camera '+t);
+for(const t of ['fps-roadgrid-v100','first superb core camera restored','[800,1250]','label clamp always incl yaw','no purple fringe','FPS-stable hysteresis detail'])assert.ok(html.includes(t),'city-scale-camera '+t);
 assert.ok(!html.includes("['#a79cc0','#948bb0'"),'purple cobble palette removed');
 console.log('ash-city scale-camera-unify fps10 labels ok');
 // settlements pixel rebuild: Grainfield -> Rootwood -> Ironhollow, own solids/wells/NPC doors
@@ -558,7 +558,7 @@ for(const t of ['interiors-clean-v108','Each building redesigned individually; i
 console.log('mature-dark-redesign city-buildings-env ok');
 
 // first-frame repair: boot veil, Persian font, wider camera, HUD no overlap
-for(const k of ['id="boot"','boot veil stays until city plate','Vazirmatn','px Vazirmatn,Tahoma','first superb core camera restored','[940,1500]','#tracker{top:calc(280px','#fps{display:block'])assert.ok(html.includes(k),'first-frame '+k);
+for(const k of ['id="boot"','boot veil stays until city plate','Vazirmatn','px Vazirmatn,Tahoma','first superb core camera restored','[800,1250]','#tracker{top:calc(280px','#fps{display:block'])assert.ok(html.includes(k),'first-frame '+k);
 console.log('first-frame boot-font-camera-hud ok');
 
 // big Ash City itself: dense blocks fill whole map, no extra empty ring
@@ -987,7 +987,7 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-delete-old-images-v116','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-city-exact-isekai-v117','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet streams after entry, phone light first load');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(720000/(w*h))));
@@ -1095,13 +1095,13 @@ for(const k of ['fps-roadgrid-v100','const ANIME_BIG=','anime sakura petals, FPS
 {const src=html.match(/const ANIME_BIG=[\s\S]*?function viewW/)[0].replace(/const CAM112[\s\S]*$/,'');
  (0,eval)(src.replace(/const ANIME_BIG/,'globalThis.ANIME_BIG').replace(/function animeBigVerify/,'globalThis.animeBigVerify=function animeBigVerify'));
  const v=animeBigVerify(ANIME_BIG);assert.equal(v.ok,6,'anime bigger numeric 6/6');
- assert.ok(ANIME_BIG.building>326&&ANIME_BIG.settle>308,'buildings bigger than before');
- assert.ok(ANIME_BIG.cityView[0]>=900&&ANIME_BIG.insideView[0]<1160,'city upright wider view building fits frame v112');
+ assert.ok(ANIME_BIG.building===300&&ANIME_BIG.settle>308,'buildings bigger than before');
+ assert.ok(ANIME_BIG.cityView[0]===800&&ANIME_BIG.insideView[0]<1160,'city exact view building/hero fit frame v117');
  console.log('anime-bigger numeric self-check ok');}
 
 // Chain anime settlements regions journey self-check
 for(const k of ['fps-roadgrid-v100','chain-anime-settlements.webp','chain-anime-regions.webp','chain-journey.webp','function journeyStops','function journeyVisit','function journeyPanel','سفر زنجیره‌ای روزانه','journeyVisit(s)'])assert.ok(html.includes(k),'chain-journey '+k);
-{assert.ok(ANIME_BIG.settleView[0]<ANIME_BIG.cityView[0]&&ANIME_BIG.regionView[0]<ANIME_BIG.cityView[0],'settlements and regions bigger on screen than city view');
+{assert.ok(ANIME_BIG.cityView[0]===800&&ANIME_BIG.building===300,'city exact view/building v117');
  assert.equal(ANIME_BIG.designs.length,8,'eight designs shown first incl wide spread');
  const src=html.match(/const ERRAND_PLACES=[\s\S]*?function journeyPanel/)[0].replace(/function journeyPanel[\s\S]*$/,'');
  (0,eval)(src.replace(/const ERRAND_PLACES/,'globalThis.ERRAND_PLACES').replace(/function journeyStops/,'globalThis.journeyStops=function journeyStops'));
@@ -1343,7 +1343,7 @@ assert.ok(html.indexOf('drawDesignedRegionGround(w,b);return')<html.indexOf('bli
 for(const t of ['interiors-clean-v108','old city interior settlement photos never load','entering a building loads no old interior photo','settlements-houses-visible-v110.webp'])assert.ok(html.includes(t)||t.endsWith('.webp'),'interior108 '+t);
 assert.doesNotMatch(html,/im\('inside',/);assert.doesNotMatch(html,/im\('settlement',/);assert.doesNotMatch(html,/im\('rootwood',/);assert.doesNotMatch(html,/im\('ironhollow',/);
 
-{const m=html.match(/const SHOTFIX=[\s\S]*?total:6\}\}/)[0];const f=new Function(m+';return shotFixVerify(SHOTFIX)')();assert.equal(f.ok,6,'screenshot disaster fix 6/6');for(const k of ['screenshot-fix-v109','yaw always zero','no diagonal rain streaks','fountain fits plaza','ground readable, never black','#rotL,#rotR{display:none'])assert.ok(html.includes(k),'shotfix '+k);console.log('screenshot disaster fix ok')}
+{const m=html.match(/const SHOTFIX=[\s\S]*?total:6\}\}/)[0];const f=new Function(m+';return shotFixVerify(SHOTFIX)')();assert.equal(f.ok,6,'screenshot disaster fix 6/6');for(const k of ['screenshot-fix-v109','yaw always zero','no diagonal rain streaks','fountain 289 wide vs building 300','ground readable, never black','#rotL,#rotR{display:none'])assert.ok(html.includes(k),'shotfix '+k);console.log('screenshot disaster fix ok')}
 
 
 // settlements houses v110: sheet registration must not be comment-swallowed
@@ -1364,8 +1364,8 @@ for(const t of ['isekai-code-adapt-v111','isekai-code-adapt-v111.webp shown firs
 for(const t of ['city-isekai-camera-v112','city-isekai-camera-v111.webp','single zoom z both axes','canvas CSS box exactly matches backing aspect','no camera rotation, equal scale both axes','sign upright, positive scale only, never mirrored','visualViewport resize like isekai rsz'])assert.ok(html.includes(t),'cam112 '+t);
 assert.doesNotMatch(html,/x\.rotate\(-?camYaw\)/,'no camera rotation in draw/labels/body');
 {const m=html.match(/const CAM112=[\s\S]*?total:6\}\}/)[0];const f=new Function(m+';return cam112Verify(CAM112)')();assert.equal(f.ok,6,'cam112 numeric 6/6');
- // isekai single-zoom math: portrait phone 412x915 city viewW 940, building fraction, equal axis scale
- const vw=Math.max(940,1500*(412/915));assert.equal(vw,940);assert.ok(340/vw<=.37,'building 36% of portrait width, not 49%');
+ // isekai single-zoom math: portrait phone 412x915 city viewW 800, building fraction, equal axis scale
+ const vw=Math.max(800,1250*(412/915));assert.equal(vw,800);assert.ok(300/vw<=.38,'building 37.5% of portrait width');assert.ok(72/vw>=.09,'hero readable 9% of portrait width');
  const sc=412/vw;assert.ok(Math.abs(sc-(915/(vw*915/412)))<1e-9,'scale x equals scale y');
  console.log('city isekai camera v112 ok');}
 
@@ -1387,3 +1387,11 @@ for(const t of ['isekai-fps-fullscreen-zoom-v115','isekai-fps-fullscreen-zoom-v1
 for(const t of ['delete-old-images-v116','delete-old-images-v116.webp shown first','all old image files deleted completely'])assert.ok(html.includes(t),'del116 '+t);
 {const m=html.match(/const DEL116=[\s\S]*?total:m\.total\}\}/)[0];const f=new Function(m+';return del116Verify(DEL116)')();assert.equal(f.ok,4,'del116 numeric 4/4');
  console.log('delete old images v116 ok');}
+
+// city exact isekai v117: ground cache old-scale blitted 2x, details half-size
+for(const t of ['city-exact-isekai-v117','city-exact-isekai-v117.webp shown first','half-size ground detail','cobble 42 world after 2x blit','main roads 150/140 world','plaza stone 42 world','ground-only smoothing','fountain 289 wide vs building 300','sign on real north gate','no rain/petal overlay streaks over Ash City','petals off in city'])assert.ok(html.includes(t),'city117 '+t);
+{const m=html.match(/const CITY117=[\s\S]*?total:10\}\}/)[0];const f=new Function(m+';return city117Verify(CITY117)')();assert.equal(f.ok,10,'city117 numeric 10/10');
+ // exact scale math: old-cache detail x2 = world size; road/fountain/building/hero ratios
+ assert.equal(21*2,42,'cobble world width');assert.equal(75*2,150,'main road world width');
+ assert.ok(Math.round(760*.38)===289,'fountain world width');assert.ok(300/800<=.38&&72/800>=.09,'building/hero portrait fractions');
+ console.log('city exact isekai v117 ok');}

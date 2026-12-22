@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-delete-old-images-v116"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-isekai-fps-fullscreen-zoom-v115"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-city-exact-isekai-v117"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-isekai-fps-fullscreen-zoom-v115"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -151,7 +151,7 @@ body.lowfps .hud,body.lowfps #fps,body.lowfps #act,body.lowfps #top button,body.
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-delete-old-images-v116'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy; hybrid-exhaustive ground micro-detail; sharp DPR1 floor, always
+const BUILD='2026-12-22-city-exact-isekai-v117'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy; hybrid-exhaustive ground micro-detail; sharp DPR1 floor, always
 const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?900000:1400000; /* isekai-code-adapt-v111 RS pattern: backing-store cap like isekai sqrt(2e6/(vw*vh)), phone FPS59 proved budget was starving sharpness */ // fps-static-v105 idle-drop root: smaller raster, pixelated sharp, no blur // fps-layer-v103 profiled: JS 0.29ms/frame, raster+compositor is bottleneck, budget cut pixelated sharp // fps-overdraw-v102 profiled root: 3.9x pixel overdraw, budget cut, pixelated sharp no blur // fps-cellfix lighter render budget, pixelated upscale sharp // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.05:.12; // phone entry: first frame light, DPR rises only when FPS proves it
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -843,8 +843,8 @@ const hash2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.f
 let parts=[],embers=Array.from({length:28},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 const toastQ=[];let toastBusy=0;function toast(t){if(toastQ.length>4)toastQ.shift();toastQ.push(t);pumpToast()} // Band16 notification queue: no message overwritten
 function pumpToast(){if(toastBusy||!toastQ.length)return;toastBusy=1;const e=document.getElementById('toast');e.textContent=toastQ.shift();e.style.display='block';e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>{e.style.display='none';toastBusy=0;pumpToast()},260)},2200)}
-let camZoom=1;const ANIME_BIG={cityView:[940,1350],settleView:[860,1100],regionView:[880,1120],insideView:[1080,1350] /* city-isekai-camera-v112 wider upright view, building fits frame not stretched */,building:340,settle:320,counter:540,rug:[380,330],designs:['anime-bigger-city.webp','anime-bigger-buildings.webp','anime-bigger-interiors.webp','chain-anime-settlements.webp','chain-anime-regions.webp','chain-journey.webp','wide-spread-city.webp','wide-spread-settlements.webp']};function animeBigVerify(m){return{ok:(m.building>326)+(m.settle>308)+(m.counter>440)+(m.cityView[0]>=900)+(m.insideView[0]<1160)+(m.designs.length>=3),total:6}}const CAM112={design:'city-isekai-camera-v111.webp',cityPortrait:940,building:340,rotation:0,mirror:0,equalScale:1};function cam112Verify(m){return{ok:(m.cityPortrait>=900)+(m.building/m.cityPortrait<=.37)+(m.rotation===0)+(m.mirror===0)+(m.equalScale===1)+(m.design.includes('city-isekai-camera')),total:6}} /* city-isekai-camera-v112 numeric self-check */
-function viewW(){const t=scene==='inside'?(W<H?[1080,1500]:[1350,760]):(scene==='settlement'||scene==='rootwood'||scene==='ironhollow')?(W<H?[860,1400]:[1100,680]):(scene==='forest'||scene==='region')?(W<H?[880,1400]:[1120,680]):(W<H?[940,1500]:[1350,760]);const base=Math.max(t[0],t[1]*(W/Math.max(1,H)));return base/Math.max(.55,Math.min(1.8,camZoom))} /* city-isekai-camera-v112 isekai single zoom z both axes: visible width AND height guaranteed, scale x equals scale y, no stretch */ // interior wide sectioned view like video: counter+sections+carpet in frame, furniture never huge // first superb core camera restored, Band15 smooth zoom state, never instant jump; hero large fully visible sizes untouched; spread visible: camera stays close
+let camZoom=1;const ANIME_BIG={cityView:[800,1250],settleView:[860,1100],regionView:[880,1120],insideView:[1080,1350] /* city-isekai-camera-v112 wider upright view, building fits frame not stretched */,building:300,settle:320,counter:540,rug:[380,330],designs:['anime-bigger-city.webp','anime-bigger-buildings.webp','anime-bigger-interiors.webp','chain-anime-settlements.webp','chain-anime-regions.webp','chain-journey.webp','wide-spread-city.webp','wide-spread-settlements.webp']};function animeBigVerify(m){return{ok:(m.building>=300)+(m.settle>308)+(m.counter>440)+(m.cityView[0]===800)+(m.insideView[0]<1160)+(m.designs.length>=3),total:6}}const CAM112={design:'city-isekai-camera-v111.webp',cityPortrait:800,building:300,rotation:0,mirror:0,equalScale:1};function cam112Verify(m){return{ok:(m.cityPortrait===800)+(m.building/m.cityPortrait<=.38)+(m.rotation===0)+(m.mirror===0)+(m.equalScale===1)+(m.design.includes('city-isekai-camera')),total:6}} /* city-isekai-camera-v112 numeric self-check */ const CITY117={design:'city-exact-isekai-v117.webp shown first',view:800,building:300,hero:72,fountain:.38,roadWorld:150,cobbleWorld:42,plazaStoneWorld:42,weatherCity:0,petalsCity:0,northSignY:-610};function city117Verify(m){return{ok:(m.view===800)+(m.building/m.view<=.38)+(m.hero/m.view>=.09)+(m.fountain<=.4)+(m.roadWorld<=160)+(m.cobbleWorld<=44)+(m.plazaStoneWorld<=44)+(m.weatherCity===0)+(m.petalsCity===0)+(m.design.includes('city-exact-isekai-v117')),total:10}} /* city-exact-isekai-v117 */
+function viewW(){const t=scene==='inside'?(W<H?[1080,1500]:[1350,760]):(scene==='settlement'||scene==='rootwood'||scene==='ironhollow')?(W<H?[860,1400]:[1100,680]):(scene==='forest'||scene==='region')?(W<H?[880,1400]:[1120,680]):(W<H?[800,1250]:[1200,700]);const base=Math.max(t[0],t[1]*(W/Math.max(1,H)));return base/Math.max(.55,Math.min(1.8,camZoom))} /* city-isekai-camera-v112 isekai single zoom z both axes: visible width AND height guaranteed, scale x equals scale y, no stretch */ // interior wide sectioned view like video: counter+sections+carpet in frame, furniture never huge // first superb core camera restored, Band15 smooth zoom state, never instant jump; hero large fully visible sizes untouched; spread visible: camera stays close
 function scale(){return W/viewW()}
 // Hybrid 2.5D core (Eron spec): 55deg three-quarter camera, pixel-perfect,
 // terrain elevation terraces, 8-direction facing, directional sun shadow.
@@ -1316,7 +1316,7 @@ function roadSpeed(sc,px,py){const r=roadAt(sc,px,py);return r?BAND5.types[r.t].
 const FPS100={design:'chain-fps-roadgrid-v100.webp',cell:192};function fps100Verify(m){return{ok:(m.grid===1)+(m.sameRoad===1)+(m.coveredSkip===1)+(m.design.includes('roadgrid')),total:4}}
 const FPS102={design:'chain-fps-overdraw-v102.webp',overdrawBefore:3.9,gradePass:0,plazaViewCull:1,dprFloor:.42,budget:520000};function fps102Verify(m){return{ok:(m.gradePass===0)+(m.plazaViewCull===1)+(m.dprFloor<=.42)+(m.budget<=520000)+(m.design.includes('fps-overdraw')),total:5}}
 const FPS103={design:'chain-fps-layer-v103.webp',jsMs:.29,ops:121,budget:420000,dprFloor:.34,shadowShed:24};function fps103Verify(m){return{ok:(m.jsMs<1)+(m.ops<=130)+(m.budget<=420000)+(m.dprFloor<=.34)+(m.shadowShed===24)+(m.design.includes('fps-layer')),total:6}} // fps-layer-v103 numeric self-check // fps-overdraw-v102 profiled draw root fix, sharp pixels kept // fps-roadgrid-v100 self-check: grid index, same road result, covered fill skipped
-const FPS104={design:'chain-fps-static-v105.webp',fpsStart:30,detailRamp:.004,dprUpTicks:30,idleDrawCap:33,cell:256,budget:300000};function fps104Verify(m){return{ok:(m.fpsStart===30)+(m.detailRamp<=.004)+(m.dprUpTicks>=30)+(m.idleDrawCap===33)+(m.cell===256)+(m.budget<=300000)+(m.design.includes('fps-static')),total:7}} const SHOTFIX={design:'screenshot-disaster-fix-v109.webp',yaw:0,rainStreaks:0,fountainScale:.52,view:[700,1020],building:340};function shotFixVerify(m){return{ok:(m.yaw===0)+(m.rainStreaks===0)+(m.fountainScale<=.55)+(m.view[0]>=700)+(m.building<=345)+(m.design.includes('screenshot-disaster')),total:6}} /* screenshot-fix-v109 upright city, no diagonal rain, fountain/buildings fit frame */
+const FPS104={design:'chain-fps-static-v105.webp',fpsStart:30,detailRamp:.004,dprUpTicks:30,idleDrawCap:33,cell:256,budget:300000};function fps104Verify(m){return{ok:(m.fpsStart===30)+(m.detailRamp<=.004)+(m.dprUpTicks>=30)+(m.idleDrawCap===33)+(m.cell===256)+(m.budget<=300000)+(m.design.includes('fps-static')),total:7}} const SHOTFIX={design:'screenshot-disaster-fix-v109.webp',yaw:0,rainStreaks:0,fountainScale:.38,view:[700,1020],building:340};function shotFixVerify(m){return{ok:(m.yaw===0)+(m.rainStreaks===0)+(m.fountainScale<=.55)+(m.view[0]>=700)+(m.building<=345)+(m.design.includes('screenshot-disaster')),total:6}} /* screenshot-fix-v109 upright city, no diagonal rain, fountain/buildings fit frame */
 const ISEKAI111={design:'isekai-code-adapt-v111.webp',budget:900000,dprFloor:.55,accCap:.05,cell:384,camClamp:1,axisCollision:1,ySort:1};function isekai111Verify(m){return{ok:(m.budget>=900000)+(m.dprFloor>=.55)+(m.accCap<=.05)+(m.cell>=384)+(m.camClamp===1)+(m.axisCollision===1)+(m.design.includes('isekai-code-adapt')),total:7}} /* isekai-code-adapt-v111 patterns adapted from user isekai file: fixed timestep, camera clamp, axis collision, Y-sort, RS pixel budget, nearest interact */
 function isekaiCamClamp(cx,cy,vw,vh,x0,y0,x1,y1){return{x:vw>=x1-x0?(x0+x1)/2:Math.max(x0+vw/2,Math.min(x1-vw/2,cx)),y:vh>=y1-y0?(y0+y1)/2:Math.max(y0+vh/2,Math.min(y1-vh/2,cy))}} /* isekai cityDraw camera: clamp to map, centre when map smaller than view */
 const DEL116={design:'delete-old-images-v116.webp shown first',deleted:349,kept:27,oldPhotos:0,total:4};function del116Verify(m){return{ok:(m.deleted===349)+(m.kept===27)+(m.oldPhotos===0)+(/shown first/.test(m.design)?1:0),total:m.total}} /* delete-old-images-v116: all old image files deleted completely, only live-used sprites kept */
@@ -1830,39 +1830,37 @@ function drawDesignedCityGround(w,b){
  if(!cityGroundCache){const c=mkCanvas(w.pw,w.ph);const g=c.getContext('2d');
   const rnd=(a,b2)=>{const v=Math.sin(a*127.1+b2*311.7)*43758.5453;return v-Math.floor(v)};
   g.fillStyle='#4a425e';g.fillRect(0,0,w.pw,w.ph); /* screenshot-fix-v109 ground readable, never black */
-  for(let ty=0;ty<w.ph;ty+=64)for(let tx=0;tx<w.pw;tx+=64){const v=rnd(tx,ty);
-   g.fillStyle=v>.66?'#5d5474':v>.33?'#544b68':'#4b4260';g.fillRect(tx,ty,64,64);
-   g.strokeStyle='rgba(20,40,18,.35)';g.strokeRect(tx+.5,ty+.5,63,63);
-   for(let i=0;i<5;i++){g.fillStyle='rgba(170,190,160,.16)';const gx=tx+8+rnd(tx+i,ty)*48,gy=ty+14+rnd(tx,ty+i)*42;g.beginPath();g.arc(gx,gy,2.4,0,7);g.fill()} /* screenshot-fix-v109 moss dots, no diagonal strokes */
-   if(v>.82){g.fillStyle=['#ff9ec6','#ffd76a','#c99aff'][(v*97|0)%3];g.beginPath();g.arc(tx+16+v*30,ty+18+v*26,5,0,7);g.fill()}}
+  for(let ty=0;ty<w.ph;ty+=32)for(let tx=0;tx<w.pw;tx+=32){const v=rnd(tx,ty); /* city-exact-isekai-v117 half-size ground detail */
+   g.fillStyle=v>.66?'#554c6a':v>.33?'#504663':'#4b4260';g.fillRect(tx,ty,32,32);
+   g.strokeStyle='rgba(24,20,38,.28)';g.strokeRect(tx+.5,ty+.5,31,31);
+   for(let i=0;i<3;i++){g.fillStyle='rgba(170,190,160,.13)';const gx=tx+4+rnd(tx+i,ty)*24,gy=ty+7+rnd(tx,ty+i)*21;g.beginPath();g.arc(gx,gy,1.3,0,7);g.fill()}
+   if(v>.9){g.fillStyle=['#ff9ec6','#ffd76a','#c99aff'][(v*97|0)%3];g.beginPath();g.arc(tx+8+v*15,ty+9+v*13,2.6,0,7);g.fill()}}
   const cobbleRoad=(x0,y0,x1,y1,wd)=>{const len=Math.hypot(x1-x0,y1-y0),ang=Math.atan2(y1-y0,x1-x0);
    g.save();g.translate(x0,y0);g.rotate(ang);
    g.fillStyle='#5d5478';g.fillRect(0,-wd/2-16,len,wd+32); // stone curb frame
    g.fillStyle='#c9a227';g.fillRect(0,-wd/2-16,len,5);g.fillRect(0,wd/2+11,len,5); // gold inlay edges
    g.fillStyle='#463a5e';g.fillRect(0,-wd/2,len,wd); // dark grout bed under detailed cobbles
-   for(let row=0,py=-wd/2+6;py<wd/2-22;py+=34,row++)for(let px=(row%2)*-24;px<len;px+=48){const v=rnd(px+x0,py+y0);
-    g.fillStyle='rgba(15,10,28,.5)';g.beginPath();g.ellipse(px+24,py+17,22,15,0,0,7);g.fill();
-    g.fillStyle=v>.75?'#d2c7e6':v>.5?'#c0b3d6':v>.25?'#aa9cc4':'#9587b2';
-    g.beginPath();g.ellipse(px+24,py+14,21+v*2,14+v*1.5,(v-.5)*.35,0,7);g.fill(); // each cobble framed separately, detailed
-    g.strokeStyle='rgba(32,24,52,.7)';g.lineWidth=2.4;g.stroke();
-    g.fillStyle='rgba(255,248,225,.45)';g.beginPath();g.ellipse(px+16,py+8,8,3.4,-.45,0,7);g.fill();
-    g.fillStyle='rgba(255,255,255,.3)';for(let k=0;k<3;k++){g.beginPath();g.arc(px+12+rnd(px+k,py)*24,py+7+rnd(py,px+k)*14,1.6,0,7);g.fill()}
-    g.strokeStyle='rgba(50,38,76,.35)';g.lineWidth=1.3;g.beginPath();g.moveTo(px+11,py+21);g.quadraticCurveTo(px+24,py+25,px+37,py+20);g.stroke()}
+   for(let row=0,py=-wd/2+3;py<wd/2-11;py+=17,row++)for(let px=(row%2)*-12;px<len;px+=24){const v=rnd(px+x0,py+y0); /* city-exact-isekai-v117 each cobble framed separately, detailed; cobble 42 world after 2x blit */
+    g.fillStyle='rgba(15,10,28,.45)';g.beginPath();g.ellipse(px+12,py+9,11,7.5,0,0,7);g.fill();
+    g.fillStyle=v>.75?'#c9bddd':v>.5?'#b7a9cb':v>.25?'#a394ba':'#8f82aa';
+    g.beginPath();g.ellipse(px+12,py+7,10.5+v,7+v*.75,(v-.5)*.3,0,7);g.fill();
+    g.strokeStyle='rgba(32,24,52,.62)';g.lineWidth=1.3;g.stroke();
+    g.fillStyle='rgba(255,248,225,.38)';g.beginPath();g.ellipse(px+8,py+4,4,1.8,-.45,0,7);g.fill();
+    g.fillStyle='rgba(255,255,255,.25)';for(let k=0;k<2;k++){g.beginPath();g.arc(px+6+rnd(px+k,py)*12,py+4+rnd(py,px+k)*7,.9,0,7);g.fill()}}
    g.restore()};
-  cobbleRoad(704,40,704,1720,150);cobbleRoad(40,740,1368,740,140); // clean designed ground roads aligned fountain/buildings, no old photo under map
-  cobbleRoad(704,740,230,810,85);cobbleRoad(704,740,1210,830,85);cobbleRoad(704,740,704,1450,85);cobbleRoad(704,740,390,1160,85);cobbleRoad(704,740,1150,430,85);
+  cobbleRoad(704,40,704,1720,75);cobbleRoad(40,740,1368,740,70); /* city-exact-isekai-v117 main roads 150/140 world */ // clean designed ground roads aligned fountain/buildings, no old photo under map
+  cobbleRoad(704,740,230,810,42);cobbleRoad(704,740,1210,830,42);cobbleRoad(704,740,704,1450,42);cobbleRoad(704,740,390,1160,42);cobbleRoad(704,740,1150,430,42);
   // plaza: concentric framed cobble rings around fountain
-  for(let ringI=0;ringI<5;ringI++){const rx=150+ringI*31,ry=rx*.66,n=26+ringI*8;
+  for(let ringI=0;ringI<5;ringI++){const rx=78+ringI*17,ry=rx*.66,n=26+ringI*8;
    for(let i=0;i<n;i++){const a=i/n*Math.PI*2+ringI*.11,px=704+Math.cos(a)*rx,py=740+Math.sin(a)*ry;
-    g.fillStyle='rgba(15,10,28,.45)';g.beginPath();g.ellipse(px,py+4,43,20,a,0,7);g.fill();
-    g.fillStyle=(i+ringI)%3===0?'#d2c7e6':(i+ringI)%2?'#bcaed4':'#9d8fbc';g.beginPath();g.ellipse(px,py,42,19,a,0,7);g.fill();
-    g.strokeStyle='rgba(32,24,52,.68)';g.lineWidth=2.6;g.stroke();
-    g.fillStyle='rgba(255,248,225,.4)';g.beginPath();g.ellipse(px-13,py-7,13,4.5,a-.4,0,7);g.fill();
-    g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.arc(px+9,py+3,2,0,7);g.arc(px+19,py-4,1.6,0,7);g.fill()}}
-  g.strokeStyle='rgba(90,78,110,.45)';g.lineWidth=4;g.beginPath();g.ellipse(704,740,305,201,0,0,7);g.stroke(); // muted plaza edge, no yellow ellipse
+    g.fillStyle='rgba(15,10,28,.42)';g.beginPath();g.ellipse(px,py+2,22,10,a,0,7);g.fill();
+    g.fillStyle=(i+ringI)%3===0?'#c9bddd':(i+ringI)%2?'#b3a4c9':'#9788b3';g.beginPath();g.ellipse(px,py,21,9.5,a,0,7);g.fill(); /* city-exact-isekai-v117 plaza stone 42 world */
+    g.strokeStyle='rgba(32,24,52,.6)';g.lineWidth=1.4;g.stroke();
+    g.fillStyle='rgba(255,248,225,.35)';g.beginPath();g.ellipse(px-7,py-3.5,6.5,2.2,a-.4,0,7);g.fill()}}
+  g.strokeStyle='rgba(90,78,110,.45)';g.lineWidth=4;g.beginPath();g.ellipse(704,740,158,104,0,0,7);g.stroke(); // muted plaza edge, no yellow ellipse
   cityGroundCache=c}
  const ox=CITY4.cx-w.pw,oy=CITY4.cy-w.ph,vx=Math.max(ox,b.x0),vy=Math.max(oy,b.y0),vx1=Math.min(ox+w.pw*2,b.x1),vy1=Math.min(oy+w.ph*2,b.y1); // fallback follows 4x city coords, dark ash ground never green-only
- if(vx1>vx&&vy1>vy)x.drawImage(cityGroundCache,(vx-ox)/2,(vy-oy)/2,(vx1-vx)/2,(vy1-vy)/2,vx,vy,vx1-vx,vy1-vy)}
+ if(vx1>vx&&vy1>vy){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cityGroundCache,(vx-ox)/2,(vy-oy)/2,(vx1-vx)/2,(vy1-vy)/2,vx,vy,vx1-vx,vy1-vy);x.restore()}} /* city-exact-isekai-v117 ground-only smoothing */
 const SETTLE_CLEAN={design:'settlements-clean-no-old-photo-v106.webp',scenes:3,houses:12,oldPlates:0,boundary:7,gateGap:240};
 function settleCleanVerify(m){return{ok:(m.scenes===3)+(m.houses===12)+(m.oldPlates===0)+(m.boundary===7)+(m.gateGap===240)+(m.design.includes('settlements-clean')),total:6}}
 const settleGroundCache={};
@@ -2298,9 +2296,9 @@ function drawProp(q){
  let env=ENV[q.kind];
  if(env&&q.kind==='tree')env=[1,[0,0,2,1][Math.abs(ph*7|0)%4],0,205];
  if(env&&q.kind==='lamp')env=[1,[3,4][Math.abs(ph*5|0)%2],0,92];
- 
- 
- 
+
+
+
  const envImg=env&&IMG['env'+env[0]];
  if(envImg&&envImg.complete&&envImg.naturalWidth){const ew=env[3],eh=ew*448/256; // mature sheet cell 256x448
   if(depthPass===0){const sh=sunShadow();x.fillStyle='rgba(0,0,0,'+sh.a+')';x.beginPath();x.ellipse(sh.x*ew*.28,4+sh.y*6,ew*.36,ew*.09,sh.x*.35,0,7);x.fill()} x.imageSmoothingEnabled=false; // Hybrid 6-7: directional prop shadow, trunk-base grounded
@@ -2582,7 +2580,7 @@ function propsInView(b){const g=propGrid[scene],out=[];if(!g)return out;
   const cell=g.get(cx+','+cy);if(cell)for(const q of cell)if(inView(q,b))out.push(q)}return out} // spatial grid: never scan thousands of props per frame
 const WEATHERS=[['☀️','آفتابی',0],['🌸','بارش ساکورا',1],['🌧','باران فانتزی تاریک',2],['❄️','برف ملایم',2],['✨','مه جادویی',1]];
 let _wtKey='',_wt=WEATHERS[0];function weather(){if(scene==='inside')return WEATHERS[0];const k=scene+'|'+curRegion+'|'+Math.floor(Date.now()/60000);if(k!==_wtKey){_wtKey=k;const d=new Date(),seed=d.getFullYear()*372+d.getMonth()*31+d.getDate()+(scene==='region'?curRegion*7:scene.length*13);_wt=WEATHERS[seed%WEATHERS.length]}return _wt} // cached per minute/scene: no Date alloc per frame (FPS17-21)
-function drawWeather(){const wt=weather();if(scene==='inside'||wt[2]===0||fpsEma<24)return;const n=detail>.5?16:detail>.25?10:6,rain=wt[1].includes('باران'),snow=wt[1].includes('برف'),sak=wt[1].includes('ساکورا'); // FPS-capped weather particles, sheds under load (FPS17-21)
+function drawWeather(){const wt=weather();if(scene==='inside'||scene==='city'||wt[2]===0||fpsEma<24)return; /* city-exact-isekai-v117 no rain/petal overlay streaks over Ash City */const n=detail>.5?16:detail>.25?10:6,rain=wt[1].includes('باران'),snow=wt[1].includes('برف'),sak=wt[1].includes('ساکورا'); // FPS-capped weather particles, sheds under load (FPS17-21)
  x.save();x.lineCap='round';
  for(let i=0;i<n;i++){const px=((i*173+tNow*(rain?260:44))%(W+80))-40,py=((i*211+tNow*(rain?520:74))%(H+80))-40;
   if(rain){x.fillStyle='rgba(165,205,255,.28)';x.beginPath();x.arc(px,py,1.8,0,7);x.fill()} /* screenshot-fix-v109 no diagonal rain streaks */
@@ -2665,7 +2663,7 @@ function drawFountain(){
    g.fillStyle=i%2?'#bcaed4':'#9d8fbc';g.beginPath();g.ellipse(px,py,25,12,a,0,7);g.fill();
    g.strokeStyle='rgba(32,24,52,.62)';g.lineWidth=2.2;g.stroke()}
   fountainBase=c}
- x.save();x.translate(cx,cy);x.scale(.52,.52);x.translate(-cx,-cy); /* screenshot-fix-v109 fountain fits plaza, never fills screen */
+ x.save();x.translate(cx,cy);x.scale(.38,.38);x.translate(-cx,-cy); /* city-exact-isekai-v117 fountain 289 wide vs building 300 */
  x.drawImage(fountainBase,cx-380,cy-330); // one blit for all static stonework (FPS)
  // animated water surface only
  if(!fountainGrad){const wg=x.createRadialGradient(cx,cy+34,20,cx,cy+34,245);
@@ -3243,7 +3241,7 @@ function draw(){
  drawGround(w);if(scene==='city'){drawCityWall();for(const p of SETTLE_PLAZAS)drawSettlePlazaGround(p)} // settlement plaza ground detail by detail, no photo
  if(!cleanCore)drawHybridTerrain(w);if(!cleanCore)drawBand3Terrain(w);if(!cleanCore)drawBand11Water(w); // Band11 water waves reflection foam shore shallow deep city+3 settlements // Band3 layered terrain types details elevation city+3 settlements
  if(!cleanCore)drawBand5Roads(w); // Band5 road network types width plaza curves edges elevation NPC city+3 settlements
- if(!cleanCore){drawBand17Identity(w);drawBand18Env(w)} else if(detail>.08&&fpsEma>28)drawBand18Env(w);if(cleanCore&&scene==='city'&&detail>.08&&fpsEma>28){for(let i=0;i<7;i++){const px=cam.x-560+((i*173+tNow*(24+i*3))%1120),py=cam.y-420+((i*149+tNow*(18+i*2))%840);x.save();x.translate(px,py);x.rotate(tNow+i);x.fillStyle='rgba(255,170,205,.5)';x.beginPath();x.ellipse(0,0,6,3.4,0,0,7);x.fill();x.restore()} /* screenshot-fix-v109 petals small, no pink streaks */} /* anime sakura petals, FPS budgeted, no map overlay clutter */ // clean: subtle env only when FPS proves it // Band18 environmental animation leaves grass water smoke lamp birds clouds npc shadows-time
+ if(!cleanCore){drawBand17Identity(w);drawBand18Env(w)} else if(detail>.08&&fpsEma>28)drawBand18Env(w);if(false&&cleanCore&&scene==='city'&&detail>.08&&fpsEma>28){for(let i=0;i<7;i++) /* city-exact-isekai-v117 petals off in city */{const px=cam.x-560+((i*173+tNow*(24+i*3))%1120),py=cam.y-420+((i*149+tNow*(18+i*2))%840);x.save();x.translate(px,py);x.rotate(tNow+i);x.fillStyle='rgba(255,170,205,.5)';x.beginPath();x.ellipse(0,0,6,3.4,0,0,7);x.fill();x.restore()} /* screenshot-fix-v109 petals small, no pink streaks */} /* anime sakura petals, FPS budgeted, no map overlay clutter */ // clean: subtle env only when FPS proves it // Band18 environmental animation leaves grass water smoke lamp birds clouds npc shadows-time
  if(!cleanCore&&Math.abs(camYaw)>.02)draw3DGeometry(w);
  if(scene!=='city'&&scene!=='settlement'&&scene!=='forest'&&scene!=='region')drawRoadLife(w); /* regions-clean-v107 no duplicate lamp signpost layer over designed ground */
  if(!cleanCore){drawGroundDetails(w);drawBand2Graphics(w)} // Band2 graphics detail layer city+3 settlements; clean core plate already detailed
@@ -3284,7 +3282,7 @@ function draw(){
  // designed entrances: arch, opening door, steps, lanterns, hanging sign
  if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1);
   {const sec=(band14Room(insideName)||[])[7]||['🧪 معجون‌ها','⚔ سلاح‌ها','🛡 زره و مواد'];sign(sec[0],300,330,.82);sign(sec[1],w.w-300,330,.82);sign(sec[2],w.w-300,560,.82)};sign('🛎 پیشخوان · '+insideWho,w.w/2,690,.9)} // Band14 distinct sections per building, counter top
- if(scene==='city'){drawGatePlaza();drawJobTower();sign('🌲 دروازه شمالی · جنگل سوخته · سطح ۱ تا ۱۰',704,150,1);
+ if(scene==='city'){drawGatePlaza();drawJobTower();sign('🌲 دروازه شمالی · جنگل سوخته · سطح ۱ تا ۱۰',704,-610,1); /* city-exact-isekai-v117 sign on real north gate */
   for(const d of doors)if(!cleanCore&&Math.hypot(hero.x-d.x,hero.y-d.y)<340){/* building label once in drawBuilding, no duplicate sign */ // named buildings like reference video, Hybrid 4: door steps + wall lantern beside entrance
    x.fillStyle='rgba(90,78,110,.9)';x.fillRect(d.x-34,d.y+38,68,9);x.fillRect(d.x-26,d.y+47,52,8);
    const fl=.75+Math.sin(tNow*8+d.x)*.2;x.fillStyle='rgba(255,190,90,'+(.5*fl)+')';x.beginPath();x.arc(d.x+52,d.y-6,13,0,7);x.fill();
