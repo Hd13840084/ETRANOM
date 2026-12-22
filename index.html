@@ -51,7 +51,8 @@
 .slot span{font-size:30px;filter:drop-shadow(0 3px 6px #000a)}
 .slot em{position:absolute;top:5px;left:7px;background:#000a;border-radius:99px;padding:0 7px;font:800 12px Tahoma;color:#ffd76a}
 .slot.rare{border-color:#54c8ff;box-shadow:0 0 13px #2477ff55}.slot.epic{border-color:#d66bff;box-shadow:0 0 15px #b06bff66}
-.slot.legend{border-color:#ffd76a;box-shadow:0 0 18px #ffb52e77}.slot.empty{opacity:.38;border-style:dashed}
+.slot.legend{border-color:#ffd76a;box-shadow:0 0 18px #ffb52e77;animation:rareGlow 2.2s ease-in-out infinite}.slot.epic{animation:rareGlow 3s ease-in-out infinite}.slot.empty{opacity:.38;border-style:dashed}
+@keyframes rareGlow{50%{filter:brightness(1.22);transform:translateY(-2px)}}
 .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:11px 0}
 .statgrid div{background:#ffffff10;border:1.5px solid #8b6fd855;border-radius:14px;padding:9px 12px;display:flex;justify-content:space-between}
 .eqrow{display:flex;gap:8px;justify-content:center;margin:11px 0}
@@ -89,7 +90,8 @@
 .bbtns button:active,.bsocial button:active{transform:scale(.97);border-color:#ffd76a}
 .bbtns button:disabled{opacity:.45}.wide{grid-column:1/-1}
 .bsocial{display:flex;justify-content:space-between;gap:12px;margin-top:14px}.bsocial button{flex:1}
-.loot{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff22;padding:11px 2px}
+.loot{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff22;padding:11px 2px;animation:lootIn .45s cubic-bezier(.2,.9,.3,1.2) both}.loot:nth-child(odd){animation-delay:.06s}@keyframes lootIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){.foe,.foe .pic,.slot.legend,.slot.epic,.loot{animation:none}}
 @media(max-width:480px){.foe .pic{height:96px}.bhead h1{font-size:24px}}
 /* building entrance transition: fade through the doorway, title of the place */
 #fade{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 55%,#3a2400,#0a0418 72%);opacity:0;pointer-events:none;transition:opacity .38s ease;display:grid;place-items:center;text-align:center}
@@ -156,7 +158,7 @@ im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp'
 ['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;
 // save integrity (security): clamp tampered/corrupt values, checksum on every save
 function clampSave(){S.lv=Math.min(100,Math.max(1,S.lv|0||1));S.coin=Math.min(9999999,Math.max(0,S.coin|0));S.pot=Math.min(999,Math.max(0,S.pot|0));S.atk=Math.min(9999,Math.max(0,S.atk|0));S.def=Math.min(9999,Math.max(0,S.def|0));S.hp=Math.max(1,Math.min(100+(S.lv-1)*24,S.hp|0||100));S.mp=Math.max(0,Math.min(50+(S.lv-1)*10,S.mp|0));for(const k in S.mat)S.mat[k]=Math.min(9999,Math.max(0,S.mat[k]|0))}
 function saveSig(){let h=5381;const t=[S.lv,S.coin,S.pot,S.atk,S.def,S.kills,S.qdone].join(':');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h}
@@ -1193,7 +1195,7 @@ function acceptNpcQuest(n){S.nq[n]={state:1,have:0};save();hudKey='';renderHud()
 function turnNpcQuest(n){const q=NPC_QUESTS[n];if(!qReady(n))return;
  if(q.type==='mat')S.mat[q.mat]=Math.max(0,(S.mat[q.mat]||0)-qNeed(n));
  S.coin+=qCoin(n);gainXp(qXp(n));if(q.pot)S.pot++;
- S.nq[n]={state:0,have:0};S.nqDone[n]=(S.nqDone[n]||0)+1;S.qdone++;save();hudKey='';renderHud();
+ S.nq[n]={state:0,have:0};S.nqDone[n]=(S.nqDone[n]||0)+1;S.qdone++;weekProg('quests',1);save();hudKey='';renderHud();
  toast('جایزه '+n+' گرفتی: '+fa(qCoin(n))+' سکه و '+fa(qXp(n))+' تجربه 🏆 مرحله بعد سخت‌تر و پرجایزه‌تر است');npcPanel(n)}
 function services(){const b=BUILDINGS[insideName]||{desc:'',svc:[['معجون جان',30]]};
  let h='<div class="card">'+b.desc+'</div>';
@@ -1204,7 +1206,7 @@ function services(){const b=BUILDINGS[insideName]||{desc:'',svc:[['معجون ج
  }
  show(h+b.svc.map(a=>'<div class="row"><span>'+a[0]+(a[1]?'<br><span class="price">🪙 '+fa(a[1])+' سکه</span>':'<br><span class="price">رایگان</span>')+'</span><button onclick="buy('+a[1]+',\''+a[0]+'\')">انجام ✦</button></div>').join('')+closeBtn(),insideName,'🛎',b.who||'خدمات ساختمان')}
 function acceptQuest(){S.quest={need:2,have:0,coin:120,xp:80};save();toast('مأموریت انجمن پذیرفته شد 📜');services()}
-function turnQuest(){S.coin+=S.quest.coin;S.xp+=S.quest.xp;S.qdone++;S.quest=null;save();toast('جایزه مأموریت گرفتی 🏆');services()}
+function turnQuest(){S.coin+=S.quest.coin;S.xp+=S.quest.xp;S.qdone++;weekProg('quests',1);S.quest=null;save();toast('جایزه مأموریت گرفتی 🏆');services()}
 function buy(c,n,keeper){const back=()=>keeper?npcPanel(keeper):services();
  if(n.includes('فروش همه مواد')){let total=0;for(const k in S.mat){total+=S.mat[k]*(evIdx()===1?18:12);S.mat[k]=0} // market event: Ren pays 1.5x
   if(!total)return toast('ماده‌ای برای فروش نداری');S.coin+=total;save();toast('مواد فروخته شد: +'+total+' سکه 🪙');return back()}
@@ -1239,8 +1241,9 @@ function bag(){
  if(S.mount)slots+=slot('🐴','اسب خاکستر',null,'legend');
  if(S.bless)slots+=slot('🔥','برکت آتش',S.bless,'epic');
  if(S.relics)slots+=slot('🗿','یادگار زیارتگاه پنهان',S.relics,'legend');
+ Object.entries(S.rare||{}).forEach(a=>{if(a[1]>0)slots+=slot('💎',a[0],a[1],'legend')});
  mats.forEach(a=>slots+=slot('✦',a[0],a[1],''));
- const used=3+mats.length+(S.mount?1:0)+(S.bless?1:0);
+ const used=3+mats.length+(S.mount?1:0)+(S.bless?1:0)+(S.relics?1:0)+Object.values(S.rare||{}).filter(v=>v>0).length;
  while(slots.split('class="slot').length-1<12)slots+='<div class="slot empty"><span>·</span>خالی</div>';
  show('<div class="row"><span>🪙 سکه</span><b class="price">'+fa(S.coin)+'</b></div>'+
  '<div class="row"><span>⚔ حمله اضافه <b>+'+fa(S.atk)+'</b></span><span>🛡 دفاع اضافه <b>+'+fa(S.def)+'</b></span></div>'+
@@ -1253,6 +1256,14 @@ function sfx(k){({hit:()=>beep(180,.15,'sawtooth',.06),win:()=>[523,659,784].for
 const EVENTS=[['🌕','ماه خاکستر','امشب گرگ‌های جنگل سوخته فعال‌ترند؛ جایزه نبرد بیشتر است.'],['🎪','بازار دوره‌ای رن','رن امروز مواد ساخت را گران‌تر می‌خرد.'],['🔥','جشن آتش سنا','برکت آتش معبد امروز ارزان‌تر است.'],['⛏','رگه طلای آیرون‌هالو','معدنچی‌ها سنگ مذاب بیشتری پیدا کرده‌اند.'],['🌾','برداشت گرین‌فیلد','نان طلا امروز جان بیشتری برمی‌گرداند.'],['🌲','شکار روت‌وود','سورین برای گرگ‌کشی جایزه می‌دهد.'],['⭐','بارش ستاره','صندوق‌های پنهان محدوده‌ها امروز پرترند.']];
 function evIdx(){return Math.floor(Date.now()/86400000)%EVENTS.length}
 function todayEvent(){return EVENTS[evIdx()]} // event effects are real: moon=battle coins, market=sell price, fire=blessing price, starfall=chest x2
+const WEEK=[['⚔','هفته شکار خاکستر','۱۵ دشمن را شکست بده','kills',15],['📜','هفته یاری آبادی‌ها','۳ مأموریت NPC را تحویل بده','quests',3],['🏯','هفته برج و سیاه‌چال','۱۸ دشمن در هر نبرد شکست بده','kills',18],['🌕','هفته ماه و مأموریت','۲ مأموریت NPC را تحویل بده','quests',2]];
+const RARE=[['💎','نگین ماه خاکستر','atk',5],['🛡','سپر ریشه‌بند','def',4],['🔥','قلب آتش سنا','atk',7],['❄','تاج کریستال یخ','def',6],['⭐','خرده ستاره سقوط‌کرده','atk',9],['👑','مهر پادشاه خاکستر','def',8]];
+function weekKey(){return Math.floor(Date.now()/604800000)}
+function weekState(){const k=weekKey();if(!S.week||S.week.key!==k)S.week={key:k,kills:0,quests:0,claimed:0};return S.week}
+function weekEvent(){return WEEK[weekKey()%WEEK.length]}
+function weekProg(t,n){const w=weekState();w[t]=(w[t]||0)+n}
+function grantRare(i){const r=RARE[Math.abs(i)%RARE.length];S.rare[r[1]]=(S.rare[r[1]]||0)+1;S[r[2]]+=r[3];return r}
+function claimWeek(){const w=weekState(),e=weekEvent();if(w.claimed||(w[e[3]]||0)<e[4])return;w.claimed=1;const r=grantRare(weekKey()),c=250+S.lv*25;S.coin+=c;save();sfx('win');toast('🏆 رویداد هفتگی کامل شد: '+r[0]+' '+r[1]+' (+'+r[3]+' '+(r[2]==='atk'?'حمله':'دفاع')+') و '+c+' سکه');eventPanel()}
 let ambNodes=null;
 function ambience(){if(!S.snd||!S.amb)return;try{AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
  const base={city:196,inside:174,forest:147,region:130,settlement:220,rootwood:185,ironhollow:164}[scene]||196;
@@ -1261,10 +1272,12 @@ function ambience(){if(!S.snd||!S.amb)return;try{AC??=new(window.AudioContext||w
  const os=[1,1.5,2].map(m=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=base*m;o.connect(g);o.start();return o});
  ambNodes={base,g,os}}catch(e){}}
 function stopAmb(){if(ambNodes){ambNodes.os.forEach(o=>{try{o.stop()}catch(e){}});ambNodes=null}}
-function eventPanel(){const e=todayEvent(),key=new Date().toDateString();
- show('<div class="card"><b>'+e[0]+' رویداد امروز: '+e[1]+'</b><br>'+e[2]+'</div>'+
+function eventPanel(){const e=todayEvent(),key=new Date().toDateString(),w=weekState(),we=weekEvent(),wp=Math.min(we[4],w[we[3]]||0);
+ show('<div class="card"><b>'+we[0]+' رویداد هفتگی: '+we[1]+'</b><br>'+we[2]+'<div class="mbar mxp" style="width:100%"><i style="width:'+(wp/we[4]*100)+'%"></i></div>پیشرفت: <b>'+fa(wp)+' از '+fa(we[4])+'</b> · جایزه: آیتم نادر + سکه</div>'+
+ (w.claimed?'<div class="row"><span>✅ جایزه رویداد هفتگی گرفته شد</span></div>':wp>=we[4]?'<button class="pill widebtn" onclick="claimWeek()">🏆 گرفتن جایزه هفتگی و آیتم نادر</button>':'')+
+ '<div class="card"><b>'+e[0]+' رویداد امروز: '+e[1]+'</b><br>'+e[2]+'</div>'+
  EVENTS.map((v,i)=>'<div class="card'+(v===e?'':' lock')+'"><b>'+v[0]+' '+v[1]+'</b><br><small>'+v[2]+'</small></div>').join('')+
- (S.evDone[key]?'<div class="row"><span>✅ جایزه رویداد امروز گرفته شد</span></div>':'<button class="pill widebtn" onclick="claimEvent()">🎁 گرفتن جایزه رویداد امروز</button>')+closeBtn(),'رویدادهای ETRANOM','🎪','هر روز یک رویداد تازه')}
+ (S.evDone[key]?'<div class="row"><span>✅ جایزه رویداد امروز گرفته شد</span></div>':'<button class="pill widebtn" onclick="claimEvent()">🎁 گرفتن جایزه رویداد امروز</button>')+closeBtn(),'رویدادهای ETRANOM','🎪','رویداد روزانه و هفتگی')}
 function claimEvent(){const key=new Date().toDateString();if(S.evDone[key])return;S.evDone[key]=1;const c=60+S.lv*10;S.coin+=c;S.pot++;save();sfx('coin');toast('🎁 جایزه رویداد: +'+c+' سکه و معجون');eventPanel()}
 function menu(){
  const t=[['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],
@@ -1398,7 +1411,8 @@ function closeBattle(){document.getElementById('battle').style.display='none';B=
 function bVictory(){sfx('win');
  if(S.quest)S.quest.have=Math.min(S.quest.need,S.quest.have+1);qEvent('battle');if(S.bless)S.bless--;const mode=B.mode,wave=B.wave,rs=1+(curRegion-1)*.45+curArea()*.12,coin=Math.round((34+S.lv*9)*rs*(mode?1+wave*.25:1)*(evIdx()===0?1.5:1)),xp=Math.round((63+S.lv*12)*rs*(mode?1+wave*.25:1)),old=S.lv; if(mode==='tower')S.tower=Math.min(20,wave+1); if(mode==='dungeon')S.dunBest=Math.max(S.dunBest,wave);
  S.coin+=coin;S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}
- S.kills+=B.foes.length;const mats=[];
+ S.kills+=B.foes.length;weekProg('kills',B.foes.length);const mats=[];let rareDrop=null;
+ if(Math.random()<Math.min(.22,.04+curArea()*.015+(curArea()===5?.08:0)+(mode?.03:0)))rareDrop=grantRare(curRegion+curArea()+S.kills); // rare item drop, likelier from bosses/tower/dungeon
  B.foes.forEach(f=>{mats.push(f.loot);if(Math.random()<.35)mats.push(f.loot); // bonus drop
   if(curArea()===5)mats.push(f.loot); // boss/mini-boss: extra material (source)
   if(Math.random()<.12){S.pot++;mats.push('معجون جان 🧪')}});
@@ -1415,6 +1429,7 @@ function bVictory(){sfx('win');
  '<h3 style="text-align:center">غنایم</h3>'+
  '<div class="loot"><span>سکه‌های دریافت‌شده</span><b>'+coin+' 🪙</b></div>'+
  '<div class="loot"><span>تجربه دریافت‌شده</span><b>XP '+xp+' ✦</b></div>'+
+ (rareDrop?'<div class="loot"><span>'+rareDrop[0]+' آیتم نادر: '+rareDrop[1]+'</span><b>+'+rareDrop[3]+' '+(rareDrop[2]==='atk'?'حمله':'دفاع')+' 💎</b></div>':'')+
  [...new Set(mats)].map(m=>'<div class="loot"><span>'+m+'</span><b>'+mats.filter(v=>v===m).length+'×</b></div>').join('')+
  '<div class="loot"><span>سطح فعلی</span><b>'+S.lv+(S.lv>old?' 🎉 ارتقا!':'')+'</b></div>'+
  (mode==='tower'&&wave<20?'<button class="pill" style="width:100%;margin-top:16px" onclick="battle(\'tower\','+(wave+1)+')">🏯 طبقه بعدی برج ('+(wave+1)+' از ۲۰)</button>':mode==='dungeon'&&wave<6?'<button class="pill" style="width:100%;margin-top:16px" onclick="battle(\'dungeon\','+(wave+1)+')">🕳 موج بعدی سیاه‌چال ('+(wave+1)+' از ۶)</button>':'')+

@@ -200,3 +200,18 @@ assert.match(html,/function ambience/,'per-place ambient music');
 assert.match(html,/function clampSave/,'save values clamped (security)');
 assert.match(html,/saveSig/,'save checksum written');
 console.log('simple-engine hidden-events-audio-security ok');
+
+// weekly events, rare items, animation polish stage
+assert.match(html,/const WEEK=\[/,'weekly event rotation');
+assert.match(html,/function weekState/,'weekly progress resets per week');
+assert.match(html,/weekProg\('kills',B\.foes\.length\)/,'battle victories advance weekly event');
+assert.match(html,/weekProg\('quests',1\)/,'quest turn-ins advance weekly event');
+assert.match(html,/function claimWeek/,'weekly reward claimable once');
+assert.match(html,/const RARE=\[/,'rare item catalog');
+assert.match(html,/function grantRare/,'rare items grant real stats');
+assert.match(html,/rareDrop=grantRare/,'rare drop from battle, likelier from bosses');
+assert.match(html,/S\.rare/,'rare items kept in bag save');
+assert.match(html,/@keyframes rareGlow/,'rare slot glow animation');
+assert.match(html,/@keyframes lootIn/,'loot rows reveal animation');
+assert.match(html,/prefers-reduced-motion/,'reduced-motion respected');
+console.log('simple-engine weekly-rare-animation ok');
