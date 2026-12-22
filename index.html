@@ -129,7 +129,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 <div class="barwrap"><div class="mbar mhp" role="progressbar" aria-label="جان"><i id="hpb"></i></div><small id="hpv"></small></div><div class="barwrap"><div class="mbar mmp" role="progressbar" aria-label="مانا"><i id="mpb"></i></div><small id="mpv"></small></div><div class="barwrap"><div class="mbar mxp" role="progressbar" aria-label="تجربه"><i id="xpb"></i></div><small id="xpv"></small></div>
 </div></div>
 <div id="place">📍 شهر خاکستر</div><div class="hud" id="tracker"></div><div class="hud" id="fps">— FPS</div>
-<div class="hud" id="top" role="navigation" aria-label="دسترسی سریع"><button onclick="bag()" title="کیف (I)"><span>🎒</span>کیف</button><button onclick="questPanel()" title="مأموریت‌ها (J)"><span>📜</span>مأموریت</button><button onclick="mapPanel()" title="نقشه جهان (M)"><span>🗺</span>نقشه</button><button onclick="menu()" title="منوی اصلی و تنظیمات"><span>⚙</span>منو</button></div>
+<div class="hud" id="top" role="navigation" aria-label="دسترسی سریع"><button onclick="bag()" title="کیف (I)"><span>🎒</span>کیف</button><button onclick="questPanel()" title="مأموریت‌ها (J)"><span>📜</span>مأموریت</button><button onclick="mapPanel()" title="نقشه جهان (M)"><span>🌍</span>نقشه</button><button onclick="menu()" title="منوی اصلی و تنظیمات"><span>☰</span>منو</button></div>
 <div class="hud" id="toast" role="status" aria-live="polite"></div>
 <div class="hud" id="joy"><div id="knob"></div></div>
 <button class="hud" id="rotR" onclick="rotateCam(1)" title="چرخش دوربین راست (E)">↻</button><button class="hud" id="rotL" onclick="rotateCam(-1)" title="چرخش دوربین چپ (Q)">↺</button>
@@ -143,7 +143,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-band17-world-v53'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-band18-truth-v54'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -457,17 +457,17 @@ const SETTLEMENT_SOLIDS=SETTLE.settlement.solids;
 const fountain={x:704,y:740,rx:150,ry:92}; // mature Ash City crystal fountain centre
 const CITY_DISTRICTS=[['🏛 بخش مرکزی · فواره کریستال',704,620],['🛍 بخش تجاری · بازار و مسافرخانه',300,760],['⚒ بخش خدمات و حرفه‌ها',1120,560],['⚔ بخش اجتماعی و ماجراجویان',820,300],['🏠 بخش مسکونی و آرام',420,1320]]; // Ash City five sections complete
 function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:68+((i*3)%5),say,talk:4+i*2.7,mode:'patrol',actChosen:false,doorT:34+i*11+Math.random()*30,insideT:0,doorGlowT:0,sitT:0,interactT:0,home:null,goingHome:false,stuckT:0,r:16}} // Band12 NPC life state, same scale as hero, defined collision radius
-const npcs=[
+const npcs=[ // Band18 every keeper patrols beside own building door, services and quests beside them
  npc('تورن',0,704,455,[[704,455],[620,520],[790,520]],'مأموریت تازه داریم!'),
- npc('لیورا',1,1120,650,[[1120,650],[1040,700],[1120,740]],'معجون تازه رسید'),
- npc('برام',2,360,575,[[360,575],[470,610],[390,670]],'شمشیرت رو تیز کنم؟'),
- npc('سنا',3,985,1395,[[985,1395],[900,1430],[1070,1430]],'آتش معبد روشنه'),
- npc('میرا',4,330,1460,[[330,1460],[450,1490],[350,1540]],'اسب‌ها آماده‌ان'),
- npc('الا',5,300,900,[[300,900],[410,930],[320,990]],'اتاق خالی داریم'),
- npc('نارا',6,500,1200,[[500,1200],[580,1250],[500,1300]],'زخمی؟ بیا درمانگاه'),
- npc('آمون',7,1210,735,[[1210,735],[1130,780],[1210,820]],'کریستال‌ها می‌درخشن'),
- npc('رن',8,1080,930,[[1080,930],[980,970],[1080,1010]],'بهترین قیمت بازار!'),
- npc('آردن',9,820,1635,[[820,1635],[704,1660],[600,1635]],'شهر امنه، قهرمان')];
+ npc('لیورا',1,420,565,[[420,565],[345,610],[495,610]],'معجون تازه رسید'),
+ npc('برام',2,190,465,[[190,465],[285,510],[120,545]],'شمشیرت رو تیز کنم؟'),
+ npc('سنا',3,390,1255,[[390,1255],[310,1310],[470,1310]],'آتش معبد روشنه'),
+ npc('میرا',4,170,1435,[[170,1435],[265,1480],[120,1520]],'اسب‌ها آماده‌ان'),
+ npc('الا',5,230,905,[[230,905],[320,950],[160,985]],'اتاق خالی داریم'),
+ npc('نارا',6,1210,925,[[1210,925],[1120,970],[1290,970]],'زخمی؟ بیا درمانگاه'),
+ npc('آمون',7,1150,525,[[1150,525],[1060,575],[1235,575]],'کریستال‌ها می‌درخشن'),
+ npc('رن',8,900,1305,[[900,1305],[810,1350],[990,1350]],'بهترین قیمت بازار!'),
+ npc('آردن',9,620,1545,[[620,1545],[535,1590],[705,1590]],'شهر امنه، قهرمان')];
 const snpcs=[
  npc('امید آسیابان',4,380,540,[[380,540],[520,620],[704,760],[560,900]],'گندم تازه آسیاب شد'),
  npc('طلا نانوا',5,940,800,[[940,800],[840,900],[940,980]],'نان گرم داریم!'),
@@ -744,6 +744,10 @@ function band14Furniture(name){const r=band14Room(name);let seed=0;for(const ch 
  ['lamp',1232,880,54,90,'🏮 چراغ دوم'],['decor',300,1220,90,90,'🪴 تزئین خانه'],['decor',1492,1220,90,90,'🗿 تزئین دوم'],
  ['carpet',896,980,340,300,'🧶 فرش'],['counter',896,725,612,110,'🛎 پیشخوان']]} // Band14 furniture template
 function pickInteract(cands){let best=null,bs=1e9;for(const c of cands){const sc=c.dist-(c.pri||0);if(sc<bs){bs=sc;best=c}}return best} // Band13 nearest+priority wins, pure
+function doorPick(hx,hy,ds){let best=null,bd=1e9;for(const d of ds){const travel=d.settlement||d.rootwood||d.ironhollow||d.forest,dx=hx-d.x,dy=hy-d.y,dist=Math.hypot(dx,dy);
+ if(!travel&&(dy<-55||dy>165||Math.abs(dx)>175))continue; // Band18 building prompt only on its own front step, never from behind or beside a neighbour sprite
+ const rad=travel?210:165,score=dist-(travel?110:0);if(dist<rad&&score<bd){bd=score;best=d}}return best} // Band18 nearest true door wins, pure
+function heroOccluded(hx,hy,rects){return rects.some(r=>hx>r[0]&&hx<r[0]+r[2]&&hy>r[1]&&hy<r[1]+r[3])} // Band18 hero inside a building sprite rect, pure
 function drawBand13Chests(){if(!BAND13.scope.includes(scene))return;const b=frameBounds||viewBounds(); // Band13 treasure chests, culled
  for(const c of BAND13.chests[scene]){if(c[0]<b.x0-80||c[0]>b.x1+80||c[1]<b.y0-80||c[1]>b.y1+80)continue;
   const opened=S.chests['band13-'+scene+'-'+c[0]+'-'+new Date().toDateString()];
@@ -2747,6 +2751,10 @@ function draw(){
  ents.sort((a,b)=>(a.y-b.y)||((a.tie||0)-(b.tie||0))); // Band9 painter sort every frame, never fixed layers
  const dispatch=e=>{if(e.q)drawProp(e.q);else if(e.b)renderBody(e.b);else if(e.occ)occluder(e.occ[0],e.occ[1],e.occ[2]);else if(e.bld)drawBuilding(e.bld);else if(e.sbld)drawSettleBuilding(e.sbld);else if(e.fnt){if(depthPass===1){x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(fountain.x,fountain.y+96,240,40,0,0,7);x.fill()}else drawFountain()}else if(depthPass!==1)drawCounter(w)};
  depthPass=1;for(const e of ents)dispatch(e);depthPass=2;for(const e of ents)dispatch(e);depthPass=0; // shadow pass then body pass
+ if(scene!=='inside'&&heroOccluded(hero.x,hero.y,scene==='city'?BUILDING_SOLIDS:(SETTLE[scene]?SETTLE[scene].solids:[]))){const bob2=Math.sin(tNow*5)*5; // Band18 hero beacon: never lost behind a building
+  ring(hero.x,hero.y+6,30+Math.sin(tNow*5)*4,'rgba(255,215,106,.95)');
+  x.font='900 30px Vazirmatn,Tahoma';x.textAlign='center';x.strokeStyle='rgba(40,20,0,.95)';x.lineWidth=6;
+  x.strokeText('▼',hero.x,hero.y-hero.h-34+bob2);x.fillStyle='#ffd76a';x.fillText('▼',hero.x,hero.y-hero.h-34+bob2)}
  // quest markers float above the exact NPC who owns the quest (! new, ؟ active, ? ready)
  const marker=(e,n)=>{const m=qMarker(n),bob=Math.sin(tNow*3.2+e.x)*4;
   x.font='900 32px Vazirmatn,Tahoma';x.textAlign='center';
@@ -2855,8 +2863,7 @@ function draw(){
  if(scene==='city'){
   for(const g of GATE_PLAZA)if(Math.hypot(hero.x-g.x,hero.y-g.y)<230)
    near={t:REGION_GATE[g.r][2]+' ورود به منطقه '+g.r+' · '+REGION_GATE[g.r][0]+' (سطح '+((g.r-1)*10+1)+')',nextRegion:g.r};
-  let bd=1e9;for(const d of doors){const dist=Math.hypot(hero.x-d.x,hero.y-d.y),rad=(d.settlement||d.rootwood||d.ironhollow||d.forest)?210:135;
-   const score=dist-((d.settlement||d.rootwood||d.ironhollow||d.forest)?110:0);if(!near&&dist<rad&&score<bd){bd=score;near={t:'🚪 ورود به '+d.n,d}}} // nearest door wins; gates interact from further, button always visible
+  if(!near){const d=doorPick(hero.x,hero.y,doors);if(d)near={t:'🚪 ورود به '+d.n,d,x:d.x,y:d.y}} // Band18 prompt names the building whose front step the hero truly stands on; gates interact from further
   if(!near)for(const n of npcs)if(!(n.insideT>0)&&Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],n};
   if(!near&&Math.hypot(hero.x-JOB_TOWER.x,hero.y-(JOB_TOWER.y+64))<175)near={t:'🏯 برج تغییر شغل · ورود و ارتقا',jobTower:1};
   if(!near&&Math.hypot(hero.x-fountain.x,hero.y-(fountain.y+150))<130)near={t:'⛲ نوشیدن از فواره کریستال',fountain:1};
