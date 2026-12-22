@@ -3,7 +3,7 @@ import { readFileSync, statSync, readdirSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // Ash City from zero v118: no image files, everything code-drawn.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 90000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-22-ash-city-hybrid25-v119'"), 'build v118');
+assert.ok(html.includes("const BUILD='2026-12-22-ash-city-only-v120'"), 'build v118');
 assert.ok(!/\.(webp|png|jpe?g|gif|svg|mp4)/i.test(html), 'zero image references in index');
 assert.ok(!html.includes('<img'), 'no img tags');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function drawWall','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -17,6 +17,6 @@ const bad=[];
  const p=d+'/'+e.name; if(e.isDirectory())walk(p);
  else if(/\.(webp|png|jpe?g|gif|svg|ico|avif|mp4|webm)$/i.test(e.name))bad.push(p)}})(new URL('..',import.meta.url).pathname.replace(/\/$/,''));
 assert.equal(bad.length,0,'zero image/video files in repo: '+bad.join(','));
-for(const k of ['ash-city-hybrid25-v119 design','Hybrid 2.5D bands 1-23, Ash City only','band3/5 terrain+roads','band4 side wall depth','band8 8-dir body one piece','band10 day/night cycle','band12 keeper beside own door','band14 keeper behind counter','band19 building body+side wall solid','complete brick wall impassable'])
+for(const k of ['ash-city-only-v120 design','Hybrid 2.5D bands 1-23, Ash City only','band3/5 terrain+roads','band4 side wall depth','band8 8-dir body one piece','band10 day/night cycle','band12 keeper beside own door','band14 keeper behind counter','band19 building body+side wall solid','complete brick wall impassable'])
   assert.ok(html.includes(k),'hybrid25 '+k);
 console.log('simple-engine ok: Ash City hybrid 2.5D, 11 buildings, zero image files');

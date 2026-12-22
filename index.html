@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-ash-city-hybrid25-v119">
+<meta name="etranom-build" content="2026-12-22-ash-city-only-v120">
 <title>ETRANOM — شهر خاکستر</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -57,12 +57,12 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-ash-city-hybrid25-v119';
-/* Design shown first: ash-city-hybrid25-v119 design. Hybrid 2.5D bands 1-23, Ash City only:
+const BUILD='2026-12-22-ash-city-only-v120';
+/* Design shown first: ash-city-only-v120 design. Hybrid 2.5D bands 1-23, Ash City only:
    three-quarter top-down camera, no rotation, no old map, no image files. Every building, NPC,
    prop, road and interior is drawn separately in code (framed entities),
    upright camera, single zoom for both axes (isekai pattern, adapted). */
-const cv=document.getElementById('cv'),x=cv.getContext('2d');
+const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1;
 function rs(){const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?vv.height:innerHeight);
  DPR=Math.min(devicePixelRatio||1,1.5);const budget=1100000;const px=W*H*DPR*DPR;
@@ -74,7 +74,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v, dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
 const hash=(a,b)=>{let h=(a*374761393+b*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295};
 const WORLD={w:2600,h:2000,wall:130};
 const B=[
-{id:'guild', name:'انجمن ماجراجویان',npc:'تورن',icon:'⚔️',x:1300,y:610,w:380,roof:'#5a3d99',wall:'#e8dcc4',acc:'#d4af37',sec:['ثبت ماجراجو','تابلوی مأموریت','تالار افتخار'],svc:'guild',desc:'قلب شهر خاکستر؛ مأموریت و رتبه از اینجا شروع می‌شود.'},
+{id:'guild', name:'انجمن ماجراجویان',npc:'تورن',icon:'⚔️',x:1300,y:610,w:340,roof:'#5a3d99',wall:'#e8dcc4',acc:'#d4af37',sec:['ثبت ماجراجو','تابلوی مأموریت','تالار افتخار'],svc:'guild',desc:'قلب شهر خاکستر؛ مأموریت و رتبه از اینجا شروع می‌شود.'},
 {id:'pvp',   name:'تالار نبرد',npc:'کای',icon:'🏟️',x:500, y:560,w:300,roof:'#8e2f4f',wall:'#e2d4c2',acc:'#ff7a9a',sec:['میدان نبرد','رده‌بندی','تمرین'],svc:'arena',desc:'با حریف تمرینی بجنگ و جایزه بگیر.'},
 {id:'stable',name:'اصطبل میرا',npc:'میرا',icon:'🐴',x:2100,y:560,w:300,roof:'#7a5a34',wall:'#e8d8b8',acc:'#c9a86a',sec:['اسب‌ها','زینی و افسار','علوفه'],svc:'stable',desc:'اسب کرایه کن و تندتر در شهر بدو.'},
 {id:'smith', name:'آهنگری برام',npc:'برام',icon:'🔨',x:500, y:940,w:300,roof:'#9a4a2a',wall:'#ddd0ba',acc:'#ff9a4a',sec:['سلاح‌ها','زره‌ها','کوره'],svc:'smith',desc:'سلاح را تیز و زره را محکم کن.'},
@@ -241,7 +241,7 @@ function interact(){if(panelOpen||!near)return;beep(700);
  else if(near.type==='fountain'){S.hp=maxHp();S.mp=maxMp();if(Math.random()<.5)S.skin++;hud();save();toast('⛲ از فواره کریستال نوشیدی؛ جان و مانا کامل شد.');event('fountain')}
  else if(near.type==='gate')openPanel('<h2>🏰 دروازه شمالی</h2><div class="sub">بیرون شهر در مرحله بعدی از صفر ساخته می‌شود؛ اول شهر خاکستر کامل شد، بعد آبادی‌ها و منطقه‌ها یکی‌یکی می‌آیند.</div>'+closeBtn)}
 $('act').addEventListener('click',interact);
-function camera(){const viewW=(W<H?780:1180)/S.zoom /* band1/15 camera: single zoom both axes, hero full body, building fits frame */;const z=W/viewW;const viewH=H/z;
+function camera(){const viewW=(W<H?860:1240)/S.zoom /* band1/15 camera: single zoom both axes, hero full body, building fits frame */;const z=W/viewW;const viewH=H/z;
  const mw=scene==='in'?1200:WORLD.w,mh=scene==='in'?820:WORLD.h;
  let cx=hero.x,cy=hero.y-30;
  cx=viewW>=mw?mw/2:clamp(cx,viewW/2,mw-viewW/2);
@@ -370,7 +370,7 @@ function drawLantern(px,py){shadow(px,py+3,16);x.fillStyle='#33291c';x.fillRect(
 function drawBody(px,py,dir,phase,moving,coat,hair,skin,face){ /* band8 8-dir body one piece, back hair north */
  shadow(px,py+4,30);const bob=moving?Math.abs(Math.sin(phase))*5:Math.sin(T*2+px)*1.6;
  const leg=moving?Math.sin(phase)*15:0,arm=moving?Math.sin(phase)*13:Math.sin(T*2+px)*3;
- x.save();x.translate(px,py-bob);x.scale(dir,1);
+ x.save();x.translate(px,py-bob);x.scale(dir*.84,.84);
  x.fillStyle='#2c2440';rr(-17+leg*.55,-40,14,40,6);x.fill();rr(3-leg*.55,-40,14,40,6);x.fill();
  x.fillStyle='#1c1628';rr(-19+leg*.55,-8,18,9,4);x.fill();rr(1-leg*.55,-8,18,9,4);x.fill();
  x.fillStyle=coat;rr(-24,-92,48,58,14);x.fill();
@@ -392,8 +392,13 @@ function drawCat(c){shadow(c.x,c.y+3,20);x.fillStyle=c.c;
  x.strokeStyle=c.c;x.lineWidth=6;x.beginPath();x.moveTo(c.x-22,c.y-16);
  x.quadraticCurveTo(c.x-42,c.y-30+Math.sin(T*3+c.a)*6,c.x-38,c.y-48);x.stroke();
  x.fillStyle='#241a30';x.beginPath();x.arc(c.x+27,c.y-25,2.6,0,7);x.fill()}
+let groundCache=null; /* v120 ground+wall painted once, blitted per frame: FPS without blur */
 function drawCity(cam){
- drawGround(cam);drawWall();
+ if(!groundCache){groundCache=document.createElement('canvas');groundCache.width=1300;groundCache.height=1000;
+  const g=groundCache.getContext('2d');g.scale(.5,.5);x=g;
+  drawGround({x:1300,y:1000,viewW:2600,viewH:2000});drawWall();x=mainX}
+ const gx0=cam.x-cam.viewW/2-60,gy0=cam.y-cam.viewH/2-60,gw=cam.viewW+120,gh=cam.viewH+120;
+ x.drawImage(groundCache,gx0*.5,gy0*.5,gw*.5,gh*.5,gx0,gy0,gw,gh);
  const ents=[];
  for(const b of B)ents.push({y:b.y,f:()=>drawBuilding(b,near&&near.b===b)});
  ents.push({y:FOUNTAIN.y+60,f:drawFountain});
@@ -484,9 +489,10 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
  const dayP=(T%240)/240,night=dayP>.62?Math.min(1,(dayP-.62)/.12):dayP<.08?1-dayP/.08:0; /* band10 day/night cycle, lanterns glow at night */
  if(night>0){x.fillStyle='rgba(18,22,64,'+(night*.26)+')';x.fillRect(0,0,W,H)}
  else if(dayP>.5){x.fillStyle='rgba(255,140,60,.07)';x.fillRect(0,0,W,H)}
- const vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.78);
- vg.addColorStop(0,'rgba(10,6,24,0)');vg.addColorStop(1,'rgba(10,6,24,.42)');
- x.fillStyle=vg;x.fillRect(0,0,W,H);
+ if(!frame._vg||frame._vw!==W||frame._vh!==H){frame._vw=W;frame._vh=H;
+  frame._vg=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.78);
+  frame._vg.addColorStop(0,'rgba(10,6,24,0)');frame._vg.addColorStop(1,'rgba(10,6,24,.42)')}
+ x.fillStyle=frame._vg;x.fillRect(0,0,W,H);
  if(now-miniT>250){miniT=now;drawMini()}}
 hud();drawMini();requestAnimationFrame(frame);
 setTimeout(()=>toast('🏰 به شهر خاکستر خوش آمدی؛ کنار هر ساختمان برو و تعامل بزن.'),600);
