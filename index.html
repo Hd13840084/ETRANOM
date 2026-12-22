@@ -1443,6 +1443,11 @@ function draw(){
  if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
   if(keeper)marker(insideKeeper,keeper)}
  x.restore();
+ // anime day/night cycle: 4-minute loop, dusk pink -> night indigo -> dawn gold (one flat fill, FPS-safe)
+ if(scene!=='inside'){const ph=(tNow%240)/240,night=Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2))*.34;
+  if(night>.02){x.fillStyle='rgba(38,28,92,'+night.toFixed(3)+')';x.fillRect(0,0,W,H);
+   x.fillStyle='rgba(255,240,200,'+(night*1.6).toFixed(3)+')';
+   for(let i=0;i<26;i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55);x.fillRect(sx,sy,2.4,2.4)}}} // stars at night
  // soft vignette
  if(detail>.6){const vg=x.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.88);
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,4,24,.42)');

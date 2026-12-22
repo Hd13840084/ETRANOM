@@ -336,3 +336,5 @@ console.log('simple-engine region-postcards ok');
 for(const k of ['emotePanel','doEmote','sendChat','chatLog','PETAL','احساسات انیمه‌ای'])
  if(!html.includes(k))throw new Error('emote/chat missing '+k);
 console.log('simple-engine anime-emote-online-chat ok');
+if(!html.includes('day/night cycle'))throw new Error('day/night missing');
+console.log('simple-engine anime-day-night ok');
