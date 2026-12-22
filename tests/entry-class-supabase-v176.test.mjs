@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync, existsSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sql = readFileSync(new URL('../database/etranom-entry-stats-supabase-v176.sql', import.meta.url), 'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-fresh-start-delete-supabase-v178'"), 'build v177');
+assert.ok(html.includes("const BUILD='2026-12-23-region-readability-v179'"), 'build v177');
 // exact v175 design: brand, steps, dice name, 2-column art cards, detail, one golden button
 for (const k of ['id="createGate"','id="heroNameInput"','id="randomNameBtn"','id="classGrid"','id="classDetail"','id="createHeroBtn"',
   'ETRANOM','ساخت قهرمان','۱','حساب','۲','نام و کلاس','۳','ورود به شهر','ساخت قهرمان و ورود به شهر خاکستر',
@@ -59,4 +59,4 @@ for (const k of ['begin;','commit;','etranom_classes','etranom_specs','etranom_d
   'etranom_player_profiles_display_name_lower_uidx','description_fa','strengths_fa','weaknesses_fa',
   "'character'","'ashCityV150'","'save_data',new_save","'updated_at',saved_at"])
   assert.ok(sql.includes(k),'sql '+k);
-console.log('fresh-start-delete-supabase-v178 ok: exact v175 art/name/10 explained classes/40 specs, existing hero skips, hardened Supabase hero RPC + 10-stat motor SQL');
+console.log('region-readability-v179 ok: exact v175 art/name/10 explained classes/40 specs, existing hero skips, hardened Supabase hero RPC + 10-stat motor SQL');
