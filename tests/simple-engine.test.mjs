@@ -139,7 +139,7 @@ assert.match(html,/function drawProp\(q\)/,'each prop designed separately');
 assert.match(html,/function drawFountain\(\)/,'fountain is its own animated structure');
 for(const k of ['pebble','grass','flower','tree','burntTree','bush','rock','crystal','barrel','crate','lamp','stump','column','shelf','table','chair','plant','candle'])
   assert.match(html,new RegExp("case '"+k+"':"),'framed prop kind '+k);
-assert.match(html,/scatter\('city','pebble',180/,'placed pebble clusters within detail budget');
+assert.match(html,/scatter\('city','pebble',320/,'placed pebble clusters within detail budget');
 assert.match(html,/scatter\('forest','burntTree',42/,'placed burnt trees');
 assert.match(html,/unified painter's algorithm/,'buildings props bodies depth-sort together');
 assert.match(html,/ents\.sort\(\(a,b\)=>a\.y-b\.y\)/,'ground-contact Y sort every frame');
@@ -156,7 +156,7 @@ assert.match(html,/fpsEma<28/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/if\(q\.tall&&inView\(q,frameBounds\)\)/,'tall props culled to viewport');
 assert.match(html,/if\(inView\(d,frameBounds\)\)ents\.push/,'buildings culled to viewport');
-assert.match(html,/scatter\('city','pebble',180,2048,1536,0,0,\.3,\.5\)/,'pebbles at real small scale');
+assert.match(html,/scatter\('city','pebble',320,2048,1536,0,0,\.3,\.5\)/,'pebbles at real small scale');
 assert.match(html,/front and side planes share ridge and eave/,'roof planes share ridge endpoints, never displaced');
 assert.match(html,/if\(dist<330\)sign\(d\.n/,'building labels only when near, no overlap clutter');
 assert.match(html,/x\.lineWidth=3\.2/,'hero legs slim, attached and natural');

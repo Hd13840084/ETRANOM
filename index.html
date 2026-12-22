@@ -241,14 +241,14 @@ function scatter(scene,kind,count,Wd,Ht,tall=0,solid=0,smin=.75,smax=1.3){
  }
 }
 // city: ground detail frames + tall framed props, each placed separately
-scatter('city','pebble',180,2048,1536,0,0,.3,.5);scatter('city','grass',130,2048,1536,0,0,.55,.9);
-scatter('city','flower',64,2048,1536,0,0,.55,.85);scatter('city','leaf',42,2048,1536,0,0,.55,.85);
-scatter('city','tree',30,2048,1536,1,24,.62,1);scatter('city','bush',30,2048,1536,1,18,.65,1);
+scatter('city','pebble',320,2048,1536,0,0,.3,.5);scatter('city','grass',260,2048,1536,0,0,.55,.9);
+scatter('city','flower',150,2048,1536,0,0,.55,.85);scatter('city','leaf',42,2048,1536,0,0,.55,.85);
+scatter('city','tree',58,2048,1536,1,24,.62,1);scatter('city','bush',70,2048,1536,1,18,.65,1);
 scatter('city','rock',22,2048,1536,1,20,.55,.85);scatter('city','crystal',12,2048,1536,1,15,.5,.78);
 scatter('city','barrel',18,2048,1536,1,18,.7,1);scatter('city','crate',16,2048,1536,1,20,.7,1);
 lamps.forEach(L=>addProp('city','lamp',L[0],L[1],1,1,12));
 // forest: burnt trees, stumps, ruins, rocks and embers as separate entities
-scatter('forest','pebble',140,1920,1280,0,0,.3,.5);scatter('forest','grass',90,1920,1280,0,0,.55,.9);
+scatter('forest','pebble',260,1920,1280,0,0,.3,.5);scatter('forest','grass',190,1920,1280,0,0,.55,.9);
 scatter('forest','ash',70,1920,1280);scatter('forest','burntTree',42,1920,1280,1,22,.65,1.05);
 scatter('forest','stump',20,1920,1280,1,18,.65,1);scatter('forest','rock',30,1920,1280,1,22,.55,.9);
 scatter('forest','crystal',14,1920,1280,1,15,.5,.8);scatter('forest','column',12,1920,1280,1,20,.65,.95);
@@ -640,7 +640,7 @@ function drawBuilding(d){
  const st=BUILDING_STYLE[d.n]||['#3a2c57','#5d4878','#ffd76a'];
  const dist=Math.hypot(hero.x-d.x,hero.y-d.y),open=Math.max(0,Math.min(1,(170-dist)/115));
  // One scale system: hero 78, door 54x88, wall 214x158, roof 58, depth 46.
- const Wd=d.forest?220:188,Ht=d.forest?164:140,roofH=d.forest?58:52,base=d.y+34,cx=d.x,dep=46;
+ const Wd=d.forest?300:262,Ht=d.forest?224:196,roofH=d.forest?82:74,base=d.y+34,cx=d.x,dep=46;
  const fx=cx-Wd/2,fy=base-Ht,ridgeY=fy-roofH,sideDrop=dep*.42;
  x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(cx+dep/2,base+13,Wd*.58,24,0,0,7);x.fill();
  x.fillStyle='#4a3f5e';x.beginPath();x.roundRect(fx-10,base-12,Wd+dep+20,24,7);x.fill();
