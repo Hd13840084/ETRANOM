@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-chain-anime-journey-v76"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-chain-anime-journey-v76"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-morning-screen-v77"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-morning-screen-v77"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -145,7 +145,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-chain-anime-journey-v76'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-morning-screen-v77'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
 const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?380000:650000; // mobile crash root: decoded plates + full canvas blew phone RAM, tab kicked out
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=IS_MOBILE?.08:.16; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -2905,7 +2905,7 @@ function draw(){
  // sunset orange -> night cold -> midnight darkest; ambient keyframes lerped, dawn/dusk warm grade, no jump
  if(scene!=='inside'&&BAND10.scope.includes(scene)){const L=lightState(),A=L.amb;
   if(cleanCore){const ind=(.03+.14*L.dark).toFixed(3);x.fillStyle='rgba(22,14,46,'+ind+')';x.fillRect(0,0,W,H); // indigo grade follows night: morning/noon bright, midnight dark style
-  if(L.sunEl>0){x.fillStyle='rgba(255,226,170,'+(.13*L.sunEl).toFixed(3)+')';x.fillRect(0,0,W,H)}} // daylight wash: plate reads morning-bright at 08:00, fades to sunset
+  if(L.sunEl>0){x.save();x.globalCompositeOperation='screen';x.fillStyle='rgba(255,214,150,'+(.42*L.sunEl).toFixed(3)+')';x.fillRect(0,0,W,H);x.restore()}} // daylight screen wash: dark plate reads morning-bright at 08:00, noon brightest, fades to sunset
   const ambA=Math.min(.5,A[4]/L.bright);if(ambA>.045){x.fillStyle='rgba('+(A[1]|0)+','+(A[2]|0)+','+(A[3]|0)+','+ambA.toFixed(3)+')';x.fillRect(0,0,W,H)} // ambient grade, skipped when invisible (FPS full-screen pass saved)
   if(L.dark>.45){x.fillStyle='rgba(255,240,200,1)'; // stars fade in, never pop
    for(let i=0;i<(fpsEma<35?10:26);i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55),tw=((L.dark-.45)*1.6)*(.6+.4*Math.sin(tNow*2.4+i*1.9));x.globalAlpha=Math.max(0,Math.min(1,tw));x.fillRect(sx,sy,2.4,2.4)}x.globalAlpha=1}
