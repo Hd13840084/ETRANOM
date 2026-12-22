@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync, readdirSync, existsSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-// v141: designs v139-v141 shown first and approved; real movement animations,
-// wall bigger city four gates, two side gates corrected, animated doors/NPCs.
+// v142/v143: designs shown first and approved; delete door shapes only,
+// keep natural entrance + golden button, harmonious interiors, slower hero legs.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 90000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-22-animations-wall-gates-v141'"), 'build v141');
+assert.ok(html.includes("const BUILD='2026-12-22-no-door-shapes-interiors-legs-v143'"), 'build v143');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -20,15 +20,23 @@ const images=[];
  const p=d+'/'+e.name; if(e.isDirectory())walk(p);
  else if(/\.(webp|png|jpe?g|gif|svg|ico|avif|mp4|webm)$/i.test(e.name))images.push(p)}})(new URL('..',import.meta.url).pathname.replace(/\/$/,''));
 assert.equal(images.length,14,'wall city + hero anim + npc anim + 11 interiors: '+images.join(','));
-for(const k of ['designs shown first v139 movement animations','v140 wall bigger city four gates','v141 two side gates corrected','real walk/run/idle/turn/interact frames','NPC idle talk work walk','exact v141 city plate combined by code not describe','complete impassable wall','west/east gates sideways in side walls','old shapes replaced'])
-  assert.ok(html.includes(k),'v141 design '+k);
-for(const k of ['assets/ash-city-wall-gates.webp','assets/movement-animations.webp','assets/npc-animations.webp','assets/interiors/','function drawFrame','function heroFrame','function drawHero','function drawNpc','toggleHeroStyle','animated NPC beside own v141 door','keeper talk/work animation','guest walk frame','interior door opens/closes too','animation tied to real distance','walk and run speeds','turn without flipping like a sheet','interact reach animation','idle breathing'])
-  assert.ok(html.includes(k),'v141 animation/interior '+k);
-for(const k of ['function drawDoorLeaves','function updateDoor','doorHold','every door opens/closes and is the real entrance','new-quality door integrated in v141 building','building footprint solid, real door step open','complete wall around city impassable','function insideWall','WALL_POLY'])
-  assert.ok(html.includes(k),'v141 doors/wall '+k);
-for(const k of ['v141 bigger city camera','W<H?880:1240','old-video HUD minimap','FPS60 adaptive','imageSmoothingQuality=\'high\'','دروازه شمالی — خروج از شهر','دروازه جنوبی — گرین‌فیلد','دروازه غربی — روت‌وود','دروازه شرقی — آیرون‌هالو'])
-  assert.ok(html.includes(k),'v141 quality/gates '+k);
+for(const k of ['designs shown first v142 no door shapes interiors scale','v143 hero legs slower','delete flat door shapes only','keep natural entrance and golden button','wider harmonious interiors','calmer walk/run leg cadence','old shapes replaced'])
+  assert.ok(html.includes(k),'v142/v143 design '+k);
+for(const k of ['function updateEntrance','entranceAnim','type:\'entrance\'','⬆️ ورود به','⬇️ خروج از','natural entrance in city plate + golden button only','exit entrance ring only, no door shape','building footprint solid, natural entrance step open','complete wall around city impassable','function insideWall','WALL_POLY'])
+  assert.ok(html.includes(k),'v142 entrance/wall '+k);
+for(const k of ['drawDoorLeaves','archPath','doorW','doorH','doorAnim','updateDoor','doorHold','🚪 ورود','🚪 خروج'])
+  assert.ok(!html.includes(k),'door shape deleted '+k);
+for(const k of ['scene===\'in\'?(W<H?1020:1320)','wider interior camera so furniture is smaller and harmonious','scene===\'in\'?195:158','indoor hero scale harmonized with furniture','harmonious keeper/guest places per distinct interior','kp[0],kp[1],192','guestX,gp[1],184','indoor scale harmonized','keeper talk/work animation','guest walk frame'])
+  assert.ok(html.includes(k),'v142 interior scale '+k);
+for(const k of ['hero.phase+=moved/(hero.running?52:48)','walk about 6.4 frame changes/sec','run about 8.9','front/back phase doubling removed','cyc[Math.floor(hero.phase)%4]','hero.phase*Math.PI/4','hero.phase+=dt*4.2','walk and run speeds','turn without flipping like a sheet','interact reach animation','idle breathing'])
+  assert.ok(html.includes(k),'v143 legs '+k);
+assert.ok(!html.includes('hero.phase*2'),'front/back legs not doubled');
+assert.ok(!html.includes('moved/(hero.running?34:27)'),'old fast leg cadence deleted');
+for(const k of ['assets/ash-city-wall-gates.webp','assets/movement-animations.webp','assets/npc-animations.webp','assets/interiors/','function drawFrame','function heroFrame','function drawHero','function drawNpc','toggleHeroStyle','animated NPC beside own natural entrance'])
+  assert.ok(html.includes(k),'animation/interior '+k);
+for(const k of ['W<H?880:1240','old-video HUD minimap','FPS60 adaptive','imageSmoothingQuality=\'high\'','دروازه شمالی — خروج از شهر','دروازه جنوبی — گرین‌فیلد','دروازه غربی — روت‌وود','دروازه شرقی — آیرون‌هالو'])
+  assert.ok(html.includes(k),'quality/gates '+k);
 assert.ok(!html.includes('<b>☰</b>'),'menu icon not tofu glyph');
-for(const k of ['function loadPlate','plateReady','rel="preload" as="image"','no floating doors/NPCs/hero until the city plate is really ready','retry on error or 12s stall'])
-  assert.ok(html.includes(k),'v141 loading '+k);
-console.log('simple-engine ok: Ash City animations + wall bigger city + four gates v141');
+for(const k of ['function loadPlate','plateReady','rel="preload" as="image"','no floating entrances/NPCs/hero until the city plate is really ready','retry on error or 12s stall'])
+  assert.ok(html.includes(k),'loading '+k);
+console.log('simple-engine ok: no door shapes + harmonious interiors + slower hero legs v143');
