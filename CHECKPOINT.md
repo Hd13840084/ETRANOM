@@ -51,3 +51,4 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Elite hunt: per-region elite battle, bonus coin+potion, wins saved
 
 - Anime caravan trade: daily escort to Grainfield/Rootwood/Ironhollow, risk/reward, ambush partial loot
+- Anime season pass: weekly 5 tiers from kills+quests, one-time claims

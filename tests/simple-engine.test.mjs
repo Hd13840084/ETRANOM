@@ -425,3 +425,6 @@ console.log('simple-engine anime-elite-hunt ok');
 
 for(const k of ['CARAVAN','caravanPanel','sendCaravan','کاروان تجاری','S.caravan'])assert(html.includes(k),'caravan '+k);
 console.log('simple-engine anime-caravan ok');
+
+for(const k of ['PASS','passPanel','claimPass','passPts','گذرنامه فصل'])assert(html.includes(k),'pass '+k);
+console.log('simple-engine anime-season-pass ok');
