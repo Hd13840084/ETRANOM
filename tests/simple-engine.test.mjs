@@ -151,8 +151,8 @@ assert.doesNotMatch(html,/x\.drawImage\(img,0,0,w\.w,w\.h\)/,'no single plate im
 console.log('simple-engine framed-separate-entities ok');
 
 // FPS + scale fix stage (live check: 10 FPS, oversized pebbles, displaced roofs)
-assert.match(html,/qDpr=innerWidth>900\?\.55:\.65,detail=\.45/,'render starts at light DPR/detail for high FPS');
-assert.match(html,/fpsEma<24/,'adaptive quality drops DPR and detail in tiers');
+assert.match(html,/qDpr=innerWidth>900\?.5:\.6,detail=\.35/,'render starts at light DPR/detail for high FPS');
+assert.match(html,/fpsEma<30/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/propsInView\(frameBounds\)\)if\(q\.tall\)/,'tall props culled to viewport via spatial grid');
 assert.match(html,/bodies\.forEach\(b=>\{if\(b\.e===hero\|\|inView\(b\.e,frameBounds\)\)/,'bodies culled to viewport');
@@ -286,3 +286,8 @@ console.log('simple-engine anime-road-life ok');
 // FPS cached gate gradient
 for(const k of ['gateGlow','cached portal gradient','shed at low detail'])if(!html.includes(k))throw new Error('fps gate missing '+k);
 console.log('simple-engine fps-gate-cache ok');
+
+// outer map texture + filled districts + movement FPS
+for(const k of ['animeGroundPattern','animeRoadPattern','cobble stone clusters','grass blades','drawOuterDistricts','filled outer districts, not empty purple','small anime house','textured stone boundary wall','brick courses, textured wall','movement FPS prop budget','movement FPS: shed DPR/detail early','sharper anime texture cache'])
+ if(!html.includes(k))throw new Error('outer texture missing '+k);
+console.log('simple-engine outer-texture-districts-fps ok');
