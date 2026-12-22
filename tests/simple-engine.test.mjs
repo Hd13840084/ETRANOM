@@ -407,3 +407,6 @@ console.log('simple-engine anime-arena-season ok');
 
 for(const k of ['FEST','festPanel','claimFest','جشن آبادی‌ها'])assert(html.includes(k),'fest '+k);
 console.log('simple-engine anime-settlement-festival ok');
+
+for(const k of ['concertPanel','startConcert','stopConcert','کنسرت انیمه‌ای','TRICKS','trickPanel','trainTrick','آموزش همراه','wbossPanel','claimWboss','باس جهانی'])assert(html.includes(k),'concert-trick-wboss '+k);
+console.log('simple-engine anime-concert-trick-wboss ok');
