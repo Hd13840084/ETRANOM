@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-superb-interiors-v73"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-superb-interiors-v73"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-anime-bigger-v74"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-anime-bigger-v74"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -111,6 +111,8 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 #boot{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#3a2163,#170d2b 72%);text-align:center;transition:opacity .45s}#boot.off{opacity:0;pointer-events:none}#boot b{display:block;font-size:34px;color:#ffd76a;letter-spacing:3px}#boot small{color:#cbb8ff;font-size:15px}#boot i{display:block;width:150px;height:8px;margin:16px auto 0;border-radius:99px;background:#ffffff22;overflow:hidden}#boot i:before{content:"";display:block;height:100%;width:45%;border-radius:99px;background:linear-gradient(90deg,#c9a227,#ffd76a);animation:bootBar 1s ease-in-out infinite alternate}@keyframes bootBar{to{transform:translateX(-120px)}}
 #errbox{position:fixed;inset:auto 12px calc(86px + env(safe-area-inset-bottom)) 12px;z-index:99;display:none;background:linear-gradient(160deg,#4a1030f5,#241038f8);border:2px solid #c9a227;border-radius:20px;padding:14px 16px;color:#fff;box-shadow:0 12px 34px #000c;line-height:1.9}#errbox b{color:#ffe9b0}#errbox button{margin-top:8px;background:linear-gradient(#ffe3f1,#c9a227);border:0;border-radius:999px;padding:10px 20px;font:900 15px Vazirmatn,Tahoma;cursor:pointer}
 
+/* Anime bigger: violet-pink-gold JRPG, larger readable HUD */
+#panel{border-width:3px;border-radius:28px;background:linear-gradient(165deg,#2c1c4df8,#140b28fa)}#stat{border-radius:26px;padding:12px 16px}#top button{border-radius:20px;padding:10px 8px}.pill{font-size:19px;padding:14px 30px;border-radius:999px;box-shadow:0 10px 28px #000a,inset 0 2px 0 #fff8}.tile,.row,.card{border-radius:24px}
 /* Band16 UI: pixel-harmonious obsidian gold, readable organized windows */
 :root{--ui:1}
 #stat{font-size:calc(14px*var(--ui))}#top button{font-size:calc(11px*var(--ui))}
@@ -143,7 +145,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-superb-interiors-v73'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-anime-bigger-v74'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.16; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function mkCanvas(w,h){const c=document.createElement('canvas');c.width=Math.max(2,Math.round(w)||2);c.height=Math.max(2,Math.round(h)||2);return c} // safe canvas: width assignment can never hit undefined
@@ -665,7 +667,7 @@ const hash2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.f
 let parts=[],embers=Array.from({length:28},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 const toastQ=[];let toastBusy=0;function toast(t){if(toastQ.length>4)toastQ.shift();toastQ.push(t);pumpToast()} // Band16 notification queue: no message overwritten
 function pumpToast(){if(toastBusy||!toastQ.length)return;toastBusy=1;const e=document.getElementById('toast');e.textContent=toastQ.shift();e.style.display='block';e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>{e.style.display='none';toastBusy=0;pumpToast()},260)},2200)}
-let camZoom=1;function viewW(){const base=scene==='inside'?(W<H?1160:1480):(W<H?700:1080);return base/Math.max(.55,Math.min(1.8,camZoom))} // interior wide sectioned view like video: counter+sections+carpet in frame, furniture never huge // first superb core camera restored, Band15 smooth zoom state, never instant jump; hero large fully visible sizes untouched
+let camZoom=1;const ANIME_BIG={cityView:[620,940],insideView:[980,1260],building:392,settle:368,counter:540,rug:[380,330],designs:['anime-bigger-city.webp','anime-bigger-buildings.webp','anime-bigger-interiors.webp']};function animeBigVerify(m){return{ok:(m.building>326)+(m.settle>308)+(m.counter>440)+(m.cityView[0]<700)+(m.insideView[0]<1160)+(m.designs.length===3),total:6}}function viewW(){const base=scene==='inside'?(W<H?980:1260):(W<H?620:940);return base/Math.max(.55,Math.min(1.8,camZoom))} // interior wide sectioned view like video: counter+sections+carpet in frame, furniture never huge // first superb core camera restored, Band15 smooth zoom state, never instant jump; hero large fully visible sizes untouched
 function scale(){return W/viewW()}
 // Hybrid 2.5D core (Eron spec): 55deg three-quarter camera, pixel-perfect,
 // terrain elevation terraces, 8-direction facing, directional sun shadow.
@@ -1858,8 +1860,8 @@ function drawGround(w){
    x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=2;x.strokeRect(tx+ox+2,ty+2,bw-4,bh-4);
    x.strokeStyle='rgba(255,215,106,.08)';x.beginPath();x.moveTo(tx+ox+8,ty+10);x.lineTo(tx+ox+bw-14,ty+10);x.stroke()}
   for(let i=0;i<3;i++){const wx=430+i*466,wy=118,fl=.3+.7*L.window;
-   x.fillStyle='#17102a';x.beginPath();x.roundRect(wx-66,wy-8,132,206,58);x.fill();
-   x.fillStyle='rgba(255,205,120,'+(.22+.58*fl)+')';x.beginPath();x.roundRect(wx-56,wy,112,190,50);x.fill();
+   x.fillStyle='#17102a';x.beginPath();x.roundRect(wx-76,wy-10,152,222,66);x.fill();
+   x.fillStyle='rgba(255,205,120,'+(.22+.58*fl)+')';x.beginPath();x.roundRect(wx-64,wy,128,202,56);x.fill();
    x.strokeStyle='#3a2400';x.lineWidth=6;x.stroke();
    x.beginPath();x.moveTo(wx,wy);x.lineTo(wx,wy+190);x.moveTo(wx-56,wy+95);x.lineTo(wx+56,wy+95);x.stroke();
    x.fillStyle=accent;x.fillRect(wx-72,wy+192,144,12);x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=2;x.strokeRect(wx-72,wy+192,144,12)}
@@ -2383,9 +2385,9 @@ function drawIntegratedBuilding(name,img,cellX,cellY,doorX,doorY,bw){
  const dist=Math.hypot(hero.x-doorX,hero.y-doorY);
  if(dist<300)sign(name,cx,a.y-10,dist<220?1:.8)} // one near label only
 function drawSettleBuilding(h){ensureImg('settleHouses');const[n,bx,by,ci]=h;
- drawIntegratedBuilding(n,IMG.settleHouses,(ci%4)*448,((ci/4)|0)*448,bx,by,308)} // settlement house same video scale as city, door anchored
+ drawIntegratedBuilding(n,IMG.settleHouses,(ci%4)*448,((ci/4)|0)*448,bx,by,ANIME_BIG.settle)} // settlement house same video scale as city, door anchored
 function drawBuilding(d){ensureImg('houses');const cell=HOUSE_CELL[d.n];
- if(cell){drawIntegratedBuilding(d.n,IMG.houses,cell[0],cell[1],d.x,d.y,326);return} // city building entity over plate, entrance invisible-seam integrated
+ if(cell){drawIntegratedBuilding(d.n,IMG.houses,cell[0],cell[1],d.x,d.y,ANIME_BIG.building);return} // city building entity over plate, entrance invisible-seam integrated
  const st=BUILDING_STYLE[d.n]||['#3a2c57','#5d4878','#ffd76a'];
  const dist2=Math.hypot(hero.x-d.x,hero.y-d.y),open=Math.max(0,Math.min(1,(170-dist2)/115));
  // One scale system: hero 78, door 54x88, wall 214x158, roof 58, depth 46.
@@ -2484,9 +2486,9 @@ function drawBand14Interior(w){const room=band14Room(insideName);if(!room)return
     furniture grounded at floor base, no plate overlay, no floating shelf */
  for(let i=0;i<3;i++){const sx=300+i*596,sy=392;
   x.strokeStyle='#2c1a0c';x.lineWidth=6;x.beginPath();x.moveTo(sx-70,sy-34);x.lineTo(sx-70,sy+26);x.moveTo(sx+70,sy-34);x.lineTo(sx+70,sy+26);x.stroke();
-  x.fillStyle='#241638';x.beginPath();x.roundRect(sx-118,sy-38,236,62,10);x.fill();
+  x.fillStyle='#241638';x.beginPath();x.roundRect(sx-140,sy-42,280,72,14);x.fill();
   x.strokeStyle=room[6];x.lineWidth=3;x.stroke();
-  x.fillStyle='#fff3d6';x.font='800 25px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(room[7][i],sx,sy+4)}
+  x.fillStyle='#fff3d6';x.font='800 29px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(room[7][i],sx,sy+6)}
  for(let i=0;i<3;i++){const sx=[330,1462,896][i],sy=[760,760,520][i],ic=(room[8]||'✦ ✦ ✦').split(' ')[i]||'✦';
   if(i===2&&Math.abs(sx-896)<10)continue; // back station is counter ware row, sides are floor stations
   x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(sx,sy+52,86,16,0,0,7);x.fill();
@@ -2546,7 +2548,7 @@ function drawBand14Interior(w){const room=band14Room(insideName);if(!room)return
 }
 function drawInsideRoom(w){drawBand14Interior(w);
  /* Rectangular framed rug tiles, never a trapezoid carpet overlay */
- const rugX=w.w/2-150,rugY=838,rugW=300,rugH=288,room2=band14Room(insideName),acc=room2?room2[6]:'#ffd76a';
+ const rugX=w.w/2-190,rugY=812,rugW=380,rugH=330,room2=band14Room(insideName),acc=room2?room2[6]:'#ffd76a';
  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(rugX+6,rugY+8,rugW,rugH);
  x.fillStyle='#3d2b3a';x.fillRect(rugX,rugY,rugW,rugH); // woven rug base, muted dark, never red grid
  x.fillStyle='#46334a';x.fillRect(rugX+18,rugY+18,rugW-36,rugH-36);
@@ -2566,7 +2568,7 @@ function drawInsideRoom(w){drawBand14Interior(w);
 function drawCounter(w){
  /* Segmented counter entity: legs, framed front panels, top slab, ware slots.
     No single counter bar floating over a plate. */
- const room=band14Room(insideName),cx=w.w/2,cy=690,cw=440; // counter human scale vs hero 72, keeper visible behind it
+ const room=band14Room(insideName),cx=w.w/2,cy=690,cw=ANIME_BIG.counter; // counter human scale vs hero 72, keeper visible behind it
  x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(cx,cy+96,232,26,0,0,7);x.fill();
  x.fillStyle='#3a2400';for(const sd of[-1,1])x.fillRect(cx+sd*(cw/2-34)-12,cy+58,24,38);
  for(let i=0;i<6;i++){const px=cx-cw/2+i*cw/6;
@@ -2708,7 +2710,7 @@ function draw(){
  const cleanCore=['city','settlement','rootwood','ironhollow'].includes(scene); // clean first-superb map: plate is the map, band systems stay, overlay layers off
  drawGround(w);if(!cleanCore)drawHybridTerrain(w);if(!cleanCore)drawBand3Terrain(w);if(!cleanCore)drawBand11Water(w); // Band11 water waves reflection foam shore shallow deep city+3 settlements // Band3 layered terrain types details elevation city+3 settlements
  if(!cleanCore)drawBand5Roads(w); // Band5 road network types width plaza curves edges elevation NPC city+3 settlements
- if(!cleanCore){drawBand17Identity(w);drawBand18Env(w)} else if(detail>.08&&fpsEma>20)drawBand18Env(w); // clean: subtle env only when FPS proves it // Band18 environmental animation leaves grass water smoke lamp birds clouds npc shadows-time
+ if(!cleanCore){drawBand17Identity(w);drawBand18Env(w)} else if(detail>.08&&fpsEma>20)drawBand18Env(w);if(cleanCore&&scene==='city'&&detail>.08&&fpsEma>20){for(let i=0;i<12;i++){const px=cam.x-560+((i*173+tNow*(24+i*3))%1120),py=cam.y-420+((i*149+tNow*(18+i*2))%840);x.save();x.translate(px,py);x.rotate(tNow+i);x.fillStyle='rgba(255,170,205,.72)';x.beginPath();x.ellipse(0,0,9,5,0,0,7);x.fill();x.restore()}} /* anime sakura petals, FPS budgeted, no map overlay clutter */ // clean: subtle env only when FPS proves it // Band18 environmental animation leaves grass water smoke lamp birds clouds npc shadows-time
  if(!cleanCore&&Math.abs(camYaw)>.02)draw3DGeometry(w); // Band1 real 3D prism depth layer, visible while camera rotated; clean core: no prism overlay on plate buildings
  if(scene!=='city'&&scene!=='settlement')drawRoadLife(w);
  if(!cleanCore){drawGroundDetails(w);drawBand2Graphics(w)} // Band2 graphics detail layer city+3 settlements; clean core plate already detailed
