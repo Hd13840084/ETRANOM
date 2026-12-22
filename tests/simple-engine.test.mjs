@@ -4,7 +4,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 105000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-23-regions-10x5-v161'"), 'build v161 regions 10x5 exact v160, settlements kept, cats on ground kept, online account kept');
+assert.ok(html.includes("const BUILD='2026-12-23-fps-v162'"), 'build v162 FPS first, regions/settlements/cats/online kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -63,4 +63,6 @@ assert.ok(!html.includes('for(const n of npcs)ents.push'),'settlement NPCs not d
 for(const k of ['v161 regions exact v160 design approved by Eron','assets/regions-10.webp','function drawRegions','const REGIONS=','const ZONES=','regionReturn','online players in regions','جنگل سوخته','پایتخت ابسیدین','ویرانه‌های ریشه‌پوش'])
   assert.ok(html.includes(k),'v161 regions '+k);
 assert.equal([...html.matchAll(/zones:\[\[/g)].length,10,'exactly 10 regions');
-console.log('simple-engine ok: settlements complete, city NPCs only, cats on ground, online account, no extra buttons v161 regions 10x5');
+for(const k of ['v162 FPS first','cached per scene','no world render behind login gate','adaptive-resolution cooldown','near scan throttled','minimap plate/buildings/title cached','authOpen=false'])
+  assert.ok(html.includes(k),'v162 fps '+k);
+console.log('simple-engine ok: settlements complete, city NPCs only, cats on ground, online account, no extra buttons v162 FPS, v161 regions 10x5 kept');

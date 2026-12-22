@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-regions-10x5-v161">
-<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-10x5-v161"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-10x5-v161"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-10x5-v161">
+<meta name="etranom-build" content="2026-12-23-fps-v162">
+<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-fps-v162"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-fps-v162"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-fps-v162">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -46,7 +46,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 @media (max-width:640px){#status{min-width:164px;padding:6px 9px}#status .nm{font-size:14px}#coins{font-size:12px}.qb{width:52px;height:52px;font-size:11px}#mini{top:calc(136px + env(safe-area-inset-top,0px))}#mini canvas{width:118px;height:91px}#joy{width:104px;height:104px}#act{padding:12px 28px;font-size:17px}} /* v129 compact HUD portrait: houses/map visible, not covered */
 
 #onlineBadge{position:fixed;z-index:11;top:calc(42px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#10251acc;border:1.5px solid #4ade80;border-radius:999px;padding:2px 12px;font-weight:900;font-size:12px;color:#bbf7d0;display:none}
-#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=2026-12-23-regions-10x5-v161') center/cover}
+#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=2026-12-23-fps-v162') center/cover}
 #authGate.hidden{display:none}
 #authCard{width:min(430px,94vw);background:linear-gradient(165deg,#2e1f52f2,#180f30f5);border:2.5px solid #d4af37;border-radius:24px;padding:24px 22px;box-shadow:0 18px 55px #000;text-align:center}
 #authCard h1{margin:0;color:#ffe9a8;font-size:34px;letter-spacing:1px}
@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-regions-10x5-v161'; /* v161 regions exact v160 design approved by Eron: code combines exact plate pieces not describe, north gate to region 1, 10 adjacent combined regions each exactly 5 zones (50 zones), zone monsters and text-card battle, return gate, online presence in regions, no extra buttons; v158 city NPCs only: settlement NPCs no longer drawn inside Ash City (no overlap, lighter frame); v157 settlements complete exact interiors NPC complete: designs shown first v156 Grainfield Rootwood Ironhollow approved by Eron, exact plates combined by code not describe, 16 settlement interiors, 10 settlement NPCs complete services quests, return gates, online presence in settlements, no extra buttons; v154 cats stay on open plaza ground, never on clinic roof edge */ /* design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced, Supabase account first, realtime presence, cloud save merge */
+const BUILD='2026-12-23-fps-v162'; /* v162 FPS first (Eron priority): cached place lists, no world render behind login gate, adaptive-resolution cooldown so canvas is not reallocated every half second, throttled near/DOM writes, cached minimap plate; no detail, shape or button removed; v161 regions exact v160 design approved by Eron: code combines exact plate pieces not describe, north gate to region 1, 10 adjacent combined regions each exactly 5 zones (50 zones), zone monsters and text-card battle, return gate, online presence in regions, no extra buttons; v158 city NPCs only: settlement NPCs no longer drawn inside Ash City (no overlap, lighter frame); v157 settlements complete exact interiors NPC complete: designs shown first v156 Grainfield Rootwood Ironhollow approved by Eron, exact plates combined by code not describe, 16 settlement interiors, 10 settlement NPCs complete services quests, return gates, online presence in settlements, no extra buttons; v154 cats stay on open plaza ground, never on clinic roof edge */ /* design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced, Supabase account first, realtime presence, cloud save merge */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -178,11 +178,12 @@ const maxHp=()=>100+S.lv*12,maxMp=()=>50+S.lv*5,xpNeed=()=>S.lv*100;
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}},400);if(window.scheduleCloudSave)window.scheduleCloudSave()}
 addEventListener('pagehide',()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}});
 const hero={x:1024,y:1160,dir:1,face:'s',phase:0,moving:false,running:false,speed:0,vx:0,vy:0,lean:0,sway:0,actionT:0,turnT:0,dust:[]}; /* v149 natural acceleration, braking, lean and stride state */
-let scene='city',curB=null,near=null,panelOpen=false,battle=null,entranceAnim=null,heroAlpha=1;
+let scene='city',curB=null,near=null,panelOpen=false,battle=null,entranceAnim=null,heroAlpha=1,authOpen=true; /* v162 no world render behind login gate */
 const npcs=[...B.map((b,i)=>({b,scene:'city',x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*1.7,phase:hash(i+7,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+11,7),tempo:.60+hash(i+3,19)*.26,range:28+hash(i+5,23)*26})),
 ...SETTLEMENT_BUILDINGS.filter(b=>OUTDOOR_NPCS.includes(b.id)).map((b,i)=>({b,scene:b.settlement,x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*2.1,phase:hash(i+31,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+41,7),tempo:.58+hash(i+43,19)*.24,range:26+hash(i+47,23)*24}))]; /* each NPC own tempo, range and life rhythm beside own entrance; v152 slow natural NPC tempo; v157 settlement NPC complete */
-const placeBuildings=()=>scene==='city'?B:SETTLEMENTS[scene]?SETTLEMENTS[scene].buildings.map(v=>ALL_B.find(b=>b.id===v.id)):[];
-const placeNpcs=()=>npcs.filter(n=>n.scene===scene);
+let _pbScene='',_pbCache=[],_pnScene='',_pnCache=[]; /* v162 cached per scene: solidAt/findNear/draw no longer rebuild lists every call */
+const placeBuildings=()=>{if(_pbScene!==scene){_pbScene=scene;_pbCache=scene==='city'?B:SETTLEMENTS[scene]?SETTLEMENTS[scene].buildings.map(v=>ALL_B.find(b=>b.id===v.id)):[]}return _pbCache};
+const placeNpcs=()=>{if(_pnScene!==scene){_pnScene=scene;_pnCache=npcs.filter(n=>n.scene===scene)}return _pnCache};
 const indoorSize=()=>curB&&curB.settlement?{w:880,h:1760,cx:440,keeper:[440,1180],guest:[650,1320]}:{w:1408,h:1760,cx:704,keeper:INDOOR[curB.id].keeper,guest:INDOOR[curB.id].guest};
 function travelTo(nextScene,px,py,face){scene=nextScene;curB=null;hero.x=px;hero.y=py;hero.face=face||'s';hero.vx=0;hero.vy=0;moveTarget=null;camScene='';closePanel();hud();save();if(window.trackPresence)trackPresence(true)}
 let AC=null;function beep(f){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
@@ -656,30 +657,37 @@ function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b); /* v142
  x.strokeStyle=near&&near.type==='exit'?'#ffd75e':'rgba(255,215,94,.45)';x.lineWidth=4;x.beginPath();
  x.ellipse(z.cx,1668,58+Math.sin(T*5)*5,18+Math.sin(T*5)*2,0,0,7);x.stroke(); /* exit entrance ring only, no door shape */
  label(z.cx+146,1645,'⬇️ خروج',b.acc,30)}
-function drawMini(){const m=$('miniCv').getContext('2d');m.fillStyle='#16241c';m.fillRect(0,0,150,116);
+let _miniKey='',_miniBg=null; /* v162 minimap plate/buildings/title cached, only hero dot redrawn */
+function drawMini(){const m=$('miniCv').getContext('2d');
  const photo=scene==='in'?null:scene==='city'?cityPhoto:scene==='regions'?regionPhoto():settlementPhoto(scene),mw=2048,mh=scene==='city'?WORLD.h:scene==='regions'?REGION_WORLD.h:2027;
- if(photo&&plateReady(photo))m.drawImage(photo,15,0,120,116); /* v157 minimap follows current settlement */
- if(scene!=='in')for(const b of placeBuildings()){m.fillStyle=b.roof||b.acc;m.fillRect(15+b.x/mw*120-3,b.y/mh*116-3,6,6)}
- if(scene!=='in'){m.fillStyle='#ff5a5a';m.beginPath();m.arc(15+hero.x/mw*120,hero.y/mh*116,4.5,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=1.6;m.stroke()}
- m.fillStyle='#ffe9a8';m.font='900 11px Vazirmatn,Tahoma';m.textAlign='center';m.fillText(scene==='city'?'شمال ↑':scene==='regions'?'منطقه‌ها':SETTLEMENTS[scene]?SETTLEMENTS[scene].name:'داخل ساختمان',75,13)}
-let last=performance.now(),acc=0,fpsN=0,fpsT=performance.now(),miniT=0;
+ const key=scene+'|'+(photo&&plateReady(photo)?'1':'0');
+ if(key!==_miniKey){_miniKey=key;_miniBg=_miniBg||document.createElement('canvas');_miniBg.width=150;_miniBg.height=116;
+  const g=_miniBg.getContext('2d');g.fillStyle='#16241c';g.fillRect(0,0,150,116);
+  if(photo&&plateReady(photo))g.drawImage(photo,15,0,120,116); /* v157 minimap follows current settlement */
+  if(scene!=='in')for(const b of placeBuildings()){g.fillStyle=b.roof||b.acc;g.fillRect(15+b.x/mw*120-3,b.y/mh*116-3,6,6)}
+  g.fillStyle='#ffe9a8';g.font='900 11px Vazirmatn,Tahoma';g.textAlign='center';g.fillText(scene==='city'?'شمال ↑':scene==='regions'?'منطقه‌ها':SETTLEMENTS[scene]?SETTLEMENTS[scene].name:'داخل ساختمان',75,13)}
+ m.drawImage(_miniBg,0,0);
+ if(scene!=='in'){m.fillStyle='#ff5a5a';m.beginPath();m.arc(15+hero.x/mw*120,hero.y/mh*116,4.5,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=1.6;m.stroke()}}
+let last=performance.now(),acc=0,fpsN=0,fpsT=performance.now(),miniT=0,perfT=0,nearT=0,actOp=-1;
 function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;
  if(dt>.25)dt=.25;acc+=dt;T+=dt;
  fpsN++;if(now-fpsT>=500){const f=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now;
   const e=$('fps');e.textContent='FPS '+f;e.style.color=f>=50?'#7affa8':f>=30?'#ffd75e':'#ff8a8a';
   /* FPS60 adaptive: shed resolution only, never detail/shapes; recover when smooth */
-  if(f<48&&perfScale>.5){perfScale=Math.max(.5,perfScale-.2);rs()}
-  else if(f>=58&&perfScale<1){perfScale=Math.min(1,perfScale+.08);rs()}}
+  if(now-perfT>2000){ /* v162 cooldown: reallocating canvas every 500ms was itself a hitch */
+   if(f<48&&perfScale>.5){perfScale=Math.max(.5,perfScale-.2);perfT=now;rs()}
+   else if(f>=58&&perfScale<1){perfScale=Math.min(1,perfScale+.08);perfT=now;rs()}}}
  let steps=0;while(acc>=1/60&&steps<3){steps++;acc-=1/60;if(!panelOpen){updateEntrance(1/60);if(!entranceAnim)moveHero(1/60);
   hero.actionT=Math.max(0,hero.actionT-1/60);hero.turnT=Math.max(0,hero.turnT-1/60);
   for(const d of hero.dust)d.a+=1/60;hero.dust=hero.dust.filter(d=>d.a<.55);
   if(scene==='city')for(const c of CATS)updateCat(c,1/60)}}
+ if(authOpen)return; /* v162 login gate covers screen: skip world render/minimap/near until entered */
  if(now-miniT>700){miniT=now;drawMini()}
  publishPresence();updateRemotePlayers(dt);
- near=findNear();
+ if(now-nearT>90){nearT=now;near=findNear()} /* v162 near scan throttled, interaction unchanged */
  const act=$('act');const lbl=near?near.label:'✋ تعامل';
  if(act.textContent!==lbl)act.textContent=lbl;
- act.style.opacity=near?1:.55;
+ const op=near?1:.55;if(op!==actOp){actOp=op;act.style.opacity=op} /* v162 DOM write only on change */
  const cam=camera();
  x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#14101f';x.fillRect(0,0,W,H);
  x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);
@@ -810,7 +818,7 @@ async function startPresence(){
 async function enterGame(session){
  currentUser=session.user;
  await loadAccountData();
- $('authGate').classList.add('hidden');setOnlineBadge();hud();
+ authOpen=false;$('authGate').classList.add('hidden');setOnlineBadge();hud();nearT=0;drawMini();
  await startPresence();setOnlineBadge();
  toast('🟢 آنلاین شدی، '+profileName+'! بازیکن‌های واقعی شهر و آبادی‌ها را می‌بینی.');
  window.scheduleCloudSave()}
