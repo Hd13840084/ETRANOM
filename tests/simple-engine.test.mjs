@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 130000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 145000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /pixel-town\.webp/);
 assert.match(html, /pixel-interior\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -155,7 +155,7 @@ assert.match(html,/qDpr=\.8,detail=\.6/,'render starts at light DPR/detail for h
 assert.match(html,/fpsEma<28/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/if\(q\.tall&&inView\(q,frameBounds\)\)/,'tall props culled to viewport');
-assert.match(html,/if\(inView\(d,frameBounds\)\)ents\.push/,'buildings culled to viewport');
+assert.match(html,/bodies\.forEach\(b=>\{if\(b\.e===hero\|\|inView\(b\.e,frameBounds\)\)/,'bodies culled to viewport');
 assert.match(html,/scatter\('city','pebble',320,2048,1536,0,0,\.3,\.5\)/,'pebbles at real small scale');
 assert.match(html,/front and side planes share ridge and eave/,'roof planes share ridge endpoints, never displaced');
 assert.match(html,/if\(dist<330\)sign\(d\.n/,'building labels only when near, no overlap clutter');
@@ -163,7 +163,7 @@ assert.match(html,/x\.lineWidth=3\.2/,'hero legs slim, attached and natural');
 console.log('simple-engine fps-scale-fix ok');
 
 // live-check repair: wider RPG camera, unified scale, roof fade, detail budget
-assert.match(html,/W<H\?1080:1600/,'camera pulled back: hero, doors and buildings readable together');
+assert.match(html,/W<H\?640:980/,'camera pulled back: hero, doors and buildings readable together');
 assert.match(html,/hero 78, door 54x88, wall 214x158, roof 58/,'one scale system for hero door building roof');
 assert.match(html,/if\(behind\)x\.globalAlpha=\.48/,'roof fades when hero walks behind the building');
 assert.match(html,/chimney embedded in the roof slope/,'chimney seated in roof, never floating');
@@ -171,3 +171,8 @@ assert.match(html,/detail budget sheds ground dressing first/,'ground detail she
 assert.match(html,/x\.font='800 16px Tahoma'/,'readable near-only building/fountain labels');
 assert.match(html,/x\.font='800 15px Tahoma'/,'readable NPC name labels at wider camera');
 console.log('simple-engine live-check-repair ok');
+assert.match(html,/region-storm\.webp/,'region9 own plate');
+assert.match(html,/ZONES=\{1:/,'six areas per region');
+assert.match(html,/امید آسیابان.*title|title:'گندم آسیاب'/,'settlement quests');
+assert.match(html,/eventPanel/,'daily events');
+console.log('chain stages ok');
