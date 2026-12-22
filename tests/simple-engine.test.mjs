@@ -468,3 +468,6 @@ console.log('simple-engine anime-gacha-settings-fix ok');
 
 for(const k of ['petArenaPanel','fightPetArena','میدان همراه'])assert(html.includes(k),'petarena '+k);
 console.log('simple-engine anime-pet-arena ok');
+
+for(const k of ['guildWarPanel','fightGuildWar','جنگ انجمن'])assert(html.includes(k),'guildWar '+k);
+console.log('simple-engine guildWar ok');
