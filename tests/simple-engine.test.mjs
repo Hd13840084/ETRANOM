@@ -311,7 +311,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-live-faults-tidy-v45'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-band10-lighting-v46'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -518,7 +518,7 @@ for(const t of ['fountainBase','segmented cobble rim','tapered stone column','ne
 assert(!html.includes("x.roundRect(cx-42,cy-96,84,150,16)"),'purple fountain pedestal rectangle removed');
 console.log('fountain-stone detailed-cobble fps12-15 ok');
 
-for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','live-faults-tidy-v45'])assert.ok(html.includes(t),t);
+for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','band10-lighting-v46'])assert.ok(html.includes(t),t);
 console.log('designed-framed-roads settlements-forest-regions ok');
 for(const t of ['lamps/signposts aligned to designed framed roads','میدان چاه'])assert.ok(html.includes(t),t);
 console.log('designed-roads lamps-signposts aligned ok');
@@ -527,17 +527,17 @@ for(const t of ['pixel-settlement.webp','pixel-rootwood.webp','pixel-ironhollow.
 assert.ok(!html.includes("im('city','assets/redesign/anime/anime-town.webp')"),'anime town plate removed from city core');
 console.log('pixel-video-town settlements-exact fps ok');
 
-for(const t of ['live-faults-tidy-v45','pixel house entity (settlements/regions)','tidy declutter dressing',"placed<(key==='city'?180:360)",'region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
+for(const t of ['band10-lighting-v46','pixel house entity (settlements/regions)','tidy declutter dressing',"placed<(key==='city'?180:360)",'region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
 assert.ok(!html.includes('anime-region2.webp'),'anime region plates replaced by pixel');
 console.log('big-pixel-world outer-houses-dressing regions ok');
 
 for(const t of ['districts hug the gates','buildings line east/west gates'])assert.ok(html.includes(t),'east-gate '+t);
 console.log('east-gate districts-full ok');
 
-for(const t of ['live-faults-tidy-v45','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
+for(const t of ['band10-lighting-v46','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
 console.log('ash-city-complete lazy-plates districts prewarm ok');
 
-for(const t of ['live-faults-tidy-v45','first superb core camera restored','W<H?700:1080','label clamp always incl yaw','no purple fringe','FPS10: shed detail/particles hard and early'])assert.ok(html.includes(t),'city-scale-camera '+t);
+for(const t of ['band10-lighting-v46','first superb core camera restored','W<H?700:1080','label clamp always incl yaw','no purple fringe','FPS10: shed detail/particles hard and early'])assert.ok(html.includes(t),'city-scale-camera '+t);
 assert.ok(!html.includes("['#a79cc0','#948bb0'"),'purple cobble palette removed');
 console.log('ash-city scale-camera-unify fps10 labels ok');
 // settlements pixel rebuild: Grainfield -> Rootwood -> Ironhollow, own solids/wells/NPC doors
@@ -547,7 +547,7 @@ console.log('simple-engine settlements-pixel-rebuild ok');
 for(const t of ['pixel-env1.webp','pixel-env2.webp','48 individually designed pixel env entities','every detail individually designed/framed/diverse, city then settlements',"scatter(scn,'pebble'","scatter(scn,'lamp'","scatter(scn,'tree'",'gentle living sway, one piece'])assert.ok(html.includes(t),'pixel-env '+t);
 console.log('pixel-env-designed pebbles-trees-lanterns ok');
 
-for(const t of ['mature dark-fantasy Ash City complete map redesign','Band2 city separate sprite buildings redesign each','mature dark environment redesign sheet 7x3','live-faults-tidy-v45'])assert.ok(html.includes(t),'mature '+t);
+for(const t of ['mature dark-fantasy Ash City complete map redesign','Band2 city separate sprite buildings redesign each','mature dark environment redesign sheet 7x3','band10-lighting-v46'])assert.ok(html.includes(t),'mature '+t);
 console.log('mature-dark-redesign city-buildings-env ok');
 
 // first-frame repair: boot veil, Persian font, wider camera, HUD no overlap
@@ -555,36 +555,36 @@ for(const k of ['id="boot"','boot veil stays until city plate','Vazirmatn','px V
 console.log('first-frame boot-font-camera-hud ok');
 
 // big Ash City itself: dense blocks fill whole map, no extra empty ring
-for(const t of ['live-faults-tidy-v45','First superb core restored: NO dense outer city blocks','const CITY_BLOCKS=[]','dense outer houses removed, plate is the city','tidy declutter outer: fewer, spaced','no secondary street grid, only grand avenues','core plate fills frame like first superb version','FPS counter visible tidy'])assert.ok(html.includes(t),'first-superb '+t);
+for(const t of ['band10-lighting-v46','First superb core restored: NO dense outer city blocks','const CITY_BLOCKS=[]','dense outer houses removed, plate is the city','tidy declutter outer: fewer, spaced','no secondary street grid, only grand avenues','core plate fills frame like first superb version','FPS counter visible tidy'])assert.ok(html.includes(t),'first-superb '+t);
 console.log('first-superb core camera HUD no-dense-outer ok');
 
 // settlements first-superb parity chained after city
-for(const t of ['live-faults-tidy-v45','settlements first-superb parity','named houses like city/video','settlement quest markers above exact NPC','آسیاب امید','کلبه سورین شکارچی','دهانه معدن کاوه'])assert.ok(html.includes(t),'settlements-chain '+t);
+for(const t of ['band10-lighting-v46','settlements first-superb parity','named houses like city/video','settlement quest markers above exact NPC','آسیاب امید','کلبه سورین شکارچی','دهانه معدن کاوه'])assert.ok(html.includes(t),'settlements-chain '+t);
 console.log('settlements first-superb houses well markers ok');
 
 // regions chained: foe patrols hero zone, signs near, boss warned
-for(const t of ['live-faults-tidy-v45',"foe patrols hero's own zone",'zone signs near only, boss zone warned','👑 باس منطقه','wolf.zone=-1'])assert.ok(html.includes(t),'regions-chain '+t);
+for(const t of ['band10-lighting-v46',"foe patrols hero's own zone",'zone signs near only, boss zone warned','👑 باس منطقه','wolf.zone=-1'])assert.ok(html.includes(t),'regions-chain '+t);
 console.log('regions zone-patrol signs boss-warning ok');
 
 // content chained: settlement NPC own services
-for(const t of ['live-faults-tidy-v45','settlement NPC own services beside them','NPC_SVC[n]','غذای گرم نان تازه','کوره روها','جایزه گشت معدن'])assert.ok(html.includes(t),'npc-services '+t);
+for(const t of ['band10-lighting-v46','settlement NPC own services beside them','NPC_SVC[n]','غذای گرم نان تازه','کوره روها','جایزه گشت معدن'])assert.ok(html.includes(t),'npc-services '+t);
 console.log('settlement npc own services ok');
 
 // region atlas mastery chained content/systems
-for(const t of ['live-faults-tidy-v45','Region Atlas: 10 regions x 6 zones mastery','function atlasPanel','function claimAtlas','regionMastered(r)','اطلس مناطق و تسلط','جایزه تکمیل منطقه'])assert.ok(html.includes(t),'atlas '+t);
+for(const t of ['band10-lighting-v46','Region Atlas: 10 regions x 6 zones mastery','function atlasPanel','function claimAtlas','regionMastered(r)','اطلس مناطق و تسلط','جایزه تکمیل منطقه'])assert.ok(html.includes(t),'atlas '+t);
 console.log('region-atlas mastery 60-zones completion-reward ok');
 
-for(const t of ['live-faults-tidy-v45','dark fantasy superb obsidian gold, not childish pink','dark fantasy superb grade','superb dark fantasy vignette'])assert.ok(html.includes(t),'dark-superb '+t);
+for(const t of ['band10-lighting-v46','dark fantasy superb obsidian gold, not childish pink','dark fantasy superb grade','superb dark fantasy vignette'])assert.ok(html.includes(t),'dark-superb '+t);
 assert.ok(!html.includes('#ffb7d9'),'pink panel border removed');
 console.log('dark-fantasy superb grade obsidian-gold ok');
 
 for(const k of ['blood moon dark fantasy superb','rising embers dark fantasy','superb dark fantasy vignette cached','فانتزی تاریک'])assert(html.includes(k),'dark2 '+k);
-console.log('live-faults-tidy-v45 ok');
+console.log('band10-lighting-v46 ok');
 
 for(const k of ['boot failsafe: veil never traps the player','boot-failsafe-syntax-v22'])assert.ok(html.includes(k),'boot-failsafe '+k);
 console.log('boot-failsafe syntax-fix ok');
 
-for(const k of ['bigger dark fantasy world','MAP20=6','36x AREA','tidy declutter outer','live-faults-tidy-v45'])assert.ok(html.includes(k),'bigworld '+k);
+for(const k of ['bigger dark fantasy world','MAP20=6','36x AREA','tidy declutter outer','band10-lighting-v46'])assert.ok(html.includes(k),'bigworld '+k);
 console.log('bigger dark fantasy 36x-area filled ok');
 
 // Hybrid 2.5D core: 55deg camera, 8-dir, elevation, roof fade, sun shadow
@@ -607,55 +607,55 @@ for(const k of ['Band1 smart follow: soft deadzone','Hybrid 16: UI game clock','
 console.log('hybrid25 camera-ui-world-physics-standard ok');
 
 // Hybrid chain: world panel 1-23 + bench/lamp interaction
-for(const k of ['function hybridPanel','دنیای ۲٫۵ بعدی','از ۱ تا ۲۳','Hybrid 13: bench sit + lamp interaction','نشستن و استراحت روی نیمکت','روشن‌کردن فانوس خیابان','live-faults-tidy-v45'])assert.ok(html.includes(k),'hybrid-chain '+k);
+for(const k of ['function hybridPanel','دنیای ۲٫۵ بعدی','از ۱ تا ۲۳','Hybrid 13: bench sit + lamp interaction','نشستن و استراحت روی نیمکت','روشن‌کردن فانوس خیابان','band10-lighting-v46'])assert.ok(html.includes(k),'hybrid-chain '+k);
 console.log('hybrid25 world-panel bench-lamp-interaction ok');
 
-for(const k of ['designed ground fallback, never black void','live-faults-tidy-v45'])assert.ok(html.includes(k),'ground-fallback '+k);
+for(const k of ['designed ground fallback, never black void','band10-lighting-v46'])assert.ok(html.includes(k),'ground-fallback '+k);
 console.log('city-ground-fallback ok');
 
 // Hybrid exhaustive city+settlements: every detail of bands 1-23
-for(const k of ['live-faults-tidy-v45','exhaustive scope: Ash City + 3 settlements','audit:{1:','shake <=3px','adjustable zoom','ground micro-detail','alternating footprints','door steps + wall lantern','visible roots at trunk base','fruit dots','jump arc','landing dust','npc greets hero','pond bubbles + shore foam','خواندن تابلوی راهنما','search-','interior fireplace/bed rest','dayPhase()'])assert.ok(html.includes(k),'hybrid-exhaustive '+k);
+for(const k of ['band10-lighting-v46','exhaustive scope: Ash City + 3 settlements','audit:{1:','shake <=3px','adjustable zoom','ground micro-detail','alternating footprints','door steps + wall lantern','visible roots at trunk base','fruit dots','jump arc','landing dust','npc greets hero','pond bubbles + shore foam','خواندن تابلوی راهنما','search-','interior fireplace/bed rest','dayPhase()'])assert.ok(html.includes(k),'hybrid-exhaustive '+k);
 console.log('hybrid exhaustive city-settlements 1-23 details ok');
 // Band1 camera exhaustive: city + 3 settlements
-for(const k of ['live-faults-tidy-v45','const CAM1={angle:55','orthographic uniform scale','pixel-snapped','function snapCam','soft deadzone','full-body framing above golden pill','speed-adaptive damping','shake <=3px','pinch zoom','drawBand1Paths','curved beziers','diagonal stone path','one zoom range everywhere'])assert.ok(html.includes(k),'band1-camera '+k);
+for(const k of ['band10-lighting-v46','const CAM1={angle:55','orthographic uniform scale','pixel-snapped','function snapCam','soft deadzone','full-body framing above golden pill','speed-adaptive damping','shake <=3px','pinch zoom','drawBand1Paths','curved beziers','diagonal stone path','one zoom range everywhere'])assert.ok(html.includes(k),'band1-camera '+k);
 console.log('band1 camera city-settlements exhaustive ok');
-for(const k of ['const BAND2=','Band2 graphics: high-detail pixel','scene-matched colors','multi-step shading','pixel textures ground+building','clear outlines','dynamic pixel-consistent light','smooth no-jump animation','consistent pixel size','stone-wall-variants','wood-frame-windows','roof-tiles','decorative-columns','under-roof-shadow','door-handle','entry-steps','wall-lamp','wall-cracks','plants-around','function drawBand2Graphics','function pxSnap','never smooth building sprites','band2-city-buildings.webp','band2-settlement-buildings.webp','SETTLE_CELL','drawSettleBuilding','separate sprite buildings redesign each','live-faults-tidy-v45'])assert.ok(html.includes(k),'band2-graphics '+k);
+for(const k of ['const BAND2=','Band2 graphics: high-detail pixel','scene-matched colors','multi-step shading','pixel textures ground+building','clear outlines','dynamic pixel-consistent light','smooth no-jump animation','consistent pixel size','stone-wall-variants','wood-frame-windows','roof-tiles','decorative-columns','under-roof-shadow','door-handle','entry-steps','wall-lamp','wall-cracks','plants-around','function drawBand2Graphics','function pxSnap','never smooth building sprites','band2-city-buildings.webp','band2-settlement-buildings.webp','SETTLE_CELL','drawSettleBuilding','separate sprite buildings redesign each','band10-lighting-v46'])assert.ok(html.includes(k),'band2-graphics '+k);
 console.log('band2 graphics city-settlements exhaustive ok');
 
 // Band1 yaw rotation + real 3D prism geometry: city + 3 settlements
-for(const k of ['live-faults-tidy-v45','adjustable-yaw-QE-buttons','function rotateCam','function resetCamYaw','function proj3','function drawPrism','function draw3DGeometry','building-prism-extrusion','terrain-elevation-prisms','x.rotate(camYaw)','body upright under yaw','sign upright fitted unclipped','screen-relative under yaw','tap inverse-rotated by yaw','id="rotL"','id="rotR"','cliff front face','front roof slope','ridge beam'])assert.ok(html.includes(k),'band1-yaw-3d '+k);
+for(const k of ['band10-lighting-v46','adjustable-yaw-QE-buttons','function rotateCam','function resetCamYaw','function proj3','function drawPrism','function draw3DGeometry','building-prism-extrusion','terrain-elevation-prisms','x.rotate(camYaw)','body upright under yaw','sign upright fitted unclipped','screen-relative under yaw','tap inverse-rotated by yaw','id="rotL"','id="rotR"','cliff front face','front roof slope','ridge beam'])assert.ok(html.includes(k),'band1-yaw-3d '+k);
 console.log('band1 yaw rotation + 3d prism geometry ok');
 
 // Band3 terrain exhaustive: city + 3 settlements, layers types details elevation connectors
-for(const k of ['live-faults-tidy-v45','const BAND3=','multi-layer ground','grass short long dense','soil dry wet cracked','stone cobble natural','soft sand','snow smooth piled','water river lake pond','burnt ash remains','swamp dark-water plants','small stones fallen leaves scattered grass broken branches tree roots small flowers cart tracks footprints dirt patches natural color variation','high low hill slope stone stairs bridge cliff rock wall','no teleport between levels','function terrainAt','function terrainSpeed','function levelAt','function drawBand3Terrain','cliff/rock-wall: level change only via stairs ramp bridge connector','deep swamp blocked, root bridge crosses','deep stream blocked, plank bridge crosses','cart tracks N-S','low ground basin rim','cliff face south','rock wall west','stone stairs, step by step','slope ramp surface','bridge planks over the cliff gap','Band3 terrain speed mud/swamp/sand/snow'])assert.ok(html.includes(k),'band3-terrain '+k);
+for(const k of ['band10-lighting-v46','const BAND3=','multi-layer ground','grass short long dense','soil dry wet cracked','stone cobble natural','soft sand','snow smooth piled','water river lake pond','burnt ash remains','swamp dark-water plants','small stones fallen leaves scattered grass broken branches tree roots small flowers cart tracks footprints dirt patches natural color variation','high low hill slope stone stairs bridge cliff rock wall','no teleport between levels','function terrainAt','function terrainSpeed','function levelAt','function drawBand3Terrain','cliff/rock-wall: level change only via stairs ramp bridge connector','deep swamp blocked, root bridge crosses','deep stream blocked, plank bridge crosses','cart tracks N-S','low ground basin rim','cliff face south','rock wall west','stone stairs, step by step','slope ramp surface','bridge planks over the cliff gap','Band3 terrain speed mud/swamp/sand/snow'])assert.ok(html.includes(k),'band3-terrain '+k);
 console.log('band3 terrain city-settlements exhaustive ok');
 
 // Plate decode gate: blank raster must never be cached (Ash City dark-void fix)
-for(const k of ['decode gate: naturalWidth is set before decode finishes','blank raster never cached','!img.complete||!img.naturalWidth','plateCache.delete(key)','live-faults-tidy-v45'])assert.ok(html.includes(k),'plate-decode-gate '+k);
+for(const k of ['decode gate: naturalWidth is set before decode finishes','blank raster never cached','!img.complete||!img.naturalWidth','plateCache.delete(key)','band10-lighting-v46'])assert.ok(html.includes(k),'plate-decode-gate '+k);
 console.log('plate decode gate ok');
 
 // Band4 buildings exhaustive: city + 3 settlements, roof walls entrance windows physics layered fade
-for(const k of ['live-faults-tidy-v45','const BAND4=','Band4 buildings: roof tile wood stone gable chimney dormer snow leaves','walls stone brick wood plaster beams columns cracks wear','entrance main-door frame handle steps canopy lamp','windows wood-frame stained-glass shutter interior-light curtain','physics no-wall-pass no-roof-pass door-collision-zone column-collision ground-harmony ground-shadow hero-height-proportion','display front-wall-transparent roof-hide-fade layered-display visual-cut hero-never-hidden','function drawBand4Building','function heroBehindBuilding','BAND4_COLUMNS','column-collision + door-collision-zone','front wall transparent behind building','roof-hide-fade behind building','visual-cut outline','chimney smoke','dormer window','entry steps','entry lamp glow','foundation stone joints','drawBand2Graphics(w); // Band2 graphics detail layer'])assert.ok(html.includes(k),'band4-buildings '+k);
+for(const k of ['band10-lighting-v46','const BAND4=','Band4 buildings: roof tile wood stone gable chimney dormer snow leaves','walls stone brick wood plaster beams columns cracks wear','entrance main-door frame handle steps canopy lamp','windows wood-frame stained-glass shutter interior-light curtain','physics no-wall-pass no-roof-pass door-collision-zone column-collision ground-harmony ground-shadow hero-height-proportion','display front-wall-transparent roof-hide-fade layered-display visual-cut hero-never-hidden','function drawBand4Building','function heroBehindBuilding','BAND4_COLUMNS','column-collision + door-collision-zone','front wall transparent behind building','roof-hide-fade behind building','visual-cut outline','chimney smoke','dormer window','entry steps','entry lamp glow','foundation stone joints','drawBand2Graphics(w); // Band2 graphics detail layer'])assert.ok(html.includes(k),'band4-buildings '+k);
 console.log('band4 buildings city-settlements exhaustive ok');
 
 // Band5 roads exhaustive: city + 3 settlements, types width connect plaza curves edges elevation NPC
-for(const k of ['live-faults-tidy-v45','const BAND5=','cobble road, dirt path, grass path, city street, forest path, mountain path, wooden bridge, stone bridge, narrow alley','defined width, building connection, plaza connection, natural curves, no abrupt cut, elevation harmony stairs ramp bridge, edge curb margin, hero NPC passable, segment joining system not repeated pictures','function buildRoads','function roadAt','function roadSpeed','function roadGraphOk','function drawBand5Roads','every building door connected to avenue/plaza','every house door connected to well plaza','curved plaza ring roads','wooden root bridge over deep swamp','arched stone bridge over the stream','mountain path market -> terrace stairs connector','junction discs stitch segment pieces','curb edge stones both sides','grass verge margin','centre guide stones','hero and NPC pass faster on roads','drawBand5Roads(w); // Band5 road network'])assert.ok(html.includes(k),'band5-roads '+k);
+for(const k of ['band10-lighting-v46','const BAND5=','cobble road, dirt path, grass path, city street, forest path, mountain path, wooden bridge, stone bridge, narrow alley','defined width, building connection, plaza connection, natural curves, no abrupt cut, elevation harmony stairs ramp bridge, edge curb margin, hero NPC passable, segment joining system not repeated pictures','function buildRoads','function roadAt','function roadSpeed','function roadGraphOk','function drawBand5Roads','every building door connected to avenue/plaza','every house door connected to well plaza','curved plaza ring roads','wooden root bridge over deep swamp','arched stone bridge over the stream','mountain path market -> terrace stairs connector','junction discs stitch segment pieces','curb edge stones both sides','grass verge margin','centre guide stones','hero and NPC pass faster on roads','drawBand5Roads(w); // Band5 road network'])assert.ok(html.includes(k),'band5-roads '+k);
 console.log('band5 roads city-settlements exhaustive ok');
 
 // Band6 vegetation exhaustive: city + 3 settlements, tree parts types physics depth
-for(const k of ['live-faults-tidy-v45','const BAND6=','tree volume trunk branches leaves shadow under tree roots leaf color change gentle branch movement','oak pine dry fruit bush flower mushroom forest plants tall grass swamp plants','big trees collision trunk only no pass through trunk','depth order behind tree canopy in front hero in front tree behind','trunk-base collision only, canopy never blocks','vegetation visible in core depth-sorted by base Y','canopy fade: hero behind tree never fully hidden','gentle branch movement, one piece with canopy','leaf color change through seasons','pine layered needles','berry bush','tall grass / fern / swamp reed sway','cattail heads','glowing mushroom spores','falling leaves'])assert.ok(html.includes(k),'band6-vegetation '+k);
+for(const k of ['band10-lighting-v46','const BAND6=','tree volume trunk branches leaves shadow under tree roots leaf color change gentle branch movement','oak pine dry fruit bush flower mushroom forest plants tall grass swamp plants','big trees collision trunk only no pass through trunk','depth order behind tree canopy in front hero in front tree behind','trunk-base collision only, canopy never blocks','vegetation visible in core depth-sorted by base Y','canopy fade: hero behind tree never fully hidden','gentle branch movement, one piece with canopy','leaf color change through seasons','pine layered needles','berry bush','tall grass / fern / swamp reed sway','cattail heads','glowing mushroom spores','falling leaves'])assert.ok(html.includes(k),'band6-vegetation '+k);
 console.log('band6 vegetation city-settlements exhaustive ok');
 
 // Band7 props exhaustive: city + 3 settlements, urban rural natural scale shadow collision
-for(const k of ['live-faults-tidy-v45','const BAND7=','urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well','rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence','natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves','every prop defined size placement shadow collision-if-needed','cart never building-size','flower-pot never taller than hero','base-footprint collision only','directional sun shadow','depth order by base Y','Band7 props visible in core depth-sorted by base Y','Band7 directional sun shadow for every prop','Band7 prop interaction','جست‌وجوی اشیای محیطی',"case 'trashbin'","case 'well'","case 'cart'","case 'wheatsack'","case 'woodpile'","case 'basket'","case 'farmtool'","case 'trough'","case 'fallentrunk'","case 'branch'",'thematic placement per place','no band7 prop on a roof'])assert.ok(html.includes(k),'band7-props '+k);
+for(const k of ['band10-lighting-v46','const BAND7=','urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well','rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence','natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves','every prop defined size placement shadow collision-if-needed','cart never building-size','flower-pot never taller than hero','base-footprint collision only','directional sun shadow','depth order by base Y','Band7 props visible in core depth-sorted by base Y','Band7 directional sun shadow for every prop','Band7 prop interaction','جست‌وجوی اشیای محیطی',"case 'trashbin'","case 'well'","case 'cart'","case 'wheatsack'","case 'woodpile'","case 'basket'","case 'farmtool'","case 'trough'","case 'fallentrunk'","case 'branch'",'thematic placement per place','no band7 prop on a roof'])assert.ok(html.includes(k),'band7-props '+k);
 console.log('band7 props city-settlements exhaustive ok');
 
 // Band8 character exhaustive: 8dir + all animations city+3 settlements
-for(const k of ['live-faults-tidy-v45','const BAND8=','defined proportions','recognizable head and face','detailed clothes','shoes, hands, hair','visible equipment','shadow under feet','8 directions E SE S SW W NW N NE','idle natural stand','walk, run, turn, jump, fall, climb, interact, sit, sleep','alternating legs','swinging arms','slight body bob','shadow stable and proportional','back view cloak and backpack','front view belt gem','side profile narrower','diagonal shoulder offset','function animState','rising half jump, descending half fall','climb: hands alternate overhead on rungs','fall: arms flung up','interact: reach forward hand','sit: hands in lap','sleep lying','sleep Zzz','turn animation on 8-dir change','drawBand8Ladders','بالا رفتن از نردبان','KeyZ','stand up on move'])assert.ok(html.includes(k),'band8-character '+k);
+for(const k of ['band10-lighting-v46','const BAND8=','defined proportions','recognizable head and face','detailed clothes','shoes, hands, hair','visible equipment','shadow under feet','8 directions E SE S SW W NW N NE','idle natural stand','walk, run, turn, jump, fall, climb, interact, sit, sleep','alternating legs','swinging arms','slight body bob','shadow stable and proportional','back view cloak and backpack','front view belt gem','side profile narrower','diagonal shoulder offset','function animState','rising half jump, descending half fall','climb: hands alternate overhead on rungs','fall: arms flung up','interact: reach forward hand','sit: hands in lap','sleep lying','sleep Zzz','turn animation on 8-dir change','drawBand8Ladders','بالا رفتن از نردبان','KeyZ','stand up on move'])assert.ok(html.includes(k),'band8-character '+k);
 console.log('band8 character city-settlements exhaustive ok');
 
 // Band9 depth exhaustive + tidy declutter: city + 3 settlements, self-check logic
-for(const k of ['live-faults-tidy-v45','const BAND9=','order by real ground-contact position','height and terrace elevation considered','tall objects never confused with ground objects','shadows independent shadow pass before bodies','character passing NPC correct anti-flicker tie-break','buildings layered display roof fade','never fixed layers only painter sort every frame','fountain in depth queue','low grass flower mushroom overlap feet in front','canopy fade any body behind tree','jump height never changes depth ground Y','depthPass=1;for(const e of ents)dispatch(e);depthPass=2','const depthKey','frontLow','tidy declutter: tall props off main roads/plaza','declutter spacing grid','building label once in drawBuilding, no duplicate sign','settlement house label once in drawSettleBuilding, no duplicate','road label removed tidy','label clamp always incl yaw','FPS counter visible tidy','#fps{display:block','outer spacing no overlap','outer house scale matches core buildings','tidy declutter outer: fewer, spaced'])assert.ok(html.includes(k),'band9-depth-tidy '+k);
+for(const k of ['band10-lighting-v46','const BAND9=','order by real ground-contact position','height and terrace elevation considered','tall objects never confused with ground objects','shadows independent shadow pass before bodies','character passing NPC correct anti-flicker tie-break','buildings layered display roof fade','never fixed layers only painter sort every frame','fountain in depth queue','low grass flower mushroom overlap feet in front','canopy fade any body behind tree','jump height never changes depth ground Y','depthPass=1;for(const e of ents)dispatch(e);depthPass=2','const depthKey','frontLow','tidy declutter: tall props off main roads/plaza','declutter spacing grid','building label once in drawBuilding, no duplicate sign','settlement house label once in drawSettleBuilding, no duplicate','road label removed tidy','label clamp always incl yaw','FPS counter visible tidy','#fps{display:block','outer spacing no overlap','outer house scale matches core buildings','tidy declutter outer: fewer, spaced'])assert.ok(html.includes(k),'band9-depth-tidy '+k);
 // logic self-check: painter order behind tree < hero < front tree; tie body front; shadow pass before body
 const ents=[{y:500,tie:0,id:'frontTree'},{y:400,tie:2,id:'hero'},{y:300,tie:0,id:'backTree'},{y:400,tie:0,id:'propSameY'}];
 ents.sort((a,b)=>(a.y-b.y)||((a.tie||0)-(b.tie||0)));
@@ -664,7 +664,21 @@ assert.ok(!html.includes("sign(d.n,d.x,d.y-70"),'no duplicate city building labe
 assert.ok(!html.includes('#fps{display:none'),'fps counter not hidden');
 console.log('band9 depth tidy city-settlements exhaustive ok');
 
-for(const t of ['live-faults-tidy-v45','const BAND10=','function lightState()','Band10 lit windows city+3 settlements','Band10 hero lantern','Band10 unified day/night cycle grade','lantern light pool on ground','blood moon dark fantasy superb arcs across night sky'])assert.ok(html.includes(t),'band10 '+t);
+for(const t of ['band10-lighting-v46','const BAND10=',"phases:['morning','noon','evening','sunset','night','midnight']",'sources:[\'sun\',\'moon\',\'lamp\',\'window\',\'fire\',\'ambient\',\'building-shadow\']','morning soft light, noon bright light, evening warm light, sunset orange light, night cold dark light, midnight darkest, lamps turn on at night, windows show interior light at night','function lightState()','darkest inside midnight','Band10 lamps turn on at night, off in bright day','Band10 windows show interior light as night falls','ambient fire always alive','Band10 lit windows city+3 settlements','Band10 hero lantern','Band10 light pools ABOVE darkness','window light spill on ground','Band10 sun disc arcs morning->sunset','blood moon dark fantasy superb arcs across night sky','faint opposite moon shadow','HUD clock = lighting phase, one clock','روشنایی محیط (بند ۱۰)'])assert.ok(html.includes(t),'band10 '+t);
+{ // Band10 numeric self-check: extract and simulate the real lightState
+ const band=html.match(/const BAND10=\{[\s\S]*?\}; \/\/ Band10/)[0].replace(/; \/\/ Band10$/,';');
+ const fn=html.match(/function lightState\(\)\{[\s\S]*?\nfunction dayPhase/)[0].replace(/\nfunction dayPhase$/,'');
+ globalThis.S={set:{bright:1}};(0,eval)(band.replace('const BAND10','globalThis.BAND10')+fn.replace('function lightState','globalThis.lightState=function'));
+ const at=ph=>{globalThis.tNow=ph*240;return globalThis.lightState()};
+ assert.deepEqual([.05,.25,.42,.54,.67,.81].map(p=>at(p).phase),['morning','noon','evening','sunset','night','midnight'],'band10 six phases in order');
+ assert.ok(at(.25).lampOn<.05&&at(.25).window<.05,'band10 lamps/windows off at noon');
+ assert.ok(at(.74).lampOn>.95&&at(.74).window>.95&&at(.74).dark>=.99,'band10 lamps/windows on, darkest at midnight');
+ assert.ok(at(.25).shadowLen<at(.05).shadowLen,'band10 noon shadow shorter than morning');
+ assert.ok(at(.74).shadowA<at(.25).shadowA,'band10 moon shadow fainter than sun');
+ let prev=at(0),maxD=0;for(let i=1;i<=480;i++){const cur=at(i/480%1);maxD=Math.max(maxD,Math.abs(cur.dark-prev.dark));prev=cur}
+ assert.ok(maxD<.02,'band10 no-jump transition max dark step '+maxD);
+ const ss=at(.54).amb,nt=at(.67).amb;assert.ok(ss[1]>ss[2]&&ss[2]>ss[3],'band10 sunset orange');assert.ok(nt[3]>nt[1],'band10 night cold blue');
+ console.log('band10 lighting six-phase numeric self-check ok');}
 
 for(const t of ['facade inset seated on sprite house','no yellow ellipse','label clamp always incl yaw','small cobble','rotation corners filled ground','z-index:70'])assert.ok(html.includes(t),'live-faults '+t);
 console.log('live-faults facade ellipses labels cobble fps rotation ok');
