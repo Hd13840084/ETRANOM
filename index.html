@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-city-tidy-exact-v86"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-city-tidy-exact-v86"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-settlements-tidy-exact-v87"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-settlements-tidy-exact-v87"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -145,7 +145,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-city-tidy-exact-v86'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-settlements-tidy-exact-v87'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
 const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?420000:850000; // fps-cellfix lighter render budget, pixelated upscale sharp // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.05:.12; // phone entry: first frame light, DPR rises only when FPS proves it // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -633,7 +633,7 @@ const BAND7={scope:['city','settlement','rootwood','ironhollow'],heroH:78,
  checklist:'Band7 props: urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well, rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence, natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves, every prop defined size placement shadow collision-if-needed, cart never building-size, flower-pot never taller than hero, base-footprint collision only, directional sun shadow, depth order by base Y'};
 const BAND7_KINDS=new Set([...BAND7.urban,...BAND7.rural,...BAND7.natural,'brazier','crystal']);
 const BAND8={scope:['city','settlement','rootwood','ironhollow'],dirs:['E','SE','S','SW','W','NW','N','NE'],states:['idle','walk','run','turn','jump','fall','climb','interact','sit','sleep'],
- ladders:{city:[[548,-110],[-400,790]],settlement:[[392,577],[1222,507]],rootwood:[[357,507],[1237,317]],ironhollow:[[797,357],[1157,857]]} // ladder base on building foundation beside its door, never street/river/green edge
+ ladders:{city:[[548,-110],[-400,790]],settlement:[[60,560],[1330,490]],rootwood:[[-10,490],[1580,300]],ironhollow:[[790,340],[1420,840]]} // ladder base on building foundation beside its door, never street/river/green edge
  ,
  checklist:'Band8 character: defined proportions, recognizable head and face, detailed clothes, shoes, hands, hair, visible equipment, shadow under feet, 8 directions E SE S SW W NW N NE, animations idle natural stand, walk, run, turn, jump, fall, climb, interact, sit, sleep, smooth movement, alternating legs, swinging arms, slight body bob, shadow stable and proportional, back view cloak and backpack, front view belt gem, side profile narrower, diagonal shoulder offset'};
 function animState(e){ // Band8 animation state machine, priority: sleep sit climb fall jump interact turn run walk idle
@@ -750,6 +750,57 @@ function cityTidyVerify(m){return{ok:(m.avenueTall===0)+(m.plazaTall===0)+(m.doo
   plazaTall:tallProps.filter(q=>((q.x-704)/360)**2+((q.y-600)/300)**2<1).length,
   doorTall:tallProps.filter(q=>doors.some(d=>Math.hypot(q.x-d.x,q.y-d.y)<230)).length,
   minTallGap:Math.round(minGap),zones:CITY_TIDY.zones.length,design:CITY_TIDY.design};}
+
+// Settlements tidy exact like city (design settlements-tidy-exact-plan.webp
+// shown first): Grainfield, Rootwood, Ironhollow complete and superb, every
+// thing in its own place, nothing piled inside anything else. Root clutter:
+// settlement props were scattered in OLD core coordinates while houses, well
+// and NPCs live in the 1.8x wide settlement, so props clustered over centre.
+// Now core props follow wideX, main avenue + well plaza + house fronts stay
+// clear, tall props keep real spacing, random duplicates removed, thematic
+// pieces sit at their own house, lamps line avenue in exact rows. Fewer
+// props also keeps FPS stable.
+const SETTLE_TIDY={design:'settlements-tidy-exact-plan.webp',avenueX:704,
+ zones:['north houses','west houses','central well plaza','east houses','south return'],
+ caps:{tree:12,bush:12,flower:20,grass:30,pebble:34,rock:8,crystal:5,barrel:6,crate:6,fence:8,pot:8,mushroom:8,brazier:4,trashbin:4,leaf:20,branch:8,cart:2,wheatsack:6,woodpile:5,basket:6,farmtool:5,trough:3,fallentrunk:5,stump:6,lamp:0}};
+function settleTidyVerify(m){return{ok:(m.avenueTall===0)+(m.plazaTall===0)+(m.houseTall===0)+(m.minTallGap>=150)+(m.zones===5)+(m.design.includes('settlements-tidy')),total:6}}
+{const homes={settlement:[[285,500],[990,790],[704,1010]],rootwood:[[1130,240],[270,1490],[250,430]],ironhollow:[[690,280],[1050,780],[676,1120]]};
+ const groups={settlement:snpcs,rootwood:rnpcs,ironhollow:inpcs};
+ for(const scn of['settlement','rootwood','ironhollow']){
+  const st=SETTLE[scn],well=st.well;
+  groups[scn].forEach((e,i)=>{const hx=wideX(homes[scn][i][0]),hy=homes[scn][i][1];
+   e.route=[[hx,hy+95],[hx-95,hy+145],[hx+95,hy+145]];e.x=hx;e.y=hy+95;e.home=[hx,hy+52]});
+  for(const q of PROPS[scn])if(q.x>=-40&&q.x<=1448&&q.y>=-40&&q.y<=1800){q.x=wideX(q.x);q.tidyCore=1}
+  const accepted=[],counts={};
+  PROPS[scn]=PROPS[scn].filter(q=>{
+   if(!q.tidyCore&&q.x>-620&&q.x<2028&&q.y>-60&&q.y<1820)return false; // outer ring never inside wide settlement
+   if(['well','bench','signpost','lamp'].includes(q.kind))return false; // no random duplicates
+   const tall=!!q.tall;
+   if(tall&&Math.abs(q.x-704)<165)return false; // main avenue clear
+   if(!tall&&Math.abs(q.x-704)<95)return false;
+   const pe=((q.x-well[0])/340)**2+((q.y-well[1])/280)**2;
+   if(tall?pe<1:pe<.72)return false; // well plaza clear
+   if(st.solids.some(r=>q.x>r[0]-36&&q.x<r[0]+r[2]+36&&q.y>r[1]-36&&q.y<r[1]+r[3]+46))return false; // never on/inside house
+   if(st.houses.some(h=>Math.hypot(q.x-h[1],q.y-h[2])<(tall?230:130)))return false; // house fronts clear
+   if(tall&&groups[scn].some(e=>e.route.some(pt=>Math.hypot(q.x-pt[0],q.y-pt[1])<150)))return false;
+   const cap=SETTLE_TIDY.caps[q.kind];if(cap!==undefined&&(counts[q.kind]||0)>=cap)return false;
+   if(accepted.some(o=>!!o.tall===tall&&Math.hypot(q.x-o.x,q.y-o.y)<(tall?170:85)))return false;
+   counts[q.kind]=(counts[q.kind]||0)+1;accepted.push(q);return true});
+  const lampAt=(lx,ly)=>{if(Math.abs(ly-well[1])<300)return;
+   if(PROPS[scn].some(q=>q.tall&&Math.hypot(q.x-lx,q.y-ly)<170))return;
+   if(st.solids.some(r=>lx>r[0]-30&&lx<r[0]+r[2]+30&&ly>r[1]-30&&ly<r[1]+r[3]+40))return;
+   if(st.houses.some(h=>Math.hypot(lx-h[1],ly-h[2])<240))return;
+   addProp(scn,'lamp',lx,ly,1,1,12)};
+  for(let ly=140;ly<=1660;ly+=360){lampAt(560,ly);lampAt(848,ly)}
+  const tallProps=PROPS[scn].filter(q=>q.tall);let minGap=1e9;
+  for(let i=0;i<tallProps.length;i++)for(let j=i+1;j<tallProps.length;j++)
+   minGap=Math.min(minGap,Math.hypot(tallProps[i].x-tallProps[j].x,tallProps[i].y-tallProps[j].y));
+  SETTLE_TIDY[scn]={props:PROPS[scn].length,tall:tallProps.length,
+   avenueTall:tallProps.filter(q=>q.kind!=='lamp'&&Math.abs(q.x-704)<165).length,
+   plazaTall:tallProps.filter(q=>((q.x-well[0])/340)**2+((q.y-well[1])/280)**2<1).length,
+   houseTall:tallProps.filter(q=>st.houses.some(h=>Math.hypot(q.x-h[1],q.y-h[2])<230)).length,
+   minTallGap:Math.round(minGap),zones:SETTLE_TIDY.zones.length,design:SETTLE_TIDY.design};}}
+
 const solidProps={city:PROPS.city.filter(q=>q.solid),forest:PROPS.forest.filter(q=>q.solid),inside:PROPS.inside.filter(q=>q.solid),settlement:PROPS.settlement.filter(q=>q.solid),rootwood:PROPS.rootwood.filter(q=>q.solid),ironhollow:PROPS.ironhollow.filter(q=>q.solid),region:PROPS.region.filter(q=>q.solid)};
 // trees/rocks/furniture are solid at their base; spatial grid: collision checks only nearby solids (FPS with thousands of props)
 const solidGrid={};for(const scn in solidProps){const g=new Map();for(const q of solidProps[scn]){const k=Math.floor(q.x/256)+','+Math.floor(q.y/256);if(!g.has(k))g.set(k,[]);g.get(k).push(q)}solidGrid[scn]=g}
@@ -846,7 +897,7 @@ const BAND12={scope:['city','settlement','rootwood','ironhollow'],behaviors:['wa
  'کاوه معدنچی':['⛏','سنگ معدن می‌کنم'],'روها آهنگر':['🔨','آهن معدن را می‌کوبم'],'بوران نگهبان معدن':['🛡','گشت معدن می‌دهم',1]},
  checklist:'Band12 NPC life: walk in street, stand, talk with each other, sit, work at own profession, open door, enter own building, exit building, interact with props, react to hero presence, same scale as hero unless design height differs, every NPC defined collision radius animation facing and home position, daily schedule morning work noon patrol evening talk sit sunset home night inside guard patrols, hero near postpones entering so quests never locked, soft NPC NPC and hero NPC collision controlled pass'}; // Band12 exhaustive NPC life spec city+3 settlements
 const BAND13={scope:['city','settlement','rootwood','ironhollow'],kinds:['open-door','enter-building','talk-npc','sit-bench','use-crate','light-lamp','open-chest','use-bridge','interact-props'],
- chests:{city:[[-140,1560],[1560,980]],settlement:[[520,1180]],rootwood:[[520,1080]],ironhollow:[[520,1280]]}, // chests on open plaza ground, never on a roof
+ chests:{city:[[-140,1560],[1560,980]],settlement:[[360,1320]],rootwood:[[360,760]],ironhollow:[[480,1320]]}, // chests on open plaza ground, never on a roof
  bridges:{rootwood:[704,900,'پل چوبی مرداب'],ironhollow:[1240,1510,'پل سنگی نهر']},
  checklist:'Band13 interaction: open door with warm glow and swing, enter building, talk to NPC beside own building, sit on bench and rest, use crate and barrel, light street lamp once per lamp per day, open treasure chest daily, use bridge over deep water, interact with props signpost cart trough well brazier ladder fountain, small floating marker above the exact target not the hero, nearest target wins by distance and priority, hero faces target, action cooldown prevents spam and infinite heal or xp farming, golden pill label names the exact action, E Enter and tap all work'};
 
