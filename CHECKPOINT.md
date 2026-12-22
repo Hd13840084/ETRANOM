@@ -62,3 +62,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime transmutation (daily material conversion) + weapon sharpening (10 levels, +2 atk each)
 
 - Anime honor shop: PvP rating spent on potion/coin/xp/material
+
+- Anime bounty board: 3 rotating daily material commissions, coin/xp rewards

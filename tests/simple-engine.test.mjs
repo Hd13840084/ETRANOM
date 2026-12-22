@@ -446,3 +446,6 @@ console.log('simple-engine anime-transmute-sharpen ok');
 
 for(const k of ['honorPanel','buyHonor','فروشگاه افتخار','HONOR_SHOP'])assert(html.includes(k),'honor '+k);
 console.log('simple-engine anime-honor-shop ok');
+
+for(const k of ['BOUNTY','bountyPanel','claimBounty','تابلوی سفارش','S.bounty'])assert(html.includes(k),'bounty '+k);
+console.log('simple-engine anime-bounty-board ok');
