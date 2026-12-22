@@ -2874,7 +2874,7 @@ function draw(){
  const w=WORLD[scene]||WORLD.city,sc=scale();frameBounds=viewBounds();frameProps=propsInView(frameBounds); // one spatial query per frame, reused (FPS)
  x.setTransform(DPR,0,0,DPR,0,0);x.imageSmoothingEnabled=false; // sharp pixel upscale
  x.fillStyle=scene==='inside'?'#17102a':scene==='ironhollow'?'#4a3d33':scene==='rootwood'?'#2b4a31':scene==='settlement'?'#54683a':'#3d4a3a';x.fillRect(0,0,W,H); // edge fill harmonised per place, no bright green bands
- if(Math.abs(camYaw)>.01){try{x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(0,0,W,H)}catch(e){}} // clean map edge: dark grass, never purple void edge; rotation corners filled ground, never empty void
+ if(Math.abs(camYaw)>.01){try{x.globalAlpha=.26;x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(0,0,W,H);x.globalAlpha=1}catch(e){x.globalAlpha=1}} // clean map edge: dark grass, never purple void edge; rotation corners filled ground, never empty void; muted pattern over harmonised base, no bright green corner
  x.save();const rcx=snapCam(cam.x,sc),rcy=snapCam(cam.y,sc);x.translate(W/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0),H/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0));x.rotate(camYaw);x.scale(sc,sc);x.translate(-rcx,-rcy); // Band1: orthographic uniform scale + adjustable yaw rotation, pixel-snapped, shake <=3px
  const img=IMG[w.img];
  const cleanCore=['city','settlement','rootwood','ironhollow'].includes(scene); // clean first-superb map: plate is the map, band systems stay, overlay layers off

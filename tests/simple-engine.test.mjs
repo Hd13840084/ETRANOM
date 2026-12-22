@@ -1163,3 +1163,6 @@ assert.ok(!html.includes("im('city4'")&&!html.includes('drawImage(IMG.city4'),'d
  const v=settlePlazaVerify(SETTLE_PLAZAS,buildingDoors);
  assert.equal(v.ok,3,'plaza verify 3/3');assert.ok(v.minGap>340,'every settlement plaza far from every building, minGap '+v.minGap);
  console.log('city-4x settlement-plazas numeric self-check ok, minGap',v.minGap);}
+assert.ok(html.includes('muted pattern over harmonised base, no bright green corner'),'rotation corner pattern muted');
+assert.ok(html.includes('x.globalAlpha=.26;x.fillStyle=animeGroundPattern'),'rotation fill alpha-muted over dark base');
+console.log('rotation-corner muted self-check ok');
