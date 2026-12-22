@@ -69,3 +69,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime card collection: daily free draw, duplicates to coin, permanent atk; fixed duplicate setPanel settings bug
 
 - Anime world tour: 14 real-location stamps (city, 3 settlements, 10 regions), milestone rewards
+
+- Anime onsen/tea/shrine offering daily systems

@@ -480,3 +480,6 @@ console.log('simple-engine photoContest ok');
 
 for(const k of ['tourPanel','stampTour','claimTour','tourHere','تور جهان انیمه‌ای'])assert(html.includes(k),'tour '+k);
 console.log('simple-engine anime-world-tour ok');
+
+for(const k of ['onsenPanel','enterOnsen','teaPanel','drinkTea','offeringPanel','makeOffering','چشمه آب گرم'])assert(html.includes(k),'onsen-tea-offering '+k);
+console.log('simple-engine anime-onsen-tea-offering ok');
