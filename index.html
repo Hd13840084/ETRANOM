@@ -126,6 +126,7 @@ im('city','assets/redesign/designed/ash-city-designed.webp');
 im('inside','assets/redesign/live/live-interior.webp');
 im('forest','assets/redesign/world-map/region-one-burnt-forest-overview.webp');
 im('hero','assets/redesign/sprites/warrior_2.webp');
+im('houses','assets/redesign/designed/pixel-houses.webp');
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
 ['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
@@ -636,7 +637,16 @@ const BUILDING_STYLE={
  'بازار رن':['#5a3a24','#a06a30','#ffd76a'],'تالار نبرد':['#40242c','#7a2438','#ff5a6a'],
  'افسونگر آمون':['#34245a','#5a3a9a','#c99aff'],'اصطبل میرا':['#4a3520','#7a5228','#e8c98a'],
  'نگهبانی آردن':['#2c3448','#46587a','#bcd2ff'],'دروازه شمالی · جنگل سوخته':['#33302c','#54443a','#ffb36a']};
+const HOUSE_CELL={'مسافرخانه الا':[0,30,352,540],'آهنگری برام':[352,30,352,540],'کیمیاگری لیورا':[704,30,352,540],'انجمن تورن':[1056,30,352,540],'معبد آتش سنا':[0,600,352,540],'بازار رن':[352,600,352,540],'افسونگر آمون':[704,600,352,540],'تالار نبرد':[1056,600,352,540],'درمانگاه نارا':[0,1170,469,560],'اصطبل میرا':[469,1170,469,560],'نگهبانی آردن':[938,1170,470,560]};
 function drawBuilding(d){
+ const cell=HOUSE_CELL[d.n];
+ if(cell&&IMG.houses.complete&&IMG.houses.naturalWidth){
+  const dist=Math.hypot(hero.x-d.x,hero.y-d.y),bw=340,bh=bw*cell[3]/cell[2];
+  x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(d.x,d.y+42,bw*.42,26,0,0,7);x.fill();
+  x.drawImage(IMG.houses,cell[0],cell[1],cell[2],cell[3],d.x-bw/2,d.y+48-bh,bw,bh);
+  ring(d.x,d.y+42,34,'rgba(255,215,106,'+(dist<180?.95:.35)+')');
+  if(dist<360)sign(d.n,d.x,d.y+48-bh-8,dist<240?1:.75);
+  return}
  const st=BUILDING_STYLE[d.n]||['#3a2c57','#5d4878','#ffd76a'];
  const dist=Math.hypot(hero.x-d.x,hero.y-d.y),open=Math.max(0,Math.min(1,(170-dist)/115));
  // One scale system: hero 78, door 54x88, wall 214x158, roof 58, depth 46.
