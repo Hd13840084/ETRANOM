@@ -3,8 +3,8 @@ import { readFileSync, statSync, readdirSync, existsSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 95000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-23-city-npcs-only-v158'"), 'build v158 city NPCs only, settlements kept, cats on ground kept, online account kept');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 105000, 'city index stays light');
+assert.ok(html.includes("const BUILD='2026-12-23-regions-10x5-v161'"), 'build v161 regions 10x5 exact v160, settlements kept, cats on ground kept, online account kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -19,7 +19,7 @@ const images=[];
 (function walk(d){for(const e of readdirSync(d,{withFileTypes:true})){if(e.name==='.git')continue;
  const p=d+'/'+e.name; if(e.isDirectory())walk(p);
  else if(/\.(webp|png|jpe?g|gif|svg|ico|avif|mp4|webm)$/i.test(e.name))images.push(p)}})(new URL('..',import.meta.url).pathname.replace(/\/$/,''));
-assert.equal(images.length,42,'city plate + hero/npc/settlement atlases + 11 city interiors + 3 settlement plates + 16 settlement interiors + 8 V2203 class portraits: '+images.join(','));
+assert.equal(images.length,43,'city plate + hero/npc/settlement atlases + 11 city interiors + 3 settlement plates + 16 settlement interiors + 8 V2203 class portraits: '+images.join(','));
 for(const k of ['v143 legs slower','natural entrance in city plate + golden button only','wider interior camera so furniture is smaller and harmonious','old unnatural motion replaced'])
   assert.ok(html.includes(k),'v142/v143 design '+k);
 for(const k of ['function updateEntrance','entranceAnim','type:\'entrance\'','⬆️ ورود به','⬇️ خروج از','natural entrance in city plate + golden button only','exit entrance ring only, no door shape','building footprint solid, natural entrance step open','complete wall around city impassable','function insideWall','WALL_POLY'])
@@ -60,4 +60,7 @@ for(const k of ['v154 cats stay on open plaza ground','never on clinic roof edge
 for(const k of ['v157 settlements complete','assets/settlements/grainfield.webp','assets/settlement-npc-animations.webp','function drawSettlement','v158 city NPCs only','settlement NPCs stay in their settlements','placeNpcs().some'])
   assert.ok(html.includes(k),'v157/v158 '+k);
 assert.ok(!html.includes('for(const n of npcs)ents.push'),'settlement NPCs not drawn in Ash City');
-console.log('simple-engine ok: settlements complete, city NPCs only, cats on ground, online account, no extra buttons v158');
+for(const k of ['v161 regions exact v160 design approved by Eron','assets/regions-10.webp','function drawRegions','const REGIONS=','const ZONES=','regionReturn','online players in regions','جنگل سوخته','پایتخت ابسیدین','ویرانه‌های ریشه‌پوش'])
+  assert.ok(html.includes(k),'v161 regions '+k);
+assert.equal([...html.matchAll(/zones:\[\[/g)].length,10,'exactly 10 regions');
+console.log('simple-engine ok: settlements complete, city NPCs only, cats on ground, online account, no extra buttons v161 regions 10x5');
