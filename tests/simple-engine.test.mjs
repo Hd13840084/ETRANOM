@@ -443,3 +443,6 @@ console.log('simple-engine anime-login ok');
 
 for(const k of ['transmutePanel','doTransmute','sharpenPanel','doSharpen','S.sharpen'])assert(html.includes(k),'craft2 '+k);
 console.log('simple-engine anime-transmute-sharpen ok');
+
+for(const k of ['honorPanel','buyHonor','فروشگاه افتخار','HONOR_SHOP'])assert(html.includes(k),'honor '+k);
+console.log('simple-engine anime-honor-shop ok');

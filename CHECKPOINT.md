@@ -60,3 +60,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime login streak: 7-day calendar, consecutive-day chain, real coin/potion/xp rewards
 
 - Anime transmutation (daily material conversion) + weapon sharpening (10 levels, +2 atk each)
+
+- Anime honor shop: PvP rating spent on potion/coin/xp/material
