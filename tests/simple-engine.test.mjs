@@ -151,7 +151,7 @@ assert.doesNotMatch(html,/x\.drawImage\(img,0,0,w\.w,w\.h\)/,'no single plate im
 console.log('simple-engine framed-separate-entities ok');
 
 // FPS + scale fix stage (live check: 10 FPS, oversized pebbles, displaced roofs)
-assert.match(html,/qDpr=innerWidth>900\?.9:1,detail=\.55/,'sharp restore DPR');
+assert.match(html,/qDpr=1,detail=\.55/,'sharp DPR1');
 assert.match(html,/fpsEma<24/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/frameProps\)if\(q\.tall\)/,'tall props culled to viewport via spatial grid');
@@ -311,7 +311,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-sharp-city-restore'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-fountain-core-sharp-v2'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -319,7 +319,7 @@ if(!headers.includes('/index.html')||!headers.includes('no-store'))throw new Err
 console.log('simple-engine purple-recovery2 ok');
 
 // FPS24 raise: cached DOM/text widths, flat lite props, anti-thrash adaptive DPR
-for(const k of ['FPS24 raise','cached DOM: no per-frame lookup','cached measureText (FPS)','upscale only after sustained smooth','never thrash DPR',"qDpr=innerWidth>900?.9:1"])
+for(const k of ['FPS24 raise','cached DOM: no per-frame lookup','cached measureText (FPS)','upscale only after sustained smooth','never thrash DPR',"qDpr=1"])
  if(!html.includes(k))throw new Error('fps24 missing '+k);
 console.log('simple-engine fps24-raise ok');
 
@@ -495,7 +495,7 @@ console.log('simple-engine anime-dye-prayer-delivery ok');
 
 // fps17-21 hot-loop raise: 30Hz sim, no double ground blit, bounded lamp loops,
 // cached weather/markers, throttled HUD/minimap, closure-free depth dispatch
-for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%4===0','dispatch, no closures','fpsEma<24?[.68,.12]','off-screen sign culled'])assert(html.includes(k),'fps17-21 '+k);
+for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%4===0','dispatch, no closures','fpsEma<24?[1,.06]','off-screen sign culled'])assert(html.includes(k),'fps17-21 '+k);
 assert(!html.includes('JSON.stringify(S.zm'),'fps17-21 no stringify in HUD key');
 console.log('simple-engine fps17-21-hot-loop ok');
 
@@ -510,5 +510,6 @@ for(const k of ['JOB_TOWER','drawJobTower','jobTower:1','near.jobTower','برج 
 assert(!html.includes('#tracker{display:none!important}'),'tracker must stay visible on mobile');
 console.log('simple-engine quest-compass-mobile-tracker ok');
 
-for(const t of ['drawDesignedCityGround','each cobble framed separately','separate framed designed building entity','sharp floor','never blur below .68 DPR','buildings + fountain: separate framed entities'])assert.ok(html.includes(t),t);
-console.log('sharp-city-restore ok');
+for(const t of ['drawDesignedCityGround','each cobble framed separately','separate framed designed building entity','sharp DPR1 floor','never blur','buildings + fountain: separate framed entities'])assert.ok(html.includes(t),t);
+for(const t of ['fountain core spawn','buildings guaranteed draw','SPAWN={x:1024,y:905}'])assert.ok(html.includes(t),t);
+console.log('sharp-city-restore fountain-core ok');

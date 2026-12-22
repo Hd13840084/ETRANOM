@@ -132,8 +132,8 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-sharp-city-restore'; // cache-bust version: bump every recovery deploy
-let W=innerWidth,H=innerHeight,DPR=1,qDpr=innerWidth>900?.9:1,detail=.55; // sharp restore: never blurry, adapt detail/particles before resolution
+const BUILD='2026-12-22-fountain-core-sharp-v2'; // cache-bust version: bump every recovery deploy
+let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.55; // sharp DPR1 always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'} // anime plates smooth, never pixel-stretched
 addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,80));rs();
@@ -144,7 +144,7 @@ function showError(msg){const b=document.getElementById('errbox');if(!b)return;e
  b.style.display='block'}
 function recoverFromError(e){errCount++;try{x.setTransform(1,0,0,1,0,0)}catch(_){ }
  try{plateCache.clear();for(const k in outerCache)delete outerCache[k]}catch(_){ }
- try{if(typeof scene!=='undefined'&&(!WORLD[scene]||!isFinite(hero.x)||!isFinite(hero.y))){scene='city';hero.x=1024;hero.y=960;cam.x=1024;cam.y=960}}catch(_){ }
+ try{if(typeof scene!=='undefined'&&(!WORLD[scene]||!isFinite(hero.x)||!isFinite(hero.y))){scene='city';hero.x=SPAWN.x;hero.y=SPAWN.y;cam.x=SPAWN.x;cam.y=SPAWN.y}}catch(_){ }
  try{rs()}catch(_){ }
  if(errCount>=2||!errShown)showError(e&&e.message||e);
  if(errCount>30){errCount=0;location.replace(location.pathname+'?v='+Date.now())} // last resort: cache-bust reload, save untouched
@@ -334,7 +334,8 @@ const WORLD={city:mkW(2048,1536,'city'),inside:mkW(1792,1344,'inside',0),forest:
 const wMin=w=>[-w.ox,-w.oy],wMax=w=>[w.pw+w.ox,w.ph+w.oy];
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
 const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:72} // same scale as hero (Bram never towers over Eron);
-const hero={x:1024,y:960,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72}; // chibi scale like reference video: hero slightly shorter than its 88px door
+const SPAWN={x:1024,y:905}; // fountain core spawn: plaza, cobble roads and buildings in first frame
+const hero={x:SPAWN.x,y:SPAWN.y,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72}; // chibi scale like reference video: hero slightly shorter than its 88px door
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0},keyVec={x:0,y:0},keyRun=false;
 const doors=[
  {n:'معبد آتش سنا',x:1024,y:255},{n:'دروازه شمالی · جنگل سوخته',x:1024,y:150,forest:1},
@@ -810,14 +811,14 @@ function drawOuterRaw(w,b,g){
 const outerCache={};
 function drawOuter(w,b){ // outer roads/pattern/plazas pre-rendered ONCE per scene; per frame only a crop blit (FPS)
  let c=outerCache[scene];
- if(!c){const sc=.55;c=document.createElement('canvas'); // designed outer texture cache at readable resolution
+ if(!c){const sc=.75;c=document.createElement('canvas'); // designed outer texture cache sharp
   c.width=Math.ceil(w.w*sc);c.height=Math.ceil(w.h*sc);
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;
   g.setTransform(sc,0,0,sc,w.ox*sc,w.oy*sc);
   drawOuterRaw(w,{x0:-w.ox,y0:-w.oy,x1:w.pw+w.ox,y1:w.ph+w.oy},g);
   outerCache[scene]=c}
  const vx=Math.max(-w.ox,b.x0),vy=Math.max(-w.oy,b.y0),vx1=Math.min(w.pw+w.ox,b.x1),vy1=Math.min(w.ph+w.oy,b.y1);
- if(vx1<=vx||vy1<=vy)return;const sc=.55;
+ if(vx1<=vx||vy1<=vy)return;const sc=.75;
  x.drawImage(c,(vx+w.ox)*sc,(vy+w.oy)*sc,(vx1-vx)*sc,(vy1-vy)*sc,vx,vy,vx1-vx,vy1-vy)}
 
 // Hand-designed Ash City ground: every cobble framed separately, wide stone
@@ -826,9 +827,9 @@ let cityGroundCache=null;
 function drawDesignedCityGround(w,b){
  if(!cityGroundCache){const c=document.createElement('canvas');c.width=w.pw;c.height=w.ph;const g=c.getContext('2d');
   const rnd=(a,b2)=>{const v=Math.sin(a*127.1+b2*311.7)*43758.5453;return v-Math.floor(v)};
-  g.fillStyle='#3f6b3a';g.fillRect(0,0,w.pw,w.ph);
+  g.fillStyle='#56854c';g.fillRect(0,0,w.pw,w.ph);
   for(let ty=0;ty<w.ph;ty+=64)for(let tx=0;tx<w.pw;tx+=64){const v=rnd(tx,ty);
-   g.fillStyle=v>.66?'#4a7a42':v>.33?'#426e3c':'#3a6336';g.fillRect(tx,ty,64,64);
+   g.fillStyle=v>.66?'#63965a':v>.33?'#57854e':'#4c7844';g.fillRect(tx,ty,64,64);
    g.strokeStyle='rgba(20,40,18,.35)';g.strokeRect(tx+.5,ty+.5,63,63);
    for(let i=0;i<7;i++){g.strokeStyle='rgba(150,220,120,.5)';g.lineWidth=2;const gx=tx+8+rnd(tx+i,ty)*48,gy=ty+14+rnd(tx,ty+i)*42;
     g.beginPath();g.moveTo(gx,gy);g.quadraticCurveTo(gx+3,gy-9,gx+7,gy-13);g.stroke()}
@@ -838,7 +839,7 @@ function drawDesignedCityGround(w,b){
    g.fillStyle='#5d5478';g.fillRect(0,-wd/2-16,len,wd+32); // stone curb frame
    g.fillStyle='#c9a227';g.fillRect(0,-wd/2-16,len,5);g.fillRect(0,wd/2+11,len,5); // gold inlay edges
    for(let px=0;px<len;px+=58)for(let py=-wd/2+8;py<wd/2-20;py+=42){const v=rnd(px+x0,py+y0);
-    g.fillStyle=v>.66?'#9a8fb5':v>.33?'#877ca3':'#766a92';
+    g.fillStyle=v>.66?'#c4b9d9':v>.33?'#afa2c6':'#9a8db5';
     g.beginPath();g.roundRect(px+3,py+3,52,36,13);g.fill(); // each cobble framed separately
     g.strokeStyle='rgba(35,26,55,.65)';g.lineWidth=2.5;g.stroke();
     g.strokeStyle='rgba(255,240,210,.35)';g.beginPath();g.moveTo(px+10,py+10);g.lineTo(px+42,py+10);g.stroke()}
@@ -848,7 +849,7 @@ function drawDesignedCityGround(w,b){
   // plaza: concentric framed cobble rings around fountain
   for(let ringI=0;ringI<5;ringI++){const rx=300+ringI*62,ry=rx*.66,n=26+ringI*8;
    for(let i=0;i<n;i++){const a=i/n*Math.PI*2+ringI*.11,px=fountain.x+Math.cos(a)*rx,py=fountain.y+Math.sin(a)*ry;
-    g.fillStyle=(i+ringI)%2?'#9a8fb5':'#7d7099';g.beginPath();g.ellipse(px,py,42,19,a,0,7);g.fill();
+    g.fillStyle=(i+ringI)%2?'#c4b9d9':'#a293bd';g.beginPath();g.ellipse(px,py,42,19,a,0,7);g.fill();
     g.strokeStyle='rgba(35,26,55,.6)';g.lineWidth=2.5;g.stroke()}}
   g.strokeStyle='#c9a227';g.lineWidth=6;g.beginPath();g.ellipse(fountain.x,fountain.y,610,402,0,0,7);g.stroke();
   cityGroundCache=c}
@@ -1329,7 +1330,7 @@ function stepSim(dt){
  hero.vx=damp(hero.vx,tvx,want?8.5:10,dt);hero.vy=damp(hero.vy,tvy,want?8.5:10,dt);
  if(Math.abs(mx)>.15&&want)hero.dir=mx>0?1:-1;
  const ox=hero.x,oy=hero.y;move(hero,hero.vx*dt,hero.vy*dt);
- {const w=WORLD[scene]||WORLD.city;if(!isFinite(hero.x)||!isFinite(hero.y)){scene='city';hero.x=1024;hero.y=960;hero.vx=hero.vy=0}
+ {const w=WORLD[scene]||WORLD.city;if(!isFinite(hero.x)||!isFinite(hero.y)){scene='city';hero.x=SPAWN.x;hero.y=SPAWN.y;cam.x=SPAWN.x;cam.y=SPAWN.y;hero.vx=hero.vy=0}
   hero.x=Math.max(-w.ox+70,Math.min(w.pw+w.ox-70,hero.x));hero.y=Math.max(-w.oy+90,Math.min(w.ph+w.oy-60,hero.y))}
  const moved=Math.hypot(hero.x-ox,hero.y-oy);
  if(hero.tx!==null&&want){ // tap path blocked: sidestep around obstacle, else stop cleanly
@@ -1381,7 +1382,7 @@ function loopBody(t){
  if(t-fpsTick>160){fpsTick=t;fpsEl.textContent=Math.round(fpsEma)+' FPS';
   // Adaptive quality budget — FPS10 root fix + FPS24 raise: movement FPS: shed DPR/detail early, hard; upscale only after sustained smooth
   // frames (canvas realloc is itself a hitch, so never thrash DPR).
-  const want=fpsEma<24?[.68,.12]:fpsEma<32?[.76,.24]:fpsEma<44?[.84,.38]:fpsEma<54?[.92,.5]:fpsEma<58?[1,.62]:[1.1,.75]; // sharp floor: shed detail/particles, never blur below .68 DPR
+  const want=fpsEma<24?[1,.06]:fpsEma<32?[1,.16]:fpsEma<44?[1,.3]:fpsEma<54?[1,.45]:fpsEma<58?[1,.58]:[1,.72]; // sharp DPR1 floor: shed detail/particles only, never blur
   detail=want[1];
   if(want[0]<qDpr-.02){qDpr=want[0];rs();loopBody._up=0}
   else if(want[0]>qDpr+.04){if(++loopBody._up>=14){qDpr=Math.min(want[0],qDpr+.08);rs();loopBody._up=0}}
@@ -1539,7 +1540,7 @@ function draw(){
   if(bodyBehind(rect[0],rect[2],d.y-55))ents.push({y:d.y-55,occ:[IMG.city,rect,d.y-55]})}
  if(scene==='settlement'||scene==='rootwood'||scene==='ironhollow')
   for(const r of SETTLEMENT_SOLIDS)if(r[0]<frameBounds.x1&&r[0]+r[2]>frameBounds.x0&&r[1]<frameBounds.y1&&r[1]+r[3]>frameBounds.y0&&bodyBehind(r[0],r[2],r[1]+r[3]-12))ents.push({y:r[1]+r[3]-12,occ:[IMG[scene],r,r[1]+r[3]-12]});
- if(scene==='city'){for(const d of doors)if(!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow&&Math.abs(d.x-hero.x)<1250&&Math.abs(d.y-hero.y)<1050)ents.push({y:d.y+48,bld:d});
+ if(scene==='city'){for(const d of doors)if(!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow&&d.x+230>frameBounds.x0&&d.x-230<frameBounds.x1&&d.y+80>frameBounds.y0&&d.y-640<frameBounds.y1)ents.push({y:d.y+48,bld:d}); // buildings guaranteed draw: every framed entity intersecting view
   ents.push({y:fountain.y+118,fnt:1})} // buildings + fountain: separate framed entities, depth-sorted, always visible
  bodies.forEach(b=>{if(b.e===hero||inView(b.e,frameBounds))ents.push({y:b.e.y,b})});
  if(scene==='inside')ents.push({y:790,counter:1}); // counter in front of keeper
@@ -1556,7 +1557,7 @@ function draw(){
   if(keeper)marker(insideKeeper,keeper)}
  x.restore();
  // anime day/night cycle: 4-minute loop, dusk pink -> night indigo -> dawn gold (one flat fill, FPS-safe)
- if(scene!=='inside'){const ph=(tNow%240)/240,night=Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2))*.34;
+ if(scene!=='inside'){const ph=(tNow%240)/240,night=Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2))*.16;
   if(night>.02){x.fillStyle='rgba(38,28,92,'+night.toFixed(3)+')';x.fillRect(0,0,W,H);
    x.fillStyle='rgba(255,240,200,'+(night*1.6).toFixed(3)+')';
    for(let i=0;i<(fpsEma<35?10:26);i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55);x.fillRect(sx,sy,2.4,2.4)}}} // stars at night
