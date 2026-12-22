@@ -129,7 +129,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-hybrid25-world-v26'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-hybrid25-buildings-veg-v27'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -1061,9 +1061,14 @@ function drawProp(q){
  
  const envImg=env&&IMG['env'+env[0]];
  if(envImg&&envImg.complete&&envImg.naturalWidth){const ew=env[3],eh=ew*448/256; // mature sheet cell 256x448
-  shadow(ew*.34,ew*.09);x.imageSmoothingEnabled=false;
-  if(q.kind==='tree'||q.kind==='grass'||q.kind==='flower')x.rotate(Math.sin(tNow*1.8+ph)*.012); // gentle living sway, one piece
-  x.drawImage(envImg,env[1]*256,env[2]*448,256,448,-ew/2,-eh+8,ew,eh);x.restore();return}
+  const sh=sunShadow();x.fillStyle='rgba(0,0,0,'+sh.a+')';x.beginPath(); // Hybrid 6-7: directional prop shadow, trunk-base grounded
+  x.ellipse(sh.x*ew*.28,4+sh.y*6,ew*.36,ew*.09,sh.x*.35,0,7);x.fill();x.imageSmoothingEnabled=false;
+  if(q.kind==='tree'||q.kind==='grass'||q.kind==='flower'||q.kind==='bush')x.rotate(Math.sin(tNow*1.8+ph)*.014); // Hybrid 6: vegetation wind sway, gentle living sway, one piece
+  x.drawImage(envImg,env[1]*256,env[2]*448,256,448,-ew/2,-eh+8,ew,eh);
+  if(q.kind==='lamp'||q.kind==='brazier'){const fl=.7+Math.sin(tNow*8+ph)*.25; // Hybrid 7/10: lantern flicker glow, flat fill FPS-safe
+   x.fillStyle='rgba(255,190,90,'+(.16*fl)+')';x.beginPath();x.arc(0,-eh*.82,ew*.42,0,7);x.fill();
+   x.fillStyle='rgba(255,220,150,'+(.35*fl)+')';x.beginPath();x.arc(0,-eh*.82,ew*.16,0,7);x.fill()}
+  x.restore();return}
  switch(q.kind){
  case 'pebble':{ // a cluster of individual stones with a travelling glint
   for(let i=0;i<5;i++){const px=(hash2(ph,i)-.5)*26,py=(hash2(i,ph)-.5)*8,r=2.4+hash2(ph*3,i)*3.4;
@@ -1234,6 +1239,10 @@ function drawRoadLife(w){ // anime road life: lamps, signposts, sakura petals �
  const posts=scene==='city'?[[cx+190,cy-190,'⬆ میدان دروازه‌ها'],[cx+190,cy+230,'⬇ گرین‌فیلد'],[cx-430,cy-190,'⬅ روت‌وود'],[cx+430,cy+230,'➡ آیرون‌هالو']]:[[cx+190,cy-190,scene==='forest'||scene==='region'?'⬆ محدوده بعد':'⬆ میدان چاه'],[cx+190,cy+230,'⬇ برگشت به شهر']];
  for(const[px,py,tx]of posts)if(Math.hypot(hero.x-px,hero.y-py)<850){
   x.fillStyle='#4a3220';x.fillRect(px-6,py-70,12,70);sign(tx,px,py-92,.92)}
+ // Hybrid 5: road edge curb stones + cart tracks along avenues, viewport-culled
+ if(detail>.18){x.fillStyle='rgba(20,14,34,.35)';
+  for(let ly=Math.floor(b.y0/92)*92;ly<b.y1;ly+=92){x.fillRect(cx-132,ly,10,44);x.fillRect(cx+122,ly,10,44)}
+  x.fillStyle='rgba(60,44,28,.28)';x.fillRect(cx-58,b.y0,7,b.y1-b.y0);x.fillRect(cx+51,b.y0,7,b.y1-b.y0)}
  for(let i=0;i<(fpsEma<24?3:fpsEma<40?7:detail>.5?18:detail>.25?10:6);i++){ // anime sakura petals at every quality, FPS-budgeted particle count
   const px=b.x0+((PETAL[i][0]+tNow*(24+i))%Math.max(1,b.x1-b.x0));
   const py=b.y0+((PETAL[i][1]+tNow*(16+i*.7))%Math.max(1,b.y1-b.y0));
@@ -1698,8 +1707,9 @@ function draw(){
   const heroBehind=hero.y<baseY&&hero.y>baseY-330&&Math.abs(hero.x-(r[0]+r[2]/2))<r[2]/2+30;
   x.save();if(heroBehind)x.globalAlpha=.55; // roof fade: hero never hidden behind building volume
   x.drawImage(o,r[0],r[1],r[2],r[3]);x.restore();
-  x.fillStyle='rgba(10,5,20,.30)';x.beginPath(); // grounded base shadow
-  x.ellipse(r[0]+r[2]/2,baseY+8,r[2]*.5,15,0,0,7);x.fill()};
+  const sh=sunShadow();x.fillStyle='rgba(10,5,20,'+(sh.a+.08)+')';x.beginPath(); // Hybrid 4: directional building volume shadow on ground
+  x.moveTo(r[0]+6,baseY+4);x.lineTo(r[0]+r[2]-6,baseY+4);
+  x.lineTo(r[0]+r[2]+sh.x*150,baseY+34+sh.y*36);x.lineTo(r[0]+sh.x*150,baseY+34+sh.y*36);x.closePath();x.fill()};
  const bodyBehind=(rx,rw,baseY)=>bodies.some(b=>b.e.y<baseY&&b.e.y>baseY-330&&Math.abs(b.e.x-(rx+rw/2))<rw/2+30);
  if(scene==='city')for(const r of BUILDING_SOLIDS){const d=r[4];if(!inView(d,frameBounds))continue;
   const rect=[r[0],r[1],r[2],r[3]];
