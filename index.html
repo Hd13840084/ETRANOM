@@ -131,7 +131,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-band5-roads-v39'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-band6-vegetation-v40'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -554,6 +554,22 @@ for(const scn of['city','forest','settlement','rootwood','ironhollow','region'])
  for(let d=-w.ox+260;d<w.pw+w.ox-200;d+=340){addProp(scn,'lamp',d,w.ph/2-150,1,1,12);addProp(scn,'lamp',d,w.ph/2+150,1,1,12)}
  for(let d=-w.oy+260;d<w.ph+w.oy-200;d+=340){addProp(scn,'lamp',w.pw/2-170,d,1,1,12);addProp(scn,'lamp',w.pw/2+170,d,1,1,12)}}
 PROPS.city=PROPS.city.filter(q=>!GATE_PLAZA.some(g=>Math.abs(q.x-g.x)<210&&q.y>-980&&q.y<180)); // gate avenues kept walkable
+// Band6 vegetation exhaustive: Ash City + 3 settlements. Every tree has
+// trunk, branches, leaves, shadow, roots, leaf-color change and gentle
+// branch movement; types oak pine dry fruit bush flower mushroom forest
+// plants tall grass swamp plants; big trees collide at the trunk only
+// (canopy passable), depth order correct behind/in front of a tree.
+const BAND6={scope:['city','settlement','rootwood','ironhollow'],
+ species:{oak:'بلوط',pine:'کاج',dry:'خشکیده',fruit:'میوه',sakura:'ساکورا',willow:'بید',bush:'بوته',berry:'بوته توت',flower:'گل',mushroom:'قارچ',fern:'سرخس جنگلی',tallGrass:'علف بلند',reed:'نی مردابی'},
+ checklist:'Band6 vegetation: tree volume trunk branches leaves shadow under tree roots leaf color change gentle branch movement, oak pine dry fruit bush flower mushroom forest plants tall grass swamp plants, big trees collision trunk only no pass through trunk, depth order behind tree canopy in front hero in front tree behind'};
+for(const scn of BAND6.scope)for(const q of PROPS[scn]){const h=Math.abs(Math.sin(q.seed*12.9898)*43758.5453)%1;
+ if(q.kind==='tree'){q.veg=scn==='rootwood'?(h<.34?'oak':h<.58?'pine':h<.74?'willow':h<.88?'fruit':'dry'):scn==='settlement'?(h<.4?'fruit':h<.68?'oak':h<.84?'pine':'willow'):scn==='ironhollow'?(h<.42?'pine':h<.66?'dry':h<.86?'oak':'fruit'):(h<.3?'sakura':h<.58?'oak':h<.78?'pine':h<.92?'fruit':'dry');
+  q.solid=(q.veg==='pine'?15:17)*q.s} // trunk-base collision only, canopy never blocks
+ else if(q.kind==='burntTree'){q.veg='dry';q.solid=15*q.s}
+ else if(q.kind==='bush'){q.veg=h<.5?'berry':'bush';q.solid=10*q.s}
+ else if(q.kind==='grass'){q.veg=scn==='rootwood'&&h<.3?'reed':h<.42?'tallGrass':scn==='rootwood'?'fern':'tallGrass';if(h<.42||scn==='rootwood')q.tall=1}
+ else if(q.kind==='flower')q.veg='flower';
+ else if(q.kind==='mushroom'){q.veg='mushroom';q.solid=0}}
 const solidProps={city:PROPS.city.filter(q=>q.solid),forest:PROPS.forest.filter(q=>q.solid),inside:PROPS.inside.filter(q=>q.solid),settlement:PROPS.settlement.filter(q=>q.solid),rootwood:PROPS.rootwood.filter(q=>q.solid),ironhollow:PROPS.ironhollow.filter(q=>q.solid),region:PROPS.region.filter(q=>q.solid)};
 // trees/rocks/furniture are solid at their base; spatial grid: collision checks only nearby solids (FPS with thousands of props)
 const solidGrid={};for(const scn in solidProps){const g=new Map();for(const q of solidProps[scn]){const k=Math.floor(q.x/256)+','+Math.floor(q.y/256);if(!g.has(k))g.set(k,[]);g.get(k).push(q)}solidGrid[scn]=g}
@@ -571,7 +587,7 @@ function scale(){return W/viewW()}
 const HYBRID25={camAngle:55,tilt:.82,pixelPerfect:1,dirs:['E','SE','S','SW','W','NW','N','NE'], // Hybrid 20-23: final standard registry
  systems:['camera','render','pixel','terrain','building','collision','depth','animation','lighting','npc','interaction','interior','weather','world','ui','save'],style:'Hybrid 2.5D Pixel Art RPG',
  scope:['city','settlement','rootwood','ironhollow'], // exhaustive scope: Ash City + 3 settlements first
- audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'Band3 terrain layered types subtypes details elevation stairs ramp bridge cliff rock-wall no-level-teleport',4:'Band4 buildings roof tile wood stone gable chimney dormer snow leaves walls stone brick wood plaster beams columns cracks wear entrance canopy windows stained-glass shutter curtain physics column-collision layered-fade',5:'Band5 roads cobble dirt grass street forest mountain woodbridge stonebridge alley width building plaza curves edges elevation npc-passable segment-joining',6:'trees roots fruit sway trunk-solid',7:'bench lamp signpost crate barrel brazier scale shadow',8:'8dir idle walk run turn jump sit sleep interact',9:'depth feet-Y plus elevation occluder',10:'dawn noon dusk night midnight windows lanterns',11:'fountain well pond ripples foam shallow-slow deep-blocked',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
+ audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'Band3 terrain layered types subtypes details elevation stairs ramp bridge cliff rock-wall no-level-teleport',4:'Band4 buildings roof tile wood stone gable chimney dormer snow leaves walls stone brick wood plaster beams columns cracks wear entrance canopy windows stained-glass shutter curtain physics column-collision layered-fade',5:'Band5 roads cobble dirt grass street forest mountain woodbridge stonebridge alley width building plaza curves edges elevation npc-passable segment-joining',6:'Band6 vegetation tree trunk branches leaves shadow roots leaf-color branch-sway oak pine dry fruit bush flower mushroom forest-plants tall-grass swamp-plants trunk-collision depth-behind-tree',7:'bench lamp signpost crate barrel brazier scale shadow',8:'8dir idle walk run turn jump sit sleep interact',9:'depth feet-Y plus elevation occluder',10:'dawn noon dusk night midnight windows lanterns',11:'fountain well pond ripples foam shallow-slow deep-blocked',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
 const CAM1={angle:55,tilt:.82,ortho:1,rotation:'adjustable-yaw-QE-buttons',zoomMin:.7,zoomMax:1.5,deadX:34,deadY:26,lookX:30,lookY:20,shakeMax:3,scope:['city','settlement','rootwood','ironhollow'],checklist:'Band1 camera: 50-60 three-quarter roof front side height full-body orthographic adjustable-yaw-rotation-QE-buttons building-prism-extrusion terrain-elevation-prisms smooth-smart-follow zoom wheel pinch shake-limited depth pixel-perfect straight diagonal curved paths natural 4dir one zoom range everywhere'}; // Band1 exhaustive camera spec
 function snapCam(v,sc){return Math.round(v*sc)/sc} // Band1 pixel-perfect: camera snapped to screen pixel grid, no shimmer
 let camYaw=0; // Band1 yaw: smoothed camera rotation (radians, +-0.6 = +-34deg), target in S.set.yaw
@@ -1528,10 +1544,30 @@ function drawProp(q){
   const sh=sunShadow();x.fillStyle='rgba(0,0,0,'+sh.a+')';x.beginPath(); // Hybrid 6-7: directional prop shadow, trunk-base grounded
   x.ellipse(sh.x*ew*.28,4+sh.y*6,ew*.36,ew*.09,sh.x*.35,0,7);x.fill();x.imageSmoothingEnabled=false;
   if(q.kind==='tree'||q.kind==='grass'||q.kind==='flower'||q.kind==='bush')x.rotate(Math.sin(tNow*1.8+ph)*.014); // Hybrid 6: vegetation wind sway, gentle living sway, one piece
+  if(q.kind==='tree'&&hero.y<q.y&&hero.y>q.y-190&&Math.abs(hero.x-q.x)<95) x.globalAlpha=.62; // Band6 canopy fade: hero behind tree never fully hidden, depth still correct
   x.drawImage(envImg,env[1]*256,env[2]*448,256,448,-ew/2,-eh+8,ew,eh);
-  if(q.kind==='tree'&&detail>.25){x.strokeStyle='rgba(58,36,18,.8)';x.lineWidth=4; // Hybrid 6: visible roots at trunk base
-   for(const sd of[-1,1]){x.beginPath();x.moveTo(0,2);x.quadraticCurveTo(sd*ew*.16,6,sd*ew*.3,10);x.stroke()}
-   x.fillStyle='#e04a5a';for(let i=0;i<5;i++){x.beginPath();x.arc((hash2(ph,i)-.5)*ew*.62,-eh*(.62+hash2(i,ph)*.24),4,0,7);x.fill()}} // fruit dots
+  if((q.kind==='tree'||q.kind==='burntTree')&&detail>.12){ // Band6 tree parts: trunk branches roots leaves
+   const swayB=Math.sin(tNow*1.6+ph)*3; // gentle branch movement, one piece with canopy
+   x.strokeStyle=q.veg==='dry'?'rgba(40,26,20,.92)':'rgba(62,40,20,.92)';x.lineCap='round';
+   x.lineWidth=7;x.beginPath();x.moveTo(0,4);x.quadraticCurveTo(swayB*.3,-eh*.22,swayB,-eh*.4);x.stroke(); // trunk
+   x.lineWidth=4;for(const sd of[-1,1]){x.beginPath();x.moveTo(swayB*.6,-eh*.3);x.quadraticCurveTo(sd*ew*.22,-eh*.44+swayB,sd*ew*.36,-eh*.56+swayB*1.4);x.stroke()} // branches
+   x.lineWidth=4;for(const sd of[-1,1]){x.beginPath();x.moveTo(0,2);x.quadraticCurveTo(sd*ew*.16,6,sd*ew*.3,11);x.stroke()} // visible roots at trunk base
+   const season=(tNow%960)/960,autumn=Math.max(0,1-Math.abs(season-.75)*5); // leaf color change through seasons
+   if(autumn>.05&&q.veg!=='pine'&&q.veg!=='dry'){x.fillStyle='rgba(214,120,44,'+(autumn*.34)+')';
+    for(let i=0;i<6;i++){x.beginPath();x.arc((hash2(ph,i)-.5)*ew*.66,-eh*(.58+hash2(i,ph)*.3),ew*.13,0,7);x.fill()}}
+   if(q.veg==='fruit'){x.fillStyle='#e04a5a';for(let i=0;i<7;i++){x.beginPath();x.arc((hash2(ph,i)-.5)*ew*.62,-eh*(.62+hash2(i,ph)*.24),4.2,0,7);x.fill()}} // fruit dots, fruit tree
+   if(q.veg==='pine'){x.fillStyle='rgba(24,66,44,.5)';for(let i=0;i<3;i++){const py=-eh*(.52+i*.17),pw=ew*(.42-i*.1);x.beginPath();x.moveTo(-pw,py);x.lineTo(0,py-eh*.2);x.lineTo(pw,py);x.closePath();x.fill()}} // pine layered needles
+   if(detail>.3&&q.veg!=='dry')for(let i=0;i<2;i++){const fall=((tNow*.12+ph*.31+i*.47)%1); // falling leaves
+    x.save();x.translate(Math.sin(tNow*2+ph+i)*ew*.24,-eh*.72+fall*eh*.68);x.rotate(tNow*2.2+ph+i);
+    x.globalAlpha=.8*(1-fall*.45);x.fillStyle=q.veg==='sakura'?'#ffb7d5':'#c98a4a';
+    x.beginPath();x.ellipse(0,0,7,3.6,.6,0,7);x.fill();x.restore()}}
+  if(q.kind==='bush'&&q.veg==='berry'&&detail>.2){x.fillStyle='#c22a4a';for(let i=0;i<8;i++){x.beginPath();x.arc((hash2(ph,i)-.5)*ew*.7,-eh*(.3+hash2(i,ph)*.45),3.4,0,7);x.fill()}} // berry bush
+  if(q.kind==='grass'&&detail>.12){const swg=Math.sin(tNow*2.1+ph)*6; // tall grass / fern / swamp reed sway
+   x.strokeStyle=q.veg==='reed'?'rgba(96,150,110,.95)':'rgba(110,205,130,.9)';x.lineWidth=3.4;
+   for(let i=-3;i<=3;i++){x.beginPath();x.moveTo(i*6,2);x.quadraticCurveTo(i*6+swg,-eh*.42,i*8+swg*1.7,-eh*(q.veg==='tallGrass'?.78:.62));x.stroke();
+    if(q.veg==='reed'&&i%2===0){x.fillStyle='#6e4a26';x.beginPath();x.ellipse(i*8+swg*1.7,-eh*.66,3.6,10,swg*.02,0,7);x.fill()}}} // cattail heads
+  if(q.kind==='mushroom'&&detail>.2){x.fillStyle='rgba(170,230,255,'+(.35+.3*Math.sin(tNow*3+ph))+')';
+   for(let i=0;i<4;i++){x.beginPath();x.arc((hash2(ph,i)-.5)*ew*.6,-eh*(.35+hash2(i,ph)*.4),2.6,0,7);x.fill()}} // glowing mushroom spores
   if(q.kind==='lamp'||q.kind==='brazier'){const fl=.7+Math.sin(tNow*8+ph)*.25; // Hybrid 7/10: lantern flicker glow, flat fill FPS-safe
    x.fillStyle='rgba(255,190,90,'+(.16*fl)+')';x.beginPath();x.arc(0,-eh*.82,ew*.42,0,7);x.fill();
    x.fillStyle='rgba(255,220,150,'+(.35*fl)+')';x.beginPath();x.arc(0,-eh*.82,ew*.16,0,7);x.fill()}
@@ -1731,7 +1767,7 @@ function drawRoadLife(w){ // anime road life: lamps, signposts, sakura petals �
   x.beginPath();x.ellipse(0,0,7,4,0,0,7);x.fill();x.restore()}}
 function drawGroundDetails(w){
  const b=frameBounds||viewBounds();
- for(const q of frameProps)if(scene!=='city'&&scene!=='forest'&&!q.tall&&((q.seed*37)%1)<detail+.25)drawProp(q); // detail budget sheds ground dressing first
+ for(const q of frameProps)if(scene!=='forest'&&!q.tall&&((q.seed*37)%1)<detail+.25)drawProp(q); // detail budget sheds ground dressing first
 }
 // the crystal fountain as its own animated structure, not part of a plate
 let fountainBase=null;
@@ -2195,7 +2231,7 @@ function draw(){
  // unified painter's algorithm: buildings, fountain, tall props, furniture,
  // counter and bodies all sort by their ground-contact Y, frame by frame
  const ents=[];
- for(const q of frameProps)if(q.tall&&!((scene==='city'||scene==='settlement'||scene==='rootwood'||scene==='ironhollow')&&q.x>-200&&q.x<1600&&q.y>-200&&q.y<1950)){ // movement FPS prop budget: pixel plate core already designed/diverse, no vector prop overlay, lag fix
+ for(const q of frameProps)if(q.tall&&(!((scene==='city'||scene==='settlement'||scene==='rootwood'||scene==='ironhollow')&&q.x>-200&&q.x<1600&&q.y>-200&&q.y<1950)||['tree','burntTree','bush','grass','mushroom'].includes(q.kind))){ // movement FPS prop budget; Band6 vegetation visible in core depth-sorted by base Y: hero behind tree under canopy, hero in front over trunk
   if((detail<.3||fpsEma<20)&&q.kind!=='tree'&&q.kind!=='burntTree'&&Math.hypot(q.x-hero.x,q.y-hero.y)>(fpsEma<20?380:520))continue; // FPS12-15 prop budget, buildings/fountain untouched
   if(detail<.18&&(q.kind==='bush'||q.kind==='crate'||q.kind==='barrel')&&Math.hypot(q.x-hero.x,q.y-hero.y)>340)continue;
   ents.push({y:q.y,q})} // tall props depth-sorted with bodies in every scene; no closure alloc per prop (FPS17-21)
