@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 180000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 210000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /anime-town\.webp/);
 assert.match(html, /anime-interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -232,7 +232,7 @@ console.log('simple-engine story-bosses-lore-market-leaderboard-daily ok');
 for (const t of ['function nearestFree','substepped axis-separated sliding','tap path blocked: sidestep','hero never lost off-centre','label never clipped at screen edge','keysDown','keyRun=keysDown.has','addEventListener(\'blur\''])
   assert.ok(html.includes(t), 'movement polish ' + t);
 assert.match(html,/keysDown\.has\('KeyW'\)/,'WASD movement');
-assert.match(html,/strokeRect\(mx0\+\(cam\.x-vw2\/2\)/,'minimap viewport rectangle');
+assert.match(html,/strokeRect\(mx0\+\(cam\.x-vw2\/2\+w\.ox\)/,'minimap viewport rectangle');
 console.log('simple-engine movement-camera-minimap-labels ok');
 
 // smooth unified turn + solid prominent buildings stage
@@ -247,7 +247,7 @@ assert.match(html,/physical WASD: works on Persian keyboard/,'WASD uses physical
 assert.match(html,/never stand on roof/,'NPC inside solid steps out');
 assert.match(html,/cached thumbnail, not dark dots/,'minimap shows plate thumbnail');
 assert.match(html,/unicode-bidi:isolate/,'HUD coin/level bidi isolated');
-assert.match(html,/visible crop of pre-rendered plate only/,'plate drawn as visible crop for FPS');
+assert.match(html,/visible crop of full-res pre-rendered plate only/,'plate drawn as visible crop for FPS');
 assert.match(html,/no prop may sit on a roof/,'props pruned off roofs');
 assert.match(html,/faCanvas/,'canvas Persian ZWNJ normalised');
 console.log('simple-engine live-faults-fix ok');
@@ -259,3 +259,8 @@ assert.match(html,/\.94\+\.06\*Math\.min/,'turnX magnitude never below .94');
 assert.match(html,/#act\{[^}]*display:block!important[^}]*z-index:60|#act\{position:fixed;z-index:60;display:block!important/,'interact always visible above veil/panel');
 assert.ok(!html.includes('(.82+.18'), 'old .82 slice turn removed');
 console.log('simple-engine fps-turn-seam-root-fix ok');
+
+// map 10x + roads + graphics + FPS + region gates
+for(const t of ['MAP10=3.1623','10x AREA','drawOuter','grand avenue','ring road','solidGrid','spatial grid','function drawRegionGate','REGION_GATE','ورودی ویژه منطقه','never through a building','plateCanvas(img,maxW=2048)'])
+ assert.ok(html.includes(t),'map10 stage '+t);
+console.log('simple-engine map10-roads-region-gates ok');
