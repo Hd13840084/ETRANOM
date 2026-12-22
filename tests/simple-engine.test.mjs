@@ -489,3 +489,6 @@ console.log('simple-engine anime-bakery-apprentice-stargaze ok');
 
 for(const k of ['herbPanel','drinkHerb','groomPanel','doGroom','auctionPanel','doAuction'])assert(html.includes(k),'herb-groom-auction '+k);
 console.log('simple-engine anime-herb-groom-auction ok');
+
+for(const k of ['dyePanel','doDye','prayerPanel','doPrayer','deliveryPanel','doDelivery'])assert(html.includes(k),'dye-prayer-delivery '+k);
+console.log('simple-engine anime-dye-prayer-delivery ok');

@@ -74,3 +74,4 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime bakery/apprentice/stargaze daily systems
 
 - Anime herb clinic/stable grooming/market auction daily systems
+- Anime dye/prayer/delivery daily systems
