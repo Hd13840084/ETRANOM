@@ -131,7 +131,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-band3-terrain-city-settlements-v36'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-band2-separate-sprite-buildings-v37'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -264,7 +264,7 @@ im('settlement','assets/redesign/designed/pixel-settlement.webp');
 im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
 im('hero','assets/redesign/anime/hero-warrior.webp',1);
 im('env1','assets/redesign/designed/pixel-env1.webp',1);im('env2','assets/redesign/designed/pixel-env2.webp',1); // 48 individually designed pixel env entities
-im('houses','assets/redesign/designed/pixel-houses.webp',1);IMG.houses.onload=()=>{for(const k in outerCache)delete outerCache[k]}; // rebuild outer districts with pixel houses once sheet arrives
+im('houses','assets/redesign/designed/band2-city-buildings.webp',1);im('settleHouses','assets/redesign/designed/band2-settlement-buildings.webp'); // Band2 separate sprite buildings redesign each: city 11 + settlements 12, alpha sheet 4x3 cells 448IMG.houses.onload=()=>{for(const k in outerCache)delete outerCache[k]}; // rebuild outer districts with pixel houses once sheet arrives
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
 ['guild','alchemy','blacksmith','priestess','stable','inn','healer','enchanter','merchant','guard']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/anime/npc-'+s+'.webp',1)); // anime NPCs
@@ -285,12 +285,14 @@ function save(){clampSave();S._sig=saveSig();try{const prev=localStorage.getItem
 // canvas; per frame we blit only the visible crop of that small canvas
 // (never re-rasterise a 2048px plate, never full-plate minimap redraw).
 const plateCache=new Map();
-function plateCanvas(img,maxW=704){if(!img||!img.naturalWidth)return null; // lazy plate not arrived yet: never cache an empty 2x2 raster
+function plateCanvas(img,maxW=704){if(!img||!img.complete||!img.naturalWidth)return null; // decode gate: naturalWidth is set before decode finishes, and caching that blank raster left Ash City a dark void with floating labels (live-verified)
  // half-res pixel raster, nearest upscale = chunky sharp pixels + 4x less raster (FPS root)
  const k=img.src+'@'+maxW;let c=plateCache.get(k);
  if(!c){c=document.createElement('canvas');const sc=Math.min(1,maxW/img.naturalWidth);
   c.width=Math.max(2,Math.round(img.naturalWidth*sc));c.height=Math.max(2,Math.round(img.naturalHeight*sc));
   const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,0,0,c.width,c.height);
+  try{let solid=0;for(const[fx,fy]of[[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){if(g.getImageData(Math.min(c.width-1,c.width*fx|0),Math.min(c.height-1,c.height*fy|0),1,1).data[3]>0)solid++}
+   if(!solid)return null}catch(_){} // blank raster never cached: fallback ground draws until the real plate decodes
   plateCache.set(k,c)}return c}
 function plateMap(img,w){const c=plateCanvas(img);if(!c)return null;
  const sc=Math.max(w.pw/c.width,w.ph/c.height); // cover-fit: uniform scale, aspect preserved, no stretch
@@ -607,7 +609,7 @@ function draw3DGeometry(w){if(!CAM1.scope.includes(scene)||detail<.1)return;cons
    drawPrism(r[0]+14,r[1]+r[3]-64,r[2]-28,64,150,pal)}}
  else for(const r of (SETTLE[scene]?.solids||[])){if(r[0]>b.x1||r[0]+r[2]<b.x0||r[1]>b.y1||r[1]+r[3]<b.y0)continue;
    drawPrism(r[0]+10,r[1]+r[3]-52,r[2]-20,52,118,pal)}}
-const BAND2={scope:['city','settlement','rootwood','ironhollow'],pixel:4,shadeSteps:4,outline:'#140d22',palettes:{city:['#8a7a68','#5d4a63','#c9a227','#3a2c4e'],settlement:['#c9a86a','#7a9a4e','#e8c87a','#5a4632'],rootwood:['#4e7a52','#2e4a3a','#a8c87a','#24382a'],ironhollow:['#8a6a52','#5a4038','#e08a3a','#38281e']},checklist:'Band2 graphics: high-detail pixel not old low-res, scene-matched colors, multi-step shading, pixel textures ground+building, clear outlines important objects, dynamic pixel-consistent light, smooth no-jump animation, consistent pixel size everywhere, building stone-wall-variants wood-frame-windows roof-tiles decorative-columns under-roof-shadow door-handle entry-steps wall-lamp wall-cracks plants-around'}; // Band2 exhaustive graphics spec city+3 settlements
+const BAND2={scope:['city','settlement','rootwood','ironhollow'],pixel:4,shadeSteps:4,outline:'#140d22',palettes:{city:['#8a7a68','#5d4a63','#c9a227','#3a2c4e'],settlement:['#c9a86a','#7a9a4e','#e8c87a','#5a4632'],rootwood:['#4e7a52','#2e4a3a','#a8c87a','#24382a'],ironhollow:['#8a6a52','#5a4038','#e08a3a','#38281e']},checklist:'Band2 graphics: high-detail pixel not old low-res, scene-matched colors, multi-step shading, pixel textures ground+building, clear outlines important objects, dynamic pixel-consistent light, smooth no-jump animation, consistent pixel size everywhere, building stone-wall-variants wood-frame-windows roof-tiles decorative-columns under-roof-shadow door-handle entry-steps wall-lamp wall-cracks plants-around separate-sprite-buildings-redesign-each city-11 settlements-12 alpha-sheet depth-sorted'}; // Band2 exhaustive graphics spec city+3 settlements
 function pxSnap(v){return Math.round(v/BAND2.pixel)*BAND2.pixel} // Band2 consistent pixel size: detail layer snapped to 4px grid
 function drawBand2Graphics(w){if(!BAND2.scope.includes(scene))return;const pal=BAND2.palettes[scene],b=frameBounds||viewBounds(); // Band2 scene-matched palette grade + textures, culled
  // multi-step shading bands on ground (4 discrete steps, pixel style not smooth gradient)
@@ -1561,7 +1563,12 @@ const BUILDING_STYLE={
  'بازار رن':['#5a3a24','#a06a30','#ffd76a'],'تالار نبرد':['#40242c','#7a2438','#ff5a6a'],
  'افسونگر آمون':['#34245a','#5a3a9a','#c99aff'],'اصطبل میرا':['#4a3520','#7a5228','#e8c98a'],
  'نگهبانی آردن':['#2c3448','#46587a','#bcd2ff'],'دروازه شمالی · جنگل سوخته':['#33302c','#54443a','#ffb36a']};
-const HOUSE_CELL={'آهنگری برام':[0,0,448,448],'مسافرخانه الا':[448,0,448,448],'کیمیاگری لیورا':[896,0,448,448],'انجمن تورن':[1344,0,448,448],'درمانگاه نارا':[0,448,448,448],'افسونگر آمون':[448,448,448,448],'معبد آتش سنا':[896,448,448,448],'نگهبانی آردن':[1344,448,448,448],'بازار رن':[0,896,448,448],'تالار نبرد':[448,896,448,448],'اصطبل میرا':[896,896,448,448]}; // mature dark-fantasy buildings redesign sheet 4x3
+const HOUSE_CELL={'آهنگری برام':[0,0,448,448],'مسافرخانه الا':[448,0,448,448],'کیمیاگری لیورا':[896,0,448,448],'انجمن تورن':[1344,0,448,448],'درمانگاه نارا':[0,448,448,448],'افسونگر آمون':[448,448,448,448],'معبد آتش سنا':[896,448,448,448],'نگهبانی آردن':[1344,448,448,448],'بازار رن':[0,896,448,448],'تالار نبرد':[448,896,448,448],'اصطبل میرا':[896,896,448,448]}; // Band2 city separate sprite buildings redesign each (alpha sheet)
+const SETTLE_CELL={settlement:[['🌾 آسیاب امید',285,500,0,400],['🏠 خانه آبی',1115,430,1,380],['🍞 نانوایی طلا',245,1160,2,400],['🛍 غرفه بازار طلا',990,790,3,380]],rootwood:[['🌿 مغازه گیاهان',250,430,4,400],['🏹 کلبه سورین شکارچی',1130,240,5,400],['💜 خانه بنفش کنار رود',1190,980,6,380],['🪓 خانه داران چوب‌بر',270,1490,7,400]],ironhollow:[['⛏ دهانه معدن کاوه',690,280,8,440],['🏠 خانه سنگی معدنچیان',275,550,9,380],['🔥 کوره روها',1050,780,10,400],['🏠 خانه‌های سنگی',220,900,11,420]]}; // Band2 settlement separate sprite buildings redesign each
+function drawSettleBuilding(h){ensureImg('settleHouses');const im2=IMG.settleHouses;if(!im2.complete||!im2.naturalWidth)return;const[n,bx,by,ci,bw]=h,cx=(ci%4)*448,cy=((ci/4)|0)*448,bh=bw;
+ x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(bx,by+42,bw*.42,26,0,0,7);x.fill();
+ x.drawImage(im2,cx,cy,448,448,bx-bw/2,by+48-bh,bw,bh); // separate framed designed settlement building entity
+ if(Math.hypot(hero.x-bx,hero.y-by)<360)sign(n,bx,by+48-bh-8,.85)}
 function drawBuilding(d){
  const cell=HOUSE_CELL[d.n];
  if(cell&&IMG.houses.complete&&IMG.houses.naturalWidth){
@@ -1959,10 +1966,11 @@ function draw(){
   if(bodyBehind(rect[0],rect[2],r[1]+r[3]))ents.push({y:r[1]+r[3],occ:[IMG.city,rect,r[1]+r[3]]})}
  if(scene==='settlement'||scene==='rootwood'||scene==='ironhollow')
   for(const r of (SETTLE[scene]?SETTLE[scene].solids:[]))if(r[0]<frameBounds.x1&&r[0]+r[2]>frameBounds.x0&&r[1]<frameBounds.y1&&r[1]+r[3]>frameBounds.y0&&bodyBehind(r[0],r[2],r[1]+r[3]-12))ents.push({y:r[1]+r[3]-12,occ:[IMG[scene],r,r[1]+r[3]-12]});
- // pixel plate buildings/fountain are the core; only plate-slice occluders depth-sort bodies behind them
+ if(scene==='city')for(const d of doors)if(HOUSE_CELL[d.n]&&inView(d,frameBounds))ents.push({y:d.y+48,bld:d}); // Band2 city buildings separate sprite entities depth-sorted
+ if(SETTLE_CELL[scene])for(const h of SETTLE_CELL[scene])if(h[1]>frameBounds.x0-260&&h[1]<frameBounds.x1+260&&h[2]>frameBounds.y0-260&&h[2]<frameBounds.y1+260)ents.push({y:h[2]+48,sbld:h}); // Band2 settlement buildings separate sprite entities depth-sorted
  bodies.forEach(b=>{if(b.e===hero||inView(b.e,frameBounds))ents.push({y:b.e.y+(b.e.z||0)*.6,b})}); // Hybrid 9: depth sorting by feet Y plus terrace elevation
  if(scene==='inside')ents.push({y:790,counter:1}); // counter in front of keeper
- ents.sort((a,b)=>a.y-b.y);for(const e of ents){if(e.q)drawProp(e.q);else if(e.b)renderBody(e.b);else if(e.occ)occluder(e.occ[0],e.occ[1],e.occ[2]);else if(e.bld)drawBuilding(e.bld);else if(e.fnt)drawFountain();else drawCounter(w)} // dispatch, no closures (FPS17-21)
+ ents.sort((a,b)=>a.y-b.y);for(const e of ents){if(e.q)drawProp(e.q);else if(e.b)renderBody(e.b);else if(e.occ)occluder(e.occ[0],e.occ[1],e.occ[2]);else if(e.bld)drawBuilding(e.bld);else if(e.sbld)drawSettleBuilding(e.sbld);else if(e.fnt)drawFountain();else drawCounter(w)} // dispatch, no closures (FPS17-21)
  // quest markers float above the exact NPC who owns the quest (! new, ؟ active, ? ready)
  const marker=(e,n)=>{const m=qMarker(n),bob=Math.sin(tNow*3.2+e.x)*4;
   x.font='900 32px Vazirmatn,Tahoma';x.textAlign='center';
