@@ -77,3 +77,4 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime dye/prayer/delivery daily systems
 - Job-Change Tower is a real solid building in east outer district (walk to door, interact; minimap marker)
 - Quest compass: tracker visible compact on mobile (was hidden), live arrow+distance to quest giver / destination place, guild quest north-gate hint
+- Designed framed cobble roads over settlement/forest/region plates: wide avenue + cross road + well plaza rings, each stone separate, curb+gold inlay, cached crop-blit, sharp DPR1 (designed-framed-roads-v4)

@@ -311,7 +311,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-fountain-stone-cobble-fps-v3'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-designed-framed-roads-v4'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -517,3 +517,6 @@ console.log('sharp-city-restore fountain-core ok');
 for(const t of ['fountainBase','segmented cobble rim','tapered stone column','never a purple rectangle','each cobble framed separately, detailed','stone speckles','FPS12-15','sharp DPR1 floor, always'])assert.ok(html.includes(t),t);
 assert(!html.includes("x.roundRect(cx-42,cy-96,84,150,16)"),'purple fountain pedestal rectangle removed');
 console.log('fountain-stone detailed-cobble fps12-15 ok');
+
+for(const t of ['drawDesignedRoads','hand-designed framed cobble roads','stone curb frame','plaza rings around the well','designed-framed-roads-v4'])assert.ok(html.includes(t),t);
+console.log('designed-framed-roads settlements-forest-regions ok');
