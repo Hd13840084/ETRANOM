@@ -25,7 +25,7 @@
 #tracker b{color:#ffd76a}
 #joy{left:18px;bottom:calc(74px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#ffffff14 55%,#8b6fd833);border:2px solid #c9a22788;box-shadow:inset 0 0 0 7px #ffffff10,0 6px 18px #0008;touch-action:none}
 #knob{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#cbb8ff 55%,#7b5cc9);border:2px solid #ffd76a;box-shadow:0 4px 12px #0009}
-#fps{display:block;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#170d2bcc;border:1.5px solid #c9a22788;border-radius:99px;padding:3px 11px;font:800 12px Vazirmatn,Tahoma;color:#ffe9a8}
+#fps{display:none;/* first superb tidy HUD: no FPS pill clutter, stat top-left gear top-right golden pill bottom */top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#170d2bcc;border:1.5px solid #c9a22788;border-radius:99px;padding:3px 11px;font:800 12px Vazirmatn,Tahoma;color:#ffe9a8}
 #quick{right:16px;bottom:calc(104px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#7b1e3a,#2b0f22);border:2.5px solid #ffd76a;font-size:27px;cursor:pointer;box-shadow:0 6px 18px #000a,0 0 16px #ff3b5755}
 #quick:active{transform:scale(.92)}
 #quick em{position:absolute;top:-4px;left:-4px;background:linear-gradient(#ffd76a,#e8a91c);color:#3a2400;font:900 13px Vazirmatn,Tahoma;border-radius:99px;padding:1px 8px;border:1.5px solid #fff2c4}
@@ -129,7 +129,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-big-ash-city-v15'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-first-superb-core-v16'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -423,17 +423,11 @@ const BUILDING_SOLIDS=doors.filter(d=>!d.forest&&!d.settlement&&!d.rootwood&&!d.
 // beside the gate cannot be bypassed/clipped through; only the gate opening passes.
 const SOUTH_WALL=[[430,1560,215,70],[763,1560,215,70]]; // pixel south gate flanks
 const solids=[...BUILDING_SOLIDS.map(r=>r.slice(0,4)),...SOUTH_WALL,[JOB_TOWER.x-132,JOB_TOWER.y-340,264,352]]; // buildings + south wall + job tower solid; gate gap and tower step open
-// Big Ash City itself: dense designed districts fill the WHOLE big map, no
-// extra empty ring. Grid city blocks of mature pixel houses line secondary
-// cobble streets around the core; every house solid at its base.
-const CITY_BLOCKS=[];{const w=WORLD.city;
- for(let gy=-w.oy+300;gy<w.ph+w.oy-220;gy+=340)for(let gx=-w.ox+280;gx<w.pw+w.ox-220;gx+=320){
-  if(gx>-175&&gx<w.pw+175&&gy>-175&&gy<w.ph+175)continue; // core plate district
-  if(Math.abs(gx-704)<215||Math.abs(gy-880)<205)continue; // grand avenues clear
-  if(gy<210&&GATE_PLAZA.some(g=>Math.abs(gx-g.x)<300))continue; // region gate plaza clear
-  CITY_BLOCKS.push({x:gx,y:gy,c:Math.abs((gx*7+gy*13)%11)})}}
-const CITY_SOLID_GRID=new Map();for(const b of CITY_BLOCKS){const k=Math.floor(b.x/360)+','+Math.floor(b.y/380);
- if(!CITY_SOLID_GRID.has(k))CITY_SOLID_GRID.set(k,[]);CITY_SOLID_GRID.get(k).push(b)}
+// First superb core restored: NO dense outer city blocks. The mature
+// pixel-town plate IS the city (guild top, crystal fountain centre, shop
+// and inn around it); outer land stays sparse roads/gardens/gates only.
+const CITY_BLOCKS=[];
+const CITY_SOLID_GRID=new Map();
 // Settlement houses are solid bodies too (shared by all 3 settlements).
 // Settlements complete rebuild (order Grainfield -> Rootwood -> Ironhollow):
 // each plate's own houses/well are solid at their real pixel positions, NPCs
@@ -566,7 +560,7 @@ const hash2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.f
 
 let parts=[],embers=Array.from({length:28},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
-function viewW(){return (W<H?980:1520)/(S.set?.zoom||1)} // unified city camera: buildings no longer huge/overlapping, hero+doors+several buildings readable, sizes untouched; first-frame city camera: fountain and buildings visible at spawn
+function viewW(){return (W<H?700:1080)/(S.set?.zoom||1)} // first superb core camera restored: hero large and fully visible, fountain+guild+shop+inn readable like reference video, sizes untouched
 function scale(){return W/viewW()}
 function blocked(nx,ny){
  if(scene==='city'){
@@ -753,18 +747,19 @@ function animeRoadPattern(key){
 function drawOuterDistricts(w,g,key){ // fill outer districts: anime houses, gardens, ponds, stalls (cached once)
  const cx=w.pw/2,cy=w.ph/2,rnd=mulberry(key.length*977+41);
  const roofs=['#b85c7a','#7a5aa8','#c97a4a','#5a7ab8','#a84a5c','#6a9a6a'],walls=['#f2e2c8','#e8d4f0','#f6e8d8','#dfe8f2'];
- if(key==='city'&&IMG.houses&&IMG.houses.complete&&IMG.houses.naturalWidth){ // big city blocks: every block a designed house, no empty space
+ if(false){ // first superb core: dense outer houses removed, plate is the city
   const cells=Object.values(HOUSE_CELL);g.imageSmoothingEnabled=false;
   for(const b of CITY_BLOCKS){g.fillStyle='rgba(15,10,28,.42)';g.beginPath();g.ellipse(b.x,b.y+128,150,24,0,0,7);g.fill();
    const cell=cells[b.c%cells.length];g.drawImage(IMG.houses,cell[0],cell[1],cell[2],cell[3],b.x-155,b.y-190,310,310)}}
  let placed=0,guard=0;
- while(placed<(key==='city'?0:300)&&guard++<5200){const px=-w.ox+260+rnd()*(w.w-520),py=-w.oy+300+rnd()*(w.h-560);
+ while(placed<(key==='city'?90:300)&&guard++<5200){ // sparse outer gardens/ponds/stalls only, no dense outer
+  const px=-w.ox+260+rnd()*(w.w-520),py=-w.oy+300+rnd()*(w.h-560);
   if(px>-170&&px<w.pw+170&&py>-170&&py<w.ph+170)continue; // core plate clear, districts hug the gates
   if(Math.abs(px-cx)<185||Math.abs(py-cy)<175)continue; // avenues clear but buildings line east/west gates
   const ringD=Math.abs(Math.hypot((px-cx)/(w.ox*.62+w.pw/2),(py-cy)/(w.oy*.62+w.ph/2))-1);
   if(ringD<.14)continue; // ring road clear
   const kind=rnd();
-  if(kind<.58){ // pixel house entity from designed sheet, exactly like core buildings
+  if(kind<.58&&key!=='city'){ // pixel house entity (settlements/regions); city core plate already has its buildings
    const hw=210+rnd()*110,hh=hw; // mature square building frames
    g.fillStyle='rgba(70,120,70,.5)';g.beginPath();g.ellipse(px,py+hh*.34,hw*.72,hh*.22,0,0,7);g.fill();
    g.fillStyle='rgba(15,10,28,.42)';g.beginPath();g.ellipse(px,py+hh*.42,hw*.5,18,0,0,7);g.fill();
@@ -802,7 +797,8 @@ function drawOuterDistricts(w,g,key){ // fill outer districts: anime houses, gar
   placed++}
  // dense pixel dressing everywhere: grass tufts, flowers, stones, lamps, fences (cached once, zero frame cost)
  {const r2=mulberry(key.length*31337+7);
-  for(let i=0;i<2600;i++){const px=-w.ox+r2()*w.w,py=-w.oy+r2()*w.h;
+  for(let i=0;i<(key==='city'?900:2600);i++){ // sparse city dressing, core plate carries detail
+   const px=-w.ox+r2()*w.w,py=-w.oy+r2()*w.h;
    if(px>-160&&px<w.pw+160&&py>-160&&py<w.ph+160)continue;
    const t=r2();
    if(t<.42){g.fillStyle=r2()>.5?'#4e8a44':'#63a653';for(let k=0;k<5;k++)g.fillRect(px+k*7-14,py-14-((k*7)%13),6,18+((k*11)%14))}
@@ -840,8 +836,7 @@ function drawOuterRaw(w,b,g){
   g.beginPath();g.moveTo(x0+w.ox,y0+w.oy);g.lineTo(x1+w.ox,y1+w.oy);g.stroke();g.restore();
   g.strokeStyle='rgba(255,225,160,.8)';g.lineWidth=5;g.setLineDash([34,30]);
   g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([])};
- if(scene==='city'){for(let sx=-w.ox+480;sx<w.pw+w.ox-200;sx+=720)road(sx,-w.oy+80,sx,w.ph+w.oy-80,120); // secondary cobble streets between city blocks
-  for(let sy=-w.oy+520;sy<w.ph+w.oy-200;sy+=760)road(-w.ox+80,sy,w.pw+w.ox-80,sy,120)}
+ // first superb core: no secondary street grid, only grand avenues + ring road
  road(cx,-w.oy+60,cx,w.ph+w.oy-60,230); // north-south grand avenue (forest <-> Grainfield)
  road(-w.ox+60,cy,w.pw+w.ox-60,cy,230); // east-west grand avenue (Rootwood <-> Ironhollow)
  const rx=w.ox*.62+w.pw/2,ry=w.oy*.62+w.ph/2; // ring road around the core
@@ -1497,6 +1492,9 @@ function stepSim(dt){
  cam.x=damp(cam.x,hero.x+lx,12,dt);cam.y=damp(cam.y,hero.y+ly,12,dt);
  if(Math.hypot(hero.x-cam.x,hero.y-cam.y)>Math.min(vw,vh)*.30){cam.x=hero.x;cam.y=hero.y} // hero never lost off-centre
  cam.x=Math.max(-w.ox+vw/2,Math.min(w.pw+w.ox-vw/2,cam.x));cam.y=Math.max(-w.oy+vh/2,Math.min(w.ph+w.oy-vh/2,cam.y));
+ if(scene==='city'&&hero.x>-80&&hero.x<w.pw+80&&hero.y>-80&&hero.y<w.ph+80){ // core plate fills frame like first superb version
+  cam.x=Math.max(Math.min(vw/2,w.pw/2),Math.min(Math.max(w.pw-vw/2,w.pw/2),cam.x));
+  cam.y=Math.max(Math.min(vh/2,w.ph/2),Math.min(Math.max(w.ph-vh/2,w.ph/2),cam.y))}
  if(vw>=w.w)cam.x=w.pw/2;if(vh>=w.h)cam.y=w.ph/2;
 }
 function loop(t){requestAnimationFrame(loop);
