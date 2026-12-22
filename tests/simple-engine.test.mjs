@@ -3,7 +3,7 @@ import { readFileSync, statSync, readdirSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // Ash City from zero v118: no image files, everything code-drawn.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 90000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-22-epic-houses-doors-v125'"), 'build v125');
+assert.ok(html.includes("const BUILD='2026-12-22-persian-font-labels-v126'"), 'build v125');
 assert.ok(!/\.(webp|png|jpe?g|gif|svg|mp4)/i.test(html), 'zero image references in index');
 assert.ok(!html.includes('<img'), 'no img tags');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function drawWall','function solidAt','function camera','function findNear','startBattle','acceptQuest'])

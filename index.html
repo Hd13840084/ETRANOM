@@ -1,7 +1,9 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-ash-city-only-v120">
+<meta name="etranom-build" content="2026-12-22-persian-font-labels-v126">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -57,7 +59,8 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-epic-houses-doors-v125';
+const BUILD='2026-12-22-persian-font-labels-v126'; /* v126 live-check fix: real Vazirmatn webfont (Persian canvas labels were tofu where no Persian font exists), interior/NPC labels un-overlapped */
+if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* Design shown first: ash-city-epic-houses-doors-design-v124; applied v125 epic houses doors. Hybrid 2.5D bands 1-23, Ash City only:
    three-quarter top-down camera, no rotation, no old map, no image files. Every building, NPC,
    prop, road and interior is drawn separately in code (framed entities),
@@ -612,7 +615,7 @@ function drawCity(cam){
    if(dist(hero.x,hero.y,n.x,n.y)<330)label(n.x,n.y-158,n.b.icon+' '+n.b.npc,n.b.acc);
    const q=S.quests[n.b.id];x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
    x.fillStyle=q&&q.state==='ready'?'#7affa8':'#ffd75e';
-   x.fillText(q?(q.state==='ready'?'?':''):'!',n.x+34,n.y-150)}});
+   x.fillText(q?(q.state==='ready'?'?':''):'!',n.x+27,n.y-132+Math.sin(T*4+n.t)*4)}});
  for(const c of CATS)ents.push({y:c.y,f:()=>drawCat(c)});
  ents.push({y:hero.y,f:()=>drawBody(hero.x,hero.y,hero.dir,hero.phase,hero.moving,'#3a2a66','#1c1428','#f2c9a0',hero.face,heroAlpha)});
  ents.sort((a,b)=>a.y-b.y);
@@ -638,7 +641,7 @@ function drawInterior(){const b=curB;
  for(const wx of[250,545,840]){x.fillStyle='#5a3d22';rr(wx,150,110,112,46);x.fill();
   x.fillStyle='#bfe0ff';rr(wx+9,159,92,94,40);x.fill();x.strokeStyle='#5a3d22';x.lineWidth=5;
   x.beginPath();x.moveTo(wx+55,159);x.lineTo(wx+55,253);x.stroke()}
- b.sec.forEach((s,i)=>label(320+i*280,352,b.icon+' '+s,b.acc));
+ b.sec.forEach((s,i)=>label(320+i*280,336,b.icon+' '+s,b.acc));
  for(let i=0;i<3;i++){const sx=215+i*280;x.fillStyle='#5a3d22';x.fillRect(sx,392,210,14);x.fillRect(sx,446,210,14);
   for(let j=0;j<5;j++){x.fillStyle=[b.acc,'#ffd75e','#7ad0ff','#ff8ab0','#7affa8'][j];
    rr(sx+14+j*40,356,26,36,7);x.fill();rr(sx+14+j*40,414,26,32,7);x.fill()}}
@@ -646,7 +649,7 @@ function drawInterior(){const b=curB;
  shadow(600,468,290); /* band14 keeper behind counter, counter front occludes legs */x.fillStyle='#6a4526';rr(330,392,540,76,12);x.fill();
  x.fillStyle='#8a5f36';rr(318,380,564,26,10);x.fill();
  x.strokeStyle='#4a2f18';x.lineWidth=4;for(let px=390;px<860;px+=78){x.beginPath();x.moveTo(px,406);x.lineTo(px,464);x.stroke()}
- label(600,238,b.icon+' '+b.npc+' — '+b.name,b.acc);
+ label(600,140,b.icon+' '+b.npc+' — '+b.name,b.acc);
  for(const[tx,ty]of[[300,620],[900,620]]){shadow(tx,ty+16,64);x.fillStyle='#7a5230';
   x.beginPath();x.ellipse(tx,ty,66,30,0,0,7);x.fill();x.fillRect(tx-8,ty,16,34);
   x.fillStyle='#ffd75e';x.beginPath();x.arc(tx-18,ty-8,9,0,7);x.fill();
@@ -658,7 +661,7 @@ function drawInterior(){const b=curB;
  x.fillStyle='#6a5a72';x.fillRect(160,720,385,60);x.fillRect(655,720,385,60);
  drawDoorLeaves(600,780,90,104,doorAnim&&doorAnim.mode==='exit'?ease(doorAnim.t/.38):0,b.acc); /* interior door opens too */
  drawBody(300+Math.sin(T*.4)*70,640,Math.cos(T*.4)>0?1:-1,T*7,true,'#4a5a7a','#5a3a20','#e8b890'); /* living guest walks inside */
- label(600,648,'🚪 خروج',b.acc);
+ label(600,640,'🚪 خروج',b.acc);
  drawBody(hero.x,hero.y,hero.dir,hero.phase,hero.moving,'#3a2a66','#1c1428','#f2c9a0',hero.face,heroAlpha)}
 function drawMini(){const m=$('miniCv').getContext('2d');m.fillStyle='#2e2742';m.fillRect(0,0,150,116);
  m.fillStyle='#6a6076';m.fillRect(70,4,10,108);m.fillRect(4,54,142,9);
