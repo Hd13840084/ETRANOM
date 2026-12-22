@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-screenshot-disaster-fix-v109'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-settlements-houses-visible-v110'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -987,7 +987,7 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-screenshot-disaster-fix-v109','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-settlements-houses-visible-v110','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet streams after entry, phone light first load');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(720000/(w*h))));
@@ -1340,7 +1340,14 @@ assert.ok(html.indexOf('drawDesignedRegionGround(w,b);return')<html.indexOf('bli
  console.log('regions clean no-old-photo numeric self-check ok');}
 
 // interiors clean v108: old photos never load anywhere
-for(const t of ['interiors-clean-v108','old city interior settlement photos never load','entering a building loads no old interior photo','screenshot-disaster-fix-v109.webp'])assert.ok(html.includes(t)||t.endsWith('.webp'),'interior108 '+t);
+for(const t of ['interiors-clean-v108','old city interior settlement photos never load','entering a building loads no old interior photo','settlements-houses-visible-v110.webp'])assert.ok(html.includes(t)||t.endsWith('.webp'),'interior108 '+t);
 assert.doesNotMatch(html,/im\('inside',/);assert.doesNotMatch(html,/im\('settlement',/);assert.doesNotMatch(html,/im\('rootwood',/);assert.doesNotMatch(html,/im\('ironhollow',/);
 
 {const m=html.match(/const SHOTFIX=[\s\S]*?total:6\}\}/)[0];const f=new Function(m+';return shotFixVerify(SHOTFIX)')();assert.equal(f.ok,6,'screenshot disaster fix 6/6');for(const k of ['screenshot-fix-v109','yaw always zero','no diagonal rain streaks','fountain fits plaza','ground readable, never black','#rotL,#rotR{display:none'])assert.ok(html.includes(k),'shotfix '+k);console.log('screenshot disaster fix ok')}
+
+
+// settlements houses v110: sheet registration must not be comment-swallowed
+assert.match(html,/^im\('settleHouses','assets\/redesign\/designed\/band2-settlement-buildings\.webp'\);/m);
+assert.ok(!html.includes('meanwhileim('),'no comment-swallowed image registration');
+assert.ok(html.includes('settlements-houses-v110'),'v110 marker');
+console.log('settlements houses visible v110 ok');
