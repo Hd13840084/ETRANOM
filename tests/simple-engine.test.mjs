@@ -465,3 +465,6 @@ console.log('simple-engine anime-weekly-boss ok');
 for(const k of ['GACHA','gachaPanel','drawGacha','settingsPanel','کارت‌های انیمه‌ای'])assert(html.includes(k),'gacha '+k);
 assert((html.match(/function setPanel/g)||[]).length===1,'setPanel defined once');
 console.log('simple-engine anime-gacha-settings-fix ok');
+
+for(const k of ['petArenaPanel','fightPetArena','میدان همراه'])assert(html.includes(k),'petarena '+k);
+console.log('simple-engine anime-pet-arena ok');
