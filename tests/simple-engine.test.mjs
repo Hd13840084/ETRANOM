@@ -455,3 +455,6 @@ console.log('simple-engine anime-titles ok');
 
 for(const k of ['MUSEUM','museumPanel','claimMuseum','موزه یادگارها'])assert(html.includes(k),'museum '+k);
 console.log('simple-engine anime-relic-museum ok');
+
+for(const k of ['SETS','setPanel','buySetPiece','setAtk()','setDef()','ست تجهیزات'])assert(html.includes(k),'sets '+k);
+console.log('simple-engine anime-equipment-sets ok');
