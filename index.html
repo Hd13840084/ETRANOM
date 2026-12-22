@@ -197,7 +197,7 @@ function gainXp(xp){S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv
 // Building bodies are solid; doors sit on their front steps.
 const solids=[[285,205,390,235],[655,95,250,275],[1155,145,350,225],[1385,270,310,200],
  [1615,365,395,265],[65,485,410,205],[415,775,460,225],[1385,685,380,205],
- [935,975,610,225],[345,1095,650,295],[0,0,2048,120],[0,1420,2048,116],[0,0,90,1536],[1958,0,90,1536]]; // roof footprints + city boundary walls
+ [1180,975,365,225],[345,1095,650,295],[0,0,2048,120],[0,1420,2048,116],[0,0,90,1536],[1958,0,90,1536]]; // roof footprints + city boundary walls
 const fountain={x:1024,y:715,rx:265,ry:185};
 function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:64+((i*3)%5),say,talk:4+i*2.7}}
 const npcs=[
