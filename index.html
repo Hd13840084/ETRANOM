@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-settlements-complete-v157">
-<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-22-settlements-complete-v157"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-22-settlements-complete-v157"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-22-settlements-complete-v157">
+<meta name="etranom-build" content="2026-12-23-city-npcs-only-v158">
+<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-city-npcs-only-v158"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-city-npcs-only-v158"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-city-npcs-only-v158">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -46,7 +46,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 @media (max-width:640px){#status{min-width:164px;padding:6px 9px}#status .nm{font-size:14px}#coins{font-size:12px}.qb{width:52px;height:52px;font-size:11px}#mini{top:calc(136px + env(safe-area-inset-top,0px))}#mini canvas{width:118px;height:91px}#joy{width:104px;height:104px}#act{padding:12px 28px;font-size:17px}} /* v129 compact HUD portrait: houses/map visible, not covered */
 
 #onlineBadge{position:fixed;z-index:11;top:calc(42px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#10251acc;border:1.5px solid #4ade80;border-radius:999px;padding:2px 12px;font-weight:900;font-size:12px;color:#bbf7d0;display:none}
-#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=2026-12-22-settlements-complete-v157') center/cover}
+#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=2026-12-23-city-npcs-only-v158') center/cover}
 #authGate.hidden{display:none}
 #authCard{width:min(430px,94vw);background:linear-gradient(165deg,#2e1f52f2,#180f30f5);border:2.5px solid #d4af37;border-radius:24px;padding:24px 22px;box-shadow:0 18px 55px #000;text-align:center}
 #authCard h1{margin:0;color:#ffe9a8;font-size:34px;letter-spacing:1px}
@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-settlements-complete-v157'; /* v157 settlements complete exact interiors NPC complete: designs shown first v156 Grainfield Rootwood Ironhollow approved by Eron, exact plates combined by code not describe, 16 settlement interiors, 10 settlement NPCs complete services quests, return gates, online presence in settlements, no extra buttons; v154 cats stay on open plaza ground, never on clinic roof edge */ /* design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced, Supabase account first, realtime presence, cloud save merge */
+const BUILD='2026-12-23-city-npcs-only-v158'; /* v158 city NPCs only: settlement NPCs no longer drawn inside Ash City (no overlap, lighter frame); v157 settlements complete exact interiors NPC complete: designs shown first v156 Grainfield Rootwood Ironhollow approved by Eron, exact plates combined by code not describe, 16 settlement interiors, 10 settlement NPCs complete services quests, return gates, online presence in settlements, no extra buttons; v154 cats stay on open plaza ground, never on clinic roof edge */ /* design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced, Supabase account first, realtime presence, cloud save merge */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -536,7 +536,7 @@ function drawCity(cam){ /* exact v141 wall city plate, animated hero/NPC/entranc
  const ents=[];
  for(const b of B)ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b===b)}); /* v144 one label at a time: building label only at entrance, NPC label only at NPC */
  ents.push({y:FOUNTAIN.y+60,x:FOUNTAIN.x,f:drawFountain});
- for(const n of npcs)ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
+ for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v158 only Ash City NPCs in Ash City, settlement NPCs stay in their settlements */
  for(const c of CATS)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
  for(const rp of remotePlayers.values())ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)}); /* v150 real online players in Ash City */
  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
@@ -544,7 +544,7 @@ function drawCity(cam){ /* exact v141 wall city plate, animated hero/NPC/entranc
  const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220;
  const vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
  for(const e of ents)if(e.y>vy0&&e.y<vy1&&(e.x===undefined||(e.x>vx0&&e.x<vx1)))e.f();
- if(npcs.some(n=>n.y>hero.y-14&&dist(hero.x,hero.y,n.x,n.y)<68))
+ if(placeNpcs().some(n=>n.y>hero.y-14&&dist(hero.x,hero.y,n.x,n.y)<68))
   drawHero(.38)} /* soft see-through only when NPC covers hero */
 
 function drawSettlement(cam){const st=SETTLEMENTS[scene],photo=settlementPhoto(scene); /* v157 exact settlement plate combined by code, animated NPCs and entrances on top */
