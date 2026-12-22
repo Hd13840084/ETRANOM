@@ -520,3 +520,5 @@ console.log('fountain-stone detailed-cobble fps12-15 ok');
 
 for(const t of ['drawDesignedRoads','hand-designed framed cobble roads','stone curb frame','plaza rings around the well','designed-framed-roads-v4'])assert.ok(html.includes(t),t);
 console.log('designed-framed-roads settlements-forest-regions ok');
+for(const t of ['lamps/signposts aligned to designed framed roads','میدان چاه'])assert.ok(html.includes(t),t);
+console.log('designed-roads lamps-signposts aligned ok');
