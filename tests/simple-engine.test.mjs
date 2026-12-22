@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 215000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 232000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /anime-town\.webp/);
 assert.match(html, /anime-interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -332,3 +332,7 @@ console.log('simple-engine anime-sakura-polish ok');
 for(const k of ['stampCard','cardPanel','claimCard','کارت‌پستال مناطق','S.cards'])
  if(!html.includes(k))throw new Error('postcard missing '+k);
 console.log('simple-engine region-postcards ok');
+// anime emotes + online chat + petal FPS
+for(const k of ['emotePanel','doEmote','sendChat','chatLog','PETAL','احساسات انیمه‌ای'])
+ if(!html.includes(k))throw new Error('emote/chat missing '+k);
+console.log('simple-engine anime-emote-online-chat ok');

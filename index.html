@@ -985,6 +985,7 @@ const propGrid={};for(const scn in PROPS){const g=new Map();for(const q of PROPS
 function propsInView(b){const g=propGrid[scene],out=[];if(!g)return out;
  for(let cx=Math.floor(b.x0/320);cx<=Math.floor(b.x1/320);cx++)for(let cy=Math.floor(b.y0/320);cy<=Math.floor(b.y1/320);cy++){
   const cell=g.get(cx+','+cy);if(cell)for(const q of cell)if(inView(q,b))out.push(q)}return out} // spatial grid: never scan thousands of props per frame
+const PETAL=Array.from({length:18},(_,i)=>[((i*613)%1600),((i*389)%1100)]); // precomputed petal seeds (FPS)
 function drawRoadLife(w){ // anime road life: lamps, signposts, sakura petals — all viewport-culled (FPS)
  if(scene==='inside')return;const b=frameBounds||viewBounds(),cx=w.pw/2,cy=w.ph/2;
  const lamp=(lx,ly)=>{if(lx<b.x0-80||lx>b.x1+80||ly<b.y0-160||ly>b.y1+80)return;
@@ -999,8 +1000,8 @@ function drawRoadLife(w){ // anime road life: lamps, signposts, sakura petals �
  for(const[px,py,tx]of posts)if(Math.hypot(hero.x-px,hero.y-py)<850){
   x.fillStyle='#4a3220';x.fillRect(px-6,py-70,12,70);sign(tx,px,py-92,.92)}
  for(let i=0;i<(detail>.5?18:detail>.25?10:6);i++){ // anime sakura petals at every quality, count scales (FPS)
-  const px=b.x0+((hash2(i,3)*1600+tNow*(24+i))%Math.max(1,b.x1-b.x0));
-  const py=b.y0+((hash2(3,i)*1100+tNow*(16+i*.7))%Math.max(1,b.y1-b.y0));
+  const px=b.x0+((PETAL[i][0]+tNow*(24+i))%Math.max(1,b.x1-b.x0));
+  const py=b.y0+((PETAL[i][1]+tNow*(16+i*.7))%Math.max(1,b.y1-b.y0));
   x.save();x.translate(px,py);x.rotate(tNow+i);x.fillStyle='rgba(255,183,213,.75)';
   x.beginPath();x.ellipse(0,0,7,4,0,0,7);x.fill();x.restore()}}
 function drawGroundDetails(w){
@@ -1362,6 +1363,7 @@ function draw(){
  if(scene==='city')pets.forEach(e=>bodies.push({e,pet:1}));
  if(S.comp)bodies.push({e:compE,pet:1,name:S.comp});
  bodies.push({e:hero,img:IMG.hero,name:'Eron'});
+ if(emoteTxt&&tNow<emoteUntil){const bw=Math.max(74,emoteTxt.length*17);x.fillStyle='rgba(255,244,250,.94)';x.strokeStyle='#ff8fc0';x.lineWidth=3;x.beginPath();x.roundRect(hero.x-bw/2,hero.y-hero.h-86,bw,44,20);x.fill();x.stroke();x.fillStyle='#7a2a5e';x.font='bold 25px Tahoma';x.textAlign='center';x.fillText(emoteTxt,hero.x,hero.y-hero.h-55)} // anime emote bubble
  ring(hero.x,hero.y+4,42+Math.sin(tNow*4)*4,'rgba(255,215,106,.8)');
  if(hero.run&&hero.moving&&detail>.2)for(let i=0;i<5;i++){const ph=((tNow*2.2+i*.2)%1); // anime sparkle trail behind running hero
   x.fillStyle='rgba(255,183,213,'+(.75*(1-ph))+')';const sx=hero.x-hero.dir*(18+ph*64),sy=hero.y-14-ph*36+Math.sin(tNow*6+i*2)*5;
@@ -1728,7 +1730,7 @@ function cardPanel(){let body='<div class="card">با ورود به هر منط�
 function claimCard(r){if(S.cards[r]!==1)return;S.cards[r]=2;const coin=40+r*30;S.coin+=coin;save();sfx('coin');hudKey='';renderHud();toast('💌 جایزه کارت‌پستال منطقه '+r+': +'+coin+' سکه');cardPanel()}
 function menu(){
  const t=[['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],
- ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['⚙','تنظیمات','setPanel()'],['🛡','مدیریت','adminPanel()']];
+ ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات انیمه‌ای','emotePanel()'],['⚙','تنظیمات','setPanel()'],['🛡','مدیریت','adminPanel()']];
  show('<div class="tiles">'+t.map(m=>'<button class="tile" onclick="'+m[2]+'"><span>'+m[0]+'</span>'+m[1]+'</button>').join('')+'</div>'+
  '<div class="row" style="margin-top:13px"><span>🌐 نسخه کامل آنلاین</span><button onclick="location.href=\'classic.html\'">ورود</button></div>'+closeBtn(),
  'منوی ETRANOM','☰','سرزمین‌های بی‌کران')}
@@ -1774,8 +1776,9 @@ function upTalent(id){if(talPts()<=0||S.tal[id]>=5)return toast('امتیاز ا
 function resetTalents(){if(S.coin<30)return toast('سکه کافی نیست');S.coin-=30;S.tal={power:0,guard:0,vital:0,focus:0};S.hp=Math.min(S.hp,maxHp());save();toast('🌿 استعدادها بازنشانی شد');skillPanel()}
 function arenaPanel(){show('<div class="card" style="text-align:center"><div style="font-size:42px">⚔</div><b>تالار نبرد PvP</b><br>رتبه: <b>'+fa(S.pvp.r)+'</b> · برد '+fa(S.pvp.w)+' · باخت '+fa(S.pvp.l)+'<br><small>حریف‌ها قهرمان‌های هم‌سطح با کلاس و تخصص واقعی‌اند؛ برد رتبه و سکه می‌دهد، باخت رتبه کم می‌کند و جریمه مرگ ندارد.</small></div><button class="pill widebtn" onclick="hide();battle(\'pvp\')">⚔ شروع نبرد PvP رتبه‌ای</button>'+closeBtn(),'PvP و تالار نبرد','⚔','رتبه‌بندی قهرمان‌ها')}
 // Real multi-tab presence: BroadcastChannel + heartbeat (other open tabs = online heroes)
+let emoteTxt='',emoteUntil=0,chatLog=[];
 const TAB_ID=Math.random().toString(36).slice(2,8);let peers={};
-try{const bc=new BroadcastChannel('etranom-presence');bc.onmessage=e=>{const d=e.data;if(d&&d.id!==TAB_ID)peers[d.id]={...d,at:Date.now()}};
+try{const bc=new BroadcastChannel('etranom-presence');bc.onmessage=e=>{const d=e.data;if(!d||d.id===TAB_ID)return;if(d.type==='chat'){chatLog.unshift('👤 '+d.txt);chatLog=chatLog.slice(0,8);toast('💬 '+d.txt)}else if(d.type==='emote'){toast('💖 قهرمان دیگر: '+d.txt)}else peers[d.id]={...d,at:Date.now()}};window._bc=bc;
 setInterval(()=>{if(!document.hidden)bc.postMessage({id:TAB_ID,lv:S.lv,scene,cls:S.cls});const n=Date.now();for(const k in peers)if(n-peers[k].at>9000)delete peers[k]},3000)}catch(e){}
 function audit(act){S.audit.unshift({t:new Date().toISOString(),act});S.audit=S.audit.slice(0,30)}
 function adminPanel(){if(!S.admin){show('<div class="card"><b>🛡 پنل مدیریت</b><br><small>حالت مدیریت محلی برای صاحب بازی؛ هر اقدام در لاگ حسابرسی ثبت می‌شود.</small></div><button class="pill widebtn" onclick="S.admin=1;audit(\'فعال‌سازی مدیریت\');save();adminPanel()">فعال‌کردن مدیریت</button>'+closeBtn(),'مدیریت','🛡','صاحب بازی');return}
@@ -1783,11 +1786,15 @@ function adminPanel(){if(!S.admin){show('<div class="card"><b>🛡 پنل مدی
  [['💚 درمان کامل','heal'],['🪙 +۵۰۰ سکه','coin'],['🧪 +۵ معجون','pot'],['🏙 برگشت به فواره','home']].map(v=>'<div class="row"><span>'+v[0]+'</span><button onclick="adminAct(\''+v[1]+'\')">اجرا</button></div>').join('')+
  '<div class="card"><b>📜 لاگ حسابرسی</b><br><small>'+(S.audit.length?S.audit.map(a=>a.t.slice(0,16).replace('T',' ')+' · '+a.act).join('<br>'):'خالی')+'</small></div>'+closeBtn(),'مدیریت','🛡','لاگ حسابرسی فعال')}
 function adminAct(k){if(k==='heal'){S.hp=maxHp();S.mp=maxMp()}if(k==='coin')S.coin+=500;if(k==='pot')S.pot+=5;if(k==='home'){hide();go('city',WORLD.city.ox+1024,WORLD.city.oy+960)}audit('اقدام مدیریت: '+k);save();toast('🛡 انجام و در لاگ ثبت شد');if(k!=='home')adminPanel()}
+function emotePanel(){const em=['💖','😊','😢','😲','💢','✨','🌸','👋','🙏','🔥'];
+ show('<div class="card">احساس انیمه‌ای بالای سر قهرمان در جهان دیده می‌شود و به تب‌های باز دیگر هم می‌رسد.</div><div class="tiles">'+em.map(e=>'<button class="tile" style="font-size:30px" onclick="doEmote(\''+e+'\')">'+e+'</button>').join('')+'</div>'+closeBtn(),'احساسات انیمه‌ای','💖','حباب احساس بالای سر قهرمان')}
+function doEmote(e){emoteTxt=e;emoteUntil=tNow+3.2;hide();sfx('quest');try{window._bc&&window._bc.postMessage({id:TAB_ID,type:'emote',txt:e})}catch(_){}toast('💖 '+e)}
+function sendChat(){const el=document.getElementById('chatIn');const v=(el.value||'').trim().slice(0,80);if(!v)return;chatLog.unshift('🧙 تو: '+v);chatLog=chatLog.slice(0,8);try{window._bc&&window._bc.postMessage({id:TAB_ID,type:'chat',txt:v})}catch(_){}save();onlinePanel()}
 function onlinePanel(){
  show('<div class="card"><b>🌐 جهان آنلاین ETRANOM</b><br>حضور بازیکنان، دوستان، گروه، انجمن، بازار بازیکنان، نبرد PvP و جدول رتبه در نسخه کامل آنلاین فعال است؛ ورود با حساب خودت.</div>'+
  [['👥','حضور و بازیکنان آنلاین'],['🤝','دوستان و گروه'],['⚜','انجمن و چت انجمن'],['🏪','بازار بازیکنان'],['⚔','نبرد PvP و رتبه‌بندی']]
  .map(v=>'<div class="row"><span>'+v[0]+' '+v[1]+'</span><button onclick="location.href=\'classic.html\'">ورود آنلاین</button></div>').join('')+
- '<div class="row"><span>🟢 حاضر الان (تب‌های باز)</span><b>'+fa(1+Object.keys(peers).length)+' قهرمان</b></div>'+Object.values(peers).map(q=>'<div class="row"><span>👤 قهرمان سطح '+fa(q.lv)+' · '+q.scene+'</span><b>آنلاین</b></div>').join('')+'<div class="row"><span>🏆 پیشرفت تو</span><b>سطح '+fa(S.lv)+' · '+fa(S.kills)+' کشته · '+fa(S.qdone)+' مأموریت</b></div>'+closeBtn(),
+ '<div class="row"><span>🟢 حاضر الان (تب‌های باز)</span><b>'+fa(1+Object.keys(peers).length)+' قهرمان</b></div>'+Object.values(peers).map(q=>'<div class="row"><span>👤 قهرمان سطح '+fa(q.lv)+' · '+q.scene+'</span><b>آنلاین</b></div>').join('')+'<div class="card"><b>💬 چت قهرمان‌ها</b><br><small>پیام به تب‌های باز دیگر بازی می‌رسد.</small><div style="display:flex;gap:8px;margin-top:8px"><input id="chatIn" maxlength="80" placeholder="پیامت را بنویس…" style="flex:1;font-size:16px;padding:10px;border-radius:14px"><button onclick="sendChat()">ارسال</button></div>'+(chatLog.length?'<br>'+chatLog.join('<br>'):'')+'</div>'+'<div class="row"><span>🏆 پیشرفت تو</span><b>سطح '+fa(S.lv)+' · '+fa(S.kills)+' کشته · '+fa(S.qdone)+' مأموریت</b></div>'+closeBtn(),
  'آنلاین','🌐','چندنفره ETRANOM')}
 function guildPanel(){const mates=['تورن','برام','لیورا','سنا','آردن','میرا'];
  show('<div class="card" style="text-align:center"><div style="font-size:44px">⚜</div><b>'+S.guild+'</b><br>سطح انجمن '+fa(1+Math.floor(S.gxp/100))+' · تجربه انجمن '+fa(S.gxp)+'<br>رتبه تو: <span class="price">'+(S.qdone>=3?'نقره‌ای':S.qdone>=1?'برنزی':'تازه‌وارد')+'</span> · مأموریت کامل: <b>'+fa(S.qdone)+'</b><br><button onclick="donateGuild()">کمک به انجمن · ۲۵ سکه ← +۱۰ تجربه انجمن</button></div>'+
