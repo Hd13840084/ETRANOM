@@ -350,3 +350,8 @@ console.log('simple-engine anime-fishing ok');
 for(const k of ['RECIPES','cookPanel','function cook(','کافه و آشپزی انیمه‌ای','کیک ساکورا'])
  if(!html.includes(k))throw new Error('cooking missing '+k);
 console.log('simple-engine anime-cooking ok');
+
+// anime garden content + FPS particle budget
+for(const k of ['CROPS','gardenPanel','function plant(','function harvest(','باغ انیمه‌ای','S.garden','FPS-budgeted particle count'])
+ if(!html.includes(k))throw new Error('garden missing '+k);
+console.log('simple-engine anime-garden-fps ok');
