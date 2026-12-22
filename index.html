@@ -125,6 +125,7 @@ const IMG={};function im(k,src){const i=new Image();i.src=src;IMG[k]=i;return i}
 im('city','assets/redesign/designed/pixel-town.webp');
 im('inside','assets/redesign/designed/pixel-interior.webp');
 im('forest','assets/redesign/designed/pixel-forest.webp');
+im('settlement','assets/redesign/designed/pixel-settlement.webp');
 im('hero','assets/redesign/sprites/warrior_2.webp');
 im('houses','assets/redesign/designed/pixel-houses.webp');
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
@@ -133,7 +134,7 @@ im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp'
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
 S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
-const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'}};
+const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'},settlement:{w:1408,h:1760,img:'settlement'}};
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
 const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:76};
 const hero={x:1024,y:960,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72}; // chibi scale like reference video: hero slightly shorter than its 88px door
@@ -144,7 +145,8 @@ const doors=[
  {n:'انجمن تورن',x:1024,y:430},{n:'آهنگری برام',x:640,y:1010},
  {n:'درمانگاه نارا',x:1530,y:905},{n:'بازار رن',x:330,y:760},
  {n:'تالار نبرد',x:650,y:1415},{n:'افسونگر آمون',x:780,y:405},
- {n:'اصطبل میرا',x:240,y:1140},{n:'نگهبانی آردن',x:1240,y:405}];
+ {n:'اصطبل میرا',x:240,y:1140},{n:'نگهبانی آردن',x:1240,y:405},
+ {n:'دروازه جنوبی · آبادی گرین‌فیلد',x:1024,y:1395,settlement:1}];
 // Ash City complete: 11 buildings, each with its keeper, story and real services.
 const BUILDINGS={
  'آهنگری برام':{npc:2,who:'برام آهنگر',desc:'کوره داغ است و بوی فولاد می‌آید.',svc:[['ارتقای سلاح (+۴ حمله)',80],['زره خاکستر (+۲ دفاع)',70],['تعمیر تجهیزات',20]]},
@@ -209,6 +211,10 @@ const npcs=[
  npc('آمون',7,760,430,[[760,430],[860,500],[720,540]],'کریستال‌ها می‌درخشن'),
  npc('رن',8,1150,1240,[[1150,1240],[1350,1260],[1250,1330]],'بهترین قیمت بازار!'),
  npc('آردن',9,1024,380,[[1024,380],[900,470],[1150,470],[1024,500]],'شهر امنه، قهرمان')];
+const snpcs=[
+ npc('امید آسیابان',4,704,330,[[704,330],[704,560],[520,760],[704,900]],'گندم تازه آسیاب شد'),
+ npc('طلا نانوا',5,980,760,[[980,760],[820,880],[980,1040]],'نان گرم داریم!'),
+ npc('پیرمرد آبادی',9,430,1150,[[430,1150],[600,1280],[430,1400]],'چاه آبادی شفابخش است')];
 const wolf={n:'گرگ خاکستر',i:2,x:1280,y:720,route:[[1280,720],[1050,820],[900,650],[1150,560]],ri:0,wait:0,dir:-1,face:-1,phase:0,moving:false,run:true,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:64,respawn:0};
 const lamps=[[820,430],[1230,430],[800,700],[1250,700],[850,980],[1200,980],[500,620],[1560,620]];
 const pets=[{x:900,y:860,route:[[900,860],[1150,900],[1024,1020],[850,980]],ri:0,wait:0,dir:1,face:1,phase:1,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:27,c:'#3a2b4d'},
@@ -221,7 +227,7 @@ const pets=[{x:900,y:860,route:[[900,860],[1150,900],[1024,1020],[850,980]],ri:0
 // crystal, lamp, shelf and table is designed, placed and animated on its own
 // continuous frame phase, and culled to the camera viewport.
 function mulberry(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const PROPS={city:[],forest:[],inside:[]};
+const PROPS={city:[],forest:[],inside:[],settlement:[]};
 function addProp(scene,kind,x,y,scale=1,tall=0,solid=0){
  PROPS[scene].push({kind,x,y,s:scale,tall,solid,seed:(x*12.9898+y*78.233)%97})}
 function scatter(scene,kind,count,Wd,Ht,tall=0,solid=0,smin=.75,smax=1.3){
@@ -261,7 +267,9 @@ for(let i=0;i<6;i++){addProp('inside','shelf',300+i*238,470,1,1,34);addProp('ins
 [[210,640],[1582,640],[210,1160],[1582,1160]].forEach(q=>addProp('inside','barrel',q[0],q[1],1.15,1,24));
 [[470,620],[1322,620]].forEach(q=>addProp('inside','plant',q[0],q[1],1,1,18));
 scatter('inside','pebble',18,1792,1344,0,0,.3,.48);
-const solidProps={city:PROPS.city.filter(q=>q.solid),forest:PROPS.forest.filter(q=>q.solid),inside:PROPS.inside.filter(q=>q.solid)};
+scatter('settlement','flower',90,1408,1760,0,0,.55,.85);scatter('settlement','grass',120,1408,1760,0,0,.55,.9);
+scatter('settlement','pebble',140,1408,1760,0,0,.3,.5);scatter('settlement','leaf',36,1408,1760,0,0,.55,.85);
+const solidProps={city:PROPS.city.filter(q=>q.solid),forest:PROPS.forest.filter(q=>q.solid),inside:PROPS.inside.filter(q=>q.solid),settlement:[]};
 function viewBounds(){const sc=scale(),vw=W/sc,vh=H/sc;
  return{x0:cam.x-vw/2-110,x1:cam.x+vw/2+110,y0:cam.y-vh/2-190,y1:cam.y+vh/2+90}}
 const inView=(q,b)=>q.x>b.x0&&q.x<b.x1&&q.y>b.y0&&q.y<b.y1;
@@ -278,6 +286,11 @@ function blocked(nx,ny){
   for(const r of solids)if(nx>r[0]&&nx<r[0]+r[2]&&ny>r[1]&&ny<r[1]+r[3])return true;
  }
  if(scene==='inside'&&(nx>590&&nx<1202&&ny>650&&ny<800||ny<430||nx<180||nx>1612))return true; // counter is solid + interior walls
+ if(scene==='settlement'){
+  const wx=(nx-704)/165,wy=(ny-950)/115;if(wx*wx+wy*wy<1)return true; // village well
+  if(nx>60&&nx<520&&ny>90&&ny<560||nx>920&&nx<1360&&ny>60&&ny<520||nx>40&&nx<480&&ny>800&&ny<1240)return true; // farmhouses
+  if(nx>1010&&ny>1460)return true; // pond
+ }
  if(scene==='forest'&&(ny>880&&ny<1010&&!(nx>880&&nx<1040)||nx<110||nx>1810||ny<130))return true; // river with bridge gap + forest boundary
  for(const q of solidProps[scene]){const dx=nx-q.x,dy=(ny-q.y)*1.7;
   if(dx*dx+dy*dy<q.solid*q.solid)return true} // trees/rocks/furniture are solid at their base
@@ -393,7 +406,7 @@ function drawGround(w){
     x.moveTo(tx+10,ty+ts*(.3+v*.4));x.lineTo(tx+ts-10,ty+ts*(.3+v*.4));x.stroke()}
   return;
  }
- if((scene==='city'||scene==='forest')&&IMG[scene].complete&&IMG[scene].naturalWidth){x.drawImage(IMG[scene],0,0,w.w,w.h);return}
+ if((scene==='city'||scene==='forest'||scene==='settlement')&&IMG[scene].complete&&IMG[scene].naturalWidth){x.drawImage(IMG[scene],0,0,w.w,w.h);return}
  const base=x.createLinearGradient(0,0,0,w.h);
  if(scene==='city'){base.addColorStop(0,'#2c2145');base.addColorStop(.55,'#241a3d');base.addColorStop(1,'#1b1233')}
  else{base.addColorStop(0,'#241426');base.addColorStop(.6,'#2b1820');base.addColorStop(1,'#1c1018')}
@@ -801,6 +814,7 @@ function stepSim(dt){
  // living NPCs, pets and wolf share the same smooth locomotion
  if(scene==='city'){npcs.forEach((e,i)=>updateNpc(e,dt,((tNow+i*7)%23<4)?96:52+(i%4)*9));pets.forEach(e=>updateNpc(e,dt,88))}
  if(scene==='forest'&&tNow>wolf.respawn)updateNpc(wolf,dt,96);
+ if(scene==='settlement')snpcs.forEach((e,i)=>updateNpc(e,dt,46+(i%3)*8));
  if(scene==='inside'){insideKeeper.phase+=dt*1.6;insideKeeper.dir=Math.sin(tNow*.55)>0?1:-1;
   insideKeeper.moving=false;gait(insideKeeper,dt,0)}
  // ambient particles advance in simulation time, not render time
@@ -868,11 +882,13 @@ function draw(){
  if(hero.tx!==null)ring(hero.tx,hero.ty,30+Math.sin(tNow*6)*6,'rgba(255,215,106,.95)');
  // designed entrances: arch, opening door, steps, lanterns, hanging sign
  if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1)}
+ if(scene==='city'){for(const d of doors)if((d.forest||d.settlement)&&Math.hypot(hero.x-d.x,hero.y-d.y)<520)sign(d.n,d.x,d.y-70,.95)}
+ if(scene==='settlement'){sign('آبادی گرین‌فیلد',w.w/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.w/2,205,.85)}
  if(scene==='forest'){sign('جنگل سوخته · سطح ۱ تا ۱۰',w.w/2,150,1);sign('برگشت به شهر · جنوب',w.w/2,w.h-70,1)}
 
  // living objects: chimney smoke, swaying banners/grass, birds, fountain rings, candle flames
  if(scene==='city'){
-  doors.filter(d=>!d.forest).forEach((d,i)=>{const bx=d.x+47,by=d.y-202; // seated chimney anchor
+  doors.filter(d=>!d.forest&&!d.settlement).forEach((d,i)=>{const bx=d.x+47,by=d.y-202; // seated chimney anchor
    for(let j=0;j<(detail>.55?3:1);j++){const ph=((tNow*.22+j*.33+i*.17)%1);
     x.fillStyle='rgba(220,210,235,'+(.28*(1-ph))+')';x.beginPath();
     x.arc(bx+Math.sin(tNow+j)*8+ph*28,by-ph*82,7+ph*18,0,7);x.fill()}})
@@ -894,6 +910,7 @@ function draw(){
  if(scene==='city')npcs.forEach(e=>bodies.push({e,img:IMG['npc'+e.i],name:e.n}));
  if(scene==='inside')bodies.push({e:insideKeeper,img:IMG['npc'+insideNpc],name:insideWho});
  if(scene==='forest'&&tNow>wolf.respawn)bodies.push({e:wolf,wolf:1,name:wolf.n});
+ if(scene==='settlement')snpcs.forEach(e=>bodies.push({e,img:IMG['npc'+e.i],name:e.n}));
  if(scene==='city')pets.forEach(e=>bodies.push({e,pet:1}));
  bodies.push({e:hero,img:IMG.hero,name:'Eron'});
  ring(hero.x,hero.y+4,42+Math.sin(tNow*4)*4,'rgba(255,215,106,.8)');
@@ -954,6 +971,7 @@ function draw(){
   x.fillStyle='#2c2145';x.fillRect(mx0,my0,mw,mh);
   const dot=(px,py,c,r)=>{x.fillStyle=c;x.beginPath();x.arc(mx0+px/w.w*mw,my0+py/w.h*mh,r,0,7);x.fill()};
   if(scene==='city'){doors.forEach(d=>dot(d.x,d.y,'#ffd76a',2.6));npcs.forEach(n=>dot(n.x,n.y,'#8fd0ff',2.4))}
+  if(scene==='settlement')snpcs.forEach(n=>dot(n.x,n.y,'#9affc9',2.4))
   dot(hero.x,hero.y,'#fff',4);dot(hero.x,hero.y,'#ff3b57',2.4);x.restore()}
  // nearest interaction
  near=null;
@@ -966,6 +984,12 @@ function draw(){
   near=hero.y>w.h-230?{t:'🚪 خروج از '+insideName,exit:1}
    :Math.hypot(hero.x-insideKeeper.x,hero.y-800)<250?{t:(keeper?qMarker(keeper)+' ':'')+'🛎 گفت‌وگو با '+insideWho,counter:1}
    :{t:'✋ تعامل'}}
+ if(scene==='settlement'){
+  near=hero.y<215?{t:'🏙 برگشت به شهر خاکستر',backCity:1}:null;
+  if(!near)for(const n of snpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:'💬 گفت‌وگو با '+n.n,sn:n};
+  if(!near&&Math.hypot(hero.x-704,hero.y-1085)<140)near={t:'💧 نوشیدن از چاه آبادی',well:1};
+  if(!near)near={t:'✋ تعامل'};
+ }
  if(scene==='forest')near=hero.y>w.h-190?{t:'🏙 برگشت به شهر',back:1}
   :tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر',battle:1}:{t:'✋ تعامل'};
  const at=near?near.t:'✋ تعامل';if(at!==actText){actText=at;document.getElementById('act').textContent=at}
@@ -988,10 +1012,15 @@ function exitBuilding(){const d=returnDoor;
  throughDoor('شهر خاکستر',d?'جلوی ورودی '+d.n:'فواره کریستال',()=>{
   go('city',d?d.x:1024,d?d.y+120:960);hero.dir=1})}
 function action(){if(!near||transLock)return;
- if(near.d){if(near.d.forest)throughDoor('جنگل سوخته','منطقه ۱ · سطح ۱ تا ۱۰',()=>{go('forest',960,1080);qEvent('forest')});
+ if(near.d){if(near.d.settlement)throughDoor('آبادی گرین‌فیلد','جنوب شهر خاکستر · مزرعه و آسیاب',()=>go('settlement',704,300));
+  else if(near.d.forest)throughDoor('جنگل سوخته','منطقه ۱ · سطح ۱ تا ۱۰',()=>{go('forest',960,1080);qEvent('forest')});
   else enterBuilding(near.d)}
  else if(near.exit)exitBuilding();
  else if(near.back)throughDoor('شهر خاکستر','دروازه شمالی',()=>go('city',1024,430));
+ else if(near.backCity)throughDoor('شهر خاکستر','دروازه جنوبی',()=>go('city',1024,1280));
+ else if(near.well){S.hp=Math.min(maxHp(),S.hp+25);S.mp=Math.min(maxMp(),S.mp+15);toast('آب چاه گرین‌فیلد جانت را برگرداند 💧')}
+ else if(near.sn){const lines={'امید آسیابان':'آسیاب گرین‌فیلد گندم همه آبادی‌های جنوب را آسیاب می‌کند. اگر از جنگل سوخته برگشتی، اینجا استراحت کن.','طلا نانوا':'نان تازه از تنور درآمده! مسافرهای شهر خاکستر همیشه از اینجا رد می‌شوند.','پیرمرد آبادی':'سه آبادی جنوب شهر است: گرین‌فیلد، روت‌وود و آیرن‌هالو. راه‌ها هنوز امن‌اند، قهرمان.'};
+  show('<div class="dlg"><img src="assets/redesign/sprites/'+['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1'][near.sn.i]+'.webp"><div style="flex:1"><b style="color:#ffd76a;font-size:18px">'+near.sn.n+'</b><br>'+(lines[near.sn.n]||near.sn.say)+'</div></div>'+closeBtn(),'آبادی گرین‌فیلد','🌾','اهالی آبادی')}
  else if(near.fountain){qEvent('fountain');S.hp=Math.min(maxHp(),S.hp+35);S.mp=Math.min(maxMp(),S.mp+20);toast('آب فواره جان و مانا را برگرداند ⛲')}
  else if(near.counter){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);keeper?npcPanel(keeper):services()}
  else if(near.n){qEvent('talk',near.n.n);npcPanel(near.n.n)}
