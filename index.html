@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-fresh-start-delete-supabase-v178">
+<meta name="etranom-build" content="2026-12-23-region-readability-v179">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -125,7 +125,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-fresh-start-delete-supabase-v178'; /* v178 fresh start deletes everything of the player from Supabase database first, autosave blocked, then local save cleared and hero creation page; v177 entry exact v175 approved design pieces combined by code + hardened Supabase hero/stats; v176 entry name+class selection + Supabase hero/stats; v174 stat effects defined + shown in menu, speed=first strike; v173 stats engine: one central 10-stat motor for all 10 classes, exact 40 specs, monsters, NPCs and creatures; v172 regions redo exact v171 approved: 10 hubs + 50 zones redrawn from scratch exactly like the 3 settlements, five zone entrances around each hub camp, each zone own entrance, old landscape region plates deleted and replaced; v168 instant loading exact v167 design approved by Eron: 3 settlements + 10 regions + 50 zones preloaded and decoded in background before entry, gate boost, neighbours warmed, immutable asset cache, no extra buttons; v166 regions separate exact v165 design approved by Eron: 10 separate region maps each with own entrance, each region 5 separate zone maps each own entrance, old compressed combined map deleted, online players in regions; v162 FPS first, adaptive-resolution cooldown; v158 city NPCs only; v157 settlements complete; v154 cats stay on open plaza ground, never on clinic roof edge; design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, old unnatural motion replaced, no extra buttons */
+const BUILD='2026-12-23-region-readability-v179'; /* v179 region readability: no permanent label over hero (place+levels in minimap HUD), big named monsters on the path, golden hero marker, smaller gate labels; v178 fresh start deletes everything of the player from Supabase database first, autosave blocked, then local save cleared and hero creation page; v177 entry exact v175 approved design pieces combined by code + hardened Supabase hero/stats; v176 entry name+class selection + Supabase hero/stats; v174 stat effects defined + shown in menu, speed=first strike; v173 stats engine: one central 10-stat motor for all 10 classes, exact 40 specs, monsters, NPCs and creatures; v172 regions redo exact v171 approved: 10 hubs + 50 zones redrawn from scratch exactly like the 3 settlements, five zone entrances around each hub camp, each zone own entrance, old landscape region plates deleted and replaced; v168 instant loading exact v167 design approved by Eron: 3 settlements + 10 regions + 50 zones preloaded and decoded in background before entry, gate boost, neighbours warmed, immutable asset cache, no extra buttons; v166 regions separate exact v165 design approved by Eron: 10 separate region maps each with own entrance, each region 5 separate zone maps each own entrance, old compressed combined map deleted, online players in regions; v162 FPS first, adaptive-resolution cooldown; v158 city NPCs only; v157 settlements complete; v154 cats stay on open plaza ground, never on clinic roof edge; design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, old unnatural motion replaced, no extra buttons */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -181,6 +181,7 @@ const REGIONS=[ /* v165 exact: 10 separate regions, each exactly 5 separate zone
  {n:10,name:'پایتخت ابسیدین',icon:'👑',mob:'نگهبان ابسیدین',mobIcon:'😈',zones:['دروازه ابسیدین','میدان سرخ','قلعه نهایی','برج‌های تاریک','پلکان آتش']}];
 let curZone=null;const defeatedMobs={};
 const ZONE_GATES=[[430,500],[1618,500],[360,1080],[1688,1080],[1024,320]]; /* each zone own entrance inside its region hub */
+const MOB_POINTS=[[1024,980],[620,1260],[1428,1260]]; /* v179 monsters on/near the walking path from zone spawn, one source for draw + interact */
 function sceneInfo(sc){sc=sc||scene;let m=/^r(\d+)$/.exec(sc);if(m)return{kind:'hub',r:+m[1]};
  m=/^z(\d+)_(\d+)$/.exec(sc);if(m)return{kind:'zone',r:+m[1],zi:+m[2]};return null}
 const isRegionScene=()=>!!sceneInfo();
@@ -333,7 +334,7 @@ function hud(){refreshHeroStats();$('lv').textContent='سطح '+fa(S.lv)+' از 
  set('hp',S.hp,maxHp());set('mp',S.mp,maxMp());set('xp',S.xp,xpNeed());
  $('coins').textContent='🪙 '+fa(S.coins)+'   ⚔️ '+fa(S.atk)+'   🛡️ '+fa(S.def);
  $('potN').textContent=fa(S.pot);
- $('place').textContent='📍 '+(scene==='city'?'شهر خاکستر':scene==='in'?curB.name:isRegionScene()?sceneName(scene):SETTLEMENTS[scene].name);}
+ const _pi=sceneInfo();$('place').textContent='📍 '+(scene==='city'?'شهر خاکستر':scene==='in'?curB.name:_pi?sceneName(scene)+(_pi.kind==='zone'?' — سطح '+fa(zoneObj(_pi.r,_pi.zi).lv)+' تا '+fa(zoneObj(_pi.r,_pi.zi).lvMax):''):SETTLEMENTS[scene].name);} /* v179 place+levels in HUD, not over hero */
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
 function gainXp(n){S.xp+=n;while(S.xp>=xpNeed()&&S.lv<100){S.xp-=xpNeed();S.lv++;S.hp=maxHp();S.mp=maxMp();toast('🎉 سطح '+fa(S.lv)+' شدی! جان و مانا کامل شد.');beep(880)}hud();save()}
 function event(key){for(const b of ALL_B){const q=S.quests[b.id];if(q&&q.state==='active'&&q.event===key){q.state='ready';toast('✅ مأموریت «'+q.title+'» آماده تحویل است؛ پیش '+b.npc+' برگرد.');beep(990)}}save()}
@@ -535,7 +536,7 @@ function findNear(){if(entranceAnim)return null;let best=null,bd=1e9;const consi
   else{const z=zoneObj(i.r,i.zi);curZone=z;
    consider({type:'regionGate',dest:'r'+i.r,x:1024,y:1780,label:'⬇️ برگشت به مرکز منطقه '+fa(i.r)},dist(hero.x,hero.y,1024,1780));
    consider({type:'zoneNext',r:i.r,zi:i.zi,x:1024,y:300,label:i.zi<5?'⬆️ ورودی محدوده '+fa(i.zi+1)+' — '+R.zones[i.zi]:i.r<10?'➡️ ورودی منطقه '+fa(i.r+1)+' — '+REGIONS[i.r].name:'👑 پایان پایتخت ابسیدین'},dist(hero.x,hero.y,1024,300));
-   [[1024,760],[560,1080],[1488,1080]].forEach((mp,mi)=>{if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())return;
+   MOB_POINTS.forEach((mp,mi)=>{if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())return;
     consider({type:'mob',z:{...z,mi},x:mp[0],y:mp[1],label:'⚔️ نبرد با '+z.mob+' '+(z.zi===5&&mi===2?'مینی‌باس':mi===1?'نخبه':mi===2?'سرسخت':'معمولی')+' — سطح '+fa(z.lv+mi)},dist(hero.x,hero.y,mp[0],mp[1]))})}}
  else{const st=SETTLEMENTS[scene];consider({type:'center',label:st.centerLabel},dist(hero.x,hero.y,st.center[0],st.center[1]+st.center[2]));
   consider({type:'returnGate',label:'🏰 برگشت به شهر خاکستر'},dist(hero.x,hero.y,st.gate[0],st.gate[1]))}
@@ -815,23 +816,27 @@ function drawRegionScene(cam){const i=sceneInfo(),R=REGIONS[i.r-1],photo=regionP
  const gates=i.kind==='hub'?[...ZONE_GATES.map((g,zi)=>({x:g[0],y:g[1],t:'⬆️ '+fa(zi+1)+'. '+R.zones[zi]})),{x:1024,y:1780,t:i.r===1?'🏰 شهر خاکستر':'⬅️ منطقه '+fa(i.r-1)}]
   :[{x:1024,y:1780,t:'⬇️ مرکز منطقه '+fa(i.r)},{x:1024,y:300,t:i.zi<5?'⬆️ محدوده '+fa(i.zi+1):i.r<10?'➡️ منطقه '+fa(i.r+1):'👑 پایان'}];
  for(const g of gates){const d=dist(hero.x,hero.y,g.x,g.y);if(d>620)continue;
-  x.fillStyle='rgba(255,190,80,'+(clamp(1-d/620,0,1)*(.30+Math.sin(T*3)*.07))+')';x.beginPath();x.ellipse(g.x,g.y,86,58,0,0,7);x.fill();
-  if(d<430)label(g.x,g.y-120,g.t,'#ffd75e',23)} /* each region and zone own entrance glow and label */
+  x.fillStyle='rgba(255,190,80,'+(clamp(1-d/620,0,1)*(.30+Math.sin(T*3)*.07))+')';x.beginPath();x.ellipse(g.x,g.y,72,48,0,0,7);x.fill();
+  if(d<430)label(g.x,g.y-112,g.t,'#ffd75e',20)} /* v179 smaller gate marker, label only when near */ /* each region and zone own entrance glow and label */
  if(near&&near.x!==undefined){x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
   x.ellipse(near.x,near.y+34,46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+6,34,12,0,0,7);x.stroke();
  const ents=[];
  if(i.kind==='zone'){const z=zoneObj(i.r,i.zi);curZone=z;
-  [[1024,760],[560,1080],[1488,1080]].forEach((mp,mi)=>{if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())return;
-   ents.push({y:mp[1],x:mp[0],f:()=>{const my=mp[1]+Math.sin(T*2+i.r*3+i.zi+mi)*4;
-    shadow(mp[0],my+6,34);x.font='64px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';x.fillText(z.mobIcon,mp[0],my-26);
-    if(near&&near.type==='mob'&&near.z.mi===mi)label(mp[0],my-84,z.mobIcon+' '+z.mob+' '+(z.zi===5&&mi===2?'مینی‌باس':mi===1?'نخبه':mi===2?'سرسخت':'معمولی')+' — سطح '+fa(z.lv+mi),'#ff8a8a',22)}})})}
+  MOB_POINTS.forEach((mp,mi)=>{if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())return;
+   ents.push({y:mp[1],x:mp[0],f:()=>{const my=mp[1]+Math.sin(T*2+i.r*3+i.zi+mi)*5; /* v179 big named monster, red ring, readable from the path */
+    shadow(mp[0],my+8,48);x.strokeStyle='rgba(255,90,90,.75)';x.lineWidth=3.5;x.beginPath();
+    x.ellipse(mp[0],my+8,58+Math.sin(T*3+mi)*4,20+Math.sin(T*3+mi)*1.5,0,0,7);x.stroke();
+    x.font=Math.round(94+Math.sin(T*2.2+mi*1.7)*4)+'px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';x.fillText(z.mobIcon,mp[0],my-38);
+    label(mp[0],my-108,z.mobIcon+' '+z.mob+' '+(z.zi===5&&mi===2?'مینی‌باس':mi===1?'نخبه':mi===2?'سرسخت':'معمولی')+' — سطح '+fa(z.lv+mi),'#ff8a8a',near&&near.type==='mob'&&near.z.mi===mi?22:19)}})})}
  for(const rp of remotePlayers.values())if(rp.scene===scene)ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)}); /* online players in regions, same separate map only */
  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
  ents.sort((a,b)=>a.y-b.y);
  const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220,vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
  for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
- label(hero.x,hero.y-190,sceneName(scene)+(i.kind==='zone'?' — سطح '+fa(zoneObj(i.r,i.zi).lv)+' تا '+fa(zoneObj(i.r,i.zi).lvMax):''),'#d4af37',23)}
+ const my2=hero.y-168+Math.sin(T*3.2)*5; /* v179 golden marker: hero always findable in region/zone, no big label covering him */
+ x.fillStyle='#ffd75e';x.strokeStyle='#3a2400';x.lineWidth=2;x.beginPath();
+ x.moveTo(hero.x-13,my2);x.lineTo(hero.x+13,my2);x.lineTo(hero.x,my2+20);x.closePath();x.fill();x.stroke()}
 
 function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b); /* v142 distinct interior, wider view and harmonious furniture scale; v157 exact settlement interiors no stretch */
  x.fillStyle='#1b122b';x.fillRect(-520,-520,2448,2800);
