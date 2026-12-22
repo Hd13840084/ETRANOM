@@ -1,0 +1,23 @@
+# ETRANOM Checkpoint — 2026-12-22 (Asia/Tehran)
+Live: https://etranom.pages.dev · Repo: Hd13840084/ETRANOM main
+Tests green: simple-engine, mobile-integration, content-integration (360 monsters, 10x6 zones, 120 quests, 90 NPCs, 520 skills), iso-core.
+
+## Done (live-visible)
+- Ash City pixel town like Grainfield, 11 buildings, distinct interiors (11), NPC keepers + services + quests beside NPC
+- 3 settlements enterable: Grainfield (south), Rootwood (west), Ironhollow (east), own images + villagers
+- Burnt Forest + 9 region images, 6 zones each (names 2-10 = proposals)
+- Camera zoom hero fully visible, movement/tap/keyboard/collision/minimap/labels polish
+- Battle full-page Avalim-like card frame + report; skills/talents/classes/specs, PvP/guild/party panels
+- Achievements/professions/mail/settings/companion/mount, events, hidden shrines, ambient audio
+- Story/bosses/lore/market/leaderboard/daily panels; crafting recipes; balance/drops/quest tiers
+- Presence heartbeat lightened to ~90s (Supabase Disk IO budget)
+
+## Remaining (exact)
+1. Live-verify latest commits in browser (city/settlements/forest/interiors, FPS, interact button)
+2. Real multi-account online test: presence/movement/party/guild/market/PvP/chat/trade (classic.html)
+3. Supabase: investigate Disk IO cause; execute pending migrations per batch; admin Edge Function deploy
+4. Admin panel wired to live data with permissions + audit (logic exists: systems/redesign/admin-panel-v2231.js)
+5. Regions 2-10: independent gameplay per zone (not only images), lock names/themes with Eron
+6. Audio/animation frame sheets polish; balance playtest full 1-100
+7. Security/RLS/anti-cheat audit; GitHub token Etranom regenerate ~2026-12-27 if still required
+8. Proposal names lock; final zip + release notes
