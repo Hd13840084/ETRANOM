@@ -327,3 +327,8 @@ console.log('simple-engine fps24-raise ok');
 for(const k of ['anime sakura petals at every quality','anime sparkle trail behind running hero','anime heart: quest ready','جشن ساکورا','S.sakura'])
  if(!html.includes(k))throw new Error('anime polish missing '+k);
 console.log('simple-engine anime-sakura-polish ok');
+
+// region postcards content
+for(const k of ['stampCard','cardPanel','claimCard','کارت‌پستال مناطق','S.cards'])
+ if(!html.includes(k))throw new Error('postcard missing '+k);
+console.log('simple-engine region-postcards ok');
