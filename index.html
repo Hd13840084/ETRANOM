@@ -156,7 +156,7 @@ im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp'
 ['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
 
 const ZONES={1:['جنگل سوخته','بیشه خار','تپه‌های خاکستر','رود وارداش','دشت جنوبی','خرابه‌های ریشه‌بند'],
@@ -1196,7 +1196,7 @@ function buy(c,n,keeper){const back=()=>keeper?npcPanel(keeper):services();
  if(n.includes('فروش همه مواد')){let total=0;for(const k in S.mat){total+=S.mat[k]*12;S.mat[k]=0}
   if(!total)return toast('ماده‌ای برای فروش نداری');S.coin+=total;save();toast('مواد فروخته شد: +'+total+' سکه 🪙');return back()}
  if(n.includes('جایزه گشت')){S.coin+=25;save();toast('آردن ۲۵ سکه جایزه گشت داد 🛡');return back()}
- if(n.includes('برج باستانی')||n.includes('سیاه‌چال')){hide();curRegion=Math.min(10,Math.max(1,Math.ceil(S.lv/10)));return battle()}
+ if(n.includes('برج باستانی')){hide();curRegion=Math.min(10,Math.max(1,Math.ceil(S.lv/10)));return battle('tower',S.tower)} if(n.includes('سیاه‌چال')){hide();curRegion=Math.min(10,Math.max(1,Math.ceil(S.lv/10)));return battle('dungeon',1)}
  if(n.includes('جایزه روزانه')){const d=new Date().toDateString();if(S.daily===d)return toast('جایزه امروز را گرفتی؛ فردا برگرد 🎁');S.daily=d;S.coin+=60;S.pot++;save();toast('🎁 جایزه روزانه: ۶۰ سکه و ۱ معجون');return back()}
  if(n.includes('نبرد تمرینی')){hide();return battle()}
  if(n.includes('ساخت شمشیر مذاب')){if((S.mat['سنگ مذاب']||0)<2)return toast('۲ سنگ مذاب لازم است؛ داری '+(S.mat['سنگ مذاب']||0));S.mat['سنگ مذاب']-=2;S.atk+=7;save();toast('⚔ شمشیر مذاب ساخته شد؛ +۷ حمله');return back()}
@@ -1303,12 +1303,12 @@ function setPanel(){
 let B=null;
 const maxHp=()=>100+(S.lv-1)*24,maxMp=()=>50+(S.lv-1)*10,maxSt=()=>60+(S.lv-1)*4;
 function bar(cls,v,m){return '<div class="bar '+cls+'"><i style="width:'+Math.max(0,Math.min(100,v/m*100))+'%"></i></div>'}
-function battle(){
- B={sel:0,turn:1,busy:false,def:false,log:['چند هیولا هم‌زمان به میدان آمده‌اند؛ هدف را انتخاب کن.'],
+function battle(mode,wave){const wm=mode?1+(wave-1)*.35:1;
+ B={mode:mode||'',wave:wave||1,sel:0,turn:1,busy:false,def:false,log:[mode==='tower'?'🏯 برج باستانی · طبقه '+wave+' از ۲۰':mode==='dungeon'?'🕳 سیاه‌چال خاکستر · موج '+wave+' از ۶':'چند هیولا هم‌زمان به میدان آمده‌اند؛ هدف را انتخاب کن.'],
   foes:[
-   {n:(curArea()===5?'👑 باس ':'')+(scene==='region'?REGIONS[curRegion].foe:'گرگ خاکستر'),lv:areaLv(),hp:(150+areaLv()*18)*(1+(curRegion-1)*.6)*(curArea()===5?2.2:1+curArea()*.18),mhp:(150+areaLv()*18)*(1+(curRegion-1)*.6)*(curArea()===5?2.2:1+curArea()*.18),mp:0,mmp:1,atk:11+(curRegion-1)*6+curArea()*3,bg:'8% 82%',loot:scene==='region'?REGIONS[curRegion].loot:'پوست خاکستر'},
-   {n:'خارپشت سوخته',lv:areaLv(),hp:185+S.lv*20,mhp:185+S.lv*20,mp:35,mmp:51,atk:13,bg:'42% 72%',loot:'خار آتش‌زخم'},
-   {n:'گولم خاکستر',lv:areaLv()+1,hp:230+S.lv*24,mhp:230+S.lv*24,mp:0,mmp:1,atk:15,bg:'68% 66%',loot:'سنگ مذاب'}]};
+   {n:(curArea()===5?'👑 باس ':'')+(scene==='region'?REGIONS[curRegion].foe:'گرگ خاکستر'),lv:areaLv(),hp:Math.round((150+areaLv()*18)*(1+(curRegion-1)*.6)*(curArea()===5?2.2:1+curArea()*.18)*wm),mhp:Math.round((150+areaLv()*18)*(1+(curRegion-1)*.6)*(curArea()===5?2.2:1+curArea()*.18)*wm),mp:0,mmp:1,atk:11+(curRegion-1)*6+curArea()*3,bg:'8% 82%',loot:scene==='region'?REGIONS[curRegion].loot:'پوست خاکستر'},
+   {n:'خارپشت سوخته',lv:areaLv(),hp:Math.round((185+areaLv()*20)*wm),mhp:Math.round((185+areaLv()*20)*wm),mp:35,mmp:51,atk:13+(curRegion-1)*5,bg:'42% 72%',loot:'خار آتش‌زخم'},
+   {n:'گولم خاکستر',lv:areaLv()+1,hp:Math.round((230+areaLv()*24)*wm),mhp:Math.round((230+areaLv()*24)*wm),mp:0,mmp:1,atk:15+(curRegion-1)*5,bg:'68% 66%',loot:'سنگ مذاب'}]};
  document.getElementById('battle').style.display='block';renderBattle();
 }
 function renderBattle(hitIdx=-1){
@@ -1362,7 +1362,7 @@ function bAct(kind){
 function bFlee(){if(B&&B.busy)return;closeBattle();toast('عقب‌نشینی کردی؛ هیولا هنوز در جنگل است')}
 function closeBattle(){document.getElementById('battle').style.display='none';B=null}
 function bVictory(){sfx('win');
- if(S.quest)S.quest.have=Math.min(S.quest.need,S.quest.have+1);qEvent('battle');if(S.bless)S.bless--;const coin=34+S.lv*9,xp=63+S.lv*12,old=S.lv;
+ if(S.quest)S.quest.have=Math.min(S.quest.need,S.quest.have+1);qEvent('battle');if(S.bless)S.bless--;const mode=B.mode,wave=B.wave,coin=Math.round((34+S.lv*9)*(mode?1+wave*.25:1)),xp=Math.round((63+S.lv*12)*(mode?1+wave*.25:1)),old=S.lv; if(mode==='tower')S.tower=Math.min(20,wave+1); if(mode==='dungeon')S.dunBest=Math.max(S.dunBest,wave);
  S.coin+=coin;S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}
  S.kills+=B.foes.length;const mats=B.foes.map(f=>f.loot);mats.forEach(m=>S.mat[m]=(S.mat[m]||0)+1);
  S.hp=Math.min(maxHp(),S.hp+18);save();
@@ -1378,6 +1378,7 @@ function bVictory(){sfx('win');
  '<div class="loot"><span>تجربه دریافت‌شده</span><b>XP '+xp+' ✦</b></div>'+
  mats.map(m=>'<div class="loot"><span>'+m+'</span><b>۱×</b></div>').join('')+
  '<div class="loot"><span>سطح فعلی</span><b>'+S.lv+(S.lv>old?' 🎉 ارتقا!':'')+'</b></div>'+
+ (mode==='tower'&&wave<20?'<button class="pill" style="width:100%;margin-top:16px" onclick="battle(\'tower\','+(wave+1)+')">🏯 طبقه بعدی برج ('+(wave+1)+' از ۲۰)</button>':mode==='dungeon'&&wave<6?'<button class="pill" style="width:100%;margin-top:16px" onclick="battle(\'dungeon\','+(wave+1)+')">🕳 موج بعدی سیاه‌چال ('+(wave+1)+' از ۶)</button>':'')+
  '<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();wolf.respawn=performance.now()/1000+25;wolf.x=1250;wolf.y=560;toast(\'غنایم به کیف اضافه شد 🎒\')">ادامه ماجراجویی</button>'+
  '</div></div>';B=null;
 }

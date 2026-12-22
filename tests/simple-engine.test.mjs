@@ -175,4 +175,6 @@ assert.match(html,/region-storm\.webp/,'region9 own plate');
 assert.match(html,/ZONES=\{1:/,'six areas per region');
 assert.match(html,/امید آسیابان.*title|title:'گندم آسیاب'/,'settlement quests');
 assert.match(html,/eventPanel/,'daily events');
+assert.match(html,/battle\('tower',S\.tower\)/,'tower waves');
+assert.match(html,/battle\('dungeon',1\)/,'dungeon waves');
 console.log('chain stages ok');
