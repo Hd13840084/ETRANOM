@@ -498,3 +498,6 @@ console.log('simple-engine anime-dye-prayer-delivery ok');
 for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%4===0','dispatch, no closures','fpsEma<24?[.24,.04]','off-screen sign culled'])assert(html.includes(k),'fps17-21 '+k);
 assert(!html.includes('JSON.stringify(S.zm'),'fps17-21 no stringify in HUD key');
 console.log('simple-engine fps17-21-hot-loop ok');
+
+for(const k of ['jobPanel','jobTowerPanel','jobSuggestPanel','chooseJob','startMirror','breakSkillStone','fuseSkills','jobOnVictory','برج تغییر شغل','سلاح روح‌دار','رده نفرین‌شده','رده میراث','سنگ مهارت','ccNextLv=S.lv+20','j.souls/500','uses:50','maxHp()*1.1'])assert(html.includes(k),'job-system '+k);
+console.log('simple-engine job-change-promotion-soul-cursed-fusion ok');
