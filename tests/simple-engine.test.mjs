@@ -112,8 +112,8 @@ assert.match(html,/e\.run=speed>80/,'NPCs sometimes run');
 console.log('simple-engine building-redesign-living-animation ok');
 
 // high-frame stage: 240Hz fixed simulation, smooth accel/turn/gait, adaptive quality
-assert.match(html,/const STEP=1\/240/,'240 fixed simulation steps per second');
-assert.match(html,/while\(acc>=STEP&&n<28\)\{stepSim\(STEP\)/,'accumulator loop, render at display rate');
+assert.match(html,/const STEP=1\/120/,'120 fixed simulation steps per second');
+assert.match(html,/while\(acc>=STEP&&n<14\)\{stepSim\(STEP\)/,'accumulator loop, render at display rate');
 assert.match(html,/function stepSim\(dt\)/,'simulation split from rendering');
 assert.match(html,/hero\.vx=damp\(hero\.vx,tvx/,'hero acceleration and braking are damped, never snap');
 assert.match(html,/tap-to-move decelerates/,'tap target eases to a stop');
@@ -149,3 +149,15 @@ assert.match(html,/expanding ripple frames/,'fountain ripples animated');
 assert.match(html,/orbiting shards/,'crystal shards orbit');
 assert.doesNotMatch(html,/x\.drawImage\(img,0,0,w\.w,w\.h\)/,'no single plate image as the map');
 console.log('simple-engine framed-separate-entities ok');
+
+// FPS + scale fix stage (live check: 10 FPS, oversized pebbles, displaced roofs)
+assert.match(html,/qDpr=1\.15/,'render starts at light DPR for high FPS');
+assert.match(html,/fpsEma<45&&qDpr>\.85/,'adaptive quality drops DPR sooner');
+assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
+assert.match(html,/if\(q\.tall&&inView\(q,frameBounds\)\)/,'tall props culled to viewport');
+assert.match(html,/if\(inView\(d,frameBounds\)\)ents\.push/,'buildings culled to viewport');
+assert.match(html,/scatter\('city','pebble',300,2048,1536,0,0,\.42,\.72\)/,'pebbles at real small scale');
+assert.match(html,/side roof plane shares the exact ridge/,'roof planes share ridge endpoints, never displaced');
+assert.match(html,/if\(dist<460\)sign\(d\.n/,'building labels only when near, no overlap clutter');
+assert.match(html,/x\.lineWidth=6\.5/,'hero legs slim and natural, no purple rectangles');
+console.log('simple-engine fps-scale-fix ok');
