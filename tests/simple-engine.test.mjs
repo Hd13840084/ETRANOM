@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 232000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 245000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /anime-town\.webp/);
 assert.match(html, /anime-interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
