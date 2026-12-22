@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
-assert.ok(html.includes('ash-city-early-method-v132'),'current engine: epic houses doors');
+assert.ok(html.includes('hero-alive-v133'),'current engine: epic houses doors');
 assert.ok(!html.includes('classic.html'),'no old classic link');
 assert.match(html, /env\(safe-area-inset-bottom/);
 assert.match(html, /100dvh/);

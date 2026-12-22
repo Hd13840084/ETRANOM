@@ -3,7 +3,7 @@ import { readFileSync, statSync, readdirSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // Ash City v130: code combines exact photo pieces, not redraw/describe.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 90000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-22-ash-city-early-method-v132'"), 'build v132 early method');
+assert.ok(html.includes("const BUILD='2026-12-22-hero-alive-v133'"), 'build v133 hero alive');
 assert.ok(html.includes('assets/ash-city-pieces.webp'), 'exact photo pieces asset');
 assert.ok(!html.includes('<img'), 'no img tags');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function drawWall','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -28,4 +28,7 @@ for(const k of ['ash-city-early-method-design-v132','early good method','ONE exa
   assert.ok(html.includes(k),'early method v132 '+k);
 assert.ok(!html.includes('8x10 tiles'),'tiles method replaced by one plate');
 assert.ok(!html.includes('falling sakura petals'),'no petal layer over plate');
-console.log('simple-engine ok: Ash City early method v132 one exact plate houses/city, wall+4 gates, animated doors, 11 buildings, one photo asset');
+for(const k of ['hero alive readable walk legs arms','no smile on back of head','ground interact ring under feet','hero silhouette when occluded','menu icon not tofu','exit label beside door'])
+  assert.ok(html.includes(k),'hero alive v133 '+k);
+assert.ok(!html.includes('<b>☰</b>'),'menu icon not tofu glyph');
+console.log('simple-engine ok: Ash City hero alive v133 one exact plate houses/city, wall+4 gates, animated doors, 11 buildings, one photo asset');
