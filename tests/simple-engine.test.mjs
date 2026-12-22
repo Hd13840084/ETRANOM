@@ -83,7 +83,7 @@ assert.match(html, /counter is solid/, 'counter collision inside');
 console.log('simple-engine building-entrance ok');
 
 // super-graphical video/isekai style: door-scale people, living light, real wolf
-assert.match(html, /h:90/, 'hero sized to doors, readable not giant');
+assert.match(html, /h:78/, 'hero sized to doors, readable not giant');
 assert.match(html, /super-graphical living light/, 'hero glow crystal pulse fog');
 assert.match(html, /region-one-monsters-bosses\.webp/, 'real ash wolf plate');
 assert.match(html, /wolf\.respawn/, 'wolf respawns, no standing corpse');
@@ -92,10 +92,10 @@ assert.match(html,/velocity lookahead/,'camera velocity lookahead');
 console.log('simple-engine super-graphical ok');
 
 // scale/collision/light fix: unified people-door-cat scale, roofs/boundaries solid, light on bodies
-assert.match(html,/dw=76,dh=128/,'door recessed in own front wall at hero scale');
+assert.match(html,/dw=54,dh=88/,'door recessed in own front wall at hero scale');
 assert.match(html,/roof footprints \+ city boundary walls/,'roof and boundary collision');
 assert.match(html,/river with bridge gap/,'forest river collision');
-assert.match(html,/light falls on hero\/NPC body/,'dynamic light on characters');
+assert.match(html,/cheap body light/,'dynamic light on characters without per-NPC gradients');
 assert.match(html,/h:27/,'cats scaled to people');
 console.log('simple-engine scale-collision-light ok');
 
@@ -103,17 +103,17 @@ console.log('simple-engine scale-collision-light ok');
 assert.match(html,/function drawBuilding/,'integrated isometric buildings');
 assert.match(html,/BUILDING_STYLE/,'per-building wall roof accent style');
 assert.match(html,/THE DOOR: recessed into the front wall/,'door belongs to building itself');
-assert.match(html,/sign mounted flat on the front wall/,'sign on wall above own door');
+assert.match(html,/name plaque mounted flat on the front wall/,'sign on wall above own door');
 // living articulated animation: legs, arms, walk and run gaits
-assert.match(html,/articulated living limbs/,'legs and arms animate');
+assert.match(html,/Articulated limbs are/,'legs and arms animate behind the sprite');
 assert.match(html,/hero\.run=want&&\(ml>\.82/,'run gait on full joystick');
 assert.match(html,/phase from real distance/,'gait phase from travelled distance, feet never slide');
 assert.match(html,/e\.run=speed>80/,'NPCs sometimes run');
 console.log('simple-engine building-redesign-living-animation ok');
 
-// high-frame stage: 240Hz fixed simulation, smooth accel/turn/gait, adaptive quality
-assert.match(html,/const STEP=1\/120/,'120 fixed simulation steps per second');
-assert.match(html,/while\(acc>=STEP&&n<14\)\{stepSim\(STEP\)/,'accumulator loop, render at display rate');
+// high-frame stage: fixed simulation, smooth accel/turn/gait, adaptive quality
+assert.match(html,/const STEP=1\/60/,'60 fixed simulation steps per second');
+assert.match(html,/while\(acc>=STEP&&n<4\)\{stepSim\(STEP\)/,'accumulator loop, render at display rate');
 assert.match(html,/function stepSim\(dt\)/,'simulation split from rendering');
 assert.match(html,/hero\.vx=damp\(hero\.vx,tvx/,'hero acceleration and braking are damped, never snap');
 assert.match(html,/tap-to-move decelerates/,'tap target eases to a stop');
@@ -121,12 +121,12 @@ assert.match(html,/e\.face=damp/,'facing turns smoothly instead of flipping');
 assert.match(html,/moveBlend=damp/,'walk blend eases in and out');
 assert.match(html,/runBlend=damp/,'run blend eases between gaits');
 assert.match(html,/Multi-harmonic gait/,'legs arms bob squash from one continuous phase');
-assert.match(html,/trailing scarf\/cape/,'secondary cloth motion');
+assert.match(html,/trailing scarf behind body/,'secondary cloth motion');
 assert.match(html,/run speed lines/,'run streaks at full speed');
 assert.match(html,/trot legs/,'cats trot with four legs');
 assert.match(html,/gallop legs/,'wolf gallops with four legs');
 assert.match(html,/speech bubble fades/,'bubbles fade instead of popping');
-assert.match(html,/adaptive quality keeps the frame rate high/,'DPR adapts to hold frame rate');
+assert.match(html,/Adaptive quality budget/,'DPR and detail adapt to hold frame rate');
 assert.match(html,/id="fps"/,'live FPS counter on screen');
 assert.doesNotMatch(html,/shadowBlur/,'no per-sprite shadowBlur: too slow for high frame rate');
 console.log('simple-engine high-frame ok');
@@ -139,8 +139,8 @@ assert.match(html,/function drawProp\(q\)/,'each prop designed separately');
 assert.match(html,/function drawFountain\(\)/,'fountain is its own animated structure');
 for(const k of ['pebble','grass','flower','tree','burntTree','bush','rock','crystal','barrel','crate','lamp','stump','column','shelf','table','chair','plant','candle'])
   assert.match(html,new RegExp("case '"+k+"':"),'framed prop kind '+k);
-assert.match(html,/scatter\('city','pebble',300/,'hundreds of placed pebble clusters');
-assert.match(html,/scatter\('forest','burntTree',62/,'placed burnt trees');
+assert.match(html,/scatter\('city','pebble',180/,'placed pebble clusters within detail budget');
+assert.match(html,/scatter\('forest','burntTree',42/,'placed burnt trees');
 assert.match(html,/unified painter's algorithm/,'buildings props bodies depth-sort together');
 assert.match(html,/ents\.sort\(\(a,b\)=>a\.y-b\.y\)/,'ground-contact Y sort every frame');
 assert.match(html,/trees\/rocks\/furniture are solid/,'prop base collision');
@@ -151,13 +151,23 @@ assert.doesNotMatch(html,/x\.drawImage\(img,0,0,w\.w,w\.h\)/,'no single plate im
 console.log('simple-engine framed-separate-entities ok');
 
 // FPS + scale fix stage (live check: 10 FPS, oversized pebbles, displaced roofs)
-assert.match(html,/qDpr=1\.15/,'render starts at light DPR for high FPS');
-assert.match(html,/fpsEma<45&&qDpr>\.85/,'adaptive quality drops DPR sooner');
+assert.match(html,/qDpr=\.8,detail=\.6/,'render starts at light DPR/detail for high FPS');
+assert.match(html,/fpsEma<28/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/if\(q\.tall&&inView\(q,frameBounds\)\)/,'tall props culled to viewport');
 assert.match(html,/if\(inView\(d,frameBounds\)\)ents\.push/,'buildings culled to viewport');
-assert.match(html,/scatter\('city','pebble',300,2048,1536,0,0,\.42,\.72\)/,'pebbles at real small scale');
-assert.match(html,/side roof plane shares the exact ridge/,'roof planes share ridge endpoints, never displaced');
-assert.match(html,/if\(dist<460\)sign\(d\.n/,'building labels only when near, no overlap clutter');
-assert.match(html,/x\.lineWidth=6\.5/,'hero legs slim and natural, no purple rectangles');
+assert.match(html,/scatter\('city','pebble',180,2048,1536,0,0,\.3,\.5\)/,'pebbles at real small scale');
+assert.match(html,/front and side planes share ridge and eave/,'roof planes share ridge endpoints, never displaced');
+assert.match(html,/if\(dist<330\)sign\(d\.n/,'building labels only when near, no overlap clutter');
+assert.match(html,/x\.lineWidth=4\.6/,'hero legs slim, attached and natural');
 console.log('simple-engine fps-scale-fix ok');
+
+// live-check repair: wider RPG camera, unified scale, roof fade, detail budget
+assert.match(html,/W<H\?840:1240/,'camera pulled back: hero, doors and buildings readable together');
+assert.match(html,/hero 78, door 54x88, wall 214x158, roof 58/,'one scale system for hero door building roof');
+assert.match(html,/if\(behind\)x\.globalAlpha=\.48/,'roof fades when hero walks behind the building');
+assert.match(html,/chimney embedded in the roof slope/,'chimney seated in roof, never floating');
+assert.match(html,/detail budget sheds ground dressing first/,'ground detail shed before frame rate');
+assert.match(html,/x\.font='800 22px Tahoma'/,'readable near-only building/fountain labels');
+assert.match(html,/x\.font='800 19px Tahoma'/,'readable NPC name labels at wider camera');
+console.log('simple-engine live-check-repair ok');
