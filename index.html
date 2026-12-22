@@ -129,7 +129,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-hybrid25-buildings-veg-v27'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-hybrid25-depth-npc-v28'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -616,7 +616,9 @@ function gait(e,dt,moved){ // phase from real distance: feet never slide
 function updateNpc(e,dt,speed){
  if(blocked(e.x,e.y)){const q=nearestFree(e.x,e.y+140);e.x=q[0];e.y=q[1]} // never stand on roof / inside solid
  let tvx=0,tvy=0;
- if(e.wait>0){e.wait-=dt;e.moving=false;e.phase+=dt*1.6;if(Math.sin(tNow*.9+e.phase*3)>.995)e.dir*=-1}
+ if(e.wait>0){e.wait-=dt;e.moving=false;e.phase+=dt*1.6; // Hybrid 12: NPC life - idle NPC turns to face nearby hero
+  if(Math.hypot(hero.x-e.x,hero.y-e.y)<190){e.dir=hero.x<e.x?-1:1;e.face8=face8(hero.x-e.x,hero.y-e.y,e.face8)}
+  else if(Math.sin(tNow*.9+e.phase*3)>.995)e.dir*=-1}
  else{const t=e.route[e.ri],dx=t[0]-e.x,dy=t[1]-e.y,d=Math.hypot(dx,dy);
   if(d<16){e.ri=(e.ri+1)%e.route.length;e.wait=1.2+Math.random()*2.6;e.moving=false}
   else{e.moving=true;e.run=speed>80;e.dir=dx<0?-1:1;e.face8=face8(dx,dy,e.face8);e.z=elevationAt(scene,e.x,e.y);
@@ -964,6 +966,12 @@ function drawHybridTerrain(w){ // Hybrid 2.5D terrain layers: terrace cliff edge
   for(let i=0;i<(fpsEma<24?8:20);i++){const wx=((i*173+tNow*46)%Math.max(1,w.pw)),wy=1200+((i*61)%104);
    if(wx>600&&wx<810)continue;x.fillStyle='rgba(150,220,255,'+(.25+.3*Math.abs(Math.sin(tNow*2.4+i)))+')';
    x.beginPath();x.ellipse(wx,wy,26,4.5,0,0,7);x.fill()}}
+ if(scene==='forest'&&detail>.2){x.fillStyle='rgba(235,250,255,.5)'; // Hybrid 11: river foam banks, bridge gap clear
+  for(let i=0;i<16;i++){const wx=(i*211+tNow*30)%Math.max(1,w.pw);if(wx>600&&wx<810)continue;
+   x.beginPath();x.ellipse(wx,1176,30,4,0,0,7);x.fill();x.beginPath();x.ellipse(wx+70,1314,30,4,0,0,7);x.fill()}}
+ if(scene==='settlement'&&detail>.2)for(let i=0;i<3;i++){const r=((tNow*26+i*38)%110); // Hybrid 11: pond ripple rings
+  x.strokeStyle='rgba(190,235,255,'+(.55-r/220)+')';x.lineWidth=2.6;
+  x.beginPath();x.ellipse(1180,1580,r,r*.36,0,0,7);x.stroke()}
  if(scene==='city'){const ph=(tNow%240)/240,night=Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2));
   if(night>.25&&detail>.3)for(const d of doors){if(d.forest||d.settlement||d.rootwood||d.ironhollow)continue;
    if(Math.hypot(hero.x-d.x,hero.y-d.y)>900)continue; // lit windows at night, culled
@@ -1717,7 +1725,7 @@ function draw(){
  if(scene==='settlement'||scene==='rootwood'||scene==='ironhollow')
   for(const r of (SETTLE[scene]?SETTLE[scene].solids:[]))if(r[0]<frameBounds.x1&&r[0]+r[2]>frameBounds.x0&&r[1]<frameBounds.y1&&r[1]+r[3]>frameBounds.y0&&bodyBehind(r[0],r[2],r[1]+r[3]-12))ents.push({y:r[1]+r[3]-12,occ:[IMG[scene],r,r[1]+r[3]-12]});
  // pixel plate buildings/fountain are the core; only plate-slice occluders depth-sort bodies behind them
- bodies.forEach(b=>{if(b.e===hero||inView(b.e,frameBounds))ents.push({y:b.e.y,b})});
+ bodies.forEach(b=>{if(b.e===hero||inView(b.e,frameBounds))ents.push({y:b.e.y+(b.e.z||0)*.6,b})}); // Hybrid 9: depth sorting by feet Y plus terrace elevation
  if(scene==='inside')ents.push({y:790,counter:1}); // counter in front of keeper
  ents.sort((a,b)=>a.y-b.y);for(const e of ents){if(e.q)drawProp(e.q);else if(e.b)renderBody(e.b);else if(e.occ)occluder(e.occ[0],e.occ[1],e.occ[2]);else if(e.bld)drawBuilding(e.bld);else if(e.fnt)drawFountain();else drawCounter(w)} // dispatch, no closures (FPS17-21)
  // quest markers float above the exact NPC who owns the quest (! new, ؟ active, ? ready)
@@ -1731,7 +1739,15 @@ function draw(){
  if(SETTLE[scene]&&(fpsEma>=20||frameNo%2===0)){const list=scene==='settlement'?snpcs:scene==='rootwood'?rnpcs:inpcs;list.forEach(e=>{if(inView(e,frameBounds)&&Math.hypot(e.x-hero.x,e.y-hero.y)<760)marker(e,e.n)})} // settlement quest markers above exact NPC
  if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
   if(keeper)marker(insideKeeper,keeper)}
+ if(near&&detail>.1){const bob=Math.sin(tNow*4.5)*5; // Hybrid 13: floating interaction marker above nearest target
+  x.font='900 30px Vazirmatn,Tahoma';x.textAlign='center';
+  x.strokeStyle='rgba(40,20,0,.9)';x.lineWidth=6;
+  x.strokeText('✦',hero.x,hero.y-hero.h-34+bob);x.fillStyle='#ffd76a';
+  x.fillText('✦',hero.x,hero.y-hero.h-34+bob);ring(hero.x,hero.y+6,54+Math.sin(tNow*4.5)*6,'rgba(255,215,106,.55)')}
  x.restore();
+ // Hybrid 10: dawn/dusk warm grade phases of the day-night lighting cycle
+ if(scene!=='inside'){const ph2=(tNow%240)/240,dusk=Math.max(0,1-Math.abs(ph2-.5)*6)+Math.max(0,1-Math.abs(ph2-0)*6);
+  if(dusk>.05){x.fillStyle='rgba(255,140,70,'+(dusk*.10).toFixed(3)+')';x.fillRect(0,0,W,H)}}
  // dark fantasy superb grade day/night cycle: deep indigo dusk, ember warmth, mature not childish (one flat fill, FPS-safe)
  if(scene!=='inside'){const ph=(tNow%240)/240,night=.07+Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2))*.17;
   if(night>.02){x.fillStyle='rgba(22,16,52,'+night.toFixed(3)+')';x.fillRect(0,0,W,H);
