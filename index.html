@@ -1,10 +1,10 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-purple-recovery-2"><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
+<title>ETRANOM</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-purple-recovery-2"><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
-.pill{position:relative;overflow:hidden;background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2px solid #fff2c4;border-radius:999px;padding:14px 28px;font:900 17px Tahoma;box-shadow:0 6px 22px #000a,0 0 18px #ffb52e55,inset 0 2px 0 #fff9;cursor:pointer}
+.pill{position:relative;overflow:hidden;background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2px solid #fff2c4;border-radius:999px;padding:14px 28px;font:900 17px Vazirmatn,Tahoma;box-shadow:0 6px 22px #000a,0 0 18px #ffb52e55,inset 0 2px 0 #fff9;cursor:pointer}
 .pill:after{content:'';position:absolute;top:0;bottom:0;width:38%;left:-45%;background:linear-gradient(100deg,transparent,#ffffff90,transparent);animation:shine 2.8s infinite}
 @keyframes shine{55%,100%{left:115%}}
 .pill:active{transform:translateX(-50%) scale(.96)}
@@ -12,7 +12,7 @@
 @media(max-height:500px){#act{padding:9px 20px;font-size:15px;bottom:8px}#joy{width:92px;height:92px;bottom:56px}}
 @keyframes actGlow{50%{box-shadow:0 6px 26px #000a,0 0 34px #ffb52eaa,inset 0 2px 0 #fff9}}
 #top{top:calc(10px + env(safe-area-inset-top));right:10px;display:flex;gap:8px}
-#top button{width:58px;padding:7px 2px 5px;background:linear-gradient(165deg,#3a2163e8,#1b0f33f0);color:#ffe9a8;border:2px solid #c9a227;border-radius:16px;font:800 11px Tahoma;cursor:pointer;box-shadow:0 5px 16px #0009,inset 0 0 0 2px #8b6fd866}
+#top button{width:58px;padding:7px 2px 5px;background:linear-gradient(165deg,#3a2163e8,#1b0f33f0);color:#ffe9a8;border:2px solid #c9a227;border-radius:16px;font:800 11px Vazirmatn,Tahoma;cursor:pointer;box-shadow:0 5px 16px #0009,inset 0 0 0 2px #8b6fd866}
 #top button span{display:block;font-size:21px;line-height:1.15}
 #top button:active{transform:scale(.93);border-color:#ffd76a}
 #stat{top:calc(10px + env(safe-area-inset-top));left:10px;display:flex;gap:9px;align-items:center;background:linear-gradient(160deg,#2b1748e6,#170d2bee);border:2px solid #c9a227;border-radius:18px;padding:7px 12px 7px 8px;box-shadow:0 6px 20px #000a,inset 0 0 0 2px #8b6fd855;min-width:0;max-width:min(62vw,300px)}
@@ -21,14 +21,14 @@
 .mbar{height:9px;background:#000a;border:1px solid #ffffff33;border-radius:99px;overflow:hidden;margin-top:4px;width:128px}
 .mbar i{display:block;height:100%;border-radius:99px;transition:width .5s}
 .mhp i{background:linear-gradient(90deg,#ff3b57,#ff8a5c)}.mmp i{background:linear-gradient(90deg,#2477ff,#54c8ff)}.mxp i{background:linear-gradient(90deg,#b06bff,#ffd76a)}
-#tracker{top:calc(196px + env(safe-area-inset-top));left:10px;width:168px;opacity:.92;background:linear-gradient(160deg,#241638d9,#170d2bd9);border:1.5px solid #c9a227;border-radius:14px;padding:8px 11px;font-size:13px;line-height:1.75;display:none;box-shadow:0 5px 16px #0009}
+#tracker{top:calc(252px + env(safe-area-inset-top));left:10px;width:168px;opacity:.92;background:linear-gradient(160deg,#241638d9,#170d2bd9);border:1.5px solid #c9a227;border-radius:14px;padding:8px 11px;font-size:13px;line-height:1.75;display:none;box-shadow:0 5px 16px #0009}
 #tracker b{color:#ffd76a}
 #joy{left:18px;bottom:calc(74px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#ffffff14 55%,#8b6fd833);border:2px solid #c9a22788;box-shadow:inset 0 0 0 7px #ffffff10,0 6px 18px #0008;touch-action:none}
 #knob{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#cbb8ff 55%,#7b5cc9);border:2px solid #ffd76a;box-shadow:0 4px 12px #0009}
-#fps{display:none;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#170d2bcc;border:1.5px solid #c9a22788;border-radius:99px;padding:3px 11px;font:800 12px Tahoma;color:#ffe9a8}
+#fps{display:block;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#170d2bcc;border:1.5px solid #c9a22788;border-radius:99px;padding:3px 11px;font:800 12px Vazirmatn,Tahoma;color:#ffe9a8}
 #quick{right:16px;bottom:calc(104px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#7b1e3a,#2b0f22);border:2.5px solid #ffd76a;font-size:27px;cursor:pointer;box-shadow:0 6px 18px #000a,0 0 16px #ff3b5755}
 #quick:active{transform:scale(.92)}
-#quick em{position:absolute;top:-4px;left:-4px;background:linear-gradient(#ffd76a,#e8a91c);color:#3a2400;font:900 13px Tahoma;border-radius:99px;padding:1px 8px;border:1.5px solid #fff2c4}
+#quick em{position:absolute;top:-4px;left:-4px;background:linear-gradient(#ffd76a,#e8a91c);color:#3a2400;font:900 13px Vazirmatn,Tahoma;border-radius:99px;padding:1px 8px;border:1.5px solid #fff2c4}
 #veil{position:fixed;inset:0;z-index:8;background:rgba(10,4,24,.62);display:none}
 #panel{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,500px);max-height:86vh;overflow:auto;background:radial-gradient(120% 60% at 50% 0,#3a2163f5,#1b0f33f8),#241638;border:3px solid #c9a227;outline:2px solid #8b6fd8;outline-offset:-9px;border-radius:24px;padding:20px 20px 18px;display:none;box-shadow:0 12px 30px #000c;animation:pop .2s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:translate(-50%,-46%) scale(.9);opacity:0}}
@@ -37,20 +37,20 @@
 .phead .ic{width:52px;height:52px;flex:none;display:grid;place-items:center;font-size:27px;border-radius:16px;background:radial-gradient(circle at 40% 30%,#5a3a8f,#241638);border:2px solid #ffd76a;box-shadow:0 0 16px #ffb52e55}
 .phead h2{margin:0;color:#ffd76a;font-size:22px;text-shadow:0 2px 10px #ffb52e55}
 .phead small{color:#cbb8ff}
-.px{margin-right:auto;width:40px;height:40px;flex:none;border-radius:50%;background:linear-gradient(#7b1e3a,#4a1024);color:#ffe9a8;border:2px solid #c9a227;font:900 17px Tahoma;cursor:pointer}
+.px{margin-right:auto;width:40px;height:40px;flex:none;border-radius:50%;background:linear-gradient(#7b1e3a,#4a1024);color:#ffe9a8;border:2px solid #c9a227;font:900 17px Vazirmatn,Tahoma;cursor:pointer}
 .px:active{transform:scale(.9)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(160deg,#ffffff17,#ffffff08);border:1.5px solid #8b6fd866;border-radius:15px;padding:11px 13px;margin:9px 0;line-height:1.8}
-.row button{background:linear-gradient(#ffe9a8,#e8a91c);color:#3a2400;border:1.5px solid #fff2c4;border-radius:999px;padding:9px 18px;font:900 14px Tahoma;cursor:pointer;box-shadow:0 4px 12px #0008;flex:none}
+.row button{background:linear-gradient(#ffe9a8,#e8a91c);color:#3a2400;border:1.5px solid #fff2c4;border-radius:999px;padding:9px 18px;font:900 14px Vazirmatn,Tahoma;cursor:pointer;box-shadow:0 4px 12px #0008;flex:none}
 .row button:active{transform:scale(.94)}
 .price{color:#ffd76a;font-weight:900;white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
-.tile{background:linear-gradient(165deg,#3a2163,#1b0f33);border:2px solid #8b6fd8;border-radius:18px;padding:16px 4px 12px;color:#ffe9a8;font:800 14px Tahoma;cursor:pointer;box-shadow:inset 0 0 0 2px #c9a22733}
+.tile{background:linear-gradient(165deg,#3a2163,#1b0f33);border:2px solid #8b6fd8;border-radius:18px;padding:16px 4px 12px;color:#ffe9a8;font:800 14px Vazirmatn,Tahoma;cursor:pointer;box-shadow:inset 0 0 0 2px #c9a22733}
 .tile span{display:block;font-size:32px;margin-bottom:5px;filter:drop-shadow(0 3px 6px #000a)}
 .tile:active{transform:scale(.94);border-color:#ffd76a}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:11px 0}
 .slot{aspect-ratio:.86;border-radius:16px;border:2px solid #8b6fd8;background:radial-gradient(circle at 50% 28%,#ffffff22,#170d2b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;text-align:center;padding:4px;position:relative}
 .slot span{font-size:30px;filter:drop-shadow(0 3px 6px #000a)}
-.slot em{position:absolute;top:5px;left:7px;background:#000a;border-radius:99px;padding:0 7px;font:800 12px Tahoma;color:#ffd76a}
+.slot em{position:absolute;top:5px;left:7px;background:#000a;border-radius:99px;padding:0 7px;font:800 12px Vazirmatn,Tahoma;color:#ffd76a}
 .slot.rare{border-color:#54c8ff;box-shadow:0 0 13px #2477ff55}.slot.epic{border-color:#d66bff;box-shadow:0 0 15px #b06bff66}
 .slot.legend{border-color:#ffd76a;box-shadow:0 0 18px #ffb52e77;animation:rareGlow 2.2s ease-in-out infinite}.slot.epic{animation:rareGlow 3s ease-in-out infinite}.slot.empty{opacity:.38;border-style:dashed}
 @keyframes rareGlow{50%{filter:brightness(1.22);transform:translateY(-2px)}}
@@ -64,7 +64,7 @@
 .dlg img{width:92px;height:118px;object-fit:cover;object-position:top;border-radius:17px;border:2.5px solid #ffd76a;background:radial-gradient(circle at 50% 25%,#5a3a8f,#241638)}
 .widebtn{width:100%;margin-top:13px}
 #toast{left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top));background:linear-gradient(160deg,#3a2163f2,#170d2bf2);border:2px solid #ffd76a;border-radius:999px;padding:10px 22px;display:none;font-weight:800;box-shadow:0 8px 24px #000a,0 0 20px #ffb52e44;z-index:30;max-width:92vw;text-align:center}
-@media(max-width:480px){#tracker{top:calc(200px + env(safe-area-inset-top));width:150px;font-size:11px;line-height:1.6;padding:6px 8px;opacity:.95}#stat{min-width:172px}.mbar{width:104px}#top button{width:50px}}
+@media(max-width:480px){#tracker{top:calc(252px + env(safe-area-inset-top));width:150px;font-size:11px;line-height:1.6;padding:6px 8px;opacity:.95}#stat{min-width:172px}.mbar{width:104px}#top button{width:50px}}
 
 #battle{position:fixed;inset:0;z-index:20;display:none;overflow-y:auto;background:linear-gradient(rgba(16,8,32,.88),rgba(16,8,32,.96)),url('assets/redesign/world-map/region-one-burnt-forest-overview.webp') center/cover;color:#fff}
 .bwrap{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
@@ -87,7 +87,7 @@
 .foe{position:relative}.foe.hit{animation:shake .45s}.dmgfloat{position:absolute;top:34%;left:50%;transform:translateX(-50%);font-size:30px;font-weight:900;color:#ffe27a;text-shadow:0 2px 0 #7a2b00,0 0 14px #ff9d00;animation:dmgup .8s ease-out forwards;pointer-events:none;z-index:3}.dmgfloat.crit{font-size:40px;color:#ff5d8f}.foe.hit:after{content:'';position:absolute;inset:18% -10%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.95) 50%,rgba(255,120,200,.7) 54%,transparent 62%);animation:slash .38s ease-out forwards;pointer-events:none}@keyframes dmgup{to{transform:translate(-50%,-52px) scale(1.15);opacity:0}}@keyframes slash{from{transform:translateX(-45%) rotate(-4deg);opacity:0}35%{opacity:1}to{transform:translateX(45%) rotate(3deg);opacity:0}}@keyframes shake{20%{transform:translateX(-8px) rotate(-2deg)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
 .blog{min-height:74px;max-height:110px;overflow:auto;line-height:1.9;color:#eadfff}
 .bbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.bbtns button,.bsocial button{background:linear-gradient(160deg,#3a2163,#21113f);color:#fff;border:2px solid #8b6fd8;border-radius:16px;padding:15px 8px;font:800 16px Tahoma;cursor:pointer}
+.bbtns button,.bsocial button{background:linear-gradient(160deg,#3a2163,#21113f);color:#fff;border:2px solid #8b6fd8;border-radius:16px;padding:15px 8px;font:800 16px Vazirmatn,Tahoma;cursor:pointer}
 .bbtns button:active,.bsocial button:active{transform:scale(.97);border-color:#ffd76a}
 .bbtns button:disabled{opacity:.45}.wide{grid-column:1/-1}
 .bsocial{display:flex;justify-content:space-between;gap:12px;margin-top:14px}.bsocial button{flex:1}
@@ -107,9 +107,10 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 #stat,#top button{border-color:#ffb7d9;border-radius:22px}#stat .face{border-color:#ffb7d9}
 .pill{background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border-color:#fff2c4} /* golden pill exactly like reference video */
 #battle{background:linear-gradient(rgba(42,16,64,.82),rgba(24,8,48,.94)),url('assets/redesign/anime/anime-town.webp') center/cover}
-#errbox{position:fixed;inset:auto 12px calc(86px + env(safe-area-inset-bottom)) 12px;z-index:99;display:none;background:linear-gradient(160deg,#4a1030f5,#241038f8);border:2px solid #ffb7d9;border-radius:20px;padding:14px 16px;color:#fff;box-shadow:0 12px 34px #000c;line-height:1.9}#errbox b{color:#ffd7ec}#errbox button{margin-top:8px;background:linear-gradient(#ffe3f1,#ffb7d9);border:0;border-radius:999px;padding:10px 20px;font:900 15px Tahoma;cursor:pointer}
+#boot{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#3a2163,#170d2b 72%);text-align:center;transition:opacity .45s}#boot.off{opacity:0;pointer-events:none}#boot b{display:block;font-size:34px;color:#ffd76a;letter-spacing:3px}#boot small{color:#cbb8ff;font-size:15px}#boot i{display:block;width:150px;height:8px;margin:16px auto 0;border-radius:99px;background:#ffffff22;overflow:hidden}#boot i:before{content:"";display:block;height:100%;width:45%;border-radius:99px;background:linear-gradient(90deg,#ffb7d9,#ffd76a);animation:bootBar 1s ease-in-out infinite alternate}@keyframes bootBar{to{transform:translateX(-120px)}}
+#errbox{position:fixed;inset:auto 12px calc(86px + env(safe-area-inset-bottom)) 12px;z-index:99;display:none;background:linear-gradient(160deg,#4a1030f5,#241038f8);border:2px solid #ffb7d9;border-radius:20px;padding:14px 16px;color:#fff;box-shadow:0 12px 34px #000c;line-height:1.9}#errbox b{color:#ffd7ec}#errbox button{margin-top:8px;background:linear-gradient(#ffe3f1,#ffb7d9);border:0;border-radius:999px;padding:10px 20px;font:900 15px Vazirmatn,Tahoma;cursor:pointer}
 </style></head><body>
-<canvas id="cv"></canvas>
+<canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div>
 <div class="hud" id="stat"><img class="face" src="assets/redesign/anime/hero-warrior.webp" alt="Eron"><div>
 <div><b>Eron</b> <span id="lvb">سطح ۱</span> <span class="price">🪙 <span id="coinv">۰</span></span></div>
 <div class="mbar mhp"><i id="hpb"></i></div><div class="mbar mmp"><i id="mpb"></i></div><div class="mbar mxp"><i id="xpb"></i></div>
@@ -128,7 +129,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-mature-dark-redesign-v13'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-first-frame-font-camera-v14'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -199,7 +200,7 @@ function drawRegionGate(r,cx,cy,label){const[n,col,icon]=REGION_GATE[r],pu=.65+M
  x.moveTo(-168,-278);x.quadraticCurveTo(0,-418,168,-278);x.stroke();
  x.fillStyle='#241638';x.beginPath();x.arc(0,-352,52,0,7);x.fill(); // emblem medallion
  x.strokeStyle=col;x.lineWidth=6;x.stroke();
- x.font='44px Tahoma';x.textAlign='center';x.fillText(icon,0,-336);
+ x.font='44px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(icon,0,-336);
  for(let i=0;i<(detail>.4?10:4);i++){const a=tNow*1.4+i*2.4; // orbiting portal sparks, shed at low detail (FPS)
   x.fillStyle=col;x.globalAlpha=.5+.4*Math.sin(tNow*3+i);
   x.beginPath();x.arc(Math.cos(a)*150,-140+Math.sin(a)*105,4.5,0,7);x.fill()}
@@ -554,7 +555,7 @@ const hash2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.f
 
 let parts=[],embers=Array.from({length:28},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
-function viewW(){return (W<H?860:1280)/(S.set?.zoom||1)} // unified city camera: buildings no longer huge/overlapping, hero+doors+several buildings readable, sizes untouched
+function viewW(){return (W<H?980:1520)/(S.set?.zoom||1)} // unified city camera: buildings no longer huge/overlapping, hero+doors+several buildings readable, sizes untouched; first-frame city camera: fountain and buildings visible at spawn
 function scale(){return W/viewW()}
 function blocked(nx,ny){
  if(scene==='city'){
@@ -660,29 +661,29 @@ function sprite(img,e,name){
  if(name&&(e===hero||Math.hypot(e.x-hero.x,e.y-hero.y)<440)){const np=namePlate(name);x.drawImage(np.c,e.x-np.w/2,e.y+5,np.w,28)} // cached anime nameplate blit (FPS)
  if(e.say&&e.talk!==undefined&&detail>.45){const cyc=(tNow+e.talk)%16; // speech bubble fades, never pops
   if(cyc<3.2){const a=Math.min(1,cyc/.4,(3.2-cyc)/.5);
-  x.save();x.globalAlpha=Math.max(0,a);x.font='700 14px Tahoma';const w=textW('700 14px Tahoma',faCanvas(e.say))+22;
+  x.save();x.globalAlpha=Math.max(0,a);x.font='700 14px Vazirmatn,Tahoma';const w=textW('700 14px Vazirmatn,Tahoma',faCanvas(e.say))+22;
   const by=e.y-e.h-48-Math.sin(tNow*2.4+e.phase)*2;
   x.fillStyle='rgba(255,251,235,.92)';x.beginPath();x.roundRect(e.x-w/2,by,w,32,12);x.fill();
   x.beginPath();x.moveTo(e.x-7,by+32);x.lineTo(e.x+7,by+32);x.lineTo(e.x,by+42);x.fill();
   x.fillStyle='#3a2400';x.textAlign='center';x.fillText(faCanvas(e.say),e.x,by+22);x.restore()}}
 }
 const _npCache=new Map();function namePlate(name){let np=_npCache.get(name);if(np)return np;
- const t=faCanvas(name);x.font='800 15px Tahoma';const w=Math.ceil(x.measureText(t).width)+26;
+ const t=faCanvas(name);x.font='800 15px Vazirmatn,Tahoma';const w=Math.ceil(x.measureText(t).width)+26;
  const c=document.createElement('canvas');c.width=w*2;c.height=56;const g=c.getContext('2d');g.scale(2,2);
  g.fillStyle='rgba(58,22,64,.78)';g.strokeStyle='rgba(255,183,217,.85)';g.lineWidth=1.4;
  g.beginPath();g.roundRect(1,1,w-2,26,13);g.fill();g.stroke();
- g.fillStyle='#ffe3f1';g.font='800 15px Tahoma';g.textAlign='center';g.fillText(t,w/2,19);
+ g.fillStyle='#ffe3f1';g.font='800 15px Vazirmatn,Tahoma';g.textAlign='center';g.fillText(t,w/2,19);
  g.fillStyle='#ff8fc0';g.beginPath();g.arc(9,14,2.8,0,7);g.arc(w-9,14,2.8,0,7);g.fill();
  np={c,w};_npCache.set(name,np);return np}
 const faCanvas=t=>String(t).replace(/\u200c/g,' ');
 const _textW=new Map();function textW(font,t){const k=font+'|'+t;let w=_textW.get(k);if(w===undefined){x.font=font;w=x.measureText(t).width;_textW.set(k,w)}return w} // cached measureText (FPS) // canvas Tahoma mangles ZWNJ: نیم‌فاصله -> space on canvas only
 const signCache=new Map();function sign(t,cx,cy,alpha){t=faCanvas(t); // sign pre-rendered once, blitted per frame: no fillText in hot loop (FPS) + anime pink wood sign
  let sp=signCache.get(t);
- if(!sp){x.font='800 16px Tahoma';const w=Math.ceil(x.measureText(t).width)+30;
+ if(!sp){x.font='800 16px Vazirmatn,Tahoma';const w=Math.ceil(x.measureText(t).width)+30;
   const c=document.createElement('canvas');c.width=w*2;c.height=80;const g=c.getContext('2d');g.scale(2,2);
   g.fillStyle='rgba(74,36,64,.94)';g.strokeStyle='#ffb7d9';g.lineWidth=2.5;
   g.beginPath();g.roundRect(2,2,w-4,36,13);g.fill();g.stroke();
-  g.fillStyle='#ffe3f1';g.font='800 16px Tahoma';g.textAlign='center';g.fillText(t,w/2,26);
+  g.fillStyle='#ffe3f1';g.font='800 16px Vazirmatn,Tahoma';g.textAlign='center';g.fillText(t,w/2,26);
   g.fillStyle='#ff8fc0';g.beginPath();g.arc(11,20,3.4,0,7);g.arc(w-11,20,3.4,0,7);g.fill(); // sakura rivets
   sp={c,w};signCache.set(t,sp)}
  const b=frameBounds||viewBounds();
@@ -1131,7 +1132,7 @@ function drawProp(q){
   x.fillStyle='#6e4423';x.beginPath();x.roundRect(-72,-58,144,20,8);x.fill();
   x.strokeStyle='#ffd76a';x.lineWidth=2.2;x.stroke();
   x.fillStyle='#4a2d14';x.fillRect(-62,-38,14,38);x.fillRect(48,-38,14,38);
-  x.font='30px Tahoma';x.textAlign='center';x.fillText('🕯',-34,-66+Math.sin(tNow*3+ph)*1.6);
+  x.font='30px Vazirmatn,Tahoma';x.textAlign='center';x.fillText('🕯',-34,-66+Math.sin(tNow*3+ph)*1.6);
   x.fillText('📖',30,-64);break}
  case 'chair':{shadow(28,8);x.fillStyle='#5a3a1c';
   x.fillRect(-24,-78,12,78);x.fillRect(-24,-42,52,12);x.fillRect(16,-30,12,30);
@@ -1386,7 +1387,7 @@ function drawBuilding(d){
  const ic=d.forest?'🌲':(DOOR_ICON[d.n]||'🏠');
  x.fillStyle='rgba(73,44,24,.97)';x.strokeStyle=st[2];x.lineWidth=2.2;
  x.beginPath();x.roundRect(cx-20,fy+13,40,36,9);x.fill();x.stroke();
- x.font='27px Tahoma';x.textAlign='center';x.fillText(ic,cx,fy+40);
+ x.font='27px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(ic,cx,fy+40);
  ring(cx,base+31,29,'rgba(255,215,106,'+(dist<155?.9:.3)+')');
  if(dist<330)sign(d.n,cx,fy-18,dist<230?1:.72); // small label, only when near
 }
@@ -1422,7 +1423,7 @@ function drawCounter(w){
  x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2.4;
  for(let i=1;i<7;i++){x.beginPath();x.moveTo(cx-292+584*i/7,cy+16);x.lineTo(cx-292+584*i/7,cy+84);x.stroke()}
  const wares={'آهنگری برام':'⚔ 🛡 ⚒','کیمیاگری لیورا':'🧪 ⚗ 🌿','مسافرخانه الا':'🍞 🍵 🕯','انجمن تورن':'📜 ⚜ 🗺','درمانگاه نارا':'🌿 🧪 ✨','افسونگر آمون':'🔮 ✨ 🪄','معبد آتش سنا':'🔥 🕯 🔥','اصطبل میرا':'🐴 🌾 🪣','نگهبانی آردن':'🛡 📜 ⚔','بازار رن':'🪙 🎒 🧪','تالار نبرد':'⚔ 🏆 🛡'};
- x.font='40px Tahoma';x.textAlign='center';
+ x.font='40px Vazirmatn,Tahoma';x.textAlign='center';
  x.fillText(wares[insideName]||'✦ ✦ ✦',cx,cy-30);
  sign('پیشخوان '+insideWho,cx,cy+128,.95);
 }
@@ -1478,7 +1479,15 @@ function stepSim(dt){
  cam.x=Math.max(-w.ox+vw/2,Math.min(w.pw+w.ox-vw/2,cam.x));cam.y=Math.max(-w.oy+vh/2,Math.min(w.ph+w.oy-vh/2,cam.y));
  if(vw>=w.w)cam.x=w.pw/2;if(vh>=w.h)cam.y=w.ph/2;
 }
-function loop(t){requestAnimationFrame(loop);try{loopBody(t)}catch(e){recoverFromError(e)}} // draw loop catches: never purple-freeze
+function loop(t){requestAnimationFrame(loop);
+// First frame repair: boot veil stays until city plate + hero sprite are
+// decoded and the Persian font is ready, so no half sprites / tofu labels.
+(function(){const boot=document.getElementById('boot');let done=false;
+ const off=()=>{if(done)return;done=true;boot.classList.add('off');setTimeout(()=>boot.remove(),600)};
+ const dec=i=>i&&i.decode?i.decode().catch(()=>{}):Promise.resolve();
+ const fontP=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('800 16px Vazirmatn'),document.fonts.load('900 15px Vazirmatn')]).then(()=>{try{signCache.clear();_textW.clear()}catch(_){}}).catch(()=>{}):Promise.resolve();
+ Promise.race([Promise.all([dec(IMG.city),dec(IMG.hero),fontP]),new Promise(r=>setTimeout(r,6000))]).then(off);
+ setTimeout(off,7000)})();try{loopBody(t)}catch(e){recoverFromError(e)}} // draw loop catches: never purple-freeze
 function loopBody(t){
  if(!W||!H||!DPR)rs();
  if(!last)last=t;const frame=Math.min(.1,(t-last)/1000);last=t;tNow=t/1000;frameNo++;
@@ -1550,7 +1559,7 @@ function draw(){
  if(scene==='forest'){drawRegionGate(2,704,235,'سطح ۱۱');sign('جنگل سوخته · '+areaName()+' · سطح '+areaLv(),w.pw/2,150,1);sign('برگشت به شهر · جنوب',w.pw/2,w.ph-70,1);for(let i=0;i<6;i++)sign((i+1)+' · '+ZONES[1][i],190,w.ph-(i+.5)*(w.ph/6),.72)}
  if((scene==='forest'||scene==='region')&&!S.shrines[(scene==='region'?curRegion:1)+'-a'+curArea()])sign('🗿 زیارتگاه پنهان این محدوده جایی در شرق است…',w.pw/2,320,.8);
  if(scene==='forest'||scene==='region'){const np=zoneNodePos(),nd=ZONE_NODE[curArea()]; // gather node of this zone (culled by distance)
-  if(Math.hypot(hero.x-np.x,hero.y-np.y)<900){ring(np.x,np.y+10,54+Math.sin(tNow*3)*6,'#9affc9');x.font='44px Tahoma';x.textAlign='center';x.fillText(nd[0],np.x,np.y);sign(nd[1]+' '+areaName(),np.x,np.y-64,.72)}}
+  if(Math.hypot(hero.x-np.x,hero.y-np.y)<900){ring(np.x,np.y+10,54+Math.sin(tNow*3)*6,'#9affc9');x.font='44px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(nd[0],np.x,np.y);sign(nd[1]+' '+areaName(),np.x,np.y-64,.72)}}
  if(scene==='region'){if(curRegion<10)drawRegionGate(curRegion+1,704,235,'سطح '+((curRegion)*10+1));sign('منطقه '+curRegion+' · '+REGIONS[curRegion].n+' · '+areaName()+' · سطح '+areaLv(),w.pw/2,150,1);sign('برگشت · جنوب',w.pw/2,w.ph-70,1);for(let i=0;i<6;i++)sign((i+1)+' · '+ZONES[curRegion][i],190,w.ph-(i+.5)*(w.ph/6),.72)}
 
  // living objects: chimney smoke, swaying banners/grass, birds, fountain rings, candle flames
@@ -1588,7 +1597,7 @@ function draw(){
  if(scene==='city')pets.forEach(e=>bodies.push({e,pet:1}));
  if(S.comp)bodies.push({e:compE,pet:1,name:S.comp});
  bodies.push({e:hero,img:IMG.hero,name:'Eron'});
- if(emoteTxt&&tNow<emoteUntil){const bw=Math.max(74,emoteTxt.length*17);x.fillStyle='rgba(255,244,250,.94)';x.strokeStyle='#ff8fc0';x.lineWidth=3;x.beginPath();x.roundRect(hero.x-bw/2,hero.y-hero.h-86,bw,44,20);x.fill();x.stroke();x.fillStyle='#7a2a5e';x.font='bold 25px Tahoma';x.textAlign='center';x.fillText(emoteTxt,hero.x,hero.y-hero.h-55)} // anime emote bubble
+ if(emoteTxt&&tNow<emoteUntil){const bw=Math.max(74,emoteTxt.length*17);x.fillStyle='rgba(255,244,250,.94)';x.strokeStyle='#ff8fc0';x.lineWidth=3;x.beginPath();x.roundRect(hero.x-bw/2,hero.y-hero.h-86,bw,44,20);x.fill();x.stroke();x.fillStyle='#7a2a5e';x.font='bold 25px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(emoteTxt,hero.x,hero.y-hero.h-55)} // anime emote bubble
  ring(hero.x,hero.y+4,42+Math.sin(tNow*4)*4,'rgba(255,215,106,.8)');
  if(hero.run&&hero.moving&&detail>.2&&fpsEma>22)for(let i=0;i<(fpsEma<40?3:5);i++){const ph=((tNow*2.2+i*.2)%1); // FPS guard: sparkle trail sheds first, anime sparkle trail behind running hero
   x.fillStyle=AURAS[S.aura||0][2]+(.75*(1-ph))+')';const sx=hero.x-hero.dir*(18+ph*64),sy=hero.y-14-ph*36+Math.sin(tNow*6+i*2)*5;
@@ -1620,7 +1629,7 @@ function draw(){
    x.beginPath();x.ellipse(0,-42,72,46,0,0,7);x.clip();
    x.drawImage(IMG.monsters,190,920,470,230,-78,-92,156,92)}
   x.restore();
-  x.font='800 15px Tahoma';x.textAlign='center';x.fillStyle='#ffb7a8';
+  x.font='800 15px Vazirmatn,Tahoma';x.textAlign='center';x.fillStyle='#ffb7a8';
   x.strokeStyle='rgba(0,0,0,.85)';x.lineWidth=4;x.strokeText(b.name,e.x,e.y+26);x.fillText(b.name,e.x,e.y+26)}
  else sprite(b.img,b.e,b.name)};
  // unified painter's algorithm: buildings, fountain, tall props, furniture,
@@ -1660,11 +1669,11 @@ function draw(){
  ents.sort((a,b)=>a.y-b.y);for(const e of ents){if(e.q)drawProp(e.q);else if(e.b)renderBody(e.b);else if(e.occ)occluder(e.occ[0],e.occ[1],e.occ[2]);else if(e.bld)drawBuilding(e.bld);else if(e.fnt)drawFountain();else drawCounter(w)} // dispatch, no closures (FPS17-21)
  // quest markers float above the exact NPC who owns the quest (! new, ؟ active, ? ready)
  const marker=(e,n)=>{const m=qMarker(n),bob=Math.sin(tNow*3.2+e.x)*4;
-  x.font='900 32px Tahoma';x.textAlign='center';
+  x.font='900 32px Vazirmatn,Tahoma';x.textAlign='center';
   x.strokeStyle='rgba(40,20,0,.9)';x.lineWidth=6;
   x.strokeText(m,e.x,e.y-e.h-14+bob);
   x.fillStyle=m==='؟'?'#cbb8ff':'#ffd76a';x.fillText(m,e.x,e.y-e.h-14+bob);
-  if(m==='?'){x.font='16px Tahoma';x.fillText('💗',e.x+20,e.y-e.h-24+bob)}}; // anime heart: quest ready to turn in
+  if(m==='?'){x.font='16px Vazirmatn,Tahoma';x.fillText('💗',e.x+20,e.y-e.h-24+bob)}}; // anime heart: quest ready to turn in
  if(scene==='city'&&(fpsEma>=20||frameNo%2===0))npcs.forEach(e=>{if(inView(e,frameBounds)&&Math.hypot(e.x-hero.x,e.y-hero.y)<760)marker(e,e.n)}); // markers culled FPS12-15
  if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
   if(keeper)marker(insideKeeper,keeper)}
@@ -1694,7 +1703,7 @@ function draw(){
    if(scene==='city'){g.fillStyle='rgba(255,215,106,.9)';
     for(const r of BUILDING_SOLIDS)g.fillRect((r[0]+w.ox)/w.w*mw,(r[1]+w.oy)/w.h*mh,Math.max(4,r[2]/w.w*mw),Math.max(4,r[3]/w.h*mh));
     g.fillStyle='#c99aff';g.beginPath();g.arc((fountain.x+w.ox)/w.w*mw,(fountain.y+w.oy)/w.h*mh,5,0,7);g.fill();
-    g.font='900 12px Tahoma';g.textAlign='center';
+    g.font='900 12px Vazirmatn,Tahoma';g.textAlign='center';
     for(const d of doors){const gx=(d.x+w.ox)/w.w*mw,gy=(d.y+w.oy)/w.h*mh;
      g.fillStyle=d.forest?'#9aff6a':(d.settlement||d.rootwood||d.ironhollow)?'#7ae0ff':'#ffd76a';
      g.beginPath();g.arc(gx,gy,(d.forest||d.settlement||d.rootwood||d.ironhollow)?5:3,0,7);g.fill();
@@ -1704,14 +1713,14 @@ function draw(){
    if(scene==='city'){for(const gt of GATE_PLAZA){const gx=(gt.x+w.ox)/w.w*mw,gy=(gt.y+w.oy)/w.h*mh;
      g.fillStyle=REGION_GATE[gt.r][1];g.beginPath();g.arc(gx,gy,4.5,0,7);g.fill();
      g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke();
-     g.fillStyle='#fff';g.font='900 9px Tahoma';g.textAlign='center';g.fillText(gt.r,gx,gy+3)}
-    g.fillStyle='#ffe9a8';g.font='900 11px Tahoma';g.textAlign='center';
+     g.fillStyle='#fff';g.font='900 9px Vazirmatn,Tahoma';g.textAlign='center';g.fillText(gt.r,gx,gy+3)}
+    g.fillStyle='#ffe9a8';g.font='900 11px Vazirmatn,Tahoma';g.textAlign='center';
     g.fillText('دروازه‌های مناطق',mw/2,14);
     const jx=(JOB_TOWER.x+w.ox)/w.w*mw,jy=(JOB_TOWER.y+w.oy)/w.h*mh;
     g.fillStyle='#ff8fc0';g.beginPath();g.arc(jx,jy,5,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.4;g.stroke();
-    g.fillStyle='#fff';g.font='900 10px Tahoma';g.textAlign='center';g.strokeStyle='rgba(0,0,0,.9)';g.lineWidth=3;
+    g.fillStyle='#fff';g.font='900 10px Vazirmatn,Tahoma';g.textAlign='center';g.strokeStyle='rgba(0,0,0,.9)';g.lineWidth=3;
     g.strokeText('برج شغل',jx,jy-9);g.fillText('برج شغل',jx,jy-9)}
-   g.fillStyle='#ffe9a8';g.font='900 13px Tahoma';g.textAlign='center';g.fillText('N ↑',mw-20,16);
+   g.fillStyle='#ffe9a8';g.font='900 13px Vazirmatn,Tahoma';g.textAlign='center';g.fillText('N ↑',mw-20,16);
    draw._mm=c;draw._mmKey=mmKey}
   x.save();x.globalAlpha=.96;x.strokeStyle='#ffd76a';x.lineWidth=2.5;
   x.beginPath();x.roundRect(mx0,my0,mw,mh,12);x.stroke();x.clip();
