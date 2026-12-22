@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-ash-city-exact-photo-fix-v131">
+<meta name="etranom-build" content="2026-12-22-ash-city-early-method-v132">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -10,7 +10,7 @@
 html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .hud{position:fixed;z-index:10}
-#status{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));background:linear-gradient(160deg,#2b1d4add,#1a1230ee);border:2px solid #d4af37;border-radius:16px;padding:8px 12px;min-width:190px;box-shadow:0 4px 14px #000a}
+#status{top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));background:linear-gradient(160deg,#2b1d4add,#1a1230ee);border:2px solid #d4af37;border-radius:16px;padding:6px 10px;min-width:158px;box-shadow:0 4px 14px #000a} /* early HUD: small stat top-left */
 #status .nm{font-weight:900;font-size:16px;color:#ffe9a8}
 #status .lv{display:inline-block;background:linear-gradient(#ffe9a8,#f2b62e);color:#3a2400;border-radius:999px;padding:1px 10px;font-weight:900;font-size:13px;margin-inline-start:6px}
 .bar{height:10px;background:#0008;border:1px solid #ffffff33;border-radius:99px;margin-top:5px;overflow:hidden;position:relative}
@@ -19,17 +19,17 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 #hp i{background:linear-gradient(90deg,#ff5a5a,#ff8a6a)}#mp i{background:linear-gradient(90deg,#3a9bff,#7ad0ff)}#xp i{background:linear-gradient(90deg,#b06aff,#e0aaff)}
 #coins{color:#ffd75e;font-weight:900;font-size:14px;margin-top:4px}
 #fps{position:fixed;z-index:11;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#1a1230cc;border:1.5px solid #d4af37;border-radius:999px;padding:2px 12px;font-weight:900;font-size:13px;color:#ffe9a8}
-#quick{top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#quick{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));display:grid;grid-template-columns:1fr 1fr;gap:7px} /* early HUD: bag+menu top-right only */
 .qb{width:58px;height:58px;border-radius:16px;border:2px solid #d4af37;background:linear-gradient(160deg,#3a2566ee,#1e1438ee);color:#ffe9a8;font:800 12px Vazirmatn,Tahoma;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 3px 10px #0009}
 .qb b{font-size:20px;line-height:1}.qb:active{transform:scale(.94)}
-#mini{position:fixed;z-index:10;top:calc(150px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));background:#1a1230d9;border:2px solid #d4af37;border-radius:14px;padding:4px;text-align:center}
+#mini{display:none} /* early method: no minimap covering the city */
 #mini canvas{display:block;border-radius:10px}
 #place{font-size:12px;font-weight:900;color:#ffe9a8;padding:2px 0 1px}
 #act{position:fixed;z-index:20;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2.5px solid #fff2c4;border-radius:999px;padding:14px 34px;font:900 18px Vazirmatn,Tahoma;box-shadow:0 5px 16px #000b;cursor:pointer;white-space:nowrap}
 #act:active{transform:translateX(-50%) scale(.96)}
-#joy{position:fixed;z-index:15;bottom:calc(96px + env(safe-area-inset-bottom,0px));right:calc(22px + env(safe-area-inset-right,0px));width:118px;height:118px;border-radius:50%;background:#ffffff14;border:2px solid #d4af3788;touch-action:none}
+#joy{position:fixed;z-index:15;bottom:calc(92px + env(safe-area-inset-bottom,0px));left:calc(20px + env(safe-area-inset-left,0px));width:112px;height:112px;border-radius:50%;background:#ffffff14;border:2px solid #d4af3788;touch-action:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9a8ff 60%,#7a4fd0);border:2px solid #ffe9a8;transform:translate(-50%,-50%);pointer-events:none}
-#pot{position:fixed;z-index:15;bottom:calc(110px + env(safe-area-inset-bottom,0px));left:calc(22px + env(safe-area-inset-left,0px));width:64px;height:64px;border-radius:50%;border:2.5px solid #d4af37;background:radial-gradient(circle at 35% 30%,#7a2a4a,#3a1230);color:#fff;font-size:26px;cursor:pointer}
+#pot{position:fixed;z-index:15;bottom:calc(104px + env(safe-area-inset-bottom,0px));right:calc(20px + env(safe-area-inset-right,0px));width:58px;height:58px;border-radius:50%;border:2.5px solid #d4af37;background:radial-gradient(circle at 35% 30%,#7a2a4a,#3a1230);color:#fff;font-size:26px;cursor:pointer}
 #pot small{position:absolute;top:-6px;right:-6px;background:#f2b62e;color:#3a2400;border-radius:99px;font:900 13px Vazirmatn,Tahoma;padding:1px 8px}
 #toast{position:fixed;z-index:40;bottom:calc(150px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#1a1230f0;border:2px solid #d4af37;color:#ffe9a8;border-radius:14px;padding:10px 20px;font-weight:800;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
 #panelWrap{position:fixed;inset:0;z-index:50;background:#0a0618b8;display:none;align-items:center;justify-content:center;padding:14px}
@@ -47,11 +47,10 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <canvas id="cv"></canvas>
 <div id="fps">FPS —</div>
 <div class="hud" id="status"><span class="nm">Eron</span><span class="lv" id="lv">سطح ۱ از ۱۰۰</span>
-<div class="bar" id="hp"><i></i><span></span></div><div class="bar" id="mp"><i></i><span></span></div><div class="bar" id="xp"><i></i><span></span></div>
+<div class="bar" id="hp"><i></i><span></span></div><div class="bar" id="mp" style="display:none"><i></i><span></span></div><div class="bar" id="xp" style="display:none"><i></i><span></span></div>
 <div id="coins">🪙 ۰</div></div>
 <div class="hud" id="quick">
-<button class="qb" data-p="bag"><b>🎒</b>کیف</button><button class="qb" data-p="quests"><b>📜</b>مأموریت</button>
-<button class="qb" data-p="map"><b>🌍</b>نقشه</button><button class="qb" data-p="menu"><b>☰</b>منو</button></div>
+<button class="qb" data-p="bag"><b>🎒</b>کیف</button><button class="qb" data-p="menu"><b>☰</b>منو</button></div>
 <div id="mini"><canvas id="miniCv" width="150" height="116"></canvas><div id="place">📍 شهر خاکستر</div></div>
 <button id="act">✋ تعامل</button>
 <div id="joy"><div id="joyKnob"></div></div>
@@ -60,9 +59,9 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-ash-city-exact-photo-fix-v131'; /* design shown first: ash-city-photo-pieces-design-v130; code combines exact photo pieces, not redraw/describe, old code houses replaced */
+const BUILD='2026-12-22-ash-city-early-method-v132'; /* design shown first: ash-city-early-method-design-v132; early good method: one exact city plate, hero/NPC on top, few HUD, no code houses/labels/layers, old shapes replaced */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
-/* Design shown first: ash-city-photo-pieces-design-v130 + ash-city-exact-map-living-design-v128. v130 photo pieces: code combines exact photo pieces (8x10 tiles of the approved city/houses/wall/gates/fountain) in world space, not redraw/describe; old shapes replaced. Hero/NPC/doors/labels/living overlays are separate entities. Hybrid 2.5D bands 1-23, Ash City only, upright camera, single zoom both axes (isekai pattern, adapted). */
+/* Design shown first: ash-city-early-method-design-v132 + ash-city-exact-map-living-design-v128. Early good method (1b50906): ONE exact painted city plate drawn in one drawImage, hero/NPC/cats on top, one golden pill, bag+menu only. No tiles, no code houses, no floating labels, no vignette/night tint over the photo. Hybrid 2.5D bands 1-23, Ash City only. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1,perfScale=1; /* FPS60 adaptive resolution, sharp pixel upscale */
 function rs(){const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?vv.height:innerHeight);
@@ -109,7 +108,7 @@ try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem
 const maxHp=()=>100+S.lv*12,maxMp=()=>50+S.lv*5,xpNeed=()=>S.lv*100;
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}},400)}
 addEventListener('pagehide',()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}});
-const hero={x:881,y:1330,dir:1,face:'s',phase:0,moving:false,speed:265};
+const hero={x:881,y:1420,dir:1,face:'s',phase:0,moving:false,speed:340}; /* early method spawn south of fountain */
 let scene='city',curB=null,near=null,panelOpen=false,battle=null,doorAnim=null,heroAlpha=1;
 for(const b of B)b.door=0; /* epic houses: every door opens/closes and is the real entrance */
 const npcs=B.map((b,i)=>{const sd=b.x<881?1:-1;return{b,x:b.x+sd*165,y:b.y+28,home:b.x+sd*165,t:i*1.7,dir:sd}}); /* band12 keeper beside own photo door, never on door step */
@@ -185,6 +184,11 @@ function battleAct(a){if(!battle)return;
  const ed=Math.max(1,Math.round(6+S.lv*1.6+Math.random()*6-S.def*.6));S.hp-=ed;battle.log.push('🩸 حریف '+fa(ed)+' آسیب زد.');
  if(S.hp<=0){S.hp=Math.round(maxHp()*.4);battle=null;closePanel();toast('💀 شکست خوردی؛ در درمانگاه به هوش آمدی.');hero.x=1450;hero.y=1280;scene='city';curB=null}
  hud();save();battlePanel()}
+function showQuests(){let h='<h2>📜 مأموریت‌ها</h2>';let any=false;
+  for(const b of B){const q=S.quests[b.id];if(q&&q.state!=='done'){any=true;h+='<div class="item">'+b.icon+' <b>'+q.title+'</b> — '+q.text+(q.state==='ready'?' ✅ آماده تحویل':'')+'</div>'}}
+  if(!any)h+='<div class="sub">مأموریت فعالی نداری؛ کنار هر NPC برو و تعامل بزن.</div>';openPanel(h+closeBtn)}
+function showMap(){openPanel('<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر از صفر بازسازی شده و کامل است. آبادی‌ها و ۱۰ منطقه در مرحله‌های بعدی، یکی‌یکی و کامل ساخته می‌شوند.</div>'+
+  B.map(b=>'<div class="item">'+b.icon+' '+b.name+' — '+b.npc+'</div>').join('')+closeBtn)}
 document.querySelectorAll('.qb').forEach(btn=>btn.addEventListener('click',()=>{beep(620);const p=btn.dataset.p;
  if(p==='bag')openPanel('<h2>🎒 کیف</h2><div class="item">🧪 معجون جان: '+fa(S.pot)+'<br>🦴 پوست خاکستر: '+fa(S.skin)+'<br>🪙 سکه: '+fa(S.coins)+'</div><div class="row"><button class="btn gold" onclick="drink()">🧪 خوردن معجون</button></div>'+closeBtn);
  if(p==='quests'){let h='<h2>📜 مأموریت‌ها</h2>';let any=false;
@@ -193,13 +197,14 @@ document.querySelectorAll('.qb').forEach(btn=>btn.addEventListener('click',()=>{
  if(p==='map')openPanel('<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر از صفر بازسازی شده و کامل است. آبادی‌ها و ۱۰ منطقه در مرحله‌های بعدی، یکی‌یکی و کامل ساخته می‌شوند.</div>'+
   B.map(b=>'<div class="item">'+b.icon+' '+b.name+' — '+b.npc+'</div>').join('')+closeBtn);
  if(p==='menu')openPanel('<h2>☰ منو</h2><div class="item">🧙 Eron — سطح '+fa(S.lv)+' از ۱۰۰<br>⚔️ حمله '+fa(S.atk)+' &nbsp; 🛡️ دفاع '+fa(S.def)+'<br>❤️ '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp; 🔷 '+fa(Math.round(S.mp))+'/'+fa(maxMp())+'</div>'+
+  '<div class="row"><button class="btn" onclick="showQuests()">📜 مأموریت‌ها</button><button class="btn" onclick="showMap()">🌍 نقشه</button></div>'+
   '<div class="row"><button class="btn" onclick="cycleZoom()">🔍 زوم: '+fa(S.zoom*100)+'٪</button><button class="btn" onclick="toggleSound()">🔊 صدا: '+(S.sound?'روشن':'خاموش')+'</button></div>'+
   '<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button><button class="btn" onclick="resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}));
 function drink(){if(S.pot<1)return toast('معجون نداری!');S.pot--;S.hp=clamp(S.hp+60,0,maxHp());hud();save();toast('🧪 +۶۰ جان');closePanel()}
 $('pot').addEventListener('click',drink);
 function cycleZoom(){S.zoom=S.zoom===1?1.25:S.zoom===1.25?.8:1;save();closePanel();toast('🔍 زوم '+fa(S.zoom*100)+'٪')}
 function toggleSound(){S.sound=!S.sound;save();closePanel();toast(S.sound?'🔊 صدا روشن شد':'🔇 صدا خاموش شد')}
-function goFountain(){scene='city';curB=null;hero.x=881;hero.y=1330;closePanel();hud()}
+function goFountain(){scene='city';curB=null;hero.x=881;hero.y=1420;closePanel();hud()}
 function resetSave(){if(confirm('همه پیشرفت پاک شود و از اول شروع کنی؟')){localStorage.removeItem('etranom-ashcity-v118');location.reload()}}
 const keys={};let joyVec={x:0,y:0},holdTarget=null;
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Enter')interact();if(e.code==='Escape')closePanel()});
@@ -272,7 +277,7 @@ function updateDoor(dt){ /* doors open as hero approaches, close when he leaves;
  else if(a.mode==='close'){const q=ease(a.t/.55);hero.y=a.fromY+(b.y+66-a.fromY)*q;
   hero.face='s';hero.moving=q<1;hero.phase+=dt*11;
   if(a.t>=.55){b.door=0;b.doorHold=true;doorAnim=null}}}
-function camera(){const base=scene==='in'?(W<H?1020:1280):(W<H?1240:1580);const viewW=base/S.zoom /* v130 photo pieces: house ~330/1080=31% portrait width, streets+fountain+wall visible, single zoom both axes, hero full body */;const z=W/viewW;const viewH=H/z;
+function camera(){const base=scene==='in'?(W<H?1020:1280):(W<H?1240:1760);const viewW=base/S.zoom /* early method: house ~330/1240=27% portrait width, exact plate fills screen, single zoom both axes */;const z=W/viewW;const viewH=H/z;
  const mw=scene==='in'?1200:WORLD.w,mh=scene==='in'?820:WORLD.h;
  let cx=hero.x,cy=hero.y-30;
  cx=viewW>=mw?mw/2:clamp(cx,viewW/2,mw-viewW/2);
@@ -638,17 +643,18 @@ function buildingSprite(b){if(b._sprite)return b._sprite;
  const c=document.createElement('canvas');c.width=775;c.height=675;
  const g=c.getContext('2d');g.scale(1.25,1.25);g.translate(310,450);
  const old=x;x=g;drawBuildingStatic(b);x=old;b._sprite=c;return c}
-function drawBuilding(b,nearest){ /* photo house piece is already combined in city tiles; only live door/label overlay, old code house replaced */
- if(b.door>.02)drawDoorLeaves(b.x,b.y+2,58,84,b.door,b.acc);
- if(nearest)label(b.x,b.y-238,b.icon+' '+b.name,b.acc);
- else if(dist(hero.x,hero.y,b.x,b.y)<520){x.font='30px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(b.icon,b.x,b.y-224)}}
+function drawBuilding(b,nearest){ /* early method: exact photo house, no code house/label over it; door opens with warm light from the real photo door */
+ if(b.door>.02){const g=x.createRadialGradient(b.x,b.y-34,4,b.x,b.y-34,86);
+  g.addColorStop(0,'rgba(255,214,120,'+(.75*b.door)+')');g.addColorStop(1,'rgba(255,170,60,0)');
+  x.fillStyle=g;x.beginPath();x.ellipse(b.x,b.y-30,62,88,0,0,7);x.fill();
+  x.fillStyle='rgba(255,190,90,'+(.28*b.door)+')';x.beginPath();x.ellipse(b.x,b.y+16,58,18,0,0,7);x.fill()}}
 function drawFountain(){const f=FOUNTAIN; /* photo fountain piece + living water sparkle only */
  x.strokeStyle='rgba(190,235,255,.75)';x.lineWidth=3;
  for(let i=0;i<3;i++){const q=((T*.55+i/3)%1);x.globalAlpha=1-q;
   x.beginPath();x.ellipse(f.x,f.y+18,34+q*92,14+q*38,0,0,7);x.stroke()}x.globalAlpha=1;
  x.fillStyle='rgba(200,150,255,'+(.16+Math.sin(T*2.4)*.05)+')';
  x.beginPath();x.arc(f.x,f.y-92,72+Math.sin(T*2.4)*7,0,7);x.fill();
- if(dist(hero.x,hero.y,f.x,f.y)<560)label(f.x,f.y-218,'⛲ فواره کریستال')}
+}
 const TREE_KINDS=['oak','sakura','pine','willow','fruit','burnt','dead'];
 function drawTreeShape(kind){ /* exact exterior: each tree designed separately */
  shadow(0,6,46);
@@ -761,7 +767,7 @@ function drawLantern(px,py){shadow(px,py+3,16);x.fillStyle='#33291c';x.fillRect(
 function drawBody(px,py,dir,phase,moving,coat,hair,skin,face,alpha){ /* band8 8-dir body one piece, back hair north */
  x.globalAlpha=alpha===undefined?1:alpha;shadow(px,py+4,30);const bob=moving?Math.abs(Math.sin(phase))*5:Math.sin(T*2+px)*1.6;
  const leg=moving?Math.sin(phase)*15:0,arm=moving?Math.sin(phase)*13:Math.sin(T*2+px)*3;
- x.save();x.translate(px,py-bob);x.scale(dir*.66,.66) /* v131 hero/NPC scale matches photo doors, not giant */;
+ x.save();x.translate(px,py-bob);x.scale(dir*.78,.78) /* hero/NPC readable, matches photo doors, not giant */;
  x.fillStyle='#2c2440';rr(-17+leg*.55,-40,14,40,6);x.fill();rr(3-leg*.55,-40,14,40,6);x.fill();
  x.fillStyle='#1c1628';rr(-19+leg*.55,-8,18,9,4);x.fill();rr(1-leg*.55,-8,18,9,4);x.fill();
  x.fillStyle=coat;rr(-24,-92,48,58,14);x.fill();
@@ -783,22 +789,29 @@ function drawCat(c){shadow(c.x,c.y+3,20);x.fillStyle=c.c;
  x.strokeStyle=c.c;x.lineWidth=6;x.beginPath();x.moveTo(c.x-22,c.y-16);
  x.quadraticCurveTo(c.x-42,c.y-30+Math.sin(T*3+c.a)*6,c.x-38,c.y-48);x.stroke();
  x.fillStyle='#241a30';x.beginPath();x.arc(c.x+27,c.y-25,2.6,0,7);x.fill()}
-function drawCity(cam){ /* v130 code combines exact photo pieces: 8x10 tiles, visible only, FPS60 */
- if(cityPhoto.complete&&cityPhoto.naturalWidth){
-  const tw=WORLD.w/8,th=WORLD.h/10,sw=cityPhoto.naturalWidth/8,sh=cityPhoto.naturalHeight/10;
-  const x0=Math.max(0,Math.floor((cam.x-cam.viewW/2)/tw)),x1=Math.min(7,Math.floor((cam.x+cam.viewW/2)/tw));
-  const y0=Math.max(0,Math.floor((cam.y-cam.viewH/2)/th)),y1=Math.min(9,Math.floor((cam.y+cam.viewH/2)/th));
+let plateExt=null;
+function cityPlate(){ /* early method: ONE exact city plate, mirror-extended forest top/bottom once, then one drawImage per frame, FPS60 */
+ if(plateExt||!cityPhoto.complete||!cityPhoto.naturalWidth)return plateExt;
+ const c=document.createElement('canvas');c.width=cityPhoto.naturalWidth;c.height=cityPhoto.naturalHeight+1000;
+ const g=c.getContext('2d');
+ g.save();g.translate(0,500);g.scale(1,-1);g.drawImage(cityPhoto,0,0);g.restore();
+ g.drawImage(cityPhoto,0,500);
+ g.save();g.translate(0,500+cityPhoto.naturalHeight*2);g.scale(1,-1);g.drawImage(cityPhoto,0,0);g.restore();
+ plateExt=c;return c}
+function drawCity(cam){ /* early good method: one exact plate, hero/NPC on top, nothing else over the photo */
+ const plate=cityPlate();
+ if(plate){const k=cityPhoto.naturalWidth/WORLD.w; /* world->plate scale, no stretch */
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)
-   x.drawImage(cityPhoto,tx*sw,ty*sh,sw,sh,tx*tw,ty*th,tw+.6,th+.6);
- }else{x.fillStyle='#1d2a22';x.fillRect(0,0,WORLD.w,WORLD.h);
+  x.drawImage(plate,(cam.x-cam.viewW/2)*k,(cam.y-cam.viewH/2+625)*k,cam.viewW*k,cam.viewH*k,
+   cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
+ }else{x.fillStyle='#1d2a22';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';
   x.fillText('🏰 شهر خاکستر در حال بارگذاری…',881,1100)}
  const ents=[];
  for(const b of B)ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.b===b)});
  ents.push({y:FOUNTAIN.y+60,x:FOUNTAIN.x,f:drawFountain});
  for(const n of npcs)ents.push({y:n.y,x:n.x,f:()=>{drawBody(n.x,n.y,n.dir,n.t*7,true,n.b.roof,'#3a2a1c','#f2c9a0');
-   if(dist(hero.x,hero.y,n.x,n.y)<330)label(n.x,n.y-122,n.b.icon+' '+n.b.npc,n.b.acc);
+   if(near&&near.type==='npc'&&near.b===n.b)label(n.x,n.y-138,n.b.icon+' '+n.b.npc,n.b.acc);
    const q=S.quests[n.b.id];x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
    x.fillStyle=q&&q.state==='ready'?'#7affa8':'#ffd75e';
    x.fillText(q?(q.state==='ready'?'?':''):'!',n.x+22,n.y-102+Math.sin(T*4+n.t)*4)}});
@@ -808,11 +821,6 @@ function drawCity(cam){ /* v130 code combines exact photo pieces: 8x10 tiles, vi
  const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220;
  const vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
  for(const e of ents)if(e.y>vy0&&e.y<vy1&&(e.x===undefined||(e.x>vx0&&e.x<vx1)))e.f();
- /* living environment: falling sakura petals + drifting ash */
- for(let i=0;i<22;i++){const px=cam.x-cam.viewW/2+((hash(i,31)*cam.viewW+T*(14+i*2))%(cam.viewW+60))-30;
-  const py=cam.y-cam.viewH/2+((hash(31,i)*cam.viewH+T*(22+i*3))%(cam.viewH+60))-30;
-  x.fillStyle=i%3?'rgba(242,168,196,.7)':'rgba(230,225,240,.5)';
-  x.save();x.translate(px,py);x.rotate(T*1.6+i);x.beginPath();x.ellipse(0,0,6,3.4,0,0,7);x.fill();x.restore()}
  if(near&&near.type!=='gate'){let p=[hero.x,hero.y];
   if(near.type==='door')p=[near.b.x,near.b.y+40];
   else if(near.type==='fountain')p=[FOUNTAIN.x,FOUNTAIN.y+178];
@@ -882,17 +890,7 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
  x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);
  if(scene==='city')drawCity(cam);else drawInterior();
  x.setTransform(DPR,0,0,DPR,0,0);
- const dayP=(T%240)/240,night=dayP>.62?Math.min(1,(dayP-.62)/.12):dayP<.08?1-dayP/.08:0; /* band10 day/night cycle, lanterns glow at night */
- if(night>0){x.fillStyle='rgba(18,22,64,'+(night*.26)+')';x.fillRect(0,0,W,H)}
- else if(dayP>.5){x.fillStyle='rgba(255,140,60,.07)';x.fillRect(0,0,W,H)}
- if(!frame._vc||frame._vw!==W||frame._vh!==H){frame._vw=W;frame._vh=H;
-  frame._vc=document.createElement('canvas');frame._vc.width=Math.max(2,W>>1);frame._vc.height=Math.max(2,H>>1);
-  const vg=frame._vc.getContext('2d');
-  const gr=vg.createRadialGradient(W/4,H/4,Math.min(W,H)*.21,W/4,H/4,Math.max(W,H)*.39);
-  gr.addColorStop(0,'rgba(10,6,24,0)');gr.addColorStop(1,'rgba(10,6,24,.42)');
-  vg.fillStyle=gr;vg.fillRect(0,0,W>>1,H>>1)}
- x.drawImage(frame._vc,0,0,W,H);
- if(now-miniT>500){miniT=now;drawMini()}}
-hud();drawMini();requestAnimationFrame(frame);
+}
+hud();requestAnimationFrame(frame); /* early method: no minimap, no tint over plate */
 setTimeout(()=>toast('🏰 به شهر خاکستر خوش آمدی؛ کنار هر ساختمان برو و تعامل بزن.'),600);
 </script></body></html>
