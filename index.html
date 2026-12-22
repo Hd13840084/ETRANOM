@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-outside-city-small-tidy-v89"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-outside-city-small-tidy-v89"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-interior-counter-keeper-v90"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-interior-counter-keeper-v90"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -145,7 +145,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-outside-city-small-tidy-v89'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-interior-counter-keeper-v90'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
 const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?420000:850000; // fps-cellfix lighter render budget, pixelated upscale sharp // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.05:.12; // phone entry: first frame light, DPR rises only when FPS proves it // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -2856,11 +2856,13 @@ function drawCounter(w){
  x.strokeStyle='#1c1008';x.lineWidth=3;x.strokeRect(cx-cw/2-16,cy-14,cw+32,34);
  x.strokeStyle='rgba(255,215,106,.45)';x.lineWidth=2;x.beginPath();x.moveTo(cx-cw/2-8,cy+2);x.lineTo(cx+cw/2+8,cy+2);x.stroke();
  const wares=((room&&room[8])||'✦ ✦ ✦').split(' ');
- wares.forEach((it,i)=>{const wx=cx+(i-(wares.length-1)/2)*118;
-  x.fillStyle='#241638';x.beginPath();x.roundRect(wx-42,cy-78,84,58,9);x.fill();
+ // live-fault counter wares off keeper: small goods sit on slab ends, centre stays clear so keeper behind counter is fully visible, third ware is a front medallion
+ wares.forEach((it,i)=>{const slot=[[-215,-14],[215,-14],[0,58]][i]||[0,58],wx=cx+slot[0],wy=cy+slot[1];
+  x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(wx,wy+3,30,7,0,0,7);x.fill();
+  x.fillStyle='#241638';x.beginPath();x.roundRect(wx-26,wy-40,52,40,8);x.fill();
   x.strokeStyle=(room&&room[6])||'#ffd76a';x.lineWidth=3;x.stroke();
-  x.font='38px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(it,wx,cy-36)});
- sign('پیشخوان '+insideWho,cx,cy+126,.88);
+  x.font='28px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(it,wx,wy-10)});
+ sign('پیشخوان '+insideWho,cx,cy+118,.88);
 }
 let last=0,acc=0,frameNo=0,fpsEma=60,fpsTick=0,actText='';
 const STEP=1/30; // 30 fixed sim steps/sec (FPS17-21: halves sim cost at low FPS; gait/damping are dt-based so motion stays smooth)
@@ -3165,8 +3167,9 @@ function draw(){
  depthPass=1;for(const e of ents)dispatch(e);depthPass=2;for(const e of ents)dispatch(e);depthPass=0; // shadow pass then body pass
  if(scene!=='inside'&&heroOccluded(hero.x,hero.y,scene==='city'?BUILDING_SOLIDS:(SETTLE[scene]?SETTLE[scene].solids:[]))){const bob2=Math.sin(tNow*5)*5; // Band18 hero beacon: never lost behind a building
   ring(hero.x,hero.y+6,30+Math.sin(tNow*5)*4,'rgba(255,215,106,.95)');
-  x.font='900 30px Vazirmatn,Tahoma';x.textAlign='center';x.strokeStyle='rgba(40,20,0,.95)';x.lineWidth=6;
-  x.strokeText('▼',hero.x,hero.y-hero.h-34+bob2);x.fillStyle='#ffd76a';x.fillText('▼',hero.x,hero.y-hero.h-34+bob2)}
+  // live-fault drawn marker no tofu glyph: beacon triangle is a path, never a font glyph that renders as gold square
+  const by2=hero.y-hero.h-34+bob2;x.beginPath();x.moveTo(hero.x-13,by2-16);x.lineTo(hero.x+13,by2-16);x.lineTo(hero.x,by2+6);x.closePath();
+  x.fillStyle='#ffd76a';x.fill();x.strokeStyle='rgba(40,20,0,.95)';x.lineWidth=3;x.stroke()}
  // quest markers float above the exact NPC who owns the quest (! new, ؟ active, ? ready)
  const marker=(e,n)=>{const m=qMarker(n),bob=Math.sin(tNow*3.2+e.x)*4;
   x.font='900 32px Vazirmatn,Tahoma';x.textAlign='center';
@@ -3179,9 +3182,11 @@ function draw(){
  if(scene==='inside'){const keeper=band14Keeper();
   if(keeper)marker(insideKeeper,keeper)}
  if(near&&detail>.1){const bob=Math.sin(tNow*4.5)*5; // Hybrid 13: floating interaction marker above nearest target
-  x.font='900 30px Vazirmatn,Tahoma';x.textAlign='center';
-  x.strokeStyle='rgba(40,20,0,.9)';x.lineWidth=6;
-  const mx=near.x??hero.x,my=(near.y??hero.y)-((near.n||near.sn)?96:78);x.strokeText('✦',mx,my+bob);x.fillStyle='#ffd76a';x.fillText('✦',mx,my+bob);ring(mx,(near.y??hero.y)+6,46+Math.sin(tNow*4.5)*6,'rgba(255,215,106,.55)')} // Band13 marker above exact target
+  // live-fault drawn marker no tofu glyph + live-fault target ring near hero only: diamond path, ring never detached far from hero
+  const mx=near.x??hero.x,my=(near.y??hero.y)-((near.n||near.sn)?96:78);
+  x.beginPath();x.moveTo(mx,my+bob-15);x.lineTo(mx+11,my+bob);x.lineTo(mx,my+bob+15);x.lineTo(mx-11,my+bob);x.closePath();
+  x.fillStyle='#ffd76a';x.fill();x.strokeStyle='rgba(40,20,0,.9)';x.lineWidth=3;x.stroke();
+  if(Math.hypot(mx-hero.x,(near.y??hero.y)-hero.y)<300)ring(mx,(near.y??hero.y)+6,46+Math.sin(tNow*4.5)*6,'rgba(255,215,106,.55)')} // Band13 marker above exact target
  x.restore();
  // Band10 unified day/night cycle grade: morning soft -> noon bright -> evening warm ->
  // sunset orange -> night cold -> midnight darkest; ambient keyframes lerped, dawn/dusk warm grade, no jump
