@@ -237,7 +237,7 @@ function loadSave(){const parse=k=>{try{const v=JSON.parse(localStorage.getItem(
  if(main&&bak&&rich(bak)>rich(main)&&main.lv<=1&&!(main.coin>0))return bak; // empty/reset main, richer backup wins
  return main||bak||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}}}
 let S=loadSave();
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;S.story??=0;S.bosses??={};S.lore??={};S.day??=null;S.audit??=[];S.admin??=0;S.mkt??={sold:0,bought:0};S.sakura??='';S.cards??={}; // region postcards collectedIMG.hero.src='assets/redesign/anime/hero-'+S.cls+'.webp?v='+BUILD;if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;S.story??=0;S.bosses??={};S.lore??={};S.day??=null;S.audit??=[];S.admin??=0;S.mkt??={sold:0,bought:0};S.sakura??='';S.cards??={};S.fish??={}; // region postcards collectedIMG.hero.src='assets/redesign/anime/hero-'+S.cls+'.webp?v='+BUILD;if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
 // save integrity (security): clamp tampered/corrupt values, checksum on every save
 function clampSave(){if(!S.mat||typeof S.mat!=='object')S.mat={};if(!S.set||typeof S.set!=='object')S.set={zoom:1,labels:1,vibe:1};S.set.zoom=Math.min(1.25,Math.max(.85,+S.set.zoom||1));if(!['warrior','wizard','ranger','priest','assassin','paladin','shaman','summoner','monk','gunner'].includes(S.cls))S.cls='warrior';S.lv=Math.min(100,Math.max(1,S.lv|0||1));S.coin=Math.min(9999999,Math.max(0,S.coin|0));S.pot=Math.min(999,Math.max(0,S.pot|0));S.atk=Math.min(9999,Math.max(0,S.atk|0));S.def=Math.min(9999,Math.max(0,S.def|0));S.hp=Math.max(1,Math.min(100+(S.lv-1)*24,S.hp|0||100));S.mp=Math.max(0,Math.min(50+(S.lv-1)*10,S.mp|0));for(const k in S.mat)S.mat[k]=Math.min(9999,Math.max(0,S.mat[k]|0))}
 function saveSig(){let h=5381;const t=[S.lv,S.coin,S.pot,S.atk,S.def,S.kills,S.qdone].join(':');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h}
@@ -985,6 +985,16 @@ const propGrid={};for(const scn in PROPS){const g=new Map();for(const q of PROPS
 function propsInView(b){const g=propGrid[scene],out=[];if(!g)return out;
  for(let cx=Math.floor(b.x0/320);cx<=Math.floor(b.x1/320);cx++)for(let cy=Math.floor(b.y0/320);cy<=Math.floor(b.y1/320);cy++){
   const cell=g.get(cx+','+cy);if(cell)for(const q of cell)if(inView(q,b))out.push(q)}return out} // spatial grid: never scan thousands of props per frame
+const WEATHERS=[['☀️','آفتابی',0],['🌸','بارش ساکورا',1],['🌧','باران انیمه‌ای',2],['❄️','برف ملایم',2],['✨','مه جادویی',1]];
+function weather(){if(scene==='inside')return WEATHERS[0];const d=new Date(),seed=d.getFullYear()*372+d.getMonth()*31+d.getDate()+(scene==='region'?curRegion*7:scene.length*13);return WEATHERS[seed%WEATHERS.length]} // anime weather per place/day
+function drawWeather(){const wt=weather();if(scene==='inside'||wt[2]===0)return;const n=detail>.5?34:detail>.25?20:10; // FPS-capped weather particles
+ x.save();x.lineCap='round';
+ for(let i=0;i<n;i++){const px=((i*173+tNow*(wt[1].includes('باران')?260:44))%(W+80))-40,py=((i*211+tNow*(wt[1].includes('باران')?520:74))%(H+80))-40;
+  if(wt[1].includes('باران')){x.strokeStyle='rgba(165,205,255,.55)';x.lineWidth=2;x.beginPath();x.moveTo(px,py);x.lineTo(px-7,py+22);x.stroke()}
+  else if(wt[1].includes('برف')){x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(px,py,2.6+(i%3),0,7);x.fill()}
+  else if(wt[1].includes('ساکورا')){x.fillStyle='rgba(255,183,213,.8)';x.beginPath();x.ellipse(px,py,6,3.4,i+tNow,0,7);x.fill()}
+  else{x.fillStyle='rgba(210,190,255,.35)';x.beginPath();x.arc(px,py,9+(i%4)*4,0,7);x.fill()}}
+ x.restore()}
 const PETAL=Array.from({length:18},(_,i)=>[((i*613)%1600),((i*389)%1100)]); // precomputed petal seeds (FPS)
 function drawRoadLife(w){ // anime road life: lamps, signposts, sakura petals — all viewport-culled (FPS)
  if(scene==='inside')return;const b=frameBounds||viewBounds(),cx=w.pw/2,cy=w.ph/2;
@@ -1448,6 +1458,7 @@ function draw(){
   if(night>.02){x.fillStyle='rgba(38,28,92,'+night.toFixed(3)+')';x.fillRect(0,0,W,H);
    x.fillStyle='rgba(255,240,200,'+(night*1.6).toFixed(3)+')';
    for(let i=0;i<26;i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55);x.fillRect(sx,sy,2.4,2.4)}}} // stars at night
+ drawWeather(); // anime weather overlay (screen-space, capped)
  // soft vignette
  if(detail>.6){const vg=x.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.88);
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,4,24,.42)');
@@ -1580,9 +1591,9 @@ function action(){ambience();if(!near||transLock)return;
  else if(near.prevRegion){if(curRegion<=2)throughDoor('جنگل سوخته','منطقه ۱',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',704,300)});else throughDoor('منطقه '+(curRegion-1),'برگشت',()=>{curRegion--;wolf.n=REGIONS[curRegion].foe;go('region',704,300)})}
  else if(near.gather){const rg=scene==='region'?curRegion:1,gk='g'+rg+'-a'+curArea()+'-'+new Date().toDateString();
   if(S.chests[gk])toast('این گره امروز جمع شده؛ فردا دوباره پر می‌شود 🌱');
-  else{S.chests[gk]=1;const loot=zoneLoot(),n=1+curArea()+(curArea()===5?2:0);S.mat[loot]=(S.mat[loot]||0)+n;
+  else{S.chests[gk]=1;const loot=zoneLoot(),wb=weather()[2],n=1+curArea()+(curArea()===5?2:0)+wb; // weather gather bonusS.mat[loot]=(S.mat[loot]||0)+n;
    S.prof.herb=(S.prof.herb||0)+5+curArea()*2;sfx('quest');save();
-   toast(ZONE_NODE[curArea()][0]+' از '+areaName()+' جمع کردی: +'+n+' '+loot+' · گیاه‌شناسی +'+(5+curArea()*2))}}
+   toast(ZONE_NODE[curArea()][0]+' از '+areaName()+' جمع کردی: +'+n+' '+loot+(wb?' · '+weather()[0]+' هوای '+weather()[1]+' +'+wb:'')+' · گیاه‌شناسی +'+(5+curArea()*2))}}
  else if(near.battle)battle();
  else if(scene==='region'||scene==='forest'){const rg=scene==='region'?curRegion:1,shKey=rg+'-a'+curArea(),shX=320+curArea()*190,shY=1760-(curArea()+.5)*(1760/6);
   if(!S.shrines[shKey]&&Math.hypot(hero.x-shX,hero.y-shY)<190){S.shrines[shKey]=1;S.relics++;const up=curArea()===5?'def':'atk';S[up]+=2+rg;sfx('quest');save();toast('🗿 زیارتگاه پنهان '+areaName()+' را یافتی! یادگار کهن +'+(2+rg)+' '+(up==='atk'?'حمله':'دفاع')+' (یادگارها: '+S.relics+'/۶۰)')}
@@ -1721,7 +1732,7 @@ function stopAmb(){if(ambNodes){ambNodes.os.forEach(o=>{try{o.stop()}catch(e){}}
 function eventPanel(){const e=todayEvent(),key=new Date().toDateString(),w=weekState(),we=weekEvent(),wp=Math.min(we[4],w[we[3]]||0);
  show('<div class="card"><b>'+we[0]+' رویداد هفتگی: '+we[1]+'</b><br>'+we[2]+'<div class="mbar mxp" style="width:100%"><i style="width:'+(wp/we[4]*100)+'%"></i></div>پیشرفت: <b>'+fa(wp)+' از '+fa(we[4])+'</b> · جایزه: آیتم نادر + سکه</div>'+
  (w.claimed?'<div class="row"><span>✅ جایزه رویداد هفتگی گرفته شد</span></div>':wp>=we[4]?'<button class="pill widebtn" onclick="claimWeek()">🏆 گرفتن جایزه هفتگی و آیتم نادر</button>':'')+
- '<div class="card"><b>'+e[0]+' رویداد امروز: '+e[1]+'</b><br>'+e[2]+'</div>'+
+ '<div class="card"><b>'+weather()[0]+' هوای اینجا: '+weather()[1]+'</b><br>جمع‌آوری در این هوا +'+fa(weather()[2])+' ماده اضافه می‌دهد.</div>'+'<div class="card"><b>'+e[0]+' رویداد امروز: '+e[1]+'</b><br>'+e[2]+'</div>'+
  EVENTS.map((v,i)=>'<div class="card'+(v===e?'':' lock')+'"><b>'+v[0]+' '+v[1]+'</b><br><small>'+v[2]+'</small></div>').join('')+
  (S.evDone[key]?'<div class="row"><span>✅ جایزه رویداد امروز گرفته شد</span></div>':'<button class="pill widebtn" onclick="claimEvent()">🎁 گرفتن جایزه رویداد امروز</button>')+closeBtn(),'رویدادهای ETRANOM','🎪','رویداد روزانه و هفتگی')}
 function claimEvent(){const key=new Date().toDateString();if(S.evDone[key])return;S.evDone[key]=1;const c=60+S.lv*10;S.coin+=c;S.pot++;save();sfx('coin');toast('🎁 جایزه رویداد: +'+c+' سکه و معجون');eventPanel()}
@@ -1735,7 +1746,7 @@ function cardPanel(){let body='<div class="card">با ورود به هر منط�
 function claimCard(r){if(S.cards[r]!==1)return;S.cards[r]=2;const coin=40+r*30;S.coin+=coin;save();sfx('coin');hudKey='';renderHud();toast('💌 جایزه کارت‌پستال منطقه '+r+': +'+coin+' سکه');cardPanel()}
 function menu(){
  const t=[['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],
- ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات انیمه‌ای','emotePanel()'],['⚙','تنظیمات','setPanel()'],['🛡','مدیریت','adminPanel()']];
+ ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات انیمه‌ای','emotePanel()'],['🎣','ماهیگیری انیمه‌ای','fishPanel()'],['⚙','تنظیمات','setPanel()'],['🛡','مدیریت','adminPanel()']];
  show('<div class="tiles">'+t.map(m=>'<button class="tile" onclick="'+m[2]+'"><span>'+m[0]+'</span>'+m[1]+'</button>').join('')+'</div>'+
  '<div class="row" style="margin-top:13px"><span>🌐 نسخه کامل آنلاین</span><button onclick="location.href=\'classic.html\'">ورود</button></div>'+closeBtn(),
  'منوی ETRANOM','☰','سرزمین‌های بی‌کران')}
@@ -1791,6 +1802,9 @@ function adminPanel(){if(!S.admin){show('<div class="card"><b>🛡 پنل مدی
  [['💚 درمان کامل','heal'],['🪙 +۵۰۰ سکه','coin'],['🧪 +۵ معجون','pot'],['🏙 برگشت به فواره','home']].map(v=>'<div class="row"><span>'+v[0]+'</span><button onclick="adminAct(\''+v[1]+'\')">اجرا</button></div>').join('')+
  '<div class="card"><b>📜 لاگ حسابرسی</b><br><small>'+(S.audit.length?S.audit.map(a=>a.t.slice(0,16).replace('T',' ')+' · '+a.act).join('<br>'):'خالی')+'</small></div>'+closeBtn(),'مدیریت','🛡','لاگ حسابرسی فعال')}
 function adminAct(k){if(k==='heal'){S.hp=maxHp();S.mp=maxMp()}if(k==='coin')S.coin+=500;if(k==='pot')S.pot+=5;if(k==='home'){hide();go('city',WORLD.city.ox+1024,WORLD.city.oy+960)}audit('اقدام مدیریت: '+k);save();toast('🛡 انجام و در لاگ ثبت شد');if(k!=='home')adminPanel()}
+const FISH=[['🐟','ماهی خاکستر',18],['🐠','ماهی ساکورا',42],['🦐','میگوی کریستال',75],['🐙','اختاپوس بنفش',130],['✨','ماهی ستاره‌ای افسانه‌ای',320]];
+function fishPanel(){const key=new Date().toDateString(),used=S.fish[key]||0;show('<div class="card"><b>🎣 ماهیگیری کنار فواره و رود وارداش</b><br>امروز '+fa(used)+' از ۳ پرتاب انجام شده. هوای '+weather()[1]+' شانس ماهی نادر را بیشتر می‌کند.</div>'+FISH.map(f=>'<div class="row"><span>'+f[0]+' '+f[1]+'</span><b>'+fa(f[2])+' سکه</b></div>').join('')+(used<3?'<button class="pill widebtn" onclick="castFish()">🎣 پرتاب قلاب</button>':'<div class="row"><span>✅ پرتاب‌های امروز تمام شد؛ فردا برگرد</span></div>')+closeBtn(),'ماهیگیری انیمه‌ای','🎣','سه پرتاب روزانه، ماهی نادر با هوای خاص')}
+function castFish(){const key=new Date().toDateString();if((S.fish[key]||0)>=3)return toast('پرتاب امروز تمام شد');S.fish[key]=(S.fish[key]||0)+1;const luck=Math.random()+(weather()[2]*.06),f=luck>.97?FISH[4]:luck>.88?FISH[3]:luck>.72?FISH[2]:luck>.45?FISH[1]:FISH[0];S.coin+=f[2];S.prof.hunt=(S.prof.hunt||0)+3;save();sfx('coin');toast(f[0]+' '+f[1]+' گرفتی! +'+f[2]+' سکه');fishPanel()}
 function emotePanel(){const em=['💖','😊','😢','😲','💢','✨','🌸','👋','🙏','🔥'];
  show('<div class="card">احساس انیمه‌ای بالای سر قهرمان در جهان دیده می‌شود و به تب‌های باز دیگر هم می‌رسد.</div><div class="tiles">'+em.map(e=>'<button class="tile" style="font-size:30px" onclick="doEmote(\''+e+'\')">'+e+'</button>').join('')+'</div>'+closeBtn(),'احساسات انیمه‌ای','💖','حباب احساس بالای سر قهرمان')}
 function doEmote(e){emoteTxt=e;emoteUntil=tNow+3.2;hide();sfx('quest');try{window._bc&&window._bc.postMessage({id:TAB_ID,type:'emote',txt:e})}catch(_){}toast('💖 '+e)}

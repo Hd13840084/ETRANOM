@@ -338,3 +338,11 @@ for(const k of ['emotePanel','doEmote','sendChat','chatLog','PETAL','احساس�
 console.log('simple-engine anime-emote-online-chat ok');
 if(!html.includes('day/night cycle'))throw new Error('day/night missing');
 console.log('simple-engine anime-day-night ok');
+// anime weather content + FPS cap
+for(const k of ['WEATHERS','function weather()','drawWeather','weather gather bonus','هوای اینجا','FPS-capped weather'])
+ if(!html.includes(k))throw new Error('weather missing '+k);
+console.log('simple-engine anime-weather ok');
+// anime fishing content
+for(const k of ['fishPanel','castFish','FISH','ماهیگیری انیمه‌ای','S.fish'])
+ if(!html.includes(k))throw new Error('fishing missing '+k);
+console.log('simple-engine anime-fishing ok');
