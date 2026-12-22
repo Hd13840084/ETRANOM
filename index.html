@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-purple-recovery-2"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-firstload-fps-content-v66"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-purple-recovery-2"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -123,7 +123,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 @media(max-width:480px){#top{display:grid;grid-template-columns:1fr 1fr;gap:5px}#top button{width:46px}#place{top:calc(242px + env(safe-area-inset-top));max-width:118px;font-size:11px}}
 @media(max-height:500px){#place{display:none}#tracker{top:calc(190px + env(safe-area-inset-top));font-size:11px;line-height:1.5}}
 </style></head><body>
-<canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div><script>const bootOff=()=>{const b=document.getElementById('boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),600)}};setTimeout(bootOff,2500);addEventListener('pointerdown',bootOff,{once:true});/* boot failsafe: veil never traps the player boot-failsafe-syntax-v22 clean entry tap or 2.5s */</script>
+<canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div><script>const bootOff=()=>{const b=document.getElementById('boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),600)}};setTimeout(bootOff,9000);addEventListener('pointerdown',bootOff,{once:true});/* boot failsafe: veil never traps the player boot-failsafe-syntax-v22 clean entry tap or 2.5s */</script>
 <div class="hud" id="stat"><img class="face" src="assets/redesign/anime/hero-warrior.webp" alt="Eron"><div>
 <div><b>Eron</b> <span id="lvb">سطح ۱</span> <span class="price">🪙 <span id="coinv">۰</span></span> <span id="clockv">🌅 صبح</span></div> <!-- Hybrid 16: UI game clock -->
 <div class="barwrap"><div class="mbar mhp" role="progressbar" aria-label="جان"><i id="hpb"></i></div><small id="hpv"></small></div><div class="barwrap"><div class="mbar mmp" role="progressbar" aria-label="مانا"><i id="mpb"></i></div><small id="mpv"></small></div><div class="barwrap"><div class="mbar mxp" role="progressbar" aria-label="تجربه"><i id="xpb"></i></div><small id="xpv"></small></div>
@@ -143,10 +143,10 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-online-current-loadfix-v65'; // cache-bust version: bump every recovery deploy
-let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
+const BUILD='2026-12-22-firstload-fps-content-v66'; // cache-bust version: bump every recovery deploy
+let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.16; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
-function rs(){W=innerWidth;H=innerHeight;const cap=Math.sqrt(800000/Math.max(1,W*H));DPR=Math.max(.6,Math.min(devicePixelRatio||1,qDpr,cap));cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering, FPS10-11 root: render-pixel budget, pixelated upscale stays sharp chunky, never blur
+function rs(){W=innerWidth;H=innerHeight;const cap=Math.sqrt(650000/Math.max(1,W*H));DPR=Math.max(.55,Math.min(devicePixelRatio||1,qDpr,cap));cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering, FPS10-11 root: render-pixel budget, pixelated upscale stays sharp chunky, never blur
 addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,80));rs();
 // Error overlay + recovery: a JS error must never leave a purple void.
 let errCount=0,errShown=false;
@@ -162,7 +162,7 @@ function recoverFromError(e){errCount++;try{x.setTransform(1,0,0,1,0,0)}catch(_)
 }
 addEventListener('error',e=>recoverFromError(e.error||e.message));
 addEventListener('unhandledrejection',e=>recoverFromError(e.reason));
-const IMG={},IMG_SRC={};function im(k,src,now){const i=new Image();i.decoding='async';IMG[k]=i;IMG_SRC[k]=src+(src.includes('?')?'&':'?')+'v='+BUILD;i.addEventListener('load',()=>{try{for(const key of[...plateCache.keys()])if(key.startsWith(i.src))plateCache.delete(key)}catch(_){}});if(now){i.fetchPriority='high';i.src=IMG_SRC[k]}return i} // Ash City first: only city plates load at boot, settlements/regions/interiors lazy (lag root: 25 plates decoded at once)
+const IMG={},IMG_SRC={};function im(k,src,now){const i=new Image();i.decoding='async';IMG[k]=i;IMG_SRC[k]=src+(src.includes('?')?'&':'?')+'v='+BUILD;i._ready=false;i.addEventListener('load',()=>{const done=()=>{i._ready=true;try{for(const key of[...plateCache.keys()])if(key.startsWith(i.src))plateCache.delete(key)}catch(_){}};if(i.decode)i.decode().then(done).catch(done);else done()});if(now){i.fetchPriority='high';i.src=IMG_SRC[k]}return i} // first-load: decode gate tracked once, blank raster never rebuilt per frame // Ash City first: only city plates load at boot, settlements/regions/interiors lazy (lag root: 25 plates decoded at once)
 function ensureImg(k){const i=IMG[k];if(i&&IMG_SRC[k]&&!i.src)i.src=IMG_SRC[k];return i} // lazy plate load on scene entry, cache-bust: new build never mixes old plates
 im('city','assets/redesign/designed/pixel-town.webp',1); // mature dark-fantasy Ash City complete map redesign, detailed pixel, not childish
 im('inside','assets/redesign/designed/pixel-interior.webp');
@@ -275,11 +275,11 @@ im('forest','assets/redesign/designed/pixel-forest.webp');
 im('settlement','assets/redesign/designed/pixel-settlement.webp');
 im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
 im('hero','assets/redesign/anime/hero-warrior.webp',1);
-im('env1','assets/redesign/designed/pixel-env1.webp',1);im('env2','assets/redesign/designed/pixel-env2.webp',1); // 48 individually designed pixel env entities
-im('houses','assets/redesign/designed/band2-city-buildings.webp',1);im('settleHouses','assets/redesign/designed/band2-settlement-buildings.webp'); // Band2 separate sprite buildings redesign each: city 11 + settlements 12, alpha sheet 4x3 cells 448IMG.houses.onload=()=>{for(const k in outerCache)delete outerCache[k]}; // rebuild outer districts with pixel houses once sheet arrives
+im('env1','assets/redesign/designed/pixel-env1.webp');im('env2','assets/redesign/designed/pixel-env2.webp'); // 48 individually designed pixel env entities
+im('houses','assets/redesign/designed/band2-city-buildings.webp');im('settleHouses','assets/redesign/designed/band2-settlement-buildings.webp'); // Band2 separate sprite buildings redesign each: city 11 + settlements 12, alpha sheet 4x3 cells 448IMG.houses.onload=()=>{for(const k in outerCache)delete outerCache[k]}; // rebuild outer districts with pixel houses once sheet arrives
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
 ['guild','alchemy','blacksmith','priestess','stable','inn','healer','enchanter','merchant','guard']
- .forEach((s,i)=>im('npc'+i,'assets/redesign/anime/npc-'+s+'.webp',1)); // anime NPCs
+ .forEach((s,i)=>im('npc'+i,'assets/redesign/anime/npc-'+s+'.webp')); // anime NPCs
 function loadSave(){const parse=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v==='object'&&!Array.isArray(v)?v:null}catch(e){return null}};
  const main=parse('etranom-simple'),bak=parse('etranom-simple-backup');
  const rich=v=>v?((v.lv|0)*100000+(v.coin|0)+(v.kills|0)*10+(v.qdone|0)*100):-1;
@@ -296,15 +296,15 @@ function save(){clampSave();S._sig=saveSig();try{const prev=localStorage.getItem
 // Pre-rendered plate cache: each plate is downscaled ONCE to an offscreen
 // canvas; per frame we blit only the visible crop of that small canvas
 // (never re-rasterise a 2048px plate, never full-plate minimap redraw).
-const plateCache=new Map();
-function plateCanvas(img,maxW=704){if(!img||!img.complete||!img.naturalWidth)return null; // decode gate: naturalWidth is set before decode finishes, and caching that blank raster left Ash City a dark void with floating labels (live-verified)
- // half-res pixel raster, nearest upscale = chunky sharp pixels + 4x less raster (FPS root)
- const k=img.src+'@'+maxW;let c=plateCache.get(k);
+const plateCache=new Map(),plateMiss=new Map();
+function plateCanvas(img,maxW=704){if(!img||!img.complete||!img.naturalWidth||img._ready===false)return null; // first-load dark root: wait for real decode, never rasterise blank plate
+ const k=img.src+'@'+maxW;let c=plateCache.get(k);if(c)return c;
+ if(performance.now()-(plateMiss.get(k)||0)<700)return null; // half-res pixel raster, 4x less raster (FPS root), negative cache: blank check at most ~1.4/s, not every frame (FPS root)
  if(!c){c=document.createElement('canvas');const sc=Math.min(1,maxW/img.naturalWidth);
   c.width=Math.max(2,Math.round(img.naturalWidth*sc));c.height=Math.max(2,Math.round(img.naturalHeight*sc));
   const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,0,0,c.width,c.height);
   try{let solid=0;for(const[fx,fy]of[[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){if(g.getImageData(Math.min(c.width-1,c.width*fx|0),Math.min(c.height-1,c.height*fy|0),1,1).data[3]>0)solid++}
-   if(!solid)return null}catch(_){} // blank raster never cached: v38-plate-decode-gate fallback ground draws until the real plate decodes
+   if(!solid){plateMiss.set(k,performance.now());return null}}catch(_){} // blank raster never cached: v38-plate-decode-gate fallback ground draws until the real plate decodes
   plateCache.set(k,c)}return c}
 function plateMap(img,w){const c=plateCanvas(img);if(!c)return null;
  const sc=Math.max(w.pw/c.width,w.ph/c.height); // cover-fit: uniform scale, aspect preserved, no stretch
@@ -729,7 +729,7 @@ function drawBand18Env(w){if(!BAND18.scope.includes(scene))return;const b=frameB
 const BAND9={scope:['city','settlement','rootwood','ironhollow'],checklist:'Band9 depth: order by real ground-contact position, height and terrace elevation considered, tall objects never confused with ground objects, shadows independent shadow pass before bodies, character passing NPC correct anti-flicker tie-break, buildings layered display roof fade, never fixed layers only painter sort every frame, fountain in depth queue, low grass flower mushroom overlap feet in front, canopy fade any body behind tree, jump height never changes depth ground Y'}; // Band9 exhaustive depth spec city+3 settlements
 const BAND10={scope:['city','settlement','rootwood','ironhollow'],cycleSec:240,phases:['morning','noon','evening','sunset','night','midnight'],labels:{morning:'🌅 صبح',noon:'☀ ظهر',evening:'🌇 عصر',sunset:'🌆 غروب',night:'🌙 شب',midnight:'🌌 نیمه‌شب'},sources:['sun','moon','lamp','window','fire','ambient','building-shadow'],checklist:'Band10 lighting: sun light, moon light, lamp light, window light, ambient fire light, ambient light, building shadows on ground, morning soft light, noon bright light, evening warm light, sunset orange light, night cold dark light, midnight darkest, lamps turn on at night, windows show interior light at night, smooth no-jump transitions, directional sun and moon shadows, light pools above darkness, FPS flat fills culled glows'}; // Band10 exhaustive lighting spec city+3 settlements
 const BAND11={scope:['city','settlement','rootwood','ironhollow'],deepAt:.62,shallowSpeed:.55,swimSpeed:.38,
- bodies:{city:[['fountain',704,740,170,105,0,'فواره کریستال']],
+ bodies:{city:[['fountain',704,780,208,72,0,'فواره کریستال']],
   settlement:[['pond',1220,1620,220,150,1,'برکه گرین‌فیلد']],
   rootwood:[['spring',718,520,180,130,1,'چشمه روت‌وود'],['swamp',704,900,260,150,1,'مرداب روت‌وود'],['river',1220,900,200,520,1,'رود روت‌وود']],
   ironhollow:[['stream',1240,1510,220,160,1,'نهر آیرون‌هالو']]},
@@ -1279,7 +1279,7 @@ function band19RectHit(nx,ny,r,rect){const ry=r*.62;return nx>rect[0]-r&&nx<rect
 function band19EllipseHit(nx,ny,r,cx,cy,rx,ry){const dx=(nx-cx)/(rx+r),dy=(ny-cy)/(ry+r*.62);return dx*dx+dy*dy<1} // Band19 feet-radius vs ellipse solid
 function blocked(nx,ny,fx,fy,r=0){ // Band19 entity feet radius r; Band3 from-point enables cliff rule (no level teleport)
  if(scene==='city'){
-  if(band19EllipseHit(nx,ny,r,fountain.x,fountain.y,fountain.rx,fountain.ry))return true; // Band19 fountain basin solid with feet radius
+  if(band19EllipseHit(nx,ny,r,fountain.x,fountain.y+40,208,72))return true; // fountain collision matches drawn basin (water rx238*.8, rim rx268*.8, centre cy+40): hero never stands in water/crystal
   for(const rc of solids)if(band19RectHit(nx,ny,r,rc))return true; // Band19 building wall impassable, body never clips in
   {const cx=Math.floor(nx/360),cy=Math.floor(ny/380); // outer city houses solid, grid lookup only (FPS)
    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const cell=CITY_SOLID_GRID.get((cx+i)+','+(cy+j));if(!cell)continue;
@@ -2616,7 +2616,7 @@ function loopBody(t){
  if(t-fpsTick>160){fpsTick=t;fpsEl.textContent=Math.round(fpsEma)+' FPS';
   // Adaptive quality budget — FPS10 root fix + FPS24 raise: movement FPS: shed DPR/detail early, hard; upscale only after sustained smooth
   // frames (canvas realloc is itself a hitch, so never thrash DPR).
-  const want=fpsEma<22?[1,.02]:fpsEma<30?[1,.05]:fpsEma<40?[1,.12]:fpsEma<50?[1,.24]:fpsEma<56?[1,.4]:[1,.58]; // FPS10: shed detail/particles hard and early, never blur // FPS12-15: sharp DPR1 floor, always, shed detail/particles only, never blur
+  const want=fpsEma<22?[1,.01]:fpsEma<30?[1,.03]:fpsEma<40?[1,.08]:fpsEma<50?[1,.16]:fpsEma<56?[1,.3]:[1,.45]; // FPS10: shed detail/particles hard and early, never blur // FPS12-15: sharp DPR1 floor, always, shed detail/particles only, never blur
   detail=want[1];
   if(want[0]<qDpr-.02){qDpr=want[0];rs();loopBody._up=0}
   else if(want[0]>qDpr+.04){if(++loopBody._up>=14){qDpr=Math.min(want[0],qDpr+.08);rs();loopBody._up=0}}
@@ -2977,18 +2977,18 @@ requestAnimationFrame(loop);
  const off=()=>{if(done)return;done=true;boot.classList.add('off');setTimeout(()=>boot.remove(),600)};
  const dec=i=>i&&i.decode?i.decode().catch(()=>{}):Promise.resolve();
  const fontP=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('800 16px Vazirmatn'),document.fonts.load('900 15px Vazirmatn')]).then(()=>{try{signCache.clear();_textW.clear()}catch(_){}}).catch(()=>{}):Promise.resolve();
- Promise.race([Promise.all([dec(IMG.city),dec(IMG.hero),fontP]),new Promise(r=>setTimeout(r,1200))]).then(off);
- boot.addEventListener('pointerdown',off);setTimeout(off,2500)})(); // clean entry: enter immediately, plate streams in// Ash City complete first, then Grainfield/Rootwood/Ironhollow: prewarm the
+ const slow=setTimeout(()=>{const sm=boot.querySelector('small');if(sm&&!done)sm.textContent='در حال بارگذاری شهر خاکستر… اینترنت کند است، کمی صبر کن یا لمس کن'},1800);Promise.race([Promise.all([dec(IMG.city),dec(IMG.hero),fontP]),new Promise(r=>setTimeout(r,7000))]).then(()=>{clearTimeout(slow);off()});
+ boot.addEventListener('pointerdown',off);setTimeout(off,9000)})(); // clean entry: enter immediately, plate streams in// Ash City complete first, then Grainfield/Rootwood/Ironhollow: prewarm the
 // big outer-city cache in idle time so leaving the core never hitches, and
 // stagger lazy settlement plates in afterwards (order: city, Grainfield,
 // Rootwood, Ironhollow, forest, interiors, regions).
 setTimeout(()=>{const warm=()=>{try{}catch(_){ } // clean first: no heavy outer-cache prewarm blocking entry
-  ['settlement','rootwood','ironhollow','forest'].forEach((k,i)=>setTimeout(()=>ensureImg(k),600*(i+1)))};
+  ['npc0','npc1','npc2','npc3','npc4','npc5','npc6','npc7','npc8','npc9','env1','env2','houses','settlement','rootwood','ironhollow','forest'].forEach((k,i)=>setTimeout(()=>ensureImg(k),350*(i+1)))};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,1200)},2500);
 function go(s,x,y){if(!WORLD[s]||!isFinite(x)||!isFinite(y)){s='city';x=SPAWN.x;y=SPAWN.y} // invalid scene/coords recover to city fountain
  const w=WORLD[s];scene=s;ensureImg(w.img);if(s==='inside')for(const k in IMG)if(k.startsWith('in_'))ensureImg(k);if(s==='forest'||s==='region')ensureImg('monsters'); // lazy plates arrive with their scene, Ash City boot stays light
  hero.x=Math.max(-w.ox+90,Math.min(w.pw+w.ox-90,x));hero.y=Math.max(-w.oy+110,Math.min(w.ph+w.oy-80,y));
- hero.tx=null;hero.ty=null;hero.vx=hero.vy=0;hero.moveBlend=hero.runBlend=0;cam.x=hero.x;cam.y=hero.y;band17Discover(s)} // Band17 discovery on entering place
+ hero.tx=null;hero.ty=null;hero.vx=hero.vy=0;hero.moveBlend=hero.runBlend=0;cam.x=hero.x;cam.y=hero.y;band17Discover(s);try{errandVisit(s)}catch(_){}} // Band17 discovery on entering place
 // Walk through the doorway: fade, place title, spawn just inside the entrance.
 function throughDoor(title,sub,fn){if(transLock)return;transLock=1;hero.tx=null;
  const f=document.getElementById('fade');
@@ -3683,7 +3683,7 @@ function doDelivery(){S.delivery??={day:'',done:0};const today=new Date().toDate
 function menu(cat){
  if(cat)menuCat=cat;
  const t=[['🎒','کیف و موجودی','bag()'],['🧙','شخصیت','charPanel()'],['📜','مأموریت‌ها','questPanel()'],['✦','مهارت‌ها','skillPanel()'],['💎','گوهر و سوکت','gemPanel()'],['🔮','رون‌های فانتزی تاریک','runePanel()'],
- ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🏯','برج تغییر شغل و ارتقا','jobPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🏅','اطلس مناطق و تسلط','atlasPanel()'],['🧭','دنیای ۲٫۵ بعدی','hybridPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🐪','کاروان تجاری','caravanPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['🎫','گذرنامه فصل','passPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات فانتزی تاریک','emotePanel()'],['🎣','ماهیگیری فانتزی تاریک','fishPanel()'],['🍰','کافه و آشپزی فانتزی تاریک','cookPanel()'],['🌷','باغ فانتزی تاریک','gardenPanel()'],['👗','مد فانتزی تاریک','fashionPanel()'],['📸','آلبوم فانتزی تاریک','albumPanel()'],['🔮','فال فانتزی تاریک','fortunePanel()'],['💝','دوستی فانتزی تاریک','bondPanel()'],['🏠','خانه فانتزی تاریک','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب فانتزی تاریک','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['⭐','شکار نخبه','elitePanel()'],['📚','کتابخانه فانتزی تاریک','quizPanel()'],['🏟','فصل تالار','seasonPanel()'],['🎉','جشن آبادی‌ها','festPanel()'],['🎵','کنسرت فانتزی تاریک','concertPanel()'],['🎪','آموزش همراه','trickPanel()'],['🌋','باس جهانی','wbossPanel()'],['🏮','فانوس آسمانی','lanternPanel()'],['🧺','پیک‌نیک فانتزی تاریک','picnicPanel()'],['🚩','پرچم انجمن','bannerPanel()'],['🎯','آکادمی تمرین','academyPanel()'],['📅','ورود روزانه','loginPanel()'],['⚗','تبدیل کیمیاگری','transmutePanel()'],['🗡','تیزکردن سلاح','sharpenPanel()'],['🏅','فروشگاه افتخار','honorPanel()'],['📌','تابلوی سفارش','bountyPanel()'],['🏷','لقب‌های قهرمان','titlePanel()'],['🏛','موزه یادگارها','museumPanel()'],['👘','ست تجهیزات','setPanel()'],['🐉','چالش هفتگی باس','bossWeekPanel()'],['🎴','کارت‌های فانتزی تاریک','gachaPanel()'],['🐾','میدان همراه','petArenaPanel()'],['🏰','جنگ انجمن فانتزی تاریک','guildWarPanel()'],['🌙','سیاه‌چال رویا','dreamPanel()'],['🏆','مسابقه عکس فانتزی تاریک','photoContestPanel()'],['🧳','تور جهان فانتزی تاریک','tourPanel()'],['♨','چشمه آب گرم','onsenPanel()'],['🍵','مراسم چای','teaPanel()'],['⛩','نذر زیارتگاه','offeringPanel()'],['🥐','نانوایی طلا','bakeryPanel()'],['🔨','شاگردی برام','apprenticePanel()'],['🔭','تماشای ستاره','stargazePanel()'],['🌿','درمانگاه گیاهی','herbPanel()'],['🐴','تیمار اسب','groomPanel()'],['🔔','حراج بازار','auctionPanel()'],['🎨','رنگرزی فانتزی تاریک','dyePanel()'],['🕯','دعای معبد','prayerPanel()'],['📦','تحویل بسته','deliveryPanel()'],['⚙','تنظیمات','settingsPanel()'],['🛡','مدیریت','adminPanel()']];
+ ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🏯','برج تغییر شغل و ارتقا','jobPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🏅','اطلس مناطق و تسلط','atlasPanel()'],['🧺','سفارش‌های آبادی‌ها','errandPanel()'],['🧭','دنیای ۲٫۵ بعدی','hybridPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🐪','کاروان تجاری','caravanPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['🎫','گذرنامه فصل','passPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات فانتزی تاریک','emotePanel()'],['🎣','ماهیگیری فانتزی تاریک','fishPanel()'],['🍰','کافه و آشپزی فانتزی تاریک','cookPanel()'],['🌷','باغ فانتزی تاریک','gardenPanel()'],['👗','مد فانتزی تاریک','fashionPanel()'],['📸','آلبوم فانتزی تاریک','albumPanel()'],['🔮','فال فانتزی تاریک','fortunePanel()'],['💝','دوستی فانتزی تاریک','bondPanel()'],['🏠','خانه فانتزی تاریک','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب فانتزی تاریک','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['⭐','شکار نخبه','elitePanel()'],['📚','کتابخانه فانتزی تاریک','quizPanel()'],['🏟','فصل تالار','seasonPanel()'],['🎉','جشن آبادی‌ها','festPanel()'],['🎵','کنسرت فانتزی تاریک','concertPanel()'],['🎪','آموزش همراه','trickPanel()'],['🌋','باس جهانی','wbossPanel()'],['🏮','فانوس آسمانی','lanternPanel()'],['🧺','پیک‌نیک فانتزی تاریک','picnicPanel()'],['🚩','پرچم انجمن','bannerPanel()'],['🎯','آکادمی تمرین','academyPanel()'],['📅','ورود روزانه','loginPanel()'],['⚗','تبدیل کیمیاگری','transmutePanel()'],['🗡','تیزکردن سلاح','sharpenPanel()'],['🏅','فروشگاه افتخار','honorPanel()'],['📌','تابلوی سفارش','bountyPanel()'],['🏷','لقب‌های قهرمان','titlePanel()'],['🏛','موزه یادگارها','museumPanel()'],['👘','ست تجهیزات','setPanel()'],['🐉','چالش هفتگی باس','bossWeekPanel()'],['🎴','کارت‌های فانتزی تاریک','gachaPanel()'],['🐾','میدان همراه','petArenaPanel()'],['🏰','جنگ انجمن فانتزی تاریک','guildWarPanel()'],['🌙','سیاه‌چال رویا','dreamPanel()'],['🏆','مسابقه عکس فانتزی تاریک','photoContestPanel()'],['🧳','تور جهان فانتزی تاریک','tourPanel()'],['♨','چشمه آب گرم','onsenPanel()'],['🍵','مراسم چای','teaPanel()'],['⛩','نذر زیارتگاه','offeringPanel()'],['🥐','نانوایی طلا','bakeryPanel()'],['🔨','شاگردی برام','apprenticePanel()'],['🔭','تماشای ستاره','stargazePanel()'],['🌿','درمانگاه گیاهی','herbPanel()'],['🐴','تیمار اسب','groomPanel()'],['🔔','حراج بازار','auctionPanel()'],['🎨','رنگرزی فانتزی تاریک','dyePanel()'],['🕯','دعای معبد','prayerPanel()'],['📦','تحویل بسته','deliveryPanel()'],['⚙','تنظیمات','settingsPanel()'],['🛡','مدیریت','adminPanel()']];
  const cats=Object.keys(MENU_CATS);
  const shown=t.filter(m=>MENU_CATS[menuCat].some(f=>m[2].startsWith(f)));
  const q=(menu._q||'').trim();const shownF=q?t.filter(m=>m[1].includes(q)):shown; // Band16 main menu search
@@ -3828,6 +3828,17 @@ function rcCard(){const c=rcActive(),offers=rcOffers(rcDay(),S.lv);
  else h+=offers.map((o,i)=>'<br>'+fa(i+1)+'. '+REGIONS[o.r].n+' · '+ZONES[o.r][o.z]+' · '+(o.kind==='g'?'جمع‌آوری':'پیروزی')+' '+fa(o.need)+' · جایزه '+fa(o.coin)+' سکه +۳ '+o.loot+' <button onclick="rcAccept('+i+')">پذیرفتن</button>').join('');
  return h+'</div>'}
 
+// Settlement daily errands content: visit all 3 settlements in one day, clean map untouched
+const ERRAND_PLACES=[['settlement','🌾 گرین‌فیلد','نان و گندم'],['rootwood','🌲 روت‌وود','گیاه و چوب کهن'],['ironhollow','⛏ آیرون‌هالو','سنگ و شمش']];
+function errandState(){const d=rcDay();S.errand??={day:d,accepted:0,visits:{},claimed:0};if(S.errand.day!==d)S.errand={day:d,accepted:0,visits:{},claimed:0};return S.errand}
+function errandVisit(sc){const e=errandState();if(!e.accepted||e.claimed)return;const pl=ERRAND_PLACES.find(v=>v[0]===sc);if(!pl||e.visits[sc])return;e.visits[sc]=1;save();toast('🧺 سفارش آبادی: '+pl[1]+' انجام شد ('+fa(Object.keys(e.visits).length)+' از ۳)')}
+function errandAccept(){const e=errandState();if(e.accepted)return;e.accepted=1;errandVisit(scene);save();sfx('quest');toast('🧺 سفارش پذیرفته شد: امروز به هر ۳ آبادی سر بزن');errandPanel()}
+function errandClaim(){const e=errandState();if(!e.accepted||e.claimed||Object.keys(e.visits).length<3)return;e.claimed=1;S.coin+=240;S.xp+=90;S.pot+=2;S.mat['نان تازه']=(S.mat['نان تازه']||0)+2;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}save();sfx('win');toast('🧺 جایزه سفارش‌ها: +۲۴۰ سکه +۲ معجون +۲ نان تازه');errandPanel()}
+function errandPanel(){const e=errandState(),n=Object.keys(e.visits).length;
+ let h='<div class="card"><b>🧺 سفارش‌های روزانه آبادی‌ها</b><br><small>هر روز یک سفارش: به هر سه آبادی سر بزن و نیازشان را برسان. از دروازه‌های شهر با پا برو؛ نقشه تمیز می‌ماند.</small><br>'+
+ ERRAND_PLACES.map(v=>(e.visits[v[0]]?'✅':'○')+' '+v[1]+' · '+v[2]).join('<br>')+'<br>پیشرفت: <b>'+fa(n)+' از ۳</b><br>'+
+ (!e.accepted?'<button onclick="errandAccept()">پذیرفتن سفارش امروز</button>':e.claimed?'<b>✅ جایزه امروز گرفته شد؛ فردا سفارش تازه می‌آید</b>':n>=3?'<button onclick="errandClaim()">گرفتن جایزه · ۲۴۰ سکه</button>':'<small>سفارش فعال است؛ آبادی‌های مانده را با پا برو.</small>')+'</div>';
+ show(h+closeBtn(),'سفارش‌های آبادی‌ها','🧺','گرین‌فیلد · روت‌وود · آیرون‌هالو')}
 function atlasPanel(){S.zm??={};S.atlas??={};const total=Object.values(S.zm).filter(z=>z&&z.done).length;
  let body=rcCard()+'<div class="card"><b>🏅 اطلس مناطق اترانوم</b><br>تسلط محدوده‌ها: <b>'+fa(total)+' از ۶۰</b> · هر محدوده: ۳ پیروزی + ۱ جمع‌آوری<br><small>هر ۶ محدوده یک منطقه را کامل کن تا جایزه بزرگ همان منطقه را بگیری. نام مناطق ۲ تا ۱۰ پیشنهادی‌اند تا ارون قفلشان کند.</small></div>';
  for(let r=1;r<=10;r++){const m=regionMastered(r),open=S.lv>=(r-1)*10+1,loot=r===1?'پوست خاکستر':REGIONS[r].loot;
