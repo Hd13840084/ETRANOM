@@ -189,3 +189,14 @@ assert.match(html,/function qTier/,'repeatable quest tiers');
 assert.match(html,/function qNeed/,'quest need scales per tier');
 assert.match(html,/function onlinePanel/,'online systems panel');
 console.log('balance-drops-quests-online ok');
+
+// hidden shrines, real event effects, ambient audio, save integrity stage
+assert.match(html,/S\.shrines/,'hidden shrine per area tracked');
+assert.match(html,/زیارتگاه پنهان/,'hidden shrine discoverable in each area');
+assert.match(html,/evIdx\(\)===6\?2:1/,'starfall event doubles hidden chest');
+assert.match(html,/evIdx\(\)===1\?18:12/,'market event raises material sell price');
+assert.match(html,/evIdx\(\)===0\?1\.5:1/,'ash moon event raises battle coins');
+assert.match(html,/function ambience/,'per-place ambient music');
+assert.match(html,/function clampSave/,'save values clamped (security)');
+assert.match(html,/saveSig/,'save checksum written');
+console.log('simple-engine hidden-events-audio-security ok');

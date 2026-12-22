@@ -156,7 +156,13 @@ im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp'
 ['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;
+// save integrity (security): clamp tampered/corrupt values, checksum on every save
+function clampSave(){S.lv=Math.min(100,Math.max(1,S.lv|0||1));S.coin=Math.min(9999999,Math.max(0,S.coin|0));S.pot=Math.min(999,Math.max(0,S.pot|0));S.atk=Math.min(9999,Math.max(0,S.atk|0));S.def=Math.min(9999,Math.max(0,S.def|0));S.hp=Math.max(1,Math.min(100+(S.lv-1)*24,S.hp|0||100));S.mp=Math.max(0,Math.min(50+(S.lv-1)*10,S.mp|0));for(const k in S.mat)S.mat[k]=Math.min(9999,Math.max(0,S.mat[k]|0))}
+function saveSig(){let h=5381;const t=[S.lv,S.coin,S.pot,S.atk,S.def,S.kills,S.qdone].join(':');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h}
+if(S._sig!==undefined&&S._sig!==saveSig())clampSave(); // tampered save: values re-clamped, never trusted raw
+clampSave();
+function save(){clampSave();S._sig=saveSig();localStorage.setItem('etranom-simple',JSON.stringify(S))}
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
 
 const ZONES={1:['جنگل سوخته','بیشه خار','تپه‌های خاکستر','رود وارداش','دشت جنوبی','خرابه‌های ریشه‌بند'],
@@ -966,6 +972,7 @@ function draw(){
  if(scene==='ironhollow'){sign('آبادی آیرون‌هالو',w.w/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.w/2,205,.85)}
  if(scene==='settlement'){sign('آبادی گرین‌فیلد',w.w/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.w/2,205,.85)}
  if(scene==='forest'){sign('جنگل سوخته · '+areaName()+' · سطح '+areaLv(),w.w/2,150,1);sign('منطقه ۲ · شمال',w.w/2,240,.9);sign('برگشت به شهر · جنوب',w.w/2,w.h-70,1);for(let i=0;i<6;i++)sign((i+1)+' · '+ZONES[1][i],190,w.h-(i+.5)*(w.h/6),.72)}
+ if((scene==='forest'||scene==='region')&&!S.shrines[(scene==='region'?curRegion:1)+'-a'+curArea()])sign('🗿 زیارتگاه پنهان این محدوده جایی در شرق است…',w.w/2,320,.8);
  if(scene==='region'){sign('منطقه '+curRegion+' · '+REGIONS[curRegion].n+' · '+areaName()+' · سطح '+areaLv(),w.w/2,150,1);sign(curRegion<10?'منطقه '+(curRegion+1)+' · شمال':'پایان مسیر فعلی',w.w/2,240,.9);sign('برگشت · جنوب',w.w/2,w.h-70,1);for(let i=0;i<6;i++)sign((i+1)+' · '+ZONES[curRegion][i],190,w.h-(i+.5)*(w.h/6),.72)}
 
  // living objects: chimney smoke, swaying banners/grass, birds, fountain rings, candle flames
@@ -1110,7 +1117,7 @@ function enterBuilding(d){const b=BUILDINGS[d.n]||{};returnDoor=d;
 function exitBuilding(){const d=returnDoor;
  throughDoor('شهر خاکستر',d?'جلوی ورودی '+d.n:'فواره کریستال',()=>{
   go('city',d?d.x:1024,d?d.y+120:960);hero.dir=1})}
-function action(){if(!near||transLock)return;
+function action(){ambience();if(!near||transLock)return;
  if(near.d){if(near.d.ironhollow)throughDoor('آبادی آیرون‌هالو','شرق شهر خاکستر · معدنچیان و آهنگران',()=>go('ironhollow',704,300));
   else if(near.d.rootwood)throughDoor('آبادی روت‌وود','غرب شهر خاکستر · شکارچیان و چوب‌برها',()=>go('rootwood',704,300));
   else if(near.d.settlement)throughDoor('آبادی گرین‌فیلد','جنوب شهر خاکستر · مزرعه و آسیاب',()=>go('settlement',704,300));
@@ -1129,9 +1136,11 @@ function action(){if(!near||transLock)return;
  else if(near.nextRegion){const r=near.nextRegion,need=(r-1)*10+1;if(S.lv<need)toast('🔒 منطقه '+r+' از سطح '+need+' باز می‌شود؛ سطح تو '+S.lv+' است');else throughDoor('منطقه '+r+' · '+REGIONS[r].n,'سطح '+need+' تا '+(r*10),()=>{curRegion=r;wolf.n=REGIONS[r].foe;wolf.respawn=0;go('region',704,1500)})}
  else if(near.prevRegion){if(curRegion<=2)throughDoor('جنگل سوخته','منطقه ۱',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',960,300)});else throughDoor('منطقه '+(curRegion-1),'برگشت',()=>{curRegion--;wolf.n=REGIONS[curRegion].foe;go('region',704,300)})}
  else if(near.battle)battle();
- else if(scene==='region'||scene==='forest'){const key=scene+(scene==='region'?curRegion:1)+'-a'+curArea()+'-'+new Date().toDateString();
+ else if(scene==='region'||scene==='forest'){const rg=scene==='region'?curRegion:1,shKey=rg+'-a'+curArea(),shX=320+curArea()*190,shY=(scene==='forest'?1280:1760)-(curArea()+.5)*((scene==='forest'?1280:1760)/6);
+  if(!S.shrines[shKey]&&Math.hypot(hero.x-shX,hero.y-shY)<190){S.shrines[shKey]=1;S.relics++;const up=curArea()===5?'def':'atk';S[up]+=2+rg;sfx('quest');save();toast('🗿 زیارتگاه پنهان '+areaName()+' را یافتی! یادگار کهن +'+(2+rg)+' '+(up==='atk'?'حمله':'دفاع')+' (یادگارها: '+S.relics+'/۶۰)')}
+  else{const key=scene+rg+'-a'+curArea()+'-'+new Date().toDateString();
   if(S.chests[key])toast('✋ صندوق پنهان این محدوده امروز باز شده؛ فردا دوباره بیا');
-  else{S.chests[key]=1;const coin=40+curRegion*25;S.coin+=coin;S.pot++;save();toast('🎁 صندوق پنهان '+areaName()+' پیدا کردی! +'+coin+' سکه و ۱ معجون')}}
+  else{S.chests[key]=1;const coin=(40+curRegion*25)*(evIdx()===6?2:1);S.coin+=coin;S.pot++;save();toast('🎁 صندوق پنهان '+areaName()+' پیدا کردی! +'+coin+' سکه و ۱ معجون'+(evIdx()===6?' ⭐ بارش ستاره: دوبرابر!':''))}}}
  save()}
 // Epic RPG panels & buttons: medallion HUD, quest tracker, ornate gold panels.
 const fa=n=>Number(n).toLocaleString('fa-IR');
@@ -1197,7 +1206,7 @@ function services(){const b=BUILDINGS[insideName]||{desc:'',svc:[['معجون ج
 function acceptQuest(){S.quest={need:2,have:0,coin:120,xp:80};save();toast('مأموریت انجمن پذیرفته شد 📜');services()}
 function turnQuest(){S.coin+=S.quest.coin;S.xp+=S.quest.xp;S.qdone++;S.quest=null;save();toast('جایزه مأموریت گرفتی 🏆');services()}
 function buy(c,n,keeper){const back=()=>keeper?npcPanel(keeper):services();
- if(n.includes('فروش همه مواد')){let total=0;for(const k in S.mat){total+=S.mat[k]*12;S.mat[k]=0}
+ if(n.includes('فروش همه مواد')){let total=0;for(const k in S.mat){total+=S.mat[k]*(evIdx()===1?18:12);S.mat[k]=0} // market event: Ren pays 1.5x
   if(!total)return toast('ماده‌ای برای فروش نداری');S.coin+=total;save();toast('مواد فروخته شد: +'+total+' سکه 🪙');return back()}
  if(n.includes('جایزه گشت')){S.coin+=25;save();toast('آردن ۲۵ سکه جایزه گشت داد 🛡');return back()}
  if(n.includes('برج باستانی')){hide();curRegion=Math.min(10,Math.max(1,Math.ceil(S.lv/10)));return battle('tower',S.tower)} if(n.includes('سیاه‌چال')){hide();curRegion=Math.min(10,Math.max(1,Math.ceil(S.lv/10)));return battle('dungeon',1)}
@@ -1208,6 +1217,7 @@ function buy(c,n,keeper){const back=()=>keeper?npcPanel(keeper):services();
  const REC={'ساخت تیغه کهربا':['خار کهربایی',3,'atk',10,'⚔ تیغه کهربا ساخته شد؛ +۱۰ حمله'],'ساخت زره کریستال یخ':['کریستال یخ',3,'def',8,'🛡 زره کریستال یخ ساخته شد؛ +۸ دفاع'],'ساخت تیغه ابسیدین':['ابسیدین سیاه',2,'atk',18,'⚔ تیغه ابسیدین ساخته شد؛ +۱۸ حمله'],'ساخت زره خلأ':['کریستال خلأ',2,'def',16,'🛡 زره خلأ ساخته شد؛ +۱۶ دفاع'],'ساخت اکسیر کهربای شن':['کهربای شن',2,'atk',6,'🧪 اکسیر کهربای شن؛ +۶ حمله'],'ساخت پادزهر مرداب':['زهر مرداب',2,'def',5,'🧪 پادزهر مرداب؛ +۵ دفاع'],'ساخت اکسیر پر آسمان':['پر آسمان',2,'atk',9,'🧪 اکسیر پر آسمان؛ +۹ حمله'],'ساخت اکسیر سنگ طوفان':['سنگ طوفان',2,'atk',12,'🧪 اکسیر سنگ طوفان؛ +۱۲ حمله']};
  for(const k in REC)if(n.includes(k)){const r=REC[k];if((S.mat[r[0]]||0)<r[1])return toast(r[1]+' '+r[0]+' لازم است؛ داری '+(S.mat[r[0]]||0));S.mat[r[0]]-=r[1];S[r[2]]+=r[3];save();toast(r[4]);return back()}
  if(n.includes('ساخت معجون قوی')){if((S.mat['خار آتش‌زخم']||0)<2)return toast('۲ خار آتش‌زخم لازم است؛ داری '+(S.mat['خار آتش‌زخم']||0));S.mat['خار آتش‌زخم']-=2;S.pot+=2;save();toast('🧪 ۲ معجون قوی ساخته شد');return back()}
+ if(n.includes('برکت آتش')&&evIdx()===2)c=Math.ceil(c/2); // fire festival: blessing half price
  if(S.coin<c)return toast('سکه کافی نیست');S.coin-=c;
  if(n.includes('معجون جان'))S.pot++;
  if(n.includes('معجون مانا'))S.mp=Math.min(maxMp(),S.mp+40);
@@ -1228,6 +1238,7 @@ function bag(){
  let slots=slot('🧪','معجون جان',S.pot,'rare')+slot('⚔','شمشیر خاکستر',null,'epic')+slot('🛡','زره خاکستر',null,'rare');
  if(S.mount)slots+=slot('🐴','اسب خاکستر',null,'legend');
  if(S.bless)slots+=slot('🔥','برکت آتش',S.bless,'epic');
+ if(S.relics)slots+=slot('🗿','یادگار زیارتگاه پنهان',S.relics,'legend');
  mats.forEach(a=>slots+=slot('✦',a[0],a[1],''));
  const used=3+mats.length+(S.mount?1:0)+(S.bless?1:0);
  while(slots.split('class="slot').length-1<12)slots+='<div class="slot empty"><span>·</span>خالی</div>';
@@ -1240,7 +1251,16 @@ function bag(){
 let AC=null;function beep(f,d=.12,type='sine',g=.05){if(!S.snd)return;try{AC??=new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function sfx(k){({hit:()=>beep(180,.15,'sawtooth',.06),win:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*110)),coin:()=>beep(880,.12,'triangle',.05),quest:()=>[392,523].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*100)),door:()=>beep(330,.18,'triangle',.04)})[k]?.()}
 const EVENTS=[['🌕','ماه خاکستر','امشب گرگ‌های جنگل سوخته فعال‌ترند؛ جایزه نبرد بیشتر است.'],['🎪','بازار دوره‌ای رن','رن امروز مواد ساخت را گران‌تر می‌خرد.'],['🔥','جشن آتش سنا','برکت آتش معبد امروز ارزان‌تر است.'],['⛏','رگه طلای آیرون‌هالو','معدنچی‌ها سنگ مذاب بیشتری پیدا کرده‌اند.'],['🌾','برداشت گرین‌فیلد','نان طلا امروز جان بیشتری برمی‌گرداند.'],['🌲','شکار روت‌وود','سورین برای گرگ‌کشی جایزه می‌دهد.'],['⭐','بارش ستاره','صندوق‌های پنهان محدوده‌ها امروز پرترند.']];
-function todayEvent(){return EVENTS[Math.floor(Date.now()/86400000)%EVENTS.length]}
+function evIdx(){return Math.floor(Date.now()/86400000)%EVENTS.length}
+function todayEvent(){return EVENTS[evIdx()]} // event effects are real: moon=battle coins, market=sell price, fire=blessing price, starfall=chest x2
+let ambNodes=null;
+function ambience(){if(!S.snd||!S.amb)return;try{AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const base={city:196,inside:174,forest:147,region:130,settlement:220,rootwood:185,ironhollow:164}[scene]||196;
+ if(ambNodes&&ambNodes.base===base)return;stopAmb();
+ const g=AC.createGain();g.gain.value=.014;g.connect(AC.destination);
+ const os=[1,1.5,2].map(m=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=base*m;o.connect(g);o.start();return o});
+ ambNodes={base,g,os}}catch(e){}}
+function stopAmb(){if(ambNodes){ambNodes.os.forEach(o=>{try{o.stop()}catch(e){}});ambNodes=null}}
 function eventPanel(){const e=todayEvent(),key=new Date().toDateString();
  show('<div class="card"><b>'+e[0]+' رویداد امروز: '+e[1]+'</b><br>'+e[2]+'</div>'+
  EVENTS.map((v,i)=>'<div class="card'+(v===e?'':' lock')+'"><b>'+v[0]+' '+v[1]+'</b><br><small>'+v[2]+'</small></div>').join('')+
@@ -1263,6 +1283,7 @@ function charPanel(){
  '<div class="statgrid"><div><span>⚔ حمله</span><b>'+fa(34+S.lv*3+S.atk)+'</b></div><div><span>🛡 دفاع</span><b>'+fa(S.def)+'</b></div>'+
  '<div><span>🪙 سکه</span><b>'+fa(S.coin)+'</b></div><div><span>🧪 معجون</span><b>'+fa(S.pot)+'</b></div>'+
  '<div><span>🔥 برکت آتش</span><b>'+(S.bless?fa(S.bless)+' نبرد':'—')+'</b></div><div><span>🐴 اسب</span><b>'+(S.mount?'اسب خاکستر':'—')+'</b></div>'+
+  '<div><span>🗿 یادگار پنهان</span><b>'+fa(S.relics)+' از ۶۰</b></div>'+
  '<div><span>📜 مأموریت کامل</span><b>'+fa(S.qdone)+'</b></div><div><span>🏆 لقب</span><b>'+(S.lv>=10?'قهرمان خاکستر':S.lv>=5?'گرگ‌کش':'تازه‌وارد')+'</b></div></div>'+closeBtn(),
  'شخصیت قهرمان','🧙','برگه شخصیت Eron')}
 function questPanel(){
@@ -1304,7 +1325,8 @@ function mapPanel(){
  show(body+closeBtn(),'نقشه جهان','🗺','۱۰ منطقه · هر منطقه ۶ محدوده')}
 function setPanel(){
  show('<div class="row"><span>✨ ذرات و جلوه‌های زنده محیط</span><button onclick="S.fx=S.fx===0?1:0;save();setPanel()">'+(S.fx===0?'خاموش':'روشن')+'</button></div>'+
- '<div class="row"><span>🔊 صدای بازی</span><button onclick="S.snd=S.snd?0:1;save();setPanel()">'+(S.snd?'روشن':'خاموش')+'</button></div>'+
+ '<div class="row"><span>🔊 صدای بازی</span><button onclick="S.snd=S.snd?0:1;if(!S.snd)stopAmb();save();setPanel()">'+(S.snd?'روشن':'خاموش')+'</button></div>'+
+ '<div class="row"><span>🎵 موسیقی محیطی هر مکان</span><button onclick="S.amb=S.amb?0:1;if(!S.amb)stopAmb();else ambience();save();setPanel()">'+(S.amb?'روشن':'خاموش')+'</button></div>'+
  '<div class="row"><span>💾 ذخیره خودکار روی گوشی</span><b>روشن</b></div>'+
  '<div class="row"><span>🕹 کنترل</span><b>جوی‌استیک + لمس زمین</b></div>'+
  '<div class="row"><span>🧪 معجون سریع</span><b>دکمه گرد پایین راست</b></div>'+
@@ -1374,7 +1396,7 @@ function bAct(kind){
 function bFlee(){if(B&&B.busy)return;closeBattle();toast('عقب‌نشینی کردی؛ هیولا هنوز در جنگل است')}
 function closeBattle(){document.getElementById('battle').style.display='none';B=null}
 function bVictory(){sfx('win');
- if(S.quest)S.quest.have=Math.min(S.quest.need,S.quest.have+1);qEvent('battle');if(S.bless)S.bless--;const mode=B.mode,wave=B.wave,rs=1+(curRegion-1)*.45+curArea()*.12,coin=Math.round((34+S.lv*9)*rs*(mode?1+wave*.25:1)),xp=Math.round((63+S.lv*12)*rs*(mode?1+wave*.25:1)),old=S.lv; if(mode==='tower')S.tower=Math.min(20,wave+1); if(mode==='dungeon')S.dunBest=Math.max(S.dunBest,wave);
+ if(S.quest)S.quest.have=Math.min(S.quest.need,S.quest.have+1);qEvent('battle');if(S.bless)S.bless--;const mode=B.mode,wave=B.wave,rs=1+(curRegion-1)*.45+curArea()*.12,coin=Math.round((34+S.lv*9)*rs*(mode?1+wave*.25:1)*(evIdx()===0?1.5:1)),xp=Math.round((63+S.lv*12)*rs*(mode?1+wave*.25:1)),old=S.lv; if(mode==='tower')S.tower=Math.min(20,wave+1); if(mode==='dungeon')S.dunBest=Math.max(S.dunBest,wave);
  S.coin+=coin;S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}
  S.kills+=B.foes.length;const mats=[];
  B.foes.forEach(f=>{mats.push(f.loot);if(Math.random()<.35)mats.push(f.loot); // bonus drop
