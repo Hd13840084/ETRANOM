@@ -129,7 +129,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-first-frame-font-camera-v14'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-big-ash-city-v15'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -423,6 +423,17 @@ const BUILDING_SOLIDS=doors.filter(d=>!d.forest&&!d.settlement&&!d.rootwood&&!d.
 // beside the gate cannot be bypassed/clipped through; only the gate opening passes.
 const SOUTH_WALL=[[430,1560,215,70],[763,1560,215,70]]; // pixel south gate flanks
 const solids=[...BUILDING_SOLIDS.map(r=>r.slice(0,4)),...SOUTH_WALL,[JOB_TOWER.x-132,JOB_TOWER.y-340,264,352]]; // buildings + south wall + job tower solid; gate gap and tower step open
+// Big Ash City itself: dense designed districts fill the WHOLE big map, no
+// extra empty ring. Grid city blocks of mature pixel houses line secondary
+// cobble streets around the core; every house solid at its base.
+const CITY_BLOCKS=[];{const w=WORLD.city;
+ for(let gy=-w.oy+300;gy<w.ph+w.oy-220;gy+=340)for(let gx=-w.ox+280;gx<w.pw+w.ox-220;gx+=320){
+  if(gx>-175&&gx<w.pw+175&&gy>-175&&gy<w.ph+175)continue; // core plate district
+  if(Math.abs(gx-704)<215||Math.abs(gy-880)<205)continue; // grand avenues clear
+  if(gy<210&&GATE_PLAZA.some(g=>Math.abs(gx-g.x)<300))continue; // region gate plaza clear
+  CITY_BLOCKS.push({x:gx,y:gy,c:Math.abs((gx*7+gy*13)%11)})}}
+const CITY_SOLID_GRID=new Map();for(const b of CITY_BLOCKS){const k=Math.floor(b.x/360)+','+Math.floor(b.y/380);
+ if(!CITY_SOLID_GRID.has(k))CITY_SOLID_GRID.set(k,[]);CITY_SOLID_GRID.get(k).push(b)}
 // Settlement houses are solid bodies too (shared by all 3 settlements).
 // Settlements complete rebuild (order Grainfield -> Rootwood -> Ironhollow):
 // each plate's own houses/well are solid at their real pixel positions, NPCs
@@ -562,6 +573,9 @@ function blocked(nx,ny){
   const dx=(nx-fountain.x)/fountain.rx,dy=(ny-fountain.y)/fountain.ry;
   if(dx*dx+dy*dy<1)return true;
   for(const r of solids)if(nx>r[0]&&nx<r[0]+r[2]&&ny>r[1]&&ny<r[1]+r[3])return true;
+  {const cx=Math.floor(nx/360),cy=Math.floor(ny/380); // outer city houses solid, grid lookup only (FPS)
+   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const cell=CITY_SOLID_GRID.get((cx+i)+','+(cy+j));if(!cell)continue;
+    for(const b of cell)if(nx>b.x-125&&nx<b.x+125&&ny>b.y-30&&ny<b.y+135)return true}}
  }
  if(scene==='inside'&&(nx>590&&nx<1202&&ny>650&&ny<800||ny<430||nx<180||nx>1612))return true; // counter is solid + interior walls
  if(scene==='settlement'||scene==='rootwood'||scene==='ironhollow'){
@@ -739,8 +753,12 @@ function animeRoadPattern(key){
 function drawOuterDistricts(w,g,key){ // fill outer districts: anime houses, gardens, ponds, stalls (cached once)
  const cx=w.pw/2,cy=w.ph/2,rnd=mulberry(key.length*977+41);
  const roofs=['#b85c7a','#7a5aa8','#c97a4a','#5a7ab8','#a84a5c','#6a9a6a'],walls=['#f2e2c8','#e8d4f0','#f6e8d8','#dfe8f2'];
+ if(key==='city'&&IMG.houses&&IMG.houses.complete&&IMG.houses.naturalWidth){ // big city blocks: every block a designed house, no empty space
+  const cells=Object.values(HOUSE_CELL);g.imageSmoothingEnabled=false;
+  for(const b of CITY_BLOCKS){g.fillStyle='rgba(15,10,28,.42)';g.beginPath();g.ellipse(b.x,b.y+128,150,24,0,0,7);g.fill();
+   const cell=cells[b.c%cells.length];g.drawImage(IMG.houses,cell[0],cell[1],cell[2],cell[3],b.x-155,b.y-190,310,310)}}
  let placed=0,guard=0;
- while(placed<300&&guard++<5200){const px=-w.ox+260+rnd()*(w.w-520),py=-w.oy+300+rnd()*(w.h-560);
+ while(placed<(key==='city'?0:300)&&guard++<5200){const px=-w.ox+260+rnd()*(w.w-520),py=-w.oy+300+rnd()*(w.h-560);
   if(px>-170&&px<w.pw+170&&py>-170&&py<w.ph+170)continue; // core plate clear, districts hug the gates
   if(Math.abs(px-cx)<185||Math.abs(py-cy)<175)continue; // avenues clear but buildings line east/west gates
   const ringD=Math.abs(Math.hypot((px-cx)/(w.ox*.62+w.pw/2),(py-cy)/(w.oy*.62+w.ph/2))-1);
@@ -822,6 +840,8 @@ function drawOuterRaw(w,b,g){
   g.beginPath();g.moveTo(x0+w.ox,y0+w.oy);g.lineTo(x1+w.ox,y1+w.oy);g.stroke();g.restore();
   g.strokeStyle='rgba(255,225,160,.8)';g.lineWidth=5;g.setLineDash([34,30]);
   g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([])};
+ if(scene==='city'){for(let sx=-w.ox+480;sx<w.pw+w.ox-200;sx+=720)road(sx,-w.oy+80,sx,w.ph+w.oy-80,120); // secondary cobble streets between city blocks
+  for(let sy=-w.oy+520;sy<w.ph+w.oy-200;sy+=760)road(-w.ox+80,sy,w.pw+w.ox-80,sy,120)}
  road(cx,-w.oy+60,cx,w.ph+w.oy-60,230); // north-south grand avenue (forest <-> Grainfield)
  road(-w.ox+60,cy,w.pw+w.ox-60,cy,230); // east-west grand avenue (Rootwood <-> Ironhollow)
  const rx=w.ox*.62+w.pw/2,ry=w.oy*.62+w.ph/2; // ring road around the core

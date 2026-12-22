@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 340000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 345000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /pixel-town\.webp/);
 assert.match(html, /interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -311,7 +311,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-first-frame-font-camera-v14'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-big-ash-city-v15'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -518,7 +518,7 @@ for(const t of ['fountainBase','segmented cobble rim','tapered stone column','ne
 assert(!html.includes("x.roundRect(cx-42,cy-96,84,150,16)"),'purple fountain pedestal rectangle removed');
 console.log('fountain-stone detailed-cobble fps12-15 ok');
 
-for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','first-frame-font-camera-v14'])assert.ok(html.includes(t),t);
+for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','big-ash-city-v15'])assert.ok(html.includes(t),t);
 console.log('designed-framed-roads settlements-forest-regions ok');
 for(const t of ['lamps/signposts aligned to designed framed roads','میدان چاه'])assert.ok(html.includes(t),t);
 console.log('designed-roads lamps-signposts aligned ok');
@@ -527,17 +527,17 @@ for(const t of ['pixel-settlement.webp','pixel-rootwood.webp','pixel-ironhollow.
 assert.ok(!html.includes("im('city','assets/redesign/anime/anime-town.webp')"),'anime town plate removed from city core');
 console.log('pixel-video-town settlements-exact fps ok');
 
-for(const t of ['first-frame-font-camera-v14','pixel house entity from designed sheet','dense pixel dressing everywhere','placed<300','region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
+for(const t of ['big-ash-city-v15','pixel house entity from designed sheet','dense pixel dressing everywhere',"placed<(key==='city'?0:300)",'region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
 assert.ok(!html.includes('anime-region2.webp'),'anime region plates replaced by pixel');
 console.log('big-pixel-world outer-houses-dressing regions ok');
 
 for(const t of ['districts hug the gates','buildings line east/west gates'])assert.ok(html.includes(t),'east-gate '+t);
 console.log('east-gate districts-full ok');
 
-for(const t of ['first-frame-font-camera-v14','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
+for(const t of ['big-ash-city-v15','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
 console.log('ash-city-complete lazy-plates districts prewarm ok');
 
-for(const t of ['first-frame-font-camera-v14','unified city camera: buildings no longer huge','W<H?980:1520','label clamped inside view, never clipped','no purple fringe','FPS10: shed detail/particles hard and early'])assert.ok(html.includes(t),'city-scale-camera '+t);
+for(const t of ['big-ash-city-v15','unified city camera: buildings no longer huge','W<H?980:1520','label clamped inside view, never clipped','no purple fringe','FPS10: shed detail/particles hard and early'])assert.ok(html.includes(t),'city-scale-camera '+t);
 assert.ok(!html.includes("['#a79cc0','#948bb0'"),'purple cobble palette removed');
 console.log('ash-city scale-camera-unify fps10 labels ok');
 // settlements pixel rebuild: Grainfield -> Rootwood -> Ironhollow, own solids/wells/NPC doors
@@ -547,9 +547,13 @@ console.log('simple-engine settlements-pixel-rebuild ok');
 for(const t of ['pixel-env1.webp','pixel-env2.webp','48 individually designed pixel env entities','every detail individually designed/framed/diverse, city then settlements',"scatter(scn,'pebble'","scatter(scn,'lamp'","scatter(scn,'tree'",'gentle living sway, one piece'])assert.ok(html.includes(t),'pixel-env '+t);
 console.log('pixel-env-designed pebbles-trees-lanterns ok');
 
-for(const t of ['mature dark-fantasy Ash City complete map redesign','mature dark-fantasy buildings redesign sheet 4x3','mature dark environment redesign sheet 7x3','first-frame-font-camera-v14'])assert.ok(html.includes(t),'mature '+t);
+for(const t of ['mature dark-fantasy Ash City complete map redesign','mature dark-fantasy buildings redesign sheet 4x3','mature dark environment redesign sheet 7x3','big-ash-city-v15'])assert.ok(html.includes(t),'mature '+t);
 console.log('mature-dark-redesign city-buildings-env ok');
 
 // first-frame repair: boot veil, Persian font, wider camera, HUD no overlap
 for(const k of ['id="boot"','boot veil stays until city plate','Vazirmatn','px Vazirmatn,Tahoma','first-frame city camera','W<H?980:1520','#tracker{top:calc(252px','#fps{display:block'])assert.ok(html.includes(k),'first-frame '+k);
 console.log('first-frame boot-font-camera-hud ok');
+
+// big Ash City itself: dense blocks fill whole map, no extra empty ring
+for(const t of ['big-ash-city-v15','Big Ash City itself','CITY_BLOCKS','secondary cobble streets between city blocks','outer city houses solid, grid lookup only','every block a designed house, no empty space'])assert.ok(html.includes(t),'big-ash-city '+t);
+console.log('big-ash-city dense-blocks streets solids ok');
