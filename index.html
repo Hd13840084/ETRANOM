@@ -140,7 +140,11 @@ im('region2','assets/redesign/designed/region-thorn.webp');
 im('region3','assets/redesign/designed/region-ashhills.webp');
 im('region4','assets/redesign/designed/region-frost.webp');
 im('region5','assets/redesign/designed/region-desert.webp');
-const REGIONS={2:{n:'بیشه خار',img:'region2',foe:'خارپشت وحشی',loot:'خار کهربایی'},3:{n:'تپه‌های خاکستر',img:'region3',foe:'گولم مذاب',loot:'سنگ مذاب'},4:{n:'دره کریستال یخ',img:'region4',foe:'گرگ یخی',loot:'کریستال یخ'},5:{n:'خرابه‌های شن',img:'region5',foe:'عقرب شن',loot:'کهربای شن'}};
+im('region6','assets/redesign/designed/region-swamp.webp');
+im('region7','assets/redesign/designed/region-sky.webp');
+im('region8','assets/redesign/designed/region-obsidian.webp');
+im('region10','assets/redesign/designed/region-void.webp');
+const REGIONS={2:{n:'بیشه خار',img:'region2',foe:'خارپشت وحشی',loot:'خار کهربایی'},3:{n:'تپه‌های خاکستر',img:'region3',foe:'گولم مذاب',loot:'سنگ مذاب'},4:{n:'دره کریستال یخ',img:'region4',foe:'گرگ یخی',loot:'کریستال یخ'},5:{n:'خرابه‌های شن',img:'region5',foe:'عقرب شن',loot:'کهربای شن'},6:{n:'مرداب سم',img:'region6',foe:'مار مرداب',loot:'زهر مرداب'},7:{n:'جزیره‌های آسمان',img:'region7',foe:'عقاب طوفان',loot:'پر آسمان'},8:{n:'جهان زیرین ابسیدین',img:'region8',foe:'شیطان ابسیدین',loot:'ابسیدین سیاه'},9:{n:'دشت طوفان',img:'region3',foe:'گرگ طوفان',loot:'سنگ طوفان'},10:{n:'تخت خلأ',img:'region10',foe:'نگهبان خلأ',loot:'کریستال خلأ'}};
 let curRegion=1;
 im('forest','assets/redesign/designed/pixel-forest.webp');
 im('settlement','assets/redesign/designed/pixel-settlement.webp');
@@ -928,7 +932,7 @@ function draw(){
  if(scene==='ironhollow'){sign('آبادی آیرون‌هالو',w.w/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.w/2,205,.85)}
  if(scene==='settlement'){sign('آبادی گرین‌فیلد',w.w/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.w/2,205,.85)}
  if(scene==='forest'){sign('جنگل سوخته · سطح ۱ تا ۱۰',w.w/2,150,1);sign('منطقه ۲ · شمال',w.w/2,240,.9);sign('برگشت به شهر · جنوب',w.w/2,w.h-70,1)}
- if(scene==='region'){sign('منطقه '+curRegion+' · '+REGIONS[curRegion].n+' · سطح '+((curRegion-1)*10+1)+' تا '+(curRegion*10),w.w/2,150,1);sign(curRegion<5?'منطقه '+(curRegion+1)+' · شمال':'پایان مسیر فعلی',w.w/2,240,.9);sign('برگشت · جنوب',w.w/2,w.h-70,1)}
+ if(scene==='region'){sign('منطقه '+curRegion+' · '+REGIONS[curRegion].n+' · سطح '+((curRegion-1)*10+1)+' تا '+(curRegion*10),w.w/2,150,1);sign(curRegion<10?'منطقه '+(curRegion+1)+' · شمال':'پایان مسیر فعلی',w.w/2,240,.9);sign('برگشت · جنوب',w.w/2,w.h-70,1)}
 
  // living objects: chimney smoke, swaying banners/grass, birds, fountain rings, candle flames
  if(scene==='city'){
@@ -1052,7 +1056,7 @@ function draw(){
  }
  if(scene==='forest')near=hero.y<215?{t:'🌲 رفتن به منطقه ۲ · بیشه خار (سطح ۱۱)',nextRegion:2}:hero.y>w.h-190?{t:'🏙 برگشت به شهر',back:1}
   :tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر',battle:1}:{t:'✋ تعامل'};
- if(scene==='region')near=hero.y<215?(curRegion<5?{t:'🌲 رفتن به منطقه '+(curRegion+1)+' (سطح '+(curRegion*10+1)+')',nextRegion:curRegion+1}:{t:'✋ تعامل'}):hero.y>w.h-190?{t:'↩ برگشت به منطقه قبل',prevRegion:1}:tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با '+REGIONS[curRegion].foe,battle:1}:{t:'✋ تعامل'};
+ if(scene==='region')near=hero.y<215?(curRegion<10?{t:'🌲 رفتن به منطقه '+(curRegion+1)+' (سطح '+(curRegion*10+1)+')',nextRegion:curRegion+1}:{t:'✋ تعامل'}):hero.y>w.h-190?{t:'↩ برگشت به منطقه قبل',prevRegion:1}:tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با '+REGIONS[curRegion].foe,battle:1}:{t:'✋ تعامل'};
  const at=near?near.t:'✋ تعامل';if(at!==actText){actText=at;document.getElementById('act').textContent=at}
  renderHud();
 }
