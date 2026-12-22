@@ -303,3 +303,9 @@ console.log('simple-engine balance-1-100 ok');
 // online presence + admin audit
 for(const k of ['BroadcastChannel','etranom-presence','adminPanel','adminAct','لاگ حسابرسی','حاضر الان'])if(!html.includes(k))throw new Error('online-admin missing '+k);
 console.log('simple-engine online-admin-audit ok');
+
+// critical recovery: purple void / save / gates / bounds
+for(const k of ['loadSave','etranom-simple-backup','richer backup wins','invalid scene/coords recover to city fountain','hero.x=Math.max(-w.ox+70','score=dist-','go(\'inside\',896,1060)','c=document.createElement(\'canvas\'); // sharper anime texture cache'])
+ if(!html.includes(k))throw new Error('critical recovery missing '+k);
+if(html.includes('cachec=document'))throw new Error('outer cache commented-out bug returned');
+console.log('simple-engine critical-recovery ok');
