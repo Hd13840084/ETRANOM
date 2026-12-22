@@ -23,6 +23,8 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Zone mastery: each of 60 zones 3 wins + 1 gather = one-time coin/xp/material reward, tracker shows progress; fixed comment-swallowed gather material + saved-class hero image restore
 - Anime battle damage floaters + slash + crit (93c8af6); balance 1-100 simulation-verified (8cf33a8): lv1 ~64% bare, lv5-100 winnable 6-11 turns
 
+- Anime album: 8 photo spots city/settlements/forest/region/inside, one-time rewards; vignette gradient cached (FPS)
+
 ## Remaining (exact)
 1. Live-verify latest commits in browser (city/settlements/forest/interiors, FPS, interact button)
 2. Real multi-account online test: presence/movement/party/guild/market/PvP/chat/trade (classic.html)

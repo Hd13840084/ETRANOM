@@ -374,3 +374,6 @@ for(const t of ['namePlate','minimap half-rate'])assert(html.includes(t),'fps2 '
 console.log('simple-engine fps-nameplate ok');
 
 assert(html.includes('anime sakura trees'),'sakura');console.log('simple-engine anime-sakura ok');
+
+for(const k of ['SPOTS','albumPanel','function snap(','آلبوم انیمه‌ای','vignette gradient cached'])assert(html.includes(k),'album '+k);
+console.log('simple-engine anime-album-fps ok');
