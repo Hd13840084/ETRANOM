@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-natural-animations-v149">
-<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-22-natural-animations-v149"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-22-natural-animations-v149"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-22-natural-animations-v149">
+<meta name="etranom-build" content="2026-12-22-online-account-v150">
+<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-22-online-account-v150"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-22-online-account-v150"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-22-online-account-v150">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -44,10 +44,28 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 .log{background:#0007;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:2;max-height:180px;overflow:auto}
 @media (max-height:500px){#mini{display:none}#status{min-width:160px;padding:6px 10px}.qb{width:50px;height:50px}}
 @media (max-width:640px){#status{min-width:164px;padding:6px 9px}#status .nm{font-size:14px}#coins{font-size:12px}.qb{width:52px;height:52px;font-size:11px}#mini{top:calc(136px + env(safe-area-inset-top,0px))}#mini canvas{width:118px;height:91px}#joy{width:104px;height:104px}#act{padding:12px 28px;font-size:17px}} /* v129 compact HUD portrait: houses/map visible, not covered */
+
+#onlineBadge{position:fixed;z-index:11;top:calc(42px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#10251acc;border:1.5px solid #4ade80;border-radius:999px;padding:2px 12px;font-weight:900;font-size:12px;color:#bbf7d0;display:none}
+#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=2026-12-22-online-account-v150') center/cover}
+#authGate.hidden{display:none}
+#authCard{width:min(430px,94vw);background:linear-gradient(165deg,#2e1f52f2,#180f30f5);border:2.5px solid #d4af37;border-radius:24px;padding:24px 22px;box-shadow:0 18px 55px #000;text-align:center}
+#authCard h1{margin:0;color:#ffe9a8;font-size:34px;letter-spacing:1px}
+#authCard .authSub{color:#d8c9ff;line-height:1.9;margin:6px 0 16px;font-weight:800}
+#authCard label{display:block;text-align:right;color:#ffe9a8;font-weight:900;margin:12px 2px 5px}
+#authCard input{width:100%;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22;color:#fff;padding:13px 14px;font:800 16px Vazirmatn,Tahoma;direction:ltr;text-align:left}
+#authCard input:focus{outline:2px solid #ffe9a8;border-color:#ffe9a8}
+.authBtns{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:18px}
+.authBtns button{border-radius:15px;padding:14px 10px;font:900 17px Vazirmatn,Tahoma;cursor:pointer}
+#loginBtn{background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2.5px solid #fff2c4}
+#signupBtn{background:linear-gradient(#4a3380,#2c1c55);color:#ffe9a8;border:2px solid #d4af37}
+.authBtns button:disabled{opacity:.55;cursor:wait}
+#authNote{min-height:30px;color:#ffd7d7;line-height:1.8;font-weight:800;margin-top:13px}
+.authOnline{color:#86efac;font-weight:900;margin-top:4px}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="fps">FPS —</div>
-<div class="hud" id="status"><span class="nm">Eron</span><span class="lv" id="lv">سطح ۱ از ۱۰۰</span>
+<div id="onlineBadge">🟢 آنلاین • ۱ بازیکن</div>
+<div class="hud" id="status"><span class="nm" id="heroName">Eron</span><span class="lv" id="lv">سطح ۱ از ۱۰۰</span>
 <div class="bar" id="hp"><i></i><span></span></div><div class="bar" id="mp"><i></i><span></span></div><div class="bar" id="xp"><i></i><span></span></div>
 <div id="coins">🪙 ۰</div></div>
 <div class="hud" id="quick">
@@ -57,10 +75,17 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="joy"><div id="joyKnob"></div></div>
 <button id="pot">🧪<small id="potN">۳</small></button>
 <div id="toast"></div>
+<div id="authGate"><form id="authCard" autocomplete="on">
+<h1>ETRANOM</h1><div class="authSub">🏰 شهر خاکستر آنلاین<br>با حساب بازی خودت وارد شو؛ شخصیت و پیشرفتت روی حسابت ذخیره می‌شود.</div>
+<label for="authEmail">ایمیل</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+<label for="authPassword">رمز عبور</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••">
+<div class="authBtns"><button id="loginBtn" type="submit">ورود به بازی</button><button id="signupBtn" type="button">ساخت حساب</button></div>
+<div id="authNote">در حال اتصال به سرور آنلاین…</div><div class="authOnline">🟢 آنلاین</div>
+</form></div>
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-natural-animations-v149'; /* design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced */
+const BUILD='2026-12-22-online-account-v150'; /* design shown first v149 online account login, design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced, Supabase account first, realtime presence, cloud save merge */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -105,7 +130,7 @@ let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,skin:0,quests:{},don
 try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem('etranom-simple-v1');
  if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];}}}catch(e){}
 const maxHp=()=>100+S.lv*12,maxMp=()=>50+S.lv*5,xpNeed=()=>S.lv*100;
-let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}},400)}
+let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}},400);if(window.scheduleCloudSave)window.scheduleCloudSave()}
 addEventListener('pagehide',()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}});
 const hero={x:1024,y:1160,dir:1,face:'s',phase:0,moving:false,running:false,speed:0,vx:0,vy:0,lean:0,sway:0,actionT:0,turnT:0,dust:[]}; /* v149 natural acceleration, braking, lean and stride state */
 let scene='city',curB=null,near=null,panelOpen=false,battle=null,entranceAnim=null,heroAlpha=1;
@@ -197,7 +222,7 @@ document.querySelectorAll('.qb').forEach(btn=>btn.addEventListener('click',()=>{
  if(p==='menu')openPanel('<h2>☰ منو</h2><div class="item">🧙 Eron — سطح '+fa(S.lv)+' از ۱۰۰<br>⚔️ حمله '+fa(S.atk)+' &nbsp; 🛡️ دفاع '+fa(S.def)+'<br>❤️ '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp; 🔷 '+fa(Math.round(S.mp))+'/'+fa(maxMp())+'</div>'+
   '<div class="row"><button class="btn" onclick="showQuests()">📜 مأموریت‌ها</button><button class="btn" onclick="showMap()">🌍 نقشه</button></div>'+
    '<div class="row"><button class="btn" onclick="toggleHeroStyle()">🧑 قهرمان: '+(S.heroStyle?'کماندار زن':'شوالیه مرد')+'</button><button class="btn" onclick="showMap()">🌍 نقشه شهر</button></div>'+'<div class="row"><button class="btn" onclick="cycleZoom()">🔍 زوم: '+fa(S.zoom*100)+'٪</button><button class="btn" onclick="toggleSound()">🔊 صدا: '+(S.sound?'روشن':'خاموش')+'</button></div>'+
-  '<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button><button class="btn" onclick="resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}));
+  '<div class="row"><button class="btn" onclick="showOnline()">🟢 بازیکن‌های آنلاین ('+fa(onlineCount())+')</button><button class="btn" onclick="signOutAccount()">↩️ خروج از حساب</button></div>'+'<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button><button class="btn" onclick="resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}));
 function drink(){if(S.pot<1)return toast('معجون نداری!');S.pot--;S.hp=clamp(S.hp+60,0,maxHp());hud();save();toast('🧪 +۶۰ جان');closePanel()}
 $('pot').addEventListener('click',drink);
 function toggleHeroStyle(){S.heroStyle=S.heroStyle?0:1;save();closePanel();toast(S.heroStyle?'🏹 قهرمان کماندار زن انتخاب شد':'⚔️ قهرمان شوالیه مرد انتخاب شد')}
@@ -456,6 +481,7 @@ function drawCity(cam){ /* exact v141 wall city plate, animated hero/NPC/entranc
  ents.push({y:FOUNTAIN.y+60,x:FOUNTAIN.x,f:drawFountain});
  for(const n of npcs)ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
  for(const c of CATS)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
+ for(const rp of remotePlayers.values())ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)}); /* v150 real online players in Ash City */
  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
  ents.sort((a,b)=>a.y-b.y);
  const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220;
@@ -512,6 +538,7 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
   for(const d of hero.dust)d.a+=1/60;hero.dust=hero.dust.filter(d=>d.a<.55);
   for(const c of CATS)updateCat(c,1/60)}}
  if(now-miniT>700){miniT=now;drawMini()}
+ publishPresence();updateRemotePlayers(dt);
  near=findNear();
  const act=$('act');const lbl=near?near.label:'✋ تعامل';
  if(act.textContent!==lbl)act.textContent=lbl;
@@ -522,6 +549,184 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
  if(scene==='city')drawCity(cam);else drawInterior();
  x.setTransform(DPR,0,0,DPR,0,0);
 }
+
+/* ===== v150 online account: design shown first, Eron approved =====
+   Supabase (سوپابیس؛ سرور و پایگاه داده آنلاین بازی) account first like the
+   original game, realtime presence for real players in Ash City, and cloud
+   save merged into the existing game_saves row so the legacy character and
+   inventory are never overwritten by the small Ash City state. Presence is
+   Realtime-only (no database writes), heartbeat 30s and silent while hidden,
+   so the Disk IO budget is not filled. No extra HUD buttons. */
+const SUPABASE_URL='https://oqqhtctqzffglorurdhg.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_6-jModjPqRglQfAiHJc5iw_9Ifh-VAM';
+let supabase=null,currentUser=null,profileName='Eron',presenceChannel=null,cloudSaveRevision=null,legacySave=null,cloudSaveTimer=null,cloudSaving=false,lastPresenceAt=0,lastPresenceKey='';
+const remotePlayers=new Map();
+function onlineCount(){return 1+remotePlayers.size}
+const escHtml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setOnlineBadge(){const e=$('onlineBadge');e.style.display=currentUser?'block':'none';
+ e.textContent='🟢 آنلاین • '+fa(onlineCount())+' بازیکن'}
+function authSay(t){$('authNote').textContent=t}
+function setAuthBusy(v){$('loginBtn').disabled=v;$('signupBtn').disabled=v}
+async function loadSupabaseClient(){
+ const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','https://esm.sh/@supabase/supabase-js@2'];
+ let lastErr=null;
+ for(const url of urls){try{
+   const mod=await Promise.race([import(url),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),9000))]);
+   return mod.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ }catch(e){lastErr=e}}
+ throw lastErr||new Error('Supabase SDK load failed')}
+function applyCloudCityState(city){
+ if(!city||typeof city!=='object')return;
+ for(const k of['lv','xp','coins','hp','mp','pot','atk','def','skin','heroStyle'])if(isFinite(city[k]))S[k]=city[k];
+ if(city.quests&&typeof city.quests==='object')S.quests=city.quests;
+ if(city.done&&typeof city.done==='object')S.done=city.done;
+ hud()}
+async function loadAccountData(){
+ try{
+  const {data:profile}=await supabase.from('player_profiles')
+   .select('display_name,username,player_level,player_class').eq('user_id',currentUser.id).maybeSingle();
+  if(profile){profileName=profile.display_name||profile.username||profileName;
+   $('heroName').textContent=profileName}
+ }catch(e){console.warn('[ETRANOM online] profile load deferred',e)}
+ try{
+  const {data,error}=await supabase.from('game_saves')
+   .select('save_data,updated_at').eq('user_id',currentUser.id).maybeSingle();
+  if(error)throw error;
+  if(data){legacySave=(data.save_data&&typeof data.save_data==='object')?data.save_data:{};
+   cloudSaveRevision=data.updated_at||null;
+   applyCloudCityState(legacySave.ashCityV150)}
+ }catch(e){console.warn('[ETRANOM online] cloud save load deferred',e)}}
+window.scheduleCloudSave=function(){
+ if(!supabase||!currentUser)return;
+ clearTimeout(cloudSaveTimer);
+ cloudSaveTimer=setTimeout(saveCloudNow,12000)}; /* light cloud save, not every action */
+async function saveCloudNow(){
+ if(!supabase||!currentUser||cloudSaving)return;cloudSaving=true;
+ try{
+  const merged={...(legacySave||{}),ashCityV150:{...S,quests:S.quests,done:S.done}};
+  const {data,error}=await supabase.rpc('etranom_save_game_state_v1643',
+   {p_save_data:merged,p_expected_updated_at:cloudSaveRevision});
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  if(result&&result.conflict){legacySave=result.state||legacySave;
+   cloudSaveRevision=result.server_updated_at||cloudSaveRevision;
+   applyCloudCityState(legacySave&&legacySave.ashCityV150);
+   toast('☁️ ذخیره ابری تازه‌تر بود و همان برگشت.')}
+  else if(result&&result.success){legacySave=merged;cloudSaveRevision=result.updated_at||cloudSaveRevision}
+ }catch(e){console.warn('[ETRANOM online] cloud save deferred',e)}
+ finally{cloudSaving=false}}
+function presenceMeta(){
+ return{user_id:currentUser.id,display_name:profileName,player_level:S.lv,
+  hero_style:S.heroStyle,scene,x:Math.round(hero.x),y:Math.round(hero.y),
+  face:hero.face,dir:hero.dir,moving:!!hero.moving,running:!!hero.running,
+  state:document.visibilityState==='hidden'?'away':'online',last_seen:new Date().toISOString()}}
+async function trackPresence(force){
+ if(!presenceChannel||!currentUser)return;
+ if(document.visibilityState==='hidden'&&!force)return; /* hidden tab silent */
+ const meta=presenceMeta(),key=[meta.scene,meta.x,meta.y,meta.face,meta.moving,meta.running,meta.player_level].join('|');
+ const now=Date.now();
+ if(!force&&key===lastPresenceKey&&now-lastPresenceAt<30000)return;
+ if(!force&&now-lastPresenceAt<1200)return; /* movement presence at most about once a second */
+ lastPresenceAt=now;lastPresenceKey=key;
+ try{await presenceChannel.track(meta)}catch(e){console.warn('[ETRANOM online] presence track deferred',e)}}
+function publishPresence(){if(currentUser&&presenceChannel)trackPresence(false)}
+function rebuildRemotePlayers(){
+ if(!presenceChannel)return;
+ const state=presenceChannel.presenceState()||{},seen=new Set();
+ for(const [id,metas] of Object.entries(state)){
+  if(!currentUser||id===currentUser.id)continue;
+  const list=Array.isArray(metas)?metas:[metas];
+  const meta=list.filter(Boolean).sort((a,b)=>String(b.last_seen||'').localeCompare(String(a.last_seen||'')))[0];
+  if(!meta||meta.scene!=='city'||!isFinite(meta.x)||!isFinite(meta.y))continue;
+  seen.add(id);const old=remotePlayers.get(id);
+  remotePlayers.set(id,{id,name:String(meta.display_name||'ماجراجو').slice(0,24),
+   lv:Math.max(1,Number(meta.player_level)||1),style:meta.hero_style?1:0,
+   x:old?old.x:Number(meta.x),y:old?old.y:Number(meta.y),tx:Number(meta.x),ty:Number(meta.y),
+   face:meta.face||'s',dir:meta.dir<0?-1:1,moving:!!meta.moving,running:!!meta.running,phase:old?old.phase:0})}
+ for(const id of remotePlayers.keys())if(!seen.has(id))remotePlayers.delete(id);
+ setOnlineBadge()}
+function updateRemotePlayers(dt){
+ for(const rp of remotePlayers.values()){
+  const dx=rp.tx-rp.x,dy=rp.ty-rp.y,d=Math.hypot(dx,dy);
+  if(d>1){const step=Math.min(d,(rp.running?430:285)*dt);rp.x+=dx/d*step;rp.y+=dy/d*step;rp.phase+=step/54}
+  else if(rp.moving)rp.phase+=dt*5}}
+function drawRemotePlayer(rp){
+ const st=rp.style,base=(4+st)*8;
+ let idx=base,bob=Math.sin(T*1.85+rp.phase)*1.2;
+ if(rp.moving){bob=Math.max(0,Math.sin(rp.phase*Math.PI/3.9))*(rp.running?4:2);
+  if(rp.face==='e'||rp.face==='w')idx=(st*2+(rp.running?1:0))*8+(Math.floor(gaitPos(rp.phase))%8);
+  else idx=rp.face==='n'?base+4+(Math.floor(gaitPos(rp.phase))%2)*2:base+(Math.floor(gaitPos(rp.phase))%2)*2}
+ drawFrame(heroAnim,idx,rp.x,rp.y,146,rp.dir,.96,bob,0,{});
+ label(rp.x,rp.y-132,'🟢 '+rp.name+' • سطح '+fa(rp.lv),'#4ade80',21)}
+async function startPresence(){
+ if(presenceChannel)await supabase.removeChannel(presenceChannel).catch(()=>{});
+ presenceChannel=supabase.channel('etranom:global-presence',{config:{presence:{key:currentUser.id}}});
+ presenceChannel.on('presence',{event:'sync'},rebuildRemotePlayers)
+  .on('presence',{event:'join'},rebuildRemotePlayers)
+  .on('presence',{event:'leave'},rebuildRemotePlayers);
+ await new Promise(resolve=>{
+  const timer=setTimeout(resolve,8000);
+  presenceChannel.subscribe(async status=>{
+   if(status==='SUBSCRIBED'){clearTimeout(timer);await trackPresence(true);rebuildRemotePlayers();resolve()}
+   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){clearTimeout(timer);resolve()}})});
+ setInterval(()=>trackPresence(false),30000)} /* 30s heartbeat, hidden tab silent */
+async function enterGame(session){
+ currentUser=session.user;
+ await loadAccountData();
+ $('authGate').classList.add('hidden');setOnlineBadge();hud();
+ await startPresence();setOnlineBadge();
+ toast('🟢 آنلاین شدی، '+profileName+'! بازیکن‌های واقعی شهر را می‌بینی.');
+ window.scheduleCloudSave()}
+function authErrorFa(e){
+ const m=(e&&e.message)||String(e||'');
+ if(/invalid login credentials/i.test(m))return 'ایمیل یا رمز عبور نادرست است.';
+ if(/already registered|already exists/i.test(m))return 'این ایمیل قبلاً حساب دارد؛ با همان ایمیل وارد شو.';
+ if(/password/i.test(m)&&/6|least|short/i.test(m))return 'رمز عبور باید حداقل ۶ نویسه باشد.';
+ if(/email/i.test(m)&&/invalid|valid/i.test(m))return 'ایمیل معتبر وارد کن.';
+ return 'اتصال آنلاین انجام نشد: '+m}
+async function authAction(signup){
+ if(!supabase)return authSay('سرور آنلاین هنوز آماده نیست؛ چند لحظه صبر کن.');
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||!password)return authSay('ایمیل و رمز عبور را وارد کن.');
+ if(password.length<6)return authSay('رمز عبور باید حداقل ۶ نویسه باشد.');
+ setAuthBusy(true);authSay(signup?'در حال ساخت حساب…':'در حال ورود…');
+ try{
+  const req=signup?supabase.auth.signUp({email,password})
+                  :supabase.auth.signInWithPassword({email,password});
+  const {data,error}=await Promise.race([req,
+   new Promise((_,rej)=>setTimeout(()=>rej(new Error('مهلت اتصال تمام شد؛ اینترنت را بررسی کن.')),15000))]);
+  if(error)throw error;
+  if(data&&data.session)await enterGame(data.session);
+  else authSay('حساب ساخته شد؛ حالا با همان ایمیل و رمز عبور وارد شو.');
+ }catch(e){authSay(authErrorFa(e))}
+ finally{setAuthBusy(false)}}
+$('authCard').addEventListener('submit',e=>{e.preventDefault();authAction(false)});
+$('signupBtn').addEventListener('click',()=>authAction(true));
+function showOnline(){
+ const rows=[...remotePlayers.values()].map(rp=>'<div class="item">🟢 <b>'+escHtml(rp.name)+'</b> — سطح '+fa(rp.lv)+' — شهر خاکستر</div>').join('');
+ openPanel('<h2>🟢 بازیکن‌های آنلاین</h2><div class="sub">تو: <b>'+escHtml(profileName)+'</b> — سطح '+fa(S.lv)+'<br>الان '+fa(onlineCount())+' بازیکن در شهر خاکستر آنلاین است. بازیکن‌های واقعی کنار فواره و خیابان‌ها دیده می‌شوند.</div>'+
+  (rows||'<div class="item">فعلاً بازیکن دیگری در شهر نیست؛ وقتی کسی وارد شود همین‌جا و روی نقشه دیده می‌شود.</div>')+closeBtn)}
+async function signOutAccount(){
+ try{await saveCloudNow();
+  if(presenceChannel)await supabase.removeChannel(presenceChannel);
+  await supabase.auth.signOut({scope:'local'})}catch(e){}
+ location.reload()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')trackPresence(true)});
+addEventListener('pagehide',()=>{if(currentUser)saveCloudNow()});
+(async function initOnline(){
+ try{
+  supabase=await loadSupabaseClient();
+  const {data,error}=await supabase.auth.getSession();
+  if(error)throw error;
+  if(data&&data.session){
+   const {data:u,error:ue}=await supabase.auth.getUser();
+   if(!ue&&u&&u.user&&u.user.id===data.session.user.id){await enterGame(data.session);return}
+   await supabase.auth.signOut({scope:'local'}).catch(()=>{})}
+  authSay('با حساب بازی خودت وارد شو یا حساب تازه بساز.');
+ }catch(e){console.warn('[ETRANOM online] init deferred',e);
+  authSay('اتصال به سرور آنلاین انجام نشد؛ اینترنت را بررسی کن و صفحه را دوباره باز کن.')}
+})();
+
 hud();drawMini();requestAnimationFrame(frame); /* old-video HUD minimap, no tint over extracted plate */
-setTimeout(()=>toast('🏰 به شهر خاکستر خوش آمدی؛ کنار هر ساختمان برو و تعامل بزن.'),600);
+/* welcome toast after online account login */
 </script></body></html>

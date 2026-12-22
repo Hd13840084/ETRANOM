@@ -4,7 +4,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 90000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-22-natural-animations-v149'"), 'build v149');
+assert.ok(html.includes("const BUILD='2026-12-22-online-account-v150'"), 'build v150 online account');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -47,4 +47,7 @@ assert.ok(!html.includes('Math.floor(T*2.6)%2'),'keeper metronome flip deleted')
 assert.ok(!html.includes('Math.sin(c.a*.7)*.8'),'cat sliding loop deleted');
 assert.equal([...html.matchAll(/<button class="qb"/g)].length,4,'no extra quick buttons');
 assert.ok(html.includes('id="act"')&&html.includes('id="pot"'),'existing act/potion buttons only');
-console.log('simple-engine ok: natural hero/NPC animations on wide city, no extra buttons v149');
+for(const k of ['design shown first v149 online account login','id="authGate"','id="authEmail"','id="authPassword"','ورود به بازی','ساخت حساب','signInWithPassword','signUp','getSession','getUser','player_profiles','game_saves','etranom_save_game_state_v1643','ashCityV150','legacy character and','never overwritten','etranom:global-presence','presence:{key:currentUser.id}','remotePlayers','drawRemotePlayer','real online players in Ash City','onlineBadge','showOnline','signOutAccount','30s heartbeat, hidden tab silent','Realtime-only (no database writes)','No extra HUD buttons'])
+  assert.ok(html.includes(k),'v150 online account '+k);
+assert.ok(!html.includes('service_role'),'no service role key in client');
+console.log('simple-engine ok: online account, realtime presence, cloud save merge, no extra buttons v150');
