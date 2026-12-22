@@ -278,3 +278,7 @@ console.log('simple-engine gate-plaza ok');
 // zone-independent gameplay: foe variant + gather node per zone
 for(const k of ['ZONE_FOE','ZONE_NODE','zoneNodePos','gather:1','near.gather','جمع‌آوری'])if(!html.includes(k))throw new Error('zone gameplay missing '+k);
 console.log('simple-engine zone-gameplay ok');
+
+// anime road life culled
+for(const k of ['drawRoadLife','sakura petals','grand avenue lamps','میدان دروازه‌ها'])if(!html.includes(k))throw new Error('road life missing '+k);
+console.log('simple-engine anime-road-life ok');

@@ -878,6 +878,24 @@ const propGrid={};for(const scn in PROPS){const g=new Map();for(const q of PROPS
 function propsInView(b){const g=propGrid[scene],out=[];if(!g)return out;
  for(let cx=Math.floor(b.x0/320);cx<=Math.floor(b.x1/320);cx++)for(let cy=Math.floor(b.y0/320);cy<=Math.floor(b.y1/320);cy++){
   const cell=g.get(cx+','+cy);if(cell)for(const q of cell)if(inView(q,b))out.push(q)}return out} // spatial grid: never scan thousands of props per frame
+function drawRoadLife(w){ // anime road life: lamps, signposts, sakura petals — all viewport-culled (FPS)
+ if(scene==='inside')return;const b=frameBounds||viewBounds(),cx=w.pw/2,cy=w.ph/2;
+ const lamp=(lx,ly)=>{if(lx<b.x0-80||lx>b.x1+80||ly<b.y0-160||ly>b.y1+80)return;
+  x.strokeStyle='#2a1c44';x.lineWidth=7;x.beginPath();x.moveTo(lx,ly);x.lineTo(lx,ly-92);x.stroke();
+  const fl=.75+Math.sin(tNow*5+lx*.01)*.2;
+  x.fillStyle='rgba(255,190,220,'+(.30*fl)+')';x.beginPath();x.arc(lx,ly-104,34,0,7);x.fill();
+  x.fillStyle='#ffd9ec';x.beginPath();x.arc(lx,ly-104,13,0,7);x.fill();
+  x.strokeStyle='#c9a227';x.lineWidth=3;x.stroke()};
+ for(let ly=-w.oy+360;ly<w.ph+w.oy;ly+=520){lamp(cx-150,ly);lamp(cx+150,ly+260)} // grand avenue lamps
+ for(let lx=-w.ox+360;lx<w.pw+w.ox;lx+=520){lamp(lx,cy-150);lamp(lx+260,cy+150)}
+ const posts=scene==='city'?[[cx+190,cy-190,'⬆ میدان دروازه‌ها'],[cx+190,cy+230,'⬇ گرین‌فیلد'],[cx-430,cy-190,'⬅ روت‌وود'],[cx+430,cy+230,'➡ آیرون‌هالو']]:[[cx+190,cy-190,'⬆ ادامه راه'],[cx+190,cy+230,'⬇ برگشت']];
+ for(const[px,py,tx]of posts)if(Math.hypot(hero.x-px,hero.y-py)<850){
+  x.fillStyle='#4a3220';x.fillRect(px-6,py-70,12,70);sign(tx,px,py-92,.92)}
+ if(detail>.35)for(let i=0;i<26;i++){ // drifting sakura petals, deterministic, no allocation
+  const px=b.x0+((hash2(i,3)*1600+tNow*(24+i))%Math.max(1,b.x1-b.x0));
+  const py=b.y0+((hash2(3,i)*1100+tNow*(16+i*.7))%Math.max(1,b.y1-b.y0));
+  x.save();x.translate(px,py);x.rotate(tNow+i);x.fillStyle='rgba(255,183,213,.75)';
+  x.beginPath();x.ellipse(0,0,7,4,0,0,7);x.fill();x.restore()}}
 function drawGroundDetails(w){
  const b=frameBounds||viewBounds();
  for(const q of propsInView(b))if(scene!=='city'&&scene!=='forest'&&!q.tall&&((q.seed*37)%1)<detail+.25)drawProp(q); // detail budget sheds ground dressing first
@@ -1150,7 +1168,7 @@ function draw(){
  x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#17102a';x.fillRect(0,0,W,H);
  x.save();x.translate(W/2,H/2);x.scale(sc,sc);x.translate(-cam.x,-cam.y);
  const img=IMG[w.img];
- drawGround(w);drawGroundDetails(w); // separate tiles/props, never one plate image
+ drawGround(w);drawRoadLife(w);drawGroundDetails(w); // separate tiles/props, never one plate image
  // super-graphical living light (video style): hero glow, crystal pulse, fog
  if(detail>.55){const hg=x.createRadialGradient(hero.x,hero.y-40,8,hero.x,hero.y-40,210);
   hg.addColorStop(0,'rgba(255,220,150,.30)');hg.addColorStop(1,'rgba(255,220,150,0)');
