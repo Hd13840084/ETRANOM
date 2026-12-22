@@ -180,8 +180,8 @@ assert.match(html,/battle\('dungeon',1\)/,'dungeon waves');
 console.log('chain stages ok');
 
 // balance playtest + drops/quest depth + online panel stage
-assert.match(html,/75\+areaLv\(\)\*9/,'playtested foe HP scaling');
-assert.match(html,/30\+S\.lv\*7/,'hero damage scales with level');
+assert.match(html,/60\+areaLv\(\)\*9/,'playtested foe HP scaling');
+assert.match(html,/30\+S\.lv\*8/,'hero damage scales with level');
 assert.match(html,/ضربه بحرانی/,'critical hits');
 assert.match(html,/Math\.random\(\)<\.35\)mats\.push/,'bonus material drop');
 assert.match(html,/کریستال خلأ اسطوره‌ای/,'mythic 2% final boss drop');
@@ -295,3 +295,7 @@ console.log('simple-engine outer-texture-districts-fps ok');
 // anime battle damage floaters + slash
 for(const k of ['dmgfloat','B.lastDmg','B.lastCrit','@keyframes slash'])if(!html.includes(k))throw new Error('battle floater missing '+k);
 console.log('simple-engine anime-battle-floaters ok');
+
+// balance 1-100 simulation-verified scaling
+for(const k of ['(60+areaLv()*9)*(1+(curRegion-1)*.12)','30+S.lv*8'])if(!html.includes(k))throw new Error('balance missing '+k);
+console.log('simple-engine balance-1-100 ok');
