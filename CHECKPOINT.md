@@ -56,3 +56,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime runes: 4 engraved runes x10 levels, coin+material, real atk/def/crit/regen in battle
 
 - Anime training academy: daily 3 tries, accuracy tiers coin/xp
+
+- Anime login streak: 7-day calendar, consecutive-day chain, real coin/potion/xp rewards
