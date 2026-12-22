@@ -123,7 +123,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 @media(max-width:480px){#top{display:grid;grid-template-columns:1fr 1fr;gap:5px}#top button{width:46px}#place{top:calc(242px + env(safe-area-inset-top));max-width:118px;font-size:11px}}
 @media(max-height:500px){#place{display:none}#tracker{top:calc(190px + env(safe-area-inset-top));font-size:11px;line-height:1.5}}
 </style></head><body>
-<canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div><script>setTimeout(()=>{const b=document.getElementById('boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),600)}},8000);/* boot failsafe: veil never traps the player boot-failsafe-syntax-v22 */</script>
+<canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div><script>const bootOff=()=>{const b=document.getElementById('boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),600)}};setTimeout(bootOff,2500);addEventListener('pointerdown',bootOff,{once:true});/* boot failsafe: veil never traps the player boot-failsafe-syntax-v22 clean entry tap or 2.5s */</script>
 <div class="hud" id="stat"><img class="face" src="assets/redesign/anime/hero-warrior.webp" alt="Eron"><div>
 <div><b>Eron</b> <span id="lvb">سطح ۱</span> <span class="price">🪙 <span id="coinv">۰</span></span> <span id="clockv">🌅 صبح</span></div> <!-- Hybrid 16: UI game clock -->
 <div class="barwrap"><div class="mbar mhp" role="progressbar" aria-label="جان"><i id="hpb"></i></div><small id="hpv"></small></div><div class="barwrap"><div class="mbar mmp" role="progressbar" aria-label="مانا"><i id="mpb"></i></div><small id="mpv"></small></div><div class="barwrap"><div class="mbar mxp" role="progressbar" aria-label="تجربه"><i id="xpb"></i></div><small id="xpv"></small></div>
@@ -143,7 +143,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-band23-final-standard-v60'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-clean-first-entry-v61'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -2594,7 +2594,7 @@ function stepSim(dt){
  camShake*=Math.exp(-9*dt);if(camShake<.02)camShake=0; // Band15 shake only landing, time decay capped
  {const kept=band15KeepHero(cam,hero,vw,vh);cam.x=kept.x;cam.y=kept.y} // Band15 hero never leaves view
  cam.x=Math.max(-w.ox+vw/2,Math.min(w.pw+w.ox-vw/2,cam.x));cam.y=Math.max(-w.oy+vh/2,Math.min(w.ph+w.oy-vh/2,cam.y));
- if(scene==='city'&&hero.x>-80&&hero.x<w.pw+80&&hero.y>-80&&hero.y<w.ph+80){ // core plate fills frame like first superb version
+ if(['city','settlement','rootwood','ironhollow'].includes(scene)&&hero.x>-80&&hero.x<w.pw+80&&hero.y>-80&&hero.y<w.ph+80){ // core plate fills frame like first superb version
   cam.x=Math.max(Math.min(vw/2,w.pw/2),Math.min(Math.max(w.pw-vw/2,w.pw/2),cam.x));
   cam.y=Math.max(Math.min(vh/2,w.ph/2),Math.min(Math.max(w.ph-vh/2,w.ph/2),cam.y))}
  if(vw>=w.w)cam.x=w.pw/2;if(vh>=w.h)cam.y=w.ph/2;
@@ -2629,20 +2629,21 @@ function draw(){
  x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#17102a';x.fillRect(0,0,W,H);if(Math.abs(camYaw)>.01){try{x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(0,0,W,H)}catch(e){}} // rotation corners filled ground, never empty void
  x.save();const rcx=snapCam(cam.x,sc),rcy=snapCam(cam.y,sc);x.translate(W/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0),H/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0));x.rotate(camYaw);x.scale(sc,sc);x.translate(-rcx,-rcy); // Band1: orthographic uniform scale + adjustable yaw rotation, pixel-snapped, shake <=3px
  const img=IMG[w.img];
- drawGround(w);drawHybridTerrain(w);drawBand3Terrain(w);drawBand11Water(w); // Band11 water waves reflection foam shore shallow deep city+3 settlements // Band3 layered terrain types details elevation city+3 settlements
- drawBand5Roads(w); // Band5 road network types width plaza curves edges elevation NPC city+3 settlements
- drawBand17Identity(w);drawBand18Env(w); // Band18 environmental animation leaves grass water smoke lamp birds clouds npc shadows-time
- if(Math.abs(camYaw)>.02)draw3DGeometry(w); // Band1 real 3D prism depth layer, visible while camera rotated
+ const cleanCore=['city','settlement','rootwood','ironhollow'].includes(scene); // clean first-superb map: plate is the map, band systems stay, overlay layers off
+ drawGround(w);if(!cleanCore)drawHybridTerrain(w);if(!cleanCore)drawBand3Terrain(w);if(!cleanCore)drawBand11Water(w); // Band11 water waves reflection foam shore shallow deep city+3 settlements // Band3 layered terrain types details elevation city+3 settlements
+ if(!cleanCore)drawBand5Roads(w); // Band5 road network types width plaza curves edges elevation NPC city+3 settlements
+ if(!cleanCore){drawBand17Identity(w);drawBand18Env(w)} else drawBand18Env(w); // clean: no identity tint/banners, only subtle env animation // Band18 environmental animation leaves grass water smoke lamp birds clouds npc shadows-time
+ if(!cleanCore&&Math.abs(camYaw)>.02)draw3DGeometry(w); // Band1 real 3D prism depth layer, visible while camera rotated; clean core: no prism overlay on plate buildings
  if(scene!=='city'&&scene!=='settlement')drawRoadLife(w);
- drawGroundDetails(w);drawBand2Graphics(w); // Band2 graphics detail layer city+3 settlements
- drawBand8Ladders(w);drawBand12Doors();drawBand13Chests(); // Band13 chests // Band8 ladders + Band12 open-door glow city+3 settlements
+ if(!cleanCore){drawGroundDetails(w);drawBand2Graphics(w)} // Band2 graphics detail layer city+3 settlements; clean core plate already detailed
+ drawBand8Ladders(w);if(!cleanCore)drawBand12Doors();drawBand13Chests(); // Band13 chests // Band8 ladders + Band12 open-door glow city+3 settlements
  // super-graphical living light (video style): hero glow, crystal pulse, fog
  {const L=lightState(),hr=150+L.dark*150; // Band10 hero lantern: warm pool grows as night falls
-  if(BAND10.scope.includes(scene)){const hg=x.createRadialGradient(hero.x,hero.y-40,8,hero.x,hero.y-40,hr);
+  if(!cleanCore&&BAND10.scope.includes(scene)){const hg=x.createRadialGradient(hero.x,hero.y-40,8,hero.x,hero.y-40,hr);
    hg.addColorStop(0,'rgba(255,214,140,'+(.05+L.lampOn*.35).toFixed(3)+')');hg.addColorStop(1,'rgba(255,190,90,0)');
    x.fillStyle=hg;x.beginPath();x.arc(hero.x,hero.y-40,hr,0,7);x.fill();
    if(L.dark>.35){x.fillStyle='rgba(255,190,90,'+(.30*L.dark).toFixed(3)+')';x.beginPath();x.ellipse(hero.x,hero.y+8,120,34,0,0,7);x.fill()}}} // lantern ground pool
- if(scene==='city'&&detail>.55){const pu=.5+Math.sin(tNow*2.2)*.18;
+ if(!cleanCore&&scene==='city'&&detail>.55){const pu=.5+Math.sin(tNow*2.2)*.18;
   const cg=x.createRadialGradient(fountain.x,fountain.y-190,10,fountain.x,fountain.y-190,430);
   cg.addColorStop(0,'rgba(190,110,255,'+pu*.5+')');cg.addColorStop(1,'rgba(150,70,255,0)');
   x.fillStyle=cg;x.beginPath();x.arc(fountain.x,fountain.y-190,430,0,7);x.fill();
@@ -2658,7 +2659,7 @@ function draw(){
   ig.addColorStop(0,'rgba(255,205,120,.22)');ig.addColorStop(1,'rgba(255,160,60,0)');
   x.fillStyle=ig;x.beginPath();x.arc(w.w/2,520,760,0,7);x.fill()}
  // lamp glow flicker + drifting embers (city life)
- if(scene==='city'){
+ if(!cleanCore&&scene==='city'){
   for(const L of detail>.55?lamps:[]){const g=x.createRadialGradient(L[0],L[1],4,L[0],L[1],72);
    g.addColorStop(0,'rgba(255,190,90,'+(.34+Math.sin(tNow*7+L[0])*.07)+')');g.addColorStop(1,'rgba(255,190,90,0)');
    x.fillStyle=g;x.beginPath();x.arc(L[0],L[1],72,0,7);x.fill()}
@@ -2667,17 +2668,19 @@ function draw(){
    x.fillStyle='rgba(216,180,255,'+(.35+.35*Math.sin(tNow*3+i))+')';
    x.beginPath();x.arc(fountain.x+Math.cos(a)*r,fountain.y-40-((tNow*46+i*37)%150),3.4,0,7);x.fill()}
  }
- if(S.fx!==0&&detail>.4)for(const p of embers){x.fillStyle='rgba(255,205,130,.55)';x.beginPath();x.arc(p.x,p.y,2.6*p.s,0,7);x.fill()}
+ if(!cleanCore&&S.fx!==0&&detail>.4)for(const p of embers){x.fillStyle='rgba(255,205,130,.55)';x.beginPath();x.arc(p.x,p.y,2.6*p.s,0,7);x.fill()}
  if(hero.tx!==null)ring(hero.tx,hero.ty,30+Math.sin(tNow*6)*6,'rgba(255,215,106,.95)');
  // designed entrances: arch, opening door, steps, lanterns, hanging sign
  if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1);
   {const sec=(band14Room(insideName)||[])[7]||['🧪 معجون‌ها','⚔ سلاح‌ها','🛡 زره و مواد'];sign(sec[0],300,330,.82);sign(sec[1],w.w-300,330,.82);sign(sec[2],w.w-300,560,.82)};sign('🛎 پیشخوان · '+insideWho,w.w/2,690,.9)} // Band14 distinct sections per building, counter top
  if(scene==='city'){drawGatePlaza();drawJobTower();sign('🌲 دروازه شمالی · جنگل سوخته · سطح ۱ تا ۱۰',704,150,1);
-  for(const d of doors)if(Math.hypot(hero.x-d.x,hero.y-d.y)<340){/* building label once in drawBuilding, no duplicate sign */ // named buildings like reference video, Hybrid 4: door steps + wall lantern beside entrance
+  for(const d of doors)if(!cleanCore&&Math.hypot(hero.x-d.x,hero.y-d.y)<340){/* building label once in drawBuilding, no duplicate sign */ // named buildings like reference video, Hybrid 4: door steps + wall lantern beside entrance
    x.fillStyle='rgba(90,78,110,.9)';x.fillRect(d.x-34,d.y+38,68,9);x.fillRect(d.x-26,d.y+47,52,8);
    const fl=.75+Math.sin(tNow*8+d.x)*.2;x.fillStyle='rgba(255,190,90,'+(.5*fl)+')';x.beginPath();x.arc(d.x+52,d.y-6,13,0,7);x.fill();
    x.fillStyle='#ffd76a';x.beginPath();x.arc(d.x+52,d.y-6,4.5,0,7);x.fill();x.strokeStyle='#3a2400';x.lineWidth=2;x.strokeRect(d.x+46,d.y-16,12,20)}
-  for(const[dn,dx,dy]of CITY_DISTRICTS)if(Math.hypot(hero.x-dx,hero.y-dy)<400)sign(dn,dx,dy,.85)} // district label near only tidy, five Ash City districts
+  for(const[dn,dx,dy]of CITY_DISTRICTS)if(!cleanCore&&Math.hypot(hero.x-dx,hero.y-dy)<400)sign(dn,dx,dy,.85)} // district label near only tidy, five Ash City districts
+ if(cleanCore&&scene==='city')for(const d of doors)if(!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow&&Math.hypot(hero.x-d.x,hero.y-d.y)<300)sign(d.n,d.x,d.y-235,.9); // clean first: one near building label only
+ if(cleanCore&&SETTLE_CELL[scene])for(const h of SETTLE_CELL[scene])if(Math.hypot(hero.x-h[1],hero.y-h[2])<300)sign(h[0],h[1],h[2]-235,.9);
  if(SETTLE[scene]){const st=SETTLE[scene]; // settlements first-superb parity: named houses like city/video, near only (FPS)
   sign(st.icon+' '+st.name+' · برگشت به شهر خاکستر · شمال',w.pw/2,120,1);
   /* settlement house label once in drawSettleBuilding, no duplicate */
@@ -2690,7 +2693,7 @@ function draw(){
 
  // living objects: chimney smoke, swaying banners/grass, birds, fountain rings, candle flames
  if(scene==='city'){
-  if(detail>.35)doors.filter(d=>!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow&&inView(d,frameBounds)).forEach((d,i)=>{const bx=d.x+47,by=d.y-202; // smoke culled + shed under load (FPS17-21)
+  if(!cleanCore&&detail>.35)doors.filter(d=>!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow&&inView(d,frameBounds)).forEach((d,i)=>{const bx=d.x+47,by=d.y-202; // smoke culled + shed under load (FPS17-21)
    for(let j=0;j<(detail>.55?3:1);j++){const ph=((tNow*.22+j*.33+i*.17)%1);
     x.fillStyle='rgba(220,210,235,'+(.28*(1-ph))+')';x.beginPath();
     x.arc(bx+Math.sin(tNow+j)*8+ph*28,by-ph*82,7+ph*18,0,7);x.fill()}})
@@ -2725,7 +2728,7 @@ function draw(){
  if(S.comp)bodies.push({e:compE,pet:1,name:S.comp});
  bodies.push({e:hero,img:IMG.hero,name:'Eron'});
  if(emoteTxt&&tNow<emoteUntil){const bw=Math.max(74,emoteTxt.length*17);x.fillStyle='rgba(255,244,250,.94)';x.strokeStyle='#ff8fc0';x.lineWidth=3;x.beginPath();x.roundRect(hero.x-bw/2,hero.y-hero.h-86,bw,44,20);x.fill();x.stroke();x.fillStyle='#7a2a5e';x.font='bold 25px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(emoteTxt,hero.x,hero.y-hero.h-55)} // anime emote bubble
- ring(hero.x,hero.y+4,42+Math.sin(tNow*4)*4,'rgba(255,215,106,.8)');
+ if(!cleanCore)ring(hero.x,hero.y+4,42+Math.sin(tNow*4)*4,'rgba(255,215,106,.8)'); // clean first: no gold ellipse under hero
  if(hero.run&&hero.moving&&detail>.2&&fpsEma>22)for(let i=0;i<(fpsEma<40?3:5);i++){const ph=((tNow*2.2+i*.2)%1); // FPS guard: sparkle trail sheds first, anime sparkle trail behind running hero
   x.fillStyle=AURAS[S.aura||0][2]+(.75*(1-ph))+')';const sx=hero.x-hero.dir*(18+ph*64),sy=hero.y-14-ph*36+Math.sin(tNow*6+i*2)*5;
   x.beginPath();x.moveTo(sx,sy-6*(1-ph));x.lineTo(sx+3,sy);x.lineTo(sx,sy+6*(1-ph));x.lineTo(sx-3,sy);x.closePath();x.fill()}
@@ -2760,7 +2763,7 @@ function draw(){
  // unified painter's algorithm: buildings, fountain, tall props, furniture,
  // counter and bodies all sort by their ground-contact Y, frame by frame
  const ents=[];
- for(const q of frameProps)if((q.tall||frontLow(q))&&(!((scene==='city'||scene==='settlement'||scene==='rootwood'||scene==='ironhollow')&&q.x>-200&&q.x<1600&&q.y>-200&&q.y<1950)||['tree','burntTree','bush','grass','mushroom'].includes(q.kind)||BAND7_KINDS.has(q.kind))){ // movement FPS prop budget; vegetation visible in core depth-sorted by base Y; Band7 props visible in core depth-sorted by base Y: hero behind tree under canopy, hero in front over trunk
+ for(const q of frameProps)if((q.tall||frontLow(q))&&(!(cleanCore&&q.x>-200&&q.x<1600&&q.y>-200&&q.y<1950))){ // clean first: no prop/vegetation overlay inside plate core // movement FPS prop budget; vegetation visible in core depth-sorted by base Y; Band7 props visible in core depth-sorted by base Y: hero behind tree under canopy, hero in front over trunk
   if((detail<.3||fpsEma<20)&&q.kind!=='tree'&&q.kind!=='burntTree'&&Math.hypot(q.x-hero.x,q.y-hero.y)>(fpsEma<20?380:520))continue; // FPS12-15 prop budget, buildings/fountain untouched
   if(detail<.18&&(q.kind==='bush'||q.kind==='crate'||q.kind==='barrel')&&Math.hypot(q.x-hero.x,q.y-hero.y)>340)continue;
   ents.push({y:depthKey(q.y,q.x,0),tie:0,q})} // tall props depth-sorted with bodies in every scene; no closure alloc per prop (FPS17-21)
@@ -2786,15 +2789,15 @@ function draw(){
   x.moveTo(r[0]+6,baseY+4);x.lineTo(r[0]+r[2]-6,baseY+4);
   x.lineTo(r[0]+r[2]+sh.x*150,baseY+34+sh.y*36);x.lineTo(r[0]+sh.x*150,baseY+34+sh.y*36);x.closePath();x.fill()};
  const bodyBehind=(rx,rw,baseY)=>bodies.some(b=>b.e.y<baseY&&b.e.y>baseY-330&&Math.abs(b.e.x-(rx+rw/2))<rw/2+30);
- if(scene==='city')for(const r of BUILDING_SOLIDS){const d=r[4];if(!inView(d,frameBounds))continue;
+ if(!cleanCore&&scene==='city')for(const r of BUILDING_SOLIDS){const d=r[4];if(!inView(d,frameBounds))continue;
   const rect=[r[0],r[1],r[2],r[3]];
   if(bodyBehind(rect[0],rect[2],r[1]+r[3]))ents.push({y:r[1]+r[3],tie:1,occ:[IMG.city,rect,r[1]+r[3]]})}
- if(scene==='settlement'||scene==='rootwood'||scene==='ironhollow')
+ if(!cleanCore&&(scene==='settlement'||scene==='rootwood'||scene==='ironhollow'))
   for(const r of (SETTLE[scene]?SETTLE[scene].solids:[]))if(r[0]<frameBounds.x1&&r[0]+r[2]>frameBounds.x0&&r[1]<frameBounds.y1&&r[1]+r[3]>frameBounds.y0&&bodyBehind(r[0],r[2],r[1]+r[3]-12))ents.push({y:r[1]+r[3]-12,tie:1,occ:[IMG[scene],r,r[1]+r[3]-12]});
- if(scene==='city')for(const d of doors)if(HOUSE_CELL[d.n]&&inView(d,frameBounds))ents.push({y:depthKey(d.y+48,d.x,1),tie:1,bld:d}); // Band2 city buildings separate sprite entities depth-sorted
+ if(!cleanCore&&scene==='city')for(const d of doors)if(HOUSE_CELL[d.n]&&inView(d,frameBounds))ents.push({y:depthKey(d.y+48,d.x,1),tie:1,bld:d}); // Band2 city buildings separate sprite entities depth-sorted; clean core: plate buildings only, no double building
  if(SETTLE_CELL[scene])for(const h of SETTLE_CELL[scene])if(h[1]>frameBounds.x0-260&&h[1]<frameBounds.x1+260&&h[2]>frameBounds.y0-260&&h[2]<frameBounds.y1+260)ents.push({y:depthKey(h[2]+48,h[1],1),tie:1,sbld:h}); // Band2 settlement buildings separate sprite entities depth-sorted
  frameBodies=bodies;bodies.forEach(b=>{if(b.e===hero||inView(b.e,frameBounds))ents.push({y:b.e.y+(b.e.z||0)*.6+(b.e===hero?1.5:0),tie:2,b})}); // Band9 feet Y + elevation, hero anti-flicker passing NPC, jump never changes depth
- if(scene==='city'&&inView(fountain,frameBounds))ents.push({y:depthKey(fountain.y+92,fountain.x,1),tie:1,fnt:1}); // fountain in depth queue
+ if(!cleanCore&&scene==='city'&&inView(fountain,frameBounds))ents.push({y:depthKey(fountain.y+92,fountain.x,1),tie:1,fnt:1}); // fountain in depth queue; clean core plate fountain only
  if(scene==='inside')ents.push({y:790,tie:3,counter:1}); // counter in front of keeper
  ents.sort((a,b)=>(a.y-b.y)||((a.tie||0)-(b.tie||0))); // Band9 painter sort every frame, never fixed layers
  const dispatch=e=>{if(e.q)drawProp(e.q);else if(e.b)renderBody(e.b);else if(e.occ)occluder(e.occ[0],e.occ[1],e.occ[2]);else if(e.bld)drawBuilding(e.bld);else if(e.sbld)drawSettleBuilding(e.sbld);else if(e.fnt){if(depthPass===1){x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(fountain.x,fountain.y+96,240,40,0,0,7);x.fill()}else drawFountain()}else if(depthPass!==1)drawCounter(w)};
@@ -2825,16 +2828,16 @@ function draw(){
   x.fillStyle='rgba('+(A[1]|0)+','+(A[2]|0)+','+(A[3]|0)+','+Math.min(.5,A[4]/L.bright).toFixed(3)+')';x.fillRect(0,0,W,H); // ambient light grade
   if(L.dark>.45){x.fillStyle='rgba(255,240,200,1)'; // stars fade in, never pop
    for(let i=0;i<(fpsEma<35?10:26);i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55),tw=((L.dark-.45)*1.6)*(.6+.4*Math.sin(tNow*2.4+i*1.9));x.globalAlpha=Math.max(0,Math.min(1,tw));x.fillRect(sx,sy,2.4,2.4)}x.globalAlpha=1}
-  if(L.sunEl>-.12&&detail>.15){const sx2=W*(.12+Math.min(1,L.ph/.60)*.76),sy2=H*(.34-Math.max(0,L.sunEl)*.22),sr=Math.min(W,H)*.045; // Band10 sun disc arcs morning->sunset
+  if(!cleanCore&&L.sunEl>-.12&&detail>.15){const sx2=W*(.12+Math.min(1,L.ph/.60)*.76),sy2=H*(.34-Math.max(0,L.sunEl)*.22),sr=Math.min(W,H)*.045; // Band10 sun disc arcs morning->sunset
    x.fillStyle='rgba(255,180,80,'+(.20+.30*L.warm).toFixed(3)+')';x.beginPath();x.arc(sx2,sy2,sr*2.1,0,7);x.fill();
    x.fillStyle='rgba(255,226,160,.92)';x.beginPath();x.arc(sx2,sy2,sr,0,7);x.fill()}
-  if(L.dark>.25){const np2=Math.max(0,Math.min(1,(L.ph-.60)/.30)),mx=W*(.20+np2*.60),my=H*(.30-Math.max(0,-L.sunEl)*.20),mr=Math.min(W,H)*.055; // blood moon dark fantasy superb arcs across night sky
+  if(!cleanCore&&L.dark>.25){const np2=Math.max(0,Math.min(1,(L.ph-.60)/.30)),mx=W*(.20+np2*.60),my=H*(.30-Math.max(0,-L.sunEl)*.20),mr=Math.min(W,H)*.055; // blood moon dark fantasy superb arcs across night sky
    x.fillStyle='rgba(180,40,50,'+(.16*L.dark).toFixed(3)+')';x.beginPath();x.arc(mx,my,mr*1.9,0,7);x.fill();
    x.fillStyle='rgba(232,120,110,'+(.85*L.dark).toFixed(3)+')';x.beginPath();x.arc(mx,my,mr,0,7);x.fill();
    x.fillStyle='rgba(120,20,35,'+(.5*L.dark).toFixed(3)+')';x.beginPath();x.arc(mx-mr*.35,my-mr*.2,mr*.22,0,7);x.arc(mx+mr*.3,my+mr*.35,mr*.16,0,7);x.fill();
    if(fpsEma>=24&&L.dark>.3)for(let i=0;i<18;i++){const ex=(i*173+tNow*14*(1+i%3))%Math.max(1,W),ey=H-((i*97+tNow*22*(1+i%4))%Math.max(1,H));x.fillStyle='rgba(255,150,60,'+(.25+.3*Math.abs(Math.sin(tNow*2+i)))+')';x.fillRect(ex,ey,2.6,2.6)}} // rising embers dark fantasy superb grade, ambient fire
   // Band10 light pools ABOVE darkness: lamps, braziers, hero lantern, lit windows
-  if(L.lampOn>.03||L.fire>.6){const sc2=scale(),cy2=Math.cos(camYaw),sy3=Math.sin(camYaw);
+  if(!cleanCore&&(L.lampOn>.03||L.fire>.6)){const sc2=scale(),cy2=Math.cos(camYaw),sy3=Math.sin(camYaw);
    const toScr=(wx,wy)=>{const dx=(wx-cam.x)*sc2,dy=(wy-cam.y)*sc2;return[W/2+dx*cy2-dy*sy3,H/2+dx*sy3+dy*cy2]};
    x.save();x.globalCompositeOperation='lighter'; // additive light, pixel-flat ellipses FPS-safe
    let pools=0;for(const q of frameProps){if(pools>=26)break;if(q.kind!=='lamp'&&q.kind!=='brazier')continue;
@@ -2974,12 +2977,12 @@ requestAnimationFrame(loop);
  const off=()=>{if(done)return;done=true;boot.classList.add('off');setTimeout(()=>boot.remove(),600)};
  const dec=i=>i&&i.decode?i.decode().catch(()=>{}):Promise.resolve();
  const fontP=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('800 16px Vazirmatn'),document.fonts.load('900 15px Vazirmatn')]).then(()=>{try{signCache.clear();_textW.clear()}catch(_){}}).catch(()=>{}):Promise.resolve();
- Promise.race([Promise.all([dec(IMG.city),dec(IMG.hero),fontP]),new Promise(r=>setTimeout(r,6000))]).then(off);
- setTimeout(off,7000)})();// Ash City complete first, then Grainfield/Rootwood/Ironhollow: prewarm the
+ Promise.race([Promise.all([dec(IMG.city),dec(IMG.hero),fontP]),new Promise(r=>setTimeout(r,1200))]).then(off);
+ boot.addEventListener('pointerdown',off);setTimeout(off,2500)})(); // clean entry: enter immediately, plate streams in// Ash City complete first, then Grainfield/Rootwood/Ironhollow: prewarm the
 // big outer-city cache in idle time so leaving the core never hitches, and
 // stagger lazy settlement plates in afterwards (order: city, Grainfield,
 // Rootwood, Ironhollow, forest, interiors, regions).
-setTimeout(()=>{const warm=()=>{try{if(scene==='city')drawOuter(WORLD.city,{x0:0,y0:0,x1:1,y1:1})}catch(_){ }
+setTimeout(()=>{const warm=()=>{try{}catch(_){ } // clean first: no heavy outer-cache prewarm blocking entry
   ['settlement','rootwood','ironhollow','forest'].forEach((k,i)=>setTimeout(()=>ensureImg(k),600*(i+1)))};
  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});else setTimeout(warm,1200)},2500);
 function go(s,x,y){if(!WORLD[s]||!isFinite(x)||!isFinite(y)){s='city';x=SPAWN.x;y=SPAWN.y} // invalid scene/coords recover to city fountain
