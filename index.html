@@ -131,7 +131,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-band7-props-v41'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-band8-character-v42'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -339,7 +339,7 @@ const wMin=w=>[-w.ox,-w.oy],wMax=w=>[w.pw+w.ox,w.ph+w.oy];
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
 const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:72} // same scale as hero (Bram never towers over Eron);
 const SPAWN={x:704,y:980}; // fountain core spawn: plaza, cobble roads and buildings in first frame
-const hero={x:SPAWN.x,y:SPAWN.y,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72}; // chibi scale like reference video: hero slightly shorter than its 88px door
+const hero={x:SPAWN.x,y:SPAWN.y,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:72,face8:2,anim:'idle',jumpT:0,sitT:0,sleepT:0,climbT:0,interactT:0,turnT:0}; // chibi scale like reference video: hero slightly shorter than its 88px door
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0},keyVec={x:0,y:0},keyRun=false;
 const doors=[
  {n:'معبد آتش سنا',x:390,y:1160},{n:'دروازه شمالی · جنگل سوخته',x:704,y:92,forest:1},
@@ -587,6 +587,20 @@ const BAND7={scope:['city','settlement','rootwood','ironhollow'],heroH:78,
  size:{bench:[112,54,20],lamp:[36,92,10],signpost:[64,92,10],trashbin:[44,58,15],crate:[88,84,20],barrel:[84,84,18],pot:[52,46,12],fence:[118,64,14],well:[150,120,48],cart:[152,86,36],wheatsack:[56,62,16],woodpile:[110,58,26],basket:[52,44,13],farmtool:[40,84,10],trough:[118,44,28],rock:[112,96,22],fallentrunk:[150,44,22],branch:[72,18,0],stump:[104,52,18],bush:[104,72,10],mushroom:[88,64,0],flower:[88,58,0],leaf:[44,16,0],brazier:[96,80,16],crystal:[104,92,15]},
  checklist:'Band7 props: urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well, rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence, natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves, every prop defined size placement shadow collision-if-needed, cart never building-size, flower-pot never taller than hero, base-footprint collision only, directional sun shadow, depth order by base Y'};
 const BAND7_KINDS=new Set([...BAND7.urban,...BAND7.rural,...BAND7.natural,'brazier','crystal']);
+const BAND8={scope:['city','settlement','rootwood','ironhollow'],dirs:['E','SE','S','SW','W','NW','N','NE'],states:['idle','walk','run','turn','jump','fall','climb','interact','sit','sleep'],
+ ladders:{city:[[318,486],[1730,486],[318,1080],[1730,1080]],settlement:[[286,560],[1122,560]],rootwood:[[286,560],[1122,560]],ironhollow:[[286,560],[1122,560]]},
+ checklist:'Band8 character: defined proportions, recognizable head and face, detailed clothes, shoes, hands, hair, visible equipment, shadow under feet, 8 directions E SE S SW W NW N NE, animations idle natural stand, walk, run, turn, jump, fall, climb, interact, sit, sleep, smooth movement, alternating legs, swinging arms, slight body bob, shadow stable and proportional, back view cloak and backpack, front view belt gem, side profile narrower, diagonal shoulder offset'};
+function animState(e){ // Band8 animation state machine, priority: sleep sit climb fall jump interact turn run walk idle
+ if(e.sleepT>0)return'sleep';if(e.sitT>0)return'sit';if(e.climbT>0)return'climb';
+ if(e.jumpT>0)return e.jumpT>.21?'jump':'fall'; // rising half jump, descending half fall
+ if(e.interactT>0)return'interact';if(e.turnT>0&&!e.moving)return'turn';
+ if(e.moving)return e.run?'run':'walk';return'idle'}
+function drawBand8Ladders(w){if(!BAND8.scope.includes(scene))return;const b=frameBounds||viewBounds();
+ for(const L of BAND8.ladders[scene]){if(L[0]<b.x0-90||L[0]>b.x1+90||L[1]<b.y0-160||L[1]>b.y1+90)continue; // climbable ladders, culled
+  x.save();x.translate(L[0],L[1]);x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(0,4,30,8,0,0,7);x.fill();
+  x.strokeStyle='#5a3d22';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(-17,0);x.lineTo(-17,-118);x.moveTo(17,0);x.lineTo(17,-118);x.stroke();
+  x.strokeStyle='#8a6238';x.lineWidth=5;for(let i=0;i<7;i++){const y=-14-i*16;x.beginPath();x.moveTo(-17,y);x.lineTo(17,y);x.stroke()}
+  x.strokeStyle='rgba(255,214,140,.5)';x.lineWidth=2;x.beginPath();x.moveTo(-19,0);x.lineTo(-19,-118);x.stroke();x.restore()}}
 // thematic placement per place: city urban, Grainfield rural farm,
 // Rootwood natural forest, Ironhollow mining rural; leaves/branches all.
 scatter('city','trashbin',10,1408,1760,1,15,.8,1);scatter('city','well',2,1408,1760,1,48,.85,1);
@@ -629,7 +643,7 @@ function scale(){return W/viewW()}
 const HYBRID25={camAngle:55,tilt:.82,pixelPerfect:1,dirs:['E','SE','S','SW','W','NW','N','NE'], // Hybrid 20-23: final standard registry
  systems:['camera','render','pixel','terrain','building','collision','depth','animation','lighting','npc','interaction','interior','weather','world','ui','save'],style:'Hybrid 2.5D Pixel Art RPG',
  scope:['city','settlement','rootwood','ironhollow'], // exhaustive scope: Ash City + 3 settlements first
- audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'Band3 terrain layered types subtypes details elevation stairs ramp bridge cliff rock-wall no-level-teleport',4:'Band4 buildings roof tile wood stone gable chimney dormer snow leaves walls stone brick wood plaster beams columns cracks wear entrance canopy windows stained-glass shutter curtain physics column-collision layered-fade',5:'Band5 roads cobble dirt grass street forest mountain woodbridge stonebridge alley width building plaza curves edges elevation npc-passable segment-joining',6:'Band6 vegetation tree trunk branches leaves shadow roots leaf-color branch-sway oak pine dry fruit bush flower mushroom forest-plants tall-grass swamp-plants trunk-collision depth-behind-tree',7:'Band7 props urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well, rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence, natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves, every prop size placement shadow collision-if-needed, cart never building-size, flower-pot never taller than hero',8:'8dir idle walk run turn jump sit sleep interact',9:'depth feet-Y plus elevation occluder',10:'dawn noon dusk night midnight windows lanterns',11:'fountain well pond ripples foam shallow-slow deep-blocked',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
+ audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'Band3 terrain layered types subtypes details elevation stairs ramp bridge cliff rock-wall no-level-teleport',4:'Band4 buildings roof tile wood stone gable chimney dormer snow leaves walls stone brick wood plaster beams columns cracks wear entrance canopy windows stained-glass shutter curtain physics column-collision layered-fade',5:'Band5 roads cobble dirt grass street forest mountain woodbridge stonebridge alley width building plaza curves edges elevation npc-passable segment-joining',6:'Band6 vegetation tree trunk branches leaves shadow roots leaf-color branch-sway oak pine dry fruit bush flower mushroom forest-plants tall-grass swamp-plants trunk-collision depth-behind-tree',7:'Band7 props urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well, rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence, natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves, every prop size placement shadow collision-if-needed, cart never building-size, flower-pot never taller than hero',8:'Band8 character proportions head face detailed clothes shoes hands hair equipment shadow, 8 directions E SE S SW W NW N NE, animations idle walk run turn jump fall climb interact sit sleep, alternating legs swinging arms body bob stable proportional shadow, back cloak front gem side profile diagonal shoulder',9:'depth feet-Y plus elevation occluder',10:'dawn noon dusk night midnight windows lanterns',11:'fountain well pond ripples foam shallow-slow deep-blocked',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
 const CAM1={angle:55,tilt:.82,ortho:1,rotation:'adjustable-yaw-QE-buttons',zoomMin:.7,zoomMax:1.5,deadX:34,deadY:26,lookX:30,lookY:20,shakeMax:3,scope:['city','settlement','rootwood','ironhollow'],checklist:'Band1 camera: 50-60 three-quarter roof front side height full-body orthographic adjustable-yaw-rotation-QE-buttons building-prism-extrusion terrain-elevation-prisms smooth-smart-follow zoom wheel pinch shake-limited depth pixel-perfect straight diagonal curved paths natural 4dir one zoom range everywhere'}; // Band1 exhaustive camera spec
 function snapCam(v,sc){return Math.round(v*sc)/sc} // Band1 pixel-perfect: camera snapped to screen pixel grid, no shimmer
 let camYaw=0; // Band1 yaw: smoothed camera rotation (radians, +-0.6 = +-34deg), target in S.set.yaw
@@ -1109,6 +1123,9 @@ function gait(e,dt,moved){ // phase from real distance: feet never slide
  e.moveBlend=damp(e.moveBlend,e.moving?1:0,e.moving?9:6,dt);
  e.runBlend=damp(e.runBlend,e.moving&&e.run?1:0,5,dt);
  e.face=damp(e.face??e.dir,e.dir,9,dt); // smooth turn: face crosses zero gradually, width floor keeps body whole
+ if(e.face8!==undefined&&e.prevFace8!==undefined&&e.face8!==e.prevFace8)e.turnT=.28; // Band8 turn animation on 8-dir change
+ e.prevFace8=e.face8;e.turnT=Math.max(0,(e.turnT||0)-dt);e.interactT=Math.max(0,(e.interactT||0)-dt);
+ e.climbT=Math.max(0,(e.climbT||0)-dt);e.sleepT=Math.max(0,(e.sleepT||0)-dt);e.anim=animState(e)
  e.speed=Math.hypot(e.vx||0,e.vy||0)}
 function updateNpc(e,dt,speed){speed*=(roadSpeed(scene,e.x,e.y)??terrainSpeed(scene,e.x,e.y)); // Band5 NPC passable on roads, faster; Band3 terrain slows off-road
  if(blocked(e.x,e.y)){const q=nearestFree(e.x,e.y+140);e.x=q[0];e.y=q[1]} // never stand on roof / inside solid
@@ -1142,10 +1159,11 @@ function sprite(img,e,name){
  // body and only natural stride/swing extensions show past the silhouette.
  const mb=e.moveBlend??(e.moving?1:0),rb=e.runBlend??(e.run?1:0),ph=e.phase;
  const jumpArc=e.jumpT>0?Math.sin(Math.min(1,e.jumpT/.42)*Math.PI)*46:0; // Hybrid 8: jump arc, shadow grounded
- const bob=mb*Math.abs(Math.sin(ph))*(4+5*rb)+(1-mb)*Math.sin(tNow*2+ph)*1.2+jumpArc-(e.sitT>0?16:0); // sit/sleep lower pose
+ const st=e.anim||animState(e),d8=e.face8??2,back=d8>=5,side=d8===0||d8===4,diag=d8%2===1; // Band8 8-dir view: back cloak, side profile, diagonal shoulder
+ const bob=mb*Math.abs(Math.sin(ph))*(4+5*rb)+(1-mb)*Math.sin(tNow*2+ph)*1.2+jumpArc-(st==='sit'?16:st==='sleep'?30:st==='climb'?Math.abs(Math.sin(tNow*7+ph))*7+34:0); // sit lower, sleep lying, climb raised
  const sway=mb*Math.sin(ph)*(.022+.028*rb)+(1-mb)*Math.sin(tNow*1.4+ph)*.009;
  {const sh=sunShadow(),ez=e.z||0;x.fillStyle='rgba(0,0,0,'+sh.a+')';x.beginPath(); // directional sun shadow, ground stays at feet
- x.ellipse(e.x+sh.x*e.h*.22,e.y+3+sh.y*8,e.h*.27*(1-mb*Math.abs(Math.sin(ph))*.14),e.h*.07,0,0,7);x.fill()}
+ x.ellipse(e.x+sh.x*e.h*.22,e.y+3+sh.y*8,e.h*.27*(1-mb*Math.abs(Math.sin(ph))*.14)*(st==='sleep'?1.7:1-jumpArc/130),e.h*.07*(1-jumpArc/220),0,0,7);x.fill()} // shadow stable proportional, shrinks in jump, widens in sleep
  if(detail>.5){x.fillStyle='rgba(255,214,140,.22)';x.beginPath(); // cheap body light, no gradient per NPC
  x.ellipse(e.x,e.y-e.h*.48,e.h*.52,e.h*.58,0,0,7);x.fill()}
  if(rb>.35&&mb>.5&&detail>.55){x.strokeStyle='rgba(255,233,168,'+(.22*rb)+')';x.lineWidth=2.4;x.lineCap='round';
@@ -1160,22 +1178,39 @@ function sprite(img,e,name){
   for(const side of(detail>.35||e===hero?[-1,1]:[])){const cyc=ph+(side>0?Math.PI:0); // prop/body culling: far NPC limbs shed first
    const sw=Math.sin(cyc)*amp,lift=mb*Math.pow(Math.max(0,Math.cos(cyc)),1.35)*(5+9*rb);
    const hipX=side*6,hipY=-e.h*.38,kneeX=side*7+sw*.45+lift*.35,kneeY=-e.h*.19-lift*.55;
-   const footX=side*8+sw,footY=-lift;
+   let footX=side*8+sw,footY=-lift;
+   if(st==='climb'){footY=-8-Math.abs(Math.sin(tNow*7+(side>0?Math.PI:0)))*16;footX=side*11} // climb stepping rungs
+   else if(st==='jump'||st==='fall'){footY=-14;footX=side*10} // tucked legs airborne
+   else if(st==='sit'){footY=-2;footX=side*13+14} // sit legs forward
+   else if(st==='sleep'){footY=-3;footX=side*9}
    x.strokeStyle=side<0?'#6e4a2c':'#8a5f36';x.lineWidth=4.2; // warm trouser legs, never purple
    x.beginPath();x.moveTo(hipX,hipY);x.lineTo(kneeX,kneeY);x.lineTo(footX,footY);x.stroke();
    x.save();x.translate(footX+4,footY-1.5);x.rotate(-Math.cos(cyc)*.35*mb);
    x.fillStyle=side<0?'#4a3018':'#65401f';x.beginPath();x.ellipse(0,0,6.8,3,0,0,7);x.fill();x.restore();
    const acyc=ph+(side>0?0:Math.PI),asw=Math.sin(acyc)*amp*.72;
    const shX=side*e.h*.17,shY=-e.h*.72,elX=side*e.h*.25+asw*.42,elY=-e.h*.55;
-   const haX=side*e.h*.21+asw,haY=-e.h*(.41+.05*rb)+mb*Math.cos(acyc)*3;
+   let haX=side*e.h*.21+asw,haY=-e.h*(.41+.05*rb)+mb*Math.cos(acyc)*3;
+   if(st==='climb'){haY=-e.h*(.86+.1*Math.sin(tNow*7+(side>0?0:Math.PI)));haX=side*13} // climb: hands alternate overhead on rungs
+   else if(st==='fall'){haY=-e.h*.92;haX=side*e.h*.34} // fall: arms flung up
+   else if(st==='jump'){haY=-e.h*.8;haX=side*e.h*.3} // jump: arms up, knees tucked below
+   else if(st==='interact'&&side>0){haX=e.h*.42;haY=-e.h*.58} // interact: reach forward hand
+   else if(st==='sit'){haY=-e.h*.3;haX=side*e.h*.16} // sit: hands in lap
+   else if(st==='sleep'){haY=-e.h*.34;haX=side*e.h*.12}
    x.strokeStyle=side<0?'#b07a45':'#c98f52';x.lineWidth=4; // warm sleeves tucked to torso
    x.beginPath();x.moveTo(shX,shY);x.lineTo(elX,elY);x.lineTo(haX,haY);x.stroke();
    x.fillStyle='#d9a86a';x.beginPath();x.arc(haX,haY,3.4,0,7);x.fill()}
   if(img.complete&&img.naturalWidth){ // sprite inside the SAME turn transform as limbs: one piece
    const h=e.h,w=h*img.naturalWidth/img.naturalHeight;
-   x.save();x.rotate((e.face||e.dir)*rb*.04);
-   x.scale(1+mb*Math.sin(ph*2)*.012,1+mb*Math.cos(ph*2)*(.016+.014*rb));
-   x.drawImage(img,-w/2,-h,w,h);x.restore()}
+   x.save();x.rotate((e.face||e.dir)*rb*.04+(st==='sleep'?-1.32:st==='climb'?Math.sin(tNow*7)*.05:st==='turn'?Math.sin((e.turnT||0)/.28*Math.PI)*.09:0)); // sleep lying, climb sway, turn lean
+   x.scale((side?.86:diag?.95:1)*(1+mb*Math.sin(ph*2)*.012),1+mb*Math.cos(ph*2)*(.016+.014*rb)); // side profile narrower, diagonal shoulder
+   if(diag)x.translate((d8===1||d8===7)?3:-3,0);
+   x.drawImage(img,-w/2,-h,w,h);
+   if(back&&st!=='sleep'){x.fillStyle='rgba(38,24,52,.82)';x.beginPath();x.moveTo(-w*.3,-h*.82);x.quadraticCurveTo(0,-h*.95,w*.3,-h*.82);x.lineTo(w*.24,-h*.22);x.quadraticCurveTo(0,-h*.12,-w*.24,-h*.22);x.closePath();x.fill(); // back view cloak
+    x.fillStyle='#6e4a2c';x.beginPath();x.roundRect(-w*.17,-h*.68,w*.34,h*.34,6);x.fill();x.strokeStyle='#c9a227';x.lineWidth=2;x.stroke()} // backpack from behind
+   if(!back&&st!=='sleep'){x.fillStyle='#ffd76a';x.beginPath();x.arc(0,-h*.36,3.6,0,7);x.fill()} // front belt gem
+   x.restore();
+   if(st==='sleep'){x.fillStyle='#cbb8ff';x.font='900 17px Vazirmatn,Tahoma';x.textAlign='center';x.fillText('Z z z',14+Math.sin(tNow*2)*3,-h*.72-Math.sin(tNow*2)*4)} // sleep Zzz
+   if(st==='interact'){x.fillStyle='#ffe9a8';x.font='900 16px Vazirmatn,Tahoma';x.textAlign='center';x.fillText('✦',e.h*.46,-h*.62+Math.sin(tNow*9)*2)}} // interact sparkle
   x.restore()}
  if(name&&(e===hero||Math.hypot(e.x-hero.x,e.y-hero.y)<440)){const np=namePlate(name);x.save();x.translate(e.x,e.y+19);x.rotate(-camYaw);x.drawImage(np.c,-np.w/2,-14,np.w,28);x.restore()} // nameplate upright under yaw // cached anime nameplate blit (FPS)
  if(e.say&&e.talk!==undefined&&detail>.45){const cyc=(tNow+e.talk)%16; // speech bubble fades, never pops
@@ -2148,7 +2183,7 @@ function stepSim(dt){
     hero.wx=hero.tx;hero.wy=hero.ty;hero.tx=q[0];hero.ty=q[1];hero.stuck=.55}}
   else hero.stuck=Math.max(0,(hero.stuck||0)-dt*2);
   if(hero.wx!==undefined&&Math.hypot(hero.tx-hero.x,hero.ty-hero.y)<26){hero.tx=hero.wx;hero.ty=hero.wy;delete hero.wx;delete hero.wy;hero.stuck=0}}
- hero.moving=Math.hypot(hero.vx,hero.vy)>22;
+ hero.moving=Math.hypot(hero.vx,hero.vy)>22;if(hero.moving&&(hero.sitT>0||hero.sleepT>0)){hero.sitT=0;hero.sleepT=0} // Band8 stand up on move
  if(hero.jumpT>0){hero.jumpT-=dt;if(hero.jumpT<=0){camShake=Math.min(CAM1.shakeMax,Math.max(camShake,2.2));for(let i=0;i<6;i++)parts.push({x:hero.x+(Math.random()-.5)*30,y:hero.y+3,vx:(Math.random()-.5)*36,vy:-8-Math.random()*12,l:.45,r:4+Math.random()*4})}} // Hybrid 8: landing dust + tiny shake
  if(hero.sitT>0)hero.sitT-=dt;
  if(hero.moving&&scene!=='inside'){printAcc+=moved;if(printAcc>42){printAcc=0;printSide*=-1; // Hybrid 3: alternating footprints fade
@@ -2229,6 +2264,7 @@ function draw(){
  if(Math.abs(camYaw)>.02)draw3DGeometry(w); // Band1 real 3D prism depth layer, visible while camera rotated
  if(scene!=='city'&&scene!=='settlement')drawRoadLife(w);
  drawGroundDetails(w);drawBand2Graphics(w); // Band2 graphics detail layer city+3 settlements
+ drawBand8Ladders(w); // Band8 climbable ladders city+3 settlements
  // super-graphical living light (video style): hero glow, crystal pulse, fog
  if(detail>.55){const hg=x.createRadialGradient(hero.x,hero.y-40,8,hero.x,hero.y-40,210);
   hg.addColorStop(0,'rgba(255,220,150,.30)');hg.addColorStop(1,'rgba(255,220,150,0)');
@@ -2512,6 +2548,7 @@ function draw(){
   :tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر '+ZONE_FOE[curArea()],battle:1}:Math.hypot(hero.x-zoneNodePos().x,hero.y-zoneNodePos().y)<150?{t:ZONE_NODE[curArea()][0]+' جمع‌آوری '+ZONE_NODE[curArea()][1]+' '+areaName(),gather:1}:{t:'✋ تعامل'};
  if(scene==='region')near=(hero.y<300&&Math.abs(hero.x-704)<340)?(curRegion<10?{t:'🌲 رفتن به منطقه '+(curRegion+1)+' (سطح '+(curRegion*10+1)+')',nextRegion:curRegion+1}:{t:'✋ تعامل'}):(hero.y>w.ph-190&&Math.abs(hero.x-704)<300)?{t:'↩ برگشت به منطقه قبل',prevRegion:1}:tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با '+REGIONS[curRegion].foe+' '+ZONE_FOE[curArea()],battle:1}:Math.hypot(hero.x-zoneNodePos().x,hero.y-zoneNodePos().y)<150?{t:ZONE_NODE[curArea()][0]+' جمع‌آوری '+ZONE_NODE[curArea()][1]+' '+areaName(),gather:1}:{t:'✋ تعامل'};
  if(scene==='inside'&&hero.x<520&&hero.y>820)near={t:'🔥 استراحت کنار شومینه و خواب کوتاه',rest:1}; // Hybrid 14: interior fireplace/bed rest
+ if((!near||near.t==='✋ تعامل')&&BAND8.scope.includes(scene))for(const L of BAND8.ladders[scene])if(Math.hypot(hero.x-L[0],hero.y-L[1])<105){near={t:'🪜 بالا رفتن از نردبان',ladder:L};break} // Band8 climb interaction
  if((!near||near.t==='✋ تعامل')&&frameProps)for(const q of frameProps){
   if(q.kind==='signpost'&&Math.hypot(hero.x-q.x,hero.y-q.y)<115){near={t:'🪧 خواندن تابلوی راهنما',signpost:1};break}
   if((q.kind==='crate'||q.kind==='barrel'||q.kind==='trashbin'||q.kind==='wheatsack'||q.kind==='basket')&&Math.hypot(hero.x-q.x,hero.y-q.y)<110){near={t:'📦 جست‌وجوی اشیای محیطی',search:q};break}
@@ -2554,7 +2591,7 @@ function enterBuilding(d){const b=BUILDINGS[d.n]||{};returnDoor=d;
 function exitBuilding(){const d=returnDoor;
  throughDoor('شهر خاکستر',d?'جلوی ورودی '+d.n:'فواره کریستال',()=>{
   go('city',d?d.x:SPAWN.x,d?d.y+55:SPAWN.y);hero.dir=1})}
-function action(){ambience();if(!near||transLock)return;
+function action(){ambience();if(!near||transLock)return;hero.interactT=.55; // Band8 interact animation reach
  if(near.d){if(near.d.ironhollow)throughDoor('آبادی آیرون‌هالو','شرق شهر خاکستر · معدنچیان و آهنگران',()=>go('ironhollow',704,300));
   else if(near.d.rootwood)throughDoor('آبادی روت‌وود','غرب شهر خاکستر · شکارچیان و چوب‌برها',()=>go('rootwood',704,300));
   else if(near.d.settlement)throughDoor('آبادی گرین‌فیلد','جنوب شهر خاکستر · مزرعه و آسیاب',()=>go('settlement',704,300));
@@ -2577,7 +2614,8 @@ function action(){ambience();if(!near||transLock)return;
  else if(near.search){const key='search-'+scene+'-'+Math.round(near.search.x)+'-'+Math.round(near.search.y)+'-'+new Date().toDateString();
   if(S.chests[key])toast('📦 امروز جست‌وجو شده؛ فردا دوباره پر می‌شود');else{S.chests[key]=1;const c=12+Math.floor(Math.random()*24);S.coin+=c;sfx('quest');toast('📦 داخلش '+c+' سکه پیدا کردی!')}}
  else if(near.brazier){S.hp=Math.min(maxHp(),S.hp+10);hero.sitT=1.6;toast('🔥 کنار آتشدان گرم شدی: جان +۱۰')}
- else if(near.rest){S.hp=maxHp();S.mp=maxMp();hero.sitT=2.4;sfx('quest');toast('🔥 کنار شومینه خوابیدی؛ جان و مانا کامل برگشت')}
+ else if(near.ladder){hero.climbT=1.6;hero.y-=92;hero.face8=6;sfx('quest');toast('🪜 از نردبان بالا رفتی')}
+ else if(near.rest){S.hp=maxHp();S.mp=maxMp();hero.sleepT=2.6;sfx('quest');toast('🔥 کنار شومینه خوابیدی؛ جان و مانا کامل برگشت')}
  else if(near.lamp){S.xp+=5;sfx('quest');toast('🏮 فانوس روشن شد و نورش راه را نشان داد: +۵ تجربه')}
  else if(near.jobTower)jobPanel();
  else if(near.counter){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);keeper?npcPanel(keeper):services()}
@@ -3525,7 +3563,8 @@ addEventListener('keydown',e=>{const k=physKey(e);
  if(k==='KeyR'){if(!e.repeat)resetCamYaw();return}
  if(k==='Enter'){if(!e.repeat)action();return}
  if(k==='KeyE'){if(e.repeat)rotateCam(1);else eDownAt=performance.now();return} // E tap=interact, hold E=rotate right
- if(k==='Space'){if(!e.repeat&&!(hero.jumpT>0)){hero.jumpT=.42;sfx('quest')}return} // Hybrid 8: jump
+ if(k==='Space'){if(!e.repeat&&!(hero.jumpT>0)&&!(hero.climbT>0)&&!(hero.sleepT>0)){hero.jumpT=.42;hero.sitT=0;sfx('quest')}return} // Band8 jump then fall
+ if(k==='KeyZ'){if(!e.repeat){if(hero.sleepT>0)hero.sleepT=0;else if(hero.sitT>0){hero.sitT=0;hero.sleepT=3;toast('💤 خوابیدی')}else{hero.sitT=3;toast('🪑 نشستی')}}return} // Band8 sit then sleep toggle
  keysDown.add(k);syncKeys()});
 let eDownAt=0;addEventListener('keyup',e=>{const k=physKey(e);if(k==='KeyE'&&performance.now()-eDownAt<260)action();keysDown.delete(k);syncKeys()});
 addEventListener('blur',()=>{keysDown.clear();syncKeys();joy={x:0,y:0}});
