@@ -477,3 +477,6 @@ console.log('simple-engine dream ok');
 
 for(const k of ['photoContestPanel','enterPhotoContest','مسابقه عکس'])assert(html.includes(k),'photoContest '+k);
 console.log('simple-engine photoContest ok');
+
+for(const k of ['tourPanel','stampTour','claimTour','tourHere','تور جهان انیمه‌ای'])assert(html.includes(k),'tour '+k);
+console.log('simple-engine anime-world-tour ok');
