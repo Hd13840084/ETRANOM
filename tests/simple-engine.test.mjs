@@ -174,7 +174,7 @@ assert.match(html,/detail budget sheds ground dressing first/,'ground detail she
 assert.match(html,/x\.font='800 16px Vazirmatn,Tahoma'/,'readable near-only building/fountain labels');
 assert.match(html,/x\.font='800 15px Vazirmatn,Tahoma'/,'readable NPC name labels at wider camera');
 console.log('simple-engine live-check-repair ok');
-assert.match(html,/region-storm\.webp/,'region9 own plate');
+assert.match(html,/9:\{base:\['#3c425c'/,'region9 own designed ground');
 assert.match(html,/ZONES=\{1:/,'six areas per region');
 assert.match(html,/امید آسیابان.*title|title:'گندم آسیاب'/,'settlement quests');
 assert.match(html,/eventPanel/,'daily events');
@@ -248,7 +248,7 @@ console.log('simple-engine smooth-turn-solid-buildings ok');
 assert.match(html,/#act\{position:fixed/,'interact button fixed, not overridden by .pill relative');
 assert.match(html,/physical WASD: works on Persian keyboard/,'WASD uses physical key codes');
 assert.match(html,/never stand on roof/,'NPC inside solid steps out');
-assert.match(html,/cached thumbnail, not dark dots/,'minimap shows plate thumbnail');
+assert.match(html,/minimap designed, no old photo/,'minimap shows designed ground');
 assert.match(html,/unicode-bidi:isolate/,'HUD coin/level bidi isolated');
 assert.match(html,/visible crop of full-res pre-rendered plate only/,'plate drawn as visible crop for FPS');
 assert.match(html,/no prop may sit on a roof/,'props pruned off roofs');
@@ -256,7 +256,7 @@ assert.match(html,/faCanvas/,'canvas Persian ZWNJ normalised');
 console.log('simple-engine live-faults-fix ok');
 
 // live FPS10/turn/seam/interact/roofs/scale/cat/minimap root fix
-for (const t of ['function plateCanvas','function blitPlate','Pre-rendered plate cache','never disappears','feathered edges','only drawn when a body is actually behind it','cached thumbnail, not dark dots','minimap readability','same scale as hero','cat outline: never a black silhouette','eyes + whiskers','sim culling far bodies','FPS10 root fix'])
+for (const t of ['function plateCanvas','function blitPlate','Pre-rendered plate cache','never disappears','feathered edges','only drawn when a body is actually behind it','minimap designed, no old photo','minimap readability','same scale as hero','cat outline: never a black silhouette','eyes + whiskers','sim culling far bodies','FPS10 root fix'])
   assert.ok(html.includes(t), 'root fix ' + t);
 assert.match(html,/\.94\+\.06\*Math\.min/,'turnX magnitude never below .94');
 assert.match(html,/#act\{[^}]*display:block!important[^}]*z-index:60|#act\{position:fixed;z-index:60;display:block!important/,'interact always visible above veil/panel');
@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-settlements-clean-no-old-photo-v106'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-regions-clean-no-old-photo-v107'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -534,8 +534,8 @@ for(const t of ['pixel-settlement.webp','pixel-rootwood.webp','pixel-ironhollow.
 assert.ok(!html.includes("im('city','assets/redesign/anime/anime-town.webp')"),'anime town plate removed from city core');
 console.log('pixel-video-town settlements-exact fps ok');
 
-for(const t of ['fps-roadgrid-v100','small tidy outer ring gardens lamps trees boundary','exact rows inside boundary','no random outer houses piles','region-thorn.webp','region-void.webp','each building redesigned alone: city 11 + settlements 12'])assert.ok(html.includes(t),'big-pixel-world '+t);
-assert.ok(!html.includes('anime-region2.webp'),'anime region plates replaced by pixel');
+for(const t of ['fps-roadgrid-v100','small tidy outer ring gardens lamps trees boundary','exact rows inside boundary','no random outer houses piles','regions-clean-v107','drawDesignedRegionGround','each building redesigned alone: city 11 + settlements 12'])assert.ok(html.includes(t),'big-pixel-world '+t);
+assert.ok(!html.includes('anime-region2.webp'),'anime region plates replaced by designed ground');
 console.log('big-pixel-world outer-houses-dressing regions ok');
 
 for(const t of ['exact rows inside boundary','no random outer houses piles'])assert.ok(html.includes(t),'east-gate '+t);
@@ -942,7 +942,7 @@ for(const k of ['fps-roadgrid-v100','const BAND23=','Hybrid 2.5D Pixel Art RPG',
 console.log('band23 final-standard city-settlements exhaustive ok');
 
 // Clean first-superb map + entry repair: plate is the map, band systems kept, overlays off in core
-for(const k of ['fps-roadgrid-v100','clean first-superb map: plate is the map, band systems stay, overlay layers off','integrated building entities depth-sorted in clean core too','clean core: no prop overlay inside or at edge of plate core','clean first: no gold ellipse under hero','clean entry: enter immediately, plate streams in','no heavy outer-cache prewarm blocking entry','const BAND23=','function drawBand5Roads','function drawBand4Building'])assert.ok(html.includes(k),'clean-first '+k);
+for(const k of ['fps-roadgrid-v100','regions-clean-v107 clean designed map, band systems stay, overlay layers off','integrated building entities depth-sorted in clean core too','clean core: no prop overlay inside or at edge of plate core','clean first: no gold ellipse under hero','clean entry: enter immediately, plate streams in','no heavy outer-cache prewarm blocking entry','const BAND23=','function drawBand5Roads','function drawBand4Building'])assert.ok(html.includes(k),'clean-first '+k);
 assert.ok(!html.includes('setTimeout(off,7000)'),'boot veil must not trap entry 7s');
 console.log('clean-first entry map ok');
 
@@ -956,7 +956,7 @@ console.log('fps-clean-label-crystal numeric self-check ok');
 
 
 // Region contracts content + clean map kept self-check
-for(const k of ['fps-roadgrid-v100','Region contracts content: 3 daily contracts','function rcOffers','function regionContractProg','function rcAccept','function rcClaim','قراردادهای روزانه مناطق','clean first-superb map: plate is the map'])assert.ok(html.includes(k),'region-contracts '+k);
+for(const k of ['fps-roadgrid-v100','Region contracts content: 3 daily contracts','function rcOffers','function regionContractProg','function rcAccept','function rcClaim','قراردادهای روزانه مناطق','regions-clean-v107 clean designed map'])assert.ok(html.includes(k),'region-contracts '+k);
 {const src=html.match(/function rcDay\(\)[\s\S]*?function rcCard/)[0].replace(/\nfunction rcCard$/,'');
  globalThis.REGIONS=Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,{n:'r'+(i+1),loot:'loot'+(i+1)}]));globalThis.ZONES={};
  (0,eval)(src.replace(/function (rc\w+|regionContractProg)/g,'globalThis.$1=function $1'));
@@ -987,7 +987,7 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-settlements-clean-no-old-photo-v106','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-regions-clean-no-old-photo-v107','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet streams after entry, phone light first load');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(720000/(w*h))));
@@ -1317,7 +1317,7 @@ for(const t of ['fps-static-v105','FPS105','chain-fps-static-v105.webp','PIXEL_B
  assert.equal(v.ok,5,'fps105 numeric 5/5');}
 
 // settlements clean v106: old photos under all 3 settlements removed
-for(const t of ['settlements-clean-v106','SETTLE_CLEAN','settlements-clean-no-old-photo-v106.webp','drawDesignedSettlementGround','drawSettlementWell','SETTLE_BOUNDARY','complete boundary impassable, north gate passage open','old settlement plates never load','minimap designed, no old photo','tidy separate props visible on designed ground'])assert.ok(html.includes(t),'settle106 '+t);
+for(const t of ['settlements-clean-v106','SETTLE_CLEAN','settlements-clean-no-old-photo-v106.webp','drawDesignedSettlementGround','drawSettlementWell','SETTLE_BOUNDARY','complete boundary impassable, north gate passage open','old region plates never load','minimap designed, no old photo','tidy separate props visible on designed ground'])assert.ok(html.includes(t),'settle106 '+t);
 assert.ok(!html.includes("if(blitPlate(plate,w,b)){ // visible crop")||html.indexOf('drawDesignedSettlementGround(w,b);return')<html.indexOf('blitPlate(plate,w,b)'),'settlement ground returns before plate blit');
 {const src=html.match(/const SETTLE_CLEAN=\{[^}]*\};\nfunction settleCleanVerify\(m\)\{return\{[^}]*\}\}/)[0];
  (0,eval)(src.replace(/const SETTLE_CLEAN/,'globalThis.SETTLE_CLEAN').replace(/function settleCleanVerify/,'globalThis.settleCleanVerify=function settleCleanVerify'));
@@ -1325,3 +1325,16 @@ assert.ok(!html.includes("if(blitPlate(plate,w,b)){ // visible crop")||html.inde
  const seg=(html.match(/const SETTLE_BOUNDARY=\[(.*?)\];/)||[])[1]||'';
  assert.equal((seg.match(/\[/g)||[]).length,7,'settle boundary segments');
  console.log('settlements clean no-old-photo numeric self-check ok');}
+
+
+// regions clean v107: old photos under all 10 danger regions removed
+for(const t of ['regions-clean-v107','REGION_CLEAN','regions-clean-no-old-photo-v107.webp','drawDesignedRegionGround','REGION_BOUNDARY','complete boundary impassable, north and south gate passages open','old region plates never load','minimap designed, no old photo','tidy separate props visible on designed ground','no scattered props outside designed boundary'])assert.ok(html.includes(t),'region107 '+t);
+assert.ok(!html.includes("im('forest','assets/redesign/designed/pixel-forest.webp')"),'forest old plate registration removed');
+assert.ok(!html.includes("im('region2','assets/redesign/designed/region-thorn.webp')"),'region old plate registration removed');
+assert.ok(html.indexOf('drawDesignedRegionGround(w,b);return')<html.indexOf('blitPlate(plate,w,b)'),'region ground returns before plate blit');
+{const src=html.match(/const REGION_CLEAN=\{[^}]*\};\nfunction regionCleanVerify\(m\)\{return\{[^}]*\}\}/)[0];
+ (0,eval)(src.replace(/const REGION_CLEAN/,'globalThis.REGION_CLEAN').replace(/function regionCleanVerify/,'globalThis.regionCleanVerify=function regionCleanVerify'));
+ const v=regionCleanVerify(REGION_CLEAN);assert.equal(v.ok,6,'region107 numeric 6/6');
+ const seg=(html.match(/const REGION_BOUNDARY=\[(.*?)\];/)||[])[1]||'';
+ assert.equal((seg.match(/\[/g)||[]).length,10,'region boundary segments');
+ console.log('regions clean no-old-photo numeric self-check ok');}
