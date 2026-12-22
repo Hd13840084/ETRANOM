@@ -128,7 +128,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-big-pixel-world-v7'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-big-pixel-world-v8'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.55; // sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -719,8 +719,8 @@ function drawOuterDistricts(w,g,key){ // fill outer districts: anime houses, gar
  const roofs=['#b85c7a','#7a5aa8','#c97a4a','#5a7ab8','#a84a5c','#6a9a6a'],walls=['#f2e2c8','#e8d4f0','#f6e8d8','#dfe8f2'];
  let placed=0,guard=0;
  while(placed<300&&guard++<5200){const px=-w.ox+260+rnd()*(w.w-520),py=-w.oy+300+rnd()*(w.h-560);
-  if(px>-320&&px<w.pw+320&&py>-320&&py<w.ph+320)continue; // core plate clear
-  if(Math.abs(px-cx)<300||Math.abs(py-cy)<280)continue; // grand avenues clear
+  if(px>-170&&px<w.pw+170&&py>-170&&py<w.ph+170)continue; // core plate clear, districts hug the gates
+  if(Math.abs(px-cx)<185||Math.abs(py-cy)<175)continue; // avenues clear but buildings line east/west gates
   const ringD=Math.abs(Math.hypot((px-cx)/(w.ox*.62+w.pw/2),(py-cy)/(w.oy*.62+w.ph/2))-1);
   if(ringD<.14)continue; // ring road clear
   const kind=rnd();
