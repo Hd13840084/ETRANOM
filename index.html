@@ -129,7 +129,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-bigger-dark-fantasy-v24'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-hybrid25-core-v25'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -562,6 +562,15 @@ let parts=[],embers=Array.from({length:28},()=>({x:Math.random()*2048,y:Math.ran
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
 function viewW(){return (W<H?700:1080)/(S.set?.zoom||1)} // first superb core camera restored: hero large and fully visible, fountain+guild+shop+inn readable like reference video, sizes untouched
 function scale(){return W/viewW()}
+// Hybrid 2.5D core (Eron spec): 55deg three-quarter camera, pixel-perfect,
+// terrain elevation terraces, 8-direction facing, directional sun shadow.
+const HYBRID25={camAngle:55,tilt:.82,pixelPerfect:1,dirs:['E','SE','S','SW','W','NW','N','NE']};
+function face8(vx,vy,prev){if(Math.hypot(vx,vy)<8)return prev??2;let a=Math.atan2(vy/.82,vx);if(a<0)a+=Math.PI*2;return Math.round(a/(Math.PI/4))%8}
+function elevationAt(sc,px,py){if(sc==='inside')return 0;const w=WORLD[sc];if(!w)return 0;
+ const band=Math.floor(Math.max(0,Math.min(.999,py/Math.max(1,w.ph)))*6); // 6 terrain terraces north(high)->south(low)
+ const ridge=(sc==='forest'||sc==='region')?Math.max(0,1-Math.abs(px-w.pw/2)/(w.pw/2))*.5:0;
+ return (5-band)*7+ridge*10}
+function sunShadow(){const ph=(tNow%240)/240;return{x:Math.cos(ph*Math.PI*2)*.55,y:.28+Math.abs(Math.sin(ph*Math.PI*2))*.18,a:.34+Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2))*.14}}
 function blocked(nx,ny){
  if(scene==='city'){
   const dx=(nx-fountain.x)/fountain.rx,dy=(ny-fountain.y)/fountain.ry;
@@ -610,7 +619,7 @@ function updateNpc(e,dt,speed){
  if(e.wait>0){e.wait-=dt;e.moving=false;e.phase+=dt*1.6;if(Math.sin(tNow*.9+e.phase*3)>.995)e.dir*=-1}
  else{const t=e.route[e.ri],dx=t[0]-e.x,dy=t[1]-e.y,d=Math.hypot(dx,dy);
   if(d<16){e.ri=(e.ri+1)%e.route.length;e.wait=1.2+Math.random()*2.6;e.moving=false}
-  else{e.moving=true;e.run=speed>80;e.dir=dx<0?-1:1;
+  else{e.moving=true;e.run=speed>80;e.dir=dx<0?-1:1;e.face8=face8(dx,dy,e.face8);e.z=elevationAt(scene,e.x,e.y);
    const sp=speed*Math.min(1,.35+d/130);tvx=dx/d*sp;tvy=dy/d*sp*.82}} // ease into waypoint
  e.vx=damp(e.vx||0,tvx,7,dt);e.vy=damp(e.vy||0,tvy,7,dt);
  const ox=e.x,oy=e.y;move(e,e.vx*dt,e.vy*dt);
@@ -633,15 +642,15 @@ function sprite(img,e,name){
  const mb=e.moveBlend??(e.moving?1:0),rb=e.runBlend??(e.run?1:0),ph=e.phase;
  const bob=mb*Math.abs(Math.sin(ph))*(4+5*rb)+(1-mb)*Math.sin(tNow*2+ph)*1.2;
  const sway=mb*Math.sin(ph)*(.022+.028*rb)+(1-mb)*Math.sin(tNow*1.4+ph)*.009;
- x.fillStyle='rgba(0,0,0,.4)';x.beginPath();
- x.ellipse(e.x,e.y+3,e.h*.27*(1-mb*Math.abs(Math.sin(ph))*.14),e.h*.07,0,0,7);x.fill();
+ {const sh=sunShadow(),ez=e.z||0;x.fillStyle='rgba(0,0,0,'+sh.a+')';x.beginPath(); // directional sun shadow, ground stays at feet
+ x.ellipse(e.x+sh.x*e.h*.22,e.y+3+sh.y*8,e.h*.27*(1-mb*Math.abs(Math.sin(ph))*.14),e.h*.07,0,0,7);x.fill()}
  if(detail>.5){x.fillStyle='rgba(255,214,140,.22)';x.beginPath(); // cheap body light, no gradient per NPC
  x.ellipse(e.x,e.y-e.h*.48,e.h*.52,e.h*.58,0,0,7);x.fill()}
  if(rb>.35&&mb>.5&&detail>.55){x.strokeStyle='rgba(255,233,168,'+(.22*rb)+')';x.lineWidth=2.4;x.lineCap='round';
   for(let i=0;i<2;i++){const ly=e.y-8-i*15-Math.sin(ph*2+i)*2;
    x.beginPath();x.moveTo(e.x-e.face*(22+i*8),ly);x.lineTo(e.x-e.face*(42+i*13),ly);x.stroke()}} // run speed lines
  {const amp=mb*(7+9*rb);
-  x.save();applyTurn(e,bob,sway);x.lineCap='round';x.lineJoin='round';
+  x.save();applyTurn(e,bob+(e.z||0),sway); // elevation lift: body rises on terraces, shadow stays groundedx.lineCap='round';x.lineJoin='round';
   x.strokeStyle='rgba(123,30,58,.85)';x.lineWidth=6;x.beginPath(); // trailing scarf behind body
   x.moveTo(-5,-e.h*.76);
   x.quadraticCurveTo(-19-12*rb,-e.h*.68+Math.sin(ph*2-1.2)*5*mb,
@@ -1456,6 +1465,7 @@ function stepSim(dt){
  const tvx=want?mx/ml*top*ease:0,tvy=want?my/ml*top*ease*.84:0;
  hero.vx=damp(hero.vx,tvx,want?8.5:10,dt);hero.vy=damp(hero.vy,tvy,want?8.5:10,dt);
  if(Math.abs(mx)>.15&&want)hero.dir=mx>0?1:-1;
+ hero.face8=face8(hero.vx,hero.vy,hero.face8);hero.z=damp(hero.z||0,elevationAt(scene,hero.x,hero.y),6,dt); // 8-dir + smooth terrace lift
  const ox=hero.x,oy=hero.y;move(hero,hero.vx*dt,hero.vy*dt);
  {const w=WORLD[scene]||WORLD.city;if(!isFinite(hero.x)||!isFinite(hero.y)){scene='city';hero.x=SPAWN.x;hero.y=SPAWN.y;cam.x=SPAWN.x;cam.y=SPAWN.y;hero.vx=hero.vy=0}
   hero.x=Math.max(-w.ox+70,Math.min(w.pw+w.ox-70,hero.x));hero.y=Math.max(-w.oy+90,Math.min(w.ph+w.oy-60,hero.y))}
@@ -1671,7 +1681,9 @@ function draw(){
    g.fillStyle=fx;g.fillRect(0,0,o.width,o.height);
    const fy=g.createLinearGradient(0,0,0,o.height);fy.addColorStop(0,'rgba(0,0,0,0)');fy.addColorStop(.1,'#000');fy.addColorStop(1,'#000');
    g.fillStyle=fy;g.fillRect(0,0,o.width,o.height);plateCache.set(key,o)}
-  x.drawImage(o,r[0],r[1],r[2],r[3]);
+  const heroBehind=hero.y<baseY&&hero.y>baseY-330&&Math.abs(hero.x-(r[0]+r[2]/2))<r[2]/2+30;
+  x.save();if(heroBehind)x.globalAlpha=.55; // roof fade: hero never hidden behind building volume
+  x.drawImage(o,r[0],r[1],r[2],r[3]);x.restore();
   x.fillStyle='rgba(10,5,20,.30)';x.beginPath(); // grounded base shadow
   x.ellipse(r[0]+r[2]/2,baseY+8,r[2]*.5,15,0,0,7);x.fill()};
  const bodyBehind=(rx,rw,baseY)=>bodies.some(b=>b.e.y<baseY&&b.e.y>baseY-330&&Math.abs(b.e.x-(rx+rw/2))<rw/2+30);
