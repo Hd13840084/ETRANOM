@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-sprite-edge-fix-v151">
-<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-22-sprite-edge-fix-v151"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-22-sprite-edge-fix-v151"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-22-sprite-edge-fix-v151">
+<meta name="etranom-build" content="2026-12-22-npc-natural-no-flicker-v152">
+<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-22-npc-natural-no-flicker-v152"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-22-npc-natural-no-flicker-v152"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-22-npc-natural-no-flicker-v152">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -46,7 +46,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 @media (max-width:640px){#status{min-width:164px;padding:6px 9px}#status .nm{font-size:14px}#coins{font-size:12px}.qb{width:52px;height:52px;font-size:11px}#mini{top:calc(136px + env(safe-area-inset-top,0px))}#mini canvas{width:118px;height:91px}#joy{width:104px;height:104px}#act{padding:12px 28px;font-size:17px}} /* v129 compact HUD portrait: houses/map visible, not covered */
 
 #onlineBadge{position:fixed;z-index:11;top:calc(42px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#10251acc;border:1.5px solid #4ade80;border-radius:999px;padding:2px 12px;font-weight:900;font-size:12px;color:#bbf7d0;display:none}
-#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=2026-12-22-sprite-edge-fix-v151') center/cover}
+#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=2026-12-22-npc-natural-no-flicker-v152') center/cover}
 #authGate.hidden{display:none}
 #authCard{width:min(430px,94vw);background:linear-gradient(165deg,#2e1f52f2,#180f30f5);border:2.5px solid #d4af37;border-radius:24px;padding:24px 22px;box-shadow:0 18px 55px #000;text-align:center}
 #authCard h1{margin:0;color:#ffe9a8;font-size:34px;letter-spacing:1px}
@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-sprite-edge-fix-v151'; /* design shown first v149 online account login, design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced, Supabase account first, realtime presence, cloud save merge */
+const BUILD='2026-12-22-npc-natural-no-flicker-v152'; /* design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced, Supabase account first, realtime presence, cloud save merge */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -134,7 +134,7 @@ let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localS
 addEventListener('pagehide',()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}});
 const hero={x:1024,y:1160,dir:1,face:'s',phase:0,moving:false,running:false,speed:0,vx:0,vy:0,lean:0,sway:0,actionT:0,turnT:0,dust:[]}; /* v149 natural acceleration, braking, lean and stride state */
 let scene='city',curB=null,near=null,panelOpen=false,battle=null,entranceAnim=null,heroAlpha=1;
-const npcs=B.map((b,i)=>({b,x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*1.7,phase:hash(i+7,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+11,7),tempo:.82+hash(i+3,19)*.42,range:34+hash(i+5,23)*34})); /* each NPC own tempo, range and life rhythm beside own entrance */
+const npcs=B.map((b,i)=>({b,x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*1.7,phase:hash(i+7,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+11,7),tempo:.60+hash(i+3,19)*.26,range:28+hash(i+5,23)*26})); /* each NPC own tempo, range and life rhythm beside own entrance; v152 slow natural NPC tempo */
 let AC=null;function beep(f){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
  const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||660;o.type='sine';
  g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.15);
@@ -387,8 +387,8 @@ function drawFrame(img,idx,px,py,h,dir,alpha,bob,tilt,opts){ /* one animation fr
 const GAIT=[0,1.3,2.05,3.05,3.9,5.2,5.95,6.95,7.8]; /* natural gait timing: heel-contact frames held longer, passing frames quicker, weight transfer readable */
 function gaitPos(phase){const p=((phase%7.8)+7.8)%7.8;
  for(let i=0;i<8;i++)if(p<GAIT[i+1])return i+(p-GAIT[i])/(GAIT[i+1]-GAIT[i]);return 7.99}
-function seqFrame(seq,pos){const n=seq.length,p=((pos%n)+n)%n,i=Math.floor(p),f=p-i;
- return{idx:seq[i],next:seq[(i+1)%n],mix:f<.68?0:(f-.68)/.32*.42}} /* hold each pose, then ease into the next */
+function seqFrame(seq,pos,blend){const n=seq.length,p=((pos%n)+n)%n,i=Math.floor(p),f=p-i;
+ return{idx:seq[i],next:seq[(i+1)%n],mix:(blend===undefined?.42:blend)*(f<.68?0:(f-.68)/.32)}} /* hold each pose, then ease into the next; v152 NPCs pass blend 0: no ghost frame blend for NPCs, no flicker */
 function heroFrame(){const st=S.heroStyle?1:0; /* front/back phase doubling removed; opposite arm and leg in design frames */
  if(hero.actionT>0){const q=1-hero.actionT/.45; /* interact reach animation */
   return{idx:(4+st)*8+7,bob:Math.sin(q*Math.PI)*2,sway:Math.sin(q*Math.PI)*3*hero.dir,sy:1+Math.sin(q*Math.PI)*.012}}
@@ -415,36 +415,37 @@ function npcState(n){ /* individual life cycle: rest, talk with pauses, work in 
  const cycle=17+n.seed*7,c=((T*n.tempo+n.t*2.3)%cycle+cycle)%cycle;
  const rest=4.2+n.seed*2.2,talk=rest+3.4+hash(n.seed,31)*1.8,work=talk+3.8+hash(n.seed,37)*2;
  if(c<rest)return{mode:'idle',x:n.home,y:n.homeY,dir:n.b.x<1024?1:-1,q:c/rest};
- if(c<talk)return{mode:'talk',x:n.home,y:n.homeY,dir:hero.x>=n.home?1:-1,q:(c-rest)/(talk-rest)};
+ if(c<talk)return{mode:'talk',x:n.home,y:n.homeY,dir:hero.x>n.home+28?1:hero.x<n.home-28?-1:n.dir,q:(c-rest)/(talk-rest)}; /* facing hysteresis: no mirror flicker when hero crosses */
  if(c<work)return{mode:'work',x:n.home,y:n.homeY,dir:n.b.x<1024?1:-1,q:(c-talk)/(work-talk)};
  const q=(c-work)/(cycle-work);
- const travel=q<.42?ease(q/.42):q<.58?1:1-ease((q-.58)/.42);
- return{mode:q>=.42&&q<.58?'idle':'walk',x:n.home+(travel-.5)*2*n.range,
-  y:n.homeY+Math.sin(travel*Math.PI)*7,dir:q<.5?1:-1,q:travel,phase:n.phase+travel*n.range/13}}
+ const travel=q<.40?ease(q/.40):q<.62?1:1-ease((q-.62)/.38);
+ const walked=(q<.62?travel:2-travel)*2*n.range; /* metres actually strolled this cycle */
+ return{mode:q>=.40&&q<.62?'idle':'walk',x:n.home+(travel-.5)*2*n.range,
+  y:n.homeY+Math.sin(travel*Math.PI)*4,dir:q<.62?1:-1,q:travel,phase:walked/24}} /* v152 phase from travelled distance, never compounded per rendered frame: root cause of NPC flicker/fast legs removed; long pause and look around at the far end */
 function drawNpc(n){const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
  const base=NPC_BASE[B.indexOf(n.b)];
- let f={idx:base,bob:Math.sin(T*1.7*n.tempo+n.t)*1.05,sway:Math.sin(T*.63*n.tempo+n.t)*.85,sy:1+Math.sin(T*1.7*n.tempo+n.t)*.006};
- if(st.mode==='talk'){const gesture=Math.sin(st.q*Math.PI*5+n.seed*4); /* own talk rhythm with pauses */
-  f=gesture>.18?{idx:base+1,next:base,mix:clamp((gesture-.18)*.55,0,.38),bob:Math.abs(gesture)*1.4,sway:gesture*1.3*n.dir}
-               :{idx:base,next:base+1,mix:clamp((.18-gesture)*.4,0,.3),bob:.65,sway:gesture};
- }else if(st.mode==='work'){const burst=Math.sin(st.q*Math.PI*7+n.seed*3); /* own work rhythm in bursts */
-  f=burst>-.15?{idx:base+2,next:base+1,mix:clamp((burst+.15)*.42,0,.4),bob:Math.max(0,burst)*2,sway:burst*1.7*n.dir}
-              :{idx:base+1,next:base+2,mix:clamp((-.15-burst)*.38,0,.32),bob:.5,sway:burst};
+ let f={idx:base,bob:Math.sin(T*1.15*n.tempo+n.t)*.65,sway:Math.sin(T*.45*n.tempo+n.t)*.5,sy:1+Math.sin(T*1.15*n.tempo+n.t)*.004}; /* v152 calm breathing, feet planted */
+ if(st.mode==='talk'){const gesture=Math.sin(st.q*Math.PI*3+n.seed*4); /* own talk rhythm with pauses, v152 slower */
+  f=gesture>.25?{idx:base+1,bob:Math.abs(gesture)*.8,sway:gesture*.8*n.dir}
+               :{idx:base,bob:.4,sway:gesture*.6};
+ }else if(st.mode==='work'){const burst=Math.sin(st.q*Math.PI*4+n.seed*3); /* own work rhythm in bursts, v152 slower with rest between strokes */
+  f=burst>0?{idx:base+2,bob:Math.max(0,burst)*1.2,sway:burst*1.1*n.dir}
+              :{idx:base+1,bob:.35,sway:burst*.6};
  }else if(st.mode==='walk'){const step=st.phase||0;
-  f={...seqFrame(n.b.id==='guard'?[base+1,base,base+1,base+2]:[base+3,base+2,base+3,base+1],step),
-     bob:Math.max(0,Math.sin(step*Math.PI/2))*3.1,sway:Math.sin(step*Math.PI/2)*1.6*n.dir};
-  n.phase=step;n.px=n.x;n.py=n.y} /* walk bob tied to real steps, no sliding */
+  f={...seqFrame(n.b.id==='guard'?[base+1,base,base+1,base+2]:[base+3,base+2,base+3,base+1],step,0),
+     bob:Math.max(0,Math.sin(step*Math.PI/2))*1.8,sway:Math.sin(step*Math.PI/2)*1.0*n.dir};
+  n.px=n.x;n.py=n.y} /* walk bob tied to real steps, no sliding, no ghost blend */
  drawFrame(npcAnim,f.idx,n.x,n.y,124,n.dir,1,f.bob,
-  st.mode==='walk'?.024*n.dir:Math.sin(T*.8*n.tempo+n.t)*.006,
+  st.mode==='walk'?.014*n.dir:Math.sin(T*.55*n.tempo+n.t)*.004,
   {next:f.next,mix:f.mix,sway:f.sway,sy:f.sy||1}); /* v148 NPC scale harmonized, smaller than hero */
  if(near&&near.type==='npc'&&near.b===n.b)label(n.x,n.y-138,n.b.icon+' '+n.b.npc,n.b.acc);
  const q=S.quests[n.b.id];x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
  x.fillStyle=q&&q.state==='ready'?'#7affa8':'#ffd75e';
- x.fillText(q?(q.state==='ready'?'?':''):'!',n.x+30,n.y-132+Math.sin(T*3.1+n.t)*3)}
+ x.fillText(q?(q.state==='ready'?'?':''):'!',n.x+30,n.y-132+Math.sin(T*1.6+n.t)*2)} /* v152 calm quest marker */
 function drawCat(c){const walking=c.pause<=0;
- const f=walking?seqFrame(c.c===0?[43,44,43,44]:[47,45,47,46],c.phase):{idx:c.c===0?44:45};
+ const f=walking?seqFrame(c.c===0?[43,44,43,44]:[47,45,47,46],c.phase,0):{idx:c.c===0?44:45}; /* v152 cat no ghost blend */
  drawFrame(npcAnim,f.idx,c.x,c.y,54,c.dir,1, /* v148 cat scale harmonized */
-  walking?Math.max(0,Math.sin(c.phase*Math.PI/2))*2.4:Math.sin(T*1.6+c.a)*.65,
+  walking?Math.max(0,Math.sin(c.phase*Math.PI/2))*1.6:Math.sin(T*1.1+c.a)*.45,
   walking?.018*c.dir:0,{next:f.next,mix:f.mix,sway:walking?Math.sin(c.phase*Math.PI/2)*1.1*c.dir:0})}
 function updateCat(c,dt){c.a+=dt;
  if(c.pause>0){c.pause-=dt;return}
@@ -452,8 +453,8 @@ function updateCat(c,dt){c.a+=dt;
  if(d<8){c.pause=1.4+hash(Math.floor(T)+c.c*17,41)*3.2;
   c.tx=clamp(760+hash(Math.floor(T*2)+c.c*31,43)*540,760,1300);
   c.ty=clamp(1080+hash(Math.floor(T*3)+c.c*37,47)*340,1080,1420);return}
- const sp=54*clamp(d/70,.35,1),vx=(c.tx-c.x)/d*sp,vy=(c.ty-c.y)/d*sp;
- c.x+=vx*dt;c.y+=vy*dt;c.dir=vx>=0?1:-1;c.phase+=sp*dt/15} /* stroll, slow near target, sit and look around */
+ const sp=40*clamp(d/70,.35,1),vx=(c.tx-c.x)/d*sp,vy=(c.ty-c.y)/d*sp;
+ c.x+=vx*dt;c.y+=vy*dt;c.dir=vx>=0?1:-1;c.phase+=sp*dt/19} /* stroll, slow near target, sit and look around; v152 slower cat steps */
 function drawGateGlow(g){ /* gate in wall: warm passage light + label when near, side gates sideways in plate */
  const d=dist(hero.x,hero.y,g.x,g.y);if(d>430)return;
  const a=clamp(1-d/430,0,1)*(.35+Math.sin(T*3)*.08);
@@ -504,20 +505,20 @@ function drawInterior(){const b=curB;const im=interiorPhoto(b.id); /* v142 disti
  label(704,150,b.icon+' '+b.npc+' — '+b.name,b.acc,32);
  b.sec.forEach((s,i)=>label(285+i*419,255,b.icon+' '+s,b.acc,28));
  const base=NPC_BASE[B.indexOf(b)];
- const keeperQ=(T*.34+B.indexOf(b)*.37)%1; /* keeper talk/work animation: work bursts, pause, talk */
- const keeperF=keeperQ<.52?seqFrame([base+2,base+1],T*1.15):seqFrame([base+1,base],T*.72);
+ const keeperQ=(T*.22+B.indexOf(b)*.37)%1; /* keeper talk/work animation: work bursts, pause, talk; v152 slower */
+ const keeperF=keeperQ<.52?seqFrame([base+2,base+1],T*.55,0):seqFrame([base+1,base],T*.40,0); /* v152 keeper calm, no ghost blend */
  const kp=INDOOR[b.id].keeper,gp=INDOOR[b.id].guest;
- const guestCycle=(T*.11+B.indexOf(b)*.19)%1;
+ const guestCycle=(T*.085+B.indexOf(b)*.19)%1; /* v152 guest slower stroll */
  const guestTravel=guestCycle<.4?ease(guestCycle/.4):guestCycle<.58?1:1-ease((guestCycle-.58)/.42);
  const guestX=gp[0]+(guestTravel-.5)*132,guestDir=guestCycle<.5?1:-1; /* guest strolls naturally, pauses at ends */
  const guestWalking=guestCycle<.4||guestCycle>=.58;
- const guestF=guestWalking?seqFrame([20,21,20,23],guestTravel*7):{idx:20};
+ const guestF=guestWalking?seqFrame([20,21,20,23],guestTravel*5.5,0):{idx:20}; /* v152 guest calm steps, no ghost blend */
  const ents=[];
- ents.push({y:kp[1],x:kp[0],f:()=>{drawFrame(npcAnim,keeperF.idx,kp[0],kp[1],174,1,1,Math.sin(T*1.7)*1.15,Math.sin(T*.7)*.007,{next:keeperF.next,mix:keeperF.mix,sway:Math.sin(T*.9)*1.1}); /* v148 keeper harmonious with furniture */
+ ents.push({y:kp[1],x:kp[0],f:()=>{drawFrame(npcAnim,keeperF.idx,kp[0],kp[1],174,1,1,Math.sin(T*1.05)*.7,Math.sin(T*.45)*.004,{next:keeperF.next,mix:keeperF.mix,sway:Math.sin(T*.55)*.7}); /* v148 keeper harmonious with furniture */
    if(near&&near.type==='keeper')label(kp[0],kp[1]-205,'✋ '+b.npc,b.acc,30)}});
  ents.push({y:gp[1],x:guestX,f:()=>drawFrame(npcAnim,guestF.idx,guestX,gp[1]+Math.sin(guestTravel*Math.PI)*6,166,guestDir,1,
-  guestWalking?Math.max(0,Math.sin(guestTravel*Math.PI*7))*3:Math.sin(T*1.6)*.95,
-  guestWalking?.02*guestDir:0,{next:guestF.next,mix:guestF.mix,sway:guestWalking?Math.sin(guestTravel*Math.PI*7)*1.5*guestDir:0})}); /* guest walk frame, indoor scale harmonized */
+  guestWalking?Math.max(0,Math.sin(guestTravel*Math.PI*5.5))*1.9:Math.sin(T*1.05)*.6,
+  guestWalking?.012*guestDir:0,{next:guestF.next,mix:guestF.mix,sway:guestWalking?Math.sin(guestTravel*Math.PI*5.5)*1.0*guestDir:0})}); /* guest walk frame, indoor scale harmonized */
  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
  x.strokeStyle=near&&near.type==='exit'?'#ffd75e':'rgba(255,215,94,.45)';x.lineWidth=4;x.beginPath();

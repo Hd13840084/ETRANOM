@@ -4,7 +4,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
 assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 90000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-22-sprite-edge-fix-v151'"), 'build v151 sprite edge fix, online account kept');
+assert.ok(html.includes("const BUILD='2026-12-22-npc-natural-no-flicker-v152'"), 'build v152 NPC natural no flicker, online account kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -50,5 +50,9 @@ assert.ok(html.includes('id="act"')&&html.includes('id="pot"'),'existing act/pot
 for(const k of ['design shown first v149 online account login','id="authGate"','id="authEmail"','id="authPassword"','ورود به بازی','ساخت حساب','signInWithPassword','signUp','getSession','getUser','player_profiles','game_saves','etranom_save_game_state_v1643','ashCityV150','legacy character and','never overwritten','etranom:global-presence','presence:{key:currentUser.id}','remotePlayers','drawRemotePlayer','real online players in Ash City','onlineBadge','showOnline','signOutAccount','30s heartbeat, hidden tab silent','Realtime-only (no database writes)','No extra HUD buttons'])
   assert.ok(html.includes(k),'v150 online account '+k);
 assert.ok(!html.includes('service_role'),'no service role key in client');
-assert.ok(html.includes('v151 atlas edge guard'),'v151 sprite atlas edge bleed guard');
-console.log('simple-engine ok: online account, realtime presence, cloud save merge, no extra buttons v151');
+assert.ok(html.includes('v151 atlas edge guard'),'v151 sprite atlas edge bleed guard kept');
+for(const k of ['design shown first v151 NPC natural no flicker approved by Eron','v152 phase from travelled distance, never compounded per rendered frame','root cause of NPC flicker/fast legs removed','no ghost frame blend for NPCs, no flicker','v152 slow natural NPC tempo','tempo:.60+hash(i+3,19)*.26','facing hysteresis: no mirror flicker','long pause and look around at the far end','v152 calm breathing, feet planted','v152 slower with rest between strokes','v152 keeper calm, no ghost blend','v152 guest calm steps, no ghost blend','v152 slower cat steps','v152 calm quest marker'])
+  assert.ok(html.includes(k),'v152 NPC natural '+k);
+assert.ok(!html.includes('phase:n.phase+travel*n.range/13'),'compounding NPC phase deleted');
+assert.ok(!html.includes('gesture>.18?{idx:base+1,next:base,mix:'),'NPC talk ghost blend deleted');
+console.log('simple-engine ok: NPC natural no flicker, online account, realtime presence, cloud save merge, no extra buttons v152');
