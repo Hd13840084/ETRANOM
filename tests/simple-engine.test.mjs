@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 615000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 617000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /pixel-town\.webp/);
 assert.match(html, /interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-gatehouses-v101'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-fps-overdraw-v102'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -498,7 +498,7 @@ console.log('simple-engine anime-dye-prayer-delivery ok');
 
 // fps17-21 hot-loop raise: 30Hz sim, no double ground blit, bounded lamp loops,
 // cached weather/markers, throttled HUD/minimap, closure-free depth dispatch
-for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%(fpsEma<20?18:4)===0','shadow pass then body pass','fps<22?.01:fps<30?.03','off-screen sign culled both axes'])assert(html.includes(k),'fps17-21 '+k);
+for(const k of ['const STEP=1/30','no double full-screen blit','lamp loops start at the viewport','no Date alloc per frame','marker state cached 250ms','frameNo%6===0)renderHud','frameNo%(fpsEma<20?30:4)===0','shadow pass then body pass','fps<22?.01:fps<30?.03','off-screen sign culled both axes'])assert(html.includes(k),'fps17-21 '+k);
 assert(!html.includes('JSON.stringify(S.zm'),'fps17-21 no stringify in HUD key');
 console.log('simple-engine fps17-21-hot-loop ok');
 
@@ -987,7 +987,7 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-gatehouses-v101','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-fps-overdraw-v102','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet streams after entry, phone light first load');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(720000/(w*h))));
@@ -1125,7 +1125,7 @@ for(const k of ['fps-roadgrid-v100','const WIDE={factor:1.8','NO buildings added
  console.log('wide-spread numeric self-check ok');}
 
 // Sharp graphics self-check: blur roots removed
-for(const k of ['fps-roadgrid-v100','PIXEL_BUDGET=IS_MOBILE?360000:720000','plateCanvas(img,maxW){maxW=maxW||(IS_MOBILE?704:1024)','phone entry FPS: mobile plate raster 1024, desktop sharp 1408','imageSmoothingQuality','sharp outer cache, was .12 blurry','sharp pixel upscale'])assert.ok(html.includes(k),'sharp-graphics '+k);
+for(const k of ['fps-roadgrid-v100','PIXEL_BUDGET=IS_MOBILE?300000:520000','plateCanvas(img,maxW){maxW=maxW||(IS_MOBILE?704:1024)','phone entry FPS: mobile plate raster 1024, desktop sharp 1408','imageSmoothingQuality','sharp outer cache, was .12 blurry','sharp pixel upscale'])assert.ok(html.includes(k),'sharp-graphics '+k);
 {const phoneCap=Math.sqrt(360000/(390*844));assert.ok(phoneCap>1,'phone canvas DPR cap above 1.25, FPS-balanced pixelated sharp');
  const plateSrc=1408,viewWorld=620,plateWorld=2534,screen=390;
  const srcPx=plateSrc*viewWorld/plateWorld;assert.ok(srcPx>screen*.85,'plate source pixels cover screen width, no blurry stretch');
@@ -1195,8 +1195,8 @@ console.log('core-edge muted self-check ok');
 // fps-cellfix v85: building cell never comment-swallowed, lighter budgets
 assert.ok(html.includes("ensureImg('houses');const cell=HOUSE_CELL[d.n];"),'cellfix cell defined');
 assert.ok(!html.includes('entry framesconst'),'cellfix no swallowed code');
-assert.ok(html.includes('PIXEL_BUDGET=IS_MOBILE?360000:720000'),'cellfix pixel budget');
-assert.ok(html.includes('fps<18?.5:fps<26?.62'),'cellfix dpr shed');
+assert.ok(html.includes('PIXEL_BUDGET=IS_MOBILE?300000:520000'),'cellfix pixel budget');
+assert.ok(html.includes('fps<18?.42:fps<26?.55'),'cellfix dpr shed');
 console.log('fps-cellfix numeric self-check ok');
 // city tidy exact v86: design first, every thing own place, no overlap piles
 for(const k of ['fps-roadgrid-v100','city-tidy-exact-plan.webp','const CITY_TIDY=','every thing in its own place, nothing piled inside','avenues clear','fountain plaza clear','door fronts clear','keeper patrol clear','travel plazas own place','gate roads clear','real spacing, no overlap piles','exact avenue lamp rows','thematic pieces at their own building','NPCs live beside their own building door','pets ring the fountain plaza edge','benches ring fountain, planters plaza corners, banners district entrances','ladders:{city:[[548,-110],[-400,790]]','chests:{city:[[-140,1560],[1560,980]]'])assert.ok(html.includes(k),'city-tidy '+k);
@@ -1262,7 +1262,7 @@ for(const t of ['fps-roadgrid-v100','LORE_PLACES','lorePanel','پیمان دان
  assert.ok(LORE_PLACES.every(n=>html.includes("'"+n+"'")),'lore places are real city buildings');
  console.log('chain lore pact numeric self-check ok');}
 // chain fps road v96
-for(const t of ['fps-roadgrid-v100','ROAD_PLACES','roadPanel','پیمان راه هفتگی','chain-fps-v96.webp shown first','PIXEL_BUDGET=IS_MOBILE?360000:720000','IS_MOBILE?704:1024'])assert.ok(html.includes(t),'road '+t);
+for(const t of ['fps-roadgrid-v100','ROAD_PLACES','roadPanel','پیمان راه هفتگی','chain-fps-v96.webp shown first','PIXEL_BUDGET=IS_MOBILE?300000:520000','IS_MOBILE?704:1024'])assert.ok(html.includes(t),'road '+t);
 {const src=html.match(/const ROAD_PLACES=\[[\s\S]*?\];/)[0]+html.match(/function roadVerify\(m\)\{return\{[^}]*\}\}/)[0];
  (0,eval)(src.replace(/const ROAD_PLACES/,'globalThis.ROAD_PLACES').replace(/function roadVerify/,'globalThis.roadVerify=function roadVerify'));
  const v=roadVerify({places:ROAD_PLACES.length,unique:new Set(ROAD_PLACES.map(r=>r[0])).size,reward:460,budget:360000});
@@ -1289,3 +1289,11 @@ for(const t of ['gatehouses-v101','GATE_PILLARS','gatehouseVerify','real gatehou
  const v=gatehouseVerify({gates:GATEHOUSE.gates,pillars:GATE_PILLARS.length,passage:pass,design:GATEHOUSE.design});
  assert.equal(v.ok,4,'gatehouse numeric 4/4');
  console.log('gatehouses numeric self-check ok');}
+
+// fps overdraw v102: profiled draw root, overdraw 1.95M -> 0.61M px/frame
+for(const t of ['fps-overdraw-v102','FPS102','chain-fps-overdraw-v102.webp','warm full-screen grade pass removed','view-culled plaza blit','ground crop = exact view','no endless shine repaint'])assert.ok(html.includes(t),'fps102 '+t);
+{const src=html.match(/const FPS102=\{[^}]*\};function fps102Verify\(m\)\{return\{[^}]*\}\}/)[0];
+ (0,eval)(src.replace(/const FPS102/,'globalThis.FPS102').replace(/function fps102Verify/,'globalThis.fps102Verify=function fps102Verify'));
+ const v=fps102Verify({gradePass:FPS102.gradePass,plazaViewCull:FPS102.plazaViewCull,dprFloor:FPS102.dprFloor,budget:FPS102.budget,design:FPS102.design});
+ assert.equal(v.ok,5,'fps102 numeric 5/5');
+ console.log('fps overdraw numeric self-check ok');}

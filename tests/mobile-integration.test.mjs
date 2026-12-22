@@ -405,7 +405,7 @@ assert.ok(html.includes('fps-roadgrid-v100'),'current engine mobile');
 console.log('concept-video bodies ok');
 
 // Mobile crashfix: browser kicked out from decoded-plate memory.
-assert.match(html,/PIXEL_BUDGET=IS_MOBILE\?360000:720000/,'mobile canvas pixel budget');
+assert.match(html,/PIXEL_BUDGET=IS_MOBILE\?300000:520000/,'mobile canvas pixel budget');
 assert.match(html,/never preload env sheets\/settlement\/forest plates/,'no heavy warm preload');
 assert.ok(!html.includes("if(s==='inside')for(const k in IMG)"),'no all-interior plate load');
 assert.match(html,/trimSceneCaches\(s\)/,'previous scene caches freed');
