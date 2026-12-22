@@ -158,6 +158,20 @@ im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp'
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
 S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
+
+const ZONES={1:['جنگل سوخته','بیشه خار','تپه‌های خاکستر','رود وارداش','دشت جنوبی','خرابه‌های ریشه‌بند'],
+2:['ورودی بیشه','خارزار کهربایی','لانه خارپشت‌ها','پل ریشه','بیشه تاریک','قلب خارستان'],
+3:['دامنه خاکستر','معدن مذاب','دهانه آتش','پل سنگی','قله دود','لانه گولم‌ها'],
+4:['دروازه یخ','دریاچه کریستال','غار یخی','پل برفی','قله باد','معبد یخ'],
+5:['دروازه شن','خرابه‌های کهن','واحه خشک','تپه عقرب‌ها','معبد شن','تخت فرعون خاکستر'],
+6:['لبه مرداب','نیزار سم','کلبه جادوگر','پل چوبی پوسیده','عمق مرداب','لانه مار بزرگ'],
+7:['سکوی پرواز','جزیره باد','پل ابر','باغ آسمان','برج عقاب','تخت طوفان آسمانی'],
+8:['دروازه ابسیدین','رود مذاب زیرین','غار کریستال سیاه','شهر زیرین','معبد شیطان','قلب ابسیدین'],
+9:['لبه دشت طوفان','کریستال‌های برق','خرابه برج‌ها','دره باد','میدان رعد','چشم طوفان'],
+10:['دروازه خلأ','پل ستاره‌ای','باغ تاریکی','برج نگهبان','دالان ابدیت','تخت خلأ']};
+function curArea(){const w=WORLD[scene];const idx=Math.max(0,Math.min(5,5-Math.floor(hero.y/(w.h/6))));return idx}
+function areaName(){const r=scene==='forest'?1:curRegion;return ZONES[r][curArea()]}
+function areaLv(){const r=scene==='forest'?1:curRegion;return (r-1)*10+[1,3,5,7,9,10][curArea()]}
 const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'},settlement:{w:1408,h:1760,img:'settlement'},rootwood:{w:1408,h:1760,img:'rootwood'},ironhollow:{w:1408,h:1760,img:'ironhollow'},region:{w:1408,h:1760,img:'region2'}};
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
 const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:76};
@@ -947,8 +961,8 @@ function draw(){
  if(scene==='rootwood'){sign('آبادی روت‌وود',w.w/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.w/2,205,.85)}
  if(scene==='ironhollow'){sign('آبادی آیرون‌هالو',w.w/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.w/2,205,.85)}
  if(scene==='settlement'){sign('آبادی گرین‌فیلد',w.w/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.w/2,205,.85)}
- if(scene==='forest'){sign('جنگل سوخته · سطح ۱ تا ۱۰',w.w/2,150,1);sign('منطقه ۲ · شمال',w.w/2,240,.9);sign('برگشت به شهر · جنوب',w.w/2,w.h-70,1)}
- if(scene==='region'){sign('منطقه '+curRegion+' · '+REGIONS[curRegion].n+' · سطح '+((curRegion-1)*10+1)+' تا '+(curRegion*10),w.w/2,150,1);sign(curRegion<10?'منطقه '+(curRegion+1)+' · شمال':'پایان مسیر فعلی',w.w/2,240,.9);sign('برگشت · جنوب',w.w/2,w.h-70,1)}
+ if(scene==='forest'){sign('جنگل سوخته · '+areaName()+' · سطح '+areaLv(),w.w/2,150,1);sign('منطقه ۲ · شمال',w.w/2,240,.9);sign('برگشت به شهر · جنوب',w.w/2,w.h-70,1);for(let i=0;i<6;i++)sign((i+1)+' · '+ZONES[1][i],190,w.h-(i+.5)*(w.h/6),.72)}
+ if(scene==='region'){sign('منطقه '+curRegion+' · '+REGIONS[curRegion].n+' · '+areaName()+' · سطح '+areaLv(),w.w/2,150,1);sign(curRegion<10?'منطقه '+(curRegion+1)+' · شمال':'پایان مسیر فعلی',w.w/2,240,.9);sign('برگشت · جنوب',w.w/2,w.h-70,1);for(let i=0;i<6;i++)sign((i+1)+' · '+ZONES[curRegion][i],190,w.h-(i+.5)*(w.h/6),.72)}
 
  // living objects: chimney smoke, swaying banners/grass, birds, fountain rings, candle flames
  if(scene==='city'){
@@ -1111,9 +1125,9 @@ function action(){if(!near||transLock)return;
  else if(near.nextRegion){const r=near.nextRegion,need=(r-1)*10+1;if(S.lv<need)toast('🔒 منطقه '+r+' از سطح '+need+' باز می‌شود؛ سطح تو '+S.lv+' است');else throughDoor('منطقه '+r+' · '+REGIONS[r].n,'سطح '+need+' تا '+(r*10),()=>{curRegion=r;wolf.n=REGIONS[r].foe;wolf.respawn=0;go('region',704,1500)})}
  else if(near.prevRegion){if(curRegion<=2)throughDoor('جنگل سوخته','منطقه ۱',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',960,300)});else throughDoor('منطقه '+(curRegion-1),'برگشت',()=>{curRegion--;wolf.n=REGIONS[curRegion].foe;go('region',704,300)})}
  else if(near.battle)battle();
- else if(scene==='region'||scene==='forest'){const key=scene+(scene==='region'?curRegion:1)+'-'+new Date().toDateString();
+ else if(scene==='region'||scene==='forest'){const key=scene+(scene==='region'?curRegion:1)+'-a'+curArea()+'-'+new Date().toDateString();
   if(S.chests[key])toast('✋ صندوق پنهان این محدوده امروز باز شده؛ فردا دوباره بیا');
-  else{S.chests[key]=1;const coin=40+curRegion*25;S.coin+=coin;S.pot++;save();toast('🎁 صندوق پنهان پیدا کردی! +'+coin+' سکه و ۱ معجون')}}
+  else{S.chests[key]=1;const coin=40+curRegion*25;S.coin+=coin;S.pot++;save();toast('🎁 صندوق پنهان '+areaName()+' پیدا کردی! +'+coin+' سکه و ۱ معجون')}}
  save()}
 // Epic RPG panels & buttons: medallion HUD, quest tracker, ornate gold panels.
 const fa=n=>Number(n).toLocaleString('fa-IR');
@@ -1263,9 +1277,9 @@ function guildPanel(){
  'انجمن‌ها','⚜','اجتماع ماجراجویان')}
 function mapPanel(){
  let body='<div class="card"><b>🏙 شهر خاکستر</b> · امن<br><small>۱۱ ساختمان، فواره کریستال، انجمن و بازار</small></div>'+
- '<div class="card"><b>🌲 منطقه ۱ · جنگل سوخته</b> · سطح ۱ تا ۱۰<br><small>از دروازه شمالی شهر؛ گرگ خاکستر و غنایم</small></div>'+
+  '<div class="card"><b>🌲 منطقه ۱ · جنگل سوخته</b> · سطح ۱ تا ۱۰<br><small>۶ محدوده: '+ZONES[1].join(' ← ')+'</small></div>'+
  '<div class="card"><b>🌾 گرین‌فیلد</b> جنوب · <b>🌲 روت‌وود</b> غرب · <b>⛏ آیرون‌هالو</b> شرق<br><small>از دروازه‌های شهر پیاده برو؛ اهالی و چاه شفابخش</small></div>';
- for(let i=2;i<=10;i++){const open=S.lv>=(i-1)*10+1;body+='<div class="card'+(open?'':' lock')+'"><b>'+(open?'🌲':'🔒')+' منطقه '+fa(i)+' · '+REGIONS[i].n+'</b> · سطح '+fa((i-1)*10+1)+' تا '+fa(i*10)+'<br><small>'+(open?'باز است؛ از شمال منطقه قبل پیاده برو':'از سطح '+fa((i-1)*10+1)+' باز می‌شود')+' · دشمن: '+REGIONS[i].foe+'</small></div>'}
+ for(let i=2;i<=10;i++){const open=S.lv>=(i-1)*10+1;body+='<div class="card'+(open?'':' lock')+'"><b>'+(open?'🌲':'🔒')+' منطقه '+fa(i)+' · '+REGIONS[i].n+'</b> · سطح '+fa((i-1)*10+1)+' تا '+fa(i*10)+'<br><small>'+(open?'باز است؛ از شمال منطقه قبل پیاده برو':'از سطح '+fa((i-1)*10+1)+' باز می‌شود')+' · دشمن: '+REGIONS[i].foe+'<br>۶ محدوده: '+ZONES[i].join(' ← ')+'</small></div>'}
  show(body+closeBtn(),'نقشه جهان','🗺','۱۰ منطقه · هر منطقه ۶ محدوده')}
 function setPanel(){
  show('<div class="row"><span>✨ ذرات و جلوه‌های زنده محیط</span><button onclick="S.fx=S.fx===0?1:0;save();setPanel()">'+(S.fx===0?'خاموش':'روشن')+'</button></div>'+
@@ -1282,9 +1296,9 @@ function bar(cls,v,m){return '<div class="bar '+cls+'"><i style="width:'+Math.ma
 function battle(){
  B={sel:0,turn:1,busy:false,def:false,log:['چند هیولا هم‌زمان به میدان آمده‌اند؛ هدف را انتخاب کن.'],
   foes:[
-   {n:scene==='region'?REGIONS[curRegion].foe:'گرگ خاکستر',lv:S.lv,hp:(150+S.lv*18)*(1+(curRegion-1)*.6),mhp:(150+S.lv*18)*(1+(curRegion-1)*.6),mp:0,mmp:1,atk:11+(curRegion-1)*6,bg:'8% 82%',loot:scene==='region'?REGIONS[curRegion].loot:'پوست خاکستر'},
-   {n:'خارپشت سوخته',lv:S.lv,hp:185+S.lv*20,mhp:185+S.lv*20,mp:35,mmp:51,atk:13,bg:'42% 72%',loot:'خار آتش‌زخم'},
-   {n:'گولم خاکستر',lv:S.lv,hp:230+S.lv*24,mhp:230+S.lv*24,mp:0,mmp:1,atk:15,bg:'68% 66%',loot:'سنگ مذاب'}]};
+   {n:(curArea()===5?'👑 باس ':'')+(scene==='region'?REGIONS[curRegion].foe:'گرگ خاکستر'),lv:areaLv(),hp:(150+areaLv()*18)*(1+(curRegion-1)*.6)*(curArea()===5?2.2:1+curArea()*.18),mhp:(150+areaLv()*18)*(1+(curRegion-1)*.6)*(curArea()===5?2.2:1+curArea()*.18),mp:0,mmp:1,atk:11+(curRegion-1)*6+curArea()*3,bg:'8% 82%',loot:scene==='region'?REGIONS[curRegion].loot:'پوست خاکستر'},
+   {n:'خارپشت سوخته',lv:areaLv(),hp:185+S.lv*20,mhp:185+S.lv*20,mp:35,mmp:51,atk:13,bg:'42% 72%',loot:'خار آتش‌زخم'},
+   {n:'گولم خاکستر',lv:areaLv()+1,hp:230+S.lv*24,mhp:230+S.lv*24,mp:0,mmp:1,atk:15,bg:'68% 66%',loot:'سنگ مذاب'}]};
  document.getElementById('battle').style.display='block';renderBattle();
 }
 function renderBattle(hitIdx=-1){
