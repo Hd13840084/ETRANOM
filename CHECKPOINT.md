@@ -26,6 +26,8 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime album: 8 photo spots city/settlements/forest/region/inside, one-time rewards; vignette gradient cached (FPS)
 
 - Anime daily fortune: 6 fortunes, one draw/day, real buffs/rewards
+- Anime NPC friendship: daily gift to 10 keepers, hearts, milestone rewards (571fe47)
+- Anime home furniture (5, permanent buffs) + daily treasure map dig by scene (3ffa38e)
 
 ## Remaining (exact)
 1. Live-verify latest commits in browser (city/settlements/forest/interiors, FPS, interact button)
