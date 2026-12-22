@@ -386,3 +386,6 @@ console.log('simple-engine anime-bond ok');
 
 for(const k of ['FURN','homePanel','buyFurn','خانه انیمه‌ای','treasurePanel','digTreasure','نقشه گنج'])assert(html.includes(k),'home-treasure '+k);
 console.log('simple-engine anime-home-treasure ok');
+
+for(const k of ['racePanel','startRace','stopRace','مسابقه اسب انیمه‌ای','S.race'])assert(html.includes(k),'race '+k);
+console.log('simple-engine anime-race ok');
