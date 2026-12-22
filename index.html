@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-city-wall-clean-map-v97"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-city-wall-clean-map-v97"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-green-edge-fps-v98"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-green-edge-fps-v98"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -145,7 +145,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-city-wall-clean-map-v97'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-green-edge-fps-v98'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
 const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?360000:720000; // fps-cellfix lighter render budget, pixelated upscale sharp // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.05:.12; // phone entry: first frame light, DPR rises only when FPS proves it // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -364,7 +364,7 @@ function zmProg(kind){if(scene!=='forest'&&scene!=='region')return '';const cm=r
  return cm}
 function zmLine(){if(scene!=='forest'&&scene!=='region')return '';const z=zmState();
  return '<br>🏅 تسلط '+areaName()+': '+(z.done?'✅ کامل':'⚔ '+z.k+'/۳ · '+ZONE_NODE[curArea()][0]+' '+z.g+'/۱')}
-const MAP20=2.2; // city-wall-clean-map-v97: outside map very small, narrow tidy ring only (design outside-very-small-tidy-v91.webp shown first); hero/building sizes unchanged
+const MAP20=2.2; // green-edge-fps-v98: outside map very small, narrow tidy ring only (design outside-very-small-tidy-v91.webp shown first); hero/building sizes unchanged
 const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP20:1)),h:Math.round(ph*(big?MAP20:1)),ox:Math.round(pw*(big?MAP20-1:0)/2),oy:Math.round(ph*(big?MAP20-1:0)/2)}); // very small outer ring 3098x3872 per scene, exact tidy places, no dense outside
 const WORLD={city:mkW(1408,1760,'city'),inside:mkW(1792,1344,'inside',0),forest:mkW(1408,1760,'forest'),settlement:mkW(1408,1760,'settlement'),rootwood:mkW(1408,1760,'rootwood'),ironhollow:mkW(1408,1760,'ironhollow'),region:mkW(1408,1760,'region2')};
 const wMin=w=>[-w.ox,-w.oy],wMax=w=>[w.pw+w.ox,w.ph+w.oy];
@@ -460,7 +460,8 @@ const BUILDING_SOLIDS=doors.filter(d=>!d.forest&&!d.settlement&&!d.rootwood&&!d.
 // beside the gate cannot be bypassed/clipped through; only the gate opening passes.
 const SOUTH_WALL=[[430,1560,215,70],[763,1560,215,70]]; // pixel south gate flanks
 const CITY_WALL=[[-640,-760,1226,70],[822,-760,1290,70],[-640,2240,1226,70],[822,2240,1290,70],[-640,-690,70,1452],[-640,998,70,1242],[2042,-690,70,1452],[2042,998,70,1242]]; // complete city wall impassable, only 4 gate gaps pass: north/south x586-822, west/east y762-998
-const CITY_WALL_DESIGN='city-wall-clean-map-v97.webp';function cityWallVerify(m){return{ok:(m.segments===8)+(m.gaps===4)+(m.oldPlate===0)+(m.buildings===11)+(m.design.includes('city-wall')),total:5}}
+const CITY_WALL_DESIGN='green-edge-fps-v98.webp';const GREEN_EDGE_FPS={design:'green-edge-fps-v98.webp',cityBase:'#3a3448',patternPass:0,gradePasses:1,wallGradient:0};function greenEdgeFpsVerify(m){return{ok:(m.cityBase==='#3a3448')+(m.patternPass===0)+(m.gradePasses===1)+(m.wallGradient===0)+(m.design.includes('green-edge')),total:5}} // green diagonal edge removed, FPS passes cut, sharpness kept
+function cityWallVerify(m){return{ok:(m.segments===8)+(m.gaps===4)+(m.oldPlate===0)+(m.buildings===11)+(m.design.includes('city-wall')),total:5}}
 const solids=[...BUILDING_SOLIDS.map(r=>r.slice(0,4)),...SOUTH_WALL,[JOB_TOWER.x-132,JOB_TOWER.y-340,264,352]]; // buildings + south wall + job tower solid; gate gap and tower step open
 // First superb core restored: NO dense outer city blocks. The mature
 // pixel-town plate IS the city (guild top, crystal fountain centre, shop
@@ -1691,7 +1692,7 @@ const groundPat={},roadPat={};
 function animeGroundPattern(key){
  let pat=groundPat[key];if(pat)return pat;
  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'); // ground pattern tile fully painted, no transparent purple edge
- const P={city:{base:'#4c6b4a',grass:['#5d8452','#48663f','#6d9660','#3f5c3a'],stone:['#9a958c','#86817a','#aaa49a','#76726c'],flower:['#ffb7d5','#fff3b0','#c9b8ff']},
+ const P={city:{base:'#3a3448' /* city ground dark ash, never green */,grass:['#454052','#3e3652','#4c4460','#352e48'],stone:['#9a958c','#86817a','#aaa49a','#76726c'],flower:['#ffb7d5','#fff3b0','#c9b8ff']},
   farm:{base:'#5d7a38',grass:['#719347','#506a2e','#82a455','#47602a'],stone:['#a8895c','#93744c','#b89a6c','#82663f'],flower:['#ffd76a','#ffb7d5','#ffffff']},
   wood:{base:'#33543a',grass:['#406b47','#2b4a31','#4d7d54','#24402a'],stone:['#7d7a72','#6b6860','#8f8c82','#5d5a52'],flower:['#ffb7d5','#b8ffd0','#fff3b0']},
   mine:{base:'#5c4a3e',grass:['#6b5a48','#4e3e32','#7a6852','#42342a'],stone:['#9a8a7a','#85735f','#aa9a88','#746252'],flower:['#ffb36a','#ffd76a','#e8ccff']},
@@ -1812,7 +1813,7 @@ function drawDesignedCityGround(w,b){
   for(let ty=0;ty<w.ph;ty+=64)for(let tx=0;tx<w.pw;tx+=64){const v=rnd(tx,ty);
    g.fillStyle=v>.66?'#463e5c':v>.33?'#3e3652':'#352e48';g.fillRect(tx,ty,64,64);
    g.strokeStyle='rgba(20,40,18,.35)';g.strokeRect(tx+.5,ty+.5,63,63);
-   for(let i=0;i<7;i++){g.strokeStyle='rgba(150,220,120,.5)';g.lineWidth=2;const gx=tx+8+rnd(tx+i,ty)*48,gy=ty+14+rnd(tx,ty+i)*42;
+   for(let i=0;i<7;i++){g.strokeStyle='rgba(125,145,115,.32)';/* muted moss flecks, no bright green in Ash City */g.lineWidth=2;const gx=tx+8+rnd(tx+i,ty)*48,gy=ty+14+rnd(tx,ty+i)*42;
     g.beginPath();g.moveTo(gx,gy);g.quadraticCurveTo(gx+3,gy-9,gx+7,gy-13);g.stroke()}
    if(v>.82){g.fillStyle=['#ff9ec6','#ffd76a','#c99aff'][(v*97|0)%3];g.beginPath();g.arc(tx+16+v*30,ty+18+v*26,5,0,7);g.fill()}}
   const cobbleRoad=(x0,y0,x1,y1,wd)=>{const len=Math.hypot(x1-x0,y1-y0),ang=Math.atan2(y1-y0,x1-x0);
@@ -2009,7 +2010,7 @@ function drawGround(w){
   return;
  }
  if(b.x0<0||b.y0<0||b.x1>w.pw||b.y1>w.ph){const heroCore=scene==='city'?(hero.x>cityX(0)-40&&hero.x<cityX(w.pw)+40&&hero.y>cityY(0)-40&&hero.y<cityY(w.ph)+40):(hero.x>wideX(0)-40&&hero.x<wideX(w.pw)+40&&hero.y>-40&&hero.y<w.ph+40); // 4x city core bounds
-  if(heroCore&&['city','settlement','rootwood','ironhollow'].includes(scene)){x.fillStyle=scene==='ironhollow'?'#4a3d33':scene==='rootwood'?'#2b4a31':scene==='settlement'?'#54683a':'#3d4a3a';x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);try{x.globalAlpha=.26;x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);x.globalAlpha=1}catch(e){x.globalAlpha=1}} // edge: plain ground only, no unrelated outer tiles/houses at core edge; muted, no bright green corner
+  if(heroCore&&['city','settlement','rootwood','ironhollow'].includes(scene)){x.fillStyle=scene==='ironhollow'?'#4a3d33':scene==='rootwood'?'#2b4a31':scene==='settlement'?'#54683a':'#3a3448';x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);try{if(scene!=='city'){x.globalAlpha=.26;x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);x.globalAlpha=1}}catch(e){x.globalAlpha=1}} // edge: plain ground only, city dark ash no green pattern (green-edge-fps-v98), no unrelated outer tiles/houses at core edge; muted, no bright green corner
   else drawOuter(w,b)} // outer districts only when hero truly leaves core: no double full-screen blit
  if(scene==='city'){drawDesignedCityGround(w,b);return} // old city photo plate removed: designed cobble ground only, buildings are separate entities, nothing painted underneath
  const plate=scene==='region'?IMG[REGIONS[curRegion].img]:IMG[scene];
@@ -2317,14 +2318,13 @@ function drawProp(q){
 function drawCityWall(){const b=frameBounds; // complete designed wall: brick segments, crenellations, corner towers, 4 gate arches
  for(const r of CITY_WALL){if(r[0]>b.x1||r[0]+r[2]<b.x0||r[1]>b.y1+80||r[1]+r[3]<b.y0)continue;
   x.fillStyle='rgba(0,0,0,.42)';x.fillRect(r[0]+6,r[1]+r[3]-4,r[2],18);
-  const g=x.createLinearGradient(0,r[1],0,r[1]+r[3]);g.addColorStop(0,'#8d84a8');g.addColorStop(.5,'#655a82');g.addColorStop(1,'#453a5e');
-  x.fillStyle=g;x.fillRect(r[0],r[1],r[2],r[3]);x.strokeStyle='#c9a227';x.lineWidth=3;x.strokeRect(r[0],r[1],r[2],r[3]);
+  x.fillStyle='#655a82';x.fillRect(r[0],r[1],r[2],r[3]);x.fillStyle='#8d84a8';x.fillRect(r[0],r[1],r[2],10);x.fillStyle='#453a5e';x.fillRect(r[0],r[1]+r[3]-12,r[2],12); /* green-edge-fps-v98 flat wall bands, no per-frame gradient */x.strokeStyle='#c9a227';x.lineWidth=3;x.strokeRect(r[0],r[1],r[2],r[3]);
   x.fillStyle='#7a6f96';const horiz=r[2]>r[3];
-  if(horiz)for(let bx=r[0]+8;bx<r[0]+r[2]-34;bx+=56)x.fillRect(bx,r[1]-20,34,22);
-  else for(let by=r[1]+8;by<r[1]+r[3]-34;by+=56)x.fillRect(r[0]-20,by,22,34);
+  if(horiz)for(let bx=Math.max(r[0]+8,Math.floor((b.x0-r[0])/56)*56+r[0]+8);bx<Math.min(r[0]+r[2]-34,b.x1);bx+=56)x.fillRect(bx,r[1]-20,34,22); // view-clipped crenellations FPS
+  else for(let by=Math.max(r[1]+8,Math.floor((b.y0-r[1])/56)*56+r[1]+8);by<Math.min(r[1]+r[3]-34,b.y1);by+=56)x.fillRect(r[0]-20,by,22,34);
   x.strokeStyle='rgba(30,22,48,.45)';x.lineWidth=2;
-  if(horiz)for(let bx=r[0]+44;bx<r[0]+r[2];bx+=56){x.beginPath();x.moveTo(bx,r[1]+8);x.lineTo(bx,r[1]+r[3]-8);x.stroke()}
-  else for(let by=r[1]+44;by<r[1]+r[3];by+=56){x.beginPath();x.moveTo(r[0]+8,by);x.lineTo(r[0]+r[2]-8,by);x.stroke()}}
+  if(horiz)for(let bx=Math.max(r[0]+44,Math.floor((b.x0-r[0])/56)*56+r[0]+44);bx<Math.min(r[0]+r[2],b.x1);bx+=56){x.beginPath();x.moveTo(bx,r[1]+8);x.lineTo(bx,r[1]+r[3]-8);x.stroke()}
+  else for(let by=Math.max(r[1]+44,Math.floor((b.y0-r[1])/56)*56+r[1]+44);by<Math.min(r[1]+r[3],b.y1);by+=56){x.beginPath();x.moveTo(r[0]+8,by);x.lineTo(r[0]+r[2]-8,by);x.stroke()}}
  for(const [tx,ty] of [[-640,-760],[2042,-760],[-640,2240],[2042,2240]]){if(tx<b.x0-160||tx>b.x1+80||ty<b.y0-220||ty>b.y1+80)continue;
   x.fillStyle='#554870';x.fillRect(tx-18,ty-120,106,190);x.strokeStyle='#c9a227';x.lineWidth=3;x.strokeRect(tx-18,ty-120,106,190);
   x.fillStyle='#3a2c57';x.beginPath();x.moveTo(tx-30,ty-120);x.lineTo(tx+35,ty-190);x.lineTo(tx+100,ty-120);x.closePath();x.fill();x.stroke();
@@ -3002,8 +3002,8 @@ function draw(){
  if(!W||!H||!DPR)rs();
  const w=WORLD[scene]||WORLD.city,sc=scale();frameBounds=viewBounds();frameProps=propsInView(frameBounds); // one spatial query per frame, reused (FPS)
  x.setTransform(DPR,0,0,DPR,0,0);x.imageSmoothingEnabled=false; // sharp pixel upscale
- x.fillStyle=scene==='inside'?'#17102a':scene==='ironhollow'?'#4a3d33':scene==='rootwood'?'#2b4a31':scene==='settlement'?'#54683a' :'#33302c';x.fillRect(0,0,W,H); // edge fill harmonised per place, no bright green bands
- if(Math.abs(camYaw)>.01){try{x.globalAlpha=1;x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(0,0,W,H)}catch(e){x.globalAlpha=1}} // live-fault purple diagonal corner: rotated corners are ground pattern full, never purple void // clean map edge: dark grass, never purple void edge; rotation corners filled ground, never empty void; muted pattern over harmonised base, no bright green corner
+ x.fillStyle=scene==='inside'?'#17102a':scene==='ironhollow'?'#4a3d33':scene==='rootwood'?'#2b4a31':scene==='settlement'?'#54683a' :'#353044';x.fillRect(0,0,W,H); // edge fill harmonised per place, no bright green bands
+ // green-edge-fps-v98: rotated corners use the harmonised solid ash fill above; full-screen green pattern pass removed (diagonal green edge root + FPS)
  x.save();const rcx=snapCam(cam.x,sc),rcy=snapCam(cam.y,sc);x.translate(W/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0),H/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0));x.rotate(camYaw);x.scale(sc,sc);x.translate(-rcx,-rcy); // Band1: orthographic uniform scale + adjustable yaw rotation, pixel-snapped, shake <=3px
  const img=IMG[w.img];
  const cleanCore=['city','settlement','rootwood','ironhollow'].includes(scene); // clean first-superb map: plate is the map, band systems stay, overlay layers off
@@ -3208,7 +3208,7 @@ function draw(){
  // sunset orange -> night cold -> midnight darkest; ambient keyframes lerped, dawn/dusk warm grade, no jump
  if(scene!=='inside'&&BAND10.scope.includes(scene)){const L=lightState(),A=L.amb;
   if(cleanCore){if(L.dark>.18){x.fillStyle='rgba(22,14,46,'+(.03+.14*L.dark).toFixed(3)+')';x.fillRect(0,0,W,H)}else if(L.sunEl>0){x.fillStyle='rgba(255,196,120,'+(.05*L.sunEl).toFixed(3)+')';x.fillRect(0,0,W,H)}} // FPS: one full-screen grade pass only, indigo grade follows night, indigo night or warm day, never both; no whiteness: daylight screen wash removed
-  const ambA=Math.min(.5,A[4]/L.bright);if(ambA>.045){x.fillStyle='rgba('+(A[1]|0)+','+(A[2]|0)+','+(A[3]|0)+','+ambA.toFixed(3)+')';x.fillRect(0,0,W,H)} // ambient grade, skipped when invisible (FPS full-screen pass saved)
+  const ambA=Math.min(.5,A[4]/L.bright);if(!cleanCore&&ambA>.045){ /* green-edge-fps-v98: clean core already graded once, no second full-screen pass */x.fillStyle='rgba('+(A[1]|0)+','+(A[2]|0)+','+(A[3]|0)+','+ambA.toFixed(3)+')';x.fillRect(0,0,W,H)} // ambient grade, skipped when invisible (FPS full-screen pass saved)
   if(L.dark>.45){x.fillStyle='rgba(255,240,200,1)'; // stars fade in, never pop
    for(let i=0;i<(fpsEma<35?10:26);i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55),tw=((L.dark-.45)*1.6)*(.6+.4*Math.sin(tNow*2.4+i*1.9));x.globalAlpha=Math.max(0,Math.min(1,tw));x.fillRect(sx,sy,2.4,2.4)}x.globalAlpha=1}
   if(!cleanCore&&L.sunEl>-.12&&detail>.15){const sx2=W*(.12+Math.max(0,Math.min(1,(L.hour-6)/13))*.76),sy2=H*(.34-Math.max(0,L.sunEl)*.22),sr=Math.min(W,H)*.045; // Band10 sun disc arcs morning->sunset
