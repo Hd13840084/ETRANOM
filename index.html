@@ -185,7 +185,10 @@ const BUILDINGS={
  'نگهبانی آردن':{npc:9,who:'آردن',desc:'نقشه شهر و گزارش گشت روی میز است.',svc:[['جایزه گشت شهر',0],['معجون جان',30]]},
  'بازار رن':{npc:8,who:'رن',desc:'همه‌چیز پیدا می‌شود، با قیمت منصفانه.',svc:[['فروش همه مواد ساخت',0],['معجون جان',28],['معجون مانا',22]]},
  'تالار نبرد':{npc:9,who:'داور تالار',desc:'صدای تمرین جنگجوها می‌آید.',svc:[['نبرد تمرینی تالار',0],['برج باستانی (موج دشمن)',0],['سیاه‌چال خاکستر (موج دشمن)',0],['درمان کامل',12]]}};
-const TALK={'تورن':'گرگ‌های جنگل سوخته زیاد شده‌اند؛ از تابلوی انجمن مأموریت بگیر.','لیورا':'پوست خاکستر بیاور تا معجون قوی‌تر بسازم.','برام':'سلاحت را ارتقا بده، در جنگل لازم می‌شود.','سنا':'برکت آتش در نبرد به کارت می‌آید.','میرا':'اسب خاکستر سرعتت را در شهر و جنگل بیشتر می‌کند.','الا':'بعد از نبرد، استراحت جان و مانا را پر می‌کند.','نارا':'اگر شکست خوردی، اینجا بیدار می‌شوی.','آمون':'افسون من حمله‌ات را برای همیشه بیشتر می‌کند.','رن':'مواد ساخت را اینجا به سکه تبدیل کن.','آردن':'دروازه شمالی به جنگل سوخته می‌رسد؛ جنوب شهر آبادی‌هاست.'};
+const TALK={'تورن':'گرگ‌های جنگل سوخته زیاد شده‌اند؛ از تابلوی انجمن مأموریت بگیر.','لیورا':'پوست خاکستر بیاور تا معجون قوی‌تر بسازم.','برام':'سلاحت را ارتقا بده، در جنگل لازم می‌شود.','سنا':'برکت آتش در نبرد به کارت می‌آید.','میرا':'اسب خاکستر سرعتت را در شهر و جنگل بیشتر می‌کند.','الا':'بعد از نبرد، استراحت جان و مانا را پر می‌کند.','نارا':'اگر شکست خوردی، اینجا بیدار می‌شوی.','آمون':'افسون من حمله‌ات را برای همیشه بیشتر می‌کند.','رن':'مواد ساخت را اینجا به سکه تبدیل کن.','آردن':'دروازه شمالی به جنگل سوخته می‌رسد؛ جنوب شهر آبادی‌هاست.',
+'امید آسیابان':'آسیاب گرین‌فیلد گندم همه آبادی‌های جنوب را آسیاب می‌کند.','طلا نانوا':'نان تازه از تنور درآمده!','پیرمرد آبادی':'سه آبادی دور شهر است: گرین‌فیلد جنوب، روت‌وود غرب، آیرون‌هالو شرق.',
+'سورین شکارچی':'روت‌وود آبادی شکارچیان است؛ رد گرگ‌ها تا لبه جنگل ما آمده.','داران چوب‌بر':'بلوط‌های سیاه روت‌وود چوب کمان و درِ خانه می‌شوند.','نیما نجار':'خانه‌های روت‌وود را ما ساخته‌ایم؛ هر در کار یک نجار است.',
+'کاوه معدنچی':'معدن آیرون‌هالو آهن و سنگ مذاب می‌دهد.','روها آهنگر':'شمشیرهای شهر از آهن ما ساخته می‌شوند.','بوران نگهبان معدن':'شب‌ها صدای عجیبی از عمق معدن می‌آید؛ مراقب باش.'};
 // Avalim-inspired NPC coordination (original implementation): every keeper lives in
 // their own building, patrols beside it, shows ! / ? markers, and owns dialogue,
 // a personal quest and their building's services in one dialogue menu.
@@ -194,7 +197,10 @@ const NPC_HOME={
  'برام':['آهنگری برام','آهنگر شهر'],'سنا':['معبد آتش سنا','نگهبان معبد آتش'],
  'میرا':['اصطبل میرا','اسب‌دار شهر'],'الا':['مسافرخانه الا','صاحب مسافرخانه'],
  'نارا':['درمانگاه نارا','درمانگر شهر'],'آمون':['افسونگر آمون','افسونگر شهر'],
- 'رن':['بازار رن','بازرگان شهر'],'آردن':['نگهبانی آردن','فرمانده نگهبانی']};
+ 'رن':['بازار رن','بازرگان شهر'],'آردن':['نگهبانی آردن','فرمانده نگهبانی'],
+ 'امید آسیابان':['آبادی گرین‌فیلد','آسیابان'],'طلا نانوا':['آبادی گرین‌فیلد','نانوا'],'پیرمرد آبادی':['آبادی گرین‌فیلد','بزرگ آبادی'],
+ 'سورین شکارچی':['آبادی روت‌وود','شکارچی'],'داران چوب‌بر':['آبادی روت‌وود','چوب‌بر'],'نیما نجار':['آبادی روت‌وود','نجار'],
+ 'کاوه معدنچی':['آبادی آیرون‌هالو','معدنچی'],'روها آهنگر':['آبادی آیرون‌هالو','آهنگر معدن'],'بوران نگهبان معدن':['آبادی آیرون‌هالو','نگهبان معدن']};
 const NPC_QUESTS={
  'تورن':{title:'گرگ‌های جنگل سوخته',desc:'دو دسته هیولای جنگل سوخته را شکست بده و به تورن برگرد.',type:'battle',need:2,coin:120,xp:80},
  'لیورا':{title:'پوست برای معجون',desc:'دو پوست خاکستر از هیولاهای جنگل بیاور تا معجون قوی بسازم.',type:'mat',mat:'پوست خاکستر',need:2,coin:90,xp:55,pot:1},
@@ -205,7 +211,16 @@ const NPC_QUESTS={
  'نارا':{title:'آب شفابخش',desc:'از فواره کریستال بنوش تا اثر آبش را برای درمانگاه بررسی کنم.',type:'fountain',need:1,coin:50,xp:45,pot:1},
  'آمون':{title:'خار آتش‌زخم',desc:'دو خار آتش‌زخم برای افسون تازه‌ام بیاور.',type:'mat',mat:'خار آتش‌زخم',need:2,coin:110,xp:70},
  'رن':{title:'راه بازار',desc:'یک دسته هیولای جنگل را شکست بده تا کاروان بازار رد شود.',type:'battle',need:1,coin:85,xp:55},
- 'آردن':{title:'گشت دروازه شمالی',desc:'به جنگل سوخته سر بزن و گزارشش را برای آردن بیاور.',type:'forest',need:1,coin:65,xp:50}};
+ 'آردن':{title:'گشت دروازه شمالی',desc:'به جنگل سوخته سر بزن و گزارشش را برای آردن بیاور.',type:'forest',need:1,coin:65,xp:50},
+ 'امید آسیابان':{title:'گندم آسیاب',desc:'دو پوست خاکستر بیاور تا کیسه‌های آسیاب را بدوزم.',type:'mat',mat:'پوست خاکستر',need:2,coin:70,xp:45},
+ 'طلا نانوا':{title:'راه نان',desc:'یک دسته هیولای جنگل را شکست بده تا راه مسافرها به گرین‌فیلد امن شود.',type:'battle',need:1,coin:60,xp:40,pot:1},
+ 'پیرمرد آبادی':{title:'آب چاه',desc:'از چاه گرین‌فیلد بنوش و پیش پیرمرد برگرد.',type:'well',need:1,coin:40,xp:35},
+ 'سورین شکارچی':{title:'رد گرگ‌ها',desc:'دو دسته هیولای جنگل سوخته را شکست بده.',type:'battle',need:2,coin:110,xp:70},
+ 'داران چوب‌بر':{title:'خار برای دسته تبر',desc:'دو خار آتش‌زخم برای دسته‌های تبر بیاور.',type:'mat',mat:'خار آتش‌زخم',need:2,coin:90,xp:55},
+ 'نیما نجار':{title:'چشمه روت‌وود',desc:'از چشمه روت‌وود بنوش و برگرد.',type:'well',need:1,coin:45,xp:40},
+ 'کاوه معدنچی':{title:'سنگ معدن',desc:'یک سنگ مذاب از معدن برایم بیاور.',type:'mat',mat:'سنگ مذاب',need:1,coin:100,xp:60},
+ 'روها آهنگر':{title:'امنیت معدن',desc:'دو دسته هیولا را شکست بده تا معدنچی‌ها امن کار کنند.',type:'battle',need:2,coin:130,xp:80},
+ 'بوران نگهبان معدن':{title:'گشت جنگل',desc:'به جنگل سوخته سر بزن و گزارش بیاور.',type:'forest',need:1,coin:75,xp:50}};
 function qState(n){return S.nq[n]||{state:0,have:0}}
 function qHave(n){const q=NPC_QUESTS[n],st=qState(n);
  return q.type==='mat'?Math.min(q.need,S.mat[q.mat]||0):Math.min(q.need,st.have||0)}
@@ -1039,19 +1054,19 @@ function draw(){
    :{t:'✋ تعامل'}}
  if(scene==='settlement'){
   near=hero.y<215?{t:'🏙 برگشت به شهر خاکستر',backCity:1}:null;
-  if(!near)for(const n of snpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:'💬 گفت‌وگو با '+n.n,sn:n};
+  if(!near)for(const n of snpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][0],sn:n};
   if(!near&&Math.hypot(hero.x-704,hero.y-1085)<140)near={t:'💧 نوشیدن از چاه آبادی',well:1};
   if(!near)near={t:'✋ تعامل'};
  }
  if(scene==='rootwood'){
   near=hero.y<215?{t:'🏙 برگشت به شهر خاکستر',backWest:1}:null;
-  if(!near)for(const n of rnpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:'💬 گفت‌وگو با '+n.n,sn:n};
+  if(!near)for(const n of rnpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][0],sn:n};
   if(!near&&Math.hypot(hero.x-704,hero.y-1085)<140)near={t:'💧 نوشیدن از چشمه روت‌وود',well:1};
   if(!near)near={t:'✋ تعامل'};
  }
  if(scene==='ironhollow'){
   near=hero.y<215?{t:'🏙 برگشت به شهر خاکستر',backEast:1}:null;
-  if(!near)for(const n of inpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:'💬 گفت‌وگو با '+n.n,sn:n};
+  if(!near)for(const n of inpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][0],sn:n};
   if(!near&&Math.hypot(hero.x-704,hero.y-1085)<140)near={t:'💧 نوشیدن از چاه معدن',well:1};
   if(!near)near={t:'✋ تعامل'};
  }
@@ -1088,12 +1103,8 @@ function action(){if(!near||transLock)return;
  else if(near.backEast)throughDoor('شهر خاکستر','دروازه شرقی',()=>go('city',1600,760));
  else if(near.backWest)throughDoor('شهر خاکستر','دروازه غربی',()=>go('city',340,735));
  else if(near.backCity)throughDoor('شهر خاکستر','دروازه جنوبی',()=>go('city',1024,1280));
- else if(near.well){S.hp=Math.min(maxHp(),S.hp+25);S.mp=Math.min(maxMp(),S.mp+15);toast('آب چاه گرین‌فیلد جانت را برگرداند 💧')}
- else if(near.sn){const lines={'امید آسیابان':'آسیاب گرین‌فیلد گندم همه آبادی‌های جنوب را آسیاب می‌کند. اگر از جنگل سوخته برگشتی، اینجا استراحت کن.','طلا نانوا':'نان تازه از تنور درآمده! مسافرهای شهر خاکستر همیشه از اینجا رد می‌شوند.','پیرمرد آبادی':'سه آبادی دور شهر است: گرین‌فیلد در جنوب، روت‌وود در غرب و آیرن‌هالو. راه‌ها هنوز امن‌اند، قهرمان.',
-  'سورین شکارچی':'روت‌وود آبادی شکارچیان است. رد گرگ‌های خاکستر تا لبه جنگل ما آمده؛ اگر به جنگل سوخته می‌روی، از دروازه شمالی شهر برو.',
-  'داران چوب‌بر':'بلوط‌های سیاه روت‌وود چوب کمان و درِ خانه می‌شوند. نیما نجار بهترین درها را می‌سازد.',
-  'نیما نجار':'خانه‌های روت‌وود را ما ساخته‌ایم؛ هر در، کار یک نجار است. چشمه وسط آبادی جانت را برمی‌گرداند.','کاوه معدنچی':'معدن آیرون‌هالو آهن و سنگ مذاب می‌دهد؛ برام آهنگر مشتری همیشگی ماست.','روها آهنگر':'شمشیرهای شهر از آهن ما ساخته می‌شوند.','بوران نگهبان معدن':'شب‌ها صدای عجیبی از عمق معدن می‌آید؛ مراقب باش قهرمان.'};
-  show('<div class="dlg"><img src="assets/redesign/sprites/'+['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1'][near.sn.i]+'.webp"><div style="flex:1"><b style="color:#ffd76a;font-size:18px">'+near.sn.n+'</b><br>'+(lines[near.sn.n]||near.sn.say)+'</div></div>'+closeBtn(),scene==='rootwood'?'آبادی روت‌وود':scene==='ironhollow'?'آبادی آیرون‌هالو':'آبادی گرین‌فیلد',scene==='rootwood'?'🌲':scene==='ironhollow'?'⛏':'🌾','اهالی آبادی')}
+ else if(near.well){qEvent('well');S.hp=Math.min(maxHp(),S.hp+25);S.mp=Math.min(maxMp(),S.mp+15);toast('آب چاه گرین‌فیلد جانت را برگرداند 💧')}
+ else if(near.sn){qEvent('talk',near.sn.n);npcPanel(near.sn.n)}
  else if(near.fountain){qEvent('fountain');S.hp=Math.min(maxHp(),S.hp+35);S.mp=Math.min(maxMp(),S.mp+20);toast('آب فواره جان و مانا را برگرداند ⛲')}
  else if(near.counter){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);keeper?npcPanel(keeper):services()}
  else if(near.n){qEvent('talk',near.n.n);npcPanel(near.n.n)}
@@ -1134,7 +1145,7 @@ function show(body,title,icon,sub){const p=document.getElementById('panel');
 function hide(){document.getElementById('panel').style.display='none';document.getElementById('veil').style.display='none'}
 function npcPanel(n){
  const home=NPC_HOME[n],q=NPC_QUESTS[n],st=qState(n),spr=['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1'];
- const npcObj=npcs.find(e=>e.n===n),idx=npcObj?npcObj.i:0;
+ const npcObj=[...npcs,...snpcs,...rnpcs,...inpcs].find(e=>e.n===n),idx=npcObj?npcObj.i:0;
  let quest='';
  if(st.state!==1)quest='<div class="card"><b>! مأموریت: '+q.title+'</b><br>'+q.desc+'<br><span class="price">جایزه: 🪙 '+fa(q.coin)+' سکه + '+fa(q.xp)+' تجربه'+(q.pot?' + معجون جان':'')+'</span></div>'+
   '<button class="pill widebtn" onclick="acceptNpcQuest(\''+n+'\')">📜 پذیرفتن مأموریت از '+n+'</button>';
@@ -1143,13 +1154,13 @@ function npcPanel(n){
  else quest='<div class="card"><b>؟ مأموریت در حال انجام: '+q.title+'</b><br>'+q.desc+
   '<div class="mbar mxp" style="width:100%"><i style="width:'+(qHave(n)/q.need*100)+'%"></i></div>'+
   'پیشرفت: <b>'+fa(qHave(n))+' از '+fa(q.need)+'</b> · بعد از انجام پیش '+n+' برگرد</div>';
- const b=BUILDINGS[home[0]];
+ const b=BUILDINGS[home[0]]||{desc:'اهالی '+home[0]+'؛ مأموریت و گفت‌وگو همین‌جا کنار خود اوست.',svc:[['معجون جان',30],['استراحت و درمان',10]]};
  show('<div class="dlg"><img src="assets/redesign/sprites/'+spr[idx]+'.webp"><div class="card" style="flex:1;margin:0">'+
  '<b>'+n+' · '+home[1]+'</b><br><small style="color:#cbb8ff">📍 '+home[0]+' · همین ساختمان محل کار اوست</small><br>«'+(TALK[n]||'به شهر خاکستر خوش آمدی، قهرمان.')+'»</div></div>'+
  quest+
  '<div class="card"><b>🛎 خدمات مخصوص '+n+'</b><br>'+b.desc+'</div>'+
  b.svc.map(a=>'<div class="row"><span>'+a[0]+(a[1]?'<br><span class="price">🪙 '+fa(a[1])+' سکه</span>':'<br><span class="price">رایگان</span>')+'</span><button onclick="buy('+a[1]+',\''+a[0]+'\',\''+n+'\')">انجام ✦</button></div>').join('')+
- closeBtn(),n+' · '+home[1],'💬',home[0]+' · شهر خاکستر')}
+ closeBtn(),n+' · '+home[1],'💬',home[0])}
 function acceptNpcQuest(n){S.nq[n]={state:1,have:0};save();hudKey='';renderHud();
  toast('مأموریت «'+NPC_QUESTS[n].title+'» از '+n+' پذیرفته شد 📜');npcPanel(n)}
 function turnNpcQuest(n){const q=NPC_QUESTS[n];if(!qReady(n))return;
@@ -1232,7 +1243,7 @@ function questPanel(){
   '<br><small style="color:#cbb8ff">📍 '+home[0]+' · '+home[1]+'</small>'+
   (st.state===1?'<div class="mbar mxp" style="width:100%"><i style="width:'+(qHave(n)/q.need*100)+'%"></i></div>پیشرفت: <b>'+fa(qHave(n))+' از '+fa(q.need)+'</b>'+(qReady(n)?' · ✅ پیش '+n+' برگرد':''):'<br><span class="price">جایزه: 🪙 '+fa(q.coin)+' + '+fa(q.xp)+' تجربه</span>')+
   ((S.nqDone[n]||0)?'<br><small>انجام‌شده: '+fa(S.nqDone[n])+' بار</small>':'')+'</div>'}
- body+='<div class="card lock"><b>🌒 مأموریت‌های آبادی‌ها</b><br>با رسیدن به ۳ آبادی جنوبی باز می‌شود.</div>'+
+ body+=
  '<div class="row"><span>🏆 مجموع مأموریت‌های کامل‌شده</span><b>'+fa(S.qdone)+'</b></div>';
  show(body+closeBtn(),'دفتر مأموریت‌ها','📜','هر مأموریت کنار NPC خودش')}
 function skillPanel(){
