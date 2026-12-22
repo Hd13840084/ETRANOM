@@ -128,6 +128,10 @@ im('in_blacksmith','assets/redesign/designed/interior-blacksmith.webp');
 im('in_inn','assets/redesign/designed/interior-inn.webp');
 im('in_alchemy','assets/redesign/designed/interior-alchemy.webp');
 im('in_guild','assets/redesign/designed/interior-guild.webp');
+im('in_clinic','assets/redesign/designed/interior-clinic.webp');
+im('in_enchanter','assets/redesign/designed/interior-enchanter.webp');
+im('in_temple','assets/redesign/designed/interior-temple.webp');
+im('in_guard','assets/redesign/designed/interior-guard.webp');
 im('forest','assets/redesign/designed/pixel-forest.webp');
 im('settlement','assets/redesign/designed/pixel-settlement.webp');
 im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
@@ -402,7 +406,7 @@ function ring(cx,cy,r,col){x.strokeStyle=col;x.lineWidth=5;x.beginPath();x.ellip
 function drawGround(w){
  const b=viewBounds();
  if(scene==='inside'){
-  const ik=insideName.includes('آهنگری')?'in_blacksmith':insideName.includes('مسافرخانه')?'in_inn':insideName.includes('کیمیاگری')?'in_alchemy':insideName.includes('انجمن')?'in_guild':'inside';
+  const ik=insideName.includes('آهنگری')?'in_blacksmith':insideName.includes('مسافرخانه')?'in_inn':insideName.includes('کیمیاگری')?'in_alchemy':insideName.includes('انجمن')?'in_guild':insideName.includes('درمانگاه')?'in_clinic':insideName.includes('افسونگر')?'in_enchanter':insideName.includes('معبد')?'in_temple':insideName.includes('نگهبانی')?'in_guard':'inside';
   if(IMG[ik].complete&&IMG[ik].naturalWidth){x.drawImage(IMG[ik],0,0,w.w,w.h);return}
   const wg=x.createLinearGradient(0,0,0,520);wg.addColorStop(0,'#3a2450');wg.addColorStop(1,'#241638');
   x.fillStyle=wg;x.fillRect(0,0,w.w,520);
