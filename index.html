@@ -26,6 +26,7 @@
 #joy{left:18px;bottom:calc(74px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#ffffff14 55%,#8b6fd833);border:2px solid #c9a22788;box-shadow:inset 0 0 0 7px #ffffff10,0 6px 18px #0008;touch-action:none}
 #knob{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#cbb8ff 55%,#7b5cc9);border:2px solid #ffd76a;box-shadow:0 4px 12px #0009}
 #fps{display:none;/* first superb tidy HUD: no FPS pill clutter, stat top-left gear top-right golden pill bottom */top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#170d2bcc;border:1.5px solid #c9a22788;border-radius:99px;padding:3px 11px;font:800 12px Vazirmatn,Tahoma;color:#ffe9a8}
+#rotL,#rotR{position:fixed;z-index:60;right:16px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#3a2c4e,#17102a);border:2.5px solid #c9a227;color:#ffd76a;font-size:24px;cursor:pointer;box-shadow:0 6px 18px #000a}#rotL{bottom:calc(176px + env(safe-area-inset-bottom))}#rotR{bottom:calc(236px + env(safe-area-inset-bottom))}#rotL:active,#rotR:active{transform:scale(.92)}
 #quick{right:16px;bottom:calc(104px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#7b1e3a,#2b0f22);border:2.5px solid #ffd76a;font-size:27px;cursor:pointer;box-shadow:0 6px 18px #000a,0 0 16px #ff3b5755}
 #quick:active{transform:scale(.92)}
 #quick em{position:absolute;top:-4px;left:-4px;background:linear-gradient(#ffd76a,#e8a91c);color:#3a2400;font:900 13px Vazirmatn,Tahoma;border-radius:99px;padding:1px 8px;border:1.5px solid #fff2c4}
@@ -119,6 +120,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 <div class="hud" id="top"><button onclick="menu()" title="منو و تنظیمات"><span>⚙</span>منو</button></div>
 <div class="hud" id="toast"></div>
 <div class="hud" id="joy"><div id="knob"></div></div>
+<button class="hud" id="rotR" onclick="rotateCam(1)" title="چرخش دوربین راست (E)">↻</button><button class="hud" id="rotL" onclick="rotateCam(-1)" title="چرخش دوربین چپ (Q)">↺</button>
 <button class="hud" id="quick" onclick="quickPotion()" title="معجون جان">🧪<em id="potn">۰</em></button>
 <button class="hud pill" id="act" onclick="action()">✋ تعامل</button>
 <div id="veil" onclick="hide()"></div>
@@ -129,7 +131,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-band2-graphics-city-settlements-v34'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-band1-yaw-3d-prism-v35'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -272,9 +274,9 @@ function loadSave(){const parse=k=>{try{const v=JSON.parse(localStorage.getItem(
  if(main&&bak&&rich(bak)>rich(main)&&main.lv<=1&&!(main.coin>0))return bak; // empty/reset main, richer backup wins
  return main||bak||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}}}
 let S=loadSave();
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;S.story??=0;S.bosses??={};S.lore??={};S.day??=null;S.audit??=[];S.admin??=0;S.mkt??={sold:0,bought:0};S.sakura??='';S.cards??={};S.fish??={};S.garden??={};S.aura??=0;S.auras??={0:1};S.zm??={};S.album??={};S.fortune??='';S.bond??={};S.bondDay??='';S.home??={};S.treasure??='';S.race??={day:'',best:0,wins:0};S.exped??={day:'',base:0,need:5,done:0};S.evo??={};S.stars??={};S.rush??={};IMG.hero.src='assets/redesign/anime/hero-'+S.cls+'.webp?v='+BUILD;if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1,yaw:0};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;S.story??=0;S.bosses??={};S.lore??={};S.day??=null;S.audit??=[];S.admin??=0;S.mkt??={sold:0,bought:0};S.sakura??='';S.cards??={};S.fish??={};S.garden??={};S.aura??=0;S.auras??={0:1};S.zm??={};S.album??={};S.fortune??='';S.bond??={};S.bondDay??='';S.home??={};S.treasure??='';S.race??={day:'',best:0,wins:0};S.exped??={day:'',base:0,need:5,done:0};S.evo??={};S.stars??={};S.rush??={};IMG.hero.src='assets/redesign/anime/hero-'+S.cls+'.webp?v='+BUILD;if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
 // save integrity (security): clamp tampered/corrupt values, checksum on every save
-function clampSave(){if(!S.mat||typeof S.mat!=='object')S.mat={};if(!S.set||typeof S.set!=='object')S.set={zoom:1,labels:1,vibe:1};S.set.zoom=Math.min(1.5,Math.max(.7,+S.set.zoom||1));if(!['warrior','wizard','ranger','priest','assassin','paladin','shaman','summoner','monk','gunner'].includes(S.cls))S.cls='warrior';S.lv=Math.min(100,Math.max(1,S.lv|0||1));S.coin=Math.min(9999999,Math.max(0,S.coin|0));S.pot=Math.min(999,Math.max(0,S.pot|0));S.atk=Math.min(9999,Math.max(0,S.atk|0));S.def=Math.min(9999,Math.max(0,S.def|0));S.hp=Math.max(1,Math.min(100+(S.lv-1)*24,S.hp|0||100));S.mp=Math.max(0,Math.min(50+(S.lv-1)*10,S.mp|0));for(const k in S.mat)S.mat[k]=Math.min(9999,Math.max(0,S.mat[k]|0))}
+function clampSave(){if(!S.mat||typeof S.mat!=='object')S.mat={};if(!S.set||typeof S.set!=='object')S.set={zoom:1,labels:1,vibe:1,yaw:0};S.set.zoom=Math.min(1.5,Math.max(.7,+S.set.zoom||1));S.set.yaw=Math.min(.6,Math.max(-.6,+S.set.yaw||0));if(!['warrior','wizard','ranger','priest','assassin','paladin','shaman','summoner','monk','gunner'].includes(S.cls))S.cls='warrior';S.lv=Math.min(100,Math.max(1,S.lv|0||1));S.coin=Math.min(9999999,Math.max(0,S.coin|0));S.pot=Math.min(999,Math.max(0,S.pot|0));S.atk=Math.min(9999,Math.max(0,S.atk|0));S.def=Math.min(9999,Math.max(0,S.def|0));S.hp=Math.max(1,Math.min(100+(S.lv-1)*24,S.hp|0||100));S.mp=Math.max(0,Math.min(50+(S.lv-1)*10,S.mp|0));for(const k in S.mat)S.mat[k]=Math.min(9999,Math.max(0,S.mat[k]|0))}
 function saveSig(){let h=5381;const t=[S.lv,S.coin,S.pot,S.atk,S.def,S.kills,S.qdone].join(':');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h}
 if(S._sig!==undefined&&S._sig!==saveSig())clampSave(); // tampered save: values re-clamped, never trusted raw
 clampSave();
@@ -554,7 +556,7 @@ const solidProps={city:PROPS.city.filter(q=>q.solid),forest:PROPS.forest.filter(
 // trees/rocks/furniture are solid at their base; spatial grid: collision checks only nearby solids (FPS with thousands of props)
 const solidGrid={};for(const scn in solidProps){const g=new Map();for(const q of solidProps[scn]){const k=Math.floor(q.x/256)+','+Math.floor(q.y/256);if(!g.has(k))g.set(k,[]);g.get(k).push(q)}solidGrid[scn]=g}
 function viewBounds(){const sc=scale(),vw=W/sc,vh=H/sc;
- return{x0:cam.x-vw/2-110,x1:cam.x+vw/2+110,y0:cam.y-vh/2-190,y1:cam.y+vh/2+90}}
+ const ex=Math.abs(Math.sin(camYaw))*vh/2+110,ey=Math.abs(Math.sin(camYaw))*vw/2+190;return{x0:cam.x-vw/2-ex,x1:cam.x+vw/2+ex,y0:cam.y-vh/2-ey,y1:cam.y+vh/2+90}} // bounds widen with yaw so rotated view never culls visible world
 const inView=(q,b)=>q.x>b.x0&&q.x<b.x1&&q.y>b.y0&&q.y<b.y1;
 const hash2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
 
@@ -568,8 +570,43 @@ const HYBRID25={camAngle:55,tilt:.82,pixelPerfect:1,dirs:['E','SE','S','SW','W',
  systems:['camera','render','pixel','terrain','building','collision','depth','animation','lighting','npc','interaction','interior','weather','world','ui','save'],style:'Hybrid 2.5D Pixel Art RPG',
  scope:['city','settlement','rootwood','ironhollow'], // exhaustive scope: Ash City + 3 settlements first
  audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'terrain layers terraces footprints leaves pebbles roots',4:'building volume door steps wall-lantern chimney-smoke roof-fade solid',5:'cobble avenues curb cart-tracks plaza rings',6:'trees roots fruit sway trunk-solid',7:'bench lamp signpost crate barrel brazier scale shadow',8:'8dir idle walk run turn jump sit sleep interact',9:'depth feet-Y plus elevation occluder',10:'dawn noon dusk night midnight windows lanterns',11:'fountain well pond ripples foam shallow-slow deep-blocked',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
-const CAM1={angle:55,tilt:.82,ortho:1,rotation:'fixed',zoomMin:.7,zoomMax:1.5,deadX:34,deadY:26,lookX:30,lookY:20,shakeMax:3,scope:['city','settlement','rootwood','ironhollow'],checklist:'Band1 camera: 50-60 three-quarter roof front side height full-body orthographic fixed-rotation smooth-smart-follow zoom wheel pinch shake-limited depth pixel-perfect straight diagonal curved paths natural 4dir one zoom range everywhere'}; // Band1 exhaustive camera spec
+const CAM1={angle:55,tilt:.82,ortho:1,rotation:'adjustable-yaw-QE-buttons',zoomMin:.7,zoomMax:1.5,deadX:34,deadY:26,lookX:30,lookY:20,shakeMax:3,scope:['city','settlement','rootwood','ironhollow'],checklist:'Band1 camera: 50-60 three-quarter roof front side height full-body orthographic adjustable-yaw-rotation-QE-buttons building-prism-extrusion terrain-elevation-prisms smooth-smart-follow zoom wheel pinch shake-limited depth pixel-perfect straight diagonal curved paths natural 4dir one zoom range everywhere'}; // Band1 exhaustive camera spec
 function snapCam(v,sc){return Math.round(v*sc)/sc} // Band1 pixel-perfect: camera snapped to screen pixel grid, no shimmer
+let camYaw=0; // Band1 yaw: smoothed camera rotation (radians, +-0.6 = +-34deg), target in S.set.yaw
+function rotateCam(d){S.set.yaw=Math.max(-.6,Math.min(.6,(S.set.yaw||0)+d*Math.PI/24));save();toast('🧭 چرخش دوربین '+Math.round(S.set.yaw*180/Math.PI)+'°')} // Q/E + buttons, 7.5deg steps
+function resetCamYaw(){S.set.yaw=0;save();toast('🧭 دوربین رو به شمال')}
+// Real 3D geometry in canvas: orthographic projection of 3D points.
+// World ground plane (px,py) + height pz; screen-up vector in world coords
+// rotates with yaw, so prism side/roof faces genuinely change with rotation.
+function proj3(px,py,pz){return[px-Math.sin(camYaw)*pz,py-Math.cos(camYaw)*pz]}
+function poly3(pts,fill,stroke){x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke()}}
+function drawPrism(rx,ry,rw,rd,hgt,pal){ // extruded building prism: front wall, side wall (shading by yaw), roof faces + ridge
+ const A=[rx,ry+rd],B=[rx+rw,ry+rd],C=[rx+rw,ry],D=[rx,ry];
+ const A2=proj3(A[0],A[1],hgt),B2=proj3(B[0],B[1],hgt),C2=proj3(C[0],C[1],hgt),D2=proj3(D[0],D[1],hgt);
+ const side=Math.sin(camYaw); // which side wall faces camera, and how much
+ poly3([A,B,B2,A2],pal[0],'rgba(16,10,28,.55)'); // front wall face
+ if(side>.02)poly3([B,C,C2,B2],pal[1],'rgba(16,10,28,.55)'); // right side wall
+ if(side<-.02)poly3([D,A,A2,D2],pal[1],'rgba(16,10,28,.55)'); // left side wall
+ const ridgeY=ry+rd*.42,RL=proj3(rx+rw*.08,ridgeY,hgt+rw*.20),RR=proj3(rx+rw*.92,ridgeY,hgt+rw*.20);
+ poly3([A2,B2,RR,RL],pal[2],'rgba(16,10,28,.6)'); // front roof slope
+ poly3([D2,C2,RR,RL],pal[3],'rgba(16,10,28,.6)'); // back roof slope
+ if(side>.02)poly3([B2,C2,RR],pal[1],'rgba(16,10,28,.6)'); // gable
+ if(side<-.02)poly3([A2,D2,RL],pal[1],'rgba(16,10,28,.6)');
+ x.strokeStyle='rgba(255,215,106,.8)';x.lineWidth=3;x.beginPath();x.moveTo(RL[0],RL[1]);x.lineTo(RR[0],RR[1]);x.stroke()} // ridge beam
+function draw3DGeometry(w){if(!CAM1.scope.includes(scene)||detail<.1)return;const b=frameBounds||viewBounds();
+ // terrain elevation prisms: each terrace band is an extruded slab, cliff face + strata + side returns by yaw
+ for(let i=1;i<6;i++){const y=w.ph*i/6;if(y<b.y0-60||y>b.y1+60)continue;const hgt=16,ex=Math.max(0,b.x0),ex1=Math.min(w.pw,b.x1);
+  const t1=proj3(ex,y,hgt),t2=proj3(ex1,y,hgt);
+  poly3([[ex,y],[ex1,y],t2,t1],'rgba(74,58,48,.55)','rgba(16,10,28,.5)'); // cliff front face
+  for(let k=1;k<=2;k++){const yy=y-hgt*k/3-Math.cos(camYaw)*0;x.strokeStyle='rgba(214,178,128,.35)';x.lineWidth=2;x.beginPath();
+   const s1=proj3(ex,y,hgt*k/3),s2=proj3(ex1,y,hgt*k/3);x.moveTo(s1[0],s1[1]);x.lineTo(s2[0],s2[1]);x.stroke()} // rock strata
+  x.strokeStyle='rgba(255,214,140,.5)';x.lineWidth=3;x.beginPath();x.moveTo(t1[0],t1[1]);x.lineTo(t2[0],t2[1]);x.stroke()} // terrace lip light
+ // building prisms over footprints (city 11 + settlement houses), culled, translucent so plate detail stays readable
+ const pal=['rgba(93,74,99,.34)','rgba(58,44,78,.42)','rgba(123,30,58,.38)','rgba(74,18,38,.42)'];
+ if(scene==='city'){for(const r of BUILDING_SOLIDS){if(r[0]>b.x1||r[0]+r[2]<b.x0||r[1]>b.y1||r[1]+r[3]<b.y0)continue;
+   drawPrism(r[0]+14,r[1]+r[3]-64,r[2]-28,64,150,pal)}}
+ else for(const r of (SETTLE[scene]?.solids||[])){if(r[0]>b.x1||r[0]+r[2]<b.x0||r[1]>b.y1||r[1]+r[3]<b.y0)continue;
+   drawPrism(r[0]+10,r[1]+r[3]-52,r[2]-20,52,118,pal)}}
 const BAND2={scope:['city','settlement','rootwood','ironhollow'],pixel:4,shadeSteps:4,outline:'#140d22',palettes:{city:['#8a7a68','#5d4a63','#c9a227','#3a2c4e'],settlement:['#c9a86a','#7a9a4e','#e8c87a','#5a4632'],rootwood:['#4e7a52','#2e4a3a','#a8c87a','#24382a'],ironhollow:['#8a6a52','#5a4038','#e08a3a','#38281e']},checklist:'Band2 graphics: high-detail pixel not old low-res, scene-matched colors, multi-step shading, pixel textures ground+building, clear outlines important objects, dynamic pixel-consistent light, smooth no-jump animation, consistent pixel size everywhere, building stone-wall-variants wood-frame-windows roof-tiles decorative-columns under-roof-shadow door-handle entry-steps wall-lamp wall-cracks plants-around'}; // Band2 exhaustive graphics spec city+3 settlements
 function pxSnap(v){return Math.round(v/BAND2.pixel)*BAND2.pixel} // Band2 consistent pixel size: detail layer snapped to 4px grid
 function drawBand2Graphics(w){if(!BAND2.scope.includes(scene))return;const pal=BAND2.palettes[scene],b=frameBounds||viewBounds(); // Band2 scene-matched palette grade + textures, culled
@@ -665,7 +702,7 @@ function updateNpc(e,dt,speed){
 // no vertical slice, never disappears); limbs and sprite share ONE
 // transform, so the character stays a single solid piece.
 function turnX(e){const f=e.face??e.dir;return (f<0?-1:1)*(.94+.06*Math.min(1,Math.abs(f)))}
-function applyTurn(e,bob,sway){x.translate(e.x,e.y-bob);const f=e.face??e.dir,
+function applyTurn(e,bob,sway){x.translate(e.x,e.y-bob);x.rotate(-camYaw); // body upright under yaw rotationconst f=e.face??e.dir,
  lag=Math.max(-1,Math.min(1,(e.dir||1)-f)); // turn lag drives a whisper of lean
  x.rotate(sway+lag*.025);x.transform(1,0,lag*.05,1,0,0);x.scale(turnX(e),1)}
 function sprite(img,e,name){
@@ -709,7 +746,7 @@ function sprite(img,e,name){
    x.scale(1+mb*Math.sin(ph*2)*.012,1+mb*Math.cos(ph*2)*(.016+.014*rb));
    x.drawImage(img,-w/2,-h,w,h);x.restore()}
   x.restore()}
- if(name&&(e===hero||Math.hypot(e.x-hero.x,e.y-hero.y)<440)){const np=namePlate(name);x.drawImage(np.c,e.x-np.w/2,e.y+5,np.w,28)} // cached anime nameplate blit (FPS)
+ if(name&&(e===hero||Math.hypot(e.x-hero.x,e.y-hero.y)<440)){const np=namePlate(name);x.save();x.translate(e.x,e.y+19);x.rotate(-camYaw);x.drawImage(np.c,-np.w/2,-14,np.w,28);x.restore()} // nameplate upright under yaw // cached anime nameplate blit (FPS)
  if(e.say&&e.talk!==undefined&&detail>.45){const cyc=(tNow+e.talk)%16; // speech bubble fades, never pops
   if(cyc<3.2){const a=Math.min(1,cyc/.4,(3.2-cyc)/.5);
   x.save();x.globalAlpha=Math.max(0,a);x.font='700 14px Vazirmatn,Tahoma';const w=textW('700 14px Vazirmatn,Tahoma',faCanvas(e.say))+22;
@@ -740,7 +777,7 @@ const signCache=new Map();function sign(t,cx,cy,alpha){t=faCanvas(t); // sign pr
  const b=frameBounds||viewBounds();
  if(cy<b.y0-70||cy>b.y1+70)return; // off-screen sign culled, no blit (FPS17-21)
  cx=Math.max(b.x0+sp.w/2+10,Math.min(b.x1-sp.w/2-10,cx)); // label clamped inside view, never clipped at screen edge
- x.save();x.globalAlpha=alpha;x.drawImage(sp.c,cx-sp.w/2,cy-20,sp.w,40);x.restore()}
+ x.save();x.globalAlpha=alpha;x.translate(cx,cy);x.rotate(-camYaw);x.drawImage(sp.c,-sp.w/2,-20,sp.w,40);x.restore()} // sign upright under yaw
 function ring(cx,cy,r,col){x.strokeStyle=col;x.lineWidth=5;x.beginPath();x.ellipse(cx,cy,r,r*.42,0,0,7);x.stroke()}
 
 // Outer districts: cached ground pattern + wide avenues/ring road/diagonals/plazas.
@@ -1550,7 +1587,7 @@ let last=0,acc=0,frameNo=0,fpsEma=60,fpsTick=0,actText='';
 const STEP=1/30; // 30 fixed sim steps/sec (FPS17-21: halves sim cost at low FPS; gait/damping are dt-based so motion stays smooth)
 function stepSim(dt){
  // hero movement (joystick / tap target) with smooth acceleration and braking
- let mx=joy.x+keyVec.x,my=joy.y+keyVec.y,tapDist=0;
+ let mx0=joy.x+keyVec.x,my0=joy.y+keyVec.y;const cyaw=Math.cos(-camYaw),syaw=Math.sin(-camYaw);let mx=mx0*cyaw-my0*syaw,my=mx0*syaw+my0*cyaw,tapDist=0; // WASD/joystick screen-relative under yaw
  if(hero.tx!==null){const dx=hero.tx-hero.x,dy=hero.ty-hero.y;tapDist=Math.hypot(dx,dy);
   if(tapDist<14&&Math.hypot(hero.vx,hero.vy)<70)hero.tx=null;else if(tapDist>1){mx=dx/tapDist;my=dy/tapDist}}
  const ml=Math.hypot(mx,my),want=ml>.12&&!transLock;
@@ -1628,6 +1665,7 @@ function loopBody(t){
  if(uiOpen){ // panel open: world paused, canvas not re-rendered behind panel (panel FPS)
   if(t-fpsTick>350){fpsTick=t;fpsEl.textContent=Math.round(fpsEma)+' FPS'}
   if(frameNo%30===0)draw();return}
+ camYaw=damp(camYaw,S.set.yaw||0,7,frame);if(Math.abs(camYaw-(S.set.yaw||0))<.0005)camYaw=S.set.yaw||0; // smooth yaw, no snap
  acc+=frame;let n=0;
  while(acc>=STEP&&n<3){stepSim(STEP);acc-=STEP;n++} // accumulator: no spiral of death
  if(n>=3)acc=0;
@@ -1645,9 +1683,9 @@ function draw(){
  if(!W||!H||!DPR)rs();
  const w=WORLD[scene]||WORLD.city,sc=scale();frameBounds=viewBounds();frameProps=propsInView(frameBounds); // one spatial query per frame, reused (FPS)
  x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#17102a';x.fillRect(0,0,W,H);
- x.save();const rcx=snapCam(cam.x,sc),rcy=snapCam(cam.y,sc);x.translate(W/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0),H/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0));x.scale(sc,sc);x.translate(-rcx,-rcy); // Band1: orthographic uniform scale, pixel-snapped, shake <=3px
+ x.save();const rcx=snapCam(cam.x,sc),rcy=snapCam(cam.y,sc);x.translate(W/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0),H/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0));x.rotate(camYaw);x.scale(sc,sc);x.translate(-rcx,-rcy); // Band1: orthographic uniform scale + adjustable yaw rotation, pixel-snapped, shake <=3px
  const img=IMG[w.img];
- drawGround(w);drawHybridTerrain(w);drawBand1Paths(w);if(scene!=='city'&&scene!=='settlement')drawRoadLife(w);drawGroundDetails(w);drawBand2Graphics(w); // Band2 graphics detail layer city+3 settlements // pixel plate core, living bodies on top
+ drawGround(w);drawHybridTerrain(w);draw3DGeometry(w);drawBand1Paths(w); // Band1 real 3D prism depth layer city+3 settlementsif(scene!=='city'&&scene!=='settlement')drawRoadLife(w);drawGroundDetails(w);drawBand2Graphics(w); // Band2 graphics detail layer city+3 settlements // pixel plate core, living bodies on top
  // super-graphical living light (video style): hero glow, crystal pulse, fog
  if(detail>.55){const hg=x.createRadialGradient(hero.x,hero.y-40,8,hero.x,hero.y-40,210);
   hg.addColorStop(0,'rgba(255,220,150,.30)');hg.addColorStop(1,'rgba(255,220,150,0)');
@@ -2779,6 +2817,7 @@ function settingsPanel(){
  '<div class="row"><span>🔊 صدای بازی</span><button onclick="S.snd=S.snd?0:1;if(!S.snd)stopAmb();save();settingsPanel()">'+(S.snd?'روشن':'خاموش')+'</button></div>'+
  '<div class="row"><span>🎵 موسیقی محیطی هر مکان</span><button onclick="S.amb=S.amb?0:1;if(!S.amb)stopAmb();else ambience();save();settingsPanel()">'+(S.amb?'روشن':'خاموش')+'</button></div>'+
  '<div class="row"><span>🔍 زوم دوربین</span><button onclick="S.set.zoom=S.set.zoom>=1.5?.7:Math.min(1.5,S.set.zoom+.2);save();settingsPanel()">'+Math.round(S.set.zoom*100)+'٪</button></div>'+
+ '<div class="row"><span>🧭 چرخش دوربین (Q/E)</span><button onclick="rotateCam(-1);settingsPanel()">↺</button><button onclick="resetCamYaw();settingsPanel()">'+Math.round((S.set.yaw||0)*180/Math.PI)+'°</button><button onclick="rotateCam(1);settingsPanel()">↻</button></div>'+
  '<div class="row"><span>📳 لرزش گوشی در نبرد</span><button onclick="S.set.vibe=S.set.vibe?0:1;save();settingsPanel()">'+(S.set.vibe?'روشن':'خاموش')+'</button></div>'+
  '<div class="row"><span>💾 ذخیره خودکار روی گوشی</span><b>روشن</b></div>'+
  '<div class="row"><span>🕹 کنترل</span><b>جوی‌استیک + لمس زمین</b></div>'+
@@ -2924,7 +2963,7 @@ function jmove(e){const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left
  if(d>42){dx*=42/d;dy*=42/d}knob.style.left=(34+dx)+'px';knob.style.top=(34+dy)+'px';joy={x:dx/42,y:dy/42};hero.tx=null}
 const pinchPts=new Map();let pinchD=0; // Band1 pinch zoom (mobile), cancels tap-to-walk
 cv.addEventListener('pointerdown',e=>{pinchPts.set(e.pointerId,[e.clientX,e.clientY]);if(pinchPts.size===2){hero.tx=null;const a=[...pinchPts.values()];pinchD=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);return}const sc=scale();
- const q=nearestFree(cam.x+(e.clientX-W/2)/sc,cam.y+(e.clientY-H/2)/sc);
+ const sx=(e.clientX-W/2)/sc,sy=(e.clientY-H/2)/sc,cs=Math.cos(-camYaw),sn=Math.sin(-camYaw);const q=nearestFree(cam.x+sx*cs-sy*sn,cam.y+sx*sn+sy*cs); // tap inverse-rotated by yaw
  hero.tx=q[0];hero.ty=q[1];hero.stuck=0;delete hero.wx;delete hero.wy});
 const keysDown=new Set();
 const physKey=e=>e.code||e.key.toLowerCase(); // physical WASD: works on Persian keyboard layout too
@@ -2937,10 +2976,13 @@ function syncKeys(){let kx=0,ky=0;
  keyRun=keysDown.has('ShiftLeft')||keysDown.has('ShiftRight');if(m)hero.tx=null}
 addEventListener('keydown',e=>{const k=physKey(e);
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(k))e.preventDefault();
- if(k==='KeyE'||k==='Enter'){if(!e.repeat)action();return}
+ if(k==='KeyQ'){if(!e.repeat)rotateCam(-1);return} // Band1 yaw left
+ if(k==='KeyR'){if(!e.repeat)resetCamYaw();return}
+ if(k==='Enter'){if(!e.repeat)action();return}
+ if(k==='KeyE'){if(e.repeat)rotateCam(1);else eDownAt=performance.now();return} // E tap=interact, hold E=rotate right
  if(k==='Space'){if(!e.repeat&&!(hero.jumpT>0)){hero.jumpT=.42;sfx('quest')}return} // Hybrid 8: jump
  keysDown.add(k);syncKeys()});
-addEventListener('keyup',e=>{keysDown.delete(physKey(e));syncKeys()});
+let eDownAt=0;addEventListener('keyup',e=>{const k=physKey(e);if(k==='KeyE'&&performance.now()-eDownAt<260)action();keysDown.delete(k);syncKeys()});
 addEventListener('blur',()=>{keysDown.clear();syncKeys();joy={x:0,y:0}});
 cv.addEventListener('pointermove',e=>{if(!pinchPts.has(e.pointerId))return;pinchPts.set(e.pointerId,[e.clientX,e.clientY]);
  if(pinchPts.size===2&&pinchD>0){const a=[...pinchPts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
