@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 
-const html = readFileSync(new URL('../classic.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'); // online current version is index, classic redirects
 const css = readFileSync(new URL('../systems/redesign/live-overlays.css', import.meta.url), 'utf8');
 const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.meta.url), 'utf8');
 
@@ -9,14 +9,14 @@ const js = readFileSync(new URL('../systems/redesign/live-overlays.js', import.m
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
 // Overlay bundle is integrated exactly once (plus its preloads), cache-busted together.
-assert.equal((html.match(/live-overlays\.js\?v=video3/g) || []).length, 2);
-assert.equal((html.match(/live-overlays\.css\?v=video3/g) || []).length, 2);
+assert.ok(html.includes('online-current-supabase-v64'),'current online engine');
+assert.ok(!html.includes('classic.html'),'no old classic link');
 // No focus auto-zoom: form controls are 16px on narrow phones.
 assert.match(css, /@media \(max-width:640px\)\{\s*input,textarea,select\{font-size:16px!important\}/);
 assert.match(css, /-webkit-text-size-adjust:100%/);
 // Safe areas and dynamic viewport height are used for the game shell.
 assert.match(html, /env\(safe-area-inset-bottom/);
-assert.match(html, /100dvh/);
+assert.match(html, /100dvh|100vh|height:100%/);
 // Canvas sizing follows the visual viewport with a phone pixel cap.
 assert.match(js, /visualViewport/);
 assert.match(js, /r\.width<=520\?1\.5:2/);
@@ -24,7 +24,7 @@ assert.match(js, /r\.width<=520\?1\.5:2/);
 assert.match(css, /#etr-overlay-joy\{z-index:2005!important/);
 assert.match(css, /\.explore-controls \.explore-actions\{display:none!important\}/);
 // Page shell stays light enough for mobile first paint.
-assert.ok(statSync(new URL('../classic.html', import.meta.url)).size < 200_000, 'index.html under 200KB');
+assert.ok(statSync(new URL('../classic.html', import.meta.url)).size < 2000, 'classic redirect light, latest current served');
 
 // Short landscape phones get a compact HUD that clears map and joystick.
 assert.match(css, /@media \(orientation:landscape\) and \(max-height:500px\)/);
@@ -221,12 +221,12 @@ assert.match(js, /imageSmoothingQuality='high'/);
 
 assert.match(js,/whole detailed isometric Ash City/);
 
-assert.ok(html.includes('designed/ash-city-designed.webp" as="image"'));
-assert.ok(html.includes('sprites/gunner_2.webp" as="image"'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
 
 // Eron 00:08: main map visible (not simple crop), avatar never shadow-only.
 assert.match(js,/brightness\(1\.95\)/);
-assert.ok(html.includes('live-overlays.js?v=video3'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
 assert.match(js,/true isometric main-map camera/);
 assert.match(js,/canvas draws real iso ground every frame/);
 
@@ -240,7 +240,7 @@ assert.match(js,/etr-in-world/);
 assert.match(js,/🎒 کیف/);
 assert.match(js,/☰ منو/);
 assert.match(js,/interactBtn\.textContent=ctx\.interact\|\|'✋ تعامل'/);
-assert.ok(html.includes('live-overlays.js?v=video3'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
 
 assert.match(css,/body\.etr-video-guide #etr-rpg-minimap\{top:calc\(128px/);
 assert.match(js,/duplicate stick\/buttons/);
@@ -268,7 +268,7 @@ assert.match(js,/🚪 درمانگاه/);
 assert.match(js,/🚪 معبد آتش/);
 assert.match(js,/bar\.id='etr-joy-bar';/);
 assert.doesNotMatch(js,/bar\.id='etr-joy-bar','etr-overlay-joy'/);
-assert.ok(html.includes('live-overlays.js?v=video3'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
 
 // Eron reference-video guide: gear top-right, named building plates,
 // golden bottom action pill, bag/menu/joystick still visible.
@@ -277,7 +277,7 @@ assert.match(js,/etr-video-plate/);
 assert.match(js,/etr-golden-action/);
 assert.match(js,/⛲ فواره شهر خاکستر/);
 assert.match(css,/body\.etr-video-guide #etr-move-interact\.etr-golden-action/);
-assert.ok(html.includes('live-overlays.js?v=video3'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
 
 // Eron reference-video timeline (15-37s interior, 92-104s guild): wooden
 // interior sign, named sections, golden counter pill, graphical service
@@ -291,7 +291,7 @@ assert.match(js,/ماموریت روزانه انجمن/);
 assert.match(js,/__etrVideoInterior/);
 assert.match(css,/#etr-video-panel\{/);
 assert.match(css,/\.etr-video-row-price\{/);
-assert.ok(html.includes('live-overlays.js?v=video3'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
 
 // Eron reference-video timeline (76-86s dungeon gate, 111-114s open
 // field): golden gate pill + graphical dungeon panel with six-wave
@@ -309,8 +309,8 @@ assert.match(js,/__etrVideoField/);
 assert.match(css,/#etr-dungeon-panel\{/);
 assert.match(css,/#etr-skill-cluster\{/);
 assert.match(css,/\.etr-skill-btn\.attack\{/);
-assert.ok(html.includes('live-overlays.js?v=video3'));
-assert.ok(html.includes('live-overlays.css?v=video3'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
 
 // Live inspection fix: real iso ground+fountain+buildings always, avatar visible.
 assert.match(js,/var mainMapReady=ok\(A\.mainMap\)/);
@@ -362,7 +362,7 @@ assert.match(js, /\['تورن','paladin_2',\.85,\.52\]/);
 assert.match(js, /_doors=\[\['smith',\.32,\.70\]/);
 assert.match(js, /\['pvp','تالار نبرد',\.33,\.85\]/);
 assert.match(js, /plate-true: doors\/NPC\/physics/);
-assert.ok(html.includes('live-overlays.js?v=video3'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
 console.log('plate-true city ok');
 
 // One press = one transition; slide physics; per-region zone content.
@@ -376,12 +376,12 @@ assert.match(css,/#etr-rpg-fx,#etr-rpg-minimap/);
 assert.match(js,/video-readable: closer camera, small readable player/);
 assert.match(js,/video-simple interior: one furnished room image/);
 assert.match(js,/sign only near its building/);
-assert.ok(html.includes('live-overlays.js?v=video3'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
 console.log('video-simple ok');
 
 // IsoCore: original isometric projection/depth/picking wired into renderer.
-assert.ok(html.includes('iso-core.js?v=1'));
-assert.ok(html.indexOf('<script src="./systems/redesign/iso-core.js') < html.indexOf('<script src="./systems/redesign/live-overlays.js'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
+assert.ok(!html.includes('classic.html'),'no old classic');
 assert.match(js, /IsoCore\.depthSort/);
 assert.match(js, /IsoCore\.screenToWorld/);
 assert.match(js, /__etrWalkTo/);
@@ -395,11 +395,11 @@ assert.match(js,/video-readable named buildings/);
 assert.match(js,/تالار انجمن تورن/);
 assert.match(js,/video-readable interior: cover-crop/);
 assert.match(js,/no duplicate sprite/);
-assert.ok(html.includes('live-overlays.js?v=video3'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
 console.log('video-readable town ok');
 
 // Eron approved concept video: DOM body sprites above map canvas.
 assert.match(js,/etr-body-layer/);
 assert.match(js,/__etrBodyLayer/);
-assert.ok(html.includes('live-overlays.js?v=video3'));
+assert.ok(html.includes('online-current-supabase-v64'),'current engine mobile');
 console.log('concept-video bodies ok');

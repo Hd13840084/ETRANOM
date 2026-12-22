@@ -143,7 +143,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-region-contracts-clean-v63'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-online-current-supabase-v64'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){const cap=Math.sqrt(800000/Math.max(1,innerWidth*innerHeight));DPR=Math.max(.6,Math.min(devicePixelRatio||1,qDpr,cap)); // FPS10-11 root: render-pixel budget, pixelated upscale stays sharp chunky, never blurW=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -2669,7 +2669,7 @@ function draw(){
    x.beginPath();x.arc(fountain.x+Math.cos(a)*r,fountain.y-40-((tNow*46+i*37)%150),3.4,0,7);x.fill()}
  }
  if(!cleanCore&&S.fx!==0&&detail>.4)for(const p of embers){x.fillStyle='rgba(255,205,130,.55)';x.beginPath();x.arc(p.x,p.y,2.6*p.s,0,7);x.fill()}
- if(hero.tx!==null)ring(hero.tx,hero.ty,30+Math.sin(tNow*6)*6,'rgba(255,215,106,.95)');
+ if(hero.tx!==null)ring(hero.tx,hero.ty,30+Math.sin(tNow*6)*6,'rgba(255,215,106,.95)');drawRemotePlayers(); // online current remote heroes
  // designed entrances: arch, opening door, steps, lanterns, hanging sign
  if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1);
   {const sec=(band14Room(insideName)||[])[7]||['🧪 معجون‌ها','⚔ سلاح‌ها','🛡 زره و مواد'];sign(sec[0],300,330,.82);sign(sec[1],w.w-300,330,.82);sign(sec[2],w.w-300,560,.82)};sign('🛎 پیشخوان · '+insideWho,w.w/2,690,.9)} // Band14 distinct sections per building, counter top
@@ -3689,7 +3689,7 @@ function menu(cat){
  const q=(menu._q||'').trim();const shownF=q?t.filter(m=>m[1].includes(q)):shown; // Band16 main menu search
  show('<div class="row"><span>🔎 جست‌وجوی منو</span><input id="menuq" value="'+q.replace(/"/g,'')+'" placeholder="مثلاً کیف، نقشه، تنظیمات" style="flex:1;min-width:120px;background:#170d2b;color:#ffe9a8;border:1.5px solid #c9a227;border-radius:12px;padding:9px 12px;font:800 15px Vazirmatn,Tahoma" oninput="menu._q=this.value;clearTimeout(menu._t);menu._t=setTimeout(()=>menu(),350)"></div><div class="row" style="flex-wrap:wrap;gap:6px">'+cats.map(c=>'<button onclick="menu(\''+c+'\')" style="'+(c===menuCat?'background:linear-gradient(135deg,#8a6a1f,#c9a227);color:#17102a':'')+'">'+c+'</button>').join('')+'</div>'+
  '<div class="tiles">'+shownF.map(m=>'<button class="tile" onclick="'+m[2]+'"><span>'+m[0]+'</span>'+m[1]+'</button>').join('')+'</div>'+
- '<div class="row" style="margin-top:13px"><span>🌐 نسخه کامل آنلاین</span><button onclick="location.href=\'classic.html\'">ورود</button></div>'+closeBtn(),
+  '<div class="row" style="margin-top:13px"><span>🌐 آنلاین نسخه فعلی</span><button onclick="onlinePanel()">ورود</button></div>'+closeBtn(),
  'منوی ETRANOM','☰','سرزمین‌های بی‌کران')}
 function charPanel(){
  const eq=['🪖','⚔','🛡','🧥','💍','👢'].map(e=>'<div class="eq">'+e+'</div>').join('');
@@ -3763,11 +3763,38 @@ function emotePanel(){const em=['💖','😊','😢','😲','💢','✨','🌸',
  show('<div class="card">احساس فانتزی تاریک بالای سر قهرمان در جهان دیده می‌شود و به تب‌های باز دیگر هم می‌رسد.</div><div class="tiles">'+em.map(e=>'<button class="tile" style="font-size:30px" onclick="doEmote(\''+e+'\')">'+e+'</button>').join('')+'</div>'+closeBtn(),'احساسات فانتزی تاریک','💖','حباب احساس بالای سر قهرمان')}
 function doEmote(e){emoteTxt=e;emoteUntil=tNow+3.2;hide();sfx('quest');try{window._bc&&window._bc.postMessage({id:TAB_ID,type:'emote',txt:e})}catch(_){}toast('💖 '+e)}
 function sendChat(){const el=document.getElementById('chatIn');const v=(el.value||'').trim().slice(0,80);if(!v)return;chatLog.unshift('🧙 تو: '+v);chatLog=chatLog.slice(0,8);try{window._bc&&window._bc.postMessage({id:TAB_ID,type:'chat',txt:v})}catch(_){}save();onlinePanel()}
-function onlinePanel(){
- show('<div class="card"><b>🌐 جهان آنلاین ETRANOM</b><br>حضور بازیکنان، دوستان، گروه، انجمن، بازار بازیکنان، نبرد PvP و جدول رتبه در نسخه کامل آنلاین فعال است؛ ورود با حساب خودت.</div>'+
- [['👥','حضور و بازیکنان آنلاین'],['🤝','دوستان و گروه'],['⚜','انجمن و چت انجمن'],['🏪','بازار بازیکنان'],['⚔','نبرد PvP و رتبه‌بندی']]
- .map(v=>'<div class="row"><span>'+v[0]+' '+v[1]+'</span><button onclick="location.href=\'classic.html\'">ورود آنلاین</button></div>').join('')+
- '<div class="row"><span>🟢 حاضر الان (تب‌های باز)</span><b>'+fa(1+Object.keys(peers).length)+' قهرمان</b></div>'+Object.values(peers).map(q=>'<div class="row"><span>👤 قهرمان سطح '+fa(q.lv)+' · '+q.scene+'</span><b>آنلاین</b></div>').join('')+'<div class="card"><b>💬 چت قهرمان‌ها</b><br><small>پیام به تب‌های باز دیگر بازی می‌رسد.</small><div style="display:flex;gap:8px;margin-top:8px"><input id="chatIn" maxlength="80" placeholder="پیامت را بنویس…" style="flex:1;font-size:16px;padding:10px;border-radius:14px"><button onclick="sendChat()">ارسال</button></div>'+(chatLog.length?'<br>'+chatLog.join('<br>'):'')+'</div>'+'<div class="row"><span>🏆 پیشرفت تو</span><b>سطح '+fa(S.lv)+' · '+fa(S.kills)+' کشته · '+fa(S.qdone)+' مأموریت</b></div>'+closeBtn(),
+// Online current version: Supabase presence in CURRENT engine, never old classic. Same-origin session shared, heartbeat light (30s, hidden tab silent) for Disk IO.
+const SB_URL='https://oqqhtctqzffglorurdhg.supabase.co',SB_KEY='sb_publishable_6-jModjPqRglQfAiHJc5iw_9Ifh-VAM';
+let sbClient=null,sbUser=null,sbPeers=[],sbState='در حال اتصال…',sbBusy=false;
+async function sbInit(){if(sbBusy||sbClient)return;sbBusy=true;
+ try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  sbClient=createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data}=await sbClient.auth.getSession();sbUser=data&&data.session?data.session.user:null;
+  sbState=sbUser?'🟢 متصل با حساب تو · نسخه فعلی':'⚪ وارد حساب نشده‌ای؛ حضور مهمان فقط تب‌های همین دستگاه';
+  if(sbUser)sbBeat();
+ }catch(e){sbState='⚠ اتصال آنلاین ناموفق؛ بازی فعلی آفلاین ادامه دارد'}
+ sbBusy=false}
+async function sbBeat(){if(!sbClient||!sbUser||document.hidden)return;
+ try{await sbClient.from('etranom_presence_heartbeat').upsert({user_id:sbUser.id,display_name:((sbUser.user_metadata&&sbUser.user_metadata.display_name)||'Eron')+' · سطح '+S.lv,area:scene,pos_x:hero.x,pos_y:hero.y,inside:S.cls,updated_at:new Date().toISOString()});
+  const {data}=await sbClient.from('etranom_presence_heartbeat').select('user_id,display_name,area,pos_x,pos_y,inside,updated_at').neq('user_id',sbUser.id).gt('updated_at',new Date(Date.now()-180000).toISOString()).limit(30);
+  sbPeers=data||[];sbState='🟢 آنلاین نسخه فعلی · '+fa(1+sbPeers.length)+' قهرمان حاضر';
+ }catch(e){sbState='⚠ حضور آنلاین موقتاً قطع؛ بازی فعلی ادامه دارد'}}
+setInterval(()=>{sbInit();sbBeat()},30000);sbInit();
+async function sbLogin(){const em=document.getElementById('sbEmail'),pw=document.getElementById('sbPass');if(!em||!pw||!sbClient)return;
+ const {data,error}=await sbClient.auth.signInWithPassword({email:em.value.trim(),password:pw.value});
+ if(error){toast('ورود ناموفق بود');return}sbUser=data.user;sbState='🟢 متصل با حساب تو · نسخه فعلی';await sbBeat();onlinePanel()}
+function drawRemotePlayers(){if(!sbPeers.length)return;for(const q of sbPeers){if(q.area!==scene)continue;
+ const sx=q.pos_x,sy=q.pos_y;if(sx<cam.x-120||sy<cam.y-160||sx>cam.x+viewW()+220||sy>cam.y+viewW()+220)continue;
+ x.save();x.globalAlpha=.92;if(IMG.hero.complete&&IMG.hero.naturalWidth)x.drawImage(IMG.hero,sx-34,sy-78,68,78);
+ x.font='bold 15px Tahoma';x.textAlign='center';const nm=String(q.display_name||'قهرمان').slice(0,24),tw=x.measureText(nm).width+18;
+ x.fillStyle='rgba(18,14,28,.88)';x.strokeStyle='#d9b879';x.beginPath();x.roundRect(sx-tw/2,sy-112,tw,24,12);x.fill();x.stroke();
+ x.fillStyle='#ffe9b8';x.fillText(nm,sx,sy-95);x.restore()}} // remote heroes current engine, clean map only players added
+
+function onlinePanel(){sbInit();
+ show('<div class="card"><b>🌐 جهان آنلاین ETRANOM</b><br>همین نسخه فعلی بازی آنلاین است؛ حضور واقعی با Supabase، بدون نسخه قدیمی. '+sbState+'</div>'+
+ [['👥','حضور و بازیکنان آنلاین','onlinePanel()'],['🤝','دوستان و گروه','guildPanel()'],['⚜','انجمن و چت انجمن','guildPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['⚔','نبرد PvP و رتبه‌بندی','arenaPanel()']]
+ .map(v=>'<div class="row"><span>'+v[0]+' '+v[1]+'</span><button onclick="'+v[2]+'">باز کردن</button></div>').join('')+
+ '<div class="row"><span>🟢 حاضر الان (تب‌های باز)</span><b>'+fa(1+Object.keys(peers).length)+' قهرمان</b></div>'+Object.values(peers).map(q=>'<div class="row"><span>👤 قهرمان سطح '+fa(q.lv)+' · '+q.scene+'</span><b>آنلاین</b></div>').join('')+sbPeers.map(q=>'<div class="row"><span>🌐 '+String(q.display_name||'قهرمان').replace(/</g,'')+' · '+q.area+'</span><b>آنلاین واقعی</b></div>').join('')+(sbUser?'':'<div class="card"><b>ورود حساب آنلاین</b><br><small>همان حساب قبلی؛ بعد از ورود حضور تو در همین نقشه فعلی دیده می‌شود.</small><div style="display:grid;gap:8px;margin-top:8px"><input id="sbEmail" type="email" placeholder="ایمیل" style="font-size:16px;padding:10px;border-radius:14px"><input id="sbPass" type="password" placeholder="گذرواژه" style="font-size:16px;padding:10px;border-radius:14px"><button onclick="sbLogin()">ورود به آنلاین فعلی</button></div></div>')+'<div class="card"><b>💬 چت قهرمان‌ها</b><br><small>پیام به تب‌های باز دیگر بازی می‌رسد.</small><div style="display:flex;gap:8px;margin-top:8px"><input id="chatIn" maxlength="80" placeholder="پیامت را بنویس…" style="flex:1;font-size:16px;padding:10px;border-radius:14px"><button onclick="sendChat()">ارسال</button></div>'+(chatLog.length?'<br>'+chatLog.join('<br>'):'')+'</div>'+'<div class="row"><span>🏆 پیشرفت تو</span><b>سطح '+fa(S.lv)+' · '+fa(S.kills)+' کشته · '+fa(S.qdone)+' مأموریت</b></div>'+closeBtn(),
  'آنلاین','🌐','چندنفره ETRANOM')}
 function guildPanel(){const mates=['تورن','برام','لیورا','سنا','آردن','میرا'];
  show('<div class="card" style="text-align:center"><div style="font-size:44px">⚜</div><b>'+S.guild+'</b><br>سطح انجمن '+fa(1+Math.floor(S.gxp/100))+' · تجربه انجمن '+fa(S.gxp)+'<br>رتبه تو: <span class="price">'+(S.qdone>=3?'نقره‌ای':S.qdone>=1?'برنزی':'تازه‌وارد')+'</span> · مأموریت کامل: <b>'+fa(S.qdone)+'</b><br><button onclick="donateGuild()">کمک به انجمن · ۲۵ سکه ← +۱۰ تجربه انجمن</button></div>'+
