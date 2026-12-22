@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-no-door-shapes-interiors-legs-v143">
-<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-22-no-door-shapes-interiors-legs-v143"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-22-no-door-shapes-interiors-legs-v143"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-22-no-door-shapes-interiors-legs-v143">
+<meta name="etranom-build" content="2026-12-22-wall-collision-tap-move-v144">
+<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-22-wall-collision-tap-move-v144"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-22-wall-collision-tap-move-v144"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-22-wall-collision-tap-move-v144">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -60,7 +60,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-no-door-shapes-interiors-legs-v143'; /* designs shown first v142 no door shapes interiors scale + v143 hero legs slower, Eron approved apply both: delete flat door shapes only, keep natural entrance and golden button, wider harmonious interiors, calmer walk/run leg cadence, old shapes replaced */
+const BUILD='2026-12-22-wall-collision-tap-move-v144'; /* designs shown first v142 no door shapes interiors scale + v143 hero legs slower, Eron approved apply both: delete flat door shapes only, keep natural entrance and golden button, wider harmonious interiors, calmer walk/run leg cadence, old shapes replaced */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v142/v143 shown first and approved. Code combines exact photo pieces and animation frames, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -205,8 +205,8 @@ function cycleZoom(){S.zoom=S.zoom===1?1.25:S.zoom===1.25?.8:1;save();closePanel
 function toggleSound(){S.sound=!S.sound;save();closePanel();toast(S.sound?'🔊 صدا روشن شد':'🔇 صدا خاموش شد')}
 function goFountain(){scene='city';curB=null;hero.x=1024;hero.y=1160;closePanel();hud()}
 function resetSave(){if(confirm('همه پیشرفت پاک شود و از اول شروع کنی؟')){localStorage.removeItem('etranom-ashcity-v118');location.reload()}}
-const keys={};let joyVec={x:0,y:0},holdTarget=null;
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Enter')interact();if(e.code==='Escape')closePanel()});
+const keys={};let joyVec={x:0,y:0},holdTarget=null,moveTarget=null; /* v144 tap-to-move target persists until reached */
+addEventListener('keydown',e=>{if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();keys[e.code]=true;moveTarget=null;if(e.code==='KeyE'||e.code==='Enter')interact();if(e.code==='Escape')closePanel()});
 addEventListener('keyup',e=>keys[e.code]=false);
 const joy=$('joy'),knob=$('joyKnob');let joyId=null;
 joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
@@ -216,12 +216,19 @@ joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',jo
 function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
  let dx=(e.clientX-cx)/44,dy=(e.clientY-cy)/44;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
  joyVec={x:dx,y:dy};knob.style.transform='translate(calc(-50% + '+(dx*34)+'px),calc(-50% + '+(dy*34)+'px))'}
-cv.addEventListener('pointerdown',e=>{holdTarget={x:e.clientX,y:e.clientY}});
-cv.addEventListener('pointermove',e=>{if(holdTarget)holdTarget={x:e.clientX,y:e.clientY}});
-addEventListener('pointerup',()=>holdTarget=null);
-function insideWall(px,py){let inside=false; /* point in wall polygon: wall impassable except gate thresholds inside */
+cv.addEventListener('pointerdown',e=>{holdTarget={x:e.clientX,y:e.clientY};
+ const cam=camera();moveTarget={x:cam.x+(e.clientX-W/2)/cam.z,y:cam.y+(e.clientY-H/2)/cam.z}}); /* tap or hold on ground: hero walks there */
+cv.addEventListener('pointermove',e=>{if(holdTarget){holdTarget={x:e.clientX,y:e.clientY};
+ const cam=camera();moveTarget={x:cam.x+(e.clientX-W/2)/cam.z,y:cam.y+(e.clientY-H/2)/cam.z}}});
+addEventListener('pointerup',()=>holdTarget=null); /* tap target kept: hero keeps walking after release */
+function insideWall(px,py){let inside=false; /* v144 wall collision inset: feet stay inside inner wall face, never on wall crown or gate towers */
  for(let i=0,j=WALL_POLY.length-1;i<WALL_POLY.length;j=i++){const xi=WALL_POLY[i][0],yi=WALL_POLY[i][1],xj=WALL_POLY[j][0],yj=WALL_POLY[j][1];
-  if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside}return inside}
+  if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside}
+ if(!inside)return false;
+ for(let i=0,j=WALL_POLY.length-1;i<WALL_POLY.length;j=i++){const xi=WALL_POLY[i][0],yi=WALL_POLY[i][1],xj=WALL_POLY[j][0],yj=WALL_POLY[j][1];
+  const ex=xi-xj,ey=yi-yj,L2=ex*ex+ey*ey;let t=L2?((px-xj)*ex+(py-yj)*ey)/L2:0;t=clamp(t,0,1);
+  if(dist(px,py,xj+ex*t,yj+ey*t)<62)return false} /* 62px inset from every wall edge */
+ return true}
 function solidAt(px,py){const r=15;
  if(scene==='in'){if(px<105||px>1303||py<300||py>1690)return true;
   if(py>1600&&Math.abs(px-704)>70)return true;
@@ -231,11 +238,11 @@ function solidAt(px,py){const r=15;
  for(const b of B){const f=b.fp;if(px>f[0]-r&&px<f[1]+r&&py>f[2]&&py<b.y-6)return true} /* building footprint solid, natural entrance step open */
  if(dist(px,py,FOUNTAIN.x,FOUNTAIN.y)<FOUNTAIN.r+r)return true;
  return false}
-function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;
+function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;if(dx||dy)moveTarget=null; /* joystick overrides tap target */
  if(keys.KeyA||keys.ArrowLeft)dx-=1;if(keys.KeyD||keys.ArrowRight)dx+=1;
  if(keys.KeyW||keys.ArrowUp)dy-=1;if(keys.KeyS||keys.ArrowDown)dy+=1;
- if(!dx&&!dy&&holdTarget){const cam=camera();const wx=cam.x+(holdTarget.x-W/2)/cam.z,wy=cam.y+(holdTarget.y-H/2)/cam.z;
-  const d=dist(hero.x,hero.y,wx,wy);if(d>26){dx=(wx-hero.x)/d;dy=(wy-hero.y)/d}}
+ if(!dx&&!dy&&moveTarget){const d=dist(hero.x,hero.y,moveTarget.x,moveTarget.y);
+  if(d>24){dx=(moveTarget.x-hero.x)/d;dy=(moveTarget.y-hero.y)/d}else moveTarget=null} /* arrive: stop at tapped point */
  const m=Math.hypot(dx,dy);hero.moving=m>.12;
  if(!hero.moving){hero.speed=0;hero.running=false;return}
  const mag=Math.min(1,m);dx/=Math.max(1,m);dy/=Math.max(1,m);
@@ -250,7 +257,7 @@ function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;
  if(!solidAt(nx,hero.y))hero.x=nx;if(!solidAt(hero.x,ny))hero.y=ny;
  const moved=dist(ox,oy,hero.x,hero.y);
  hero.phase+=moved/(hero.running?52:48); /* v143 legs slower: walk about 6.4 frame changes/sec, run about 8.9, tied to real distance */
- if(moved<sp*.15)hero.moving=false}
+ if(moved<sp*.15){hero.moving=false;if(moveTarget&&!holdTarget)moveTarget=null}} /* blocked: cancel tap walk, no wall pushing */
 function findNear(){if(entranceAnim)return null;let best=null,bd=1e9;const consider=(o,d)=>{if(d<bd){bd=d;best=o}};
  if(scene==='in'){const kp=INDOOR[curB.id].keeper;consider({type:'keeper',label:'✋ صحبت با '+curB.npc},dist(hero.x,hero.y,kp[0],kp[1]));
   consider({type:'exit',label:'⬇️ خروج از '+curB.name},dist(hero.x,hero.y,704,1660));
@@ -358,20 +365,20 @@ function drawNpc(n){const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
  else if(st.mode==='walk')f=3;
  if(n.b.id==='guard'&&f===3)f=1; /* guard walk uses talk/step frame, spear in hand */
  const bob=st.mode==='walk'?Math.abs(Math.sin(T*9+n.t))*5:Math.sin(T*2+n.t)*1.5;
- drawFrame(npcAnim,base+f,n.x,n.y,148,n.dir,1,bob,st.mode==='walk'?.025*n.dir:0);
- if(near&&near.type==='npc'&&near.b===n.b)label(n.x,n.y-164,n.b.icon+' '+n.b.npc,n.b.acc);
+ drawFrame(npcAnim,base+f,n.x,n.y,134,n.dir,1,bob, /* v144 NPC scale harmonized, smaller than hero */st.mode==='walk'?.025*n.dir:0);
+ if(near&&near.type==='npc'&&near.b===n.b)label(n.x,n.y-150,n.b.icon+' '+n.b.npc,n.b.acc);
  const q=S.quests[n.b.id];x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
  x.fillStyle=q&&q.state==='ready'?'#7affa8':'#ffd75e';
- x.fillText(q?(q.state==='ready'?'?':''):'!',n.x+36,n.y-156+Math.sin(T*4+n.t)*4)}
+ x.fillText(q?(q.state==='ready'?'?':''):'!',n.x+34,n.y-142+Math.sin(T*4+n.t)*4)}
 function drawCat(c){const walking=Math.sin(c.a*.7)>-.2;
  const idx=c.c===0?(walking?43:44):(walking?47:45); /* white/orange cat idle walk frames */
- drawFrame(npcAnim,idx,c.x,c.y,74,c.dir,1,walking?Math.abs(Math.sin(T*10+c.a))*3:0)}
+ drawFrame(npcAnim,idx,c.x,c.y,62,c.dir,1, /* v144 cat scale harmonized */walking?Math.abs(Math.sin(T*10+c.a))*3:0)}
 function drawGateGlow(g){ /* gate in wall: warm passage light + label when near, side gates sideways in plate */
  const d=dist(hero.x,hero.y,g.x,g.y);if(d>430)return;
  const a=clamp(1-d/430,0,1)*(.35+Math.sin(T*3)*.08);
  x.fillStyle='rgba(255,190,80,'+a+')';x.beginPath();
  x.ellipse(g.x,g.y,g.id==='west'||g.id==='east'?58:86,g.id==='west'||g.id==='east'?92:62,0,0,7);x.fill();
- if(near&&near.type==='gate'&&near.g===g)label(g.x,g.y-118,g.label,'#ffd75e')}
+ if(near&&near.type==='gate'&&near.g===g)label(g.x,g.y-168,g.label,'#ffd75e') /* gate label above hero, not clipped behind him */}
 function drawCity(cam){ /* exact v141 wall city plate, animated hero/NPC/entrances/gates on top, door shapes deleted */
  if(plateReady(cityPhoto)){const kx=cityPhoto.naturalWidth/WORLD.w,ky=cityPhoto.naturalHeight/WORLD.h;
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality=perfScale<1?'medium':'high';
@@ -393,7 +400,7 @@ function drawCity(cam){ /* exact v141 wall city plate, animated hero/NPC/entranc
   x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+6,34,12,0,0,7);x.stroke();
  const ents=[];
- for(const b of B)ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.b===b)});
+ for(const b of B)ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b===b)}); /* v144 one label at a time: building label only at entrance, NPC label only at NPC */
  ents.push({y:FOUNTAIN.y+60,x:FOUNTAIN.x,f:drawFountain});
  for(const n of npcs)ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
  for(const c of CATS)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
