@@ -643,7 +643,9 @@ function drawBuilding(d){
  if(cell&&IMG.houses.complete&&IMG.houses.naturalWidth){
   const dist=Math.hypot(hero.x-d.x,hero.y-d.y),bw=340,bh=bw*cell[3]/cell[2];
   x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(d.x,d.y+42,bw*.42,26,0,0,7);x.fill();
-  x.drawImage(IMG.houses,cell[0],cell[1],cell[2],cell[3],d.x-bw/2,d.y+48-bh,bw,bh);
+  if(!cell.cv){cell.cv=document.createElement('canvas');cell.cv.width=176;cell.cv.height=Math.round(176*cell[3]/cell[2]);
+   const c2=cell.cv.getContext('2d');c2.imageSmoothingEnabled=true;c2.drawImage(IMG.houses,cell[0],cell[1],cell[2],cell[3],0,0,cell.cv.width,cell.cv.height)}
+  x.drawImage(cell.cv,d.x-bw/2,d.y+48-bh,bw,bh); // low-res pixel sprite scaled up chunky
   ring(d.x,d.y+42,34,'rgba(255,215,106,'+(dist<180?.95:.35)+')');
   if(dist<360)sign(d.n,d.x,d.y+48-bh-8,dist<240?1:.75);
   return}
