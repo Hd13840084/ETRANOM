@@ -129,7 +129,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-settlements-first-superb-v17'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-regions-zone-patrol-v18'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -1473,7 +1473,12 @@ function stepSim(dt){
  while(hero.dustAcc>1){hero.dustAcc--;parts.push({x:hero.x+(Math.random()-.5)*24,y:hero.y+2,vx:-hero.vx*.14+(Math.random()-.5)*22,vy:-14-Math.random()*20,l:.7,r:5+Math.random()*7})}
  // living NPCs, pets and wolf share the same smooth locomotion
  if(scene==='city'){npcs.forEach((e,i)=>{if(Math.hypot(e.x-hero.x,e.y-hero.y)<780)updateNpc(e,dt,((tNow+i*7)%23<4)?96:52+(i%4)*9)});pets.forEach(e=>{if(Math.hypot(e.x-hero.x,e.y-hero.y)<780)updateNpc(e,dt,88)})} // sim culling far bodies
- if((scene==='forest'||scene==='region')&&tNow>wolf.respawn)updateNpc(wolf,dt,96);
+ if((scene==='forest'||scene==='region')&&tNow>wolf.respawn){ // foe patrols hero's own zone: battle level/name match place
+  const zy=WORLD[scene].ph-(curArea()+.5)*(WORLD[scene].ph/6);
+  if(wolf.zone!==curArea()||wolf.sceneKey!==scene+curRegion){wolf.zone=curArea();wolf.sceneKey=scene+curRegion;
+   wolf.route=[[1120,zy-60],[880,zy+70],[1060,zy+110],[1240,zy-20]];wolf.ri=0;
+   if(Math.abs(wolf.y-zy)>300){wolf.x=1120;wolf.y=zy-60}}
+  updateNpc(wolf,dt,96)}
  if(scene==='settlement')snpcs.forEach((e,i)=>updateNpc(e,dt,46+(i%3)*8));
  if(scene==='rootwood')rnpcs.forEach((e,i)=>updateNpc(e,dt,48+(i%3)*8));
  if(scene==='ironhollow')inpcs.forEach((e,i)=>updateNpc(e,dt,48+(i%3)*8));
@@ -1575,11 +1580,11 @@ function draw(){
   sign(st.icon+' '+st.name+' · برگشت به شهر خاکستر · شمال',w.pw/2,120,1);
   for(const[hn,hx,hy]of st.houses)if(Math.hypot(hero.x-hx,hero.y-hy)<620)sign(hn,hx,hy-40,.92);
   if(Math.hypot(hero.x-st.well[0],hero.y-st.well[1])<620){sign('💧 '+st.wellName,st.well[0],st.well[1]-95,.92);ring(st.well[0],st.well[1]+16,92+Math.sin(tNow*4)*8,'rgba(122,224,255,.9)')}}
- if(scene==='forest'){drawRegionGate(2,704,235,'سطح ۱۱');sign('جنگل سوخته · '+areaName()+' · سطح '+areaLv(),w.pw/2,150,1);sign('برگشت به شهر · جنوب',w.pw/2,w.ph-70,1);for(let i=0;i<6;i++)sign((i+1)+' · '+ZONES[1][i],190,w.ph-(i+.5)*(w.ph/6),.72)}
+ if(scene==='forest'){drawRegionGate(2,704,235,'سطح ۱۱');sign('جنگل سوخته · '+areaName()+' · سطح '+areaLv(),w.pw/2,150,1);sign('برگشت به شهر · جنوب',w.pw/2,w.ph-70,1);for(let i=0;i<6;i++){const zy=w.ph-(i+.5)*(w.ph/6);if(Math.abs(hero.y-zy)<620)sign((i+1)+' · '+ZONES[1][i]+(i===5?' · 👑 باس منطقه':''),300,zy,.78)}} // zone signs near only, boss zone warned
  if((scene==='forest'||scene==='region')&&!S.shrines[(scene==='region'?curRegion:1)+'-a'+curArea()])sign('🗿 زیارتگاه پنهان این محدوده جایی در شرق است…',w.pw/2,320,.8);
  if(scene==='forest'||scene==='region'){const np=zoneNodePos(),nd=ZONE_NODE[curArea()]; // gather node of this zone (culled by distance)
   if(Math.hypot(hero.x-np.x,hero.y-np.y)<900){ring(np.x,np.y+10,54+Math.sin(tNow*3)*6,'#9affc9');x.font='44px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(nd[0],np.x,np.y);sign(nd[1]+' '+areaName(),np.x,np.y-64,.72)}}
- if(scene==='region'){if(curRegion<10)drawRegionGate(curRegion+1,704,235,'سطح '+((curRegion)*10+1));sign('منطقه '+curRegion+' · '+REGIONS[curRegion].n+' · '+areaName()+' · سطح '+areaLv(),w.pw/2,150,1);sign('برگشت · جنوب',w.pw/2,w.ph-70,1);for(let i=0;i<6;i++)sign((i+1)+' · '+ZONES[curRegion][i],190,w.ph-(i+.5)*(w.ph/6),.72)}
+ if(scene==='region'){if(curRegion<10)drawRegionGate(curRegion+1,704,235,'سطح '+((curRegion)*10+1));sign('منطقه '+curRegion+' · '+REGIONS[curRegion].n+' · '+areaName()+' · سطح '+areaLv(),w.pw/2,150,1);sign('برگشت · جنوب',w.pw/2,w.ph-70,1);for(let i=0;i<6;i++){const zy=w.ph-(i+.5)*(w.ph/6);if(Math.abs(hero.y-zy)<620)sign((i+1)+' · '+ZONES[curRegion][i]+(i===5?' · 👑 باس منطقه':''),300,zy,.78)}} // zone signs near only, boss zone warned
 
  // living objects: chimney smoke, swaying banners/grass, birds, fountain rings, candle flames
  if(scene==='city'){
@@ -2722,7 +2727,7 @@ function bVictory(){sfx('win');
  [...new Set(mats)].map(m=>'<div class="loot"><span>'+m+'</span><b>'+mats.filter(v=>v===m).length+'×</b></div>').join('')+
  (jobMsg?'<div class="loot"><span>🏯 شغل و روح و نفرین</span><b>'+jobMsg+'</b></div>':'')+'<div class="loot"><span>سطح فعلی</span><b>'+S.lv+(S.lv>old?' 🎉 ارتقا!':'')+'</b></div>'+(zmMsg?'<div class="loot"><span>تسلط محدوده</span><b>'+zmMsg+'</b></div>':'')+
  (mode==='tower'&&wave<20?'<button class="pill" style="width:100%;margin-top:16px" onclick="battle(\'tower\','+(wave+1)+')">🏯 طبقه بعدی برج ('+(wave+1)+' از ۲۰)</button>':mode==='jobtower'?'<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();jobTowerPanel()">🎁 انتخاب آیتم طبقه '+wave+'</button>':mode==='mirror'?'<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();jobPanel()">⬆ دیدن رتبه ارتقا</button>':mode==='dungeon'&&wave<6?'<button class="pill" style="width:100%;margin-top:16px" onclick="battle(\'dungeon\','+(wave+1)+')">🕳 موج بعدی سیاه‌چال ('+(wave+1)+' از ۶)</button>':'')+
- '<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();wolf.respawn=performance.now()/1000+25;wolf.x=1250;wolf.y=560;toast(\'غنایم به کیف اضافه شد 🎒\')">ادامه ماجراجویی</button>'+
+ '<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();wolf.respawn=performance.now()/1000+25;wolf.x=1250;wolf.y=(scene==='region'||scene==='forest')?1760-(curArea()+.5)*(1760/6):560;wolf.zone=-1;toast(\'غنایم به کیف اضافه شد 🎒\')">ادامه ماجراجویی</button>'+
  '</div></div>';B=null;
 }
 function bDefeat(){if(B&&B.mode==='pvp'){S.pvp.l++;S.pvp.r=Math.max(100,S.pvp.r-16);S.hp=Math.ceil(maxHp()/2);save();document.getElementById('battle').innerHTML='<div class="bwrap"><div class="bcard"><h2 style="text-align:center;color:#ff7a8a">در PvP باختی ⚔</h2><p>رتبه تازه: '+S.pvp.r+' · جریمه مرگ نداری و نصف جانت برگشت.</p><button class="pill" style="width:100%" onclick="closeBattle()">برگشت به تالار</button></div></div>';B=null;return} const lostCoin=Math.ceil(S.coin*.01),lostXp=Math.floor(S.xp*.03);S.xp-=lostXp;S.coin-=lostCoin;S.hp=Math.ceil(maxHp()/2);save();
