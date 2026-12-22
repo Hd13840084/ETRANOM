@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 620000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 645000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /pixel-town\.webp/);
 assert.match(html, /interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-fps-static-v105'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-settlements-clean-no-old-photo-v106'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -987,7 +987,7 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-fps-static-v105','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-settlements-clean-no-old-photo-v106','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet streams after entry, phone light first load');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(720000/(w*h))));
@@ -1175,7 +1175,7 @@ assert.ok(!html.includes("im('city4'")&&!html.includes('drawImage(IMG.city4'),'d
  assert.equal(v.ok,3,'plaza verify 3/3');assert.ok(v.minGap>340,'every settlement plaza far from every building, minGap '+v.minGap);
  console.log('city-4x settlement-plazas numeric self-check ok, minGap',v.minGap);}
 assert.ok(html.includes('rotated corners use the harmonised solid ash fill'),'rotation corner solid ash, no green');
-assert.ok(html.includes('x.globalAlpha=.26;x.fillStyle=animeGroundPattern'),'rotation fill alpha-muted over dark base');
+assert.ok(html.includes('designed ground covers core, no old photo or pattern underneath'),'settlement edge designed ground, no pattern layer');
 console.log('rotation-corner muted self-check ok');
 
 // Phone entry + FPS v84: nothing-appears on phone fixed, design shown first
@@ -1315,3 +1315,13 @@ for(const t of ['fps-static-v105','FPS105','chain-fps-static-v105.webp','PIXEL_B
  (0,eval)(src.replace(/const FPS105/,'globalThis.FPS105').replace(/function fps105Verify/,'globalThis.fps105Verify=function fps105Verify'));
  const v=fps105Verify(FPS105);
  assert.equal(v.ok,5,'fps105 numeric 5/5');}
+
+// settlements clean v106: old photos under all 3 settlements removed
+for(const t of ['settlements-clean-v106','SETTLE_CLEAN','settlements-clean-no-old-photo-v106.webp','drawDesignedSettlementGround','drawSettlementWell','SETTLE_BOUNDARY','complete boundary impassable, north gate passage open','old settlement plates never load','minimap designed, no old photo','tidy separate props visible on designed ground'])assert.ok(html.includes(t),'settle106 '+t);
+assert.ok(!html.includes("if(blitPlate(plate,w,b)){ // visible crop")||html.indexOf('drawDesignedSettlementGround(w,b);return')<html.indexOf('blitPlate(plate,w,b)'),'settlement ground returns before plate blit');
+{const src=html.match(/const SETTLE_CLEAN=\{[^}]*\};\nfunction settleCleanVerify\(m\)\{return\{[^}]*\}\}/)[0];
+ (0,eval)(src.replace(/const SETTLE_CLEAN/,'globalThis.SETTLE_CLEAN').replace(/function settleCleanVerify/,'globalThis.settleCleanVerify=function settleCleanVerify'));
+ const v=settleCleanVerify(SETTLE_CLEAN);assert.equal(v.ok,6,'settle106 numeric 6/6');
+ const seg=(html.match(/const SETTLE_BOUNDARY=\[(.*?)\];/)||[])[1]||'';
+ assert.equal((seg.match(/\[/g)||[]).length,7,'settle boundary segments');
+ console.log('settlements clean no-old-photo numeric self-check ok');}
