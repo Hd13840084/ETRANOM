@@ -120,7 +120,7 @@
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d');
-let W,H,DPR,qDpr=.8,detail=.6;function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low'}addEventListener('resize',rs);rs();
+let W,H,DPR,qDpr=.8,detail=.6;function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);x.imageSmoothingEnabled=false}addEventListener('resize',rs);rs();
 const IMG={};function im(k,src){const i=new Image();i.src=src;IMG[k]=i;return i}
 im('city','assets/redesign/designed/ash-city-designed.webp');
 im('inside','assets/redesign/live/live-interior.webp');
@@ -640,7 +640,7 @@ function drawBuilding(d){
  const st=BUILDING_STYLE[d.n]||['#3a2c57','#5d4878','#ffd76a'];
  const dist=Math.hypot(hero.x-d.x,hero.y-d.y),open=Math.max(0,Math.min(1,(170-dist)/115));
  // One scale system: hero 78, door 54x88, wall 214x158, roof 58, depth 46.
- const Wd=d.forest?250:214,Ht=d.forest?186:158,roofH=d.forest?64:58,base=d.y+34,cx=d.x,dep=46;
+ const Wd=d.forest?220:188,Ht=d.forest?164:140,roofH=d.forest?58:52,base=d.y+34,cx=d.x,dep=46;
  const fx=cx-Wd/2,fy=base-Ht,ridgeY=fy-roofH,sideDrop=dep*.42;
  x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(cx+dep/2,base+13,Wd*.58,24,0,0,7);x.fill();
  x.fillStyle='#4a3f5e';x.beginPath();x.roundRect(fx-10,base-12,Wd+dep+20,24,7);x.fill();
@@ -661,7 +661,7 @@ function drawBuilding(d){
  x.strokeStyle=st[2];x.lineWidth=2.4;x.strokeRect(fx,fy,Wd,Ht);
  // pixel-art masonry: stepped bricks with light/shadow faces, like the reference video
  for(let ry=0;ry<8;ry++)for(let rx=0;rx<7;rx++){const bx=fx+8+rx*30+(ry%2)*14,by=fy+10+ry*18;
-  x.fillStyle=(rx+ry)%3?'rgba(255,235,200,.10)':'rgba(0,0,0,.16)';x.fillRect(bx,by,22,7);
+  x.fillStyle=(rx+ry)%3?'rgba(255,235,200,.10)':'rgba(0,0,0,.16)';x.fillRect(bx,by,24,9);
   x.fillStyle='rgba(255,255,255,.08)';x.fillRect(bx,by,22,2)}
  // Roof seated on both walls: front and side planes share ridge and eave
  // endpoints, so no plane can float or drift. It fades when hero is behind it.
@@ -678,7 +678,7 @@ function drawBuilding(d){
  // pixel roof shingles: stepped rows following the slope
  for(let r2=0;r2<5;r2++){const yy=fy+6-r2*12,half=(Wd/2+8)*(1-r2/6);
   for(let sx=-half;sx<half;sx+=18){x.fillStyle=(Math.round(sx/18)+r2)%2?'rgba(255,220,170,.14)':'rgba(0,0,0,.18)';
-   x.fillRect(cx+sx,yy,15,6)}}
+   x.fillRect(cx+sx,yy,16,8)}}
  // chimney embedded in the roof slope, never a floating rectangle
  const chX=cx+Wd*.22,chRoofY=ridgeY+(chX-cx)/(Wd/2+12)*(roofH+10);
  x.fillStyle='#3d2c57';x.fillRect(chX-11,chRoofY-27,22,36);
@@ -798,7 +798,7 @@ function stepSim(dt){
  // camera: frame-rate independent damping + velocity lookahead, clamped to plate
  const sc=scale(),vw=W/sc,vh=H/sc;
  const lx=Math.max(-70,Math.min(70,hero.vx*.16))+joy.x*30,ly=Math.max(-50,Math.min(50,hero.vy*.16))+joy.y*22;
- cam.x=damp(cam.x,hero.x+lx,4.6,dt);cam.y=damp(cam.y,hero.y+ly,4.6,dt);
+ cam.x=damp(cam.x,hero.x+lx*.35,7.5,dt);cam.y=damp(cam.y,hero.y+ly*.35,7.5,dt);
  cam.x=Math.max(vw/2,Math.min(w.w-vw/2,cam.x));cam.y=Math.max(vh/2,Math.min(w.h-vh/2,cam.y));
  if(vw>=w.w)cam.x=w.w/2;if(vh>=w.h)cam.y=w.h/2;
 }
