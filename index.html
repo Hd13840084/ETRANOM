@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-regions-tidy-live-faults-v88"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-regions-tidy-live-faults-v88"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-outside-city-small-tidy-v89"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-outside-city-small-tidy-v89"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -145,7 +145,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-regions-tidy-live-faults-v88'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-outside-city-small-tidy-v89'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
 const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?420000:850000; // fps-cellfix lighter render budget, pixelated upscale sharp // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.05:.12; // phone entry: first frame light, DPR rises only when FPS proves it // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -226,7 +226,7 @@ function drawRegionGate(r,cx,cy,label){const[n,col,icon]=REGION_GATE[r],pu=.65+M
  ring(cx,cy+18,150+Math.sin(tNow*4)*10,col)}
 // Region Gate Plaza: every region has its OWN entrance in the north outer
 // district of Ash City (wide avenue, 10 themed gates) - never through a building.
-const GATE_PLAZA=Array.from({length:10},(_,i)=>({r:i+1,x:-2100+i*700,y:-1050}));
+const GATE_PLAZA=Array.from({length:10},(_,i)=>({r:i+1,x:-740+i*320,y:-1050})); // 10 gates exact row in small north outer ring, own road each
 // Each gate has its OWN special road: material, colour, curve and markers
 const GATE_ROADS={1:['جاده اخگر','#4a2c22','#ff8a3c',0,'🔥'],2:['مسیر خار و پیچک','#2e4423','#9aff6a',120,'🌿'],3:['جاده بازالت مذاب','#33222b','#ff5a3c',-150,'🌋'],4:['مسیر کریستال یخ','#24384a','#7ae0ff',90,'❄'],5:['جاده سنگ‌شن','#5a4a2e','#ffd76a',-90,'🏜'],6:['پل تخته‌ای مرداب','#2c3d2a','#6aff9a',160,'🐍'],7:['مسیر سنگ ابر','#3a4a66','#a8d8ff',-180,'🪽'],8:['جاده ابسیدین','#2b213d','#c99aff',110,'🔮'],9:['مسیر برق طوفان','#4a4230','#ffe27a',-120,'⚡'],10:['جاده ستاره خلأ','#241a3d','#e8ccff',180,'🌌']};
 function gateRoadPoints(g){const bend=GATE_ROADS[g.r][3],pts=[];for(let i=0;i<=12;i++){const t=i/12;pts.push([g.x+Math.sin(t*Math.PI)*bend+(t>0&&t<1?Math.sin(t*Math.PI*2+g.r)*28:0),g.y+40+(120-(g.y+40))*t])}return pts} // own curved path per gate, exact gate/plaza ends
@@ -245,10 +245,10 @@ function drawGatePlaza(){ // culled: only gates near hero are drawn (FPS)
  x.save();for(const g of GATE_PLAZA){if(Math.hypot(hero.x-g.x,hero.y-g.y)>1650)continue;drawGateRoad(g)}x.restore();
  for(const g of GATE_PLAZA)if(Math.hypot(hero.x-g.x,hero.y-g.y)<1150)
   drawRegionGate(g.r,g.x,g.y,'سطح '+((g.r-1)*10+1)+' تا '+(g.r*10));
- if(Math.hypot(hero.x-1024,hero.y+720)<1600)sign('🌌 میدان دروازه‌های مناطق · هر منطقه ورودی ویژه خودش را دارد',1024,-1180,1.05)}
+ if(Math.hypot(hero.x-700,hero.y+720)<1600)sign('🌌 میدان دروازه‌های مناطق · هر منطقه ورودی ویژه خودش را دارد',700,-1210,1.05)}
 // Job-Change Tower: a real solid building in the east outer district.
 // The player walks to its door and interacts there - no travel button.
-const JOB_TOWER={x:3400,y:620}; // farther east in bigger dark world
+const JOB_TOWER={x:2280,y:880}; // job tower exact place in small east outer ring
 function drawJobTower(){const tx=JOB_TOWER.x,ty=JOB_TOWER.y;
  if(Math.hypot(hero.x-tx,hero.y-ty)>1250)return; // culled far away (FPS)
  x.save();x.translate(tx,ty);
@@ -364,8 +364,8 @@ function zmProg(kind){if(scene!=='forest'&&scene!=='region')return '';const cm=r
  return cm}
 function zmLine(){if(scene!=='forest'&&scene!=='region')return '';const z=zmState();
  return '<br>🏅 تسلط '+areaName()+': '+(z.done?'✅ کامل':'⚔ '+z.k+'/۳ · '+ZONE_NODE[curArea()][0]+' '+z.g+'/۱')}
-const MAP20=6; // bigger dark fantasy world: 36x AREA (linear x6) grand outer world around core plate; hero/building sizes unchanged, districts/roads fill it, no empty extra
-const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP20:1)),h:Math.round(ph*(big?MAP20:1)),ox:Math.round(pw*(big?MAP20-1:0)/2),oy:Math.round(ph*(big?MAP20-1:0)/2)}); // bigger world 8448x10560 per scene
+const MAP20=2.5; // outside-city-small-tidy: outside map very small, narrow tidy ring only (design outside-city-small-tidy-plan.webp shown first); hero/building sizes unchanged
+const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP20:1)),h:Math.round(ph*(big?MAP20:1)),ox:Math.round(pw*(big?MAP20-1:0)/2),oy:Math.round(ph*(big?MAP20-1:0)/2)}); // small outer ring 3520x4400 per scene, exact tidy places
 const WORLD={city:mkW(1408,1760,'city'),inside:mkW(1792,1344,'inside',0),forest:mkW(1408,1760,'forest'),settlement:mkW(1408,1760,'settlement'),rootwood:mkW(1408,1760,'rootwood'),ironhollow:mkW(1408,1760,'ironhollow'),region:mkW(1408,1760,'region2')};
 const wMin=w=>[-w.ox,-w.oy],wMax=w=>[w.pw+w.ox,w.ph+w.oy];
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',insideFrom='city',tNow=0,returnDoor=null,transLock=0; // Band14 interior origin scene for exit
@@ -599,6 +599,7 @@ for(const scn of['city','forest','settlement','rootwood','ironhollow','region'])
  for(let d=-w.ox+260;d<w.pw+w.ox-200;d+=340){addProp(scn,'lamp',d,w.ph/2-150,1,1,12);addProp(scn,'lamp',d,w.ph/2+150,1,1,12)}
  for(let d=-w.oy+260;d<w.ph+w.oy-200;d+=340){addProp(scn,'lamp',w.pw/2-170,d,1,1,12);addProp(scn,'lamp',w.pw/2+170,d,1,1,12)}}
 PROPS.city=PROPS.city.filter(q=>!GATE_PLAZA.some(g=>Math.abs(q.x-g.x)<210&&q.y>-980&&q.y<180)); // gate avenues kept walkable
+for(const scn of['city','forest','settlement','rootwood','ironhollow','region']){const w=WORLD[scn];PROPS[scn]=PROPS[scn].filter(q=>q.x>-w.ox+80&&q.x<w.pw+w.ox-80&&q.y>-w.oy+100&&q.y<w.ph+w.oy-80)} // outside-city-small-tidy: no prop lives in deleted huge outer world
 // Band6 vegetation exhaustive: Ash City + 3 settlements. Every tree has
 // trunk, branches, leaves, shadow, roots, leaf-color change and gentle
 // branch movement; types oak pine dry fruit bush flower mushroom forest
@@ -1725,90 +1726,51 @@ function animeRoadPattern(key){
   g.fillStyle='rgba(255,255,255,.28)';for(let k=0;k<3;k++){g.beginPath();g.arc(cx-10+hash2(rx+k,ry)*20,cy-6+hash2(ry,rx+k)*12,1.5,0,7);g.fill()} // stone speckles
   g.strokeStyle='rgba(40,30,60,.35)';g.lineWidth=1.4;g.beginPath();g.moveTo(cx-12,cy+7);g.quadraticCurveTo(cx,cy+11,cx+13,cy+6);g.stroke()} // worn crack line
  pat=roadPat[key]=g.createPattern(c,'repeat');return pat}
-function drawOuterDistricts(w,g,key){ // fill outer districts: anime houses, gardens, ponds, stalls (cached once)
- const cx=w.pw/2,cy=w.ph/2,rnd=mulberry(key.length*977+41);
- const roofs=['#b85c7a','#7a5aa8','#c97a4a','#5a7ab8','#a84a5c','#6a9a6a'],walls=['#f2e2c8','#e8d4f0','#f6e8d8','#dfe8f2'];
- if(false){ // first superb core: dense outer houses removed, plate is the city
-  const cells=Object.values(HOUSE_CELL);g.imageSmoothingEnabled=false;
-  for(const b of CITY_BLOCKS){g.fillStyle='rgba(15,10,28,.42)';g.beginPath();g.ellipse(b.x,b.y+128,150,24,0,0,7);g.fill();
-   const cell=cells[b.c%cells.length];g.drawImage(IMG.houses,cell[0],cell[1],cell[2],cell[3],b.x-155,b.y-190,310,310)}}
- let placed=0,guard=0;
- const spots=[];while(placed<(key==='city'?180:360)&&guard++<26000){ // tidy declutter outer: fewer, spaced, no overlap piles
-  const px=-w.ox+260+rnd()*(w.w-520),py=-w.oy+300+rnd()*(w.h-560);
-  if(px>-170&&px<w.pw+170&&py>-170&&py<w.ph+170)continue; // core plate clear, districts hug the gates
-  if(Math.abs(px-cx)<185||Math.abs(py-cy)<175)continue; // avenues clear but buildings line east/west gates
-  const ringD=Math.abs(Math.hypot((px-cx)/(w.ox*.62+w.pw/2),(py-cy)/(w.oy*.62+w.ph/2))-1);
-  if(ringD<.14)continue; // ring road clear
-  if(spots.some(o=>Math.abs(o[0]-px)<360&&Math.abs(o[1]-py)<320))continue;spots.push([px,py]); // outer spacing no overlap
-  const kind=rnd();
-  if(kind<.58&&key!=='city'){ // pixel house entity (settlements/regions); city core plate already has its buildings
-   const hw=300+rnd()*70,hh=hw; // outer house scale matches core buildings // mature square building frames
-   g.fillStyle='rgba(70,120,70,.5)';g.beginPath();g.ellipse(px,py+hh*.34,hw*.72,hh*.22,0,0,7);g.fill();
-   g.fillStyle='rgba(15,10,28,.42)';g.beginPath();g.ellipse(px,py+hh*.42,hw*.5,18,0,0,7);g.fill();
-   if(IMG.houses&&IMG.houses.complete&&IMG.houses.naturalWidth){const cells=Object.values(HOUSE_CELL),cell=cells[(rnd()*cells.length)|0];
-    g.imageSmoothingEnabled=false;g.drawImage(IMG.houses,cell[0],cell[1],cell[2],cell[3],px-hw/2,py-hh/2,hw,hh)}
-   else{g.fillStyle=walls[(rnd()*4)|0];g.fillRect(px-hw/2,py-hh/4,hw,hh/2)}
-  }else if(kind<.52){ // fallback house
-   const hw=150+rnd()*90,hh=104+rnd()*44;
-   g.fillStyle='rgba(70,120,70,.55)';g.beginPath();g.ellipse(px,py+hh*.42,hw*.78,hh*.34,0,0,7);g.fill(); // garden
-   g.fillStyle='rgba(15,10,28,.4)';g.beginPath();g.ellipse(px,py+hh*.5,hw*.58,17,0,0,7);g.fill();
-   g.fillStyle=walls[(rnd()*4)|0];g.fillRect(px-hw/2,py-hh/2,hw,hh);
-   g.strokeStyle='rgba(60,40,30,.55)';g.lineWidth=3;g.strokeRect(px-hw/2,py-hh/2,hw,hh);
-   g.fillStyle=roofs[(rnd()*6)|0];g.beginPath();g.moveTo(px-hw/2-20,py-hh/2);g.lineTo(px,py-hh/2-72-rnd()*26);
-   g.lineTo(px+hw/2+20,py-hh/2);g.closePath();g.fill();g.strokeStyle='rgba(40,24,40,.6)';g.stroke();
-   g.strokeStyle='rgba(255,240,210,.35)';g.lineWidth=2.4;
-   for(let i=1;i<4;i++){g.beginPath();g.moveTo(px-hw/2-20+ (hw+40)*i/8,py-hh/2- (72)*i/8);g.lineTo(px+hw/2+20-(hw+40)*i/8,py-hh/2-72*i/8);g.stroke()}
-   g.fillStyle='#6e4423';g.beginPath();g.roundRect(px-17,py+hh/2-58,34,58,15);g.fill();
-   g.fillStyle='rgba(255,214,140,.95)';g.fillRect(px-hw/2+18,py-16,26,32);g.fillRect(px+hw/2-44,py-16,26,32);
-   g.strokeStyle='#5a4028';g.lineWidth=2.4;g.strokeRect(px-hw/2+18,py-16,26,32);g.strokeRect(px+hw/2-44,py-16,26,32);
-  }else if(kind<.68){ // pond with reeds
-   g.fillStyle='rgba(90,170,220,.8)';g.beginPath();g.ellipse(px,py,120+rnd()*70,58+rnd()*30,rnd()*.6,0,7);g.fill();
-   g.strokeStyle='rgba(220,245,255,.8)';g.lineWidth=4;g.stroke();
-   g.strokeStyle='rgba(90,170,110,.9)';g.lineWidth=4;
-   for(let i=0;i<9;i++){const rx=px-110+rnd()*220;g.beginPath();g.moveTo(rx,py+34);g.quadraticCurveTo(rx+6,py-6,rx+12,py-38-rnd()*24);g.stroke()}
-  }else if(kind<.84){ // market stall / garden plot rows
-   g.fillStyle='rgba(120,90,50,.75)';g.fillRect(px-105,py-58,210,116);
-   for(let i=0;i<5;i++){g.fillStyle=i%2?'rgba(110,180,90,.85)':'rgba(90,150,70,.85)';
-    g.fillRect(px-96,py-48+i*21,192,13)}
-   g.fillStyle=roofs[(rnd()*6)|0];g.beginPath();g.moveTo(px-118,py-58);g.lineTo(px,py-118);g.lineTo(px+118,py-58);g.closePath();g.fill();
-  }else{ // stone fountain / shrine circle
-   g.fillStyle='#9c93b5';g.beginPath();g.ellipse(px,py,86,48,0,0,7);g.fill();
-   g.fillStyle='#6ab8e8';g.beginPath();g.ellipse(px,py,66,34,0,0,7);g.fill();
-   g.strokeStyle='#e8ccff';g.lineWidth=5;g.beginPath();g.ellipse(px,py,86,48,0,0,7);g.stroke();
-   g.fillStyle='#c99aff';g.beginPath();g.moveTo(px,py-92);g.lineTo(px+20,py-34);g.lineTo(px,py-6);g.lineTo(px-20,py-34);g.closePath();g.fill()}
-  placed++}
- // dense pixel dressing everywhere: grass tufts, flowers, stones, lamps, fences (cached once, zero frame cost)
- {const r2=mulberry(key.length*31337+7);
-  for(let i=0;i<(key==='city'?1200:2400);i++){ // tidy declutter dressing cached once
-   const px=-w.ox+r2()*w.w,py=-w.oy+r2()*w.h;
-   if(px>-160&&px<w.pw+160&&py>-160&&py<w.ph+160)continue;
-   const t=r2();
-   if(t<.42){g.fillStyle=r2()>.5?'#4e8a44':'#63a653';for(let k=0;k<5;k++)g.fillRect(px+k*7-14,py-14-((k*7)%13),6,18+((k*11)%14))}
-   else if(t<.62){g.fillStyle=['#ff9ecb','#ffd76a','#c99aff','#ffffff'][(r2()*4)|0];g.fillRect(px-7,py-7,14,14);g.fillStyle='#ffe27a';g.fillRect(px-3,py-3,6,6);g.fillStyle='#4e8a44';g.fillRect(px-2,py+6,5,16)}
-   else if(t<.8){g.fillStyle='#8d84a8';g.fillRect(px-16,py-8,32,16);g.fillStyle='#c9c2dc';g.fillRect(px-12,py-12,20,8)}
-   else if(t<.92){g.fillStyle='#5a4028';g.fillRect(px-4,py-52,8,58);g.fillStyle='#ffd76a';g.fillRect(px-11,py-70,22,22);g.strokeStyle='#3a2c18';g.lineWidth=3;g.strokeRect(px-11,py-70,22,22)}
-   else{g.fillStyle='#2e6b34';g.fillRect(px-34,py-58,68,44);g.fillStyle='#3f8a44';g.fillRect(px-26,py-78,52,34);g.fillStyle='#6e4423';g.fillRect(px-6,py-16,12,30)}}}
- // textured stone boundary wall with towers around the outer map (never flat purple)
+function drawOuterDistricts(w,g,key){ // outside-city-small-tidy redesign: narrow tidy ring, exact gardens lamps trees, no random outer houses piles
  const x0=-w.ox+70,y0=-w.oy+70,x1=w.pw+w.ox-70,y1=w.ph+w.oy-70;
- const wallSeg=(ax,ay,bx,by)=>{g.lineCap='round';g.strokeStyle='#5d5478';g.lineWidth=54;
+ const core=key==='city'?[-704,-880,2112,2640]:[0,0,w.pw,w.ph];
+ const inCore=(px,py,m)=>px>core[0]-m&&px<core[2]+m&&py>core[1]-m&&py<core[3]+m;
+ const garden=(px,py)=>{if(inCore(px,py,90))return;
+  g.fillStyle='rgba(15,10,28,.35)';g.beginPath();g.ellipse(px,py+34,118,24,0,0,7);g.fill();
+  g.fillStyle='#3f6b3a';g.beginPath();g.roundRect(px-105,py-34,210,68,18);g.fill();
+  g.strokeStyle='rgba(201,162,39,.55)';g.lineWidth=3;g.stroke();
+  for(let i=0;i<5;i++){g.fillStyle=['#ff9ecb','#ffd76a','#c99aff','#ffffff','#ff8a6a'][i];
+   g.beginPath();g.arc(px-72+i*36,py-10+(i%2)*22,9,0,7);g.fill()}};
+ const tree=(px,py)=>{if(inCore(px,py,110))return;
+  g.fillStyle='rgba(15,10,28,.4)';g.beginPath();g.ellipse(px,py+42,72,16,0,0,7);g.fill();
+  g.fillStyle='#5a4028';g.fillRect(px-8,py-8,16,52);
+  g.fillStyle=key==='mine'?'#2e5b46':key==='wood'?'#2e6b34':'#3f7a44';
+  g.beginPath();g.arc(px,py-52,58,0,7);g.arc(px-42,py-24,40,0,7);g.arc(px+42,py-24,40,0,7);g.fill();
+  g.fillStyle='rgba(255,183,213,.75)';for(let i=0;i<6;i++){g.beginPath();g.arc(px-38+i*16,py-70+(i%3)*24,5,0,7);g.fill()}};
+ const lamp=(px,py)=>{if(inCore(px,py,70))return;
+  g.fillStyle='#3a2c18';g.fillRect(px-4,py-58,8,62);
+  g.fillStyle='#ffd76a';g.fillRect(px-13,py-80,26,26);
+  g.strokeStyle='#2c1a0c';g.lineWidth=3;g.strokeRect(px-13,py-80,26,26)};
+ // exact rows inside boundary: garden, tree, lamp alternating, real spacing
+ for(let px=x0+300;px<x1-200;px+=360){garden(px,y0+150);tree(px+180,y0+150);garden(px,y1-150);tree(px+180,y1-150)}
+ for(let py=y0+420;py<y1-300;py+=360){garden(x0+150,py);tree(x0+150,py+180);garden(x1-150,py);tree(x1-150,py+180)}
+ for(let px=x0+240;px<x1-100;px+=480){lamp(px,y0+255);lamp(px,y1-255)}
+ for(let py=y0+360;py<y1-200;py+=480){lamp(x0+255,py);lamp(x1-255,py)}
+ // textured stone boundary wall with towers around the small outer map
+ const wallSeg=(ax,ay,bx,by)=>{g.lineCap='round';g.strokeStyle='#5d5478';g.lineWidth=46;
   g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
-  g.strokeStyle='#8d84a8';g.lineWidth=40;g.beginPath();g.moveTo(ax,ay-6);g.lineTo(bx,by-6);g.stroke();
-  g.strokeStyle='rgba(40,32,60,.5)';g.lineWidth=3;g.setLineDash([46,30]);
-  g.beginPath();g.moveTo(ax,ay-6);g.lineTo(bx,by-6);g.stroke();g.setLineDash([]);
-  g.strokeStyle='#c9a227';g.lineWidth=4;g.beginPath();g.moveTo(ax,ay-28);g.lineTo(bx,by-28);g.stroke()};
+  g.strokeStyle='#8d84a8';g.lineWidth=34;g.beginPath();g.moveTo(ax,ay-5);g.lineTo(bx,by-5);g.stroke();
+  g.strokeStyle='rgba(40,32,60,.5)';g.lineWidth=3;g.setLineDash([42,28]);
+  g.beginPath();g.moveTo(ax,ay-5);g.lineTo(bx,by-5);g.stroke();g.setLineDash([]);
+  g.strokeStyle='#c9a227';g.lineWidth=4;g.beginPath();g.moveTo(ax,ay-24);g.lineTo(bx,by-24);g.stroke()};
  wallSeg(x0,y0,x1,y0);wallSeg(x0,y1,x1,y1);wallSeg(x0,y0,x0,y1);wallSeg(x1,y0,x1,y1);
  for(const[tx,ty]of[[x0,y0],[x1,y0],[x0,y1],[x1,y1],[(x0+x1)/2,y0],[(x0+x1)/2,y1],[x0,(y0+y1)/2],[x1,(y0+y1)/2]]){
-  g.fillStyle='#7a7196';g.beginPath();g.arc(tx,ty,62,0,7);g.fill();
+  g.fillStyle='#7a7196';g.beginPath();g.arc(tx,ty,52,0,7);g.fill();
   g.strokeStyle='#4a4058';g.lineWidth=5;g.stroke();
-  g.fillStyle='#b85c7a';g.beginPath();g.moveTo(tx-66,ty-34);g.lineTo(tx,ty-118);g.lineTo(tx+66,ty-34);g.closePath();g.fill();
-  g.fillStyle='rgba(255,214,140,.95)';g.fillRect(tx-11,ty-26,22,34)}}
+  g.fillStyle='#8a3d6e';g.beginPath();g.moveTo(tx-56,ty-28);g.lineTo(tx,ty-100);g.lineTo(tx+56,ty-28);g.closePath();g.fill();
+  g.fillStyle='rgba(255,214,140,.95)';g.fillRect(tx-10,ty-22,20,30)}}
 function drawOuterRaw(w,b,g){
  const key=scene==='forest'||scene==='region'?'wild':scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city';
  const pat=animeGroundPattern(key),roadPatFill=animeRoadPattern(key);
  const vx=Math.max(-w.ox,b.x0),vy=Math.max(-w.oy,b.y0),vx1=Math.min(w.pw+w.ox,b.x1),vy1=Math.min(w.ph+w.oy,b.y1);
  if(vx1<=vx||vy1<=vy)return;
  g.save();g.fillStyle=pat;g.translate(-w.ox,-w.oy);g.fillRect(vx+w.ox,vy+w.oy,vx1-vx,vy1-vy);g.restore();
- drawOuterDistricts(w,g,key); // filled outer districts, not empty purple
+ drawOuterDistricts(w,g,key); // small tidy outer ring gardens lamps trees boundary, not empty purple
  // wide cobble roads: textured pattern stroke + stone curbs + centre stones
  const cx=w.pw/2,cy=w.ph/2;
  const road=(x0,y0,x1,y1,wd)=>{g.lineCap='round';
@@ -1819,29 +1781,18 @@ function drawOuterRaw(w,b,g){
   g.strokeStyle='rgba(255,225,160,.8)';g.lineWidth=5;g.setLineDash([34,30]);
   g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([])};
  // first superb core: no secondary street grid, only grand avenues + ring road
- road(cx,-w.oy+60,cx,w.ph+w.oy-60,230); // north-south grand avenue (forest <-> Grainfield)
- road(-w.ox+60,cy,w.pw+w.ox-60,cy,230); // east-west grand avenue (Rootwood <-> Ironhollow)
- const rx=w.ox*.62+w.pw/2,ry=w.oy*.62+w.ph/2; // ring road around the core
+ road(cx,-w.oy+60,cx,w.ph+w.oy-60,170); // north-south avenue in small outer ring
+ road(-w.ox+60,cy,w.pw+w.ox-60,cy,170); // east-west avenue in small outer ring
+ const rx=w.w/2-300,ry=w.h/2-300; // ring road exact inside small outer boundary
  g.strokeStyle='rgba(46,66,44,.85)';g.lineWidth=194;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.stroke();
  g.strokeStyle='#6d6488';g.lineWidth=168;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.stroke();
  g.save();g.translate(-w.ox,-w.oy);g.strokeStyle=roadPatFill;g.lineWidth=150;
  g.beginPath();g.ellipse(cx+w.ox,cy+w.oy,rx,ry,0,0,7);g.stroke();g.restore();
  g.strokeStyle='rgba(255,225,160,.65)';g.lineWidth=5;g.setLineDash([34,30]);
  g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.stroke();g.setLineDash([]);
- road(cx,cy,-w.ox+300,-w.oy+300,120);road(cx,cy,w.pw+w.ox-300,-w.oy+300,120);
- road(cx,cy,-w.ox+300,w.ph+w.oy-300,120);road(cx,cy,w.pw+w.ox-300,w.ph+w.oy-300,120);
- for(const[px,py]of[[cx,-w.oy+420],[cx,w.ph+w.oy-420],[-w.ox+420,cy],[w.pw+w.ox-420,cy],
-   [-w.ox+620,-w.oy+620],[w.pw+w.ox-620,-w.oy+620],[-w.ox+620,w.ph+w.oy-620],[w.pw+w.ox-620,w.ph+w.oy-620]]){
-  g.fillStyle='rgba(15,10,28,.4)';g.beginPath();g.ellipse(px,py+16,300,168,0,0,7);g.fill();
-  g.save();g.translate(-w.ox,-w.oy);g.fillStyle=roadPatFill;
-  g.beginPath();g.ellipse(px+w.ox,py+w.oy,292,160,0,0,7);g.fill();g.restore();
-  g.strokeStyle='rgba(90,78,110,.5)';g.lineWidth=4;g.beginPath();g.ellipse(px,py,292,160,0,0,7);g.stroke(); // muted plaza edge
-  g.strokeStyle='rgba(255,225,160,.55)';g.lineWidth=4;
-  g.beginPath();g.ellipse(px,py,205,110,0,0,7);g.stroke();
-  g.beginPath();g.ellipse(px,py,118,62,0,0,7);g.stroke();
-  g.fillStyle='#e8ccff';g.beginPath();g.moveTo(px,py-74);g.lineTo(px+24,py-8);g.lineTo(px,py+34);g.lineTo(px-24,py-8);g.closePath();g.fill();
-  g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke()}
 }
+const OUTSIDE_SMALL={design:'outside-city-small-tidy-plan.webp',factor:2.5,ring:[352,440],gates:10,tower:[2280,880]};
+function outsideSmallVerify(m){return{ok:(m.factor===2.5)+(m.areaRatio<.2)+(m.gatesIn===10)+(m.towerIn===1)+(m.propsOut===0)+(m.design.includes('outside-city-small')),total:6}}
 const outerCache={};
 function drawOuter(w,b){ // outer roads/pattern/plazas pre-rendered ONCE per scene; per frame only a crop blit (FPS)
  let c=outerCache[scene];
