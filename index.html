@@ -131,7 +131,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-band11-water-v47'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-band12-npc-life-v48'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -443,7 +443,7 @@ const SETTLE={
 const SETTLEMENT_SOLIDS=SETTLE.settlement.solids;
 const fountain={x:704,y:740,rx:150,ry:92}; // mature Ash City crystal fountain centre
 const CITY_DISTRICTS=[['🏛 بخش مرکزی · فواره کریستال',704,620],['🛍 بخش تجاری · بازار و مسافرخانه',300,760],['⚒ بخش خدمات و حرفه‌ها',1120,560],['⚔ بخش اجتماعی و ماجراجویان',820,300],['🏠 بخش مسکونی و آرام',420,1320]]; // Ash City five sections complete
-function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:68+((i*3)%5),say,talk:4+i*2.7}}
+function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:68+((i*3)%5),say,talk:4+i*2.7,mode:'patrol',actChosen:false,doorT:34+i*11+Math.random()*30,insideT:0,doorGlowT:0,sitT:0,interactT:0,home:null,goingHome:false,stuckT:0,r:16}} // Band12 NPC life state, same scale as hero, defined collision radius
 const npcs=[
  npc('تورن',0,704,455,[[704,455],[620,520],[790,520]],'مأموریت تازه داریم!'),
  npc('لیورا',1,1120,650,[[1120,650],[1040,700],[1120,740]],'معجون تازه رسید'),
@@ -649,7 +649,7 @@ function scale(){return W/viewW()}
 const HYBRID25={camAngle:55,tilt:.82,pixelPerfect:1,dirs:['E','SE','S','SW','W','NW','N','NE'], // Hybrid 20-23: final standard registry
  systems:['camera','render','pixel','terrain','building','collision','depth','animation','lighting','npc','interaction','interior','weather','world','ui','save'],style:'Hybrid 2.5D Pixel Art RPG',
  scope:['city','settlement','rootwood','ironhollow'], // exhaustive scope: Ash City + 3 settlements first
- audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'Band3 terrain layered types subtypes details elevation stairs ramp bridge cliff rock-wall no-level-teleport',4:'Band4 buildings roof tile wood stone gable chimney dormer snow leaves walls stone brick wood plaster beams columns cracks wear entrance canopy windows stained-glass shutter curtain physics column-collision layered-fade',5:'Band5 roads cobble dirt grass street forest mountain woodbridge stonebridge alley width building plaza curves edges elevation npc-passable segment-joining',6:'Band6 vegetation tree trunk branches leaves shadow roots leaf-color branch-sway oak pine dry fruit bush flower mushroom forest-plants tall-grass swamp-plants trunk-collision depth-behind-tree',7:'Band7 props urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well, rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence, natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves, every prop size placement shadow collision-if-needed, cart never building-size, flower-pot never taller than hero',8:'Band8 character proportions head face detailed clothes shoes hands hair equipment shadow, 8 directions E SE S SW W NW N NE, animations idle walk run turn jump fall climb interact sit sleep, alternating legs swinging arms body bob stable proportional shadow, back cloak front gem side profile diagonal shoulder',9:'Band9 depth real-position height-elevation tall-vs-ground shadow-pass npc-pass tie-break building-layered no-fixed-layers fountain-queue low-front canopy-fade jump-ground-y tidy-declutter',10:'Band10 lighting sun moon lamp window fire ambient building-shadow morning-soft noon-bright evening-warm sunset-orange night-cold midnight-darkest lamps-on-at-night windows-interior-light smooth-transition',11:'Band11 water waves light-reflection color-change bubbles river-flow waterfall-foam object-shadow shore-edge shore-stones shallow-wade deep-swim bridge-passable shore-boundary',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
+ audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'Band3 terrain layered types subtypes details elevation stairs ramp bridge cliff rock-wall no-level-teleport',4:'Band4 buildings roof tile wood stone gable chimney dormer snow leaves walls stone brick wood plaster beams columns cracks wear entrance canopy windows stained-glass shutter curtain physics column-collision layered-fade',5:'Band5 roads cobble dirt grass street forest mountain woodbridge stonebridge alley width building plaza curves edges elevation npc-passable segment-joining',6:'Band6 vegetation tree trunk branches leaves shadow roots leaf-color branch-sway oak pine dry fruit bush flower mushroom forest-plants tall-grass swamp-plants trunk-collision depth-behind-tree',7:'Band7 props urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well, rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence, natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves, every prop size placement shadow collision-if-needed, cart never building-size, flower-pot never taller than hero',8:'Band8 character proportions head face detailed clothes shoes hands hair equipment shadow, 8 directions E SE S SW W NW N NE, animations idle walk run turn jump fall climb interact sit sleep, alternating legs swinging arms body bob stable proportional shadow, back cloak front gem side profile diagonal shoulder',9:'Band9 depth real-position height-elevation tall-vs-ground shadow-pass npc-pass tie-break building-layered no-fixed-layers fountain-queue low-front canopy-fade jump-ground-y tidy-declutter',10:'Band10 lighting sun moon lamp window fire ambient building-shadow morning-soft noon-bright evening-warm sunset-orange night-cold midnight-darkest lamps-on-at-night windows-interior-light smooth-transition',11:'Band11 water waves light-reflection color-change bubbles river-flow waterfall-foam object-shadow shore-edge shore-stones shallow-wade deep-swim bridge-passable shore-boundary',12:'Band12 npc life walk-street stand talk sit work open-door enter-building exit-building interact-props react-hero same-scale collision animation facing position daily-schedule',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
 const BAND9={scope:['city','settlement','rootwood','ironhollow'],checklist:'Band9 depth: order by real ground-contact position, height and terrace elevation considered, tall objects never confused with ground objects, shadows independent shadow pass before bodies, character passing NPC correct anti-flicker tie-break, buildings layered display roof fade, never fixed layers only painter sort every frame, fountain in depth queue, low grass flower mushroom overlap feet in front, canopy fade any body behind tree, jump height never changes depth ground Y'}; // Band9 exhaustive depth spec city+3 settlements
 const BAND10={scope:['city','settlement','rootwood','ironhollow'],cycleSec:240,phases:['morning','noon','evening','sunset','night','midnight'],labels:{morning:'🌅 صبح',noon:'☀ ظهر',evening:'🌇 عصر',sunset:'🌆 غروب',night:'🌙 شب',midnight:'🌌 نیمه‌شب'},sources:['sun','moon','lamp','window','fire','ambient','building-shadow'],checklist:'Band10 lighting: sun light, moon light, lamp light, window light, ambient fire light, ambient light, building shadows on ground, morning soft light, noon bright light, evening warm light, sunset orange light, night cold dark light, midnight darkest, lamps turn on at night, windows show interior light at night, smooth no-jump transitions, directional sun and moon shadows, light pools above darkness, FPS flat fills culled glows'}; // Band10 exhaustive lighting spec city+3 settlements
 const BAND11={scope:['city','settlement','rootwood','ironhollow'],deepAt:.62,shallowSpeed:.55,swimSpeed:.38,
@@ -658,6 +658,26 @@ const BAND11={scope:['city','settlement','rootwood','ironhollow'],deepAt:.62,sha
   rootwood:[['spring',718,520,180,130,1,'چشمه روت‌وود'],['swamp',704,900,260,150,1,'مرداب روت‌وود'],['river',1220,900,200,520,1,'رود روت‌وود']],
   ironhollow:[['stream',1240,1510,220,160,1,'نهر آیرون‌هالو']]},
  checklist:'Band11 water: moving waves, light reflection, color change with day phase, bubbles, river flow direction, waterfall foam, object shadow and reflection on water, shore edge boundary, shore stones, no deep water without swim system, bridge passable over deep, shallow and deep visually different, shallow wade slow splash, deep swim slow submerged ripple, NPC never enters deep'}; // Band11 exhaustive water spec city+3 settlements
+
+const BAND12={scope:['city','settlement','rootwood','ironhollow'],behaviors:['walk-street','stand','talk','sit','work','open-door','enter-building','exit-building','interact-props','react-hero'],
+ jobs:{'تورن':['📜','مأموریت‌ها را مرتب می‌کنم'],'لیورا':['🧪','معجون می‌جوشانم'],'برام':['🔨','آهن را می‌کوبم'],'سنا':['🔥','شعله معبد را نگه می‌دارم'],'میرا':['🐴','اسب‌ها را تیمار می‌کنم'],'الا':['🍲','غذای مسافرخانه آماده است'],'نارا':['🌿','گیاه دارویی می‌کوبم'],'آمون':['🔮','کریستال‌ها را افسون می‌کنم'],'رن':['⚖','کالای بازار را می‌چینم'],'آردن':['🛡','گشت شهر می‌دهم',1],
+ 'امید آسیابان':['🌾','گندم آسیاب می‌کنم'],'طلا نانوا':['🍞','نان در تنور است'],'پیرمرد آبادی':['🪑','کنار چاه استراحت می‌کنم'],
+ 'سورین شکارچی':['🏹','رد شکار را می‌خوانم'],'داران چوب‌بر':['🪓','چوب بلوط می‌برم'],'نیما نجار':['🪚','تخته‌ها را اندازه می‌گیرم'],
+ 'کاوه معدنچی':['⛏','سنگ معدن می‌کنم'],'روها آهنگر':['🔨','آهن معدن را می‌کوبم'],'بوران نگهبان معدن':['🛡','گشت معدن می‌دهم',1]},
+ checklist:'Band12 NPC life: walk in street, stand, talk with each other, sit, work at own profession, open door, enter own building, exit building, interact with props, react to hero presence, same scale as hero unless design height differs, every NPC defined collision radius animation facing and home position, daily schedule morning work noon patrol evening talk sit sunset home night inside guard patrols, hero near postpones entering so quests never locked, soft NPC NPC and hero NPC collision controlled pass'}; // Band12 exhaustive NPC life spec city+3 settlements
+function npcLifePlan(phase,guard,seed){ // Band12 pure daily schedule: seed 0..1 picks the idle activity
+ if(phase==='night'||phase==='midnight')return guard?'patrol':'inside'; // guards patrol at night, others go home inside
+ if(phase==='sunset')return guard?'patrol':(seed<.55?'home':seed<.8?'talk':'sit');
+ if(phase==='morning')return seed<.62?'work':seed<.85?'patrol':'talk';
+ if(phase==='noon')return seed<.4?'patrol':seed<.68?'work':seed<.88?'talk':'sit';
+ return seed<.34?'talk':seed<.58?'sit':seed<.82?'work':'stand'} // evening
+function npcHomePoint(e){if(e.home)return e.home;const home=NPC_HOME[e.n]; // Band12 home position: own building door step
+ const d=home&&doors.find(q=>q.n===home[0]);e.home=d?[d.x,d.y+52]:e.route[0];return e.home}
+function npcPeers(){return scene==='city'?npcs:scene==='settlement'?snpcs:scene==='rootwood'?rnpcs:scene==='ironhollow'?inpcs:[]} // Band12 talk partners in same place
+function drawBand12Doors(){if(!BAND12.scope.includes(scene))return;const b=frameBounds||viewBounds(); // Band12 open-door warm glow at home door
+ for(const e of npcPeers()){if(!(e.doorGlowT>0))continue;const hp=npcHomePoint(e);if(hp[0]<b.x0-90||hp[0]>b.x1+90||hp[1]<b.y0-120||hp[1]>b.y1+90)continue;
+  const a=Math.min(1,e.doorGlowT);x.save();x.globalAlpha=.75*a;x.fillStyle='rgba(255,196,96,.55)';x.beginPath();x.ellipse(hp[0],hp[1]-34,34,52,0,0,7);x.fill();
+  x.fillStyle='rgba(255,236,180,.8)';x.beginPath();x.ellipse(hp[0],hp[1]-34,17,38,0,0,7);x.fill();x.restore()}}
 function waterAt(sc,px,py){const bs=BAND11.bodies[sc];if(!bs)return null; // Band11 pure depth logic: d<deepAt deep core, d<1 shallow margin
  for(const b of bs){const dx=(px-b[1])/b[3],dy=(py-b[2])/b[4],d=Math.sqrt(dx*dx+dy*dy);
   if(d<1)return{kind:b[0],cx:b[1],cy:b[2],rx:b[3],ry:b[4],flow:b[5],fa:b[6],d,depth:(b[0]==='fountain'||d<BAND11.deepAt)?'deep':'shallow'}}
@@ -1170,21 +1190,56 @@ function gait(e,dt,moved){ // phase from real distance: feet never slide
  e.prevFace8=e.face8;e.turnT=Math.max(0,(e.turnT||0)-dt);e.interactT=Math.max(0,(e.interactT||0)-dt);
  e.climbT=Math.max(0,(e.climbT||0)-dt);e.sleepT=Math.max(0,(e.sleepT||0)-dt);e.anim=animState(e)
  e.speed=Math.hypot(e.vx||0,e.vy||0)}
-function updateNpc(e,dt,speed){speed*=(roadSpeed(scene,e.x,e.y)??terrainSpeed(scene,e.x,e.y)); // Band5 NPC passable on roads, faster; Band3 terrain slows off-road
+function updateNpc(e,dt,speed){const job=e.n&&BAND12.scope.includes(scene)?BAND12.jobs[e.n]:null; // Hybrid 12: NPC life - Band12 exhaustive city+3 settlements
+ const phase=job?dayPhase():null,guard=!!(job&&job[2]);
+ if(job&&!guard&&(phase==='night'||phase==='midnight'))speed*=.62; // night-slow homeward, guards keep patrol pace
+ speed*=(roadSpeed(scene,e.x,e.y)??terrainSpeed(scene,e.x,e.y)); // Band5 NPC passable on roads, faster; Band3 terrain slows off-road
+ if(e.insideT>0){e.insideT-=dt;e.moving=false;e.vx=e.vy=0;e.doorGlowT=Math.max(0,(e.doorGlowT||0)-dt); // Band12 inside own building
+  if(e.insideT<=0){const hp=npcHomePoint(e);e.x=hp[0];e.y=hp[1];e.doorGlowT=1.6;e.mode='patrol';e.say='برگشتم! 👋';e.talk=tNow;e.wait=.8;e.actChosen=false} // Band12 exit building, door glow
+  gait(e,dt,0);return}
  if(blocked(e.x,e.y)){const q=nearestFree(e.x,e.y+140);e.x=q[0];e.y=q[1]} // never stand on roof / inside solid
- let tvx=0,tvy=0;
- if(e.wait>0){e.wait-=dt;e.moving=false;e.phase+=dt*1.6; // Hybrid 12: NPC life - idle NPC turns to face nearby hero
-  if(Math.hypot(hero.x-e.x,hero.y-e.y)<190){e.dir=hero.x<e.x?-1:1;e.face8=face8(hero.x-e.x,hero.y-e.y,e.face8); // Hybrid 12: npc greets hero, night greeting
-   if(e.n&&(!e.greetAt||tNow-e.greetAt>26)){e.greetAt=tNow;e.say=(dayPhase()==='night'||dayPhase()==='midnight')?'شب بخیر ارون 🌙':'سلام ارون! 👋';e.talk=tNow}}
+ let tvx=0,tvy=0;const heroD=Math.hypot(hero.x-e.x,hero.y-e.y);
+ if(job){e.doorGlowT=Math.max(0,(e.doorGlowT||0)-dt);
+  if(!guard){e.doorT-=dt*(phase==='sunset'||phase==='night'||phase==='midnight'?3.2:1); // Band12 sunset/night: head home sooner
+   if(e.doorT<=0&&!e.goingHome){e.goingHome=true;e.mode='home';e.wait=0}}
+  // Band12 react to hero: running hero close -> step aside; hero jump near -> face and wave
+  if(heroD<98&&Math.hypot(hero.vx,hero.vy)>190){const px=-(hero.y-e.y)/(heroD||1),py=(hero.x-e.x)/(heroD||1);tvx+=px*120;tvy+=py*96;e.mode='react';e.wait=Math.max(e.wait,.35)}
+  else if(heroD<190&&hero.jumpT>0&&(!e.waveAt||tNow-e.waveAt>5)){e.waveAt=tNow;e.interactT=.7;e.dir=hero.x<e.x?-1:1;e.face8=face8(hero.x-e.x,hero.y-e.y,e.face8)}}
+ if(e.goingHome&&job){const hp=npcHomePoint(e),dx=hp[0]-e.x,dy=hp[1]-e.y,d=Math.hypot(dx,dy);e.mode='home';
+  if(d<24){e.moving=false;
+   if(heroD<215){e.goingHome=false;e.doorT=9;e.wait=1.4;e.actChosen=false;e.dir=hero.x<e.x?-1:1;e.face8=face8(hero.x-e.x,hero.y-e.y,e.face8);e.say='قهرمان، کاری داشتی؟';e.talk=tNow} // Band12 hero near postpones entering, quests never locked
+   else{e.goingHome=false;e.doorGlowT=1.8;e.insideT=5+Math.random()*4;e.doorT=75+Math.random()*55;e.mode='inside';e.say=null} // Band12 open door and enter own building
+  }else{e.moving=true;e.run=false;e.dir=dx<0?-1:1;e.face8=face8(dx,dy,e.face8);e.z=elevationAt(scene,e.x,e.y);
+   const sp=speed*1.15*Math.min(1,.4+d/140);tvx+=dx/d*sp;tvy+=dy/d*sp*.82}}
+ else if(e.wait>0){e.wait-=dt;e.moving=false;e.phase+=dt*1.6;
+  if(job&&!e.actChosen){e.actChosen=true;const seed=hash2(e.i*7+Math.floor(tNow/17),e.phase*13);e.mode=npcLifePlan(phase,guard,seed); // Band12 daily schedule activity
+   if(e.mode==='home'&&!guard){e.goingHome=true;e.wait=0}
+   if(e.mode==='inside'&&!guard){e.goingHome=true;e.wait=0}
+   if(e.mode==='work'){e.say=job[1];e.talk=tNow} // Band12 work at own profession, prop interaction below
+   if(e.mode==='talk'){const peer=npcPeers().filter(q=>q!==e&&!(q.insideT>0)).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
+    if(peer&&Math.hypot(peer.x-e.x,peer.y-e.y)<340){e.peer=peer;peer.peer=e;peer.wait=Math.max(peer.wait,1.6);peer.actChosen=true;peer.mode='talk';
+     e.say='شنیدی؟ '+peer.n.split(' ')[0]+'، '+(phase==='evening'||phase==='sunset'?'امروز خسته نباشی':'خبر تازه‌ای هست؟');e.talk=tNow;peer.say=job[1];peer.talk=tNow+1.7} // Band12 talk with each other, alternating bubbles
+    else e.mode='stand'}}
+  if(job&&e.mode==='sit')e.sitT=Math.max(e.sitT||0,.25);else e.sitT=Math.max(0,(e.sitT||0)-dt); // Band12 sit pose while resting, stands back up after
+  if(job&&e.mode==='work'){e.interactT=Math.max(e.interactT||0,(Math.sin(tNow*2.6+e.phase*5)>.55)?.35:0); // Band12 interact with props: repeated work gesture
+   const hp=npcHomePoint(e);e.dir=hp[0]<e.x?-1:1;e.face8=face8(hp[0]-e.x,hp[1]-e.y,e.face8)}
+  if(job&&e.mode==='talk'&&e.peer){e.dir=e.peer.x<e.x?-1:1;e.face8=face8(e.peer.x-e.x,e.peer.y-e.y,e.face8)} // Band12 facing talk partner
+  if(heroD<190){e.dir=hero.x<e.x?-1:1;e.face8=face8(hero.x-e.x,hero.y-e.y,e.face8); // Hybrid 12: npc greets hero, night greeting
+   if(e.n&&(!e.greetAt||tNow-e.greetAt>26)){e.greetAt=tNow;e.say=(phase==='night'||phase==='midnight')?'شب بخیر ارون 🌙':'سلام ارون! 👋';e.talk=tNow}}
   else if(Math.sin(tNow*.9+e.phase*3)>.995)e.dir*=-1}
  else{const t=e.route[e.ri],dx=t[0]-e.x,dy=t[1]-e.y,d=Math.hypot(dx,dy);
-  if(d<16){e.ri=(e.ri+1)%e.route.length;e.wait=1.2+Math.random()*2.6;e.moving=false}
-  else{e.moving=true;e.run=speed>80;e.dir=dx<0?-1:1;e.face8=face8(dx,dy,e.face8);e.z=elevationAt(scene,e.x,e.y);
-   const sp=speed*Math.min(1,.35+d/130);tvx=dx/d*sp;tvy=dy/d*sp*.82}} // ease into waypoint
+  if(d<16){e.ri=(e.ri+1)%e.route.length;e.wait=1.6+Math.random()*3.2;e.moving=false;e.actChosen=false;e.mode='stand'} // Band12 stand at waypoint, then scheduled activity
+  else{e.moving=true;e.mode='patrol';e.run=speed>80;e.dir=dx<0?-1:1;e.face8=face8(dx,dy,e.face8);e.z=elevationAt(scene,e.x,e.y); // Band12 walk in street on own route
+   const sp=speed*Math.min(1,.35+d/130);tvx+=dx/d*sp;tvy+=dy/d*sp*.82}} // ease into waypoint
  e.vx=damp(e.vx||0,tvx,7,dt);e.vy=damp(e.vy||0,tvy,7,dt);
  const ox=e.x,oy=e.y;move(e,e.vx*dt,e.vy*dt);
+ if(job){for(const q of npcPeers()){if(q===e||q.insideT>0)continue;const dx=e.x-q.x,dy=e.y-q.y,d=Math.hypot(dx,dy); // Band12 soft NPC NPC collision, controlled pass
+   if(d>0&&d<38)move(e,dx/d*(38-d)*.5,dy/d*(38-d)*.5)}
+  const hd=Math.hypot(e.x-hero.x,e.y-hero.y);if(hd>0&&hd<36)move(e,(e.x-hero.x)/hd*(36-hd)*.6,(e.y-hero.y)/hd*(36-hd)*.6)} // Band12 soft hero NPC collision
  const moved=Math.hypot(e.x-ox,e.y-oy);
- if(e.moving&&moved<speed*dt*.08&&Math.hypot(e.vx,e.vy)>speed*.5){e.ri=(e.ri+1)%e.route.length;e.wait=.4} // skip waypoint if blocked
+ if(e.moving&&moved<speed*dt*.08&&Math.hypot(e.vx,e.vy)>speed*.5){e.stuckT=(e.stuckT||0)+dt; // stuck: skip waypoint / abandon home trip, never freeze
+  if(e.stuckT>.7){e.stuckT=0;if(e.goingHome){e.goingHome=false;e.doorT=26;e.wait=.6;e.actChosen=false}else{e.ri=(e.ri+1)%e.route.length;e.wait=.4;e.actChosen=false}}}
+ else e.stuckT=0;
  gait(e,dt,moved);
  if(e.moving&&Math.random()<dt*9*e.moveBlend)parts.push({x:e.x+(Math.random()-.5)*18,y:e.y+2,vx:(Math.random()-.5)*16,vy:-10-Math.random()*14,l:.55,r:4+Math.random()*5});
 }
@@ -1196,7 +1251,7 @@ function applyTurn(e,bob,sway){x.translate(e.x,e.y-bob);x.rotate(-camYaw); // bo
  const f=e.face??e.dir,
  lag=Math.max(-1,Math.min(1,(e.dir||1)-f)); // turn lag drives a whisper of lean
  x.rotate(sway+lag*.025);x.transform(1,0,lag*.05,1,0,0);x.scale(turnX(e),1)}
-function sprite(img,e,name){
+function sprite(img,e,name){if(e.insideT>0)return; // Band12 inside own building: not drawn outside
  // Multi-harmonic gait sampled every display frame. Articulated limbs are
  // drawn BEHIND the full-body sprite, so hips/shoulders stay attached to the
  // body and only natural stride/swing extensions show past the silhouette.
@@ -1255,6 +1310,7 @@ function sprite(img,e,name){
    if(st==='sleep'){x.fillStyle='#cbb8ff';x.font='900 17px Vazirmatn,Tahoma';x.textAlign='center';x.fillText('Z z z',14+Math.sin(tNow*2)*3,-h*.72-Math.sin(tNow*2)*4)} // sleep Zzz
    if(st==='interact'){x.fillStyle='#ffe9a8';x.font='900 16px Vazirmatn,Tahoma';x.textAlign='center';x.fillText('✦',e.h*.46,-h*.62+Math.sin(tNow*9)*2)}} // interact sparkle
   x.restore()}
+ if(e.mode==='work'&&e.n&&BAND12.jobs[e.n]&&detail>.3){x.save();x.translate(e.x+30,e.y-e.h-24+Math.sin(tNow*3+e.phase)*2);x.rotate(-camYaw);x.font='19px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(BAND12.jobs[e.n][0],0,0);x.restore()} // Band12 work profession icon above head
  if(name&&(e===hero||Math.hypot(e.x-hero.x,e.y-hero.y)<300)){const np=namePlate(name);x.save();x.translate(e.x,e.y+19);x.rotate(-camYaw);x.drawImage(np.c,-np.w/2,-14,np.w,28);x.restore()} // nameplate upright under yaw // cached anime nameplate blit (FPS)
  if(e.say&&e.talk!==undefined&&detail>.45){const cyc=(tNow+e.talk)%16; // speech bubble fades, never pops
   if(cyc<3.2){const a=Math.min(1,cyc/.4,(3.2-cyc)/.5);
@@ -2315,8 +2371,13 @@ function stepSim(dt){
  if(scene==='settlement')snpcs.forEach((e,i)=>updateNpc(e,dt,46+(i%3)*8));
  if(scene==='rootwood')rnpcs.forEach((e,i)=>updateNpc(e,dt,48+(i%3)*8));
  if(scene==='ironhollow')inpcs.forEach((e,i)=>updateNpc(e,dt,48+(i%3)*8));
- if(scene==='inside'){insideKeeper.phase+=dt*1.6;insideKeeper.dir=Math.sin(tNow*.55)>0?1:-1;
-  insideKeeper.moving=false;gait(insideKeeper,dt,0)}
+ if(scene==='inside'){insideKeeper.phase+=dt*1.6;insideKeeper.moving=false; // Band12 keeper life inside: work at counter, face hero, talk
+  const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName),job=keeper&&BAND12.jobs[keeper];
+  if(Math.hypot(hero.x-insideKeeper.x,hero.y-800)<300){insideKeeper.dir=hero.x<insideKeeper.x?-1:1;insideKeeper.face8=face8(hero.x-insideKeeper.x,hero.y-800,insideKeeper.face8);
+   if(!insideKeeper.greetAt||tNow-insideKeeper.greetAt>24){insideKeeper.greetAt=tNow;insideKeeper.say='خوش آمدی ارون! 👋';insideKeeper.talk=tNow}}
+  else{insideKeeper.dir=Math.sin(tNow*.55)>0?1:-1;insideKeeper.interactT=Math.sin(tNow*2.6)>.55?.35:0; // Band12 work gesture behind counter
+   if(job&&(!insideKeeper.workAt||tNow-insideKeeper.workAt>18)){insideKeeper.workAt=tNow;insideKeeper.say=job[1];insideKeeper.talk=tNow}}
+  insideKeeper.mode='work';insideKeeper.n=keeper;gait(insideKeeper,dt,0)}
  if(S.comp){const tx=hero.x-hero.dir*78,ty=hero.y+34,dx=tx-compE.x,dy=ty-compE.y,d=Math.hypot(dx,dy);compE.moving=d>18;compE.run=d>260;compE.dir=dx<0?-1:1;if(d>18){const sp=Math.min(d*4.2,compE.run?470:330);compE.x+=dx/d*sp*dt;compE.y+=dy/d*sp*dt}gait(compE,dt,compE.moving?Math.min(d,300)*dt:0)}
  // ambient particles advance in simulation time, not render time
  const w=WORLD[scene];
@@ -2376,7 +2437,7 @@ function draw(){
  if(Math.abs(camYaw)>.02)draw3DGeometry(w); // Band1 real 3D prism depth layer, visible while camera rotated
  if(scene!=='city'&&scene!=='settlement')drawRoadLife(w);
  drawGroundDetails(w);drawBand2Graphics(w); // Band2 graphics detail layer city+3 settlements
- drawBand8Ladders(w); // Band8 climbable ladders city+3 settlements
+ drawBand8Ladders(w);drawBand12Doors(); // Band8 ladders + Band12 open-door glow city+3 settlements
  // super-graphical living light (video style): hero glow, crystal pulse, fog
  {const L=lightState(),hr=150+L.dark*150; // Band10 hero lantern: warm pool grows as night falls
   if(BAND10.scope.includes(scene)){const hg=x.createRadialGradient(hero.x,hero.y-40,8,hero.x,hero.y-40,hr);
@@ -2547,8 +2608,8 @@ function draw(){
   x.strokeText(m,e.x,e.y-e.h-14+bob);
   x.fillStyle=m==='؟'?'#cbb8ff':'#ffd76a';x.fillText(m,e.x,e.y-e.h-14+bob);
   if(m==='?'){x.font='16px Vazirmatn,Tahoma';x.fillText('💗',e.x+20,e.y-e.h-24+bob)}}; // anime heart: quest ready to turn in
- if(scene==='city'&&(fpsEma>=20||frameNo%2===0))npcs.forEach(e=>{if(inView(e,frameBounds)&&Math.hypot(e.x-hero.x,e.y-hero.y)<760)marker(e,e.n)}); // markers culled FPS12-15
- if(SETTLE[scene]&&(fpsEma>=20||frameNo%2===0)){const list=scene==='settlement'?snpcs:scene==='rootwood'?rnpcs:inpcs;list.forEach(e=>{if(inView(e,frameBounds)&&Math.hypot(e.x-hero.x,e.y-hero.y)<760)marker(e,e.n)})} // settlement quest markers above exact NPC
+ if(scene==='city'&&(fpsEma>=20||frameNo%2===0))npcs.forEach(e=>{if(!(e.insideT>0)&&inView(e,frameBounds)&&Math.hypot(e.x-hero.x,e.y-hero.y)<760)marker(e,e.n)}); // markers culled FPS12-15
+ if(SETTLE[scene]&&(fpsEma>=20||frameNo%2===0)){const list=scene==='settlement'?snpcs:scene==='rootwood'?rnpcs:inpcs;list.forEach(e=>{if(!(e.insideT>0)&&inView(e,frameBounds)&&Math.hypot(e.x-hero.x,e.y-hero.y)<760)marker(e,e.n)})} // settlement quest markers above exact NPC
  if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
   if(keeper)marker(insideKeeper,keeper)}
  if(near&&detail>.1){const bob=Math.sin(tNow*4.5)*5; // Hybrid 13: floating interaction marker above nearest target
@@ -2649,7 +2710,7 @@ function draw(){
    near={t:REGION_GATE[g.r][2]+' ورود به منطقه '+g.r+' · '+REGION_GATE[g.r][0]+' (سطح '+((g.r-1)*10+1)+')',nextRegion:g.r};
   let bd=1e9;for(const d of doors){const dist=Math.hypot(hero.x-d.x,hero.y-d.y),rad=(d.settlement||d.rootwood||d.ironhollow||d.forest)?210:135;
    const score=dist-((d.settlement||d.rootwood||d.ironhollow||d.forest)?110:0);if(!near&&dist<rad&&score<bd){bd=score;near={t:'🚪 ورود به '+d.n,d}}} // nearest door wins; gates interact from further, button always visible
-  if(!near)for(const n of npcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],n};
+  if(!near)for(const n of npcs)if(!(n.insideT>0)&&Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],n};
   if(!near&&Math.hypot(hero.x-JOB_TOWER.x,hero.y-(JOB_TOWER.y+64))<175)near={t:'🏯 برج تغییر شغل · ورود و ارتقا',jobTower:1};
   if(!near&&Math.hypot(hero.x-fountain.x,hero.y-(fountain.y+150))<130)near={t:'⛲ نوشیدن از فواره کریستال',fountain:1};
  }
@@ -2659,19 +2720,19 @@ function draw(){
    :{t:'✋ تعامل'}}
  if(scene==='settlement'){
   near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backCity:1}:null;
-  if(!near)for(const n of snpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],sn:n};
+  if(!near)for(const n of snpcs)if(!(n.insideT>0)&&Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],sn:n};
   if(!near&&Math.hypot(hero.x-SETTLE.settlement.well[0],hero.y-SETTLE.settlement.well[1])<150)near={t:'💧 نوشیدن از چاه گرین‌فیلد',well:1};
   if(!near)near={t:'✋ تعامل'};
  }
  if(scene==='rootwood'){
   near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backWest:1}:null;
-  if(!near)for(const n of rnpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],sn:n};
+  if(!near)for(const n of rnpcs)if(!(n.insideT>0)&&Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],sn:n};
   if(!near&&Math.hypot(hero.x-SETTLE.rootwood.well[0],hero.y-SETTLE.rootwood.well[1])<150)near={t:'💧 نوشیدن از چشمه روت‌وود',well:1};
   if(!near)near={t:'✋ تعامل'};
  }
  if(scene==='ironhollow'){
   near=(hero.y<300&&Math.abs(hero.x-704)<340)?{t:'🏙 برگشت به شهر خاکستر',backEast:1}:null;
-  if(!near)for(const n of inpcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],sn:n};
+  if(!near)for(const n of inpcs)if(!(n.insideT>0)&&Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],sn:n};
   if(!near&&Math.hypot(hero.x-SETTLE.ironhollow.well[0],hero.y-SETTLE.ironhollow.well[1])<150)near={t:'💧 نوشیدن از چاه آیرون‌هالو',well:1};
   if(!near)near={t:'✋ تعامل'};
  }
