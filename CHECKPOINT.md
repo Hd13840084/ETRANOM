@@ -75,4 +75,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 
 - Anime herb clinic/stable grooming/market auction daily systems
 - Anime dye/prayer/delivery daily systems
+- Job-Change Tower is a real solid building in east outer district (walk to door, interact; minimap marker)
 - Quest compass: tracker visible compact on mobile (was hidden), live arrow+distance to quest giver / destination place, guild quest north-gate hint

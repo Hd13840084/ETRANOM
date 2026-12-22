@@ -151,7 +151,7 @@ assert.doesNotMatch(html,/x\.drawImage\(img,0,0,w\.w,w\.h\)/,'no single plate im
 console.log('simple-engine framed-separate-entities ok');
 
 // FPS + scale fix stage (live check: 10 FPS, oversized pebbles, displaced roofs)
-assert.match(html,/qDpr=innerWidth>900\?.36:\.44,detail=\.22/,'render starts at light DPR/detail for high FPS');
+assert.match(html,/qDpr=innerWidth>900\?.9:1,detail=\.55/,'sharp restore DPR');
 assert.match(html,/fpsEma<24/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/frameProps\)if\(q\.tall\)/,'tall props culled to viewport via spatial grid');
@@ -261,7 +261,7 @@ assert.ok(!html.includes('(.82+.18'), 'old .82 slice turn removed');
 console.log('simple-engine fps-turn-seam-root-fix ok');
 
 // map 10x + roads + graphics + FPS + region gates
-for(const t of ['MAP10=3.1623','10x AREA','drawOuter','grand avenue','ring road','solidGrid','spatial grid','function drawRegionGate','REGION_GATE','ورودی ویژه منطقه','never through a building','plateCanvas(img,maxW=1100)'])
+for(const t of ['MAP10=3.1623','10x AREA','drawOuter','grand avenue','ring road','solidGrid','spatial grid','function drawRegionGate','REGION_GATE','ورودی ویژه منطقه','never through a building','plateCanvas(img,maxW=2048)'])
  assert.ok(html.includes(t),'map10 stage '+t);
 console.log('simple-engine map10-roads-region-gates ok');
 
@@ -319,7 +319,7 @@ if(!headers.includes('/index.html')||!headers.includes('no-store'))throw new Err
 console.log('simple-engine purple-recovery2 ok');
 
 // FPS24 raise: cached DOM/text widths, flat lite props, anti-thrash adaptive DPR
-for(const k of ['FPS24 raise','cached DOM: no per-frame lookup','cached measureText (FPS)','upscale only after sustained smooth','never thrash DPR',"qDpr=innerWidth>900?.36:.44"])
+for(const k of ['FPS24 raise','cached DOM: no per-frame lookup','cached measureText (FPS)','upscale only after sustained smooth','never thrash DPR',"qDpr=innerWidth>900?.9:1"])
  if(!html.includes(k))throw new Error('fps24 missing '+k);
 console.log('simple-engine fps24-raise ok');
 
@@ -506,5 +506,9 @@ for(const k of ['SOUL_TIERS','JOB_ITEMS','JOB_BOSSES','stoneRegions','penalty.de
 console.log('simple-engine job-detail-polish ok');
 
 for(const k of ['questCompass','قدم تا','مقصد:','width:150px;font-size:11px'])assert(html.includes(k),'quest-compass-mobile-tracker '+k);
+for(const k of ['JOB_TOWER','drawJobTower','jobTower:1','near.jobTower','برج شغل','JOB_TOWER.x-132'])assert(html.includes(k),'job-tower-building '+k);
 assert(!html.includes('#tracker{display:none!important}'),'tracker must stay visible on mobile');
 console.log('simple-engine quest-compass-mobile-tracker ok');
+
+for(const t of ['drawDesignedCityGround','each cobble framed separately','separate framed designed building entity','sharp floor','never blur below .68 DPR','buildings + fountain: separate framed entities'])assert.ok(html.includes(t),t);
+console.log('sharp-city-restore ok');

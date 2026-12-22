@@ -132,10 +132,10 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-purple-recovery-2'; // cache-bust version: bump every recovery deploy
-let W=innerWidth,H=innerHeight,DPR=1,qDpr=innerWidth>900?.36:.44,detail=.22; // FPS17-21 raise: start lighter, adapt up only when smooth
+const BUILD='2026-12-22-sharp-city-restore'; // cache-bust version: bump every recovery deploy
+let W=innerWidth,H=innerHeight,DPR=1,qDpr=innerWidth>900?.9:1,detail=.55; // sharp restore: never blurry, adapt detail/particles before resolution
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
-function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=true;x.imageSmoothingQuality=qDpr<.5?'low':'medium'} // anime plates smooth, never pixel-stretched
+function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'} // anime plates smooth, never pixel-stretched
 addEventListener('resize',rs);addEventListener('orientationchange',()=>setTimeout(rs,80));rs();
 // Error overlay + recovery: a JS error must never leave a purple void.
 let errCount=0,errShown=false;
@@ -223,6 +223,42 @@ function drawGatePlaza(){ // culled: only gates near hero are drawn (FPS)
  for(const g of GATE_PLAZA)if(Math.hypot(hero.x-g.x,hero.y-g.y)<1150)
   drawRegionGate(g.r,g.x,g.y,'سطح '+((g.r-1)*10+1)+' تا '+(g.r*10));
  if(Math.hypot(hero.x-1024,hero.y+720)<1600)sign('🌌 میدان دروازه‌های مناطق · هر منطقه ورودی ویژه خودش را دارد',1024,-1180,1.05)}
+// Job-Change Tower: a real solid building in the east outer district.
+// The player walks to its door and interacts there - no travel button.
+const JOB_TOWER={x:2620,y:470};
+function drawJobTower(){const tx=JOB_TOWER.x,ty=JOB_TOWER.y;
+ if(Math.hypot(hero.x-tx,hero.y-ty)>1250)return; // culled far away (FPS)
+ x.save();x.translate(tx,ty);
+ x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(0,26,190,42,0,0,7);x.fill(); // contact shadow
+ const body=x.createLinearGradient(-130,0,130,0); // stone body with side shading = solid, not a photo
+ body.addColorStop(0,'#3a2c55');body.addColorStop(.5,'#5a4780');body.addColorStop(1,'#2e2247');
+ x.fillStyle=body;x.beginPath();x.moveTo(-128,24);x.lineTo(-112,-330);x.lineTo(112,-330);x.lineTo(128,24);x.closePath();x.fill();
+ x.strokeStyle='rgba(255,183,217,.35)';x.lineWidth=3;x.stroke();
+ x.strokeStyle='rgba(20,12,38,.55)';x.lineWidth=4; // stone courses
+ for(let i=0;i<6;i++){const yy=-60-i*46;x.beginPath();x.moveTo(-122+i*3,yy);x.lineTo(122-i*3,yy);x.stroke()}
+ for(let i=0;i<4;i++){const wy=-120-i*62,glow=.55+.35*Math.sin(tNow*2.4+i*1.7); // lit windows, each floor alive
+  x.fillStyle='rgba(255,205,110,'+glow+')';x.beginPath();x.roundRect(-26,wy-34,52,58,24);x.fill();
+  x.strokeStyle='#241638';x.lineWidth=5;x.stroke();
+  x.beginPath();x.moveTo(0,wy-34);x.lineTo(0,wy+24);x.stroke()}
+ const roof=x.createLinearGradient(0,-470,0,-320);roof.addColorStop(0,'#8a3d6e');roof.addColorStop(1,'#4a2450');
+ x.fillStyle=roof;x.beginPath();x.moveTo(-152,-318);x.lineTo(0,-478);x.lineTo(152,-318);x.quadraticCurveTo(0,-282,-152,-318);x.closePath();x.fill();
+ x.strokeStyle='#ffb7d9';x.lineWidth=4;x.stroke();
+ x.strokeStyle='#ffd76a';x.lineWidth=5;x.beginPath();x.moveTo(0,-478);x.lineTo(0,-528);x.stroke(); // finial + banner
+ x.fillStyle='#ff5f9e';const wav=Math.sin(tNow*5)*7;
+ x.beginPath();x.moveTo(0,-528);x.quadraticCurveTo(38,-520+wav,74,-512+wav);x.quadraticCurveTo(38,-500-wav,0,-494);x.closePath();x.fill();
+ x.fillStyle='#1d1233';x.beginPath();x.roundRect(-44,-108,88,132,40);x.fill(); // door is part of the building
+ x.strokeStyle='#ffd76a';x.lineWidth=5;x.stroke();
+ x.beginPath();x.moveTo(0,-108);x.lineTo(0,24);x.stroke();
+ x.fillStyle='#ffd76a';x.beginPath();x.arc(-13,-38,6,0,7);x.arc(13,-38,6,0,7);x.fill();
+ x.fillStyle='#6a588f';x.beginPath();x.roundRect(-78,22,156,20,8);x.fill(); // front step stays walkable
+ x.fillStyle='#54457a';x.beginPath();x.roundRect(-98,40,196,18,8);x.fill();
+ for(const sx of[-150,150]){x.fillStyle='#3a2c55';x.fillRect(sx-7,-96,14,122); // door lanterns
+  const lg=x.createRadialGradient(sx,-112,2,sx,-112,42);lg.addColorStop(0,'rgba(255,215,130,.95)');lg.addColorStop(1,'rgba(255,180,90,0)');
+  x.fillStyle=lg;x.beginPath();x.arc(sx,-112,42,0,7);x.fill();
+  x.fillStyle='#ffd76a';x.beginPath();x.arc(sx,-112,11,0,7);x.fill()}
+ x.restore();
+ sign('🏯 برج تغییر شغل · سطح ۱۰+',tx,ty-560,1);
+ ring(tx,ty+64,120+Math.sin(tNow*4)*9,'rgba(255,183,217,.9)')}
 im('forest','assets/redesign/anime/anime-forest.webp');
 im('settlement','assets/redesign/anime/anime-grainfield.webp');
 im('rootwood','assets/redesign/anime/anime-rootwood.webp');
@@ -248,7 +284,7 @@ function save(){clampSave();S._sig=saveSig();try{const prev=localStorage.getItem
 // canvas; per frame we blit only the visible crop of that small canvas
 // (never re-rasterise a 2048px plate, never full-plate minimap redraw).
 const plateCache=new Map();
-function plateCanvas(img,maxW=1100){ // capped raster: smaller source = cheaper per-frame crop blit (FPS17-21)
+function plateCanvas(img,maxW=2048){ // full-resolution plate raster: sharp, crop-blit only
  const k=img.src+'@'+maxW;let c=plateCache.get(k);
  if(!c){c=document.createElement('canvas');const sc=Math.min(1,maxW/img.naturalWidth);
   c.width=Math.max(2,Math.round(img.naturalWidth*sc));c.height=Math.max(2,Math.round(img.naturalHeight*sc));
@@ -384,7 +420,7 @@ const BUILDING_SOLIDS=doors.filter(d=>!d.forest&&!d.settlement&&!d.rootwood&&!d.
 // South gate wall: solid wall segments flank the gate gap so the wall
 // beside the gate cannot be bypassed/clipped through; only the gate opening passes.
 const SOUTH_WALL=[[820,1372,470,86],[1560,1372,470,86],[820,1372,54,150],[1976,1372,54,150]];
-const solids=[...BUILDING_SOLIDS.map(r=>r.slice(0,4)),...SOUTH_WALL]; // buildings + south wall solid; gate gap open
+const solids=[...BUILDING_SOLIDS.map(r=>r.slice(0,4)),...SOUTH_WALL,[JOB_TOWER.x-132,JOB_TOWER.y-340,264,352]]; // buildings + south wall + job tower solid; gate gap and tower step open
 // Settlement houses are solid bodies too (shared by all 3 settlements).
 const SETTLEMENT_SOLIDS=[[60,90,460,470],[920,60,440,460],[40,800,440,440],[930,820,430,410],[60,1330,400,350],[520,1420,360,300]];
 const fountain={x:1024,y:653,rx:265,ry:185}; // anime town fountain centre
@@ -774,15 +810,50 @@ function drawOuterRaw(w,b,g){
 const outerCache={};
 function drawOuter(w,b){ // outer roads/pattern/plazas pre-rendered ONCE per scene; per frame only a crop blit (FPS)
  let c=outerCache[scene];
- if(!c){const sc=.26;c=document.createElement('canvas'); // sharper anime texture cache, lighter outer raster (FPS17-21)
+ if(!c){const sc=.55;c=document.createElement('canvas'); // designed outer texture cache at readable resolution
   c.width=Math.ceil(w.w*sc);c.height=Math.ceil(w.h*sc);
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;
   g.setTransform(sc,0,0,sc,w.ox*sc,w.oy*sc);
   drawOuterRaw(w,{x0:-w.ox,y0:-w.oy,x1:w.pw+w.ox,y1:w.ph+w.oy},g);
   outerCache[scene]=c}
  const vx=Math.max(-w.ox,b.x0),vy=Math.max(-w.oy,b.y0),vx1=Math.min(w.pw+w.ox,b.x1),vy1=Math.min(w.ph+w.oy,b.y1);
- if(vx1<=vx||vy1<=vy)return;const sc=.26;
+ if(vx1<=vx||vy1<=vy)return;const sc=.55;
  x.drawImage(c,(vx+w.ox)*sc,(vy+w.oy)*sc,(vx1-vx)*sc,(vy1-vy)*sc,vx,vy,vx1-vx,vy1-vy)}
+
+// Hand-designed Ash City ground: every cobble framed separately, wide stone
+// roads with curbs and gold inlay, plaza rings. Cached once, crop-blitted.
+let cityGroundCache=null;
+function drawDesignedCityGround(w,b){
+ if(!cityGroundCache){const c=document.createElement('canvas');c.width=w.pw;c.height=w.ph;const g=c.getContext('2d');
+  const rnd=(a,b2)=>{const v=Math.sin(a*127.1+b2*311.7)*43758.5453;return v-Math.floor(v)};
+  g.fillStyle='#3f6b3a';g.fillRect(0,0,w.pw,w.ph);
+  for(let ty=0;ty<w.ph;ty+=64)for(let tx=0;tx<w.pw;tx+=64){const v=rnd(tx,ty);
+   g.fillStyle=v>.66?'#4a7a42':v>.33?'#426e3c':'#3a6336';g.fillRect(tx,ty,64,64);
+   g.strokeStyle='rgba(20,40,18,.35)';g.strokeRect(tx+.5,ty+.5,63,63);
+   for(let i=0;i<7;i++){g.strokeStyle='rgba(150,220,120,.5)';g.lineWidth=2;const gx=tx+8+rnd(tx+i,ty)*48,gy=ty+14+rnd(tx,ty+i)*42;
+    g.beginPath();g.moveTo(gx,gy);g.quadraticCurveTo(gx+3,gy-9,gx+7,gy-13);g.stroke()}
+   if(v>.82){g.fillStyle=['#ff9ec6','#ffd76a','#c99aff'][(v*97|0)%3];g.beginPath();g.arc(tx+16+v*30,ty+18+v*26,5,0,7);g.fill()}}
+  const cobbleRoad=(x0,y0,x1,y1,wd)=>{const len=Math.hypot(x1-x0,y1-y0),ang=Math.atan2(y1-y0,x1-x0);
+   g.save();g.translate(x0,y0);g.rotate(ang);
+   g.fillStyle='#5d5478';g.fillRect(0,-wd/2-16,len,wd+32); // stone curb frame
+   g.fillStyle='#c9a227';g.fillRect(0,-wd/2-16,len,5);g.fillRect(0,wd/2+11,len,5); // gold inlay edges
+   for(let px=0;px<len;px+=58)for(let py=-wd/2+8;py<wd/2-20;py+=42){const v=rnd(px+x0,py+y0);
+    g.fillStyle=v>.66?'#9a8fb5':v>.33?'#877ca3':'#766a92';
+    g.beginPath();g.roundRect(px+3,py+3,52,36,13);g.fill(); // each cobble framed separately
+    g.strokeStyle='rgba(35,26,55,.65)';g.lineWidth=2.5;g.stroke();
+    g.strokeStyle='rgba(255,240,210,.35)';g.beginPath();g.moveTo(px+10,py+10);g.lineTo(px+42,py+10);g.stroke()}
+   g.restore()};
+  cobbleRoad(1024,60,1024,1536,300);cobbleRoad(40,735,2008,735,280);
+  cobbleRoad(276,822,799,1044,170);cobbleRoad(1628,945,1884,845,170);cobbleRoad(369,1298,1024,1400,170);
+  // plaza: concentric framed cobble rings around fountain
+  for(let ringI=0;ringI<5;ringI++){const rx=300+ringI*62,ry=rx*.66,n=26+ringI*8;
+   for(let i=0;i<n;i++){const a=i/n*Math.PI*2+ringI*.11,px=fountain.x+Math.cos(a)*rx,py=fountain.y+Math.sin(a)*ry;
+    g.fillStyle=(i+ringI)%2?'#9a8fb5':'#7d7099';g.beginPath();g.ellipse(px,py,42,19,a,0,7);g.fill();
+    g.strokeStyle='rgba(35,26,55,.6)';g.lineWidth=2.5;g.stroke()}}
+  g.strokeStyle='#c9a227';g.lineWidth=6;g.beginPath();g.ellipse(fountain.x,fountain.y,610,402,0,0,7);g.stroke();
+  cityGroundCache=c}
+ const vx=Math.max(0,b.x0),vy=Math.max(0,b.y0),vx1=Math.min(w.pw,b.x1),vy1=Math.min(w.ph,b.y1);
+ if(vx1>vx&&vy1>vy)x.drawImage(cityGroundCache,vx,vy,vx1-vx,vy1-vy,vx,vy,vx1-vx,vy1-vy)}
 // --- separately designed ground: individual tiles, roads, plaza, river ---
 function drawGround(w){
  const b=frameBounds||viewBounds(); // reuse the frame's bounds (FPS17-21)
@@ -809,6 +880,7 @@ function drawGround(w){
   return;
  }
  if(b.x0<0||b.y0<0||b.x1>w.pw||b.y1>w.ph)drawOuter(w,b); // outer districts only when view leaves the core plate: no double full-screen blit (FPS17-21)
+ if(scene==='city'){drawDesignedCityGround(w,b);return} // hand-designed framed city: tiles, cobble roads, plaza; buildings are separate entities below
  const plate=scene==='region'?IMG[REGIONS[curRegion].img]:IMG[scene];
  if(blitPlate(plate,w,b)){ // visible crop of full-res pre-rendered plate only
   if(scene==='rootwood'){x.fillStyle='rgba(16,64,34,.30)';x.fillRect(Math.max(0,b.x0),Math.max(0,b.y0),Math.min(w.pw,b.x1)-Math.max(0,b.x0),Math.min(w.ph,b.y1)-Math.max(0,b.y0))}
@@ -1106,11 +1178,13 @@ const HOUSE_CELL={'مسافرخانه الا':[0,30,352,540],'آهنگری بر�
 function drawBuilding(d){
  const cell=HOUSE_CELL[d.n];
  if(cell&&IMG.houses.complete&&IMG.houses.naturalWidth){
-  const dist=Math.hypot(hero.x-d.x,hero.y-d.y),bw=340,bh=bw*cell[3]/cell[2];
+  const dist=Math.hypot(hero.x-d.x,hero.y-d.y),bw=392,bh=bw*cell[3]/cell[2];
   x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(d.x,d.y+42,bw*.42,26,0,0,7);x.fill();
-  if(!cell.cv){cell.cv=document.createElement('canvas');cell.cv.width=176;cell.cv.height=Math.round(176*cell[3]/cell[2]);
+  if(!cell.cv){cell.cv=document.createElement('canvas');cell.cv.width=cell[2];cell.cv.height=cell[3]; // full-resolution designed building frame, never chunky upscale
    const c2=cell.cv.getContext('2d');c2.imageSmoothingEnabled=true;c2.drawImage(IMG.houses,cell[0],cell[1],cell[2],cell[3],0,0,cell.cv.width,cell.cv.height)}
-  x.drawImage(cell.cv,d.x-bw/2,d.y+48-bh,bw,bh); // low-res pixel sprite scaled up chunky
+  x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=18;x.shadowOffsetY=10;
+  x.drawImage(cell.cv,d.x-bw/2,d.y+48-bh,bw,bh);x.restore(); // separate framed designed building entity, prominent
+  x.strokeStyle='rgba(255,215,106,.55)';x.lineWidth=3;x.beginPath();x.ellipse(d.x,d.y+46,bw*.46,24,0,0,7);x.stroke();
   ring(d.x,d.y+42,34,'rgba(255,215,106,'+(dist<180?.95:.35)+')');
   if(dist<360)sign(d.n,d.x,d.y+48-bh-8,dist<240?1:.75);
   return}
@@ -1308,7 +1382,7 @@ function loopBody(t){
  if(t-fpsTick>160){fpsTick=t;fpsEl.textContent=Math.round(fpsEma)+' FPS';
   // Adaptive quality budget — FPS10 root fix + FPS24 raise: movement FPS: shed DPR/detail early, hard; upscale only after sustained smooth
   // frames (canvas realloc is itself a hitch, so never thrash DPR).
-  const want=fpsEma<24?[.24,.04]:fpsEma<32?[.3,.1]:fpsEma<44?[.38,.2]:fpsEma<54?[.48,.38]:fpsEma<58?[.58,.55]:[.72,.72]; // FPS17-21 tiers shed harder, recover when smooth
+  const want=fpsEma<24?[.68,.12]:fpsEma<32?[.76,.24]:fpsEma<44?[.84,.38]:fpsEma<54?[.92,.5]:fpsEma<58?[1,.62]:[1.1,.75]; // sharp floor: shed detail/particles, never blur below .68 DPR
   detail=want[1];
   if(want[0]<qDpr-.02){qDpr=want[0];rs();loopBody._up=0}
   else if(want[0]>qDpr+.04){if(++loopBody._up>=14){qDpr=Math.min(want[0],qDpr+.08);rs();loopBody._up=0}}
@@ -1355,7 +1429,7 @@ function draw(){
  if(hero.tx!==null)ring(hero.tx,hero.ty,30+Math.sin(tNow*6)*6,'rgba(255,215,106,.95)');
  // designed entrances: arch, opening door, steps, lanterns, hanging sign
  if(scene==='inside'){drawInsideRoom(w);sign(insideName,w.w/2,150,1)}
- if(scene==='city'){drawSouthWall();drawGatePlaza();drawRegionGate(1,1024,205,'سطح ۱ تا ۱۰');for(const d of doors)if((d.settlement||d.rootwood||d.ironhollow)&&Math.hypot(hero.x-d.x,hero.y-d.y)<520)sign(d.n,d.x,d.y-70,.95)}
+ if(scene==='city'){drawSouthWall();drawGatePlaza();drawJobTower();drawRegionGate(1,1024,205,'سطح ۱ تا ۱۰');for(const d of doors)if((d.settlement||d.rootwood||d.ironhollow)&&Math.hypot(hero.x-d.x,hero.y-d.y)<520)sign(d.n,d.x,d.y-70,.95)}
  if(scene==='rootwood'){sign('آبادی روت‌وود',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
  if(scene==='ironhollow'){sign('آبادی آیرون‌هالو',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
  if(scene==='settlement'){sign('آبادی گرین‌فیلد',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
@@ -1466,9 +1540,11 @@ function draw(){
   if(bodyBehind(rect[0],rect[2],d.y-55))ents.push({y:d.y-55,occ:[IMG.city,rect,d.y-55]})}
  if(scene==='settlement'||scene==='rootwood'||scene==='ironhollow')
   for(const r of SETTLEMENT_SOLIDS)if(r[0]<frameBounds.x1&&r[0]+r[2]>frameBounds.x0&&r[1]<frameBounds.y1&&r[1]+r[3]>frameBounds.y0&&bodyBehind(r[0],r[2],r[1]+r[3]-12))ents.push({y:r[1]+r[3]-12,occ:[IMG[scene],r,r[1]+r[3]-12]});
+ if(scene==='city'){for(const d of doors)if(!d.forest&&!d.settlement&&!d.rootwood&&!d.ironhollow&&Math.abs(d.x-hero.x)<1250&&Math.abs(d.y-hero.y)<1050)ents.push({y:d.y+48,bld:d});
+  ents.push({y:fountain.y+118,fnt:1})} // buildings + fountain: separate framed entities, depth-sorted, always visible
  bodies.forEach(b=>{if(b.e===hero||inView(b.e,frameBounds))ents.push({y:b.e.y,b})});
  if(scene==='inside')ents.push({y:790,counter:1}); // counter in front of keeper
- ents.sort((a,b)=>a.y-b.y);for(const e of ents){if(e.q)drawProp(e.q);else if(e.b)renderBody(e.b);else if(e.occ)occluder(e.occ[0],e.occ[1],e.occ[2]);else drawCounter(w)} // dispatch, no closures (FPS17-21)
+ ents.sort((a,b)=>a.y-b.y);for(const e of ents){if(e.q)drawProp(e.q);else if(e.b)renderBody(e.b);else if(e.occ)occluder(e.occ[0],e.occ[1],e.occ[2]);else if(e.bld)drawBuilding(e.bld);else if(e.fnt)drawFountain();else drawCounter(w)} // dispatch, no closures (FPS17-21)
  // quest markers float above the exact NPC who owns the quest (! new, ؟ active, ? ready)
  const marker=(e,n)=>{const m=qMarker(n),bob=Math.sin(tNow*3.2+e.x)*4;
   x.font='900 32px Tahoma';x.textAlign='center';
@@ -1517,7 +1593,11 @@ function draw(){
      g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke();
      g.fillStyle='#fff';g.font='900 9px Tahoma';g.textAlign='center';g.fillText(gt.r,gx,gy+3)}
     g.fillStyle='#ffe9a8';g.font='900 11px Tahoma';g.textAlign='center';
-    g.fillText('دروازه‌های مناطق',mw/2,14)}
+    g.fillText('دروازه‌های مناطق',mw/2,14);
+    const jx=(JOB_TOWER.x+w.ox)/w.w*mw,jy=(JOB_TOWER.y+w.oy)/w.h*mh;
+    g.fillStyle='#ff8fc0';g.beginPath();g.arc(jx,jy,5,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.4;g.stroke();
+    g.fillStyle='#fff';g.font='900 10px Tahoma';g.textAlign='center';g.strokeStyle='rgba(0,0,0,.9)';g.lineWidth=3;
+    g.strokeText('برج شغل',jx,jy-9);g.fillText('برج شغل',jx,jy-9)}
    g.fillStyle='#ffe9a8';g.font='900 13px Tahoma';g.textAlign='center';g.fillText('N ↑',mw-20,16);
    draw._mm=c;draw._mmKey=mmKey}
   x.save();x.globalAlpha=.96;x.strokeStyle='#ffd76a';x.lineWidth=2.5;
@@ -1545,6 +1625,7 @@ function draw(){
   let bd=1e9;for(const d of doors){const dist=Math.hypot(hero.x-d.x,hero.y-d.y),rad=(d.settlement||d.rootwood||d.ironhollow||d.forest)?210:135;
    const score=dist-((d.settlement||d.rootwood||d.ironhollow||d.forest)?110:0);if(!near&&dist<rad&&score<bd){bd=score;near={t:'🚪 ورود به '+d.n,d}}} // nearest door wins; gates interact from further, button always visible
   if(!near)for(const n of npcs)if(Math.hypot(hero.x-n.x,hero.y-n.y)<105)near={t:qMarker(n.n)+' گفت‌وگو با '+n.n+' · '+NPC_HOME[n.n][1],n};
+  if(!near&&Math.hypot(hero.x-JOB_TOWER.x,hero.y-(JOB_TOWER.y+64))<175)near={t:'🏯 برج تغییر شغل · ورود و ارتقا',jobTower:1};
   if(!near&&Math.hypot(hero.x-fountain.x,hero.y-(fountain.y+215))<130)near={t:'⛲ نوشیدن از فواره کریستال',fountain:1};
  }
  if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
@@ -1612,6 +1693,7 @@ function action(){ambience();if(!near||transLock)return;
   if(S.sakura!==day){S.sakura=day;S.bless=(S.bless||0)+2;S.coin+=30;sfx('quest'); // جشن ساکورا: آرزوی روزانه کنار فواره
    toast('🌸 جشن ساکورا! آرزویت برآورده شد: +۲ برکت آتش و ۳۰ سکه، جان و مانا برگشت ⛲')}
   else toast('آب فواره جان و مانا را برگرداند ⛲')}
+ else if(near.jobTower)jobPanel();
  else if(near.counter){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);keeper?npcPanel(keeper):services()}
  else if(near.n){qEvent('talk',near.n.n);npcPanel(near.n.n)}
  else if(near.nextRegion){const r=near.nextRegion,need=(r-1)*10+1;if(r===1)throughDoor('جنگل سوخته','منطقه ۱ · سطح ۱ تا ۱۰',()=>{curRegion=1;wolf.n='گرگ خاکستر';stampCard(1);go('forest',704,1560);qEvent('forest')});else if(S.lv<need)toast('🔒 منطقه '+r+' از سطح '+need+' باز می‌شود؛ سطح تو '+S.lv+' است');else throughDoor('منطقه '+r+' · '+REGIONS[r].n,'سطح '+need+' تا '+(r*10),()=>{curRegion=r;wolf.n=REGIONS[r].foe;wolf.respawn=0;stampCard(r);go('region',704,1500)})}
