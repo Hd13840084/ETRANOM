@@ -268,7 +268,7 @@ const hash2=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.f
 
 let parts=[],embers=Array.from({length:28},()=>({x:Math.random()*2048,y:Math.random()*1536,s:.4+Math.random(),p:Math.random()*7}));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
-function viewW(){return W<H?840:1240} // RPG camera: hero, doors and several buildings readable at once
+function viewW(){return W<H?1080:1600} // RPG camera: hero, doors and several buildings readable at once
 function scale(){return W/viewW()}
 function blocked(nx,ny){
  if(scene==='city'){
@@ -323,7 +323,7 @@ function sprite(img,e,name){
  if(rb>.35&&mb>.5&&detail>.55){x.strokeStyle='rgba(255,233,168,'+(.22*rb)+')';x.lineWidth=2.4;x.lineCap='round';
   for(let i=0;i<2;i++){const ly=e.y-8-i*15-Math.sin(ph*2+i)*2;
    x.beginPath();x.moveTo(e.x-e.face*(22+i*8),ly);x.lineTo(e.x-e.face*(42+i*13),ly);x.stroke()}} // run speed lines
- {const amp=1+mb*(10+12*rb);
+ {const amp=mb*(7+9*rb);
   x.save();x.translate(e.x,e.y-bob);x.scale(e.face||e.dir,1);x.lineCap='round';x.lineJoin='round';
   x.strokeStyle='rgba(123,30,58,.85)';x.lineWidth=6;x.beginPath(); // trailing scarf behind body
   x.moveTo(-5,-e.h*.76);
@@ -333,14 +333,14 @@ function sprite(img,e,name){
    const sw=Math.sin(cyc)*amp,lift=mb*Math.pow(Math.max(0,Math.cos(cyc)),1.35)*(5+9*rb);
    const hipX=side*6,hipY=-e.h*.38,kneeX=side*7+sw*.45+lift*.35,kneeY=-e.h*.19-lift*.55;
    const footX=side*8+sw,footY=-lift;
-   x.strokeStyle=side<0?'#241a30':'#322344';x.lineWidth=4.6; // slim attached legs
+   x.strokeStyle=side<0?'#241a30':'#322344';x.lineWidth=3.2; // slim attached legs
    x.beginPath();x.moveTo(hipX,hipY);x.lineTo(kneeX,kneeY);x.lineTo(footX,footY);x.stroke();
    x.save();x.translate(footX+4,footY-1.5);x.rotate(-Math.cos(cyc)*.35*mb);
    x.fillStyle=side<0?'#4a3018':'#65401f';x.beginPath();x.ellipse(0,0,6.8,3,0,0,7);x.fill();x.restore();
    const acyc=ph+(side>0?0:Math.PI),asw=Math.sin(acyc)*amp*.72;
    const shX=side*e.h*.17,shY=-e.h*.72,elX=side*e.h*.25+asw*.42,elY=-e.h*.55;
    const haX=side*e.h*.21+asw,haY=-e.h*(.41+.05*rb)+mb*Math.cos(acyc)*3;
-   x.strokeStyle=side<0?'#3a274e':'#49315f';x.lineWidth=4.2; // arms tucked to torso
+   x.strokeStyle=side<0?'#3a274e':'#49315f';x.lineWidth=3; // arms tucked to torso
    x.beginPath();x.moveTo(shX,shY);x.lineTo(elX,elY);x.lineTo(haX,haY);x.stroke();
    x.fillStyle='#d9a86a';x.beginPath();x.arc(haX,haY,3.4,0,7);x.fill()}
   x.restore()}
@@ -350,19 +350,19 @@ function sprite(img,e,name){
   x.scale((e.face||e.dir)*(1+mb*Math.sin(ph*2)*.012),1+mb*Math.cos(ph*2)*(.016+.014*rb));
   x.drawImage(img,-w/2,-h,w,h);x.restore();
  }
- if(name){x.font='800 19px Tahoma';x.textAlign='center';const nw=x.measureText(name).width+20;
+ if(name){x.font='800 15px Tahoma';x.textAlign='center';const nw=x.measureText(name).width+20;
   x.fillStyle='rgba(23,13,43,.68)';x.strokeStyle='rgba(255,215,106,.55)';x.lineWidth=1.2;
   x.beginPath();x.roundRect(e.x-nw/2,e.y+6,nw,26,12);x.fill();x.stroke();
   x.fillStyle='#ffe9a8';x.fillText(name,e.x,e.y+24)}
  if(e.say&&e.talk!==undefined&&detail>.45){const cyc=(tNow+e.talk)%16; // speech bubble fades, never pops
   if(cyc<3.2){const a=Math.min(1,cyc/.4,(3.2-cyc)/.5);
-  x.save();x.globalAlpha=Math.max(0,a);x.font='700 18px Tahoma';const w=x.measureText(e.say).width+22;
+  x.save();x.globalAlpha=Math.max(0,a);x.font='700 14px Tahoma';const w=x.measureText(e.say).width+22;
   const by=e.y-e.h-48-Math.sin(tNow*2.4+e.phase)*2;
   x.fillStyle='rgba(255,251,235,.92)';x.beginPath();x.roundRect(e.x-w/2,by,w,32,12);x.fill();
   x.beginPath();x.moveTo(e.x-7,by+32);x.lineTo(e.x+7,by+32);x.lineTo(e.x,by+42);x.fill();
   x.fillStyle='#3a2400';x.textAlign='center';x.fillText(e.say,e.x,by+22);x.restore()}}
 }
-function sign(t,cx,cy,alpha){x.save();x.globalAlpha=alpha;x.font='800 22px Tahoma';
+function sign(t,cx,cy,alpha){x.save();x.globalAlpha=alpha;x.font='800 16px Tahoma';
  const w=x.measureText(t).width+26;x.fillStyle='rgba(73,44,24,.92)';x.strokeStyle='#c9a227';x.lineWidth=3;
  x.beginPath();x.roundRect(cx-w/2,cy-19,w,37,11);x.fill();x.stroke();
  x.fillStyle='#ffe9a8';x.textAlign='center';x.fillText(t,cx,cy+8);x.restore()}
@@ -659,6 +659,10 @@ function drawBuilding(d){
  for(let i=1;i<5;i++){x.beginPath();x.moveTo(fx,fy+Ht*i/5);x.lineTo(fx+Wd,fy+Ht*i/5);x.stroke()}
  for(let i=1;i<6;i++){x.beginPath();x.moveTo(fx+Wd*i/6,fy);x.lineTo(fx+Wd*i/6,base);x.stroke()}
  x.strokeStyle=st[2];x.lineWidth=2.4;x.strokeRect(fx,fy,Wd,Ht);
+ // pixel-art masonry: stepped bricks with light/shadow faces, like the reference video
+ for(let ry=0;ry<8;ry++)for(let rx=0;rx<7;rx++){const bx=fx+8+rx*30+(ry%2)*14,by=fy+10+ry*18;
+  x.fillStyle=(rx+ry)%3?'rgba(255,235,200,.10)':'rgba(0,0,0,.16)';x.fillRect(bx,by,22,7);
+  x.fillStyle='rgba(255,255,255,.08)';x.fillRect(bx,by,22,2)}
  // Roof seated on both walls: front and side planes share ridge and eave
  // endpoints, so no plane can float or drift. It fades when hero is behind it.
  const behind=hero.y<base&&hero.y>fy-30&&Math.abs(hero.x-cx)<Wd/2+dep;
@@ -671,6 +675,10 @@ function drawBuilding(d){
  x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1.8;
  for(let i=1;i<4;i++){const yy=fy+10-(roofH+10)*i/4,half=(Wd/2+12)*(1-i/4);
   x.beginPath();x.moveTo(cx-half,yy);x.lineTo(cx+half,yy);x.stroke()}
+ // pixel roof shingles: stepped rows following the slope
+ for(let r2=0;r2<5;r2++){const yy=fy+6-r2*12,half=(Wd/2+8)*(1-r2/6);
+  for(let sx=-half;sx<half;sx+=18){x.fillStyle=(Math.round(sx/18)+r2)%2?'rgba(255,220,170,.14)':'rgba(0,0,0,.18)';
+   x.fillRect(cx+sx,yy,15,6)}}
  // chimney embedded in the roof slope, never a floating rectangle
  const chX=cx+Wd*.22,chRoofY=ridgeY+(chX-cx)/(Wd/2+12)*(roofH+10);
  x.fillStyle='#3d2c57';x.fillRect(chX-11,chRoofY-27,22,36);

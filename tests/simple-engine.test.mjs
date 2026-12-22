@@ -159,15 +159,15 @@ assert.match(html,/if\(inView\(d,frameBounds\)\)ents\.push/,'buildings culled to
 assert.match(html,/scatter\('city','pebble',180,2048,1536,0,0,\.3,\.5\)/,'pebbles at real small scale');
 assert.match(html,/front and side planes share ridge and eave/,'roof planes share ridge endpoints, never displaced');
 assert.match(html,/if\(dist<330\)sign\(d\.n/,'building labels only when near, no overlap clutter');
-assert.match(html,/x\.lineWidth=4\.6/,'hero legs slim, attached and natural');
+assert.match(html,/x\.lineWidth=3\.2/,'hero legs slim, attached and natural');
 console.log('simple-engine fps-scale-fix ok');
 
 // live-check repair: wider RPG camera, unified scale, roof fade, detail budget
-assert.match(html,/W<H\?840:1240/,'camera pulled back: hero, doors and buildings readable together');
+assert.match(html,/W<H\?1080:1600/,'camera pulled back: hero, doors and buildings readable together');
 assert.match(html,/hero 78, door 54x88, wall 214x158, roof 58/,'one scale system for hero door building roof');
 assert.match(html,/if\(behind\)x\.globalAlpha=\.48/,'roof fades when hero walks behind the building');
 assert.match(html,/chimney embedded in the roof slope/,'chimney seated in roof, never floating');
 assert.match(html,/detail budget sheds ground dressing first/,'ground detail shed before frame rate');
-assert.match(html,/x\.font='800 22px Tahoma'/,'readable near-only building/fountain labels');
-assert.match(html,/x\.font='800 19px Tahoma'/,'readable NPC name labels at wider camera');
+assert.match(html,/x\.font='800 16px Tahoma'/,'readable near-only building/fountain labels');
+assert.match(html,/x\.font='800 15px Tahoma'/,'readable NPC name labels at wider camera');
 console.log('simple-engine live-check-repair ok');
