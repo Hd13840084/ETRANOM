@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 580000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 595000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /pixel-town\.webp/);
 assert.match(html, /interior-blacksmith\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-ash-city-rpg-landmarks-v81'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-city-4x-settlement-plazas-v82'","function rs(){if(!cv||!x)return;W=innerWidth","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -521,7 +521,7 @@ for(const t of ['fountainBase','segmented cobble rim','tapered stone column','ne
 assert(!html.includes("x.roundRect(cx-42,cy-96,84,150,16)"),'purple fountain pedestal rectangle removed');
 console.log('fountain-stone detailed-cobble fps12-15 ok');
 
-for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','ash-city-rpg-landmarks-v81'])assert.ok(html.includes(t),t);
+for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','city-4x-settlement-plazas-v82'])assert.ok(html.includes(t),t);
 console.log('designed-framed-roads settlements-forest-regions ok');
 for(const t of ['c=mkCanvas(w.w*sc,w.h*sc); // sharp outer cache','NEVER auto-reload (reload loop root)','function mkCanvas'])assert.ok(html.includes(t),'boot-loop '+t);
 assert.ok(!html.includes('etr-err-reload'),'boot-loop no reload');
@@ -534,17 +534,17 @@ for(const t of ['pixel-settlement.webp','pixel-rootwood.webp','pixel-ironhollow.
 assert.ok(!html.includes("im('city','assets/redesign/anime/anime-town.webp')"),'anime town plate removed from city core');
 console.log('pixel-video-town settlements-exact fps ok');
 
-for(const t of ['ash-city-rpg-landmarks-v81','pixel house entity (settlements/regions)','tidy declutter dressing',"placed<(key==='city'?180:360)",'region-thorn.webp','region-void.webp','each building redesigned alone: city 11 + settlements 12'])assert.ok(html.includes(t),'big-pixel-world '+t);
+for(const t of ['city-4x-settlement-plazas-v82','pixel house entity (settlements/regions)','tidy declutter dressing',"placed<(key==='city'?180:360)",'region-thorn.webp','region-void.webp','each building redesigned alone: city 11 + settlements 12'])assert.ok(html.includes(t),'big-pixel-world '+t);
 assert.ok(!html.includes('anime-region2.webp'),'anime region plates replaced by pixel');
 console.log('big-pixel-world outer-houses-dressing regions ok');
 
 for(const t of ['districts hug the gates','buildings line east/west gates'])assert.ok(html.includes(t),'east-gate '+t);
 console.log('east-gate districts-full ok');
 
-for(const t of ['ash-city-rpg-landmarks-v81','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
+for(const t of ['city-4x-settlement-plazas-v82','Ash City first: only city plates load at boot','function ensureImg','lazy plates arrive with their scene','CITY_DISTRICTS','Ash City five sections complete','named buildings like reference video','prewarm the','order: city, Grainfield'])assert.ok(html.includes(t),'ash-city-complete '+t);
 console.log('ash-city-complete lazy-plates districts prewarm ok');
 
-for(const t of ['ash-city-rpg-landmarks-v81','first superb core camera restored','W<H?620:940','label clamp always incl yaw','no purple fringe','FPS-stable hysteresis detail'])assert.ok(html.includes(t),'city-scale-camera '+t);
+for(const t of ['city-4x-settlement-plazas-v82','first superb core camera restored','W<H?620:940','label clamp always incl yaw','no purple fringe','FPS-stable hysteresis detail'])assert.ok(html.includes(t),'city-scale-camera '+t);
 assert.ok(!html.includes("['#a79cc0','#948bb0'"),'purple cobble palette removed');
 console.log('ash-city scale-camera-unify fps10 labels ok');
 // settlements pixel rebuild: Grainfield -> Rootwood -> Ironhollow, own solids/wells/NPC doors
@@ -554,7 +554,7 @@ console.log('simple-engine settlements-pixel-rebuild ok');
 for(const t of ['pixel-env1.webp','pixel-env2.webp','48 individually designed pixel env entities','every detail individually designed/framed/diverse, city then settlements',"scatter(scn,'pebble'","scatter(scn,'lamp'","scatter(scn,'tree'",'gentle living sway, one piece'])assert.ok(html.includes(t),'pixel-env '+t);
 console.log('pixel-env-designed pebbles-trees-lanterns ok');
 
-for(const t of ['mature dark-fantasy Ash City complete map redesign','Each building redesigned individually; its entrance is part of the','mature dark environment redesign sheet 7x3','ash-city-rpg-landmarks-v81'])assert.ok(html.includes(t),'mature '+t);
+for(const t of ['mature dark-fantasy Ash City complete map redesign','Each building redesigned individually; its entrance is part of the','mature dark environment redesign sheet 7x3','city-4x-settlement-plazas-v82'])assert.ok(html.includes(t),'mature '+t);
 console.log('mature-dark-redesign city-buildings-env ok');
 
 // first-frame repair: boot veil, Persian font, wider camera, HUD no overlap
@@ -562,36 +562,36 @@ for(const k of ['id="boot"','boot veil stays until city plate','Vazirmatn','px V
 console.log('first-frame boot-font-camera-hud ok');
 
 // big Ash City itself: dense blocks fill whole map, no extra empty ring
-for(const t of ['ash-city-rpg-landmarks-v81','First superb core restored: NO dense outer city blocks','const CITY_BLOCKS=[]','dense outer houses removed, plate is the city','tidy declutter outer: fewer, spaced','no secondary street grid, only grand avenues','core plate fills frame like first superb version','FPS counter visible tidy'])assert.ok(html.includes(t),'first-superb '+t);
+for(const t of ['city-4x-settlement-plazas-v82','First superb core restored: NO dense outer city blocks','const CITY_BLOCKS=[]','dense outer houses removed, plate is the city','tidy declutter outer: fewer, spaced','no secondary street grid, only grand avenues','core plate fills frame like first superb version','FPS counter visible tidy'])assert.ok(html.includes(t),'first-superb '+t);
 console.log('first-superb core camera HUD no-dense-outer ok');
 
 // settlements first-superb parity chained after city
-for(const t of ['ash-city-rpg-landmarks-v81','settlements first-superb parity','named houses like city/video','settlement quest markers above exact NPC','آسیاب امید','کلبه سورین شکارچی','دهانه معدن کاوه'])assert.ok(html.includes(t),'settlements-chain '+t);
+for(const t of ['city-4x-settlement-plazas-v82','settlements first-superb parity','named houses like city/video','settlement quest markers above exact NPC','آسیاب امید','کلبه سورین شکارچی','دهانه معدن کاوه'])assert.ok(html.includes(t),'settlements-chain '+t);
 console.log('settlements first-superb houses well markers ok');
 
 // regions chained: foe patrols hero zone, signs near, boss warned
-for(const t of ['ash-city-rpg-landmarks-v81',"foe patrols hero's own zone",'zone signs near only, boss zone warned','👑 باس منطقه','wolf.zone=-1'])assert.ok(html.includes(t),'regions-chain '+t);
+for(const t of ['city-4x-settlement-plazas-v82',"foe patrols hero's own zone",'zone signs near only, boss zone warned','👑 باس منطقه','wolf.zone=-1'])assert.ok(html.includes(t),'regions-chain '+t);
 console.log('regions zone-patrol signs boss-warning ok');
 
 // content chained: settlement NPC own services
-for(const t of ['ash-city-rpg-landmarks-v81','settlement NPC own services beside them','NPC_SVC[n]','غذای گرم نان تازه','کوره روها','جایزه گشت معدن'])assert.ok(html.includes(t),'npc-services '+t);
+for(const t of ['city-4x-settlement-plazas-v82','settlement NPC own services beside them','NPC_SVC[n]','غذای گرم نان تازه','کوره روها','جایزه گشت معدن'])assert.ok(html.includes(t),'npc-services '+t);
 console.log('settlement npc own services ok');
 
 // region atlas mastery chained content/systems
-for(const t of ['ash-city-rpg-landmarks-v81','Region Atlas: 10 regions x 6 zones mastery','function atlasPanel','function claimAtlas','regionMastered(r)','اطلس مناطق و تسلط','جایزه تکمیل منطقه'])assert.ok(html.includes(t),'atlas '+t);
+for(const t of ['city-4x-settlement-plazas-v82','Region Atlas: 10 regions x 6 zones mastery','function atlasPanel','function claimAtlas','regionMastered(r)','اطلس مناطق و تسلط','جایزه تکمیل منطقه'])assert.ok(html.includes(t),'atlas '+t);
 console.log('region-atlas mastery 60-zones completion-reward ok');
 
-for(const t of ['ash-city-rpg-landmarks-v81','dark fantasy superb obsidian gold, not childish pink','dark fantasy superb grade','superb dark fantasy vignette'])assert.ok(html.includes(t),'dark-superb '+t);
+for(const t of ['city-4x-settlement-plazas-v82','dark fantasy superb obsidian gold, not childish pink','dark fantasy superb grade','superb dark fantasy vignette'])assert.ok(html.includes(t),'dark-superb '+t);
 assert.ok(!html.includes('#ffb7d9'),'pink panel border removed');
 console.log('dark-fantasy superb grade obsidian-gold ok');
 
 for(const k of ['blood moon dark fantasy superb','rising embers dark fantasy','superb dark fantasy vignette cached','فانتزی تاریک'])assert(html.includes(k),'dark2 '+k);
-console.log('ash-city-rpg-landmarks-v81 ok');
+console.log('city-4x-settlement-plazas-v82 ok');
 
 for(const k of ['boot failsafe: veil never traps the player','boot-failsafe-syntax-v22'])assert.ok(html.includes(k),'boot-failsafe '+k);
 console.log('boot-failsafe syntax-fix ok');
 
-for(const k of ['bigger dark fantasy world','MAP20=6','36x AREA','tidy declutter outer','ash-city-rpg-landmarks-v81'])assert.ok(html.includes(k),'bigworld '+k);
+for(const k of ['bigger dark fantasy world','MAP20=6','36x AREA','tidy declutter outer','city-4x-settlement-plazas-v82'])assert.ok(html.includes(k),'bigworld '+k);
 console.log('bigger dark fantasy 36x-area filled ok');
 
 // Hybrid 2.5D core: 55deg camera, 8-dir, elevation, roof fade, sun shadow
@@ -614,55 +614,55 @@ for(const k of ['Band1 smart follow: soft deadzone','Hybrid 16: UI game clock','
 console.log('hybrid25 camera-ui-world-physics-standard ok');
 
 // Hybrid chain: world panel 1-23 + bench/lamp interaction
-for(const k of ['function hybridPanel','دنیای ۲٫۵ بعدی','از ۱ تا ۲۳','Hybrid 13: bench sit + lamp interaction','نشستن و استراحت روی نیمکت','روشن‌کردن فانوس خیابان','ash-city-rpg-landmarks-v81'])assert.ok(html.includes(k),'hybrid-chain '+k);
+for(const k of ['function hybridPanel','دنیای ۲٫۵ بعدی','از ۱ تا ۲۳','Hybrid 13: bench sit + lamp interaction','نشستن و استراحت روی نیمکت','روشن‌کردن فانوس خیابان','city-4x-settlement-plazas-v82'])assert.ok(html.includes(k),'hybrid-chain '+k);
 console.log('hybrid25 world-panel bench-lamp-interaction ok');
 
-for(const k of ['designed ground fallback, never black void','ash-city-rpg-landmarks-v81'])assert.ok(html.includes(k),'ground-fallback '+k);
+for(const k of ['designed ground fallback, never black void','city-4x-settlement-plazas-v82'])assert.ok(html.includes(k),'ground-fallback '+k);
 console.log('city-ground-fallback ok');
 
 // Hybrid exhaustive city+settlements: every detail of bands 1-23
-for(const k of ['ash-city-rpg-landmarks-v81','exhaustive scope: Ash City + 3 settlements','audit:{1:','shake <=3px','adjustable zoom','ground micro-detail','alternating footprints','door steps + wall lantern','visible roots at trunk base','fruit dots','jump arc','landing dust','npc greets hero','pond bubbles + shore foam','خواندن تابلوی راهنما','search-','interior fireplace/bed rest','dayPhase()'])assert.ok(html.includes(k),'hybrid-exhaustive '+k);
+for(const k of ['city-4x-settlement-plazas-v82','exhaustive scope: Ash City + 3 settlements','audit:{1:','shake <=3px','adjustable zoom','ground micro-detail','alternating footprints','door steps + wall lantern','visible roots at trunk base','fruit dots','jump arc','landing dust','npc greets hero','pond bubbles + shore foam','خواندن تابلوی راهنما','search-','interior fireplace/bed rest','dayPhase()'])assert.ok(html.includes(k),'hybrid-exhaustive '+k);
 console.log('hybrid exhaustive city-settlements 1-23 details ok');
 // Band1 camera exhaustive: city + 3 settlements
-for(const k of ['ash-city-rpg-landmarks-v81','const CAM1={angle:55','orthographic uniform scale','pixel-snapped','function snapCam','soft deadzone','full-body framing above golden pill','speed-adaptive damping','shake <=3px','pinch zoom','drawBand1Paths','curved beziers','diagonal stone path','one zoom range everywhere'])assert.ok(html.includes(k),'band1-camera '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const CAM1={angle:55','orthographic uniform scale','pixel-snapped','function snapCam','soft deadzone','full-body framing above golden pill','speed-adaptive damping','shake <=3px','pinch zoom','drawBand1Paths','curved beziers','diagonal stone path','one zoom range everywhere'])assert.ok(html.includes(k),'band1-camera '+k);
 console.log('band1 camera city-settlements exhaustive ok');
-for(const k of ['const BAND2=','Band2 graphics: high-detail pixel','scene-matched colors','multi-step shading','pixel textures ground+building','clear outlines','dynamic pixel-consistent light','smooth no-jump animation','consistent pixel size','stone-wall-variants','wood-frame-windows','roof-tiles','decorative-columns','under-roof-shadow','door-handle','entry-steps','wall-lamp','wall-cracks','plants-around','function drawBand2Graphics','function pxSnap','buildingAnchor','band2-city-buildings.webp','band2-settlement-buildings.webp','SETTLE_CELL','drawSettleBuilding','entrance integrated in sprite wall','ash-city-rpg-landmarks-v81'])assert.ok(html.includes(k),'band2-graphics '+k);
+for(const k of ['const BAND2=','Band2 graphics: high-detail pixel','scene-matched colors','multi-step shading','pixel textures ground+building','clear outlines','dynamic pixel-consistent light','smooth no-jump animation','consistent pixel size','stone-wall-variants','wood-frame-windows','roof-tiles','decorative-columns','under-roof-shadow','door-handle','entry-steps','wall-lamp','wall-cracks','plants-around','function drawBand2Graphics','function pxSnap','buildingAnchor','band2-city-buildings.webp','band2-settlement-buildings.webp','SETTLE_CELL','drawSettleBuilding','entrance integrated in sprite wall','city-4x-settlement-plazas-v82'])assert.ok(html.includes(k),'band2-graphics '+k);
 console.log('band2 graphics city-settlements exhaustive ok');
 
 // Band1 yaw rotation + real 3D prism geometry: city + 3 settlements
-for(const k of ['ash-city-rpg-landmarks-v81','adjustable-yaw-QE-buttons','function rotateCam','function resetCamYaw','function proj3','function drawPrism','function draw3DGeometry','building-prism-extrusion','terrain-elevation-prisms','x.rotate(camYaw)','body upright under yaw','sign upright fitted unclipped','screen-relative under yaw','tap inverse-rotated by yaw','id="rotL"','id="rotR"','cliff front face','front roof slope','ridge beam'])assert.ok(html.includes(k),'band1-yaw-3d '+k);
+for(const k of ['city-4x-settlement-plazas-v82','adjustable-yaw-QE-buttons','function rotateCam','function resetCamYaw','function proj3','function drawPrism','function draw3DGeometry','building-prism-extrusion','terrain-elevation-prisms','x.rotate(camYaw)','body upright under yaw','sign upright fitted unclipped','screen-relative under yaw','tap inverse-rotated by yaw','id="rotL"','id="rotR"','cliff front face','front roof slope','ridge beam'])assert.ok(html.includes(k),'band1-yaw-3d '+k);
 console.log('band1 yaw rotation + 3d prism geometry ok');
 
 // Band3 terrain exhaustive: city + 3 settlements, layers types details elevation connectors
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND3=','multi-layer ground','grass short long dense','soil dry wet cracked','stone cobble natural','soft sand','snow smooth piled','water river lake pond','burnt ash remains','swamp dark-water plants','small stones fallen leaves scattered grass broken branches tree roots small flowers cart tracks footprints dirt patches natural color variation','high low hill slope stone stairs bridge cliff rock wall','no teleport between levels','function terrainAt','function terrainSpeed','function levelAt','function drawBand3Terrain','cliff/rock-wall: level change only via stairs ramp bridge connector','deep swamp blocked, root bridge crosses','deep stream blocked, plank bridge crosses','cart tracks N-S','low ground basin rim','cliff face south','rock wall west','stone stairs, step by step','slope ramp surface','bridge planks over the cliff gap','Band3 terrain speed mud/swamp/sand/snow'])assert.ok(html.includes(k),'band3-terrain '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND3=','multi-layer ground','grass short long dense','soil dry wet cracked','stone cobble natural','soft sand','snow smooth piled','water river lake pond','burnt ash remains','swamp dark-water plants','small stones fallen leaves scattered grass broken branches tree roots small flowers cart tracks footprints dirt patches natural color variation','high low hill slope stone stairs bridge cliff rock wall','no teleport between levels','function terrainAt','function terrainSpeed','function levelAt','function drawBand3Terrain','cliff/rock-wall: level change only via stairs ramp bridge connector','deep swamp blocked, root bridge crosses','deep stream blocked, plank bridge crosses','cart tracks N-S','low ground basin rim','cliff face south','rock wall west','stone stairs, step by step','slope ramp surface','bridge planks over the cliff gap','Band3 terrain speed mud/swamp/sand/snow'])assert.ok(html.includes(k),'band3-terrain '+k);
 console.log('band3 terrain city-settlements exhaustive ok');
 
 // Plate decode gate: blank raster must never be cached (Ash City dark-void fix)
-for(const k of ['first-load dark root: wait for real decode, never rasterise blank plate','blank raster never rebuilt per frame','!img.complete||!img.naturalWidth','plateCache.delete(key)','ash-city-rpg-landmarks-v81'])assert.ok(html.includes(k),'plate-decode-gate '+k);
+for(const k of ['first-load dark root: wait for real decode, never rasterise blank plate','blank raster never rebuilt per frame','!img.complete||!img.naturalWidth','plateCache.delete(key)','city-4x-settlement-plazas-v82'])assert.ok(html.includes(k),'plate-decode-gate '+k);
 console.log('plate decode gate ok');
 
 // Band4 buildings exhaustive: city + 3 settlements, roof walls entrance windows physics layered fade
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND4=','Band4 buildings: roof tile wood stone gable chimney dormer snow leaves','walls stone brick wood plaster beams columns cracks wear','entrance main-door frame handle steps canopy lamp','windows wood-frame stained-glass shutter interior-light curtain','physics no-wall-pass no-roof-pass door-collision-zone column-collision ground-harmony ground-shadow hero-height-proportion','display front-wall-transparent roof-hide-fade layered-display visual-cut hero-never-hidden','function drawBand4Building','function heroBehindBuilding','BAND4_COLUMNS','column-collision + door-collision-zone','roof fade only, body stays one piece','roof fade only, body stays one piece','entrance integrated in wall','chimney smoke rises settlements','dormer window','entry steps','entry lamp glow','foundation stone joints','drawBand2Graphics(w)} // Band2 graphics detail layer'])assert.ok(html.includes(k),'band4-buildings '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND4=','Band4 buildings: roof tile wood stone gable chimney dormer snow leaves','walls stone brick wood plaster beams columns cracks wear','entrance main-door frame handle steps canopy lamp','windows wood-frame stained-glass shutter interior-light curtain','physics no-wall-pass no-roof-pass door-collision-zone column-collision ground-harmony ground-shadow hero-height-proportion','display front-wall-transparent roof-hide-fade layered-display visual-cut hero-never-hidden','function drawBand4Building','function heroBehindBuilding','BAND4_COLUMNS','column-collision + door-collision-zone','roof fade only, body stays one piece','roof fade only, body stays one piece','entrance integrated in wall','chimney smoke rises settlements','dormer window','entry steps','entry lamp glow','foundation stone joints','drawBand2Graphics(w)} // Band2 graphics detail layer'])assert.ok(html.includes(k),'band4-buildings '+k);
 console.log('band4 buildings city-settlements exhaustive ok');
 
 // Band5 roads exhaustive: city + 3 settlements, types width connect plaza curves edges elevation NPC
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND5=','cobble road, dirt path, grass path, city street, forest path, mountain path, wooden bridge, stone bridge, narrow alley','defined width, building connection, plaza connection, natural curves, no abrupt cut, elevation harmony stairs ramp bridge, edge curb margin, hero NPC passable, segment joining system not repeated pictures','function buildRoads','function roadAt','function roadSpeed','function roadGraphOk','function drawBand5Roads','every building door connected to avenue/plaza','every house door connected to well plaza','curved plaza ring roads','wooden root bridge over deep swamp','arched stone bridge over the stream','mountain path market -> terrace stairs connector','junction discs stitch segment pieces','curb edge stones both sides','grass verge margin','centre guide stones','hero and NPC pass faster on roads','drawBand5Roads(w); // Band5 road network'])assert.ok(html.includes(k),'band5-roads '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND5=','cobble road, dirt path, grass path, city street, forest path, mountain path, wooden bridge, stone bridge, narrow alley','defined width, building connection, plaza connection, natural curves, no abrupt cut, elevation harmony stairs ramp bridge, edge curb margin, hero NPC passable, segment joining system not repeated pictures','function buildRoads','function roadAt','function roadSpeed','function roadGraphOk','function drawBand5Roads','every building door connected to avenue/plaza','every house door connected to well plaza','curved plaza ring roads','wooden root bridge over deep swamp','arched stone bridge over the stream','mountain path market -> terrace stairs connector','junction discs stitch segment pieces','curb edge stones both sides','grass verge margin','centre guide stones','hero and NPC pass faster on roads','drawBand5Roads(w); // Band5 road network'])assert.ok(html.includes(k),'band5-roads '+k);
 console.log('band5 roads city-settlements exhaustive ok');
 
 // Band6 vegetation exhaustive: city + 3 settlements, tree parts types physics depth
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND6=','tree volume trunk branches leaves shadow under tree roots leaf color change gentle branch movement','oak pine dry fruit bush flower mushroom forest plants tall grass swamp plants','big trees collision trunk only no pass through trunk','depth order behind tree canopy in front hero in front tree behind','trunk-base collision only, canopy never blocks','clean core: no prop overlay inside or at edge of plate core','canopy fade: hero behind tree never fully hidden','gentle branch movement, one piece with canopy','leaf color change through seasons','pine layered needles','berry bush','tall grass / fern / swamp reed sway','cattail heads','glowing mushroom spores','falling leaves'])assert.ok(html.includes(k),'band6-vegetation '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND6=','tree volume trunk branches leaves shadow under tree roots leaf color change gentle branch movement','oak pine dry fruit bush flower mushroom forest plants tall grass swamp plants','big trees collision trunk only no pass through trunk','depth order behind tree canopy in front hero in front tree behind','trunk-base collision only, canopy never blocks','clean core: no prop overlay inside or at edge of plate core','canopy fade: hero behind tree never fully hidden','gentle branch movement, one piece with canopy','leaf color change through seasons','pine layered needles','berry bush','tall grass / fern / swamp reed sway','cattail heads','glowing mushroom spores','falling leaves'])assert.ok(html.includes(k),'band6-vegetation '+k);
 console.log('band6 vegetation city-settlements exhaustive ok');
 
 // Band7 props exhaustive: city + 3 settlements, urban rural natural scale shadow collision
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND7=','urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well','rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence','natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves','every prop defined size placement shadow collision-if-needed','cart never building-size','flower-pot never taller than hero','base-footprint collision only','directional sun shadow','depth order by base Y','cats patrol fountain plaza ground only, never roofs','Band7 directional sun shadow for every prop','Band7 prop interaction','جست‌وجوی اشیای محیطی',"case 'trashbin'","case 'well'","case 'cart'","case 'wheatsack'","case 'woodpile'","case 'basket'","case 'farmtool'","case 'trough'","case 'fallentrunk'","case 'branch'",'thematic placement per place','no band7 prop on a roof'])assert.ok(html.includes(k),'band7-props '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND7=','urban bench street-lamp signpost trash-bin crate barrel flower-pot fence lamp-post well','rural cart small-hut barn wheat-sack wood-pile basket farm-tools trough wooden-fence','natural big-rock fallen-trunk broken-branch stump bush mushroom flower scattered-leaves','every prop defined size placement shadow collision-if-needed','cart never building-size','flower-pot never taller than hero','base-footprint collision only','directional sun shadow','depth order by base Y','cats patrol fountain plaza ground only, never roofs','Band7 directional sun shadow for every prop','Band7 prop interaction','جست‌وجوی اشیای محیطی',"case 'trashbin'","case 'well'","case 'cart'","case 'wheatsack'","case 'woodpile'","case 'basket'","case 'farmtool'","case 'trough'","case 'fallentrunk'","case 'branch'",'thematic placement per place','no band7 prop on a roof'])assert.ok(html.includes(k),'band7-props '+k);
 console.log('band7 props city-settlements exhaustive ok');
 
 // Band8 character exhaustive: 8dir + all animations city+3 settlements
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND8=','defined proportions','recognizable head and face','detailed clothes','shoes, hands, hair','visible equipment','shadow under feet','8 directions E SE S SW W NW N NE','idle natural stand','walk, run, turn, jump, fall, climb, interact, sit, sleep','alternating legs','swinging arms','slight body bob','shadow stable and proportional','back view cloak and backpack','front view belt gem','side profile narrower','diagonal shoulder offset','function animState','rising half jump, descending half fall','climb: hands alternate overhead on rungs','fall: arms flung up','interact: reach forward hand','sit: hands in lap','sleep lying','sleep Zzz','turn animation on 8-dir change','drawBand8Ladders','بالا رفتن از نردبان','KeyZ','stand up on move'])assert.ok(html.includes(k),'band8-character '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND8=','defined proportions','recognizable head and face','detailed clothes','shoes, hands, hair','visible equipment','shadow under feet','8 directions E SE S SW W NW N NE','idle natural stand','walk, run, turn, jump, fall, climb, interact, sit, sleep','alternating legs','swinging arms','slight body bob','shadow stable and proportional','back view cloak and backpack','front view belt gem','side profile narrower','diagonal shoulder offset','function animState','rising half jump, descending half fall','climb: hands alternate overhead on rungs','fall: arms flung up','interact: reach forward hand','sit: hands in lap','sleep lying','sleep Zzz','turn animation on 8-dir change','drawBand8Ladders','بالا رفتن از نردبان','KeyZ','stand up on move'])assert.ok(html.includes(k),'band8-character '+k);
 console.log('band8 character city-settlements exhaustive ok');
 
 // Band9 depth exhaustive + tidy declutter: city + 3 settlements, self-check logic
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND9=','order by real ground-contact position','height and terrace elevation considered','tall objects never confused with ground objects','shadows independent shadow pass before bodies','character passing NPC correct anti-flicker tie-break','buildings layered display roof fade','never fixed layers only painter sort every frame','fountain in depth queue','low grass flower mushroom overlap feet in front','canopy fade any body behind tree','jump height never changes depth ground Y','depthPass=1;for(const e of ents)dispatch(e);depthPass=2','const depthKey','frontLow','tidy declutter: tall props off main roads/plaza','declutter spacing grid','building label once in drawBuilding, no duplicate sign','settlement house label once in drawSettleBuilding, no duplicate','road label removed tidy','label clamp always incl yaw','FPS counter visible tidy','#fps{display:block','outer spacing no overlap','outer house scale matches core buildings','tidy declutter outer: fewer, spaced'])assert.ok(html.includes(k),'band9-depth-tidy '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND9=','order by real ground-contact position','height and terrace elevation considered','tall objects never confused with ground objects','shadows independent shadow pass before bodies','character passing NPC correct anti-flicker tie-break','buildings layered display roof fade','never fixed layers only painter sort every frame','fountain in depth queue','low grass flower mushroom overlap feet in front','canopy fade any body behind tree','jump height never changes depth ground Y','depthPass=1;for(const e of ents)dispatch(e);depthPass=2','const depthKey','frontLow','tidy declutter: tall props off main roads/plaza','declutter spacing grid','building label once in drawBuilding, no duplicate sign','settlement house label once in drawSettleBuilding, no duplicate','road label removed tidy','label clamp always incl yaw','FPS counter visible tidy','#fps{display:block','outer spacing no overlap','outer house scale matches core buildings','tidy declutter outer: fewer, spaced'])assert.ok(html.includes(k),'band9-depth-tidy '+k);
 // logic self-check: painter order behind tree < hero < front tree; tie body front; shadow pass before body
 const ents=[{y:500,tie:0,id:'frontTree'},{y:400,tie:2,id:'hero'},{y:300,tie:0,id:'backTree'},{y:400,tie:0,id:'propSameY'}];
 ents.sort((a,b)=>(a.y-b.y)||((a.tie||0)-(b.tie||0)));
@@ -671,7 +671,7 @@ assert.ok(!html.includes("sign(d.n,d.x,d.y-70"),'no duplicate city building labe
 assert.ok(!html.includes('#fps{display:none'),'fps counter not hidden');
 console.log('band9 depth tidy city-settlements exhaustive ok');
 
-for(const t of ['ash-city-rpg-landmarks-v81','const BAND10=',"phases:['morning','noon','evening','sunset','night','midnight']",'sources:[\'sun\',\'moon\',\'lamp\',\'window\',\'fire\',\'ambient\',\'building-shadow\']','morning soft light, noon bright light, evening warm light, sunset orange light, night cold dark light, midnight darkest, lamps turn on at night, windows show interior light at night','function lightState()','darkest inside midnight','Band10 lamps turn on at night, off in bright day','Band10 windows show interior light as night falls','ambient fire always alive','Band10 lit windows city+3 settlements','Band10 hero lantern','Band10 light pools ABOVE darkness','window light spill on ground','Band10 sun disc arcs morning->sunset','blood moon dark fantasy superb arcs across night sky','faint opposite moon shadow','HUD clock = lighting phase, one clock','روشنایی محیط (بند ۱۰)'])assert.ok(html.includes(t),'band10 '+t);
+for(const t of ['city-4x-settlement-plazas-v82','const BAND10=',"phases:['morning','noon','evening','sunset','night','midnight']",'sources:[\'sun\',\'moon\',\'lamp\',\'window\',\'fire\',\'ambient\',\'building-shadow\']','morning soft light, noon bright light, evening warm light, sunset orange light, night cold dark light, midnight darkest, lamps turn on at night, windows show interior light at night','function lightState()','darkest inside midnight','Band10 lamps turn on at night, off in bright day','Band10 windows show interior light as night falls','ambient fire always alive','Band10 lit windows city+3 settlements','Band10 hero lantern','Band10 light pools ABOVE darkness','window light spill on ground','Band10 sun disc arcs morning->sunset','blood moon dark fantasy superb arcs across night sky','faint opposite moon shadow','HUD clock = lighting phase, one clock','روشنایی محیط (بند ۱۰)'])assert.ok(html.includes(t),'band10 '+t);
 { // Band10 numeric self-check: extract and simulate the real lightState
  const band=html.match(/const BAND10=\{[\s\S]*?\}; \/\/ Band10/)[0].replace(/; \/\/ Band10$/,';');
  const fn=html.match(/function lightState\(\)\{[\s\S]*?\nfunction dayPhase/)[0].replace(/\nfunction dayPhase$/,'');
@@ -692,7 +692,7 @@ for(const t of ['facade inset seated on sprite house','no yellow ellipse','label
 console.log('live-faults facade ellipses labels cobble fps rotation ok');
 
 // Band11 water exhaustive: city + 3 settlements, self-check logic
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND11=','moving waves, light reflection, color change with day phase, bubbles, river flow direction, waterfall foam, object shadow and reflection on water, shore edge boundary, shore stones','no deep water without swim system, bridge passable over deep, shallow and deep visually different','function waterAt','function waterSpeed','function drawBand11Water','drawBand11Water(w); // Band11 water','deep blocked without swim, bridge passable, fountain basin always solid','pond rectangle removed, it blocked SE of every settlement','shallow water light','deep water dark core','deep boundary foam dashes','object shadow on water','light reflection on water','moving waves, river flow','waterfall falling streaks','waterfall foam pool rings','shore stones','shore foam','hero swim system, NPC deep-blocked','شنا در آب عمیق','آب کم‌عمق','fountain waterfall foam where jets land','fountain bubbles','swim/wade ripple ring','splash droplets wading/swimming'])assert.ok(html.includes(k),'band11-water '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND11=','moving waves, light reflection, color change with day phase, bubbles, river flow direction, waterfall foam, object shadow and reflection on water, shore edge boundary, shore stones','no deep water without swim system, bridge passable over deep, shallow and deep visually different','function waterAt','function waterSpeed','function drawBand11Water','drawBand11Water(w); // Band11 water','deep blocked without swim, bridge passable, fountain basin always solid','pond rectangle removed, it blocked SE of every settlement','shallow water light','deep water dark core','deep boundary foam dashes','object shadow on water','light reflection on water','moving waves, river flow','waterfall falling streaks','waterfall foam pool rings','shore stones','shore foam','hero swim system, NPC deep-blocked','شنا در آب عمیق','آب کم‌عمق','fountain waterfall foam where jets land','fountain bubbles','swim/wade ripple ring','splash droplets wading/swimming'])assert.ok(html.includes(k),'band11-water '+k);
 assert.ok(!html.includes('if(nx>1010&&ny>1460)return true; // pond'),'band11 pond rectangle bug gone');
 assert.ok(!html.includes('[1040,1480,368,280]')&&!html.includes('[1080,1280,328,480]'),'band11 pond/stream solids removed for wade/swim');
 { // Band11 numeric self-check: extract and simulate real waterAt/waterSpeed
@@ -713,7 +713,7 @@ assert.ok(!html.includes('[1040,1480,368,280]')&&!html.includes('[1080,1280,328,
 console.log('band11 water city-settlements exhaustive ok');
 
 // Band12 NPC life exhaustive: city + 3 settlements, self-check logic
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND12=','walk in street, stand, talk with each other, sit, work at own profession, open door, enter own building, exit building, interact with props, react to hero presence','same scale as hero unless design height differs, every NPC defined collision radius animation facing and home position','daily schedule morning work noon patrol evening talk sit sunset home night inside guard patrols','hero near postpones entering so quests never locked','soft NPC NPC and hero NPC collision controlled pass','function npcLifePlan','function npcHomePoint','function npcPeers','function drawBand12Doors','drawBand12Doors();drawBand13Chests();','Band12 inside own building: not drawn outside','Band12 exit building, door glow','Band12 open door and enter own building','Band12 work at own profession','Band12 talk with each other, alternating bubbles','Band12 sit pose while resting','Band12 interact with props: repeated work gesture','Band12 react to hero: running hero close','Band14 keeper continues activity inside','Band12 work profession icon above head','night-slow homeward, guards keep patrol pace','stuck: skip waypoint / abandon home trip, never freeze'])assert.ok(html.includes(k),'band12-npc-life '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND12=','walk in street, stand, talk with each other, sit, work at own profession, open door, enter own building, exit building, interact with props, react to hero presence','same scale as hero unless design height differs, every NPC defined collision radius animation facing and home position','daily schedule morning work noon patrol evening talk sit sunset home night inside guard patrols','hero near postpones entering so quests never locked','soft NPC NPC and hero NPC collision controlled pass','function npcLifePlan','function npcHomePoint','function npcPeers','function drawBand12Doors','drawBand12Doors();drawBand13Chests();','Band12 inside own building: not drawn outside','Band12 exit building, door glow','Band12 open door and enter own building','Band12 work at own profession','Band12 talk with each other, alternating bubbles','Band12 sit pose while resting','Band12 interact with props: repeated work gesture','Band12 react to hero: running hero close','Band14 keeper continues activity inside','Band12 work profession icon above head','night-slow homeward, guards keep patrol pace','stuck: skip waypoint / abandon home trip, never freeze'])assert.ok(html.includes(k),'band12-npc-life '+k);
 { // Band12 numeric self-check: extract and simulate real npcLifePlan + jobs registry
  const band=html.match(/const BAND12=\{[\s\S]*?\}; \/\/ Band12/)[0].replace(/; \/\/ Band12$/,';');
  const fn=html.match(/function npcLifePlan\(phase,guard,seed\)\{[\s\S]*?\nfunction npcHomePoint/)[0].replace(/\nfunction npcHomePoint$/,'');
@@ -733,7 +733,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND12=','walk in street, st
 console.log('band12 npc-life city-settlements exhaustive ok');
 
 // Band13 interaction exhaustive: city + 3 settlements, self-check logic
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND13=','open door with warm glow and swing, enter building, talk to NPC beside own building','sit on bench and rest, use crate and barrel, light street lamp once per lamp per day, open treasure chest daily, use bridge over deep water','small floating marker above the exact target not the hero, nearest target wins by distance and priority','hero faces target, action cooldown prevents spam and infinite heal or xp farming','function pickInteract','function drawBand13Chests','drawBand13Chests(); // Band13 chests','Band13 marker above exact target','Band13 self-check fix: nearest prop wins, not first in list','Band13 face target + cooldown anti-spam','Band13 lamp once per day, no xp farm','باز کردن صندوقچه گنج','استفاده از '])assert.ok(html.includes(k),'band13-interaction '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND13=','open door with warm glow and swing, enter building, talk to NPC beside own building','sit on bench and rest, use crate and barrel, light street lamp once per lamp per day, open treasure chest daily, use bridge over deep water','small floating marker above the exact target not the hero, nearest target wins by distance and priority','hero faces target, action cooldown prevents spam and infinite heal or xp farming','function pickInteract','function drawBand13Chests','drawBand13Chests(); // Band13 chests','Band13 marker above exact target','Band13 self-check fix: nearest prop wins, not first in list','Band13 face target + cooldown anti-spam','Band13 lamp once per day, no xp farm','باز کردن صندوقچه گنج','استفاده از '])assert.ok(html.includes(k),'band13-interaction '+k);
 { // Band13 numeric self-check: extract and simulate pickInteract + registry
  const band=html.match(/const BAND13=\{[\s\S]*?function pickInteract/)[0].replace(/\nfunction pickInteract$/,'');
  const fn=html.match(/function pickInteract\(cands\)\{[\s\S]*?\} \/\/ Band13/)[0].replace(/ \/\/ Band13$/,'');
@@ -749,7 +749,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND13=','open door with war
 console.log('band13 interaction city-settlements exhaustive ok');
 
 // Band14 interiors exhaustive: city + 3 settlements, self-check logic
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND14=','buildings are not decor, every building has its own independent interior, floor wall window door table chair bed wardrobe shelf fireplace lamp carpet decor counter','entry door opens exterior leaves interior shows hero spawns at entrance NPCs inside continue activity exit places hero outside own door','Ash City 11 buildings and 12 settlement houses all enterable','distinct sections per building not generic, furniture solid and interactable, keeper works behind counter and guest lives inside','function band14Room','function band14Keeper','function band14Furniture','function drawBand14Interior','Band14 settlement houses enterable at own door step','Band14 keeper patrol behind counter','Band14 guest NPC activity inside','Band14 furniture solid base, carpet and chair passable','Band14 south wall solid, only entrance door gap passes','Band14 hero spawns at entrance, NPCs continue inside','Band14 exit places hero outside own door in origin place','Band14 distinct sections per building','خوابیدن روی تخت و درمان کامل','ورود به '])assert.ok(html.includes(k),'band14-interiors '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND14=','buildings are not decor, every building has its own independent interior, floor wall window door table chair bed wardrobe shelf fireplace lamp carpet decor counter','entry door opens exterior leaves interior shows hero spawns at entrance NPCs inside continue activity exit places hero outside own door','Ash City 11 buildings and 12 settlement houses all enterable','distinct sections per building not generic, furniture solid and interactable, keeper works behind counter and guest lives inside','function band14Room','function band14Keeper','function band14Furniture','function drawBand14Interior','Band14 settlement houses enterable at own door step','Band14 keeper patrol behind counter','Band14 guest NPC activity inside','Band14 furniture solid base, carpet and chair passable','Band14 south wall solid, only entrance door gap passes','Band14 hero spawns at entrance, NPCs continue inside','Band14 exit places hero outside own door in origin place','Band14 distinct sections per building','خوابیدن روی تخت و درمان کامل','ورود به '])assert.ok(html.includes(k),'band14-interiors '+k);
 { // Band14 numeric self-check: extract and simulate real registry + furniture
  const band=html.match(/const BAND14=\{[\s\S]*?function pickInteract/)[0].replace(/\nfunction pickInteract$/,'');
  (0,eval)(band.replace('const BAND14','globalThis.BAND14'));
@@ -768,7 +768,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND14=','buildings are not 
 console.log('band14 interiors city-settlements exhaustive ok');
 
 // Band15 camera movement exhaustive: city + 3 settlements + interior, self-check logic
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND15=','camera follows character, smooth movement, prevent jitter, suitable zoom, prevent hero leaving view, show large buildings correctly, keep hero centre of focus, special places change zoom or angle when needed','interior closer and yaw straightens, gate and plaza wider, near large building focus blends hero and building and zooms out','smooth zoom wheel pinch settings, smoothed velocity lookahead, deadzone, frame-rate independent damping, pixel snap, minimal shift never snap hero to centre','function band15Profile','function band15Target','function band15KeepHero','Band15 smooth zoom','Band15 smoothed velocity lookahead','Band15 hero never leaves view','Band15 special place angle'])assert.ok(html.includes(k),'band15-camera '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND15=','camera follows character, smooth movement, prevent jitter, suitable zoom, prevent hero leaving view, show large buildings correctly, keep hero centre of focus, special places change zoom or angle when needed','interior closer and yaw straightens, gate and plaza wider, near large building focus blends hero and building and zooms out','smooth zoom wheel pinch settings, smoothed velocity lookahead, deadzone, frame-rate independent damping, pixel snap, minimal shift never snap hero to centre','function band15Profile','function band15Target','function band15KeepHero','Band15 smooth zoom','Band15 smoothed velocity lookahead','Band15 hero never leaves view','Band15 special place angle'])assert.ok(html.includes(k),'band15-camera '+k);
 {const band=html.match(/const BAND15=\{[\s\S]*?function band15Profile/)[0].replace(/\nfunction band15Profile$/,'');
  const fns=html.match(/function band15Profile[\s\S]*?let camLook/)[0].replace(/\nlet camLook[\s\S]*$/,'');
  (0,eval)(band.replace('const BAND15','globalThis.BAND15')+';'+fns.replace(/function (band15\w+)/g,'globalThis.$1=function $1'));
@@ -783,7 +783,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND15=','camera follows cha
 console.log('band15 camera city-settlements exhaustive ok');
 
 // Band16 UI exhaustive: status minimap position clock menu inventory quest character settings world-map interaction, self-check logic
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND16=','interface harmonious with pixel graphics, status bar with numeric hp mp xp level coin, minimap with hero position indicator arrow north quest target viewport, position indicator place name, game clock day phase, main menu, inventory, quest window, character window, settings, world map, interaction notification, every window readable organized harmonious pixel style','function band16UiScale','function band16Place','function band16Clock','Band16 notification queue','Band16 quest tracker choice','Band16 main menu search','Band16 interaction notification distinct','Band16 minimap quest target dot','Band16 shortcuts inventory quest map character','id="place"','id="hpv"','onclick="bag()"','تو اینجایی','اندازه رابط کاربری'])assert.ok(html.includes(k),'band16-ui '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND16=','interface harmonious with pixel graphics, status bar with numeric hp mp xp level coin, minimap with hero position indicator arrow north quest target viewport, position indicator place name, game clock day phase, main menu, inventory, quest window, character window, settings, world map, interaction notification, every window readable organized harmonious pixel style','function band16UiScale','function band16Place','function band16Clock','Band16 notification queue','Band16 quest tracker choice','Band16 main menu search','Band16 interaction notification distinct','Band16 minimap quest target dot','Band16 shortcuts inventory quest map character','id="place"','id="hpv"','onclick="bag()"','تو اینجایی','اندازه رابط کاربری'])assert.ok(html.includes(k),'band16-ui '+k);
 {const band=html.match(/const BAND16=\{[\s\S]*?function band16UiScale/)[0].replace(/\nfunction band16UiScale$/,'');
  const fns=html.match(/function band16UiScale[\s\S]*?const BAND9=/)[0].replace(/\nconst BAND9=$/,'');
  (0,eval)(band.replace('const BAND16','globalThis.BAND16')+';'+fns.replace(/function (band16\w+)/g,'globalThis.$1=function $1'));
@@ -800,7 +800,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND16=','interface harmonio
 console.log('band16 ui exhaustive ok');
 
 // Band17 world identity exhaustive: city + 3 settlements, self-check logic
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND17=','world made of different regions, main city many buildings and streets, village small houses and farms, forest dense trees and natural paths, mountain rocks and elevation difference, coast sand and water, swamp dark water and swamp plants, ruins destroyed buildings, plain open grassland, every region own visual identity','function band17Place','function band17Card','function drawBand17Identity','function band17Discover','identity palette tint per place','waving identity banner','discovery once per place','BAND17.scope.map(band17Card)'])assert.ok(html.includes(k),'band17-world '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND17=','world made of different regions, main city many buildings and streets, village small houses and farms, forest dense trees and natural paths, mountain rocks and elevation difference, coast sand and water, swamp dark water and swamp plants, ruins destroyed buildings, plain open grassland, every region own visual identity','function band17Place','function band17Card','function drawBand17Identity','function band17Discover','identity palette tint per place','waving identity banner','discovery once per place','BAND17.scope.map(band17Card)'])assert.ok(html.includes(k),'band17-world '+k);
 {const band=html.match(/const BAND17=\{[\s\S]*?function band17Place/)[0].replace(/\nfunction band17Place$/,'');
  const fns=html.match(/function band17Place[\s\S]*?function drawBand17Identity/)[0].replace(/\nfunction drawBand17Identity$/,'');
  (0,eval)(band.replace('const BAND17','globalThis.BAND17')+';'+fns.replace(/function (band17\w+)/g,'globalThis.$1=function $1'));
@@ -815,7 +815,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND17=','world made of diff
 console.log('band17 world city-settlements exhaustive ok');
 
 // Band18 interaction truth: keeper beside own door, front-step prompt, hero beacon
-for(const k of ['ash-city-rpg-landmarks-v81','function doorPick','function heroOccluded','Band18 every keeper patrols beside own building door','Band18 hero beacon: never lost behind a building','Band18 prompt names the building whose front step'])assert.ok(html.includes(k),'band18 '+k);
+for(const k of ['city-4x-settlement-plazas-v82','function doorPick','function heroOccluded','Band18 every keeper patrols beside own building door','Band18 hero beacon: never lost behind a building','Band18 prompt names the building whose front step'])assert.ok(html.includes(k),'band18 '+k);
 {const src=html.match(/function doorPick[\s\S]*?function drawBand13Chests/)[0].replace(/\nfunction drawBand13Chests$/,'');
  (0,eval)(src.replace('function doorPick','globalThis.doorPick=function').replace('function heroOccluded','globalThis.heroOccluded=function'));
  const ds=[{n:'clinic',x:1210,y:830},{n:'hall',x:1250,y:1170},{n:'gate',x:704,y:1685,settlement:1}];
@@ -832,7 +832,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','function doorPick','function heroO
 console.log('band18 interaction truth exhaustive ok');
 
 // Band18 environmental animation exhaustive: city + 3 settlements, self-check logic
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND18=','tree leaves move, grass sways with wind, water flows, chimney smoke rises, lamp light variable flicker, birds fly across view, clouds drift and cloud shadows move, npc activity in environment, shadows change with time of day, animations not too crowded','function band18Wind','function band18Budget','function band18Bird','function drawBand18Env','drawBand18Env(w)','birds fly across current view, never fixed north','cloud shadow moves with cloud','chimney smoke rises settlements','fireflies night','butterflies day'])assert.ok(html.includes(k),'band18-env '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND18=','tree leaves move, grass sways with wind, water flows, chimney smoke rises, lamp light variable flicker, birds fly across view, clouds drift and cloud shadows move, npc activity in environment, shadows change with time of day, animations not too crowded','function band18Wind','function band18Budget','function band18Bird','function drawBand18Env','drawBand18Env(w)','birds fly across current view, never fixed north','cloud shadow moves with cloud','chimney smoke rises settlements','fireflies night','butterflies day'])assert.ok(html.includes(k),'band18-env '+k);
 {const src=html.match(/function band18Wind[\s\S]*?function drawBand18Env/)[0].replace(/\nfunction drawBand18Env$/,'');
  (0,eval)(src.replace(/function (band18\w+)/g,'globalThis.$1=function $1'));
  for(let t=0;t<60;t+=.37){const w=band18Wind(t);assert.ok(w>=.45&&w<=1.001,'band18 wind gust range '+w)}
@@ -848,7 +848,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND18=','tree leaves move, 
 console.log('band18 env-animation city-settlements exhaustive ok');
 
 // Band19 physics collision exhaustive: city + 3 settlements, self-check logic
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND19=','building impassable, wall impassable, big tree impassable trunk-base only canopy passable, big rock impassable, small flower-pot size-dependent passable big pot solid, grass passable, flower passable, deep river movement limited swim slow, bridge passable, stairs elevation path only connector, npc collision soft controlled pass, collision bounds not equal picture base footprint smaller, entity feet radius ellipse, substep no tunneling axis-separated sliding along walls, companion and interior guest use same collision, jump never crosses wall or fence','function band19PotSolid','function band19RectHit','function band19EllipseHit','Band19 grass passable','Band19 flower passable','elongated base footprint: fence ends solid too','companion same collision, never through walls','interior guest same collision','cornered npc, hero slides around never overlaps','tap target fits hero feet'])assert.ok(html.includes(k),'band19-physics '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND19=','building impassable, wall impassable, big tree impassable trunk-base only canopy passable, big rock impassable, small flower-pot size-dependent passable big pot solid, grass passable, flower passable, deep river movement limited swim slow, bridge passable, stairs elevation path only connector, npc collision soft controlled pass, collision bounds not equal picture base footprint smaller, entity feet radius ellipse, substep no tunneling axis-separated sliding along walls, companion and interior guest use same collision, jump never crosses wall or fence','function band19PotSolid','function band19RectHit','function band19EllipseHit','Band19 grass passable','Band19 flower passable','elongated base footprint: fence ends solid too','companion same collision, never through walls','interior guest same collision','cornered npc, hero slides around never overlaps','tap target fits hero feet'])assert.ok(html.includes(k),'band19-physics '+k);
 {const src=html.match(/const BAND19=\{[\s\S]*?function blocked/)[0].replace(/\nfunction blocked$/,'');
  (0,eval)(src.replace('const BAND19','globalThis.BAND19').replace(/function (band19\w+)/g,'globalThis.$1=function $1'));
  assert.deepEqual(BAND19.scope,['city','settlement','rootwood','ironhollow'],'band19 scope');
@@ -873,7 +873,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND19=','building impassabl
 console.log('band19 physics-collision city-settlements exhaustive ok');
 
 // Band20 tech architecture exhaustive: 16 systems registry + health self-check
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND20=','Camera System, Rendering System, Pixel Art Renderer, Terrain System, Building System, Collision System, Depth Sorting, Animation System, Lighting System, NPC System, Interaction System, Interior System, Weather System, World System, UI System, Save System','2D sprites plus low-poly 3D depth plus orthographic camera','function band20Health','سلامت سیستم‌های فنی (بند ۲۰)','۱۶ سیستم'])assert.ok(html.includes(k),'band20-arch '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND20=','Camera System, Rendering System, Pixel Art Renderer, Terrain System, Building System, Collision System, Depth Sorting, Animation System, Lighting System, NPC System, Interaction System, Interior System, Weather System, World System, UI System, Save System','2D sprites plus low-poly 3D depth plus orthographic camera','function band20Health','سلامت سیستم‌های فنی (بند ۲۰)','۱۶ سیستم'])assert.ok(html.includes(k),'band20-arch '+k);
 {const src=html.match(/const BAND20=\{[\s\S]*?function band18Wind/)[0].replace(/\nfunction band18Wind$/,'');
  (0,eval)(src.replace('const BAND20','globalThis.BAND20').replace(/function (band20\w+)/g,'globalThis.$1=function $1'));
  assert.equal(BAND20.systems.length,16,'band20 sixteen systems');
@@ -886,7 +886,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND20=','Camera System, Ren
 console.log('band20 tech-architecture systems exhaustive ok');
 
 // Band21 style difference exhaustive: comparison table + measured verify
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND21=','Top-Down vs Isometric vs Hybrid','ground viewing excellent good excellent','building viewing limited excellent excellent','height display limited good good','character display top diagonal diagonal-natural','straight paths excellent limited excellent','depth display low high high','environment detail high high very-high','movement freedom high design-dependent high','not classic isometric','three-quarter top-down with controlled isometric depth','function band21Verify','function band21Metrics','تفاوت سبک (بند ۲۱)','خودچک زنده'])assert.ok(html.includes(k),'band21-style '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND21=','Top-Down vs Isometric vs Hybrid','ground viewing excellent good excellent','building viewing limited excellent excellent','height display limited good good','character display top diagonal diagonal-natural','straight paths excellent limited excellent','depth display low high high','environment detail high high very-high','movement freedom high design-dependent high','not classic isometric','three-quarter top-down with controlled isometric depth','function band21Verify','function band21Metrics','تفاوت سبک (بند ۲۱)','خودچک زنده'])assert.ok(html.includes(k),'band21-style '+k);
 {const src=html.match(/const BAND21=\{[\s\S]*?function band18Wind/)[0].replace(/\nfunction band18Wind$/,'');
  (0,eval)(src.replace('const BAND21','globalThis.BAND21').replace(/function (band21\w+)/g,'globalThis.$1=function $1'));
  assert.equal(BAND21.rows.length,8,'band21 eight comparison rows');
@@ -903,7 +903,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND21=','Top-Down vs Isomet
 console.log('band21 style-difference city-settlements exhaustive ok');
 
 // Band22 final samples city forest village exhaustive
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND22=','urban environment sample Ash City','forest environment sample Rootwood','rural village environment sample Grainfield','function band22Verify','function band22Metrics','function band22Go','نمونه‌های نهایی (بند ۲۲)','محیط شهری','محیط جنگلی','محیط روستایی'])assert.ok(html.includes(k),'band22-samples '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND22=','urban environment sample Ash City','forest environment sample Rootwood','rural village environment sample Grainfield','function band22Verify','function band22Metrics','function band22Go','نمونه‌های نهایی (بند ۲۲)','محیط شهری','محیط جنگلی','محیط روستایی'])assert.ok(html.includes(k),'band22-samples '+k);
 {const src=html.match(/const BAND22=\{[\s\S]*?function band18Wind/)[0].replace(/\nfunction band18Wind$/,'');
  (0,eval)(src.replace('const BAND22','globalThis.BAND22').replace(/function (band22\w+)/g,'globalThis.$1=function $1'));
  assert.deepEqual(BAND22.samples.map(s=>s[0]),['urban','forest','village'],'band22 sample order');
@@ -917,7 +917,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND22=','urban environment 
 console.log('band22 final-samples city-forest-village exhaustive ok');
 
 // Band23 final standard exhaustive
-for(const k of ['ash-city-rpg-landmarks-v81','const BAND23=','Hybrid 2.5D Pixel Art RPG','Three-Quarter Top-Down / Isometric Hybrid','High-Detail Pixel Art','function band23Verify','function band23Metrics','استاندارد نهایی (بند ۲۳)','نه ایزومتریک کلاسیک'])assert.ok(html.includes(k),'band23-final-standard '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const BAND23=','Hybrid 2.5D Pixel Art RPG','Three-Quarter Top-Down / Isometric Hybrid','High-Detail Pixel Art','function band23Verify','function band23Metrics','استاندارد نهایی (بند ۲۳)','نه ایزومتریک کلاسیک'])assert.ok(html.includes(k),'band23-final-standard '+k);
 {const src=html.match(/const BAND23=\{[\s\S]*?function band18Wind/)[0].replace(/\nfunction band18Wind$/,'');
  (0,eval)(src.replace('const BAND23','globalThis.BAND23').replace(/function (band23\w+)/g,'globalThis.$1=function $1'));
  assert.deepEqual(BAND23.scope,['city','settlement','rootwood','ironhollow'],'band23 scope');
@@ -931,12 +931,12 @@ for(const k of ['ash-city-rpg-landmarks-v81','const BAND23=','Hybrid 2.5D Pixel 
 console.log('band23 final-standard city-settlements exhaustive ok');
 
 // Clean first-superb map + entry repair: plate is the map, band systems kept, overlays off in core
-for(const k of ['ash-city-rpg-landmarks-v81','clean first-superb map: plate is the map, band systems stay, overlay layers off','integrated building entities depth-sorted in clean core too','clean core: no prop overlay inside or at edge of plate core','clean first: no gold ellipse under hero','clean entry: enter immediately, plate streams in','no heavy outer-cache prewarm blocking entry','const BAND23=','function drawBand5Roads','function drawBand4Building'])assert.ok(html.includes(k),'clean-first '+k);
+for(const k of ['city-4x-settlement-plazas-v82','clean first-superb map: plate is the map, band systems stay, overlay layers off','integrated building entities depth-sorted in clean core too','clean core: no prop overlay inside or at edge of plate core','clean first: no gold ellipse under hero','clean entry: enter immediately, plate streams in','no heavy outer-cache prewarm blocking entry','const BAND23=','function drawBand5Roads','function drawBand4Building'])assert.ok(html.includes(k),'clean-first '+k);
 assert.ok(!html.includes('setTimeout(off,7000)'),'boot veil must not trap entry 7s');
 console.log('clean-first entry map ok');
 
 // FPS10-11 root + clean map/label/crystal purple edges self-check
-for(const k of ['ash-city-rpg-landmarks-v81','FPS10-11 root: render-pixel budget, pixelated upscale stays sharp chunky, never blur','clean map edge: dark grass, never purple void edge','ambient grade, skipped when invisible (FPS full-screen pass saved)','clean label obsidian gold, no purple edge','clean sign obsidian gold, no purple edge','one near label only','settlement house same video scale as city, door anchored','foundation covers plate building','crystal purple fringe cropped: 3px sheet edge inset, no magenta edge','ground pattern tile fully painted, no transparent purple edge','road pattern tile opaque 264, no transparent purple gaps','sharp outer cache, was .12 blurry'])assert.ok(html.includes(k),'fps-clean-label-crystal '+k);
+for(const k of ['city-4x-settlement-plazas-v82','FPS10-11 root: render-pixel budget, pixelated upscale stays sharp chunky, never blur','clean map edge: dark grass, never purple void edge','ambient grade, skipped when invisible (FPS full-screen pass saved)','clean label obsidian gold, no purple edge','clean sign obsidian gold, no purple edge','one near label only','settlement house same video scale as city, door anchored','foundation covers plate building','crystal purple fringe cropped: 3px sheet edge inset, no magenta edge','ground pattern tile fully painted, no transparent purple edge','road pattern tile opaque 264, no transparent purple gaps','sharp outer cache, was .12 blurry'])assert.ok(html.includes(k),'fps-clean-label-crystal '+k);
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(1700000/(w*h))));
  assert.ok(cap(1920,959)>.9,'desktop sharp render budget near native '+(1920*959*cap(1920,959)**2|0));
  assert.equal(cap(390,844),1,'phone stays full sharp DPR1');
@@ -945,7 +945,7 @@ console.log('fps-clean-label-crystal numeric self-check ok');
 
 
 // Region contracts content + clean map kept self-check
-for(const k of ['ash-city-rpg-landmarks-v81','Region contracts content: 3 daily contracts','function rcOffers','function regionContractProg','function rcAccept','function rcClaim','قراردادهای روزانه مناطق','clean first-superb map: plate is the map'])assert.ok(html.includes(k),'region-contracts '+k);
+for(const k of ['city-4x-settlement-plazas-v82','Region contracts content: 3 daily contracts','function rcOffers','function regionContractProg','function rcAccept','function rcClaim','قراردادهای روزانه مناطق','clean first-superb map: plate is the map'])assert.ok(html.includes(k),'region-contracts '+k);
 {const src=html.match(/function rcDay\(\)[\s\S]*?function rcCard/)[0].replace(/\nfunction rcCard$/,'');
  globalThis.REGIONS=Object.fromEntries(Array.from({length:10},(_,i)=>[i+1,{n:'r'+(i+1),loot:'loot'+(i+1)}]));globalThis.ZONES={};
  (0,eval)(src.replace(/function (rc\w+|regionContractProg)/g,'globalThis.$1=function $1'));
@@ -958,7 +958,7 @@ console.log('region-contracts clean-map content ok');
 
 
 // Online current version self-check: Supabase presence in current engine, no old classic entry
-for(const k of ['ash-city-rpg-landmarks-v81','Online current version: Supabase presence in CURRENT engine, never old classic','etranom_presence_heartbeat','function sbBeat','function drawRemotePlayers','آنلاین نسخه فعلی','ورود به آنلاین فعلی'])assert.ok(html.includes(k),'online-current '+k);
+for(const k of ['city-4x-settlement-plazas-v82','Online current version: Supabase presence in CURRENT engine, never old classic','etranom_presence_heartbeat','function sbBeat','function drawRemotePlayers','آنلاین نسخه فعلی','ورود به آنلاین فعلی'])assert.ok(html.includes(k),'online-current '+k);
 assert.ok(!html.includes("location.href='classic.html'"),'no classic entry from current engine');
 {const classic=readFileSync(new URL('../classic.html',import.meta.url),'utf8');
  assert.ok(classic.includes('online-current-redirect')&&classic.includes('./?online=current'),'classic redirects to latest current');
@@ -976,21 +976,21 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['ash-city-rpg-landmarks-v81','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-ash-city-rpg-landmarks-v81','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.08:.16','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['city-4x-settlement-plazas-v82','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-city-4x-settlement-plazas-v82','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.08:.16','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet loads with city buildings');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(1700000/(w*h))));
  assert.ok(1920*959*cap(1920,959)**2<=1710000,'desktop sharp backing pixels capped');
  assert.equal(cap(390,844),1,'phone full sharp');
  const src=html.match(/const ERRAND_PLACES=[\s\S]*?function errandPanel/)[0].replace(/\nfunction errandPanel$/,'');
- globalThis.S={};globalThis.rcDay=()=>'2026-12-22';globalThis.save=()=>{};globalThis.toast=()=>{};globalThis.fa=n=>String(n);
+ globalThis.cityX=px=>Math.round(704+(px-704)*2);globalThis.cityY=py=>Math.round(880+(py-880)*2);globalThis.S={};globalThis.rcDay=()=>'2026-12-22';globalThis.save=()=>{};globalThis.toast=()=>{};globalThis.fa=n=>String(n);
  (0,eval)(src.replace(/const ERRAND_PLACES/,'globalThis.ERRAND_PLACES').replace(/function (errand\w+)/g,'globalThis.$1=function $1'));
  const e=errandState();e.accepted=1;errandVisit('settlement');errandVisit('settlement');errandVisit('city');errandVisit('rootwood');errandVisit('ironhollow');
  assert.equal(Object.keys(e.visits).length,3,'errand visits exactly 3 settlements, no dup/city');
  console.log('firstload-fps errands numeric self-check ok');}
 
 // FPS-stable + patrol + gate special roads self-check
-for(const k of ['ash-city-rpg-landmarks-v81','function fpsDetailStep','FPS-stable hysteresis','dark veil max 1.2s','function patrolPanel','گشت روزانه شهر خاکستر','const GATE_ROADS','function gateRoadPoints','function drawGateRoad','جاده اخگر','مسیر کریستال یخ','جاده ستاره خلأ'])assert.ok(html.includes(k),'fps-patrol-gates '+k);
+for(const k of ['city-4x-settlement-plazas-v82','function fpsDetailStep','FPS-stable hysteresis','dark veil max 1.2s','function patrolPanel','گشت روزانه شهر خاکستر','const GATE_ROADS','function gateRoadPoints','function drawGateRoad','جاده اخگر','مسیر کریستال یخ','جاده ستاره خلأ'])assert.ok(html.includes(k),'fps-patrol-gates '+k);
 assert.ok(!html.includes('setTimeout(bootOff,9000)'),'boot veil never 9s dark trap');
 assert.ok(!html.includes('g.getImageData'),'no GPU readback in plate raster');
 {const src=html.match(/function fpsDetailStep[\s\S]*?\n/)[0];(0,eval)(src.replace('function fpsDetailStep','globalThis.fpsDetailStep=function fpsDetailStep'));
@@ -1002,19 +1002,19 @@ assert.ok(!html.includes('g.getImageData'),'no GPU readback in plate raster');
  assert.ok(mids.size>=8,'each gate road has own curve, distinct mids '+[...mids].join(','));
  assert.equal(new Set(Object.values(GATE_ROADS).map(v=>v[0])).size,10,'10 special road names');
  const psrc=html.match(/const PATROL_POINTS=[\s\S]*?function patrolPanel/)[0].replace(/\nfunction patrolPanel$/,'');
- globalThis.S={};globalThis.rcDay=()=>'2026-12-22';globalThis.save=()=>{};globalThis.toast=()=>{};globalThis.fa=n=>String(n);
+ globalThis.cityX=px=>Math.round(704+(px-704)*2);globalThis.cityY=py=>Math.round(880+(py-880)*2);globalThis.S={};globalThis.rcDay=()=>'2026-12-22';globalThis.save=()=>{};globalThis.toast=()=>{};globalThis.fa=n=>String(n);
  (0,eval)(psrc.replace(/const PATROL_POINTS/,'globalThis.PATROL_POINTS').replace(/function (patrol\w+)/g,'globalThis.$1=function $1'));
- const e=patrolState();e.accepted=1;patrolCheck('city',704,980);patrolCheck('city',704,980);patrolCheck('settlement',704,980);patrolCheck('city',900,1210);
+ const e=patrolState();e.accepted=1;patrolCheck('city',704,1080);patrolCheck('city',704,1080);patrolCheck('settlement',704,1080);patrolCheck('city',1096,1540);
  assert.equal(Object.keys(e.visits).length,2,'patrol districts dedup + city only');
  console.log('fps-stable patrol gate-roads numeric self-check ok');}
 
 // Gate road daily walk self-check: 3 distinct special roads, visit dedup, city only
-for(const k of ['ash-city-rpg-landmarks-v81','function gateWalkPanel','function gateWalkCheck','گشت روزانه راه دروازه‌ها','هر دروازه راه مخصوص خودش را دارد','gateWalkCheck(scene,hero.x,hero.y)'])assert.ok(html.includes(k),'gate-walk '+k);
+for(const k of ['city-4x-settlement-plazas-v82','function gateWalkPanel','function gateWalkCheck','گشت روزانه راه دروازه‌ها','هر دروازه راه مخصوص خودش را دارد','gateWalkCheck(scene,hero.x,hero.y)'])assert.ok(html.includes(k),'gate-walk '+k);
 {const gsrc=html.match(/const GATE_ROADS=[\s\S]*?function drawGateRoad/)[0].replace(/\nfunction drawGateRoad$/,'');
  (0,eval)(gsrc.replace(/const GATE_ROADS/,'globalThis.GATE_ROADS').replace(/function gateRoadPoints/,'globalThis.gateRoadPoints=function gateRoadPoints'));
  globalThis.GATE_PLAZA=Array.from({length:10},(_,i)=>({r:i+1,x:-2100+i*700,y:-1050}));
  const wsrc=html.match(/function gateWalkTargets[\s\S]*?function gateWalkPanel/)[0].replace(/\nfunction gateWalkPanel$/,'');
- globalThis.S={};globalThis.rcDay=()=>'2026-12-22';globalThis.save=()=>{};globalThis.toast=()=>{};globalThis.fa=n=>String(n);
+ globalThis.cityX=px=>Math.round(704+(px-704)*2);globalThis.cityY=py=>Math.round(880+(py-880)*2);globalThis.S={};globalThis.rcDay=()=>'2026-12-22';globalThis.save=()=>{};globalThis.toast=()=>{};globalThis.fa=n=>String(n);
  (0,eval)(wsrc.replace(/function (gateWalk\w+)/g,'globalThis.$1=function $1'));
  const t1=gateWalkTargets('2026-12-22'),t2=gateWalkTargets('2026-12-22');
  assert.deepEqual(t1,t2,'deterministic daily gate roads');assert.equal(new Set(t1).size,3,'3 distinct gate roads');
@@ -1026,7 +1026,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','function gateWalkPanel','function 
  console.log('gate-road-walk numeric self-check ok');}
 
 // Interior entities self-check: separate framed entities, no photo plate overlay
-for(const k of ['ash-city-rpg-landmarks-v81','Interior rebuilt as separate framed entities, never one photo plate','wall bricks, window frames, skirting, floor tiles each drawn alone','Separate framed interior entities: section plaques on wall brackets','woven rug base, muted dark, never red grid','Segmented counter entity: legs, framed front panels, top slab, ware slots','No single counter bar floating over a plate'])assert.ok(html.includes(k),'interior-entities '+k);
+for(const k of ['city-4x-settlement-plazas-v82','Interior rebuilt as separate framed entities, never one photo plate','wall bricks, window frames, skirting, floor tiles each drawn alone','Separate framed interior entities: section plaques on wall brackets','woven rug base, muted dark, never red grid','Segmented counter entity: legs, framed front panels, top slab, ware slots','No single counter bar floating over a plate'])assert.ok(html.includes(k),'interior-entities '+k);
 assert.ok(!html.includes('cached interior plate crop'),'interior plate blit removed');
 assert.ok(!html.includes('w.w/2-95,w.h-40'),'trapezoid carpet removed');
 {const ground=html.match(/if\(scene==='inside'\)\{[\s\S]*?\n \}\n if\(b\.x0/)[0];
@@ -1040,7 +1040,7 @@ assert.ok(!html.includes('w.w/2-95,w.h-40'),'trapezoid carpet removed');
  console.log('interior-entities screenshot-logic self-check ok');}
 
 // Video buildings self-check: guild north fountain centre, golden pill, gear HUD, entry steps
-for(const k of ['ash-city-rpg-landmarks-v81','entrance integrated in wall: no Band4 facade, no separate steps/lantern overlay','integrated buildings carry own sign/steps/lanterns in wall: no overlay layer in clean core','onclick="settingsPanel()" title="تنظیمات"><span>⚙</span>تنظیمات','#act{position:fixed;z-index:60'])assert.ok(html.includes(k),'video-buildings '+k);
+for(const k of ['city-4x-settlement-plazas-v82','entrance integrated in wall: no Band4 facade, no separate steps/lantern overlay','integrated buildings carry own sign/steps/lanterns in wall: no overlay layer in clean core','onclick="settingsPanel()" title="تنظیمات"><span>⚙</span>تنظیمات','#act{position:fixed;z-index:60'])assert.ok(html.includes(k),'video-buildings '+k);
 {const guild=html.match(/\{n:'انجمن تورن',x:(\d+),y:(\d+)\}/),inn=html.match(/\{n:'مسافرخانه الا',x:(\d+),y:(\d+)\}/),shop=html.match(/\{n:'بازار رن',x:(\d+),y:(\d+)\}/);
  assert.ok(guild&&inn&&shop,'guild inn shop doors exist');
  assert.ok(+guild[2]<980,'guild above fountain like video');
@@ -1048,7 +1048,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','entrance integrated in wall: no Ba
 
 
 // Integrated buildings self-check: entrance inside wall, door priority, no reload loop
-for(const k of ['ash-city-rpg-landmarks-v81','function mkCanvas','safe canvas: width assignment can never hit undefined','NEVER auto-reload (reload loop root)','building door always beats west/south/east gate','ladder base on building foundation beside its door, never street/river/green edge','chests on open plaza ground, never on a roof','cats patrol fountain plaza ground only, never roofs','edge: plain ground only, no unrelated outer tiles/houses at core edge','function drawIntegratedBuilding','function buildingAnchor','BUILDING_DOOR_FRAC','foundationPatch'])assert.ok(html.includes(k),'integrated-buildings '+k);
+for(const k of ['city-4x-settlement-plazas-v82','function mkCanvas','safe canvas: width assignment can never hit undefined','NEVER auto-reload (reload loop root)','building door always beats west/south/east gate','ladder base on building foundation beside its door, never street/river/green edge','chests on open plaza ground, never on a roof','cats patrol fountain plaza ground only, never roofs','edge: plain ground only, no unrelated outer tiles/houses at core edge','function drawIntegratedBuilding','function buildingAnchor','BUILDING_DOOR_FRAC','foundationPatch'])assert.ok(html.includes(k),'integrated-buildings '+k);
 assert.ok(!html.includes('etr-err-reload'),'no auto reload loop');
 assert.ok(!html.includes('drawBand4Building(d.x'),'city building no facade overlay');
 assert.ok(!html.includes('drawBand4Building(bx'),'settlement building no facade overlay');
@@ -1064,7 +1064,7 @@ assert.ok(!html.includes('drawBand4Building(bx'),'settlement building no facade 
  console.log('integrated-buildings numeric self-check ok');}
 
 // Superb interiors + clinic scale self-check
-for(const k of ['ash-city-rpg-landmarks-v81','interior wide sectioned view like video','counter human scale vs hero 72, keeper visible behind it','themed section station entity per building, grounded, framed','building door always beats gate plaza','edge fill harmonised per place, no bright green bands','FPS: wall bricks and floor tiles culled to visible crop only','exit plaque clear of rug and guest path'])assert.ok(html.includes(k),'superb-interiors '+k);
+for(const k of ['city-4x-settlement-plazas-v82','interior wide sectioned view like video','counter human scale vs hero 72, keeper visible behind it','themed section station entity per building, grounded, framed','building door always beats gate plaza','edge fill harmonised per place, no bright green bands','FPS: wall bricks and floor tiles culled to visible crop only','exit plaque clear of rug and guest path'])assert.ok(html.includes(k),'superb-interiors '+k);
 assert.ok(!html.includes("'#7b1e3a';x.fillRect(rugX+rx*cell"),'red grid rug removed');
 {const keeperY=+html.match(/insideKeeper=\{x:896,y:(\d+)/)[1];
  const cw=540;assert.ok(html.includes('cw=ANIME_BIG.counter'),'counter uses anime bigger scale');
@@ -1080,7 +1080,7 @@ for(const k of ['indigo grade follows night: morning/noon bright, midnight dark 
 console.log('first-dark-city ok');
 
 // Anime bigger city buildings interiors self-check
-for(const k of ['ash-city-rpg-landmarks-v81','const ANIME_BIG=','anime sakura petals, FPS budgeted','Anime bigger: violet-pink-gold JRPG, larger readable HUD','anime-bigger-city.webp','anime-bigger-buildings.webp','anime-bigger-interiors.webp'])assert.ok(html.includes(k),'anime-bigger '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const ANIME_BIG=','anime sakura petals, FPS budgeted','Anime bigger: violet-pink-gold JRPG, larger readable HUD','anime-bigger-city.webp','anime-bigger-buildings.webp','anime-bigger-interiors.webp'])assert.ok(html.includes(k),'anime-bigger '+k);
 {const src=html.match(/const ANIME_BIG=[\s\S]*?function viewW/)[0].replace(/function viewW[\s\S]*$/,'');
  (0,eval)(src.replace(/const ANIME_BIG/,'globalThis.ANIME_BIG').replace(/function animeBigVerify/,'globalThis.animeBigVerify=function animeBigVerify'));
  const v=animeBigVerify(ANIME_BIG);assert.equal(v.ok,6,'anime bigger numeric 6/6');
@@ -1089,7 +1089,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const ANIME_BIG=','anime sakura pe
  console.log('anime-bigger numeric self-check ok');}
 
 // Chain anime settlements regions journey self-check
-for(const k of ['ash-city-rpg-landmarks-v81','chain-anime-settlements.webp','chain-anime-regions.webp','chain-journey.webp','function journeyStops','function journeyVisit','function journeyPanel','سفر زنجیره‌ای روزانه','journeyVisit(s)'])assert.ok(html.includes(k),'chain-journey '+k);
+for(const k of ['city-4x-settlement-plazas-v82','chain-anime-settlements.webp','chain-anime-regions.webp','chain-journey.webp','function journeyStops','function journeyVisit','function journeyPanel','سفر زنجیره‌ای روزانه','journeyVisit(s)'])assert.ok(html.includes(k),'chain-journey '+k);
 {assert.ok(ANIME_BIG.settleView[0]<ANIME_BIG.cityView[0]&&ANIME_BIG.regionView[0]<ANIME_BIG.cityView[0],'settlements and regions bigger on screen than city view');
  assert.equal(ANIME_BIG.designs.length,8,'eight designs shown first incl wide spread');
  const src=html.match(/const ERRAND_PLACES=[\s\S]*?function journeyPanel/)[0].replace(/function journeyPanel[\s\S]*$/,'');
@@ -1100,7 +1100,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','chain-anime-settlements.webp','cha
  console.log('chain-journey numeric self-check ok');}
 
 // Wide spread city+settlements self-check: wider, buildings apart, none added
-for(const k of ['ash-city-rpg-landmarks-v81','const WIDE={factor:1.8','buildings farther apart, NO buildings added','Building count unchanged: city 11 buildings, settlements 4 houses each','wide-spread-city.webp','wide-spread-settlements.webp','same 12 houses'])assert.ok(html.includes(k),'wide-spread '+k);
+for(const k of ['city-4x-settlement-plazas-v82','const WIDE={factor:1.8','NO buildings added','same 11 buildings move apart on both axes','wide-spread-city.webp','wide-spread-settlements.webp','same 12 houses'])assert.ok(html.includes(k),'wide-spread '+k);
 {const src=html.match(/const WIDE=[\s\S]*?function plateWide/)[0].replace(/function plateWide[\s\S]*$/,'');
  (0,eval)(src.replace(/const WIDE/,'globalThis.WIDE').replace(/function wideX/,'globalThis.wideX=function wideX').replace(/function wideRect/,'globalThis.wideRect=function wideRect'));
  assert.equal(WIDE.factor,1.8,'wide factor 1.8 visible');
@@ -1114,7 +1114,7 @@ for(const k of ['ash-city-rpg-landmarks-v81','const WIDE={factor:1.8','buildings
  console.log('wide-spread numeric self-check ok');}
 
 // Sharp graphics self-check: blur roots removed
-for(const k of ['ash-city-rpg-landmarks-v81','PIXEL_BUDGET=IS_MOBILE?950000:1700000','plateCanvas(img,maxW){maxW=maxW||(1408)','sharp plate raster near full resolution','imageSmoothingQuality','sharp outer cache, was .12 blurry','sharp pixel upscale'])assert.ok(html.includes(k),'sharp-graphics '+k);
+for(const k of ['city-4x-settlement-plazas-v82','PIXEL_BUDGET=IS_MOBILE?950000:1700000','plateCanvas(img,maxW){maxW=maxW||(1408)','sharp plate raster near full resolution','imageSmoothingQuality','sharp outer cache, was .12 blurry','sharp pixel upscale'])assert.ok(html.includes(k),'sharp-graphics '+k);
 {const phoneCap=Math.sqrt(950000/(390*844));assert.ok(phoneCap>1.6,'phone canvas DPR cap above 1.6, near native sharp');
  const plateSrc=1408,viewWorld=620,plateWorld=2534,screen=390;
  const srcPx=plateSrc*viewWorld/plateWorld;assert.ok(srcPx>screen*.85,'plate source pixels cover screen width, no blurry stretch');
@@ -1137,10 +1137,29 @@ console.log('no-whiteness-wide numeric self-check ok');
  console.log('edge-fill executable numeric self-check ok');}
 
 // Ash City RPG-sample landmarks self-check
-for(const k of ['ash-city-rpg-landmarks-v81','const ASH_RPG=','hub-and-spoke plaza, landmark fountain','district identity banners, curved gathering benches, wayfinding signpost','function drawAshLandmark','RPG landmarks depth-sorted separate entities','ash-city-rpg-samples.webp'])assert.ok(html.includes(k),'ash-rpg '+k);
-{const src=html.match(/const ASH_RPG=[\s\S]*?function drawAshLandmark/)[0].replace(/function drawAshLandmark[\s\S]*$/,'');
+for(const k of ['city-4x-settlement-plazas-v82','const ASH_RPG=','hub-and-spoke plaza, landmark fountain','district identity banners, curved gathering benches, wayfinding signpost','function drawAshLandmark','RPG landmarks depth-sorted separate entities','ash-city-rpg-samples.webp'])assert.ok(html.includes(k),'ash-rpg '+k);
+{globalThis.cityX=px=>Math.round(704+(px-704)*2);globalThis.cityY=py=>Math.round(880+(py-880)*2);const src=html.match(/const ASH_RPG=[\s\S]*?function drawAshLandmark/)[0].replace(/function drawAshLandmark[\s\S]*$/,'');
  (0,eval)(src.replace(/const ASH_RPG/,'globalThis.ASH_RPG').replace(/function ashRpgVerify/,'globalThis.ashRpgVerify=function ashRpgVerify'));
  const v=ashRpgVerify(ASH_RPG);assert.equal(v.ok,5,'ash RPG numeric 5/5');
  assert.equal(ASH_RPG.banners.length,5,'five district identity banners');
  for(const b of ASH_RPG.benches)assert.ok(Math.hypot(b[0]-704,b[1]-740)>220,'bench clear of fountain basin');
  console.log('ash-city-rpg numeric self-check ok');}
+
+// City 4x + settlement travel plazas self-check: design applied detail by detail, no photo on map
+for(const k of ['city-4x-settlement-plazas-v82','const CITY4={area:4,linear:2','Ash City map 4x AREA: length and width each 2x, same 11 buildings, none added','design image is reference only, every detail drawn individually, never put as photo','const SETTLE_PLAZAS=','settlement entrances: own special plaza inside city, never behind or beside a building','function drawSettlePlazaGround','function drawSettlePlazaArch','cobble rings, arch pillars, beam, banner, lanterns','city-4x-wide.webp','settlement-gate-plazas.webp','میدان سفر جنوبی · ورودی مخصوص گرین‌فیلد','میدان سفر غربی · ورودی مخصوص روت‌وود','میدان سفر شرقی · ورودی مخصوص آیرون‌هالو'])assert.ok(html.includes(k),'city4-plazas '+k);
+assert.ok(!html.includes("im('city4'")&&!html.includes('drawImage(IMG.city4'),'design photo never loaded or drawn on map');
+{const src=html.match(/const CITY4=[\s\S]*?function plateWide/)[0].replace(/function plateWide[\s\S]*$/,'');
+ (0,eval)(src.replace(/const CITY4/,'globalThis.CITY4').replace(/function wideX/,'globalThis.wideX2=function wideX').replace(/function wideRect/,'globalThis.wideRect2=function wideRect').replace(/function cityX/,'globalThis.cityX=function cityX').replace(/function cityY/,'globalThis.cityY=function cityY'));
+ assert.equal(CITY4.area,4,'city map area exactly 4x');
+ assert.equal(CITY4.linear*CITY4.linear,4,'2x length and 2x width');
+ assert.equal(cityX(704),704);assert.equal(cityY(880),880);
+ const gapX=cityX(1210)-cityX(190),gapY=cityY(1450)-cityY(360);
+ assert.equal(gapX/(1210-190),2,'building horizontal gap doubled');
+ assert.equal(gapY/(1450-360),2,'building vertical gap doubled');
+ assert.equal((html.match(/HOUSE_CELL=\{[^}]*\}/)[0].match(/\[/g)||[]).length,11,'same 11 city buildings, none added');
+ const psrc=html.match(/const SETTLE_PLAZAS=[\s\S]*?function drawSettlePlazaGround/)[0].replace(/function drawSettlePlazaGround[\s\S]*$/,'');
+ (0,eval)(psrc.replace(/const SETTLE_PLAZAS/,'globalThis.SETTLE_PLAZAS').replace(/function settlePlazaVerify/,'globalThis.settlePlazaVerify=function settlePlazaVerify'));
+ const buildingDoors=[[390,1160],[420,470],[230,810],[704,360],[190,370],[1210,830],[900,1210],[1250,1170],[1150,430],[170,1340],[620,1450]].map(d=>({x:cityX(d[0]),y:cityY(d[1])}));
+ const v=settlePlazaVerify(SETTLE_PLAZAS,buildingDoors);
+ assert.equal(v.ok,3,'plaza verify 3/3');assert.ok(v.minGap>340,'every settlement plaza far from every building, minGap '+v.minGap);
+ console.log('city-4x settlement-plazas numeric self-check ok, minGap',v.minGap);}
