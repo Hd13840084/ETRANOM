@@ -171,7 +171,7 @@ assert.match(html,/detail budget sheds ground dressing first/,'ground detail she
 assert.match(html,/x\.font='800 16px Tahoma'/,'readable near-only building/fountain labels');
 assert.match(html,/x\.font='800 15px Tahoma'/,'readable NPC name labels at wider camera');
 console.log('simple-engine live-check-repair ok');
-assert.match(html,/anime-region9\.webp/,'region9 own plate');
+assert.match(html,/region-storm\.webp/,'region9 own plate');
 assert.match(html,/ZONES=\{1:/,'six areas per region');
 assert.match(html,/امید آسیابان.*title|title:'گندم آسیاب'/,'settlement quests');
 assert.match(html,/eventPanel/,'daily events');
@@ -288,7 +288,7 @@ for(const k of ['gateGlow','cached portal gradient','shed at low detail'])if(!ht
 console.log('simple-engine fps-gate-cache ok');
 
 // outer map texture + filled districts + movement FPS
-for(const k of ['animeGroundPattern','animeRoadPattern','cobble stone clusters','grass blades','drawOuterDistricts','filled outer districts, not empty purple','small anime house','textured stone boundary wall','brick courses, textured wall','movement FPS prop budget','movement FPS: shed DPR/detail early','outer pixel cache light'])
+for(const k of ['animeGroundPattern','animeRoadPattern','cobble stone clusters','grass blades','drawOuterDistricts','filled outer districts, not empty purple','pixel house entity','textured stone boundary wall','brick courses, textured wall','movement FPS prop budget','movement FPS: shed DPR/detail early','outer pixel cache light'])
  if(!html.includes(k))throw new Error('outer texture missing '+k);
 console.log('simple-engine outer-texture-districts-fps ok');
 
@@ -311,7 +311,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-video-tidy-v6'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-big-pixel-world-v7'","function rs(){DPR=","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -518,7 +518,7 @@ for(const t of ['fountainBase','segmented cobble rim','tapered stone column','ne
 assert(!html.includes("x.roundRect(cx-42,cy-96,84,150,16)"),'purple fountain pedestal rectangle removed');
 console.log('fountain-stone detailed-cobble fps12-15 ok');
 
-for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','video-tidy-v6'])assert.ok(html.includes(t),t);
+for(const t of ['drawDesignedRoads','Hand-designed framed cobble roads','stone curb frame','plaza rings around the well','big-pixel-world-v7'])assert.ok(html.includes(t),t);
 console.log('designed-framed-roads settlements-forest-regions ok');
 for(const t of ['lamps/signposts aligned to designed framed roads','میدان چاه'])assert.ok(html.includes(t),t);
 console.log('designed-roads lamps-signposts aligned ok');
@@ -526,3 +526,7 @@ console.log('designed-roads lamps-signposts aligned ok');
 for(const t of ['pixel-settlement.webp','pixel-rootwood.webp','pixel-ironhollow.webp','image-rendering:pixelated','half-res pixel raster','4x less raster (FPS root)','no vector road overlay','city:mkW(1408,1760'])assert.ok(html.includes(t),'pixel-video-town '+t);
 assert.ok(!html.includes("im('city','assets/redesign/anime/anime-town.webp')"),'anime town plate removed from city core');
 console.log('pixel-video-town settlements-exact fps ok');
+
+for(const t of ['big-pixel-world-v7','pixel house entity from designed sheet','dense pixel dressing everywhere','placed<300','region-thorn.webp','region-void.webp','rebuild outer districts with pixel houses'])assert.ok(html.includes(t),'big-pixel-world '+t);
+assert.ok(!html.includes('anime-region2.webp'),'anime region plates replaced by pixel');
+console.log('big-pixel-world outer-houses-dressing regions ok');

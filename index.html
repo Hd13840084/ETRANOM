@@ -128,7 +128,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-video-tidy-v6'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-big-pixel-world-v7'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.55; // sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -162,15 +162,15 @@ im('in_market','assets/redesign/designed/interior-market.webp');
 im('in_stable','assets/redesign/designed/interior-stable.webp');
 im('in_arena','assets/redesign/designed/interior-arena.webp');
 im('ironhollow','assets/redesign/designed/pixel-ironhollow.webp');
-im('region2','assets/redesign/anime/anime-region2.webp');
-im('region3','assets/redesign/anime/anime-region3.webp');
-im('region4','assets/redesign/anime/anime-region4.webp');
-im('region5','assets/redesign/anime/anime-region5.webp');
-im('region6','assets/redesign/anime/anime-region6.webp');
-im('region7','assets/redesign/anime/anime-region7.webp');
-im('region8','assets/redesign/anime/anime-region8.webp');
-im('region9','assets/redesign/anime/anime-region9.webp');
-im('region10','assets/redesign/anime/anime-region10.webp');
+im('region2','assets/redesign/designed/region-thorn.webp'); // pixel region plate
+im('region3','assets/redesign/designed/region-ashhills.webp'); // pixel region plate
+im('region4','assets/redesign/designed/region-frost.webp'); // pixel region plate
+im('region5','assets/redesign/designed/region-desert.webp'); // pixel region plate
+im('region6','assets/redesign/designed/region-swamp.webp'); // pixel region plate
+im('region7','assets/redesign/designed/region-sky.webp'); // pixel region plate
+im('region8','assets/redesign/designed/region-obsidian.webp'); // pixel region plate
+im('region9','assets/redesign/designed/region-storm.webp'); // pixel region plate
+im('region10','assets/redesign/designed/region-void.webp'); // pixel region plate
 const REGIONS={1:{n:'جنگل سوخته',img:'forest',foe:'گرگ خاکستر',loot:'پوست خاکستر'},2:{n:'بیشه خار',img:'region2',foe:'خارپشت وحشی',loot:'خار کهربایی'},3:{n:'تپه‌های خاکستر',img:'region3',foe:'گولم مذاب',loot:'سنگ مذاب'},4:{n:'دره کریستال یخ',img:'region4',foe:'گرگ یخی',loot:'کریستال یخ'},5:{n:'خرابه‌های شن',img:'region5',foe:'عقرب شن',loot:'کهربای شن'},6:{n:'مرداب سم',img:'region6',foe:'مار مرداب',loot:'زهر مرداب'},7:{n:'جزیره‌های آسمان',img:'region7',foe:'عقاب طوفان',loot:'پر آسمان'},8:{n:'جهان زیرین ابسیدین',img:'region8',foe:'شیطان ابسیدین',loot:'ابسیدین سیاه'},9:{n:'دشت طوفان',img:'region9',foe:'گرگ طوفان',loot:'سنگ طوفان'},10:{n:'تخت خلأ',img:'region10',foe:'نگهبان خلأ',loot:'کریستال خلأ'}};
 let curRegion=1;
 // Each region has its OWN special entrance gate (never through a building):
@@ -259,7 +259,7 @@ im('forest','assets/redesign/designed/pixel-forest.webp');
 im('settlement','assets/redesign/designed/pixel-settlement.webp');
 im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
 im('hero','assets/redesign/anime/hero-warrior.webp');
-im('houses','assets/redesign/designed/pixel-houses.webp');
+im('houses','assets/redesign/designed/pixel-houses.webp');IMG.houses.onload=()=>{for(const k in outerCache)delete outerCache[k]}; // rebuild outer districts with pixel houses once sheet arrives
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
 ['guild','alchemy','blacksmith','priestess','stable','inn','healer','enchanter','merchant','guard']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/anime/npc-'+s+'.webp')); // anime NPCs
@@ -718,13 +718,20 @@ function drawOuterDistricts(w,g,key){ // fill outer districts: anime houses, gar
  const cx=w.pw/2,cy=w.ph/2,rnd=mulberry(key.length*977+41);
  const roofs=['#b85c7a','#7a5aa8','#c97a4a','#5a7ab8','#a84a5c','#6a9a6a'],walls=['#f2e2c8','#e8d4f0','#f6e8d8','#dfe8f2'];
  let placed=0,guard=0;
- while(placed<150&&guard++<2600){const px=-w.ox+260+rnd()*(w.w-520),py=-w.oy+300+rnd()*(w.h-560);
+ while(placed<300&&guard++<5200){const px=-w.ox+260+rnd()*(w.w-520),py=-w.oy+300+rnd()*(w.h-560);
   if(px>-320&&px<w.pw+320&&py>-320&&py<w.ph+320)continue; // core plate clear
   if(Math.abs(px-cx)<300||Math.abs(py-cy)<280)continue; // grand avenues clear
   const ringD=Math.abs(Math.hypot((px-cx)/(w.ox*.62+w.pw/2),(py-cy)/(w.oy*.62+w.ph/2))-1);
   if(ringD<.14)continue; // ring road clear
   const kind=rnd();
-  if(kind<.52){ // small anime house: wall, roof prism, door, lit windows, garden
+  if(kind<.58){ // pixel house entity from designed sheet, exactly like core buildings
+   const hw=210+rnd()*110,hh=hw*1.25;
+   g.fillStyle='rgba(70,120,70,.5)';g.beginPath();g.ellipse(px,py+hh*.34,hw*.72,hh*.22,0,0,7);g.fill();
+   g.fillStyle='rgba(15,10,28,.42)';g.beginPath();g.ellipse(px,py+hh*.42,hw*.5,18,0,0,7);g.fill();
+   if(IMG.houses&&IMG.houses.complete&&IMG.houses.naturalWidth){const cells=Object.values(HOUSE_CELL),cell=cells[(rnd()*cells.length)|0];
+    g.imageSmoothingEnabled=false;g.drawImage(IMG.houses,cell[0],cell[1],cell[2],cell[3],px-hw/2,py-hh/2,hw,hh)}
+   else{g.fillStyle=walls[(rnd()*4)|0];g.fillRect(px-hw/2,py-hh/4,hw,hh/2)}
+  }else if(kind<.52){ // fallback house
    const hw=150+rnd()*90,hh=104+rnd()*44;
    g.fillStyle='rgba(70,120,70,.55)';g.beginPath();g.ellipse(px,py+hh*.42,hw*.78,hh*.34,0,0,7);g.fill(); // garden
    g.fillStyle='rgba(15,10,28,.4)';g.beginPath();g.ellipse(px,py+hh*.5,hw*.58,17,0,0,7);g.fill();
@@ -753,6 +760,16 @@ function drawOuterDistricts(w,g,key){ // fill outer districts: anime houses, gar
    g.strokeStyle='#e8ccff';g.lineWidth=5;g.beginPath();g.ellipse(px,py,86,48,0,0,7);g.stroke();
    g.fillStyle='#c99aff';g.beginPath();g.moveTo(px,py-92);g.lineTo(px+20,py-34);g.lineTo(px,py-6);g.lineTo(px-20,py-34);g.closePath();g.fill()}
   placed++}
+ // dense pixel dressing everywhere: grass tufts, flowers, stones, lamps, fences (cached once, zero frame cost)
+ {const r2=mulberry(key.length*31337+7);
+  for(let i=0;i<2600;i++){const px=-w.ox+r2()*w.w,py=-w.oy+r2()*w.h;
+   if(px>-160&&px<w.pw+160&&py>-160&&py<w.ph+160)continue;
+   const t=r2();
+   if(t<.42){g.fillStyle=r2()>.5?'#4e8a44':'#63a653';for(let k=0;k<5;k++)g.fillRect(px+k*7-14,py-14-((k*7)%13),6,18+((k*11)%14))}
+   else if(t<.62){g.fillStyle=['#ff9ecb','#ffd76a','#c99aff','#ffffff'][(r2()*4)|0];g.fillRect(px-7,py-7,14,14);g.fillStyle='#ffe27a';g.fillRect(px-3,py-3,6,6);g.fillStyle='#4e8a44';g.fillRect(px-2,py+6,5,16)}
+   else if(t<.8){g.fillStyle='#8d84a8';g.fillRect(px-16,py-8,32,16);g.fillStyle='#c9c2dc';g.fillRect(px-12,py-12,20,8)}
+   else if(t<.92){g.fillStyle='#5a4028';g.fillRect(px-4,py-52,8,58);g.fillStyle='#ffd76a';g.fillRect(px-11,py-70,22,22);g.strokeStyle='#3a2c18';g.lineWidth=3;g.strokeRect(px-11,py-70,22,22)}
+   else{g.fillStyle='#2e6b34';g.fillRect(px-34,py-58,68,44);g.fillStyle='#3f8a44';g.fillRect(px-26,py-78,52,34);g.fillStyle='#6e4423';g.fillRect(px-6,py-16,12,30)}}}
  // textured stone boundary wall with towers around the outer map (never flat purple)
  const x0=-w.ox+70,y0=-w.oy+70,x1=w.pw+w.ox-70,y1=w.ph+w.oy-70;
  const wallSeg=(ax,ay,bx,by)=>{g.lineCap='round';g.strokeStyle='#5d5478';g.lineWidth=54;
@@ -809,14 +826,14 @@ function drawOuterRaw(w,b,g){
 const outerCache={};
 function drawOuter(w,b){ // outer roads/pattern/plazas pre-rendered ONCE per scene; per frame only a crop blit (FPS)
  let c=outerCache[scene];
- if(!c){const sc=.35;c=document.createElement('canvas'); // outer pixel cache light (FPS), core plate stays sharp pixel
+ if(!c){const sc=.3;c=document.createElement('canvas'); // outer pixel cache light (FPS), core plate stays sharp pixel
   c.width=Math.ceil(w.w*sc);c.height=Math.ceil(w.h*sc);
   const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   g.setTransform(sc,0,0,sc,w.ox*sc,w.oy*sc);
   drawOuterRaw(w,{x0:-w.ox,y0:-w.oy,x1:w.pw+w.ox,y1:w.ph+w.oy},g);
   outerCache[scene]=c}
  const vx=Math.max(-w.ox,b.x0),vy=Math.max(-w.oy,b.y0),vx1=Math.min(w.pw+w.ox,b.x1),vy1=Math.min(w.ph+w.oy,b.y1);
- if(vx1<=vx||vy1<=vy)return;const sc=.35;
+ if(vx1<=vx||vy1<=vy)return;const sc=.3;
  x.drawImage(c,(vx+w.ox)*sc,(vy+w.oy)*sc,(vx1-vx)*sc,(vy1-vy)*sc,vx,vy,vx1-vx,vy1-vy)}
 
 // Hand-designed Ash City ground: every cobble framed separately, wide stone
