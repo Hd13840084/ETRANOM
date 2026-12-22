@@ -122,7 +122,7 @@
 const cv=document.getElementById('cv'),x=cv.getContext('2d');
 let W,H,DPR,qDpr=.8,detail=.6;function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);x.imageSmoothingEnabled=false}addEventListener('resize',rs);rs();
 const IMG={};function im(k,src){const i=new Image();i.src=src;IMG[k]=i;return i}
-im('city','assets/redesign/designed/ash-city-designed.webp');
+im('city','assets/redesign/designed/pixel-town.webp');
 im('inside','assets/redesign/live/live-interior.webp');
 im('forest','assets/redesign/world-map/region-one-burnt-forest-overview.webp');
 im('hero','assets/redesign/sprites/warrior_2.webp');
@@ -136,7 +136,7 @@ S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.ques
 const WORLD={city:{w:2048,h:1536,img:'city'},inside:{w:1792,h:1344,img:'inside'},forest:{w:1920,h:1280,img:'forest'}};
 let scene='city',near=null,insideName='',insideNpc=1,insideWho='',tNow=0,returnDoor=null,transLock=0;
 const insideKeeper={x:896,y:560,dir:-1,face:-1,phase:2,moving:false,run:false,vx:0,vy:0,moveBlend:0,runBlend:0,h:76};
-const hero={x:1024,y:960,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:78}; // unified scale: hero slightly shorter than its 88px door
+const hero={x:1024,y:960,tx:null,ty:null,dir:1,face:1,phase:0,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,dustAcc:0,h:56}; // chibi scale like reference video: hero slightly shorter than its 88px door
 let cam={x:hero.x,y:hero.y},joy={x:0,y:0};
 const doors=[
  {n:'معبد آتش سنا',x:470,y:470},{n:'دروازه شمالی · جنگل سوخته',x:1024,y:255,forest:1},
@@ -197,7 +197,7 @@ const solids=[[285,205,390,235],[655,95,250,275],[1155,145,350,225],[1385,270,31
  [1615,365,395,265],[65,485,410,205],[415,775,460,225],[1385,685,380,205],
  [935,975,610,225],[345,1095,650,295],[0,0,2048,120],[0,1420,2048,116],[0,0,90,1536],[1958,0,90,1536]]; // roof footprints + city boundary walls
 const fountain={x:1024,y:715,rx:265,ry:185};
-function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:71+((i*3)%6),say,talk:4+i*2.7}}
+function npc(n,i,x,y,route,say){return{n,i,x,y,route,ri:0,wait:Math.random()*3,dir:1,face:1,phase:Math.random()*7,moving:false,run:false,speed:0,vx:0,vy:0,moveBlend:0,runBlend:0,h:50+((i*3)%5),say,talk:4+i*2.7}}
 const npcs=[
  npc('تورن',0,1800,700,[[1800,700],[1900,800],[1800,920],[1720,760]],'مأموریت تازه داریم!'),
  npc('لیورا',1,1390,560,[[1390,560],[1300,650],[1420,700]],'معجون تازه رسید'),
@@ -392,6 +392,7 @@ function drawGround(w){
     x.moveTo(tx+10,ty+ts*(.3+v*.4));x.lineTo(tx+ts-10,ty+ts*(.3+v*.4));x.stroke()}
   return;
  }
+ if(scene==='city'&&IMG.city.complete&&IMG.city.naturalWidth){x.drawImage(IMG.city,0,0,w.w,w.h);return}
  const base=x.createLinearGradient(0,0,0,w.h);
  if(scene==='city'){base.addColorStop(0,'#2c2145');base.addColorStop(.55,'#241a3d');base.addColorStop(1,'#1b1233')}
  else{base.addColorStop(0,'#241426');base.addColorStop(.6,'#2b1820');base.addColorStop(1,'#1c1018')}
@@ -927,9 +928,7 @@ function draw(){
  // unified painter's algorithm: buildings, fountain, tall props, furniture,
  // counter and bodies all sort by their ground-contact Y, frame by frame
  const ents=[];
- if(scene==='city'){doors.forEach(d=>{if(inView(d,frameBounds))ents.push({y:d.y+34,fn:()=>drawBuilding(d)})});
-  ents.push({y:fountain.y+150,fn:drawFountain})}
- for(const q of PROPS[scene])if(q.tall&&inView(q,frameBounds))ents.push({y:q.y,fn:()=>drawProp(q)});
+ if(scene!=='city')for(const q of PROPS[scene])if(q.tall&&inView(q,frameBounds))ents.push({y:q.y,fn:()=>drawProp(q)});
  bodies.forEach(b=>{if(b.e===hero||inView(b.e,frameBounds))ents.push({y:b.e.y,fn:()=>renderBody(b)})});
  if(scene==='inside')ents.push({y:790,fn:()=>drawCounter(w)}); // counter in front of keeper
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.fn());
