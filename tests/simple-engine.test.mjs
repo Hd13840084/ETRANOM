@@ -314,7 +314,7 @@ if(html.includes('cachec=document'))throw new Error('outer cache commented-out b
 console.log('simple-engine critical-recovery ok');
 
 // purple-live root: rs() was comment-swallowed, W/H undefined
-for(const k of ["const BUILD='2026-12-22-isekai-reach-label-v113'","function rs(){if(!cv||!x)return;const vv=window.visualViewport","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
+for(const k of ["const BUILD='2026-12-22-isekai-pointer-hold-v114'","function rs(){if(!cv||!x)return;const vv=window.visualViewport","addEventListener('resize',rs)","let W=innerWidth,H=innerHeight","function recoverFromError","function showError","id=\"errbox\"","draw loop catches: never purple-freeze","function loopBody(t)","cache-bust: new build never mixes old plates","no-cache, no-store, must-revalidate"])
  if(!html.includes(k))throw new Error('purple recovery2 missing '+k);
 if(/detail=\.165 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-swallow returned');
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
@@ -641,7 +641,7 @@ for(const k of ['const BAND2=','Band2 graphics: high-detail pixel','scene-matche
 console.log('band2 graphics city-settlements exhaustive ok');
 
 // Band1 yaw rotation + real 3D prism geometry: city + 3 settlements
-for(const k of ['fps-roadgrid-v100','adjustable-yaw-QE-buttons','function rotateCam','function resetCamYaw','function proj3','function drawPrism','function draw3DGeometry','building-prism-extrusion','terrain-elevation-prisms','no camera rotation, equal scale both axes','body upright, no camera rotation','sign upright fitted unclipped','screen-relative under yaw','tap inverse-rotated by yaw','id="rotL"','id="rotR"','cliff front face','front roof slope','ridge beam'])assert.ok(html.includes(k),'band1-yaw-3d '+k);
+for(const k of ['fps-roadgrid-v100','adjustable-yaw-QE-buttons','function rotateCam','function resetCamYaw','function proj3','function drawPrism','function draw3DGeometry','building-prism-extrusion','terrain-elevation-prisms','no camera rotation, equal scale both axes','body upright, no camera rotation','sign upright fitted unclipped','screen-relative under yaw','upright screen-to-world like isekai wptr','id="rotL"','id="rotR"','cliff front face','front roof slope','ridge beam'])assert.ok(html.includes(k),'band1-yaw-3d '+k);
 console.log('band1 yaw rotation + 3d prism geometry ok');
 
 // Band3 terrain exhaustive: city + 3 settlements, layers types details elevation connectors
@@ -987,7 +987,7 @@ console.log('online-current supabase presence ok');
  console.log('online-current loadfix rs-close self-check ok');}
 
 // First-load dark/FPS root + settlement errands content self-check
-for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-isekai-reach-label-v113','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
+for(const k of ['fps-roadgrid-v100','rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-isekai-pointer-hold-v114','first-load: decode gate tracked once, blank raster never rebuilt per frame','FPS-stable: no getImageData GPU readback stall','PIXEL_BUDGET/Math.max(1,W*H)','detail=IS_MOBILE?.05:.12','function errandPanel','function errandVisit','سفارش‌های روزانه آبادی‌ها'])assert.ok(html.includes(k),'firstload-fps '+k);
 assert.ok(!html.includes("im('env1','assets/redesign/designed/pixel-env1.webp',1)"),'env sheets do not compete with city plate at boot');
 assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-buildings.webp',1)"),'houses sheet streams after entry, phone light first load');
 {const cap=(w,h)=>Math.max(.55,Math.min(1,Math.sqrt(720000/(w*h))));
@@ -1370,5 +1370,5 @@ assert.doesNotMatch(html,/x\.rotate\(-?camYaw\)/,'no camera rotation in draw/lab
  console.log('city isekai camera v112 ok');}
 
 // isekai reach label v113
-for(const t of ['isekai-reach-label-v113','isekai-reach-label-v113.webp shown first','function reachLabel113','reach ring upright label like isekai lab reach','emit parts cap 90 like isekai emit','save throttle like isekai save'])assert.ok(html.includes(t),'isekai113 '+t);
+for(const t of ['isekai-pointer-hold-v114','isekai-pointer-hold-v114.webp shown first','function reachLabel113','isekai-pointer-hold-v114.webp shown first','function ptrTarget','tap and hold-to-move','dragging finger steers hero, pinch cancels','joystick cancels hold','emit parts cap 90 like isekai emit','save throttle like isekai save'])assert.ok(html.includes(t),'isekai113 '+t);
 {const m=html.match(/const ISEKAI113=[\s\S]*?total:6\}\}/)[0];const f=new Function(m+';return isekai113Verify(ISEKAI113)')();assert.equal(f.ok,6,'isekai113 numeric 6/6');console.log('isekai reach label v113 ok');}

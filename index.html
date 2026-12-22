@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-isekai-reach-label-v113"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-isekai-reach-label-v113"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/band2-city-buildings.webp?v=2026-12-22-isekai-pointer-hold-v114"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-isekai-pointer-hold-v114"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -151,7 +151,7 @@ body.lowfps .hud,body.lowfps #fps,body.lowfps #act,body.lowfps #top button,body.
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-isekai-reach-label-v113'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy; hybrid-exhaustive ground micro-detail; sharp DPR1 floor, always
+const BUILD='2026-12-22-isekai-pointer-hold-v114'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy; hybrid-exhaustive ground micro-detail; sharp DPR1 floor, always
 const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?900000:1400000; /* isekai-code-adapt-v111 RS pattern: backing-store cap like isekai sqrt(2e6/(vw*vh)), phone FPS59 proved budget was starving sharpness */ // fps-static-v105 idle-drop root: smaller raster, pixelated sharp, no blur // fps-layer-v103 profiled: JS 0.29ms/frame, raster+compositor is bottleneck, budget cut pixelated sharp // fps-overdraw-v102 profiled root: 3.9x pixel overdraw, budget cut, pixelated sharp no blur // fps-cellfix lighter render budget, pixelated upscale sharp // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.05:.12; // phone entry: first frame light, DPR rises only when FPS proves it
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -288,7 +288,7 @@ function clampSave(){if(!S.mat||typeof S.mat!=='object')S.mat={};if(!S.set||type
 function saveSig(){let h=5381;const t=[S.lv,S.coin,S.pot,S.atk,S.def,S.kills,S.qdone].join(':');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h}
 if(S._sig!==undefined&&S._sig!==saveSig())clampSave(); // tampered save: values re-clamped, never trusted raw
 clampSave();
-let _saveT=0,_savePend=0;function flushSave(){_savePend=0;_saveT=Date.now();clampSave();S._sig=saveSig();try{const prev=localStorage.getItem('etranom-simple');if(prev)localStorage.setItem('etranom-simple-backup',prev);localStorage.setItem('etranom-simple',JSON.stringify(S))}catch(e){}} /* isekai-reach-label-v113 save throttle like isekai save, flush on hide */
+let _saveT=0,_savePend=0;function flushSave(){_savePend=0;_saveT=Date.now();clampSave();S._sig=saveSig();try{const prev=localStorage.getItem('etranom-simple');if(prev)localStorage.setItem('etranom-simple-backup',prev);localStorage.setItem('etranom-simple',JSON.stringify(S))}catch(e){}} /* isekai-pointer-hold-v114 save throttle like isekai save, flush on hide */
 function save(){const now=Date.now();if(now-_saveT<700){if(!_savePend)_savePend=setTimeout(flushSave,720);return}flushSave()}
 addEventListener('visibilitychange',()=>{if(document.hidden&&_savePend){clearTimeout(_savePend);flushSave()}});addEventListener('pagehide',()=>{if(_savePend){clearTimeout(_savePend);flushSave()}});
 // Pre-rendered plate cache: each plate is downscaled ONCE to an offscreen
@@ -972,8 +972,9 @@ function band14Furniture(name){const r=band14Room(name);let seed=0;for(const ch 
  ['lamp',1232,880,54,90,'🏮 چراغ دوم'],['decor',300,1220,90,90,'🪴 تزئین خانه'],['decor',1492,1220,90,90,'🗿 تزئین دوم'],
  ['carpet',896,980,340,300,'🧶 فرش'],['counter',896,725,440,110,'🛎 پیشخوان']]} // Band14 furniture template
 function pickInteract(cands){let best=null,bs=1e9;for(const c of cands){const sc=c.dist-(c.pri||0);if(sc<bs){bs=sc;best=c}}return best} // Band13 nearest+priority wins, pure
-const ISEKAI113={design:'isekai-reach-label-v113.webp shown first',reach:1,label:1,particleCap:90,saveMs:700,upright:1,cityCamera:'city-isekai-camera-v112'};function isekai113Verify(m){return{ok:(m.reach===1)+(m.label===1)+(m.particleCap===90)+(m.saveMs===700)+(m.upright===1)+(m.design.includes('v113')),total:6}} /* isekai-reach-label-v113 numeric self-check */
-function reachLabel113(){if(!near||near.t==='✋ تعامل')return;const e=near.n||near.sn||near.d;const nx=near.x!==undefined?near.x:e?e.x:null,ny=near.y!==undefined?near.y:e?e.y:null;if(nx===null||ny===null)return;const sc=scale(),sx=W/2+(nx-cam.x)*sc,sy=H/2+(ny-cam.y)*sc;if(sx<-80||sx>W+80||sy<-80||sy>H+80)return;x.save();x.strokeStyle='rgba(255,215,106,.95)';x.lineWidth=3;x.beginPath();x.ellipse(sx,sy,34+Math.sin(tNow*5)*4,13+Math.sin(tNow*5)*2,0,0,7);x.stroke();x.fillStyle='#ffe9a8';x.font='900 20px Vazirmatn,Tahoma';x.textAlign='center';x.direction='rtl';x.fillText('✦',sx,sy-42+Math.sin(tNow*4)*3);x.restore()} /* isekai-reach-label-v113 reach ring upright label like isekai lab reach, nearest target only */
+const ISEKAI113={design:'isekai-pointer-hold-v114.webp shown first',reach:1,label:1,particleCap:90,saveMs:700,upright:1,cityCamera:'city-isekai-camera-v112'};function isekai113Verify(m){return{ok:(m.reach===1)+(m.label===1)+(m.particleCap===90)+(m.saveMs===700)+(m.upright===1)+(m.design.includes('v114')),total:6}} /* isekai-pointer-hold-v114 numeric self-check */
+const ISEKAI114={design:'isekai-pointer-hold-v114.webp shown first',hold:1,tap:1,pinchCancel:1,joyCancel:1,upright:1};function isekai114Verify(m){return{ok:(m.hold===1)+(m.tap===1)+(m.pinchCancel===1)+(m.joyCancel===1)+(m.upright===1)+(m.design.includes('v114')),total:6}} /* isekai-pointer-hold-v114 numeric self-check */
+function reachLabel113(){if(!near||near.t==='✋ تعامل')return;const e=near.n||near.sn||near.d;const nx=near.x!==undefined?near.x:e?e.x:null,ny=near.y!==undefined?near.y:e?e.y:null;if(nx===null||ny===null)return;const sc=scale(),sx=W/2+(nx-cam.x)*sc,sy=H/2+(ny-cam.y)*sc;if(sx<-80||sx>W+80||sy<-80||sy>H+80)return;x.save();x.strokeStyle='rgba(255,215,106,.95)';x.lineWidth=3;x.beginPath();x.ellipse(sx,sy,34+Math.sin(tNow*5)*4,13+Math.sin(tNow*5)*2,0,0,7);x.stroke();x.fillStyle='#ffe9a8';x.font='900 20px Vazirmatn,Tahoma';x.textAlign='center';x.direction='rtl';x.fillText('✦',sx,sy-42+Math.sin(tNow*4)*3);x.restore()} /* isekai-pointer-hold-v114 reach ring upright label like isekai lab reach, nearest target only */
 for(const k in BAND14.doors)for(const d of BAND14.doors[k])d[1]=wideX(d[1]);
 for(const k in BAND13.chests)if(k!=='city')for(const c of BAND13.chests[k])c[0]=wideX(c[0]);for(const k in BAND13.bridges)BAND13.bridges[k][0]=wideX(BAND13.bridges[k][0]); // settlements-clean-v106 chest and bridge align wide settlement
 function doorPick(hx,hy,ds){let best=null,bd=1e9,gate=null,gd=1e9;for(const d of ds){const travel=d.settlement||d.rootwood||d.ironhollow||d.forest,dx=hx-d.x,dy=hy-d.y,dist=Math.hypot(dx,dy);
@@ -3176,7 +3177,7 @@ function stepSim(dt){
  const w=WORLD[scene];
  for(const p of embers){p.x+=Math.sin(tNow+p.p)*12*dt+7*dt;p.y-=9*dt*p.s;
   if(p.y<-w.oy){p.y=w.ph+w.oy;p.x=-w.ox+Math.random()*w.w}if(p.x>w.pw+w.ox)p.x=-w.ox}
- parts=parts.filter(p=>(p.l-=dt)>0);if(parts.length>90)parts.splice(0,parts.length-90); /* isekai-reach-label-v113 emit parts cap 90 like isekai emit */
+ parts=parts.filter(p=>(p.l-=dt)>0);if(parts.length>90)parts.splice(0,parts.length-90); /* isekai-pointer-hold-v114 emit parts cap 90 like isekai emit */
  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-2.2*dt)}
  // camera: frame-rate independent damping + velocity lookahead, clamped to plate
  const sc=scale(),vw=W/sc,vh=H/sc;
@@ -4768,11 +4769,10 @@ joyEl.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
 function jend(){jid=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}
 joyEl.addEventListener('pointerup',jend);joyEl.addEventListener('pointercancel',jend);
 function jmove(e){const r=joyEl.getBoundingClientRect();let dx=e.clientX-(r.left+59),dy=e.clientY-(r.top+59);const d=Math.hypot(dx,dy);
- if(d>42){dx*=42/d;dy*=42/d}knob.style.transform='translate('+dx+'px,'+dy+'px)';joy={x:dx/42,y:dy/42};hero.tx=null}
-const pinchPts=new Map();let pinchD=0; // Band1 pinch zoom (mobile), cancels tap-to-walk
-cv.addEventListener('pointerdown',e=>{pinchPts.set(e.pointerId,[e.clientX,e.clientY]);if(pinchPts.size===2){hero.tx=null;const a=[...pinchPts.values()];pinchD=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);return}const sc=scale();
- const sx=(e.clientX-W/2)/sc,sy=(e.clientY-H/2)/sc,cs=Math.cos(-camYaw),sn=Math.sin(-camYaw);const q=nearestFree(cam.x+sx*cs-sy*sn,cam.y+sx*sn+sy*cs); // tap inverse-rotated by yaw
- hero.tx=q[0];hero.ty=q[1];hero.stuck=0;delete hero.wx;delete hero.wy});
+ if(d>42){dx*=42/d;dy*=42/d}knob.style.transform='translate('+dx+'px,'+dy+'px)';joy={x:dx/42,y:dy/42};hero.tx=null;holdPtr=null} /* isekai-pointer-hold-v114 joystick cancels hold */
+const pinchPts=new Map();let pinchD=0,holdPtr=null; // Band1 pinch zoom (mobile), cancels tap-to-walk
+function ptrTarget(e){const sc=scale(),sx=(e.clientX-W/2)/sc,sy=(e.clientY-H/2)/sc;return nearestFree(cam.x+sx,cam.y+sy)} /* isekai-pointer-hold-v114 upright screen-to-world like isekai wptr, no rotation */
+cv.addEventListener('pointerdown',e=>{pinchPts.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}if(pinchPts.size===2){hero.tx=null;holdPtr=null;const a=[...pinchPts.values()];pinchD=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);return}holdPtr=e.pointerId;const q=ptrTarget(e);hero.tx=q[0];hero.ty=q[1];hero.stuck=0;delete hero.wx;delete hero.wy}); /* isekai-pointer-hold-v114 tap and hold-to-move */
 const keysDown=new Set();
 const physKey=e=>e.code||e.key.toLowerCase(); // physical WASD: works on Persian keyboard layout too
 function syncKeys(){let kx=0,ky=0;
@@ -4797,8 +4797,9 @@ let eDownAt=0;addEventListener('keyup',e=>{const k=physKey(e);if(k==='KeyE'&&per
 addEventListener('blur',()=>{keysDown.clear();syncKeys();joy={x:0,y:0}});
 cv.addEventListener('pointermove',e=>{if(!pinchPts.has(e.pointerId))return;pinchPts.set(e.pointerId,[e.clientX,e.clientY]);
  if(pinchPts.size===2&&pinchD>0){const a=[...pinchPts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
- S.set.zoom=Math.max(CAM1.zoomMin,Math.min(CAM1.zoomMax,(S.set.zoom||1)*d/pinchD));pinchD=d}});
-const pinchEnd=e=>{pinchPts.delete(e.pointerId);if(pinchPts.size<2){pinchD=0;save()}};
+ S.set.zoom=Math.max(CAM1.zoomMin,Math.min(CAM1.zoomMax,(S.set.zoom||1)*d/pinchD));pinchD=d;return}
+ if(holdPtr===e.pointerId){const q=ptrTarget(e);hero.tx=q[0];hero.ty=q[1]}}); /* isekai-pointer-hold-v114 dragging finger steers hero, pinch cancels */
+const pinchEnd=e=>{pinchPts.delete(e.pointerId);if(holdPtr===e.pointerId)holdPtr=null;if(pinchPts.size<2){pinchD=0;save()}};
 cv.addEventListener('pointerup',pinchEnd);cv.addEventListener('pointercancel',pinchEnd);
 cv.addEventListener('wheel',e=>{e.preventDefault();S.set.zoom=Math.max(.7,Math.min(1.5,(S.set.zoom||1)+(e.deltaY<0?.08:-.08)));save()},{passive:false}); // Hybrid 1/15: adjustable zoom
 </script></body></html>

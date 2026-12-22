@@ -84,3 +84,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Settlements houses visible v110: settleHouses sheet registration was comment-swallowed (meanwhileim), so 12 settlement houses drew only foundation/path on designed ground; registration restored on its own line, lazy load on settlement entry kept, regression test added. Live check pending parent browser.
 
 - City isekai camera v112: single-zoom both axes (isekai rsz/tf model), portrait city view 700->940 so building 49%->36% of width, canvas CSS box matches backing aspect via visualViewport, all camera rotation removed from draw/body/labels, signs positive-scale RTL unmirrored. Design city-isekai-camera-v111.webp shown first. Live check pending parent browser.
+
+- Isekai pointer hold v114: adapted isekai wptr pattern (not copied) - tap-to-walk plus hold/drag finger steers hero continuously, upright screen-to-world, pinch and joystick cancel hold, pointer capture. Design isekai-pointer-hold-v114.webp shown first. Live check pending parent browser.
