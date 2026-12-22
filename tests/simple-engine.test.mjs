@@ -458,3 +458,6 @@ console.log('simple-engine anime-relic-museum ok');
 
 for(const k of ['SETS','setPanel','buySetPiece','setAtk()','setDef()','ست تجهیزات'])assert(html.includes(k),'sets '+k);
 console.log('simple-engine anime-equipment-sets ok');
+
+for(const k of ['BOSS_WEEK','bossWeekPanel','claimBossWeek','چالش هفتگی باس'])assert(html.includes(k),'bossweek '+k);
+console.log('simple-engine anime-weekly-boss ok');
