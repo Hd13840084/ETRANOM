@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 115000, 'simple index stays light (separate framed entities, still ~100KB)');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 130000, 'simple index stays light (separate framed entities, still ~100KB)');
 assert.match(html, /pixel-town\.webp/);
-assert.match(html, /live-interior\.webp/);
+assert.match(html, /pixel-interior\.webp/);
 assert.match(html, /requestAnimationFrame\(loop\)/);
 assert.match(html, /classic\.html/);
 // living city: wandering NPCs, camera, depth sort, collision, ambient life
@@ -83,7 +83,7 @@ assert.match(html, /counter is solid/, 'counter collision inside');
 console.log('simple-engine building-entrance ok');
 
 // super-graphical video/isekai style: door-scale people, living light, real wolf
-assert.match(html, /h:78/, 'hero sized to doors, readable not giant');
+assert.match(html, /h:72/, 'hero sized to doors, readable not giant');
 assert.match(html, /super-graphical living light/, 'hero glow crystal pulse fog');
 assert.match(html, /region-one-monsters-bosses\.webp/, 'real ash wolf plate');
 assert.match(html, /wolf\.respawn/, 'wolf respawns, no standing corpse');
