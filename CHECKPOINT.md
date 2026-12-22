@@ -54,3 +54,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 - Anime season pass: weekly 5 tiers from kills+quests, one-time claims
 
 - Anime runes: 4 engraved runes x10 levels, coin+material, real atk/def/crit/regen in battle
+
+- Anime training academy: daily 3 tries, accuracy tiers coin/xp

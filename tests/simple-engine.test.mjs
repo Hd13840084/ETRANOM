@@ -431,3 +431,6 @@ console.log('simple-engine anime-season-pass ok');
 
 for(const k of ['RUNES','runePanel','upRune','runeLv','رون‌های انیمه‌ای',"runeLv('crit')"])assert(html.includes(k),'runes '+k);
 console.log('simple-engine anime-runes ok');
+
+for(const k of ['academyPanel','trainAcademy','آکادمی تمرین','S.academy'])assert(html.includes(k),'academy '+k);
+console.log('simple-engine anime-academy ok');
