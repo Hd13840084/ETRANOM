@@ -1179,3 +1179,5 @@ assert.ok(!html.includes("im('houses','assets/redesign/designed/band2-city-build
  assert.equal(v.ok,5,'entry FPS numeric 5/5');
  assert.ok(fpsDprStep(15)<fpsDprStep(35)&&fpsDprStep(35)<fpsDprStep(60),'DPR sheds under lag, recovers smooth');
  console.log('phone-entry-fps numeric self-check ok');}
+assert.ok(html.includes('muted plain ground only, no bright green corner'),'core edge ground muted, no bright green triangle');
+console.log('core-edge muted self-check ok');
