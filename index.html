@@ -156,7 +156,7 @@ im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp'
 ['priest_1','wizard_1','ranger_1','paladin_1','shaman_1','monk_1','assassin_1','gunner_1','summoner_1','warrior_1']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/sprites/'+s+'.webp'));
 let S=JSON.parse(localStorage.getItem('etranom-simple')||'null')||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}};
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;function save(){localStorage.setItem('etranom-simple',JSON.stringify(S))}
 // World = plate pixels. City plate 2048x1536, fountain centre ~(1024,700).
 
 const ZONES={1:['جنگل سوخته','بیشه خار','تپه‌های خاکستر','رود وارداش','دشت جنوبی','خرابه‌های ریشه‌بند'],
@@ -1344,7 +1344,7 @@ function bAct(kind){
  if(!B||B.busy)return;let f=B.foes[B.sel];if(f.hp<=0)f=B.foes.find(e=>e.hp>0);
  if(!f)return bVictory();B.busy=true;let dmg=0;
  if(kind==='atk'){dmg=34+Math.floor(Math.random()*18)+S.lv*3+S.atk+(S.bless?8:0);bLog('⚔ به '+f.n+' '+dmg+' آسیب زدی.')}
- if(kind==='fire'){if(S.mp<14){B.busy=false;return toast('مانا کافی نیست')}S.mp-=14;dmg=58+Math.floor(Math.random()*24);bLog('🔥 ضربه آتشین '+dmg+' آسیب به '+f.n+' زد.')}
+ if(kind==='fire'){if(S.mp<14){B.busy=false;return toast('مانا کافی نیست')}S.mp-=14;dmg=58+S.lv*4+Math.floor(Math.random()*24);bLog('🔥 ضربه آتشین '+dmg+' آسیب به '+f.n+' زد.')}
  if(kind==='slash'){if(S.st<10){B.busy=false;return toast('استقامت کافی نیست')}S.st-=10;dmg=46+Math.floor(Math.random()*20);bLog('🌀 چرخش شمشیر '+dmg+' آسیب زد.')}
  if(kind==='heal'){if(S.mp<18){B.busy=false;return toast('مانا کافی نیست')}S.mp-=18;const h=45;S.hp=Math.min(maxHp(),S.hp+h);bLog('✨ نور درمان '+h+' جان برگرداند.')}
  if(kind==='def'){B.def=true;S.st=Math.min(maxSt(),S.st+14);bLog('🛡 دفاع گرفتی و استقامت برگشت.')}
@@ -1364,15 +1364,15 @@ function closeBattle(){document.getElementById('battle').style.display='none';B=
 function bVictory(){sfx('win');
  if(S.quest)S.quest.have=Math.min(S.quest.need,S.quest.have+1);qEvent('battle');if(S.bless)S.bless--;const coin=34+S.lv*9,xp=63+S.lv*12,old=S.lv;
  S.coin+=coin;S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}
- const mats=B.foes.map(f=>f.loot);mats.forEach(m=>S.mat[m]=(S.mat[m]||0)+1);
+ S.kills+=B.foes.length;const mats=B.foes.map(f=>f.loot);mats.forEach(m=>S.mat[m]=(S.mat[m]||0)+1);
  S.hp=Math.min(maxHp(),S.hp+18);save();
  document.getElementById('battle').innerHTML='<div class="bwrap"><div class="bcard">'+
  '<h2 style="text-align:center;color:#f3d98b">نبرد با موفقیت پایان یافت 🏆</h2>'+
  '<p>دشمنان شکست خوردند و غنایم به موجودی‌ات افزوده شد.</p>'+
-  '<div class="loot"><span>محدوده / مکان</span><b>'+(scene==='region'?'منطقه '+curRegion+' · '+REGIONS[curRegion].n:'جنگل سوخته')+'</b></div>'+
+  '<div class="loot"><span>محدوده / مکان</span><b>'+(scene==='region'?'منطقه '+curRegion+' · '+REGIONS[curRegion].n+' · '+areaName():'جنگل سوخته · '+areaName())+'</b></div>'+
  '<div class="loot"><span>دشمنان</span><b>'+B.foes.map(f=>f.n).join('، ')+'</b></div>'+
  '<h3 style="text-align:center">☠ گزارش لژیون نکرومنسر</h3>'+
- B.foes.map(f=>'<div class="loot"><span>'+f.n+'</span><b>'+(Math.random()<.35?'تصاحب موفق؛ به لژیون پیوست ✓':'تصاحب ناموفق؛ جسد مصرف شد ×')+'</b></div>').join('')+
+ B.foes.map(f=>{const ok=Math.random()<.35;if(ok)S.legion++;return '<div class="loot"><span>'+f.n+'</span><b>'+(ok?'تصاحب موفق؛ به لژیون پیوست ✓ (لژیون: '+S.legion+')':'تصاحب ناموفق؛ جسد مصرف شد ×')+'</b></div>'}).join('')+
  '<h3 style="text-align:center">غنایم</h3>'+
  '<div class="loot"><span>سکه‌های دریافت‌شده</span><b>'+coin+' 🪙</b></div>'+
  '<div class="loot"><span>تجربه دریافت‌شده</span><b>XP '+xp+' ✦</b></div>'+
@@ -1381,9 +1381,9 @@ function bVictory(){sfx('win');
  '<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();wolf.respawn=performance.now()/1000+25;wolf.x=1250;wolf.y=560;toast(\'غنایم به کیف اضافه شد 🎒\')">ادامه ماجراجویی</button>'+
  '</div></div>';B=null;
 }
-function bDefeat(){S.hp=Math.ceil(maxHp()/2);S.coin=Math.max(0,S.coin-20);save();
+function bDefeat(){const lostCoin=Math.ceil(S.coin*.01),lostXp=Math.floor(S.xp*.03);S.xp-=lostXp;S.coin-=lostCoin;S.hp=Math.ceil(maxHp()/2);save();
  document.getElementById('battle').innerHTML='<div class="bwrap"><div class="bcard">'+
- '<h2 style="text-align:center;color:#ff7a8a">شکست خوردی ☠</h2><p>در درمانگاه نارا بیدار شدی؛ ۲۰ سکه از دست رفت و نصف جانت برگشت.</p>'+
+ '<h2 style="text-align:center;color:#ff7a8a">شکست خوردی ☠</h2><p>در درمانگاه نارا بیدار شدی؛ جریمه مرگ سورس: ۳٪ تجربه و ۱٪ سکه از دست رفت و نصف جانت برگشت.</p>'+
  '<button class="pill" style="width:100%" onclick="closeBattle();go(\'city\',1024,960)">برگشت به شهر خاکستر</button></div></div>';B=null}
 const joyEl=document.getElementById('joy'),knob=document.getElementById('knob');let jid=null;
 joyEl.addEventListener('pointerdown',e=>{jid=e.pointerId;joyEl.setPointerCapture(jid);jmove(e)});
