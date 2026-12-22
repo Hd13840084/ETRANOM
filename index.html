@@ -131,7 +131,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-band4-buildings-v38'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-band5-roads-v39'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -571,7 +571,7 @@ function scale(){return W/viewW()}
 const HYBRID25={camAngle:55,tilt:.82,pixelPerfect:1,dirs:['E','SE','S','SW','W','NW','N','NE'], // Hybrid 20-23: final standard registry
  systems:['camera','render','pixel','terrain','building','collision','depth','animation','lighting','npc','interaction','interior','weather','world','ui','save'],style:'Hybrid 2.5D Pixel Art RPG',
  scope:['city','settlement','rootwood','ironhollow'], // exhaustive scope: Ash City + 3 settlements first
- audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'Band3 terrain layered types subtypes details elevation stairs ramp bridge cliff rock-wall no-level-teleport',4:'Band4 buildings roof tile wood stone gable chimney dormer snow leaves walls stone brick wood plaster beams columns cracks wear entrance canopy windows stained-glass shutter curtain physics column-collision layered-fade',5:'cobble avenues curb cart-tracks plaza rings',6:'trees roots fruit sway trunk-solid',7:'bench lamp signpost crate barrel brazier scale shadow',8:'8dir idle walk run turn jump sit sleep interact',9:'depth feet-Y plus elevation occluder',10:'dawn noon dusk night midnight windows lanterns',11:'fountain well pond ripples foam shallow-slow deep-blocked',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
+ audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'Band3 terrain layered types subtypes details elevation stairs ramp bridge cliff rock-wall no-level-teleport',4:'Band4 buildings roof tile wood stone gable chimney dormer snow leaves walls stone brick wood plaster beams columns cracks wear entrance canopy windows stained-glass shutter curtain physics column-collision layered-fade',5:'Band5 roads cobble dirt grass street forest mountain woodbridge stonebridge alley width building plaza curves edges elevation npc-passable segment-joining',6:'trees roots fruit sway trunk-solid',7:'bench lamp signpost crate barrel brazier scale shadow',8:'8dir idle walk run turn jump sit sleep interact',9:'depth feet-Y plus elevation occluder',10:'dawn noon dusk night midnight windows lanterns',11:'fountain well pond ripples foam shallow-slow deep-blocked',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
 const CAM1={angle:55,tilt:.82,ortho:1,rotation:'adjustable-yaw-QE-buttons',zoomMin:.7,zoomMax:1.5,deadX:34,deadY:26,lookX:30,lookY:20,shakeMax:3,scope:['city','settlement','rootwood','ironhollow'],checklist:'Band1 camera: 50-60 three-quarter roof front side height full-body orthographic adjustable-yaw-rotation-QE-buttons building-prism-extrusion terrain-elevation-prisms smooth-smart-follow zoom wheel pinch shake-limited depth pixel-perfect straight diagonal curved paths natural 4dir one zoom range everywhere'}; // Band1 exhaustive camera spec
 function snapCam(v,sc){return Math.round(v*sc)/sc} // Band1 pixel-perfect: camera snapped to screen pixel grid, no shimmer
 let camYaw=0; // Band1 yaw: smoothed camera rotation (radians, +-0.6 = +-34deg), target in S.set.yaw
@@ -791,6 +791,132 @@ function levelAt(sc,px,py){if(!BAND3.scope.includes(sc))return 0;
  for(const c of CONNECTORS[sc])if(px>c[0]&&px<c[0]+c[2]&&py>c[1]&&py<c[1]+c[3]){ // on stairs/ramp/bridge: level changes gradually along the connector
   const f=Math.max(0,Math.min(1,(c[1]+c[3]-py)/c[3]));return c[4]+(c[5]-c[4])*f}
  let lv=0;for(const e of ELEV[sc])if(px>e[0]&&px<e[0]+e[2]&&py>e[1]&&py<e[1]+e[3])lv=Math.max(lv,e[4]);return lv}
+// Band5 roads exhaustive: Ash City + 3 settlements only. A real road NETWORK,
+// not repeated pictures: typed segments join at nodes, connect every building
+// door to the plaza and the gates, curve naturally, carry curbs/edges, climb
+// elevation only via stairs/ramp/bridge connectors, and hero+NPC move faster
+// on them. Segment pieces combine: junction discs stitch crossings together.
+const BAND5={scope:['city','settlement','rootwood','ironhollow'],
+ types:{cobble:{w:170,sp:1.18,fa:'جاده سنگ‌فرش'},street:{w:120,sp:1.15,fa:'خیابان شهری'},
+  dirt:{w:110,sp:1.08,fa:'مسیر خاکی'},grass:{w:84,sp:1.03,fa:'مسیر چمنی'},
+  forest:{w:92,sp:1.05,fa:'مسیر جنگلی'},mountain:{w:96,sp:.96,fa:'مسیر کوهستانی'},
+  alley:{w:58,sp:1.06,fa:'راهروی باریک'},woodbridge:{w:104,sp:1.10,fa:'پل چوبی'},
+  stonebridge:{w:112,sp:1.12,fa:'پل سنگی'}},
+ rules:'defined width per type, logical connection to buildings, connection to plazas, natural change at curves, never abruptly cut, harmony with terrain elevation, edge and curb present, hero and NPC can pass',
+ checklist:'Band5 roads: cobble road, dirt path, grass path, city street, forest path, mountain path, wooden bridge, stone bridge, narrow alley, defined width, building connection, plaza connection, natural curves, no abrupt cut, elevation harmony stairs ramp bridge, edge curb margin, hero NPC passable, segment joining system not repeated pictures'};
+function roadSeg(t,pts,w){ // pts: polyline; a 3-point seg is a quadratic curve, sampled once
+ let line=pts;
+ if(pts.length===3){line=[];for(let i=0;i<=28;i++){const u=i/28,v=1-u;
+  line.push([v*v*pts[0][0]+2*v*u*pts[1][0]+u*u*pts[2][0],v*v*pts[0][1]+2*v*u*pts[1][1]+u*u*pts[2][1]])}} // natural curve, width constant through the bend
+ return{t,pts:line,w:w||BAND5.types[t].w}}
+function buildRoads(sc){const R=[];const add=(t,pts,w)=>R.push(roadSeg(t,pts,w));
+ if(sc==='city'){const px=fountain.x,py=880; // plaza centre node south of fountain
+  add('cobble',[[704,92],[704,1685]]); // grand avenue north gate -> south gate, through plaza
+  add('street',[[92,880],[1320,880]]); // east-west street west gate -> east gate
+  add('cobble',[[704,880],[470,760],[330,880]]);add('cobble',[[704,880],[940,760],[1080,880]]); // curved plaza ring roads
+  add('cobble',[[330,880],[470,1010],[704,880]]);add('cobble',[[1080,880],[940,1010],[704,880]]);
+  for(const d of doors){if(d.forest||d.settlement||d.rootwood||d.ironhollow)continue;
+   const tx=Math.abs(d.x-704)<Math.abs(d.y-880)?704:d.x,ty=Math.abs(d.x-704)<Math.abs(d.y-880)?d.y+58:880;
+   add(Math.abs(d.x-704)>430?'alley':'street',[[d.x,d.y+58],[(d.x+tx)/2,(d.y+58+ty)/2+36],[tx,ty]])} // every building door connected to avenue/plaza
+  add('dirt',[[170,1398],[330,1460],[520,1450]]); // dirt path stable -> guardhouse
+  add('grass',[[390,1218],[300,1330],[330,1460]]); // grass path temple -> residential
+  add('forest',[[704,300],[560,220],[470,300]]); // forest path toward burnt remains
+  add('mountain',[[900,1210],[1080,1330],[1245,1505]]); // mountain path market -> terrace stairs connector (elevation harmony)
+  add('alley',[[420,528],[560,620],[704,700]]);add('alley',[[1150,488],[980,600],[820,700]]); // narrow alleys alchemy/enchanter -> plaza
+ }else{const st=SETTLE[sc],wx=st.well[0],wy=st.well[1]+70;
+  const main=sc==='settlement'?'dirt':sc==='rootwood'?'forest':'mountain';
+  add(main,[[704,60],[704,1700]]); // main road north gate -> south, through well plaza
+  add(sc==='ironhollow'?'cobble':'dirt',[[60,wy],[1348,wy]]); // cross road through the well plaza
+  add('grass',[[704,wy],[520,wy-120],[380,wy]]);add('grass',[[704,wy],[890,wy+120],[1030,wy]]); // curved grass ring around well plaza
+  for(const h of st.houses.slice(0,4))add('alley',[[h[1],h[2]+58],[(h[1]+704)/2,(h[2]+58+wy)/2+30],[704,wy]]); // every house door connected to well plaza
+  if(sc==='settlement'){add('dirt',[[990,848],[1120,980],[1220,1180]]); // market stall -> wheat farm
+   add('grass',[[1030,wy],[1160,1300],[1220,1500]]); // grass path plaza -> pond
+   add('dirt',[[380,wy],[280,1300],[240,1560]])} // dirt path plaza -> terrace ramp connector
+  if(sc==='rootwood'){add('woodbridge',[[704,830],[704,970]]); // wooden root bridge over deep swamp, road continues both banks
+   add('forest',[[704,620],[560,760],[520,980]]);add('forest',[[704,1150],[880,1280],[1070,1460]])} // forest paths; second climbs to terrace bridge connector
+  if(sc==='ironhollow'){add('stonebridge',[[1100,1510],[1240,1510],[1380,1510]]); // arched stone bridge over the stream
+   add('dirt',[[1030,wy],[1120,1350],[1100,1510]]); // dirt road plaza -> stone bridge west bank, never abruptly cut
+   add('mountain',[[690,338],[820,560],[940,838]]); // mine -> forge mountain path
+   add('mountain',[[1030,wy],[1120,700],[1210,390]])}} // plaza -> hill stairs connector (elevation harmony)
+ return R}
+const ROADS={};for(const sc of BAND5.scope)ROADS[sc]=buildRoads(sc);
+function roadNodes(sc){const m=new Map();for(const r of ROADS[sc])for(const p of[r.pts[0],r.pts[r.pts.length-1]]){
+ const k=Math.round(p[0]/10)+','+Math.round(p[1]/10);if(!m.has(k))m.set(k,p)}return[...m.values()]} // junction nodes where segment pieces join
+function roadGraphOk(sc){ // connectivity: every segment reachable from the plaza; endpoints joining a segment mid-way count as junctions
+ const segs=ROADS[sc],adj=segs.map(()=>new Set());
+ const segDist=(p,r)=>{let bd=1e9;for(let i=0;i<r.pts.length-1;i++){const a=r.pts[i],b=r.pts[i+1];
+   const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let u=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L;u=Math.max(0,Math.min(1,u));
+   bd=Math.min(bd,Math.hypot(p[0]-(a[0]+dx*u),p[1]-(a[1]+dy*u)))}return bd};
+ segs.forEach((r,i)=>segs.forEach((q,j)=>{if(i!==j&&(segDist(r.pts[0],q)<q.w||segDist(r.pts[r.pts.length-1],q)<q.w)){adj[i].add(j);adj[j].add(i)}}));
+ const plaza=sc==='city'?[704,880]:[704,SETTLE[sc].well[1]+70];
+ const seen=new Set(),stack=[];
+ segs.forEach((r,i)=>{if(segDist(plaza,r)<r.w){seen.add(i);stack.push(i)}});
+ while(stack.length){const i=stack.pop();for(const j of adj[i])if(!seen.has(j)){seen.add(j);stack.push(j)}}
+ return seen.size===segs.length} // no abruptly cut road: whole network one piece from the plaza
+function roadAt(sc,px,py){if(!BAND5.scope.includes(sc))return null;let best=null,bd=1e9;
+ for(const r of ROADS[sc])for(let i=0;i<r.pts.length-1;i++){const[a,b]=[r.pts[i],r.pts[i+1]];
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;let u=((px-a[0])*dx+(py-a[1])*dy)/L;u=Math.max(0,Math.min(1,u));
+  const d=Math.hypot(px-(a[0]+dx*u),py-(a[1]+dy*u));if(d<bd-1||(d<bd+1&&r.t.includes('bridge'))){bd=d;best=r}} // bridge type wins on its span
+ return best&&bd<=best.w/2?best:null} // on-road test: inside the defined width
+function roadSpeed(sc,px,py){const r=roadAt(sc,px,py);return r?BAND5.types[r.t].sp:null} // hero and NPC pass faster on roads; bridges passable over water
+const roadCache={};
+function drawBand5Roads(w){if(!BAND5.scope.includes(scene))return;const b=frameBounds||viewBounds();
+ if(!roadCache[scene]){const c=document.createElement('canvas');c.width=w.pw;c.height=w.ph;const g=c.getContext('2d');
+  const pal={cobble:['#b8aec6','#a298b4','#c6bcd4','#8f84a6'],street:['#a89cb2','#978aa6','#b6aac0','#857795'],
+   dirt:['#a07a4e','#8f6a42','#b08a58','#7d5c38'],grass:['#7fae62','#6f9e54','#8fbe72','#5f8e48'],
+   forest:['#8a6f4a','#77603e','#9a7f56','#665233'],mountain:['#9aa0ae','#878e9c','#aab0bc','#767e8c'],
+   alley:['#9c92ac','#8a80a0','#aa9fba','#7a708e'],woodbridge:['#8a5f36','#7a522c','#9a6c40','#6a4624'],
+   stonebridge:['#aeb4c2','#9aa2b2','#bec4d0','#8a92a2']};
+  const stroke=(r,wd,col,dash)=>{g.strokeStyle=col;g.lineWidth=wd;g.lineCap='round';g.lineJoin='round';
+   if(dash)g.setLineDash(dash);g.beginPath();r.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.setLineDash([])};
+  for(const r of ROADS[scene]){const P=pal[r.t];
+   stroke(r,r.w+26,'rgba(38,52,36,.85)'); // grass verge margin
+   stroke(r,r.w+14,'#5d5470'); // stone curb frame / edge
+   if(r.t==='cobble'||r.t==='street')stroke(r,r.w+14,'#c9a227',[4,46]); // gold inlay ticks on the curb
+   stroke(r,r.w,'#453a58'); // grout bed under the surface pieces
+   // surface pieces along the segment: individual framed cobbles / slabs / planks
+   let acc=0;
+   for(let i=0;i<r.pts.length-1;i++){const a=r.pts[i],bb=r.pts[i+1],len=Math.hypot(bb[0]-a[0],bb[1]-a[1]);
+    const ux=(bb[0]-a[0])/(len||1),uy=(bb[1]-a[1])/(len||1),nx=-uy,ny=ux;
+    for(let d=0;d<len;d+=26){acc+=26;const cx=a[0]+ux*d,cy=a[1]+uy*d,v=hash2(cx*.31,cy*.29);
+     if(r.t==='woodbridge'||r.t==='stonebridge'){ // bridge deck: planks/arch stones across the width + parapet rails
+      g.strokeStyle=P[Math.floor(v*4)%4];g.lineWidth=20;g.beginPath();
+      g.moveTo(cx-nx*r.w/2,cy-ny*r.w/2);g.lineTo(cx+nx*r.w/2,cy+ny*r.w/2);g.stroke();
+      g.strokeStyle='rgba(20,14,30,.55)';g.lineWidth=2.4;g.stroke();
+      for(const sd of[-1,1]){g.fillStyle=r.t==='woodbridge'?'#4a2d14':'#6a7284';
+       g.fillRect(cx+nx*sd*(r.w/2+4)-6,cy+ny*sd*(r.w/2+4)-6,12,12)}} // parapet posts
+     else{const rows=Math.max(2,Math.round(r.w/44));
+      for(let row=0;row<rows;row++){const off=(row/(rows-1)-.5)*(r.w-40)+((acc/26+row)%2)*10-5;
+       const px=cx+nx*off,py=cy+ny*off,vv=hash2(px*.37,py*.33);
+       g.fillStyle='rgba(12,8,24,.45)';g.beginPath();g.ellipse(px,py+4,21,13,Math.atan2(uy,ux),0,7);g.fill();
+       g.fillStyle=P[Math.floor(vv*4)%4];g.beginPath();
+       g.ellipse(px,py,r.t==='mountain'?24:20+vv*3,r.t==='mountain'?15:13+vv*2,Math.atan2(uy,ux)+(vv-.5)*.3,0,7);g.fill(); // each cobble/slab framed separately
+       g.strokeStyle='rgba(28,20,44,.65)';g.lineWidth=2.2;g.stroke();
+       g.fillStyle='rgba(255,248,225,.38)';g.beginPath();g.ellipse(px-6,py-5,7,3,-.45,0,7);g.fill()}}
+     if(r.t==='dirt'||r.t==='forest'){for(const sd of[-1,1]){g.fillStyle='rgba(52,38,24,.5)'; // cart ruts / worn tracks
+       g.beginPath();g.ellipse(cx+nx*sd*r.w*.26,cy+ny*sd*r.w*.26,15,5,Math.atan2(uy,ux),0,7);g.fill()}}
+     if(r.t==='grass'||r.t==='forest'){g.strokeStyle='rgba(120,200,110,.8)';g.lineWidth=3; // grass blades / fallen leaves on the path
+      for(let k=0;k<3;k++){const px=cx+nx*(v-.5)*r.w*.7+k*9-9,py=cy+ny*(v-.5)*r.w*.7;
+       g.beginPath();g.moveTo(px,py);g.lineTo(px+3,py-13);g.stroke()}
+      if(r.t==='forest'){g.fillStyle='rgba(201,138,74,.6)';g.beginPath();g.ellipse(cx+nx*20,cy+ny*20,10,4.5,v*3,0,7);g.fill()}}
+     // curb edge stones both sides, alternating light/dark
+     for(const sd of[-1,1]){const px=cx+nx*sd*(r.w/2+7),py=cy+ny*sd*(r.w/2+7);
+      g.fillStyle=(acc/26)%2?'#7a6f92':'#655a7e';g.fillRect(px-9,py-6,18,12);
+      g.fillStyle='rgba(255,240,200,.35)';g.fillRect(px-9,py-6,18,3)}}}
+   if(r.t==='cobble'||r.t==='street')stroke(r,5,'rgba(255,225,160,.75)',[30,34]); // centre guide stones
+  }
+  // junction discs stitch segment pieces together at every node (joining system)
+  for(const p of roadNodes(scene)){g.fillStyle='#453a58';g.beginPath();g.ellipse(p[0],p[1],52,34,0,0,7);g.fill();
+   for(let i=0;i<10;i++){const a=i/10*Math.PI*2,px=p[0]+Math.cos(a)*36,py=p[1]+Math.sin(a)*23;
+    g.fillStyle=i%2?'#b8aec6':'#9c92ac';g.beginPath();g.ellipse(px,py,17,10,a,0,7);g.fill();
+    g.strokeStyle='rgba(28,20,44,.6)';g.lineWidth=2;g.stroke()}
+   g.strokeStyle='#c9a227';g.lineWidth=4;g.beginPath();g.ellipse(p[0],p[1],52,34,0,0,7);g.stroke()}
+  roadCache[scene]=c}
+ const c=roadCache[scene],vx=Math.max(0,b.x0),vy=Math.max(0,b.y0),vx1=Math.min(w.pw,b.x1),vy1=Math.min(w.ph,b.y1);
+ if(vx1>vx&&vy1>vy)x.drawImage(c,vx,vy,vx1-vx,vy1-vy,vx,vy,vx1-vx,vy1-vy); // cached once, crop blit: no frame cost
+ // road name sign when the hero stands on a road (near only)
+ const r=roadAt(scene,hero.x,hero.y);
+ if(r&&detail>.12)sign('🛤 '+BAND5.types[r.t].fa,hero.x,hero.y-hero.h-58,.8)}
 function drawBand3Terrain(w){if(!BAND3.scope.includes(scene))return;const b=frameBounds||viewBounds();
  // layer 1+2: designed type patches with subtype texture + natural color variation, view-culled
  for(const z of TERRAIN_ZONES[scene]){const[t,sub,cx,cy,rx,ry]=z;
@@ -926,7 +1052,7 @@ function gait(e,dt,moved){ // phase from real distance: feet never slide
  e.runBlend=damp(e.runBlend,e.moving&&e.run?1:0,5,dt);
  e.face=damp(e.face??e.dir,e.dir,9,dt); // smooth turn: face crosses zero gradually, width floor keeps body whole
  e.speed=Math.hypot(e.vx||0,e.vy||0)}
-function updateNpc(e,dt,speed){speed*=terrainSpeed(scene,e.x,e.y); // Band3 NPCs also slowed by mud/swamp/sand/snow
+function updateNpc(e,dt,speed){speed*=(roadSpeed(scene,e.x,e.y)??terrainSpeed(scene,e.x,e.y)); // Band5 NPC passable on roads, faster; Band3 terrain slows off-road
  if(blocked(e.x,e.y)){const q=nearestFree(e.x,e.y+140);e.x=q[0];e.y=q[1]} // never stand on roof / inside solid
  let tvx=0,tvy=0;
  if(e.wait>0){e.wait-=dt;e.moving=false;e.phase+=dt*1.6; // Hybrid 12: NPC life - idle NPC turns to face nearby hero
@@ -1847,7 +1973,7 @@ function stepSim(dt){
   if(tapDist<14&&Math.hypot(hero.vx,hero.vy)<70)hero.tx=null;else if(tapDist>1){mx=dx/tapDist;my=dy/tapDist}}
  const ml=Math.hypot(mx,my),want=ml>.12&&!transLock;
  hero.run=want&&(keyRun||ml>.82||(hero.tx!==null&&tapDist>420));
- const top=(S.mount?430+(S.mountLv-1)*18:hero.run?395:215)*terrainSpeed(scene,hero.x,hero.y); // Band3 terrain speed mud/swamp/sand/snow
+ const top=(S.mount?430+(S.mountLv-1)*18:hero.run?395:215)*(roadSpeed(scene,hero.x,hero.y)??terrainSpeed(scene,hero.x,hero.y)); // Band5 roads faster; Band3 terrain speed mud/swamp/sand/snow off-road
  const ease=hero.tx!==null?Math.min(1,.28+tapDist/240):Math.min(1,ml); // tap-to-move decelerates into the ring
  const tvx=want?mx/ml*top*ease:0,tvy=want?my/ml*top*ease*.84:0;
  hero.vx=damp(hero.vx,tvx,want?8.5:10,dt);hero.vy=damp(hero.vy,tvy,want?8.5:10,dt);
@@ -1941,6 +2067,7 @@ function draw(){
  x.save();const rcx=snapCam(cam.x,sc),rcy=snapCam(cam.y,sc);x.translate(W/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0),H/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0));x.rotate(camYaw);x.scale(sc,sc);x.translate(-rcx,-rcy); // Band1: orthographic uniform scale + adjustable yaw rotation, pixel-snapped, shake <=3px
  const img=IMG[w.img];
  drawGround(w);drawHybridTerrain(w);drawBand3Terrain(w); // Band3 layered terrain types details elevation city+3 settlements
+ drawBand5Roads(w); // Band5 road network types width plaza curves edges elevation NPC city+3 settlements
  if(Math.abs(camYaw)>.02)draw3DGeometry(w); // Band1 real 3D prism depth layer, visible while camera rotated
  if(scene!=='city'&&scene!=='settlement')drawRoadLife(w);
  drawGroundDetails(w);drawBand2Graphics(w); // Band2 graphics detail layer city+3 settlements
@@ -3066,7 +3193,7 @@ function compPanel(){let b='<div class="card"><b>🐴 مرکب: '+(S.mount?'اس
 function adoptComp(n,c){if(S.coin<c)return toast('سکه کافی نیست');S.coin-=c;S.comp=n;S.compLv=1;compE.x=hero.x-78;compE.y=hero.y+34;save();sfx('win');toast('🐺 '+n+' همسفرت شد');compPanel()}
 function trainComp(){if(S.coin<60)return toast('سکه کافی نیست');S.coin-=60;S.compLv++;save();toast('همراه سطح '+S.compLv+' شد');compPanel()}
 function trainMount(){if(!S.mount||S.coin<50)return toast('سکه کافی نیست');S.coin-=50;S.mountLv++;save();toast('🐴 اسب خاکستر سطح '+S.mountLv+' · سریع‌تر شد');compPanel()}
-function hybridPanel(){const rows=[['۱ دوربین سه‌ربع','زاویه ۵۵ درجه، سقف و دیوار و بدن کامل دیده می‌شود'],['۲ گرافیک پیکسلی','جزئیات بالا، پیکسل تیز و سایه چندمرحله‌ای'],['۳ زمین لایه‌ای','۹ نوع زمین با زیرنوع، جزئیات طبیعی، تپه و صخره و پله و پل؛ بدون پله از سطحی به سطح دیگر نمی‌روی'],['۴ ساختمان حجمی','در و پنجره و سقف، جامد، سقف پشت ساختمان شفاف'],['۵ جاده‌ها','سنگ‌فرش متصل به ساختمان و میدان و دروازه'],['۶ پوشش گیاهی','درخت متنوع با تنه جامد و سایه'],['۷ اشیای محیطی','نیمکت، فانوس، بشکه، صندوق با مقیاس درست'],['۸ کاراکتر ۸ جهته','راه‌رفتن و دویدن با دست و پا و سایه'],['۹ عمق و سورت','ترتیب نمایش بر اساس جای واقعی پا'],['۱۰ نورپردازی','چرخه شب و روز و نور فانوس و پنجره'],['۱۱ آب زنده','موج و برق نور و پل روی رود'],['۱۲ NPC زنده','گشت، گفت‌وگو و خدمات کنار ساختمان خودشان'],['۱۳ تعامل','در، نیمکت، فانوس، چاه، صندوق و NPC'],['۱۴ داخلی ساختمان','هر ساختمان فضای داخلی مستقل خودش'],['۱۵ دوربین هوشمند','دنبال‌کردن نرم و زوم قابل تنظیم'],['۱۶ رابط کاربری','HUD خلوت، مینی‌مپ و پنل طلایی'],['۱۷ جهان','شهر، ۳ آبادی و ۱۰ منطقه با ۶ محدوده'],['۱۸ انیمیشن محیط','باد، دود، پرنده، آب و خاکستر شب'],['۱۹ فیزیک و برخورد','ساختمان و درخت و سنگ جامد، چمن قابل عبور'],['۲۰ معماری فنی','دوربین، رندر، برخورد، عمق، ذخیره'],['۲۱ تفاوت سبک','خوانایی بالا و عمق زیاد با هم'],['۲۲ نمونه نهایی','شهری، جنگلی و روستایی پیکسلی'],['۲۳ استاندارد نهایی','Hybrid 2.5D Pixel Art RPG']];
+function hybridPanel(){const rows=[['۱ دوربین سه‌ربع','زاویه ۵۵ درجه، سقف و دیوار و بدن کامل دیده می‌شود'],['۲ گرافیک پیکسلی','جزئیات بالا، پیکسل تیز و سایه چندمرحله‌ای'],['۳ زمین لایه‌ای','۹ نوع زمین با زیرنوع، جزئیات طبیعی، تپه و صخره و پله و پل؛ بدون پله از سطحی به سطح دیگر نمی‌روی'],['۴ ساختمان حجمی','در و پنجره و سقف، جامد، سقف پشت ساختمان شفاف'],['۵ جاده‌ها','۹ نوع جاده با عرض مشخص، متصل به در ساختمان‌ها و میدان و دروازه، منحنی و جدول‌دار، پل و پله برای ارتفاع'],['۶ پوشش گیاهی','درخت متنوع با تنه جامد و سایه'],['۷ اشیای محیطی','نیمکت، فانوس، بشکه، صندوق با مقیاس درست'],['۸ کاراکتر ۸ جهته','راه‌رفتن و دویدن با دست و پا و سایه'],['۹ عمق و سورت','ترتیب نمایش بر اساس جای واقعی پا'],['۱۰ نورپردازی','چرخه شب و روز و نور فانوس و پنجره'],['۱۱ آب زنده','موج و برق نور و پل روی رود'],['۱۲ NPC زنده','گشت، گفت‌وگو و خدمات کنار ساختمان خودشان'],['۱۳ تعامل','در، نیمکت، فانوس، چاه، صندوق و NPC'],['۱۴ داخلی ساختمان','هر ساختمان فضای داخلی مستقل خودش'],['۱۵ دوربین هوشمند','دنبال‌کردن نرم و زوم قابل تنظیم'],['۱۶ رابط کاربری','HUD خلوت، مینی‌مپ و پنل طلایی'],['۱۷ جهان','شهر، ۳ آبادی و ۱۰ منطقه با ۶ محدوده'],['۱۸ انیمیشن محیط','باد، دود، پرنده، آب و خاکستر شب'],['۱۹ فیزیک و برخورد','ساختمان و درخت و سنگ جامد، چمن قابل عبور'],['۲۰ معماری فنی','دوربین، رندر، برخورد، عمق، ذخیره'],['۲۱ تفاوت سبک','خوانایی بالا و عمق زیاد با هم'],['۲۲ نمونه نهایی','شهری، جنگلی و روستایی پیکسلی'],['۲۳ استاندارد نهایی','Hybrid 2.5D Pixel Art RPG']];
  show('<div class="card"><b>🧭 دنیای ۲٫۵ بعدی ETRANOM</b><br>دوربین سه‌ربع از بالا با عمق ایزومتریک کنترل‌شده؛ زمین خوانا، ساختمان و درخت و کاراکتر حجمی.</div>'+
  '<div class="row"><span>🔍 زوم دوربین</span><button onclick="S.set.zoom=S.set.zoom>=1.5?.7:Math.min(1.5,S.set.zoom+.2);save();hybridPanel()">'+Math.round(S.set.zoom*100)+'٪</button></div>'+
  '<div class="row"><span>✨ جلوه‌های زنده محیط</span><button onclick="S.fx=S.fx===0?1:0;save();hybridPanel()">'+(S.fx===0?'خاموش':'روشن')+'</button></div>'+
