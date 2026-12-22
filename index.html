@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-wide-spread-v78"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-wide-spread-v78"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-sharp-graphics-v79"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-sharp-graphics-v79"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -145,8 +145,8 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-wide-spread-v78'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
-const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?380000:650000; // mobile crash root: decoded plates + full canvas blew phone RAM, tab kicked out
+const BUILD='2026-12-22-sharp-graphics-v79'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?950000:1700000; // sharp: near native DPR
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=IS_MOBILE?.08:.16; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function mkCanvas(w,h){const c=document.createElement('canvas');c.width=Math.max(2,Math.round(w)||2);c.height=Math.max(2,Math.round(h)||2);return c} // safe canvas: width assignment can never hit undefined
@@ -308,12 +308,12 @@ function save(){clampSave();S._sig=saveSig();try{const prev=localStorage.getItem
 // canvas; per frame we blit only the visible crop of that small canvas
 // (never re-rasterise a 2048px plate, never full-plate minimap redraw).
 const plateCache=new Map(),plateMiss=new Map();
-function plateCanvas(img,maxW){maxW=maxW||(IS_MOBILE?512:704);if(!img||!img.complete||!img.naturalWidth||img._ready===false)return null; // first-load dark root: wait for real decode, never rasterise blank plate
+function plateCanvas(img,maxW){maxW=maxW||(IS_MOBILE?1152:1408); // sharp plate raster near full resolutionif(!img||!img.complete||!img.naturalWidth||img._ready===false)return null; // first-load dark root: wait for real decode, never rasterise blank plate
  const k=img.src+'@'+maxW;let c=plateCache.get(k);if(c)return c;
- if(performance.now()-(plateMiss.get(k)||0)<700)return null; // half-res pixel raster, 4x less raster (FPS root)
+ if(performance.now()-(plateMiss.get(k)||0)<700)return null; // full-res sharp pixel raster, cached once
  if(!c){c=document.createElement('canvas');const sc=Math.min(1,maxW/img.naturalWidth);
   c.width=Math.max(2,Math.round(img.naturalWidth*sc));c.height=Math.max(2,Math.round(img.naturalHeight*sc));
-  const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,0,0,c.width,c.height);
+  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(img,0,0,c.width,c.height); // high-quality downscale, sharp upscale
   // FPS-stable: no getImageData GPU readback stall; decode gate (_ready) proves the plate before raster
   plateCache.set(k,c);while(plateCache.size>(IS_MOBILE?3:6)){const ok=plateCache.keys().next().value,oc=plateCache.get(ok);plateCache.delete(ok);try{oc.width=oc.height=1}catch(_){}}}return c} // LRU cap: old scene rasters freed, never accumulate
 const WIDE={factor:1.5,cx:704,designs:['wide-spread-city.webp','wide-spread-settlements.webp']}; // wide spread: city+settlements widened, buildings farther apart, NO buildings added
@@ -1682,13 +1682,13 @@ function drawOuterRaw(w,b,g){
 const outerCache={};
 function drawOuter(w,b){ // outer roads/pattern/plazas pre-rendered ONCE per scene; per frame only a crop blit (FPS)
  let c=outerCache[scene];
- if(!c){const sc=.12;c=mkCanvas(w.w*sc,w.h*sc); // FPS-stable outer cache lighter (FPS10-11 outer cache lighter), core plate stays sharp pixel
+ if(!c){const sc=IS_MOBILE?.2:.3;c=mkCanvas(w.w*sc,w.h*sc); // sharp outer cache, was .12 blurry
   const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   g.setTransform(sc,0,0,sc,w.ox*sc,w.oy*sc);
   drawOuterRaw(w,{x0:-w.ox,y0:-w.oy,x1:w.pw+w.ox,y1:w.ph+w.oy},g);
   outerCache[scene]=c}
  const vx=Math.max(-w.ox,b.x0),vy=Math.max(-w.oy,b.y0),vx1=Math.min(w.pw+w.ox,b.x1),vy1=Math.min(w.ph+w.oy,b.y1);
- if(vx1<=vx||vy1<=vy)return;const sc=.12;
+ if(vx1<=vx||vy1<=vy)return;const sc=IS_MOBILE?.2:.3;
  x.drawImage(c,(vx+w.ox)*sc,(vy+w.oy)*sc,(vx1-vx)*sc,(vy1-vy)*sc,vx,vy,vx1-vx,vy1-vy)}
 
 // Hand-designed Ash City ground: every cobble framed separately, wide stone
@@ -2723,7 +2723,7 @@ function loopBody(t){
 function draw(){
  if(!W||!H||!DPR)rs();
  const w=WORLD[scene]||WORLD.city,sc=scale();frameBounds=viewBounds();frameProps=propsInView(frameBounds); // one spatial query per frame, reused (FPS)
- x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle=scene==='inside'?'#17102a':scene==='ironhollow'?'#4a3d33':scene==='rootwood'?'#2b4a31':scene==='settlement'?'#54683a':'#3d4a3a';x.fillRect(0,0,W,H); // edge fill harmonised per place, no bright green bandsif(Math.abs(camYaw)>.01) // clean map edge: dark grass, never purple void edge{try{x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(0,0,W,H)}catch(e){}} // rotation corners filled ground, never empty void
+ x.setTransform(DPR,0,0,DPR,0,0);x.imageSmoothingEnabled=false; // sharp pixel upscalex.fillStyle=scene==='inside'?'#17102a':scene==='ironhollow'?'#4a3d33':scene==='rootwood'?'#2b4a31':scene==='settlement'?'#54683a':'#3d4a3a';x.fillRect(0,0,W,H); // edge fill harmonised per place, no bright green bandsif(Math.abs(camYaw)>.01) // clean map edge: dark grass, never purple void edge{try{x.fillStyle=animeGroundPattern(scene==='rootwood'?'wood':scene==='ironhollow'?'mine':scene==='settlement'?'farm':'city');x.fillRect(0,0,W,H)}catch(e){}} // rotation corners filled ground, never empty void
  x.save();const rcx=snapCam(cam.x,sc),rcy=snapCam(cam.y,sc);x.translate(W/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0),H/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0));x.rotate(camYaw);x.scale(sc,sc);x.translate(-rcx,-rcy); // Band1: orthographic uniform scale + adjustable yaw rotation, pixel-snapped, shake <=3px
  const img=IMG[w.img];
  const cleanCore=['city','settlement','rootwood','ironhollow'].includes(scene); // clean first-superb map: plate is the map, band systems stay, overlay layers off
