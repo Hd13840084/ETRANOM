@@ -1,0 +1,40 @@
+{
+  "version": "2056.0.0",
+  "generator": "procedural-svg-pose-prototype",
+  "assetCount": 0,
+  "directions": [
+    "south",
+    "south-east",
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west"
+  ],
+  "states": {
+    "idle": {
+      "frames": 6,
+      "fps": 6,
+      "loop": true
+    },
+    "walk": {
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "run": {
+      "frames": 8,
+      "fps": 20,
+      "loop": true
+    },
+    "interact": {
+      "frames": 8,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "assets": [],
+  "visual_assets_status": "retired_pending_redesign",
+  "note_fa": "ساختار حالت‌ها و جهت‌های حرکت برای حفظ قرارداد انیمیشن باقی مانده؛ فایل‌های تصویری اطلس حذف شده‌اند و باید در بازطراحی آینده جایگزین شوند."
+}
