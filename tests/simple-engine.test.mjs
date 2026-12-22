@@ -3,8 +3,8 @@ import { readFileSync, statSync, readdirSync, existsSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 132000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-23-entry-class-supabase-v176'"), 'build v162 FPS first, regions/settlements/cats/online kept');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 145000, 'city index stays light');
+assert.ok(html.includes("const BUILD='2026-12-23-entry-class-exact-supabase-v177'"), 'build v162 FPS first, regions/settlements/cats/online kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -19,7 +19,7 @@ const images=[];
 (function walk(d){for(const e of readdirSync(d,{withFileTypes:true})){if(e.name==='.git')continue;
  const p=d+'/'+e.name; if(e.isDirectory())walk(p);
  else if(/\.(webp|png|jpe?g|gif|svg|ico|avif|mp4|webm)$/i.test(e.name))images.push(p)}})(new URL('..',import.meta.url).pathname.replace(/\/$/,''));
-assert.equal(images.length,102,'previous 43 + 10 separate region plates + 50 separate zone plates - old compressed regions map: '+images.join(','));
+assert.equal(images.length,103,'previous 43 + 10 separate region plates + 50 separate zone plates - old compressed regions map: '+images.join(','));
 for(const k of ['v143 legs slower','natural entrance in city plate + golden button only','wider interior camera so furniture is smaller and harmonious','old unnatural motion replaced'])
   assert.ok(html.includes(k),'v142/v143 design '+k);
 for(const k of ['function updateEntrance','entranceAnim','type:\'entrance\'','⬆️ ورود به','⬇️ خروج از','natural entrance in city plate + golden button only','exit entrance ring only, no door shape','building footprint solid, natural entrance step open','complete wall around city impassable','function insideWall','WALL_POLY'])
