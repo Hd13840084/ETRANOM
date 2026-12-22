@@ -131,7 +131,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // ETRANOM living simple engine: one canvas, painted plates, world camera, wandering NPCs.
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
-const cv=document.getElementById('cv'),x=cv.getContext('2d');
+const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
 const BUILD='2026-12-22-purple-recovery-2'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=innerWidth>900?.42:.52,detail=.3; // FPS24 raise: start lighter, adapt up only when smooth
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
@@ -237,7 +237,7 @@ function loadSave(){const parse=k=>{try{const v=JSON.parse(localStorage.getItem(
  if(main&&bak&&rich(bak)>rich(main)&&main.lv<=1&&!(main.coin>0))return bak; // empty/reset main, richer backup wins
  return main||bak||{lv:1,coin:160,hp:100,mp:50,pot:3,st:60,xp:0,mat:{}}}
 let S=loadSave();
-S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;S.story??=0;S.bosses??={};S.lore??={};S.day??=null;S.audit??=[];S.admin??=0;S.mkt??={sold:0,bought:0};S.sakura??='';S.cards??={};S.fish??={};S.garden??={};S.aura??=0;S.auras??={0:1}; // region postcards collectedIMG.hero.src='assets/redesign/anime/hero-'+S.cls+'.webp?v='+BUILD;if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
+S.st??=60;S.xp??=0;S.mat??={};S.atk??=0;S.def??=0;S.bless??=0;S.mount??=0;S.quest??=null;S.qdone??=0;S.fx??=1;S.nq??={};S.nqDone??={};S.chests??={};S.snd??=1;S.evDone??={};S.legion??=0;S.kills??=0;S.tower??=1;S.dunBest??=0;S.shrines??={};S.relics??=0;S.amb??=1;S.rare??={};S.week??=null;S.ach??={};S.prof??={};S.mail??=null;S.comp??='';S.compLv??=1;S.mountLv??=1;S.set??={zoom:1,labels:1,vibe:1};S.cls??='warrior';S.spec??=2;S.sk??={fire:1,slash:1,heal:1};S.tal??={power:0,guard:0,vital:0,focus:0};S.pvp??={w:0,l:0,r:1000};S.party??=[];S.guild??='انجمن تورن';S.gxp??=0;S.story??=0;S.bosses??={};S.lore??={};S.day??=null;S.audit??=[];S.admin??=0;S.mkt??={sold:0,bought:0};S.sakura??='';S.cards??={};S.fish??={};S.garden??={};S.aura??=0;S.auras??={0:1};S.zm??={};IMG.hero.src='assets/redesign/anime/hero-'+S.cls+'.webp?v='+BUILD;if(!S.mail)S.mail=[{id:'welcome',from:'انجمن تورن',title:'خوش آمدی قهرمان',body:'شهر خاکستر منتظر توست. این هدیه شروع راه است.',coin:80,pot:1,read:0,got:0},{id:'mira',from:'میرا',title:'اسب و همراه',body:'در اصطبل می‌توانی اسب خاکستر را پرورش دهی و از منوی همراه، همسفرت را انتخاب کنی.',coin:0,pot:0,read:0,got:0}];
 // save integrity (security): clamp tampered/corrupt values, checksum on every save
 function clampSave(){if(!S.mat||typeof S.mat!=='object')S.mat={};if(!S.set||typeof S.set!=='object')S.set={zoom:1,labels:1,vibe:1};S.set.zoom=Math.min(1.25,Math.max(.85,+S.set.zoom||1));if(!['warrior','wizard','ranger','priest','assassin','paladin','shaman','summoner','monk','gunner'].includes(S.cls))S.cls='warrior';S.lv=Math.min(100,Math.max(1,S.lv|0||1));S.coin=Math.min(9999999,Math.max(0,S.coin|0));S.pot=Math.min(999,Math.max(0,S.pot|0));S.atk=Math.min(9999,Math.max(0,S.atk|0));S.def=Math.min(9999,Math.max(0,S.def|0));S.hp=Math.max(1,Math.min(100+(S.lv-1)*24,S.hp|0||100));S.mp=Math.max(0,Math.min(50+(S.lv-1)*10,S.mp|0));for(const k in S.mat)S.mat[k]=Math.min(9999,Math.max(0,S.mat[k]|0))}
 function saveSig(){let h=5381;const t=[S.lv,S.coin,S.pot,S.atk,S.def,S.kills,S.qdone].join(':');for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h}
@@ -248,7 +248,7 @@ function save(){clampSave();S._sig=saveSig();try{const prev=localStorage.getItem
 // canvas; per frame we blit only the visible crop of that small canvas
 // (never re-rasterise a 2048px plate, never full-plate minimap redraw).
 const plateCache=new Map();
-function plateCanvas(img,maxW=2048){if(!img||!img.complete||!img.naturalWidth)return null;
+function plateCanvas(img,maxW=1400){ // capped raster
  const k=img.src+'@'+maxW;let c=plateCache.get(k);
  if(!c){c=document.createElement('canvas');const sc=Math.min(1,maxW/img.naturalWidth);
   c.width=Math.max(2,Math.round(img.naturalWidth*sc));c.height=Math.max(2,Math.round(img.naturalHeight*sc));
@@ -280,6 +280,18 @@ const ZONE_FOE=['جوان','وحشی','کهن','سایه‌رو','نخبه','�
 const ZONE_NODE=[['🌿','گیاه'],['⛏','سنگ'],['🔮','کریستال'],['🍄','قارچ'],['🪵','چوب کهن'],['💎','جوهر']];
 function zoneNodePos(){const w=WORLD[scene];return{x:240+curArea()*60,y:w.ph-(curArea()+.5)*(w.ph/6)}}
 function zoneLoot(){const r=scene==='forest'?1:curRegion;return r===1?'پوست خاکستر':REGIONS[r].loot}
+// Zone mastery: each of 60 zones has its own goal — 3 battle wins + 1 gather — with a one-time reward.
+function zmKey(){return (scene==='forest'?1:curRegion)+'-'+curArea()}
+function zmState(){S.zm??={};return S.zm[zmKey()]??={k:0,g:0,done:0}}
+function zmProg(kind){if(scene!=='forest'&&scene!=='region')return '';const z=zmState();if(z.done)return '';
+ z[kind]=Math.min(kind==='k'?3:1,(z[kind]||0)+1);
+ if(z.k>=3&&z.g>=1){z.done=1;const r=scene==='forest'?1:curRegion,coin=60+r*20+curArea()*15,xp=40+r*10;
+  S.coin+=coin;S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}
+  const loot=zoneLoot();S.mat[loot]=(S.mat[loot]||0)+2;
+  return '🏅 تسلط '+areaName()+' کامل شد! +'+coin+' سکه، +'+xp+' تجربه، +۲ '+loot}
+ return ''}
+function zmLine(){if(scene!=='forest'&&scene!=='region')return '';const z=zmState();
+ return '<br>🏅 تسلط '+areaName()+': '+(z.done?'✅ کامل':'⚔ '+z.k+'/۳ · '+ZONE_NODE[curArea()][0]+' '+z.g+'/۱')}
 const MAP10=3.1623; // 10x AREA (linear x3.162): spacious outer districts + road network around the anime core plate; hero/building sizes unchanged
 const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP10:1)),h:Math.round(ph*(big?MAP10:1)),ox:Math.round(pw*(big?MAP10-1:0)/2),oy:Math.round(ph*(big?MAP10-1:0)/2)});
 const WORLD={city:mkW(2048,1536,'city'),inside:mkW(1792,1344,'inside',0),forest:mkW(1408,1760,'forest'),settlement:mkW(1408,1760,'settlement'),rootwood:mkW(1408,1760,'rootwood'),ironhollow:mkW(1408,1760,'ironhollow'),region:mkW(1408,1760,'region2')};
@@ -605,12 +617,18 @@ function sprite(img,e,name){
 }
 const faCanvas=t=>String(t).replace(/\u200c/g,' ');
 const _textW=new Map();function textW(font,t){const k=font+'|'+t;let w=_textW.get(k);if(w===undefined){x.font=font;w=x.measureText(t).width;_textW.set(k,w)}return w} // cached measureText (FPS) // canvas Tahoma mangles ZWNJ: نیم‌فاصله -> space on canvas only
-const signW=new Map();function sign(t,cx,cy,alpha){t=faCanvas(t);x.save();x.globalAlpha=alpha;x.font='800 16px Tahoma';
- let w=signW.get(t);if(!w){w=x.measureText(t).width+26;signW.set(t,w)}const b=frameBounds||viewBounds();
- cx=Math.max(b.x0+120+w/2,Math.min(b.x1-120-w/2,cx)); // label never clipped at screen edge
- x.fillStyle='rgba(73,44,24,.92)';x.strokeStyle='#c9a227';x.lineWidth=3;
- x.beginPath();x.roundRect(cx-w/2,cy-19,w,37,11);x.fill();x.stroke();
- x.fillStyle='#ffe9a8';x.textAlign='center';x.fillText(t,cx,cy+8);x.restore()}
+const signCache=new Map();function sign(t,cx,cy,alpha){t=faCanvas(t); // sign pre-rendered once, blitted per frame: no fillText in hot loop (FPS) + anime pink wood sign
+ let sp=signCache.get(t);
+ if(!sp){x.font='800 16px Tahoma';const w=Math.ceil(x.measureText(t).width)+30;
+  const c=document.createElement('canvas');c.width=w*2;c.height=80;const g=c.getContext('2d');g.scale(2,2);
+  g.fillStyle='rgba(74,36,64,.94)';g.strokeStyle='#ffb7d9';g.lineWidth=2.5;
+  g.beginPath();g.roundRect(2,2,w-4,36,13);g.fill();g.stroke();
+  g.fillStyle='#ffe3f1';g.font='800 16px Tahoma';g.textAlign='center';g.fillText(t,w/2,26);
+  g.fillStyle='#ff8fc0';g.beginPath();g.arc(11,20,3.4,0,7);g.arc(w-11,20,3.4,0,7);g.fill(); // sakura rivets
+  sp={c,w};signCache.set(t,sp)}
+ const b=frameBounds||viewBounds();
+ cx=Math.max(b.x0+120+sp.w/2,Math.min(b.x1-120-sp.w/2,cx)); // label never clipped at screen edge
+ x.save();x.globalAlpha=alpha;x.drawImage(sp.c,cx-sp.w/2,cy-20,sp.w,40);x.restore()}
 function ring(cx,cy,r,col){x.strokeStyle=col;x.lineWidth=5;x.beginPath();x.ellipse(cx,cy,r,r*.42,0,0,7);x.stroke()}
 
 // Outer districts: cached ground pattern + wide avenues/ring road/diagonals/plazas.
@@ -837,7 +855,7 @@ function drawGround(w){
  }
 }
 // --- every prop designed separately, animated on its own frame phase ---
-let frameBounds=null;
+let frameBounds=null,frameProps=[];
 function drawProp(q){
  const b=frameBounds||viewBounds();if(!inView(q,b))return;
  const ph=q.seed,sw=Math.sin(tNow*2.3+ph),sw2=Math.sin(tNow*3.7+ph*2),lite=detail<.85;
@@ -1016,7 +1034,7 @@ function drawRoadLife(w){ // anime road life: lamps, signposts, sakura petals �
   x.beginPath();x.ellipse(0,0,7,4,0,0,7);x.fill();x.restore()}}
 function drawGroundDetails(w){
  const b=frameBounds||viewBounds();
- for(const q of propsInView(b))if(scene!=='city'&&scene!=='forest'&&!q.tall&&((q.seed*37)%1)<detail+.25)drawProp(q); // detail budget sheds ground dressing first
+ for(const q of frameProps)if(scene!=='city'&&scene!=='forest'&&!q.tall&&((q.seed*37)%1)<detail+.25)drawProp(q); // detail budget sheds ground dressing first
 }
 // the crystal fountain as its own animated structure, not part of a plate
 function drawFountain(){
@@ -1290,7 +1308,7 @@ function loopBody(t){
 }
 function draw(){
  if(!W||!H||!DPR)rs();
- const w=WORLD[scene]||WORLD.city,sc=scale();frameBounds=viewBounds();
+ const w=WORLD[scene]||WORLD.city,sc=scale();frameBounds=viewBounds();frameProps=propsInView(frameBounds); // one spatial query per frame, reused (FPS)
  x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#17102a';x.fillRect(0,0,W,H);
  x.save();x.translate(W/2,H/2);x.scale(sc,sc);x.translate(-cam.x,-cam.y);
  const img=IMG[w.img];
@@ -1411,7 +1429,7 @@ function draw(){
  // unified painter's algorithm: buildings, fountain, tall props, furniture,
  // counter and bodies all sort by their ground-contact Y, frame by frame
  const ents=[];
- for(const q of propsInView(frameBounds))if(q.tall){ // movement FPS prop budget: small dressing sheds first
+ for(const q of frameProps)if(q.tall){ // movement FPS prop budget: small dressing sheds first
   if(detail<.3&&q.kind!=='tree'&&q.kind!=='burntTree'&&Math.hypot(q.x-hero.x,q.y-hero.y)>520)continue;
   if(detail<.18&&(q.kind==='bush'||q.kind==='crate'||q.kind==='barrel')&&Math.hypot(q.x-hero.x,q.y-hero.y)>340)continue;
   ents.push({y:q.y,fn:()=>drawProp(q)})} // tall props depth-sorted with bodies in every scene
@@ -1591,9 +1609,9 @@ function action(){ambience();if(!near||transLock)return;
  else if(near.prevRegion){if(curRegion<=2)throughDoor('جنگل سوخته','منطقه ۱',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',704,300)});else throughDoor('منطقه '+(curRegion-1),'برگشت',()=>{curRegion--;wolf.n=REGIONS[curRegion].foe;go('region',704,300)})}
  else if(near.gather){const rg=scene==='region'?curRegion:1,gk='g'+rg+'-a'+curArea()+'-'+new Date().toDateString();
   if(S.chests[gk])toast('این گره امروز جمع شده؛ فردا دوباره پر می‌شود 🌱');
-  else{S.chests[gk]=1;const loot=zoneLoot(),wb=weather()[2],n=1+curArea()+(curArea()===5?2:0)+wb; // weather gather bonusS.mat[loot]=(S.mat[loot]||0)+n;
+  else{S.chests[gk]=1;const loot=zoneLoot(),wb=weather()[2],n=1+curArea()+(curArea()===5?2:0)+wb;S.mat[loot]=(S.mat[loot]||0)+n;const zm=zmProg('g'); // weather gather bonus
    S.prof.herb=(S.prof.herb||0)+5+curArea()*2;sfx('quest');save();
-   toast(ZONE_NODE[curArea()][0]+' از '+areaName()+' جمع کردی: +'+n+' '+loot+(wb?' · '+weather()[0]+' هوای '+weather()[1]+' +'+wb:'')+' · گیاه‌شناسی +'+(5+curArea()*2))}}
+   toast(ZONE_NODE[curArea()][0]+' از '+areaName()+' جمع کردی: +'+n+' '+loot+(wb?' · '+weather()[0]+' هوای '+weather()[1]+' +'+wb:'')+' · گیاه‌شناسی +'+(5+curArea()*2)+(zm?' · '+zm:''))}}
  else if(near.battle)battle();
  else if(scene==='region'||scene==='forest'){const rg=scene==='region'?curRegion:1,shKey=rg+'-a'+curArea(),shX=320+curArea()*190,shY=1760-(curArea()+.5)*(1760/6);
   if(!S.shrines[shKey]&&Math.hypot(hero.x-shX,hero.y-shY)<190){S.shrines[shKey]=1;S.relics++;const up=curArea()===5?'def':'atk';S[up]+=2+rg;sfx('quest');save();toast('🗿 زیارتگاه پنهان '+areaName()+' را یافتی! یادگار کهن +'+(2+rg)+' '+(up==='atk'?'حمله':'دفاع')+' (یادگارها: '+S.relics+'/۶۰)')}
@@ -1605,7 +1623,7 @@ function action(){ambience();if(!near||transLock)return;
 const fa=n=>Number(n).toLocaleString('fa-IR');
 let hudKey='';
 function renderHud(){
- const key=[S.lv,S.coin,S.hp,S.mp,S.xp,S.pot,S.qdone,S.kills].join('|');
+ const key=[S.lv,S.coin,S.hp,S.mp,S.xp,S.pot,S.qdone,S.kills,scene,(scene==='forest'||scene==='region')?curArea():-1,JSON.stringify(S.zm||{})].join('|');
  if(key===hudKey)return;hudKey=key;
  const $=id=>document.getElementById(id);
  $('lvb').textContent='سطح '+fa(S.lv)+' از ۱۰۰';$('coinv').textContent=fa(S.coin);$('potn').textContent=fa(S.pot);
@@ -1618,6 +1636,7 @@ function renderHud(){
   tr.innerHTML='<b>'+(qReady(n)?'?':'📜')+' '+q.title+'</b><br>'+q.desc+'<br>پیشرفت: <b>'+fa(qHave(n))+' از '+fa(qNeed(n))+'</b><br>'+(qReady(n)?'✅ پیش '+n+' در '+NPC_HOME[n][0]+' برگرد':'دهنده: '+n+' · '+NPC_HOME[n][0])+(activeQ.length>1?'<br>+'+fa(activeQ.length-1)+' مأموریت دیگر':'')}
  else if(S.quest){tr.style.display='block';
   tr.innerHTML='<b>📜 مأموریت انجمن</b><br>دو دسته گرگ جنگل سوخته را شکست بده<br>پیشرفت: <b>'+fa(S.quest.have)+' از '+fa(S.quest.need)+'</b>'+(S.quest.have>=S.quest.need?'<br>✅ به انجمن تورن برگرد':'')}
+ else if(zmLine()){tr.style.display='block';tr.innerHTML='<b>🌲 '+(scene==='forest'?'جنگل سوخته':'منطقه '+curRegion+' · '+REGIONS[curRegion].n)+'</b>'+zmLine()+'<br><small>۳ پیروزی + ۱ جمع‌آوری در این محدوده = جایزه تسلط</small>'}
  else tr.style.display='none';
 }
 function quickPotion(){
@@ -1967,7 +1986,7 @@ function closeBattle(){document.getElementById('battle').style.display='none';B=
 function bVictory(){sfx('win');
  if(S.quest)S.quest.have=Math.min(S.quest.need,S.quest.have+1);qEvent('battle');if(S.bless)S.bless--;const mode=B.mode,wave=B.wave,rs=1+(curRegion-1)*.45+curArea()*.12,coin=Math.round((34+S.lv*9)*rs*(mode?1+wave*.25:1)*(evIdx()===0?1.5:1)),xp=Math.round((63+S.lv*12)*rs*(mode?1+wave*.25:1)),old=S.lv; if(mode==='tower')S.tower=Math.min(20,wave+1); if(mode==='dungeon')S.dunBest=Math.max(S.dunBest,wave);
  S.coin+=coin;S.xp+=xp;while(S.xp>=S.lv*100&&S.lv<100){S.xp-=S.lv*100;S.lv++}
- S.kills+=B.foes.length;weekProg('kills',B.foes.length);dayProg('kills',B.foes.length);if(curArea()===5&&!mode){S.bosses[curRegion]=(S.bosses[curRegion]||0)+1;S.lore['boss'+curRegion]=1}const mats=[];let rareDrop=null;
+ S.kills+=B.foes.length;const zmMsg=mode?'':zmProg('k');weekProg('kills',B.foes.length);dayProg('kills',B.foes.length);if(curArea()===5&&!mode){S.bosses[curRegion]=(S.bosses[curRegion]||0)+1;S.lore['boss'+curRegion]=1}const mats=[];let rareDrop=null;
  if(Math.random()<Math.min(.22,.04+curArea()*.015+(curArea()===5?.08:0)+(mode?.03:0)))rareDrop=grantRare(curRegion+curArea()+S.kills); // rare item drop, likelier from bosses/tower/dungeon
  B.foes.forEach(f=>{mats.push(f.loot);if(Math.random()<.35)mats.push(f.loot); // bonus drop
   if(curArea()===5)mats.push(f.loot); // boss/mini-boss: extra material (source)
@@ -1987,7 +2006,7 @@ function bVictory(){sfx('win');
  '<div class="loot"><span>تجربه دریافت‌شده</span><b>XP '+xp+' ✦</b></div>'+
  (rareDrop?'<div class="loot"><span>'+rareDrop[0]+' آیتم نادر: '+rareDrop[1]+'</span><b>+'+rareDrop[3]+' '+(rareDrop[2]==='atk'?'حمله':'دفاع')+' 💎</b></div>':'')+
  [...new Set(mats)].map(m=>'<div class="loot"><span>'+m+'</span><b>'+mats.filter(v=>v===m).length+'×</b></div>').join('')+
- '<div class="loot"><span>سطح فعلی</span><b>'+S.lv+(S.lv>old?' 🎉 ارتقا!':'')+'</b></div>'+
+ '<div class="loot"><span>سطح فعلی</span><b>'+S.lv+(S.lv>old?' 🎉 ارتقا!':'')+'</b></div>'+(zmMsg?'<div class="loot"><span>تسلط محدوده</span><b>'+zmMsg+'</b></div>':'')+
  (mode==='tower'&&wave<20?'<button class="pill" style="width:100%;margin-top:16px" onclick="battle(\'tower\','+(wave+1)+')">🏯 طبقه بعدی برج ('+(wave+1)+' از ۲۰)</button>':mode==='dungeon'&&wave<6?'<button class="pill" style="width:100%;margin-top:16px" onclick="battle(\'dungeon\','+(wave+1)+')">🕳 موج بعدی سیاه‌چال ('+(wave+1)+' از ۶)</button>':'')+
  '<button class="pill" style="width:100%;margin-top:16px" onclick="closeBattle();wolf.respawn=performance.now()/1000+25;wolf.x=1250;wolf.y=560;toast(\'غنایم به کیف اضافه شد 🎒\')">ادامه ماجراجویی</button>'+
  '</div></div>';B=null;
