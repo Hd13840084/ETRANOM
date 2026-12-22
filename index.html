@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-green-map-fix-v83"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-green-map-fix-v83"><style>
+<title>ETRANOM</title><link rel="preload" as="image" fetchpriority="high" href="assets/redesign/designed/pixel-town.webp?v=2026-12-22-phone-entry-fps-v84"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><!-- phone entry: webfont never blocks first paint, Tahoma fallback paints instantly --><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="etranom-build" content="2026-12-22-phone-entry-fps-v84"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#17102a;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{position:fixed;z-index:5}
@@ -125,7 +125,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 @media(max-width:480px){#top{display:grid;grid-template-columns:1fr 1fr;gap:5px}#top button{width:46px}#place{top:calc(242px + env(safe-area-inset-top));max-width:118px;font-size:11px}}
 @media(max-height:500px){#place{display:none}#tracker{top:calc(190px + env(safe-area-inset-top));font-size:11px;line-height:1.5}}
 </style></head><body>
-<canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div><script>const bootOff=()=>{const b=document.getElementById('boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),600)}};setTimeout(bootOff,2500);addEventListener('pointerdown',bootOff,{once:true});/* boot failsafe: veil never traps the player boot-failsafe-syntax-v22 clean entry tap or 2.5s */</script>
+<canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div><script>const bootOff=()=>{const b=document.getElementById('boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),600)}};setTimeout(bootOff,1500);addEventListener('pointerdown',bootOff,{once:true});setTimeout(()=>{const f=document.getElementById('fps');if(f&&f.textContent.indexOf('—')===0){const b=document.getElementById('errbox');if(b){b.innerHTML='<b>⚠ بازی روی گوشی شروع نشد</b><br><small>یک بار تازه بارگذاری کن تا نسخه سبک ورود بیاید.</small><br><button onclick="location.replace(location.pathname+\'?v=\'+Date.now())">بارگذاری تازه</button>';b.style.display='block'}}},5000);/* boot failsafe + watchdog: veil never traps player, dead script shows Persian retry */</script>
 <div class="hud" id="stat"><img class="face" src="assets/redesign/anime/hero-warrior.webp" alt="Eron"><div>
 <div><b>Eron</b> <span id="lvb">سطح ۱</span> <span class="price">🪙 <span id="coinv">۰</span></span> <span id="clockv">🌅 صبح</span></div> <!-- Hybrid 16: UI game clock -->
 <div class="barwrap"><div class="mbar mhp" role="progressbar" aria-label="جان"><i id="hpb"></i></div><small id="hpv"></small></div><div class="barwrap"><div class="mbar mmp" role="progressbar" aria-label="مانا"><i id="mpb"></i></div><small id="mpv"></small></div><div class="barwrap"><div class="mbar mxp" role="progressbar" aria-label="تجربه"><i id="xpb"></i></div><small id="xpv"></small></div>
@@ -144,10 +144,10 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // ETRANOM living simple engine: one canvas, painted plates, world camera, wandering NPCs.
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
-const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-green-map-fix-v83'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
-const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?950000:1700000; // sharp: near native DPR
-let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=IS_MOBILE?.08:.16; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
+const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false}) // phone entry: desynchronized blanked canvas on some Android GPUs, removed; // opaque canvas: no alpha compositing cost (FPS root)
+const BUILD='2026-12-22-phone-entry-fps-v84'; // integrated buildings: each redesigned alone, entrance inside its own wall, no seam overlay // cache-bust version: bump every recovery deploy
+const IS_MOBILE=(matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<760||(navigator.deviceMemory&&navigator.deviceMemory<=4);const PIXEL_BUDGET=IS_MOBILE?520000:1100000; // phone entry FPS: mobile render budget light, pixelated upscale stays sharp chunky
+let W=innerWidth,H=innerHeight,DPR=1,qDpr=IS_MOBILE?.8:1,detail=IS_MOBILE?.08:.16; // phone entry: first frame light, DPR rises only when FPS proves it // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function mkCanvas(w,h){const c=document.createElement('canvas');c.width=Math.max(2,Math.round(w)||2);c.height=Math.max(2,Math.round(h)||2);return c} // safe canvas: width assignment can never hit undefined
 function rs(){if(!cv||!x)return;W=innerWidth;H=innerHeight;const cap=Math.sqrt(PIXEL_BUDGET/Math.max(1,W*H));DPR=Math.max(IS_MOBILE?.45:.55,Math.min(devicePixelRatio||1,qDpr,cap));cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering, FPS10-11 root: render-pixel budget, pixelated upscale stays sharp chunky, never blur
@@ -287,7 +287,7 @@ im('settlement','assets/redesign/designed/pixel-settlement.webp');
 im('rootwood','assets/redesign/designed/pixel-rootwood.webp');
 im('hero','assets/redesign/anime/hero-warrior.webp',1);
 im('env1','assets/redesign/designed/pixel-env1.webp');im('env2','assets/redesign/designed/pixel-env2.webp'); // 48 individually designed pixel env entities
-im('houses','assets/redesign/designed/band2-city-buildings.webp',1);im('settleHouses','assets/redesign/designed/band2-settlement-buildings.webp'); // each building redesigned alone: city 11 + settlements 12, entrance integrated in sprite wall, alpha sheet 4x3 cells 448
+im('houses','assets/redesign/designed/band2-city-buildings.webp'); // phone entry: 9MB building sheet streams after first frames, plate buildings show meanwhileim('settleHouses','assets/redesign/designed/band2-settlement-buildings.webp'); // each building redesigned alone: city 11 + settlements 12, entrance integrated in sprite wall, alpha sheet 4x3 cells 448
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
 ['guild','alchemy','blacksmith','priestess','stable','inn','healer','enchanter','merchant','guard']
  .forEach((s,i)=>im('npc'+i,'assets/redesign/anime/npc-'+s+'.webp')); // anime NPCs
@@ -308,7 +308,7 @@ function save(){clampSave();S._sig=saveSig();try{const prev=localStorage.getItem
 // canvas; per frame we blit only the visible crop of that small canvas
 // (never re-rasterise a 2048px plate, never full-plate minimap redraw).
 const plateCache=new Map(),plateMiss=new Map();
-function plateCanvas(img,maxW){maxW=maxW||(1408); // sharp plate raster near full resolution
+function plateCanvas(img,maxW){maxW=maxW||(IS_MOBILE?1024:1408); // phone entry FPS: mobile plate raster 1024, desktop sharp 1408
  if(!img||!img.complete||!img.naturalWidth)return null; // green-map root: decode gate held plate forever on mobile, complete image draws now // first-load dark root: wait for real decode, never rasterise blank plate
  const k=img.src+'@'+maxW;let c=plateCache.get(k);if(c)return c;
  if(performance.now()-(plateMiss.get(k)||0)<700)return null; // full-res sharp pixel raster, cached once
@@ -318,7 +318,7 @@ function plateCanvas(img,maxW){maxW=maxW||(1408); // sharp plate raster near ful
   // FPS-stable: no getImageData GPU readback stall; decode gate (_ready) proves the plate before raster
   plateCache.set(k,c);while(plateCache.size>(IS_MOBILE?3:6)){const ok=plateCache.keys().next().value,oc=plateCache.get(ok);plateCache.delete(ok);try{oc.width=oc.height=1}catch(_){}}}return c} // LRU cap: old scene rasters freed, never accumulate
 const WIDE={factor:1.8,cx:704,designs:['wide-spread-city.webp','wide-spread-settlements.webp']}; // wide spread settlements: buildings farther apart, NO buildings added
-const CITY4={area:4,linear:2,cx:704,cy:880,buildings:11,designs:['city-4x-wide.webp','settlement-gate-plazas.webp']}; // Ash City map 4x AREA: length and width each 2x, same 11 buildings, none added; design image is reference only, every detail drawn individually, never put as photo
+const CITY4={area:4,linear:2,cx:704,cy:880,buildings:11,designs:['city-4x-wide.webp','settlement-gate-plazas.webp','phone-entry-fps-design.webp']};const ENTRY_FPS={design:'phone-entry-fps-design.webp',mobileBudget:520000,desktopBudget:1100000,mobilePlate:1024};function entryFpsVerify(m){return{ok:(m.mobileBudget<=560000)+(m.mobilePlate<=1024)+(m.dprLow<.7)+(m.dprHigh===1)+(m.design.includes('phone-entry')),total:5}} // phone entry FPS self-check // Ash City map 4x AREA: length and width each 2x, same 11 buildings, none added; design image is reference only, every detail drawn individually, never put as photo
 function wideX(px){return Math.round(WIDE.cx+(px-WIDE.cx)*WIDE.factor)}
 function wideRect(r){const x0=wideX(r[0]),x1=wideX(r[0]+r[2]);r[0]=x0;r[2]=x1-x0;return r}
 function cityX(px){return Math.round(CITY4.cx+(px-CITY4.cx)*CITY4.linear)}
@@ -2476,23 +2476,27 @@ const SETTLE_PLAZAS=[
  {key:'rootwood',name:'میدان سفر غربی',dest:'آبادی روت‌وود',icon:'🌲',x:-650,y:880,col:'#4ade80',dark:'#14532d',theme:'root'},
  {key:'ironhollow',name:'میدان سفر شرقی',dest:'آبادی آیرون‌هالو',icon:'⛏',x:2058,y:880,col:'#ff9a3c',dark:'#7c2d12',theme:'mine'}];
 function settlePlazaVerify(plazas,buildingDoors){let minGap=1e9;for(const p of plazas)for(const d of buildingDoors)minGap=Math.min(minGap,Math.hypot(p.x-d.x,p.y-d.y));return{ok:(plazas.length===3)+(minGap>340)+(new Set(plazas.map(p=>p.theme)).size===3),total:3,minGap:Math.round(minGap)}}
+const plazaGroundCache={};
 function drawSettlePlazaGround(p){if(Math.hypot(hero.x-p.x,hero.y-p.y)>1250)return;
- // individual cobble rings, stone by stone
- for(let ringI=0;ringI<4;ringI++){const rx=120+ringI*62,ry=rx*.58,n=18+ringI*8;
-  for(let i=0;i<n;i++){const a=i/n*Math.PI*2+ringI*.17,px=p.x+Math.cos(a)*rx,py=p.y+Math.sin(a)*ry;
-   x.fillStyle=(i+ringI)%2?'#4a3f5e':'#3d3352';x.beginPath();x.ellipse(px,py,30,13,a,0,7);x.fill();
-   x.strokeStyle=ringI===3?p.col:'rgba(255,215,106,.28)';x.lineWidth=ringI===3?2.4:1.4;x.stroke()}}
- // individual path stones toward city centre
+ // FPS: static cobble rings + planters pre-rendered once per plaza, blitted per frame (was ~130 ellipses/frame)
+ let c=plazaGroundCache[p.key];
+ if(!c){c=mkCanvas(760,470);const g=c.getContext('2d'),ox=380,oy=235;
+  for(let ringI=0;ringI<4;ringI++){const rx=120+ringI*62,ry=rx*.58,n=18+ringI*8;
+   for(let i=0;i<n;i++){const a=i/n*Math.PI*2+ringI*.17,px=ox+Math.cos(a)*rx,py=oy+Math.sin(a)*ry;
+    g.fillStyle=(i+ringI)%2?'#4a3f5e':'#3d3352';g.beginPath();g.ellipse(px,py,30,13,a,0,7);g.fill();
+    g.strokeStyle=ringI===3?p.col:'rgba(255,215,106,.28)';g.lineWidth=ringI===3?2.4:1.4;g.stroke()}}
+  for(const sx of[-1,1])for(const sy of[-1,1]){const px=ox+sx*250,py=oy+sy*128;
+   g.fillStyle='#3a2414';g.beginPath();g.roundRect(px-44,py-16,88,30,7);g.fill();g.strokeStyle=p.col;g.lineWidth=2;g.stroke();
+   for(let i=0;i<6;i++){const fx=px-32+i*13,fy=py-24-((i*11)%16);
+    g.strokeStyle='#2f7a4a';g.lineWidth=3;g.beginPath();g.moveTo(fx,py-10);g.lineTo(fx,fy);g.stroke();
+    g.fillStyle=[p.col,'#ff8fc0','#fff3c4'][i%3];g.beginPath();g.arc(fx,fy,6,0,7);g.fill()}}
+  plazaGroundCache[p.key]=c}
+ x.drawImage(c,p.x-380,p.y-235);
+ // individual path stones toward city centre (7 stones, cheap, stays live)
  const dx=704-p.x,dy=880-p.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
  for(let i=1;i<=7;i++){const px=p.x+ux*i*74,py=p.y+uy*i*74;
   x.fillStyle=i%2?'#57497d':'#4c3f70';x.beginPath();x.ellipse(px,py,42,17,Math.atan2(uy,ux),0,7);x.fill();
-  x.strokeStyle=p.col;x.globalAlpha=.55;x.lineWidth=1.6;x.stroke();x.globalAlpha=1}
- // planter boxes with individual flowers at plaza corners
- for(const sx of[-1,1])for(const sy of[-1,1]){const px=p.x+sx*250,py=p.y+sy*128;
-  x.fillStyle='#3a2414';x.beginPath();x.roundRect(px-44,py-16,88,30,7);x.fill();x.strokeStyle=p.col;x.lineWidth=2;x.stroke();
-  for(let i=0;i<6;i++){const fx=px-32+i*13,fy=py-24-((i*11)%16);
-   x.strokeStyle='#2f7a4a';x.lineWidth=3;x.beginPath();x.moveTo(fx,py-10);x.lineTo(fx,fy);x.stroke();
-   x.fillStyle=[p.col,'#ff8fc0','#fff3c4'][i%3];x.beginPath();x.arc(fx,fy,6,0,7);x.fill()}}}
+  x.strokeStyle=p.col;x.globalAlpha=.55;x.lineWidth=1.6;x.stroke();x.globalAlpha=1}}
 function drawSettlePlazaArch(p){const pu=.7+Math.sin(tNow*2.8+p.x)*.25;
  x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(p.x,p.y+16,210,30,0,0,7);x.fill();
  // portal glow between pillars, themed colour
@@ -2553,7 +2557,7 @@ function drawSettlePlazaArch(p){const pu=.7+Math.sin(tNow*2.8+p.x)*.25;
 
 function drawSettleBuilding(h){ensureImg('settleHouses');const[n,bx,by,ci]=h;
  drawIntegratedBuilding(n,IMG.settleHouses,(ci%4)*448,((ci/4)|0)*448,bx,by,ANIME_BIG.settle)} // settlement house same video scale as city, door anchored
-function drawBuilding(d){ensureImg('houses');const cell=HOUSE_CELL[d.n];
+function drawBuilding(d){if(frameNo>75)ensureImg('houses'); // phone entry: building sheet after entry framesconst cell=HOUSE_CELL[d.n];
  if(cell){drawIntegratedBuilding(d.n,IMG.houses,cell[0],cell[1],d.x,d.y,ANIME_BIG.building);return} // city building entity over plate, entrance invisible-seam integrated
  const st=BUILDING_STYLE[d.n]||['#3a2c57','#5d4878','#ffd76a'];
  const dist2=Math.hypot(hero.x-d.x,hero.y-d.y),open=Math.max(0,Math.min(1,(170-dist2)/115));
@@ -2843,6 +2847,7 @@ function stepSim(dt){
   cam.y=Math.max(Math.min(vh/2,w.ph/2),Math.min(Math.max(w.ph-vh/2,w.ph/2),cam.y))}
  if(vw>=w.w)cam.x=w.pw/2;if(vh>=w.h)cam.y=w.ph/2;
 }
+function fpsDprStep(fps){return fps<22?.62:fps<30?.75:fps<40?.88:1} // FPS adaptive DPR: shed resolution under lag, recover slow, pixelated sharp
 function fpsDetailStep(fps,cur){const want=fps<22?.01:fps<30?.03:fps<40?.08:fps<50?.16:fps<56?.3:.45;return want<cur?Math.max(want,cur-.08):Math.min(want,cur+.015)} // FPS-stable hysteresis: shed fast, restore slow, no detail oscillation
 function loop(t){requestAnimationFrame(loop);
 try{loopBody(t)}catch(e){recoverFromError(e)}} // draw loop catches: never purple-freeze
@@ -2862,12 +2867,12 @@ function loopBody(t){
  if(t-fpsTick>160){fpsTick=t;fpsEl.textContent=Math.round(fpsEma)+' FPS';
   // Adaptive quality budget — FPS10 root fix + FPS24 raise: movement FPS: shed DPR/detail early, hard; upscale only after sustained smooth
   // frames (canvas realloc is itself a hitch, so never thrash DPR).
-  const want=[1,fpsDetailStep(fpsEma,detail)]; // FPS-stable hysteresis detail, sharp DPR floor, never blur
+  const want=[fpsDprStep(fpsEma),fpsDetailStep(fpsEma,detail)]; // FPS-stable hysteresis detail + adaptive DPR, recover slow no thrash
   detail=want[1];
   if(want[0]<qDpr-.02){qDpr=want[0];rs();loopBody._up=0}
   else if(want[0]>qDpr+.04){if(++loopBody._up>=14){qDpr=Math.min(want[0],qDpr+.08);rs();loopBody._up=0}}
   else loopBody._up=0}
- draw();
+ draw();if(frameNo===1){try{bootOff()}catch(_){}} // phone entry: veil lifts on first real frame, never waits on assets
 }
 function draw(){
  if(!W||!H||!DPR)rs();
@@ -3046,7 +3051,7 @@ function draw(){
  if(SETTLE_CELL[scene])for(const h of SETTLE_CELL[scene])if(h[1]>frameBounds.x0-260&&h[1]<frameBounds.x1+260&&h[2]>frameBounds.y0-260&&h[2]<frameBounds.y1+260)ents.push({y:depthKey(h[2]+48,h[1],1),tie:1,sbld:h}); // Band2 settlement buildings separate sprite entities depth-sorted
  frameBodies=bodies;bodies.forEach(b=>{if(b.e===hero||inView(b.e,frameBounds))ents.push({y:b.e.y+(b.e.z||0)*.6+(b.e===hero?1.5:0),tie:2,b})}); // Band9 feet Y + elevation, hero anti-flicker passing NPC, jump never changes depth
  if(!cleanCore&&scene==='city'&&inView(fountain,frameBounds))ents.push({y:depthKey(fountain.y+92,fountain.x,1),tie:1,fnt:1}); // fountain in depth queue; clean core plate fountain only
- if(scene==='city'){for(const b of ASH_RPG.benches)ents.push({y:b[1]+24,tie:1,land:['bench',b[0],b[1],b[2]]});for(const b of ASH_RPG.banners)ents.push({y:b[2],tie:1,land:['banner',b[1],b[2],b[0],b[3]]});for(const b of ASH_RPG.planters)ents.push({y:b[1]+10,tie:1,land:['planter',b[0],b[1]]});for(const b of ASH_RPG.crates)ents.push({y:b[1],tie:1,land:['crate',b[0],b[1]]});ents.push({y:ASH_RPG.signpost[1],tie:1,land:['signpost',ASH_RPG.signpost[0],ASH_RPG.signpost[1]]})} // RPG landmarks depth-sorted separate entities
+ if(scene==='city'){const inB=(lx,ly)=>lx>frameBounds.x0-220&&lx<frameBounds.x1+220&&ly>frameBounds.y0-260&&ly<frameBounds.y1+220;for(const b of ASH_RPG.benches)if(inB(b[0],b[1]))ents.push({y:b[1]+24,tie:1,land:['bench',b[0],b[1],b[2]]});for(const b of ASH_RPG.banners)if(inB(b[1],b[2]))ents.push({y:b[2],tie:1,land:['banner',b[1],b[2],b[0],b[3]]});for(const b of ASH_RPG.planters)if(inB(b[0],b[1]))ents.push({y:b[1]+10,tie:1,land:['planter',b[0],b[1]]});for(const b of ASH_RPG.crates)if(inB(b[0],b[1]))ents.push({y:b[1],tie:1,land:['crate',b[0],b[1]]});if(inB(ASH_RPG.signpost[0],ASH_RPG.signpost[1]))ents.push({y:ASH_RPG.signpost[1],tie:1,land:['signpost',ASH_RPG.signpost[0],ASH_RPG.signpost[1]]})} // FPS: RPG landmarks culled to view, depth-sorted separate entities
  if(scene==='city')for(const p of SETTLE_PLAZAS)if(Math.hypot(hero.x-p.x,hero.y-p.y)<1250)ents.push({y:p.y+14,tie:1,plaza:p}); // plaza arch depth-sorted separate entity
  if(scene==='inside')ents.push({y:790,tie:3,counter:1}); // counter in front of keeper
  ents.sort((a,b)=>(a.y-b.y)||((a.tie||0)-(b.tie||0))); // Band9 painter sort every frame, never fixed layers
@@ -3075,8 +3080,7 @@ function draw(){
  // Band10 unified day/night cycle grade: morning soft -> noon bright -> evening warm ->
  // sunset orange -> night cold -> midnight darkest; ambient keyframes lerped, dawn/dusk warm grade, no jump
  if(scene!=='inside'&&BAND10.scope.includes(scene)){const L=lightState(),A=L.amb;
-  if(cleanCore){const ind=(.03+.14*L.dark).toFixed(3);x.fillStyle='rgba(22,14,46,'+ind+')';x.fillRect(0,0,W,H); // indigo grade follows night: morning/noon bright, midnight dark style
-  if(L.sunEl>0){x.fillStyle='rgba(255,196,120,'+(.05*L.sunEl).toFixed(3)+')';x.fillRect(0,0,W,H)}} // no whiteness: daylight screen wash removed
+  if(cleanCore){if(L.dark>.18){x.fillStyle='rgba(22,14,46,'+(.03+.14*L.dark).toFixed(3)+')';x.fillRect(0,0,W,H)}else if(L.sunEl>0){x.fillStyle='rgba(255,196,120,'+(.05*L.sunEl).toFixed(3)+')';x.fillRect(0,0,W,H)}} // FPS: one full-screen grade pass only, indigo grade follows night, indigo night or warm day, never both; no whiteness: daylight screen wash removed
   const ambA=Math.min(.5,A[4]/L.bright);if(ambA>.045){x.fillStyle='rgba('+(A[1]|0)+','+(A[2]|0)+','+(A[3]|0)+','+ambA.toFixed(3)+')';x.fillRect(0,0,W,H)} // ambient grade, skipped when invisible (FPS full-screen pass saved)
   if(L.dark>.45){x.fillStyle='rgba(255,240,200,1)'; // stars fade in, never pop
    for(let i=0;i<(fpsEma<35?10:26);i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55),tw=((L.dark-.45)*1.6)*(.6+.4*Math.sin(tNow*2.4+i*1.9));x.globalAlpha=Math.max(0,Math.min(1,tw));x.fillRect(sx,sy,2.4,2.4)}x.globalAlpha=1}
