@@ -151,8 +151,8 @@ assert.doesNotMatch(html,/x\.drawImage\(img,0,0,w\.w,w\.h\)/,'no single plate im
 console.log('simple-engine framed-separate-entities ok');
 
 // FPS + scale fix stage (live check: 10 FPS, oversized pebbles, displaced roofs)
-assert.match(html,/qDpr=innerWidth>900\?.5:\.6,detail=\.35/,'render starts at light DPR/detail for high FPS');
-assert.match(html,/fpsEma<30/,'adaptive quality drops DPR and detail in tiers');
+assert.match(html,/qDpr=innerWidth>900\?.42:\.52,detail=\.3/,'render starts at light DPR/detail for high FPS');
+assert.match(html,/fpsEma<28/,'adaptive quality drops DPR and detail in tiers');
 assert.match(html,/let frameBounds=null/,'one viewport bounds per frame, reused');
 assert.match(html,/propsInView\(frameBounds\)\)if\(q\.tall\)/,'tall props culled to viewport via spatial grid');
 assert.match(html,/bodies\.forEach\(b=>\{if\(b\.e===hero\|\|inView\(b\.e,frameBounds\)\)/,'bodies culled to viewport');
@@ -317,3 +317,8 @@ if(/detail=\.35 \/\/[^\n]*function rs/.test(html))throw new Error('rs comment-sw
 const headers=readFileSync(new URL('../_headers',import.meta.url),'utf8');
 if(!headers.includes('/index.html')||!headers.includes('no-store'))throw new Error('cache headers missing no-store index');
 console.log('simple-engine purple-recovery2 ok');
+
+// FPS24 raise: cached DOM/text widths, flat lite props, anti-thrash adaptive DPR
+for(const k of ['FPS24 raise','cached DOM: no per-frame lookup','cached measureText (FPS)','upscale only after sustained smooth','never thrash DPR',"qDpr=innerWidth>900?.42:.52"])
+ if(!html.includes(k))throw new Error('fps24 missing '+k);
+console.log('simple-engine fps24-raise ok');
