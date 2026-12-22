@@ -413,3 +413,6 @@ console.log('simple-engine anime-concert-trick-wboss ok');
 
 for(const k of ['lanternPanel','releaseLantern','فانوس آسمانی','picnicPanel','doPicnic','پیک‌نیک انیمه‌ای','bannerPanel','donateBanner','claimBanner','پرچم انجمن'])assert(html.includes(k),'lantern-picnic-banner '+k);
 console.log('simple-engine anime-lantern-picnic-banner ok');
+
+for(const k of ['MENU_CATS','menuCat','زندگی انیمه‌ای','function menu(cat)'])assert(html.includes(k),'menu-sections '+k);
+console.log('simple-engine menu-sections ok');

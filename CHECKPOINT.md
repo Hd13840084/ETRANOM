@@ -45,3 +45,5 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 6. Audio/animation frame sheets polish; balance playtest full 1-100
 7. Security/RLS/anti-cheat audit; GitHub token Etranom regenerate ~2026-12-27 if still required
 8. Proposal names lock; final zip + release notes
+
+- Menu sections: 6 categories (hero/battle/world/anime-life/daily/system), each system own section
