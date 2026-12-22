@@ -124,7 +124,7 @@ let W,H,DPR,qDpr=.8,detail=.6;function rs(){DPR=Math.min(devicePixelRatio||1,qDp
 const IMG={};function im(k,src){const i=new Image();i.src=src;IMG[k]=i;return i}
 im('city','assets/redesign/designed/pixel-town.webp');
 im('inside','assets/redesign/designed/pixel-interior.webp');
-im('forest','assets/redesign/world-map/region-one-burnt-forest-overview.webp');
+im('forest','assets/redesign/designed/pixel-forest.webp');
 im('hero','assets/redesign/sprites/warrior_2.webp');
 im('houses','assets/redesign/designed/pixel-houses.webp');
 im('monsters','assets/redesign/characters-items/region-one-monsters-bosses.webp');
@@ -393,7 +393,7 @@ function drawGround(w){
     x.moveTo(tx+10,ty+ts*(.3+v*.4));x.lineTo(tx+ts-10,ty+ts*(.3+v*.4));x.stroke()}
   return;
  }
- if(scene==='city'&&IMG.city.complete&&IMG.city.naturalWidth){x.drawImage(IMG.city,0,0,w.w,w.h);return}
+ if((scene==='city'||scene==='forest')&&IMG[scene].complete&&IMG[scene].naturalWidth){x.drawImage(IMG[scene],0,0,w.w,w.h);return}
  const base=x.createLinearGradient(0,0,0,w.h);
  if(scene==='city'){base.addColorStop(0,'#2c2145');base.addColorStop(.55,'#241a3d');base.addColorStop(1,'#1b1233')}
  else{base.addColorStop(0,'#241426');base.addColorStop(.6,'#2b1820');base.addColorStop(1,'#1c1018')}
