@@ -131,7 +131,7 @@ body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-band1-yaw-3d-prism-v35'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-band3-terrain-city-settlements-v36'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -569,7 +569,7 @@ function scale(){return W/viewW()}
 const HYBRID25={camAngle:55,tilt:.82,pixelPerfect:1,dirs:['E','SE','S','SW','W','NW','N','NE'], // Hybrid 20-23: final standard registry
  systems:['camera','render','pixel','terrain','building','collision','depth','animation','lighting','npc','interaction','interior','weather','world','ui','save'],style:'Hybrid 2.5D Pixel Art RPG',
  scope:['city','settlement','rootwood','ironhollow'], // exhaustive scope: Ash City + 3 settlements first
- audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'terrain layers terraces footprints leaves pebbles roots',4:'building volume door steps wall-lantern chimney-smoke roof-fade solid',5:'cobble avenues curb cart-tracks plaza rings',6:'trees roots fruit sway trunk-solid',7:'bench lamp signpost crate barrel brazier scale shadow',8:'8dir idle walk run turn jump sit sleep interact',9:'depth feet-Y plus elevation occluder',10:'dawn noon dusk night midnight windows lanterns',11:'fountain well pond ripples foam shallow-slow deep-blocked',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
+ audit:{1:'55deg three-quarter roof wall body wheel-zoom deadzone shake-limited',2:'Band2 high-detail pixel scene colors 4-step shade textures outlines dynamic stepped light smooth anim consistent pixel size building details',3:'Band3 terrain layered types subtypes details elevation stairs ramp bridge cliff rock-wall no-level-teleport',4:'building volume door steps wall-lantern chimney-smoke roof-fade solid',5:'cobble avenues curb cart-tracks plaza rings',6:'trees roots fruit sway trunk-solid',7:'bench lamp signpost crate barrel brazier scale shadow',8:'8dir idle walk run turn jump sit sleep interact',9:'depth feet-Y plus elevation occluder',10:'dawn noon dusk night midnight windows lanterns',11:'fountain well pond ripples foam shallow-slow deep-blocked',12:'npc patrol greet face-hero night-slow services',13:'door bench lamp signpost crate brazier well fountain npc',14:'distinct interiors counter sections fireplace-rest exit',15:'smart camera lookahead deadzone clamp wheel zoom',16:'hud clock minimap tracker toast golden pill',17:'ash city grainfield rootwood ironhollow identity',18:'wind smoke birds clouds embers water',19:'substep sliding trunk-base building-solid npc-soft',20:'camera render terrain building collision depth anim light npc interact interior weather world ui save',21:'topdown readability plus isometric depth',22:'city village forest samples',23:'Hybrid 2.5D Pixel Art RPG standard'}};
 const CAM1={angle:55,tilt:.82,ortho:1,rotation:'adjustable-yaw-QE-buttons',zoomMin:.7,zoomMax:1.5,deadX:34,deadY:26,lookX:30,lookY:20,shakeMax:3,scope:['city','settlement','rootwood','ironhollow'],checklist:'Band1 camera: 50-60 three-quarter roof front side height full-body orthographic adjustable-yaw-rotation-QE-buttons building-prism-extrusion terrain-elevation-prisms smooth-smart-follow zoom wheel pinch shake-limited depth pixel-perfect straight diagonal curved paths natural 4dir one zoom range everywhere'}; // Band1 exhaustive camera spec
 function snapCam(v,sc){return Math.round(v*sc)/sc} // Band1 pixel-perfect: camera snapped to screen pixel grid, no shimmer
 let camYaw=0; // Band1 yaw: smoothed camera rotation (radians, +-0.6 = +-34deg), target in S.set.yaw
@@ -595,7 +595,7 @@ function drawPrism(rx,ry,rw,rd,hgt,pal){ // extruded building prism: front wall,
  x.strokeStyle='rgba(255,215,106,.8)';x.lineWidth=3;x.beginPath();x.moveTo(RL[0],RL[1]);x.lineTo(RR[0],RR[1]);x.stroke()} // ridge beam
 function draw3DGeometry(w){if(!CAM1.scope.includes(scene)||detail<.1)return;const b=frameBounds||viewBounds();
  // terrain elevation prisms: each terrace band is an extruded slab, cliff face + strata + side returns by yaw
- for(let i=1;i<6;i++){const y=w.ph*i/6;if(y<b.y0-60||y>b.y1+60)continue;const hgt=16,ex=Math.max(0,b.x0),ex1=Math.min(w.pw,b.x1);
+ for(let i=1;i<6;i++){if(BAND3.scope.includes(scene))break;const y=w.ph*i/6;if(y<b.y0-60||y>b.y1+60)continue;const hgt=16,ex=Math.max(0,b.x0),ex1=Math.min(w.pw,b.x1);
   const t1=proj3(ex,y,hgt),t2=proj3(ex1,y,hgt);
   poly3([[ex,y],[ex1,y],t2,t1],'rgba(74,58,48,.55)','rgba(16,10,28,.5)'); // cliff front face
   for(let k=1;k<=2;k++){const yy=y-hgt*k/3-Math.cos(camYaw)*0;x.strokeStyle='rgba(214,178,128,.35)';x.lineWidth=2;x.beginPath();
@@ -630,15 +630,128 @@ function drawBand2Graphics(w){if(!BAND2.scope.includes(scene))return;const pal=B
   // dynamic pixel-consistent light: stepped rings around wall lamp, quantized alpha
   for(let r=3;r>=1;r--){x.fillStyle='rgba(255,190,90,'+(.05*r*fl)+')';x.beginPath();x.arc(d.x+52,d.y-6,r*22,0,7);x.fill()}}
 }
+const BAND3={scope:['city','settlement','rootwood','ironhollow'], // Band3 terrain exhaustive: Ash City + 3 settlements only
+ layers:['base-type','color-variation','natural-detail','elevation-edge'], // ground is never one simple repetitive surface
+ types:{grass:['short','long','dense'],soil:['dry','wet','cracked'],stone:['cobble','natural'],sand:['soft'],mud:['mud'],snow:['smooth','piled'],water:['river','lake','pond'],burnt:['ash','remains'],swamp:['dark-water','plants']},
+ details:['small-stones','fallen-leaves','scattered-grass','broken-branches','tree-roots','small-flowers','cart-tracks','footprints','dirt-patches','color-variation'],
+ elevation:['high','low','hill','slope','stone-stairs','bridge','cliff','rock-wall'],
+ rule:'no level change without a connecting path: cliff and rock-wall block, only stairs ramp bridge connect levels',
+ checklist:'Band3 terrain: multi-layer ground, grass short long dense, soil dry wet cracked, stone cobble natural, soft sand, mud, snow smooth piled, water river lake pond, burnt ash remains, swamp dark-water plants, small stones fallen leaves scattered grass broken branches tree roots small flowers cart tracks footprints dirt patches natural color variation, high low hill slope stone stairs bridge cliff rock wall, elevation visually clear, no teleport between levels'};
+// Band3 terrain zones per scene: [type,subtype,cx,cy,rx,ry] designed patches, first match wins
+const TERRAIN_ZONES={
+ city:[['water','pond',704,740,170,105],['stone','cobble',704,880,430,520],['snow','piled',704,150,340,130],['grass','dense',1180,300,300,240],['burnt','remains',520,300,240,160],['soil','cracked',180,250,260,200],['grass','short',240,700,260,420],['stone','natural',1300,700,180,300],['burnt','ash',390,1010,260,180],['sand','soft',900,1130,300,200],['grass','long',1245,1380,220,200],['mud','mud',220,1420,240,180],['soil','dry',420,1520,380,220],['soil','wet',1050,1520,300,180]],
+ settlement:[['water','pond',1220,1620,220,150],['stone','cobble',704,1010,300,240],['snow','smooth',704,140,500,140],['soil','dry',350,500,360,300],['grass','dense',1200,900,280,420],['burnt','ash',980,820,220,160],['soil','cracked',200,900,240,260],['sand','soft',704,1200,260,500],['mud','mud',1050,1480,300,200],['soil','wet',1000,1350,360,300],['grass','long',250,1450,320,260],['grass','short',704,700,700,500]],
+ rootwood:[['swamp','dark-water',704,900,260,150],['water','lake',718,520,180,130],['snow','piled',1200,150,280,140],['burnt','remains',300,300,300,220],['water','river',1220,900,200,520],['grass','long',1100,500,380,500],['swamp','plants',520,980,300,220],['mud','mud',850,1050,380,320],['sand','soft',1050,1150,260,200],['stone','natural',1150,1350,300,260],['soil','wet',500,1300,520,420],['grass','short',704,1500,520,240],['grass','dense',400,600,520,700]],
+ ironhollow:[['water','river',1240,1510,220,160],['stone','cobble',676,1120,320,260],['snow','piled',1210,200,300,220],['snow','smooth',704,120,560,150],['burnt','remains',690,280,340,200],['burnt','ash',1050,780,300,220],['soil','cracked',350,700,380,420],['soil','dry',1050,1000,380,360],['mud','mud',1100,1400,340,260],['soil','wet',850,1300,300,240],['sand','soft',500,1400,420,280],['grass','short',250,1550,340,200],['stone','natural',700,800,760,800]]};
+const TERRAIN_COL={grass:'rgba(90,160,80,.20)',soil:'rgba(150,110,70,.22)',stone:'rgba(150,145,170,.20)',sand:'rgba(230,205,150,.26)',mud:'rgba(90,65,45,.34)',snow:'rgba(240,248,255,.38)',water:'rgba(70,150,220,.34)',burnt:'rgba(60,55,60,.36)',swamp:'rgba(50,110,80,.36)'};
+const TERRAIN_SPEED={mud:.62,swamp:.55,water:.7,sand:.85,snow:.82}; // Band3 terrain affects movement: mud swamp shallow-water sand snow slow you
+function terrainAt(sc,px,py){const zs=TERRAIN_ZONES[sc];if(!zs)return['grass','short'];
+ for(const z of zs){const dx=(px-z[2])/z[4],dy=(py-z[3])/z[5];if(dx*dx+dy*dy<1)return[z[0],z[1]]}
+ return sc==='ironhollow'?['stone','natural']:sc==='city'?['stone','cobble']:['grass','short']}
+function terrainSpeed(sc,px,py){if(!BAND3.scope.includes(sc))return 1;const[t,sub]=terrainAt(sc,px,py);
+ if(t==='grass'&&(sub==='long'||sub==='dense'))return .9;return TERRAIN_SPEED[t]??1}
+// Band3 elevation: raised terraces/hills per scene; connectors are the ONLY way between levels
+const ELEV={ // [x,y,w,h,level,kind] high terrace + nested hill
+ city:[[1120,1260,250,240,1,'terrace'],[1550,120,430,340,1,'hill'],[1650,190,230,200,2,'hill']],
+ settlement:[[60,1380,340,260,1,'terrace'],[140,1440,180,140,2,'hill']],
+ rootwood:[[920,1180,300,280,1,'terrace'],[990,1240,160,140,2,'hill']],
+ ironhollow:[[1060,70,300,280,1,'hill'],[1130,120,160,150,2,'hill']]};
+const CONNECTORS={ // [x,y,w,h,fromLevel,toLevel,kind] stone-stairs / slope-ramp / bridge spanning the cliff edge (south side)
+ city:[[1213,1470,64,90,0,1,'stairs'],[1718,430,64,90,0,1,'stairs'],[1733,350,64,80,1,2,'stairs']],
+ settlement:[[198,1610,84,90,0,1,'ramp'],[198,1540,64,70,1,2,'stairs']],
+ rootwood:[[1038,1430,64,100,0,1,'bridge'],[1038,1350,64,80,1,2,'stairs']],
+ ironhollow:[[1178,320,64,90,0,1,'stairs'],[1178,240,64,80,1,2,'stairs']]};
+const BRIDGES={rootwood:[640,830,128,140],ironhollow:[1176,1440,128,140]}; // plank bridges over deep swamp / stream: walkable, water beside them is not
+function levelAt(sc,px,py){if(!BAND3.scope.includes(sc))return 0;
+ for(const c of CONNECTORS[sc])if(px>c[0]&&px<c[0]+c[2]&&py>c[1]&&py<c[1]+c[3]){ // on stairs/ramp/bridge: level changes gradually along the connector
+  const f=Math.max(0,Math.min(1,(c[1]+c[3]-py)/c[3]));return c[4]+(c[5]-c[4])*f}
+ let lv=0;for(const e of ELEV[sc])if(px>e[0]&&px<e[0]+e[2]&&py>e[1]&&py<e[1]+e[3])lv=Math.max(lv,e[4]);return lv}
+function drawBand3Terrain(w){if(!BAND3.scope.includes(scene))return;const b=frameBounds||viewBounds();
+ // layer 1+2: designed type patches with subtype texture + natural color variation, view-culled
+ for(const z of TERRAIN_ZONES[scene]){const[t,sub,cx,cy,rx,ry]=z;
+  if(cx+rx<b.x0||cx-rx>b.x1||cy+ry<b.y0||cy-ry>b.y1)continue;
+  x.fillStyle=TERRAIN_COL[t];x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill(); // base type patch
+  x.fillStyle='rgba(255,240,200,.07)';x.beginPath();x.ellipse(cx-rx*.25,cy-ry*.3,rx*.55,ry*.5,0,0,7);x.fill(); // color variation light side
+  x.fillStyle='rgba(10,6,20,.10)';x.beginPath();x.ellipse(cx+rx*.3,cy+ry*.35,rx*.5,ry*.45,0,0,7);x.fill(); // color variation shade side
+  if(detail<.14)continue;const step=detail>.4?52:78; // subtype texture flecks, deterministic, capped by culling
+  for(let gy=Math.floor((cy-ry)/step)*step;gy<cy+ry;gy+=step)for(let gx=Math.floor((cx-rx)/step)*step;gx<cx+rx;gx+=step){
+   if(gx<b.x0||gx>b.x1||gy<b.y0||gy>b.y1)continue;const dx=(gx-cx)/rx,dy=(gy-cy)/ry;if(dx*dx+dy*dy>.92)continue;
+   const v=hash2(gx*.37,gy*.29),px=gx+v*30,py=gy+hash2(gy,gx)*26;
+   if(t==='grass'){x.strokeStyle=sub==='dense'?'rgba(60,140,70,.8)':'rgba(110,190,100,.7)';x.lineWidth=3;const hh=sub==='short'?10:sub==='long'?24:18;
+    x.beginPath();x.moveTo(px,py);x.lineTo(px-4,py-hh);x.moveTo(px+5,py);x.lineTo(px+8,py-hh*.8);x.stroke()} // grass blades short/long/dense
+   else if(t==='soil'){if(sub==='cracked'){x.strokeStyle='rgba(50,35,22,.7)';x.lineWidth=2;x.beginPath();x.moveTo(px-12,py);x.lineTo(px,py+4);x.lineTo(px+12,py-3);x.stroke()} // cracked soil
+    else{x.fillStyle=sub==='wet'?'rgba(70,50,35,.5)':'rgba(190,155,105,.45)';x.beginPath();x.ellipse(px,py,13,5,v*3,0,7);x.fill()}} // dry/wet soil patches
+   else if(t==='stone'){x.fillStyle=sub==='cobble'?'rgba(190,185,210,.5)':'rgba(130,125,140,.55)';x.beginPath();x.ellipse(px,py,sub==='cobble'?15:19,7,v*3,0,7);x.fill();
+    x.strokeStyle='rgba(30,25,45,.5)';x.lineWidth=2;x.stroke()} // cobble / natural stone
+   else if(t==='sand'){x.fillStyle='rgba(245,225,175,.65)';x.beginPath();x.arc(px,py,3,0,7);x.arc(px+11,py+5,2.2,0,7);x.fill()} // soft sand grains
+   else if(t==='mud'||t==='swamp'){x.fillStyle='rgba(40,30,20,.45)';x.beginPath();x.ellipse(px,py,16,6,0,0,7);x.fill();
+    if(t==='swamp'){x.strokeStyle='rgba(90,170,110,.8)';x.lineWidth=3;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+4,py-18,px+9,py-30);x.stroke()}} // mud pools / swamp reeds
+   else if(t==='snow'){x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.ellipse(px,py,sub==='piled'?17:12,sub==='piled'?8:5,0,0,7);x.fill()} // snow smooth/piled drifts
+   else if(t==='water'){x.strokeStyle='rgba(190,235,255,.65)';x.lineWidth=2.6;const off=Math.sin(tNow*2.2+gx*.05)*7;
+    x.beginPath();x.moveTo(px-14+off,py);x.quadraticCurveTo(px+off,py-5,px+14+off,py);x.stroke()} // river/lake/pond waves
+   else if(t==='burnt'){x.fillStyle=sub==='ash'?'rgba(200,195,200,.5)':'rgba(35,30,32,.65)';x.beginPath();x.ellipse(px,py,12,5,v*3,0,7);x.fill();
+    if(sub==='remains'){x.strokeStyle='rgba(20,16,18,.8)';x.lineWidth=4;x.beginPath();x.moveTo(px-9,py+3);x.lineTo(px+8,py-9);x.stroke()}}}} // ash / burnt remains
+ // layer 3: natural micro-details grid (stones leaves grass branches roots flowers dirt), view-culled
+ if(detail>.16){const gs=150,gx0=Math.floor(Math.max(0,b.x0)/gs)*gs,gy0=Math.floor(Math.max(0,b.y0)/gs)*gs;
+  for(let gy=gy0;gy<Math.min(w.ph,b.y1);gy+=gs)for(let gx=gx0;gx<Math.min(w.pw,b.x1);gx+=gs){
+   const v=hash2(gx*.31,gy*.17),px=gx+v*110,py=gy+hash2(gy,gx)*100,k=Math.floor(v*7);
+   if(k===0){x.fillStyle='rgba(150,140,165,.6)';x.beginPath();x.ellipse(px,py,8,4,v*3,0,7);x.fill();x.beginPath();x.ellipse(px+14,py+5,5,3,0,0,7);x.fill()} // small stones
+   else if(k===1){x.fillStyle='rgba(201,138,74,.55)';x.beginPath();x.ellipse(px,py,10,4.5,v*3,0,7);x.fill()} // fallen leaves
+   else if(k===2){x.strokeStyle='rgba(110,200,120,.75)';x.lineWidth=3;x.beginPath();x.moveTo(px,py);x.lineTo(px-5,py-16);x.moveTo(px+6,py);x.lineTo(px+11,py-13);x.stroke()} // scattered grass
+   else if(k===3){x.strokeStyle='rgba(74,47,28,.65)';x.lineWidth=3.4;x.beginPath();x.moveTo(px-17,py);x.quadraticCurveTo(px,py-8,px+19,py+3);x.stroke()} // broken branch
+   else if(k===4){x.strokeStyle='rgba(58,38,20,.7)';x.lineWidth=4;x.beginPath();x.moveTo(px-20,py+6);x.quadraticCurveTo(px-6,py-4,px+4,py+2);x.quadraticCurveTo(px+14,py-3,px+22,py+7);x.stroke()} // tree roots
+   else if(k===5){x.fillStyle=v>.5?'rgba(255,170,210,.85)':'rgba(255,230,150,.85)';for(let i=0;i<5;i++){x.beginPath();x.arc(px+Math.cos(i*1.26)*6,py+Math.sin(i*1.26)*4,3.4,0,7);x.fill()}
+    x.fillStyle='#fff2c0';x.beginPath();x.arc(px,py,2.6,0,7);x.fill()} // small flowers
+   else{x.fillStyle='rgba(35,24,16,.30)';x.beginPath();x.ellipse(px,py,22,8,0,0,7);x.fill()}}} // dirt patch
+ // cart tracks: paired wheel ruts along the main avenues, dashed and culled
+ if(detail>.18){x.fillStyle='rgba(55,40,26,.34)';const cy2=scene==='city'?880:950;
+  for(let ly=Math.floor(b.y0/64)*64;ly<b.y1;ly+=64){x.fillRect(w.pw/2-58,ly,8,36);x.fillRect(w.pw/2+50,ly,8,36)} // cart tracks N-S
+  for(let lx=Math.floor(b.x0/64)*64;lx<b.x1;lx+=64){x.fillRect(lx,cy2-58,36,8);x.fillRect(lx,cy2+50,36,8)}} // cart tracks E-W
+ // layer 4: elevation - low basin rim, terrace/hill top, cliff + rock-wall faces, stairs/ramp/bridge connectors
+ const low=scene==='city'?[fountain.x,fountain.y,205,128]:SETTLE[scene]?[SETTLE[scene].well[0],SETTLE[scene].well[1],175,112]:null;
+ if(low){x.strokeStyle='rgba(20,14,30,.4)';x.lineWidth=7;x.beginPath();x.ellipse(low[0],low[1]+14,low[2],low[3],0,0,7);x.stroke(); // low ground basin rim
+  x.strokeStyle='rgba(255,230,180,.20)';x.lineWidth=3;x.beginPath();x.ellipse(low[0],low[1]+8,low[2]-8,low[3]-6,0,0,7);x.stroke()}
+ for(const e of ELEV[scene]){const[ex,ey,ew,eh,lv]=e;if(ex+ew<b.x0||ex>b.x1||ey+eh+60<b.y0||ey>b.y1)continue;
+  const fh=24*lv; // cliff face height grows with level: elevation visually clear
+  x.fillStyle='rgba(12,8,22,.42)';x.beginPath();x.ellipse(ex+ew/2,ey+eh+fh+12,ew*.56,26,0,0,7);x.fill(); // terrace ground shadow
+  x.fillStyle=lv>1?'rgba(120,105,135,.55)':'rgba(105,95,125,.48)';x.fillRect(ex,ey,ew,eh); // raised top surface (high ground)
+  x.fillStyle='rgba(255,240,200,.13)';x.fillRect(ex,ey,ew,eh*.4); // top light band
+  x.fillStyle='#4a3f58';x.beginPath();x.moveTo(ex,ey+eh);x.lineTo(ex+ew,ey+eh);x.lineTo(ex+ew-14,ey+eh+fh);x.lineTo(ex+14,ey+eh+fh);x.closePath();x.fill(); // cliff face south
+  x.fillStyle='#3c3249';x.beginPath();x.moveTo(ex,ey);x.lineTo(ex,ey+eh);x.lineTo(ex+14,ey+eh+fh);x.lineTo(ex+14,ey+fh);x.closePath();x.fill(); // rock wall west
+  x.fillStyle='#55486a';x.beginPath();x.moveTo(ex+ew,ey);x.lineTo(ex+ew,ey+eh);x.lineTo(ex+ew-14,ey+eh+fh);x.lineTo(ex+ew-14,ey+fh);x.closePath();x.fill(); // rock wall east
+  x.strokeStyle='rgba(18,12,30,.65)';x.lineWidth=2.4; // rock strata + cracks on the cliff face
+  for(let i=1;i<=lv*2;i++){const sy=ey+eh+fh*i/(lv*2+1);x.beginPath();x.moveTo(ex+16,sy);x.lineTo(ex+ew-16,sy);x.stroke()}
+  for(let i=0;i<5;i++){const cx3=ex+30+hash2(ex,i)*(ew-60);x.beginPath();x.moveTo(cx3,ey+eh+4);x.lineTo(cx3-7,ey+eh+fh-4);x.stroke()}
+  x.strokeStyle='rgba(255,225,160,.75)';x.lineWidth=4;x.beginPath();x.moveTo(ex,ey+eh);x.lineTo(ex+ew,ey+eh);x.stroke(); // bright cliff lip
+  x.strokeStyle='rgba(255,225,160,.4)';x.lineWidth=3;x.strokeRect(ex,ey,ew,eh);
+  if(Math.hypot(hero.x-(ex+ew/2),hero.y-(ey+eh))<560)sign((lv>1?'⛰ تپه بلند':'⛰ سکوی مرتفع')+' · سطح '+lv+' · فقط از پله/شیب/پل',ex+ew/2,ey-24,.85)}
+ for(const c of CONNECTORS[scene]){const[cx4,cy4,cw,ch,,,kind]=c;if(cx4+cw<b.x0||cx4>b.x1||cy4+ch<b.y0||cy4>b.y1)continue;
+  if(kind==='stairs'){for(let i=0;i<6;i++){const sy=cy4+ch-(i+1)*ch/6;x.fillStyle=i%2?'#8d7fa8':'#a293bd';x.fillRect(cx4,sy,cw,ch/6); // stone stairs, step by step
+    x.strokeStyle='rgba(25,18,42,.7)';x.lineWidth=2;x.strokeRect(cx4,sy,cw,ch/6);
+    x.fillStyle='rgba(255,240,200,.35)';x.fillRect(cx4,sy,cw,3)}}
+  else if(kind==='ramp'){x.fillStyle='rgba(170,145,110,.75)';x.beginPath();x.moveTo(cx4,cy4+ch);x.lineTo(cx4+cw,cy4+ch);x.lineTo(cx4+cw-12,cy4);x.lineTo(cx4+12,cy4);x.closePath();x.fill(); // slope ramp surface
+   x.strokeStyle='rgba(70,52,34,.6)';x.lineWidth=2.4;for(let i=1;i<5;i++){const sy=cy4+ch*i/5;x.beginPath();x.moveTo(cx4+6,sy);x.lineTo(cx4+cw-6,sy);x.stroke()}}
+  else{for(let i=0;i<7;i++){const py=cy4+i*ch/7;x.fillStyle=i%2?'#7d4f28':'#6e4423';x.fillRect(cx4,py,cw,ch/7-2); // bridge planks over the cliff gap
+    x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=2;x.strokeRect(cx4,py,cw,ch/7-2)}}
+  x.strokeStyle='#4a2d14';x.lineWidth=5;x.beginPath();x.moveTo(cx4+3,cy4+ch);x.lineTo(cx4+3,cy4);x.moveTo(cx4+cw-3,cy4+ch);x.lineTo(cx4+cw-3,cy4);x.stroke(); // connector side rails
+  x.fillStyle='#ffd76a';x.beginPath();x.arc(cx4+3,cy4-4,4.5,0,7);x.arc(cx4+cw-3,cy4-4,4.5,0,7);x.fill()}
+ const br=BRIDGES[scene];if(br&&!(br[0]+br[2]<b.x0||br[0]>b.x1||br[1]+br[3]<b.y0||br[1]>b.y1)){ // plank bridge over deep water
+  for(let i=0;i<8;i++){const py=br[1]+i*br[3]/8;x.fillStyle=i%2?'#7d4f28':'#65401f';x.fillRect(br[0],py,br[2],br[3]/8-3);
+   x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=2;x.strokeRect(br[0],py,br[2],br[3]/8-3);
+   x.fillStyle='#2b1748';x.beginPath();x.arc(br[0]+12,py+8,3,0,7);x.arc(br[0]+br[2]-12,py+8,3,0,7);x.fill()}
+  x.strokeStyle='#4a2d14';x.lineWidth=6;x.beginPath();x.moveTo(br[0]+4,br[1]+br[3]);x.lineTo(br[0]+4,br[1]);x.moveTo(br[0]+br[2]-4,br[1]+br[3]);x.lineTo(br[0]+br[2]-4,br[1]);x.stroke();
+  if(Math.hypot(hero.x-(br[0]+br[2]/2),hero.y-(br[1]+br[3]/2))<520)sign(scene==='rootwood'?'🌉 پل ریشه روی مرداب':'🌉 پل روی نهر',br[0]+br[2]/2,br[1]-26,.85)}
+}
 let camShake=0,footprints=[],printAcc=0,printSide=1; // Hybrid 1/3/8/15: limited shake + fading footprints
 function dayPhase(){const ph=(tNow%240)/240;return ph<.18?'morning':ph<.38?'noon':ph<.55?'evening':ph<.72?'dusk':ph<.9?'night':'midnight'} // Hybrid 10/12/16
 function face8(vx,vy,prev){if(Math.hypot(vx,vy)<8)return prev??2;let a=Math.atan2(vy/.82,vx);if(a<0)a+=Math.PI*2;return Math.round(a/(Math.PI/4))%8}
 function elevationAt(sc,px,py){if(sc==='inside')return 0;const w=WORLD[sc];if(!w)return 0;
+ if(BAND3.scope.includes(sc))return levelAt(sc,px,py)*26; // Band3: body lift = real terrace/hill level, connectors slope gradually
  const band=Math.floor(Math.max(0,Math.min(.999,py/Math.max(1,w.ph)))*6); // 6 terrain terraces north(high)->south(low)
  const ridge=(sc==='forest'||sc==='region')?Math.max(0,1-Math.abs(px-w.pw/2)/(w.pw/2))*.5:0;
  return (5-band)*7+ridge*10}
 function sunShadow(){const ph=(tNow%240)/240;return{x:Math.cos(ph*Math.PI*2)*.55,y:.28+Math.abs(Math.sin(ph*Math.PI*2))*.18,a:.34+Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2))*.14}}
-function blocked(nx,ny){
+function blocked(nx,ny,fx,fy){ // Band3: from-point enables cliff rule (no level teleport)
  if(scene==='city'){
   const dx=(nx-fountain.x)/fountain.rx,dy=(ny-fountain.y)/fountain.ry;
   if(dx*dx+dy*dy<1)return true;
@@ -654,6 +767,11 @@ function blocked(nx,ny){
   if(nx>1010&&ny>1460)return true; // pond
  }
  if(scene==='forest'&&nx>0&&nx<1408&&ny>1170&&ny<1320&&!(nx>620&&nx<790))return true; // river with bridge gap
+ if(BAND3.scope.includes(scene)){
+  if(fx!==undefined&&Math.abs(levelAt(scene,nx,ny)-levelAt(scene,fx,fy))>.34)return true; // cliff/rock-wall: level change only via stairs ramp bridge connector
+  const br=BRIDGES[scene];const onBridge=br&&nx>br[0]&&nx<br[0]+br[2]&&ny>br[1]&&ny<br[1]+br[3];
+  if(!onBridge&&scene==='rootwood'){const dx=(nx-704)/210,dy=(ny-900)/115;if(dx*dx+dy*dy<1)return true} // deep swamp blocked, root bridge crosses
+  if(!onBridge&&scene==='ironhollow'){const dx=(nx-1240)/180,dy=(ny-1510)/120;if(dx*dx+dy*dy<1)return true}} // deep stream blocked, plank bridge crosses
  {const g=solidGrid[scene],cx=Math.floor(nx/256),cy=Math.floor(ny/256);
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const cell=g.get((cx+i)+','+(cy+j));if(!cell)continue;
    for(const q of cell){const dx=nx-q.x,dy=(ny-q.y)*1.7;if(dx*dx+dy*dy<q.solid*q.solid)return true}}}
@@ -662,8 +780,8 @@ function blocked(nx,ny){
 function move(e,dx,dy){ // Hybrid 19: physics collision, substepped axis-separated sliding: never tunnels, glides along walls, trunk-base solids
  const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/9));
  for(let i=0;i<n;i++){const sx=dx/n,sy=dy/n;
-  if(!blocked(e.x+sx,e.y))e.x+=sx;
-  if(!blocked(e.x,e.y+sy))e.y+=sy;}
+  if(!blocked(e.x+sx,e.y,e.x,e.y))e.x+=sx; // Band3 cliff check from current level
+  if(!blocked(e.x,e.y+sy,e.x,e.y))e.y+=sy;}
 }
 function nearestFree(px,py){ // tap target snapped out of walls/water to nearest walkable point
  const w=WORLD[scene];px=Math.max(-w.ox+60,Math.min(w.pw+w.ox-60,px));py=Math.max(-w.oy+80,Math.min(w.ph+w.oy-50,py));
@@ -680,7 +798,7 @@ function gait(e,dt,moved){ // phase from real distance: feet never slide
  e.runBlend=damp(e.runBlend,e.moving&&e.run?1:0,5,dt);
  e.face=damp(e.face??e.dir,e.dir,9,dt); // smooth turn: face crosses zero gradually, width floor keeps body whole
  e.speed=Math.hypot(e.vx||0,e.vy||0)}
-function updateNpc(e,dt,speed){
+function updateNpc(e,dt,speed){speed*=terrainSpeed(scene,e.x,e.y); // Band3 NPCs also slowed by mud/swamp/sand/snow
  if(blocked(e.x,e.y)){const q=nearestFree(e.x,e.y+140);e.x=q[0];e.y=q[1]} // never stand on roof / inside solid
  let tvx=0,tvy=0;
  if(e.wait>0){e.wait-=dt;e.moving=false;e.phase+=dt*1.6; // Hybrid 12: NPC life - idle NPC turns to face nearby hero
@@ -1028,7 +1146,7 @@ function drawDesignedRoads(w,b){
 // --- separately designed ground: individual tiles, roads, plaza, river ---
 function drawHybridTerrain(w){ // Hybrid 2.5D terrain layers: terrace cliff edges + animated water + night windows
  if(scene==='inside'||detail<.12)return;const b=frameBounds||viewBounds();
- for(let i=1;i<6;i++){const y=w.ph*i/6;if(y<b.y0-40||y>b.y1+40)continue; // elevation terrace edge, culled
+ for(let i=1;i<6;i++){if(BAND3.scope.includes(scene))break;const y=w.ph*i/6;if(y<b.y0-40||y>b.y1+40)continue; // elevation terrace edge, culled (Band3 scope uses real terraces)
   x.fillStyle='rgba(12,8,24,.20)';x.fillRect(Math.max(0,b.x0),y,Math.min(w.pw,b.x1)-Math.max(0,b.x0),10);
   x.fillStyle='rgba(255,214,140,.13)';x.fillRect(Math.max(0,b.x0),y-3,Math.min(w.pw,b.x1)-Math.max(0,b.x0),3)}
  if(scene==='forest'){ // Vardash river animated water: moving sparkle bands, bridge gap kept clear
@@ -1046,7 +1164,7 @@ function drawHybridTerrain(w){ // Hybrid 2.5D terrain layers: terrace cliff edge
  if(scene==='settlement'&&detail>.2)for(let i=0;i<3;i++){const r=((tNow*26+i*38)%110); // Hybrid 11: pond ripple rings
   x.strokeStyle='rgba(190,235,255,'+(.55-r/220)+')';x.lineWidth=2.6;
   x.beginPath();x.ellipse(1180,1580,r,r*.36,0,0,7);x.stroke()}
- if(detail>.18&&(scene==='city'||SETTLE[scene])){ // Hybrid 3: ground micro-detail leaves/pebbles/roots/dirt, view-culled grid
+ if(detail>.18&&!BAND3.scope.includes(scene)&&(scene==='city'||SETTLE[scene])){ // Hybrid 3 ground micro-detail (Band3 layer-3 replaces it in scope) leaves/pebbles/roots/dirt, view-culled grid
   const gx0=Math.floor(Math.max(0,b.x0)/170)*170,gy0=Math.floor(Math.max(0,b.y0)/170)*170;
   for(let gy=gy0;gy<Math.min(w.ph,b.y1);gy+=170)for(let gx=gx0;gx<Math.min(w.pw,b.x1);gx+=170){
    const v=hash2(gx*.31,gy*.17),px=gx+v*120,py=gy+hash2(gy,gx)*110;
@@ -1592,7 +1710,7 @@ function stepSim(dt){
   if(tapDist<14&&Math.hypot(hero.vx,hero.vy)<70)hero.tx=null;else if(tapDist>1){mx=dx/tapDist;my=dy/tapDist}}
  const ml=Math.hypot(mx,my),want=ml>.12&&!transLock;
  hero.run=want&&(keyRun||ml>.82||(hero.tx!==null&&tapDist>420));
- const top=S.mount?430+(S.mountLv-1)*18:hero.run?395:215;
+ const top=(S.mount?430+(S.mountLv-1)*18:hero.run?395:215)*terrainSpeed(scene,hero.x,hero.y); // Band3 terrain speed mud/swamp/sand/snow
  const ease=hero.tx!==null?Math.min(1,.28+tapDist/240):Math.min(1,ml); // tap-to-move decelerates into the ring
  const tvx=want?mx/ml*top*ease:0,tvy=want?my/ml*top*ease*.84:0;
  hero.vx=damp(hero.vx,tvx,want?8.5:10,dt);hero.vy=damp(hero.vy,tvy,want?8.5:10,dt);
@@ -1613,7 +1731,7 @@ function stepSim(dt){
  if(hero.jumpT>0){hero.jumpT-=dt;if(hero.jumpT<=0){camShake=Math.min(CAM1.shakeMax,Math.max(camShake,2.2));for(let i=0;i<6;i++)parts.push({x:hero.x+(Math.random()-.5)*30,y:hero.y+3,vx:(Math.random()-.5)*36,vy:-8-Math.random()*12,l:.45,r:4+Math.random()*4})}} // Hybrid 8: landing dust + tiny shake
  if(hero.sitT>0)hero.sitT-=dt;
  if(hero.moving&&scene!=='inside'){printAcc+=moved;if(printAcc>42){printAcc=0;printSide*=-1; // Hybrid 3: alternating footprints fade
-   footprints.push({x:hero.x+printSide*9,y:hero.y+4,a:Math.atan2(hero.vy,hero.vx),l:6,sc:scene});if(footprints.length>90)footprints.shift()}}
+   footprints.push({x:hero.x+printSide*9,y:hero.y+4,a:Math.atan2(hero.vy,hero.vx),l:6,sc:scene,c:{mud:'rgba(60,42,26,',swamp:'rgba(35,70,50,',snow:'rgba(210,228,245,',sand:'rgba(190,160,105,',burnt:'rgba(30,28,30,'}[terrainAt(scene,hero.x,hero.y)[0]]||'rgba(20,12,8,'});if(footprints.length>90)footprints.shift()}}
  footprints=footprints.filter(f=>(f.l-=dt)>0&&f.sc===scene);
  gait(hero,dt,moved);
  hero.dustAcc+=dt*hero.speed*(hero.run?.075:.04);
@@ -1685,7 +1803,7 @@ function draw(){
  x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#17102a';x.fillRect(0,0,W,H);
  x.save();const rcx=snapCam(cam.x,sc),rcy=snapCam(cam.y,sc);x.translate(W/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0),H/2+(camShake?(Math.random()-.5)*Math.min(CAM1.shakeMax,camShake):0));x.rotate(camYaw);x.scale(sc,sc);x.translate(-rcx,-rcy); // Band1: orthographic uniform scale + adjustable yaw rotation, pixel-snapped, shake <=3px
  const img=IMG[w.img];
- drawGround(w);drawHybridTerrain(w);draw3DGeometry(w);drawBand1Paths(w); // Band1 real 3D prism depth layer city+3 settlementsif(scene!=='city'&&scene!=='settlement')drawRoadLife(w);drawGroundDetails(w);drawBand2Graphics(w); // Band2 graphics detail layer city+3 settlements // pixel plate core, living bodies on top
+ drawGround(w);drawHybridTerrain(w);drawBand3Terrain(w); // Band3 layered terrain types details elevation city+3 settlementsdraw3DGeometry(w);drawBand1Paths(w); // Band1 real 3D prism depth layer city+3 settlementsif(scene!=='city'&&scene!=='settlement')drawRoadLife(w);drawGroundDetails(w);drawBand2Graphics(w); // Band2 graphics detail layer city+3 settlements // pixel plate core, living bodies on top
  // super-graphical living light (video style): hero glow, crystal pulse, fog
  if(detail>.55){const hg=x.createRadialGradient(hero.x,hero.y-40,8,hero.x,hero.y-40,210);
   hg.addColorStop(0,'rgba(255,220,150,.30)');hg.addColorStop(1,'rgba(255,220,150,0)');
@@ -1760,7 +1878,7 @@ function draw(){
   x.moveTo(bx-16,by-fl);x.quadraticCurveTo(bx,by+5,bx,by);x.quadraticCurveTo(bx,by+5,bx+16,by-fl);x.stroke()}
  // dust particles under feet (simulated in stepSim)
  for(const p of parts){x.fillStyle='rgba(230,215,190,'+(p.l*.5)+')';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
- for(const f of footprints){x.save();x.translate(f.x,f.y);x.rotate(f.a);x.fillStyle='rgba(20,12,8,'+(f.l/6*.4)+')';x.beginPath();x.ellipse(0,0,8,3.6,0,0,7);x.fill();x.restore()} // Hybrid 3 footprints
+ for(const f of footprints){x.save();x.translate(f.x,f.y);x.rotate(f.a);x.fillStyle=(f.c||'rgba(20,12,8,')+(f.l/6*.45)+')';x.beginPath();x.ellipse(0,0,8,3.6,0,0,7);x.fill();x.restore()} // Hybrid 3 footprints
  // depth-sorted bodies: whoever's feet are lower is in front
  const bodies=[];
  if(scene==='city')npcs.forEach(e=>bodies.push({e,img:IMG['npc'+e.i],name:e.n}));
@@ -2807,7 +2925,7 @@ function compPanel(){let b='<div class="card"><b>🐴 مرکب: '+(S.mount?'اس
 function adoptComp(n,c){if(S.coin<c)return toast('سکه کافی نیست');S.coin-=c;S.comp=n;S.compLv=1;compE.x=hero.x-78;compE.y=hero.y+34;save();sfx('win');toast('🐺 '+n+' همسفرت شد');compPanel()}
 function trainComp(){if(S.coin<60)return toast('سکه کافی نیست');S.coin-=60;S.compLv++;save();toast('همراه سطح '+S.compLv+' شد');compPanel()}
 function trainMount(){if(!S.mount||S.coin<50)return toast('سکه کافی نیست');S.coin-=50;S.mountLv++;save();toast('🐴 اسب خاکستر سطح '+S.mountLv+' · سریع‌تر شد');compPanel()}
-function hybridPanel(){const rows=[['۱ دوربین سه‌ربع','زاویه ۵۵ درجه، سقف و دیوار و بدن کامل دیده می‌شود'],['۲ گرافیک پیکسلی','جزئیات بالا، پیکسل تیز و سایه چندمرحله‌ای'],['۳ زمین لایه‌ای','چمن، خاک، سنگ‌فرش، آب و اختلاف ارتفاع'],['۴ ساختمان حجمی','در و پنجره و سقف، جامد، سقف پشت ساختمان شفاف'],['۵ جاده‌ها','سنگ‌فرش متصل به ساختمان و میدان و دروازه'],['۶ پوشش گیاهی','درخت متنوع با تنه جامد و سایه'],['۷ اشیای محیطی','نیمکت، فانوس، بشکه، صندوق با مقیاس درست'],['۸ کاراکتر ۸ جهته','راه‌رفتن و دویدن با دست و پا و سایه'],['۹ عمق و سورت','ترتیب نمایش بر اساس جای واقعی پا'],['۱۰ نورپردازی','چرخه شب و روز و نور فانوس و پنجره'],['۱۱ آب زنده','موج و برق نور و پل روی رود'],['۱۲ NPC زنده','گشت، گفت‌وگو و خدمات کنار ساختمان خودشان'],['۱۳ تعامل','در، نیمکت، فانوس، چاه، صندوق و NPC'],['۱۴ داخلی ساختمان','هر ساختمان فضای داخلی مستقل خودش'],['۱۵ دوربین هوشمند','دنبال‌کردن نرم و زوم قابل تنظیم'],['۱۶ رابط کاربری','HUD خلوت، مینی‌مپ و پنل طلایی'],['۱۷ جهان','شهر، ۳ آبادی و ۱۰ منطقه با ۶ محدوده'],['۱۸ انیمیشن محیط','باد، دود، پرنده، آب و خاکستر شب'],['۱۹ فیزیک و برخورد','ساختمان و درخت و سنگ جامد، چمن قابل عبور'],['۲۰ معماری فنی','دوربین، رندر، برخورد، عمق، ذخیره'],['۲۱ تفاوت سبک','خوانایی بالا و عمق زیاد با هم'],['۲۲ نمونه نهایی','شهری، جنگلی و روستایی پیکسلی'],['۲۳ استاندارد نهایی','Hybrid 2.5D Pixel Art RPG']];
+function hybridPanel(){const rows=[['۱ دوربین سه‌ربع','زاویه ۵۵ درجه، سقف و دیوار و بدن کامل دیده می‌شود'],['۲ گرافیک پیکسلی','جزئیات بالا، پیکسل تیز و سایه چندمرحله‌ای'],['۳ زمین لایه‌ای','۹ نوع زمین با زیرنوع، جزئیات طبیعی، تپه و صخره و پله و پل؛ بدون پله از سطحی به سطح دیگر نمی‌روی'],['۴ ساختمان حجمی','در و پنجره و سقف، جامد، سقف پشت ساختمان شفاف'],['۵ جاده‌ها','سنگ‌فرش متصل به ساختمان و میدان و دروازه'],['۶ پوشش گیاهی','درخت متنوع با تنه جامد و سایه'],['۷ اشیای محیطی','نیمکت، فانوس، بشکه، صندوق با مقیاس درست'],['۸ کاراکتر ۸ جهته','راه‌رفتن و دویدن با دست و پا و سایه'],['۹ عمق و سورت','ترتیب نمایش بر اساس جای واقعی پا'],['۱۰ نورپردازی','چرخه شب و روز و نور فانوس و پنجره'],['۱۱ آب زنده','موج و برق نور و پل روی رود'],['۱۲ NPC زنده','گشت، گفت‌وگو و خدمات کنار ساختمان خودشان'],['۱۳ تعامل','در، نیمکت، فانوس، چاه، صندوق و NPC'],['۱۴ داخلی ساختمان','هر ساختمان فضای داخلی مستقل خودش'],['۱۵ دوربین هوشمند','دنبال‌کردن نرم و زوم قابل تنظیم'],['۱۶ رابط کاربری','HUD خلوت، مینی‌مپ و پنل طلایی'],['۱۷ جهان','شهر، ۳ آبادی و ۱۰ منطقه با ۶ محدوده'],['۱۸ انیمیشن محیط','باد، دود، پرنده، آب و خاکستر شب'],['۱۹ فیزیک و برخورد','ساختمان و درخت و سنگ جامد، چمن قابل عبور'],['۲۰ معماری فنی','دوربین، رندر، برخورد، عمق، ذخیره'],['۲۱ تفاوت سبک','خوانایی بالا و عمق زیاد با هم'],['۲۲ نمونه نهایی','شهری، جنگلی و روستایی پیکسلی'],['۲۳ استاندارد نهایی','Hybrid 2.5D Pixel Art RPG']];
  show('<div class="card"><b>🧭 دنیای ۲٫۵ بعدی ETRANOM</b><br>دوربین سه‌ربع از بالا با عمق ایزومتریک کنترل‌شده؛ زمین خوانا، ساختمان و درخت و کاراکتر حجمی.</div>'+
  '<div class="row"><span>🔍 زوم دوربین</span><button onclick="S.set.zoom=S.set.zoom>=1.5?.7:Math.min(1.5,S.set.zoom+.2);save();hybridPanel()">'+Math.round(S.set.zoom*100)+'٪</button></div>'+
  '<div class="row"><span>✨ جلوه‌های زنده محیط</span><button onclick="S.fx=S.fx===0?1:0;save();hybridPanel()">'+(S.fx===0?'خاموش':'روشن')+'</button></div>'+
