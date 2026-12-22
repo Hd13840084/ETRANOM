@@ -101,14 +101,14 @@
 #fade small{color:#cbb8ff;font-size:15px}
 
 /* ETRANOM anime style: pastel violet/pink, rounded chibi JRPG panels */
-body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#241038f8);border-color:#ffb7d9;outline-color:#c9a7ff;border-radius:30px}
-.phead h2{color:#ffd7ec}.phead .ic{border-color:#ffb7d9;background:radial-gradient(circle at 40% 30%,#8b5cc9,#3a2163)}
-.tile,.row,.card{border-color:#c9a7ff88;border-radius:20px}.dlg img{border-color:#ffb7d9;border-radius:22px;background:radial-gradient(circle at 50% 25%,#8b5cc9,#241638)}
-#stat,#top button{border-color:#ffb7d9;border-radius:22px}#stat .face{border-color:#ffb7d9}
+body{background:#0d0a18}#panel{background:linear-gradient(165deg,#241a38f8,#100a20fa);border-color:#c9a227;outline-color:#5b4a8a;border-radius:22px;box-shadow:0 18px 50px #000e,inset 0 0 60px #0008} /* dark fantasy superb obsidian gold, not childish pink */
+.phead h2{color:#ffe9b0}.phead .ic{border-color:#c9a227;background:radial-gradient(circle at 40% 30%,#8b5cc9,#3a2163)}
+.tile,.row,.card{border-color:#c9a7ff88;border-radius:20px}.dlg img{border-color:#c9a227;border-radius:22px;background:radial-gradient(circle at 50% 25%,#8b5cc9,#241638)}
+#stat,#top button{border-color:#c9a227;border-radius:22px}#stat .face{border-color:#c9a227}
 .pill{background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border-color:#fff2c4} /* golden pill exactly like reference video */
 #battle{background:linear-gradient(rgba(42,16,64,.82),rgba(24,8,48,.94)),url('assets/redesign/anime/anime-town.webp') center/cover}
-#boot{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#3a2163,#170d2b 72%);text-align:center;transition:opacity .45s}#boot.off{opacity:0;pointer-events:none}#boot b{display:block;font-size:34px;color:#ffd76a;letter-spacing:3px}#boot small{color:#cbb8ff;font-size:15px}#boot i{display:block;width:150px;height:8px;margin:16px auto 0;border-radius:99px;background:#ffffff22;overflow:hidden}#boot i:before{content:"";display:block;height:100%;width:45%;border-radius:99px;background:linear-gradient(90deg,#ffb7d9,#ffd76a);animation:bootBar 1s ease-in-out infinite alternate}@keyframes bootBar{to{transform:translateX(-120px)}}
-#errbox{position:fixed;inset:auto 12px calc(86px + env(safe-area-inset-bottom)) 12px;z-index:99;display:none;background:linear-gradient(160deg,#4a1030f5,#241038f8);border:2px solid #ffb7d9;border-radius:20px;padding:14px 16px;color:#fff;box-shadow:0 12px 34px #000c;line-height:1.9}#errbox b{color:#ffd7ec}#errbox button{margin-top:8px;background:linear-gradient(#ffe3f1,#ffb7d9);border:0;border-radius:999px;padding:10px 20px;font:900 15px Vazirmatn,Tahoma;cursor:pointer}
+#boot{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#3a2163,#170d2b 72%);text-align:center;transition:opacity .45s}#boot.off{opacity:0;pointer-events:none}#boot b{display:block;font-size:34px;color:#ffd76a;letter-spacing:3px}#boot small{color:#cbb8ff;font-size:15px}#boot i{display:block;width:150px;height:8px;margin:16px auto 0;border-radius:99px;background:#ffffff22;overflow:hidden}#boot i:before{content:"";display:block;height:100%;width:45%;border-radius:99px;background:linear-gradient(90deg,#c9a227,#ffd76a);animation:bootBar 1s ease-in-out infinite alternate}@keyframes bootBar{to{transform:translateX(-120px)}}
+#errbox{position:fixed;inset:auto 12px calc(86px + env(safe-area-inset-bottom)) 12px;z-index:99;display:none;background:linear-gradient(160deg,#4a1030f5,#241038f8);border:2px solid #c9a227;border-radius:20px;padding:14px 16px;color:#fff;box-shadow:0 12px 34px #000c;line-height:1.9}#errbox b{color:#ffe9b0}#errbox button{margin-top:8px;background:linear-gradient(#ffe3f1,#c9a227);border:0;border-radius:999px;padding:10px 20px;font:900 15px Vazirmatn,Tahoma;cursor:pointer}
 </style></head><body>
 <canvas id="cv"></canvas><div id="boot"><div><b>ETRANOM</b><small>در حال ورود به شهر خاکستر…</small><i></i></div></div>
 <div class="hud" id="stat"><img class="face" src="assets/redesign/anime/hero-warrior.webp" alt="Eron"><div>
@@ -129,7 +129,7 @@ body{background:#2a183f}#panel{background:linear-gradient(165deg,#4a2a6ef5,#2410
 // Pattern (RPG + isekai reference): feet anchor, depth by feet Y, people sized to doors,
 // NPCs patrol waypoints with pauses, hero walk bob/sway/dust, ambient particles.
 const cv=document.getElementById('cv'),x=cv.getContext('2d',{alpha:false,desynchronized:true}); // opaque canvas: no alpha compositing cost (FPS root)
-const BUILD='2026-12-22-region-atlas-mastery-v20'; // cache-bust version: bump every recovery deploy
+const BUILD='2026-12-22-dark-fantasy-superb-v21'; // cache-bust version: bump every recovery deploy
 let W=innerWidth,H=innerHeight,DPR=1,qDpr=1,detail=.3; // unified city scale: light start, detail rises only when FPS proves it; sharp DPR1 floor, always: adapt detail/particles only, never resolution/blur
 const panelEl=document.getElementById('panel'),battleEl=document.getElementById('battle'),fpsEl=document.getElementById('fps'),actEl=document.getElementById('act'); // cached DOM: no per-frame lookup
 function rs(){DPR=Math.min(devicePixelRatio||1,qDpr);W=innerWidth;H=innerHeight;cv.width=Math.max(2,Math.round(W*DPR));cv.height=Math.max(2,Math.round(H*DPR));x.imageSmoothingEnabled=false} // sharp pixel rendering like reference video/settlements, never blur
@@ -240,7 +240,7 @@ function drawJobTower(){const tx=JOB_TOWER.x,ty=JOB_TOWER.y;
   x.beginPath();x.moveTo(0,wy-34);x.lineTo(0,wy+24);x.stroke()}
  const roof=x.createLinearGradient(0,-470,0,-320);roof.addColorStop(0,'#8a3d6e');roof.addColorStop(1,'#4a2450');
  x.fillStyle=roof;x.beginPath();x.moveTo(-152,-318);x.lineTo(0,-478);x.lineTo(152,-318);x.quadraticCurveTo(0,-282,-152,-318);x.closePath();x.fill();
- x.strokeStyle='#ffb7d9';x.lineWidth=4;x.stroke();
+ x.strokeStyle='#c9a227';x.lineWidth=4;x.stroke();
  x.strokeStyle='#ffd76a';x.lineWidth=5;x.beginPath();x.moveTo(0,-478);x.lineTo(0,-528);x.stroke(); // finial + banner
  x.fillStyle='#ff5f9e';const wav=Math.sin(tNow*5)*7;
  x.beginPath();x.moveTo(0,-528);x.quadraticCurveTo(38,-520+wav,74,-512+wav);x.quadraticCurveTo(38,-500-wav,0,-494);x.closePath();x.fill();
@@ -689,7 +689,7 @@ const signCache=new Map();function sign(t,cx,cy,alpha){t=faCanvas(t); // sign pr
  let sp=signCache.get(t);
  if(!sp){x.font='800 16px Vazirmatn,Tahoma';const w=Math.ceil(x.measureText(t).width)+30;
   const c=document.createElement('canvas');c.width=w*2;c.height=80;const g=c.getContext('2d');g.scale(2,2);
-  g.fillStyle='rgba(74,36,64,.94)';g.strokeStyle='#ffb7d9';g.lineWidth=2.5;
+  g.fillStyle='rgba(74,36,64,.94)';g.strokeStyle='#c9a227';g.lineWidth=2.5;
   g.beginPath();g.roundRect(2,2,w-4,36,13);g.fill();g.stroke();
   g.fillStyle='#ffe3f1';g.font='800 16px Vazirmatn,Tahoma';g.textAlign='center';g.fillText(t,w/2,26);
   g.fillStyle='#ff8fc0';g.beginPath();g.arc(11,20,3.4,0,7);g.arc(w-11,20,3.4,0,7);g.fill(); // sakura rivets
@@ -1703,15 +1703,15 @@ function draw(){
  if(scene==='inside'){const keeper=Object.keys(NPC_HOME).find(n=>NPC_HOME[n][0]===insideName);
   if(keeper)marker(insideKeeper,keeper)}
  x.restore();
- // anime day/night cycle: 4-minute loop, dusk pink -> night indigo -> dawn gold (one flat fill, FPS-safe)
- if(scene!=='inside'){const ph=(tNow%240)/240,night=Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2))*.16;
-  if(night>.02){x.fillStyle='rgba(38,28,92,'+night.toFixed(3)+')';x.fillRect(0,0,W,H);
+ // dark fantasy superb grade day/night cycle: deep indigo dusk, ember warmth, mature not childish (one flat fill, FPS-safe)
+ if(scene!=='inside'){const ph=(tNow%240)/240,night=.07+Math.max(0,Math.sin(ph*Math.PI*2-Math.PI/2))*.17;
+  if(night>.02){x.fillStyle='rgba(22,16,52,'+night.toFixed(3)+')';x.fillRect(0,0,W,H);
    x.fillStyle='rgba(255,240,200,'+(night*1.6).toFixed(3)+')';
    for(let i=0;i<(fpsEma<35?10:26);i++){const sx=(i*197)%Math.max(1,W),sy=(i*131)%Math.max(1,H*.55);x.fillRect(sx,sy,2.4,2.4)}}} // stars at night
  drawWeather(); // anime weather overlay (screen-space, capped)
  // soft vignette
  if(detail>.6){const vk=W+'x'+H;if(draw._vgKey!==vk){draw._vgKey=vk;const vg=x.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.88); // FPS: vignette gradient cached per size
- vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,4,24,.42)');draw._vg=vg}
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(5,2,14,.55)') // superb dark fantasy vignette;draw._vg=vg}
  x.fillStyle=draw._vg;x.fillRect(0,0,W,H)}
  // city minimap: hero, keepers, doors
  if(scene!=='inside'&&(fpsEma>=35||frameNo%(fpsEma<20?10:4)===0)){const mw=Math.min(118,W*.30),mh=Math.round(mw*w.h/w.w),mx0=10,my0=88; // tidy minimap under stat, never overlapping HUD (video tidy) // minimap half-rate under load (FPS) // minimap readability: bigger, labelled, cached static layer
@@ -2491,7 +2491,7 @@ function menu(cat){
  ['⚜','انجمن و گروه','guildPanel()'],['⚔','PvP تالار','arenaPanel()'],['🧬','کلاس و تخصص','classPanel()'],['🏯','برج تغییر شغل و ارتقا','jobPanel()'],['🌐','آنلاین','onlinePanel()'],['🗺','نقشه جهان','mapPanel()'],['🏅','اطلس مناطق و تسلط','atlasPanel()'],['🎪','رویدادها','eventPanel()'],['🏆','دستاوردها','achPanel()'],['⛏','حرفه‌ها','profPanel()'],['✉','نامه‌ها','mailPanel()'],['🐺','همراه و مرکب','compPanel()'],['📖','داستان و دانش‌نامه','storyPanel()'],['👑','باس‌ها','bossPanel()'],['🏪','بازار بازیکنان','marketPanel()'],['🐪','کاروان تجاری','caravanPanel()'],['🏆','جدول رتبه‌بندی','leaderPanel()'],['🌅','کارهای روزانه','dailyPanel()'],['🎫','گذرنامه فصل','passPanel()'],['💌','کارت‌پستال مناطق','cardPanel()'],['💖','احساسات انیمه‌ای','emotePanel()'],['🎣','ماهیگیری انیمه‌ای','fishPanel()'],['🍰','کافه و آشپزی انیمه‌ای','cookPanel()'],['🌷','باغ انیمه‌ای','gardenPanel()'],['👗','مد انیمه‌ای','fashionPanel()'],['📸','آلبوم انیمه‌ای','albumPanel()'],['🔮','فال انیمه‌ای','fortunePanel()'],['💝','دوستی انیمه‌ای','bondPanel()'],['🏠','خانه انیمه‌ای','homePanel()'],['🗺','نقشه گنج','treasurePanel()'],['🏇','مسابقه اسب انیمه‌ای','racePanel()'],['🧭','قرارداد اعزامی','expedPanel()'],['🌟','تکامل همراه','evoPanel()'],['✨','اطلس ستاره‌ها','starPanel()'],['👑','هجوم باس‌ها','rushPanel()'],['⭐','شکار نخبه','elitePanel()'],['📚','کتابخانه انیمه‌ای','quizPanel()'],['🏟','فصل تالار','seasonPanel()'],['🎉','جشن آبادی‌ها','festPanel()'],['🎵','کنسرت انیمه‌ای','concertPanel()'],['🎪','آموزش همراه','trickPanel()'],['🌋','باس جهانی','wbossPanel()'],['🏮','فانوس آسمانی','lanternPanel()'],['🧺','پیک‌نیک انیمه‌ای','picnicPanel()'],['🚩','پرچم انجمن','bannerPanel()'],['🎯','آکادمی تمرین','academyPanel()'],['📅','ورود روزانه','loginPanel()'],['⚗','تبدیل کیمیاگری','transmutePanel()'],['🗡','تیزکردن سلاح','sharpenPanel()'],['🏅','فروشگاه افتخار','honorPanel()'],['📌','تابلوی سفارش','bountyPanel()'],['🏷','لقب‌های قهرمان','titlePanel()'],['🏛','موزه یادگارها','museumPanel()'],['👘','ست تجهیزات','setPanel()'],['🐉','چالش هفتگی باس','bossWeekPanel()'],['🎴','کارت‌های انیمه‌ای','gachaPanel()'],['🐾','میدان همراه','petArenaPanel()'],['🏰','جنگ انجمن انیمه‌ای','guildWarPanel()'],['🌙','سیاه‌چال رویا','dreamPanel()'],['🏆','مسابقه عکس انیمه‌ای','photoContestPanel()'],['🧳','تور جهان انیمه‌ای','tourPanel()'],['♨','چشمه آب گرم','onsenPanel()'],['🍵','مراسم چای','teaPanel()'],['⛩','نذر زیارتگاه','offeringPanel()'],['🥐','نانوایی طلا','bakeryPanel()'],['🔨','شاگردی برام','apprenticePanel()'],['🔭','تماشای ستاره','stargazePanel()'],['🌿','درمانگاه گیاهی','herbPanel()'],['🐴','تیمار اسب','groomPanel()'],['🔔','حراج بازار','auctionPanel()'],['🎨','رنگرزی انیمه‌ای','dyePanel()'],['🕯','دعای معبد','prayerPanel()'],['📦','تحویل بسته','deliveryPanel()'],['⚙','تنظیمات','settingsPanel()'],['🛡','مدیریت','adminPanel()']];
  const cats=Object.keys(MENU_CATS);
  const shown=t.filter(m=>MENU_CATS[menuCat].some(f=>m[2].startsWith(f)));
- show('<div class="row" style="flex-wrap:wrap;gap:6px">'+cats.map(c=>'<button onclick="menu(\''+c+'\')" style="'+(c===menuCat?'background:linear-gradient(135deg,#ff7ab8,#8b5cf6);color:#fff':'')+'">'+c+'</button>').join('')+'</div>'+
+ show('<div class="row" style="flex-wrap:wrap;gap:6px">'+cats.map(c=>'<button onclick="menu(\''+c+'\')" style="'+(c===menuCat?'background:linear-gradient(135deg,#8a6a1f,#c9a227);color:#17102a':'')+'">'+c+'</button>').join('')+'</div>'+
  '<div class="tiles">'+shown.map(m=>'<button class="tile" onclick="'+m[2]+'"><span>'+m[0]+'</span>'+m[1]+'</button>').join('')+'</div>'+
  '<div class="row" style="margin-top:13px"><span>🌐 نسخه کامل آنلاین</span><button onclick="location.href=\'classic.html\'">ورود</button></div>'+closeBtn(),
  'منوی ETRANOM','☰','سرزمین‌های بی‌کران')}
