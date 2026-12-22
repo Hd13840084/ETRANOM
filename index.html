@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-stat-effects-v174">
+<meta name="etranom-build" content="2026-12-23-entry-class-supabase-v176">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -61,6 +61,27 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 .authBtns button:disabled{opacity:.55;cursor:wait}
 #authNote{min-height:30px;color:#ffd7d7;line-height:1.8;font-weight:800;margin-top:13px}
 .authOnline{color:#86efac;font-weight:900;margin-top:4px}
+#createGate{position:fixed;inset:0;z-index:101;display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;background:linear-gradient(#120b24d9,#120b24f2),url('assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172') center/cover}
+#createGate.show{display:flex}
+#createCard{width:min(880px,96vw);background:linear-gradient(165deg,#2e1f52f5,#180f30f8);border:2.5px solid #d4af37;border-radius:24px;padding:20px;box-shadow:0 18px 55px #000;margin:auto}
+#createCard h1{margin:0;color:#ffe9a8;font-size:27px;text-align:center}
+.steps{display:flex;gap:8px;justify-content:center;margin:12px 0;font-weight:900;color:#cbb8ff;flex-wrap:wrap}
+.steps b{background:#ffffff14;border:1.5px solid #d4af3766;border-radius:999px;padding:4px 14px}
+.steps b.on{background:linear-gradient(#ffe9a8,#f2b62e);color:#3a2400}
+#createCard label{display:block;color:#ffe9a8;font-weight:900;margin:10px 2px 5px}
+#heroNameInput{width:100%;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22;color:#fff;padding:13px 14px;font:800 17px Vazirmatn,Tahoma;text-align:center}
+#classGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:12px}
+.classCard{background:linear-gradient(160deg,#3a2566,#1e1438);border:2px solid #d4af3755;border-radius:16px;color:#ffe9a8;padding:12px 4px;font:900 15px Vazirmatn,Tahoma;cursor:pointer}
+.classCard b{display:block;font-size:30px;line-height:1.25}
+.classCard.sel{border-color:#ffe9a8;background:linear-gradient(160deg,#6a4a12,#3a2566);box-shadow:0 0 0 2px #f2b62e,0 6px 18px #000a}
+#classDetail{background:#ffffff10;border:1.5px solid #d4af3766;border-radius:16px;padding:13px 15px;margin-top:13px;line-height:2;font-size:14.5px}
+#classDetail h2{margin:0;color:#ffe9a8;font-size:21px}
+.statChips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.statChips span{background:#0f0a22;border:1px solid #d4af3755;border-radius:999px;padding:1px 10px;font-weight:800}
+#createHeroBtn{width:100%;margin-top:15px;background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2.5px solid #fff2c4;border-radius:16px;padding:15px;font:900 18px Vazirmatn,Tahoma;cursor:pointer}
+#createHeroBtn:disabled{opacity:.55;cursor:wait}
+#createNote{min-height:28px;color:#ffd7d7;line-height:1.8;font-weight:800;margin-top:10px;text-align:center}
+@media (max-width:640px){#classGrid{grid-template-columns:repeat(2,1fr)}#createCard h1{font-size:22px}}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="fps">FPS —</div>
@@ -82,10 +103,21 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div class="authBtns"><button id="loginBtn" type="submit">ورود به بازی</button><button id="signupBtn" type="button">ساخت حساب</button></div>
 <div id="authNote">در حال اتصال به سرور آنلاین…</div><div class="authOnline">🟢 آنلاین</div>
 </form></div>
+<div id="createGate"><div id="createCard">
+<h1>⚔️ ساخت قهرمان اترانوم</h1>
+<div class="steps"><b>۱ حساب ✅</b><b class="on">۲ نام و کلاس</b><b>۳ ورود به شهر خاکستر</b></div>
+<label for="heroNameInput">نام قهرمان</label>
+<input id="heroNameInput" maxlength="20" autocomplete="off" placeholder="نام قهرمانت را بنویس">
+<label>کلاست را انتخاب کن — هر ۱۰ کلاس</label>
+<div id="classGrid"></div>
+<div id="classDetail"></div>
+<button id="createHeroBtn" type="button">🏰 ساخت قهرمان و ورود به شهر خاکستر</button>
+<div id="createNote"></div>
+</div></div>
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-stat-effects-v174'; /* v174 stat effects defined + shown in menu, speed=first strike; v173 stats engine: one central 10-stat motor for all 10 classes, exact 40 specs, monsters, NPCs and creatures; v172 regions redo exact v171 approved: 10 hubs + 50 zones redrawn from scratch exactly like the 3 settlements, five zone entrances around each hub camp, each zone own entrance, old landscape region plates deleted and replaced; v168 instant loading exact v167 design approved by Eron: 3 settlements + 10 regions + 50 zones preloaded and decoded in background before entry, gate boost, neighbours warmed, immutable asset cache, no extra buttons; v166 regions separate exact v165 design approved by Eron: 10 separate region maps each with own entrance, each region 5 separate zone maps each own entrance, old compressed combined map deleted, online players in regions; v162 FPS first, adaptive-resolution cooldown; v158 city NPCs only; v157 settlements complete; v154 cats stay on open plaza ground, never on clinic roof edge; design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, old unnatural motion replaced, no extra buttons */
+const BUILD='2026-12-23-entry-class-supabase-v176'; /* v176 entry name+class selection exact v175 design approved by Eron + Supabase hero/stats; v174 stat effects defined + shown in menu, speed=first strike; v173 stats engine: one central 10-stat motor for all 10 classes, exact 40 specs, monsters, NPCs and creatures; v172 regions redo exact v171 approved: 10 hubs + 50 zones redrawn from scratch exactly like the 3 settlements, five zone entrances around each hub camp, each zone own entrance, old landscape region plates deleted and replaced; v168 instant loading exact v167 design approved by Eron: 3 settlements + 10 regions + 50 zones preloaded and decoded in background before entry, gate boost, neighbours warmed, immutable asset cache, no extra buttons; v166 regions separate exact v165 design approved by Eron: 10 separate region maps each with own entrance, each region 5 separate zone maps each own entrance, old compressed combined map deleted, online players in regions; v162 FPS first, adaptive-resolution cooldown; v158 city NPCs only; v157 settlements complete; v154 cats stay on open plaza ground, never on clinic roof edge; design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, old unnatural motion replaced, no extra buttons */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -211,6 +243,33 @@ function statDamage(att,def,skill){const type=skill&&att.type!=='phys'?'magic':a
  const guard=type==='magic'?def.derived.magDef:def.derived.physDef;
  return{dmg:Math.max(1,Math.round(raw*100/(100+guard*2.5))),miss:false,crit,type}}
 function statsHtml(e){return STAT_KEYS.map(k=>STAT_DEFS[k][0]+' '+STAT_DEFS[k][1]+' <b>'+fa(e.stats[k])+'</b> — <small>'+STAT_DEFS[k][2]+'</small>').join('<br>')}
+/* v176 exact v175 design: after signup/login, name + full explanation of all 10 classes */
+const CLASS_ORDER=['wizard','warrior','assassin','gunner','monk','paladin','priest','ranger','shaman','summoner'];
+const CLASS_INFO={
+ wizard:{role:'آسیب جادویی سنگین از دور',weapon:'عصا و کتاب جادو',range:'دوربرد',diff:'متوسط',good:'بیشترین حمله جادویی و مانا؛ دشمن را پیش از رسیدن می‌سوزاند و یخ می‌زند.',bad:'جان و دفاع فیزیکی کم؛ در نبرد نزدیک خیلی آسیب‌پذیر است.'},
+ warrior:{role:'تانک و جنگجوی خط مقدم',weapon:'شمشیر و سپر',range:'نزدیک',diff:'آسان',good:'جان، قدرت و دفاع بالا؛ برای شروع بازی مطمئن‌ترین کلاس است.',bad:'جادو و سرعت کم؛ برابر دشمن چابک سخت‌تر ضربه می‌زند.'},
+ assassin:{role:'ضربه بحرانی و کشتن سریع',weapon:'خنجرهای دوقلو',range:'نزدیک',diff:'سخت',good:'چابکی، سرعت و بحرانی بالا؛ ضربه اول و جاخالی عالی.',bad:'جان و مقاومت کم؛ اگر ضربه‌اش خطا برود زود می‌میرد.'},
+ gunner:{role:'تیراندازی دقیق و انفجار',weapon:'تفنگ و باروت',range:'دوربرد',diff:'متوسط',good:'دقیق‌ترین کلاس؛ تقریباً هیچ ضربه‌ای خطا نمی‌رود.',bad:'دفاع جادویی و اراده کم؛ برابر جادوگرها ضعیف است.'},
+ monk:{role:'مشت، تعادل و ماندگاری',weapon:'مشت و دستکش رزمی',range:'نزدیک',diff:'متوسط',good:'استقامت و بازسازی جان بالا؛ در نبرد طولانی خسته نمی‌شود.',bad:'آسیب انفجاری ندارد؛ کشتن باس‌ها با او طولانی‌تر است.'},
+ paladin:{role:'سپر مقدس و نور سپیده',weapon:'چکش نور و سپر عهد',range:'نزدیک',diff:'آسان',good:'دفاع فیزیکی و جادویی هر دو بالا؛ سخت‌ترین کلاس برای کشتن.',bad:'چابکی و سرعت کم؛ ضربه بحرانی کمی دارد.'},
+ priest:{role:'درمان و نور مقدس',weapon:'عصای مقدس',range:'دوربرد',diff:'متوسط',good:'بهترین درمان و دفاع جادویی؛ در گروه قلب تیم است.',bad:'حمله فیزیکی خیلی کم؛ تنهایی کند پیش می‌رود.'},
+ ranger:{role:'شکارچی جنگل و کماندار',weapon:'کمان بلند',range:'دوربرد',diff:'آسان',good:'دقت، چابکی و سرعت بالا؛ از دور امن و سریع می‌زند.',bad:'جان متوسط و دفاع کم؛ در محاصره نزدیک ضعیف است.'},
+ shaman:{role:'ارواح طبیعت و توتم',weapon:'عصای توتم و آتش روح',range:'میان‌برد',diff:'متوسط',good:'جادو، درمان و مقاومت متعادل؛ برای هر نبردی جواب دارد.',bad:'در هیچ آماری بهترین نیست؛ همه‌کاره و متوسط است.'},
+ summoner:{role:'احضار ارواح و موجودات',weapon:'کتاب پیمان و داس روح',range:'دوربرد',diff:'سخت',good:'موجودات احضارشده به جایش می‌جنگند؛ هوش و اراده بالا.',bad:'خودش شکننده است؛ اگر احضارشده‌اش بمیرد بی‌دفاع می‌ماند.'}};
+let pickedClass='wizard';
+function classSpecs(id){return Object.values(SPEC_STATS).filter(s=>s[0]===id).map(s=>s[1])}
+function renderCreate(){const g=document.getElementById('classGrid');if(!g)return;
+ g.innerHTML=CLASS_ORDER.map(id=>'<button type="button" class="classCard'+(id===pickedClass?' sel':'')+'" onclick="pickClass(\''+id+'\')"><b>'+CLASS_STATS[id].icon+'</b>'+CLASS_STATS[id].name+'</button>').join('');
+ const c=CLASS_STATS[pickedClass],i=CLASS_INFO[pickedClass],e=classStats(pickedClass,'',1);
+ const top=STAT_KEYS.map((k,x)=>[c.base[x],k]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(v=>STAT_DEFS[v[1]][0]+' '+STAT_DEFS[v[1]][1]).join('، ');
+ document.getElementById('classDetail').innerHTML='<h2>'+c.icon+' '+c.name+'</h2>'+
+ '<b>نقش:</b> '+i.role+' &nbsp; <b>سلاح:</b> '+i.weapon+' &nbsp; <b>فاصله نبرد:</b> '+i.range+' &nbsp; <b>سختی:</b> '+i.diff+'<br>'+
+ '<b>آمار اصلی:</b> '+top+'<br><b>هر ۱۰ آمار پایه سطح ۱:</b><div class="statChips">'+
+ STAT_KEYS.map(k=>'<span>'+STAT_DEFS[k][0]+' '+STAT_DEFS[k][1]+' '+fa(e.stats[k])+'</span>').join('')+'</div>'+
+ '❤️ جان '+fa(e.derived.maxHp)+' &nbsp; 🔷 مانا '+fa(e.derived.maxMp)+' &nbsp; ⚔️ حمله فیزیکی '+fa(e.derived.physAtk)+' &nbsp; 🔮 حمله جادویی '+fa(e.derived.magAtk)+' &nbsp; 🛡️ دفاع '+fa(e.derived.physDef)+' &nbsp; ✨ دفاع جادویی '+fa(e.derived.magDef)+'<br>'+
+ '<b>✅ نقاط قوت:</b> '+i.good+'<br><b>⚠️ نقاط ضعف:</b> '+i.bad+'<br>'+
+ '<b>🌟 ۴ تخصص آینده:</b> '+classSpecs(pickedClass).join('، ')}
+if(typeof window!=='undefined')window.pickClass=id=>{pickedClass=id;renderCreate()};
 
 const NPC_FRAMES={omid:[0,1,3,4],tala:[6,7,6,6],varo:[8,9,11,10],vesa:[14,15,12,13],daran:[16,17,19,18],nima:[21,22,20,21],sorin:[23,25,26,24],kaveh:[30,31,29,30],roha:[32,33,35,34],boran:[38,39,36,37]}; /* v157 settlement NPC complete idle talk work walk frames */
 const SETTLEMENTS={
@@ -238,9 +297,9 @@ const SETTLEMENT_BUILDINGS=Object.entries(SETTLEMENTS).flatMap(([sid,st])=>st.bu
 const ALL_B=[...B.map(b=>({...b,returnScene:'city'})),...SETTLEMENT_BUILDINGS];
 const OUTDOOR_NPCS=['grain-mill','grain-bakery','grain-farmhouse','grain-herbhouse','root-hunters','root-carpenter','root-apiary','iron-smelter','iron-mine','iron-stonecutter'];
 const CATS=[{x:900,y:1160,c:0,a:0,dir:1,phase:0,pause:1.2,tx:900,ty:1160},{x:1160,y:1120,c:1,a:2,dir:-1,phase:2,pause:.4,tx:1160,ty:1120},{x:1024,y:1330,c:1,a:4,dir:1,phase:4,pause:2,tx:1024,ty:1330}]; /* cats wander, pause, turn and step naturally */
-let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',skin:0,quests:{},done:{},zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
+let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,quests:{},done:{},zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
 try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem('etranom-simple-v1');
- if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;}}}catch(e){}
+ if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;}}}catch(e){}
 if(!S.atkBonus&&S.atk>14)S.atkBonus=Math.max(0,S.atk-(12+S.lv));if(!S.defBonus&&S.def>6)S.defBonus=Math.max(0,S.def-(4+Math.floor(S.lv/2))); /* v173 migrate old atk/def into equipment/service bonus, stats engine owns the rest */
 const maxHp=()=>heroStats().derived.maxHp,maxMp=()=>heroStats().derived.maxMp,xpNeed=()=>S.lv*100;
 function refreshHeroStats(){const e=heroStats();S.atk=e.type==='magic'?e.derived.magAtk:e.derived.physAtk;S.def=e.derived.physDef;S.hp=clamp(S.hp,0,e.derived.maxHp);S.mp=clamp(S.mp,0,e.derived.maxMp);return e}
@@ -352,13 +411,13 @@ document.querySelectorAll('.qb').forEach(btn=>btn.addEventListener('click',()=>{
   if(!any)h+='<div class="sub">مأموریت فعالی نداری؛ کنار هر NPC برو و تعامل بزن.</div>';openPanel(h+closeBtn)}
  if(p==='map')openPanel('<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر، هر ۳ آبادی و هر ۱۰ منطقه جدا با ۵۰ محدوده جدا ساخته شده‌اند؛ از دروازه شمالی شهر وارد ورودی منطقه ۱ شو، داخل هر منطقه از ورودی هر محدوده واردش شو.</div>'+
   ALL_B.map(b=>'<div class="item">'+b.icon+' '+b.name+' — '+b.npc+'</div>').join('')+closeBtn);
- if(p==='menu'){const he=heroStats();openPanel('<h2>☰ منو</h2><div class="item">🧙 Eron — '+he.icon+' '+he.className+(he.specName?' — '+he.specName:'')+' — سطح '+fa(S.lv)+' از ۱۰۰<br>'+statsHtml(he)+'<br>⚔️ حمله فیزیکی '+fa(he.derived.physAtk)+' &nbsp; 🔮 حمله جادویی '+fa(he.derived.magAtk)+' &nbsp; 🛡️ دفاع '+fa(he.derived.physDef)+' &nbsp; ✨ دفاع جادویی '+fa(he.derived.magDef)+'<br>💥 بحرانی '+fa(he.derived.crit)+'٪ &nbsp; 💨 جاخالی '+fa(he.derived.dodge)+'٪ &nbsp; 🎯 اصابت '+fa(he.derived.accuracy)+'٪ &nbsp; ⭐ قدرت کلی '+fa(he.derived.power)+'<br>❤️ '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp; 🔷 '+fa(Math.round(S.mp))+'/'+fa(maxMp())+'</div>'+
+ if(p==='menu'){const he=heroStats();openPanel('<h2>☰ منو</h2><div class="item">🧙 '+escHtml(profileName)+' — '+he.icon+' '+he.className+(he.specName?' — '+he.specName:'')+' — سطح '+fa(S.lv)+' از ۱۰۰<br>'+statsHtml(he)+'<br>⚔️ حمله فیزیکی '+fa(he.derived.physAtk)+' &nbsp; 🔮 حمله جادویی '+fa(he.derived.magAtk)+' &nbsp; 🛡️ دفاع '+fa(he.derived.physDef)+' &nbsp; ✨ دفاع جادویی '+fa(he.derived.magDef)+'<br>💥 بحرانی '+fa(he.derived.crit)+'٪ &nbsp; 💨 جاخالی '+fa(he.derived.dodge)+'٪ &nbsp; 🎯 اصابت '+fa(he.derived.accuracy)+'٪ &nbsp; ⭐ قدرت کلی '+fa(he.derived.power)+'<br>❤️ '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp; 🔷 '+fa(Math.round(S.mp))+'/'+fa(maxMp())+'</div>'+
   '<div class="row"><button class="btn" onclick="showQuests()">📜 مأموریت‌ها</button><button class="btn" onclick="showMap()">🌍 نقشه</button></div>'+
    '<div class="row"><button class="btn" onclick="toggleHeroStyle()">🧑 قهرمان: '+(S.heroStyle?'کماندار زن':'شوالیه مرد')+'</button><button class="btn" onclick="showMap()">🌍 نقشه شهر</button></div>'+'<div class="row"><button class="btn" onclick="cycleZoom()">🔍 زوم: '+fa(S.zoom*100)+'٪</button><button class="btn" onclick="toggleSound()">🔊 صدا: '+(S.sound?'روشن':'خاموش')+'</button></div>'+
   '<div class="row"><button class="btn" onclick="showOnline()">🟢 بازیکن‌های آنلاین ('+fa(onlineCount())+')</button><button class="btn" onclick="signOutAccount()">↩️ خروج از حساب</button></div>'+'<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button><button class="btn" onclick="resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}}));
 function drink(){if(S.pot<1)return toast('معجون نداری!');S.pot--;S.hp=clamp(S.hp+60,0,maxHp());hud();save();toast('🧪 +۶۰ جان');closePanel()}
 $('pot').addEventListener('click',drink);
-function toggleHeroStyle(){S.heroStyle=S.heroStyle?0:1;S.cls=S.heroStyle?'ranger':'warrior';if(S.spec&&SPEC_STATS[S.spec]&&SPEC_STATS[S.spec][0]!==S.cls)S.spec='';S.hp=clamp(S.hp,0,maxHp());S.mp=clamp(S.mp,0,maxMp());save();closePanel();toast(S.heroStyle?'🏹 قهرمان کماندار زن انتخاب شد':'⚔️ قهرمان شوالیه مرد انتخاب شد')}
+function toggleHeroStyle(){S.heroStyle=S.heroStyle?0:1; /* v176 appearance only, chosen class stays */S.hp=clamp(S.hp,0,maxHp());S.mp=clamp(S.mp,0,maxMp());save();closePanel();toast(S.heroStyle?'🏹 قهرمان کماندار زن انتخاب شد':'⚔️ قهرمان شوالیه مرد انتخاب شد')}
 function cycleZoom(){S.zoom=S.zoom===1?1.25:S.zoom===1.25?.8:1;save();closePanel();toast('🔍 زوم '+fa(S.zoom*100)+'٪')}
 function toggleSound(){S.sound=!S.sound;save();closePanel();toast(S.sound?'🔊 صدا روشن شد':'🔇 صدا خاموش شد')}
 function goFountain(){scene='city';curB=null;hero.x=1024;hero.y=1160;closePanel();hud()}
@@ -822,7 +881,7 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
    so the Disk IO budget is not filled. No extra HUD buttons. */
 const SUPABASE_URL='https://oqqhtctqzffglorurdhg.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_6-jModjPqRglQfAiHJc5iw_9Ifh-VAM';
-let supabase=null,currentUser=null,profileName='Eron',presenceChannel=null,cloudSaveRevision=null,legacySave=null,cloudSaveTimer=null,cloudSaving=false,lastPresenceAt=0,lastPresenceKey='';
+let supabase=null,currentUser=null,profileName='Eron',heroExists=false,profileLoadedName='',presenceChannel=null,cloudSaveRevision=null,legacySave=null,cloudSaveTimer=null,cloudSaving=false,lastPresenceAt=0,lastPresenceKey='';
 const remotePlayers=new Map();
 function onlineCount(){return 1+remotePlayers.size}
 const escHtml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -841,6 +900,8 @@ async function loadSupabaseClient(){
 function applyCloudCityState(city){
  if(!city||typeof city!=='object')return;
  for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(city[k]))S[k]=city[k];if(typeof city.cls==='string')S.cls=city.cls;if(typeof city.spec==='string')S.spec=city.spec;
+ if(typeof city.heroName==='string'&&city.heroName){S.heroName=city.heroName;profileName=city.heroName;$('heroName').textContent=profileName}
+ if(city.heroCreated||city.heroName)heroExists=true;
  if(city.quests&&typeof city.quests==='object')S.quests=city.quests;
  if(city.done&&typeof city.done==='object')S.done=city.done;
  hud()}
@@ -848,8 +909,10 @@ async function loadAccountData(){
  try{
   const {data:profile}=await supabase.from('player_profiles')
    .select('display_name,username,player_level,player_class').eq('user_id',currentUser.id).maybeSingle();
-  if(profile){profileName=profile.display_name||profile.username||profileName;
-   $('heroName').textContent=profileName}
+  if(profile){profileLoadedName=profile.display_name||profile.username||'';
+   if(profileLoadedName){profileName=profileLoadedName;$('heroName').textContent=profileName}
+   const pc=Object.keys(CLASS_STATS).find(k=>k===profile.player_class||CLASS_STATS[k].name===profile.player_class);
+   if(pc){S.cls=pc;heroExists=true} /* v176 existing hero in Supabase profile: no forced recreation */}
  }catch(e){console.warn('[ETRANOM online] profile load deferred',e)}
  try{
   const {data,error}=await supabase.from('game_saves')
@@ -857,7 +920,8 @@ async function loadAccountData(){
   if(error)throw error;
   if(data){legacySave=(data.save_data&&typeof data.save_data==='object')?data.save_data:{};
    cloudSaveRevision=data.updated_at||null;
-   applyCloudCityState(legacySave.ashCityV150)}
+   applyCloudCityState(legacySave.ashCityV150);
+   if(Object.keys(legacySave).some(k=>k!=='ashCityV150'))heroExists=true} /* legacy character exists */
  }catch(e){console.warn('[ETRANOM online] cloud save load deferred',e)}}
 window.scheduleCloudSave=function(){
  if(!supabase||!currentUser)return;
@@ -866,7 +930,7 @@ window.scheduleCloudSave=function(){
 async function saveCloudNow(){
  if(!supabase||!currentUser||cloudSaving)return;cloudSaving=true;
  try{
-  const merged={...(legacySave||{}),ashCityV150:{...S,quests:S.quests,done:S.done}};
+  const merged={...(legacySave||{}),ashCityV150:{...S,quests:S.quests,done:S.done,stats:heroStats()}}; /* v176 stats snapshot in Supabase cloud save */
   const {data,error}=await supabase.rpc('etranom_save_game_state_v1643',
    {p_save_data:merged,p_expected_updated_at:cloudSaveRevision});
   if(error)throw error;
@@ -880,7 +944,7 @@ async function saveCloudNow(){
  finally{cloudSaving=false}}
 function presenceMeta(){
  return{user_id:currentUser.id,display_name:profileName,player_level:S.lv,
-  hero_style:S.heroStyle,scene,x:Math.round(hero.x),y:Math.round(hero.y),
+  hero_style:S.heroStyle,player_class:S.cls,scene,x:Math.round(hero.x),y:Math.round(hero.y),
   face:hero.face,dir:hero.dir,moving:!!hero.moving,running:!!hero.running,
   state:document.visibilityState==='hidden'?'away':'online',last_seen:new Date().toISOString()}}
 async function trackPresence(force){
@@ -936,10 +1000,46 @@ async function startPresence(){
 async function enterGame(session){
  currentUser=session.user;
  await loadAccountData();
- authOpen=false;$('authGate').classList.add('hidden');setOnlineBadge();hud();nearT=0;drawMini();
+ $('authGate').classList.add('hidden');
+ if(!heroExists){ /* v176 exact v175: new account -> name + class page before city */
+  if(profileLoadedName)$('heroNameInput').value=profileLoadedName;
+  renderCreate();$('createGate').classList.add('show');return}
+ await finishEnter()}
+async function finishEnter(){
+ authOpen=false;$('createGate').classList.remove('show');setOnlineBadge();hud();nearT=0;drawMini();
  await startPresence();setOnlineBadge();
  toast('🟢 آنلاین شدی، '+profileName+'! بازیکن‌های واقعی شهر و آبادی‌ها را می‌بینی.');
  window.scheduleCloudSave()}
+function createSay(t){$('createNote').textContent=t}
+async function createHero(){
+ const name=$('heroNameInput').value.trim();
+ if(!/^[\p{L}\p{N} _-]{2,20}$/u.test(name))return createSay('نام قهرمان باید ۲ تا ۲۰ نویسه باشد؛ فقط حرف، عدد، فاصله، _ یا -.');
+ const btn=$('createHeroBtn');btn.disabled=true;createSay('در حال ساخت قهرمان و ثبت در سرور آنلاین…');
+ try{
+  let serverDone=false;
+  try{const {error}=await supabase.rpc('etranom_create_hero_v176',{p_name:name,p_class:pickedClass});
+   if(!error)serverDone=true;
+   else if(/duplicate|unique|already|تکراری/i.test(error.message||''))throw new Error('این نام قهرمان قبلاً گرفته شده؛ نام دیگری انتخاب کن.');
+  }catch(e){if(/گرفته شده/.test(e.message))throw e;console.warn('[ETRANOM v176] hero RPC deferred, direct profile write',e)}
+  if(!serverDone){ /* existing Supabase tables: works before v176 SQL is run in dashboard */
+   const {data:dup}=await supabase.from('player_profiles').select('user_id').ilike('display_name',name).neq('user_id',currentUser.id).limit(1);
+   if(dup&&dup.length)throw new Error('این نام قهرمان قبلاً گرفته شده؛ نام دیگری انتخاب کن.');
+   const row={user_id:currentUser.id,username:name,display_name:name,player_level:1,player_class:pickedClass,updated_at:new Date().toISOString()};
+   const {error:upErr}=await supabase.from('player_profiles').upsert(row,{onConflict:'user_id'});
+   if(upErr){const {error:updErr}=await supabase.from('player_profiles')
+     .update({display_name:name,player_level:1,player_class:pickedClass,updated_at:row.updated_at}).eq('user_id',currentUser.id);
+    if(updErr)throw updErr}}
+  const e=classStats(pickedClass,'',1);
+  Object.assign(S,{lv:1,xp:0,coins:100,hp:e.derived.maxHp,mp:e.derived.maxMp,pot:3,atkBonus:0,defBonus:0,skin:0,
+   cls:pickedClass,spec:'',heroName:name,heroCreated:1,heroStyle:pickedClass==='ranger'?1:0,quests:{},done:{}});
+  heroExists=true;profileName=name;$('heroName').textContent=name;
+  try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(err){}
+  await saveCloudNow(); /* hero + class + 10 stats stored in Supabase game_saves */
+  toast('🏰 قهرمان '+name+' — '+CLASS_STATS[pickedClass].name+' ساخته شد!');
+  await finishEnter();
+ }catch(e){createSay(e.message||'ساخت قهرمان انجام نشد؛ دوباره تلاش کن.')}
+ finally{btn.disabled=false}}
+$('createHeroBtn').addEventListener('click',createHero);
 function authErrorFa(e){
  const m=(e&&e.message)||String(e||'');
  if(/invalid login credentials/i.test(m))return 'ایمیل یا رمز عبور نادرست است.';
