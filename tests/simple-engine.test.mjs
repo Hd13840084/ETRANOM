@@ -3,8 +3,8 @@ import { readFileSync, statSync, readdirSync, existsSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 90000, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-22-cats-on-ground-v154'"), 'build v154 cats on ground, sprite atlas clean kept, NPC natural no flicker kept, online account kept');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 95000, 'city index stays light');
+assert.ok(html.includes("const BUILD='2026-12-22-settlements-complete-v157'"), 'build v157 settlements complete exact interiors NPC complete, cats ground kept, online account kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -19,7 +19,7 @@ const images=[];
 (function walk(d){for(const e of readdirSync(d,{withFileTypes:true})){if(e.name==='.git')continue;
  const p=d+'/'+e.name; if(e.isDirectory())walk(p);
  else if(/\.(webp|png|jpe?g|gif|svg|ico|avif|mp4|webm)$/i.test(e.name))images.push(p)}})(new URL('..',import.meta.url).pathname.replace(/\/$/,''));
-assert.equal(images.length,14,'wall city + hero anim + npc anim + 11 interiors: '+images.join(','));
+assert.equal(images.length,34,'wall city + hero anim + npc anim + settlement npc anim + 11 city interiors + 3 settlements + 16 settlement interiors: '+images.join(','));
 for(const k of ['v143 legs slower','natural entrance in city plate + golden button only','wider interior camera so furniture is smaller and harmonious','old unnatural motion replaced'])
   assert.ok(html.includes(k),'v142/v143 design '+k);
 for(const k of ['function updateEntrance','entranceAnim','type:\'entrance\'','⬆️ ورود به','⬇️ خروج از','natural entrance in city plate + golden button only','exit entrance ring only, no door shape','building footprint solid, natural entrance step open','complete wall around city impassable','function insideWall','WALL_POLY'])
@@ -57,4 +57,13 @@ assert.ok(!html.includes('phase:n.phase+travel*n.range/13'),'compounding NPC pha
 assert.ok(!html.includes('gesture>.18?{idx:base+1,next:base,mix:'),'NPC talk ghost blend deleted');
 for(const k of ['v154 cats stay on open plaza ground','never on clinic roof edge','function catGround','cat paws on open ground only','rescue a cat left on a roof edge','target only on open ground','slide along building edges instead of climbing them'])
   assert.ok(html.includes(k),'v154 cats ground '+k);
-console.log('simple-engine ok: cats on open ground, NPC natural no flicker, online account, realtime presence, cloud save merge, no extra buttons v154');
+for(const k of ['v157 settlements complete exact interiors NPC complete','designs shown first v156 Grainfield Rootwood Ironhollow approved by Eron','exact plates combined by code not describe','16 settlement interiors','10 settlement NPCs complete services quests','return gates','online presence in settlements','assets/settlements/grainfield.webp','assets/settlements/rootwood.webp','assets/settlements/ironhollow.webp','assets/settlement-npc-animations.webp','function drawSettlement','function travelTo','برگشت به شهر خاکستر','وارد ','امید','تالا','وارو','وسا','داران','نیما','سورین','کاوه','روها','بوران','آسیاب بادی امید','نانوایی تالا','انبار غله وارو','خانه مزرعه وارو','خانه گیاهان وسا','طویله دام گرین‌فیلد','کلبه شکارچیان داران','اره‌کشی روت‌وود','کارگاه نجاری نیما','خانه زنبورداری سورین','کلبه گیاه‌شناس','کوره ذوب روها','ورودی معدن کاوه','کارگاه سنگ‌تراشی بوران','تالار معدنچیان','کارگاه گاری‌سازی','exact settlement interiors no stretch','settlement border impassable','presence in settlements','online players in settlements','minimap follows current settlement'])
+  assert.ok(html.includes(k),'v157 settlements '+k);
+const settleIds=[...html.matchAll(/\{id:'((?:grain|root|iron)-[\w-]+)',name:/g)].map(m=>m[1]);
+assert.equal(settleIds.length,16,'exactly 16 settlement buildings: '+settleIds.join(','));
+for(const id of settleIds){const asset=`assets/settlements/interiors/${id}.webp`;
+  assert.ok(existsSync(new URL('../'+asset,import.meta.url)),'settlement interior exists '+asset);
+  assert.ok(statSync(new URL('../'+asset,import.meta.url)).size>50000,'settlement interior quality '+asset)}
+for(const asset of ['assets/settlements/grainfield.webp','assets/settlements/rootwood.webp','assets/settlements/ironhollow.webp','assets/settlement-npc-animations.webp'])
+  assert.ok(statSync(new URL('../'+asset,import.meta.url)).size>200000,'settlement asset quality '+asset);
+console.log('simple-engine ok: settlements complete exact interiors NPC complete, online presence, no extra buttons v157');
