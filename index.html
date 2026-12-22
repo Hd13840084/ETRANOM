@@ -2014,10 +2014,10 @@ function claimBossWeek(i){const pts=bossWeekPts(),t=BOSS_WEEK[i];if(!t||S.bossWe
 
 
 // ===== Eron job system: class-change tower, promotion mirror, soul/cursed/heritage, skill stones & fusion =====
-function jobInit(){S.job??={};const j=S.job;j.ccQuest??=0;j.ccBase??=0;j.ccKey??=0;j.ccNextLv??=10;j.floor??=0;j.pending??=0;j.stats??={power:0,int:0,agi:0,vit:0};j.suggest??=[];j.promo??=0;j.souls??=0;j.soulLv??=0;j.cursed??=null;j.heritage??=0;j.stones??=0;j.bossSkills??=[];j.fused??=[];j.penalty??={};return j}
+function jobInit(){S.job??={};const j=S.job;j.ccQuest??=0;j.ccBase??=0;j.ccKey??=0;j.ccNextLv??=10;j.floor??=0;j.pending??=0;j.stats??={power:0,int:0,agi:0,vit:0};j.suggest??=[];j.promo??=0;j.souls??=0;j.soulLv??=0;j.cursed??=null;j.heritage??=0;j.stones??=0;j.stoneRegions??=[];j.bossSkills??=[];j.fused??=[];j.penalty??={};return j}
 const JOB_STATS=[['power','💪 قدرت','warrior'],['int','🧠 هوش','wizard'],['agi','🌀 چابکی','assassin'],['vit','❤ استقامت','paladin']];
 const JOB_BY_STAT={power:['warrior','monk','paladin'],int:['wizard','priest','summoner'],agi:['assassin','ranger','gunner'],vit:['paladin','shaman','warrior']};
-const BOSS_SKILLS=['🔥 نفس گرگ خاکستر','❄ قلب کریستال یخ','🌋 مشت گولم مذاب','🐍 زهر مرداب','⚡ صاعقه دشت طوفان','🌌 نگاه خلأ','🪽 سقوط آسمان','🏜 نفرین شن'];
+const SOUL_TIERS=['خاموش','زمزمه‌گر','گرسنه','فریادزن','بلعنده','افسانه‌ای'];const JOB_ITEMS=['🗡 شمشیر سنگین قدرت','🔮 عصای هوش کهن','🏹 کمان چابکی باد','🛡 زره استقامت کوه'];const JOB_BOSSES=['نگهبان دروازه','شوالیه خاکستر','جادوگر آینه','شکارچی سایه','گولم برج','کاهن نفرین','اژدهای جوان','داور طبقات','سایه شغل پیشین','پادشاه برج تغییر شغل'];const BOSS_SKILLS=['🔥 نفس گرگ خاکستر','❄ قلب کریستال یخ','🌋 مشت گولم مذاب','🐍 زهر مرداب','⚡ صاعقه دشت طوفان','🌌 نگاه خلأ','🪽 سقوط آسمان','🏜 نفرین شن'];
 function jobAtk(){const j=jobInit();return j.soulLv*12+(j.cursed?60:0)+j.heritage*25+j.bossSkills.length*4+j.fused.length*18-(j.penalty.atk||0)}
 function jobPanel(){const j=jobInit(),cd=Math.max(0,j.ccNextLv-S.lv);
  show('<div class="card"><b>🏯 برج تغییر شغل اترانوم</b><br>کلاس فعلی: <b>'+clsName()+' · '+specName()+'</b> · رتبه ارتقا: '+fa(j.promo)+'<br><small>مأموریت تورن ← کلید برج ← ۱۰ طبقه از صفر؛ بعد از هر باس یک آیتم با آمار مشخص انتخاب می‌کنی و در پایان سیستم بر اساس آمارت ۲ تا ۳ شغل پیشنهاد می‌دهد. انتخاب نکردن هم ممکن است. بعد از تغییر شغل تا ۲۰ سطح مأموریت بعدی قفل است.</small></div>'+
@@ -2027,18 +2027,18 @@ function jobPanel(){const j=jobInit(),cd=Math.max(0,j.ccNextLv-S.lv);
  :'<div class="row"><span>📜 مأموریت تغییر شغل از تورن (سطح ۱۰+)</span><button onclick="acceptJobQuest()">پذیرفتن مأموریت</button></div>')+
  '<div class="row"><span>⬆ ارتقای شغل: سیاه‌چال آینه‌ای، فقط یک باس = خودت با +۱۰٪ آمار<br><small>شرط: سطح '+(20+j.promo*20)+' و رتبه فعلی '+fa(j.promo)+'</small></span>'+(S.lv>=20+j.promo*20?'<button onclick="startMirror()">ورود به سیاه‌چال ارتقا</button>':'<b>🔒 سطح '+fa(20+j.promo*20)+'</b>')+'</div>'+
  '<div class="card"><b>🧬 ارتقای کلاس و تخصص</b><br><small>از سطح ۱۰ یکی از ۴ تخصص کلاست را انتخاب کن؛ هر ۲۰ سطح رتبه ارتقا با باس آینه‌ای باز می‌شود.</small><div class="tiles">'+clsOf()[2].split('|').map((n,i)=>'<button class="tile" onclick="pickPromoSpec('+(i+1)+')">'+n+(S.spec===i+1?' ✅':'')+'</button>').join('')+'</div></div>'+
- '<div class="card"><b>👻 سلاح روح‌دار</b> · روح زندانی: '+fa(j.souls)+' · سطح سلاح: '+fa(j.soulLv)+'<br><small>هر دشمن کشته روحش در سلاح زندانی می‌شود؛ هر ۵۰۰ روح سلاح ارتقا می‌یابد (+۱۲ حمله). تا ارتقای بعد: '+fa(500-(j.souls%500))+' روح</small></div>'+
+ '<div class="card"><b>👻 سلاح روح‌دار · '+SOUL_TIERS[Math.min(5,j.soulLv)]+'</b> · روح زندانی: '+fa(j.souls)+' · سطح سلاح: '+fa(j.soulLv)+'<br><small>هر دشمن کشته روحش در سلاح زندانی می‌شود؛ هر ۵۰۰ روح سلاح ارتقا می‌یابد (+۱۲ حمله). تا ارتقای بعد: '+fa(500-(j.souls%500))+' روح</small></div>'+
  '<div class="card"><b>☠ رده نفرین‌شده (مخفی)</b><br>'+(j.cursed?'سلاح نفرین‌شده فعال: +۶۰ حمله، نبرد باقی‌مانده '+fa(j.cursed.uses)+' از ۵۰ · غیرقابل تعمیر؛ شکستنش ۱۰٪ یک آمار را دائمی کم می‌کند.':'هنوز نیافته‌ای؛ از باس‌های اصلی با شانس کم و سخت به دست می‌آید.')+'</div>'+
  '<div class="card"><b>🏛 رده میراث (مخفی)</b> · قطعه میراث: '+fa(j.heritage)+'<br><small>هر قطعه +۲۵ حمله؛ فقط از باس‌های اصلی با شانس بسیار کم.</small></div>'+
  '<div class="row"><span>💎 سنگ مهارت باس: '+fa(j.stones)+'<br><small>از باس‌های اصلی دراپ می‌شود؛ شکستنش مهارت شانسی همان باس را می‌دهد.</small></span>'+(j.stones?'<button onclick="breakSkillStone()">شکستن سنگ مهارت</button>':'<b>نداری</b>')+'</div>'+
- '<div class="card"><b>✦ مهارت‌های باس:</b> '+(j.bossSkills.join('، ')||'—')+'<br><b>🌌 مهارت‌های ترکیبی:</b> '+(j.fused.join('، ')||'—')+'<br><small>ترکیب: ۲ مهارت باس + ۳ کریستال یخ + ۲ سنگ مذاب؛ مهارت قوی‌تر ساخته می‌شود ولی امتیاز/رتبه هر دو مهارت پایه صفر می‌شود و باید دوباره جمع کنی.</small>'+(j.bossSkills.length>=2?'<br><button onclick="fuseSkills()">ترکیب دو مهارت اول</button>':'')+'</div>'+
+ '<div class="card"><b>✦ مهارت‌های باس:</b> '+(j.bossSkills.join('، ')||'—')+'<br><b>🌌 مهارت‌های ترکیبی:</b> '+(j.fused.join('، ')||'—')+'<br><small>ترکیب: ۲ مهارت باس + ۳ کریستال یخ + ۲ سنگ مذاب؛ مهارت قوی‌تر ساخته می‌شود ولی امتیاز/رتبه هر دو مهارت پایه صفر می‌شود و باید دوباره جمع کنی.</small>'+(j.bossSkills.length>=2?'<br>'+j.bossSkills.slice(1).map((sk,i)=>'<button onclick="fuseSkills('+(i+1)+')">ترکیب مهارت ۱ با '+(i+2)+'</button>').join(' '):'')+'</div>'+
  closeBtn(),'برج تغییر شغل و ارتقا','🏯','شغل، روح، نفرین، میراث و مهارت')}
 function acceptJobQuest(){const j=jobInit();if(S.lv<j.ccNextLv)return toast('تا سطح '+j.ccNextLv+' قفل است');j.ccQuest=1;j.ccBase=S.kills;save();toast('📜 مأموریت تغییر شغل از تورن پذیرفته شد: ۱۰ هیولا شکست بده');jobPanel()}
 function claimJobKey(){const j=jobInit();if(S.kills-j.ccBase<10)return;j.ccQuest=0;j.ccKey=1;j.floor=0;j.pending=0;j.stats={power:0,int:0,agi:0,vit:0};save();sfx('win');toast('🗝 کلید دانجن برج تغییر شغل را گرفتی!');jobPanel()}
 function jobTowerPanel(){const j=jobInit();if(!j.ccKey)return jobPanel();
  if(j.pending){const items=JOB_STATS.map((st,i)=>({st,v:8+j.floor*3+((j.floor+i*3)%5)*4}));
   show('<div class="card"><b>🏯 طبقه '+fa(j.floor)+' پاکسازی شد!</b><br>یک آیتم انتخاب کن؛ آمارش مشخص است و در پیشنهاد شغل نهایی حساب می‌شود.<br>آمار جمع‌شده: '+JOB_STATS.map(st=>st[1]+' '+fa(j.stats[st[0]])).join(' · ')+'</div>'+
-  items.map((it,i)=>'<div class="row"><span>🎁 آیتم طبقه '+fa(j.floor)+'<br><small>'+it.st[1]+' +'+fa(it.v)+'</small></span><button onclick="pickJobItem('+i+','+it.v+')">انتخاب این آیتم</button></div>').join('')+closeBtn(),'انتخاب آیتم طبقه','🎁','برج تغییر شغل');return}
+  items.map((it,i)=>'<div class="row"><span>'+JOB_ITEMS[i]+' · طبقه '+fa(j.floor)+'<br><small>'+it.st[1]+' +'+fa(it.v)+'</small></span><button onclick="pickJobItem('+i+','+it.v+')">انتخاب این آیتم</button></div>').join('')+closeBtn(),'انتخاب آیتم طبقه','🎁','برج تغییر شغل');return}
  if(j.floor>=10)return jobSuggestPanel();
  show('<div class="card"><b>🏯 برج تغییر شغل · طبقه '+fa(j.floor+1)+' از ۱۰</b><br><small>در هر طبقه از صفر با باس همان طبقه می‌جنگی؛ بعد از شکستش آیتم انتخاب می‌کنی.</small><br>آمار جمع‌شده: '+JOB_STATS.map(st=>st[1]+' '+fa(j.stats[st[0]])).join(' · ')+'</div><button class="pill widebtn" onclick="hide();battle(\'jobtower\','+(j.floor+1)+')">⚔ نبرد باس طبقه '+fa(j.floor+1)+'</button>'+closeBtn(),'برج تغییر شغل','🏯','ده طبقه، ده انتخاب')}
 function pickJobItem(i,v){const j=jobInit();if(!j.pending)return;j.stats[JOB_STATS[i][0]]+=v;j.pending=0;save();sfx('win');toast('🎁 '+JOB_STATS[i][1]+' +'+fa(v)+' ثبت شد');jobTowerPanel()}
@@ -2053,16 +2053,16 @@ function chooseJob(c){const j=jobInit();j.ccKey=0;j.floor=0;j.pending=0;j.ccNext
  save();sfx('win');jobPanel()}
 function pickPromoSpec(i){if(S.lv<10)return toast('تخصص از سطح ۱۰ باز می‌شود');S.spec=i;save();sfx('win');toast('🧬 تخصص: '+specName());jobPanel()}
 function startMirror(){hide();battle('mirror',jobInit().promo+1)}
-function breakSkillStone(){const j=jobInit();if(!j.stones)return;j.stones--;const sk=BOSS_SKILLS[Math.floor(Math.random()*BOSS_SKILLS.length)];j.bossSkills.push(sk);save();sfx('win');toast('💎 سنگ شکست و مهارت باس گرفتی: '+sk);jobPanel()}
-function fuseSkills(){const j=jobInit();if(j.bossSkills.length<2)return;
+function breakSkillStone(){const j=jobInit();if(!j.stones)return;j.stones--;const rg=j.stoneRegions.length?j.stoneRegions.shift():0,sk=BOSS_SKILLS[rg%BOSS_SKILLS.length];j.bossSkills.push(sk);save();sfx('win');toast('💎 سنگ شکست و مهارت باس گرفتی: '+sk);jobPanel()}
+function fuseSkills(k){const j=jobInit();if(j.bossSkills.length<2)return;k=Math.min(j.bossSkills.length-1,Math.max(1,k|0||1));
  if((S.mat['کریستال یخ']||0)<3||(S.mat['سنگ مذاب']||0)<2)return toast('مواد ترکیب: ۳ کریستال یخ و ۲ سنگ مذاب لازم است');
- S.mat['کریستال یخ']-=3;S.mat['سنگ مذاب']-=2;const a=j.bossSkills.shift(),b=j.bossSkills.shift();
+ S.mat['کریستال یخ']-=3;S.mat['سنگ مذاب']-=2;const b=j.bossSkills.splice(k,1)[0],a=j.bossSkills.shift();
  const fused='🌌 ترکیب '+a.replace(/^[^ ]+ /,'')+' + '+b.replace(/^[^ ]+ /,'');j.fused.push(fused);
  S.sk={fire:1,slash:1,heal:1};save();sfx('win');toast('🌌 مهارت ترکیبی ساخته شد: '+fused+' · رتبه مهارت‌های پایه صفر شد');jobPanel()}
 function jobOnVictory(mode,wave,foes){const j=jobInit();let msg='';
  j.souls+=foes;const nl=Math.floor(j.souls/500);if(nl>j.soulLv){j.soulLv=nl;msg+=' 👻 سلاح روح‌دار ارتقا یافت! سطح '+fa(nl)}
  if(j.cursed){j.cursed.uses--;if(j.cursed.uses<=0){const stats=[['atk','حمله'],['def','دفاع']],st=stats[Math.floor(Math.random()*2)],loss=Math.max(1,Math.round((st[0]==='atk'?S.atk+40:S.def+20)*.1));j.penalty[st[0]]=(j.penalty[st[0]]||0)+loss;j.cursed=null;msg+=' ☠ سلاح نفرین‌شده شکست و ۱۰٪ '+st[1]+' دائمی از دست رفت (-'+fa(loss)+')'}else msg+=' ☠ نفرین: '+fa(j.cursed.uses)+' نبرد مانده'}
- if(curArea()===5&&!mode){if(Math.random()<.18){j.stones++;msg+=' 💎 سنگ مهارت باس دراپ شد!'}
+ if(curArea()===5&&!mode){if(Math.random()<.18){j.stones++;j.stoneRegions.push(scene==='forest'?1:curRegion);msg+=' 💎 سنگ مهارت باس دراپ شد!'}
   if(!j.cursed&&Math.random()<.05){j.cursed={uses:50};msg+=' ☠ سلاح نفرین‌شده مخفی یافتی! +۶۰ حمله، فقط ۵۰ نبرد'}
   if(Math.random()<.02){j.heritage++;msg+=' 🏛 قطعه میراث مخفی یافتی!'}}
  if(mode==='jobtower'){j.floor=Math.max(j.floor,wave);j.pending=1;msg+=' 🏯 طبقه '+fa(wave)+' پاک شد؛ آیتمت را انتخاب کن'}
@@ -2401,7 +2401,7 @@ function battle(mode,wave){const wm=mode?1+(wave-1)*.35:1;
    {n:'خارپشت سوخته',lv:areaLv(),hp:Math.round((72+areaLv()*10)*(1+(curRegion-1)*.12)*wm),mhp:Math.round((72+areaLv()*10)*(1+(curRegion-1)*.12)*wm),mp:35,mmp:51,atk:6+Math.floor(areaLv()/2)+Math.round((curRegion-1)*1.5),bg:'42% 72%',loot:'خار آتش‌زخم'},
    {n:'گولم خاکستر',lv:areaLv()+1,hp:Math.round((88+areaLv()*11)*(1+(curRegion-1)*.12)*wm),mhp:Math.round((88+areaLv()*11)*(1+(curRegion-1)*.12)*wm),mp:0,mmp:1,atk:7+Math.floor(areaLv()/2)+Math.round((curRegion-1)*1.5),bg:'68% 66%',loot:'سنگ مذاب'}]};
  if(mode==='mirror'){const hp=Math.round(maxHp()*1.1);B.foes=[{n:'🪞 سایه خودت · '+clsName()+' '+specName(),lv:S.lv,hp,mhp:hp,mp:50,mmp:50,atk:Math.round((12+S.lv*1.4+S.atk*.3)*1.1),bg:'8% 82%',loot:'نشان ارتقا'}]}
- if(mode==='jobtower'){B.foes=[{n:'👑 نگهبان طبقه '+wave,lv:Math.max(10,S.lv),hp:120+wave*45+S.lv*6,mhp:120+wave*45+S.lv*6,mp:40,mmp:40,atk:8+wave*2+Math.floor(S.lv/2),bg:'68% 66%',loot:'کلید طبقه'}]}
+ if(mode==='jobtower'){B.foes=[{n:'👑 '+JOB_BOSSES[wave-1]+' · طبقه '+wave,lv:Math.max(10,S.lv),hp:120+wave*45+S.lv*6,mhp:120+wave*45+S.lv*6,mp:40,mmp:40,atk:8+wave*2+Math.floor(S.lv/2),bg:'68% 66%',loot:'کلید طبقه'}]}
  if(mode==='pvp'){const rivals=[['رقیب جنگجو · دژ آهنین','8% 82%'],['رقیب جادوگر · عنصرگرا','42% 72%'],['رقیب پالادین · داور آتش','68% 66%']];B.foes=rivals.map((r,i)=>({n:r[0],lv:S.lv+i,hp:150+S.lv*16+i*25,mhp:150+S.lv*16+i*25,mp:40,mmp:60,atk:8+S.lv+i*2,bg:r[1],loot:'نشان تالار'}))} document.getElementById('battle').style.display='block';renderBattle();
 }
 function renderBattle(hitIdx=-1){
@@ -2447,7 +2447,7 @@ function bAct(kind){
  setTimeout(()=>{if(B.foes.every(e=>e.hp<=0))return bVictory();
   let total=0;for(const e of B.foes)if(e.hp>0){let d=e.atk+Math.floor(Math.random()*8);
    if(B.def&&Math.random()<.45){bLog('💨 جاخالی دادی و حمله '+e.n+' خطا رفت.');continue}
-   d=Math.max(1,d-S.def-setDef()-gemLv('def')*2-runeLv('def')-S.tal.guard);if(B.def)d=Math.ceil(d/2);total+=d;bLog('🩸 '+e.n+' '+d+' آسیب زد.')}
+   d=Math.max(1,d-S.def+((S.job&&S.job.penalty&&S.job.penalty.def)||0)-setDef()-gemLv('def')*2-runeLv('def')-S.tal.guard);if(B.def)d=Math.ceil(d/2);total+=d;bLog('🩸 '+e.n+' '+d+' آسیب زد.')}
   S.hp-=total;B.def=false;B.turn++;B.busy=false;
   S.mp=Math.min(maxMp(),S.mp+5);S.st=Math.min(maxSt(),S.st+6);save();
   if(S.hp<=0)return bDefeat();renderBattle()},750);

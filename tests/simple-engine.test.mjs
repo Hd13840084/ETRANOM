@@ -501,3 +501,6 @@ console.log('simple-engine fps17-21-hot-loop ok');
 
 for(const k of ['jobPanel','jobTowerPanel','jobSuggestPanel','chooseJob','startMirror','breakSkillStone','fuseSkills','jobOnVictory','برج تغییر شغل','سلاح روح‌دار','رده نفرین‌شده','رده میراث','سنگ مهارت','ccNextLv=S.lv+20','j.souls/500','uses:50','maxHp()*1.1'])assert(html.includes(k),'job-system '+k);
 console.log('simple-engine job-change-promotion-soul-cursed-fusion ok');
+
+for(const k of ['SOUL_TIERS','JOB_ITEMS','JOB_BOSSES','stoneRegions','penalty.def','fuseSkills('])assert(html.includes(k),'job-detail '+k);
+console.log('simple-engine job-detail-polish ok');
