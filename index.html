@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-sprite-atlas-clean-v153'; /* design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced, Supabase account first, realtime presence, cloud save merge */
+const BUILD='2026-12-22-cats-on-ground-v154'; /* v154 cats stay on open plaza ground, never on clinic roof edge or building footprints */ /* design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced, Supabase account first, realtime presence, cloud save merge */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -447,14 +447,23 @@ function drawCat(c){const walking=c.pause<=0;
  drawFrame(npcAnim,f.idx,c.x,c.y,54,c.dir,1, /* v148 cat scale harmonized */
   walking?Math.max(0,Math.sin(c.phase*Math.PI/2))*1.6:Math.sin(T*1.1+c.a)*.45,
   walking?.018*c.dir:0,{next:f.next,mix:f.mix,sway:walking?Math.sin(c.phase*Math.PI/2)*1.1*c.dir:0})}
+function catGround(px,py){return scene==='city'&&!solidAt(px,py)&&!solidAt(px-18,py)&&!solidAt(px+18,py)&&!solidAt(px,py-10)&&!solidAt(px,py+10)} /* v154 cat paws on open ground only: same solid footprints as hero, plus paw margin, never clinic roof edge */
 function updateCat(c,dt){c.a+=dt;
+ if(scene!=='city')return; /* cats live in Ash City plaza, not inside buildings */
+ if(!catGround(c.x,c.y)){c.x=1024;c.y=1330;c.tx=c.x;c.ty=c.y;c.pause=.6;return} /* v154 rescue a cat left on a roof edge back to plaza ground */
  if(c.pause>0){c.pause-=dt;return}
  const d=dist(c.x,c.y,c.tx,c.ty);
- if(d<8){c.pause=1.4+hash(Math.floor(T)+c.c*17,41)*3.2;
-  c.tx=clamp(760+hash(Math.floor(T*2)+c.c*31,43)*540,760,1300);
-  c.ty=clamp(1080+hash(Math.floor(T*3)+c.c*37,47)*340,1080,1420);return}
+ if(d<8||!catGround(c.tx,c.ty)){c.pause=1.4+hash(Math.floor(T)+c.c*17,41)*3.2;
+  for(let k=0;k<10;k++){const tx=clamp(760+hash(Math.floor(T*2)+c.c*31+k*7,43)*540,760,1300);
+   const ty=clamp(1080+hash(Math.floor(T*3)+c.c*37+k*11,47)*340,1080,1420);
+   if(catGround(tx,ty)){c.tx=tx;c.ty=ty;break}} /* v154 target only on open ground, retry past clinic/market/guard footprints */
+  return}
  const sp=40*clamp(d/70,.35,1),vx=(c.tx-c.x)/d*sp,vy=(c.ty-c.y)/d*sp;
- c.x+=vx*dt;c.y+=vy*dt;c.dir=vx>=0?1:-1;c.phase+=sp*dt/19} /* stroll, slow near target, sit and look around; v152 slower cat steps */
+ let moved=false;
+ if(catGround(c.x+vx*dt,c.y)){c.x+=vx*dt;moved=true} /* v154 slide along building edges instead of climbing them */
+ if(catGround(c.x,c.y+vy*dt)){c.y+=vy*dt;moved=true}
+ if(!moved){c.tx=c.x;c.ty=c.y;c.pause=.8;return} /* blocked: sit, then pick a new open-ground target */
+ c.dir=vx>=0?1:-1;c.phase+=sp*dt/19} /* stroll, slow near target, sit and look around; v152 slower cat steps */
 function drawGateGlow(g){ /* gate in wall: warm passage light + label when near, side gates sideways in plate */
  const d=dist(hero.x,hero.y,g.x,g.y);if(d>430)return;
  const a=clamp(1-d/430,0,1)*(.35+Math.sin(T*3)*.08);
