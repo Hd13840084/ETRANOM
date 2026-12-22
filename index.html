@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-22-wide-improvements-natural-anim-v148">
-<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-22-wide-improvements-natural-anim-v148"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-22-wide-improvements-natural-anim-v148"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-22-wide-improvements-natural-anim-v148">
+<meta name="etranom-build" content="2026-12-22-natural-animations-v149">
+<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-22-natural-animations-v149"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-22-natural-animations-v149"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-22-natural-animations-v149">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -60,9 +60,9 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-22-wide-improvements-natural-anim-v148'; /* designs shown first v144 natural movement animations + v145/v146/v147 wide Ash City improvements, Eron approved apply, no extra buttons: natural gait timing, acceleration, harmonious scale, smooth camera, lighter FPS render, old unnatural motion replaced */
+const BUILD='2026-12-22-natural-animations-v149'; /* design shown first v144 natural movement animations, Eron approved apply on v148 wide improvements: exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, frame blending, individual NPC rhythms, harmonious scale, smooth camera, no extra buttons, old unnatural motion replaced */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
-/* v142/v143 shown first and approved. Code combines exact photo pieces and animation frames, not describe. */
+/* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1,perfScale=1; /* FPS60 adaptive resolution, sharp pixel upscale */
 function rs(){const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?vv.height:innerHeight);
@@ -100,16 +100,16 @@ const GATES=[ /* v140/v141: north exit, south Grainfield, west Rootwood sideways
  {id:'south',x:1024,y:1680,label:'🌾 دروازه جنوبی — گرین‌فیلد',desc:'دروازه مخصوص آبادی گرین‌فیلد با نشان گندم؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'},
  {id:'west',x:266,y:1040,label:'🌲 دروازه غربی — روت‌وود',desc:'دروازه ریشه‌ای روت‌وود از بغل داخل دیوار غربی؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'},
  {id:'east',x:1782,y:1040,label:'⛏️ دروازه شرقی — آیرون‌هالو',desc:'دروازه سنگی آیرون‌هالو از بغل داخل دیوار شرقی؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'}];
-const CATS=[{x:900,y:1160,c:0,a:0,dir:1},{x:1160,y:1120,c:1,a:2,dir:-1},{x:1024,y:1330,c:1,a:4,dir:1}]; /* animated cats from npc sheet */
+const CATS=[{x:900,y:1160,c:0,a:0,dir:1,phase:0,pause:1.2,tx:900,ty:1160},{x:1160,y:1120,c:1,a:2,dir:-1,phase:2,pause:.4,tx:1160,ty:1120},{x:1024,y:1330,c:1,a:4,dir:1,phase:4,pause:2,tx:1024,ty:1330}]; /* cats wander, pause, turn and step naturally */
 let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,skin:0,quests:{},done:{},zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
 try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem('etranom-simple-v1');
  if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];}}}catch(e){}
 const maxHp=()=>100+S.lv*12,maxMp=()=>50+S.lv*5,xpNeed=()=>S.lv*100;
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}},400)}
 addEventListener('pagehide',()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}});
-const hero={x:1024,y:1160,dir:1,face:'s',phase:0,moving:false,running:false,speed:0,vx:0,vy:0,actionT:0,turnT:0}; /* v148 natural acceleration state */ /* spawn south of fountain, real animation state */
+const hero={x:1024,y:1160,dir:1,face:'s',phase:0,moving:false,running:false,speed:0,vx:0,vy:0,lean:0,sway:0,actionT:0,turnT:0,dust:[]}; /* v149 natural acceleration, braking, lean and stride state */
 let scene='city',curB=null,near=null,panelOpen=false,battle=null,entranceAnim=null,heroAlpha=1;
-const npcs=B.map((b,i)=>({b,x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*1.7,phase:i*2.3,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1})); /* v148 each NPC own rhythm and walk phase */ /* animated NPC beside own natural entrance, no door shape overlay */
+const npcs=B.map((b,i)=>({b,x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*1.7,phase:hash(i+7,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+11,7),tempo:.82+hash(i+3,19)*.42,range:34+hash(i+5,23)*34})); /* each NPC own tempo, range and life rhythm beside own entrance */
 let AC=null;function beep(f){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
  const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||660;o.type='sine';
  g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.15);
@@ -241,31 +241,36 @@ function solidAt(px,py){const r=15;
 function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;if(dx||dy)moveTarget=null; /* joystick overrides tap target */
  if(keys.KeyA||keys.ArrowLeft)dx-=1;if(keys.KeyD||keys.ArrowRight)dx+=1;
  if(keys.KeyW||keys.ArrowUp)dy-=1;if(keys.KeyS||keys.ArrowDown)dy+=1;
+ let arrive=1;
  if(!dx&&!dy&&moveTarget){const d=dist(hero.x,hero.y,moveTarget.x,moveTarget.y);
-  if(d>24){dx=(moveTarget.x-hero.x)/d;dy=(moveTarget.y-hero.y)/d}else moveTarget=null} /* arrive: stop at tapped point */
- const m=Math.hypot(dx,dy),want=m>.12;
- let tx=0,ty=0;
- if(want){const mag=Math.min(1,m);dx/=Math.max(1,m);dy/=Math.max(1,m);
-  const oldFace=hero.face;
-  if(Math.abs(dx)>.22)hero.dir=dx>0?1:-1;
-  hero.face=Math.abs(dy)>Math.abs(dx)*1.15?(dy>0?'s':'n'):(dx>0?'e':'w'); /* 8-direction input, front/side/back frames, no sheet flip */
-  if(hero.face!==oldFace)hero.turnT=.16; /* turn animation */
-  hero.running=mag>.82||keys.ShiftLeft||keys.ShiftRight||S.mount>Date.now();
-  hero.speed=(hero.running?465:305)*(.45+.55*mag); /* walk and run speeds */
-  tx=dx*hero.speed;ty=dy*hero.speed}
- /* v148 natural movement: velocity eases in and out, no instant start/stop jerk */
- const accel=want?(hero.running?7.5:9):11,k=1-Math.exp(-accel*dt);
- hero.vx+=(tx-hero.vx)*k;hero.vy+=(ty-hero.vy)*k;
- const spd=Math.hypot(hero.vx,hero.vy);
- hero.moving=spd>26;
- if(!hero.moving){hero.vx=0;hero.vy=0;hero.speed=0;hero.running=false;return}
- if(!want)hero.running=spd>360;
- const ox=hero.x,oy=hero.y,nx=hero.x+hero.vx*dt,ny=hero.y+hero.vy*dt;
- if(!solidAt(nx,hero.y))hero.x=nx;else hero.vx*=.25;
- if(!solidAt(hero.x,ny))hero.y=ny;else hero.vy*=.25;
- const moved=dist(ox,oy,hero.x,hero.y);
- hero.phase+=moved/(hero.running?52:48); /* v143 legs slower: walk about 6.4 frame changes/sec, run about 8.9, tied to real distance, no foot slide */
- if(want&&moved<spd*dt*.12){hero.moving=false;hero.vx=0;hero.vy=0;if(moveTarget&&!holdTarget)moveTarget=null}} /* blocked: cancel tap walk, no wall pushing */
+  if(d>18){dx=(moveTarget.x-hero.x)/d;dy=(moveTarget.y-hero.y)/d;arrive=clamp(d/120,.28,1)}else moveTarget=null} /* tap-to-move eases into arrival instead of stopping dead */
+ const m=Math.hypot(dx,dy),mag=Math.min(1,m),want=m>.12;
+ if(m>0){dx/=m;dy/=m} /* unit direction; input magnitude controls speed once, not twice */
+ const wantRun=want&&(mag>.82||keys.ShiftLeft||keys.ShiftRight||S.mount>Date.now());
+ const top=want?(wantRun?465:305)*(.34+.66*mag)*arrive:0; /* walk and run speeds rise gently with input */
+ const tx=dx*top,ty=dy*top;
+ const accel=want?(wantRun?1300:900):1600; /* natural acceleration and braking, no instant start/stop jerk */
+ const dvx=tx-hero.vx,dvy=ty-hero.vy,dv=Math.hypot(dvx,dvy),maxDv=accel*dt;
+ if(dv>0){const k=Math.min(1,maxDv/dv);hero.vx+=dvx*k;hero.vy+=dvy*k}
+ hero.speed=Math.hypot(hero.vx,hero.vy);
+ hero.running=hero.speed>352;
+ hero.moving=hero.speed>10;
+ if(!hero.moving){hero.vx=0;hero.vy=0;hero.speed=0;hero.running=false;hero.lean*=.82;hero.sway*=.82;return}
+ const vx=hero.vx/hero.speed,vy=hero.vy/hero.speed,oldFace=hero.face;
+ if(Math.abs(hero.vx)>34)hero.dir=hero.vx>0?1:-1; /* facing hysteresis: no flicker on diagonals */
+ const face=Math.abs(vy)>Math.abs(vx)*1.22?(vy>0?'s':'n'):(vx>0?'e':'w'); /* 8-direction movement, front/side/back frames, no sheet flip */
+ if(face!==oldFace){hero.face=face;hero.turnT=.22} /* turn animation through weight shift */
+ const sp=hero.speed*dt,ox=hero.x,oy=hero.y;
+ const nx=hero.x+hero.vx*dt,ny=hero.y+hero.vy*dt;
+ if(!solidAt(nx,hero.y))hero.x=nx;else hero.vx*=.18;
+ if(!solidAt(hero.x,ny))hero.y=ny;else hero.vy*=.18;
+ const moved=dist(ox,oy,hero.x,hero.y),before=hero.phase;
+ hero.phase+=moved/(hero.running?58:54); /* stride tied to real distance: walk about 5.6 frame changes/sec, run about 8, tied to real distance, no foot slide */
+ if(Math.floor(before/3.9)!==Math.floor(hero.phase/3.9)&&hero.running)
+  hero.dust.push({x:hero.x-hero.dir*16,y:hero.y+5,a:0}); /* dust only on a real footfall */
+ hero.lean+=(((hero.running?.052:.018)*hero.dir*(Math.abs(vx)>.35?1:.35))-hero.lean)*Math.min(1,dt*7); /* natural forward lean */
+ hero.sway=Math.sin(hero.phase*Math.PI/3.9)*(hero.running?2.4:1.5); /* hip/shoulder sway, weight shifts foot to foot */
+ if(moved<sp*.12){hero.vx*=.35;hero.vy*=.35;if(moveTarget&&!holdTarget)moveTarget=null}} /* blocked: settle against wall, no pushing jitter */
 function findNear(){if(entranceAnim)return null;let best=null,bd=1e9;const consider=(o,d)=>{if(d<bd){bd=d;best=o}};
  if(scene==='in'){const kp=INDOOR[curB.id].keeper;consider({type:'keeper',label:'✋ صحبت با '+curB.npc},dist(hero.x,hero.y,kp[0],kp[1]));
   consider({type:'exit',label:'⬇️ خروج از '+curB.name},dist(hero.x,hero.y,704,1660));
@@ -285,18 +290,18 @@ $('act').addEventListener('click',interact);
 
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 function updateEntrance(dt){ /* v142 entrance and golden button only: no door shape, hero walks through natural building entrance */
- if(!entranceAnim)return;const a=entranceAnim,b=a.b;a.t+=dt;
+ if(!entranceAnim)return;const a=entranceAnim,b=a.b;a.t+=dt;hero.vx=0;hero.vy=0;
  if(a.mode==='enter'){const q=ease((a.t-.06)/.62);
   hero.x=a.fromX+(b.x-a.fromX)*q;hero.y=a.fromY+(b.y+4-a.fromY)*q;hero.face='n';hero.dir=1;
-  hero.moving=q>0&&q<1;hero.running=false;hero.phase+=dt*3.6 /* entrance steps match walking distance */;heroAlpha=a.t>.6?clamp(1-(a.t-.6)/.18,0,1):1;
+  hero.moving=q>0&&q<1;hero.running=false;hero.phase+=dt*5.2 /* entrance steps match walking distance */;heroAlpha=a.t>.6?clamp(1-(a.t-.6)/.18,0,1):1;
   if(a.t>=.78){scene='in';curB=b;hero.x=704;hero.y=1560;hero.face='n';heroAlpha=1;entranceAnim=null;toast(b.icon+' '+b.name);hud()}}
  else if(a.mode==='exit'){const q=ease((a.t-.04)/.6);
   hero.x=a.fromX+(704-a.fromX)*q;hero.y=a.fromY+(1695-a.fromY)*q;hero.face='s';hero.dir=1;
-  hero.moving=q>0&&q<1;hero.running=false;hero.phase+=dt*3.6 /* entrance steps match walking distance */;heroAlpha=a.t>.56?clamp(1-(a.t-.56)/.18,0,1):1;
+  hero.moving=q>0&&q<1;hero.running=false;hero.phase+=dt*5.2 /* entrance steps match walking distance */;heroAlpha=a.t>.56?clamp(1-(a.t-.56)/.18,0,1):1;
   if(a.t>=.74){scene='city';curB=null;hero.x=b.x;hero.y=b.y+20;hero.face='s';heroAlpha=1;
    entranceAnim={b,mode:'leave',t:0,fromX:b.x,fromY:b.y+20};hud()}}
  else if(a.mode==='leave'){const q=ease(a.t/.5);hero.y=a.fromY+(Math.min(b.y+72,2060)-a.fromY)*q;
-  hero.face='s';hero.moving=q<1;hero.running=false;hero.phase+=dt*3.6 /* entrance steps match walking distance */;
+  hero.face='s';hero.moving=q<1;hero.running=false;hero.phase+=dt*5.2 /* entrance steps match walking distance */;
   if(a.t>=.5)entranceAnim=null}}
 let camX=null,camY=null,camScene='';
 function camera(){const base=scene==='in'?(W<H?1020:1320):(W<H?880:1240);const viewW=base/S.zoom /* v142 wider interior camera so furniture is smaller and harmonious; city camera unchanged, single zoom both axes */;const z=W/viewW;const viewH=H/z;
@@ -323,8 +328,8 @@ function loadPlate(im,src){im.decoding='async';im._tries=0;im._ready=false; /* p
  attempt();return im}
 const plateReady=im=>!!(im&&(im._ready||(im.complete&&im.naturalWidth>0)));
 const cityPhoto=loadPlate(new Image(),'assets/ash-city-wall-gates.webp?v='+BUILD); /* exact v141 wall city plate, code combines photo pieces not describe */
-const heroAnim=loadPlate(new Image(),'assets/movement-animations.webp?v='+BUILD); /* v139 real walk run idle turn interact frames */
-const npcAnim=loadPlate(new Image(),'assets/npc-animations.webp?v='+BUILD); /* NPC idle talk work walk + cats */
+const heroAnim=loadPlate(new Image(),'assets/movement-animations.webp?v='+BUILD); /* v144 approved natural design frames extracted and combined by code */
+const npcAnim=loadPlate(new Image(),'assets/npc-animations.webp?v='+BUILD); /* NPC idle talk work walk + cats, individual natural rhythms */
 const interiorPhotos={};function interiorPhoto(id){if(!interiorPhotos[id])interiorPhotos[id]=loadPlate(new Image(),'assets/interiors/'+id+'.webp?v='+BUILD);return interiorPhotos[id]} /* extracted distinct interiors, lazy-loaded with retry */
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);
  return 'rgb('+clamp((n>>16)+amt,0,255)+','+clamp(((n>>8)&255)+amt,0,255)+','+clamp((n&255)+amt,0,255)+')'}
@@ -337,57 +342,89 @@ function drawFountain(){const f=FOUNTAIN; /* photo fountain piece + living water
  x.fillStyle='rgba(200,150,255,'+(.16+Math.sin(T*2.4)*.05)+')';
  x.beginPath();x.arc(f.x,f.y-92,72+Math.sin(T*2.4)*7,0,7);x.fill();
 }
-function drawFrame(img,idx,px,py,h,dir,alpha,bob,tilt){ /* one animation frame, feet baseline, shadow stable */
- const cell=200,w=h;shadow(px,py+5,h*.22);
- x.save();x.globalAlpha=alpha===undefined?1:alpha;
- x.translate(px,py-(bob||0));if(tilt)x.rotate(tilt);x.scale(dir<0?-1:1,1);
- if(plateReady(img)){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v148 lighter sprite scaling */
-  x.drawImage(img,(idx%8)*cell,Math.floor(idx/8)*cell,cell,cell,-w/2,-h,w,h)}
- x.restore();x.globalAlpha=1}
-const GAIT=[0,1.3,2.05,3.05,3.9,5.2,5.95,6.95,7.8]; /* v148 natural gait timing: heel-contact frames held longer, passing frames quicker, weight transfer readable */
-function gaitFrame(phase){const p=((phase%7.8)+7.8)%7.8;for(let i=0;i<8;i++)if(p<GAIT[i+1])return i;return 7}
-function heroFrame(){const st=S.heroStyle?1:0; /* v143 calmer legs: front/back phase doubling removed, bob follows two steps per cycle */
- if(hero.actionT>0)return{idx:(4+st)*8+7,bob:0,sway:0};
+function drawFrame(img,idx,px,py,h,dir,alpha,bob,tilt,opts){ /* one animation frame, feet baseline, stable shadow */
+ const cell=200,w=h,o=opts||{},shScale=clamp(1-(bob||0)/90,.82,1.05);
+ x.save();x.globalAlpha=(alpha===undefined?1:alpha)*.9;x.fillStyle='#00000038';
+ x.beginPath();x.ellipse(px,py+5,h*.22*shScale,h*.07*shScale,0,0,7);x.fill();x.restore();
+ const drawOne=(id,a)=>{if(a<=0||!plateReady(img))return;
+  x.save();x.globalAlpha=(alpha===undefined?1:alpha)*a;
+  x.translate(px+(o.sway||0),py-(bob||0));if(tilt)x.rotate(tilt);
+  x.scale((dir<0?-1:1)*(o.sx||1),o.sy||1);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v148 lighter sprite scaling */
+  x.drawImage(img,(id%8)*cell,Math.floor(id/8)*cell,cell,cell,-w/2,-h,w,h);x.restore()};
+ const mix=clamp(o.mix||0,0,1);drawOne(idx,1-mix);
+ if(o.next!==undefined&&mix>0)drawOne(o.next,mix); /* short frame blend removes popping without turning into a ghost */
+ x.globalAlpha=1}
+const GAIT=[0,1.3,2.05,3.05,3.9,5.2,5.95,6.95,7.8]; /* natural gait timing: heel-contact frames held longer, passing frames quicker, weight transfer readable */
+function gaitPos(phase){const p=((phase%7.8)+7.8)%7.8;
+ for(let i=0;i<8;i++)if(p<GAIT[i+1])return i+(p-GAIT[i])/(GAIT[i+1]-GAIT[i]);return 7.99}
+function seqFrame(seq,pos){const n=seq.length,p=((pos%n)+n)%n,i=Math.floor(p),f=p-i;
+ return{idx:seq[i],next:seq[(i+1)%n],mix:f<.68?0:(f-.68)/.32*.42}} /* hold each pose, then ease into the next */
+function heroFrame(){const st=S.heroStyle?1:0; /* front/back phase doubling removed; opposite arm and leg in design frames */
+ if(hero.actionT>0){const q=1-hero.actionT/.45; /* interact reach animation */
+  return{idx:(4+st)*8+7,bob:Math.sin(q*Math.PI)*2,sway:Math.sin(q*Math.PI)*3*hero.dir,sy:1+Math.sin(q*Math.PI)*.012}}
  if(hero.moving){
-  const bob=Math.abs(Math.sin(hero.phase*Math.PI/4))*(hero.running?4.2:2.1); /* v148 smaller natural bob, body not floating */
-  const sway=Math.sin(hero.phase*Math.PI/4)*(hero.running?2.6:1.8); /* hip/shoulder sway opposite the step */
-  if(hero.face==='e'||hero.face==='w'){let f=gaitFrame(hero.phase);
-   if(st&&hero.running)f=[0,1,2,3,4,7,3,1][f]; /* archer run cycle clean frames */
-   return{idx:(st*2+(hero.running?1:0))*8+f,bob,sway}}
-  const cyc=hero.face==='s'?[2,0,3,1]:[5,4,6,4];
-  return{idx:(4+st)*8+cyc[gaitFrame(hero.phase)%4],bob,sway}}
- return{idx:(4+st)*8+(Math.floor(T*1.7)%2),bob:Math.sin(T*2.2)*1.2,sway:Math.sin(T*1.1)*.7}} /* idle breathing, subtle weight shift */
+  const bob=Math.max(0,Math.sin(hero.phase*Math.PI/3.9))*(hero.running?4.2:2.1); /* smaller natural bob, body rises between steps and settles on contact */
+  if(hero.face==='e'||hero.face==='w'){
+   const seq=st&&hero.running?[24,25,26,27,28,31,27,25]
+     :Array.from({length:8},(_,i)=>(st*2+(hero.running?1:0))*8+i);
+   return{...seqFrame(seq,gaitPos(hero.phase)),bob,sway:hero.sway}}
+  const base=(4+st)*8,cyc=hero.face==='s'?[base+2,base,base+3,base+1]:[base+5,base+4,base+6,base+4];
+  return{...seqFrame(cyc,gaitPos(hero.phase)%4),bob:bob*.72,sway:hero.sway*.8}}
+ const breath=Math.sin(T*1.85)*.5+.5; /* idle breathing with a pause, not a metronome flip */
+ return{...seqFrame([(4+st)*8,(4+st)*8+1],T*.62+(breath>.86?.35:0)),
+  bob:breath*1.5,sway:Math.sin(T*.72)*.8,sy:1+breath*.008}}
 function drawHero(alpha){const f=heroFrame();
- const squash=hero.turnT>0?1-Math.sin((.16-hero.turnT)/.16*Math.PI)*.18:1; /* turn without flipping like a sheet */
- x.save();x.translate(hero.x,hero.y);x.scale(squash,1);x.translate(-hero.x,-hero.y);
- drawFrame(heroAnim,f.idx,hero.x+(f.sway||0),hero.y,scene==='in'?178:146,hero.dir,alpha,f.bob,hero.moving?(hero.running?.045:.018)*hero.dir:0); /* v148 harmonious hero scale city and interiors, natural forward lean */
- x.restore();
- if(hero.running&&hero.moving){x.fillStyle='rgba(240,230,210,.35)'; /* run dust */
-  for(let i=0;i<3;i++){const q=(T*3+i/3)%1;x.beginPath();
-   x.ellipse(hero.x-hero.dir*(18+q*34),hero.y+4-q*8,7+q*10,3+q*4,0,0,7);x.fill()}}}
+ const turn=hero.turnT>0?Math.sin((.22-hero.turnT)/.22*Math.PI):0;
+ drawFrame(heroAnim,f.idx,hero.x,hero.y,scene==='in'?178:146,hero.dir,alpha,f.bob,
+  hero.lean+turn*.018*hero.dir,{next:f.next,mix:f.mix,sway:f.sway,sx:1-turn*.1,sy:f.sy||1}); /* harmonious hero scale city and interiors, turn without flipping like a sheet */
+ for(const d of hero.dust){const q=d.a/.55;if(q>=1)continue;
+  x.fillStyle='rgba(240,230,210,'+(.28*(1-q))+')';x.beginPath();
+  x.ellipse(d.x-hero.dir*q*24,d.y-q*7,6+q*13,3+q*5,0,0,7);x.fill()}} /* run dust from footfalls */
 const NPC_BASE=[0,4,8,12,16,20,24,28,32,36,39]; /* npc sheet order = B order, guard 3 frames, market next */
-function npcState(n){const c=(T+n.t*3)%14; /* idle talk work walk life cycle */
- if(c<4)return{mode:'idle',x:n.home,y:n.homeY,dir:n.b.x<1024?1:-1};
- if(c<7)return{mode:'talk',x:n.home,y:n.homeY,dir:hero.x>=n.home?1:-1};
- if(c<10)return{mode:'work',x:n.home,y:n.homeY,dir:n.b.x<1024?1:-1};
- const q=(c-10)/4,off=Math.sin(q*Math.PI*2)*54;
- return{mode:'walk',x:n.home+off,y:n.homeY+Math.sin(q*Math.PI*4)*8,dir:Math.cos(q*Math.PI*2)>=0?1:-1}}
+function npcState(n){ /* individual life cycle: rest, talk with pauses, work in bursts, stroll, pause, return */
+ const cycle=17+n.seed*7,c=((T*n.tempo+n.t*2.3)%cycle+cycle)%cycle;
+ const rest=4.2+n.seed*2.2,talk=rest+3.4+hash(n.seed,31)*1.8,work=talk+3.8+hash(n.seed,37)*2;
+ if(c<rest)return{mode:'idle',x:n.home,y:n.homeY,dir:n.b.x<1024?1:-1,q:c/rest};
+ if(c<talk)return{mode:'talk',x:n.home,y:n.homeY,dir:hero.x>=n.home?1:-1,q:(c-rest)/(talk-rest)};
+ if(c<work)return{mode:'work',x:n.home,y:n.homeY,dir:n.b.x<1024?1:-1,q:(c-talk)/(work-talk)};
+ const q=(c-work)/(cycle-work);
+ const travel=q<.42?ease(q/.42):q<.58?1:1-ease((q-.58)/.42);
+ return{mode:q>=.42&&q<.58?'idle':'walk',x:n.home+(travel-.5)*2*n.range,
+  y:n.homeY+Math.sin(travel*Math.PI)*7,dir:q<.5?1:-1,q:travel,phase:n.phase+travel*n.range/13}}
 function drawNpc(n){const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
- const base=NPC_BASE[B.indexOf(n.b)];let f=0;
- if(st.mode==='talk')f=Math.floor(T*(2.1+(n.t%1)*.6)+n.t)%2?1:0; /* own talk rhythm */
- else if(st.mode==='work')f=Math.floor(T*(2.5+(n.t%1)*.7)+n.t)%2?2:1; /* own work rhythm */
- else if(st.mode==='walk')f=3;
- if(n.b.id==='guard'&&f===3)f=1; /* guard walk uses talk/step frame, spear in hand */
- n.phase+=dist(n.px,n.py,n.x,n.y)/46;n.px=n.x;n.py=n.y; /* walk bob tied to real steps, no sliding */
- const bob=st.mode==='walk'?Math.abs(Math.sin(n.phase*Math.PI/4))*3.2:Math.sin(T*(1.7+(n.t%1)*.5)+n.t)*1.1; /* v148 NPC natural bob and own breathing rhythm */
- drawFrame(npcAnim,base+f,n.x,n.y,124,n.dir,1,bob, /* v148 NPC scale harmonized, smaller than hero */st.mode==='walk'?.02*n.dir:0);
+ const base=NPC_BASE[B.indexOf(n.b)];
+ let f={idx:base,bob:Math.sin(T*1.7*n.tempo+n.t)*1.05,sway:Math.sin(T*.63*n.tempo+n.t)*.85,sy:1+Math.sin(T*1.7*n.tempo+n.t)*.006};
+ if(st.mode==='talk'){const gesture=Math.sin(st.q*Math.PI*5+n.seed*4); /* own talk rhythm with pauses */
+  f=gesture>.18?{idx:base+1,next:base,mix:clamp((gesture-.18)*.55,0,.38),bob:Math.abs(gesture)*1.4,sway:gesture*1.3*n.dir}
+               :{idx:base,next:base+1,mix:clamp((.18-gesture)*.4,0,.3),bob:.65,sway:gesture};
+ }else if(st.mode==='work'){const burst=Math.sin(st.q*Math.PI*7+n.seed*3); /* own work rhythm in bursts */
+  f=burst>-.15?{idx:base+2,next:base+1,mix:clamp((burst+.15)*.42,0,.4),bob:Math.max(0,burst)*2,sway:burst*1.7*n.dir}
+              :{idx:base+1,next:base+2,mix:clamp((-.15-burst)*.38,0,.32),bob:.5,sway:burst};
+ }else if(st.mode==='walk'){const step=st.phase||0;
+  f={...seqFrame(n.b.id==='guard'?[base+1,base,base+1,base+2]:[base+3,base+2,base+3,base+1],step),
+     bob:Math.max(0,Math.sin(step*Math.PI/2))*3.1,sway:Math.sin(step*Math.PI/2)*1.6*n.dir};
+  n.phase=step;n.px=n.x;n.py=n.y} /* walk bob tied to real steps, no sliding */
+ drawFrame(npcAnim,f.idx,n.x,n.y,124,n.dir,1,f.bob,
+  st.mode==='walk'?.024*n.dir:Math.sin(T*.8*n.tempo+n.t)*.006,
+  {next:f.next,mix:f.mix,sway:f.sway,sy:f.sy||1}); /* v148 NPC scale harmonized, smaller than hero */
  if(near&&near.type==='npc'&&near.b===n.b)label(n.x,n.y-138,n.b.icon+' '+n.b.npc,n.b.acc);
  const q=S.quests[n.b.id];x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
  x.fillStyle=q&&q.state==='ready'?'#7affa8':'#ffd75e';
- x.fillText(q?(q.state==='ready'?'?':''):'!',n.x+30,n.y-132+Math.sin(T*3.2+n.t)*3)}
-function drawCat(c){const walking=Math.sin(c.a*.7)>-.2;
- const idx=c.c===0?(walking?43:44):(walking?47:45); /* white/orange cat idle walk frames */
- drawFrame(npcAnim,idx,c.x,c.y,54,c.dir,1, /* v148 cat scale harmonized */walking?Math.abs(Math.sin(T*7+c.a))*2:0)}
+ x.fillText(q?(q.state==='ready'?'?':''):'!',n.x+30,n.y-132+Math.sin(T*3.1+n.t)*3)}
+function drawCat(c){const walking=c.pause<=0;
+ const f=walking?seqFrame(c.c===0?[43,44,43,44]:[47,45,47,46],c.phase):{idx:c.c===0?44:45};
+ drawFrame(npcAnim,f.idx,c.x,c.y,54,c.dir,1, /* v148 cat scale harmonized */
+  walking?Math.max(0,Math.sin(c.phase*Math.PI/2))*2.4:Math.sin(T*1.6+c.a)*.65,
+  walking?.018*c.dir:0,{next:f.next,mix:f.mix,sway:walking?Math.sin(c.phase*Math.PI/2)*1.1*c.dir:0})}
+function updateCat(c,dt){c.a+=dt;
+ if(c.pause>0){c.pause-=dt;return}
+ const d=dist(c.x,c.y,c.tx,c.ty);
+ if(d<8){c.pause=1.4+hash(Math.floor(T)+c.c*17,41)*3.2;
+  c.tx=clamp(760+hash(Math.floor(T*2)+c.c*31,43)*540,760,1300);
+  c.ty=clamp(1080+hash(Math.floor(T*3)+c.c*37,47)*340,1080,1420);return}
+ const sp=54*clamp(d/70,.35,1),vx=(c.tx-c.x)/d*sp,vy=(c.ty-c.y)/d*sp;
+ c.x+=vx*dt;c.y+=vy*dt;c.dir=vx>=0?1:-1;c.phase+=sp*dt/15} /* stroll, slow near target, sit and look around */
 function drawGateGlow(g){ /* gate in wall: warm passage light + label when near, side gates sideways in plate */
  const d=dist(hero.x,hero.y,g.x,g.y);if(d>430)return;
  const a=clamp(1-d/430,0,1)*(.35+Math.sin(T*3)*.08);
@@ -437,13 +474,20 @@ function drawInterior(){const b=curB;const im=interiorPhoto(b.id); /* v142 disti
  label(704,150,b.icon+' '+b.npc+' — '+b.name,b.acc,32);
  b.sec.forEach((s,i)=>label(285+i*419,255,b.icon+' '+s,b.acc,28));
  const base=NPC_BASE[B.indexOf(b)];
- const keeperF=Math.floor(T*2.6)%2?2:1; /* keeper talk/work animation behind counter */
+ const keeperQ=(T*.34+B.indexOf(b)*.37)%1; /* keeper talk/work animation: work bursts, pause, talk */
+ const keeperF=keeperQ<.52?seqFrame([base+2,base+1],T*1.15):seqFrame([base+1,base],T*.72);
  const kp=INDOOR[b.id].keeper,gp=INDOOR[b.id].guest;
- const guestX=gp[0]+Math.sin(T*.32)*62,guestDir=Math.cos(T*.32)>0?1:-1; /* guest strolls naturally, pauses at ends */
+ const guestCycle=(T*.11+B.indexOf(b)*.19)%1;
+ const guestTravel=guestCycle<.4?ease(guestCycle/.4):guestCycle<.58?1:1-ease((guestCycle-.58)/.42);
+ const guestX=gp[0]+(guestTravel-.5)*132,guestDir=guestCycle<.5?1:-1; /* guest strolls naturally, pauses at ends */
+ const guestWalking=guestCycle<.4||guestCycle>=.58;
+ const guestF=guestWalking?seqFrame([20,21,20,23],guestTravel*7):{idx:20};
  const ents=[];
- ents.push({y:kp[1],x:kp[0],f:()=>{drawFrame(npcAnim,base+keeperF,kp[0],kp[1],174,1,1,Math.sin(T*1.9)*1.1); /* v148 keeper harmonious with furniture */
+ ents.push({y:kp[1],x:kp[0],f:()=>{drawFrame(npcAnim,keeperF.idx,kp[0],kp[1],174,1,1,Math.sin(T*1.7)*1.15,Math.sin(T*.7)*.007,{next:keeperF.next,mix:keeperF.mix,sway:Math.sin(T*.9)*1.1}); /* v148 keeper harmonious with furniture */
    if(near&&near.type==='keeper')label(kp[0],kp[1]-205,'✋ '+b.npc,b.acc,30)}});
- ents.push({y:gp[1],x:guestX,f:()=>drawFrame(npcAnim,20,guestX,gp[1],166,guestDir,1,Math.abs(Math.sin(T*4.2))*2.4,.015*guestDir)}); /* v148 guest walk frame, indoor scale harmonized */
+ ents.push({y:gp[1],x:guestX,f:()=>drawFrame(npcAnim,guestF.idx,guestX,gp[1]+Math.sin(guestTravel*Math.PI)*6,166,guestDir,1,
+  guestWalking?Math.max(0,Math.sin(guestTravel*Math.PI*7))*3:Math.sin(T*1.6)*.95,
+  guestWalking?.02*guestDir:0,{next:guestF.next,mix:guestF.mix,sway:guestWalking?Math.sin(guestTravel*Math.PI*7)*1.5*guestDir:0})}); /* guest walk frame, indoor scale harmonized */
  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
  x.strokeStyle=near&&near.type==='exit'?'#ffd75e':'rgba(255,215,94,.45)';x.lineWidth=4;x.beginPath();
@@ -465,8 +509,8 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
   else if(f>=58&&perfScale<1){perfScale=Math.min(1,perfScale+.08);rs()}}
  let steps=0;while(acc>=1/60&&steps<3){steps++;acc-=1/60;if(!panelOpen){updateEntrance(1/60);if(!entranceAnim)moveHero(1/60);
   hero.actionT=Math.max(0,hero.actionT-1/60);hero.turnT=Math.max(0,hero.turnT-1/60);
-  for(const c of CATS){c.a+=1/60;const vx=Math.cos(c.a*.7)*.8;c.dir=vx>=0?1:-1;c.x+=vx;c.y+=Math.sin(c.a*.9)*.55;
-   c.x=clamp(c.x,760,1300);c.y=clamp(c.y,1080,1420)}}}
+  for(const d of hero.dust)d.a+=1/60;hero.dust=hero.dust.filter(d=>d.a<.55);
+  for(const c of CATS)updateCat(c,1/60)}}
  if(now-miniT>700){miniT=now;drawMini()}
  near=findNear();
  const act=$('act');const lbl=near?near.label:'✋ تعامل';

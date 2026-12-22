@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.match(html, /name="viewport"[^>]*width=device-width/);
 assert.match(html, /viewport-fit=cover/);
-assert.ok(html.includes('wide-improvements-natural-anim-v148'),'current engine: wide improvements natural animations no extra buttons');
+assert.ok(html.includes('natural-animations-v149'),'current engine: natural hero NPC animations no extra buttons');
 assert.ok(!html.includes('classic.html'),'no old classic link');
 assert.match(html, /env\(safe-area-inset-bottom/);
 assert.match(html, /100dvh/);
