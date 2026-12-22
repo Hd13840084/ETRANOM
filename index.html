@@ -251,6 +251,10 @@ const ZONES={1:['جنگل سوخته','بیشه خار','تپه‌های خاک�
 function curArea(){const w=WORLD[scene];const idx=Math.max(0,Math.min(5,5-Math.floor(Math.max(0,Math.min(w.ph-1,hero.y))/(w.ph/6))));return idx}
 function areaName(){const r=scene==='forest'?1:curRegion;return ZONES[r][curArea()]}
 function areaLv(){const r=scene==='forest'?1:curRegion;return (r-1)*10+[1,3,5,7,9,10][curArea()]}
+const ZONE_FOE=['جوان','وحشی','کهن','سایه‌رو','نخبه','👑 باس']; // independent gameplay per zone: foe variant, gather node, blessing
+const ZONE_NODE=[['🌿','گیاه'],['⛏','سنگ'],['🔮','کریستال'],['🍄','قارچ'],['🪵','چوب کهن'],['💎','جوهر']];
+function zoneNodePos(){const w=WORLD[scene];return{x:240+curArea()*60,y:w.ph-(curArea()+.5)*(w.ph/6)}}
+function zoneLoot(){const r=scene==='forest'?1:curRegion;return r===1?'پوست خاکستر':REGIONS[r].loot}
 const MAP10=3.1623; // 10x AREA (linear x3.162): spacious outer districts + road network around the anime core plate; hero/building sizes unchanged
 const mkW=(pw,ph,img,big=1)=>({pw,ph,img,w:Math.round(pw*(big?MAP10:1)),h:Math.round(ph*(big?MAP10:1)),ox:Math.round(pw*(big?MAP10-1:0)/2),oy:Math.round(ph*(big?MAP10-1:0)/2)});
 const WORLD={city:mkW(2048,1536,'city'),inside:mkW(1792,1344,'inside',0),forest:mkW(1408,1760,'forest'),settlement:mkW(1408,1760,'settlement'),rootwood:mkW(1408,1760,'rootwood'),ironhollow:mkW(1408,1760,'ironhollow'),region:mkW(1408,1760,'region2')};
@@ -1186,6 +1190,8 @@ function draw(){
  if(scene==='settlement'){sign('آبادی گرین‌فیلد',w.pw/2,120,1);sign('برگشت به شهر خاکستر · شمال',w.pw/2,205,.85)}
  if(scene==='forest'){drawRegionGate(2,704,235,'سطح ۱۱');sign('جنگل سوخته · '+areaName()+' · سطح '+areaLv(),w.pw/2,150,1);sign('برگشت به شهر · جنوب',w.pw/2,w.ph-70,1);for(let i=0;i<6;i++)sign((i+1)+' · '+ZONES[1][i],190,w.ph-(i+.5)*(w.ph/6),.72)}
  if((scene==='forest'||scene==='region')&&!S.shrines[(scene==='region'?curRegion:1)+'-a'+curArea()])sign('🗿 زیارتگاه پنهان این محدوده جایی در شرق است…',w.pw/2,320,.8);
+ if(scene==='forest'||scene==='region'){const np=zoneNodePos(),nd=ZONE_NODE[curArea()]; // gather node of this zone (culled by distance)
+  if(Math.hypot(hero.x-np.x,hero.y-np.y)<900){ring(np.x,np.y+10,54+Math.sin(tNow*3)*6,'#9affc9');x.font='44px Tahoma';x.textAlign='center';x.fillText(nd[0],np.x,np.y);sign(nd[1]+' '+areaName(),np.x,np.y-64,.72)}}
  if(scene==='region'){if(curRegion<10)drawRegionGate(curRegion+1,704,235,'سطح '+((curRegion)*10+1));sign('منطقه '+curRegion+' · '+REGIONS[curRegion].n+' · '+areaName()+' · سطح '+areaLv(),w.pw/2,150,1);sign('برگشت · جنوب',w.pw/2,w.ph-70,1);for(let i=0;i<6;i++)sign((i+1)+' · '+ZONES[curRegion][i],190,w.ph-(i+.5)*(w.ph/6),.72)}
 
  // living objects: chimney smoke, swaying banners/grass, birds, fountain rings, candle flames
@@ -1379,8 +1385,8 @@ function draw(){
   if(!near)near={t:'✋ تعامل'};
  }
  if(scene==='forest')near=(hero.y<215&&Math.abs(hero.x-704)<300)?{t:'🌲 رفتن به منطقه ۲ · بیشه خار (سطح ۱۱)',nextRegion:2}:(hero.y>w.ph-190&&Math.abs(hero.x-704)<300)?{t:'🏙 برگشت به شهر',back:1}
-  :tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر',battle:1}:{t:'✋ تعامل'};
- if(scene==='region')near=(hero.y<215&&Math.abs(hero.x-704)<300)?(curRegion<10?{t:'🌲 رفتن به منطقه '+(curRegion+1)+' (سطح '+(curRegion*10+1)+')',nextRegion:curRegion+1}:{t:'✋ تعامل'}):(hero.y>w.ph-190&&Math.abs(hero.x-704)<300)?{t:'↩ برگشت به منطقه قبل',prevRegion:1}:tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با '+REGIONS[curRegion].foe,battle:1}:{t:'✋ تعامل'};
+  :tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با گرگ خاکستر '+ZONE_FOE[curArea()],battle:1}:Math.hypot(hero.x-zoneNodePos().x,hero.y-zoneNodePos().y)<150?{t:ZONE_NODE[curArea()][0]+' جمع‌آوری '+ZONE_NODE[curArea()][1]+' '+areaName(),gather:1}:{t:'✋ تعامل'};
+ if(scene==='region')near=(hero.y<215&&Math.abs(hero.x-704)<300)?(curRegion<10?{t:'🌲 رفتن به منطقه '+(curRegion+1)+' (سطح '+(curRegion*10+1)+')',nextRegion:curRegion+1}:{t:'✋ تعامل'}):(hero.y>w.ph-190&&Math.abs(hero.x-704)<300)?{t:'↩ برگشت به منطقه قبل',prevRegion:1}:tNow>wolf.respawn&&Math.hypot(hero.x-wolf.x,hero.y-wolf.y)<165?{t:'⚔ نبرد با '+REGIONS[curRegion].foe+' '+ZONE_FOE[curArea()],battle:1}:Math.hypot(hero.x-zoneNodePos().x,hero.y-zoneNodePos().y)<150?{t:ZONE_NODE[curArea()][0]+' جمع‌آوری '+ZONE_NODE[curArea()][1]+' '+areaName(),gather:1}:{t:'✋ تعامل'};
  const at=near?near.t:'✋ تعامل';if(at!==actText){actText=at;const ab=document.getElementById('act');ab.textContent=at;ab.style.outline=near&&near.d?'3px solid #fff':'none'}
  renderHud();
 }
@@ -1418,6 +1424,11 @@ function action(){ambience();if(!near||transLock)return;
  else if(near.n){qEvent('talk',near.n.n);npcPanel(near.n.n)}
  else if(near.nextRegion){const r=near.nextRegion,need=(r-1)*10+1;if(r===1)throughDoor('جنگل سوخته','منطقه ۱ · سطح ۱ تا ۱۰',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',704,1560);qEvent('forest')});else if(S.lv<need)toast('🔒 منطقه '+r+' از سطح '+need+' باز می‌شود؛ سطح تو '+S.lv+' است');else throughDoor('منطقه '+r+' · '+REGIONS[r].n,'سطح '+need+' تا '+(r*10),()=>{curRegion=r;wolf.n=REGIONS[r].foe;wolf.respawn=0;go('region',704,1500)})}
  else if(near.prevRegion){if(curRegion<=2)throughDoor('جنگل سوخته','منطقه ۱',()=>{curRegion=1;wolf.n='گرگ خاکستر';go('forest',704,300)});else throughDoor('منطقه '+(curRegion-1),'برگشت',()=>{curRegion--;wolf.n=REGIONS[curRegion].foe;go('region',704,300)})}
+ else if(near.gather){const rg=scene==='region'?curRegion:1,gk='g'+rg+'-a'+curArea()+'-'+new Date().toDateString();
+  if(S.chests[gk])toast('این گره امروز جمع شده؛ فردا دوباره پر می‌شود 🌱');
+  else{S.chests[gk]=1;const loot=zoneLoot(),n=1+curArea()+(curArea()===5?2:0);S.mat[loot]=(S.mat[loot]||0)+n;
+   S.prof.herb=(S.prof.herb||0)+5+curArea()*2;sfx('quest');save();
+   toast(ZONE_NODE[curArea()][0]+' از '+areaName()+' جمع کردی: +'+n+' '+loot+' · گیاه‌شناسی +'+(5+curArea()*2))}}
  else if(near.battle)battle();
  else if(scene==='region'||scene==='forest'){const rg=scene==='region'?curRegion:1,shKey=rg+'-a'+curArea(),shX=320+curArea()*190,shY=1760-(curArea()+.5)*(1760/6);
   if(!S.shrines[shKey]&&Math.hypot(hero.x-shX,hero.y-shY)<190){S.shrines[shKey]=1;S.relics++;const up=curArea()===5?'def':'atk';S[up]+=2+rg;sfx('quest');save();toast('🗿 زیارتگاه پنهان '+areaName()+' را یافتی! یادگار کهن +'+(2+rg)+' '+(up==='atk'?'حمله':'دفاع')+' (یادگارها: '+S.relics+'/۶۰)')}

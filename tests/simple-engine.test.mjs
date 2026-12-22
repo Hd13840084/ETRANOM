@@ -274,3 +274,7 @@ console.log('simple-engine live-fps-gate-minimap-stretch ok');
 // gate-plaza: each region own entrance
 for(const k of ['GATE_PLAZA','drawGatePlaza','میدان دروازه‌های مناطق','nextRegion:g.r'])if(!html.includes(k))throw new Error('gate plaza missing '+k);
 console.log('simple-engine gate-plaza ok');
+
+// zone-independent gameplay: foe variant + gather node per zone
+for(const k of ['ZONE_FOE','ZONE_NODE','zoneNodePos','gather:1','near.gather','جمع‌آوری'])if(!html.includes(k))throw new Error('zone gameplay missing '+k);
+console.log('simple-engine zone-gameplay ok');
