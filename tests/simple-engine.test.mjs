@@ -291,3 +291,7 @@ console.log('simple-engine fps-gate-cache ok');
 for(const k of ['animeGroundPattern','animeRoadPattern','cobble stone clusters','grass blades','drawOuterDistricts','filled outer districts, not empty purple','small anime house','textured stone boundary wall','brick courses, textured wall','movement FPS prop budget','movement FPS: shed DPR/detail early','sharper anime texture cache'])
  if(!html.includes(k))throw new Error('outer texture missing '+k);
 console.log('simple-engine outer-texture-districts-fps ok');
+
+// anime battle damage floaters + slash
+for(const k of ['dmgfloat','B.lastDmg','B.lastCrit','@keyframes slash'])if(!html.includes(k))throw new Error('battle floater missing '+k);
+console.log('simple-engine anime-battle-floaters ok');

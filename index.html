@@ -84,7 +84,7 @@
 @keyframes breath{50%{filter:brightness(1.18);transform:scale(1.035)}}
 .foe .nm{text-align:center;font-weight:800;padding:7px 2px}.foe .bar{margin:0 8px 8px;height:12px}
 .foe.dead{filter:grayscale(1);opacity:.45;transform:rotate(-3deg) translateY(8px);animation:none}
-.foe.hit{animation:shake .45s}@keyframes shake{20%{transform:translateX(-8px) rotate(-2deg)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
+.foe{position:relative}.foe.hit{animation:shake .45s}.dmgfloat{position:absolute;top:34%;left:50%;transform:translateX(-50%);font-size:30px;font-weight:900;color:#ffe27a;text-shadow:0 2px 0 #7a2b00,0 0 14px #ff9d00;animation:dmgup .8s ease-out forwards;pointer-events:none;z-index:3}.dmgfloat.crit{font-size:40px;color:#ff5d8f}.foe.hit:after{content:'';position:absolute;inset:18% -10%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.95) 50%,rgba(255,120,200,.7) 54%,transparent 62%);animation:slash .38s ease-out forwards;pointer-events:none}@keyframes dmgup{to{transform:translate(-50%,-52px) scale(1.15);opacity:0}}@keyframes slash{from{transform:translateX(-45%) rotate(-4deg);opacity:0}35%{opacity:1}to{transform:translateX(45%) rotate(3deg);opacity:0}}@keyframes shake{20%{transform:translateX(-8px) rotate(-2deg)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
 .blog{min-height:74px;max-height:110px;overflow:auto;line-height:1.9;color:#eadfff}
 .bbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .bbtns button,.bsocial button{background:linear-gradient(160deg,#3a2163,#21113f);color:#fff;border:2px solid #8b6fd8;border-radius:16px;padding:15px 8px;font:800 16px Tahoma;cursor:pointer}
@@ -1857,7 +1857,7 @@ function bAct(kind){
  if(kind==='heal'){if(S.mp<18){B.busy=false;return toast('مانا کافی نیست')}S.mp-=18;const h=Math.round((40+S.lv*3)*(1+(S.sk.heal-1)*.18));S.hp=Math.min(maxHp(),S.hp+h);bLog('✨ نور درمان '+h+' جان برگرداند.')}
  if(kind==='def'){B.def=true;S.st=Math.min(maxSt(),S.st+14);bLog('🛡 دفاع گرفتی و استقامت برگشت.')}
  if(kind==='item'){if(!S.pot){B.busy=false;return toast('معجون نداری')}S.pot--;const ph=55+S.lv*4;S.hp=Math.min(maxHp(),S.hp+ph);bLog('🎒 معجون نوشیدی و '+ph+' جان برگشت.')}
- if(dmg){if(Math.random()<.15+S.tal.focus*.02){dmg=Math.round(dmg*1.6);bLog('💥 ضربه بحرانی!')}f.hp-=dmg;if(f.hp<=0)bLog('☠ '+f.n+' شکست خورد!')}
+ if(dmg){let crit=false;if(Math.random()<.15+S.tal.focus*.02){dmg=Math.round(dmg*1.6);crit=true;bLog('💥 ضربه بحرانی!')}B.lastDmg=dmg;B.lastCrit=crit;f.hp-=dmg;if(f.hp<=0)bLog('☠ '+f.n+' شکست خورد!')}
  renderBattle(B.foes.indexOf(f));save();
  setTimeout(()=>{if(B.foes.every(e=>e.hp<=0))return bVictory();
   let total=0;for(const e of B.foes)if(e.hp>0){let d=e.atk+Math.floor(Math.random()*8);
