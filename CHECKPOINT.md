@@ -48,3 +48,4 @@ Tests green: simple-engine, mobile-integration, content-integration (360 monster
 
 - Menu sections: 6 categories (hero/battle/world/anime-life/daily/system), each system own section
 - Gem sockets: 3 gems x10 levels, real atk/def/hp in battle
+- Elite hunt: per-region elite battle, bonus coin+potion, wins saved

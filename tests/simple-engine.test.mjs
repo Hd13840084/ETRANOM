@@ -419,3 +419,6 @@ console.log('simple-engine menu-sections ok');
 
 for(const k of ['GEMS','gemPanel','upGem','gemLv','گوهر و سوکت'])assert(html.includes(k),'gems '+k);
 console.log('simple-engine anime-gem-sockets ok');
+
+for(const k of ['elitePanel','startElite','شکار نخبه',"mode==='elite'"])assert(html.includes(k),'elite '+k);
+console.log('simple-engine anime-elite-hunt ok');
