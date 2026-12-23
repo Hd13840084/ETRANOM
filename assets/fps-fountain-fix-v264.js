@@ -38,3 +38,41 @@ drawHero=function(alpha){
   if(scene!=='in'){x.fillStyle='rgba(0,0,0,.34)';x.beginPath();
     x.ellipse(hero.x+3,hero.y+5,29,8,0,0,7);x.fill()}
   _drawHero264(alpha)};
+/* v266 buildings never invisible: same-scale procedural body while the
+   painted atlas loads (city 11 + settlements 16), atlas swaps in when ready */
+function drawBuildingFallback(b){
+  const box=cityBuildingBox(b),w=box.w,h=box.h;
+  x.save();
+  x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
+  x.ellipse(b.x,box.baseY+4,w*.52,15,0,0,7);x.fill();
+  x.fillStyle=b.wall||'#e8dcc4';
+  x.fillRect(box.x+w*.10,box.y+h*.34,w*.80,h*.62);
+  x.fillStyle='rgba(0,0,0,.18)';
+  x.fillRect(box.x+w*.10,box.baseY-16,w*.80,16); /* stone foundation */
+  x.fillStyle=b.roof||'#5a4632';x.beginPath();
+  x.moveTo(box.x+w*.02,box.y+h*.38);x.lineTo(b.x,box.y+h*.04);
+  x.lineTo(box.x+w*.98,box.y+h*.38);x.lineTo(box.x+w*.86,box.y+h*.46);
+  x.lineTo(box.x+w*.14,box.y+h*.46);x.closePath();x.fill();
+  x.fillStyle='#3a2a1c';x.beginPath(); /* entrance arch, part of body */
+  x.moveTo(b.x-26,box.baseY);x.lineTo(b.x-26,box.baseY-74);
+  x.quadraticCurveTo(b.x,box.baseY-104,b.x+26,box.baseY-74);
+  x.lineTo(b.x+26,box.baseY);x.closePath();x.fill();
+  x.fillStyle='#ffd75e';
+  for(const dx of[-w*.30,w*.30])x.fillRect(b.x+dx-17,box.y+h*.52,34,44);
+  x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=3;
+  for(const dx of[-w*.30,w*.30])x.strokeRect(b.x+dx-17,box.y+h*.52,34,44);
+  x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
+  x.fillText(b.icon||'🏠',b.x,box.y+h*.30);
+  x.restore()}
+const _drawBuildingFront266=drawBuildingFront;
+drawBuildingFront=function(b,photo,mw,mh){
+  const cityB=scene==='city'&&CITY_BUILDING_CELL[b.id]!==undefined;
+  const settleB=!!SETTLEMENTS[scene]&&SETTLE_BUILDING_CELL[b.id]!==undefined;
+  if(cityB&&!plateReady(cityBuildingsAtlas)){drawBuildingFallback(b);return}
+  if(settleB&&!plateReady(settlementBuildingsAtlas)){drawBuildingFallback(b);return}
+  _drawBuildingFront266(b,photo,mw,mh)};
+window.__buildingsReport=function(){
+  return 'city atlas ready '+plateReady(cityBuildingsAtlas)+
+    ' settlement atlas ready '+plateReady(settlementBuildingsAtlas)+
+    ' city buildings '+Object.keys(CITY_BUILDING_CELL).length+
+    ' settlement buildings '+Object.keys(SETTLE_BUILDING_CELL).length};
