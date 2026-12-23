@@ -18,6 +18,22 @@
   const PW=1440,PH=1424,SX=2048/PW,SY=2027/PH;
   const BG=['#2a1c14','#1d2e26','#39434e','#5c5142','#6b5436',
     '#1b2f28','#3d382e','#331712','#54687c','#2e1f38'];
+  /* v838 cached ground: plate scaled ONCE to world size offscreen,
+     per frame only the camera region blits 1:1 (no rescale/smoothing
+     cost each frame). LRU 3 plates (hub+zone+boss), ~16MB max. */
+  const groundCache=new Map();
+  function cachedGround(img){
+    let c=groundCache.get(img);
+    if(c){groundCache.delete(img);groundCache.set(img,c);return c}
+    c=document.createElement('canvas');c.width=2048;c.height=2027;
+    const g=c.getContext('2d');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(img,0,0,2048,2027);
+    groundCache.set(img,c);
+    while(groundCache.size>3)
+      groundCache.delete(groundCache.keys().next().value);
+    return c;
+  }
   function drawPlateGround(img,bg,cam){
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     x.fillStyle=bg;x.fillRect(vx,vy,cam.viewW,cam.viewH);
@@ -25,10 +41,11 @@
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(2048,vx+cam.viewW),
           iy1=Math.min(2027,vy+cam.viewH);
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
+    x.imageSmoothingEnabled=false;
     if(ix1>ix0&&iy1>iy0)
-      x.drawImage(img,ix0/SX,iy0/SY,(ix1-ix0)/SX,(iy1-iy0)/SY,
+      x.drawImage(cachedGround(img),ix0,iy0,ix1-ix0,iy1-iy0,
         ix0,iy0,ix1-ix0,iy1-iy0);
+    x.imageSmoothingEnabled=true;
   }
   function gateGlow(gates){
     const ds=gates.map(g=>dist(hero.x,hero.y,g.x,g.y));
