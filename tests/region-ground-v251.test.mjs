@@ -1,0 +1,11 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8');
+const js=fs.readFileSync('assets/region-ground-v251.js','utf8');
+assert(idx.includes("BUILD='2026-12-23-region-ground-v251'"));
+assert(idx.includes('region-ground-v251.js?v=251'));
+assert((js.match(/tint:/g)||[]).length===10,'10 region themes');
+assert(js.includes('buildRegionGround')&&js.includes('ZONE_GATES'));
+assert(js.includes('spawnLiving')&&js.includes('drawBossGateDoor'));
+assert(js.includes('bossroom')&&js.includes('لانه هیولاها'));
+assert(!js.includes('drawPlateView'),'plate fallback only');
+console.log('region-ground-v251 ok');

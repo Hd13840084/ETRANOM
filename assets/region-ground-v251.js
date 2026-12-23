@@ -1,0 +1,154 @@
+/* v251: danger-region tile grounds (hub + 50 zones + boss rooms) as
+   separate cached tile layers with gate/door/lamp entities. Flat region
+   plates are loading fallback only, deleted per map after live check. */
+window.__distinctBodies={heroClasses:['warrior','wizard','ranger','assassin',
+  'gunner','monk','paladin','priest','shaman','summoner'],npcSheets:26,
+  monsterRegions:{1:46,2:46,3:46,4:46,5:46,6:46,7:46,8:46,9:46,10:46},
+  monsterUnambiguous:460,monsterTarget:460,
+  buildings:{city:11,settlements:16},
+  grounds:{city:'tile entities',settlements:'tile entities',
+    regions:'tile entities',plates:'loading fallback only'}};
+const REGION_GROUND=[
+  {base:2,road:2,plaza:3,tint:'rgba(70,34,20,.34)'},   /* burnt forest */
+  {base:1,road:2,plaza:2,tint:'rgba(30,84,70,.34)'},   /* swamp */
+  {base:3,road:0,plaza:3,tint:'rgba(170,205,235,.30)'},/* frozen mountain */
+  {base:2,road:2,plaza:3,tint:'rgba(214,170,92,.30)'}, /* desert canyon */
+  {base:3,road:0,plaza:3,tint:'rgba(104,62,170,.32)'}, /* crystal caves */
+  {base:2,road:0,plaza:3,tint:'rgba(150,48,24,.34)'},  /* volcanic */
+  {base:1,road:2,plaza:3,tint:'rgba(52,64,52,.38)'},   /* dead forest */
+  {base:2,road:0,plaza:3,tint:'rgba(62,110,140,.30)'}, /* storm coast */
+  {base:1,road:0,plaza:3,tint:'rgba(140,180,220,.26)'},/* sky islands */
+  {base:3,road:0,plaza:3,tint:'rgba(86,30,44,.36)'}];  /* obsidian capital */
+const regionGroundCache={};
+function buildRegionGround(key,r,zi){
+  const th=REGION_GROUND[r-1];
+  const c=document.createElement('canvas');c.width=2048;c.height=2027;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=true;
+  for(let ty=0;ty<2027;ty+=256)for(let tx=0;tx<2048;tx+=256)
+    settleTile(g,th.base,tx,ty,256,256);
+  g.fillStyle=th.tint;g.fillRect(0,0,2048,2027);
+  /* themed ground patches, deterministic per zone, off the main path */
+  const rnd=seededRand(r*7919+(zi||0)*104729);
+  for(let i=0;i<9;i++){
+    const px=180+rnd()*1688,py=430+rnd()*1280;
+    if(Math.abs(px-1024)<230)continue;
+    g.save();g.globalAlpha=.16+rnd()*.14;
+    g.fillStyle=i%2?'#000000':'#ffffff';
+    g.beginPath();g.ellipse(px,py,150+rnd()*230,64+rnd()*90,rnd()*.8-.4,0,7);
+    g.fill();g.restore()}
+  if(zi===0){ /* hub: centre plaza + paths to five zone gates and return */
+    for(let ty=760;ty<1272;ty+=256)for(let tx=768;tx<1280;tx+=256)
+      settleTile(g,th.plaza,tx,ty,256,256);
+    for(const gt of ZONE_GATES)
+      settlePath(g,th.road,1024,1013,gt[0],gt[1],150);
+    settlePath(g,th.road,1024,1013,1024,1780,180);
+  }else{ /* zone: south entrance -> boss doors -> north exit */
+    settlePath(g,th.road,1024,1780,1024,470,190);
+    settlePath(g,th.road,1024,470,1024,300,170);
+    if(zi===5)settlePath(g,th.road,1024,470,420,470,150);
+    for(let ty=760;ty<1272;ty+=256)for(let tx=768;tx<1280;tx+=256)
+      settleTile(g,th.plaza,tx,ty,256,256);
+  }
+  const keys=Object.keys(regionGroundCache);
+  if(keys.length>5)delete regionGroundCache[keys[0]]; /* bound memory */
+  regionGroundCache[key]=c;return c}
+function regionGroundFor(key,r,zi){
+  return regionGroundCache[key]||buildRegionGround(key,r,zi)}
+const _drawRegionScene251=drawRegionScene;
+drawRegionScene=function(cam){
+  const i=sceneInfo();
+  if(!i||!plateReady(cityGroundAtlas)){_drawRegionScene251(cam);return}
+  const R=REGIONS[i.r-1],sz=sceneSize();
+  x.fillStyle='#171126';
+  x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
+  x.drawImage(regionGroundFor(scene,i.r,i.kind==='hub'?0:i.zi),0,0);
+  const gates=i.kind==='hub'
+    ?[...ZONE_GATES.map((g,zi)=>({x:g[0],y:g[1],
+        t:'⬆️ '+fa(zi+1)+'. '+R.zones[zi]})),
+      {x:1024,y:1780,t:i.r===1?'🏰 شهر خاکستر':'⬅️ منطقه '+fa(i.r-1)}]
+    :[{x:1024,y:1780,t:'⬇️ مرکز منطقه '+fa(i.r)},
+      {x:1024,y:300,t:i.zi<5?'⬆️ محدوده '+fa(i.zi+1):
+        i.r<10?'➡️ منطقه '+fa(i.r+1):'👑 پایان'}];
+  const gateDs=gates.map(g=>dist(hero.x,hero.y,g.x,g.y));
+  const gateMin=Math.min(...gateDs);
+  gates.forEach((g,gi)=>{const d=gateDs[gi];if(d>620)return;
+    x.fillStyle='rgba(255,190,80,'+
+      (clamp(1-d/620,0,1)*(.30+Math.sin(T*3)*.07))+')';
+    x.beginPath();x.ellipse(g.x,g.y,72,48,0,0,7);x.fill();
+    if(d<430&&d===gateMin)label(g.x,g.y-150,g.t,'#ffd75e',20)});
+  if(near&&near.x!==undefined){
+    x.strokeStyle=near.type==='mob'?'#ff5a5a':'#ffd75e';x.lineWidth=4;
+    x.beginPath();
+    x.ellipse(near.x,near.type==='mob'?near.y+8:near.y+34,
+      46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
+  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
+  x.ellipse(hero.x,hero.y+6,27,8,0,0,7);x.stroke();
+  const ents=[];
+  for(const g of gates)
+    ents.push({y:g.y+40,x:g.x,
+      f:()=>drawCityEntity(6,g.x,g.y+40,300,275,0)});
+  for(const lp of[[700,1013],[1348,1013],[700,560],[1348,560]])
+    ents.push({y:lp[1],x:lp[0],
+      f:()=>drawCityEntity(10,lp[0],lp[1],76,180,0)});
+  if(i.kind==='zone'){
+    ents.push({y:BOSS_ROOM_POS.mini[1],x:BOSS_ROOM_POS.mini[0],
+      f:()=>drawBossGateDoor(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],
+        '🚪 اتاق مینی‌باس','#c07aff')});
+    if(i.zi===5)ents.push({y:470,x:420,
+      f:()=>drawBossGateDoor(420,470,'👑 تالار باس منطقه','#ffcf4d')});
+    for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil)
+      ents.push({y:e.y,x:e.x,f:()=>drawLivingMonster(e)});
+    /* lair markers preserved from v228 */
+    const seen=new Set();
+    for(const e of spawnLiving(i.r,i.zi)){
+      if(e.pack<0||seen.has(e.pack))continue;seen.add(e.pack);
+      if(dist(e.homeX,e.homeY,hero.x,hero.y)>900)continue;
+      const hx=e.homeX,hy=e.homeY;
+      ents.push({y:hy-2,x:hx,f:()=>{
+        x.save();x.translate(hx,hy);
+        x.fillStyle='rgba(0,0,0,.4)';x.beginPath();
+        x.ellipse(0,10,86,26,0,0,7);x.fill();
+        x.strokeStyle='rgba(255,207,77,.55)';x.lineWidth=3;x.beginPath();
+        x.ellipse(0,6,78,23,0,0,7);x.stroke();
+        x.font='34px Vazirmatn,Tahoma';x.textAlign='center';
+        x.fillText('🪺',0,-6);x.restore();
+        label(hx,hy-58,'لانه هیولاها','#ffd75e',17)}})}
+  }
+  for(const rp of remotePlayers.values())if(rp.scene===scene)
+    ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
+  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
+  ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
+  ents.sort((a,b)=>a.y-b.y);
+  const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+240;
+  const vx0=cam.x-cam.viewW/2-340,vx1=cam.x+cam.viewW/2+340;
+  for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
+  const my2=hero.y-168+Math.sin(T*3.2)*5;
+  x.fillStyle='#ffd75e';x.strokeStyle='#3a2400';x.lineWidth=2;x.beginPath();
+  x.moveTo(hero.x-13,my2);x.lineTo(hero.x+13,my2);
+  x.lineTo(hero.x,my2+20);x.closePath();x.fill();x.stroke()};
+const _drawSettlement251=drawSettlement;
+drawSettlement=function(cam){
+  if(scene!=='bossroom'||!bossRoom||!plateReady(cityGroundAtlas)){
+    _drawSettlement251(cam);return}
+  const b=bossRoom,R=REGIONS[b.r-1];
+  x.fillStyle='#171126';
+  x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
+  x.drawImage(regionGroundFor('boss-'+b.r+'-'+b.zi,b.r,b.zi),0,0);
+  x.fillStyle='rgba(10,6,24,.38)';x.fillRect(120,300,1808,1500);
+  x.strokeStyle=b.kind==='boss'?'#ffcf4d':'#c07aff';x.lineWidth=10;
+  x.strokeRect(150,330,1748,1440);
+  for(let wx=260;wx<1900;wx+=330){
+    drawCityEntity(4,wx,392,330,140,0);
+    drawCityEntity(4,wx,1812,330,140,0)}
+  for(const lp of[[300,620],[1748,620],[300,1500],[1748,1500]])
+    drawCityEntity(10,lp[0],lp[1],82,196,0);
+  label(1024,408,(b.kind==='boss'?'👑 تالار باس منطقه':'🚪 اتاق مینی‌باس')+
+    ' — '+b.def.name,'#ffe9a8',34,true);
+  label(1024,458,R.icon+' '+R.name+' — '+R.zones[b.zi-1],'#cbb8ff',24,true);
+  drawBossGateDoor(1024,1740,'🏃 خروج اضطراری','#ff8a8a');
+  const ents=[{y:b.y,x:b.x,f:()=>drawLivingMonster({def:b.def,
+    slot:b.kind==='boss'?9:8,x:b.x,y:b.y,dir:b.dir||1,
+    state:b.alert>=1?'chase':'idle',phase:b.phase,alert:b.alert,atkT:0})}];
+  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
+  ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
+  ents.sort((a,c)=>a.y-c.y);for(const e of ents)e.f()};
