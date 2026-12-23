@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="etranom-build" content="2026-12-23-battle-sprite-row-v307">
+<meta name="etranom-build" content="2026-12-23-live-faults-v309">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
 <style>:root{--f:Vazirmatn,Tahoma}
@@ -46,7 +46,9 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 /* v290 phone HUD: status, pills and quick buttons share one row without overlap; controls stay compact on coarse pointers */
 @media (pointer:coarse) and (max-width:640px){#status{width:154px;min-width:0;padding:5px 7px;border-radius:12px}#status .nm{font-size:13px}#status .lv{font-size:10px;padding:1px 6px;margin-inline-start:4px}.bar{height:7px;margin-top:4px}#coins{font-size:11px;margin-top:3px}#fps,#placePill,#onlineBadge{left:calc(166px + env(safe-area-inset-left,0px));transform:none;max-width:calc(100vw - 262px);font-size:11px;padding:2px 8px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fps{top:calc(6px + env(safe-area-inset-top,0px))}#placePill{top:calc(30px + env(safe-area-inset-top,0px))}#onlineBadge{top:calc(54px + env(safe-area-inset-top,0px))}#quick{gap:5px}.qb{width:38px;height:38px;font-size:8.5px;border-radius:12px}.qb b{font-size:14px}#mini{top:calc(100px + env(safe-area-inset-top,0px));left:calc(6px + env(safe-area-inset-left,0px));padding:3px;border-radius:11px;opacity:.94}#mini canvas{width:92px;height:71px}#questTrack{top:calc(92px + env(safe-area-inset-top,0px));max-width:44vw;font-size:11px;padding:5px 8px}#joy{width:72px;height:72px;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px))}#joyKnob{width:34px;height:34px}#pot{width:42px;height:42px;font-size:18px;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px))}#act{padding:7px 18px;font-size:13px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:72vw}}
 #onlineBadge{position:fixed;z-index:11;top:calc(70px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#10251acc;border:1.5px solid #4ade80;border-radius:999px;padding:2px 12px;font-weight:900;font-size:12px;color:#bbf7d0;display:none}
-#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=307') center/cover}
+#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24f2,#120b24fa),url('assets/ash-city-wall-gates.webp?v=309') center/cover}
+body.auth-pending #cv,body.auth-pending .hud,body.auth-pending #fps,body.auth-pending #onlineBadge,body.auth-pending #placePill,body.auth-pending #questTrack,body.auth-pending #act,body.auth-pending #joy,body.auth-pending #pot{visibility:hidden!important}
+body.auth-checking #authCard input,body.auth-checking #authCard button{opacity:.45;pointer-events:none}
 #authGate.hidden{display:none}
 #authCard{width:min(430px,94vw);background:linear-gradient(165deg,#2e1f52f2,#180f30f5);border:2.5px solid #d4af37;border-radius:24px;padding:24px 22px;box-shadow:0 18px 55px #000;text-align:center}
 #authCard h1{margin:0;color:#ffe9a8;font-size:34px;letter-spacing:1px}
@@ -61,7 +63,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 .authBtns button:disabled{opacity:.55;cursor:wait}
 #authNote{min-height:30px;color:#ffd7d7;line-height:1.8;font-weight:800;margin-top:13px}
 .authOnline{color:#86efac;font-weight:900;margin-top:4px}
-#createGate{position:fixed;inset:0;z-index:101;display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;background:linear-gradient(#120b24c9,#120b24f2),url('assets/ash-city-wall-gates.webp?v=307') center/cover}
+#createGate{position:fixed;inset:0;z-index:101;display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;background:linear-gradient(#120b24c9,#120b24f2),url('assets/ash-city-wall-gates.webp?v=309') center/cover}
 #createGate.show{display:flex}
 #createCard{width:min(980px,97vw);background:linear-gradient(165deg,#241743f2,#120b26f8);border:2.5px solid #d4af37;border-radius:24px;padding:18px;box-shadow:0 18px 55px #000;margin:auto}
 .createBrand{text-align:center;color:#ffe9a8;font-weight:900;letter-spacing:3px;font-size:15px}.createBrand small{display:block;letter-spacing:2px;color:#cbb8ff;font-size:9px;margin-top:2px}
@@ -89,7 +91,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 #createHeroBtn:disabled{opacity:.55;cursor:wait}
 #createNote{min-height:28px;color:#ffd7d7;line-height:1.8;font-weight:800;margin-top:10px;text-align:center}
 @media (max-width:640px){#createGate{padding:7px}#createCard{padding:12px;border-radius:18px}#createCard h1{font-size:30px}.steps i{width:36px;height:36px}.steps{font-size:13px}.classCard{min-height:92px;padding:9px 10px}.classCard strong{font-size:19px}.classCard em{font-size:11.5px}.detailHero{grid-template-columns:1.15fr .85fr;min-height:132px}.detailText{padding:11px}.detailText h2{font-size:24px}.detailGrid{grid-template-columns:1fr 1fr}.goodBad,.statBars{grid-template-columns:1fr}.specGrid{grid-template-columns:1fr 1fr}}
-</style></head><body>
+</style></head><body class="auth-pending auth-checking">
 <canvas id="cv"></canvas>
 <div id="fps">FPS —</div>
 <div id="onlineBadge">🟢 آنلاین • ۱ بازیکن</div>
@@ -110,7 +112,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <label for="authEmail">ایمیل</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
 <label for="authPassword">رمز عبور</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••">
 <div class="authBtns"><button id="loginBtn" type="submit">ورود به بازی</button><button id="signupBtn" type="button">ساخت حساب</button></div>
-<div id="authNote">در حال اتصال به سرور آنلاین…</div><div class="authOnline">🟢 آنلاین</div>
+<div id="authNote">در حال بررسی ورود خودکار…</div><div class="authOnline">🟢 آنلاین</div>
 </form></div>
 <div id="createGate"><div id="createCard">
 <div class="createBrand">ETRANOM<small>DARK FANTASY ONLINE RPG</small></div>
@@ -127,13 +129,13 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-battle-sprite-row-v307';/* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
+const BUILD='2026-12-23-live-faults-v309';/* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
-let W=innerWidth,H=innerHeight,DPR=1,perfScale=(innerWidth*innerHeight>1200000?.42:.62) /* v303 large/cloud screens start lighter; phone keeps quality, adaptation raises when FPS allows */;
+let W=innerWidth,H=innerHeight,DPR=1,perfScale=(innerWidth*innerHeight>1200000?.5:.66) /* v303 large/cloud screens start lighter; phone keeps quality, adaptation raises when FPS allows */;
 function rs(){const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?vv.height:innerHeight);
-DPR=Math.min(devicePixelRatio||1,1.25)*perfScale;const budget=W*H>1200000?240000:320000;  const px=W*H*DPR*DPR;
-if(px>budget)DPR=Math.max(.16,DPR*Math.sqrt(budget/px)); /* v303 lower floor/budget on large screens so a slow cloud browser can really adapt */
+DPR=Math.min(devicePixelRatio||1,1.25)*perfScale;const budget=W*H>1200000?430000:460000;  const px=W*H*DPR*DPR;
+if(px>budget)DPR=Math.max(.3,DPR*Math.sqrt(budget/px)); /* v303 lower floor/budget on large screens so a slow cloud browser can really adapt */
 cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';}
 addEventListener('resize',rs);if(window.visualViewport)visualViewport.addEventListener('resize',rs);rs();
 const fa=n=>Number(n).toLocaleString('fa-IR');
@@ -278,20 +280,20 @@ document.getElementById('classDetail').innerHTML=
 if(typeof window!=='undefined')window.pickClass=id=>{pickedClass=id;renderCreate()};
 const NPC_FRAMES={omid:[0,1,3,4],tala:[6,7,6,6],varo:[8,9,11,10],vesa:[14,15,12,13],daran:[16,17,19,18],nima:[21,22,20,21],sorin:[23,25,26,24],kaveh:[30,31,29,30],roha:[32,33,35,34],boran:[38,39,36,37]};
 const SETTLEMENTS={
-grainfield:{name:'گرین‌فیلد',icon:'🌾',plate:'assets/settlements/grainfield.webp',spawn:[1024,560] ,gate:[1024,300],returnTo:[1024,1450],center:[1024,985,105],centerLabel:'⛲ نوشیدن از چاه گرین‌فیلد',buildings:[
+grainfield:{name:'گرین‌فیلد',icon:'🌾',plate:'assets/settlements/grainfield.webp',spawn:[1024,560] ,gate:[1024,300],returnTo:[1024,1510],center:[1024,985,105],centerLabel:'⛲ نوشیدن از چاه گرین‌فیلد',buildings:[
 {id:'grain-mill',name:'آسیاب بادی امید',npc:'امید',icon:'🌾',x:647,y:668,fp:[360,820,180],npcAt:[700,720],acc:'#ffd75e',sec:['سنگ آسیاب','آرد','گندم'],svc:'mill',svcLabel:'🌾 خرید آرد تازه — 🪙 ۲۰',desc:'امید گندم آبادی را آرد می‌کند.',quest:'یک کیسه آرد از امید بگیر و از چاه آبادی بنوش.',event:'fountain'},
 {id:'grain-bakery',name:'نانوایی تالا',npc:'تالا',icon:'🍞',x:1543,y:576,fp:[1280,1740,250],npcAt:[1430,630],acc:'#ffb04a',sec:['نان تازه','شیرینی','تنور'],svc:'bread',svcLabel:'🍞 نان گرم و درمان — 🪙 ۱۸',desc:'تالا بهترین نان گرین‌فیلد را می‌پزد.',quest:'نان گرم تالا را بخور و جانت را تازه کن.',event:'bread'},
 {id:'grain-granary',name:'انبار غله وارو',npc:'وارو',icon:'🧺',x:363,y:1045,fp:[150,560,500],npcAt:[560,1080],acc:'#e8c96a',sec:['غله','ترازو','کیسه‌ها'],svc:'granary',svcLabel:'🧺 فروش پوست خاکستر — 🪙 ۴۵',desc:'وارو غله و محصول مزرعه را نگه می‌دارد.',quest:'پوست خاکستر را به وارو بفروش.',event:'sell'},
 {id:'grain-farmhouse',name:'خانه مزرعه وارو',npc:'وارو',icon:'🏡',x:1614,y:924,fp:[1400,1830,500],npcAt:[1500,975],acc:'#ff9a6a',sec:['آتشدان','غذا','اتاق خواب'],svc:'farmrest',svcLabel:'🏡 استراحت مزرعه — 🪙 ۱۵',desc:'خانه گرم وارو کنار باغ سبزی است.',quest:'در خانه مزرعه استراحت کن.',event:'rest'},
 {id:'grain-herbhouse',name:'خانه گیاهان وسا',npc:'وسا',icon:'🌿',x:803,y:1315,fp:[570,930,790],npcAt:[910,1365],acc:'#7affa8',sec:['گیاهان','معجون','باغچه'],svc:'herb',svcLabel:'🌿 معجون گیاهان — 🪙 ۲۲',desc:'وسا از باغچه‌اش معجون و دارو می‌سازد.',quest:'از وسا معجون گیاهان بگیر.',event:'potion'},
 {id:'grain-barn',name:'طویله دام گرین‌فیلد',npc:'دامدار',icon:'🐄',x:1479,y:1557,fp:[1390,1840,930],npcAt:[1395,1605],acc:'#c9a86a',sec:['دام‌ها','علوفه','اسب'],svc:'barn',svcLabel:'🐴 اسب مزرعه — 🪙 ۲۵',desc:'گاو، گوسفند و مرغ‌های آبادی اینجایند.',quest:'یک اسب از طویله کرایه کن.',event:'mount'}]},
-rootwood:{name:'روت‌وود',icon:'🌲',plate:'assets/settlements/rootwood.webp',spawn:[1700,1040] ,gate:[1905,1040],returnTo:[520,1040],center:[1024,930,95],centerLabel:'⛲ نوشیدن از چاه روت‌وود',buildings:[
+rootwood:{name:'روت‌وود',icon:'🌲',plate:'assets/settlements/rootwood.webp',spawn:[1700,1040] ,gate:[1905,1040],returnTo:[430,1040],center:[1024,930,95],centerLabel:'⛲ نوشیدن از چاه روت‌وود',buildings:[
 {id:'root-hunters',name:'کلبه شکارچیان داران',npc:'داران',icon:'🏹',x:661,y:725,fp:[300,760,220],npcAt:[780,770],acc:'#9ae86a',sec:['شکار','کمان','آتشدان'],svc:'hunt',svcLabel:'🏹 تمرین شکار و تجربه — 🪙 ۲۰',desc:'داران نگهبان جنگل و شکارچی روت‌وود است.',quest:'با داران تمرین شکار کن.',event:'hunt'},
 {id:'root-sawmill',name:'اره‌کشی روت‌وود',npc:'اره‌کش',icon:'🪵',x:1081,y:427,fp:[880,1320,120],npcAt:[1000,500],acc:'#d8a86a',sec:['چرخ آبی','تنه‌ها','تخته‌ها'],svc:'sawmill',svcLabel:'🪵 فروش پوست خاکستر — 🪙 ۴۵',desc:'چرخ آبی اره‌کشی تنه‌های جنگل را می‌برد.',quest:'پوست خاکستر را به اره‌کشی بفروش.',event:'sell'},
 {id:'root-carpenter',name:'کارگاه نجاری نیما',npc:'نیما',icon:'🪚',x:647,y:1259,fp:[330,760,620],npcAt:[780,1305],acc:'#ffb04a',sec:['ابزار','مبلمان','چوب'],svc:'carpenter',svcLabel:'🪚 سپر چوبی دفاع +۱ — 🪙 ۴۵',desc:'نیما از چوب جنگل سپر و وسایل می‌سازد.',quest:'از نیما سپر چوبی بگیر.',event:'armor'},
 {id:'root-apiary',name:'خانه زنبورداری سورین',npc:'سورین',icon:'🍯',x:1443,y:1486,fp:[1230,1660,820],npcAt:[1320,1535],acc:'#ffd75e',sec:['عسل','کندوها','شمع مومی'],svc:'honey',svcLabel:'🍯 عسل درمانی — 🪙 ۲۰',desc:'سورین عسل کندوهای روت‌وود را می‌فروشد.',quest:'عسل سورین را بخور و درمان شو.',event:'heal'},
 {id:'root-herbalist',name:'کلبه گیاه‌شناس',npc:'گیاه‌شناس',icon:'🍄',x:1579,y:675,fp:[1400,1810,230],npcAt:[1450,735],acc:'#c99aff',sec:['قارچ‌ها','معجون','کتاب گیاهان'],svc:'rootpotion',svcLabel:'🍄 معجون جنگل — 🪙 ۲۴',desc:'قارچ و گیاهان کمیاب جنگل اینجاست.',quest:'معجون جنگل بگیر.',event:'potion'}]},
-ironhollow:{name:'آیرون‌هالو',icon:'⛏️',plate:'assets/settlements/ironhollow.webp',spawn:[380,760] ,gate:[190,1040],returnTo:[1520,1400],center:[1024,930,105],centerLabel:'🔥 گرم شدن کنار آتش آیرون‌هالو',buildings:[
+ironhollow:{name:'آیرون‌هالو',icon:'⛏️',plate:'assets/settlements/ironhollow.webp',spawn:[380,760] ,gate:[190,1040],returnTo:[1610,1040],center:[1024,930,105],centerLabel:'🔥 گرم شدن کنار آتش آیرون‌هالو',buildings:[
 {id:'iron-smelter',name:'کوره ذوب روها',npc:'روها',icon:'🔥',x:647,y:647,fp:[350,760,170],npcAt:[780,695],acc:'#ff9a4a',sec:['کوره','شمش‌ها','سندان'],svc:'smelter',svcLabel:'🔥 تقویت سلاح +۲ — 🪙 ۵۵',desc:'روها سنگ معدن را ذوب و سلاح را تقویت می‌کند.',quest:'سلاحت را پیش روها تقویت کن.',event:'smith'},
 {id:'iron-mine',name:'ورودی معدن کاوه',npc:'کاوه',icon:'⛏️',x:1259,y:299,fp:[1080,1450,80],npcAt:[1160,440],acc:'#c99aff',sec:['ریل معدن','کریستال','واگن'],svc:'mine',svcLabel:'⛏️ فروش پوست خاکستر — 🪙 ۵۰',desc:'کاوه سرکارگر معدن کریستال آیرون‌هالو است.',quest:'پوست خاکستر را به کاوه بفروش.',event:'sell'},
 {id:'iron-stonecutter',name:'کارگاه سنگ‌تراشی بوران',npc:'بوران',icon:'🗿',x:1749,y:711,fp:[1450,1900,260],npcAt:[1580,770],acc:'#9ac9ff',sec:['مجسمه‌ها','سنگ‌ها','ابزار'],svc:'stone',svcLabel:'🗿 زره سنگی دفاع +۱ — 🪙 ۵۰',desc:'بوران مجسمه و زره سنگی می‌تراشد.',quest:'از بوران زره سنگی بگیر.',event:'armor'},
@@ -338,7 +340,7 @@ questTrack();const _pi=sceneInfo();$('placePill').textContent='📍 '+(scene==='
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
 function gainXp(n){S.xp+=n;while(S.xp>=xpNeed()&&S.lv<100){S.xp-=xpNeed();S.lv++;S.hp=maxHp();S.mp=maxMp();toast('🎉 سطح '+fa(S.lv)+' شدی! جان و مانا کامل شد.');beep(880)}if(S.lv>=10&&!S.spec)setTimeout(()=>toast('🌟 تخصصت باز شد! از منو ← تخصص، یکی از ۴ تخصص کلاست را انتخاب کن.'),2700);hud();save()}
 function event(key){if(typeof missionEvent==='function')missionEvent(key);for(const b of ALL_B){const q=S.quests[b.id];if(q&&q.state==='active'&&q.event===key){q.state='ready';toast('✅ مأموریت «'+q.title+'» آماده تحویل است؛ پیش '+b.npc+' برگرد.');beep(990)}}hud();save()}
-function openPanel(html){$('panel').innerHTML=html;$('panelWrap').style.display='flex';panelOpen=true}
+function openPanel(html){const pn=$('panel');pn.innerHTML=html;$('panelWrap').style.display='flex';panelOpen=true;pn.scrollTop=0;requestAnimationFrame(()=>{pn.scrollTop=0})}
 function closePanel(){$('panelWrap').style.display='none';panelOpen=false;battle=null}
 $('panelWrap').addEventListener('pointerdown',e=>{if(e.target.id==='panelWrap')closePanel()});
 const closeBtn='<div class="row"><button class="btn gold" onclick="closePanel()">بستن ✕</button></div>';
@@ -387,9 +389,9 @@ hud();save();beep(760);if(curB&&panelOpen)npcPanel(curB)}
 function acceptQuest(id){const b=ALL_B.find(v=>v.id===id);S.quests[id]={...questOf(b),state:'active'};toast('📜 مأموریت قبول شد: '+S.quests[id].text);hud();save();npcPanel(b)}
 function turnQuest(id){const q=S.quests[id];S.coins+=q.reward;q.state='done';gainXp(q.xp||40);toast('🎉 جایزه گرفتی: 🪙 '+fa(q.reward)+' — مرحله بعدی پیش همین NPC باز شد!');hud();save();npcPanel(ALL_B.find(v=>v.id===id))}
 function startBattle(mob){const enemy=mob?monsterStats(mob):creatureStats('training',S.lv,S.heroStyle?'ranger':'warrior');
-battle={round:0,shield:0,hp:enemy.derived.maxHp,max:enemy.derived.maxHp,mob:mob||null,enemy,log:[(mob?mob.mobIcon+' '+mob.mob+' '+enemy.rankName+' سطح '+fa(enemy.lv)+' از '+mob.name:'🏟️ حریف تمرینی سطح '+fa(enemy.lv))+' وارد میدان شد! قدرت کلی '+fa(enemy.derived.power)]};
+battle={round:0,shield:0,spriteState:'idle',hp:enemy.derived.maxHp,max:enemy.derived.maxHp,mob:mob||null,enemy,log:[(mob?mob.mobIcon+' '+mob.mob+' '+enemy.rankName+' سطح '+fa(enemy.lv)+' از '+mob.name:'🏟️ حریف تمرینی سطح '+fa(enemy.lv))+' وارد میدان شد! قدرت کلی '+fa(enemy.derived.power)]};
 const he0=heroStats();
-if(enemy.stats.spd>he0.stats.spd){const fh=statDamage(enemy,he0,false);if(fh.miss)battle.log.push('💨 حریف سریع‌تر بود و اول زد، ولی جاخالی دادی.');else{S.hp-=fh.dmg;battle.log.push('💨 حریف سریع‌تر بود و اول زد: 🩸 '+fa(fh.dmg)+' آسیب.')}if(S.hp<=0)S.hp=1}
+if(enemy.stats.spd>he0.stats.spd){const fh=statDamage(enemy,he0,false);if(fh.miss)battle.log.push('💨 حریف سریع‌تر بود و اول زد، ولی جاخالی دادی.');else{S.hp-=fh.dmg;battle.spriteState='attack';battle.log.push('💨 حریف سریع‌تر بود و اول زد: 🩸 '+fa(fh.dmg)+' آسیب.')}if(S.hp<=0)S.hp=1}
 else battle.log.push('💨 سرعتت بیشتر است؛ ضربه اول با توست.');
 hud();save();battlePanel()}
 const CLASS_SKILLS={
@@ -487,11 +489,14 @@ else compPos.moving=false;
 drawFrame(npcAnim,c.frame,compPos.x,compPos.y,64,compPos.dir||1,.97,0,0,{phase:compPos.phase,moving:compPos.moving});
 x.font='20px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(c.icon,compPos.x,compPos.y-66+Math.sin(T*2.4)*2)}
 
-function battleSpriteHtml(mob){const d=mob&&mob.def;if(!d)return mob?mob.mobIcon:'🏟️';
-const pv={1:263,2:264,3:272,4:273,5:275,6:276,7:278,8:279,9:281,10:282}[d.region];
-if(pv){const rows=d.zi===5?10:9,row=d.zi===5&&d.region<=3?[0,1,2,3,5,6,7,8,4,9][d.slot]:d.slot;return '<div style="height:150px;border-radius:14px;background-image:url(assets/monsters-r'+d.region+'z'+d.zi+'-painted-v'+pv+'.webp?v='+BUILD+');background-size:1200% '+(rows*100)+'%;background-position:90.91% '+(row/(rows-1)*100)+'%;background-repeat:no-repeat"></div>'}
-const dv={8:247,9:248,10:249}[d.region],cell=d.distinctCell??d.cell??0;
-return '<div style="height:150px;border-radius:14px;background-image:url(assets/monsters-r'+d.region+'-distinct-v'+dv+'.webp?v='+BUILD+');background-size:800% 600%;background-position:'+(cell%8/7*100)+'% '+(Math.floor(cell/8)/5*100)+'%;background-repeat:no-repeat"></div>'}
+function battleSpriteHtml(mob,stateOverride){const d=mob&&mob.def;
+const pv=d&&{1:263,2:264,3:272,4:273,5:275,6:276,7:278,8:279,9:281,10:282}[d.region];
+const valid=pv&&Number.isInteger(d.zi)&&d.zi>=1&&d.zi<=5&&Number.isInteger(d.slot)&&d.slot>=0&&d.slot<=(d.zi===5?9:8);
+if(!valid)return mob?mob.mobIcon:'🏟️';
+const rows=d.zi===5?10:9,row=d.zi===5&&d.region<=3?[0,1,2,3,5,6,7,8,4,9][d.slot]:d.slot;
+const state=stateOverride||(battle&&battle.spriteState)||'idle';
+const frame={idle:10,attack:7,hurt:9,dead:11}[state]??10;
+return '<div role="img" aria-label="'+escHtml(mob.mob||d.name||'هیولا')+'" data-battle-sprite-state="'+state+'" style="width:min(150px,100%);aspect-ratio:1/1;margin:auto;border-radius:14px;background-image:url(assets/monsters-r'+d.region+'z'+d.zi+'-painted-v'+pv+'.webp?v='+BUILD+');background-size:1200% '+(rows*100)+'%;background-position:'+(frame/11*100)+'% '+(row/(rows-1)*100)+'%;background-repeat:no-repeat"></div>'}
 function battlePanel(){if(!battle)return;const he=heroStats(),ee=battle.enemy;
 if(battle.view==='skills'){openPanel('<h2>✨ مهارت‌های '+he.className+'</h2><div class="sub">🔷 مانا: '+fa(Math.round(S.mp))+' / '+fa(maxMp())+' — مهارت را انتخاب کن؛ بعد نوبت حریف است.</div><div class="row" style="flex-direction:column;align-items:stretch">'+skillBtns()+'</div><div class="row"><button class="btn" onclick="battle.view=null;battlePanel()">↩️ برگشت به نبرد</button></div>');return}
 const bar=(v,m,c)=>'<div class="bar"><i style="width:'+clamp(v/m*100,0,100)+'%;background:'+c+'"></i><span>'+fa(Math.max(0,Math.round(v)))+' / '+fa(m)+'</span></div>';
@@ -505,20 +510,21 @@ BTN+'battleAct(\'def\')">🛡️ دفاع / جاخالی</button>'+BTN+'battleAc
 BTN+'battleAct(\'flee\')">🏃 فرار</button></div>')}
 function battleAct(a){if(!battle)return;
 if(a==='flee'){battle=null;closePanel();if(typeof livingCooldownUntil!=='undefined')livingCooldownUntil=Date.now()+20000;hud();save();toast('از نبرد فرار کردی؛ هیولاها مدتی دنبالت نمی‌آیند.');return}
-const he=heroStats(),ee=battle.enemy;
+const he=heroStats(),ee=battle.enemy;let playerHit=false;
 if(a==='pot'){if(S.pot<1)return toast('معجون نداری!');S.pot--;S.hp=clamp(S.hp+60,0,maxHp());battle.log.push('🧪 معجون خوردی؛ +۶۰ جان.')}
 else if(a==='def'){battle.log.push('🛡️ دفاع گرفتی؛ آسیب این نوبت نصف می‌شود.')}
 else if(a.startsWith('skill')){const k=heroSkills()[+a.slice(5)];if(!k||S.lv<k[2])return toast('این مهارت هنوز قفل است.');if(S.mp<k[3])return toast('مانا کافی نیست!');S.mp-=k[3];
 if(k[5]==='heal'){const healed=Math.round(maxHp()*k[4]/100);S.hp=clamp(S.hp+healed,0,maxHp());battle.log.push(k[1]+' '+k[0]+': +'+fa(healed)+' جان.')}
 else{const hit=statDamage(he,ee,k[4]);
 if(hit.miss)battle.log.push(k[1]+' '+k[0]+' خطا رفت؛ حریف جاخالی داد.');
-else{battle.hp-=hit.dmg;battle.log.push(k[1]+' '+k[0]+': '+fa(hit.dmg)+' آسیب'+(hit.crit?' 💥 بحرانی!':'')+'.')}}}
+else{battle.hp-=hit.dmg;playerHit=true;battle.log.push(k[1]+' '+k[0]+': '+fa(hit.dmg)+' آسیب'+(hit.crit?' 💥 بحرانی!':'')+'.')}}}
 else{const hit=statDamage(he,ee,false);
 if(hit.miss)battle.log.push('💨 حمله‌ات خطا رفت؛ حریف جاخالی داد.');
-else{battle.hp-=hit.dmg;battle.log.push((hit.type==='magic'?'🔮 ':'⚔️ ')+fa(hit.dmg)+' آسیب زدی'+(hit.crit?' 💥 بحرانی!':'')+'.')}}
-battle.round=(battle.round||0)+1;if(typeof wearTick==='function'){wearTick(a);const w=wearState();if(w.temper>0)w.temper--}if(battle.hp>0&&battle.round%3===0)companionAssist();
-if(battle.hp<=0){companionGainXp(18);const mob=battle.mob,lv=ee.lv,reward=Math.round((mob?40+lv*9:50+S.lv*8)*(1+he.stats.luk/200)*(mob&&typeof diffReward==='function'?diffReward():1)),xpGain=Math.round((mob?30+lv*4:35)*(mob&&typeof diffReward==='function'?diffReward():1)),foe=(mob?mob.mobIcon+' '+mob.mob:'🏟️ حریف تمرینی');S.coins+=reward;const lootLines=rollLoot(mob,ee,he);if(typeof battleVictoryHooks==='function')battleVictoryHooks(mob,ee);battle=null;gainXp(xpGain); if(mob)defeatedMobs[mob.region+'-'+mob.zi+'-'+(mob.mi||0)]=Date.now()+90000;event('arena');hud();save();openPanel('<h2>🏆 گزارش پایان نبرد</h2><div class="item">'+foe+' شکست خورد.<br>⭐ تجربه: +'+fa(xpGain)+'<br>🪙 سکه: +'+fa(reward)+(lootLines.length?'<br>🎁 غنیمت:<br>'+lootLines.join('<br>'):'<br>🎁 غنیمتی نیفتاد.')+'<br>❤️ جان باقی‌مانده: '+fa(Math.round(S.hp))+' / '+fa(maxHp())+'</div>'+closeBtn);return}
+else{battle.hp-=hit.dmg;playerHit=true;battle.log.push((hit.type==='magic'?'🔮 ':'⚔️ ')+fa(hit.dmg)+' آسیب زدی'+(hit.crit?' 💥 بحرانی!':'')+'.')}}
+battle.round=(battle.round||0)+1;if(typeof wearTick==='function'){wearTick(a);const w=wearState();if(w.temper>0)w.temper--}if(battle.hp>0&&battle.round%3===0){const hpBeforeAssist=battle.hp;companionAssist();if(battle.hp<hpBeforeAssist)playerHit=true}
+if(battle.hp<=0){companionGainXp(18);const mob=battle.mob,lv=ee.lv,reward=Math.round((mob?40+lv*9:50+S.lv*8)*(1+he.stats.luk/200)*(mob&&typeof diffReward==='function'?diffReward():1)),xpGain=Math.round((mob?30+lv*4:35)*(mob&&typeof diffReward==='function'?diffReward():1)),foe=(mob?mob.mobIcon+' '+mob.mob:'🏟️ حریف تمرینی'),deadSprite=battleSpriteHtml(mob,'dead');S.coins+=reward;const lootLines=rollLoot(mob,ee,he);if(typeof battleVictoryHooks==='function')battleVictoryHooks(mob,ee);battle=null;gainXp(xpGain); if(mob)defeatedMobs[mob.region+'-'+mob.zi+'-'+(mob.mi||0)]=Date.now()+90000;event('arena');hud();save();openPanel('<h2>🏆 گزارش پایان نبرد</h2><div class="item">'+deadSprite+foe+' شکست خورد.<br>⭐ تجربه: +'+fa(xpGain)+'<br>🪙 سکه: +'+fa(reward)+(lootLines.length?'<br>🎁 غنیمت:<br>'+lootLines.join('<br>'):'<br>🎁 غنیمتی نیفتاد.')+'<br>❤️ جان باقی‌مانده: '+fa(Math.round(S.hp))+' / '+fa(maxHp())+'</div>'+closeBtn);return}
 const eh=statDamage(ee,he,false);
+battle.spriteState=eh.miss?(playerHit?'hurt':'idle'):'attack';
 if(eh.miss)battle.log.push('💨 جاخالی دادی؛ حمله حریف خطا رفت.');
 else{let taken=a==='def'?Math.max(1,Math.round(eh.dmg/2)):eh.dmg;if(battle.shield>0){const absorbed=Math.min(battle.shield,taken);battle.shield-=absorbed;taken-=absorbed;battle.log.push('🛡️ سپر خاکستر '+fa(absorbed)+' آسیب را گرفت.')}S.hp-=taken;battle.log.push('🩸 حریف '+fa(taken)+' آسیب زد'+(eh.crit?' 💥 بحرانی!':'')+(a==='def'?' (دفاع نصفش کرد)':'')+'.')}
 S.hp=clamp(S.hp+he.derived.regenHp,0,maxHp());S.mp=clamp(S.mp+he.derived.regenMp,0,maxMp());
@@ -581,7 +587,7 @@ function joyVector303(dx,dy){const m=Math.hypot(dx,dy);if(m<.14)return{x:0,y:0};
 if(m>1){dx/=m;dy/=m}
 /* v303 screen-true directions: near-cardinal drags snap to the cardinal,
    so joystick-down walks due south on screen, never southeast. */
-if(Math.abs(dx)<Math.abs(dy)*.24)dx=0;else if(Math.abs(dy)<Math.abs(dx)*.24)dy=0;
+if(Math.abs(dx)<Math.abs(dy)*.46)dx=0;else if(Math.abs(dy)<Math.abs(dx)*.46)dy=0;
 const n=Math.hypot(dx,dy);if(n>1){dx/=n;dy/=n}return{x:dx,y:dy}}
 function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
 const rad=Math.max(24,r.width*.39);
@@ -804,19 +810,15 @@ if(hero.y>y1-6||hero.x<x0-30||hero.x>x1+30)return;
 const kx=photo.naturalWidth/mw,ky=photo.naturalHeight/mh;
 x.save();x.beginPath();x.rect(x0,y0,x1-x0,y1-y0);x.clip();
 x.imageSmoothingEnabled=true;x.drawImage(photo,x0*kx,y0*ky,(x1-x0)*kx,(y1-y0)*ky,x0,y0,x1-x0,y1-y0);x.restore()}
-function drawFountain(){const f=FOUNTAIN;const cy=f.y+58;
-x.save();x.beginPath();x.ellipse(f.x,cy,104,31,0,0,7);x.clip();
-x.fillStyle='rgba(42,132,164,.34)';x.fillRect(f.x-110,cy-34,220,68);
-for(let i=0;i<26;i++){const a=i*2.399+T*(.55+(i%5)*.07),rr=18+(i*37)%76;
-const px=f.x+Math.cos(a)*rr,py=cy+Math.sin(a)*rr*.29+Math.sin(T*2.4+i)*1.6;
-x.strokeStyle='rgba(215,248,255,'+(.28+(i%4)*.11)+')';x.lineWidth=2;
-x.beginPath();x.ellipse(px,py,7+(i%4)*3,2.2,0,Math.PI*.15,Math.PI*.85);x.stroke()}
-for(let i=0;i<18;i++){const px=f.x-82+((i*53+T*34)%164),py=cy-16+((i*29)%32);
-x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(px,py,3.2,1.2,0,0,7);x.fill()}
+function drawFountain(){const f=FOUNTAIN;const cy=f.y+62;
+x.save();x.beginPath();x.ellipse(f.x,cy,92,26,0,0,7);x.clip();
+x.fillStyle='rgba(64,160,190,.20)';x.fillRect(f.x-96,cy-28,192,56);
+for(let i=0;i<16;i++){const px=f.x-72+((i*47+T*22)%144),py=cy-12+((i*23)%24);
+x.fillStyle='rgba(220,248,255,.38)';x.beginPath();x.ellipse(px,py,4.5,1.4,0,0,7);x.fill()}
 x.restore();
-x.strokeStyle='rgba(190,235,255,.72)';x.lineWidth=2.4;x.lineCap='round';
-for(const dx of[-46,-24,0,24,46]){x.beginPath();x.moveTo(f.x+dx*.35,f.y-72);
-x.quadraticCurveTo(f.x+dx,f.y-6,f.x+dx*1.55,cy-8+Math.sin(T*6+dx)*2);x.stroke()}}
+x.strokeStyle='rgba(190,235,255,.5)';x.lineWidth=2;x.lineCap='round';
+for(const dx of[-34,-17,0,17,34]){x.beginPath();x.moveTo(f.x+dx*.3,f.y-58);
+x.quadraticCurveTo(f.x+dx*.8,f.y-8,f.x+dx*1.25,cy-14+Math.sin(T*6+dx)*1.5);x.stroke()}}
 function drawFrame(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
 const o=opts||{},cell=o.cell||200,cols=o.cols||8,w=h;
 x.save();x.globalAlpha=(alpha===undefined?1:alpha);
@@ -850,10 +852,10 @@ const row=(hero.face==='e'||hero.face==='w')?st*2+(hero.running?1:0):4+st*2+(her
 return{idx:row*8+fr,bob:0,sway:hero.sway,phase:hero.phase,moving:true}}
 const breath=Math.sin(T*1.85)*.5+.5;
 return{idx:64+(st?3:0),mix:0,bob:0,sway:Math.sin(T*.72)*.8,sy:1+breath*.008}}
-function drawHeroRing(){x.save();x.lineCap='round';
-x.strokeStyle='rgba(20,12,0,.88)';x.lineWidth=7;x.beginPath();x.ellipse(hero.x,hero.y+6,31,9.5,0,0,7);x.stroke();
-x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();x.ellipse(hero.x,hero.y+6,31,9.5,0,0,7);x.stroke();
-x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=1.6;x.beginPath();x.ellipse(hero.x,hero.y+6,27,7.6,0,Math.PI*1.08,Math.PI*1.72);x.stroke();x.restore()}
+function drawHeroRing(){x.save();x.setLineDash([]);x.lineCap='round';
+x.strokeStyle='rgba(10,6,0,.95)';x.lineWidth=8;x.beginPath();x.ellipse(hero.x,hero.y+6,32,10,0,0,7);x.stroke();
+x.strokeStyle='#ffe14d';x.lineWidth=4.5;x.beginPath();x.ellipse(hero.x,hero.y+6,32,10,0,0,7);x.stroke();
+x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=1.8;x.beginPath();x.ellipse(hero.x,hero.y+6,28,8,0,Math.PI*1.05,Math.PI*1.75);x.stroke();x.restore()}
 function drawHero(alpha){if(!entranceAnim)alpha=1;const f=heroFrame();
 const turn=hero.turnT>0?Math.sin((.22-hero.turnT)/.22*Math.PI):0;
 drawFrame(heroAnim,f.idx,hero.x,hero.y,scene==='in'?136:124,hero.dir,alpha,f.bob,
@@ -1072,14 +1074,14 @@ if(dt>.12)dt=.12;acc=Math.min(acc+dt,.12);T+=dt;
 fpsN++;if(now-fpsT>=500){const f=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now;
 const e=$('fps');e.textContent='FPS '+f+' • '+(BUILD.match(/v\d+$/)||[''])[0];e.style.color=f>=50?'#7affa8':f>=30?'#ffd75e':'#ff8a8a';
 if(now-perfT>500){ /* v262 fast FPS adaptation, floor .35 */
-if(f<48&&perfScale>.12){perfScale=Math.max(.12,perfScale-(f<20?.45:.25));perfT=now;rs()} /* v303 severe drops adapt in one step, not many seconds near 1 FPS */
+if(f<48&&perfScale>.3){perfScale=Math.max(.3,perfScale-(f<20?.18:.1));perfT=now;rs()} /* v303 severe drops adapt in one step, not many seconds near 1 FPS */
 else if(f>=58&&perfScale<1){perfScale=Math.min(1,perfScale+.08);perfT=now;rs()}}}
 let steps=0;while(acc>=1/60&&steps<7){steps++;acc-=1/60;if(!panelOpen){updateEntrance(1/60);if(!entranceAnim)moveHero(1/60);
 hero.actionT=Math.max(0,hero.actionT-1/60);hero.turnT=Math.max(0,hero.turnT-1/60);
 for(const d of hero.dust)d.a+=1/60;hero.dust=hero.dust.filter(d=>d.a<.55);
 if(scene==='city')for(const c of CATS)updateCat(c,1/60)}}
 if(authOpen)return;
-if(now-miniT>1500){miniT=now;drawMini()}
+if(now-miniT>240){miniT=now;drawMini()}
 if(now-presT>1200){presT=now;publishPresence()}updateRemotePlayers(dt);
 if(now-nearT>150){nearT=now;near=findNear()}
 const act=$('act');const lbl=near?near.label:'✋ تعامل';
@@ -1235,6 +1237,7 @@ if(status==='SUBSCRIBED'){clearTimeout(timer);await trackPresence(true);rebuildR
 else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){clearTimeout(timer);resolve()}})});
 setInterval(()=>trackPresence(false),30000)}
 async function enterGame(session){
+document.body.classList.remove('auth-checking');
 currentUser=session.user;
 await loadAccountData();
 $('authGate').classList.add('hidden');
@@ -1258,7 +1261,7 @@ if(!freed){scene='city';hero.x=1024;hero.y=1270}}
 stampPosition();return{scene:scene,x:Math.round(hero.x),y:Math.round(hero.y)}}
 async function finishEnter(){
 restorePosition303();
-authOpen=false;$('createGate').classList.remove('show');setOnlineBadge();hud();nearT=0;drawMini();
+authOpen=false;document.body.classList.remove('auth-pending','auth-checking');$('createGate').classList.remove('show');setOnlineBadge();hud();nearT=0;drawMini();
 await startPresence();setOnlineBadge();
 toast('🟢 آنلاین شدی، '+profileName+'! بازیکن‌های واقعی شهر و آبادی‌ها را می‌بینی.');
 window.scheduleCloudSave()}
@@ -1495,9 +1498,9 @@ else if(attempt<2)await wait(700*(attempt+1));}
 const notExpired=!session.expires_at||session.expires_at*1000>Date.now();
 if(verified||(!explicitInvalid&&notExpired)){await enterGame(session);return}
 await supabase.auth.signOut({scope:'local'}).catch(()=>{})}
-authSay('با حساب بازی خودت وارد شو یا حساب تازه بساز.');
+document.body.classList.remove('auth-checking');authSay('با حساب بازی خودت وارد شو یا حساب تازه بساز.');
 }catch(e){console.warn('[ETRANOM online] init deferred',e);
-authSay('اتصال به سرور آنلاین انجام نشد؛ اینترنت را بررسی کن و صفحه را دوباره باز کن.')}
+document.body.classList.remove('auth-checking');authSay('اتصال به سرور آنلاین انجام نشد؛ اینترنت را بررسی کن و صفحه را دوباره باز کن.')}
 })();
 hud();drawMini();requestAnimationFrame(frame);
-</script><script src="assets/guild-halls-v209.js?v=307"></script><script src="assets/ash-home-v210.js?v=307"></script><script src="assets/ash-wear-v211.js?v=307"></script><script src="assets/world-boss-v212.js?v=307"></script><script src="assets/monsters-all-v215.js?v=307"></script><script src="assets/ash-missions-v216.js?v=307"></script><script src="assets/outside-city-v217.js?v=307"></script><script src="assets/difficulty-craft-v218.js?v=307"></script><script src="assets/job-tower-v219.js?v=307"></script><script src="assets/deep-content-v220.js?v=307"></script><script src="assets/ach-prof-v221.js?v=307"></script><script src="assets/mail-mount-story-v222.js?v=307"></script><script src="assets/outside-rich-v223.js?v=307"></script><script src="assets/admin-v224.js?v=307"></script><script src="assets/audio-v225.js?v=307"></script><script src="assets/balance-security-v226.js?v=307"></script><script src="assets/living-monsters-v227.js?v=307"></script><script src="assets/fullframe-animation-v229.js?v=307"></script><script src="assets/env-props-v235.js?v=307"></script><script src="assets/house-build-v231.js?v=307"></script><script src="assets/buildings-multipart-v232.js?v=307"></script><script src="assets/monster-frames-v233.js?v=307"></script><script src="assets/market-diag-v234.js?v=307"></script><script src="assets/fps-ground-monster-v236.js?v=307"></script><script src="assets/painted-buildings-monsters-v239.js?v=307"></script><script src="assets/live-fixes-v240.js?v=307"></script><script src="assets/painted-settlements-r2-v241.js?v=307"></script><script src="assets/painted-npc-r3-v242.js?v=307"></script><script src="assets/painted-npc-r4-v243.js?v=307"></script><script src="assets/painted-npc-r5-v244.js?v=307"></script><script src="assets/painted-npc-r6-v245.js?v=307"></script><script src="assets/painted-npc-r7-v246.js?v=307"></script><script src="assets/painted-npc-r8-v247.js?v=307"></script><script src="assets/painted-npc-r9-v248.js?v=307"></script><script src="assets/city-ground-r10-v249.js?v=307"></script><script src="assets/settlement-ground-v250.js?v=307"></script><script src="assets/region-ground-v251.js?v=307"></script><script src="assets/monster-frames-v252.js?v=307"></script><script src="assets/house-build-v253.js?v=307"></script><script src="assets/monster-sheet-queue-v254.js?v=307"></script><script src="assets/house-integrity-v255.js?v=307"></script><script src="assets/house-coin-cost-v256.js?v=307"></script><script src="assets/fps-env-cache-v258.js?v=307"></script><script src="assets/monster-articulated-v260.js?v=307"></script><script src="assets/fps-fountain-fix-v264.js?v=307"></script><script src="assets/collision-precise-v274.js?v=307"></script><script src="assets/city-faults-r8-v279.js?v=307"></script><script src="assets/movement-fps-v280.js?v=307"></script><script src="assets/city-ground-syntax-v283.js?v=307"></script><script src="assets/no-plate-load-v285.js?v=307"></script><script src="assets/single-building-v286.js?v=307"></script><script src="assets/scene-atlas-cache-v287.js?v=307"></script><script src="assets/live-faults-v290.js?v=307"></script><script src="assets/market-house-proof-v292.js?v=307"></script><script src="assets/market-house-race-v293.js?v=307"></script><script src="assets/server-action-lock-v294.js?v=307"></script><script src="assets/server-action-lock-v295.js?v=307"></script><script src="assets/sync-coalesce-v296.js?v=307"></script><script src="assets/cloud-save-queue-v298.js?v=307"></script><script src="assets/fresh-start-drain-v299.js?v=307"></script><script src="assets/sign-out-drain-v300.js?v=307"></script><script src="assets/remaining-write-drain-v301.js?v=307"></script><script src="assets/realtime-boss-drain-v302.js?v=307"></script><script src="assets/presence-lifecycle-v303.js?v=307"></script><script src="assets/live-faults-v303.js?v=307"></script><script src="assets/region-identity-v304.js?v=307"></script><script src="assets/dungeon-identity-v305.js?v=307"></script><script src="assets/monster-painted-unified-v306.js?v=307"></script></body></html>
+</script><script src="assets/guild-halls-v209.js?v=309"></script><script src="assets/ash-home-v210.js?v=309"></script><script src="assets/ash-wear-v211.js?v=309"></script><script src="assets/world-boss-v212.js?v=309"></script><script src="assets/monsters-all-v215.js?v=309"></script><script src="assets/ash-missions-v216.js?v=309"></script><script src="assets/outside-city-v217.js?v=309"></script><script src="assets/difficulty-craft-v218.js?v=309"></script><script src="assets/job-tower-v219.js?v=309"></script><script src="assets/deep-content-v220.js?v=309"></script><script src="assets/ach-prof-v221.js?v=309"></script><script src="assets/mail-mount-story-v222.js?v=309"></script><script src="assets/outside-rich-v223.js?v=309"></script><script src="assets/admin-v224.js?v=309"></script><script src="assets/audio-v225.js?v=309"></script><script src="assets/balance-security-v226.js?v=309"></script><script src="assets/living-monsters-v227.js?v=309"></script><script src="assets/fullframe-animation-v229.js?v=309"></script><script src="assets/env-props-v235.js?v=309"></script><script src="assets/house-build-v231.js?v=309"></script><script src="assets/buildings-multipart-v232.js?v=309"></script><script src="assets/monster-frames-v233.js?v=309"></script><script src="assets/market-diag-v234.js?v=309"></script><script src="assets/fps-ground-monster-v236.js?v=309"></script><script src="assets/painted-buildings-monsters-v239.js?v=309"></script><script src="assets/live-fixes-v240.js?v=309"></script><script src="assets/painted-settlements-r2-v241.js?v=309"></script><script src="assets/painted-npc-r3-v242.js?v=309"></script><script src="assets/painted-npc-r4-v243.js?v=309"></script><script src="assets/painted-npc-r5-v244.js?v=309"></script><script src="assets/painted-npc-r6-v245.js?v=309"></script><script src="assets/painted-npc-r7-v246.js?v=309"></script><script src="assets/painted-npc-r8-v247.js?v=309"></script><script src="assets/painted-npc-r9-v248.js?v=309"></script><script src="assets/city-ground-r10-v249.js?v=309"></script><script src="assets/settlement-ground-v250.js?v=309"></script><script src="assets/region-ground-v251.js?v=309"></script><script src="assets/monster-frames-v252.js?v=309"></script><script src="assets/house-build-v253.js?v=309"></script><script src="assets/monster-sheet-queue-v254.js?v=309"></script><script src="assets/house-integrity-v255.js?v=309"></script><script src="assets/house-coin-cost-v256.js?v=309"></script><script src="assets/fps-env-cache-v258.js?v=309"></script><script src="assets/monster-articulated-v260.js?v=309"></script><script src="assets/fps-fountain-fix-v264.js?v=309"></script><script src="assets/collision-precise-v274.js?v=309"></script><script src="assets/city-faults-r8-v279.js?v=309"></script><script src="assets/movement-fps-v280.js?v=309"></script><script src="assets/city-ground-syntax-v283.js?v=309"></script><script src="assets/no-plate-load-v285.js?v=309"></script><script src="assets/single-building-v286.js?v=309"></script><script src="assets/scene-atlas-cache-v287.js?v=309"></script><script src="assets/live-faults-v290.js?v=309"></script><script src="assets/market-house-proof-v292.js?v=309"></script><script src="assets/market-house-race-v293.js?v=309"></script><script src="assets/server-action-lock-v294.js?v=309"></script><script src="assets/server-action-lock-v295.js?v=309"></script><script src="assets/sync-coalesce-v296.js?v=309"></script><script src="assets/cloud-save-queue-v298.js?v=309"></script><script src="assets/fresh-start-drain-v299.js?v=309"></script><script src="assets/sign-out-drain-v300.js?v=309"></script><script src="assets/remaining-write-drain-v301.js?v=309"></script><script src="assets/realtime-boss-drain-v302.js?v=309"></script><script src="assets/presence-lifecycle-v303.js?v=309"></script><script src="assets/live-faults-v303.js?v=309"></script><script src="assets/region-identity-v304.js?v=309"></script><script src="assets/dungeon-identity-v305.js?v=309"></script><script src="assets/monster-painted-unified-v306.js?v=309"></script><script src="assets/live-faults-v309.js?v=309"></script></body></html>

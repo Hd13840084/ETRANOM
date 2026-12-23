@@ -27,9 +27,14 @@
          instead of one cache-busted reload that then gives up forever
          with the previous badge. */
       const tries=+(sessionStorage.getItem(key)||0);
-      if(tries<8){
+      if(tries<5){
         sessionStorage.setItem(key,String(tries+1));
-        setTimeout(()=>location.reload(),1800+tries*700);
+        /* v309: a plain reload can serve the same cached index again
+           (badge stayed v305/v307). Cache-bust once; the cb parameter
+           is cleaned from the URL on the fresh load above. */
+        setTimeout(()=>{const u=new URL(location.href);
+          u.searchParams.set('cb',String(Date.now()));
+          location.replace(u.toString())},900+tries*900);
       }
     }else if(want&&want===buildN){
       sessionStorage.removeItem(key);

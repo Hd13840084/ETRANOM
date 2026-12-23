@@ -3,23 +3,23 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-battle-sprite-row-v307/);
-assert.match(idx,/assets\/live-faults-v303\.js\?v=307/);
+assert.match(idx,/2026-12-23-live-faults-v309/);
+assert.match(idx,/assets\/live-faults-v303\.js\?v=309/);
 assert.ok(!idx.includes('?v=302'),'stale v302 script cache query remains');
 assert.ok(!idx.includes('ash-city-rich-separate-entities-design-v291'),
   'unapproved rich-city design v291 was applied');
 
 /* badge/cache: bounded clean-URL retry, no visible cb */
 const v290=fs.readFileSync('assets/live-faults-v290.js','utf8');
-assert.match(v290,/tries<8/,'badge retry is not bounded');
+assert.match(v290,/tries<5/,'badge retry is not bounded');
 assert.match(v290,/searchParams\.delete\('cb'\)/,'cb is not stripped');
-assert.ok(!v290.includes("searchParams.set('cb'"),'cb is still added');
+assert.match(v290,/searchParams\.set\('cb'/,'badge cache-bust missing');
 assert.match(v290,/staleIndexBoundedRetry:true/);
 
 /* FPS/render adaptation */
-assert.match(idx,/innerWidth\*innerHeight>1200000\?\.42:\.62/);
-assert.match(idx,/240000:320000/);
-assert.match(idx,/perfScale>\.12/);
+assert.match(idx,/innerWidth\*innerHeight>1200000\?\.5:\.66/);
+assert.match(idx,/430000:460000/);
+assert.match(idx,/perfScale>\.3/);
 assert.ok(!idx.includes('createRadialGradient(px+f.dx'),
   'per-foot gradient allocation remains');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
@@ -28,7 +28,7 @@ assert.ok(!env.includes('rgba(74,58,40,.55)'),'stacked env shadow remains');
 
 /* hero ring + interaction ring */
 assert.match(idx,/function drawHeroRing\(\)/);
-assert.match(idx,/strokeStyle='#ffd75e';x\.lineWidth=4/);
+assert.match(idx,/strokeStyle='#ffe14d';x\.lineWidth=4\.5/);
 const city=fs.readFileSync('assets/city-ground-r10-v249.js','utf8');
 assert.match(city,/drawHeroRing\(\);drawHero/);
 assert.match(city,/setLineDash\(\[10,7\]\)/,'interaction ring not dashed');
@@ -38,7 +38,7 @@ for(const f of ['assets/settlement-ground-v250.js',
     f+' lacks glued hero ring');
 
 /* fountain/well broken-arc water, no geometric rings */
-assert.match(idx,/Math\.PI\*\.15,Math\.PI\*\.85/);
+assert.ok(!idx.includes('Math.PI*.15,Math.PI*.85'),'fountain scratch arcs remain');
 assert.ok(!idx.includes('x.globalAlpha=(1-q)*.32'));
 assert.match(v290,/Math\.PI\*\.15,Math\.PI\*\.85/);
 
@@ -66,7 +66,7 @@ assert.ok(v290.includes('globalAlpha=.62'));
 assert.match(idx,/keyPulseSteps\[e\.code\]=18/);
 assert.match(idx,/keyPulseSteps\[c\]--/);
 assert.match(idx,/function joyVector303/);
-assert.match(idx,/Math\.abs\(dx\)<Math\.abs\(dy\)\*\.24/);
+assert.match(idx,/Math\.abs\(dx\)<Math\.abs\(dy\)\*\.46/);
 assert.match(idx,/if\(m<\.14\)return\{x:0,y:0\}/);
 
 /* reload position + auto-login retry */

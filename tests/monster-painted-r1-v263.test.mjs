@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const js=fs.readFileSync('assets/monster-painted-unified-v306.js','utf8');
 const idx=fs.readFileSync('index.html','utf8');
 assert.match(idx,/monster-painted-unified-v306/);
-assert.match(idx,/monster-painted-unified-v306\.js\?v=307/);
+assert.match(idx,/monster-painted-unified-v306\.js\?v=309/);
 assert.match(js,/handPaintedSheets=460/);
 assert.match(js,/1:46,2:46,3:46,4:46,5:46,6:46,7:46,8:46,9:46,10:46/);
 assert.match(js,/\[0,1,2,3,5,6,7,8,4,9\]/); /* zone5 slot->row */

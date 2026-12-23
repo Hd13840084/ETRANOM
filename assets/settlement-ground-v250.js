@@ -91,7 +91,12 @@ function buildSettlementGround(id){
   /* roads: gate -> centre -> every building entrance, one network */
   settlePath(g,th.road,st.gate[0],st.gate[1],st.center[0],st.center[1],190);
   for(const b of st.buildings){
-    settleTile(g,2,b.x-190,b.y-70,380,190); /* dirt apron under building */
+    {const gr=g.createRadialGradient(b.x,b.y+16,24,b.x,b.y+16,190);
+    gr.addColorStop(0,'rgba(96,80,58,.34)');
+    gr.addColorStop(.65,'rgba(96,80,58,.16)');
+    gr.addColorStop(1,'rgba(96,80,58,0)');
+    g.save();g.fillStyle=gr;g.translate(b.x,b.y+16);g.scale(1,.46);
+    g.beginPath();g.arc(0,0,230,0,7);g.fill();g.restore()} /* v309 soft dirt apron, no rectangular grey seam */
     settlePath(g,th.road,st.center[0],st.center[1],b.x,b.y+58,132)}
   for(let ty=st.center[1]-256;ty<st.center[1]+256;ty+=256)
     for(let tx=st.center[0]-256;tx<st.center[0]+256;tx+=256)

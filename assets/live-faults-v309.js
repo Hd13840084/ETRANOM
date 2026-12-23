@@ -1,0 +1,335 @@
+/* v309 live-fault fixes from the v303-v307 browser check.
+   Badge cache-bust lives in live-faults-v290.js (the file a stale index
+   still loads). Here: readable two-row world map with current settlement
+   names, hi-res named minimap with a prompt red dot, smaller RTL signs,
+   narrow building fade (no ghost in open yard), continuous wall segments
+   and square gate arches, visible settlement well, volumetric building
+   fallback, narrower building collision band so a key tap cannot stick
+   beside guard/stall/building. No extra button, no new SQL, Eron
+   resources untouched, rich-city design v291 NOT applied. */
+
+/* --- signs: cap size, always RTL, never mirrored --- */
+const _label309=label;
+label=function(px,py,text,acc,size,noStack){
+  x.save();x.direction='rtl';x.textAlign='center';
+  _label309(px,py,text,acc,Math.min(size||21,22),noStack);x.restore()};
+
+/* --- world map: regions in two rows of five, large labels, current
+   settlement names only, no overlap; panel opens at top (index). --- */
+function worldMapHtml309(){
+  const info=typeof sceneInfo==='function'?sceneInfo():null;
+  const curRegion=info?info.r:0;
+  const node=(cx,cy,r,fill,stroke,icon,name,sub,active)=>`
+    <g><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"
+      stroke="${active?'#ff5a5a':stroke}" stroke-width="${active?5:3}"/>
+      <text x="${cx}" y="${cy+2}" text-anchor="middle" font-size="26">${icon}</text>
+      <text x="${cx}" y="${cy+r+24}" text-anchor="middle" font-size="19"
+        font-weight="900" fill="#ffe9a8">${name}</text>
+      <text x="${cx}" y="${cy+r+46}" text-anchor="middle" font-size="14"
+        fill="#cbb8ff">${sub}</text>
+      ${active?`<circle cx="${cx+r*.72}" cy="${cy-r*.72}" r="9" fill="#ff5a5a"
+        stroke="#fff" stroke-width="3"/>`:''}</g>`;
+  const regionNode=(r,i)=>{
+    const cx=86+(i%5)*148,cy=i<5?104:252,active=curRegion===r.n;
+    return `<g><circle cx="${cx}" cy="${cy}" r="40" fill="#2a2438"
+        stroke="${active?'#ff5a5a':'#d4af37'}" stroke-width="${active?5:3}"/>
+      <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="26">${r.icon}</text>
+      <text x="${cx}" y="${cy+24}" text-anchor="middle" font-size="16"
+        font-weight="900" fill="#ffe9a8">${fa(r.n)}</text>
+      <text x="${cx}" y="${cy+64}" text-anchor="middle" font-size="15"
+        font-weight="800" fill="#e8dcc4">${r.name}</text>
+      <text x="${cx}" y="${cy+86}" text-anchor="middle" font-size="13"
+        fill="#9fe8ff">سطح ${fa((r.n-1)*10+1)}-${fa(r.n*10)}</text>
+      ${active?`<circle cx="${cx+29}" cy="${cy-29}" r="9" fill="#ff5a5a"
+        stroke="#fff" stroke-width="3"/>`:''}</g>`};
+  const svg=`<svg viewBox="0 0 760 760" style="width:100%;height:auto;display:block"
+    role="img" aria-label="نقشه جهان اترانوم">
+    <rect x="4" y="4" width="752" height="752" rx="22" fill="#1d2b24"
+      stroke="#d4af37" stroke-width="3"/>
+    <text x="380" y="40" text-anchor="middle" font-size="21" font-weight="900"
+      fill="#ffe9a8">مناطق خطر — از دروازه شمالی، منطقه به منطقه</text>
+    <path d="M86 104 L678 104 M678 104 C730 150 730 206 678 252 L86 252"
+      stroke="#8a7a5a" stroke-width="6" fill="none" stroke-linecap="round"
+      stroke-dasharray="2 12"/>
+    ${REGIONS.map(regionNode).join('')}
+    <path d="M380 356 L380 424" stroke="#ffd75e" stroke-width="8" stroke-linecap="round"/>
+    <text x="380" y="398" text-anchor="middle" font-size="15" fill="#ffe9a8">دروازه شمالی</text>
+    <path d="M380 530 L380 596 M190 478 L300 478 M460 478 L570 478"
+      stroke="#c9b489" stroke-width="8" stroke-linecap="round"/>
+    <path d="M446 516 C540 556 584 590 628 628" stroke="#9a7d55"
+      stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="12 8"/>
+    ${node(380,478,44,'#3a2a18','#ffd75e','🏰','شهر خاکستر','فواره کریستال',scene==='city')}
+    ${node(120,478,38,'#24402c','#7affa8','🌲','روت‌وود','چاه روت‌وود',scene==='rootwood')}
+    ${node(640,478,38,'#3a3438','#ffb04a','⛏️','آیرون‌هالو','آتش مرکزی',scene==='ironhollow')}
+    ${node(380,652,38,'#4a4020','#ffd75e','🌾','گرین‌فیلد','چاه گرین‌فیلد',scene==='grainfield')}
+    ${node(640,652,38,'#2c3a24','#9fe8a8','🏡','بیرون شهر','۱۰ منطقه خانه',scene==='outside')}
+    <text x="380" y="744" text-anchor="middle" font-size="15" fill="#cbb8ff">
+      نقطه قرمز جای توست؛ سفر با راه رفتن از دروازه‌هاست، نه با دکمه سفر.</text>
+  </svg>`;
+  const zones=REGIONS.map(r=>`<div class="item">${r.icon} <b>منطقه ${fa(r.n)} — ${r.name}</b>
+    (سطح ${fa((r.n-1)*10+1)} تا ${fa(r.n*10)})<br>${
+    r.zones.map((z,i)=>fa(i+1)+'. '+z).join(' &nbsp; ')}</div>`).join('');
+  return '<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر، هر ۳ آبادی، بیرون شهر و هر ۱۰ منطقه جدا با ۵۰ محدوده جدا؛ از دروازه‌ها راه برو و وارد شو.</div>'
+    +svg+zones+closeBtn;
+}
+showMap=function(){openPanel(worldMapHtml309())};
+
+/* --- minimap: hi-res canvas, one title, named region/dungeon/settlement,
+   red dot on the same mapping as the schematic, refreshed promptly. --- */
+drawMini=function(){
+  const el=document.getElementById('miniCv');if(!el)return;
+  if(el.width!==300){el.width=300;el.height=232}
+  const wrap=document.getElementById('mini');
+  if(wrap){wrap.classList.add('hud');
+    wrap.style.display=innerHeight<=500?'none':'block'}
+  const m=el.getContext('2d'),sz=sceneSize();
+  const X=v=>30+v/sz.w*240,Y=v=>36+v/sz.h*188;
+  const info=typeof sceneInfo==='function'?sceneInfo():null;
+  m.fillStyle='#16241c';m.fillRect(0,0,300,232);
+  m.fillStyle=scene==='city'?'#2c4632':info?'#2a2438':
+    scene==='outside'?'#24402c':scene==='bossroom'?'#241a33':'#2c4632';
+  m.fillRect(30,36,240,188);
+  m.strokeStyle='rgba(255,233,168,.55)';m.lineWidth=3;
+  m.strokeRect(30,36,240,188);
+  const dot=(px,py,c,r)=>{m.fillStyle=c;m.beginPath();
+    m.arc(X(px),Y(py),r||6,0,7);m.fill()};
+  const path=(pts,c,w)=>{m.strokeStyle=c;m.lineWidth=w||6;
+    m.lineCap='round';m.beginPath();
+    pts.forEach((p,i)=>i?m.lineTo(X(p[0]),Y(p[1])):
+      m.moveTo(X(p[0]),Y(p[1])));m.stroke()};
+  const tag=(px,py,text,color)=>{m.save();
+    m.font='900 17px Vazirmatn,Tahoma';m.textAlign='center';
+    m.direction='rtl';m.lineWidth=5;
+    m.strokeStyle='rgba(10,8,20,.92)';m.strokeText(text,px,py);
+    m.fillStyle=color||'#ffe9a8';m.fillText(text,px,py);m.restore()};
+  let title='شهر خاکستر';
+  if(scene==='city'){
+    path([[1024,340],[1024,1680]],'#8a7a5a',9);
+    path([[266,1040],[1782,1040]],'#8a7a5a',9);
+    m.strokeStyle='#c9b489';m.lineWidth=5;m.beginPath();
+    WALL_POLY.forEach((p,i)=>i?m.lineTo(X(p[0]),Y(p[1])):
+      m.moveTo(X(p[0]),Y(p[1])));m.closePath();m.stroke();
+    dot(FOUNTAIN.x,FOUNTAIN.y,'#7fd4e8',9);
+    for(const gt of GATES)dot(gt.x,gt.y,'#ffd75e',7);
+    tag(X(FOUNTAIN.x),Y(FOUNTAIN.y)-14,'فواره','#9fe8ff');
+    tag(X(1024),Y(340)-10,'شمال');tag(X(1024),Y(1680)+24,'جنوب');
+    tag(X(266)+26,Y(1040)+6,'غرب');tag(X(1782)-26,Y(1040)+6,'شرق');
+  }else if(SETTLEMENTS[scene]){
+    const st=SETTLEMENTS[scene];title=st.name;
+    path([st.gate,st.center],'#8a7a5a',9);
+    for(const b of st.buildings)path([st.center,[b.x,b.y+58]],'#77684e',4);
+    dot(st.center[0],st.center[1],'#7fd4e8',9);
+    dot(st.gate[0],st.gate[1],'#ffd75e',7);
+    tag(X(st.center[0]),Y(st.center[1])-14,
+      scene==='ironhollow'?'آتش':'چاه','#9fe8ff');
+    tag(X(st.gate[0]),Y(st.gate[1])+(st.gate[1]<700?-12:26),'دروازه');
+  }else if(info&&info.kind==='hub'){
+    title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].name;
+    for(const gt of ZONE_GATES)path([[1024,1013],gt],'#77684e',5);
+    path([[1024,1013],[1024,1780]],'#8a7a5a',8);
+    ZONE_GATES.forEach((g,i)=>{dot(g[0],g[1],'#ffd75e',7);
+      tag(X(g[0]),Y(g[1])-12,fa(i+1))});
+    dot(1024,1780,'#ffd75e',7);tag(X(1024),Y(1780)+24,'برگشت');
+  }else if(info){
+    title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].zones[info.zi-1];
+    path([[1024,1780],[1024,300]],'#8a7a5a',9);
+    dot(1024,1780,'#ffd75e',7);dot(1024,300,'#ffd75e',7);
+    tag(X(1024),Y(300)-12,'خروج');tag(X(1024),Y(1780)+24,'ورودی');
+    if(typeof BOSS_ROOM_POS!=='undefined'){
+      dot(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],'#c07aff',9);
+      tag(X(BOSS_ROOM_POS.mini[0]),Y(BOSS_ROOM_POS.mini[1])-14,'مینی‌باس','#e0b3ff');
+      if(info.zi===5){dot(420,470,'#ffcf4d',9);
+        tag(X(420),Y(470)-14,'باس','#ffb3b3')}}
+  }else if(scene==='bossroom'){
+    title=bossRoom?(bossRoom.kind==='boss'?'اتاق باس منطقه':'اتاق مینی‌باس')
+      :'اتاق باس';
+    m.strokeStyle='#c07aff';m.lineWidth=5;
+    m.strokeRect(X(150),Y(330),X(1898)-X(150),Y(1770)-Y(330));
+    dot(1024,470,'#ff5a5a',11);dot(1024,1740,'#ffd75e',7);
+    tag(X(1024),Y(470)-16,'باس','#ffb3b3');
+    tag(X(1024),Y(1740)+24,'خروج');
+  }else if(scene==='outside'){
+    title='بیرون شهر';
+    if(typeof DISTRICTS!=='undefined')
+      for(let d=1;d<=10;d++){const r=districtRect(d);
+        m.fillStyle=DISTRICTS[d-1][1];m.globalAlpha=.72;
+        m.fillRect(X(r.x),Y(r.y),X(r.x+r.w)-X(r.x),Y(r.y+r.h)-Y(r.y));
+        m.globalAlpha=1}
+    path([[OUT_W/2,0],[OUT_W/2,OUT_H]],'#9a7d55',7);
+    path([[0,OUT_H/2],[OUT_W,OUT_H/2]],'#9a7d55',7);
+    dot(OUT_W/2,OUT_H-600,'#ffd75e',7);
+    tag(X(OUT_W/2),Y(OUT_H-600)-12,'دروازه');
+  }else if(scene==='in'){title=curB?curB.name:'داخل ساختمان'}
+  if(scene!=='in'&&scene!=='outside'&&scene!=='bossroom')
+    for(const b of placeBuildings()){
+      m.fillStyle=b.roof||b.acc||'#d4af37';
+      m.fillRect(X(b.x)-6,Y(b.y)-6,12,12)}
+  m.save();m.font='900 19px Vazirmatn,Tahoma';m.textAlign='center';
+  m.direction='rtl';m.lineWidth=5;m.strokeStyle='rgba(10,8,20,.92)';
+  m.strokeText(title,150,24);m.fillStyle='#ffe9a8';
+  m.fillText(title,150,24);m.restore();
+  if(scene!=='in'){
+    m.fillStyle='#ff5a5a';m.beginPath();
+    m.arc(X(hero.x),Y(hero.y),9,0,7);m.fill();
+    m.strokeStyle='#fff';m.lineWidth=3;m.stroke()}};
+
+/* --- building fade only when the hero is really behind the sprite body,
+   not in the open yard beside it; readable alpha, hero stays visible. --- */
+drawBuildingFront=function(b){
+  const city=scene==='city'&&CITY_BUILDING_CELL[b.id]!==undefined;
+  const settle=!!SETTLEMENTS[scene]&&
+    SETTLE_BUILDING_CELL[b.id]!==undefined;
+  if(!city&&!settle)return;
+  const atlas=city?cityBuildingsAtlas:settlementBuildingsAtlas;
+  if(!plateReady(atlas)){drawBuildingFallback(b);return}
+  const cell=city?CITY_BUILDING_CELL[b.id]:SETTLE_BUILDING_CELL[b.id];
+  const box=cityBuildingBox(b);
+  const behind=hero.y<box.baseY+6&&hero.y>box.y+box.h*.30&&
+    hero.x>box.x+box.w*.16&&hero.x<box.x+box.w*.84;
+  x.save();
+  x.fillStyle='rgba(0,0,0,.20)';x.beginPath();
+  x.ellipse(b.x,box.baseY+5,box.w*.42,12,0,0,7);x.fill();
+  if(behind)x.globalAlpha=.68;
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  x.drawImage(atlas,(cell%4)*384+4,Math.floor(cell/4)*384+4,376,376,
+    box.x,box.y,box.w,box.h);
+  x.restore()};
+
+/* --- wall/gate: wall sprite is already isometric-diagonal, so rotate
+   only part-way and overlap segments (no floating diagonal gaps);
+   gate arches keep square aspect (no flat squashed arch). --- */
+const _drawCityEntity309=drawCityEntity;
+drawCityEntity=function(cell,px,py,w,h,rot){
+  if(cell===4)_drawCityEntity309(cell,px,py,w+44,104,(rot||0)*.45);
+  else if(cell===6)_drawCityEntity309(cell,px,py,196,196,0);
+  else if(cell===7)_drawCityEntity309(cell,px,py,176,176,0);
+  else _drawCityEntity309(cell,px,py,w,h,rot)};
+
+/* --- settlement well: big, grounded, labelled above the roof, never
+   invisible and never the city fountain. --- */
+drawSettlementCentre=function(st){
+  if(scene==='ironhollow'){
+    x.save();x.translate(st.center[0],st.center[1]+70);
+    x.fillStyle='rgba(0,0,0,.42)';x.beginPath();
+    x.ellipse(6,8,118,30,0,0,7);x.fill();
+    x.strokeStyle='#5d5148';x.lineWidth=17;x.beginPath();
+    x.ellipse(0,0,104,34,0,0,7);x.stroke();
+    x.strokeStyle='#6b4a2c';x.lineWidth=15;x.lineCap='round';
+    for(const a of[-.5,.15,.75]){x.beginPath();
+      x.moveTo(Math.cos(a)*-72,Math.sin(a)*-18);
+      x.lineTo(Math.cos(a)*72,Math.sin(a)*18);x.stroke()}
+    for(let i=0;i<3;i++){
+      const fx=(i-1)*34,fh=86+Math.sin(T*7+i*2.1)*16-i*10;
+      const gr=x.createRadialGradient(fx,-fh*.45,4,fx,-fh*.45,58);
+      gr.addColorStop(0,'rgba(255,220,120,.95)');
+      gr.addColorStop(.45,'rgba(255,128,42,.75)');
+      gr.addColorStop(1,'rgba(255,80,20,0)');
+      x.fillStyle=gr;x.beginPath();
+      x.ellipse(fx,-fh*.45,34,fh*.58,Math.sin(T*5+i)*.12,0,7);x.fill()}
+    x.restore();
+    if(dist(hero.x,hero.y,st.center[0],st.center[1])<620)
+      label(st.center[0],st.center[1]-150,st.centerLabel,'#ffb04a',20,true);
+    return}
+  const cx=st.center[0],cy=st.center[1]+72;
+  x.save();x.translate(cx,cy);
+  x.fillStyle='rgba(0,0,0,.40)';x.beginPath();
+  x.ellipse(6,10,124,32,0,0,7);x.fill();
+  x.fillStyle=scene==='rootwood'?'#5d6658':'#7a6a52';x.beginPath();
+  x.ellipse(0,0,118,40,0,0,7);x.fill();
+  x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=4;x.beginPath();
+  x.ellipse(0,0,118,40,0,0,7);x.stroke();
+  x.fillStyle='#274b57';x.beginPath();
+  x.ellipse(0,-8,92,28,0,0,7);x.fill();
+  x.fillStyle='rgba(190,235,255,.35)';
+  for(let i=0;i<10;i++){const px=-64+((i*41+T*18)%128),py=-16+((i*17)%18);
+    x.beginPath();x.ellipse(px,py,6,1.8,0,0,7);x.fill()}
+  x.strokeStyle='#5d4026';x.lineWidth=14;x.lineCap='round';
+  x.beginPath();x.moveTo(-86,6);x.lineTo(-86,-132);
+  x.moveTo(86,6);x.lineTo(86,-132);x.stroke();
+  x.lineWidth=12;x.beginPath();x.moveTo(-100,-132);x.lineTo(100,-132);x.stroke();
+  x.fillStyle=scene==='rootwood'?'#2e5238':'#8a6a2e';x.beginPath();
+  x.moveTo(-110,-130);x.lineTo(0,-184);x.lineTo(110,-130);
+  x.lineTo(88,-114);x.lineTo(-88,-114);x.closePath();x.fill();
+  x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=3;x.beginPath();
+  x.moveTo(-110,-130);x.lineTo(0,-184);x.lineTo(110,-130);x.stroke();
+  x.strokeStyle='#d8c9a8';x.lineWidth=3;x.beginPath();
+  x.moveTo(0,-132);x.lineTo(0,-64);x.stroke();
+  x.fillStyle='#6b4a2c';x.beginPath();
+  x.moveTo(-25,-64);x.lineTo(25,-64);x.lineTo(18,-24);
+  x.lineTo(-18,-24);x.closePath();x.fill();
+  x.fillStyle='#3d6b74';x.fillRect(-22,-64,44,8);
+  x.restore();
+  if(dist(hero.x,hero.y,st.center[0],st.center[1])<620)
+    label(cx,cy-224,st.centerLabel,'#9fe8ff',20,true)};
+
+/* --- volumetric fallback while a building atlas loads: side wall, roof
+   shading, foundation and windows, not a flat cartoon card. --- */
+drawBuildingFallback=function(b){
+  const box=cityBuildingBox(b),w=box.w,h=box.h;
+  const behind=hero.y<box.baseY+6&&hero.y>box.y+h*.30&&
+    hero.x>box.x+w*.16&&hero.x<box.x+w*.84;
+  x.save();if(behind)x.globalAlpha=.68;
+  x.fillStyle='rgba(0,0,0,.26)';x.beginPath();
+  x.ellipse(b.x+8,box.baseY+5,w*.46,13,0,0,7);x.fill();
+  /* side wall */
+  x.fillStyle='rgba(0,0,0,.22)';x.beginPath();
+  x.moveTo(box.x+w*.84,box.y+h*.40);x.lineTo(box.x+w*.96,box.y+h*.30);
+  x.lineTo(box.x+w*.96,box.baseY-12);x.lineTo(box.x+w*.84,box.baseY);
+  x.closePath();x.fill();
+  /* front wall + foundation */
+  x.fillStyle=b.wall||'#e8dcc4';
+  x.fillRect(box.x+w*.12,box.y+h*.38,w*.72,h*.58);
+  x.fillStyle='rgba(70,58,44,.85)';
+  x.fillRect(box.x+w*.12,box.baseY-16,w*.72,16);
+  x.fillStyle='rgba(255,255,255,.16)';
+  x.fillRect(box.x+w*.12,box.y+h*.38,w*.72,8);
+  /* roof with ridge shading */
+  x.fillStyle=b.roof||'#5a4632';x.beginPath();
+  x.moveTo(box.x+w*.04,box.y+h*.42);x.lineTo(b.x,box.y+h*.06);
+  x.lineTo(box.x+w*.92,box.y+h*.42);x.lineTo(box.x+w*.82,box.y+h*.50);
+  x.lineTo(box.x+w*.14,box.y+h*.50);x.closePath();x.fill();
+  x.fillStyle='rgba(255,255,255,.18)';x.beginPath();
+  x.moveTo(box.x+w*.04,box.y+h*.42);x.lineTo(b.x,box.y+h*.06);
+  x.lineTo(b.x,box.y+h*.50);x.lineTo(box.x+w*.14,box.y+h*.50);
+  x.closePath();x.fill();
+  /* entrance arch, part of the body, no separate door shape */
+  x.fillStyle='#2c2016';x.beginPath();
+  x.moveTo(b.x-25,box.baseY);x.lineTo(b.x-25,box.baseY-72);
+  x.quadraticCurveTo(b.x,box.baseY-102,b.x+25,box.baseY-72);
+  x.lineTo(b.x+25,box.baseY);x.closePath();x.fill();
+  /* warm windows */
+  x.fillStyle='#ffd75e';
+  for(const dx of[-w*.28,w*.28])x.fillRect(b.x+dx-16,box.y+h*.56,32,42);
+  x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=3;
+  for(const dx of[-w*.28,w*.28])x.strokeRect(b.x+dx-16,box.y+h*.56,32,42);
+  x.font='900 30px Vazirmatn,Tahoma';x.textAlign='center';
+  x.fillText(b.icon||'🏠',b.x,box.y+h*.34);
+  x.restore()};
+
+/* --- narrower building collision band + wider entrance notch, so a key
+   tap beside guard/stall/building slides instead of sticking. --- */
+colBuilding=function(px,py,b){const f=b.fp;
+  if(px<f[0]+24||px>f[1]-24||py<b.y-8||py>b.y+44)return false;
+  if(Math.abs(px-b.x)<52&&py>b.y+8)return false;
+  return true};
+
+/* preload the settlement atlas while approaching a settlement gate, so
+   houses are painted on entry instead of the fallback card */
+setInterval(()=>{try{
+  if(scene==='city'&&!authOpen&&
+    GATES.some(g=>g.id!=='north'&&dist(hero.x,hero.y,g.x,g.y)<460))
+    plateReady(settlementBuildingsAtlas);
+}catch(e){}},700);
+
+window.__liveFaults309={
+  badgeCacheBust:true,authHudHiddenUntilEnter:true,
+  fpsFloor:.3,canvasBudgetLarge:430000,
+  worldMapTwoRows:true,settlementNamesCurrent:true,
+  minimapHiResNamed:true,minimapDotPrompt:true,
+  signCap:22,signRtl:true,heroRingSolid:true,
+  fountainNoScratchArcs:true,wallOverlap:true,gateSquare:true,
+  buildingFadeNarrow:true,fadeAlpha:.68,
+  settlementReturnAtGate:true,wellVisible:true,
+  buildingFallbackVolumetric:true,buildingCollisionNarrow:true,
+  joystickCardinalSnap:.46,panelOpensAtTop:true,
+  richCityDesignApplied:false,newSql:false,extraButton:false};

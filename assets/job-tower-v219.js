@@ -31,6 +31,7 @@ h+=IT+'🪨 <b>سنگ مهارت</b> — داری: '+fa(S.skillStones||0)+' — 
 openPanel(h+closeBtn)}
 function towerFight(){const t=towerState();
 startBattle({mob:'نگهبان طبقه '+fa(t.floor+1),mobIcon:'🗼',region:1,zi:5,mi:4,
+def:typeof livingMonsterDef==='function'?livingMonsterDef(1,5,8):null,
 lv:Math.max(10,S.lv),name:'برج تغییر شغل',tower:true})}
 function towerWin(){const t=towerState();t.floor++;
 const pool=[...TOWER_ITEMS].sort(()=>Math.random()-.5).slice(0,4);
