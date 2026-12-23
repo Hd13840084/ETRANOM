@@ -6,4 +6,4 @@ assert.match(env,/v605 interior prop footprints/);
 assert.match(liv,/v606 dead v227 flat-photo region renderer deleted/);
 assert.ok(!liv.includes('drawPlateView(photo,cam,sz.w,sz.h'),'flat region photo renderer remains');
 assert.match(liv,/v607 world completeness counts/);assert.match(liv,/dangerAreas:.*\*5/);assert.match(liv,/outsidePlots:1000/);
-console.log('screenshot-warm-v720 ok');
+console.log('guest-errands-v736 ok');

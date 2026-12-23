@@ -39,4 +39,4 @@ const painted=read('assets/painted-buildings-monsters-v239.js');
 const frac=[...painted.matchAll(/'?([a-z][a-z-]+)'?:\.(\d+)/g)];
 assert.ok(frac.length>=27,'entrance fractions '+frac.length);
 for(const[,id,v]of frac){const f=+('0.'+v);assert.ok(f>.15&&f<.85,id)}
-console.log('screenshot-warm-v720 ok maps='+maps+' entrances='+frac.length);
+console.log('guest-errands-v736 ok maps='+maps+' entrances='+frac.length);

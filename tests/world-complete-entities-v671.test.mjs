@@ -22,4 +22,4 @@ assert.match(outside,/outLandmarkSolid669/);
 assert.match(living,/__worldComplete671/);
 assert.match(living,/regionCentreLandmarks:60/);
 assert.match(living,/richCityDesignApplied:false/);
-console.log('screenshot-warm-v720 ok');
+console.log('guest-errands-v736 ok');

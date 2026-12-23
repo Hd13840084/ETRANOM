@@ -10,4 +10,4 @@ assert.match(map,/v637 outside minimap/);
 assert.match(map,/خانه تو/);
 assert.ok(!map.split('\n').slice(80).join('\n').includes('curPlace==='),'curPlace leaked into minimap');
 assert.match(liv,/__worldComplete639/);
-console.log('screenshot-warm-v720 ok');
+console.log('guest-errands-v736 ok');

@@ -6,4 +6,4 @@ assert.match(ground,/v648 warm bright cobble/);assert.match(ground,/v648 bright 
 assert.match(idx,/v649 compact plate/);assert.match(idx,/v650 interior keeper/);assert.match(idx,/v651 large\/cloud/);
 assert.match(map,/v650 hero never disappears/);assert.match(audio,/v653 music-on never silent-zero/);
 assert.match(mail,/v654 mail panel always opens/);
-console.log('screenshot-warm-v720 ok');
+console.log('guest-errands-v736 ok');

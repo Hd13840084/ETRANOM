@@ -15,4 +15,4 @@ const sg=fs.readFileSync('assets/settlement-ground-v250.js','utf8');
 assert.match(sg,/v621 loading gate\/wall\/lamp is a stone arch entity/);
 const out=fs.readFileSync('assets/outside-rich-v223.js','utf8');
 assert.match(out,/v622 loading house body/);
-console.log('screenshot-warm-v720 ok');
+console.log('guest-errands-v736 ok');

@@ -5,4 +5,4 @@ assert.match(city,/v592 loading entity tapered/);assert.ok(!city.includes("x.fil
 assert.match(set,/v593 settlement loading entity tapered/);assert.ok(!set.includes('x.roundRect(-w/2,-h,w,h,18)'));
 assert.match(reg,/v594 monster lair drawn/);assert.ok(!reg.includes("fillText('🪺'"));
 assert.match(reg,/v595 boss-room sparse depth/);
-console.log('screenshot-warm-v720 ok');
+console.log('guest-errands-v736 ok');
