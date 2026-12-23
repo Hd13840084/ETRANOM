@@ -62,8 +62,8 @@ plateReady(cityBuildingsAtlas); /* v268 start now */
 const CITY_BUILDING_CELL={guild:0,pvp:1,stable:2,smith:3,inn:4,alch:5,
   clinic:6,ench:7,temple:8,guard:9,market:10};
 function cityBuildingBox(b){
-  const f=b.fp,w=clamp((f[1]-f[0])+84,280,452),h=w; /* v271 preserve atlas aspect */
-  return{x:b.x-w/2,y:b.y+82-h,w,h,baseY:b.y+82}}
+  const f=b.fp,w=clamp((f[1]-f[0])+36,252,372),h=w; /* v271 preserve atlas aspect */
+  return{x:b.x-w/2,y:b.y+64-h,w,h,baseY:b.y+64}}
 /* v269 grey ground patches deleted completely (Eron phone photo) */
 const _drawBuilding239=drawBuilding,_drawBuildingFront239=drawBuildingFront;
 drawBuilding=function(b,nearest){
@@ -83,16 +83,8 @@ drawBuildingFront=function(b,photo,mw,mh){
   x.lineTo(box.x+box.w+58,box.baseY+26);x.lineTo(box.x+84,box.baseY+26);
   x.closePath();x.fill();
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
-  if(behind){/* roof fades, body stays opaque: hero reads BEHIND, not on roof */
-    const split=box.y+box.h*.46;
-    x.save();x.beginPath();x.rect(box.x,split,box.w,box.baseY-split);x.clip();
-    x.drawImage(cityBuildingsAtlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,
-      box.x,box.y,box.w,box.h);x.restore();
-    x.save();x.globalAlpha=.16;x.beginPath();
-    x.rect(box.x,box.y,box.w,split-box.y);x.clip();
-    x.drawImage(cityBuildingsAtlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,
-      box.x,box.y,box.w,box.h);x.restore();
-  }else x.drawImage(cityBuildingsAtlas,(cell%4)*384,
+  if(behind)x.globalAlpha=.30; /* v279 whole-building fade, no cut line */
+  x.drawImage(cityBuildingsAtlas,(cell%4)*384,
     Math.floor(cell/4)*384,384,384,box.x,box.y,box.w,box.h);
   x.restore()};
 const _drawCity239=drawCity;

@@ -83,8 +83,8 @@ function buildCityGround(){
   for(let i=0;i<6;i++){g.save();g.strokeStyle='rgba(74,93,58,'+(.26-i*.04)+')';
     g.lineWidth=30-i*4;g.beginPath();
     g.ellipse(1024,1024,430-i*8,400-i*8,0,0,7);g.stroke();g.restore()}
-  for(const b of B){const gr=g.createRadialGradient(b.x,b.y+18,30,b.x,b.y+18,230);
-    gr.addColorStop(0,'rgba(96,80,58,.85)');gr.addColorStop(.65,'rgba(96,80,58,.45)');
+  for(const b of B){const gr=g.createRadialGradient(b.x,b.y+18,30,b.x,b.y+18,190);
+    gr.addColorStop(0,'rgba(96,80,58,.38)');gr.addColorStop(.65,'rgba(96,80,58,.18)');
     gr.addColorStop(1,'rgba(96,80,58,0)');g.save();g.fillStyle=gr;
     g.translate(b.x,b.y+18);g.scale(1,.46);g.beginPath();
     g.arc(0,0,230,0,7);g.fill();g.restore();
@@ -126,7 +126,7 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     else if(near.type==='npc'){const n=npcs.find(v=>v.b===near.b);
       if(n)p=[n.x,n.y+6]}
     x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
-    x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);
+    x.ellipse(p[0],p[1],30+Math.sin(T*5)*3,9+Math.sin(T*5),0,0,7);
     x.stroke()}
   const ents=[];
   /* wall segments + corner towers along the locked polygon, y-sorted */
@@ -139,16 +139,16 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     if(GATES.some(g=>Math.hypot(g.x-mx,g.y-my)<260))continue;
     const segs=Math.max(1,Math.round(len/220));
     for(let k=0;k<segs;k++){const t=(k+.5)/segs,sx=a[0]+(b[0]-a[0])*t,sy=a[1]+(b[1]-a[1])*t;
-      ents.push({y:sy+30,x:sx,f:()=>drawCityEntity(4,sx,sy+30,232,104,ang)})}
+      ents.push({y:sy+30,x:sx,f:()=>drawCityEntity(4,sx,sy+30,len/segs+10,92,ang)})}
   for(const v of WALL_POLY)
-    ents.push({y:v[1]+34,x:v[0],f:()=>drawCityEntity(5,v[0],v[1]+34,132,160,0)});
+    ents.push({y:v[1]+34,x:v[0],f:()=>drawCityEntity(5,v[0],v[1]+34,118,146,0)});
   for(const g of GATES){
     const side=g.id==='west'||g.id==='east';
     ents.push({y:g.y+40,x:g.x,
-      f:()=>drawCityEntity(side?7:6,g.x,g.y+40,side?158:196,side?164:178,0)})}
+      f:()=>drawCityEntity(side?7:6,g.x,g.y+40,side?142:176,side?150:160,0)})}
   ents.push({y:FOUNTAIN.y+120,x:FOUNTAIN.x,f:()=>{
-    drawCityEntity(8,FOUNTAIN.x,FOUNTAIN.y+120,330,302,0);drawFountain()}});
-  ents.push({y:1420,x:1520,f:()=>drawCityEntity(9,1520,1420,188,188,0)});
+    drawCityEntity(8,FOUNTAIN.x,FOUNTAIN.y+112,300,274,0);drawFountain()}});
+  ents.push({y:1420,x:1520,f:()=>drawCityEntity(9,1520,1420,168,168,0)});
   for(const lp of [[860,700],[1188,700],[860,1300],[1188,1300],[700,1030],[1348,1030]])
     ents.push({y:lp[1],x:lp[0],f:()=>drawCityEntity(10,lp[0],lp[1],54,128,0)});
   for(const b of B){
@@ -163,7 +163,7 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
   ents.push({y:hero.y,x:hero.x,f:()=>{ /* ring glued to feet, depth-sorted */
     x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
-    x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();drawHero(heroAlpha)}});
+    x.ellipse(hero.x,hero.y+5,25,7.5,0,0,7);x.stroke();drawHero(heroAlpha)}});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
   ents.sort((a,b)=>a.y-b.y);
   const vy0=cam.y-cam.viewH/2-360,vy1=cam.y+cam.viewH/2+260;
