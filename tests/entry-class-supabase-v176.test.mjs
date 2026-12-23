@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync, existsSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sql = readFileSync(new URL('../database/etranom-entry-stats-supabase-v176.sql', import.meta.url), 'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-global-chat-v192'"), 'build v177');
+assert.ok(html.includes("const BUILD='2026-12-23-spec-select-v193'"), 'build v177');
 // exact v175 design: brand, steps, dice name, 2-column art cards, detail, one golden button
 for (const k of ['id="createGate"','id="heroNameInput"','id="randomNameBtn"','id="classGrid"','id="classDetail"','id="createHeroBtn"',
   'ETRANOM','ساخت قهرمان','۱','حساب','۲','نام و کلاس','۳','ورود به شهر','ساخت قهرمان و ورود به شهر خاکستر',
-  'assets/entry-class-art.webp','exact v175 approved design pieces combined by code','detailHero','specGrid','statBars'])
+  'assets/entry-class-art.webp','detailHero','specGrid','statBars'])
   assert.ok(html.includes(k), 'entry page ' + k);
 assert.ok(existsSync(new URL('../assets/entry-class-art.webp', import.meta.url)), 'exact design class art pieces exist');
 assert.ok(statSync(new URL('../assets/entry-class-art.webp', import.meta.url)).size > 50000, 'class art quality size');

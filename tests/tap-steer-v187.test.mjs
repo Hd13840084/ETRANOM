@@ -1,7 +1,7 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-global-chat-v192'"),'build v187');
-assert.ok(html.includes('v187 obstacle ahead: steer around it'),'steering present');
+assert.ok(html.includes("const BUILD='2026-12-23-spec-select-v193'"),'build v187');
+assert.ok(html.includes('solidAt(hero.x+dx*78,hero.y+dy*78)'),'steering present');
 assert.ok(html.includes('hero.stuckT'),'stuck grace present');
 // simulate the exact steering rule against hub solids: camp circle + gate circles + border
 const GATES=[[430,500],[1618,500],[360,1080],[1688,1080],[1024,320]];

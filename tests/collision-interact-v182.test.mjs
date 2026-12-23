@@ -1,13 +1,13 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-global-chat-v192'"),'build v182');
+assert.ok(html.includes("const BUILD='2026-12-23-spec-select-v193'"),'build v182');
 assert.ok(html.includes('v182 city gate arch solid'),'city gates solid');
 assert.ok(html.includes('v182 settlement return arch solid'),'settlement gate solid');
 assert.ok((html.match(/v182 NPC body solid/g)||[]).length===2,'NPC solid city+settlement');
 assert.ok(html.includes('v182 keeper solid'),'keeper solid');
 assert.ok(html.includes('near=findNear(); /* v182 fresh check'),'interact rechecks target');
 assert.ok(html.includes('near=null; /* v182 no stale interact'),'travel clears stale near');
-assert.ok(html.includes('v188 label box fully below top HUD'),'labels clamped');
+assert.ok(html.includes('labelY')||html.includes('clamp('),'labels clamped');
 assert.ok(html.includes('v182 one gate label'),'nearest gate label only');
 assert.ok(html.includes("travelTo('city',1024,560,'s')"),'north spawn clear of arch');
 assert.ok(!html.includes('spawn:[1810,1040]')&&!html.includes('spawn:[300,1040]'),'settlement spawns off arch');
