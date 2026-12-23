@@ -73,7 +73,7 @@ function envSettlementProps(){const st=SETTLEMENTS[scene];if(!st)return[];
     envCluster(out,st.center[0]-212,hy,[[hedge,0,0,.95],['flower',-70,40,.85]]);
     envCluster(out,st.center[0]+212,hy,[[hedge,0,0,.95],['flower',70,40,.85]])}
   envCluster(out,st.gate[0]-170,st.gate[1]+90,[['lantern',0,0,1],['flower',-64,44,.85]]);
-  envCluster(out,st.gate[0]+170,st.gate[1]+90,[['lantern',0,0,1],['flower',64,44,.85]]);
+  envCluster(out,st.gate[0]+170,st.gate[1]+90,[['lantern',0,0,1],['flower',64,44,.85]]); /* v614 settlement gate benches */ envCluster(out,st.gate[0]-330,st.gate[1]+120,[['bench',0,0,1]]);envCluster(out,st.gate[0]+330,st.gate[1]+120,[['bench',0,0,1]]);
   for(const b of st.buildings){
     envCluster(out,b.fp[0]+40,b.y+150,[['flower',0,0,.9],['barrel',-84,30,.95]]);
     envCluster(out,b.fp[1]-40,b.y+150,[['flower',0,0,.9],[kind[1],84,30,.9]]); /* v610 entrance-side lantern, doorway centre open */ envCluster(out,b.x+230,b.y+120,[['lantern',0,0,.95]])}
@@ -123,6 +123,10 @@ function envRegionProps(){const i=sceneInfo();if(!i)return[];
   envCluster(out,250,560,[['lantern',0,0,1],[pal[1],80,40,.9]]); /* v611 boss-door right flank */ envCluster(out,590,560,[['lantern',0,0,1],[pal[2],-80,40,.9]]);
   envCluster(out,724,843,[['bench',0,0,1],[pal[2],-92,36,.9]]);
   envCluster(out,1324,843,[['bench',0,0,1],[pal[3],92,36,.9]]);
+  /* v613 hub zone-gate flanks, gate openings stay open */
+  if(i.kind==='hub'&&typeof ZONE_GATES!=='undefined')for(const g of ZONE_GATES){
+    envCluster(out,g[0]-150,g[1]+70,[['lantern',0,0,.95],[pal[2],-60,40,.85]]);
+    envCluster(out,g[0]+150,g[1]+70,[['lantern',0,0,.95],[pal[3],60,40,.85]])}
   envCluster(out,724,1213,[[pal[0],0,0,.95],[pal[2],-92,36,.9]]);
   envCluster(out,1324,1213,[[pal[0],0,0,.95],[pal[3],92,36,.9]]);
   return out}
@@ -137,6 +141,10 @@ function envOutsideProps(cx,cy,rad){const out=[],cell=1500;
     envCluster(out,OUT_W/2+430,OUT_H/2+330,[['bench',0,0,1],['flower',92,36,.9]]);
     envCluster(out,OUT_W/2-260,OUT_H/2-520,[['lantern',0,0,1],['bush',-80,40,.95]]);
     envCluster(out,OUT_W/2+260,OUT_H/2-520,[['lantern',0,0,1],['bush',80,40,.95]])}
+  /* v612 outside return-gate flanks, road centre stays open */
+  if(dist(cx,cy,OUT_W/2,OUT_H-420)<rad+700){
+    envCluster(out,OUT_W/2-300,OUT_H-350,[['lantern',0,0,1],['flower',-80,44,.9],['bench',-170,20,1]]);
+    envCluster(out,OUT_W/2+300,OUT_H-350,[['lantern',0,0,1],['flower',80,44,.9],['bench',170,20,1]])}
   const x0=Math.floor((cx-rad)/cell),x1=Math.floor((cx+rad)/cell);
   const y0=Math.floor((cy-rad)/cell),y1=Math.floor((cy+rad)/cell);
   for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){
