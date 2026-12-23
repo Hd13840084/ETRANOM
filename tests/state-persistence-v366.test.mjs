@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8');
+assert(idx.includes("BUILD='2026-12-23-state-persistence-v366'"));
+assert(idx.includes("difficulty:'normal',bossRooms:{},mountRental:null"));
+assert(idx.includes('restoreExtraState(o)')&&idx.includes('restoreExtraState(city)'));
+const fn=idx.split('\n').find(l=>l.startsWith('function restoreExtraState'));
+const now=Date.now();let S={difficulty:'normal',bossRooms:{},mountRental:null};
+const restoreExtraState=eval('('+fn.replace('function restoreExtraState','function')+')');
+restoreExtraState({difficulty:'hell',bossRooms:{'bossroom-10-5-boss':now+999999999,'bossroom-1-1-mini':now-1,'bad':now+1000},mountRental:{kind:'cart',until:now+999999}});
+assert.equal(S.difficulty,'hell');
+assert.deepEqual(Object.keys(S.bossRooms),['bossroom-10-5-boss']);
+assert(S.bossRooms['bossroom-10-5-boss']<=now+12*3600000+1000);
+assert.equal(S.mountRental.kind,'cart');assert(S.mountRental.until<=now+121000);
+restoreExtraState({difficulty:'x',mountRental:{kind:'x',until:now+1000}});
+assert.equal(S.difficulty,'hell');assert.equal(S.mountRental,null);
+console.log('state-persistence-v366 ok');
