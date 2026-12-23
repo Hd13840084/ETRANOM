@@ -9,5 +9,5 @@ const wear=fs.readFileSync(new URL('../assets/ash-wear-v211.js',import.meta.url)
 assert.match(idx,/v420 bonus-cap services never waste coins/);
 assert.match(craft,/v420 craft cap guard/);
 assert.match(wear,/v421 temper cap guard/);
-assert.match(idx,/bonus-temper-guards-v421/);
+assert.match(idx,/content="2026-12-23-[^"]*-v\d+"/);
 console.log('bonus-temper-guards-v421 ok');

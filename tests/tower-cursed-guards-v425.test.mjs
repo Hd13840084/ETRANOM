@@ -1,0 +1,14 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const tower=fs.readFileSync(new URL('../assets/job-tower-v219.js',import.meta.url),'utf8');
+assert.match(tower,/v422 tower item stats feed job suggestion/);
+assert.match(tower,/v423 lock capped at level cap 100/);
+assert.match(tower,/t\.lockUntil=Math\.min\(100,S\.lv\+20\)/);
+assert.match(idx,/lockUntil:cap\(t\.lockUntil,100\)/);
+assert.match(tower,/v424 stone cap guard/);
+assert.match(tower,/v424 fuse cap guard/);
+assert.match(tower,/v425 remember actual cursed bonus at cap/);
+assert.match(idx,/v425 cursed actual bonus/);
+assert.match(idx,/tower-cursed-guards-v425/);
+console.log('tower-cursed-guards-v425 ok');

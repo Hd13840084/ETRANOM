@@ -7,12 +7,12 @@ const TOWER_ITEMS=[['⚔️','تیغه قدرت','str'],['🌀','چکمه چاب
 ['✨','مهر اراده','spi'],['❤️','قلب بنیه','vit'],['🎯','چشم دقت','acc'],['💨','باد سرعت','spd'],['🍀','سکه شانس','luk']];
 function towerState(){if(!S.tower||typeof S.tower!=='object')S.tower={floor:0,stats:{},lockUntil:0,choices:null};
 const t=S.tower;t.floor=Math.max(0,Math.min(10,Math.floor(t.floor)||0));
-t.lockUntil=Math.max(0,Math.min(120,Math.floor(t.lockUntil)||0));
+t.lockUntil=Math.max(0,Math.min(100,Math.floor(t.lockUntil)||0)); /* v423 lock capped at level cap 100 */
 if(!t.stats||typeof t.stats!=='object')t.stats={};
 for(const k of Object.keys(t.stats))if(!TOWER_ITEMS.some(c=>c[2]===k)||!isFinite(t.stats[k]))delete t.stats[k];
 else t.stats[k]=Math.max(0,Math.min(200,Math.floor(t.stats[k])));
 if(t.choices&&(!Array.isArray(t.choices)||!t.choices.length))t.choices=null;return t}
-window.__jobStateCaps375={souls:1000000,stones:10000,cursedLeft:50,towerFloor:10,lockUntil:120};
+window.__jobStateCaps375={souls:1000000,stones:10000,cursedLeft:50,towerFloor:10,lockUntil:100};
 function showTower(){const t=towerState();
 let h='<h2>🗼 برج تغییر شغل</h2><div class="sub">از صفر، ۱۰ طبقه. بعد از هر باس طبقه یک آیتم با آمار روشن انتخاب می‌کنی؛ بالای برج سیستم از آمار جمع‌شده‌ات ۲ تا ۳ شغل پیشنهاد می‌دهد. انتخاب نکردن هم آزاد است. بعدش تا ۲۰ سطح قفل است.</div>';
 if(t.choices){h+='<div class="item"><b>آیتم طبقه '+fa(t.floor)+' را انتخاب کن:</b></div>';
@@ -46,7 +46,7 @@ t.choices=pool.map(c=>[c[0],c[1],c[2],3+Math.floor(Math.random()*5)+t.floor]);
 save();showTower()}
 function towerPick(i){const t=towerState(),c=t.choices[i];if(!c)return;
 t.stats[c[2]]=Math.min(200,(t.stats[c[2]]||0)+c[3]);t.choices=null;save();
-toast(c[0]+' '+c[1]+' گرفته شد؛ +'+fa(c[3])+' '+STAT_DEFS[c[2]][1]);showTower()}
+toast(c[0]+' '+c[1]+' گرفته شد؛ +'+fa(c[3])+' '+STAT_DEFS[c[2]][1]+' در آمار جمع‌شدهٔ پیشنهاد شغل'); /* v422 tower item stats feed job suggestion */showTower()}
 function towerSuggest(){const t=towerState(),top=Object.entries(t.stats).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
 const map={str:['warrior','paladin'],agi:['assassin','ranger'],int:['wizard','summoner'],
 spi:['priest','shaman'],vit:['warrior','monk'],acc:['gunner','ranger'],spd:['assassin','monk'],luk:['gunner','assassin']};
@@ -56,7 +56,7 @@ function towerChangeJob(cls){const t=towerState();if(t.choices||t.floor<10)retur
 if(cls){S.cls=cls;S.spec=null;refreshHeroStats();S.hp=maxHp();S.mp=maxMp();
 toast('🗼 شغلت عوض شد؛ حالا '+CLASS_STATS[cls].name+' هستی!')}
 else toast('🗼 همین شغل ماندی.');
-t.floor=0;t.stats={};t.choices=null;t.lockUntil=S.lv+20;hud();save();showTower()}
+t.floor=0;t.stats={};t.choices=null;t.lockUntil=Math.min(100,S.lv+20); /* v423 20-level lock, never past cap */hud();save();showTower()}
 function mirrorFight(){const he=heroStats();startBattle({mob:'پژواک آینه‌ای '+profileName+' — '+he.className,mobIcon:'🪞',
 classSprite:he.cls,lv:S.lv,name:'آینهٔ ارتقا',mirror:true})}
 function battleVictoryHooks(mob,ee){S.souls=Math.min(1000000,(S.souls||0)+1);
@@ -66,17 +66,17 @@ if(mob&&mob.mirror){S.atkBonus=Math.min(5000,(S.atkBonus||0)+3);S.defBonus=Math.
 setTimeout(()=>toast('🪞 آینه شکست؛ ارتقا گرفتی: حمله و دفاع +۳'),600)}
 if(ee&&(ee.rank==='boss'||ee.rank==='miniboss')){
 if(Math.random()<.12){S.skillStones=Math.min(10000,(S.skillStones||0)+1);setTimeout(()=>toast('🪨 سنگ مهارت باس افتاد!'),700)}
-if(ee.rank==='boss'&&!S.cursed&&Math.random()<.08){S.cursed={left:50};S.atkBonus=Math.min(5000,(S.atkBonus||0)+60);
+if(ee.rank==='boss'&&!S.cursed&&Math.random()<.08){const _cb=Math.min(60,Math.max(0,5000-(S.atkBonus||0)));S.cursed={left:50,bonus:_cb};S.atkBonus=Math.min(5000,(S.atkBonus||0)+60); /* v425 remember actual cursed bonus at cap */
 setTimeout(()=>toast('☠️ تجهیزات نفرین‌شده گرفتی؛ حمله +۶۰ برای ۵۰ نبرد، بعد می‌شکند!'),800)}
 if(ee.rank==='boss'&&!S.heritage&&Math.random()<.03){S.heritage=true;S.atkBonus=Math.min(5000,(S.atkBonus||0)+25);
 setTimeout(()=>toast('👑 میراث پنهان گرفتی؛ حمله +۲۵ برای همیشه!'),900)}}
 if(S.cursed){S.cursed.left--;
-if(S.cursed.left<=0){S.cursed=null;S.atkBonus=Math.max(0,(S.atkBonus||0)-60);
+if(S.cursed.left<=0){const _cb=Math.max(0,Math.min(60,Math.floor(S.cursed.bonus)||0));S.cursed=null;S.atkBonus=Math.max(0,(S.atkBonus||0)-_cb); /* v425 remove only actual bonus */
 if(Math.random()<.5)S.atkBonus=Math.floor((S.atkBonus||0)*.9);else S.defBonus=Math.floor((S.defBonus||0)*.9);
 refreshHeroStats();setTimeout(()=>toast('💥 تجهیزات نفرین‌شده شکست و ۱۰٪ یک آمارت برای همیشه سوخت!'),1000)}}}
-function breakStone(){if((S.skillStones||0)<1)return toast('سنگ مهارت نداری؛ از باس‌ها می‌افتد.');
+function breakStone(){if((S.atkBonus||0)>=5000)return toast('حمله‌ات به سقف رسیده؛ سنگ مهارت هدر نمی‌رود.'); /* v424 stone cap guard */ if((S.skillStones||0)<1)return toast('سنگ مهارت نداری؛ از باس‌ها می‌افتد.');
 S.skillStones--;S.bossSkills=Math.min(10000,(S.bossSkills||0)+1);S.atkBonus=Math.min(5000,(S.atkBonus||0)+4);refreshHeroStats();
 hud();save();toast('🪨 سنگ شکست؛ مهارت باسی تازه و حمله +۴');showTower()}
-function fuseSkills(){if((S.bossSkills||0)<2)return toast('دو مهارت باسی لازم است.');
+function fuseSkills(){if((S.atkBonus||0)>=5000)return toast('حمله‌ات به سقف رسیده؛ مهارت باسی هدر نمی‌رود.'); /* v424 fuse cap guard */ if((S.bossSkills||0)<2)return toast('دو مهارت باسی لازم است.');
 S.bossSkills-=2;S.fusedSkills=Math.min(10000,(S.fusedSkills||0)+1);S.atkBonus=Math.min(5000,(S.atkBonus||0)+10);refreshHeroStats();
 hud();save();toast('✨ ترکیب مهارت انجام شد؛ مهارت قوی‌تر و حمله +۱۰، امتیاز هر دو مهارت پایه صفر شد.');showTower()}
