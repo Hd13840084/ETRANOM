@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-tap-steer-v187'"),'build v182 (v181 features kept)');
+assert.ok(html.includes("const BUILD='2026-12-23-label-hud-v188'"),'build v182 (v181 features kept)');
 assert.ok(html.includes('function drawPlateView'),'clamped plate view helper');
 assert.ok((html.match(/drawPlateView\(/g)||[]).length>=4,'city+settlement+region use clamped plate');
 assert.ok(html.includes('v181 no black bands'),'themed margin not black');
