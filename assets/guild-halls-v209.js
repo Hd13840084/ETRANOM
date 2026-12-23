@@ -38,12 +38,14 @@ try{const r=await guildHallRpc(fn,args);guildHallApply(r);hud();
 if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg);renderGuildHalls(g,S.guildHall)}
 catch(e){toast('⚠️ '+guildHallErr(e))}}
 function contributeGuildHall(coins,skin){if(!((coins===100&&skin===0)||(coins===0&&skin===5)))return;const g=myGuild();if(!g)return; /* v402 fixed contribution amounts only */
+const _h=S.guildHall||{};if(coins>0&&(_h.treasuryCoins||0)>=999999999&&(_h.soulLink||0)>=1000000)return toast('خزانه و پیوند روحی به سقف رسیده‌اند؛ مشارکت هدر نمی‌رود.'); /* v433 guild-hall waste guards */
+if(skin>0&&(_h.treasurySkin||0)>=999999&&(_h.soulLink||0)>=1000000)return toast('خزانه و پیوند روحی به سقف رسیده‌اند؛ مشارکت هدر نمی‌رود.');
 if(coins>0&&S.coins<coins)return toast('سکه کافی نداری.');
 if(skin>0&&S.skin<skin)return toast('پوست خاکستر کافی نداری.');
 guildHallAct('etranom_guild_hall_contribute_v209',{p_leader:g.leaderId,p_coins:coins,p_skin:skin},'💎 مشارکت ثبت شد؛ پیوند روحی انجمن ژرف‌تر شد.')}
-function upgradeGuildHall(id){if(!GUILD_HALLS[id])return;const g=myGuild();if(!g)return; /* v402 hall id guard */
+function upgradeGuildHall(id){if(!GUILD_HALLS[id])return;const g=myGuild();if(!g)return;if(S.guildHall&&(S.guildHall[id]||0)>=10)return toast('این تالار به بالاترین سطح رسیده است.'); /* v402 hall id guard */
 guildHallAct('etranom_guild_hall_upgrade_v209',{p_leader:g.leaderId,p_hall:id},GUILD_HALLS[id].icon+' '+GUILD_HALLS[id].name+' ارتقا یافت.')}
-function trainEchoSoldiers(n){if(n!==1&&n!==5)return;const g=myGuild();if(!g)return; /* v402 soldier count guard */
+function trainEchoSoldiers(n){if(n!==1&&n!==5)return;const g=myGuild();if(!g)return;if(S.guildHall&&(S.guildHall.soldiers||0)>=5+(S.guildHall.echo||0)*5)return toast('ظرفیت سرباز پژواکی پر است؛ خزانه هدر نمی‌رود.'); /* v402 soldier count guard */
 guildHallAct('etranom_guild_hall_train_v209',{p_leader:g.leaderId,p_count:n},'🌀 پژواک اعضا سرباز پژواکی شد.')}
 function guildHallDefense(){const g=myGuild();if(!g)return;
 guildHallAct('etranom_guild_hall_defense_v209',{p_leader:g.leaderId},
@@ -52,7 +54,7 @@ return r.won?'🏆 دفاع خاکستر برابر '+who+' پیروز شد! ق�
 :'🌋 '+who+' تالارها را شکست؛ '+fa(cap(r.lost,55))+' سرباز پژواکی از دست رفت. پیوند روحی +۱.'})}
 
 
-function contributeGuildNamed(){const g=myGuild();if(!g)return;
+function contributeGuildNamed(){const g=myGuild();if(!g)return;if(S.guildHall&&(S.guildHall.soulLink||0)>=1000000)return toast('پیوند روحی به سقف رسیده؛ غنیمت هدر نمی‌رود.');
 const cat=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
 if(!cat)return toast('غنیمت نام‌داری برای پیشکش نداری.');
 guildHallAct('etranom_guild_hall_named_v357',{p_leader:g.leaderId,p_item:'named:'+cat.name},

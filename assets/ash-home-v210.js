@@ -34,15 +34,15 @@ openPanel(out+closeBtn)}
 async function ashHomeAct(fn,args,okMsg){try{const r=await ashHomeRpc(fn,args);ashHomeApply(r);hud();
 if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg);renderAshHome(S.ashHome);return r}
 catch(e){toast('⚠️ '+ashHomeErr(e))}}
-function buyAshHome(){ashHomeAct('etranom_ash_home_get_v210',{p_buy:true},'🔥 خانه خاکستر بنیان گرفت؛ اخگر آتشدان روشن شد.')}
-function upgradeAshHome(){ashHomeAct('etranom_ash_home_upgrade_v210',{},'🏠 خانه خاکستر بزرگ‌تر شد؛ انبار روح جا باز کرد.')}
-function feedAshHome(n){if(n!==5)return;if(S.skin<n) /* v402 fixed feed amount */return toast('پوست خاکستر کافی نداری.');
+function buyAshHome(){if(S.ashHome)return toast('خانه خاکستر را همین حالا داری.');ashHomeAct('etranom_ash_home_get_v210',{p_buy:true},'🔥 خانه خاکستر بنیان گرفت؛ اخگر آتشدان روشن شد.')}
+function upgradeAshHome(){if(S.ashHome&&(S.ashHome.lv||1)>=10)return toast('خانه خاکستر به بالاترین سطح رسیده است.');ashHomeAct('etranom_ash_home_upgrade_v210',{},'🏠 خانه خاکستر بزرگ‌تر شد؛ انبار روح جا باز کرد.')}
+function feedAshHome(n){if(n!==5)return;if(S.ashHome&&(S.ashHome.ember||0)>=1000000)return toast('اخگر آتشدان به سقف رسیده؛ پوست هدر نمی‌رود.'); /* v432 ash-home waste guards */if(S.skin<n) /* v402 fixed feed amount */return toast('پوست خاکستر کافی نداری.');
 ashHomeAct('etranom_ash_home_feed_v210',{p_skin:n},'🔥 اخگر آتشدان جان گرفت.')}
 function moveAshHome(item,qty,deposit){if(!/^(skin|pot|r([1-9]|10)|named:.{1,80})$/.test(item||'')||!Number.isInteger(qty)||qty<1||qty>10||typeof deposit!=='boolean')return;ashHomeAct /* v402 storage move guard */('etranom_ash_home_move_v210',
 {p_item:item,p_qty:qty,p_deposit:deposit},deposit?'📦 در انبار روح نشست.':'🎒 به کوله برگشت.')}
-function gardenAshHome(){ashHomeAct('etranom_ash_home_garden_v210',{},
+function gardenAshHome(){if((S.skin||0)>=999999&&(S.pot||0)>=9999)return toast('پوست و معجونت به سقف رسیده‌اند؛ برداشت باغ امروز هدر نمی‌رود.');ashHomeAct('etranom_ash_home_garden_v210',{},
 r=>'🌱 باغ خاکستر رویید: پوست خاکستر +'+fa(Math.max(0,Math.min(999999,Math.floor(+r.skin)||0)))+' و معجون +'+fa(Math.max(0,Math.min(9999,Math.floor(+r.pot)||0))))}
-async function restAshHome(){const r=await ashHomeAct('etranom_ash_home_rest_v210',{},
+async function restAshHome(){if(S.hp>=maxHp()&&S.mp>=maxMp()&&S.lv>=100)return toast('جان و مانا و سطحت کامل‌اند؛ استراحت امروز و اخگر هدر نمی‌رود.');const r=await ashHomeAct('etranom_ash_home_rest_v210',{},
 r=>'🛏️ کنار آتشدان استراحت کردی؛ جان کامل و تجربه +'+fa(Math.max(0,Math.min(100000,Math.floor(+r.xp)||0))));
 if(r){S.hp=maxHp();S.mp=maxMp();gainXp(r.xp||0);hud();save()}}
 
@@ -56,7 +56,7 @@ return rows} /* v353 soul storage takes region mats and named loot, not only ski
 function moveAshHomeKey(i,qty,deposit){const k=(window.__ashHomeKeys||[])[i];if(k)moveAshHome(k,qty,deposit)}
 function moveAshHomeDep(i,qty){const k=(window.__ashHomeDepKeys||[])[i];if(k)moveAshHome(k,qty,true)}
 
-function feedAshHomeNamed(){const cat=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
+function feedAshHomeNamed(){if(S.ashHome&&(S.ashHome.ember||0)>=1000000)return toast('اخگر آتشدان به سقف رسیده؛ غنیمت هدر نمی‌رود.');const cat=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
 if(!cat)return toast('غنیمت نام‌داری برای خوراندن به اخگر نداری.');
 ashHomeAct('etranom_ash_home_named_v357',{p_item:'named:'+cat.name},
 '🎁 «'+cat.name+'» در اخگر آتشدان سوخت؛ اخگر +۳۰.')} /* v357 named loot feeds hearth ember, cheapest only */

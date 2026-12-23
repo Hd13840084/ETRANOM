@@ -69,10 +69,12 @@ fa(pr.lv*100)+'<br>'+desc+
 openPanel(h+closeBtn)}
 function claimAch(id){const a=ACHIEVEMENTS.find(v=>v[0]===id),c=counterState();achievementState374(); /* v401 claim state always exists */
 if(!a||S.ach[id]||a[4](c)<a[5])return toast('این دستاورد آماده نیست.');
+if((S.coins||0)>=999999999)return toast('سکه‌ات به سقف رسیده؛ جایزه دستاورد هدر نمی‌رود.'); /* v431 achievement claim waste guard */
 S.ach[id]=Date.now();S.coins=Math.min(999999999,(S.coins||0)+a[6]); /* v393 reward cap */hud();save();achSync();beep(990);
 toast(a[1]+' دستاورد «'+a[2]+'» کامل شد؛ 🪙 '+fa(a[6]));showAchProf()}
 function doProfession(k){const p=profState(),pr=p[k];if(!pr)return;
 if(S.profVigor<20)return toast('⚡ توان حرفه کم است؛ با گذر زمان برمی‌گردد.');
+if(pr.lv>=ACH_CAPS374.profLv){const _mr=Math.min(10,Math.ceil(S.lv/10)),_full={herb:(S.pot||0)>=9999,mine:((S.loot&&S.loot['r'+_mr])||0)>=999999,hunt:(S.skin||0)>=999999,fish:S.hp>=maxHp()&&S.mp>=maxMp(),smith:(S.atkBonus||0)>=5000,scribe:S.lv>=100&&(S.ashBond||0)>=100000}[k];if(_full)return toast('این حرفه و محصولش کامل‌اند؛ توان حرفه هدر نمی‌رود.')} /* v430 profession waste guard */
 S.profVigor-=20;pr.xp=Math.min(ACH_CAPS374.profXp,pr.xp+25);let msg='';
 if(k==='herb'){S.pot=Math.min(9999,(S.pot||0)+1);msg='🧪 معجون جان +۱'}
 else if(k==='mine'){if(!S.loot)S.loot={};const r=Math.min(10,Math.ceil(S.lv/10));
