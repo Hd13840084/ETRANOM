@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-loot-bag-v186'"),'build v181 (v180 kept)');
+assert.ok(html.includes("const BUILD='2026-12-23-tap-steer-v187'"),'build v181 (v180 kept)');
 assert.ok(html.includes('v180 solid monster medallion body'),'solid monster body');
 assert.ok(html.includes('createRadialGradient'),'medallion gradient disc');
 assert.ok(html.includes('id="placePill"'),'always-visible place pill element');
