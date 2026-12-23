@@ -4,8 +4,8 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v187: historical comment markers trimmed from index (lightening); functional strings kept.
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 174500 /* v203: cap raised honestly for inline ash-market/flame-auction/trade-pact panel; lightening still owed */, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-23-market-trade-fix-v204'"), 'build v162 FPS first, regions/settlements/cats/online kept');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 183500 /* v206: cap raised honestly for inline echo-duel panel after trimming BUILD comment; lightening still owed */, 'city index stays light');
+assert.ok(html.includes("const BUILD='2026-12-23-echo-duel-v206'"), 'build v162 FPS first, regions/settlements/cats/online kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])

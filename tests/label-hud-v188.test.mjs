@@ -1,6 +1,6 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-market-trade-fix-v204'"),'build v188');
+assert.ok(html.includes("const BUILD='2026-12-23-echo-duel-v206'"),'build v188');
 assert.ok(html.includes('top:118/cam.z,bot:104/cam.z'),'HUD insets in world units');
 assert.ok(html.includes('viewBox.y0+(viewBox.top||0)+fs*1.42'),'label box below top HUD');
 assert.ok(html.includes('viewBox.y1-(viewBox.bot||0)'),'label above act button');
