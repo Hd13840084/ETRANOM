@@ -66,7 +66,7 @@ function showBossRoomGate(r,zi,kind){const def=bossRoomDef(r,zi,kind),z=zoneObj(
 function enterBossRoom(r,zi,kind){bossRoom={r,zi,kind,def:bossRoomDef(r,zi,kind),x:1024,y:620,phase:0,state:'roam',t:0,alert:0};
   travelTo('bossroom',1024,1560,'n');toast('🚪 در اتاق بسته شد؛ '+(kind==='boss'?'باس منطقه':'مینی‌باس')+' روبه‌رویت است!')}
 function exitBossRoom(emergency){if(!bossRoom)return;const{r,zi}=bossRoom;bossRoom=null;
-  if(emergency){const fee=Math.round(S.coins*.1);S.coins-=fee;toast('🏃 خروج اضطراری؛ 🪙 '+fa(fee)+' جریمه داده شد.')}
+  if(emergency){const fee=Math.round(Math.max(0,S.coins||0)*.1);S.coins=Math.max(0,(S.coins||0)-fee);toast('🏃 خروج اضطراری؛ 🪙 '+fa(fee)+' جریمه داده شد.')}
   travelTo('z'+r+'_'+zi,1024,1520,'n');hud();save()}
 function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)return;const b=bossRoom;
   const d=dist(b.x,b.y,hero.x,hero.y);b.phase+=dt*1.4;
@@ -82,8 +82,8 @@ function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHook
     if(e)e.deadUntil=Date.now()+(45000+Math.random()*45000)} /* v347 whole pack respawns */}}
   if(mob&&mob.bossRoom){if(!S.bossRooms)S.bossRooms={};
     S.bossRooms[bossRoomKey(mob.bossRoom.r,mob.bossRoom.zi,mob.bossRoom.kind)]=Date.now()+(mob.bossRoom.kind==='boss'?12:4)*3600000;
-    const chest=mob.bossRoom.kind==='boss'?900+mob.region*220:260+mob.region*70;S.coins+=chest;
-    if(!S.loot)S.loot={};S.loot.shard=(S.loot.shard||0)+(mob.bossRoom.kind==='boss'?3:1);
+    const chest=mob.bossRoom.kind==='boss'?900+mob.region*220:260+mob.region*70;S.coins=Math.min(999999999,(S.coins||0)+chest); /* v395 chest cap */
+    if(!S.loot)S.loot={};S.loot.shard=Math.min(999999,(S.loot.shard||0)+(mob.bossRoom.kind==='boss'?3:1));
     bossRoom=null;try{if(window.__recordBossVictory302)window.__recordBossVictory302(mob);
       else if(supabase&&currentUser)supabase.rpc('etranom_boss_room_victory_v227',
       {p_region:mob.bossRoom.r,p_zone:mob.bossRoom.zi,p_kind:mob.bossRoom.kind})}catch(e){}
