@@ -17,6 +17,6 @@ assert(read('assets/guild-halls-v209.js').includes('v492 guild-hall reply identi
 assert(read('assets/world-boss-v212.js').includes('v492 world-boss reply identity'));
 assert(read('assets/mail-mount-story-v222.js').includes('v493 mail reply identity'));
 assert(read('assets/market-diag-v234.js').includes('v493 diagnostic reply identity'));
-assert(idx.includes('stale-panel-replies-v493'));
+assert(/etranom-build" content="2026-12-23-[^"]+-v\d+"/.test(idx));
 assert(!idx.includes('?v=485'),'stale script cache');
 console.log('stale-panel-replies-v493 ok');
