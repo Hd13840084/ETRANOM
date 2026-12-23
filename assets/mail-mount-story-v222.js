@@ -96,16 +96,17 @@ openPanel(h+closeBtn);loadMail()}
 async function loadMail(){const el=document.getElementById('mailRows');if(!el)return;
 if(!window.supabase||!window.currentUser){el.innerHTML='<div class="item">برای صندوق پستی باید آنلاین و وارد حساب باشی.</div>';return}
 try{const{data,error}=await supabase.rpc('etranom_v222_mail_list');
-if(error)throw error;const rows=data||[];
-el.innerHTML=rows.length?rows.map(r=>IT+'✉️ از <b>'+escHtml(r.sender_name)+
-'</b> — '+escHtml(r.body)+(r.coins?'<br>🪙 همراه نامه: '+fa(r.coins):'')+(r.item_key?'<br>🎁 همراه نامه: '+escHtml(String(r.item_key).replace(/^named:/,''))+' × '+fa(r.item_qty||1):'')+
-(r.claimed?'<br>✅ گرفته شده.':'<div class="row"><button class="btn gold" onclick="claimMail(\''+
-r.id+'\')">گرفتن نامه</button></div>')+'</div>').join(''):
+if(error)throw error;const rows=Array.isArray(data)?data.slice(0,100):[];
+window.__mailIds=rows.map(r=>r&&r.id); /* v384 claim by index, never raw id in onclick */
+const capC=v=>Math.max(0,Math.min(999999999,Math.floor(v)||0));
+el.innerHTML=rows.length?rows.map((r,i)=>IT+'✉️ از <b>'+escHtml(r.sender_name)+
+'</b> — '+escHtml(r.body)+(r.coins?'<br>🪙 همراه نامه: '+fa(capC(r.coins)):'')+(r.item_key?'<br>🎁 همراه نامه: '+escHtml(String(r.item_key).replace(/^named:/,'').slice(0,80))+' × '+fa(Math.max(1,Math.min(99,Math.floor(r.item_qty)||1))):'')+
+(r.claimed?'<br>✅ گرفته شده.':'<div class="row"><button class="btn gold" onclick="claimMailIdx('+i+')">گرفتن نامه</button></div>')+'</div>').join(''):
 '<div class="item">نامه‌ای نداری.</div>'}
 catch(e){el.innerHTML='<div class="item">🕊️ '+escHtml(mailErr(e))+'</div>'}}
 async function sendMail(){const hero=($('mailHero')||{}).value.trim(),
 body=($('mailText')||{}).value.trim(),
-coins=Math.max(0,parseInt(($('mailCoins')||{}).value,10)||0),
+coins=Math.max(0,Math.min(999999999,parseInt(($('mailCoins')||{}).value,10)||0)),
 namedIdx=parseInt(($('mailNamed')||{}).value,10),
 namedName=namedIdx>=0?(window.__mailNamedKeys||[])[namedIdx]:null,
 namedQty=namedName?Math.max(1,Math.min(99,parseInt(($('mailNamedQty')||{}).value,10)||1)):0;
@@ -116,13 +117,14 @@ try{const{data,error}=await supabase.rpc('etranom_mail_send_v358',
 {p_hero_name:hero,p_body:body,p_coins:coins,
 p_item:namedName?'named:'+namedName:null,p_qty:namedQty});if(error)throw error;
 if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
-else if(data&&isFinite(data.coins))S.coins=data.coins;hud();save();
+else if(data&&isFinite(data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));hud();save();
 toast('🕊️ پیک خاکستر نامه را برد'+(namedName?'؛ 🎁 «'+namedName+'» × '+fa(namedQty)+' نزد پیک امانت شد.':'.'));showMailMountStory()}
 catch(e){toast('🕊️ نامه نرفت: '+mailErr(e))}} /* v358 */
+function claimMailIdx(i){const id=(window.__mailIds||[])[i];if(id)claimMail(id)} /* v384 */
 async function claimMail(id){try{const{data,error}=await
 supabase.rpc('etranom_mail_claim_v358',{p_mail_id:id});if(error)throw error;
 if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
-else if(data&&isFinite(data.coins))S.coins=data.coins;hud();save();
+else if(data&&isFinite(data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));hud();save();
 toast('✉️ نامه گرفته شد'+(data&&data.item_key?'؛ 🎁 «'+String(data.item_key).replace(/^named:/,'')+'» × '+fa(data.item_qty||1)+' وارد کوله شد.':'.'));showMailMountStory()}
 catch(e){toast('✉️ نامه گرفته نشد: '+mailErr(e))}} /* v358 */
 function buyMount(k){const m=mountState(),v=MOUNTS[k];if(!v||m.owned[k])return;
