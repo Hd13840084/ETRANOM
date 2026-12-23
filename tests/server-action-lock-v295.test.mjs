@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-fresh-start-drain-v299/);
-assert.match(idx,/assets\/server-action-lock-v295\.js\?v=299/);
+assert.match(idx,/2026-12-23-sign-out-drain-v300/);
+assert.match(idx,/assets\/server-action-lock-v295\.js\?v=300/);
 assert.ok(!idx.includes('?v=296'),'stale v295 script cache query remains');
 assert.ok(!idx.includes('ash-city-rich-separate-entities-design-v291'),
   'unapproved rich-city design v291 was applied');
