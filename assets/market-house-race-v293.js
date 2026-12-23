@@ -24,8 +24,10 @@ claimPlot=async function(d,p){
 };
 const _loadOutsidePlots293=loadOutsidePlots;
 loadOutsidePlots=async function(){
+  const uid502=accountId502();
   const build=S.houseBuild?{...S.houseBuild}:null;
   await _loadOutsidePlots293();
+  if(!accountCurrent502(uid502))return; /* v508 stale empty-plot repair dropped */
   const mine=outsidePlots.find(v=>v.mine);
   if(!mine||!build)return;
   const buildHere=build.district===mine.district&&build.plot===mine.plot;

@@ -19,8 +19,9 @@ chooseHouseType253=async function(d,p,t){
   const cost=houseCoinCost256(t);
   if(S.coins<cost)
     return toast('سکه کافی نیست؛ هزینه ارتقای این ساختمان 🪙 '+fa(cost)+' است.');
-  await houseFlush255();
+  const uid502=accountId502();await houseFlush255();if(!accountCurrent502(uid502))return;
   const r=await houseRpc255('etranom_house_build_choose_v253',{p_type:t});
+  if(r.stale||!accountCurrent502(uid502))return; /* v507 stale plan dropped */
   if(!r.ok&&!r.missing){
     const m=(r.error&&r.error.message)||'';
     if(/insufficient coins/.test(m))

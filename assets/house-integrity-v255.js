@@ -36,8 +36,10 @@ async function houseFlush255(){
 }
 async function houseRpc255(fn,args){
   if(!supabase||!currentUser)return{ok:false,missing:true,offline:true};
+  const uid502=accountId502();
   try{
     const r=await supabase.rpc(fn,args||{});
+    if(!accountCurrent502(uid502))return{ok:false,stale:true}; /* v507 stale house reply dropped */
     if(!r.error){
       if(r.data&&r.data.save_updated_at)
         cloudSaveRevision=r.data.save_updated_at;
@@ -76,8 +78,9 @@ chooseHouseType253=async function(d,p,t){
   if(b&&!b.complete&&b.type&&b.type!==t)
     return toast('اول ساخت فعلی را کامل کن؛ نقشه وسط ساخت عوض نمی‌شود.');
   if(b&&!b.complete&&b.type===t)return showHouseBuild253(d,p);
-  await houseFlush255();
+  const uid502=accountId502();await houseFlush255();if(!accountCurrent502(uid502))return;
   const r=await houseRpc255('etranom_house_build_choose_v253',{p_type:t});
+  if(r.stale||!accountCurrent502(uid502))return;
   if(!r.ok&&!r.missing)return houseServerToast255(r);
   S.houseBuild={district:d,plot:p,type:t,stage:0,delivered:{},
     complete:false,startedAt:Date.now()};
@@ -87,13 +90,14 @@ chooseHouseType=chooseHouseType253;
 deliverHouseMats253=async function(d,p){
   const b=houseBuildState253();if(!b||b.complete||b.district!==d||b.plot!==p)return toast('ساخت فعالی در این قطعه نداری.'); /* v408/v453 deliver feedback */
   const stage=b.stage+1;let moved=0,rejected=false;
-  await houseFlush255();
+  const uid502=accountId502();await houseFlush255();if(!accountCurrent502(uid502))return;
   for(const m of houseStageMats(b.type,stage)){
     const need=m.n-(b.delivered[m.key]||0),
       take=Math.max(0,Math.min(need,matHave(m.key)));
     if(take<=0)continue;
     const r=await houseRpc255('etranom_house_build_deliver_v253',
       {p_stage:stage,p_material:m.key,p_amount:take});
+    if(r.stale||!accountCurrent502(uid502))return; /* v507 stale delivery dropped */
     if(!r.ok&&!r.missing){houseServerToast255(r);rejected=true;break}
     matTake(m.key,take);
     b.delivered[m.key]=(b.delivered[m.key]||0)+take;moved+=take;
@@ -108,10 +112,11 @@ buildHouseStage253=async function(d,p){
   const stage=b.stage+1,mats=houseStageMats(b.type,stage);
   if(!mats.every(m=>(b.delivered[m.key]||0)>=m.n))
     return toast('مواد این مرحله کامل تحویل نشده است.');
-  await houseFlush255();
+  const uid502=accountId502();await houseFlush255();if(!accountCurrent502(uid502))return;
   const r=stage>=5
     ?await houseRpc255('etranom_house_build_finish_v253',{p_type:b.type})
     :await houseRpc255('etranom_house_build_stage_v253',{p_stage:stage});
+  if(r.stale||!accountCurrent502(uid502))return; /* v507 stale stage dropped */
   if(!r.ok&&!r.missing)return houseServerToast255(r);
   b.stage=stage;b.delivered={};b.builtAt=Date.now();
   if(b.stage>=5){b.complete=true;if(myPlot())myPlot().type=b.type}

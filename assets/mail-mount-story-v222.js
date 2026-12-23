@@ -99,7 +99,7 @@ async function loadMail(){const el=document.getElementById('mailRows');if(!el)re
 if(!window.supabase||!window.currentUser){el.innerHTML='<div class="item">برای صندوق پستی باید آنلاین و وارد حساب باشی.</div>';return}
 try{const{data,error}=await supabase.rpc('etranom_v222_mail_list');
 if(error)throw error;const rows=Array.isArray(data)?data.slice(0,100):[];
-window.__mailIds=rows.map(r=>r&&r.id);window.__mailRows=rows; /* v384 claim by index, never raw id in onclick; v446 row kept for claim waste guard */
+if(!accountCurrent502(tok486.user))return;window.__mailIds=rows.map(r=>r&&r.id);window.__mailRows=rows; /* v384/v505 claim by index; stale mail rows dropped */
 const capC=v=>Math.max(0,Math.min(999999999,Math.floor(v)||0));
 if(!panelCurrent486(tok486)||!el.isConnected)return;el.innerHTML=rows.length?rows.map((r,i)=>IT+'✉️ از <b>'+escHtml(r.sender_name)+
 '</b> — '+escHtml(r.body)+(r.coins?'<br>🪙 همراه نامه: '+fa(capC(r.coins)):'')+(r.item_key?'<br>🎁 همراه نامه: '+escHtml(String(r.item_key).replace(/^named:/,'').slice(0,80))+' × '+fa(Math.max(1,Math.min(99,Math.floor(r.item_qty)||1))):'')+
@@ -119,22 +119,22 @@ if(namedName&&(((S.loot&&S.loot.named&&S.loot.named[namedName])||0)<namedQty))
 return toast('🎁 از «'+namedName+'» این‌قدر در کوله نداری.');
 try{const{data,error}=await supabase.rpc('etranom_mail_send_v358',
 {p_hero_name:hero,p_body:body,p_coins:coins,
-p_item:namedName?'named:'+namedName:null,p_qty:namedQty});if(error)throw error;
+p_item:namedName?'named:'+namedName:null,p_qty:namedQty});if(error)throw error;if(!accountCurrent502(tok486.user))return; /* v505 stale mail-send state dropped */
 if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
 else if(data&&isFinite(data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));hud();save();
 toast('🕊️ پیک خاکستر نامه را برد'+(namedName?'؛ 🎁 «'+namedName+'» × '+fa(namedQty)+' نزد پیک امانت شد.':'.'));if(panelCurrent486(tok486))showMailMountStory()}
-catch(e){toast('🕊️ نامه نرفت: '+mailErr(e))}} /* v358 */
+catch(e){if(accountCurrent502(tok486.user))toast('🕊️ نامه نرفت: '+mailErr(e))}} /* v358/v505 */
 function claimMailIdx(i){const id=(window.__mailIds||[])[i];if(id)claimMail(id);else toast('این نامه دیگر در صندوق نیست.')} /* v384/v446 claim feedback */
 async function claimMail(id){const tok486=panelToken486('mail');const row= /* v493 mail claim identity */(window.__mailRows||[]).find(r=>r&&r.id===id),rowCoins=row?Math.max(0,Math.min(999999999,Math.floor(row.coins)||0)):0,rowName=row&&row.item_key?String(row.item_key).replace(/^named:/,'').slice(0,80):null,rowQty=rowName?Math.max(1,Math.min(99,Math.floor(row.item_qty)||1)):0;
 if(rowCoins>999999999-(S.coins||0))return toast('سکه‌ات جا برای سکه همراه نامه ندارد؛ نامه گرفته نمی‌شود تا هدر نرود.'); /* v446 mail claim waste guard */
 if(rowName&&rowQty>999999-(((S.loot&&S.loot.named&&S.loot.named[rowName])||0)))return toast('کوله‌ات جا برای غنیمت همراه نامه ندارد؛ نامه گرفته نمی‌شود تا هدر نرود.');
 const coinsBefore=S.coins||0;try{const{data,error}=await
-supabase.rpc('etranom_mail_claim_v358',{p_mail_id:id});if(error)throw error;
+supabase.rpc('etranom_mail_claim_v358',{p_mail_id:id});if(error)throw error;if(!accountCurrent502(tok486.user))return; /* v505 stale mail-claim state dropped */
 if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
 else if(data&&isFinite(data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));hud();save();
 const coinsGot=Math.max(0,(S.coins||0)-coinsBefore); /* v447 honest mail claim amount */
 toast('✉️ نامه گرفته شد'+(coinsGot?'؛ 🪙 +'+fa(coinsGot):'')+(data&&data.item_key?'؛ 🎁 «'+String(data.item_key).replace(/^named:/,'')+'» × '+fa(Math.max(1,Math.min(99,Math.floor(data.item_qty)||1)))+' وارد کوله شد.':'.'));if(panelCurrent486(tok486))showMailMountStory()}
-catch(e){toast('✉️ نامه گرفته نشد: '+mailErr(e))}} /* v358 */
+catch(e){if(accountCurrent502(tok486.user))toast('✉️ نامه گرفته نشد: '+mailErr(e))}} /* v358/v505 */
 function buyMount(k){const m=mountState(),v=MOUNTS[k];if(!v)return toast('این مرکب وجود ندارد.');if(m.owned[k])return toast('این مرکب همین حالا مال توست؛ سکه هدر نمی‌رود.'); /* v439 mount feedback, no silent no-op */
 if(S.coins<v[2])return toast('🪙 سکه‌ات برای پیمان این مرکب کم است.');
 S.coins-=v[2];m.owned[k]=Date.now();m.equipped=k;syncMountTimer();

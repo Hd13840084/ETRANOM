@@ -16,7 +16,7 @@ async function showGuildHalls(){const g=(typeof myGuild==='function')?myGuild():
 if(!g){openPanel('<h2>🏰 تالارهای خاکستر انجمن</h2><div class="sub">اول عضو یک انجمن شو؛ از پنل اجتماع انجمن بساز یا دعوت بپذیر. بعد تالارهای خاکستر انجمنت اینجا ساخته می‌شود: اعضا با سکه و پوست خاکستر پیوند روحی می‌سازند، رهبر تالارها را ارتقا می‌دهد و سرباز پژواکی از پژواک اعضا ساخته می‌شود.</div>'+closeBtn,'guildhalls');return}
 openPanel('<h2>🏰 تالارهای خاکستر «'+escHtml(g.name||'انجمن')+'»</h2><div class="sub">در حال خواندن از سرور…</div>','guildhalls');const tok486=panelToken486('guildhalls'); /* v492 guild-hall reply identity */
 try{const hall=await guildHallRpc('etranom_guild_hall_get_v209',{p_leader:g.leaderId,p_name:g.name||'انجمن'});
-guildHallApply({hall});if(panelCurrent486(tok486))renderGuildHalls(g,S.guildHall)}
+if(accountCurrent502(tok486.user)){guildHallApply({hall});if(panelCurrent486(tok486))renderGuildHalls(g,S.guildHall)}} /* v503 stale guild-hall state dropped */
 catch(e){if(panelCurrent486(tok486))openPanel('<h2>🏰 تالارهای خاکستر انجمن</h2><div class="item">⚠️ '+escHtml(guildHallErr(e))+'</div>'+closeBtn,'guildhalls')}}
 function renderGuildHalls(g,h){const leader=currentUser&&g.leaderId===currentUser.id;
 let out='<h2>🏰 تالارهای خاکستر «'+escHtml(h.name||g.name||'انجمن')+'»</h2>';
@@ -34,9 +34,9 @@ out+=guildRaidHtml();out+='<div class="row"><button class="btn" onclick="guildHa
 if(!leader)out+='<div class="sub">ارتقا و ساخت سرباز با رهبر انجمن است؛ تو با مشارکت پیوند روحی را ژرف‌تر می‌کنی.</div>';
 openPanel(out+closeBtn,'guildhalls')}
 async function guildHallAct(fn,args,okMsg){const g=myGuild();if(!g)return toast('عضو انجمن نیستی؛ تالار خاکستر انجمن می‌خواهد.'); /* v448 guild-hall feedback */ const tok486=panelToken486('guildhalls'); /* v492 guild-hall action identity */
-try{const r=await guildHallRpc(fn,args);guildHallApply(r);hud();
+try{const r=await guildHallRpc(fn,args);if(!accountCurrent502(tok486.user))return;guildHallApply(r);hud(); /* v503 stale guild-hall action dropped */
 if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg);if(panelCurrent486(tok486))renderGuildHalls(g,S.guildHall)}
-catch(e){toast('⚠️ '+guildHallErr(e))}}
+catch(e){if(accountCurrent502(tok486.user))toast('⚠️ '+guildHallErr(e))}}
 function contributeGuildHall(coins,skin){if(!((coins===100&&skin===0)||(coins===0&&skin===5)))return toast('مقدار مشارکت درست نیست.');const g=myGuild();if(!g)return toast('عضو انجمن نیستی.'); /* v402 fixed contribution amounts only */
 const _h=S.guildHall||{};if(coins>0&&(_h.treasuryCoins||0)>=999999999&&(_h.soulLink||0)>=1000000)return toast('خزانه و پیوند روحی به سقف رسیده‌اند؛ مشارکت هدر نمی‌رود.'); /* v433 guild-hall waste guards */
 if(skin>0&&(_h.treasurySkin||0)>=999999&&(_h.soulLink||0)>=1000000)return toast('خزانه و پیوند روحی به سقف رسیده‌اند؛ مشارکت هدر نمی‌رود.');

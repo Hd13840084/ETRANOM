@@ -22,9 +22,9 @@ for(let p=1;p<=100;p++){const q=plotPos(d,p),dd=dist(px,py,q.x,q.y);
 if(dd<bd){bd=dd;best={district:d,plot:p,x:q.x,y:q.y,d:dd}}}}
 return best}
 function myPlot(){return S.plot||null}
-async function outsideRpc(fn,args){try{if(!supabase||!currentUser)throw new Error('login');
-const r=await supabase.rpc(fn,args||{});if(r.error)throw r.error;return r.data}
-catch(e){toast('🏡 بیرون شهر هنوز روی سرور فعال نشده است.');return null}}
+async function outsideRpc(fn,args){const uid502=accountId502();try{if(!supabase||!currentUser)throw new Error('login');
+const r=await supabase.rpc(fn,args||{});if(r.error)throw r.error;return accountCurrent502(uid502)?r.data:null} /* v506 stale outside reply dropped */
+catch(e){if(accountCurrent502(uid502))toast('🏡 بیرون شهر هنوز روی سرور فعال نشده است.');return null}}
 async function loadOutsidePlots(){const r=await outsideRpc('etranom_outside_map_v217',{});
 if(Array.isArray(r)){outsidePlots=r;outsideLoaded=true;
 const mine=r.find(v=>v.mine);if(mine)S.plot={district:mine.district,plot:mine.plot,type:mine.house_type};

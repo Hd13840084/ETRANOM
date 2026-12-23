@@ -8,7 +8,7 @@ const ASH_HOME_ITEMS={skin:'🦴 پوست خاکستر',pot:'🧪 معجون ج�
 function ashHomeItemName(k){if(k&&k.startsWith('named:'))return '🎁 '+k.slice(6)+' (غنیمت نام‌دار هیولا)';if(ASH_HOME_ITEMS[k])return ASH_HOME_ITEMS[k];
 const m=/^r(\d+)$/.exec(k);if(m&&typeof REGION_LOOT!=='undefined'&&REGION_LOOT[+m[1]-1])return REGION_LOOT[+m[1]-1][1]+' '+REGION_LOOT[+m[1]-1][0];return k}
 async function showAshHome(){openPanel('<h2>🏠 خانه خاکستر</h2><div class="sub">در حال خواندن از سرور…</div>','ashhome');const tok486=panelToken486('ashhome'); /* v490 ash-home reply identity */
-try{const r=await ashHomeRpc('etranom_ash_home_get_v210',{p_buy:false});ashHomeApply(r);if(panelCurrent486(tok486))renderAshHome(S.ashHome)}
+try{const r=await ashHomeRpc('etranom_ash_home_get_v210',{p_buy:false});if(accountCurrent502(tok486.user)){ashHomeApply(r);if(panelCurrent486(tok486))renderAshHome(S.ashHome)}} /* v503 stale ash-home state dropped */
 catch(e){if(panelCurrent486(tok486))openPanel('<h2>🏠 خانه خاکستر</h2><div class="item">⚠️ '+escHtml(ashHomeErr(e))+'</div>'+closeBtn,'ashhome')}}
 function renderAshHome(h){let out='<h2>🏠 خانه خاکستر</h2>';
 if(!h){out+='<div class="sub">خانهٔ معمولی نیست؛ آتشدانی است که اخگرش با پوست خاکستر زنده می‌ماند. انبار روحش کالای واقعی نگه می‌دارد، باغ خاکسترش هر روز می‌روید و استراحت کنار آتشدان جان و تجربه می‌دهد. تکه روح در انبار نمی‌نشیند؛ به روحت بسته است.</div>';
@@ -31,9 +31,9 @@ out+='<div class="row"><button class="btn gold" onclick="feedAshHome(5)">🔥 خ
 out+='<div class="row"><button class="btn" onclick="gardenAshHome()">🌱 برداشت باغ خاکستر امروز</button>'+BTN+'restAshHome()">🛏️ استراحت کنار آتشدان — جان کامل و تجربه</button></div>';
 if(h.lv<10)out+='<div class="row"><button class="btn gold" onclick="upgradeAshHome()">⬆️ ارتقای خانه — 🪙 '+fa(300*h.lv*h.lv)+' و اخگر '+fa(10*h.lv)+'</button></div>';
 openPanel(out+closeBtn,'ashhome')}
-async function ashHomeAct(fn,args,okMsg){const tok486=panelToken486('ashhome');try{const r=await ashHomeRpc(fn,args);ashHomeApply(r);hud(); /* v490 ash-home action identity */
+async function ashHomeAct(fn,args,okMsg){const tok486=panelToken486('ashhome');try{const r=await ashHomeRpc(fn,args);if(!accountCurrent502(tok486.user))return null;ashHomeApply(r);hud(); /* v490/v503 ash-home action identity */
 if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg);if(panelCurrent486(tok486))renderAshHome(S.ashHome);return r}
-catch(e){toast('⚠️ '+ashHomeErr(e))}}
+catch(e){if(accountCurrent502(tok486.user))toast('⚠️ '+ashHomeErr(e));return null}}
 function buyAshHome(){if(S.ashHome)return toast('خانه خاکستر را همین حالا داری.');ashHomeAct('etranom_ash_home_get_v210',{p_buy:true},'🔥 خانه خاکستر بنیان گرفت؛ اخگر آتشدان روشن شد.')}
 function upgradeAshHome(){if(S.ashHome&&(S.ashHome.lv||1)>=10)return toast('خانه خاکستر به بالاترین سطح رسیده است.');ashHomeAct('etranom_ash_home_upgrade_v210',{},'🏠 خانه خاکستر بزرگ‌تر شد؛ انبار روح جا باز کرد.')}
 function feedAshHome(n){if(n!==5)return toast('خوراندن اخگر فقط با ۵ پوست خاکستر انجام می‌شود.'); /* v456 home feedback */if(S.ashHome&&(S.ashHome.ember||0)>=1000000)return toast('اخگر آتشدان به سقف رسیده؛ پوست هدر نمی‌رود.'); /* v432 ash-home waste guards */if(S.skin<n) /* v402 fixed feed amount */return toast('پوست خاکستر کافی نداری.');

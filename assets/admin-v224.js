@@ -9,7 +9,7 @@ async function showAdmin(){openPanel('<h2>🛡️ پنل مدیریت خاکست
 if(!window.supabase||!window.currentUser)
 return openPanel('<h2>🛡️ پنل مدیریت خاکستر</h2><div class="item">برای مدیریت باید آنلاین و وارد حساب باشی.</div>'+closeBtn,'admin');
 try{const{data,error}=await supabase.rpc('etranom_v224_admin_status');
-if(error)throw error;adminCache=data;
+if(error)throw error;if(!accountCurrent502(tok486.user))return;adminCache=data; /* v509 stale admin cache dropped */
 if(!panelCurrent486(tok486))return; /* v489 stale admin reply dropped */
 if(!data||!data.is_admin)return openPanel('<h2>🛡️ پنل مدیریت خاکستر</h2>'+
 '<div class="item">🔒 این حساب مجوز مدیریت ندارد. مجوز فقط از پایگاه داده داده می‌شود و از داخل بازی قابل گرفتن نیست.</div>'+closeBtn,'admin');
@@ -39,28 +39,28 @@ escHtml(adminErr(e))+'</div>'+closeBtn,'admin')}}
 function adminConfirmGrant(){const hero=($('admHero')||{}).value.trim(),
 coins=Math.max(0,Math.min(1000000,parseInt(($('admCoins')||{}).value,10)||0));
 if(hero.length<2||hero.length>20||!coins)return toast('نام قهرمان و مقدار سکه را درست بنویس.');
-adminPending={kind:'grant',hero,coins};
+adminPending={kind:'grant',hero,coins,uid:accountId502()}; /* v509 confirm belongs to account */
 openPanel('<h2>⚠️ تأیید عمل خطرناک</h2><div class="item">به قهرمان <b>'+
 escHtml(hero)+'</b> مقدار <b>🪙 '+fa(coins)+'</b> داده شود؟'+
 '<br>این عمل در گزارش حسابرسی ثبت می‌شود.</div>'+
 '<div class="row"><button class="btn gold" onclick="adminGrantPending()">بله، انجام بده و ثبت کن</button>'+
 '<button class="btn" onclick="showAdmin()">لغو</button></div>','admin')} /* v489 admin confirm identity */
-function adminGrantPending(){const p=adminPending;adminPending=null;if(p&&p.kind==='grant')adminGrant(p.hero,p.coins)}
+function adminGrantPending(){const p=adminPending;adminPending=null;if(p&&p.kind==='grant'&&accountCurrent502(p.uid))adminGrant(p.hero,p.coins)}
 async function adminGrant(hero,coins){const tok486=panelToken486('admin'); /* v489 admin action identity */if(adminBusy441)return toast('⏳ عمل مدیریت در حال انجام است؛ کمی صبر کن.');if(typeof hero!=='string'||hero.trim().length<2||hero.trim().length>20)return toast('نام دقیق قهرمان را بنویس.');hero=hero.trim();coins=Math.max(0,Math.min(1000000,Math.floor(+coins)||0));if(!coins)return toast('مقدار سکه را درست بنویس.');adminBusy441=true;try{const{error}=await
 supabase.rpc('etranom_v224_admin_grant_coins',{p_hero_name:hero,p_coins:coins});
-if(error)throw error;toast('🛡️ سکه داده و در حسابرسی ثبت شد.');if(panelCurrent486(tok486))showAdmin()}
-catch(e){toast('🛡️ انجام نشد: '+adminErr(e))}finally{adminBusy441=false}}
+if(error)throw error;if(accountCurrent502(tok486.user))toast('🛡️ سکه داده و در حسابرسی ثبت شد.');if(panelCurrent486(tok486))showAdmin()}
+catch(e){if(accountCurrent502(tok486.user))toast('🛡️ انجام نشد: '+adminErr(e))}finally{adminBusy441=false}}
 function adminConfirmBan(ban){const hero=($('admBanHero')||{}).value.trim(),
 reason=($('admBanReason')||{}).value.trim();
 if(hero.length<2||hero.length>20)return toast('نام دقیق قهرمان را بنویس.');
-adminPending={kind:'ban',hero,ban:!!ban,reason:reason.slice(0,120)};
+adminPending={kind:'ban',hero,ban:!!ban,reason:reason.slice(0,120),uid:accountId502()}; /* v509 confirm belongs to account */
 openPanel('<h2>⚠️ تأیید عمل خطرناک</h2><div class="item">قهرمان <b>'+
 escHtml(hero)+'</b> '+(ban?'مسدود شود؟ دلیل: '+escHtml(reason||'—'):'آزاد شود؟')+
 '<br>این عمل در گزارش حسابرسی ثبت می‌شود.</div>'+
 '<div class="row"><button class="btn gold" onclick="adminBanPending()">بله، انجام بده و ثبت کن</button>'+
 '<button class="btn" onclick="showAdmin()">لغو</button></div>','admin')} /* v489 admin confirm identity */
-function adminBanPending(){const p=adminPending;adminPending=null;if(p&&p.kind==='ban')adminBan(p.hero,p.ban,p.reason)}
+function adminBanPending(){const p=adminPending;adminPending=null;if(p&&p.kind==='ban'&&accountCurrent502(p.uid))adminBan(p.hero,p.ban,p.reason)}
 async function adminBan(hero,ban,reason){const tok486=panelToken486('admin'); /* v489 admin action identity */if(adminBusy441)return toast('⏳ عمل مدیریت در حال انجام است؛ کمی صبر کن.');if(typeof hero!=='string'||hero.trim().length<2||hero.trim().length>20||typeof ban!=='boolean')return toast('نام دقیق قهرمان را بنویس.');hero=hero.trim();reason=String(reason||'').slice(0,120);adminBusy441=true;try{const{error}=await
 supabase.rpc('etranom_v224_admin_ban',{p_hero_name:hero,p_ban:ban,p_reason:reason});
-if(error)throw error;toast(ban?'🚫 قهرمان مسدود و ثبت شد.':'✅ قهرمان آزاد و ثبت شد.');
-if(panelCurrent486(tok486))showAdmin()}catch(e){toast('🛡️ انجام نشد: '+adminErr(e))}finally{adminBusy441=false}}
+if(error)throw error;if(accountCurrent502(tok486.user))toast(ban?'🚫 قهرمان مسدود و ثبت شد.':'✅ قهرمان آزاد و ثبت شد.');
+if(panelCurrent486(tok486))showAdmin()}catch(e){if(accountCurrent502(tok486.user))toast('🛡️ انجام نشد: '+adminErr(e))}finally{adminBusy441=false}}

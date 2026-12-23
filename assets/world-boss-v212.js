@@ -7,9 +7,9 @@ function wbWeek(){return Math.floor(tehranDay()/7)} /* v371 server computes same
 function wbBoss(){return WB_BOSSES[wbWeek()%WB_BOSSES.length]}
 function wbDef(){const b=wbBoss();return typeof livingMonsterDef==='function'?livingMonsterDef(b[2],5,9):null}
 function wbSprite(state){const b=wbBoss(),d=wbDef();return d&&typeof battleSpriteHtml==='function'?battleSpriteHtml({mob:b[1],mobIcon:b[0],def:d},state||'idle'):b[0]}
-async function wbRpc(fn,args){try{if(!supabase||!currentUser)throw new Error('login');
-const r=await supabase.rpc(fn,args||{});if(r.error)throw r.error;return r.data}
-catch(e){toast('🌋 بیداری خاکستر هنوز روی سرور فعال نشده است.');return null}}
+async function wbRpc(fn,args){const uid502=accountId502();try{if(!supabase||!currentUser)throw new Error('login');
+const r=await supabase.rpc(fn,args||{});if(r.error)throw r.error;return accountCurrent502(uid502)?r.data:null} /* v504 stale world-boss reply dropped */
+catch(e){if(accountCurrent502(uid502))toast('🌋 بیداری خاکستر هنوز روی سرور فعال نشده است.');return null}}
 async function showWorldBoss(){const tok486={kind:panelKind486,seq:panelSeq486,user:currentUser?currentUser.id:null};const b=wbBoss(); /* v492 world-boss reply identity: closing/switching while loading drops stale panel */
 const wd=wbDef();let h='<h2>'+b[0]+' بیداری خاکستر — '+b[1]+'</h2>'+(wd?'<div class="sub">پیکر رؤیایی او از باس '+REGIONS[wd.region-1].name+' جان گرفته است: <b>'+wd.name+'</b></div>':'')+'<div class="sub">تایتان زیر شهر خفته است؛ هر ضربهٔ قهرمانان از جان مشترک سروری‌اش کم می‌کند. هرچه بیدارتر شود خشم رؤیایش بیشتر و سهم تکهٔ روح پاداش بزرگ‌تر می‌شود. پاداش بر اساس سهم مشارکت توست، نه ضربهٔ آخر. هفتهٔ تایتان نیمه‌شب پنجشنبه به وقت تهران تازه می‌شود و سهم هفتهٔ پیش تا پایان هفتهٔ تازه قابل گرفتن است.</div>';
 const st=await wbRpc('etranom_wb_state_v212',{p_week:wbWeek()});

@@ -22,9 +22,11 @@ async function proofFlush292(){
 }
 const _loadOutsidePlots292=loadOutsidePlots;
 loadOutsidePlots=async function(){
+  const uid502=accountId502();
   const before=S.plot?{...S.plot}:null;
   const build=S.houseBuild?{...S.houseBuild}:null;
   await _loadOutsidePlots292();
+  if(!accountCurrent502(uid502))return; /* v508 stale plot repair dropped */
   const mine=outsidePlots.find(v=>v.mine);
   if(!mine||!S.plot)return;
   const samePlot=before&&before.district===mine.district&&
@@ -47,8 +49,11 @@ loadOutsidePlots=async function(){
 };
 const _claimPlot292=claimPlot;
 claimPlot=async function(d,p){
+  const uid502=accountId502();
   await proofFlush292();
+  if(!accountCurrent502(uid502))return; /* v508 stale claim dropped */
   await _claimPlot292(d,p);
+  if(!accountCurrent502(uid502))return;
   const mine=myPlot();
   if(mine&&mine.district===d&&mine.plot===p){
     if(typeof houseSyncLegacy255==='function')houseSyncLegacy255();
@@ -60,7 +65,9 @@ claimPlot=async function(d,p){
 };
 const _mktRpc292=mktRpc;
 mktRpc=async function(name,args,ok){
+  const uid502=accountId502();
   await proofFlush292();
+  if(!accountCurrent502(uid502))return; /* v508 stale market action never starts */
   return _mktRpc292(name,args,ok);
 };
 window.__marketHouseProof292={
