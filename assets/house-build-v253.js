@@ -70,7 +70,7 @@ function showHouseBuild253(d,p){
 }
 showHouseBuild=showHouseBuild253;
 async function deliverHouseMats253(d,p){
-  const b=houseBuildState253();if(!b||b.complete)return;
+  const b=houseBuildState253();if(!b)return toast('ساخت فعالی روی این قطعه نیست؛ اول پیش نجار نقشه را انتخاب کن.');if(b.complete)return toast('ساخت این خانه تمام شده است.'); /* v456 house feedback */
   const stage=b.stage+1;let moved=0;
   for(const m of houseStageMats(b.type,stage)){
     const need=m.n-(b.delivered[m.key]||0),take=Math.max(0,Math.min(need,matHave(m.key)));
@@ -82,7 +82,7 @@ async function deliverHouseMats253(d,p){
   hud();save();toast('📦 مواد به انبار ساخت قطعه تحویل شد.');showHouseBuild253(d,p);
 }
 async function buildHouseStage253(d,p){
-  const b=houseBuildState253();if(!b||b.complete)return;
+  const b=houseBuildState253();if(!b)return toast('ساخت فعالی روی این قطعه نیست؛ اول پیش نجار نقشه را انتخاب کن.');if(b.complete)return toast('ساخت این خانه تمام شده است.'); /* v456 house feedback */
   const stage=b.stage+1,mats=houseStageMats(b.type,stage);
   if(!mats.every(m=>(b.delivered[m.key]||0)>=m.n))return toast('مواد این مرحله کامل تحویل نشده است.');
   b.stage=stage;b.delivered={};b.builtAt=Date.now();
@@ -106,7 +106,7 @@ const _claimPlot253=claimPlot;
 claimPlot=async function(d,p){
   if(S.coins<houseCost(1))return toast('سکه کافی نیست.');
   const r=await outsideRpc('etranom_outside_claim_v217',{p_district:d,p_plot:p,p_name:profileName});
-  if(!r)return;
+  if(!r)return toast('خرید قطعه انجام نشد؛ سکه‌ات کم نشده است.'); /* v461 claim feedback */
   S.coins-=houseCost(1);S.plot={district:d,plot:p,type:0};
   S.houseBuild={district:d,plot:p,type:0,stage:5,delivered:{},complete:true};
   if(!S.ashHome)S.ashHome={lv:1,ember:10};
@@ -115,7 +115,7 @@ claimPlot=async function(d,p){
   showCarpenter(d,p);
 };
 upgradeHouse=async function(){
-  const m=myPlot();if(!m)return;
+  const m=myPlot();if(!m)return toast('هنوز قطعه‌ای نداری؛ اول در بیرون شهر قطعه بخر.'); /* v456 house feedback */
   const b=houseBuildState253();
   if(b&&!b.complete)return showHouseBuild253(m.district,m.plot);
   if((m.type||0)>=20)return toast('👑 قصر تاج خاکستر؛ بالاتر از این نیست.');

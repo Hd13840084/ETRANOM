@@ -36,9 +36,9 @@ if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg);renderAshHome(S.ashHome
 catch(e){toast('⚠️ '+ashHomeErr(e))}}
 function buyAshHome(){if(S.ashHome)return toast('خانه خاکستر را همین حالا داری.');ashHomeAct('etranom_ash_home_get_v210',{p_buy:true},'🔥 خانه خاکستر بنیان گرفت؛ اخگر آتشدان روشن شد.')}
 function upgradeAshHome(){if(S.ashHome&&(S.ashHome.lv||1)>=10)return toast('خانه خاکستر به بالاترین سطح رسیده است.');ashHomeAct('etranom_ash_home_upgrade_v210',{},'🏠 خانه خاکستر بزرگ‌تر شد؛ انبار روح جا باز کرد.')}
-function feedAshHome(n){if(n!==5)return;if(S.ashHome&&(S.ashHome.ember||0)>=1000000)return toast('اخگر آتشدان به سقف رسیده؛ پوست هدر نمی‌رود.'); /* v432 ash-home waste guards */if(S.skin<n) /* v402 fixed feed amount */return toast('پوست خاکستر کافی نداری.');
+function feedAshHome(n){if(n!==5)return toast('خوراندن اخگر فقط با ۵ پوست خاکستر انجام می‌شود.'); /* v456 home feedback */if(S.ashHome&&(S.ashHome.ember||0)>=1000000)return toast('اخگر آتشدان به سقف رسیده؛ پوست هدر نمی‌رود.'); /* v432 ash-home waste guards */if(S.skin<n) /* v402 fixed feed amount */return toast('پوست خاکستر کافی نداری.');
 ashHomeAct('etranom_ash_home_feed_v210',{p_skin:n},'🔥 اخگر آتشدان جان گرفت.')}
-function moveAshHome(item,qty,deposit){if(!/^(skin|pot|r([1-9]|10)|named:.{1,80})$/.test(item||'')||!Number.isInteger(qty)||qty<1||qty>10||typeof deposit!=='boolean')return;ashHomeAct /* v402 storage move guard */('etranom_ash_home_move_v210',
+function moveAshHome(item,qty,deposit){if(!/^(skin|pot|r([1-9]|10)|named:.{1,80})$/.test(item||'')||!Number.isInteger(qty)||qty<1||qty>10||typeof deposit!=='boolean')return toast('کالا یا تعداد انبار روح درست نیست.');ashHomeAct /* v456 home feedback */ /* v402 storage move guard */('etranom_ash_home_move_v210',
 {p_item:item,p_qty:qty,p_deposit:deposit},deposit?'📦 در انبار روح نشست.':'🎒 به کوله برگشت.')}
 function gardenAshHome(){if((S.skin||0)>=999999&&(S.pot||0)>=9999)return toast('پوست و معجونت به سقف رسیده‌اند؛ برداشت باغ امروز هدر نمی‌رود.');ashHomeAct('etranom_ash_home_garden_v210',{},
 r=>'🌱 باغ خاکستر رویید: پوست خاکستر +'+fa(Math.max(0,Math.min(999999,Math.floor(+r.skin)||0)))+' و معجون +'+fa(Math.max(0,Math.min(9999,Math.floor(+r.pot)||0))))}

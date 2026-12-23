@@ -1,0 +1,18 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const idx=read('index.html'),mis=read('assets/ash-missions-v216.js'),home=read('assets/ash-home-v210.js'),house=read('assets/house-build-v253.js'),audio=read('assets/audio-v225.js');
+assert((idx.match(/v454 social feedback/g)||[]).length>=5,'social feedback');
+for(const x of ['اول انجمن بساز','دعوتی در انتظار نیست','دعوت رد شد','فقط رهبر می‌تواند عضو را بیرون کند','عضو از'])assert(idx.includes(x),x);
+assert(mis.includes('v455 mission feedback')&&mis.includes('v455 honest mission reward'));
+assert(mis.includes("fa(coinsGot)")&&mis.includes("fa(xpGot)"),'honest amounts');
+assert((home.match(/v456 home feedback/g)||[]).length>=2,'home feedback');
+assert((house.match(/v456 house feedback/g)||[]).length>=3,'house feedback');
+assert((audio.match(/v457 audio feedback/g)||[]).length>=2,'audio feedback');
+assert(idx.includes('etranom-build'));
+assert(!idx.includes('?v=453'),'stale script cache');
+assert((idx.match(/\?v=\d+/g)||[]).length>=60,'script cache');
+const fit=(cur,cap,want)=>Math.min(want,Math.max(0,cap-cur));
+assert.equal(fit(999999990,999999999,60),9);
+assert.equal(fit(999990,1000000,40),10);
+console.log('social-home-audio-feedback-v457 ok');

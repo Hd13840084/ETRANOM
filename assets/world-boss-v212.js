@@ -26,7 +26,7 @@ openPanel(h+closeBtn)}
 async function wbStrike(){const he=heroStats();
 const dmg=Math.max(1,Math.round((he.derived.physAtk+he.derived.magAtk)*(0.8+Math.random()*0.6)));
 const r=await wbRpc('etranom_wb_strike_v212',{p_week:wbWeek(),p_damage:dmg,p_name:profileName});
-if(!r)return;if(r.cooldown){toast('⏳ تایتان دارد تکان می‌خورد؛ چند ثانیه صبر کن.');return}
+if(!r)return toast('پاسخ تایتان نیامد؛ اینترنت را بررسی کن و دوباره بزن.');if(r.cooldown) /* v460 boss feedback */{toast('⏳ تایتان دارد تکان می‌خورد؛ چند ثانیه صبر کن.');return}
 const phase=Math.max(1,Math.min(3,wbCap(r.phase,3)||1));
 S.hp=Math.max(1,S.hp-Math.round(maxHp()*0.04*phase));hud();save();beep(520);
 toast('🌋 '+fa(wbCap(r.damage,1000000))+' آسیب به تایتان زدی؛ خشم رؤیا فاز '+fa(phase)+' شد.');showWorldBoss()}
@@ -34,7 +34,7 @@ async function wbClaimPrev(){return wbClaim(wbWeek()-1)}
 async function wbClaim(week){const cur=wbWeek();if(week!=null&&week!==cur&&week!==cur-1)return toast('سهم این هفته قابل گرفتن نیست.'); /* v446 claim feedback */
 if(S.lv>=100&&(S.coins||0)>=999999999&&(((S.loot&&S.loot.shard)||0)>=999999))return toast('سطح و سکه و تکه روحت کامل‌اند؛ سهم باس جهانی گرفته نمی‌شود تا هدر نرود.'); /* v446 world-boss claim waste guard */
 const r=await wbRpc('etranom_wb_claim_v212',{p_week:week==null?cur:week}); /* v403 current/previous week only */
-if(!r)return;const coins=Math.min(wbCap(r.coins,999999999),Math.max(0,999999999-(S.coins||0))),soul=Math.min(wbCap(r.soul,999999),Math.max(0,999999-(((S.loot&&S.loot.shard)||0)))),xp=S.lv>=100?0:wbCap(r.xp,1000000); /* v447 honest capped claim */
+if(!r)return toast('پاسخ سهم باس جهانی نیامد؛ سهمت هدر نرفته، دوباره بزن.');const coins /* v460 boss feedback */=Math.min(wbCap(r.coins,999999999),Math.max(0,999999999-(S.coins||0))),soul=Math.min(wbCap(r.soul,999999),Math.max(0,999999-(((S.loot&&S.loot.shard)||0)))),xp=S.lv>=100?0:wbCap(r.xp,1000000); /* v447 honest capped claim */
 S.coins=Math.min(999999999,(S.coins||0)+coins);if(!S.loot||typeof S.loot!=='object')S.loot={};
 S.loot.shard=Math.min(999999,(S.loot.shard||0)+soul);gainXp(wbCap(r.xp,1000000));hud();save();
 toast('🎁 سهم تو: 🪙 +'+fa(coins)+' — تکهٔ روح +'+fa(soul)+' — ⭐ +'+fa(xp));showWorldBoss()}

@@ -11,13 +11,13 @@
    No extra button; no new SQL; rich-city design v291 not applied. */
 const _mktRpc293=mktRpc;
 mktRpc=async function(name,args,ok){
-  if(typeof mktBusy!=='undefined'&&mktBusy)return;
+  if(typeof mktBusy!=='undefined'&&mktBusy)return toast('⏳ معامله قبلی هنوز در حال انجام است؛ کمی صبر کن.'); /* v459 busy feedback */
   return _mktRpc293(name,args,ok);
 };
 let claimBusy293=false;
 const _claimPlot293=claimPlot;
 claimPlot=async function(d,p){
-  if(claimBusy293)return;
+  if(claimBusy293)return toast('⏳ خرید قطعه در حال انجام است؛ کمی صبر کن.'); /* v459 busy feedback */
   claimBusy293=true;
   try{return await _claimPlot293(d,p)}
   finally{claimBusy293=false}

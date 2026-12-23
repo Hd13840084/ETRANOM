@@ -1,0 +1,12 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const idx=read('index.html'),race=read('assets/market-house-race-v293.js'),boss=read('assets/world-boss-v212.js'),house=read('assets/house-build-v253.js');
+for(const x of ['v458 chat feedback','v458 friend feedback','v458 interact feedback'])assert(idx.includes(x),x);
+assert((race.match(/v459 busy feedback/g)||[]).length>=2,'busy feedback reachable');
+assert((boss.match(/v460 boss feedback/g)||[]).length>=2,'boss feedback');
+assert(house.includes('v461 claim feedback'));
+assert(idx.includes('busy-claim-feedback-v461'));
+assert(!idx.includes('?v=457'),'stale script cache');
+assert((idx.match(/\?v=461/g)||[]).length>=60,'script cache v461');
+console.log('busy-claim-feedback-v461 ok');

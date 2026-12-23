@@ -108,10 +108,9 @@ if(a.music)audioStart();else audioStop();
 showAudio()}
 function toggleAudioSfx(){const a=audioState();a.sfx=!a.sfx;S.sound=a.sfx;
 hud();save();showAudio()}
-function setAudioVolume(d){const a=audioState();
-a.volume=clamp(a.volume+(isFinite(d)?Math.max(-1,Math.min(1,d)):0),0,1); /* v409 volume guard */save();
+function setAudioVolume(d){const a=audioState();if(!isFinite(d)||!d)return toast('تغییر بلندی صدا درست نیست.');const before=a.volume;a.volume=clamp(a.volume+Math.max(-1,Math.min(1,d)),0,1); /* v409 volume guard */if(a.volume===before)return toast(a.volume>=1?'بلندی صدا به بیشینه رسیده است.':'بلندی صدا به کمینه رسیده است.'); /* v457 audio feedback */save();
 if(audioGain)audioGain.gain.value=AUDIO_MASTER*a.volume;showAudio()}
-async function audioPreview(){const ctx=audioEnsure();if(!ctx)return;
+async function audioPreview(){const ctx=audioEnsure();if(!ctx)return toast('صدا در این مرورگر باز نشد؛ یک بار روی صفحه بزن و دوباره امتحان کن.'); /* v457 audio feedback */
 try{await ctx.resume()}catch(e){} /* v389 preview after the context really opens */
 const sc=AUDIO_SCENES[audioSceneKeyNow()];
 sc.notes.forEach((n,i)=>audioTone(sc.base*Math.pow(2,n/12),.8,sc.wave,.22,
