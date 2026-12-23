@@ -29,17 +29,30 @@ const cityGroundAtlas=loadPlate(new Image(),
   'assets/city-ground-v249.webp?v='+BUILD,'high');
 let cityGroundCache=null;
 function cityTile(g,cell,px,py,w,h){
-  g.drawImage(cityGroundAtlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,px,py,w,h)}
+  /* v261: hash-varied inset crop + flip breaks straight seams/tiling */
+  const hh=Math.abs(Math.sin(px*12.9898+py*78.233)*43758.5453)%1;
+  const ins=24+hh*90,flip=hh>.5;
+  g.save();if(flip){g.translate(px+w,py);g.scale(-1,1);px=0;py=0}
+  g.drawImage(cityGroundAtlas,(cell%4)*384+ins,Math.floor(cell/4)*384+ins,
+    384-ins*2,384-ins*2,px-2,py-2,w+4,h+4);g.restore()}
 function buildCityGround(){
   const c=document.createElement('canvas');c.width=WORLD.w;c.height=WORLD.h;
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;
-  for(let ty=0;ty<WORLD.h;ty+=256)for(let tx=0;tx<WORLD.w;tx+=256)
-    cityTile(g,1,tx,ty,256,256); /* grass */
-  for(let ty=0;ty<WORLD.h;ty+=256)cityTile(g,0,896,ty,256,256); /* N-S cobble road */
-  for(let tx=0;tx<WORLD.w;tx+=256)cityTile(g,0,tx,896,256,256); /* E-W cobble road */
-  for(let ty=640;ty<1408;ty+=256)for(let tx=640;tx<1408;tx+=256)
-    cityTile(g,3,tx,ty,256,256); /* stone plaza */
-  for(const b of B)cityTile(g,2,b.x-170,b.y-60,340,170); /* dirt under buildings */
+  for(let ty=0;ty<WORLD.h;ty+=128)for(let tx=0;tx<WORLD.w;tx+=128)
+    cityTile(g,1,tx,ty,128,128); /* grass, small tiles */
+  for(let ty=0;ty<WORLD.h;ty+=128)for(let tx=896;tx<1152;tx+=128)
+    cityTile(g,0,tx,ty,128,128); /* N-S cobble road */
+  for(let tx=0;tx<WORLD.w;tx+=128)for(let ty=896;ty<1152;ty+=128)
+    cityTile(g,0,tx,ty,128,128); /* E-W cobble road */
+  g.save();g.beginPath();g.ellipse(1024,1024,430,400,0,0,7);g.clip();
+  for(let ty=640;ty<1408;ty+=128)for(let tx=640;tx<1408;tx+=128)
+    cityTile(g,3,tx,ty,128,128); /* stone plaza, round edge */
+  g.restore();
+  for(const b of B){g.save();g.beginPath();
+    g.ellipse(b.x,b.y+18,205,96,0,0,7);g.clip();
+    for(let ty=b.y-78;ty<b.y+114;ty+=96)for(let tx=b.x-205;tx<b.x+205;tx+=96)
+      cityTile(g,2,tx,ty,96,96); /* dirt apron, no straight rectangle */
+    g.restore()}
   cityGroundCache=c;return c}
 function drawCityEntity(cell,px,py,w,h,rot){
   x.save();x.translate(px,py);if(rot)x.rotate(rot);
@@ -54,9 +67,12 @@ drawCity=function(cam){
   if(!cityGroundCache)buildCityGround();
   x.fillStyle='#141d18';
   x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
-  x.drawImage(cityGroundCache,0,0);
+  /* v261 FPS: draw only the camera region of the cached ground */
+  const gx0=Math.max(0,cam.x-cam.viewW/2-40),gy0=Math.max(0,cam.y-cam.viewH/2-40);
+  const gx1=Math.min(WORLD.w,cam.x+cam.viewW/2+40),gy1=Math.min(WORLD.h,cam.y+cam.viewH/2+40);
+  if(gx1>gx0&&gy1>gy0)x.drawImage(cityGroundCache,gx0,gy0,gx1-gx0,gy1-gy0,gx0,gy0,gx1-gx0,gy1-gy0);
   for(const g of GATES)drawGateGlow(g);
-  if(near){let p=[hero.x,hero.y+6];
+  if(near&&!hero.moving){let p=[hero.x,hero.y+6];
     if(near.type==='entrance')p=[near.b.x,near.b.y+42];
     else if(near.type==='fountain')p=[FOUNTAIN.x,FOUNTAIN.y+165];
     else if(near.type==='gate')p=[near.g.x,near.g.y+34];
@@ -65,8 +81,6 @@ drawCity=function(cam){
     x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
     x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);
     x.stroke()}
-  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
-  x.ellipse(hero.x,hero.y+6,27,8,0,0,7);x.stroke();
   const ents=[];
   /* wall segments + corner towers along the locked polygon, y-sorted */
   for(let i=0;i<WALL_POLY.length;i++){
@@ -88,14 +102,19 @@ drawCity=function(cam){
   ents.push({y:1400,x:1520,f:()=>drawCityEntity(9,1520,1400,230,230,0)});
   for(const lp of [[860,700],[1188,700],[860,1300],[1188,1300],[700,1030],[1348,1030]])
     ents.push({y:lp[1],x:lp[0],f:()=>drawCityEntity(10,lp[0],lp[1],80,190,0)});
-  for(const b of B)
+  for(const b of B){
     ents.push({y:b.y,x:b.x,
       f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b===b)});
+    /* v261: building body entity was missing in v249 city (invisible alchemy) */
+    ents.push({y:b.y+72,x:b.x,
+      f:()=>drawBuildingFront(b,cityPhoto,WORLD.w,WORLD.h)})}
   for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
   for(const c of CATS)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
   for(const rp of remotePlayers.values())
     ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
-  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
+  ents.push({y:hero.y,x:hero.x,f:()=>{ /* ring glued to feet, depth-sorted */
+    x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
+    x.ellipse(hero.x,hero.y+6,27,8,0,0,7);x.stroke();drawHero(heroAlpha)}});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
   ents.sort((a,b)=>a.y-b.y);
   const vy0=cam.y-cam.viewH/2-360,vy1=cam.y+cam.viewH/2+260;

@@ -44,9 +44,7 @@ drawHero=function(alpha){
   if(!(heroAnim.src||'').includes(want)){
     heroAnim._ready=false;
     heroAnim.src='assets/'+want+'.webp?v='+BUILD}
-  x.fillStyle='rgba(0,0,0,.55)';x.beginPath();
-  x.ellipse(hero.x,hero.y+6,34,10,0,0,7);x.fill();
-  _drawHero239(alpha)};
+  _drawHero239(alpha)}; /* v261: feet shadows only, no second ellipse */
 /* remote players keep the shared sheet, never the local painted class sheet */
 drawRemotePlayer=function(rp){
   const st=rp.style;let idx=64+(st?3:0);

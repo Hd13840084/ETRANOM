@@ -8,6 +8,18 @@
 -- world boss) write game_saves directly and are unaffected.
 -- Execute AFTER database/etranom-house-build-v253.sql (v256 version).
 begin;
+-- Real cloud-save table is public.game_saves (index.html + house SQL).
+-- There is no etranom_cloud_saves_v212 table; do not reference it.
+create table if not exists public.game_save_conflicts (
+  id bigint generated always as identity primary key,
+  user_id uuid not null,
+  base_updated_at timestamptz,
+  server_updated_at timestamptz,
+  client_save_data jsonb,
+  server_save_data jsonb,
+  received_at timestamptz not null default now()
+);
+alter table public.game_save_conflicts enable row level security;
 
 create or replace function public.etranom_v257_num(p_save jsonb, p_path text[])
 returns bigint language sql immutable as $$

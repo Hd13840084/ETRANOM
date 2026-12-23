@@ -125,7 +125,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-monster-articulated-v260';/* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
+const BUILD='2026-12-23-city-live-fixes-v261';/* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1,perfScale=1;
@@ -607,7 +607,7 @@ const _ss=SETTLEMENT_SOLIDS[scene];if(_ss){for(const c of _ss.c)if(dist(px,py,c[
 for(const q of _ss.r)if(px>q[0]-r&&px<q[2]+r&&py>q[1]-r&&py<q[3]+r)return true}return false}
 if(!insideWall(px,py))return true;
 for(const b of B){const f=b.fp;if(px>f[0]-r&&px<f[1]+r&&py>f[2]&&py<b.y-6)return true}
-if(dist(px,py,FOUNTAIN.x,FOUNTAIN.y)<FOUNTAIN.r+r)return true;
+if(((px-FOUNTAIN.x)/178)**2+((py-(FOUNTAIN.y+62))/152)**2<1)return true; /* v261 visual basin */
 for(const g of GATES)if(dist(px,py,g.x,g.y)<48)return true;
 for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<28)return true;
 return false}
@@ -640,6 +640,8 @@ if(Math.abs(hero.vx)>34)hero.dir=hero.vx>0?1:-1;
 const face=Math.abs(vy)>Math.abs(vx)*1.22?(vy>0?'s':'n'):(vx>0?'e':'w');
 if(face!==oldFace){hero.face=face;hero.turnT=.22}
 const sp=hero.speed*dt,ox=hero.x,oy=hero.y;
+if(solidAt(hero.x,hero.y)){for(let a=0;a<8;a++){const ex=hero.x+Math.cos(a*Math.PI/4)*9,ey=hero.y+Math.sin(a*Math.PI/4)*9;
+if(!solidAt(ex,ey)){hero.x=ex;hero.y=ey;break}}} /* v261 escape invisible-solid lock */
 const nx=hero.x+hero.vx*dt,ny=hero.y+hero.vy*dt;
 if(!solidAt(nx,hero.y))hero.x=nx;else hero.vx*=.18;
 if(!solidAt(hero.x,ny))hero.y=ny;else hero.vy*=.18;
