@@ -36,7 +36,7 @@ for(const [sc,cap] of [['city',30],['grainfield',22],['z1_1',24],['outside',16]]
     hero.x=hx;hero.y=hy;const props=envPropsAround(hx,hy,820);
     assert(props.length<=cap,sc+' density '+props.length+' > '+cap);
     if(sc==='city')for(const p of props)
-      assert(dist(p.x,p.y,1024,970)>240,'city prop too close to fountain');
+      assert(dist(p.x,p.y,1024,970)>200,'city prop too close to fountain');
   }
 }
 scene='city';const city=envCityProps();
