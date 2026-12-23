@@ -11,12 +11,12 @@ return IT+sp+'<b>موج خاکستر امروز</b> از '+REGIONS[d.region-1].n
 function guildHallErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'تالارهای خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v209 و v357 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}
 async function guildHallRpc(fn,args){if(!supabase||!currentUser)throw new Error('برای تالارهای انجمن باید وارد حساب آنلاین باشی.');
 const{data,error}=await supabase.rpc(fn,args);if(error)throw error;return data}
-function guildHallApply(r){if(r&&r.hall){S.guildHall=r.hall;save()}if(r&&r.state&&typeof mktApply==='function')mktApply({state:r.state})}
+function guildHallApply(r){if(r&&r.hall){restoreExtraState({guildHall:r.hall});save()} /* v383 server hall sanitized */if(r&&r.state&&typeof mktApply==='function')mktApply({state:r.state})}
 async function showGuildHalls(){const g=(typeof myGuild==='function')?myGuild():null;
 if(!g){openPanel('<h2>🏰 تالارهای خاکستر انجمن</h2><div class="sub">اول عضو یک انجمن شو؛ از پنل اجتماع انجمن بساز یا دعوت بپذیر. بعد تالارهای خاکستر انجمنت اینجا ساخته می‌شود: اعضا با سکه و پوست خاکستر پیوند روحی می‌سازند، رهبر تالارها را ارتقا می‌دهد و سرباز پژواکی از پژواک اعضا ساخته می‌شود.</div>'+closeBtn);return}
 openPanel('<h2>🏰 تالارهای خاکستر «'+escHtml(g.name||'انجمن')+'»</h2><div class="sub">در حال خواندن از سرور…</div>');
 try{const hall=await guildHallRpc('etranom_guild_hall_get_v209',{p_leader:g.leaderId,p_name:g.name||'انجمن'});
-guildHallApply({hall});renderGuildHalls(g,hall)}
+guildHallApply({hall});renderGuildHalls(g,S.guildHall)}
 catch(e){openPanel('<h2>🏰 تالارهای خاکستر انجمن</h2><div class="item">⚠️ '+escHtml(guildHallErr(e))+'</div>'+closeBtn)}}
 function renderGuildHalls(g,h){const leader=currentUser&&g.leaderId===currentUser.id;
 let out='<h2>🏰 تالارهای خاکستر «'+escHtml(h.name||g.name||'انجمن')+'»</h2>';

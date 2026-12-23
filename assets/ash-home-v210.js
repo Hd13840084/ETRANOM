@@ -3,12 +3,12 @@
 function ashHomeErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'خانه خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v210 و v357 و v359 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}
 async function ashHomeRpc(fn,args){if(!supabase||!currentUser)throw new Error('برای خانه خاکستر باید وارد حساب آنلاین باشی.');
 const{data,error}=await supabase.rpc(fn,args||{});if(error)throw error;return data}
-function ashHomeApply(r){if(r&&r.home){S.ashHome=r.home;save()}if(r&&r.state&&typeof mktApply==='function')mktApply({state:r.state})}
+function ashHomeApply(r){if(r&&r.home){restoreExtraState({ashHome:r.home});save()} /* v383 server home sanitized */if(r&&r.state&&typeof mktApply==='function')mktApply({state:r.state})}
 const ASH_HOME_ITEMS={skin:'🦴 پوست خاکستر',pot:'🧪 معجون جان'};window.__ashHomeStorage353={regionMats:true,namedLoot:true};window.__ashHomeExactQty354={clamped:true,noDuplicateOne:true,capacityAware:true};window.__ashHomeTrophy359={distinctNamedTrophies:true,capacityPerTrophy:2,duplicateRejected:true};
 function ashHomeItemName(k){if(k&&k.startsWith('named:'))return '🎁 '+k.slice(6)+' (غنیمت نام‌دار هیولا)';if(ASH_HOME_ITEMS[k])return ASH_HOME_ITEMS[k];
 const m=/^r(\d+)$/.exec(k);if(m&&typeof REGION_LOOT!=='undefined'&&REGION_LOOT[+m[1]-1])return REGION_LOOT[+m[1]-1][1]+' '+REGION_LOOT[+m[1]-1][0];return k}
 async function showAshHome(){openPanel('<h2>🏠 خانه خاکستر</h2><div class="sub">در حال خواندن از سرور…</div>');
-try{const r=await ashHomeRpc('etranom_ash_home_get_v210',{p_buy:false});ashHomeApply(r);renderAshHome(r.home)}
+try{const r=await ashHomeRpc('etranom_ash_home_get_v210',{p_buy:false});ashHomeApply(r);renderAshHome(S.ashHome)}
 catch(e){openPanel('<h2>🏠 خانه خاکستر</h2><div class="item">⚠️ '+escHtml(ashHomeErr(e))+'</div>'+closeBtn)}}
 function renderAshHome(h){let out='<h2>🏠 خانه خاکستر</h2>';
 if(!h){out+='<div class="sub">خانهٔ معمولی نیست؛ آتشدانی است که اخگرش با پوست خاکستر زنده می‌ماند. انبار روحش کالای واقعی نگه می‌دارد، باغ خاکسترش هر روز می‌روید و استراحت کنار آتشدان جان و تجربه می‌دهد. تکه روح در انبار نمی‌نشیند؛ به روحت بسته است.</div>';
