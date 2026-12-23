@@ -5,6 +5,9 @@ const GUILD_HALLS={flame:{icon:'🔥',name:'تالار شعله',desc:'هر سط
 stone:{icon:'🪨',name:'تالار سنگ',desc:'هر سطح: دفاع همهٔ اعضا +۱'},
 echo:{icon:'🌀',name:'تالار پژواک',desc:'هر سطح: ظرفیت سرباز پژواکی +۵'},
 soul:{icon:'💎',name:'تالار روح',desc:'هر سطح: قدرت دفاع خاکستر +۱۰'}};
+function guildRaidDef(){const r=Math.floor(Date.now()/864e5)%10+1;return typeof livingMonsterDef==='function'?livingMonsterDef(r,5,8):null}
+function guildRaidHtml(){const d=guildRaidDef();if(!d)return'';const sp=typeof battleSpriteHtml==='function'?battleSpriteHtml({mob:d.name,mobIcon:'🌋',def:d},'idle'):'🌋';
+return IT+sp+'<b>موج خاکستر امروز</b> از '+REGIONS[d.region-1].name+' می‌آید و پیشتازش <b>'+d.name+'</b> است؛ سربازهای پژواکی باید پیش از رسیدن او به تالارها راهش را ببندند.</div>'}
 function guildHallErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'تالارهای خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v209 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}
 async function guildHallRpc(fn,args){if(!supabase||!currentUser)throw new Error('برای تالارهای انجمن باید وارد حساب آنلاین باشی.');
 const{data,error}=await supabase.rpc(fn,args);if(error)throw error;return data}
@@ -25,7 +28,7 @@ if(leader&&lv<10)out+='<div class="row"><button class="btn gold" onclick="upgrad
 out+='</div>'}
 out+='<div class="row"><button class="btn gold" onclick="contributeGuildHall(100,0)">💰 مشارکت 🪙 ۱۰۰ — پیوند روحی +۱۰</button>'+BTN+'contributeGuildHall(0,5)">🦴 مشارکت ۵ پوست خاکستر — پیوند +۱۰</button></div>';
 if(leader)out+='<div class="row"><button class="btn gold" onclick="trainEchoSoldiers(1)">🌀 ساخت سرباز پژواکی — 🪙 ۴۰ و ۱ پوست از خزانه</button>'+BTN+'trainEchoSoldiers(5)">🌀 ساخت ۵ سرباز پژواکی</button></div>';
-out+='<div class="row"><button class="btn" onclick="guildHallDefense()">🌋 دفاع خاکستر امروز — موج خاکستر به تالارها حمله می‌کند</button></div>';
+out+=guildRaidHtml();out+='<div class="row"><button class="btn" onclick="guildHallDefense()">🌋 دفاع خاکستر امروز — رویارویی با '+(guildRaidDef()?guildRaidDef().name:'موج خاکستر')+'</button></div>';
 if(!leader)out+='<div class="sub">ارتقا و ساخت سرباز با رهبر انجمن است؛ تو با مشارکت پیوند روحی را ژرف‌تر می‌کنی.</div>';
 openPanel(out+closeBtn)}
 async function guildHallAct(fn,args,okMsg){const g=myGuild();if(!g)return;
@@ -42,6 +45,6 @@ function trainEchoSoldiers(n){const g=myGuild();if(!g)return;
 guildHallAct('etranom_guild_hall_train_v209',{p_leader:g.leaderId,p_count:n},'🌀 پژواک اعضا سرباز پژواکی شد.')}
 function guildHallDefense(){const g=myGuild();if(!g)return;
 guildHallAct('etranom_guild_hall_defense_v209',{p_leader:g.leaderId},
-r=>r.won?'🏆 دفاع خاکستر پیروز شد! قدرت '+fa(r.power)+' برابر موج '+fa(r.raid)+' — خزانه +🪙 '+fa(r.reward)
-:'🌋 موج خاکستر تالارها را شکست؛ '+fa(r.lost)+' سرباز پژواکی از دست رفت. پیوند روحی +۱.')}
+r=>{const d=guildRaidDef(),who=d?d.name:'موج خاکستر';return r.won?'🏆 دفاع خاکستر برابر '+who+' پیروز شد! قدرت '+fa(r.power)+' برابر موج '+fa(r.raid)+' — خزانه +🪙 '+fa(r.reward)
+:'🌋 '+who+' تالارها را شکست؛ '+fa(r.lost)+' سرباز پژواکی از دست رفت. پیوند روحی +۱.'})}
 
