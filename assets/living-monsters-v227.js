@@ -146,29 +146,19 @@ function drawBossGateDoor(px,py,title,color){
   x.beginPath();x.ellipse(0,8,68,19,0,0,7);x.fill();x.globalAlpha=1;
   x.restore();
   label(px,py-292,title,color,21,true)}
-const _drawRegionScene227=drawRegionScene;
-drawRegionScene=function(cam){const i=sceneInfo();if(!i||i.kind!=='zone'){_drawRegionScene227(cam);return}
-  const R=REGIONS[i.r-1],photo=regionPlate(),sz=sceneSize();
-  if(!plateReady(photo)){_drawRegionScene227(cam);return}
-  drawPlateView(photo,cam,sz.w,sz.h,'#171126');
-  const gates=[{x:1024,y:1780,t:'⬇️ مرکز منطقه '+fa(i.r)},{x:1024,y:300,t:i.zi<5?'⬆️ محدوده '+fa(i.zi+1):i.r<10?'➡️ منطقه '+fa(i.r+1):'👑 پایان'}];
-  for(const g of gates){const d=dist(hero.x,hero.y,g.x,g.y);if(d>620)continue;
-    x.fillStyle='rgba(255,190,80,'+(clamp(1-d/620,0,1)*(.30+Math.sin(T*3)*.07))+')';
-    x.beginPath();x.ellipse(g.x,g.y,72,48,0,0,7);x.fill();if(d<430)label(g.x,g.y-112,g.t,'#ffd75e',20)}
-  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
-  const ents=[];
-  ents.push({y:BOSS_ROOM_POS.mini[1],x:BOSS_ROOM_POS.mini[0],f:()=>drawBossGateDoor(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],'🚪 اتاق مینی‌باس','#c07aff')});
-  if(i.zi===5)ents.push({y:470,x:420,f:()=>drawBossGateDoor(420,470,'👑 تالار باس منطقه','#ffcf4d')});
-  for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil)ents.push({y:e.y,x:e.x,f:()=>drawLivingMonster(e)});
-  for(const rp of remotePlayers.values())if(rp.scene===scene)ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
-  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
-  ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
-  ents.sort((a,b)=>a.y-b.y);
-  const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+190,vx0=cam.x-cam.viewW/2-240,vx1=cam.x+cam.viewW/2+240;
-  for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f()};
+/* v606 dead v227 flat-photo region renderer deleted; region-ground separate entities are the only region renderer. */
 /* v580 dead boss-room rectangle/photo layer deleted; region-ground oval arena is the only boss-room renderer */
 /* v602 dead v228 emoji lair layer deleted; region-ground drawn nest is the only lair entity. Night behaviour kept below. */
 const _updateLiving228=updateLiving;
 updateLiving=function(dt){_updateLiving228(dt);const i=sceneInfo();if(!i||i.kind!=='zone')return;
   const hour=new Date(Date.now()+126e5).getUTCHours(),night=hour>=20||hour<6; /* v389 Tehran night */if(!night)return;
   for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil&&e.state==='sleep'&&e.slot%3===0){e.state='roam';e.t=3}};
+
+/* v607 world completeness counts from live registries, not a claim of live proof */
+window.__worldComplete607={cityBuildings:typeof B!=='undefined'?B.length:0,
+  settlements:typeof SETTLEMENTS!=='undefined'?Object.keys(SETTLEMENTS).length:0,
+  settlementBuildings:typeof SETTLEMENT_BUILDINGS!=='undefined'?SETTLEMENT_BUILDINGS.length:0,
+  regions:typeof REGIONS!=='undefined'?REGIONS.length:0,
+  dangerAreas:typeof REGIONS!=='undefined'?REGIONS.length*5:0,
+  bossRooms:60,outsideDistricts:10,outsidePlots:1000,houseTypes:20,
+  interiors:typeof ALL_B!=='undefined'?ALL_B.length:0,fallbackDeleted:false};

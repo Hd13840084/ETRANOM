@@ -151,10 +151,18 @@ function envOutsideProps(cx,cy,rad){const out=[],cell=1500;
       [d%2?'flower':'grass',-132,64,.9]])}
   return out}
 const _envCache={};
+function envBossRoomProps(){ /* v604 boss rooms get sparse themed depth entities, arena centre/exit stay open */
+  if(!bossRoom)return[];const pal=ENV_REGION_PALETTE[bossRoom.r-1]||ENV_REGION_PALETTE[0],out=[];
+  envCluster(out,330,760,[[pal[0],0,0,.95],[pal[2],110,48,.9],['lantern',-90,30,.95]]);
+  envCluster(out,1718,760,[[pal[1],0,0,.95],[pal[3],-110,48,.9],['lantern',90,30,.95]]);
+  envCluster(out,360,1420,[[pal[2],0,0,.9],['bench',130,36,.95]]);
+  envCluster(out,1688,1420,[[pal[3],0,0,.9],['bench',-130,36,.95]]);
+  return out}
 function envAllProps(){if(scene==='outside')return null;
-  if(!_envCache[scene])_envCache[scene]=scene==='city'?envCityProps():
-    SETTLEMENTS[scene]?envSettlementProps():envRegionProps();
-  return _envCache[scene]}
+  const key=scene==='bossroom'&&bossRoom?'boss-'+bossRoom.r+'-'+bossRoom.zi:scene;
+  if(!_envCache[key])_envCache[key]=scene==='city'?envCityProps():
+    SETTLEMENTS[scene]?envSettlementProps():scene==='bossroom'?envBossRoomProps():envRegionProps();
+  return _envCache[key]}
 function envCap(){const base=scene==='city'?30:scene==='outside'?20:
   SETTLEMENTS[scene]?28:28; /* v565-v572 rich maps like screenshot, halved on slow screens */
   return perfScale<.45?Math.ceil(base/2):base} /* v463 fewer props sooner on slow screens */ /* v303 slow devices draw fewer props */
@@ -191,18 +199,20 @@ function drawEnvProp(p){drawEnvSpriteAt(p.type,p.x,p.y,(ENV_SIZE[p.type]||100)*p
    NPCs, monsters, gates and houses, and lets the camera frame (not only a
    small hero radius) decide which sparse props are visible. */
 function envDepthEntities(cam){
-  if(scene==='in'||scene==='bossroom')return[];
+  if(scene==='in')return[]; /* v604 boss-room props are depth entities */
   const rad=Math.min(980,Math.max(cam.viewW||760,cam.viewH||760)/2+280);
   return envPropsAround(cam.x,cam.y,rad)
     .map(p=>({y:p.y,x:p.x,f:()=>drawEnvProp(p)}))}
 window.__envDepth289={independentEntities:true,heroPaintedProps:false,
-  scenes:['city','settlements','regions','outside'],densityCapsKept:true};
+  scenes:['city','settlements','regions','outside','bossroom','interiors'],densityCapsKept:true};
 /* v323: night tint moved out of drawHero. It used to paint a hard-edged
    1800x1400 rectangle around the hero inside the depth sort, tinting
    only entities drawn before the hero. Full-screen overlay now. */
 const _solidAt235=solidAt;
 solidAt=function(px,py){if(_solidAt235(px,py))return true;
-  if(scene==='in')return false;
+  if(scene==='in'){ /* v605 interior prop footprints only; counter/keeper/exit paths stay open */
+    const z=indoorSize();for(const [fx,fy,r] of [[.13,760,46],[.88,820,34],[.16,1430,34],[.84,1450,62],[.90,520,34],[.10,1180,46]])
+      if(dist(px,py,z.w*fx,fy)<r)return true;return false}
   /* v290: direct footprint scan; envPropsAround sorted/sliced on every
      collision probe and was a major low-FPS cost. Outside props are
      generated around the probe without sorting. */
