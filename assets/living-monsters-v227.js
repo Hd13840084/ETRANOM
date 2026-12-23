@@ -167,3 +167,18 @@ drawSettlement=function(cam){if(scene!=='bossroom'||!bossRoom){_drawSettlement22
   ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
   ents.sort((a,c)=>a.y-c.y);for(const e of ents)e.f()};
+/* v228 lairs, night behaviour, boss-room themed props */
+const _drawRegionScene228=drawRegionScene;
+drawRegionScene=function(cam){_drawRegionScene228(cam);const i=sceneInfo();if(!i||i.kind!=='zone')return;
+  const list=spawnLiving(i.r,i.zi),seen=new Set();
+  for(const e of list){if(e.pack<0||seen.has(e.pack))continue;seen.add(e.pack);
+    if(dist(e.homeX,e.homeY,hero.x,hero.y)>900)continue;
+    x.save();x.translate(e.homeX,e.homeY);
+    x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(0,10,86,26,0,0,7);x.fill();
+    x.strokeStyle='rgba(255,207,77,.55)';x.lineWidth=3;x.beginPath();x.ellipse(0,6,78,23,0,0,7);x.stroke();
+    x.font='34px Vazirmatn,Tahoma';x.textAlign='center';x.fillText('🪺',0,-6);x.restore();
+    label(e.homeX,e.homeY-58,'لانه هیولاها','#ffd75e',17)}};
+const _updateLiving228=updateLiving;
+updateLiving=function(dt){_updateLiving228(dt);const i=sceneInfo();if(!i||i.kind!=='zone')return;
+  const hour=new Date().getHours(),night=hour>=20||hour<6;if(!night)return;
+  for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil&&e.state==='sleep'&&e.slot%3===0){e.state='roam';e.t=3}};
