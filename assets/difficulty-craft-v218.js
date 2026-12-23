@@ -1,0 +1,33 @@
+/* v218 ژرفای خاکستر difficulty + کورهٔ خاکستر crafting/enchant.
+   Difficulty: ash depth tiers change monster power and rewards.
+   Crafting: region materials -> gear bonuses; enchant with ash skin. */
+const DIFFS=[['normal','معمولی',1,1],['hard','سخت',1.45,1.8],['hell','جهنمی',2.1,3.2]];
+function diffInfo(){return DIFFS.find(d=>d[0]===(S.difficulty||'normal'))||DIFFS[0]}
+function diffMult(){return diffInfo()[2]}
+function diffReward(){return diffInfo()[3]}
+function showDifficulty(){const cur=diffInfo();
+let h='<h2>🌋 ژرفای خاکستر — سختی منطقه‌ها</h2><div class="sub">حالا: <b>'+cur[1]+'</b>. سخت و جهنمی هیولا را قوی‌تر و سکه و تجربه و دراپ را بیشتر می‌کند؛ جهنمی برای قهرمان آماده است.</div>';
+for(const d of DIFFS)h+=IT+(d[0]===cur[0]?'✅ ':'')+'<b>'+d[1]+'</b> — قدرت هیولا ×'+fa(Math.round(d[2]*100))+'٪ — پاداش ×'+fa(Math.round(d[3]*100))+'٪'+
+'<div class="row"><button class="btn'+(d[0]===cur[0]?' gold':'')+'" onclick="setDifficulty(\''+d[0]+'\')">انتخاب '+d[1]+'</button></div></div>';
+openPanel(h+closeBtn)}
+function setDifficulty(k){S.difficulty=k;save();toast('🌋 سختی منطقه‌ها: '+diffInfo()[1]);showDifficulty()}
+const RECIPES=[
+['تیغه خاکستر','⚔️',1,5,2,0,'حمله +۲'],['زره ریشه‌پوش','🛡️',1,8,0,2,'دفاع +۲'],
+['چکش اخگر','🔨',3,10,4,0,'حمله +۴'],['سپر بلور سرد','❄️',4,12,0,4,'دفاع +۴'],
+['داس ارواح','🌙',6,16,7,0,'حمله +۷'],['زره ابسیدین','⬛',9,24,0,9,'دفاع +۹'],
+['شمشیر تاج خاکستر','👑',10,40,14,6,'حمله +۱۴ دفاع +۶']];
+function showCraft(){let h='<h2>🔥 کورهٔ خاکستر — ساخت‌وساز و افسون</h2><div class="sub">مواد منطقه‌ها را در کورهٔ خاکستر به تجهیزات تبدیل کن. افسون با پوست خاکستر شانس دارد و شکستش ماده را می‌سوزاند.</div>';
+for(let i=0;i<RECIPES.length;i++){const r=RECIPES[i],have=S.loot['r'+r[2]]||0;
+h+=IT+r[1]+' <b>'+r[0]+'</b> — '+r[6]+'<br>مواد: '+fa(have)+' از '+fa(r[3])+' مادهٔ منطقه '+fa(r[2])+
+'<div class="row"><button class="btn gold" onclick="craftItem('+i+')">🔥 ساختن</button></div></div>'}
+h+=IT+'🔮 <b>افسون خاکستر</b> — ۳ پوست خاکستر، شانس ۶۵٪ حمله +۲، شکست ماده را می‌سوزاند'+
+'<div class="row"><button class="btn" onclick="enchantAsh()">🔮 افسون کردن</button></div></div>';
+openPanel(h+closeBtn)}
+function craftItem(i){const r=RECIPES[i],key='r'+r[2];
+if((S.loot[key]||0)<r[3])return toast('مادهٔ منطقه '+fa(r[2])+' کم است؛ '+fa(r[3])+' لازم است.');
+S.loot[key]-=r[3];S.atkBonus=(S.atkBonus||0)+r[4];S.defBonus=(S.defBonus||0)+r[5];
+refreshHeroStats();hud();save();beep(990);toast(r[1]+' '+r[0]+' ساخته شد؛ '+r[6]);showCraft()}
+function enchantAsh(){if(S.skin<3)return toast('۳ پوست خاکستر لازم است.');
+S.skin-=3;if(Math.random()<.65){S.atkBonus=(S.atkBonus||0)+2;refreshHeroStats();toast('🔮 افسون گرفت؛ حمله +۲')}
+else toast('💨 افسون شکست و پوست‌ها سوخت.');
+hud();save();showCraft()}
