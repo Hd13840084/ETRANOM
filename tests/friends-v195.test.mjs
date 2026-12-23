@@ -1,7 +1,7 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-fresh-start-confirm-v200'"),'build v195');
-assert.ok(html.includes('content="2026-12-23-fresh-start-confirm-v200"'),'meta build v195');
+assert.ok(html.includes("const BUILD='2026-12-23-create-signout-v201'"),'build v195');
+assert.ok(html.includes('content="2026-12-23-create-signout-v201"'),'meta build v195');
 assert.ok(html.includes('friends:[]'),'friends default in save state');
 assert.ok(html.includes('S.friends=sanitizeFriends(city.friends)'),'friends restored from cloud save');
 assert.ok(html.includes('Array.isArray(o.friends)'),'friends restored from local save');

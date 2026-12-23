@@ -1,6 +1,6 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-fresh-start-confirm-v200'"),'build v199');
+assert.ok(html.includes("const BUILD='2026-12-23-create-signout-v201'"),'build v199');
 assert.ok(html.includes('guild:null'),'guild default');
 assert.ok(html.includes('S.guild=sanitizeGuild(city.guild)'),'cloud restore');
 assert.ok(html.includes('if(o.guild)S.guild=o.guild'),'local restore');
@@ -11,4 +11,4 @@ const sanitizeGuild=g=>{if(!g||typeof g!=='object'||typeof g.leaderId!=='string'
 assert.equal(sanitizeGuild({name:'x',leaderId:'leader-1234',members:[{id:'leader-1234'}]}),null,'name too short');
 const g=sanitizeGuild({name:'Fenrir',leaderId:'leader-1234',members:[{id:'leader-1234'},{id:'leader-1234'},{id:"bad'id"},...Array.from({length:40},(_,i)=>({id:'member-'+i+'-xxxx'}))]});
 assert.equal(g.members.length,30,'cap 30 dedupe injection excluded');
-console.log('fresh-start-confirm-v200 ok: create/invite/accept/decline/leave/kick/disband, cap 30, local+cloud, broadcast only');
+console.log('create-signout-v201 ok: create/invite/accept/decline/leave/kick/disband, cap 30, local+cloud, broadcast only');
