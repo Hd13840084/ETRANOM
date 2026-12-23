@@ -128,13 +128,9 @@ function envDepthEntities(cam){
     .map(p=>({y:p.y,x:p.x,f:()=>drawEnvProp(p)}))}
 window.__envDepth289={independentEntities:true,heroPaintedProps:false,
   scenes:['city','settlements','regions','outside'],densityCapsKept:true};
-const _drawHero235=drawHero;
-drawHero=function(alpha){
-  if(scene==='in'){_drawHero235(alpha);return}
-  _drawHero235(alpha);
-  const hour=new Date().getHours();
-  if(hour>=20||hour<6){x.fillStyle='rgba(16,20,60,.14)';
-    x.fillRect(hero.x-900,hero.y-700,1800,1400)}};
+/* v323: night tint moved out of drawHero. It used to paint a hard-edged
+   1800x1400 rectangle around the hero inside the depth sort, tinting
+   only entities drawn before the hero. Full-screen overlay now. */
 const _solidAt235=solidAt;
 solidAt=function(px,py){if(_solidAt235(px,py))return true;
   if(scene==='in')return false;

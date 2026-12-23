@@ -25,6 +25,6 @@ assert.equal((v309.match(/drawBuildingFallback=function/g)||[]).length,1,
 assert.equal((v309.match(/x\.drawImage\(atlas/g)||[]).length,1,
   'exactly one painted building draw');
 const idx=read('index.html');
-assert.match(idx,/dead-building-layers-v322/);
-assert.ok(!idx.includes('?v=321'),'stale script cache version');
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
+assert.ok(!/\?v=32[01]["']/.test(idx),'stale script cache version');
 console.log('dead-building-layers-v322 ok: one building renderer, dead layers gone');
