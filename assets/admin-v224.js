@@ -2,7 +2,8 @@
    dangerous actions, every action written to the audit log server-side. */
 const adminErr=e=>/v224|schema cache|Could not find/.test(String(e&&e.message||e))?
 'پنل مدیریت هنوز روی سرور فعال نشده است.':String(e&&e.message||e).slice(0,140);
-let adminCache=null;
+let adminCache=null,adminPending=null; /* v387 confirm actions keep hero/reason in memory, never inside onclick */
+const admCap=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));
 async function showAdmin(){openPanel('<h2>🛡️ پنل مدیریت خاکستر</h2>'+
 '<div class="item">⏳ در حال بررسی مجوز مدیریت روی سرور…</div>');
 if(!window.supabase||!window.currentUser)
@@ -12,7 +13,7 @@ if(error)throw error;adminCache=data;
 if(!data||!data.is_admin)return openPanel('<h2>🛡️ پنل مدیریت خاکستر</h2>'+
 '<div class="item">🔒 این حساب مجوز مدیریت ندارد. مجوز فقط از پایگاه داده داده می‌شود و از داخل بازی قابل گرفتن نیست.</div>'+closeBtn);
 let h='<h2>🛡️ پنل مدیریت خاکستر</h2><div class="sub">مدیر: <b>'+
-escHtml(profileName)+'</b> — نقش: '+escHtml(data.role||'admin')+
+escHtml(profileName)+'</b> — نقش: '+escHtml(String(data.role||'admin').slice(0,24))+
 '<br>هر عمل خطرناک تأیید دوباره می‌خواهد و در گزارش حسابرسی سرور ثبت می‌شود.</div>';
 h+='<h3>🪙 دادن سکه به قهرمان</h3><div class="row">'+
 '<input id="admHero" class="tin" maxlength="20" placeholder="نام دقیق قهرمان">'+
@@ -24,40 +25,41 @@ h+='<h3>🚫 مسدود و آزاد کردن قهرمان</h3><div class="row">'
 '<div class="row"><button class="btn" onclick="adminConfirmBan(true)">مسدود کردن</button>'+
 '<button class="btn" onclick="adminConfirmBan(false)">آزاد کردن</button></div>';
 h+='<h3>👥 قهرمان‌های تازه</h3>'+((data.heroes||[]).length?
-data.heroes.map(v=>IT+'<b>'+escHtml(v.name)+'</b> — سطح '+fa(v.level)+
-' — '+escHtml(v.class_name||'')+(v.banned?' — 🚫 مسدود':'')+'</div>').join(''):
+(data.heroes||[]).slice(0,50).map(v=>IT+'<b>'+escHtml(String(v.name||'').slice(0,24))+'</b> — سطح '+fa(Math.max(1,Math.min(100,admCap(v.level,100)||1)))+
+' — '+escHtml(String(v.class_name||'').slice(0,24))+(v.banned?' — 🚫 مسدود':'')+'</div>').join(''):
 '<div class="item">قهرمانی ثبت نشده است.</div>');
 h+='<h3>📜 گزارش حسابرسی</h3>'+((data.audit||[]).length?
-data.audit.map(v=>IT+escHtml(v.action)+' — '+escHtml(v.target||'')+
-' — '+escHtml(v.detail||'')+'<br><small>'+escHtml(v.at||'')+'</small></div>').join(''):
+(data.audit||[]).slice(0,50).map(v=>IT+escHtml(String(v.action||'').slice(0,40))+' — '+escHtml(String(v.target||'').slice(0,24))+
+' — '+escHtml(String(v.detail||'').slice(0,160))+'<br><small>'+escHtml(String(v.at||'').slice(0,32))+'</small></div>').join(''):
 '<div class="item">هنوز عمل مدیریتی ثبت نشده است.</div>');
 openPanel(h+closeBtn)}
 catch(e){openPanel('<h2>🛡️ پنل مدیریت خاکستر</h2><div class="item">'+
 escHtml(adminErr(e))+'</div>'+closeBtn)}}
 function adminConfirmGrant(){const hero=($('admHero')||{}).value.trim(),
-coins=parseInt(($('admCoins')||{}).value,10)||0;
-if(hero.length<2||!coins)return toast('نام قهرمان و مقدار سکه را درست بنویس.');
+coins=Math.max(0,Math.min(1000000,parseInt(($('admCoins')||{}).value,10)||0));
+if(hero.length<2||hero.length>20||!coins)return toast('نام قهرمان و مقدار سکه را درست بنویس.');
+adminPending={kind:'grant',hero,coins};
 openPanel('<h2>⚠️ تأیید عمل خطرناک</h2><div class="item">به قهرمان <b>'+
 escHtml(hero)+'</b> مقدار <b>🪙 '+fa(coins)+'</b> داده شود؟'+
 '<br>این عمل در گزارش حسابرسی ثبت می‌شود.</div>'+
-'<div class="row"><button class="btn gold" onclick="adminGrant(\''+
-hero.replace(/'/g,'')+'\','+coins+')">بله، انجام بده و ثبت کن</button>'+
+'<div class="row"><button class="btn gold" onclick="adminGrantPending()">بله، انجام بده و ثبت کن</button>'+
 '<button class="btn" onclick="showAdmin()">لغو</button></div>')}
-async function adminGrant(hero,coins){try{const{error}=await
+function adminGrantPending(){const p=adminPending;adminPending=null;if(p&&p.kind==='grant')adminGrant(p.hero,p.coins)}
+async function adminGrant(hero,coins){coins=Math.max(0,Math.min(1000000,Math.floor(+coins)||0));try{const{error}=await
 supabase.rpc('etranom_v224_admin_grant_coins',{p_hero_name:hero,p_coins:coins});
 if(error)throw error;toast('🛡️ سکه داده و در حسابرسی ثبت شد.');showAdmin()}
 catch(e){toast('🛡️ انجام نشد: '+adminErr(e))}}
 function adminConfirmBan(ban){const hero=($('admBanHero')||{}).value.trim(),
 reason=($('admBanReason')||{}).value.trim();
-if(hero.length<2)return toast('نام دقیق قهرمان را بنویس.');
+if(hero.length<2||hero.length>20)return toast('نام دقیق قهرمان را بنویس.');
+adminPending={kind:'ban',hero,ban:!!ban,reason:reason.slice(0,120)};
 openPanel('<h2>⚠️ تأیید عمل خطرناک</h2><div class="item">قهرمان <b>'+
 escHtml(hero)+'</b> '+(ban?'مسدود شود؟ دلیل: '+escHtml(reason||'—'):'آزاد شود؟')+
 '<br>این عمل در گزارش حسابرسی ثبت می‌شود.</div>'+
-'<div class="row"><button class="btn gold" onclick="adminBan(\''+
-hero.replace(/'/g,'')+'\','+(ban?'true':'false')+',\''+
-reason.replace(/'/g,'')+'\')">بله، انجام بده و ثبت کن</button>'+
+'<div class="row"><button class="btn gold" onclick="adminBanPending()">بله، انجام بده و ثبت کن</button>'+
 '<button class="btn" onclick="showAdmin()">لغو</button></div>')}
-async function adminBan(hero,ban,reason){try{const{error}=await
+function adminBanPending(){const p=adminPending;adminPending=null;if(p&&p.kind==='ban')adminBan(p.hero,p.ban,p.reason)}
+async function adminBan(hero,ban,reason){reason=String(reason||'').slice(0,120);try{const{error}=await
 supabase.rpc('etranom_v224_admin_ban',{p_hero_name:hero,p_ban:ban,p_reason:reason});
 if(error)throw error;toast(ban?'🚫 قهرمان مسدود و ثبت شد.':'✅ قهرمان آزاد و ثبت شد.');
 showAdmin()}catch(e){toast('🛡️ انجام نشد: '+adminErr(e))}}
