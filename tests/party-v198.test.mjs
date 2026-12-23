@@ -1,6 +1,6 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-social-panel-fix-v202'"),'build v198');
+assert.ok(html.includes("const BUILD='2026-12-23-market-auction-trade-v203'"),'build v198');
 assert.ok(html.includes('party:null'),'party default in save state');
 assert.ok(html.includes('S.party=sanitizeParty(city.party)'),'party restored from cloud save');
 assert.ok(html.includes('if(o.party)S.party=o.party'),'party restored from local save');
