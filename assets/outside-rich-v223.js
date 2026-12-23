@@ -280,7 +280,11 @@ x.strokeStyle='#5a4030';x.lineWidth=4;x.strokeRect(q.x+82,q.y+62,104,44);
 label(q.x+134,q.y+84,fa(p),'#fff2c4',22,true);
 if(occ||mine){const t=(mine?myPlot().type:occ.house_type)||1;
 const size=380+Math.min(19,t-1)*11;
-outShadow(q.x,q.y+18,size*.4);
+x.fillStyle='rgba(0,0,0,.30)';x.beginPath();x.moveTo(q.x-size*.42,q.y+26);x.lineTo(q.x+size*.42,q.y+26);x.lineTo(q.x+size*.42+72,q.y+62);x.lineTo(q.x-size*.42+72,q.y+62);x.closePath();x.fill();
+outShadow(q.x,q.y+30,size*.44);
+x.fillStyle='#6d6257';x.fillRect(q.x-size*.40,q.y+16,size*.80,18);
+x.fillStyle='#857768';for(let px=q.x-size*.38;px<q.x+size*.36;px+=36)x.fillRect(px,q.y+20,27,5);
+x.fillStyle='rgba(74,58,40,.85)';x.fillRect(q.x-size*.42,q.y+33,size*.84,7);
 if(plateReady(houseAtlas)){const col=(t-1)%5,row=Math.floor((t-1)/5);
 x.drawImage(houseAtlas,col*200,row*200,200,200,
 q.x-size/2,q.y-size+34,size,size)}

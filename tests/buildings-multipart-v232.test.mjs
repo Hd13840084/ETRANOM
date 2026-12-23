@@ -1,0 +1,10 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8');
+const js=fs.readFileSync('assets/buildings-multipart-v232.js','utf8');
+const out=fs.readFileSync('assets/outside-rich-v223.js','utf8');
+assert(idx.includes('buildings-multipart-v232'),'BUILD/script v232');
+assert(js.includes('drawBuildingBase')&&js.includes('directional shadow'),'base+shadow');
+assert(js.includes('behind?.34:1'),'roof fade behind hero');
+assert(js.includes('chimney smoke')&&js.includes('swinging sign'),'living building');
+assert(out.includes("size*.42+72"),'outside house directional shadow+foundation');
+console.log('buildings-multipart-v232 ok');
