@@ -28,11 +28,18 @@ const h=S.ashHome||{};
 for(const n of Object.keys(h.trophies||{}))seen.add(n);
 for(const[k,q]of Object.entries(h.storage||{}))if(q>0&&k.startsWith('named:'))seen.add(k.slice(6));
 return seen.size} /* v360 named loot collection achievements */
-function counterState(){if(!S.counters||typeof S.counters!=='object')S.counters={};
-const c=S.counters;c.wins=+c.wins||0;c.bosses=+c.bosses||0;c.events=+c.events||0;return c}
-function profState(){if(!S.prof||typeof S.prof!=='object')S.prof={};
-for(const k of Object.keys(PROFESSIONS))
-if(!S.prof[k])S.prof[k]={lv:1,xp:0};
+const ACH_CAPS374={counter:1000000,profLv:100,profXp:9999};
+function achInt374(v,max,min=0){v=Math.floor(+v);return Number.isFinite(v)?Math.max(min,Math.min(max,v)):min}
+function counterState(){if(!S.counters||typeof S.counters!=='object'||Array.isArray(S.counters))S.counters={};
+const c=S.counters;c.wins=achInt374(c.wins,ACH_CAPS374.counter);
+c.bosses=achInt374(c.bosses,ACH_CAPS374.counter);
+c.events=achInt374(c.events,ACH_CAPS374.counter);return c}
+function achievementState374(){if(!S.ach||typeof S.ach!=='object'||Array.isArray(S.ach))S.ach={};
+const clean={};for(const a of ACHIEVEMENTS){const v=achInt374(S.ach[a[0]],4102444800000);
+if(v)clean[a[0]]=v}S.ach=clean;return clean}
+function profState(){if(!S.prof||typeof S.prof!=='object'||Array.isArray(S.prof))S.prof={};
+for(const k of Object.keys(PROFESSIONS)){const pr=S.prof[k]&&typeof S.prof[k]==='object'&&!Array.isArray(S.prof[k])?S.prof[k]:{};
+S.prof[k]={lv:achInt374(pr.lv,ACH_CAPS374.profLv,1),xp:achInt374(pr.xp,ACH_CAPS374.profXp)}}
 if(S.profVigor===undefined)S.profVigor=100;
 const now=Date.now(),last=S.profVigorAt||now,gain=Math.floor(Math.max(0,now-last)/360000);
 S.profVigor=Math.min(100,(+S.profVigor||0)+gain);
@@ -40,11 +47,11 @@ S.profVigor=Math.min(100,(+S.profVigor||0)+gain);
    discard regen progress; at full vigor the clock simply resets */
 S.profVigorAt=S.profVigor>=100?now:last+gain*360000;return S.prof}
 function achSync(){if(window.supabase&&window.currentUser)
-return supabase.from('etranom_ach_prof_v221').upsert({user_id:currentUser.id,
-counters:counterState(),achievements:S.ach||{},professions:profState(),
-updated_at:new Date().toISOString()}).then(()=>{},()=>{})}
+return supabase.rpc('etranom_ach_prof_sync_v374',{p_counters:counterState(),
+p_achievements:achievementState374(),p_professions:profState()}).then(()=>{},()=>{})}
+window.__achMirrorCaps374={...ACH_CAPS374,rpc:'etranom_ach_prof_sync_v374',directUpsert:false};
 function showAchProf(){const c=counterState(),p=profState();
-if(!S.ach||typeof S.ach!=='object')S.ach={};
+achievementState374();
 let h='<h2>🏆 تاج دستاورد و حرفه‌های خاکستر</h2><div class="sub">'+
 'پیروزی: '+fa(c.wins)+' — باس و مینی‌باس: '+fa(c.bosses)+
 ' — رویداد مأموریت: '+fa(c.events)+' — غنیمت نام‌دار متفاوت: 🎁 '+fa(namedDistinctCount())+' — توان حرفه: ⚡ '+fa(S.profVigor)+'/۱۰۰'+
@@ -66,7 +73,7 @@ S.ach[id]=Date.now();S.coins+=a[6];hud();save();achSync();beep(990);
 toast(a[1]+' دستاورد «'+a[2]+'» کامل شد؛ 🪙 '+fa(a[6]));showAchProf()}
 function doProfession(k){const p=profState(),pr=p[k];if(!pr)return;
 if(S.profVigor<20)return toast('⚡ توان حرفه کم است؛ با گذر زمان برمی‌گردد.');
-S.profVigor-=20;pr.xp+=25;let msg='';
+S.profVigor-=20;pr.xp=Math.min(ACH_CAPS374.profXp,pr.xp+25);let msg='';
 if(k==='herb'){S.pot++;msg='🧪 معجون جان +۱'}
 else if(k==='mine'){if(!S.loot)S.loot={};const r=Math.min(10,Math.ceil(S.lv/10));
 S.loot['r'+r]=(S.loot['r'+r]||0)+2;msg=REGION_LOOT[r-1][1]+' '+REGION_LOOT[r-1][0]+' از '+REGIONS[r-1].name+' +۲'}
@@ -74,16 +81,17 @@ else if(k==='hunt'){S.skin=(S.skin||0)+2;msg='🦴 پوست خاکستر +۲'}
 else if(k==='fish'){S.hp=maxHp();S.mp=maxMp();msg='🎣 جان و مانا کامل شد'}
 else if(k==='smith'){S.atkBonus=(S.atkBonus||0)+1;msg='🔨 حمله +۱ برای همیشه'}
 else{S.ashBond=(S.ashBond||0)+1;gainXp(40);msg='📜 تجربه +۴۰ و پیوند خاکستر +۱'}
-if(pr.xp>=pr.lv*100){pr.xp-=pr.lv*100;pr.lv++;
+let leveled=false;
+while(pr.lv<ACH_CAPS374.profLv&&pr.xp>=pr.lv*100){pr.xp-=pr.lv*100;pr.lv++;leveled=true;
 S.ashBond=(S.ashBond||0)+2;
-if(S.deep)S.deep.depth=(S.deep.depth||0)+1;
-msg+=' — 🎉 حرفه سطح '+fa(pr.lv)+' شد؛ پیوند +۲ و ژرفا +۱'}
+if(S.deep)S.deep.depth=Math.min(1000000,(S.deep.depth||0)+1)}
+if(leveled)msg+=' — 🎉 حرفه سطح '+fa(pr.lv)+' شد؛ پیوند +۲ و ژرفا +۱'
 refreshHeroStats();hud();save();achSync();toast(PROFESSIONS[k][0]+' '+msg);
 showAchProf()}
 const _achPrevHooks=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
 battleVictoryHooks=function(mob,ee){if(_achPrevHooks)_achPrevHooks(mob,ee);
-const c=counterState();c.wins+=1+(mob&&mob.packMates?mob.packMates.length:0);
-if(ee&&(ee.rank==='boss'||ee.rank==='miniboss'))c.bosses++;
+const c=counterState();c.wins=Math.min(ACH_CAPS374.counter,c.wins+1+(mob&&mob.packMates?mob.packMates.length:0));
+if(ee&&(ee.rank==='boss'||ee.rank==='miniboss'))c.bosses=Math.min(ACH_CAPS374.counter,c.bosses+1);
 save();achSync()};
 const _achPrevEvent=typeof event==='function'?event:null;
-if(_achPrevEvent)event=function(key){counterState().events++;save();return _achPrevEvent(key)};
+if(_achPrevEvent)event=function(key){const c=counterState();c.events=Math.min(ACH_CAPS374.counter,c.events+1);save();return _achPrevEvent(key)};
