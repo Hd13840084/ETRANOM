@@ -22,10 +22,11 @@ if(!old||old.day!==day){const streak=old&&old.day===day-1?(old.streak||0):0,same
 S.missions={day,week,tz:1,streak,prog:{},claimed:{},wprog:sameWeek&&old.wprog&&typeof old.wprog==='object'?old.wprog:{},wclaimed:sameWeek&&old.wclaimed&&typeof old.wclaimed==='object'?old.wclaimed:{}}} /* v362 weekly progress survives daily rollover */
 else{S.missions.week=week;S.missions.tz=1;for(const k of['prog','claimed','wprog','wclaimed'])if(!S.missions[k]||typeof S.missions[k]!=='object')S.missions[k]={};if(!isFinite(S.missions.streak))S.missions.streak=0}
 if(S.missions.prog&&S.missions.prog.arena){S.missions.prog.battle=Math.max(S.missions.prog.battle||0,S.missions.prog.arena);delete S.missions.prog.arena}if(S.missions.wprog&&S.missions.wprog.arena){S.missions.wprog.battle=Math.max(S.missions.wprog.battle||0,S.missions.wprog.arena);delete S.missions.wprog.arena}return S.missions}
-function missionEvent(key){const m=missionState();let changed=false;
-for(const q of missionSet(m.day))if(q[0]===key&&(m.prog[key]||0)<q[2]){m.prog[key]=(m.prog[key]||0)+1;changed=true;
+function missionEvent(key,amount){const m=missionState(),n=Math.max(1,Math.min(9,Math.floor(amount)||1));let changed=false;
+for(const q of missionSet(m.day))if(q[0]===key&&(m.prog[key]||0)<q[2]){m.prog[key]=Math.min(q[2],(m.prog[key]||0)+n);changed=true;
 if(m.prog[key]>=q[2])toast('📜 مأموریت روزانه «'+q[1]+'» کامل شد؛ از منو ← دفتر خاکستر جایزه بگیر.')}
-for(const q of missionSet(m.week+9999))if(q[0]===key&&(m.wprog[key]||0)<q[2]*3){m.wprog[key]=(m.wprog[key]||0)+1;changed=true}
+for(const q of missionSet(m.week+9999))if(q[0]===key&&(m.wprog[key]||0)<q[2]*3){const before=m.wprog[key]||0;m.wprog[key]=Math.min(q[2]*3,before+n);changed=true;
+if(before<q[2]*3&&m.wprog[key]>=q[2]*3)toast('📜 مأموریت هفتگی «'+q[1]+'» کامل شد؛ از منو ← دفتر خاکستر جایزه بگیر.')} /* v365 pack victory counts every pack member, capped at the objective */
 if(changed)save()}
 function showMissions(){const m=missionState();
 let h='<h2>📜 دفتر خاکستر — مأموریت‌های متنوع</h2><div class="sub">هر روز چهار مأموریت متفاوت از دفتر خاکستر می‌آید و تکرار دیروز نیست؛ دفتر نیمه‌شب به وقت تهران تازه می‌شود. زنجیرهٔ مهر خاکستر: '+fa(m.streak)+' روز — جایزه با زنجیره بیشتر می‌شود.</div>';
