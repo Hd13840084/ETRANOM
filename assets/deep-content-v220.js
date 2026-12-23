@@ -47,7 +47,7 @@ function deepWave(){const d=deepState();if(!d.run)return showDeep();
 const r=d.run.r,w=d.run.wave,reg=REGIONS[r-1];
 startBattle({mob:w===6?'نگهبان '+DUNGEONS[r-1][0]:reg.mob+' ژرفا',
 mobIcon:w===6?DUNGEONS[r-1][1]:reg.mobIcon,region:r,zi:Math.min(5,w),
-mi:w===6?5:w===5?4:(w-1)%4,lv:Math.min(100,r*10-10+w*2),
+mi:w===6?5:w===5?4:(w-1)%4,def:livingMonsterDef(r,Math.min(5,w),w===6?9:w===5?8:(w-1)%4),lv:Math.min(100,r*10-10+w*2),
 name:DUNGEONS[r-1][0]+' — موج '+fa(w),deepRun:true})}
 function deepAbandon(){const d=deepState();d.run=null;save();toast('سیاه‌چال را رها کردی؛ ژرفایت سر جایش است.');showDeep()}
 function deepTower(){const d=deepState();
@@ -56,7 +56,7 @@ d.keys--}
 d.towerFloor=Math.min(20,d.towerFloor+1);save();
 startBattle({mob:'نگهبان طبقه '+fa(d.towerFloor)+' برج باستانی',mobIcon:'🗼',
 region:Math.min(10,Math.ceil(d.towerFloor/2)),zi:5,
-mi:d.towerFloor%5===0?5:4,lv:Math.min(100,5+d.towerFloor*4),
+mi:d.towerFloor%5===0?5:4,def:livingMonsterDef(Math.min(10,Math.ceil(d.towerFloor/2)),5,d.towerFloor%5===0?9:8),lv:Math.min(100,5+d.towerFloor*4),
 name:'برج باستانی — طبقه '+fa(d.towerFloor),deepTower:true})}
 function deepHidden(choice){const d=deepState(),day=Math.floor(Date.now()/864e5),
 hid='d'+day,answer=(day+HIDDEN_RUINS.length)%3;
