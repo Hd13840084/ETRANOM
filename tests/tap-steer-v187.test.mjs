@@ -1,6 +1,6 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-label-hud-v188'"),'build v187');
+assert.ok(html.includes("const BUILD='2026-12-23-quest-chain-v189'"),'build v187');
 assert.ok(html.includes('v187 obstacle ahead: steer around it'),'steering present');
 assert.ok(html.includes('hero.stuckT'),'stuck grace present');
 // simulate the exact steering rule against hub solids: camp circle + gate circles + border
