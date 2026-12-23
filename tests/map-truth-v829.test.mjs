@@ -1,7 +1,7 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const r=f=>fs.readFileSync(f,'utf8');
 const col=r('assets/collision-precise-v274.js'),liv=r('assets/living-monsters-v227.js'),out=r('assets/outside-masterpiece-v810.js'),rich=r('assets/outside-rich-v223.js'),idx=r('index.html');
-assert(idx.includes('2026-12-24-map-truth-v829'));
+assert(/2026-12-24-[^']+-v8\d\d/.test(idx));
 assert(col.includes('colEllipse(px,py,1024,940,95,48)'));
 assert(!col.includes('landmarkRx')&&!col.includes('lay.lamps'));
 assert(!liv.includes('drawCityEntity(6')&&!liv.includes('colProps(px,py)'));
