@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8'),mail=fs.readFileSync('assets/mail-mount-story-v222.js','utf8'),sql=fs.readFileSync('database/etranom-named-mail-v358.sql','utf8');
+assert(/v35[8-9]|v3[6-9]\d|v[4-9]\d\d/.test(idx));
+assert(mail.includes('mailNamedOptions')&&mail.includes('etranom_mail_send_v358')&&mail.includes('etranom_mail_claim_v358'));
+assert(mail.includes('تکه روح به روحت بسته است'));
+assert(sql.includes('add column if not exists item_key'));
+assert(sql.includes("p_item not like 'named:%'"));
+assert(sql.includes('etranom_v203_adjust(uid, p_item, -p_qty'));
+assert(sql.includes('etranom_v203_adjust(uid, m.item_key, m.item_qty'));
+assert(sql.includes('already claimed'));
+console.log('named-mail-v358 ok');
