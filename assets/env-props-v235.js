@@ -27,8 +27,6 @@ function envCityProps(){const out=[];
   envCluster(out,620,1645,[['flower',0,0,1],['bush',118,28,.9],['pebbles',-104,48,1]]);
   envCluster(out,1430,1645,[['bench',0,0,1],['lantern',132,24,1]]);
   envCluster(out,1024,1435,[['lantern',-330,0,1],['lantern',330,0,1]]);
-  envCluster(out,700,1180,[['bench',0,0,.95],['flower',-96,42,.85]]);
-  envCluster(out,1348,1180,[['bench',0,0,.95],['flower',96,42,.85]]);
   /* v565 screenshot-exact fountain ring: four benches diagonal to the
      blue basin, flower planters and lanterns on the stone ring, all
      separate y-sorted entities with footprint collision, ring path
