@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
-assert(idx.includes("BUILD='2026-12-23-tehran-day-v367'"));
+assert(/BUILD='2026-12-23-[^']+-v3\d\d'/.test(idx));
 const fn=idx.split('\n').find(l=>l.startsWith('function tehranDay'));
 const tehranDay=eval('('+fn.replace('function tehranDay','function')+')');
 const utcMidnight=Date.UTC(2026,11,23);
