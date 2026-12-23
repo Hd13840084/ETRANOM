@@ -1,0 +1,144 @@
+/* v250: settlement tile grounds as separate cached tile layers + centre,
+   gate and lamp entities. Flat settlement plate is loading fallback only;
+   it is deleted only after a successful live check of this version.
+   Also fixes v249 city tile seams: source cells are inset so the magenta
+   atlas separators can never bleed into the ground. */
+window.__distinctBodies={heroClasses:['warrior','wizard','ranger','assassin',
+  'gunner','monk','paladin','priest','shaman','summoner'],npcSheets:26,
+  monsterRegions:{1:46,2:46,3:46,4:46,5:46,6:46,7:46,8:46,9:46,10:46},
+  monsterUnambiguous:460,monsterTarget:460,
+  buildings:{city:11,settlements:16},
+  grounds:{city:'tile entities',settlements:'tile entities',regions:'plate fallback'}};
+cityTile=function(g,cell,px,py,w,h){
+  const inset=7; /* crop inside the cell: no magenta separator seam */
+  g.drawImage(cityGroundAtlas,(cell%4)*384+inset,
+    Math.floor(cell/4)*384+inset,384-inset*2,384-inset*2,
+    px-1,py-1,w+2,h+2)};
+const _drawCityEntity250=drawCityEntity;
+drawCityEntity=function(cell,px,py,w,h,rot){
+  x.save();x.translate(px,py);if(rot)x.rotate(rot);
+  x.fillStyle='rgba(0,0,0,.28)';x.beginPath();
+  x.ellipse(8,4,w*.42,14,0,0,7);x.fill();
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
+  const inset=5;
+  x.drawImage(cityGroundAtlas,(cell%4)*384+inset,
+    Math.floor(cell/4)*384+inset,384-inset*2,384-inset*2,
+    -w/2,-h,w,h);x.restore()};
+const SETTLE_GROUND={
+  grainfield:{base:1,road:2,plaza:3,tint:'rgba(214,178,84,.10)',
+    field:'rgba(226,190,92,.20)',fieldBox:[120,1420,760,520]},
+  rootwood:{base:1,road:2,plaza:2,tint:'rgba(38,92,54,.18)',
+    field:'rgba(30,76,44,.22)',fieldBox:[120,120,760,520]},
+  ironhollow:{base:2,road:0,plaza:3,tint:'rgba(112,96,88,.20)',
+    field:'rgba(84,72,70,.24)',fieldBox:[1180,120,760,520]}};
+const settleGroundCache={};
+function settleTile(g,cell,px,py,w,h){cityTile(g,cell,px,py,w,h)}
+function settlePath(g,cell,x0,y0,x1,y1,width){
+  const len=Math.hypot(x1-x0,y1-y0),ang=Math.atan2(y1-y0,x1-x0);
+  g.save();g.translate(x0,y0);g.rotate(ang);
+  g.beginPath();g.rect(0,-width/2,len,width);g.clip();
+  for(let tx=-64;tx<len+64;tx+=192)
+    settleTile(g,cell,tx,-width/2-32,192,width+64);
+  g.restore();
+  g.save();g.strokeStyle='rgba(58,42,26,.45)';g.lineWidth=5;
+  g.beginPath();
+  g.moveTo(x0-Math.sin(ang)*width/2,y0+Math.cos(ang)*width/2);
+  g.lineTo(x1-Math.sin(ang)*width/2,y1+Math.cos(ang)*width/2);
+  g.moveTo(x0+Math.sin(ang)*width/2,y0-Math.cos(ang)*width/2);
+  g.lineTo(x1+Math.sin(ang)*width/2,y1-Math.cos(ang)*width/2);
+  g.stroke();g.restore()}
+function buildSettlementGround(id){
+  const st=SETTLEMENTS[id],th=SETTLE_GROUND[id];
+  const c=document.createElement('canvas');c.width=2048;c.height=2027;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=true;
+  for(let ty=0;ty<2027;ty+=256)for(let tx=0;tx<2048;tx+=256)
+    settleTile(g,th.base,tx,ty,256,256);
+  g.fillStyle=th.tint;g.fillRect(0,0,2048,2027);
+  /* identity field / grove / slag yard, away from the main paths */
+  const fb=th.fieldBox;g.fillStyle=th.field;
+  g.beginPath();g.roundRect(fb[0],fb[1],fb[2],fb[3],70);g.fill();
+  g.save();g.beginPath();g.roundRect(fb[0],fb[1],fb[2],fb[3],70);g.clip();
+  g.strokeStyle=id==='ironhollow'?'rgba(52,44,42,.35)':
+    id==='rootwood'?'rgba(24,58,34,.40)':'rgba(150,112,42,.38)';
+  g.lineWidth=7;
+  for(let i=-8;i<22;i++){g.beginPath();
+    g.moveTo(fb[0]+i*58,fb[1]+fb[3]+30);
+    g.lineTo(fb[0]+i*58+190,fb[1]-30);g.stroke()}
+  g.restore();
+  /* roads: gate -> centre -> every building entrance, one network */
+  settlePath(g,th.road,st.gate[0],st.gate[1],st.center[0],st.center[1],190);
+  for(const b of st.buildings){
+    settleTile(g,2,b.x-190,b.y-70,380,190); /* dirt apron under building */
+    settlePath(g,th.road,st.center[0],st.center[1],b.x,b.y+58,132)}
+  for(let ty=st.center[1]-256;ty<st.center[1]+256;ty+=256)
+    for(let tx=st.center[0]-256;tx<st.center[0]+256;tx+=256)
+      settleTile(g,th.plaza,tx,ty,256,256);
+  settleGroundCache[id]=c;return c}
+function drawSettlementCentre(st){
+  if(scene==='ironhollow'){
+    x.save();x.translate(st.center[0],st.center[1]+70);
+    x.fillStyle='rgba(0,0,0,.5)';x.beginPath();
+    x.ellipse(6,8,118,30,0,0,7);x.fill();
+    x.strokeStyle='#5d5148';x.lineWidth=17;x.beginPath();
+    x.ellipse(0,0,104,34,0,0,7);x.stroke();
+    x.strokeStyle='#6b4a2c';x.lineWidth=15;x.lineCap='round';
+    for(const a of[-.5,.15,.75]){x.beginPath();
+      x.moveTo(Math.cos(a)*-72,Math.sin(a)*-18);
+      x.lineTo(Math.cos(a)*72,Math.sin(a)*18);x.stroke()}
+    for(let i=0;i<3;i++){
+      const fx=(i-1)*34,fh=86+Math.sin(T*7+i*2.1)*16-i*10;
+      const gr=x.createRadialGradient(fx,-fh*.45,4,fx,-fh*.45,58);
+      gr.addColorStop(0,'rgba(255,220,120,.95)');
+      gr.addColorStop(.45,'rgba(255,128,42,.75)');
+      gr.addColorStop(1,'rgba(255,80,20,0)');
+      x.fillStyle=gr;x.beginPath();
+      x.ellipse(fx,-fh*.45,34,fh*.58,Math.sin(T*5+i)*.12,0,7);x.fill()}
+    x.restore();return}
+  drawCityEntity(8,st.center[0],st.center[1]+105,300,275,0)}
+const _drawSettlement250=drawSettlement;
+drawSettlement=function(cam){
+  if(scene==='bossroom'||!SETTLEMENTS[scene]||!plateReady(cityGroundAtlas)){
+    _drawSettlement250(cam);return}
+  const st=SETTLEMENTS[scene];
+  if(!settleGroundCache[scene])buildSettlementGround(scene);
+  x.fillStyle='#141d18';
+  x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
+  x.drawImage(settleGroundCache[scene],0,0);
+  if(near){let p=[hero.x,hero.y+6];
+    if(near.type==='entrance')p=[near.b.x,near.b.y+42];
+    else if(near.type==='center')p=[st.center[0],st.center[1]+st.center[2]+35];
+    else if(near.type==='returnGate')p=[st.gate[0],st.gate[1]+34];
+    else if(near.type==='npc'){const n=placeNpcs().find(v=>v.b.id===near.b.id);
+      if(n)p=[n.x,n.y+6]}
+    x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
+    x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);
+    x.stroke();
+    if(near.type==='returnGate')
+      label(st.gate[0],st.gate[1]-150,'🏰 برگشت به شهر خاکستر','#ffd75e')}
+  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
+  x.ellipse(hero.x,hero.y+6,27,8,0,0,7);x.stroke();
+  const ents=[];
+  const gateSide=st.gate[0]<300||st.gate[0]>1748;
+  ents.push({y:st.gate[1]+40,x:st.gate[0],
+    f:()=>drawCityEntity(gateSide?7:6,st.gate[0],st.gate[1]+40,
+      gateSide?250:320,gateSide?260:290,0)});
+  ents.push({y:st.center[1]+105,x:st.center[0],
+    f:()=>drawSettlementCentre(st)});
+  for(const lp of[[st.center[0]-330,st.center[1]+40],
+      [st.center[0]+330,st.center[1]+40],
+      [st.gate[0]+(gateSide?170:-190),st.gate[1]+90]])
+    ents.push({y:lp[1],x:lp[0],f:()=>drawCityEntity(10,lp[0],lp[1],76,180,0)});
+  for(const b of placeBuildings()){
+    ents.push({y:b.y,x:b.x,
+      f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b.id===b.id)});
+    ents.push({y:b.y+72,x:b.x,
+      f:()=>drawBuildingFront(b,null,2048,2027)})}
+  for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
+  for(const rp of remotePlayers.values())if(rp.scene===scene)
+    ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
+  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
+  ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
+  ents.sort((a,b)=>a.y-b.y);
+  const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+240;
+  const vx0=cam.x-cam.viewW/2-340,vx1=cam.x+cam.viewW/2+340;
+  for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f()};
