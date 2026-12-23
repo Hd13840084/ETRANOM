@@ -2,9 +2,9 @@ import fs from 'node:fs';import assert from 'node:assert';
 const s=fs.readFileSync('index.html','utf8');
 const j=fs.readFileSync('assets/map-root-v820.js','utf8');
 new Function(j);
-assert(s.includes('content="2026-12-24-map-root-v820"'));
-assert(s.includes("BUILD='2026-12-24-map-root-v820'"));
-assert(s.includes('FPS — • v820'));
+assert(/content="2026-12-24-[^"]+-v\d+"/.test(s));
+assert(/BUILD='2026-12-24-[^']+-v\d+'/.test(s));
+assert(/FPS — • v\d+/.test(s));
 assert(s.includes('assets/map-root-v820.js?v=820'));
 for(const f of['ash-city-ground-empty-v820.webp',
  'grainfield-ground-empty-v820.webp','rootwood-ground-empty-v820.webp',

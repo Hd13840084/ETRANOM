@@ -13,8 +13,13 @@ openPanel(h+closeBtn)}
 function setDifficulty(k){if(!DIFFS.some(d=>d[0]===k))return toast('این سختی وجود ندارد.');if(diffInfo()[0]===k)return toast('🌋 سختی منطقه‌ها همین حالا '+diffInfo()[1]+' است.');S.difficulty=k; /* v404/v529 difficulty guard and feedback */save();toast('🌋 سختی منطقه‌ها: '+diffInfo()[1]);showDifficulty()}
 const RECIPES=[
 ['تیغه خاکستر','⚔️',1,5,2,0,'حمله +۲'],['زره ریشه‌پوش','🛡️',1,8,0,2,'دفاع +۲'],
+['شنل نی پژواک','🌫️',2,8,1,2,'حمله +۱ دفاع +۲'], /* v824 region 2 material recipe */
 ['چکش آهن سرد','🔨',3,10,4,0,'حمله +۴'],['سپر صدف طوفان','🐚',4,12,0,4,'دفاع +۴'],
-['تیغه هاگ نورانی','🍄',6,16,7,0,'حمله +۷'],['زره یخ ابدی','❄️',9,24,0,9,'دفاع +۹'],
+['آینه خرده‌شیشه','🏜️',5,14,5,1,'حمله +۵ دفاع +۱'], /* v825 region 5 material recipe */
+['تیغه هاگ نورانی','🍄',6,16,7,0,'حمله +۷'],
+['چرخ‌دنده ساعت‌شکن','🕰️',7,20,8,2,'حمله +۸ دفاع +۲'], /* v826 region 7 material recipe */
+['زره سنگ گدازه','🌋',8,24,3,8,'حمله +۳ دفاع +۸'], /* v827 region 8 material recipe */
+['زره یخ ابدی','❄️',9,24,0,9,'دفاع +۹'],
 ['شمشیر تاج خاکستر','👑',10,40,14,6,'حمله +۱۴ دفاع +۶']];
 function cheapestNamedLoot(){const opts=Object.entries((S.loot&&S.loot.named)||{}).filter(([,q])=>q>0).map(([name,qty])=>({name,qty,value:typeof namedLootValue==='function'?namedLootValue(name):16}));opts.sort((a,b)=>a.value-b.value||a.name.localeCompare(b.name,'fa'));return opts[0]||null} /* v355 cheapest named catalyst, never burn the dearest drop by accident */
 function namedEnchantChance(v){return v>=150?.95:v>=50?.85:.75}
@@ -29,6 +34,8 @@ if(cat){const ch=Math.round(namedEnchantChance(cat.value)*100);
 h+=IT+'🎁 <b>افسون با غنیمت نام‌دار</b> — ارزان‌ترین غنیمتت «'+escHtml(cat.name)+'» (ارزش نزد رن 🪙 '+fa(cat.value)+'، داری '+fa(cat.qty)+') در کوره می‌سوزد؛ شانس '+fa(ch)+'٪ حمله +۲، شکست غنیمت را می‌سوزاند. غنیمت گران‌تر دست نمی‌خورد.'+
 '<div class="row"><button class="btn gold" onclick="enchantNamedLoot()">🎁 افسون با '+escHtml(cat.name)+'</button></div></div>'}
 else h+=IT+'🎁 <b>افسون با غنیمت نام‌دار</b> — هنوز غنیمت نام‌دار هیولا نداری؛ از هیولاها دراپ نام‌دار بگیر تا کوره با شانس بالاتر افسون کند.</div>';
+h+=IT+'🧺 <b>پک جنگل سوخته</b> — ۲۶۰ آیتم و ۲۶۰ دستور منبع با ۴۲ ماده منطقه ۱؛ ماده از هیولاهای جنگل سوخته می‌افتد و آیتم ساخته‌شده پوشیده می‌شود.'+
+'<div class="row"><button class="btn gold" onclick="showSourcePack828(0)">🧺 باز کردن پک منبع</button></div></div>'; /* v828 source pack inside existing forge panel, no extra HUD button */
 window.__namedCatalyst355={cheapestOnly:true,chanceByValue:true};
 openPanel(h+closeBtn)}
 function craftItem(i){const r=RECIPES[i];if(!r)return toast('این دستور ساخت وجود ندارد.'); /* v452 craft feedback */if(!S.loot||typeof S.loot!=='object')S.loot={};const key='r'+r[2]; /* v404 recipe guard */
