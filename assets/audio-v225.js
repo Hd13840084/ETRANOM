@@ -32,10 +32,10 @@ AUDIO_REGION_SCENES.forEach((sc,i)=>{AUDIO_SCENES['r'+(i+1)]=
 window.__regionAudio327={regions:AUDIO_REGION_SCENES.map((sc,i)=>
 ({region:i+1,name:REGIONS[i].name,base:sc.base,wave:sc.wave,tempo:sc.tempo})),
 settlements:['grainfield','rootwood','ironhollow'],bossRoom:true};
-function audioState(){if(!S.audio||typeof S.audio!=='object')S.audio={};
-if(S.audio.music===undefined)S.audio.music=true;
-if(S.audio.sfx===undefined)S.audio.sfx=true;
-if(!isFinite(S.audio.volume))S.audio.volume=.6;return S.audio}
+function audioState(){ /* v379 audio caps: edited save cannot set volume 999 or non-boolean toggles */
+if(!S.audio||typeof S.audio!=='object'||Array.isArray(S.audio))S.audio={};
+S.audio={music:S.audio.music!==false,sfx:S.audio.sfx!==false,
+volume:isFinite(S.audio.volume)?clamp(S.audio.volume,0,1):.6};return S.audio}
 let audioCtx=null,audioGain=null,audioTimer=null,audioStep=0,audioSceneKey='';
 function audioEnsure(){const a=audioState();
 try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();

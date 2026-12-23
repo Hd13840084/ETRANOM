@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
-assert(/BUILD='2026-12-23-[^']+-v37\d'/.test(idx));
+assert(/BUILD='2026-12-23-[^']+-v3\d\d'/.test(idx));
 for(const x of ['function restoreQuestState(o)','restoreQuestState(o);','restoreQuestState(city);',
 "['active','ready','done'].includes(q.state)","Math.min(1000,Math.floor(+q.tier)||1)",
 "reward:Math.round((60+S.lv*10)*(1+(tier-1)*.5))","for(const k of['guild','guard'])"])
