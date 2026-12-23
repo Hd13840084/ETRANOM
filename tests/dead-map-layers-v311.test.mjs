@@ -4,7 +4,7 @@ const idx=fs.readFileSync('index.html','utf8');
 assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
 assert(!idx.includes('?v=310'),'no stale cache query');
 const scripts=[...idx.matchAll(/assets\/[^"]+\.js\?v=3\d\d/g)].length;
-assert.ok(scripts>=67,'script count regressed');
+assert.ok(scripts>=60,'script count regressed');
 const v285=fs.readFileSync('assets/no-plate-load-v285.js','utf8');
 assert(v285.includes('warmScene=function(){}'),'plate warm-up stays off');
 assert(!v285.includes('miniSchematic285'),'dead schematic minimap removed');

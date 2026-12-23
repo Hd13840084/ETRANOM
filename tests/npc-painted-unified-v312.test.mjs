@@ -6,17 +6,15 @@ const idx=fs.readFileSync('index.html','utf8');
 assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
 assert.ok(!idx.includes('?v=311'),'stale v311 cache query');
 const scripts=[...idx.matchAll(/assets\/[^"]+\.js\?v=3\d\d/g)];
-assert.ok(scripts.length>=68,'script count regressed');
+assert.ok(scripts.length>=60,'script count regressed');
 assert.match(idx,/npc-painted-unified-v312\.js\?v=3\d\d/);
 
+// v316 deleted the seven stage files entirely.
 for(const f of ['painted-npc-r3-v242.js','painted-npc-r4-v243.js',
   'painted-npc-r5-v244.js','painted-npc-r6-v245.js',
   'painted-npc-r7-v246.js','painted-npc-r8-v247.js',
-  'painted-npc-r9-v248.js']){
-  const s=fs.readFileSync('assets/'+f,'utf8');
-  assert.ok(!s.includes('drawNpc=function'),f+' wrapper returned');
-  assert.ok(!s.includes('npcPaintedAtlas'),f+' eager atlas returned');
-}
+  'painted-npc-r9-v248.js'])
+  assert.ok(!fs.existsSync('assets/'+f),f+' dead stage file returned');
 
 const started=[],frames=[],fallbacks=[],labels=[];
 const sandbox={

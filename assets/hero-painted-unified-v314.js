@@ -7,6 +7,19 @@
    player sheet. At most the current and previous class sheets stay decoded
    after a class change. Rich-city design v291 is not applied; no extra
    button, no new SQL, Eron resources untouched. */
+/* v316: the seven class sheets that stage files v242-v245 used to
+   register (assassin..summoner) live here now; those files and the
+   v246-v248 count-only files are deleted, together with their stale
+   __distinctBodies overwrites and the never-read PAINTED_FILE map.
+   Sheets stay lazy: loadPlate only records the source until
+   plateReady starts the selected class. */
+for(const [cls,file] of [['assassin','hero-assassin-painted-v242'],
+  ['gunner','hero-gunner-painted-v242'],['monk','hero-monk-painted-v243'],
+  ['paladin','hero-paladin-painted-v243'],
+  ['priest','hero-priest-painted-v244'],
+  ['shaman','hero-shaman-painted-v244'],
+  ['summoner','hero-summoner-painted-v245']])
+  paintedSheets[cls]=loadPlate(new Image(),'assets/'+file+'.webp?v='+BUILD);
 (function(){
   const keep=[];
   function prune(current){

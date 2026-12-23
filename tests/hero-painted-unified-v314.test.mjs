@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const idx=fs.readFileSync('index.html','utf8');
 assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
 assert.ok(!idx.includes('?v=313'),'stale v313 cache query');
-assert.ok([...idx.matchAll(/assets\/[^"]+\.js\?v=3\d\d/g)].length>=70);
+assert.ok([...idx.matchAll(/assets\/[^"]+\.js\?v=3\d\d/g)].length>=60);
 assert.match(idx,/hero-painted-unified-v314\.js\?v=3\d\d/);
 assert.ok(idx.includes('window.__heroPaintedSheet314()'),
   'base drawHero must draw the decoded painted sheet directly');
@@ -21,7 +21,10 @@ for(const cls of classes)paintedSheets[cls]={cls,_started:false,
   _ready:false,_decoded:false,_tries:0,src:'x',
   removeAttribute(){this.src=''}};
 const oldHeroAnim={cls:'grounded-v207'};
-const sandbox={console,window:{},S:{cls:'warrior'},paintedSheets,
+const sandbox={console,window:{},Image:class{},BUILD:'x',
+  loadPlate:(im,src)=>({src,_started:false,_ready:false,_decoded:false,
+    _tries:0,removeAttribute(){this.src=''}}),
+  S:{cls:'warrior'},paintedSheets,
   oldHeroAnim,
   plateReady(im){if(!im._started){im._started=true;im._ready=true;
     im._decoded=true}return im._ready}};
