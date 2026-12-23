@@ -37,7 +37,7 @@ drawHero=function(alpha){_drawHero279(entranceAnim?alpha:1)};
 /* market stall fades whole when hero behind it: body+ring stay visible */
 const _drawCityEntity279=drawCityEntity;
 drawCityEntity=function(cell,px,py,w,h,rot){
-  if(cell===9&&scene==='city'&&hero.y<py&&Math.abs(hero.x-px)<w*.55){
+  if(cell===9&&scene==='city'&&hero.y<py+18&&Math.abs(hero.x-px)<w*.88){ /* v290 whole stall fades across its sprite */
     x.save();x.globalAlpha=.32;_drawCityEntity279(cell,px,py,w,h,rot);
     x.restore();return}
   _drawCityEntity279(cell,px,py,w,h,rot)};

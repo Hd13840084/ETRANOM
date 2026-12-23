@@ -141,7 +141,13 @@ drawHero=function(alpha){
 const _solidAt235=solidAt;
 solidAt=function(px,py){if(_solidAt235(px,py))return true;
   if(scene==='in')return false;
-  for(const p of envPropsAround(px,py,300)){
+  /* v290: direct footprint scan; envPropsAround sorted/sliced on every
+     collision probe and was a major low-FPS cost. Outside props are
+     generated around the probe without sorting. */
+  const props=scene==='outside'?envOutsideProps(px,py,360):envAllProps();
+  if(!props)return false;
+  for(const p of props){
+    if(Math.abs(p.x-px)>90||Math.abs(p.y-py)>90)continue;
     const r=ENV_SOLID[p.type];
     if(r&&dist(px,py,p.x,p.y)<r*p.s)return true}
   return false};

@@ -24,6 +24,9 @@ function buildRegionGround(key,r,zi){
   const th=REGION_GROUND[r-1];
   const c=document.createElement('canvas');c.width=2048;c.height=2027;
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;
+  g.fillStyle=['#4a3426','#2e4a3e','#77879a','#8a6a42','#46345e',
+    '#5e2e20','#35402f','#3e5a6e','#6e8296','#4a2430'][r-1]||'#3a3a44';
+  g.fillRect(0,0,2048,2027); /* v290 Region 1 can never render black */
   for(let ty=0;ty<2027;ty+=256)for(let tx=0;tx<2048;tx+=256)
     settleTile(g,th.base,tx,ty,256,256);
   g.fillStyle=th.tint;g.fillRect(0,0,2048,2027);

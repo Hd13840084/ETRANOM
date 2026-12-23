@@ -20,7 +20,7 @@ drawBuildingFront=function(b){
   if(!plateReady(atlas)){drawBuildingFallback(b);return}
   const cell=city?CITY_BUILDING_CELL[b.id]:SETTLE_BUILDING_CELL[b.id];
   const box=cityBuildingBox(b),f=b.fp;
-  const behind=hero.y<box.baseY+10&&hero.x>f[0]-24&&hero.x<f[1]+24;
+  const behind=hero.y<box.baseY+18&&hero.x>box.x-18&&hero.x<box.x+box.w+18; /* v290 sprite box, not narrower footprint: no head/feet-only occlusion */
   x.save();
   x.fillStyle='rgba(0,0,0,.22)';
   x.beginPath();

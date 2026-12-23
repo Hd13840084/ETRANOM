@@ -74,15 +74,20 @@ function buildCityGround(){
   stoneArea(()=>wavyV(1024,128));
   stoneArea(()=>wavyH(1024,128));
   stoneArea(()=>{g.beginPath();g.ellipse(1024,1024,430,400,0,0,7);g.clip()});
-  for(let i=0;i<1400;i++){const vert=i%2===0,t=rnd(i,21)*(vert?WORLD.h:WORLD.w);
+  for(let i=0;i<700;i++){const vert=i%2===0,t=rnd(i,21)*(vert?WORLD.h:WORLD.w);
     const off=(rnd(i,22)<.5?-1:1)*(112+rnd(i,23)*46);
     const px=vert?1024+off:t,py=vert?t:1024+off;
-    g.fillStyle='rgba(84,104,63,.55)';g.beginPath();
+    g.fillStyle='rgba(84,104,63,.26)';g.beginPath();
     g.ellipse(px,py,10+rnd(i,24)*20,6+rnd(i,25)*10,rnd(i,26)*3,0,7);g.fill()}
   /* feather every stone/grass boundary with soft grass rings */
-  for(let i=0;i<6;i++){g.save();g.strokeStyle='rgba(74,93,58,'+(.26-i*.04)+')';
-    g.lineWidth=30-i*4;g.beginPath();
+  for(let i=0;i<6;i++){g.save();g.strokeStyle='rgba(74,93,58,'+(.20-i*.028)+')';
+    g.lineWidth=46-i*6;g.beginPath();
     g.ellipse(1024,1024,430-i*8,400-i*8,0,0,7);g.stroke();g.restore()}
+  for(let i=0;i<260;i++){const vert=i%2===0,t=rnd(i,31)*(vert?WORLD.h:WORLD.w);
+    const off=(rnd(i,32)<.5?-1:1)*(118+rnd(i,33)*34);
+    const px=vert?1024+off:t,py=vert?t:1024+off;
+    g.fillStyle=i%3?'rgba(84,104,63,.13)':'rgba(150,145,130,.10)';
+    g.beginPath();g.ellipse(px,py,34+rnd(i,34)*58,16+rnd(i,35)*26,rnd(i,36)*3,0,7);g.fill()}
   for(const b of B){const gr=g.createRadialGradient(b.x,b.y+18,30,b.x,b.y+18,190);
     gr.addColorStop(0,'rgba(96,80,58,.38)');gr.addColorStop(.65,'rgba(96,80,58,.18)');
     gr.addColorStop(1,'rgba(96,80,58,0)');g.save();g.fillStyle=gr;
@@ -119,9 +124,8 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
   const gx1=Math.min(WORLD.w,cam.x+cam.viewW/2+40),gy1=Math.min(WORLD.h,cam.y+cam.viewH/2+40);
   if(gx1>gx0&&gy1>gy0)x.drawImage(cityGroundCache,gx0,gy0,gx1-gx0,gy1-gy0,gx0,gy0,gx1-gx0,gy1-gy0);
   for(const g of GATES)drawGateGlow(g);
-  if(near&&!hero.moving&&dist(hero.x,hero.y,near.b?near.b.x:near.g?near.g.x:FOUNTAIN.x,near.b?near.b.y:near.g?near.g.y:FOUNTAIN.y)<300){let p=[hero.x,hero.y+6];
+  if(near&&near.type!=='fountain'&&!hero.moving&&dist(hero.x,hero.y,near.b?near.b.x:near.g?near.g.x:FOUNTAIN.x,near.b?near.b.y:near.g?near.g.y:FOUNTAIN.y)<300){let p=[hero.x,hero.y+6];
     if(near.type==='entrance')p=[near.b.x,near.b.y+42];
-    else if(near.type==='fountain')p=[FOUNTAIN.x,FOUNTAIN.y+165];
     else if(near.type==='gate')p=[near.g.x,near.g.y+34];
     else if(near.type==='npc'){const n=npcs.find(v=>v.b===near.b);
       if(n)p=[n.x,n.y+6]}

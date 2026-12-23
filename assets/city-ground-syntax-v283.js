@@ -10,7 +10,7 @@
    never seen standing on the gate roof; market stall gets its label. */
 const _drawCityEntity283=drawCityEntity;
 drawCityEntity=function(cell,px,py,w,h,rot){
-  if((cell===6||cell===7)&&hero.y<py-6&&Math.abs(hero.x-px)<w*.62){
+  if((cell===6||cell===7)&&hero.y<py+18&&Math.abs(hero.x-px)<w*.92){ /* v290 gate/tower sprite fades across full width */
     x.save();x.globalAlpha=.34;_drawCityEntity283(cell,px,py,w,h,rot);
     x.restore();return}
   _drawCityEntity283(cell,px,py,w,h,rot);

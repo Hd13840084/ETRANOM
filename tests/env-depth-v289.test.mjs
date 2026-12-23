@@ -2,8 +2,8 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.js')))
   new vm.Script(fs.readFileSync('assets/'+f,'utf8'),{filename:f});
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-env-depth-v289/);
-assert.ok(!idx.includes('?v=288'),'stale script cache version');
+assert.match(idx,/2026-12-23-live-faults-v290/);
+assert.ok(!idx.includes('?v=289'),'stale script cache version');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 assert.match(env,/function envDepthEntities\(cam\)/);
 assert.ok(!env.includes('for(const p of props)if(p.y<=hero.y)drawEnvProp(p)'),

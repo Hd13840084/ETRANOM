@@ -58,6 +58,8 @@ function buildSettlementGround(id){
   const st=SETTLEMENTS[id],th=SETTLE_GROUND[id];
   const c=document.createElement('canvas');c.width=2048;c.height=2027;
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;
+  g.fillStyle=id==='rootwood'?'#2d4a32':id==='ironhollow'?'#554a42':'#66703f';
+  g.fillRect(0,0,2048,2027); /* v290 never a black/transparent ground */
   for(let ty=0;ty<2027;ty+=256)for(let tx=0;tx<2048;tx+=256)
     settleTile(g,th.base,tx,ty,256,256);
   g.fillStyle=th.tint;g.fillRect(0,0,2048,2027);
