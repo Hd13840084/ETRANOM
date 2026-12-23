@@ -85,7 +85,7 @@ chooseHouseType253=async function(d,p,t){
 };
 chooseHouseType=chooseHouseType253;
 deliverHouseMats253=async function(d,p){
-  const b=houseBuildState253();if(!b||b.complete||b.district!==d||b.plot!==p)return; /* v408 deliver own plot only */
+  const b=houseBuildState253();if(!b||b.complete||b.district!==d||b.plot!==p)return toast('ساخت فعالی در این قطعه نداری.'); /* v408/v453 deliver feedback */
   const stage=b.stage+1;let moved=0,rejected=false;
   await houseFlush255();
   for(const m of houseStageMats(b.type,stage)){
@@ -104,7 +104,7 @@ deliverHouseMats253=async function(d,p){
   showHouseBuild253(d,p);
 };
 buildHouseStage253=async function(d,p){
-  const b=houseBuildState253();if(!b||b.complete||b.district!==d||b.plot!==p)return; /* v408 build own plot only */
+  const b=houseBuildState253();if(!b||b.complete||b.district!==d||b.plot!==p)return toast('ساخت فعالی در این قطعه نداری.'); /* v408/v453 build feedback */
   const stage=b.stage+1,mats=houseStageMats(b.type,stage);
   if(!mats.every(m=>(b.delivered[m.key]||0)>=m.n))
     return toast('مواد این مرحله کامل تحویل نشده است.');

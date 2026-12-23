@@ -70,19 +70,19 @@ openPanel(h+closeBtn)}
 function claimAch(id){const a=ACHIEVEMENTS.find(v=>v[0]===id),c=counterState();achievementState374(); /* v401 claim state always exists */
 if(!a||S.ach[id]||a[4](c)<a[5])return toast('این دستاورد آماده نیست.');
 if((S.coins||0)>=999999999)return toast('سکه‌ات به سقف رسیده؛ جایزه دستاورد هدر نمی‌رود.'); /* v431 achievement claim waste guard */
-S.ach[id]=Date.now();S.coins=Math.min(999999999,(S.coins||0)+a[6]); /* v393 reward cap */hud();save();achSync();beep(990);
-toast(a[1]+' دستاورد «'+a[2]+'» کامل شد؛ 🪙 '+fa(a[6]));showAchProf()}
-function doProfession(k){const p=profState(),pr=p[k];if(!pr)return;
+S.ach[id]=Date.now();const _cg=Math.min(a[6],Math.max(0,999999999-(S.coins||0)));S.coins=Math.min(999999999,(S.coins||0)+_cg); /* v393/v451 honest achievement reward */hud();save();achSync();beep(990);
+toast(a[1]+' دستاورد «'+a[2]+'» کامل شد؛ 🪙 +'+fa(_cg));showAchProf()}
+function doProfession(k){const p=profState(),pr=p[k];if(!pr)return toast('این حرفه وجود ندارد.'); /* v451 profession feedback */
 if(S.profVigor<20)return toast('⚡ توان حرفه کم است؛ با گذر زمان برمی‌گردد.');
 if(pr.lv>=ACH_CAPS374.profLv){const _mr=Math.min(10,Math.ceil(S.lv/10)),_full={herb:(S.pot||0)>=9999,mine:((S.loot&&S.loot['r'+_mr])||0)>=999999,hunt:(S.skin||0)>=999999,fish:S.hp>=maxHp()&&S.mp>=maxMp(),smith:(S.atkBonus||0)>=5000,scribe:S.lv>=100&&(S.ashBond||0)>=100000}[k];if(_full)return toast('این حرفه و محصولش کامل‌اند؛ توان حرفه هدر نمی‌رود.')} /* v430 profession waste guard */
 S.profVigor-=20;pr.xp=Math.min(ACH_CAPS374.profXp,pr.xp+25);let msg='';
-if(k==='herb'){S.pot=Math.min(9999,(S.pot||0)+1);msg='🧪 معجون جان +۱'}
+if(k==='herb'){const _g=Math.min(1,Math.max(0,9999-(S.pot||0)));S.pot=Math.min(9999,(S.pot||0)+_g);msg='🧪 معجون جان +'+fa(_g)} /* v451 honest profession output */
 else if(k==='mine'){if(!S.loot)S.loot={};const r=Math.min(10,Math.ceil(S.lv/10));
-S.loot['r'+r]=Math.min(999999,(S.loot['r'+r]||0)+2);msg=REGION_LOOT[r-1][1]+' '+REGION_LOOT[r-1][0]+' از '+REGIONS[r-1].name+' +۲'}
-else if(k==='hunt'){S.skin=Math.min(999999,(S.skin||0)+2);msg='🦴 پوست خاکستر +۲'}
+const _g=Math.min(2,Math.max(0,999999-(S.loot['r'+r]||0)));S.loot['r'+r]=Math.min(999999,(S.loot['r'+r]||0)+_g);msg=REGION_LOOT[r-1][1]+' '+REGION_LOOT[r-1][0]+' از '+REGIONS[r-1].name+' +'+fa(_g)}
+else if(k==='hunt'){const _g=Math.min(2,Math.max(0,999999-(S.skin||0)));S.skin=Math.min(999999,(S.skin||0)+_g);msg='🦴 پوست خاکستر +'+fa(_g)}
 else if(k==='fish'){S.hp=maxHp();S.mp=maxMp();msg='🎣 جان و مانا کامل شد'}
-else if(k==='smith'){S.atkBonus=Math.min(5000,(S.atkBonus||0)+1); /* v393 in-session cap matches restore */msg='🔨 حمله +۱ برای همیشه'}
-else{S.ashBond=Math.min(100000,(S.ashBond||0)+1);gainXp(40);msg='📜 تجربه +۴۰ و پیوند خاکستر +۱'}
+else if(k==='smith'){const _g=Math.min(1,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+_g); /* v393/v451 honest profession output */msg='🔨 حمله +'+fa(_g)+' برای همیشه'}
+else{const _g=Math.min(1,Math.max(0,100000-(S.ashBond||0)));S.ashBond=Math.min(100000,(S.ashBond||0)+_g);gainXp(40);msg='📜 تجربه +'+fa(S.lv>=100?0:40)+' و پیوند خاکستر +'+fa(_g)}
 let leveled=false;
 while(pr.lv<ACH_CAPS374.profLv&&pr.xp>=pr.lv*100){pr.xp-=pr.lv*100;pr.lv++;leveled=true;
 S.ashBond=Math.min(100000,(S.ashBond||0)+2);

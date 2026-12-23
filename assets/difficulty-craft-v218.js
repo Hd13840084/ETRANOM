@@ -31,18 +31,18 @@ h+=IT+'🎁 <b>افسون با غنیمت نام‌دار</b> — ارزان‌�
 else h+=IT+'🎁 <b>افسون با غنیمت نام‌دار</b> — هنوز غنیمت نام‌دار هیولا نداری؛ از هیولاها دراپ نام‌دار بگیر تا کوره با شانس بالاتر افسون کند.</div>';
 window.__namedCatalyst355={cheapestOnly:true,chanceByValue:true};
 openPanel(h+closeBtn)}
-function craftItem(i){const r=RECIPES[i];if(!r)return;if(!S.loot||typeof S.loot!=='object')S.loot={};const key='r'+r[2]; /* v404 recipe guard */
+function craftItem(i){const r=RECIPES[i];if(!r)return toast('این دستور ساخت وجود ندارد.'); /* v452 craft feedback */if(!S.loot||typeof S.loot!=='object')S.loot={};const key='r'+r[2]; /* v404 recipe guard */
 if((!r[4]||(S.atkBonus||0)>=5000)&&(!r[5]||(S.defBonus||0)>=5000))return toast('پاداش این ساخت به سقف رسیده؛ ماده هدر نمی‌رود.'); /* v420 craft cap guard */
 if((S.loot[key]||0)<r[3])return toast(REGION_LOOT[r[2]-1][0]+' کم است؛ '+fa(r[3])+' لازم است.');
-S.loot[key]-=r[3];S.atkBonus=Math.min(5000,(S.atkBonus||0)+r[4]);S.defBonus=Math.min(5000,(S.defBonus||0)+r[5]); /* v397 craft bonus caps */
-refreshHeroStats();hud();save();beep(990);toast(r[1]+' '+r[0]+' ساخته شد؛ '+r[6]);showCraft()}
+S.loot[key]-=r[3];const _ag=Math.min(r[4]||0,Math.max(0,5000-(S.atkBonus||0))),_dg=Math.min(r[5]||0,Math.max(0,5000-(S.defBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+_ag);S.defBonus=Math.min(5000,(S.defBonus||0)+_dg); /* v397/v452 honest craft bonus */
+refreshHeroStats();hud();save();beep(990);toast(r[1]+' '+r[0]+' ساخته شد؛ حمله +'+fa(_ag)+' و دفاع +'+fa(_dg));showCraft()}
 function enchantAsh(){if((S.atkBonus||0)>=5000)return toast('حمله‌ات به سقف رسیده؛ پوست هدر نمی‌رود.');if(S.skin<3)return toast('۳ پوست خاکستر لازم است.');
-S.skin-=3;if(Math.random()<.65){S.atkBonus=Math.min(5000,(S.atkBonus||0)+2);refreshHeroStats();toast('🔮 افسون گرفت؛ حمله +۲')}
+S.skin-=3;if(Math.random()<.65){const _g=Math.min(2,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+_g);refreshHeroStats();toast('🔮 افسون گرفت؛ حمله +'+fa(_g))} /* v452 honest enchant */
 else toast('💨 افسون شکست و پوست‌ها سوخت.');
 hud();save();showCraft()}
 
 function enchantNamedLoot(){if((S.atkBonus||0)>=5000)return toast('حمله‌ات به سقف رسیده؛ غنیمت هدر نمی‌رود.');const cat=cheapestNamedLoot();if(!cat)return toast('غنیمت نام‌داری برای افسون نداری.');
 S.loot.named[cat.name]--;if(S.loot.named[cat.name]<=0)delete S.loot.named[cat.name];
-if(Math.random()<namedEnchantChance(cat.value)){S.atkBonus=Math.min(5000,(S.atkBonus||0)+2);refreshHeroStats();toast('🎁 افسون «'+cat.name+'» گرفت؛ حمله +۲')}
+if(Math.random()<namedEnchantChance(cat.value)){const _g=Math.min(2,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+_g);refreshHeroStats();toast('🎁 افسون «'+cat.name+'» گرفت؛ حمله +'+fa(_g))}
 else toast('💨 افسون «'+cat.name+'» شکست و غنیمت سوخت.');
 hud();save();showCraft()} /* v355 named loot catalyst in ash forge */

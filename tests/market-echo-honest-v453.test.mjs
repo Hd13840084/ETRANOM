@@ -1,0 +1,17 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const idx=read('index.html'),ach=read('assets/ach-prof-v221.js'),craft=read('assets/difficulty-craft-v218.js'),wear=read('assets/ash-wear-v211.js'),house=read('assets/house-integrity-v255.js');
+for(const x of ['v450 market busy feedback','v450 no self-trade escrow','v450 bid feedback','v450 echo busy feedback','v450 echo self/wager guards','v450 echo index feedback'])assert(idx.includes(x),x);
+for(const x of ['v451 honest achievement reward','v451 profession feedback','v451 honest profession output'])assert(ach.includes(x),x);
+for(const x of ['v452 craft feedback','v452 honest craft bonus','v452 honest enchant'])assert(craft.includes(x),x);
+for(const x of ['v452 repair feedback','v452 honest temper rounds'])assert(wear.includes(x),x);
+assert(house.includes('v453 deliver feedback')&&house.includes('v453 build feedback'));
+assert(idx.includes('market-echo-honest-v453'));
+assert(!idx.includes('?v=449'),'stale script cache');
+assert((idx.match(/\?v=453/g)||[]).length>=60,'script cache v453');
+const fit=(cur,cap,want)=>Math.min(want,Math.max(0,cap-cur));
+assert.equal(fit(495,500,10),5);
+assert.equal(fit(999999,999999,2),0);
+assert.equal(fit(4999,5000,2),1);
+console.log('market-echo-honest-v453 ok');
