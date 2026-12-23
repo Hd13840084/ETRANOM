@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-sign-out-drain-v300/);
-assert.match(idx,/assets\/sign-out-drain-v300\.js\?v=300/);
-assert.ok(!idx.includes('?v=299'),'stale v299 script cache query remains');
+assert.match(idx,/2026-12-23-remaining-write-drain-v301/);
+assert.match(idx,/assets\/sign-out-drain-v300\.js\?v=301/);
+assert.ok(!idx.includes('?v=300'),'stale v300 script cache query remains');
 assert.ok(!idx.includes('ash-city-rich-separate-entities-design-v291'),
   'unapproved rich-city design v291 was applied');
 
