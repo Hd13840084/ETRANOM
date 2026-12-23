@@ -60,23 +60,23 @@ t.floor=0;t.stats={};t.choices=null;t.lockUntil=S.lv+20;hud();save();showTower()
 function mirrorFight(){const he=heroStats();startBattle({mob:'پژواک آینه‌ای '+profileName+' — '+he.className,mobIcon:'🪞',
 classSprite:he.cls,lv:S.lv,name:'آینهٔ ارتقا',mirror:true})}
 function battleVictoryHooks(mob,ee){S.souls=(S.souls||0)+1;
-if(S.souls%500===0){S.atkBonus=(S.atkBonus||0)+12;toast('💎 سلاح روح‌دار ارتقا یافت؛ حمله +۱۲')}
+if(S.souls%500===0){S.atkBonus=Math.min(5000,(S.atkBonus||0)+12);toast('💎 سلاح روح‌دار ارتقا یافت؛ حمله +۱۲')}
 if(mob&&mob.tower)setTimeout(towerWin,600);
-if(mob&&mob.mirror){S.atkBonus=(S.atkBonus||0)+3;S.defBonus=(S.defBonus||0)+3;refreshHeroStats();
+if(mob&&mob.mirror){S.atkBonus=Math.min(5000,(S.atkBonus||0)+3);S.defBonus=Math.min(5000,(S.defBonus||0)+3);refreshHeroStats();
 setTimeout(()=>toast('🪞 آینه شکست؛ ارتقا گرفتی: حمله و دفاع +۳'),600)}
 if(ee&&(ee.rank==='boss'||ee.rank==='miniboss')){
 if(Math.random()<.12){S.skillStones=(S.skillStones||0)+1;setTimeout(()=>toast('🪨 سنگ مهارت باس افتاد!'),700)}
-if(ee.rank==='boss'&&!S.cursed&&Math.random()<.08){S.cursed={left:50};S.atkBonus=(S.atkBonus||0)+60;
+if(ee.rank==='boss'&&!S.cursed&&Math.random()<.08){S.cursed={left:50};S.atkBonus=Math.min(5000,(S.atkBonus||0)+60);
 setTimeout(()=>toast('☠️ تجهیزات نفرین‌شده گرفتی؛ حمله +۶۰ برای ۵۰ نبرد، بعد می‌شکند!'),800)}
-if(ee.rank==='boss'&&!S.heritage&&Math.random()<.03){S.heritage=true;S.atkBonus=(S.atkBonus||0)+25;
+if(ee.rank==='boss'&&!S.heritage&&Math.random()<.03){S.heritage=true;S.atkBonus=Math.min(5000,(S.atkBonus||0)+25);
 setTimeout(()=>toast('👑 میراث پنهان گرفتی؛ حمله +۲۵ برای همیشه!'),900)}}
 if(S.cursed){S.cursed.left--;
 if(S.cursed.left<=0){S.cursed=null;S.atkBonus=Math.max(0,(S.atkBonus||0)-60);
 if(Math.random()<.5)S.atkBonus=Math.floor((S.atkBonus||0)*.9);else S.defBonus=Math.floor((S.defBonus||0)*.9);
 refreshHeroStats();setTimeout(()=>toast('💥 تجهیزات نفرین‌شده شکست و ۱۰٪ یک آمارت برای همیشه سوخت!'),1000)}}}
 function breakStone(){if((S.skillStones||0)<1)return toast('سنگ مهارت نداری؛ از باس‌ها می‌افتد.');
-S.skillStones--;S.bossSkills=(S.bossSkills||0)+1;S.atkBonus=(S.atkBonus||0)+4;refreshHeroStats();
+S.skillStones--;S.bossSkills=(S.bossSkills||0)+1;S.atkBonus=Math.min(5000,(S.atkBonus||0)+4);refreshHeroStats();
 hud();save();toast('🪨 سنگ شکست؛ مهارت باسی تازه و حمله +۴');showTower()}
 function fuseSkills(){if((S.bossSkills||0)<2)return toast('دو مهارت باسی لازم است.');
-S.bossSkills-=2;S.fusedSkills=(S.fusedSkills||0)+1;S.atkBonus=(S.atkBonus||0)+10;refreshHeroStats();
+S.bossSkills-=2;S.fusedSkills=(S.fusedSkills||0)+1;S.atkBonus=Math.min(5000,(S.atkBonus||0)+10);refreshHeroStats();
 hud();save();toast('✨ ترکیب مهارت انجام شد؛ مهارت قوی‌تر و حمله +۱۰، امتیاز هر دو مهارت پایه صفر شد.');showTower()}
