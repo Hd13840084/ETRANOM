@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sql = readFileSync(new URL('../database/etranom-fresh-start-supabase-v178.sql', import.meta.url), 'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-region-readability-v179'"), 'build v178');
+assert.ok(html.includes("const BUILD='2026-12-23-monster-body-place-pill-v180'"), 'build v178');
 // fresh start asks twice, deletes from Supabase first, then local save
 for (const k of ['async function resetSave()', 'etranom_fresh_start_v178',
   "supabase.from(table).delete().eq('user_id',currentUser.id)",
