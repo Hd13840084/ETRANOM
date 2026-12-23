@@ -29,6 +29,24 @@ function envCityProps(){const out=[];
   envCluster(out,1024,1435,[['lantern',-330,0,1],['lantern',330,0,1]]);
   envCluster(out,700,1180,[['bench',0,0,.95],['flower',-96,42,.85]]);
   envCluster(out,1348,1180,[['bench',0,0,.95],['flower',96,42,.85]]);
+  /* v565 screenshot-exact fountain ring: four benches diagonal to the
+     blue basin, flower planters and lanterns on the stone ring, all
+     separate y-sorted entities with footprint collision, ring path
+     around the basin stays open (benches outside the basin ellipse). */
+  envCluster(out,724,790,[['bench',0,0,1],['flower',-92,36,.9],['lantern',-150,-30,1]]);
+  envCluster(out,1324,790,[['bench',0,0,1],['flower',92,36,.9],['lantern',150,-30,1]]);
+  envCluster(out,724,1160,[['bench',0,0,1],['flower',-92,36,.9]]);
+  envCluster(out,1324,1160,[['bench',0,0,1],['flower',92,36,.9]]);
+  envCluster(out,860,640,[['lantern',0,0,1],['flower',64,44,.85]]);
+  envCluster(out,1188,640,[['lantern',0,0,1],['flower',-64,44,.85]]);
+  /* v566 hedge + flower rows flanking the continuous stone paths,
+     never on the path itself, like the approved screenshot. */
+  for(const hy of [560,760,1240,1440,1640]){
+    envCluster(out,812,hy,[['bush',0,0,.95],['flower',-70,40,.85]]);
+    envCluster(out,1236,hy,[['bush',0,0,.95],['flower',70,40,.85]])}
+  for(const hx of [560,760,1288,1488]){
+    envCluster(out,hx,812,[['bush',0,0,.95],['grass',66,42,.85]]);
+    envCluster(out,hx,1236,[['bush',0,0,.95],['grass',-66,42,.85]])}
   return out}
 /* ---- Settlements: clusters by houses/fences/water edge, main path empty ---- */
 function envSettlementProps(){const st=SETTLEMENTS[scene];if(!st)return[];
@@ -37,6 +55,12 @@ function envSettlementProps(){const st=SETTLEMENTS[scene];if(!st)return[];
   const anchors=[[315,455],[1735,455],[315,920],[1735,920],[620,1660],[1430,1660],
     [620,620],[1430,620]];
   const out=[];
+  /* v570 settlement centre ring like city screenshot: benches, lanterns
+     and flowers around well/fire, path around centre stays open. */
+  envCluster(out,st.center[0]-300,st.center[1]-170,[['bench',0,0,1],['flower',-92,36,.9],['lantern',-150,-30,1]]);
+  envCluster(out,st.center[0]+300,st.center[1]-170,[['bench',0,0,1],['flower',92,36,.9],['lantern',150,-30,1]]);
+  envCluster(out,st.center[0]-300,st.center[1]+200,[['bench',0,0,1],['flower',-92,36,.9]]);
+  envCluster(out,st.center[0]+300,st.center[1]+200,[['bench',0,0,1],['flower',92,36,.9]]);
   anchors.forEach(([cx,cy],i)=>{
     if(dist(cx,cy,st.center[0],st.center[1])<340)return;
     if(dist(cx,cy,st.gate[0],st.gate[1])<300)return;
@@ -102,8 +126,8 @@ function envAllProps(){if(scene==='outside')return null;
   if(!_envCache[scene])_envCache[scene]=scene==='city'?envCityProps():
     SETTLEMENTS[scene]?envSettlementProps():envRegionProps();
   return _envCache[scene]}
-function envCap(){const base=scene==='city'?12:scene==='outside'?10:
-  SETTLEMENTS[scene]?14:18;
+function envCap(){const base=scene==='city'?30:scene==='outside'?16:
+  SETTLEMENTS[scene]?22:24; /* v565-v572 rich maps like screenshot, halved on slow screens */
   return perfScale<.45?Math.ceil(base/2):base} /* v463 fewer props sooner on slow screens */ /* v303 slow devices draw fewer props */
 function envPropsAround(cx,cy,rad){
   const all=scene==='outside'?envOutsideProps(cx,cy,rad+320):envAllProps();

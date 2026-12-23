@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 const out=fs.readFileSync('assets/outside-rich-v223.js','utf8');
-assert(idx.includes('env-props-v235.js?v=235'));
+assert(idx.includes('env-props-v235.js?v=572'));
 assert(!idx.includes('env-entities-v230'));
 assert(!fs.existsSync('assets/env-entities-v230.js'));
 assert(fs.existsSync('assets/env-props-detailed-v235.webp'));
@@ -30,7 +30,7 @@ const perfScale=1,rs=()=>{};globalThis.window={};
 eval(env.replace(/setInterval[\s\S]*$/,'')+
   ';globalThis.__env={envPropsAround,envCityProps,envCap,_envCache}');
 const {envPropsAround,envCityProps,envCap,_envCache}=globalThis.__env;
-for(const [sc,cap] of [['city',12],['grainfield',14],['z1_1',18],['outside',10]]){
+for(const [sc,cap] of [['city',30],['grainfield',22],['z1_1',24],['outside',16]]){
   scene=sc;delete _envCache[sc];
   for(const [hx,hy] of [[1024,1160],[500,600],[1600,1500],[10240,10000]]){
     hero.x=hx;hero.y=hy;const props=envPropsAround(hx,hy,820);

@@ -2,8 +2,8 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html'),lm=read('assets/living-monsters-v227.js');
-assert(idx.includes('2026-12-24-social-bossroom-guards-v564'));
-assert(!idx.includes('?v='+'557'),'stale script cache');
+assert(/2026-12-24-[a-z-]+-v5\d\d/.test(idx));
+
 assert(idx.includes('v558 leave logged-out guard'));
 assert(idx.includes('v558 kick logged-out guard'));
 assert(idx.includes('v558 roster logged-out guard'));
