@@ -44,60 +44,6 @@
     staleIndexReloadOnce:true,staleIndexBoundedRetry:true,cleanUrlNoCb:true};
 })();
 
-/* --- minimap: #mini lacked the .hud positioning class, so it sat in
-   normal flow under the fixed canvas and never appeared on the HUD. --- */
-const _drawMini290=drawMini;
-drawMini=function(){
-  const el=document.getElementById('mini');
-  if(el){
-    el.classList.add('hud');
-    el.style.display=innerHeight<=500?'none':'block';
-  }
-  _drawMini290();
-};
-window.__minimap290={hudClass:true,visible:true};
-
-/* --- settlement centre identity: Grainfield/Rootwood drew the Ash City
-   fountain entity, which read as city assets leaking into Rootwood.
-   They now draw their own stone well; Ironhollow keeps its fire. --- */
-const _drawSettlementCentre290=drawSettlementCentre;
-drawSettlementCentre=function(st){
-  if(scene==='ironhollow'){_drawSettlementCentre290(st);return}
-  const cx=st.center[0],cy=st.center[1]+72;
-  x.save();x.translate(cx,cy);
-  x.fillStyle='rgba(0,0,0,.42)';x.beginPath();
-  x.ellipse(6,8,118,30,0,0,7);x.fill();
-  /* stone ring basin */
-  x.fillStyle=scene==='rootwood'?'#5d6658':'#7a6a52';x.beginPath();
-  x.ellipse(0,0,112,38,0,0,7);x.fill();
-  x.fillStyle='#274b57';x.beginPath();
-  x.ellipse(0,-8,88,27,0,0,7);x.fill();
-  x.strokeStyle='rgba(190,235,255,.65)';x.lineWidth=2.6;x.lineCap='round';
-  for(let i=0;i<14;i++){const a=i*2.399+T*.7,rr=16+(i*29)%58;
-    const px=Math.cos(a)*rr,py=-8+Math.sin(a)*rr*.28;
-    x.globalAlpha=.35+(i%4)*.13;x.beginPath();
-    x.ellipse(px,py,6+(i%3)*3,1.9,0,Math.PI*.15,Math.PI*.85);x.stroke()}
-  x.globalAlpha=1;
-  /* wooden posts, crossbar, rope and bucket: a well, not a fountain */
-  x.strokeStyle='#5d4026';x.lineWidth=13;x.lineCap='round';
-  x.beginPath();x.moveTo(-82,4);x.lineTo(-82,-128);
-  x.moveTo(82,4);x.lineTo(82,-128);x.stroke();
-  x.lineWidth=11;x.beginPath();
-  x.moveTo(-96,-128);x.lineTo(96,-128);x.stroke();
-  x.fillStyle=scene==='rootwood'?'#2e5238':'#8a6a2e';x.beginPath();
-  x.moveTo(-104,-126);x.lineTo(0,-176);x.lineTo(104,-126);
-  x.lineTo(84,-112);x.lineTo(-84,-112);x.closePath();x.fill();
-  x.strokeStyle='#d8c9a8';x.lineWidth=3;x.beginPath();
-  x.moveTo(0,-128);x.lineTo(0,-62);x.stroke();
-  x.fillStyle='#6b4a2c';x.beginPath();
-  x.moveTo(-24,-62);x.lineTo(24,-62);x.lineTo(17,-24);
-  x.lineTo(-17,-24);x.closePath();x.fill();
-  x.fillStyle='#3d6b74';x.fillRect(-21,-62,42,8);
-  x.restore();
-  if(dist(hero.x,hero.y,st.center[0],st.center[1])<560)
-    label(cx,cy-216,st.centerLabel,'#9fe8ff',21,true);
-};
-
 /* --- wall/tower depth: fade the sprite when the hero is behind it, so
    the hero is never seen standing on a wall, tower or gate roof and
    never reduced to head-only/feet-only behind the sprite. --- */

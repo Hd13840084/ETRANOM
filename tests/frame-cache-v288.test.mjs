@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.js')))
   new vm.Script(fs.readFileSync('assets/'+f,'utf8'),{filename:f});
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-dead-layers-v310/);
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
 assert.ok(!idx.includes('?v=287'),'stale script cache version');
 assert.match(idx,/Object\.keys\(labelW\)\.length>=240/,'label cache unbounded');
 

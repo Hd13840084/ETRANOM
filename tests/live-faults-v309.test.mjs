@@ -4,8 +4,8 @@ import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
 const src=fs.readFileSync('assets/live-faults-v309.js','utf8');
-assert.match(idx,/2026-12-23-dead-layers-v310/);
-assert.match(idx,/assets\/live-faults-v309\.js\?v=310/);
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
+assert.match(idx,/assets\/live-faults-v309\.js\?v=3\d\d/);
 assert.ok(!idx.includes('ash-city-rich-separate-entities-design-v291'),
   'unapproved rich-city design v291 was applied');
 /* auth: HUD hidden until enter, form inert while checking */

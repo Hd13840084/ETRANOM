@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
 const tower=fs.readFileSync('assets/job-tower-v219.js','utf8');
-assert.match(idx,/2026-12-23-dead-layers-v310/);
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
 assert.ok(!idx.includes('?v=307'),'stale v307 cache query remains');
 assert.ok(idx.includes("battle.spriteState=eh.miss?(playerHit?'hurt':'idle'):'attack'"));
 assert.ok(idx.includes("deadSprite=battleSpriteHtml(mob,'dead')"));

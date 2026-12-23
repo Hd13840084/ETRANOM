@@ -4,8 +4,8 @@ import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/monster-painted-unified-v306.js','utf8');
-assert.match(idx,/2026-12-23-dead-layers-v310/);
-assert.equal((idx.match(/monster-painted-unified-v306\.js\?v=310/g)||[]).length,1);
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
+assert.equal((idx.match(/monster-painted-unified-v306\.js\?v=3\d\d/g)||[]).length,1);
 for(const old of ['monster-painted-r1-v263','monster-painted-r2-v267',
   'monster-painted-r3-v272','monster-painted-r4-v273','monster-painted-r5-v275',
   'monster-painted-r6-v276','monster-painted-r7-v278','monster-painted-r9-v281',

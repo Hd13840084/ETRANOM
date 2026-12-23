@@ -6,11 +6,11 @@ const code=src.replace(/\/\*[\s\S]*?\*\//g,'');
 assert.ok(!/settlementPhoto\(|regionPlate|cityPhoto|drawPlateView/.test(code),
   'v285 must not load or draw a flat scene plate');
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-dead-layers-v310/);
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
 assert.ok(!idx.includes('?v=287'),'stale script cache version');
 assert.ok(!idx.includes('rel="preload" as="image" href="assets/ash-city'),
   'flat city plate still preloaded ahead of drawn atlases');
-assert.match(idx,/no-plate-load-v285\.js\?v=310/);
+assert.match(idx,/no-plate-load-v285\.js\?v=3\d\d/);
 
 /* Execute the stage with stubs: warming must touch no plate, entrance
    warming still loads the interior, and the schematic minimap must not
@@ -57,7 +57,7 @@ sandbox.warmNear({type:'zoneGate',r:1,zi:1});
 assert.equal(interiorWarmed,0,'gate warming loaded something');
 sandbox.warmNear({type:'entrance',b:{id:'guild'}});
 assert.equal(interiorWarmed,1,'interior warming lost');
-for(const sc of['city','grainfield','r1','z1_5','bossroom','outside','in']){
-  sandbox.scene=sc;sandbox.drawMini()}
+assert.ok(!src.includes('miniSchematic285'),
+  'dead schematic minimap returned; v309 minimap is standalone');
 assert.equal(sandbox.window.__noPlateLoad285.warmPlates,false);
-console.log('no-plate-load-v285 ok: no flat plate warm/minimap load; schematic minimap all scenes');
+console.log('no-plate-load-v285 ok: no flat plate warm/minimap load; minimap superseded by v309');

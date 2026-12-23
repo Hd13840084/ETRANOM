@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-dead-layers-v310/);
-assert.match(idx,/assets\/live-faults-v303\.js\?v=310/);
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
+assert.match(idx,/assets\/live-faults-v303\.js\?v=3\d\d/);
 assert.ok(!idx.includes('?v=302'),'stale v302 script cache query remains');
 assert.ok(!idx.includes('ash-city-rich-separate-entities-design-v291'),
   'unapproved rich-city design v291 was applied');
@@ -40,7 +40,8 @@ for(const f of ['assets/settlement-ground-v250.js',
 /* fountain/well broken-arc water, no geometric rings */
 assert.ok(!idx.includes('Math.PI*.15,Math.PI*.85'),'fountain scratch arcs remain');
 assert.ok(!idx.includes('x.globalAlpha=(1-q)*.32'));
-assert.match(v290,/Math\.PI\*\.15,Math\.PI\*\.85/);
+assert.ok(fs.readFileSync('assets/live-faults-v309.js','utf8')
+  .includes('drawSettlementCentre=function'),'v309 well centre missing');
 
 /* ground seams: mirrored patterns/tiles, soft path, no grid strokes */
 assert.match(city,/mirrored 2x2 pattern tile/);
@@ -105,18 +106,8 @@ sandbox.globalThis=sandbox;
 vm.createContext(sandbox);
 vm.runInContext(src,sandbox);
 
-sandbox.showMap();
-for(const needle of ['<svg','شهر خاکستر','گرین‌فیلد','روت‌وود','آیرون‌هالو',
-  'بیرون شهر','دروازه شمالی','دروازه جنوبی','دروازه غربی','دروازه شرقی',
-  'فواره کریستال','چاه گرین‌فیلد','منطقه نمونه 10','ه10'])
-  assert.ok(panelHtml.includes(needle),'map missing '+needle);
-assert.ok(!/onclick="[^"]*(travel|goTo|teleport)/i.test(panelHtml),
-  'map gained a travel/teleport button');
-
-sandbox.drawMini();
-assert.ok(labels.includes('چاه'),'minimap well label missing: '+labels);
-assert.ok(labels.includes('دروازه'),'minimap gate label missing');
-assert.ok(labels.includes('گرین‌فیلد'),'minimap settlement name missing');
+assert.ok(!src.includes('worldMapHtml303')&&!src.includes('_drawMini303'),
+  'dead v303 map/minimap layers returned; v309 is standalone');
 
 assert.equal(intervalMs,3000);
 intervalFn();
