@@ -61,7 +61,9 @@ drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
 const fpsSamples=[];let fpsLastT=performance.now();
 const _frame229=frame;
 frame=function(now){const dt=now-fpsLastT;fpsLastT=now;
-  if(dt>0&&dt<1000){fpsSamples.push({t:now,dt,scene});if(fpsSamples.length>900)fpsSamples.shift()}
+  if(dt>0&&dt<1000){fpsSamples.push({t:now,dt,scene});
+    /* v288: batch-trim instead of shifting a 900-item array every frame */
+    if(fpsSamples.length>900)fpsSamples.splice(0,fpsSamples.length-600)}
   _frame229(now)};
 function fpsStats(){const s=fpsSamples.slice(-600);if(!s.length)return null;
   const dts=s.map(v=>v.dt).sort((a,b)=>a-b),avg=dts.reduce((a,b)=>a+b,0)/dts.length;

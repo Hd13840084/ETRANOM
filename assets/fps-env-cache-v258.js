@@ -10,7 +10,12 @@
     /* v283 multi-key cache: draw radius and collision radius alternate
        every frame and thrashed the single-entry cache */
     let cached=cache.get(k);
-    if(!cached){cached=orig(cx,cy,rad);if(cache.size>64)cache.clear();cache.set(k,cached)}
+    if(cached){cache.delete(k);cache.set(k,cached)} /* v288 LRU refresh */
+    if(!cached){cached=orig(cx,cy,rad);
+      /* v288: evict oldest cells only; clearing all 65 entries at once
+         made the next frames rebuild every nearby prop list. */
+      while(cache.size>=96)cache.delete(cache.keys().next().value);
+      cache.set(k,cached)}
     return cached;
   };
 })();
