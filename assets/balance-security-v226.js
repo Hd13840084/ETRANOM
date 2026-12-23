@@ -12,7 +12,7 @@ if(S.loot)for(const k of Object.keys(S.loot))
 S.loot[k]=clamp(Math.floor(+S.loot[k]||0),0,999999);
 if(changed){hud();save()}return changed}
 setTimeout(sanitizeSaveCaps,1500);
-setInterval(sanitizeSaveCaps,60000);
+setInterval(()=>{if(!document.hidden)sanitizeSaveCaps()},60000); /* v317 */
 function avgDamage(att,def,skillMult){const type=att.type==='magic'?'magic':'phys';
 const hit=clamp(att.derived.accuracy-def.derived.dodge,5,99)/100;
 const crit=att.derived.crit/100;

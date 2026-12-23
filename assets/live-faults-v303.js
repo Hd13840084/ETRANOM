@@ -14,6 +14,7 @@
 let _pos303={scene:'',x:0,y:0,lastSave:Date.now()};
 setInterval(()=>{
   try{
+    if(document.hidden)return; /* v317: no writes from a hidden tab */
     if(authOpen||window.__etranomFreshStart||!currentUser)return;
     if(scene==='in'||scene==='bossroom'||battle||entranceAnim)return;
     const moved=_pos303.scene!==scene

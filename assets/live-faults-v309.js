@@ -316,6 +316,7 @@ colBuilding=function(px,py,b){const f=b.fp;
 /* preload the settlement atlas while approaching a settlement gate, so
    houses are painted on entry instead of the fallback card */
 setInterval(()=>{try{
+  if(document.hidden)return; /* v317 */
   if(scene==='city'&&!authOpen&&
     GATES.some(g=>g.id!=='north'&&dist(hero.x,hero.y,g.x,g.y)<460))
     plateReady(settlementBuildingsAtlas);

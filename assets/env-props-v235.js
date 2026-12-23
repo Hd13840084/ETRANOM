@@ -177,5 +177,6 @@ findNear=function(){if(scene==='outside'){
     if(pq)return{type:'plot',far:true,tx:pq.x,ty:pq.y+120,
       label:'🚶 رفتن به قطعه '+fa(pq.plot)+' — '+DISTRICTS[pq.district-1][0]}}
   return _findNear235()};
-setInterval(()=>{const st=window.__fpsStats&&window.__fpsStats();
+setInterval(()=>{if(document.hidden)return; /* v317 */
+  const st=window.__fpsStats&&window.__fpsStats();
   if(st&&st.avg<42&&perfScale>.35){perfScale=Math.max(.35,perfScale-.15);rs()}},900);

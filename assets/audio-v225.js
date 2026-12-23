@@ -27,7 +27,8 @@ o.connect(g);g.connect(audioGain);o.start(t);o.stop(t+dur+.05)}catch(e){}}
 function audioSceneKeyNow(){if(typeof battle!=='undefined'&&battle)return'battle';
 if(scene==='city')return'city';if(scene==='outside')return'outside';
 if(scene==='in')return'in';return'region'}
-function audioTick(){const a=audioState();
+function audioTick(){if(document.hidden)return; /* v317 */
+const a=audioState();
 if(!a.music||!S.sound)return;
 const key=audioSceneKeyNow(),sc=AUDIO_SCENES[key];audioSceneKey=key;
 const semis=sc.notes[audioStep%sc.notes.length];
@@ -38,7 +39,8 @@ if(audioStep%8===7)audioTone(freq*2,.5,'sine',.035);
 audioStep++}
 function audioStart(){audioEnsure();if(audioTimer)clearInterval(audioTimer);
 audioTick();
-audioTimer=setInterval(()=>{const key=audioSceneKeyNow();
+audioTimer=setInterval(()=>{if(document.hidden)return; /* v317 */
+const key=audioSceneKeyNow();
 if(key!==audioSceneKey){clearInterval(audioTimer);
 audioTimer=setInterval(audioTick,AUDIO_SCENES[key].tempo)}
 audioTick()},1400)}
