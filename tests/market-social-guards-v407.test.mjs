@@ -1,0 +1,10 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert.match(idx,/MKT_ITEMS\(\)\.some\(it=>it\[0\]===item\)\|\|mktQty\(item\)<q/);
+assert.match(idx,/\[1,6,12,24,48,72\]\.includes/);
+assert.match(idx,/amt>S\.coins/);
+assert.match(idx,/g\.leaderId!==currentUser\.id\)return toast\('فقط رهبر/);
+assert.match(idx,/if\(myGrp\(k\)\)return toast\('همین حالا عضو/);
+assert.match(idx,/id===currentUser\.id\|\|!g\.members\.some/);
+console.log('market-social-guards-v407 ok');
