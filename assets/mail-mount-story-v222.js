@@ -18,7 +18,7 @@ const STORY=[
 ['فصل ۹: تالار یخ ابدی','وایزرون تاج یخی را پیش پایت می‌گذارد.','تاج را برمی‌دارم','تاج را پس می‌زنم'],
 ['فصل ۱۰: شکاف آسمان و تاج خاکستر','کایرون می‌پرسد شهر خاکستر برای چه زنده بماند.','برای مردمش','برای حقیقتش']];
 function mountDef(k){const v=MOUNTS[k];return v&&v[5]&&typeof livingMonsterDef==='function'?livingMonsterDef(v[5][0],v[5][1],v[5][2]):null}
-function mountSprite(k){const v=MOUNTS[k],d=mountDef(k);return d&&typeof battleSpriteHtml==='function'?battleSpriteHtml({mob:v[1],mobIcon:v[0],def:d},'idle'):v[0]}
+function mountSprite(k){const v=MOUNTS[k];try{const d=mountDef(k);return d&&typeof battleSpriteHtml==='function'?battleSpriteHtml({mob:v[1],mobIcon:v[0],def:d},'idle'):v[0]}catch(e){return v[0]}} /* v654 mount sprite fault never blocks mail */
 window.__mountSprite339={paintedBodies:true,emojiOnly:false};
 /* v340: equipped/rented mount is a visible painted body on the map, not only speed.
    v342: each rental keeps its own named painted body and timer; renting
@@ -154,3 +154,7 @@ let sideGot=0;if(choice){sideGot=Math.min(2,Math.max(0,100000-(S.ashBond||0)));S
 const xpGot=gainXp(100+i*50);hud();save(); /* v535 story xp actual even at level 100 until xp cap */
 toast('📖 فصل ثبت شد؛ 🪙 +'+fa(coins)+(xpGot?' و ⭐ +'+fa(xpGot):'')+(choice?' و پیوند خاکستر +'+fa(sideGot):' و ژرفا +'+fa(sideGot)));
 showMailMountStory()}
+
+/* v654 mail panel always opens: mount/story fault falls back to mailbox */
+const _showMailMountStory654=showMailMountStory;
+showMailMountStory=async function(){try{await _showMailMountStory654()}catch(e){openPanel('<h2>🕊️ پیک خاکستر</h2><div class="sub">صندوق پستی خاکستر؛ نامه و سکه همراه نزد پیک امانت است.</div><h3>✉️ صندوق پستی</h3><div id="mailRows"><div class="item">⏳ در حال خواندن نامه‌ها…</div></div><div class="row"><input id="mailHero" class="tin" maxlength="20" placeholder="نام دقیق قهرمان گیرنده"><input id="mailCoins" class="tin" type="number" min="0" value="0"></div><div class="row"><input id="mailText" class="tin" maxlength="240" placeholder="متن نامه"><button class="btn gold fx" onclick="sendMail()">🕊️ فرستادن با پیک</button></div>'+closeBtn,'mail');loadMail()}};

@@ -35,7 +35,7 @@ settlements:['grainfield','rootwood','ironhollow'],bossRoom:true};
 function audioState(){ /* v379 audio caps: edited save cannot set volume 999 or non-boolean toggles */
 if(!S.audio||typeof S.audio!=='object'||Array.isArray(S.audio))S.audio={};
 S.audio={music:S.audio.music!==false,sfx:S.audio.sfx!==false,
-volume:isFinite(S.audio.volume)?clamp(S.audio.volume,0,1):.6};return S.audio}
+volume:isFinite(S.audio.volume)?clamp(S.audio.volume,S.audio.music!==false?.35:0,1):.6};return S.audio} /* v653 music-on never silent-zero */
 let audioCtx=null,audioGain=null,audioTimer=null,audioStep=0,audioSceneKey='';
 const AUDIO_MASTER=.85; /* v557 audible master */
 function audioEnsure(){const a=audioState();
@@ -68,7 +68,7 @@ if(!a.music)return; /* v389 legacy S.sound mutes effects only, never the music p
 const key=audioSceneKeyNow(),sc=AUDIO_SCENES[key];audioSceneKey=key;
 const semis=sc.notes[audioStep%sc.notes.length];
 const freq=sc.base*Math.pow(2,semis/12);
-audioTone(freq,sc.tempo/1000*.92,sc.wave,.30); /* v557 music audible */
+audioTone(freq,sc.tempo/1000*.92,sc.wave,.34);audioTone(freq*Math.pow(2,7/12),sc.tempo/1000*.7,'sine',.16); /* v653 melody+harmony audible in every interval */
 if(audioStep%4===0)audioTone(sc.base/2,sc.tempo/1000*1.8,'sine',.32);
 if(audioStep%8===7)audioTone(freq*2,.5,'sine',.07);
 audioStep++}
@@ -110,7 +110,7 @@ showAudio()}
 function toggleAudioSfx(){const a=audioState();a.sfx=!a.sfx;S.sound=a.sfx;
 hud();save();showAudio()}
 function setAudioVolume(d){const a=audioState();if(!isFinite(d)||!d)return toast('تغییر بلندی صدا درست نیست.');const before=a.volume;a.volume=clamp(a.volume+Math.max(-1,Math.min(1,d)),0,1); /* v409 volume guard */if(a.volume===before)return toast(a.volume>=1?'بلندی صدا به بیشینه رسیده است.':'بلندی صدا به کمینه رسیده است.'); /* v457 audio feedback */save();
-if(audioGain)audioGain.gain.value=AUDIO_MASTER*a.volume;showAudio()}
+if(audioGain)audioGain.gain.value=AUDIO_MASTER*a.volume;if(a.music)audioKick557();showAudio()}
 async function audioPreview(){const ctx=audioEnsure();if(!ctx)return toast('صدا در این مرورگر باز نشد؛ یک بار روی صفحه بزن و دوباره امتحان کن.'); /* v457 audio feedback */
 try{await ctx.resume()}catch(e){} /* v389 preview after the context really opens */
 const sc=AUDIO_SCENES[audioSceneKeyNow()];

@@ -68,9 +68,12 @@ function worldMapHtml309(){
     <text x="380" y="772" text-anchor="middle" font-size="15" fill="#cbb8ff">
       نقطه قرمز جای توست؛ سفر با راه رفتن از دروازه‌هاست، نه با دکمه سفر.</text>
   </svg>`;
-  const zones='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:9px">'+REGIONS.map(r=>`<div class="item" style="margin-top:0">${SAFE_ICON[r.n-1]} <b>منطقه ${fa(r.n)} — ${r.name}</b>
+  const curZone=info&&info.kind==='zone'?info.zi:(scene==='bossroom'&&bossRoom?bossRoom.zi:0); /* v645 exact current area, not only its region */
+  const curDistrict=scene==='outside'&&typeof districtRect==='function'&&typeof DISTRICTS!=='undefined'?DISTRICTS.findIndex((d,i)=>{const r=districtRect(i+1);return hero.x>=r.x&&hero.x<r.x+r.w&&hero.y>=r.y&&hero.y<r.y+r.h})+1:0;
+  const here=scene==='in'&&curB?'داخل '+curB.name:scene==='bossroom'&&bossRoom?(bossRoom.kind==='boss'?'تالار باس منطقه ':'اتاق مینی‌باس منطقه ')+fa(bossRoom.r)+' — محدوده '+fa(bossRoom.zi):info?(info.kind==='hub'?'مرکز منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].name:'منطقه '+fa(info.r)+' — محدوده '+fa(info.zi)+' — '+REGIONS[info.r-1].zones[info.zi-1]):scene==='outside'?'بیرون شهر'+(curDistrict?' — منطقه خانه '+fa(curDistrict)+' — '+DISTRICTS[curDistrict-1][0]:''):SETTLEMENTS[scene]?SETTLEMENTS[scene].name:'شهر خاکستر';
+  const zones='<div class="sub">📍 جای دقیق تو: <b>'+here+'</b></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:9px">'+REGIONS.map(r=>`<div class="item" style="margin-top:0${curRegion===r.n?';outline:2px solid #ff5a5a':''}">${SAFE_ICON[r.n-1]} <b>منطقه ${fa(r.n)} — ${r.name}</b>
     (سطح ${fa((r.n-1)*10+1)} تا ${fa(r.n*10)})<br>${
-    r.zones.map((z,i)=>fa(i+1)+'. '+z).join(' &nbsp; ')}</div>`).join('')+'</div>'; /* v466 zone cards grid, less scroll */
+    r.zones.map((z,i)=>curRegion===r.n&&curZone===i+1?'<b style="color:#ff8a8a">📍 '+fa(i+1)+'. '+z+'</b>':fa(i+1)+'. '+z).join(' &nbsp; ')}</div>`).join('')+'</div>'; /* v466 zone cards grid, less scroll; v645 current area highlighted */
   return '<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر، هر ۳ آبادی، بیرون شهر و هر ۱۰ منطقه جدا با ۵۰ محدوده جدا؛ از دروازه‌ها راه برو و وارد شو.</div>'
     +svg+zones+closeBtn;
 }
@@ -88,8 +91,9 @@ drawMini=function(){
   const sz=sceneSize();
   const X=v=>14+v/sz.w*272,Y=v=>38+v/sz.h*184; /* v466 minimap uses full frame */
   const info=typeof sceneInfo==='function'?sceneInfo():null;
-  const staticKey=scene+'|'+(scene==='bossroom'&&bossRoom?bossRoom.kind:'')+
-    '|'+(scene==='in'&&curB?curB.id:'');
+  const staticKey=scene+'|'+(scene==='bossroom'&&bossRoom?bossRoom.r+'_'+bossRoom.zi+'_'+bossRoom.kind:'')+
+    '|'+(scene==='in'&&curB?curB.id+'@'+(curB.returnScene||'city'):'')+
+    '|'+(scene==='outside'?Math.min(5,Math.floor(hero.x/(OUT_W/5))+1)+'_'+(hero.y<OUT_H/2?0:5)+'|'+(typeof S!=='undefined'&&S.plot?S.plot.district+'_'+S.plot.plot:''):''); /* v640 own-plot/boss/interior minimap never stale after claim or travel */
   if(staticKey!==_miniStaticKey389||!_miniStatic389){
     _miniStaticKey389=staticKey;
     _miniStatic389=_miniStatic389||document.createElement('canvas');
@@ -116,6 +120,7 @@ drawMini=function(){
       py=Math.max(48,Math.min(222,py));
       m.strokeStyle='rgba(10,8,20,.92)';m.strokeText(text,px,py);
       m.fillStyle=color||'#ffe9a8';m.fillText(text,px,py);placedTags.push({x0:px-tw/2,y0:py-17,x1:px+tw/2,y1:py+4});m.restore()}; /* v466 tags reserve space */
+    const tagSmall=(px,py,text,color)=>{m.save();m.font='900 11px Vazirmatn,Tahoma';m.textAlign='center';m.direction='rtl';m.lineWidth=4;const tw=m.measureText(text).width;px=Math.max(tw/2+4,Math.min(296-tw/2,px));py=Math.max(47,Math.min(224,py));m.strokeStyle='rgba(10,8,20,.92)';m.strokeText(text,px,py);m.fillStyle=color||'#e8dcc4';m.fillText(text,px,py);placedTags.push({x0:px-tw/2,y0:py-12,x1:px+tw/2,y1:py+3});m.restore()}; /* v641 hub area names readable without covering gates */
     let title='شهر خاکستر';
     if(scene==='city'){
       path([[1024,340],[1024,1680]],'#8a7a5a',9);
@@ -142,7 +147,8 @@ drawMini=function(){
       for(const gt of ZONE_GATES)path([[1024,1013],gt],'#77684e',5);
       path([[1024,1013],[1024,1780]],'#8a7a5a',8);
       ZONE_GATES.forEach((g,i)=>{dot(g[0],g[1],'#ffd75e',7);
-        tag(X(g[0]),Y(g[1])-12,fa(i+1))});
+        tag(X(g[0]),Y(g[1])-12,fa(i+1));
+        tagSmall(X(g[0]),Y(g[1])+24,REGIONS[info.r-1].zones[i].split(' ')[0],'#cbb8ff')}); /* v641 every hub gate shows its area identity */
       dot(1024,1780,'#ffd75e',7);tag(X(1024),Y(1780)+24,'برگشت');
     }else if(info){
       title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].zones[info.zi-1];
@@ -153,7 +159,8 @@ drawMini=function(){
         dot(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],'#c07aff',9);
         tag(X(BOSS_ROOM_POS.mini[0]),Y(BOSS_ROOM_POS.mini[1])-14,'مینی‌باس','#e0b3ff');
         if(info.zi===5){dot(420,470,'#ffcf4d',9);
-          tag(X(420),Y(470)-14,'باس','#ffb3b3')}}
+          tag(X(420),Y(470)-14,'باس','#ffb3b3')}
+        if(typeof spawnLiving==='function'){const seen=new Set();for(const e of spawnLiving(info.r,info.zi)){if(e.pack<0||seen.has(e.pack))continue;seen.add(e.pack);dot(e.homeX,e.homeY,'#ff8a5a',4)}}} /* v642 living lairs on zone minimap, hero dot stays unique red */
     }else if(scene==='bossroom'){
       title=bossRoom?(bossRoom.kind==='boss'?'اتاق باس منطقه':'اتاق مینی‌باس')
         :'اتاق باس';
@@ -180,6 +187,9 @@ drawMini=function(){
           tag(X(r.x+r.w/2),Y(r.y+r.h/2)+6,fa(d),'#ffe9a8')}
       dot(OUT_W/2,OUT_H/2,'#7fd4e8',8);
       tag(X(OUT_W/2),Y(OUT_H/2)-14,'میدان مرکزی','#9fe8ff');
+      {const cd=Math.min(5,Math.floor(hero.x/(OUT_W/5))+1)+(hero.y<OUT_H/2?0:5),r=districtRect(cd); /* v646 current housing district named on minimap */
+       m.strokeStyle='#ffd75e';m.lineWidth=3;m.strokeRect(X(r.x)+2,Y(r.y)+2,X(r.x+r.w)-X(r.x)-4,Y(r.y+r.h)-Y(r.y)-4);
+       tagSmall(X(r.x+r.w/2),Y(r.y+r.h/2)+34,DISTRICTS[cd-1][0],'#ffe9a8')}
       if(typeof S!=='undefined'&&S.plot&&typeof plotPos==='function'){
         const pp=plotPos(S.plot.district,S.plot.plot);
         dot(pp.x,pp.y,'#7affa8',9);
@@ -190,6 +200,7 @@ drawMini=function(){
       m.strokeRect(X(70),Y(300),X(z.w-70)-X(70),Y(1690)-Y(300));
       m.fillStyle='#4a3380';m.fillRect(X(z.cx-404),Y(1010),X(z.cx+404)-X(z.cx-404),Math.max(8,Y(1135)-Y(1010)));
       dot(z.keeper[0],z.keeper[1],'#ffd75e',8);tag(X(z.keeper[0]),Y(z.keeper[1])-14,curB?curB.npc:'نگهبان');
+      dot(z.guest[0],z.guest[1],'#cbb8ff',6);tagSmall(X(z.guest[0]),Y(z.guest[1])-12,'مهمان','#cbb8ff'); /* v647 interior keeper+guest+exit all mapped */
       dot(z.cx,1660,'#7affa8',8);tag(X(z.cx),Y(1660)-14,'خروج','#9fe8ff')}
     if(scene!=='in'&&scene!=='outside'&&scene!=='bossroom'){
       /* v389 every minimap square named, labels placed without overlap */
@@ -251,7 +262,7 @@ drawBuildingFront=function(b){
   x.save();
   x.fillStyle='rgba(0,0,0,.20)';x.beginPath();
   x.ellipse(b.x,box.baseY+5,box.w*.42,12,0,0,7);x.fill();
-  if(behind)x.globalAlpha=.68;
+  if(behind)x.globalAlpha=.38; /* v650 hero never disappears behind clinic/building */
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low'; /* v389 building atlas smoothing was a frame cost */
   x.drawImage(atlas,(cell%4)*384+4,Math.floor(cell/4)*384+4,376,376,
     box.x,box.y,box.w,box.h);
@@ -334,7 +345,7 @@ drawBuildingFallback=function(b){
   const box=cityBuildingBox(b),w=box.w,h=box.h;
   const behind=hero.y<box.baseY+6&&hero.y>box.y+h*.30&&
     hero.x>box.x+w*.16&&hero.x<box.x+w*.84;
-  x.save();if(behind)x.globalAlpha=.68;
+  x.save();if(behind)x.globalAlpha=.38;
   x.fillStyle='rgba(0,0,0,.26)';x.beginPath();
   x.ellipse(b.x+8,box.baseY+5,w*.46,13,0,0,7);x.fill();
   /* side wall */

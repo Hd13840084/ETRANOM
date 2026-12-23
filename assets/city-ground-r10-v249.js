@@ -32,8 +32,9 @@ function buildCityGround(){
   const g=c.getContext('2d');
   const rnd=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)};
   cityGroundTextured=plateReady(cityGroundAtlas);
-  g.fillStyle=cityGroundTextured?cityPattern(g,1,.62):'#4a5d3a';
+  g.fillStyle=cityGroundTextured?cityPattern(g,1,.62):'#5d7a44';
   g.fillRect(0,0,WORLD.w,WORLD.h);
+  g.fillStyle='rgba(96,190,84,.16)';g.fillRect(0,0,WORLD.w,WORLD.h); /* v648 bright living grass like Eron screenshot, not muted grey-green */
   for(let i=0;i<1800;i++) /* v389 lighter ground build, no frame hitch */{const px=rnd(i,1)*WORLD.w,py=rnd(i,2)*WORLD.h;
     g.fillStyle=['#54683f','#425434','#5d7247','#3d4f31'][i%4];
     g.beginPath();g.ellipse(px,py,14+rnd(i,3)*30,8+rnd(i,4)*16,rnd(i,5)*3,0,7);g.fill()}
@@ -41,8 +42,9 @@ function buildCityGround(){
     g.strokeStyle='rgba(120,160,90,.5)';g.lineWidth=2;g.beginPath();
     g.moveTo(px,py);g.lineTo(px+(rnd(i,8)-.5)*8,py-7-rnd(i,9)*7);g.stroke()}
   const stoneArea=(clipFn)=>{g.save();clipFn();
-    g.fillStyle=cityGroundTextured?cityPattern(g,0,.58):'#565a60';
+    g.fillStyle=cityGroundTextured?cityPattern(g,0,.58):'#8a7a68';
     g.fillRect(0,0,WORLD.w,WORLD.h);
+    g.fillStyle='rgba(255,214,150,.20)';g.fillRect(0,0,WORLD.w,WORLD.h); /* v648 warm bright cobble path/plaza, never dark grey dotted slab */
     for(let gy=0;!cityGroundTextured&&gy<WORLD.h;gy+=54)for(let gx=0;gx<WORLD.w;gx+=64){
       const jx=(rnd(gx,gy)-.5)*22,jy=(rnd(gy,gx)-.5)*18;
       g.fillStyle=['#60646c','#4e5258','#686c74','#585c62'][(gx+gy)%4];
@@ -88,6 +90,7 @@ function buildCityGround(){
     for(let i=0;i<60;i++){const px=b.x+(rnd(i,b.x)-.5)*360,py=b.y+18+(rnd(i,b.y)-.5)*150;
       g.fillStyle='rgba(140,120,90,.35)';g.beginPath();
       g.ellipse(px,py,5+rnd(i,3)*8,3+rnd(i,4)*4,0,0,7);g.fill()}}
+  g.save();g.globalCompositeOperation='overlay';g.fillStyle='rgba(255,190,96,.16)';g.fillRect(0,0,WORLD.w,WORLD.h);g.restore(); /* v648 warm screenshot grade baked once in cache, zero frame cost */
   cityGroundCache=c;return c}
 function drawCityEntity(cell,px,py,w,h,rot){
   x.save();x.translate(px,py);if(rot)x.rotate(rot);
