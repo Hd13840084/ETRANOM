@@ -11,6 +11,6 @@ assert.match(idx,/death clears boss room/);
 assert.match(idx,/S\.coins=Math\.min\(999999999,\(S\.coins\|\|0\)\+reward\)/);
 assert.match(liv,/S\.coins=Math\.min\(999999999,\(S\.coins\|\|0\)\+chest\)/);
 assert.match(liv,/S\.loot\.shard=Math\.min\(999999/);
-assert.match(idx,/BUILD='2026-12-23-[^']+-v\d+'/);
+assert.match(idx,/BUILD='2026-12-2[34]-[^']+-v\d+'/);
 
 console.log('boss-room-flee-v394 ok');

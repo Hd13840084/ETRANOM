@@ -57,18 +57,19 @@ const BOSS_ROOM_POS={mini:[1024,470],boss:[1024,470]};
 function bossRoomDef(r,zi,kind){return livingMonsterDef(r,zi,kind==='boss'?9:8)}
 function bossRoomKey(r,zi,kind){return 'bossroom-'+r+'-'+zi+'-'+kind}
 function bossRoomReady(r,zi,kind){if(!S.bossRooms)S.bossRooms={};return (S.bossRooms[bossRoomKey(r,zi,kind)]||0)<=Date.now()}
-function showBossRoomGate(r,zi,kind){const def=bossRoomDef(r,zi,kind),z=zoneObj(r,zi);
+function bossRoomValid559(r,zi,kind){return Number.isInteger(r)&&r>=1&&r<=10&&Number.isInteger(zi)&&zi>=1&&zi<=5&&(kind==='boss'||kind==='mini')&&!!bossRoomDef(r,zi,kind)} /* v559 boss room identity guard */
+function showBossRoomGate(r,zi,kind){if(!bossRoomValid559(r,zi,kind))return toast('این اتاق باس وجود ندارد.');const def=bossRoomDef(r,zi,kind),z=zoneObj(r,zi); /* v560 gate identity guard */
   if(!bossRoomReady(r,zi,kind)){const mins=Math.ceil((S.bossRooms[bossRoomKey(r,zi,kind)]-Date.now())/60000);
     openPanel('<h2>🚪 اتاق '+(kind==='boss'?'باس منطقه':'مینی‌باس')+'</h2><div class="sub">'+def.name+' شکست خورده و '+fa(mins)+' دقیقه دیگر برمی‌گردد.</div>'+closeBtn);return}
   openPanel('<h2>⚠️ '+(kind==='boss'?'تالار باس منطقه':'اتاق مینی‌باس')+' — '+def.name+'</h2>'+
   '<div class="sub">'+REGIONS[r-1].icon+' منطقه '+fa(r)+' — '+z.name+'<br>سطح پیشنهادی: '+fa(z.lv+1)+' تا '+fa(z.lvMax+1)+'<br>در اتاق بسته می‌شود؛ خروج اضطراری ۱۰٪ سکه‌هایت را می‌گیرد. گروه و انجمن می‌توانند با هم بیایند و پاداش بر اساس سهم مشارکت است.</div>'+
   '<div class="row"><button class="btn gold" onclick="enterBossRoom('+r+','+zi+',\''+kind+'\')">🚪 ورود به اتاق</button></div>'+closeBtn)}
-function enterBossRoom(r,zi,kind){bossRoom={r,zi,kind,def:bossRoomDef(r,zi,kind),x:1024,y:620,phase:0,state:'roam',t:0,alert:0};
+function enterBossRoom(r,zi,kind){if(!bossRoomValid559(r,zi,kind))return toast('این اتاق باس وجود ندارد.');if(typeof battle!=='undefined'&&battle)return toast('همین حالا در نبرد هستی؛ وسط نبرد نمی‌توانی وارد اتاق باس شوی.');if(scene==='bossroom'&&bossRoom)return toast('همین حالا داخل اتاق باس هستی.');if(!bossRoomReady(r,zi,kind)){const mins=Math.ceil(((S.bossRooms||{})[bossRoomKey(r,zi,kind)]-Date.now())/60000);return toast('🚪 این اتاق هنوز برنگشته است؛ '+fa(Math.max(1,mins))+' دقیقه دیگر بیا.')}bossRoom={r,zi,kind,def:bossRoomDef(r,zi,kind),x:1024,y:620,phase:0,state:'roam',t:0,alert:0}; /* v559 enter validates identity, battle, already-inside and cooldown (stale gate panel cannot bypass respawn) */
   travelTo('bossroom',1024,1560,'n');toast('🚪 در اتاق بسته شد؛ '+(kind==='boss'?'باس منطقه':'مینی‌باس')+' روبه‌رویت است!')}
-function exitBossRoom(emergency){if(!bossRoom)return;const{r,zi}=bossRoom;bossRoom=null;
+function exitBossRoom(emergency){if(!bossRoom)return;const{r,zi,kind}=bossRoom;bossRoom=null;if(!bossRoomValid559(r,zi,kind)){travelTo('city',1024,1270,'n');hud();save();return} /* v561 corrupt boss-room state exits to Ash City, never crashes travel */
   if(emergency){const fee=Math.round(Math.max(0,S.coins||0)*.1);S.coins=Math.max(0,(S.coins||0)-fee);toast('🏃 خروج اضطراری؛ 🪙 '+fa(fee)+' جریمه داده شد.')}
   travelTo('z'+r+'_'+zi,1024,1520,'n');hud();save()}
-function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)return;const b=bossRoom;
+function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)return;if(!bossRoomValid559(bossRoom.r,bossRoom.zi,bossRoom.kind)||!bossRoom.def){bossRoom=null;travelTo('city',1024,1270,'n');return} /* v563 corrupt boss room never crashes update */const b=bossRoom;
   const d=dist(b.x,b.y,hero.x,hero.y);b.phase+=dt*1.4;
   if(d<520){b.alert=Math.min(1,b.alert+dt);
     if(d<110){const z=zoneObj(b.r,b.zi);
@@ -80,9 +81,9 @@ const _battleVictoryHooks227=typeof battleVictoryHooks==='function'?battleVictor
 function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHooks227(mob,ee);
   if(mob&&mob.livingId){const i=sceneInfo();if(i){for(const id of[mob.livingId,...(mob.packMateIds||[])]){const e=spawnLiving(i.r,i.zi).find(v=>v.id===id);
     if(e)e.deadUntil=Date.now()+(45000+Math.random()*45000)} /* v347 whole pack respawns */}}
-  if(mob&&mob.bossRoom){if(!S.bossRooms)S.bossRooms={};
+  if(mob&&mob.bossRoom&&bossRoomValid559(mob.bossRoom.r,mob.bossRoom.zi,mob.bossRoom.kind)){if(!S.bossRooms)S.bossRooms={}; /* v562 forged boss-room victory writes no junk key/chest */
     S.bossRooms[bossRoomKey(mob.bossRoom.r,mob.bossRoom.zi,mob.bossRoom.kind)]=Date.now()+(mob.bossRoom.kind==='boss'?12:4)*3600000;
-    const chest=coinGot(mob.bossRoom.kind==='boss'?900+mob.region*220:260+mob.region*70);S.coins=Math.min(999999999,(S.coins||0)+chest); /* v395/v469 honest chest */
+    const chest=coinGot(mob.bossRoom.kind==='boss'?900+mob.bossRoom.r*220:260+mob.bossRoom.r*70); /* v562 chest from validated region, not forged mob.region */S.coins=Math.min(999999999,(S.coins||0)+chest); /* v395/v469 honest chest */
     if(!S.loot)S.loot={};const shardGot=Math.min(mob.bossRoom.kind==='boss'?3:1,Math.max(0,999999-(S.loot.shard||0)));S.loot.shard=Math.min(999999,(S.loot.shard||0)+shardGot);
     bossRoom=null;try{if(window.__recordBossVictory302)window.__recordBossVictory302(mob);
       else if(supabase&&currentUser)supabase.rpc('etranom_boss_room_victory_v227',
@@ -95,7 +96,7 @@ function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHook
 /* Scene integration */
 const _sceneSize227=sceneSize,_sceneName227=sceneName,_solidAt227=solidAt,_findNear227=findNear,_interact227=interact,_moveHero227=moveHero,_drawSettlement227=drawSettlement;
 sceneSize=function(){return scene==='bossroom'?{w:2048,h:2027}:_sceneSize227()};
-sceneName=function(sc){return (sc||scene)==='bossroom'&&bossRoom?'🚪 اتاق '+(bossRoom.kind==='boss'?'باس منطقه':'مینی‌باس')+' — '+bossRoom.def.name:_sceneName227(sc)};
+sceneName=function(sc){return (sc||scene)==='bossroom'&&bossRoom&&bossRoom.def?'🚪 اتاق '+(bossRoom.kind==='boss'?'باس منطقه':'مینی‌باس')+' — '+bossRoom.def.name:_sceneName227(sc)}; /* v564 */
 solidAt=function(px,py){if(scene==='bossroom')return px<180||px>1868||py<360||py>1760||(bossRoom&&dist(px,py,bossRoom.x,bossRoom.y)<74);return _solidAt227(px,py)};
 moveHero=function(dt){_moveHero227(dt);updateLiving(dt);updateBossRoom(dt)};
 findNear=function(){const i=sceneInfo();
