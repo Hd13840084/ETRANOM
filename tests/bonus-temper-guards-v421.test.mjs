@@ -1,0 +1,13 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert.match(idx,/v418 extended rental survives reload, cap 10min/);
+assert.match(idx,/until:Math\.min\(o\.mountRental\.until,Date\.now\(\)\+600000\)/);
+assert.match(idx,/v419 heal skill no waste at full HP/);
+const craft=fs.readFileSync(new URL('../assets/difficulty-craft-v218.js',import.meta.url),'utf8');
+const wear=fs.readFileSync(new URL('../assets/ash-wear-v211.js',import.meta.url),'utf8');
+assert.match(idx,/v420 bonus-cap services never waste coins/);
+assert.match(craft,/v420 craft cap guard/);
+assert.match(wear,/v421 temper cap guard/);
+assert.match(idx,/bonus-temper-guards-v421/);
+console.log('bonus-temper-guards-v421 ok');

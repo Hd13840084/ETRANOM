@@ -29,12 +29,12 @@ openPanel(out+closeBtn)}
 function repairGear(k){if(k!=='weapon'&&k!=='armor')return;const w=wearState();if(w[k]>=100) /* v399 repair key guard, no NaN coins */return toast('تعمیر لازم ندارد؛ دوام کامل است.');
 const cost=repairCost(w[k]);if(S.coins<cost)return toast('سکه کافی نیست؛ تعمیر 🪙 '+fa(cost)+' می‌خواهد.');
 S.coins-=cost;w[k]=100;hud();save();wearSync();beep(880);toast('🔨 تعمیر شد؛ دوام کامل.');showWear()}
-function temperGear(){const w=wearState();if(S.coins<60||S.skin<2)return toast('آب‌دادن خاکستر 🪙 ۶۰ و ۲ پوست خاکستر می‌خواهد.');
+function temperGear(){const w=wearState();if(w.temper>=500)return toast('لبهٔ سلاح به سقف رسیده؛ سکه و پوست هدر نمی‌رود.'); /* v421 temper cap guard */ if(S.coins<60||S.skin<2)return toast('آب‌دادن خاکستر 🪙 ۶۰ و ۲ پوست خاکستر می‌خواهد.');
 S.coins-=60;S.skin-=2;w.temper=Math.min(500,w.temper+10);hud();save();wearSync();beep(990);
 toast('🔥 سلاح در خاکستر آب داده شد؛ حمله +۳ برای ۱۰ دور نبرد.');showWear()}
 
 function namedTemperRounds(v){return v>=150?40:v>=50?25:15}
-function temperNamedGear(){const w=wearState(),cat=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
+function temperNamedGear(){const w=wearState();if(w.temper>=500)return toast('لبهٔ سلاح به سقف رسیده؛ غنیمت هدر نمی‌رود.');const cat=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
 if(!cat)return toast('غنیمت نام‌داری برای آب‌دادن نداری.');
 const rounds=namedTemperRounds(cat.value);
 S.loot.named[cat.name]--;if(S.loot.named[cat.name]<=0)delete S.loot.named[cat.name];
