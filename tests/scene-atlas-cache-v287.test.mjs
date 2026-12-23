@@ -8,17 +8,17 @@ assert.match(idx,/scene-atlas-cache-v287\.js\?v=3\d\d/);
 const settle=fs.readFileSync('assets/painted-settlements-r2-v241.js','utf8');
 assert.ok(!settle.includes('plateReady(settlementBuildingsAtlas); /* v268 start now */'),
   'settlement atlas still starts in city');
-for(const [f,atlas] of [
-  ['painted-npc-r5-v244.js','npcPaintedAtlas244'],
-  ['painted-npc-r6-v245.js','npcPaintedAtlas245'],
-  ['painted-npc-r7-v246.js','npcPaintedAtlas246'],
-  ['painted-npc-r8-v247.js','npcPaintedAtlas247'],
-  ['painted-npc-r9-v248.js','npcPaintedAtlas248']]){
+for(const f of ['painted-npc-r3-v242.js','painted-npc-r4-v243.js',
+  'painted-npc-r5-v244.js','painted-npc-r6-v245.js',
+  'painted-npc-r7-v246.js','painted-npc-r8-v247.js',
+  'painted-npc-r9-v248.js']){
   const s=fs.readFileSync('assets/'+f,'utf8');
-  const guard=s.slice(s.indexOf('drawNpc=function'));
-  assert.ok(guard.indexOf('scene')<guard.indexOf('plateReady('+atlas+')'),
-    f+' starts atlas before scene check');
+  assert.ok(!s.includes('drawNpc=function'),f+' NPC wrapper returned');
 }
+const npc=fs.readFileSync('assets/npc-painted-unified-v312.js','utf8');
+assert.ok(npc.indexOf('entry.scenes.includes(scene)')<
+  npc.indexOf('const img=atlas(entry.version)'),
+  'unified NPC starts atlas before scene check');
 const region=fs.readFileSync('assets/region-ground-v251.js','utf8');
 assert.match(region,/keys\.length>1/,'region ground cache not bounded to two');
 const sg=fs.readFileSync('assets/settlement-ground-v250.js','utf8');
