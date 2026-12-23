@@ -14,9 +14,10 @@ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>
 function missionSet(period){const seed=missionSeed(period),idx=MISSION_POOL.map((_,i)=>i);
 for(let i=idx.length-1;i>0;i--){const j=(seed>>(i%24))%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
 return idx.slice(0,4).map(i=>MISSION_POOL[i])}
-function missionState(){const day=Math.floor(Date.now()/864e5),week=Math.floor(day/7);
-if(!S.missions||S.missions.day!==day){const streak=S.missions&&S.missions.day===day-1?(S.missions.streak||0):0;
-S.missions={day,week,streak,prog:{},claimed:{},wprog:{},wclaimed:{}}}
+function missionState(){const day=Math.floor(Date.now()/864e5),week=Math.floor(day/7),old=S.missions&&typeof S.missions==='object'?S.missions:null;
+if(!old||old.day!==day){const streak=old&&old.day===day-1?(old.streak||0):0,sameWeek=old&&old.week===week;
+S.missions={day,week,streak,prog:{},claimed:{},wprog:sameWeek&&old.wprog&&typeof old.wprog==='object'?old.wprog:{},wclaimed:sameWeek&&old.wclaimed&&typeof old.wclaimed==='object'?old.wclaimed:{}}} /* v362 weekly progress survives daily rollover */
+else{S.missions.week=week;for(const k of['prog','claimed','wprog','wclaimed'])if(!S.missions[k]||typeof S.missions[k]!=='object')S.missions[k]={};if(!isFinite(S.missions.streak))S.missions.streak=0}
 if(S.missions.prog&&S.missions.prog.arena){S.missions.prog.battle=Math.max(S.missions.prog.battle||0,S.missions.prog.arena);delete S.missions.prog.arena}if(S.missions.wprog&&S.missions.wprog.arena){S.missions.wprog.battle=Math.max(S.missions.wprog.battle||0,S.missions.wprog.arena);delete S.missions.wprog.arena}return S.missions}
 function missionEvent(key){const m=missionState();let changed=false;
 for(const q of missionSet(m.day))if(q[0]===key&&(m.prog[key]||0)<q[2]){m.prog[key]=(m.prog[key]||0)+1;changed=true;
