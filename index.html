@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-settlement-solids-v194">
+<meta name="etranom-build" content="2026-12-23-friends-v195">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -127,7 +127,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-settlement-solids-v194'; /* v194 settlement decor solid; v193 spec choice; v138 Ash City */
+const BUILD='2026-12-23-friends-v195'; /* v195 friends list; v194 settlement decor solid; v138 Ash City */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -310,9 +310,9 @@ const SETTLEMENT_BUILDINGS=Object.entries(SETTLEMENTS).flatMap(([sid,st])=>st.bu
 const ALL_B=[...B.map(b=>({...b,returnScene:'city'})),...SETTLEMENT_BUILDINGS];
 const OUTDOOR_NPCS=['grain-mill','grain-bakery','grain-farmhouse','grain-herbhouse','root-hunters','root-carpenter','root-apiary','iron-smelter','iron-mine','iron-stonecutter'];
 const CATS=[{x:900,y:1160,c:0,a:0,dir:1,phase:0,pause:1.2,tx:900,ty:1160},{x:1160,y:1120,c:1,a:2,dir:-1,phase:2,pause:.4,tx:1160,ty:1120},{x:1024,y:1330,c:1,a:4,dir:1,phase:4,pause:2,tx:1024,ty:1330}]; /* cats wander, pause, turn and step naturally */
-let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,loot:{},quests:{},done:{},zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
+let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,loot:{},quests:{},done:{},friends:[],zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
 try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem('etranom-simple-v1');
- if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;if(o.loot&&typeof o.loot==='object')S.loot=o.loot;if(o.quests&&typeof o.quests==='object')S.quests=o.quests;if(o.done&&typeof o.done==='object')S.done=o.done;if(isFinite(o.zoom))S.zoom=o.zoom;if(typeof o.sound==='boolean')S.sound=o.sound;}} }catch(e){}
+ if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;if(o.loot&&typeof o.loot==='object')S.loot=o.loot;if(o.quests&&typeof o.quests==='object')S.quests=o.quests;if(o.done&&typeof o.done==='object')S.done=o.done;if(Array.isArray(o.friends))S.friends=o.friends.slice(0,50); /* v195 friends local restore, sanitized on use */if(isFinite(o.zoom))S.zoom=o.zoom;if(typeof o.sound==='boolean')S.sound=o.sound;}} }catch(e){}
 if(!S.atkBonus&&S.atk>14)S.atkBonus=Math.max(0,S.atk-(12+S.lv));if(!S.defBonus&&S.def>6)S.defBonus=Math.max(0,S.def-(4+Math.floor(S.lv/2))); 
 const maxHp=()=>heroStats().derived.maxHp,maxMp=()=>heroStats().derived.maxMp,xpNeed=()=>S.lv*100;
 function refreshHeroStats(){const e=heroStats();S.atk=e.type==='magic'?e.derived.magAtk:e.derived.physAtk;S.def=e.derived.physDef;S.hp=clamp(S.hp,0,e.derived.maxHp);S.mp=clamp(S.mp,0,e.derived.maxMp);return e}
@@ -1026,6 +1026,7 @@ function applyCloudCityState(city){
  if(city.quests&&typeof city.quests==='object')S.quests=city.quests;
  if(city.done&&typeof city.done==='object')S.done=city.done;
  if(city.loot&&typeof city.loot==='object')S.loot=city.loot; /* v186 loot in cloud save */
+ if(Array.isArray(city.friends))S.friends=sanitizeFriends(city.friends); /* v195 friends in cloud save */
  hud()}
 async function loadAccountData(){
  try{
@@ -1218,10 +1219,19 @@ const chatLog=[];let lastChatAt=0; /* v192 global chat: last 30, broadcast only 
 function chatRows(){return chatLog.length?chatLog.map(m=>'<div class="item" style="margin-top:6px">'+(m.mine?'🧙':'🟢')+' <b>'+escHtml(m.name)+'</b> — سطح '+fa(m.lv)+'<br>'+escHtml(m.text)+'</div>').join(''):'<div class="item">هنوز پیامی نیست؛ اولین پیام جهانی را بفرست.</div>'}
 function pushChat(name,lv,text,mine){chatLog.push({name:String(name||'ماجراجو').slice(0,24),lv:Math.max(1,+lv||1),text:String(text||'').slice(0,160),mine:!!mine});if(chatLog.length>30)chatLog.shift();const el=$('chatLog');if(el){el.innerHTML=chatRows();el.scrollTop=el.scrollHeight}}
 async function sendChat(){const inp=$('chatInput');if(!inp)return;const text=inp.value.trim().slice(0,160);if(!text)return;if(Date.now()-lastChatAt<1500)return toast('کمی صبر کن و دوباره بفرست.');if(!presenceChannel||!currentUser)return toast('اتصال آنلاین برقرار نیست.');lastChatAt=Date.now();inp.value='';pushChat(profileName,S.lv,text,true);try{await presenceChannel.send({type:'broadcast',event:'chat',payload:{name:profileName,lv:S.lv,text}})}catch(e){toast('پیام فرستاده نشد؛ اینترنت را بررسی کن.')}}
+function sanitizeFriends(list){const seen=new Set(),out=[];for(const f of list||[]){if(!f||typeof f.id!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(f.id)||seen.has(f.id))continue;if(currentUser&&f.id===currentUser.id)continue;seen.add(f.id);out.push({id:f.id,name:String(f.name||'ماجراجو').slice(0,24)});if(out.length>=50)break}return out} /* v195 cap 50, dedupe, never self */
+function friendBtn(id){if(!/^[A-Za-z0-9-]{8,64}$/.test(id))return'';const isF=(S.friends||[]).some(f=>f.id===id);return ' <button class="btn" style="padding:4px 10px" onclick="toggleFriend(\''+id+'\')">'+(isF?'💔 حذف دوست':'🤝 افزودن دوست')+'</button>'}
+function toggleFriend(id){S.friends=sanitizeFriends(S.friends);const i=S.friends.findIndex(f=>f.id===id);
+ if(i>=0){const n=S.friends[i].name;S.friends.splice(i,1);toast('💔 '+n+' از دوستان حذف شد.')}
+ else{const rp=remotePlayers.get(id);if(!rp)return toast('این بازیکن دیگر آنلاین نیست.');if(S.friends.length>=50)return toast('فهرست دوستان پر است (۵۰ نفر).');S.friends.push({id,name:rp.name});toast('🤝 '+rp.name+' به دوستان اضافه شد.')}
+ save();showOnline()}
+function friendsRows(){const list=sanitizeFriends(S.friends);if(!list.length)return'<div class="item">هنوز دوستی نداری؛ از بازیکن‌های آنلاین بالا با دکمهٔ «افزودن دوست» اضافه کن.</div>';
+ return list.map(f=>{const rp=remotePlayers.get(f.id);return'<div class="item">'+(rp?'🟢':'⚪')+' <b>'+escHtml(rp?rp.name:f.name)+'</b> — '+(rp?'آنلاین — سطح '+fa(rp.lv)+' — '+sceneName(rp.scene):'آفلاین')+friendBtn(f.id)+'</div>'}).join('')}
 function showOnline(){
- const rows=[...remotePlayers.values()].map(rp=>'<div class="item">🟢 <b>'+escHtml(rp.name)+'</b> — سطح '+fa(rp.lv)+' — '+(sceneName(rp.scene))+'</div>').join('');
+ const rows=[...remotePlayers.values()].map(rp=>'<div class="item">🟢 <b>'+escHtml(rp.name)+'</b> — سطح '+fa(rp.lv)+' — '+(sceneName(rp.scene))+friendBtn(rp.id)+'</div>').join('');
  openPanel('<h2>💬 اجتماع و گفتگوی جهانی</h2><div class="sub">تو: <b>'+escHtml(profileName)+'</b> — سطح '+fa(S.lv)+' — الان '+fa(onlineCount())+' بازیکن آنلاین است.</div>'+
   (rows||'<div class="item">فعلاً بازیکن دیگری آنلاین نیست؛ وقتی کسی وارد شود همین‌جا و روی نقشه دیده می‌شود.</div>')+
+  '<h3 style="margin:12px 0 4px">🤝 دوستان من ('+fa(sanitizeFriends(S.friends).length)+' از ۵۰)</h3>'+friendsRows()+
   '<div id="chatLog" style="max-height:38dvh;overflow:auto;margin-top:10px">'+chatRows()+'</div>'+
   '<div class="row"><input id="chatInput" maxlength="160" placeholder="پیام به همه بازیکن‌های آنلاین…" style="flex:1;min-width:0;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22;color:#fff;padding:12px;font:800 15px Vazirmatn,Tahoma" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn gold" style="flex:0 0 auto" onclick="sendChat()">فرستادن</button></div>'+closeBtn);
  const el=$('chatLog');if(el)el.scrollTop=el.scrollHeight}
