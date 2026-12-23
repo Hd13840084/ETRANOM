@@ -10,7 +10,7 @@
    while that atlas is loading. One soft contact shadow only.
    No flat photo, no photo strip, no second shadow/body. */
 drawBuilding=function(b,nearest){
-  if(nearest)label(b.x,b.y-196,b.icon+' '+b.name,b.acc)};
+  if(nearest)label(b.x,b.y+118,b.icon+' '+b.name,b.acc) /* v553 building plate at entrance front, not roof */};
 window.__singleBuilding286={city:11,settlements:16,bodiesPerBuilding:1,
   flatPhoto:false,photoStrip:false,multipartBase:false,
   directionalShadowPolygon:false,contactShadows:1};

@@ -46,7 +46,7 @@ S.profVigor=Math.max(0,Math.min(100,Math.floor(+S.profVigor||0)+gain)); /* v401 
 /* v370 keep the sub-6-minute remainder: opening the panel often must not
    discard regen progress; at full vigor the clock simply resets */
 S.profVigorAt=S.profVigor>=100?now:last+gain*360000;return S.prof}
-function achSync(){if(window.supabase&&window.currentUser)
+function achSync(){if(supabase&&currentUser)
 return supabase.rpc('etranom_ach_prof_sync_v374',{p_counters:counterState(),
 p_achievements:achievementState374(),p_professions:profState()}).then(()=>{},()=>{})}
 window.__achMirrorCaps374={...ACH_CAPS374,rpc:'etranom_ach_prof_sync_v374',directUpsert:false};

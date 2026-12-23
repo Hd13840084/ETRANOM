@@ -6,7 +6,7 @@ let adminCache=null,adminPending=null,adminBusy441=false; /* v441 admin double-t
 const admCap=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));
 async function showAdmin(){openPanel('<h2>🛡️ پنل مدیریت خاکستر</h2>'+
 '<div class="item">⏳ در حال بررسی مجوز مدیریت روی سرور…</div>','admin');const tok486=panelToken486('admin'); /* v489 admin reply identity */
-if(!window.supabase||!window.currentUser)
+if(!supabase||!currentUser)
 return openPanel('<h2>🛡️ پنل مدیریت خاکستر</h2><div class="item">برای مدیریت باید آنلاین و وارد حساب باشی.</div>'+closeBtn,'admin');
 try{const{data,error}=await supabase.rpc('etranom_v224_admin_status');
 if(error)throw error;if(!accountCurrent502(tok486.user))return;adminCache=data; /* v509 stale admin cache dropped */

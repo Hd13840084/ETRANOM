@@ -43,7 +43,7 @@ function worldMapHtml309(){
         fill="#9fe8ff">سطح ${fa((r.n-1)*10+1)}-${fa(r.n*10)}</text>
       ${active?`<circle cx="${cx+29}" cy="${cy-29}" r="9" fill="#ff5a5a"
         stroke="#fff" stroke-width="3"/>`:''}</g>`};
-  const svg=`<svg viewBox="0 0 760 800" style="width:100%;height:auto;max-height:62dvh;display:block" /* v466 map fits panel, bottom card not cut */
+  const svg=`<svg viewBox="0 0 760 800" style="width:100%;height:auto;max-height:52dvh /* v551 map+cards fit panel */;display:block" /* v466 map fits panel, bottom card not cut */
     role="img" aria-label="نقشه جهان اترانوم">
     <rect x="4" y="4" width="752" height="792" rx="22" fill="#1d2b24"
       stroke="#d4af37" stroke-width="3"/>
@@ -133,7 +133,7 @@ drawMini=function(){
       for(const b of st.buildings)path([st.center,[b.x,b.y+58]],'#77684e',4);
       dot(st.center[0],st.center[1],'#7fd4e8',9);
       dot(st.gate[0],st.gate[1],'#ffd75e',7);
-      tag(X(st.center[0]),Y(st.center[1])-14,
+      tag(X(st.center[0]),Y(st.center[1])+36, /* v554 well tag below centre, red dot cannot cover it */
         scene==='ironhollow'?'آتش':'چاه','#9fe8ff');
       tag(X(st.gate[0]),Y(st.gate[1])+(st.gate[1]<700?-12:26),'دروازه');
     }else if(info&&info.kind==='hub'){
@@ -172,16 +172,22 @@ drawMini=function(){
       path([[0,OUT_H/2],[OUT_W,OUT_H/2]],'#9a7d55',7);
       dot(OUT_W/2,OUT_H-600,'#ffd75e',7);
       tag(X(OUT_W/2),Y(OUT_H-600)-12,'دروازه');
-    }else if(scene==='in'){title=curB?curB.name:'داخل ساختمان'}
+    }else if(scene==='in'){title=curB?curB.name:'داخل ساختمان';
+      /* v554 interior schematic, never empty green */
+      const z=indoorSize();m.strokeStyle='#d4af37';m.lineWidth=4;
+      m.strokeRect(X(70),Y(300),X(z.w-70)-X(70),Y(1690)-Y(300));
+      m.fillStyle='#4a3380';m.fillRect(X(z.cx-404),Y(1010),X(z.cx+404)-X(z.cx-404),Math.max(8,Y(1135)-Y(1010)));
+      dot(z.keeper[0],z.keeper[1],'#ffd75e',8);tag(X(z.keeper[0]),Y(z.keeper[1])-14,curB?curB.npc:'نگهبان');
+      dot(z.cx,1660,'#7affa8',8);tag(X(z.cx),Y(1660)-14,'خروج','#9fe8ff')}
     if(scene!=='in'&&scene!=='outside'&&scene!=='bossroom'){
       /* v389 every minimap square named, labels placed without overlap */
       const placed=[...placedTags]; /* v466 NPC labels avoid gate/fountain tags */
       const labels=placeBuildings().map(b=>({b,x:X(b.x),y:Y(b.y),
-        text:b.npc||b.name})).sort((a,b)=>a.y-b.y||a.x-b.x);
+        text:({ 'grain-granary':'انبار وارو','grain-farmhouse':'خانه وارو'}[b.id]||b.npc||b.name)}) /* v554 duplicate Varo disambiguated */).sort((a,b)=>a.y-b.y||a.x-b.x);
       for(const b of placeBuildings()){
         m.fillStyle=b.roof||b.acc||'#d4af37';
         m.fillRect(X(b.x)-6,Y(b.y)-6,12,12)}
-      m.save();m.font='900 14px Vazirmatn,Tahoma'; /* v466 readable minimap names */m.textAlign='center';
+      m.save();m.font='900 13px Vazirmatn,Tahoma'; /* v554 minimap names fit edges */m.textAlign='center';
       m.direction='rtl';m.lineWidth=4;
       for(const lb of labels){
         const tw=m.measureText(lb.text).width+6;
@@ -210,7 +216,7 @@ drawMini=function(){
   }
   const m=el.getContext('2d');
   m.drawImage(_miniStatic389,0,0); /* v389 static layer cached; only the dot moves */
-  if(scene!=='in'){
+  { /* v554 hero dot also inside buildings */
     m.fillStyle='#ff5a5a';m.beginPath();
     /* v318 red dot clamped inside the minimap frame, never outside */
     m.arc(Math.max(23,Math.min(277,X(hero.x))),

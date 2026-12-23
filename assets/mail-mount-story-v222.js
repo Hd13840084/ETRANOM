@@ -96,7 +96,7 @@ locked?'<br>🔒 سطح '+fa(req)+' لازم است.':
 '<button class="btn gold" onclick="storyChoose('+i+',1)">'+ch[3]+'</button></div>')+'</div>'});
 openPanel(h+closeBtn,'mail');loadMail()} /* v493 mail panel identity */
 async function loadMail(){const el=document.getElementById('mailRows');if(!el)return;const tok486=panelToken486('mail'); /* v493 mail reply identity */
-if(!window.supabase||!window.currentUser){el.innerHTML='<div class="item">برای صندوق پستی باید آنلاین و وارد حساب باشی.</div>';return}
+if(!supabase||!currentUser){el.innerHTML='<div class="item">برای صندوق پستی باید آنلاین و وارد حساب باشی.</div>';return}
 try{const{data,error}=await supabase.rpc('etranom_v222_mail_list');
 if(error)throw error;const rows=Array.isArray(data)?data.slice(0,100):[];
 if(!accountCurrent502(tok486.user))return;window.__mailIds=rows.map(r=>r&&r.id);window.__mailRows=rows; /* v384/v505 claim by index; stale mail rows dropped */

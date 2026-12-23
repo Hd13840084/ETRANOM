@@ -189,6 +189,4 @@ findNear=function(){if(scene==='outside'){
     if(pq)return{type:'plot',far:true,tx:pq.x,ty:pq.y+120,
       label:'🚶 رفتن به قطعه '+fa(pq.plot)+' — '+DISTRICTS[pq.district-1][0]}}
   return _findNear235()};
-setInterval(()=>{if(document.hidden)return; /* v317 */
-  const st=window.__fpsStats&&window.__fpsStats();
-  if(st&&st.avg<42&&perfScale>.14){perfScale=Math.max(.14,perfScale-.15);rs()} /* v463 */},900);
+/* v555 second FPS adapt interval removed: it realloc'd the canvas every 900ms and thrashed frames; frame adapt with cooldown remains */

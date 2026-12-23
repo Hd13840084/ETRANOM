@@ -171,4 +171,4 @@ drawHeroRing();drawHero(heroAlpha)}});
   for(const e of ents)
     if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
   for(const b of B)if(near&&near.type==='entrance'&&near.b===b)
-    label(b.x,b.y-196,b.icon+' '+b.name,b.acc)};
+    label(b.x,b.y+118,b.icon+' '+b.name,b.acc) /* v553 building plate at entrance front, not roof */};

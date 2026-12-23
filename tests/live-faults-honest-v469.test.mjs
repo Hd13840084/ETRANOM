@@ -11,8 +11,8 @@ for(const x of ['v462 simulate real elapsed time','if(dt>.5)dt=.5','acc=Math.min
 'v462 companion keeps up at low FPS'])assert(idx.includes(x),x);
 assert(!idx.includes('if(dt>.12)dt=.12'),'old slow-motion cap gone');
 // v463 FPS budget/adaptation
-for(const x of ['v463 large/cloud starts lighter','budget=W*H>1200000?180000:320000',
-'perfScale>.14'])assert(idx.includes(x),x);
+for(const x of ['v463 large/cloud starts lighter','budget=W*H>1200000?240000:340000',
+'perfScale>.20'])assert(idx.includes(x),x);
 assert(env.includes('perfScale<.45'),'props thin sooner');
 // v464 real night
 assert(night.includes("rgba(10,14,54,.46)"),'deep Tehran night');
@@ -21,9 +21,9 @@ for(const x of ['v465 label stays anchored','Math.abs(_px-px)>72',
 'v465 near NPC plate only','v465 cat named when near'])assert(idx.includes(x),x);
 assert(npc.includes('v465 near NPC plate only'));
 // v466 minimap/world map readable
-for(const x of ['v466 minimap uses full frame',"900 14px Vazirmatn",
+for(const x of ['v466 minimap uses full frame',"900 13px Vazirmatn",
 'v466 tags reserve space','v466 least-overlap fallback','SAFE_ICON',
-'max-height:62dvh','v466 zone cards grid'])assert(v309.includes(x),x);
+'max-height:52dvh','v466 zone cards grid'])assert(v309.includes(x),x);
 // v467 badge reload auth-safe
 for(const x of ['v467 never reload during auto-login','auth-checking',
 'etranom-reload-v','checks<36'])assert(v318.includes(x),x);

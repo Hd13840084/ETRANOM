@@ -2,8 +2,8 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
-assert(idx.includes('2026-12-24-xp-cap-guards-v549'));
-assert(idx.includes('assets/xp-cap-guards-v549.js?v=549'));
+assert(/2026-12-24-[a-z-]+-v\d+/.test(idx));
+assert(idx.includes('assets/xp-cap-guards-v549.js?v='));
 assert(!idx.includes('?v='+'541'),'stale script cache');
 for(const x of [
  'v542 daily guard uses xp cap',

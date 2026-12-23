@@ -27,7 +27,7 @@ if(d.run&&(!Number.isInteger(d.run.r)||d.run.r<1||d.run.r>10||
 !Number.isInteger(d.run.wave)||d.run.wave<1||d.run.wave>6))d.run=null;
 return d} /* v373 bounded deep state: no billion depth/keys/clears, hidden pruned */
 function deepSync(){const d=deepState();
-if(window.supabase&&window.currentUser)return supabase.rpc('etranom_deep_sync_v373',
+if(supabase&&currentUser)return supabase.rpc('etranom_deep_sync_v373',
 {p_depth:d.depth,p_keys:d.keys,p_tower_best:d.towerBest,
 p_clears:d.clears,p_hidden:d.hidden}).then(()=>{},()=>{})}
 window.__deepMirrorCaps373={...DEEP_CAPS373,rpc:'etranom_deep_sync_v373',directUpsert:false};

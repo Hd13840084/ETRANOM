@@ -37,7 +37,7 @@ if(!S.audio||typeof S.audio!=='object'||Array.isArray(S.audio))S.audio={};
 S.audio={music:S.audio.music!==false,sfx:S.audio.sfx!==false,
 volume:isFinite(S.audio.volume)?clamp(S.audio.volume,0,1):.6};return S.audio}
 let audioCtx=null,audioGain=null,audioTimer=null,audioStep=0,audioSceneKey='';
-const AUDIO_MASTER=.55; /* v389 audible master; old .16 x .075 tone was near-silent */
+const AUDIO_MASTER=.85; /* v557 audible master */
 function audioEnsure(){const a=audioState();
 try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
 if(!audioGain){audioGain=audioCtx.createGain();
@@ -68,8 +68,8 @@ if(!a.music)return; /* v389 legacy S.sound mutes effects only, never the music p
 const key=audioSceneKeyNow(),sc=AUDIO_SCENES[key];audioSceneKey=key;
 const semis=sc.notes[audioStep%sc.notes.length];
 const freq=sc.base*Math.pow(2,semis/12);
-audioTone(freq,sc.tempo/1000*.92,sc.wave,.16);
-if(audioStep%4===0)audioTone(sc.base/2,sc.tempo/1000*1.8,'sine',.18);
+audioTone(freq,sc.tempo/1000*.92,sc.wave,.30); /* v557 music audible */
+if(audioStep%4===0)audioTone(sc.base/2,sc.tempo/1000*1.8,'sine',.32);
 if(audioStep%8===7)audioTone(freq*2,.5,'sine',.07);
 audioStep++}
 /* v321 audio lifecycle: every pointerdown used to clear the timer and
@@ -86,8 +86,9 @@ const key=audioSceneKeyNow();
 if(key!==audioSceneKey){audioSceneKey=key;audioTick();return}
 audioTick()},1400)}
 function audioStop(){if(audioTimer)clearInterval(audioTimer);audioTimer=null}
-document.addEventListener('pointerdown',()=>{if(audioState().music)audioStart()},
-{once:false});
+const audioKick557=()=>{if(!audioState().music)return;const ctx=audioEnsure();if(ctx&&ctx.state==='suspended')ctx.resume().then(()=>audioStart()).catch(()=>audioStart());else audioStart()}; /* v557 resume first, then tick: tones scheduled while suspended were lost */
+document.addEventListener('pointerdown',audioKick557,{once:false});
+document.addEventListener('keydown',audioKick557,{once:false});
 function showAudio(){const a=audioState(),sc=AUDIO_SCENES[audioSceneKeyNow()];
 openPanel('<h2>🎵 صدای زنده خاکستر</h2><div class="sub">'+
 'موسیقی هر مکان زنده ساخته می‌شود: شهر، هر ۳ آبادی، بیرون شهر، داخل ساختمان، هر ۱۰ منطقه خطر، اتاق باس و نبرد هرکدام آهنگ خودشان را دارند. الان: <b>'+
