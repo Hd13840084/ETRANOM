@@ -18,7 +18,16 @@ const ACHIEVEMENTS=[
 ['depth10','🕳️','ژرفارو','ژرفای ۱۰',()=>S.deep?S.deep.depth||0:0,10,1500],
 ['bond30','🏺','پیوند استوار','پیوند خاکستر ۳۰',()=>S.ashBond||0,30,1500],
 ['prof5','🛠️','استاد یک حرفه','یک حرفه سطح ۵',()=>Math.max(0,...Object.values(S.prof||{}).map(p=>p.lv||1)),5,2000],
-['quest20','📜','یاور شهر','۲۰ رویداد مأموریت',c=>c.events,20,1000]];
+['quest20','📜','یاور شهر','۲۰ رویداد مأموریت',c=>c.events,20,1000],
+['named5','🎁','گردآورندهٔ غنیمت','۵ غنیمت نام‌دار متفاوت در کوله، انبار یا تالار خانه',()=>namedDistinctCount(),5,800],
+['named15','🏆','موزهٔ خاکستر','۱۵ غنیمت نام‌دار متفاوت در کوله، انبار یا تالار خانه',()=>namedDistinctCount(),15,3000],
+['named30','👑','گنجینهٔ تاج خاکستر','۳۰ غنیمت نام‌دار متفاوت در کوله، انبار یا تالار خانه',()=>namedDistinctCount(),30,9000]];
+function namedDistinctCount(){const seen=new Set();
+for(const[n,q]of Object.entries((S.loot&&S.loot.named)||{}))if(q>0)seen.add(n);
+const h=S.ashHome||{};
+for(const n of Object.keys(h.trophies||{}))seen.add(n);
+for(const[k,q]of Object.entries(h.storage||{}))if(q>0&&k.startsWith('named:'))seen.add(k.slice(6));
+return seen.size} /* v360 named loot collection achievements */
 function counterState(){if(!S.counters||typeof S.counters!=='object')S.counters={};
 const c=S.counters;c.wins=+c.wins||0;c.bosses=+c.bosses||0;c.events=+c.events||0;return c}
 function profState(){if(!S.prof||typeof S.prof!=='object')S.prof={};
@@ -36,7 +45,7 @@ function showAchProf(){const c=counterState(),p=profState();
 if(!S.ach||typeof S.ach!=='object')S.ach={};
 let h='<h2>🏆 تاج دستاورد و حرفه‌های خاکستر</h2><div class="sub">'+
 'پیروزی: '+fa(c.wins)+' — باس و مینی‌باس: '+fa(c.bosses)+
-' — رویداد مأموریت: '+fa(c.events)+' — توان حرفه: ⚡ '+fa(S.profVigor)+'/۱۰۰'+
+' — رویداد مأموریت: '+fa(c.events)+' — غنیمت نام‌دار متفاوت: 🎁 '+fa(namedDistinctCount())+' — توان حرفه: ⚡ '+fa(S.profVigor)+'/۱۰۰'+
 '<br>حرفه‌های اترانوم حافظه خاکستر دارند: هر سطح حرفه پیوند خاکستر و ژرفا را هم جلو می‌برد.</div><h3>🏆 دستاوردها</h3>';
 ACHIEVEMENTS.forEach(a=>{const cur=a[4](c),done=cur>=a[5],claimed=S.ach[a[0]];
 h+=IT+a[1]+' <b>'+a[2]+'</b> — '+a[3]+' — '+fa(Math.min(cur,a[5]))+'/'+fa(a[5])+
