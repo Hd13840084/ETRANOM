@@ -84,7 +84,8 @@ function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHook
     S.bossRooms[bossRoomKey(mob.bossRoom.r,mob.bossRoom.zi,mob.bossRoom.kind)]=Date.now()+(mob.bossRoom.kind==='boss'?12:4)*3600000;
     const chest=mob.bossRoom.kind==='boss'?900+mob.region*220:260+mob.region*70;S.coins+=chest;
     if(!S.loot)S.loot={};S.loot.shard=(S.loot.shard||0)+(mob.bossRoom.kind==='boss'?3:1);
-    bossRoom=null;try{if(supabase&&currentUser)supabase.rpc('etranom_boss_room_victory_v227',
+    bossRoom=null;try{if(window.__recordBossVictory302)window.__recordBossVictory302(mob);
+      else if(supabase&&currentUser)supabase.rpc('etranom_boss_room_victory_v227',
       {p_region:mob.bossRoom.r,p_zone:mob.bossRoom.zi,p_kind:mob.bossRoom.kind})}catch(e){}
     setTimeout(()=>{travelTo('z'+mob.bossRoom.r+'_'+mob.bossRoom.zi,1024,1520,'n');
       toast('🎁 صندوق اتاق باس باز شد: 🪙 '+fa(chest)+' و تکه روح!')},600);save()}}

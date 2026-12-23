@@ -10,9 +10,9 @@ assert.equal((code.match(/x\.drawImage\(atlas/g)||[]).length,1,
 assert.equal((code.match(/drawBuildingFallback\(b\)/g)||[]).length,1,
   'exactly one loading body');
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-remaining-write-drain-v301/);
+assert.match(idx,/2026-12-23-realtime-boss-drain-v302/);
 assert.ok(!idx.includes('?v=287'),'stale script cache version');
-assert.match(idx,/single-building-v286\.js\?v=301/);
+assert.match(idx,/single-building-v286\.js\?v=302/);
 
 /* Execute with counting stubs: label draws no body; ready atlas draws
    one sprite and one shadow; loading atlas draws one fallback only. */
