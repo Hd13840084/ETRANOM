@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-quest-chain-v189'"),'build v182');
+assert.ok(html.includes("const BUILD='2026-12-23-interior-interact-v190'"),'build v182');
 assert.ok(html.includes('v182 city gate arch solid'),'city gates solid');
 assert.ok(html.includes('v182 settlement return arch solid'),'settlement gate solid');
 assert.ok((html.match(/v182 NPC body solid/g)||[]).length===2,'NPC solid city+settlement');

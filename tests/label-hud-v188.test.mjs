@@ -1,12 +1,12 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-quest-chain-v189'"),'build v188');
+assert.ok(html.includes("const BUILD='2026-12-23-interior-interact-v190'"),'build v188');
 assert.ok(html.includes('top:118/cam.z,bot:104/cam.z'),'HUD insets in world units');
 assert.ok(html.includes('viewBox.y0+(viewBox.top||0)+fs*1.42'),'label box below top HUD');
 assert.ok(html.includes('viewBox.y1-(viewBox.bot||0)'),'label above act button');
 assert.ok(html.includes('if(_inY(150))label(z.cx,150'),'interior title in view only');
 assert.ok(html.includes('if(_inY(255))b.sec.forEach'),'section labels in view only');
-assert.ok(html.includes("if(_inY(1645))label(z.cx+146,1645,'⬇️ خروج'"),'exit label in view only');
+assert.ok(html.includes("if(_inY(1612))label(z.cx,1612,'⬇️ خروج'"),'exit label in view only');
 assert.ok(!html.includes('ellipse(hero.x,hero.y+6,34,12'),'old detached ring gone');
 assert.ok((html.match(/ellipse\(hero\.x,hero\.y\+2,32,10/g)||[]).length===4,'ring on feet city/settlement/region/interior');
 // simulate clamp: phone portrait z=390/880, viewH=844/z
