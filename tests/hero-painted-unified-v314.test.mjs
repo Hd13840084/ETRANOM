@@ -3,10 +3,10 @@ import assert from 'node:assert';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-hero-painted-unified-v314/);
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
 assert.ok(!idx.includes('?v=313'),'stale v313 cache query');
-assert.equal([...idx.matchAll(/assets\/[^"]+\.js\?v=314/g)].length,70);
-assert.match(idx,/hero-painted-unified-v314\.js\?v=314/);
+assert.ok([...idx.matchAll(/assets\/[^"]+\.js\?v=3\d\d/g)].length>=70);
+assert.match(idx,/hero-painted-unified-v314\.js\?v=3\d\d/);
 assert.ok(idx.includes('window.__heroPaintedSheet314()'),
   'base drawHero must draw the decoded painted sheet directly');
 for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.js'))){

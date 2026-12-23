@@ -66,8 +66,15 @@ drawBuildingFront=function(b,photo,mw,mh){
   if(cityB&&!plateReady(cityBuildingsAtlas)){drawBuildingFallback(b);return}
   if(settleB&&!plateReady(settlementBuildingsAtlas)){drawBuildingFallback(b);return}
   _drawBuildingFront266(b,photo,mw,mh)};
+/* v315: diagnostics peek only. plateReady() starts a lazy atlas, so the
+   old report started the settlement atlas from Ash City and broke the
+   scene-only loading rule it was meant to verify. */
 window.__buildingsReport=function(){
-  return 'city atlas ready '+plateReady(cityBuildingsAtlas)+
-    ' settlement atlas ready '+plateReady(settlementBuildingsAtlas)+
+  const peek=im=>!!(im&&(im._ready||(im.complete&&im.naturalWidth>0)));
+  return 'city atlas ready '+peek(cityBuildingsAtlas)+
+    ' settlement atlas ready '+peek(settlementBuildingsAtlas)+
+    ' settlement atlas started '+!!settlementBuildingsAtlas._started+
     ' city buildings '+Object.keys(CITY_BUILDING_CELL).length+
     ' settlement buildings '+Object.keys(SETTLE_BUILDING_CELL).length};
+window.__reportPeek315={diagnosticsStartAtlases:false,
+  richCityDesignApplied:false,newSql:false,extraButton:false};
