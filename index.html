@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-spec-select-v193">
+<meta name="etranom-build" content="2026-12-23-settlement-solids-v194">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -127,7 +127,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-spec-select-v193'; /* v193 spec choice at lv10; v192 global chat; v138 Ash City */
+const BUILD='2026-12-23-settlement-solids-v194'; /* v194 settlement decor solid; v193 spec choice; v138 Ash City */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -301,6 +301,10 @@ const SETTLEMENTS={
   {id:'iron-stonecutter',name:'کارگاه سنگ‌تراشی بوران',npc:'بوران',icon:'🗿',x:1749,y:711,fp:[1450,1900,260],npcAt:[1580,770],acc:'#9ac9ff',sec:['مجسمه‌ها','سنگ‌ها','ابزار'],svc:'stone',svcLabel:'🗿 زره سنگی دفاع +۱ — 🪙 ۵۰',desc:'بوران مجسمه و زره سنگی می‌تراشد.',quest:'از بوران زره سنگی بگیر.',event:'armor'},
   {id:'iron-hall',name:'تالار معدنچیان',npc:'سرکارگر معدن',icon:'🍺',x:1237,y:1472,fp:[1120,1820,700],npcAt:[1150,1530],acc:'#ffd75e',sec:['میزهای بلند','آتشدان','اتاق خواب'],svc:'hallrest',svcLabel:'🍺 غذا و استراحت — 🪙 ۱۸',desc:'معدنچیان بعد از کار در تالار جمع می‌شوند.',quest:'در تالار معدنچیان استراحت کن.',event:'rest'},
   {id:'iron-cartwright',name:'کارگاه گاری‌سازی',npc:'گاری‌ساز',icon:'🛒',x:512,y:1436,fp:[260,760,820],npcAt:[700,1485],acc:'#d8a86a',sec:['گاری‌ها','چرخ‌ها','ابزار'],svc:'cart',svcLabel:'🛒 گاری سریع — 🪙 ۲۸',desc:'گاری‌های معدن و چرخ‌هایشان اینجا ساخته می‌شوند.',quest:'یک گاری سریع کرایه کن.',event:'mount'}]}};
+const SETTLEMENT_SOLIDS={ /* v194 painted decor is solid: [x,y,r] circles + [x0,y0,x1,y1] rects, coords read off each settlement plate */
+ grainfield:{c:[[946,578,20],[1110,578,20],[946,720,20],[1110,720,20],[860,882,20],[1204,882,20],[850,1044,20],[1212,1044,20],[946,1216,20],[1110,1216,20],[946,1622,20],[1239,1328,55],[1894,1044,75],[379,1338,42],[379,1206,55],[1853,476,22],[1095,1520,26],[1090,1640,26],[1100,1760,26]],r:[[1220,1075,1755,1305]]},
+ rootwood:{c:[[737,203,90],[850,436,55],[1075,588,60],[840,882,20],[1208,882,20],[819,1014,20],[1208,1014,20],[922,1105,30],[1126,1105,30],[850,1206,42],[993,1520,34],[1096,1561,34],[1321,1622,34],[1700,1318,32],[205,1662,85],[553,1794,85],[143,932,70],[1536,932,36],[338,1348,50],[696,882,26]],r:[[1190,650,1470,830]]},
+ ironhollow:{c:[[1157,517,42],[1341,588,40],[1208,790,42],[860,872,20],[1198,872,20],[840,1034,20],[1208,1034,20],[952,1216,20],[1096,1216,20],[236,1510,48],[440,1713,52],[584,1682,48],[727,1743,52],[1587,1601,55],[461,872,45]],r:[]}};
 const SETTLEMENT_BUILDINGS=Object.entries(SETTLEMENTS).flatMap(([sid,st])=>st.buildings.map(b=>({...b,settlement:sid,returnScene:sid,interior:'assets/settlements/interiors/'+b.id+'.webp',
  frames:NPC_FRAMES[{ 'امید':'omid','تالا':'tala','وارو':'varo','وسا':'vesa','داران':'daran','نیما':'nima','سورین':'sorin','کاوه':'kaveh','روها':'roha','بوران':'boran','دامدار':'varo','اره‌کش':'nima','گیاه‌شناس':'vesa','سرکارگر معدن':'kaveh','گاری‌ساز':'boran'}[b.npc]]})));
 const ALL_B=[...B.map(b=>({...b,returnScene:'city'})),...SETTLEMENT_BUILDINGS];
@@ -547,7 +551,9 @@ function solidAt(px,py){const r=15;
   for(const b of placeBuildings()){const f=b.fp;if(px>f[0]-r&&px<f[1]+r&&py>f[2]&&py<b.y-6)return true}
   if(dist(px,py,st.gate[0],st.gate[1])<52)return true; /* v182 settlement return arch solid */
   for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<28)return true; /* v182 NPC body solid */
-  if(dist(px,py,st.center[0],st.center[1])<st.center[2]+r)return true;return false}
+  if(dist(px,py,st.center[0],st.center[1])<st.center[2]+r)return true;
+  const _ss=SETTLEMENT_SOLIDS[scene];if(_ss){for(const c of _ss.c)if(dist(px,py,c[0],c[1])<c[2]+r)return true; /* v194 tree/lamp/cart/bench solid */
+   for(const q of _ss.r)if(px>q[0]-r&&px<q[2]+r&&py>q[1]-r&&py<q[3]+r)return true}return false}
  if(!insideWall(px,py))return true; 
  for(const b of B){const f=b.fp;if(px>f[0]-r&&px<f[1]+r&&py>f[2]&&py<b.y-6)return true} /* building footprint solid, natural entrance step open */
  if(dist(px,py,FOUNTAIN.x,FOUNTAIN.y)<FOUNTAIN.r+r)return true;
