@@ -32,7 +32,7 @@ drawLivingMonster=function(e){
   const lunge=e.atkT>0?Math.sin((.45-e.atkT)/.45*Math.PI)*26:0;
   const ok=drawMonsterFull(e.def,e.x+(e.dir||1)*lunge,e.y,size,e.dir||1,
     e.phase+(moving?0:T*.16),e.state,e.alert);
-  if(!ok)label(e.x,e.y-60,'🐺','#ffb3b3',34,true);
+  if(!ok)label(e.x,e.y-60,e.def.name,'#ffb3b3',17,true); /* v341 loading shows named monster, not generic wolf */
   if(e.alert>0&&e.alert<1)label(e.x,e.y-size-16,'❗','#ffd75e',26,true);
   else if(e.alert>=1)label(e.x,e.y-size-16,'⚔️','#ff5a5a',24,true);
   else if(e.state==='sleep')label(e.x,e.y-size-12,'💤','#cbb8ff',20,true);
