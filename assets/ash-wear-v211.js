@@ -26,11 +26,11 @@ if(cat356)out+=IT+'🎁 <b>آب‌دادن با غنیمت نام‌دار</b> �
 out+=IT+'🔥 آب‌دادن خاکستر: لبهٔ موقت حمله +۳ برای '+fa(w.temper)+' دور نبرد'+
 '<div class="row"><button class="btn" onclick="temperGear()">🔥 آب‌دادن — 🪙 ۶۰ و ۲ پوست خاکستر، لبه +۱۰ دور</button></div></div>';
 openPanel(out+closeBtn)}
-function repairGear(k){const w=wearState();if(w[k]>=100)return toast('تعمیر لازم ندارد؛ دوام کامل است.');
+function repairGear(k){if(k!=='weapon'&&k!=='armor')return;const w=wearState();if(w[k]>=100) /* v399 repair key guard, no NaN coins */return toast('تعمیر لازم ندارد؛ دوام کامل است.');
 const cost=repairCost(w[k]);if(S.coins<cost)return toast('سکه کافی نیست؛ تعمیر 🪙 '+fa(cost)+' می‌خواهد.');
 S.coins-=cost;w[k]=100;hud();save();wearSync();beep(880);toast('🔨 تعمیر شد؛ دوام کامل.');showWear()}
 function temperGear(){const w=wearState();if(S.coins<60||S.skin<2)return toast('آب‌دادن خاکستر 🪙 ۶۰ و ۲ پوست خاکستر می‌خواهد.');
-S.coins-=60;S.skin-=2;w.temper+=10;hud();save();wearSync();beep(990);
+S.coins-=60;S.skin-=2;w.temper=Math.min(500,w.temper+10);hud();save();wearSync();beep(990);
 toast('🔥 سلاح در خاکستر آب داده شد؛ حمله +۳ برای ۱۰ دور نبرد.');showWear()}
 
 function namedTemperRounds(v){return v>=150?40:v>=50?25:15}
@@ -38,6 +38,6 @@ function temperNamedGear(){const w=wearState(),cat=typeof cheapestNamedLoot==='f
 if(!cat)return toast('غنیمت نام‌داری برای آب‌دادن نداری.');
 const rounds=namedTemperRounds(cat.value);
 S.loot.named[cat.name]--;if(S.loot.named[cat.name]<=0)delete S.loot.named[cat.name];
-w.temper+=rounds;hud();save();wearSync();beep(990);
+w.temper=Math.min(500,w.temper+rounds);hud();save();wearSync();beep(990);
 toast('🎁 سلاح با «'+cat.name+'» آب داده شد؛ حمله +۳ برای '+fa(rounds)+' دور نبرد.');showWear()} /* v356 named loot tempering, cheapest only */
 window.__namedTemper356={cheapestOnly:true,roundsByValue:true};
