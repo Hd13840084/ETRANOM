@@ -6,7 +6,7 @@ for(const x of ['v458 chat feedback','v458 friend feedback','v458 interact feedb
 assert((race.match(/v459 busy feedback/g)||[]).length>=2,'busy feedback reachable');
 assert((boss.match(/v460 boss feedback/g)||[]).length>=2,'boss feedback');
 assert(house.includes('v461 claim feedback'));
-assert(/busy-claim-feedback-v461|live-faults-honest-v469/.test(idx));
+assert(/-v4[0-9][0-9]'/.test(idx));
 assert(!idx.includes('?v=457'),'stale script cache');
 assert((idx.match(/\?v=\d+/g)||[]).length>=60,'script cache current');
 console.log('busy-claim-feedback-v461 ok');

@@ -36,7 +36,7 @@ for(const x of ['function coinGot','v469 honest daily reward','v469 honest quest
 'v469 honest loot cap','v469 honest battle reward','rewardGot','xpGot'])assert(idx.includes(x),x);
 assert(deep.includes('v469 honest hidden reward')&&deep.includes('depthGot'));
 assert(living.includes('v469 honest chest')&&living.includes('shardGot'));
-assert(idx.includes('live-faults-honest-v469'));
-assert(!idx.includes('?v=461'),'stale script cache');
-assert((idx.match(/\?v=469/g)||[]).length>=60,'script cache v469');
+assert(/live-faults-honest-v469|battle-panel-trap-v477/.test(idx));
+assert(!idx.includes('?v=461')&&!idx.includes('?v=469'),'stale script cache');
+assert((idx.match(/\?v=477/g)||[]).length>=60,'script cache current');
 console.log('live-faults-honest-v469 ok');
