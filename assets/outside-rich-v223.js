@@ -50,6 +50,15 @@ if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
 x.fillStyle=pal.g;x.fillRect(Math.max(r.x,vx0),Math.max(r.y,vy0),
 Math.min(r.x+r.w,vx1)-Math.max(r.x,vx0),
 Math.min(r.y+r.h,vy1)-Math.max(r.y,vy0))}
+/* v588 district borders feather into neighbours, no hard map seams */
+for(let d=1;d<=10;d++){const r=districtRect(d),pal=OUT_PAL[d-1];
+if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
+for(let px=Math.max(r.x,vx0);px<Math.min(r.x+r.w,vx1);px+=72){
+const h=outHash(px,d);outEllipse(px+h*36,r.y+8,54+h*36,18+h*12,pal.b);
+outEllipse(px+h*36,r.y+r.h-8,54+h*36,18+h*12,pal.a)}
+for(let py=Math.max(r.y,vy0);py<Math.min(r.y+r.h,vy1);py+=72){
+const h=outHash(d,py);outEllipse(r.x+8,py+h*36,20+h*12,54+h*36,pal.b);
+outEllipse(r.x+r.w-8,py+h*36,20+h*12,54+h*36,pal.a)}}
 /* textured ground: patches, grass, flowers, pebbles, district detail */
 const cell=110;
 for(let gx=Math.floor(vx0/cell);gx*cell<vx1;gx++)
@@ -144,17 +153,19 @@ if(outInWater(px,py))outEllipse(px,py,26,6,'rgba(255,255,255,.55)')}
 const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;
 if(wx>vx0-500&&wx<vx1+500&&wy>vy0-700&&wy<vy1+700){
 outPoly([[wx-330,wy-560],[wx+330,wy-560],[wx+430,wy+80],[wx-430,wy+80]],'#6d7a72');
-x.fillStyle='rgba(190,240,255,.85)';
-for(let i=-2;i<=2;i++)x.fillRect(wx+i*72-24,wy-520,48,600);
+/* v589 waterfall tapered living streams, no hard strips */
+for(let i=-2;i<=2;i++)outPoly([[wx+i*72-18,wy-520],[wx+i*72+18,wy-520],
+[wx+i*84+30,wy+84],[wx+i*84-30,wy+84]],'rgba(190,240,255,.85)');
 outEllipse(wx,wy+110,430,90,'rgba(230,250,255,.8)')}
 const r7=districtRect(7);
 for(const by of[r7.y+4000,r7.y+7000]){
 if(by<vy0-200||by>vy1+200)continue;
-x.fillStyle='#8a6844';x.fillRect(r7.x+200,by-95,1900,190);
-x.fillStyle='#a87f52';
-for(let px=r7.x+220;px<r7.x+2080;px+=92)x.fillRect(px,by-95,74,190);
-x.fillStyle='#6d4f30';x.fillRect(r7.x+200,by-118,1900,26);
-x.fillRect(r7.x+200,by+92,1900,26)}}
+/* v589 river bridge tapered deck, planks and rails */
+outPoly([[r7.x+170,by-70],[r7.x+2130,by-70],[r7.x+2060,by+95],[r7.x+240,by+95]],'#8a6844');
+for(let px=r7.x+220;px<r7.x+2080;px+=92)
+outPoly([[px,by-66],[px+74,by-66],[px+64,by+88],[px+10,by+88]],'#a87f52');
+outLine([[r7.x+190,by-104],[r7.x+1150,by-122],[r7.x+2110,by-104]],24,'#6d4f30');
+outLine([[r7.x+230,by+104],[r7.x+1150,by+122],[r7.x+2070,by+104]],24,'#6d4f30')}}
 function drawLandmark(d){const r=districtRect(d),cx=r.x+r.w/2;
 const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
 4:[r.x+2000,r.y+1300],5:[r.x+2000,r.y+1300],6:[r.x+1700,r.y+8200],
@@ -170,10 +181,11 @@ outEllipse(px,py,300,90,'rgba(255,183,213,.5)')}
 else if(d===3){outPoly([[px-420,py+120],[px-80,py-360],[px+300,py+120]],'#6d6a72');
 outPoly([[px-80,py-360],[px+40,py-170],[px-190,py-150]],'#eef6ff');
 x.fillStyle='#241a12';x.beginPath();x.ellipse(px+40,py+60,105,135,0,Math.PI,0);x.fill();
-x.fillRect(px-65,py+58,210,70);label(px+40,py-90,'⛏️ معدن آهن سرد','#ffe9a8',24,true)}
-else if(d===4){for(let i=-2;i<=2;i++){x.fillStyle='#8d8578';
-x.fillRect(px+i*170-38,py-260+Math.abs(i)*36,76,330-Math.abs(i)*36);
-x.fillRect(px+i*170-54,py-292+Math.abs(i)*36,108,36)}
+outPoly([[px-70,py+128],[px-58,py+58],[px+138,py+58],[px+150,py+128]],'#241a12');label(px+40,py-90,'⛏️ معدن آهن سرد','#ffe9a8',24,true)}
+else if(d===4){/* v590 ruins tapered broken pillars, no simple blocks */
+for(let i=-2;i<=2;i++){const top=py-260+Math.abs(i)*36;
+outPoly([[px+i*170-42,py+70],[px+i*170-32,top],[px+i*170+32,top],[px+i*170+42,py+70]],'#8d8578');
+outPoly([[px+i*170-58,top],[px+i*170-44,top-34],[px+i*170+44,top-34],[px+i*170+58,top]],'#a89f92')}
 x.fillStyle='#1c1626';x.beginPath();x.ellipse(px,py+120,190,150,0,Math.PI,0);x.fill();
 label(px,py-360,'🗿 خرابه و غار','#ffe9a8',24,true)}
 else if(d===5){/* v585 farm curved crop rows, no hard field rectangle */
@@ -181,13 +193,13 @@ for(let i=0;i<6;i++){x.strokeStyle=i%2?'rgba(201,168,76,.85)':'rgba(154,168,88,.
 x.lineWidth=42;x.lineCap='round';x.beginPath();x.moveTo(px-560,py-136+i*58);
 x.quadraticCurveTo(px,py-162+i*58,px+560,py-136+i*58);x.stroke()}
 outEllipse(px+720,py+80,86,86,'#8d8578');outEllipse(px+720,py+66,58,58,'#2e7ab8');
-x.fillStyle='#6d4f30';x.fillRect(px+700,py-130,14,150);x.fillRect(px+742,py-130,14,150);
+outLine([[px+704,py+20],[px+710,py-130]],15,'#6d4f30');outLine([[px+736,py+20],[px+730,py-130]],15,'#6d4f30');
 outPoly([[px+650,py-130],[px+720,py-210],[px+790,py-130]],'#a84a32')}
 else if(d===6){/* v585 harbour tapered pier */outPoly([[px-110,py-54],[px+930,py-34],[px+880,py+82],[px-50,py+70]],'#8a6844');
 for(let i=0;i<10;i++)outPoly([[px-60+i*100,py-48+i*2],[px+18+i*100,py-44+i*2],[px+8+i*100,py+68],[px-48+i*100,py+64]],'#a87f52');
 for(let i=0;i<3;i++){const bx=px+180+i*300,by=py+230+i*70;
 outPoly([[bx-130,by],[bx+150,by],[bx+80,by+70],[bx-70,by+70]],'#7a4a32');
-x.fillStyle='#5a4030';x.fillRect(bx-4,by-150,9,150);
+outLine([[bx,by],[bx,by-150]],10,'#5a4030');
 outPoly([[bx+6,by-148],[bx+6,by-10],[bx+105,by-18]],i?'#fff2c4':'#e86a5a')}}
 else if(d===7){/* v585 mill tapered stone body */outPoly([[px-150,py+30],[px-112,py-330],[px+112,py-330],[px+150,py+30]],'#a87f52');outPoly([[px-42,py+30],[px-34,py-92],[px+34,py-92],[px+42,py+30]],'#5d4023');outEllipse(px,py-205,34,24,'#ffe9a8');
 outPoly([[px-190,py-330],[px,py-500],[px+190,py-330]],'#7a3d2e');
@@ -200,7 +212,7 @@ label(px,py-560,'🌾 آسیاب رود','#ffe9a8',24,true)}
 else if(d===8){outPoly([[px-360,py+150],[px,py-300],[px+360,py+150]],'#5d6d52');
 /* v585 watchtower tapered body */outPoly([[px-95,py-130],[px-70,py-560],[px+70,py-560],[px+95,py-130]],'#8d8578');
 outPoly([[px-150,py-560],[px,py-720],[px+150,py-560]],'#3d4a6d');
-x.fillStyle='#ffd75e';x.fillRect(px-42,py-500,84,96);
+outEllipse(px,py-452,42,50,'#ffd75e');
 label(px,py-780,'🗼 برج دیده‌بانی','#ffe9a8',24,true)}
 else if(d===9){for(let i=-3;i<=3;i++)
 outPoly([[px+i*150-58,py+110],[px+i*150,py-210-Math.abs(i)*-24],
@@ -210,14 +222,14 @@ else{/* v585 crown castle tapered keep + towers */outPoly([[px-430,py+60],[px-38
 for(const tx of[-430,300]){outPoly([[px+tx,py+60],[px+tx+18,py-520],[px+tx+112,py-520],[px+tx+130,py+60]],'#7d7468');
 outPoly([[px+tx-30,py-520],[px+tx+65,py-700],[px+tx+160,py-520]],'#2b1d4a')}
 outPoly([[px-470,py-300],[px,py-560],[px+470,py-300]],'#2b1d4a');
-x.fillStyle='#ffd75e';x.fillRect(px-55,py-190,110,250);
+outPoly([[px-55,py+60],[px-48,py-120],[px,py-205],[px+48,py-120],[px+55,py+60]],'#ffd75e');
 label(px,py-760,'👑 تاج خاکستر','#ffd75e',28,true)}
 return{x:px,y:py}}
 function drawCentralPlaza(){const cx=OUT_W/2,cy=OUT_H/2;
 outShadow(cx,cy+30,240);
 outEllipse(cx,cy,250,150,'#7d7468');outEllipse(cx,cy-18,205,118,'#2e7ab8');
 outEllipse(cx,cy-34,120,68,'rgba(160,230,255,.55)');
-x.fillStyle='#8d8578';x.fillRect(cx-34,cy-250,68,230);
+outPoly([[cx-42,cy-20],[cx-28,cy-250],[cx+28,cy-250],[cx+42,cy-20]],'#8d8578');
 outEllipse(cx,cy-258,92,42,'#a89f92');outEllipse(cx,cy-268,66,30,'#5cc8e8');
 x.strokeStyle='rgba(220,250,255,.85)';x.lineWidth=7;
 for(const dx of[-120,-60,0,60,120]){x.beginPath();
@@ -227,8 +239,7 @@ py=cy+Math.sin(a)*360;outShadow(px,py+14,105);
 /* v585 plaza stall tapered counter */outPoly([[px-105,py+25],[px-88,py-80],[px+88,py-80],[px+105,py+25]],'#8a6844');
 outPoly([[px-130,py-80],[px,py-180],[px+130,py-80]],
 ['#a84a32','#3d6d8a','#6d4a8a','#3d7a4a'][i%4]);
-x.fillStyle='#ffe9a8';for(let j=0;j<4;j++)
-x.fillRect(px-78+j*44,py-58,28,34)}
+for(let j=0;j<4;j++)outEllipse(px-64+j*44,py-40,17,20,['#ffe9a8','#ffb7d5','#9fe8ff','#c8ffb0'][j])}
 label(cx,cy-470,'⛲ میدان مرکزی و بازارچهٔ بازیکن‌ها','#ffd75e',30,true)}
 function drawRichPlot(d,p,q){const occ=outsidePlots.find(v=>v.district===d&&v.plot===p);
 const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
@@ -253,13 +264,15 @@ for(let i=0;i<6;i++)outEllipse(q.x+(outHash(i,p)-.5)*30,q.y+52+i*20,15,8,
 x.strokeStyle='#6d4f30';x.lineWidth=7;x.lineJoin='round';
 x.beginPath();x.roundRect(q.x-185,q.y-165,370,330,26);x.stroke();
 x.fillStyle=pal.g;x.beginPath();x.ellipse(q.x,q.y+165,48,12,0,0,7);x.fill();
-x.fillStyle='#8a6844';
-for(let px=q.x-185;px<=q.x+185;px+=46){x.fillRect(px-5,q.y-178,10,28);
-if(Math.abs(px-q.x)>48)x.fillRect(px-5,q.y+152,10,28)}
-for(let py=q.y-165;py<=q.y+165;py+=46){x.fillRect(q.x-198,py-5,28,10);
-x.fillRect(q.x+170,py-5,28,10)}
+/* v591 fence tapered posts follow rounded yard */
+for(let px=q.x-185;px<=q.x+185;px+=46){
+outPoly([[px-6,q.y-150],[px-4,q.y-180],[px+4,q.y-180],[px+6,q.y-150]],'#8a6844');
+if(Math.abs(px-q.x)>48)outPoly([[px-6,q.y+180],[px-4,q.y+150],[px+4,q.y+150],[px+6,q.y+180]],'#8a6844')}
+for(let py=q.y-165;py<=q.y+165;py+=46){
+outPoly([[q.x-198,py+6],[q.x-170,py+4],[q.x-170,py-4],[q.x-198,py-6]],'#8a6844');
+outPoly([[q.x+170,py+6],[q.x+198,py+4],[q.x+198,py-4],[q.x+170,py-6]],'#8a6844')}
 /* sign board */
-x.fillStyle='#5a4030';x.fillRect(q.x+128,q.y+96,10,62);
+outLine([[q.x+133,q.y+158],[q.x+133,q.y+96]],11,'#5a4030');
 outPoly([[q.x+82,q.y+66],[q.x+186,q.y+62],[q.x+182,q.y+106],[q.x+86,q.y+110]],'#a87f52');
 label(q.x+134,q.y+86,'قطعه '+fa(p),'#fff2c4',19,true);
 const building253=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
@@ -267,9 +280,9 @@ if((occ||mine)&&!building253){const t=(mine?myPlot().type:occ.house_type)||1; /*
 const size=380+Math.min(19,t-1)*11;
 x.fillStyle='rgba(0,0,0,.30)';x.beginPath();x.moveTo(q.x-size*.42,q.y+26);x.lineTo(q.x+size*.42,q.y+26);x.lineTo(q.x+size*.42+72,q.y+62);x.lineTo(q.x-size*.42+72,q.y+62);x.closePath();x.fill();
 outShadow(q.x,q.y+30,size*.44);
-x.fillStyle='#6d6257';x.fillRect(q.x-size*.40,q.y+16,size*.80,18);
-x.fillStyle='#857768';for(let px=q.x-size*.38;px<q.x+size*.36;px+=36)x.fillRect(px,q.y+20,27,5);
-x.fillStyle='rgba(74,58,40,.85)';x.fillRect(q.x-size*.42,q.y+33,size*.84,7);
+/* v591 house stone foundation tapered + individual stones */
+outPoly([[q.x-size*.42,q.y+40],[q.x-size*.38,q.y+14],[q.x+size*.38,q.y+14],[q.x+size*.42,q.y+40]],'#6d6257');
+for(let px=q.x-size*.38;px<q.x+size*.36;px+=36)outEllipse(px+14,q.y+27,17,7,'#857768');
 if(plateReady(houseAtlas)){const col=(t-1)%5,row=Math.floor((t-1)/5);
 x.drawImage(houseAtlas,col*200,row*200,200,200,
 q.x-size/2,q.y-size+34,size,size)}
