@@ -37,13 +37,13 @@ async function guildHallAct(fn,args,okMsg){const g=myGuild();if(!g)return;
 try{const r=await guildHallRpc(fn,args);guildHallApply(r);hud();
 if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg);renderGuildHalls(g,S.guildHall)}
 catch(e){toast('⚠️ '+guildHallErr(e))}}
-function contributeGuildHall(coins,skin){const g=myGuild();if(!g)return;
+function contributeGuildHall(coins,skin){if(!((coins===100&&skin===0)||(coins===0&&skin===5)))return;const g=myGuild();if(!g)return; /* v402 fixed contribution amounts only */
 if(coins>0&&S.coins<coins)return toast('سکه کافی نداری.');
 if(skin>0&&S.skin<skin)return toast('پوست خاکستر کافی نداری.');
 guildHallAct('etranom_guild_hall_contribute_v209',{p_leader:g.leaderId,p_coins:coins,p_skin:skin},'💎 مشارکت ثبت شد؛ پیوند روحی انجمن ژرف‌تر شد.')}
-function upgradeGuildHall(id){const g=myGuild();if(!g)return;
+function upgradeGuildHall(id){if(!GUILD_HALLS[id])return;const g=myGuild();if(!g)return; /* v402 hall id guard */
 guildHallAct('etranom_guild_hall_upgrade_v209',{p_leader:g.leaderId,p_hall:id},GUILD_HALLS[id].icon+' '+GUILD_HALLS[id].name+' ارتقا یافت.')}
-function trainEchoSoldiers(n){const g=myGuild();if(!g)return;
+function trainEchoSoldiers(n){if(n!==1&&n!==5)return;const g=myGuild();if(!g)return; /* v402 soldier count guard */
 guildHallAct('etranom_guild_hall_train_v209',{p_leader:g.leaderId,p_count:n},'🌀 پژواک اعضا سرباز پژواکی شد.')}
 function guildHallDefense(){const g=myGuild();if(!g)return;
 guildHallAct('etranom_guild_hall_defense_v209',{p_leader:g.leaderId},

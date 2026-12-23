@@ -31,7 +31,7 @@ const phase=Math.max(1,Math.min(3,wbCap(r.phase,3)||1));
 S.hp=Math.max(1,S.hp-Math.round(maxHp()*0.04*phase));hud();save();beep(520);
 toast('🌋 '+fa(wbCap(r.damage,1000000))+' آسیب به تایتان زدی؛ خشم رؤیا فاز '+fa(phase)+' شد.');showWorldBoss()}
 async function wbClaimPrev(){return wbClaim(wbWeek()-1)}
-async function wbClaim(week){const r=await wbRpc('etranom_wb_claim_v212',{p_week:week==null?wbWeek():week});
+async function wbClaim(week){const cur=wbWeek();if(week!=null&&week!==cur&&week!==cur-1)return;const r=await wbRpc('etranom_wb_claim_v212',{p_week:week==null?cur:week}); /* v403 current/previous week only */
 if(!r)return;const coins=wbCap(r.coins,999999999),soul=wbCap(r.soul,999999),xp=wbCap(r.xp,1000000);
 S.coins=Math.min(999999999,(S.coins||0)+coins);if(!S.loot||typeof S.loot!=='object')S.loot={};
 S.loot.shard=Math.min(999999,(S.loot.shard||0)+soul);gainXp(xp);hud();save();

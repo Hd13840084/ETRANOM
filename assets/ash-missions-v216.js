@@ -54,7 +54,7 @@ const prog=weekly?m.wprog:m.prog,claimed=weekly?m.wclaimed:m.claimed,need=q[2]*(
 if((prog[key]||0)<need||claimed[key])return toast('این جایزه آماده نیست.');
 claimed[key]=1;const mult=(weekly?4:1)*(1+Math.min(m.streak,7)*.1);
 const coins=Math.round((60+S.lv*6)*mult),xp=Math.round((40+S.lv*4)*mult);
-S.coins=Math.min(999999999,(S.coins||0)+coins); /* v397 mission reward cap */if(!weekly&&Object.keys(m.claimed).length>=4)m.streak++;
+S.coins=Math.min(999999999,(S.coins||0)+coins); /* v397 mission reward cap */if(!weekly&&missionSet(m.day).every(v=>m.claimed[v[0]]))m.streak=Math.min(3650,m.streak+1); /* v403 streak counts today's set only */
 gainXp(xp);hud();save();missionSync();beep(990);
 toast('🎁 جایزه دفتر خاکستر: 🪙 '+fa(coins)+' — ⭐ '+fa(xp));showMissions()}
 async function missionSync(){try{if(supabase&&currentUser){const m=missionState();

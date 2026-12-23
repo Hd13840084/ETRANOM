@@ -1,0 +1,14 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const g=fs.readFileSync(new URL('../assets/guild-halls-v209.js',import.meta.url),'utf8');
+const h=fs.readFileSync(new URL('../assets/ash-home-v210.js',import.meta.url),'utf8');
+const w=fs.readFileSync(new URL('../assets/world-boss-v212.js',import.meta.url),'utf8');
+const m=fs.readFileSync(new URL('../assets/ash-missions-v216.js',import.meta.url),'utf8');
+assert.match(g,/coins===100&&skin===0/);
+assert.match(g,/!GUILD_HALLS\[id\]/);
+assert.match(g,/n!==1&&n!==5/);
+assert.match(h,/if\(n!==5\)return/);
+assert.match(h,/qty<1\|\|qty>10/);
+assert.match(w,/week!==cur&&week!==cur-1/);
+assert.match(m,/missionSet\(m\.day\)\.every/);
+console.log('guild-home-mission-guards-v403 ok');
