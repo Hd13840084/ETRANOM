@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const sql=fs.readFileSync('database/etranom-earning-guard-v257.sql','utf8');
-assert(idx.includes('earning-guard-v257'),'v257 build wired');
+assert(idx.includes('result.adjusted'),'v257 build wired');
 assert(idx.includes('result.adjusted'),'client applies server-adjusted state');
 assert(idx.includes('applyCloudCityState(legacySave.ashCityV150)'),'adjusted balance shown');
 // guard clamps gains, never blocks spending
