@@ -130,12 +130,12 @@ if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
 else if(data&&isFinite(data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));hud();save();
 toast('✉️ نامه گرفته شد'+(data&&data.item_key?'؛ 🎁 «'+String(data.item_key).replace(/^named:/,'')+'» × '+fa(Math.max(1,Math.min(99,Math.floor(data.item_qty)||1)))+' وارد کوله شد.':'.'));showMailMountStory()}
 catch(e){toast('✉️ نامه گرفته نشد: '+mailErr(e))}} /* v358 */
-function buyMount(k){const m=mountState(),v=MOUNTS[k];if(!v||m.owned[k])return;
+function buyMount(k){const m=mountState(),v=MOUNTS[k];if(!v)return toast('این مرکب وجود ندارد.');if(m.owned[k])return toast('این مرکب همین حالا مال توست؛ سکه هدر نمی‌رود.'); /* v439 mount feedback, no silent no-op */
 if(S.coins<v[2])return toast('🪙 سکه‌ات برای پیمان این مرکب کم است.');
 S.coins-=v[2];m.owned[k]=Date.now();m.equipped=k;syncMountTimer();
 hud();save();toast(v[0]+' '+v[1]+' به روحت بسته شد و سوارش شدی.');
 showMailMountStory()}
-function equipMount(k){const m=mountState();
+function equipMount(k){const m=mountState();if(k&&!m.owned[k])return toast('این مرکب را نداری؛ اول پیمانش را ببند.'); /* v439 equip feedback */
 m.equipped=k&&m.owned[k]?k:null;
 syncMountTimer();hud();save();
 toast(m.equipped?MOUNTS[k][0]+' سوار '+MOUNTS[k][1]+' شدی.':'پیاده شدی.');
