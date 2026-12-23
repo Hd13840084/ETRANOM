@@ -151,6 +151,7 @@ drawSettlement=function(cam){
     ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
   ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
+  ents.push(...envDepthEntities(cam)); /* v289 */
   ents.sort((a,b)=>a.y-b.y);
   const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+240;
   const vx0=cam.x-cam.viewW/2-340,vx1=cam.x+cam.viewW/2+340;

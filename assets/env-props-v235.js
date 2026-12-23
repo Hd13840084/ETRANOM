@@ -120,13 +120,21 @@ function drawEnvSpriteAt(type,px,py,size,seed){
     -size/2,-size*.945,size,size);
   x.restore();return true}
 function drawEnvProp(p){drawEnvSpriteAt(p.type,p.x,p.y,(ENV_SIZE[p.type]||100)*p.s,p.seed)}
+/* v289: props are independent y-sorted entities in each scene renderer,
+   not painted around the hero. This gives correct depth against buildings,
+   NPCs, monsters, gates and houses, and lets the camera frame (not only a
+   small hero radius) decide which sparse props are visible. */
+function envDepthEntities(cam){
+  if(scene==='in'||scene==='bossroom')return[];
+  const rad=Math.min(980,Math.max(cam.viewW||760,cam.viewH||760)/2+280);
+  return envPropsAround(cam.x,cam.y,rad)
+    .map(p=>({y:p.y,x:p.x,f:()=>drawEnvProp(p)}))}
+window.__envDepth289={independentEntities:true,heroPaintedProps:false,
+  scenes:['city','settlements','regions','outside'],densityCapsKept:true};
 const _drawHero235=drawHero;
 drawHero=function(alpha){
   if(scene==='in'){_drawHero235(alpha);return}
-  const props=envPropsAround(hero.x,hero.y,Math.min(560,240+380*(window.perfScale||perfScale||1))); /* v262 */
-  for(const p of props)if(p.y<=hero.y)drawEnvProp(p);
   _drawHero235(alpha);
-  for(const p of props)if(p.y>hero.y)drawEnvProp(p);
   const hour=new Date().getHours();
   if(hour>=20||hour<6){x.fillStyle='rgba(16,20,60,.14)';
     x.fillRect(hero.x-900,hero.y-700,1800,1400)}};

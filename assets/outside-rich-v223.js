@@ -273,6 +273,7 @@ for(const rp of remotePlayers.values())if(rp.scene===scene)
 ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
 ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
 ents.push({y:hero.y+16,x:hero.x,f:drawCompanion});
+  ents.push(...envDepthEntities(cam)); /* v289 */
 ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
 /* return gate entity */
 const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,170);

@@ -165,6 +165,7 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
     x.ellipse(hero.x,hero.y+5,25,7.5,0,0,7);x.stroke();drawHero(heroAlpha)}});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
+  ents.push(...envDepthEntities(cam)); /* v289 */
   ents.sort((a,b)=>a.y-b.y);
   const vy0=cam.y-cam.viewH/2-360,vy1=cam.y+cam.viewH/2+260;
   const vx0=cam.x-cam.viewW/2-360,vx1=cam.x+cam.viewW/2+360;

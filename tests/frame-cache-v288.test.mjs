@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.js')))
   new vm.Script(fs.readFileSync('assets/'+f,'utf8'),{filename:f});
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-frame-cache-v288/);
+assert.match(idx,/2026-12-23-env-depth-v289/);
 assert.ok(!idx.includes('?v=287'),'stale script cache version');
 assert.match(idx,/Object\.keys\(labelW\)\.length>=240/,'label cache unbounded');
 
@@ -39,4 +39,4 @@ assert.ok(report.size<=192,'band cache exceeds cap: '+report.size);
 assert.equal(report.max,192);
 assert.equal(report.keyIncludesSourceRect,true);
 assert.ok(blits>=263);
-console.log('frame-cache-v288 ok: bounded LRU band/env/label caches + batch FPS trim');
+console.log('env-depth-v289 ok: bounded LRU band/env/label caches + batch FPS trim');
