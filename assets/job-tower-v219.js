@@ -18,7 +18,7 @@ sug.forEach(cls=>{h+=IT+CLASS_STATS[cls].icon+' <b>'+CLASS_STATS[cls].name+'</b>
 h+='<div class="row"><button class="btn" onclick="towerChangeJob(null)">همین شغل می‌مانم</button></div>'}
 else if(S.lv<t.lockUntil)h+='<div class="sub">🔒 برج تا سطح '+fa(t.lockUntil)+' قفل است.</div>';
 else if(S.lv<10)h+='<div class="sub">🔒 از سطح ۱۰ باز می‌شود.</div>';
-else h+='<div class="row"><button class="btn gold" onclick="towerFight()">⚔️ نبرد طبقه '+fa(t.floor+1)+' از ۱۰</button></div>';
+else{const gd=towerGuardian(t.floor);h+='<div class="item">🗼 نگهبان طبقه '+fa(t.floor+1)+': <b>'+(gd?gd.name:'نگهبان برج')+'</b>'+(gd?' از '+REGIONS[gd.region-1].name:'')+'</div><div class="row"><button class="btn gold" onclick="towerFight()">⚔️ نبرد طبقه '+fa(t.floor+1)+' از ۱۰</button></div>'}
 h+='<div class="item">🪞 <b>باس آینه‌ای ارتقا</b> — خودت با +۱۰٪ آمار؛ پیروزی حمله و دفاع +۳ می‌دهد.'+
 '<div class="row"><button class="btn" onclick="mirrorFight()">🪞 روبه‌روی آینه بایست</button></div></div>';
 const souls=S.souls||0;
@@ -29,10 +29,10 @@ h+=IT+'🪨 <b>سنگ مهارت</b> — داری: '+fa(S.skillStones||0)+' — 
 '<div class="row"><button class="btn" onclick="breakStone()">🪨 شکستن سنگ مهارت</button>'+
 '<button class="btn" onclick="fuseSkills()">✨ ترکیب دو مهارت باسی</button></div></div>';
 openPanel(h+closeBtn)}
-function towerFight(){const t=towerState();
-startBattle({mob:'نگهبان طبقه '+fa(t.floor+1),mobIcon:'🗼',region:1,zi:5,mi:4,
-def:typeof livingMonsterDef==='function'?livingMonsterDef(1,5,8):null,
-lv:Math.max(10,S.lv),name:'برج تغییر شغل',tower:true})}
+function towerGuardian(floor){const r=Math.min(10,floor+1);return typeof livingMonsterDef==='function'?livingMonsterDef(r,5,floor%2?9:8):null}
+function towerFight(){const t=towerState(),def=towerGuardian(t.floor);
+startBattle({mob:def?def.name:'نگهبان طبقه '+fa(t.floor+1),mobIcon:'🗼',region:def?def.region:1,zi:5,mi:def&&def.slot===9?5:4,
+def,lv:Math.max(10,S.lv),name:'برج تغییر شغل — طبقه '+fa(t.floor+1),tower:true})}
 function towerWin(){const t=towerState();t.floor++;
 const pool=[...TOWER_ITEMS].sort(()=>Math.random()-.5).slice(0,4);
 t.choices=pool.map(c=>[c[0],c[1],c[2],3+Math.floor(Math.random()*5)+t.floor]);
