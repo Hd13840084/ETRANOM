@@ -1,7 +1,7 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-indoor-label-guest-v197'"),'build v194');
-assert.ok(html.includes('content="2026-12-23-indoor-label-guest-v197"'),'meta v194');
+assert.ok(html.includes("const BUILD='2026-12-23-party-v198'"),'build v194');
+assert.ok(html.includes('content="2026-12-23-party-v198"'),'meta v194');
 assert.ok(html.includes('const SETTLEMENT_SOLIDS={'),'solids table');
 assert.ok(html.includes('SETTLEMENT_SOLIDS[scene]'),'solidAt uses solids');
 assert.ok(html.includes('v194 tree/lamp/cart/bench solid'),'solid comment');

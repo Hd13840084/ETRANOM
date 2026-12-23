@@ -1,7 +1,7 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-indoor-label-guest-v197'"),'build v196');
-assert.ok(html.includes('content="2026-12-23-indoor-label-guest-v197"'),'meta build v196');
+assert.ok(html.includes("const BUILD='2026-12-23-party-v198'"),'build v196');
+assert.ok(html.includes('content="2026-12-23-party-v198"'),'meta build v196');
 assert.ok(html.includes('🏆 رتبه‌بندی قهرمان‌ها (۲۰ نفر برتر)'),'leaderboard section in social panel');
 assert.ok(html.includes("select('user_id,display_name,player_level,player_class').order('player_level',{ascending:false}).limit(20)"),'top20 query by level');
 assert.ok(html.includes('function syncProfileLevel()'),'profile level sync');

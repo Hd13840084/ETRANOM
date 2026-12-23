@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-indoor-label-guest-v197'"), 'build v174 stat effects');
+assert.ok(html.includes("const BUILD='2026-12-23-party-v198'"), 'build v174 stat effects');
 const seg = html.slice(html.indexOf('const STAT_KEYS'), html.indexOf('const NPC_FRAMES'));
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, fa=n=>n;
 let S={lv:2,cls:'warrior',spec:'',heroStyle:0,atkBonus:0,defBonus:0};
