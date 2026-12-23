@@ -6,7 +6,7 @@ function monsterVariantAtlas(r){if(!monsterVariantAtlases[r])monsterVariantAtlas
 /* correct atlas layout: zones 1-4 five cells, zone 5 six cells incl. boss */
 function monsterCellRect(cell){const zi=Math.floor(cell/6),mi=cell%6;return{x:mi*200+7,y:zi*200+7,w:186,h:186}}
 function drawSpriteBands(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,amp,lean){
-  const bands=14,bh=sh/bands,dbh=dh/bands;
+  const bands=8,bh=sh/bands,dbh=dh/bands;
   for(let i=0;i<bands;i++){const v=i/(bands-1); /* 0 top .. 1 feet */
     const sway=Math.sin(phase*Math.PI*2+v*2.4)*amp*(1-v*.72);
     const lift=Math.max(0,Math.sin(phase*Math.PI*2+v*1.7))*amp*.34*(v>.72?1:.25);
@@ -52,7 +52,7 @@ drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
   x.globalAlpha=(alpha===undefined?1:alpha);
   x.translate(px+(o.sway||0),py-(bob||0)+h*.02+2);if(tilt)x.rotate(tilt);
   x.scale((dir<0?-1:1)*(o.sx||1),o.sy||1);
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   const ix=2,iy=3,sx=(idx%cols)*cell+ix,sy=Math.floor(idx/cols)*cell+iy,sw=cell-2*ix,sh=cell-2*iy;
   drawSpriteBands(img,sx,sy,sw,sh,-h/2+h*ix/cell,-h+h*iy/cell,h*sw/cell,h*sh/cell,
     ph,h*.016,0);

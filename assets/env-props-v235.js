@@ -1,0 +1,168 @@
+/* v235 detailed sparse environmental props (Eron approved design).
+   Replaces v230 simple code shapes + random scatter completely.
+   Transparent pixel sprites cropped from the approved design sheet,
+   hand-placed clusters, camera-view only, contact+directional shadow,
+   y-depth vs hero, footprint-only collision. NPC/cat movement, outside
+   plot/gate interaction and FPS adaptation fixes from v230 are preserved. */
+const ENV_TYPES={oak:0,pine:1,burnt:2,stone:3,pebbles:4,log:5,stump:6,bush:7,
+  flower:8,grass:9,fence:10,lantern:11,bench:12,barrel:13};
+const ENV_SIZE={oak:210,pine:205,burnt:205,stone:118,pebbles:86,log:132,stump:104,
+  bush:104,flower:92,grass:82,fence:118,lantern:112,bench:112,barrel:88};
+const ENV_SOLID={oak:24,pine:22,burnt:24,stone:34,log:38,stump:30,fence:30,
+  lantern:16,bench:34,barrel:26};
+const envAtlas=loadPlate(new Image(),'assets/env-props-detailed-v235.webp?v='+BUILD);
+function envProp(type,x,y,s,seed){return{type,x,y,s:s||1,seed:seed||0}}
+function envCluster(out,cx,cy,items){for(const[type,dx,dy,s]of items)
+  out.push(envProp(type,cx+dx,cy+dy,s||1,(cx+cy+dx*3+dy)%17))}
+/* ---- Ash City: hand clusters by walls/buildings, roads & plaza empty ---- */
+function envCityProps(){const out=[];
+  envCluster(out,345,455,[['oak',0,0,1],['bush',118,34,.9],['flower',-92,52,.9]]);
+  envCluster(out,700,405,[['lantern',0,0,1],['bench',160,26,1]]);
+  envCluster(out,1190,405,[['bench',0,0,1],['lantern',160,26,1]]);
+  envCluster(out,1705,455,[['pine',0,0,1],['stone',-118,42,.95],['grass',92,54,.9]]);
+  envCluster(out,315,850,[['bush',0,0,1],['barrel',104,30,1]]);
+  envCluster(out,1735,850,[['barrel',0,0,1],['flower',-104,38,.95]]);
+  envCluster(out,330,1250,[['fence',0,0,1],['grass',116,42,.9]]);
+  envCluster(out,1720,1250,[['lantern',0,0,1],['bench',-132,30,1]]);
+  envCluster(out,620,1645,[['flower',0,0,1],['bush',118,28,.9],['pebbles',-104,48,1]]);
+  envCluster(out,1430,1645,[['bench',0,0,1],['lantern',132,24,1]]);
+  envCluster(out,1024,1435,[['lantern',-330,0,1],['lantern',330,0,1]]);
+  return out}
+/* ---- Settlements: clusters by houses/fences/water edge, main path empty ---- */
+function envSettlementProps(){const st=SETTLEMENTS[scene];if(!st)return[];
+  const kind=scene==='grainfield'?['oak','fence','flower']:scene==='rootwood'?
+    ['pine','log','bush']:['stone','stump','lantern'];
+  const anchors=[[315,455],[1735,455],[315,920],[1735,920],[620,1660],[1430,1660],
+    [620,620],[1430,620]];
+  const out=[];
+  anchors.forEach(([cx,cy],i)=>{
+    if(dist(cx,cy,st.center[0],st.center[1])<340)return;
+    if(dist(cx,cy,st.gate[0],st.gate[1])<300)return;
+    for(const b of st.buildings){const f=b.fp;
+      if(cx>f[0]-170&&cx<f[1]+170&&cy>f[2]-80&&cy<b.y+260)return}
+    envCluster(out,cx,cy,[[kind[i%3],0,0,1],
+      [i%2?'flower':'grass',112,44,.9],[i%2?'pebbles':'bush',-104,52,.9]])});
+  return out}
+/* ---- Danger regions: natural clusters, gates/boss doors/centre empty ---- */
+function envRegionProps(){const i=sceneInfo();if(!i)return[];
+  const tree=i.r===1||i.r===7||i.r===10?'burnt':i.r===3||i.r===9?'pine':'oak';
+  const second=i.r%3===0?'stone':i.r%3===1?'log':'stump';
+  const out=[],off=(i.r*137+(i.zi||0)*89)%260;
+  for(let gx=0;gx<4;gx++)for(let gy=0;gy<4;gy++){
+    const cx=330+gx*465+((gx+gy+i.r)%3-1)*55+off*.2;
+    const cy=560+gy*405+((gx*2+gy+i.zi)%3-1)*48;
+    if(dist(cx,cy,1024,1013)<330)continue;
+    if(dist(cx,cy,1024,300)<300||dist(cx,cy,1024,1780)<300)continue;
+    if(dist(cx,cy,1024,470)<300||dist(cx,cy,420,470)<300)continue;
+    if((gx+gy)%3===2)continue; /* big empty gaps between clusters */
+    envCluster(out,cx,cy,[[tree,0,0,1],[second,128,46,.95],
+      [(gx+gy)%2?'grass':'flower',-112,58,.9],
+      [(gx+gy)%2?'pebbles':'bush',34,76,.85]])}
+  return out}
+/* ---- Outside city: sparse clusters by roads/water/edges, plots empty ---- */
+function envOutsideProps(cx,cy,rad){const out=[],cell=1500;
+  const x0=Math.floor((cx-rad)/cell),x1=Math.floor((cx+rad)/cell);
+  const y0=Math.floor((cy-rad)/cell),y1=Math.floor((cy+rad)/cell);
+  for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){
+    const h=hash(gx*7+31,gy*11+17);if(h<.28)continue;
+    const px=gx*cell+420+h*620,py=gy*cell+430+hash(gy,gx)*600;
+    if(px<260||px>OUT_W-260||py<260||py>OUT_H-260)continue;
+    if(Math.abs(px-OUT_W/2)<300||Math.abs(py-OUT_H/2)<300)continue;
+    if(dist(px,py,OUT_W/2,OUT_H/2)<900)continue;
+    if(dist(px,py,OUT_W/2,OUT_H-420)<520)continue;
+    if(typeof outInWater==='function'&&outInWater(px,py))continue;
+    const pq=typeof plotAt==='function'?plotAt(px,py):null;
+    if(pq&&Math.abs(px-pq.x)<330&&Math.abs(py-pq.y)<310)continue;
+    const d=typeof outDistrictAt==='function'?outDistrictAt(px,py):1;
+    const tree=d===8?'pine':d===4||d===10?'burnt':'oak';
+    envCluster(out,px,py,[[tree,0,0,1],
+      [d%3===0?'stone':d%3===1?'bench':'lantern',150,52,.95],
+      [d%2?'flower':'grass',-132,64,.9]])}
+  return out}
+const _envCache={};
+function envAllProps(){if(scene==='outside')return null;
+  if(!_envCache[scene])_envCache[scene]=scene==='city'?envCityProps():
+    SETTLEMENTS[scene]?envSettlementProps():envRegionProps();
+  return _envCache[scene]}
+function envCap(){return scene==='city'?12:scene==='outside'?10:
+  SETTLEMENTS[scene]?14:18}
+function envPropsAround(cx,cy,rad){
+  const all=scene==='outside'?envOutsideProps(cx,cy,rad+320):envAllProps();
+  if(!all)return[];
+  return all.filter(p=>Math.abs(p.x-cx)<rad&&Math.abs(p.y-cy)<rad)
+    .sort((a,b)=>dist(a.x,a.y,hero.x,hero.y)-dist(b.x,b.y,hero.x,hero.y))
+    .slice(0,envCap()).sort((a,b)=>a.y-b.y)}
+function drawEnvSpriteAt(type,px,py,size,seed){
+  const idx=ENV_TYPES[type];if(idx===undefined||!plateReady(envAtlas))return false;
+  const night=(new Date().getHours()>=20||new Date().getHours()<6);
+  const sway=['oak','pine','burnt','bush','flower','grass'].includes(type)?
+    Math.sin(T*1.5+(seed||0))*0.012:0;
+  x.save();x.translate(px,py);
+  /* dirt/stone base + contact shadow + directional shadow to lower-right */
+  x.fillStyle='rgba(74,58,40,.55)';x.beginPath();
+  x.ellipse(4,5,size*.34,size*.085,0,0,7);x.fill();
+  x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
+  x.moveTo(-size*.30,2);x.lineTo(size*.30,2);
+  x.lineTo(size*.30+size*.34,size*.16);x.lineTo(-size*.30+size*.34,size*.16);
+  x.closePath();x.fill();
+  x.fillStyle='rgba(0,0,0,.52)';x.beginPath();
+  x.ellipse(2,4,size*.30,size*.075,0,0,7);x.fill();
+  if(type==='lantern'&&night){
+    const g=x.createRadialGradient(0,-size*.72,4,0,-size*.72,size*.95);
+    g.addColorStop(0,'rgba(255,190,80,.50)');
+    g.addColorStop(1,'rgba(255,190,80,0)');
+    x.fillStyle=g;x.beginPath();x.arc(0,-size*.72,size*.95,0,7);x.fill()}
+  x.rotate(sway);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
+  x.drawImage(envAtlas,(idx%7)*256,Math.floor(idx/7)*256,256,256,
+    -size/2,-size*.945,size,size);
+  x.restore();return true}
+function drawEnvProp(p){drawEnvSpriteAt(p.type,p.x,p.y,(ENV_SIZE[p.type]||100)*p.s,p.seed)}
+const _drawHero235=drawHero;
+drawHero=function(alpha){
+  if(scene==='in'){_drawHero235(alpha);return}
+  const props=envPropsAround(hero.x,hero.y,820);
+  for(const p of props)if(p.y<=hero.y)drawEnvProp(p);
+  _drawHero235(alpha);
+  for(const p of props)if(p.y>hero.y)drawEnvProp(p);
+  const hour=new Date().getHours();
+  if(hour>=20||hour<6){x.fillStyle='rgba(16,20,60,.14)';
+    x.fillRect(hero.x-900,hero.y-700,1800,1400)}};
+const _solidAt235=solidAt;
+solidAt=function(px,py){if(_solidAt235(px,py))return true;
+  if(scene==='in')return false;
+  for(const p of envPropsAround(px,py,300)){
+    const r=ENV_SOLID[p.type];
+    if(r&&dist(px,py,p.x,p.y)<r*p.s)return true}
+  return false};
+/* Preserved v230 fixes: NPCs really walk, cats wander, outside interaction */
+const _npcState235=npcState;
+npcState=function(n){const st=_npcState235(n);
+  if(st.mode==='walk')return st;
+  const cyc=((T*.55+n.t)%10+10)%10;
+  if(cyc<6){const q=cyc<3?cyc/3:1-(cyc-3)/3,walked=q*n.range*2;
+    return{mode:'walk',x:n.home-n.range+walked,y:n.homeY+Math.sin(q*Math.PI)*4,
+      dir:cyc<3?1:-1,phase:walked/170}}
+  return st};
+const _updateCat235=updateCat;
+updateCat=function(c,dt){if(scene!=='city')return;
+  c.a+=dt;if(c.pause>0){c.pause-=dt;return}
+  const d=dist(c.x,c.y,c.tx,c.ty);
+  if(d<10){c.pause=.6+Math.random()*1.4;
+    c.tx=760+Math.random()*540;c.ty=1060+Math.random()*380;return}
+  const sp=74,vx=(c.tx-c.x)/d*sp,vy=(c.ty-c.y)/d*sp;
+  if(!solidAt(c.x+vx*dt,c.y))c.x+=vx*dt;
+  if(!solidAt(c.x,c.y+vy*dt))c.y+=vy*dt;
+  c.dir=vx>=0?1:-1;c.phase=(c.phase||0)+sp*dt/120};
+const _findNear235=findNear;
+findNear=function(){if(scene==='outside'){
+    const gd=dist(hero.x,hero.y,OUT_W/2,OUT_H-420);
+    const pq=plotAt(hero.x,hero.y);
+    if(pq&&pq.d<360&&pq.d<=gd)return{type:'plot',district:pq.district,plot:pq.plot,
+      x:pq.x,y:pq.y,label:'🏡 '+DISTRICTS[pq.district-1][0]+' — قطعه '+fa(pq.plot)};
+    if(gd<420)return{type:'outsideGate',x:OUT_W/2,y:OUT_H-420,label:'🏰 برگشت به شهر خاکستر'};
+    if(pq)return{type:'plot',far:true,tx:pq.x,ty:pq.y+120,
+      label:'🚶 رفتن به قطعه '+fa(pq.plot)+' — '+DISTRICTS[pq.district-1][0]}}
+  return _findNear235()};
+setInterval(()=>{const st=window.__fpsStats&&window.__fpsStats();
+  if(st&&st.avg<42&&perfScale>.35){perfScale=Math.max(.35,perfScale-.15);rs()}},900);

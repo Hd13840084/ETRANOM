@@ -130,53 +130,6 @@ x.fillStyle='#a87f52';
 for(let px=r7.x+220;px<r7.x+2080;px+=92)x.fillRect(px,by-95,74,190);
 x.fillStyle='#6d4f30';x.fillRect(r7.x+200,by-118,1900,26);
 x.fillRect(r7.x+200,by+92,1900,26)}}
-function drawTree(px,py,d,h){outShadow(px,py+8,44+h*22);
-const s=.85+h*.55;
-if(d===9){outPoly([[px-34*s,py],[px,py-150*s],[px+34*s,py]],'#7a4de8');
-outPoly([[px-20*s,py-40*s],[px+8*s,py-120*s],[px+30*s,py-30*s]],'#6be8ff');return}
-x.fillStyle='#5a4030';x.fillRect(px-7*s,py-52*s,14*s,54*s);
-if(d===3||d===8||d===1){for(let i=0;i<3;i++)
-outPoly([[px-(58-i*13)*s,py-(38+i*42)*s],[px,py-(118+i*42)*s],
-[px+(58-i*13)*s,py-(38+i*42)*s]],i?'#2e6d45':'#234d30')}
-else{const c=OUT_PAL[d-1].tree;
-outEllipse(px,py-96*s,58*s,52*s,c);
-outEllipse(px-38*s,py-70*s,40*s,36*s,c);
-outEllipse(px+38*s,py-72*s,42*s,38*s,c);
-outEllipse(px-14*s,py-112*s,30*s,24*s,'rgba(255,255,255,.18)');
-if(d===2){x.fillStyle='#ffd7e8';
-for(let i=0;i<9;i++){x.beginPath();
-x.arc(px+(outHash(i,px)-.5)*105*s,py-(66+outHash(py,i)*70)*s,5,0,7);x.fill()}}}}
-function drawProp(px,py,d,h){const kind=Math.floor(h*7)%7;
-if(kind===0)return drawTree(px,py,d,h);
-outShadow(px,py+6,30);
-if(kind===1){outPoly([[px-42,py+8],[px-14,py-44],[px+28,py-30],[px+46,py+8]],
-d===9?'#7a5de8':'#7d7d88');
-outPoly([[px-14,py-44],[px+10,py-18],[px-4,py+6]],'rgba(255,255,255,.25)')}
-else if(kind===2){x.fillStyle='#3d2c1e';x.fillRect(px-4,py-92,8,94);
-x.fillStyle='#ffd75e';x.beginPath();x.arc(px,py-104,15,0,7);x.fill();
-x.fillStyle='rgba(255,190,80,.28)';x.beginPath();x.arc(px,py-104,40,0,7);x.fill();
-x.fillStyle='#2b1d4a';x.fillRect(px-19,py-132,38,12)}
-else if(kind===3){x.fillStyle='#8a6844';x.fillRect(px-52,py-30,104,16);
-x.fillRect(px-52,py-58,104,13);x.fillRect(px-44,py-14,12,24);
-x.fillRect(px+32,py-14,12,24)}
-else if(kind===4){x.fillStyle='#7a5230';
-x.beginPath();x.ellipse(px,py-28,30,36,0,0,7);x.fill();
-x.strokeStyle='#4d3319';x.lineWidth=5;
-x.beginPath();x.ellipse(px,py-28,30,36,0,0,7);x.stroke();
-x.beginPath();x.moveTo(px-30,py-40);x.lineTo(px+30,py-40);x.stroke()}
-else if(kind===5){x.fillStyle='#6d4f30';x.fillRect(px-5,py-76,10,78);
-x.fillStyle='#a87f52';x.fillRect(px-52,py-104,104,42);
-x.strokeStyle='#5a4030';x.lineWidth=4;x.strokeRect(px-52,py-104,104,42)}
-else{for(let i=0;i<7;i++){x.fillStyle=['#ff9ec4','#ffe9a8','#b79cff'][i%3];
-x.beginPath();x.arc(px+(outHash(i,px)-.5)*86,py-8-outHash(py,i)*30,6,0,7);x.fill()}}}
-function outPropAt(gx,gy){const cell=300,h=outHash(gx*3,gy*5);
-if(h<.34)return null;
-const px=gx*cell+60+h*180,py=gy*cell+70+outHash(gy,gx)*170;
-if(Math.abs(px-OUT_W/2)<760&&Math.abs(py-OUT_H/2)<560)return null;
-if(Math.abs(px-OUT_W/2)<190||Math.abs(py-OUT_H/2)<190)return null;
-if(outInWater(px,py))return null;
-const pq=plotAt(px,py);if(pq&&Math.abs(px-pq.x)<235&&Math.abs(py-pq.y)<225)return null;
-return{x:px,y:py,d:outDistrictAt(px,py),h}}
 function drawLandmark(d){const r=districtRect(d),cx=r.x+r.w/2;
 const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
 4:[r.x+2000,r.y+1300],5:[r.x+2000,r.y+1300],6:[r.x+1700,r.y+8200],
@@ -187,7 +140,7 @@ if(d===1){x.fillStyle='#8a6844';x.fillRect(px-40,py-30,620,110);
 for(let i=0;i<7;i++)x.fillRect(px+i*92,py-30,72,110);
 outPoly([[px+430,py+120],[px+560,py+40],[px+700,py+120]],'#7a4a32');
 x.fillStyle='#fff2c4';outPoly([[px+560,py+40],[px+560,py-90],[px+660,py+30]],'#fff2c4')}
-else if(d===2){drawTree(px-260,py+80,2,.8);drawTree(px+300,py+60,2,.6);
+else if(d===2){drawEnvSpriteAt('oak',px-260,py+80,190,3);drawEnvSpriteAt('pine',px+300,py+60,170,5);
 outEllipse(px,py,300,90,'rgba(255,183,213,.5)')}
 else if(d===3){outPoly([[px-420,py+120],[px-80,py-360],[px+300,py+120]],'#6d6a72');
 outPoly([[px-80,py-360],[px+40,py-170],[px-190,py-150]],'#eef6ff');
@@ -294,7 +247,7 @@ label(q.x,q.y-size-6,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?occ.hero_nam
 HOUSE_TYPES[t-1],'#ffe9a8',21,true)}
 else{outEllipse(q.x,q.y+34,72,24,'rgba(0,0,0,.25)');
 label(q.x,q.y-18,'قطعه '+fa(p)+' — زمین خالی','rgba(255,242,196,.95)',20,true);
-drawTree(q.x-128,q.y+92,d,outHash(d,p));drawProp(q.x+132,q.y-104,d,.92)}}
+/* empty plot stays empty; sparse props live outside plots */}}
 drawOutside=function(cam){const vx0=cam.x-cam.viewW/2-260,
 vx1=cam.x+cam.viewW/2+260,vy0=cam.y-cam.viewH/2-320,
 vy1=cam.y+cam.viewH/2+260;
@@ -312,11 +265,7 @@ ents.push({y:r.y+1500,x:r.x+2000,f:()=>drawLandmark(d)});
 for(let p=1;p<=100;p++){const q=plotPos(d,p);
 if(q.x<vx0||q.x>vx1||q.y<vy0||q.y>vy1)continue;
 ents.push({y:q.y+40,x:q.x,f:()=>drawRichPlot(d,p,q)})}}
-const cell=300;
-for(let gx=Math.floor(vx0/cell);gx*cell<vx1;gx++)
-for(let gy=Math.floor(vy0/cell);gy*cell<vy1;gy++){
-const pr=outPropAt(gx,gy);if(pr)ents.push({y:pr.y,x:pr.x,
-f:()=>drawProp(pr.x,pr.y,pr.d,pr.h)})}
+/* sparse detailed props: env-props-v235 */
 if(OUT_W/2>vx0-800&&OUT_W/2<vx1+800&&OUT_H/2>vy0-800&&OUT_H/2<vy1+800)
 ents.push({y:OUT_H/2+40,x:OUT_W/2,f:drawCentralPlaza});
 for(const rp of remotePlayers.values())if(rp.scene===scene)
@@ -341,8 +290,4 @@ const pq=plotAt(px,py);
 if(pq){const occ=outsidePlots.find(v=>v.district===pq.district&&v.plot===pq.plot);
 const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
 if((occ||mine)&&Math.abs(px-pq.x)<150&&py<pq.y+30&&py>pq.y-300)return true}
-const cell=300,gx=Math.floor(px/cell),gy=Math.floor(py/cell);
-for(let ix=gx-1;ix<=gx+1;ix++)for(let iy=gy-1;iy<=gy+1;iy++){
-const pr=outPropAt(ix,iy);
-if(pr&&Math.floor(pr.h*7)%7<2&&dist(px,py,pr.x,pr.y)<34)return true}
 return false};
