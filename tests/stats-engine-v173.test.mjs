@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-battle-card-v184'"), 'build v173 stats engine');
+assert.ok(html.includes("const BUILD='2026-12-23-loot-bag-v186'"), 'build v173 stats engine');
 assert.ok(html.includes("const STAT_KEYS=['str','agi','int','spi','vit','end','acc','spd','res','luk']"), 'exactly 10 core stats');
 for (const k of ['قدرت','چابکی','هوش','اراده','بنیه','استقامت','دقت','سرعت','مقاومت','شانس'])
   assert.ok(html.includes(k), 'stat fa ' + k);
