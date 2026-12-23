@@ -86,8 +86,9 @@ function envAllProps(){if(scene==='outside')return null;
   if(!_envCache[scene])_envCache[scene]=scene==='city'?envCityProps():
     SETTLEMENTS[scene]?envSettlementProps():envRegionProps();
   return _envCache[scene]}
-function envCap(){return scene==='city'?12:scene==='outside'?10:
-  SETTLEMENTS[scene]?14:18}
+function envCap(){const base=scene==='city'?12:scene==='outside'?10:
+  SETTLEMENTS[scene]?14:18;
+  return perfScale<.3?Math.ceil(base/2):base} /* v303 slow devices draw fewer props */
 function envPropsAround(cx,cy,rad){
   const all=scene==='outside'?envOutsideProps(cx,cy,rad+320):envAllProps();
   if(!all)return[];
@@ -101,14 +102,10 @@ function drawEnvSpriteAt(type,px,py,size,seed){
     Math.sin(T*1.5+(seed||0))*0.012:0;
   x.save();x.translate(px,py);
   /* dirt/stone base + contact shadow + directional shadow to lower-right */
-  x.fillStyle='rgba(74,58,40,.55)';x.beginPath();
-  x.ellipse(4,5,size*.34,size*.085,0,0,7);x.fill();
-  x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
-  x.moveTo(-size*.30,2);x.lineTo(size*.30,2);
-  x.lineTo(size*.30+size*.34,size*.16);x.lineTo(-size*.30+size*.34,size*.16);
-  x.closePath();x.fill();
-  x.fillStyle='rgba(0,0,0,.52)';x.beginPath();
-  x.ellipse(2,4,size*.30,size*.075,0,0,7);x.fill();
+  /* v303 one grounded contact shadow (the old dirt+directional+contact
+     stack read as a floating dark slab under benches/props). */
+  x.fillStyle='rgba(0,0,0,.34)';x.beginPath();
+  x.ellipse(5,5,size*.31,size*.074,0,0,7);x.fill();
   if(type==='lantern'&&night){
     const g=x.createRadialGradient(0,-size*.72,4,0,-size*.72,size*.95);
     g.addColorStop(0,'rgba(255,190,80,.50)');

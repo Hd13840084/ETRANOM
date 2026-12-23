@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-presence-lifecycle-v303/);
+assert.match(idx,/2026-12-23-live-faults-v303/);
 assert.match(idx,/assets\/presence-lifecycle-v303\.js\?v=303/);
 assert.ok(!idx.includes('?v=302'),'stale v302 script cache query remains');
 assert.ok(!idx.includes('ash-city-rich-separate-entities-design-v291'),

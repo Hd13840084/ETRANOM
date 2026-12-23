@@ -15,9 +15,14 @@ cityTile=function(g,cell,px,py,w,h){
     g.fillStyle=['#6d6258','#55703f','#7a5b39','#8a7a5c'][cell%4];
     g.fillRect(px-1,py-1,w+2,h+2);return}
   const inset=7; /* crop inside the cell: no magenta separator seam */
+  /* v303 mirror alternate grid tiles so neighbouring edges match and
+     the 256px tile grid has no straight seam. */
+  const fx=Math.abs(Math.round(px/w))%2?-1:1;
+  const fy=Math.abs(Math.round(py/h))%2?-1:1;
+  g.save();g.translate(px+(fx<0?w:0),py+(fy<0?h:0));g.scale(fx,fy);
   g.drawImage(cityGroundAtlas,(cell%4)*384+inset,
     Math.floor(cell/4)*384+inset,384-inset*2,384-inset*2,
-    px-1,py-1,w+2,h+2)};
+    -1,-1,w+2,h+2);g.restore()};
 const _drawCityEntity250=drawCityEntity;
 drawCityEntity=function(cell,px,py,w,h,rot){
   x.save();x.translate(px,py);if(rot)x.rotate(rot);
@@ -47,13 +52,22 @@ function settlePath(g,cell,x0,y0,x1,y1,width){
   for(let tx=-64;tx<len+64;tx+=192)
     settleTile(g,cell,tx,-width/2-32,192,width+64);
   g.restore();
-  g.save();g.strokeStyle='rgba(58,42,26,.45)';g.lineWidth=5;
-  g.beginPath();
-  g.moveTo(x0-Math.sin(ang)*width/2,y0+Math.cos(ang)*width/2);
-  g.lineTo(x1-Math.sin(ang)*width/2,y1+Math.cos(ang)*width/2);
-  g.moveTo(x0+Math.sin(ang)*width/2,y0-Math.cos(ang)*width/2);
-  g.lineTo(x1+Math.sin(ang)*width/2,y1-Math.cos(ang)*width/2);
-  g.stroke();g.restore()}
+  /* v303 soft path edge: translucent feather + scattered edge stones,
+     no hard dark outline line. */
+  g.save();g.translate(x0,y0);g.rotate(ang);
+  for(const side of[-1,1]){
+    g.strokeStyle='rgba(96,80,58,.20)';g.lineWidth=30;g.lineCap='round';
+    g.beginPath();g.moveTo(0,side*width/2);
+    for(let tx=0;tx<=len;tx+=96)
+      g.lineTo(tx,side*(width/2)+Math.sin(tx*.02+side)*7);
+    g.stroke();
+    for(let tx=18;tx<len;tx+=54){
+      const j=Math.sin(tx*12.9898+side*78.233)*43758.5453;
+      const fr=j-Math.floor(j);
+      g.fillStyle=fr>.5?'rgba(84,104,63,.30)':'rgba(150,145,130,.28)';
+      g.beginPath();g.ellipse(tx,side*(width/2+(fr-.5)*34),
+        8+fr*15,4+fr*7,fr*3,0,7);g.fill()}}
+  g.restore()}
 function buildSettlementGround(id){
   const st=SETTLEMENTS[id],th=SETTLE_GROUND[id];
   const c=document.createElement('canvas');c.width=2048;c.height=2027;
@@ -130,8 +144,7 @@ drawSettlement=function(cam){
     x.stroke();
     if(near.type==='returnGate')
       label(st.gate[0],st.gate[1]-150,'🏰 برگشت به شهر خاکستر','#ffd75e')}
-  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
-  x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
+drawHeroRing();
   const ents=[];
   const gateSide=st.gate[0]<300||st.gate[0]>1748;
   ents.push({y:st.gate[1]+40,x:st.gate[0],

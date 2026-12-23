@@ -26,7 +26,7 @@ drawBuildingFront=function(b){
   x.beginPath();
   x.ellipse(b.x,box.baseY+5,box.w*.44,13,0,0,7);
   x.fill();
-  if(behind)x.globalAlpha=.30; /* whole building fades, hero stays visible */
+  if(behind)x.globalAlpha=.58; /* v303 readable building, hero visible */ /* whole building fades, hero stays visible */
   x.imageSmoothingEnabled=true;
   x.imageSmoothingQuality='low';
   x.drawImage(atlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,

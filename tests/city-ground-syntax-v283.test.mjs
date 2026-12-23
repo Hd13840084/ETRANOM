@@ -19,7 +19,7 @@ const idx=fs.readFileSync('index.html','utf8');
 assert.match(idx,/city-ground-syntax-v283/);
 assert.match(idx,/keyPulse\[e\.code\]=performance\.now\(\)\+900/,'short key tap must not be lost between slow frames');
 assert.match(idx,/keyboard walks, shift runs/);
-assert.match(idx,/perfScale=\.62/);
+assert.match(idx,/1200000\?\.42:\.62/);
 assert.ok(!idx.includes('?v=298'),'stale script cache version');
 const b=fs.readFileSync('assets/painted-buildings-monsters-v239.js','utf8');
 assert.match(b,/hero\.y<box\.baseY\+10/,'whole-building fade behind base line');

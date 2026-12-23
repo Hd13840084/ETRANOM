@@ -38,7 +38,7 @@ drawHero=function(alpha){_drawHero279(entranceAnim?alpha:1)};
 const _drawCityEntity279=drawCityEntity;
 drawCityEntity=function(cell,px,py,w,h,rot){
   if(cell===9&&scene==='city'&&hero.y<py+18&&Math.abs(hero.x-px)<w*.88){ /* v290 whole stall fades across its sprite */
-    x.save();x.globalAlpha=.32;_drawCityEntity279(cell,px,py,w,h,rot);
+    x.save();x.globalAlpha=.60; /* v303 readable stall, hero visible */_drawCityEntity279(cell,px,py,w,h,rot);
     x.restore();return}
   _drawCityEntity279(cell,px,py,w,h,rot)};
 /* precise body collision: building body, gate opening only, stall base */

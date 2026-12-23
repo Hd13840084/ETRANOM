@@ -12,18 +12,31 @@
   const fpsEl=document.getElementById('fps');
   if(fpsEl)fpsEl.textContent='FPS — • v'+buildN;
   try{
-    const q=new URLSearchParams(location.search).get('v')||'';
+    const params=new URLSearchParams(location.search);
+    const q=params.get('v')||'';
     const want=+(q.match(/v(\d+)$/)||[])[1]||0;
     const key='etranom-build-reload-'+want;
-    if(want>buildN&&!sessionStorage.getItem(key)){
-      sessionStorage.setItem(key,'1');
-      const u=new URL(location.href);
-      u.searchParams.set('cb',String(Date.now()));
-      location.replace(u.toString());
+    if(params.has('cb')){
+      const clean=new URL(location.href);
+      clean.searchParams.delete('cb');
+      history.replaceState(null,'',clean.toString());
+    }
+    if(want>buildN){
+      /* v303: deployment can lag the exact link by a minute. Retry a
+         bounded number of times on the clean exact URL (no visible cb),
+         instead of one cache-busted reload that then gives up forever
+         with the previous badge. */
+      const tries=+(sessionStorage.getItem(key)||0);
+      if(tries<8){
+        sessionStorage.setItem(key,String(tries+1));
+        setTimeout(()=>location.reload(),1800+tries*700);
+      }
+    }else if(want&&want===buildN){
+      sessionStorage.removeItem(key);
     }
   }catch(e){}
   window.__build290={build:BUILD,buildN,badgeImmediate:true,
-    staleIndexReloadOnce:true};
+    staleIndexReloadOnce:true,staleIndexBoundedRetry:true,cleanUrlNoCb:true};
 })();
 
 /* --- minimap: #mini lacked the .hud positioning class, so it sat in
@@ -54,10 +67,11 @@ drawSettlementCentre=function(st){
   x.ellipse(0,0,112,38,0,0,7);x.fill();
   x.fillStyle='#274b57';x.beginPath();
   x.ellipse(0,-8,88,27,0,0,7);x.fill();
-  x.strokeStyle='rgba(190,235,255,.65)';x.lineWidth=3;
-  for(let i=0;i<2;i++){const q=((T*.5+i/2)%1);
-    x.globalAlpha=1-q;x.beginPath();
-    x.ellipse(0,-8,22+q*54,7+q*16,0,0,7);x.stroke()}
+  x.strokeStyle='rgba(190,235,255,.65)';x.lineWidth=2.6;x.lineCap='round';
+  for(let i=0;i<14;i++){const a=i*2.399+T*.7,rr=16+(i*29)%58;
+    const px=Math.cos(a)*rr,py=-8+Math.sin(a)*rr*.28;
+    x.globalAlpha=.35+(i%4)*.13;x.beginPath();
+    x.ellipse(px,py,6+(i%3)*3,1.9,0,Math.PI*.15,Math.PI*.85);x.stroke()}
   x.globalAlpha=1;
   /* wooden posts, crossbar, rope and bucket: a well, not a fountain */
   x.strokeStyle='#5d4026';x.lineWidth=13;x.lineCap='round';
@@ -85,7 +99,7 @@ drawSettlementCentre=function(st){
 const _drawCityEntity290=drawCityEntity;
 drawCityEntity=function(cell,px,py,w,h,rot){
   if((cell===4||cell===5)&&hero.y<py+16&&Math.abs(hero.x-px)<w*.72){
-    x.save();x.globalAlpha=.34;
+    x.save();x.globalAlpha=.62; /* v303 readable wall, hero still visible behind */
     _drawCityEntity290(cell,px,py,w,h,rot);
     x.restore();return;
   }
@@ -110,21 +124,16 @@ function softenGround290(canvas,seed){
     g.ellipse(px,py,60+rnd()*190,24+rnd()*70,rnd()*3,0,7);
     g.fill();g.restore();
   }
-  /* feather the 256px tile grid lines themselves */
-  g.save();g.globalAlpha=.10;g.strokeStyle='#2c2c22';g.lineWidth=26;
-  for(let gx=256;gx<2048;gx+=256){
-    g.beginPath();g.moveTo(gx,0);
-    for(let gy=0;gy<=2027;gy+=128)
-      g.lineTo(gx+Math.sin(gy*.01+gx)*18,gy);
-    g.stroke();
+  /* v303: no strokes along the 256px tile grid (they read as seams).
+     Cross-boundary speckles break the grid instead. */
+  for(let i=0;i<900;i++){
+    const gx=256*(1+Math.floor(rnd()*7)),gy=256*(1+Math.floor(rnd()*7));
+    const px=(i%2?gx+(rnd()-.5)*150:rnd()*2048);
+    const py=(i%2?rnd()*2027:gy+(rnd()-.5)*150);
+    g.save();g.globalAlpha=.05+rnd()*.09;
+    g.fillStyle=i%3?'#000000':'#ffffff';g.beginPath();
+    g.ellipse(px,py,18+rnd()*54,8+rnd()*22,rnd()*3,0,7);g.fill();g.restore();
   }
-  for(let gy=256;gy<2027;gy+=256){
-    g.beginPath();g.moveTo(0,gy);
-    for(let gx=0;gx<=2048;gx+=128)
-      g.lineTo(gx,gy+Math.sin(gx*.01+gy)*18);
-    g.stroke();
-  }
-  g.restore();
 }
 const _drawSettlement290=drawSettlement;
 drawSettlement=function(cam){

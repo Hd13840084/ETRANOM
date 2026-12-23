@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.js')))
   new vm.Script(fs.readFileSync('assets/'+f,'utf8'),{filename:f});
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-presence-lifecycle-v303/);
+assert.match(idx,/2026-12-23-live-faults-v303/);
 assert.ok(!idx.includes('?v=289'),'stale script cache version');
 assert.match(idx,/assets\/live-faults-v290\.js\?v=303/);
 assert.match(idx,/class="hud" id="mini"/,'minimap lacks HUD positioning class');
@@ -11,15 +11,16 @@ assert.match(idx,/#status\{width:154px;min-width:0/,'phone status still overlaps
 assert.match(idx,/#fps,#placePill,#onlineBadge\{left:calc\(166px/,'pills still centered over status');
 assert.match(idx,/\.qb\{width:38px;height:38px/,'phone quick buttons still oversized');
 assert.match(idx,/#joy\{width:72px;height:72px/,'phone joystick still oversized');
-assert.match(idx,/x\.globalAlpha=\(1-q\)\*\.32/,'fountain ripples still bright geometric rings');
+assert.match(idx,/Math\.PI\*\.15,Math\.PI\*\.85/,'fountain waves are not broken arcs');
+assert.ok(!idx.includes('x.globalAlpha=(1-q)*.32'),'geometric fountain rings remain');
 const cityGround=fs.readFileSync('assets/city-ground-r10-v249.js','utf8');
 assert.match(cityGround,/near\.type!=='fountain'/,'fountain still draws detached ring above hero');
 assert.ok(!cityGround.includes("p=[FOUNTAIN.x,FOUNTAIN.y+165]"),'detached fountain ring point remains');
 assert.match(cityGround,/rgba\(84,104,63,\.26\)/,'grass blobs on stone still patchy');
 assert.match(idx,/#mini\{position:fixed;z-index:11;display:block/);
-assert.match(idx,/const budget=320000/);
-assert.match(idx,/DPR=Math\.max\(\.28/,'DPR floor still defeats adaptation');
-assert.match(idx,/keyPulse\[e\.code\]=performance\.now\(\)\+900/,'key tap pulse too short for low FPS');
+assert.match(idx,/240000:320000/,'large-screen canvas budget missing');
+assert.match(idx,/DPR=Math\.max\(\.16/,'DPR floor still defeats adaptation');
+assert.match(idx,/keyPulseSteps\[e\.code\]=18/,'key tap is not simulation-step based');
 assert.match(idx,/livingCooldownUntil=Date\.now\(\)\+20000/,'flee has no cooldown');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 assert.ok(!env.includes('for(const p of envPropsAround(px,py,300))'),

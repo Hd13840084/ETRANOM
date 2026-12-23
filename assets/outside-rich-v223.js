@@ -83,9 +83,16 @@ for(let col=0;col<=10;col++){const px=r.x+130+col*380;
 if(px>vx0-70&&px<vx1+70)x.fillRect(px-40,Math.max(r.y,vy0),80,
 Math.min(r.y+r.h,vy1)-Math.max(r.y,vy0))}}
 /* cobble main roads + central plaza */
+x.fillStyle='rgba(154,130,98,.28)'; /* v303 feathered road edge */
+x.fillRect(OUT_W/2-132,Math.max(0,vy0),264,vy1-vy0);
+x.fillRect(Math.max(0,vx0),OUT_H/2-132,vx1-vx0,264);
 x.fillStyle='#9a8262';
 x.fillRect(OUT_W/2-105,Math.max(0,vy0),210,vy1-vy0);
 x.fillRect(Math.max(0,vx0),OUT_H/2-105,vx1-vx0,210);
+for(let py=Math.floor(vy0/72)*72;py<vy1;py+=72)for(const side of[-1,1]){
+const h=outHash(py,side);outEllipse(OUT_W/2+side*(102+h*42),py+h*40,16+h*20,7+h*8,h>.5?'rgba(84,104,63,.30)':'rgba(170,150,118,.30)')}
+for(let px=Math.floor(vx0/72)*72;px<vx1;px+=72)for(const side of[-1,1]){
+const h=outHash(side,px);outEllipse(px+h*40,OUT_H/2+side*(102+h*42),16+h*20,7+h*8,h>.5?'rgba(84,104,63,.30)':'rgba(170,150,118,.30)')}
 outEllipse(OUT_W/2,OUT_H/2,640,450,'#a89068');
 const cell=64;
 for(let gx=Math.floor(vx0/cell);gx*cell<vx1;gx++)
@@ -271,7 +278,7 @@ if(OUT_W/2>vx0-800&&OUT_W/2<vx1+800&&OUT_H/2>vy0-800&&OUT_H/2<vy1+800)
 ents.push({y:OUT_H/2+40,x:OUT_W/2,f:drawCentralPlaza});
 for(const rp of remotePlayers.values())if(rp.scene===scene)
 ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
-ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
+ents.push({y:hero.y,x:hero.x,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
 ents.push({y:hero.y+16,x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v289 */
 ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());

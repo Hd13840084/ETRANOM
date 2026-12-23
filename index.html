@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="etranom-build" content="2026-12-23-presence-lifecycle-v303">
+<meta name="etranom-build" content="2026-12-23-live-faults-v303">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
 <style>:root{--f:Vazirmatn,Tahoma}
@@ -127,13 +127,13 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-presence-lifecycle-v303';/* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
+const BUILD='2026-12-23-live-faults-v303';/* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
-let W=innerWidth,H=innerHeight,DPR=1,perfScale=.62 /* v283 light start, adaptation raises when FPS allows */;
+let W=innerWidth,H=innerHeight,DPR=1,perfScale=(innerWidth*innerHeight>1200000?.42:.62) /* v303 large/cloud screens start lighter; phone keeps quality, adaptation raises when FPS allows */;
 function rs(){const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?vv.height:innerHeight);
-DPR=Math.min(devicePixelRatio||1,1.25)*perfScale;const budget=320000;  const px=W*H*DPR*DPR;
-if(px>budget)DPR=Math.max(.28,DPR*Math.sqrt(budget/px)); /* v290: old .6 floor defeated adaptation on large/cloud screens */
+DPR=Math.min(devicePixelRatio||1,1.25)*perfScale;const budget=W*H>1200000?240000:320000;  const px=W*H*DPR*DPR;
+if(px>budget)DPR=Math.max(.16,DPR*Math.sqrt(budget/px)); /* v303 lower floor/budget on large screens so a slow cloud browser can really adapt */
 cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';}
 addEventListener('resize',rs);if(window.visualViewport)visualViewport.addEventListener('resize',rs);rs();
 const fa=n=>Number(n).toLocaleString('fa-IR');
@@ -306,15 +306,16 @@ frames:NPC_FRAMES[{ 'امید':'omid','تالا':'tala','وارو':'varo','وس�
 const ALL_B=[...B.map(b=>({...b,returnScene:'city'})),...SETTLEMENT_BUILDINGS];
 const OUTDOOR_NPCS=['grain-mill','grain-bakery','grain-farmhouse','grain-herbhouse','root-hunters','root-carpenter','root-apiary','iron-smelter','iron-mine','iron-stonecutter'];
 const CATS=[{x:900,y:1160,c:0,a:0,dir:1,phase:0,pause:1.2,tx:900,ty:1160},{x:1160,y:1120,c:1,a:2,dir:-1,phase:2,pause:.4,tx:1160,ty:1120},{x:1024,y:1330,c:1,a:4,dir:1,phase:4,pause:2,tx:1024,ty:1330}];
-let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,loot:{},quests:{},done:{},friends:[],party:null,guild:null,ashBond:0,echoRating:1000,echoStreak:0,echoWins:0,echoLosses:0,companion:null,guildHall:null,ashHome:null,wear:null,deep:null,ach:null,prof:null,mail:null,mounts:null,story:null,audio:null,counters:null,profVigor:100,profVigorAt:0,zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
+let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,loot:{},quests:{},done:{},friends:[],party:null,guild:null,ashBond:0,echoRating:1000,echoStreak:0,echoWins:0,echoLosses:0,companion:null,guildHall:null,ashHome:null,wear:null,deep:null,ach:null,prof:null,mail:null,mounts:null,story:null,audio:null,counters:null,profVigor:100,profVigorAt:0,zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1270,pscene:'city',posUser:''};
 try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem('etranom-simple-v1');
-if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle','ashBond','echoRating','echoStreak','echoWins','echoLosses','profVigor','profVigorAt'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;if(o.loot&&typeof o.loot==='object')S.loot=o.loot;if(o.quests&&typeof o.quests==='object')S.quests=o.quests;if(o.done&&typeof o.done==='object')S.done=o.done;if(Array.isArray(o.friends))S.friends=o.friends.slice(0,50);if(o.party)S.party=o.party;if(o.guild)S.guild=o.guild;if(o.companion&&typeof o.companion==='object')S.companion=o.companion;if(o.guildHall&&typeof o.guildHall==='object')S.guildHall=o.guildHall;if(o.ashHome&&typeof o.ashHome==='object')S.ashHome=o.ashHome;if(o.wear&&typeof o.wear==='object')S.wear=o.wear;for(const k of['deep','ach','prof','mail','mounts','story','audio','counters'])if(o[k]&&typeof o[k]==='object')S[k]=o[k];if(isFinite(o.souls))S.souls=o.souls;if(isFinite(o.skillStones))S.skillStones=o.skillStones;if(isFinite(o.bossSkills))S.bossSkills=o.bossSkills;if(isFinite(o.fusedSkills))S.fusedSkills=o.fusedSkills;if(o.cursed)S.cursed=o.cursed;if(o.heritage)S.heritage=o.heritage;if(o.tower)S.tower=o.tower; if(isFinite(o.zoom))S.zoom=o.zoom;if(typeof o.sound==='boolean')S.sound=o.sound;}} }catch(e){}
+if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle','ashBond','echoRating','echoStreak','echoWins','echoLosses','profVigor','profVigorAt'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;if(o.loot&&typeof o.loot==='object')S.loot=o.loot;if(o.quests&&typeof o.quests==='object')S.quests=o.quests;if(o.done&&typeof o.done==='object')S.done=o.done;if(Array.isArray(o.friends))S.friends=o.friends.slice(0,50);if(o.party)S.party=o.party;if(o.guild)S.guild=o.guild;if(o.companion&&typeof o.companion==='object')S.companion=o.companion;if(o.guildHall&&typeof o.guildHall==='object')S.guildHall=o.guildHall;if(o.ashHome&&typeof o.ashHome==='object')S.ashHome=o.ashHome;if(o.wear&&typeof o.wear==='object')S.wear=o.wear;for(const k of['deep','ach','prof','mail','mounts','story','audio','counters'])if(o[k]&&typeof o[k]==='object')S[k]=o[k];if(isFinite(o.souls))S.souls=o.souls;if(isFinite(o.skillStones))S.skillStones=o.skillStones;if(isFinite(o.bossSkills))S.bossSkills=o.bossSkills;if(isFinite(o.fusedSkills))S.fusedSkills=o.fusedSkills;if(o.cursed)S.cursed=o.cursed;if(o.heritage)S.heritage=o.heritage;if(o.tower)S.tower=o.tower; if(isFinite(o.zoom))S.zoom=o.zoom;if(typeof o.sound==='boolean')S.sound=o.sound;if(isFinite(o.px))S.px=o.px;if(isFinite(o.py))S.py=o.py;if(typeof o.pscene==='string')S.pscene=o.pscene;if(typeof o.posUser==='string')S.posUser=o.posUser;}} }catch(e){}
 if(!S.atkBonus&&S.atk>14)S.atkBonus=Math.max(0,S.atk-(12+S.lv));if(!S.defBonus&&S.def>6)S.defBonus=Math.max(0,S.def-(4+Math.floor(S.lv/2)));
 const maxHp=()=>heroStats().derived.maxHp,maxMp=()=>heroStats().derived.maxMp,xpNeed=()=>S.lv*100;
 function refreshHeroStats(){const e=heroStats();S.atk=e.type==='magic'?e.derived.magAtk:e.derived.physAtk;S.def=e.derived.physDef;S.hp=clamp(S.hp,0,e.derived.maxHp);S.mp=clamp(S.mp,0,e.derived.maxMp);return e}
-let saveT=0;function save(){if(window.__etranomFreshStart)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}},400);if(window.scheduleCloudSave)window.scheduleCloudSave()}
-addEventListener('pagehide',()=>{if(window.__etranomFreshStart)return;try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}});
-const hero={x:1024,y:1160,dir:1,face:'s',phase:0,moving:false,running:false,speed:0,vx:0,vy:0,lean:0,sway:0,actionT:0,turnT:0,dust:[]};
+let saveT=0;function stampPosition(){try{if(typeof hero!=='undefined'&&typeof scene!=='undefined'&&scene!=='in'&&scene!=='bossroom'&&!battle&&!entranceAnim){S.px=Math.round(hero.x);S.py=Math.round(hero.y);S.pscene=scene;if(typeof currentUser!=='undefined'&&currentUser)S.posUser=currentUser.id}}catch(e){}}
+function save(){if(window.__etranomFreshStart)return;stampPosition();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}},400);if(window.scheduleCloudSave)window.scheduleCloudSave()}
+addEventListener('pagehide',()=>{if(window.__etranomFreshStart)return;stampPosition();try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}});
+const hero={x:1024,y:1270,dir:1,face:'s',phase:0,moving:false,running:false,speed:0,vx:0,vy:0,lean:0,sway:0,actionT:0,turnT:0,dust:[]};
 let scene='city',curB=null,near=null,panelOpen=false,battle=null,entranceAnim=null,heroAlpha=1,authOpen=true;
 const npcs=[...B.map((b,i)=>({b,scene:'city',x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*1.7,phase:hash(i+7,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+11,7),tempo:.95+hash(i+3,19)*.25,range:55+hash(i+5,23)*35})),
 ...SETTLEMENT_BUILDINGS.filter(b=>OUTDOOR_NPCS.includes(b.id)).map((b,i)=>({b,scene:b.settlement,x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*2.1,phase:hash(i+31,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+41,7),tempo:.92+hash(i+43,19)*.25,range:50+hash(i+47,23)*32}))];
@@ -533,8 +534,7 @@ if(p==='bag'){const L=lootHtml();openPanel('<h2>🎒 کیف</h2><div class="item
 if(p==='quests'){let h='<h2>📜 مأموریت‌ها</h2>';let any=false;
 for(const b of ALL_B){const q=S.quests[b.id];if(q&&q.state!=='done'){any=true;h+=IT+b.icon+' <b>'+q.title+'</b> — '+q.text+(q.state==='ready'?' ✅ آماده تحویل':'')+'</div>'}}
 if(!any)h+='<div class="sub">مأموریت فعالی نداری؛ کنار هر NPC برو و تعامل بزن.</div>';openPanel(h+closeBtn)}
-if(p==='map')openPanel('<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر، هر ۳ آبادی و هر ۱۰ منطقه جدا با ۵۰ محدوده جدا ساخته شده‌اند؛ از دروازه شمالی شهر وارد ورودی منطقه ۱ شو، داخل هر منطقه از ورودی هر محدوده واردش شو.</div>'+
-ALL_B.map(b=>IT+b.icon+' '+b.name+' — '+b.npc+'</div>').join('')+closeBtn);
+if(p==='map')showMap();
 if(p==='menu'){const he=heroStats();openPanel('<h2>☰ منو</h2><div class="item">🧙 '+escHtml(profileName)+' — '+he.icon+' '+he.className+(he.specName?' — '+he.specName:'')+' — سطح '+fa(S.lv)+' از ۱۰۰<br>'+statsHtml(he)+'<br>⚔️ حمله فیزیکی '+fa(he.derived.physAtk)+' &nbsp; 🔮 حمله جادویی '+fa(he.derived.magAtk)+' &nbsp; 🛡️ دفاع '+fa(he.derived.physDef)+' &nbsp; ✨ دفاع جادویی '+fa(he.derived.magDef)+'<br>💥 بحرانی '+fa(he.derived.crit)+'٪ &nbsp; 💨 جاخالی '+fa(he.derived.dodge)+'٪ &nbsp; 🎯 اصابت '+fa(he.derived.accuracy)+'٪ &nbsp; ⭐ قدرت کلی '+fa(he.derived.power)+'<br>❤️ '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp; 🔷 '+fa(Math.round(S.mp))+'/'+fa(maxMp())+'</div>'+
 '<div class="row"><button class="btn" onclick="showQuests()">📜 مأموریت‌ها</button>'+BTN+'showMap()">🌍 نقشه</button></div>'+
 '<div class="row"><button class="btn" onclick="showSkills()">✨ مهارت‌ها</button>'+BTN+'showSpec()">🌟 تخصص'+(S.spec?' — '+heroStats().specName:S.lv>=10?' — انتخاب کن!':' 🔒 سطح ۱۰')+'</button></div><div class="row"><button class="btn" onclick="toggleHeroStyle()">🧑 قهرمان: '+(S.heroStyle?'کماندار زن':'شوالیه مرد')+'</button></div>'+'<div class="row"><button class="btn" onclick="cycleZoom()">🔍 زوم: '+fa(S.zoom*100)+'٪</button>'+BTN+'toggleSound()">🔊 صدا: '+(S.sound?'روشن':'خاموش')+'</button></div>'+
@@ -567,19 +567,26 @@ try{localStorage.removeItem('etranom-ashcity-v118')}catch(e){}
 location.reload();
 }catch(e){window.__etranomFreshStart=false;
 openPanel('<h2>⚠️ حذف انجام نشد</h2><div class="item">حذف از Supabase انجام نشد؛ چیزی پاک نشد.<br>'+escHtml(e.message||'')+'</div>'+closeBtn)}}
-const keys={},keyPulse={};let joyVec={x:0,y:0},holdTarget=null,moveTarget=null;
-addEventListener('keydown',e=>{if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();keys[e.code]=true;keyPulse[e.code]=performance.now()+900; /* v290 tap survives 1-3 FPS frames */moveTarget=null;if(e.code==='KeyE'||e.code==='Enter')interact();if(e.code==='Escape')closePanel()});
+const keys={},keyPulse={},keyPulseSteps={};let joyVec={x:0,y:0},holdTarget=null,moveTarget=null;
+addEventListener('keydown',e=>{if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();keys[e.code]=true;keyPulse[e.code]=performance.now()+900;keyPulseSteps[e.code]=18; /* v303 tap is 18 simulation steps (0.3s of game time), so it still moves visibly even at 1 FPS */moveTarget=null;if(e.code==='KeyE'||e.code==='Enter')interact();if(e.code==='Escape')closePanel()});
 addEventListener('keyup',e=>keys[e.code]=false);
-const clearInput=()=>{for(const k in keys)keys[k]=false;joyVec={x:0,y:0};joyId=null;holdTarget=null;const kb=$('joyKnob');if(kb)kb.style.transform='translate(-50%,-50%)'};addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});addEventListener('pointerup',e=>{if(e.pointerId===joyId)clearInput()});addEventListener('pointercancel',clearInput);
+const clearInput=()=>{for(const k in keys)keys[k]=false;for(const k in keyPulseSteps)keyPulseSteps[k]=0;joyVec={x:0,y:0};joyId=null;holdTarget=null;const kb=$('joyKnob');if(kb)kb.style.transform='translate(-50%,-50%)'};addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});addEventListener('pointerup',e=>{if(e.pointerId===joyId)clearInput()});addEventListener('pointercancel',e=>{if(e.pointerId===joyId)clearInput()}); /* v303 a stray pointer cancel must not erase a key tap */
 window.__movementReport=()=>({build:BUILD,scene,hero:[Math.round(hero.x),Math.round(hero.y)],vel:[Math.round(hero.vx),Math.round(hero.vy)],speed:Math.round(hero.speed||0),moving:!!hero.moving,joy:joyVec,keys:Object.keys(keys).filter(k=>keys[k]),panelOpen,authOpen,entrance:!!entranceAnim,solid:solidAt(hero.x,hero.y),fountainSolid:solidAt(1024,1038),southSolid:solidAt(1024,1270)});
 const joy=$('joy'),knob=$('joyKnob');let joyId=null;
 joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
 const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};knob.style.transform='translate(-50%,-50%)'}};
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);joy.addEventListener('lostpointercapture',joyEnd);
+function joyVector303(dx,dy){const m=Math.hypot(dx,dy);if(m<.14)return{x:0,y:0};
+if(m>1){dx/=m;dy/=m}
+/* v303 screen-true directions: near-cardinal drags snap to the cardinal,
+   so joystick-down walks due south on screen, never southeast. */
+if(Math.abs(dx)<Math.abs(dy)*.24)dx=0;else if(Math.abs(dy)<Math.abs(dx)*.24)dy=0;
+const n=Math.hypot(dx,dy);if(n>1){dx/=n;dy/=n}return{x:dx,y:dy}}
 function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-let dx=(e.clientX-cx)/44,dy=(e.clientY-cy)/44;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
-joyVec={x:dx,y:dy};knob.style.transform='translate(calc(-50% + '+(dx*34)+'px),calc(-50% + '+(dy*34)+'px))'}
+const rad=Math.max(24,r.width*.39);
+joyVec=joyVector303((e.clientX-cx)/rad,(e.clientY-cy)/rad);
+knob.style.transform='translate(calc(-50% + '+(joyVec.x*rad*.86)+'px),calc(-50% + '+(joyVec.y*rad*.86)+'px))'}
 cv.addEventListener('pointerdown',e=>{holdTarget={x:e.clientX,y:e.clientY};
 const cam=camera();moveTarget={x:cam.x+(e.clientX-W/2)/cam.z,y:cam.y+(e.clientY-H/2)/cam.z}});
 cv.addEventListener('pointermove',e=>{if(holdTarget){holdTarget={x:e.clientX,y:e.clientY};
@@ -621,7 +628,7 @@ for(const g of GATES)if(dist(px,py,g.x,g.y)<48)return true;
 for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<28)return true;
 return false}
 function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;if(dx||dy)moveTarget=null;
-const _now=performance.now(),kd=c=>keys[c]||keyPulse[c]>_now;
+const kd=c=>{const on=keys[c]||keyPulseSteps[c]>0;if(keyPulseSteps[c]>0)keyPulseSteps[c]--;return on}; /* v303 consume tap by simulation step, not wall clock */
 if(kd('KeyA')||kd('ArrowLeft'))dx-=1;if(kd('KeyD')||kd('ArrowRight'))dx+=1;
 if(kd('KeyW')||kd('ArrowUp'))dy-=1;if(kd('KeyS')||kd('ArrowDown'))dy+=1;
 let arrive=1;
@@ -797,11 +804,19 @@ if(hero.y>y1-6||hero.x<x0-30||hero.x>x1+30)return;
 const kx=photo.naturalWidth/mw,ky=photo.naturalHeight/mh;
 x.save();x.beginPath();x.rect(x0,y0,x1-x0,y1-y0);x.clip();
 x.imageSmoothingEnabled=true;x.drawImage(photo,x0*kx,y0*ky,(x1-x0)*kx,(y1-y0)*ky,x0,y0,x1-x0,y1-y0);x.restore()}
-function drawFountain(){const f=FOUNTAIN;
-x.strokeStyle='rgba(190,235,255,.5)';x.lineWidth=2;
-for(let i=0;i<2;i++){const q=((T*.45+i/2)%1);x.globalAlpha=(1-q)*.32;
-x.beginPath();x.ellipse(f.x,f.y+58,24+q*48,8+q*15,0,0,7);x.stroke()}x.globalAlpha=1;
-}
+function drawFountain(){const f=FOUNTAIN;const cy=f.y+58;
+x.save();x.beginPath();x.ellipse(f.x,cy,104,31,0,0,7);x.clip();
+x.fillStyle='rgba(42,132,164,.34)';x.fillRect(f.x-110,cy-34,220,68);
+for(let i=0;i<26;i++){const a=i*2.399+T*(.55+(i%5)*.07),rr=18+(i*37)%76;
+const px=f.x+Math.cos(a)*rr,py=cy+Math.sin(a)*rr*.29+Math.sin(T*2.4+i)*1.6;
+x.strokeStyle='rgba(215,248,255,'+(.28+(i%4)*.11)+')';x.lineWidth=2;
+x.beginPath();x.ellipse(px,py,7+(i%4)*3,2.2,0,Math.PI*.15,Math.PI*.85);x.stroke()}
+for(let i=0;i<18;i++){const px=f.x-82+((i*53+T*34)%164),py=cy-16+((i*29)%32);
+x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(px,py,3.2,1.2,0,0,7);x.fill()}
+x.restore();
+x.strokeStyle='rgba(190,235,255,.72)';x.lineWidth=2.4;x.lineCap='round';
+for(const dx of[-46,-24,0,24,46]){x.beginPath();x.moveTo(f.x+dx*.35,f.y-72);
+x.quadraticCurveTo(f.x+dx,f.y-6,f.x+dx*1.55,cy-8+Math.sin(T*6+dx)*2);x.stroke()}}
 function drawFrame(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
 const o=opts||{},cell=o.cell||200,cols=o.cols||8,w=h;
 x.save();x.globalAlpha=(alpha===undefined?1:alpha);
@@ -809,9 +824,8 @@ x.save();x.globalAlpha=(alpha===undefined?1:alpha);
 const ph=o.phase||0,feet=o.feet||(o.moving?[0,1].map(k=>{const a=ph*Math.PI*2+k*Math.PI;
 return{dx:Math.sin(a)*h*.13*(dir<0?-1:1),lift:Math.max(0,Math.cos(a))}}):
 [{dx:-h*.07,lift:0},{dx:h*.07,lift:0}]);
-for(const f of feet){const sg=x.createRadialGradient(px+f.dx+3,py+4,2,px+f.dx+3,py+4,h*.17);
-sg.addColorStop(0,'rgba(0,0,0,'+(.34-f.lift*.12)+')');sg.addColorStop(1,'rgba(0,0,0,0)');
-x.fillStyle=sg;x.beginPath();x.ellipse(px+f.dx+3,py+4,h*.17,h*.052,0,0,7);x.fill()}
+for(const f of feet){x.fillStyle='rgba(0,0,0,'+(.30-f.lift*.10)+')';
+x.beginPath();x.ellipse(px+f.dx+3,py+4,h*.15,h*.046,0,0,7);x.fill()} /* v303 no per-foot gradient allocation */
 x.restore();
 const drawOne=(id,a)=>{if(a<=0||!plateReady(img))return;
 x.save();x.globalAlpha=(alpha===undefined?1:alpha)*a;
@@ -836,6 +850,10 @@ const row=(hero.face==='e'||hero.face==='w')?st*2+(hero.running?1:0):4+st*2+(her
 return{idx:row*8+fr,bob:0,sway:hero.sway,phase:hero.phase,moving:true}}
 const breath=Math.sin(T*1.85)*.5+.5;
 return{idx:64+(st?3:0),mix:0,bob:0,sway:Math.sin(T*.72)*.8,sy:1+breath*.008}}
+function drawHeroRing(){x.save();x.lineCap='round';
+x.strokeStyle='rgba(20,12,0,.88)';x.lineWidth=7;x.beginPath();x.ellipse(hero.x,hero.y+6,31,9.5,0,0,7);x.stroke();
+x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();x.ellipse(hero.x,hero.y+6,31,9.5,0,0,7);x.stroke();
+x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=1.6;x.beginPath();x.ellipse(hero.x,hero.y+6,27,7.6,0,Math.PI*1.08,Math.PI*1.72);x.stroke();x.restore()}
 function drawHero(alpha){if(!entranceAnim)alpha=1;const f=heroFrame();
 const turn=hero.turnT>0?Math.sin((.22-hero.turnT)/.22*Math.PI):0;
 drawFrame(heroAnim,f.idx,hero.x,hero.y,scene==='in'?136:124,hero.dir,alpha,f.bob,
@@ -934,7 +952,7 @@ else if(near.type==='gate')p=[near.g.x,near.g.y+34];
 else if(near.type==='npc'){const n=npcs.find(v=>v.b===near.b);p=[n.x,n.y+6]}
 x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
 x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
-x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
+drawHeroRing();
 const ents=[];
 for(const b of B){ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b===b)});ents.push({y:b.y+72,x:b.x,f:()=>drawBuildingFront(b,cityPhoto,WORLD.w,WORLD.h)})}
 ents.push({y:FOUNTAIN.y+60,x:FOUNTAIN.x,f:drawFountain});
@@ -959,7 +977,7 @@ else if(near.type==='returnGate')p=[st.gate[0],st.gate[1]+34];
 else if(near.type==='npc'){const n=placeNpcs().find(v=>v.b.id===near.b.id);p=[n.x,n.y+6]}
 x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke();
 if(near.type==='returnGate')label(st.gate[0],st.gate[1]-150,'🏰 برگشت به شهر خاکستر','#ffd75e')}
-x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
+drawHeroRing();
 const ents=[];
 for(const b of placeBuildings()){ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b.id===b.id)});ents.push({y:b.y+72,x:b.x,f:()=>drawBuildingFront(b,photo,2048,2027)})}
 for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
@@ -980,7 +998,7 @@ x.fillStyle='rgba(255,190,80,'+(clamp(1-d/620,0,1)*(.30+Math.sin(T*3)*.07))+')';
 if(d<430&&d===gateMin)label(g.x,g.y-112,g.t,'#ffd75e',20)})
 if(near&&near.x!==undefined){x.strokeStyle=near.type==='mob'?'#ff5a5a':'#ffd75e';x.lineWidth=4;x.beginPath();
 x.ellipse(near.x,near.type==='mob'?near.y+8:near.y+34,46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
-x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
+drawHeroRing();
 const ents=[];
 if(i.kind==='zone'){const z=zoneObj(i.r,i.zi);curZone=z;
 MOB_POINTS.slice(0,mobCount(i.zi)).forEach((mp,mi)=>{if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())return;
@@ -1032,7 +1050,7 @@ if(near&&near.type==='keeper')label(kp[0],kp[1]-205,'✋ '+b.npc,b.acc,30)}});
 ents.push({y:gp[1],x:guestX,f:()=>drawFrame(npcGrounded,guestF.idx,guestX,gp[1],140,guestDir,1,0,
 guestWalking?.012*guestDir:0,{cols:19,cell:160,phase:guestPhase,moving:guestWalking,sway:guestWalking?Math.sin(guestPhase*Math.PI*2)*1.0*guestDir:0})});
 ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
-x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
+drawHeroRing();
 ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
 x.strokeStyle=near&&near.type==='exit'?'#ffd75e':'rgba(255,215,94,.45)';x.lineWidth=4;x.beginPath();
 x.ellipse(z.cx,1668,58+Math.sin(T*5)*5,18+Math.sin(T*5)*2,0,0,7);x.stroke();
@@ -1054,7 +1072,7 @@ if(dt>.12)dt=.12;acc=Math.min(acc+dt,.12);T+=dt;
 fpsN++;if(now-fpsT>=500){const f=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now;
 const e=$('fps');e.textContent='FPS '+f+' • '+(BUILD.match(/v\d+$/)||[''])[0];e.style.color=f>=50?'#7affa8':f>=30?'#ffd75e':'#ff8a8a';
 if(now-perfT>500){ /* v262 fast FPS adaptation, floor .35 */
-if(f<48&&perfScale>.18){perfScale=Math.max(.18,perfScale-(f<20?.3:.25));perfT=now;rs()}
+if(f<48&&perfScale>.12){perfScale=Math.max(.12,perfScale-(f<20?.45:.25));perfT=now;rs()} /* v303 severe drops adapt in one step, not many seconds near 1 FPS */
 else if(f>=58&&perfScale<1){perfScale=Math.min(1,perfScale+.08);perfT=now;rs()}}}
 let steps=0;while(acc>=1/60&&steps<7){steps++;acc-=1/60;if(!panelOpen){updateEntrance(1/60);if(!entranceAnim)moveHero(1/60);
 hero.actionT=Math.max(0,hero.actionT-1/60);hero.turnT=Math.max(0,hero.turnT-1/60);
@@ -1105,7 +1123,8 @@ if(city.heroCreated||validHeroName(city.heroName))heroExists=true;
 if(city.quests&&typeof city.quests==='object')S.quests=city.quests;
 if(city.done&&typeof city.done==='object')S.done=city.done;
 if(city.loot&&typeof city.loot==='object')S.loot=city.loot;
-if(city.companion&&typeof city.companion==='object')S.companion=city.companion;if(city.guildHall&&typeof city.guildHall==='object')S.guildHall=city.guildHall;if(city.ashHome&&typeof city.ashHome==='object')S.ashHome=city.ashHome;if(city.wear&&typeof city.wear==='object')S.wear=city.wear;for(const k of['deep','ach','prof','mail','mounts','story','audio','counters'])if(city[k]&&typeof city[k]==='object')S[k]=city[k];if(isFinite(city.souls))S.souls=city.souls;if(isFinite(city.skillStones))S.skillStones=city.skillStones;if(isFinite(city.bossSkills))S.bossSkills=city.bossSkills;if(isFinite(city.fusedSkills))S.fusedSkills=city.fusedSkills;if(city.cursed)S.cursed=city.cursed;if(city.heritage)S.heritage=city.heritage;if(city.tower)S.tower=city.tower;if(Array.isArray(city.friends))S.friends=sanitizeFriends(city.friends);if(city.party!==undefined)S.party=sanitizeParty(city.party);if(city.guild!==undefined)S.guild=sanitizeGuild(city.guild);
+if(city.companion&&typeof city.companion==='object')S.companion=city.companion;if(city.guildHall&&typeof city.guildHall==='object')S.guildHall=city.guildHall;if(city.ashHome&&typeof city.ashHome==='object')S.ashHome=city.ashHome;if(city.wear&&typeof city.wear==='object')S.wear=city.wear;for(const k of['deep','ach','prof','mail','mounts','story','audio','counters'])if(city[k]&&typeof city[k]==='object')S[k]=city[k];if(isFinite(city.souls))S.souls=city.souls;if(isFinite(city.skillStones))S.skillStones=city.skillStones;if(isFinite(city.bossSkills))S.bossSkills=city.bossSkills;if(isFinite(city.fusedSkills))S.fusedSkills=city.fusedSkills;if(city.cursed)S.cursed=city.cursed;if(city.heritage)S.heritage=city.heritage;if(city.tower)S.tower=city.tower;if(isFinite(city.px))S.px=city.px;if(isFinite(city.py))S.py=city.py;if(typeof city.pscene==='string')S.pscene=city.pscene;if(typeof currentUser!=='undefined'&&currentUser)S.posUser=currentUser.id;
+if(Array.isArray(city.friends))S.friends=sanitizeFriends(city.friends);if(city.party!==undefined)S.party=sanitizeParty(city.party);if(city.guild!==undefined)S.guild=sanitizeGuild(city.guild);
 hud()}
 async function loadAccountData(){
 try{
@@ -1143,7 +1162,7 @@ if(window.__etranomFreshStart||!supabase||!currentUser)return;
 clearTimeout(cloudSaveTimer);
 cloudSaveTimer=setTimeout(saveCloudNow,12000)};
 async function saveCloudNow(){
-if(window.__etranomFreshStart||!supabase||!currentUser||cloudSaving)return;cloudSaving=true;
+if(window.__etranomFreshStart||!supabase||!currentUser||cloudSaving)return;stampPosition();cloudSaving=true;
 try{
 const oldChar=legacySave&&legacySave.character&&typeof legacySave.character==='object'?legacySave.character:{};
 const character={...oldChar,name:profileName,archetype:S.cls,classId:S.cls,level:S.lv,specialization:S.spec,specId:S.spec};
@@ -1223,7 +1242,22 @@ if(!heroExists){
 if(profileLoadedName)$('heroNameInput').value=profileLoadedName;
 renderCreate();$('createGate').classList.add('show');return}
 await finishEnter()}
+function restorePosition303(){
+const okScene=sc=>sc==='city'||sc==='outside'||!!SETTLEMENTS[sc]||/^r([1-9]|10)$/.test(sc)||/^z([1-9]|10)_([1-5])$/.test(sc);
+let sc=okScene(S.pscene)?S.pscene:'city',px=+S.px,py=+S.py;
+if(S.posUser&&currentUser&&S.posUser!==currentUser.id){sc='city';px=1024;py=1270}
+if(!isFinite(px)||!isFinite(py)){px=1024;py=sc==='city'?1270:1520}
+scene=sc;curB=null;battle=null;
+const sz=sceneSize();px=clamp(px,130,sz.w-130);py=clamp(py,150,sz.h-130);
+hero.x=px;hero.y=py;hero.vx=0;hero.vy=0;hero.speed=0;hero.moving=false;
+if(solidAt(hero.x,hero.y)){let freed=false;
+for(let r=18;r<=360&&!freed;r+=18)for(let a=0;a<24;a++){
+const ex=px+Math.cos(a*Math.PI/12)*r,ey=py+Math.sin(a*Math.PI/12)*r;
+if(ex>110&&ex<sz.w-110&&ey>120&&ey<sz.h-110&&!solidAt(ex,ey)){hero.x=ex;hero.y=ey;freed=true;break}}
+if(!freed){scene='city';hero.x=1024;hero.y=1270}}
+stampPosition();return{scene:scene,x:Math.round(hero.x),y:Math.round(hero.y)}}
 async function finishEnter(){
+restorePosition303();
 authOpen=false;$('createGate').classList.remove('show');setOnlineBadge();hud();nearT=0;drawMini();
 await startPresence();setOnlineBadge();
 toast('🟢 آنلاین شدی، '+profileName+'! بازیکن‌های واقعی شهر و آبادی‌ها را می‌بینی.');
@@ -1257,7 +1291,7 @@ if(upErr){const {error:updErr}=await supabase.from('player_profiles')
 if(updErr)throw updErr}}
 const e=classStats(pickedClass,'',1),derived=serverStats&&serverStats.derived?serverStats.derived:e.derived;
 Object.assign(S,{lv:1,xp:0,coins:100,hp:derived.maxHp,mp:derived.maxMp,pot:3,atkBonus:0,defBonus:0,skin:0,loot:{},
-cls:pickedClass,spec:'',party:null,guild:null,ashBond:0,echoRating:1000,echoStreak:0,echoWins:0,echoLosses:0,heroName:name,heroCreated:1,heroStyle:pickedClass==='ranger'?1:0,quests:{},done:{},px:1024,py:1160});
+cls:pickedClass,spec:'',party:null,guild:null,ashBond:0,echoRating:1000,echoStreak:0,echoWins:0,echoLosses:0,heroName:name,heroCreated:1,heroStyle:pickedClass==='ranger'?1:0,quests:{},done:{},px:1024,py:1270,pscene:'city',posUser:currentUser.id});
 scene='city';curB=null;hero.x=1024;hero.y=1270;hero.face='s';
 heroExists=true;profileName=name;$('heroName').textContent=name;
 try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(err){}
@@ -1443,17 +1477,27 @@ location.reload()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')trackPresence(true)});
 addEventListener('pagehide',()=>{if(currentUser)saveCloudNow()});
 (async function initOnline(){
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
 try{
 supabase=await loadSupabaseClient();
+let session=null;
+for(let attempt=0;attempt<3&&!session;attempt++){
 const {data,error}=await supabase.auth.getSession();
-if(error)throw error;
-if(data&&data.session){
+if(!error&&data&&data.session)session=data.session;
+else if(attempt<2)await wait(700*(attempt+1));}
+if(session){
+let verified=false,explicitInvalid=false;
+for(let attempt=0;attempt<3&&!verified;attempt++){
 const {data:u,error:ue}=await supabase.auth.getUser();
-if(!ue&&u&&u.user&&u.user.id===data.session.user.id){await enterGame(data.session);return}
+if(!ue&&u&&u.user&&u.user.id===session.user.id)verified=true;
+else if(ue&&(ue.status===401||ue.status===403))explicitInvalid=true;
+else if(attempt<2)await wait(700*(attempt+1));}
+const notExpired=!session.expires_at||session.expires_at*1000>Date.now();
+if(verified||(!explicitInvalid&&notExpired)){await enterGame(session);return}
 await supabase.auth.signOut({scope:'local'}).catch(()=>{})}
 authSay('با حساب بازی خودت وارد شو یا حساب تازه بساز.');
 }catch(e){console.warn('[ETRANOM online] init deferred',e);
 authSay('اتصال به سرور آنلاین انجام نشد؛ اینترنت را بررسی کن و صفحه را دوباره باز کن.')}
 })();
 hud();drawMini();requestAnimationFrame(frame);
-</script><script src="assets/guild-halls-v209.js?v=303"></script><script src="assets/ash-home-v210.js?v=303"></script><script src="assets/ash-wear-v211.js?v=303"></script><script src="assets/world-boss-v212.js?v=303"></script><script src="assets/monsters-all-v215.js?v=303"></script><script src="assets/ash-missions-v216.js?v=303"></script><script src="assets/outside-city-v217.js?v=303"></script><script src="assets/difficulty-craft-v218.js?v=303"></script><script src="assets/job-tower-v219.js?v=303"></script><script src="assets/deep-content-v220.js?v=303"></script><script src="assets/ach-prof-v221.js?v=303"></script><script src="assets/mail-mount-story-v222.js?v=303"></script><script src="assets/outside-rich-v223.js?v=303"></script><script src="assets/admin-v224.js?v=303"></script><script src="assets/audio-v225.js?v=303"></script><script src="assets/balance-security-v226.js?v=303"></script><script src="assets/living-monsters-v227.js?v=303"></script><script src="assets/fullframe-animation-v229.js?v=303"></script><script src="assets/env-props-v235.js?v=303"></script><script src="assets/house-build-v231.js?v=303"></script><script src="assets/buildings-multipart-v232.js?v=303"></script><script src="assets/monster-frames-v233.js?v=303"></script><script src="assets/market-diag-v234.js?v=303"></script><script src="assets/fps-ground-monster-v236.js?v=303"></script><script src="assets/painted-buildings-monsters-v239.js?v=303"></script><script src="assets/live-fixes-v240.js?v=303"></script><script src="assets/painted-settlements-r2-v241.js?v=303"></script><script src="assets/painted-npc-r3-v242.js?v=303"></script><script src="assets/painted-npc-r4-v243.js?v=303"></script><script src="assets/painted-npc-r5-v244.js?v=303"></script><script src="assets/painted-npc-r6-v245.js?v=303"></script><script src="assets/painted-npc-r7-v246.js?v=303"></script><script src="assets/painted-npc-r8-v247.js?v=303"></script><script src="assets/painted-npc-r9-v248.js?v=303"></script><script src="assets/city-ground-r10-v249.js?v=303"></script><script src="assets/settlement-ground-v250.js?v=303"></script><script src="assets/region-ground-v251.js?v=303"></script><script src="assets/monster-frames-v252.js?v=303"></script><script src="assets/house-build-v253.js?v=303"></script><script src="assets/monster-sheet-queue-v254.js?v=303"></script><script src="assets/house-integrity-v255.js?v=303"></script><script src="assets/house-coin-cost-v256.js?v=303"></script><script src="assets/fps-env-cache-v258.js?v=303"></script><script src="assets/monster-articulated-v260.js?v=303"></script><script src="assets/monster-painted-r1-v263.js?v=303"></script><script src="assets/fps-fountain-fix-v264.js?v=303"></script><script src="assets/monster-painted-r2-v267.js?v=303"></script><script src="assets/monster-painted-r3-v272.js?v=303"></script><script src="assets/monster-painted-r4-v273.js?v=303"></script><script src="assets/collision-precise-v274.js?v=303"></script><script src="assets/monster-painted-r5-v275.js?v=303"></script><script src="assets/monster-painted-r6-v276.js?v=303"></script><script src="assets/monster-painted-r7-v278.js?v=303"></script><script src="assets/city-faults-r8-v279.js?v=303"></script><script src="assets/movement-fps-v280.js?v=303"></script><script src="assets/monster-painted-r9-v281.js?v=303"></script><script src="assets/monster-painted-r10-v282.js?v=303"></script><script src="assets/city-ground-syntax-v283.js?v=303"></script><script src="assets/no-plate-load-v285.js?v=303"></script><script src="assets/single-building-v286.js?v=303"></script><script src="assets/scene-atlas-cache-v287.js?v=303"></script><script src="assets/live-faults-v290.js?v=303"></script><script src="assets/market-house-proof-v292.js?v=303"></script><script src="assets/market-house-race-v293.js?v=303"></script><script src="assets/server-action-lock-v294.js?v=303"></script><script src="assets/server-action-lock-v295.js?v=303"></script><script src="assets/sync-coalesce-v296.js?v=303"></script><script src="assets/cloud-save-queue-v298.js?v=303"></script><script src="assets/fresh-start-drain-v299.js?v=303"></script><script src="assets/sign-out-drain-v300.js?v=303"></script><script src="assets/remaining-write-drain-v301.js?v=303"></script><script src="assets/realtime-boss-drain-v302.js?v=303"></script><script src="assets/presence-lifecycle-v303.js?v=303"></script></body></html>
+</script><script src="assets/guild-halls-v209.js?v=303"></script><script src="assets/ash-home-v210.js?v=303"></script><script src="assets/ash-wear-v211.js?v=303"></script><script src="assets/world-boss-v212.js?v=303"></script><script src="assets/monsters-all-v215.js?v=303"></script><script src="assets/ash-missions-v216.js?v=303"></script><script src="assets/outside-city-v217.js?v=303"></script><script src="assets/difficulty-craft-v218.js?v=303"></script><script src="assets/job-tower-v219.js?v=303"></script><script src="assets/deep-content-v220.js?v=303"></script><script src="assets/ach-prof-v221.js?v=303"></script><script src="assets/mail-mount-story-v222.js?v=303"></script><script src="assets/outside-rich-v223.js?v=303"></script><script src="assets/admin-v224.js?v=303"></script><script src="assets/audio-v225.js?v=303"></script><script src="assets/balance-security-v226.js?v=303"></script><script src="assets/living-monsters-v227.js?v=303"></script><script src="assets/fullframe-animation-v229.js?v=303"></script><script src="assets/env-props-v235.js?v=303"></script><script src="assets/house-build-v231.js?v=303"></script><script src="assets/buildings-multipart-v232.js?v=303"></script><script src="assets/monster-frames-v233.js?v=303"></script><script src="assets/market-diag-v234.js?v=303"></script><script src="assets/fps-ground-monster-v236.js?v=303"></script><script src="assets/painted-buildings-monsters-v239.js?v=303"></script><script src="assets/live-fixes-v240.js?v=303"></script><script src="assets/painted-settlements-r2-v241.js?v=303"></script><script src="assets/painted-npc-r3-v242.js?v=303"></script><script src="assets/painted-npc-r4-v243.js?v=303"></script><script src="assets/painted-npc-r5-v244.js?v=303"></script><script src="assets/painted-npc-r6-v245.js?v=303"></script><script src="assets/painted-npc-r7-v246.js?v=303"></script><script src="assets/painted-npc-r8-v247.js?v=303"></script><script src="assets/painted-npc-r9-v248.js?v=303"></script><script src="assets/city-ground-r10-v249.js?v=303"></script><script src="assets/settlement-ground-v250.js?v=303"></script><script src="assets/region-ground-v251.js?v=303"></script><script src="assets/monster-frames-v252.js?v=303"></script><script src="assets/house-build-v253.js?v=303"></script><script src="assets/monster-sheet-queue-v254.js?v=303"></script><script src="assets/house-integrity-v255.js?v=303"></script><script src="assets/house-coin-cost-v256.js?v=303"></script><script src="assets/fps-env-cache-v258.js?v=303"></script><script src="assets/monster-articulated-v260.js?v=303"></script><script src="assets/monster-painted-r1-v263.js?v=303"></script><script src="assets/fps-fountain-fix-v264.js?v=303"></script><script src="assets/monster-painted-r2-v267.js?v=303"></script><script src="assets/monster-painted-r3-v272.js?v=303"></script><script src="assets/monster-painted-r4-v273.js?v=303"></script><script src="assets/collision-precise-v274.js?v=303"></script><script src="assets/monster-painted-r5-v275.js?v=303"></script><script src="assets/monster-painted-r6-v276.js?v=303"></script><script src="assets/monster-painted-r7-v278.js?v=303"></script><script src="assets/city-faults-r8-v279.js?v=303"></script><script src="assets/movement-fps-v280.js?v=303"></script><script src="assets/monster-painted-r9-v281.js?v=303"></script><script src="assets/monster-painted-r10-v282.js?v=303"></script><script src="assets/city-ground-syntax-v283.js?v=303"></script><script src="assets/no-plate-load-v285.js?v=303"></script><script src="assets/single-building-v286.js?v=303"></script><script src="assets/scene-atlas-cache-v287.js?v=303"></script><script src="assets/live-faults-v290.js?v=303"></script><script src="assets/market-house-proof-v292.js?v=303"></script><script src="assets/market-house-race-v293.js?v=303"></script><script src="assets/server-action-lock-v294.js?v=303"></script><script src="assets/server-action-lock-v295.js?v=303"></script><script src="assets/sync-coalesce-v296.js?v=303"></script><script src="assets/cloud-save-queue-v298.js?v=303"></script><script src="assets/fresh-start-drain-v299.js?v=303"></script><script src="assets/sign-out-drain-v300.js?v=303"></script><script src="assets/remaining-write-drain-v301.js?v=303"></script><script src="assets/realtime-boss-drain-v302.js?v=303"></script><script src="assets/presence-lifecycle-v303.js?v=303"></script><script src="assets/live-faults-v303.js?v=303"></script></body></html>

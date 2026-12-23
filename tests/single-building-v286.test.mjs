@@ -10,7 +10,7 @@ assert.equal((code.match(/x\.drawImage\(atlas/g)||[]).length,1,
 assert.equal((code.match(/drawBuildingFallback\(b\)/g)||[]).length,1,
   'exactly one loading body');
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-presence-lifecycle-v303/);
+assert.match(idx,/2026-12-23-live-faults-v303/);
 assert.ok(!idx.includes('?v=287'),'stale script cache version');
 assert.match(idx,/single-building-v286\.js\?v=303/);
 

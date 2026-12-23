@@ -6,7 +6,7 @@ const code=src.replace(/\/\*[\s\S]*?\*\//g,'');
 assert.ok(!/settlementPhoto\(|regionPlate|cityPhoto|drawPlateView/.test(code),
   'v285 must not load or draw a flat scene plate');
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-presence-lifecycle-v303/);
+assert.match(idx,/2026-12-23-live-faults-v303/);
 assert.ok(!idx.includes('?v=287'),'stale script cache version');
 assert.ok(!idx.includes('rel="preload" as="image" href="assets/ash-city'),
   'flat city plate still preloaded ahead of drawn atlases');

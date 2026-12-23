@@ -91,8 +91,7 @@ drawRegionScene=function(cam){
     x.beginPath();
     x.ellipse(near.x,near.type==='mob'?near.y+8:near.y+34,
       46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
-  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
-  x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
+drawHeroRing();
   const ents=[];
   for(const g of gates)
     ents.push({y:g.y+40,x:g.x,

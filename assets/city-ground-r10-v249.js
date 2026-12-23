@@ -37,11 +37,16 @@ function cityTile(g,cell,px,py,w,h){
   g.drawImage(cityGroundAtlas,(cell%4)*384+ins,Math.floor(cell/4)*384+ins,
     384-ins*2,384-ins*2,px-2,py-2,w+4,h+4);g.restore()}
 function cityPattern(g,cell,scale){
-  const t=document.createElement('canvas');t.width=t.height=368;
-  t.getContext('2d').drawImage(cityGroundAtlas,(cell%4)*384+8,
-    Math.floor(cell/4)*384+8,368,368,0,0,368,368);
+  /* v303 mirrored 2x2 pattern tile: opposite edges match exactly, so
+     repeating grass/cobble has no straight vertical/horizontal seam. */
+  const t=document.createElement('canvas');t.width=t.height=736;
+  const tg=t.getContext('2d');
+  const sx=(cell%4)*384+8,sy=Math.floor(cell/4)*384+8;
+  for(const [ox,oy,fx,fy] of [[0,0,1,1],[368,0,-1,1],[0,368,1,-1],[368,368,-1,-1]]){
+    tg.save();tg.translate(ox+(fx<0?368:0),oy+(fy<0?368:0));tg.scale(fx,fy);
+    tg.drawImage(cityGroundAtlas,sx,sy,368,368,0,0,368,368);tg.restore()}
   const pat=g.createPattern(t,'repeat');
-  if(pat&&pat.setTransform)pat.setTransform(new DOMMatrix().scale(scale));
+  if(pat&&pat.setTransform)pat.setTransform(new DOMMatrix().scale(scale/2));
   return pat}
 function buildCityGround(){
   /* v270 textured painted ground: grass/cobble/dirt atlas patterns with
@@ -88,6 +93,16 @@ function buildCityGround(){
     const px=vert?1024+off:t,py=vert?t:1024+off;
     g.fillStyle=i%3?'rgba(84,104,63,.13)':'rgba(150,145,130,.10)';
     g.beginPath();g.ellipse(px,py,34+rnd(i,34)*58,16+rnd(i,35)*26,rnd(i,36)*3,0,7);g.fill()}
+  /* v303 feather road/plaza edges: grass tongues into stone and loose
+     stones into grass along every boundary, no hard dentate line. */
+  for(let i=0;i<1500;i++){
+    const kind=i%3;let px,py;
+    if(kind===0){const a=rnd(i,41)*Math.PI*2,rr=1+(rnd(i,42)-.5)*.14;
+      px=1024+Math.cos(a)*430*rr;py=1024+Math.sin(a)*400*rr}
+    else if(kind===1){px=1024+(rnd(i,43)<.5?-1:1)*(104+rnd(i,44)*62);py=rnd(i,45)*WORLD.h}
+    else{px=rnd(i,46)*WORLD.w;py=1024+(rnd(i,47)<.5?-1:1)*(104+rnd(i,48)*62)}
+    g.fillStyle=i%2?'rgba(84,104,63,.30)':'rgba(150,145,130,.26)';
+    g.beginPath();g.ellipse(px,py,7+rnd(i,49)*20,4+rnd(i,50)*9,rnd(i,51)*3,0,7);g.fill()}
   for(const b of B){const gr=g.createRadialGradient(b.x,b.y+18,30,b.x,b.y+18,190);
     gr.addColorStop(0,'rgba(96,80,58,.38)');gr.addColorStop(.65,'rgba(96,80,58,.18)');
     gr.addColorStop(1,'rgba(96,80,58,0)');g.save();g.fillStyle=gr;
@@ -129,9 +144,10 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     else if(near.type==='gate')p=[near.g.x,near.g.y+34];
     else if(near.type==='npc'){const n=npcs.find(v=>v.b===near.b);
       if(n)p=[n.x,n.y+6]}
-    x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
-    x.ellipse(p[0],p[1],30+Math.sin(T*5)*3,9+Math.sin(T*5),0,0,7);
-    x.stroke()}
+    x.save();x.setLineDash([10,7]);x.strokeStyle='rgba(20,12,0,.85)';x.lineWidth=6;
+    x.beginPath();x.ellipse(p[0],p[1],34+Math.sin(T*5)*3,10+Math.sin(T*5),0,0,7);x.stroke();
+    x.strokeStyle='#ffd75e';x.lineWidth=3.4;x.beginPath();
+    x.ellipse(p[0],p[1],34+Math.sin(T*5)*3,10+Math.sin(T*5),0,0,7);x.stroke();x.restore()}
   const ents=[];
   /* wall segments + corner towers along the locked polygon, y-sorted */
   for(let i=0;i<WALL_POLY.length;i++){
@@ -166,8 +182,7 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
   for(const rp of remotePlayers.values())
     ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
   ents.push({y:hero.y,x:hero.x,f:()=>{ /* ring glued to feet, depth-sorted */
-    x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
-    x.ellipse(hero.x,hero.y+5,25,7.5,0,0,7);x.stroke();drawHero(heroAlpha)}});
+drawHeroRing();drawHero(heroAlpha)}});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v289 */
   ents.sort((a,b)=>a.y-b.y);
