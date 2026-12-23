@@ -1,12 +1,12 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-collision-interact-v182'"),'build v181 (v180 kept)');
+assert.ok(html.includes("const BUILD='2026-12-23-edge-label-v183'"),'build v181 (v180 kept)');
 assert.ok(html.includes('v180 solid monster medallion body'),'solid monster body');
 assert.ok(html.includes('createRadialGradient'),'medallion gradient disc');
 assert.ok(html.includes('id="placePill"'),'always-visible place pill element');
 assert.ok(html.includes("$('placePill').textContent="),'pill updated in hud');
 assert.ok(!html.includes('id="place"'),'old minimap place removed');
-assert.ok(html.includes('v181 smaller overscroll'),'corner camera padding');
+assert.ok(html.includes('v183 camera never overscrolls'),'corner camera padding');
 assert.ok(html.includes("near.type==='mob'?'#ff5a5a'"),'red mob near-ring');
 assert.ok(html.includes('v179 golden marker'),'v179 hero marker kept');
 assert.ok(html.includes('MOB_POINTS'),'monsters on path kept');
