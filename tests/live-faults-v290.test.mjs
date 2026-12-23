@@ -2,9 +2,9 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.js')))
   new vm.Script(fs.readFileSync('assets/'+f,'utf8'),{filename:f});
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-live-faults-v290/);
+assert.match(idx,/2026-12-23-market-house-proof-v292/);
 assert.ok(!idx.includes('?v=289'),'stale script cache version');
-assert.match(idx,/assets\/live-faults-v290\.js\?v=290/);
+assert.match(idx,/assets\/live-faults-v290\.js\?v=292/);
 assert.match(idx,/class="hud" id="mini"/,'minimap lacks HUD positioning class');
 assert.match(idx,/@media \(pointer:coarse\) and \(max-width:640px\)/,'phone HUD compact layout missing');
 assert.match(idx,/#status\{width:154px;min-width:0/,'phone status still overlaps pills');
@@ -41,7 +41,7 @@ assert.ok(!v290.includes("drawCityEntity(8,st.center"),
   'settlement centre still draws city fountain');
 
 /* Execute the safe-zone / gate logic in isolation. */
-const sandbox={console,window:{},BUILD:'2026-12-23-live-faults-v290',
+const sandbox={console,window:{},BUILD:'2026-12-23-market-house-proof-v292',
   document:{getElementById:()=>null},location:{search:'',href:'https://x/'},
   sessionStorage:{getItem:()=>null,setItem(){}},
   scene:'z1_4',hero:{x:1024,y:1520},S:{lv:2},battle:null,
