@@ -36,30 +36,44 @@ function cityTile(g,cell,px,py,w,h){
   g.drawImage(cityGroundAtlas,(cell%4)*384+ins,Math.floor(cell/4)*384+ins,
     384-ins*2,384-ins*2,px-2,py-2,w+4,h+4);g.restore()}
 function buildCityGround(){
+  /* v265 procedural cached ground: no atlas tiles, so no rectangular
+     patches, no orange-X grid, no straight cuts. Irregular stones,
+     speckled grass, radial-gradient feathered dirt aprons. */
   const c=document.createElement('canvas');c.width=WORLD.w;c.height=WORLD.h;
-  const g=c.getContext('2d');g.imageSmoothingEnabled=true;
-  for(let ty=0;ty<WORLD.h;ty+=128)for(let tx=0;tx<WORLD.w;tx+=128)
-    cityTile(g,1,tx,ty,128,128); /* grass, small tiles */
-  for(let ty=0;ty<WORLD.h;ty+=128)for(let tx=896;tx<1152;tx+=128)
-    cityTile(g,0,tx,ty,128,128); /* N-S cobble road */
-  for(let tx=0;tx<WORLD.w;tx+=128)for(let ty=896;ty<1152;ty+=128)
-    cityTile(g,0,tx,ty,128,128); /* E-W cobble road */
-  g.save();g.beginPath();g.ellipse(1024,1024,430,400,0,0,7);g.clip();
-  for(let ty=640;ty<1408;ty+=128)for(let tx=640;tx<1408;tx+=128)
-    cityTile(g,3,tx,ty,128,128); /* stone plaza, round edge */
-  g.restore();
-  /* v264 feather plaza edge: soft rings instead of hard straight cut */
-  for(let i=0;i<5;i++){g.save();g.strokeStyle='rgba(70,92,58,'+(.20-i*.035)+')';
-    g.lineWidth=26-i*4;g.beginPath();
-    g.ellipse(1024,1024,430-i*7,400-i*7,0,0,7);g.stroke();g.restore()}
-  for(const b of B){g.save();g.beginPath();
-    g.ellipse(b.x,b.y+18,205,96,0,0,7);g.clip();
-    for(let ty=b.y-78;ty<b.y+114;ty+=96)for(let tx=b.x-205;tx<b.x+205;tx+=96)
-      cityTile(g,2,tx,ty,96,96); /* dirt apron, no straight rectangle */
-    g.restore();
-    for(let i=0;i<4;i++){g.save();g.strokeStyle='rgba(76,68,56,'+(.18-i*.04)+')';
-      g.lineWidth=18-i*3;g.beginPath();
-      g.ellipse(b.x,b.y+18,205-i*6,96-i*4,0,0,7);g.stroke();g.restore()}}
+  const g=c.getContext('2d');
+  const rnd=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)};
+  g.fillStyle='#4a5d3a';g.fillRect(0,0,WORLD.w,WORLD.h);
+  for(let i=0;i<9000;i++){const px=rnd(i,1)*WORLD.w,py=rnd(i,2)*WORLD.h;
+    g.fillStyle=['#54683f','#425434','#5d7247','#3d4f31'][i%4];
+    g.beginPath();g.ellipse(px,py,14+rnd(i,3)*30,8+rnd(i,4)*16,rnd(i,5)*3,0,7);g.fill()}
+  for(let i=0;i<2600;i++){const px=rnd(i,6)*WORLD.w,py=rnd(i,7)*WORLD.h;
+    g.strokeStyle='rgba(120,160,90,.5)';g.lineWidth=2;g.beginPath();
+    g.moveTo(px,py);g.lineTo(px+(rnd(i,8)-.5)*8,py-7-rnd(i,9)*7);g.stroke()}
+  const stoneArea=(clipFn)=>{g.save();clipFn();g.fillStyle='#565a60';
+    g.fillRect(0,0,WORLD.w,WORLD.h);
+    for(let gy=0;gy<WORLD.h;gy+=54)for(let gx=0;gx<WORLD.w;gx+=64){
+      const jx=(rnd(gx,gy)-.5)*22,jy=(rnd(gy,gx)-.5)*18;
+      g.fillStyle=['#60646c','#4e5258','#686c74','#585c62'][(gx+gy)%4];
+      g.beginPath();g.ellipse(gx+32+jx,gy+27+jy,30+rnd(gx,gy+1)*10,
+        23+rnd(gy,gx+1)*8,(rnd(gx+2,gy)-.5)*.5,0,7);g.fill();
+      g.fillStyle='rgba(255,255,255,.07)';g.beginPath();
+      g.ellipse(gx+24+jx,gy+18+jy,16,7,-.4,0,7);g.fill()}
+    g.restore()};
+  stoneArea(()=>{g.beginPath();g.rect(896,0,256,WORLD.h);g.clip()});
+  stoneArea(()=>{g.beginPath();g.rect(0,896,WORLD.w,256);g.clip()});
+  stoneArea(()=>{g.beginPath();g.ellipse(1024,1024,430,400,0,0,7);g.clip()});
+  /* feather every stone/grass boundary with soft grass rings */
+  for(let i=0;i<6;i++){g.save();g.strokeStyle='rgba(74,93,58,'+(.26-i*.04)+')';
+    g.lineWidth=30-i*4;g.beginPath();
+    g.ellipse(1024,1024,430-i*8,400-i*8,0,0,7);g.stroke();g.restore()}
+  for(const b of B){const gr=g.createRadialGradient(b.x,b.y+18,30,b.x,b.y+18,230);
+    gr.addColorStop(0,'rgba(96,80,58,.85)');gr.addColorStop(.65,'rgba(96,80,58,.45)');
+    gr.addColorStop(1,'rgba(96,80,58,0)');g.save();g.fillStyle=gr;
+    g.translate(b.x,b.y+18);g.scale(1,.46);g.beginPath();
+    g.arc(0,0,230,0,7);g.fill();g.restore();
+    for(let i=0;i<60;i++){const px=b.x+(rnd(i,b.x)-.5)*360,py=b.y+18+(rnd(i,b.y)-.5)*150;
+      g.fillStyle='rgba(140,120,90,.35)';g.beginPath();
+      g.ellipse(px,py,5+rnd(i,3)*8,3+rnd(i,4)*4,0,0,7);g.fill()}}
   cityGroundCache=c;return c}
 function drawCityEntity(cell,px,py,w,h,rot){
   x.save();x.translate(px,py);if(rot)x.rotate(rot);
@@ -79,7 +93,7 @@ drawCity=function(cam){
   const gx1=Math.min(WORLD.w,cam.x+cam.viewW/2+40),gy1=Math.min(WORLD.h,cam.y+cam.viewH/2+40);
   if(gx1>gx0&&gy1>gy0)x.drawImage(cityGroundCache,gx0,gy0,gx1-gx0,gy1-gy0,gx0,gy0,gx1-gx0,gy1-gy0);
   for(const g of GATES)drawGateGlow(g);
-  if(near&&!hero.moving){let p=[hero.x,hero.y+6];
+  if(near&&!hero.moving&&dist(hero.x,hero.y,near.b?near.b.x:near.g?near.g.x:FOUNTAIN.x,near.b?near.b.y:near.g?near.g.y:FOUNTAIN.y)<300){let p=[hero.x,hero.y+6];
     if(near.type==='entrance')p=[near.b.x,near.b.y+42];
     else if(near.type==='fountain')p=[FOUNTAIN.x,FOUNTAIN.y+165];
     else if(near.type==='gate')p=[near.g.x,near.g.y+34];
@@ -103,12 +117,12 @@ drawCity=function(cam){
   for(const g of GATES){
     const side=g.id==='west'||g.id==='east';
     ents.push({y:g.y+40,x:g.x,
-      f:()=>drawCityEntity(side?7:6,g.x,g.y+40,side?250:330,side?260:300,0)})}
+      f:()=>drawCityEntity(side?7:6,g.x,g.y+40,side?190:238,side?198:216,0)})}
   ents.push({y:FOUNTAIN.y+120,x:FOUNTAIN.x,f:()=>{
     drawCityEntity(8,FOUNTAIN.x,FOUNTAIN.y+120,360,330,0);drawFountain()}});
   ents.push({y:1400,x:1520,f:()=>drawCityEntity(9,1520,1400,230,230,0)});
   for(const lp of [[860,700],[1188,700],[860,1300],[1188,1300],[700,1030],[1348,1030]])
-    ents.push({y:lp[1],x:lp[0],f:()=>drawCityEntity(10,lp[0],lp[1],80,190,0)});
+    ents.push({y:lp[1],x:lp[0],f:()=>drawCityEntity(10,lp[0],lp[1],54,128,0)});
   for(const b of B){
     ents.push({y:b.y,x:b.x,
       f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b===b)});

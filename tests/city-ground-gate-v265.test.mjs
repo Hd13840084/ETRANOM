@@ -1,0 +1,10 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const g=fs.readFileSync('assets/city-ground-r10-v249.js','utf8');
+assert.match(g,/procedural cached ground/);
+assert.doesNotMatch(g,/cityTile\(g,3/);
+assert.match(g,/238,side\?198:216/);
+assert.match(g,/54,128/);
+const idx=fs.readFileSync('index.html','utf8');
+assert.match(idx,/city-ground-gate-v265/);
+assert.match(idx,/\.qb\{width:46px/);
+console.log('city-ground-gate-v265 ok');

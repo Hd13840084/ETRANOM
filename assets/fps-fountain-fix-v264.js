@@ -35,6 +35,6 @@ window.__profileReport=function(){
 /* clearer separate hero contact shadow (NPCs already read well) */
 const _drawHero264=drawHero;
 drawHero=function(alpha){
-  if(scene!=='in'){x.fillStyle='rgba(0,0,0,.62)';x.beginPath();
-    x.ellipse(hero.x+4,hero.y+7,40,11,0,0,7);x.fill()}
+  if(scene!=='in'){x.fillStyle='rgba(0,0,0,.34)';x.beginPath();
+    x.ellipse(hero.x+3,hero.y+5,29,8,0,0,7);x.fill()}
   _drawHero264(alpha)};
