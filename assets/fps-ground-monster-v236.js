@@ -18,7 +18,7 @@ drawSpriteBands=function(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,amp,lean){
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';
     for(let i=0;i<bands;i++){const v=i/(bands-1);
       const sway=Math.sin(ph*Math.PI*2+v*2.4)*amp*(1-v*.72);
-      const lift=Math.max(0,Math.sin(ph*Math.PI*2+v*1.7))*amp*.34*(v>.72?1:.25);
+      const lift=v>.72?0:Math.max(0,Math.sin(ph*Math.PI*2+v*1.7))*amp*.34*.25; /* v259 feet band never lifts off ground */
       g.drawImage(img,sx,sy+i*bh,sw,bh+1,pad+sway+lean*(1-v),i*dbh-lift,dw,dbh+1)}
     if(_bandCache.size>420)_bandCache.delete(_bandCache.keys().next().value);
     _bandCache.set(key,cv)}
