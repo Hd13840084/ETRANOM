@@ -2,10 +2,10 @@
    Distinct: mail rides ash couriers and costs ash-bond trust, mounts are
    soul-bound echoes, story choices permanently mark the hero. */
 const MOUNTS={
-ash_horse:['🐴','اسب خاکستر',1000,1.25,'دویدن همیشگی، سرعت +۲۵٪'],
-ember_wolf:['🐺','گرگ اخگر',5000,1.4,'سرعت +۴۰٪، رد آتشین'],
-sky_ray:['🪽','سفره‌ماهی آسمان',20000,1.6,'سرعت +۶۰٪، شناور بر خاکستر'],
-crown_drake:['🐉','اژدهای تاج خاکستر',100000,1.85,'سرعت +۸۵٪، مرکب نهایی']};
+ash_horse:['🐴','اسب خاکستر',1000,1.25,'دویدن همیشگی، سرعت +۲۵٪',[1,4,6]],
+ember_wolf:['🐺','گرگ اخگر',5000,1.4,'سرعت +۴۰٪، رد آتشین',[8,1,0]],
+sky_ray:['🪽','سفره‌ماهی آسمان',20000,1.6,'سرعت +۶۰٪، شناور بر خاکستر',[4,3,1]],
+crown_drake:['🐉','اژدهای تاج خاکستر',100000,1.85,'سرعت +۸۵٪، مرکب نهایی',[10,5,6]]};
 const STORY=[
 ['فصل ۱: شهر خاکستر و جنگل سوخته','فوّاره شهر برای نخستین بار به جای آب، خاکستر می‌جوشد و از جنگل سوخته بوی ریشهٔ زنده می‌آید.','کنار مردم می‌ایستم','راز فوّاره و جنگل را می‌جویم'],
 ['فصل ۲: باتلاق پژواک','صدای خودت از مه، یک روز جلوتر صدایت می‌زند.','پاسخ می‌دهم','سکوت می‌کنم'],
@@ -17,6 +17,9 @@ const STORY=[
 ['فصل ۸: آتشفشان قلب زمین','قلب زمین با ضربان قلب تو می‌زند.','هم‌ضربان می‌شوم','ضربان را قطع می‌کنم'],
 ['فصل ۹: تالار یخ ابدی','وایزرون تاج یخی را پیش پایت می‌گذارد.','تاج را برمی‌دارم','تاج را پس می‌زنم'],
 ['فصل ۱۰: شکاف آسمان و تاج خاکستر','کایرون می‌پرسد شهر خاکستر برای چه زنده بماند.','برای مردمش','برای حقیقتش']];
+function mountDef(k){const v=MOUNTS[k];return v&&v[5]&&typeof livingMonsterDef==='function'?livingMonsterDef(v[5][0],v[5][1],v[5][2]):null}
+function mountSprite(k){const v=MOUNTS[k],d=mountDef(k);return d&&typeof battleSpriteHtml==='function'?battleSpriteHtml({mob:v[1],mobIcon:v[0],def:d},'idle'):v[0]}
+window.__mountSprite339={paintedBodies:true,emojiOnly:false};
 function mountState(){if(!S.mounts||typeof S.mounts!=='object')S.mounts={};
 S.mounts.owned=S.mounts.owned||{};return S.mounts}
 function mountSpeedFactor(){const m=mountState();
@@ -35,7 +38,7 @@ let h='<h2>🕊️ پیک خاکستر، مرکب و روایت تاج</h2><div 
 '<button class="btn gold fx" onclick="sendMail()">🕊️ فرستادن با پیک</button></div>';
 h+='<h3>🐴 مرکب‌های روحی</h3>';
 Object.entries(MOUNTS).forEach(([k,v])=>{const owned=m.owned[k],eq=m.equipped===k;
-h+=IT+v[0]+' <b>'+v[1]+'</b> — '+v[4]+(eq?'<br>✅ سوار همین مرکبی.':
+h+=IT+mountSprite(k)+'<b>'+v[1]+'</b> — '+v[4]+(mountDef(k)?'<br>پیکر روحی از '+REGIONS[mountDef(k).region-1].name:'')+(eq?'<br>✅ سوار همین مرکبی.':
 owned?'<div class="row"><button class="btn gold" onclick="equipMount(\''+k+'\')">سوار شدن</button></div>':
 '<div class="row"><button class="btn gold" onclick="buyMount(\''+k+'\')">پیمان روحی 🪙 '+fa(v[2])+'</button></div>')+'</div>'});
 if(m.equipped)h+='<div class="row"><button class="btn" onclick="equipMount(null)">پیاده شدن</button></div>';
