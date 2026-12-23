@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const s=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=fs.readFileSync(new URL('../assets/ash-missions-v216.js',import.meta.url),'utf8');
+const sql=fs.readFileSync(new URL('../database/etranom-ash-missions-v216.sql',import.meta.url),'utf8');
+const a=(c,m)=>{if(!c){console.error('FAIL',m);process.exit(1)}};
+a(s.includes('ash-missions-v216')&&s.includes('showMissions'),'build+menu');
+a(s.includes('missionEvent(key)'),'event hook');
+a(js.includes('دفتر خاکستر')&&js.includes('missionSet'),'identity+rotation');
+a(sql.includes('etranom_missions_v216'),'sql');
+console.log('ash-missions-v216 ok');

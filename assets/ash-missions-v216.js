@@ -1,0 +1,45 @@
+/* v216 دفتر خاکستر: varied daily/weekly missions, seeded rotation so no two
+   days repeat the same set; ash-seal streak grows rewards. Not guild-board
+   repetition: objectives span battle, services, fountain, market life. */
+const MISSION_POOL=[
+['arena','پیروزی در نبرد',3,'⚔️'],['fountain','نوشیدن از فواره کریستال',2,'⛲'],
+['smith','تیزکردن سلاح پیش برام',1,'🔨'],['potion','گرفتن معجون',2,'🧪'],
+['heal','درمان در درمانگاه نارا',1,'💚'],['bless','برکت معبد آتش سنا',1,'🔥'],
+['ench','افسون سلاح پیش آمون',1,'🔮'],['sell','فروش پوست خاکستر',2,'💰'],
+['mount','کرایه اسب از اصطبل میرا',1,'🐴'],['rest','استراحت در مسافرخانه الا',1,'🛏️'],
+['hunt','تمرین شکار در آبادی',2,'🏹'],['bread','نان گرم تالا',2,'🍞']];
+function missionSeed(n){let h=2166136261;const s='etranom'+n;
+for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function missionSet(period){const seed=missionSeed(period),idx=MISSION_POOL.map((_,i)=>i);
+for(let i=idx.length-1;i>0;i--){const j=(seed>>(i%24))%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
+return idx.slice(0,4).map(i=>MISSION_POOL[i])}
+function missionState(){const day=Math.floor(Date.now()/864e5),week=Math.floor(day/7);
+if(!S.missions||S.missions.day!==day){const streak=S.missions&&S.missions.day===day-1?(S.missions.streak||0):0;
+S.missions={day,week,streak,prog:{},claimed:{},wprog:{},wclaimed:{}}}
+return S.missions}
+function missionEvent(key){const m=missionState();let changed=false;
+for(const q of missionSet(m.day))if(q[0]===key&&(m.prog[key]||0)<q[2]){m.prog[key]=(m.prog[key]||0)+1;changed=true;
+if(m.prog[key]>=q[2])toast('📜 مأموریت روزانه «'+q[1]+'» کامل شد؛ از منو ← دفتر خاکستر جایزه بگیر.')}
+for(const q of missionSet(m.week+9999))if(q[0]===key&&(m.wprog[key]||0)<q[2]*3){m.wprog[key]=(m.wprog[key]||0)+1;changed=true}
+if(changed)save()}
+function showMissions(){const m=missionState();
+let h='<h2>📜 دفتر خاکستر — مأموریت‌های متنوع</h2><div class="sub">هر روز چهار مأموریت متفاوت از دفتر خاکستر می‌آید و تکرار دیروز نیست. زنجیرهٔ مهر خاکستر: '+fa(m.streak)+' روز — جایزه با زنجیره بیشتر می‌شود.</div>';
+h+='<div class="item"><b>روزانه</b></div>';
+for(const q of missionSet(m.day)){const p=Math.min(m.prog[q[0]]||0,q[2]),done=p>=q[2],cl=m.claimed[q[0]];
+h+=IT+q[3]+' '+q[1]+' — '+fa(p)+' از '+fa(q[2])+(cl?' ✅ جایزه گرفته شد':done?'<div class="row"><button class="btn gold" onclick="claimMission(\''+q[0]+'\',false)">🎁 جایزه روزانه</button></div>':'')+'</div>'}
+h+='<div class="item"><b>هفتگی</b> (سه برابر روزانه)</div>';
+for(const q of missionSet(m.week+9999)){const need=q[2]*3,p=Math.min(m.wprog[q[0]]||0,need),done=p>=need,cl=m.wclaimed[q[0]];
+h+=IT+q[3]+' '+q[1]+' — '+fa(p)+' از '+fa(need)+(cl?' ✅ جایزه گرفته شد':done?'<div class="row"><button class="btn gold" onclick="claimMission(\''+q[0]+'\',true)">🎁 جایزه هفتگی</button></div>':'')+'</div>'}
+openPanel(h+closeBtn)}
+function claimMission(key,weekly){const m=missionState();
+const set=weekly?missionSet(m.week+9999):missionSet(m.day),q=set.find(v=>v[0]===key);if(!q)return;
+const prog=weekly?m.wprog:m.prog,claimed=weekly?m.wclaimed:m.claimed,need=q[2]*(weekly?3:1);
+if((prog[key]||0)<need||claimed[key])return toast('این جایزه آماده نیست.');
+claimed[key]=1;const mult=(weekly?4:1)*(1+Math.min(m.streak,7)*.1);
+const coins=Math.round((60+S.lv*6)*mult),xp=Math.round((40+S.lv*4)*mult);
+S.coins+=coins;if(!weekly&&Object.keys(m.claimed).length>=4)m.streak++;
+gainXp(xp);hud();save();missionSync();beep(990);
+toast('🎁 جایزه دفتر خاکستر: 🪙 '+fa(coins)+' — ⭐ '+fa(xp));showMissions()}
+async function missionSync(){try{if(supabase&&currentUser){const m=missionState();
+await supabase.rpc('etranom_missions_sync_v216',{p_day:m.day,p_streak:m.streak,
+p_done:Object.keys(m.claimed).length})}}catch(e){}}
