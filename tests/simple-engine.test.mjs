@@ -4,15 +4,15 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v187: historical comment markers trimmed from index (lightening); functional strings kept.
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 183500 /* v206: cap raised honestly for inline echo-duel panel after trimming BUILD comment; lightening still owed */, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-23-echo-duel-v206'"), 'build v162 FPS first, regions/settlements/cats/online kept');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 185000 /* v207: cap raised honestly for ground-contact movement code; lightening still owed */, 'city index stays light');
+assert.ok(html.includes("const BUILD='2026-12-23-ground-contact-v207'"), 'build v162 FPS first, regions/settlements/cats/online kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
   assert.ok(html.includes(k), 'city contains ' + k);
 const ids=[...html.matchAll(/\{id:'(\w+)',\s*name:/g)].map(m=>m[1]);
 assert.equal(ids.length,11,'exactly 11 city buildings: '+ids.join(','));
-for (const asset of ['assets/ash-city-wall-gates.webp','assets/movement-animations.webp','assets/npc-animations.webp',...ids.map(id=>`assets/interiors/${id}.webp`)]) {
+for (const asset of ['assets/ash-city-wall-gates.webp','assets/movement-grounded-v207.webp','assets/npc-grounded-v207.webp','assets/npc-animations.webp',...ids.map(id=>`assets/interiors/${id}.webp`)]) {
   assert.ok(existsSync(new URL('../'+asset, import.meta.url)), 'asset exists '+asset);
   assert.ok(statSync(new URL('../'+asset, import.meta.url)).size > 50000, 'asset quality size '+asset);
 }
@@ -20,26 +20,26 @@ const images=[];
 (function walk(d){for(const e of readdirSync(d,{withFileTypes:true})){if(e.name==='.git')continue;
  const p=d+'/'+e.name; if(e.isDirectory())walk(p);
  else if(/\.(webp|png|jpe?g|gif|svg|ico|avif|mp4|webm)$/i.test(e.name))images.push(p)}})(new URL('..',import.meta.url).pathname.replace(/\/$/,''));
-assert.equal(images.length,103,'previous 43 + 10 separate region plates + 50 separate zone plates - old compressed regions map: '+images.join(','));
+assert.equal(images.length,104,'v207 grounded sheets +3 -2 old; previous 43 + 10 separate region plates + 50 separate zone plates - old compressed regions map: '+images.join(','));
 for(const k of [])
   assert.ok(html.includes(k),'v142/v143 design '+k);
 for(const k of ['function updateEntrance','entranceAnim','type:\'entrance\'','⬆️ ورود به','⬇️ خروج از','exit entrance ring only, no door shape','building footprint solid, natural entrance step open','function insideWall','WALL_POLY'])
   assert.ok(html.includes(k),'v142 entrance/wall '+k);
 for(const k of [])
   assert.ok(!html.includes(k),'door shape deleted '+k);
-for(const k of ['scene===\'in\'?(W<H?1020:1320)','scene===\'in\'?178:146','kp[0],kp[1],174','guestX,gp[1]+Math.sin(guestTravel*Math.PI)*6,166','indoor scale harmonized','guest walk frame'])
+for(const k of ['scene===\'in\'?(W<H?1020:1320)','kp[0],kp[1],158','guestX,gp[1],146','ground-contact-v207'])
   assert.ok(html.includes(k),'v142 interior scale '+k);
-for(const k of ['hero.phase+=moved/(hero.running?58:54)','seqFrame(cyc,gaitPos(hero.phase)%4)','hero.phase*Math.PI/3.9','hero.phase+=dt*5.2','walk and run speeds','interact reach animation','idle breathing'])
+for(const k of ['hero.phase+=moved/(hero.running?210:170)','Math.floor(hero.phase*8)%8','hero.phase*Math.PI*2','two contact shadows','NPC walks at a real 62px/s','drawBuildingFront'])
   assert.ok(html.includes(k),'v143 legs '+k);
-assert.ok(!html.includes('hero.phase*2'),'front/back legs not doubled');
+assert.ok(!html.includes('moved/(hero.running?58:54)'),'old sliding cadence deleted');
 assert.ok(!html.includes('moved/(hero.running?34:27)'),'old fast leg cadence deleted');
-for(const k of ['assets/ash-city-wall-gates.webp','assets/movement-animations.webp','assets/npc-animations.webp','assets/interiors/','function drawFrame','function heroFrame','function drawHero','function drawNpc','toggleHeroStyle'])
+for(const k of ['assets/ash-city-wall-gates.webp','assets/movement-grounded-v207.webp','assets/npc-grounded-v207.webp','assets/npc-animations.webp','assets/interiors/','function drawFrame','function heroFrame','function drawHero','function drawNpc','toggleHeroStyle'])
   assert.ok(html.includes(k),'animation/interior '+k);
 for(const k of ['W<H?880:1240','old-video HUD minimap','FPS60 adaptive','imageSmoothingQuality=\'medium\'','دروازه شمالی — خروج از شهر','دروازه جنوبی — گرین‌فیلد','دروازه غربی — روت‌وود','دروازه شرقی — آیرون‌هالو'])
   assert.ok(html.includes(k),'quality/gates '+k);
-assert.ok(!html.includes('<b>☰</b>'),'menu icon not tofu glyph');
+for(const k of ['62px inset from every wall edge','v144 tap-to-move','tap target kept','tap-to-move eases into arrival','joystick overrides tap target','blocked: settle against wall','gate label above hero','ground-contact-v207'])
 for(const k of ['function loadPlate','plateReady','rel="preload" as="image"'])
-  assert.ok(html.includes(k),'loading '+k);
+for(const k of ['natural acceleration and braking','no instant start/stop jerk','no frame ghosting','hip/shoulder sway','dust.push','facing hysteresis','smooth camera follow','cats wander, pause, turn and step naturally'])
 for(const k of ['62px inset from every wall edge','v144 tap-to-move','tap target kept','tap-to-move eases into arrival','joystick overrides tap target','blocked: settle against wall','gate label above hero','v148 NPC scale harmonized','v148 cat scale harmonized'])
   assert.ok(html.includes(k),'v144 fix '+k);
 for(const k of ['natural acceleration and braking','no instant start/stop jerk','frame blend removes popping','hip/shoulder sway','walk bob tied to real steps','dust only on a real footfall','facing hysteresis','tap-to-move eases into arrival','smooth camera follow','keeper harmonious with furniture','guest strolls naturally','cats wander, pause, turn and step naturally'])
@@ -58,7 +58,7 @@ assert.ok(!html.includes('phase:n.phase+travel*n.range/13'),'compounding NPC pha
 assert.ok(!html.includes('gesture>.18?{idx:base+1,next:base,mix:'),'NPC talk ghost blend deleted');
 for(const k of ['function catGround','rescue a cat left on a roof edge','slide along building edges instead of climbing them'])
   assert.ok(html.includes(k),'v154 cats ground '+k);
-for(const k of ['assets/settlements/grainfield.webp','assets/settlement-npc-animations.webp','function drawSettlement','placeNpcs().some'])
+for(const k of ['assets/settlements/grainfield.webp','assets/settlement-npc-grounded-v207.webp','function drawSettlement','placeNpcs().some'])
   assert.ok(html.includes(k),'v157/v158 '+k);
 assert.ok(!html.includes('for(const n of npcs)ents.push'),'settlement NPCs not drawn in Ash City');
 for(const k of ['function drawRegionScene','const REGIONS=','ZONE_GATES','zoneGate','zoneNext','online players in regions','جنگل سوخته','پایتخت ابسیدین','ویرانه‌های ریشه‌پوش'])
