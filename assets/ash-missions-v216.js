@@ -14,7 +14,7 @@ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>
 function missionSet(period){let seed=missionSeed(period)||1;const idx=MISSION_POOL.map((_,i)=>i);
 for(let i=idx.length-1;i>0;i--){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;seed>>>=0;const j=seed%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
 return idx.slice(0,4).map(i=>MISSION_POOL[i])} /* v363 unsigned deterministic rotation, never undefined missions */
-function missionDay(now){return Math.floor((now+126e5)/864e5)} /* v364 Asia/Tehran UTC+03:30: ledger resets at Tehran midnight, not 03:30 */
+function missionDay(now){return tehranDay(now)} /* v364/v367 Asia/Tehran ledger resets at Tehran midnight */
 function missionState(){const now=Date.now(),day=missionDay(now),utcDay=Math.floor(now/864e5),week=Math.floor(day/7),old=S.missions&&typeof S.missions==='object'?S.missions:null;
 const legacyToday=old&&!old.tz&&old.day===utcDay&&day===utcDay+1; /* one-time UTC-day save migration between Tehran 00:00 and 03:30 */
 if(legacyToday){old.day=day;old.week=week;old.tz=1}

@@ -5,7 +5,7 @@ const GUILD_HALLS={flame:{icon:'🔥',name:'تالار شعله',desc:'هر سط
 stone:{icon:'🪨',name:'تالار سنگ',desc:'هر سطح: دفاع همهٔ اعضا +۱'},
 echo:{icon:'🌀',name:'تالار پژواک',desc:'هر سطح: ظرفیت سرباز پژواکی +۵'},
 soul:{icon:'💎',name:'تالار روح',desc:'هر سطح: قدرت دفاع خاکستر +۱۰'}};
-function guildRaidDef(){const r=Math.floor(Date.now()/864e5)%10+1;return typeof livingMonsterDef==='function'?livingMonsterDef(r,5,8):null}
+function guildRaidDef(){const r=tehranDay()%10+1;return typeof livingMonsterDef==='function'?livingMonsterDef(r,5,8):null}
 function guildRaidHtml(){const d=guildRaidDef();if(!d)return'';const sp=typeof battleSpriteHtml==='function'?battleSpriteHtml({mob:d.name,mobIcon:'🌋',def:d},'idle'):'🌋';
 return IT+sp+'<b>موج خاکستر امروز</b> از '+REGIONS[d.region-1].name+' می‌آید و پیشتازش <b>'+d.name+'</b> است؛ سربازهای پژواکی باید پیش از رسیدن او به تالارها راهش را ببندند.</div>'}
 function guildHallErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'تالارهای خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v209 و v357 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}

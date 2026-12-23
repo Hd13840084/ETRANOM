@@ -3,7 +3,7 @@ const idx=fs.readFileSync('index.html','utf8'),mis=fs.readFileSync('assets/ash-m
 assert(/v364|v3[6-9]\d|v[4-9]\d\d/.test(idx));
 assert(mis.includes('Asia/Tehran')&&mis.includes('نیمه‌شب به وقت تهران'));
 const day=20000;
-function ctxAt(now,missions){const ctx={S:{missions},Date:{now:()=>now},fa:String,toast(){},save(){},openPanel(){},closeBtn:'',IT:'',gainXp(){},hud(){},beep(){},supabase:null,currentUser:null};vm.createContext(ctx);vm.runInContext(mis,ctx);return ctx}
+function ctxAt(now,missions){const ctx={S:{missions},Date:{now:()=>now},fa:String,toast(){},save(){},openPanel(){},closeBtn:'',IT:'',gainXp(){},hud(){},beep(){},supabase:null,currentUser:null};vm.createContext(ctx);vm.runInContext(idx.split('\n').find(l=>l.startsWith('function tehranDay')),ctx);vm.runInContext(mis,ctx);return ctx}
 // 20:29 UTC is 23:59 Tehran: still Tehran day `day`; 20:31 UTC is 00:01 next Tehran day.
 assert.equal(ctxAt(day*864e5+20.5*36e5-6e4,null).missionDay(day*864e5+20.5*36e5-6e4),day);
 assert.equal(ctxAt(day*864e5+20.5*36e5+6e4,null).missionDay(day*864e5+20.5*36e5+6e4),day+1);

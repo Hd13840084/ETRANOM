@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
-assert(idx.includes("BUILD='2026-12-23-state-persistence-v366'"));
+assert(/BUILD='2026-12-23-[^']+-v3\d\d'/.test(idx));
 assert(idx.includes("difficulty:'normal',bossRooms:{},mountRental:null"));
 assert(idx.includes('restoreExtraState(o)')&&idx.includes('restoreExtraState(city)'));
 const fn=idx.split('\n').find(l=>l.startsWith('function restoreExtraState'));

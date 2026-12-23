@@ -34,7 +34,7 @@ h+='<h3>🗼 برج باستانی (۲۰ طبقه)</h3>'+IT+'طبقه فعلی: 
 ' — کلید: 🗝️ '+fa(d.keys)+' (از باس‌ها با شانس ۱۲٪ می‌افتد)'+
 '<div class="row"><button class="btn gold" onclick="deepTower()">🗼 '+
 (d.towerFloor?'ادامه طبقه '+fa(d.towerFloor+1):'ورود با یک کلید')+'</button></div></div>';
-const day=Math.floor(Date.now()/864e5),hi=day%HIDDEN_RUINS.length,hid='d'+day;
+const day=tehranDay(),hi=day%HIDDEN_RUINS.length,hid='d'+day;
 h+='<h3>🗿 راز پنهان امروز</h3>'+IT+'<b>'+HIDDEN_RUINS[hi][0]+'</b><br>'+
 HIDDEN_RUINS[hi][1]+(d.hidden[hid]?'<br>✅ امروز حل شده است.':
 '<div class="row"><button class="btn" onclick="deepHidden(0)">شعله و خاکستر</button>'+
@@ -60,7 +60,7 @@ startBattle({mob:tdef?tdef.name:'نگهبان طبقه '+fa(d.towerFloor)+' بر
 region:Math.min(10,Math.ceil(d.towerFloor/2)),zi:5,
 mi:d.towerFloor%5===0?5:4,def:tdef,lv:Math.min(100,5+d.towerFloor*4),
 name:'برج باستانی — طبقه '+fa(d.towerFloor),deepTower:true})}
-function deepHidden(choice){const d=deepState(),day=Math.floor(Date.now()/864e5),
+function deepHidden(choice){const d=deepState(),day=tehranDay(),
 hid='d'+day,answer=(day+HIDDEN_RUINS.length)%3;
 if(d.hidden[hid])return toast('راز امروز حل شده است.');
 if(choice!==answer)return toast('🗿 راز پاسخ نداد؛ نشانه‌ها را دوباره بخوان و فردا یا همین امروز دوباره بکوش.');
