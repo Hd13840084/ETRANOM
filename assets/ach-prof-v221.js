@@ -71,7 +71,7 @@ refreshHeroStats();hud();save();achSync();toast(PROFESSIONS[k][0]+' '+msg);
 showAchProf()}
 const _achPrevHooks=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
 battleVictoryHooks=function(mob,ee){if(_achPrevHooks)_achPrevHooks(mob,ee);
-const c=counterState();c.wins++;
+const c=counterState();c.wins+=1+(mob&&mob.packMates?mob.packMates.length:0);
 if(ee&&(ee.rank==='boss'||ee.rank==='miniboss'))c.bosses++;
 save();achSync()};
 const _achPrevEvent=typeof event==='function'?event:null;

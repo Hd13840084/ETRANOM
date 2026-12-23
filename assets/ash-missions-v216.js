@@ -2,7 +2,7 @@
    days repeat the same set; ash-seal streak grows rewards. Not guild-board
    repetition: objectives span battle, services, fountain, market life. */
 const MISSION_POOL=[
-['arena','پیروزی در نبرد',3,'⚔️'],['fountain','نوشیدن از فواره کریستال',2,'⛲'],
+['battle','پیروزی در نبرد',3,'⚔️'],['fountain','نوشیدن از فواره کریستال',2,'⛲'],
 ['smith','تیزکردن سلاح پیش برام',1,'🔨'],['potion','گرفتن معجون',2,'🧪'],
 ['heal','درمان در درمانگاه نارا',1,'💚'],['bless','برکت معبد آتش سنا',1,'🔥'],
 ['ench','افسون سلاح پیش آمون',1,'🔮'],['sell','فروش پوست خاکستر',2,'💰'],
@@ -16,7 +16,7 @@ return idx.slice(0,4).map(i=>MISSION_POOL[i])}
 function missionState(){const day=Math.floor(Date.now()/864e5),week=Math.floor(day/7);
 if(!S.missions||S.missions.day!==day){const streak=S.missions&&S.missions.day===day-1?(S.missions.streak||0):0;
 S.missions={day,week,streak,prog:{},claimed:{},wprog:{},wclaimed:{}}}
-return S.missions}
+if(S.missions.prog&&S.missions.prog.arena){S.missions.prog.battle=Math.max(S.missions.prog.battle||0,S.missions.prog.arena);delete S.missions.prog.arena}if(S.missions.wprog&&S.missions.wprog.arena){S.missions.wprog.battle=Math.max(S.missions.wprog.battle||0,S.missions.wprog.arena);delete S.missions.wprog.arena}return S.missions}
 function missionEvent(key){const m=missionState();let changed=false;
 for(const q of missionSet(m.day))if(q[0]===key&&(m.prog[key]||0)<q[2]){m.prog[key]=(m.prog[key]||0)+1;changed=true;
 if(m.prog[key]>=q[2])toast('📜 مأموریت روزانه «'+q[1]+'» کامل شد؛ از منو ← دفتر خاکستر جایزه بگیر.')}
