@@ -30,7 +30,7 @@ showCarpenter=function(d,p){
   for(let t=1;t<=20;t++){
     const locked=S.lv<houseLevel(t),done=t<=current&&(!b||b.complete);
     h+='<div class="item"><b>'+fa(t)+'. '+HOUSE_TYPES[t-1]+'</b> — سطح '+fa(houseLevel(t))+
-      ' — 🪙 '+fa(houseCost(t))+(done?' — ساخته‌شده':'')+
+      ' — 🪙 '+fa(houseCost(t))+(t>Math.max(current,1)?' (هزینه ارتقا 🪙 '+fa(houseCost(t)-houseCost(Math.max(current,1)))+')':'')+(done?' — ساخته‌شده':'')+
       '<div class="sub">مرحله ۱: '+houseMatsText253(t,1)+'<br>مرحله ۵: '+houseMatsText253(t,5)+'</div>'+
       (done||locked?'':'<button class="btn" onclick="chooseHouseType253('+d+','+p+','+t+')">انتخاب این نقشه</button>')+
       (locked?'<div class="sub">سطح لازم را نداری.</div>':'')+'</div>';

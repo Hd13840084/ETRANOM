@@ -1,10 +1,14 @@
--- ETRANOM v253/v255: server authority for five-stage house construction.
+-- ETRANOM v253/v255/v256: server authority for five-stage house construction.
 -- Ownership, level, upgrade order, exact per-stage material requirements,
 -- delivery caps and stage completion are enforced server-side. Delivery
 -- deducts the material from the cloud save in the same transaction and
 -- mirrors houseBuild back into it, so progress survives a new device.
--- Honest limit: material gains still originate in the client save, so this
--- is delivery/progress integrity, not full anti-cheat on earning materials.
+-- v256: choosing a plan also charges the coin upgrade cost server-side:
+-- houseCost(type) - houseCost(max(current,1)) (plot claim already paid the
+-- type-1 price), deducted from cloud-save coins in the same transaction;
+-- re-choosing the same in-progress plan is idempotent and never re-charges.
+-- Honest limit: material/coin gains still originate in the client save, so
+-- this is delivery/progress/cost integrity, not full anti-cheat on earning.
 begin;
 create table if not exists public.etranom_house_builds_v253 (
   user_id uuid primary key,
@@ -46,6 +50,11 @@ returns integer language sql immutable as $$
     else 0 end
 $$;
 
+create or replace function public.etranom_house_cost_v256(p_type integer)
+returns bigint language sql immutable as $$
+  select round(200 * power(1.55::numeric, greatest(p_type,1) - 1))::bigint
+$$;
+
 create or replace function public.etranom_house_stage_complete_v253(
   p_user uuid, p_type integer, p_stage integer)
 returns boolean language sql stable security definer set search_path = public as $$
@@ -84,6 +93,7 @@ end $$;
 create or replace function public.etranom_house_build_choose_v253(p_type integer)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare d integer; p integer; cur integer; b record; lv integer; ts timestamptz;
+  coin_cost bigint; sd jsonb; have_coins bigint;
 begin
   if auth.uid() is null then raise exception 'not authenticated'; end if;
   if p_type < 1 or p_type > 20 then raise exception 'bad house type'; end if;
@@ -105,6 +115,25 @@ begin
     into lv from public.game_saves where user_id = auth.uid();
   if coalesce(lv,0) < 1 + (p_type - 1) * 5 then
     raise exception 'level too low'; end if;
+  coin_cost := public.etranom_house_cost_v256(p_type)
+    - public.etranom_house_cost_v256(greatest(coalesce(cur,0),1));
+  if coin_cost > 0 then
+    select save_data into sd from public.game_saves
+      where user_id = auth.uid() for update;
+    if sd is null then raise exception 'cloud save missing'; end if;
+    have_coins := case when (sd#>>'{ashCityV150,coins}') ~ '^-?[0-9]+(\.[0-9]+)?$'
+      then floor((sd#>>'{ashCityV150,coins}')::numeric)::bigint else 0 end;
+    if have_coins < coin_cost then
+      raise exception 'insufficient coins in cloud save'; end if;
+    sd := jsonb_set(sd, '{ashCityV150,coins}',
+      to_jsonb(have_coins - coin_cost), true);
+    update public.game_saves set save_data = sd, updated_at = now()
+      where user_id = auth.uid();
+  else
+    select case when (save_data#>>'{ashCityV150,coins}') ~ '^-?[0-9]+(\.[0-9]+)?$'
+        then floor((save_data#>>'{ashCityV150,coins}')::numeric)::bigint else 0 end
+      into have_coins from public.game_saves where user_id = auth.uid();
+  end if;
   insert into public.etranom_house_builds_v253(user_id,district,plot,house_type,stage,complete)
   values (auth.uid(),d,p,p_type,0,false)
   on conflict (user_id) do update set district=excluded.district, plot=excluded.plot,
@@ -113,7 +142,8 @@ begin
     where user_id = auth.uid() and house_type = p_type;
   ts := public.etranom_house_mirror_save_v253(d,p,p_type,0,false,'{}'::jsonb);
   return jsonb_build_object('district',d,'plot',p,'house_type',p_type,
-    'stage',0,'save_updated_at',ts);
+    'stage',0,'coin_cost',coin_cost,
+    'coins',coalesce(have_coins,0) - coin_cost,'save_updated_at',ts);
 end $$;
 
 create or replace function public.etranom_house_build_deliver_v253(
@@ -208,6 +238,7 @@ begin
 end $$;
 
 revoke all on function public.etranom_house_required_v253(integer,integer,text) from public, anon, authenticated;
+revoke all on function public.etranom_house_cost_v256(integer) from public, anon, authenticated;
 revoke all on function public.etranom_house_stage_complete_v253(uuid,integer,integer) from public, anon, authenticated;
 revoke all on function public.etranom_house_mirror_save_v253(integer,integer,integer,integer,boolean,jsonb) from public, anon, authenticated;
 revoke all on function public.etranom_house_build_choose_v253(integer) from public, anon;
