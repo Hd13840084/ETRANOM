@@ -16,14 +16,14 @@
   const prevDrawGround=drawGround;
   drawGround=function(vx0,vy0,vx1,vy1){
     prevDrawGround(vx0,vy0,vx1,vy1);
-    if(!plateReady(tex))return;
+    if(perfScale<.45||!plateReady(tex))return; /* v820 expensive texture off at low FPS */
     x.save();
     x.beginPath();x.rect(vx0,vy0,vx1-vx0,vy1-vy0);x.clip();
     x.globalAlpha=.30;
     try{x.globalCompositeOperation='soft-light'}catch(e){}
     const TW=1024,TH=1004;
     const gx0=Math.floor(vx0/TW)*TW,gy0=Math.floor(vy0/TH)*TH;
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
     for(let gy=gy0;gy<vy1;gy+=TH)
       for(let gx=gx0;gx<vx1;gx+=TW)
         x.drawImage(tex,gx,gy,TW,TH);

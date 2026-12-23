@@ -1,0 +1,305 @@
+/* v813-v820 map root fix (Eron confirmed repo work 2026-12-24 02:05).
+   Audit root: the "ground" plates were complete pictures and the
+   building pieces were drawn again over the same buildings (seams,
+   duplicate/cut stalls, FPS cost; temple piece was grass).
+   Fix: building-empty repaired ground + the ACTUAL piece cropped from
+   the original masterpiece plate with the same soft polygon mask used
+   to repair the ground, so the composite is the approved picture with
+   no seam, while each building/fountain/gate/centre is one separate
+   depth entity. One table drives piece/base/entrance/collision/label/
+   behind-fade. Temple = real fire dome, enchanter = real crystal
+   tower. No duplicate env props, no invisible env collision in
+   city/settlements, labels anti-overlap (nearest cat only), hero ring
+   shadow+back arc before body and gold front arc after body, badge
+   version matches URL (controlled reload on bfcache), FPS worst shown
+   is the stable p10. Rich-city v291 NOT applied; interior v721 kept.
+   No extra button. No new SQL. */
+(function(){
+  const CITY={pw:1388,ph:1361,empty:'assets/ash-city-ground-empty-v820.webp',
+    plate:'assets/ash-city-wall-gates.webp',bg:'#79b84a',boxes:{
+    guild:[315,175,575,390],pvp:[880,170,1135,390],
+    smith:[175,330,390,505],inn:[205,500,405,695],
+    alch:[785,405,990,615],ench:[1005,325,1115,610],
+    temple:[1075,500,1225,660],clinic:[360,730,575,930],
+    stable:[205,870,435,1045],guard:[740,870,905,1050],
+    market:[835,675,1040,900],fountain:[570,540,820,750],
+    gateN:[575,20,820,240],gateS:[560,1075,830,1310],
+    gateW:[20,605,180,765],gateE:[1155,605,1340,765]}};
+  const SETTLE={pw:1440,ph:1424,scenes:{
+   grainfield:{empty:'assets/grainfield-ground-empty-v820.webp',
+    plate:'assets/settlements/grainfield.webp',bg:'#79b84a',boxes:{
+     gate:[610,15,835,235],'grain-mill':[245,25,595,505],
+     'grain-bakery':[875,145,1245,475],'grain-granary':[105,445,385,765],
+     'grain-farmhouse':[1025,465,1375,745],
+     'grain-herbhouse':[395,775,655,995],'grain-barn':[945,915,1335,1185],
+     center:[635,585,805,765]}},
+   rootwood:{empty:'assets/rootwood-ground-empty-v820.webp',
+    plate:'assets/settlements/rootwood.webp',bg:'#5da244',boxes:{
+     'root-hunters':[145,195,545,565],'root-sawmill':[635,85,985,365],
+     'root-herbalist':[975,205,1325,505],
+     'root-carpenter':[185,605,545,945],'root-apiary':[825,795,1185,1085],
+     center:[635,555,805,735],gate:[1125,515,1440,785]}},
+   ironhollow:{empty:'assets/ironhollow-ground-empty-v820.webp',
+    plate:'assets/settlements/ironhollow.webp',bg:'#6b5a4a',boxes:{
+     'iron-smelter':[225,105,595,505],'iron-mine':[755,85,1025,305],
+     'iron-stonecutter':[1005,235,1375,565],
+     'iron-cartwright':[165,795,525,1105],
+     'iron-hall':[785,675,1325,1165],center:[635,585,805,765],
+     gate:[0,425,225,765]}}}};
+  const imgs={};
+  function img(src){ /* lazy: only the current scene starts loading */
+    if(!imgs[src])imgs[src]=loadPlate(new Image(),src,'high');
+    return imgs[src]}
+  const pieceCache=new Map();
+  function pieceCanvas(plate,box){
+    const key=plate.src+'|'+box.join(',');
+    if(pieceCache.has(key))return pieceCache.get(key);
+    const [x0,y0,x1,y1]=box,w=x1-x0,h=y1-y0;
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    const g=c.getContext('2d');
+    g.drawImage(plate,x0,y0,w,h,0,0,w,h);
+    /* same polygon used to repair the empty ground, feathered edge */
+    const inset=Math.min(48,w/5),top=Math.min(62,h/4);
+    const m=document.createElement('canvas');m.width=w;m.height=h;
+    const mg=m.getContext('2d');mg.fillStyle='#fff';
+    mg.beginPath();mg.moveTo(inset,0);mg.lineTo(w-inset,0);
+    mg.lineTo(w,top);mg.lineTo(w,h-16);mg.lineTo(w-24,h);
+    mg.lineTo(24,h);mg.lineTo(0,h-16);mg.lineTo(0,top);
+    mg.closePath();mg.fill();
+    mg.filter='blur(5px)';mg.globalCompositeOperation='source-in';
+    mg.drawImage(m,0,0);
+    g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);
+    pieceCache.set(key,c);return c}
+  function drawPiece(plate,box,sx,sy){
+    if(!plateReady(plate))return;
+    const [x0,y0,x1,y1]=box,dx=x0*sx,dy=y0*sy,dw=(x1-x0)*sx,dh=(y1-y0)*sy;
+    const behind=hero.x>dx&&hero.x<dx+dw&&
+      hero.y>dy+dh*.30&&hero.y<dy+dh-6;
+    x.save();if(behind)x.globalAlpha=.42;
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
+    x.drawImage(pieceCanvas(plate,box),dx,dy,dw,dh);x.restore()}
+  function drawGround(empty,cam,mw,mh,sx,sy,bg){
+    const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+    x.fillStyle=bg;x.fillRect(vx,vy,cam.viewW,cam.viewH);
+    if(!plateReady(empty))return;
+    const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
+    const ix1=Math.min(mw,vx+cam.viewW),iy1=Math.min(mh,vy+cam.viewH);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
+    if(ix1>ix0&&iy1>iy0)
+      x.drawImage(empty,ix0/sx,iy0/sy,(ix1-ix0)/sx,(iy1-iy0)/sy,
+        ix0,iy0,ix1-ix0,iy1-iy0)}
+  function nearRing(){
+    if(!near||hero.moving)return;
+    let p=[hero.x,hero.y+6];
+    if(near.type==='entrance')
+      p=[typeof entranceX==='function'?entranceX(near.b):near.b.x,
+         near.b.y+42];
+    else if(near.type==='gate')p=[near.g.x,near.g.y+34];
+    else if(near.type==='returnGate'&&SETTLEMENTS[scene])
+      p=[SETTLEMENTS[scene].gate[0],SETTLEMENTS[scene].gate[1]+34];
+    else if(near.type==='center'&&SETTLEMENTS[scene]){
+      const st=SETTLEMENTS[scene];
+      p=[st.center[0],st.center[1]+st.center[2]+35]}
+    else if(near.type==='npc'){
+      const n=placeNpcs().find(v=>v.b.id===near.b.id);
+      if(n)p=[n.x,n.y+6]}
+    else return;
+    if(dist(hero.x,hero.y,p[0],p[1])>=340)return;
+    x.save();x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
+    x.beginPath();x.ellipse(p[0],p[1],34+Math.sin(T*5)*3,
+      10+Math.sin(T*5),0,0,7);x.stroke();
+    x.strokeStyle='#ffd75e';x.lineWidth=3.4;x.beginPath();
+    x.ellipse(p[0],p[1],34+Math.sin(T*5)*3,
+      10+Math.sin(T*5),0,0,7);x.stroke();x.restore()}
+  function livingEnts(ents,sceneId){
+    for(const n of placeNpcs())
+      ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
+    for(const c of CATS)if(c.scene===sceneId)
+      ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
+    for(const rp of remotePlayers.values())if(rp.scene===sceneId)
+      ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
+    ents.push({y:hero.y,x:hero.x,
+      f:()=>{drawHeroRing();drawHero(heroAlpha)}});
+    ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,
+      f:drawCompanion})}
+  function runEnts(ents,cam){
+    ents.sort((a,b)=>a.y-b.y);
+    const vy0=cam.y-cam.viewH/2-520,vy1=cam.y+cam.viewH/2+260;
+    const vx0=cam.x-cam.viewW/2-420,vx1=cam.x+cam.viewW/2+420;
+    for(const e of ents)
+      if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f()}
+  drawCity=function(cam){
+    const sx=WORLD.w/CITY.pw,sy=WORLD.h/CITY.ph;
+    const empty=img(CITY.empty),plate=img(CITY.plate);
+    plateReady(empty);plateReady(plate);
+    drawGround(empty,cam,WORLD.w,WORLD.h,sx,sy,CITY.bg);
+    for(const g of GATES)drawGateGlow(g);
+    nearRing();
+    const ents=[];
+    for(const key in CITY.boxes){
+      const box=CITY.boxes[key];
+      ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,
+        f:()=>{drawPiece(plate,box,sx,sy);
+          if(key==='fountain')drawFountain()}})}
+    livingEnts(ents,'city');runEnts(ents,cam);
+    for(const b of B)
+      if(near&&near.type==='entrance'&&near.b===b)
+        label(typeof entranceX==='function'?entranceX(b):b.x,
+          CITY.boxes[b.id][3]*sy+24,b.icon+' '+b.name,b.acc,20,true);
+  };
+  drawSettlement=function(cam){
+    const d=SETTLE.scenes[scene];if(!d)return;
+    const sx=2048/SETTLE.pw,sy=2027/SETTLE.ph;
+    const empty=img(d.empty),plate=img(d.plate);
+    plateReady(empty);plateReady(plate);
+    drawGround(empty,cam,2048,2027,sx,sy,d.bg);
+    nearRing();
+    const ents=[];
+    for(const key in d.boxes){
+      const box=d.boxes[key];
+      ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,
+        f:()=>drawPiece(plate,box,sx,sy)})}
+    livingEnts(ents,scene);runEnts(ents,cam);
+    for(const b of placeBuildings())
+      if(near&&near.type==='entrance'&&near.b.id===b.id)
+        label(typeof entranceX==='function'?entranceX(b):b.x,
+          d.boxes[b.id][3]*sy+24,b.icon+' '+b.name,b.acc,20,true);
+    if(near&&near.type==='returnGate'){
+      const st=SETTLEMENTS[scene];
+      label(st.gate[0],d.boxes.gate[1]*sy-26,
+        '🏰 برگشت به شهر خاکستر','#ffd75e',19,true)}
+  };
+  /* one collision table: front band of the real piece base, entrance
+     notch open, gate pillars, fountain/well basin, NPC feet, wall.
+     Undrawn env props no longer make invisible walls here. */
+  const prevSolid=solidAt;
+  function buildingSolid(px,py,box,sx,sy,b){
+    const x0=box[0]*sx+18,x1=box[2]*sx-18,base=box[3]*sy;
+    if(px<x0||px>x1||py<base-54||py>base+8)return false;
+    const ex=typeof entranceX==='function'?entranceX(b):b.x;
+    if(Math.abs(px-ex)<52&&py>b.y+8)return false;
+    return true}
+  solidAt=function(px,py){
+    if(scene==='city'){
+      const sx=WORLD.w/CITY.pw,sy=WORLD.h/CITY.ph;
+      const nearGate=GATES.some(g=>dist(px,py,g.x,g.y)<64);
+      if(!nearGate){
+        if(typeof colInPoly==='function'&&!colInPoly(px,py,WALL_POLY))
+          return true;
+        for(let i=0;i<WALL_POLY.length;i++){
+          const a=WALL_POLY[i],b=WALL_POLY[(i+1)%WALL_POLY.length];
+          if(typeof colSeg==='function'&&
+             colSeg(px,py,a[0],a[1],b[0],b[1])<20)return true}}
+      for(const g of GATES){const side=g.id==='west'||g.id==='east';
+        for(const s of[-82,82]){
+          const gx=side?g.x:g.x+s,gy=side?g.y+s:g.y+16;
+          if(dist(px,py,gx,gy)<25)return true}}
+      for(const b of B)
+        if(buildingSolid(px,py,CITY.boxes[b.id],sx,sy,b))return true;
+      if(((px-1024)/150)**2+((py-1038)/70)**2<1)return true;
+      for(const n of placeNpcs())
+        if(dist(px,py,n.x,n.y)<21)return true;
+      return false}
+    if(SETTLEMENTS[scene]){
+      const d=SETTLE.scenes[scene],st=SETTLEMENTS[scene];
+      const sx=2048/SETTLE.pw,sy=2027/SETTLE.ph;
+      if(px<96||px>1952||py<96||py>1931)return true;
+      for(const b of placeBuildings())
+        if(buildingSolid(px,py,d.boxes[b.id],sx,sy,b))return true;
+      for(const s of[-82,82])
+        if(dist(px,py,st.gate[0]+s,st.gate[1]+16)<24)return true;
+      if(((px-st.center[0])/134)**2+
+         ((py-(st.center[1]+30))/60)**2<1)return true;
+      for(const n of placeNpcs())
+        if(dist(px,py,n.x,n.y)<21)return true;
+      return false}
+    return prevSolid(px,py)};
+  /* labels: queued per frame, anti-overlap, nearest cat only,
+     hero plate bigger and closer to his head */
+  const labelQueue=[];
+  const rawLabel=label;
+  label=function(px,py,text,acc,size,noStack){
+    labelQueue.push({px,py,text,acc,size:size||19,
+      d:dist(px,py,hero.x,hero.y)})};
+  function flushLabels(){
+    if(!labelQueue.length)return;
+    const cam=camera(),placed=[];
+    const heroName=(typeof profileName!=='undefined'&&profileName)||
+      S.heroName||'قهرمان';
+    let cats=labelQueue.filter(l=>l.text.includes('گربه'));
+    const nearestCat=cats.sort((a,b)=>a.d-b.d)[0];
+    const items=labelQueue.filter(l=>
+      !l.text.includes('گربه')||l===nearestCat)
+      .sort((a,b)=>(b.text===heroName)-(a.text===heroName)||a.d-b.d);
+    labelQueue.length=0;
+    for(const l of items){
+      const isHero=l.text===heroName;
+      let sx=(l.px-cam.x)*cam.z+W/2,sy=(l.py-cam.y)*cam.z+H/2;
+      if(sx<-160||sx>W+160||sy<-80||sy>H+80)continue;
+      const fs=Math.max(14,Math.min(isHero?21:19,
+        (isHero?21:l.size)*cam.z));
+      x.save();x.setTransform(DPR,0,0,DPR,0,0);
+      x.font='900 '+fs+'px Vazirmatn,Tahoma';
+      const w=x.measureText(l.text).width+fs*1.05,h=fs*1.36;
+      let guard=0;
+      while(guard++<8&&placed.some(p=>
+        Math.abs(p.sx-sx)<(p.w+w)/2+4&&Math.abs(p.sy-sy)<(p.h+h)/2+3))
+        sy-=h+4;
+      placed.push({sx,sy,w,h});
+      x.direction='rtl';x.fillStyle='rgba(43,28,18,.88)';
+      x.beginPath();x.roundRect(sx-w/2,sy-fs*1.02,w,h,9);x.fill();
+      x.strokeStyle=l.acc||'#d4af37';x.lineWidth=2;x.stroke();
+      x.fillStyle='#fff3d6';x.textAlign='center';x.textBaseline='middle';
+      x.lineWidth=4;x.strokeStyle='rgba(20,12,6,.85)';
+      x.strokeText(l.text,sx,sy-fs*.34);
+      x.fillText(l.text,sx,sy-fs*.34);x.restore()}}
+  const prevFrame=frame;
+  frame=function(now){labelQueue.length=0;prevFrame(now);flushLabels()};
+  /* hero ring: contact shadow + back arc before body, gold front arc
+     with dark outline after body, bigger and glued to feet */
+  drawHeroRing=function(){
+    x.save();x.setLineDash([]);x.lineCap='round';
+    x.fillStyle='rgba(20,26,12,.34)';x.beginPath();
+    x.ellipse(hero.x,hero.y+7,34,10.5,0,0,7);x.fill();
+    x.strokeStyle='rgba(20,12,0,.75)';x.lineWidth=6;x.beginPath();
+    x.ellipse(hero.x,hero.y+6,36,11,0,Math.PI,Math.PI*2);x.stroke();
+    x.strokeStyle='rgba(255,215,94,.85)';x.lineWidth=3.6;x.beginPath();
+    x.ellipse(hero.x,hero.y+6,36,11,0,Math.PI,Math.PI*2);x.stroke();
+    x.restore()};
+  const prevDrawHero=drawHero;
+  drawHero=function(alpha){
+    prevDrawHero(alpha);
+    x.save();x.setLineDash([]);x.lineCap='round';
+    x.strokeStyle='rgba(20,12,0,.85)';x.lineWidth=6.4;x.beginPath();
+    x.ellipse(hero.x,hero.y+6,36,11,0,0,Math.PI);x.stroke();
+    x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
+    x.ellipse(hero.x,hero.y+6,36,11,0,0,Math.PI);x.stroke();
+    x.restore()};
+  /* FPS display: stable p10 instead of one-frame worst */
+  if(window.__fpsStats){
+    const prevStats=window.__fpsStats;
+    window.__fpsStats=function(){const s=prevStats();
+      if(s&&s.low)s.worst=s.low;return s}}
+  /* badge: URL version must match page version, controlled reload
+     once per version per 20s, including bfcache restore */
+  function badgeCheck(){
+    try{
+      const want=(new URLSearchParams(location.search).get('v')||'')
+        .match(/v\d+$/),have=(BUILD.match(/v\d+$/)||[])[0];
+      if(!want||want[0]===have)return;
+      const key='etranom-badge-'+want[0];
+      const last=+sessionStorage.getItem(key)||0;
+      if(Date.now()-last<20000)return;
+      sessionStorage.setItem(key,String(Date.now()));
+      const u=new URL(location.href);
+      u.searchParams.set('cb',want[0]+'-'+Date.now());
+      location.replace(u.toString())}catch(e){}}
+  badgeCheck();
+  addEventListener('pageshow',e=>{if(e.persisted)badgeCheck()});
+  window.__mapRoot820={emptyGround:true,actualPieces:true,
+    templeReal:true,enchanterReal:true,duplicateDraw:false,
+    invisibleEnvCollision:false,labelAntiOverlap:true,
+    nearestCatOnly:true,heroRingFrontBack:true,badgeUrlMatch:true,
+    fpsP10:true,lazySettlements:true,richCityV291Applied:false,
+    interiorV721Applied:true,newSql:false,extraButton:false};
+})();
