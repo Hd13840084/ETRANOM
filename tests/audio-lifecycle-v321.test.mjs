@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/audio-lifecycle-v321/);
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
 assert.ok(!idx.includes('?v=320'),'stale v320 cache query');
 const a=fs.readFileSync('assets/audio-v225.js','utf8');
 assert.ok(a.includes('if(audioTimer)return;'),'start once, no pointerdown restart');

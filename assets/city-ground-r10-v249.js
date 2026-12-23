@@ -111,7 +111,6 @@ function drawCityEntity(cell,px,py,w,h,rot){
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   x.drawImage(cityGroundAtlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,
     -w/2,-h,w,h);x.restore()}
-const _drawCity249=drawCity;
 drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback */
   if(!cityGroundCache||(!cityGroundTextured&&plateReady(cityGroundAtlas)))buildCityGround();
   x.fillStyle='#141d18';

@@ -60,65 +60,8 @@ function cityBuildingBox(b){
   const f=b.fp,w=clamp((f[1]-f[0])+36,252,372),h=w; /* v271 preserve atlas aspect */
   return{x:b.x-w/2,y:b.y+64-h,w,h,baseY:b.y+64}}
 /* v269 grey ground patches deleted completely (Eron phone photo) */
-const _drawBuilding239=drawBuilding,_drawBuildingFront239=drawBuildingFront;
-drawBuilding=function(b,nearest){
-  if(scene==='city'&&CITY_BUILDING_CELL[b.id]!==undefined){
-    if(nearest)label(b.x,b.y-196,b.icon+' '+b.name,b.acc);return}
-  _drawBuilding239(b,nearest)};
-drawBuildingFront=function(b,photo,mw,mh){
-  if(scene!=='city'||CITY_BUILDING_CELL[b.id]===undefined){
-    _drawBuildingFront239(b,photo,mw,mh);return}
-  if(!plateReady(cityBuildingsAtlas))return;
-  const cell=CITY_BUILDING_CELL[b.id],box=cityBuildingBox(b),f=b.fp;
-  const behind=hero.y<box.baseY+10&&hero.x>f[0]-24&&hero.x<f[1]+24; /* v283 fade whenever hero is behind the base line */
-  x.save();
-  /* directional shadow lower-right + dark contact shadow */
-  x.fillStyle='rgba(0,0,0,.26)';x.beginPath();
-  x.moveTo(box.x+26,box.baseY-8);x.lineTo(box.x+box.w-10,box.baseY-8);
-  x.lineTo(box.x+box.w+58,box.baseY+26);x.lineTo(box.x+84,box.baseY+26);
-  x.closePath();x.fill();
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
-  if(behind)x.globalAlpha=.30; /* v279 whole-building fade, no cut line */
-  x.drawImage(cityBuildingsAtlas,(cell%4)*384,
-    Math.floor(cell/4)*384,384,384,box.x,box.y,box.w,box.h);
-  x.restore()};
-const _drawCity239=drawCity;
-drawCity=function(cam){
-  if(!plateReady(cityPhoto)){_drawCity239(cam);return}
-  drawPlateView(cityPhoto,cam,WORLD.w,WORLD.h,'#141d18');
-  for(const g of GATES)drawGateGlow(g);
-  if(near){let p=[hero.x,hero.y+6];
-    if(near.type==='entrance')p=[near.b.x,near.b.y+42];
-    else if(near.type==='fountain')p=[FOUNTAIN.x,FOUNTAIN.y+165];
-    else if(near.type==='gate')p=[near.g.x,near.g.y+34];
-    else if(near.type==='npc'){const n=npcs.find(v=>v.b===near.b);
-      if(n)p=[n.x,n.y+6]}
-    x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
-    x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);
-    x.stroke()}
-  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
-  x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
-  const ents=[];
-  for(const b of B){
-    ents.push({y:b.y,x:b.x,
-      f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b===b)});
-    ents.push({y:b.y+72,x:b.x,
-      f:()=>drawBuildingFront(b,cityPhoto,WORLD.w,WORLD.h)})}
-  ents.push({y:FOUNTAIN.y+60,x:FOUNTAIN.x,f:drawFountain});
-  for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
-  for(const c of CATS)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
-  for(const rp of remotePlayers.values())
-    ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
-  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
-  ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
-  ents.sort((a,b)=>a.y-b.y);
-  const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+240;
-  const vx0=cam.x-cam.viewW/2-340,vx1=cam.x+cam.viewW/2+340;
-  for(const e of ents)
-    if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
-  for(const b of B)if(near&&near.type==='entrance'&&near.b===b)
-    label(b.x,b.y-196,b.icon+' '+b.name,b.acc)};
-
+/* v322: dead v239 drawBuilding/drawBuildingFront/drawCity layers deleted;
+   final building renderer is v309, final city renderer is v249. */
 /* ---------- Region 1 distinct monster bodies (46, no tint variants) ---------- */
 function r1DistinctCell(zi,slot){
   if(slot<4)return zi<5?(zi-1)*5+slot:20+slot;
