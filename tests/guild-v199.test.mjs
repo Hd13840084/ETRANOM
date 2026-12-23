@@ -1,6 +1,6 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-create-signout-v201'"),'build v199');
+assert.ok(html.includes("const BUILD='2026-12-23-social-panel-fix-v202'"),'build v199');
 assert.ok(html.includes('guild:null'),'guild default');
 assert.ok(html.includes('S.guild=sanitizeGuild(city.guild)'),'cloud restore');
 assert.ok(html.includes('if(o.guild)S.guild=o.guild'),'local restore');

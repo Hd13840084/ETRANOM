@@ -1,13 +1,12 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="etranom-build" content="2026-12-23-create-signout-v201">
-<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=172">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="etranom-build" content="2026-12-23-social-panel-fix-v202">
+<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=172">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
 <style>:root{--f:Vazirmatn,Tahoma}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;font-family:var(--f),system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:#0000}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;font-family:var(--f),system-ui,sans-serif;color:#fff;user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .hud{position:fixed;z-index:10}
 #status{top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));background:linear-gradient(160deg,#2b1d4add,#1a1230ee);border:2px solid #d4af37;border-radius:16px;padding:6px 10px;min-width:158px;box-shadow:0 4px 14px #000a}
@@ -40,7 +39,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .btn{flex:1 1 44%;background:linear-gradient(#4a3380,#2c1c55);border:2px solid #d4af37;color:#ffe9a8;border-radius:14px;padding:12px 10px;font:800 15px var(--f);cursor:pointer}
 .btn:active{transform:scale(.97)}.btn.gold{background:linear-gradient(#ffe9a8,#f2b62e);color:#3a2400}
-#panel h3{margin:12px 0 4px}.tin{flex:1;min-width:0;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22;color:#fff;padding:12px;font:800 15px var(--f)}.item{background:#ffffff10;border:1.5px solid #d4af3766;border-radius:14px;padding:10px 12px;margin-top:9px;line-height:1.9;font-size:14.5px}
+#panel h3{margin:12px 0 4px}.tin{flex:1;min-width:0;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22;color:#fff;padding:12px;font:800 15px var(--f)}#chatLog{max-height:38dvh;overflow:auto;margin-top:10px}.fx{flex:0 0 auto}.item{background:#ffffff10;border:1.5px solid #d4af3766;border-radius:14px;padding:10px 12px;margin-top:9px;line-height:1.9;font-size:14.5px}
 .log{background:#0007;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:2;max-height:180px;overflow:auto}
 @media (max-height:500px){#mini{display:none}#status{min-width:160px;padding:6px 10px}.qb{width:50px;height:50px}}
 @media (max-width:640px){#status{min-width:164px;padding:6px 9px}#status .nm{font-size:14px}#coins{font-size:12px}.qb{width:52px;height:52px;font-size:11px}#mini{top:calc(136px + env(safe-area-inset-top,0px))}#mini canvas{width:118px;height:91px}#joy{width:104px;height:104px}#act{padding:12px 28px;font-size:17px}}
@@ -126,7 +125,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-create-signout-v201';/* v199 guild; v198 party; friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; indoor scale harmonized; guest walk frame; walk and run speeds; interact reach animation; idle breathing; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
+const BUILD='2026-12-23-social-panel-fix-v202';/* v199 guild; v198 party; friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; indoor scale harmonized; guest walk frame; walk and run speeds; interact reach animation; idle breathing; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1,perfScale=1;
@@ -321,7 +320,7 @@ let _pbScene='',_pbCache=[],_pnScene='',_pnCache=[];
 const placeBuildings=()=>{if(_pbScene!==scene){_pbScene=scene;_pbCache=scene==='city'?B:SETTLEMENTS[scene]?SETTLEMENTS[scene].buildings.map(v=>ALL_B.find(b=>b.id===v.id)):[]}return _pbCache};
 const placeNpcs=()=>{if(_pnScene!==scene){_pnScene=scene;_pnCache=npcs.filter(n=>n.scene===scene)}return _pnCache};
 const indoorSize=()=>curB&&curB.settlement?{w:880,h:1760,cx:440,keeper:[440,1180],guest:[650,1320]}:{w:1408,h:1760,cx:704,keeper:INDOOR[curB.id].keeper,guest:INDOOR[curB.id].guest};
-function travelTo(nextScene,px,py,face){near=null; /* v182 no stale interact button from previous map */ scene=nextScene;warmNeighbours(nextScene);curB=null;hero.x=px;hero.y=py;hero.face=face||'s';hero.vx=0;hero.vy=0;moveTarget=null;camScene='';closePanel();hud();save();if(window.trackPresence)trackPresence(true)}
+function travelTo(nextScene,px,py,face){near=null; /* v182 no stale interact */ scene=nextScene;warmNeighbours(nextScene);curB=null;hero.x=px;hero.y=py;hero.face=face||'s';hero.vx=0;hero.vy=0;moveTarget=null;camScene='';closePanel();hud();save();if(window.trackPresence)trackPresence(true)}
 let AC=null;function beep(f){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
 const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||660;o.type='sine';
 g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.15);
@@ -614,7 +613,7 @@ consider({type:'returnGate',label:'🏰 برگشت به شهر خاکستر'},di
 if(best&&bd<520)warmNear(best);if(bd<190)return best;
 if(SETTLEMENTS[scene]){const st=SETTLEMENTS[scene],gx=st.gate[0],gy=st.gate[1],d=Math.hypot(1024-gx,1013-gy)||1;return{type:'returnGate',far:true,tx:gx+(1024-gx)/d*130,ty:gy+(1013-gy)/d*130,label:'🚶 رفتن به دروازه برگشت به شهر خاکستر'}}
 return null}
-function interact(){if(panelOpen||entranceAnim)return;near=findNear(); /* v182 fresh check: button never acts on a far/stale target */ if(!near)return;beep(700);if(near.far){moveTarget={x:near.tx,y:near.ty};return} hero.actionT=.45;
+function interact(){if(panelOpen||entranceAnim)return;near=findNear(); /* v182 fresh check */ if(!near)return;beep(700);if(near.far){moveTarget={x:near.tx,y:near.ty};return} hero.actionT=.45;
 if(near.type==='entrance'){entranceAnim={b:near.b,mode:'enter',t:0,fromX:hero.x,fromY:hero.y}}
 else if(near.type==='exit'){entranceAnim={b:curB,mode:'exit',t:0,fromX:hero.x,fromY:hero.y}}
 else if(near.type==='npc'||near.type==='keeper')npcPanel(near.b||curB);
@@ -1213,8 +1212,8 @@ const chatLog=[];let lastChatAt=0;
 function chatRows(){return chatLog.length?chatLog.map(m=>'<div class="item" style="margin-top:6px">'+(m.mine?'🧙':'🟢')+' <b>'+escHtml(m.name)+'</b> — سطح '+fa(m.lv)+'<br>'+escHtml(m.text)+'</div>').join(''):IT+'هنوز پیامی نیست؛ اولین پیام جهانی را بفرست.</div>'}
 function pushChat(name,lv,text,mine){chatLog.push({name:nm24(name),lv:Math.max(1,+lv||1),text:String(text||'').slice(0,160),mine:!!mine});if(chatLog.length>30)chatLog.shift();const el=$('chatLog');if(el){el.innerHTML=chatRows();el.scrollTop=el.scrollHeight}}
 async function sendChat(){const inp=$('chatInput');if(!inp)return;const text=inp.value.trim().slice(0,160);if(!text)return;if(Date.now()-lastChatAt<1500)return toast('کمی صبر کن و دوباره بفرست.');if(!presenceChannel||!currentUser)return toast('اتصال آنلاین برقرار نیست.');lastChatAt=Date.now();inp.value='';pushChat(profileName,S.lv,text,true);try{await presenceChannel.send({type:'broadcast',event:'chat',payload:{name:profileName,lv:S.lv,text}})}catch(e){toast('پیام فرستاده نشد؛ اینترنت را بررسی کن.')}}
-function sanitizeFriends(list){const seen=new Set(),out=[];for(const f of list||[]){if(!f||typeof f.id!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(f.id)||seen.has(f.id))continue;if(currentUser&&f.id===currentUser.id)continue;seen.add(f.id);out.push({id:f.id,name:nm24(f.name)});if(out.length>=50)break}return out}
-function friendBtn(id){if(!/^[A-Za-z0-9-]{8,64}$/.test(id))return'';const isF=(S.friends||[]).some(f=>f.id===id);return ' <button class="btn" style="padding:4px 10px" onclick="toggleFriend(\''+id+'\')">'+(isF?'💔 حذف دوست':'🤝 افزودن دوست')+'</button>'}
+function sanitizeFriends(list){const seen=new Set(),out=[];for(const f of Array.isArray(list)?list:[]){if(!f||typeof f.id!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(f.id)||seen.has(f.id))continue;if(currentUser&&f.id===currentUser.id)continue;seen.add(f.id);out.push({id:f.id,name:nm24(f.name)});if(out.length>=50)break}return out}
+function friendBtn(id){if(!/^[A-Za-z0-9-]{8,64}$/.test(id))return'';const isF=(Array.isArray(S.friends)?S.friends:[]).some(f=>f.id===id);return ' <button class="btn" style="padding:4px 10px" onclick="toggleFriend(\''+id+'\')">'+(isF?'💔 حذف دوست':'🤝 افزودن دوست')+'</button>'}
 function toggleFriend(id){S.friends=sanitizeFriends(S.friends);const i=S.friends.findIndex(f=>f.id===id);
 if(i>=0){const n=S.friends[i].name;S.friends.splice(i,1);toast('💔 '+n+' از دوستان حذف شد.')}
 else{const rp=remotePlayers.get(id);if(!rp)return toast('این بازیکن دیگر آنلاین نیست.');if(S.friends.length>=50)return toast('فهرست دوستان پر است (۵۰ نفر).');S.friends.push({id,name:rp.name});toast('🤝 '+rp.name+' به دوستان اضافه شد.')}
@@ -1249,7 +1248,7 @@ else if(pl.kind==='kick'||pl.kind==='disband'){S[k]=null;save();toast(pl.kind===
 function onPartyMsg(pl){onGrpMsg('party',pl)}function onGuildMsg(pl){onGrpMsg('guild',pl)}
 function grpRows(k){const g=myGrp(k),c=GRP[k],inv=PEND[k];let out='';
 if(inv)out+=IT+c.icon+' <b>'+escHtml(inv.name)+'</b> — سطح '+fa(inv.lv)+' تو را به '+c.label+(k==='guild'?' «'+escHtml(inv.guildName)+'»':'')+' دعوت کرده است. <button class="btn" onclick="acceptGrp(\''+k+'\')">✅ پذیرفتن</button> <button class="btn" onclick="declineGrp(\''+k+'\')">❌ رد کردن</button></div>';
-if(!g)return out+(k==='guild'?IT+'هنوز انجمنی نداری؛ نام انجمنت را بنویس و بساز، بعد از بازیکن‌های آنلاین دعوت کن (حداکثر ۳۰ نفر).</div><div class="row"><input id="guildNameInput" maxlength="24" placeholder="نام انجمن…" class="tin"><button class="btn gold" style="flex:0 0 auto" onclick="createGuild()">🏰 ساخت انجمن</button></div>':IT+'هنوز گروهی نداری؛ از بازیکن‌های آنلاین بالا با دکمهٔ «دعوت به گروه» گروه بساز (حداکثر ۵ نفر).</div>');
+if(!g)return out+(k==='guild'?IT+'هنوز انجمنی نداری؛ نام انجمنت را بنویس و بساز، بعد از بازیکن‌های آنلاین دعوت کن (حداکثر ۳۰ نفر).</div><div class="row"><input id="guildNameInput" maxlength="24" placeholder="نام انجمن…" class="tin"><button class="btn gold fx" onclick="createGuild()">🏰 ساخت انجمن</button></div>':IT+'هنوز گروهی نداری؛ از بازیکن‌های آنلاین بالا با دکمهٔ «دعوت به گروه» گروه بساز (حداکثر ۵ نفر).</div>');
 out+=g.members.map(m=>{const me=currentUser&&m.id===currentUser.id,rp=remotePlayers.get(m.id);returnIT+(m.id===g.leaderId?'👑':c.icon)+' <b>'+escHtml(me?profileName:(rp?rp.name:m.name))+'</b>'+(me?' (تو)':'')+' — '+(me?'سطح '+fa(S.lv):rp?'آنلاین — سطح '+fa(rp.lv)+' — '+sceneName(rp.scene):'آفلاین')+(currentUser&&g.leaderId===currentUser.id&&!me?' <button class="btn" onclick="kickGrp(\''+k+'\',\''+m.id+'\')">بیرون کردن</button>':'')+'</div>'}).join('');
 out+='<div class="row"><button class="btn" onclick="leaveGrp(\''+k+'\')">'+c.icon+' '+(currentUser&&g.leaderId===currentUser.id?'انحلال '+c.label:'ترک '+c.label)+'</button></div>';return out}
 function partyRows(){return grpRows('party')}function guildRows(){return grpRows('guild')}
@@ -1269,15 +1268,15 @@ if(error)throw error;
 const list=(data||[]).filter(p=>p&&p.display_name);
 el.innerHTML=list.length?lbRows(list):IT+'هنوز رتبه‌ای ثبت نشده است.</div>';
 }catch(e){el.innerHTML=IT+'جدول رتبه‌بندی فعلاً در دسترس نیست؛ کمی بعد دوباره باز کن.</div>'}}
-function showOnline(){
+function showOnline(){try{
 const rows=[...remotePlayers.values()].map(rp=>IT+'🟢 <b>'+escHtml(rp.name)+'</b> — سطح '+fa(rp.lv)+' — '+(sceneName(rp.scene)) +friendBtn(rp.id)+partyBtn(rp.id)+guildBtn(rp.id)+'</div>').join('');
 openPanel('<h2>💬 اجتماع و گفتگوی جهانی</h2><div class="sub">تو: <b>'+escHtml(profileName)+'</b> — سطح '+fa(S.lv)+' — الان '+fa(onlineCount())+' بازیکن آنلاین است.</div>'+
 (rows||IT+'فعلاً بازیکن دیگری آنلاین نیست؛ وقتی کسی وارد شود همین‌جا و روی نقشه دیده می‌شود.</div>')+
 '<h3>🏰 انجمن من'+(myGuild()?' «'+escHtml(myGuild().name)+'»':'')+' ('+fa((myGuild()?myGuild().members.length:0))+' از ۳۰)</h3>'+guildRows()+'<h3>👥 گروه من ('+fa((myParty()?myParty().members.length:0))+' از ۵)</h3>'+partyRows()+'<h3>🤝 دوستان من ('+fa(sanitizeFriends(S.friends).length)+' از ۵۰)</h3>'+friendsRows()+
 '<h3>🏆 رتبه‌بندی قهرمان‌ها (۲۰ نفر برتر)</h3><div id="lbRows"><div class="item">در حال بارگذاری رتبه‌بندی…</div></div>'+
-'<div id="chatLog" style="max-height:38dvh;overflow:auto;margin-top:10px">'+chatRows()+'</div>'+
-'<div class="row"><input id="chatInput" maxlength="160" placeholder="پیام به همه بازیکن‌های آنلاین…" class="tin" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn gold" style="flex:0 0 auto" onclick="sendChat()">فرستادن</button></div>'+closeBtn);
-const el=$('chatLog');if(el)el.scrollTop=el.scrollHeight;loadLeaderboard()}
+'<div id="chatLog">'+chatRows()+'</div>'+
+'<div class="row"><input id="chatInput" maxlength="160" placeholder="پیام به همه بازیکن‌های آنلاین…" class="tin" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn gold fx" onclick="sendChat()">فرستادن</button></div>'+closeBtn);
+const el=$('chatLog');if(el)el.scrollTop=el.scrollHeight;loadLeaderboard()}catch(e){toast('💬 پنل اجتماع باز نشد: '+String(e&&e.message||e).slice(0,60))}}
 async function signOutAccount(){
 try{await saveCloudNow();
 if(presenceChannel)await supabase.removeChannel(presenceChannel);
