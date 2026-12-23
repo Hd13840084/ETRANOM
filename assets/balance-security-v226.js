@@ -8,8 +8,11 @@ for(const[k,[lo,hi]]of Object.entries(SAVE_CAPS)){
 if(!isFinite(S[k]))continue;
 const v=clamp(Math.floor(S[k]),lo,hi);
 if(v!==S[k]){S[k]=v;changed=true}}
-if(S.loot)for(const k of Object.keys(S.loot))
-S.loot[k]=clamp(Math.floor(+S.loot[k]||0),0,999999);
+if(S.loot&&typeof S.loot==='object'){for(const k of Object.keys(S.loot)){
+if(k==='named'&&S.loot.named&&typeof S.loot.named==='object'){
+for(const n of Object.keys(S.loot.named)){const q=clamp(Math.floor(+S.loot.named[n]||0),0,999999);
+if(q>0)S.loot.named[n]=q;else delete S.loot.named[n]}}
+else S.loot[k]=clamp(Math.floor(+S.loot[k]||0),0,999999)}} /* v346 named loot survives caps */
 if(changed){hud();save()}return changed}
 setTimeout(sanitizeSaveCaps,1500);
 setInterval(()=>{if(!document.hidden)sanitizeSaveCaps()},60000); /* v317 */
