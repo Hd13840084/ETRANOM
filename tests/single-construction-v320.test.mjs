@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/single-construction-v320/);
-assert.ok(!idx.includes('?v=319'),'stale v319 cache query');
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
+assert.ok(!idx.includes('?v=319')&&!idx.includes('?v=320'),'stale cache query');
 assert.ok(!idx.includes('buildings-multipart-v232'),'dead v232 layer not loaded');
 assert.ok(!fs.existsSync('assets/buildings-multipart-v232.js'),'dead v232 file deleted');
 const h231=fs.readFileSync('assets/house-build-v231.js','utf8');

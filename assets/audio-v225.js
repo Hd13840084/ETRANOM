@@ -37,13 +37,20 @@ audioTone(freq,sc.tempo/1000*.92,sc.wave,.075);
 if(audioStep%4===0)audioTone(sc.base/2,sc.tempo/1000*1.8,'sine',.09);
 if(audioStep%8===7)audioTone(freq*2,.5,'sine',.035);
 audioStep++}
-function audioStart(){audioEnsure();if(audioTimer)clearInterval(audioTimer);
+/* v321 audio lifecycle: every pointerdown used to clear the timer and
+   tick immediately, so tapping/joystick spammed overlapping notes and
+   reset the tempo; and once the scene changed, the watcher interval
+   replaced itself with a bare tempo interval that never noticed the
+   next scene change. Now: start once, one watcher keeps the scene
+   tempo, pointerdown only resumes a suspended context. */
+function audioStart(){audioEnsure();
+if(audioTimer)return;
 audioTick();
 audioTimer=setInterval(()=>{if(document.hidden)return; /* v317 */
 const key=audioSceneKeyNow();
-if(key!==audioSceneKey){clearInterval(audioTimer);
-audioTimer=setInterval(audioTick,AUDIO_SCENES[key].tempo)}
+if(key!==audioSceneKey){audioSceneKey=key;audioTick();return}
 audioTick()},1400)}
+function audioStop(){if(audioTimer)clearInterval(audioTimer);audioTimer=null}
 document.addEventListener('pointerdown',()=>{if(audioState().music)audioStart()},
 {once:false});
 function showAudio(){const a=audioState(),sc=AUDIO_SCENES[audioSceneKeyNow()];
@@ -62,7 +69,7 @@ IT+'🎚️ بلندی صدا: <b>'+fa(Math.round(a.volume*100))+'٪</b>'+
 '<div class="row"><button class="btn gold" onclick="audioPreview()">🎵 شنیدن نمونه</button></div>'+
 closeBtn)}
 function toggleAudioMusic(){const a=audioState();a.music=!a.music;save();
-if(a.music)audioStart();else if(audioTimer)clearInterval(audioTimer);
+if(a.music)audioStart();else audioStop();
 showAudio()}
 function toggleAudioSfx(){const a=audioState();a.sfx=!a.sfx;S.sound=a.sfx;
 hud();save();showAudio()}
