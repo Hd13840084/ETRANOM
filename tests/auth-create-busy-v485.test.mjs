@@ -12,6 +12,6 @@ assert(!idx.includes('p_class:pickedClass'));
 assert(idx.includes('v484 double-tap sign-out runs once'));
 assert(idx.includes('v485 class cards locked while creating'));
 assert(idx.includes('v485 name locked while creating'));
-assert(idx.includes('auth-create-busy-v485'));
+assert(/etranom-build" content="2026-12-23-[^"]+-v\d+"/.test(idx));
 assert(!idx.includes('?v=481'),'stale script cache');
 console.log('auth-create-busy-v485 ok');

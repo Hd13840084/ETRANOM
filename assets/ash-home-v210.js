@@ -7,13 +7,13 @@ function ashHomeApply(r){if(r&&r.home){restoreExtraState({ashHome:r.home});save(
 const ASH_HOME_ITEMS={skin:'🦴 پوست خاکستر',pot:'🧪 معجون جان'};window.__ashHomeStorage353={regionMats:true,namedLoot:true};window.__ashHomeExactQty354={clamped:true,noDuplicateOne:true,capacityAware:true};window.__ashHomeTrophy359={distinctNamedTrophies:true,capacityPerTrophy:2,duplicateRejected:true};
 function ashHomeItemName(k){if(k&&k.startsWith('named:'))return '🎁 '+k.slice(6)+' (غنیمت نام‌دار هیولا)';if(ASH_HOME_ITEMS[k])return ASH_HOME_ITEMS[k];
 const m=/^r(\d+)$/.exec(k);if(m&&typeof REGION_LOOT!=='undefined'&&REGION_LOOT[+m[1]-1])return REGION_LOOT[+m[1]-1][1]+' '+REGION_LOOT[+m[1]-1][0];return k}
-async function showAshHome(){openPanel('<h2>🏠 خانه خاکستر</h2><div class="sub">در حال خواندن از سرور…</div>');
-try{const r=await ashHomeRpc('etranom_ash_home_get_v210',{p_buy:false});ashHomeApply(r);renderAshHome(S.ashHome)}
-catch(e){openPanel('<h2>🏠 خانه خاکستر</h2><div class="item">⚠️ '+escHtml(ashHomeErr(e))+'</div>'+closeBtn)}}
+async function showAshHome(){openPanel('<h2>🏠 خانه خاکستر</h2><div class="sub">در حال خواندن از سرور…</div>','ashhome');const tok486=panelToken486('ashhome'); /* v490 ash-home reply identity */
+try{const r=await ashHomeRpc('etranom_ash_home_get_v210',{p_buy:false});ashHomeApply(r);if(panelCurrent486(tok486))renderAshHome(S.ashHome)}
+catch(e){if(panelCurrent486(tok486))openPanel('<h2>🏠 خانه خاکستر</h2><div class="item">⚠️ '+escHtml(ashHomeErr(e))+'</div>'+closeBtn,'ashhome')}}
 function renderAshHome(h){let out='<h2>🏠 خانه خاکستر</h2>';
 if(!h){out+='<div class="sub">خانهٔ معمولی نیست؛ آتشدانی است که اخگرش با پوست خاکستر زنده می‌ماند. انبار روحش کالای واقعی نگه می‌دارد، باغ خاکسترش هر روز می‌روید و استراحت کنار آتشدان جان و تجربه می‌دهد. تکه روح در انبار نمی‌نشیند؛ به روحت بسته است.</div>';
 out+='<div class="row"><button class="btn gold" onclick="buyAshHome()">🔥 بنیان خانه خاکستر — 🪙 ۵۰۰</button></div>';
-openPanel(out+closeBtn);return}
+openPanel(out+closeBtn,'ashhome');return}
 out+='<div class="sub">اخگر آتشدان با پوست خاکستر زنده می‌ماند؛ باغ و استراحت از اخگر می‌خورند.</div>';
 out+=IT+'🏠 سطح خانه: '+fa(h.lv)+' از ۱۰ &nbsp; 🔥 اخگر آتشدان: '+fa(h.ember)+'<br>📦 انبار روح: '+fa(h.used||0)+' از '+fa(h.capacity||0)+'<br>🏆 تالار غنیمت: '+fa(Object.keys(h.trophies||{}).length)+' غنیمت متفاوت نصب‌شده؛ هرکدام ظرفیت انبار روح +۲'+(Object.keys(h.trophies||{}).length?'<br>'+Object.keys(h.trophies).map(n=>'🏆 '+escHtml(n)).join('، '):'')+'</div>';
 const keys=Object.keys(h.storage||{}).filter(k=>(h.storage[k]||0)>0);window.__ashHomeKeys=keys;
@@ -30,9 +30,9 @@ if(cat357)out+='<div class="row"><button class="btn gold" onclick="feedAshHomeNa
 out+='<div class="row"><button class="btn gold" onclick="feedAshHome(5)">🔥 خوراندن ۵ پوست خاکستر به اخگر — اخگر +۲۰</button></div>';
 out+='<div class="row"><button class="btn" onclick="gardenAshHome()">🌱 برداشت باغ خاکستر امروز</button>'+BTN+'restAshHome()">🛏️ استراحت کنار آتشدان — جان کامل و تجربه</button></div>';
 if(h.lv<10)out+='<div class="row"><button class="btn gold" onclick="upgradeAshHome()">⬆️ ارتقای خانه — 🪙 '+fa(300*h.lv*h.lv)+' و اخگر '+fa(10*h.lv)+'</button></div>';
-openPanel(out+closeBtn)}
-async function ashHomeAct(fn,args,okMsg){try{const r=await ashHomeRpc(fn,args);ashHomeApply(r);hud();
-if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg);renderAshHome(S.ashHome);return r}
+openPanel(out+closeBtn,'ashhome')}
+async function ashHomeAct(fn,args,okMsg){const tok486=panelToken486('ashhome');try{const r=await ashHomeRpc(fn,args);ashHomeApply(r);hud(); /* v490 ash-home action identity */
+if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg);if(panelCurrent486(tok486))renderAshHome(S.ashHome);return r}
 catch(e){toast('⚠️ '+ashHomeErr(e))}}
 function buyAshHome(){if(S.ashHome)return toast('خانه خاکستر را همین حالا داری.');ashHomeAct('etranom_ash_home_get_v210',{p_buy:true},'🔥 خانه خاکستر بنیان گرفت؛ اخگر آتشدان روشن شد.')}
 function upgradeAshHome(){if(S.ashHome&&(S.ashHome.lv||1)>=10)return toast('خانه خاکستر به بالاترین سطح رسیده است.');ashHomeAct('etranom_ash_home_upgrade_v210',{},'🏠 خانه خاکستر بزرگ‌تر شد؛ انبار روح جا باز کرد.')}

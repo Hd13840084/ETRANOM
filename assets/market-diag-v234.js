@@ -2,6 +2,7 @@
    reports exact state, so live buy/pact testing is not blind. */
 async function mktDiag(){
   if(!supabase||!currentUser)return toast('برای عیب‌یابی بازار باید آنلاین و وارد حساب باشی.');
+  const tok486={kind:panelKind486,seq:panelSeq486,user:currentUser.id}; /* v493 diagnostic reply identity */
   const lines=[];
   try{const{data,error}=await supabase.from('market_listings')
     .select('id,status').eq('status','active').limit(50);
@@ -14,8 +15,8 @@ async function mktDiag(){
     .select('id').limit(5);
     lines.push(error?'❌ حراج: '+mktErr(error):'✅ حراج شعله روی سرور پاسخ داد');
   }catch(e){lines.push('❌ حراج: '+mktErr(e))}
-  openPanel('<h2>🔍 عیب‌یابی بازار خاکستر</h2><div class="item">'+
+  if(panelCurrent486(tok486))openPanel('<h2>🔍 عیب‌یابی بازار خاکستر</h2><div class="item">'+
     lines.map(escHtml).join('<br>')+
     '<br>سکه تو: 🪙 '+fa(S.coins)+' — پیوند خاکستر: '+fa(S.ashBond||0)+
-    '</div><div class="row"><button class="btn gold" onclick="showMarket()">🏺 برگشت به بازار</button></div>'+closeBtn);
+    '</div><div class="row"><button class="btn gold" onclick="showMarket()">🏺 برگشت به بازار</button></div>'+closeBtn,'market');
 }
