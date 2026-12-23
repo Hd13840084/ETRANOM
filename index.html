@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 .qb b{font-size:20px;line-height:1}.qb:active{transform:scale(.94)}
 #mini{top:calc(132px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));background:#1a1230dd;border:2px solid #d4af37;border-radius:14px;padding:5px;box-shadow:0 4px 14px #0009} /* old-video HUD minimap */
 #mini canvas{display:block;border-radius:10px}
-#place{font-size:12px;font-weight:900;color:#ffe9a8;padding:2px 0 1px}
+#placePill{position:fixed;z-index:11;top:calc(38px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#1a1230dd;border:1.5px solid #d4af37;border-radius:999px;padding:3px 16px;font-weight:900;font-size:13.5px;color:#ffe9a8;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none} /* v180 always-visible place pill, not hidden with minimap */
 #act{position:fixed;z-index:20;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2.5px solid #fff2c4;border-radius:999px;padding:14px 34px;font:900 18px Vazirmatn,Tahoma;box-shadow:0 5px 16px #000b;cursor:pointer;white-space:nowrap}
 #act:active{transform:translateX(-50%) scale(.96)}
 #joy{position:fixed;z-index:15;bottom:calc(92px + env(safe-area-inset-bottom,0px));left:calc(20px + env(safe-area-inset-left,0px));width:112px;height:112px;border-radius:50%;background:#ffffff14;border:2px solid #d4af3788;touch-action:none}
@@ -98,7 +98,8 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="coins">🪙 ۰</div></div>
 <div class="hud" id="quick">
 <button class="qb" data-p="bag"><b>🎒</b>کیف</button><button class="qb" data-p="quests"><b>📜</b>مأموریت</button><button class="qb" data-p="map"><b>🌍</b>نقشه</button><button class="qb" data-p="menu"><b>⚙️</b>منو</button></div>
-<div id="mini"><canvas id="miniCv" width="150" height="116"></canvas><div id="place">📍 شهر خاکستر</div></div>
+<div id="placePill">📍 شهر خاکستر</div>
+<div id="mini"><canvas id="miniCv" width="150" height="116"></canvas></div>
 <button id="act">✋ تعامل</button>
 <div id="joy"><div id="joyKnob"></div></div>
 <button id="pot">🧪<small id="potN">۳</small></button>
@@ -125,7 +126,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-region-readability-v179'; /* v179 region readability: no permanent label over hero (place+levels in minimap HUD), big named monsters on the path, golden hero marker, smaller gate labels; v178 fresh start deletes everything of the player from Supabase database first, autosave blocked, then local save cleared and hero creation page; v177 entry exact v175 approved design pieces combined by code + hardened Supabase hero/stats; v176 entry name+class selection + Supabase hero/stats; v174 stat effects defined + shown in menu, speed=first strike; v173 stats engine: one central 10-stat motor for all 10 classes, exact 40 specs, monsters, NPCs and creatures; v172 regions redo exact v171 approved: 10 hubs + 50 zones redrawn from scratch exactly like the 3 settlements, five zone entrances around each hub camp, each zone own entrance, old landscape region plates deleted and replaced; v168 instant loading exact v167 design approved by Eron: 3 settlements + 10 regions + 50 zones preloaded and decoded in background before entry, gate boost, neighbours warmed, immutable asset cache, no extra buttons; v166 regions separate exact v165 design approved by Eron: 10 separate region maps each with own entrance, each region 5 separate zone maps each own entrance, old compressed combined map deleted, online players in regions; v162 FPS first, adaptive-resolution cooldown; v158 city NPCs only; v157 settlements complete; v154 cats stay on open plaza ground, never on clinic roof edge; design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, old unnatural motion replaced, no extra buttons */
+const BUILD='2026-12-23-monster-body-place-pill-v180'; /* v180 solid monster medallion body + always-visible place pill + corner camera padding + red mob near-ring; v179 region readability: no permanent label over hero (place+levels in minimap HUD), big named monsters on the path, golden hero marker, smaller gate labels; v178 fresh start deletes everything of the player from Supabase database first, autosave blocked, then local save cleared and hero creation page; v177 entry exact v175 approved design pieces combined by code + hardened Supabase hero/stats; v176 entry name+class selection + Supabase hero/stats; v174 stat effects defined + shown in menu, speed=first strike; v173 stats engine: one central 10-stat motor for all 10 classes, exact 40 specs, monsters, NPCs and creatures; v172 regions redo exact v171 approved: 10 hubs + 50 zones redrawn from scratch exactly like the 3 settlements, five zone entrances around each hub camp, each zone own entrance, old landscape region plates deleted and replaced; v168 instant loading exact v167 design approved by Eron: 3 settlements + 10 regions + 50 zones preloaded and decoded in background before entry, gate boost, neighbours warmed, immutable asset cache, no extra buttons; v166 regions separate exact v165 design approved by Eron: 10 separate region maps each with own entrance, each region 5 separate zone maps each own entrance, old compressed combined map deleted, online players in regions; v162 FPS first, adaptive-resolution cooldown; v158 city NPCs only; v157 settlements complete; v154 cats stay on open plaza ground, never on clinic roof edge; design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, old unnatural motion replaced, no extra buttons */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -334,7 +335,7 @@ function hud(){refreshHeroStats();$('lv').textContent='سطح '+fa(S.lv)+' از 
  set('hp',S.hp,maxHp());set('mp',S.mp,maxMp());set('xp',S.xp,xpNeed());
  $('coins').textContent='🪙 '+fa(S.coins)+'   ⚔️ '+fa(S.atk)+'   🛡️ '+fa(S.def);
  $('potN').textContent=fa(S.pot);
- const _pi=sceneInfo();$('place').textContent='📍 '+(scene==='city'?'شهر خاکستر':scene==='in'?curB.name:_pi?sceneName(scene)+(_pi.kind==='zone'?' — سطح '+fa(zoneObj(_pi.r,_pi.zi).lv)+' تا '+fa(zoneObj(_pi.r,_pi.zi).lvMax):''):SETTLEMENTS[scene].name);} /* v179 place+levels in HUD, not over hero */
+ const _pi=sceneInfo();$('placePill').textContent='📍 '+(scene==='city'?'شهر خاکستر':scene==='in'?curB.name:_pi?sceneName(scene)+(_pi.kind==='zone'?' — سطح '+fa(zoneObj(_pi.r,_pi.zi).lv)+' تا '+fa(zoneObj(_pi.r,_pi.zi).lvMax):''):SETTLEMENTS[scene].name);} /* v179 place+levels in HUD, not over hero; v180 always-visible place pill */
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
 function gainXp(n){S.xp+=n;while(S.xp>=xpNeed()&&S.lv<100){S.xp-=xpNeed();S.lv++;S.hp=maxHp();S.mp=maxMp();toast('🎉 سطح '+fa(S.lv)+' شدی! جان و مانا کامل شد.');beep(880)}hud();save()}
 function event(key){for(const b of ALL_B){const q=S.quests[b.id];if(q&&q.state==='active'&&q.event===key){q.state='ready';toast('✅ مأموریت «'+q.title+'» آماده تحویل است؛ پیش '+b.npc+' برگرد.');beep(990)}}save()}
@@ -578,8 +579,9 @@ let camX=null,camY=null,camScene='';
 function camera(){const base=scene==='in'?(W<H?1020:1320):(W<H?880:1240);const viewW=base/S.zoom /* v142 wider interior camera so furniture is smaller and harmonious; city camera unchanged, single zoom both axes */;const z=W/viewW;const viewH=H/z;
  const _sz=sceneSize(),mw=_sz.w,mh=scene==='in'?1760:_sz.h;
  let tx=hero.x,ty=hero.y-70;
- tx=viewW>=mw?mw/2:clamp(tx,viewW/2,mw-viewW/2);
- ty=viewH>=mh?mh/2:clamp(ty,viewH/2,mh-viewH/2);
+ const pad=170; /* v180 corner camera padding: overscroll past map edge, hero never clipped under HUD */
+ tx=viewW>=mw+pad*2?mw/2:clamp(tx,viewW/2-pad,mw-viewW/2+pad);
+ ty=viewH>=mh+pad*2?mh/2:clamp(ty,viewH/2-pad,mh-viewH/2+pad);
  if(camX===null||camScene!==scene||dist(camX,camY,tx,ty)>420){camX=tx;camY=ty;camScene=scene} /* snap only on scene change or teleport */
  else{camX+=(tx-camX)*.16;camY+=(ty-camY)*.16} /* v148 smooth camera follow, no jitter, hero stays framed */
  return{x:camX,y:camY,z,viewW,viewH}}
@@ -818,7 +820,7 @@ function drawRegionScene(cam){const i=sceneInfo(),R=REGIONS[i.r-1],photo=regionP
  for(const g of gates){const d=dist(hero.x,hero.y,g.x,g.y);if(d>620)continue;
   x.fillStyle='rgba(255,190,80,'+(clamp(1-d/620,0,1)*(.30+Math.sin(T*3)*.07))+')';x.beginPath();x.ellipse(g.x,g.y,72,48,0,0,7);x.fill();
   if(d<430)label(g.x,g.y-112,g.t,'#ffd75e',20)} /* v179 smaller gate marker, label only when near */ /* each region and zone own entrance glow and label */
- if(near&&near.x!==undefined){x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
+ if(near&&near.x!==undefined){x.strokeStyle=near.type==='mob'?'#ff5a5a':'#ffd75e';x.lineWidth=4;x.beginPath(); /* v180 red mob near-ring, gold only for hero/gates */
   x.ellipse(near.x,near.y+34,46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+6,34,12,0,0,7);x.stroke();
  const ents=[];
@@ -827,7 +829,14 @@ function drawRegionScene(cam){const i=sceneInfo(),R=REGIONS[i.r-1],photo=regionP
    ents.push({y:mp[1],x:mp[0],f:()=>{const my=mp[1]+Math.sin(T*2+i.r*3+i.zi+mi)*5; /* v179 big named monster, red ring, readable from the path */
     shadow(mp[0],my+8,48);x.strokeStyle='rgba(255,90,90,.75)';x.lineWidth=3.5;x.beginPath();
     x.ellipse(mp[0],my+8,58+Math.sin(T*3+mi)*4,20+Math.sin(T*3+mi)*1.5,0,0,7);x.stroke();
-    x.font=Math.round(94+Math.sin(T*2.2+mi*1.7)*4)+'px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';x.fillText(z.mobIcon,mp[0],my-38);
+    const rim=z.zi===5&&mi===2?'#ffcf4d':mi===1?'#c07aff':mi===2?'#ff8a5a':'#ff5a5a',bob=Math.sin(T*2.2+mi*1.7)*3;
+    const grd=x.createRadialGradient(mp[0]-16,my-58+bob,8,mp[0],my-38+bob,58); /* v180 solid monster medallion body: emoji never faint/invisible */
+    grd.addColorStop(0,'#4a2140f2');grd.addColorStop(.7,'#2a1230f2');grd.addColorStop(1,'#170a20f5');
+    x.fillStyle=grd;x.beginPath();x.arc(mp[0],my-38+bob,54,0,7);x.fill();
+    x.strokeStyle=rim;x.lineWidth=4;x.stroke();x.strokeStyle='rgba(255,233,168,.5)';x.lineWidth=1.6;
+    x.beginPath();x.arc(mp[0],my-38+bob,47,0,7);x.stroke();
+    x.font='78px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
+    x.shadowColor='#000';x.shadowBlur=6;x.fillText(z.mobIcon,mp[0],my-34+bob);x.shadowBlur=0;
     label(mp[0],my-108,z.mobIcon+' '+z.mob+' '+(z.zi===5&&mi===2?'مینی‌باس':mi===1?'نخبه':mi===2?'سرسخت':'معمولی')+' — سطح '+fa(z.lv+mi),'#ff8a8a',near&&near.type==='mob'&&near.z.mi===mi?22:19)}})})}
  for(const rp of remotePlayers.values())if(rp.scene===scene)ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)}); /* online players in regions, same separate map only */
  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
