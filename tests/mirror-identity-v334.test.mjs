@@ -1,0 +1,10 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('assets/job-tower-v219.js','utf8');
+assert(idx.includes('mirror-identity-v334'));assert(!idx.includes('?v=333'));
+assert(idx.includes('function mirrorStats'));assert(idx.includes('he.stats[k]*1.1'));
+assert(idx.includes('mob.mirror?mirrorStats()'));assert(idx.includes('mob.mirror||!mob.region'));
+assert(idx.includes('CLASS_SPRITE_FILE'));assert(idx.includes('data-class-sprite'));
+assert(idx.includes('transform:scaleX(-1)'));
+for(const c of ['warrior','wizard','ranger','assassin','gunner','monk','paladin','priest','shaman','summoner'])assert(idx.includes(c+":'hero-"),c);
+assert(js.includes('classSprite:he.cls'));assert(!js.includes("region:1,zi:5,mi:5"));
+console.log('mirror identity v334 ok');

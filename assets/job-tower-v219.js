@@ -19,7 +19,7 @@ h+='<div class="row"><button class="btn" onclick="towerChangeJob(null)">همین
 else if(S.lv<t.lockUntil)h+='<div class="sub">🔒 برج تا سطح '+fa(t.lockUntil)+' قفل است.</div>';
 else if(S.lv<10)h+='<div class="sub">🔒 از سطح ۱۰ باز می‌شود.</div>';
 else{const gd=towerGuardian(t.floor);h+='<div class="item">🗼 نگهبان طبقه '+fa(t.floor+1)+': <b>'+(gd?gd.name:'نگهبان برج')+'</b>'+(gd?' از '+REGIONS[gd.region-1].name:'')+'</div><div class="row"><button class="btn gold" onclick="towerFight()">⚔️ نبرد طبقه '+fa(t.floor+1)+' از ۱۰</button></div>'}
-h+='<div class="item">🪞 <b>باس آینه‌ای ارتقا</b> — خودت با +۱۰٪ آمار؛ پیروزی حمله و دفاع +۳ می‌دهد.'+
+h+='<div class="item">🪞 <b>باس آینه‌ای ارتقا</b> — پژواک آینه‌ای '+escHtml(profileName)+'، '+heroStats().className+' خودت با +۱۰٪ آمار؛ پیروزی حمله و دفاع +۳ می‌دهد.'+
 '<div class="row"><button class="btn" onclick="mirrorFight()">🪞 روبه‌روی آینه بایست</button></div></div>';
 const souls=S.souls||0;
 h+=IT+'💎 <b>سلاح روح‌دار</b> — روح زندانی: '+fa(souls)+' — سطح سلاح: '+fa(Math.floor(souls/500))+' (هر ۵۰۰ روح +۱۲ حمله)</div>';
@@ -50,8 +50,8 @@ if(cls){S.cls=cls;S.spec=null;refreshHeroStats();S.hp=maxHp();S.mp=maxMp();
 toast('🗼 شغلت عوض شد؛ حالا '+CLASS_STATS[cls].name+' هستی!')}
 else toast('🗼 همین شغل ماندی.');
 t.floor=0;t.stats={};t.choices=null;t.lockUntil=S.lv+20;hud();save();showTower()}
-function mirrorFight(){startBattle({mob:'پژواک آینه‌ای '+profileName,mobIcon:'🪞',region:1,zi:5,mi:5,
-lv:S.lv,name:'آینهٔ ارتقا',mirror:true})}
+function mirrorFight(){const he=heroStats();startBattle({mob:'پژواک آینه‌ای '+profileName+' — '+he.className,mobIcon:'🪞',
+classSprite:he.cls,lv:S.lv,name:'آینهٔ ارتقا',mirror:true})}
 function battleVictoryHooks(mob,ee){S.souls=(S.souls||0)+1;
 if(S.souls%500===0){S.atkBonus=(S.atkBonus||0)+12;toast('💎 سلاح روح‌دار ارتقا یافت؛ حمله +۱۲')}
 if(mob&&mob.tower)setTimeout(towerWin,600);
