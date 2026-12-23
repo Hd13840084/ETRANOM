@@ -47,8 +47,9 @@ function trainEchoSoldiers(n){const g=myGuild();if(!g)return;
 guildHallAct('etranom_guild_hall_train_v209',{p_leader:g.leaderId,p_count:n},'🌀 پژواک اعضا سرباز پژواکی شد.')}
 function guildHallDefense(){const g=myGuild();if(!g)return;
 guildHallAct('etranom_guild_hall_defense_v209',{p_leader:g.leaderId},
-r=>{const d=guildRaidDef(),who=d?d.name:'موج خاکستر';return r.won?'🏆 دفاع خاکستر برابر '+who+' پیروز شد! قدرت '+fa(r.power)+' برابر موج '+fa(r.raid)+' — خزانه +🪙 '+fa(r.reward)
-:'🌋 '+who+' تالارها را شکست؛ '+fa(r.lost)+' سرباز پژواکی از دست رفت. پیوند روحی +۱.'})}
+r=>{const d=guildRaidDef(),who=d?d.name:'موج خاکستر',cap=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0)); /* v388 defense reply caps */
+return r.won?'🏆 دفاع خاکستر برابر '+who+' پیروز شد! قدرت '+fa(cap(r.power,1000000))+' برابر موج '+fa(cap(r.raid,1000000))+' — خزانه +🪙 '+fa(cap(r.reward,999999999))
+:'🌋 '+who+' تالارها را شکست؛ '+fa(cap(r.lost,55))+' سرباز پژواکی از دست رفت. پیوند روحی +۱.'})}
 
 
 function contributeGuildNamed(){const g=myGuild();if(!g)return;
