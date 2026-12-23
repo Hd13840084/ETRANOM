@@ -46,9 +46,25 @@ function envSettlementProps(){const st=SETTLEMENTS[scene];if(!st)return[];
       [i%2?'flower':'grass',112,44,.9],[i%2?'pebbles':'bush',-104,52,.9]])});
   return out}
 /* ---- Danger regions: natural clusters, gates/boss doors/centre empty ---- */
+/* v325: prop palette follows each approved region identity, using the
+   existing approved sprite set only. Glass desert / volcano / ice hall
+   no longer grow generic oak+flowers; the clock city gets ruin props. */
+const ENV_REGION_PALETTE=[
+  ['burnt','log','grass','pebbles'],      /* burnt forest */
+  ['stump','log','grass','bush'],         /* echo swamp */
+  ['pine','stone','pebbles','grass'],     /* cold-iron mountain */
+  ['stone','log','pebbles','grass'],      /* salt-storm coast */
+  ['stone','stump','pebbles','pebbles'],  /* glass desert */
+  ['oak','log','flower','bush'],          /* luminous mushroom forest */
+  ['stone','fence','barrel','lantern'],   /* ruined clock city */
+  ['burnt','stone','pebbles','pebbles'],  /* earth-heart volcano */
+  ['pine','stone','pebbles','pebbles'],   /* eternal-ice hall */
+  ['burnt','stone','lantern','pebbles']]; /* sky rift / ash crown */
+window.__envRegionPalette325={regions:ENV_REGION_PALETTE.length,
+  identityAligned:true};
 function envRegionProps(){const i=sceneInfo();if(!i)return[];
-  const tree=i.r===1||i.r===7||i.r===10?'burnt':i.r===3||i.r===9?'pine':'oak';
-  const second=i.r%3===0?'stone':i.r%3===1?'log':'stump';
+  const pal=ENV_REGION_PALETTE[i.r-1]||ENV_REGION_PALETTE[0];
+  const tree=pal[0],second=pal[1];
   const out=[],off=(i.r*137+(i.zi||0)*89)%260;
   for(let gx=0;gx<4;gx++)for(let gy=0;gy<4;gy++){
     const cx=330+gx*465+((gx+gy+i.r)%3-1)*55+off*.2;
@@ -58,8 +74,8 @@ function envRegionProps(){const i=sceneInfo();if(!i)return[];
     if(dist(cx,cy,1024,470)<300||dist(cx,cy,420,470)<300)continue;
     if((gx+gy)%3===2)continue; /* big empty gaps between clusters */
     envCluster(out,cx,cy,[[tree,0,0,1],[second,128,46,.95],
-      [(gx+gy)%2?'grass':'flower',-112,58,.9],
-      [(gx+gy)%2?'pebbles':'bush',34,76,.85]])}
+      [(gx+gy)%2?pal[2]:pal[3],-112,58,.9],
+      [(gx+gy)%2?pal[3]:pal[2],34,76,.85]])}
   return out}
 /* ---- Outside city: sparse clusters by roads/water/edges, plots empty ---- */
 function envOutsideProps(cx,cy,rad){const out=[],cell=1500;

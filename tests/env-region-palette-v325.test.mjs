@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const env=fs.readFileSync('assets/env-props-v235.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
+assert.match(env,/ENV_REGION_PALETTE=\[/,'per-region prop palette missing');
+assert.equal((env.match(/\/\* (burnt forest|echo swamp|cold-iron mountain|salt-storm coast|glass desert|luminous mushroom forest|ruined clock city|earth-heart volcano|eternal-ice hall|sky rift \/ ash crown) \*\//g)||[]).length,10,'palette must cover all 10 regions');
+assert.ok(!env.includes("i.r===3||i.r===9?'pine':'oak'"),'generic oak fallback remains');
+assert.match(env,/__envRegionPalette325/,'palette report missing');
+assert.match(html,/env-region-palette-v325/,'BUILD must be v325');
+assert.ok(!html.includes('?v=324'),'stale script cache query remains');
+console.log('env-region-palette-v325 ok');

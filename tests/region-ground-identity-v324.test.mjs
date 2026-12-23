@@ -10,6 +10,7 @@ for(const old of ['frozen mountain','desert canyon','crystal caves','dead forest
  assert.ok(!rg.includes(old),'old ground identity remains: '+old);
 assert.match(rg,/g\.fillStyle=th\.ground/,'ground base colour must come from the aligned theme');
 assert.match(rg,/__regionGround324/,'region ground report missing');
-assert.match(html,/region-ground-identity-v324/,'BUILD must be v324');
+const buildN=+(html.match(/etranom-build" content="[^"]*-v(\d+)"/)||[])[1];
+assert.ok(buildN>=324,'BUILD must be at least v324');
 assert.ok(!html.includes('?v=323'),'stale script cache query remains');
 console.log('region-ground-identity-v324 ok');
