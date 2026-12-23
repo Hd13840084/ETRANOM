@@ -1,10 +1,10 @@
 /* v210 خانه خاکستر: ash hearth home. The ember must be fed ash skin;
    soul storage moves real items server-side; ash garden + hearth rest daily. */
-function ashHomeErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'خانه خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v210 و v357 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}
+function ashHomeErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'خانه خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v210 و v357 و v359 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}
 async function ashHomeRpc(fn,args){if(!supabase||!currentUser)throw new Error('برای خانه خاکستر باید وارد حساب آنلاین باشی.');
 const{data,error}=await supabase.rpc(fn,args||{});if(error)throw error;return data}
 function ashHomeApply(r){if(r&&r.home){S.ashHome=r.home;save()}if(r&&r.state&&typeof mktApply==='function')mktApply({state:r.state})}
-const ASH_HOME_ITEMS={skin:'🦴 پوست خاکستر',pot:'🧪 معجون جان'};window.__ashHomeStorage353={regionMats:true,namedLoot:true};window.__ashHomeExactQty354={clamped:true,noDuplicateOne:true,capacityAware:true};
+const ASH_HOME_ITEMS={skin:'🦴 پوست خاکستر',pot:'🧪 معجون جان'};window.__ashHomeStorage353={regionMats:true,namedLoot:true};window.__ashHomeExactQty354={clamped:true,noDuplicateOne:true,capacityAware:true};window.__ashHomeTrophy359={distinctNamedTrophies:true,capacityPerTrophy:2,duplicateRejected:true};
 function ashHomeItemName(k){if(k&&k.startsWith('named:'))return '🎁 '+k.slice(6)+' (غنیمت نام‌دار هیولا)';if(ASH_HOME_ITEMS[k])return ASH_HOME_ITEMS[k];
 const m=/^r(\d+)$/.exec(k);if(m&&typeof REGION_LOOT!=='undefined'&&REGION_LOOT[+m[1]-1])return REGION_LOOT[+m[1]-1][1]+' '+REGION_LOOT[+m[1]-1][0];return k}
 async function showAshHome(){openPanel('<h2>🏠 خانه خاکستر</h2><div class="sub">در حال خواندن از سرور…</div>');
@@ -15,7 +15,7 @@ if(!h){out+='<div class="sub">خانهٔ معمولی نیست؛ آتشدانی 
 out+='<div class="row"><button class="btn gold" onclick="buyAshHome()">🔥 بنیان خانه خاکستر — 🪙 ۵۰۰</button></div>';
 openPanel(out+closeBtn);return}
 out+='<div class="sub">اخگر آتشدان با پوست خاکستر زنده می‌ماند؛ باغ و استراحت از اخگر می‌خورند.</div>';
-out+=IT+'🏠 سطح خانه: '+fa(h.lv)+' از ۱۰ &nbsp; 🔥 اخگر آتشدان: '+fa(h.ember)+'<br>📦 انبار روح: '+fa(h.used||0)+' از '+fa(h.capacity||0)+'</div>';
+out+=IT+'🏠 سطح خانه: '+fa(h.lv)+' از ۱۰ &nbsp; 🔥 اخگر آتشدان: '+fa(h.ember)+'<br>📦 انبار روح: '+fa(h.used||0)+' از '+fa(h.capacity||0)+'<br>🏆 تالار غنیمت: '+fa(Object.keys(h.trophies||{}).length)+' غنیمت متفاوت نصب‌شده؛ هرکدام ظرفیت انبار روح +۲'+(Object.keys(h.trophies||{}).length?'<br>'+Object.keys(h.trophies).map(n=>'🏆 '+escHtml(n)).join('، '):'')+'</div>';
 const keys=Object.keys(h.storage||{}).filter(k=>(h.storage[k]||0)>0);window.__ashHomeKeys=keys;
 out+=IT+'<b>📦 انبار روح</b>'+(keys.length?keys.map((k,i)=>'<br>'+escHtml(ashHomeItemName(k))+': '+fa(h.storage[k])+
 ' <button class="btn" onclick="moveAshHomeKey('+i+',1,false)">برداشتن ۱</button>'+
@@ -24,6 +24,7 @@ const ashRemain=Math.max(0,(h.capacity||0)-(h.used||0));window.__ashHomeRemain=a
 const ashDepBtn=(item,qty,cap)=>{const n=Math.min(cap,qty,ashRemain);return qty>0&&n>0?' <button class="btn" onclick="moveAshHome(\''+item+'\','+n+',true)">گذاشتن '+fa(n)+'</button>':''};
 out+=IT+'<b>🎒 از کوله به انبار</b>'+(ashRemain<1?'<br>انبار روح پر است؛ برای گذاشتن کالای تازه خانه را ارتقا بده.':'')+'<br>🦴 پوست خاکستر: '+fa(S.skin)+ashDepBtn('skin',S.skin,1)+(S.skin>1?ashDepBtn('skin',S.skin,10):'')+
 '<br>🧪 معجون جان: '+fa(S.pot)+ashDepBtn('pot',S.pot,1)+(S.pot>1?ashDepBtn('pot',S.pot,5):'')+ashHomeDepositRows()+'</div>'; /* v354 exact storage quantities */
+const trophyRows=Object.entries((S.loot&&S.loot.named)||{}).filter(([n,q])=>q>0&&!(h.trophies&&h.trophies[n]));window.__ashHomeTrophyKeys=trophyRows.map(([n])=>n);if(trophyRows.length)out+=IT+'<b>🏆 نصب در تالار غنیمت</b><br><span class="sub">یک عدد از غنیمت انتخاب‌شده نصب می‌شود، تکراری نصب نمی‌شود و ظرفیت انبار روح +۲ می‌گیرد.</span>'+trophyRows.map(([n,q],i)=>'<br>🎁 '+escHtml(n)+': '+fa(q)+' <button class="btn" onclick="mountAshHomeTrophy('+i+')">نصب این غنیمت</button>').join('')+'</div>';
 const cat357=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
 if(cat357)out+='<div class="row"><button class="btn gold" onclick="feedAshHomeNamed()">🎁 خوراندن «'+escHtml(cat357.name)+'» به اخگر — اخگر +۳۰ (ارزان‌ترین غنیمت نام‌دارت؛ گران‌تر دست نمی‌خورد)</button></div>';
 out+='<div class="row"><button class="btn gold" onclick="feedAshHome(5)">🔥 خوراندن ۵ پوست خاکستر به اخگر — اخگر +۲۰</button></div>';
@@ -59,3 +60,8 @@ function feedAshHomeNamed(){const cat=typeof cheapestNamedLoot==='function'?chea
 if(!cat)return toast('غنیمت نام‌داری برای خوراندن به اخگر نداری.');
 ashHomeAct('etranom_ash_home_named_v357',{p_item:'named:'+cat.name},
 '🎁 «'+cat.name+'» در اخگر آتشدان سوخت؛ اخگر +۳۰.')} /* v357 named loot feeds hearth ember, cheapest only */
+
+function mountAshHomeTrophy(i){const n=(window.__ashHomeTrophyKeys||[])[i];
+if(!n)return toast('غنیمت نام‌داری برای نصب انتخاب نشده است.');
+ashHomeAct('etranom_ash_home_trophy_v359',{p_item:'named:'+n},
+'🏆 «'+n+'» در تالار غنیمت خانه خاکستر نصب شد؛ ظرفیت انبار روح +۲.')} /* v359 distinct named trophy hall */
