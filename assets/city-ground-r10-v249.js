@@ -93,13 +93,16 @@ function drawCityEntity(cell,px,py,w,h,rot){
   x.save();x.translate(px,py);if(rot)x.rotate(rot);
   if(!plateReady(cityGroundAtlas)){ /* v268 present, never invisible/plate */
     x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(6,3,w*.42,12,0,0,7);x.fill();
-    x.fillStyle='#4b4f57';x.fillRect(-w/2,-h,w,h*.92);
-    x.fillStyle='#5d626b';for(let i=0;i<6;i++)x.fillRect(-w/2+i*w/6,-h,w/12,h*.16);
+    /* v592 loading entity tapered stone body + individual cap stones */
+    x.fillStyle='#4b4f57';x.beginPath();x.moveTo(-w/2,0);x.lineTo(-w*.44,-h);
+    x.lineTo(w*.44,-h);x.lineTo(w/2,0);x.closePath();x.fill();
+    x.fillStyle='#5d626b';for(let i=0;i<6;i++){x.beginPath();
+      x.ellipse(-w*.42+i*w/6,-h+h*.07,w/14,h*.07,0,0,7);x.fill()}
     if(cell===6||cell===7){x.fillStyle='#241d18';x.beginPath();
       x.moveTo(-w*.18,0);x.lineTo(-w*.18,-h*.55);
       x.quadraticCurveTo(0,-h*.86,w*.18,-h*.55);x.lineTo(w*.18,0);x.closePath();x.fill()}
     if(cell===8){x.fillStyle='#3d6b74';x.beginPath();x.ellipse(0,-h*.18,w*.4,h*.2,0,0,7);x.fill()}
-    if(cell===10){x.fillStyle='#ffd75e';x.fillRect(-9,-h,18,26)}
+    if(cell===10){x.fillStyle='#ffd75e';x.beginPath();x.ellipse(0,-h+13,10,15,0,0,7);x.fill()}
     x.restore();return}
   x.fillStyle='rgba(0,0,0,.28)';x.beginPath();
   x.ellipse(8,4,w*.42,14,0,0,7);x.fill();

@@ -23,8 +23,11 @@ drawCityEntity=function(cell,px,py,w,h,rot){
   x.fillStyle='rgba(0,0,0,.28)';x.beginPath();
   x.ellipse(8,4,w*.42,14,0,0,7);x.fill();
   if(!plateReady(cityGroundAtlas)){ /* v284 entity placeholder, no photo */
-    x.fillStyle=cell===10?'#3d2c1c':'#66584a';
-    x.beginPath();x.roundRect(-w/2,-h,w,h,18);x.fill();x.restore();return}
+    /* v593 settlement loading entity tapered, never grey rounded slab */
+    x.fillStyle=cell===10?'#3d2c1c':'#66584a';x.beginPath();
+    x.moveTo(-w/2,0);x.lineTo(-w*.42,-h);x.lineTo(w*.42,-h);x.lineTo(w/2,0);
+    x.closePath();x.fill();x.fillStyle='rgba(255,233,168,.35)';
+    x.beginPath();x.ellipse(0,-h*.72,w*.2,h*.12,0,0,7);x.fill();x.restore();return}
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   const inset=5;
   x.drawImage(cityGroundAtlas,(cell%4)*384+inset,

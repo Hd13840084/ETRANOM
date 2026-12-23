@@ -122,8 +122,14 @@ drawHeroRing();
         x.ellipse(0,10,86,26,0,0,7);x.fill();
         x.strokeStyle='rgba(255,207,77,.55)';x.lineWidth=3;x.beginPath();
         x.ellipse(0,6,78,23,0,0,7);x.stroke();
-        x.font='34px Vazirmatn,Tahoma';x.textAlign='center';
-        x.fillText('🪺',0,-6);x.restore();
+        /* v594 monster lair drawn twig nest + eggs, no emoji picture */
+        x.strokeStyle='#6d4f30';x.lineCap='round';
+        for(let i=0;i<9;i++){x.lineWidth=5;x.beginPath();
+          x.moveTo(-58+i*13,8);x.quadraticCurveTo(-30+i*8,-16,8+i*6,4);x.stroke()}
+        for(const ex of[-24,0,24]){x.fillStyle='#e8dcc0';x.beginPath();
+          x.ellipse(ex,-8,13,17,.2,0,7);x.fill();
+          x.fillStyle='rgba(122,74,50,.55)';x.beginPath();
+          x.ellipse(ex-3,-12,3,4,0,0,7);x.fill()}x.restore();
         label(hx,hy-58,'لانه هیولاها','#ffd75e',17)}})}
   }
   for(const rp of remotePlayers.values())if(rp.scene===scene)
@@ -169,4 +175,5 @@ drawSettlement=function(cam){
     state:b.alert>=1?'chase':'idle',phase:b.phase,alert:b.alert,atkT:0})}];
   ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
+  ents.push(...envDepthEntities(cam)); /* v595 boss-room sparse depth detail */
   ents.sort((a,c)=>a.y-c.y);for(const e of ents)e.f()};
