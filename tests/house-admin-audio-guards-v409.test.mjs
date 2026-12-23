@@ -1,0 +1,12 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const coin=fs.readFileSync(new URL('../assets/house-coin-cost-v256.js',import.meta.url),'utf8');
+const integ=fs.readFileSync(new URL('../assets/house-integrity-v255.js',import.meta.url),'utf8');
+const admin=fs.readFileSync(new URL('../assets/admin-v224.js',import.meta.url),'utf8');
+const audio=fs.readFileSync(new URL('../assets/audio-v225.js',import.meta.url),'utf8');
+assert.match(coin,/mine\.district!==d\|\|mine\.plot!==p/);
+assert.match(coin,/t<=\(mine\.type\|\|0\)/);
+assert.match(integ,/b\.district!==d\|\|b\.plot!==p/g);
+assert.match(admin,/typeof ban!=='boolean'/);
+assert.match(audio,/Math\.max\(40,Math\.min\(4000,f\)\)/);
+console.log('house-admin-audio-guards-v409 ok');

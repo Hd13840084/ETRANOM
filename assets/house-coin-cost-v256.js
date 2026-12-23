@@ -10,6 +10,7 @@ function houseCoinCost256(t){
   return Math.max(0,houseCost(t)-houseCost(Math.max(cur,1)));
 }
 chooseHouseType253=async function(d,p,t){
+  const mine=myPlot();if(!mine||mine.district!==d||mine.plot!==p||!Number.isInteger(t)||t<1||t>20)return toast('این قطعه مال تو نیست یا ساختمان درست نیست.');if(t<=(mine.type||0))return toast('این ساختمان یا بالاترش را ساخته‌ای.'); /* v408 own-plot and no-downgrade guards */
   if(S.lv<houseLevel(t))return toast('سطح '+fa(houseLevel(t))+' لازم است.');
   const b=houseBuildState253();
   if(b&&!b.complete&&b.type&&b.type!==t)

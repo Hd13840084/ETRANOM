@@ -109,7 +109,7 @@ showAudio()}
 function toggleAudioSfx(){const a=audioState();a.sfx=!a.sfx;S.sound=a.sfx;
 hud();save();showAudio()}
 function setAudioVolume(d){const a=audioState();
-a.volume=clamp(a.volume+d,0,1);save();
+a.volume=clamp(a.volume+(isFinite(d)?Math.max(-1,Math.min(1,d)):0),0,1); /* v409 volume guard */save();
 if(audioGain)audioGain.gain.value=AUDIO_MASTER*a.volume;showAudio()}
 async function audioPreview(){const ctx=audioEnsure();if(!ctx)return;
 try{await ctx.resume()}catch(e){} /* v389 preview after the context really opens */
@@ -118,6 +118,6 @@ sc.notes.forEach((n,i)=>audioTone(sc.base*Math.pow(2,n/12),.8,sc.wave,.22,
 ctx.currentTime+.03+i*.28))}
 /* richer effects through the existing beep path */
 const _audioPrevBeep=typeof beep==='function'?beep:null;
-beep=function(f){const a=audioState();if(!a.sfx||!S.sound)return;
+beep=function(f){f=isFinite(f)?Math.max(40,Math.min(4000,f)):660;const a=audioState();if(!a.sfx||!S.sound)return; /* v409 beep guard */
 audioTone(f||660,.28,'triangle',.2);
 if(f>=880)audioTone((f||660)*1.5,.4,'sine',.1)};
