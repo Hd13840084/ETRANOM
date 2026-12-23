@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-settlement-exit-return-v191'"),'build v186');
+assert.ok(html.includes("const BUILD='2026-12-23-global-chat-v192'"),'build v186');
 // extract and run the real loot code with stubs
 const start=html.indexOf('const REGION_LOOT='),end=html.indexOf('function battlePanel(){');
 assert.ok(start>0&&end>start,'loot block present');
