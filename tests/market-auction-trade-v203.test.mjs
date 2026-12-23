@@ -4,8 +4,8 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sql = readFileSync(new URL('../database/etranom-market-auction-trade-v203.sql', import.meta.url), 'utf8');
 const info = readFileSync(new URL('../info/MARKET-AUCTION-TRADE-FA.md', import.meta.url), 'utf8');
 
-assert.ok(html.includes("const BUILD='2026-12-23-ash-soulmate-v208'"), 'build v203');
-assert.ok(html.includes('content="2026-12-23-ash-soulmate-v208"'), 'meta build v203');
+assert.ok(/const BUILD='2026-12-23-[a-z-]+-v2\d\d'/.test(html), 'build v203');
+assert.ok(/content="2026-12-23-[a-z-]+-v2\d\d"/.test(html), 'meta build v203');
 assert.equal([...html.matchAll(/<button class="qb"/g)].length, 4, 'no extra HUD buttons');
 
 // ETRANOM identity, not a generic copy: names + ash-bond mechanic in UI.

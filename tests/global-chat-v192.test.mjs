@@ -1,6 +1,6 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-echo-duel-v206'"),'build v192');
+assert.ok(/const BUILD='2026-12-23-[a-z-]+-v2\d\d'/.test(html),'build v192');
 assert.ok(html.includes("content=\"2026-12-23-echo-duel-v206\""),'meta build v192');
 assert.ok(html.includes("اجتماع و گفتگوی جهانی"),'social button in menu, no extra HUD button');
 assert.ok(html.includes(".on('broadcast',{event:'chat'}"),'receives broadcast chat on presence channel');

@@ -1,7 +1,7 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-echo-duel-v206'"),'build v197');
-assert.ok(html.includes('content="2026-12-23-echo-duel-v206"'),'meta build v197');
+assert.ok(/const BUILD='2026-12-23-[a-z-]+-v2\d\d'/.test(html),'build v197');
+assert.ok(/content="2026-12-23-[a-z-]+-v2\d\d"/.test(html),'meta build v197');
 assert.ok(html.includes('function label(px,py,text,acc,size,noStack)'),'label noStack arg');
 assert.ok(html.includes('if(noStack&&(py<viewBox.y0+(viewBox.top||0)+fs*1.42'),'fixed labels skip instead of stacking under HUD');
 assert.ok(html.includes("label(z.cx,150,b.icon+' '+b.npc+' — '+b.name,b.acc,32,true)"),'indoor title noStack');

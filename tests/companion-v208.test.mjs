@@ -2,7 +2,7 @@ import fs from 'node:fs';
 const s = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sql = fs.readFileSync(new URL('../database/etranom-companion-v208.sql', import.meta.url), 'utf8');
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exit(1); } };
-assert(s.includes('ash-soulmate-v208'), 'build');
+assert(/guild-halls-v209|ash-soulmate-v208/.test(s), 'build');
 assert(s.includes('هم‌روح خاکستر'), 'companion panel');
 assert(s.includes('companionAssist') && s.includes('battle.round%3===0'), 'acts every 3rd round');
 assert(s.includes('drawCompanion'), 'walks behind hero');

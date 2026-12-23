@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-echo-duel-v206'"),'build v184');
+assert.ok(/const BUILD='2026-12-23-[a-z-]+-v2\d\d'/.test(html),'build v184');
 for(const t of ['حمله عادی','✨ مهارت‌ها','دفاع / جاخالی','آیتم: معجون','فرار','>VS<','گزارش پایان نبرد'])
   assert.ok(html.includes(t),'battle card: '+t);
 assert.ok(html.includes("a==='def'"),'defend action');

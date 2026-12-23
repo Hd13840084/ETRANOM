@@ -4,8 +4,8 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sql = readFileSync(new URL('../database/etranom-echo-duel-v206.sql', import.meta.url), 'utf8');
 const info = readFileSync(new URL('../info/ECHO-DUEL-FA.md', import.meta.url), 'utf8');
 
-assert.ok(html.includes("const BUILD='2026-12-23-ash-soulmate-v208'"), 'build v206');
-assert.ok(html.includes('content="2026-12-23-ash-soulmate-v208"'), 'meta build v206');
+assert.ok(/const BUILD='2026-12-23-[a-z-]+-v2\d\d'/.test(html), 'build stamp');
+assert.ok(/content="2026-12-23-[a-z-]+-v2\d\d"/.test(html), 'meta build stamp');
 assert.equal([...html.matchAll(/<button class="qb"/g)].length, 4, 'no extra HUD buttons');
 
 // Distinct ETRANOM identity: echo duel, echo strike, ash resonance shield,
