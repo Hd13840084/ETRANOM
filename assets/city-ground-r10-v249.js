@@ -48,11 +48,18 @@ function buildCityGround(){
   for(let ty=640;ty<1408;ty+=128)for(let tx=640;tx<1408;tx+=128)
     cityTile(g,3,tx,ty,128,128); /* stone plaza, round edge */
   g.restore();
+  /* v264 feather plaza edge: soft rings instead of hard straight cut */
+  for(let i=0;i<5;i++){g.save();g.strokeStyle='rgba(70,92,58,'+(.20-i*.035)+')';
+    g.lineWidth=26-i*4;g.beginPath();
+    g.ellipse(1024,1024,430-i*7,400-i*7,0,0,7);g.stroke();g.restore()}
   for(const b of B){g.save();g.beginPath();
     g.ellipse(b.x,b.y+18,205,96,0,0,7);g.clip();
     for(let ty=b.y-78;ty<b.y+114;ty+=96)for(let tx=b.x-205;tx<b.x+205;tx+=96)
       cityTile(g,2,tx,ty,96,96); /* dirt apron, no straight rectangle */
-    g.restore()}
+    g.restore();
+    for(let i=0;i<4;i++){g.save();g.strokeStyle='rgba(76,68,56,'+(.18-i*.04)+')';
+      g.lineWidth=18-i*3;g.beginPath();
+      g.ellipse(b.x,b.y+18,205-i*6,96-i*4,0,0,7);g.stroke();g.restore()}}
   cityGroundCache=c;return c}
 function drawCityEntity(cell,px,py,w,h,rot){
   x.save();x.translate(px,py);if(rot)x.rotate(rot);

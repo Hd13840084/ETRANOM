@@ -34,8 +34,7 @@ drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
       x.ellipse(px+dx+3,py+5,h*(.115+lift*.04),h*(.038+lift*.014),0,0,7);x.fill()}}
   _drawFrame236(img,idx,px,py+3,h,dir,alpha,bob,tilt,o)};
 /* preload monster atlases (region 1 first, then the rest idle) */
-try{monsterAtlas(1);monsterVariantAtlas(1);
-  setTimeout(()=>{for(let r=2;r<=10;r++){monsterAtlas(r);monsterVariantAtlas(r)}},4000)}catch(e){}
+/* v264: no all-region preload; atlases lazy-load on first draw in their region */
 /* guaranteed visible pack north of every zone entrance + boss gate label */
 const _spawnLiving236=spawnLiving;
 spawnLiving=function(r,zi){const list=_spawnLiving236(r,zi);
