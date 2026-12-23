@@ -1,0 +1,17 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert(idx.includes('v482 no double sign-in/sign-up'));
+assert(idx.includes('if(authBusy482)return'));
+assert(idx.includes('v483 Enter cannot double-create'));
+assert(idx.includes('if(createBusy483)return'));
+assert(idx.includes('v483 class captured at submit'));
+assert(idx.includes('p_class:pickedCls483'));
+assert(idx.includes('cls:pickedCls483'));
+assert(!idx.includes('p_class:pickedClass'));
+assert(idx.includes('v484 double-tap sign-out runs once'));
+assert(idx.includes('v485 class cards locked while creating'));
+assert(idx.includes('v485 name locked while creating'));
+assert(idx.includes('auth-create-busy-v485'));
+assert(!idx.includes('?v=481'),'stale script cache');
+console.log('auth-create-busy-v485 ok');

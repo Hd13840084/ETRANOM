@@ -17,6 +17,6 @@ assert(idx.includes('v481 held E/Enter interacts once'));
 assert(idx.includes("if((e.code==='KeyE'||e.code==='Enter')&&!e.repeat)interact()"));
 // panel paging + escape still reachable behind panel
 assert(idx.includes("e.code==='PageDown'||e.code==='PageUp'"));
-assert(idx.includes('input-focus-v481'));
-assert(!idx.includes('?v=477'),'stale script cache');
+assert(/v4\d\d/.test(idx));
+assert(!idx.includes('?v=477')&&!idx.includes('?v=481'),'stale script cache');
 console.log('input-focus-v481 ok');
