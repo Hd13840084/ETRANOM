@@ -57,7 +57,7 @@ solidAt=function(px,py){
     for(const s of[-82,82])
       if(dist(px,py,st.gate[0]+s,st.gate[1]+16)<24)return true;
     for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true;
-    if(dist(px,py,st.center[0],st.center[1])<st.center[2]*.74)return true; /* v280 well basin only, ring passable */
+    if(colEllipse(px,py,st.center[0],st.center[1]+30,112,46))return true; /* v318 exact well basin ellipse; ring around passable */
     const ss=SETTLEMENT_SOLIDS[scene];
     if(ss){for(const c of ss.c)if(dist(px,py,c[0],c[1])<c[2])return true;
       for(const q of ss.r)

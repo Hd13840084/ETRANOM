@@ -20,7 +20,7 @@ assert.match(cityGround,/rgba\(84,104,63,\.26\)/,'grass blobs on stone still pat
 assert.match(idx,/#mini\{position:fixed;z-index:11;display:block/);
 assert.match(idx,/430000:460000/,'large-screen canvas budget missing');
 assert.match(idx,/DPR=Math\.max\(\.3/,'DPR floor still makes canvas blurry');
-assert.match(idx,/keyPulseSteps\[e\.code\]=18/,'key tap is not simulation-step based');
+assert.match(idx,/keyPulseSteps\[e\.code\]=26/,'key tap is not simulation-step based');
 assert.match(idx,/livingCooldownUntil=Date\.now\(\)\+20000/,'flee has no cooldown');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 assert.ok(!env.includes('for(const p of envPropsAround(px,py,300))'),

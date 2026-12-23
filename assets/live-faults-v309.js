@@ -30,13 +30,13 @@ function worldMapHtml309(){
       ${active?`<circle cx="${cx+r*.72}" cy="${cy-r*.72}" r="9" fill="#ff5a5a"
         stroke="#fff" stroke-width="3"/>`:''}</g>`;
   const regionNode=(r,i)=>{
-    const cx=86+(i%5)*148,cy=i<5?104:252,active=curRegion===r.n;
+    const cx=84+(i%5)*146,cy=i<5?104:252 /* v318 region-10 name inside frame */,active=curRegion===r.n;
     return `<g><circle cx="${cx}" cy="${cy}" r="40" fill="#2a2438"
         stroke="${active?'#ff5a5a':'#d4af37'}" stroke-width="${active?5:3}"/>
       <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="26">${r.icon}</text>
       <text x="${cx}" y="${cy+24}" text-anchor="middle" font-size="16"
         font-weight="900" fill="#ffe9a8">${fa(r.n)}</text>
-      <text x="${cx}" y="${cy+64}" text-anchor="middle" font-size="15"
+      <text x="${cx}" y="${cy+64}" text-anchor="middle" font-size="13"
         font-weight="800" fill="#e8dcc4">${r.name}</text>
       <text x="${cx}" y="${cy+86}" text-anchor="middle" font-size="13"
         fill="#9fe8ff">سطح ${fa((r.n-1)*10+1)}-${fa(r.n*10)}</text>
@@ -54,16 +54,16 @@ function worldMapHtml309(){
     ${REGIONS.map(regionNode).join('')}
     <path d="M380 356 L380 424" stroke="#ffd75e" stroke-width="8" stroke-linecap="round"/>
     <text x="380" y="398" text-anchor="middle" font-size="15" fill="#ffe9a8">دروازه شمالی</text>
-    <path d="M380 530 L380 596 M190 478 L300 478 M460 478 L570 478"
+    <path d="M380 530 L380 574 M190 478 L300 478 M460 478 L570 478"
       stroke="#c9b489" stroke-width="8" stroke-linecap="round"/>
-    <path d="M446 516 C540 556 584 590 628 628" stroke="#9a7d55"
+    <path d="M446 516 C540 548 584 578 628 604" stroke="#9a7d55"
       stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="12 8"/>
     ${node(380,478,44,'#3a2a18','#ffd75e','🏰','شهر خاکستر','فواره کریستال',scene==='city')}
     ${node(120,478,38,'#24402c','#7affa8','🌲','روت‌وود','چاه روت‌وود',scene==='rootwood')}
     ${node(640,478,38,'#3a3438','#ffb04a','⛏️','آیرون‌هالو','آتش مرکزی',scene==='ironhollow')}
-    ${node(380,652,38,'#4a4020','#ffd75e','🌾','گرین‌فیلد','چاه گرین‌فیلد',scene==='grainfield')}
-    ${node(640,652,38,'#2c3a24','#9fe8a8','🏡','بیرون شهر','۱۰ منطقه خانه',scene==='outside')}
-    <text x="380" y="744" text-anchor="middle" font-size="15" fill="#cbb8ff">
+    ${node(380,628,38,'#4a4020','#ffd75e','🌾','گرین‌فیلد','چاه گرین‌فیلد',scene==='grainfield')} /* v318 bottom note clear of nodes */
+    ${node(640,628,38,'#2c3a24','#9fe8a8','🏡','بیرون شهر','۱۰ منطقه خانه',scene==='outside')}
+    <text x="380" y="748" text-anchor="middle" font-size="15" fill="#cbb8ff">
       نقطه قرمز جای توست؛ سفر با راه رفتن از دروازه‌هاست، نه با دکمه سفر.</text>
   </svg>`;
   const zones=REGIONS.map(r=>`<div class="item">${r.icon} <b>منطقه ${fa(r.n)} — ${r.name}</b>
@@ -163,14 +163,23 @@ drawMini=function(){
   if(scene!=='in'&&scene!=='outside'&&scene!=='bossroom')
     for(const b of placeBuildings()){
       m.fillStyle=b.roof||b.acc||'#d4af37';
-      m.fillRect(X(b.x)-6,Y(b.y)-6,12,12)}
+      m.fillRect(X(b.x)-6,Y(b.y)-6,12,12);
+      /* v318 every minimap square named (NPC/building), small tag */
+      m.save();m.font='900 12px Vazirmatn,Tahoma';m.textAlign='center';
+      m.direction='rtl';m.lineWidth=4;
+      m.strokeStyle='rgba(10,8,20,.92)';
+      const nm=b.npc||b.name;
+      m.strokeText(nm,X(b.x),Y(b.y)+20);
+      m.fillStyle='#e8dcc4';m.fillText(nm,X(b.x),Y(b.y)+20);m.restore()}
   m.save();m.font='900 19px Vazirmatn,Tahoma';m.textAlign='center';
   m.direction='rtl';m.lineWidth=5;m.strokeStyle='rgba(10,8,20,.92)';
   m.strokeText(title,150,24);m.fillStyle='#ffe9a8';
   m.fillText(title,150,24);m.restore();
   if(scene!=='in'){
     m.fillStyle='#ff5a5a';m.beginPath();
-    m.arc(X(hero.x),Y(hero.y),9,0,7);m.fill();
+    /* v318 red dot clamped inside the minimap frame, never outside */
+    m.arc(Math.max(39,Math.min(261,X(hero.x))),
+      Math.max(45,Math.min(215,Y(hero.y))),9,0,7);m.fill();
     m.strokeStyle='#fff';m.lineWidth=3;m.stroke()}};
 
 /* --- building fade only when the hero is really behind the sprite body,
@@ -230,7 +239,7 @@ drawSettlementCentre=function(st){
     if(dist(hero.x,hero.y,st.center[0],st.center[1])<620)
       label(st.center[0],st.center[1]-150,st.centerLabel,'#ffb04a',20,true);
     return}
-  const cx=st.center[0],cy=st.center[1]+72;
+  const cx=st.center[0],cy=st.center[1]+30; /* v318 basin on its collision ellipse, no invisible wall north / water south */
   x.save();x.translate(cx,cy);
   x.fillStyle='rgba(0,0,0,.40)';x.beginPath();
   x.ellipse(6,10,124,32,0,0,7);x.fill();
@@ -243,9 +252,13 @@ drawSettlementCentre=function(st){
   x.fillStyle='rgba(190,235,255,.35)';
   for(let i=0;i<10;i++){const px=-64+((i*41+T*18)%128),py=-16+((i*17)%18);
     x.beginPath();x.ellipse(px,py,6,1.8,0,0,7);x.fill()}
+  /* v318 stone rim segments around the basin */
+  x.strokeStyle='rgba(210,200,180,.55)';x.lineWidth=7;
+  for(let i=0;i<9;i++){const a0=i/9*Math.PI*2;
+    x.beginPath();x.ellipse(0,0,112,37,0,a0,a0+.55);x.stroke()}
   x.strokeStyle='#5d4026';x.lineWidth=14;x.lineCap='round';
-  x.beginPath();x.moveTo(-86,6);x.lineTo(-86,-132);
-  x.moveTo(86,6);x.lineTo(86,-132);x.stroke();
+  x.beginPath();x.moveTo(-104,10);x.lineTo(-104,-132);
+  x.moveTo(104,10);x.lineTo(104,-132);x.stroke();
   x.lineWidth=12;x.beginPath();x.moveTo(-100,-132);x.lineTo(100,-132);x.stroke();
   x.fillStyle=scene==='rootwood'?'#2e5238':'#8a6a2e';x.beginPath();
   x.moveTo(-110,-130);x.lineTo(0,-184);x.lineTo(110,-130);
@@ -260,7 +273,7 @@ drawSettlementCentre=function(st){
   x.fillStyle='#3d6b74';x.fillRect(-22,-64,44,8);
   x.restore();
   if(dist(hero.x,hero.y,st.center[0],st.center[1])<620)
-    label(cx,cy-224,st.centerLabel,'#9fe8ff',20,true)};
+    label(cx,cy-224,scene==='rootwood'?'چاه روت‌وود':'چاه گرین‌فیلد','#9fe8ff',20,true)}; /* v318 short sign; full action stays on the button */
 
 /* --- volumetric fallback while a building atlas loads: side wall, roof
    shading, foundation and windows, not a flat cartoon card. --- */

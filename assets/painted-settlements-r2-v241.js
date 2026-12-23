@@ -60,9 +60,9 @@ drawSettlement=function(cam){
     else if(near.type==='returnGate')p=[st.gate[0],st.gate[1]+34];
     else if(near.type==='npc'){const n=placeNpcs().find(v=>v.b.id===near.b.id);
       if(n)p=[n.x,n.y+6]}
-    x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
+    x.strokeStyle='#ffd75e';x.lineWidth=3.5;x.setLineDash([9,7]);x.beginPath(); /* v318 dashed interact ring, never a second hero ring */
     x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);
-    x.stroke();
+    x.stroke();x.setLineDash([]);
     if(near.type==='returnGate')
       label(st.gate[0],st.gate[1]-150,'🏰 برگشت به شهر خاکستر','#ffd75e')}
   x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();

@@ -61,14 +61,16 @@
     drawFrame(img,idx,n.x,n.y,128,n.dir,1,0,
       st.mode==='walk'?.014*n.dir:0,
       {cols:18,cell:160,phase:st.phase,moving:st.mode==='walk'});
-    if(near&&near.type==='npc'&&near.b===n.b){
-      const away=dist(hero.x,hero.y,n.x,n.y)<120?(hero.x<n.x?92:-92):0;
-      label(n.x+away,n.y-188,n.b.icon+' '+n.b.npc,n.b.acc)}
+    label(n.x,n.y-146,n.b.icon+' '+n.b.npc,n.b.acc,19,true);
+    /* v318 every NPC named above the body, not only when near */
     const q=S.quests[n.b.id];
     x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
     x.fillStyle=q&&q.state==='ready'?'#7affa8':'#ffd75e';
-    x.fillText(!q||q.state==='done'?'!':q.state==='ready'?'?':'',
-      n.x+34,n.y-128+Math.sin(T*1.6+n.t)*2);
+    const qm=!q||q.state==='done'?'!':q.state==='ready'?'?':'';
+    x.lineWidth=5;x.strokeStyle='rgba(10,8,20,.9)';
+    x.strokeText&&x.strokeText(qm,n.x,n.y-172+Math.sin(T*1.6+n.t)*2);
+    x.fillText(qm,n.x,n.y-172+Math.sin(T*1.6+n.t)*2);
+    /* v318 quest marker centred over head, not floating east */
   };
 
   window.__npcPaintedUnified312={

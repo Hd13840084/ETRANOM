@@ -19,7 +19,7 @@ assert.match(idx,/rootwood:\{name:'روت‌وود'[^}]*returnTo:\[430,1040\]/);
 assert.match(idx,/ironhollow:\{name:'آیرون‌هالو'[^}]*returnTo:\[1610,1040\]/);
 /* canvas quality floor + joystick snap + solid ring + no scratch arcs */
 assert.match(idx,/perfScale>\.3/);
-assert.match(idx,/Math\.abs\(dx\)<Math\.abs\(dy\)\*\.46/);
+assert.match(idx,/Math\.abs\(dx\)<Math\.abs\(dy\)\*\.62/);
 assert.match(idx,/setLineDash\(\[\]\).*#ffe14d/s);
 assert.ok(!idx.includes('Math.PI*.15,Math.PI*.85'));
 const v290=fs.readFileSync('assets/live-faults-v290.js','utf8');

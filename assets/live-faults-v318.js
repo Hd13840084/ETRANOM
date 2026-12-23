@@ -1,0 +1,79 @@
+/* v318 live-fault fixes from the v309-v315 browser check.
+   Root fixes in index/v309/v312/collision: no login-form flash, FPS
+   average+worst on the pill, status box opens the hero sheet, appearance
+   label no longer contradicts the class, stat spacing, panel paging,
+   map bottom note clear of nodes, region-10 name inside the frame,
+   minimap squares named + red dot clamped, every NPC named with the
+   quest marker over the head, well basin on its collision ellipse with
+   a stone rim and a short sign, dashed interact ring, cardinal tap
+   slides around a basin, stronger joystick cardinal snap.
+   Here: NPC stroll kept in front of its building (never legs-only
+   behind the facade), signs kept clear of the minimap/HUD corner, and
+   a stale-badge check that asks the server for the current index
+   instead of blind reloads. No extra button, no new SQL, Eron
+   resources untouched, rich-city design v291 NOT applied. */
+
+/* --- NPC stroll in front of the building baseline: Mira/Arden/Tala
+   were drawn behind the facade (legs only) because their stroll line
+   sat above the building front depth. --- */
+const _npcState318=npcState;
+npcState=function(n){
+  const st=_npcState318(n);
+  if(n&&n.b&&typeof n.b.y==='number'&&st.y<n.b.y+86)st.y=n.b.y+86;
+  return st;
+};
+
+/* --- signs clear of the HUD/minimap corner: a west-gate sign was
+   clipped under the minimap. Shift such labels right/down in world
+   units using the camera zoom carried in viewBox. --- */
+const _label318=label;
+label=function(px,py,text,acc,size,noStack){
+  if(viewBox&&viewBox.z){
+    const z=viewBox.z;
+    if(px<viewBox.x0+270/z&&py<viewBox.y0+230/z)
+      py=viewBox.y0+230/z;
+  }
+  _label318(px,py,text,acc,size,noStack);
+};
+
+/* --- stale badge: if this index is older than the exact link asked
+   for, ask the server (no-store) whether the new index is actually
+   deployed yet; reload cache-busted only when it is, otherwise wait
+   and re-check a bounded number of times. No blind cb reloads. --- */
+(function(){
+  try{
+    const buildN=+(BUILD.match(/v(\d+)$/)||[])[1]||0;
+    const want=+((new URLSearchParams(location.search).get('v')||'')
+      .match(/v(\d+)$/)||[])[1]||0;
+    if(!want||want<=buildN)return;
+    let checks=0;
+    const check=()=>{
+      checks++;
+      fetch(location.pathname+'?fresh='+Date.now(),
+        {cache:'no-store'}).then(r=>r.text()).then(t=>{
+        const m=t.match(/hidden-timers-v(\d+)|live-faults-v(\d+)|-v(\d+)'/);
+        const served=m?+(m[1]||m[2]||m[3]):0;
+        if(served>=want){
+          const u=new URL(location.href);
+          u.searchParams.set('cb',String(Date.now()));
+          location.replace(u.toString());
+        }else if(checks<6)setTimeout(check,4000);
+      }).catch(()=>{if(checks<6)setTimeout(check,4000)});
+    };
+    setTimeout(check,600);
+  }catch(e){}
+})();
+
+window.__liveFaults318={
+  authFormHiddenWhileChecking:true,
+  fpsPillAvgWorst:true,statusOpensHeroSheet:true,
+  appearanceLabelNotClass:true,statSpacing:true,panelPaging:true,
+  mapBottomNoteClear:true,region10NameInside:true,
+  minimapSquaresNamed:true,minimapDotClamped:true,
+  npcAlwaysNamed:true,questMarkerOverHead:true,
+  npcStrollInFrontOfBuilding:true,signClearOfMinimap:true,
+  wellBasinOnCollision:true,wellStoneRim:true,wellShortSign:true,
+  interactRingDashed:true,cardinalTapSlides:true,
+  joystickSnap:.62,keyTapSteps:26,
+  staleBadgeServerChecked:true,
+  richCityDesignApplied:false,newSql:false,extraButton:false};

@@ -64,10 +64,10 @@ assert.ok(fs.readFileSync('assets/city-ground-syntax-v283.js','utf8')
 assert.ok(v290.includes('globalAlpha=.62'));
 
 /* key tap by simulation steps; joystick screen-true snap */
-assert.match(idx,/keyPulseSteps\[e\.code\]=18/);
+assert.match(idx,/keyPulseSteps\[e\.code\]=26/);
 assert.match(idx,/keyPulseSteps\[c\]--/);
 assert.match(idx,/function joyVector303/);
-assert.match(idx,/Math\.abs\(dx\)<Math\.abs\(dy\)\*\.46/);
+assert.match(idx,/Math\.abs\(dx\)<Math\.abs\(dy\)\*\.62/);
 assert.match(idx,/if\(m<\.14\)return\{x:0,y:0\}/);
 
 /* reload position + auto-login retry */
