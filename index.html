@@ -125,7 +125,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-class-skills-v185'; /* v185 real class skill menu in battle card: 3 named skills per class (lv1/5/10), own mana cost + damage multiplier or heal, locked shown with level, same list in main menu; v184 Avalim-like battle card frame: VS, HP/MP bars, normal attack / skills / defend-dodge / item / flee, end-of-battle report, source death penalty 3% XP + 1% gold, no level drop; v183 no dark edge band (camera never overscrolls plate + plate edge pixels extended into any zoom-out margin), NPC nameplate shifts away from hero so it never covers him; v182 uniform collision (city/settlement gates, NPCs, keeper), fresh interact check, no stale button after travel, spawns off arches, labels clamped on screen, one gate label at a time; v181 bounds+collision; v180 solid monster medallion body + always-visible place pill + corner camera padding + red mob near-ring; v179 region readability: no permanent label over hero (place+levels in minimap HUD), big named monsters on the path, golden hero marker, smaller gate labels; v178 fresh start deletes everything of the player from Supabase database first, autosave blocked, then local save cleared and hero creation page; v177 entry exact v175 approved design pieces combined by code + hardened Supabase hero/stats; v176 entry name+class selection + Supabase hero/stats; v174 stat effects defined + shown in menu, speed=first strike; v173 stats engine: one central 10-stat motor for all 10 classes, exact 40 specs, monsters, NPCs and creatures; v172 regions redo exact v171 approved: 10 hubs + 50 zones redrawn from scratch exactly like the 3 settlements, five zone entrances around each hub camp, each zone own entrance, old landscape region plates deleted and replaced; v168 instant loading exact v167 design approved by Eron: 3 settlements + 10 regions + 50 zones preloaded and decoded in background before entry, gate boost, neighbours warmed, immutable asset cache, no extra buttons; v166 regions separate exact v165 design approved by Eron: 10 separate region maps each with own entrance, each region 5 separate zone maps each own entrance, old compressed combined map deleted, online players in regions; v162 FPS first, adaptive-resolution cooldown; v158 city NPCs only; v157 settlements complete; v154 cats stay on open plaza ground, never on clinic roof edge; design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, old unnatural motion replaced, no extra buttons */
+const BUILD='2026-12-23-loot-bag-v186'; /* v186 region loot+bag sell-all; v185 class skills; v184 battle card; v183 edge/label; v182 collision/interact; v181 bounds; v180 monster body+place pill; v179 region readability; v178 fresh start; v177/v176 entry+class; v174/v173 stats engine; v172 10 regions x5 zones; v168 preload; v157 settlements; v138 Ash City */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -304,9 +304,9 @@ const SETTLEMENT_BUILDINGS=Object.entries(SETTLEMENTS).flatMap(([sid,st])=>st.bu
 const ALL_B=[...B.map(b=>({...b,returnScene:'city'})),...SETTLEMENT_BUILDINGS];
 const OUTDOOR_NPCS=['grain-mill','grain-bakery','grain-farmhouse','grain-herbhouse','root-hunters','root-carpenter','root-apiary','iron-smelter','iron-mine','iron-stonecutter'];
 const CATS=[{x:900,y:1160,c:0,a:0,dir:1,phase:0,pause:1.2,tx:900,ty:1160},{x:1160,y:1120,c:1,a:2,dir:-1,phase:2,pause:.4,tx:1160,ty:1120},{x:1024,y:1330,c:1,a:4,dir:1,phase:4,pause:2,tx:1024,ty:1330}]; /* cats wander, pause, turn and step naturally */
-let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,quests:{},done:{},zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
+let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,loot:{},quests:{},done:{},zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
 try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem('etranom-simple-v1');
- if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;}}}catch(e){}
+ if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;if(o.loot&&typeof o.loot==='object')S.loot=o.loot;}}}catch(e){}
 if(!S.atkBonus&&S.atk>14)S.atkBonus=Math.max(0,S.atk-(12+S.lv));if(!S.defBonus&&S.def>6)S.defBonus=Math.max(0,S.def-(4+Math.floor(S.lv/2))); /* v173 migrate old atk/def into equipment/service bonus, stats engine owns the rest */
 const maxHp=()=>heroStats().derived.maxHp,maxMp=()=>heroStats().derived.maxMp,xpNeed=()=>S.lv*100;
 function refreshHeroStats(){const e=heroStats();S.atk=e.type==='magic'?e.derived.magAtk:e.derived.physAtk;S.def=e.derived.physDef;S.hp=clamp(S.hp,0,e.derived.maxHp);S.mp=clamp(S.mp,0,e.derived.maxMp);return e}
@@ -403,6 +403,22 @@ function heroSkills(){const cls=S.cls&&CLASS_SKILLS[S.cls]?S.cls:(S.heroStyle?'r
 function skillBtns(){return heroSkills().map((k,i)=>{const locked=S.lv<k[2],noMp=S.mp<k[3];
  return '<button class="btn'+(i===0?' gold':'')+'" '+(locked||noMp?'disabled style="opacity:.45"':'')+' onclick="battleAct(\'skill'+i+'\')">'+k[1]+' '+k[0]+' — '+(k[5]==='heal'?'درمان '+fa(k[4])+'٪ جان':'آسیب ×'+fa(k[4]))+' — 🔷 '+fa(k[3])+(locked?' — 🔒 سطح '+fa(k[2]):noMp?' — مانا کم':'')+'</button>'}).join('')}
 function showSkills(){openPanel('<h2>✨ مهارت‌های '+heroStats().className+'</h2>'+heroSkills().map(k=>'<div class="item">'+k[1]+' <b>'+k[0]+'</b> — '+(k[5]==='heal'?'درمان '+fa(k[4])+'٪ جان':'آسیب ×'+fa(k[4]))+' — 🔷 '+fa(k[3])+' مانا — '+(S.lv>=k[2]?'✅ باز':'🔒 سطح '+fa(k[2]))+'</div>').join('')+closeBtn)} /* v185 */
+/* v186 region loot: one material per region [name,icon,sellPrice], drop chance by rank + luck */
+const REGION_LOOT=[['زغال روح','🔥',8],['نی مه‌آلود','🌫️',14],['خز یخی','❄️',22],['نیش عقرب شن','🦂',32],['تراشه کریستال بنفش','🔮',45],['سنگ گدازه','🌋',60],['استخوان گورستان','💀',78],['صدف طوفان','🐚',98],['پر ابر','🪶',125],['تراشه ابسیدین','⬛',160]];
+function rollLoot(mob,ee,he){const out=[];if(!mob)return out;if(!S.loot||typeof S.loot!=='object')S.loot={};
+ const rank=ee.rank||'normal',base={normal:.55,elite:.85,brute:.75,miniboss:1,boss:1}[rank]?? .55;
+ const chance=Math.min(1,base+Math.min(.2,(he.stats.luk||0)*.003));
+ if(Math.random()<chance){const qty=rank==='miniboss'||rank==='boss'?3:rank==='brute'?2:rank==='elite'&&Math.random()<.5?2:1;
+  const key='r'+mob.region;S.loot[key]=(S.loot[key]||0)+qty;const m=REGION_LOOT[mob.region-1];out.push(m[1]+' '+m[0]+': +'+fa(qty))}
+ if(Math.random()<.12){S.pot++;out.push('🧪 معجون جان: +۱')}
+ if((rank==='miniboss'||rank==='boss')&&Math.random()<.25){S.loot.shard=(S.loot.shard||0)+1;out.push('💎 تکه روح: +۱')}
+ return out}
+function lootHtml(){if(!S.loot||typeof S.loot!=='object')S.loot={};let rows='',total=0;
+ REGION_LOOT.forEach((m,i)=>{const q=S.loot['r'+(i+1)]||0;if(q>0){rows+='<br>'+m[1]+' '+m[0]+': '+fa(q)+' (هرکدام 🪙 '+fa(m[2])+')';total+=q*m[2]}});
+ if(S.loot.shard>0)rows+='<br>💎 تکه روح: '+fa(S.loot.shard)+' (فروختنی نیست؛ برای سلاح روح)';
+ return{rows,total}}
+function sellLoot(){const{total}=lootHtml();if(total<1)return toast('ماده‌ای برای فروش نداری.');
+ REGION_LOOT.forEach((m,i)=>{S.loot['r'+(i+1)]=0});S.coins+=total;hud();save();closePanel();toast('🪙 مواد فروخته شد: +'+fa(total)+' سکه')} /* v186 */
 function battlePanel(){if(!battle)return;const he=heroStats(),ee=battle.enemy; /* v184 battle card frame */
  if(battle.view==='skills'){openPanel('<h2>✨ مهارت‌های '+he.className+'</h2><div class="sub">🔷 مانا: '+fa(Math.round(S.mp))+' / '+fa(maxMp())+' — مهارت را انتخاب کن؛ بعد نوبت حریف است.</div><div class="row" style="flex-direction:column;align-items:stretch">'+skillBtns()+'</div><div class="row"><button class="btn" onclick="battle.view=null;battlePanel()">↩️ برگشت به نبرد</button></div>');return} /* v185 skill menu */
  const bar=(v,m,c)=>'<div class="bar"><i style="width:'+clamp(v/m*100,0,100)+'%;background:'+c+'"></i><span>'+fa(Math.max(0,Math.round(v)))+' / '+fa(m)+'</span></div>';
@@ -427,7 +443,7 @@ function battleAct(a){if(!battle)return;
  else{const hit=statDamage(he,ee,false);
   if(hit.miss)battle.log.push('💨 حمله‌ات خطا رفت؛ حریف جاخالی داد.');
   else{battle.hp-=hit.dmg;battle.log.push((hit.type==='magic'?'🔮 ':'⚔️ ')+fa(hit.dmg)+' آسیب زدی'+(hit.crit?' 💥 بحرانی!':'')+'.')}}
- if(battle.hp<=0){const mob=battle.mob,lv=ee.lv,reward=Math.round((mob?40+lv*9:50+S.lv*8)*(1+he.stats.luk/200)),xpGain=mob?30+lv*4:35,foe=(mob?mob.mobIcon+' '+mob.mob:'🏟️ حریف تمرینی');S.coins+=reward;S.skin++;battle=null;gainXp(xpGain);if(mob)defeatedMobs[mob.region+'-'+mob.zi+'-'+(mob.mi||0)]=Date.now()+90000;event('arena');hud();save();openPanel('<h2>🏆 گزارش پایان نبرد</h2><div class="item">'+foe+' شکست خورد.<br>⭐ تجربه: +'+fa(xpGain)+'<br>🪙 سکه: +'+fa(reward)+'<br>🦴 پوست خاکستر: +۱<br>❤️ جان باقی‌مانده: '+fa(Math.round(S.hp))+' / '+fa(maxHp())+'</div>'+closeBtn);return} /* v184 end-of-battle report */
+ if(battle.hp<=0){const mob=battle.mob,lv=ee.lv,reward=Math.round((mob?40+lv*9:50+S.lv*8)*(1+he.stats.luk/200)),xpGain=mob?30+lv*4:35,foe=(mob?mob.mobIcon+' '+mob.mob:'🏟️ حریف تمرینی');S.coins+=reward;const lootLines=rollLoot(mob,ee,he);battle=null;gainXp(xpGain); /* v186 loot */if(mob)defeatedMobs[mob.region+'-'+mob.zi+'-'+(mob.mi||0)]=Date.now()+90000;event('arena');hud();save();openPanel('<h2>🏆 گزارش پایان نبرد</h2><div class="item">'+foe+' شکست خورد.<br>⭐ تجربه: +'+fa(xpGain)+'<br>🪙 سکه: +'+fa(reward)+(lootLines.length?'<br>🎁 غنیمت:<br>'+lootLines.join('<br>'):'<br>🎁 غنیمتی نیفتاد.')+'<br>❤️ جان باقی‌مانده: '+fa(Math.round(S.hp))+' / '+fa(maxHp())+'</div>'+closeBtn);return} /* v184 end-of-battle report */
  const eh=statDamage(ee,he,false);
  if(eh.miss)battle.log.push('💨 جاخالی دادی؛ حمله حریف خطا رفت.');
  else{const taken=a==='def'?Math.max(1,Math.round(eh.dmg/2)):eh.dmg;S.hp-=taken;battle.log.push('🩸 حریف '+fa(taken)+' آسیب زد'+(eh.crit?' 💥 بحرانی!':'')+(a==='def'?' (دفاع نصفش کرد)':'')+'.')}
@@ -440,7 +456,7 @@ function showQuests(){let h='<h2>📜 مأموریت‌ها</h2>';let any=false;
 function showMap(){openPanel('<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر، هر ۳ آبادی و هر ۱۰ منطقه جدا با ۵۰ محدوده جدا ساخته شده‌اند؛ از دروازه شمالی شهر وارد ورودی منطقه ۱ شو، داخل هر منطقه از ورودی هر محدوده واردش شو.</div>'+
   REGIONS.map(r=>'<div class="item">'+r.icon+' <b>منطقه '+fa(r.n)+' — '+r.name+'</b> (سطح '+fa((r.n-1)*10+1)+' تا '+fa(r.n*10)+')<br>'+r.zones.map((z,i)=>fa(i+1)+'. '+z).join(' &nbsp; ')+'</div>').join('')+closeBtn)}
 document.querySelectorAll('.qb').forEach(btn=>btn.addEventListener('click',()=>{beep(620);const p=btn.dataset.p;
- if(p==='bag')openPanel('<h2>🎒 کیف</h2><div class="item">🧪 معجون جان: '+fa(S.pot)+'<br>🦴 پوست خاکستر: '+fa(S.skin)+'<br>🪙 سکه: '+fa(S.coins)+'</div><div class="row"><button class="btn gold" onclick="drink()">🧪 خوردن معجون</button></div>'+closeBtn);
+ if(p==='bag'){const L=lootHtml();openPanel('<h2>🎒 کیف</h2><div class="item">🧪 معجون جان: '+fa(S.pot)+'<br>🦴 پوست خاکستر: '+fa(S.skin)+L.rows+'<br>🪙 سکه: '+fa(S.coins)+'</div><div class="row"><button class="btn gold" onclick="drink()">🧪 خوردن معجون</button>'+(L.total>0?'<button class="btn" onclick="sellLoot()">💰 فروش همه مواد (🪙 '+fa(L.total)+')</button>':'')+'</div>'+closeBtn)} /* v186 bag */
  if(p==='quests'){let h='<h2>📜 مأموریت‌ها</h2>';let any=false;
   for(const b of ALL_B){const q=S.quests[b.id];if(q&&q.state!=='done'){any=true;h+='<div class="item">'+b.icon+' <b>'+q.title+'</b> — '+q.text+(q.state==='ready'?' ✅ آماده تحویل':'')+'</div>'}}
   if(!any)h+='<div class="sub">مأموریت فعالی نداری؛ کنار هر NPC برو و تعامل بزن.</div>';openPanel(h+closeBtn)}
@@ -987,6 +1003,7 @@ function applyCloudCityState(city){
  if(city.heroCreated||validHeroName(city.heroName))heroExists=true;
  if(city.quests&&typeof city.quests==='object')S.quests=city.quests;
  if(city.done&&typeof city.done==='object')S.done=city.done;
+ if(city.loot&&typeof city.loot==='object')S.loot=city.loot; /* v186 loot in cloud save */
  hud()}
 async function loadAccountData(){
  try{
@@ -1136,7 +1153,7 @@ async function createHero(){
      .update({display_name:name,player_level:1,player_class:pickedClass,updated_at:row.updated_at}).eq('user_id',currentUser.id);
     if(updErr)throw updErr}}
   const e=classStats(pickedClass,'',1),derived=serverStats&&serverStats.derived?serverStats.derived:e.derived;
-  Object.assign(S,{lv:1,xp:0,coins:100,hp:derived.maxHp,mp:derived.maxMp,pot:3,atkBonus:0,defBonus:0,skin:0,
+  Object.assign(S,{lv:1,xp:0,coins:100,hp:derived.maxHp,mp:derived.maxMp,pot:3,atkBonus:0,defBonus:0,skin:0,loot:{},
    cls:pickedClass,spec:'',heroName:name,heroCreated:1,heroStyle:pickedClass==='ranger'?1:0,quests:{},done:{},px:1024,py:1160});
   scene='city';curB=null;hero.x=1024;hero.y=1160;hero.face='s';
   heroExists=true;profileName=name;$('heroName').textContent=name;
