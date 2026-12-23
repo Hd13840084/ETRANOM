@@ -125,7 +125,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-tap-steer-v187'; /* v187 tap-to-move steers around obstacles; v186 region loot+bag sell-all; v185 class skills; v184 battle card; v183 edge/label; v182 collision/interact; v181 bounds; v180 monster body+place pill; v179 region readability; v178 fresh start; v177/v176 entry+class; v174/v173 stats engine; v172 10 regions x5 zones; v168 preload; v157 settlements; v138 Ash City; exact v175 approved design pieces combined by code; v143 legs slower */
+const BUILD='2026-12-23-label-hud-v188'; /* v188 labels clear of HUD top/bottom, interior fixed labels only in view, hero ring on feet; v187 tap-to-move steers around obstacles; v186 region loot+bag sell-all; v185 class skills; v184 battle card; v183 edge/label; v182 collision/interact; v181 bounds; v180 monster body+place pill; v179 region readability; v178 fresh start; v177/v176 entry+class; v174/v173 stats engine; v172 10 regions x5 zones; v168 preload; v157 settlements; v138 Ash City; exact v175 approved design pieces combined by code; v143 legs slower */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -645,7 +645,7 @@ function rr(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py
 function shadow(px,py,rx){x.fillStyle='#00000038';x.beginPath();x.ellipse(px,py,rx,rx*.32,0,0,7);x.fill()}
 const labelW={};let viewBox=null; /* v182 current camera view for label clamping */
 function label(px,py,text,acc,size){const fs=size||25;x.font='800 '+fs+'px Vazirmatn,Tahoma';const key=fs+'|'+text;const w=labelW[key]||(labelW[key]=x.measureText(text).width+fs*1.2);
- if(viewBox){px=clamp(px,viewBox.x0+w/2+8,viewBox.x1-w/2-8);py=clamp(py,viewBox.y0+fs*1.7,viewBox.y1-8)} /* v182 nameplate never clipped under HUD/off screen */
+ if(viewBox){px=clamp(px,viewBox.x0+w/2+8,viewBox.x1-w/2-8);py=clamp(py,viewBox.y0+(viewBox.top||0)+fs*1.42,viewBox.y1-(viewBox.bot||0))} /* v188 label box fully below top HUD stack and above bottom act button, never clipped under either */
  x.fillStyle='#1a1230e6';rr(px-w/2,py-fs*1.36,w,fs*1.6,12);x.fill();x.strokeStyle=acc||'#d4af37';x.lineWidth=2.5;x.stroke();
  x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';x.fillText(text,px,py-fs*.52)}
 let T=0;
@@ -836,7 +836,7 @@ function drawCity(cam){ /* exact v141 wall city plate, animated hero/NPC/entranc
   else if(near.type==='npc'){const n=npcs.find(v=>v.b===near.b);p=[n.x,n.y+6]}
   x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
   x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
- x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+6,34,12,0,0,7);x.stroke();
+ x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+2,32,10,0,0,7);x.stroke(); /* v188 ring hugs feet baseline, not detached below */
  const ents=[];
  for(const b of B)ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b===b)}); /* v144 one label at a time: building label only at entrance, NPC label only at NPC */
  ents.push({y:FOUNTAIN.y+60,x:FOUNTAIN.x,f:drawFountain});
@@ -861,7 +861,7 @@ function drawSettlement(cam){const st=SETTLEMENTS[scene],photo=settlementPhoto(s
   else if(near.type==='npc'){const n=placeNpcs().find(v=>v.b.id===near.b.id);p=[n.x,n.y+6]}
   x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke();
   if(near.type==='returnGate')label(st.gate[0],st.gate[1]-150,'🏰 برگشت به شهر خاکستر','#ffd75e')}
- x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+6,34,12,0,0,7);x.stroke();
+ x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+2,32,10,0,0,7);x.stroke(); /* v188 ring hugs feet baseline, not detached below */
  const ents=[];
  for(const b of placeBuildings())ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b.id===b.id)});
  for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
@@ -882,7 +882,7 @@ function drawRegionScene(cam){const i=sceneInfo(),R=REGIONS[i.r-1],photo=regionP
   if(d<430&&d===gateMin)label(g.x,g.y-112,g.t,'#ffd75e',20)}) /* v179 smaller gate marker, label only when near */ /* each region and zone own entrance glow and label */
  if(near&&near.x!==undefined){x.strokeStyle=near.type==='mob'?'#ff5a5a':'#ffd75e';x.lineWidth=4;x.beginPath(); /* v180 red mob near-ring, gold only for hero/gates */
   x.ellipse(near.x,near.type==='mob'?near.y+8:near.y+34,46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
- x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+6,34,12,0,0,7);x.stroke();
+ x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+2,32,10,0,0,7);x.stroke(); /* v188 ring hugs feet baseline, not detached below */
  const ents=[];
  if(i.kind==='zone'){const z=zoneObj(i.r,i.zi);curZone=z;
   MOB_POINTS.forEach((mp,mi)=>{if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())return;
@@ -914,8 +914,9 @@ function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b); /* v142
   x.fillText(b.icon+' '+b.name+' در حال بارگذاری…',z.cx,850);
   x.font='800 24px Vazirmatn,Tahoma';x.fillStyle='#cbb8ff';
   x.fillText(im._tries>1?'اتصال کند است؛ تلاش دوباره '+fa(im._tries)+' از ۴':'چند لحظه صبر کن…',z.cx,905);return}
- label(z.cx,150,b.icon+' '+b.npc+' — '+b.name,b.acc,32);
- b.sec.forEach((s,i)=>label(z.cx+(i-1)*(z.w/3.35),255,b.icon+' '+s,b.acc,28));
+ const _inY=y=>!viewBox||(y>viewBox.y0-60&&y<viewBox.y1+60); /* v188 fixed interior labels only when their place is in view, never clamp-stacked under HUD */
+ if(_inY(150))label(z.cx,150,b.icon+' '+b.npc+' — '+b.name,b.acc,32);
+ if(_inY(255))b.sec.forEach((s,i)=>label(z.cx+(i-1)*(z.w/3.35),255,b.icon+' '+s,b.acc,28));
  const frames=b.frames||null,base=frames?frames[0]:NPC_BASE[B.indexOf(b)],fr=i=>frames?frames[i]:base+i,keeperImg=frames?settlementNpcAnim:npcAnim;
  const keeperQ=(T*.22+B.indexOf(b)*.37)%1; /* keeper talk/work animation: work bursts, pause, talk; v152 slower */
  const keeperF=keeperQ<.52?seqFrame([fr(2),fr(1)],T*.55,0):seqFrame([fr(1),fr(0)],T*.40,0); /* v152 keeper calm, no ghost blend */
@@ -932,10 +933,11 @@ function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b); /* v142
   guestWalking?Math.max(0,Math.sin(guestTravel*Math.PI*5.5))*1.9:Math.sin(T*1.05)*.6,
   guestWalking?.012*guestDir:0,{next:guestF.next,mix:guestF.mix,sway:guestWalking?Math.sin(guestTravel*Math.PI*5.5)*1.0*guestDir:0})}); /* guest walk frame, indoor scale harmonized */
  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
+ x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+2,32,10,0,0,7);x.stroke(); /* v188 hero ring indoors too */
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
  x.strokeStyle=near&&near.type==='exit'?'#ffd75e':'rgba(255,215,94,.45)';x.lineWidth=4;x.beginPath();
  x.ellipse(z.cx,1668,58+Math.sin(T*5)*5,18+Math.sin(T*5)*2,0,0,7);x.stroke(); /* exit entrance ring only, no door shape */
- label(z.cx+146,1645,'⬇️ خروج',b.acc,30)}
+ if(_inY(1645))label(z.cx+146,1645,'⬇️ خروج',b.acc,30)} /* v188 exit label in view only, clamped above act button */
 let _miniKey='',_miniBg=null; /* v162 minimap plate/buildings/title cached, only hero dot redrawn */
 function drawMini(){const m=$('miniCv').getContext('2d');
  const photo=scene==='in'?null:scene==='city'?cityPhoto:isRegionScene()?regionPlate():settlementPhoto(scene),_sz=sceneSize(),mw=_sz.w,mh=_sz.h;
@@ -967,7 +969,7 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
  const act=$('act');const lbl=near?near.label:'✋ تعامل';
  if(act.textContent!==lbl)act.textContent=lbl;
  const op=near?1:.55;if(op!==actOp){actOp=op;act.style.opacity=op} /* v162 DOM write only on change */
- const cam=camera();viewBox={x0:cam.x-cam.viewW/2,x1:cam.x+cam.viewW/2,y0:cam.y-cam.viewH/2,y1:cam.y+cam.viewH/2}; /* v182 */
+ const cam=camera();viewBox={x0:cam.x-cam.viewW/2,x1:cam.x+cam.viewW/2,y0:cam.y-cam.viewH/2,y1:cam.y+cam.viewH/2,top:118/cam.z,bot:104/cam.z}; /* v188 HUD insets in world units: fps+place pill+online badge top, act button bottom */
  x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#14101f';x.fillRect(0,0,W,H);
  x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);
  if(scene==='city')drawCity(cam);else if(scene==='in')drawInterior();else if(isRegionScene())drawRegionScene(cam);else drawSettlement(cam);
