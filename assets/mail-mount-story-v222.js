@@ -51,12 +51,19 @@ const _drawCompanion340=drawCompanion;
 drawCompanion=function(){_drawCompanion340();drawMount()};
 window.__mountMap340={visiblePaintedBody:true,rentalVisible:true};
 window.__rentalMount342={namedPaintedRentals:Object.keys(RENTAL_MOUNTS),rentalTimerSeparate:true};
-function mountState(){if(!S.mounts||typeof S.mounts!=='object')S.mounts={};
-S.mounts.owned=S.mounts.owned||{};return S.mounts}
+function mountState(){if(!S.mounts||typeof S.mounts!=='object'||Array.isArray(S.mounts))S.mounts={};
+const owned={};if(S.mounts.owned&&typeof S.mounts.owned==='object')
+for(const k of Object.keys(MOUNTS))if(S.mounts.owned[k])owned[k]=isFinite(S.mounts.owned[k])?Math.min(Date.now(),Math.max(1,Math.floor(S.mounts.owned[k]))):1;
+S.mounts.owned=owned;
+if(!S.mounts.equipped||!MOUNTS[S.mounts.equipped]||!owned[S.mounts.equipped])S.mounts.equipped=null;
+return S.mounts}
+window.__mountStoryCaps376={mounts:Object.keys(MOUNTS),equippedOwnedOnly:true,storyChapters:10};
 function mountSpeedFactor(){const m=mountState();
 return m.equipped&&MOUNTS[m.equipped]?MOUNTS[m.equipped][3]:1}
-function storyState(){if(!S.story||typeof S.story!=='object')S.story={};
-S.story.choices=S.story.choices||{};return S.story}
+function storyState(){if(!S.story||typeof S.story!=='object'||Array.isArray(S.story))S.story={};
+const choices={};if(S.story.choices&&typeof S.story.choices==='object')
+for(let i=0;i<STORY.length;i++)if(S.story.choices[i]===0||S.story.choices[i]===1)choices[i]=S.story.choices[i];
+S.story.choices=choices;return S.story}
 const mailErr=e=>/v222|v358|schema cache|Could not find/.test(String(e&&e.message||e))?
 'صندوق پستی هنوز روی سرور فعال نشده است؛ SQL نسخه v358 باید در Supabase اجرا شود.':String(e&&e.message||e).slice(0,120);
 window.__namedMail358={namedAttachment:true,escrow:true,soulShardBound:true};
