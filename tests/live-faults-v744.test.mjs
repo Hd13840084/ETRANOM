@@ -5,7 +5,7 @@ assert.match(s,/live-faults-v744/);assert.ok(!s.includes('?v=736'));
 assert.match(s,/budget=W\*H>1200000\?460000/);assert.match(s,/Math\.max\(\.34,DPR/);
 assert.match(s,/ALL_B\.findIndex\(v=>v\.id===b\.id\)/);
 assert.ok(!/MOB_POINTS\.slice[\s\S]{0,300}type:'mob'/.test(s.split('function findNear')[1].split('function interact')[0]));
-assert.match(s,/painted-v'\+pv\+'\.webp' \/\* v742/);
+assert.match(s,/painted-v'\+pv\+'\.webp'/);
 assert.match(s,/src\.includes\('\?'\)/);
 assert.match(s,/mats:null,plot:null,houseBuild:null/);
 assert.match(a,/entrancePriority:true/);assert.match(a,/stableExit:true/);

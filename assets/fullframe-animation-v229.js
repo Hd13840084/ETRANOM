@@ -2,7 +2,7 @@
    transparent full-body monster sprites, 16-phase slice-warp in-between motion
    for hero/NPC/monsters at display rate, no live hue filter, FPS stats. */
 const monsterVariantAtlases={};
-function monsterVariantAtlas(r){if(!monsterVariantAtlases[r])monsterVariantAtlases[r]=loadPlate(new Image(),'assets/monsters-r'+r+'-variant-v229.webp?v='+BUILD);return monsterVariantAtlases[r]}
+function monsterVariantAtlas(r){if(!monsterVariantAtlases[r])monsterVariantAtlases[r]=loadPlate(new Image(),'assets/monsters-r'+r+'-variant-v229.webp');return monsterVariantAtlases[r]}
 /* correct atlas layout: zones 1-4 five cells, zone 5 six cells incl. boss */
 function monsterCellRect(cell){const zi=Math.floor(cell/6),mi=cell%6;return{x:mi*200+7,y:zi*200+7,w:186,h:186}}
 function drawSpriteBands(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,amp,lean){

@@ -19,7 +19,7 @@ for(const [cls,file] of [['assassin','hero-assassin-painted-v242'],
   ['priest','hero-priest-painted-v244'],
   ['shaman','hero-shaman-painted-v244'],
   ['summoner','hero-summoner-painted-v245']])
-  paintedSheets[cls]=loadPlate(new Image(),'assets/'+file+'.webp?v='+BUILD);
+  paintedSheets[cls]=loadPlate(new Image(),'assets/'+file+'.webp');
 (function(){
   const keep=[];
   function prune(current){

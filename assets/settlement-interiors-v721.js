@@ -1,0 +1,241 @@
+/* v745-v752 Eron-approved settlement interiors identity v721.
+   Actual pieces extracted from settlement-interiors-identity-design-v721.webp
+   are composed as separate depth entities for all 16 settlement interiors.
+   Grainfield warm bakery/granary, Rootwood living tree/herbalist/carpentry,
+   Ironhollow forge/crystal/mine rails. Flat settlement interior photos are
+   deleted and never loaded. Rich-city v291 remains NOT applied. */
+(function(){
+  const atlas=loadPlate(new Image(),'assets/settlement-interiors-v721.webp','high');
+  const P={
+    grain_wall_l:[770,516,330,390],grain_wall_r:[1104,516,332,390],
+    grain_oven:[1351,0,285,440],grain_counter:[672,1304,512,319],
+    grain_shelf:[1679,516,277,365],grain_wheat:[1440,516,235,370],
+    grain_rug:[919,1947,325,230],grain_crates:[324,1947,287,240],
+    grain_barrels:[615,1947,300,240],grain_floor:[835,950,360,328],
+    root_wall_l:[1640,0,357,430],root_tree:[0,0,471,512],
+    root_shelf:[475,0,247,500],root_counter:[1188,1304,445,315],
+    root_workbench:[0,1304,345,320],root_plants:[474,1628,297,290],
+    root_rug:[1473,1628,310,250],root_mushroom:[0,950,295,350],
+    root_lantern:[299,950,230,350],root_floor:[1199,950,360,328],
+    iron_wall_l:[0,516,354,430],iron_wall_r:[358,516,408,430],
+    iron_forge:[726,0,338,490],iron_counter:[0,1628,470,315],
+    iron_shelf:[1068,0,279,470],iron_cart:[349,1304,319,320],
+    iron_crystal:[533,950,298,330],iron_anvil:[1179,1628,290,270],
+    iron_rug:[0,1947,320,250],iron_floor:[1563,950,360,328],
+    iron_rails:[775,1628,400,280]};
+  const ID={
+    grainfield:{key:'grain',floor:'#8a6238',deep:'#4a301c',glow:'rgba(255,190,90,.20)',
+      wall:['grain_wall_l','grain_wall_r'],feature:'grain_oven',shelf:'grain_shelf',
+      counter:'grain_counter',rug:'grain_rug',floorPiece:'grain_floor',
+      props:['grain_wheat','grain_crates','grain_barrels','grain_shelf']},
+    rootwood:{key:'root',floor:'#5d6b35',deep:'#24351f',glow:'rgba(140,255,150,.16)',
+      wall:['root_wall_l','root_tree'],feature:'root_tree',shelf:'root_shelf',
+      counter:'root_counter',rug:'root_rug',floorPiece:'root_floor',
+      props:['root_plants','root_workbench','root_mushroom','root_lantern']},
+    ironhollow:{key:'iron',floor:'#55483f',deep:'#241d24',glow:'rgba(255,130,60,.18)',
+      wall:['iron_wall_l','iron_wall_r'],feature:'iron_forge',shelf:'iron_shelf',
+      counter:'iron_counter',rug:'iron_rug',floorPiece:'iron_floor',
+      props:['iron_cart','iron_crystal','iron_anvil','iron_rails']}};
+  const SPECIFIC={
+    'grain-mill':'grain_wheat','grain-bakery':'grain_oven',
+    'grain-granary':'grain_crates','grain-farmhouse':'grain_barrels',
+    'grain-herbhouse':'grain_wheat','grain-barn':'grain_barrels',
+    'root-hunters':'root_workbench','root-sawmill':'root_workbench',
+    'root-carpenter':'root_workbench','root-apiary':'root_lantern',
+    'root-herbalist':'root_mushroom','iron-smelter':'iron_forge',
+    'iron-mine':'iron_cart','iron-stonecutter':'iron_anvil',
+    'iron-hall':'iron_shelf','iron-cartwright':'iron_cart'};
+  function layout721(b){
+    const id=ID[b.settlement],h=hash721(b.id),flip=(h&1)===1;
+    const z=indoorSize(),guestSide=z.guest[0]>z.cx?1:-1;
+    const featureX=flip?1120:288,shelfX=flip?288:1120;
+    const specific=SPECIFIC[b.id]||id.feature;
+    const sideProps=id.props.filter(p=>p!==specific);
+    const props=[
+      {piece:specific,x:featureX,y:735,w:430,r:92},
+      {piece:id.shelf,x:shelfX,y:720,w:360,r:78},
+      {piece:sideProps[h%sideProps.length],x:190,y:1125,w:330,r:62},
+      {piece:sideProps[(h>>>3)%sideProps.length],x:1218,y:1125,w:330,r:62},
+      {piece:sideProps[(h>>>5)%sideProps.length],
+        x:guestSide>0?235:1173,y:1485,w:320,r:58}];
+    return{id,z,flip,featureX,shelfX,specific,props,
+      counter:{x:z.cx,y:1035,w:760,h:475,left:z.cx-360,right:z.cx+360,top:930,bottom:1035},
+      keeper:z.keeper,guest:z.guest,exit:[z.cx,1668]};
+  }
+  function guestPos721(b){
+    const z=indoorSize(),idx=Math.max(0,ALL_B.findIndex(v=>v.id===b.id));
+    const cyc=(T*.085+idx*.19)%1;
+    const travel=cyc<.4?ease(cyc/.4):cyc<.58?1:1-ease((cyc-.58)/.42);
+    return{x:z.guest[0]+(travel-.5)*132,y:z.guest[1],
+      dir:cyc<.5?1:-1,walking:cyc<.4||cyc>=.58,travel,idx};
+  }
+  function solid721(px,py,b){
+    const L=layout721(b||curB),z=L.z;
+    if(px<64||px>z.w-64||py<292||py>1696)return true;
+    if(py>1606&&Math.abs(px-z.cx)>66)return true;
+    if(px>L.counter.left&&px<L.counter.right&&py>L.counter.top&&py<L.counter.bottom)return true;
+    for(const p of L.props)if(dist(px,py,p.x,p.y)<p.r)return true;
+    const g=guestPos721(b||curB);
+    return dist(px,py,L.keeper[0],L.keeper[1])<22||dist(px,py,g.x,g.y)<21;
+  }
+  function piece721(name,cx,baseline,w,alpha,flip){
+    const p=P[name];if(!p||!plateReady(atlas))return false;
+    const h=w*p[3]/p[2];
+    x.save();x.globalAlpha=alpha==null?1:alpha;
+    x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
+    x.ellipse(cx,baseline+7,Math.min(190,w*.36),17,0,0,7);x.fill();
+    if(flip){x.translate(cx*2,0);x.scale(-1,1)}
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.drawImage(atlas,p[0],p[1],p[2],p[3],cx-w/2,baseline-h,w,h);
+    x.restore();return true;
+  }
+  let backKey='',backCanvas=null;
+  function drawBack721(b,L){
+    const z=L.z,id=L.id;
+    if(backKey!==b.id||!backCanvas){
+      backCanvas=backCanvas||document.createElement('canvas');
+      backCanvas.width=z.w;backCanvas.height=1760;backKey=b.id;
+      const g=backCanvas.getContext('2d'),old=x;
+      /* Draw the static room once into its own canvas by temporarily
+         pointing the shared context helpers at it. */
+      x=g;
+      const grd=g.createLinearGradient(0,0,0,1760);
+      grd.addColorStop(0,id.deep);grd.addColorStop(.36,id.floor);
+      grd.addColorStop(1,id.deep);g.fillStyle=grd;g.fillRect(0,0,z.w,1760);
+      if(plateReady(atlas)){
+        /* Actual v721 floor pieces, mirrored rows for perspective. */
+        for(let row=0;row<4;row++){
+          const y=760+row*285,w=500+row*95;
+          for(let col=-1;col<4;col++)
+            piece721(id.floorPiece,col*w+w/2+(row%2?80:-40),y+250,w,.88,(col+row)%2===0);
+        }
+        piece721(id.wall[0],250,650,620,1,false);
+        piece721(id.wall[1],1158,650,620,1,true);
+        if(b.settlement==='rootwood')piece721('root_tree',704,690,760,1,false);
+        if(b.settlement==='ironhollow')piece721('iron_rails',704,1510,760,.72,false);
+      }else{
+        g.fillStyle=id.deep;g.fillRect(0,0,z.w,610);
+        g.strokeStyle='rgba(255,225,170,.16)';g.lineWidth=5;
+        for(let py=700;py<1760;py+=130){g.beginPath();g.moveTo(0,py);
+          g.bezierCurveTo(z.w*.3,py-18,z.w*.7,py+18,z.w,py);g.stroke()}
+      }
+      const glow=g.createRadialGradient(z.cx,760,80,z.cx,760,760);
+      glow.addColorStop(0,id.glow);glow.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=glow;g.fillRect(0,0,z.w,1760);
+      x=old;
+    }
+    x.drawImage(backCanvas,0,0);
+  }
+  const _drawInterior721=drawInterior;
+  drawInterior=function(){
+    const b=curB;
+    if(!b||!b.settlement)return _drawInterior721();
+    const L=layout721(b),z=L.z,id=L.id;
+    x.fillStyle='#120d18';x.fillRect(-520,-520,2448,2800);
+    drawBack721(b,L);
+    const inY=y=>!viewBox||(y>viewBox.y0-80&&y<viewBox.y1+80);
+    if(inY(150))label(z.cx,150,b.icon+' '+b.npc+' — '+b.name,b.acc,24,true);
+    if(inY(255))b.sec.forEach((s,i)=>
+      label(z.cx+(i-1)*(z.w/3.35),255,b.icon+' '+s,b.acc,20,true));
+    const frames=b.frames||null,kRow=frames?(SETTLE_ROW[b.npc]||0):0,base=kRow*19;
+    const keeperQ=(T*.22+ALL_B.findIndex(v=>v.id===b.id)*.37)%1;
+    const keeperF=keeperQ<.52?seqFrame([base+2,base+1],T*.55,0)
+      :seqFrame([base+1,base],T*.40,0);
+    const gp=guestPos721(b),guestBase=((kRow+5)%11)*19;
+    const guestPhase=gp.travel*132/170;
+    const guestF=gp.walking?{idx:guestBase+3+(Math.floor(guestPhase*8)%8)}:{idx:guestBase};
+    const ents=[];
+    ents.push({y:1325,f:()=>piece721(id.rug,z.cx,1375,650,.96,false)});
+    for(const p of L.props)ents.push({y:p.y,f:()=>piece721(p.piece,p.x,p.y,p.w,1,p.x>z.cx)});
+    ents.push({y:L.keeper[1],f:()=>{
+      drawFrame(settlementNpcAnim,keeperF.idx,L.keeper[0],L.keeper[1],148,1,1,0,
+        Math.sin(T*.45)*.004,{cols:19,cell:160,sway:Math.sin(T*.55)*.7});
+      label(L.keeper[0],L.keeper[1]-148,
+        (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
+    ents.push({y:L.counter.y,f:()=>piece721(id.counter,z.cx,L.counter.y,L.counter.w,1,false)});
+    ents.push({y:gp.y,f:()=>{
+      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,140,gp.dir,1,0,
+        gp.walking?.012*gp.dir:0,{cols:19,cell:160,phase:guestPhase,
+          moving:gp.walking,sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
+      const st=guestErrandState729(b);
+      label(gp.x,gp.y-132,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
+        guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
+    ents.push({y:hero.y,f:()=>drawHero(heroAlpha)});
+    ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
+    drawHeroRing();
+    ents.sort((a,b2)=>a.y-b2.y).forEach(e=>e.f());
+    const pulse=5+Math.sin(T*5)*3;
+    x.save();x.strokeStyle=near&&near.type==='exit'?'#ffe27a':'rgba(255,215,94,.62)';
+    x.lineWidth=5;x.shadowColor=b.acc;x.shadowBlur=18;
+    x.beginPath();x.ellipse(z.cx,1668,82+pulse,25+pulse*.35,0,0,7);x.stroke();
+    x.lineWidth=2;x.beginPath();x.ellipse(z.cx,1668,58+pulse,17+pulse*.25,0,0,7);x.stroke();
+    x.restore();
+    if(inY(1612))label(z.cx,1612,'⬇️ خروج',b.acc,20,true);
+  };
+  const _solid721=solidAt;
+  solidAt=function(px,py){
+    if(scene==='in'&&curB&&curB.settlement)return solid721(px,py,curB);
+    return _solid721(px,py);
+  };
+  const _findNear721=findNear;
+  findNear=function(){
+    if(scene==='in'&&curB&&curB.settlement&&!entranceAnim){
+      const L=layout721(curB),g=guestPos721(curB);
+      if(hero.y>1430||dist(hero.x,hero.y,L.exit[0],1660)<260)
+        return{type:'exit',tx:L.exit[0],ty:1628,label:'⬇️ خروج از '+curB.name};
+      const dk=dist(hero.x,hero.y,L.keeper[0],1060);
+      const dg=dist(hero.x,hero.y,g.x,g.y);
+      const de=dist(hero.x,hero.y,L.exit[0],1660);
+      if(dk<230&&dk<=dg)return{type:'keeper',tx:L.keeper[0],ty:1060,
+        label:'✋ صحبت با '+curB.npc};
+      if(dg<230)return{type:'guest721',tx:g.x,ty:g.y+56,
+        label:'✋ صحبت با '+guestOf721(curB).name};
+      if(de<300)return{type:'exit',tx:L.exit[0],ty:1628,
+        label:'⬇️ خروج از '+curB.name};
+      const far=dk<=dg&&dk<=de?{type:'keeper',tx:L.keeper[0],ty:1060,
+          label:'🚶 رفتن پیش '+curB.npc}
+        :dg<=de?{type:'guest721',tx:g.x,ty:g.y+56,
+          label:'🚶 رفتن پیش '+guestOf721(curB).name}
+        :{type:'exit',tx:L.exit[0],ty:1628,label:'🚶 رفتن به خروج '+curB.name};
+      far.far=true;return far;
+    }
+    return _findNear721();
+  };
+  const _interiorPhoto721=interiorPhoto;
+  interiorPhoto=function(b){
+    if(b&&b.settlement)return atlas; /* flat settlement photo never loads */
+    return _interiorPhoto721(b);
+  };
+  const _drawMini721=drawMini;
+  drawMini=function(){
+    _drawMini721();
+    if(scene!=='in'||!curB||!curB.settlement)return;
+    const el=document.getElementById('miniCv');if(!el)return;
+    const m=el.getContext('2d'),L=layout721(curB),z=L.z,g=guestPos721(curB);
+    const X=v=>14+v/z.w*272,Y=v=>38+v/1760*184;
+    m.save();m.direction='rtl';m.textAlign='center';
+    m.fillStyle='rgba(20,16,24,.92)';m.fillRect(8,30,284,202);
+    m.strokeStyle=curB.acc;m.lineWidth=3;m.strokeRect(8,30,284,202);
+    m.fillStyle='rgba(255,207,122,.95)';
+    for(const p of L.props){m.beginPath();m.arc(X(p.x),Y(p.y),5,0,7);m.fill()}
+    m.fillStyle='rgba(122,90,50,.95)';
+    m.fillRect(X(L.counter.left),Y(L.counter.top),
+      X(L.counter.right)-X(L.counter.left),Math.max(7,Y(L.counter.bottom)-Y(L.counter.top)));
+    m.font='900 15px Vazirmatn,Tahoma';m.lineWidth=5;
+    m.strokeStyle='rgba(10,8,20,.95)';
+    const tag=(px,py,t,c)=>{m.strokeText(t,px,py);m.fillStyle=c;m.fillText(t,px,py)};
+    tag(X(z.cx),Y(982)+5,'پیشخوان','#ffd75e');
+    tag(X(L.keeper[0]),Y(L.keeper[1])-14,curB.npc,'#ffe9a8');
+    tag(X(g.x),Y(g.y)-16,guestOf721(curB).name,'#e6d7ff');
+    m.fillStyle='rgba(122,255,168,.9)';
+    m.fillRect(X(z.cx-90),Y(1628),X(z.cx+90)-X(z.cx-90),10);
+    tag(X(z.cx),Y(1660)-16,'خروج','#9fe8ff');
+    m.fillStyle='#ff3b30';m.beginPath();
+    m.arc(X(hero.x),Y(hero.y),7,0,7);m.fill();
+    m.strokeStyle='#fff';m.lineWidth=2;m.stroke();
+    m.restore();
+  };
+  window.__settlementInteriors721={applied:true,buildings:16,pieces:Object.keys(P).length,
+    identities:['grainfield','rootwood','ironhollow'],flatPhotosDeleted:true,
+    richCityV291Applied:false,layout:layout721,solid:solid721,guestPos:guestPos721};
+})();

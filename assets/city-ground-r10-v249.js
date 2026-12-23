@@ -3,7 +3,7 @@
    flat plate only as loading fallback, deleted after live check. */
 /* ---------- Ash City tile ground + wall/gate/fountain entities ---------- */
 const cityGroundAtlas=loadPlate(new Image(),
-  'assets/city-ground-v249.webp?v='+BUILD,'high');
+  'assets/city-ground-v249.webp','high');
 plateReady(cityGroundAtlas); /* v268 start now, never plate fallback */
 let cityGroundCache=null,cityGroundTextured=false;
 function cityTile(g,cell,px,py,w,h){

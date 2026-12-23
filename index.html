@@ -1,7 +1,8 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="etranom-build" content="2026-12-24-live-faults-v744">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
+<meta name="etranom-build" content="2026-12-24-fast-entry-settlement-interiors-v760">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://esm.sh" crossorigin><link rel="preconnect" href="https://oqqhtctqzffglorurdhg.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet"></noscript>
 <title>ETRANOM — شهر خاکستر</title>
 <style>:root{--f:Vazirmatn,Tahoma}
 *{box-sizing:border-box;-webkit-tap-highlight-color:#0000}
@@ -50,7 +51,7 @@ body.panel-open #act,body.panel-open #joy,body.panel-open #pot{visibility:hidden
 #onlineBadge{position:fixed;z-index:11;top:calc(70px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#10251acc;border:1.5px solid #4ade80;border-radius:999px;padding:2px 12px;font-weight:900;font-size:12px;color:#bbf7d0;display:none}
 /* v616 screenshot phone HUD: final cascade, pills never cover status bars */
 @media (pointer:coarse) and (max-width:640px){body #status{width:150px}body #fps,body #placePill,body #onlineBadge{left:calc(162px + env(safe-area-inset-left,0px));transform:none;max-width:calc(100vw - 254px)}body #onlineBadge{top:calc(54px + env(safe-area-inset-top,0px))}body #mini{top:calc(104px + env(safe-area-inset-top,0px))}}
-#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24f2,#120b24fa),url('assets/ash-city-wall-gates.webp?v=744') center/cover}
+#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(160deg,#241545,#120b24) /* v753 no 1.2MB city photo before entry */}
 body.auth-pending #cv,body.auth-pending .hud,body.auth-pending #onlineBadge,body.auth-pending #placePill,body.auth-pending #questTrack,body.auth-pending #act,body.auth-pending #joy,body.auth-pending #pot{visibility:hidden!important}
 body.auth-checking #authCard label,body.auth-checking #authCard input,body.auth-checking #authCard .authBtns{visibility:hidden!important}/* v389 no login-form flash or card jump during auto-login check */
 #authGate.hidden{display:none}
@@ -67,7 +68,7 @@ body.auth-checking #authCard label,body.auth-checking #authCard input,body.auth-
 .authBtns button:disabled{opacity:.55;cursor:wait}
 #authNote{min-height:30px;color:#ffd7d7;line-height:1.8;font-weight:800;margin-top:13px}
 .authOnline{color:#86efac;font-weight:900;margin-top:4px}
-#createGate{position:fixed;inset:0;z-index:101;display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;background:linear-gradient(#120b24c9,#120b24f2),url('assets/ash-city-wall-gates.webp?v=744') center/cover}
+#createGate{position:fixed;inset:0;z-index:101;display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;background:linear-gradient(160deg,#241545,#120b24)}
 #createGate.show{display:flex}
 #createCard{width:min(980px,97vw);background:linear-gradient(165deg,#241743f2,#120b26f8);border:2.5px solid #d4af37;border-radius:24px;padding:18px;box-shadow:0 18px 55px #000;margin:auto}
 .createBrand{text-align:center;color:#ffe9a8;font-weight:900;letter-spacing:3px;font-size:15px}.createBrand small{display:block;letter-spacing:2px;color:#cbb8ff;font-size:9px;margin-top:2px}
@@ -133,7 +134,7 @@ body.auth-checking #authCard label,body.auth-checking #authCard input,body.auth-
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-24-live-faults-v744';/* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
+const BUILD='2026-12-24-fast-entry-settlement-interiors-v760';/* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 function tehranDay(now){return Math.floor(((now||Date.now())+126e5)/864e5)} /* v367 Asia/Tehran UTC+03:30 daily rotations reset at Tehran midnight */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -316,7 +317,7 @@ const SETTLEMENT_SOLIDS={
 grainfield:{c:[[946,578,20],[1110,578,20],[946,720,20],[1110,720,20],[860,882,20],[1204,882,20],[850,1044,20],[1212,1044,20],[946,1216,20],[1110,1216,20],[946,1622,20],[1239,1328,55],[1894,1044,75],[379,1338,42],[379,1206,55],[1853,476,22],[1095,1520,26],[1090,1640,26],[1100,1760,26]],r:[[1220,1075,1755,1305]]},
 rootwood:{c:[[737,203,90],[850,436,55],[1075,588,60],[840,882,20],[1208,882,20],[819,1014,20],[1208,1014,20],[922,1105,30],[1126,1105,30],[850,1206,42],[993,1520,34],[1096,1561,34],[1321,1622,34],[1700,1318,32],[205,1662,85],[553,1794,85],[143,932,70],[1536,932,36],[338,1348,50],[696,882,26]],r:[[1190,650,1470,830]]},
 ironhollow:{c:[[1157,517,42],[1341,588,40],[1208,790,42],[860,872,20],[1198,872,20],[840,1034,20],[1208,1034,20],[952,1216,20],[1096,1216,20],[236,1510,48],[440,1713,52],[584,1682,48],[727,1743,52],[1587,1601,55],[461,872,45]],r:[]}};
-const SETTLEMENT_BUILDINGS=Object.entries(SETTLEMENTS).flatMap(([sid,st])=>st.buildings.map(b=>({...b,settlement:sid,returnScene:sid,interior:'assets/settlements/interiors/'+b.id+'.webp',
+const SETTLEMENT_BUILDINGS=Object.entries(SETTLEMENTS).flatMap(([sid,st])=>st.buildings.map(b=>({...b,settlement:sid,returnScene:sid,interior:'assets/settlement-interiors-v721.webp',
 frames:NPC_FRAMES[{ 'امید':'omid','تالا':'tala','وارو':'varo','وسا':'vesa','داران':'daran','نیما':'nima','سورین':'sorin','کاوه':'kaveh','روها':'roha','بوران':'boran','دامدار':'varo','اره‌کش':'nima','گیاه‌شناس':'vesa','سرکارگر معدن':'kaveh','گاری‌ساز':'boran'}[b.npc]]})));
 const ALL_B=[...B.map(b=>({...b,returnScene:'city'})),...SETTLEMENT_BUILDINGS];
 const OUTDOOR_NPCS=['grain-mill','grain-bakery','grain-granary','grain-farmhouse','grain-herbhouse','grain-barn','root-hunters','root-sawmill','root-carpenter','root-apiary','root-herbalist','iron-smelter','iron-mine','iron-stonecutter','iron-hall','iron-cartwright']; /* v664 every settlement keeper beside own building outdoors too */
@@ -430,7 +431,7 @@ function guestErrandState729(b){const q=S.guestErrands&&S.guestErrands[b.id];ret
 function guestPanel729(b){const g=guestOf721(b),e=guestErrandOf729(b),st=guestErrandState729(b);let eh='';if(!st)eh=IT+'📜 کار امروز: '+e.text+'<br>جایزه: 🪙 '+fa(e.reward)+' و ⭐ '+fa(e.xp)+' تجربه</div><div class="row"><button class="btn gold" onclick="acceptGuestErrand729(\''+b.id+'\')">قبول کار '+g.name+'</button></div>';else if(st==='active')eh=IT+'📜 کار فعال '+g.name+': '+e.text+'</div>';else if(st==='ready')eh=IT+'✅ کار '+g.name+' انجام شد!</div><div class="row"><button class="btn gold" onclick="turnGuestErrand729(\''+b.id+'\')">تحویل و گرفتن 🪙 '+fa(e.reward)+'</button></div>';else eh=IT+'✔️ کار امروز '+g.name+' انجام شده؛ فردا کار تازه‌ای دارد.</div>';openPanel('<h2>🧑 '+g.name+' — '+g.role+'</h2><div class="sub">«'+g.line+'»</div>'+eh+'<div class="item">'+b.icon+' '+b.name+' — نگهبان: '+b.npc+' — بخش‌ها: '+b.sec.join('، ')+'</div>'+closeBtn)} /* v732 guest errand panel inside existing talk panel, no extra HUD button */
 function acceptGuestErrand729(id){const b=ALL_B.find(v=>v.id===id);if(!b)return toast('این کار وجود ندارد.');if(guestErrandState729(b))return toast('کار امروز این مهمان از قبل گرفته شده است.');S.guestErrands=S.guestErrands||{};S.guestErrands[id]={day:tehranDay(),state:'active'};toast('📜 کار '+guestOf721(b).name+' قبول شد: '+guestErrandOf729(b).text);hud();save();guestPanel729(b)} /* v733 accept once per building per Tehran day */
 function turnGuestErrand729(id){const b=ALL_B.find(v=>v.id===id);if(!b||guestErrandState729(b)!=='ready')return toast('این کار آماده تحویل نیست.');if(S.lv>=100&&(S.xp||0)>=1000000&&(S.coins||0)>=999999999)return toast('تجربه و سکه‌ات کامل‌اند؛ جایزه کار مهمان هدر نمی‌رود.');const e=guestErrandOf729(b);S.guestErrands[id]={day:tehranDay(),state:'done'};const reward=coinGot(e.reward),xpGot=gainXp(e.xp);S.coins=Math.min(999999999,(S.coins||0)+reward);toast('🎉 '+guestOf721(b).name+' تشکر کرد: 🪙 '+fa(reward)+' و ⭐ '+fa(xpGot));hud();save();guestPanel729(b)} /* v734 turn-in only ready, honest capped reward, done before reward */
-const indoorSize=()=>{if(curB&&curB.settlement){const h=hash721(curB.id);return{w:880,h:1760,cx:440,keeper:[440+(h%5-2)*34,1180+((h>>>3)%5-2)*20],guest:[650+((h>>>5)%5-2)*26,1320+((h>>>7)%5-2)*28]}} /* v723 settlement keeper/guest place differs per building, counter gaps/exit stay open */
+const indoorSize=()=>{if(curB&&curB.settlement){const h=hash721(curB.id);return{w:1408,h:1760,cx:704,keeper:[704+(h%5-2)*28,850+((h>>>3)%5-2)*14],guest:[((h>>>5)&1)?1050:358,1260+((h>>>7)%5-2)*24]}} /* v752 approved v721: large walkable settlement room, keeper behind own counter, guest side, counter gaps/exit open */
 return{w:1408,h:1760,cx:704,keeper:INDOOR[curB.id].keeper,guest:INDOOR[curB.id].guest}};
 function travelTo(nextScene,px,py,face){if(battle)return toast('در نبرد هستی؛ اول نبرد را تمام کن یا فرار کن.'); /* v468 no travel out of battle */ const _validScene624=nextScene==='city'||nextScene==='outside'||nextScene==='bossroom'||!!SETTLEMENTS[nextScene]||/^r(?:[1-9]|10)$/.test(nextScene)||/^z(?:[1-9]|10)_[1-5]$/.test(nextScene);if(!_validScene624||!isFinite(px)||!isFinite(py))return toast('این مسیر وجود ندارد.'); /* v625 invalid travel never strands hero */ const _sz624=nextScene==='outside'?{w:20480,h:20000}:nextScene==='city'?WORLD:{w:2048,h:2027};px=Math.max(90,Math.min(_sz624.w-90,px));py=Math.max(90,Math.min(_sz624.h-90,py));near=null; /* v182 no stale interact */ scene=nextScene;warmNeighbours(nextScene);curB=null;hero.x=px;hero.y=py;hero.face=face||'s';hero.vx=0;hero.vy=0;moveTarget=null;camScene='';closePanel();hud();save();if(window.trackPresence)trackPresence(true)}
 let AC=null;function beep(f){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
@@ -620,7 +621,7 @@ const CLASS_SPRITE_FILE={warrior:'hero-warrior-painted-v239',wizard:'hero-wizard
 function battleSpriteHtml(mob,stateOverride){const cls=mob&&mob.classSprite,file=cls&&CLASS_SPRITE_FILE[cls];
 if(file){const state=stateOverride||(battle&&battle.spriteState)||'idle';
 const idx={idle:17,attack:27,hurt:20,dead:36}[state]??17;
-return '<div role="img" aria-label="'+escHtml(mob.mob||cls)+'" data-battle-sprite-state="'+state+'" data-class-sprite="'+cls+'" style="width:min(150px,100%);aspect-ratio:1/1;margin:auto;border-radius:14px;background-image:url(assets/'+file+'.webp?v='+BUILD+');background-size:800% 500%;background-position:'+((idx%8)/7*100)+'% '+(Math.floor(idx/8)/4*100)+'%;background-repeat:no-repeat'+(mob.mirror?';transform:scaleX(-1)':'')+'"></div>'}
+return '<div role="img" aria-label="'+escHtml(mob.mob||cls)+'" data-battle-sprite-state="'+state+'" data-class-sprite="'+cls+'" style="width:min(150px,100%);aspect-ratio:1/1;margin:auto;border-radius:14px;background-image:url(assets/'+file+'.webp);background-size:800% 500%;background-position:'+((idx%8)/7*100)+'% '+(Math.floor(idx/8)/4*100)+'%;background-repeat:no-repeat'+(mob.mirror?';transform:scaleX(-1)':'')+'"></div>'}
 const d=mob&&mob.def;
 const pv=d&&{1:263,2:264,3:272,4:273,5:275,6:276,7:278,8:279,9:281,10:282}[d.region];
 const valid=pv&&Number.isInteger(d.zi)&&d.zi>=1&&d.zi<=5&&Number.isInteger(d.slot)&&d.slot>=0&&d.slot<=(d.zi===5?9:8);
@@ -628,7 +629,7 @@ if(!valid)return mob?mob.mobIcon:'🏟️';
 const rows=d.zi===5?10:9,row=d.zi===5&&d.region<=3?[0,1,2,3,5,6,7,8,4,9][d.slot]:d.slot;
 const state=stateOverride||(battle&&battle.spriteState)||'idle';
 const frame={idle:10,attack:7,hurt:9,dead:11}[state]??10;
-return '<div role="img" aria-label="'+escHtml(mob.mob||d.name||'هیولا')+'" data-battle-sprite-state="'+state+'" style="width:min(150px,100%);aspect-ratio:1/1;margin:auto;border-radius:14px;background-image:url(assets/monsters-r'+d.region+'z'+d.zi+'-painted-v'+pv+'.webp' /* v742 same cache key as warmed map sheet */+');background-size:1200% '+(rows*100)+'%;background-position:'+(frame/11*100)+'% '+(row/(rows-1)*100)+'%;background-repeat:no-repeat"></div>'}
+return '<div role="img" aria-label="'+escHtml(mob.mob||d.name||'هیولا')+'" data-battle-sprite-state="'+state+'" style="width:min(150px,100%);aspect-ratio:1/1;margin:auto;border-radius:14px;background-image:url(assets/monsters-r'+d.region+'z'+d.zi+'-painted-v'+pv+'.webp'+');background-size:1200% '+(rows*100)+'%;background-position:'+(frame/11*100)+'% '+(row/(rows-1)*100)+'%;background-repeat:no-repeat"></div>'}
 function battlePanel(){if(!battle)return;const he=heroStats(),ee=battle.enemy;
 if(battle.view==='skills'){openPanel('<h2>✨ مهارت‌های '+he.className+'</h2><div class="sub">🔷 مانا: '+fa(Math.round(S.mp))+' / '+fa(maxMp())+' — مهارت را انتخاب کن؛ بعد نوبت حریف است.</div><div class="row" style="flex-direction:column;align-items:stretch">'+skillBtns()+'</div><div class="row"><button class="btn" onclick="battle.view=null;battlePanel()">↩️ برگشت به نبرد</button></div>');return}
 const bar=(v,m,c)=>'<div class="bar"><i style="width:'+clamp(v/m*100,0,100)+'%;background:'+c+'"></i><span>'+fa(Math.max(0,Math.round(v)))+' / '+fa(m)+'</span></div>';
@@ -839,8 +840,8 @@ consider({type:'regionGate',dest:i.r===1?'city':'r'+(i.r-1),x:1024,y:1780,label:
 else{const z=zoneObj(i.r,i.zi);curZone=z;
 consider({type:'regionGate',dest:'r'+i.r,x:1024,y:1780,label:'⬇️ برگشت به مرکز منطقه '+fa(i.r)},dist(hero.x,hero.y,1024,1780));
 consider({type:'zoneNext',r:i.r,zi:i.zi,x:1024,y:300,label:i.zi<5?'⬆️ ورودی محدوده '+fa(i.zi+1)+' — '+R.zones[i.zi]:i.r<10?'➡️ ورودی منطقه '+fa(i.r+1)+' — '+REGIONS[i.r].name:'👑 پایان شکاف آسمان و تاج خاکستر'},dist(hero.x,hero.y,1024,300));
-/* v742 dead MOB_POINTS removed from findNear: living monsters only, warming not stolen */}
-else if(scene==='outside'){consider({type:'outsideGate',x:OUT_W/2,y:OUT_H-420,label:'🏰 برگشت به شهر خاکستر'},dist(hero.x,hero.y,OUT_W/2,OUT_H-420));
+/* v742 dead MOB_POINTS removed from findNear: living monsters only, warming not stolen */}}
+else if(scene==='outside') /* v753 missing sceneInfo brace closed: inline script parses again, entry no longer dead */{consider({type:'outsideGate',x:OUT_W/2,y:OUT_H-420,label:'🏰 برگشت به شهر خاکستر'},dist(hero.x,hero.y,OUT_W/2,OUT_H-420));
 const pq=plotAt(hero.x,hero.y);if(pq)consider({type:'plot',district:pq.district,plot:pq.plot,x:pq.x,y:pq.y,label:'🏡 '+DISTRICTS[pq.district-1][0]+' — قطعه '+fa(pq.plot)},pq.d)}
 else{const st=SETTLEMENTS[scene];consider({type:'center',label:st.centerLabel},Math.max(0,dist(hero.x,hero.y,st.center[0],st.center[1])-st.center[2]));
 consider({type:'returnGate',label:'🏰 برگشت به شهر خاکستر'},dist(hero.x,hero.y,st.gate[0],st.gate[1]))}
@@ -917,15 +918,15 @@ else{im._decoded=true;im._resolve(im)}};
 im.onerror=()=>{clearTimeout(im._loadTimer);if(im._tries<4)setTimeout(attempt,700*im._tries);else im._resolve(im)};
 im._start=()=>{if(!im._started)attempt()};return im}
 const plateReady=im=>{if(im&&im._start&&!im._started){window.__platesStarted=(window.__platesStarted||0)+1;im._start()}return!!(im&&im._decoded)}; /* v389 async decode first; no main-thread atlas decode in a frame */
-const cityPhoto=loadPlate(new Image(),'assets/ash-city-wall-gates.webp?v='+BUILD,'high');
-const heroAnim=loadPlate(new Image(),'assets/movement-grounded-v207.webp?v='+BUILD,'high');
-const npcAnim=loadPlate(new Image(),'assets/npc-animations.webp?v='+BUILD,'high');
-const settlementPhotos={};function settlementPhoto(id,prio){if(!settlementPhotos[id])settlementPhotos[id]=loadPlate(new Image(),SETTLEMENTS[id].plate+'?v='+BUILD,prio);else if(prio==='high')try{settlementPhotos[id].fetchPriority='high'}catch(e){}return settlementPhotos[id]}
-const npcGrounded=loadPlate(new Image(),'assets/npc-grounded-v207.webp?v='+BUILD);
-const settlementNpcAnim=loadPlate(new Image(),'assets/settlement-npc-grounded-v207.webp?v='+BUILD);
-const regionPlates={};function regionPlateFor(key,prio){if(!sceneInfo(key))return null; /* v634 invalid region key never requests a missing plate */if(!regionPlates[key]){const i=sceneInfo(key);regionPlates[key]=loadPlate(new Image(),'assets/regions/'+(i.kind==='hub'?'r'+i.r:'z'+i.r+'-'+i.zi)+'.webp?v='+BUILD,prio)}else if(prio==='high')try{regionPlates[key].fetchPriority='high'}catch(e){}return regionPlates[key]}
+const cityPhoto=loadPlate(new Image(),'assets/ash-city-wall-gates.webp','high');
+const heroAnim=loadPlate(new Image(),'assets/movement-grounded-v207.webp','high');
+const npcAnim=loadPlate(new Image(),'assets/npc-animations.webp','high');
+const settlementPhotos={};function settlementPhoto(id,prio){if(!settlementPhotos[id])settlementPhotos[id]=loadPlate(new Image(),SETTLEMENTS[id].plate,prio);else if(prio==='high')try{settlementPhotos[id].fetchPriority='high'}catch(e){}return settlementPhotos[id]}
+const npcGrounded=loadPlate(new Image(),'assets/npc-grounded-v207.webp');
+const settlementNpcAnim=loadPlate(new Image(),'assets/settlement-npc-grounded-v207.webp');
+const regionPlates={};function regionPlateFor(key,prio){if(!sceneInfo(key))return null; /* v634 invalid region key never requests a missing plate */if(!regionPlates[key]){const i=sceneInfo(key);regionPlates[key]=loadPlate(new Image(),'assets/regions/'+(i.kind==='hub'?'r'+i.r:'z'+i.r+'-'+i.zi)+'.webp',prio)}else if(prio==='high')try{regionPlates[key].fetchPriority='high'}catch(e){}return regionPlates[key]}
 function regionPlate(){return regionPlateFor(scene)}
-const interiorPhotos={};function interiorPhoto(b){const key=b.id;if(!interiorPhotos[key])interiorPhotos[key]=loadPlate(new Image(),(b.interior||('assets/interiors/'+b.id+'.webp'))+'?v='+BUILD);return interiorPhotos[key]}
+const interiorPhotos={};function interiorPhoto(b){const key=b.id;if(!interiorPhotos[key])interiorPhotos[key]=loadPlate(new Image(),(b.interior||('assets/interiors/'+b.id+'.webp')));return interiorPhotos[key]}
 const warmQ=[],warmSeen=new Set();let warmActive=0,warmOn=false;
 function queueWarm(key,get,front){if(warmSeen.has(key))return;warmSeen.add(key);const j={key,get};front?warmQ.unshift(j):warmQ.push(j);pumpWarm()}
 function pumpWarm(){if(!warmOn)return;while(warmActive<1&&warmQ.length){const j=warmQ.shift();let im;try{im=j.get()}catch(e){continue}
@@ -1262,12 +1263,8 @@ function authSay(t){$('authNote').textContent=t}
 let authBusy482=false;function setAuthBusy(v){authBusy482=v;$('loginBtn').disabled=v;$('signupBtn').disabled=v} /* v482 auth busy state, form Enter cannot double-submit */
 async function loadSupabaseClient(){
 const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','https://esm.sh/@supabase/supabase-js@2'];
-let lastErr=null;
-for(const url of urls){try{
-const mod=await Promise.race([import(url),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),9000))]);
-return mod.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-}catch(e){lastErr=e}}
-throw lastErr||new Error('Supabase SDK load failed')}
+const mod=await Promise.any(urls.map(url=>Promise.race([import(url),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),9000))]))); /* v754 both CDNs race, first wins; no serial 9s+9s */
+return mod.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
 const validHeroName=v=>typeof v==='string'&&/^[\p{L}\p{N} _-]{2,20}$/u.test(v.trim())&&!/^(wanderer[-_][a-z0-9]+|مسافر[-_][a-z0-9]+|مسافر بی‌نام)$/i.test(v.trim());
 const classIdFromValue=v=>Object.keys(CLASS_STATS).find(k=>k===v||CLASS_STATS[k].name===v)||'';
 function applyCloudCityState(city){
@@ -1284,6 +1281,7 @@ hud()}
 async function loadAccountData(){const uid494=currentUser&&currentUser.id;if(!uid494)return; /* v494 account load reply only for the account that started it */
 try{
 let profile=null;
+const _saveP760=supabase.from('game_saves').select('save_data,updated_at').eq('user_id',uid494).maybeSingle().then(r=>r,e=>({data:null,error:e})); /* v755 save fetch starts with profile, not after it */
 const ext=await supabase.from('player_profiles')
 .select('display_name,username,player_level,player_class,spec_id,hero_created_at').eq('user_id',uid494).maybeSingle();
 if(!ext.error)profile=ext.data;
@@ -1298,8 +1296,7 @@ if(pc){S.cls=pc;if(profile.spec_id&&SPEC_STATS[profile.spec_id]&&SPEC_STATS[prof
 if(profile.hero_created_at||(profileLoadedName&&pc))heroExists=true}
 }catch(e){console.warn('[ETRANOM online] profile load deferred',e)}
 try{
-const {data,error}=await supabase.from('game_saves')
-.select('save_data,updated_at').eq('user_id',uid494).maybeSingle();
+const {data,error}=await _saveP760;
 if(error)throw error;
 if(!currentUser||currentUser.id!==uid494)return; /* v494 stale cloud save dropped */
 if(data){legacySave=(data.save_data&&typeof data.save_data==='object')?data.save_data:{};
@@ -1396,8 +1393,9 @@ let enterBusy496=null,enterUser496=null;
 async function enterGame(session){const uid496=session&&session.user&&session.user.id;if(!uid496)return;
 if(enterBusy496&&enterUser496===uid496)return enterBusy496; /* v496 duplicate enter for same account coalesced */
 enterUser496=uid496;enterBusy496=(async()=>{
-currentUser=session.user; /* v389 keep the form hidden through account load; removing it here was the blink */
-await loadAccountData();
+if(S.posUser&&S.posUser!==uid496){S.plot=null;S.houseBuild=null;S.mats={wood:0,stone:0,iron:0};legacySave=null;cloudSaveRevision=null}heroExists=false;profileLoadedName='';currentUser=session.user;window.__entryTiming=Object.assign(window.__entryTiming||{},{session:Math.round(performance.now())}); /* v389 form hidden; v760 stale house cleared on account switch */
+const _acct760=await Promise.race([loadAccountData().then(()=>'ok'),new Promise(r=>setTimeout(()=>r('timeout'),8000))]); /* v758 account load can never hang entry forever */
+if(_acct760==='timeout'){if(S.heroCreated||validHeroName(S.heroName)){heroExists=true;profileName=S.heroName||profileName}else{document.body.classList.remove('auth-checking');authSay('سرور دیر پاسخ داد؛ دوباره وارد شو.');return}}
 if(!currentUser||currentUser.id!==uid496)return;
 $('authGate').classList.add('hidden');
 if(!heroExists){
@@ -1421,8 +1419,8 @@ if(!freed){scene='city';hero.x=1024;hero.y=1270}}
 stampPosition();return{scene:scene,x:Math.round(hero.x),y:Math.round(hero.y)}}
 async function finishEnter(){
 restorePosition303();
-authOpen=false;document.body.classList.remove('auth-pending','auth-checking');$('createGate').classList.remove('show');setOnlineBadge();hud();nearT=0;drawMini();
-await startPresence();setOnlineBadge();
+authOpen=false;window.__entryTiming=Object.assign(window.__entryTiming||{},{control:Math.round(performance.now())});document.body.classList.remove('auth-pending','auth-checking');$('createGate').classList.remove('show');setOnlineBadge();hud();nearT=0;drawMini();
+startPresence().then(()=>setOnlineBadge()).catch(()=>{}); /* v757 presence joins after control, never gates entry */
 toast('🟢 آنلاین شدی، '+profileName+'! بازیکن‌های واقعی شهر و آبادی‌ها را می‌بینی.');
 window.scheduleCloudSave()}
 function createSay(t){$('createNote').textContent=t}
@@ -1666,28 +1664,19 @@ addEventListener('pagehide',()=>{if(currentUser)saveCloudNow()});
 (async function initOnline(){
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 try{
-supabase=await loadSupabaseClient();
-let session=null;
-for(let attempt=0;attempt<3&&!session;attempt++){
-const {data,error}=await supabase.auth.getSession();
-if(!error&&data&&data.session)session=data.session;
-else if(attempt<2)await wait(700*(attempt+1));}
+window.__entryTiming={boot:Math.round(performance.now())};
+supabase=await loadSupabaseClient();window.__entryTiming.sdk=Math.round(performance.now());
+const {data}=await Promise.race([supabase.auth.getSession(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('session timeout')),6000))]); /* v758 session read timeout falls back to form */const session=data&&data.session; /* v756 one local session read; no getUser retry chain before city */
 if(session){
-let verified=false,explicitInvalid=false;
-for(let attempt=0;attempt<3&&!verified;attempt++){
-const {data:u,error:ue}=await supabase.auth.getUser();
-if(!ue&&u&&u.user&&u.user.id===session.user.id)verified=true;
-else if(ue&&(ue.status===401||ue.status===403))explicitInvalid=true;
-else if(attempt<2)await wait(700*(attempt+1));}
-const notExpired=!session.expires_at||session.expires_at*1000>Date.now();
-if(verified||(!explicitInvalid&&notExpired)){await enterGame(session);return}
+const notExpired=!session.expires_at||session.expires_at*1000>Date.now()-30000;
+if(notExpired){await enterGame(session);return}
 await supabase.auth.signOut({scope:'local'}).catch(()=>{})}
 document.body.classList.remove('auth-checking');authSay('با حساب بازی خودت وارد شو یا حساب تازه بساز.');
 }catch(e){console.warn('[ETRANOM online] init deferred',e);
 document.body.classList.remove('auth-checking');authSay('اتصال به سرور آنلاین انجام نشد؛ اینترنت را بررسی کن و صفحه را دوباره باز کن.')}
 })();
 hud();drawMini();requestAnimationFrame(frame);
-</script><script src="assets/guild-halls-v209.js?v=744"></script><script src="assets/ash-home-v210.js?v=744"></script><script src="assets/ash-wear-v211.js?v=744"></script><script src="assets/world-boss-v212.js?v=744"></script><script src="assets/monsters-all-v215.js?v=744"></script><script src="assets/ash-missions-v216.js?v=744"></script><script src="assets/outside-city-v217.js?v=744"></script><script src="assets/difficulty-craft-v218.js?v=744"></script><script src="assets/job-tower-v219.js?v=744"></script><script src="assets/deep-content-v220.js?v=744"></script><script src="assets/ach-prof-v221.js?v=744"></script><script src="assets/mail-mount-story-v222.js?v=744"></script><script src="assets/outside-rich-v223.js?v=744"></script><script src="assets/admin-v224.js?v=744"></script><script src="assets/audio-v225.js?v=744"></script><script src="assets/balance-security-v226.js?v=744"></script><script src="assets/living-monsters-v227.js?v=744"></script><script src="assets/fullframe-animation-v229.js?v=744"></script><script src="assets/env-props-v235.js?v=744"></script><script src="assets/house-build-v231.js?v=744"></script><script src="assets/market-diag-v234.js?v=744"></script><script src="assets/fps-ground-monster-v236.js?v=744"></script><script src="assets/painted-buildings-monsters-v239.js?v=744"></script><script src="assets/live-fixes-v240.js?v=744"></script><script src="assets/painted-settlements-r2-v241.js?v=744"></script><script src="assets/npc-painted-unified-v312.js?v=744"></script><script src="assets/city-ground-r10-v249.js?v=744"></script><script src="assets/monster-distinct-unified-v313.js?v=744"></script><script src="assets/settlement-ground-v250.js?v=744"></script><script src="assets/region-ground-v251.js?v=744"></script><script src="assets/monster-frames-v252.js?v=744"></script><script src="assets/house-build-v253.js?v=744"></script><script src="assets/house-integrity-v255.js?v=744"></script><script src="assets/house-coin-cost-v256.js?v=744"></script><script src="assets/fps-env-cache-v258.js?v=744"></script><script src="assets/monster-articulated-v260.js?v=744"></script><script src="assets/fps-fountain-fix-v264.js?v=744"></script><script src="assets/collision-precise-v274.js?v=744"></script><script src="assets/city-faults-r8-v279.js?v=744"></script><script src="assets/movement-fps-v280.js?v=744"></script><script src="assets/city-ground-syntax-v283.js?v=744"></script><script src="assets/no-plate-load-v285.js?v=744"></script><script src="assets/single-building-v286.js?v=744"></script><script src="assets/scene-atlas-cache-v287.js?v=744"></script><script src="assets/live-faults-v290.js?v=744"></script><script src="assets/market-house-proof-v292.js?v=744"></script><script src="assets/market-house-race-v293.js?v=744"></script><script src="assets/server-action-lock-v294.js?v=744"></script><script src="assets/server-action-lock-v295.js?v=744"></script><script src="assets/sync-coalesce-v296.js?v=744"></script><script src="assets/cloud-save-queue-v298.js?v=744"></script><script src="assets/fresh-start-drain-v299.js?v=744"></script><script src="assets/sign-out-drain-v300.js?v=744"></script><script src="assets/remaining-write-drain-v301.js?v=744"></script><script src="assets/realtime-boss-drain-v302.js?v=744"></script><script src="assets/presence-lifecycle-v303.js?v=744"></script><script src="assets/live-faults-v303.js?v=744"></script><script src="assets/region-identity-v304.js?v=744"></script><script src="assets/dungeon-identity-v305.js?v=744"></script><script src="assets/monster-painted-unified-v306.js?v=744"></script><script src="assets/live-faults-v309.js?v=744"></script>
-<script src="assets/hero-painted-unified-v314.js?v=744"></script><script src="assets/live-faults-v318.js?v=744"></script><script src="assets/night-overlay-v323.js?v=744"></script><script src="assets/delayed-write-owner-v517.js?v=744"></script>
-<script src="assets/battle-delayed-owner-v525.js?v=744"></script>
-<script src="assets/event-profession-honest-v533.js?v=744"></script><script src="assets/xp-server-honest-v541.js?v=744"></script><script src="assets/xp-cap-guards-v549.js?v=744"></script><script src="assets/live-faults-v557.js?v=744"></script><script>window.__guestErrands736={uniqueGuests:27,dailyErrands:27,talkableGuest:true,designV721Applied:false,richCityV291Applied:false,newSql:false,extraButton:false}</script><script src="assets/live-faults-v744.js?v=744"></script><script>window.__liveFaults744Marker=true</script></body></html>
+</script><script defer src="assets/guild-halls-v209.js?v=209"></script><script defer src="assets/ash-home-v210.js?v=210"></script><script defer src="assets/ash-wear-v211.js?v=211"></script><script defer src="assets/world-boss-v212.js?v=212"></script><script defer src="assets/monsters-all-v215.js?v=215"></script><script defer src="assets/ash-missions-v216.js?v=216"></script><script defer src="assets/outside-city-v217.js?v=217"></script><script defer src="assets/difficulty-craft-v218.js?v=218"></script><script defer src="assets/job-tower-v219.js?v=219"></script><script defer src="assets/deep-content-v220.js?v=220"></script><script defer src="assets/ach-prof-v221.js?v=221"></script><script defer src="assets/mail-mount-story-v222.js?v=222"></script><script defer src="assets/outside-rich-v223.js?v=223"></script><script defer src="assets/admin-v224.js?v=224"></script><script defer src="assets/audio-v225.js?v=225"></script><script defer src="assets/balance-security-v226.js?v=226"></script><script defer src="assets/living-monsters-v227.js?v=227"></script><script defer src="assets/fullframe-animation-v229.js?v=229"></script><script defer src="assets/env-props-v235.js?v=235"></script><script defer src="assets/house-build-v231.js?v=231"></script><script defer src="assets/market-diag-v234.js?v=234"></script><script defer src="assets/fps-ground-monster-v236.js?v=236"></script><script defer src="assets/painted-buildings-monsters-v239.js?v=239"></script><script defer src="assets/live-fixes-v240.js?v=240"></script><script defer src="assets/painted-settlements-r2-v241.js?v=241"></script><script defer src="assets/npc-painted-unified-v312.js?v=312"></script><script defer src="assets/city-ground-r10-v249.js?v=249"></script><script defer src="assets/monster-distinct-unified-v313.js?v=313"></script><script defer src="assets/settlement-ground-v250.js?v=250"></script><script defer src="assets/region-ground-v251.js?v=251"></script><script defer src="assets/monster-frames-v252.js?v=252"></script><script defer src="assets/house-build-v253.js?v=253"></script><script defer src="assets/house-integrity-v255.js?v=255"></script><script defer src="assets/house-coin-cost-v256.js?v=256"></script><script defer src="assets/fps-env-cache-v258.js?v=258"></script><script defer src="assets/monster-articulated-v260.js?v=260"></script><script defer src="assets/fps-fountain-fix-v264.js?v=264"></script><script defer src="assets/collision-precise-v274.js?v=274"></script><script defer src="assets/city-faults-r8-v279.js?v=279"></script><script defer src="assets/movement-fps-v280.js?v=280"></script><script defer src="assets/city-ground-syntax-v283.js?v=283"></script><script defer src="assets/no-plate-load-v285.js?v=285"></script><script defer src="assets/single-building-v286.js?v=286"></script><script defer src="assets/scene-atlas-cache-v287.js?v=287"></script><script defer src="assets/live-faults-v290.js?v=290"></script><script defer src="assets/market-house-proof-v292.js?v=292"></script><script defer src="assets/market-house-race-v293.js?v=293"></script><script defer src="assets/server-action-lock-v294.js?v=294"></script><script defer src="assets/server-action-lock-v295.js?v=295"></script><script defer src="assets/sync-coalesce-v296.js?v=296"></script><script defer src="assets/cloud-save-queue-v298.js?v=298"></script><script defer src="assets/fresh-start-drain-v299.js?v=299"></script><script defer src="assets/sign-out-drain-v300.js?v=300"></script><script defer src="assets/remaining-write-drain-v301.js?v=301"></script><script defer src="assets/realtime-boss-drain-v302.js?v=302"></script><script defer src="assets/presence-lifecycle-v303.js?v=303"></script><script defer src="assets/live-faults-v303.js?v=303"></script><script defer src="assets/region-identity-v304.js?v=304"></script><script defer src="assets/dungeon-identity-v305.js?v=305"></script><script defer src="assets/monster-painted-unified-v306.js?v=306"></script><script defer src="assets/live-faults-v309.js?v=309"></script>
+<script defer src="assets/hero-painted-unified-v314.js?v=314"></script><script defer src="assets/live-faults-v318.js?v=318"></script><script defer src="assets/night-overlay-v323.js?v=323"></script><script defer src="assets/delayed-write-owner-v517.js?v=517"></script>
+<script defer src="assets/battle-delayed-owner-v525.js?v=525"></script>
+<script defer src="assets/event-profession-honest-v533.js?v=533"></script><script defer src="assets/xp-server-honest-v541.js?v=541"></script><script defer src="assets/xp-cap-guards-v549.js?v=549"></script><script defer src="assets/live-faults-v557.js?v=557"></script><script>window.__guestErrands736={uniqueGuests:27,dailyErrands:27,talkableGuest:true,designV721Applied:true,richCityV291Applied:false,newSql:false,extraButton:false}</script><script defer src="assets/live-faults-v744.js?v=744"></script><script defer src="assets/settlement-interiors-v721.js?v=721"></script><script>window.__fastEntry760Marker=true</script></body></html>

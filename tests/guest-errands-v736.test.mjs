@@ -7,5 +7,5 @@ assert.match(s,/function guestErrandOf729/);assert.match(s,/event:base\.event/);
 assert.match(s,/function acceptGuestErrand729/);assert.match(s,/function turnGuestErrand729/);
 assert.match(s,/v735 real service event completes guest errand/);
 assert.match(s,/v736 guest errand tracked/);assert.match(s,/uniqueGuests:27,dailyErrands:27/);
-assert.match(s,/designV721Applied:false,richCityV291Applied:false,newSql:false,extraButton:false/);
+assert.match(s,/designV721Applied:true,richCityV291Applied:false,newSql:false,extraButton:false/);
 console.log('guest-errands-v7\d\d ok');

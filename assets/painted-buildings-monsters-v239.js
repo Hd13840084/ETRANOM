@@ -13,9 +13,9 @@
 
 /* ---------- Warrior painted sheet (only selected class loads) ---------- */
 const paintedWarrior=loadPlate(new Image(),
-  'assets/hero-warrior-painted-v239.webp?v='+BUILD,'high');
+  'assets/hero-warrior-painted-v239.webp','high');
 const oldHeroAnim=loadPlate(new Image(),
-  'assets/movement-grounded-v207.webp?v='+BUILD);
+  'assets/movement-grounded-v207.webp');
 function paintedWarriorActive(){
   return S.cls==='warrior'&&plateReady(paintedWarrior)}
 const _heroFrame239=heroFrame;
@@ -49,7 +49,7 @@ drawRemotePlayer=function(rp){
 
 /* ---------- Ash City separate building sprites ---------- */
 const cityBuildingsAtlas=loadPlate(new Image(),
-  'assets/city-buildings-v239.webp?v='+BUILD,'high');
+  'assets/city-buildings-v239.webp','high');
 plateReady(cityBuildingsAtlas); /* v268 start now */
 const CITY_BUILDING_CELL={guild:0,pvp:1,stable:2,smith:3,inn:4,alch:5,
   clinic:6,ench:7,temple:8,guard:9,market:10};

@@ -9,7 +9,7 @@ const DISTRICTS=[['جنگل و دریاچه','#2e5d3a'],['آبشار و باغ',
 const HOUSE_TYPES=['کلبه چوبی','کلبه سنگی','خانه روستایی','خانه باغی','خانه کنار رود',
 'خانه دوطبقه','خانه آجری','خانه جنگلی','خانه ساحلی','خانه تپه‌ای','عمارت چوبی','عمارت سنگی',
 'خانه برج‌دار','ویلای باغ','عمارت اشرافی','قلعه کوچک','دژ خاکستر','قصر باغ','قصر سلطنتی','قصر تاج خاکستر'];
-const houseAtlas=loadPlate(new Image(),'assets/house-types-20-v217.webp?v='+BUILD);
+const houseAtlas=loadPlate(new Image(),'assets/house-types-20-v217.webp');
 let outsidePlots=[],outsideLoaded=false;
 function districtRect(d){const col=(d-1)%5,row=Math.floor((d-1)/5);
 return{x:col*(OUT_W/5),y:row*(OUT_H/2),w:OUT_W/5,h:OUT_H/2}}

@@ -6,15 +6,15 @@
 
 /* ---------- painted hero sheets: only selected class sheet is used ---------- */
 const paintedSheets={warrior:paintedWarrior,
-  wizard:loadPlate(new Image(),'assets/hero-wizard-painted-v241.webp?v='+BUILD),
-  ranger:loadPlate(new Image(),'assets/hero-ranger-painted-v241.webp?v='+BUILD)};
+  wizard:loadPlate(new Image(),'assets/hero-wizard-painted-v241.webp'),
+  ranger:loadPlate(new Image(),'assets/hero-ranger-painted-v241.webp')};
 paintedWarriorActive=function(){
   const sh=paintedSheets[S.cls];return !!(sh&&plateReady(sh))};
 /* v314: painted-sheet selection unified in hero-painted-unified-v314.js */
 
 /* ---------- settlement separate building sprites ---------- */
 const settlementBuildingsAtlas=loadPlate(new Image(),
-  'assets/settlement-buildings-v241.webp?v='+BUILD,'high');
+  'assets/settlement-buildings-v241.webp','high');
 /* v287: settlement atlas starts only inside a settlement */
 const SETTLE_BUILDING_CELL={'grain-mill':0,'grain-granary':1,
   'grain-bakery':2,'grain-farmhouse':3,'grain-herbhouse':4,'grain-barn':5,
