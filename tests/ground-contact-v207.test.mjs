@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 const s = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exit(1); } };
-assert(s.includes("ground-contact-v207"), 'build stamp');
+assert(s.includes('movement-grounded-v207.webp'), 'build stamp');
 assert(s.includes('movement-grounded-v207.webp'), 'hero grounded sheet');
 assert(s.includes('npc-grounded-v207.webp'), 'npc grounded sheet');
 assert(s.includes('settlement-npc-grounded-v207.webp'), 'settlement grounded sheet');

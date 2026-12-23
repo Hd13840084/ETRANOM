@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="etranom-build" content="2026-12-23-ground-contact-v207">
+<meta name="etranom-build" content="2026-12-23-ash-soulmate-v208">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=172">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -125,7 +125,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-ground-contact-v207';/* v199 guild; v198 party; friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; indoor scale harmonized; guest walk frame; walk and run speeds; interact reach animation; idle breathing; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached; v207 ground-contact movement, per-foot shadows, no ghost blend */
+const BUILD='2026-12-23-ash-soulmate-v208';/* v199 guild; v198 party; friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; indoor scale harmonized; guest walk frame; walk and run speeds; interact reach animation; idle breathing; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached; v207 ground-contact movement, per-foot shadows, no ghost blend */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1,perfScale=1;
@@ -304,9 +304,9 @@ frames:NPC_FRAMES[{ 'امید':'omid','تالا':'tala','وارو':'varo','وس�
 const ALL_B=[...B.map(b=>({...b,returnScene:'city'})),...SETTLEMENT_BUILDINGS];
 const OUTDOOR_NPCS=['grain-mill','grain-bakery','grain-farmhouse','grain-herbhouse','root-hunters','root-carpenter','root-apiary','iron-smelter','iron-mine','iron-stonecutter'];
 const CATS=[{x:900,y:1160,c:0,a:0,dir:1,phase:0,pause:1.2,tx:900,ty:1160},{x:1160,y:1120,c:1,a:2,dir:-1,phase:2,pause:.4,tx:1160,ty:1120},{x:1024,y:1330,c:1,a:4,dir:1,phase:4,pause:2,tx:1024,ty:1330}];
-let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,loot:{},quests:{},done:{},friends:[],party:null,guild:null,ashBond:0,echoRating:1000,echoStreak:0,echoWins:0,echoLosses:0,zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
+let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,loot:{},quests:{},done:{},friends:[],party:null,guild:null,ashBond:0,echoRating:1000,echoStreak:0,echoWins:0,echoLosses:0,companion:null,zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
 try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem('etranom-simple-v1');
-if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle','ashBond','echoRating','echoStreak','echoWins','echoLosses'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;if(o.loot&&typeof o.loot==='object')S.loot=o.loot;if(o.quests&&typeof o.quests==='object')S.quests=o.quests;if(o.done&&typeof o.done==='object')S.done=o.done;if(Array.isArray(o.friends))S.friends=o.friends.slice(0,50);if(o.party)S.party=o.party;if(o.guild)S.guild=o.guild; if(isFinite(o.zoom))S.zoom=o.zoom;if(typeof o.sound==='boolean')S.sound=o.sound;}} }catch(e){}
+if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle','ashBond','echoRating','echoStreak','echoWins','echoLosses'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;if(o.loot&&typeof o.loot==='object')S.loot=o.loot;if(o.quests&&typeof o.quests==='object')S.quests=o.quests;if(o.done&&typeof o.done==='object')S.done=o.done;if(Array.isArray(o.friends))S.friends=o.friends.slice(0,50);if(o.party)S.party=o.party;if(o.guild)S.guild=o.guild;if(o.companion&&typeof o.companion==='object')S.companion=o.companion; if(isFinite(o.zoom))S.zoom=o.zoom;if(typeof o.sound==='boolean')S.sound=o.sound;}} }catch(e){}
 if(!S.atkBonus&&S.atk>14)S.atkBonus=Math.max(0,S.atk-(12+S.lv));if(!S.defBonus&&S.def>6)S.defBonus=Math.max(0,S.def-(4+Math.floor(S.lv/2)));
 const maxHp=()=>heroStats().derived.maxHp,maxMp=()=>heroStats().derived.maxMp,xpNeed=()=>S.lv*100;
 function refreshHeroStats(){const e=heroStats();S.atk=e.type==='magic'?e.derived.magAtk:e.derived.physAtk;S.def=e.derived.physDef;S.hp=clamp(S.hp,0,e.derived.maxHp);S.mp=clamp(S.mp,0,e.derived.maxMp);return e}
@@ -384,7 +384,7 @@ hud();save();beep(760);if(curB&&panelOpen)npcPanel(curB)}
 function acceptQuest(id){const b=ALL_B.find(v=>v.id===id);S.quests[id]={...questOf(b),state:'active'};toast('📜 مأموریت قبول شد: '+S.quests[id].text);hud();save();npcPanel(b)}
 function turnQuest(id){const q=S.quests[id];S.coins+=q.reward;q.state='done';gainXp(q.xp||40);toast('🎉 جایزه گرفتی: 🪙 '+fa(q.reward)+' — مرحله بعدی پیش همین NPC باز شد!');hud();save();npcPanel(ALL_B.find(v=>v.id===id))}
 function startBattle(mob){const enemy=mob?monsterStats(mob):creatureStats('training',S.lv,S.heroStyle?'ranger':'warrior');
-battle={hp:enemy.derived.maxHp,max:enemy.derived.maxHp,mob:mob||null,enemy,log:[(mob?mob.mobIcon+' '+mob.mob+' '+enemy.rankName+' سطح '+fa(enemy.lv)+' از '+mob.name:'🏟️ حریف تمرینی سطح '+fa(enemy.lv))+' وارد میدان شد! قدرت کلی '+fa(enemy.derived.power)]};
+battle={round:0,shield:0,hp:enemy.derived.maxHp,max:enemy.derived.maxHp,mob:mob||null,enemy,log:[(mob?mob.mobIcon+' '+mob.mob+' '+enemy.rankName+' سطح '+fa(enemy.lv)+' از '+mob.name:'🏟️ حریف تمرینی سطح '+fa(enemy.lv))+' وارد میدان شد! قدرت کلی '+fa(enemy.derived.power)]};
 const he0=heroStats();
 if(enemy.stats.spd>he0.stats.spd){const fh=statDamage(enemy,he0,false);if(fh.miss)battle.log.push('💨 حریف سریع‌تر بود و اول زد، ولی جاخالی دادی.');else{S.hp-=fh.dmg;battle.log.push('💨 حریف سریع‌تر بود و اول زد: 🩸 '+fa(fh.dmg)+' آسیب.')}if(S.hp<=0)S.hp=1}
 else battle.log.push('💨 سرعتت بیشتر است؛ ضربه اول با توست.');
@@ -429,6 +429,59 @@ return{rows,total}}
 function sellLoot(){const{total}=lootHtml();if(total<1)return toast('ماده‌ای برای فروش نداری.');
 REGION_LOOT.forEach((m,i)=>{S.loot['r'+(i+1)]=0});S.coins+=total;hud();save();closePanel();toast('🪙 مواد فروخته شد: +'+fa(total)+' سکه')}
 
+/* v208 هم‌روح خاکستر: soul-bound companion, distinct from generic pets/supports.
+   Bond grows by feeding ash materials; every 3rd battle round it acts on its own;
+   it walks behind the hero on the map with planted feet. */
+const COMPANIONS={
+ember:{icon:'🦊',name:'روباه اخگر',role:'آسیب آتشین هر ۳ دور',cost:300,frame:47},
+owl:{icon:'🦉',name:'جغد خاکستر',role:'درمان و مانا هر ۳ دور',cost:300,frame:43},
+wisp:{icon:'🔮',name:'روح سنگی',role:'سپر خاکستر هر ۳ دور',cost:300,frame:44}};
+function companionInfo(){const c=S.companion;if(!c||!COMPANIONS[c.kind])return null;
+const k=COMPANIONS[c.kind],bond=c.bond||0;
+const stage=bond>=120?'هم‌روح کامل':bond>=60?'پیوند ژرف':bond>=25?'پیوند گرم':'آشنایی تازه';
+return{...c,...k,stage,power:Math.round(6+(c.lv||1)*1.6+bond*.12)}}
+async function companionSync(){try{if(supabase&&currentUser&&S.companion)await supabase.rpc('etranom_companion_sync_v208',
+{p_kind:S.companion.kind,p_bond:S.companion.bond||0,p_lv:S.companion.lv||1,p_xp:S.companion.xp||0,p_name:S.companion.name||''})}catch(e){}}
+function showCompanion(){const c=companionInfo();let h='<h2>🦊 هم‌روح خاکستر</h2>';
+if(!c){h+='<div class="sub">هم‌روح حیوان خانگی نیست؛ تکه‌ای از روح شهر خاکستر است که به روح تو گره می‌خورد، دنبالت راه می‌رود و در نبرد هر ۳ دور خودش عمل می‌کند. یکی را انتخاب کن:</div>';
+h+=Object.entries(COMPANIONS).map(([id,k])=>IT+k.icon+' <b>'+k.name+'</b> — '+k.role+'<div class="row"><button class="btn gold" onclick="adoptCompanion(\''+id+'\')">پیمان روحی — 🪙 '+fa(k.cost)+'</button></div></div>').join('')}
+else{h+=IT+c.icon+' <b>'+escHtml(c.name||c.name)+'</b> — '+c.name+'<br>❤️ پیوند روحی: '+fa(c.bond||0)+' ('+c.stage+') &nbsp; ⭐ سطح هم‌روح: '+fa(c.lv||1)+' &nbsp; 💪 قدرت عمل: '+fa(c.power)+'<br>'+c.role+'. با خوراندن پوست خاکستر یا مواد منطقه پیوندش ژرف‌تر و عملش قوی‌تر می‌شود.</div>';
+h+='<div class="row"><button class="btn gold" onclick="feedCompanion()">🦴 خوراندن پوست خاکستر ('+fa(S.skin)+') — پیوند +۳</button>'+BTN+'feedCompanionLoot()">🔥 خوراندن مواد منطقه — پیوند +۲</button></div>';
+h+='<div class="row"><button class="btn" onclick="renameCompanion()">✏️ نام‌گذاری</button></div>'}
+openPanel(h+closeBtn)}
+function adoptCompanion(id){const k=COMPANIONS[id];if(!k||S.companion)return;
+if(S.coins<k.cost)return toast('سکه کافی نیست؛ پیمان روحی 🪙 '+fa(k.cost)+' می‌خواهد.');
+S.coins-=k.cost;S.companion={kind:id,bond:0,lv:1,xp:0,name:k.name};hud();save();companionSync();beep(990);
+toast(k.icon+' پیمان روحی بسته شد؛ '+k.name+' دنبالت راه می‌رود.');showCompanion()}
+function feedCompanion(){const c=S.companion;if(!c)return;
+if(S.skin<1)return toast('پوست خاکستر نداری.');S.skin--;c.bond=(c.bond||0)+3;hud();save();companionSync();showCompanion()}
+function feedCompanionLoot(){const c=S.companion;if(!c)return;if(!S.loot)S.loot={};
+const key=Object.keys(S.loot).find(k=>k!=='shard'&&S.loot[k]>0);
+if(!key)return toast('ماده منطقه‌ای نداری؛ از نبرد منطقه‌ها به دست می‌آید.');
+S.loot[key]--;c.bond=(c.bond||0)+2;hud();save();companionSync();showCompanion()}
+function renameCompanion(){const c=S.companion;if(!c)return;
+const name=prompt('نام هم‌روحت را بنویس:',c.name||'');if(!name)return;
+c.name=name.trim().slice(0,20);save();companionSync();showCompanion()}
+function companionAssist(){const c=companionInfo();if(!c||!battle)return;
+if(c.kind==='ember'){const dmg=Math.max(1,Math.round(c.power*(0.9+Math.random()*.2)));battle.hp-=dmg;
+battle.log.push(c.icon+' '+escHtml(c.name||c.name)+' اخگر پرتاب کرد: 🔥 '+fa(dmg)+' آسیب.')}
+else if(c.kind==='owl'){const heal=Math.round(c.power*1.4);S.hp=clamp(S.hp+heal,0,maxHp());S.mp=clamp(S.mp+6,0,maxMp());
+battle.log.push(c.icon+' '+escHtml(c.name||c.name)+' بال زد: 💚 +'+fa(heal)+' جان و +۶ مانا.')}
+else{battle.shield=(battle.shield||0)+c.power;
+battle.log.push(c.icon+' '+escHtml(c.name||c.name)+' سپر خاکستر ساخت: 🛡️ '+fa(c.power)+' سپر.')}}
+function companionGainXp(n){const c=S.companion;if(!c)return;c.xp=(c.xp||0)+n;
+while(c.xp>=(c.lv||1)*60){c.xp-=(c.lv||1)*60;c.lv=(c.lv||1)+1;c.bond=(c.bond||0)+2;
+setTimeout(()=>toast('🦊 هم‌روحت سطح '+fa(c.lv)+' شد و پیوندتان ژرف‌تر شد.'),600)}companionSync()}
+let compPos=null;
+function drawCompanion(){const c=companionInfo();if(!c)return;
+const tx=hero.x-hero.dir*64,ty=hero.y+16;
+if(!compPos||dist(compPos.x,compPos.y,tx,ty)>420)compPos={x:tx,y:ty,phase:0};
+const dx=tx-compPos.x,dy=ty-compPos.y,d=Math.hypot(dx,dy);
+if(d>6){const step=Math.min(d,Math.max(90,hero.speed*1.15)*.016);compPos.x+=dx/d*step;compPos.y+=dy/d*step;compPos.phase+=step/95;compPos.dir=dx>=0?1:-1;compPos.moving=true}
+else compPos.moving=false;
+drawFrame(npcAnim,c.frame,compPos.x,compPos.y,64,compPos.dir||1,.97,0,0,{phase:compPos.phase,moving:compPos.moving});
+x.font='20px Vazirmatn,Tahoma';x.textAlign='center';x.fillText(c.icon,compPos.x,compPos.y-66+Math.sin(T*2.4)*2)}
+
 function battlePanel(){if(!battle)return;const he=heroStats(),ee=battle.enemy;
 if(battle.view==='skills'){openPanel('<h2>✨ مهارت‌های '+he.className+'</h2><div class="sub">🔷 مانا: '+fa(Math.round(S.mp))+' / '+fa(maxMp())+' — مهارت را انتخاب کن؛ بعد نوبت حریف است.</div><div class="row" style="flex-direction:column;align-items:stretch">'+skillBtns()+'</div><div class="row"><button class="btn" onclick="battle.view=null;battlePanel()">↩️ برگشت به نبرد</button></div>');return}
 const bar=(v,m,c)=>'<div class="bar"><i style="width:'+clamp(v/m*100,0,100)+'%;background:'+c+'"></i><span>'+fa(Math.max(0,Math.round(v)))+' / '+fa(m)+'</span></div>';
@@ -453,10 +506,11 @@ else{battle.hp-=hit.dmg;battle.log.push(k[1]+' '+k[0]+': '+fa(hit.dmg)+' آسی�
 else{const hit=statDamage(he,ee,false);
 if(hit.miss)battle.log.push('💨 حمله‌ات خطا رفت؛ حریف جاخالی داد.');
 else{battle.hp-=hit.dmg;battle.log.push((hit.type==='magic'?'🔮 ':'⚔️ ')+fa(hit.dmg)+' آسیب زدی'+(hit.crit?' 💥 بحرانی!':'')+'.')}}
-if(battle.hp<=0){const mob=battle.mob,lv=ee.lv,reward=Math.round((mob?40+lv*9:50+S.lv*8)*(1+he.stats.luk/200)),xpGain=mob?30+lv*4:35,foe=(mob?mob.mobIcon+' '+mob.mob:'🏟️ حریف تمرینی');S.coins+=reward;const lootLines=rollLoot(mob,ee,he);battle=null;gainXp(xpGain); if(mob)defeatedMobs[mob.region+'-'+mob.zi+'-'+(mob.mi||0)]=Date.now()+90000;event('arena');hud();save();openPanel('<h2>🏆 گزارش پایان نبرد</h2><div class="item">'+foe+' شکست خورد.<br>⭐ تجربه: +'+fa(xpGain)+'<br>🪙 سکه: +'+fa(reward)+(lootLines.length?'<br>🎁 غنیمت:<br>'+lootLines.join('<br>'):'<br>🎁 غنیمتی نیفتاد.')+'<br>❤️ جان باقی‌مانده: '+fa(Math.round(S.hp))+' / '+fa(maxHp())+'</div>'+closeBtn);return}
+battle.round=(battle.round||0)+1;if(battle.hp>0&&battle.round%3===0)companionAssist();
+if(battle.hp<=0){companionGainXp(18);const mob=battle.mob,lv=ee.lv,reward=Math.round((mob?40+lv*9:50+S.lv*8)*(1+he.stats.luk/200)),xpGain=mob?30+lv*4:35,foe=(mob?mob.mobIcon+' '+mob.mob:'🏟️ حریف تمرینی');S.coins+=reward;const lootLines=rollLoot(mob,ee,he);battle=null;gainXp(xpGain); if(mob)defeatedMobs[mob.region+'-'+mob.zi+'-'+(mob.mi||0)]=Date.now()+90000;event('arena');hud();save();openPanel('<h2>🏆 گزارش پایان نبرد</h2><div class="item">'+foe+' شکست خورد.<br>⭐ تجربه: +'+fa(xpGain)+'<br>🪙 سکه: +'+fa(reward)+(lootLines.length?'<br>🎁 غنیمت:<br>'+lootLines.join('<br>'):'<br>🎁 غنیمتی نیفتاد.')+'<br>❤️ جان باقی‌مانده: '+fa(Math.round(S.hp))+' / '+fa(maxHp())+'</div>'+closeBtn);return}
 const eh=statDamage(ee,he,false);
 if(eh.miss)battle.log.push('💨 جاخالی دادی؛ حمله حریف خطا رفت.');
-else{const taken=a==='def'?Math.max(1,Math.round(eh.dmg/2)):eh.dmg;S.hp-=taken;battle.log.push('🩸 حریف '+fa(taken)+' آسیب زد'+(eh.crit?' 💥 بحرانی!':'')+(a==='def'?' (دفاع نصفش کرد)':'')+'.')}
+else{let taken=a==='def'?Math.max(1,Math.round(eh.dmg/2)):eh.dmg;if(battle.shield>0){const absorbed=Math.min(battle.shield,taken);battle.shield-=absorbed;taken-=absorbed;battle.log.push('🛡️ سپر خاکستر '+fa(absorbed)+' آسیب را گرفت.')}S.hp-=taken;battle.log.push('🩸 حریف '+fa(taken)+' آسیب زد'+(eh.crit?' 💥 بحرانی!':'')+(a==='def'?' (دفاع نصفش کرد)':'')+'.')}
 S.hp=clamp(S.hp+he.derived.regenHp,0,maxHp());S.mp=clamp(S.mp+he.derived.regenMp,0,maxMp());
 if(S.hp<=0){const xpLoss=Math.min(S.xp,Math.round(xpNeed()*.03)),goldLoss=Math.floor(S.coins*.01);S.xp-=xpLoss;S.coins-=goldLoss;S.hp=Math.round(maxHp()*.4);battle=null;const _si=sceneInfo();if(_si&&_si.kind==='zone'){hero.x=1024;hero.y=1520}else{hero.x=860;hero.y=1340;scene='city';curB=null}hud();save();openPanel('<h2>💀 گزارش پایان نبرد</h2><div class="item">شکست خوردی و در درمانگاه به هوش آمدی.<br>⭐ تجربه از دست رفته: −'+fa(xpLoss)+' (۳٪ سطح، بدون افت سطح)<br>🪙 سکه از دست رفته: −'+fa(goldLoss)+' (۱٪)</div>'+closeBtn);return}
 hud();save();battlePanel()}
@@ -475,7 +529,7 @@ ALL_B.map(b=>IT+b.icon+' '+b.name+' — '+b.npc+'</div>').join('')+closeBtn);
 if(p==='menu'){const he=heroStats();openPanel('<h2>☰ منو</h2><div class="item">🧙 '+escHtml(profileName)+' — '+he.icon+' '+he.className+(he.specName?' — '+he.specName:'')+' — سطح '+fa(S.lv)+' از ۱۰۰<br>'+statsHtml(he)+'<br>⚔️ حمله فیزیکی '+fa(he.derived.physAtk)+' &nbsp; 🔮 حمله جادویی '+fa(he.derived.magAtk)+' &nbsp; 🛡️ دفاع '+fa(he.derived.physDef)+' &nbsp; ✨ دفاع جادویی '+fa(he.derived.magDef)+'<br>💥 بحرانی '+fa(he.derived.crit)+'٪ &nbsp; 💨 جاخالی '+fa(he.derived.dodge)+'٪ &nbsp; 🎯 اصابت '+fa(he.derived.accuracy)+'٪ &nbsp; ⭐ قدرت کلی '+fa(he.derived.power)+'<br>❤️ '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp; 🔷 '+fa(Math.round(S.mp))+'/'+fa(maxMp())+'</div>'+
 '<div class="row"><button class="btn" onclick="showQuests()">📜 مأموریت‌ها</button>'+BTN+'showMap()">🌍 نقشه</button></div>'+
 '<div class="row"><button class="btn" onclick="showSkills()">✨ مهارت‌ها</button>'+BTN+'showSpec()">🌟 تخصص'+(S.spec?' — '+heroStats().specName:S.lv>=10?' — انتخاب کن!':' 🔒 سطح ۱۰')+'</button></div><div class="row"><button class="btn" onclick="toggleHeroStyle()">🧑 قهرمان: '+(S.heroStyle?'کماندار زن':'شوالیه مرد')+'</button></div>'+'<div class="row"><button class="btn" onclick="cycleZoom()">🔍 زوم: '+fa(S.zoom*100)+'٪</button>'+BTN+'toggleSound()">🔊 صدا: '+(S.sound?'روشن':'خاموش')+'</button></div>'+
-'<div class="row"><button class="btn" onclick="showOnline()">💬 اجتماع و گفتگوی جهانی ('+fa(onlineCount())+')</button>'+BTN+'signOutAccount()">↩️ خروج از حساب</button></div>'+'<div class="row"><button class="btn" onclick="showMarket()">🏺 بازار خاکستر رن — 🔥 پیوند خاکستر '+fa(S.ashBond||0)+'</button></div>'+'<div class="row"><button class="btn" onclick="showEcho()">🌀 نبرد پژواک — امتیاز پژواک '+fa(S.echoRating||1000)+' — زنجیره شعله '+fa(S.echoStreak||0)+'</button></div>'+'<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button>'+BTN+'resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}}));
+'<div class="row"><button class="btn" onclick="showOnline()">💬 اجتماع و گفتگوی جهانی ('+fa(onlineCount())+')</button>'+BTN+'signOutAccount()">↩️ خروج از حساب</button></div>'+'<div class="row"><button class="btn" onclick="showMarket()">🏺 بازار خاکستر رن — 🔥 پیوند خاکستر '+fa(S.ashBond||0)+'</button></div>'+'<div class="row"><button class="btn" onclick="showCompanion()">🦊 هم‌روح خاکستر'+(companionInfo()?' — '+companionInfo().icon+' '+escHtml(companionInfo().name||companionInfo().name)+' — پیوند '+fa(companionInfo().bond||0):' — پیمان روحی ببند')+'</button></div>'+'<div class="row"><button class="btn" onclick="showEcho()">🌀 نبرد پژواک — امتیاز پژواک '+fa(S.echoRating||1000)+' — زنجیره شعله '+fa(S.echoStreak||0)+'</button></div>'+'<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button>'+BTN+'resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}}));
 function drink(){if(S.pot<1)return toast('معجون نداری!');S.pot--;S.hp=clamp(S.hp+60,0,maxHp());hud();save();toast('🧪 +۶۰ جان');closePanel()}
 $('pot').addEventListener('click',drink);
 function toggleHeroStyle(){S.heroStyle=S.heroStyle?0:1; S.hp=clamp(S.hp,0,maxHp());S.mp=clamp(S.mp,0,maxMp());save();closePanel();toast(S.heroStyle?'🏹 قهرمان کماندار زن انتخاب شد':'⚔️ قهرمان شوالیه مرد انتخاب شد')}
@@ -864,7 +918,7 @@ ents.push({y:FOUNTAIN.y+60,x:FOUNTAIN.x,f:drawFountain});
 for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
 for(const c of CATS)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
 for(const rp of remotePlayers.values())ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
-ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
+ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
 ents.sort((a,b)=>a.y-b.y);
 const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220;
 const vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
@@ -887,7 +941,7 @@ const ents=[];
 for(const b of placeBuildings()){ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b.id===b.id)});ents.push({y:b.y+72,x:b.x,f:()=>drawBuildingFront(b,photo,2048,2027)})}
 for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
 for(const rp of remotePlayers.values())if(rp.scene===scene)ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
-ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
+ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
 ents.sort((a,b)=>a.y-b.y);
 const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220,vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
 for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f()}
@@ -920,7 +974,7 @@ x.font='64px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
 x.shadowColor='#000';x.shadowBlur=6;x.fillText(z.mobIcon,mp[0],my-30+bob);x.shadowBlur=0;
 label(mp[0],my-94,z.mobIcon+' '+z.mob+' '+(z.zi===5&&mi===2?'مینی‌باس':mi===1?'نخبه':mi===2?'سرسخت':'معمولی')+' — سطح '+fa(z.lv+mi),'#ff8a8a',near&&near.type==='mob'&&near.z.mi===mi?22:19)}})})}
 for(const rp of remotePlayers.values())if(rp.scene===scene)ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
-ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
+ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
 ents.sort((a,b)=>a.y-b.y);
 const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220,vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
 for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
@@ -953,7 +1007,7 @@ ents.push({y:kp[1],x:kp[0],f:()=>{drawFrame(keeperImg,keeperF.idx,kp[0],kp[1],15
 if(near&&near.type==='keeper')label(kp[0],kp[1]-205,'✋ '+b.npc,b.acc,30)}});
 ents.push({y:gp[1],x:guestX,f:()=>drawFrame(npcGrounded,guestF.idx,guestX,gp[1],146,guestDir,1,0,
 guestWalking?.012*guestDir:0,{cols:19,cell:160,phase:guestPhase,moving:guestWalking,sway:guestWalking?Math.sin(guestPhase*Math.PI*2)*1.0*guestDir:0})});
-ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
+ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
 x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+2,32,10,0,0,7);x.stroke();
 ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
 x.strokeStyle=near&&near.type==='exit'?'#ffd75e':'rgba(255,215,94,.45)';x.lineWidth=4;x.beginPath();
@@ -1027,7 +1081,7 @@ if(city.heroCreated||validHeroName(city.heroName))heroExists=true;
 if(city.quests&&typeof city.quests==='object')S.quests=city.quests;
 if(city.done&&typeof city.done==='object')S.done=city.done;
 if(city.loot&&typeof city.loot==='object')S.loot=city.loot;
-if(Array.isArray(city.friends))S.friends=sanitizeFriends(city.friends);if(city.party!==undefined)S.party=sanitizeParty(city.party);if(city.guild!==undefined)S.guild=sanitizeGuild(city.guild);
+if(city.companion&&typeof city.companion==='object')S.companion=city.companion;if(Array.isArray(city.friends))S.friends=sanitizeFriends(city.friends);if(city.party!==undefined)S.party=sanitizeParty(city.party);if(city.guild!==undefined)S.guild=sanitizeGuild(city.guild);
 hud()}
 async function loadAccountData(){
 try{

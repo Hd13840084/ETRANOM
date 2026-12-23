@@ -4,8 +4,8 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sql = readFileSync(new URL('../database/etranom-market-trade-fix-v204.sql', import.meta.url), 'utf8');
 const info = readFileSync(new URL('../info/MARKET-AUCTION-TRADE-FA.md', import.meta.url), 'utf8');
 
-assert.ok(html.includes("const BUILD='2026-12-23-ground-contact-v207'"), 'build v204');
-assert.ok(html.includes('content="2026-12-23-ground-contact-v207"'), 'meta build v204');
+assert.ok(html.includes("const BUILD='2026-12-23-ash-soulmate-v208'"), 'build v204');
+assert.ok(html.includes('content="2026-12-23-ash-soulmate-v208"'), 'meta build v204');
 assert.ok(sql.includes('\nbegin;') && sql.trimEnd().endsWith('commit;'),
   'one transaction');
 

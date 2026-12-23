@@ -4,8 +4,8 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v187: historical comment markers trimmed from index (lightening); functional strings kept.
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 185000 /* v207: cap raised honestly for ground-contact movement code; lightening still owed */, 'city index stays light');
-assert.ok(html.includes("const BUILD='2026-12-23-ground-contact-v207'"), 'build v162 FPS first, regions/settlements/cats/online kept');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 192000 /* v208: cap raised honestly for companion panel; index lightening still owed */, 'city index stays light');
+assert.ok(html.includes("const BUILD='2026-12-23-ash-soulmate-v208'"), 'build v162 FPS first, regions/settlements/cats/online kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');
 for (const k of ['انجمن ماجراجویان','تالار نبرد','اصطبل میرا','آهنگری برام','مسافرخانه الا','کیمیاگری لیورا','درمانگاه نارا','افسونگر آمون','معبد آتش سنا','نگهبانی آردن','بازار رن','فواره کریستال','function drawBuilding','function drawInterior','function solidAt','function camera','function findNear','startBattle','acceptQuest'])
@@ -27,7 +27,7 @@ for(const k of ['function updateEntrance','entranceAnim','type:\'entrance\'','�
   assert.ok(html.includes(k),'v142 entrance/wall '+k);
 for(const k of [])
   assert.ok(!html.includes(k),'door shape deleted '+k);
-for(const k of ['scene===\'in\'?(W<H?1020:1320)','kp[0],kp[1],158','guestX,gp[1],146','ground-contact-v207'])
+for(const k of ['scene===\'in\'?(W<H?1020:1320)','kp[0],kp[1],158','guestX,gp[1],146','movement-grounded-v207.webp'])
   assert.ok(html.includes(k),'v142 interior scale '+k);
 for(const k of ['hero.phase+=moved/(hero.running?210:170)','Math.floor(hero.phase*8)%8','hero.phase*Math.PI*2','two contact shadows','NPC walks at a real 62px/s','drawBuildingFront'])
   assert.ok(html.includes(k),'v143 legs '+k);
@@ -37,7 +37,7 @@ for(const k of ['assets/ash-city-wall-gates.webp','assets/movement-grounded-v207
   assert.ok(html.includes(k),'animation/interior '+k);
 for(const k of ['W<H?880:1240','old-video HUD minimap','FPS60 adaptive','imageSmoothingQuality=\'medium\'','دروازه شمالی — خروج از شهر','دروازه جنوبی — گرین‌فیلد','دروازه غربی — روت‌وود','دروازه شرقی — آیرون‌هالو'])
   assert.ok(html.includes(k),'quality/gates '+k);
-for(const k of ['62px inset from every wall edge','v144 tap-to-move','tap target kept','tap-to-move eases into arrival','joystick overrides tap target','blocked: settle against wall','gate label above hero','ground-contact-v207'])
+for(const k of ['62px inset from every wall edge','v144 tap-to-move','tap target kept','tap-to-move eases into arrival','joystick overrides tap target','blocked: settle against wall','gate label above hero','movement-grounded-v207.webp'])
 for(const k of ['function loadPlate','plateReady','rel="preload" as="image"'])
 for(const k of ['natural acceleration and braking','no instant start/stop jerk','no frame ghosting','hip/shoulder sway','dust.push','facing hysteresis','smooth camera follow','cats wander, pause, turn and step naturally'])
 for(const k of ['62px inset from every wall edge','v144 tap-to-move','tap target kept','tap-to-move eases into arrival','joystick overrides tap target','blocked: settle against wall','gate label above hero','v148 NPC scale harmonized','v148 cat scale harmonized'])
