@@ -8,7 +8,7 @@ soul:{icon:'💎',name:'تالار روح',desc:'هر سطح: قدرت دفاع 
 function guildRaidDef(){const r=Math.floor(Date.now()/864e5)%10+1;return typeof livingMonsterDef==='function'?livingMonsterDef(r,5,8):null}
 function guildRaidHtml(){const d=guildRaidDef();if(!d)return'';const sp=typeof battleSpriteHtml==='function'?battleSpriteHtml({mob:d.name,mobIcon:'🌋',def:d},'idle'):'🌋';
 return IT+sp+'<b>موج خاکستر امروز</b> از '+REGIONS[d.region-1].name+' می‌آید و پیشتازش <b>'+d.name+'</b> است؛ سربازهای پژواکی باید پیش از رسیدن او به تالارها راهش را ببندند.</div>'}
-function guildHallErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'تالارهای خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v209 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}
+function guildHallErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'تالارهای خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v209 و v357 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}
 async function guildHallRpc(fn,args){if(!supabase||!currentUser)throw new Error('برای تالارهای انجمن باید وارد حساب آنلاین باشی.');
 const{data,error}=await supabase.rpc(fn,args);if(error)throw error;return data}
 function guildHallApply(r){if(r&&r.hall){S.guildHall=r.hall;save()}if(r&&r.state&&typeof mktApply==='function')mktApply({state:r.state})}
@@ -26,6 +26,8 @@ for(const[id,k]of Object.entries(GUILD_HALLS)){const lv=h[id]||0,costC=150*(lv+1
 out+=IT+k.icon+' <b>'+k.name+'</b> — سطح '+fa(lv)+' از ۱۰<br>'+k.desc+(lv<10?'<br>ارتقا: 🪙 '+fa(costC)+' و پوست خاکستر '+fa(costS)+' از خزانه':' — بالاترین سطح');
 if(leader&&lv<10)out+='<div class="row"><button class="btn gold" onclick="upgradeGuildHall(\''+id+'\')">⬆️ ارتقای '+k.name+'</button></div>';
 out+='</div>'}
+const cat357=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
+if(cat357)out+='<div class="row"><button class="btn gold" onclick="contributeGuildNamed()">🎁 پیشکش «'+escHtml(cat357.name)+'» به تالارها — پیوند روحی +۱۵ (ارزان‌ترین غنیمت نام‌دارت؛ گران‌تر دست نمی‌خورد)</button></div>';
 out+='<div class="row"><button class="btn gold" onclick="contributeGuildHall(100,0)">💰 مشارکت 🪙 ۱۰۰ — پیوند روحی +۱۰</button>'+BTN+'contributeGuildHall(0,5)">🦴 مشارکت ۵ پوست خاکستر — پیوند +۱۰</button></div>';
 if(leader)out+='<div class="row"><button class="btn gold" onclick="trainEchoSoldiers(1)">🌀 ساخت سرباز پژواکی — 🪙 ۴۰ و ۱ پوست از خزانه</button>'+BTN+'trainEchoSoldiers(5)">🌀 ساخت ۵ سرباز پژواکی</button></div>';
 out+=guildRaidHtml();out+='<div class="row"><button class="btn" onclick="guildHallDefense()">🌋 دفاع خاکستر امروز — رویارویی با '+(guildRaidDef()?guildRaidDef().name:'موج خاکستر')+'</button></div>';
@@ -48,3 +50,10 @@ guildHallAct('etranom_guild_hall_defense_v209',{p_leader:g.leaderId},
 r=>{const d=guildRaidDef(),who=d?d.name:'موج خاکستر';return r.won?'🏆 دفاع خاکستر برابر '+who+' پیروز شد! قدرت '+fa(r.power)+' برابر موج '+fa(r.raid)+' — خزانه +🪙 '+fa(r.reward)
 :'🌋 '+who+' تالارها را شکست؛ '+fa(r.lost)+' سرباز پژواکی از دست رفت. پیوند روحی +۱.'})}
 
+
+function contributeGuildNamed(){const g=myGuild();if(!g)return;
+const cat=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
+if(!cat)return toast('غنیمت نام‌داری برای پیشکش نداری.');
+guildHallAct('etranom_guild_hall_named_v357',{p_leader:g.leaderId,p_item:'named:'+cat.name},
+'🎁 «'+cat.name+'» پیشکش تالارها شد؛ پیوند روحی +۱۵.')} /* v357 named loot guild offering, cheapest only */
+window.__namedOffering357={guild:true,home:true,cheapestOnly:true};

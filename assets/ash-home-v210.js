@@ -1,6 +1,6 @@
 /* v210 خانه خاکستر: ash hearth home. The ember must be fed ash skin;
    soul storage moves real items server-side; ash garden + hearth rest daily. */
-function ashHomeErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'خانه خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v210 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}
+function ashHomeErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'خانه خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v210 و v357 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}
 async function ashHomeRpc(fn,args){if(!supabase||!currentUser)throw new Error('برای خانه خاکستر باید وارد حساب آنلاین باشی.');
 const{data,error}=await supabase.rpc(fn,args||{});if(error)throw error;return data}
 function ashHomeApply(r){if(r&&r.home){S.ashHome=r.home;save()}if(r&&r.state&&typeof mktApply==='function')mktApply({state:r.state})}
@@ -24,6 +24,8 @@ const ashRemain=Math.max(0,(h.capacity||0)-(h.used||0));window.__ashHomeRemain=a
 const ashDepBtn=(item,qty,cap)=>{const n=Math.min(cap,qty,ashRemain);return qty>0&&n>0?' <button class="btn" onclick="moveAshHome(\''+item+'\','+n+',true)">گذاشتن '+fa(n)+'</button>':''};
 out+=IT+'<b>🎒 از کوله به انبار</b>'+(ashRemain<1?'<br>انبار روح پر است؛ برای گذاشتن کالای تازه خانه را ارتقا بده.':'')+'<br>🦴 پوست خاکستر: '+fa(S.skin)+ashDepBtn('skin',S.skin,1)+(S.skin>1?ashDepBtn('skin',S.skin,10):'')+
 '<br>🧪 معجون جان: '+fa(S.pot)+ashDepBtn('pot',S.pot,1)+(S.pot>1?ashDepBtn('pot',S.pot,5):'')+ashHomeDepositRows()+'</div>'; /* v354 exact storage quantities */
+const cat357=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
+if(cat357)out+='<div class="row"><button class="btn gold" onclick="feedAshHomeNamed()">🎁 خوراندن «'+escHtml(cat357.name)+'» به اخگر — اخگر +۳۰ (ارزان‌ترین غنیمت نام‌دارت؛ گران‌تر دست نمی‌خورد)</button></div>';
 out+='<div class="row"><button class="btn gold" onclick="feedAshHome(5)">🔥 خوراندن ۵ پوست خاکستر به اخگر — اخگر +۲۰</button></div>';
 out+='<div class="row"><button class="btn" onclick="gardenAshHome()">🌱 برداشت باغ خاکستر امروز</button>'+BTN+'restAshHome()">🛏️ استراحت کنار آتشدان — جان کامل و تجربه</button></div>';
 if(h.lv<10)out+='<div class="row"><button class="btn gold" onclick="upgradeAshHome()">⬆️ ارتقای خانه — 🪙 '+fa(300*h.lv*h.lv)+' و اخگر '+fa(10*h.lv)+'</button></div>';
@@ -52,3 +54,8 @@ dep.forEach((d,i)=>{const one=Math.min(1,d[2],remain),many=Math.min(10,d[2],rema
 return rows} /* v353 soul storage takes region mats and named loot, not only skin/pot */
 function moveAshHomeKey(i,qty,deposit){const k=(window.__ashHomeKeys||[])[i];if(k)moveAshHome(k,qty,deposit)}
 function moveAshHomeDep(i,qty){const k=(window.__ashHomeDepKeys||[])[i];if(k)moveAshHome(k,qty,true)}
+
+function feedAshHomeNamed(){const cat=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
+if(!cat)return toast('غنیمت نام‌داری برای خوراندن به اخگر نداری.');
+ashHomeAct('etranom_ash_home_named_v357',{p_item:'named:'+cat.name},
+'🎁 «'+cat.name+'» در اخگر آتشدان سوخت؛ اخگر +۳۰.')} /* v357 named loot feeds hearth ember, cheapest only */

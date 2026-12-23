@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8');
+const guild=fs.readFileSync('assets/guild-halls-v209.js','utf8');
+const home=fs.readFileSync('assets/ash-home-v210.js','utf8');
+const sql=fs.readFileSync('database/etranom-named-offering-v357.sql','utf8');
+assert(/v35[7-9]|v3[6-9]\d|v[4-9]\d\d/.test(idx));
+assert(guild.includes('etranom_guild_hall_named_v357'));
+assert(home.includes('etranom_ash_home_named_v357'));
+assert(guild.includes('cheapestNamedLoot')&&home.includes('cheapestNamedLoot'));
+assert(sql.includes('soul_link = soul_link + 15'));
+assert(sql.includes('ember = ember + 30'));
+assert(sql.includes("p_item like 'named:%'"));
+console.log('named-offering-v357 ok');
