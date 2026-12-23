@@ -29,7 +29,7 @@ drawHero=function(alpha){
 /* ---------- settlement separate building sprites ---------- */
 const settlementBuildingsAtlas=loadPlate(new Image(),
   'assets/settlement-buildings-v241.webp?v='+BUILD,'high');
-plateReady(settlementBuildingsAtlas); /* v268 start now */
+/* v287: settlement atlas starts only inside a settlement */
 const SETTLE_BUILDING_CELL={'grain-mill':0,'grain-granary':1,
   'grain-bakery':2,'grain-farmhouse':3,'grain-herbhouse':4,'grain-barn':5,
   'root-carpenter':6,'root-herbalist':7,'root-sawmill':8,'root-apiary':9,

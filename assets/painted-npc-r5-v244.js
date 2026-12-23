@@ -16,8 +16,8 @@ const NPC_PAINTED_ROW244={market:0,stable:1,pvp:2,'grain-mill':3};
 const _drawNpc244=drawNpc;
 drawNpc=function(n){
   const row=NPC_PAINTED_ROW244[n.b.id];
-  if(row===undefined||!plateReady(npcPaintedAtlas244)
-    ||(scene!=='city'&&scene!=='grainfield')){_drawNpc244(n);return}
+  if(row===undefined||(scene!=='city'&&scene!=='grainfield')
+    ||!plateReady(npcPaintedAtlas244)){_drawNpc244(n);return}
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   let idx=row*18;
   if(st.mode==='walk')idx=row*18+3+(Math.floor(st.phase*8)%8);

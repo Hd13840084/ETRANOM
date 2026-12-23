@@ -80,7 +80,11 @@ function buildSettlementGround(id){
   for(let ty=st.center[1]-256;ty<st.center[1]+256;ty+=256)
     for(let tx=st.center[0]-256;tx<st.center[0]+256;tx+=256)
       settleTile(g,th.plaza,tx,ty,256,256);
-  settleGroundCache[id]=c;settleGroundTextured[id]=plateReady(cityGroundAtlas);return c}
+  settleGroundCache[id]=c;settleGroundTextured[id]=plateReady(cityGroundAtlas);
+  const skeys=Object.keys(settleGroundCache);
+  while(skeys.length>2){const old=skeys.shift();if(old!==id){
+    delete settleGroundCache[old];delete settleGroundTextured[old]}}
+  return c} /* v287 current + previous settlement ground only */
 function drawSettlementCentre(st){
   if(scene==='ironhollow'){
     x.save();x.translate(st.center[0],st.center[1]+70);

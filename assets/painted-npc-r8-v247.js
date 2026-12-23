@@ -12,8 +12,8 @@ const NPC_PAINTED_ROW247={'iron-stonecutter':0,'grain-barn':1,
 const _drawNpc247=drawNpc;
 drawNpc=function(n){
   const row=NPC_PAINTED_ROW247[n.b.id];
-  if(row===undefined||!plateReady(npcPaintedAtlas247)
-    ||!SETTLEMENTS[scene]){_drawNpc247(n);return}
+  if(row===undefined||!SETTLEMENTS[scene]
+    ||!plateReady(npcPaintedAtlas247)){_drawNpc247(n);return}
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   let idx=row*18;
   if(st.mode==='walk')idx=row*18+3+(Math.floor(st.phase*8)%8);

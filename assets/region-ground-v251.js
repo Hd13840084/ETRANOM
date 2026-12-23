@@ -50,8 +50,8 @@ function buildRegionGround(key,r,zi){
       settleTile(g,th.plaza,tx,ty,256,256);
   }
   const keys=Object.keys(regionGroundCache);
-  if(keys.length>5){delete regionGroundCache[keys[0]];
-    delete regionGroundTextured[keys[0]]} /* bound memory */
+  if(keys.length>1){delete regionGroundCache[keys[0]];
+    delete regionGroundTextured[keys[0]]} /* v287 bound memory: current + previous ground only */
   regionGroundCache[key]=c;
   regionGroundTextured[key]=plateReady(cityGroundAtlas);return c}
 function regionGroundFor(key,r,zi){

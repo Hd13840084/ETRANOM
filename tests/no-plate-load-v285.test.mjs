@@ -6,11 +6,11 @@ const code=src.replace(/\/\*[\s\S]*?\*\//g,'');
 assert.ok(!/settlementPhoto\(|regionPlate|cityPhoto|drawPlateView/.test(code),
   'v285 must not load or draw a flat scene plate');
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-single-building-v286/);
-assert.ok(!idx.includes('?v=285'),'stale script cache version');
+assert.match(idx,/2026-12-23-scene-atlas-cache-v287/);
+assert.ok(!idx.includes('?v=286'),'stale script cache version');
 assert.ok(!idx.includes('rel="preload" as="image" href="assets/ash-city'),
   'flat city plate still preloaded ahead of drawn atlases');
-assert.match(idx,/no-plate-load-v285\.js\?v=286/);
+assert.match(idx,/no-plate-load-v285\.js\?v=287/);
 
 /* Execute the stage with stubs: warming must touch no plate, entrance
    warming still loads the interior, and the schematic minimap must not

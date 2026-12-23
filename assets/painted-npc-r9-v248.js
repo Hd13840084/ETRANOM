@@ -12,8 +12,8 @@ const NPC_PAINTED_ROW248={'iron-hall':0,'iron-cartwright':1};
 const _drawNpc248=drawNpc;
 drawNpc=function(n){
   const row=NPC_PAINTED_ROW248[n.b.id];
-  if(row===undefined||!plateReady(npcPaintedAtlas248)
-    ||scene!=='ironhollow'){_drawNpc248(n);return}
+  if(row===undefined||scene!=='ironhollow'
+    ||!plateReady(npcPaintedAtlas248)){_drawNpc248(n);return}
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   let idx=row*18;
   if(st.mode==='walk')idx=row*18+3+(Math.floor(st.phase*8)%8);

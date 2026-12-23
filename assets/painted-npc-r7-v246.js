@@ -13,8 +13,8 @@ const NPC_PAINTED_ROW246={'root-carpenter':0,'root-apiary':1,
 const _drawNpc246=drawNpc;
 drawNpc=function(n){
   const row=NPC_PAINTED_ROW246[n.b.id];
-  if(row===undefined||!plateReady(npcPaintedAtlas246)
-    ||(scene!=='rootwood'&&scene!=='ironhollow')){_drawNpc246(n);return}
+  if(row===undefined||(scene!=='rootwood'&&scene!=='ironhollow')
+    ||!plateReady(npcPaintedAtlas246)){_drawNpc246(n);return}
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   let idx=row*18;
   if(st.mode==='walk')idx=row*18+3+(Math.floor(st.phase*8)%8);
