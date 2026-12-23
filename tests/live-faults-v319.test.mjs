@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8');
+assert.match(idx,/live-faults-v319/);
+assert.ok(!idx.includes('?v=318'),'stale v318 cache query');
+assert.ok(idx.includes('soft gate glow'));
+const sg=fs.readFileSync('assets/settlement-ground-v250.js','utf8');
+assert.ok(sg.includes('circular plaza disc'));
+const col=fs.readFileSync('assets/collision-precise-v274.js','utf8');
+assert.ok(col.includes('towers solid even beside a gate'));
+const cg=fs.readFileSync('assets/city-ground-r10-v249.js','utf8');
+assert.ok(cg.includes('soft ground feather under the basin'));
+const v309=fs.readFileSync('assets/live-faults-v309.js','utf8');
+assert.ok(v309.includes('w+78,112'),'wall overlap');
+const v290=fs.readFileSync('assets/live-faults-v290.js','utf8');
+assert.ok(v290.includes('<430'),'return gate radius');
+console.log('live-faults-v319 ok');

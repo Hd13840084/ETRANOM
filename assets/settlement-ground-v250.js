@@ -98,9 +98,19 @@ function buildSettlementGround(id){
     g.save();g.fillStyle=gr;g.translate(b.x,b.y+16);g.scale(1,.46);
     g.beginPath();g.arc(0,0,230,0,7);g.fill();g.restore()} /* v309 soft dirt apron, no rectangular grey seam */
     settlePath(g,th.road,st.center[0],st.center[1],b.x,b.y+58,132)}
-  for(let ty=st.center[1]-256;ty<st.center[1]+256;ty+=256)
-    for(let tx=st.center[0]-256;tx<st.center[0]+256;tx+=256)
+  /* v319 circular plaza disc with feathered rim, never a square
+     tile block / dead rectangular layer on the grass */
+  g.save();g.beginPath();
+  g.ellipse(st.center[0],st.center[1]+30,320,250,0,0,7);g.clip();
+  for(let ty=st.center[1]-256;ty<st.center[1]+320;ty+=256)
+    for(let tx=st.center[0]-384;tx<st.center[0]+384;tx+=256)
       settleTile(g,th.plaza,tx,ty,256,256);
+  g.restore();
+  for(let i=0;i<240;i++){const a=i*2.399963,rr=1+((i*37)%23-11)/90;
+    const px=st.center[0]+Math.cos(a)*320*rr,
+      py=st.center[1]+30+Math.sin(a)*250*rr;
+    g.fillStyle=i%2?'rgba(84,104,63,.30)':'rgba(150,145,130,.26)';
+    g.beginPath();g.ellipse(px,py,8+(i%17),4+(i%9),a,0,7);g.fill()}
   settleGroundCache[id]=c;settleGroundTextured[id]=plateReady(cityGroundAtlas);
   const skeys=Object.keys(settleGroundCache);
   while(skeys.length>2){const old=skeys.shift();if(old!==id){

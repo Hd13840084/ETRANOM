@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/live-faults-v318/);
+assert.match(idx,/live-faults-v3\d\d/);
 assert.ok(!idx.includes('?v=317'),'stale v317 cache query');
-assert.ok(idx.includes('assets/live-faults-v318.js?v=318'));
+assert.ok(/assets\/live-faults-v318\.js\?v=3\d\d/.test(idx));
 // no login-form flash while auto-login is checked
 assert.match(idx,/body\.auth-checking #authCard label[^{]*\{display:none\}/);
 // FPS pill shows average + worst, status box opens hero sheet

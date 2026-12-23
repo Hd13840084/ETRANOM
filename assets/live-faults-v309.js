@@ -209,7 +209,7 @@ drawBuildingFront=function(b){
    gate arches keep square aspect (no flat squashed arch). --- */
 const _drawCityEntity309=drawCityEntity;
 drawCityEntity=function(cell,px,py,w,h,rot){
-  if(cell===4)_drawCityEntity309(cell,px,py,w+44,104,(rot||0)*.45);
+  if(cell===4)_drawCityEntity309(cell,px,py,w+78,112,(rot||0)*.45); /* v319 wall segments overlap, no floating gaps */
   else if(cell===6)_drawCityEntity309(cell,px,py,196,196,0);
   else if(cell===7)_drawCityEntity309(cell,px,py,176,176,0);
   else _drawCityEntity309(cell,px,py,w,h,rot)};

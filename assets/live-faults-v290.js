@@ -110,7 +110,7 @@ const _findNear290=findNear;
 findNear=function(){
   if(SETTLEMENTS[scene]){
     const st=SETTLEMENTS[scene];
-    if(dist(hero.x,hero.y,st.gate[0],st.gate[1])<340)
+    if(dist(hero.x,hero.y,st.gate[0],st.gate[1])<430) /* v319 return works on first click from spawn */
       return{type:'returnGate',x:st.gate[0],y:st.gate[1],
         label:'🏰 برگشت به شهر خاکستر'};
   }

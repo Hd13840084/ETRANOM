@@ -149,6 +149,13 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     ents.push({y:g.y+40,x:g.x,
       f:()=>drawCityEntity(side?7:6,g.x,g.y+40,side?142:176,side?150:160,0)})}
   ents.push({y:FOUNTAIN.y+120,x:FOUNTAIN.x,f:()=>{
+    /* v319 soft ground feather under the basin, no hard octagon seam */
+    x.save();x.translate(FOUNTAIN.x,FOUNTAIN.y+112);x.scale(1,.42);
+    const fg=x.createRadialGradient(0,0,60,0,0,215);
+    fg.addColorStop(0,'rgba(70,84,58,.34)');
+    fg.addColorStop(.75,'rgba(70,84,58,.16)');
+    fg.addColorStop(1,'rgba(70,84,58,0)');
+    x.fillStyle=fg;x.beginPath();x.arc(0,0,215,0,7);x.fill();x.restore();
     drawCityEntity(8,FOUNTAIN.x,FOUNTAIN.y+112,300,274,0);drawFountain()}});
   ents.push({y:1420,x:1520,f:()=>drawCityEntity(9,1520,1420,168,168,0)});
   for(const lp of [[860,700],[1188,700],[860,1300],[1188,1300],[700,1030],[1348,1030]])

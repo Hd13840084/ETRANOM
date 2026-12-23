@@ -65,7 +65,8 @@ solidAt=function(px,py){
     return colProps(px,py)}
   if(scene!=='city')return _solidAt274(px,py);
   /* Ash City */
-  const nearGate=GATES.some(g=>dist(px,py,g.x,g.y)<92);
+  for(const v of WALL_POLY)if(dist(px,py,v[0],v[1]+20)<38)return true; /* v319 towers solid even beside a gate */
+  const nearGate=GATES.some(g=>dist(px,py,g.x,g.y)<64);
   if(!nearGate){
     if(!colInPoly(px,py,WALL_POLY))return true;
     for(let i=0;i<WALL_POLY.length;i++){
