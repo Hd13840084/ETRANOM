@@ -59,6 +59,19 @@ function envSettlementProps(){const st=SETTLEMENTS[scene];if(!st)return[];
   envCluster(out,st.center[0]+300,st.center[1]-170,[['bench',0,0,1],['flower',92,36,.9],['lantern',150,-30,1]]);
   envCluster(out,st.center[0]-300,st.center[1]+200,[['bench',0,0,1],['flower',-92,36,.9]]);
   envCluster(out,st.center[0]+300,st.center[1]+200,[['bench',0,0,1],['flower',92,36,.9]]);
+  /* v573 settlements rich like screenshot: hedge/flower rows flank the
+     main stone path, gate lanterns, building-front gardens at the sides
+     (entrance centre stays open), identity kind per settlement. */
+  const hedge=scene==='ironhollow'?'stone':'bush';
+  for(const hy of [560,760,1240,1440,1640]){
+    if(Math.abs(hy-st.center[1])<260)continue;
+    envCluster(out,st.center[0]-212,hy,[[hedge,0,0,.95],['flower',-70,40,.85]]);
+    envCluster(out,st.center[0]+212,hy,[[hedge,0,0,.95],['flower',70,40,.85]])}
+  envCluster(out,st.gate[0]-170,st.gate[1]+90,[['lantern',0,0,1],['flower',-64,44,.85]]);
+  envCluster(out,st.gate[0]+170,st.gate[1]+90,[['lantern',0,0,1],['flower',64,44,.85]]);
+  for(const b of st.buildings){
+    envCluster(out,b.fp[0]+40,b.y+150,[['flower',0,0,.9],['barrel',-84,30,.95]]);
+    envCluster(out,b.fp[1]-40,b.y+150,[['flower',0,0,.9],[kind[1],84,30,.9]])}
   anchors.forEach(([cx,cy],i)=>{
     if(dist(cx,cy,st.center[0],st.center[1])<340)return;
     if(dist(cx,cy,st.gate[0],st.gate[1])<300)return;
@@ -98,9 +111,27 @@ function envRegionProps(){const i=sceneInfo();if(!i)return[];
     envCluster(out,cx,cy,[[tree,0,0,1],[second,128,46,.95],
       [(gx+gy)%2?pal[2]:pal[3],-112,58,.9],
       [(gx+gy)%2?pal[3]:pal[2],34,76,.85]])}
+  /* v574 region entrance + boss-door lanterns and centre ring identity,
+     paths and doors stay open, palette follows region identity. */
+  envCluster(out,854,360,[['lantern',0,0,1],[pal[3],-70,44,.85]]);
+  envCluster(out,1194,360,[['lantern',0,0,1],[pal[2],70,44,.85]]);
+  envCluster(out,250,560,[['lantern',0,0,1],[pal[1],80,40,.9]]);
+  envCluster(out,724,843,[['bench',0,0,1],[pal[2],-92,36,.9]]);
+  envCluster(out,1324,843,[['bench',0,0,1],[pal[3],92,36,.9]]);
+  envCluster(out,724,1213,[[pal[0],0,0,.95],[pal[2],-92,36,.9]]);
+  envCluster(out,1324,1213,[[pal[0],0,0,.95],[pal[3],92,36,.9]]);
   return out}
 /* ---- Outside city: sparse clusters by roads/water/edges, plots empty ---- */
 function envOutsideProps(cx,cy,rad){const out=[],cell=1500;
+  /* v575 outside plaza ring like screenshot: benches, lanterns, flowers
+     around central fountain, roads and plot entrances stay open. */
+  if(dist(cx,cy,OUT_W/2,OUT_H/2)<rad+700){
+    envCluster(out,OUT_W/2-430,OUT_H/2-300,[['bench',0,0,1],['flower',-92,36,.9],['lantern',-170,-30,1]]);
+    envCluster(out,OUT_W/2+430,OUT_H/2-300,[['bench',0,0,1],['flower',92,36,.9],['lantern',170,-30,1]]);
+    envCluster(out,OUT_W/2-430,OUT_H/2+330,[['bench',0,0,1],['flower',-92,36,.9]]);
+    envCluster(out,OUT_W/2+430,OUT_H/2+330,[['bench',0,0,1],['flower',92,36,.9]]);
+    envCluster(out,OUT_W/2-260,OUT_H/2-520,[['lantern',0,0,1],['bush',-80,40,.95]]);
+    envCluster(out,OUT_W/2+260,OUT_H/2-520,[['lantern',0,0,1],['bush',80,40,.95]])}
   const x0=Math.floor((cx-rad)/cell),x1=Math.floor((cx+rad)/cell);
   const y0=Math.floor((cy-rad)/cell),y1=Math.floor((cy+rad)/cell);
   for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){
@@ -124,8 +155,8 @@ function envAllProps(){if(scene==='outside')return null;
   if(!_envCache[scene])_envCache[scene]=scene==='city'?envCityProps():
     SETTLEMENTS[scene]?envSettlementProps():envRegionProps();
   return _envCache[scene]}
-function envCap(){const base=scene==='city'?30:scene==='outside'?16:
-  SETTLEMENTS[scene]?22:24; /* v565-v572 rich maps like screenshot, halved on slow screens */
+function envCap(){const base=scene==='city'?30:scene==='outside'?20:
+  SETTLEMENTS[scene]?28:28; /* v565-v572 rich maps like screenshot, halved on slow screens */
   return perfScale<.45?Math.ceil(base/2):base} /* v463 fewer props sooner on slow screens */ /* v303 slow devices draw fewer props */
 function envPropsAround(cx,cy,rad){
   const all=scene==='outside'?envOutsideProps(cx,cy,rad+320):envAllProps();
