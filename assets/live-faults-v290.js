@@ -186,7 +186,7 @@ findNear=function(){
       return{type:'zoneNext',r:i.r,zi:i.zi,x:1024,y:300,
         label:i.zi<5?'⬆️ ورودی محدوده '+fa(i.zi+1)+' — '+R.zones[i.zi]
           :i.r<10?'➡️ ورودی منطقه '+fa(i.r+1)+' — '+REGIONS[i.r].name
-          :'👑 پایان پایتخت ابسیدین'};
+          :'👑 پایان شکاف آسمان و تاج خاکستر'};
     }
   }
   return _findNear290();

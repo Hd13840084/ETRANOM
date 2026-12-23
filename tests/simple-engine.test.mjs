@@ -61,7 +61,7 @@ for(const k of ['function catGround','rescue a cat left on a roof edge','slide a
 for(const k of ['assets/settlements/grainfield.webp','assets/settlement-npc-grounded-v207.webp','function drawSettlement','placeNpcs()'])
   assert.ok(html.includes(k),'v157/v158 '+k);
 assert.ok(!html.includes('for(const n of npcs)ents.push'),'settlement NPCs not drawn in Ash City');
-for(const k of ['function drawRegionScene','const REGIONS=','ZONE_GATES','zoneGate','zoneNext','online players in regions','جنگل سوخته','پایتخت ابسیدین','ویرانه‌های ریشه‌پوش'])
+for(const k of ['function drawRegionScene','const REGIONS=','ZONE_GATES','zoneGate','zoneNext','online players in regions','جنگل سوخته','شکاف آسمان و تاج خاکستر','ویرانه‌های ریشه‌پوش'])
   assert.ok(html.includes(k),'v166 regions '+k);
 assert.ok(!html.includes('assets/regions-10.webp'),'old compressed regions map replaced');
 assert.equal([...html.matchAll(/zones:\[/g)].length,10,'exactly 10 regions');
