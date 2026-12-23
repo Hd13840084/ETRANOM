@@ -20,6 +20,20 @@ const STORY=[
 function mountDef(k){const v=MOUNTS[k];return v&&v[5]&&typeof livingMonsterDef==='function'?livingMonsterDef(v[5][0],v[5][1],v[5][2]):null}
 function mountSprite(k){const v=MOUNTS[k],d=mountDef(k);return d&&typeof battleSpriteHtml==='function'?battleSpriteHtml({mob:v[1],mobIcon:v[0],def:d},'idle'):v[0]}
 window.__mountSprite339={paintedBodies:true,emojiOnly:false};
+/* v340: equipped/rented mount is a visible painted body on the map, not only speed. */
+let mountPos=null;
+function drawMount(){const m=mountState(),eq=m.equipped&&MOUNTS[m.equipped]?m.equipped:null;
+const rented=!eq&&S.mount>Date.now();if(!eq&&!rented){mountPos=null;return}
+const key=eq||'ash_horse',v=MOUNTS[key],d=mountDef(key);if(!d)return;
+const tx=hero.x+hero.dir*82,ty=hero.y+22;
+if(!mountPos||dist(mountPos.x,mountPos.y,tx,ty)>460)mountPos={x:tx,y:ty,phase:0,dir:hero.dir||1,moving:false};
+const dx=tx-mountPos.x,dy=ty-mountPos.y,dd=Math.hypot(dx,dy);
+if(dd>8){const step=Math.min(dd,Math.max(120,hero.speed*1.2)*.016);mountPos.x+=dx/dd*step;mountPos.y+=dy/dd*step;mountPos.phase+=step/110;mountPos.dir=dx>=0?1:-1;mountPos.moving=true}else mountPos.moving=false;
+if(typeof drawMonsterFull==='function')drawMonsterFull(d,mountPos.x,mountPos.y,104,mountPos.dir,mountPos.phase,mountPos.moving?'roam':'idle',0);
+if(typeof label==='function')label(mountPos.x,mountPos.y-112,v[1]+(rented?' کرایه‌ای':''),'#ffe9a8',17,true)}
+const _drawCompanion340=drawCompanion;
+drawCompanion=function(){_drawCompanion340();drawMount()};
+window.__mountMap340={visiblePaintedBody:true,rentalVisible:true};
 function mountState(){if(!S.mounts||typeof S.mounts!=='object')S.mounts={};
 S.mounts.owned=S.mounts.owned||{};return S.mounts}
 function mountSpeedFactor(){const m=mountState();
