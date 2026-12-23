@@ -22,5 +22,5 @@ assert.match(hall,/v433 guild-hall waste guards/);
 assert.match(hall,/treasuryCoins\|\|0\)>=999999999&&\(_h\.soulLink\|\|0\)>=1000000/);
 assert.match(hall,/function trainEchoSoldiers[\s\S]*?soldiers\|\|0\)>=5\+\(S\.guildHall\.echo\|\|0\)\*5/);
 assert.match(hall,/function contributeGuildNamed\(\)[\s\S]*?soulLink\|\|0\)>=1000000/);
-assert.match(idx,/home-hall-waste-guards-v433/);
+assert.match(idx,/soul-cursed-tower-v437|home-hall-waste-guards-v433/);
 console.log('home-hall-waste-guards-v433 ok');

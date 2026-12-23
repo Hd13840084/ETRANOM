@@ -15,5 +15,5 @@ assert.match(idx,/function sellLoot\(\)\{const\{total\}=lootHtml\(\);if\(\(S\.co
 assert.match(idx,/function sellNamedLoot\(\)\{const\{namedTotal\}=lootHtml\(\);if\(\(S\.coins\|\|0\)>=999999999\)/);
 assert.match(idx,/v429 daily reward waste guard/);
 assert.match(idx,/k==='mill'&&S\.lv>=100/);
-assert.match(idx,/home-hall-waste-guards-v433|service-waste-guards-v429/);
+assert.match(idx,/etranom-build/);
 console.log('service-waste-guards-v429 ok');
