@@ -110,7 +110,8 @@ coins=Math.max(0,Math.min(999999999,parseInt(($('mailCoins')||{}).value,10)||0))
 namedIdx=parseInt(($('mailNamed')||{}).value,10),
 namedName=namedIdx>=0?(window.__mailNamedKeys||[])[namedIdx]:null,
 namedQty=namedName?Math.max(1,Math.min(99,parseInt(($('mailNamedQty')||{}).value,10)||1)):0;
-if(hero.length<2||!body)return toast('نام گیرنده و متن نامه را بنویس.');
+if(hero.length<2||hero.length>20||!body||body.length>240)return toast('نام گیرنده و متن نامه را درست بنویس.');
+if(coins>S.coins)return toast('سکه همراه نامه از سکه‌هایت بیشتر است.'); /* v404 mail guards */
 if(namedName&&(((S.loot&&S.loot.named&&S.loot.named[namedName])||0)<namedQty))
 return toast('🎁 از «'+namedName+'» این‌قدر در کوله نداری.');
 try{const{data,error}=await supabase.rpc('etranom_mail_send_v358',
@@ -125,7 +126,7 @@ async function claimMail(id){try{const{data,error}=await
 supabase.rpc('etranom_mail_claim_v358',{p_mail_id:id});if(error)throw error;
 if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
 else if(data&&isFinite(data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));hud();save();
-toast('✉️ نامه گرفته شد'+(data&&data.item_key?'؛ 🎁 «'+String(data.item_key).replace(/^named:/,'')+'» × '+fa(data.item_qty||1)+' وارد کوله شد.':'.'));showMailMountStory()}
+toast('✉️ نامه گرفته شد'+(data&&data.item_key?'؛ 🎁 «'+String(data.item_key).replace(/^named:/,'')+'» × '+fa(Math.max(1,Math.min(99,Math.floor(data.item_qty)||1)))+' وارد کوله شد.':'.'));showMailMountStory()}
 catch(e){toast('✉️ نامه گرفته نشد: '+mailErr(e))}} /* v358 */
 function buyMount(k){const m=mountState(),v=MOUNTS[k];if(!v||m.owned[k])return;
 if(S.coins<v[2])return toast('🪙 سکه‌ات برای پیمان این مرکب کم است.');
@@ -137,7 +138,7 @@ m.equipped=k&&m.owned[k]?k:null;
 syncMountTimer();hud();save();
 toast(m.equipped?MOUNTS[k][0]+' سوار '+MOUNTS[k][1]+' شدی.':'پیاده شدی.');
 showMailMountStory()}
-function storyChoose(i,choice){const st=storyState();
+function storyChoose(i,choice){if(!Number.isInteger(i)||i<0||i>=STORY.length||(choice!==0&&choice!==1))return;const st=storyState(); /* v404 story guard */
 if(st.choices[i]!==undefined||S.lv<i*10+1)return toast('این فصل آماده انتخاب نیست.');
 st.choices[i]=choice;const coins=200+i*200;S.coins=Math.min(999999999,(S.coins||0)+coins); /* v397 story reward cap */
 if(choice)S.ashBond=Math.min(100000,(S.ashBond||0)+2);else if(S.deep)S.deep.depth=Math.min(1000000,(S.deep.depth||0)+1);

@@ -1,0 +1,12 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const mail=fs.readFileSync(new URL('../assets/mail-mount-story-v222.js',import.meta.url),'utf8');
+const diff=fs.readFileSync(new URL('../assets/difficulty-craft-v218.js',import.meta.url),'utf8');
+assert.match(mail,/coins>S\.coins/);
+assert.match(mail,/i>=STORY\.length/);
+assert.match(diff,/DIFFS\.some/);
+assert.match(diff,/const r=RECIPES\[i\];if\(!r\)return/);
+assert.match(idx,/\['flame','stone','echo'\]\.includes\(stance\)/);
+assert.match(idx,/\['flame','stone','echo'\]\.includes\(rawStance\)/);
+console.log('mail-story-echo-guards-v405 ok');

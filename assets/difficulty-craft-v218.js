@@ -10,7 +10,7 @@ let h='<h2>🌋 ژرفای خاکستر — سختی منطقه‌ها</h2><div 
 for(const d of DIFFS)h+=IT+(d[0]===cur[0]?'✅ ':'')+'<b>'+d[1]+'</b> — قدرت هیولا ×'+fa(Math.round(d[2]*100))+'٪ — پاداش ×'+fa(Math.round(d[3]*100))+'٪'+
 '<div class="row"><button class="btn'+(d[0]===cur[0]?' gold':'')+'" onclick="setDifficulty(\''+d[0]+'\')">انتخاب '+d[1]+'</button></div></div>';
 openPanel(h+closeBtn)}
-function setDifficulty(k){S.difficulty=k;save();toast('🌋 سختی منطقه‌ها: '+diffInfo()[1]);showDifficulty()}
+function setDifficulty(k){if(!DIFFS.some(d=>d[0]===k))return;S.difficulty=k; /* v404 difficulty guard */save();toast('🌋 سختی منطقه‌ها: '+diffInfo()[1]);showDifficulty()}
 const RECIPES=[
 ['تیغه خاکستر','⚔️',1,5,2,0,'حمله +۲'],['زره ریشه‌پوش','🛡️',1,8,0,2,'دفاع +۲'],
 ['چکش آهن سرد','🔨',3,10,4,0,'حمله +۴'],['سپر صدف طوفان','🐚',4,12,0,4,'دفاع +۴'],
@@ -31,7 +31,7 @@ h+=IT+'🎁 <b>افسون با غنیمت نام‌دار</b> — ارزان‌�
 else h+=IT+'🎁 <b>افسون با غنیمت نام‌دار</b> — هنوز غنیمت نام‌دار هیولا نداری؛ از هیولاها دراپ نام‌دار بگیر تا کوره با شانس بالاتر افسون کند.</div>';
 window.__namedCatalyst355={cheapestOnly:true,chanceByValue:true};
 openPanel(h+closeBtn)}
-function craftItem(i){const r=RECIPES[i],key='r'+r[2];
+function craftItem(i){const r=RECIPES[i];if(!r)return;if(!S.loot||typeof S.loot!=='object')S.loot={};const key='r'+r[2]; /* v404 recipe guard */
 if((S.loot[key]||0)<r[3])return toast(REGION_LOOT[r[2]-1][0]+' کم است؛ '+fa(r[3])+' لازم است.');
 S.loot[key]-=r[3];S.atkBonus=Math.min(5000,(S.atkBonus||0)+r[4]);S.defBonus=Math.min(5000,(S.defBonus||0)+r[5]); /* v397 craft bonus caps */
 refreshHeroStats();hud();save();beep(990);toast(r[1]+' '+r[0]+' ساخته شد؛ '+r[6]);showCraft()}
