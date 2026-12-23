@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-dungeon-identity-v305/);
-assert.match(idx,/assets\/remaining-write-drain-v301\.js\?v=305/);
+assert.match(idx,/2026-12-23-painted-unified-v306/);
+assert.match(idx,/assets\/remaining-write-drain-v301\.js\?v=306/);
 assert.ok(!idx.includes('?v=300'),'stale v300 script cache query remains');
 assert.match(idx,/return supabase\.from\('player_profiles'\)\.update/,
   'profile level sync must return its promise so it can be drained');

@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.js')))
   new vm.Script(fs.readFileSync('assets/'+f,'utf8'),{filename:f});
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-dungeon-identity-v305/);
+assert.match(idx,/2026-12-23-painted-unified-v306/);
 assert.ok(!idx.includes('?v=287'),'stale script cache version');
 assert.match(idx,/Object\.keys\(labelW\)\.length>=240/,'label cache unbounded');
 

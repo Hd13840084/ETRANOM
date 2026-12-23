@@ -1,6 +1,6 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/painted-r10-v282/);
+assert.match(idx,/monster-painted-unified-v306/);
 assert.match(idx,/_pendingSrc=src/); /* lazy plates */
 assert.match(idx,/window\.__platesStarted/);
 assert.doesNotMatch(idx,/hero\.y=1160/); /* spawn was inside fountain ellipse */

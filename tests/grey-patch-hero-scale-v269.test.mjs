@@ -1,6 +1,6 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/painted-r10-v282/);assert.match(idx,/BUILD\.match/);
+assert.match(idx,/monster-painted-unified-v306/);assert.match(idx,/BUILD\.match/);
 const scripts=[...idx.matchAll(/assets\/[^" ]+\.js\?v=(\d+)/g)];
 assert.ok(scripts.length>30);for(const m of scripts)assert.equal(m[1],'278','stale '+m[0]);
 for(const f of ['assets/painted-buildings-monsters-v239.js','assets/painted-settlements-r2-v241.js']){

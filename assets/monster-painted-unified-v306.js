@@ -1,0 +1,72 @@
+/* v306 unified hand-painted monster dispatch.
+   Replaces ten region wrappers that every monster draw had to traverse.
+   All 460 approved painted types keep their exact atlas, row mapping,
+   frame timing, scale and contact shadow. Atlases stay lazy per zone and
+   only the current + previous zone images are retained, so crossing zones
+   does not accumulate ten regions of decoded bitmaps. The articulated
+   renderer remains the fallback while a painted atlas is loading; it is
+   not deleted before live confirmation. Rich-city design v291 remains
+   unapplied. No extra button, no new SQL, Eron resources untouched. */
+(function(){
+  const versions={1:263,2:264,3:272,4:273,5:275,6:276,7:278,8:279,9:281,10:282};
+  const remappedZone5=new Set([1,2,3]);
+  const zone5Rows=[0,1,2,3,5,6,7,8,4,9];
+  const atlases=new Map();
+  window.__monsterPainted.handPaintedSheets=460;
+  window.__monsterPainted.handPaintedRegions={
+    1:46,2:46,3:46,4:46,5:46,6:46,7:46,8:46,9:46,10:46};
+  function atlas(region,zi){
+    const key=region+'-'+zi;
+    let img=atlases.get(key);
+    if(img){
+      atlases.delete(key);
+      atlases.set(key,img);
+      return img;
+    }
+    img=loadPlate(new Image(),
+      'assets/monsters-r'+region+'z'+zi+'-painted-v'+versions[region]+
+      '.webp?v='+BUILD,'high');
+    atlases.set(key,img);
+    while(atlases.size>2)atlases.delete(atlases.keys().next().value);
+    return img;
+  }
+  const fallback=drawMonsterFull;
+  drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
+    if(!def||!versions[def.region]||!def.zi||def.slot===undefined)
+      return fallback(def,px,py,size,dir,phase,state,alert);
+    const img=atlas(def.region,def.zi);
+    if(!plateReady(img))
+      return fallback(def,px,py,size,dir,phase,state,alert);
+    const moving=state==='roam'||state==='chase'||state==='return';
+    const attacking=state==='attack'||alert>=1;
+    let frame;
+    if(state==='dead'||state==='death')frame=11;
+    else if(state==='hurt')frame=9;
+    else if(attacking)frame=6+Math.floor((T*2.2%1)*3)%3;
+    else if(moving)frame=Math.floor((((phase%1)+1)%1)*6)%6;
+    else frame=10;
+    const row=def.zi===5&&remappedZone5.has(def.region)
+      ?zone5Rows[def.slot]:def.slot;
+    const drawSize=size*1.22;
+    x.save();x.translate(px,py);x.scale(dir||1,1);
+    x.fillStyle=def.region===1?'rgba(0,0,0,.58)':'rgba(0,0,0,.50)';
+    x.beginPath();
+    x.ellipse(0,5,size*.38,size*.105,0,0,7);x.fill();
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
+    x.drawImage(img,frame*192,row*192,192,192,
+      -drawSize/2,-drawSize+drawSize*.035,drawSize,drawSize);
+    x.restore();return true;
+  };
+  window.__monsterPaintedInfo=function(){
+    return{handPaintedSheets:460,target:460,
+      regions:window.__monsterPainted.handPaintedRegions,
+      framesPerType:12,unifiedDispatch:true,
+      retainedZoneAtlases:atlases.size,maxRetainedZoneAtlases:2,
+      articulatedFallbackRetained:true,richCityDesignApplied:false};
+  };
+  window.__monsterPaintedUnified306={
+    regions:10,types:460,versions:{...versions},
+    remappedZone5Regions:[1,2,3],maxRetainedZoneAtlases:2,
+    articulatedFallbackRetained:true,richCityDesignApplied:false,
+    newSql:false,extraButton:false};
+})();
