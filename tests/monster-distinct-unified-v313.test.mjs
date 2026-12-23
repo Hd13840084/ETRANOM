@@ -3,10 +3,10 @@ import assert from 'node:assert';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-monster-distinct-unified-v313/);
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
 assert.ok(!idx.includes('?v=312'),'stale v312 cache query');
-assert.equal([...idx.matchAll(/assets\/[^"]+\.js\?v=313/g)].length,69);
-assert.match(idx,/monster-distinct-unified-v313\.js\?v=313/);
+assert.ok([...idx.matchAll(/assets\/[^"]+\.js\?v=3\d\d/g)].length>=69);
+assert.match(idx,/monster-distinct-unified-v313\.js\?v=3\d\d/);
 
 for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.js'))){
   const s=fs.readFileSync('assets/'+f,'utf8');

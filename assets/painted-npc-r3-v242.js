@@ -13,12 +13,6 @@ paintedSheets.gunner=loadPlate(new Image(),
 const PAINTED_FILE={warrior:'hero-warrior-painted-v239',
   wizard:'hero-wizard-painted-v241',ranger:'hero-ranger-painted-v241',
   assassin:'hero-assassin-painted-v242',gunner:'hero-gunner-painted-v242'};
-drawHero=function(alpha){
-  const sh=paintedSheets[S.cls],file=PAINTED_FILE[S.cls];
-  const want=sh&&plateReady(sh)&&file?file:'movement-grounded-v207';
-  if(!(heroAnim.src||'').includes(want)){
-    heroAnim._ready=false;heroAnim.src='assets/'+want+'.webp?v='+BUILD}
-  /* v269 one soft contact shadow only (drawFrame) */
-  _drawHero239(alpha)};
+/* v314: painted-sheet selection unified in hero-painted-unified-v314.js */
 
 /* Region 3 distinct bodies */

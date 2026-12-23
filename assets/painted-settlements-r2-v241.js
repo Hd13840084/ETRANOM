@@ -13,18 +13,7 @@ const paintedSheets={warrior:paintedWarrior,
   ranger:loadPlate(new Image(),'assets/hero-ranger-painted-v241.webp?v='+BUILD)};
 paintedWarriorActive=function(){
   const sh=paintedSheets[S.cls];return !!(sh&&plateReady(sh))};
-drawHero=function(alpha){
-  const sh=paintedSheets[S.cls];
-  const want=sh&&plateReady(sh)?'hero-'+S.cls+'-painted-v24'
-    :'movement-grounded-v207';
-  if(!(heroAnim.src||'').includes(want)){
-    heroAnim._ready=false;
-    heroAnim.src=sh&&plateReady(sh)
-      ?'assets/hero-'+S.cls+'-painted-v'+(S.cls==='warrior'?'239':'241')
-        +'.webp?v='+BUILD
-      :'assets/movement-grounded-v207.webp?v='+BUILD}
-  /* v269 one soft contact shadow only (drawFrame) */
-  _drawHero239(alpha)};
+/* v314: painted-sheet selection unified in hero-painted-unified-v314.js */
 
 /* ---------- settlement separate building sprites ---------- */
 const settlementBuildingsAtlas=loadPlate(new Image(),

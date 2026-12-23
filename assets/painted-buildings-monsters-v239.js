@@ -38,13 +38,8 @@ heroFrame=function(){
   return{idx:hero.face==='s'?16:hero.face==='n'?18:17,mix:0,bob:0,
     sway:Math.sin(T*.72)*.8,sy:1+breath*.008}};
 const _drawHero239=drawHero;
-drawHero=function(alpha){
-  const want=paintedWarriorActive()?'hero-warrior-painted-v239'
-    :'movement-grounded-v207';
-  if(!(heroAnim.src||'').includes(want)){
-    heroAnim._ready=false;
-    heroAnim.src='assets/'+want+'.webp?v='+BUILD}
-  _drawHero239(alpha)}; /* v261: feet shadows only, no second ellipse */
+/* v314: base drawHero uses the already-decoded painted sheet directly;
+   no second Image/src decode of the same class sheet. */
 /* remote players keep the shared sheet, never the local painted class sheet */
 drawRemotePlayer=function(rp){
   const st=rp.style;let idx=64+(st?3:0);
