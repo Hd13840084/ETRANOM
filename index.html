@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-global-chat-v192">
+<meta name="etranom-build" content="2026-12-23-spec-select-v193">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -127,9 +127,9 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-global-chat-v192'; /* v192 global chat broadcast on presence channel; v191 settlement exit/return; v190 interior interact; v189 quests; v188 labels; v187 tap-steer; v186 loot; v185 skills; v184 battle card; v172 regions; v157 settlements; v138 Ash City; exact v175 approved design pieces combined by code; v143 legs slower */
+const BUILD='2026-12-23-spec-select-v193'; /* v193 spec choice at lv10; v192 global chat; v138 Ash City */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
-/* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
+
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1,perfScale=1; /* FPS60 adaptive resolution, sharp pixel upscale */
 function rs(){const vv=window.visualViewport;W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?vv.height:innerHeight);
@@ -140,7 +140,7 @@ addEventListener('resize',rs);if(window.visualViewport)visualViewport.addEventLi
 const fa=n=>Number(n).toLocaleString('fa-IR');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
 const hash=(a,b)=>{let h=(a*374761393+b*668265263)^0x5bf03635;h=(h^(h>>13))*1274126177;return((h^(h>>16))>>>0)/4294967295};
-const WORLD={w:2048,h:2000,wall:90}; /* v140/v141 city a bit bigger: exact wall-gates plate aspect, no stretch */
+const WORLD={w:2048,h:2000,wall:90}; 
 const WALL_POLY=[[635,280],[1413,280],[1843,460],[1843,920],[1905,1040],[1843,1160],[1843,1480],[1515,1740],[533,1740],[205,1480],[205,1160],[143,1040],[205,920],[205,460]]; /* complete impassable wall, only 4 gates */
 const B=[
 {id:'guild', name:'انجمن ماجراجویان',npc:'تورن',icon:'⚔️',x:706,y:530,fp:[430,820,260],npcAt:[590,610],roof:'#2446a8',wall:'#e8dcc4',acc:'#d4af37',sec:['ثبت ماجراجو','تابلوی مأموریت','تالار افتخار'],svc:'guild',desc:'قلب شهر خاکستر؛ مأموریت و رتبه از اینجا شروع می‌شود.'},
@@ -154,7 +154,7 @@ const B=[
 {id:'temple',name:'معبد آتش سنا',npc:'سنا',icon:'🔥',x:1659,y:940,fp:[1575,1760,720],npcAt:[1580,1010],roof:'#a82c1e',wall:'#ead8c0',acc:'#ffb04a',sec:['آتش مقدس','دعا','نذری'],svc:'temple',desc:'برکت آتش سنا قدرتت را زیاد می‌کند.'},
 {id:'guard', name:'نگهبانی آردن',npc:'آردن',icon:'🛡️',x:1208,y:1520,fp:[1105,1310,1340],npcAt:[1130,1580],roof:'#46536e',wall:'#d8dce2',acc:'#9ac9ff',sec:['گشت شهر','گزارش','زره نگهبان'],svc:'guard',desc:'آردن نگهبان شهر است؛ گشت روزانه با اوست.'},
 {id:'market',name:'بازار رن',npc:'رن',icon:'🛒',x:1310,y:1280,fp:[1185,1620,1020],npcAt:[1240,1350],roof:'#b9822e',wall:'#eee0c0',acc:'#ffe27a',sec:['کالاها','مواد','معامله'],svc:'market',desc:'رن موادت را می‌خرد و معجون می‌فروشد.'}];
-const INDOOR={ /* v142 harmonious keeper/guest places per distinct interior, not on oversized furniture */
+const INDOOR={ 
  guild:{keeper:[704,1180],guest:[430,1250]},pvp:{keeper:[704,1180],guest:[430,1320]},
  stable:{keeper:[704,1320],guest:[704,760]},smith:{keeper:[430,1360],guest:[980,1250]},
  inn:{keeper:[1040,980],guest:[520,1320]},alch:{keeper:[704,1340],guest:[430,1050]},
@@ -162,7 +162,7 @@ const INDOOR={ /* v142 harmonious keeper/guest places per distinct interior, not
  temple:{keeper:[704,1180],guest:[430,1250]},guard:{keeper:[704,1180],guest:[520,1250]},
  market:{keeper:[980,1320],guest:[520,1320]}};
 const FOUNTAIN={x:1024,y:970,r:125}; /* v141 fountain center */
-const GATES=[ /* v140/v141: north exit, south Grainfield, west Rootwood sideways, east Ironhollow sideways, all inside the wall */
+const GATES=[ 
  {id:'north',x:1024,y:340,label:'🌌 دروازه شمالی — خروج از شهر',desc:'دروازه بزرگ خروج از شهر خاکستر؛ بیرون شهر در مرحله بعدی از صفر ساخته می‌شود.'},
  {id:'south',x:1024,y:1680,label:'🌾 دروازه جنوبی — گرین‌فیلد',desc:'دروازه مخصوص آبادی گرین‌فیلد با نشان گندم؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'},
  {id:'west',x:266,y:1040,label:'🌲 دروازه غربی — روت‌وود',desc:'دروازه ریشه‌ای روت‌وود از بغل داخل دیوار غربی؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'},
@@ -181,7 +181,7 @@ const REGIONS=[ /* v165 exact: 10 separate regions, each exactly 5 separate zone
  {n:10,name:'پایتخت ابسیدین',icon:'👑',mob:'نگهبان ابسیدین',mobIcon:'😈',zones:['دروازه ابسیدین','میدان سرخ','قلعه نهایی','برج‌های تاریک','پلکان آتش']}];
 let curZone=null;const defeatedMobs={};
 const ZONE_GATES=[[430,500],[1618,500],[360,1080],[1688,1080],[1024,320]]; /* each zone own entrance inside its region hub */
-const MOB_POINTS=[[1024,980],[620,1260],[1428,1260]]; /* v179 monsters on/near the walking path from zone spawn, one source for draw + interact */
+const MOB_POINTS=[[1024,980],[620,1260],[1428,1260]]; 
 function sceneInfo(sc){sc=sc||scene;let m=/^r(\d+)$/.exec(sc);if(m)return{kind:'hub',r:+m[1]};
  m=/^z(\d+)_(\d+)$/.exec(sc);if(m)return{kind:'zone',r:+m[1],zi:+m[2]};return null}
 const isRegionScene=()=>!!sceneInfo();
@@ -189,7 +189,7 @@ function sceneSize(){const i=sceneInfo();return scene==='in'?indoorSize():scene=
 function zoneObj(r,zi){const R=REGIONS[r-1];return{region:r,regionName:R.name,icon:R.icon,mob:R.mob,mobIcon:R.mobIcon,zi,name:R.zones[zi-1],lv:(r-1)*10+(zi-1)*2+1,lvMax:(r-1)*10+zi*2}}
 function sceneName(sc){const i=sceneInfo(sc);if(i){const R=REGIONS[i.r-1];return i.kind==='hub'?R.icon+' منطقه '+fa(i.r)+' — '+R.name:R.icon+' منطقه '+fa(i.r)+' — '+R.zones[i.zi-1]}
  return sc==='city'?'شهر خاکستر':SETTLEMENTS[sc]?SETTLEMENTS[sc].name:sc}
-/* ===== v173 STATS ENGINE: one central 10-stat motor for every class, spec, monster, NPC and creature ===== */
+
 const STAT_KEYS=['str','agi','int','spi','vit','end','acc','spd','res','luk'];
 const STAT_DEFS={str:['💪','قدرت','حمله فیزیکی: هر ۱۰ امتیاز = +۸٫۵ حمله'],agi:['🌀','چابکی','هر ۱۰ امتیاز = +۱٫۸٪ بحرانی، +۱٫۵٪ جاخالی، +۲٪ اصابت'],int:['🧠','هوش','حمله جادویی و مانا: هر ۱۰ امتیاز = +۹ حمله جادویی، +۳۰ مانا'],spi:['✨','اراده','هر ۱۰ امتیاز = +۳٫۵ دفاع جادویی، +۲۰ مانا'],vit:['❤️','بنیه','جان و دفاع فیزیکی: هر ۱۰ امتیاز = +۴۰ جان، +۳٫۵ دفاع'],end:['🫁','استقامت','بازسازی جان در نبرد؛ هر ۱۰ امتیاز = +۲۰ جان، +۲٫۵ دفاع'],acc:['🎯','دقت','اصابت و بحرانی: هر ۱۰ امتیاز = +۵٪ اصابت، +۱٫۲٪ بحرانی'],spd:['💨','سرعت','ضربه اول نبرد؛ هر ۱۰ امتیاز = +۱٫۲٪ جاخالی'],res:['🛡️','مقاومت','هر ۱۰ امتیاز = +۱٫۵ دفاع فیزیکی، +۳٫۵ دفاع جادویی'],luk:['🍀','شانس','بحرانی و سکه غنیمت: هر ۱۰ امتیاز = +۱٪ بحرانی، +۵٪ سکه پیروزی']};
 const CLASS_STATS={
@@ -203,7 +203,7 @@ const CLASS_STATS={
  ranger:{name:'رنجر',icon:'🏹',type:'phys',base:[12,14,9,10,11,12,15,13,10,11],growth:[1,1.25,.6,.75,.95,1,1.45,1.2,.75,.75]},
  shaman:{name:'شمن',icon:'🪶',type:'magic',base:[10,10,14,14,11,11,11,10,12,10],growth:[.8,.8,1.45,1.45,1,1,.8,.7,1.1,.65]},
  summoner:{name:'احضارگر',icon:'👻',type:'magic',base:[8,10,15,14,10,9,11,10,11,11],growth:[.55,.8,1.65,1.45,.9,.75,.9,.75,1,.8]}};
-/* exact 40 specs from source; mods are base deltas and also scale growth by 6% of the delta per level */
+
 const SPEC_STATS={
  wizard_arcane_mage:['wizard','آرکین‌میج',{int:4,acc:2,spi:1,str:-1}],wizard_elementalist:['wizard','عنصرگرا',{int:3,spi:2,res:2}],wizard_warlock:['wizard','وارلاک',{int:4,luk:2,spi:1,vit:-1}],wizard_necromancer:['wizard','نکرومنسر',{int:3,spi:3,luk:1,agi:-1}],
  warrior_sword_ascetic:['warrior','شمشیرزن زاهد',{str:3,agi:2,acc:2,vit:-1}],warrior_iron_bastion:['warrior','دژ آهنین',{vit:4,end:3,res:2,agi:-2,spd:-1}],warrior_chaos:['warrior','آشوب',{str:4,luk:3,res:-2,acc:-1}],warrior_apocalypse_harbinger:['warrior','منادی آخرالزمان',{str:3,int:2,spi:2,luk:1,vit:-1}],
@@ -251,7 +251,7 @@ function statDamage(att,def,skill){const type=skill&&att.type!=='phys'?'magic':a
  const guard=type==='magic'?def.derived.magDef:def.derived.physDef;
  return{dmg:Math.max(1,Math.round(raw*100/(100+guard*2.5))),miss:false,crit,type}}
 function statsHtml(e){return STAT_KEYS.map(k=>STAT_DEFS[k][0]+' '+STAT_DEFS[k][1]+' <b>'+fa(e.stats[k])+'</b> — <small>'+STAT_DEFS[k][2]+'</small>').join('<br>')}
-/* v177 exact v175 approved design: code combines the design class-art pieces; after signup/login, name + full explanation of all 10 classes */
+
 const CLASS_ORDER=['wizard','warrior','assassin','gunner','monk','paladin','priest','ranger','shaman','summoner'];
 const CLASS_INFO={
  wizard:{en:'Wizard',tag:'آسیب جادویی دوربرد',role:'آسیب جادویی (DPS)',weapon:'عصا و گوی جادویی',range:'دوربرد',diff:'متوسط',diffN:3,desc:'استاد آسیب جادویی از راه دور؛ با جادوهای ویرانگر، دشمنان را پیش از رسیدن از پا درمی‌آورد.',good:'آسیب انفجاری بسیار بالا، کنترل منطقه و جادوهای متنوع و قدرتمند.',bad:'بدنی ضعیف و شکننده؛ وابسته به فاصله و مانا و در نبرد نزدیک آسیب‌پذیر.'},
@@ -308,8 +308,8 @@ const OUTDOOR_NPCS=['grain-mill','grain-bakery','grain-farmhouse','grain-herbhou
 const CATS=[{x:900,y:1160,c:0,a:0,dir:1,phase:0,pause:1.2,tx:900,ty:1160},{x:1160,y:1120,c:1,a:2,dir:-1,phase:2,pause:.4,tx:1160,ty:1120},{x:1024,y:1330,c:1,a:4,dir:1,phase:4,pause:2,tx:1024,ty:1330}]; /* cats wander, pause, turn and step naturally */
 let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,loot:{},quests:{},done:{},zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
 try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem('etranom-simple-v1');
- if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;if(o.loot&&typeof o.loot==='object')S.loot=o.loot;if(o.quests&&typeof o.quests==='object')S.quests=o.quests;if(o.done&&typeof o.done==='object')S.done=o.done;if(isFinite(o.zoom))S.zoom=o.zoom;if(typeof o.sound==='boolean')S.sound=o.sound;}} /* v189 quests/daily/zoom/sound survive reload locally too, not only cloud */}catch(e){}
-if(!S.atkBonus&&S.atk>14)S.atkBonus=Math.max(0,S.atk-(12+S.lv));if(!S.defBonus&&S.def>6)S.defBonus=Math.max(0,S.def-(4+Math.floor(S.lv/2))); /* v173 migrate old atk/def into equipment/service bonus, stats engine owns the rest */
+ if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;if(o.loot&&typeof o.loot==='object')S.loot=o.loot;if(o.quests&&typeof o.quests==='object')S.quests=o.quests;if(o.done&&typeof o.done==='object')S.done=o.done;if(isFinite(o.zoom))S.zoom=o.zoom;if(typeof o.sound==='boolean')S.sound=o.sound;}} }catch(e){}
+if(!S.atkBonus&&S.atk>14)S.atkBonus=Math.max(0,S.atk-(12+S.lv));if(!S.defBonus&&S.def>6)S.defBonus=Math.max(0,S.def-(4+Math.floor(S.lv/2))); 
 const maxHp=()=>heroStats().derived.maxHp,maxMp=()=>heroStats().derived.maxMp,xpNeed=()=>S.lv*100;
 function refreshHeroStats(){const e=heroStats();S.atk=e.type==='magic'?e.derived.magAtk:e.derived.physAtk;S.def=e.derived.physDef;S.hp=clamp(S.hp,0,e.derived.maxHp);S.mp=clamp(S.mp,0,e.derived.maxMp);return e}
 let saveT=0;function save(){if(window.__etranomFreshStart)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}},400);if(window.scheduleCloudSave)window.scheduleCloudSave()}
@@ -317,8 +317,8 @@ addEventListener('pagehide',()=>{if(window.__etranomFreshStart)return;try{localS
 const hero={x:1024,y:1160,dir:1,face:'s',phase:0,moving:false,running:false,speed:0,vx:0,vy:0,lean:0,sway:0,actionT:0,turnT:0,dust:[]}; /* v149 natural acceleration, braking, lean and stride state */
 let scene='city',curB=null,near=null,panelOpen=false,battle=null,entranceAnim=null,heroAlpha=1,authOpen=true; /* v162 no world render behind login gate */
 const npcs=[...B.map((b,i)=>({b,scene:'city',x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*1.7,phase:hash(i+7,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+11,7),tempo:.60+hash(i+3,19)*.26,range:28+hash(i+5,23)*26})),
-...SETTLEMENT_BUILDINGS.filter(b=>OUTDOOR_NPCS.includes(b.id)).map((b,i)=>({b,scene:b.settlement,x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*2.1,phase:hash(i+31,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+41,7),tempo:.58+hash(i+43,19)*.24,range:26+hash(i+47,23)*24}))]; /* each NPC own tempo, range and life rhythm beside own entrance; v152 slow natural NPC tempo; v157 settlement NPC complete */
-let _pbScene='',_pbCache=[],_pnScene='',_pnCache=[]; /* v162 cached per scene: solidAt/findNear/draw no longer rebuild lists every call */
+...SETTLEMENT_BUILDINGS.filter(b=>OUTDOOR_NPCS.includes(b.id)).map((b,i)=>({b,scene:b.settlement,x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*2.1,phase:hash(i+31,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+41,7),tempo:.58+hash(i+43,19)*.24,range:26+hash(i+47,23)*24}))]; 
+let _pbScene='',_pbCache=[],_pnScene='',_pnCache=[]; 
 const placeBuildings=()=>{if(_pbScene!==scene){_pbScene=scene;_pbCache=scene==='city'?B:SETTLEMENTS[scene]?SETTLEMENTS[scene].buildings.map(v=>ALL_B.find(b=>b.id===v.id)):[]}return _pbCache};
 const placeNpcs=()=>{if(_pnScene!==scene){_pnScene=scene;_pnCache=npcs.filter(n=>n.scene===scene)}return _pnCache};
 const indoorSize=()=>curB&&curB.settlement?{w:880,h:1760,cx:440,keeper:[440,1180],guest:[650,1320]}:{w:1408,h:1760,cx:704,keeper:INDOOR[curB.id].keeper,guest:INDOOR[curB.id].guest};
@@ -333,9 +333,9 @@ function hud(){refreshHeroStats();$('lv').textContent='سطح '+fa(S.lv)+' از 
  set('hp',S.hp,maxHp());set('mp',S.mp,maxMp());set('xp',S.xp,xpNeed());
  $('coins').textContent='🪙 '+fa(S.coins)+'   ⚔️ '+fa(S.atk)+'   🛡️ '+fa(S.def);
  $('potN').textContent=fa(S.pot);
- questTrack();const _pi=sceneInfo();$('placePill').textContent='📍 '+(scene==='city'?'شهر خاکستر':scene==='in'?curB.name:_pi?sceneName(scene)+(_pi.kind==='zone'?' — سطح '+fa(zoneObj(_pi.r,_pi.zi).lv)+' تا '+fa(zoneObj(_pi.r,_pi.zi).lvMax):''):SETTLEMENTS[scene].name);} /* v179 place+levels in HUD, not over hero; v180 always-visible place pill */
+ questTrack();const _pi=sceneInfo();$('placePill').textContent='📍 '+(scene==='city'?'شهر خاکستر':scene==='in'?curB.name:_pi?sceneName(scene)+(_pi.kind==='zone'?' — سطح '+fa(zoneObj(_pi.r,_pi.zi).lv)+' تا '+fa(zoneObj(_pi.r,_pi.zi).lvMax):''):SETTLEMENTS[scene].name);} 
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
-function gainXp(n){S.xp+=n;while(S.xp>=xpNeed()&&S.lv<100){S.xp-=xpNeed();S.lv++;S.hp=maxHp();S.mp=maxMp();toast('🎉 سطح '+fa(S.lv)+' شدی! جان و مانا کامل شد.');beep(880)}hud();save()}
+function gainXp(n){S.xp+=n;while(S.xp>=xpNeed()&&S.lv<100){S.xp-=xpNeed();S.lv++;S.hp=maxHp();S.mp=maxMp();toast('🎉 سطح '+fa(S.lv)+' شدی! جان و مانا کامل شد.');beep(880)}if(S.lv>=10&&!S.spec)setTimeout(()=>toast('🌟 تخصصت باز شد! از منو ← تخصص، یکی از ۴ تخصص کلاست را انتخاب کن.'),2700);hud();save()}
 function event(key){for(const b of ALL_B){const q=S.quests[b.id];if(q&&q.state==='active'&&q.event===key){q.state='ready';toast('✅ مأموریت «'+q.title+'» آماده تحویل است؛ پیش '+b.npc+' برگرد.');beep(990)}}hud();save()}
 function openPanel(html){$('panel').innerHTML=html;$('panelWrap').style.display='flex';panelOpen=true}
 function closePanel(){$('panelWrap').style.display='none';panelOpen=false;battle=null}
@@ -392,7 +392,6 @@ function startBattle(mob){const enemy=mob?monsterStats(mob):creatureStats('train
  else battle.log.push('💨 سرعتت بیشتر است؛ ضربه اول با توست.');
  battlePanel()}
 
-/* v185 class skills: 3 per class, unlock lv1/5/10, [name,icon,lv,mp,multOrHealPct,kind] */
 const CLASS_SKILLS={
  wizard:[['گلوله آتش','🔥',1,10,1.9,'dmg'],['زنجیره برق','⚡',5,16,2.4,'dmg'],['شهاب خاکستر','☄️',10,26,3.2,'dmg']],
  warrior:[['ضربه سنگین','⚔️',1,8,1.8,'dmg'],['چرخش تیغ','🌀',5,14,2.3,'dmg'],['ضربه زمین‌لرزه','🌋',10,22,3.0,'dmg']],
@@ -408,7 +407,16 @@ function heroSkills(){const cls=S.cls&&CLASS_SKILLS[S.cls]?S.cls:(S.heroStyle?'r
 function skillBtns(){return heroSkills().map((k,i)=>{const locked=S.lv<k[2],noMp=S.mp<k[3];
  return '<button class="btn'+(i===0?' gold':'')+'" '+(locked||noMp?'disabled style="opacity:.45"':'')+' onclick="battleAct(\'skill'+i+'\')">'+k[1]+' '+k[0]+' — '+(k[5]==='heal'?'درمان '+fa(k[4])+'٪ جان':'آسیب ×'+fa(k[4]))+' — 🔷 '+fa(k[3])+(locked?' — 🔒 سطح '+fa(k[2]):noMp?' — مانا کم':'')+'</button>'}).join('')}
 function showSkills(){openPanel('<h2>✨ مهارت‌های '+heroStats().className+'</h2>'+heroSkills().map(k=>'<div class="item">'+k[1]+' <b>'+k[0]+'</b> — '+(k[5]==='heal'?'درمان '+fa(k[4])+'٪ جان':'آسیب ×'+fa(k[4]))+' — 🔷 '+fa(k[3])+' مانا — '+(S.lv>=k[2]?'✅ باز':'🔒 سطح '+fa(k[2]))+'</div>').join('')+closeBtn)} /* v185 */
-/* v186 region loot: one material per region [name,icon,sellPrice], drop chance by rank + luck */
+function showSpec(){const he=heroStats(),specs=classSpecs(he.cls);let h='<h2>🌟 تخصص '+he.className+'</h2>';
+ if(S.spec)h+='<div class="sub">تخصص تو: <b>'+he.specName+'</b> — انتخاب تخصص یک‌بار است و آمارش همین حالا روی قهرمانت اعمال شده.</div>';
+ else if(S.lv>=10)h+='<div class="sub">سطح '+fa(S.lv)+' شدی؛ یکی از ۴ تخصص کلاست را انتخاب کن. انتخاب یک‌بار است، پس آمار هر کدام را ببین.</div>';
+ else h+='<div class="sub">🔒 در سطح ۱۰ باز می‌شود؛ '+fa(10-S.lv)+' سطح دیگر مانده. این ۴ تخصص کلاس توست:</div>';
+ h+=specs.map(sp=>{const e=classStats(he.cls,sp.id,S.lv);return '<div class="item">'+(S.spec===sp.id?'✅ ':'')+'<b>'+sp.name+'</b><br>'+specModsText(sp.mods)+'<br>❤️ '+fa(e.derived.maxHp)+' 🔷 '+fa(e.derived.maxMp)+' ⚔️ '+fa(e.derived.physAtk)+' 🔮 '+fa(e.derived.magAtk)+' 🛡️ '+fa(e.derived.physDef)+' 💥 '+fa(e.derived.crit)+'٪ ⭐ '+fa(e.derived.power)+(!S.spec&&S.lv>=10?'<div class="row"><button class="btn gold" onclick="pickSpec(\''+sp.id+'\')">انتخاب '+sp.name+'</button></div>':'')+'</div>'}).join('');
+ openPanel(h+closeBtn)} /* v193 spec selection UI */
+function pickSpec(id){const sp=SPEC_STATS[id];if(!sp||sp[0]!==heroStats().cls||S.spec||S.lv<10)return toast('الان نمی‌شود تخصص انتخاب کرد.');
+ if(!confirm('تخصص «'+sp[1]+'» انتخاب شود؟ این انتخاب یک‌بار است و آمارش فوراً اعمال می‌شود.'))return;
+ S.spec=id;refreshHeroStats();S.hp=clamp(S.hp,0,maxHp());S.mp=clamp(S.mp,0,maxMp());hud();save();beep(990);toast('🌟 تخصص «'+sp[1]+'» انتخاب شد!');showSpec()}
+
 const REGION_LOOT=[['زغال روح','🔥',8],['نی مه‌آلود','🌫️',14],['خز یخی','❄️',22],['نیش عقرب شن','🦂',32],['تراشه کریستال بنفش','🔮',45],['سنگ گدازه','🌋',60],['استخوان گورستان','💀',78],['صدف طوفان','🐚',98],['پر ابر','🪶',125],['تراشه ابسیدین','⬛',160]];
 function rollLoot(mob,ee,he){const out=[];if(!mob)return out;if(!S.loot||typeof S.loot!=='object')S.loot={};
  const rank=ee.rank||'normal',base={normal:.55,elite:.85,brute:.75,miniboss:1,boss:1}[rank]?? .55;
@@ -469,7 +477,7 @@ document.querySelectorAll('.qb').forEach(btn=>btn.addEventListener('click',()=>{
   ALL_B.map(b=>'<div class="item">'+b.icon+' '+b.name+' — '+b.npc+'</div>').join('')+closeBtn);
  if(p==='menu'){const he=heroStats();openPanel('<h2>☰ منو</h2><div class="item">🧙 '+escHtml(profileName)+' — '+he.icon+' '+he.className+(he.specName?' — '+he.specName:'')+' — سطح '+fa(S.lv)+' از ۱۰۰<br>'+statsHtml(he)+'<br>⚔️ حمله فیزیکی '+fa(he.derived.physAtk)+' &nbsp; 🔮 حمله جادویی '+fa(he.derived.magAtk)+' &nbsp; 🛡️ دفاع '+fa(he.derived.physDef)+' &nbsp; ✨ دفاع جادویی '+fa(he.derived.magDef)+'<br>💥 بحرانی '+fa(he.derived.crit)+'٪ &nbsp; 💨 جاخالی '+fa(he.derived.dodge)+'٪ &nbsp; 🎯 اصابت '+fa(he.derived.accuracy)+'٪ &nbsp; ⭐ قدرت کلی '+fa(he.derived.power)+'<br>❤️ '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp; 🔷 '+fa(Math.round(S.mp))+'/'+fa(maxMp())+'</div>'+
   '<div class="row"><button class="btn" onclick="showQuests()">📜 مأموریت‌ها</button><button class="btn" onclick="showMap()">🌍 نقشه</button></div>'+
-   '<div class="row"><button class="btn" onclick="toggleHeroStyle()">🧑 قهرمان: '+(S.heroStyle?'کماندار زن':'شوالیه مرد')+'</button><button class="btn" onclick="showSkills()">✨ مهارت‌ها</button></div>'+'<div class="row"><button class="btn" onclick="cycleZoom()">🔍 زوم: '+fa(S.zoom*100)+'٪</button><button class="btn" onclick="toggleSound()">🔊 صدا: '+(S.sound?'روشن':'خاموش')+'</button></div>'+
+   '<div class="row"><button class="btn" onclick="showSkills()">✨ مهارت‌ها</button><button class="btn" onclick="showSpec()">🌟 تخصص'+(S.spec?' — '+heroStats().specName:S.lv>=10?' — انتخاب کن!':' 🔒 سطح ۱۰')+'</button></div><div class="row"><button class="btn" onclick="toggleHeroStyle()">🧑 قهرمان: '+(S.heroStyle?'کماندار زن':'شوالیه مرد')+'</button></div>'+'<div class="row"><button class="btn" onclick="cycleZoom()">🔍 زوم: '+fa(S.zoom*100)+'٪</button><button class="btn" onclick="toggleSound()">🔊 صدا: '+(S.sound?'روشن':'خاموش')+'</button></div>'+
   '<div class="row"><button class="btn" onclick="showOnline()">💬 اجتماع و گفتگوی جهانی ('+fa(onlineCount())+')</button><button class="btn" onclick="signOutAccount()">↩️ خروج از حساب</button></div>'+'<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button><button class="btn" onclick="resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}}));
 function drink(){if(S.pot<1)return toast('معجون نداری!');S.pot--;S.hp=clamp(S.hp+60,0,maxHp());hud();save();toast('🧪 +۶۰ جان');closePanel()}
 $('pot').addEventListener('click',drink);
@@ -514,7 +522,7 @@ cv.addEventListener('pointerdown',e=>{holdTarget={x:e.clientX,y:e.clientY};
 cv.addEventListener('pointermove',e=>{if(holdTarget){holdTarget={x:e.clientX,y:e.clientY};
  const cam=camera();moveTarget={x:cam.x+(e.clientX-W/2)/cam.z,y:cam.y+(e.clientY-H/2)/cam.z}}});
 addEventListener('pointerup',()=>holdTarget=null); /* tap target kept: hero keeps walking after release */
-function insideWall(px,py){let inside=false; /* v144 wall collision inset: feet stay inside inner wall face, never on wall crown or gate towers */
+function insideWall(px,py){let inside=false; 
  for(let i=0,j=WALL_POLY.length-1;i<WALL_POLY.length;j=i++){const xi=WALL_POLY[i][0],yi=WALL_POLY[i][1],xj=WALL_POLY[j][0],yj=WALL_POLY[j][1];
   if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside}
  if(!inside)return false;
@@ -540,7 +548,7 @@ function solidAt(px,py){const r=15;
   if(dist(px,py,st.gate[0],st.gate[1])<52)return true; /* v182 settlement return arch solid */
   for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<28)return true; /* v182 NPC body solid */
   if(dist(px,py,st.center[0],st.center[1])<st.center[2]+r)return true;return false}
- if(!insideWall(px,py))return true; /* complete wall around city impassable, gates are interact points inside wall */
+ if(!insideWall(px,py))return true; 
  for(const b of B){const f=b.fp;if(px>f[0]-r&&px<f[1]+r&&py>f[2]&&py<b.y-6)return true} /* building footprint solid, natural entrance step open */
  if(dist(px,py,FOUNTAIN.x,FOUNTAIN.y)<FOUNTAIN.r+r)return true;
  for(const g of GATES)if(dist(px,py,g.x,g.y)<48)return true; /* v182 city gate arch solid, interact from beside it */
@@ -552,7 +560,7 @@ function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;if(dx||dy)moveTarget=null; /* 
  let arrive=1;
  if(!dx&&!dy&&moveTarget){const d=dist(hero.x,hero.y,moveTarget.x,moveTarget.y);
   if(d>18){dx=(moveTarget.x-hero.x)/d;dy=(moveTarget.y-hero.y)/d;arrive=clamp(d/120,.28,1);
-   if(solidAt(hero.x+dx*78,hero.y+dy*78)){let best=null,bs=1e18; /* v187 obstacle ahead: steer around it instead of sticking head-on (camp/gate/building) */
+   if(solidAt(hero.x+dx*78,hero.y+dy*78)){let best=null,bs=1e18; 
     for(const a of[.6,-.6,1.15,-1.15,1.7,-1.7]){const c=Math.cos(a),sn=Math.sin(a),rx=dx*c-dy*sn,ry=dx*sn+dy*c;
      if(solidAt(hero.x+rx*78,hero.y+ry*78))continue;
      const score=dist(hero.x+rx*78,hero.y+ry*78,moveTarget.x,moveTarget.y)+Math.abs(a)*40;
@@ -579,16 +587,16 @@ function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;if(dx||dy)moveTarget=null; /* 
  if(!solidAt(nx,hero.y))hero.x=nx;else hero.vx*=.18;
  if(!solidAt(hero.x,ny))hero.y=ny;else hero.vy*=.18;
  const moved=dist(ox,oy,hero.x,hero.y),before=hero.phase;
- hero.phase+=moved/(hero.running?58:54); /* stride tied to real distance: walk about 5.6 frame changes/sec, run about 8, tied to real distance, no foot slide */
+ hero.phase+=moved/(hero.running?58:54); 
  if(Math.floor(before/3.9)!==Math.floor(hero.phase/3.9)&&hero.running)
   hero.dust.push({x:hero.x-hero.dir*16,y:hero.y+5,a:0}); /* dust only on a real footfall */
  hero.lean+=(((hero.running?.052:.018)*hero.dir*(Math.abs(vx)>.35?1:.35))-hero.lean)*Math.min(1,dt*7); /* natural forward lean */
  hero.sway=Math.sin(hero.phase*Math.PI/3.9)*(hero.running?2.4:1.5); /* hip/shoulder sway, weight shifts foot to foot */
- if(moved<sp*.12){hero.vx*=.35;hero.vy*=.35;hero.stuckT=(hero.stuckT||0)+dt;if(moveTarget&&!holdTarget&&hero.stuckT>.9){moveTarget=null;hero.stuckT=0}}else hero.stuckT=0 /* v187 give steering time to round the obstacle before giving up the tap target */} /* blocked: settle against wall, no pushing jitter */
+ if(moved<sp*.12){hero.vx*=.35;hero.vy*=.35;hero.stuckT=(hero.stuckT||0)+dt;if(moveTarget&&!holdTarget&&hero.stuckT>.9){moveTarget=null;hero.stuckT=0}}else hero.stuckT=0 } /* blocked: settle against wall, no pushing jitter */
 function findNear(){if(entranceAnim)return null;let best=null,bd=1e9;const consider=(o,d)=>{if(d<bd){bd=d;best=o}};
  if(scene==='in'){const z=indoorSize(),kp=z.keeper;consider({type:'keeper',tx:kp[0],ty:kp[1]+64,label:'✋ صحبت با '+curB.npc,farLabel:'🚶 رفتن پیش '+curB.npc},dist(hero.x,hero.y,kp[0],kp[1]));
   consider({type:'exit',tx:z.cx,ty:1628,label:'⬇️ خروج از '+curB.name,farLabel:'🚶 رفتن به خروج '+curB.name},dist(hero.x,hero.y,z.cx,1660));
-  if(bd<230)return best;best.far=true;best.label=best.farLabel;return best} /* v190 indoors the act button never goes generic/dead: far target is named and a click walks the hero to it */
+  if(bd<230)return best;best.far=true;best.label=best.farLabel;return best} 
  for(const b of placeBuildings()){consider({type:'entrance',b,label:'⬆️ ورود به '+b.name},dist(hero.x,hero.y,b.x,b.y+34));
   const n=placeNpcs().find(v=>v.b.id===b.id);if(n)consider({type:'npc',b,label:'✋ صحبت با '+b.npc},dist(hero.x,hero.y,n.x,n.y))}
  if(scene==='city'){consider({type:'fountain',label:'⛲ نوشیدن از فواره کریستال'},dist(hero.x,hero.y,FOUNTAIN.x,FOUNTAIN.y+FOUNTAIN.r));
@@ -604,7 +612,7 @@ function findNear(){if(entranceAnim)return null;let best=null,bd=1e9;const consi
  else{const st=SETTLEMENTS[scene];consider({type:'center',label:st.centerLabel},dist(hero.x,hero.y,st.center[0],st.center[1]+st.center[2]));
   consider({type:'returnGate',label:'🏰 برگشت به شهر خاکستر'},dist(hero.x,hero.y,st.gate[0],st.gate[1]))}
  if(best&&bd<520)warmNear(best);if(bd<190)return best;
- if(SETTLEMENTS[scene]){const st=SETTLEMENTS[scene],gx=st.gate[0],gy=st.gate[1],d=Math.hypot(1024-gx,1013-gy)||1;return{type:'returnGate',far:true,tx:gx+(1024-gx)/d*130,ty:gy+(1013-gy)/d*130,label:'🚶 رفتن به دروازه برگشت به شهر خاکستر'}} /* v191 in a settlement the act button is never generic: far click walks hero to the return gate */
+ if(SETTLEMENTS[scene]){const st=SETTLEMENTS[scene],gx=st.gate[0],gy=st.gate[1],d=Math.hypot(1024-gx,1013-gy)||1;return{type:'returnGate',far:true,tx:gx+(1024-gx)/d*130,ty:gy+(1013-gy)/d*130,label:'🚶 رفتن به دروازه برگشت به شهر خاکستر'}} 
  return null}
 function interact(){if(panelOpen||entranceAnim)return;near=findNear(); /* v182 fresh check: button never acts on a far/stale target */ if(!near)return;beep(700);if(near.far){moveTarget={x:near.tx,y:near.ty};return} /* v190 far interior target: walk there instead of a dead click */hero.actionT=.45; /* interact reach animation */
  if(near.type==='entrance'){entranceAnim={b:near.b,mode:'enter',t:0,fromX:hero.x,fromY:hero.y}}
@@ -624,8 +632,8 @@ function interact(){if(panelOpen||entranceAnim)return;near=findNear(); /* v182 f
   else{travelTo('r1',1024,1520,'n');toast('🔥 از دروازه شمالی وارد ورودی منطقه ۱ — جنگل سوخته شدی.')}}}
 $('act').addEventListener('click',interact);
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-function clearExitSpot(b){for(const dy of[72,115,160,210,270])for(const dx of[0,-95,95,-180,180,-270,270]){const px=b.x+dx,py=Math.min(b.y+dy,1980);if(!solidAt(px,py))return{x:px,y:py}}return{x:b.x,y:b.y+72}} /* v191 exit never lands inside another building footprint (farmhouse exit was inside barn footprint: hero stuck) */
-function updateEntrance(dt){ /* v142 entrance and golden button only: no door shape, hero walks through natural building entrance */
+function clearExitSpot(b){for(const dy of[72,115,160,210,270])for(const dx of[0,-95,95,-180,180,-270,270]){const px=b.x+dx,py=Math.min(b.y+dy,1980);if(!solidAt(px,py))return{x:px,y:py}}return{x:b.x,y:b.y+72}} 
+function updateEntrance(dt){ 
  if(!entranceAnim)return;const a=entranceAnim,b=a.b;a.t+=dt;hero.vx=0;hero.vy=0;
  if(a.mode==='enter'){const q=ease((a.t-.06)/.62);
   hero.x=a.fromX+(b.x-a.fromX)*q;hero.y=a.fromY+(b.y+4-a.fromY)*q;hero.face='n';hero.dir=1;
@@ -640,10 +648,10 @@ function updateEntrance(dt){ /* v142 entrance and golden button only: no door sh
   hero.face='s';hero.moving=q<1;hero.running=false;hero.phase+=dt*5.2 /* entrance steps match walking distance */;
   if(a.t>=.5)entranceAnim=null}}
 let camX=null,camY=null,camScene='';
-function camera(){const base=scene==='in'?(W<H?1020:1320):(W<H?880:1240);const viewW=base/S.zoom /* v142 wider interior camera so furniture is smaller and harmonious; city camera unchanged, single zoom both axes */;const z=W/viewW;const viewH=H/z;
+function camera(){const base=scene==='in'?(W<H?1020:1320):(W<H?880:1240);const viewW=base/S.zoom ;const z=W/viewW;const viewH=H/z;
  const _sz=sceneSize(),mw=_sz.w,mh=scene==='in'?1760:_sz.h;
  let tx=hero.x,ty=hero.y-70;
- const pad=0; /* v183 camera never overscrolls the plate: no dark band at west/east/north/south edge, hero walks off-centre near gates like a real RPG */
+ const pad=0; 
  tx=viewW>=mw+pad*2?mw/2:clamp(tx,viewW/2-pad,mw-viewW/2+pad);
  ty=viewH>=mh+pad*2?mh/2:clamp(ty,viewH/2-pad,mh-viewH/2+pad);
  if(camX===null||camScene!==scene||dist(camX,camY,tx,ty)>420){camX=tx;camY=ty;camScene=scene} /* snap only on scene change or teleport */
@@ -653,11 +661,11 @@ function rr(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py
 function shadow(px,py,rx){x.fillStyle='#00000038';x.beginPath();x.ellipse(px,py,rx,rx*.32,0,0,7);x.fill()}
 const labelW={};let viewBox=null; /* v182 current camera view for label clamping */
 function label(px,py,text,acc,size){const fs=size||25;x.font='800 '+fs+'px Vazirmatn,Tahoma';const key=fs+'|'+text;const w=labelW[key]||(labelW[key]=x.measureText(text).width+fs*1.2);
- if(viewBox){px=clamp(px,viewBox.x0+w/2+8,viewBox.x1-w/2-8);py=clamp(py,viewBox.y0+(viewBox.top||0)+fs*1.42,viewBox.y1-(viewBox.bot||0))} /* v188 label box fully below top HUD stack and above bottom act button, never clipped under either */
+ if(viewBox){px=clamp(px,viewBox.x0+w/2+8,viewBox.x1-w/2-8);py=clamp(py,viewBox.y0+(viewBox.top||0)+fs*1.42,viewBox.y1-(viewBox.bot||0))} 
  x.fillStyle='#1a1230e6';rr(px-w/2,py-fs*1.36,w,fs*1.6,12);x.fill();x.strokeStyle=acc||'#d4af37';x.lineWidth=2.5;x.stroke();
  x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';x.fillText(text,px,py-fs*.52)}
 let T=0;
-function loadPlate(im,src,prio){im.decoding='async';try{im.fetchPriority=prio||'low'}catch(e){}im._tries=0;im._ready=false;im._decoded=false; /* v168 instant: ready on load, decode in background, retry on error or 12s stall, never stuck */
+function loadPlate(im,src,prio){im.decoding='async';try{im.fetchPriority=prio||'low'}catch(e){}im._tries=0;im._ready=false;im._decoded=false; 
  im._promise=new Promise(r=>im._resolve=r);
  const attempt=()=>{im._tries++;clearTimeout(im._loadTimer);
   im._loadTimer=setTimeout(()=>{if(!im._ready&&im._tries<4)attempt();else if(!im._ready)im._resolve(im)},20000);
@@ -668,15 +676,15 @@ function loadPlate(im,src,prio){im.decoding='async';try{im.fetchPriority=prio||'
  im.onerror=()=>{clearTimeout(im._loadTimer);if(im._tries<4)setTimeout(attempt,700*im._tries);else im._resolve(im)};
  attempt();return im}
 const plateReady=im=>!!(im&&(im._ready||(im.complete&&im.naturalWidth>0)));
-const cityPhoto=loadPlate(new Image(),'assets/ash-city-wall-gates.webp?v='+BUILD,'high'); /* exact v141 wall city plate, code combines photo pieces not describe */
-const heroAnim=loadPlate(new Image(),'assets/movement-animations.webp?v='+BUILD,'high'); /* v144 approved natural design frames extracted and combined by code */
+const cityPhoto=loadPlate(new Image(),'assets/ash-city-wall-gates.webp?v='+BUILD,'high'); 
+const heroAnim=loadPlate(new Image(),'assets/movement-animations.webp?v='+BUILD,'high'); 
 const npcAnim=loadPlate(new Image(),'assets/npc-animations.webp?v='+BUILD,'high'); /* NPC idle talk work walk + cats, individual natural rhythms */
 const settlementPhotos={};function settlementPhoto(id,prio){if(!settlementPhotos[id])settlementPhotos[id]=loadPlate(new Image(),SETTLEMENTS[id].plate+'?v='+BUILD,prio);else if(prio==='high')try{settlementPhotos[id].fetchPriority='high'}catch(e){}return settlementPhotos[id]} /* v168 settlement plates preloaded before entry */
 const settlementNpcAnim=loadPlate(new Image(),'assets/settlement-npc-animations.webp?v='+BUILD); /* v157 settlement NPC complete atlas */
 const regionPlates={};function regionPlateFor(key,prio){if(!regionPlates[key]){const i=sceneInfo(key);regionPlates[key]=loadPlate(new Image(),'assets/regions/'+(i.kind==='hub'?'r'+i.r:'z'+i.r+'-'+i.zi)+'.webp?v='+BUILD,prio)}else if(prio==='high')try{regionPlates[key].fetchPriority='high'}catch(e){}return regionPlates[key]}
 function regionPlate(){return regionPlateFor(scene)} /* v168 region/zone plates preloaded before entry */
 const interiorPhotos={};function interiorPhoto(b){const key=b.id;if(!interiorPhotos[key])interiorPhotos[key]=loadPlate(new Image(),(b.interior||('assets/interiors/'+b.id+'.webp'))+'?v='+BUILD);return interiorPhotos[key]} /* distinct interiors, warmed after regions */
-/* v168 instant loading: background queue warms all settlements/regions/zones before entry */
+
 const warmQ=[],warmSeen=new Set();let warmActive=0,warmOn=false;
 function queueWarm(key,get,front){if(warmSeen.has(key))return;warmSeen.add(key);const j={key,get};front?warmQ.unshift(j):warmQ.push(j);pumpWarm()}
 function pumpWarm(){if(!warmOn)return;while(warmActive<2&&warmQ.length){const j=warmQ.shift();let im;try{im=j.get()}catch(e){continue}
@@ -701,10 +709,10 @@ function startWarm(){if(warmOn)return;warmOn=true;
  /* v172 warm neighbours, not all 60 at login */
  for(const b of ALL_B)queueWarm('in-'+b.id,()=>interiorPhoto(b));
  pumpWarm()}
-setTimeout(startWarm,700); /* warm while login screen is up, low priority so city/login stay first */
+setTimeout(startWarm,700); 
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);
  return 'rgb('+clamp((n>>16)+amt,0,255)+','+clamp(((n>>8)&255)+amt,0,255)+','+clamp((n&255)+amt,0,255)+')'}
-function drawBuilding(b,nearest){ /* v142 door shape deleted: natural entrance in city plate + golden button only */
+function drawBuilding(b,nearest){ 
  if(nearest)label(b.x,b.y-150,b.icon+' '+b.name,b.acc)}
 function drawFountain(){const f=FOUNTAIN; /* photo fountain piece + living water sparkle only */
  x.strokeStyle='rgba(190,235,255,.75)';x.lineWidth=3;
@@ -722,24 +730,22 @@ function drawFrame(img,idx,px,py,h,dir,alpha,bob,tilt,opts){ /* one animation fr
   x.translate(px+(o.sway||0),py-(bob||0));if(tilt)x.rotate(tilt);
   x.scale((dir<0?-1:1)*(o.sx||1),o.sy||1);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v148 lighter sprite scaling */
-  /* v153 cleaned npc atlas intruder strips + v151 atlas edge guard: NPC/cat frames touch their cell edges, so inset the
-     source rect or the neighbouring row bleeds in as a thin dark line above
-     the sprite when scaled. Dest rect shrinks by the same fraction. */
+  
   const ix=2,iy=3,sx=(id%8)*cell+ix,sy=Math.floor(id/8)*cell+iy,sw=cell-2*ix,sh=cell-2*iy;
   x.drawImage(img,sx,sy,sw,sh,-w/2+w*ix/cell,-h+h*iy/cell,w*sw/cell,h*sh/cell);x.restore()};
  const mix=clamp(o.mix||0,0,1);drawOne(idx,1-mix);
  if(o.next!==undefined&&mix>0)drawOne(o.next,mix); /* short frame blend removes popping without turning into a ghost */
  x.globalAlpha=1}
-const GAIT=[0,1.3,2.05,3.05,3.9,5.2,5.95,6.95,7.8]; /* natural gait timing: heel-contact frames held longer, passing frames quicker, weight transfer readable */
+const GAIT=[0,1.3,2.05,3.05,3.9,5.2,5.95,6.95,7.8]; 
 function gaitPos(phase){const p=((phase%7.8)+7.8)%7.8;
  for(let i=0;i<8;i++)if(p<GAIT[i+1])return i+(p-GAIT[i])/(GAIT[i+1]-GAIT[i]);return 7.99}
 function seqFrame(seq,pos,blend){const n=seq.length,p=((pos%n)+n)%n,i=Math.floor(p),f=p-i;
- return{idx:seq[i],next:seq[(i+1)%n],mix:(blend===undefined?.42:blend)*(f<.68?0:(f-.68)/.32)}} /* hold each pose, then ease into the next; v152 NPCs pass blend 0: no ghost frame blend for NPCs, no flicker */
-function heroFrame(){const st=S.heroStyle?1:0; /* front/back phase doubling removed; opposite arm and leg in design frames */
+ return{idx:seq[i],next:seq[(i+1)%n],mix:(blend===undefined?.42:blend)*(f<.68?0:(f-.68)/.32)}} 
+function heroFrame(){const st=S.heroStyle?1:0; 
  if(hero.actionT>0){const q=1-hero.actionT/.45; /* interact reach animation */
   return{idx:(4+st)*8+7,bob:Math.sin(q*Math.PI)*2,sway:Math.sin(q*Math.PI)*3*hero.dir,sy:1+Math.sin(q*Math.PI)*.012}}
  if(hero.moving){
-  const bob=Math.max(0,Math.sin(hero.phase*Math.PI/3.9))*(hero.running?4.2:2.1); /* smaller natural bob, body rises between steps and settles on contact */
+  const bob=Math.max(0,Math.sin(hero.phase*Math.PI/3.9))*(hero.running?4.2:2.1); 
   if(hero.face==='e'||hero.face==='w'){
    const seq=st&&hero.running?[24,25,26,27,28,31,27,25]
      :Array.from({length:8},(_,i)=>(st*2+(hero.running?1:0))*8+i);
@@ -752,12 +758,12 @@ function heroFrame(){const st=S.heroStyle?1:0; /* front/back phase doubling remo
 function drawHero(alpha){const f=heroFrame();
  const turn=hero.turnT>0?Math.sin((.22-hero.turnT)/.22*Math.PI):0;
  drawFrame(heroAnim,f.idx,hero.x,hero.y,scene==='in'?178:146,hero.dir,alpha,f.bob,
-  hero.lean+turn*.018*hero.dir,{next:f.next,mix:f.mix,sway:f.sway,sx:1-turn*.1,sy:f.sy||1}); /* harmonious hero scale city and interiors, turn without flipping like a sheet */
+  hero.lean+turn*.018*hero.dir,{next:f.next,mix:f.mix,sway:f.sway,sx:1-turn*.1,sy:f.sy||1}); 
  for(const d of hero.dust){const q=d.a/.55;if(q>=1)continue;
   x.fillStyle='rgba(240,230,210,'+(.28*(1-q))+')';x.beginPath();
   x.ellipse(d.x-hero.dir*q*24,d.y-q*7,6+q*13,3+q*5,0,0,7);x.fill()}} /* run dust from footfalls */
 const NPC_BASE=[0,4,8,12,16,20,24,28,32,36,39]; /* npc sheet order = B order, guard 3 frames, market next */
-function npcState(n){ /* individual life cycle: rest, talk with pauses, work in bursts, stroll, pause, return */
+function npcState(n){ 
  const cycle=17+n.seed*7,c=((T*n.tempo+n.t*2.3)%cycle+cycle)%cycle;
  const rest=4.2+n.seed*2.2,talk=rest+3.4+hash(n.seed,31)*1.8,work=talk+3.8+hash(n.seed,37)*2;
  if(c<rest)return{mode:'idle',x:n.home,y:n.homeY,dir:n.home<1024?1:-1,q:c/rest};
@@ -767,7 +773,7 @@ function npcState(n){ /* individual life cycle: rest, talk with pauses, work in 
  const travel=q<.40?ease(q/.40):q<.62?1:1-ease((q-.62)/.38);
  const walked=(q<.62?travel:2-travel)*2*n.range; /* metres actually strolled this cycle */
  return{mode:q>=.40&&q<.62?'idle':'walk',x:n.home+(travel-.5)*2*n.range,
-  y:n.homeY+Math.sin(travel*Math.PI)*4,dir:q<.62?1:-1,q:travel,phase:walked/24}} /* v152 phase from travelled distance, never compounded per rendered frame: root cause of NPC flicker/fast legs removed; long pause and look around at the far end */
+  y:n.homeY+Math.sin(travel*Math.PI)*4,dir:q<.62?1:-1,q:travel,phase:walked/24}} 
 function drawNpc(n){const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
  const frames=n.b.frames||null,base=frames?frames[0]:NPC_BASE[B.indexOf(n.b)],fr=i=>frames?frames[i]:base+i;
  let f={idx:base,bob:Math.sin(T*1.15*n.tempo+n.t)*.65,sway:Math.sin(T*.45*n.tempo+n.t)*.5,sy:1+Math.sin(T*1.15*n.tempo+n.t)*.004}; /* v152 calm breathing, feet planted */
@@ -784,7 +790,7 @@ function drawNpc(n){const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
  drawFrame(frames?settlementNpcAnim:npcAnim,f.idx,n.x,n.y,124,n.dir,1,f.bob,
   st.mode==='walk'?.014*n.dir:Math.sin(T*.55*n.tempo+n.t)*.004,
   {next:f.next,mix:f.mix,sway:f.sway,sy:f.sy||1}); /* v148 NPC scale harmonized, smaller than hero */
- if(near&&near.type==='npc'&&near.b===n.b){const _away=dist(hero.x,hero.y,n.x,n.y)<120?(hero.x<n.x?92:-92):0;label(n.x+_away,n.y-160,n.b.icon+' '+n.b.npc,n.b.acc)} /* v183 NPC nameplate raised and shifted away from hero, never covering his body */
+ if(near&&near.type==='npc'&&near.b===n.b){const _away=dist(hero.x,hero.y,n.x,n.y)<120?(hero.x<n.x?92:-92):0;label(n.x+_away,n.y-160,n.b.icon+' '+n.b.npc,n.b.acc)} 
  const q=S.quests[n.b.id];x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
  x.fillStyle=q&&q.state==='ready'?'#7affa8':'#ffd75e';
  x.fillText(!q||q.state==='done'?'!':q.state==='ready'?'?':'',n.x+30,n.y-132+Math.sin(T*1.6+n.t)*2)} /* v152 calm quest marker */
@@ -793,7 +799,7 @@ function drawCat(c){const walking=c.pause<=0;
  drawFrame(npcAnim,f.idx,c.x,c.y,54,c.dir,1, /* v148 cat scale harmonized */
   walking?Math.max(0,Math.sin(c.phase*Math.PI/2))*1.6:Math.sin(T*1.1+c.a)*.45,
   walking?.018*c.dir:0,{next:f.next,mix:f.mix,sway:walking?Math.sin(c.phase*Math.PI/2)*1.1*c.dir:0})}
-function catGround(px,py){return scene==='city'&&!solidAt(px,py)&&!solidAt(px-18,py)&&!solidAt(px+18,py)&&!solidAt(px,py-10)&&!solidAt(px,py+10)} /* v154 cat paws on open ground only: same solid footprints as hero, plus paw margin, never clinic roof edge */
+function catGround(px,py){return scene==='city'&&!solidAt(px,py)&&!solidAt(px-18,py)&&!solidAt(px+18,py)&&!solidAt(px,py-10)&&!solidAt(px,py+10)} 
 function updateCat(c,dt){c.a+=dt;
  if(scene!=='city')return; /* cats live in Ash City plaza, not inside buildings */
  if(!catGround(c.x,c.y)){c.x=1024;c.y=1330;c.tx=c.x;c.ty=c.y;c.pause=.6;return} /* v154 rescue a cat left on a roof edge back to plaza ground */
@@ -802,21 +808,21 @@ function updateCat(c,dt){c.a+=dt;
  if(d<8||!catGround(c.tx,c.ty)){c.pause=1.4+hash(Math.floor(T)+c.c*17,41)*3.2;
   for(let k=0;k<10;k++){const tx=clamp(760+hash(Math.floor(T*2)+c.c*31+k*7,43)*540,760,1300);
    const ty=clamp(1080+hash(Math.floor(T*3)+c.c*37+k*11,47)*340,1080,1420);
-   if(catGround(tx,ty)){c.tx=tx;c.ty=ty;break}} /* v154 target only on open ground, retry past clinic/market/guard footprints */
+   if(catGround(tx,ty)){c.tx=tx;c.ty=ty;break}} 
   return}
  const sp=creatureStats('pet',1,'ranger').derived.speed*6*clamp(d/70,.35,1) /* v173 cats use stats engine speed */,vx=(c.tx-c.x)/d*sp,vy=(c.ty-c.y)/d*sp;
  let moved=false;
  if(catGround(c.x+vx*dt,c.y)){c.x+=vx*dt;moved=true} /* v154 slide along building edges instead of climbing them */
  if(catGround(c.x,c.y+vy*dt)){c.y+=vy*dt;moved=true}
  if(!moved){c.tx=c.x;c.ty=c.y;c.pause=.8;return} /* blocked: sit, then pick a new open-ground target */
- c.dir=vx>=0?1:-1;c.phase+=sp*dt/19} /* stroll, slow near target, sit and look around; v152 slower cat steps */
-function drawGateGlow(g){ /* gate in wall: warm passage light + label when near, side gates sideways in plate */
+ c.dir=vx>=0?1:-1;c.phase+=sp*dt/19} 
+function drawGateGlow(g){ 
  const d=dist(hero.x,hero.y,g.x,g.y);if(d>430)return;
  const a=clamp(1-d/430,0,1)*(.35+Math.sin(T*3)*.08);
  x.fillStyle='rgba(255,190,80,'+a+')';x.beginPath();
  x.ellipse(g.x,g.y,g.id==='west'||g.id==='east'?58:86,g.id==='west'||g.id==='east'?92:62,0,0,7);x.fill();
  if(near&&near.type==='gate'&&near.g===g)label(g.x,g.y-168,g.label,'#ffd75e') /* gate label above hero, not clipped behind him */}
-function drawPlateView(photo,cam,mw,mh,bg){ /* v183 clamped plate, margin = plate edge pixels extended, never a dark band */
+function drawPlateView(photo,cam,mw,mh,bg){ 
  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
  x.fillStyle=bg;x.fillRect(vx,vy,cam.viewW,cam.viewH);
  if(plateReady(photo)){const kx0=photo.naturalWidth/mw,ky0=photo.naturalHeight/mh;x.imageSmoothingEnabled=true;
@@ -829,13 +835,13 @@ function drawPlateView(photo,cam,mw,mh,bg){ /* v183 clamped plate, margin = plat
  const kx=photo.naturalWidth/mw,ky=photo.naturalHeight/mh;
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
  x.drawImage(photo,ix0*kx,iy0*ky,(ix1-ix0)*kx,(iy1-iy0)*ky,ix0,iy0,ix1-ix0,iy1-iy0)}
-function drawCity(cam){ /* exact v141 wall city plate, animated hero/NPC/entrances/gates on top, door shapes deleted */
+function drawCity(cam){ 
  if(plateReady(cityPhoto)){drawPlateView(cityPhoto,cam,WORLD.w,WORLD.h,'#141d18')} /* v181 no black bands */else{x.fillStyle='#1d2a22';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
   x.fillText('🏰 شهر خاکستر در حال بارگذاری…',cam.x,cam.y-20);
   x.font='800 22px Vazirmatn,Tahoma';x.fillStyle='#cbb8ff';
   x.fillText(cityPhoto._tries>1?'اتصال کند است؛ تلاش دوباره '+fa(cityPhoto._tries)+' از ۴':'چند لحظه صبر کن…',cam.x,cam.y+28);
-  return} /* no floating entrances/NPCs/hero until the city plate is really ready */
+  return} 
  for(const g of GATES)drawGateGlow(g);
  if(near){let p=[hero.x,hero.y+6];
   if(near.type==='entrance')p=[near.b.x,near.b.y+42];
@@ -846,9 +852,9 @@ function drawCity(cam){ /* exact v141 wall city plate, animated hero/NPC/entranc
   x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+2,32,10,0,0,7);x.stroke(); /* v188 ring hugs feet baseline, not detached below */
  const ents=[];
- for(const b of B)ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b===b)}); /* v144 one label at a time: building label only at entrance, NPC label only at NPC */
+ for(const b of B)ents.push({y:b.y,x:b.x,f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b===b)}); 
  ents.push({y:FOUNTAIN.y+60,x:FOUNTAIN.x,f:drawFountain});
- for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v158 only Ash City NPCs in Ash City, settlement NPCs stay in their settlements */
+ for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); 
  for(const c of CATS)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
  for(const rp of remotePlayers.values())ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)}); /* v150 real online players in Ash City */
  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
@@ -858,7 +864,7 @@ function drawCity(cam){ /* exact v141 wall city plate, animated hero/NPC/entranc
  for(const e of ents)if(e.y>vy0&&e.y<vy1&&(e.x===undefined||(e.x>vx0&&e.x<vx1)))e.f();
  if(placeNpcs().some(n=>n.y>hero.y-14&&dist(hero.x,hero.y,n.x,n.y)<68))
   drawHero(.38)} /* soft see-through only when NPC covers hero */
-function drawSettlement(cam){const st=SETTLEMENTS[scene],photo=settlementPhoto(scene); /* v157 exact settlement plate combined by code, animated NPCs and entrances on top */
+function drawSettlement(cam){const st=SETTLEMENTS[scene],photo=settlementPhoto(scene); 
  if(plateReady(photo)){drawPlateView(photo,cam,2048,2027,'#141d18')} /* v181 no black bands */else{x.fillStyle='#1d2a22';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
   x.fillText(st.icon+' '+st.name+' در حال بارگذاری…',cam.x,cam.y-20);return}
@@ -878,7 +884,7 @@ function drawSettlement(cam){const st=SETTLEMENTS[scene],photo=settlementPhoto(s
  ents.sort((a,b)=>a.y-b.y);
  const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220,vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
  for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f()}
-function drawRegionScene(cam){const i=sceneInfo(),R=REGIONS[i.r-1],photo=regionPlate(),sz=sceneSize(); /* v166 separate region hub / zone map exact plate pieces, hero/monsters/online players on top */
+function drawRegionScene(cam){const i=sceneInfo(),R=REGIONS[i.r-1],photo=regionPlate(),sz=sceneSize(); 
  if(plateReady(photo)){drawPlateView(photo,cam,sz.w,sz.h,'#171126')} /* v181 no black bands */else{x.fillStyle='#1d1428';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
   x.fillText(R.icon+' '+sceneName(scene)+' در حال بارگذاری…',cam.x,cam.y-20);return}
@@ -911,10 +917,10 @@ function drawRegionScene(cam){const i=sceneInfo(),R=REGIONS[i.r-1],photo=regionP
  ents.sort((a,b)=>a.y-b.y);
  const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220,vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
  for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
- const my2=hero.y-168+Math.sin(T*3.2)*5; /* v179 golden marker: hero always findable in region/zone, no big label covering him */
+ const my2=hero.y-168+Math.sin(T*3.2)*5; 
  x.fillStyle='#ffd75e';x.strokeStyle='#3a2400';x.lineWidth=2;x.beginPath();
  x.moveTo(hero.x-13,my2);x.lineTo(hero.x+13,my2);x.lineTo(hero.x,my2+20);x.closePath();x.fill();x.stroke()}
-function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b); /* v142 distinct interior, wider view and harmonious furniture scale; v157 exact settlement interiors no stretch */
+function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b); 
  x.fillStyle='#1b122b';x.fillRect(-520,-520,2448,2800);
  x.fillStyle='#241638';x.fillRect(0,0,z.w,1760);
  if(plateReady(im)){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';x.drawImage(im,0,0,z.w,1760)}
@@ -922,11 +928,11 @@ function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b); /* v142
   x.fillText(b.icon+' '+b.name+' در حال بارگذاری…',z.cx,850);
   x.font='800 24px Vazirmatn,Tahoma';x.fillStyle='#cbb8ff';
   x.fillText(im._tries>1?'اتصال کند است؛ تلاش دوباره '+fa(im._tries)+' از ۴':'چند لحظه صبر کن…',z.cx,905);return}
- const _inY=y=>!viewBox||(y>viewBox.y0-60&&y<viewBox.y1+60); /* v188 fixed interior labels only when their place is in view, never clamp-stacked under HUD */
+ const _inY=y=>!viewBox||(y>viewBox.y0-60&&y<viewBox.y1+60); 
  if(_inY(150))label(z.cx,150,b.icon+' '+b.npc+' — '+b.name,b.acc,32);
  if(_inY(255))b.sec.forEach((s,i)=>label(z.cx+(i-1)*(z.w/3.35),255,b.icon+' '+s,b.acc,28));
  const frames=b.frames||null,base=frames?frames[0]:NPC_BASE[B.indexOf(b)],fr=i=>frames?frames[i]:base+i,keeperImg=frames?settlementNpcAnim:npcAnim;
- const keeperQ=(T*.22+B.indexOf(b)*.37)%1; /* keeper talk/work animation: work bursts, pause, talk; v152 slower */
+ const keeperQ=(T*.22+B.indexOf(b)*.37)%1; 
  const keeperF=keeperQ<.52?seqFrame([fr(2),fr(1)],T*.55,0):seqFrame([fr(1),fr(0)],T*.40,0); /* v152 keeper calm, no ghost blend */
  const kp=z.keeper,gp=z.guest;
  const guestCycle=(T*.085+B.indexOf(b)*.19)%1; /* v152 guest slower stroll */
@@ -945,7 +951,7 @@ function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b); /* v142
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
  x.strokeStyle=near&&near.type==='exit'?'#ffd75e':'rgba(255,215,94,.45)';x.lineWidth=4;x.beginPath();
  x.ellipse(z.cx,1668,58+Math.sin(T*5)*5,18+Math.sin(T*5)*2,0,0,7);x.stroke(); /* exit entrance ring only, no door shape */
- if(_inY(1612))label(z.cx,1612,'⬇️ خروج',b.acc,30)} /* v190 exit label centred over its ring, in view only, clamped above act button */
+ if(_inY(1612))label(z.cx,1612,'⬇️ خروج',b.acc,30)} 
 let _miniKey='',_miniBg=null; /* v162 minimap plate/buildings/title cached, only hero dot redrawn */
 function drawMini(){const m=$('miniCv').getContext('2d');
  const photo=scene==='in'?null:scene==='city'?cityPhoto:isRegionScene()?regionPlate():settlementPhoto(scene),_sz=sceneSize(),mw=_sz.w,mh=_sz.h;
@@ -962,34 +968,28 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
  if(dt>.25)dt=.25;acc+=dt;T+=dt;
  fpsN++;if(now-fpsT>=500){const f=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now;
   const e=$('fps');e.textContent='FPS '+f;e.style.color=f>=50?'#7affa8':f>=30?'#ffd75e':'#ff8a8a';
-  /* FPS60 adaptive: shed resolution only, never detail/shapes; recover when smooth */
-  if(now-perfT>2000){ /* v162 cooldown: reallocating canvas every 500ms was itself a hitch */
+  
+  if(now-perfT>2000){ 
    if(f<48&&perfScale>.5){perfScale=Math.max(.5,perfScale-.2);perfT=now;rs()}
    else if(f>=58&&perfScale<1){perfScale=Math.min(1,perfScale+.08);perfT=now;rs()}}}
  let steps=0;while(acc>=1/60&&steps<3){steps++;acc-=1/60;if(!panelOpen){updateEntrance(1/60);if(!entranceAnim)moveHero(1/60);
   hero.actionT=Math.max(0,hero.actionT-1/60);hero.turnT=Math.max(0,hero.turnT-1/60);
   for(const d of hero.dust)d.a+=1/60;hero.dust=hero.dust.filter(d=>d.a<.55);
   if(scene==='city')for(const c of CATS)updateCat(c,1/60)}}
- if(authOpen)return; /* v162 login gate covers screen: skip world render/minimap/near until entered */
+ if(authOpen)return; 
  if(now-miniT>700){miniT=now;drawMini()}
  publishPresence();updateRemotePlayers(dt);
  if(now-nearT>90){nearT=now;near=findNear()} /* v162 near scan throttled, interaction unchanged */
  const act=$('act');const lbl=near?near.label:'✋ تعامل';
  if(act.textContent!==lbl)act.textContent=lbl;
  const op=near?1:.55;if(op!==actOp){actOp=op;act.style.opacity=op} /* v162 DOM write only on change */
- const cam=camera();viewBox={x0:cam.x-cam.viewW/2,x1:cam.x+cam.viewW/2,y0:cam.y-cam.viewH/2,y1:cam.y+cam.viewH/2,top:118/cam.z,bot:104/cam.z}; /* v188 HUD insets in world units: fps+place pill+online badge top, act button bottom */
+ const cam=camera();viewBox={x0:cam.x-cam.viewW/2,x1:cam.x+cam.viewW/2,y0:cam.y-cam.viewH/2,y1:cam.y+cam.viewH/2,top:118/cam.z,bot:104/cam.z}; 
  x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#14101f';x.fillRect(0,0,W,H);
  x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);
  if(scene==='city')drawCity(cam);else if(scene==='in')drawInterior();else if(isRegionScene())drawRegionScene(cam);else drawSettlement(cam);
  x.setTransform(DPR,0,0,DPR,0,0);
 }
-/* ===== v150 online account: design shown first, Eron approved =====
-   Supabase (سوپابیس؛ سرور و پایگاه داده آنلاین بازی) account first like the
-   original game, realtime presence for real players in Ash City, and cloud
-   save merged into the existing game_saves row so the legacy character and
-   inventory are never overwritten by the small Ash City state. Presence is
-   Realtime-only (no database writes), heartbeat 30s and silent while hidden,
-   so the Disk IO budget is not filled. No extra HUD buttons. */
+
 const SUPABASE_URL='https://oqqhtctqzffglorurdhg.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_6-jModjPqRglQfAiHJc5iw_9Ifh-VAM';
 let supabase=null,currentUser=null,profileName='Eron',heroExists=false,profileLoadedName='',presenceChannel=null,cloudSaveRevision=null,legacySave=null,cloudSaveTimer=null,cloudSaving=false,lastPresenceAt=0,lastPresenceKey='';
@@ -1061,7 +1061,7 @@ async function saveCloudNow(){
  try{
   const oldChar=legacySave&&legacySave.character&&typeof legacySave.character==='object'?legacySave.character:{};
   const character={...oldChar,name:profileName,archetype:S.cls,classId:S.cls,level:S.lv,specialization:S.spec,specId:S.spec};
-  const merged={...(legacySave||{}),character,ashCityV150:{...S,heroName:profileName,heroCreated:heroExists?1:S.heroCreated,quests:S.quests,done:S.done,stats:heroStats()}}; /* v177 character object required by save RPC + stats snapshot in Supabase */
+  const merged={...(legacySave||{}),character,ashCityV150:{...S,heroName:profileName,heroCreated:heroExists?1:S.heroCreated,quests:S.quests,done:S.done,stats:heroStats()}}; 
   const {data,error}=await supabase.rpc('etranom_save_game_state_v1643',
    {p_save_data:merged,p_expected_updated_at:cloudSaveRevision});
   if(error)throw error;
@@ -1161,7 +1161,7 @@ async function createHero(){
    if(/hero already exists/i.test(m))throw new Error('این حساب از قبل قهرمان دارد؛ صفحه را دوباره باز کن تا مستقیم وارد شهر شوی.');
    if(!/etranom_create_hero_v176|schema cache|PGRST202|could not find the function|function .* does not exist/i.test(m+' '+(e&&e.code||'')))throw e;
    console.warn('[ETRANOM v177] hero RPC not installed yet, direct Supabase profile write',e)}
-  if(!serverDone){ /* existing Supabase tables: works before v176 SQL is run in dashboard */
+  if(!serverDone){ 
    const {data:dup,error:dupErr}=await supabase.from('player_profiles').select('user_id').ilike('display_name',name).neq('user_id',currentUser.id).limit(1);
    if(!dupErr&&dup&&dup.length)throw new Error('این نام قهرمان قبلاً گرفته شده؛ نام دیگری انتخاب کن.');
    const row={user_id:currentUser.id,username:'etranom_'+currentUser.id.replace(/-/g,'').slice(0,16),display_name:name,player_level:1,player_class:pickedClass,updated_at:new Date().toISOString()};
@@ -1175,7 +1175,7 @@ async function createHero(){
   scene='city';curB=null;hero.x=1024;hero.y=1160;hero.face='s';
   heroExists=true;profileName=name;$('heroName').textContent=name;
   try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(err){}
-  await saveCloudNow(); /* hero + class + character + 10 stats stored in Supabase game_saves */
+  await saveCloudNow(); 
   toast('🏰 قهرمان '+name+' — '+CLASS_STATS[pickedClass].name+' ساخته شد!');
   await finishEnter();
  }catch(e){createSay(e.message||'ساخت قهرمان انجام نشد؛ دوباره تلاش کن.')}
