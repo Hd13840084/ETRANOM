@@ -18,12 +18,13 @@ assert.match(idx,/grainfield:\{name:'گرین‌فیلد'[^}]*returnTo:\[1024,15
 assert.match(idx,/rootwood:\{name:'روت‌وود'[^}]*returnTo:\[430,1040\]/);
 assert.match(idx,/ironhollow:\{name:'آیرون‌هالو'[^}]*returnTo:\[1610,1040\]/);
 /* canvas quality floor + joystick snap + solid ring + no scratch arcs */
-assert.match(idx,/perfScale>\.3/);
+assert.match(idx,/perfScale>\.18/); /* v389 */
 assert.match(idx,/Math\.abs\(dx\)<Math\.abs\(dy\)\*\.62/);
 assert.match(idx,/setLineDash\(\[\]\).*#ffe14d/s);
 assert.ok(!idx.includes('Math.PI*.15,Math.PI*.85'));
 const v290=fs.readFileSync('assets/live-faults-v290.js','utf8');
-assert.match(v290,/searchParams\.set\('cb'/,'badge cache-bust missing');
+const v318=fs.readFileSync('assets/live-faults-v318.js','utf8');
+assert.match(v318,/searchParams\.set\('cb'/,'badge cache-bust missing'); /* v389 server-checked */
 assert.match(v290,/searchParams\.delete\('cb'\)/,'cb not cleaned');
 const settle=fs.readFileSync('assets/settlement-ground-v250.js','utf8');
 assert.ok(!settle.includes('settleTile(g,2,b.x-190'),
@@ -35,7 +36,8 @@ const ctx2d={save(){},restore(){},beginPath(){},ellipse(){},fill(){},
   stroke(){},moveTo(){},lineTo(){},closePath(){},fillRect(){},
   strokeRect(){},arc(){},translate(){},quadraticCurveTo(){},
   createRadialGradient:()=>({addColorStop(){}}),
-  strokeText:t=>texts.push(t),fillText:t=>texts.push(t)};
+  strokeText:t=>texts.push(t),fillText:t=>texts.push(t),
+  measureText:t=>({width:String(t).length*8}),drawImage(){}};
 const miniEl={width:150,height:116,getContext:()=>ctx2d};
 const REGIONS=Array.from({length:10},(_,i)=>({n:i+1,icon:'🔥',
   name:'منطقه نمونه '+(i+1),
@@ -65,7 +67,8 @@ const sandbox={console,window:{},REGIONS,T:0,innerHeight:900,
   plateReady:()=>true,cityBuildingBox:()=>({x:0,y:0,w:300,h:300,baseY:300}),
   CITY_BUILDING_CELL:{},SETTLE_BUILDING_CELL:{},
   cityBuildingsAtlas:{},settlementBuildingsAtlas:{},
-  document:{getElementById:id=>id==='miniCv'?miniEl:{classList:{add(){}},style:{}}},
+  document:{getElementById:id=>id==='miniCv'?miniEl:{classList:{add(){}},style:{}},
+    createElement:()=>({width:0,height:0,getContext:()=>ctx2d})},
   x:ctx2d,setInterval:()=>1};
 sandbox.globalThis=sandbox;
 vm.createContext(sandbox);
@@ -73,7 +76,7 @@ vm.runInContext(src,sandbox);
 
 sandbox.showMap();
 for(const needle of ['شهر خاکستر','گرین‌فیلد','روت‌وود','آیرون‌هالو',
-  'چاه گرین‌فیلد','منطقه نمونه 10','viewBox="0 0 760 760"'])
+  'چاه گرین‌فیلد','منطقه نمونه 10','viewBox="0 0 760 800"'])
   assert.ok(panelHtml.includes(needle),'map missing '+needle);
 for(const old of ['جنگل ریشه‌ها','دشت گندم‌زار','آهن‌دره'])
   assert.ok(!panelHtml.includes(old),'old settlement name remains: '+old);

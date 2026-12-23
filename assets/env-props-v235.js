@@ -113,7 +113,7 @@ function envPropsAround(cx,cy,rad){
     .slice(0,envCap()).sort((a,b)=>a.y-b.y)}
 function drawEnvSpriteAt(type,px,py,size,seed){
   const idx=ENV_TYPES[type];if(idx===undefined||!plateReady(envAtlas))return false;
-  const night=(new Date().getHours()>=20||new Date().getHours()<6);
+  const _th=new Date(Date.now()+126e5).getUTCHours(),night=_th>=20||_th<6; /* v389 Tehran night */
   const sway=['oak','pine','burnt','bush','flower','grass'].includes(type)?
     Math.sin(T*1.5+(seed||0))*0.012:0;
   x.save();x.translate(px,py);
@@ -123,10 +123,10 @@ function drawEnvSpriteAt(type,px,py,size,seed){
   x.fillStyle='rgba(0,0,0,.34)';x.beginPath();
   x.ellipse(5,5,size*.31,size*.074,0,0,7);x.fill();
   if(type==='lantern'&&night){
-    const g=x.createRadialGradient(0,-size*.72,4,0,-size*.72,size*.95);
-    g.addColorStop(0,'rgba(255,190,80,.50)');
-    g.addColorStop(1,'rgba(255,190,80,0)');
-    x.fillStyle=g;x.beginPath();x.arc(0,-size*.72,size*.95,0,7);x.fill()}
+    x.fillStyle='rgba(255,190,80,.13)';x.beginPath();
+    x.arc(0,-size*.72,size*.82,0,7);x.fill();
+    x.fillStyle='rgba(255,205,110,.20)';x.beginPath();
+    x.arc(0,-size*.72,size*.42,0,7);x.fill()} /* v389 no per-frame gradient */
   x.rotate(sway);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   x.drawImage(envAtlas,(idx%7)*256,Math.floor(idx/7)*256,256,256,
@@ -191,4 +191,4 @@ findNear=function(){if(scene==='outside'){
   return _findNear235()};
 setInterval(()=>{if(document.hidden)return; /* v317 */
   const st=window.__fpsStats&&window.__fpsStats();
-  if(st&&st.avg<42&&perfScale>.35){perfScale=Math.max(.35,perfScale-.15);rs()}},900);
+  if(st&&st.avg<42&&perfScale>.18){perfScale=Math.max(.18,perfScale-.15);rs()}},900);

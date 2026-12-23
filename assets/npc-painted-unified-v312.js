@@ -61,16 +61,11 @@
     drawFrame(img,idx,n.x,n.y,128,n.dir,1,0,
       st.mode==='walk'?.014*n.dir:0,
       {cols:18,cell:160,phase:st.phase,moving:st.mode==='walk'});
-    label(n.x,n.y-146,n.b.icon+' '+n.b.npc,n.b.acc,19,true);
-    /* v318 every NPC named above the body, not only when near */
     const q=S.quests[n.b.id];
-    x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
-    x.fillStyle=q&&q.state==='ready'?'#7affa8':'#ffd75e';
-    const qm=!q||q.state==='done'?'!':q.state==='ready'?'?':'';
-    x.lineWidth=5;x.strokeStyle='rgba(10,8,20,.9)';
-    x.strokeText&&x.strokeText(qm,n.x,n.y-172+Math.sin(T*1.6+n.t)*2);
-    x.fillText(qm,n.x,n.y-172+Math.sin(T*1.6+n.t)*2);
-    /* v318 quest marker centred over head, not floating east */
+    const qm=!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
+    label(n.x,n.y-146,n.b.icon+' '+n.b.npc+qm,n.b.acc,19,true);
+    /* v389 every NPC named above the body, quest marker on the same
+       plate instead of a separate floating ! */
   };
 
   window.__npcPaintedUnified312={

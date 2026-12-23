@@ -47,21 +47,29 @@ label=function(px,py,text,acc,size,noStack){
       .match(/v(\d+)$/)||[])[1]||0;
     if(!want||want<=buildN)return;
     let checks=0;
+    const busy=()=>{
+      const ae=document.activeElement;
+      return !!((ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)||
+        (typeof panelOpen!=='undefined'&&panelOpen)||
+        (typeof battle!=='undefined'&&battle)||
+        (typeof entranceAnim!=='undefined'&&entranceAnim))};
     const check=()=>{
       checks++;
       fetch(location.pathname+'?fresh='+Date.now(),
         {cache:'no-store'}).then(r=>r.text()).then(t=>{
-        const m=t.match(/hidden-timers-v(\d+)|live-faults-v(\d+)|-v(\d+)'/);
-        const served=m?+(m[1]||m[2]||m[3]):0;
+        const m=t.match(/name="etranom-build" content="[^"]*-v(\d+)"/);
+        const served=m?+m[1]:0;
         if(served>=want){
+          if(busy()){if(checks<24)setTimeout(check,5000);return}
           const u=new URL(location.href);
           u.searchParams.set('cb',String(Date.now()));
           location.replace(u.toString());
-        }else if(checks<6)setTimeout(check,4000);
-      }).catch(()=>{if(checks<6)setTimeout(check,4000)});
+        }else if(checks<24)setTimeout(check,5000); /* v389 deployment can lag ~2 stages; wait bounded 2min, exact meta only */
+      }).catch(()=>{if(checks<24)setTimeout(check,5000)});
     };
     setTimeout(check,600);
   }catch(e){}
+
 })();
 
 window.__liveFaults318={
@@ -75,5 +83,5 @@ window.__liveFaults318={
   wellBasinOnCollision:true,wellStoneRim:true,wellShortSign:true,
   interactRingDashed:true,cardinalTapSlides:true,
   joystickSnap:.62,keyTapSteps:26,
-  staleBadgeServerChecked:true,
+  staleBadgeServerChecked:true,staleBadgeExactMeta:true,staleBadgeBoundedChecks:24,
   richCityDesignApplied:false,newSql:false,extraButton:false};

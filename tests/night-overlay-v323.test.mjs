@@ -5,7 +5,7 @@ const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 assert.ok(!env.includes('hero.x-900'),'hard night rectangle still in drawHero');
 assert.ok(!/drawHero=function/.test(env),'env-props still wraps drawHero');
 const src=fs.readFileSync('assets/night-overlay-v323.js','utf8');
-assert.match(src,/createRadialGradient/);
+assert.ok(!src.includes('createRadialGradient'),'v389 uniform wash, no patch');
 assert.match(src,/fillRect\(0,0,W,H\)/,'overlay must cover the screen');
 const idx=fs.readFileSync('index.html','utf8');
 assert.match(idx,/night-overlay-v323/);
@@ -17,7 +17,7 @@ const sandbox={console,window:{},authOpen:false,scene:'city',DPR:1,W:800,H:600,
   x:{save(){},restore(){},setTransform(){},createRadialGradient:()=>grad,
      fillRect(){fills++},set fillStyle(v){}},
   frame(){frames++},
-  Date:class extends Date{getHours(){return 23}getMinutes(){return 0}}};
+  Date:class extends Date{constructor(){super(Date.UTC(2026,11,23,23,0))}}}; /* shifted date reads 23:00 Tehran */
 vm.createContext(sandbox);vm.runInContext(src,sandbox);
 sandbox.frame(0);assert.equal(frames,1);assert.equal(fills,1,'night wash');
 sandbox.scene='in';sandbox.frame(1);assert.equal(fills,1,'interior exempt');

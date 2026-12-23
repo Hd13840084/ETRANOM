@@ -181,5 +181,5 @@ drawRegionScene=function(cam){_drawRegionScene228(cam);const i=sceneInfo();if(!i
     label(e.homeX,e.homeY-58,'لانه هیولاها','#ffd75e',17)}};
 const _updateLiving228=updateLiving;
 updateLiving=function(dt){_updateLiving228(dt);const i=sceneInfo();if(!i||i.kind!=='zone')return;
-  const hour=new Date().getHours(),night=hour>=20||hour<6;if(!night)return;
+  const hour=new Date(Date.now()+126e5).getUTCHours(),night=hour>=20||hour<6; /* v389 Tehran night */if(!night)return;
   for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil&&e.state==='sleep'&&e.slot%3===0){e.state='roam';e.t=3}};

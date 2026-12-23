@@ -13,32 +13,14 @@
   if(fpsEl)fpsEl.textContent='FPS — • v'+buildN;
   try{
     const params=new URLSearchParams(location.search);
-    const q=params.get('v')||'';
-    const want=+(q.match(/v(\d+)$/)||[])[1]||0;
-    const key='etranom-build-reload-'+want;
     if(params.has('cb')){
       const clean=new URL(location.href);
       clean.searchParams.delete('cb');
       history.replaceState(null,'',clean.toString());
     }
-    if(want>buildN){
-      /* v303: deployment can lag the exact link by a minute. Retry a
-         bounded number of times on the clean exact URL (no visible cb),
-         instead of one cache-busted reload that then gives up forever
-         with the previous badge. */
-      const tries=+(sessionStorage.getItem(key)||0);
-      if(tries<5){
-        sessionStorage.setItem(key,String(tries+1));
-        /* v309: a plain reload can serve the same cached index again
-           (badge stayed v305/v307). Cache-bust once; the cb parameter
-           is cleaned from the URL on the fresh load above. */
-        setTimeout(()=>{const u=new URL(location.href);
-          u.searchParams.set('cb',String(Date.now()));
-          location.replace(u.toString())},900+tries*900);
-      }
-    }else if(want&&want===buildN){
-      sessionStorage.removeItem(key);
-    }
+    /* v389: no blind/competing reload here. live-faults-v318 asks the
+       server (no-store, exact meta build) and reloads only once the
+       requested build is really deployed. */
   }catch(e){}
   window.__build290={build:BUILD,buildN,badgeImmediate:true,
     staleIndexReloadOnce:true,staleIndexBoundedRetry:true,cleanUrlNoCb:true};

@@ -5,7 +5,7 @@ assert.match(idx,/live-faults-v3\d\d/);
 assert.ok(!idx.includes('?v=317'),'stale v317 cache query');
 assert.ok(/assets\/live-faults-v318\.js\?v=3\d\d/.test(idx));
 // no login-form flash while auto-login is checked
-assert.match(idx,/body\.auth-checking #authCard label[^{]*\{display:none\}/);
+assert.match(idx,/body\.auth-checking #authCard label[^{]*\{visibility:hidden!important\}/); /* v389 */
 // FPS pill shows average + worst, status box opens hero sheet
 assert.ok(idx.includes("~'+_fs.avg+' ↓'+_fs.worst"));
 assert.ok(idx.includes("data-p=menu"));
@@ -24,10 +24,10 @@ assert.ok(v309.includes('every minimap square named'));
 assert.ok(v309.includes('stone rim'),'well rim');
 assert.ok(v309.includes("st.center[1]+30"),'well basin aligned');
 const col=fs.readFileSync('assets/collision-precise-v274.js','utf8');
-assert.ok(col.includes('colEllipse(px,py,st.center[0],st.center[1]+30,112,46)'));
+assert.ok(col.includes('colEllipse(px,py,st.center[0],st.center[1]+30,134,60)')); /* v389 footprint */
 const npc=fs.readFileSync('assets/npc-painted-unified-v312.js','utf8');
 assert.ok(npc.includes('every NPC named'));
-assert.ok(npc.includes('quest marker centred'));
+assert.ok(npc.includes('quest marker on the same')); /* v389 attached marker */
 const v318=fs.readFileSync('assets/live-faults-v318.js','utf8');
 assert.ok(v318.includes('st.y=n.b.y+86'),'NPC in front of building');
 assert.ok(v318.includes('no-store'),'stale badge server check');

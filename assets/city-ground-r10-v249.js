@@ -34,10 +34,10 @@ function buildCityGround(){
   cityGroundTextured=plateReady(cityGroundAtlas);
   g.fillStyle=cityGroundTextured?cityPattern(g,1,.62):'#4a5d3a';
   g.fillRect(0,0,WORLD.w,WORLD.h);
-  for(let i=0;i<9000;i++){const px=rnd(i,1)*WORLD.w,py=rnd(i,2)*WORLD.h;
+  for(let i=0;i<1800;i++) /* v389 lighter ground build, no frame hitch */{const px=rnd(i,1)*WORLD.w,py=rnd(i,2)*WORLD.h;
     g.fillStyle=['#54683f','#425434','#5d7247','#3d4f31'][i%4];
     g.beginPath();g.ellipse(px,py,14+rnd(i,3)*30,8+rnd(i,4)*16,rnd(i,5)*3,0,7);g.fill()}
-  for(let i=0;i<2600;i++){const px=rnd(i,6)*WORLD.w,py=rnd(i,7)*WORLD.h;
+  for(let i=0;i<520;i++){const px=rnd(i,6)*WORLD.w,py=rnd(i,7)*WORLD.h;
     g.strokeStyle='rgba(120,160,90,.5)';g.lineWidth=2;g.beginPath();
     g.moveTo(px,py);g.lineTo(px+(rnd(i,8)-.5)*8,py-7-rnd(i,9)*7);g.stroke()}
   const stoneArea=(clipFn)=>{g.save();clipFn();
@@ -72,7 +72,7 @@ function buildCityGround(){
     g.beginPath();g.ellipse(px,py,34+rnd(i,34)*58,16+rnd(i,35)*26,rnd(i,36)*3,0,7);g.fill()}
   /* v303 feather road/plaza edges: grass tongues into stone and loose
      stones into grass along every boundary, no hard dentate line. */
-  for(let i=0;i<1500;i++){
+  for(let i=0;i<520;i++){
     const kind=i%3;let px,py;
     if(kind===0){const a=rnd(i,41)*Math.PI*2,rr=1+(rnd(i,42)-.5)*.14;
       px=1024+Math.cos(a)*430*rr;py=1024+Math.sin(a)*400*rr}
@@ -145,11 +145,8 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
   ents.push({y:FOUNTAIN.y+120,x:FOUNTAIN.x,f:()=>{
     /* v319 soft ground feather under the basin, no hard octagon seam */
     x.save();x.translate(FOUNTAIN.x,FOUNTAIN.y+112);x.scale(1,.42);
-    const fg=x.createRadialGradient(0,0,60,0,0,215);
-    fg.addColorStop(0,'rgba(70,84,58,.34)');
-    fg.addColorStop(.75,'rgba(70,84,58,.16)');
-    fg.addColorStop(1,'rgba(70,84,58,0)');
-    x.fillStyle=fg;x.beginPath();x.arc(0,0,215,0,7);x.fill();x.restore();
+    x.fillStyle='rgba(70,84,58,.20)';x.beginPath();
+    x.arc(0,0,205,0,7);x.fill();x.restore(); /* v389 no per-frame gradient */
     drawCityEntity(8,FOUNTAIN.x,FOUNTAIN.y+112,300,274,0);drawFountain()}});
   ents.push({y:1420,x:1520,f:()=>drawCityEntity(9,1520,1420,168,168,0)});
   for(const lp of [[860,700],[1188,700],[860,1300],[1188,1300],[700,1030],[1348,1030]])

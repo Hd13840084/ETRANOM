@@ -42,9 +42,9 @@ function worldMapHtml309(){
         fill="#9fe8ff">سطح ${fa((r.n-1)*10+1)}-${fa(r.n*10)}</text>
       ${active?`<circle cx="${cx+29}" cy="${cy-29}" r="9" fill="#ff5a5a"
         stroke="#fff" stroke-width="3"/>`:''}</g>`};
-  const svg=`<svg viewBox="0 0 760 760" style="width:100%;height:auto;display:block"
+  const svg=`<svg viewBox="0 0 760 800" style="width:100%;height:auto;display:block"
     role="img" aria-label="نقشه جهان اترانوم">
-    <rect x="4" y="4" width="752" height="752" rx="22" fill="#1d2b24"
+    <rect x="4" y="4" width="752" height="792" rx="22" fill="#1d2b24"
       stroke="#d4af37" stroke-width="3"/>
     <text x="380" y="40" text-anchor="middle" font-size="21" font-weight="900"
       fill="#ffe9a8">مناطق خطر — از دروازه شمالی، منطقه به منطقه</text>
@@ -63,7 +63,7 @@ function worldMapHtml309(){
     ${node(640,478,38,'#3a3438','#ffb04a','⛏️','آیرون‌هالو','آتش مرکزی',scene==='ironhollow')}
     ${node(380,628,38,'#4a4020','#ffd75e','🌾','گرین‌فیلد','چاه گرین‌فیلد',scene==='grainfield')} /* v318 bottom note clear of nodes */
     ${node(640,628,38,'#2c3a24','#9fe8a8','🏡','بیرون شهر','۱۰ منطقه خانه',scene==='outside')}
-    <text x="380" y="748" text-anchor="middle" font-size="15" fill="#cbb8ff">
+    <text x="380" y="772" text-anchor="middle" font-size="15" fill="#cbb8ff">
       نقطه قرمز جای توست؛ سفر با راه رفتن از دروازه‌هاست، نه با دکمه سفر.</text>
   </svg>`;
   const zones=REGIONS.map(r=>`<div class="item">${r.icon} <b>منطقه ${fa(r.n)} — ${r.name}</b>
@@ -76,105 +76,140 @@ showMap=function(){openPanel(worldMapHtml309())};
 
 /* --- minimap: hi-res canvas, one title, named region/dungeon/settlement,
    red dot on the same mapping as the schematic, refreshed promptly. --- */
+let _miniStatic389=null,_miniStaticKey389='';
 drawMini=function(){
   const el=document.getElementById('miniCv');if(!el)return;
   if(el.width!==300){el.width=300;el.height=232}
   const wrap=document.getElementById('mini');
   if(wrap){wrap.classList.add('hud');
     wrap.style.display=innerHeight<=500?'none':'block'}
-  const m=el.getContext('2d'),sz=sceneSize();
+  const sz=sceneSize();
   const X=v=>30+v/sz.w*240,Y=v=>36+v/sz.h*188;
   const info=typeof sceneInfo==='function'?sceneInfo():null;
-  m.fillStyle='#16241c';m.fillRect(0,0,300,232);
-  m.fillStyle=scene==='city'?'#2c4632':info?'#2a2438':
-    scene==='outside'?'#24402c':scene==='bossroom'?'#241a33':'#2c4632';
-  m.fillRect(30,36,240,188);
-  m.strokeStyle='rgba(255,233,168,.55)';m.lineWidth=3;
-  m.strokeRect(30,36,240,188);
-  const dot=(px,py,c,r)=>{m.fillStyle=c;m.beginPath();
-    m.arc(X(px),Y(py),r||6,0,7);m.fill()};
-  const path=(pts,c,w)=>{m.strokeStyle=c;m.lineWidth=w||6;
-    m.lineCap='round';m.beginPath();
-    pts.forEach((p,i)=>i?m.lineTo(X(p[0]),Y(p[1])):
-      m.moveTo(X(p[0]),Y(p[1])));m.stroke()};
-  const tag=(px,py,text,color)=>{m.save();
-    m.font='900 17px Vazirmatn,Tahoma';m.textAlign='center';
-    m.direction='rtl';m.lineWidth=5;
-    m.strokeStyle='rgba(10,8,20,.92)';m.strokeText(text,px,py);
-    m.fillStyle=color||'#ffe9a8';m.fillText(text,px,py);m.restore()};
-  let title='شهر خاکستر';
-  if(scene==='city'){
-    path([[1024,340],[1024,1680]],'#8a7a5a',9);
-    path([[266,1040],[1782,1040]],'#8a7a5a',9);
-    m.strokeStyle='#c9b489';m.lineWidth=5;m.beginPath();
-    WALL_POLY.forEach((p,i)=>i?m.lineTo(X(p[0]),Y(p[1])):
-      m.moveTo(X(p[0]),Y(p[1])));m.closePath();m.stroke();
-    dot(FOUNTAIN.x,FOUNTAIN.y,'#7fd4e8',9);
-    for(const gt of GATES)dot(gt.x,gt.y,'#ffd75e',7);
-    tag(X(FOUNTAIN.x),Y(FOUNTAIN.y)-14,'فواره','#9fe8ff');
-    tag(X(1024),Y(340)-10,'شمال');tag(X(1024),Y(1680)+24,'جنوب');
-    tag(X(266)+26,Y(1040)+6,'غرب');tag(X(1782)-26,Y(1040)+6,'شرق');
-  }else if(SETTLEMENTS[scene]){
-    const st=SETTLEMENTS[scene];title=st.name;
-    path([st.gate,st.center],'#8a7a5a',9);
-    for(const b of st.buildings)path([st.center,[b.x,b.y+58]],'#77684e',4);
-    dot(st.center[0],st.center[1],'#7fd4e8',9);
-    dot(st.gate[0],st.gate[1],'#ffd75e',7);
-    tag(X(st.center[0]),Y(st.center[1])-14,
-      scene==='ironhollow'?'آتش':'چاه','#9fe8ff');
-    tag(X(st.gate[0]),Y(st.gate[1])+(st.gate[1]<700?-12:26),'دروازه');
-  }else if(info&&info.kind==='hub'){
-    title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].name;
-    for(const gt of ZONE_GATES)path([[1024,1013],gt],'#77684e',5);
-    path([[1024,1013],[1024,1780]],'#8a7a5a',8);
-    ZONE_GATES.forEach((g,i)=>{dot(g[0],g[1],'#ffd75e',7);
-      tag(X(g[0]),Y(g[1])-12,fa(i+1))});
-    dot(1024,1780,'#ffd75e',7);tag(X(1024),Y(1780)+24,'برگشت');
-  }else if(info){
-    title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].zones[info.zi-1];
-    path([[1024,1780],[1024,300]],'#8a7a5a',9);
-    dot(1024,1780,'#ffd75e',7);dot(1024,300,'#ffd75e',7);
-    tag(X(1024),Y(300)-12,'خروج');tag(X(1024),Y(1780)+24,'ورودی');
-    if(typeof BOSS_ROOM_POS!=='undefined'){
-      dot(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],'#c07aff',9);
-      tag(X(BOSS_ROOM_POS.mini[0]),Y(BOSS_ROOM_POS.mini[1])-14,'مینی‌باس','#e0b3ff');
-      if(info.zi===5){dot(420,470,'#ffcf4d',9);
-        tag(X(420),Y(470)-14,'باس','#ffb3b3')}}
-  }else if(scene==='bossroom'){
-    title=bossRoom?(bossRoom.kind==='boss'?'اتاق باس منطقه':'اتاق مینی‌باس')
-      :'اتاق باس';
-    m.strokeStyle='#c07aff';m.lineWidth=5;
-    m.strokeRect(X(150),Y(330),X(1898)-X(150),Y(1770)-Y(330));
-    dot(1024,470,'#ff5a5a',11);dot(1024,1740,'#ffd75e',7);
-    tag(X(1024),Y(470)-16,'باس','#ffb3b3');
-    tag(X(1024),Y(1740)+24,'خروج');
-  }else if(scene==='outside'){
-    title='بیرون شهر';
-    if(typeof DISTRICTS!=='undefined')
-      for(let d=1;d<=10;d++){const r=districtRect(d);
-        m.fillStyle=DISTRICTS[d-1][1];m.globalAlpha=.72;
-        m.fillRect(X(r.x),Y(r.y),X(r.x+r.w)-X(r.x),Y(r.y+r.h)-Y(r.y));
-        m.globalAlpha=1}
-    path([[OUT_W/2,0],[OUT_W/2,OUT_H]],'#9a7d55',7);
-    path([[0,OUT_H/2],[OUT_W,OUT_H/2]],'#9a7d55',7);
-    dot(OUT_W/2,OUT_H-600,'#ffd75e',7);
-    tag(X(OUT_W/2),Y(OUT_H-600)-12,'دروازه');
-  }else if(scene==='in'){title=curB?curB.name:'داخل ساختمان'}
-  if(scene!=='in'&&scene!=='outside'&&scene!=='bossroom')
-    for(const b of placeBuildings()){
-      m.fillStyle=b.roof||b.acc||'#d4af37';
-      m.fillRect(X(b.x)-6,Y(b.y)-6,12,12);
-      /* v318 every minimap square named (NPC/building), small tag */
-      m.save();m.font='900 12px Vazirmatn,Tahoma';m.textAlign='center';
+  const staticKey=scene+'|'+(scene==='bossroom'&&bossRoom?bossRoom.kind:'')+
+    '|'+(scene==='in'&&curB?curB.id:'');
+  if(staticKey!==_miniStaticKey389||!_miniStatic389){
+    _miniStaticKey389=staticKey;
+    _miniStatic389=_miniStatic389||document.createElement('canvas');
+    _miniStatic389.width=300;_miniStatic389.height=232;
+    const m=_miniStatic389.getContext('2d');
+    m.fillStyle='#16241c';m.fillRect(0,0,300,232);
+    m.fillStyle=scene==='city'?'#2c4632':info?'#2a2438':
+      scene==='outside'?'#24402c':scene==='bossroom'?'#241a33':'#2c4632';
+    m.fillRect(30,36,240,188);
+    m.strokeStyle='rgba(255,233,168,.55)';m.lineWidth=3;
+    m.strokeRect(30,36,240,188);
+    const dot=(px,py,c,r)=>{m.fillStyle=c;m.beginPath();
+      m.arc(X(px),Y(py),r||6,0,7);m.fill()};
+    const path=(pts,c,w)=>{m.strokeStyle=c;m.lineWidth=w||6;
+      m.lineCap='round';m.beginPath();
+      pts.forEach((p,i)=>i?m.lineTo(X(p[0]),Y(p[1])):
+        m.moveTo(X(p[0]),Y(p[1])));m.stroke()};
+    const tag=(px,py,text,color)=>{m.save();
+      m.font='900 16px Vazirmatn,Tahoma';m.textAlign='center';
+      m.direction='rtl';m.lineWidth=5;
+      const tw=m.measureText(text).width;
+      px=Math.max(tw/2+4,Math.min(296-tw/2,px));
+      py=Math.max(48,Math.min(222,py));
+      m.strokeStyle='rgba(10,8,20,.92)';m.strokeText(text,px,py);
+      m.fillStyle=color||'#ffe9a8';m.fillText(text,px,py);m.restore()};
+    let title='شهر خاکستر';
+    if(scene==='city'){
+      path([[1024,340],[1024,1680]],'#8a7a5a',9);
+      path([[266,1040],[1782,1040]],'#8a7a5a',9);
+      m.strokeStyle='#c9b489';m.lineWidth=5;m.beginPath();
+      WALL_POLY.forEach((p,i)=>i?m.lineTo(X(p[0]),Y(p[1])):
+        m.moveTo(X(p[0]),Y(p[1])));m.closePath();m.stroke();
+      dot(FOUNTAIN.x,FOUNTAIN.y,'#7fd4e8',9);
+      for(const gt of GATES)dot(gt.x,gt.y,'#ffd75e',7);
+      tag(X(FOUNTAIN.x),Y(FOUNTAIN.y)-14,'فواره','#9fe8ff');
+      tag(X(1024),Y(340)-10,'شمال');tag(X(1024),Y(1680)+24,'جنوب');
+      tag(X(266)+26,Y(1040)+6,'غرب');tag(X(1782)-26,Y(1040)+6,'شرق');
+    }else if(SETTLEMENTS[scene]){
+      const st=SETTLEMENTS[scene];title=st.name;
+      path([st.gate,st.center],'#8a7a5a',9);
+      for(const b of st.buildings)path([st.center,[b.x,b.y+58]],'#77684e',4);
+      dot(st.center[0],st.center[1],'#7fd4e8',9);
+      dot(st.gate[0],st.gate[1],'#ffd75e',7);
+      tag(X(st.center[0]),Y(st.center[1])-14,
+        scene==='ironhollow'?'آتش':'چاه','#9fe8ff');
+      tag(X(st.gate[0]),Y(st.gate[1])+(st.gate[1]<700?-12:26),'دروازه');
+    }else if(info&&info.kind==='hub'){
+      title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].name;
+      for(const gt of ZONE_GATES)path([[1024,1013],gt],'#77684e',5);
+      path([[1024,1013],[1024,1780]],'#8a7a5a',8);
+      ZONE_GATES.forEach((g,i)=>{dot(g[0],g[1],'#ffd75e',7);
+        tag(X(g[0]),Y(g[1])-12,fa(i+1))});
+      dot(1024,1780,'#ffd75e',7);tag(X(1024),Y(1780)+24,'برگشت');
+    }else if(info){
+      title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].zones[info.zi-1];
+      path([[1024,1780],[1024,300]],'#8a7a5a',9);
+      dot(1024,1780,'#ffd75e',7);dot(1024,300,'#ffd75e',7);
+      tag(X(1024),Y(300)-12,'خروج');tag(X(1024),Y(1780)+24,'ورودی');
+      if(typeof BOSS_ROOM_POS!=='undefined'){
+        dot(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],'#c07aff',9);
+        tag(X(BOSS_ROOM_POS.mini[0]),Y(BOSS_ROOM_POS.mini[1])-14,'مینی‌باس','#e0b3ff');
+        if(info.zi===5){dot(420,470,'#ffcf4d',9);
+          tag(X(420),Y(470)-14,'باس','#ffb3b3')}}
+    }else if(scene==='bossroom'){
+      title=bossRoom?(bossRoom.kind==='boss'?'اتاق باس منطقه':'اتاق مینی‌باس')
+        :'اتاق باس';
+      m.strokeStyle='#c07aff';m.lineWidth=5;
+      m.strokeRect(X(150),Y(330),X(1898)-X(150),Y(1770)-Y(330));
+      dot(1024,470,'#ff5a5a',11);dot(1024,1740,'#ffd75e',7);
+      tag(X(1024),Y(470)-16,'باس','#ffb3b3');
+      tag(X(1024),Y(1740)+24,'خروج');
+    }else if(scene==='outside'){
+      title='بیرون شهر';
+      if(typeof DISTRICTS!=='undefined')
+        for(let d=1;d<=10;d++){const r=districtRect(d);
+          m.fillStyle=DISTRICTS[d-1][1];m.globalAlpha=.72;
+          m.fillRect(X(r.x),Y(r.y),X(r.x+r.w)-X(r.x),Y(r.y+r.h)-Y(r.y));
+          m.globalAlpha=1}
+      path([[OUT_W/2,0],[OUT_W/2,OUT_H]],'#9a7d55',7);
+      path([[0,OUT_H/2],[OUT_W,OUT_H/2]],'#9a7d55',7);
+      dot(OUT_W/2,OUT_H-600,'#ffd75e',7);
+      tag(X(OUT_W/2),Y(OUT_H-600)-12,'دروازه');
+    }else if(scene==='in'){title=curB?curB.name:'داخل ساختمان'}
+    if(scene!=='in'&&scene!=='outside'&&scene!=='bossroom'){
+      /* v389 every minimap square named, labels placed without overlap */
+      const placed=[];
+      const labels=placeBuildings().map(b=>({b,x:X(b.x),y:Y(b.y),
+        text:b.npc||b.name})).sort((a,b)=>a.y-b.y||a.x-b.x);
+      for(const b of placeBuildings()){
+        m.fillStyle=b.roof||b.acc||'#d4af37';
+        m.fillRect(X(b.x)-6,Y(b.y)-6,12,12)}
+      m.save();m.font='900 11px Vazirmatn,Tahoma';m.textAlign='center';
       m.direction='rtl';m.lineWidth=4;
-      m.strokeStyle='rgba(10,8,20,.92)';
-      const nm=b.npc||b.name;
-      m.strokeText(nm,X(b.x),Y(b.y)+20);
-      m.fillStyle='#e8dcc4';m.fillText(nm,X(b.x),Y(b.y)+20);m.restore()}
-  m.save();m.font='900 19px Vazirmatn,Tahoma';m.textAlign='center';
-  m.direction='rtl';m.lineWidth=5;m.strokeStyle='rgba(10,8,20,.92)';
-  m.strokeText(title,150,24);m.fillStyle='#ffe9a8';
-  m.fillText(title,150,24);m.restore();
+      for(const lb of labels){
+        const tw=m.measureText(lb.text).width+6;
+        let chosen=null;
+        for(const [ox,oy] of [[0,19],[0,-13],[-36,19],[36,19],
+            [-36,-13],[36,-13],[0,33],[0,-27],[-52,4],[52,4]]){
+          const cx=Math.max(tw/2+3,Math.min(297-tw/2,lb.x+ox));
+          const cy=Math.max(47,Math.min(224,lb.y+oy));
+          const rect={x0:cx-tw/2,y0:cy-11,x1:cx+tw/2,y1:cy+3};
+          if(!placed.some(r=>rect.x0<r.x1&&rect.x1>r.x0&&
+              rect.y0<r.y1&&rect.y1>r.y0)){chosen={cx,cy,rect};break}}
+        if(!chosen){const cx=Math.max(tw/2+3,Math.min(297-tw/2,lb.x));
+          const cy=Math.max(47,Math.min(224,lb.y+19));
+          chosen={cx,cy,rect:{x0:cx-tw/2,y0:cy-11,x1:cx+tw/2,y1:cy+3}}}
+        placed.push(chosen.rect);
+        m.strokeStyle='rgba(10,8,20,.92)';
+        m.strokeText(lb.text,chosen.cx,chosen.cy);
+        m.fillStyle='#e8dcc4';m.fillText(lb.text,chosen.cx,chosen.cy)}
+      m.restore()}
+    /* v389 title shrinks to fit instead of clipping at the frame */
+    m.save();let tfs=19;m.direction='rtl';m.textAlign='center';
+    m.font='900 '+tfs+'px Vazirmatn,Tahoma';
+    while(tfs>11&&m.measureText(title).width>286){
+      tfs--;m.font='900 '+tfs+'px Vazirmatn,Tahoma'}
+    m.lineWidth=5;m.strokeStyle='rgba(10,8,20,.92)';
+    m.strokeText(title,150,24);m.fillStyle='#ffe9a8';
+    m.fillText(title,150,24);m.restore();
+  }
+  const m=el.getContext('2d');
+  m.drawImage(_miniStatic389,0,0); /* v389 static layer cached; only the dot moves */
   if(scene!=='in'){
     m.fillStyle='#ff5a5a';m.beginPath();
     /* v318 red dot clamped inside the minimap frame, never outside */
@@ -199,7 +234,7 @@ drawBuildingFront=function(b){
   x.fillStyle='rgba(0,0,0,.20)';x.beginPath();
   x.ellipse(b.x,box.baseY+5,box.w*.42,12,0,0,7);x.fill();
   if(behind)x.globalAlpha=.68;
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low'; /* v389 building atlas smoothing was a frame cost */
   x.drawImage(atlas,(cell%4)*384+4,Math.floor(cell/4)*384+4,376,376,
     box.x,box.y,box.w,box.h);
   x.restore()};

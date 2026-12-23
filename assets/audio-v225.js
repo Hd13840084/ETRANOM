@@ -37,10 +37,15 @@ if(!S.audio||typeof S.audio!=='object'||Array.isArray(S.audio))S.audio={};
 S.audio={music:S.audio.music!==false,sfx:S.audio.sfx!==false,
 volume:isFinite(S.audio.volume)?clamp(S.audio.volume,0,1):.6};return S.audio}
 let audioCtx=null,audioGain=null,audioTimer=null,audioStep=0,audioSceneKey='';
+const AUDIO_MASTER=.55; /* v389 audible master; old .16 x .075 tone was near-silent */
 function audioEnsure(){const a=audioState();
 try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
 if(!audioGain){audioGain=audioCtx.createGain();
-audioGain.gain.value=.16*a.volume;audioGain.connect(audioCtx.destination)}
+audioGain.gain.value=AUDIO_MASTER*a.volume;
+try{const comp=audioCtx.createDynamicsCompressor();
+comp.threshold.value=-18;comp.ratio.value=8;
+audioGain.connect(comp);comp.connect(audioCtx.destination)}
+catch(e){audioGain.connect(audioCtx.destination)}}
 if(audioCtx.state==='suspended')audioCtx.resume()}catch(e){}
 return audioCtx}
 function audioTone(freq,dur,type,vol,when){const ctx=audioEnsure();if(!ctx)return;
@@ -59,13 +64,13 @@ const i=typeof sceneInfo==='function'?sceneInfo():null;
 return i?'r'+i.r:'region'}
 function audioTick(){if(document.hidden)return; /* v317 */
 const a=audioState();
-if(!a.music||!S.sound)return;
+if(!a.music)return; /* v389 legacy S.sound mutes effects only, never the music panel state */
 const key=audioSceneKeyNow(),sc=AUDIO_SCENES[key];audioSceneKey=key;
 const semis=sc.notes[audioStep%sc.notes.length];
 const freq=sc.base*Math.pow(2,semis/12);
-audioTone(freq,sc.tempo/1000*.92,sc.wave,.075);
-if(audioStep%4===0)audioTone(sc.base/2,sc.tempo/1000*1.8,'sine',.09);
-if(audioStep%8===7)audioTone(freq*2,.5,'sine',.035);
+audioTone(freq,sc.tempo/1000*.92,sc.wave,.16);
+if(audioStep%4===0)audioTone(sc.base/2,sc.tempo/1000*1.8,'sine',.18);
+if(audioStep%8===7)audioTone(freq*2,.5,'sine',.07);
 audioStep++}
 /* v321 audio lifecycle: every pointerdown used to clear the timer and
    tick immediately, so tapping/joystick spammed overlapping notes and
@@ -105,12 +110,14 @@ function toggleAudioSfx(){const a=audioState();a.sfx=!a.sfx;S.sound=a.sfx;
 hud();save();showAudio()}
 function setAudioVolume(d){const a=audioState();
 a.volume=clamp(a.volume+d,0,1);save();
-if(audioGain)audioGain.gain.value=.16*a.volume;showAudio()}
-function audioPreview(){audioEnsure();const sc=AUDIO_SCENES[audioSceneKeyNow()];
-sc.notes.forEach((n,i)=>audioTone(sc.base*Math.pow(2,n/12),.8,sc.wave,.12,
-audioCtx.currentTime+i*.28))}
+if(audioGain)audioGain.gain.value=AUDIO_MASTER*a.volume;showAudio()}
+async function audioPreview(){const ctx=audioEnsure();if(!ctx)return;
+try{await ctx.resume()}catch(e){} /* v389 preview after the context really opens */
+const sc=AUDIO_SCENES[audioSceneKeyNow()];
+sc.notes.forEach((n,i)=>audioTone(sc.base*Math.pow(2,n/12),.8,sc.wave,.22,
+ctx.currentTime+.03+i*.28))}
 /* richer effects through the existing beep path */
 const _audioPrevBeep=typeof beep==='function'?beep:null;
 beep=function(f){const a=audioState();if(!a.sfx||!S.sound)return;
-audioTone(f||660,.28,'triangle',.12);
-if(f>=880)audioTone((f||660)*1.5,.4,'sine',.07)};
+audioTone(f||660,.28,'triangle',.2);
+if(f>=880)audioTone((f||660)*1.5,.4,'sine',.1)};

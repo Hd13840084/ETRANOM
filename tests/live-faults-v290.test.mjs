@@ -18,8 +18,8 @@ assert.match(cityGround,/near\.type!=='fountain'/,'fountain still draws detached
 assert.ok(!cityGround.includes("p=[FOUNTAIN.x,FOUNTAIN.y+165]"),'detached fountain ring point remains');
 assert.match(cityGround,/rgba\(84,104,63,\.26\)/,'grass blobs on stone still patchy');
 assert.match(idx,/#mini\{position:fixed;z-index:11;display:block/);
-assert.match(idx,/430000:460000/,'large-screen canvas budget missing');
-assert.match(idx,/DPR=Math\.max\(\.3/,'DPR floor still makes canvas blurry');
+assert.match(idx,/320000:460000/,'large-screen canvas budget missing'); /* v389 */
+assert.match(idx,/DPR=Math\.max\(\.18/,'v389 slow-screen DPR floor');
 assert.match(idx,/keyPulseSteps\[e\.code\]=26/,'key tap is not simulation-step based');
 assert.match(idx,/livingCooldownUntil=Date\.now\(\)\+20000/,'flee has no cooldown');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
@@ -29,9 +29,9 @@ const settle=fs.readFileSync('assets/settlement-ground-v250.js','utf8');
 const region=fs.readFileSync('assets/region-ground-v251.js','utf8');
 assert.match(settle,/never a black\/transparent ground/);
 assert.match(region,/Region 1 can never render black/);
-const single=fs.readFileSync('assets/single-building-v286.js','utf8');
-assert.match(single,/hero\.x>box\.x-18&&hero\.x<box\.x\+box\.w\+18/,
-  'building fade still uses narrow footprint');
+const single=fs.readFileSync('assets/live-faults-v309.js','utf8');
+assert.match(single,/hero\.x>box\.x\+box\.w\*\.16&&hero\.x<box\.x\+box\.w\*\.84/,
+  'final building fade missing'); /* v309 superseded v286 renderer */
 const v290=fs.readFileSync('assets/live-faults-v290.js','utf8');
 for(const needle of ['staleIndexReloadOnce','settlementWellNotCityFountain',
   'wallTowerFade','groundSeamsSoftened','returnGateFirstClick',

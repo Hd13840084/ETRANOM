@@ -7,23 +7,22 @@
   const prevFrame=frame;
   let cachedMinute=-1,night=false;
   function isNight(){
-    const d=new Date(),m=d.getHours()*60+d.getMinutes();
+    /* v389 Tehran clock (UTC+03:30), not the browser/cloud timezone:
+       at 23:00 Tehran a UTC browser still read 19:30 and stayed bright. */
+    const d=new Date(Date.now()+126e5),m=d.getUTCHours()*60+d.getUTCMinutes();
     if(m!==cachedMinute){cachedMinute=m;
-      night=d.getHours()>=20||d.getHours()<6}
+      night=d.getUTCHours()>=20||d.getUTCHours()<6}
     return night}
   frame=function(now){
     prevFrame(now);
     if(authOpen||scene==='in'||!isNight())return;
     x.save();
     x.setTransform(DPR,0,0,DPR,0,0);
-    const r=Math.max(W,H)*.72;
-    const g=x.createRadialGradient(W/2,H/2,r*.28,W/2,H/2,r);
-    g.addColorStop(0,'rgba(16,20,60,.07)');
-    g.addColorStop(.65,'rgba(14,18,58,.15)');
-    g.addColorStop(1,'rgba(10,13,48,.26)');
-    x.fillStyle=g;x.fillRect(0,0,W,H);
+    /* v389 one uniform night wash; the old radial light centre read
+       as a translucent patch and made 23:00 look half-bright. */
+    x.fillStyle='rgba(12,16,52,.24)';x.fillRect(0,0,W,H);
     x.restore()};
-  window.__nightOverlay323={fullScreen:true,hardRectangle:false,
+  window.__nightOverlay323={fullScreen:true,hardRectangle:false,tehranClock:true,uniformWash:true,
     interiorsExempt:true,richCityDesignApplied:false,newSql:false,
     extraButton:false};
 })();

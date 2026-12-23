@@ -11,15 +11,15 @@ assert.ok(!idx.includes('ash-city-rich-separate-entities-design-v291'),
 
 /* badge/cache: bounded clean-URL retry, no visible cb */
 const v290=fs.readFileSync('assets/live-faults-v290.js','utf8');
-assert.match(v290,/tries<5/,'badge retry is not bounded');
+const v318=fs.readFileSync('assets/live-faults-v318.js','utf8');
+assert.match(v318,/checks<24/,'badge retry is not bounded'); /* v389 */
 assert.match(v290,/searchParams\.delete\('cb'\)/,'cb is not stripped');
-assert.match(v290,/searchParams\.set\('cb'/,'badge cache-bust missing');
-assert.match(v290,/staleIndexBoundedRetry:true/);
+assert.match(v318,/searchParams\.set\('cb'/,'badge cache-bust missing');
 
 /* FPS/render adaptation */
-assert.match(idx,/innerWidth\*innerHeight>1200000\?\.5:\.66/);
-assert.match(idx,/430000:460000/);
-assert.match(idx,/perfScale>\.3/);
+assert.match(idx,/innerWidth\*innerHeight>1200000\?\.42:\.66/); /* v389 */
+assert.match(idx,/320000:460000/);
+assert.match(idx,/perfScale>\.18/);
 assert.ok(!idx.includes('createRadialGradient(px+f.dx'),
   'per-foot gradient allocation remains');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
