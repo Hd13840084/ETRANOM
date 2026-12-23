@@ -45,6 +45,11 @@ function envCityProps(){const out=[];
   for(const hx of [560,760,1288,1488]){
     envCluster(out,hx,812,[['bush',0,0,.95],['grass',66,42,.85]]);
     envCluster(out,hx,1236,[['bush',0,0,.95],['grass',-66,42,.85]])}
+  /* v609 city gate flanks: lantern+flower depth entities beside every
+     gate opening, gate path itself stays open. */
+  if(typeof GATES!=='undefined')for(const g of GATES){
+    envCluster(out,g.x-190,g.y+70,[['lantern',0,0,1],['flower',-64,44,.85]]);
+    envCluster(out,g.x+190,g.y+70,[['lantern',0,0,1],['flower',64,44,.85]])}
   return out}
 /* ---- Settlements: clusters by houses/fences/water edge, main path empty ---- */
 function envSettlementProps(){const st=SETTLEMENTS[scene];if(!st)return[];
@@ -71,7 +76,7 @@ function envSettlementProps(){const st=SETTLEMENTS[scene];if(!st)return[];
   envCluster(out,st.gate[0]+170,st.gate[1]+90,[['lantern',0,0,1],['flower',64,44,.85]]);
   for(const b of st.buildings){
     envCluster(out,b.fp[0]+40,b.y+150,[['flower',0,0,.9],['barrel',-84,30,.95]]);
-    envCluster(out,b.fp[1]-40,b.y+150,[['flower',0,0,.9],[kind[1],84,30,.9]])}
+    envCluster(out,b.fp[1]-40,b.y+150,[['flower',0,0,.9],[kind[1],84,30,.9]]); /* v610 entrance-side lantern, doorway centre open */ envCluster(out,b.x+230,b.y+120,[['lantern',0,0,.95]])}
   anchors.forEach(([cx,cy],i)=>{
     if(dist(cx,cy,st.center[0],st.center[1])<340)return;
     if(dist(cx,cy,st.gate[0],st.gate[1])<300)return;
@@ -115,7 +120,7 @@ function envRegionProps(){const i=sceneInfo();if(!i)return[];
      paths and doors stay open, palette follows region identity. */
   envCluster(out,854,360,[['lantern',0,0,1],[pal[3],-70,44,.85]]);
   envCluster(out,1194,360,[['lantern',0,0,1],[pal[2],70,44,.85]]);
-  envCluster(out,250,560,[['lantern',0,0,1],[pal[1],80,40,.9]]);
+  envCluster(out,250,560,[['lantern',0,0,1],[pal[1],80,40,.9]]); /* v611 boss-door right flank */ envCluster(out,590,560,[['lantern',0,0,1],[pal[2],-80,40,.9]]);
   envCluster(out,724,843,[['bench',0,0,1],[pal[2],-92,36,.9]]);
   envCluster(out,1324,843,[['bench',0,0,1],[pal[3],92,36,.9]]);
   envCluster(out,724,1213,[[pal[0],0,0,.95],[pal[2],-92,36,.9]]);
