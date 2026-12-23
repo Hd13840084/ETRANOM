@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 const s=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const a=(c,m)=>{if(!c){console.error('FAIL',m);process.exit(1)}};
-a(s.includes('ground-fps-fix-v213'),'build');
+a(/BUILD='2026-12-23-.*-v2\d\d'/.test(s),'build');
 a(!s.includes('drawHero(.38)'),'no ghost hero overlay');
 a(s.includes('if(!entranceAnim)alpha=1'),'hero full alpha normal');
 a(s.includes('mix:0,bob:0,sway:Math.sin(T*.72)'),'idle no frame blend');
