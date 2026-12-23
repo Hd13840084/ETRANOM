@@ -14,10 +14,13 @@ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>
 function missionSet(period){let seed=missionSeed(period)||1;const idx=MISSION_POOL.map((_,i)=>i);
 for(let i=idx.length-1;i>0;i--){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;seed>>>=0;const j=seed%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
 return idx.slice(0,4).map(i=>MISSION_POOL[i])} /* v363 unsigned deterministic rotation, never undefined missions */
-function missionState(){const day=Math.floor(Date.now()/864e5),week=Math.floor(day/7),old=S.missions&&typeof S.missions==='object'?S.missions:null;
+function missionDay(now){return Math.floor((now+126e5)/864e5)} /* v364 Asia/Tehran UTC+03:30: ledger resets at Tehran midnight, not 03:30 */
+function missionState(){const now=Date.now(),day=missionDay(now),utcDay=Math.floor(now/864e5),week=Math.floor(day/7),old=S.missions&&typeof S.missions==='object'?S.missions:null;
+const legacyToday=old&&!old.tz&&old.day===utcDay&&day===utcDay+1; /* one-time UTC-day save migration between Tehran 00:00 and 03:30 */
+if(legacyToday){old.day=day;old.week=week;old.tz=1}
 if(!old||old.day!==day){const streak=old&&old.day===day-1?(old.streak||0):0,sameWeek=old&&old.week===week;
-S.missions={day,week,streak,prog:{},claimed:{},wprog:sameWeek&&old.wprog&&typeof old.wprog==='object'?old.wprog:{},wclaimed:sameWeek&&old.wclaimed&&typeof old.wclaimed==='object'?old.wclaimed:{}}} /* v362 weekly progress survives daily rollover */
-else{S.missions.week=week;for(const k of['prog','claimed','wprog','wclaimed'])if(!S.missions[k]||typeof S.missions[k]!=='object')S.missions[k]={};if(!isFinite(S.missions.streak))S.missions.streak=0}
+S.missions={day,week,tz:1,streak,prog:{},claimed:{},wprog:sameWeek&&old.wprog&&typeof old.wprog==='object'?old.wprog:{},wclaimed:sameWeek&&old.wclaimed&&typeof old.wclaimed==='object'?old.wclaimed:{}}} /* v362 weekly progress survives daily rollover */
+else{S.missions.week=week;S.missions.tz=1;for(const k of['prog','claimed','wprog','wclaimed'])if(!S.missions[k]||typeof S.missions[k]!=='object')S.missions[k]={};if(!isFinite(S.missions.streak))S.missions.streak=0}
 if(S.missions.prog&&S.missions.prog.arena){S.missions.prog.battle=Math.max(S.missions.prog.battle||0,S.missions.prog.arena);delete S.missions.prog.arena}if(S.missions.wprog&&S.missions.wprog.arena){S.missions.wprog.battle=Math.max(S.missions.wprog.battle||0,S.missions.wprog.arena);delete S.missions.wprog.arena}return S.missions}
 function missionEvent(key){const m=missionState();let changed=false;
 for(const q of missionSet(m.day))if(q[0]===key&&(m.prog[key]||0)<q[2]){m.prog[key]=(m.prog[key]||0)+1;changed=true;
@@ -25,7 +28,7 @@ if(m.prog[key]>=q[2])toast('📜 مأموریت روزانه «'+q[1]+'» کام
 for(const q of missionSet(m.week+9999))if(q[0]===key&&(m.wprog[key]||0)<q[2]*3){m.wprog[key]=(m.wprog[key]||0)+1;changed=true}
 if(changed)save()}
 function showMissions(){const m=missionState();
-let h='<h2>📜 دفتر خاکستر — مأموریت‌های متنوع</h2><div class="sub">هر روز چهار مأموریت متفاوت از دفتر خاکستر می‌آید و تکرار دیروز نیست. زنجیرهٔ مهر خاکستر: '+fa(m.streak)+' روز — جایزه با زنجیره بیشتر می‌شود.</div>';
+let h='<h2>📜 دفتر خاکستر — مأموریت‌های متنوع</h2><div class="sub">هر روز چهار مأموریت متفاوت از دفتر خاکستر می‌آید و تکرار دیروز نیست؛ دفتر نیمه‌شب به وقت تهران تازه می‌شود. زنجیرهٔ مهر خاکستر: '+fa(m.streak)+' روز — جایزه با زنجیره بیشتر می‌شود.</div>';
 h+='<div class="item"><b>روزانه</b></div>';
 for(const q of missionSet(m.day)){const p=Math.min(m.prog[q[0]]||0,q[2]),done=p>=q[2],cl=m.claimed[q[0]];
 h+=IT+q[3]+' '+q[1]+' — '+fa(p)+' از '+fa(q[2])+(cl?' ✅ جایزه گرفته شد':done?'<div class="row"><button class="btn gold" onclick="claimMission(\''+q[0]+'\',false)">🎁 جایزه روزانه</button></div>':'')+'</div>'}
