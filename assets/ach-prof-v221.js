@@ -34,9 +34,11 @@ function profState(){if(!S.prof||typeof S.prof!=='object')S.prof={};
 for(const k of Object.keys(PROFESSIONS))
 if(!S.prof[k])S.prof[k]={lv:1,xp:0};
 if(S.profVigor===undefined)S.profVigor=100;
-const now=Date.now(),last=S.profVigorAt||now;
-S.profVigor=Math.min(100,(+S.profVigor||0)+Math.floor((now-last)/360000));
-S.profVigorAt=now;return S.prof}
+const now=Date.now(),last=S.profVigorAt||now,gain=Math.floor(Math.max(0,now-last)/360000);
+S.profVigor=Math.min(100,(+S.profVigor||0)+gain);
+/* v370 keep the sub-6-minute remainder: opening the panel often must not
+   discard regen progress; at full vigor the clock simply resets */
+S.profVigorAt=S.profVigor>=100?now:last+gain*360000;return S.prof}
 function achSync(){if(window.supabase&&window.currentUser)
 return supabase.from('etranom_ach_prof_v221').upsert({user_id:currentUser.id,
 counters:counterState(),achievements:S.ach||{},professions:profState(),
