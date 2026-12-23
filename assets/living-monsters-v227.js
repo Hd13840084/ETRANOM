@@ -31,7 +31,7 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
   livingByScene[key]=list;return list}
-function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||((px-1024)/118)**2+((py-1048)/66)**2<1||dist(px,py,1024,300)<120||dist(px,py,1024,1780)<120} /* v666 monster pathing uses the visible centre landmark base */
+function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||((px-1024)/118)**2+((py-1048)/66)**2<1||dist(px,py,1024,300)<120||dist(px,py,1024,1780)<120||dist(px,py,1024,470)<104||dist(px,py,420,470)<104||(typeof colProps==='function'&&colProps(px,py))} /* v666/v685 monster pathing uses centre, boss doors and real prop footprints */
 function moveLiving(e,tx,ty,sp,dt){const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
   let dx=(tx-e.x)/d,dy=(ty-e.y)/d;
   for(const a of[0,.7,-.7,1.3,-1.3]){const c=Math.cos(a),s=Math.sin(a),rx=dx*c-dy*s,ry=dx*s+dy*c;
@@ -56,7 +56,7 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
     if(e.state==='chase'){if(d>640||now<livingCooldownUntil){e.state='return'}else{moveLiving(e,hero.x,hero.y,e.speed*2.15,dt);continue}}
     if(e.state==='return'){if(moveLiving(e,e.homeX,e.homeY,e.speed*1.25,dt)){e.state='roam';e.hpFrac=Math.min(1,e.hpFrac+.25)}continue}
     if(e.t<=0){e.t=2+Math.random()*4;e.state=['roam','idle','sleep','eat','roam'][Math.floor(Math.random()*5)];
-      e.tx=e.homeX+(Math.random()-.5)*520;e.ty=e.homeY+(Math.random()-.5)*380}
+      e.tx=e.homeX+(Math.random()-.5)*520;e.ty=e.homeY+(Math.random()-.5)*380;for(let k=0;k<8&&livingSolid(e.tx,e.ty);k++){e.tx=e.homeX+(Math.random()-.5)*360;e.ty=e.homeY+(Math.random()-.5)*260}if(livingSolid(e.tx,e.ty)){e.tx=e.homeX;e.ty=e.homeY}} /* v686 roam target is open ground, never centre/door/prop */
     if(e.state==='roam'&&e.tx!==undefined)moveLiving(e,e.tx,e.ty,e.speed,dt)}}
 /* Boss rooms */
 const BOSS_ROOM_POS={mini:[1024,470],boss:[1024,470]};
@@ -81,7 +81,10 @@ function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)
     if(d<110){const z=zoneObj(b.r,b.zi);
       startBattle({...z,mi:b.kind==='boss'?5:4,mob:b.def.name,mobIcon:'👑',def:b.def,bossRoom:{r:b.r,zi:b.zi,kind:b.kind}});return}
     const sp=b.kind==='boss'?92:112,dx=(hero.x-b.x)/(d||1),dy=(hero.y-b.y)/(d||1);
-    b.x+=dx*sp*dt;b.y+=dy*sp*dt;b.dir=dx>=0?1:-1}}
+    const bossFree=(px,py)=>px>240&&px<1808&&py>430&&py<1660&&dist(px,py,760,1640)>64&&!(typeof colProps==='function'&&colProps(px,py)); /* v687 boss body stays in arena, off guard/props/exit */
+    if(bossFree(b.x+dx*sp*dt,b.y))b.x+=dx*sp*dt;
+    if(bossFree(b.x,b.y+dy*sp*dt))b.y+=dy*sp*dt;
+    b.dir=dx>=0?1:-1}}
 /* Victory hook: mark living individual / boss room respawn, chest reward. */
 const _battleVictoryHooks227=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
 function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHooks227(mob,ee);
@@ -177,3 +180,6 @@ window.__worldComplete671={...window.__worldComplete663,
   houseEntranceNotch:true,outsideLandmarkCollision:10,
   richCityDesignApplied:false,fallbackDeleted:false}; /* v664-v671 completeness, live proof owed */
 window.__worldComplete679={...window.__worldComplete671,settlementCats:3,regionHubGuards:10,outsideStallKeepers:8,bossRoomGuard:1}; /* v672-v679 living places, live proof owed */
+window.__worldComplete703={...window.__worldComplete695,hubPropsFinite:true,stallKeeperTalkable:true,hubGuardTalkable:true,npcBodyCurrent:true,allPlotsDry:true,landmarkDepthReal:true,worldPathOrder:true,bossMinimapMoving:true,outsidePlotsRefresh:true}; /* v696-v703 audit truth pass 2, live proof owed */
+window.__worldComplete695={...window.__worldComplete687,interiorCounterGaps:true,interiorPropsSolid:true,drawnPropsCoverCollision:true,buildingSpriteCollision:true,settlementInvisibleSolidsDeleted:true,entranceFrontOnly:true}; /* v688-v695 audit truth pass, live proof owed */
+window.__worldComplete687={...window.__worldComplete679,settlementCatsMove:true,cityCatsOnly:true,remoteSceneOnly:true,companionSceneReset:true,mountSceneReset:true,npcSafeStroll:true,monsterPropPathing:true,bossArenaPathing:true}; /* v680-v687 living paths, live proof owed */

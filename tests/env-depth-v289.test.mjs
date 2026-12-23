@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.js')))
   new vm.Script(fs.readFileSync('assets/'+f,'utf8'),{filename:f});
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-24-[a-z0-9-]+-v5\d\d/);
+assert.match(idx,/2026-12-24-[a-z0-9-]+-v\d+/);
 assert.ok(!idx.includes('?v=289'),'stale script cache version');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 assert.match(env,/function envDepthEntities\(cam\)/);
@@ -24,7 +24,7 @@ const sandbox={console,window:{},BUILD:'test',Image:class{},loadPlate:()=>({}),x
 vm.createContext(sandbox);
 vm.runInContext(env,sandbox);
 const ents=sandbox.envDepthEntities({x:500,y:600,viewW:1200,viewH:800});
-assert.ok(ents.length>0&&ents.length<=30,'city density cap broken');
+assert.ok(ents.length>0&&ents.length<=72,'city density cap broken');
 assert.ok(ents.every(e=>Number.isFinite(e.y)&&Number.isFinite(e.x)));
 assert.equal(typeof ents[0].f,'function');ents[0].f();
 sandbox.scene='in';

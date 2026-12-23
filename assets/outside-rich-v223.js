@@ -25,12 +25,11 @@ x.lineJoin='round';x.beginPath();
 pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}
 /* water shapes per district, in district-local coordinates */
 function outWater(d){const r=districtRect(d);
-if(d===1)return[{t:'e',x:r.x+760,y:r.y+1500,rx:620,ry:760}];
-if(d===2)return[{t:'e',x:r.x+2900,y:r.y+1700,rx:560,ry:520}];
-if(d===6)return[{t:'r',x:r.x+2500,y:r.y+6500,w:r.w-2500,h:3500}];
-if(d===7)return[{t:'p',pts:[[r.x+500,r.y],[r.x+1100,r.y+2600],[r.x+700,r.y+5200],
-[r.x+1400,r.y+7800],[r.x+1000,r.y+r.h]],w:300}];
-if(d===9)return[{t:'e',x:r.x+3300,y:r.y+7600,rx:520,ry:420}];
+if(d===1)return[{t:'e',x:r.x+2048,y:r.y+1140,rx:1500,ry:240}]; /* v700 lake in lane between plot rows, all plots dry */
+if(d===2)return[{t:'e',x:r.x+2048,y:r.y+2020,rx:1300,ry:240}];
+if(d===6)return[{t:'r',x:r.x+3950,y:r.y,w:r.w-3950,h:r.h}]; /* v700 sea east of last fence */
+if(d===7)return[{t:'p',pts:[[r.x,r.y+1140],[r.x+1400,r.y+1140],[r.x+2800,r.y+1140],[r.x+r.w,r.y+1140]],w:300}]; /* v700 river in dry lane */
+if(d===9)return[{t:'e',x:r.x+2048,y:r.y+7300,rx:1200,ry:240}];
 return[]}
 function outInWater(px,py){const d=outDistrictAt(px,py);
 for(const w of outWater(d)){
@@ -42,8 +41,7 @@ let t=((px-a[0])*ex+(py-a[1])*ey)/(ex*ex+ey*ey);t=clamp(t,0,1);
 if(dist(px,py,a[0]+ex*t,a[1]+ey*t)<w.w/2)return true}}}
 return false}
 function outOnBridge(px,py){const r=districtRect(7);
-return Math.abs(py-(r.y+4000))<110&&px>r.x+200&&px<r.x+1900||
-Math.abs(py-(r.y+7000))<110&&px>r.x+500&&px<r.x+2200}
+return Math.abs(px-(r.x+2000))<110&&py>r.y+800&&py<r.y+1480} /* v700 bridge crosses dry-lane river */
 function drawGround(vx0,vy0,vx1,vy1){
 for(let d=1;d<=10;d++){const r=districtRect(d),pal=OUT_PAL[d-1];
 if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
@@ -312,7 +310,7 @@ label(r.x+r.w/2,r.y+300,'🏡 منطقه '+fa(d)+' — '+DISTRICTS[d-1][0]+
 const ents=[];
 for(let d=1;d<=10;d++){const r=districtRect(d);
 if(r.x+r.w<vx0-700||r.x>vx1+700||r.y+r.h<vy0-700||r.y>vy1+700)continue;
-ents.push({y:r.y+1500,x:r.x+2000,f:()=>drawLandmark(d)});
+{const ls=outLandmarkSpot669(d);ents.push({y:ls[1]+60,x:ls[0],f:()=>drawLandmark(d)})} /* v701 landmark depth at its real baseline */
 for(let p=1;p<=100;p++){const q=plotPos(d,p);
 if(q.x<vx0||q.x>vx1||q.y<vy0||q.y>vy1)continue;
 ents.push({y:q.y+40,x:q.x,f:()=>drawRichPlot(d,p,q)})}}

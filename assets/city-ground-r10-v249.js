@@ -107,8 +107,8 @@ function drawCityEntity(cell,px,py,w,h,rot){
     if(cell===8){x.fillStyle='#3d6b74';x.beginPath();x.ellipse(0,-h*.18,w*.4,h*.2,0,0,7);x.fill()}
     if(cell===10){x.fillStyle='#ffd75e';x.beginPath();x.ellipse(0,-h+13,10,15,0,0,7);x.fill()}
     x.restore();return}
-  x.fillStyle='rgba(0,0,0,.28)';x.beginPath();
-  x.ellipse(8,4,w*.42,14,0,0,7);x.fill();
+  x.fillStyle='rgba(0,0,0,.18)';x.beginPath();
+  x.ellipse(8,4,w*.30,10,0,0,7);x.fill(); /* v694 one lighter contact shadow */
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   x.drawImage(cityGroundAtlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,
     -w/2,-h,w,h);x.restore()}
@@ -164,9 +164,9 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     ents.push({y:b.y+72,x:b.x,
       f:()=>drawBuildingFront(b,cityPhoto,WORLD.w,WORLD.h)})}
   for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
-  for(const c of CATS)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
-  for(const rp of remotePlayers.values())
-    ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
+  for(const c of CATS)if(c.scene==='city')ents.push({y:c.y,x:c.x,f:()=>drawCat(c)}); /* v680 settlement cats never duplicate in Ash City */
+  for(const rp of remotePlayers.values())if(rp.scene==='city')
+    ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)}); /* v682 remote bodies only in their own scene */
   ents.push({y:hero.y,x:hero.x,f:()=>{ /* ring glued to feet, depth-sorted */
 drawHeroRing();drawHero(heroAlpha)}});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});

@@ -108,7 +108,7 @@ function envRegionProps(){const i=sceneInfo();if(!i)return[];
   const out=[],off=(i.r*137+(i.zi||0)*89)%260;
   for(let gx=0;gx<4;gx++)for(let gy=0;gy<4;gy++){
     const cx=330+gx*465+((gx+gy+i.r)%3-1)*55+off*.2;
-    const cy=560+gy*405+((gx*2+gy+i.zi)%3-1)*48;
+    const cy=560+gy*405+((gx*2+gy+(i.zi||0))%3-1)*48; /* v696 hub props finite, centre clusters drawn */
     if(dist(cx,cy,1024,1013)<330)continue;
     if(dist(cx,cy,1024,300)<300||dist(cx,cy,1024,1780)<300)continue;
     if(dist(cx,cy,1024,470)<300||dist(cx,cy,420,470)<300)continue;
@@ -176,9 +176,9 @@ function envAllProps(){if(scene==='outside')return null;
   if(!_envCache[key])_envCache[key]=scene==='city'?envCityProps():
     SETTLEMENTS[scene]?envSettlementProps():scene==='bossroom'?envBossRoomProps():envRegionProps();
   return _envCache[key]}
-function envCap(){const base=scene==='city'?30:scene==='outside'?20:
-  SETTLEMENTS[scene]?28:28; /* v565-v572 rich maps like screenshot, halved on slow screens */
-  return perfScale<.45?Math.ceil(base/2):base} /* v463 fewer props sooner on slow screens */ /* v303 slow devices draw fewer props */
+function envCap(){const base=scene==='city'?72:scene==='outside'?36:
+  SETTLEMENTS[scene]?64:64; /* v691 drawn props cover collision radius, no invisible bench/tree */
+  return perfScale<.45?Math.ceil(base*.75):base}
 function envPropsAround(cx,cy,rad){
   const all=scene==='outside'?envOutsideProps(cx,cy,rad+320):envAllProps();
   if(!all)return[];
@@ -245,18 +245,11 @@ npcState=function(n){const st=_npcState235(n);
     return{mode:'walk',x:n.home-n.range+walked,y:n.homeY+Math.sin(q*Math.PI)*4,
       dir:cyc<3?1:-1,phase:walked/170}}
   return st};
-const _updateCat235=updateCat;
-updateCat=function(c,dt){if(scene!=='city')return;
-  c.a+=dt;if(c.pause>0){c.pause-=dt;return}
-  const d=dist(c.x,c.y,c.tx,c.ty);
-  if(d<10){c.pause=.6+Math.random()*1.4;
-    c.tx=760+Math.random()*540;c.ty=1060+Math.random()*380;return}
-  const sp=74,vx=(c.tx-c.x)/d*sp,vy=(c.ty-c.y)/d*sp;
-  if(!solidAt(c.x+vx*dt,c.y))c.x+=vx*dt;
-  if(!solidAt(c.x,c.y+vy*dt))c.y+=vy*dt;
-  c.dir=vx>=0?1:-1;c.phase=(c.phase||0)+sp*dt/120};
+/* v680 dead city-only cat override deleted: index updateCat moves city + settlement cats in their own scene with footprint collision. */
 const _findNear235=findNear;
 findNear=function(){if(scene==='outside'){
+    for(const n of placeNpcs())if(dist(hero.x,hero.y,n.x,n.y)<190)
+      return{type:'npc',b:n.b,x:n.x,y:n.y,label:'✋ صحبت با '+n.b.npc}; /* v697 stall keeper talkable before plot/gate */
     const gd=dist(hero.x,hero.y,OUT_W/2,OUT_H-420);
     const pq=plotAt(hero.x,hero.y);
     if(pq&&pq.d<360&&pq.d<=gd)return{type:'plot',district:pq.district,plot:pq.plot,

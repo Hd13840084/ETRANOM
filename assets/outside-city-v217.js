@@ -108,3 +108,7 @@ x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(q.x,q.y+8,size*.36,size*.1
 x.drawImage(houseAtlas,col*200,row*200,200,200,q.x-size/2,q.y-size+10,size,size)}
 label(q.x,q.y-320,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?escHtml(occ.hero_name||'')+' — ':''))+HOUSE_TYPES[t-1],'#ffe9a8',20,true)}
 else label(q.x,q.y-40,'قطعه '+fa(p)+' — خالی','rgba(255,233,168,.85)',18,true)}
+
+/* v703 plots load when restored/travelled outside too, refresh while staying */
+setInterval(()=>{try{if(scene==='outside'&&typeof currentUser!=='undefined'&&currentUser&&!document.hidden)loadOutsidePlots()}catch(e){}},60000);
+setTimeout(()=>{try{if(scene==='outside'&&typeof currentUser!=='undefined'&&currentUser)loadOutsidePlots()}catch(e){}},4000);

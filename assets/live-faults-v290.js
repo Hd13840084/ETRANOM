@@ -90,7 +90,11 @@ drawRegionScene=function(cam){
    gates win over any monster point. --- */
 const _findNear290=findNear;
 findNear=function(){
+  for(const n of placeNpcs())if(n.b.infoOnly&&dist(hero.x,hero.y,n.x,n.y)<190)
+    return{type:'npc',b:n.b,x:n.x,y:n.y,label:'✋ صحبت با '+n.b.npc}; /* v698 hub guard talkable before return gate */
   if(SETTLEMENTS[scene]){
+    for(const n of placeNpcs())if(dist(hero.x,hero.y,n.x,n.y)<150)
+      return{type:'npc',b:n.b,x:n.x,y:n.y,label:'✋ صحبت با '+n.b.npc}; /* v698 keeper before return gate */
     const st=SETTLEMENTS[scene];
     if(dist(hero.x,hero.y,st.gate[0],st.gate[1])<430) /* v319 return works on first click from spawn */
       return{type:'returnGate',x:st.gate[0],y:st.gate[1],

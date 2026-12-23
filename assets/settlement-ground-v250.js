@@ -20,8 +20,8 @@ cityTile=function(g,cell,px,py,w,h){
 const _drawCityEntity250=drawCityEntity;
 drawCityEntity=function(cell,px,py,w,h,rot){
   x.save();x.translate(px,py);if(rot)x.rotate(rot);
-  x.fillStyle='rgba(0,0,0,.28)';x.beginPath();
-  x.ellipse(8,4,w*.42,14,0,0,7);x.fill();
+  x.fillStyle='rgba(0,0,0,.18)';x.beginPath();
+  x.ellipse(8,4,w*.30,10,0,0,7);x.fill(); /* v694 one lighter contact shadow */
   if(!plateReady(cityGroundAtlas)){ /* v284 entity placeholder, no photo */
     /* v593 settlement loading entity tapered, never grey rounded slab */
     /* v621 loading gate/wall/lamp is a stone arch entity, never a grey slab */

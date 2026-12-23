@@ -27,11 +27,11 @@ function colProps(px,py){
   for(const p of all){
     if(Math.abs(p.x-px)>110||Math.abs(p.y-py)>80)continue;
     const s=p.s||1;
-    if(p.type==='bench'&&colEllipse(px,py,p.x,p.y-4,50*s,17*s))return true;
-    if(p.type==='log'&&colEllipse(px,py,p.x,p.y-3,46*s,15*s))return true;
-    if(p.type==='fence'&&colEllipse(px,py,p.x,p.y-3,48*s,14*s))return true;
-    const r={oak:17,pine:16,burnt:17,stone:27,stump:23,lantern:12,
-      barrel:19}[p.type];
+    if(p.type==='bench'&&colEllipse(px,py,p.x,p.y-4,56*s,18*s))return true; /* v690 footprint matches sprite */
+    if(p.type==='log'&&colEllipse(px,py,p.x,p.y-3,52*s,16*s))return true;
+    if(p.type==='fence'&&colEllipse(px,py,p.x,p.y-3,54*s,15*s))return true;
+    const r={oak:24,pine:22,burnt:24,stone:34,stump:30,lantern:16,
+      barrel:26}[p.type]; /* v690 same radii as ENV_SOLID */
     if(r&&dist(px,py,p.x,p.y)<r*s)return true}
   return false}
 const _solidAt274=solidAt;
@@ -40,8 +40,14 @@ solidAt=function(px,py){
   if(scene==='in'){const z=indoorSize();
     if(px<64||px>z.w-64||py<292||py>1696)return true;
     if(py>1606&&Math.abs(px-z.cx)>66)return true;
-    if(px>z.cx-398&&px<z.cx+398&&py>1018&&py<1128)return true;
-    return dist(px,py,z.keeper[0],z.keeper[1])<22}
+    if(px>z.cx-z.w*.28&&px<z.cx+z.w*.28&&py>1018&&py<1128)return true; /* v688 counter scales: settlement side gaps open */
+    for(const [fx,fy,r] of [[.13,760,46],[.88,820,34],[.16,1430,34],[.84,1450,62],[.90,520,34],[.10,1180,46]])
+      if(dist(px,py,z.w*fx,fy)<r)return true; /* v689 drawn interior props are solid in final collision */
+    const gp=z.guest,gc=(T*.085+B.indexOf(curB)*.19)%1,
+      gt=gc<.4?gc/.4:gc<.58?1:1-(gc-.58)/.42,
+      ge=gt*gt*(3-2*Math.min(1,Math.max(0,gt))),
+      gx=gp[0]+(ge-.5)*132;
+    return dist(px,py,z.keeper[0],z.keeper[1])<22||dist(px,py,gx,gp[1])<21} /* v689 guest body solid */
   const info=sceneInfo();
   if(info){
     if(px<96||px>1952||py<96||py>1931)return true;
@@ -59,10 +65,7 @@ solidAt=function(px,py){
       if(dist(px,py,st.gate[0]+s,st.gate[1]+16)<24)return true;
     for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true;
     if(colEllipse(px,py,st.center[0],st.center[1]+30,134,60) /* v389 basin + hero footprint: body cannot stand in the water, ring around stays open */)return true; /* v318 exact well basin ellipse; ring around passable */
-    const ss=SETTLEMENT_SOLIDS[scene];
-    if(ss){for(const c of ss.c)if(dist(px,py,c[0],c[1])<c[2])return true;
-      for(const q of ss.r)
-        if(px>q[0]&&px<q[2]&&py>q[1]&&py<q[3])return true}
+    /* v692 old-plate SETTLEMENT_SOLIDS deleted: no invisible walls where no entity stands */
     return colProps(px,py)}
   if(scene!=='city')return _solidAt274(px,py);
   /* Ash City */

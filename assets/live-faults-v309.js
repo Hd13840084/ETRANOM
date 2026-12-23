@@ -50,7 +50,7 @@ function worldMapHtml309(){
       stroke="#d4af37" stroke-width="3"/>
     <text x="380" y="40" text-anchor="middle" font-size="21" font-weight="900"
       fill="#ffe9a8">مناطق خطر — از دروازه شمالی، منطقه به منطقه</text>
-    <path d="M86 104 L678 104 M678 104 C730 150 730 206 678 252 L86 252"
+    <path d="M86 104 L668 104 L84 252 L668 252" /* v702 travel order 1-5 then 6-10 */
       stroke="#8a7a5a" stroke-width="6" fill="none" stroke-linecap="round"
       stroke-dasharray="2 12"/>
     ${REGIONS.map(regionNode).join('')}
@@ -148,7 +148,7 @@ drawMini=function(){
       path([[1024,1013],[1024,1780]],'#8a7a5a',8);
       ZONE_GATES.forEach((g,i)=>{dot(g[0],g[1],'#ffd75e',7);
         tag(X(g[0]),Y(g[1])-12,fa(i+1));
-        tagSmall(X(g[0]),Y(g[1])+24,REGIONS[info.r-1].zones[i].split(' ')[0],'#cbb8ff')}); /* v641 every hub gate shows its area identity */
+        tagSmall(X(g[0]),Y(g[1])+24,REGIONS[info.r-1].zones[i],'#cbb8ff')}); /* v702 full area name on hub gate */
       dot(1024,1780,'#ffd75e',7);tag(X(1024),Y(1780)+24,info.r===1?'برگشت شهر خاکستر':'برگشت منطقه '+fa(info.r-1)); /* v658 hub return destination named */
     }else if(info){
       title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].zones[info.zi-1];
@@ -165,8 +165,7 @@ drawMini=function(){
       title=bossRoom?(bossRoom.kind==='boss'?'تالار باس':'اتاق مینی‌باس')+' منطقه '+fa(bossRoom.r)+' — محدوده '+fa(bossRoom.zi)+' — '+(bossRoom.def?bossRoom.def.name:''):'اتاق باس'; /* v660 bossroom minimap exact region/area/boss */
       m.strokeStyle='#c07aff';m.lineWidth=5;
       m.strokeRect(X(150),Y(330),X(1898)-X(150),Y(1770)-Y(330));
-      dot(1024,470,'#ff5a5a',11);dot(1024,1740,'#ffd75e',7);
-      tag(X(1024),Y(470)-16,'باس','#ffb3b3');
+      dot(1024,1740,'#ffd75e',7);
       tag(X(1024),Y(1740)+24,'خروج');
     }else if(scene==='outside'){
       title='بیرون شهر';
@@ -243,7 +242,12 @@ drawMini=function(){
     /* v318 red dot clamped inside the minimap frame, never outside */
     m.arc(Math.max(23,Math.min(277,X(hero.x))),
       Math.max(47,Math.min(213,Y(hero.y))),9,0,7);m.fill();
-    m.strokeStyle='#fff';m.lineWidth=3;m.stroke()}};
+    m.strokeStyle='#fff';m.lineWidth=3;m.stroke()}
+  if(scene==='bossroom'&&typeof bossRoom!=='undefined'&&bossRoom){ /* v702 moving boss dot, not fixed door point */
+    m.fillStyle='#ff5a5a';m.beginPath();
+    m.arc(Math.max(23,Math.min(277,X(bossRoom.x))),
+      Math.max(47,Math.min(213,Y(bossRoom.y))),8,0,7);m.fill();
+    m.strokeStyle='#ffb3b3';m.lineWidth=3;m.stroke()}};
 
 /* --- building fade only when the hero is really behind the sprite body,
    not in the open yard beside it; readable alpha, hero stays visible. --- */
@@ -383,8 +387,8 @@ drawBuildingFallback=function(b){
 
 /* --- narrower building collision band + wider entrance notch, so a key
    tap beside guard/stall/building slides instead of sticking. --- */
-colBuilding=function(px,py,b){const f=b.fp;
-  if(px<f[0]+24||px>f[1]-24||py<b.y-8||py>b.y+44)return false;
+colBuilding=function(px,py,b){const box=cityBuildingBox(b); /* v693 collision = visible sprite front, no invisible east wall / walk-through sides */
+  if(px<box.x+18||px>box.x+box.w-18||py<b.y-8||py>b.y+44)return false;
   if(Math.abs(px-b.x)<52&&py>b.y+8)return false;
   return true};
 

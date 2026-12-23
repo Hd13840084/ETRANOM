@@ -44,7 +44,7 @@ const v=eq?MOUNTS[eq]:null,
 d=eq?mountDef(eq):(typeof livingMonsterDef==='function'?
 livingMonsterDef(...RENTAL_MOUNTS[rental.kind][1]):null);if(!d)return;
 const tx=hero.x+hero.dir*82,ty=hero.y+22;
-if(!mountPos||dist(mountPos.x,mountPos.y,tx,ty)>460)mountPos={x:tx,y:ty,phase:0,dir:hero.dir||1,moving:false};
+if(!mountPos||mountPos.scene!==scene||dist(mountPos.x,mountPos.y,tx,ty)>460)mountPos={x:tx,y:ty,phase:0,dir:hero.dir||1,moving:false,scene}; /* v684 mount never trails in from another map */
 const dx=tx-mountPos.x,dy=ty-mountPos.y,dd=Math.hypot(dx,dy);
 if(dd>8){const step=Math.min(dd,Math.max(120,hero.speed*1.2)*(typeof frameDt!=='undefined'?frameDt:.016)); /* v521 mount keeps up at low FPS */mountPos.x+=dx/dd*step;mountPos.y+=dy/dd*step;mountPos.phase+=step/110;mountPos.dir=dx>=0?1:-1;mountPos.moving=true}else mountPos.moving=false;
 if(typeof drawMonsterFull==='function')drawMonsterFull(d,mountPos.x,mountPos.y,104,mountPos.dir,mountPos.phase,mountPos.moving?'roam':'idle',0);
