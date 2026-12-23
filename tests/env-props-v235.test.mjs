@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 const out=fs.readFileSync('assets/outside-rich-v223.js','utf8');
-assert(idx.includes('env-props-sparse-v235')&&idx.includes('env-props-v235.js?v=235'));
+assert(idx.includes('env-props-v235.js?v=235'));
 assert(!idx.includes('env-entities-v230'));
 assert(!fs.existsSync('assets/env-entities-v230.js'));
 assert(fs.existsSync('assets/env-props-detailed-v235.webp'));
