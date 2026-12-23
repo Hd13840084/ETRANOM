@@ -1,7 +1,7 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-spec-select-v193'"),'build v193');
-assert.ok(html.includes('content="2026-12-23-spec-select-v193"'),'meta v193');
+assert.ok(html.includes("const BUILD='2026-12-23-settlement-solids-v194'"),'build v193');
+assert.ok(html.includes('content="2026-12-23-settlement-solids-v194"'),'meta v193');
 assert.ok(html.includes('onclick="showSpec()"'),'spec button in menu');
 assert.ok(html.includes('function showSpec()')&&html.includes('function pickSpec(id)'),'spec panel + pick');
 assert.ok(html.includes("sp[0]!==heroStats().cls||S.spec||S.lv<10"),'guard: own class, once, lv10+');
