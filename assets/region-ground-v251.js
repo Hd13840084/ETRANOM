@@ -1,6 +1,6 @@
-/* v251: danger-region tile grounds (hub + 50 zones + boss rooms) as
-   separate cached tile layers with gate/door/lamp entities. Flat region
-   plates are loading fallback only, deleted per map after live check. */
+/* v251/v284: danger-region tile grounds (hub + 50 zones + boss rooms)
+   as separate cached tile layers with gate/door/lamp entities. Flat
+   region plates are never drawn under entities, even while loading. */
 window.__distinctBodies={heroClasses:['warrior','wizard','ranger','assassin',
   'gunner','monk','paladin','priest','shaman','summoner'],npcSheets:26,
   monsterRegions:{1:46,2:46,3:46,4:46,5:46,6:46,7:46,8:46,9:46,10:46},
@@ -19,7 +19,7 @@ const REGION_GROUND=[
   {base:2,road:0,plaza:3,tint:'rgba(62,110,140,.30)'}, /* storm coast */
   {base:1,road:0,plaza:3,tint:'rgba(140,180,220,.26)'},/* sky islands */
   {base:3,road:0,plaza:3,tint:'rgba(86,30,44,.36)'}];  /* obsidian capital */
-const regionGroundCache={};
+const regionGroundCache={},regionGroundTextured={};
 function buildRegionGround(key,r,zi){
   const th=REGION_GROUND[r-1];
   const c=document.createElement('canvas');c.width=2048;c.height=2027;
@@ -50,14 +50,18 @@ function buildRegionGround(key,r,zi){
       settleTile(g,th.plaza,tx,ty,256,256);
   }
   const keys=Object.keys(regionGroundCache);
-  if(keys.length>5)delete regionGroundCache[keys[0]]; /* bound memory */
-  regionGroundCache[key]=c;return c}
+  if(keys.length>5){delete regionGroundCache[keys[0]];
+    delete regionGroundTextured[keys[0]]} /* bound memory */
+  regionGroundCache[key]=c;
+  regionGroundTextured[key]=plateReady(cityGroundAtlas);return c}
 function regionGroundFor(key,r,zi){
-  return regionGroundCache[key]||buildRegionGround(key,r,zi)}
+  if(!regionGroundCache[key]||(!regionGroundTextured[key]&&
+      plateReady(cityGroundAtlas)))buildRegionGround(key,r,zi);
+  return regionGroundCache[key]}
 const _drawRegionScene251=drawRegionScene;
 drawRegionScene=function(cam){
   const i=sceneInfo();
-  if(!i||!plateReady(cityGroundAtlas)){_drawRegionScene251(cam);return}
+  if(!i){_drawRegionScene251(cam);return} /* v284: no flat-plate fallback */
   const R=REGIONS[i.r-1],sz=sceneSize();
   x.fillStyle='#171126';
   x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
@@ -131,12 +135,15 @@ drawRegionScene=function(cam){
   x.lineTo(hero.x,my2+20);x.closePath();x.fill();x.stroke()};
 const _drawSettlement251=drawSettlement;
 drawSettlement=function(cam){
-  if(scene!=='bossroom'||!bossRoom||!plateReady(cityGroundAtlas)){
-    _drawSettlement251(cam);return}
+  if(scene!=='bossroom'||!bossRoom){
+    _drawSettlement251(cam);return} /* v284: no flat-plate fallback */
   const b=bossRoom,R=REGIONS[b.r-1];
   x.fillStyle='#171126';
   x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
-  x.drawImage(regionGroundFor('boss-'+b.r+'-'+b.zi,b.r,b.zi),0,0);
+  const bgc=regionGroundFor('boss-'+b.r+'-'+b.zi,b.r,b.zi);
+  const bgx0=Math.max(0,cam.x-cam.viewW/2-40),bgy0=Math.max(0,cam.y-cam.viewH/2-40);
+  const bgx1=Math.min(2048,cam.x+cam.viewW/2+40),bgy1=Math.min(2027,cam.y+cam.viewH/2+40);
+  if(bgx1>bgx0&&bgy1>bgy0)x.drawImage(bgc,bgx0,bgy0,bgx1-bgx0,bgy1-bgy0,bgx0,bgy0,bgx1-bgx0,bgy1-bgy0); /* v284 camera region only */
   x.fillStyle='rgba(10,6,24,.38)';x.fillRect(120,300,1808,1500);
   x.strokeStyle=b.kind==='boss'?'#ffcf4d':'#c07aff';x.lineWidth=10;
   x.strokeRect(150,330,1748,1440);

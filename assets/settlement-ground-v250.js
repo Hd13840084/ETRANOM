@@ -1,6 +1,7 @@
-/* v250: settlement tile grounds as separate cached tile layers + centre,
-   gate and lamp entities. Flat settlement plate is loading fallback only;
-   it is deleted only after a successful live check of this version.
+/* v250/v284: settlement tile grounds as separate cached tile layers +
+   centre, gate and lamp entities. The flat settlement plate is never
+   drawn under the separate building sprites, even while the ground
+   atlas is still loading; procedural ground fills that interval.
    Also fixes v249 city tile seams: source cells are inset so the magenta
    atlas separators can never bleed into the ground. */
 window.__distinctBodies={heroClasses:['warrior','wizard','ranger','assassin',
@@ -10,6 +11,9 @@ window.__distinctBodies={heroClasses:['warrior','wizard','ranger','assassin',
   buildings:{city:11,settlements:16},
   grounds:{city:'tile entities',settlements:'tile entities',regions:'plate fallback'}};
 cityTile=function(g,cell,px,py,w,h){
+  if(!plateReady(cityGroundAtlas)){ /* v284: ground only, never flat plate */
+    g.fillStyle=['#6d6258','#55703f','#7a5b39','#8a7a5c'][cell%4];
+    g.fillRect(px-1,py-1,w+2,h+2);return}
   const inset=7; /* crop inside the cell: no magenta separator seam */
   g.drawImage(cityGroundAtlas,(cell%4)*384+inset,
     Math.floor(cell/4)*384+inset,384-inset*2,384-inset*2,
@@ -19,6 +23,9 @@ drawCityEntity=function(cell,px,py,w,h,rot){
   x.save();x.translate(px,py);if(rot)x.rotate(rot);
   x.fillStyle='rgba(0,0,0,.28)';x.beginPath();
   x.ellipse(8,4,w*.42,14,0,0,7);x.fill();
+  if(!plateReady(cityGroundAtlas)){ /* v284 entity placeholder, no photo */
+    x.fillStyle=cell===10?'#3d2c1c':'#66584a';
+    x.beginPath();x.roundRect(-w/2,-h,w,h,18);x.fill();x.restore();return}
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   const inset=5;
   x.drawImage(cityGroundAtlas,(cell%4)*384+inset,
@@ -31,7 +38,7 @@ const SETTLE_GROUND={
     field:'rgba(30,76,44,.22)',fieldBox:[120,120,760,520]},
   ironhollow:{base:2,road:0,plaza:3,tint:'rgba(112,96,88,.20)',
     field:'rgba(84,72,70,.24)',fieldBox:[1180,120,760,520]}};
-const settleGroundCache={};
+const settleGroundCache={},settleGroundTextured={};
 function settleTile(g,cell,px,py,w,h){cityTile(g,cell,px,py,w,h)}
 function settlePath(g,cell,x0,y0,x1,y1,width){
   const len=Math.hypot(x1-x0,y1-y0),ang=Math.atan2(y1-y0,x1-x0);
@@ -73,7 +80,7 @@ function buildSettlementGround(id){
   for(let ty=st.center[1]-256;ty<st.center[1]+256;ty+=256)
     for(let tx=st.center[0]-256;tx<st.center[0]+256;tx+=256)
       settleTile(g,th.plaza,tx,ty,256,256);
-  settleGroundCache[id]=c;return c}
+  settleGroundCache[id]=c;settleGroundTextured[id]=plateReady(cityGroundAtlas);return c}
 function drawSettlementCentre(st){
   if(scene==='ironhollow'){
     x.save();x.translate(st.center[0],st.center[1]+70);
@@ -97,10 +104,10 @@ function drawSettlementCentre(st){
   drawCityEntity(8,st.center[0],st.center[1]+105,300,275,0)}
 const _drawSettlement250=drawSettlement;
 drawSettlement=function(cam){
-  if(scene==='bossroom'||!SETTLEMENTS[scene]||!plateReady(cityGroundAtlas)){
-    _drawSettlement250(cam);return}
+  if(scene==='bossroom'||!SETTLEMENTS[scene]){
+    _drawSettlement250(cam);return} /* v284: no flat-plate fallback */
   const st=SETTLEMENTS[scene];
-  if(!settleGroundCache[scene])buildSettlementGround(scene);
+  if(!settleGroundCache[scene]||(!settleGroundTextured[scene]&&plateReady(cityGroundAtlas)))buildSettlementGround(scene);
   x.fillStyle='#141d18';
   x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
   const sgx0=Math.max(0,cam.x-cam.viewW/2-40),sgy0=Math.max(0,cam.y-cam.viewH/2-40);
