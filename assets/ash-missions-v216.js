@@ -7,7 +7,8 @@ const MISSION_POOL=[
 ['heal','درمان در درمانگاه نارا',1,'💚'],['bless','برکت معبد آتش سنا',1,'🔥'],
 ['ench','افسون سلاح پیش آمون',1,'🔮'],['sell','فروش پوست خاکستر',2,'💰'],
 ['mount','کرایه اسب از اصطبل میرا',1,'🐴'],['rest','استراحت در مسافرخانه الا',1,'🛏️'],
-['hunt','تمرین شکار در آبادی',2,'🏹'],['bread','نان گرم تالا',2,'🍞']];
+['hunt','تمرین شکار در آبادی',2,'🏹'],['bread','نان گرم تالا',2,'🍞'],
+['named','گرفتن غنیمت نام‌دار هیولا',1,'🎁'],['trophy','نصب غنیمت در تالار خانه خاکستر',1,'🏆']]; /* v361 named loot missions */
 function missionSeed(n){let h=2166136261;const s='etranom'+n;
 for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function missionSet(period){const seed=missionSeed(period),idx=MISSION_POOL.map((_,i)=>i);

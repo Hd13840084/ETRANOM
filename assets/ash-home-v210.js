@@ -64,4 +64,4 @@ ashHomeAct('etranom_ash_home_named_v357',{p_item:'named:'+cat.name},
 function mountAshHomeTrophy(i){const n=(window.__ashHomeTrophyKeys||[])[i];
 if(!n)return toast('غنیمت نام‌داری برای نصب انتخاب نشده است.');
 ashHomeAct('etranom_ash_home_trophy_v359',{p_item:'named:'+n},
-'🏆 «'+n+'» در تالار غنیمت خانه خاکستر نصب شد؛ ظرفیت انبار روح +۲.')} /* v359 distinct named trophy hall */
+r=>{if(typeof missionEvent==='function')missionEvent('trophy');return '🏆 «'+n+'» در تالار غنیمت خانه خاکستر نصب شد؛ ظرفیت انبار روح +۲.'})} /* v359 distinct named trophy hall */
