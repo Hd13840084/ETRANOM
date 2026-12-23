@@ -1,6 +1,6 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
-assert(idx.includes('2026-12-23-companion-identity-v391'));
+assert(/BUILD='2026-12-23-[^']+-v\d+'/.test(idx));
 assert(idx.includes('mob:owned?owned.name:k.name'));
 assert(idx.includes("p_name:(companionInfo()||{}).name||''"));
 assert(idx.includes("به '+companionInfo().name+' خورانده شد"));

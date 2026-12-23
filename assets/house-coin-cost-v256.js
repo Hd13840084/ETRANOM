@@ -26,7 +26,7 @@ chooseHouseType253=async function(d,p,t){
       return toast('سکه در ذخیره ابری کافی نیست؛ چیزی کم نشد و نقشه ثبت نشد.');
     return houseServerToast255(r);
   }
-  if(r.ok&&r.data&&isFinite(r.data.coins))S.coins=r.data.coins;
+  if(r.ok&&r.data&&isFinite(r.data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(r.data.coins))); /* v393 server reply cap */
   else S.coins-=cost;
   S.houseBuild={district:d,plot:p,type:t,stage:0,delivered:{},
     complete:false,startedAt:Date.now()};

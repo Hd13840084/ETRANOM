@@ -1,6 +1,6 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
-assert(idx.includes("2026-12-23-companion-identity-v391"));
+assert(/BUILD='2026-12-23-[^']+-v\d+'/.test(idx));
 assert(idx.includes("return{...k,...c,species:k.name,name:"));
 assert(!idx.includes("return{...c,...k,stage"));
 assert(idx.includes("escHtml(c.species)"));

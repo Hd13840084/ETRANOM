@@ -8,6 +8,6 @@ for(const k of ['ژرفای خاکستر','سیاه‌چال','برج باستا
   a(js.includes(k),k);
 a((js.match(/🕳️|🌫️|❄️|🏜️|🔮|🌋|💀|🌊|☁️|👑/g)||[]).length>=10,'10 dungeons');
 a(js.includes('Math.random()<.12'),'12% tower key');
-a(js.includes('towerFloor>=20'),'20 floors');
+a(js.includes('cleared>=20'),'20 floors'); /* v392 victory-only advance */
 a(sql.includes('etranom_deep_progress_v220')&&sql.includes('auth.uid()'),'sql rls');
 console.log('deep-content-v220 ok');
