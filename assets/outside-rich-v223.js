@@ -273,7 +273,7 @@ outPoly([[q.x+150,py+6],[q.x+178,py+4],[q.x+178,py-4],[q.x+150,py-6]],'#8a6844')
 /* sign board */
 outLine([[q.x+133,q.y+158],[q.x+133,q.y+96]],11,'#5a4030');
 outPoly([[q.x+82,q.y+66],[q.x+186,q.y+62],[q.x+182,q.y+106],[q.x+86,q.y+110]],'#a87f52');
-label(q.x+134,q.y+86,'قطعه '+fa(p),'#fff2c4',19,true);
+if(mine||occ||dist(q.x,q.y,hero.x,hero.y)<520)label(q.x+134,q.y+86,'قطعه '+fa(p),'#fff2c4',19,true); /* v829 no duplicate far labels */
 const building253=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
 if((occ||mine)&&!building253&&(mine?myPlot().type:occ.house_type)>0){const t=(mine?myPlot().type:occ.house_type)||0 /* v744 empty plot is not a finished cabin */; /* v283 one house entity: construction stage replaces finished house, never both */
 const size=Math.min(330,300+Math.min(19,t-1)*4) /* v744 house never overlaps neighbours */;
@@ -295,7 +295,7 @@ x.beginPath();x.ellipse(q.x,q.y+42,58,18,0,0,7);x.stroke();
 label(q.x,q.y-size-6,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?occ.hero_name+' — ':''))+
 HOUSE_TYPES[t-1],'#ffe9a8',21,true)}
 else if(!building253){outEllipse(q.x,q.y+34,72,24,'rgba(0,0,0,.25)');
-label(q.x,q.y-18,'قطعه '+fa(p)+' — زمین خالی','rgba(255,242,196,.95)',20,true);
+if(mine||dist(q.x,q.y,hero.x,hero.y)<520)label(q.x,q.y-18,'قطعه '+fa(p)+' — زمین خالی','rgba(255,242,196,.95)',20,true);
 /* empty plot stays empty; sparse props live outside plots */}}
 drawOutside=function(cam){const vx0=cam.x-cam.viewW/2-260,
 vx1=cam.x+cam.viewW/2+260,vy0=cam.y-cam.viewH/2-320,
@@ -323,8 +323,7 @@ ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
 ents.push({y:hero.y,x:hero.x,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
 ents.push({y:hero.y+16,x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v289 */
-ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
-/* return gate entity */
+ents.push({y:OUT_H-420+20,x:OUT_W/2,f:()=>{ /* v829 return gate depth-sorted, never always over hero */
 const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,170);
 /* v586 return gate integrated tapered arch + golden ring, no rectangular door */
 outPoly([[gx-196,gy+20],[gx-172,gy-330],[gx-104,gy-330],[gx-112,gy+20]],'#7d7468');
@@ -333,7 +332,8 @@ outPoly([[gx-240,gy-330],[gx,gy-520],[gx+240,gy-330],[gx+170,gy-292],[gx,gy-430]
 x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=6;x.beginPath();x.ellipse(gx,gy+28,82,22,0,0,7);x.stroke();
 x.fillStyle='#ffd75e';x.beginPath();x.arc(gx-154,gy-120,18,0,7);x.fill();
 x.beginPath();x.arc(gx+154,gy-120,18,0,7);x.fill();
-label(gx,gy-560,'🏰 دروازه برگشت به شهر خاکستر','#ffd75e',28,true)};
+label(gx,gy-560,'🏰 دروازه برگشت به شهر خاکستر','#ffd75e',28,true)}});
+ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f())};
 function outLandmarkSpot669(d){const r=districtRect(d),cx=r.x+r.w/2;
 const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
 4:[r.x+2000,r.y+1300],5:[r.x+2000,r.y+1300],6:[r.x+1700,r.y+8200],
@@ -379,5 +379,5 @@ const occ=outsidePlots.find(v=>v.district===pq.district&&v.plot===pq.plot);
 const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
 /* house front-wall band only, natural entrance step open, yard and
    behind-house ground stay walkable under the depth-sorted house. */
-if((occ||mine)&&fx<170&&fy>-34&&fy<38&&!(fx<48&&fy>8))return true}
+if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&fx<170&&fy>-34&&fy<38&&!(fx<48&&fy>8))return true} /* v829 empty plot no invisible house */
 return false};

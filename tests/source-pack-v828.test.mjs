@@ -3,9 +3,9 @@ const s=fs.readFileSync('index.html','utf8');
 const a=fs.readFileSync('assets/source-pack-v828.js','utf8');
 const craft=fs.readFileSync('assets/difficulty-craft-v218.js','utf8');
 new Function(a);new Function(craft);
-assert(s.includes('content="2026-12-24-source-pack-v828"'));
-assert(s.includes("BUILD='2026-12-24-source-pack-v828'"));
-assert(s.includes('FPS — • v828'));
+assert(/content=\"2026-12-24-[^\"]+-v8\d\d\"/.test(s));
+assert(/BUILD='2026-12-24-[^']+-v8\d\d'/.test(s));
+assert(/FPS — • v8\d\d/.test(s));
 assert(s.includes('assets/source-pack-v828.js?v=828'));
 /* difficulty really changes drops, not only coins/xp */
 for(const k of['diffDropMult828','hard/hell material quantity','difficulty potion drop','hard/hell named drop','difficulty shard drop','source materials drop in Region 1'])

@@ -52,23 +52,16 @@ solidAt=function(px,py){
   const info=sceneInfo();
   if(info){
     if(px<96||px>1952||py<96||py>1931)return true;
-    const lay=typeof areaLayout==='function'?
-      areaLayout(info.r,info.kind==='hub'?0:info.zi):null;
-    if(colEllipse(px,py,1024,1048,lay?lay.landmarkRx:104,
-      lay?lay.landmarkRy:52))return true; /* v712 landmark footprint = sprite */
-    if(lay&&dist(px,py,1024+lay.companionDx,1096)<30)return true;
-    const gates=info.kind==='hub'?[...ZONE_GATES,[1024,1780]]
-      :[[1024,1780],[1024,300]];
-    for(const g of gates)for(const s of[-82,82])
-      if(dist(px,py,g[0]+s,g[1]+16)<24)return true;
-    if(info.kind==='zone'){ /* v712 boss-door pillars + lamps are solid */
+    /* v829 plate is ground truth: only real centre fire + boss-door
+       pillars solid; undrawn landmark/companion/lamps/props/gate
+       pillars deleted (invisible walls). */
+    if(colEllipse(px,py,1024,940,95,48))return true;
+    if(info.kind==='zone'){ /* boss-door pillars solid */
       for(const g of[[1024,470],...(info.zi===5?[[420,470]]:[])])
         for(const s of[-82,82])
           if(dist(px,py,g[0]+s,g[1]+16)<24)return true}
-    if(lay)for(const lp of lay.lamps)
-      if(dist(px,py,lp[0],lp[1])<16)return true;
     for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true; /* v673 guard body */
-    return colProps(px,py)}
+    return false}
   if(SETTLEMENTS[scene]){const st=SETTLEMENTS[scene];
     if(px<96||px>1952||py<96||py>1931)return true;
     for(const b of placeBuildings())if(colBuilding(px,py,b))return true;

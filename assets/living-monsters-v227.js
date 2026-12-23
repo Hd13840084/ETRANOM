@@ -31,7 +31,7 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
   livingByScene[key]=list;return list}
-function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||((px-1024)/118)**2+((py-1048)/66)**2<1||dist(px,py,1024,300)<120||dist(px,py,1024,1780)<120||dist(px,py,1024,470)<104||dist(px,py,420,470)<104||(typeof colProps==='function'&&colProps(px,py))} /* v666/v685 monster pathing uses centre, boss doors and real prop footprints */
+function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||((px-1024)/95)**2+((py-940)/48)**2<1||dist(px,py,1024,300)<120||dist(px,py,1024,1780)<120||dist(px,py,1024,470)<104||dist(px,py,420,470)<104} /* v829 monster pathing: real centre fire + doors only, no undrawn props */
 function moveLiving(e,tx,ty,sp,dt){const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
   let dx=(tx-e.x)/d,dy=(ty-e.y)/d;
   for(const a of[0,.7,-.7,1.3,-1.3]){const c=Math.cos(a),s=Math.sin(a),rx=dx*c-dy*s,ry=dx*s+dy*c;
@@ -86,8 +86,7 @@ function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)
       const inside=lay?(((px-1024)/(lay.arenaRx-90))**2+
         ((py-1050)/(lay.arenaRy-80))**2<1):
         (px>240&&px<1808&&py>430&&py<1660);
-      return inside&&dist(px,py,760,1640)>64&&
-        !(typeof colProps==='function'&&colProps(px,py))}; /* v687 boss body stays in arena, off guard/props/exit */
+      return inside&&dist(px,py,760,1640)>64}; /* v829 boss arena, no undrawn props */
     if(bossFree(b.x+dx*sp*dt,b.y))b.x+=dx*sp*dt;
     if(bossFree(b.x,b.y+dy*sp*dt))b.y+=dy*sp*dt;
     b.dir=dx>=0?1:-1}}
@@ -118,8 +117,7 @@ solidAt=function(px,py){if(scene==='bossroom'){
   const outside=lay?(((px-1024)/lay.arenaRx)**2+
     ((py-1050)/lay.arenaRy)**2>=1):(px<180||px>1868||py<360||py>1760);
   return outside||(bossRoom&&dist(px,py,bossRoom.x,bossRoom.y)<74)||
-    placeNpcs().some(n=>dist(px,py,n.x,n.y)<21)||
-    (typeof colProps==='function'&&colProps(px,py))} /* v712 arena ellipse = drawn ring */
+    placeNpcs().some(n=>dist(px,py,n.x,n.y)<21)} /* v829 arena ring only, undrawn props not solid */
   return _solidAt227(px,py)}; /* v675 guard body */
 moveHero=function(dt){_moveHero227(dt);updateLiving(dt);updateBossRoom(dt)};
 findNear=function(){const i=sceneInfo();
@@ -160,7 +158,7 @@ function drawLivingMonster(e){const def=e.def,size=118+(e.slot%4)*10,moving=e.st
 function drawBossGateDoor(px,py,title,color){
   /* v579 integrated stone arch entrance + golden ring only;
      no separate rectangular door shape (Eron locked rule). */
-  if(typeof drawCityEntity==='function')drawCityEntity(6,px,py+6,300,275,0);
+  /* v829 duplicate procedural arch deleted; plate gate + ring only */
   x.save();x.translate(px,py);
   x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
   x.ellipse(6,10,118,24,0,0,7);x.fill();

@@ -25,7 +25,7 @@
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(2048,vx+cam.viewW),
           iy1=Math.min(2027,vy+cam.viewH);
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
     if(ix1>ix0&&iy1>iy0)
       x.drawImage(img,ix0/SX,iy0/SY,(ix1-ix0)/SX,(iy1-iy0)/SY,
         ix0,iy0,ix1-ix0,iy1-iy0);
@@ -92,7 +92,7 @@
         x.lineTo(dx+dw-inset,dy);x.lineTo(dx+dw,dy+dh);
         x.closePath();x.clip();
       }
-      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
       x.drawImage(img,p[0],p[1],p[2]-p[0],p[3]-p[1],dx,dy,dw,dh);
       x.restore();
     }

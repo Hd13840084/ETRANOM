@@ -26,5 +26,5 @@ assert(j.includes('buildingSolid'));
 assert(j.includes('nearestCat'));
 assert(j.includes('pageshow'));
 const outside=fs.readFileSync('assets/outside-masterpiece-v810.js','utf8');
-assert(outside.includes('perfScale<.45'));
+assert(outside.includes('ghostCityTextureDeleted:true'));
 console.log('map-root-v820 ok');
