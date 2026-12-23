@@ -141,7 +141,7 @@ drawMini=function(){
       dot(st.gate[0],st.gate[1],'#ffd75e',7);
       tag(X(st.center[0]),Y(st.center[1])+36, /* v554 well tag below centre, red dot cannot cover it */
         scene==='ironhollow'?'آتش':'چاه','#9fe8ff');
-      tag(X(st.gate[0]),Y(st.gate[1])+(st.gate[1]<700?-12:26),'دروازه');
+      tag(X(st.gate[0]),Y(st.gate[1])+(st.gate[1]<700?-12:26),'دروازه شهر خاکستر'); /* v657 settlement gate destination named */
     }else if(info&&info.kind==='hub'){
       title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].name;
       for(const gt of ZONE_GATES)path([[1024,1013],gt],'#77684e',5);
@@ -149,12 +149,12 @@ drawMini=function(){
       ZONE_GATES.forEach((g,i)=>{dot(g[0],g[1],'#ffd75e',7);
         tag(X(g[0]),Y(g[1])-12,fa(i+1));
         tagSmall(X(g[0]),Y(g[1])+24,REGIONS[info.r-1].zones[i].split(' ')[0],'#cbb8ff')}); /* v641 every hub gate shows its area identity */
-      dot(1024,1780,'#ffd75e',7);tag(X(1024),Y(1780)+24,'برگشت');
+      dot(1024,1780,'#ffd75e',7);tag(X(1024),Y(1780)+24,info.r===1?'برگشت شهر خاکستر':'برگشت منطقه '+fa(info.r-1)); /* v658 hub return destination named */
     }else if(info){
       title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].zones[info.zi-1];
       path([[1024,1780],[1024,300]],'#8a7a5a',9);
       dot(1024,1780,'#ffd75e',7);dot(1024,300,'#ffd75e',7);
-      tag(X(1024),Y(300)-12,'خروج');tag(X(1024),Y(1780)+24,'ورودی');
+      tag(X(1024),Y(300)-12,info.zi<5?'محدوده '+fa(info.zi+1):info.r<10?'منطقه '+fa(info.r+1):'پایان');tag(X(1024),Y(1780)+24,'مرکز منطقه '+fa(info.r)); /* v659 zone gates name both destinations */
       if(typeof BOSS_ROOM_POS!=='undefined'){
         dot(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],'#c07aff',9);
         tag(X(BOSS_ROOM_POS.mini[0]),Y(BOSS_ROOM_POS.mini[1])-14,'مینی‌باس','#e0b3ff');
@@ -162,8 +162,7 @@ drawMini=function(){
           tag(X(420),Y(470)-14,'باس','#ffb3b3')}
         if(typeof spawnLiving==='function'){const seen=new Set();for(const e of spawnLiving(info.r,info.zi)){if(e.pack<0||seen.has(e.pack))continue;seen.add(e.pack);dot(e.homeX,e.homeY,'#ff8a5a',4)}}} /* v642 living lairs on zone minimap, hero dot stays unique red */
     }else if(scene==='bossroom'){
-      title=bossRoom?(bossRoom.kind==='boss'?'اتاق باس منطقه':'اتاق مینی‌باس')
-        :'اتاق باس';
+      title=bossRoom?(bossRoom.kind==='boss'?'تالار باس':'اتاق مینی‌باس')+' منطقه '+fa(bossRoom.r)+' — محدوده '+fa(bossRoom.zi)+' — '+(bossRoom.def?bossRoom.def.name:''):'اتاق باس'; /* v660 bossroom minimap exact region/area/boss */
       m.strokeStyle='#c07aff';m.lineWidth=5;
       m.strokeRect(X(150),Y(330),X(1898)-X(150),Y(1770)-Y(330));
       dot(1024,470,'#ff5a5a',11);dot(1024,1740,'#ffd75e',7);
@@ -179,7 +178,7 @@ drawMini=function(){
       path([[OUT_W/2,0],[OUT_W/2,OUT_H]],'#9a7d55',7);
       path([[0,OUT_H/2],[OUT_W,OUT_H/2]],'#9a7d55',7);
       dot(OUT_W/2,OUT_H-600,'#ffd75e',7);
-      tag(X(OUT_W/2),Y(OUT_H-600)-12,'دروازه');
+      tag(X(OUT_W/2),Y(OUT_H-600)-12,'دروازه شهر خاکستر'); /* v661 outside gate destination named */
       /* v637 outside minimap: every housing district numbered, central
          plaza named, own plot marked so the huge land is navigable */
       if(typeof DISTRICTS!=='undefined')

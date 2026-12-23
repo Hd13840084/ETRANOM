@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8'),map=fs.readFileSync('assets/live-faults-v309.js','utf8'),liv=fs.readFileSync('assets/living-monsters-v227.js','utf8');
-assert.match(idx,/live-root-bright-v655/);assert.ok(!idx.includes('?v=647'),'stale cache');
+assert.match(idx,/place-identity-v663/);assert.ok(!idx.includes('?v=655'),'stale cache');
 assert.match(idx,/v632 only real regions 1-10/);
 assert.match(idx,/v633 place label always Persian/);
 assert.match(idx,/v634 invalid region key/);
@@ -10,4 +10,4 @@ assert.match(map,/v637 outside minimap/);
 assert.match(map,/خانه تو/);
 assert.ok(!map.split('\n').slice(80).join('\n').includes('curPlace==='),'curPlace leaked into minimap');
 assert.match(liv,/__worldComplete639/);
-console.log('live-root-bright-v655 ok');
+console.log('place-identity-v663 ok');
