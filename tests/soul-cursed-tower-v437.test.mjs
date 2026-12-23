@@ -5,7 +5,7 @@ const idx=read('index.html'),t=read('assets/job-tower-v219.js');
 assert.match(t,/v434 soul upgrade only on crossing/);
 assert.match(t,/S\.souls>_soulBefore&&S\.souls%500===0/);
 assert.match(t,/v435 cursed gear lasts full 50 battles/);
-assert.match(t,/let _cursedJustDropped=false;const _soulBefore/);
+assert.match(t,/let _cursedJustDropped=false;[\s\S]*const _soulBefore/);
 assert.match(t,/if\(S\.cursed&&!_cursedJustDropped\)\{S\.cursed\.left--/);
 assert.match(t,/v436 tower pick guard/);
 assert.match(t,/Array\.isArray\(t\.choices\)\?t\.choices\[i\]:null/);

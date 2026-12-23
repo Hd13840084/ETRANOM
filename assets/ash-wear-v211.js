@@ -5,12 +5,14 @@ S.wear.weapon=clamp(Math.round(S.wear.weapon??100),0,100);
 S.wear.armor=clamp(Math.round(S.wear.armor??100),0,100);
 S.wear.temper=clamp(Math.round(S.wear.temper||0),0,500); /* v372 temper cap */return S.wear}
 function wearFactor(v){return v<=0?.5:v<25?.75:v<50?.9:1}
-function wearTick(action){const w=wearState();
+function wearTick(action){const w=wearState(),before518={weapon:w.weapon,armor:w.armor};
 if(action!=='pot'&&action!=='def')w.weapon=Math.max(0,w.weapon-1);
 w.armor=Math.max(0,w.armor-1);
-if(w.weapon===25||w.armor===25)setTimeout(()=>toast('⚠️ تجهیزات فرسوده شده؛ پیش برام تعمیرش کن.'),400);
-if(w.weapon===0||w.armor===0)setTimeout(()=>toast('💥 تجهیزات شکست! قدرتش نصف شده؛ فوری تعمیر کن.'),400);
-wearSync()}
+const uid518=typeof accountId502==='function'?accountId502():null;
+const warn518=msg=>setTimeout(()=>{if(!uid518||(typeof accountCurrent502==='function'&&accountCurrent502(uid518)))toast(msg)},400);
+if((before518.weapon>25&&w.weapon===25)||(before518.armor>25&&w.armor===25))warn518('⚠️ تجهیزات فرسوده شده؛ پیش برام تعمیرش کن.');
+if((before518.weapon>0&&w.weapon===0)||(before518.armor>0&&w.armor===0))warn518('💥 تجهیزات شکست! قدرتش نصف شده؛ فوری تعمیر کن.');
+wearSync()} /* v518/v519 wear warning once on crossing, owner-bound */
 async function wearSync(){try{if(supabase&&currentUser){const w=wearState();
 await supabase.rpc('etranom_wear_sync_v211',{p_weapon:w.weapon,p_armor:w.armor,p_temper:w.temper})}}catch(e){}}
 function repairCost(v){return Math.ceil((100-v)*1.2)}

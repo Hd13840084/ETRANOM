@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
-for(const x of ['delayed-write-owner-v517','v511 delayed cloud save belongs to scheduling account','v512 local save snapshot at save time','v514 stale presence never announces on new channel','v515 group broadcast bound to starting channel/account','v516 stale chat failure never touches new account draft','v517 fresh start only deletes confirming account','v517 sign-out only signs out confirming account','assets/delayed-write-owner-v517.js?v=517'])assert(idx.includes(x),x);
+for(const x of ['delayed-write-owner-v517','v511 delayed cloud save belongs to scheduling account','v512 local save snapshot at save time','v514 stale presence never announces on new channel','v515 group broadcast bound to starting channel/account','v516 stale chat failure never touches new account draft','v517 fresh start only deletes confirming account','v517 sign-out only signs out confirming account','assets/delayed-write-owner-v517.js?v=533'])assert(idx.includes(x),x);
 assert(!idx.includes('?v=509'),'stale script cache');
 const sync=read('assets/sync-coalesce-v296.js');
 for(const x of ['v510 delayed mirror belongs to scheduling account','v510 stale delayed mirror dropped','owner510!==owner'])assert(sync.includes(x),x);

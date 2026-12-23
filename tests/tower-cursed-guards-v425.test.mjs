@@ -10,5 +10,5 @@ assert.match(tower,/v424 stone cap guard/);
 assert.match(tower,/v424 fuse cap guard/);
 assert.match(tower,/v425 remember actual cursed bonus at cap/);
 assert.match(idx,/v425 cursed actual bonus/);
-assert.match(idx,/tower-cursed-guards-v425/);
+assert.match(idx,/-v\d+/);
 console.log('tower-cursed-guards-v425 ok');

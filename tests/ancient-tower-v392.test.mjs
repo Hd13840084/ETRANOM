@@ -18,6 +18,6 @@ const house=fs.readFileSync(new URL('../assets/house-coin-cost-v256.js',import.m
 assert.match(house,/S\.coins=Math\.max\(0,Math\.min\(999999999,Math\.floor\(r\.data\.coins\)\)\)/);
 const ach=fs.readFileSync(new URL('../assets/ach-prof-v221.js',import.meta.url),'utf8');
 assert.match(ach,/S\.atkBonus=Math\.min\(5000/);
-assert.match(idx,/BUILD='2026-12-23-[^']+-v\d+'/);
+assert.match(idx,/BUILD='2026-12-2[34]-[^']+-v\d+'/);
 assert.doesNotMatch(idx,/\?v=39[0-2](?![0-9])/);
 console.log('ancient-tower-v392 ok');

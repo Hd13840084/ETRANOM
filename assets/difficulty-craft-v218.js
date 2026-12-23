@@ -10,7 +10,7 @@ let h='<h2>🌋 ژرفای خاکستر — سختی منطقه‌ها</h2><div 
 for(const d of DIFFS)h+=IT+(d[0]===cur[0]?'✅ ':'')+'<b>'+d[1]+'</b> — قدرت هیولا ×'+fa(Math.round(d[2]*100))+'٪ — پاداش ×'+fa(Math.round(d[3]*100))+'٪'+
 '<div class="row"><button class="btn'+(d[0]===cur[0]?' gold':'')+'" onclick="setDifficulty(\''+d[0]+'\')">انتخاب '+d[1]+'</button></div></div>';
 openPanel(h+closeBtn)}
-function setDifficulty(k){if(!DIFFS.some(d=>d[0]===k))return;S.difficulty=k; /* v404 difficulty guard */save();toast('🌋 سختی منطقه‌ها: '+diffInfo()[1]);showDifficulty()}
+function setDifficulty(k){if(!DIFFS.some(d=>d[0]===k))return toast('این سختی وجود ندارد.');if(diffInfo()[0]===k)return toast('🌋 سختی منطقه‌ها همین حالا '+diffInfo()[1]+' است.');S.difficulty=k; /* v404/v529 difficulty guard and feedback */save();toast('🌋 سختی منطقه‌ها: '+diffInfo()[1]);showDifficulty()}
 const RECIPES=[
 ['تیغه خاکستر','⚔️',1,5,2,0,'حمله +۲'],['زره ریشه‌پوش','🛡️',1,8,0,2,'دفاع +۲'],
 ['چکش آهن سرد','🔨',3,10,4,0,'حمله +۴'],['سپر صدف طوفان','🐚',4,12,0,4,'دفاع +۴'],
@@ -35,7 +35,7 @@ function craftItem(i){const r=RECIPES[i];if(!r)return toast('این دستور �
 if((!r[4]||(S.atkBonus||0)>=5000)&&(!r[5]||(S.defBonus||0)>=5000))return toast('پاداش این ساخت به سقف رسیده؛ ماده هدر نمی‌رود.'); /* v420 craft cap guard */
 if((S.loot[key]||0)<r[3])return toast(REGION_LOOT[r[2]-1][0]+' کم است؛ '+fa(r[3])+' لازم است.');
 S.loot[key]-=r[3];const _ag=Math.min(r[4]||0,Math.max(0,5000-(S.atkBonus||0))),_dg=Math.min(r[5]||0,Math.max(0,5000-(S.defBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+_ag);S.defBonus=Math.min(5000,(S.defBonus||0)+_dg); /* v397/v452 honest craft bonus */
-refreshHeroStats();hud();save();beep(990);toast(r[1]+' '+r[0]+' ساخته شد؛ حمله +'+fa(_ag)+' و دفاع +'+fa(_dg));showCraft()}
+refreshHeroStats();hud();save();beep(990);toast(r[1]+' '+r[0]+' ساخته شد'+(_ag?'؛ حمله +'+fa(_ag):'')+(_dg?(_ag?' و':'؛')+' دفاع +'+fa(_dg):''));showCraft()} /* v530 craft toast only actual bonuses */
 function enchantAsh(){if((S.atkBonus||0)>=5000)return toast('حمله‌ات به سقف رسیده؛ پوست هدر نمی‌رود.');if(S.skin<3)return toast('۳ پوست خاکستر لازم است.');
 S.skin-=3;if(Math.random()<.65){const _g=Math.min(2,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+_g);refreshHeroStats();toast('🔮 افسون گرفت؛ حمله +'+fa(_g))} /* v452 honest enchant */
 else toast('💨 افسون شکست و پوست‌ها سوخت.');

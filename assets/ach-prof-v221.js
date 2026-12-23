@@ -17,7 +17,7 @@ const ACHIEVEMENTS=[
 ['lv100','👑','قهرمان تاج خاکستر','سطح ۱۰۰',()=>S.lv,100,20000],
 ['depth10','🕳️','ژرفارو','ژرفای ۱۰',()=>S.deep?S.deep.depth||0:0,10,1500],
 ['bond30','🏺','پیوند استوار','پیوند خاکستر ۳۰',()=>S.ashBond||0,30,1500],
-['prof5','🛠️','استاد یک حرفه','یک حرفه سطح ۵',()=>Math.max(0,...Object.values(S.prof||{}).map(p=>p.lv||1)),5,2000],
+['prof5','🛠️','استاد یک حرفه','یک حرفه سطح ۵',()=>Math.max(0,...Object.values(S.prof&&typeof S.prof==='object'?S.prof:{}).map(p=>p&&typeof p==='object'?Math.max(0,Math.min(100,Math.floor(p.lv)||0)):0)),5,2000] /* v532 forged profession entry cannot break achievements */,
 ['quest20','📜','یاور شهر','۲۰ رویداد مأموریت',c=>c.events,20,1000],
 ['named5','🎁','گردآورندهٔ غنیمت','۵ غنیمت نام‌دار متفاوت در کوله، انبار یا تالار خانه',()=>namedDistinctCount(),5,800],
 ['named15','🏆','موزهٔ خاکستر','۱۵ غنیمت نام‌دار متفاوت در کوله، انبار یا تالار خانه',()=>namedDistinctCount(),15,3000],
@@ -80,14 +80,15 @@ if(k==='herb'){const _g=Math.min(1,Math.max(0,9999-(S.pot||0)));S.pot=Math.min(9
 else if(k==='mine'){if(!S.loot)S.loot={};const r=Math.min(10,Math.ceil(S.lv/10));
 const _g=Math.min(2,Math.max(0,999999-(S.loot['r'+r]||0)));S.loot['r'+r]=Math.min(999999,(S.loot['r'+r]||0)+_g);msg=REGION_LOOT[r-1][1]+' '+REGION_LOOT[r-1][0]+' از '+REGIONS[r-1].name+' +'+fa(_g)}
 else if(k==='hunt'){const _g=Math.min(2,Math.max(0,999999-(S.skin||0)));S.skin=Math.min(999999,(S.skin||0)+_g);msg='🦴 پوست خاکستر +'+fa(_g)}
-else if(k==='fish'){S.hp=maxHp();S.mp=maxMp();msg='🎣 جان و مانا کامل شد'}
+else if(k==='fish'){const _hg=Math.max(0,maxHp()-S.hp),_mg=Math.max(0,maxMp()-S.mp);S.hp=maxHp();S.mp=maxMp();msg='🎣 جان +'+fa(Math.round(_hg))+' و مانا +'+fa(Math.round(_mg))} /* v528 honest fishing restore */
 else if(k==='smith'){const _g=Math.min(1,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+_g); /* v393/v451 honest profession output */msg='🔨 حمله +'+fa(_g)+' برای همیشه'}
-else{const _g=Math.min(1,Math.max(0,100000-(S.ashBond||0)));S.ashBond=Math.min(100000,(S.ashBond||0)+_g);gainXp(40);msg='📜 تجربه +'+fa(S.lv>=100?0:40)+' و پیوند خاکستر +'+fa(_g)}
-let leveled=false;
+else{const _g=Math.min(1,Math.max(0,100000-(S.ashBond||0)));S.ashBond=Math.min(100000,(S.ashBond||0)+_g);const _xg=gainXp(40);msg='📜 تجربه +'+fa(_xg)+' و پیوند خاکستر +'+fa(_g)} /* v528 honest scribe xp */
+let leveled=false,bondGot526=0,depthGot526=0;
 while(pr.lv<ACH_CAPS374.profLv&&pr.xp>=pr.lv*100){pr.xp-=pr.lv*100;pr.lv++;leveled=true;
-S.ashBond=Math.min(100000,(S.ashBond||0)+2);
-if(S.deep)S.deep.depth=Math.min(1000000,(S.deep.depth||0)+1)}
-if(leveled)msg+=' — 🎉 حرفه سطح '+fa(pr.lv)+' شد؛ پیوند +۲ و ژرفا +۱'
+const _bg=Math.min(2,Math.max(0,100000-(S.ashBond||0)));bondGot526+=_bg;S.ashBond=Math.min(100000,(S.ashBond||0)+_bg);
+if(!S.deep||typeof S.deep!=='object'||Array.isArray(S.deep))S.deep={depth:0};
+const _dg=Math.min(1,Math.max(0,1000000-(S.deep.depth||0)));depthGot526+=_dg;S.deep.depth=Math.min(1000000,(S.deep.depth||0)+_dg)}
+if(leveled)msg+=' — 🎉 حرفه سطح '+fa(pr.lv)+' شد؛ پیوند +'+fa(bondGot526)+' و ژرفا +'+fa(depthGot526) /* v527 honest profession level rewards */
 refreshHeroStats();hud();save();achSync();toast(PROFESSIONS[k][0]+' '+msg);
 showAchProf()}
 const _achPrevHooks=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
@@ -96,4 +97,4 @@ const c=counterState();c.wins=Math.min(ACH_CAPS374.counter,c.wins+1+(mob&&mob.pa
 if(ee&&(ee.rank==='boss'||ee.rank==='miniboss'))c.bosses=Math.min(ACH_CAPS374.counter,c.bosses+1);
 save();achSync()};
 const _achPrevEvent=typeof event==='function'?event:null;
-if(_achPrevEvent)event=function(key){const c=counterState();c.events=Math.min(ACH_CAPS374.counter,c.events+1);save();return _achPrevEvent(key)};
+if(_achPrevEvent)event=function(key,amount){const c=counterState(),n=Math.max(1,Math.min(9,Math.floor(amount)||1));c.events=Math.min(ACH_CAPS374.counter,c.events+n);save();return _achPrevEvent(key,amount)}; /* v526 event amount reaches ledger and counters */

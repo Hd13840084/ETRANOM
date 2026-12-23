@@ -43,7 +43,9 @@ def,lv:Math.max(10,S.lv),name:'برج تغییر شغل — طبقه '+fa(t.floo
 function towerWin(){const t=towerState();if(t.choices||t.floor>=10)return;t.floor=Math.min(10,t.floor+1); /* v398 win advances once, capped */
 const pool=[...TOWER_ITEMS].sort(()=>Math.random()-.5).slice(0,4);
 t.choices=pool.map(c=>[c[0],c[1],c[2],3+Math.floor(Math.random()*5)+t.floor]);
-save();showTower()}
+save();const uid518=typeof accountId502==='function'?accountId502():null;
+setTimeout(()=>{if(uid518&&!(typeof accountCurrent502==='function'&&accountCurrent502(uid518)))return;
+if(typeof battle!=='undefined'&&battle)return;if(panelOpen)return;showTower()},600)} /* v518 tower state advances immediately; delayed panel never hijacks battle/panel/account */
 function towerPick(i){const t=towerState(),c=Array.isArray(t.choices)?t.choices[i]:null;if(!c||!TOWER_ITEMS.some(v=>v[2]===c[2])||!isFinite(c[3]))return toast('آیتم طبقه آماده انتخاب نیست.'); /* v436 tower pick guard */
 t.stats[c[2]]=Math.min(200,(t.stats[c[2]]||0)+c[3]);t.choices=null;save();
 toast(c[0]+' '+c[1]+' گرفته شد؛ +'+fa(c[3])+' '+STAT_DEFS[c[2]][1]+' در آمار جمع‌شدهٔ پیشنهاد شغل'); /* v422 tower item stats feed job suggestion */showTower()}
@@ -59,21 +61,21 @@ else toast('🗼 همین شغل ماندی.');
 t.floor=0;t.stats={};t.choices=null;t.lockUntil=Math.min(100,S.lv+20); /* v423 20-level lock, never past cap */hud();save();showTower()}
 function mirrorFight(){const he=heroStats();startBattle({mob:'پژواک آینه‌ای '+profileName+' — '+he.className,mobIcon:'🪞',
 classSprite:he.cls,lv:S.lv,name:'آینهٔ ارتقا',mirror:true})}
-function battleVictoryHooks(mob,ee){let _cursedJustDropped=false;const _soulBefore=Math.min(1000000,S.souls||0);S.souls=Math.min(1000000,_soulBefore+1);
+function battleVictoryHooks(mob,ee){const uid518=typeof accountId502==='function'?accountId502():null;const later518=(msg,ms)=>setTimeout(()=>{if(!uid518||(typeof accountCurrent502==='function'&&accountCurrent502(uid518)))toast(msg)},ms);let _cursedJustDropped=false; /* v519 delayed reward toast owner-bound */const _soulBefore=Math.min(1000000,S.souls||0);S.souls=Math.min(1000000,_soulBefore+1);
 if(S.souls>_soulBefore&&S.souls%500===0){const _sg=Math.min(12,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+12);toast(_sg?'💎 سلاح روح‌دار ارتقا یافت؛ حمله +'+fa(_sg):'💎 سلاح روح‌دار ارتقا یافت؛ حمله‌ات از پیش به سقف رسیده است.')} /* v444 honest soul cap feedback */ /* v434 soul upgrade only on crossing, not every win at cap */
-if(mob&&mob.tower)setTimeout(towerWin,600);
+if(mob&&mob.tower)towerWin(); /* v518 no delayed tower state mutation */
 if(mob&&mob.mirror){S.atkBonus=Math.min(5000,(S.atkBonus||0)+3);S.defBonus=Math.min(5000,(S.defBonus||0)+3);refreshHeroStats();
-setTimeout(()=>toast((S.atkBonus>=5000&&S.defBonus>=5000)?'🪞 آینه شکست؛ حمله و دفاعت از پیش به سقف رسیده‌اند.':'🪞 آینه شکست؛ ارتقا گرفتی: حمله و دفاع +۳'),600)} /* v437 mirror cap feedback */
+later518((S.atkBonus>=5000&&S.defBonus>=5000)?'🪞 آینه شکست؛ حمله و دفاعت از پیش به سقف رسیده‌اند.':'🪞 آینه شکست؛ ارتقا گرفتی: حمله و دفاع +۳',600)} /* v437 mirror cap feedback */
 if(ee&&(ee.rank==='boss'||ee.rank==='miniboss')){
-if(Math.random()<.12){S.skillStones=Math.min(10000,(S.skillStones||0)+1);setTimeout(()=>toast('🪨 سنگ مهارت باس افتاد!'),700)}
+if(Math.random()<.12){S.skillStones=Math.min(10000,(S.skillStones||0)+1);later518('🪨 سنگ مهارت باس افتاد!',700)}
 if(ee.rank==='boss'&&!S.cursed&&Math.random()<.08){_cursedJustDropped=true;const _cb=Math.min(60,Math.max(0,5000-(S.atkBonus||0)));S.cursed={left:50,bonus:_cb};S.atkBonus=Math.min(5000,(S.atkBonus||0)+60); /* v425 remember actual cursed bonus at cap */
-setTimeout(()=>toast('☠️ تجهیزات نفرین‌شده گرفتی؛ حمله +'+fa(_cb)+' برای ۵۰ نبرد، بعد می‌شکند!'),800)} /* v444 honest cursed cap feedback */
+later518('☠️ تجهیزات نفرین‌شده گرفتی؛ حمله +'+fa(_cb)+' برای ۵۰ نبرد، بعد می‌شکند!',800)} /* v444 honest cursed cap feedback */
 if(ee.rank==='boss'&&!S.heritage&&Math.random()<.03){S.heritage=true;const _hg=Math.min(25,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+25);
-setTimeout(()=>toast(_hg?'👑 میراث پنهان گرفتی؛ حمله +'+fa(_hg)+' برای همیشه!':'👑 میراث پنهان گرفتی؛ حمله‌ات از پیش به سقف رسیده است.'),900)}} /* v444 honest heritage cap feedback */
+later518(_hg?'👑 میراث پنهان گرفتی؛ حمله +'+fa(_hg)+' برای همیشه!':'👑 میراث پنهان گرفتی؛ حمله‌ات از پیش به سقف رسیده است.',900)}} /* v444 honest heritage cap feedback */
 if(S.cursed&&!_cursedJustDropped){S.cursed.left--; /* v435 cursed gear lasts full 50 battles after drop */
 if(S.cursed.left<=0){const _cb=Math.max(0,Math.min(60,Math.floor(S.cursed.bonus)||0));S.cursed=null;S.atkBonus=Math.max(0,(S.atkBonus||0)-_cb); /* v425 remove only actual bonus */
 if(Math.random()<.5)S.atkBonus=Math.floor((S.atkBonus||0)*.9);else S.defBonus=Math.floor((S.defBonus||0)*.9);
-refreshHeroStats();setTimeout(()=>toast('💥 تجهیزات نفرین‌شده شکست و ۱۰٪ یک آمارت برای همیشه سوخت!'),1000)}}}
+refreshHeroStats();later518('💥 تجهیزات نفرین‌شده شکست و ۱۰٪ یک آمارت برای همیشه سوخت!',1000)}}}
 function breakStone(){if((S.atkBonus||0)>=5000)return toast('حمله‌ات به سقف رسیده؛ سنگ مهارت هدر نمی‌رود.'); /* v424 stone cap guard */ if((S.skillStones||0)<1)return toast('سنگ مهارت نداری؛ از باس‌ها می‌افتد.');
 S.skillStones--;S.bossSkills=Math.min(10000,(S.bossSkills||0)+1);S.atkBonus=Math.min(5000,(S.atkBonus||0)+4);refreshHeroStats();
 hud();save();toast('🪨 سنگ شکست؛ مهارت باسی تازه و حمله +۴');showTower()}

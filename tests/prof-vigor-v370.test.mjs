@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
-assert(/BUILD='2026-12-23-[^']+-v3\d\d'/.test(idx));
+assert(/BUILD='2026-12-2[34]-[^']+-v\d+'/.test(idx));
 const src=fs.readFileSync('assets/ach-prof-v221.js','utf8');
 assert(src.includes('last+gain*360000'));
 assert(!src.includes('S.profVigorAt=now;return S.prof}'));
