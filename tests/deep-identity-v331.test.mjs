@@ -1,0 +1,11 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8');
+assert.match(idx,/etranom-build" content="2026-12-23-[a-z-]+-v3\d\d"/);
+assert.ok(!idx.includes('?v=330'),'stale cache query');
+assert.ok(idx.includes('__deepIdentity331'));
+const deep=fs.readFileSync('assets/deep-content-v220.js','utf8');
+assert.ok(deep.includes('mob:def?def.name:'),'dungeon wave mob uses painted def name');
+assert.ok(deep.includes('mob:tdef?tdef.name:'),'tower mob uses painted def name');
+assert.ok(deep.includes('def,lv:Math.min(100,r*10-10+w*2)'),'wave def passed through');
+assert.ok(deep.includes('def:tdef'),'tower def passed through');
+console.log('deep-identity-v331 ok: dungeon waves and tower floors fight named painted monsters');
