@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+const s = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const js = fs.readFileSync(new URL('../assets/ash-wear-v211.js', import.meta.url), 'utf8');
+const sql = fs.readFileSync(new URL('../database/etranom-ash-wear-v211.sql', import.meta.url), 'utf8');
+const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exit(1); } };
+assert(s.includes('ash-wear-v211') && s.includes('showWear'), 'build + menu');
+assert(s.includes('wearTick(a)') && s.includes('wearFactor(w.weapon)'), 'battle wear + stat factor');
+assert(js.includes('فرسودگی خاکستر') && js.includes('آب‌دادن خاکستر'), 'identity');
+assert(js.includes('repairGear') && js.includes('temperGear'), 'repair + temper');
+assert(sql.includes('etranom_gear_wear_v211') && sql.includes('etranom_wear_sync_v211'), 'sql mirror');
+assert(sql.includes('user_id = auth.uid()'), 'own row');
+console.log('ash-wear-v211 ok');
