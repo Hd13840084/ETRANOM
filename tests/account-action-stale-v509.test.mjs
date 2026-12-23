@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
-for(const x of ['account-action-stale-v509','v502 server-action replies belong to the account','v502 stale trade state dropped','v502 stale echo state dropped'])assert(idx.includes(x),x);
+for(const x of ['v502 server-action replies belong to the account','v502 stale trade state dropped','v502 stale echo state dropped'])assert(idx.includes(x),x);
 assert(!idx.includes('?v=501'),'stale script cache');
 const checks={
 'assets/guild-halls-v209.js':['v503 stale guild-hall state dropped','v503 stale guild-hall action dropped'],

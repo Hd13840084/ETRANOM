@@ -12,10 +12,12 @@ const __syncFlushers297=[];
 const __syncCancellers297=[];
 const __syncActive297=new Set();
 function coalesceSync296(fn,quietMs,maxMs){
-  let timer=null,firstAt=0,pending=false,lastArgs=[];
+  let timer=null,firstAt=0,pending=false,lastArgs=[],owner510=null; /* v510 delayed mirror belongs to scheduling account */
   function fire(){
     if(timer)clearTimeout(timer);
-    timer=null;pending=false;firstAt=0;
+    const owner=owner510;
+    timer=null;pending=false;firstAt=0;owner510=null;
+    if(owner&&!(typeof accountCurrent502==='function'&&accountCurrent502(owner)))return; /* v510 stale delayed mirror dropped, never writes new account */
     const r=fn(...lastArgs);
     if(r&&typeof r.then==='function'){
       __syncActive297.add(r);
@@ -27,12 +29,12 @@ function coalesceSync296(fn,quietMs,maxMs){
   __syncFlushers297.push(()=>{if(pending)fire()});
   __syncCancellers297.push(()=>{
     if(timer)clearTimeout(timer);
-    timer=null;pending=false;firstAt=0;
+    timer=null;pending=false;firstAt=0;owner510=null;
   });
   return function(...args){
     lastArgs=args;
-    const now=Date.now();
-    if(!pending){pending=true;firstAt=now}
+    const now=Date.now(),owner=typeof accountId502==='function'?accountId502():null;
+    if(!pending||owner510!==owner){pending=true;firstAt=now;owner510=owner} /* v510 new account gets its own quiet window */
     if(timer)clearTimeout(timer);
     const wait=Math.max(0,
       Math.min(quietMs,firstAt+maxMs-now));

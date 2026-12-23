@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('assets/living-monsters-v227.js','utf8'),
 sql=fs.readFileSync('database/etranom-living-monsters-v227.sql','utf8');
-assert(/BUILD='2026-12-23-.*-v\d+'/.test(idx));
+assert(/BUILD='2026-12-2[34]-.*-v\d+'/.test(idx));
 assert(idx.includes('assets/living-monsters-v227.js?v='));
 for(const k of['livingTypeCount','spawnLiving','updateLiving','startLivingBattle','showBossRoomGate','enterBossRoom','exitBossRoom','drawLivingMonster','bossRoomKey'])assert(js.includes(k),k);
 assert(js.includes('18+Math.floor(rnd()*7)')); /* 18-24 living */

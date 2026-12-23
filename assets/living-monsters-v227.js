@@ -87,7 +87,10 @@ function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHook
     bossRoom=null;try{if(window.__recordBossVictory302)window.__recordBossVictory302(mob);
       else if(supabase&&currentUser)supabase.rpc('etranom_boss_room_victory_v227',
       {p_region:mob.bossRoom.r,p_zone:mob.bossRoom.zi,p_kind:mob.bossRoom.kind})}catch(e){}
-    setTimeout(()=>{travelTo('z'+mob.bossRoom.r+'_'+mob.bossRoom.zi,1024,1520,'n');
+    const uid513=typeof accountId502==='function'?accountId502():null;
+    setTimeout(()=>{if(uid513&&!(typeof accountCurrent502==='function'&&accountCurrent502(uid513)))return;
+      if(scene!=='bossroom'||battle)return; /* v513 delayed boss exit never yanks another account/scene/battle */
+      travelTo('z'+mob.bossRoom.r+'_'+mob.bossRoom.zi,1024,1520,'n');
       toast('🎁 صندوق اتاق باس باز شد: 🪙 '+fa(chest)+' و 💎 تکه روح +'+fa(shardGot)+'!')},600);save()}}
 /* Scene integration */
 const _sceneSize227=sceneSize,_sceneName227=sceneName,_solidAt227=solidAt,_findNear227=findNear,_interact227=interact,_moveHero227=moveHero,_drawSettlement227=drawSettlement;
