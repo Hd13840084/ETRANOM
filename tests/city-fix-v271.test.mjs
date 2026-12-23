@@ -1,7 +1,7 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/painted-r4-v273/);assert.match(idx,/BUILD\.match/);
+assert.match(idx,/precise-collision-v274/);assert.match(idx,/BUILD\.match/);
 assert.match(idx,/scene==='in'\?148:136/);
 assert.match(fs.readFileSync('assets/city-ground-r10-v249.js','utf8'),/segs=Math\.max/);
 assert.match(fs.readFileSync('assets/painted-buildings-monsters-v239.js','utf8'),/h=w;/);
-console.log('painted-r4-v273 ok');
+console.log('precise-collision-v274 ok');

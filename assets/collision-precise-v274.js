@@ -1,0 +1,92 @@
+/* v274 precise logical collision (Eron: fountain must be passable around,
+   no illogical invisible walls). Foot point only vs real ground footprint:
+   fountain basin ellipse, building front-wall band + entrance notch,
+   wall line + gate openings/pillars, stall counter, lamp/tree trunks,
+   bench/log/fence footprints, NPC feet. Behind buildings/trees is open. */
+const COLLISION274={fountain:{x:1024,y:1038,rx:150,ry:70},foot:14};
+function colEllipse(px,py,cx,cy,rx,ry){
+  return ((px-cx)/rx)**2+((py-cy)/ry)**2<1}
+function colSeg(px,py,ax,ay,bx,by){
+  const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;
+  let t=((px-ax)*dx+(py-ay)*dy)/L;t=clamp(t,0,1);
+  return dist(px,py,ax+dx*t,ay+dy*t)}
+function colInPoly(px,py,poly){let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+    if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside}
+  return inside}
+function colBuilding(px,py,b){const f=b.fp;
+  /* only the front wall / foundation band blocks; roof, sides behind the
+     baseline and the yard in front stay walkable, entrance step open */
+  if(px<f[0]+16||px>f[1]-16||py<b.y-16||py>b.y+52)return false;
+  if(Math.abs(px-b.x)<44&&py>b.y+14)return false;
+  return true}
+function colProps(px,py){
+  const all=typeof envAllProps==='function'?envAllProps():null;
+  if(!all)return false;
+  for(const p of all){
+    if(Math.abs(p.x-px)>110||Math.abs(p.y-py)>80)continue;
+    const s=p.s||1;
+    if(p.type==='bench'&&colEllipse(px,py,p.x,p.y-4,50*s,17*s))return true;
+    if(p.type==='log'&&colEllipse(px,py,p.x,p.y-3,46*s,15*s))return true;
+    if(p.type==='fence'&&colEllipse(px,py,p.x,p.y-3,48*s,14*s))return true;
+    const r={oak:17,pine:16,burnt:17,stone:27,stump:23,lantern:12,
+      barrel:19}[p.type];
+    if(r&&dist(px,py,p.x,p.y)<r*s)return true}
+  return false}
+const _solidAt274=solidAt;
+solidAt=function(px,py){
+  if(scene==='outside'||scene==='bossroom')return _solidAt274(px,py);
+  if(scene==='in'){const z=indoorSize();
+    if(px<64||px>z.w-64||py<292||py>1696)return true;
+    if(py>1606&&Math.abs(px-z.cx)>66)return true;
+    if(px>z.cx-398&&px<z.cx+398&&py>1018&&py<1128)return true;
+    return dist(px,py,z.keeper[0],z.keeper[1])<22}
+  const info=sceneInfo();
+  if(info){
+    if(px<96||px>1952||py<96||py>1931)return true;
+    if(colEllipse(px,py,1024,1013,96,58))return true;
+    const gates=info.kind==='hub'?[...ZONE_GATES,[1024,1780]]
+      :[[1024,1780],[1024,300]];
+    for(const g of gates)for(const s of[-82,82])
+      if(dist(px,py,g[0]+s,g[1]+16)<24)return true;
+    return colProps(px,py)}
+  if(SETTLEMENTS[scene]){const st=SETTLEMENTS[scene];
+    if(px<96||px>1952||py<96||py>1931)return true;
+    for(const b of placeBuildings())if(colBuilding(px,py,b))return true;
+    for(const s of[-82,82])
+      if(dist(px,py,st.gate[0]+s,st.gate[1]+16)<24)return true;
+    for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true;
+    if(dist(px,py,st.center[0],st.center[1])<st.center[2])return true;
+    const ss=SETTLEMENT_SOLIDS[scene];
+    if(ss){for(const c of ss.c)if(dist(px,py,c[0],c[1])<c[2])return true;
+      for(const q of ss.r)
+        if(px>q[0]&&px<q[2]&&py>q[1]&&py<q[3])return true}
+    return colProps(px,py)}
+  if(scene!=='city')return _solidAt274(px,py);
+  /* Ash City */
+  const nearGate=GATES.some(g=>dist(px,py,g.x,g.y)<92);
+  if(!nearGate){
+    if(!colInPoly(px,py,WALL_POLY))return true;
+    for(let i=0;i<WALL_POLY.length;i++){
+      const a=WALL_POLY[i],b=WALL_POLY[(i+1)%WALL_POLY.length];
+      if(colSeg(px,py,a[0],a[1],b[0],b[1])<20)return true}
+    for(const v of WALL_POLY)if(dist(px,py,v[0],v[1]+20)<34)return true}
+  for(const g of GATES){const side=g.id==='west'||g.id==='east';
+    for(const s of[-82,82]){
+      const gx=side?g.x:g.x+s,gy=side?g.y+s:g.y+16;
+      if(dist(px,py,gx,gy)<25)return true}}
+  for(const b of B)if(colBuilding(px,py,b))return true;
+  const F=COLLISION274.fountain;
+  if(colEllipse(px,py,F.x,F.y,F.rx,F.ry))return true;
+  /* market stall counter/base only, not its whole sprite */
+  if(px>1442&&px<1598&&py>1366&&py<1426)return true;
+  for(const lp of[[860,700],[1188,700],[860,1300],[1188,1300],
+      [700,1030],[1348,1030]])
+    if(dist(px,py,lp[0],lp[1])<13)return true;
+  for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true;
+  return colProps(px,py)};
+/* sub-step movement: smooth tangential slide, no tunnelling at low FPS */
+const _moveHero274=moveHero;
+moveHero=function(dt){const n=4;for(let i=0;i<n;i++)_moveHero274(dt/n)};
+window.__collision274=COLLISION274;
