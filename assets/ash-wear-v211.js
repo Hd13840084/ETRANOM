@@ -3,7 +3,7 @@
 function wearState(){if(!S.wear||typeof S.wear!=='object')S.wear={weapon:100,armor:100,temper:0};
 S.wear.weapon=clamp(Math.round(S.wear.weapon??100),0,100);
 S.wear.armor=clamp(Math.round(S.wear.armor??100),0,100);
-S.wear.temper=Math.max(0,Math.round(S.wear.temper||0));return S.wear}
+S.wear.temper=clamp(Math.round(S.wear.temper||0),0,500); /* v372 temper cap */return S.wear}
 function wearFactor(v){return v<=0?.5:v<25?.75:v<50?.9:1}
 function wearTick(action){const w=wearState();
 if(action!=='pot'&&action!=='def')w.weapon=Math.max(0,w.weapon-1);
