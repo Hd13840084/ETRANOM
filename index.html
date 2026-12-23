@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="etranom-build" content="2026-12-23-world-boss-v212">
+<meta name="etranom-build" content="2026-12-23-ground-fps-fix-v213">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=172">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -125,7 +125,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-world-boss-v212';/* friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached; two contact shadows, one under each foot */
+const BUILD='2026-12-23-ground-fps-fix-v213';/* friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached; two contact shadows, one under each foot */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1,perfScale=1;
@@ -314,8 +314,8 @@ let saveT=0;function save(){if(window.__etranomFreshStart)return;clearTimeout(sa
 addEventListener('pagehide',()=>{if(window.__etranomFreshStart)return;try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(e){}});
 const hero={x:1024,y:1160,dir:1,face:'s',phase:0,moving:false,running:false,speed:0,vx:0,vy:0,lean:0,sway:0,actionT:0,turnT:0,dust:[]};
 let scene='city',curB=null,near=null,panelOpen=false,battle=null,entranceAnim=null,heroAlpha=1,authOpen=true;
-const npcs=[...B.map((b,i)=>({b,scene:'city',x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*1.7,phase:hash(i+7,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+11,7),tempo:.60+hash(i+3,19)*.26,range:55+hash(i+5,23)*35})),
-...SETTLEMENT_BUILDINGS.filter(b=>OUTDOOR_NPCS.includes(b.id)).map((b,i)=>({b,scene:b.settlement,x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*2.1,phase:hash(i+31,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+41,7),tempo:.58+hash(i+43,19)*.24,range:50+hash(i+47,23)*32}))];
+const npcs=[...B.map((b,i)=>({b,scene:'city',x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*1.7,phase:hash(i+7,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+11,7),tempo:.95+hash(i+3,19)*.25,range:55+hash(i+5,23)*35})),
+...SETTLEMENT_BUILDINGS.filter(b=>OUTDOOR_NPCS.includes(b.id)).map((b,i)=>({b,scene:b.settlement,x:b.npcAt[0],y:b.npcAt[1],home:b.npcAt[0],homeY:b.npcAt[1],t:i*2.1,phase:hash(i+31,29)*8,px:b.npcAt[0],py:b.npcAt[1],dir:b.x<1024?1:-1,seed:hash(i+41,7),tempo:.92+hash(i+43,19)*.25,range:50+hash(i+47,23)*32}))];
 let _pbScene='',_pbCache=[],_pnScene='',_pnCache=[];
 const placeBuildings=()=>{if(_pbScene!==scene){_pbScene=scene;_pbCache=scene==='city'?B:SETTLEMENTS[scene]?SETTLEMENTS[scene].buildings.map(v=>ALL_B.find(b=>b.id===v.id)):[]}return _pbCache};
 const placeNpcs=()=>{if(_pnScene!==scene){_pnScene=scene;_pnCache=npcs.filter(n=>n.scene===scene)}return _pnCache};
@@ -719,7 +719,7 @@ function label(px,py,text,acc,size,noStack){const fs=size||25;x.font='800 '+fs+'
 if(viewBox){if(noStack&&(py<viewBox.y0+(viewBox.top||0)+fs*1.42||py>viewBox.y1-(viewBox.bot||0)))return; px=clamp(px,viewBox.x0+w/2+8,viewBox.x1-w/2-8);py=clamp(py,viewBox.y0+(viewBox.top||0)+fs*1.42,viewBox.y1-(viewBox.bot||0))}
 x.fillStyle='#1a1230e6';rr(px-w/2,py-fs*1.36,w,fs*1.6,12);x.fill();x.strokeStyle=acc||'#d4af37';x.lineWidth=2.5;x.stroke();
 x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';x.fillText(text,px,py-fs*.52)}
-let T=0;
+let T=0,presT=0;
 function loadPlate(im,src,prio){im.decoding='async';try{im.fetchPriority=prio||'low'}catch(e){}im._tries=0;im._ready=false;im._decoded=false;
 im._promise=new Promise(r=>im._resolve=r);
 const attempt=()=>{im._tries++;clearTimeout(im._loadTimer);
@@ -742,7 +742,7 @@ function regionPlate(){return regionPlateFor(scene)}
 const interiorPhotos={};function interiorPhoto(b){const key=b.id;if(!interiorPhotos[key])interiorPhotos[key]=loadPlate(new Image(),(b.interior||('assets/interiors/'+b.id+'.webp'))+'?v='+BUILD);return interiorPhotos[key]}
 const warmQ=[],warmSeen=new Set();let warmActive=0,warmOn=false;
 function queueWarm(key,get,front){if(warmSeen.has(key))return;warmSeen.add(key);const j={key,get};front?warmQ.unshift(j):warmQ.push(j);pumpWarm()}
-function pumpWarm(){if(!warmOn)return;while(warmActive<2&&warmQ.length){const j=warmQ.shift();let im;try{im=j.get()}catch(e){continue}
+function pumpWarm(){if(!warmOn)return;while(warmActive<1&&warmQ.length){const j=warmQ.shift();let im;try{im=j.get()}catch(e){continue}
 if(plateReady(im)&&im._decoded)continue;warmActive++;const done=()=>{warmActive--;setTimeout(pumpWarm,25)};(im._promise||Promise.resolve()).then(done)}}
 function warmScene(key,front){if(SETTLEMENTS[key])queueWarm(key,()=>settlementPhoto(key),front);else if(sceneInfo(key))queueWarm(key,()=>regionPlateFor(key),front)}
 function warmNeighbours(sc){const i=sceneInfo(sc);
@@ -763,7 +763,7 @@ warmScene('r1');for(let z=1;z<=5;z++)warmScene('z1_'+z);
 const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||''))){pumpWarm();return}
 for(const b of ALL_B)queueWarm('in-'+b.id,()=>interiorPhoto(b));
 pumpWarm()}
-setTimeout(startWarm,700);
+setTimeout(startWarm,6000);
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);
 return 'rgb('+clamp((n>>16)+amt,0,255)+','+clamp(((n>>8)&255)+amt,0,255)+','+clamp((n&255)+amt,0,255)+')'}
 function drawBuilding(b,nearest){
@@ -788,12 +788,12 @@ x.save();x.globalAlpha=(alpha===undefined?1:alpha);
 const ph=o.phase||0,feet=o.feet||(o.moving?[0,1].map(k=>{const a=ph*Math.PI*2+k*Math.PI;
 return{dx:Math.sin(a)*h*.13*(dir<0?-1:1),lift:Math.max(0,Math.cos(a))}}):
 [{dx:-h*.07,lift:0},{dx:h*.07,lift:0}]);
-for(const f of feet){x.fillStyle='rgba(0,0,0,'+(.34-f.lift*.16)+')';x.beginPath();
-x.ellipse(px+f.dx+3,py+3,h*(.085+f.lift*.035),h*(.028+f.lift*.012),0,0,7);x.fill()}
+for(const f of feet){x.fillStyle='rgba(0,0,0,'+(.52-f.lift*.22)+')';x.beginPath();
+x.ellipse(px+f.dx+3,py+4,h*(.105+f.lift*.04),h*(.034+f.lift*.014),0,0,7);x.fill()}
 x.restore();
 const drawOne=(id,a)=>{if(a<=0||!plateReady(img))return;
 x.save();x.globalAlpha=(alpha===undefined?1:alpha)*a;
-x.translate(px+(o.sway||0),py-(bob||0)+h*.02);if(tilt)x.rotate(tilt);
+x.translate(px+(o.sway||0),py-(bob||0)+h*.02+2);if(tilt)x.rotate(tilt);
 x.scale((dir<0?-1:1)*(o.sx||1),o.sy||1);
 x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
 const ix=2,iy=3,sx=(id%cols)*cell+ix,sy=Math.floor(id/cols)*cell+iy,sw=cell-2*ix,sh=cell-2*iy;
@@ -813,8 +813,8 @@ if(hero.moving){const fr=Math.floor(hero.phase*8)%8;
 const row=(hero.face==='e'||hero.face==='w')?st*2+(hero.running?1:0):4+st*2+(hero.face==='s'?0:1);
 return{idx:row*8+fr,bob:0,sway:hero.sway,phase:hero.phase,moving:true}}
 const breath=Math.sin(T*1.85)*.5+.5;
-return{idx:64+(st?3:0),next:64+(st?4:1),mix:breath*.14,bob:0,sway:Math.sin(T*.72)*.8,sy:1+breath*.008}}
-function drawHero(alpha){const f=heroFrame();
+return{idx:64+(st?3:0),mix:0,bob:0,sway:Math.sin(T*.72)*.8,sy:1+breath*.008}}
+function drawHero(alpha){if(!entranceAnim)alpha=1;const f=heroFrame();
 const turn=hero.turnT>0?Math.sin((.22-hero.turnT)/.22*Math.PI):0;
 drawFrame(heroAnim,f.idx,hero.x,hero.y,scene==='in'?158:146,hero.dir,alpha,f.bob,
 hero.lean+turn*.018*hero.dir,{next:f.next,mix:f.mix,sway:f.sway,sx:1-turn*.1,sy:f.sy||1,phase:f.phase,moving:f.moving});
@@ -825,8 +825,8 @@ if(d.grass){x.strokeStyle='rgba(90,180,90,'+(.5*(1-q))+')';x.lineWidth=2;
 for(let k=-1;k<=1;k++){x.beginPath();x.moveTo(d.x+k*5,d.y+2);x.quadraticCurveTo(d.x+k*7,d.y-7,d.x+k*11,d.y-11-q*4);x.stroke()}}}}
 const NPC_BASE=[0,4,8,12,16,20,24,28,32,36,39];
 function npcState(n){
-const rest=4.2+n.seed*2.2,talk=3.4+hash(n.seed,31)*1.8,work=3.8+hash(n.seed,37)*2;
-const dist2=2*n.range,walkT=dist2/62,pause=2.4+n.seed*1.6; /* v207: NPC walks at a real 62px/s */
+const rest=1.1+n.seed*.9,talk=1.5+hash(n.seed,31)*1.1,work=1.7+hash(n.seed,37)*1.2;
+const dist2=2*n.range,walkT=dist2/62,pause=.9+n.seed*.8; /* v207: NPC walks at a real 62px/s */
 const cycle=rest+talk+work+walkT+pause+walkT;
 const c=((T*n.tempo+n.t*2.3)%cycle+cycle)%cycle;
 if(c<rest)return{mode:'idle',x:n.home-n.range,y:n.homeY,dir:1,q:c/rest};
@@ -924,8 +924,8 @@ ents.sort((a,b)=>a.y-b.y);
 const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220;
 const vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
 for(const e of ents)if(e.y>vy0&&e.y<vy1&&(e.x===undefined||(e.x>vx0&&e.x<vx1)))e.f();
-if(placeNpcs().some(n=>n.y>hero.y-14&&dist(hero.x,hero.y,n.x,n.y)<68))
-drawHero(.38)}
+for(const b of B)if(near&&near.type==='entrance'&&near.b===b)label(b.x,b.y-150,b.icon+' '+b.name,b.acc);
+}
 function drawSettlement(cam){const st=SETTLEMENTS[scene],photo=settlementPhoto(scene);
 if(plateReady(photo)){drawPlateView(photo,cam,2048,2027,'#141d18')} else{x.fillStyle='#1d2a22';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
 x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
@@ -1038,9 +1038,9 @@ hero.actionT=Math.max(0,hero.actionT-1/60);hero.turnT=Math.max(0,hero.turnT-1/60
 for(const d of hero.dust)d.a+=1/60;hero.dust=hero.dust.filter(d=>d.a<.55);
 if(scene==='city')for(const c of CATS)updateCat(c,1/60)}}
 if(authOpen)return;
-if(now-miniT>700){miniT=now;drawMini()}
-publishPresence();updateRemotePlayers(dt);
-if(now-nearT>90){nearT=now;near=findNear()}
+if(now-miniT>1500){miniT=now;drawMini()}
+if(now-presT>1200){presT=now;publishPresence()}updateRemotePlayers(dt);
+if(now-nearT>150){nearT=now;near=findNear()}
 const act=$('act');const lbl=near?near.label:'✋ تعامل';
 if(act.textContent!==lbl)act.textContent=lbl;
 const op=near?1:.55;if(op!==actOp){actOp=op;act.style.opacity=op}

@@ -52,13 +52,13 @@ for(const k of ['id="authGate"','id="authEmail"','id="authPassword"','ورود �
   assert.ok(html.includes(k),'v150 online account '+k);
 assert.ok(!html.includes('service_role'),'no service role key in client');
 assert.ok(html.includes('heroAnim'),'sprite atlas kept');
-for(const k of ['tempo:.60+hash(i+3,19)*.26','facing hysteresis: no mirror flicker','v152 calm breathing, feet planted','v152 slower with rest between strokes','v152 keeper calm, no ghost blend','v152 guest calm steps, no ghost blend','v152 calm quest marker'])
+for(const k of ['tempo:.95+hash(i+3,19)*.25','facing hysteresis: no mirror flicker','v152 calm breathing, feet planted','v152 slower with rest between strokes','v152 keeper calm, no ghost blend','v152 guest calm steps, no ghost blend','v152 calm quest marker'])
   assert.ok(html.includes(k),'v152 NPC natural '+k);
 assert.ok(!html.includes('phase:n.phase+travel*n.range/13'),'compounding NPC phase deleted');
 assert.ok(!html.includes('gesture>.18?{idx:base+1,next:base,mix:'),'NPC talk ghost blend deleted');
 for(const k of ['function catGround','rescue a cat left on a roof edge','slide along building edges instead of climbing them'])
   assert.ok(html.includes(k),'v154 cats ground '+k);
-for(const k of ['assets/settlements/grainfield.webp','assets/settlement-npc-grounded-v207.webp','function drawSettlement','placeNpcs().some'])
+for(const k of ['assets/settlements/grainfield.webp','assets/settlement-npc-grounded-v207.webp','function drawSettlement','placeNpcs()'])
   assert.ok(html.includes(k),'v157/v158 '+k);
 assert.ok(!html.includes('for(const n of npcs)ents.push'),'settlement NPCs not drawn in Ash City');
 for(const k of ['function drawRegionScene','const REGIONS=','ZONE_GATES','zoneGate','zoneNext','online players in regions','جنگل سوخته','پایتخت ابسیدین','ویرانه‌های ریشه‌پوش'])
@@ -69,7 +69,7 @@ for(let n=1;n<=10;n++){assert.ok(existsSync(new URL('../assets/regions/r'+n+'.we
  for(let zi=1;zi<=5;zi++)assert.ok(existsSync(new URL('../assets/regions/z'+n+'-'+zi+'.webp',import.meta.url)),'zone plate '+n+'-'+zi)}
 for(const k of ['no world render behind login gate','near scan throttled','minimap plate/buildings/title cached','authOpen=false'])
   assert.ok(html.includes(k),'v162 fps '+k);
-for(const k of ['function queueWarm','function pumpWarm','function warmNeighbours','function warmNear','function startWarm','setTimeout(startWarm,700)','fetchPriority','saveData'])
+for(const k of ['function queueWarm','function pumpWarm','function warmNeighbours','function warmNear','function startWarm','setTimeout(startWarm,6000)','fetchPriority','saveData'])
   assert.ok(html.includes(k),'v168 instant '+k);
 for(const k of ['const HUB={w:2048,h:2027},ZONEW={w:2048,h:2027}'])
   assert.ok(html.includes(k),'v172 regions redo '+k);

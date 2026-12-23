@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+const s=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const a=(c,m)=>{if(!c){console.error('FAIL',m);process.exit(1)}};
+a(s.includes('ground-fps-fix-v213'),'build');
+a(!s.includes('drawHero(.38)'),'no ghost hero overlay');
+a(s.includes('if(!entranceAnim)alpha=1'),'hero full alpha normal');
+a(s.includes('mix:0,bob:0,sway:Math.sin(T*.72)'),'idle no frame blend');
+a(s.includes(".52-f.lift*.22"),'dark foot contact shadow');
+a(s.includes('const rest=1.1+n.seed*.9'),'npc short rest then walks');
+a(s.includes('tempo:.95+hash'),'npc real tempo');
+a(s.includes('now-presT>1200'),'presence throttled in frame');
+a(s.includes('setTimeout(startWarm,6000)'),'warm delayed after login');
+a(s.includes('warmActive<1'),'one warm decode at a time');
+console.log('ground-fps-fix-v213 ok');
