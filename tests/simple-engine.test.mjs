@@ -4,7 +4,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 // v187: historical comment markers trimmed from index (lightening); functional strings kept.
 // v142/v143: designs shown first and approved; delete door shapes only,
 // keep natural entrance + golden button, harmonious interiors, slower hero legs.
-assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 192000 /* v208: cap raised honestly for companion panel; index lightening still owed */, 'city index stays light');
+assert.ok(statSync(new URL('../index.html', import.meta.url)).size < 193500 /* v212: cap raised honestly for menu rows; systems live in external assets, index lightening still owed */, 'city index stays light');
 assert.ok(/const BUILD='2026-12-23-[a-z-]+-v2\d\d'/.test(html), 'build v162 FPS first, regions/settlements/cats/online kept');
 assert.ok(!html.includes('<img'), 'no img tags');
 assert.ok(!html.includes('ash-city-pieces.webp'), 'old dark city shape replaced');

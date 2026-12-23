@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const s=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=fs.readFileSync(new URL('../assets/world-boss-v212.js',import.meta.url),'utf8');
+const sql=fs.readFileSync(new URL('../database/etranom-world-boss-v212.sql',import.meta.url),'utf8');
+const a=(c,m)=>{if(!c){console.error('FAIL',m);process.exit(1)}};
+a(s.includes('world-boss-v212')&&s.includes('showWorldBoss'),'build+menu');
+a(js.includes('بیداری خاکستر')&&js.includes('wbStrike')&&js.includes('wbClaim'),'identity+actions');
+a(sql.includes('etranom_world_boss_v212')&&sql.includes('etranom_wb_strike_v212'),'sql boss');
+a(sql.includes('already claimed')&&sql.includes('20 seconds'),'claim once + cooldown');
+console.log('world-boss-v212 ok');
