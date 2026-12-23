@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-settlement-exit-return-v191">
+<meta name="etranom-build" content="2026-12-23-global-chat-v192">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -127,7 +127,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-settlement-exit-return-v191'; /* v191 settlement exit lands on clear ground (no stuck in overlapping footprint), far act button walks to return gate, settlement sell prices match labels, mill no infinite coins; v190 interior act button always names nearest keeper/exit, far click walks hero there, exit label centred on ring; v189 quest chain tiers + tracker + local persistence, online badge below place pill; v188 labels clear of HUD top/bottom, interior fixed labels only in view, hero ring on feet; v187 tap-to-move steers around obstacles; v186 region loot+bag sell-all; v185 class skills; v184 battle card; v183 edge/label; v182 collision/interact; v181 bounds; v180 monster body+place pill; v179 region readability; v178 fresh start; v177/v176 entry+class; v174/v173 stats engine; v172 10 regions x5 zones; v168 preload; v157 settlements; v138 Ash City; exact v175 approved design pieces combined by code; v143 legs slower */
+const BUILD='2026-12-23-global-chat-v192'; /* v192 global chat broadcast on presence channel; v191 settlement exit/return; v190 interior interact; v189 quests; v188 labels; v187 tap-steer; v186 loot; v185 skills; v184 battle card; v172 regions; v157 settlements; v138 Ash City; exact v175 approved design pieces combined by code; v143 legs slower */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -470,7 +470,7 @@ document.querySelectorAll('.qb').forEach(btn=>btn.addEventListener('click',()=>{
  if(p==='menu'){const he=heroStats();openPanel('<h2>☰ منو</h2><div class="item">🧙 '+escHtml(profileName)+' — '+he.icon+' '+he.className+(he.specName?' — '+he.specName:'')+' — سطح '+fa(S.lv)+' از ۱۰۰<br>'+statsHtml(he)+'<br>⚔️ حمله فیزیکی '+fa(he.derived.physAtk)+' &nbsp; 🔮 حمله جادویی '+fa(he.derived.magAtk)+' &nbsp; 🛡️ دفاع '+fa(he.derived.physDef)+' &nbsp; ✨ دفاع جادویی '+fa(he.derived.magDef)+'<br>💥 بحرانی '+fa(he.derived.crit)+'٪ &nbsp; 💨 جاخالی '+fa(he.derived.dodge)+'٪ &nbsp; 🎯 اصابت '+fa(he.derived.accuracy)+'٪ &nbsp; ⭐ قدرت کلی '+fa(he.derived.power)+'<br>❤️ '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp; 🔷 '+fa(Math.round(S.mp))+'/'+fa(maxMp())+'</div>'+
   '<div class="row"><button class="btn" onclick="showQuests()">📜 مأموریت‌ها</button><button class="btn" onclick="showMap()">🌍 نقشه</button></div>'+
    '<div class="row"><button class="btn" onclick="toggleHeroStyle()">🧑 قهرمان: '+(S.heroStyle?'کماندار زن':'شوالیه مرد')+'</button><button class="btn" onclick="showSkills()">✨ مهارت‌ها</button></div>'+'<div class="row"><button class="btn" onclick="cycleZoom()">🔍 زوم: '+fa(S.zoom*100)+'٪</button><button class="btn" onclick="toggleSound()">🔊 صدا: '+(S.sound?'روشن':'خاموش')+'</button></div>'+
-  '<div class="row"><button class="btn" onclick="showOnline()">🟢 بازیکن‌های آنلاین ('+fa(onlineCount())+')</button><button class="btn" onclick="signOutAccount()">↩️ خروج از حساب</button></div>'+'<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button><button class="btn" onclick="resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}}));
+  '<div class="row"><button class="btn" onclick="showOnline()">💬 اجتماع و گفتگوی جهانی ('+fa(onlineCount())+')</button><button class="btn" onclick="signOutAccount()">↩️ خروج از حساب</button></div>'+'<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button><button class="btn" onclick="resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}}));
 function drink(){if(S.pot<1)return toast('معجون نداری!');S.pot--;S.hp=clamp(S.hp+60,0,maxHp());hud();save();toast('🧪 +۶۰ جان');closePanel()}
 $('pot').addEventListener('click',drink);
 function toggleHeroStyle(){S.heroStyle=S.heroStyle?0:1; /* v176 appearance only, chosen class stays */S.hp=clamp(S.hp,0,maxHp());S.mp=clamp(S.mp,0,maxMp());save();closePanel();toast(S.heroStyle?'🏹 قهرمان کماندار زن انتخاب شد':'⚔️ قهرمان شوالیه مرد انتخاب شد')}
@@ -1121,7 +1121,8 @@ async function startPresence(){
  presenceChannel=supabase.channel('etranom:global-presence',{config:{presence:{key:currentUser.id}}});
  presenceChannel.on('presence',{event:'sync'},rebuildRemotePlayers)
   .on('presence',{event:'join'},rebuildRemotePlayers)
-  .on('presence',{event:'leave'},rebuildRemotePlayers);
+  .on('presence',{event:'leave'},rebuildRemotePlayers)
+  .on('broadcast',{event:'chat'},({payload})=>{if(payload&&payload.text)pushChat(payload.name,payload.lv,payload.text,false)}); /* v192 global chat, Realtime broadcast, no DB writes */
  await new Promise(resolve=>{
   const timer=setTimeout(resolve,8000);
   presenceChannel.subscribe(async status=>{
@@ -1207,10 +1208,17 @@ async function authAction(signup){
  finally{setAuthBusy(false)}}
 $('authCard').addEventListener('submit',e=>{e.preventDefault();authAction(false)});
 $('signupBtn').addEventListener('click',()=>authAction(true));
+const chatLog=[];let lastChatAt=0; /* v192 global chat: last 30, broadcast only */
+function chatRows(){return chatLog.length?chatLog.map(m=>'<div class="item" style="margin-top:6px">'+(m.mine?'🧙':'🟢')+' <b>'+escHtml(m.name)+'</b> — سطح '+fa(m.lv)+'<br>'+escHtml(m.text)+'</div>').join(''):'<div class="item">هنوز پیامی نیست؛ اولین پیام جهانی را بفرست.</div>'}
+function pushChat(name,lv,text,mine){chatLog.push({name:String(name||'ماجراجو').slice(0,24),lv:Math.max(1,+lv||1),text:String(text||'').slice(0,160),mine:!!mine});if(chatLog.length>30)chatLog.shift();const el=$('chatLog');if(el){el.innerHTML=chatRows();el.scrollTop=el.scrollHeight}}
+async function sendChat(){const inp=$('chatInput');if(!inp)return;const text=inp.value.trim().slice(0,160);if(!text)return;if(Date.now()-lastChatAt<1500)return toast('کمی صبر کن و دوباره بفرست.');if(!presenceChannel||!currentUser)return toast('اتصال آنلاین برقرار نیست.');lastChatAt=Date.now();inp.value='';pushChat(profileName,S.lv,text,true);try{await presenceChannel.send({type:'broadcast',event:'chat',payload:{name:profileName,lv:S.lv,text}})}catch(e){toast('پیام فرستاده نشد؛ اینترنت را بررسی کن.')}}
 function showOnline(){
  const rows=[...remotePlayers.values()].map(rp=>'<div class="item">🟢 <b>'+escHtml(rp.name)+'</b> — سطح '+fa(rp.lv)+' — '+(sceneName(rp.scene))+'</div>').join('');
- openPanel('<h2>🟢 بازیکن‌های آنلاین</h2><div class="sub">تو: <b>'+escHtml(profileName)+'</b> — سطح '+fa(S.lv)+'<br>الان '+fa(onlineCount())+' بازیکن آنلاین است. بازیکن‌های واقعی در شهر خاکستر و هر ۳ آبادی دیده می‌شوند.</div>'+
-  (rows||'<div class="item">فعلاً بازیکن دیگری آنلاین نیست؛ وقتی کسی وارد شود همین‌جا و روی نقشه دیده می‌شود.</div>')+closeBtn)}
+ openPanel('<h2>💬 اجتماع و گفتگوی جهانی</h2><div class="sub">تو: <b>'+escHtml(profileName)+'</b> — سطح '+fa(S.lv)+' — الان '+fa(onlineCount())+' بازیکن آنلاین است.</div>'+
+  (rows||'<div class="item">فعلاً بازیکن دیگری آنلاین نیست؛ وقتی کسی وارد شود همین‌جا و روی نقشه دیده می‌شود.</div>')+
+  '<div id="chatLog" style="max-height:38dvh;overflow:auto;margin-top:10px">'+chatRows()+'</div>'+
+  '<div class="row"><input id="chatInput" maxlength="160" placeholder="پیام به همه بازیکن‌های آنلاین…" style="flex:1;min-width:0;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22;color:#fff;padding:12px;font:800 15px Vazirmatn,Tahoma" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn gold" style="flex:0 0 auto" onclick="sendChat()">فرستادن</button></div>'+closeBtn);
+ const el=$('chatLog');if(el)el.scrollTop=el.scrollHeight}
 async function signOutAccount(){
  try{await saveCloudNow();
   if(presenceChannel)await supabase.removeChannel(presenceChannel);
