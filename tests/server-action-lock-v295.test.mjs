@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-server-action-lock-v295/);
-assert.match(idx,/assets\/server-action-lock-v295\.js\?v=295/);
-assert.ok(!idx.includes('?v=294'),'stale v294 script cache query remains');
+assert.match(idx,/2026-12-23-sync-coalesce-v296/);
+assert.match(idx,/assets\/server-action-lock-v295\.js\?v=296/);
+assert.ok(!idx.includes('?v=295'),'stale v295 script cache query remains');
 assert.ok(!idx.includes('ash-city-rich-separate-entities-design-v291'),
   'unapproved rich-city design v291 was applied');
 
