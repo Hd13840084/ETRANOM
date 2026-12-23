@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-quest-chain-v189">
+<meta name="etranom-build" content="2026-12-23-interior-interact-v190">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -127,7 +127,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-quest-chain-v189'; /* v189 quest chain tiers + tracker + local persistence, online badge below place pill; v188 labels clear of HUD top/bottom, interior fixed labels only in view, hero ring on feet; v187 tap-to-move steers around obstacles; v186 region loot+bag sell-all; v185 class skills; v184 battle card; v183 edge/label; v182 collision/interact; v181 bounds; v180 monster body+place pill; v179 region readability; v178 fresh start; v177/v176 entry+class; v174/v173 stats engine; v172 10 regions x5 zones; v168 preload; v157 settlements; v138 Ash City; exact v175 approved design pieces combined by code; v143 legs slower */
+const BUILD='2026-12-23-interior-interact-v190'; /* v190 interior act button always names nearest keeper/exit, far click walks hero there, exit label centred on ring; v189 quest chain tiers + tracker + local persistence, online badge below place pill; v188 labels clear of HUD top/bottom, interior fixed labels only in view, hero ring on feet; v187 tap-to-move steers around obstacles; v186 region loot+bag sell-all; v185 class skills; v184 battle card; v183 edge/label; v182 collision/interact; v181 bounds; v180 monster body+place pill; v179 region readability; v178 fresh start; v177/v176 entry+class; v174/v173 stats engine; v172 10 regions x5 zones; v168 preload; v157 settlements; v138 Ash City; exact v175 approved design pieces combined by code; v143 legs slower */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -586,9 +586,9 @@ function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;if(dx||dy)moveTarget=null; /* 
  hero.sway=Math.sin(hero.phase*Math.PI/3.9)*(hero.running?2.4:1.5); /* hip/shoulder sway, weight shifts foot to foot */
  if(moved<sp*.12){hero.vx*=.35;hero.vy*=.35;hero.stuckT=(hero.stuckT||0)+dt;if(moveTarget&&!holdTarget&&hero.stuckT>.9){moveTarget=null;hero.stuckT=0}}else hero.stuckT=0 /* v187 give steering time to round the obstacle before giving up the tap target */} /* blocked: settle against wall, no pushing jitter */
 function findNear(){if(entranceAnim)return null;let best=null,bd=1e9;const consider=(o,d)=>{if(d<bd){bd=d;best=o}};
- if(scene==='in'){const z=indoorSize(),kp=z.keeper;consider({type:'keeper',label:'✋ صحبت با '+curB.npc},dist(hero.x,hero.y,kp[0],kp[1]));
-  consider({type:'exit',label:'⬇️ خروج از '+curB.name},dist(hero.x,hero.y,z.cx,1660));
-  return bd<230?best:null}
+ if(scene==='in'){const z=indoorSize(),kp=z.keeper;consider({type:'keeper',tx:kp[0],ty:kp[1]+64,label:'✋ صحبت با '+curB.npc,farLabel:'🚶 رفتن پیش '+curB.npc},dist(hero.x,hero.y,kp[0],kp[1]));
+  consider({type:'exit',tx:z.cx,ty:1628,label:'⬇️ خروج از '+curB.name,farLabel:'🚶 رفتن به خروج '+curB.name},dist(hero.x,hero.y,z.cx,1660));
+  if(bd<230)return best;best.far=true;best.label=best.farLabel;return best} /* v190 indoors the act button never goes generic/dead: far target is named and a click walks the hero to it */
  for(const b of placeBuildings()){consider({type:'entrance',b,label:'⬆️ ورود به '+b.name},dist(hero.x,hero.y,b.x,b.y+34));
   const n=placeNpcs().find(v=>v.b.id===b.id);if(n)consider({type:'npc',b,label:'✋ صحبت با '+b.npc},dist(hero.x,hero.y,n.x,n.y))}
  if(scene==='city'){consider({type:'fountain',label:'⛲ نوشیدن از فواره کریستال'},dist(hero.x,hero.y,FOUNTAIN.x,FOUNTAIN.y+FOUNTAIN.r));
@@ -604,7 +604,7 @@ function findNear(){if(entranceAnim)return null;let best=null,bd=1e9;const consi
  else{const st=SETTLEMENTS[scene];consider({type:'center',label:st.centerLabel},dist(hero.x,hero.y,st.center[0],st.center[1]+st.center[2]));
   consider({type:'returnGate',label:'🏰 برگشت به شهر خاکستر'},dist(hero.x,hero.y,st.gate[0],st.gate[1]))}
  if(best&&bd<520)warmNear(best);return bd<190?best:null}
-function interact(){if(panelOpen||entranceAnim)return;near=findNear(); /* v182 fresh check: button never acts on a far/stale target */ if(!near)return;beep(700);hero.actionT=.45; /* interact reach animation */
+function interact(){if(panelOpen||entranceAnim)return;near=findNear(); /* v182 fresh check: button never acts on a far/stale target */ if(!near)return;beep(700);if(near.far){moveTarget={x:near.tx,y:near.ty};return} /* v190 far interior target: walk there instead of a dead click */hero.actionT=.45; /* interact reach animation */
  if(near.type==='entrance'){entranceAnim={b:near.b,mode:'enter',t:0,fromX:hero.x,fromY:hero.y}}
  else if(near.type==='exit'){entranceAnim={b:curB,mode:'exit',t:0,fromX:hero.x,fromY:hero.y}}
  else if(near.type==='npc'||near.type==='keeper')npcPanel(near.b||curB);
@@ -942,7 +942,7 @@ function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b); /* v142
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
  x.strokeStyle=near&&near.type==='exit'?'#ffd75e':'rgba(255,215,94,.45)';x.lineWidth=4;x.beginPath();
  x.ellipse(z.cx,1668,58+Math.sin(T*5)*5,18+Math.sin(T*5)*2,0,0,7);x.stroke(); /* exit entrance ring only, no door shape */
- if(_inY(1645))label(z.cx+146,1645,'⬇️ خروج',b.acc,30)} /* v188 exit label in view only, clamped above act button */
+ if(_inY(1612))label(z.cx,1612,'⬇️ خروج',b.acc,30)} /* v190 exit label centred over its ring, in view only, clamped above act button */
 let _miniKey='',_miniBg=null; /* v162 minimap plate/buildings/title cached, only hero dot redrawn */
 function drawMini(){const m=$('miniCv').getContext('2d');
  const photo=scene==='in'?null:scene==='city'?cityPhoto:isRegionScene()?regionPlate():settlementPhoto(scene),_sz=sceneSize(),mw=_sz.w,mh=_sz.h;
