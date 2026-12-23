@@ -140,7 +140,7 @@ showMailMountStory()}
 function storyChoose(i,choice){const st=storyState();
 if(st.choices[i]!==undefined||S.lv<i*10+1)return toast('این فصل آماده انتخاب نیست.');
 st.choices[i]=choice;const coins=200+i*200;S.coins=Math.min(999999999,(S.coins||0)+coins); /* v397 story reward cap */
-if(choice)S.ashBond=Math.min(100000,(S.ashBond||0)+2);else if(S.deep)S.deep.depth=(S.deep.depth||0)+1;
+if(choice)S.ashBond=Math.min(100000,(S.ashBond||0)+2);else if(S.deep)S.deep.depth=Math.min(1000000,(S.deep.depth||0)+1);
 gainXp(100+i*50);hud();save();
 toast('📖 فصل ثبت شد؛ 🪙 '+fa(coins)+(choice?' و پیوند خاکستر +۲':' و ژرفا +۱'));
 showMailMountStory()}

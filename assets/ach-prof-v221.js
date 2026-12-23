@@ -42,7 +42,7 @@ for(const k of Object.keys(PROFESSIONS)){const pr=S.prof[k]&&typeof S.prof[k]===
 S.prof[k]={lv:achInt374(pr.lv,ACH_CAPS374.profLv,1),xp:achInt374(pr.xp,ACH_CAPS374.profXp)}}
 if(S.profVigor===undefined)S.profVigor=100;
 const now=Date.now(),last=S.profVigorAt||now,gain=Math.floor(Math.max(0,now-last)/360000);
-S.profVigor=Math.min(100,(+S.profVigor||0)+gain);
+S.profVigor=Math.max(0,Math.min(100,Math.floor(+S.profVigor||0)+gain)); /* v401 vigor clamped */
 /* v370 keep the sub-6-minute remainder: opening the panel often must not
    discard regen progress; at full vigor the clock simply resets */
 S.profVigorAt=S.profVigor>=100?now:last+gain*360000;return S.prof}
@@ -67,7 +67,7 @@ h+=IT+v[0]+' <b>'+v[1]+'</b> — سطح '+fa(pr.lv)+' — تجربه '+fa(pr.xp)
 fa(pr.lv*100)+'<br>'+desc+
 '<div class="row"><button class="btn gold" onclick="doProfession(\''+k+'\')">کار کردن ⚡۲۰</button></div></div>'});
 openPanel(h+closeBtn)}
-function claimAch(id){const a=ACHIEVEMENTS.find(v=>v[0]===id),c=counterState();
+function claimAch(id){const a=ACHIEVEMENTS.find(v=>v[0]===id),c=counterState();achievementState374(); /* v401 claim state always exists */
 if(!a||S.ach[id]||a[4](c)<a[5])return toast('این دستاورد آماده نیست.');
 S.ach[id]=Date.now();S.coins=Math.min(999999999,(S.coins||0)+a[6]); /* v393 reward cap */hud();save();achSync();beep(990);
 toast(a[1]+' دستاورد «'+a[2]+'» کامل شد؛ 🪙 '+fa(a[6]));showAchProf()}
@@ -80,10 +80,10 @@ S.loot['r'+r]=Math.min(999999,(S.loot['r'+r]||0)+2);msg=REGION_LOOT[r-1][1]+' '+
 else if(k==='hunt'){S.skin=Math.min(999999,(S.skin||0)+2);msg='🦴 پوست خاکستر +۲'}
 else if(k==='fish'){S.hp=maxHp();S.mp=maxMp();msg='🎣 جان و مانا کامل شد'}
 else if(k==='smith'){S.atkBonus=Math.min(5000,(S.atkBonus||0)+1); /* v393 in-session cap matches restore */msg='🔨 حمله +۱ برای همیشه'}
-else{S.ashBond=(S.ashBond||0)+1;gainXp(40);msg='📜 تجربه +۴۰ و پیوند خاکستر +۱'}
+else{S.ashBond=Math.min(100000,(S.ashBond||0)+1);gainXp(40);msg='📜 تجربه +۴۰ و پیوند خاکستر +۱'}
 let leveled=false;
 while(pr.lv<ACH_CAPS374.profLv&&pr.xp>=pr.lv*100){pr.xp-=pr.lv*100;pr.lv++;leveled=true;
-S.ashBond=(S.ashBond||0)+2;
+S.ashBond=Math.min(100000,(S.ashBond||0)+2);
 if(S.deep)S.deep.depth=Math.min(1000000,(S.deep.depth||0)+1)}
 if(leveled)msg+=' — 🎉 حرفه سطح '+fa(pr.lv)+' شد؛ پیوند +۲ و ژرفا +۱'
 refreshHeroStats();hud();save();achSync();toast(PROFESSIONS[k][0]+' '+msg);

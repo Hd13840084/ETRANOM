@@ -1,0 +1,13 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const deep=fs.readFileSync(new URL('../assets/deep-content-v220.js',import.meta.url),'utf8');
+const ach=fs.readFileSync(new URL('../assets/ach-prof-v221.js',import.meta.url),'utf8');
+const story=fs.readFileSync(new URL('../assets/mail-mount-story-v222.js',import.meta.url),'utf8');
+assert.match(deep,/Number\.isInteger\(r\)\|\|r<1\|\|r>10/);
+assert.match(deep,/Math\.min\(d\.depth,500\)\*10/);
+assert.match(deep,/Math\.min\(d\.depth,500\)\*\.01/);
+assert.match(ach,/S\.profVigor=Math\.max\(0,Math\.min\(100/);
+assert.match(ach,/counterState\(\);achievementState374\(\)/);
+assert.doesNotMatch(ach,/S\.ashBond=\(S\.ashBond\|\|0\)\+/);
+assert.match(story,/S\.deep\.depth=Math\.min\(1000000/);
+console.log('deep-ach-caps-v401 ok');

@@ -57,7 +57,7 @@ HIDDEN_RUINS[hi][1]+(d.hidden[hid]?'<br>✅ امروز حل شده است.':
 '<button class="btn" onclick="deepHidden(1)">ریشه و پژواک</button>'+
 '<button class="btn" onclick="deepHidden(2)">سکوت و سایه</button></div>')+'</div>';
 openPanel(h+closeBtn)}
-function deepStart(r){const d=deepState();if(d.run)return toast('⚔️ اول سیاه‌چال فعلی را تمام یا رها کن؛ پیشرفت موج '+fa(d.run.wave)+' گم نمی‌شود.');if(S.lv<r*10-9)return toast('سطحت برای این سیاه‌چال کم است.'); /* v392 active run never silently overwritten */
+function deepStart(r){if(!Number.isInteger(r)||r<1||r>10)return;const d=deepState(); /* v400 dungeon id guard */if(d.run)return toast('⚔️ اول سیاه‌چال فعلی را تمام یا رها کن؛ پیشرفت موج '+fa(d.run.wave)+' گم نمی‌شود.');if(S.lv<r*10-9)return toast('سطحت برای این سیاه‌چال کم است.'); /* v392 active run never silently overwritten */
 d.run={r,wave:1};save();deepWave()}
 function deepWave(){const d=deepState();if(!d.run)return showDeep();
 const r=d.run.r,w=d.run.wave,reg=REGIONS[r-1];
@@ -80,7 +80,7 @@ function deepHidden(choice){const d=deepState(),day=tehranDay(),
 hid='d'+day,answer=(day+HIDDEN_RUINS.length)%3;
 if(d.hidden[hid])return toast('راز امروز حل شده است.');
 if(choice!==answer)return toast('🗿 راز پاسخ نداد؛ نشانه‌ها را دوباره بخوان و فردا یا همین امروز دوباره بکوش.');
-d.hidden[hid]=1;d.depth=Math.min(DEEP_CAPS373.depth,d.depth+2);const coins=100+d.depth*10;S.coins=Math.min(999999999,(S.coins||0)+coins); /* v393 reward cap */
+d.hidden[hid]=1;d.depth=Math.min(DEEP_CAPS373.depth,d.depth+2);const coins=100+Math.min(d.depth,500)*10; /* v400 hidden reward depth bonus capped */S.coins=Math.min(999999999,(S.coins||0)+coins); /* v393 reward cap */
 gainXp(60);hud();save();deepSync();
 toast('🗿 راز پنهان حل شد؛ ژرفا +۲ و 🪙 '+fa(coins));showDeep()}
 const _deepPrevHooks=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
@@ -91,7 +91,7 @@ setTimeout(()=>toast('🗝️ کلید برج باستانی افتاد!'),1100)
 if(mob&&mob.deepRun&&d.run){const r=d.run.r,w=d.run.wave;
 d.best[r]=Math.max(d.best[r]||0,w);
 if(w>=6){d.clears[r]=Math.min(DEEP_CAPS373.clears,(d.clears[r]||0)+1);d.depth=Math.min(DEEP_CAPS373.depth,d.depth+3);d.run=null;
-const coins=Math.round((300+r*150)*(1+d.depth*.01));
+const coins=Math.round((300+r*150)*(1+Math.min(d.depth,500)*.01)); /* v400 clear reward depth bonus capped */
 S.coins=Math.min(999999999,(S.coins||0)+coins);if(!S.loot)S.loot={};
 S.loot['r'+r]=Math.min(999999,(S.loot['r'+r]||0)+3); /* v393 reward caps */
 setTimeout(()=>toast('🕳️ سیاه‌چال '+DUNGEONS[r-1][0]+' پاک شد؛ ژرفا +۳، 🪙 '+fa(coins)+' و '+REGION_LOOT[r-1][1]+' '+REGION_LOOT[r-1][0]+' از '+REGIONS[r-1].name+' +۳'),1200)}
