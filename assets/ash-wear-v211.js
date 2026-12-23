@@ -21,6 +21,8 @@ out+=IT+'⚔️ سلاح: دوام '+fa(w.weapon)+' از ۱۰۰ — قدرت ×'
 '<div class="row"><button class="btn gold" onclick="repairGear(\'weapon\')">🔨 تعمیر سلاح — 🪙 '+fa(repairCost(w.weapon))+'</button></div></div>';
 out+=IT+'🛡️ زره: دوام '+fa(w.armor)+' از ۱۰۰ — قدرت ×'+fa(Math.round(wearFactor(w.armor)*100))+'٪'+bar(w.armor)+
 '<div class="row"><button class="btn gold" onclick="repairGear(\'armor\')">🔨 تعمیر زره — 🪙 '+fa(repairCost(w.armor))+'</button></div></div>';
+const cat356=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
+if(cat356)out+=IT+'🎁 <b>آب‌دادن با غنیمت نام‌دار</b> — ارزان‌ترین غنیمتت «'+escHtml(cat356.name)+'» (ارزش نزد رن 🪙 '+fa(cat356.value)+'، داری '+fa(cat356.qty)+') در آب‌دادن می‌سوزد و لبهٔ حمله +۳ برای '+fa(namedTemperRounds(cat356.value))+' دور می‌دهد؛ غنیمت گران‌تر دست نمی‌خورد.'+'<div class="row"><button class="btn gold" onclick="temperNamedGear()">🎁 آب‌دادن با '+escHtml(cat356.name)+'</button></div></div>';
 out+=IT+'🔥 آب‌دادن خاکستر: لبهٔ موقت حمله +۳ برای '+fa(w.temper)+' دور نبرد'+
 '<div class="row"><button class="btn" onclick="temperGear()">🔥 آب‌دادن — 🪙 ۶۰ و ۲ پوست خاکستر، لبه +۱۰ دور</button></div></div>';
 openPanel(out+closeBtn)}
@@ -30,3 +32,12 @@ S.coins-=cost;w[k]=100;hud();save();wearSync();beep(880);toast('🔨 تعمیر 
 function temperGear(){const w=wearState();if(S.coins<60||S.skin<2)return toast('آب‌دادن خاکستر 🪙 ۶۰ و ۲ پوست خاکستر می‌خواهد.');
 S.coins-=60;S.skin-=2;w.temper+=10;hud();save();wearSync();beep(990);
 toast('🔥 سلاح در خاکستر آب داده شد؛ حمله +۳ برای ۱۰ دور نبرد.');showWear()}
+
+function namedTemperRounds(v){return v>=150?40:v>=50?25:15}
+function temperNamedGear(){const w=wearState(),cat=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
+if(!cat)return toast('غنیمت نام‌داری برای آب‌دادن نداری.');
+const rounds=namedTemperRounds(cat.value);
+S.loot.named[cat.name]--;if(S.loot.named[cat.name]<=0)delete S.loot.named[cat.name];
+w.temper+=rounds;hud();save();wearSync();beep(990);
+toast('🎁 سلاح با «'+cat.name+'» آب داده شد؛ حمله +۳ برای '+fa(rounds)+' دور نبرد.');showWear()} /* v356 named loot tempering, cheapest only */
+window.__namedTemper356={cheapestOnly:true,roundsByValue:true};

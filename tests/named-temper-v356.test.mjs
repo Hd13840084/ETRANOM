@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8');
+const wear=fs.readFileSync('assets/ash-wear-v211.js','utf8');
+assert(/v35[6-9]|v3[6-9]\d|v[4-9]\d\d/.test(idx));
+assert(wear.includes('function namedTemperRounds'));
+assert(wear.includes('v>=150?40:v>=50?25:15'));
+assert(wear.includes('function temperNamedGear'));
+assert(wear.includes('cheapestNamedLoot'));
+assert(wear.includes('delete S.loot.named[cat.name]'));
+assert(wear.includes('__namedTemper356'));
+console.log('named-temper-v356 ok');
