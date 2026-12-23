@@ -3,7 +3,7 @@ const s=fs.readFileSync('index.html','utf8'),
  j=fs.readFileSync('assets/settlement-masterpiece-v800.js','utf8');
 assert(/content="2026-12-24-[^"]+-v\d+"/.test(s));
 assert(/BUILD='2026-12-24-[^']+-v\d+'/.test(s));
-assert(s.includes('assets/settlement-masterpiece-v800.js?v=800'));
+assert(/assets\/settlement-masterpiece-v800\.js\?v=\d+/.test(s));
 for(const id of['grainfield','rootwood','ironhollow']){
  assert(j.includes(id+'-ground-masterpiece-v800.webp'));
  assert(j.includes(id+'-pieces-masterpiece-v800.webp'));

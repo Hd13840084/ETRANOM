@@ -51,8 +51,12 @@
     x.save();x.fillStyle='rgba(30,40,20,.18)';x.beginPath();
     x.ellipse(dx+dw/2,dy+dh-4,dw*.40,Math.max(7,dh*.04),0,0,7);
     x.fill();x.restore();
+    /* v812 hero readable behind building/gate/centre actual piece */
+    const behind=hero.x>dx&&hero.x<dx+dw&&
+      hero.y>dy+dh*.30&&hero.y<dy+dh-6;
+    x.save();if(behind)x.globalAlpha=.42;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-    x.drawImage(d.pimg,ax,ay,x1-x0,y1-y0,dx,dy,dw,dh);}
+    x.drawImage(d.pimg,ax,ay,x1-x0,y1-y0,dx,dy,dw,dh);x.restore();}
   const prevDrawSettlement=drawSettlement;
   drawSettlement=function(cam){
     if(!DATA[scene]){prevDrawSettlement(cam);return}
@@ -114,7 +118,7 @@
   };
   window.__settlementMasterpiece800={settlements:3,buildings:16,
     separateEntities:true,flatPhoto:false,darkAtlas:false,
-    greyRectangles:false,duplicateEnvProps:false,
+    greyRectangles:false,duplicateEnvProps:false,heroReadableBehind:true,
     richCityV291Applied:false,interiorV721Applied:true,
     newSql:false,extraButton:false};
 })();

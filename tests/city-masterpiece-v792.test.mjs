@@ -6,7 +6,7 @@ new Function(s.slice(a,b));new Function(j);
 assert(/content="2026-12-24-[^"]+-v\d+"/.test(s));
 assert(/BUILD='2026-12-24-[^']+-v\d+'/.test(s));
 assert(/FPS — • v\d+/.test(s));
-assert(s.includes('assets/city-masterpiece-v792.js?v=792'));
+assert(/assets\/city-masterpiece-v792\.js\?v=\d+/.test(s));
 assert(s.includes('1200000?.34:.8'),'clarity perf start');
 assert(s.includes('1200000?260000:650000'),'no 4x blur budget');
 assert(s.includes('compact HUD/buttons at every width'));

@@ -38,8 +38,14 @@
     x.save();x.fillStyle='rgba(30,40,20,.20)';x.beginPath();
     x.ellipse(dx+dw/2,dy+dh-4,dw*.42,Math.max(7,dh*.045),0,0,7);
     x.fill();x.restore();
+    /* v812 hero readable behind the actual piece: whole building/
+       fountain fades only while his feet are inside its footprint
+       and above its base, exactly like the region depth cut. */
+    const behind=hero.x>dx&&hero.x<dx+dw&&
+      hero.y>dy+dh*.30&&hero.y<dy+dh-6;
+    x.save();if(behind)x.globalAlpha=.42;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-    x.drawImage(pieces,ax,ay,aw,ah,dx,dy,dw,dh);
+    x.drawImage(pieces,ax,ay,aw,ah,dx,dy,dw,dh);x.restore();
   }
   /* plates glued to their body: no screen clamp detaching them,
      never mirrored, readable warm text */
@@ -117,6 +123,6 @@
   };
   window.__cityMasterpiece792={pieces:12,buildings:11,fountain:true,
     separateEntities:true,flatPhoto:false,darkAtlas:false,
-    greyRectangles:false,richCityV291Applied:false,newSql:false,
+    greyRectangles:false,heroReadableBehind:true,richCityV291Applied:false,newSql:false,
     extraButton:false};
 })();
