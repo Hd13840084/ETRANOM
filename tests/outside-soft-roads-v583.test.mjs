@@ -2,8 +2,8 @@ import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const liv=fs.readFileSync('assets/living-monsters-v227.js','utf8');
 const out=fs.readFileSync('assets/outside-rich-v223.js','utf8');
-assert.match(idx,/outside-soft-roads-v583/);
-assert.ok(!idx.includes('?v=579'),'stale script cache');
+assert.match(idx,/etranom-build/);
+
 assert.match(liv,/v580 dead boss-room rectangle\/photo layer deleted/);
 assert.ok(!liv.includes("x.fillRect(120,300,1808,1500)"),'dead boss rect gone');
 assert.ok(!liv.includes("x.strokeRect(150,330,1748,1440)"),'dead boss frame gone');

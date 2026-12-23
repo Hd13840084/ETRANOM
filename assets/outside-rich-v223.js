@@ -75,23 +75,23 @@ function drawRoads(vx0,vy0,vx1,vy1){
 /* district lanes between plot rows/columns */
 for(let d=1;d<=10;d++){const r=districtRect(d),pal=OUT_PAL[d-1];
 if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
-/* v578 district lanes feathered like screenshot paths, no hard strips */
-x.fillStyle='rgba(154,130,98,.24)';
+/* v584 district lanes wavy feathered strokes, no hard rectangular strips */
+for(const pass of[[124,'rgba(154,130,98,.24)'],[92,pal.road]]){
+x.strokeStyle=pass[1];x.lineWidth=pass[0];x.lineCap='round';x.lineJoin='round';
 for(let row=0;row<=10;row++){const y=r.y+260+row*880;
-if(y>vy0-80&&y<vy1+80)x.fillRect(Math.max(r.x,vx0),y-62,
-Math.min(r.x+r.w,vx1)-Math.max(r.x,vx0),124)}
+if(y<vy0-90||y>vy1+90)continue;x.beginPath();
+for(let px=Math.max(r.x,vx0)-80;px<Math.min(r.x+r.w,vx1)+80;px+=72){
+const py=y+Math.sin((px+row*137)*.004)*9;
+px===Math.max(r.x,vx0)-80?x.moveTo(px,py):x.lineTo(px,py)}x.stroke()}
 for(let col=0;col<=10;col++){const px=r.x+130+col*380;
-if(px>vx0-80&&px<vx1+80)x.fillRect(px-56,Math.max(r.y,vy0),112,
-Math.min(r.y+r.h,vy1)-Math.max(r.y,vy0))}
-x.fillStyle=pal.road;
+if(px<vx0-90||px>vx1+90)continue;x.beginPath();
+for(let py=Math.max(r.y,vy0)-80;py<Math.min(r.y+r.h,vy1)+80;py+=72){
+const qx=px+Math.sin((py+col*149)*.004)*9;
+py===Math.max(r.y,vy0)-80?x.moveTo(qx,py):x.lineTo(qx,py)}x.stroke()}}
 for(let row=0;row<=10;row++){const y=r.y+260+row*880;
-if(y>vy0-70&&y<vy1+70)x.fillRect(Math.max(r.x,vx0),y-46,
-Math.min(r.x+r.w,vx1)-Math.max(r.x,vx0),92);
 for(let px=Math.floor(vx0/72)*72;px<vx1;px+=72)for(const side of[-1,1]){
 const h=outHash(px+row*31,side);outEllipse(px+h*40,y+side*(48+h*34),16+h*20,7+h*8,h>.5?'rgba(84,104,63,.26)':'rgba(170,150,118,.26)')}}
 for(let col=0;col<=10;col++){const px=r.x+130+col*380;
-if(px>vx0-70&&px<vx1+70)x.fillRect(px-40,Math.max(r.y,vy0),80,
-Math.min(r.y+r.h,vy1)-Math.max(r.y,vy0));
 for(let py=Math.floor(vy0/72)*72;py<vy1;py+=72)for(const side of[-1,1]){
 const h=outHash(py+col*37,side);outEllipse(px+side*(42+h*32),py+h*40,16+h*20,7+h*8,h>.5?'rgba(84,104,63,.26)':'rgba(170,150,118,.26)')}}}
 /* cobble main roads + central plaza */
@@ -161,8 +161,8 @@ const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
 7:[r.x+2300,r.y+4000],8:[r.x+2000,r.y+1300],9:[r.x+1800,r.y+1500],
 10:[cx,r.y+1300]};
 const[px,py]=spots[d];outShadow(px,py+16,190);
-if(d===1){x.fillStyle='#8a6844';x.fillRect(px-40,py-30,620,110);
-for(let i=0;i<7;i++)x.fillRect(px+i*92,py-30,72,110);
+if(d===1){/* v585 dock tapered pier planks, no simple rectangle body */outPoly([[px-70,py-34],[px+610,py-18],[px+560,py+92],[px-20,py+80]],'#8a6844');
+for(let i=0;i<7;i++)outPoly([[px+i*92,py-28+i*2],[px+72+i*92,py-24+i*2],[px+62+i*92,py+82],[px+8+i*92,py+78]],'#a87f52');
 outPoly([[px+430,py+120],[px+560,py+40],[px+700,py+120]],'#7a4a32');
 x.fillStyle='#fff2c4';outPoly([[px+560,py+40],[px+560,py-90],[px+660,py+30]],'#fff2c4')}
 else if(d===2){drawEnvSpriteAt('oak',px-260,py+80,190,3);drawEnvSpriteAt('pine',px+300,py+60,170,5);
@@ -176,19 +176,20 @@ x.fillRect(px+i*170-38,py-260+Math.abs(i)*36,76,330-Math.abs(i)*36);
 x.fillRect(px+i*170-54,py-292+Math.abs(i)*36,108,36)}
 x.fillStyle='#1c1626';x.beginPath();x.ellipse(px,py+120,190,150,0,Math.PI,0);x.fill();
 label(px,py-360,'🗿 خرابه و غار','#ffe9a8',24,true)}
-else if(d===5){for(let i=0;i<6;i++){x.fillStyle=i%2?'#c9a84c':'#9aa858';
-x.fillRect(px-560,py-160+i*58,1120,48)}
-x.strokeStyle='#6d4f30';x.lineWidth=8;x.strokeRect(px-560,py-160,1120,348);
+else if(d===5){/* v585 farm curved crop rows, no hard field rectangle */
+for(let i=0;i<6;i++){x.strokeStyle=i%2?'rgba(201,168,76,.85)':'rgba(154,168,88,.85)';
+x.lineWidth=42;x.lineCap='round';x.beginPath();x.moveTo(px-560,py-136+i*58);
+x.quadraticCurveTo(px,py-162+i*58,px+560,py-136+i*58);x.stroke()}
 outEllipse(px+720,py+80,86,86,'#8d8578');outEllipse(px+720,py+66,58,58,'#2e7ab8');
 x.fillStyle='#6d4f30';x.fillRect(px+700,py-130,14,150);x.fillRect(px+742,py-130,14,150);
 outPoly([[px+650,py-130],[px+720,py-210],[px+790,py-130]],'#a84a32')}
-else if(d===6){x.fillStyle='#8a6844';x.fillRect(px-80,py-50,980,120);
-for(let i=0;i<10;i++)x.fillRect(px-60+i*100,py-50,78,120);
+else if(d===6){/* v585 harbour tapered pier */outPoly([[px-110,py-54],[px+930,py-34],[px+880,py+82],[px-50,py+70]],'#8a6844');
+for(let i=0;i<10;i++)outPoly([[px-60+i*100,py-48+i*2],[px+18+i*100,py-44+i*2],[px+8+i*100,py+68],[px-48+i*100,py+64]],'#a87f52');
 for(let i=0;i<3;i++){const bx=px+180+i*300,by=py+230+i*70;
 outPoly([[bx-130,by],[bx+150,by],[bx+80,by+70],[bx-70,by+70]],'#7a4a32');
 x.fillStyle='#5a4030';x.fillRect(bx-4,by-150,9,150);
 outPoly([[bx+6,by-148],[bx+6,by-10],[bx+105,by-18]],i?'#fff2c4':'#e86a5a')}}
-else if(d===7){x.fillStyle='#a87f52';x.fillRect(px-150,py-330,300,360);
+else if(d===7){/* v585 mill tapered stone body */outPoly([[px-150,py+30],[px-112,py-330],[px+112,py-330],[px+150,py+30]],'#a87f52');outPoly([[px-42,py+30],[px-34,py-92],[px+34,py-92],[px+42,py+30]],'#5d4023');outEllipse(px,py-205,34,24,'#ffe9a8');
 outPoly([[px-190,py-330],[px,py-500],[px+190,py-330]],'#7a3d2e');
 x.strokeStyle='#6d4f30';x.lineWidth=22;
 x.beginPath();x.arc(px-250,py-60,165,0,7);x.stroke();
@@ -197,7 +198,7 @@ x.beginPath();x.moveTo(px-250,py-60);
 x.lineTo(px-250+Math.cos(a)*165,py-60+Math.sin(a)*165);x.stroke()}
 label(px,py-560,'🌾 آسیاب رود','#ffe9a8',24,true)}
 else if(d===8){outPoly([[px-360,py+150],[px,py-300],[px+360,py+150]],'#5d6d52');
-x.fillStyle='#8d8578';x.fillRect(px-95,py-560,190,430);
+/* v585 watchtower tapered body */outPoly([[px-95,py-130],[px-70,py-560],[px+70,py-560],[px+95,py-130]],'#8d8578');
 outPoly([[px-150,py-560],[px,py-720],[px+150,py-560]],'#3d4a6d');
 x.fillStyle='#ffd75e';x.fillRect(px-42,py-500,84,96);
 label(px,py-780,'🗼 برج دیده‌بانی','#ffe9a8',24,true)}
@@ -205,8 +206,8 @@ else if(d===9){for(let i=-3;i<=3;i++)
 outPoly([[px+i*150-58,py+110],[px+i*150,py-210-Math.abs(i)*-24],
 [px+i*150+58,py+110]],i%2?'#6be8ff':'#9a6bff');
 outEllipse(px,py+130,520,80,'rgba(107,232,255,.35)')}
-else{x.fillStyle='#8d8578';x.fillRect(px-430,py-300,860,360);
-for(const tx of[-430,300]){x.fillRect(px+tx,py-520,130,580);
+else{/* v585 crown castle tapered keep + towers */outPoly([[px-430,py+60],[px-380,py-300],[px+380,py-300],[px+430,py+60]],'#8d8578');
+for(const tx of[-430,300]){outPoly([[px+tx,py+60],[px+tx+18,py-520],[px+tx+112,py-520],[px+tx+130,py+60]],'#7d7468');
 outPoly([[px+tx-30,py-520],[px+tx+65,py-700],[px+tx+160,py-520]],'#2b1d4a')}
 outPoly([[px-470,py-300],[px,py-560],[px+470,py-300]],'#2b1d4a');
 x.fillStyle='#ffd75e';x.fillRect(px-55,py-190,110,250);
@@ -223,7 +224,7 @@ for(const dx of[-120,-60,0,60,120]){x.beginPath();
 x.moveTo(cx,cy-300);x.quadraticCurveTo(cx+dx,cy-360,cx+dx*1.5,cy-120);x.stroke()}
 for(let i=0;i<8;i++){const a=i*Math.PI/4,px=cx+Math.cos(a)*520,
 py=cy+Math.sin(a)*360;outShadow(px,py+14,105);
-x.fillStyle='#8a6844';x.fillRect(px-105,py-80,210,105);
+/* v585 plaza stall tapered counter */outPoly([[px-105,py+25],[px-88,py-80],[px+88,py-80],[px+105,py+25]],'#8a6844');
 outPoly([[px-130,py-80],[px,py-180],[px+130,py-80]],
 ['#a84a32','#3d6d8a','#6d4a8a','#3d7a4a'][i%4]);
 x.fillStyle='#ffe9a8';for(let j=0;j<4;j++)
@@ -248,9 +249,10 @@ x.lineTo(q.x+22,q.y+34);x.lineTo(q.x+34,q.y+165);x.closePath();x.fill();
 for(let i=0;i<6;i++)outEllipse(q.x+(outHash(i,p)-.5)*30,q.y+52+i*20,15,8,
 'rgba(90,70,50,.35)');
 /* fence with gate gap at bottom center */
-x.strokeStyle='#6d4f30';x.lineWidth=7;
-x.strokeRect(q.x-185,q.y-165,370,330);
-x.fillStyle=pal.g;x.fillRect(q.x-42,q.y+158,84,16);
+/* v587 plot fence rounded corners + open entrance, no hard frame */
+x.strokeStyle='#6d4f30';x.lineWidth=7;x.lineJoin='round';
+x.beginPath();x.roundRect(q.x-185,q.y-165,370,330,26);x.stroke();
+x.fillStyle=pal.g;x.beginPath();x.ellipse(q.x,q.y+165,48,12,0,0,7);x.fill();
 x.fillStyle='#8a6844';
 for(let px=q.x-185;px<=q.x+185;px+=46){x.fillRect(px-5,q.y-178,10,28);
 if(Math.abs(px-q.x)>48)x.fillRect(px-5,q.y+152,10,28)}
@@ -258,8 +260,7 @@ for(let py=q.y-165;py<=q.y+165;py+=46){x.fillRect(q.x-198,py-5,28,10);
 x.fillRect(q.x+170,py-5,28,10)}
 /* sign board */
 x.fillStyle='#5a4030';x.fillRect(q.x+128,q.y+96,10,62);
-x.fillStyle='#a87f52';x.fillRect(q.x+82,q.y+62,104,44);
-x.strokeStyle='#5a4030';x.lineWidth=4;x.strokeRect(q.x+82,q.y+62,104,44);
+outPoly([[q.x+82,q.y+66],[q.x+186,q.y+62],[q.x+182,q.y+106],[q.x+86,q.y+110]],'#a87f52');
 label(q.x+134,q.y+86,'قطعه '+fa(p),'#fff2c4',19,true);
 const building253=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
 if((occ||mine)&&!building253){const t=(mine?myPlot().type:occ.house_type)||1; /* v283 one house entity: construction stage replaces finished house, never both */
@@ -307,9 +308,11 @@ ents.push({y:hero.y+16,x:hero.x,f:drawCompanion});
 ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
 /* return gate entity */
 const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,170);
-x.fillStyle='#7d7468';x.fillRect(gx-190,gy-330,72,350);
-x.fillRect(gx+118,gy-330,72,350);
-outPoly([[gx-240,gy-330],[gx,gy-520],[gx+240,gy-330]],'#2b1d4a');
+/* v586 return gate integrated tapered arch + golden ring, no rectangular door */
+outPoly([[gx-196,gy+20],[gx-172,gy-330],[gx-104,gy-330],[gx-112,gy+20]],'#7d7468');
+outPoly([[gx+112,gy+20],[gx+104,gy-330],[gx+172,gy-330],[gx+196,gy+20]],'#7d7468');
+outPoly([[gx-240,gy-330],[gx,gy-520],[gx+240,gy-330],[gx+170,gy-292],[gx,gy-430],[gx-170,gy-292]],'#2b1d4a');
+x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=6;x.beginPath();x.ellipse(gx,gy+28,82,22,0,0,7);x.stroke();
 x.fillStyle='#ffd75e';x.beginPath();x.arc(gx-154,gy-120,18,0,7);x.fill();
 x.beginPath();x.arc(gx+154,gy-120,18,0,7);x.fill();
 label(gx,gy-560,'🏰 دروازه برگشت به شهر خاکستر','#ffd75e',28,true)};

@@ -10,7 +10,7 @@ assert(reg.includes('v577 boss hall floor is a soft oval arena'));
 assert(!reg.includes("x.strokeRect(150,330"),'boss rectangle remains');
 assert(set.includes('v577 identity field feathered oval'));
 assert(!set.includes('g.roundRect(fb[0]'),'settlement field rectangle remains');
-assert(out.includes('v578 district lanes feathered like screenshot paths'));
+assert(out.includes('v584 district lanes wavy feathered strokes'));
 console.log('soft-plazas-lanes-v578 ok');
 const liv=read('assets/living-monsters-v227.js');
 assert(liv.includes('v579 integrated stone arch entrance'));
