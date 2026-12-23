@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-friends-v195'"), 'build v180 (v179 features kept)');
+assert.ok(html.includes("const BUILD='2026-12-23-leaderboard-v196'"), 'build v180 (v179 features kept)');
 // one monster-point source shared by interact scan and drawing, on the walking path
 assert.ok(html.includes('const MOB_POINTS=[[1024,980],[620,1260],[1428,1260]]'), 'mob points on path');
 assert.equal(html.split('MOB_POINTS.forEach').length - 1, 2, 'draw + interact share MOB_POINTS');

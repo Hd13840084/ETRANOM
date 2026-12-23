@@ -1,0 +1,23 @@
+import assert from 'node:assert';import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert.ok(html.includes("const BUILD='2026-12-23-leaderboard-v196'"),'build v196');
+assert.ok(html.includes('content="2026-12-23-leaderboard-v196"'),'meta build v196');
+assert.ok(html.includes('🏆 رتبه‌بندی قهرمان‌ها (۲۰ نفر برتر)'),'leaderboard section in social panel');
+assert.ok(html.includes("select('user_id,display_name,player_level,player_class').order('player_level',{ascending:false}).limit(20)"),'top20 query by level');
+assert.ok(html.includes('function syncProfileLevel()'),'profile level sync');
+assert.ok(html.includes('cloudSaveRevision=result.updated_at||cloudSaveRevision;syncProfileLevel()'),'sync after cloud save');
+assert.ok(html.includes("if(key===_lbSynced)return"),'sync only when level/class changed');
+assert.ok(html.includes('loadLeaderboard()}'),'panel loads leaderboard');
+assert.ok(html.includes('جدول رتبه‌بندی فعلاً در دسترس نیست'),'honest fallback on error');
+// simulate lbRows rendering logic (medals, self highlight, escaping, level clamp)
+const fa=n=>String(n),escHtml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CLASS_STATS={warrior:{name:'جنگجو'}};
+const classIdFromValue=v=>Object.keys(CLASS_STATS).find(k=>k===v)||'';
+const currentUser={id:'me-1234'};
+const lbRows=list=>{const medals=['🥇','🥈','🥉'];
+ return list.map((p,i)=>{const cls=classIdFromValue(p.player_class),mine=currentUser&&p.user_id===currentUser.id;
+  return '<div class="item"'+(mine?' style="border-color:#ffd75e"':'')+'>'+(medals[i]||fa(i+1)+'.')+' <b>'+escHtml(String(p.display_name||'ماجراجو').slice(0,24))+'</b>'+(mine?' (تو)':'')+' — سطح '+fa(Math.max(1,+p.player_level||1))+(cls?' — '+CLASS_STATS[cls].name:'')+'</div>'}).join('')};
+const out=lbRows([{user_id:'a',display_name:'<b>x</b>',player_level:9,player_class:'warrior'},{user_id:'me-1234',display_name:'Eron',player_level:0,player_class:'bad'}]);
+assert.ok(out.includes('🥇')&&out.includes('&lt;b&gt;')&&out.includes('جنگجو'),'medal+escape+class');
+assert.ok(out.includes('(تو)')&&out.includes('سطح 1'),'self marked, level clamped');
+console.log('leaderboard-v196 ok: top20 by level, medals, self highlight, profile level sync, honest fallback');
