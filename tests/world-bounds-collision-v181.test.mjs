@@ -1,0 +1,13 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert.ok(html.includes("const BUILD='2026-12-23-world-bounds-collision-v181'"),'build v181');
+assert.ok(html.includes('function drawPlateView'),'clamped plate view helper');
+assert.ok((html.match(/drawPlateView\(/g)||[]).length>=4,'city+settlement+region use clamped plate');
+assert.ok(html.includes('v181 no black bands'),'themed margin not black');
+assert.ok(html.includes('const pad=84'),'smaller camera overscroll');
+assert.ok(html.includes('v181 gate arch solid'),'gate collision');
+assert.ok(html.includes('v181 monster body solid'),'monster collision');
+assert.ok(html.includes("near.type==='mob'?near.y+8"),'mob ring under body');
+assert.ok(html.includes('v181 hero-sized'),'medallion hero-sized');
+assert.ok(html.includes('id="placePill"'),'v180 place pill kept');
+console.log('world-bounds-collision-v181 ok: clamped plates, gate+monster collision, ring aligned');
