@@ -28,7 +28,7 @@ livingMonsterDef=function(r,zi,slot){
 const cityGroundAtlas=loadPlate(new Image(),
   'assets/city-ground-v249.webp?v='+BUILD,'high');
 plateReady(cityGroundAtlas); /* v268 start now, never plate fallback */
-let cityGroundCache=null;
+let cityGroundCache=null,cityGroundTextured=false;
 function cityTile(g,cell,px,py,w,h){
   /* v261: hash-varied inset crop + flip breaks straight seams/tiling */
   const hh=Math.abs(Math.sin(px*12.9898+py*78.233)*43758.5453)%1;
@@ -36,23 +36,32 @@ function cityTile(g,cell,px,py,w,h){
   g.save();if(flip){g.translate(px+w,py);g.scale(-1,1);px=0;py=0}
   g.drawImage(cityGroundAtlas,(cell%4)*384+ins,Math.floor(cell/4)*384+ins,
     384-ins*2,384-ins*2,px-2,py-2,w+4,h+4);g.restore()}
+function cityPattern(g,cell,scale){
+  const t=document.createElement('canvas');t.width=t.height=368;
+  t.getContext('2d').drawImage(cityGroundAtlas,(cell%4)*384+8,
+    Math.floor(cell/4)*384+8,368,368,0,0,368,368);
+  const pat=g.createPattern(t,'repeat');
+  if(pat&&pat.setTransform)pat.setTransform(new DOMMatrix().scale(scale));
+  return pat}
 function buildCityGround(){
-  /* v265 procedural cached ground: no atlas tiles, so no rectangular
-     patches, no orange-X grid, no straight cuts. Irregular stones,
-     speckled grass, radial-gradient feathered dirt aprons. */
+  /* v270 textured painted ground: grass/cobble/dirt atlas patterns with
+     wavy feathered boundaries; procedural only until atlas arrives. */
   const c=document.createElement('canvas');c.width=WORLD.w;c.height=WORLD.h;
   const g=c.getContext('2d');
   const rnd=(a,b)=>{const h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)};
-  g.fillStyle='#4a5d3a';g.fillRect(0,0,WORLD.w,WORLD.h);
+  cityGroundTextured=plateReady(cityGroundAtlas);
+  g.fillStyle=cityGroundTextured?cityPattern(g,1,.62):'#4a5d3a';
+  g.fillRect(0,0,WORLD.w,WORLD.h);
   for(let i=0;i<9000;i++){const px=rnd(i,1)*WORLD.w,py=rnd(i,2)*WORLD.h;
     g.fillStyle=['#54683f','#425434','#5d7247','#3d4f31'][i%4];
     g.beginPath();g.ellipse(px,py,14+rnd(i,3)*30,8+rnd(i,4)*16,rnd(i,5)*3,0,7);g.fill()}
   for(let i=0;i<2600;i++){const px=rnd(i,6)*WORLD.w,py=rnd(i,7)*WORLD.h;
     g.strokeStyle='rgba(120,160,90,.5)';g.lineWidth=2;g.beginPath();
     g.moveTo(px,py);g.lineTo(px+(rnd(i,8)-.5)*8,py-7-rnd(i,9)*7);g.stroke()}
-  const stoneArea=(clipFn)=>{g.save();clipFn();g.fillStyle='#565a60';
+  const stoneArea=(clipFn)=>{g.save();clipFn();
+    g.fillStyle=cityGroundTextured?cityPattern(g,0,.58):'#565a60';
     g.fillRect(0,0,WORLD.w,WORLD.h);
-    for(let gy=0;gy<WORLD.h;gy+=54)for(let gx=0;gx<WORLD.w;gx+=64){
+    for(let gy=0;!cityGroundTextured&&gy<WORLD.h;gy+=54)for(let gx=0;gx<WORLD.w;gx+=64){
       const jx=(rnd(gx,gy)-.5)*22,jy=(rnd(gy,gx)-.5)*18;
       g.fillStyle=['#60646c','#4e5258','#686c74','#585c62'][(gx+gy)%4];
       g.beginPath();g.ellipse(gx+32+jx,gy+27+jy,30+rnd(gx,gy+1)*10,
@@ -102,7 +111,7 @@ function drawCityEntity(cell,px,py,w,h,rot){
     -w/2,-h,w,h);x.restore()}
 const _drawCity249=drawCity;
 drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback */
-  if(!cityGroundCache)buildCityGround();
+  if(!cityGroundCache||(!cityGroundTextured&&plateReady(cityGroundAtlas)))buildCityGround();
   x.fillStyle='#141d18';
   x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
   /* v261 FPS: draw only the camera region of the cached ground */
