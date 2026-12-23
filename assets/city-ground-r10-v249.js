@@ -137,16 +137,18 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
     /* leave gaps at the four gates */
     if(GATES.some(g=>Math.hypot(g.x-mx,g.y-my)<260))continue;
-    ents.push({y:my+30,x:mx,f:()=>drawCityEntity(4,mx,my+30,len,116,ang)})}
+    const segs=Math.max(1,Math.round(len/220));
+    for(let k=0;k<segs;k++){const t=(k+.5)/segs,sx=a[0]+(b[0]-a[0])*t,sy=a[1]+(b[1]-a[1])*t;
+      ents.push({y:sy+30,x:sx,f:()=>drawCityEntity(4,sx,sy+30,232,104,ang)})}
   for(const v of WALL_POLY)
-    ents.push({y:v[1]+34,x:v[0],f:()=>drawCityEntity(5,v[0],v[1]+34,158,192,0)});
+    ents.push({y:v[1]+34,x:v[0],f:()=>drawCityEntity(5,v[0],v[1]+34,132,160,0)});
   for(const g of GATES){
     const side=g.id==='west'||g.id==='east';
     ents.push({y:g.y+40,x:g.x,
       f:()=>drawCityEntity(side?7:6,g.x,g.y+40,side?158:196,side?164:178,0)})}
   ents.push({y:FOUNTAIN.y+120,x:FOUNTAIN.x,f:()=>{
     drawCityEntity(8,FOUNTAIN.x,FOUNTAIN.y+120,330,302,0);drawFountain()}});
-  ents.push({y:1400,x:1520,f:()=>drawCityEntity(9,1520,1400,230,230,0)});
+  ents.push({y:1420,x:1520,f:()=>drawCityEntity(9,1520,1420,188,188,0)});
   for(const lp of [[860,700],[1188,700],[860,1300],[1188,1300],[700,1030],[1348,1030]])
     ents.push({y:lp[1],x:lp[0],f:()=>drawCityEntity(10,lp[0],lp[1],54,128,0)});
   for(const b of B){

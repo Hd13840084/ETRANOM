@@ -51,7 +51,7 @@ drawRemotePlayer=function(rp){
   if(rp.moving){const row=(rp.face==='e'||rp.face==='w')
       ?st*2+(rp.running?1:0):4+st*2+(rp.face==='s'?0:1);
     idx=row*8+(Math.floor(rp.phase*8)%8)}
-  drawFrame(plateReady(oldHeroAnim)?oldHeroAnim:heroAnim,idx,rp.x,rp.y,168,
+  drawFrame(plateReady(oldHeroAnim)?oldHeroAnim:heroAnim,idx,rp.x,rp.y,136,
     rp.dir,.96,0,0,{phase:rp.phase,moving:rp.moving});
   label(rp.x,rp.y-152,'🟢 '+rp.name+' • سطح '+fa(rp.lv),'#4ade80',21)};
 
@@ -62,7 +62,7 @@ plateReady(cityBuildingsAtlas); /* v268 start now */
 const CITY_BUILDING_CELL={guild:0,pvp:1,stable:2,smith:3,inn:4,alch:5,
   clinic:6,ench:7,temple:8,guard:9,market:10};
 function cityBuildingBox(b){
-  const f=b.fp,w=clamp((f[1]-f[0])+118,304,548),h=clamp(w*.84,292,438);
+  const f=b.fp,w=clamp((f[1]-f[0])+84,280,452),h=w; /* v271 preserve atlas aspect */
   return{x:b.x-w/2,y:b.y+82-h,w,h,baseY:b.y+82}}
 /* v269 grey ground patches deleted completely (Eron phone photo) */
 const _drawBuilding239=drawBuilding,_drawBuildingFront239=drawBuildingFront;
@@ -88,7 +88,7 @@ drawBuildingFront=function(b,photo,mw,mh){
     x.save();x.beginPath();x.rect(box.x,split,box.w,box.baseY-split);x.clip();
     x.drawImage(cityBuildingsAtlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,
       box.x,box.y,box.w,box.h);x.restore();
-    x.save();x.globalAlpha=.30;x.beginPath();
+    x.save();x.globalAlpha=.16;x.beginPath();
     x.rect(box.x,box.y,box.w,split-box.y);x.clip();
     x.drawImage(cityBuildingsAtlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,
       box.x,box.y,box.w,box.h);x.restore();

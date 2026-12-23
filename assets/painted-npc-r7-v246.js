@@ -20,7 +20,7 @@ drawNpc=function(n){
   if(st.mode==='walk')idx=row*18+3+(Math.floor(st.phase*8)%8);
   else if(st.mode==='talk')idx=row*18+(Math.sin(st.q*Math.PI*3+n.seed*4)>.25?11:1);
   else if(st.mode==='work')idx=row*18+(Math.sin(st.q*Math.PI*4+n.seed*3)>0?12:2);
-  drawFrame(npcPaintedAtlas246,idx,n.x,n.y,160,n.dir,1,0,
+  drawFrame(npcPaintedAtlas246,idx,n.x,n.y,128,n.dir,1,0,
     st.mode==='walk'?.014*n.dir:0,
     {cols:18,cell:160,phase:st.phase,moving:st.mode==='walk'});
   if(near&&near.type==='npc'&&near.b===n.b){
@@ -30,7 +30,7 @@ drawNpc=function(n){
   x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
   x.fillStyle=q&&q.state==='ready'?'#7affa8':'#ffd75e';
   x.fillText(!q||q.state==='done'?'!':q.state==='ready'?'?':'',
-    n.x+34,n.y-160+Math.sin(T*1.6+n.t)*2)};
+    n.x+34,n.y-128+Math.sin(T*1.6+n.t)*2)};
 const monstersR7Distinct=loadPlate(new Image(),
   'assets/monsters-r7-distinct-v246.webp?v='+BUILD,'high');
 const R7_EXTRA_NAMES=['گراز چرخ‌دنده‌ای','جغد ساعت','مارمولک زنگ‌زده','غول قارچی شهر',
