@@ -171,13 +171,13 @@ livingMonsterDef=function(r,zi,slot){
   const def=_livingMonsterDef239(r,zi,slot);
   if(!def||r!==1)return def;
   def.distinctCell=r1DistinctCell(zi,slot);
-  def.atlas=monstersR1Distinct;def.variant=0;
+  def.atlas=monstersR1Distinct;def.distinctAtlas=monstersR1Distinct;def.variant=0;
   if(slot>=4&&slot<8){def.name=R1_EXTRA_NAMES[(zi-1)*4+(slot-4)];
     def.drop='نشان '+def.name}
   return def};
 const _drawMonsterFull239=drawMonsterFull;
 drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
-  if(!def||def.distinctCell===undefined||!plateReady(monstersR1Distinct))
+  if(!def||def.distinctCell===undefined||!plateReady(def.distinctAtlas||monstersR1Distinct))
     return _drawMonsterFull239(def,px,py,size,dir,phase,state,alert);
   const cell=def.distinctCell,moving=state==='roam'||state==='chase'
     ||state==='return';
@@ -187,7 +187,7 @@ drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
   x.save();x.translate(px,py);x.scale(dir||1,1);
   x.fillStyle='rgba(0,0,0,.58)';x.beginPath();
   x.ellipse(0,5,size*.38,size*.105,0,0,7);x.fill();
-  drawSpriteBands(monstersR1Distinct,(cell%8)*200+6,
+  drawSpriteBands(def.distinctAtlas||monstersR1Distinct,(cell%8)*200+6,
     Math.floor(cell/8)*200+6,188,188,-size/2+lunge,-size-bob,size,size,
     phase,moving?size*.026:size*.008,lunge);
   x.restore();return true};
