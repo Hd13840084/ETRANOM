@@ -125,7 +125,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-loot-bag-v186'; /* v186 region loot+bag sell-all; v185 class skills; v184 battle card; v183 edge/label; v182 collision/interact; v181 bounds; v180 monster body+place pill; v179 region readability; v178 fresh start; v177/v176 entry+class; v174/v173 stats engine; v172 10 regions x5 zones; v168 preload; v157 settlements; v138 Ash City */
+const BUILD='2026-12-23-tap-steer-v187'; /* v187 tap-to-move steers around obstacles; v186 region loot+bag sell-all; v185 class skills; v184 battle card; v183 edge/label; v182 collision/interact; v181 bounds; v180 monster body+place pill; v179 region readability; v178 fresh start; v177/v176 entry+class; v174/v173 stats engine; v172 10 regions x5 zones; v168 preload; v157 settlements; v138 Ash City; exact v175 approved design pieces combined by code; v143 legs slower */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -546,7 +546,13 @@ function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;if(dx||dy)moveTarget=null; /* 
  if(keys.KeyW||keys.ArrowUp)dy-=1;if(keys.KeyS||keys.ArrowDown)dy+=1;
  let arrive=1;
  if(!dx&&!dy&&moveTarget){const d=dist(hero.x,hero.y,moveTarget.x,moveTarget.y);
-  if(d>18){dx=(moveTarget.x-hero.x)/d;dy=(moveTarget.y-hero.y)/d;arrive=clamp(d/120,.28,1)}else moveTarget=null} /* tap-to-move eases into arrival instead of stopping dead */
+  if(d>18){dx=(moveTarget.x-hero.x)/d;dy=(moveTarget.y-hero.y)/d;arrive=clamp(d/120,.28,1);
+   if(solidAt(hero.x+dx*78,hero.y+dy*78)){let best=null,bs=1e18; /* v187 obstacle ahead: steer around it instead of sticking head-on (camp/gate/building) */
+    for(const a of[.6,-.6,1.15,-1.15,1.7,-1.7]){const c=Math.cos(a),sn=Math.sin(a),rx=dx*c-dy*sn,ry=dx*sn+dy*c;
+     if(solidAt(hero.x+rx*78,hero.y+ry*78))continue;
+     const score=dist(hero.x+rx*78,hero.y+ry*78,moveTarget.x,moveTarget.y)+Math.abs(a)*40;
+     if(score<bs){bs=score;best=[rx,ry]}}
+    if(best){dx=best[0];dy=best[1]}}}else moveTarget=null} /* tap-to-move eases into arrival instead of stopping dead */
  const m=Math.hypot(dx,dy),mag=Math.min(1,m),want=m>.12;
  if(m>0){dx/=m;dy/=m} /* unit direction; input magnitude controls speed once, not twice */
  const wantRun=want&&(mag>.82||keys.ShiftLeft||keys.ShiftRight||S.mount>Date.now());
@@ -573,7 +579,7 @@ function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;if(dx||dy)moveTarget=null; /* 
   hero.dust.push({x:hero.x-hero.dir*16,y:hero.y+5,a:0}); /* dust only on a real footfall */
  hero.lean+=(((hero.running?.052:.018)*hero.dir*(Math.abs(vx)>.35?1:.35))-hero.lean)*Math.min(1,dt*7); /* natural forward lean */
  hero.sway=Math.sin(hero.phase*Math.PI/3.9)*(hero.running?2.4:1.5); /* hip/shoulder sway, weight shifts foot to foot */
- if(moved<sp*.12){hero.vx*=.35;hero.vy*=.35;if(moveTarget&&!holdTarget)moveTarget=null}} /* blocked: settle against wall, no pushing jitter */
+ if(moved<sp*.12){hero.vx*=.35;hero.vy*=.35;hero.stuckT=(hero.stuckT||0)+dt;if(moveTarget&&!holdTarget&&hero.stuckT>.9){moveTarget=null;hero.stuckT=0}}else hero.stuckT=0 /* v187 give steering time to round the obstacle before giving up the tap target */} /* blocked: settle against wall, no pushing jitter */
 function findNear(){if(entranceAnim)return null;let best=null,bd=1e9;const consider=(o,d)=>{if(d<bd){bd=d;best=o}};
  if(scene==='in'){const z=indoorSize(),kp=z.keeper;consider({type:'keeper',label:'✋ صحبت با '+curB.npc},dist(hero.x,hero.y,kp[0],kp[1]));
   consider({type:'exit',label:'⬇️ خروج از '+curB.name},dist(hero.x,hero.y,z.cx,1660));
