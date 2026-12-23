@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8');
+const craft=fs.readFileSync('assets/difficulty-craft-v218.js','utf8');
+assert(/v35[5-9]|v3[6-9]\d|v[4-9]\d\d/.test(idx));
+assert(craft.includes('function cheapestNamedLoot'));
+assert(craft.includes('a.value-b.value'));
+assert(craft.includes('function namedEnchantChance'));
+assert(craft.includes('v>=150?.95:v>=50?.85:.75'));
+assert(craft.includes('function enchantNamedLoot'));
+assert(craft.includes('delete S.loot.named[cat.name]'));
+assert(craft.includes('__namedCatalyst355'));
+console.log('named-catalyst-v355 ok');

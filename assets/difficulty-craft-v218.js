@@ -16,12 +16,20 @@ const RECIPES=[
 ['چکش آهن سرد','🔨',3,10,4,0,'حمله +۴'],['سپر صدف طوفان','🐚',4,12,0,4,'دفاع +۴'],
 ['تیغه هاگ نورانی','🍄',6,16,7,0,'حمله +۷'],['زره یخ ابدی','❄️',9,24,0,9,'دفاع +۹'],
 ['شمشیر تاج خاکستر','👑',10,40,14,6,'حمله +۱۴ دفاع +۶']];
-function showCraft(){let h='<h2>🔥 کورهٔ خاکستر — ساخت‌وساز و افسون</h2><div class="sub">مواد منطقه‌ها را در کورهٔ خاکستر به تجهیزات تبدیل کن. افسون با پوست خاکستر شانس دارد و شکستش ماده را می‌سوزاند.</div>';
+function cheapestNamedLoot(){const opts=Object.entries((S.loot&&S.loot.named)||{}).filter(([,q])=>q>0).map(([name,qty])=>({name,qty,value:typeof namedLootValue==='function'?namedLootValue(name):16}));opts.sort((a,b)=>a.value-b.value||a.name.localeCompare(b.name,'fa'));return opts[0]||null} /* v355 cheapest named catalyst, never burn the dearest drop by accident */
+function namedEnchantChance(v){return v>=150?.95:v>=50?.85:.75}
+function showCraft(){if(!S.loot||typeof S.loot!=='object')S.loot={};let h='<h2>🔥 کورهٔ خاکستر — ساخت‌وساز و افسون</h2><div class="sub">مواد منطقه‌ها را در کورهٔ خاکستر به تجهیزات تبدیل کن. افسون با پوست خاکستر شانس دارد و شکستش ماده را می‌سوزاند.</div>';
 for(let i=0;i<RECIPES.length;i++){const r=RECIPES[i],have=S.loot['r'+r[2]]||0;
 h+=IT+r[1]+' <b>'+r[0]+'</b> — '+r[6]+'<br>مواد: '+fa(have)+' از '+fa(r[3])+' '+(REGION_LOOT[r[2]-1][1]+' '+REGION_LOOT[r[2]-1][0])+' (منطقه '+fa(r[2])+' — '+REGIONS[r[2]-1].name+')'+
 '<div class="row"><button class="btn gold" onclick="craftItem('+i+')">🔥 ساختن</button></div></div>'}
 h+=IT+'🔮 <b>افسون خاکستر</b> — ۳ پوست خاکستر، شانس ۶۵٪ حمله +۲، شکست ماده را می‌سوزاند'+
 '<div class="row"><button class="btn" onclick="enchantAsh()">🔮 افسون کردن</button></div></div>';
+const cat=cheapestNamedLoot();
+if(cat){const ch=Math.round(namedEnchantChance(cat.value)*100);
+h+=IT+'🎁 <b>افسون با غنیمت نام‌دار</b> — ارزان‌ترین غنیمتت «'+escHtml(cat.name)+'» (ارزش نزد رن 🪙 '+fa(cat.value)+'، داری '+fa(cat.qty)+') در کوره می‌سوزد؛ شانس '+fa(ch)+'٪ حمله +۲، شکست غنیمت را می‌سوزاند. غنیمت گران‌تر دست نمی‌خورد.'+
+'<div class="row"><button class="btn gold" onclick="enchantNamedLoot()">🎁 افسون با '+escHtml(cat.name)+'</button></div></div>'}
+else h+=IT+'🎁 <b>افسون با غنیمت نام‌دار</b> — هنوز غنیمت نام‌دار هیولا نداری؛ از هیولاها دراپ نام‌دار بگیر تا کوره با شانس بالاتر افسون کند.</div>';
+window.__namedCatalyst355={cheapestOnly:true,chanceByValue:true};
 openPanel(h+closeBtn)}
 function craftItem(i){const r=RECIPES[i],key='r'+r[2];
 if((S.loot[key]||0)<r[3])return toast(REGION_LOOT[r[2]-1][0]+' کم است؛ '+fa(r[3])+' لازم است.');
@@ -31,3 +39,9 @@ function enchantAsh(){if(S.skin<3)return toast('۳ پوست خاکستر لاز�
 S.skin-=3;if(Math.random()<.65){S.atkBonus=(S.atkBonus||0)+2;refreshHeroStats();toast('🔮 افسون گرفت؛ حمله +۲')}
 else toast('💨 افسون شکست و پوست‌ها سوخت.');
 hud();save();showCraft()}
+
+function enchantNamedLoot(){const cat=cheapestNamedLoot();if(!cat)return toast('غنیمت نام‌داری برای افسون نداری.');
+S.loot.named[cat.name]--;if(S.loot.named[cat.name]<=0)delete S.loot.named[cat.name];
+if(Math.random()<namedEnchantChance(cat.value)){S.atkBonus=(S.atkBonus||0)+2;refreshHeroStats();toast('🎁 افسون «'+cat.name+'» گرفت؛ حمله +۲')}
+else toast('💨 افسون «'+cat.name+'» شکست و غنیمت سوخت.');
+hud();save();showCraft()} /* v355 named loot catalyst in ash forge */
