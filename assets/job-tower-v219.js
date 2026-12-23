@@ -5,7 +5,14 @@
    destroying 10% of a random bonus; skill stones from bosses, fusion. */
 const TOWER_ITEMS=[['⚔️','تیغه قدرت','str'],['🌀','چکمه چابکی','agi'],['🔮','گوی هوش','int'],
 ['✨','مهر اراده','spi'],['❤️','قلب بنیه','vit'],['🎯','چشم دقت','acc'],['💨','باد سرعت','spd'],['🍀','سکه شانس','luk']];
-function towerState(){if(!S.tower)S.tower={floor:0,stats:{},lockUntil:0,choices:null};return S.tower}
+function towerState(){if(!S.tower||typeof S.tower!=='object')S.tower={floor:0,stats:{},lockUntil:0,choices:null};
+const t=S.tower;t.floor=Math.max(0,Math.min(10,Math.floor(t.floor)||0));
+t.lockUntil=Math.max(0,Math.min(120,Math.floor(t.lockUntil)||0));
+if(!t.stats||typeof t.stats!=='object')t.stats={};
+for(const k of Object.keys(t.stats))if(!TOWER_ITEMS.some(c=>c[2]===k)||!isFinite(t.stats[k]))delete t.stats[k];
+else t.stats[k]=Math.max(0,Math.min(200,Math.floor(t.stats[k])));
+if(t.choices&&(!Array.isArray(t.choices)||!t.choices.length))t.choices=null;return t}
+window.__jobStateCaps375={souls:1000000,stones:10000,cursedLeft:50,towerFloor:10,lockUntil:120};
 function showTower(){const t=towerState();
 let h='<h2>🗼 برج تغییر شغل</h2><div class="sub">از صفر، ۱۰ طبقه. بعد از هر باس طبقه یک آیتم با آمار روشن انتخاب می‌کنی؛ بالای برج سیستم از آمار جمع‌شده‌ات ۲ تا ۳ شغل پیشنهاد می‌دهد. انتخاب نکردن هم آزاد است. بعدش تا ۲۰ سطح قفل است.</div>';
 if(t.choices){h+='<div class="item"><b>آیتم طبقه '+fa(t.floor)+' را انتخاب کن:</b></div>';
