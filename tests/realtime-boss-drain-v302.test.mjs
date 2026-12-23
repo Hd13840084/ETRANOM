@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-region-identity-v304/);
-assert.match(idx,/assets\/realtime-boss-drain-v302\.js\?v=304/);
+assert.match(idx,/2026-12-23-dungeon-identity-v305/);
+assert.match(idx,/assets\/realtime-boss-drain-v302\.js\?v=305/);
 assert.ok(!idx.includes('?v=301'),'stale v301 script cache query remains');
 assert.match(idx,/return presenceChannel\.send/,
   'group broadcast must return its promise so it can be drained');

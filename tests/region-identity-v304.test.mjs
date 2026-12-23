@@ -1,9 +1,9 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/region-identity-v304.js','utf8');
-assert.match(idx,/etranom-build" content="2026-12-23-region-identity-v304"/);
-assert.match(idx,/const BUILD='2026-12-23-region-identity-v304'/);
-assert.match(idx,/assets\/region-identity-v304\.js\?v=304/);
+assert.match(idx,/etranom-build" content="2026-12-23-dungeon-identity-v305"/);
+assert.match(idx,/const BUILD='2026-12-23-dungeon-identity-v305'/);
+assert.match(idx,/assets\/region-identity-v304\.js\?v=305/);
 for(const name of ['جنگل سوخته','باتلاق پژواک','کوهستان آهن سرد','ساحل طوفان نمک',
  'بیابان شیشه‌ای','جنگل قارچ نورانی','شهر ویران ساعت‌ها','آتشفشان قلب زمین',
  'تالار یخ ابدی','شکاف آسمان و تاج خاکستر'])assert.ok(idx.includes(name),'missing region '+name);
