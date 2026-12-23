@@ -34,9 +34,9 @@ function moveLiving(e,tx,ty,sp,dt){const d=dist(e.x,e.y,tx,ty);if(d<8)return tru
 function startLivingBattle(e,pack){if(battle||panelOpen||Date.now()<livingCooldownUntil)return;
   const i=sceneInfo(),z=zoneObj(i.r,i.zi);
   const mates=pack.filter(m=>m!==e&&m.pack===e.pack&&e.pack>=0&&!m.deadUntil).slice(0,2);
-  const mob={...z,mi:e.slot<4?e.slot:0,mob:e.def.name,mobIcon:'🐺',def:e.def,livingId:e.id,packMates:mates.map(m=>m.def.name)};
+  const mob={...z,mi:e.slot<4?e.slot:0,mob:e.def.name,def:e.def,livingId:e.id,packMates:mates.map(m=>m.def.name)};
   livingCooldownUntil=Date.now()+6000;startBattle(mob);
-  if(mates.length&&battle)battle.log.push('🐺 '+fa(mates.length+1)+' هیولای هم‌گله وارد نبرد شدند: '+mates.map(m=>m.def.name).join('، '))}
+  if(mates.length&&battle)battle.log.push(fa(mates.length+1)+' هیولای هم‌گله وارد نبرد شدند: '+e.def.name+' و '+mates.map(m=>m.def.name).join('، ')+' — جان و حمله گله بیشتر است.')}
 function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||panelOpen||authOpen)return;
   const list=spawnLiving(i.r,i.zi),now=Date.now();
   for(const e of list){if(e.deadUntil){if(now>e.deadUntil&&dist(e.x,e.y,hero.x,hero.y)>620){e.deadUntil=0;e.x=e.homeX;e.y=e.homeY;e.state='roam';e.hpFrac=1}continue}

@@ -1,6 +1,6 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8'),m=fs.readFileSync('assets/mail-mount-story-v222.js','utf8');
-assert(idx.includes('rental-mount-identity-v342'));
+assert(idx.includes('pack-battle-v343'));
 for(const k of ['stable','farm','cart'])assert(idx.includes("rentMount('"+k+"')"),k);
 assert(!idx.includes('S.mount=Date.now()+120000'));
 for(const n of ['اسب اصطبل میرا','اسب جنگل مزرعه','گاری گوزن خارپوش'])assert(m.includes(n),n);
