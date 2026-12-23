@@ -18,7 +18,8 @@ label=function(px,py,text,acc,size,noStack){
    settlement names only, no overlap; panel opens at top (index). --- */
 function worldMapHtml309(){
   const info=typeof sceneInfo==='function'?sceneInfo():null;
-  const curRegion=info?info.r:0;
+  const curRegion=info?info.r:(scene==='bossroom'&&typeof bossRoom!=='undefined'&&bossRoom?bossRoom.r:0); /* v635 boss room marks its own region on the world map */
+  const curPlace=scene==='in'&&typeof curB!=='undefined'&&curB?(curB.returnScene||'city'):scene; /* v636 interior marks its city/settlement, red dot never vanishes indoors */
   const node=(cx,cy,r,fill,stroke,icon,name,sub,active)=>`
     <g><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"
       stroke="${active?'#ff5a5a':stroke}" stroke-width="${active?5:3}"/>
@@ -59,11 +60,11 @@ function worldMapHtml309(){
       stroke="#c9b489" stroke-width="8" stroke-linecap="round"/>
     <path d="M446 516 C540 548 584 578 628 604" stroke="#9a7d55"
       stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="12 8"/>
-    ${node(380,478,44,'#3a2a18','#ffd75e','🏰','شهر خاکستر','فواره کریستال',scene==='city')}
-    ${node(120,478,38,'#24402c','#7affa8','🌲','روت‌وود','چاه روت‌وود',scene==='rootwood')}
-    ${node(640,478,38,'#3a3438','#ffb04a','⛏️','آیرون‌هالو','آتش مرکزی',scene==='ironhollow')}
-    ${node(380,628,38,'#4a4020','#ffd75e','🌾','گرین‌فیلد','چاه گرین‌فیلد',scene==='grainfield')} /* v318 bottom note clear of nodes */
-    ${node(640,628,38,'#2c3a24','#9fe8a8','🏡','بیرون شهر','۱۰ منطقه خانه',scene==='outside')}
+    ${node(380,478,44,'#3a2a18','#ffd75e','🏰','شهر خاکستر','فواره کریستال',curPlace==='city')}
+    ${node(120,478,38,'#24402c','#7affa8','🌲','روت‌وود','چاه روت‌وود',curPlace==='rootwood')}
+    ${node(640,478,38,'#3a3438','#ffb04a','⛏️','آیرون‌هالو','آتش مرکزی',curPlace==='ironhollow')}
+    ${node(380,628,38,'#4a4020','#ffd75e','🌾','گرین‌فیلد','چاه گرین‌فیلد',curPlace==='grainfield')} /* v318 bottom note clear of nodes */
+    ${node(640,628,38,'#2c3a24','#9fe8a8','🏡','بیرون شهر','۱۰ منطقه خانه',curPlace==='outside')}
     <text x="380" y="772" text-anchor="middle" font-size="15" fill="#cbb8ff">
       نقطه قرمز جای توست؛ سفر با راه رفتن از دروازه‌هاست، نه با دکمه سفر.</text>
   </svg>`;
@@ -172,6 +173,17 @@ drawMini=function(){
       path([[0,OUT_H/2],[OUT_W,OUT_H/2]],'#9a7d55',7);
       dot(OUT_W/2,OUT_H-600,'#ffd75e',7);
       tag(X(OUT_W/2),Y(OUT_H-600)-12,'دروازه');
+      /* v637 outside minimap: every housing district numbered, central
+         plaza named, own plot marked so the huge land is navigable */
+      if(typeof DISTRICTS!=='undefined')
+        for(let d=1;d<=10;d++){const r=districtRect(d);
+          tag(X(r.x+r.w/2),Y(r.y+r.h/2)+6,fa(d),'#ffe9a8')}
+      dot(OUT_W/2,OUT_H/2,'#7fd4e8',8);
+      tag(X(OUT_W/2),Y(OUT_H/2)-14,'میدان مرکزی','#9fe8ff');
+      if(typeof S!=='undefined'&&S.plot&&typeof plotPos==='function'){
+        const pp=plotPos(S.plot.district,S.plot.plot);
+        dot(pp.x,pp.y,'#7affa8',9);
+        tag(X(pp.x),Y(pp.y)-14,'خانه تو','#7affa8')}
     }else if(scene==='in'){title=curB?curB.name:'داخل ساختمان';
       /* v554 interior schematic, never empty green */
       const z=indoorSize();m.strokeStyle='#d4af37';m.lineWidth=4;

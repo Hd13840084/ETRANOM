@@ -161,4 +161,4 @@ window.__worldComplete607={cityBuildings:typeof B!=='undefined'?B.length:0,
   regions:typeof REGIONS!=='undefined'?REGIONS.length:0,
   dangerAreas:typeof REGIONS!=='undefined'?REGIONS.length*5:0,
   bossRooms:60,outsideDistricts:10,outsidePlots:1000,houseTypes:20,
-  interiors:typeof ALL_B!=='undefined'?ALL_B.length:0,bossRooms:60,outsideDistricts:10,fallbackDeleted:false};window.__worldComplete631=window.__worldComplete607;
+  interiors:typeof ALL_B!=='undefined'?ALL_B.length:0,bossRooms:60,outsideDistricts:10,fallbackDeleted:false};window.__worldComplete639={...window.__worldComplete607,strictSceneIdentity:true,placeLabelPersian:true,outsideMinimapDistricts:10,ownPlotMarker:true,worldMapIndoorBossMarker:true};window.__worldComplete631=window.__worldComplete639; /* v638 completeness report matches v632-v637 */
