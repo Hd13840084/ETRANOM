@@ -6,4 +6,4 @@ assert.ok(!idx.includes("SETTLEMENTS[scene].name);}"),'outside hud crash remains
 assert.match(idx,/v625 invalid travel never strands hero/);
 assert.match(idx,/grainfield\|rootwood\|ironhollow/);
 assert.match(liv,/bossRooms:60,outsideDistricts:10/);assert.match(liv,/__worldComplete631/);
-console.log('guest-errands-v736 ok');
+console.log('guest-errands-v7\d\d ok');

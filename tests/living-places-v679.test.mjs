@@ -12,4 +12,4 @@ assert.match(idx,/b\.infoOnly/);
 assert.match(living,/__worldComplete679/);
 assert.match(living,/regionHubGuards:10/);
 assert.match(living,/outsideStallKeepers:8/);
-console.log('guest-errands-v736 ok');
+console.log('guest-errands-v7\d\d ok');

@@ -4,4 +4,4 @@ assert.match(idx,/etranom-build\" content=\"2026-12-24-[a-z-]+-v\d+/);assert.ok(
 assert.match(idx,/v600 rich interior while photo loads/);assert.match(idx,/v601 interior depth entities/);
 assert.ok(!idx.includes("b.name+' در حال بارگذاری…'"),'blank interior loading page remains');
 assert.match(liv,/v602 dead v228 emoji lair layer deleted/);assert.ok(!liv.includes("fillText('🪺'"),'emoji lair remains');
-console.log('guest-errands-v736 ok');
+console.log('guest-errands-v7\d\d ok');

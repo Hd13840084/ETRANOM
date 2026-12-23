@@ -40,7 +40,7 @@ drawCityEntity=function(cell,px,py,w,h,rot){
     Math.floor(cell/4)*384+inset,384-inset*2,384-inset*2,
     -w/2,-h,w,h);x.restore()};
 const SETTLE_GROUND={
-  grainfield:{base:1,road:2,plaza:2,tint:'rgba(226,184,82,.16)', /* v714 warm dirt plaza/path, no grey X tile */
+  grainfield:{base:1,road:2,plaza:2,tint:'rgba(238,190,92,.30)' /* v737 warm dirt, no cold grey */, /* v714 warm dirt plaza/path, no grey X tile */
     field:'rgba(226,190,92,.20)',fieldBox:[120,1420,760,520]},
   rootwood:{base:1,road:2,plaza:2,tint:'rgba(38,92,54,.18)',
     field:'rgba(30,76,44,.22)',fieldBox:[120,120,760,520]},
@@ -51,7 +51,7 @@ function settleTile(g,cell,px,py,w,h){cityTile(g,cell,px,py,w,h)}
 function settlePath(g,cell,x0,y0,x1,y1,width){
   const len=Math.hypot(x1-x0,y1-y0),ang=Math.atan2(y1-y0,x1-x0);
   g.save();g.translate(x0,y0);g.rotate(ang);
-  g.beginPath();g.rect(0,-width/2,len,width);g.clip();
+  g.beginPath();for(let tx=0;tx<=len;tx+=64){const yy=-width/2+Math.sin(tx*.018)*10;tx===0?g.moveTo(tx,yy):g.lineTo(tx,yy)}for(let tx=len;tx>=0;tx-=64)g.lineTo(tx,width/2+Math.sin(tx*.018+2)*10);g.closePath();g.clip(); /* v737 wavy path edge, no vertical seam */
   for(let tx=-64;tx<len+64;tx+=192)
     settleTile(g,cell,tx,-width/2-32,192,width+64);
   g.restore();
@@ -75,7 +75,7 @@ function buildSettlementGround(id){
   const st=SETTLEMENTS[id],th=SETTLE_GROUND[id];
   const c=document.createElement('canvas');c.width=2048;c.height=2027;
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;
-  g.fillStyle=id==='rootwood'?'#2d4a32':id==='ironhollow'?'#554a42':'#66703f';
+  g.fillStyle=id==='rootwood'?'#3f6b3a':id==='ironhollow'?'#6b5540':'#7d9448' /* v737 bright warm base */;
   g.fillRect(0,0,2048,2027); /* v290 never a black/transparent ground */
   for(let ty=0;ty<2027;ty+=256)for(let tx=0;tx<2048;tx+=256)
     settleTile(g,th.base,tx,ty,256,256);
@@ -107,7 +107,7 @@ function buildSettlementGround(id){
     gr.addColorStop(1,'rgba(96,80,58,0)');
     g.save();g.fillStyle=gr;g.translate(b.x,b.y+16);g.scale(1,.46);
     g.beginPath();g.arc(0,0,230,0,7);g.fill();g.restore()} /* v309 soft dirt apron, no rectangular grey seam */
-    settlePath(g,th.road,st.center[0],st.center[1],b.x,b.y+58,132)}
+    settlePath(g,th.road,st.center[0],st.center[1],typeof entranceX==='function'?entranceX(b):b.x,b.y+58,132) /* v738 path reaches real door */}
   /* v319 circular plaza disc with feathered rim, never a square
      tile block / dead rectangular layer on the grass */
   g.save();g.beginPath();

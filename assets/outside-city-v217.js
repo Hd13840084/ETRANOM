@@ -27,7 +27,7 @@ const r=await supabase.rpc(fn,args||{});if(r.error)throw r.error;return accountC
 catch(e){if(accountCurrent502(uid502))toast('🏡 بیرون شهر هنوز روی سرور فعال نشده است.');return null}}
 async function loadOutsidePlots(){const r=await outsideRpc('etranom_outside_map_v217',{});
 if(Array.isArray(r)){outsidePlots=r;outsideLoaded=true;
-const mine=r.find(v=>v.mine);if(mine)S.plot={district:mine.district,plot:mine.plot,type:mine.house_type};
+const mine=r.find(v=>v.mine);if(mine)S.plot={district:mine.district,plot:mine.plot,type:mine.house_type};else{S.plot=null;S.houseBuild=null} /* v744 no stale plot from previous account */
 save()}}
 function enterOutside(){travelTo('outside',OUT_W/2,OUT_H-600,'n');
 toast('🏡 وارد بیرون شهر شدی؛ سرزمین خانهٔ بازیکن‌ها.');loadOutsidePlots()}
@@ -40,7 +40,7 @@ function houseLevel(type){return 1+(type-1)*5}
 async function showPlot(d,p){const occ=outsidePlots.find(v=>v.district===d&&v.plot===p);
 const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
 let h='<h2>🏡 '+DISTRICTS[d-1][0]+' — قطعه '+fa(p)+'</h2>';
-if(occ&&!mine)h+='<div class="sub">خانهٔ '+escHtml(occ.hero_name||'بازیکن')+' — '+(HOUSE_TYPES[occ.house_type-1]||'')+'. بازدید خواندنی است؛ داخل خانهٔ دیگران نمی‌شوی.</div>';
+if(occ&&!mine)h+='<div class="sub">خانهٔ '+escHtml(occ.hero_name||'بازیکن')+' — '+(occ.house_type>0?HOUSE_TYPES[occ.house_type-1]:'زمین خالی، هنوز خانه‌ای ساخته نشده')+'. بازدید خواندنی است؛ داخل خانهٔ دیگران نمی‌شوی.</div>';
 else if(mine){const t=myPlot().type||1;
 h+='<div class="sub">خانهٔ تو: <b>'+HOUSE_TYPES[t-1]+'</b> — با خانهٔ خاکستر یکی است؛ آتشدان، انبار روح و باغ همان‌جا کار می‌کند.</div>';
 h+='<div class="row"><button class="btn gold" onclick="showAshHome()">🔥 خانهٔ خاکستر من</button></div>';
@@ -102,7 +102,7 @@ function drawPlot(d,p,q){const occ=outsidePlots.find(v=>v.district===d&&v.plot==
 const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
 x.strokeStyle=mine?'#ffd75e':'rgba(255,233,168,.5)';x.lineWidth=mine?4:2;
 x.strokeRect(q.x-170,q.y-150,340,300);
-if(occ||mine){const t=(mine?myPlot().type:occ.house_type)||1;
+if(occ||mine){const t=(mine?myPlot().type:occ.house_type)||0 /* v744 empty plot is not a finished cabin */;
 if(plateReady(houseAtlas)){const col=(t-1)%5,row=Math.floor((t-1)/5),size=300+(t-1)*9;
 x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(q.x,q.y+8,size*.36,size*.11,0,0,7);x.fill();
 x.drawImage(houseAtlas,col*200,row*200,200,200,q.x-size/2,q.y-size+10,size,size)}

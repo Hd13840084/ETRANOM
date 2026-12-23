@@ -52,7 +52,7 @@ function softenGround290(canvas,seed){
     const px=rnd()*2048,py=rnd()*2027;
     g.save();
     g.globalAlpha=.05+rnd()*.08;
-    g.fillStyle=i%3?'#000000':'#ffffff';
+    g.fillStyle=i%3?'rgba(120,90,40,1)':'rgba(255,240,200,1)'; /* v737 warm patches only */
     g.beginPath();
     g.ellipse(px,py,60+rnd()*190,24+rnd()*70,rnd()*3,0,7);
     g.fill();g.restore();
@@ -64,7 +64,7 @@ function softenGround290(canvas,seed){
     const px=(i%2?gx+(rnd()-.5)*150:rnd()*2048);
     const py=(i%2?rnd()*2027:gy+(rnd()-.5)*150);
     g.save();g.globalAlpha=.05+rnd()*.09;
-    g.fillStyle=i%3?'#000000':'#ffffff';g.beginPath();
+    g.fillStyle=i%3?'rgba(120,90,40,1)':'rgba(255,240,200,1)';g.beginPath();
     g.ellipse(px,py,18+rnd()*54,8+rnd()*22,rnd()*3,0,7);g.fill();g.restore();
   }
 }

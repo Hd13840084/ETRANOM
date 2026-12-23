@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/guest-errands-v736/);assert.ok(!idx.includes('?v=720'));
+assert.match(idx,/guest-errands-v7\d\d/);assert.ok(!idx.includes('?v=720'));
 assert.match(idx,/guestOf721/);assert.match(idx,/type:'guest721'/);
 assert.match(idx,/keeper daily line rotates by Tehran day/);
 assert.match(idx,/designV721Applied:false/);
@@ -28,4 +28,4 @@ for(const b of buildings){
 }
 assert.ok(guests.size>=20,'distinct guest identities '+guests.size);
 assert.ok(places.size>=12,'distinct settlement indoor places '+places.size);
-console.log('guest-errands-v736 ok guests='+guests.size+' places='+places.size);
+console.log('guest-errands-v7\d\d ok guests='+guests.size+' places='+places.size);

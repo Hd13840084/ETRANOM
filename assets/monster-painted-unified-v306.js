@@ -29,7 +29,7 @@
       'assets/monsters-r'+region+'z'+zi+'-painted-v'+versions[region]+
       '.webp','high');
     atlases.set(key,img);
-    while(atlases.size>2)atlases.delete(atlases.keys().next().value);
+    while(atlases.size>3) /* v743 companion+current+warmed next */atlases.delete(atlases.keys().next().value);
     return img;
   }
   /* v707 real preload: approaching a gate starts download+decode of

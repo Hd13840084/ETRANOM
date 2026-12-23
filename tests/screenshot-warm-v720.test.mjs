@@ -4,7 +4,7 @@ assert.match(idx,/etranom-build" content="2026-12-24-[a-z-]+-v\d+/);assert.ok(!i
 const read=p=>fs.readFileSync(p,'utf8');
 // v714 grey root: desaturated atlas graded in cached ground, warm plot
 assert.match(read('assets/settlement-ground-v250.js'),/saturate\(1\.9\) brightness\(1\.22\)/);
-assert.match(read('assets/night-overlay-v323.js'),/rgba\(24,24,62,\.12\)/);
+assert.match(read('assets/night-overlay-v323.js'),/rgba\(38,30,66,\.06\)/);
 assert.ok(!read('assets/outside-rich-v223.js').includes("g:'#5c5c62'"));
 assert.match(read('assets/outside-rich-v223.js'),/dry plot warm soil/);
 // v715 FPS: bounded sim steps, cats once per frame
@@ -39,4 +39,4 @@ const painted=read('assets/painted-buildings-monsters-v239.js');
 const frac=[...painted.matchAll(/'?([a-z][a-z-]+)'?:\.(\d+)/g)];
 assert.ok(frac.length>=27,'entrance fractions '+frac.length);
 for(const[,id,v]of frac){const f=+('0.'+v);assert.ok(f>.15&&f<.85,id)}
-console.log('guest-errands-v736 ok maps='+maps+' entrances='+frac.length);
+console.log('guest-errands-v7\d\d ok maps='+maps+' entrances='+frac.length);

@@ -1,0 +1,17 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const s=read('index.html'),a=read('assets/live-faults-v744.js');
+assert.match(s,/live-faults-v744/);assert.ok(!s.includes('?v=736'));
+assert.match(s,/budget=W\*H>1200000\?460000/);assert.match(s,/Math\.max\(\.34,DPR/);
+assert.match(s,/ALL_B\.findIndex\(v=>v\.id===b\.id\)/);
+assert.ok(!/MOB_POINTS\.slice[\s\S]{0,300}type:'mob'/.test(s.split('function findNear')[1].split('function interact')[0]));
+assert.match(s,/painted-v'\+pv\+'\.webp' \/\* v742/);
+assert.match(s,/src\.includes\('\?'\)/);
+assert.match(s,/mats:null,plot:null,houseBuild:null/);
+assert.match(a,/entrancePriority:true/);assert.match(a,/stableExit:true/);
+assert.match(a,/bossVictorySafe:true/);assert.match(a,/miniDoorPriority:true/);
+assert.match(a,/richCityV291Applied:false,interiorDesignV721Applied:false/);
+assert.match(read('assets/monster-painted-unified-v306.js'),/atlases\.size>3/);
+assert.match(read('assets/outside-city-v217.js'),/no stale plot from previous account/);
+assert.match(read('database/etranom-house-type-zero-v744.sql'),/house_type between 0 and 20/);
+console.log('live-faults-v744 ok');

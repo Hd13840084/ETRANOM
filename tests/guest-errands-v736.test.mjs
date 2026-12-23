@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const s=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.match(s,/guest-errands-v736/);assert.ok(!s.includes('?v=728'));
+assert.match(s,/guestErrands736/);assert.ok(!/\?v=7(28|36)/.test(s));
 assert.match(s,/GUEST_NAMES721\[i%GUEST_NAMES721\.length\]/);
 assert.match(s,/guestErrands:\{\}/);assert.match(s,/v730 guest errands sanitized both restore paths/);
 assert.match(s,/function guestErrandOf729/);assert.match(s,/event:base\.event/);
@@ -8,4 +8,4 @@ assert.match(s,/function acceptGuestErrand729/);assert.match(s,/function turnGue
 assert.match(s,/v735 real service event completes guest errand/);
 assert.match(s,/v736 guest errand tracked/);assert.match(s,/uniqueGuests:27,dailyErrands:27/);
 assert.match(s,/designV721Applied:false,richCityV291Applied:false,newSql:false,extraButton:false/);
-console.log('guest-errands-v736 ok');
+console.log('guest-errands-v7\d\d ok');

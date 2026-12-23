@@ -275,8 +275,8 @@ outLine([[q.x+133,q.y+158],[q.x+133,q.y+96]],11,'#5a4030');
 outPoly([[q.x+82,q.y+66],[q.x+186,q.y+62],[q.x+182,q.y+106],[q.x+86,q.y+110]],'#a87f52');
 label(q.x+134,q.y+86,'قطعه '+fa(p),'#fff2c4',19,true);
 const building253=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
-if((occ||mine)&&!building253){const t=(mine?myPlot().type:occ.house_type)||1; /* v283 one house entity: construction stage replaces finished house, never both */
-const size=380+Math.min(19,t-1)*11;
+if((occ||mine)&&!building253&&(mine?myPlot().type:occ.house_type)>0){const t=(mine?myPlot().type:occ.house_type)||0 /* v744 empty plot is not a finished cabin */; /* v283 one house entity: construction stage replaces finished house, never both */
+const size=Math.min(330,300+Math.min(19,t-1)*4) /* v744 house never overlaps neighbours */;
 x.fillStyle='rgba(0,0,0,.30)';x.beginPath();x.moveTo(q.x-size*.42,q.y+26);x.lineTo(q.x+size*.42,q.y+26);x.lineTo(q.x+size*.42+72,q.y+62);x.lineTo(q.x-size*.42+72,q.y+62);x.closePath();x.fill();
 outShadow(q.x,q.y+30,size*.44);
 /* v591 house stone foundation tapered + individual stones */
