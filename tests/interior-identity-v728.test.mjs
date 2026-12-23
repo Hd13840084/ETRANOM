@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/fast-entry-settlement-interiors-v760/);assert.ok(!idx.includes('?v=720'));
+assert.match(idx,/audit-fixes-v768/);assert.ok(!idx.includes('?v=720'));
 assert.match(idx,/guestOf721/);assert.match(idx,/type:'guest721'/);
 assert.match(idx,/keeper daily line rotates by Tehran day/);
 assert.match(idx,/designV721Applied:true/);
