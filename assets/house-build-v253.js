@@ -1,0 +1,167 @@
+/* v253: real five-stage construction flow. Claiming a plot no longer grants
+   a finished cabin and upgrading no longer finishes instantly: the carpenter
+   records a plan, each stage has its own materials, materials can be
+   delivered gradually and saved on the plot, and only a complete stage can
+   be built. Server state is mirrored through v253 RPCs when available;
+   local save remains the offline fallback. */
+function houseBuildState253(){
+  const m=myPlot();if(!m)return null;
+  if(!S.houseBuild||S.houseBuild.district!==m.district||S.houseBuild.plot!==m.plot){
+    S.houseBuild={district:m.district,plot:m.plot,type:0,stage:5,delivered:{},complete:true};
+  }
+  S.houseBuild.delivered=S.houseBuild.delivered||{};
+  return S.houseBuild;
+}
+async function houseRpc253(fn,args){
+  if(!supabase||!currentUser)return null;
+  try{const r=await supabase.rpc(fn,args||{});return r.error?null:r.data}catch(e){return null}
+}
+function houseStageName253(stage){
+  return['پی و زمین','اسکلت و ستون‌ها','دیوارها و پنجره‌ها','سقف و ورودی','نما، حیاط و تزئین'][stage-1];
+}
+function houseMatsText253(type,stage){
+  return houseStageMats(type,stage).map(m=>m.name+' '+fa(m.n)).join('، ');
+}
+showCarpenter=function(d,p){
+  const b=houseBuildState253();
+  let h='<h2>🪚 نجار بیرون شهر</h2><div class="sub">قطعه '+fa(p)+' در '+DISTRICTS[d-1][0]+
+    ' مال توست. یکی از ۲۰ ساختمان را انتخاب کن؛ ساخت در <b>۵ مرحله</b> است و مواد هر مرحله جداست. تحویل تدریجی روی قطعه ذخیره می‌شود و می‌توانی بین مرحله‌ها مکث کنی.</div>';
+  const current=myPlot()&&myPlot().type?myPlot().type:0;
+  for(let t=1;t<=20;t++){
+    const locked=S.lv<houseLevel(t),done=t<=current&&(!b||b.complete);
+    h+='<div class="item"><b>'+fa(t)+'. '+HOUSE_TYPES[t-1]+'</b> — سطح '+fa(houseLevel(t))+
+      ' — 🪙 '+fa(houseCost(t))+(done?' — ساخته‌شده':'')+
+      '<div class="sub">مرحله ۱: '+houseMatsText253(t,1)+'<br>مرحله ۵: '+houseMatsText253(t,5)+'</div>'+
+      (done||locked?'':'<button class="btn" onclick="chooseHouseType253('+d+','+p+','+t+')">انتخاب این نقشه</button>')+
+      (locked?'<div class="sub">سطح لازم را نداری.</div>':'')+'</div>';
+  }
+  openPanel(h+closeBtn);
+};
+async function chooseHouseType253(d,p,t){
+  if(S.lv<houseLevel(t))return toast('سطح '+fa(houseLevel(t))+' لازم است.');
+  const b=houseBuildState253();
+  if(b&&!b.complete&&b.type&&b.type!==t)return toast('اول ساخت فعلی را کامل کن؛ نقشه وسط ساخت عوض نمی‌شود.');
+  S.houseBuild={district:d,plot:p,type:t,stage:0,delivered:{},complete:false,startedAt:Date.now()};
+  save();
+  await houseRpc253('etranom_house_build_choose_v253',{p_type:t});
+  showHouseBuild253(d,p);
+}
+chooseHouseType=chooseHouseType253;
+function showHouseBuild253(d,p){
+  const b=houseBuildState253();
+  if(!b||!b.type||b.complete)return showCarpenter(d,p);
+  const stage=b.stage+1,mats=houseStageMats(b.type,stage);
+  let h='<h2>🏗️ ساخت '+HOUSE_TYPES[b.type-1]+' — مرحله '+fa(stage)+' از ۵</h2>'+
+    '<div class="sub"><b>'+houseStageName253(stage)+'</b><br>مواد همین مرحله را تدریجی به انبار ساخت قطعه تحویل بده؛ پیشرفت ذخیره می‌شود.</div>';
+  let complete=true,canDeliver=false;
+  for(const m of mats){
+    const got=Math.min(m.n,b.delivered[m.key]||0),have=matHave(m.key);
+    if(got<m.n)complete=false;
+    if(got<m.n&&have>0)canDeliver=true;
+    h+='<div class="item">'+m.name+': تحویل‌شده '+fa(got)+' / '+fa(m.n)+' — در کوله '+fa(have)+'</div>';
+  }
+  h+='<div class="sub">مواد مرحله‌های بعد: '+
+    [1,2,3,4,5].filter(s=>s>stage).map(s=>'مرحله '+fa(s)+': '+houseMatsText253(b.type,s)).join('<br>')+'</div>';
+  if(canDeliver)h+='<div class="row"><button class="btn" onclick="deliverHouseMats253('+d+','+p+')">📦 تحویل مواد موجود به قطعه</button></div>';
+  h+='<div class="row"><button class="btn gold" '+(complete?'':'disabled')+
+    ' onclick="buildHouseStage253('+d+','+p+')">🏗️ ساخت مرحله '+fa(stage)+'</button></div>';
+  if(!complete)h+='<div class="sub">مواد از نبرد و منطقه‌های خطر جمع می‌شود؛ هر مرحله فهرست جدا دارد.</div>';
+  openPanel(h+closeBtn);
+}
+showHouseBuild=showHouseBuild253;
+async function deliverHouseMats253(d,p){
+  const b=houseBuildState253();if(!b||b.complete)return;
+  const stage=b.stage+1;let moved=0;
+  for(const m of houseStageMats(b.type,stage)){
+    const need=m.n-(b.delivered[m.key]||0),take=Math.max(0,Math.min(need,matHave(m.key)));
+    if(take>0){matTake(m.key,take);b.delivered[m.key]=(b.delivered[m.key]||0)+take;moved+=take;
+      await houseRpc253('etranom_house_build_deliver_v253',
+        {p_stage:stage,p_material:m.key,p_amount:take});}
+  }
+  if(!moved)return toast('ماده‌ای برای تحویل نداری.');
+  hud();save();toast('📦 مواد به انبار ساخت قطعه تحویل شد.');showHouseBuild253(d,p);
+}
+async function buildHouseStage253(d,p){
+  const b=houseBuildState253();if(!b||b.complete)return;
+  const stage=b.stage+1,mats=houseStageMats(b.type,stage);
+  if(!mats.every(m=>(b.delivered[m.key]||0)>=m.n))return toast('مواد این مرحله کامل تحویل نشده است.');
+  b.stage=stage;b.delivered={};b.builtAt=Date.now();
+  if(b.stage>=5){b.complete=true;if(myPlot())myPlot().type=b.type;
+    await houseRpc253('etranom_house_build_finish_v253',{p_type:b.type});
+  }else await houseRpc253('etranom_house_build_stage_v253',{p_stage:b.stage});
+  hud();save();toast('🏗️ مرحله '+fa(b.stage)+' از ۵ ساخته شد!');
+  if(b.complete)showPlot(d,p);else showHouseBuild253(d,p);
+}
+buildHouseStage=buildHouseStage253;
+const _showPlot253=showPlot;
+showPlot=function(d,p){
+  const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
+  if(mine){const b=houseBuildState253();
+    if(b&&!b.complete)return showHouseBuild253(d,p);
+    if(!myPlot().type)return showCarpenter(d,p);
+  }
+  return _showPlot253(d,p);
+};
+const _claimPlot253=claimPlot;
+claimPlot=async function(d,p){
+  if(S.coins<houseCost(1))return toast('سکه کافی نیست.');
+  const r=await outsideRpc('etranom_outside_claim_v217',{p_district:d,p_plot:p,p_name:profileName});
+  if(!r)return;
+  S.coins-=houseCost(1);S.plot={district:d,plot:p,type:0};
+  S.houseBuild={district:d,plot:p,type:0,stage:5,delivered:{},complete:true};
+  if(!S.ashHome)S.ashHome={lv:1,ember:10};
+  hud();save();loadOutsidePlots();
+  toast('🏡 قطعه مال تو شد؛ حالا پیش نجار نقشه ساختمان را انتخاب کن.');
+  showCarpenter(d,p);
+};
+upgradeHouse=async function(){
+  const m=myPlot();if(!m)return;
+  const b=houseBuildState253();
+  if(b&&!b.complete)return showHouseBuild253(m.district,m.plot);
+  if((m.type||0)>=20)return toast('👑 قصر تاج خاکستر؛ بالاتر از این نیست.');
+  return showCarpenter(m.district,m.plot);
+};
+/* Stage-specific construction entity: foundation, posts, walls, roof and
+   finished facade rise in order, with scaffold, crane, workers' dust and a
+   contact shadow. It replaces the plain brown rectangle from v231. */
+const _drawHero253=drawHero;
+drawHero=function(alpha){
+  _drawHero253(alpha);
+  if(scene==='outside'&&S.houseBuild&&myPlot()&&!S.houseBuild.complete&&S.houseBuild.type){
+    const b=S.houseBuild,q=plotPos(b.district,b.plot);
+    if(dist(hero.x,hero.y,q.x,q.y)<=950){
+      const st=b.stage,prog=b.builtAt?clamp((Date.now()-b.builtAt)/4000,0,1):1;
+      x.save();x.translate(q.x,q.y);
+      x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.ellipse(8,10,205,44,0,0,7);x.fill();
+      x.fillStyle='#6d6d78';x.fillRect(-165,-18,330,18);
+      x.fillStyle='#8a8a96';for(let i=0;i<8;i++)x.fillRect(-160+i*42,-16,34,12);
+      if(st>=1){x.fillStyle='#7a5a38';
+        for(const px of[-145,-72,0,72,145])x.fillRect(px-7,-190,14,190);
+        x.fillRect(-155,-198,310,14);}
+      if(st>=2){x.fillStyle='#a87c4f';x.fillRect(-150,-150,300,150);
+        x.fillStyle='#5d4023';x.fillRect(-28,-104,56,104);
+        x.fillStyle='#ffe9a8';x.fillRect(-112,-128,48,42);x.fillRect(64,-128,48,42);}
+      if(st>=3){x.fillStyle='#5d3a2c';x.beginPath();
+        x.moveTo(-180,-150);x.lineTo(0,-268);x.lineTo(180,-150);x.closePath();x.fill();
+        x.strokeStyle='#3a241c';x.lineWidth=5;x.stroke();}
+      if(st>=4){x.fillStyle='#c9a86a';x.fillRect(-158,-34,316,10);
+        x.fillStyle='#ffd75e';x.beginPath();x.arc(118,-118,9,0,7);x.fill();}
+      x.strokeStyle='#5d4023';x.lineWidth=7;
+      for(const sx of[-185,185]){x.beginPath();x.moveTo(sx,0);x.lineTo(sx,-310);x.stroke();}
+      x.beginPath();x.moveTo(-185,-310);x.lineTo(185,-310);x.stroke();
+      const cx=Math.sin(T*.8)*120;
+      x.strokeStyle='#3a2c1c';x.lineWidth=3;
+      x.beginPath();x.moveTo(cx,-310);x.lineTo(cx,-218);x.stroke();
+      x.fillStyle='#6b4a2c';x.fillRect(cx-38,-218,76,17);
+      for(let i=0;i<7;i++){const q2=((T*.7+i/7)%1);
+        x.fillStyle='rgba(240,230,210,'+(.28*(1-q2)*prog)+')';x.beginPath();
+        x.ellipse(-130+i*43,-q2*52,11+q2*24,5+q2*8,0,0,7);x.fill();}
+      x.restore();
+      label(q.x,q.y-345,'🏗️ '+HOUSE_TYPES[b.type-1]+' — مرحله '+fa(st)+' از ۵','#ffd75e',21,true);
+      return;
+    }
+  }
+};
+window.__houseBuild253=function(){const b=S.houseBuild;
+  return b?{type:b.type,stage:b.stage,complete:!!b.complete,
+    delivered:Object.assign({},b.delivered)}:null};
