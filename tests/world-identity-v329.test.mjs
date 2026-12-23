@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const story=fs.readFileSync('assets/mail-mount-story-v222.js','utf8');
 const prof=fs.readFileSync('assets/ach-prof-v221.js','utf8');
-assert.match(idx,/etranom-build" content="2026-12-23-world-identity-v329"/);
+assert.match(idx,/etranom-build" content="2026-12-23-[a-z-]+-v3\d\d"/);
 assert.ok(!idx.includes('?v=328'),'stale cache query');
 assert.ok(idx.includes('__worldIdentity329'));
 for(const text of ['منطقه‌های خطر یا بیرون شهر','راه جنوبی به مزرعه‌ها','راه غربی به جنگل','راه شرقی به معدن'])

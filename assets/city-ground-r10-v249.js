@@ -1,11 +1,6 @@
 /* v249: Region10 distinct bodies completes 460/460 (no tint variants);
    Ash City ground/wall/gates/fountain as separate tile+entities,
    flat plate only as loading fallback, deleted after live check. */
-window.__distinctBodies={heroClasses:['warrior','wizard','ranger',
-  'assassin','gunner','monk','paladin','priest','shaman','summoner'],
-  npcSheets:26,monsterRegions:{1:46,2:46,3:46,4:46,5:46,6:46,7:46,8:46,9:46,10:46},
-  monsterUnambiguous:460,monsterTarget:460,
-  buildings:{city:11,settlements:16},cityGround:'tile+wall+gate+fountain entities'};
 /* ---------- Ash City tile ground + wall/gate/fountain entities ---------- */
 const cityGroundAtlas=loadPlate(new Image(),
   'assets/city-ground-v249.webp?v='+BUILD,'high');

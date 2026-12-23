@@ -4,12 +4,6 @@
    atlas is still loading; procedural ground fills that interval.
    Also fixes v249 city tile seams: source cells are inset so the magenta
    atlas separators can never bleed into the ground. */
-window.__distinctBodies={heroClasses:['warrior','wizard','ranger','assassin',
-  'gunner','monk','paladin','priest','shaman','summoner'],npcSheets:26,
-  monsterRegions:{1:46,2:46,3:46,4:46,5:46,6:46,7:46,8:46,9:46,10:46},
-  monsterUnambiguous:460,monsterTarget:460,
-  buildings:{city:11,settlements:16},
-  grounds:{city:'tile entities',settlements:'tile entities',regions:'plate fallback'}};
 cityTile=function(g,cell,px,py,w,h){
   if(!plateReady(cityGroundAtlas)){ /* v284: ground only, never flat plate */
     g.fillStyle=['#6d6258','#55703f','#7a5b39','#8a7a5c'][cell%4];

@@ -1,13 +1,6 @@
 /* v251/v284: danger-region tile grounds (hub + 50 zones + boss rooms)
    as separate cached tile layers with gate/door/lamp entities. Flat
    region plates are never drawn under entities, even while loading. */
-window.__distinctBodies={heroClasses:['warrior','wizard','ranger','assassin',
-  'gunner','monk','paladin','priest','shaman','summoner'],npcSheets:26,
-  monsterRegions:{1:46,2:46,3:46,4:46,5:46,6:46,7:46,8:46,9:46,10:46},
-  monsterUnambiguous:460,monsterTarget:460,
-  buildings:{city:11,settlements:16},
-  grounds:{city:'tile entities',settlements:'tile entities',
-    regions:'tile entities',plates:'never drawn in play'}};
 /* v324: ground identity follows the approved v304 region names.
    The old table still carried pre-rename themes shifted across regions. */
 const REGION_GROUND=[

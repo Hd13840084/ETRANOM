@@ -3,9 +3,6 @@
    Honest counts: hero classes 3/10, NPC sheets 0, buildings city11+
    settlements16, monsters distinct regions 1-2 (92 bodies, R1 43 clear
    + R2 46 clear), target 460 in 10 region stages. */
-window.__distinctBodies={heroClasses:['warrior','wizard','ranger'],
-  npcSheets:0,monsterRegions:{1:46,2:46},monsterUnambiguous:89,
-  monsterTarget:460,buildings:{city:11,settlements:16}};
 
 /* ---------- painted hero sheets: only selected class sheet is used ---------- */
 const paintedSheets={warrior:paintedWarrior,

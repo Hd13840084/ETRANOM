@@ -10,9 +10,6 @@
      longer tinted variants. Honest: ~43 unambiguous silhouettes, 3 near-
      duplicate pairs queued for replacement. Target stays 460 distinct
      bodies in 10 region stages; regions 2-10 still queued. */
-window.__distinctBodies={heroClasses:['warrior'],npcSheets:0,
-  monsterRegions:{1:46},monsterUnambiguous:43,monsterTarget:460,
-  buildings:{city:11,settlements:0}};
 
 /* ---------- Warrior painted sheet (only selected class loads) ---------- */
 const paintedWarrior=loadPlate(new Image(),
