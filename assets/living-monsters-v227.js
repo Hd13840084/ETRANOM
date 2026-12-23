@@ -81,7 +81,13 @@ function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)
     if(d<110){const z=zoneObj(b.r,b.zi);
       startBattle({...z,mi:b.kind==='boss'?5:4,mob:b.def.name,mobIcon:'👑',def:b.def,bossRoom:{r:b.r,zi:b.zi,kind:b.kind}});return}
     const sp=b.kind==='boss'?92:112,dx=(hero.x-b.x)/(d||1),dy=(hero.y-b.y)/(d||1);
-    const bossFree=(px,py)=>px>240&&px<1808&&py>430&&py<1660&&dist(px,py,760,1640)>64&&!(typeof colProps==='function'&&colProps(px,py)); /* v687 boss body stays in arena, off guard/props/exit */
+    const bossFree=(px,py)=>{const lay=typeof areaLayout==='function'?
+      areaLayout(b.r,b.zi,b.kind):null;
+      const inside=lay?(((px-1024)/(lay.arenaRx-90))**2+
+        ((py-1050)/(lay.arenaRy-80))**2<1):
+        (px>240&&px<1808&&py>430&&py<1660);
+      return inside&&dist(px,py,760,1640)>64&&
+        !(typeof colProps==='function'&&colProps(px,py))}; /* v687 boss body stays in arena, off guard/props/exit */
     if(bossFree(b.x+dx*sp*dt,b.y))b.x+=dx*sp*dt;
     if(bossFree(b.x,b.y+dy*sp*dt))b.y+=dy*sp*dt;
     b.dir=dx>=0?1:-1}}
@@ -106,7 +112,15 @@ function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHook
 const _sceneSize227=sceneSize,_sceneName227=sceneName,_solidAt227=solidAt,_findNear227=findNear,_interact227=interact,_moveHero227=moveHero,_drawSettlement227=drawSettlement;
 sceneSize=function(){return scene==='bossroom'?{w:2048,h:2027}:_sceneSize227()};
 sceneName=function(sc){return (sc||scene)==='bossroom'&&bossRoom&&bossRoom.def?'🚪 اتاق '+(bossRoom.kind==='boss'?'باس منطقه':'مینی‌باس')+' — '+bossRoom.def.name:_sceneName227(sc)}; /* v564 */
-solidAt=function(px,py){if(scene==='bossroom')return px<180||px>1868||py<360||py>1760||(bossRoom&&dist(px,py,bossRoom.x,bossRoom.y)<74)||placeNpcs().some(n=>dist(px,py,n.x,n.y)<21);return _solidAt227(px,py)}; /* v675 guard body */
+solidAt=function(px,py){if(scene==='bossroom'){
+  const lay=bossRoom&&typeof areaLayout==='function'?
+    areaLayout(bossRoom.r,bossRoom.zi,bossRoom.kind):null;
+  const outside=lay?(((px-1024)/lay.arenaRx)**2+
+    ((py-1050)/lay.arenaRy)**2>=1):(px<180||px>1868||py<360||py>1760);
+  return outside||(bossRoom&&dist(px,py,bossRoom.x,bossRoom.y)<74)||
+    placeNpcs().some(n=>dist(px,py,n.x,n.y)<21)||
+    (typeof colProps==='function'&&colProps(px,py))} /* v712 arena ellipse = drawn ring */
+  return _solidAt227(px,py)}; /* v675 guard body */
 moveHero=function(dt){_moveHero227(dt);updateLiving(dt);updateBossRoom(dt)};
 findNear=function(){const i=sceneInfo();
   if(scene==='bossroom'&&bossRoom){const d=dist(hero.x,hero.y,1024,1680);

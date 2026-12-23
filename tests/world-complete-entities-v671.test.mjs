@@ -4,7 +4,7 @@ const region=fs.readFileSync('assets/region-ground-v251.js','utf8');
 const living=fs.readFileSync('assets/living-monsters-v227.js','utf8');
 const collision=fs.readFileSync('assets/collision-precise-v274.js','utf8');
 const outside=fs.readFileSync('assets/outside-rich-v223.js','utf8');
-assert.match(idx,/living-truth-v703/);
+assert.match(idx,/screenshot-warm-v720/);
 assert.ok(!idx.includes('?v=663'));
 const outdoor=idx.match(/const OUTDOOR_NPCS=\[([^\]]+)\]/)[1]
   .match(/'[^']+'/g);
@@ -22,4 +22,4 @@ assert.match(outside,/outLandmarkSolid669/);
 assert.match(living,/__worldComplete671/);
 assert.match(living,/regionCentreLandmarks:60/);
 assert.match(living,/richCityDesignApplied:false/);
-console.log('living-truth-v703 ok');
+console.log('screenshot-warm-v720 ok');

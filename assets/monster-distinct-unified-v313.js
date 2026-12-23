@@ -24,8 +24,10 @@
   function atlas(region){
     let img=atlases.get(region);
     if(img){atlases.delete(region);atlases.set(region,img);return img}
+    /* v708 fallback yields bandwidth to the painted sheet and uses the
+       immutable filename cache (no ?v=BUILD cold download per release). */
     img=loadPlate(new Image(),'assets/monsters-r'+region+
-      '-distinct-v'+versions[region]+'.webp?v='+BUILD,'high');
+      '-distinct-v'+versions[region]+'.webp','low');
     atlases.set(region,img);
     while(atlases.size>2)atlases.delete(atlases.keys().next().value);
     return img;
@@ -35,7 +37,14 @@
     const def=base(r,zi,slot);
     if(!def||!versions[r])return def;
     def.distinctCell=r1DistinctCell(zi,slot);
-    def.atlas=atlas(r);def.distinctAtlas=def.atlas;def.variant=0;
+    /* v708 getter, not a stored reference: cached living defs in
+       livingByScene can no longer pin all 10 distinct atlases decoded;
+       the bounded 2-entry Map is the only retention. */
+    Object.defineProperty(def,'distinctAtlas',
+      {enumerable:true,get:()=>atlas(r)});
+    Object.defineProperty(def,'atlas',
+      {enumerable:true,get:()=>atlas(r)});
+    def.variant=0;
     if(slot>=4&&slot<8){
       def.name=extraNames[r][(zi-1)*4+(slot-4)];
       def.drop='نشان '+def.name;

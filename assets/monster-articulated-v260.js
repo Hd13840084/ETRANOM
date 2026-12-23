@@ -20,7 +20,9 @@ function monsterSheet260(def){
   const boss=def.slot>=8||def.rank==='boss'||def.rank==='miniboss';
   const F=boss?28:24,cat=monsterCategory(def);
   const key=def.region+'-'+def.distinctCell+'-'+F+'-'+cat;
-  if(monsterSheets260[key])return monsterSheets260[key];
+  if(monsterSheets260[key]){const hit=monsterSheets260[key];
+    delete monsterSheets260[key];monsterSheets260[key]=hit; /* v709 LRU */
+    return hit}
   const cell=def.distinctCell,inset=boss?12:7; /* boss safe margin */
   const rc={x:(cell%8)*200+inset,y:Math.floor(cell/8)*200+inset,
     w:200-inset*2,h:200-inset*2};
@@ -91,8 +93,9 @@ function monsterSheet260(def){
     for(const name of order)drawPart(parts[name],P[name]||0,0,0,1);
     g.restore();
   }
+  /* v709 one zone of fallback sheets max (was 37 x ~13.5MiB canvases) */
   const keys=Object.keys(monsterSheets260);
-  if(keys.length>36)delete monsterSheets260[keys[0]];
+  while(keys.length>=8)delete monsterSheets260[keys.shift()];
   monsterSheets260[key]={cv,cs,F,cat};
   return monsterSheets260[key]}
 drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){

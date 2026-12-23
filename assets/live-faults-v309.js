@@ -12,7 +12,9 @@
 const _label309=label;
 label=function(px,py,text,acc,size,noStack){
   x.save();x.direction='rtl';x.textAlign='center';
-  _label309(px,py,text,acc,Math.min(size||21,22),noStack);x.restore()};
+  try{const m=x.getTransform();if(m.a<0){x.translate(px,0);x.scale(-1,1);px=-px} /* v717 plate never mirrored/inverted by a sprite flip */
+  if(m.d<0){x.translate(0,py);x.scale(1,-1);py=-py}}catch(e){}
+  _label309(px,py,text,acc,Math.min(size||21,20),noStack);x.restore()}; /* v717 compact gate/building plate */
 
 /* --- world map: regions in two rows of five, large labels, current
    settlement names only, no overlap; panel opens at top (index). --- */
@@ -100,8 +102,11 @@ drawMini=function(){
     _miniStatic389.width=300;_miniStatic389.height=232;
     const m=_miniStatic389.getContext('2d');
     m.fillStyle='#16241c';m.fillRect(0,0,300,232);
-    m.fillStyle=scene==='city'?'#2c4632':info?'#2a2438':
-      scene==='outside'?'#24402c':scene==='bossroom'?'#241a33':'#2c4632';
+    m.fillStyle=scene==='city'?'#2c4632':
+      info&&typeof REGION_GROUND!=='undefined'?REGION_GROUND[info.r-1].ground:
+      scene==='outside'?'#24402c':
+      scene==='bossroom'&&bossRoom&&typeof REGION_GROUND!=='undefined'?
+        REGION_GROUND[bossRoom.r-1].ground:'#2c4632'; /* v713 region identity */
     m.fillRect(14,38,272,184);
     m.strokeStyle='rgba(255,233,168,.55)';m.lineWidth=3;
     m.strokeRect(14,38,272,184);
@@ -144,7 +149,12 @@ drawMini=function(){
       tag(X(st.gate[0]),Y(st.gate[1])+(st.gate[1]<700?-12:26),'دروازه شهر خاکستر'); /* v657 settlement gate destination named */
     }else if(info&&info.kind==='hub'){
       title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].name;
-      for(const gt of ZONE_GATES)path([[1024,1013],gt],'#77684e',5);
+      {const lay=typeof areaLayout==='function'?areaLayout(info.r,0):null;
+       if(lay){for(const pts of lay.paths)path(pts,'#77684e',5);
+         m.strokeStyle='rgba(255,233,168,.7)';m.lineWidth=3;m.beginPath();
+         m.ellipse(X(1024),Y(1043),lay.plazaRx/2048*272,
+           lay.plazaRy/2027*184,0,0,7);m.stroke();
+         dot(1024,1048,'#ffe9a8',6)}}
       path([[1024,1013],[1024,1780]],'#8a7a5a',8);
       ZONE_GATES.forEach((g,i)=>{dot(g[0],g[1],'#ffd75e',7);
         tag(X(g[0]),Y(g[1])-12,fa(i+1));
@@ -152,7 +162,13 @@ drawMini=function(){
       dot(1024,1780,'#ffd75e',7);tag(X(1024),Y(1780)+24,info.r===1?'برگشت شهر خاکستر':'برگشت منطقه '+fa(info.r-1)); /* v658 hub return destination named */
     }else if(info){
       title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].zones[info.zi-1];
-      path([[1024,1780],[1024,300]],'#8a7a5a',9);
+      {const lay=typeof areaLayout==='function'?areaLayout(info.r,info.zi):null;
+       if(lay){for(const pts of lay.paths)path(pts,'#8a7a5a',7);
+         m.strokeStyle='rgba(255,233,168,.7)';m.lineWidth=3;m.beginPath();
+         m.ellipse(X(1024),Y(1043),lay.plazaRx/2048*272,
+           lay.plazaRy/2027*184,0,0,7);m.stroke();
+         dot(1024,1048,'#ffe9a8',6)}
+       else path([[1024,1780],[1024,300]],'#8a7a5a',9)}
       dot(1024,1780,'#ffd75e',7);dot(1024,300,'#ffd75e',7);
       tag(X(1024),Y(300)-12,info.zi<5?'محدوده '+fa(info.zi+1):info.r<10?'منطقه '+fa(info.r+1):'پایان');tag(X(1024),Y(1780)+24,'مرکز منطقه '+fa(info.r)); /* v659 zone gates name both destinations */
       if(typeof BOSS_ROOM_POS!=='undefined'){
@@ -163,8 +179,13 @@ drawMini=function(){
         if(typeof spawnLiving==='function'){const seen=new Set();for(const e of spawnLiving(info.r,info.zi)){if(e.pack<0||seen.has(e.pack))continue;seen.add(e.pack);dot(e.homeX,e.homeY,'#ff8a5a',4)}}} /* v642 living lairs on zone minimap, hero dot stays unique red */
     }else if(scene==='bossroom'){
       title=bossRoom?(bossRoom.kind==='boss'?'تالار باس':'اتاق مینی‌باس')+' منطقه '+fa(bossRoom.r)+' — محدوده '+fa(bossRoom.zi)+' — '+(bossRoom.def?bossRoom.def.name:''):'اتاق باس'; /* v660 bossroom minimap exact region/area/boss */
-      m.strokeStyle='#c07aff';m.lineWidth=5;
-      m.strokeRect(X(150),Y(330),X(1898)-X(150),Y(1770)-Y(330));
+      m.strokeStyle=bossRoom&&bossRoom.kind==='boss'?'#ffcf4d':'#c07aff';
+      m.lineWidth=5;m.beginPath();
+      {const lay=bossRoom&&typeof areaLayout==='function'?
+        areaLayout(bossRoom.r,bossRoom.zi,bossRoom.kind):null;
+       m.ellipse(X(1024),Y(1050),lay?lay.arenaRx/2048*272:112,
+         lay?lay.arenaRy/2027*184:64,0,0,7)}
+      m.stroke(); /* v713 arena ellipse + kind colour */
       dot(1024,1740,'#ffd75e',7);
       tag(X(1024),Y(1740)+24,'خروج');
     }else if(scene==='outside'){
@@ -196,9 +217,8 @@ drawMini=function(){
       /* v554 interior schematic, never empty green */
       const z=indoorSize();m.strokeStyle='#d4af37';m.lineWidth=4;
       m.strokeRect(X(70),Y(300),X(z.w-70)-X(70),Y(1690)-Y(300));
-      m.fillStyle='#4a3380';m.fillRect(X(z.cx-404),Y(1010),X(z.cx+404)-X(z.cx-404),Math.max(8,Y(1135)-Y(1010)));
+      m.fillStyle='#4a3380';m.fillRect(X(z.cx-z.w*.28),Y(1018),X(z.cx+z.w*.28)-X(z.cx-z.w*.28),Math.max(8,Y(1128)-Y(1018))); /* v718 minimap counter = real collision */
       dot(z.keeper[0],z.keeper[1],'#ffd75e',8);tag(X(z.keeper[0]),Y(z.keeper[1])-14,curB?curB.npc:'نگهبان');
-      dot(z.guest[0],z.guest[1],'#cbb8ff',6);tagSmall(X(z.guest[0]),Y(z.guest[1])-12,'مهمان','#cbb8ff'); /* v647 interior keeper+guest+exit all mapped */
       dot(z.cx,1660,'#7affa8',8);tag(X(z.cx),Y(1660)-14,'خروج','#9fe8ff')}
     if(scene!=='in'&&scene!=='outside'&&scene!=='bossroom'){
       /* v389 every minimap square named, labels placed without overlap */
@@ -243,11 +263,16 @@ drawMini=function(){
     m.arc(Math.max(23,Math.min(277,X(hero.x))),
       Math.max(47,Math.min(213,Y(hero.y))),9,0,7);m.fill();
     m.strokeStyle='#fff';m.lineWidth=3;m.stroke()}
+  if(scene==='in'&&typeof curB!=='undefined'&&curB){const z=indoorSize(),gp=z.guest,
+    gc=(T*.085+B.indexOf(curB)*.19)%1,gt=gc<.4?gc/.4:gc<.58?1:1-(gc-.58)/.42,
+    ge=gt*gt*(3-2*Math.min(1,Math.max(0,gt))),gx=gp[0]+(ge-.5)*132;
+    m.fillStyle='#cbb8ff';m.beginPath();m.arc(X(gx),Y(gp[1]),6,0,7);m.fill();
+    m.strokeStyle='#fff';m.lineWidth=2;m.stroke()} /* v718 guest dot moves with guest */
   if(scene==='bossroom'&&typeof bossRoom!=='undefined'&&bossRoom){ /* v702 moving boss dot, not fixed door point */
-    m.fillStyle='#ff5a5a';m.beginPath();
+    m.fillStyle=bossRoom.kind==='boss'?'#ffcf4d':'#c07aff';m.beginPath();
     m.arc(Math.max(23,Math.min(277,X(bossRoom.x))),
       Math.max(47,Math.min(213,Y(bossRoom.y))),8,0,7);m.fill();
-    m.strokeStyle='#ffb3b3';m.lineWidth=3;m.stroke()}};
+    m.strokeStyle='#fff';m.lineWidth=3;m.stroke() /* v713 boss dot != hero red */}};
 
 /* --- building fade only when the hero is really behind the sprite body,
    not in the open yard beside it; readable alpha, hero stays visible. --- */
@@ -260,15 +285,17 @@ drawBuildingFront=function(b){
   if(!plateReady(atlas)){drawBuildingFallback(b);return}
   const cell=city?CITY_BUILDING_CELL[b.id]:SETTLE_BUILDING_CELL[b.id];
   const box=cityBuildingBox(b);
-  const behind=hero.y<box.baseY+6&&hero.y>box.y+box.h*.30&&
+  const behind=hero.y<box.baseY-6&&hero.y>box.y+box.h*.30&& /* v706 fade only truly behind base */
     hero.x>box.x+box.w*.16&&hero.x<box.x+box.w*.84;
   x.save();
   x.fillStyle='rgba(0,0,0,.20)';x.beginPath();
   x.ellipse(b.x,box.baseY+5,box.w*.42,12,0,0,7);x.fill();
   if(behind)x.globalAlpha=.38; /* v650 hero never disappears behind clinic/building */
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low'; /* v389 building atlas smoothing was a frame cost */
+  /* v706 alpha bbox bottom is cell y=374; shift down so the sprite feet
+     land exactly on baseY instead of floating above its shadow. */
   x.drawImage(atlas,(cell%4)*384+4,Math.floor(cell/4)*384+4,376,376,
-    box.x,box.y,box.w,box.h);
+    box.x,box.y+box.h*10/376,box.w,box.h);
   x.restore()};
 
 /* --- wall/gate: wall sprite is already isometric-diagonal, so rotate
@@ -389,7 +416,7 @@ drawBuildingFallback=function(b){
    tap beside guard/stall/building slides instead of sticking. --- */
 colBuilding=function(px,py,b){const box=cityBuildingBox(b); /* v693 collision = visible sprite front, no invisible east wall / walk-through sides */
   if(px<box.x+18||px>box.x+box.w-18||py<b.y-8||py>b.y+44)return false;
-  if(Math.abs(px-b.x)<52&&py>b.y+8)return false;
+  if(Math.abs(px-(typeof entranceX==='function'?entranceX(b):b.x))<52&&py>b.y+8)return false; /* v705 notch at measured door */
   return true};
 
 /* preload the settlement atlas while approaching a settlement gate, so

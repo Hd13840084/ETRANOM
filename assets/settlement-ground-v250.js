@@ -13,7 +13,8 @@ cityTile=function(g,cell,px,py,w,h){
      the 256px tile grid has no straight seam. */
   const fx=Math.abs(Math.round(px/w))%2?-1:1;
   const fy=Math.abs(Math.round(py/h))%2?-1:1;
-  g.save();g.translate(px+(fx<0?w:0),py+(fy<0?h:0));g.scale(fx,fy);
+  g.save();try{g.filter=cell===1?'saturate(1.9) brightness(1.22) contrast(1.04)':cell===2?'saturate(1.75) brightness(1.28) sepia(.28)':'saturate(1.35) brightness(1.24) sepia(.22)'}catch(e){} /* v714 atlas itself is grey/desaturated: grade in cached ground, never grey-green slab */
+  g.translate(px+(fx<0?w:0),py+(fy<0?h:0));g.scale(fx,fy);
   g.drawImage(cityGroundAtlas,(cell%4)*384+inset,
     Math.floor(cell/4)*384+inset,384-inset*2,384-inset*2,
     -1,-1,w+2,h+2);g.restore()};
@@ -39,11 +40,11 @@ drawCityEntity=function(cell,px,py,w,h,rot){
     Math.floor(cell/4)*384+inset,384-inset*2,384-inset*2,
     -w/2,-h,w,h);x.restore()};
 const SETTLE_GROUND={
-  grainfield:{base:1,road:2,plaza:3,tint:'rgba(214,178,84,.10)',
+  grainfield:{base:1,road:2,plaza:2,tint:'rgba(226,184,82,.16)', /* v714 warm dirt plaza/path, no grey X tile */
     field:'rgba(226,190,92,.20)',fieldBox:[120,1420,760,520]},
   rootwood:{base:1,road:2,plaza:2,tint:'rgba(38,92,54,.18)',
     field:'rgba(30,76,44,.22)',fieldBox:[120,120,760,520]},
-  ironhollow:{base:2,road:0,plaza:3,tint:'rgba(112,96,88,.20)',
+  ironhollow:{base:2,road:0,plaza:2,tint:'rgba(196,112,62,.16)',
     field:'rgba(84,72,70,.24)',fieldBox:[1180,120,760,520]}};
 const settleGroundCache={},settleGroundTextured={};
 function settleTile(g,cell,px,py,w,h){cityTile(g,cell,px,py,w,h)}
@@ -152,13 +153,16 @@ drawSettlement=function(cam){
     _drawSettlement250(cam);return} /* v284: no flat-plate fallback */
   const st=SETTLEMENTS[scene];
   if(!settleGroundCache[scene]||(!settleGroundTextured[scene]&&plateReady(cityGroundAtlas)))buildSettlementGround(scene);
+  else{const c=settleGroundCache[scene],t=settleGroundTextured[scene];
+    delete settleGroundCache[scene];delete settleGroundTextured[scene];
+    settleGroundCache[scene]=c;settleGroundTextured[scene]=t} /* v710 LRU */
   x.fillStyle='#141d18';
   x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
   const sgx0=Math.max(0,cam.x-cam.viewW/2-40),sgy0=Math.max(0,cam.y-cam.viewH/2-40);
   const sgx1=Math.min(2048,cam.x+cam.viewW/2+40),sgy1=Math.min(2027,cam.y+cam.viewH/2+40);
   if(sgx1>sgx0&&sgy1>sgy0)x.drawImage(settleGroundCache[scene],sgx0,sgy0,sgx1-sgx0,sgy1-sgy0,sgx0,sgy0,sgx1-sgx0,sgy1-sgy0); /* v283 camera region only */
   if(near){let p=[hero.x,hero.y+6];
-    if(near.type==='entrance')p=[near.b.x,near.b.y+42];
+    if(near.type==='entrance')p=[typeof entranceX==='function'?entranceX(near.b):near.b.x,near.b.y+42];
     else if(near.type==='center')p=[st.center[0],st.center[1]+st.center[2]+35];
     else if(near.type==='returnGate')p=[st.gate[0],st.gate[1]+34];
     else if(near.type==='npc'){const n=placeNpcs().find(v=>v.b.id===near.b.id);
@@ -183,7 +187,7 @@ drawHeroRing();
   for(const b of placeBuildings()){
     ents.push({y:b.y,x:b.x,
       f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b.id===b.id)});
-    ents.push({y:b.y+72,x:b.x,
+    ents.push({y:b.y+64,x:b.x, /* v706 depth at sprite base, front yard stays in front */
       f:()=>drawBuildingFront(b,null,2048,2027)})}
   for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
   for(const c of CATS)if(c.scene===scene)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)}); /* v672 settlement cat */

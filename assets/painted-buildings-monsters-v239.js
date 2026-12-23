@@ -56,6 +56,21 @@ const CITY_BUILDING_CELL={guild:0,pvp:1,stable:2,smith:3,inn:4,alch:5,
 function cityBuildingBox(b){
   const f=b.fp,w=clamp((f[1]-f[0])+36,252,372),h=w; /* v271 preserve atlas aspect */
   return{x:b.x-w/2,y:b.y+64-h,w,h,baseY:b.y+64}}
+/* v705 measured door/open-front centre in each 384px atlas cell. The
+   interact ring, walk-in animation, exit spot, label and collision notch
+   all use this same point; hero no longer walks into a banner/counter. */
+const BUILDING_ENTRANCE_FRACTION={guild:.24,pvp:.43,stable:.36,smith:.43,
+  inn:.28,alch:.36,clinic:.39,ench:.39,temple:.31,guard:.38,market:.50,
+  'grain-mill':.30,'grain-granary':.34,'grain-bakery':.69,
+  'grain-farmhouse':.27,'grain-herbhouse':.50,'grain-barn':.36,
+  'root-carpenter':.43,'root-herbalist':.34,'root-sawmill':.29,
+  'root-apiary':.34,'root-hunters':.50,'iron-mine':.39,
+  'iron-smelter':.34,'iron-stonecutter':.38,'iron-cartwright':.36,
+  'iron-hall':.36};
+function entranceX(b){const box=cityBuildingBox(b),
+  fr=BUILDING_ENTRANCE_FRACTION[b.id];
+  return fr===undefined?b.x:box.x+box.w*fr}
+window.__buildingEntrance705={buildings:27,measuredDoorCentres:true};
 /* v269 grey ground patches deleted completely (Eron phone photo) */
 /* v322: dead v239 drawBuilding/drawBuildingFront/drawCity layers deleted;
    final building renderer is v309, final city renderer is v249. */

@@ -104,18 +104,30 @@ window.__envRegionPalette325={regions:ENV_REGION_PALETTE.length,
   identityAligned:true};
 function envRegionProps(){const i=sceneInfo();if(!i)return[];
   const pal=ENV_REGION_PALETTE[i.r-1]||ENV_REGION_PALETTE[0];
-  const tree=pal[0],second=pal[1];
-  const out=[],off=(i.r*137+(i.zi||0)*89)%260;
+  const zi=i.kind==='hub'?0:i.zi;
+  const layout=typeof areaLayout==='function'?areaLayout(i.r,zi):null;
+  const segD=(px,py,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],
+    L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,
+      ((px-a[0])*dx+(py-a[1])*dy)/L));
+    return dist(px,py,a[0]+dx*t,a[1]+dy*t)};
+  const out=[];
   for(let gx=0;gx<4;gx++)for(let gy=0;gy<4;gy++){
-    const cx=330+gx*465+((gx+gy+i.r)%3-1)*55+off*.2;
-    const cy=560+gy*405+((gx*2+gy+(i.zi||0))%3-1)*48; /* v696 hub props finite, centre clusters drawn */
-    if(dist(cx,cy,1024,1013)<330)continue;
+    const h1=hash(gx*13+i.r*7,gy*17+zi*11),
+      h2=hash(gx*29+zi*3,gy*7+i.r*19);
+    const cx=330+gx*465+(h1-.5)*180;
+    const cy=560+gy*405+(h2-.5)*150;
+    if(dist(cx,cy,1024,1013)<360)continue;
     if(dist(cx,cy,1024,300)<300||dist(cx,cy,1024,1780)<300)continue;
     if(dist(cx,cy,1024,470)<300||dist(cx,cy,420,470)<300)continue;
-    if((gx+gy)%3===2)continue; /* big empty gaps between clusters */
-    envCluster(out,cx,cy,[[tree,0,0,1],[second,128,46,.95],
-      [(gx+gy)%2?pal[2]:pal[3],-112,58,.9],
-      [(gx+gy)%2?pal[3]:pal[2],34,76,.85]])}
+    if(layout&&layout.paths.some(pts=>pts.some((p,pi)=>
+      pi+1<pts.length&&segD(cx,cy,p,pts[pi+1])<165)))continue;
+    if(h1<.24)continue; /* seeded gaps, not the same lattice holes */
+    const mir=(gx+gy+i.r+zi)%2?1:-1,sc=.85+h2*.27,
+      rot=(gx+gy+zi)%4;
+    envCluster(out,cx,cy,[[pal[rot],0,0,sc],
+      [pal[(rot+1)%4],128*mir,46,.95*sc],
+      [pal[(rot+2)%4],-112*mir,58,.9*sc],
+      [pal[(rot+3)%4],34*mir,76,.85*sc]])}
   /* v574 region entrance + boss-door lanterns and centre ring identity,
      paths and doors stay open, palette follows region identity. */
   envCluster(out,854,360,[['lantern',0,0,1],[pal[3],-70,44,.85]]);
@@ -164,15 +176,17 @@ function envOutsideProps(cx,cy,rad){const out=[],cell=1500;
       [d%2?'flower':'grass',-132,64,.9]])}
   return out}
 const _envCache={};
-function envBossRoomProps(){ /* v604 boss rooms get sparse themed depth entities, arena centre/exit stay open */
+function envBossRoomProps(){ /* v604/v712 sparse themed depth entities, seeded per room kind */
   if(!bossRoom)return[];const pal=ENV_REGION_PALETTE[bossRoom.r-1]||ENV_REGION_PALETTE[0],out=[];
-  envCluster(out,330,760,[[pal[0],0,0,.95],[pal[2],110,48,.9],['lantern',-90,30,.95]]);
-  envCluster(out,1718,760,[[pal[1],0,0,.95],[pal[3],-110,48,.9],['lantern',90,30,.95]]);
-  envCluster(out,360,1420,[[pal[2],0,0,.9],['bench',130,36,.95]]);
-  envCluster(out,1688,1420,[[pal[3],0,0,.9],['bench',-130,36,.95]]);
+  const s=bossRoom.r*31+bossRoom.zi*17+(bossRoom.kind==='boss'?101:7),
+    dx=(s%90)-45,dy=(s%70)-35,rot=s%4;
+  envCluster(out,330+dx,760+dy,[[pal[rot],0,0,.95],[pal[(rot+2)%4],110,48,.9],['lantern',-90,30,.95]]);
+  envCluster(out,1718-dx,760-dy,[[pal[(rot+1)%4],0,0,.95],[pal[(rot+3)%4],-110,48,.9],['lantern',90,30,.95]]);
+  envCluster(out,360-dy,1420+dx,[[pal[(rot+2)%4],0,0,.9],['bench',130,36,.95]]);
+  envCluster(out,1688+dy,1420-dx,[[pal[(rot+3)%4],0,0,.9],['bench',-130,36,.95]]);
   return out}
 function envAllProps(){if(scene==='outside')return null;
-  const key=scene==='bossroom'&&bossRoom?'boss-'+bossRoom.r+'-'+bossRoom.zi:scene;
+  const key=scene==='bossroom'&&bossRoom?'boss-'+bossRoom.r+'-'+bossRoom.zi+'-'+bossRoom.kind:scene; /* v712 mini/boss props never share cache */
   if(!_envCache[key])_envCache[key]=scene==='city'?envCityProps():
     SETTLEMENTS[scene]?envSettlementProps():scene==='bossroom'?envBossRoomProps():envRegionProps();
   return _envCache[key]}

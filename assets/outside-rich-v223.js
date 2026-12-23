@@ -5,7 +5,7 @@ const OUT_PAL=[
 {g:'#3d6b3f',a:'#2f5734',b:'#57854c',road:'#9a7d55',tree:'#1f4d2c',acc:'#7fd4e8'},
 {g:'#47784a',a:'#38603d',b:'#6b9a58',road:'#a8895e',tree:'#e88bb0',acc:'#9fe8ff'},
 {g:'#6d6a58',a:'#57543f',b:'#8a8568',road:'#8d7a5c',tree:'#3d5a45',acc:'#c8d8e8'},
-{g:'#5c5c62',a:'#484850',b:'#74747c',road:'#7d7468',tree:'#3a3f3a',acc:'#ffb35c'},
+{g:'#6d7a52',a:'#55663f',b:'#8a9a62',road:'#a8895e',tree:'#3d5a45',acc:'#ffb35c'}, /* v714 warm stone district, never grey slab */
 {g:'#7d8a45',a:'#68743a',b:'#9aa858',road:'#b08d5a',tree:'#4d6d35',acc:'#f2d06b'},
 {g:'#c2a878',a:'#a8905e',b:'#dcc492',road:'#b89a68',tree:'#3d7a5a',acc:'#4db8d8'},
 {g:'#4d7d55',a:'#3d6645',b:'#679a68',road:'#9a7d55',tree:'#2e5d3a',acc:'#5cc8e8'},
@@ -74,8 +74,8 @@ if(h>.82){x.fillStyle=d===9?'#6be8ff':d===2?'#ffb7d5':'#ffe9a8';
 for(let i=0;i<5;i++){x.beginPath();
 x.arc(px+16+outHash(gx+i*3,gy)*78,py+16+outHash(gy+i*3,gx)*78,3.4,0,7);x.fill()}}
 if(h>.68&&h<.8)outEllipse(px+h2*80,py+h*80,9+h*10,5+h*5,'rgba(0,0,0,.22)');
-if(d===5&&h>.5){x.strokeStyle='rgba(242,208,107,.5)';x.lineWidth=3;
-x.beginPath();x.moveTo(px+10,py+96);x.lineTo(px+96,py+10);x.stroke()}
+if(d===5&&h>.5){x.strokeStyle='rgba(242,208,107,.45)';x.lineWidth=3;x.lineCap='round';
+x.beginPath();x.moveTo(px+8,py+78);x.quadraticCurveTo(px+55,py+58,px+102,py+78);x.stroke()} /* v714 crop curve, no dark X */
 if(d===3&&h>.6)outPoly([[px+20,py+92],[px+55,py+30],[px+92,py+92]],'rgba(0,0,0,.18)')}
 }
 function drawRoads(vx0,vy0,vx1,vy1){
@@ -245,8 +245,8 @@ const pal=OUT_PAL[d-1];
 /* yard ground, garden, path */
 /* v583 plot yard soft oval apron + garden rows, no hard grey rectangle */
 {const yg=x.createRadialGradient(q.x,q.y,40,q.x,q.y,235);
-yg.addColorStop(0,mine?'rgba(255,215,94,.22)':'rgba(255,255,255,.09)');
-yg.addColorStop(.78,mine?'rgba(255,215,94,.12)':'rgba(255,255,255,.05)');
+yg.addColorStop(0,mine?'rgba(255,215,94,.30)':'rgba(214,178,110,.34)'); /* v714 dry plot warm soil */
+yg.addColorStop(.78,mine?'rgba(255,215,94,.16)':'rgba(196,154,92,.20)');
 yg.addColorStop(1,'rgba(0,0,0,0)');x.save();x.translate(q.x,q.y);x.scale(1,.82);
 x.fillStyle=yg;x.beginPath();x.arc(0,0,235,0,7);x.fill();x.restore()}
 for(let i=0;i<5;i++){x.strokeStyle=i%2?'rgba(90,140,70,.55)':'rgba(120,170,85,.5)';
@@ -259,7 +259,7 @@ for(let i=0;i<6;i++)outEllipse(q.x+(outHash(i,p)-.5)*30,q.y+52+i*20,15,8,
 'rgba(90,70,50,.35)');
 /* fence with gate gap at bottom center */
 /* v587 plot fence rounded corners + open entrance, no hard frame */
-x.strokeStyle='#6d4f30';x.lineWidth=7;x.lineJoin='round';
+x.strokeStyle='#9a7448';x.lineWidth=7;x.lineJoin='round'; /* v714 warm timber fence, no dark grey grid */
 x.beginPath();x.roundRect(q.x-165,q.y-165,330,330,26);x.stroke();
 x.fillStyle=pal.g;x.beginPath();x.ellipse(q.x,q.y+165,48,12,0,0,7);x.fill();
 /* v668 fence tapered posts follow rounded yard; 330 wide leaves a real

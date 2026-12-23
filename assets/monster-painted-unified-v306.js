@@ -23,13 +23,21 @@
       atlases.set(key,img);
       return img;
     }
+    /* v707 version is in the filename and /assets/* is immutable:
+       no ?v=BUILD, so a release never cold-downloads every sheet. */
     img=loadPlate(new Image(),
       'assets/monsters-r'+region+'z'+zi+'-painted-v'+versions[region]+
-      '.webp?v='+BUILD,'high');
+      '.webp','high');
     atlases.set(key,img);
     while(atlases.size>2)atlases.delete(atlases.keys().next().value);
     return img;
   }
+  /* v707 real preload: approaching a gate starts download+decode of
+     exactly the destination zone sheet (bounded current+next by the
+     2-entry LRU above), so first entry is not seconds of fallback. */
+  window.__warmMonsterPainted306=function(region,zi){
+    if(!versions[region]||!(zi>=1&&zi<=5))return false;
+    return plateReady(atlas(region,zi))};
   const fallback=drawMonsterFull;
   drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
     if(!def||!versions[def.region]||!def.zi||def.slot===undefined)

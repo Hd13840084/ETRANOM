@@ -20,7 +20,7 @@
     x.setTransform(DPR,0,0,DPR,0,0);
     /* v389 one uniform night wash; the old radial light centre read
        as a translucent patch and made 23:00 look half-bright. */
-    x.fillStyle=scene==='in'?'rgba(32,20,54,.08)':'rgba(18,22,64,.20)'; /* v648 screenshot-bright night: lanterns read, ground never grey-blue slab */x.fillRect(0,0,W,H);
+    x.fillStyle=scene==='in'?'rgba(42,24,54,.07)':'rgba(24,24,62,.12)'; /* v714 night stays readable/warm; .20 indigo greyed the whole ground */x.fillRect(0,0,W,H);
     x.restore()};
   window.__nightOverlay323={fullScreen:true,hardRectangle:false,tehranClock:true,uniformWash:true,
     interiorsExempt:false,richCityDesignApplied:false,newSql:false,

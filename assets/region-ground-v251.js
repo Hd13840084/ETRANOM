@@ -17,16 +17,55 @@ const REGION_GROUND=[
 window.__regionGround324={themes:REGION_GROUND.map(t=>t.name),
   identityAligned:true};
 const regionGroundCache={},regionGroundTextured={};
-function regionPlaza576(g,th){ /* v576 screenshot standard: circular feathered plaza, never a square tile block */
-  g.save();g.beginPath();g.ellipse(1024,1043,340,268,0,0,7);g.clip();
+/* v711 one deterministic layout descriptor per hub/zone/boss room,
+   derived only from the approved region palette + r/zi/kind. Ground,
+   props, collision and minimap all consume it, so the 60 maps stop
+   being one template re-tinted while gates/spawns/doors stay locked. */
+function areaLayout(r,zi,kind){
+  const pal=(typeof ENV_REGION_PALETTE!=='undefined'&&
+    ENV_REGION_PALETTE[r-1])||['stone','stone','pebbles','grass'];
+  const off=(r%2?1:-1)*(210+((r*47+zi*31)%90));
+  let paths;
+  if(kind){paths=[[[1024,1740],[1024,1280]],[[1024,760],[1024,470]]]}
+  else if(zi===0){paths=ZONE_GATES.map((gt,gi)=>{
+      const mx=(1024+gt[0])/2,my=(1013+gt[1])/2,
+        dx=gt[0]-1024,dy=gt[1]-1013,L=Math.hypot(dx,dy)||1,
+        bend=((r*31+gi*67)%161)-80;
+      return [[1024,1013],[mx-dy/L*bend,my+dx/L*bend],gt]});
+    paths.push([[1024,1013],[1024,1780]])}
+  else if(zi===2)paths=[[[1024,1780],[1024+off,1330],
+    [1024-off,870],[1024,470],[1024,300]]];
+  else if(zi===3)paths=[[[1024,1780],[700,1260],[700,780],[1024,470],
+    [1024,300]],[[1024,1780],[1348,1260],[1348,780],[1024,470]]];
+  else if(zi===4)paths=[[[1024,1780],[1024-off,1460],[1024+off,1120],
+    [1024-off,780],[1024,470],[1024,300]]];
+  else if(zi===5)paths=[[[1024,1780],[1024,470],[1024,300]],
+    [[1024,470],[740,360+((r*29)%80)],[420,470]]];
+  else paths=[[[1024,1780],[1024,470],[1024,300]]];
+  const plazaRx=302+((r*37+zi*53)%88),plazaRy=232+((r*41+zi*29)%64);
+  const landmarkSize=222+((r*29+zi*43)%62);
+  return{r,zi,kind:kind||(zi===0?'hub':'zone'),paths,plazaRx,plazaRy,
+    landmarkType:pal[zi%4],landmarkSize,
+    landmarkRx:landmarkSize*.42,landmarkRy:landmarkSize*.21,
+    companionType:pal[(zi+2)%4],
+    companionDx:(r%2?1:-1)*(150+((r*17+zi*23)%60)),
+    lamps:[[700-((r*13+zi*7)%50),1013],[1348+((r*11+zi*5)%50),1013],
+      [700-((zi*19)%60),560],[1348+((zi*17)%60),560]],
+    arenaRx:kind==='boss'?900:850,arenaRy:kind==='boss'?720:672,
+    tintAlpha:.24+zi*.025,seed:r*1009+zi*917+(kind==='boss'?71:kind?37:0)}}
+window.__areaLayout711={descriptor:true,maps:60,bossRooms:60,
+  gatesSpawnsLocked:true,newAssets:false,extraButton:false};
+function regionPlaza576(g,th,layout){ /* v576/v711 feathered plaza, per-area radii */
+  const rx=layout?layout.plazaRx:340,ry=layout?layout.plazaRy:268;
+  g.save();g.beginPath();g.ellipse(1024,1043,rx,ry,0,0,7);g.clip();
   for(let ty=768;ty<1320;ty+=256)for(let tx=640;tx<1410;tx+=256)
     settleTile(g,th.plaza,tx,ty,256,256);
   g.restore();
   for(let i=0;i<240;i++){const a=i*2.399963,rr=1+((i*37)%23-11)/90;
-    const px=1024+Math.cos(a)*340*rr,py=1043+Math.sin(a)*268*rr;
+    const px=1024+Math.cos(a)*rx*rr,py=1043+Math.sin(a)*ry*rr;
     g.fillStyle=i%2?'rgba(84,104,63,.28)':'rgba(170,150,118,.26)';
     g.beginPath();g.ellipse(px,py,8+(i%17),4+(i%9),a,0,7);g.fill()}}
-function buildRegionGround(key,r,zi){
+function buildRegionGround(key,r,zi,kind){const layout=areaLayout(r,zi,kind);
   const th=REGION_GROUND[r-1];
   const c=document.createElement('canvas');c.width=2048;c.height=2027;
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;
@@ -34,35 +73,42 @@ function buildRegionGround(key,r,zi){
   g.fillRect(0,0,2048,2027); /* v290 Region 1 can never render black */
   for(let ty=0;ty<2027;ty+=256)for(let tx=0;tx<2048;tx+=256)
     settleTile(g,th.base,tx,ty,256,256);
-  g.fillStyle=th.tint;g.fillRect(0,0,2048,2027);
+  g.save();g.globalAlpha=layout.tintAlpha/.34;g.fillStyle=th.tint;
+  g.fillRect(0,0,2048,2027);g.restore(); /* v711 depth grows with area */
   /* themed ground patches, deterministic per zone, off the main path */
   const rnd=seededRand(r*7919+(zi||0)*104729);
   for(let i=0;i<9;i++){
     const px=180+rnd()*1688,py=430+rnd()*1280;
     if(Math.abs(px-1024)<230)continue;
     g.save();g.globalAlpha=.16+rnd()*.14;
-    g.fillStyle=i%2?'#000000':'#ffffff';
+    g.fillStyle=i%2?th.ground:th.tint; /* v711 themed patches, no black/white */
     g.beginPath();g.ellipse(px,py,150+rnd()*230,64+rnd()*90,rnd()*.8-.4,0,7);
     g.fill();g.restore()}
-  if(zi===0){ /* hub: centre plaza + paths to five zone gates and return */
-    regionPlaza576(g,th);
-    for(const gt of ZONE_GATES)
-      settlePath(g,th.road,1024,1013,gt[0],gt[1],150);
-    settlePath(g,th.road,1024,1013,1024,1780,180);
-  }else{ /* zone: south entrance -> boss doors -> north exit */
-    settlePath(g,th.road,1024,1780,1024,470,190);
-    settlePath(g,th.road,1024,470,1024,300,170);
-    if(zi===5)settlePath(g,th.road,1024,470,420,470,150);
-    regionPlaza576(g,th);
+  if(kind){ /* v711 boss arena floor, not zone paths to absent gates */
+    g.save();g.beginPath();
+    g.ellipse(1024,1050,layout.arenaRx,layout.arenaRy,0,0,7);g.clip();
+    for(let ty=320;ty<1800;ty+=256)for(let tx=96;tx<1960;tx+=256)
+      settleTile(g,th.plaza,tx,ty,256,256);
+    g.restore();
+    for(const pts of layout.paths)for(let i=0;i+1<pts.length;i++)
+      settlePath(g,th.road,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],170);
+  }else{
+    for(const pts of layout.paths)for(let i=0;i+1<pts.length;i++)
+      settlePath(g,th.road,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],
+        zi===0?150:185);
+    regionPlaza576(g,th,layout);
   }
   const keys=Object.keys(regionGroundCache);
   if(keys.length>1){delete regionGroundCache[keys[0]];
     delete regionGroundTextured[keys[0]]} /* v287 bound memory: current + previous ground only */
   regionGroundCache[key]=c;
   regionGroundTextured[key]=plateReady(cityGroundAtlas);return c}
-function regionGroundFor(key,r,zi){
+function regionGroundFor(key,r,zi,kind){
   if(!regionGroundCache[key]||(!regionGroundTextured[key]&&
-      plateReady(cityGroundAtlas)))buildRegionGround(key,r,zi);
+      plateReady(cityGroundAtlas)))buildRegionGround(key,r,zi,kind);
+  else{const c=regionGroundCache[key],t=regionGroundTextured[key];
+    delete regionGroundCache[key];delete regionGroundTextured[key];
+    regionGroundCache[key]=c;regionGroundTextured[key]=t} /* v710 LRU */
   return regionGroundCache[key]}
 const _drawRegionScene251=drawRegionScene;
 drawRegionScene=function(cam){
@@ -99,17 +145,19 @@ drawHeroRing();
   for(const g of gates)
     ents.push({y:g.y+40,x:g.x,
       f:()=>drawCityEntity(6,g.x,g.y+40,300,275,0)});
-  for(const lp of[[700,1013],[1348,1013],[700,560],[1348,560]])
+  const layout711=areaLayout(i.r,i.kind==='hub'?0:i.zi);
+  for(const lp of layout711.lamps)
     ents.push({y:lp[1],x:lp[0],
       f:()=>drawCityEntity(10,lp[0],lp[1],76,180,0)});
   /* v665 visible centre landmark in every hub and all 50 zones: the
      centre collision is this separate themed entity, never an invisible
      wall on an empty plaza. Existing approved env sprites only. */
   ents.push({y:1062,x:1024,f:()=>{
-    const pal=(typeof ENV_REGION_PALETTE!=='undefined'&&
-      ENV_REGION_PALETTE[i.r-1])||['stone','stone','pebbles','grass'];
-    if(typeof drawEnvSpriteAt==='function')
-      drawEnvSpriteAt(pal[1],1024,1062,252,i.r*3+(i.zi||0));
+    if(typeof drawEnvSpriteAt==='function'){
+      drawEnvSpriteAt(layout711.landmarkType,1024,1062,
+        layout711.landmarkSize,layout711.seed);
+      drawEnvSpriteAt(layout711.companionType,
+        1024+layout711.companionDx,1096,104,layout711.seed+9)}
     else drawCityEntity(8,1024,1062,260,240,0);
     label(1024,790,(i.kind==='hub'?'🏛️ مرکز منطقه ':'🏛️ ')+
       (i.kind==='hub'?R.name:R.zones[i.zi-1]),'#ffe9a8',21,true)}});
@@ -164,15 +212,17 @@ drawSettlement=function(cam){
   const b=bossRoom,R=REGIONS[b.r-1];
   x.fillStyle='#171126';
   x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
-  const bgc=regionGroundFor('boss-'+b.r+'-'+b.zi,b.r,b.zi);
+  const bgc=regionGroundFor('boss-'+b.r+'-'+b.zi+'-'+b.kind,b.r,b.zi,b.kind);
   const bgx0=Math.max(0,cam.x-cam.viewW/2-40),bgy0=Math.max(0,cam.y-cam.viewH/2-40);
   const bgx1=Math.min(2048,cam.x+cam.viewW/2+40),bgy1=Math.min(2027,cam.y+cam.viewH/2+40);
   if(bgx1>bgx0&&bgy1>bgy0)x.drawImage(bgc,bgx0,bgy0,bgx1-bgx0,bgy1-bgy0,bgx0,bgy0,bgx1-bgx0,bgy1-bgy0); /* v284 camera region only */
   /* v577 boss hall floor is a soft oval arena, not a dark rectangle */
+  const bl711=areaLayout(b.r,b.zi,b.kind);
   x.fillStyle='rgba(10,6,24,.34)';x.beginPath();
-  x.ellipse(1024,1050,880,700,0,0,7);x.fill();
+  x.ellipse(1024,1050,bl711.arenaRx+30,bl711.arenaRy+28,0,0,7);x.fill();
   x.strokeStyle=b.kind==='boss'?'rgba(255,207,77,.8)':'rgba(192,122,255,.8)';
-  x.lineWidth=8;x.beginPath();x.ellipse(1024,1050,850,672,0,0,7);x.stroke();
+  x.lineWidth=8;x.beginPath();
+  x.ellipse(1024,1050,bl711.arenaRx,bl711.arenaRy,0,0,7);x.stroke();
   for(let wx=260;wx<1900;wx+=330){
     drawCityEntity(4,wx,392,330,140,0);
     drawCityEntity(4,wx,1812,330,140,0)}

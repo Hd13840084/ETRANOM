@@ -5,7 +5,7 @@ const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 const live=fs.readFileSync('assets/live-faults-v557.js','utf8');
 const living=fs.readFileSync('assets/living-monsters-v227.js','utf8');
 const mount=fs.readFileSync('assets/mail-mount-story-v222.js','utf8');
-assert.match(idx,/living-truth-v703/);
+assert.match(idx,/screenshot-warm-v720/);
 assert.ok(!idx.includes('?v=695'));
 assert.match(city,/c\.scene==='city'/);
 assert.match(city,/rp\.scene==='city'/);
@@ -18,7 +18,7 @@ assert.match(living,/dist\(px,py,1024,470\)<104/);
 assert.match(living,/roam target is open ground/);
 assert.match(living,/bossFree/);
 assert.match(living,/__worldComplete687/);
-console.log('living-truth-v703 ok');
+console.log('screenshot-warm-v720 ok');
 
 const col=fs.readFileSync('assets/collision-precise-v274.js','utf8');
 const env2=env;
@@ -29,12 +29,12 @@ assert.match(env2,/scene==='city'\?72/);
 assert.match(fs.readFileSync('assets/live-faults-v309.js','utf8'),/collision = visible sprite front/);
 assert.match(idx,/entrance only from the front/);
 assert.match(living,/__worldComplete695/);
-console.log('living-truth-v703 ok');
+console.log('screenshot-warm-v720 ok');
 
-assert.match(env,/i\.zi\|\|0/);
+assert.match(env,/i\.kind==='hub'\?0:i\.zi/); /* v720 layout zi */
 assert.match(env,/stall keeper talkable/);
 assert.match(fs.readFileSync('assets/live-faults-v290.js','utf8'),/hub guard talkable/);
 assert.match(idx,/NPC body current/);
 assert.match(fs.readFileSync('assets/outside-rich-v223.js','utf8'),/all plots dry/);
 assert.match(living,/__worldComplete703/);
-console.log('living-truth-v703 ok');
+console.log('screenshot-warm-v720 ok');

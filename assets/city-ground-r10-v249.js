@@ -20,7 +20,8 @@ function cityPattern(g,cell,scale){
   const tg=t.getContext('2d');
   const sx=(cell%4)*384+8,sy=Math.floor(cell/4)*384+8;
   for(const [ox,oy,fx,fy] of [[0,0,1,1],[368,0,-1,1],[0,368,1,-1],[368,368,-1,-1]]){
-    tg.save();tg.translate(ox+(fx<0?368:0),oy+(fy<0?368:0));tg.scale(fx,fy);
+    tg.save();try{tg.filter=cell===1?'saturate(1.9) brightness(1.22) contrast(1.04)':'saturate(1.35) brightness(1.24) sepia(.22)'}catch(e){} /* v714 screenshot-warm city grass/cobble */
+    tg.translate(ox+(fx<0?368:0),oy+(fy<0?368:0));tg.scale(fx,fy);
     tg.drawImage(cityGroundAtlas,sx,sy,368,368,0,0,368,368);tg.restore()}
   const pat=g.createPattern(t,'repeat');
   if(pat&&pat.setTransform)pat.setTransform(new DOMMatrix().scale(scale/2));
@@ -122,7 +123,7 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
   if(gx1>gx0&&gy1>gy0)x.drawImage(cityGroundCache,gx0,gy0,gx1-gx0,gy1-gy0,gx0,gy0,gx1-gx0,gy1-gy0);
   for(const g of GATES)drawGateGlow(g);
   if(near&&near.type!=='fountain'&&!hero.moving&&dist(hero.x,hero.y,near.b?near.b.x:near.g?near.g.x:FOUNTAIN.x,near.b?near.b.y:near.g?near.g.y:FOUNTAIN.y)<300){let p=[hero.x,hero.y+6];
-    if(near.type==='entrance')p=[near.b.x,near.b.y+42];
+    if(near.type==='entrance')p=[typeof entranceX==='function'?entranceX(near.b):near.b.x,near.b.y+42];
     else if(near.type==='gate')p=[near.g.x,near.g.y+34];
     else if(near.type==='npc'){const n=npcs.find(v=>v.b===near.b);
       if(n)p=[n.x,n.y+6]}
@@ -137,11 +138,25 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
     const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
     const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
-    /* leave gaps at the four gates */
-    if(GATES.some(g=>Math.hypot(g.x-mx,g.y-my)<260))continue;
-    const segs=Math.max(1,Math.round(len/220));
-    for(let k=0;k<segs;k++){const t=(k+.5)/segs,sx=a[0]+(b[0]-a[0])*t,sy=a[1]+(b[1]-a[1])*t;
-      ents.push({y:sy+30,x:sx,f:()=>drawCityEntity(4,sx,sy+30,len/segs+10,92,ang)})}}
+    /* v704 split the segment around a gate opening instead of deleting
+       the whole north/south wall: only the gate sprite width stays open,
+       matching the collision polygon (no invisible wall / grass gap). */
+    const cuts=[0,1];
+    for(const g of GATES){const dx=b[0]-a[0],dy=b[1]-a[1],
+        L2=dx*dx+dy*dy||1,t=((g.x-a[0])*dx+(g.y-a[1])*dy)/L2,
+        px=a[0]+dx*t,py=a[1]+dy*t;
+      if(t>0&&t<1&&Math.hypot(g.x-px,g.y-py)<90){
+        const half=105/Math.sqrt(L2);
+        cuts.push(Math.max(0,t-half),Math.min(1,t+half))}}
+    cuts.sort((u,v)=>u-v);
+    for(let ci=0;ci+1<cuts.length;ci+=2){
+      const t0=cuts[ci],t1=cuts[ci+1],span=(t1-t0)*len;
+      if(span<40)continue;
+      const segs=Math.max(1,Math.round(span/220));
+      for(let k=0;k<segs;k++){const t=t0+(t1-t0)*(k+.5)/segs,
+          sx=a[0]+(b[0]-a[0])*t,sy=a[1]+(b[1]-a[1])*t;
+        ents.push({y:sy+30,x:sx,
+          f:()=>drawCityEntity(4,sx,sy+30,span/segs+10,92,ang)})}}}
   for(const v of WALL_POLY)
     ents.push({y:v[1]+34,x:v[0],f:()=>drawCityEntity(5,v[0],v[1]+34,118,146,0)});
   for(const g of GATES){
@@ -161,7 +176,7 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     ents.push({y:b.y,x:b.x,
       f:()=>drawBuilding(b,near&&near.type==='entrance'&&near.b===b)});
     /* v261: building body entity was missing in v249 city (invisible alchemy) */
-    ents.push({y:b.y+72,x:b.x,
+    ents.push({y:b.y+64,x:b.x, /* v706 depth at sprite base, front yard stays in front */
       f:()=>drawBuildingFront(b,cityPhoto,WORLD.w,WORLD.h)})}
   for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
   for(const c of CATS)if(c.scene==='city')ents.push({y:c.y,x:c.x,f:()=>drawCat(c)}); /* v680 settlement cats never duplicate in Ash City */

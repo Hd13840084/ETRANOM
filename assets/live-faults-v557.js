@@ -46,6 +46,13 @@ function npcSafeSegment681(n,y){
     while(lo>n.home-n.range&&free(lo-8))lo-=8;
     while(hi<n.home+n.range&&free(hi+8))hi+=8;
     seg={lo:Math.max(n.home-n.range,lo),hi:Math.min(n.home+n.range,hi),anchor};
+    /* v719 keeper never stands in the measured doorway: keep the
+       stroll segment on one side of the entrance mouth. */
+    if(n.b&&typeof entranceX==='function'){const ex=entranceX(n.b);
+      if(seg.lo<ex-84&&seg.hi>ex+84){
+        if(n.home<=ex)seg.hi=ex-84;else seg.lo=ex+84}
+      else if(seg.lo>=ex-84&&seg.lo<ex+84&&seg.hi>ex+84)seg.lo=ex+84;
+      else if(seg.hi<=ex+84&&seg.hi>ex-84&&seg.lo<ex-84)seg.hi=ex-84}
     if(seg.hi<seg.lo)seg={lo:anchor,hi:anchor,anchor};
   }finally{
     for(const [v,vx,vy] of saved){v.x=vx;v.y=vy}

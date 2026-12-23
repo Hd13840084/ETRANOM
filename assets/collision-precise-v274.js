@@ -22,6 +22,7 @@ function colBuilding(px,py,b){const f=b.fp;
   if(Math.abs(px-b.x)<44&&py>b.y+14)return false;
   return true}
 function colProps(px,py){
+  if(typeof envAtlas!=='undefined'&&!plateReady(envAtlas))return false; /* v719 undrawn props are not invisible solids */
   const all=typeof envAllProps==='function'?envAllProps():null;
   if(!all)return false;
   for(const p of all){
@@ -51,11 +52,21 @@ solidAt=function(px,py){
   const info=sceneInfo();
   if(info){
     if(px<96||px>1952||py<96||py>1931)return true;
-    if(colEllipse(px,py,1024,1048,104,52))return true; /* v665 centre landmark base only, plaza ring open */
+    const lay=typeof areaLayout==='function'?
+      areaLayout(info.r,info.kind==='hub'?0:info.zi):null;
+    if(colEllipse(px,py,1024,1048,lay?lay.landmarkRx:104,
+      lay?lay.landmarkRy:52))return true; /* v712 landmark footprint = sprite */
+    if(lay&&dist(px,py,1024+lay.companionDx,1096)<30)return true;
     const gates=info.kind==='hub'?[...ZONE_GATES,[1024,1780]]
       :[[1024,1780],[1024,300]];
     for(const g of gates)for(const s of[-82,82])
       if(dist(px,py,g[0]+s,g[1]+16)<24)return true;
+    if(info.kind==='zone'){ /* v712 boss-door pillars + lamps are solid */
+      for(const g of[[1024,470],...(info.zi===5?[[420,470]]:[])])
+        for(const s of[-82,82])
+          if(dist(px,py,g[0]+s,g[1]+16)<24)return true}
+    if(lay)for(const lp of lay.lamps)
+      if(dist(px,py,lp[0],lp[1])<16)return true;
     for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true; /* v673 guard body */
     return colProps(px,py)}
   if(SETTLEMENTS[scene]){const st=SETTLEMENTS[scene];
