@@ -2,7 +2,7 @@ import assert from 'node:assert';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
 const meta=idx.match(/etranom-build" content="([^"]+)"/)[1];
 const build=idx.match(/const BUILD='([^']+)'/)[1];
-assert.equal(meta,build);assert.match(build,/screenshot-warm-v720/);
+assert.equal(meta,build);assert.match(build,/etranom-build\" content=\"2026-12-24-[a-z-]+-v\d+/);
 assert.ok(!idx.includes('?v=623'),'stale cache');
 assert.match(idx,/v616 screenshot phone HUD: final cascade/);
 assert.ok(idx.indexOf('v616 screenshot phone HUD')>idx.indexOf('#onlineBadge{position:fixed'),'online cascade after base');

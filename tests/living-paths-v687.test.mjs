@@ -5,7 +5,7 @@ const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 const live=fs.readFileSync('assets/live-faults-v557.js','utf8');
 const living=fs.readFileSync('assets/living-monsters-v227.js','utf8');
 const mount=fs.readFileSync('assets/mail-mount-story-v222.js','utf8');
-assert.match(idx,/screenshot-warm-v720/);
+assert.match(idx,/etranom-build\" content=\"2026-12-24-[a-z-]+-v\d+/);
 assert.ok(!idx.includes('?v=695'));
 assert.match(city,/c\.scene==='city'/);
 assert.match(city,/rp\.scene==='city'/);

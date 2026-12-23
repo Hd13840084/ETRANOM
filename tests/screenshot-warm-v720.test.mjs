@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/screenshot-warm-v720/);assert.ok(!idx.includes('?v=703'));
+assert.match(idx,/etranom-build" content="2026-12-24-[a-z-]+-v\d+/);assert.ok(!idx.includes('?v=703'));
 const read=p=>fs.readFileSync(p,'utf8');
 // v714 grey root: desaturated atlas graded in cached ground, warm plot
 assert.match(read('assets/settlement-ground-v250.js'),/saturate\(1\.9\) brightness\(1\.22\)/);

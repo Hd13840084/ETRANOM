@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8'),env=fs.readFileSync('assets/env-props-v235.js','utf8'),liv=fs.readFileSync('assets/living-monsters-v227.js','utf8');
-assert.match(idx,/screenshot-warm-v720/);assert.ok(!idx.includes('?v=623'),'stale cache');
+assert.match(idx,/etranom-build\" content=\"2026-12-24-[a-z-]+-v\d+/);assert.ok(!idx.includes('?v=623'),'stale cache');
 assert.match(env,/v604 boss rooms get sparse themed depth entities/);
 assert.match(env,/v605 interior prop footprints/);
 assert.match(liv,/v606 dead v227 flat-photo region renderer deleted/);

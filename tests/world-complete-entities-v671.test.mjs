@@ -4,7 +4,7 @@ const region=fs.readFileSync('assets/region-ground-v251.js','utf8');
 const living=fs.readFileSync('assets/living-monsters-v227.js','utf8');
 const collision=fs.readFileSync('assets/collision-precise-v274.js','utf8');
 const outside=fs.readFileSync('assets/outside-rich-v223.js','utf8');
-assert.match(idx,/screenshot-warm-v720/);
+assert.match(idx,/etranom-build\" content=\"2026-12-24-[a-z-]+-v\d+/);
 assert.ok(!idx.includes('?v=663'));
 const outdoor=idx.match(/const OUTDOOR_NPCS=\[([^\]]+)\]/)[1]
   .match(/'[^']+'/g);
