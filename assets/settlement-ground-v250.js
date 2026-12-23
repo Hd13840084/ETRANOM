@@ -177,6 +177,6 @@ drawHeroRing();
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v289 */
   ents.sort((a,b)=>a.y-b.y);
-  const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+240;
-  const vx0=cam.x-cam.viewW/2-340,vx1=cam.x+cam.viewW/2+340;
+  const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+190;
+  const vx0=cam.x-cam.viewW/2-240,vx1=cam.x+cam.viewW/2+240;
   for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f()};

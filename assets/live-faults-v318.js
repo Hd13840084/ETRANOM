@@ -49,7 +49,13 @@ label=function(px,py,text,acc,size,noStack){
     let checks=0;
     const busy=()=>{
       const ae=document.activeElement;
+      /* v467 never reload during auto-login: that was the login page
+         coming back. Wait until auth settles and the hero is in. */
       return !!((ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)||
+        (typeof authOpen!=='undefined'&&authOpen)||
+        document.body.classList.contains('auth-checking')||
+        document.body.classList.contains('auth-pending')||
+        (document.getElementById('createGate')||{}).classList?.contains('show')||
         (typeof panelOpen!=='undefined'&&panelOpen)||
         (typeof battle!=='undefined'&&battle)||
         (typeof entranceAnim!=='undefined'&&entranceAnim))};
@@ -60,12 +66,17 @@ label=function(px,py,text,acc,size,noStack){
         const m=t.match(/name="etranom-build" content="[^"]*-v(\d+)"/);
         const served=m?+m[1]:0;
         if(served>=want){
-          if(busy()){if(checks<24)setTimeout(check,5000);return}
+          if(busy()){if(checks<36)setTimeout(check,5000);return}
+          /* v467 one cache-busted reload per wanted build per 2min:
+             inconsistent CDN edges must not loop the login page. */
+          try{const k='etranom-reload-v'+want,last=+sessionStorage.getItem(k)||0;
+            if(Date.now()-last<120000)return;
+            sessionStorage.setItem(k,String(Date.now()))}catch(e){}
           const u=new URL(location.href);
           u.searchParams.set('cb',String(Date.now()));
           location.replace(u.toString());
-        }else if(checks<24)setTimeout(check,5000); /* v389 deployment can lag ~2 stages; wait bounded 2min, exact meta only */
-      }).catch(()=>{if(checks<24)setTimeout(check,5000)});
+        }else if(checks<36)setTimeout(check,5000); /* v467 bounded 3min, exact meta only */
+      }).catch(()=>{if(checks<36)setTimeout(check,5000)});
     };
     setTimeout(check,600);
   }catch(e){}

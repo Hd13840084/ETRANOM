@@ -22,7 +22,7 @@ assert.equal(solid(1180,1015),false,'east ring open');
 assert.equal(solid(868,1015),false,'west ring open');
 const night=read('assets/night-overlay-v323.js');
 assert.ok(night.includes('Date.now()+126e5'),'Tehran night clock');
-assert.ok(night.includes("rgba(12,16,52,.24)"),'uniform night wash');
+assert.ok(night.includes('rgba(10,14,54,.46)'),'uniform night wash');
 assert.ok(!night.includes('createRadialGradient'),'no patchy night gradient');
 const v309=read('assets/live-faults-v309.js');
 assert.ok(v309.includes('viewBox="0 0 760 800"'),'world map bottom inside frame');

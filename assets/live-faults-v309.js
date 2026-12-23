@@ -29,11 +29,12 @@ function worldMapHtml309(){
         fill="#cbb8ff">${sub}</text>
       ${active?`<circle cx="${cx+r*.72}" cy="${cy-r*.72}" r="9" fill="#ff5a5a"
         stroke="#fff" stroke-width="3"/>`:''}</g>`;
+  const SAFE_ICON=['🔥','≈','▲','🌊','◆','🍄','◷','🌋','❄','👑']; /* v466 no tofu square when emoji font missing */
   const regionNode=(r,i)=>{
     const cx=84+(i%5)*146,cy=i<5?104:252 /* v318 region-10 name inside frame */,active=curRegion===r.n;
     return `<g><circle cx="${cx}" cy="${cy}" r="40" fill="#2a2438"
         stroke="${active?'#ff5a5a':'#d4af37'}" stroke-width="${active?5:3}"/>
-      <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="26">${r.icon}</text>
+      <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="26" fill="#ffe9a8">${SAFE_ICON[i]||r.icon}</text>
       <text x="${cx}" y="${cy+24}" text-anchor="middle" font-size="16"
         font-weight="900" fill="#ffe9a8">${fa(r.n)}</text>
       <text x="${cx}" y="${cy+64}" text-anchor="middle" font-size="13"
@@ -42,7 +43,7 @@ function worldMapHtml309(){
         fill="#9fe8ff">سطح ${fa((r.n-1)*10+1)}-${fa(r.n*10)}</text>
       ${active?`<circle cx="${cx+29}" cy="${cy-29}" r="9" fill="#ff5a5a"
         stroke="#fff" stroke-width="3"/>`:''}</g>`};
-  const svg=`<svg viewBox="0 0 760 800" style="width:100%;height:auto;display:block"
+  const svg=`<svg viewBox="0 0 760 800" style="width:100%;height:auto;max-height:62dvh;display:block" /* v466 map fits panel, bottom card not cut */
     role="img" aria-label="نقشه جهان اترانوم">
     <rect x="4" y="4" width="752" height="792" rx="22" fill="#1d2b24"
       stroke="#d4af37" stroke-width="3"/>
@@ -66,9 +67,9 @@ function worldMapHtml309(){
     <text x="380" y="772" text-anchor="middle" font-size="15" fill="#cbb8ff">
       نقطه قرمز جای توست؛ سفر با راه رفتن از دروازه‌هاست، نه با دکمه سفر.</text>
   </svg>`;
-  const zones=REGIONS.map(r=>`<div class="item">${r.icon} <b>منطقه ${fa(r.n)} — ${r.name}</b>
+  const zones='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:9px">'+REGIONS.map(r=>`<div class="item" style="margin-top:0">${SAFE_ICON[r.n-1]} <b>منطقه ${fa(r.n)} — ${r.name}</b>
     (سطح ${fa((r.n-1)*10+1)} تا ${fa(r.n*10)})<br>${
-    r.zones.map((z,i)=>fa(i+1)+'. '+z).join(' &nbsp; ')}</div>`).join('');
+    r.zones.map((z,i)=>fa(i+1)+'. '+z).join(' &nbsp; ')}</div>`).join('')+'</div>'; /* v466 zone cards grid, less scroll */
   return '<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر، هر ۳ آبادی، بیرون شهر و هر ۱۰ منطقه جدا با ۵۰ محدوده جدا؛ از دروازه‌ها راه برو و وارد شو.</div>'
     +svg+zones+closeBtn;
 }
@@ -84,7 +85,7 @@ drawMini=function(){
   if(wrap){wrap.classList.add('hud');
     wrap.style.display=innerHeight<=500?'none':'block'}
   const sz=sceneSize();
-  const X=v=>30+v/sz.w*240,Y=v=>36+v/sz.h*188;
+  const X=v=>14+v/sz.w*272,Y=v=>38+v/sz.h*184; /* v466 minimap uses full frame */
   const info=typeof sceneInfo==='function'?sceneInfo():null;
   const staticKey=scene+'|'+(scene==='bossroom'&&bossRoom?bossRoom.kind:'')+
     '|'+(scene==='in'&&curB?curB.id:'');
@@ -96,23 +97,24 @@ drawMini=function(){
     m.fillStyle='#16241c';m.fillRect(0,0,300,232);
     m.fillStyle=scene==='city'?'#2c4632':info?'#2a2438':
       scene==='outside'?'#24402c':scene==='bossroom'?'#241a33':'#2c4632';
-    m.fillRect(30,36,240,188);
+    m.fillRect(14,38,272,184);
     m.strokeStyle='rgba(255,233,168,.55)';m.lineWidth=3;
-    m.strokeRect(30,36,240,188);
+    m.strokeRect(14,38,272,184);
     const dot=(px,py,c,r)=>{m.fillStyle=c;m.beginPath();
       m.arc(X(px),Y(py),r||6,0,7);m.fill()};
     const path=(pts,c,w)=>{m.strokeStyle=c;m.lineWidth=w||6;
       m.lineCap='round';m.beginPath();
       pts.forEach((p,i)=>i?m.lineTo(X(p[0]),Y(p[1])):
         m.moveTo(X(p[0]),Y(p[1])));m.stroke()};
+    const placedTags=[];
     const tag=(px,py,text,color)=>{m.save();
-      m.font='900 16px Vazirmatn,Tahoma';m.textAlign='center';
+      m.font='900 17px Vazirmatn,Tahoma'; /* v466 readable minimap tags */m.textAlign='center';
       m.direction='rtl';m.lineWidth=5;
       const tw=m.measureText(text).width;
       px=Math.max(tw/2+4,Math.min(296-tw/2,px));
       py=Math.max(48,Math.min(222,py));
       m.strokeStyle='rgba(10,8,20,.92)';m.strokeText(text,px,py);
-      m.fillStyle=color||'#ffe9a8';m.fillText(text,px,py);m.restore()};
+      m.fillStyle=color||'#ffe9a8';m.fillText(text,px,py);placedTags.push({x0:px-tw/2,y0:py-17,x1:px+tw/2,y1:py+4});m.restore()}; /* v466 tags reserve space */
     let title='شهر خاکستر';
     if(scene==='city'){
       path([[1024,340],[1024,1680]],'#8a7a5a',9);
@@ -173,27 +175,25 @@ drawMini=function(){
     }else if(scene==='in'){title=curB?curB.name:'داخل ساختمان'}
     if(scene!=='in'&&scene!=='outside'&&scene!=='bossroom'){
       /* v389 every minimap square named, labels placed without overlap */
-      const placed=[];
+      const placed=[...placedTags]; /* v466 NPC labels avoid gate/fountain tags */
       const labels=placeBuildings().map(b=>({b,x:X(b.x),y:Y(b.y),
         text:b.npc||b.name})).sort((a,b)=>a.y-b.y||a.x-b.x);
       for(const b of placeBuildings()){
         m.fillStyle=b.roof||b.acc||'#d4af37';
         m.fillRect(X(b.x)-6,Y(b.y)-6,12,12)}
-      m.save();m.font='900 11px Vazirmatn,Tahoma';m.textAlign='center';
+      m.save();m.font='900 14px Vazirmatn,Tahoma'; /* v466 readable minimap names */m.textAlign='center';
       m.direction='rtl';m.lineWidth=4;
       for(const lb of labels){
         const tw=m.measureText(lb.text).width+6;
         let chosen=null;
-        for(const [ox,oy] of [[0,19],[0,-13],[-36,19],[36,19],
-            [-36,-13],[36,-13],[0,33],[0,-27],[-52,4],[52,4]]){
+        for(const [ox,oy] of [[0,22],[0,-15],[-44,22],[44,22],
+            [-44,-15],[44,-15],[0,38],[0,-31],[-64,4],[64,4],[-64,24],[64,24],[-64,-18],[64,-18]]){
           const cx=Math.max(tw/2+3,Math.min(297-tw/2,lb.x+ox));
           const cy=Math.max(47,Math.min(224,lb.y+oy));
-          const rect={x0:cx-tw/2,y0:cy-11,x1:cx+tw/2,y1:cy+3};
+          const rect={x0:cx-tw/2,y0:cy-14,x1:cx+tw/2,y1:cy+4};
           if(!placed.some(r=>rect.x0<r.x1&&rect.x1>r.x0&&
               rect.y0<r.y1&&rect.y1>r.y0)){chosen={cx,cy,rect};break}}
-        if(!chosen){const cx=Math.max(tw/2+3,Math.min(297-tw/2,lb.x));
-          const cy=Math.max(47,Math.min(224,lb.y+19));
-          chosen={cx,cy,rect:{x0:cx-tw/2,y0:cy-11,x1:cx+tw/2,y1:cy+3}}}
+        if(!chosen){let best=null,bestOv=1e18;for(const [ox,oy] of [[0,22],[0,-15],[-44,22],[44,22],[-64,4],[64,4],[0,38],[0,-31]]){const cx=Math.max(tw/2+3,Math.min(297-tw/2,lb.x+ox)),cy=Math.max(47,Math.min(224,lb.y+oy)),rect={x0:cx-tw/2,y0:cy-14,x1:cx+tw/2,y1:cy+4};let ov=0;for(const r of placed)ov+=Math.max(0,Math.min(rect.x1,r.x1)-Math.max(rect.x0,r.x0))*Math.max(0,Math.min(rect.y1,r.y1)-Math.max(rect.y0,r.y0));if(ov<bestOv){bestOv=ov;best={cx,cy,rect}}}chosen=best} /* v466 least-overlap fallback, never blind overlap */
         placed.push(chosen.rect);
         m.strokeStyle='rgba(10,8,20,.92)';
         m.strokeText(lb.text,chosen.cx,chosen.cy);
@@ -213,8 +213,8 @@ drawMini=function(){
   if(scene!=='in'){
     m.fillStyle='#ff5a5a';m.beginPath();
     /* v318 red dot clamped inside the minimap frame, never outside */
-    m.arc(Math.max(39,Math.min(261,X(hero.x))),
-      Math.max(45,Math.min(215,Y(hero.y))),9,0,7);m.fill();
+    m.arc(Math.max(23,Math.min(277,X(hero.x))),
+      Math.max(47,Math.min(213,Y(hero.y))),9,0,7);m.fill();
     m.strokeStyle='#fff';m.lineWidth=3;m.stroke()}};
 
 /* --- building fade only when the hero is really behind the sprite body,

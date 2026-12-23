@@ -63,7 +63,7 @@
       {cols:18,cell:160,phase:st.phase,moving:st.mode==='walk'});
     const q=S.quests[n.b.id];
     const qm=!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
-    label(n.x,n.y-146,n.b.icon+' '+n.b.npc+qm,n.b.acc,19,true);
+    if(dist(n.x,n.y,hero.x,hero.y)<700||qm===' ?')label(n.x,n.y-142,n.b.icon+' '+n.b.npc+qm,n.b.acc,19,true); /* v465 near NPC plate only */
     /* v389 every NPC named above the body, quest marker on the same
        plate instead of a separate floating ! */
   };

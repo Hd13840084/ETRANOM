@@ -82,13 +82,13 @@ function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHook
     if(e)e.deadUntil=Date.now()+(45000+Math.random()*45000)} /* v347 whole pack respawns */}}
   if(mob&&mob.bossRoom){if(!S.bossRooms)S.bossRooms={};
     S.bossRooms[bossRoomKey(mob.bossRoom.r,mob.bossRoom.zi,mob.bossRoom.kind)]=Date.now()+(mob.bossRoom.kind==='boss'?12:4)*3600000;
-    const chest=mob.bossRoom.kind==='boss'?900+mob.region*220:260+mob.region*70;S.coins=Math.min(999999999,(S.coins||0)+chest); /* v395 chest cap */
-    if(!S.loot)S.loot={};S.loot.shard=Math.min(999999,(S.loot.shard||0)+(mob.bossRoom.kind==='boss'?3:1));
+    const chest=coinGot(mob.bossRoom.kind==='boss'?900+mob.region*220:260+mob.region*70);S.coins=Math.min(999999999,(S.coins||0)+chest); /* v395/v469 honest chest */
+    if(!S.loot)S.loot={};const shardGot=Math.min(mob.bossRoom.kind==='boss'?3:1,Math.max(0,999999-(S.loot.shard||0)));S.loot.shard=Math.min(999999,(S.loot.shard||0)+shardGot);
     bossRoom=null;try{if(window.__recordBossVictory302)window.__recordBossVictory302(mob);
       else if(supabase&&currentUser)supabase.rpc('etranom_boss_room_victory_v227',
       {p_region:mob.bossRoom.r,p_zone:mob.bossRoom.zi,p_kind:mob.bossRoom.kind})}catch(e){}
     setTimeout(()=>{travelTo('z'+mob.bossRoom.r+'_'+mob.bossRoom.zi,1024,1520,'n');
-      toast('🎁 صندوق اتاق باس باز شد: 🪙 '+fa(chest)+' و تکه روح!')},600);save()}}
+      toast('🎁 صندوق اتاق باس باز شد: 🪙 '+fa(chest)+' و 💎 تکه روح +'+fa(shardGot)+'!')},600);save()}}
 /* Scene integration */
 const _sceneSize227=sceneSize,_sceneName227=sceneName,_solidAt227=solidAt,_findNear227=findNear,_interact227=interact,_moveHero227=moveHero,_drawSettlement227=drawSettlement;
 sceneSize=function(){return scene==='bossroom'?{w:2048,h:2027}:_sceneSize227()};
@@ -152,7 +152,7 @@ drawRegionScene=function(cam){const i=sceneInfo();if(!i||i.kind!=='zone'){_drawR
   ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
   ents.sort((a,b)=>a.y-b.y);
-  const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+240,vx0=cam.x-cam.viewW/2-340,vx1=cam.x+cam.viewW/2+340;
+  const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+190,vx0=cam.x-cam.viewW/2-240,vx1=cam.x+cam.viewW/2+240;
   for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f()};
 drawSettlement=function(cam){if(scene!=='bossroom'||!bossRoom){_drawSettlement227(cam);return}
   const b=bossRoom,R=REGIONS[b.r-1],photo=regionPlate();

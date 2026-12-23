@@ -104,7 +104,7 @@ function envAllProps(){if(scene==='outside')return null;
   return _envCache[scene]}
 function envCap(){const base=scene==='city'?12:scene==='outside'?10:
   SETTLEMENTS[scene]?14:18;
-  return perfScale<.3?Math.ceil(base/2):base} /* v303 slow devices draw fewer props */
+  return perfScale<.45?Math.ceil(base/2):base} /* v463 fewer props sooner on slow screens */ /* v303 slow devices draw fewer props */
 function envPropsAround(cx,cy,rad){
   const all=scene==='outside'?envOutsideProps(cx,cy,rad+320):envAllProps();
   if(!all)return[];
@@ -123,9 +123,9 @@ function drawEnvSpriteAt(type,px,py,size,seed){
   x.fillStyle='rgba(0,0,0,.34)';x.beginPath();
   x.ellipse(5,5,size*.31,size*.074,0,0,7);x.fill();
   if(type==='lantern'&&night){
-    x.fillStyle='rgba(255,190,80,.13)';x.beginPath();
+    x.fillStyle='rgba(255,190,80,.18)';x.beginPath();
     x.arc(0,-size*.72,size*.82,0,7);x.fill();
-    x.fillStyle='rgba(255,205,110,.20)';x.beginPath();
+    x.fillStyle='rgba(255,205,110,.28)';x.beginPath();
     x.arc(0,-size*.72,size*.42,0,7);x.fill()} /* v389 no per-frame gradient */
   x.rotate(sway);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
@@ -191,4 +191,4 @@ findNear=function(){if(scene==='outside'){
   return _findNear235()};
 setInterval(()=>{if(document.hidden)return; /* v317 */
   const st=window.__fpsStats&&window.__fpsStats();
-  if(st&&st.avg<42&&perfScale>.18){perfScale=Math.max(.18,perfScale-.15);rs()}},900);
+  if(st&&st.avg<42&&perfScale>.14){perfScale=Math.max(.14,perfScale-.15);rs()} /* v463 */},900);

@@ -20,7 +20,7 @@
     x.setTransform(DPR,0,0,DPR,0,0);
     /* v389 one uniform night wash; the old radial light centre read
        as a translucent patch and made 23:00 look half-bright. */
-    x.fillStyle='rgba(12,16,52,.24)';x.fillRect(0,0,W,H);
+    x.fillStyle='rgba(10,14,54,.46)'; /* v464 real Tehran night, not twilight */x.fillRect(0,0,W,H);
     x.restore()};
   window.__nightOverlay323={fullScreen:true,hardRectangle:false,tehranClock:true,uniformWash:true,
     interiorsExempt:true,richCityDesignApplied:false,newSql:false,

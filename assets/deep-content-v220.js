@@ -80,9 +80,9 @@ function deepHidden(choice){const d=deepState(),day=tehranDay(),
 hid='d'+day,answer=(day+HIDDEN_RUINS.length)%3;
 if(![0,1,2].includes(choice))return toast('یکی از سه نشانه را انتخاب کن.');if(d.hidden[hid])return toast('راز امروز حل شده است.');if(choice===answer&&S.lv>=100&&(S.coins||0)>=999999999&&d.depth>=DEEP_CAPS373.depth)return toast('سطح و سکه و ژرفایت کامل‌اند؛ راز امروز هدر نمی‌رود.'); /* v442 hidden reward waste guard */
 if(choice!==answer)return toast('🗿 راز پاسخ نداد؛ نشانه‌ها را دوباره بخوان و فردا یا همین امروز دوباره بکوش.');
-d.hidden[hid]=1;d.depth=Math.min(DEEP_CAPS373.depth,d.depth+2);const coins=100+Math.min(d.depth,500)*10; /* v400 hidden reward depth bonus capped */S.coins=Math.min(999999999,(S.coins||0)+coins); /* v393 reward cap */
-gainXp(60);hud();save();deepSync();
-toast('🗿 راز پنهان حل شد؛ ژرفا +۲ و 🪙 '+fa(coins));showDeep()}
+d.hidden[hid]=1;const depthGot=Math.min(2,Math.max(0,DEEP_CAPS373.depth-d.depth));d.depth=Math.min(DEEP_CAPS373.depth,d.depth+2);const coins=coinGot(100+Math.min(d.depth,500)*10); /* v400/v469 honest hidden reward */S.coins=Math.min(999999999,(S.coins||0)+coins);
+const xpGot=gainXp(60);hud();save();deepSync();
+toast('🗿 راز پنهان حل شد؛ ژرفا +'+fa(depthGot)+' و 🪙 '+fa(coins)+' و ⭐ '+fa(xpGot));showDeep()}
 const _deepPrevHooks=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
 battleVictoryHooks=function(mob,ee){if(_deepPrevHooks)_deepPrevHooks(mob,ee);
 const d=deepState();
@@ -90,16 +90,16 @@ if(ee&&(ee.rank==='boss')&&Math.random()<.12){d.keys=Math.min(DEEP_CAPS373.keys,
 setTimeout(()=>toast('🗝️ کلید برج باستانی افتاد!'),1100)}
 if(mob&&mob.deepRun&&d.run){const r=d.run.r,w=d.run.wave;
 d.best[r]=Math.max(d.best[r]||0,w);
-if(w>=6){d.clears[r]=Math.min(DEEP_CAPS373.clears,(d.clears[r]||0)+1);d.depth=Math.min(DEEP_CAPS373.depth,d.depth+3);d.run=null;
-const coins=Math.round((300+r*150)*(1+Math.min(d.depth,500)*.01)); /* v400 clear reward depth bonus capped */
+if(w>=6){d.clears[r]=Math.min(DEEP_CAPS373.clears,(d.clears[r]||0)+1);const depthGot=Math.min(3,Math.max(0,DEEP_CAPS373.depth-d.depth));d.depth=Math.min(DEEP_CAPS373.depth,d.depth+3);d.run=null;
+const coins=coinGot(Math.round((300+r*150)*(1+Math.min(d.depth,500)*.01))); /* v400/v469 honest clear reward */
 S.coins=Math.min(999999999,(S.coins||0)+coins);if(!S.loot)S.loot={};
-S.loot['r'+r]=Math.min(999999,(S.loot['r'+r]||0)+3); /* v393 reward caps */
-setTimeout(()=>toast('🕳️ سیاه‌چال '+DUNGEONS[r-1][0]+' پاک شد؛ ژرفا +۳، 🪙 '+fa(coins)+' و '+REGION_LOOT[r-1][1]+' '+REGION_LOOT[r-1][0]+' از '+REGIONS[r-1].name+' +۳'),1200)}
+const matGot=Math.min(3,Math.max(0,999999-(S.loot['r'+r]||0)));S.loot['r'+r]=Math.min(999999,(S.loot['r'+r]||0)+matGot);
+setTimeout(()=>toast('🕳️ سیاه‌چال '+DUNGEONS[r-1][0]+' پاک شد؛ ژرفا +'+fa(depthGot)+'، 🪙 '+fa(coins)+' و '+REGION_LOOT[r-1][1]+' '+REGION_LOOT[r-1][0]+' از '+REGIONS[r-1].name+' +'+fa(matGot)),1200)}
 else{d.run.wave=w+1;
 setTimeout(()=>toast('⚔️ موج '+fa(w)+' تمام شد؛ از ژرفای خاکستر موج بعدی را بزن.'),1200)}
 hud();save();deepSync()}
 if(mob&&mob.deepTower){const cleared=d.towerFloor;d.towerBest=Math.max(d.towerBest,cleared);
-if(cleared>=20){d.depth=Math.min(DEEP_CAPS373.depth,d.depth+5);d.towerFloor=0;S.coins=Math.min(999999999,(S.coins||0)+5000);
-setTimeout(()=>toast('🗼 برج باستانی فتح شد؛ ژرفا +۵ و 🪙 ۵٬۰۰۰'),1200)}
+if(cleared>=20){const depthGot=Math.min(5,Math.max(0,DEEP_CAPS373.depth-d.depth));d.depth=Math.min(DEEP_CAPS373.depth,d.depth+5);d.towerFloor=0;const coins=coinGot(5000);S.coins=Math.min(999999999,(S.coins||0)+coins); /* v469 honest tower reward */
+setTimeout(()=>toast('🗼 برج باستانی فتح شد؛ ژرفا +'+fa(depthGot)+' و 🪙 '+fa(coins)),1200)}
 else{d.towerFloor=cleared+1;setTimeout(()=>toast('🗼 طبقه '+fa(cleared)+' فتح شد؛ ادامه از ژرفای خاکستر.'),1200)}
 hud();save();deepSync()}};
