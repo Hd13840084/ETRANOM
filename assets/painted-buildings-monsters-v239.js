@@ -3,7 +3,7 @@
      idle/hurt/guard, attack6, skill4, death3, front/back/turn). Honest:
      death is 3 stages, not 5; other 9 classes + NPC sheets still queued.
    - Ash City: 11 separate building sprites (own entity, footprint, baseline
-     depth, roof fade behind hero, ground patch + contact shadow). The flat
+     depth, roof fade behind hero, contact shadow only, no ground patch). The flat
      city plate now only carries ground/wall/gates/fountain; v232 photo-strip
      patch is removed for the city. Settlements still queued.
    - Region 1 monsters: 46 bodies in one distinct atlas, extra types no
@@ -51,9 +51,9 @@ drawRemotePlayer=function(rp){
   if(rp.moving){const row=(rp.face==='e'||rp.face==='w')
       ?st*2+(rp.running?1:0):4+st*2+(rp.face==='s'?0:1);
     idx=row*8+(Math.floor(rp.phase*8)%8)}
-  drawFrame(plateReady(oldHeroAnim)?oldHeroAnim:heroAnim,idx,rp.x,rp.y,146,
+  drawFrame(plateReady(oldHeroAnim)?oldHeroAnim:heroAnim,idx,rp.x,rp.y,168,
     rp.dir,.96,0,0,{phase:rp.phase,moving:rp.moving});
-  label(rp.x,rp.y-132,'🟢 '+rp.name+' • سطح '+fa(rp.lv),'#4ade80',21)};
+  label(rp.x,rp.y-152,'🟢 '+rp.name+' • سطح '+fa(rp.lv),'#4ade80',21)};
 
 /* ---------- Ash City separate building sprites ---------- */
 const cityBuildingsAtlas=loadPlate(new Image(),
@@ -64,26 +64,7 @@ const CITY_BUILDING_CELL={guild:0,pvp:1,stable:2,smith:3,inn:4,alch:5,
 function cityBuildingBox(b){
   const f=b.fp,w=clamp((f[1]-f[0])+118,304,548),h=clamp(w*.84,292,438);
   return{x:b.x-w/2,y:b.y+82-h,w,h,baseY:b.y+82}}
-let _cityPatchCanvas=null;
-function drawCityGroundPatch(b){
-  if(_cityPatchCanvas){x.drawImage(_cityPatchCanvas,0,0);return}
-  const keep=x,cv=document.createElement('canvas');
-  cv.width=2048;cv.height=2000;x=cv.getContext('2d');
-  for(const bb of B)drawCityGroundPatchOne(bb);
-  x=keep;_cityPatchCanvas=cv;x.drawImage(cv,0,0)}
-function drawCityGroundPatchOne(b){
-  const f=b.fp,x0=f[0]-34,x1=f[1]+34,y0=b.y-34,y1=b.y+96;
-  x.save();
-  x.fillStyle='#4c4438';x.beginPath();
-  x.roundRect(x0,y0,x1-x0,y1-y0,26);x.fill();
-  /* deterministic cobble tiles, worn toward the entrance */
-  for(let gy=y0+12;gy<y1-8;gy+=24)for(let gx=x0+14;gx<x1-10;gx+=34){
-    const h=hash(gx,gy);
-    x.fillStyle=h<.5?'#5d5344':h<.8?'#6a5f4c':'#554b3c';
-    x.beginPath();x.ellipse(gx+h*8,gy,15,8,h*.6,0,7);x.fill()}
-  x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
-  x.ellipse(b.x,b.y+84,(x1-x0)*.46,15,0,0,7);x.fill();
-  x.restore()}
+/* v269 grey ground patches deleted completely (Eron phone photo) */
 const _drawBuilding239=drawBuilding,_drawBuildingFront239=drawBuildingFront;
 drawBuilding=function(b,nearest){
   if(scene==='city'&&CITY_BUILDING_CELL[b.id]!==undefined){
@@ -118,7 +99,6 @@ const _drawCity239=drawCity;
 drawCity=function(cam){
   if(!plateReady(cityPhoto)){_drawCity239(cam);return}
   drawPlateView(cityPhoto,cam,WORLD.w,WORLD.h,'#141d18');
-  drawCityGroundPatch(B[0]); /* cached ground layer under entities */
   for(const g of GATES)drawGateGlow(g);
   if(near){let p=[hero.x,hero.y+6];
     if(near.type==='entrance')p=[near.b.x,near.b.y+42];
@@ -130,7 +110,7 @@ drawCity=function(cam){
     x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);
     x.stroke()}
   x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
-  x.ellipse(hero.x,hero.y+6,27,8,0,0,7);x.stroke();
+  x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
   const ents=[];
   for(const b of B){
     ents.push({y:b.y,x:b.x,

@@ -5,6 +5,6 @@ assert.doesNotMatch(g,/cityTile\(g,3/);
 assert.match(g,/196,side\?164:178/);
 assert.match(g,/54,128/);
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/cache-city-fix-v268/);
+assert.match(idx,/grey-patch-hero-scale-v269/);
 assert.match(idx,/\.qb\{width:46px/);
-console.log('cache-city-fix-v268 ok');
+console.log('grey-patch-hero-scale-v269 ok');

@@ -142,7 +142,7 @@ drawRegionScene=function(cam){const i=sceneInfo();if(!i||i.kind!=='zone'){_drawR
   for(const g of gates){const d=dist(hero.x,hero.y,g.x,g.y);if(d>620)continue;
     x.fillStyle='rgba(255,190,80,'+(clamp(1-d/620,0,1)*(.30+Math.sin(T*3)*.07))+')';
     x.beginPath();x.ellipse(g.x,g.y,72,48,0,0,7);x.fill();if(d<430)label(g.x,g.y-112,g.t,'#ffd75e',20)}
-  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+2,32,10,0,0,7);x.stroke();
+  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
   const ents=[];
   ents.push({y:BOSS_ROOM_POS.mini[1],x:BOSS_ROOM_POS.mini[0],f:()=>drawBossGateDoor(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],'🚪 اتاق مینی‌باس','#c07aff')});
   if(i.zi===5)ents.push({y:470,x:420,f:()=>drawBossGateDoor(420,470,'👑 تالار باس منطقه','#ffcf4d')});

@@ -116,7 +116,7 @@ drawSettlement=function(cam){
     if(near.type==='returnGate')
       label(st.gate[0],st.gate[1]-150,'🏰 برگشت به شهر خاکستر','#ffd75e')}
   x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
-  x.ellipse(hero.x,hero.y+6,27,8,0,0,7);x.stroke();
+  x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
   const ents=[];
   const gateSide=st.gate[0]<300||st.gate[0]>1748;
   ents.push({y:st.gate[1]+40,x:st.gate[0],

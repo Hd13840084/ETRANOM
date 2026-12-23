@@ -30,7 +30,7 @@ drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
   if(o.moving){const ph=o.phase||0;
     for(const k of[0,1]){const a=ph*Math.PI*2+k*Math.PI;
       const lift=Math.max(0,Math.cos(a)),dx=Math.sin(a)*h*.13*(dir<0?-1:1);
-      x.fillStyle='rgba(0,0,0,'+(.38-lift*.18)+')';x.beginPath();
+      x.fillStyle='rgba(0,0,0,'+(.18-lift*.08)+')';x.beginPath();
       x.ellipse(px+dx+3,py+5,h*(.115+lift*.04),h*(.038+lift*.014),0,0,7);x.fill()}}
   _drawFrame236(img,idx,px,py+3,h,dir,alpha,bob,tilt,o)};
 /* preload monster atlases (region 1 first, then the rest idle) */

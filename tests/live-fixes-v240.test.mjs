@@ -10,7 +10,7 @@ assert(js.includes('py>b.y-150&&py<b.y+56')); /* roof/body solid */
 assert(js.includes('bench:52,log:56')); /* bench/log footprint */
 assert(js.includes('segDist(px,py')); /* wall edge */
 assert(js.includes('[820,1300]')); /* visible monster pack */
-assert(v239.includes('_cityPatchCanvas')); /* FPS ground cache */
+assert(!v239.includes('GroundPatch')); /* v269 grey patches deleted */
 assert(v239.includes('roof fades, body stays opaque'));
 assert(!v232.includes('stone foundation sunk')); /* grey band removed */
 assert(!v232.includes('b.icon||')); /* simple sign removed */

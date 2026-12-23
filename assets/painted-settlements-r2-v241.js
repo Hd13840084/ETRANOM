@@ -23,8 +23,7 @@ drawHero=function(alpha){
       ?'assets/hero-'+S.cls+'-painted-v'+(S.cls==='warrior'?'239':'241')
         +'.webp?v='+BUILD
       :'assets/movement-grounded-v207.webp?v='+BUILD}
-  x.fillStyle='rgba(0,0,0,.55)';x.beginPath();
-  x.ellipse(hero.x,hero.y+6,34,10,0,0,7);x.fill();
+  /* v269 one soft contact shadow only (drawFrame) */
   _drawHero239(alpha)};
 
 /* ---------- settlement separate building sprites ---------- */
@@ -62,13 +61,7 @@ drawBuildingFront=function(b,photo,mw,mh){
     x.rect(box.x,box.y,box.w,split-box.y);x.clip();draw();x.restore();
   }else draw();
   x.restore()};
-const _settlePatchCache={};
-function drawSettlementPatches(){
-  if(_settlePatchCache[scene]){x.drawImage(_settlePatchCache[scene],0,0);return}
-  const keep=x,cv=document.createElement('canvas');
-  cv.width=2048;cv.height=2027;x=cv.getContext('2d');
-  for(const b of placeBuildings())drawCityGroundPatchOne(b);
-  x=keep;_settlePatchCache[scene]=cv;x.drawImage(cv,0,0)}
+/* v269 settlement grey patches deleted completely */
 const _drawSettlement241=drawSettlement;
 drawSettlement=function(cam){
   if(scene==='bossroom'||!SETTLEMENTS[scene]){
@@ -76,7 +69,6 @@ drawSettlement=function(cam){
   const st=SETTLEMENTS[scene],photo=settlementPhoto(scene);
   if(!plateReady(photo)){_drawSettlement241(cam);return}
   drawPlateView(photo,cam,2048,2027,'#141d18');
-  drawSettlementPatches();
   if(near){let p=[hero.x,hero.y+6];
     if(near.type==='entrance')p=[near.b.x,near.b.y+42];
     else if(near.type==='center')p=[st.center[0],st.center[1]+st.center[2]+35];
@@ -89,7 +81,7 @@ drawSettlement=function(cam){
     if(near.type==='returnGate')
       label(st.gate[0],st.gate[1]-150,'🏰 برگشت به شهر خاکستر','#ffd75e')}
   x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
-  x.ellipse(hero.x,hero.y+6,27,8,0,0,7);x.stroke();
+  x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();
   const ents=[];
   for(const b of placeBuildings()){
     ents.push({y:b.y,x:b.x,

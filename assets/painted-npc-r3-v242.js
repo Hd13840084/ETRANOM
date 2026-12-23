@@ -18,8 +18,7 @@ drawHero=function(alpha){
   const want=sh&&plateReady(sh)&&file?file:'movement-grounded-v207';
   if(!(heroAnim.src||'').includes(want)){
     heroAnim._ready=false;heroAnim.src='assets/'+want+'.webp?v='+BUILD}
-  x.fillStyle='rgba(0,0,0,.55)';x.beginPath();
-  x.ellipse(hero.x,hero.y+6,34,10,0,0,7);x.fill();
+  /* v269 one soft contact shadow only (drawFrame) */
   _drawHero239(alpha)};
 
 /* painted NPCs: Bram, Ella, Liora, Toren — 18 frames each */
@@ -36,17 +35,17 @@ drawNpc=function(n){
   if(st.mode==='walk')idx=row*18+3+(Math.floor(st.phase*8)%8);
   else if(st.mode==='talk')idx=row*18+(Math.sin(st.q*Math.PI*3+n.seed*4)>.25?11:1);
   else if(st.mode==='work')idx=row*18+(Math.sin(st.q*Math.PI*4+n.seed*3)>0?12:2);
-  drawFrame(npcPaintedAtlas,idx,n.x,n.y,140,n.dir,1,0,
+  drawFrame(npcPaintedAtlas,idx,n.x,n.y,160,n.dir,1,0,
     st.mode==='walk'?.014*n.dir:0,
     {cols:18,cell:160,phase:st.phase,moving:st.mode==='walk'});
   if(near&&near.type==='npc'&&near.b===n.b){
     const away=dist(hero.x,hero.y,n.x,n.y)<120?(hero.x<n.x?92:-92):0;
-    label(n.x+away,n.y-168,n.b.icon+' '+n.b.npc,n.b.acc)}
+    label(n.x+away,n.y-188,n.b.icon+' '+n.b.npc,n.b.acc)}
   const q=S.quests[n.b.id];
   x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
   x.fillStyle=q&&q.state==='ready'?'#7affa8':'#ffd75e';
   x.fillText(!q||q.state==='done'?'!':q.state==='ready'?'?':'',
-    n.x+30,n.y-140+Math.sin(T*1.6+n.t)*2)};
+    n.x+34,n.y-160+Math.sin(T*1.6+n.t)*2)};
 
 /* Region 3 distinct bodies */
 const monstersR3Distinct=loadPlate(new Image(),

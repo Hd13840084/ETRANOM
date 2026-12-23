@@ -32,12 +32,7 @@ window.__profileReport=function(){
     ' perfScale '+perfScale+' canvas '+cv.width+'x'+cv.height+
     ' hero '+Math.round(hero.x)+','+Math.round(hero.y)+
     ' solid '+solidAt(hero.x,hero.y)};
-/* clearer separate hero contact shadow (NPCs already read well) */
-const _drawHero264=drawHero;
-drawHero=function(alpha){
-  if(scene!=='in'){x.fillStyle='rgba(0,0,0,.16)';x.beginPath();
-    x.ellipse(hero.x+3,hero.y+5,24,7,0,0,7);x.fill()}
-  _drawHero264(alpha)};
+/* v269 extra hero shadow layer deleted: one soft contact shadow in drawFrame */
 /* v266 buildings never invisible: same-scale procedural body while the
    painted atlas loads (city 11 + settlements 16), atlas swaps in when ready */
 function drawBuildingFallback(b){

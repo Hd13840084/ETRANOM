@@ -152,7 +152,7 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
   ents.push({y:hero.y,x:hero.x,f:()=>{ /* ring glued to feet, depth-sorted */
     x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
-    x.ellipse(hero.x,hero.y+6,27,8,0,0,7);x.stroke();drawHero(heroAlpha)}});
+    x.ellipse(hero.x,hero.y+5,34,10,0,0,7);x.stroke();drawHero(heroAlpha)}});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
   ents.sort((a,b)=>a.y-b.y);
   const vy0=cam.y-cam.viewH/2-360,vy1=cam.y+cam.viewH/2+260;
