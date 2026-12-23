@@ -186,6 +186,7 @@ drawHeroRing();
     ents.push({y:b.y+72,x:b.x,
       f:()=>drawBuildingFront(b,null,2048,2027)})}
   for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
+  for(const c of CATS)if(c.scene===scene)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)}); /* v672 settlement cat */
   for(const rp of remotePlayers.values())if(rp.scene===scene)
     ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
   ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});

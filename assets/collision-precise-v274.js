@@ -45,11 +45,12 @@ solidAt=function(px,py){
   const info=sceneInfo();
   if(info){
     if(px<96||px>1952||py<96||py>1931)return true;
-    if(colEllipse(px,py,1024,1013,96,58))return true;
+    if(colEllipse(px,py,1024,1048,104,52))return true; /* v665 centre landmark base only, plaza ring open */
     const gates=info.kind==='hub'?[...ZONE_GATES,[1024,1780]]
       :[[1024,1780],[1024,300]];
     for(const g of gates)for(const s of[-82,82])
       if(dist(px,py,g[0]+s,g[1]+16)<24)return true;
+    for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true; /* v673 guard body */
     return colProps(px,py)}
   if(SETTLEMENTS[scene]){const st=SETTLEMENTS[scene];
     if(px<96||px>1952||py<96||py>1931)return true;

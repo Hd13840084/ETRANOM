@@ -19,13 +19,19 @@ function seededRand(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0
 function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livingByScene[key];
   const rnd=seededRand(r*1000+zi*77+13),count=18+Math.floor(rnd()*7),list=[];
   for(let i=0;i<count;i++){const pack=i<9?Math.floor(i/3):-1;
-    const cx=pack>=0?420+pack*560+rnd()*160:300+rnd()*1448,cy=pack>=0?760+pack*330+rnd()*120:560+rnd()*1050;
+    let cx=pack>=0?420+pack*560+rnd()*160:300+rnd()*1448,cy=pack>=0?760+pack*330+rnd()*120:560+rnd()*1050;
+    /* v666 lair homes never sit in the centre landmark, boss doors or
+       travel gates; the whole pack territory stays on open ground. */
+    if(dist(cx,cy,1024,1048)<360)cx+=cx<1024?-380:380;
+    for(const gp of[[1024,470],[420,470],[1024,300],[1024,1780]])
+      if(dist(cx,cy,gp[0],gp[1])<300)cy+=cy<gp[1]?-260:260;
+    cx=Math.max(300,Math.min(1748,cx));cy=Math.max(560,Math.min(1610,cy));
     const slot=i%8,def=livingMonsterDef(r,zi,slot);
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*150,y:cy+(rnd()-.5)*110,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
   livingByScene[key]=list;return list}
-function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||dist(px,py,1024,1013)<140||dist(px,py,1024,300)<120||dist(px,py,1024,1780)<120}
+function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||((px-1024)/118)**2+((py-1048)/66)**2<1||dist(px,py,1024,300)<120||dist(px,py,1024,1780)<120} /* v666 monster pathing uses the visible centre landmark base */
 function moveLiving(e,tx,ty,sp,dt){const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
   let dx=(tx-e.x)/d,dy=(ty-e.y)/d;
   for(const a of[0,.7,-.7,1.3,-1.3]){const c=Math.cos(a),s=Math.sin(a),rx=dx*c-dy*s,ry=dx*s+dy*c;
@@ -97,10 +103,12 @@ function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHook
 const _sceneSize227=sceneSize,_sceneName227=sceneName,_solidAt227=solidAt,_findNear227=findNear,_interact227=interact,_moveHero227=moveHero,_drawSettlement227=drawSettlement;
 sceneSize=function(){return scene==='bossroom'?{w:2048,h:2027}:_sceneSize227()};
 sceneName=function(sc){return (sc||scene)==='bossroom'&&bossRoom&&bossRoom.def?'🚪 اتاق '+(bossRoom.kind==='boss'?'باس منطقه':'مینی‌باس')+' — '+bossRoom.def.name:_sceneName227(sc)}; /* v564 */
-solidAt=function(px,py){if(scene==='bossroom')return px<180||px>1868||py<360||py>1760||(bossRoom&&dist(px,py,bossRoom.x,bossRoom.y)<74);return _solidAt227(px,py)};
+solidAt=function(px,py){if(scene==='bossroom')return px<180||px>1868||py<360||py>1760||(bossRoom&&dist(px,py,bossRoom.x,bossRoom.y)<74)||placeNpcs().some(n=>dist(px,py,n.x,n.y)<21);return _solidAt227(px,py)}; /* v675 guard body */
 moveHero=function(dt){_moveHero227(dt);updateLiving(dt);updateBossRoom(dt)};
 findNear=function(){const i=sceneInfo();
   if(scene==='bossroom'&&bossRoom){const d=dist(hero.x,hero.y,1024,1680);
+    const g=placeNpcs()[0],gd=g?dist(hero.x,hero.y,g.x,g.y):1e9;
+    if(g&&gd<190&&gd<d)return{type:'npc',b:g.b,x:g.x,y:g.y,label:'✋ صحبت با '+g.b.npc};
     return d<230?{type:'bossExit',x:1024,y:1680,label:'🏃 خروج اضطراری — جریمه ۱۰٪ سکه'}:null}
   if(i&&i.kind==='zone'){const base=_findNear227();
     const gates=[{type:'bossGate',kind:'mini',r:i.r,zi:i.zi,x:BOSS_ROOM_POS.mini[0],y:BOSS_ROOM_POS.mini[1],
@@ -162,3 +170,10 @@ window.__worldComplete607={cityBuildings:typeof B!=='undefined'?B.length:0,
   dangerAreas:typeof REGIONS!=='undefined'?REGIONS.length*5:0,
   bossRooms:60,outsideDistricts:10,outsidePlots:1000,houseTypes:20,
   interiors:typeof ALL_B!=='undefined'?ALL_B.length:0,bossRooms:60,outsideDistricts:10,fallbackDeleted:false};window.__worldComplete639={...window.__worldComplete607,strictSceneIdentity:true,placeLabelPersian:true,outsideMinimapDistricts:10,ownPlotMarker:true,worldMapIndoorBossMarker:true};window.__worldComplete631=window.__worldComplete639;window.__worldComplete647={...window.__worldComplete639,minimapFreshPlot:true,hubAreaNames:true,zoneLairs:true,worldMapExactPlace:true,currentDistrictNamed:true,interiorGuestMapped:true};window.__worldComplete663={...window.__worldComplete647,outsidePlacePillDistrict:true,gateDestinationsNamed:true,bossroomMinimapExact:true}; /* v656-v663 place identity, live proof owed */ /* v640-v647 map identity completeness, live proof still owed */
+window.__worldComplete671={...window.__worldComplete663,
+  settlementOutdoorKeepers:typeof OUTDOOR_NPCS!=='undefined'?OUTDOOR_NPCS.length:0,
+  regionCentreLandmarks:60,monsterLairsOffGates:true,
+  outsidePlazaStallCollision:8,plotFenceGate:true,
+  houseEntranceNotch:true,outsideLandmarkCollision:10,
+  richCityDesignApplied:false,fallbackDeleted:false}; /* v664-v671 completeness, live proof owed */
+window.__worldComplete679={...window.__worldComplete671,settlementCats:3,regionHubGuards:10,outsideStallKeepers:8,bossRoomGuard:1}; /* v672-v679 living places, live proof owed */

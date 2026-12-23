@@ -262,15 +262,16 @@ for(let i=0;i<6;i++)outEllipse(q.x+(outHash(i,p)-.5)*30,q.y+52+i*20,15,8,
 /* fence with gate gap at bottom center */
 /* v587 plot fence rounded corners + open entrance, no hard frame */
 x.strokeStyle='#6d4f30';x.lineWidth=7;x.lineJoin='round';
-x.beginPath();x.roundRect(q.x-185,q.y-165,370,330,26);x.stroke();
+x.beginPath();x.roundRect(q.x-165,q.y-165,330,330,26);x.stroke();
 x.fillStyle=pal.g;x.beginPath();x.ellipse(q.x,q.y+165,48,12,0,0,7);x.fill();
-/* v591 fence tapered posts follow rounded yard */
-for(let px=q.x-185;px<=q.x+185;px+=46){
+/* v668 fence tapered posts follow rounded yard; 330 wide leaves a real
+   lane between neighbouring plots instead of a 10px squeeze. */
+for(let px=q.x-165;px<=q.x+165;px+=46){
 outPoly([[px-6,q.y-150],[px-4,q.y-180],[px+4,q.y-180],[px+6,q.y-150]],'#8a6844');
 if(Math.abs(px-q.x)>48)outPoly([[px-6,q.y+180],[px-4,q.y+150],[px+4,q.y+150],[px+6,q.y+180]],'#8a6844')}
 for(let py=q.y-165;py<=q.y+165;py+=46){
-outPoly([[q.x-198,py+6],[q.x-170,py+4],[q.x-170,py-4],[q.x-198,py-6]],'#8a6844');
-outPoly([[q.x+170,py+6],[q.x+198,py+4],[q.x+198,py-4],[q.x+170,py-6]],'#8a6844')}
+outPoly([[q.x-178,py+6],[q.x-150,py+4],[q.x-150,py-4],[q.x-178,py-6]],'#8a6844');
+outPoly([[q.x+150,py+6],[q.x+178,py+4],[q.x+178,py-4],[q.x+150,py-6]],'#8a6844')}
 /* sign board */
 outLine([[q.x+133,q.y+158],[q.x+133,q.y+96]],11,'#5a4030');
 outPoly([[q.x+82,q.y+66],[q.x+186,q.y+62],[q.x+182,q.y+106],[q.x+86,q.y+110]],'#a87f52');
@@ -318,6 +319,7 @@ ents.push({y:q.y+40,x:q.x,f:()=>drawRichPlot(d,p,q)})}}
 /* sparse detailed props: env-props-v235 */
 if(OUT_W/2>vx0-800&&OUT_W/2<vx1+800&&OUT_H/2>vy0-800&&OUT_H/2<vy1+800)
 ents.push({y:OUT_H/2+40,x:OUT_W/2,f:drawCentralPlaza});
+for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v674 stall keepers */
 for(const rp of remotePlayers.values())if(rp.scene===scene)
 ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
 ents.push({y:hero.y,x:hero.x,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
@@ -334,13 +336,50 @@ x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=6;x.beginPath();x.ellipse(gx,gy+
 x.fillStyle='#ffd75e';x.beginPath();x.arc(gx-154,gy-120,18,0,7);x.fill();
 x.beginPath();x.arc(gx+154,gy-120,18,0,7);x.fill();
 label(gx,gy-560,'🏰 دروازه برگشت به شهر خاکستر','#ffd75e',28,true)};
+function outLandmarkSpot669(d){const r=districtRect(d),cx=r.x+r.w/2;
+const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
+4:[r.x+2000,r.y+1300],5:[r.x+2000,r.y+1300],6:[r.x+1700,r.y+8200],
+7:[r.x+2300,r.y+4000],8:[r.x+2000,r.y+1300],9:[r.x+1800,r.y+1500],
+10:[cx,r.y+1300]};return spots[d]}
+function outLandmarkSolid669(px,py){const d=outDistrictAt(px,py);
+const[qx,qy]=outLandmarkSpot669(d),dx=px-qx,dy=py-qy;
+const ell=(cx,cy,rx,ry)=>((px-cx)/rx)**2+((py-cy)/ry)**2<1;
+if(d===1)return ell(qx+565,qy+95,135,38); /* boat hull; pier walkable */
+if(d===2)return dist(px,py,qx-260,qy+80)<24||dist(px,py,qx+300,qy+60)<22;
+if(d===3)return ell(qx,qy+82,360,72)&&!(Math.abs(dx-40)<72&&dy>42);
+if(d===4){for(let i=-2;i<=2;i++)if(Math.abs(dx-i*170)<44&&dy>38&&dy<88)return true;
+return ell(qx,qy+96,172,52)}
+if(d===5)return dist(px,py,qx+720,qy+80)<86; /* well basin; crop rows open */
+if(d===6){for(let i=0;i<3;i++){const bx=qx+180+i*300,by=qy+230+i*70;
+if(ell(bx,by+35,132,40))return true}return false} /* pier walkable */
+if(d===7)return Math.abs(dx)<150&&dy>-24&&dy<42&&!(Math.abs(dx)<44&&dy>0);
+if(d===8)return ell(qx,qy+112,300,58)||(Math.abs(dx)<96&&dy>-150&&dy<-104);
+if(d===9){for(let i=-3;i<=3;i++)if(dist(px,py,qx+i*150,qy+96)<58)return true;
+return false}
+return Math.abs(dx)<432&&dy>-24&&dy<72&&!(Math.abs(dx)<56&&dy>8)}
 const _outPrevSolid=solidAt;
 solidAt=function(px,py){if(scene!=='outside')return _outPrevSolid(px,py);
 if(px<120||px>OUT_W-120||py<120||py>OUT_H-120)return true;
 if(outInWater(px,py)&&!outOnBridge(px,py))return true;
-if(dist(px,py,OUT_W/2,OUT_H/2)<265)return true;
+/* v667 central fountain basin ellipse only; plaza ring around it open,
+   and each of the eight stall counters is its own footprint. */
+if(((px-OUT_W/2)/250)**2+((py-OUT_H/2)/150)**2<1)return true;
+for(let i=0;i<8;i++){const a=i*Math.PI/4,
+sx=OUT_W/2+Math.cos(a)*520,sy=OUT_H/2+Math.sin(a)*360;
+if(Math.abs(px-sx)<106&&py>sy-22&&py<sy+38)return true}
+if(outLandmarkSolid669(px,py))return true; /* v669 */
+for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true; /* v674 keeper body */
 const pq=plotAt(px,py);
-if(pq){const occ=outsidePlots.find(v=>v.district===pq.district&&v.plot===pq.plot);
+if(pq&&Math.abs(px-pq.x)<=178&&Math.abs(py-pq.y)<=178){
+/* v668 plot fence segments block, bottom gate gap stays open; the lane
+   between neighbouring fences is real walking space. */
+const fx=Math.abs(px-pq.x),fy=py-pq.y;
+if(Math.abs(fy+165)<10&&fx<172)return true;
+if(Math.abs(fy-165)<10&&fx<172&&fx>=48)return true;
+if(Math.abs(fx-165)<10&&Math.abs(fy)<172)return true;
+const occ=outsidePlots.find(v=>v.district===pq.district&&v.plot===pq.plot);
 const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
-if((occ||mine)&&Math.abs(px-pq.x)<150&&py<pq.y+30&&py>pq.y-300)return true}
+/* house front-wall band only, natural entrance step open, yard and
+   behind-house ground stay walkable under the depth-sorted house. */
+if((occ||mine)&&fx<170&&fy>-34&&fy<38&&!(fx<48&&fy>8))return true}
 return false};

@@ -102,6 +102,17 @@ drawHeroRing();
   for(const lp of[[700,1013],[1348,1013],[700,560],[1348,560]])
     ents.push({y:lp[1],x:lp[0],
       f:()=>drawCityEntity(10,lp[0],lp[1],76,180,0)});
+  /* v665 visible centre landmark in every hub and all 50 zones: the
+     centre collision is this separate themed entity, never an invisible
+     wall on an empty plaza. Existing approved env sprites only. */
+  ents.push({y:1062,x:1024,f:()=>{
+    const pal=(typeof ENV_REGION_PALETTE!=='undefined'&&
+      ENV_REGION_PALETTE[i.r-1])||['stone','stone','pebbles','grass'];
+    if(typeof drawEnvSpriteAt==='function')
+      drawEnvSpriteAt(pal[1],1024,1062,252,i.r*3+(i.zi||0));
+    else drawCityEntity(8,1024,1062,260,240,0);
+    label(1024,790,(i.kind==='hub'?'🏛️ مرکز منطقه ':'🏛️ ')+
+      (i.kind==='hub'?R.name:R.zones[i.zi-1]),'#ffe9a8',21,true)}});
   if(i.kind==='zone'){
     ents.push({y:BOSS_ROOM_POS.mini[1],x:BOSS_ROOM_POS.mini[0],
       f:()=>drawBossGateDoor(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],
@@ -132,6 +143,7 @@ drawHeroRing();
           x.ellipse(ex-3,-12,3,4,0,0,7);x.fill()}x.restore();
         label(hx,hy-58,'لانه هیولاها','#ffd75e',17)}})}
   }
+  for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v673 hub guard */
   for(const rp of remotePlayers.values())if(rp.scene===scene)
     ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
   ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
@@ -173,6 +185,7 @@ drawSettlement=function(cam){
   const ents=[{y:b.y,x:b.x,f:()=>drawLivingMonster({def:b.def,
     slot:b.kind==='boss'?9:8,x:b.x,y:b.y,dir:b.dir||1,
     state:b.alert>=1?'chase':'idle',phase:b.phase,alert:b.alert,atkT:0})}];
+  for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v675 boss-room guard */
   ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v595 boss-room sparse depth detail */
