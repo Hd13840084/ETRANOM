@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-friends-v195">
+<meta name="etranom-build" content="2026-12-23-leaderboard-v196">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -127,7 +127,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-friends-v195'; /* v195 friends list; v194 settlement decor solid; v138 Ash City */
+const BUILD='2026-12-23-leaderboard-v196'; /* v196 leaderboard; v195 friends list; v194 settlement decor solid; v138 Ash City */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -1077,7 +1077,7 @@ async function saveCloudNow(){
    cloudSaveRevision=result.server_updated_at||cloudSaveRevision;
    applyCloudCityState(legacySave&&legacySave.ashCityV150);
    toast('☁️ ذخیره ابری تازه‌تر بود و همان برگشت.')}
-  else if(result&&result.success){legacySave=merged;cloudSaveRevision=result.updated_at||cloudSaveRevision}
+  else if(result&&result.success){legacySave=merged;cloudSaveRevision=result.updated_at||cloudSaveRevision;syncProfileLevel()}
  }catch(e){console.warn('[ETRANOM online] cloud save deferred',e)}
  finally{cloudSaving=false}}
 function presenceMeta(){
@@ -1227,14 +1227,31 @@ function toggleFriend(id){S.friends=sanitizeFriends(S.friends);const i=S.friends
  save();showOnline()}
 function friendsRows(){const list=sanitizeFriends(S.friends);if(!list.length)return'<div class="item">هنوز دوستی نداری؛ از بازیکن‌های آنلاین بالا با دکمهٔ «افزودن دوست» اضافه کن.</div>';
  return list.map(f=>{const rp=remotePlayers.get(f.id);return'<div class="item">'+(rp?'🟢':'⚪')+' <b>'+escHtml(rp?rp.name:f.name)+'</b> — '+(rp?'آنلاین — سطح '+fa(rp.lv)+' — '+sceneName(rp.scene):'آفلاین')+friendBtn(f.id)+'</div>'}).join('')}
+let _lbSynced=''; /* v196 leaderboard: keep own profile level/class fresh for ranking */
+function syncProfileLevel(){if(!supabase||!currentUser||!heroExists)return;const key=S.lv+'|'+S.cls;if(key===_lbSynced)return;_lbSynced=key;
+ supabase.from('player_profiles').update({player_level:S.lv,player_class:S.cls,updated_at:new Date().toISOString()}).eq('user_id',currentUser.id)
+ .then(({error})=>{if(error)_lbSynced=''},()=>{_lbSynced=''})}
+function lbRows(list){const medals=['🥇','🥈','🥉'];
+ return list.map((p,i)=>{const cls=classIdFromValue(p.player_class),mine=currentUser&&p.user_id===currentUser.id;
+  return '<div class="item"'+(mine?' style="border-color:#ffd75e"':'')+'>'+(medals[i]||fa(i+1)+'.')+' <b>'+escHtml(String(p.display_name||'ماجراجو').slice(0,24))+'</b>'+(mine?' (تو)':'')+' — سطح '+fa(Math.max(1,+p.player_level||1))+(cls?' — '+CLASS_STATS[cls].name:'')+'</div>'}).join('')}
+async function loadLeaderboard(){const el=$('lbRows');if(!el)return;
+ if(!supabase||!currentUser){el.innerHTML='<div class="item">برای دیدن رتبه‌بندی باید آنلاین باشی.</div>';return}
+ syncProfileLevel();
+ try{const {data,error}=await supabase.from('player_profiles')
+   .select('user_id,display_name,player_level,player_class').order('player_level',{ascending:false}).limit(20);
+  if(error)throw error;
+  const list=(data||[]).filter(p=>p&&p.display_name);
+  el.innerHTML=list.length?lbRows(list):'<div class="item">هنوز رتبه‌ای ثبت نشده است.</div>';
+ }catch(e){el.innerHTML='<div class="item">جدول رتبه‌بندی فعلاً در دسترس نیست؛ کمی بعد دوباره باز کن.</div>'}}
 function showOnline(){
  const rows=[...remotePlayers.values()].map(rp=>'<div class="item">🟢 <b>'+escHtml(rp.name)+'</b> — سطح '+fa(rp.lv)+' — '+(sceneName(rp.scene))+friendBtn(rp.id)+'</div>').join('');
  openPanel('<h2>💬 اجتماع و گفتگوی جهانی</h2><div class="sub">تو: <b>'+escHtml(profileName)+'</b> — سطح '+fa(S.lv)+' — الان '+fa(onlineCount())+' بازیکن آنلاین است.</div>'+
   (rows||'<div class="item">فعلاً بازیکن دیگری آنلاین نیست؛ وقتی کسی وارد شود همین‌جا و روی نقشه دیده می‌شود.</div>')+
   '<h3 style="margin:12px 0 4px">🤝 دوستان من ('+fa(sanitizeFriends(S.friends).length)+' از ۵۰)</h3>'+friendsRows()+
+  '<h3 style="margin:12px 0 4px">🏆 رتبه‌بندی قهرمان‌ها (۲۰ نفر برتر)</h3><div id="lbRows"><div class="item">در حال بارگذاری رتبه‌بندی…</div></div>'+
   '<div id="chatLog" style="max-height:38dvh;overflow:auto;margin-top:10px">'+chatRows()+'</div>'+
   '<div class="row"><input id="chatInput" maxlength="160" placeholder="پیام به همه بازیکن‌های آنلاین…" style="flex:1;min-width:0;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22;color:#fff;padding:12px;font:800 15px Vazirmatn,Tahoma" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn gold" style="flex:0 0 auto" onclick="sendChat()">فرستادن</button></div>'+closeBtn);
- const el=$('chatLog');if(el)el.scrollTop=el.scrollHeight}
+ const el=$('chatLog');if(el)el.scrollTop=el.scrollHeight;loadLeaderboard()}
 async function signOutAccount(){
  try{await saveCloudNow();
   if(presenceChannel)await supabase.removeChannel(presenceChannel);
