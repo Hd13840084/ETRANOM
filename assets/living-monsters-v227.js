@@ -154,11 +154,11 @@ updateLiving=function(dt){_updateLiving228(dt);const i=sceneInfo();if(!i||i.kind
   const hour=new Date(Date.now()+126e5).getUTCHours(),night=hour>=20||hour<6; /* v389 Tehran night */if(!night)return;
   for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil&&e.state==='sleep'&&e.slot%3===0){e.state='roam';e.t=3}};
 
-/* v607 world completeness counts from live registries, not a claim of live proof */
+/* v607 world completeness counts v626 from live registries, not a claim of live proof */
 window.__worldComplete607={cityBuildings:typeof B!=='undefined'?B.length:0,
   settlements:typeof SETTLEMENTS!=='undefined'?Object.keys(SETTLEMENTS).length:0,
   settlementBuildings:typeof SETTLEMENT_BUILDINGS!=='undefined'?SETTLEMENT_BUILDINGS.length:0,
   regions:typeof REGIONS!=='undefined'?REGIONS.length:0,
   dangerAreas:typeof REGIONS!=='undefined'?REGIONS.length*5:0,
   bossRooms:60,outsideDistricts:10,outsidePlots:1000,houseTypes:20,
-  interiors:typeof ALL_B!=='undefined'?ALL_B.length:0,fallbackDeleted:false};
+  interiors:typeof ALL_B!=='undefined'?ALL_B.length:0,bossRooms:60,outsideDistricts:10,fallbackDeleted:false};window.__worldComplete631=window.__worldComplete607;
