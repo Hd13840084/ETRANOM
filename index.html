@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-interior-interact-v190">
+<meta name="etranom-build" content="2026-12-23-settlement-exit-return-v191">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -127,7 +127,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-interior-interact-v190'; /* v190 interior act button always names nearest keeper/exit, far click walks hero there, exit label centred on ring; v189 quest chain tiers + tracker + local persistence, online badge below place pill; v188 labels clear of HUD top/bottom, interior fixed labels only in view, hero ring on feet; v187 tap-to-move steers around obstacles; v186 region loot+bag sell-all; v185 class skills; v184 battle card; v183 edge/label; v182 collision/interact; v181 bounds; v180 monster body+place pill; v179 region readability; v178 fresh start; v177/v176 entry+class; v174/v173 stats engine; v172 10 regions x5 zones; v168 preload; v157 settlements; v138 Ash City; exact v175 approved design pieces combined by code; v143 legs slower */
+const BUILD='2026-12-23-settlement-exit-return-v191'; /* v191 settlement exit lands on clear ground (no stuck in overlapping footprint), far act button walks to return gate, settlement sell prices match labels, mill no infinite coins; v190 interior act button always names nearest keeper/exit, far click walks hero there, exit label centred on ring; v189 quest chain tiers + tracker + local persistence, online badge below place pill; v188 labels clear of HUD top/bottom, interior fixed labels only in view, hero ring on feet; v187 tap-to-move steers around obstacles; v186 region loot+bag sell-all; v185 class skills; v184 battle card; v183 edge/label; v182 collision/interact; v181 bounds; v180 monster body+place pill; v179 region readability; v178 fresh start; v177/v176 entry+class; v174/v173 stats engine; v172 10 regions x5 zones; v168 preload; v157 settlements; v138 Ash City; exact v175 approved design pieces combined by code; v143 legs slower */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -367,7 +367,7 @@ function serviceBtns(b){const m={guild:'<button class="btn" onclick="svc(\'guild
  market:'<button class="btn" onclick="svc(\'market\')">🧪 معجون — 🪙 ۳۰</button><button class="btn" onclick="svc(\'sell\')">💰 فروش پوست خاکستر</button>'};
  return m[b.svc]||(b.svcLabel?'<button class="btn gold" onclick="svc(\''+b.svc+'\')">'+b.svcLabel+'</button>':'')}
 function pay(n){if(S.coins<n){toast('🪙 سکه کافی نداری!');beep(220);return false}S.coins-=n;return true}
-function svc(k){const today=new Date().toDateString();
+function svc(k,price){const today=new Date().toDateString();
  if(k==='guild'){if(S.done.guild===today)return toast('پاداش امروز انجمن را گرفته‌ای.');S.done.guild=today;S.coins+=80;gainXp(30);toast('📜 پاداش انجمن: 🪙 ۸۰ و تجربه');}
  if(k==='guard'){if(S.done.guard===today)return toast('گشت امروز انجام شده است.');S.done.guard=today;S.coins+=60;gainXp(25);toast('🛡️ گشت شهر تمام شد: 🪙 ۶۰');}
  if(k==='stable'){if(!pay(30))return;S.mount=Date.now()+120000;toast('🐴 اسب کرایه شد؛ دو دقیقه تندتر می‌دوی!');event('mount')}
@@ -379,8 +379,8 @@ function svc(k){const today=new Date().toDateString();
  if(k==='ench'){if(!pay(80))return;S.atkBonus+=3;toast('🔮 سلاح افسون شد! حمله +۳');event('ench')}
  if(k==='temple'){if(!pay(40))return;S.atkBonus+=1;S.mp=maxMp();toast('🔥 برکت آتش گرفتی! حمله +۱');event('bless')}
  if(k==='market'){if(!pay(30))return;S.pot++;toast('🧪 معجون خریدی.');event('potion')}
- if(k==='sell'){if(S.skin<1)return toast('پوست خاکستر نداری؛ از فواره و نبرد به دست می‌آید.');S.skin--;S.coins+=35;toast('💰 پوست خاکستر فروخته شد: 🪙 ۳۵');event('sell')}
- const settleSvc={mill:[20,()=>{S.coins+=35;gainXp(18);toast('🌾 آرد تازه گرفتی و به بازار آبادی فروختی: 🪙 ۳۵')}],bread:[18,()=>{S.hp=clamp(S.hp+55,0,maxHp());toast('🍞 نان گرم تالا؛ +۵۵ جان');event('bread')}],granary:[0,()=>svc('sell')],farmrest:[15,()=>{S.hp=maxHp();S.mp=maxMp();toast('🏡 استراحت مزرعه؛ جان و مانا کامل شد.');event('rest')}],herb:[22,()=>{S.pot++;toast('🌿 معجون گیاهان گرفتی.');event('potion')}],barn:[25,()=>{S.mount=Date.now()+120000;toast('🐴 اسب مزرعه کرایه شد!');event('mount')}],hunt:[20,()=>{gainXp(45);S.skin++;toast('🏹 تمرین شکار تمام شد؛ تجربه و پوست خاکستر گرفتی.');event('hunt')}],sawmill:[0,()=>svc('sell')],carpenter:[45,()=>{S.defBonus++;toast('🪚 سپر چوبی گرفتی؛ دفاع +۱');event('armor')}],honey:[20,()=>{S.hp=maxHp();toast('🍯 عسل سورین جانت را کامل کرد.');event('heal')}],rootpotion:[24,()=>{S.pot++;toast('🍄 معجون جنگل گرفتی.');event('potion')}],smelter:[55,()=>{S.atkBonus+=2;toast('🔥 سلاح تقویت شد؛ حمله +۲');event('smith')}],mine:[0,()=>svc('sell')],stone:[50,()=>{S.defBonus++;toast('🗿 زره سنگی گرفتی؛ دفاع +۱');event('armor')}],hallrest:[18,()=>{S.hp=maxHp();S.mp=maxMp();toast('🍺 غذا و استراحت تالار؛ جان و مانا کامل شد.');event('rest')}],cart:[28,()=>{S.mount=Date.now()+120000;toast('🛒 گاری سریع کرایه شد!');event('mount')}]};
+ if(k==='sell'){if(S.skin<1)return toast('پوست خاکستر نداری؛ از فواره و نبرد به دست می‌آید.');S.skin--;S.coins+=(price||35);toast('💰 پوست خاکستر فروخته شد: 🪙 '+fa(price||35));event('sell')}
+ const settleSvc={mill:[20,()=>{gainXp(18);toast('🌾 آرد تازه گرفتی؛ تجربه گرفتی.');event('fountain')}],bread:[18,()=>{S.hp=clamp(S.hp+55,0,maxHp());toast('🍞 نان گرم تالا؛ +۵۵ جان');event('bread')}],granary:[0,()=>svc('sell',45)],farmrest:[15,()=>{S.hp=maxHp();S.mp=maxMp();toast('🏡 استراحت مزرعه؛ جان و مانا کامل شد.');event('rest')}],herb:[22,()=>{S.pot++;toast('🌿 معجون گیاهان گرفتی.');event('potion')}],barn:[25,()=>{S.mount=Date.now()+120000;toast('🐴 اسب مزرعه کرایه شد!');event('mount')}],hunt:[20,()=>{gainXp(45);S.skin++;toast('🏹 تمرین شکار تمام شد؛ تجربه و پوست خاکستر گرفتی.');event('hunt')}],sawmill:[0,()=>svc('sell',45)],carpenter:[45,()=>{S.defBonus++;toast('🪚 سپر چوبی گرفتی؛ دفاع +۱');event('armor')}],honey:[20,()=>{S.hp=maxHp();toast('🍯 عسل سورین جانت را کامل کرد.');event('heal')}],rootpotion:[24,()=>{S.pot++;toast('🍄 معجون جنگل گرفتی.');event('potion')}],smelter:[55,()=>{S.atkBonus+=2;toast('🔥 سلاح تقویت شد؛ حمله +۲');event('smith')}],mine:[0,()=>svc('sell',50)],stone:[50,()=>{S.defBonus++;toast('🗿 زره سنگی گرفتی؛ دفاع +۱');event('armor')}],hallrest:[18,()=>{S.hp=maxHp();S.mp=maxMp();toast('🍺 غذا و استراحت تالار؛ جان و مانا کامل شد.');event('rest')}],cart:[28,()=>{S.mount=Date.now()+120000;toast('🛒 گاری سریع کرایه شد!');event('mount')}]};
  if(settleSvc[k]){const [cost,fn]=settleSvc[k];if(cost&&!pay(cost))return;fn()}
  hud();save();beep(760);if(curB&&panelOpen)npcPanel(curB)}
 function acceptQuest(id){const b=ALL_B.find(v=>v.id===id);S.quests[id]={...questOf(b),state:'active'};toast('📜 مأموریت قبول شد: '+S.quests[id].text);hud();save();npcPanel(b)}
@@ -603,7 +603,9 @@ function findNear(){if(entranceAnim)return null;let best=null,bd=1e9;const consi
     consider({type:'mob',z:{...z,mi},x:mp[0],y:mp[1],label:'⚔️ نبرد با '+z.mob+' '+(z.zi===5&&mi===2?'مینی‌باس':mi===1?'نخبه':mi===2?'سرسخت':'معمولی')+' — سطح '+fa(z.lv+mi)},dist(hero.x,hero.y,mp[0],mp[1]))})}}
  else{const st=SETTLEMENTS[scene];consider({type:'center',label:st.centerLabel},dist(hero.x,hero.y,st.center[0],st.center[1]+st.center[2]));
   consider({type:'returnGate',label:'🏰 برگشت به شهر خاکستر'},dist(hero.x,hero.y,st.gate[0],st.gate[1]))}
- if(best&&bd<520)warmNear(best);return bd<190?best:null}
+ if(best&&bd<520)warmNear(best);if(bd<190)return best;
+ if(SETTLEMENTS[scene]){const st=SETTLEMENTS[scene],gx=st.gate[0],gy=st.gate[1],d=Math.hypot(1024-gx,1013-gy)||1;return{type:'returnGate',far:true,tx:gx+(1024-gx)/d*130,ty:gy+(1013-gy)/d*130,label:'🚶 رفتن به دروازه برگشت به شهر خاکستر'}} /* v191 in a settlement the act button is never generic: far click walks hero to the return gate */
+ return null}
 function interact(){if(panelOpen||entranceAnim)return;near=findNear(); /* v182 fresh check: button never acts on a far/stale target */ if(!near)return;beep(700);if(near.far){moveTarget={x:near.tx,y:near.ty};return} /* v190 far interior target: walk there instead of a dead click */hero.actionT=.45; /* interact reach animation */
  if(near.type==='entrance'){entranceAnim={b:near.b,mode:'enter',t:0,fromX:hero.x,fromY:hero.y}}
  else if(near.type==='exit'){entranceAnim={b:curB,mode:'exit',t:0,fromX:hero.x,fromY:hero.y}}
@@ -622,6 +624,7 @@ function interact(){if(panelOpen||entranceAnim)return;near=findNear(); /* v182 f
   else{travelTo('r1',1024,1520,'n');toast('🔥 از دروازه شمالی وارد ورودی منطقه ۱ — جنگل سوخته شدی.')}}}
 $('act').addEventListener('click',interact);
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+function clearExitSpot(b){for(const dy of[72,115,160,210,270])for(const dx of[0,-95,95,-180,180,-270,270]){const px=b.x+dx,py=Math.min(b.y+dy,1980);if(!solidAt(px,py))return{x:px,y:py}}return{x:b.x,y:b.y+72}} /* v191 exit never lands inside another building footprint (farmhouse exit was inside barn footprint: hero stuck) */
 function updateEntrance(dt){ /* v142 entrance and golden button only: no door shape, hero walks through natural building entrance */
  if(!entranceAnim)return;const a=entranceAnim,b=a.b;a.t+=dt;hero.vx=0;hero.vy=0;
  if(a.mode==='enter'){const q=ease((a.t-.06)/.62);
@@ -632,8 +635,8 @@ function updateEntrance(dt){ /* v142 entrance and golden button only: no door sh
   hero.x=a.fromX+(indoorSize().cx-a.fromX)*q;hero.y=a.fromY+(1695-a.fromY)*q;hero.face='s';hero.dir=1;
   hero.moving=q>0&&q<1;hero.running=false;hero.phase+=dt*5.2 /* entrance steps match walking distance */;heroAlpha=a.t>.56?clamp(1-(a.t-.56)/.18,0,1):1;
   if(a.t>=.74){scene=b.returnScene||'city';curB=null;hero.x=b.x;hero.y=b.y+20;hero.face='s';heroAlpha=1;
-   entranceAnim={b,mode:'leave',t:0,fromX:b.x,fromY:b.y+20};hud()}}
- else if(a.mode==='leave'){const q=ease(a.t/.5);hero.y=a.fromY+(Math.min(b.y+72,2060)-a.fromY)*q;
+   const spot=clearExitSpot(b);entranceAnim={b,mode:'leave',t:0,fromX:b.x,fromY:b.y+20,toX:spot.x,toY:spot.y};hud()}}
+ else if(a.mode==='leave'){const q=ease(a.t/.5);hero.x=a.fromX+((a.toX??b.x)-a.fromX)*q;hero.y=a.fromY+((a.toY??Math.min(b.y+72,2060))-a.fromY)*q;
   hero.face='s';hero.moving=q<1;hero.running=false;hero.phase+=dt*5.2 /* entrance steps match walking distance */;
   if(a.t>=.5)entranceAnim=null}}
 let camX=null,camY=null,camScene='';
