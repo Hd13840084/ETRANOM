@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-leaderboard-v196">
+<meta name="etranom-build" content="2026-12-23-indoor-label-guest-v197">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -127,7 +127,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-leaderboard-v196'; /* v196 leaderboard; v195 friends list; v194 settlement decor solid; v138 Ash City */
+const BUILD='2026-12-23-indoor-label-guest-v197'; /* v197 indoor label/guest; v196 leaderboard; v195 friends-v195 */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -301,7 +301,7 @@ const SETTLEMENTS={
   {id:'iron-stonecutter',name:'کارگاه سنگ‌تراشی بوران',npc:'بوران',icon:'🗿',x:1749,y:711,fp:[1450,1900,260],npcAt:[1580,770],acc:'#9ac9ff',sec:['مجسمه‌ها','سنگ‌ها','ابزار'],svc:'stone',svcLabel:'🗿 زره سنگی دفاع +۱ — 🪙 ۵۰',desc:'بوران مجسمه و زره سنگی می‌تراشد.',quest:'از بوران زره سنگی بگیر.',event:'armor'},
   {id:'iron-hall',name:'تالار معدنچیان',npc:'سرکارگر معدن',icon:'🍺',x:1237,y:1472,fp:[1120,1820,700],npcAt:[1150,1530],acc:'#ffd75e',sec:['میزهای بلند','آتشدان','اتاق خواب'],svc:'hallrest',svcLabel:'🍺 غذا و استراحت — 🪙 ۱۸',desc:'معدنچیان بعد از کار در تالار جمع می‌شوند.',quest:'در تالار معدنچیان استراحت کن.',event:'rest'},
   {id:'iron-cartwright',name:'کارگاه گاری‌سازی',npc:'گاری‌ساز',icon:'🛒',x:512,y:1436,fp:[260,760,820],npcAt:[700,1485],acc:'#d8a86a',sec:['گاری‌ها','چرخ‌ها','ابزار'],svc:'cart',svcLabel:'🛒 گاری سریع — 🪙 ۲۸',desc:'گاری‌های معدن و چرخ‌هایشان اینجا ساخته می‌شوند.',quest:'یک گاری سریع کرایه کن.',event:'mount'}]}};
-const SETTLEMENT_SOLIDS={ /* v194 painted decor is solid: [x,y,r] circles + [x0,y0,x1,y1] rects, coords read off each settlement plate */
+const SETTLEMENT_SOLIDS={  /*v194 painte */
  grainfield:{c:[[946,578,20],[1110,578,20],[946,720,20],[1110,720,20],[860,882,20],[1204,882,20],[850,1044,20],[1212,1044,20],[946,1216,20],[1110,1216,20],[946,1622,20],[1239,1328,55],[1894,1044,75],[379,1338,42],[379,1206,55],[1853,476,22],[1095,1520,26],[1090,1640,26],[1100,1760,26]],r:[[1220,1075,1755,1305]]},
  rootwood:{c:[[737,203,90],[850,436,55],[1075,588,60],[840,882,20],[1208,882,20],[819,1014,20],[1208,1014,20],[922,1105,30],[1126,1105,30],[850,1206,42],[993,1520,34],[1096,1561,34],[1321,1622,34],[1700,1318,32],[205,1662,85],[553,1794,85],[143,932,70],[1536,932,36],[338,1348,50],[696,882,26]],r:[[1190,650,1470,830]]},
  ironhollow:{c:[[1157,517,42],[1341,588,40],[1208,790,42],[860,872,20],[1198,872,20],[840,1034,20],[1208,1034,20],[952,1216,20],[1096,1216,20],[236,1510,48],[440,1713,52],[584,1682,48],[727,1743,52],[1587,1601,55],[461,872,45]],r:[]}};
@@ -666,8 +666,8 @@ function camera(){const base=scene==='in'?(W<H?1020:1320):(W<H?880:1240);const v
 function rr(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
 function shadow(px,py,rx){x.fillStyle='#00000038';x.beginPath();x.ellipse(px,py,rx,rx*.32,0,0,7);x.fill()}
 const labelW={};let viewBox=null; /* v182 current camera view for label clamping */
-function label(px,py,text,acc,size){const fs=size||25;x.font='800 '+fs+'px Vazirmatn,Tahoma';const key=fs+'|'+text;const w=labelW[key]||(labelW[key]=x.measureText(text).width+fs*1.2);
- if(viewBox){px=clamp(px,viewBox.x0+w/2+8,viewBox.x1-w/2-8);py=clamp(py,viewBox.y0+(viewBox.top||0)+fs*1.42,viewBox.y1-(viewBox.bot||0))} 
+function label(px,py,text,acc,size,noStack){const fs=size||25;x.font='800 '+fs+'px Vazirmatn,Tahoma';const key=fs+'|'+text;const w=labelW[key]||(labelW[key]=x.measureText(text).width+fs*1.2);
+ if(viewBox){if(noStack&&(py<viewBox.y0+(viewBox.top||0)+fs*1.42||py>viewBox.y1-(viewBox.bot||0)))return; px=clamp(px,viewBox.x0+w/2+8,viewBox.x1-w/2-8);py=clamp(py,viewBox.y0+(viewBox.top||0)+fs*1.42,viewBox.y1-(viewBox.bot||0))} 
  x.fillStyle='#1a1230e6';rr(px-w/2,py-fs*1.36,w,fs*1.6,12);x.fill();x.strokeStyle=acc||'#d4af37';x.lineWidth=2.5;x.stroke();
  x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';x.fillText(text,px,py-fs*.52)}
 let T=0;
@@ -935,8 +935,8 @@ function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b);
   x.font='800 24px Vazirmatn,Tahoma';x.fillStyle='#cbb8ff';
   x.fillText(im._tries>1?'اتصال کند است؛ تلاش دوباره '+fa(im._tries)+' از ۴':'چند لحظه صبر کن…',z.cx,905);return}
  const _inY=y=>!viewBox||(y>viewBox.y0-60&&y<viewBox.y1+60); 
- if(_inY(150))label(z.cx,150,b.icon+' '+b.npc+' — '+b.name,b.acc,32);
- if(_inY(255))b.sec.forEach((s,i)=>label(z.cx+(i-1)*(z.w/3.35),255,b.icon+' '+s,b.acc,28));
+ if(_inY(150))label(z.cx,150,b.icon+' '+b.npc+' — '+b.name,b.acc,32,true);
+ if(_inY(255))b.sec.forEach((s,i)=>label(z.cx+(i-1)*(z.w/3.35),255,b.icon+' '+s,b.acc,28,true));
  const frames=b.frames||null,base=frames?frames[0]:NPC_BASE[B.indexOf(b)],fr=i=>frames?frames[i]:base+i,keeperImg=frames?settlementNpcAnim:npcAnim;
  const keeperQ=(T*.22+B.indexOf(b)*.37)%1; 
  const keeperF=keeperQ<.52?seqFrame([fr(2),fr(1)],T*.55,0):seqFrame([fr(1),fr(0)],T*.40,0); /* v152 keeper calm, no ghost blend */
@@ -945,7 +945,8 @@ function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b);
  const guestTravel=guestCycle<.4?ease(guestCycle/.4):guestCycle<.58?1:1-ease((guestCycle-.58)/.42);
  const guestX=gp[0]+(guestTravel-.5)*132,guestDir=guestCycle<.5?1:-1; /* guest strolls naturally, pauses at ends */
  const guestWalking=guestCycle<.4||guestCycle>=.58;
- const guestF=guestWalking?seqFrame([20,21,20,23],guestTravel*5.5,0):{idx:20}; /* v152 guest calm steps, no ghost blend */
+ const guestBase=NPC_BASE[((B.indexOf(b)>=0?B.indexOf(b):b.id.length)+5)%NPC_BASE.length];
+ const guestF=guestWalking?seqFrame([guestBase,guestBase+1,guestBase,guestBase+2],guestTravel*5.5,0):{idx:guestBase}; /* v152 guest calm steps, no ghost blend */
  const ents=[];
  ents.push({y:kp[1],x:kp[0],f:()=>{drawFrame(keeperImg,keeperF.idx,kp[0],kp[1],174,1,1,Math.sin(T*1.05)*.7,Math.sin(T*.45)*.004,{next:keeperF.next,mix:keeperF.mix,sway:Math.sin(T*.55)*.7}); /* v148 keeper harmonious with furniture */
    if(near&&near.type==='keeper')label(kp[0],kp[1]-205,'✋ '+b.npc,b.acc,30)}});
@@ -957,7 +958,7 @@ function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b);
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
  x.strokeStyle=near&&near.type==='exit'?'#ffd75e':'rgba(255,215,94,.45)';x.lineWidth=4;x.beginPath();
  x.ellipse(z.cx,1668,58+Math.sin(T*5)*5,18+Math.sin(T*5)*2,0,0,7);x.stroke(); /* exit entrance ring only, no door shape */
- if(_inY(1612))label(z.cx,1612,'⬇️ خروج',b.acc,30)} 
+ if(_inY(1612))label(z.cx,1612,'⬇️ خروج',b.acc,30,true)} 
 let _miniKey='',_miniBg=null; /* v162 minimap plate/buildings/title cached, only hero dot redrawn */
 function drawMini(){const m=$('miniCv').getContext('2d');
  const photo=scene==='in'?null:scene==='city'?cityPhoto:isRegionScene()?regionPlate():settlementPhoto(scene),_sz=sceneSize(),mw=_sz.w,mh=_sz.h;
