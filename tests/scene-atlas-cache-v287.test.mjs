@@ -2,9 +2,9 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.js')))
   new vm.Script(fs.readFileSync('assets/'+f,'utf8'),{filename:f});
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-sync-coalesce-v296/);
+assert.match(idx,/2026-12-23-sync-flush-v297/);
 assert.ok(!idx.includes('?v=287'),'stale script cache version');
-assert.match(idx,/scene-atlas-cache-v287\.js\?v=296/);
+assert.match(idx,/scene-atlas-cache-v287\.js\?v=297/);
 const settle=fs.readFileSync('assets/painted-settlements-r2-v241.js','utf8');
 assert.ok(!settle.includes('plateReady(settlementBuildingsAtlas); /* v268 start now */'),
   'settlement atlas still starts in city');

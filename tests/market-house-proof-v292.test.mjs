@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-sync-coalesce-v296/);
-assert.match(idx,/assets\/market-house-proof-v292\.js\?v=296/);
-assert.ok(!idx.includes('?v=292'),'stale script cache query remains');
+assert.match(idx,/2026-12-23-sync-flush-v297/);
+assert.match(idx,/assets\/market-house-proof-v292\.js\?v=297/);
+assert.ok(!idx.includes('?v=296'),'stale script cache query remains');
 
 const src=fs.readFileSync('assets/market-house-proof-v292.js','utf8');
 let flushes=0,marketCalls=0,claimCalls=0,saves=0;

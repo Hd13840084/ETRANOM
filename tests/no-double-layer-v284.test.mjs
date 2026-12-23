@@ -19,6 +19,6 @@ assert.ok(!rg.includes("!bossRoom||!plateReady(cityGroundAtlas)"),
 assert.match(rg,/regionGroundTextured/,'procedural region ground must rebuild textured');
 assert.match(rg,/v284 camera region only/,'boss ground full-canvas blit remains');
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-sync-coalesce-v296/);
+assert.match(idx,/2026-12-23-sync-flush-v297/);
 assert.ok(!idx.includes('?v=283'),'stale script cache version');
 console.log('no-double-layer-v284 ok: settlements/regions/boss never draw flat plate under entities');
