@@ -35,16 +35,15 @@ async function ashHomeAct(fn,args,okMsg){const tok486=panelToken486('ashhome');t
 if(okMsg)toast(typeof okMsg==='function'?okMsg(r):okMsg);if(panelCurrent486(tok486))renderAshHome(S.ashHome);return r}
 catch(e){if(accountCurrent502(tok486.user))toast('⚠️ '+ashHomeErr(e));return null}}
 function buyAshHome(){if(S.ashHome)return toast('خانه خاکستر را همین حالا داری.');ashHomeAct('etranom_ash_home_get_v210',{p_buy:true},'🔥 خانه خاکستر بنیان گرفت؛ اخگر آتشدان روشن شد.')}
-function upgradeAshHome(){if(S.ashHome&&(S.ashHome.lv||1)>=10)return toast('خانه خاکستر به بالاترین سطح رسیده است.');ashHomeAct('etranom_ash_home_upgrade_v210',{},'🏠 خانه خاکستر بزرگ‌تر شد؛ انبار روح جا باز کرد.')}
+function upgradeAshHome(){if(S.ashHome&&(S.ashHome.lv||1)>=10)return toast('خانه خاکستر به بالاترین سطح رسیده است.');const lvBefore=(S.ashHome&&S.ashHome.lv)||0;ashHomeAct('etranom_ash_home_upgrade_v210',{},()=>'🏠 خانه خاکستر سطح '+fa((S.ashHome&&S.ashHome.lv)||lvBefore)+' شد'+(((S.ashHome&&S.ashHome.lv)||0)>lvBefore?'; انبار روح جا باز کرد.':'؛ سطحی افزوده نشد.'))} /* v540 ash-home upgrade actual level */
 function feedAshHome(n){if(n!==5)return toast('خوراندن اخگر فقط با ۵ پوست خاکستر انجام می‌شود.'); /* v456 home feedback */if(S.ashHome&&(S.ashHome.ember||0)>=1000000)return toast('اخگر آتشدان به سقف رسیده؛ پوست هدر نمی‌رود.'); /* v432 ash-home waste guards */if(S.skin<n) /* v402 fixed feed amount */return toast('پوست خاکستر کافی نداری.');
-ashHomeAct('etranom_ash_home_feed_v210',{p_skin:n},'🔥 اخگر آتشدان جان گرفت.')}
+const emberBefore=(S.ashHome&&S.ashHome.ember)||0;ashHomeAct('etranom_ash_home_feed_v210',{p_skin:n},()=> '🔥 اخگر آتشدان جان گرفت؛ اخگر +'+fa(Math.max(0,((S.ashHome&&S.ashHome.ember)||0)-emberBefore))+'.')} /* v537 feed ember actual near cap */
 function moveAshHome(item,qty,deposit){if(!/^(skin|pot|r([1-9]|10)|named:.{1,80})$/.test(item||'')||!Number.isInteger(qty)||qty<1||qty>10||typeof deposit!=='boolean')return toast('کالا یا تعداد انبار روح درست نیست.');ashHomeAct /* v456 home feedback */ /* v402 storage move guard */('etranom_ash_home_move_v210',
 {p_item:item,p_qty:qty,p_deposit:deposit},deposit?'📦 در انبار روح نشست.':'🎒 به کوله برگشت.')}
-function gardenAshHome(){if((S.skin||0)>=999999&&(S.pot||0)>=9999)return toast('پوست و معجونت به سقف رسیده‌اند؛ برداشت باغ امروز هدر نمی‌رود.');ashHomeAct('etranom_ash_home_garden_v210',{},
-r=>'🌱 باغ خاکستر رویید: پوست خاکستر +'+fa(Math.max(0,Math.min(999999,Math.floor(+r.skin)||0)))+' و معجون +'+fa(Math.max(0,Math.min(9999,Math.floor(+r.pot)||0))))}
-async function restAshHome(){if(S.hp>=maxHp()&&S.mp>=maxMp()&&S.lv>=100)return toast('جان و مانا و سطحت کامل‌اند؛ استراحت امروز و اخگر هدر نمی‌رود.');const r=await ashHomeAct('etranom_ash_home_rest_v210',{},
-r=>'🛏️ کنار آتشدان استراحت کردی؛ جان کامل و تجربه +'+fa(Math.max(0,Math.min(100000,Math.floor(+r.xp)||0))));
-if(r){S.hp=maxHp();S.mp=maxMp();gainXp(r.xp||0);hud();save()}}
+function gardenAshHome(){if((S.skin||0)>=999999&&(S.pot||0)>=9999)return toast('پوست و معجونت به سقف رسیده‌اند؛ برداشت باغ امروز هدر نمی‌رود.');const skinBefore=S.skin||0,potBefore=S.pot||0;ashHomeAct('etranom_ash_home_garden_v210',{},
+()=>'🌱 باغ خاکستر رویید: پوست خاکستر +'+fa(Math.max(0,(S.skin||0)-skinBefore))+' و معجون +'+fa(Math.max(0,(S.pot||0)-potBefore)))} /* v537 garden actual local delta near caps */
+async function restAshHome(){if(S.hp>=maxHp()&&S.mp>=maxMp()&&S.lv>=100&&(S.xp||0)>=1000000)return toast('جان و مانا و تجربه‌ات کامل‌اند؛ استراحت امروز و اخگر هدر نمی‌رود.');const r=await ashHomeAct('etranom_ash_home_rest_v210',{},null); /* v536 rest guard uses xp cap */
+if(r){S.hp=maxHp();S.mp=maxMp();const xpGot=gainXp(Math.max(0,Math.min(100000,Math.floor(+r.xp)||0)));hud();save();toast('🛏️ کنار آتشدان استراحت کردی؛ جان کامل و تجربه +'+fa(xpGot))}} /* v536 rest xp actual */
 
 function ashHomeDepositRows(){let rows='';const dep=[];
 if(typeof REGION_LOOT!=='undefined')REGION_LOOT.forEach((m,i)=>{const q=(S.loot&&S.loot['r'+(i+1)])||0;if(q>0)dep.push(['r'+(i+1),m[1]+' '+m[0],q])});
@@ -58,8 +57,8 @@ function moveAshHomeDep(i,qty){const k=(window.__ashHomeDepKeys||[])[i];if(k)mov
 
 function feedAshHomeNamed(){if(S.ashHome&&(S.ashHome.ember||0)>=1000000)return toast('اخگر آتشدان به سقف رسیده؛ غنیمت هدر نمی‌رود.');const cat=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
 if(!cat)return toast('غنیمت نام‌داری برای خوراندن به اخگر نداری.');
-ashHomeAct('etranom_ash_home_named_v357',{p_item:'named:'+cat.name},
-'🎁 «'+cat.name+'» در اخگر آتشدان سوخت؛ اخگر +۳۰.')} /* v357 named loot feeds hearth ember, cheapest only */
+const emberBefore=(S.ashHome&&S.ashHome.ember)||0;ashHomeAct('etranom_ash_home_named_v357',{p_item:'named:'+cat.name},
+()=>'🎁 «'+cat.name+'» در اخگر آتشدان سوخت؛ اخگر +'+fa(Math.max(0,((S.ashHome&&S.ashHome.ember)||0)-emberBefore))+'.')} /* v357/v537 named loot feeds hearth ember, cheapest only, actual near cap */
 
 function mountAshHomeTrophy(i){const n=(window.__ashHomeTrophyKeys||[])[i];
 if(!n)return toast('غنیمت نام‌داری برای نصب انتخاب نشده است.');

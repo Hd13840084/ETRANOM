@@ -42,21 +42,21 @@ const _h=S.guildHall||{};if(coins>0&&(_h.treasuryCoins||0)>=999999999&&(_h.soulL
 if(skin>0&&(_h.treasurySkin||0)>=999999&&(_h.soulLink||0)>=1000000)return toast('خزانه و پیوند روحی به سقف رسیده‌اند؛ مشارکت هدر نمی‌رود.');
 if(coins>0&&S.coins<coins)return toast('سکه کافی نداری.');
 if(skin>0&&S.skin<skin)return toast('پوست خاکستر کافی نداری.');
-guildHallAct('etranom_guild_hall_contribute_v209',{p_leader:g.leaderId,p_coins:coins,p_skin:skin},'💎 مشارکت ثبت شد؛ پیوند روحی انجمن ژرف‌تر شد.')}
+const soulBefore=(S.guildHall&&S.guildHall.soulLink)||0;guildHallAct('etranom_guild_hall_contribute_v209',{p_leader:g.leaderId,p_coins:coins,p_skin:skin},()=>'💎 مشارکت ثبت شد؛ پیوند روحی +'+fa(Math.max(0,((S.guildHall&&S.guildHall.soulLink)||0)-soulBefore))+'.')} /* v538 contribution soul actual near cap */
 function upgradeGuildHall(id){if(!GUILD_HALLS[id])return toast('این تالار وجود ندارد.');const g=myGuild();if(!g)return toast('عضو انجمن نیستی.');if(S.guildHall&&(S.guildHall[id]||0)>=10)return toast('این تالار به بالاترین سطح رسیده است.'); /* v402 hall id guard */
-guildHallAct('etranom_guild_hall_upgrade_v209',{p_leader:g.leaderId,p_hall:id},GUILD_HALLS[id].icon+' '+GUILD_HALLS[id].name+' ارتقا یافت.')}
+const lvBefore=(S.guildHall&&S.guildHall[id])||0;guildHallAct('etranom_guild_hall_upgrade_v209',{p_leader:g.leaderId,p_hall:id},()=>GUILD_HALLS[id].icon+' '+GUILD_HALLS[id].name+' سطح '+fa((S.guildHall&&S.guildHall[id])||lvBefore)+' شد'+(((S.guildHall&&S.guildHall[id])||0)>lvBefore?'.':'؛ سطحی افزوده نشد.'))} /* v539 hall upgrade actual level */
 function trainEchoSoldiers(n){if(n!==1&&n!==5)return toast('تعداد سرباز پژواکی درست نیست.');const g=myGuild();if(!g)return toast('عضو انجمن نیستی.');if(S.guildHall&&(S.guildHall.soldiers||0)>=5+(S.guildHall.echo||0)*5)return toast('ظرفیت سرباز پژواکی پر است؛ خزانه هدر نمی‌رود.'); /* v402 soldier count guard */
-guildHallAct('etranom_guild_hall_train_v209',{p_leader:g.leaderId,p_count:n},'🌀 پژواک اعضا سرباز پژواکی شد.')}
+const soldiersBefore=(S.guildHall&&S.guildHall.soldiers)||0;guildHallAct('etranom_guild_hall_train_v209',{p_leader:g.leaderId,p_count:n},()=>'🌀 '+fa(Math.max(0,((S.guildHall&&S.guildHall.soldiers)||0)-soldiersBefore))+' سرباز پژواکی ساخته شد.')} /* v539 trained soldiers actual at capacity */
 function guildHallDefense(){const g=myGuild();if(!g)return toast('عضو انجمن نیستی.');
-guildHallAct('etranom_guild_hall_defense_v209',{p_leader:g.leaderId},
+const treasuryBefore=(S.guildHall&&S.guildHall.treasuryCoins)||0,soulBefore=(S.guildHall&&S.guildHall.soulLink)||0;guildHallAct('etranom_guild_hall_defense_v209',{p_leader:g.leaderId},
 r=>{const d=guildRaidDef(),who=d?d.name:'موج خاکستر',cap=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0)); /* v388 defense reply caps */
-return r.won?'🏆 دفاع خاکستر برابر '+who+' پیروز شد! قدرت '+fa(cap(r.power,1000000))+' برابر موج '+fa(cap(r.raid,1000000))+' — خزانه +🪙 '+fa(cap(r.reward,999999999))
-:'🌋 '+who+' تالارها را شکست؛ '+fa(cap(r.lost,55))+' سرباز پژواکی از دست رفت. پیوند روحی +۱.'})}
+return r.won?'🏆 دفاع خاکستر برابر '+who+' پیروز شد! قدرت '+fa(cap(r.power,1000000))+' برابر موج '+fa(cap(r.raid,1000000))+' — خزانه +🪙 '+fa(Math.max(0,((S.guildHall&&S.guildHall.treasuryCoins)||0)-treasuryBefore))
+:'🌋 '+who+' تالارها را شکست؛ '+fa(cap(r.lost,55))+' سرباز پژواکی از دست رفت. پیوند روحی +'+fa(Math.max(0,((S.guildHall&&S.guildHall.soulLink)||0)-soulBefore))+'.'})} /* v539 defense treasury/soul actual near caps */
 
 
 function contributeGuildNamed(){const g=myGuild();if(!g)return toast('عضو انجمن نیستی.');if(S.guildHall&&(S.guildHall.soulLink||0)>=1000000)return toast('پیوند روحی به سقف رسیده؛ غنیمت هدر نمی‌رود.');
 const cat=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
 if(!cat)return toast('غنیمت نام‌داری برای پیشکش نداری.');
-guildHallAct('etranom_guild_hall_named_v357',{p_leader:g.leaderId,p_item:'named:'+cat.name},
-'🎁 «'+cat.name+'» پیشکش تالارها شد؛ پیوند روحی +۱۵.')} /* v357 named loot guild offering, cheapest only */
+const soulBefore=(S.guildHall&&S.guildHall.soulLink)||0;guildHallAct('etranom_guild_hall_named_v357',{p_leader:g.leaderId,p_item:'named:'+cat.name},
+()=>'🎁 «'+cat.name+'» پیشکش تالارها شد؛ پیوند روحی +'+fa(Math.max(0,((S.guildHall&&S.guildHall.soulLink)||0)-soulBefore))+'.')} /* v357/v538 named loot guild offering, cheapest only, actual near cap */
 window.__namedOffering357={guild:true,home:true,cheapestOnly:true};

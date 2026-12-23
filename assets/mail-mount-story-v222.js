@@ -148,9 +148,9 @@ showMailMountStory()}
 function storyChoose(i,choice){if(!Number.isInteger(i)||i<0||i>=STORY.length||(choice!==0&&choice!==1))return toast('این فصل روایت وجود ندارد.');const st=storyState(); /* v404 story guard, v446 invalid feedback */
 if(st.choices[i]!==undefined||S.lv<i*10+1)return toast('این فصل آماده انتخاب نیست.');
 const sideFull=choice?(S.ashBond||0)>=100000:!!(S.deep&&(S.deep.depth||0)>=1000000);
-if(S.lv>=100&&(S.coins||0)>=999999999&&sideFull)return toast('سطح و سکه و پاداش جانبی کامل‌اند؛ انتخاب همیشگی فصل هدر نمی‌رود.'); /* v446 story choice waste guard */
+if(S.lv>=100&&(S.xp||0)>=1000000&&(S.coins||0)>=999999999&&sideFull)return toast('تجربه و سکه و پاداش جانبی کامل‌اند؛ انتخاب همیشگی فصل هدر نمی‌رود.'); /* v446/v535 story choice waste guard uses xp cap */
 st.choices[i]=choice;const coins=Math.min(200+i*200,Math.max(0,999999999-(S.coins||0)));S.coins=Math.min(999999999,(S.coins||0)+coins); /* v397/v447 honest story reward */
 let sideGot=0;if(choice){sideGot=Math.min(2,Math.max(0,100000-(S.ashBond||0)));S.ashBond=Math.min(100000,(S.ashBond||0)+sideGot)}else{if(!S.deep||typeof S.deep!=='object')S.deep={depth:0};sideGot=Math.min(1,Math.max(0,1000000-(S.deep.depth||0)));S.deep.depth=Math.min(1000000,(S.deep.depth||0)+sideGot)}
-const xpGot=S.lv>=100?0:100+i*50;gainXp(100+i*50);hud();save();
+const xpGot=gainXp(100+i*50);hud();save(); /* v535 story xp actual even at level 100 until xp cap */
 toast('📖 فصل ثبت شد؛ 🪙 +'+fa(coins)+(xpGot?' و ⭐ +'+fa(xpGot):'')+(choice?' و پیوند خاکستر +'+fa(sideGot):' و ژرفا +'+fa(sideGot)));
 showMailMountStory()}

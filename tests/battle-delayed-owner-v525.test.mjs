@@ -4,7 +4,7 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 for(const x of [
  'assets/battle-delayed-owner-v525.js',
- 'v518/v524 spec toast once, owner-bound, still unchosen',
+ 'v534 spec toast once per account, owner-bound, still unchosen',
  'v518/v525 one owner-bound companion level toast with snapshot',
  'v520 honest owl heal/mana',
  'v520 companion shield capped at twice power',

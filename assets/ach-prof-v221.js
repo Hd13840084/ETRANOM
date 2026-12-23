@@ -74,7 +74,7 @@ S.ach[id]=Date.now();const _cg=Math.min(a[6],Math.max(0,999999999-(S.coins||0)))
 toast(a[1]+' دستاورد «'+a[2]+'» کامل شد؛ 🪙 +'+fa(_cg));showAchProf()}
 function doProfession(k){const p=profState(),pr=p[k];if(!pr)return toast('این حرفه وجود ندارد.'); /* v451 profession feedback */
 if(S.profVigor<20)return toast('⚡ توان حرفه کم است؛ با گذر زمان برمی‌گردد.');
-if(pr.lv>=ACH_CAPS374.profLv){const _mr=Math.min(10,Math.ceil(S.lv/10)),_full={herb:(S.pot||0)>=9999,mine:((S.loot&&S.loot['r'+_mr])||0)>=999999,hunt:(S.skin||0)>=999999,fish:S.hp>=maxHp()&&S.mp>=maxMp(),smith:(S.atkBonus||0)>=5000,scribe:S.lv>=100&&(S.ashBond||0)>=100000}[k];if(_full)return toast('این حرفه و محصولش کامل‌اند؛ توان حرفه هدر نمی‌رود.')} /* v430 profession waste guard */
+if(pr.lv>=ACH_CAPS374.profLv){const _mr=Math.min(10,Math.ceil(S.lv/10)),_full={herb:(S.pot||0)>=9999,mine:((S.loot&&S.loot['r'+_mr])||0)>=999999,hunt:(S.skin||0)>=999999,fish:S.hp>=maxHp()&&S.mp>=maxMp(),smith:(S.atkBonus||0)>=5000,scribe:S.lv>=100&&(S.xp||0)>=1000000&&(S.ashBond||0)>=100000 /* v545 scribe guard uses xp cap */}[k];if(_full)return toast('این حرفه و محصولش کامل‌اند؛ توان حرفه هدر نمی‌رود.')} /* v430 profession waste guard */
 S.profVigor-=20;pr.xp=Math.min(ACH_CAPS374.profXp,pr.xp+25);let msg='';
 if(k==='herb'){const _g=Math.min(1,Math.max(0,9999-(S.pot||0)));S.pot=Math.min(9999,(S.pot||0)+_g);msg='🧪 معجون جان +'+fa(_g)} /* v451 honest profession output */
 else if(k==='mine'){if(!S.loot)S.loot={};const r=Math.min(10,Math.ceil(S.lv/10));

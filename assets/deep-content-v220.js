@@ -78,7 +78,7 @@ mi:d.towerFloor%5===0?5:4,def:tdef,lv:Math.min(100,5+d.towerFloor*4),
 name:'برج باستانی — طبقه '+fa(d.towerFloor),deepTower:true})}
 function deepHidden(choice){const d=deepState(),day=tehranDay(),
 hid='d'+day,answer=(day+HIDDEN_RUINS.length)%3;
-if(![0,1,2].includes(choice))return toast('یکی از سه نشانه را انتخاب کن.');if(d.hidden[hid])return toast('راز امروز حل شده است.');if(choice===answer&&S.lv>=100&&(S.coins||0)>=999999999&&d.depth>=DEEP_CAPS373.depth)return toast('سطح و سکه و ژرفایت کامل‌اند؛ راز امروز هدر نمی‌رود.'); /* v442 hidden reward waste guard */
+if(![0,1,2].includes(choice))return toast('یکی از سه نشانه را انتخاب کن.');if(d.hidden[hid])return toast('راز امروز حل شده است.');if(choice===answer&&S.lv>=100&&(S.xp||0)>=1000000&&(S.coins||0)>=999999999&&d.depth>=DEEP_CAPS373.depth)return toast('تجربه و سکه و ژرفایت کامل‌اند؛ راز امروز هدر نمی‌رود.'); /* v442/v546 hidden reward waste guard uses xp cap */
 if(choice!==answer)return toast('🗿 راز پاسخ نداد؛ نشانه‌ها را دوباره بخوان و فردا یا همین امروز دوباره بکوش.');
 d.hidden[hid]=1;const depthGot=Math.min(2,Math.max(0,DEEP_CAPS373.depth-d.depth));d.depth=Math.min(DEEP_CAPS373.depth,d.depth+2);const coins=coinGot(100+Math.min(d.depth,500)*10); /* v400/v469 honest hidden reward */S.coins=Math.min(999999999,(S.coins||0)+coins);
 const xpGot=gainXp(60);hud();save();deepSync();
@@ -86,8 +86,8 @@ toast('🗿 راز پنهان حل شد؛ ژرفا +'+fa(depthGot)+' و 🪙 '+f
 const _deepPrevHooks=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
 battleVictoryHooks=function(mob,ee){const uid518=typeof accountId502==='function'?accountId502():null;const later518=(msg,ms)=>setTimeout(()=>{if(!uid518||(typeof accountCurrent502==='function'&&accountCurrent502(uid518)))toast(msg)},ms);if(_deepPrevHooks)_deepPrevHooks(mob,ee); /* v519 delayed deep toast owner-bound */
 const d=deepState();
-if(ee&&(ee.rank==='boss')&&Math.random()<.12){d.keys=Math.min(DEEP_CAPS373.keys,d.keys+1);
-later518('🗝️ کلید برج باستانی افتاد!',1100)}
+if(ee&&(ee.rank==='boss')&&Math.random()<.12){const keysBefore=d.keys;d.keys=Math.min(DEEP_CAPS373.keys,d.keys+1);
+if(d.keys>keysBefore)later518('🗝️ کلید برج باستانی افتاد!',1100)} /* v546 key toast only when a key actually fits */
 if(mob&&mob.deepRun&&d.run){const r=d.run.r,w=d.run.wave;
 d.best[r]=Math.max(d.best[r]||0,w);
 if(w>=6){d.clears[r]=Math.min(DEEP_CAPS373.clears,(d.clears[r]||0)+1);const depthGot=Math.min(3,Math.max(0,DEEP_CAPS373.depth-d.depth));d.depth=Math.min(DEEP_CAPS373.depth,d.depth+3);d.run=null;

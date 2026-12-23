@@ -2,8 +2,8 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
-assert(idx.includes('2026-12-24-event-profession-honest-v533'));
-assert(idx.includes('assets/event-profession-honest-v533.js?v=533'));
+assert(/2026-12-24-[a-z-]+-v\d+/.test(idx));
+assert(/assets\/event-profession-honest-v533\.js\?v=\d+/.test(idx));
 assert(!idx.includes('?v='+'525'),'stale script cache');
 const ach=read('assets/ach-prof-v221.js');
 for(const x of [

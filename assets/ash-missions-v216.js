@@ -52,11 +52,11 @@ function claimMission(key,weekly){const m=missionState();
 const set=weekly?missionSet(m.week+9999):missionSet(m.day),q=set.find(v=>v[0]===key);if(!q)return toast('این مأموریت در دفتر امروز نیست؛ دفتر تازه شده است.'); /* v455 mission feedback */
 const prog=weekly?m.wprog:m.prog,claimed=weekly?m.wclaimed:m.claimed,need=q[2]*(weekly?3:1);
 if((prog[key]||0)<need||claimed[key])return toast('این جایزه آماده نیست.');
-if(S.lv>=100&&(S.coins||0)>=999999999&&(weekly||m.streak>=3650||!missionSet(m.day).every(v=>v[0]===key||m.claimed[v[0]])))return toast('سطح و سکه‌ات کامل‌اند؛ جایزه دفتر هدر نمی‌رود.'); /* v431 mission claim waste guard, streak-completing daily still allowed */
+if(S.lv>=100&&(S.xp||0)>=1000000&&(S.coins||0)>=999999999&&(weekly||m.streak>=3650||!missionSet(m.day).every(v=>v[0]===key||m.claimed[v[0]])))return toast('تجربه و سکه‌ات کامل‌اند؛ جایزه دفتر هدر نمی‌رود.'); /* v431/v535 mission claim waste guard uses xp cap, streak-completing daily still allowed */
 claimed[key]=1;const mult=(weekly?4:1)*(1+Math.min(m.streak,7)*.1);
 const coins=Math.round((60+S.lv*6)*mult),xp=Math.round((40+S.lv*4)*mult);
-const coinsGot=Math.min(coins,Math.max(0,999999999-(S.coins||0))),xpGot=Math.min(xp,Math.max(0,1000000-(S.xp||0))); /* v455 honest mission reward */S.coins=Math.min(999999999,(S.coins||0)+coins); /* v397 mission reward cap */if(!weekly&&missionSet(m.day).every(v=>m.claimed[v[0]]))m.streak=Math.min(3650,m.streak+1); /* v403 streak counts today's set only */
-gainXp(xp);hud();save();missionSync();beep(990);
+const coinsGot=Math.min(coins,Math.max(0,999999999-(S.coins||0)));S.coins=Math.min(999999999,(S.coins||0)+coins); /* v397 mission reward cap */if(!weekly&&missionSet(m.day).every(v=>m.claimed[v[0]]))m.streak=Math.min(3650,m.streak+1); /* v403 streak counts today's set only */
+const xpGot=gainXp(xp); /* v535 mission xp is actual gain through leveling, not pre-level cap */hud();save();missionSync();beep(990);
 toast('🎁 جایزه دفتر خاکستر: 🪙 '+fa(coinsGot)+' — ⭐ '+fa(xpGot));showMissions()}
 async function missionSync(){try{if(supabase&&currentUser){const m=missionState();
 await supabase.rpc('etranom_missions_sync_v216',{p_day:m.day,p_streak:m.streak,

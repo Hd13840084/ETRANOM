@@ -64,10 +64,10 @@ classSprite:he.cls,lv:S.lv,name:'آینهٔ ارتقا',mirror:true})}
 function battleVictoryHooks(mob,ee){const uid518=typeof accountId502==='function'?accountId502():null;const later518=(msg,ms)=>setTimeout(()=>{if(!uid518||(typeof accountCurrent502==='function'&&accountCurrent502(uid518)))toast(msg)},ms);let _cursedJustDropped=false; /* v519 delayed reward toast owner-bound */const _soulBefore=Math.min(1000000,S.souls||0);S.souls=Math.min(1000000,_soulBefore+1);
 if(S.souls>_soulBefore&&S.souls%500===0){const _sg=Math.min(12,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+12);toast(_sg?'💎 سلاح روح‌دار ارتقا یافت؛ حمله +'+fa(_sg):'💎 سلاح روح‌دار ارتقا یافت؛ حمله‌ات از پیش به سقف رسیده است.')} /* v444 honest soul cap feedback */ /* v434 soul upgrade only on crossing, not every win at cap */
 if(mob&&mob.tower)towerWin(); /* v518 no delayed tower state mutation */
-if(mob&&mob.mirror){S.atkBonus=Math.min(5000,(S.atkBonus||0)+3);S.defBonus=Math.min(5000,(S.defBonus||0)+3);refreshHeroStats();
-later518((S.atkBonus>=5000&&S.defBonus>=5000)?'🪞 آینه شکست؛ حمله و دفاعت از پیش به سقف رسیده‌اند.':'🪞 آینه شکست؛ ارتقا گرفتی: حمله و دفاع +۳',600)} /* v437 mirror cap feedback */
+if(mob&&mob.mirror){const _ag=Math.min(3,Math.max(0,5000-(S.atkBonus||0))),_dg=Math.min(3,Math.max(0,5000-(S.defBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+_ag);S.defBonus=Math.min(5000,(S.defBonus||0)+_dg);refreshHeroStats();
+later518((!_ag&&!_dg)?'🪞 آینه شکست؛ حمله و دفاعت از پیش به سقف رسیده‌اند.':'🪞 آینه شکست؛ ارتقا گرفتی: حمله +'+fa(_ag)+' و دفاع +'+fa(_dg),600)} /* v437/v548 mirror actual atk/def near caps */
 if(ee&&(ee.rank==='boss'||ee.rank==='miniboss')){
-if(Math.random()<.12){S.skillStones=Math.min(10000,(S.skillStones||0)+1);later518('🪨 سنگ مهارت باس افتاد!',700)}
+if(Math.random()<.12){const stonesBefore=S.skillStones||0;S.skillStones=Math.min(10000,stonesBefore+1);if(S.skillStones>stonesBefore)later518('🪨 سنگ مهارت باس افتاد!',700)} /* v548 stone toast only when it fits */
 if(ee.rank==='boss'&&!S.cursed&&Math.random()<.08){_cursedJustDropped=true;const _cb=Math.min(60,Math.max(0,5000-(S.atkBonus||0)));S.cursed={left:50,bonus:_cb};S.atkBonus=Math.min(5000,(S.atkBonus||0)+60); /* v425 remember actual cursed bonus at cap */
 later518('☠️ تجهیزات نفرین‌شده گرفتی؛ حمله +'+fa(_cb)+' برای ۵۰ نبرد، بعد می‌شکند!',800)} /* v444 honest cursed cap feedback */
 if(ee.rank==='boss'&&!S.heritage&&Math.random()<.03){S.heritage=true;const _hg=Math.min(25,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+25);
@@ -77,8 +77,8 @@ if(S.cursed.left<=0){const _cb=Math.max(0,Math.min(60,Math.floor(S.cursed.bonus)
 if(Math.random()<.5)S.atkBonus=Math.floor((S.atkBonus||0)*.9);else S.defBonus=Math.floor((S.defBonus||0)*.9);
 refreshHeroStats();later518('💥 تجهیزات نفرین‌شده شکست و ۱۰٪ یک آمارت برای همیشه سوخت!',1000)}}}
 function breakStone(){if((S.atkBonus||0)>=5000)return toast('حمله‌ات به سقف رسیده؛ سنگ مهارت هدر نمی‌رود.'); /* v424 stone cap guard */ if((S.skillStones||0)<1)return toast('سنگ مهارت نداری؛ از باس‌ها می‌افتد.');
-S.skillStones--;S.bossSkills=Math.min(10000,(S.bossSkills||0)+1);S.atkBonus=Math.min(5000,(S.atkBonus||0)+4);refreshHeroStats();
-hud();save();toast('🪨 سنگ شکست؛ مهارت باسی تازه و حمله +۴');showTower()}
+S.skillStones--;S.bossSkills=Math.min(10000,(S.bossSkills||0)+1);const _ag=Math.min(4,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+_ag);refreshHeroStats();
+hud();save();toast('🪨 سنگ شکست؛ مهارت باسی تازه و حمله +'+fa(_ag));showTower()} /* v549 break-stone atk actual near cap */
 function fuseSkills(){if((S.atkBonus||0)>=5000)return toast('حمله‌ات به سقف رسیده؛ مهارت باسی هدر نمی‌رود.'); /* v424 fuse cap guard */ if((S.bossSkills||0)<2)return toast('دو مهارت باسی لازم است.');
-S.bossSkills-=2;S.fusedSkills=Math.min(10000,(S.fusedSkills||0)+1);S.atkBonus=Math.min(5000,(S.atkBonus||0)+10);refreshHeroStats();
-hud();save();toast('✨ ترکیب مهارت انجام شد؛ مهارت قوی‌تر و حمله +۱۰، امتیاز هر دو مهارت پایه صفر شد.');showTower()}
+S.bossSkills-=2;S.fusedSkills=Math.min(10000,(S.fusedSkills||0)+1);const _ag=Math.min(10,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+_ag);refreshHeroStats();
+hud();save();toast('✨ ترکیب مهارت انجام شد؛ مهارت قوی‌تر و حمله +'+fa(_ag)+'، امتیاز هر دو مهارت پایه صفر شد.');showTower()} /* v549 fuse atk actual near cap */
