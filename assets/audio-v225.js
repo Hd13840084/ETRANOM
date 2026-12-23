@@ -5,7 +5,33 @@ city:{name:'شهر خاکستر',base:196,notes:[0,4,7,11],wave:'triangle',tempo
 outside:{name:'بیرون شهر',base:220,notes:[0,2,7,9],wave:'sine',tempo:2800},
 in:{name:'داخل ساختمان',base:174,notes:[0,3,7,10],wave:'triangle',tempo:3200},
 region:{name:'منطقه خطر',base:146,notes:[0,1,6,8],wave:'sawtooth',tempo:1700},
-battle:{name:'نبرد',base:164,notes:[0,3,6,10],wave:'square',tempo:900}};
+battle:{name:'نبرد',base:164,notes:[0,3,6,10],wave:'square',tempo:900},
+grainfield:{name:'گرین‌فیلد',base:233,notes:[0,4,7,9],wave:'triangle',tempo:2600},
+rootwood:{name:'روت‌وود',base:185,notes:[0,3,7,10],wave:'sine',tempo:3000},
+ironhollow:{name:'آیرون‌هالو',base:155,notes:[0,5,7,12],wave:'triangle',tempo:2200},
+boss:{name:'اتاق باس',base:110,notes:[0,1,6,11],wave:'sawtooth',tempo:1200}};
+/* v327 every danger region sings in its own identity, not one generic
+   region loop: burnt forest ember crackle tempo, echo swamp slow
+   resonance, cold-iron mountain sparse peaks, salt-storm coast rolling
+   waves, glass desert bright mirror notes, luminous mushroom soft
+   glow, ruined clock city ticking steps, earth-heart volcano deep
+   pulse, eternal-ice hall frozen high notes, sky rift ash crown. */
+const AUDIO_REGION_SCENES=[
+{base:146,notes:[0,1,6,8],wave:'sawtooth',tempo:1700},
+{base:130,notes:[0,3,8,10],wave:'sine',tempo:2900},
+{base:174,notes:[0,7,12,15],wave:'triangle',tempo:2500},
+{base:196,notes:[0,4,9,12],wave:'sine',tempo:2100},
+{base:261,notes:[0,6,12,18],wave:'triangle',tempo:1900},
+{base:220,notes:[0,5,9,14],wave:'sine',tempo:2700},
+{base:155,notes:[0,2,2,11],wave:'square',tempo:1500},
+{base:98,notes:[0,1,7,8],wave:'sawtooth',tempo:1600},
+{base:293,notes:[0,7,14,19],wave:'sine',tempo:2800},
+{base:123,notes:[0,6,11,17],wave:'triangle',tempo:2000}];
+AUDIO_REGION_SCENES.forEach((sc,i)=>{AUDIO_SCENES['r'+(i+1)]=
+{name:REGIONS[i].name,...sc}});
+window.__regionAudio327={regions:AUDIO_REGION_SCENES.map((sc,i)=>
+({region:i+1,name:REGIONS[i].name,base:sc.base,wave:sc.wave,tempo:sc.tempo})),
+settlements:['grainfield','rootwood','ironhollow'],bossRoom:true};
 function audioState(){if(!S.audio||typeof S.audio!=='object')S.audio={};
 if(S.audio.music===undefined)S.audio.music=true;
 if(S.audio.sfx===undefined)S.audio.sfx=true;
@@ -25,8 +51,12 @@ g.gain.linearRampToValueAtTime(vol||.12,t+.04);
 g.gain.exponentialRampToValueAtTime(.001,t+dur);
 o.connect(g);g.connect(audioGain);o.start(t);o.stop(t+dur+.05)}catch(e){}}
 function audioSceneKeyNow(){if(typeof battle!=='undefined'&&battle)return'battle';
+if(typeof bossRoom!=='undefined'&&bossRoom)return'boss';
 if(scene==='city')return'city';if(scene==='outside')return'outside';
-if(scene==='in')return'in';return'region'}
+if(scene==='in')return'in';
+if(AUDIO_SCENES[scene])return scene;
+const i=typeof sceneInfo==='function'?sceneInfo():null;
+return i?'r'+i.r:'region'}
 function audioTick(){if(document.hidden)return; /* v317 */
 const a=audioState();
 if(!a.music||!S.sound)return;
@@ -55,7 +85,7 @@ document.addEventListener('pointerdown',()=>{if(audioState().music)audioStart()}
 {once:false});
 function showAudio(){const a=audioState(),sc=AUDIO_SCENES[audioSceneKeyNow()];
 openPanel('<h2>🎵 صدای زنده خاکستر</h2><div class="sub">'+
-'موسیقی هر مکان زنده ساخته می‌شود: شهر، بیرون شهر، داخل ساختمان، منطقه خطر و نبرد هرکدام آهنگ خودشان را دارند. الان: <b>'+
+'موسیقی هر مکان زنده ساخته می‌شود: شهر، هر ۳ آبادی، بیرون شهر، داخل ساختمان، هر ۱۰ منطقه خطر، اتاق باس و نبرد هرکدام آهنگ خودشان را دارند. الان: <b>'+
 sc.name+'</b></div>'+
 IT+'🎼 موسیقی محیط: <b>'+(a.music?'روشن':'خاموش')+'</b>'+
 '<div class="row"><button class="btn gold" onclick="toggleAudioMusic()">'+

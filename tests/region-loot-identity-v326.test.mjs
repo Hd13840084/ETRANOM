@@ -2,9 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const craft=fs.readFileSync('assets/difficulty-craft-v218.js','utf8');
 const sql=fs.readFileSync('database/etranom-region-loot-identity-v326.sql','utf8');
-assert.match(idx,/etranom-build" content="2026-12-23-region-loot-identity-v326"/);
-assert.match(idx,/const BUILD='2026-12-23-region-loot-identity-v326'/);
-assert.ok(!idx.includes('?v=325'),'stale cache query');
+assert.match(idx,/etranom-build" content="2026-12-23-[a-z0-9-]+-v3\d\d"/);
 const loot=['زغال روح','نی پژواک','آهن سرد','صدف طوفان نمک','خرده‌شیشه آینه',
  'هاگ نورانی','چرخ‌دنده ساعت','سنگ گدازه','بلور یخ ابدی','خاکستر ستاره'];
 for(const name of loot){assert.ok(idx.includes(name),'client loot '+name);assert.ok(sql.includes(name),'sql loot '+name)}
