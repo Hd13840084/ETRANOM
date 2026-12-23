@@ -286,6 +286,11 @@ for(let px=q.x-size*.38;px<q.x+size*.36;px+=36)outEllipse(px+14,q.y+27,17,7,'#85
 if(plateReady(houseAtlas)){const col=(t-1)%5,row=Math.floor((t-1)/5);
 x.drawImage(houseAtlas,col*200,row*200,200,200,
 q.x-size/2,q.y-size+34,size,size)}
+else{ /* v622 loading house body: tapered walls, tiled roof, arch door, warm windows */
+outPoly([[q.x-size*.38,q.y+22],[q.x-size*.32,q.y-size*.48],[q.x+size*.32,q.y-size*.48],[q.x+size*.38,q.y+22]],t>=16?'#e8dcc4':'#c8a878');
+outPoly([[q.x-size*.46,q.y-size*.44],[q.x,q.y-size*.86],[q.x+size*.46,q.y-size*.44],[q.x+size*.34,q.y-size*.34],[q.x,q.y-size*.68],[q.x-size*.34,q.y-size*.34]],t>=16?'#2b1d4a':'#a84a32');
+outPoly([[q.x-34,q.y+22],[q.x-30,q.y-72],[q.x,q.y-104],[q.x+30,q.y-72],[q.x+34,q.y+22]],'#3a2818');
+for(const wx of[-size*.22,size*.22])outEllipse(q.x+wx,q.y-size*.28,24,30,'#ffd75e')}
 x.strokeStyle='rgba(255,215,94,.8)';x.lineWidth=4;
 x.beginPath();x.ellipse(q.x,q.y+42,58,18,0,0,7);x.stroke();
 label(q.x,q.y-size-6,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?occ.hero_name+' — ':''))+

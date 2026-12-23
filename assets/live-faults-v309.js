@@ -331,12 +331,11 @@ drawBuildingFallback=function(b){
   x.lineTo(box.x+w*.96,box.baseY-12);x.lineTo(box.x+w*.84,box.baseY);
   x.closePath();x.fill();
   /* front wall + foundation */
-  x.fillStyle=b.wall||'#e8dcc4';
-  x.fillRect(box.x+w*.12,box.y+h*.38,w*.72,h*.58);
-  x.fillStyle='rgba(70,58,44,.85)';
-  x.fillRect(box.x+w*.12,box.baseY-16,w*.72,16);
-  x.fillStyle='rgba(255,255,255,.16)';
-  x.fillRect(box.x+w*.12,box.y+h*.38,w*.72,8);
+  x.fillStyle=b.wall||'#e8dcc4';x.beginPath(); /* v618 tapered loading walls */
+  x.moveTo(box.x+w*.10,box.baseY);x.lineTo(box.x+w*.16,box.y+h*.40);x.lineTo(box.x+w*.82,box.y+h*.40);x.lineTo(box.x+w*.88,box.baseY);x.closePath();x.fill();
+  x.fillStyle='rgba(70,58,44,.85)';x.beginPath();x.moveTo(box.x+w*.08,box.baseY);x.lineTo(box.x+w*.13,box.baseY-18);x.lineTo(box.x+w*.85,box.baseY-18);x.lineTo(box.x+w*.90,box.baseY);x.closePath();x.fill();
+  x.fillStyle='rgba(255,242,196,.35)';for(let sx=box.x+w*.18;sx<box.x+w*.82;sx+=34){x.beginPath();x.ellipse(sx,box.baseY-8,13,5,0,0,7);x.fill()}
+  x.strokeStyle='rgba(90,64,40,.35)';x.lineWidth=3;for(let ty=box.y+h*.48;ty<box.baseY-24;ty+=30){x.beginPath();x.moveTo(box.x+w*.15,ty);x.quadraticCurveTo(b.x,ty+7,box.x+w*.83,ty);x.stroke()}
   /* roof with ridge shading */
   x.fillStyle=b.roof||'#5a4632';x.beginPath();
   x.moveTo(box.x+w*.04,box.y+h*.42);x.lineTo(b.x,box.y+h*.06);

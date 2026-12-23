@@ -24,10 +24,15 @@ drawCityEntity=function(cell,px,py,w,h,rot){
   x.ellipse(8,4,w*.42,14,0,0,7);x.fill();
   if(!plateReady(cityGroundAtlas)){ /* v284 entity placeholder, no photo */
     /* v593 settlement loading entity tapered, never grey rounded slab */
-    x.fillStyle=cell===10?'#3d2c1c':'#66584a';x.beginPath();
-    x.moveTo(-w/2,0);x.lineTo(-w*.42,-h);x.lineTo(w*.42,-h);x.lineTo(w/2,0);
-    x.closePath();x.fill();x.fillStyle='rgba(255,233,168,.35)';
-    x.beginPath();x.ellipse(0,-h*.72,w*.2,h*.12,0,0,7);x.fill();x.restore();return}
+    /* v621 loading gate/wall/lamp is a stone arch entity, never a grey slab */
+    x.fillStyle=cell===10?'#3d2c1c':'#7d7468';
+    if(cell===10){x.fillRect(-5,-h,10,h);x.fillStyle='#ffcf7a';x.beginPath();x.ellipse(0,-h+18,17,24,0,0,7);x.fill()}
+    else if(cell===6||cell===7){for(const sx of[-1,1]){x.beginPath();x.moveTo(sx*w*.46,0);x.lineTo(sx*w*.38,-h);x.lineTo(sx*w*.16,-h);x.lineTo(sx*w*.20,0);x.closePath();x.fill()}
+      x.fillStyle='#2b1d4a';x.beginPath();x.moveTo(-w*.52,-h);x.lineTo(0,-h*1.28);x.lineTo(w*.52,-h);x.lineTo(w*.34,-h*.86);x.lineTo(0,-h*1.08);x.lineTo(-w*.34,-h*.86);x.closePath();x.fill();
+      x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=4;x.beginPath();x.ellipse(0,4,w*.18,10,0,0,7);x.stroke()}
+    else{x.beginPath();x.moveTo(-w/2,0);x.lineTo(-w*.44,-h*.72);x.lineTo(w*.44,-h*.72);x.lineTo(w/2,0);x.closePath();x.fill();
+      x.fillStyle='rgba(255,242,196,.30)';for(let sx=-w*.36;sx<w*.4;sx+=36){x.beginPath();x.ellipse(sx,-h*.24,14,6,0,0,7);x.fill()}}
+    x.restore();return}
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   const inset=5;
   x.drawImage(cityGroundAtlas,(cell%4)*384+inset,
