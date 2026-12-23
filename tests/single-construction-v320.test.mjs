@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8');
+assert.match(idx,/single-construction-v320/);
+assert.ok(!idx.includes('?v=319'),'stale v319 cache query');
+assert.ok(!idx.includes('buildings-multipart-v232'),'dead v232 layer not loaded');
+assert.ok(!fs.existsSync('assets/buildings-multipart-v232.js'),'dead v232 file deleted');
+const h231=fs.readFileSync('assets/house-build-v231.js','utf8');
+assert.ok(h231.includes('houseStageMats')&&h231.includes('battleVictoryHooks'),'live mats+hook kept');
+assert.ok(!h231.includes('_drawHero231'),'old construction drawHero deleted');
+assert.ok(!h231.includes('_showPlot231'),'old showPlot wrapper deleted');
+const h253=fs.readFileSync('assets/house-build-v253.js','utf8');
+assert.ok(h253.includes('Stage-specific construction entity'),'one construction entity v253');
+console.log('single-construction-v320 ok');

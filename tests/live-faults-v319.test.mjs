@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/live-faults-v319/);
-assert.ok(!idx.includes('?v=318'),'stale v318 cache query');
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
+assert.ok(!idx.includes('?v=318')&&!idx.includes('?v=319'),'stale cache query');
 assert.ok(idx.includes('soft gate glow'));
 const sg=fs.readFileSync('assets/settlement-ground-v250.js','utf8');
 assert.ok(sg.includes('circular plaza disc'));
