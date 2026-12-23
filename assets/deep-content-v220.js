@@ -76,7 +76,7 @@ if(w>=6){d.clears[r]=(d.clears[r]||0)+1;d.depth+=3;d.run=null;
 const coins=Math.round((300+r*150)*(1+d.depth*.01));
 S.coins+=coins;if(!S.loot)S.loot={};
 S.loot['r'+r]=(S.loot['r'+r]||0)+3;
-setTimeout(()=>toast('🕳️ سیاه‌چال پاک شد؛ ژرفا +۳، 🪙 '+fa(coins)+' و ماده منطقه +۳'),1200)}
+setTimeout(()=>toast('🕳️ سیاه‌چال '+DUNGEONS[r-1][0]+' پاک شد؛ ژرفا +۳، 🪙 '+fa(coins)+' و '+REGION_LOOT[r-1][1]+' '+REGION_LOOT[r-1][0]+' از '+REGIONS[r-1].name+' +۳'),1200)}
 else{d.run.wave=w+1;
 setTimeout(()=>toast('⚔️ موج '+fa(w)+' تمام شد؛ از ژرفای خاکستر موج بعدی را بزن.'),1200)}
 hud();save();deepSync()}

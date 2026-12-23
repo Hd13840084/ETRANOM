@@ -1,8 +1,8 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const audio=fs.readFileSync('assets/audio-v225.js','utf8');
-assert.match(idx,/etranom-build" content="2026-12-23-region-audio-identity-v327"/);
-assert.ok(!idx.includes('?v=326'),'stale cache query');
+assert.match(idx,/etranom-build" content="2026-12-23-[a-z0-9-]+-v3\d\d"/);
+assert.ok(!idx.includes('?v=326')&&!idx.includes('?v=327'),'stale cache query');
 assert.ok(audio.includes('AUDIO_REGION_SCENES=['));
 assert.equal((audio.match(/\{base:\d+,notes:\[/g)||[]).length,10,'10 region scenes');
 for(const key of ['grainfield','rootwood','ironhollow','boss'])

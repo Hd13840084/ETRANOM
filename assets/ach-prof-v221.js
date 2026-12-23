@@ -3,7 +3,7 @@
    achievements are claimed from real counters, never from a static list. */
 const PROFESSIONS={
 herb:['🌿','گیاه‌شناس خاکستر','معجون جان می‌سازد'],
-mine:['⛏️','معدن‌کار خاکستر','ماده منطقه و سنگ می‌آورد'],
+mine:['⛏️','معدن‌کار خاکستر','مادهٔ نام‌دار منطقهٔ سطح تو را می‌آورد'],
 hunt:['🏹','شکارچی خاکستر','پوست خاکستر می‌آورد'],
 fish:['🎣','ماهیگیر رود ورداش','جان و مانا برمی‌گرداند'],
 smith:['🔨','آهنگر خاکستر','لبه سلاح را تیز می‌کند'],
@@ -44,9 +44,9 @@ h+=IT+a[1]+' <b>'+a[2]+'</b> — '+a[3]+' — '+fa(Math.min(cur,a[5]))+'/'+fa(a[
 '<div class="row"><button class="btn gold" onclick="claimAch(\''+a[0]+'\')">گرفتن 🪙 '+fa(a[6])+'</button></div>':
 '<br>🔒 هنوز کامل نشده.')+'</div>'});
 h+='<h3>🛠️ حرفه‌ها (هر کار ۲۰ توان)</h3>';
-Object.entries(PROFESSIONS).forEach(([k,v])=>{const pr=p[k];
+Object.entries(PROFESSIONS).forEach(([k,v])=>{const pr=p[k],mr=Math.min(10,Math.ceil(S.lv/10)),desc=k==='mine'?'از '+REGIONS[mr-1].name+': '+REGION_LOOT[mr-1][1]+' '+REGION_LOOT[mr-1][0]+' +۲':v[2];
 h+=IT+v[0]+' <b>'+v[1]+'</b> — سطح '+fa(pr.lv)+' — تجربه '+fa(pr.xp)+'/'+
-fa(pr.lv*100)+'<br>'+v[2]+
+fa(pr.lv*100)+'<br>'+desc+
 '<div class="row"><button class="btn gold" onclick="doProfession(\''+k+'\')">کار کردن ⚡۲۰</button></div></div>'});
 openPanel(h+closeBtn)}
 function claimAch(id){const a=ACHIEVEMENTS.find(v=>v[0]===id),c=counterState();
@@ -58,7 +58,7 @@ if(S.profVigor<20)return toast('⚡ توان حرفه کم است؛ با گذر 
 S.profVigor-=20;pr.xp+=25;let msg='';
 if(k==='herb'){S.pot++;msg='🧪 معجون جان +۱'}
 else if(k==='mine'){if(!S.loot)S.loot={};const r=Math.min(10,Math.ceil(S.lv/10));
-S.loot['r'+r]=(S.loot['r'+r]||0)+2;msg='⛏️ ماده منطقه '+fa(r)+' +۲'}
+S.loot['r'+r]=(S.loot['r'+r]||0)+2;msg=REGION_LOOT[r-1][1]+' '+REGION_LOOT[r-1][0]+' از '+REGIONS[r-1].name+' +۲'}
 else if(k==='hunt'){S.skin=(S.skin||0)+2;msg='🦴 پوست خاکستر +۲'}
 else if(k==='fish'){S.hp=maxHp();S.mp=maxMp();msg='🎣 جان و مانا کامل شد'}
 else if(k==='smith'){S.atkBonus=(S.atkBonus||0)+1;msg='🔨 حمله +۱ برای همیشه'}

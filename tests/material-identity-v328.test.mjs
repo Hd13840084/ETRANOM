@@ -1,0 +1,16 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8');
+const prof=fs.readFileSync('assets/ach-prof-v221.js','utf8');
+const deep=fs.readFileSync('assets/deep-content-v220.js','utf8');
+assert.match(idx,/etranom-build" content="2026-12-23-material-identity-v328"/);
+assert.ok(!idx.includes('?v=327'),'stale cache query');
+assert.ok(idx.includes('__materialIdentity328'));
+assert.ok(idx.includes('ارزان‌ترین مادهٔ آمادهٔ خوراندن'));
+assert.ok(idx.includes('REGION_LOOT[+a.slice(1)-1][2]-REGION_LOOT[+b.slice(1)-1][2]'),'companion feeds lowest-value material');
+assert.ok(!idx.includes("Object.keys(S.loot).find(k=>k!=='shard'"),'arbitrary companion feed removed');
+assert.ok(prof.includes("REGION_LOOT[mr-1][0]")&&prof.includes("REGIONS[mr-1].name"),'profession panel names material and region');
+assert.ok(prof.includes("REGION_LOOT[r-1][0]")&&prof.includes("REGIONS[r-1].name"),'profession result names material and region');
+assert.ok(!prof.includes('ماده منطقه'),'generic profession material removed');
+assert.ok(deep.includes("REGION_LOOT[r-1][0]")&&deep.includes("REGIONS[r-1].name"),'deep reward names material and region');
+assert.ok(!deep.includes('ماده منطقه +۳'),'generic deep material removed');
+console.log('material-identity-v328 ok: profession, deep reward and companion feed name exact material/region');
