@@ -3,7 +3,7 @@ const s=fs.readFileSync('index.html','utf8'),
  j=fs.readFileSync('assets/region-masterpiece-v809.js','utf8');
 assert(/content="2026-12-24-[^"]+-v\d+"/.test(s));
 assert(/BUILD='2026-12-24-[^']+-v\d+'/.test(s));
-assert(s.includes('assets/region-masterpiece-v809.js?v=809'));
+assert(/assets\/region-masterpiece-v809\.js\?v=\d+/.test(s));
 for(let r=1;r<=10;r++){
  assert(fs.statSync('assets/regions/r'+r+'.webp').size>100000,'r'+r);
  for(let z=1;z<=5;z++)

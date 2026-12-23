@@ -51,6 +51,52 @@
         42+Math.sin(T*5)*4,14+Math.sin(T*5)*2,0,0,7);x.stroke();
       x.restore()}
   }
+  /* v811 depth cut: gates/tents/centre landmark are the plate's own
+     actual pieces, redrawn over living entities only while the hero
+     stands behind their base, so he passes BEHIND the arch/tent
+     instead of walking over a flat painting. The slice is identical
+     to the ground beneath it, so no seam/rectangle can appear; the
+     arch mask keeps the doorway opening clear, and the piece fades
+     while the hero is inside its footprint so he stays readable. */
+  const DEPTH={
+    hub:[[90,90,520,470,560,'arch'],[920,90,1350,470,560,'arch'],
+      [0,520,470,920,1140,'arch'],[970,520,1440,920,1140,'arch'],
+      [470,0,970,360,380,'arch'],[430,930,1010,1424,1840,'arch'],
+      [360,350,800,660,940,'tent'],[760,600,1080,920,1310,'tent'],
+      [820,420,1120,700,1000,'tent']],
+    zone:[[500,0,1040,360,380,'arch'],[300,980,860,1424,1840,'arch'],
+      [20,760,430,1060,1510,'tent'],[1000,800,1400,1280,1820,'tent'],
+      [540,360,900,780,1110,'tall'],[120,140,520,430,610,'tall'],
+      [1050,140,1440,430,610,'tall']]};
+  function drawDepth(img,kind){
+    if(!plateReady(img))return;
+    for(const p of DEPTH[kind]){
+      const dx=p[0]*SX,dy=p[1]*SY,dw=(p[2]-p[0])*SX,dh=(p[3]-p[1])*SY;
+      if(hero.y>=p[4]+30||hero.y<dy-170)continue;
+      if(hero.x<dx-90||hero.x>dx+dw+90)continue;
+      const inside=hero.x>dx&&hero.x<dx+dw&&hero.y>dy&&hero.y<p[4];
+      x.save();x.globalAlpha=inside?.48:1;
+      x.beginPath();
+      if(p[5]==='arch'){
+        x.moveTo(dx,dy+dh);x.lineTo(dx,dy+dh*.34);
+        x.quadraticCurveTo(dx+dw/2,dy-dh*.16,dx+dw,dy+dh*.34);
+        x.lineTo(dx+dw,dy+dh);x.closePath();
+        const ow=dw*.34,ox=dx+(dw-ow)/2,oy=dy+dh*.40;
+        x.moveTo(ox,dy+dh);x.lineTo(ox,oy+ow*.4);
+        x.quadraticCurveTo(dx+dw/2,oy-ow*.34,ox+ow,oy+ow*.4);
+        x.lineTo(ox+ow,dy+dh);x.closePath();
+        x.clip('evenodd');
+      }else{
+        const inset=dw*(p[5]==='tall'?.30:.16);
+        x.moveTo(dx,dy+dh);x.lineTo(dx+inset,dy);
+        x.lineTo(dx+dw-inset,dy);x.lineTo(dx+dw,dy+dh);
+        x.closePath();x.clip();
+      }
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+      x.drawImage(img,p[0],p[1],p[2]-p[0],p[3]-p[1],dx,dy,dw,dh);
+      x.restore();
+    }
+  }
   function livingEnts(ents,cam){
     for(const n of placeNpcs())
       ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
@@ -110,6 +156,7 @@
           label(hx,hy-58,'لانه هیولاها','#ffd75e',17)}})}
     }
     livingEnts(ents,cam);
+    drawDepth(regionPlateFor(scene,'high'),i.kind);
     label(1024,i.kind==='hub'?790:790,
       (i.kind==='hub'?'🏛️ مرکز منطقه ':'🏛️ ')+
       (i.kind==='hub'?R.name:R.zones[i.zi-1]),'#ffe9a8',21,true);
@@ -140,10 +187,13 @@
         state:b.alert>=1?'chase':'idle',phase:b.phase,
         alert:b.alert,atkT:0})}];
     livingEnts(ents,cam);
+    drawDepth(regionPlateFor('z'+b.r+'_'+b.zi,'high'),'zone');
   };
   window.__regionMasterpiece809={regions:10,hubs:10,areas:50,
     bossRooms:60,exactPlateGround:true,separateLivingEntities:true,
     darkAtlas:false,greyRectangles:false,duplicateEnvProps:false,
+    depthCutGatesTents:true,depthPiecesHub:9,depthPiecesZone:7,
+    doorwayOpeningClear:true,heroReadableBehind:true,
     richCityV291Applied:false,interiorV721Applied:true,
     newSql:false,extraButton:false};
 })();
