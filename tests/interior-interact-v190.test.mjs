@@ -1,6 +1,6 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-settlement-solids-v194'"),'build v190');
+assert.ok(html.includes("const BUILD='2026-12-23-friends-v195'"),'build v190');
 assert.ok(html.includes("farLabel:'🚶 رفتن پیش '+curB.npc"),'far keeper named');
 assert.ok(html.includes("farLabel:'🚶 رفتن به خروج '+curB.name"),'far exit named');
 assert.ok(html.includes('if(bd<230)return best;best.far=true;best.label=best.farLabel;return best'),'indoors never generic');

@@ -1,7 +1,7 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-settlement-solids-v194'"),'build v194');
-assert.ok(html.includes('content="2026-12-23-settlement-solids-v194"'),'meta v194');
+assert.ok(html.includes("const BUILD='2026-12-23-friends-v195'"),'build v194');
+assert.ok(html.includes('content="2026-12-23-friends-v195"'),'meta v194');
 assert.ok(html.includes('const SETTLEMENT_SOLIDS={'),'solids table');
 assert.ok(html.includes('SETTLEMENT_SOLIDS[scene]'),'solidAt uses solids');
 assert.ok(html.includes('v194 tree/lamp/cart/bench solid'),'solid comment');
@@ -43,4 +43,4 @@ for(const [sid,st] of Object.entries(SETTLEMENTS)){
  // decor really blocks: centre of first solid circle is solid
  assert.ok(solid(sid,ss.c[0][0],ss.c[0][1]),sid+' decor blocks');
 }
-console.log('settlement-solids-v194 ok: decor solid in 3 settlements, spawn/entrances clear, BFS paths open');
+console.log('friends-v195 ok: decor solid in 3 settlements, spawn/entrances clear, BFS paths open');

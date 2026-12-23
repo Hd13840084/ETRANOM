@@ -1,6 +1,6 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-settlement-solids-v194'"),'build v189');
+assert.ok(html.includes("const BUILD='2026-12-23-friends-v195'"),'build v189');
 assert.ok(html.includes('id="questTrack" onclick="showQuests()"'),'tracker element, tap opens quests');
 assert.ok(html.includes('function questTrack()'),'tracker fn');
 assert.ok(html.includes("const ready=list.find(([,q])=>q.state==='ready')"),'ready quest shown first');

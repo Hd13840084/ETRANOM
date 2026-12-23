@@ -1,6 +1,6 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-settlement-solids-v194'"),'build v191');
+assert.ok(html.includes("const BUILD='2026-12-23-friends-v195'"),'build v191');
 assert.ok(html.includes('function clearExitSpot(b)'),'exit spot search');
 assert.ok(html.includes('const spot=clearExitSpot(b)'),'exit uses clear spot');
 assert.ok(html.includes("label:'🚶 رفتن به دروازه برگشت به شهر خاکستر'"),'far return gate named');
