@@ -99,7 +99,7 @@ async function loadMail(){const el=document.getElementById('mailRows');if(!el)re
 if(!window.supabase||!window.currentUser){el.innerHTML='<div class="item">برای صندوق پستی باید آنلاین و وارد حساب باشی.</div>';return}
 try{const{data,error}=await supabase.rpc('etranom_v222_mail_list');
 if(error)throw error;const rows=Array.isArray(data)?data.slice(0,100):[];
-window.__mailIds=rows.map(r=>r&&r.id); /* v384 claim by index, never raw id in onclick */
+window.__mailIds=rows.map(r=>r&&r.id);window.__mailRows=rows; /* v384 claim by index, never raw id in onclick; v446 row kept for claim waste guard */
 const capC=v=>Math.max(0,Math.min(999999999,Math.floor(v)||0));
 el.innerHTML=rows.length?rows.map((r,i)=>IT+'✉️ از <b>'+escHtml(r.sender_name)+
 '</b> — '+escHtml(r.body)+(r.coins?'<br>🪙 همراه نامه: '+fa(capC(r.coins)):'')+(r.item_key?'<br>🎁 همراه نامه: '+escHtml(String(r.item_key).replace(/^named:/,'').slice(0,80))+' × '+fa(Math.max(1,Math.min(99,Math.floor(r.item_qty)||1))):'')+
@@ -113,6 +113,7 @@ namedIdx=parseInt(($('mailNamed')||{}).value,10),
 namedName=namedIdx>=0?(window.__mailNamedKeys||[])[namedIdx]:null,
 namedQty=namedName?Math.max(1,Math.min(99,parseInt(($('mailNamedQty')||{}).value,10)||1)):0;
 if(hero.length<2||hero.length>20||!body||body.length>240)return toast('نام گیرنده و متن نامه را درست بنویس.');
+if(typeof profileName!=='undefined'&&hero===profileName)return toast('به خودت نامه نمی‌فرستی؛ سکه و غنیمت نزد پیک گیر نمی‌کند.'); /* v446 no self-mail escrow loop */
 if(coins>S.coins)return toast('سکه همراه نامه از سکه‌هایت بیشتر است.'); /* v404 mail guards */
 if(namedName&&(((S.loot&&S.loot.named&&S.loot.named[namedName])||0)<namedQty))
 return toast('🎁 از «'+namedName+'» این‌قدر در کوله نداری.');
@@ -123,12 +124,16 @@ if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
 else if(data&&isFinite(data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));hud();save();
 toast('🕊️ پیک خاکستر نامه را برد'+(namedName?'؛ 🎁 «'+namedName+'» × '+fa(namedQty)+' نزد پیک امانت شد.':'.'));showMailMountStory()}
 catch(e){toast('🕊️ نامه نرفت: '+mailErr(e))}} /* v358 */
-function claimMailIdx(i){const id=(window.__mailIds||[])[i];if(id)claimMail(id)} /* v384 */
-async function claimMail(id){try{const{data,error}=await
+function claimMailIdx(i){const id=(window.__mailIds||[])[i];if(id)claimMail(id);else toast('این نامه دیگر در صندوق نیست.')} /* v384/v446 claim feedback */
+async function claimMail(id){const row=(window.__mailRows||[]).find(r=>r&&r.id===id),rowCoins=row?Math.max(0,Math.min(999999999,Math.floor(row.coins)||0)):0,rowName=row&&row.item_key?String(row.item_key).replace(/^named:/,'').slice(0,80):null,rowQty=rowName?Math.max(1,Math.min(99,Math.floor(row.item_qty)||1)):0;
+if(rowCoins>999999999-(S.coins||0))return toast('سکه‌ات جا برای سکه همراه نامه ندارد؛ نامه گرفته نمی‌شود تا هدر نرود.'); /* v446 mail claim waste guard */
+if(rowName&&rowQty>999999-(((S.loot&&S.loot.named&&S.loot.named[rowName])||0)))return toast('کوله‌ات جا برای غنیمت همراه نامه ندارد؛ نامه گرفته نمی‌شود تا هدر نرود.');
+const coinsBefore=S.coins||0;try{const{data,error}=await
 supabase.rpc('etranom_mail_claim_v358',{p_mail_id:id});if(error)throw error;
 if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
 else if(data&&isFinite(data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));hud();save();
-toast('✉️ نامه گرفته شد'+(data&&data.item_key?'؛ 🎁 «'+String(data.item_key).replace(/^named:/,'')+'» × '+fa(Math.max(1,Math.min(99,Math.floor(data.item_qty)||1)))+' وارد کوله شد.':'.'));showMailMountStory()}
+const coinsGot=Math.max(0,(S.coins||0)-coinsBefore); /* v447 honest mail claim amount */
+toast('✉️ نامه گرفته شد'+(coinsGot?'؛ 🪙 +'+fa(coinsGot):'')+(data&&data.item_key?'؛ 🎁 «'+String(data.item_key).replace(/^named:/,'')+'» × '+fa(Math.max(1,Math.min(99,Math.floor(data.item_qty)||1)))+' وارد کوله شد.':'.'));showMailMountStory()}
 catch(e){toast('✉️ نامه گرفته نشد: '+mailErr(e))}} /* v358 */
 function buyMount(k){const m=mountState(),v=MOUNTS[k];if(!v)return toast('این مرکب وجود ندارد.');if(m.owned[k])return toast('این مرکب همین حالا مال توست؛ سکه هدر نمی‌رود.'); /* v439 mount feedback, no silent no-op */
 if(S.coins<v[2])return toast('🪙 سکه‌ات برای پیمان این مرکب کم است.');
@@ -140,10 +145,12 @@ m.equipped=k&&m.owned[k]?k:null;
 syncMountTimer();hud();save();
 toast(m.equipped?MOUNTS[k][0]+' سوار '+MOUNTS[k][1]+' شدی.':'پیاده شدی.');
 showMailMountStory()}
-function storyChoose(i,choice){if(!Number.isInteger(i)||i<0||i>=STORY.length||(choice!==0&&choice!==1))return;const st=storyState(); /* v404 story guard */
+function storyChoose(i,choice){if(!Number.isInteger(i)||i<0||i>=STORY.length||(choice!==0&&choice!==1))return toast('این فصل روایت وجود ندارد.');const st=storyState(); /* v404 story guard, v446 invalid feedback */
 if(st.choices[i]!==undefined||S.lv<i*10+1)return toast('این فصل آماده انتخاب نیست.');
-st.choices[i]=choice;const coins=200+i*200;S.coins=Math.min(999999999,(S.coins||0)+coins); /* v397 story reward cap */
-if(choice)S.ashBond=Math.min(100000,(S.ashBond||0)+2);else if(S.deep)S.deep.depth=Math.min(1000000,(S.deep.depth||0)+1);
-gainXp(100+i*50);hud();save();
-toast('📖 فصل ثبت شد؛ 🪙 '+fa(coins)+(choice?' و پیوند خاکستر +۲':' و ژرفا +۱'));
+const sideFull=choice?(S.ashBond||0)>=100000:!!(S.deep&&(S.deep.depth||0)>=1000000);
+if(S.lv>=100&&(S.coins||0)>=999999999&&sideFull)return toast('سطح و سکه و پاداش جانبی کامل‌اند؛ انتخاب همیشگی فصل هدر نمی‌رود.'); /* v446 story choice waste guard */
+st.choices[i]=choice;const coins=Math.min(200+i*200,Math.max(0,999999999-(S.coins||0)));S.coins=Math.min(999999999,(S.coins||0)+coins); /* v397/v447 honest story reward */
+let sideGot=0;if(choice){sideGot=Math.min(2,Math.max(0,100000-(S.ashBond||0)));S.ashBond=Math.min(100000,(S.ashBond||0)+sideGot)}else{if(!S.deep||typeof S.deep!=='object')S.deep={depth:0};sideGot=Math.min(1,Math.max(0,1000000-(S.deep.depth||0)));S.deep.depth=Math.min(1000000,(S.deep.depth||0)+sideGot)}
+const xpGot=S.lv>=100?0:100+i*50;gainXp(100+i*50);hud();save();
+toast('📖 فصل ثبت شد؛ 🪙 +'+fa(coins)+(xpGot?' و ⭐ +'+fa(xpGot):'')+(choice?' و پیوند خاکستر +'+fa(sideGot):' و ژرفا +'+fa(sideGot)));
 showMailMountStory()}
