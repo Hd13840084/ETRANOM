@@ -1,7 +1,7 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-guild-v199'"),'build v192');
-assert.ok(html.includes("content=\"2026-12-23-guild-v199\""),'meta build v192');
+assert.ok(html.includes("const BUILD='2026-12-23-fresh-start-confirm-v200'"),'build v192');
+assert.ok(html.includes("content=\"2026-12-23-fresh-start-confirm-v200\""),'meta build v192');
 assert.ok(html.includes("اجتماع و گفتگوی جهانی"),'social button in menu, no extra HUD button');
 assert.ok(html.includes(".on('broadcast',{event:'chat'}"),'receives broadcast chat on presence channel');
 assert.ok(html.includes("presenceChannel.send({type:'broadcast',event:'chat'"),'sends broadcast chat');

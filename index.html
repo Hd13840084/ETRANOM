@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="etranom-build" content="2026-12-23-guild-v199">
+<meta name="etranom-build" content="2026-12-23-fresh-start-confirm-v200">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
@@ -126,7 +126,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-guild-v199';/* v199 guild; v198 party; friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; indoor scale harmonized; guest walk frame; walk and run speeds; interact reach animation; idle breathing; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
+const BUILD='2026-12-23-fresh-start-confirm-v200';/* v199 guild; v198 party; friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; indoor scale harmonized; guest walk frame; walk and run speeds; interact reach animation; idle breathing; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1,perfScale=1;
@@ -482,9 +482,10 @@ function toggleHeroStyle(){S.heroStyle=S.heroStyle?0:1; S.hp=clamp(S.hp,0,maxHp(
 function cycleZoom(){S.zoom=S.zoom===1?1.25:S.zoom===1.25?.8:1;save();closePanel();toast('🔍 زوم '+fa(S.zoom*100)+'٪')}
 function toggleSound(){S.sound=!S.sound;save();closePanel();toast(S.sound?'🔊 صدا روشن شد':'🔇 صدا خاموش شد')}
 function goFountain(){scene='city';curB=null;hero.x=1024;hero.y=1160;closePanel();hud()}
-async function resetSave(){
-if(!confirm('شروع تازه؟ قهرمان، سطح، سکه، کوله‌پشتی، مأموریت‌ها و همه پیشرفتت از پایگاه داده Supabase (سوپابیس؛ سرور و پایگاه داده آنلاین بازی) حذف می‌شود.'))return;
-if(!confirm('مطمئنی؟ این حذف برگشت ندارد و بعدش باید قهرمان تازه بسازی.'))return;
+function resetSave(){openPanel('<h2>🗑️ شروع تازه؟</h2><div class="item"><b>'+escHtml(profileName)+'</b> و همه پیشرفتت (سطح، سکه، کوله‌پشتی، مأموریت‌ها) از پایگاه داده Supabase حذف می‌شود؛ حساب ورودت می‌ماند.</div><div class="row"><button class="btn" onclick="resetSaveStep2()">بله، ادامه بده</button></div>'+closeBtn)}
+function resetSaveStep2(){openPanel('<h2>⚠️ مطمئنی؟</h2><div class="item">این حذف <b>برگشت ندارد</b> و بعدش باید قهرمان تازه بسازی.</div><div class="row"><button class="btn gold" onclick="doResetSave()">🗑️ حذف کن و شروع تازه</button></div>'+closeBtn)}
+async function doResetSave(){
+openPanel('<h2>🗑️ در حال حذف…</h2><div class="item">صبر کن.</div>');
 window.__etranomFreshStart=true;clearTimeout(saveT);
 try{
 if(supabase&&currentUser){
@@ -502,7 +503,7 @@ if(presenceChannel)await supabase.removeChannel(presenceChannel).catch(()=>{});
 try{localStorage.removeItem('etranom-ashcity-v118')}catch(e){}
 location.reload();
 }catch(e){window.__etranomFreshStart=false;
-alert('حذف از Supabase (سوپابیس؛ سرور و پایگاه داده آنلاین بازی) انجام نشد؛ چیزی پاک نشد. اینترنت را بررسی کن و دوباره تلاش کن. '+(e.message||''))}}
+openPanel('<h2>⚠️ حذف انجام نشد</h2><div class="item">حذف از Supabase انجام نشد؛ چیزی پاک نشد.<br>'+escHtml(e.message||'')+'</div>'+closeBtn)}}
 const keys={};let joyVec={x:0,y:0},holdTarget=null,moveTarget=null;
 addEventListener('keydown',e=>{if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();keys[e.code]=true;moveTarget=null;if(e.code==='KeyE'||e.code==='Enter')interact();if(e.code==='Escape')closePanel()});
 addEventListener('keyup',e=>keys[e.code]=false);

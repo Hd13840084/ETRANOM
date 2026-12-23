@@ -3,16 +3,17 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sql = readFileSync(new URL('../database/etranom-fresh-start-supabase-v178.sql', import.meta.url), 'utf8');
 // fresh start asks twice, deletes from Supabase first, then local save
-for (const k of ['async function resetSave()', 'etranom_fresh_start_v178',
+for (const k of ['function resetSave()', 'function resetSaveStep2()', 'async function doResetSave()', 'بله، ادامه بده', 'حذف کن و شروع تازه', 'etranom_fresh_start_v178',
   "supabase.from(table).delete().eq('user_id',currentUser.id)",
   "['game_saves','player_profiles']",
-  'از پایگاه داده Supabase', 'این حذف برگشت ندارد',
+  'از پایگاه داده Supabase', 'برگشت ندارد',
   "localStorage.removeItem('etranom-ashcity-v118')"])
   assert.ok(html.includes(k), 'fresh start ' + k);
 // autosave blocked during/after deletion so data never resurrects
 assert.ok(html.includes('window.__etranomFreshStart=true'), 'fresh flag set');
 assert.ok((html.match(/if\(window\.__etranomFreshStart/g) || []).length >= 3, 'save guards');
 assert.ok(html.includes('window.__etranomFreshStart=false'), 'flag cleared on failure');
+assert.ok(!html.includes("if(!confirm('شروع تازه؟"), 'no native confirm gate');
 // failure is honest: nothing claimed deleted
 assert.ok(html.includes('انجام نشد؛ چیزی پاک نشد'), 'honest failure message');
 
