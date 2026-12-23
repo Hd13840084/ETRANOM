@@ -34,7 +34,7 @@ function moveLiving(e,tx,ty,sp,dt){const d=dist(e.x,e.y,tx,ty);if(d<8)return tru
 function startLivingBattle(e,pack){if(battle||panelOpen||Date.now()<livingCooldownUntil)return;
   const i=sceneInfo(),z=zoneObj(i.r,i.zi);
   const mates=pack.filter(m=>m!==e&&m.pack===e.pack&&e.pack>=0&&!m.deadUntil).slice(0,2);
-  const mob={...z,mi:e.slot<4?e.slot:0,mob:e.def.name,def:e.def,livingId:e.id,packMates:mates.map(m=>m.def.name)};
+  const mob={...z,mi:e.slot<4?e.slot:0,mob:e.def.name,def:e.def,livingId:e.id,packMates:mates.map(m=>m.def.name),packMateIds:mates.map(m=>m.id),packMateDefs:mates.map(m=>m.def)};
   livingCooldownUntil=Date.now()+6000;startBattle(mob);
   if(mates.length&&battle)battle.log.push(fa(mates.length+1)+' هیولای هم‌گله وارد نبرد شدند: '+e.def.name+' و '+mates.map(m=>m.def.name).join('، ')+' — جان و حمله گله بیشتر است.')}
 function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||panelOpen||authOpen)return;
@@ -78,8 +78,8 @@ function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)
 /* Victory hook: mark living individual / boss room respawn, chest reward. */
 const _battleVictoryHooks227=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
 function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHooks227(mob,ee);
-  if(mob&&mob.livingId){const i=sceneInfo();if(i){const e=spawnLiving(i.r,i.zi).find(v=>v.id===mob.livingId);
-    if(e)e.deadUntil=Date.now()+(45000+Math.random()*45000)}}
+  if(mob&&mob.livingId){const i=sceneInfo();if(i){for(const id of[mob.livingId,...(mob.packMateIds||[])]){const e=spawnLiving(i.r,i.zi).find(v=>v.id===id);
+    if(e)e.deadUntil=Date.now()+(45000+Math.random()*45000)} /* v347 whole pack respawns */}}
   if(mob&&mob.bossRoom){if(!S.bossRooms)S.bossRooms={};
     S.bossRooms[bossRoomKey(mob.bossRoom.r,mob.bossRoom.zi,mob.bossRoom.kind)]=Date.now()+(mob.bossRoom.kind==='boss'?12:4)*3600000;
     const chest=mob.bossRoom.kind==='boss'?900+mob.region*220:260+mob.region*70;S.coins+=chest;
