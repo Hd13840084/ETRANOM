@@ -123,7 +123,7 @@ function drawEnvProp(p){drawEnvSpriteAt(p.type,p.x,p.y,(ENV_SIZE[p.type]||100)*p
 const _drawHero235=drawHero;
 drawHero=function(alpha){
   if(scene==='in'){_drawHero235(alpha);return}
-  const props=envPropsAround(hero.x,hero.y,320+500*(window.perfScale||perfScale||1)); /* v262 */
+  const props=envPropsAround(hero.x,hero.y,Math.min(560,240+380*(window.perfScale||perfScale||1))); /* v262 */
   for(const p of props)if(p.y<=hero.y)drawEnvProp(p);
   _drawHero235(alpha);
   for(const p of props)if(p.y>hero.y)drawEnvProp(p);
