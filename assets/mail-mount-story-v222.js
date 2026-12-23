@@ -33,7 +33,8 @@ return r&&RENTAL_MOUNTS[r.kind]&&r.until>Date.now()?r:null}
 function syncMountTimer(){const m=mountState(),r=rentalMount();
 S.mount=Math.max(m.equipped?Date.now()+864e7:0,r?r.until:0)}
 function rentMount(kind){if(!RENTAL_MOUNTS[kind])return false;
-S.mountRental={kind,until:Date.now()+120000};syncMountTimer();return true}
+const cur=rentalMount(); /* v416 re-renting extends remaining time instead of resetting it, capped at 10 minutes */
+S.mountRental={kind,until:Math.min(Date.now()+600000,Math.max(Date.now(),cur?cur.until:0)+120000)};syncMountTimer();return true}
 let mountPos=null;
 function drawMount(){const m=mountState(),eq=m.equipped&&MOUNTS[m.equipped]?m.equipped:null;
 const rental=eq?null:rentalMount(),rented=!!rental;
