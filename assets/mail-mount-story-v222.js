@@ -20,20 +20,37 @@ const STORY=[
 function mountDef(k){const v=MOUNTS[k];return v&&v[5]&&typeof livingMonsterDef==='function'?livingMonsterDef(v[5][0],v[5][1],v[5][2]):null}
 function mountSprite(k){const v=MOUNTS[k],d=mountDef(k);return d&&typeof battleSpriteHtml==='function'?battleSpriteHtml({mob:v[1],mobIcon:v[0],def:d},'idle'):v[0]}
 window.__mountSprite339={paintedBodies:true,emojiOnly:false};
-/* v340: equipped/rented mount is a visible painted body on the map, not only speed. */
+/* v340: equipped/rented mount is a visible painted body on the map, not only speed.
+   v342: each rental keeps its own named painted body and timer; renting
+   never shortens an equipped soul mount, and dismounting never wipes a
+   still-active rental. */
+const RENTAL_MOUNTS={
+stable:['اسب اصطبل میرا',[1,4,6]],
+farm:['اسب جنگل مزرعه',[6,4,6]],
+cart:['گاری گوزن خارپوش',[1,2,7]]};
+function rentalMount(){const r=S.mountRental;
+return r&&RENTAL_MOUNTS[r.kind]&&r.until>Date.now()?r:null}
+function syncMountTimer(){const m=mountState(),r=rentalMount();
+S.mount=Math.max(m.equipped?Date.now()+864e7:0,r?r.until:0)}
+function rentMount(kind){if(!RENTAL_MOUNTS[kind])return false;
+S.mountRental={kind,until:Date.now()+120000};syncMountTimer();return true}
 let mountPos=null;
 function drawMount(){const m=mountState(),eq=m.equipped&&MOUNTS[m.equipped]?m.equipped:null;
-const rented=!eq&&S.mount>Date.now();if(!eq&&!rented){mountPos=null;return}
-const key=eq||'ash_horse',v=MOUNTS[key],d=mountDef(key);if(!d)return;
+const rental=eq?null:rentalMount(),rented=!!rental;
+if(!eq&&!rented){mountPos=null;return}
+const v=eq?MOUNTS[eq]:null,
+d=eq?mountDef(eq):(typeof livingMonsterDef==='function'?
+livingMonsterDef(...RENTAL_MOUNTS[rental.kind][1]):null);if(!d)return;
 const tx=hero.x+hero.dir*82,ty=hero.y+22;
 if(!mountPos||dist(mountPos.x,mountPos.y,tx,ty)>460)mountPos={x:tx,y:ty,phase:0,dir:hero.dir||1,moving:false};
 const dx=tx-mountPos.x,dy=ty-mountPos.y,dd=Math.hypot(dx,dy);
 if(dd>8){const step=Math.min(dd,Math.max(120,hero.speed*1.2)*.016);mountPos.x+=dx/dd*step;mountPos.y+=dy/dd*step;mountPos.phase+=step/110;mountPos.dir=dx>=0?1:-1;mountPos.moving=true}else mountPos.moving=false;
 if(typeof drawMonsterFull==='function')drawMonsterFull(d,mountPos.x,mountPos.y,104,mountPos.dir,mountPos.phase,mountPos.moving?'roam':'idle',0);
-if(typeof label==='function')label(mountPos.x,mountPos.y-112,v[1]+(rented?' کرایه‌ای':''),'#ffe9a8',17,true)}
+if(typeof label==='function')label(mountPos.x,mountPos.y-112,rented?RENTAL_MOUNTS[rental.kind][0]+' کرایه‌ای':v[1],'#ffe9a8',17,true)}
 const _drawCompanion340=drawCompanion;
 drawCompanion=function(){_drawCompanion340();drawMount()};
 window.__mountMap340={visiblePaintedBody:true,rentalVisible:true};
+window.__rentalMount342={namedPaintedRentals:Object.keys(RENTAL_MOUNTS),rentalTimerSeparate:true};
 function mountState(){if(!S.mounts||typeof S.mounts!=='object')S.mounts={};
 S.mounts.owned=S.mounts.owned||{};return S.mounts}
 function mountSpeedFactor(){const m=mountState();
@@ -90,12 +107,12 @@ toast('✉️ نامه گرفته شد.');showMailMountStory()}
 catch(e){toast('✉️ نامه گرفته نشد: '+mailErr(e))}}
 function buyMount(k){const m=mountState(),v=MOUNTS[k];if(!v||m.owned[k])return;
 if(S.coins<v[2])return toast('🪙 سکه‌ات برای پیمان این مرکب کم است.');
-S.coins-=v[2];m.owned[k]=Date.now();m.equipped=k;S.mount=Date.now()+864e7;
+S.coins-=v[2];m.owned[k]=Date.now();m.equipped=k;syncMountTimer();
 hud();save();toast(v[0]+' '+v[1]+' به روحت بسته شد و سوارش شدی.');
 showMailMountStory()}
 function equipMount(k){const m=mountState();
 m.equipped=k&&m.owned[k]?k:null;
-S.mount=m.equipped?Date.now()+864e7:0;hud();save();
+syncMountTimer();hud();save();
 toast(m.equipped?MOUNTS[k][0]+' سوار '+MOUNTS[k][1]+' شدی.':'پیاده شدی.');
 showMailMountStory()}
 function storyChoose(i,choice){const st=storyState();
