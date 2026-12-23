@@ -11,9 +11,9 @@ const MISSION_POOL=[
 ['named','گرفتن غنیمت نام‌دار هیولا',1,'🎁'],['trophy','نصب غنیمت در تالار خانه خاکستر',1,'🏆']]; /* v361 named loot missions */
 function missionSeed(n){let h=2166136261;const s='etranom'+n;
 for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function missionSet(period){const seed=missionSeed(period),idx=MISSION_POOL.map((_,i)=>i);
-for(let i=idx.length-1;i>0;i--){const j=(seed>>(i%24))%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
-return idx.slice(0,4).map(i=>MISSION_POOL[i])}
+function missionSet(period){let seed=missionSeed(period)||1;const idx=MISSION_POOL.map((_,i)=>i);
+for(let i=idx.length-1;i>0;i--){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;seed>>>=0;const j=seed%(i+1);[idx[i],idx[j]]=[idx[j],idx[i]]}
+return idx.slice(0,4).map(i=>MISSION_POOL[i])} /* v363 unsigned deterministic rotation, never undefined missions */
 function missionState(){const day=Math.floor(Date.now()/864e5),week=Math.floor(day/7),old=S.missions&&typeof S.missions==='object'?S.missions:null;
 if(!old||old.day!==day){const streak=old&&old.day===day-1?(old.streak||0):0,sameWeek=old&&old.week===week;
 S.missions={day,week,streak,prog:{},claimed:{},wprog:sameWeek&&old.wprog&&typeof old.wprog==='object'?old.wprog:{},wclaimed:sameWeek&&old.wclaimed&&typeof old.wclaimed==='object'?old.wclaimed:{}}} /* v362 weekly progress survives daily rollover */
