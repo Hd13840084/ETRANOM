@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-live-faults-v309/);
-assert.match(idx,/assets\/market-house-proof-v292\.js\?v=309/);
+assert.match(idx,/2026-12-23-dead-layers-v310/);
+assert.match(idx,/assets\/market-house-proof-v292\.js\?v=310/);
 assert.ok(!idx.includes('?v=296'),'stale script cache query remains');
 
 const src=fs.readFileSync('assets/market-house-proof-v292.js','utf8');

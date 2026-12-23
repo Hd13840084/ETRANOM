@@ -95,7 +95,6 @@ function monsterSheet260(def){
   if(keys.length>36)delete monsterSheets260[keys[0]];
   monsterSheets260[key]={cv,cs,F,cat};
   return monsterSheets260[key]}
-const _drawMonsterFull260=drawMonsterFull;
 drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
   const sh=monsterSheet260(def);
   if(!sh)return _drawMonsterFull252(def,px,py,size,dir,phase,state,alert);

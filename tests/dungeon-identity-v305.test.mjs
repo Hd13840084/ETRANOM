@@ -3,8 +3,8 @@ const idx=fs.readFileSync('index.html','utf8');
 const deep=fs.readFileSync('assets/deep-content-v220.js','utf8');
 const story=fs.readFileSync('assets/mail-mount-story-v222.js','utf8');
 const js=fs.readFileSync('assets/dungeon-identity-v305.js','utf8');
-assert.match(idx,/2026-12-23-live-faults-v309/);
-assert.match(idx,/assets\/dungeon-identity-v305\.js\?v=309/);
+assert.match(idx,/2026-12-23-dead-layers-v310/);
+assert.match(idx,/assets\/dungeon-identity-v305\.js\?v=310/);
 for(const name of ['معبد صدای گمشده','قلعه آهن سرد','کشتی چشم طوفان','کوره آینه سوخته',
  'قلب تاریکی نورانی','قلب ساعت شهر','قلب مذاب زمین','قلب یخ ابدی','قلب شکاف آسمان'])
  assert.ok(deep.includes(name),'missing dungeon '+name);

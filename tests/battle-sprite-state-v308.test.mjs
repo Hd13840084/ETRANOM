@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
 const tower=fs.readFileSync('assets/job-tower-v219.js','utf8');
-assert.match(idx,/2026-12-23-live-faults-v309/);
+assert.match(idx,/2026-12-23-dead-layers-v310/);
 assert.ok(!idx.includes('?v=307'),'stale v307 cache query remains');
 assert.ok(idx.includes("battle.spriteState=eh.miss?(playerHit?'hurt':'idle'):'attack'"));
 assert.ok(idx.includes("deadSprite=battleSpriteHtml(mob,'dead')"));
@@ -14,7 +14,7 @@ const start=idx.indexOf('function battleSpriteHtml');
 const end=idx.indexOf('\nfunction battlePanel',start);
 assert.ok(start>=0&&end>start,'battleSpriteHtml not found');
 const sandbox={
-  BUILD:'2026-12-23-live-faults-v309',
+  BUILD:'2026-12-23-dead-layers-v310',
   battle:{spriteState:'idle'},
   escHtml:s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;')
 };
