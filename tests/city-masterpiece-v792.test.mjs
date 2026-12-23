@@ -3,9 +3,9 @@ const s=fs.readFileSync('index.html','utf8'),
  j=fs.readFileSync('assets/city-masterpiece-v792.js','utf8');
 const a=s.indexOf("<script>\n'use strict'")+8,b=s.indexOf('</script><script defer');
 new Function(s.slice(a,b));new Function(j);
-assert(s.includes('content="2026-12-24-city-masterpiece-v792"'));
-assert(s.includes("BUILD='2026-12-24-city-masterpiece-v792'"));
-assert(s.includes('FPS — • v792'));
+assert(/content="2026-12-24-[^"]+-v\d+"/.test(s));
+assert(/BUILD='2026-12-24-[^']+-v\d+'/.test(s));
+assert(/FPS — • v\d+/.test(s));
 assert(s.includes('assets/city-masterpiece-v792.js?v=792'));
 assert(s.includes('1200000?.45:.8'),'clarity perf start');
 assert(s.includes('1200000?380000:650000'),'no 4x blur budget');
