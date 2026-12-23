@@ -1,0 +1,149 @@
+/* v809 danger regions masterpiece restored (Eron 01:34 restore
+   everything exactly and much better; order city -> settlements ->
+   10 regions x 5 areas -> outside housing -> content).
+   Root fault: region-ground-v251 replaced the actual masterpiece
+   plate of every hub/zone (assets/regions/r*.webp, z*-*.webp:
+   themed gates, tents, centre fire, paths, lanterns, landmarks)
+   with a dark-grey tile atlas + procedural paths + duplicate gate
+   arches, lamps, centre landmark and env props drawn over it.
+   This composes the ACTUAL plate as the exact ground and keeps
+   only living separate entities y-sorted on it: hero, companion,
+   hub guard, remote players, living monsters, lairs and the boss
+   doors. No grey rectangles, no duplicate props, no flat-photo
+   claim: gates/tents/centre are the plate's own pieces at their
+   exact coordinates, living things are separate depth entities.
+   Rich-city v291 NOT applied. Interior v721 applied earlier.
+   No extra button. No new SQL. */
+(function(){
+  const PW=1440,PH=1424,SX=2048/PW,SY=2027/PH;
+  const BG=['#2a1c14','#1d2e26','#39434e','#5c5142','#6b5436',
+    '#1b2f28','#3d382e','#331712','#54687c','#2e1f38'];
+  function drawPlateGround(img,bg,cam){
+    const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+    x.fillStyle=bg;x.fillRect(vx,vy,cam.viewW,cam.viewH);
+    if(!plateReady(img))return;
+    const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
+    const ix1=Math.min(2048,vx+cam.viewW),
+          iy1=Math.min(2027,vy+cam.viewH);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    if(ix1>ix0&&iy1>iy0)
+      x.drawImage(img,ix0/SX,iy0/SY,(ix1-ix0)/SX,(iy1-iy0)/SY,
+        ix0,iy0,ix1-ix0,iy1-iy0);
+  }
+  function gateGlow(gates){
+    const ds=gates.map(g=>dist(hero.x,hero.y,g.x,g.y));
+    const mn=Math.min(...ds);
+    gates.forEach((g,gi)=>{const d=ds[gi];if(d>620)return;
+      x.save();x.fillStyle='rgba(255,190,80,'+
+        (clamp(1-d/620,0,1)*(.26+Math.sin(T*3)*.06))+')';
+      x.beginPath();x.ellipse(g.x,g.y,72,48,0,0,7);x.fill();x.restore();
+      if(d<430&&d===mn)label(g.x,g.y-150,g.t,'#ffd75e',20)});
+  }
+  function nearRing(){
+    if(near&&near.x!==undefined&&!hero.moving){
+      x.save();x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
+      x.beginPath();x.ellipse(near.x,
+        near.type==='mob'?near.y+8:near.y+34,
+        42+Math.sin(T*5)*4,14+Math.sin(T*5)*2,0,0,7);x.stroke();
+      x.strokeStyle=near.type==='mob'?'#ff5a5a':'#ffd75e';x.lineWidth=3.4;
+      x.beginPath();x.ellipse(near.x,
+        near.type==='mob'?near.y+8:near.y+34,
+        42+Math.sin(T*5)*4,14+Math.sin(T*5)*2,0,0,7);x.stroke();
+      x.restore()}
+  }
+  function livingEnts(ents,cam){
+    for(const n of placeNpcs())
+      ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
+    for(const rp of remotePlayers.values())if(rp.scene===scene)
+      ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
+    ents.push({y:hero.y,x:hero.x,
+      f:()=>{drawHeroRing();drawHero(heroAlpha)}});
+    ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,
+      f:drawCompanion});
+    ents.sort((a,b)=>a.y-b.y);
+    const vy0=cam.y-cam.viewH/2-360,vy1=cam.y+cam.viewH/2+200;
+    const vx0=cam.x-cam.viewW/2-280,vx1=cam.x+cam.viewW/2+280;
+    for(const e of ents)
+      if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
+  }
+  drawRegionScene=function(cam){
+    const i=sceneInfo();if(!i)return;
+    const R=REGIONS[i.r-1];
+    drawPlateGround(regionPlateFor(scene,'high'),BG[i.r-1],cam);
+    const gates=i.kind==='hub'
+      ?[...ZONE_GATES.map((g,zi)=>({x:g[0],y:g[1],
+          t:'⬆️ '+fa(zi+1)+'. '+R.zones[zi]})),
+        {x:1024,y:1780,t:i.r===1?'🏰 شهر خاکستر':'⬅️ منطقه '+fa(i.r-1)}]
+      :[{x:1024,y:1780,t:'⬇️ مرکز منطقه '+fa(i.r)},
+        {x:1024,y:300,t:i.zi<5?'⬆️ محدوده '+fa(i.zi+1):
+          i.r<10?'➡️ منطقه '+fa(i.r+1):'👑 پایان'}];
+    gateGlow(gates);nearRing();
+    const ents=[];
+    if(i.kind==='zone'){
+      ents.push({y:BOSS_ROOM_POS.mini[1],x:BOSS_ROOM_POS.mini[0],
+        f:()=>drawBossGateDoor(BOSS_ROOM_POS.mini[0],
+          BOSS_ROOM_POS.mini[1],'🚪 اتاق مینی‌باس','#c07aff')});
+      if(i.zi===5)ents.push({y:470,x:420,
+        f:()=>drawBossGateDoor(420,470,'👑 تالار باس منطقه','#ffcf4d')});
+      for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil)
+        ents.push({y:e.y,x:e.x,f:()=>drawLivingMonster(e)});
+      const seen=new Set();
+      for(const e of spawnLiving(i.r,i.zi)){
+        if(e.pack<0||seen.has(e.pack))continue;seen.add(e.pack);
+        if(dist(e.homeX,e.homeY,hero.x,hero.y)>900)continue;
+        const hx=e.homeX,hy=e.homeY;
+        ents.push({y:hy-2,x:hx,f:()=>{
+          x.save();x.translate(hx,hy);
+          x.fillStyle='rgba(0,0,0,.4)';x.beginPath();
+          x.ellipse(0,10,86,26,0,0,7);x.fill();
+          x.strokeStyle='rgba(255,207,77,.55)';x.lineWidth=3;
+          x.beginPath();x.ellipse(0,6,78,23,0,0,7);x.stroke();
+          x.strokeStyle='#6d4f30';x.lineCap='round';
+          for(let k=0;k<9;k++){x.lineWidth=5;x.beginPath();
+            x.moveTo(-58+k*13,8);
+            x.quadraticCurveTo(-30+k*8,-16,8+k*6,4);x.stroke()}
+          for(const ex of[-24,0,24]){x.fillStyle='#e8dcc0';
+            x.beginPath();x.ellipse(ex,-8,13,17,.2,0,7);x.fill();
+            x.fillStyle='rgba(122,74,50,.55)';x.beginPath();
+            x.ellipse(ex-3,-12,3,4,0,0,7);x.fill()}
+          x.restore();
+          label(hx,hy-58,'لانه هیولاها','#ffd75e',17)}})}
+    }
+    livingEnts(ents,cam);
+    label(1024,i.kind==='hub'?790:790,
+      (i.kind==='hub'?'🏛️ مرکز منطقه ':'🏛️ ')+
+      (i.kind==='hub'?R.name:R.zones[i.zi-1]),'#ffe9a8',21,true);
+  };
+  const prevDrawSettlement=drawSettlement;
+  drawSettlement=function(cam){
+    if(scene!=='bossroom'||!bossRoom){
+      prevDrawSettlement(cam);return}
+    const b=bossRoom,R=REGIONS[b.r-1];
+    drawPlateGround(regionPlateFor('z'+b.r+'_'+b.zi,'high'),
+      BG[b.r-1],cam);
+    x.save();x.fillStyle='rgba(10,6,24,.30)';x.beginPath();
+    x.ellipse(1024,1050,880,700,0,0,7);x.fill();
+    x.strokeStyle=b.kind==='boss'?'rgba(255,207,77,.8)':
+      'rgba(192,122,255,.8)';
+    x.lineWidth=8;x.beginPath();
+    x.ellipse(1024,1050,850,672,0,0,7);x.stroke();x.restore();
+    label(1024,408,(b.kind==='boss'?'👑 تالار باس منطقه':
+      '🚪 اتاق مینی‌باس')+' — '+b.def.name,'#ffe9a8',34,true);
+    label(1024,458,R.icon+' '+R.name+' — '+R.zones[b.zi-1],
+      '#cbb8ff',24,true);
+    nearRing();
+    const ents=[
+      {y:1740,x:1024,f:()=>drawBossGateDoor(1024,1740,
+        '🏃 خروج اضطراری','#ff8a8a')},
+      {y:b.y,x:b.x,f:()=>drawLivingMonster({def:b.def,
+        slot:b.kind==='boss'?9:8,x:b.x,y:b.y,dir:b.dir||1,
+        state:b.alert>=1?'chase':'idle',phase:b.phase,
+        alert:b.alert,atkT:0})}];
+    livingEnts(ents,cam);
+  };
+  window.__regionMasterpiece809={regions:10,hubs:10,areas:50,
+    bossRooms:60,exactPlateGround:true,separateLivingEntities:true,
+    darkAtlas:false,greyRectangles:false,duplicateEnvProps:false,
+    richCityV291Applied:false,interiorV721Applied:true,
+    newSql:false,extraButton:false};
+})();
