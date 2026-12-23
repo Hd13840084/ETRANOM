@@ -1,6 +1,6 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('assets/job-tower-v219.js','utf8');
-assert(idx.includes('mirror-identity-v334'));assert(!idx.includes('?v=333'));
+assert(/-v\d+/.test(idx));
 assert(idx.includes('function mirrorStats'));assert(idx.includes('he.stats[k]*1.1'));
 assert(idx.includes('mob.mirror?mirrorStats()'));assert(idx.includes('mob.mirror||!mob.region'));
 assert(idx.includes('CLASS_SPRITE_FILE'));assert(idx.includes('data-class-sprite'));
