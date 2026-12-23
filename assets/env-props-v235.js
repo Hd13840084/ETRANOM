@@ -16,10 +16,10 @@ function envCluster(out,cx,cy,items){for(const[type,dx,dy,s]of items)
   out.push(envProp(type,cx+dx,cy+dy,s||1,(cx+cy+dx*3+dy)%17))}
 /* ---- Ash City: hand clusters by walls/buildings, roads & plaza empty ---- */
 function envCityProps(){const out=[];
-  envCluster(out,345,455,[['oak',0,0,1],['bush',118,34,.9],['flower',-92,52,.9]]);
+  envCluster(out,285,845,[['oak',0,0,1],['bush',-52,54,.9],['flower',64,66,.9]]);
   envCluster(out,700,405,[['lantern',0,0,1],['bench',160,26,1]]);
   envCluster(out,1190,405,[['bench',0,0,1],['lantern',160,26,1]]);
-  envCluster(out,1705,455,[['pine',0,0,1],['stone',-118,42,.95],['grass',92,54,.9]]);
+  envCluster(out,1790,650,[['pine',0,0,1],['stone',-72,58,.95],['grass',58,70,.9]]);
   envCluster(out,315,850,[['bush',0,0,1],['barrel',104,30,1]]);
   envCluster(out,1735,850,[['barrel',0,0,1],['flower',-104,38,.95]]);
   envCluster(out,330,1250,[['fence',0,0,1],['grass',116,42,.9]]);

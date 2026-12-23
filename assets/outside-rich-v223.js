@@ -230,7 +230,7 @@ x.fillRect(q.x+170,py-5,28,10)}
 x.fillStyle='#5a4030';x.fillRect(q.x+128,q.y+96,10,62);
 x.fillStyle='#a87f52';x.fillRect(q.x+82,q.y+62,104,44);
 x.strokeStyle='#5a4030';x.lineWidth=4;x.strokeRect(q.x+82,q.y+62,104,44);
-label(q.x+134,q.y+84,fa(p),'#fff2c4',22,true);
+label(q.x+134,q.y+86,'قطعه '+fa(p),'#fff2c4',19,true);
 if(occ||mine){const t=(mine?myPlot().type:occ.house_type)||1;
 const size=380+Math.min(19,t-1)*11;
 x.fillStyle='rgba(0,0,0,.30)';x.beginPath();x.moveTo(q.x-size*.42,q.y+26);x.lineTo(q.x+size*.42,q.y+26);x.lineTo(q.x+size*.42+72,q.y+62);x.lineTo(q.x-size*.42+72,q.y+62);x.closePath();x.fill();

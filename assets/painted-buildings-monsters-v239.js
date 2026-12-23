@@ -44,6 +44,8 @@ drawHero=function(alpha){
   if(!(heroAnim.src||'').includes(want)){
     heroAnim._ready=false;
     heroAnim.src='assets/'+want+'.webp?v='+BUILD}
+  x.fillStyle='rgba(0,0,0,.55)';x.beginPath();
+  x.ellipse(hero.x,hero.y+6,34,10,0,0,7);x.fill();
   _drawHero239(alpha)};
 /* remote players keep the shared sheet, never the local painted class sheet */
 drawRemotePlayer=function(rp){
@@ -63,7 +65,14 @@ const CITY_BUILDING_CELL={guild:0,pvp:1,stable:2,smith:3,inn:4,alch:5,
 function cityBuildingBox(b){
   const f=b.fp,w=clamp((f[1]-f[0])+118,304,548),h=clamp(w*.84,292,438);
   return{x:b.x-w/2,y:b.y+82-h,w,h,baseY:b.y+82}}
+let _cityPatchCanvas=null;
 function drawCityGroundPatch(b){
+  if(_cityPatchCanvas){x.drawImage(_cityPatchCanvas,0,0);return}
+  const keep=x,cv=document.createElement('canvas');
+  cv.width=2048;cv.height=2000;x=cv.getContext('2d');
+  for(const bb of B)drawCityGroundPatchOne(bb);
+  x=keep;_cityPatchCanvas=cv;x.drawImage(cv,0,0)}
+function drawCityGroundPatchOne(b){
   const f=b.fp,x0=f[0]-34,x1=f[1]+34,y0=b.y-34,y1=b.y+96;
   x.save();
   x.fillStyle='#4c4438';x.beginPath();
@@ -93,16 +102,24 @@ drawBuildingFront=function(b,photo,mw,mh){
   x.moveTo(box.x+26,box.baseY-8);x.lineTo(box.x+box.w-10,box.baseY-8);
   x.lineTo(box.x+box.w+58,box.baseY+26);x.lineTo(box.x+84,box.baseY+26);
   x.closePath();x.fill();
-  x.globalAlpha=behind?.34:1;
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
-  x.drawImage(cityBuildingsAtlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,
-    box.x,box.y,box.w,box.h);
+  if(behind){/* roof fades, body stays opaque: hero reads BEHIND, not on roof */
+    const split=box.y+box.h*.46;
+    x.save();x.beginPath();x.rect(box.x,split,box.w,box.baseY-split);x.clip();
+    x.drawImage(cityBuildingsAtlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,
+      box.x,box.y,box.w,box.h);x.restore();
+    x.save();x.globalAlpha=.30;x.beginPath();
+    x.rect(box.x,box.y,box.w,split-box.y);x.clip();
+    x.drawImage(cityBuildingsAtlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,
+      box.x,box.y,box.w,box.h);x.restore();
+  }else x.drawImage(cityBuildingsAtlas,(cell%4)*384,
+    Math.floor(cell/4)*384,384,384,box.x,box.y,box.w,box.h);
   x.restore()};
 const _drawCity239=drawCity;
 drawCity=function(cam){
   if(!plateReady(cityPhoto)){_drawCity239(cam);return}
   drawPlateView(cityPhoto,cam,WORLD.w,WORLD.h,'#141d18');
-  for(const b of B)drawCityGroundPatch(b); /* ground layer under entities */
+  drawCityGroundPatch(B[0]); /* cached ground layer under entities */
   for(const g of GATES)drawGateGlow(g);
   if(near){let p=[hero.x,hero.y+6];
     if(near.type==='entrance')p=[near.b.x,near.b.y+42];
@@ -114,7 +131,7 @@ drawCity=function(cam){
     x.ellipse(p[0],p[1],46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);
     x.stroke()}
   x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();
-  x.ellipse(hero.x,hero.y+2,32,10,0,0,7);x.stroke();
+  x.ellipse(hero.x,hero.y+6,27,8,0,0,7);x.stroke();
   const ents=[];
   for(const b of B){
     ents.push({y:b.y,x:b.x,
