@@ -166,20 +166,7 @@ drawRegionScene=function(cam){const i=sceneInfo();if(!i||i.kind!=='zone'){_drawR
   ents.sort((a,b)=>a.y-b.y);
   const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+190,vx0=cam.x-cam.viewW/2-240,vx1=cam.x+cam.viewW/2+240;
   for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f()};
-drawSettlement=function(cam){if(scene!=='bossroom'||!bossRoom){_drawSettlement227(cam);return}
-  const b=bossRoom,R=REGIONS[b.r-1],photo=regionPlate();
-  x.fillStyle='#171126';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
-  if(plateReady(photo)){x.save();x.globalAlpha=.9;x.drawImage(photo,0,0,2048,2027);x.restore()}
-  x.fillStyle='rgba(10,6,24,.45)';x.fillRect(120,300,1808,1500);
-  x.strokeStyle=b.kind==='boss'?'#ffcf4d':'#c07aff';x.lineWidth=10;x.strokeRect(150,330,1748,1440);
-  label(1024,408,(b.kind==='boss'?'👑 تالار باس منطقه':'🚪 اتاق مینی‌باس')+' — '+b.def.name,'#ffe9a8',34,true);
-  label(1024,458,R.icon+' '+R.name+' — '+R.zones[b.zi-1],'#cbb8ff',24,true);
-  drawBossGateDoor(1024,1740,'🏃 خروج اضطراری','#ff8a8a');
-  const ents=[{y:b.y,x:b.x,f:()=>drawLivingMonster({def:b.def,slot:b.kind==='boss'?9:8,x:b.x,y:b.y,dir:b.dir||1,
-      state:b.alert>=1?'chase':'idle',phase:b.phase,alert:b.alert,atkT:0})}];
-  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
-  ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
-  ents.sort((a,c)=>a.y-c.y);for(const e of ents)e.f()};
+/* v580 dead boss-room rectangle/photo layer deleted; region-ground oval arena is the only boss-room renderer */
 /* v228 lairs, night behaviour, boss-room themed props */
 const _drawRegionScene228=drawRegionScene;
 drawRegionScene=function(cam){_drawRegionScene228(cam);const i=sceneInfo();if(!i||i.kind!=='zone')return;

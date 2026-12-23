@@ -95,12 +95,13 @@ Math.min(r.y+r.h,vy1)-Math.max(r.y,vy0));
 for(let py=Math.floor(vy0/72)*72;py<vy1;py+=72)for(const side of[-1,1]){
 const h=outHash(py+col*37,side);outEllipse(px+side*(42+h*32),py+h*40,16+h*20,7+h*8,h>.5?'rgba(84,104,63,.26)':'rgba(170,150,118,.26)')}}}
 /* cobble main roads + central plaza */
-x.fillStyle='rgba(154,130,98,.28)'; /* v303 feathered road edge */
-x.fillRect(OUT_W/2-132,Math.max(0,vy0),264,vy1-vy0);
-x.fillRect(Math.max(0,vx0),OUT_H/2-132,vx1-vx0,264);
-x.fillStyle='#9a8262';
-x.fillRect(OUT_W/2-105,Math.max(0,vy0),210,vy1-vy0);
-x.fillRect(Math.max(0,vx0),OUT_H/2-105,vx1-vx0,210);
+/* v581 main cross roads wavy feathered like screenshot paths, no hard strips */
+for(const pass of[[264,'rgba(154,130,98,.28)'],[210,'#9a8262']]){
+x.strokeStyle=pass[1];x.lineWidth=pass[0];x.lineCap='round';
+x.beginPath();for(let py=Math.max(0,vy0)-80;py<vy1+80;py+=72){
+const px=OUT_W/2+Math.sin(py*.004)*10;py===Math.max(0,vy0)-80?x.moveTo(px,py):x.lineTo(px,py)}x.stroke();
+x.beginPath();for(let px=Math.max(0,vx0)-80;px<vx1+80;px+=72){
+const py=OUT_H/2+Math.sin(px*.004)*10;px===Math.max(0,vx0)-80?x.moveTo(px,py):x.lineTo(px,py)}x.stroke()}
 for(let py=Math.floor(vy0/72)*72;py<vy1;py+=72)for(const side of[-1,1]){
 const h=outHash(py,side);outEllipse(OUT_W/2+side*(102+h*42),py+h*40,16+h*20,7+h*8,h>.5?'rgba(84,104,63,.30)':'rgba(170,150,118,.30)')}
 for(let px=Math.floor(vx0/72)*72;px<vx1;px+=72)for(const side of[-1,1]){
@@ -123,8 +124,13 @@ x.save();
 if(w.t==='e'){outEllipse(w.x,w.y,w.rx+36,w.ry+36,'#c8b088');
 outEllipse(w.x,w.y,w.rx,w.ry,'#2e7ab8');
 outEllipse(w.x-w.rx*.25,w.y-w.ry*.3,w.rx*.55,w.ry*.4,'rgba(140,220,255,.35)')}
-else if(w.t==='r'){x.fillStyle='#dcc492';x.fillRect(w.x-70,w.y-70,w.w+70,140);
-x.fillStyle='#2e7ab8';x.fillRect(w.x,w.y,w.w,w.h);
+else if(w.t==='r'){/* v582 sea coast wavy sand/water edge, no hard rectangle */
+x.fillStyle='#dcc492';x.beginPath();x.moveTo(w.x-70,w.y+w.h);
+for(let py=w.y+w.h;py>w.y-70;py-=72)x.lineTo(w.x-70+Math.sin(py*.01)*22,py);
+x.lineTo(w.x+w.w,w.y-70);x.lineTo(w.x+w.w,w.y+w.h);x.closePath();x.fill();
+x.fillStyle='#2e7ab8';x.beginPath();x.moveTo(w.x,w.y+w.h);
+for(let py=w.y+w.h;py>w.y;py-=72)x.lineTo(w.x+Math.sin(py*.01)*18,py);
+x.lineTo(w.x+w.w,w.y);x.lineTo(w.x+w.w,w.y+w.h);x.closePath();x.fill();
 x.fillStyle='rgba(160,230,255,.35)';
 for(let i=0;i<26;i++){const px=w.x+outHash(i,9)*w.w,
 py=w.y+((i*337+t*40)%w.h);outEllipse(px,py,70,12,'rgba(200,240,255,.35)')}}
@@ -227,10 +233,15 @@ function drawRichPlot(d,p,q){const occ=outsidePlots.find(v=>v.district===d&&v.pl
 const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
 const pal=OUT_PAL[d-1];
 /* yard ground, garden, path */
-x.fillStyle=mine?'rgba(255,215,94,.20)':'rgba(255,255,255,.07)';
-x.fillRect(q.x-185,q.y-165,370,330);
-for(let i=0;i<5;i++){x.fillStyle=i%2?'rgba(90,140,70,.55)':'rgba(120,170,85,.5)';
-x.fillRect(q.x-172,q.y+72+i*18,118,12)}
+/* v583 plot yard soft oval apron + garden rows, no hard grey rectangle */
+{const yg=x.createRadialGradient(q.x,q.y,40,q.x,q.y,235);
+yg.addColorStop(0,mine?'rgba(255,215,94,.22)':'rgba(255,255,255,.09)');
+yg.addColorStop(.78,mine?'rgba(255,215,94,.12)':'rgba(255,255,255,.05)');
+yg.addColorStop(1,'rgba(0,0,0,0)');x.save();x.translate(q.x,q.y);x.scale(1,.82);
+x.fillStyle=yg;x.beginPath();x.arc(0,0,235,0,7);x.fill();x.restore()}
+for(let i=0;i<5;i++){x.strokeStyle=i%2?'rgba(90,140,70,.55)':'rgba(120,170,85,.5)';
+x.lineWidth=11;x.lineCap='round';x.beginPath();
+x.moveTo(q.x-166,q.y+78+i*18);x.quadraticCurveTo(q.x-112,q.y+70+i*18,q.x-58,q.y+78+i*18);x.stroke()}
 x.fillStyle='#c8b088';x.beginPath();
 x.moveTo(q.x-34,q.y+165);x.lineTo(q.x-22,q.y+34);
 x.lineTo(q.x+22,q.y+34);x.lineTo(q.x+34,q.y+165);x.closePath();x.fill();
