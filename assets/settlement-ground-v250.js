@@ -103,7 +103,9 @@ drawSettlement=function(cam){
   if(!settleGroundCache[scene])buildSettlementGround(scene);
   x.fillStyle='#141d18';
   x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
-  x.drawImage(settleGroundCache[scene],0,0);
+  const sgx0=Math.max(0,cam.x-cam.viewW/2-40),sgy0=Math.max(0,cam.y-cam.viewH/2-40);
+  const sgx1=Math.min(2048,cam.x+cam.viewW/2+40),sgy1=Math.min(2027,cam.y+cam.viewH/2+40);
+  if(sgx1>sgx0&&sgy1>sgy0)x.drawImage(settleGroundCache[scene],sgx0,sgy0,sgx1-sgx0,sgy1-sgy0,sgx0,sgy0,sgx1-sgx0,sgy1-sgy0); /* v283 camera region only */
   if(near){let p=[hero.x,hero.y+6];
     if(near.type==='entrance')p=[near.b.x,near.b.y+42];
     else if(near.type==='center')p=[st.center[0],st.center[1]+st.center[2]+35];

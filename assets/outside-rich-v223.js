@@ -231,7 +231,8 @@ x.fillStyle='#5a4030';x.fillRect(q.x+128,q.y+96,10,62);
 x.fillStyle='#a87f52';x.fillRect(q.x+82,q.y+62,104,44);
 x.strokeStyle='#5a4030';x.lineWidth=4;x.strokeRect(q.x+82,q.y+62,104,44);
 label(q.x+134,q.y+86,'قطعه '+fa(p),'#fff2c4',19,true);
-if(occ||mine){const t=(mine?myPlot().type:occ.house_type)||1;
+const building253=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
+if((occ||mine)&&!building253){const t=(mine?myPlot().type:occ.house_type)||1; /* v283 one house entity: construction stage replaces finished house, never both */
 const size=380+Math.min(19,t-1)*11;
 x.fillStyle='rgba(0,0,0,.30)';x.beginPath();x.moveTo(q.x-size*.42,q.y+26);x.lineTo(q.x+size*.42,q.y+26);x.lineTo(q.x+size*.42+72,q.y+62);x.lineTo(q.x-size*.42+72,q.y+62);x.closePath();x.fill();
 outShadow(q.x,q.y+30,size*.44);
@@ -245,7 +246,7 @@ x.strokeStyle='rgba(255,215,94,.8)';x.lineWidth=4;
 x.beginPath();x.ellipse(q.x,q.y+42,58,18,0,0,7);x.stroke();
 label(q.x,q.y-size-6,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?occ.hero_name+' — ':''))+
 HOUSE_TYPES[t-1],'#ffe9a8',21,true)}
-else{outEllipse(q.x,q.y+34,72,24,'rgba(0,0,0,.25)');
+else if(!building253){outEllipse(q.x,q.y+34,72,24,'rgba(0,0,0,.25)');
 label(q.x,q.y-18,'قطعه '+fa(p)+' — زمین خالی','rgba(255,242,196,.95)',20,true);
 /* empty plot stays empty; sparse props live outside plots */}}
 drawOutside=function(cam){const vx0=cam.x-cam.viewW/2-260,

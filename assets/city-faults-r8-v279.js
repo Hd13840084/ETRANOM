@@ -45,10 +45,9 @@ drawCityEntity=function(cell,px,py,w,h,rot){
 const _solidAt279=solidAt;
 solidAt=function(px,py){
   if(scene==='city'){
-    for(const b of B){const f=b.fp;
-      if(px>f[0]+18&&px<f[1]-18&&py>b.y-118&&py<b.y+50){
-        if(Math.abs(px-b.x)<42&&py>b.y+12)continue; /* entrance step */
-        return true}}
+    /* v283: building collision is the v274 front-wall band only, so the
+       yard behind a building stays walkable and the whole-building fade
+       keeps the hero visible there; no invisible roof block. */
     /* gate roofs/wall solid; only the arch opening is passable */
     for(const g of GATES){
       const side=g.id==='west'||g.id==='east';

@@ -45,7 +45,7 @@ drawBuildingFront=function(b,photo,mw,mh){
     _drawBuildingFront241(b,photo,mw,mh);return}
   if(!plateReady(settlementBuildingsAtlas))return;
   const cell=SETTLE_BUILDING_CELL[b.id],box=cityBuildingBox(b),f=b.fp;
-  const behind=hero.y<box.baseY-16&&hero.x>f[0]-24&&hero.x<f[1]+24;
+  const behind=hero.y<box.baseY+10&&hero.x>f[0]-24&&hero.x<f[1]+24; /* v283 */
   x.save();
   x.fillStyle='rgba(0,0,0,.26)';x.beginPath();
   x.moveTo(box.x+26,box.baseY-8);x.lineTo(box.x+box.w-10,box.baseY-8);
@@ -54,12 +54,8 @@ drawBuildingFront=function(b,photo,mw,mh){
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   const draw=()=>x.drawImage(settlementBuildingsAtlas,(cell%4)*384,
     Math.floor(cell/4)*384,384,384,box.x,box.y,box.w,box.h);
-  if(behind){const split=box.y+box.h*.46;
-    x.save();x.beginPath();x.rect(box.x,split,box.w,box.baseY-split);
-    x.clip();draw();x.restore();
-    x.save();x.globalAlpha=.30;x.beginPath();
-    x.rect(box.x,box.y,box.w,split-box.y);x.clip();draw();x.restore();
-  }else draw();
+  if(behind)x.globalAlpha=.30; /* v283 whole-building fade, no horizontal cut */
+  draw();
   x.restore()};
 /* v269 settlement grey patches deleted completely */
 const _drawSettlement241=drawSettlement;

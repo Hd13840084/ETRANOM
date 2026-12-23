@@ -4,10 +4,13 @@
    so density caps, depth order and footprint collision are unchanged. */
 (function(){
   const orig=envPropsAround;
-  let key='',cached=[];
+  const cache=new Map();
   envPropsAround=function(cx,cy,rad){
     const k=scene+'|'+Math.floor(cx/160)+'|'+Math.floor(cy/160)+'|'+rad;
-    if(k!==key){key=k;cached=orig(cx,cy,rad)}
+    /* v283 multi-key cache: draw radius and collision radius alternate
+       every frame and thrashed the single-entry cache */
+    let cached=cache.get(k);
+    if(!cached){cached=orig(cx,cy,rad);if(cache.size>64)cache.clear();cache.set(k,cached)}
     return cached;
   };
 })();

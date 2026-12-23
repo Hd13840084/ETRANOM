@@ -61,7 +61,10 @@ drawRegionScene=function(cam){
   const R=REGIONS[i.r-1],sz=sceneSize();
   x.fillStyle='#171126';
   x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
-  x.drawImage(regionGroundFor(scene,i.r,i.kind==='hub'?0:i.zi),0,0);
+  const rgc=regionGroundFor(scene,i.r,i.kind==='hub'?0:i.zi);
+  const rgx0=Math.max(0,cam.x-cam.viewW/2-40),rgy0=Math.max(0,cam.y-cam.viewH/2-40);
+  const rgx1=Math.min(sz.w,cam.x+cam.viewW/2+40),rgy1=Math.min(sz.h,cam.y+cam.viewH/2+40);
+  if(rgx1>rgx0&&rgy1>rgy0)x.drawImage(rgc,rgx0,rgy0,rgx1-rgx0,rgy1-rgy0,rgx0,rgy0,rgx1-rgx0,rgy1-rgy0); /* v283 camera region only */
   const gates=i.kind==='hub'
     ?[...ZONE_GATES.map((g,zi)=>({x:g[0],y:g[1],
         t:'⬆️ '+fa(zi+1)+'. '+R.zones[zi]})),

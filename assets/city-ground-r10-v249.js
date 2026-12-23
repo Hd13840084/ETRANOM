@@ -139,7 +139,7 @@ drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback
     if(GATES.some(g=>Math.hypot(g.x-mx,g.y-my)<260))continue;
     const segs=Math.max(1,Math.round(len/220));
     for(let k=0;k<segs;k++){const t=(k+.5)/segs,sx=a[0]+(b[0]-a[0])*t,sy=a[1]+(b[1]-a[1])*t;
-      ents.push({y:sy+30,x:sx,f:()=>drawCityEntity(4,sx,sy+30,len/segs+10,92,ang)})}
+      ents.push({y:sy+30,x:sx,f:()=>drawCityEntity(4,sx,sy+30,len/segs+10,92,ang)})}}
   for(const v of WALL_POLY)
     ents.push({y:v[1]+34,x:v[0],f:()=>drawCityEntity(5,v[0],v[1]+34,118,146,0)});
   for(const g of GATES){

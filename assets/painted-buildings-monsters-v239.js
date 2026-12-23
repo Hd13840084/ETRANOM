@@ -75,7 +75,7 @@ drawBuildingFront=function(b,photo,mw,mh){
     _drawBuildingFront239(b,photo,mw,mh);return}
   if(!plateReady(cityBuildingsAtlas))return;
   const cell=CITY_BUILDING_CELL[b.id],box=cityBuildingBox(b),f=b.fp;
-  const behind=hero.y<box.baseY-16&&hero.x>f[0]-24&&hero.x<f[1]+24;
+  const behind=hero.y<box.baseY+10&&hero.x>f[0]-24&&hero.x<f[1]+24; /* v283 fade whenever hero is behind the base line */
   x.save();
   /* directional shadow lower-right + dark contact shadow */
   x.fillStyle='rgba(0,0,0,.26)';x.beginPath();
