@@ -65,7 +65,7 @@ frame=function(now){const dt=now-fpsLastT;fpsLastT=now;
     /* v288: batch-trim instead of shifting a 900-item array every frame */
     if(fpsSamples.length>900)fpsSamples.splice(0,fpsSamples.length-600)}
   _frame229(now)};
-function fpsStats(){const s=fpsSamples.slice(-600);if(!s.length)return null;
+function fpsStats(){const s=fpsSamples.filter(v=>v.t>performance.now()-10000).slice(-600); /* v802 recent 10s only, no misleading startup average */if(!s.length)return null;
   const dts=s.map(v=>v.dt).sort((a,b)=>a-b),avg=dts.reduce((a,b)=>a+b,0)/dts.length;
   return{avg:Math.round(1000/avg),low:Math.round(1000/dts[Math.floor(dts.length*.9)]),
     worst:Math.round(1000/dts[dts.length-1]),n:s.length,scene}}

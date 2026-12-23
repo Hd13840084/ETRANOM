@@ -66,7 +66,7 @@ label=function(px,py,text,acc,size,noStack){
         const m=t.match(/name="etranom-build" content="[^"]*-v(\d+)"/);
         const served=m?+m[1]:0;
         if(served>=want){
-          if(busy()){if(checks<12)setTimeout(check,5000);return} /* v652 bounded 60s, no minute-version reload chase */
+          if(busy()){if(checks<12)setTimeout(check,1500);return} /* v652 bounded 60s, no minute-version reload chase */
           /* v467 one cache-busted reload per wanted build per 2min:
              inconsistent CDN edges must not loop the login page. */
           try{const k='etranom-reload-v'+want,last=+sessionStorage.getItem(k)||0;
@@ -75,8 +75,8 @@ label=function(px,py,text,acc,size,noStack){
           const u=new URL(location.href);
           u.searchParams.set('cb',String(Date.now()));
           location.replace(u.toString());
-        }else if(checks<12)setTimeout(check,5000); /* v652 bounded 60s, exact meta only */
-      }).catch(()=>{if(checks<12)setTimeout(check,5000)});
+        }else if(checks<12)setTimeout(check,1500); /* v652 bounded 60s, exact meta only */
+      }).catch(()=>{if(checks<12)setTimeout(check,1500)});
     };
     setTimeout(check,600);
   }catch(e){}

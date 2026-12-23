@@ -1,8 +1,8 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const s=fs.readFileSync('index.html','utf8'),
  j=fs.readFileSync('assets/settlement-masterpiece-v800.js','utf8');
-assert(s.includes('content="2026-12-24-settlements-masterpiece-v800"'));
-assert(s.includes("BUILD='2026-12-24-settlements-masterpiece-v800'"));
+assert(/content="2026-12-24-[^"]+-v\d+"/.test(s));
+assert(/BUILD='2026-12-24-[^']+-v\d+'/.test(s));
 assert(s.includes('assets/settlement-masterpiece-v800.js?v=800'));
 for(const id of['grainfield','rootwood','ironhollow']){
  assert(j.includes(id+'-ground-masterpiece-v800.webp'));

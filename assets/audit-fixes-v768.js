@@ -21,7 +21,7 @@
           if(d<bd){bd=d;best=b}}}
       if(best){
         const npcNear=r&&(r.type==='npc'||r.type==='guest721')&&
-          dist(hero.x,hero.y,r.x||hero.x,r.y||hero.y)<105;
+          dist(hero.x,hero.y,r.x||hero.x,r.y||hero.y)<105&&bd>=55; /* v801 door mouth: entrance wins over keeper talk */
         if(!npcNear)r={type:'entrance',b:best,label:'⬆️ ورود به '+best.name};
       }else if(r&&r.type==='entrance'&&bd===1e9){
         /* outside door mouth: entrance no longer hijacks keeper talk */
