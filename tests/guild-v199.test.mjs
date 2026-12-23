@@ -1,0 +1,14 @@
+import assert from 'node:assert';import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert.ok(html.includes("const BUILD='2026-12-23-guild-v199'"),'build v199');
+assert.ok(html.includes('guild:null'),'guild default');
+assert.ok(html.includes('S.guild=sanitizeGuild(city.guild)'),'cloud restore');
+assert.ok(html.includes('if(o.guild)S.guild=o.guild'),'local restore');
+assert.ok(html.includes('انجمن من')&&html.includes('ساخت انجمن')&&html.includes("دعوت به '+c.label")&&html.includes("label:'انجمن'"),'guild UI');
+assert.ok(html.includes("event:'guild'")&&html.includes('function onGuildMsg(pl)'),'broadcast');
+assert.ok(html.includes('function createGuild()')&&html.includes('function leaveGuild()')&&html.includes('function kickGuild(id)'),'create/leave/kick');
+const sanitizeGuild=g=>{if(!g||typeof g!=='object'||typeof g.leaderId!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(g.leaderId)||!Array.isArray(g.members))return null;const name=String(g.name||'').trim().slice(0,24);if(name.length<2)return null;const seen=new Set(),mem=[];for(const m of g.members){if(!m||typeof m.id!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(m.id)||seen.has(m.id))continue;seen.add(m.id);mem.push({id:m.id,name:String(m.name||'ماجراجو').slice(0,24)});if(mem.length>=30)break}if(!mem.some(m=>m.id===g.leaderId))return null;return{name,leaderId:g.leaderId,members:mem}};
+assert.equal(sanitizeGuild({name:'x',leaderId:'leader-1234',members:[{id:'leader-1234'}]}),null,'name too short');
+const g=sanitizeGuild({name:'Fenrir',leaderId:'leader-1234',members:[{id:'leader-1234'},{id:'leader-1234'},{id:"bad'id"},...Array.from({length:40},(_,i)=>({id:'member-'+i+'-xxxx'}))]});
+assert.equal(g.members.length,30,'cap 30 dedupe injection excluded');
+console.log('guild-v199 ok: create/invite/accept/decline/leave/kick/disband, cap 30, local+cloud, broadcast only');

@@ -1,14 +1,13 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="etranom-build" content="2026-12-23-party-v198">
-<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=2026-12-23-regions-redo-like-settlements-v172">
+<meta name="etranom-build" content="2026-12-23-guild-v199">
+<link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=172"><link rel="preload" as="image" href="assets/movement-animations.webp?v=172"><link rel="preload" as="image" href="assets/npc-animations.webp?v=172">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
-<style>
+<style>:root{--f:Vazirmatn,Tahoma}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;font-family:var(--f),system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .hud{position:fixed;z-index:10}
 #status{top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));background:linear-gradient(160deg,#2b1d4add,#1a1230ee);border:2px solid #d4af37;border-radius:16px;padding:6px 10px;min-width:158px;box-shadow:0 4px 14px #000a}
@@ -21,47 +20,47 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 #coins{color:#ffd75e;font-weight:900;font-size:14px;margin-top:4px}
 #fps{position:fixed;z-index:11;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#1a1230cc;border:1.5px solid #d4af37;border-radius:999px;padding:2px 12px;font-weight:900;font-size:13px;color:#ffe9a8}
 #quick{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.qb{width:58px;height:58px;border-radius:16px;border:2px solid #d4af37;background:linear-gradient(160deg,#3a2566ee,#1e1438ee);color:#ffe9a8;font:800 12px Vazirmatn,Tahoma;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 3px 10px #0009}
+.qb{width:58px;height:58px;border-radius:16px;border:2px solid #d4af37;background:linear-gradient(160deg,#3a2566ee,#1e1438ee);color:#ffe9a8;font:800 12px var(--f);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 3px 10px #0009}
 .qb b{font-size:20px;line-height:1}.qb:active{transform:scale(.94)}
 #mini{top:calc(132px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));background:#1a1230dd;border:2px solid #d4af37;border-radius:14px;padding:5px;box-shadow:0 4px 14px #0009}
 #mini canvas{display:block;border-radius:10px}
 #questTrack{position:fixed;z-index:11;top:calc(140px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));max-width:min(230px,52vw);background:#1a1230dd;border:1.5px solid #d4af37;border-radius:14px;padding:6px 10px;font-weight:800;font-size:12.5px;line-height:1.7;color:#ffe9a8;cursor:pointer;display:none;box-shadow:0 3px 10px #0009}
 #placePill{position:fixed;z-index:11;top:calc(38px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#1a1230dd;border:1.5px solid #d4af37;border-radius:999px;padding:3px 16px;font-weight:900;font-size:13.5px;color:#ffe9a8;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-#act{position:fixed;z-index:20;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2.5px solid #fff2c4;border-radius:999px;padding:14px 34px;font:900 18px Vazirmatn,Tahoma;box-shadow:0 5px 16px #000b;cursor:pointer;white-space:nowrap}
+#act{position:fixed;z-index:20;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2.5px solid #fff2c4;border-radius:999px;padding:14px 34px;font:900 18px var(--f);box-shadow:0 5px 16px #000b;cursor:pointer;white-space:nowrap}
 #act:active{transform:translateX(-50%) scale(.96)}
 #joy{position:fixed;z-index:15;bottom:calc(92px + env(safe-area-inset-bottom,0px));left:calc(20px + env(safe-area-inset-left,0px));width:112px;height:112px;border-radius:50%;background:#ffffff14;border:2px solid #d4af3788;touch-action:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9a8ff 60%,#7a4fd0);border:2px solid #ffe9a8;transform:translate(-50%,-50%);pointer-events:none}
 #pot{position:fixed;z-index:15;bottom:calc(104px + env(safe-area-inset-bottom,0px));right:calc(20px + env(safe-area-inset-right,0px));width:58px;height:58px;border-radius:50%;border:2.5px solid #d4af37;background:radial-gradient(circle at 35% 30%,#7a2a4a,#3a1230);color:#fff;font-size:26px;cursor:pointer}
-#pot small{position:absolute;top:-6px;right:-6px;background:#f2b62e;color:#3a2400;border-radius:99px;font:900 13px Vazirmatn,Tahoma;padding:1px 8px}
+#pot small{position:absolute;top:-6px;right:-6px;background:#f2b62e;color:#3a2400;border-radius:99px;font:900 13px var(--f);padding:1px 8px}
 #toast{position:fixed;z-index:40;bottom:calc(150px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#1a1230f0;border:2px solid #d4af37;color:#ffe9a8;border-radius:14px;padding:10px 20px;font-weight:800;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
 #panelWrap{position:fixed;inset:0;z-index:50;background:#0a0618b8;display:none;align-items:center;justify-content:center;padding:14px}
 #panel{background:linear-gradient(165deg,#2e1f52,#180f30);border:2.5px solid #d4af37;border-radius:22px;max-width:560px;width:100%;max-height:88dvh;overflow:auto;padding:18px;box-shadow:0 12px 40px #000}
 #panel h2{margin:0 0 6px;color:#ffe9a8;font-size:21px}
 #panel .sub{color:#cbb8ff;font-size:14px;line-height:1.9}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.btn{flex:1 1 44%;background:linear-gradient(#4a3380,#2c1c55);border:2px solid #d4af37;color:#ffe9a8;border-radius:14px;padding:12px 10px;font:800 15px Vazirmatn,Tahoma;cursor:pointer}
+.btn{flex:1 1 44%;background:linear-gradient(#4a3380,#2c1c55);border:2px solid #d4af37;color:#ffe9a8;border-radius:14px;padding:12px 10px;font:800 15px var(--f);cursor:pointer}
 .btn:active{transform:scale(.97)}.btn.gold{background:linear-gradient(#ffe9a8,#f2b62e);color:#3a2400}
-.item{background:#ffffff10;border:1.5px solid #d4af3766;border-radius:14px;padding:10px 12px;margin-top:9px;line-height:1.9;font-size:14.5px}
+#panel h3{margin:12px 0 4px}.tin{flex:1;min-width:0;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22;color:#fff;padding:12px;font:800 15px var(--f)}.item{background:#ffffff10;border:1.5px solid #d4af3766;border-radius:14px;padding:10px 12px;margin-top:9px;line-height:1.9;font-size:14.5px}
 .log{background:#0007;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:2;max-height:180px;overflow:auto}
 @media (max-height:500px){#mini{display:none}#status{min-width:160px;padding:6px 10px}.qb{width:50px;height:50px}}
 @media (max-width:640px){#status{min-width:164px;padding:6px 9px}#status .nm{font-size:14px}#coins{font-size:12px}.qb{width:52px;height:52px;font-size:11px}#mini{top:calc(136px + env(safe-area-inset-top,0px))}#mini canvas{width:118px;height:91px}#joy{width:104px;height:104px}#act{padding:12px 28px;font-size:17px}}
 #onlineBadge{position:fixed;z-index:11;top:calc(70px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#10251acc;border:1.5px solid #4ade80;border-radius:999px;padding:2px 12px;font-weight:900;font-size:12px;color:#bbf7d0;display:none}
-#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172') center/cover}
+#authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=172') center/cover}
 #authGate.hidden{display:none}
 #authCard{width:min(430px,94vw);background:linear-gradient(165deg,#2e1f52f2,#180f30f5);border:2.5px solid #d4af37;border-radius:24px;padding:24px 22px;box-shadow:0 18px 55px #000;text-align:center}
 #authCard h1{margin:0;color:#ffe9a8;font-size:34px;letter-spacing:1px}
 #authCard .authSub{color:#d8c9ff;line-height:1.9;margin:6px 0 16px;font-weight:800}
 #authCard label{display:block;text-align:right;color:#ffe9a8;font-weight:900;margin:12px 2px 5px}
-#authCard input{width:100%;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22;color:#fff;padding:13px 14px;font:800 16px Vazirmatn,Tahoma;direction:ltr;text-align:left}
+#authCard input{width:100%;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22;color:#fff;padding:13px 14px;font:800 16px var(--f);direction:ltr;text-align:left}
 #authCard input:focus{outline:2px solid #ffe9a8;border-color:#ffe9a8}
 .authBtns{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:18px}
-.authBtns button{border-radius:15px;padding:14px 10px;font:900 17px Vazirmatn,Tahoma;cursor:pointer}
+.authBtns button{border-radius:15px;padding:14px 10px;font:900 17px var(--f);cursor:pointer}
 #loginBtn{background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2.5px solid #fff2c4}
 #signupBtn{background:linear-gradient(#4a3380,#2c1c55);color:#ffe9a8;border:2px solid #d4af37}
 .authBtns button:disabled{opacity:.55;cursor:wait}
 #authNote{min-height:30px;color:#ffd7d7;line-height:1.8;font-weight:800;margin-top:13px}
 .authOnline{color:#86efac;font-weight:900;margin-top:4px}
-#createGate{position:fixed;inset:0;z-index:101;display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;background:linear-gradient(#120b24c9,#120b24f2),url('assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172') center/cover}
+#createGate{position:fixed;inset:0;z-index:101;display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;background:linear-gradient(#120b24c9,#120b24f2),url('assets/ash-city-wall-gates.webp?v=172') center/cover}
 #createGate.show{display:flex}
 #createCard{width:min(980px,97vw);background:linear-gradient(165deg,#241743f2,#120b26f8);border:2.5px solid #d4af37;border-radius:24px;padding:18px;box-shadow:0 18px 55px #000;margin:auto}
 .createBrand{text-align:center;color:#ffe9a8;font-weight:900;letter-spacing:3px;font-size:15px}.createBrand small{display:block;letter-spacing:2px;color:#cbb8ff;font-size:9px;margin-top:2px}
@@ -71,21 +70,21 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 .nameRow{display:grid;grid-template-columns:58px 1fr;gap:9px;align-items:stretch}
 #randomNameBtn{border:2px solid #d4af37;border-radius:14px;background:linear-gradient(#4a3380,#1e1438);color:#ffe9a8;font-size:25px;cursor:pointer}
 #createCard label{display:block;color:#ffe9a8;font-weight:900;margin:8px 2px 5px}
-#heroNameInput{width:100%;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22e8;color:#fff;padding:13px 14px;font:800 18px Vazirmatn,Tahoma;text-align:center}
+#heroNameInput{width:100%;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22e8;color:#fff;padding:13px 14px;font:800 18px var(--f);text-align:center}
 #heroNameInput:focus{outline:2px solid #ffe9a8;border-color:#ffe9a8}
 #classGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.classCard{position:relative;min-height:104px;overflow:hidden;text-align:right;border:2px solid #d4af3766;border-radius:16px;color:#fff;padding:12px 14px;font-family:Vazirmatn,Tahoma;cursor:pointer;background-color:#17102b;background-image:linear-gradient(90deg,#120b2608 0,#120b2666 42%,#120b26e8 68%,#120b26f5 100%),url('assets/entry-class-art.webp?v=2026-12-23-fresh-start-delete-supabase-v178');background-repeat:no-repeat;background-size:100% 100%,64% 1000%;background-position:center,left calc(var(--i)*11.111%)}
-.classCard strong{display:block;color:#ffe9a8;font-size:23px;line-height:1.25;text-shadow:0 2px 6px #000}.classCard small{display:block;color:#e8dcff;font:800 12px Vazirmatn,Tahoma;direction:ltr;text-align:right}.classCard em{display:block;color:#fff;font-style:normal;font-weight:800;font-size:13px;margin-top:5px;text-shadow:0 2px 5px #000}
+.classCard{position:relative;min-height:104px;overflow:hidden;text-align:right;border:2px solid #d4af3766;border-radius:16px;color:#fff;padding:12px 14px;font-family:var(--f);cursor:pointer;background-color:#17102b;background-image:linear-gradient(90deg,#120b2608 0,#120b2666 42%,#120b26e8 68%,#120b26f5 100%),url('assets/entry-class-art.webp?v=178');background-repeat:no-repeat;background-size:100% 100%,64% 1000%;background-position:center,left calc(var(--i)*11.111%)}
+.classCard strong{display:block;color:#ffe9a8;font-size:23px;line-height:1.25;text-shadow:0 2px 6px #000}.classCard small{display:block;color:#e8dcff;font:800 12px var(--f);direction:ltr;text-align:right}.classCard em{display:block;color:#fff;font-style:normal;font-weight:800;font-size:13px;margin-top:5px;text-shadow:0 2px 5px #000}
 .classCard.sel{border-color:#ffe9a8;box-shadow:0 0 0 2px #f2b62e,0 0 20px #f2b62e66}.classCard .check{position:absolute;top:8px;left:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#ffe9a8,#f2b62e);color:#3a2400;font-weight:900;box-shadow:0 3px 10px #000a}
 #classDetail{background:#120b26d9;border:2px solid #d4af3766;border-radius:18px;margin-top:13px;overflow:hidden;line-height:1.9;font-size:14.5px}
 .detailHero{display:grid;grid-template-columns:1.25fr .75fr;min-height:154px}.detailText{padding:14px 16px}.detailText h2{margin:0;color:#ffe9a8;font-size:30px;line-height:1.25}.detailText small{color:#cbb8ff;font-weight:800;direction:ltr;display:block;text-align:right}.detailText p{margin:6px 0 0}
-.detailArt{background-image:linear-gradient(90deg,#120b26 0,#120b2600 28%),url('assets/entry-class-art.webp?v=2026-12-23-fresh-start-delete-supabase-v178');background-repeat:no-repeat;background-size:100% 100%,cover;background-position:center,center calc(var(--i)*11.111%)}
+.detailArt{background-image:linear-gradient(90deg,#120b26 0,#120b2600 28%),url('assets/entry-class-art.webp?v=178');background-repeat:no-repeat;background-size:100% 100%,cover;background-position:center,center calc(var(--i)*11.111%)}
 .detailGrid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid #d4af3744}.detailGrid div{padding:9px 12px;border-inline-start:1.5px solid #d4af3733}.detailGrid b{color:#ffe9a8;display:block}.diamonds{color:#f2b62e;letter-spacing:2px}
 .detailBody{padding:12px 16px}.detailBody h3{margin:12px 0 6px;color:#ffe9a8;font-size:16px}.goodBad{display:grid;grid-template-columns:1fr 1fr;gap:10px}.goodBad div{background:#ffffff0d;border:1px solid #d4af3744;border-radius:13px;padding:9px 11px}
 .specGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.specCard{background:linear-gradient(160deg,#3a2566,#17102b);border:1.5px solid #d4af3755;border-radius:13px;padding:9px}.specCard b{color:#ffe9a8;display:block}.specCard small{color:#d8c9ff;line-height:1.7}
 .statBars{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px}.statBar{display:grid;grid-template-columns:82px 1fr 30px;align-items:center;gap:7px}.statBar i{height:8px;background:#0009;border:1px solid #d4af3744;border-radius:99px;overflow:hidden}.statBar i b{display:block;height:100%;background:linear-gradient(90deg,#7a4fd0,#d4af37);border-radius:99px}
 .derivedLine{margin-top:10px;background:#ffffff0d;border:1px solid #d4af3744;border-radius:13px;padding:8px 11px}
-#createHeroBtn{position:sticky;bottom:8px;width:100%;margin-top:15px;background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2.5px solid #fff2c4;border-radius:16px;padding:15px;font:900 19px Vazirmatn,Tahoma;cursor:pointer;box-shadow:0 8px 24px #000c}
+#createHeroBtn{position:sticky;bottom:8px;width:100%;margin-top:15px;background:linear-gradient(#ffe9a8,#f2b62e 55%,#c9820e);color:#3a2400;border:2.5px solid #fff2c4;border-radius:16px;padding:15px;font:900 19px var(--f);cursor:pointer;box-shadow:0 8px 24px #000c}
 #createHeroBtn:disabled{opacity:.55;cursor:wait}
 #createNote{min-height:28px;color:#ffd7d7;line-height:1.8;font-weight:800;margin-top:10px;text-align:center}
 @media (max-width:640px){#createGate{padding:7px}#createCard{padding:12px;border-radius:18px}#createCard h1{font-size:30px}.steps i{width:36px;height:36px}.steps{font-size:13px}.classCard{min-height:92px;padding:9px 10px}.classCard strong{font-size:19px}.classCard em{font-size:11.5px}.detailHero{grid-template-columns:1.15fr .85fr;min-height:132px}.detailText{padding:11px}.detailText h2{font-size:24px}.detailGrid{grid-template-columns:1fr 1fr}.goodBad,.statBars{grid-template-columns:1fr}.specGrid{grid-template-columns:1fr 1fr}}
@@ -127,7 +126,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-party-v198';/* v198 party; friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; v182 NPC body solid; indoor scale harmonized; guest walk frame; walk and run speeds; interact reach animation; idle breathing; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
+const BUILD='2026-12-23-guild-v199';/* v199 guild; v198 party; friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; indoor scale harmonized; guest walk frame; walk and run speeds; interact reach animation; idle breathing; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1,perfScale=1;
@@ -306,9 +305,9 @@ frames:NPC_FRAMES[{ 'امید':'omid','تالا':'tala','وارو':'varo','وس�
 const ALL_B=[...B.map(b=>({...b,returnScene:'city'})),...SETTLEMENT_BUILDINGS];
 const OUTDOOR_NPCS=['grain-mill','grain-bakery','grain-farmhouse','grain-herbhouse','root-hunters','root-carpenter','root-apiary','iron-smelter','iron-mine','iron-stonecutter'];
 const CATS=[{x:900,y:1160,c:0,a:0,dir:1,phase:0,pause:1.2,tx:900,ty:1160},{x:1160,y:1120,c:1,a:2,dir:-1,phase:2,pause:.4,tx:1160,ty:1120},{x:1024,y:1330,c:1,a:4,dir:1,phase:4,pause:2,tx:1024,ty:1330}];
-let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,loot:{},quests:{},done:{},friends:[],party:null,zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
+let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,loot:{},quests:{},done:{},friends:[],party:null,guild:null,zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1160};
 try{const raw=localStorage.getItem('etranom-ashcity-v118')||localStorage.getItem('etranom-simple-v1');
-if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;if(o.loot&&typeof o.loot==='object')S.loot=o.loot;if(o.quests&&typeof o.quests==='object')S.quests=o.quests;if(o.done&&typeof o.done==='object')S.done=o.done;if(Array.isArray(o.friends))S.friends=o.friends.slice(0,50);if(o.party)S.party=o.party; if(isFinite(o.zoom))S.zoom=o.zoom;if(typeof o.sound==='boolean')S.sound=o.sound;}} }catch(e){}
+if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){for(const k of['lv','xp','coins','hp','mp','pot','atk','def','atkBonus','defBonus','skin','heroStyle'])if(isFinite(o[k]))S[k]=o[k];if(typeof o.cls==='string')S.cls=o.cls;if(typeof o.spec==='string')S.spec=o.spec;if(typeof o.heroName==='string')S.heroName=o.heroName;if(o.heroCreated)S.heroCreated=1;if(o.loot&&typeof o.loot==='object')S.loot=o.loot;if(o.quests&&typeof o.quests==='object')S.quests=o.quests;if(o.done&&typeof o.done==='object')S.done=o.done;if(Array.isArray(o.friends))S.friends=o.friends.slice(0,50);if(o.party)S.party=o.party;if(o.guild)S.guild=o.guild; if(isFinite(o.zoom))S.zoom=o.zoom;if(typeof o.sound==='boolean')S.sound=o.sound;}} }catch(e){}
 if(!S.atkBonus&&S.atk>14)S.atkBonus=Math.max(0,S.atk-(12+S.lv));if(!S.defBonus&&S.def>6)S.defBonus=Math.max(0,S.def-(4+Math.floor(S.lv/2)));
 const maxHp=()=>heroStats().derived.maxHp,maxMp=()=>heroStats().derived.maxMp,xpNeed=()=>S.lv*100;
 function refreshHeroStats(){const e=heroStats();S.atk=e.type==='magic'?e.derived.magAtk:e.derived.physAtk;S.def=e.derived.physDef;S.hp=clamp(S.hp,0,e.derived.maxHp);S.mp=clamp(S.mp,0,e.derived.maxMp);return e}
@@ -348,23 +347,23 @@ function questOf(b){const cur=S.quests[b.id],tier=cur?(cur.state==='done'?(cur.t
 text:b.quest||{guild:'از فواره کریستال بنوش و برگرد.',pvp:'در تالار نبرد یک حریف را شکست بده.',stable:'یک اسب کرایه کن.',smith:'سلاحت را پیش برام تیز کن.',inn:'در مسافرخانه استراحت کن.',alch:'از لیورا معجون بخر.',clinic:'پیش نارا درمان شو.',ench:'سلاحت را پیش آمون افسون کن.',temple:'برکت آتش سنا را بگیر.',guard:'در میدان فواره گشت بزن و از فواره بنوش.',market:'پوست خاکستر به رن بفروش.'}[b.id],
 reward:Math.round((60+S.lv*10)*(1+(tier-1)*.5))}}
 function npcPanel(b){const q=S.quests[b.id],nq=questOf(b);
-let qh='';if(!q||q.state==='done')qh=(q?'<div class="item">✔️ مرحله '+fa(q.tier||1)+' انجام شده؛ مرحله بعدی باز است.</div>':'')+'<div class="item">📜 مأموریت: <b>'+nq.title+'</b><br>'+nq.text+'<br>جایزه: 🪙 '+fa(nq.reward)+' و ⭐ '+fa(nq.xp)+' تجربه</div><div class="row"><button class="btn gold" onclick="acceptQuest(\''+b.id+'\')">قبول مأموریت</button></div>';
-else if(q.state==='active')qh='<div class="item">📜 مأموریت فعال: '+q.text+'</div>';
-else if(q.state==='ready')qh='<div class="item">✅ مأموریت انجام شد!</div><div class="row"><button class="btn gold" onclick="turnQuest(\''+b.id+'\')">تحویل و گرفتن 🪙 '+fa(q.reward)+'</button></div>';
+let qh='';if(!q||q.state==='done')qh=(q?IT+'✔️ مرحله '+fa(q.tier||1)+' انجام شده؛ مرحله بعدی باز است.</div>':'')+IT+'📜 مأموریت: <b>'+nq.title+'</b><br>'+nq.text+'<br>جایزه: 🪙 '+fa(nq.reward)+' و ⭐ '+fa(nq.xp)+' تجربه</div><div class="row"><button class="btn gold" onclick="acceptQuest(\''+b.id+'\')">قبول مأموریت</button></div>';
+else if(q.state==='active')qh=IT+'📜 مأموریت فعال: '+q.text+'</div>';
+else if(q.state==='ready')qh=IT+'✅ مأموریت انجام شد!</div><div class="row"><button class="btn gold" onclick="turnQuest(\''+b.id+'\')">تحویل و گرفتن 🪙 '+fa(q.reward)+'</button></div>';
 else qh='';
 const ne=npcStats(b);openPanel('<h2>'+b.icon+' '+b.name+'</h2><div class="sub"><b>'+b.npc+'</b>: «'+b.desc+'»<br>'+ne.icon+' '+ne.className+' — سطح '+fa(ne.lv)+' — قدرت کلی '+fa(ne.derived.power)+'</div>'+qh+
 '<div class="row">'+serviceBtns(b)+'</div>'+closeBtn)}
-function serviceBtns(b){const m={guild:'<button class="btn" onclick="svc(\'guild\')">📜 پاداش روزانه انجمن</button>',
+function serviceBtns(b){const m={guild:BTN+'svc(\'guild\')">📜 پاداش روزانه انجمن</button>',
 arena:'<button class="btn gold" onclick="startBattle()">🏟️ شروع نبرد</button>',
-stable:'<button class="btn" onclick="svc(\'stable\')">🐴 کرایه اسب — 🪙 ۳۰</button>',
-smith:'<button class="btn" onclick="svc(\'smith\')">🔨 تیز کردن سلاح +۲ — 🪙 ۵۰</button><button class="btn" onclick="svc(\'armor\')">🛡️ محکم کردن زره +۱ — 🪙 ۵۰</button>',
-inn:'<button class="btn" onclick="svc(\'inn\')">🛏️ استراحت کامل — 🪙 ۲۰</button>',
-alch:'<button class="btn" onclick="svc(\'alch\')">🧪 معجون جان — 🪙 ۲۵</button>',
-clinic:'<button class="btn" onclick="svc(\'clinic\')">💚 درمان کامل — 🪙 ۱۵</button>',
-ench:'<button class="btn" onclick="svc(\'ench\')">🔮 افسون سلاح +۳ — 🪙 ۸۰</button>',
-temple:'<button class="btn" onclick="svc(\'temple\')">🔥 برکت آتش +۱ حمله — 🪙 ۴۰</button>',
-guard:'<button class="btn" onclick="svc(\'guard\')">🛡️ گشت روزانه شهر</button>',
-market:'<button class="btn" onclick="svc(\'market\')">🧪 معجون — 🪙 ۳۰</button><button class="btn" onclick="svc(\'sell\')">💰 فروش پوست خاکستر</button>'};
+stable:BTN+'svc(\'stable\')">🐴 کرایه اسب — 🪙 ۳۰</button>',
+smith:BTN+'svc(\'smith\')">🔨 تیز کردن سلاح +۲ — 🪙 ۵۰</button>'+BTN+'svc(\'armor\')">🛡️ محکم کردن زره +۱ — 🪙 ۵۰</button>',
+inn:BTN+'svc(\'inn\')">🛏️ استراحت کامل — 🪙 ۲۰</button>',
+alch:BTN+'svc(\'alch\')">🧪 معجون جان — 🪙 ۲۵</button>',
+clinic:BTN+'svc(\'clinic\')">💚 درمان کامل — 🪙 ۱۵</button>',
+ench:BTN+'svc(\'ench\')">🔮 افسون سلاح +۳ — 🪙 ۸۰</button>',
+temple:BTN+'svc(\'temple\')">🔥 برکت آتش +۱ حمله — 🪙 ۴۰</button>',
+guard:BTN+'svc(\'guard\')">🛡️ گشت روزانه شهر</button>',
+market:BTN+'svc(\'market\')">🧪 معجون — 🪙 ۳۰</button>'+BTN+'svc(\'sell\')">💰 فروش پوست خاکستر</button>'};
 return m[b.svc]||(b.svcLabel?'<button class="btn gold" onclick="svc(\''+b.svc+'\')">'+b.svcLabel+'</button>':'')}
 function pay(n){if(S.coins<n){toast('🪙 سکه کافی نداری!');beep(220);return false}S.coins-=n;return true}
 function svc(k,price){const today=new Date().toDateString();
@@ -405,12 +404,12 @@ summoner:[['چنگال روح','👻',1,10,1.9,'dmg'],['داس ارواح','🌙
 function heroSkills(){const cls=S.cls&&CLASS_SKILLS[S.cls]?S.cls:(S.heroStyle?'ranger':'warrior');return CLASS_SKILLS[cls]}
 function skillBtns(){return heroSkills().map((k,i)=>{const locked=S.lv<k[2],noMp=S.mp<k[3];
 return '<button class="btn'+(i===0?' gold':'')+'" '+(locked||noMp?'disabled style="opacity:.45"':'')+' onclick="battleAct(\'skill'+i+'\')">'+k[1]+' '+k[0]+' — '+(k[5]==='heal'?'درمان '+fa(k[4])+'٪ جان':'آسیب ×'+fa(k[4]))+' — 🔷 '+fa(k[3])+(locked?' — 🔒 سطح '+fa(k[2]):noMp?' — مانا کم':'')+'</button>'}).join('')}
-function showSkills(){openPanel('<h2>✨ مهارت‌های '+heroStats().className+'</h2>'+heroSkills().map(k=>'<div class="item">'+k[1]+' <b>'+k[0]+'</b> — '+(k[5]==='heal'?'درمان '+fa(k[4])+'٪ جان':'آسیب ×'+fa(k[4]))+' — 🔷 '+fa(k[3])+' مانا — '+(S.lv>=k[2]?'✅ باز':'🔒 سطح '+fa(k[2]))+'</div>').join('')+closeBtn)}
+function showSkills(){openPanel('<h2>✨ مهارت‌های '+heroStats().className+'</h2>'+heroSkills().map(k=>IT+k[1]+' <b>'+k[0]+'</b> — '+(k[5]==='heal'?'درمان '+fa(k[4])+'٪ جان':'آسیب ×'+fa(k[4]))+' — 🔷 '+fa(k[3])+' مانا — '+(S.lv>=k[2]?'✅ باز':'🔒 سطح '+fa(k[2]))+'</div>').join('')+closeBtn)}
 function showSpec(){const he=heroStats(),specs=classSpecs(he.cls);let h='<h2>🌟 تخصص '+he.className+'</h2>';
 if(S.spec)h+='<div class="sub">تخصص تو: <b>'+he.specName+'</b> — انتخاب تخصص یک‌بار است و آمارش همین حالا روی قهرمانت اعمال شده.</div>';
 else if(S.lv>=10)h+='<div class="sub">سطح '+fa(S.lv)+' شدی؛ یکی از ۴ تخصص کلاست را انتخاب کن. انتخاب یک‌بار است، پس آمار هر کدام را ببین.</div>';
 else h+='<div class="sub">🔒 در سطح ۱۰ باز می‌شود؛ '+fa(10-S.lv)+' سطح دیگر مانده. این ۴ تخصص کلاس توست:</div>';
-h+=specs.map(sp=>{const e=classStats(he.cls,sp.id,S.lv);return '<div class="item">'+(S.spec===sp.id?'✅ ':'')+'<b>'+sp.name+'</b><br>'+specModsText(sp.mods)+'<br>❤️ '+fa(e.derived.maxHp)+' 🔷 '+fa(e.derived.maxMp)+' ⚔️ '+fa(e.derived.physAtk)+' 🔮 '+fa(e.derived.magAtk)+' 🛡️ '+fa(e.derived.physDef)+' 💥 '+fa(e.derived.crit)+'٪ ⭐ '+fa(e.derived.power)+(!S.spec&&S.lv>=10?'<div class="row"><button class="btn gold" onclick="pickSpec(\''+sp.id+'\')">انتخاب '+sp.name+'</button></div>':'')+'</div>'}).join('');
+h+=specs.map(sp=>{const e=classStats(he.cls,sp.id,S.lv);return IT+(S.spec===sp.id?'✅ ':'')+'<b>'+sp.name+'</b><br>'+specModsText(sp.mods)+'<br>❤️ '+fa(e.derived.maxHp)+' 🔷 '+fa(e.derived.maxMp)+' ⚔️ '+fa(e.derived.physAtk)+' 🔮 '+fa(e.derived.magAtk)+' 🛡️ '+fa(e.derived.physDef)+' 💥 '+fa(e.derived.crit)+'٪ ⭐ '+fa(e.derived.power)+(!S.spec&&S.lv>=10?'<div class="row"><button class="btn gold" onclick="pickSpec(\''+sp.id+'\')">انتخاب '+sp.name+'</button></div>':'')+'</div>'}).join('');
 openPanel(h+closeBtn)}
 function pickSpec(id){const sp=SPEC_STATS[id];if(!sp||sp[0]!==heroStats().cls||S.spec||S.lv<10)return toast('الان نمی‌شود تخصص انتخاب کرد.');
 if(!confirm('تخصص «'+sp[1]+'» انتخاب شود؟ این انتخاب یک‌بار است و آمارش فوراً اعمال می‌شود.'))return;
@@ -438,9 +437,9 @@ openPanel('<h2>'+(battle.mob?battle.mob.mobIcon+' نبرد '+battle.mob.mob+' '+
 '<div style="align-self:center;font-weight:900;color:#ffd75e">VS</div>'+
 '<div style="flex:1" class="item">'+(battle.mob?battle.mob.mobIcon:'🏟️')+' <b>'+(battle.mob?battle.mob.mob:'حریف تمرینی')+'</b><br>'+ee.rankName+' — سطح '+fa(ee.lv)+bar(battle.hp,battle.max,'linear-gradient(90deg,#c0392b,#ff5a5a)')+'<div class="sub">حمله '+fa(ee.type==='magic'?ee.derived.magAtk:ee.derived.physAtk)+' | دفاع '+fa(ee.derived.physDef)+' | بحرانی '+fa(ee.derived.crit)+'٪</div></div></div>'+
 '<div class="log">'+battle.log.slice(-6).join('<br>')+'</div><div class="row">'+
-'<button class="btn gold" onclick="battleAct(\'atk\')">⚔️ حمله عادی</button><button class="btn" onclick="battle.view=\'skills\';battlePanel()">✨ مهارت‌ها</button>'+
-'<button class="btn" onclick="battleAct(\'def\')">🛡️ دفاع / جاخالی</button><button class="btn" onclick="battleAct(\'pot\')">🧪 آیتم: معجون ('+fa(S.pot)+')</button>'+
-'<button class="btn" onclick="battleAct(\'flee\')">🏃 فرار</button></div>')}
+'<button class="btn gold" onclick="battleAct(\'atk\')">⚔️ حمله عادی</button>'+BTN+'battle.view=\'skills\';battlePanel()">✨ مهارت‌ها</button>'+
+BTN+'battleAct(\'def\')">🛡️ دفاع / جاخالی</button>'+BTN+'battleAct(\'pot\')">🧪 آیتم: معجون ('+fa(S.pot)+')</button>'+
+BTN+'battleAct(\'flee\')">🏃 فرار</button></div>')}
 function battleAct(a){if(!battle)return;
 if(a==='flee'){battle=null;closePanel();toast('از نبرد فرار کردی.');return}
 const he=heroStats(),ee=battle.enemy;
@@ -462,21 +461,21 @@ S.hp=clamp(S.hp+he.derived.regenHp,0,maxHp());S.mp=clamp(S.mp+he.derived.regenMp
 if(S.hp<=0){const xpLoss=Math.min(S.xp,Math.round(xpNeed()*.03)),goldLoss=Math.floor(S.coins*.01);S.xp-=xpLoss;S.coins-=goldLoss;S.hp=Math.round(maxHp()*.4);battle=null;const _si=sceneInfo();if(_si&&_si.kind==='zone'){hero.x=1024;hero.y=1520}else{hero.x=860;hero.y=1340;scene='city';curB=null}hud();save();openPanel('<h2>💀 گزارش پایان نبرد</h2><div class="item">شکست خوردی و در درمانگاه به هوش آمدی.<br>⭐ تجربه از دست رفته: −'+fa(xpLoss)+' (۳٪ سطح، بدون افت سطح)<br>🪙 سکه از دست رفته: −'+fa(goldLoss)+' (۱٪)</div>'+closeBtn);return}
 hud();save();battlePanel()}
 function showQuests(){let h='<h2>📜 مأموریت‌ها</h2>';let any=false;
-for(const b of ALL_B){const q=S.quests[b.id];if(q&&q.state!=='done'){any=true;h+='<div class="item">'+b.icon+' <b>'+q.title+'</b> — '+q.text+(q.state==='ready'?' ✅ آماده تحویل':'')+'</div>'}}
+for(const b of ALL_B){const q=S.quests[b.id];if(q&&q.state!=='done'){any=true;h+=IT+b.icon+' <b>'+q.title+'</b> — '+q.text+(q.state==='ready'?' ✅ آماده تحویل':'')+'</div>'}}
 if(!any)h+='<div class="sub">مأموریت فعالی نداری؛ کنار هر NPC برو و تعامل بزن.</div>';openPanel(h+closeBtn)}
 function showMap(){openPanel('<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر، هر ۳ آبادی و هر ۱۰ منطقه جدا با ۵۰ محدوده جدا ساخته شده‌اند؛ از دروازه شمالی شهر وارد ورودی منطقه ۱ شو، داخل هر منطقه از ورودی هر محدوده واردش شو.</div>'+
-REGIONS.map(r=>'<div class="item">'+r.icon+' <b>منطقه '+fa(r.n)+' — '+r.name+'</b> (سطح '+fa((r.n-1)*10+1)+' تا '+fa(r.n*10)+')<br>'+r.zones.map((z,i)=>fa(i+1)+'. '+z).join(' &nbsp; ')+'</div>').join('')+closeBtn)}
+REGIONS.map(r=>IT+r.icon+' <b>منطقه '+fa(r.n)+' — '+r.name+'</b> (سطح '+fa((r.n-1)*10+1)+' تا '+fa(r.n*10)+')<br>'+r.zones.map((z,i)=>fa(i+1)+'. '+z).join(' &nbsp; ')+'</div>').join('')+closeBtn)}
 document.querySelectorAll('.qb').forEach(btn=>btn.addEventListener('click',()=>{beep(620);const p=btn.dataset.p;
-if(p==='bag'){const L=lootHtml();openPanel('<h2>🎒 کیف</h2><div class="item">🧪 معجون جان: '+fa(S.pot)+'<br>🦴 پوست خاکستر: '+fa(S.skin)+L.rows+'<br>🪙 سکه: '+fa(S.coins)+'</div><div class="row"><button class="btn gold" onclick="drink()">🧪 خوردن معجون</button>'+(L.total>0?'<button class="btn" onclick="sellLoot()">💰 فروش همه مواد (🪙 '+fa(L.total)+')</button>':'')+'</div>'+closeBtn)}
+if(p==='bag'){const L=lootHtml();openPanel('<h2>🎒 کیف</h2><div class="item">🧪 معجون جان: '+fa(S.pot)+'<br>🦴 پوست خاکستر: '+fa(S.skin)+L.rows+'<br>🪙 سکه: '+fa(S.coins)+'</div><div class="row"><button class="btn gold" onclick="drink()">🧪 خوردن معجون</button>'+(L.total>0?BTN+'sellLoot()">💰 فروش همه مواد (🪙 '+fa(L.total)+')</button>':'')+'</div>'+closeBtn)}
 if(p==='quests'){let h='<h2>📜 مأموریت‌ها</h2>';let any=false;
-for(const b of ALL_B){const q=S.quests[b.id];if(q&&q.state!=='done'){any=true;h+='<div class="item">'+b.icon+' <b>'+q.title+'</b> — '+q.text+(q.state==='ready'?' ✅ آماده تحویل':'')+'</div>'}}
+for(const b of ALL_B){const q=S.quests[b.id];if(q&&q.state!=='done'){any=true;h+=IT+b.icon+' <b>'+q.title+'</b> — '+q.text+(q.state==='ready'?' ✅ آماده تحویل':'')+'</div>'}}
 if(!any)h+='<div class="sub">مأموریت فعالی نداری؛ کنار هر NPC برو و تعامل بزن.</div>';openPanel(h+closeBtn)}
 if(p==='map')openPanel('<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر، هر ۳ آبادی و هر ۱۰ منطقه جدا با ۵۰ محدوده جدا ساخته شده‌اند؛ از دروازه شمالی شهر وارد ورودی منطقه ۱ شو، داخل هر منطقه از ورودی هر محدوده واردش شو.</div>'+
-ALL_B.map(b=>'<div class="item">'+b.icon+' '+b.name+' — '+b.npc+'</div>').join('')+closeBtn);
+ALL_B.map(b=>IT+b.icon+' '+b.name+' — '+b.npc+'</div>').join('')+closeBtn);
 if(p==='menu'){const he=heroStats();openPanel('<h2>☰ منو</h2><div class="item">🧙 '+escHtml(profileName)+' — '+he.icon+' '+he.className+(he.specName?' — '+he.specName:'')+' — سطح '+fa(S.lv)+' از ۱۰۰<br>'+statsHtml(he)+'<br>⚔️ حمله فیزیکی '+fa(he.derived.physAtk)+' &nbsp; 🔮 حمله جادویی '+fa(he.derived.magAtk)+' &nbsp; 🛡️ دفاع '+fa(he.derived.physDef)+' &nbsp; ✨ دفاع جادویی '+fa(he.derived.magDef)+'<br>💥 بحرانی '+fa(he.derived.crit)+'٪ &nbsp; 💨 جاخالی '+fa(he.derived.dodge)+'٪ &nbsp; 🎯 اصابت '+fa(he.derived.accuracy)+'٪ &nbsp; ⭐ قدرت کلی '+fa(he.derived.power)+'<br>❤️ '+fa(Math.round(S.hp))+'/'+fa(maxHp())+' &nbsp; 🔷 '+fa(Math.round(S.mp))+'/'+fa(maxMp())+'</div>'+
-'<div class="row"><button class="btn" onclick="showQuests()">📜 مأموریت‌ها</button><button class="btn" onclick="showMap()">🌍 نقشه</button></div>'+
-'<div class="row"><button class="btn" onclick="showSkills()">✨ مهارت‌ها</button><button class="btn" onclick="showSpec()">🌟 تخصص'+(S.spec?' — '+heroStats().specName:S.lv>=10?' — انتخاب کن!':' 🔒 سطح ۱۰')+'</button></div><div class="row"><button class="btn" onclick="toggleHeroStyle()">🧑 قهرمان: '+(S.heroStyle?'کماندار زن':'شوالیه مرد')+'</button></div>'+'<div class="row"><button class="btn" onclick="cycleZoom()">🔍 زوم: '+fa(S.zoom*100)+'٪</button><button class="btn" onclick="toggleSound()">🔊 صدا: '+(S.sound?'روشن':'خاموش')+'</button></div>'+
-'<div class="row"><button class="btn" onclick="showOnline()">💬 اجتماع و گفتگوی جهانی ('+fa(onlineCount())+')</button><button class="btn" onclick="signOutAccount()">↩️ خروج از حساب</button></div>'+'<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button><button class="btn" onclick="resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}}));
+'<div class="row"><button class="btn" onclick="showQuests()">📜 مأموریت‌ها</button>'+BTN+'showMap()">🌍 نقشه</button></div>'+
+'<div class="row"><button class="btn" onclick="showSkills()">✨ مهارت‌ها</button>'+BTN+'showSpec()">🌟 تخصص'+(S.spec?' — '+heroStats().specName:S.lv>=10?' — انتخاب کن!':' 🔒 سطح ۱۰')+'</button></div><div class="row"><button class="btn" onclick="toggleHeroStyle()">🧑 قهرمان: '+(S.heroStyle?'کماندار زن':'شوالیه مرد')+'</button></div>'+'<div class="row"><button class="btn" onclick="cycleZoom()">🔍 زوم: '+fa(S.zoom*100)+'٪</button>'+BTN+'toggleSound()">🔊 صدا: '+(S.sound?'روشن':'خاموش')+'</button></div>'+
+'<div class="row"><button class="btn" onclick="showOnline()">💬 اجتماع و گفتگوی جهانی ('+fa(onlineCount())+')</button>'+BTN+'signOutAccount()">↩️ خروج از حساب</button></div>'+'<div class="row"><button class="btn" onclick="goFountain()">⛲ برگشت به فواره</button>'+BTN+'resetSave()">🗑️ شروع تازه</button></div>'+closeBtn)}}));
 function drink(){if(S.pot<1)return toast('معجون نداری!');S.pot--;S.hp=clamp(S.hp+60,0,maxHp());hud();save();toast('🧪 +۶۰ جان');closePanel()}
 $('pot').addEventListener('click',drink);
 function toggleHeroStyle(){S.heroStyle=S.heroStyle?0:1; S.hp=clamp(S.hp,0,maxHp());S.mp=clamp(S.mp,0,maxMp());save();closePanel();toast(S.heroStyle?'🏹 قهرمان کماندار زن انتخاب شد':'⚔️ قهرمان شوالیه مرد انتخاب شد')}
@@ -991,6 +990,8 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_6-jModjPqRglQfAiHJc5iw_9Ifh-VAM';
 let supabase=null,currentUser=null,profileName='Eron',heroExists=false,profileLoadedName='',presenceChannel=null,cloudSaveRevision=null,legacySave=null,cloudSaveTimer=null,cloudSaving=false,lastPresenceAt=0,lastPresenceKey='';
 const remotePlayers=new Map();
 function onlineCount(){return 1+remotePlayers.size}
+const nm24=v=>String(v||'ماجراجو').slice(0,24);
+const BTN='<button class="btn" onclick="',IT='<div class="item">';
 const escHtml=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setOnlineBadge(){const e=$('onlineBadge');e.style.display=currentUser?'block':'none';
 e.textContent='🟢 آنلاین • '+fa(onlineCount())+' بازیکن'}
@@ -1016,7 +1017,7 @@ if(city.heroCreated||validHeroName(city.heroName))heroExists=true;
 if(city.quests&&typeof city.quests==='object')S.quests=city.quests;
 if(city.done&&typeof city.done==='object')S.done=city.done;
 if(city.loot&&typeof city.loot==='object')S.loot=city.loot;
-if(Array.isArray(city.friends))S.friends=sanitizeFriends(city.friends);if(city.party!==undefined)S.party=sanitizeParty(city.party);
+if(Array.isArray(city.friends))S.friends=sanitizeFriends(city.friends);if(city.party!==undefined)S.party=sanitizeParty(city.party);if(city.guild!==undefined)S.guild=sanitizeGuild(city.guild);
 hud()}
 async function loadAccountData(){
 try{
@@ -1094,7 +1095,7 @@ const list=Array.isArray(metas)?metas:[metas];
 const meta=list.filter(Boolean).sort((a,b)=>String(b.last_seen||'').localeCompare(String(a.last_seen||'')))[0];
 if(!meta||!(['city','grainfield','rootwood','ironhollow'].includes(meta.scene)||/^[rz]\d+(_\d+)?$/.test(meta.scene))||!isFinite(meta.x)||!isFinite(meta.y))continue;
 seen.add(id);const old=remotePlayers.get(id);
-remotePlayers.set(id,{id,name:String(meta.display_name||'ماجراجو').slice(0,24),
+remotePlayers.set(id,{id,name:nm24(meta.display_name),
 lv:Math.max(1,Number(meta.player_level)||1),style:meta.hero_style?1:0,
 x:old&&old.scene===meta.scene?old.x:Number(meta.x),y:old&&old.scene===meta.scene?old.y:Number(meta.y),tx:Number(meta.x),ty:Number(meta.y),
 scene:meta.scene,face:meta.face||'s',dir:meta.dir<0?-1:1,moving:!!meta.moving,running:!!meta.running,phase:old?old.phase:0})}
@@ -1120,7 +1121,8 @@ presenceChannel.on('presence',{event:'sync'},rebuildRemotePlayers)
 .on('presence',{event:'join'},rebuildRemotePlayers)
 .on('presence',{event:'leave'},rebuildRemotePlayers)
 .on('broadcast',{event:'chat'},({payload})=>{if(payload&&payload.text)pushChat(payload.name,payload.lv,payload.text,false)})
-.on('broadcast',{event:'party'},({payload})=>onPartyMsg(payload));
+.on('broadcast',{event:'party'},({payload})=>onPartyMsg(payload))
+.on('broadcast',{event:'guild'},({payload})=>onGuildMsg(payload));
 await new Promise(resolve=>{
 const timer=setTimeout(resolve,8000);
 presenceChannel.subscribe(async status=>{
@@ -1169,7 +1171,7 @@ if(upErr){const {error:updErr}=await supabase.from('player_profiles')
 if(updErr)throw updErr}}
 const e=classStats(pickedClass,'',1),derived=serverStats&&serverStats.derived?serverStats.derived:e.derived;
 Object.assign(S,{lv:1,xp:0,coins:100,hp:derived.maxHp,mp:derived.maxMp,pot:3,atkBonus:0,defBonus:0,skin:0,loot:{},
-cls:pickedClass,spec:'',party:null,heroName:name,heroCreated:1,heroStyle:pickedClass==='ranger'?1:0,quests:{},done:{},px:1024,py:1160});
+cls:pickedClass,spec:'',party:null,guild:null,heroName:name,heroCreated:1,heroStyle:pickedClass==='ranger'?1:0,quests:{},done:{},px:1024,py:1160});
 scene='city';curB=null;hero.x=1024;hero.y=1160;hero.face='s';
 heroExists=true;profileName=name;$('heroName').textContent=name;
 try{localStorage.setItem('etranom-ashcity-v118',JSON.stringify(S))}catch(err){}
@@ -1207,63 +1209,73 @@ finally{setAuthBusy(false)}}
 $('authCard').addEventListener('submit',e=>{e.preventDefault();authAction(false)});
 $('signupBtn').addEventListener('click',()=>authAction(true));
 const chatLog=[];let lastChatAt=0;
-function chatRows(){return chatLog.length?chatLog.map(m=>'<div class="item" style="margin-top:6px">'+(m.mine?'🧙':'🟢')+' <b>'+escHtml(m.name)+'</b> — سطح '+fa(m.lv)+'<br>'+escHtml(m.text)+'</div>').join(''):'<div class="item">هنوز پیامی نیست؛ اولین پیام جهانی را بفرست.</div>'}
-function pushChat(name,lv,text,mine){chatLog.push({name:String(name||'ماجراجو').slice(0,24),lv:Math.max(1,+lv||1),text:String(text||'').slice(0,160),mine:!!mine});if(chatLog.length>30)chatLog.shift();const el=$('chatLog');if(el){el.innerHTML=chatRows();el.scrollTop=el.scrollHeight}}
+function chatRows(){return chatLog.length?chatLog.map(m=>'<div class="item" style="margin-top:6px">'+(m.mine?'🧙':'🟢')+' <b>'+escHtml(m.name)+'</b> — سطح '+fa(m.lv)+'<br>'+escHtml(m.text)+'</div>').join(''):IT+'هنوز پیامی نیست؛ اولین پیام جهانی را بفرست.</div>'}
+function pushChat(name,lv,text,mine){chatLog.push({name:nm24(name),lv:Math.max(1,+lv||1),text:String(text||'').slice(0,160),mine:!!mine});if(chatLog.length>30)chatLog.shift();const el=$('chatLog');if(el){el.innerHTML=chatRows();el.scrollTop=el.scrollHeight}}
 async function sendChat(){const inp=$('chatInput');if(!inp)return;const text=inp.value.trim().slice(0,160);if(!text)return;if(Date.now()-lastChatAt<1500)return toast('کمی صبر کن و دوباره بفرست.');if(!presenceChannel||!currentUser)return toast('اتصال آنلاین برقرار نیست.');lastChatAt=Date.now();inp.value='';pushChat(profileName,S.lv,text,true);try{await presenceChannel.send({type:'broadcast',event:'chat',payload:{name:profileName,lv:S.lv,text}})}catch(e){toast('پیام فرستاده نشد؛ اینترنت را بررسی کن.')}}
-function sanitizeFriends(list){const seen=new Set(),out=[];for(const f of list||[]){if(!f||typeof f.id!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(f.id)||seen.has(f.id))continue;if(currentUser&&f.id===currentUser.id)continue;seen.add(f.id);out.push({id:f.id,name:String(f.name||'ماجراجو').slice(0,24)});if(out.length>=50)break}return out}
+function sanitizeFriends(list){const seen=new Set(),out=[];for(const f of list||[]){if(!f||typeof f.id!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(f.id)||seen.has(f.id))continue;if(currentUser&&f.id===currentUser.id)continue;seen.add(f.id);out.push({id:f.id,name:nm24(f.name)});if(out.length>=50)break}return out}
 function friendBtn(id){if(!/^[A-Za-z0-9-]{8,64}$/.test(id))return'';const isF=(S.friends||[]).some(f=>f.id===id);return ' <button class="btn" style="padding:4px 10px" onclick="toggleFriend(\''+id+'\')">'+(isF?'💔 حذف دوست':'🤝 افزودن دوست')+'</button>'}
 function toggleFriend(id){S.friends=sanitizeFriends(S.friends);const i=S.friends.findIndex(f=>f.id===id);
 if(i>=0){const n=S.friends[i].name;S.friends.splice(i,1);toast('💔 '+n+' از دوستان حذف شد.')}
 else{const rp=remotePlayers.get(id);if(!rp)return toast('این بازیکن دیگر آنلاین نیست.');if(S.friends.length>=50)return toast('فهرست دوستان پر است (۵۰ نفر).');S.friends.push({id,name:rp.name});toast('🤝 '+rp.name+' به دوستان اضافه شد.')}
 save();showOnline()}
-function friendsRows(){const list=sanitizeFriends(S.friends);if(!list.length)return'<div class="item">هنوز دوستی نداری؛ از بازیکن‌های آنلاین بالا با دکمهٔ «افزودن دوست» اضافه کن.</div>';
-return list.map(f=>{const rp=remotePlayers.get(f.id);return'<div class="item">'+(rp?'🟢':'⚪')+' <b>'+escHtml(rp?rp.name:f.name)+'</b> — '+(rp?'آنلاین — سطح '+fa(rp.lv)+' — '+sceneName(rp.scene):'آفلاین')+friendBtn(f.id)+'</div>'}).join('')}
-let pendingInvite=null;
-function sanitizeParty(p){if(!p||typeof p!=='object'||typeof p.leaderId!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(p.leaderId)||!Array.isArray(p.members))return null;const seen=new Set(),mem=[];for(const m of p.members){if(!m||typeof m.id!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(m.id)||seen.has(m.id))continue;seen.add(m.id);mem.push({id:m.id,name:String(m.name||'ماجراجو').slice(0,24)});if(mem.length>=5)break}if(!mem.some(m=>m.id===p.leaderId))return null;return{leaderId:p.leaderId,members:mem}}
-function myParty(){S.party=sanitizeParty(S.party);if(S.party&&currentUser&&!S.party.members.some(m=>m.id===currentUser.id))S.party=null;return S.party}
-function partySend(kind,to,extra){if(presenceChannel&&currentUser)presenceChannel.send({type:'broadcast',event:'party',payload:{kind,to,from:currentUser.id,name:profileName,lv:S.lv,...(extra||{})}}).catch(()=>{})}
-function partyBtn(id){if(!/^[A-Za-z0-9-]{8,64}$/.test(id))return'';const p=myParty();if(p&&p.members.some(m=>m.id===id))return' <span class="btn">👥 هم‌گروه</span>';if(p&&currentUser&&p.leaderId!==currentUser.id)return'';if(p&&p.members.length>=5)return'';return' <button class="btn" onclick="inviteParty(\''+id+'\')">👥 دعوت به گروه</button>'}
-function inviteParty(id){const rp=remotePlayers.get(id);if(!rp)return toast('این بازیکن دیگر آنلاین نیست.');let p=myParty();if(!p){p=S.party={leaderId:currentUser.id,members:[{id:currentUser.id,name:profileName}]};save()}if(p.members.length>=5)return toast('گروه پر است (۵ نفر).');partySend('invite',id);toast('👥 دعوت گروه برای '+rp.name+' فرستاده شد.')}
-function acceptInvite(){const inv=pendingInvite;pendingInvite=null;if(!inv)return;S.party={leaderId:inv.from,members:[{id:inv.from,name:inv.name},{id:currentUser.id,name:profileName}]};save();partySend('accept',inv.from);toast('👥 به گروه '+inv.name+' پیوستی.');showOnline()}
-function declineInvite(){const inv=pendingInvite;pendingInvite=null;if(inv)partySend('decline',inv.from);showOnline()}
-function leaveParty(){const p=myParty();if(!p)return;if(p.leaderId===currentUser.id){for(const m of p.members)if(m.id!==currentUser.id)partySend('disband',m.id);toast('👥 گروه منحل شد.')}else{partySend('leave',p.leaderId);toast('👥 از گروه بیرون آمدی.')}S.party=null;save();showOnline()}
-function kickParty(id){const p=myParty();if(!p||p.leaderId!==currentUser.id)return;p.members=p.members.filter(m=>m.id!==id);partySend('kick',id);for(const m of p.members)if(m.id!==currentUser.id)partySend('roster',m.id,{members:p.members});save();showOnline()}
-function onPartyMsg(pl){if(!pl||!currentUser||pl.to!==currentUser.id||typeof pl.from!=='string')return;const p=myParty();
-if(pl.kind==='invite'){if(p){partySend('decline',pl.from);return}pendingInvite={from:pl.from,name:String(pl.name||'ماجراجو').slice(0,24),lv:Math.max(1,+pl.lv||1)};toast('👥 '+pendingInvite.name+' تو را به گروه دعوت کرد؛ در پنل اجتماع بپذیر یا رد کن.');if(panelOpen)showOnline()}
-else if(pl.kind==='accept'&&p&&p.leaderId===currentUser.id){if(p.members.length<5&&!p.members.some(m=>m.id===pl.from))p.members.push({id:pl.from,name:String(pl.name||'ماجراجو').slice(0,24)});save();for(const m of p.members)if(m.id!==currentUser.id)partySend('roster',m.id,{members:p.members});toast('👥 '+String(pl.name||'بازیکن').slice(0,24)+' به گروه پیوست.');if(panelOpen)showOnline()}
-else if(pl.kind==='decline')toast('👥 دعوت گروه رد شد.');
-else if(pl.kind==='leave'&&p&&p.leaderId===currentUser.id){p.members=p.members.filter(m=>m.id!==pl.from);save();for(const m of p.members)if(m.id!==currentUser.id)partySend('roster',m.id,{members:p.members});if(panelOpen)showOnline()}
-else if(pl.kind==='roster'&&p&&pl.from===p.leaderId){const np=sanitizeParty({leaderId:p.leaderId,members:pl.members});if(np){S.party=np;save();if(panelOpen)showOnline()}}
-else if(pl.kind==='kick'||pl.kind==='disband'){S.party=null;save();toast(pl.kind==='kick'?'👥 از گروه بیرون شدی.':'👥 گروه منحل شد.');if(panelOpen)showOnline()}}
-function partyRows(){const p=myParty();let out='';
-if(pendingInvite)out+='<div class="item">👥 <b>'+escHtml(pendingInvite.name)+'</b> — سطح '+fa(pendingInvite.lv)+' تو را به گروه دعوت کرده است. <button class="btn" onclick="acceptInvite()">✅ پذیرفتن</button> <button class="btn" onclick="declineInvite()">❌ رد کردن</button></div>';
-if(!p)return out+'<div class="item">هنوز گروهی نداری؛ از بازیکن‌های آنلاین بالا با دکمهٔ «دعوت به گروه» گروه بساز (حداکثر ۵ نفر).</div>';
-out+=p.members.map(m=>{const me=currentUser&&m.id===currentUser.id,rp=remotePlayers.get(m.id);return'<div class="item">'+(m.id===p.leaderId?'👑':'👥')+' <b>'+escHtml(me?profileName:(rp?rp.name:m.name))+'</b>'+(me?' (تو)':'')+' — '+(me?'سطح '+fa(S.lv):rp?'آنلاین — سطح '+fa(rp.lv)+' — '+sceneName(rp.scene):'آفلاین')+(currentUser&&p.leaderId===currentUser.id&&!me?' <button class="btn" onclick="kickParty(\''+m.id+'\')">بیرون کردن</button>':'')+'</div>'}).join('');
-out+='<div class="row"><button class="btn" onclick="leaveParty()">'+(currentUser&&p.leaderId===currentUser.id?'👥 انحلال گروه':'👥 ترک گروه')+'</button></div>';return out}
+function friendsRows(){const list=sanitizeFriends(S.friends);if(!list.length)returnIT+'هنوز دوستی نداری؛ از بازیکن‌های آنلاین بالا با دکمهٔ «افزودن دوست» اضافه کن.</div>';
+return list.map(f=>{const rp=remotePlayers.get(f.id);returnIT+(rp?'🟢':'⚪')+' <b>'+escHtml(rp?rp.name:f.name)+'</b> — '+(rp?'آنلاین — سطح '+fa(rp.lv)+' — '+sceneName(rp.scene):'آفلاین')+friendBtn(f.id)+'</div>'}).join('')}
+const GRP={party:{cap:5,icon:'👥',label:'گروه'},guild:{cap:30,icon:'🏰',label:'انجمن'}},PEND={party:null,guild:null};
+function sanitizeGrp(g,cap,named){if(!g||typeof g!=='object'||typeof g.leaderId!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(g.leaderId)||!Array.isArray(g.members))return null;const name=named?String(g.name||'').trim().slice(0,24):'';if(named&&name.length<2)return null;const seen=new Set(),mem=[];for(const m of g.members){if(!m||typeof m.id!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(m.id)||seen.has(m.id))continue;seen.add(m.id);mem.push({id:m.id,name:nm24(m.name)});if(mem.length>=cap)break}if(!mem.some(m=>m.id===g.leaderId))return null;return named?{name,leaderId:g.leaderId,members:mem}:{leaderId:g.leaderId,members:mem}}
+function sanitizeParty(p){return sanitizeGrp(p,5,false)}
+function sanitizeGuild(g){return sanitizeGrp(g,30,true)}
+function myGrp(k){S[k]=k==='guild'?sanitizeGuild(S[k]):sanitizeParty(S[k]);if(S[k]&&currentUser&&!S[k].members.some(m=>m.id===currentUser.id))S[k]=null;return S[k]}
+function myParty(){return myGrp('party')}function myGuild(){return myGrp('guild')}
+function grpSend(k,kind,to,extra){if(presenceChannel&&currentUser)presenceChannel.send({type:'broadcast',event:k,payload:{kind,to,from:currentUser.id,name:profileName,lv:S.lv,...(extra||{})}}).catch(()=>{})}
+function grpBtn(k,id){if(!/^[A-Za-z0-9-]{8,64}$/.test(id))return'';const g=myGrp(k),c=GRP[k];if(g&&g.members.some(m=>m.id===id))return' <span class="btn">'+c.icon+' هم‌'+c.label+'</span>';if(!g&&k==='guild')return'';if(g&&currentUser&&g.leaderId!==currentUser.id)return'';if(g&&g.members.length>=c.cap)return'';return' <button class="btn" onclick="inviteGrp(\''+k+'\',\''+id+'\')">'+c.icon+' دعوت به '+c.label+'</button>'}
+function partyBtn(id){return grpBtn('party',id)}function guildBtn(id){return grpBtn('guild',id)}
+function inviteGrp(k,id){const rp=remotePlayers.get(id);if(!rp)return toast('این بازیکن دیگر آنلاین نیست.');let g=myGrp(k);if(!g){if(k==='guild')return;g=S.party={leaderId:currentUser.id,members:[{id:currentUser.id,name:profileName}]};save()}if(g.members.length>=GRP[k].cap)return toast(GRP[k].label+' پر است ('+fa(GRP[k].cap)+' نفر).');grpSend(k,'invite',id,k==='guild'?{guildName:g.name}:null);toast(GRP[k].icon+' دعوت '+GRP[k].label+' برای '+rp.name+' فرستاده شد.')}
+function createGuild(){const inp=$('guildNameInput'),name=inp?inp.value.trim().slice(0,24):'';if(name.length<2)return toast('نام انجمن باید دست‌کم ۲ نویسه باشد.');if(myGuild())return toast('همین حالا عضو یک انجمن هستی.');S.guild={name,leaderId:currentUser.id,members:[{id:currentUser.id,name:profileName}]};save();toast('🏰 انجمن «'+name+'» ساخته شد؛ از بازیکن‌های آنلاین دعوت کن.');showOnline()}
+function acceptGrp(k){const inv=PEND[k];PEND[k]=null;if(!inv)return;const base={leaderId:inv.from,members:[{id:inv.from,name:inv.name},{id:currentUser.id,name:profileName}]};S[k]=k==='guild'?{name:inv.guildName,...base}:base;save();grpSend(k,'accept',inv.from);toast(GRP[k].icon+' به '+GRP[k].label+(k==='guild'?' «'+inv.guildName+'»':' '+inv.name)+' پیوستی.');showOnline()}
+function declineGrp(k){const inv=PEND[k];PEND[k]=null;if(inv)grpSend(k,'decline',inv.from);showOnline()}
+function rosterGrp(k,g){for(const m of g.members)if(m.id!==currentUser.id)grpSend(k,'roster',m.id,{members:g.members,guildName:g.name})}
+function leaveGrp(k){const g=myGrp(k);if(!g)return;if(g.leaderId===currentUser.id){for(const m of g.members)if(m.id!==currentUser.id)grpSend(k,'disband',m.id);toast(GRP[k].icon+' '+GRP[k].label+' منحل شد.')}else{grpSend(k,'leave',g.leaderId);toast(GRP[k].icon+' از '+GRP[k].label+' بیرون آمدی.')}S[k]=null;save();showOnline()}
+function leaveParty(){leaveGrp('party')}function leaveGuild(){leaveGrp('guild')}
+function kickGrp(k,id){const g=myGrp(k);if(!g||g.leaderId!==currentUser.id)return;g.members=g.members.filter(m=>m.id!==id);grpSend(k,'kick',id);rosterGrp(k,g);save();showOnline()}
+function kickParty(id){kickGrp('party',id)}function kickGuild(id){kickGrp('guild',id)}
+function onGrpMsg(k,pl){if(!pl||!currentUser||pl.to!==currentUser.id||typeof pl.from!=='string')return;const g=myGrp(k),c=GRP[k];
+if(pl.kind==='invite'){if(g){grpSend(k,'decline',pl.from);return}PEND[k]={from:pl.from,name:nm24(pl.name),lv:Math.max(1,+pl.lv||1),guildName:String(pl.guildName||'انجمن').trim().slice(0,24)};toast(c.icon+' '+PEND[k].name+' تو را به '+c.label+(k==='guild'?' «'+PEND[k].guildName+'»':'')+' دعوت کرد؛ در پنل اجتماع بپذیر یا رد کن.');if(panelOpen)showOnline()}
+else if(pl.kind==='accept'&&g&&g.leaderId===currentUser.id){if(g.members.length<c.cap&&!g.members.some(m=>m.id===pl.from))g.members.push({id:pl.from,name:nm24(pl.name)});save();rosterGrp(k,g);toast(c.icon+' '+String(pl.name||'بازیکن').slice(0,24)+' به '+c.label+' پیوست.');if(panelOpen)showOnline()}
+else if(pl.kind==='decline')toast(c.icon+' دعوت '+c.label+' رد شد.');
+else if(pl.kind==='leave'&&g&&g.leaderId===currentUser.id){g.members=g.members.filter(m=>m.id!==pl.from);save();rosterGrp(k,g);if(panelOpen)showOnline()}
+else if(pl.kind==='roster'&&g&&pl.from===g.leaderId){const ng=k==='guild'?sanitizeGuild({name:pl.guildName||g.name,leaderId:g.leaderId,members:pl.members}):sanitizeParty({leaderId:g.leaderId,members:pl.members});if(ng){S[k]=ng;save();if(panelOpen)showOnline()}}
+else if(pl.kind==='kick'||pl.kind==='disband'){S[k]=null;save();toast(pl.kind==='kick'?c.icon+' از '+c.label+' بیرون شدی.':c.icon+' '+c.label+' منحل شد.');if(panelOpen)showOnline()}}
+function onPartyMsg(pl){onGrpMsg('party',pl)}function onGuildMsg(pl){onGrpMsg('guild',pl)}
+function grpRows(k){const g=myGrp(k),c=GRP[k],inv=PEND[k];let out='';
+if(inv)out+=IT+c.icon+' <b>'+escHtml(inv.name)+'</b> — سطح '+fa(inv.lv)+' تو را به '+c.label+(k==='guild'?' «'+escHtml(inv.guildName)+'»':'')+' دعوت کرده است. <button class="btn" onclick="acceptGrp(\''+k+'\')">✅ پذیرفتن</button> <button class="btn" onclick="declineGrp(\''+k+'\')">❌ رد کردن</button></div>';
+if(!g)return out+(k==='guild'?IT+'هنوز انجمنی نداری؛ نام انجمنت را بنویس و بساز، بعد از بازیکن‌های آنلاین دعوت کن (حداکثر ۳۰ نفر).</div><div class="row"><input id="guildNameInput" maxlength="24" placeholder="نام انجمن…" class="tin"><button class="btn gold" style="flex:0 0 auto" onclick="createGuild()">🏰 ساخت انجمن</button></div>':IT+'هنوز گروهی نداری؛ از بازیکن‌های آنلاین بالا با دکمهٔ «دعوت به گروه» گروه بساز (حداکثر ۵ نفر).</div>');
+out+=g.members.map(m=>{const me=currentUser&&m.id===currentUser.id,rp=remotePlayers.get(m.id);returnIT+(m.id===g.leaderId?'👑':c.icon)+' <b>'+escHtml(me?profileName:(rp?rp.name:m.name))+'</b>'+(me?' (تو)':'')+' — '+(me?'سطح '+fa(S.lv):rp?'آنلاین — سطح '+fa(rp.lv)+' — '+sceneName(rp.scene):'آفلاین')+(currentUser&&g.leaderId===currentUser.id&&!me?' <button class="btn" onclick="kickGrp(\''+k+'\',\''+m.id+'\')">بیرون کردن</button>':'')+'</div>'}).join('');
+out+='<div class="row"><button class="btn" onclick="leaveGrp(\''+k+'\')">'+c.icon+' '+(currentUser&&g.leaderId===currentUser.id?'انحلال '+c.label:'ترک '+c.label)+'</button></div>';return out}
+function partyRows(){return grpRows('party')}function guildRows(){return grpRows('guild')}
 let _lbSynced='';
 function syncProfileLevel(){if(!supabase||!currentUser||!heroExists)return;const key=S.lv+'|'+S.cls;if(key===_lbSynced)return;_lbSynced=key;
 supabase.from('player_profiles').update({player_level:S.lv,player_class:S.cls,updated_at:new Date().toISOString()}).eq('user_id',currentUser.id)
 .then(({error})=>{if(error)_lbSynced=''},()=>{_lbSynced=''})}
 function lbRows(list){const medals=['🥇','🥈','🥉'];
 return list.map((p,i)=>{const cls=classIdFromValue(p.player_class),mine=currentUser&&p.user_id===currentUser.id;
-return '<div class="item"'+(mine?' style="border-color:#ffd75e"':'')+'>'+(medals[i]||fa(i+1)+'.')+' <b>'+escHtml(String(p.display_name||'ماجراجو').slice(0,24))+'</b>'+(mine?' (تو)':'')+' — سطح '+fa(Math.max(1,+p.player_level||1))+(cls?' — '+CLASS_STATS[cls].name:'')+'</div>'}).join('')}
+return '<div class="item"'+(mine?' style="border-color:#ffd75e"':'')+'>'+(medals[i]||fa(i+1)+'.')+' <b>'+escHtml(nm24(p.display_name))+'</b>'+(mine?' (تو)':'')+' — سطح '+fa(Math.max(1,+p.player_level||1))+(cls?' — '+CLASS_STATS[cls].name:'')+'</div>'}).join('')}
 async function loadLeaderboard(){const el=$('lbRows');if(!el)return;
-if(!supabase||!currentUser){el.innerHTML='<div class="item">برای دیدن رتبه‌بندی باید آنلاین باشی.</div>';return}
+if(!supabase||!currentUser){el.innerHTML=IT+'برای دیدن رتبه‌بندی باید آنلاین باشی.</div>';return}
 syncProfileLevel();
 try{const {data,error}=await supabase.from('player_profiles')
 .select('user_id,display_name,player_level,player_class').order('player_level',{ascending:false}).limit(20);
 if(error)throw error;
 const list=(data||[]).filter(p=>p&&p.display_name);
-el.innerHTML=list.length?lbRows(list):'<div class="item">هنوز رتبه‌ای ثبت نشده است.</div>';
-}catch(e){el.innerHTML='<div class="item">جدول رتبه‌بندی فعلاً در دسترس نیست؛ کمی بعد دوباره باز کن.</div>'}}
+el.innerHTML=list.length?lbRows(list):IT+'هنوز رتبه‌ای ثبت نشده است.</div>';
+}catch(e){el.innerHTML=IT+'جدول رتبه‌بندی فعلاً در دسترس نیست؛ کمی بعد دوباره باز کن.</div>'}}
 function showOnline(){
-const rows=[...remotePlayers.values()].map(rp=>'<div class="item">🟢 <b>'+escHtml(rp.name)+'</b> — سطح '+fa(rp.lv)+' — '+(sceneName(rp.scene))+friendBtn(rp.id)+partyBtn(rp.id)+'</div>').join('');
+const rows=[...remotePlayers.values()].map(rp=>IT+'🟢 <b>'+escHtml(rp.name)+'</b> — سطح '+fa(rp.lv)+' — '+(sceneName(rp.scene)) +friendBtn(rp.id)+partyBtn(rp.id)+guildBtn(rp.id)+'</div>').join('');
 openPanel('<h2>💬 اجتماع و گفتگوی جهانی</h2><div class="sub">تو: <b>'+escHtml(profileName)+'</b> — سطح '+fa(S.lv)+' — الان '+fa(onlineCount())+' بازیکن آنلاین است.</div>'+
-(rows||'<div class="item">فعلاً بازیکن دیگری آنلاین نیست؛ وقتی کسی وارد شود همین‌جا و روی نقشه دیده می‌شود.</div>')+
-'<h3 style="margin:12px 0 4px">👥 گروه من ('+fa((myParty()?myParty().members.length:0))+' از ۵)</h3>'+partyRows()+'<h3 style="margin:12px 0 4px">🤝 دوستان من ('+fa(sanitizeFriends(S.friends).length)+' از ۵۰)</h3>'+friendsRows()+
-'<h3 style="margin:12px 0 4px">🏆 رتبه‌بندی قهرمان‌ها (۲۰ نفر برتر)</h3><div id="lbRows"><div class="item">در حال بارگذاری رتبه‌بندی…</div></div>'+
+(rows||IT+'فعلاً بازیکن دیگری آنلاین نیست؛ وقتی کسی وارد شود همین‌جا و روی نقشه دیده می‌شود.</div>')+
+'<h3>🏰 انجمن من'+(myGuild()?' «'+escHtml(myGuild().name)+'»':'')+' ('+fa((myGuild()?myGuild().members.length:0))+' از ۳۰)</h3>'+guildRows()+'<h3>👥 گروه من ('+fa((myParty()?myParty().members.length:0))+' از ۵)</h3>'+partyRows()+'<h3>🤝 دوستان من ('+fa(sanitizeFriends(S.friends).length)+' از ۵۰)</h3>'+friendsRows()+
+'<h3>🏆 رتبه‌بندی قهرمان‌ها (۲۰ نفر برتر)</h3><div id="lbRows"><div class="item">در حال بارگذاری رتبه‌بندی…</div></div>'+
 '<div id="chatLog" style="max-height:38dvh;overflow:auto;margin-top:10px">'+chatRows()+'</div>'+
-'<div class="row"><input id="chatInput" maxlength="160" placeholder="پیام به همه بازیکن‌های آنلاین…" style="flex:1;min-width:0;border:2px solid #d4af3788;border-radius:14px;background:#0f0a22;color:#fff;padding:12px;font:800 15px Vazirmatn,Tahoma" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn gold" style="flex:0 0 auto" onclick="sendChat()">فرستادن</button></div>'+closeBtn);
+'<div class="row"><input id="chatInput" maxlength="160" placeholder="پیام به همه بازیکن‌های آنلاین…" class="tin" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn gold" style="flex:0 0 auto" onclick="sendChat()">فرستادن</button></div>'+closeBtn);
 const el=$('chatLog');if(el)el.scrollTop=el.scrollHeight;loadLeaderboard()}
 async function signOutAccount(){
 try{await saveCloudNow();

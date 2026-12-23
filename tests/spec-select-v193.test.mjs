@@ -1,8 +1,8 @@
 import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-party-v198'"),'build v193');
-assert.ok(html.includes('content="2026-12-23-party-v198"'),'meta v193');
-assert.ok(html.includes('onclick="showSpec()"'),'spec button in menu');
+assert.ok(html.includes("const BUILD='2026-12-23-guild-v199'"),'build v193');
+assert.ok(html.includes('content="2026-12-23-guild-v199"'),'meta v193');
+assert.ok(html.includes("BTN+'showSpec()"),'spec button in menu');
 assert.ok(html.includes('function showSpec()')&&html.includes('function pickSpec(id)'),'spec panel + pick');
 assert.ok(html.includes("sp[0]!==heroStats().cls||S.spec||S.lv<10"),'guard: own class, once, lv10+');
 assert.ok(html.includes("S.spec=id;refreshHeroStats()"),'pick applies stats immediately');

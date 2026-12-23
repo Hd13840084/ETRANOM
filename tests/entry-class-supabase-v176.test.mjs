@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync, existsSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sql = readFileSync(new URL('../database/etranom-entry-stats-supabase-v176.sql', import.meta.url), 'utf8');
-assert.ok(html.includes("const BUILD='2026-12-23-party-v198'"), 'build v177');
+assert.ok(html.includes("const BUILD='2026-12-23-guild-v199'"), 'build v177');
 // exact v175 design: brand, steps, dice name, 2-column art cards, detail, one golden button
 for (const k of ['id="createGate"','id="heroNameInput"','id="randomNameBtn"','id="classGrid"','id="classDetail"','id="createHeroBtn"',
   'ETRANOM','ساخت قهرمان','۱','حساب','۲','نام و کلاس','۳','ورود به شهر','ساخت قهرمان و ورود به شهر خاکستر',
