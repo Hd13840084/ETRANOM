@@ -4,7 +4,7 @@ function ashHomeErr(e){const m=(e&&e.message)||'';return /function|relation|does
 async function ashHomeRpc(fn,args){if(!supabase||!currentUser)throw new Error('برای خانه خاکستر باید وارد حساب آنلاین باشی.');
 const{data,error}=await supabase.rpc(fn,args||{});if(error)throw error;return data}
 function ashHomeApply(r){if(r&&r.home){S.ashHome=r.home;save()}if(r&&r.state&&typeof mktApply==='function')mktApply({state:r.state})}
-const ASH_HOME_ITEMS={skin:'🦴 پوست خاکستر',pot:'🧪 معجون جان'};window.__ashHomeStorage353={regionMats:true,namedLoot:true};
+const ASH_HOME_ITEMS={skin:'🦴 پوست خاکستر',pot:'🧪 معجون جان'};window.__ashHomeStorage353={regionMats:true,namedLoot:true};window.__ashHomeExactQty354={clamped:true,noDuplicateOne:true,capacityAware:true};
 function ashHomeItemName(k){if(k&&k.startsWith('named:'))return '🎁 '+k.slice(6)+' (غنیمت نام‌دار هیولا)';if(ASH_HOME_ITEMS[k])return ASH_HOME_ITEMS[k];
 const m=/^r(\d+)$/.exec(k);if(m&&typeof REGION_LOOT!=='undefined'&&REGION_LOOT[+m[1]-1])return REGION_LOOT[+m[1]-1][1]+' '+REGION_LOOT[+m[1]-1][0];return k}
 async function showAshHome(){openPanel('<h2>🏠 خانه خاکستر</h2><div class="sub">در حال خواندن از سرور…</div>');
@@ -19,13 +19,11 @@ out+=IT+'🏠 سطح خانه: '+fa(h.lv)+' از ۱۰ &nbsp; 🔥 اخگر آت�
 const keys=Object.keys(h.storage||{}).filter(k=>(h.storage[k]||0)>0);window.__ashHomeKeys=keys;
 out+=IT+'<b>📦 انبار روح</b>'+(keys.length?keys.map((k,i)=>'<br>'+escHtml(ashHomeItemName(k))+': '+fa(h.storage[k])+
 ' <button class="btn" onclick="moveAshHomeKey('+i+',1,false)">برداشتن ۱</button>'+
-' <button class="btn" onclick="moveAshHomeKey('+i+','+Math.min(10,h.storage[k])+',false)">برداشتن '+fa(Math.min(10,h.storage[k]))+'</button>').join(''):'<br>خالی است.')+'</div>';
-out+=IT+'<b>🎒 از کوله به انبار</b><br>🦴 پوست خاکستر: '+fa(S.skin)+
-' <button class="btn" onclick="moveAshHome(\'skin\',1,true)">گذاشتن ۱</button>'+
-' <button class="btn" onclick="moveAshHome(\'skin\',10,true)">گذاشتن ۱۰</button>'+
-'<br>🧪 معجون جان: '+fa(S.pot)+
-' <button class="btn" onclick="moveAshHome(\'pot\',1,true)">گذاشتن ۱</button>'+
-' <button class="btn" onclick="moveAshHome(\'pot\',5,true)">گذاشتن ۵</button>'+ashHomeDepositRows()+'</div>';
+(h.storage[k]>1?' <button class="btn" onclick="moveAshHomeKey('+i+','+Math.min(10,h.storage[k])+',false)">برداشتن '+fa(Math.min(10,h.storage[k]))+'</button>':'')).join(''):'<br>خالی است.')+'</div>';
+const ashRemain=Math.max(0,(h.capacity||0)-(h.used||0));window.__ashHomeRemain=ashRemain;
+const ashDepBtn=(item,qty,cap)=>{const n=Math.min(cap,qty,ashRemain);return qty>0&&n>0?' <button class="btn" onclick="moveAshHome(\''+item+'\','+n+',true)">گذاشتن '+fa(n)+'</button>':''};
+out+=IT+'<b>🎒 از کوله به انبار</b>'+(ashRemain<1?'<br>انبار روح پر است؛ برای گذاشتن کالای تازه خانه را ارتقا بده.':'')+'<br>🦴 پوست خاکستر: '+fa(S.skin)+ashDepBtn('skin',S.skin,1)+(S.skin>1?ashDepBtn('skin',S.skin,10):'')+
+'<br>🧪 معجون جان: '+fa(S.pot)+ashDepBtn('pot',S.pot,1)+(S.pot>1?ashDepBtn('pot',S.pot,5):'')+ashHomeDepositRows()+'</div>'; /* v354 exact storage quantities */
 out+='<div class="row"><button class="btn gold" onclick="feedAshHome(5)">🔥 خوراندن ۵ پوست خاکستر به اخگر — اخگر +۲۰</button></div>';
 out+='<div class="row"><button class="btn" onclick="gardenAshHome()">🌱 برداشت باغ خاکستر امروز</button>'+BTN+'restAshHome()">🛏️ استراحت کنار آتشدان — جان کامل و تجربه</button></div>';
 if(h.lv<10)out+='<div class="row"><button class="btn gold" onclick="upgradeAshHome()">⬆️ ارتقای خانه — 🪙 '+fa(300*h.lv*h.lv)+' و اخگر '+fa(10*h.lv)+'</button></div>';
@@ -49,7 +47,8 @@ function ashHomeDepositRows(){let rows='';const dep=[];
 if(typeof REGION_LOOT!=='undefined')REGION_LOOT.forEach((m,i)=>{const q=(S.loot&&S.loot['r'+(i+1)])||0;if(q>0)dep.push(['r'+(i+1),m[1]+' '+m[0],q])});
 Object.entries((S.loot&&S.loot.named)||{}).filter(([,q])=>q>0).forEach(([n,q])=>dep.push(['named:'+n,'🎁 '+n+' (غنیمت نام‌دار هیولا)',q]));
 window.__ashHomeDepKeys=dep.map(d=>d[0]);
-dep.forEach((d,i)=>{rows+='<br>'+escHtml(d[1])+': '+fa(d[2])+' <button class="btn" onclick="moveAshHomeDep('+i+',1)">گذاشتن ۱</button>'+(d[2]>1?' <button class="btn" onclick="moveAshHomeDep('+i+','+Math.min(10,d[2])+')">گذاشتن '+fa(Math.min(10,d[2]))+'</button>':'')});
+const remain=window.__ashHomeRemain==null?999:window.__ashHomeRemain;
+dep.forEach((d,i)=>{const one=Math.min(1,d[2],remain),many=Math.min(10,d[2],remain);rows+='<br>'+escHtml(d[1])+': '+fa(d[2])+(one>0?' <button class="btn" onclick="moveAshHomeDep('+i+','+one+')">گذاشتن '+fa(one)+'</button>':'')+(many>one?' <button class="btn" onclick="moveAshHomeDep('+i+','+many+')">گذاشتن '+fa(many)+'</button>':'')});
 return rows} /* v353 soul storage takes region mats and named loot, not only skin/pot */
 function moveAshHomeKey(i,qty,deposit){const k=(window.__ashHomeKeys||[])[i];if(k)moveAshHome(k,qty,deposit)}
 function moveAshHomeDep(i,qty){const k=(window.__ashHomeDepKeys||[])[i];if(k)moveAshHome(k,qty,true)}

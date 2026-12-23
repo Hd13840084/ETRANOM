@@ -1,7 +1,7 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
 const sql=fs.readFileSync('database/etranom-named-loot-market-v352.sql','utf8');
-assert(/named-loot-market-v352|ash-home-storage-v353/.test(idx));
+assert(/v35[2-9]|v3[6-9]\d|v[4-9]\d\d/.test(idx));
 assert(idx.includes("'named:'+n"));assert(idx.includes("k.startsWith('named:')"));
 assert(idx.includes('__namedMarket352'));
 assert(sql.includes("p_item like 'named:%'"));

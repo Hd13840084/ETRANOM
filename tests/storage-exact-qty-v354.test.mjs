@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8');
+const home=fs.readFileSync('assets/ash-home-v210.js','utf8');
+assert(/v35[4-9]|v3[6-9]\d|v[4-9]\d\d/.test(idx));
+assert(home.includes('__ashHomeExactQty354'));
+assert(home.includes('h.storage[k]>1'));
+assert(home.includes('ashRemain'));
+assert(home.includes('Math.min(cap,qty,ashRemain)'));
+assert(home.includes('many>one'));
+assert(!home.includes("moveAshHome(\\'skin\\',10,true)"));
+assert(!home.includes("moveAshHome(\\'pot\\',5,true)"));
+assert(idx.includes('escHtml(it[0])'));
+assert(idx.includes('غنیمت نام‌دار هیولا را به دست بیاور'));
+console.log('storage-exact-qty-v354 ok');
