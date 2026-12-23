@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+const s=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=fs.readFileSync(new URL('../assets/outside-city-v217.js',import.meta.url),'utf8');
+const sql=fs.readFileSync(new URL('../database/etranom-outside-city-v217.sql',import.meta.url),'utf8');
+const a=(c,m)=>{if(!c){console.error('FAIL',m);process.exit(1)}};
+a(s.includes('outside-city-v217')&&s.includes('showGateChoice'),'build+gate choice');
+a(js.includes('20480')&&js.includes('20000'),'100x land');
+a((js.match(/خانه|کلبه|عمارت|قلعه|دژ|قصر/g)||[]).length>=20,'20 house types');
+a(js.includes('قصر تاج خاکستر')&&js.includes('کلبه چوبی'),'cabin to palace');
+a(sql.includes('primary key (district, plot)')&&sql.includes('user_id uuid not null unique'),'unique plot+player');
+a(sql.includes('etranom_outside_claim_v217')&&sql.includes('etranom_outside_upgrade_v217'),'atomic rpc');
+a(fs.existsSync(new URL('../assets/house-types-20-v217.webp',import.meta.url)),'house atlas');
+console.log('outside-city-v217 ok');

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="etranom-build" content="2026-12-23-ash-missions-v216">
+<meta name="etranom-build" content="2026-12-23-outside-city-v217">
 <link rel="preload" as="image" href="assets/ash-city-wall-gates.webp?v=172">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
 <title>ETRANOM — شهر خاکستر</title>
@@ -125,7 +125,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-ash-missions-v216';/* friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached; two contact shadows, one under each foot */
+const BUILD='2026-12-23-outside-city-v217';/* friends-v195; existing hero in Supabase profile: no forced recreation; v179 big named monster; v180 solid monster medallion body; v181 no black bands; v182 city gate arch solid; v194 tree/lamp/cart/bench solid; exit entrance ring only, no door shape; building footprint solid, natural entrance step open; legacy progress exists: never reset it; v179 smaller gate marker; v181 gate arch solid; v181 monster body solid; v181 hero-sized; v182 settlement return arch solid; v182 NPC body solid; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v182 keeper solid; v182 one gate label; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached; two contact shadows, one under each foot */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
 let W=innerWidth,H=innerHeight,DPR=1,perfScale=1;
@@ -182,10 +182,10 @@ const MOB_POINTS=[[620,900],[1428,900],[620,1320],[1428,1320],[1024,760],[1024,1
 function sceneInfo(sc){sc=sc||scene;let m=/^r(\d+)$/.exec(sc);if(m)return{kind:'hub',r:+m[1]};
 m=/^z(\d+)_(\d+)$/.exec(sc);if(m)return{kind:'zone',r:+m[1],zi:+m[2]};return null}
 const isRegionScene=()=>!!sceneInfo();
-function sceneSize(){const i=sceneInfo();return scene==='in'?indoorSize():scene==='city'?WORLD:i?(i.kind==='hub'?HUB:ZONEW):{w:2048,h:2027}}
+function sceneSize(){const i=sceneInfo();return scene==='in'?indoorSize():scene==='city'?WORLD:scene==='outside'?{w:20480,h:20000}:i?(i.kind==='hub'?HUB:ZONEW):{w:2048,h:2027}}
 function zoneObj(r,zi){const R=REGIONS[r-1];return{region:r,regionName:R.name,icon:R.icon,mob:R.mob,mobIcon:R.mobIcon,zi,name:R.zones[zi-1],lv:(r-1)*10+(zi-1)*2+1,lvMax:(r-1)*10+zi*2}}
 function sceneName(sc){const i=sceneInfo(sc);if(i){const R=REGIONS[i.r-1];return i.kind==='hub'?R.icon+' منطقه '+fa(i.r)+' — '+R.name:R.icon+' منطقه '+fa(i.r)+' — '+R.zones[i.zi-1]}
-return sc==='city'?'شهر خاکستر':SETTLEMENTS[sc]?SETTLEMENTS[sc].name:sc}
+return sc==='city'?'شهر خاکستر':sc==='outside'?'🏡 بیرون شهر؛ خانهٔ بازیکن‌ها':SETTLEMENTS[sc]?SETTLEMENTS[sc].name:sc}
 const STAT_KEYS=['str','agi','int','spi','vit','end','acc','spd','res','luk'];
 const STAT_DEFS={str:['💪','قدرت','حمله فیزیکی: هر ۱۰ امتیاز = +۸٫۵ حمله'],agi:['🌀','چابکی','هر ۱۰ امتیاز = +۱٫۸٪ بحرانی، +۱٫۵٪ جاخالی، +۲٪ اصابت'],int:['🧠','هوش','حمله جادویی و مانا: هر ۱۰ امتیاز = +۹ حمله جادویی، +۳۰ مانا'],spi:['✨','اراده','هر ۱۰ امتیاز = +۳٫۵ دفاع جادویی، +۲۰ مانا'],vit:['❤️','بنیه','جان و دفاع فیزیکی: هر ۱۰ امتیاز = +۴۰ جان، +۳٫۵ دفاع'],end:['🫁','استقامت','بازسازی جان در نبرد؛ هر ۱۰ امتیاز = +۲۰ جان، +۲٫۵ دفاع'],acc:['🎯','دقت','اصابت و بحرانی: هر ۱۰ امتیاز = +۵٪ اصابت، +۱٫۲٪ بحرانی'],spd:['💨','سرعت','ضربه اول نبرد؛ هر ۱۰ امتیاز = +۱٫۲٪ جاخالی'],res:['🛡️','مقاومت','هر ۱۰ امتیاز = +۱٫۵ دفاع فیزیکی، +۳٫۵ دفاع جادویی'],luk:['🍀','شانس','بحرانی و سکه غنیمت: هر ۱۰ امتیاز = +۱٪ بحرانی، +۵٪ سکه پیروزی']};
 const CLASS_STATS={
@@ -590,6 +590,7 @@ if(py>1600&&Math.abs(px-z.cx)>70)return true;
 if(px>z.cx-404&&px<z.cx+404&&py>1010&&py<1135)return true;
 if(dist(px,py,z.keeper[0],z.keeper[1])<36)return true;
 return false}
+if(scene==='outside')return px<120||px>20360||py<120||py>19880;
 const _si=sceneInfo();if(_si){if(px<110||px>1938||py<110||py>1917)return true;if(dist(px,py,1024,1013)<125)return true;
 if(_si.kind==='hub'){for(const g of ZONE_GATES)if(dist(px,py,g[0],g[1])<62)return true;
 if(dist(px,py,1024,1780)<62)return true}
@@ -666,6 +667,8 @@ consider({type:'zoneNext',r:i.r,zi:i.zi,x:1024,y:300,label:i.zi<5?'⬆️ ورو
 MOB_POINTS.slice(0,mobCount(i.zi)).forEach((mp,mi)=>{if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())return;
 const md=monsterDef(i.r,i.zi,mi);
 consider({type:'mob',z:{...z,mi,mob:md?md.name:z.mob,def:md},x:mp[0],y:mp[1],label:'⚔️ نبرد با '+(md?md.name+' — '+md.rankName:z.mob)+' — سطح '+fa(z.lv+(mi>=4?1:mi%2))},dist(hero.x,hero.y,mp[0],mp[1]))})}}
+else if(scene==='outside'){consider({type:'outsideGate',x:OUT_W/2,y:OUT_H-420,label:'🏰 برگشت به شهر خاکستر'},dist(hero.x,hero.y,OUT_W/2,OUT_H-420));
+const pq=plotAt(hero.x,hero.y);if(pq)consider({type:'plot',district:pq.district,plot:pq.plot,x:pq.x,y:pq.y,label:'🏡 '+DISTRICTS[pq.district-1][0]+' — قطعه '+fa(pq.plot)},pq.d)}
 else{const st=SETTLEMENTS[scene];consider({type:'center',label:st.centerLabel},dist(hero.x,hero.y,st.center[0],st.center[1]+st.center[2]));
 consider({type:'returnGate',label:'🏰 برگشت به شهر خاکستر'},dist(hero.x,hero.y,st.gate[0],st.gate[1]))}
 if(best&&bd<520)warmNear(best);if(bd<190)return best;
@@ -684,9 +687,11 @@ else toast('👑 به پایان پایتخت ابسیدین رسیدی!')}
 else if(near.type==='regionGate'){if(near.dest==='city'){travelTo('city',1024,560,'s') ;toast('🏰 از دروازه شمالی به شهر خاکستر برگشتی.')}
 else{const d=sceneInfo(near.dest);travelTo(near.dest,1024,1520,'n');toast(sceneName(near.dest))}}
 else if(near.type==='mob'){startBattle(near.z)}
+else if(near.type==='outsideGate'){travelTo('city',1024,560,'s');toast('🏰 به شهر خاکستر برگشتی.')}
+else if(near.type==='plot'){showPlot(near.district,near.plot)}
 else if(near.type==='gate'){const dest={south:'grainfield',west:'rootwood',east:'ironhollow'}[near.g.id];
 if(dest){const st=SETTLEMENTS[dest];travelTo(dest,st.spawn[0],st.spawn[1],dest==='grainfield'?'s':dest==='rootwood'?'w':'e');toast(st.icon+' وارد '+st.name+' شدی.')}
-else{travelTo('r1',1024,1520,'n');toast('🔥 از دروازه شمالی وارد ورودی منطقه ۱ — جنگل سوخته شدی.')}}}
+else{showGateChoice()}}}
 $('act').addEventListener('click',interact);
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 function clearExitSpot(b){for(const dy of[72,115,160,210,270])for(const dx of[0,-95,95,-180,180,-270,270]){const px=b.x+dx,py=Math.min(b.y+dy,1980);if(!solidAt(px,py))return{x:px,y:py}}return{x:b.x,y:b.y+72}}
@@ -1050,7 +1055,7 @@ const op=near?1:.55;if(op!==actOp){actOp=op;act.style.opacity=op}
 const cam=camera();viewBox={x0:cam.x-cam.viewW/2,x1:cam.x+cam.viewW/2,y0:cam.y-cam.viewH/2,y1:cam.y+cam.viewH/2,top:118/cam.z,bot:104/cam.z};
 x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle='#14101f';x.fillRect(0,0,W,H);
 x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);
-if(scene==='city')drawCity(cam);else if(scene==='in')drawInterior();else if(isRegionScene())drawRegionScene(cam);else drawSettlement(cam);
+if(scene==='city')drawCity(cam);else if(scene==='in')drawInterior();else if(scene==='outside')drawOutside(cam);else if(isRegionScene())drawRegionScene(cam);else drawSettlement(cam);
 x.setTransform(DPR,0,0,DPR,0,0);
 }
 const SUPABASE_URL='https://oqqhtctqzffglorurdhg.supabase.co';
@@ -1436,4 +1441,4 @@ authSay('با حساب بازی خودت وارد شو یا حساب تازه ب
 authSay('اتصال به سرور آنلاین انجام نشد؛ اینترنت را بررسی کن و صفحه را دوباره باز کن.')}
 })();
 hud();drawMini();requestAnimationFrame(frame);
-</script><script src="assets/guild-halls-v209.js?v=209"></script><script src="assets/ash-home-v210.js?v=210"></script><script src="assets/ash-wear-v211.js?v=211"></script><script src="assets/world-boss-v212.js?v=212"></script><script src="assets/monsters-all-v215.js?v=215"></script><script src="assets/ash-missions-v216.js?v=216"></script></body></html>
+</script><script src="assets/guild-halls-v209.js?v=209"></script><script src="assets/ash-home-v210.js?v=210"></script><script src="assets/ash-wear-v211.js?v=211"></script><script src="assets/world-boss-v212.js?v=212"></script><script src="assets/monsters-all-v215.js?v=215"></script><script src="assets/ash-missions-v216.js?v=216"></script><script src="assets/outside-city-v217.js?v=217"></script></body></html>
