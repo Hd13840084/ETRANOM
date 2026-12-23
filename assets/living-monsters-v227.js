@@ -132,12 +132,20 @@ function drawLivingMonster(e){const def=e.def,size=118+(e.slot%4)*10,moving=e.st
   else if(e.state==='sleep')label(e.x,e.y-size-14,'💤','#cbb8ff',20,true);
   else if(e.state==='eat')label(e.x,e.y-size-14,'🌿','#9fe8a8',18,true);
   if(dist(e.x,e.y,hero.x,hero.y)<430)label(e.x,e.y-size+8,def.name,'#ffb3b3',17)}
-function drawBossGateDoor(px,py,title,color){x.save();x.translate(px,py);
-  x.fillStyle='#241638';x.fillRect(-86,-190,172,196);x.strokeStyle=color;x.lineWidth=6;x.strokeRect(-86,-190,172,196);
-  x.fillStyle='#120b26';x.fillRect(-58,-158,116,164);
-  x.fillStyle=color;x.beginPath();x.ellipse(0,8,72,22,0,0,7);x.globalAlpha=.35+Math.sin(T*3)*.1;x.fill();x.globalAlpha=1;
-  x.font='44px Vazirmatn,Tahoma';x.textAlign='center';x.fillText('🚪',0,-92);x.restore();
-  label(px,py-224,title,color,21,true)}
+function drawBossGateDoor(px,py,title,color){
+  /* v579 integrated stone arch entrance + golden ring only;
+     no separate rectangular door shape (Eron locked rule). */
+  if(typeof drawCityEntity==='function')drawCityEntity(6,px,py+6,300,275,0);
+  x.save();x.translate(px,py);
+  x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
+  x.ellipse(6,10,118,24,0,0,7);x.fill();
+  x.strokeStyle=color;x.lineWidth=5;x.setLineDash([12,8]);
+  x.beginPath();x.ellipse(0,8,82+Math.sin(T*3)*4,24,0,0,7);x.stroke();
+  x.setLineDash([]);
+  x.fillStyle=color;x.globalAlpha=.30+Math.sin(T*3)*.08;
+  x.beginPath();x.ellipse(0,8,68,19,0,0,7);x.fill();x.globalAlpha=1;
+  x.restore();
+  label(px,py-292,title,color,21,true)}
 const _drawRegionScene227=drawRegionScene;
 drawRegionScene=function(cam){const i=sceneInfo();if(!i||i.kind!=='zone'){_drawRegionScene227(cam);return}
   const R=REGIONS[i.r-1],photo=regionPlate(),sz=sceneSize();

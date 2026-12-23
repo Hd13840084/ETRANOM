@@ -17,6 +17,15 @@ const REGION_GROUND=[
 window.__regionGround324={themes:REGION_GROUND.map(t=>t.name),
   identityAligned:true};
 const regionGroundCache={},regionGroundTextured={};
+function regionPlaza576(g,th){ /* v576 screenshot standard: circular feathered plaza, never a square tile block */
+  g.save();g.beginPath();g.ellipse(1024,1043,340,268,0,0,7);g.clip();
+  for(let ty=768;ty<1320;ty+=256)for(let tx=640;tx<1410;tx+=256)
+    settleTile(g,th.plaza,tx,ty,256,256);
+  g.restore();
+  for(let i=0;i<240;i++){const a=i*2.399963,rr=1+((i*37)%23-11)/90;
+    const px=1024+Math.cos(a)*340*rr,py=1043+Math.sin(a)*268*rr;
+    g.fillStyle=i%2?'rgba(84,104,63,.28)':'rgba(170,150,118,.26)';
+    g.beginPath();g.ellipse(px,py,8+(i%17),4+(i%9),a,0,7);g.fill()}}
 function buildRegionGround(key,r,zi){
   const th=REGION_GROUND[r-1];
   const c=document.createElement('canvas');c.width=2048;c.height=2027;
@@ -36,8 +45,7 @@ function buildRegionGround(key,r,zi){
     g.beginPath();g.ellipse(px,py,150+rnd()*230,64+rnd()*90,rnd()*.8-.4,0,7);
     g.fill();g.restore()}
   if(zi===0){ /* hub: centre plaza + paths to five zone gates and return */
-    for(let ty=760;ty<1272;ty+=256)for(let tx=768;tx<1280;tx+=256)
-      settleTile(g,th.plaza,tx,ty,256,256);
+    regionPlaza576(g,th);
     for(const gt of ZONE_GATES)
       settlePath(g,th.road,1024,1013,gt[0],gt[1],150);
     settlePath(g,th.road,1024,1013,1024,1780,180);
@@ -45,8 +53,7 @@ function buildRegionGround(key,r,zi){
     settlePath(g,th.road,1024,1780,1024,470,190);
     settlePath(g,th.road,1024,470,1024,300,170);
     if(zi===5)settlePath(g,th.road,1024,470,420,470,150);
-    for(let ty=760;ty<1272;ty+=256)for(let tx=768;tx<1280;tx+=256)
-      settleTile(g,th.plaza,tx,ty,256,256);
+    regionPlaza576(g,th);
   }
   const keys=Object.keys(regionGroundCache);
   if(keys.length>1){delete regionGroundCache[keys[0]];
@@ -143,9 +150,11 @@ drawSettlement=function(cam){
   const bgx0=Math.max(0,cam.x-cam.viewW/2-40),bgy0=Math.max(0,cam.y-cam.viewH/2-40);
   const bgx1=Math.min(2048,cam.x+cam.viewW/2+40),bgy1=Math.min(2027,cam.y+cam.viewH/2+40);
   if(bgx1>bgx0&&bgy1>bgy0)x.drawImage(bgc,bgx0,bgy0,bgx1-bgx0,bgy1-bgy0,bgx0,bgy0,bgx1-bgx0,bgy1-bgy0); /* v284 camera region only */
-  x.fillStyle='rgba(10,6,24,.38)';x.fillRect(120,300,1808,1500);
-  x.strokeStyle=b.kind==='boss'?'#ffcf4d':'#c07aff';x.lineWidth=10;
-  x.strokeRect(150,330,1748,1440);
+  /* v577 boss hall floor is a soft oval arena, not a dark rectangle */
+  x.fillStyle='rgba(10,6,24,.34)';x.beginPath();
+  x.ellipse(1024,1050,880,700,0,0,7);x.fill();
+  x.strokeStyle=b.kind==='boss'?'rgba(255,207,77,.8)':'rgba(192,122,255,.8)';
+  x.lineWidth=8;x.beginPath();x.ellipse(1024,1050,850,672,0,0,7);x.stroke();
   for(let wx=260;wx<1900;wx+=330){
     drawCityEntity(4,wx,392,330,140,0);
     drawCityEntity(4,wx,1812,330,140,0)}

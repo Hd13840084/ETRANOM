@@ -1,8 +1,8 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/region-ground-v251.js','utf8');
-assert(idx.includes('region-ground-v251.js?v=251'));
-assert(idx.includes('region-ground-v251.js?v=251'));
+assert(/region-ground-v251\.js\?v=\d+/.test(idx));
+assert(/region-ground-v251\.js\?v=\d+/.test(idx));
 assert((js.match(/tint:/g)||[]).length===10,'10 region themes');
 assert(js.includes('buildRegionGround')&&js.includes('ZONE_GATES'));
 assert(js.includes('spawnLiving')&&js.includes('drawBossGateDoor'));

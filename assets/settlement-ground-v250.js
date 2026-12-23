@@ -72,9 +72,16 @@ function buildSettlementGround(id){
     settleTile(g,th.base,tx,ty,256,256);
   g.fillStyle=th.tint;g.fillRect(0,0,2048,2027);
   /* identity field / grove / slag yard, away from the main paths */
-  const fb=th.fieldBox;g.fillStyle=th.field;
-  g.beginPath();g.roundRect(fb[0],fb[1],fb[2],fb[3],70);g.fill();
-  g.save();g.beginPath();g.roundRect(fb[0],fb[1],fb[2],fb[3],70);g.clip();
+  const fb=th.fieldBox;
+  /* v577 identity field feathered oval, never a hard rounded rectangle */
+  {const fcx=fb[0]+fb[2]/2,fcy=fb[1]+fb[3]/2;
+  const fg=g.createRadialGradient(fcx,fcy,80,fcx,fcy,fb[2]*.58);
+  fg.addColorStop(0,th.field);fg.addColorStop(.78,th.field);
+  fg.addColorStop(1,'rgba(0,0,0,0)');
+  g.save();g.translate(fcx,fcy);g.scale(1,fb[3]/fb[2]);
+  g.fillStyle=fg;g.beginPath();g.arc(0,0,fb[2]*.58,0,7);g.fill();g.restore();
+  g.save();g.beginPath();
+  g.ellipse(fcx,fcy,fb[2]*.52,fb[3]*.52,0,0,7);g.clip();}
   g.strokeStyle=id==='ironhollow'?'rgba(52,44,42,.35)':
     id==='rootwood'?'rgba(24,58,34,.40)':'rgba(150,112,42,.38)';
   g.lineWidth=7;

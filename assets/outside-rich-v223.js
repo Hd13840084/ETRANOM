@@ -75,13 +75,25 @@ function drawRoads(vx0,vy0,vx1,vy1){
 /* district lanes between plot rows/columns */
 for(let d=1;d<=10;d++){const r=districtRect(d),pal=OUT_PAL[d-1];
 if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
+/* v578 district lanes feathered like screenshot paths, no hard strips */
+x.fillStyle='rgba(154,130,98,.24)';
+for(let row=0;row<=10;row++){const y=r.y+260+row*880;
+if(y>vy0-80&&y<vy1+80)x.fillRect(Math.max(r.x,vx0),y-62,
+Math.min(r.x+r.w,vx1)-Math.max(r.x,vx0),124)}
+for(let col=0;col<=10;col++){const px=r.x+130+col*380;
+if(px>vx0-80&&px<vx1+80)x.fillRect(px-56,Math.max(r.y,vy0),112,
+Math.min(r.y+r.h,vy1)-Math.max(r.y,vy0))}
 x.fillStyle=pal.road;
 for(let row=0;row<=10;row++){const y=r.y+260+row*880;
 if(y>vy0-70&&y<vy1+70)x.fillRect(Math.max(r.x,vx0),y-46,
-Math.min(r.x+r.w,vx1)-Math.max(r.x,vx0),92)}
+Math.min(r.x+r.w,vx1)-Math.max(r.x,vx0),92);
+for(let px=Math.floor(vx0/72)*72;px<vx1;px+=72)for(const side of[-1,1]){
+const h=outHash(px+row*31,side);outEllipse(px+h*40,y+side*(48+h*34),16+h*20,7+h*8,h>.5?'rgba(84,104,63,.26)':'rgba(170,150,118,.26)')}}
 for(let col=0;col<=10;col++){const px=r.x+130+col*380;
 if(px>vx0-70&&px<vx1+70)x.fillRect(px-40,Math.max(r.y,vy0),80,
-Math.min(r.y+r.h,vy1)-Math.max(r.y,vy0))}}
+Math.min(r.y+r.h,vy1)-Math.max(r.y,vy0));
+for(let py=Math.floor(vy0/72)*72;py<vy1;py+=72)for(const side of[-1,1]){
+const h=outHash(py+col*37,side);outEllipse(px+side*(42+h*32),py+h*40,16+h*20,7+h*8,h>.5?'rgba(84,104,63,.26)':'rgba(170,150,118,.26)')}}}
 /* cobble main roads + central plaza */
 x.fillStyle='rgba(154,130,98,.28)'; /* v303 feathered road edge */
 x.fillRect(OUT_W/2-132,Math.max(0,vy0),264,vy1-vy0);

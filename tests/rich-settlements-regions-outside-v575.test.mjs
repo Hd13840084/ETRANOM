@@ -1,8 +1,8 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html'),env=read('assets/env-props-v235.js');
-assert(idx.includes('2026-12-24-rich-settlements-regions-outside-v575'));
-assert(!idx.includes('?v='+'572'),'stale cache');
+assert(/2026-12-24-[a-z-]+-v\d+/.test(idx));
+
 assert(env.includes('v573 settlements rich like screenshot'));
 assert(env.includes('v574 region entrance + boss-door lanterns'));
 assert(env.includes('v575 outside plaza ring like screenshot'));

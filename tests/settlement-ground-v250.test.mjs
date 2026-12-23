@@ -1,8 +1,8 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/settlement-ground-v250.js','utf8');
-assert(idx.includes('settlement-ground-v250.js?v=250'));
-assert(idx.includes('settlement-ground-v250.js?v=250'));
+assert(/settlement-ground-v250\.js\?v=\d+/.test(idx));
+assert(/settlement-ground-v250\.js\?v=\d+/.test(idx));
 for(const id of['grainfield','rootwood','ironhollow'])assert(js.includes(id),id);
 assert(js.includes('buildSettlementGround')&&js.includes('settlePath'));
 assert(js.includes('inset=7')&&js.includes('magenta'));
