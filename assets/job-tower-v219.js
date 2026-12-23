@@ -51,8 +51,8 @@ function towerSuggest(){const t=towerState(),top=Object.entries(t.stats).sort((a
 const map={str:['warrior','paladin'],agi:['assassin','ranger'],int:['wizard','summoner'],
 spi:['priest','shaman'],vit:['warrior','monk'],acc:['gunner','ranger'],spd:['assassin','monk'],luk:['gunner','assassin']};
 const out=[];for(const k of top)for(const c of(map[k]||[]))if(!out.includes(c)&&c!==S.cls)out.push(c);
-return out.slice(0,3).length?out.slice(0,3):['warrior','wizard']}
-function towerChangeJob(cls){const t=towerState();if(t.choices||t.floor<10)return toast('اول هر ۱۰ طبقه برج را تمام کن.');if(cls&&!towerSuggest().includes(cls))return toast('این شغل پیشنهاد برج نیست.'); /* v398 job change only at top, suggested classes only */
+return out.slice(0,3).length?out.slice(0,3):['warrior','wizard','ranger'].filter(c=>c!==S.cls).slice(0,2)} /* v445 fallback never suggests current class */
+function towerChangeJob(cls){const t=towerState();if(t.choices||t.floor<10)return toast('اول هر ۱۰ طبقه برج را تمام کن.');if(cls&&cls===S.cls)cls=null; /* v445 same class = stay, spec never wiped */ if(cls&&!towerSuggest().includes(cls))return toast('این شغل پیشنهاد برج نیست.'); /* v398 job change only at top, suggested classes only */
 if(cls){S.cls=cls;S.spec=null;refreshHeroStats();S.hp=maxHp();S.mp=maxMp();
 toast('🗼 شغلت عوض شد؛ حالا '+CLASS_STATS[cls].name+' هستی!')}
 else toast('🗼 همین شغل ماندی.');
@@ -60,16 +60,16 @@ t.floor=0;t.stats={};t.choices=null;t.lockUntil=Math.min(100,S.lv+20); /* v423 2
 function mirrorFight(){const he=heroStats();startBattle({mob:'پژواک آینه‌ای '+profileName+' — '+he.className,mobIcon:'🪞',
 classSprite:he.cls,lv:S.lv,name:'آینهٔ ارتقا',mirror:true})}
 function battleVictoryHooks(mob,ee){let _cursedJustDropped=false;const _soulBefore=Math.min(1000000,S.souls||0);S.souls=Math.min(1000000,_soulBefore+1);
-if(S.souls>_soulBefore&&S.souls%500===0){S.atkBonus=Math.min(5000,(S.atkBonus||0)+12);toast('💎 سلاح روح‌دار ارتقا یافت؛ حمله +۱۲')} /* v434 soul upgrade only on crossing, not every win at cap */
+if(S.souls>_soulBefore&&S.souls%500===0){const _sg=Math.min(12,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+12);toast(_sg?'💎 سلاح روح‌دار ارتقا یافت؛ حمله +'+fa(_sg):'💎 سلاح روح‌دار ارتقا یافت؛ حمله‌ات از پیش به سقف رسیده است.')} /* v444 honest soul cap feedback */ /* v434 soul upgrade only on crossing, not every win at cap */
 if(mob&&mob.tower)setTimeout(towerWin,600);
 if(mob&&mob.mirror){S.atkBonus=Math.min(5000,(S.atkBonus||0)+3);S.defBonus=Math.min(5000,(S.defBonus||0)+3);refreshHeroStats();
 setTimeout(()=>toast((S.atkBonus>=5000&&S.defBonus>=5000)?'🪞 آینه شکست؛ حمله و دفاعت از پیش به سقف رسیده‌اند.':'🪞 آینه شکست؛ ارتقا گرفتی: حمله و دفاع +۳'),600)} /* v437 mirror cap feedback */
 if(ee&&(ee.rank==='boss'||ee.rank==='miniboss')){
 if(Math.random()<.12){S.skillStones=Math.min(10000,(S.skillStones||0)+1);setTimeout(()=>toast('🪨 سنگ مهارت باس افتاد!'),700)}
 if(ee.rank==='boss'&&!S.cursed&&Math.random()<.08){_cursedJustDropped=true;const _cb=Math.min(60,Math.max(0,5000-(S.atkBonus||0)));S.cursed={left:50,bonus:_cb};S.atkBonus=Math.min(5000,(S.atkBonus||0)+60); /* v425 remember actual cursed bonus at cap */
-setTimeout(()=>toast('☠️ تجهیزات نفرین‌شده گرفتی؛ حمله +۶۰ برای ۵۰ نبرد، بعد می‌شکند!'),800)}
-if(ee.rank==='boss'&&!S.heritage&&Math.random()<.03){S.heritage=true;S.atkBonus=Math.min(5000,(S.atkBonus||0)+25);
-setTimeout(()=>toast('👑 میراث پنهان گرفتی؛ حمله +۲۵ برای همیشه!'),900)}}
+setTimeout(()=>toast('☠️ تجهیزات نفرین‌شده گرفتی؛ حمله +'+fa(_cb)+' برای ۵۰ نبرد، بعد می‌شکند!'),800)} /* v444 honest cursed cap feedback */
+if(ee.rank==='boss'&&!S.heritage&&Math.random()<.03){S.heritage=true;const _hg=Math.min(25,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+25);
+setTimeout(()=>toast(_hg?'👑 میراث پنهان گرفتی؛ حمله +'+fa(_hg)+' برای همیشه!':'👑 میراث پنهان گرفتی؛ حمله‌ات از پیش به سقف رسیده است.'),900)}} /* v444 honest heritage cap feedback */
 if(S.cursed&&!_cursedJustDropped){S.cursed.left--; /* v435 cursed gear lasts full 50 battles after drop */
 if(S.cursed.left<=0){const _cb=Math.max(0,Math.min(60,Math.floor(S.cursed.bonus)||0));S.cursed=null;S.atkBonus=Math.max(0,(S.atkBonus||0)-_cb); /* v425 remove only actual bonus */
 if(Math.random()<.5)S.atkBonus=Math.floor((S.atkBonus||0)*.9);else S.defBonus=Math.floor((S.defBonus||0)*.9);

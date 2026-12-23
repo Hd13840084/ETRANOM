@@ -57,7 +57,7 @@ HIDDEN_RUINS[hi][1]+(d.hidden[hid]?'<br>✅ امروز حل شده است.':
 '<button class="btn" onclick="deepHidden(1)">ریشه و پژواک</button>'+
 '<button class="btn" onclick="deepHidden(2)">سکوت و سایه</button></div>')+'</div>';
 openPanel(h+closeBtn)}
-function deepStart(r){if(!Number.isInteger(r)||r<1||r>10)return;const d=deepState(); /* v400 dungeon id guard */if(d.run)return toast('⚔️ اول سیاه‌چال فعلی را تمام یا رها کن؛ پیشرفت موج '+fa(d.run.wave)+' گم نمی‌شود.');if(S.lv<r*10-9)return toast('سطحت برای این سیاه‌چال کم است.'); /* v392 active run never silently overwritten */
+function deepStart(r){if(!Number.isInteger(r)||r<1||r>10)return toast('این سیاه‌چال وجود ندارد.');if(typeof battle!=='undefined'&&battle)return toast('همین حالا در نبرد هستی.'); /* v443 no run/key spent into active battle */ const d=deepState(); /* v400 dungeon id guard */if(d.run)return toast('⚔️ اول سیاه‌چال فعلی را تمام یا رها کن؛ پیشرفت موج '+fa(d.run.wave)+' گم نمی‌شود.');if(S.lv<r*10-9)return toast('سطحت برای این سیاه‌چال کم است.'); /* v392 active run never silently overwritten */
 d.run={r,wave:1};save();deepWave()}
 function deepWave(){const d=deepState();if(!d.run)return showDeep();
 const r=d.run.r,w=d.run.wave,reg=REGIONS[r-1];
@@ -66,8 +66,8 @@ startBattle({mob:def?def.name:(w===6?'نگهبان '+DUNGEONS[r-1][0]:reg.mob+' 
 mobIcon:w===6?DUNGEONS[r-1][1]:reg.mobIcon,region:r,zi:Math.min(5,w),
 mi:w===6?5:w===5?4:(w-1)%4,def,lv:Math.min(100,r*10-10+w*2),
 name:DUNGEONS[r-1][0]+' — موج '+fa(w),deepRun:true})}
-function deepAbandon(){const d=deepState();d.run=null;save();toast('سیاه‌چال را رها کردی؛ ژرفایت سر جایش است.');showDeep()}
-function deepTower(){const d=deepState(); /* v392 towerFloor is the floor to fight; only victory advances it, fleeing retries the same floor */
+function deepAbandon(){const d=deepState();if(!d.run)return toast('سیاه‌چال فعالی نداری.'); /* v443 abandon feedback */ d.run=null;save();toast('سیاه‌چال را رها کردی؛ ژرفایت سر جایش است.');showDeep()}
+function deepTower(){if(typeof battle!=='undefined'&&battle)return toast('همین حالا در نبرد هستی؛ کلید برج هدر نمی‌رود.');const d=deepState(); /* v392 towerFloor is the floor to fight; only victory advances it, fleeing retries the same floor */
 if(!d.towerFloor){if(d.keys<1)return toast('🗝️ کلید برج باستانی نداری؛ از باس‌ها می‌افتد.');
 d.keys--;d.towerFloor=1}
 save();
@@ -78,7 +78,7 @@ mi:d.towerFloor%5===0?5:4,def:tdef,lv:Math.min(100,5+d.towerFloor*4),
 name:'برج باستانی — طبقه '+fa(d.towerFloor),deepTower:true})}
 function deepHidden(choice){const d=deepState(),day=tehranDay(),
 hid='d'+day,answer=(day+HIDDEN_RUINS.length)%3;
-if(d.hidden[hid])return toast('راز امروز حل شده است.');
+if(![0,1,2].includes(choice))return toast('یکی از سه نشانه را انتخاب کن.');if(d.hidden[hid])return toast('راز امروز حل شده است.');if(choice===answer&&S.lv>=100&&(S.coins||0)>=999999999&&d.depth>=DEEP_CAPS373.depth)return toast('سطح و سکه و ژرفایت کامل‌اند؛ راز امروز هدر نمی‌رود.'); /* v442 hidden reward waste guard */
 if(choice!==answer)return toast('🗿 راز پاسخ نداد؛ نشانه‌ها را دوباره بخوان و فردا یا همین امروز دوباره بکوش.');
 d.hidden[hid]=1;d.depth=Math.min(DEEP_CAPS373.depth,d.depth+2);const coins=100+Math.min(d.depth,500)*10; /* v400 hidden reward depth bonus capped */S.coins=Math.min(999999999,(S.coins||0)+coins); /* v393 reward cap */
 gainXp(60);hud();save();deepSync();

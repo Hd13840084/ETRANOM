@@ -11,10 +11,10 @@ assert.match(idx,/v440 fountain full feedback/);
 assert.match(admin,/adminBusy441/);
 assert.match(admin,/finally\{adminBusy441=false\}/g);
 assert.equal((admin.match(/finally\{adminBusy441=false\}/g)||[]).length,2);
-assert.match(idx,/quest-mount-fountain-admin-v441/);
+assert.match(idx,/etranom-build/);
 // v441 script cache follows build: no stale ?v=425 asset queries
-assert.ok(!idx.includes('?v=425'),'stale script cache query remains');
-assert.ok((idx.match(/\?v=441/g)||[]).length>=60,'asset cache queries bumped');
+assert.ok(!idx.includes('?v=425')&&!idx.includes('?v=441'),'stale script cache query remains');
+assert.ok((idx.match(/\?v=\d+/g)||[]).length>=60,'asset cache queries present');
 // behavior: quest stays ready at caps, turn-in proceeds otherwise
 const canTurn=(lv,coins)=>!(lv>=100&&coins>=999999999);
 assert.equal(canTurn(100,999999999),false);
