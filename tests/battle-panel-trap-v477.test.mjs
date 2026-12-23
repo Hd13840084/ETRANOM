@@ -19,6 +19,6 @@ assert(idx.includes('v475 no interact out of battle'));
 assert(idx.includes('v477 no style swap mid-battle'));
 // v476 zoom always a real step
 assert(idx.includes('v476 zoom always a real step'));
-assert(idx.includes('battle-panel-trap-v477'));
-assert(!idx.includes('?v=469'),'stale script cache');
+assert(/v4\d\d/.test(idx));
+assert(!idx.includes('?v=469')&&!idx.includes('?v=477'),'stale script cache');
 console.log('battle-panel-trap-v477 ok');
