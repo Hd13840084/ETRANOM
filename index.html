@@ -44,7 +44,6 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 .log{background:#0007;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:2;max-height:180px;overflow:auto}
 @media (max-height:500px){#mini{display:none}#status{min-width:160px;padding:6px 10px}.qb{width:50px;height:50px}}
 @media (max-width:640px){#status{min-width:164px;padding:6px 9px}#status .nm{font-size:14px}#coins{font-size:12px}.qb{width:52px;height:52px;font-size:11px}#mini{top:calc(136px + env(safe-area-inset-top,0px))}#mini canvas{width:118px;height:91px}#joy{width:104px;height:104px}#act{padding:12px 28px;font-size:17px}} /* v129 compact HUD portrait: houses/map visible, not covered */
-
 #onlineBadge{position:fixed;z-index:11;top:calc(42px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#10251acc;border:1.5px solid #4ade80;border-radius:999px;padding:2px 12px;font-weight:900;font-size:12px;color:#bbf7d0;display:none}
 #authGate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#120b24cc,#120b24e6),url('assets/ash-city-wall-gates.webp?v=2026-12-23-regions-redo-like-settlements-v172') center/cover}
 #authGate.hidden{display:none}
@@ -126,7 +125,7 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#14101f;
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-23-monster-body-place-pill-v180'; /* v180 solid monster medallion body + always-visible place pill + corner camera padding + red mob near-ring; v179 region readability: no permanent label over hero (place+levels in minimap HUD), big named monsters on the path, golden hero marker, smaller gate labels; v178 fresh start deletes everything of the player from Supabase database first, autosave blocked, then local save cleared and hero creation page; v177 entry exact v175 approved design pieces combined by code + hardened Supabase hero/stats; v176 entry name+class selection + Supabase hero/stats; v174 stat effects defined + shown in menu, speed=first strike; v173 stats engine: one central 10-stat motor for all 10 classes, exact 40 specs, monsters, NPCs and creatures; v172 regions redo exact v171 approved: 10 hubs + 50 zones redrawn from scratch exactly like the 3 settlements, five zone entrances around each hub camp, each zone own entrance, old landscape region plates deleted and replaced; v168 instant loading exact v167 design approved by Eron: 3 settlements + 10 regions + 50 zones preloaded and decoded in background before entry, gate boost, neighbours warmed, immutable asset cache, no extra buttons; v166 regions separate exact v165 design approved by Eron: 10 separate region maps each with own entrance, each region 5 separate zone maps each own entrance, old compressed combined map deleted, online players in regions; v162 FPS first, adaptive-resolution cooldown; v158 city NPCs only; v157 settlements complete; v154 cats stay on open plaza ground, never on clinic roof edge; design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, old unnatural motion replaced, no extra buttons */
+const BUILD='2026-12-23-world-bounds-collision-v181'; /* v181 bounds+collision; v180 solid monster medallion body + always-visible place pill + corner camera padding + red mob near-ring; v179 region readability: no permanent label over hero (place+levels in minimap HUD), big named monsters on the path, golden hero marker, smaller gate labels; v178 fresh start deletes everything of the player from Supabase database first, autosave blocked, then local save cleared and hero creation page; v177 entry exact v175 approved design pieces combined by code + hardened Supabase hero/stats; v176 entry name+class selection + Supabase hero/stats; v174 stat effects defined + shown in menu, speed=first strike; v173 stats engine: one central 10-stat motor for all 10 classes, exact 40 specs, monsters, NPCs and creatures; v172 regions redo exact v171 approved: 10 hubs + 50 zones redrawn from scratch exactly like the 3 settlements, five zone entrances around each hub camp, each zone own entrance, old landscape region plates deleted and replaced; v168 instant loading exact v167 design approved by Eron: 3 settlements + 10 regions + 50 zones preloaded and decoded in background before entry, gate boost, neighbours warmed, immutable asset cache, no extra buttons; v166 regions separate exact v165 design approved by Eron: 10 separate region maps each with own entrance, each region 5 separate zone maps each own entrance, old compressed combined map deleted, online players in regions; v162 FPS first, adaptive-resolution cooldown; v158 city NPCs only; v157 settlements complete; v154 cats stay on open plaza ground, never on clinic roof edge; design shown first v151 NPC natural no flicker approved by Eron, design shown first v149 online account login, design shown first v144 natural movement animations, exact design hero frames, natural gait timing, v143 legs slower, acceleration and braking, old unnatural motion replaced, no extra buttons */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 /* v144 natural animations shown first and approved. Code combines exact design frames and photo pieces, not describe. */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -166,8 +165,6 @@ const GATES=[ /* v140/v141: north exit, south Grainfield, west Rootwood sideways
  {id:'south',x:1024,y:1680,label:'🌾 دروازه جنوبی — گرین‌فیلد',desc:'دروازه مخصوص آبادی گرین‌فیلد با نشان گندم؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'},
  {id:'west',x:266,y:1040,label:'🌲 دروازه غربی — روت‌وود',desc:'دروازه ریشه‌ای روت‌وود از بغل داخل دیوار غربی؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'},
  {id:'east',x:1782,y:1040,label:'⛏️ دروازه شرقی — آیرون‌هالو',desc:'دروازه سنگی آیرون‌هالو از بغل داخل دیوار شرقی؛ آبادی در مرحله بعدی کامل ساخته می‌شود.'}];
-
-
 const HUB={w:2048,h:2027},ZONEW={w:2048,h:2027}; /* v172 settlement size/density, no blur */
 const REGIONS=[ /* v165 exact: 10 separate regions, each exactly 5 separate zones */
  {n:1,name:'جنگل سوخته',icon:'🔥',mob:'گرگ خاکستر',mobIcon:'🐺',zones:['جنگل سوخته','بیشه خارزار','تپه‌های خاکستر','رود ورداش و دشت جنوبی','ویرانه‌های ریشه‌پوش']},
@@ -190,7 +187,6 @@ function sceneSize(){const i=sceneInfo();return scene==='in'?indoorSize():scene=
 function zoneObj(r,zi){const R=REGIONS[r-1];return{region:r,regionName:R.name,icon:R.icon,mob:R.mob,mobIcon:R.mobIcon,zi,name:R.zones[zi-1],lv:(r-1)*10+(zi-1)*2+1,lvMax:(r-1)*10+zi*2}}
 function sceneName(sc){const i=sceneInfo(sc);if(i){const R=REGIONS[i.r-1];return i.kind==='hub'?R.icon+' منطقه '+fa(i.r)+' — '+R.name:R.icon+' منطقه '+fa(i.r)+' — '+R.zones[i.zi-1]}
  return sc==='city'?'شهر خاکستر':SETTLEMENTS[sc]?SETTLEMENTS[sc].name:sc}
-
 /* ===== v173 STATS ENGINE: one central 10-stat motor for every class, spec, monster, NPC and creature ===== */
 const STAT_KEYS=['str','agi','int','spi','vit','end','acc','spd','res','luk'];
 const STAT_DEFS={str:['💪','قدرت','حمله فیزیکی: هر ۱۰ امتیاز = +۸٫۵ حمله'],agi:['🌀','چابکی','هر ۱۰ امتیاز = +۱٫۸٪ بحرانی، +۱٫۵٪ جاخالی، +۲٪ اصابت'],int:['🧠','هوش','حمله جادویی و مانا: هر ۱۰ امتیاز = +۹ حمله جادویی، +۳۰ مانا'],spi:['✨','اراده','هر ۱۰ امتیاز = +۳٫۵ دفاع جادویی، +۲۰ مانا'],vit:['❤️','بنیه','جان و دفاع فیزیکی: هر ۱۰ امتیاز = +۴۰ جان، +۳٫۵ دفاع'],end:['🫁','استقامت','بازسازی جان در نبرد؛ هر ۱۰ امتیاز = +۲۰ جان، +۲٫۵ دفاع'],acc:['🎯','دقت','اصابت و بحرانی: هر ۱۰ امتیاز = +۵٪ اصابت، +۱٫۲٪ بحرانی'],spd:['💨','سرعت','ضربه اول نبرد؛ هر ۱۰ امتیاز = +۱٫۲٪ جاخالی'],res:['🛡️','مقاومت','هر ۱۰ امتیاز = +۱٫۵ دفاع فیزیکی، +۳٫۵ دفاع جادویی'],luk:['🍀','شانس','بحرانی و سکه غنیمت: هر ۱۰ امتیاز = +۱٪ بحرانی، +۵٪ سکه پیروزی']};
@@ -482,7 +478,13 @@ function solidAt(px,py){const r=15;
   if(py>1600&&Math.abs(px-z.cx)>70)return true;
   if(px>z.cx-404&&px<z.cx+404&&py>1010&&py<1135)return true;
   return false}
- const _si=sceneInfo();if(_si){const z=_si.kind==='hub'?HUB:ZONEW;if(px<110||px>1938||py<110||py>1917)return true;if(dist(px,py,1024,1013)<125)return true;return false} /* v172 border+camp solid */
+ const _si=sceneInfo();if(_si){if(px<110||px>1938||py<110||py>1917)return true;if(dist(px,py,1024,1013)<125)return true; /* v172 border+camp solid */
+  if(_si.kind==='hub'){for(const g of ZONE_GATES)if(dist(px,py,g[0],g[1])<62)return true; /* v181 gate arch solid, interact from beside it */
+   if(dist(px,py,1024,1780)<62)return true}
+  else{if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
+   for(let mi=0;mi<MOB_POINTS.length;mi++){if(defeatedMobs[_si.r+'-'+_si.zi+'-'+mi]>Date.now())continue;
+    if(dist(px,py,MOB_POINTS[mi][0],MOB_POINTS[mi][1])<56)return true}} /* v181 monster body solid, no walking through it */
+  return false}
  if(scene!=='city'){const st=SETTLEMENTS[scene];if(px<110||px>1938||py<110||py>1917)return true; /* settlement border impassable, return gate is interact point */
   for(const b of placeBuildings()){const f=b.fp;if(px>f[0]-r&&px<f[1]+r&&py>f[2]&&py<b.y-6)return true}
   if(dist(px,py,st.center[0],st.center[1])<st.center[2]+r)return true;return false}
@@ -559,7 +561,6 @@ function interact(){if(panelOpen||!near||entranceAnim)return;beep(700);hero.acti
   if(dest){const st=SETTLEMENTS[dest];travelTo(dest,st.spawn[0],st.spawn[1],dest==='grainfield'?'s':dest==='rootwood'?'w':'e');toast(st.icon+' وارد '+st.name+' شدی.')}
   else{travelTo('r1',1024,1520,'n');toast('🔥 از دروازه شمالی وارد ورودی منطقه ۱ — جنگل سوخته شدی.')}}}
 $('act').addEventListener('click',interact);
-
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 function updateEntrance(dt){ /* v142 entrance and golden button only: no door shape, hero walks through natural building entrance */
  if(!entranceAnim)return;const a=entranceAnim,b=a.b;a.t+=dt;hero.vx=0;hero.vy=0;
@@ -579,7 +580,7 @@ let camX=null,camY=null,camScene='';
 function camera(){const base=scene==='in'?(W<H?1020:1320):(W<H?880:1240);const viewW=base/S.zoom /* v142 wider interior camera so furniture is smaller and harmonious; city camera unchanged, single zoom both axes */;const z=W/viewW;const viewH=H/z;
  const _sz=sceneSize(),mw=_sz.w,mh=scene==='in'?1760:_sz.h;
  let tx=hero.x,ty=hero.y-70;
- const pad=170; /* v180 corner camera padding: overscroll past map edge, hero never clipped under HUD */
+ const pad=84; /* v181 smaller overscroll */
  tx=viewW>=mw+pad*2?mw/2:clamp(tx,viewW/2-pad,mw-viewW/2+pad);
  ty=viewH>=mh+pad*2?mh/2:clamp(ty,viewH/2-pad,mh-viewH/2+pad);
  if(camX===null||camScene!==scene||dist(camX,camY,tx,ty)>420){camX=tx;camY=ty;camScene=scene} /* snap only on scene change or teleport */
@@ -750,12 +751,16 @@ function drawGateGlow(g){ /* gate in wall: warm passage light + label when near,
  x.fillStyle='rgba(255,190,80,'+a+')';x.beginPath();
  x.ellipse(g.x,g.y,g.id==='west'||g.id==='east'?58:86,g.id==='west'||g.id==='east'?92:62,0,0,7);x.fill();
  if(near&&near.type==='gate'&&near.g===g)label(g.x,g.y-168,g.label,'#ffd75e') /* gate label above hero, not clipped behind him */}
+function drawPlateView(photo,cam,mw,mh,bg){ /* v181 clamped plate, themed margin */
+ const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+ x.fillStyle=bg;x.fillRect(vx,vy,cam.viewW,cam.viewH);
+ const ix0=Math.max(0,vx),iy0=Math.max(0,vy),ix1=Math.min(mw,vx+cam.viewW),iy1=Math.min(mh,vy+cam.viewH);
+ if(ix1<=ix0||iy1<=iy0)return;
+ const kx=photo.naturalWidth/mw,ky=photo.naturalHeight/mh;
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+ x.drawImage(photo,ix0*kx,iy0*ky,(ix1-ix0)*kx,(iy1-iy0)*ky,ix0,iy0,ix1-ix0,iy1-iy0)}
 function drawCity(cam){ /* exact v141 wall city plate, animated hero/NPC/entrances/gates on top, door shapes deleted */
- if(plateReady(cityPhoto)){const kx=cityPhoto.naturalWidth/WORLD.w,ky=cityPhoto.naturalHeight/WORLD.h;
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v148 lighter plate scaling for FPS, exact photo pieces unchanged */
-  x.drawImage(cityPhoto,(cam.x-cam.viewW/2)*kx,(cam.y-cam.viewH/2)*ky,cam.viewW*kx,cam.viewH*ky,
-   cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
- }else{x.fillStyle='#1d2a22';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
+ if(plateReady(cityPhoto)){drawPlateView(cityPhoto,cam,WORLD.w,WORLD.h,'#141d18')} /* v181 no black bands */else{x.fillStyle='#1d2a22';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
   x.fillText('🏰 شهر خاکستر در حال بارگذاری…',cam.x,cam.y-20);
   x.font='800 22px Vazirmatn,Tahoma';x.fillStyle='#cbb8ff';
@@ -783,12 +788,8 @@ function drawCity(cam){ /* exact v141 wall city plate, animated hero/NPC/entranc
  for(const e of ents)if(e.y>vy0&&e.y<vy1&&(e.x===undefined||(e.x>vx0&&e.x<vx1)))e.f();
  if(placeNpcs().some(n=>n.y>hero.y-14&&dist(hero.x,hero.y,n.x,n.y)<68))
   drawHero(.38)} /* soft see-through only when NPC covers hero */
-
 function drawSettlement(cam){const st=SETTLEMENTS[scene],photo=settlementPhoto(scene); /* v157 exact settlement plate combined by code, animated NPCs and entrances on top */
- if(plateReady(photo)){const kx=photo.naturalWidth/2048,ky=photo.naturalHeight/2027;
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-  x.drawImage(photo,(cam.x-cam.viewW/2)*kx,(cam.y-cam.viewH/2)*ky,cam.viewW*kx,cam.viewH*ky,cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
- }else{x.fillStyle='#1d2a22';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
+ if(plateReady(photo)){drawPlateView(photo,cam,2048,2027,'#141d18')} /* v181 no black bands */else{x.fillStyle='#1d2a22';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
   x.fillText(st.icon+' '+st.name+' در حال بارگذاری…',cam.x,cam.y-20);return}
  if(near){let p=[hero.x,hero.y+6];
@@ -807,12 +808,8 @@ function drawSettlement(cam){const st=SETTLEMENTS[scene],photo=settlementPhoto(s
  ents.sort((a,b)=>a.y-b.y);
  const vy0=cam.y-cam.viewH/2-320,vy1=cam.y+cam.viewH/2+220,vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
  for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f()}
-
 function drawRegionScene(cam){const i=sceneInfo(),R=REGIONS[i.r-1],photo=regionPlate(),sz=sceneSize(); /* v166 separate region hub / zone map exact plate pieces, hero/monsters/online players on top */
- if(plateReady(photo)){const kx=photo.naturalWidth/sz.w,ky=photo.naturalHeight/sz.h;
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-  x.drawImage(photo,(cam.x-cam.viewW/2)*kx,(cam.y-cam.viewH/2)*ky,cam.viewW*kx,cam.viewH*ky,cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
- }else{x.fillStyle='#1d1428';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
+ if(plateReady(photo)){drawPlateView(photo,cam,sz.w,sz.h,'#171126')} /* v181 no black bands */else{x.fillStyle='#1d1428';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
   x.fillText(R.icon+' '+sceneName(scene)+' در حال بارگذاری…',cam.x,cam.y-20);return}
  const gates=i.kind==='hub'?[...ZONE_GATES.map((g,zi)=>({x:g[0],y:g[1],t:'⬆️ '+fa(zi+1)+'. '+R.zones[zi]})),{x:1024,y:1780,t:i.r===1?'🏰 شهر خاکستر':'⬅️ منطقه '+fa(i.r-1)}]
@@ -821,23 +818,23 @@ function drawRegionScene(cam){const i=sceneInfo(),R=REGIONS[i.r-1],photo=regionP
   x.fillStyle='rgba(255,190,80,'+(clamp(1-d/620,0,1)*(.30+Math.sin(T*3)*.07))+')';x.beginPath();x.ellipse(g.x,g.y,72,48,0,0,7);x.fill();
   if(d<430)label(g.x,g.y-112,g.t,'#ffd75e',20)} /* v179 smaller gate marker, label only when near */ /* each region and zone own entrance glow and label */
  if(near&&near.x!==undefined){x.strokeStyle=near.type==='mob'?'#ff5a5a':'#ffd75e';x.lineWidth=4;x.beginPath(); /* v180 red mob near-ring, gold only for hero/gates */
-  x.ellipse(near.x,near.y+34,46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
+  x.ellipse(near.x,near.type==='mob'?near.y+8:near.y+34,46+Math.sin(T*5)*5,16+Math.sin(T*5)*2,0,0,7);x.stroke()}
  x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=3;x.beginPath();x.ellipse(hero.x,hero.y+6,34,12,0,0,7);x.stroke();
  const ents=[];
  if(i.kind==='zone'){const z=zoneObj(i.r,i.zi);curZone=z;
   MOB_POINTS.forEach((mp,mi)=>{if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())return;
    ents.push({y:mp[1],x:mp[0],f:()=>{const my=mp[1]+Math.sin(T*2+i.r*3+i.zi+mi)*5; /* v179 big named monster, red ring, readable from the path */
     shadow(mp[0],my+8,48);x.strokeStyle='rgba(255,90,90,.75)';x.lineWidth=3.5;x.beginPath();
-    x.ellipse(mp[0],my+8,58+Math.sin(T*3+mi)*4,20+Math.sin(T*3+mi)*1.5,0,0,7);x.stroke();
+    x.ellipse(mp[0],my+8,50+Math.sin(T*3+mi)*4,17+Math.sin(T*3+mi)*1.5,0,0,7);x.stroke();
     const rim=z.zi===5&&mi===2?'#ffcf4d':mi===1?'#c07aff':mi===2?'#ff8a5a':'#ff5a5a',bob=Math.sin(T*2.2+mi*1.7)*3;
-    const grd=x.createRadialGradient(mp[0]-16,my-58+bob,8,mp[0],my-38+bob,58); /* v180 solid monster medallion body: emoji never faint/invisible */
+    const grd=x.createRadialGradient(mp[0]-13,my-50+bob,7,mp[0],my-34+bob,48); /* v180 solid monster medallion body, v181 hero-sized */
     grd.addColorStop(0,'#4a2140f2');grd.addColorStop(.7,'#2a1230f2');grd.addColorStop(1,'#170a20f5');
-    x.fillStyle=grd;x.beginPath();x.arc(mp[0],my-38+bob,54,0,7);x.fill();
+    x.fillStyle=grd;x.beginPath();x.arc(mp[0],my-34+bob,45,0,7);x.fill();
     x.strokeStyle=rim;x.lineWidth=4;x.stroke();x.strokeStyle='rgba(255,233,168,.5)';x.lineWidth=1.6;
-    x.beginPath();x.arc(mp[0],my-38+bob,47,0,7);x.stroke();
-    x.font='78px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
-    x.shadowColor='#000';x.shadowBlur=6;x.fillText(z.mobIcon,mp[0],my-34+bob);x.shadowBlur=0;
-    label(mp[0],my-108,z.mobIcon+' '+z.mob+' '+(z.zi===5&&mi===2?'مینی‌باس':mi===1?'نخبه':mi===2?'سرسخت':'معمولی')+' — سطح '+fa(z.lv+mi),'#ff8a8a',near&&near.type==='mob'&&near.z.mi===mi?22:19)}})})}
+    x.beginPath();x.arc(mp[0],my-34+bob,39,0,7);x.stroke();
+    x.font='64px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
+    x.shadowColor='#000';x.shadowBlur=6;x.fillText(z.mobIcon,mp[0],my-30+bob);x.shadowBlur=0;
+    label(mp[0],my-94,z.mobIcon+' '+z.mob+' '+(z.zi===5&&mi===2?'مینی‌باس':mi===1?'نخبه':mi===2?'سرسخت':'معمولی')+' — سطح '+fa(z.lv+mi),'#ff8a8a',near&&near.type==='mob'&&near.z.mi===mi?22:19)}})})}
  for(const rp of remotePlayers.values())if(rp.scene===scene)ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)}); /* online players in regions, same separate map only */
  ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
  ents.sort((a,b)=>a.y-b.y);
@@ -846,7 +843,6 @@ function drawRegionScene(cam){const i=sceneInfo(),R=REGIONS[i.r-1],photo=regionP
  const my2=hero.y-168+Math.sin(T*3.2)*5; /* v179 golden marker: hero always findable in region/zone, no big label covering him */
  x.fillStyle='#ffd75e';x.strokeStyle='#3a2400';x.lineWidth=2;x.beginPath();
  x.moveTo(hero.x-13,my2);x.lineTo(hero.x+13,my2);x.lineTo(hero.x,my2+20);x.closePath();x.fill();x.stroke()}
-
 function drawInterior(){const b=curB,z=indoorSize(),im=interiorPhoto(b); /* v142 distinct interior, wider view and harmonious furniture scale; v157 exact settlement interiors no stretch */
  x.fillStyle='#1b122b';x.fillRect(-520,-520,2448,2800);
  x.fillStyle='#241638';x.fillRect(0,0,z.w,1760);
@@ -914,7 +910,6 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
  if(scene==='city')drawCity(cam);else if(scene==='in')drawInterior();else if(isRegionScene())drawRegionScene(cam);else drawSettlement(cam);
  x.setTransform(DPR,0,0,DPR,0,0);
 }
-
 /* ===== v150 online account: design shown first, Eron approved =====
    Supabase (سوپابیس؛ سرور و پایگاه داده آنلاین بازی) account first like the
    original game, realtime presence for real players in Ash City, and cloud
@@ -1162,7 +1157,6 @@ addEventListener('pagehide',()=>{if(currentUser)saveCloudNow()});
  }catch(e){console.warn('[ETRANOM online] init deferred',e);
   authSay('اتصال به سرور آنلاین انجام نشد؛ اینترنت را بررسی کن و صفحه را دوباره باز کن.')}
 })();
-
 hud();drawMini();requestAnimationFrame(frame); /* old-video HUD minimap, no tint over extracted plate */
 /* welcome toast after online account login */
 </script></body></html>
