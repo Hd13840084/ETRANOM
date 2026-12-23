@@ -58,6 +58,7 @@ drawRemotePlayer=function(rp){
 /* ---------- Ash City separate building sprites ---------- */
 const cityBuildingsAtlas=loadPlate(new Image(),
   'assets/city-buildings-v239.webp?v='+BUILD,'high');
+plateReady(cityBuildingsAtlas); /* v268 start now */
 const CITY_BUILDING_CELL={guild:0,pvp:1,stable:2,smith:3,inn:4,alch:5,
   clinic:6,ench:7,temple:8,guard:9,market:10};
 function cityBuildingBox(b){

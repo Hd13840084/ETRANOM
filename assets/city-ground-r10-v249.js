@@ -27,6 +27,7 @@ livingMonsterDef=function(r,zi,slot){
 /* ---------- Ash City tile ground + wall/gate/fountain entities ---------- */
 const cityGroundAtlas=loadPlate(new Image(),
   'assets/city-ground-v249.webp?v='+BUILD,'high');
+plateReady(cityGroundAtlas); /* v268 start now, never plate fallback */
 let cityGroundCache=null;
 function cityTile(g,cell,px,py,w,h){
   /* v261: hash-varied inset crop + flip breaks straight seams/tiling */
@@ -59,9 +60,16 @@ function buildCityGround(){
       g.fillStyle='rgba(255,255,255,.07)';g.beginPath();
       g.ellipse(gx+24+jx,gy+18+jy,16,7,-.4,0,7);g.fill()}
     g.restore()};
-  stoneArea(()=>{g.beginPath();g.rect(896,0,256,WORLD.h);g.clip()});
-  stoneArea(()=>{g.beginPath();g.rect(0,896,WORLD.w,256);g.clip()});
+  const wavyV=(cx,hw)=>{g.beginPath();for(let y=0;y<=WORLD.h;y+=64){const xx=cx-hw+Math.sin(y*.011)*26+(rnd(y,cx)-.5)*18;y===0?g.moveTo(xx,y):g.lineTo(xx,y)}for(let y=WORLD.h;y>=0;y-=64){const xx=cx+hw+Math.sin(y*.013+2)*26+(rnd(y,cx+9)-.5)*18;g.lineTo(xx,y)}g.closePath();g.clip()};
+  const wavyH=(cy,hw)=>{g.beginPath();for(let xx=0;xx<=WORLD.w;xx+=64){const yy=cy-hw+Math.sin(xx*.011)*26+(rnd(xx,cy)-.5)*18;xx===0?g.moveTo(xx,yy):g.lineTo(xx,yy)}for(let xx=WORLD.w;xx>=0;xx-=64){const yy=cy+hw+Math.sin(xx*.013+2)*26+(rnd(xx,cy+9)-.5)*18;g.lineTo(xx,yy)}g.closePath();g.clip()};
+  stoneArea(()=>wavyV(1024,128));
+  stoneArea(()=>wavyH(1024,128));
   stoneArea(()=>{g.beginPath();g.ellipse(1024,1024,430,400,0,0,7);g.clip()});
+  for(let i=0;i<1400;i++){const vert=i%2===0,t=rnd(i,21)*(vert?WORLD.h:WORLD.w);
+    const off=(rnd(i,22)<.5?-1:1)*(112+rnd(i,23)*46);
+    const px=vert?1024+off:t,py=vert?t:1024+off;
+    g.fillStyle='rgba(84,104,63,.55)';g.beginPath();
+    g.ellipse(px,py,10+rnd(i,24)*20,6+rnd(i,25)*10,rnd(i,26)*3,0,7);g.fill()}
   /* feather every stone/grass boundary with soft grass rings */
   for(let i=0;i<6;i++){g.save();g.strokeStyle='rgba(74,93,58,'+(.26-i*.04)+')';
     g.lineWidth=30-i*4;g.beginPath();
@@ -77,14 +85,23 @@ function buildCityGround(){
   cityGroundCache=c;return c}
 function drawCityEntity(cell,px,py,w,h,rot){
   x.save();x.translate(px,py);if(rot)x.rotate(rot);
+  if(!plateReady(cityGroundAtlas)){ /* v268 present, never invisible/plate */
+    x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(6,3,w*.42,12,0,0,7);x.fill();
+    x.fillStyle='#4b4f57';x.fillRect(-w/2,-h,w,h*.92);
+    x.fillStyle='#5d626b';for(let i=0;i<6;i++)x.fillRect(-w/2+i*w/6,-h,w/12,h*.16);
+    if(cell===6||cell===7){x.fillStyle='#241d18';x.beginPath();
+      x.moveTo(-w*.18,0);x.lineTo(-w*.18,-h*.55);
+      x.quadraticCurveTo(0,-h*.86,w*.18,-h*.55);x.lineTo(w*.18,0);x.closePath();x.fill()}
+    if(cell===8){x.fillStyle='#3d6b74';x.beginPath();x.ellipse(0,-h*.18,w*.4,h*.2,0,0,7);x.fill()}
+    if(cell===10){x.fillStyle='#ffd75e';x.fillRect(-9,-h,18,26)}
+    x.restore();return}
   x.fillStyle='rgba(0,0,0,.28)';x.beginPath();
   x.ellipse(8,4,w*.42,14,0,0,7);x.fill();
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   x.drawImage(cityGroundAtlas,(cell%4)*384,Math.floor(cell/4)*384,384,384,
     -w/2,-h,w,h);x.restore()}
 const _drawCity249=drawCity;
-drawCity=function(cam){
-  if(!plateReady(cityGroundAtlas)){_drawCity249(cam);return}
+drawCity=function(cam){ /* v268 procedural ground always; no flat-plate fallback */
   if(!cityGroundCache)buildCityGround();
   x.fillStyle='#141d18';
   x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
@@ -111,15 +128,15 @@ drawCity=function(cam){
     const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
     /* leave gaps at the four gates */
     if(GATES.some(g=>Math.hypot(g.x-mx,g.y-my)<260))continue;
-    ents.push({y:my+30,x:mx,f:()=>drawCityEntity(4,mx,my+30,len,150,ang)})}
+    ents.push({y:my+30,x:mx,f:()=>drawCityEntity(4,mx,my+30,len,116,ang)})}
   for(const v of WALL_POLY)
-    ents.push({y:v[1]+34,x:v[0],f:()=>drawCityEntity(5,v[0],v[1]+34,190,230,0)});
+    ents.push({y:v[1]+34,x:v[0],f:()=>drawCityEntity(5,v[0],v[1]+34,158,192,0)});
   for(const g of GATES){
     const side=g.id==='west'||g.id==='east';
     ents.push({y:g.y+40,x:g.x,
-      f:()=>drawCityEntity(side?7:6,g.x,g.y+40,side?190:238,side?198:216,0)})}
+      f:()=>drawCityEntity(side?7:6,g.x,g.y+40,side?158:196,side?164:178,0)})}
   ents.push({y:FOUNTAIN.y+120,x:FOUNTAIN.x,f:()=>{
-    drawCityEntity(8,FOUNTAIN.x,FOUNTAIN.y+120,360,330,0);drawFountain()}});
+    drawCityEntity(8,FOUNTAIN.x,FOUNTAIN.y+120,330,302,0);drawFountain()}});
   ents.push({y:1400,x:1520,f:()=>drawCityEntity(9,1520,1400,230,230,0)});
   for(const lp of [[860,700],[1188,700],[860,1300],[1188,1300],[700,1030],[1348,1030]])
     ents.push({y:lp[1],x:lp[0],f:()=>drawCityEntity(10,lp[0],lp[1],54,128,0)});

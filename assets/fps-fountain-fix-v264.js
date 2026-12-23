@@ -35,8 +35,8 @@ window.__profileReport=function(){
 /* clearer separate hero contact shadow (NPCs already read well) */
 const _drawHero264=drawHero;
 drawHero=function(alpha){
-  if(scene!=='in'){x.fillStyle='rgba(0,0,0,.34)';x.beginPath();
-    x.ellipse(hero.x+3,hero.y+5,29,8,0,0,7);x.fill()}
+  if(scene!=='in'){x.fillStyle='rgba(0,0,0,.16)';x.beginPath();
+    x.ellipse(hero.x+3,hero.y+5,24,7,0,0,7);x.fill()}
   _drawHero264(alpha)};
 /* v266 buildings never invisible: same-scale procedural body while the
    painted atlas loads (city 11 + settlements 16), atlas swaps in when ready */
