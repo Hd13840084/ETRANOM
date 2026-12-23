@@ -22,20 +22,3 @@ drawHero=function(alpha){
   _drawHero239(alpha)};
 
 /* Region 3 distinct bodies */
-const monstersR3Distinct=loadPlate(new Image(),
-  'assets/monsters-r3-distinct-v242.webp?v='+BUILD,'high');
-const R3_EXTRA_NAMES=['گراز برفی','جغد یخی','مارمولک یخبندان','غول قارچی بلوری',
-  'اسکلت معدنچی','دیو یخ کوچک','گولم آهنی','گوزن شاخ‌دار کوهستان',
-  'شب‌پره برفی','سگ معدن','قورباغه یخی','ترول سنگی','مار کولاک',
-  'عقرب بلوری','اسب یخ‌زده','جادوگر یخ','شاه کلاغ کوهستان',
-  'لاک‌پشت مذاب کوه','اژدهای یخی','تایتان کوهستان'];
-const _livingMonsterDef242=livingMonsterDef;
-livingMonsterDef=function(r,zi,slot){
-  const def=_livingMonsterDef242(r,zi,slot);
-  if(!def||r!==3)return def;
-  def.distinctCell=r1DistinctCell(zi,slot);
-  def.atlas=monstersR3Distinct;def.distinctAtlas=monstersR3Distinct;
-  def.variant=0;
-  if(slot>=4&&slot<8){def.name=R3_EXTRA_NAMES[(zi-1)*4+(slot-4)];
-    def.drop='نشان '+def.name}
-  return def};

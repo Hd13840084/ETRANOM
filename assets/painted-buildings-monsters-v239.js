@@ -125,30 +125,14 @@ drawCity=function(cam){
     label(b.x,b.y-196,b.icon+' '+b.name,b.acc)};
 
 /* ---------- Region 1 distinct monster bodies (46, no tint variants) ---------- */
-const monstersR1Distinct=loadPlate(new Image(),
-  'assets/monsters-r1-distinct-v239.webp?v='+BUILD,'high');
-const R1_EXTRA_NAMES=['گراز خاکستر','جغد سوخته','مارمولک اخگر','غول قارچی',
-  'اسکلت کماندار','دیو آتش کوچک','گولم زغالی','گوزن خارپوش',
-  'شب‌پره خاکستر','سگ ریشه‌ای','قورباغه اخگر','ترول پوستی','مار دودی',
-  'عقرب خاکستر','اسب خاکستر','جادوگر خار','شاه کلاغ زغالی',
-  'لاک‌پشت مذاب','اژدهای ریشه','تایتان خاکستر'];
 function r1DistinctCell(zi,slot){
   if(slot<4)return zi<5?(zi-1)*5+slot:20+slot;
   if(slot<8)return 26+(zi-1)*4+(slot-4);
   if(slot===8)return zi<5?(zi-1)*5+4:24;
   return 25}
-const _livingMonsterDef239=livingMonsterDef;
-livingMonsterDef=function(r,zi,slot){
-  const def=_livingMonsterDef239(r,zi,slot);
-  if(!def||r!==1)return def;
-  def.distinctCell=r1DistinctCell(zi,slot);
-  def.atlas=monstersR1Distinct;def.distinctAtlas=monstersR1Distinct;def.variant=0;
-  if(slot>=4&&slot<8){def.name=R1_EXTRA_NAMES[(zi-1)*4+(slot-4)];
-    def.drop='نشان '+def.name}
-  return def};
 const _drawMonsterFull239=drawMonsterFull;
 drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
-  if(!def||def.distinctCell===undefined||!plateReady(def.distinctAtlas||monstersR1Distinct))
+  if(!def||def.distinctCell===undefined||!!def.distinctAtlas||!plateReady(def.distinctAtlas))
     return _drawMonsterFull239(def,px,py,size,dir,phase,state,alert);
   const cell=def.distinctCell,moving=state==='roam'||state==='chase'
     ||state==='return';
@@ -158,7 +142,7 @@ drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
   x.save();x.translate(px,py);x.scale(dir||1,1);
   x.fillStyle='rgba(0,0,0,.58)';x.beginPath();
   x.ellipse(0,5,size*.38,size*.105,0,0,7);x.fill();
-  drawSpriteBands(def.distinctAtlas||monstersR1Distinct,(cell%8)*200+6,
+  drawSpriteBands(def.distinctAtlas,(cell%8)*200+6,
     Math.floor(cell/8)*200+6,188,188,-size/2+lunge,-size-bob,size,size,
     phase,moving?size*.026:size*.008,lunge);
   x.restore();return true};

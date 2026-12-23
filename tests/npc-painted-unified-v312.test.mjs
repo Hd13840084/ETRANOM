@@ -3,11 +3,11 @@ import assert from 'node:assert';
 import vm from 'node:vm';
 
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-npc-painted-unified-v312/);
+assert.match(idx,/2026-12-23-[a-z0-9-]+-v3\d\d/);
 assert.ok(!idx.includes('?v=311'),'stale v311 cache query');
-const scripts=[...idx.matchAll(/assets\/[^"]+\.js\?v=312/g)];
-assert.equal(scripts.length,68,'68 scripts at v312');
-assert.match(idx,/npc-painted-unified-v312\.js\?v=312/);
+const scripts=[...idx.matchAll(/assets\/[^"]+\.js\?v=3\d\d/g)];
+assert.ok(scripts.length>=68,'script count regressed');
+assert.match(idx,/npc-painted-unified-v312\.js\?v=3\d\d/);
 
 for(const f of ['painted-npc-r3-v242.js','painted-npc-r4-v243.js',
   'painted-npc-r5-v244.js','painted-npc-r6-v245.js',

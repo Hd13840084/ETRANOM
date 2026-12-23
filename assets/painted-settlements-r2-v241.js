@@ -93,22 +93,3 @@ drawSettlement=function(cam){
   const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+240;
   const vx0=cam.x-cam.viewW/2-340,vx1=cam.x+cam.viewW/2+340;
   for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f()};
-
-/* ---------- Region 2 distinct monster bodies ---------- */
-const monstersR2Distinct=loadPlate(new Image(),
-  'assets/monsters-r2-distinct-v241.webp?v='+BUILD,'high');
-const R2_EXTRA_NAMES=['گراز باتلاق','جغد مه','مارمولک نیزار','غول قارچی مه',
-  'اسکلت ماهیگیر','دیو مه کوچک','گولم باتلاق','قورباغه شاخ‌دار',
-  'شب‌پره پژواک','سگ ریشه‌ای باتلاق','قورباغه نورانی','ترول پوستی مه',
-  'مار مه‌رو','عقرب صدفی','اسب غرق‌شده','جادوگر نیزار','شاه کلاغ ناقوس',
-  'لاک‌پشت گِلی','اژدهای مه','تایتان باتلاق'];
-const _livingMonsterDef241=livingMonsterDef;
-livingMonsterDef=function(r,zi,slot){
-  const def=_livingMonsterDef241(r,zi,slot);
-  if(!def||r!==2)return def;
-  def.distinctCell=r1DistinctCell(zi,slot);
-  def.atlas=monstersR2Distinct;def.distinctAtlas=monstersR2Distinct;
-  def.variant=0;
-  if(slot>=4&&slot<8){def.name=R2_EXTRA_NAMES[(zi-1)*4+(slot-4)];
-    def.drop='نشان '+def.name}
-  return def};

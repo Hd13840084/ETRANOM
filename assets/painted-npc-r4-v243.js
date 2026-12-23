@@ -10,20 +10,3 @@ paintedSheets.paladin=loadPlate(new Image(),
   'assets/hero-paladin-painted-v243.webp?v='+BUILD);
 PAINTED_FILE.monk='hero-monk-painted-v243';
 PAINTED_FILE.paladin='hero-paladin-painted-v243';
-const monstersR4Distinct=loadPlate(new Image(),
-  'assets/monsters-r4-distinct-v243.webp?v='+BUILD,'high');
-const R4_EXTRA_NAMES=['گراز ساحلی','جغد طوفان','مارمولک نمکی','غول قارچی مرجانی',
-  'اسکلت ملوان','دیو طوفان کوچک','گولم نمک','گوزن شاخ‌دار ساحل',
-  'شب‌پره دریا','سگ کشتی‌شکسته','قورباغه برقی','ترول سنگی ساحل',
-  'مار موج','عقرب مرجانی','اسب دریایی','جادوگر طوفان','شاه کلاغ ساحل',
-  'لاک‌پشت مذاب ساحل','اژدهای دریا','تایتان ساحلی'];
-const _livingMonsterDef243=livingMonsterDef;
-livingMonsterDef=function(r,zi,slot){
-  const def=_livingMonsterDef243(r,zi,slot);
-  if(!def||r!==4)return def;
-  def.distinctCell=r1DistinctCell(zi,slot);
-  def.atlas=monstersR4Distinct;def.distinctAtlas=monstersR4Distinct;
-  def.variant=0;
-  if(slot>=4&&slot<8){def.name=R4_EXTRA_NAMES[(zi-1)*4+(slot-4)];
-    def.drop='نشان '+def.name}
-  return def};

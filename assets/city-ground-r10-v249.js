@@ -6,24 +6,6 @@ window.__distinctBodies={heroClasses:['warrior','wizard','ranger',
   npcSheets:26,monsterRegions:{1:46,2:46,3:46,4:46,5:46,6:46,7:46,8:46,9:46,10:46},
   monsterUnambiguous:460,monsterTarget:460,
   buildings:{city:11,settlements:16},cityGround:'tile+wall+gate+fountain entities'};
-const monstersR10Distinct=loadPlate(new Image(),
-  'assets/monsters-r10-distinct-v249.webp?v='+BUILD,'high');
-const R10_EXTRA_NAMES=['گراز ستاره‌ای','جغد ستاره','مار ستاره‌ای','غول قارچی بلوری آسمانی',
-  'اسکلت نگهبان تاج','دیو خاکستر کوچک','گولم آسمانی','گوزن شاخ‌دار آسمانی',
-  'شب‌پره خاکستر','سگ شکاف','قورباغه آسمانی','ترول سنگی آسمانی','مار شکاف آسمان',
-  'عقرب ستاره‌ای','اسب خاکستر آسمانی','جادوگر خاکستر ابدی','شاه کلاغ آسمانی',
-  'لاک‌پشت مذاب آسمانی','اژدهای خاکستر','تایتان تاج'];
-const _livingMonsterDef249=livingMonsterDef;
-livingMonsterDef=function(r,zi,slot){
-  const def=_livingMonsterDef249(r,zi,slot);
-  if(!def||r!==10)return def;
-  def.distinctCell=r1DistinctCell(zi,slot);
-  def.atlas=monstersR10Distinct;def.distinctAtlas=monstersR10Distinct;
-  def.variant=0;
-  if(slot>=4&&slot<8){def.name=R10_EXTRA_NAMES[(zi-1)*4+(slot-4)];
-    def.drop='نشان '+def.name}
-  return def};
-
 /* ---------- Ash City tile ground + wall/gate/fountain entities ---------- */
 const cityGroundAtlas=loadPlate(new Image(),
   'assets/city-ground-v249.webp?v='+BUILD,'high');
