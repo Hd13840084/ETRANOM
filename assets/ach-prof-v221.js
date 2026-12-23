@@ -29,7 +29,7 @@ const now=Date.now(),last=S.profVigorAt||now;
 S.profVigor=Math.min(100,(+S.profVigor||0)+Math.floor((now-last)/360000));
 S.profVigorAt=now;return S.prof}
 function achSync(){if(window.supabase&&window.currentUser)
-supabase.from('etranom_ach_prof_v221').upsert({user_id:currentUser.id,
+return supabase.from('etranom_ach_prof_v221').upsert({user_id:currentUser.id,
 counters:counterState(),achievements:S.ach||{},professions:profState(),
 updated_at:new Date().toISOString()}).then(()=>{},()=>{})}
 function showAchProf(){const c=counterState(),p=profState();

@@ -9,14 +9,26 @@
    save itself is untouched. No extra button; no new SQL; rich-city
    design v291 not applied (pending Eron approval). */
 const __syncFlushers297=[];
+const __syncCancellers297=[];
+const __syncActive297=new Set();
 function coalesceSync296(fn,quietMs,maxMs){
   let timer=null,firstAt=0,pending=false,lastArgs=[];
   function fire(){
     if(timer)clearTimeout(timer);
     timer=null;pending=false;firstAt=0;
-    fn(...lastArgs);
+    const r=fn(...lastArgs);
+    if(r&&typeof r.then==='function'){
+      __syncActive297.add(r);
+      r.then(()=>__syncActive297.delete(r),
+        ()=>__syncActive297.delete(r));
+    }
+    return r;
   }
   __syncFlushers297.push(()=>{if(pending)fire()});
+  __syncCancellers297.push(()=>{
+    if(timer)clearTimeout(timer);
+    timer=null;pending=false;firstAt=0;
+  });
   return function(...args){
     lastArgs=args;
     const now=Date.now();
@@ -35,6 +47,13 @@ for(const name of ['wearSync','companionSync','missionSync',
 function flushCoalescedSyncs297(){
   for(const f of __syncFlushers297)f();
 }
+function cancelCoalescedSyncs297(){
+  for(const f of __syncCancellers297)f();
+}
+async function drainCoalescedSyncs297(){
+  while(__syncActive297.size)
+    await Promise.allSettled([...__syncActive297]);
+}
 if(typeof addEventListener==='function')
   addEventListener('pagehide',flushCoalescedSyncs297);
 window.__syncCoalesce296={
@@ -43,4 +62,6 @@ window.__syncCoalesce296={
 window.__syncFlush297={
   deepAchCoalesced:true,pagehideFlush:true,
   flush:flushCoalescedSyncs297,
+  cancel:cancelCoalescedSyncs297,
+  drain:drainCoalescedSyncs297,
   newSql:false,extraButton:false,richCityDesignApplied:false};

@@ -12,7 +12,7 @@ const d=S.deep;d.clears=d.clears||{};d.best=d.best||{};d.hidden=d.hidden||{};
 d.depth=+d.depth||0;d.keys=+d.keys||0;d.towerFloor=+d.towerFloor||0;
 d.towerBest=+d.towerBest||0;return d}
 function deepSync(){const d=deepState();
-if(window.supabase&&window.currentUser)supabase.from('etranom_deep_progress_v220')
+if(window.supabase&&window.currentUser)return supabase.from('etranom_deep_progress_v220')
 .upsert({user_id:currentUser.id,depth:d.depth,keys:d.keys,tower_best:d.towerBest,
 clears:d.clears,hidden:d.hidden,updated_at:new Date().toISOString()})
 .then(()=>{},()=>{})}

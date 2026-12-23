@@ -2,9 +2,9 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 for(const f of fs.readdirSync('assets').filter(f=>f.endsWith('.js')))
   new vm.Script(fs.readFileSync('assets/'+f,'utf8'),{filename:f});
 const idx=fs.readFileSync('index.html','utf8');
-assert.match(idx,/2026-12-23-cloud-save-queue-v298/);
+assert.match(idx,/2026-12-23-fresh-start-drain-v299/);
 assert.ok(!idx.includes('?v=289'),'stale script cache version');
-assert.match(idx,/assets\/live-faults-v290\.js\?v=298/);
+assert.match(idx,/assets\/live-faults-v290\.js\?v=299/);
 assert.match(idx,/class="hud" id="mini"/,'minimap lacks HUD positioning class');
 assert.match(idx,/@media \(pointer:coarse\) and \(max-width:640px\)/,'phone HUD compact layout missing');
 assert.match(idx,/#status\{width:154px;min-width:0/,'phone status still overlaps pills');
