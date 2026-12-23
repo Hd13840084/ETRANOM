@@ -7,25 +7,28 @@ window.__distinctBodies={heroClasses:['warrior','wizard','ranger','assassin',
   monsterUnambiguous:460,monsterTarget:460,
   buildings:{city:11,settlements:16},
   grounds:{city:'tile entities',settlements:'tile entities',
-    regions:'tile entities',plates:'loading fallback only'}};
+    regions:'tile entities',plates:'never drawn in play'}};
+/* v324: ground identity follows the approved v304 region names.
+   The old table still carried pre-rename themes shifted across regions. */
 const REGION_GROUND=[
-  {base:2,road:2,plaza:3,tint:'rgba(70,34,20,.34)'},   /* burnt forest */
-  {base:1,road:2,plaza:2,tint:'rgba(30,84,70,.34)'},   /* swamp */
-  {base:3,road:0,plaza:3,tint:'rgba(170,205,235,.30)'},/* frozen mountain */
-  {base:2,road:2,plaza:3,tint:'rgba(214,170,92,.30)'}, /* desert canyon */
-  {base:3,road:0,plaza:3,tint:'rgba(104,62,170,.32)'}, /* crystal caves */
-  {base:2,road:0,plaza:3,tint:'rgba(150,48,24,.34)'},  /* volcanic */
-  {base:1,road:2,plaza:3,tint:'rgba(52,64,52,.38)'},   /* dead forest */
-  {base:2,road:0,plaza:3,tint:'rgba(62,110,140,.30)'}, /* storm coast */
-  {base:1,road:0,plaza:3,tint:'rgba(140,180,220,.26)'},/* sky islands */
-  {base:3,road:0,plaza:3,tint:'rgba(86,30,44,.36)'}];  /* obsidian capital */
+  {name:'جنگل سوخته',base:2,road:2,plaza:3,ground:'#4a3426',tint:'rgba(70,34,20,.34)'},
+  {name:'باتلاق پژواک',base:1,road:2,plaza:2,ground:'#2e4a3e',tint:'rgba(30,84,70,.34)'},
+  {name:'کوهستان آهن سرد',base:3,road:0,plaza:3,ground:'#5d6874',tint:'rgba(96,116,134,.32)'},
+  {name:'ساحل طوفان نمک',base:2,road:2,plaza:3,ground:'#8a7a5c',tint:'rgba(84,140,150,.28)'},
+  {name:'بیابان شیشه‌ای',base:2,road:0,plaza:3,ground:'#9a7a4e',tint:'rgba(214,170,92,.30)'},
+  {name:'جنگل قارچ نورانی',base:1,road:2,plaza:3,ground:'#263f36',tint:'rgba(72,150,116,.30)'},
+  {name:'شهر ویران ساعت‌ها',base:3,road:0,plaza:3,ground:'#5c5548',tint:'rgba(112,96,72,.32)'},
+  {name:'آتشفشان قلب زمین',base:2,road:0,plaza:3,ground:'#4a241c',tint:'rgba(150,48,24,.34)'},
+  {name:'تالار یخ ابدی',base:3,road:0,plaza:3,ground:'#7d93a6',tint:'rgba(170,205,235,.30)'},
+  {name:'شکاف آسمان و تاج خاکستر',base:3,road:0,plaza:3,ground:'#46304e',tint:'rgba(104,62,150,.34)'}];
+window.__regionGround324={themes:REGION_GROUND.map(t=>t.name),
+  identityAligned:true};
 const regionGroundCache={},regionGroundTextured={};
 function buildRegionGround(key,r,zi){
   const th=REGION_GROUND[r-1];
   const c=document.createElement('canvas');c.width=2048;c.height=2027;
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;
-  g.fillStyle=['#4a3426','#2e4a3e','#77879a','#8a6a42','#46345e',
-    '#5e2e20','#35402f','#3e5a6e','#6e8296','#4a2430'][r-1]||'#3a3a44';
+  g.fillStyle=th.ground||'#3a3a44';
   g.fillRect(0,0,2048,2027); /* v290 Region 1 can never render black */
   for(let ty=0;ty<2027;ty+=256)for(let tx=0;tx<2048;tx+=256)
     settleTile(g,th.base,tx,ty,256,256);
