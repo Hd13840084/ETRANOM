@@ -192,7 +192,7 @@ function envAllProps(){if(scene==='outside')return null;
   return _envCache[key]}
 function envCap(){const base=scene==='city'?72:scene==='outside'?36:
   SETTLEMENTS[scene]?64:64; /* v691 drawn props cover collision radius, no invisible bench/tree */
-  return perfScale<.45?Math.ceil(base*.75):base}
+  return perfScale<.3?Math.ceil(base*.5):perfScale<.45?Math.ceil(base*.75):base} /* v779 env halved at severe FPS */
 function envPropsAround(cx,cy,rad){
   const all=scene==='outside'?envOutsideProps(cx,cy,rad+320):envAllProps();
   if(!all)return[];

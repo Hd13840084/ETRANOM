@@ -2,9 +2,9 @@ import assert from 'node:assert';import fs from 'node:fs';
 const s=fs.readFileSync('index.html','utf8'),
  j=fs.readFileSync('assets/audit-fixes-v776.js','utf8'),
  q=fs.readFileSync('database/etranom-escrow-claim-v776.sql','utf8');
-const a=s.indexOf('<script>')+8,b=s.indexOf('</script><script defer');
+const a=s.indexOf("<script>\n'use strict'")+8,b=s.indexOf('</script><script defer');
 new Function(s.slice(a,b));new Function(j);
-assert(s.includes('2026-12-24-escrow-claim-v776'),'build v776');
+assert(/BUILD='2026-12-24-[a-z-]+v\d+'/.test(s),'build present');
 assert(s.includes('assets/audit-fixes-v776.js?v=776'),'script loaded');
 // house offline never advances locally
 assert(j.includes("missing:false,offline:true"),'offline not missing');

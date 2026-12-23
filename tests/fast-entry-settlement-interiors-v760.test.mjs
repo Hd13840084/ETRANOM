@@ -1,7 +1,7 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const s=fs.readFileSync('index.html','utf8'),j=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
 // inline script must parse (v742 missing brace killed entry entirely)
-const a=s.indexOf('<script>')+8,b=s.indexOf('</script><script defer');new Function(s.slice(a,b));
+const a=s.indexOf("<script>\n'use strict'")+8,b=s.indexOf('</script><script defer');new Function(s.slice(a,b));
 // fast entry: no serial chains before city
 assert(!s.includes('supabase.auth.getUser'),'no getUser chain');
 assert.equal((s.match(/getSession/g)||[]).length,1,'one getSession');
