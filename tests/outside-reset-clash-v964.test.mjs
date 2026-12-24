@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v991/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=991/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v992/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=992/);
 const reset=read('assets/outside-reset-clash-v959.js');
 /* v964 live Clash panel countdown, placement kept on choose */
 assert.match(reset,/armBuildTick964/);

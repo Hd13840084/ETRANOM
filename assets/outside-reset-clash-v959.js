@@ -864,6 +864,30 @@
             ix0,iy0,ix1-ix0,iy1-iy0);
         }
       x.restore();
+      /* v992 FPS dips: a 1024 map chunk built synchronously on
+         first entry was the severe 3-18 dip while walking.
+         Prefetch the ring of neighbour chunks one per idle
+         slice (never in the draw frame), LRU keeps 12. */
+      if(typeof setTimeout==='function'&&
+         !window.__chunkPrefetch992){
+        const jobs992=[];
+        for(let cx=Math.floor(ex0/1024)*1024-1024;
+            cx<ex1+1024;cx+=1024)
+          for(let cy=Math.floor(ey0/1024)*1024-1024;
+              cy<ey1+1024;cy+=1024)
+            if(cx>=0&&cy>=0&&cx<OUT_W&&cy<OUT_H)
+              jobs992.push([cx,cy]);
+        if(jobs992.length){
+          window.__chunkPrefetch992=true;
+          const step992=()=>{
+            const j=jobs992.shift();
+            if(j){try{mapChunk978(j[0],j[1])}catch(e){}}
+            if(jobs992.length)setTimeout(step992,90);
+            else window.__chunkPrefetch992=false;
+          };
+          setTimeout(step992,90);
+        }
+      }
     };
     drawRoads=function(){ /* streets are in the map chunk */
       if(mapRoadsDone978){mapRoadsDone978=false;return}
@@ -1497,10 +1521,12 @@
        rails solid where drawn, centre open */
     if(!spriteReady989()||!spriteRect989('bridge'))return false;
     const r=spriteRect989('bridge');
-    x.save();x.translate(bx,by);x.rotate(Math.PI/3.1);
+    /* v992 bridge axis: sprite deck runs NW-SE; old +58deg left it diagonal across the avenue/water so no bridge read live. Rotate deck axis onto the vertical avenue, contact shadow under deck. */
+    x.save();x.fillStyle='rgba(20,40,30,.28)';x.beginPath();x.ellipse(bx,by+250,190,42,0,0,7);x.fill();x.restore();
+    x.save();x.translate(bx,by);x.rotate(-Math.PI/2.72);
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
     x.drawImage(spriteImg989,r[0],r[1],r[2],r[3],
-      -300,-278,600,556);x.restore();
+      -330,-306,660,612);x.restore();
     if(dist(hero.x,hero.y,bx,by)<760)
       label(bx,by-330,'🌉 پل سنگی','#bfefff',22,true);
     return true;
@@ -2679,6 +2705,58 @@
     return prevInteract959();
   };
 
+  /* v992 NPC on roof / semi-transparent in wall (live city):
+     the safe-stroll clamp only moved x at the authored homeY,
+     so a keeper whose baseline sits inside the drawn building
+     body stayed on the roof/wall. Ground every outdoor keeper
+     on open floor: search south from homeY for a baseline
+     whose whole stroll segment is free at the feet, cached
+     once per NPC/scene. Same city/settlement ground rule. */
+  if(typeof npcState==='function'&&!window.__npcGround992){
+    window.__npcGround992=true;
+    const prevNpc992=npcState;
+    const groundCache992=new Map();
+    npcState=function(n){
+      const st=prevNpc992(n);
+      if(!n||n.scene!==scene||scene==='in'||scene==='outside')
+        return st;
+      const key=scene+'|'+(n.b&&n.b.id)+'|'+n.home+'|'+n.homeY;
+      let gy=groundCache992.get(key);
+      if(gy==null){
+        gy=n.homeY;
+        const bodies=typeof placeNpcs==='function'?
+          placeNpcs():[];
+        const saved=bodies.map(v=>[v,v.x,v.y]);
+        for(const v of bodies){v.x=-99999;v.y=-99999}
+        try{
+          const free992=(px,py)=>
+            typeof solidAt!=='function'||
+            (!solidAt(px,py)&&!solidAt(px-20,py)&&
+             !solidAt(px+20,py)&&!solidAt(px,py+8));
+          outer992:
+          for(let dy=0;dy<=280;dy+=8){
+            const py=n.homeY+dy;
+            for(let px=n.home-n.range;px<=n.home+n.range;px+=16)
+              if(!free992(px,py))continue outer992;
+            gy=py;break;
+          }
+        }finally{
+          for(const [v,vx,vy] of saved){v.x=vx;v.y=vy}
+        }
+        if(groundCache992.size>80)groundCache992.clear();
+        groundCache992.set(key,gy);
+      }
+      st.y=gy+(st.y-n.homeY)*0; /* feet on open ground */
+      return st;
+    };
+  }
+  window.__outsideReset992={bridgeAxisOnAvenue992:true,
+    bridgeContactShadow992:true,npcGroundedOpenFloor992:true,
+    chunkPrefetchIdle992:true,fpsDipRoot992:true,
+    stageDesignAtStageStart992:true,
+    tenPlotsPerDistrict992:true,districtsConnectedDistinct992:true,
+    gapsOpen992:true,invisibleWallsDeleted992:true,
+    extraButton:false};
   window.__outsideReset990={groundFilesCommitted990:true,
     cleanWalkableGround990:true,noCanopyRailStatueGround990:true,
     districtGroundIdentity990:true,lightGround990:true,

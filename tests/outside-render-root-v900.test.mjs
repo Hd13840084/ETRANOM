@@ -7,7 +7,7 @@ const rich=fs.readFileSync('assets/outside-rich-v223.js','utf8');
 const root=fs.readFileSync('assets/map-root-v820.js','utf8');
 assert(html.includes('outside-render-root-v900'));
 assert(html.includes('<div id="fps" style="visibility:hidden"></div>'));
-assert(html.includes('2026-12-24-outside-reset-clash-v991'));
+assert(html.includes('2026-12-24-outside-reset-clash-v992'));
 /* corrupted zoom sanitized on local restore and in camera */
 assert(html.includes("S.zoom=[.8,1,1.25].includes(o.zoom)?o.zoom:1"),
   'local restore zoom sanitized');
