@@ -4,7 +4,7 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const rich=read('assets/outside-rich-v223.js');
 const env=read('assets/env-props-v235.js');
-assert.match(idx,/2026-12-24-outside-hall-gathering-story-v927/);
+assert.match(idx,/2026-12-24-outside-hall-gathering-craft-v928/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.match(idx,/outside-rich-v223\.js\?v=911/);
 assert.match(idx,/env-props-v235\.js\?v=911/);

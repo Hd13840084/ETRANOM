@@ -6,7 +6,7 @@ const idx=read('index.html');
 const mod=read('assets/outside-hall-neighbours-v921.js');
 const life=read('assets/outside-hall-life-v920.js');
 const interiors=read('assets/outside-hall-interiors-v919.js');
-assert.match(idx,/2026-12-24-outside-hall-gathering-story-v927/);
+assert.match(idx,/2026-12-24-outside-hall-gathering-craft-v928/);
 assert.match(idx,/outside-hall-life-v920\.js\?v=921"><\/script><script defer src="assets\/outside-hall-neighbours-v921\.js\?v=921"><\/script>/);
 /* v921 interior depth: stations/resident join the sorted list */
 assert.match(life,/__outsideHallInteriorEnts919\.push/);
