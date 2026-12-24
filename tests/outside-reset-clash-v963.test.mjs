@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v989/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=989/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v990/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=990/);
 assert.match(idx,/cancelled963:b\.cancelled963/);
 const reset=read('assets/outside-reset-clash-v959.js');
 /* v963 server cancel + tombstone + timer/placement sync */

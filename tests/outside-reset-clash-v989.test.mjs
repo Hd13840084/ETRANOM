@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v989/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v990/);
 assert.match(idx,/outside-sprites-v989\.js\?v=989/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=989/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=990/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const sprites=read('assets/outside-sprites-v989.js');
 for(const k of ['polishedTransparentSprites989:true',
@@ -18,10 +18,10 @@ for(const k of ['polishedTransparentSprites989:true',
   'gapsOpen989:true','invisibleWallsDeleted989:true',
   'fpsLeaner989:true','extraButton:false'])
   assert.ok(reset.includes(k),k);
-for(const f of ['outside-ground-city-v989.webp',
-  'outside-ground-root-v989.webp','outside-ground-grain-v989.webp',
-  'outside-ground-iron-v989.webp','outside-ground-stone-v989.webp',
-  'outside-ground-water-v989.webp','outside-sprites-v989.webp'])
+for(const f of ['outside-ground-city-v990.webp',
+  'outside-ground-root-v990.webp','outside-ground-grain-v990.webp',
+  'outside-ground-iron-v990.webp','outside-ground-stone-v990.webp',
+  'outside-ground-water-v990.webp','outside-sprites-v989.webp'])
   assert.ok(reset.includes(f)||sprites.includes(f),f);
 assert.ok(!reset.includes('outside-ground-city-v988.webp'),
   'kaleidoscope v988 ground deleted');

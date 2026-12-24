@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v989/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=989/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v990/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=990/);
 assert.match(idx,/outside-city-detail-v946\.js\?v=989/);
 assert.match(idx,/outside-quarter-halls-v917\.js\?v=989/);
 const reset=read('assets/outside-reset-clash-v959.js');
@@ -108,10 +108,10 @@ assert.equal(ctx.window.__outsideReset988
   .visibleActualBridge988,true);
 assert.equal(ctx.window.__outsideReset988.extraButton,false);
 /* v988 generated ground/stone/water textures, no mirror crops */
-for(const f of ['outside-ground-city-v989.webp',
-  'outside-ground-root-v989.webp','outside-ground-grain-v989.webp',
-  'outside-ground-iron-v989.webp','outside-ground-stone-v989.webp',
-  'outside-ground-water-v989.webp'])
+for(const f of ['outside-ground-city-v990.webp',
+  'outside-ground-root-v990.webp','outside-ground-grain-v990.webp',
+  'outside-ground-iron-v990.webp','outside-ground-stone-v990.webp',
+  'outside-ground-water-v990.webp'])
   assert.ok(reset.includes(f),f);
 assert.ok(!reset.includes('scale(-1,1);g.drawImage(img')&&
   !reset.includes('surround987'),

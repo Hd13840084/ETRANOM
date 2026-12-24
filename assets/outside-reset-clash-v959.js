@@ -475,18 +475,24 @@
      audited crops, seamless-blended once, cached in the map
      chunk), exactly the city/settlement method. No procedural
      grass ellipses, stone rectangles or blue water bands. */
-  /* v989 map redesigned with the same work as Ash City + the
-     3 settlements: ground/stone/water are large actual patches
-     of those plates (grass-classified 128px, cobble avenue
-     strip, pond water), no flips, no 24px quilt, no
-     kaleidoscope, no rectangular seam. */
+  /* v990 live v989 fault root: the four district ground files
+     were referenced but never committed (live 404, flat green
+     fallback), and their local copies were tree-canopy/rail
+     pictures baked flat. Ground is now clean walkable texture
+     synthesised only from grass/cobble-classified detail of the
+     actual Ash City + 3 settlement plates: city balanced,
+     Grainfield warm, Rootwood deep, Ironhollow rocky dirt;
+     stone avenue cobble with the baked fountain statues
+     removed; pond water kept. 512px seamless, ~90KB each
+     (was 1024px/~580KB), so outside entry loads far lighter.
+     No tree/rail/statue picture is ever walked over. */
   const TEX988={
-    cityGrass:'assets/outside-ground-city-v989.webp',
-    rootGrass:'assets/outside-ground-root-v989.webp',
-    grainGrass:'assets/outside-ground-grain-v989.webp',
-    ironGround:'assets/outside-ground-iron-v989.webp',
-    stone:'assets/outside-ground-stone-v989.webp',
-    water:'assets/outside-ground-water-v989.webp'};
+    cityGrass:'assets/outside-ground-city-v990.webp',
+    rootGrass:'assets/outside-ground-root-v990.webp',
+    grainGrass:'assets/outside-ground-grain-v990.webp',
+    ironGround:'assets/outside-ground-iron-v990.webp',
+    stone:'assets/outside-ground-stone-v990.webp',
+    water:'assets/outside-ground-water-v990.webp'};
   const TEXIMG988={};
   for(const k in TEX988)
     TEXIMG988[k]=typeof loadPlate==='function'?
@@ -2378,6 +2384,10 @@
     return prevInteract959();
   };
 
+  window.__outsideReset990={groundFilesCommitted990:true,
+    cleanWalkableGround990:true,noCanopyRailStatueGround990:true,
+    districtGroundIdentity990:true,lightGround990:true,
+    extraButton:false};
   window.__outsideReset989={polishedTransparentSprites989:true,
     towerSpriteExact989:true,houseSpritesExact989:true,
     mapRedesignedCitySettlementWork989:true,
