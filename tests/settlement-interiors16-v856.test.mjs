@@ -1,8 +1,8 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const idx=read('index.html'),j=read('assets/settlement-interiors-v721.js');
-assert(idx.includes('2026-12-24-bossroom-plaza-truth-v860'));
-assert(idx.includes('settlement-interiors-v721.js?v=858'));
+assert(idx.includes('2026-12-24-settlement-interiors-geometry-v861'));
+assert(idx.includes('settlement-interiors-v721.js?v=861'));
 const ids=['grain-mill','grain-bakery','grain-granary','grain-farmhouse','grain-herbhouse','grain-barn','root-hunters','root-sawmill','root-carpenter','root-apiary','root-herbalist','iron-smelter','iron-mine','iron-stonecutter','iron-hall','iron-cartwright'];
 const cells=new Set();
 for(const id of ids){const m=j.match(new RegExp("'"+id+"':\\['([a-d])',(\\d)\\]"));assert(m,id);cells.add(m[1]+m[2]);}
