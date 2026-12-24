@@ -175,7 +175,16 @@
      the run. Gate gap stays truly open. */
   function fencePost903(px,py,h){
     if(typeof envAtlas==='undefined'||typeof plateReady!=='function'||
-       !plateReady(envAtlas))return false;
+       !plateReady(envAtlas)){
+      /* v975 live incomplete fence: env atlas not decoded yet
+         meant NO posts/rails at all (invisible fence, hero
+         walked through the drawn line). Timber post stands
+         until the real env piece arrives. */
+      x.save();x.fillStyle='#6b4a2a';
+      x.fillRect(px-6,py-h,12,h);
+      x.fillStyle='#8a6238';x.fillRect(px-8,py-h-4,16,8);
+      x.restore();return true;
+    }
     x.save();
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
     x.drawImage(envAtlas,802,299,34,199,px-7,py-h,14,h); /* v951 post not stretched, city waist scale */
@@ -183,7 +192,14 @@
   }
   function fenceRail903(x0,y0,x1,y1){
     if(typeof envAtlas==='undefined'||typeof plateReady!=='function'||
-       !plateReady(envAtlas))return false;
+       !plateReady(envAtlas)){
+      x.save();x.strokeStyle='#7a5632';x.lineWidth=9;
+      x.lineCap='round';x.beginPath();
+      x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();
+      x.strokeStyle='rgba(255,220,170,.35)';x.lineWidth=3;
+      x.beginPath();x.moveTo(x0,y0-2);x.lineTo(x1,y1-2);
+      x.stroke();x.restore();return true;
+    }
     const len=Math.hypot(x1-x0,y1-y0);
     x.save();x.translate((x0+x1)/2,(y0+y1)/2);
     x.rotate(Math.atan2(y1-y0,x1-x0));
@@ -193,7 +209,7 @@
   }
   function fenceRun903(x0,y0,x1,y1){
     const len=Math.hypot(x1-x0,y1-y0);
-    const n=Math.max(1,Math.round(len/96)); /* v951 sparse posts, rich not crowded */
+    const n=Math.max(1,Math.round(len/64)); /* v975 complete fence: posts close enough that no gap reads as an opening */
     x.save();x.strokeStyle='rgba(20,26,12,.20)';
     x.lineWidth=10;x.lineCap='round';x.beginPath();
     x.moveTo(x0,y0+5);x.lineTo(x1,y1+5);x.stroke(); /* v941 contact shadow follows run, no floating ellipse */

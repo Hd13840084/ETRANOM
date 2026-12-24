@@ -279,7 +279,26 @@
        centre open, one cached blit, main canvas never erased */
     const path=maskedPath902();
     if(path){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(path,q.x-34,q.y+34,68,440);x.restore()} /* v974 path reaches street, v942 2x quality governor */
-    /* v949 no simple cream path polygon fallback */
+    else{
+      /* v975 live disconnected path: maskedPath902 is null
+         until the city ground plate decodes, and v949 deleted
+         the fallback, so gate-to-street was bare grass. A
+         cobbled stone path (same colours/width, feathered
+         edges, apron into the street) stands until the real
+         plate path arrives; it is ground, never a wall. */
+      x.save();
+      x.fillStyle='rgba(200,176,136,.92)';
+      x.beginPath();x.moveTo(q.x-34,q.y+474);x.lineTo(q.x-24,q.y+34);
+      x.lineTo(q.x+24,q.y+34);x.lineTo(q.x+34,q.y+474);
+      x.closePath();x.fill();
+      x.fillRect(q.x-72,q.y+404,144,72); /* street apron */
+      for(let i=0;i<22;i++){
+        const py=q.y+52+i*19,px=q.x+((i*37)%41)-20;
+        x.fillStyle=i%2?'rgba(160,132,92,.55)':'rgba(232,214,170,.65)';
+        x.beginPath();x.ellipse(px,py,13,6,0,0,7);x.fill();
+      }
+      x.restore();
+    }
   };
   /* FPS exactly like cached city/settlement ground: ground+roads
      render once per 1024 chunk (LRU 8) and blit 1:1; the v838

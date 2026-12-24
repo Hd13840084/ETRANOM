@@ -90,7 +90,7 @@ if(typeof canonicalPlots959!=='function'){
     const dir=h.x<r.x+2030?1:-1;
     const spec=PIECES917[(d*7+q*3)%20];
     const box=spec[1],aspect=(box[3]-box[1])/(box[2]-box[0]);
-    const w=Math.min(spec[3],330/aspect),hh=w*aspect;
+    const w=Math.min(spec[3]*1.16,372,372/aspect),hh=w*aspect; /* v975 hall at Ash City building scale, not a small shed beside the ring */
     const cx=h.x+dir*635;
     let baseY=h.y+205;
     if(typeof outInWater==='function'&&outInWater(cx,baseY))

@@ -430,7 +430,47 @@
     x.beginPath();x.ellipse(rx,ry,rad,rad*.3,0,0,7);x.stroke();
     x.restore();
   }
-  function drawPiece959(spec,bx,baseY,w){
+  function fallbackBody975(bx,baseY,w,h){
+    /* v975 live invisible hall: while its plate was still
+       decoding the whole building was two tiny props beside a
+       live ring/button. A real separate timber/stone body at
+       the same base, width and height stands until the actual
+       masterpiece piece arrives: foundation stones, corner
+       posts, wall planks, roof beam, entrance gap, lanterns.
+       It is never a flat photo and never invisible. */
+    const hh=h||w*.92;
+    x.save();
+    x.fillStyle='rgba(20,26,12,.30)';
+    x.beginPath();x.ellipse(bx+8,baseY+8,w*.44,14,0,0,7);
+    x.fill();
+    x.fillStyle='#8a6a48';
+    x.beginPath();
+    x.moveTo(bx-w*.42,baseY);x.lineTo(bx-w*.36,baseY-hh*.62);
+    x.lineTo(bx,baseY-hh);x.lineTo(bx+w*.36,baseY-hh*.62);
+    x.lineTo(bx+w*.42,baseY);x.closePath();x.fill();
+    x.fillStyle='#a87f52';
+    x.fillRect(bx-w*.34,baseY-hh*.58,w*.68,hh*.58);
+    x.strokeStyle='rgba(70,45,24,.55)';x.lineWidth=3;
+    for(let i=1;i<6;i++){
+      x.beginPath();
+      x.moveTo(bx-w*.34,baseY-hh*.58*i/6);
+      x.lineTo(bx+w*.34,baseY-hh*.58*i/6);x.stroke();
+    }
+    x.fillStyle='#5d3d22';
+    x.fillRect(bx-w*.38,baseY-hh*.66,w*.76,14);
+    x.fillRect(bx-w*.36,baseY-hh*.62,14,hh*.62);
+    x.fillRect(bx+w*.36-14,baseY-hh*.62,14,hh*.62);
+    x.fillStyle='#2c1c10';
+    x.fillRect(bx-30,baseY-96,60,96); /* entrance */
+    x.restore();
+    if(typeof drawEnvSpriteAt==='function'){
+      drawEnvSpriteAt('stone',bx-w*.34,baseY,72,bx);
+      drawEnvSpriteAt('stone',bx+w*.34,baseY,72,baseY);
+      drawEnvSpriteAt('lantern',bx-w*.44,baseY+8,92,bx+7);
+      drawEnvSpriteAt('lantern',bx+w*.44,baseY+8,92,baseY+7);
+    }
+  }
+  function drawPiece959(spec,bx,baseY,w,h){
     const img=plate959(spec[0]);
     x.save();x.fillStyle='rgba(20,26,12,.26)';
     x.beginPath();x.ellipse(bx+8,baseY+6,w*.4,12,0,0,7);
@@ -438,10 +478,7 @@
     if(img&&plateReady(img)&&
        typeof drawRealPiece866==='function')
       drawRealPiece866(img,spec[1],bx,baseY,w);
-    else if(typeof drawEnvSpriteAt==='function'){
-      drawEnvSpriteAt('stone',bx-62,baseY,86,bx);
-      drawEnvSpriteAt('lantern',bx+62,baseY,96,baseY);
-    }
+    else fallbackBody975(bx,baseY,w,h);
   }
   function nearDistricts959(px,py){
     const col=Math.min(4,Math.max(0,Math.floor(px/(OUT_W/5))));
@@ -473,7 +510,7 @@
       x.imageSmoothingQuality='high';
       x.drawImage(towerImg,55,0,350,520,TX-280,TY-832,560,832);
       x.restore();
-    }
+    }else fallbackBody975(TX-30,TY,500,760); /* v975 tower never ring-only */
     ring959(TX-34,TY+14,76);
     label(TX-30,TY-858,'🗼 برج تغییر شغل و ارتقا','#ffd75e',30,true);
   }
@@ -493,7 +530,7 @@
       x.drawImage(workshopImg,185,605,360,340,
         WX-310,WY-586,620,586);
       x.restore();
-    }
+    }else fallbackBody975(WX,WY,560,540); /* v975 workshop never ring-only */
     ring959(WX,WY+34,82);
     label(WX,WY-616,'🪚 کارگاه نجار و معمار بیرون شهر',
       '#ffd75e',29,true);
@@ -547,9 +584,10 @@
        sprites at district seams -> FPS collapse). Tag kinds,
        camera-cull to viewBox, balanced city-frame quotas;
        near-hero solids never dropped (no invisible wall). */
-    const push=(ex,ey,f,kind,keep974)=>{
+    const push=(ex,ey,f,kind,keep974,bw,bh)=>{
       const dx964=hero.x-ex,dy964=hero.y-ey;
       out.push({y:ey,x:ex,piece:true,f,keep974:!!keep974,
+        w975:bw||0,h975:bh||0,
         kind960:kind||'soft',d960:dx964*dx964+dy964*dy964})};
 
     /* district identity entrances/avenues/seam pairs: drawn
@@ -588,8 +626,8 @@
       for(const q of quartersNear959(d,hero.y)){
         if(hallsApi&&hallsApi.hall){
           const a=hall964(d,q);
-          if(Math.abs(hero.x-a.x)<1300&&
-             Math.abs(hero.y-a.baseY)<1300){
+          if(Math.abs(hero.x-a.x)<1700&&
+             Math.abs(hero.y-a.baseY)<1700){ /* v975 candidate range beyond keep range */
             /* v974 live: hall ring/button appeared with no hall
                building. The building entity is sorted/quota'd by
                baseY distance, so a hall whose ring is in interact
@@ -597,11 +635,12 @@
                target stayed live: an invisible entrance. A hall
                with its ring within 980 is never dropped. */
             push(a.x,a.baseY,()=>{
-              drawPiece959(a.spec,a.x,a.baseY,a.w);
+              drawPiece959(a.spec,a.x,a.baseY,a.w,a.h);
               ring959(a.ring.x,a.ring.y,54);
               label(a.x,a.baseY-a.h-16,'🏛️ '+a.name,
                 '#ffe9a8',22,true)},'building',
-              dist(hero.x,hero.y,a.ring.x,a.ring.y)<980);
+              dist(hero.x,hero.y,a.ring.x,a.ring.y)<1500,
+              a.w,a.h); /* v975 hall visible on approach, bounds-culled */
             for(const p of hallProps964(d,q))
               push(p.x,p.y,()=>{
                 if(typeof drawEnvSpriteAt==='function')
@@ -611,15 +650,15 @@
         if(detail&&detail.building){
           for(const side of[-1,1]){
             const b=building964(d,q,side);
-            if(Math.abs(hero.x-b.x)<1300&&
-               Math.abs(hero.y-b.baseY)<1300){
+            if(Math.abs(hero.x-b.x)<1500&&
+               Math.abs(hero.y-b.baseY)<1500){
               push(b.x,b.baseY,()=>{
-                drawPiece959(b.spec,b.x,b.baseY,b.w);
+                drawPiece959(b.spec,b.x,b.baseY,b.w,b.h);
                 if(dist(hero.x,hero.y,b.ring.x,b.ring.y)<520){
                   ring959(b.ring.x,b.ring.y,50);
                   label(b.x,b.baseY-b.h-14,'🏡 '+b.name,
                     '#ffe9a8',22,true);
-                }},'building');
+                }},'building',false,b.w,b.h);
             }
           }
           /* v965 court+garden soft detail once per quarter:
@@ -646,10 +685,14 @@
         }
       }
     }
-    if(Math.abs(hero.x-TX)<1900&&Math.abs(hero.y-TY)<1900)
-      push(TX,TY,drawTower959,'building');
-    if(Math.abs(hero.x-WX)<1900&&Math.abs(hero.y-WY)<1900)
-      push(WX,WY,drawWorkshop959,'building');
+    /* v975 live tower/workshop invisible from afar: building
+       quota sorted by base distance dropped them behind nearer
+       decorative houses while approaching. Landmarks are never
+       quota-dropped inside their approach range. */
+    if(Math.abs(hero.x-TX)<2100&&Math.abs(hero.y-TY)<2100)
+      push(TX,TY,drawTower959,'building',true,560,832);
+    if(Math.abs(hero.x-WX)<2100&&Math.abs(hero.y-WY)<2100)
+      push(WX,WY,drawWorkshop959,'building',true,620,586);
     /* own construction countdown on the plot itself */
     const m=myPlot(),b=S.houseBuild;
     if(m&&b&&!b.complete&&b.type){
@@ -699,10 +742,12 @@
         e.kind960==='building'||e.kind960==='prop';
       if(e.keep974)return true; /* v974 hall entrance visible */
       if(solid972&&e.d960<560*560)return true;
-      const mx=e.kind960==='building'?360:170;
-      const my=e.kind960==='building'?460:190;
-      return e.x>vb.x0-mx&&e.x<vb.x1+mx&&
-        e.y>vb.y0-90&&e.y<vb.y1+my}):out;
+      /* v975 cull by drawn bounds, never centre/base: a tall
+         hall/tower whose base is below the frame still covers
+         the screen and must not vanish */
+      const hw975=(e.w975||340)/2,hh975=e.h975||360;
+      return e.x+hw975>vb.x0-60&&e.x-hw975<vb.x1+60&&
+        e.y>vb.y0-60&&e.y-hh975<vb.y1+60}):out;
     const low=(typeof perfScale!=='undefined'&&perfScale<.62);
     const quota={npc:14,building:10,prop:14,soft:20,label:6};
     if(low)for(const k in quota)
@@ -732,10 +777,10 @@
        once, outside the throttle. */
     if(miniScene974!=='outside'){
       miniScene974='outside';
-      if(typeof drawMini==='function'&&
-         typeof requestAnimationFrame==='function')
-        requestAnimationFrame(()=>{try{
-          if(scene==='outside')drawMini()}catch(e){}});
+      /* v975 exit minimap reset now, not next rAF: at FPS 3-5
+         the deferred redraw left the hall map on screen */
+      if(typeof drawMini==='function')
+        try{drawMini()}catch(e){}
     }
     const prevExtra=window.__depthExtra852;
     const prevCleanDraw973=window.__outsideResetDraw973;
@@ -768,10 +813,8 @@
     drawInterior=function(){
       if(miniScene974!=='in'){
         miniScene974='in';
-        if(typeof drawMini==='function'&&
-           typeof requestAnimationFrame==='function')
-          requestAnimationFrame(()=>{try{
-            if(scene==='in')drawMini()}catch(e){}});
+        if(typeof drawMini==='function')
+          try{drawMini()}catch(e){}
       }
       return prevDrawInterior974();
     };
@@ -852,16 +895,23 @@
   }
   /* ---- collision only from drawn footprints ---- */
   function fenceSolid959(px,py,q){
-    const relY=py-q.y;
-    if(relY<-158||relY>172)return false;
-    const t=(relY+158)/330;
-    const half=118+(142-118)*t;
-    const dx=Math.abs(px-q.x);
-    if(dx>half+4)return false;
-    const onSide=Math.abs(dx-half)<9;
-    const onBack=Math.abs(relY+158)<9;
-    const onFront=Math.abs(relY-172)<9&&Math.abs(px-q.x)>64;
-    return onSide||onBack||onFront;
+    /* v975 live walked through fence: the old 18px point band
+       was thinner than one low-FPS movement step (17px) plus
+       the hero footprint, so the probe jumped the line.
+       Distance to the drawn fence segments with a 16px
+       footprint radius; gate gap between +-64 stays open. */
+    const seg=(x0,y0,x1,y1)=>{
+      const ex=x1-x0,ey=y1-y0,L2=ex*ex+ey*ey;
+      let t=L2?((px-x0)*ex+(py-y0)*ey)/L2:0;
+      t=Math.max(0,Math.min(1,t));
+      const dx=px-(x0+ex*t),dy=py-(y0+ey*t);
+      return dx*dx+dy*dy<256;
+    };
+    return seg(q.x-118,q.y-158,q.x+118,q.y-158)||
+      seg(q.x-118,q.y-158,q.x-142,q.y+172)||
+      seg(q.x+118,q.y-158,q.x+142,q.y+172)||
+      seg(q.x-142,q.y+172,q.x-64,q.y+172)||
+      seg(q.x+64,q.y+172,q.x+142,q.y+172);
   }
   const prevSolid959=solidAt;
   function solidClean968(px,py){
@@ -916,9 +966,9 @@
         if(hallsApi&&hallsApi.hall){
           const a=hall964(d,q);
           if(Math.abs(px-a.x)<a.w*.42&&
-             py>a.baseY-52&&py<a.baseY+8&&
-             !(Math.abs(px-a.ring.x)<42&&py>a.baseY-22))
-            return true;
+             py>a.baseY-Math.min(210,a.h*.58)&&py<a.baseY+8&&
+             !(Math.abs(px-a.ring.x)<42&&py>a.baseY-76))
+            return true; /* v975 hall body solid, entrance corridor open */
           for(const p of hallProps964(d,q))
             if(p.r>0&&dist(px,py,p.x,p.y)<p.r)return true;
         }
@@ -926,9 +976,9 @@
           for(const side of[-1,1]){
             const b=building964(d,q,side);
             if(Math.abs(px-b.x)<b.w*.42&&
-               py>b.baseY-46&&py<b.baseY+8&&
-               !(Math.abs(px-b.ring.x)<38&&py>b.baseY-18))
-              return true;
+               py>b.baseY-Math.min(180,b.h*.55)&&py<b.baseY+8&&
+               !(Math.abs(px-b.ring.x)<38&&py>b.baseY-64))
+              return true; /* v975 decorative body solid, entrance open */
           }
       }
       if(typeof outLandmarkSpot669==='function'&&
@@ -1037,6 +1087,20 @@
   }
   let solidSigCache968='';
   solidAt=function(px,py){
+    /* v975 FPS inside hall 3-5: every probe walked the whole
+       legacy wrapper chain (dozens of outside scans) before
+       reaching the hall solid. Inside a hall only the hall
+       room + stations/resident are solid, directly. */
+    if(scene==='in'&&typeof curB!=='undefined'&&curB&&
+       curB.outsideHall919){
+      const hi=window.__outsideHallInteriors919;
+      const hl=window.__outsideHallLife920;
+      if(hi&&hi.solid&&hi.solid(px,py,curB.district,curB.quarter))
+        return true;
+      if(hl&&hl.solid&&hl.solid(px,py,curB.district,curB.quarter))
+        return true;
+      if(hi&&hi.solid)return false;
+    }
     if(scene!=='outside')return prevSolid959(px,py);
     const sig=solidSig968();
     if(sig!==solidSigCache968){
@@ -1165,6 +1229,53 @@
     return best;
   }
   findNear=function(){
+    /* v975 hall interior near search direct (keeper, guest,
+       stations, resident, exit); legacy chain bypassed */
+    if(scene==='in'&&typeof curB!=='undefined'&&curB&&
+       curB.outsideHall919&&
+       !(typeof entranceAnim!=='undefined'&&entranceAnim)){
+      const hi=window.__outsideHallInteriors919;
+      const hl=window.__outsideHallLife920;
+      if(hi&&hi.layout){
+        const d=curB.district,q=curB.quarter,L=hi.layout(d,q);
+        if(hero.y>1640)return{type:'exit',tx:L.exit[0],ty:1628,
+          label:'⬇️ خروج از '+curB.name+' به خیابان محله'};
+        let best=null,bd=1e18;
+        const consider975=(o,dd)=>{if(dd<bd){bd=dd;best=o}};
+        consider975({type:'outsideHallKeeper919',
+          tx:L.keeper[0],ty:L.keeper[1]+64,
+          label:'✋ صحبت با '+curB.npc+' — خدمت تالار'},
+          dist(hero.x,hero.y,L.keeper[0],L.keeper[1]));
+        if(hi.guestPos&&hi.guest){
+          const g=hi.guestPos(d,q);
+          consider975({type:'outsideHallGuest919',
+            tx:g.x,ty:g.y+56,
+            label:'✋ صحبت با '+hi.guest(d,q).name},
+            dist(hero.x,hero.y,g.x,g.y));
+        }
+        if(hl&&hl.stationsFor)
+          for(const st of hl.stationsFor(d,q))
+            consider975({type:'outsideHallStation920',
+              station:st.id,district:d,quarter:q,
+              tx:st.x,ty:st.y+58,
+              label:'✋ '+st.icon+' '+st.name},
+              dist(hero.x,hero.y,st.x,st.y));
+        if(hl&&hl.residentPos&&hl.resident){
+          const rp=hl.residentPos(d,q);
+          consider975({type:'outsideHallResident920',
+            district:d,quarter:q,tx:rp.x,ty:rp.y+56,
+            label:'✋ صحبت با '+hl.resident(d,q).name},
+            dist(hero.x,hero.y,rp.x,rp.y));
+        }
+        consider975({type:'exit',tx:L.exit[0],ty:1628,
+          label:'⬇️ خروج از '+curB.name},
+          dist(hero.x,hero.y,L.exit[0],1660));
+        if(best&&bd<300)return best;
+        if(best){best.far=true;
+          best.label='🚶 '+best.label.replace(/^✋ |^⬇️ /,'');
+          return best}
+      }
+    }
     if(scene!=='outside')return prevNear959();
     const key=solidSig968()+'|'+Math.round(hero.x)+'|'+
       Math.round(hero.y)+'|'+
@@ -1181,6 +1292,15 @@
     return prevInteract959();
   };
 
+  window.__outsideReset975={drawPhaseIsolation975:true,
+    noGreenBlank975:true,heroInDepthSetFirst975:true,
+    buildingFadeReadable975:true,fountainStallBaseDepth975:true,
+    minimapTagInsideClip975:true,hallBodyVisible975:true,
+    hallApproachKeep975:true,towerWorkshopKeep975:true,
+    boundsCull975:true,fallbackBody975:true,
+    fenceSegmentCollision975:true,hallBodyCollision975:true,
+    hallInteriorFps975:true,minimapExitReset975:true,
+    extraButton:false};
   window.__outsideReset974={hallEntranceVisible974:true,
     hallNeverQuotaDropped974:true,minimapSceneSync974:true,
     buildingInteractRange974:true,extraButton:false};

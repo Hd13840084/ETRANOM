@@ -130,7 +130,7 @@ if(typeof canonicalPlots959!=='function'){
     const specIndex956=(d*3+slot956*7)%PIECES946.length;
     const spec=PIECES946[specIndex956];
     const box=spec[1],aspect=(box[3]-box[1])/(box[2]-box[0]);
-    const w=Math.min(208,208/aspect) /* v949 city scale, not stuck-on giant */,hh=w*aspect;
+    const w=Math.min(302,330/aspect) /* v975 decorative house at city/settlement scale beside hall+player house */,hh=w*aspect;
     const x=r.x+(north?1670:2390);
     let baseY=h.y+side*880+150;
     if(typeof outInWater==='function'&&outInWater(x,baseY))
@@ -162,7 +162,7 @@ if(typeof canonicalPlots959!=='function'){
     /* v957 district layout, ordered like a settlement court:
        width/depth pattern differs per district, entrance and
        inter-house lanes stay clear, all detail soft */
-    const dx957=138+((b.district-1)%3)*12;
+    const dx957=192+((b.district-1)%3)*12; /* v975 court clear of the larger drawn facade */
     const dy957=46+((b.district-1)%4)*6;
     const defs=[[id[3],-dx957,dy957,SIZE953[id[3]],0],
       [id[0],dx957,dy957,SIZE953[id[0]],0],

@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v974/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v975/);
 assert.match(idx,/outside-live-faults-v936\.js\?v=936/);
-assert.match(idx,/outside-natural-v902\.js\?v=974/);
+assert.match(idx,/outside-natural-v902\.js\?v=975/);
 /* plot entrance path: feathered on its own cached canvas,
    never destination-out on the main canvas per frame */
 const nat=read('assets/outside-natural-v902.js');

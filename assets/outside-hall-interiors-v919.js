@@ -345,5 +345,6 @@
     trackerFullText:true,extraButton:false,newSql:false,
     richCityV291Applied:false,building:building919,
     layout:layout919,solid:solid919,enter:enterHall919,
+    guest:guest919,guestPos:guestPos919, /* v975 clean hall near/solid */
     plateId:plateId919};
 })();

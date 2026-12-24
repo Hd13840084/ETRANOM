@@ -3,9 +3,9 @@ import fs from 'node:fs';
 const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-natural-v902.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-reset-clash-v974/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v975/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
-assert.match(idx,/outside-natural-v902\.js\?v=974/);
+assert.match(idx,/outside-natural-v902\.js\?v=975/);
 /* black-screen root: deferred scripts ready, auth always released,
    scene/minimap/findNear faults isolated from the FPS-only page */
 assert.match(idx,/document\.readyState==='loading'.*DOMContentLoaded/s);
@@ -50,7 +50,7 @@ assert.match(mod,/roadStrip902\(true,r\.x\+r\.w\/2,y,r\.w,78,vx0,vy0,vx1,vy1\)/)
 assert.match(mod,/extraButton:false,newSql:false/);
 assert.match(mod,/richCityV291Applied:false/);
 /* building/house/landmark depth fade exactly city/settlement .42 */
-assert.ok((rich.match(/globalAlpha=\.42/g)||[]).length>=3); /* v903 house fade in v903 module */
+assert.ok((rich.match(/globalAlpha=\.72/g)||[]).length>=3) /* v975 readable fade */; /* v903 house fade in v903 module */
 assert.doesNotMatch(rich,/globalAlpha=\.55/);
 new Function(mod);
 const inline=[...idx.matchAll(/<script>([\s\S]*?)<\/script>/g)]

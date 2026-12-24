@@ -4,9 +4,9 @@ import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-quarter-halls-v917.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v974/);
-assert.match(idx,/outside-quarter-halls-v917\.js\?v=959/);
-assert.match(idx,/outside-quarter-streets-v916\.js\?v=952"><\/script><script defer src="assets\/outside-quarter-halls-v917\.js\?v=959"><\/script>/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v975/);
+assert.match(idx,/outside-quarter-halls-v917\.js\?v=975/);
+assert.match(idx,/outside-quarter-streets-v916\.js\?v=952"><\/script><script defer src="assets\/outside-quarter-halls-v917\.js\?v=975"><\/script>/);
 assert.match(mod,/serviceHalls:50/);
 assert.match(mod,/hallEntities:200/);
 assert.match(mod,/actualBuildingPieces:true/);
@@ -74,7 +74,7 @@ for(const a of api.halls){
      fences end heart.y-290 / start heart.y+290 */
   assert.equal(a.baseY,a.heart.y+205);
   assert.ok(a.ring.y<a.heart.y+290);
-  assert.ok(a.h<=330);
+  assert.ok(a.h<=372) /* v975 city scale */;
   assert.equal(api.props(a.district,a.quarter).length,4);
   /* drawn body front band solid, entrance corridor open,
      behind-hall avenue path open, forecourt open */

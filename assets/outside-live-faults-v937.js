@@ -156,8 +156,10 @@ if(typeof canonicalPlots959!=='function'){
         m.font='900 19px Vazirmatn,Tahoma';m.textAlign='center';
         m.direction='rtl';m.lineWidth=5;
         const tw=m.measureText(text).width;
-        px=Math.max(tw/2+4,Math.min(296-tw/2,px));
-        py=Math.max(56,Math.min(218,py));
+        /* v975 tag clamp inside the 14..286 clip + stroke:
+           hall/home tags at the window edge were cut */
+        px=Math.max(18+tw/2,Math.min(282-tw/2,px));
+        py=Math.max(58,Math.min(214,py));
         m.strokeStyle='rgba(10,8,20,.92)';
         m.strokeText(text,px,py);
         m.fillStyle=color||'#ffe9a8';m.fillText(text,px,py);

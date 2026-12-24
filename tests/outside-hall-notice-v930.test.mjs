@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-hall-notice-v930.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v974/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v975/);
 assert.match(idx,/outside-live-faults-v929\.js\?v=933"><\/script><script defer src="assets\/outside-hall-notice-v930\.js\?v=959"><\/script>/);
 assert.match(mod,/noticeBoards:50/);
 assert.match(mod,/dailySchedule:true/);

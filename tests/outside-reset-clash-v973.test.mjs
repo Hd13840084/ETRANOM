@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v974/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=974/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v975/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=975/);
 assert.match(idx,/job-tower-v844\.js\?v=973/);
 assert.match(idx,/outside-workshop-v891\.js\?v=973/);
-assert.match(idx,/outside-rich-v223\.js\?v=973/);
+assert.match(idx,/outside-rich-v223\.js\?v=975/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const tower=read('assets/job-tower-v844.js');
 const workshop=read('assets/outside-workshop-v891.js');
@@ -34,7 +34,8 @@ const ctx={
   viewBox:{x0:9000,y0:18000,x1:11500,y1:19800},
   perfScale:1,entranceAnim:null,
   x:{save(){},restore(){},beginPath(){},ellipse(){},fill(){},
-    stroke(){},fillRect(){},strokeRect(){}},
+    stroke(){},fillRect(){},strokeRect(){},moveTo(){},
+    lineTo(){},closePath(){}},
   label:(x,y,t)=>labels.push(t),drawEnvSpriteAt(){},drawNpc(){},
   plateReady:()=>false,
   DISTRICTS:Array.from({length:10},(_,i)=>['منطقه '+(i+1)]),
