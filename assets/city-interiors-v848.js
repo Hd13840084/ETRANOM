@@ -23,13 +23,14 @@
     smith:{keeper:[.38,.60],guest:[.52,.84],solids:[[.30,.03,.58,.30],[0,.30,.27,.78],[.66,.34,.98,.72],[.66,.78,.92,.96]]},
     inn:{keeper:[.50,.80],guest:[.36,.68],solids:[[0,.02,1,.23],[.04,.28,.44,.56],[.58,.34,.97,.74],[.06,.76,.30,.94],[.72,.80,.96,.95]]},
     alch:{keeper:[.52,.64],guest:[.36,.82],solids:[[0,.02,.29,.44],[.71,.02,1,.62],[.37,.23,.62,.44],[.07,.21,.33,.37],[.02,.58,.24,.84]]},
-    clinic:{keeper:[.50,.70],guest:[.38,.84],solids:[[0,.07,.42,.38],[.48,.03,.97,.24],[.62,.30,.93,.68],[0,.48,.29,.66],[.33,.50,.53,.65]]},
+    clinic:{keeper:[.50,.70],guest:[.38,.84],solids:[[0,.07,.42,.38],[.48,.03,.97,.24],[.62,.30,.93,.68],[0,.48,.29,.66],[.33,.50,.53,.65],[.54,.64,.66,.82]]}, /* v871 clinic plant pot solid */
     ench:{keeper:[.50,.34],guest:[.40,.80],solids:[[.27,.09,.73,.28],[0,.04,.25,.56],[.75,.04,1,.56],[.05,.62,.29,.83],[.71,.62,.95,.83]]},
     temple:{keeper:[.50,.40],guest:[.40,.80],solids:[[.33,.03,.67,.30],[0,.24,.29,.86],[.71,.24,1,.86]]},
     guard:{keeper:[.50,.72],guest:[.36,.84],solids:[[0,.04,.33,.48],[.65,.15,.98,.44],[.35,.43,.65,.62],[.70,.62,.98,.86],[0,.78,.29,.96]]},
     market:{keeper:[.50,.80],guest:[.32,.90],solids:[[.02,.13,.34,.42],[.66,.13,.98,.42],[.02,.48,.35,.78],[.65,.48,.98,.78],[.37,.50,.63,.71]]}};
   const px862=u=>u*1408,py862=v=>v*1760;
   const layoutCache862={};
+  const scale862=b=>b&&b.id==='clinic'?140:SCALE862; /* v871 clinic scale matches furniture */
   function layout862(b){
     if(layoutCache862[b.id])return layoutCache862[b.id];
     const g=GEO11[b.id],z=indoorSize();
@@ -137,12 +138,12 @@
     const ents=[];
     ents.push({y:L.keeper[1],f:()=>{
       drawFrame(npcGrounded,keeperF.idx,L.keeper[0],L.keeper[1],
-        SCALE862,1,1,0,Math.sin(T*.45)*.004,
+        scale862(b),1,1,0,Math.sin(T*.45)*.004,
         {cols:19,cell:160,sway:Math.sin(T*.55)*.7});
       label(L.keeper[0],L.keeper[1]-164,
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
     ents.push({y:gp.y,f:()=>{
-      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,SCALE862,gp.dir,1,0,
+      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,scale862(b),gp.dir,1,0,
         gp.walking?.012*gp.dir:0,
         {cols:19,cell:160,phase:guestPhase,moving:gp.walking,
          sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
@@ -152,7 +153,7 @@
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
-      x.scale(SCALE862/148,SCALE862/148);
+      x.scale(scale862(b)/148,scale862(b)/148);
       x.translate(-hero.x,-hero.y);
       drawHeroRing();drawHero(heroAlpha);x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
@@ -170,6 +171,7 @@
   };
   const prevSolid862=solidAt;
   solidAt=function(px,py){
+    if(scene!=='in')entered862=''; /* v871 spawn relocation every entry */
     if(scene==='in'&&curB&&!curB.settlement&&GEO11[curB.id])
       return solid862(px,py,curB);
     return prevSolid862(px,py);

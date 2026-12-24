@@ -102,7 +102,7 @@
   const PLATE_Y861=352,PLATE_H861=1408,SCALE861=152;
   const GEO16={
     'grain-mill':{keeper:[.58,.60],guest:[.74,.80],solids:[[.02,.38,.34,.62],[.30,.18,.55,.45],[0,.62,.18,.92],[.62,.34,.76,.52]]},
-    'grain-bakery':{keeper:[.52,.56],guest:[.68,.78],solids:[[.34,.12,.66,.42],[.70,.20,.98,.55],[.02,.38,.34,.66],[0,.66,.16,.90]]},
+    'grain-bakery':{keeper:[.52,.56],guest:[.68,.78],solids:[[.34,.12,.66,.42],[.70,.20,.98,.55],[.02,.38,.34,.66],[0,.66,.16,.90],[.40,.56,.64,.78],[.62,.70,.74,.86]]}, /* v871 bakery centre table + stool are solid, spawn never on shelf/table */
     'grain-granary':{keeper:[.58,.64],guest:[.38,.82],solids:[[.38,.10,.78,.48],[.76,.42,.96,.62],[.18,.42,.38,.66],[0,.72,.20,.96],[.78,.78,.96,.98]]},
     'grain-farmhouse':{keeper:[.45,.60],guest:[.36,.84],solids:[[.08,.20,.36,.52],[.72,.08,.96,.48],[.58,.48,.96,.78],[0,.62,.24,.88]]},
     'grain-herbhouse':{keeper:[.52,.64],guest:[.40,.86],solids:[[.08,.42,.42,.68],[.64,.44,.94,.72],[0,.62,.24,.92]]},
@@ -320,6 +320,7 @@
   };
   const _solid721=solidAt;
   solidAt=function(px,py){
+    if(scene!=='in')entered861=''; /* v871 spawn relocation every entry, not only first */
     if(scene==='in'&&curB&&curB.settlement)return solid721(px,py,curB);
     return _solid721(px,py);
   };
