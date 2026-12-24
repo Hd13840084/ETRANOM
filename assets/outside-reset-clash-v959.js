@@ -99,6 +99,39 @@
     const m=Math.floor(sec/60),s=sec%60;
     return fa(m)+':'+(s<10?'۰':'')+fa(s);
   }
+  /* v970 Clash builder-finished notice: the v964 countdown
+     only announced the landed timer while the build panel was
+     open, so leaving the plot (or reloading after the timer
+     landed) meant the builder finished silently. One cheap
+     once-a-second state check (no DOM, no frame work) toasts
+     exactly once per stage timer, wherever the hero is; the
+     open panel keeps its own live tick and is never doubled. */
+  let buildDoneKey970='';
+  function checkBuildDone970(){
+    const b=typeof S!=='undefined'?S.houseBuild:null;
+    if(!b||b.complete||!b.type||!b.readyAt){
+      buildDoneKey970='';return;
+    }
+    const m=typeof myPlot==='function'?myPlot():null;
+    if(!m||m.district!==b.district||m.plot!==b.plot)return;
+    const key=[b.district,b.plot,b.type,b.stage,b.readyAt].join('/');
+    if(remain959(b)>0){
+      if(buildDoneKey970===key)buildDoneKey970='';
+      return;
+    }
+    if(buildDoneKey970===key)return;
+    buildDoneKey970=key;
+    const el=typeof document!=='undefined'?
+      document.getElementById('panel'):null;
+    if(typeof panelOpen!=='undefined'&&panelOpen&&el&&
+       el.querySelector&&el.querySelector('#clashClock964'))
+      return; /* v964 panel tick announces + rerenders */
+    toast('✅ سازنده مرحله '+fa(b.stage+1)+' از ۵ '+
+      HOUSE_TYPES[b.type-1]+
+      ' را تمام کرد؛ روی زمینت آماده ثبت است.');
+  }
+  if(typeof setInterval==='function')
+    setInterval(checkBuildDone970,1000);
   /* v963: placement + stage timer are server state too, so a
      reload/new device keeps the Clash build exactly; fail-soft
      until database/etranom-outside-clash-cancel-v963.sql runs */
@@ -956,6 +989,9 @@
     return prevInteract959();
   };
 
+  window.__outsideReset970={builderDoneNotice970:true,
+    doneNoticeOncePerStage970:true,
+    doneNoticePanelNotDoubled970:true,extraButton:false};
   window.__outsideReset969={builderStartsOnDelivery969:true,
     partialDeliveryNoTimer969:true,
     runningTimerNeverRestarted969:true,
