@@ -218,7 +218,7 @@ function drawEnvSpriteAt(type,px,py,size,seed){
   x.rotate(sway);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   x.drawImage(envAtlas,(idx%7)*256,Math.floor(idx/7)*256,256,256,
-    -size/2,-size*.945,size,size);
+    -size/2,-size*.86,size,size); /* v849 sprite feet on the ground, bench/lantern no longer float */
   x.restore();return true}
 function drawEnvProp(p){drawEnvSpriteAt(p.type,p.x,p.y,(ENV_SIZE[p.type]||100)*p.s,p.seed)}
 /* v289: props are independent y-sorted entities in each scene renderer,

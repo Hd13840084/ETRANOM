@@ -51,7 +51,7 @@
      click target, enter/exit animation all read this table; the old
      v239 atlas fractions no longer place doors on current pieces. */
   const ENTRANCE847={guild:.50,pvp:.47,smith:.58,inn:.80,alch:.56,
-    ench:.50,temple:.50,clinic:.74,stable:.48,guard:.58,market:.50,
+    ench:.50,temple:.50,clinic:.74,stable:.48,guard:.34,market:.50, /* v849 guard door measured .34, was .58 on the column/hedge */
     'grain-mill':.60,'grain-bakery':.57,'grain-granary':.54,
     'grain-farmhouse':.31,'grain-herbhouse':.65,'grain-barn':.24,
     'root-hunters':.80,'root-sawmill':.36,'root-herbalist':.39,
@@ -85,9 +85,10 @@
      auth runs); settlements warm in idle time after entry so their
      first paint is never a brown/green void either. */
   img(CITY.empty);img(CITY.plate);
-  (window.requestIdleCallback||(f=>setTimeout(f,4000)))(()=>{
-    for(const k in SETTLE.scenes){
-      img(SETTLE.scenes[k].empty);img(SETTLE.scenes[k].plate)}});
+  /* v849 settlements preload now: idle delay left Ironhollow a
+     brown void with a floating cat on first entry */
+  for(const k in SETTLE.scenes){
+    img(SETTLE.scenes[k].empty);img(SETTLE.scenes[k].plate)}
   const pieceCache=new Map();
   function pieceCanvas(plate,box){
     const key=plate.src+'|'+box.join(',');
@@ -120,7 +121,7 @@
     const [x0,y0,x1,y1]=box,dx=x0*sx,dy=y0*sy,dw=(x1-x0)*sx,dh=(y1-y0)*sy;
     const behind=hero.x>dx&&hero.x<dx+dw&&
       hero.y>dy+dh*.30&&hero.y<dy+dh-6;
-    x.save();if(behind)x.globalAlpha=.78; /* v840 no ghost tower */
+    x.save();if(behind)x.globalAlpha=.55; /* v849 hero readable behind dome/gate/inn, no semi-transparent ghost */
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
     x.drawImage(pieceCanvas(plate,box),dx,dy,dw,dh);x.restore()}
   function drawGround(empty,cam,mw,mh,sx,sy,bg,plate){
@@ -133,12 +134,21 @@
     const src=plateReady(empty)?empty:
       (plate&&plateReady(plate)?plate:null);
     if(!src)return;
+    /* v849 cache the scaled ground once per scene; blit 1:1.
+       Rescaling the plate crop every frame was the city FPS cost. */
+    const gk=src.src+'|'+mw+'x'+mh;
+    if(!drawGround._c||drawGround._k!==gk){
+      const c=document.createElement('canvas');c.width=mw;c.height=mh;
+      const g=c.getContext('2d');g.imageSmoothingEnabled=true;
+      g.imageSmoothingQuality='medium';g.drawImage(src,0,0,mw,mh);
+      drawGround._c=c;drawGround._k=gk}
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(mw,vx+cam.viewW),iy1=Math.min(mh,vy+cam.viewH);
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
+    x.imageSmoothingEnabled=false;
     if(ix1>ix0&&iy1>iy0)
-      x.drawImage(src,ix0/sx,iy0/sy,(ix1-ix0)/sx,(iy1-iy0)/sy,
-        ix0,iy0,ix1-ix0,iy1-iy0)}
+      x.drawImage(drawGround._c,ix0,iy0,ix1-ix0,iy1-iy0,
+        ix0,iy0,ix1-ix0,iy1-iy0);
+    x.imageSmoothingEnabled=true}
   function nearRing(){
     if(!near||hero.moving)return;
     let p=[hero.x,hero.y+6];
@@ -261,8 +271,21 @@
       /* v840 basin ellipse matches the visible fountain piece
          (was a thin strip: hero stood in the upper basin) */
       if(((px-1024)/166)**2+((py-988)/116)**2<1)return true;
+      /* v849 baked hedges/benches/lanterns are real bodies:
+         hero walked through hedges and the guard */
+      for(const hy of[560,760,1240,1440,1640])
+        for(const hx of[812,1236])
+          if(((px-hx)/56)**2+((py-hy)/24)**2<1)return true;
+      for(const hx of[560,760,1288,1488])
+        for(const hy of[812,1236])
+          if(((px-hx)/56)**2+((py-hy)/24)**2<1)return true;
+      for(const bp of[[724,790],[1324,790],[724,1160],[1324,1160]])
+        if(((px-bp[0])/58)**2+((py-bp[1])/22)**2<1)return true;
+      for(const lp of[[574,760],[1474,760],[574,1130],[1474,1130],
+          [860,640],[1188,640]])
+        if(dist(px,py,lp[0],lp[1])<16)return true;
       for(const n of placeNpcs())
-        if(dist(px,py,n.x,n.y)<21)return true;
+        if(dist(px,py,n.x,n.y)<30)return true;
       return false}
     if(SETTLEMENTS[scene]){
       const d=SETTLE.scenes[scene],st=SETTLEMENTS[scene];
@@ -275,7 +298,7 @@
       if(((px-st.center[0])/134)**2+
          ((py-(st.center[1]+30))/60)**2<1)return true;
       for(const n of placeNpcs())
-        if(dist(px,py,n.x,n.y)<21)return true;
+        if(dist(px,py,n.x,n.y)<30)return true;
       return false}
     return prevSolid(px,py)};
   /* labels: queued per frame, anti-overlap, nearest cat only,
@@ -325,8 +348,8 @@
      with dark outline after body, bigger and glued to feet */
   drawHeroRing=function(){
     x.save();x.setLineDash([]);x.lineCap='round';
-    x.fillStyle='rgba(20,26,12,.34)';x.beginPath();
-    x.ellipse(hero.x,hero.y+7,34,10.5,0,0,7);x.fill();
+    x.fillStyle='rgba(20,26,12,.18)';x.beginPath(); /* v849 no black-hole ellipse */
+    x.ellipse(hero.x,hero.y+7,28,8.5,0,0,7);x.fill();
     x.strokeStyle='rgba(20,12,0,.75)';x.lineWidth=6;x.beginPath();
     x.ellipse(hero.x,hero.y+6,36,11,0,Math.PI,Math.PI*2);x.stroke();
     x.strokeStyle='rgba(255,215,94,.85)';x.lineWidth=3.6;x.beginPath();

@@ -32,8 +32,8 @@
     if(Math.abs(hero.x-GX)>1500||Math.abs(hero.y-GY)>1500)return;
     const piece=gatePiece();
     x.save();
-    x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
-    x.ellipse(GX,GY+16,205,36,0,0,7);x.fill();
+    x.fillStyle='rgba(0,0,0,.16)';x.beginPath(); /* v849 no black ellipse */
+    x.ellipse(GX,GY+16,150,26,0,0,7);x.fill();
     /* deep glow inside the real arch doorway */
     const grd=x.createRadialGradient(GX,GY-150,16,GX,GY-150,175);
     grd.addColorStop(0,'rgba(190,120,255,.80)');
@@ -42,16 +42,16 @@
     x.fillStyle=grd;x.beginPath();
     x.ellipse(GX,GY-145,96,150,0,0,7);x.fill();
     if(piece){
-      if(hero.y<GY-40&&Math.abs(hero.x-GX)<GW/2)x.globalAlpha=.86;
+      if(hero.y<GY-40&&Math.abs(hero.x-GX)<GW/2)x.globalAlpha=.50; /* v849 hero visible under arch */
       x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
       x.drawImage(piece,GX-GW/2,GY-GH,GW,GH);
       x.globalAlpha=1;
       if(hero.y>=GY-40){drawHeroRing();drawHero(heroAlpha)}}
-    x.strokeStyle='#ffd75e';x.lineWidth=5;
-    x.beginPath();x.ellipse(GX,GY+28,78,22,0,0,7);x.stroke();
+    if(dist(hero.x,hero.y,GX,GY)<380){
+      x.strokeStyle='#ffd75e';x.lineWidth=5;
+      x.beginPath();x.ellipse(GX,GY+28,78,22,0,0,7);x.stroke()}
     x.restore();
-    label(GX,GY-GH-28,'🕳️ دروازه ژرفای خاکستر — سیاه‌چال و برج باستانی',
-      '#e6d7ff',27,true)};
+    label(GX,GY-GH-28,'🕳️ دروازه ژرفای خاکستر','#e6d7ff',19,true)}; /* v849 short readable plate */
   /* pillars of the drawn gate are solid; the doorway stays open */
   const prevSolid846=solidAt;
   solidAt=function(px,py){

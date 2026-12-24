@@ -43,7 +43,7 @@
     if(info&&info.kind==='hub'){
       const d=dist(hero.x,hero.y,1024,1013);
       if(d<230)return{type:'deep842',x:1024,y:1013,
-        label:'🕳️ ورودی سیاه‌چال و برج باستانی — ژرفای خاکستر'}}
+        label:'🕳️ ورود به ژرفای خاکستر'} /* v849 specific, not generic */}
     return prevFindNear842()};
   interact=function(){
     near=findNear();

@@ -58,12 +58,12 @@ for(let py=Math.max(r.y,vy0);py<Math.min(r.y+r.h,vy1);py+=72){
 const h=outHash(d,py);outEllipse(r.x+8,py+h*36,20+h*12,54+h*36,pal.b);
 outEllipse(r.x+r.w-8,py+h*36,20+h*12,54+h*36,pal.a)}}
 /* textured ground: patches, grass, flowers, pebbles, district detail */
-const cell=110;
+const cell=176; /* v849 less repetitive outside texture */
 for(let gx=Math.floor(vx0/cell);gx*cell<vx1;gx++)
 for(let gy=Math.floor(vy0/cell);gy*cell<vy1;gy++){
 const px=gx*cell,py=gy*cell,d=outDistrictAt(px,py),pal=OUT_PAL[d-1],
 h=outHash(gx,gy),h2=outHash(gy,gx+40);
-if(h<.55)outEllipse(px+h2*90,py+h*90,46+h*52,20+h*24,h<.28?pal.a:pal.b);
+if(h<.42)outEllipse(px+h2*140,py+h*140,58+h*70,26+h*34,h<.21?pal.a:pal.b);
 if(outInWater(px+55,py+55))continue;
 if(h>.35){x.strokeStyle=pal.b;x.lineWidth=2;
 for(let i=0;i<4;i++){const bx=px+14+outHash(gx+i,gy)*82,
@@ -328,7 +328,7 @@ const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,170);
 /* v586 return gate integrated tapered arch + golden ring, no rectangular door */
 outPoly([[gx-196,gy+20],[gx-172,gy-330],[gx-104,gy-330],[gx-112,gy+20]],'#7d7468');
 outPoly([[gx+112,gy+20],[gx+104,gy-330],[gx+172,gy-330],[gx+196,gy+20]],'#7d7468');
-outPoly([[gx-240,gy-330],[gx,gy-520],[gx+240,gy-330],[gx+170,gy-292],[gx,gy-430],[gx-170,gy-292]],'#2b1d4a');
+outPoly([[gx-240,gy-330],[gx,gy-520],[gx+240,gy-330],[gx+170,gy-292],[gx,gy-430],[gx-170,gy-292]],'#7a3d2e'); /* v849 warm tiled roof, no purple triangle */
 x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=6;x.beginPath();x.ellipse(gx,gy+28,82,22,0,0,7);x.stroke();
 x.fillStyle='#ffd75e';x.beginPath();x.arc(gx-154,gy-120,18,0,7);x.fill();
 x.beginPath();x.arc(gx+154,gy-120,18,0,7);x.fill();
@@ -366,6 +366,9 @@ for(let i=0;i<8;i++){const a=i*Math.PI/4,
 sx=OUT_W/2+Math.cos(a)*520,sy=OUT_H/2+Math.sin(a)*360;
 if(Math.abs(px-sx)<106&&py>sy-22&&py<sy+38)return true}
 if(outLandmarkSolid669(px,py))return true; /* v669 */
+/* v849 return-gate columns are real bodies; hero stood on one */
+for(const s of[-154,154])
+  if(dist(px,py,OUT_W/2+s,OUT_H-420+8)<42)return true;
 for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true; /* v674 keeper body */
 const pq=plotAt(px,py);
 if(pq&&Math.abs(px-pq.x)<=178&&Math.abs(py-pq.y)<=178){
