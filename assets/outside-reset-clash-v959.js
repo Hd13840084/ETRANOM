@@ -479,7 +479,7 @@
     /* district identity entrances/avenues/seam pairs: drawn
        props only, soft except their own footprints */
     if(identity&&identity.props){
-      const idProps=identityProps960(hero.x,hero.y);
+      const idProps=identityPropsNear968(hero.x,hero.y,1300); /* v968 spatial */
       for(const p of idProps)
         if(Math.abs(hero.x-p.x)<1300&&
            Math.abs(hero.y-p.y)<1300&&
@@ -555,7 +555,7 @@
             for(const n of qq.neighbours){
               if(Math.abs(hero.x-n.home)>1450||
                  Math.abs(hero.y-n.homeY)>520)continue;
-              const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
+              const st=npcState968(n);n.x=st.x;n.y=st.y;n.dir=st.dir; /* v968 */
               if(Math.abs(hero.x-n.x)<1100&&
                  Math.abs(hero.y-n.y)<1100)
                 push(n.x,n.y,()=>drawNpc(n),'npc');
@@ -598,7 +598,7 @@
            family/scale as the city, inside the fence opposite
            the placed house so gate, lane and entrance stay open */
         if(b.readyAt&&typeof drawNpc==='function'){
-          const bn=builderNpc961(q,b),st=npcState(bn);
+          const bn=builderNpc961(q,b),st=builderState968At(q,b); /* v968 */
           bn.x=st.x;bn.y=st.y;bn.dir=st.dir;
           push(bn.x,bn.y,()=>drawNpc(bn),'npc');
         }
@@ -647,17 +647,77 @@
   };
 
   /* v960 identity props are static: cache per district set so
-     solidAt probes never rebuild arrays (FPS) */
+     solidAt probes never rebuild arrays (FPS).
+     v968: that cached array was still scanned whole on every
+     collision probe and every frame (all seam props included),
+     while this clean solidAt sits outside the v905 collision
+     memo. Index the static props in 512px cells once and only
+     visit cells overlapping the query radius. */
   const idCache960={};
-  function identityProps960(px,py){
+  function identityIndex968(px,py){
     const ds=nearDistricts959(px,py),key=ds.join(',');
     if(!idCache960[key]){
       const arr=[];
       for(const d of ds)arr.push(...identity.props(d));
       if(identity.seamProps)arr.push(...identity.seamProps);
-      idCache960[key]=arr;
+      const cells=new Map();
+      for(const p of arr){
+        const ck=Math.floor(p.x/512)+','+Math.floor(p.y/512);
+        if(!cells.has(ck))cells.set(ck,[]);
+        cells.get(ck).push(p);
+      }
+      idCache960[key]={arr,cells};
     }
     return idCache960[key];
+  }
+  function identityPropsNear968(px,py,rad){
+    const idx=identityIndex968(px,py),out=[];
+    const x0=Math.floor((px-rad)/512),x1=Math.floor((px+rad)/512);
+    const y0=Math.floor((py-rad)/512),y1=Math.floor((py+rad)/512);
+    for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){
+      const cell=idx.cells.get(cx+','+cy);
+      if(cell)for(const p of cell)
+        if(Math.abs(p.x-px)<rad&&Math.abs(p.y-py)<rad)out.push(p);
+    }
+    return out;
+  }
+  /* v968 frame-local caches: NPC state, builder state and the
+     drawn construction footprint table are identical for every
+     probe inside one frame; rebuilding them per routing/cat/
+     depenetration probe was pure FPS cost. Frame change (or a
+     build/occupancy signature change below) invalidates. */
+  function frame968(){
+    return typeof _frame919!=='undefined'?_frame919:
+      Math.floor(Date.now()/16);
+  }
+  const npcStateCache968=new WeakMap();
+  function npcState968(n){
+    const f=frame968(),hit=npcStateCache968.get(n);
+    if(hit&&hit.f===f)return hit.st;
+    const st=npcState(n);
+    npcStateCache968.set(n,{f,st});
+    return st;
+  }
+  let builderState968={key:'',st:null};
+  function builderState968At(q,b){
+    const key=frame968()+'|'+q.x+'|'+q.y+'|'+(b.place||0);
+    if(builderState968.key!==key)
+      builderState968={key,st:npcState(builderNpc961(q,b))};
+    return builderState968.st;
+  }
+  let footprintCache968={key:'',pts:[]};
+  function constructionFootprints968(pq){
+    const b=S.houseBuild;
+    const delivered=Object.keys(b.delivered||{}).sort()
+      .map(k=>k+':'+b.delivered[k]).join(',');
+    const key=frame968()+'|'+pq.district+'|'+pq.plot+'|'+
+      b.type+'|'+b.stage+'|'+(b.place||0)+'|'+(b.readyAt||0)+
+      '|'+delivered;
+    if(footprintCache968.key!==key)
+      footprintCache968={key,pts:
+        window.__constructionFootprints907(pq,b.type,b.stage,
+          b.delivered,b)};
+    return footprintCache968.pts;
   }
   /* ---- collision only from drawn footprints ---- */
   function fenceSolid959(px,py,q){
@@ -673,7 +733,7 @@
     return onSide||onBack||onFront;
   }
   const prevSolid959=solidAt;
-  solidAt=function(px,py){
+  function solidClean968(px,py){
     if(scene!=='outside')return prevSolid959(px,py);
     if(px<24||py<24||px>OUT_W-24||py>OUT_H-24)return true;
     if(typeof outInWater==='function'&&outInWater(px,py)&&
@@ -700,8 +760,7 @@
          piles, lantern, bench) are solid exactly where drawn,
          timer-aware; gate, entrance path and lane stay open */
       if(building&&typeof window.__constructionFootprints907==='function'&&
-         window.__constructionFootprints907(pq,S.houseBuild.type,
-           S.houseBuild.stage,S.houseBuild.delivered,S.houseBuild)
+         constructionFootprints968(pq) /* v968 once per frame */
            .some(pt=>dist(px,py,pt.x,pt.y)<pt.r))
         return true;
     }
@@ -753,7 +812,7 @@
        dist(px,py,OUT_W/2+158,OUT_H-420)<30)return true;
     /* identity entrance posts, centre open */
     if(identity&&identity.props){
-      for(const p of identityProps960(px,py))
+      for(const p of identityPropsNear968(px,py,90)) /* v968 spatial */
         if(p.r>0&&Math.abs(px-p.x)<90&&Math.abs(py-p.y)<90&&
            dist(px,py,p.x,p.y)<p.r)return true;
     }
@@ -762,7 +821,7 @@
     if(bm&&bb&&!bb.complete&&bb.type&&bb.readyAt){
       const bq=plotPos(bm.district,bm.plot);
       if(Math.abs(px-bq.x)<260&&Math.abs(py-bq.y)<260){
-        const st=npcState(builderNpc961(bq,bb));
+        const st=builderState968At(bq,bb); /* v968 */
         if(dist(px,py,st.x,st.y)<21)return true;
       }
     }
@@ -779,11 +838,53 @@
           for(const n of qq.neighbours){
             if(Math.abs(px-n.home)>380||
                Math.abs(py-n.homeY)>90)continue;
-            const st=npcState(n);
+            const st=npcState968(n); /* v968 */
             if(dist(px,py,st.x,st.y)<21)return true;
           }
         }
     return false;
+  };
+
+  /* v968 ROOT: this clean solidAt replaced the v905 memoised
+     one, so every movement/routing/cat/depenetration probe
+     rescanned districts, halls, identity props, NPCs and the
+     construction table. Memoise per frame at half-pixel
+     resolution; the signature carries build + occupancy state
+     so a cancel/claim/placement between frames can never be
+     served a stale wall or a stale opening. */
+  const solidMemo968=new Map();
+  const plotsId968=new WeakMap();let plotsSeq968=0;
+  function solidSig968(){
+    const b=S.houseBuild,m=myPlot();
+    let pid=0;
+    if(typeof outsidePlots!=='undefined'&&outsidePlots){
+      pid=plotsId968.get(outsidePlots)||0;
+      if(!pid){pid=++plotsSeq968;plotsId968.set(outsidePlots,pid)}
+    }
+    return frame968()+'|'+pid+'|'+
+      (typeof outsidePlots!=='undefined'&&outsidePlots?
+        outsidePlots.length:0)+'|'+
+      (m?m.district+'/'+m.plot+'/'+(m.type||0):'-')+'|'+
+      (b?[b.district,b.plot,b.type,b.stage,b.complete?1:0,
+        b.place||0,b.readyAt||0,
+        Object.keys(b.delivered||{}).sort()
+          .map(k=>k+':'+b.delivered[k]).join(',')].join('/'):
+        '-');
+  }
+  let solidSigCache968='';
+  solidAt=function(px,py){
+    if(scene!=='outside')return prevSolid959(px,py);
+    const sig=solidSig968();
+    if(sig!==solidSigCache968){
+      solidSigCache968=sig;solidMemo968.clear();
+    }
+    const key=Math.round(px*2)+','+Math.round(py*2);
+    const hit=solidMemo968.get(key);
+    if(hit!==undefined)return hit;
+    const result=solidClean968(px,py);
+    if(solidMemo968.size>1600)solidMemo968.clear();
+    solidMemo968.set(key,result);
+    return result;
   };
 
   /* ---- interact only with drawn, reachable things ---- */
@@ -812,6 +913,10 @@
     return prevInteract959();
   };
 
+  window.__outsideReset968={frameCollisionMemo968:true,
+    identitySpatialIndex968:true,footprintsOncePerFrame968:true,
+    npcStateOncePerFrame968:true,noStaleWall968:true,
+    extraButton:false};
   window.__outsideReset967={placementInsideFence967:true,
     yardPlotRelative967:true,timerFootprints967:true,
     constructionFootprintsSolid967:true,gateLaneOpen967:true,

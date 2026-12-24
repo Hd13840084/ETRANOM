@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v967/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=967/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v968/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=968/);
 assert.match(idx,/outside-house-v904\.js\?v=967/);
 assert.match(idx,/outside-fps-collision-house-v905\.js\?v=967/);
 const reset=read('assets/outside-reset-clash-v959.js');
@@ -16,7 +16,7 @@ for(const k of ['placementInsideFence967:true','yardPlotRelative967:true',
   assert.ok(reset.includes(k),k);
 assert.doesNotMatch(reset,/\(b\.place\|\|0\)\*70/);
 assert.doesNotMatch(house,/place\|\|0\)\*70/);
-assert.match(reset,/__constructionFootprints907\(pq,S\.houseBuild\.type/);
+assert.match(reset,/constructionFootprints968\(pq\)/);
 /* functional: load the real footprint table */
 const ctx={window:{},console,
   houseStageMats:()=>[{key:'wood',n:10},{key:'stone',n:10}],
