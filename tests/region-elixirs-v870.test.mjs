@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/region-elixirs-v870.js','utf8');
-assert(html.includes('region-elixirs-v870')&&html.includes('FPS — • v878'));
+assert(html.includes('region-elixirs-v870')&&html.includes('FPS — • v879'));
 assert(html.includes('assets/region-elixirs-v870.js?v=870'));
 assert(html.includes('regionElixirs:{}'));
 let panel='';
