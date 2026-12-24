@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v949/);
+assert.match(idx,/2026-12-24-outside-city-composition-v950/);
 assert.match(idx,/outside-hall-gathering-craft-v928\.js\?v=945"><\/script><script defer src="assets\/outside-live-faults-v929\.js\?v=933"><\/script>/);
 for(const f of ['assets/map-root-v820.js?v=945',
-  'assets/outside-natural-v902.js?v=949',
+  'assets/outside-natural-v902.js?v=950',
   'assets/outside-live-faults-v918.js?v=929',
   'assets/outside-hall-interiors-v919.js?v=933',
   'assets/outside-hall-neighbours-v921.js?v=945'])
@@ -17,7 +17,7 @@ assert.match(read('assets/map-root-v820.js'),/seen929/);
 assert.match(read('assets/outside-hall-neighbours-v921.js'),
   /v945 gathering ground ellipse deleted/);
 assert.match(read('assets/outside-natural-v902.js'),
-  /v941 40px crop no longer stretched 512/);
+  /v950 larger lawn repeat, no checker grid/);
 assert.match(read('assets/outside-hall-interiors-v919.js'),
   /v929 never through hall wall/);
 const mod=read('assets/outside-live-faults-v929.js');

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v949/);
+assert.match(idx,/2026-12-24-outside-city-composition-v950/);
 assert.match(idx,/outside-live-faults-v945\.js\?v=945/);
 assert.match(idx,/map-root-v820\.js\?v=945/);
 /* labels glued: overlap hidden, never displaced */

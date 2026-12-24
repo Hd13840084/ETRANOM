@@ -186,9 +186,10 @@
   function drawBuilding946(b){
     const img=plate946(b.spec[0]);
     if(img&&typeof plateReady==='function'&&plateReady(img)){
-      x.save();x.fillStyle='rgba(20,26,12,.30)';
+      x.save();x.fillStyle='rgba(20,26,12,.22)';
       x.beginPath();
-      x.ellipse(b.x+12,b.baseY+8,b.w*.46,17,0,0,7);x.fill();
+      x.ellipse(b.x+8,b.baseY+5,b.w*.38,11,0,0,7);x.fill();
+      /* v950 tight contact shadow at the real base */
       x.restore();
       if(typeof drawRealPiece866==='function')
         drawRealPiece866(img,b.spec[1],b.x,b.baseY,b.w);
@@ -196,15 +197,19 @@
       drawEnvSpriteAt('stone',b.x-62,b.baseY,86,b.district*31);
       drawEnvSpriteAt('lantern',b.x+62,b.baseY,96,b.quarter*37);
     }
-    x.save();
-    x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
-    x.beginPath();x.ellipse(b.ring.x,b.ring.y,50,15,0,0,7);
-    x.stroke();
-    x.strokeStyle='#ffd75e';x.lineWidth=3.4;
-    x.beginPath();x.ellipse(b.ring.x,b.ring.y,50,15,0,0,7);
-    x.stroke();x.restore();
-    if(dist(hero.x,hero.y,b.x,b.baseY)<340&& /* v949 building plate only near, bodies first */
-       typeof label==='function')
+    const near950=window.__nearestDecor950&&
+      Math.abs(window.__nearestDecor950.x-b.x)<2&&
+      Math.abs(window.__nearestDecor950.y-b.baseY)<2;
+    if(near950){ /* v950 one focused city building, not every facade */
+      x.save();
+      x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
+      x.beginPath();x.ellipse(b.ring.x,b.ring.y,50,15,0,0,7);
+      x.stroke();
+      x.strokeStyle='#ffd75e';x.lineWidth=3.4;
+      x.beginPath();x.ellipse(b.ring.x,b.ring.y,50,15,0,0,7);
+      x.stroke();x.restore();
+    }
+    if(near950&&typeof label==='function')
       label(b.x,b.baseY-b.h-14,'🏡 '+b.name,'#ffe9a8',22,true);
   }
   function compass946(tx,ty){

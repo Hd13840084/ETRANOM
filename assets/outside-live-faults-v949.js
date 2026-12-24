@@ -32,8 +32,10 @@
       if(Math.abs(e.y-(hero.y-70))>viewH/2+240)continue;
       tagged.push(e);
     }
-    const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?30:
-      (typeof perfScale!=='undefined'&&perfScale<.62)?44:64;
+    const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?56:
+      (typeof perfScale!=='undefined'&&perfScale<.62)?84:112;
+    /* v950 candidate pool only; final balanced city frame is
+       composed outermost so no category starves another. */
     tagged.sort((a,b)=>a.prio949-b.prio949||
       dist(hero.x,hero.y,a.x||hero.x,a.y)-
       dist(hero.x,hero.y,b.x||hero.x,b.y));

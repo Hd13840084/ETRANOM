@@ -150,13 +150,13 @@
       const ix1=Math.min(r.x+r.w,vx1),iy1=Math.min(r.y+r.h,vy1);
       if(ix1<=ix0||iy1<=iy0)continue;
       const spec=DISTRICT902[d-1];
-      const tile=tile902(spec,CROP902[spec][0],256,256); /* v941 40px crop no longer stretched 512 */
+      const tile=tile902(spec,CROP902[spec][0],384,384); /* v950 larger lawn repeat, no checker grid */
       x.save();x.beginPath();x.rect(ix0,iy0,ix1-ix0,iy1-iy0);x.clip();
       /* v911 actual lawn texture at half strength over bright
          base: full-strength mirrored crop made bright/dark
          squares; texture stays, square contrast is gone */
-      x.globalAlpha=.07; /* v949 lawn texture faint: live checker squares gone */
-      if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,256,256);
+      x.globalAlpha=.035; /* v950 lawn texture faint: live checker squares gone */
+      if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,384,384);
       x.globalAlpha=1;
       /* v911 light district identity accent, never a dark wash */
       x.fillStyle=['rgba(87,196,106,.07)','rgba(255,158,203,.07)',
@@ -268,7 +268,7 @@
     const spec=DISTRICT902[d-1];
     const yard=maskedYard902(spec,mine);
     /* v903 soft-edged actual garden plate, never a hard oval board */
-    if(yard){x.save();x.globalAlpha=.22; /* v945 yard oval no longer a cream ghost ellipse */x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v942 2x yard, quality governor */
+    if(yard){x.save();x.globalAlpha=.14; /* v950 yard oval no longer a cream ghost ellipse */x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v942 2x yard, quality governor */
     /* v949 no cream fallback ellipse before yard plate loads */
     /* entrance path: same city stone, feathered sides, gate
        centre open, one cached blit, main canvas never erased */

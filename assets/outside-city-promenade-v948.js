@@ -143,9 +143,10 @@
   function drawKiosk948(k){
     const img=plate948(k.spec[0]);
     if(img&&typeof plateReady==='function'&&plateReady(img)){
-      x.save();x.fillStyle='rgba(20,26,12,.30)';
+      x.save();x.fillStyle='rgba(20,26,12,.22)';
       x.beginPath();
-      x.ellipse(k.x+10,k.baseY+7,k.w*.46,15,0,0,7);x.fill();
+      x.ellipse(k.x+7,k.baseY+5,k.w*.38,10,0,0,7);x.fill();
+      /* v950 tight contact shadow at the real base */
       x.restore();
       if(typeof drawRealPiece866==='function')
         drawRealPiece866(img,k.spec[1],k.x,k.baseY,k.w);
@@ -154,15 +155,19 @@
       drawEnvSpriteAt('lantern',k.x+54,k.baseY,92,k.quarter*37);
     }
     if(typeof x==='undefined')return;
-    x.save();
-    x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
-    x.beginPath();x.ellipse(k.ring.x,k.ring.y,46,14,0,0,7);
-    x.stroke();
-    x.strokeStyle='#ffd75e';x.lineWidth=3.4;
-    x.beginPath();x.ellipse(k.ring.x,k.ring.y,46,14,0,0,7);
-    x.stroke();x.restore();
-    if(dist(hero.x,hero.y,k.x,k.baseY)<340&&
-       typeof label==='function')
+    const near950=window.__nearestDecor950&&
+      Math.abs(window.__nearestDecor950.x-k.x)<2&&
+      Math.abs(window.__nearestDecor950.y-k.baseY)<2;
+    if(near950){ /* v950 one focused city building, not every facade */
+      x.save();
+      x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
+      x.beginPath();x.ellipse(k.ring.x,k.ring.y,46,14,0,0,7);
+      x.stroke();
+      x.strokeStyle='#ffd75e';x.lineWidth=3.4;
+      x.beginPath();x.ellipse(k.ring.x,k.ring.y,46,14,0,0,7);
+      x.stroke();x.restore();
+    }
+    if(near950&&typeof label==='function')
       label(k.x,k.baseY-k.h-12,'🏡 '+k.name,'#ffe9a8',22,true);
   }
   function occupancy948(d,q){

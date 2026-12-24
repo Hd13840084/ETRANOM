@@ -3,14 +3,14 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v949/);
-assert.match(idx,/outside-city-promenade-v948\.js\?v=949"><\/script><script defer src="assets\/outside-live-faults-v949\.js\?v=949/);
+assert.match(idx,/2026-12-24-outside-city-composition-v950/);
+assert.match(idx,/outside-city-promenade-v948\.js\?v=950"><\/script><script defer src="assets\/outside-live-faults-v949\.js\?v=950/);
 const src=read('assets/outside-live-faults-v949.js');
 for(const k of ['globalDetailBudget:true','npcBodiesFirst:true',
   'taggedCameraCull:true','creamEllipseDeleted:true',
   'extraButton:false','newSql:false','richCityV291Applied:false'])
   assert.match(src,new RegExp(k.replace(':','\\s*:\\s*')));
-assert.match(read('assets/outside-natural-v902.js'),/globalAlpha=\.07/);
+assert.match(read('assets/outside-natural-v902.js'),/globalAlpha=\.035/);
 assert.doesNotMatch(read('assets/outside-natural-v902.js'),
   /ellipse\(q\.x,q\.y,235,193/);
 assert.match(read('assets/outside-natural-v903.js'),/165,75/);
@@ -29,18 +29,18 @@ const sandbox={console,Math,window:{__depthExtra852:()=>ents.slice()},
 vm.createContext(sandbox);vm.runInContext(src,sandbox);
 const out=sandbox.window.__depthExtra852();
 const tagged=out.filter(e=>e.prio949!==undefined);
-assert.equal(tagged.length,64,'one global budget, not 44+40+36');
+assert.equal(tagged.length,110,'v950 candidate pool, final frame composed outermost');
 assert.equal(tagged.filter(e=>e.prio949===-1).length,10,
   'NPC bodies first, none cut');
 assert.equal(tagged.filter(e=>e.prio949===0).length,50,
   'buildings next');
-assert.equal(tagged.filter(e=>e.prio949===2).length,4,
-  'soft detail last and decluttered');
+assert.equal(tagged.filter(e=>e.prio949===2).length,50,
+  'soft detail reaches v950 composition');
 assert.ok(!tagged.some(e=>e.x===5000),'off-camera piece culled');
 sandbox.perfScale=.3;
 assert.equal(sandbox.window.__depthExtra852()
-  .filter(e=>e.prio949!==undefined).length,30,
-  'low perf budget tighter');
+  .filter(e=>e.prio949!==undefined).length,56,
+  'low perf candidate pool tighter');
 for(const m of idx.matchAll(/<script>([\s\S]*?)<\/script>/g))
   new Function(m[1]);
 new Function(src);

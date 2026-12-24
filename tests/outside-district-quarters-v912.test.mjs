@@ -5,7 +5,7 @@ const idx=read('index.html');
 const mod=read('assets/outside-district-quarters-v912.js');
 const identity=read('assets/outside-districts-identity-v911.js');
 const render=read('assets/outside-render-root-v900.js');
-assert.match(idx,/2026-12-24-outside-live-faults-v949/);
+assert.match(idx,/2026-12-24-outside-city-composition-v950/);
 assert.match(idx,/outside-district-quarters-v912\.js\?v=914/);
 assert.match(idx,/outside-districts-identity-v911\.js\?v=912/);
 assert.match(idx,/outside-render-root-v900\.js\?v=933/);
