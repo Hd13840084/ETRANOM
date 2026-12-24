@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const s=fs.readFileSync('assets/city-interiors-v848.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
-assert(idx.includes('city-interiors-geometry-v862')&&idx.includes('FPS — • v862'));
+assert(idx.includes('settlement-interiors-city-method-v863')&&idx.includes('FPS — • v863'));
 assert(idx.includes('city-interiors-v848.js?v=862'));
 const geo=Function('return '+s.match(/const GEO11=(\{[\s\S]*?\n  \});/)[1])();
 assert.equal(Object.keys(geo).length,11);
@@ -19,4 +19,4 @@ for(const [id,g] of Object.entries(geo)){
 assert(s.includes('depthPiece862')&&s.includes('ensureOpen862'));
 assert(s.includes('exit corridor always open')&&s.includes('SCALE862=152'));
 assert(!s.includes('piece848')&&!s.includes('drawPiece848'));
-console.log('city-interiors-geometry-v862 ok');
+console.log('settlement-interiors-city-method-v863 ok');

@@ -1,12 +1,12 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const s=fs.readFileSync('assets/settlement-interiors-v721.js','utf8'),idx=fs.readFileSync('index.html','utf8');
-assert(/FPS — • v86[12]/.test(idx));
-assert(idx.includes('settlement-interiors-v721.js?v=861'));
+assert(/FPS — • v86[123]/.test(idx));
+assert(idx.includes('settlement-interiors-v721.js?v=863'));
 const geo=Function('return '+s.match(/const GEO16=(\{[\s\S]*?\n  \});/)[1])();
 const floor=Function('return '+s.match(/const FLOOR861=(\[.*?\]);/)[1])();
 assert.equal(Object.keys(geo).length,16);
 const inPoly=(u,v,p)=>{let i=false;for(let a=0,b=p.length-1;a<p.length;b=a++){const xi=p[a][0],yi=p[a][1],xj=p[b][0],yj=p[b][1];if(((yi>v)!==(yj>v))&&(u<(xj-xi)*(v-yi)/(yj-yi)+xi))i=!i}return i};
-const solid=(g,u,v)=>!inPoly(u,v,floor)||g.solids.some(r=>u>r[0]+.012&&u<r[2]-.012&&v>r[3]-(r[3]-r[1])*.42&&v<r[3]+.012);
+const solid=(g,u,v)=>g.solids.some(r=>u>r[0]+.012&&u<r[2]-.012&&v>r[3]-(r[3]-r[1])*.42&&v<r[3]+.012);
 for(const [id,g] of Object.entries(geo)){
   assert(g.solids.length>=3,id+' furniture');
   for(const [name,p] of [['keeper',g.keeper],['guest',g.guest],

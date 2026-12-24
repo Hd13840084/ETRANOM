@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const read=f=>fs.readFileSync(f,'utf8');
-assert(/v86[12]/.test(read('index.html')));
+assert(/v86[123]/.test(read('index.html')));
 assert(read('assets/settlement-interiors-v721.js').includes('geometry861:true'));
 assert(read('assets/outside-rich-v223.js').includes('deck exactly on river crossing'));
 assert(read('assets/outside-rich-v223.js').includes('waterfall cliff body solid'));

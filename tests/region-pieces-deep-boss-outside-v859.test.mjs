@@ -5,7 +5,7 @@ col=fs.readFileSync('assets/collision-precise-v274.js','utf8'),
 liv=fs.readFileSync('assets/living-monsters-v227.js','utf8'),
 deep=fs.readFileSync('assets/deep-gate-v846.js','utf8'),
 out=fs.readFileSync('assets/outside-rich-v223.js','utf8');
-assert(/v86[12]/.test(idx));
+assert(/v86[123]/.test(idx));
 assert(reg.includes('measured plate pieces')&&reg.includes("[620,560,820,720,940,'tall']"));
 assert(col.includes('SAME measured DEPTH table')&&!col.includes('pieces843=info.kind'));
 assert(liv.includes('mini:[1024,410]'));
