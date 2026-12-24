@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v912 outside-city categorized like the 10 danger regions:
    every housing district is divided into 5 named quarters
    (50 total, exactly like 10 danger regions x 5 areas), each
@@ -86,7 +102,7 @@
       v.plot>=lo&&v.plot<=hi);
     const houses=occupied.filter(v=>v.house_type>0).length;
     let nearest=null,nd=1e18;
-    for(let p=lo;p<=hi;p++){
+    for(const p of emptyQuarterPlots959(d,q)){ /* v959 */
       if(occupied.some(v=>v.plot===p))continue;
       const pos=plotPos(d,p),dd=dist(hero.x,hero.y,pos.x,pos.y);
       if(dd<nd){nd=dd;nearest=p}
@@ -95,8 +111,8 @@
     let h='<h2>🏡 منطقه خانه '+fa(d)+' — '+DISTRICTS[d-1][0]+
       '<br>محله '+fa(q)+' از ۵ — '+Q912[d-1][q-1]+'</h2>'+
       '<div class="sub">دسته‌بندی مثل مناطق خطر: هر منطقه '+
-      '۵ محله با هویت و ورودی خودش دارد؛ این محله قطعه‌های '+
-      fa(lo)+' تا '+fa(hi)+' است.</div>';
+      '۵ محله با هویت و ورودی خودش دارد؛ این محله ۲ زمین فعال '+
+      'از ۱۰ زمین فعال منطقه دارد.</div>';
     h+=IT+'هویت محله: <b>'+Q912[d-1][q-1]+'</b>'+
       (id&&id.identity?'<br>دسته منطقه: <b>'+
       id.identity[d-1][1]+'</b> — ورودی منطقه: <b>'+
@@ -104,9 +120,9 @@
       id.identity[d-1][3]+'</b>':'')+
       '<br>محله‌های این منطقه: '+Q912[d-1].map((n,i)=>
       fa(i+1)+'. '+n).join(' — ')+'</div>';
-    h+=IT+'قطعه گرفته‌شده: <b>'+fa(occupied.length)+' از ۲۰</b>'+
+    h+=IT+'قطعه گرفته‌شده: <b>'+fa(occupied.length)+' از '+fa(quarterPlots959(d,q).length)+'</b>'+
       ' — خانه ساخته‌شده: <b>'+fa(houses)+'</b> — خالی: <b>'+
-      fa(20-occupied.length)+'</b>'+
+      fa(emptyQuarterPlots959(d,q).length)+'</b>'+
       (nearest?'<br>نزدیک‌ترین قطعه خالی این محله: <b>قطعه '+
         fa(nearest)+'</b> ('+compass912(plotPos(d,nearest).x,
         plotPos(d,nearest).y)+')':'')+
@@ -138,8 +154,7 @@
           out.push({y:e.y+56,x:e.x,piece:true,f:()=>{
             if(dist(hero.x,hero.y,e.x,e.y)<1150)
               label(e.x,e.y-208,'🏡 محله '+fa(q)+' — '+
-                Q912[d-1][q-1]+' — قطعه '+fa((q-1)*20+1)+
-                ' تا '+fa(q*20),'#ffe9a8',32,true) /* v918 sign readable, never small/blurry */;
+                Q912[d-1][q-1]+' — ۲ زمین فعال','#ffe9a8',32,true) /* v918 sign readable, never small/blurry */;
           }});
       }
     }

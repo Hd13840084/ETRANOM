@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v913 outside-city content like city/settlements/danger areas:
    every one of the 50 housing quarters (10 districts x 5, as
    10 danger regions x 5 areas) now has its own physical heart
@@ -88,7 +104,7 @@
       v.plot>=lo&&v.plot<=hi);
     const houses=occupied.filter(v=>v.house_type>0).length;
     let nearest=null,nd=1e18;
-    for(let p=lo;p<=hi;p++){
+    for(const p of emptyQuarterPlots959(d,q)){ /* v959 */
       if(occupied.some(v=>v.plot===p))continue;
       const pos=plotPos(d,p),dd=dist(hero.x,hero.y,pos.x,pos.y);
       if(dd<nd){nd=dd;nearest=p}
@@ -97,14 +113,14 @@
     let h='<h2>💛 قلب محله '+fa(q)+' — '+qname+
       '<br>منطقه خانه '+fa(d)+' — '+DISTRICTS[d-1][0]+'</h2>'+
       '<div class="sub">هر محله مثل هر محدوده مناطق خطر قلب و '+
-      'محتوای خودش را دارد؛ قطعه‌های '+fa(lo)+' تا '+fa(hi)+'.</div>';
+      'محتوای خودش را دارد؛ ۲ زمین فعال از ۱۰ زمین فعال منطقه.</div>';
     h+=IT+'محتوای این قلب: <b>'+CONTENT913[d-1][q-1]+'</b>'+
       '<br>محتوای پنج محله این منطقه: '+
       CONTENT913[d-1].map((n,i)=>fa(i+1)+'. '+n).join(' — ')+
       '</div>';
-    h+=IT+'قطعه گرفته‌شده: <b>'+fa(occupied.length)+' از ۲۰</b>'+
+    h+=IT+'قطعه گرفته‌شده: <b>'+fa(occupied.length)+' از '+fa(quarterPlots959(d,q).length)+'</b>'+
       ' — خانه ساخته‌شده: <b>'+fa(houses)+'</b> — خالی: <b>'+
-      fa(20-occupied.length)+'</b>'+
+      fa(emptyQuarterPlots959(d,q).length)+'</b>'+
       (nearest?'<br>نزدیک‌ترین قطعه خالی: <b>قطعه '+
         fa(nearest)+'</b> ('+compass913(plotPos(d,nearest).x,
         plotPos(d,nearest).y)+')':'')+

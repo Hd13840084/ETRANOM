@@ -117,16 +117,16 @@
     const mine=hasPlot?'قطعه تو: منطقه خانه '+fa(plot.district)+
       (districts[plot.district-1]?' «'+
       esc876(districts[plot.district-1][0])+'»':'')+
-      ' — قطعه '+fa(plot.plot)+' از ۱۰۰ — خانه: '+
+      ' — قطعه '+fa(plot.plot)+' از ۱۰ زمین فعال — خانه: '+
       (type&&typeof HOUSE_TYPES!=='undefined'?
       esc876(HOUSE_TYPES[type-1]||'ساخته‌شده'):'هنوز خانه‌ای ساخته نشده')+
       ' — مرحله ساخت '+fa(stage)+' از ۵':
       'هنوز قطعه‌ای نداری؛ از دروازه شمالی وارد بیرون شهر شو و قطعه خالی بخر.';
     const rows=districts.map((d,i)=>fa(i+1)+'. '+esc876(d[0])+
-      ' — ۱۰۰ قطعه').join('<br>');
+      ' — ۱۰ زمین فعال').join('<br>');
     return row876('🏡','بیرون شهر — زمین خانه بازیکن‌ها',
       'زمین ۲۰۴۸۰×۲۰۰۰۰، صد برابر مساحت شهر خاکستر؛ ۱۰ منطقه خانه و '+
-      '۱۰۰۰ قطعه، ۲۰ نوع خانه و ساخت پنج‌مرحله‌ای با ماده هر مرحله.'+
+      '۱۰۰ زمین فعال (۱۰ در هر منطقه)، ۲۰ نوع خانه و ساخت پنج‌مرحله‌ای با ماده هر مرحله.'+
       '<br>'+mine+'<br>'+rows);
   }
   function summary876(){
@@ -166,7 +166,7 @@
         city876(),false)+
       cat876('🌾','سه آبادی','گرین‌فیلد، روت‌وود و آیرون‌هالو؛ ۱۶ ساختمان',
         settlements876(),false)+
-      cat876('🏡','بیرون شهر','۱۰ منطقه خانه، ۱۰۰۰ قطعه و قطعه تو',
+      cat876('🏡','بیرون شهر','۱۰ منطقه خانه، هر منطقه ۱۰ زمین فعال و قطعه تو',
         outside876(),false)+
       cat876('🌌','ده منطقه خطر',
         'هر منطقه ۵ محدوده، مینی‌باس، باس، زنجیره، ماده، ست، پرچم، اکسیر و سیاه‌چال',
@@ -185,7 +185,7 @@
   window.__worldAtlas876={categories:['summary','city',
     'settlements','outside','regions'],regions:10,areas:50,
     cityBuildings:11,settlementBuildings:16,outsideDistricts:10,
-    outsidePlots:1000,progress:true,recommendedRegion:true,
+    outsidePlots:100,progress:true,recommendedRegion:true,
     viewingChangesNothing:true,travelByWalking:true,
     extraButton:false,newSql:false,richCityV291Applied:false};
 })();

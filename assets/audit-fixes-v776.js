@@ -32,6 +32,9 @@
   /* v771 claim: server-paid coins from reply; already_owned retry free */
   let claimBusy776=false;
   claimPlot=async function(d,p){
+    if(typeof isCanonicalPlot959==='function'&&
+       !isCanonicalPlot959(d,p))
+      return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');
     if(claimBusy776)return toast('⏳ خرید قطعه در حال انجام است؛ کمی صبر کن.');
     if(S.coins<houseCost(1))return toast('سکه کافی نیست.');
     claimBusy776=true;

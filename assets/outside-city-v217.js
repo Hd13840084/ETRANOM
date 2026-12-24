@@ -1,7 +1,10 @@
-/* v217 بیرون شهر؛ خانهٔ بازیکن‌ها: 20480x20000 land (100x city area),
-   10 named housing districts x 100 plots = 1000, chunk-rendered camera view
-   only. 20 house types from approved sheet, gradual upgrade on same plot,
-   integrated with ash hearth home v210 (same S.ashHome). */
+/* v959 بیرون شهر؛ حجم فعلاً ۱۰ زمین/خانهٔ فعال در هر منطقه،
+   نه ۱۰۰ زمین. دو زمین فعال در هر یک از ۵ محله با چیدمان
+   متفاوت هر منطقه؛ قطعه‌های خالی اضافه از نقشه، مینی‌مپ،
+   پنل و خرید حذف‌اند. به دستور ارون ساخت‌وساز بیرون شهر
+   ریست شده است؛ حساب، قهرمان و منابع دست نمی‌خورند.
+   v217: 20480x20000 land, 10 named housing districts,
+   20 house types, gradual upgrade on same plot. */
 const OUT_W=20480,OUT_H=20000;
 const DISTRICTS=[['جنگل و دریاچه','#2e5d3a'],['آبشار و باغ','#3a6d4a'],['تپه و معدن','#5d5a4a'],
 ['خرابه و غار','#4a4a55'],['دشت و مزرعه','#7a7a3a'],['ساحل و اسکله','#3a6d7a'],
@@ -15,13 +18,34 @@ function districtRect(d){const col=(d-1)%5,row=Math.floor((d-1)/5);
 return{x:col*(OUT_W/5),y:row*(OUT_H/2),w:OUT_W/5,h:OUT_H/2}}
 function plotPos(d,p){const r=districtRect(d),col=(p-1)%10,row=Math.floor((p-1)/10);
 return{x:r.x+320+col*380,y:r.y+700+row*880}}
-function plotAt(px,py){let best=null,bd=1e18; /* v851 analytic nearest plot, same result, no 100-200 sqrt per probe */
+/* v959 ten active plots/district: two per quarter, district-
+   specific columns; legacy owned plots are grandfathered. */
+function canonicalPlots959(d){const out=[];
+for(let q=0;q<5;q++){const c1=(d*3+q*7)%10,c2=(c1+5)%10;
+out.push((q*2)*10+c1+1,(q*2+1)*10+c2+1)}
+return out}
+function isCanonicalPlot959(d,p){return canonicalPlots959(d).includes(p)}
+function activePlots959(d){return canonicalPlots959(d)} /* v959 reset: ten active plots only */
+function isActivePlot959(d,p){return activePlots959(d).includes(p)}
+function emptyPlots959(d){return canonicalPlots959(d)
+  .filter(p=>!outsidePlots.some(v=>v.district===d&&v.plot===p))}
+function quarterPlots959(d,q){const lo=(q-1)*20+1,hi=q*20;
+return activePlots959(d).filter(p=>p>=lo&&p<=hi)}
+function emptyQuarterPlots959(d,q){const lo=(q-1)*20+1,hi=q*20;
+return emptyPlots959(d).filter(p=>p>=lo&&p<=hi)}
+if(typeof window!=='undefined')window.__outsidePlots959={
+  plotsPerDistrict:10,totalActivePlots:100,
+  canonical:canonicalPlots959,active:activePlots959,
+  empty:emptyPlots959,isCanonical:isCanonicalPlot959,
+  isActive:isActivePlot959,quarter:quarterPlots959,
+  emptyQuarter:emptyQuarterPlots959,
+  outsideConstructionReset:true,accountHeroResourcesUntouched:true,extraButton:false,newSql:false};
+function plotAt(px,py){let best=null,bd=1e18; /* v959 active plots only */
 for(let d=1;d<=10;d++){const r=districtRect(d);
 if(px<r.x-200||px>r.x+r.w+200||py<r.y-200||py>r.y+r.h+200)continue;
-const col=Math.max(0,Math.min(9,Math.round((px-r.x-320)/380)));
-const row=Math.max(0,Math.min(9,Math.round((py-r.y-700)/880)));
-const p=row*10+col+1,q=plotPos(d,p),dd=dist(px,py,q.x,q.y);
-if(dd<bd){bd=dd;best={district:d,plot:p,x:q.x,y:q.y,d:dd}}}
+for(const p of activePlots959(d)){const q=plotPos(d,p),
+dd=dist(px,py,q.x,q.y);
+if(dd<bd){bd=dd;best={district:d,plot:p,x:q.x,y:q.y,d:dd}}}}
 return best}
 function myPlot(){return S.plot||null}
 async function outsideRpc(fn,args){const uid502=accountId502();try{if(!supabase||!currentUser)throw new Error('login');
@@ -39,7 +63,9 @@ function showGateChoice(){openPanel('<h2>🌌 دروازه شمالی شهر خ�
 '<div class="row"><button class="btn gold" onclick="closePanel();enterOutside()">🏡 بیرون شهر — برج تغییر شغل و خانه بازیکن‌ها</button></div>'+closeBtn)}
 function houseCost(type){return Math.round(200*Math.pow(1.55,type-1))}
 function houseLevel(type){return 1+(type-1)*5}
-async function showPlot(d,p){const occ=outsidePlots.find(v=>v.district===d&&v.plot===p);
+async function showPlot(d,p){if(!isActivePlot959(d,p))
+return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');
+const occ=outsidePlots.find(v=>v.district===d&&v.plot===p);
 const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
 let h='<h2>🏡 '+DISTRICTS[d-1][0]+' — قطعه '+fa(p)+'</h2>';
 if(occ&&!mine)h+='<div class="sub">خانهٔ '+escHtml(occ.hero_name||'بازیکن')+' — '+(occ.house_type>0?HOUSE_TYPES[occ.house_type-1]:'زمین خالی، هنوز خانه‌ای ساخته نشده')+'. بازدید خواندنی است؛ داخل خانهٔ دیگران نمی‌شوی.</div>';
@@ -52,7 +78,9 @@ else if(myPlot())h+='<div class="sub">این قطعه خالی است، ولی �
 else{h+='<div class="sub">قطعه خالی است. با کلبهٔ چوبی شروع کن و در همان قطعه تا قصر تاج خاکستر ارتقا بده.</div>';
 h+='<div class="row"><button class="btn gold" onclick="claimPlot('+d+','+p+')">🏠 گرفتن قطعه و ساخت کلبه چوبی — 🪙 '+fa(houseCost(1))+'</button></div>'}
 openPanel(h+closeBtn)}
-async function claimPlot(d,p){if(S.coins<houseCost(1))return toast('سکه کافی نیست.');
+async function claimPlot(d,p){if(!isCanonicalPlot959(d,p))
+return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');
+if(S.coins<houseCost(1))return toast('سکه کافی نیست.');
 const r=await outsideRpc('etranom_outside_claim_v217',{p_district:d,p_plot:p,p_name:profileName});
 if(!r)return;S.coins-=houseCost(1);S.plot={district:d,plot:p,type:1};
 if(!S.ashHome)S.ashHome={lv:1,ember:10};
@@ -71,7 +99,7 @@ if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
 x.fillStyle=DISTRICTS[d-1][1];x.globalAlpha=.55;
 x.fillRect(Math.max(r.x,vx0),Math.max(r.y,vy0),Math.min(r.x+r.w,vx1)-Math.max(r.x,vx0),Math.min(r.y+r.h,vy1)-Math.max(r.y,vy0));
 x.globalAlpha=1;
-label(r.x+r.w/2,r.y+320,'🏡 منطقه '+fa(d)+' — '+DISTRICTS[d-1][0]+' — ۱۰۰ قطعه','#ffe9a8',30,true)}
+label(r.x+r.w/2,r.y+320,'🏡 منطقه '+fa(d)+' — '+DISTRICTS[d-1][0]+' — ۱۰ زمین فعال','#ffe9a8',30,true)}
 /* main roads + central plaza */
 x.fillStyle='#8a7a5a';
 x.fillRect(OUT_W/2-90,Math.max(0,vy0),180,vy1-vy0);
@@ -92,7 +120,7 @@ x.fillStyle='#5a4632';x.fillRect(px-5,py-18,10,24)}
 const ents=[];
 for(let d=1;d<=10;d++){const r=districtRect(d);
 if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
-for(let p=1;p<=100;p++){const q=plotPos(d,p);
+for(const p of activePlots959(d)){const q=plotPos(d,p);
 if(q.x<vx0||q.x>vx1||q.y<vy0||q.y>vy1)continue;
 ents.push({y:q.y,x:q.x,f:()=>drawPlot(d,p,q)})}}
 for(const rp of remotePlayers.values())if(rp.scene===scene)ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});

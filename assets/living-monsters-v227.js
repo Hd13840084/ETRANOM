@@ -183,7 +183,7 @@ window.__worldComplete607={cityBuildings:typeof B!=='undefined'?B.length:0,
   settlementBuildings:typeof SETTLEMENT_BUILDINGS!=='undefined'?SETTLEMENT_BUILDINGS.length:0,
   regions:typeof REGIONS!=='undefined'?REGIONS.length:0,
   dangerAreas:typeof REGIONS!=='undefined'?REGIONS.length*5:0,
-  bossRooms:60,outsideDistricts:10,outsidePlots:1000,houseTypes:20,
+  bossRooms:60,outsideDistricts:10,outsidePlots:100,houseTypes:20,
   interiors:typeof ALL_B!=='undefined'?ALL_B.length:0,bossRooms:60,outsideDistricts:10,fallbackDeleted:false};window.__worldComplete639={...window.__worldComplete607,strictSceneIdentity:true,placeLabelPersian:true,outsideMinimapDistricts:10,ownPlotMarker:true,worldMapIndoorBossMarker:true};window.__worldComplete631=window.__worldComplete639;window.__worldComplete647={...window.__worldComplete639,minimapFreshPlot:true,hubAreaNames:true,zoneLairs:true,worldMapExactPlace:true,currentDistrictNamed:true,interiorGuestMapped:true};window.__worldComplete663={...window.__worldComplete647,outsidePlacePillDistrict:true,gateDestinationsNamed:true,bossroomMinimapExact:true}; /* v656-v663 place identity, live proof owed */ /* v640-v647 map identity completeness, live proof still owed */
 window.__worldComplete671={...window.__worldComplete663,
   settlementOutdoorKeepers:typeof OUTDOOR_NPCS!=='undefined'?OUTDOOR_NPCS.length:0,

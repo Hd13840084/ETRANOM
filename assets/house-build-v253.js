@@ -104,6 +104,9 @@ showPlot=function(d,p){
 };
 const _claimPlot253=claimPlot;
 claimPlot=async function(d,p){
+  if(typeof isCanonicalPlot959==='function'&&
+     !isCanonicalPlot959(d,p))
+    return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');
   if(S.coins<houseCost(1))return toast('سکه کافی نیست.');
   const r=await outsideRpc('etranom_outside_claim_v217',{p_district:d,p_plot:p,p_name:profileName});
   if(!r)return toast('خرید قطعه انجام نشد؛ سکه‌ات کم نشده است.'); /* v461 claim feedback */

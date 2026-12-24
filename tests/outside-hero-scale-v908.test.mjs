@@ -4,9 +4,9 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const rich=read('assets/outside-rich-v223.js');
 const env=read('assets/env-props-v235.js');
-assert.match(idx,/2026-12-24-outside-connected-v958/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v959/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
-assert.match(idx,/outside-rich-v223\.js\?v=952/);
+assert.match(idx,/outside-rich-v223\.js\?v=959/);
 assert.match(idx,/env-props-v235\.js\?v=945/);
 /* hero readable behind bush/tree/lantern/bench, city .42 method */
 assert.match(env,/hero readable behind bush\/tree\/lantern\/bench/);

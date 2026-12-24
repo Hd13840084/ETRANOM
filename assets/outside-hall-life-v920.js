@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v920 outside-city quarter halls become living public rooms,
    exactly like Ash City and the 3 settlements: every one of
    the 50 halls now has three physical service stations inside
@@ -69,7 +85,7 @@
       if(!occupied.some(v=>v.plot===p)){nearest=p;break}
     const mine=typeof myPlot==='function'?myPlot():null;
     return{lo,hi,occupied:occupied.length,houses,
-      empty:20-occupied.length,nearest,mine};
+      empty:emptyQuarterPlots959(d,q).length,nearest,mine};
   }
   function stationPanel920(d,q,id){
     const a=halls.hall(d,q),t=quarterTruth920(d,q);
@@ -79,7 +95,7 @@
     let body='';
     if(id==='registry')
       body='قطعه‌های این محله: <b>'+fa(t.lo)+' تا '+fa(t.hi)+
-        '</b> — گرفته‌شده: <b>'+fa(t.occupied)+' از ۲۰</b>'+
+        '</b> — گرفته‌شده: <b>'+fa(t.occupied)+' از '+fa(quarterPlots959(d,q).length)+'</b>'+
         ' — خانه ساخته‌شده: <b>'+fa(t.houses)+'</b> — خالی: <b>'+
         fa(t.empty)+'</b>'+
         (t.nearest?'<br>نزدیک‌ترین قطعه خالی همین محله: <b>قطعه '+
@@ -105,7 +121,7 @@
         'ساختمان‌اند و میدان مرکزی و بازارچه و کارگاه و '+
         'دروازه برگشت از خیابان اصلی بیرون شهر پیدا می‌شوند.'+
         '<br>خانه‌های ساخته‌شده این محله: <b>'+fa(t.houses)+
-        '</b> از ۲۰ قطعه.';
+        '</b> از '+fa(quarterPlots959(d,q).length)+' زمین فعال محله.';
     openPanel('<h2>'+s.icon+' '+s.name+' — '+a.name+'</h2>'+
       '<div class="sub">منطقه خانه '+fa(d)+' — '+district+
       ' — محله '+fa(q)+' از ۵</div>'+IT+body+'</div>'+closeBtn);

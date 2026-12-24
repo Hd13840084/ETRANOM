@@ -3,13 +3,13 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-connected-v958/);
-assert.match(idx,/outside-hall-gathering-craft-v928\.js\?v=945"><\/script><script defer src="assets\/outside-live-faults-v929\.js\?v=933"><\/script>/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v959/);
+assert.match(idx,/outside-hall-gathering-craft-v928\.js\?v=959"><\/script><script defer src="assets\/outside-live-faults-v929\.js\?v=933"><\/script>/);
 for(const f of ['assets/map-root-v820.js?v=945',
-  'assets/outside-natural-v902.js?v=951',
+  'assets/outside-natural-v902.js?v=959',
   'assets/outside-live-faults-v918.js?v=929',
   'assets/outside-hall-interiors-v919.js?v=933',
-  'assets/outside-hall-neighbours-v921.js?v=945'])
+  'assets/outside-hall-neighbours-v921.js?v=959'])
   assert.ok(idx.includes(f),f);
 const cache=read('assets/outside-live-faults-v918.js');
 assert.match(cache,/return cache918\.slice\(\)/);

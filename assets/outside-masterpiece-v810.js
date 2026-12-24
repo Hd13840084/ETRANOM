@@ -9,7 +9,7 @@
    Rich-city v291 NOT applied. No extra button. No new SQL. */
 (function(){
   /* v829 ghost-city soft-light tiling deleted: complete city plate repeated buildings/walls on seam grid */
-  window.__outsideMasterpiece810={districts:10,plots:1000,
+  window.__outsideMasterpiece810={districts:10,plots:100,
     houseTypes:20,actualPieceTexture:false,ghostCityTextureDeleted:true,lightStoneRoads:true,
     greyRectangles:false,richCityV291Applied:false,
     newSql:false,extraButton:false};

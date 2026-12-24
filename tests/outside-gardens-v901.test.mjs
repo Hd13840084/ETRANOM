@@ -6,7 +6,7 @@ const js=fs.readFileSync('assets/outside-gardens-v901.js','utf8');
 const mini=fs.readFileSync('assets/outside-render-root-v900.js','utf8');
 assert(html.includes('outside-gardens-v901'));
 assert(html.includes('<div id="fps" style="visibility:hidden"></div>'));
-assert(html.includes('2026-12-24-outside-connected-v958'));
+assert(html.includes('2026-12-24-outside-reset-clash-v959'));
 assert(html.includes('outside garden blessing sanitized both restore paths'));
 assert(html.includes('outsideGardenDerived901'));
 assert((html.match(/outsideGarden901:null/g)||[]).length>=2,
@@ -75,7 +75,7 @@ sandbox._prevNear={type:'outsideCommon898',district:3,x:c3.x,y:c3.y};
 sandbox.interact();
 assert(panel.includes('باغ تپه و معدن'),'district garden identity');
 assert(panel.includes('فصل امروز'),'Tehran-day season');
-assert(panel.includes('2 از ۱۰۰'),'occupancy truth');
+assert(panel.includes('2 از 10'),'occupancy truth');
 assert(panel.includes('برکت ریشه باغ'),'blessing choices');
 sandbox.chooseOutsideGarden901(3,'root');
 assert.equal(W.state().id,'root');

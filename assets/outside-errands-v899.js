@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v899 outside-city superb completion: the 10 housing districts
    are not only inhabited, they ask for real daily help. Each
    district resident offers one Tehran-day neighbourhood errand:
@@ -71,8 +87,8 @@
     const m=typeof myPlot==='function'?myPlot():null;
     openPanel('<h2>🏡 '+b.npc+'</h2><div class="sub">«'+b.desc+
       '<br>در '+DISTRICTS[d-1][0]+' <b>'+fa(occ.length)+
-      ' از ۱۰۰</b> قطعه گرفته شده، <b>'+fa(houses)+
-      '</b> خانه ساخته شده و <b>'+fa(100-occ.length)+
+      ' از '+fa(activePlots959(d).length)+'</b> قطعه گرفته شده، <b>'+fa(houses)+
+      '</b> خانه ساخته شده و <b>'+fa(emptyPlots959(d).length)+
       '</b> قطعه خالی است.»</div>'+
       errandHtml899(d,false)+
       IT+(m?'قطعه تو: <b>'+DISTRICTS[m.district-1][0]+' — قطعه '+

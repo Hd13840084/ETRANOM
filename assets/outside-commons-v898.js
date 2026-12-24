@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v898 outside-city superb completion: every housing district gains
    a real neighbourhood common at its central lane crossing, not
    only plots, a warden and a landmark. Ten physical commons use
@@ -118,7 +134,7 @@
     const houses=occ.filter(v=>v.house_type>0).length;
     const taken=new Set(occ.map(v=>v.plot));
     let nearest=null,nd=1e18;
-    for(let p=1;p<=100;p++){
+    for(const p of emptyPlots959(d)){ /* v959 */
       if(taken.has(p))continue;
       const q=plotPos(d,p),dd=dist(hero.x,hero.y,q.x,q.y);
       if(dd<nd){nd=dd;nearest=p}
@@ -129,11 +145,11 @@
     const m=typeof myPlot==='function'?myPlot():null;
     let h='<h2>'+COMMON898[d-1][0]+'</h2>'+
       '<div class="sub">منطقه خانه '+fa(d)+' از ۱۰ — '+
-      DISTRICTS[d-1][0]+'، ۱۰۰ قطعه. '+COMMON898[d-1][3]+'</div>';
+      DISTRICTS[d-1][0]+'، ۱۰ زمین فعال. '+COMMON898[d-1][3]+'</div>';
     h+=IT+'تابلوی امروز محله: '+DAY898[Math.abs(day+d)%DAY898.length]+
-      '<br>قطعه گرفته‌شده: <b>'+fa(occ.length)+' از ۱۰۰</b> — '+
+      '<br>قطعه گرفته‌شده: <b>'+fa(occ.length)+' از '+fa(activePlots959(d).length)+'</b> — '+
       'خانه ساخته‌شده: <b>'+fa(houses)+'</b> — قطعه خالی: <b>'+
-      fa(100-occ.length)+'</b>'+
+      fa(emptyPlots959(d).length)+'</b>'+
       (nearest?'<br>نزدیک‌ترین قطعه خالی به تو: <b>قطعه '+
         fa(nearest)+'</b> ('+
         compass898(plotPos(d,nearest).x,plotPos(d,nearest).y)+

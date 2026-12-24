@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v914 outside-city living quarters, exactly like the city,
    settlements and danger-region centres: every one of the 50
    housing quarters (10 districts x 5) has its own named living
@@ -86,7 +102,7 @@
       v.plot>=lo&&v.plot<=hi);
     const houses=occupied.filter(v=>v.house_type>0).length;
     let nearest=null,nd=1e18;
-    for(let p=lo;p<=hi;p++){
+    for(const p of emptyQuarterPlots959(d,q)){ /* v959 */
       if(occupied.some(v=>v.plot===p))continue;
       const pos=plotPos(d,p),dd=dist(hero.x,hero.y,pos.x,pos.y);
       if(dd<nd){nd=dd;nearest=p}
@@ -103,10 +119,10 @@
       'قلب محله '+fa(q)+' — '+qname+' در منطقه خانه '+fa(d)+
       '، '+DISTRICTS[d-1][0]+' هستم. محتوای قلب ما: <b>'+
       content+'</b>. '+lines[(day+d+q)%lines.length]+'»</div>';
-    h+=IT+'قطعه‌های این محله: <b>'+fa(lo)+' تا '+fa(hi)+
-      '</b> — گرفته‌شده: <b>'+fa(occupied.length)+' از ۲۰</b>'+
+    h+=IT+'زمین‌های فعال این محله: <b>'+quarterPlots959(d,q).map(p=>fa(p)).join(' و ')+
+      '</b> — گرفته‌شده: <b>'+fa(occupied.length)+' از '+fa(quarterPlots959(d,q).length)+'</b>'+
       ' — خانه ساخته‌شده: <b>'+fa(houses)+'</b> — خالی: <b>'+
-      fa(20-occupied.length)+'</b>'+
+      fa(emptyQuarterPlots959(d,q).length)+'</b>'+
       (nearest?'<br>نزدیک‌ترین قطعه خالی: <b>قطعه '+
         fa(nearest)+'</b> ('+compass914(plotPos(d,nearest).x,
         plotPos(d,nearest).y)+')':'')+

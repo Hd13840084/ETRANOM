@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v958 connected distinct districts: seam identity props
    whose footprint fell in water (sea-shore lantern) were
    draw-dropped by v951 while collision stayed -- an invisible
@@ -156,7 +172,7 @@
     const occupied=outsidePlots.filter(v=>v.district===d);
     const houses=occupied.filter(v=>v.house_type>0).length;
     let nearest=null,nd=1e18;
-    for(let p=1;p<=100;p++){
+    for(const p of emptyPlots959(d)){ /* v959 */
       if(occupied.some(v=>v.plot===p))continue;
       const q=plotPos(d,p),dd=dist(hero.x,hero.y,q.x,q.y);
       if(dd<nd){nd=dd;nearest=p}
@@ -164,7 +180,7 @@
     const m=myPlot();
     let h='<h2>'+id[0]+' منطقه خانه '+fa(d)+' — '+
       DISTRICTS[d-1][0]+'</h2><div class="sub">دسته‌بندی: <b>'+
-      id[1]+'</b> — ورودی: <b>'+id[2]+'</b>؛ ۱۰۰ قطعه، مثل '+
+      id[1]+'</b> — ورودی: <b>'+id[2]+'</b>؛ ۱۰ زمین فعال، مثل '+
       'مناطق خطر هر منطقه هویت و محتوای خودش را دارد.</div>';
     const q912=typeof window!=='undefined'&&
       window.__outsideDistrictQuarters912?
@@ -172,13 +188,13 @@
     h+=IT+'محتوای این منطقه:<br>۱. '+id[2]+' و خیابان هویت منطقه'+
       '<br>۲. نشانه: <b>'+id[3]+'</b><br>۳. '+id[4]+
       '<br>۴. '+id[5]+'<br>۵. میدان محله، باغ فصلی، نگهبان منطقه و '+
-      '۱۰۰ قطعه خانه'+(q912?'<br><b>۵ محله مثل ۵ محدوده '+
+      '۱۰ زمین فعال خانه'+(q912?'<br><b>۵ محله مثل ۵ محدوده '+
       'مناطق خطر:</b> '+q912.map((n,i)=>fa(i+1)+'. '+n+
-      ' (قطعه '+fa(i*20+1)+' تا '+fa(i*20+20)+')').join(' — '):'')+
+      ' (۲ زمین فعال: '+canonicalPlots959(d).filter(p=>p>i*20&&p<=(i+1)*20).map(p=>fa(p)).join(' و ')+')').join(' — '):'')+
       '</div>';
-    h+=IT+'قطعه گرفته‌شده: <b>'+fa(occupied.length)+' از ۱۰۰</b>'+
+    h+=IT+'قطعه گرفته‌شده: <b>'+fa(occupied.length)+' از '+fa(activePlots959(d).length)+'</b>'+
       ' — خانه ساخته‌شده: <b>'+fa(houses)+'</b> — خالی: <b>'+
-      fa(100-occupied.length)+'</b>'+
+      fa(emptyPlots959(d).length)+'</b>'+
       (nearest?'<br>نزدیک‌ترین قطعه خالی: <b>قطعه '+fa(nearest)+
         '</b> ('+compass911(plotPos(d,nearest).x,
         plotPos(d,nearest).y)+')':'')+

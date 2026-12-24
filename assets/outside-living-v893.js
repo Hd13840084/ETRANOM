@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v893 outside-city living completion: the plaza and the 10 housing
    districts are inhabited, not only plots and landmarks. The 8 real
    plaza stalls get distinct vendor panels (goods, Tehran-day line,
@@ -47,7 +63,7 @@
   function occupancy893(){
     const occ=outsidePlots.length;
     const houses=outsidePlots.filter(v=>v.house_type>0).length;
-    return{occ,houses,empty:1000-occ};
+    return{occ,houses,empty:[1,2,3,4,5,6,7,8,9,10].reduce((a,d)=>a+emptyPlots959(d).length,0)};
   }
   function ownPlot893(){
     const m=myPlot();
@@ -65,7 +81,7 @@
     openPanel('<h2>'+s[1]+' غرفه '+s[0]+' میدان بیرون شهر</h2>'+
       '<div class="sub"><b>فروشنده '+s[0]+'</b>: «'+s[3]+'»</div>'+
       IT+'کالای غرفه: <b>'+s[2]+'</b><br>'+lines[(day+i)%lines.length]+'</div>'+
-      IT+'بیرون شهر: <b>'+fa(o.occ)+' از ۱۰۰۰</b> قطعه گرفته‌شده، <b>'+fa(o.houses)+
+      IT+'بیرون شهر: <b>'+fa(o.occ)+' از ۱۰۰</b> قطعه گرفته‌شده، <b>'+fa(o.houses)+
       '</b> خانه ساخته‌شده، <b>'+fa(o.empty)+'</b> قطعه خالی.<br>'+ownPlot893()+'</div>'+
       IT+'کارگاه دارا نجار و مهرا معمار: '+compass893(OUT_W/2+820,OUT_H-1080)+
       '؛ دروازه برگشت به شهر خاکستر: '+compass893(OUT_W/2,OUT_H-420)+
@@ -78,12 +94,12 @@
       const d=b.district893;
       const occ=outsidePlots.filter(v=>v.district===d);
       const houses=occ.filter(v=>v.house_type>0).length;
-      body+='<br>در '+DISTRICTS[d-1][0]+' <b>'+fa(occ.length)+' از ۱۰۰</b> قطعه گرفته شده، <b>'+
-        fa(houses)+'</b> خانه ساخته شده و <b>'+fa(100-occ.length)+'</b> قطعه خالی است. '+
+      body+='<br>در '+DISTRICTS[d-1][0]+' <b>'+fa(occ.length)+' از '+fa(activePlots959(d).length)+'</b> قطعه گرفته شده، <b>'+
+        fa(houses)+'</b> خانه ساخته شده و <b>'+fa(emptyPlots959(d).length)+'</b> قطعه خالی است. '+
         'نگهبان و سنگ راهنمای منطقه در گذر اصلی همین منطقه‌اند.';
     }
     openPanel('<h2>🧑 '+b.npc+'</h2><div class="sub">«'+body+'»</div>'+
-      IT+'بیرون شهر: <b>'+fa(o.occ)+' از ۱۰۰۰</b> قطعه گرفته‌شده، <b>'+fa(o.houses)+
+      IT+'بیرون شهر: <b>'+fa(o.occ)+' از ۱۰۰</b> قطعه گرفته‌شده، <b>'+fa(o.houses)+
       '</b> خانه ساخته‌شده.<br>'+ownPlot893()+'</div>'+
       IT+'روند خانه: قطعه را بخر، پیش <b>دارا نجار و مهرا معمار</b> شرق دروازه برگشت یکی از ۲۰ ساختمان را انتخاب کن، مواد هر پنج مرحله را جدا به قطعه‌ات ببر و همان‌جا بساز.<br>'+
       'کارگاه: '+compass893(OUT_W/2+820,OUT_H-1080)+'؛ میدان مرکزی: '+

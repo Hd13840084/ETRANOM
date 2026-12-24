@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v223 بیرون شهر غنی: replaces the flat v217 skeleton entirely.
    Every visible thing is its own entity with depth, contact shadow and
    collision where it should block; only the camera chunk is drawn. */
@@ -347,19 +363,19 @@ if(!window.__plotBand857&&(mine||dist(q.x,q.y,hero.x,hero.y)<520))label(q.x,q.y-
    scanned all 10 districts x 100 plots twice and pushed every
    landmark/waterfall/bridge/gate even kilometres off camera. */
 function visiblePlots905(vx0,vy0,vx1,vy1){
+/* v959 ten active plots/district + grandfathered owned plots;
+   empty inactive plots are not drawn and have no fence. */
 const out=[];
 const dc0=Math.max(0,Math.floor(vx0/(OUT_W/5))),
 dc1=Math.min(4,Math.floor(vx1/(OUT_W/5)));
 const dr0=Math.max(0,Math.floor(vy0/(OUT_H/2))),
 dr1=Math.min(1,Math.floor(vy1/(OUT_H/2)));
 for(let dr=dr0;dr<=dr1;dr++)for(let dc=dc0;dc<=dc1;dc++){
-const d=dr*5+dc+1,r=districtRect(d);
-const c0=Math.max(0,Math.ceil((vx0-r.x-320)/380)),
-c1=Math.min(9,Math.floor((vx1-r.x-320)/380));
-const r0=Math.max(0,Math.ceil((vy0-r.y-700)/880)),
-r1=Math.min(9,Math.floor((vy1-r.y-700)/880));
-for(let row=r0;row<=r1;row++)for(let col=c0;col<=c1;col++){
-const plot=row*10+col+1;out.push({d,p:plot,q:plotPos(d,plot)})}}
+const d=dr*5+dc+1;
+for(const plot of activePlots959(d)){
+const q=plotPos(d,plot);
+if(q.x>=vx0-260&&q.x<=vx1+260&&q.y>=vy0-320&&q.y<=vy1+320)
+out.push({d,p:plot,q})}}
 return out}
 drawOutside=function(cam){const vx0=cam.x-cam.viewW/2-260,
 vx1=cam.x+cam.viewW/2+260,vy0=cam.y-cam.viewH/2-320,
@@ -370,7 +386,7 @@ if(!window.__waterAfterStrips937)drawWater(vx0,vy0,vx1,vy1); /* v941 water once,
 for(let d=1;d<=10;d++){const r=districtRect(d);
 if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
 if(dist(hero.x,hero.y,r.x+r.w/2,r.y+300)<1100)label(r.x+r.w/2,r.y+300,'🏡 منطقه '+fa(d)+' — '+DISTRICTS[d-1][0]+
-' — ۱۰ خانه تزئینی، ۱۰۰ قطعه','#ffe9a8',30,true)} /* v952 low volume: ten decorative houses per district */
+' — ۱۰ زمین فعال','#ffe9a8',30,true)} /* v959 ten active plots per district */
 /* v900 near plot ground under hero/NPCs, before depth entities */
 const plots905=visiblePlots905(vx0,vy0,vx1,vy1);
 for(const{d,p,q}of plots905)

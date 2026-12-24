@@ -235,7 +235,7 @@
         DISTRICTS[plot.district-1]?DISTRICTS[plot.district-1][0]:
         'ناحیه '+plot.district;
       const type=q874(plot.type);
-      plotText=esc874(district)+' — قطعه '+fa(plot.plot)+' از ۱۰۰ — '+
+      plotText=esc874(district)+' — قطعه '+fa(plot.plot)+' از ۱۰ زمین فعال — '+
         (type&&typeof HOUSE_TYPES!=='undefined'&&HOUSE_TYPES[type-1]?
           esc874(HOUSE_TYPES[type-1]):'زمین خالی، هنوز خانه ساخته نشده');
       const build=obj874(S.houseBuild);

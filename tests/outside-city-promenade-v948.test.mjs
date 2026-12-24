@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-connected-v958/);
-assert.match(idx,/outside-city-courts-v947\.js\?v=958"><\/script><script defer src="assets\/outside-city-promenade-v948\.js\?v=958/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v959/);
+assert.match(idx,/outside-city-courts-v947\.js\?v=959"><\/script><script defer src="assets\/outside-city-promenade-v948\.js\?v=959/);
 const src=read('assets/outside-city-promenade-v948.js');
 assert.match(src,/kiosks:0/); /* v952 low volume, ten houses per district */
 assert.match(src,/hosts:100/);

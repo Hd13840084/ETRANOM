@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v937 outside clarity + live-fault roots, no new content.
    Live v936: FPS unstable 2-39, hero hidden behind fence, NPC
    bodies not seen, fence disconnected/floating, flat grass/stone
@@ -81,7 +97,7 @@
     const X=v=>14+(v-wx0)/vw*272,Y=v=>38+(v-wy0)/vh*184;
     const key=d+'|'+Math.floor(wx0/300)+'|'+Math.floor(wy0/300)+'|'+
       (q912?q912.quarter:0)+'|'+
-      (S.plot?S.plot.district+'_'+S.plot.plot:'');
+      (S.plot?S.plot.district+'_'+S.plot.plot:'')+'|'+outsidePlots.length; /* v959 legacy owned plot appears */
     if(key!==miniKey937||!miniStatic937){
       miniKey937=key;
       miniStatic937=miniStatic937||document.createElement('canvas');
@@ -109,7 +125,7 @@
       /* plots in window */
       m.fillStyle='rgba(255,242,196,.20)';
       m.strokeStyle='rgba(255,233,168,.45)';m.lineWidth=1.5;
-      for(let p=1;p<=100;p++){
+      for(const p of activePlots959(d)){ /* v959 minimap active plots only */
         const q=plotPos(d,p);
         if(q.x<wx0-200||q.x>wx0+vw+200||
            q.y<wy0-200||q.y>wy0+vh+200)continue;

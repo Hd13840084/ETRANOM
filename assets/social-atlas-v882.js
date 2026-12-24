@@ -160,7 +160,7 @@ existing rows and physical places. No button, state or SQL. */
      (S.houseBuild?'<br>ساخت مرحله '+fa(q882(build.stage,0,5))+
       ' از ۵'+(build.complete?' و کامل است.':' و هنوز کامل نیست.'):
       '<br>ساخت خانه هنوز شروع نشده است.'):
-     'قطعه‌ای نداری؛ بیرون شهر ۱۰ ناحیه و هر ناحیه ۱۰۰ قطعه دارد.');
+     'قطعه‌ای نداری؛ بیرون شهر ۱۰ ناحیه و هر ناحیه ۱۰ زمین فعال دارد.');
   return html;
  }
  function companionMounts882(){

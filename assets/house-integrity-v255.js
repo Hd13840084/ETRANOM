@@ -23,7 +23,9 @@ applyCloudCityState=function(city){
       for(const k of['wood','stone','skin','iron','shard'])
         if(num(b.delivered[k])>0)delivered[k]=num(b.delivered[k]);
     S.houseBuild={district:b.district,plot:b.plot,type:b.type,stage:b.stage,
-      delivered,complete:!!b.complete};
+      delivered,complete:!!b.complete,
+      place:[-1,0,1].includes(b.place)?b.place:0,
+      readyAt:isFinite(b.readyAt)?Math.max(0,+b.readyAt):0};
   }
   hud();
 };

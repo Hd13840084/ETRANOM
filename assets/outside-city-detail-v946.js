@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v958 connected distinct districts: four decorative
    houses (districts 2 and 9) had their base in the lake, so
    v951 draw-dropped them while collision stayed, and the
@@ -303,12 +319,12 @@
       v.plot>=lo&&v.plot<=hi);
     const houses=occupied.filter(v=>v.house_type>0).length;
     let nearest=null,nd=1e18;
-    for(let p=lo;p<=hi;p++){
+    for(const p of emptyQuarterPlots959(d,q)){ /* v959 */
       if(occupied.some(v=>v.plot===p))continue;
       const pos=plotPos(d,p),dd=dist(hero.x,hero.y,pos.x,pos.y);
       if(dd<nd){nd=dd;nearest=p}
     }
-    return{lo,hi,occupied,houses,nearest};
+    return{lo,hi,occupied,houses,nearest,district:d,quarter:q,empty959:emptyQuarterPlots959(d,q).length};
   }
   function panelBuilding946(b){
     const o=occupancy946(b.district,b.quarter);
@@ -322,10 +338,10 @@
       '؛ کنار خیابان '+(b.north?'شمالی':'جنوبی')+
       ' محله، با حیاط چراغ و نیمکت و گل مثل ساختمان‌های شهر. '+
       'اینجا فقط برای گشت و نشستن است و چیزی خرج یا ساخته نمی‌شود.</div>'+IT+
-      'قطعه‌های محله: <b>'+fa(o.lo)+' تا '+fa(o.hi)+
+      'زمین‌های فعال محله: <b>'+quarterPlots959(o.district,o.quarter).map(p=>fa(p)).join(' و ')+
       '</b> — گرفته‌شده: <b>'+fa(o.occupied.length)+
-      ' از ۲۰</b> — خانه: <b>'+fa(o.houses)+'</b> — خالی: <b>'+
-      fa(20-o.occupied.length)+'</b>'+
+      ' از '+fa(quarterPlots959(o.district,o.quarter).length)+'</b> — خانه: <b>'+fa(o.houses)+'</b> — خالی: <b>'+
+      fa(o.empty959)+'</b>'+
       (o.nearest?'<br>نزدیک‌ترین قطعه خالی: <b>قطعه '+
         fa(o.nearest)+'</b> ('+
         compass946(plotPos(b.district,o.nearest).x,
@@ -353,8 +369,8 @@
       '، منطقه خانه '+fa(n.district)+'، '+
       DISTRICTS[n.district-1][0]+
       '<br>قطعه گرفته‌شده: <b>'+fa(o.occupied.length)+
-      ' از ۲۰</b> — خانه: <b>'+fa(o.houses)+'</b> — خالی: <b>'+
-      fa(20-o.occupied.length)+'</b>'+
+      ' از '+fa(quarterPlots959(o.district,o.quarter).length)+'</b> — خانه: <b>'+fa(o.houses)+'</b> — خالی: <b>'+
+      fa(o.empty959)+'</b>'+
       (o.nearest?'<br>نزدیک‌ترین قطعه خالی: <b>قطعه '+
         fa(o.nearest)+'</b>':'')+
       '<br>خانه‌باغ و آلاچیق محله کنار خیابان‌های شمالی و جنوبی‌اند؛ تالار محله روی خیابان اصلی است.</div>'+

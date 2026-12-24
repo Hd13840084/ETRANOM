@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v892 outside-city completion: every housing district is a living,
    readable place, not only a palette and plots. A physical district
    warden and a waystone stand at the open lane crossing of each of
@@ -42,12 +58,12 @@
     const occupied=outsidePlots.filter(v=>v.district===d);
     const houses=occupied.filter(v=>v.house_type>0).length;
     let nearest=null,nd=1e18;
-    for(let p=1;p<=100;p++){
+    for(const p of emptyPlots959(d)){ /* v959 */
       if(occ892(d,p))continue;
       const q=plotPos(d,p),dd=dist(hero.x,hero.y,q.x,q.y);
       if(dd<nd){nd=dd;nearest=p}
     }
-    return{occupied:occupied.length,houses,empty:100-occupied.length,
+    return{occupied:occupied.length,houses,empty:emptyPlots959(d).length,
       nearest,nearestDist:nearest?Math.round(nd):0};
   }
   function compass892(tx,ty){
@@ -63,9 +79,9 @@
   function warden892(d){
     const st=districtState892(d),m=myPlot();
     let h='<h2>🏡 نگهبان '+DISTRICTS[d-1][0]+'</h2>'+
-      '<div class="sub">منطقه خانه '+fa(d)+' از ۱۰ — ۱۰۰ قطعه؛ نشانه: <b>'+
+      '<div class="sub">منطقه خانه '+fa(d)+' از ۱۰ — ۱۰ زمین فعال؛ نشانه: <b>'+
       INFO892[d-1][0]+'</b>. '+INFO892[d-1][1]+'</div>';
-    h+=IT+'قطعه گرفته‌شده: <b>'+fa(st.occupied)+' از ۱۰۰</b> — خانه ساخته‌شده: <b>'+
+    h+=IT+'قطعه گرفته‌شده: <b>'+fa(st.occupied)+' از '+fa(activePlots959(d).length)+'</b> — خانه ساخته‌شده: <b>'+
       fa(st.houses)+'</b> — قطعه خالی: <b>'+fa(st.empty)+'</b>'+
       (st.nearest?'<br>نزدیک‌ترین قطعه خالی به تو: <b>قطعه '+fa(st.nearest)+
         '</b> ('+compass892(plotPos(d,st.nearest).x,plotPos(d,st.nearest).y)+
@@ -91,6 +107,9 @@
   };
   const prevShowPlot892=showPlot;
   showPlot=function(d,p){
+    if(typeof isActivePlot959==='function'&&
+       !isActivePlot959(d,p))
+      return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');
     const occ=occ892(d,p),m=myPlot();
     const mine=m&&m.district===d&&m.plot===p;
     const build=mine&&typeof houseBuildState253==='function'?

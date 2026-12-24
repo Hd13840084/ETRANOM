@@ -332,7 +332,7 @@
     if(roadsDone902){roadsDone902=false;return}
     renderRoads902(vx0,vy0,vx1,vy1)};
   window.__outsideNatural902={natural903:true,groundTile903:192,groundTile909:192,brightNatural911:true,squareContrastDeleted911:true,districtAccent911:true,mirroredSeamless909:true,patchBlendDeleted909:true,seamlessLawn903:true,laneWidth903:78,mainRoadWidth903:176,softYard903:true,noPlazaGoldRing903:true,
-    districts:10,plots:1000,actualPlateGround:true,
+    districts:10,plots:100,actualPlateGround:true,
     actualStoneRoads:true,actualPlotYards:true,
     wholePlateTiled:false,ghostBuildings:false,
     cameraBase:[880,1240],depthEntities:true,

@@ -3,14 +3,14 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-connected-v958/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v959/);
 for(const f of ['outside-districts-identity-v911',
   'outside-live-faults-v949','outside-city-composition-v950',
   'outside-live-faults-v951'])
-  assert.match(idx,new RegExp(f+'\\.js\\?v=958'));
+  assert.match(idx,new RegExp(f+'\\.js\\?v=(958|959)'));
 for(const f of ['outside-city-detail-v946',
   'outside-connected-v952'])
-  assert.match(idx,new RegExp(f+'\\.js\\?v=958'));
+  assert.match(idx,new RegExp(f+'\\.js\\?v=(958|959)'));
 const districtRect=d=>({x:((d-1)%5)*4096,
   y:Math.floor((d-1)/5)*10000,w:4096,h:10000});
 const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);

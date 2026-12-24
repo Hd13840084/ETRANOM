@@ -1,3 +1,19 @@
+/* v959 fallback if core helpers are absent (tests/partial load) */
+if(typeof canonicalPlots959!=='function'){
+  var canonicalPlots959=function(d){var out=[];
+    for(var q=0;q<5;q++){var c1=(d*3+q*7)%10;
+      out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+  var activePlots959=function(d){return canonicalPlots959(d)};
+  var emptyPlots959=function(d){return canonicalPlots959(d)
+    .filter(function(p){return !(typeof outsidePlots!=='undefined'&&
+      outsidePlots.some(function(v){
+        return v.district===d&&v.plot===p}))})};
+  var quarterPlots959=function(d,q){return canonicalPlots959(d)
+    .filter(function(p){return p>(q-1)*20&&p<=q*20})};
+  var emptyQuarterPlots959=function(d,q){
+    return emptyPlots959(d).filter(function(p){
+      return p>(q-1)*20&&p<=q*20})};
+}
 /* v930 outside-city quarter halls gain a physical daily notice
    board on the avenue side of every one of the 50 hall
    forecourts, exactly like inhabited city/settlement building
@@ -49,10 +65,10 @@
       rows+'<br>🏛️ '+a.name+' — منطقه خانه '+fa(d)+'، '+
       DISTRICTS[d-1][0]+' — محله '+fa(q)+' از ۵'+
       '<br>خدمت تالار: <b>'+a.service+'</b>'+
-      '<br>قطعه‌های محله: <b>'+fa(lo)+' تا '+fa(hi)+
+      '<br>زمین‌های فعال محله: <b>'+quarterPlots959(d,q).map(p=>fa(p)).join(' و ')+
       '</b> — گرفته‌شده: <b>'+fa(occupied.length)+
-      ' از ۲۰</b> — خانه: <b>'+fa(houses)+'</b> — خالی: <b>'+
-      fa(20-occupied.length)+'</b>'+
+      ' از '+fa(quarterPlots959(d,q).length)+'</b> — خانه: <b>'+fa(houses)+'</b> — خالی: <b>'+
+      fa(emptyQuarterPlots959(d,q).length)+'</b>'+
       (nearest?'<br>نزدیک‌ترین قطعه خالی: <b>قطعه '+
         fa(nearest)+'</b>':'<br>همه قطعه‌های محله گرفته شده‌اند.')+
       (mine?'<br>قطعه تو: <b>'+DISTRICTS[mine.district-1][0]+
