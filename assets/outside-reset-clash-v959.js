@@ -2615,12 +2615,17 @@
         }
         return;
       }
-      routeFence991();
+      /* v1028 live click-on-deck made no move, plot-66 gate
+         stuck on a fence post, plaza unreachable: this legacy
+         layer still swept old fence/water/body geometry over
+         the v996 map. The v996 solid/route truth alone rules
+         outside now; legacy sweeps stay only if v996 is absent. */
+      if(!window.__outsideCity996)routeFence991();
       const ox=hero.x,oy=hero.y;
       prevMove980(dt);
       if(hero.x===ox&&hero.y===oy){
         /* still check gate/stuck below */
-      }else{
+      }else if(!window.__outsideCity996){
         /* v991 swept body check: a low-FPS step can no longer
            jump a house/gate/tower/fence body and land inside
            it (depenetration then teleported through roofs) */
@@ -2723,6 +2728,8 @@
         return{x:ex,y:ey}};
       const t993=cityBody993(px,py);
       if(t993)return front993(t993.entranceX,t993.body.base+54);
+      if(scene==='outside'&&window.__outsideCity996)
+        return prevFree993(px,py); /* v1028 no legacy hall/plot rect steals a deck click */
       if(scene==='outside'){
         if(Math.abs(px-(TX-30))<196&&py>TY-520&&py<TY+6)
           return front993(TX-34,TY+54);

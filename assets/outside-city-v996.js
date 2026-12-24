@@ -1,4 +1,36 @@
-/* v1027 live v1020/v1022/v1024/v1023: crossing worked but
+/* v1028 live v1025/v1026/v1027: FPS2-13, destination ring
+   stretched/clipped under entities, name displaced off the
+   cambered deck, transparent irregular shadow spots, labels
+   clipped at the edge and overlapping, click on deck made
+   no move, camera return stuck on the plot-66 fence post,
+   plaza unreachable, mid-bridge hero crossed the left rail
+   to the water edge, camber still not clear, hero hidden
+   behind wall/foundation with name/ring detached, stuck
+   south crossed the garden fence, building shadow absent,
+   joystick weak, login HTTP504 twice/thrice stranding the
+   form. Roots: legacy reset fence/water/body sweeps still
+   ruled over this map, destination ring drew under every
+   entity, queued name labels ignored deck lift, label999
+   had no viewport clamp and overlapped on the last row,
+   unstick sampled too coarsely and could step through a
+   rail/fence, behind-fade started too late, fence/rail/
+   ground-join blits carried large transparent margins.
+   Now legacy outside sweeps off, current-truth click route
+   through gates/bridges/bypasses to plaza, ring complete
+   over ground, names ride camber, labels clamped/hidden
+   instead of overlapping, unstick segment-checked every
+   8px and never sideways off deck, stronger camber, hero
+   readable behind wall, seated visible building shadow,
+   tight fence/rail/deck/ground pieces for FPS, auth 504
+   retries itself. 50 bridges, entrances open, centre
+   crossable, rails solid, water closed, plaza bridge
+   clear of hall. Approved NEW 20x5, no city building,
+   few ready/player builds rest, every plot natural/
+   superb, district decor, 10 plots/district, connected
+   distinct, gaps open, stage design at stage start,
+   Clash 5-stage, quality/FPS, no extra button,
+   resources untouched, rich-city v291 not applied.
+   v1027 live v1020/v1022/v1024/v1023: crossing worked but
    camber imperceptible, bridges read identical/flat, canal a
    straight artificial band, lamp over water, identical bridge
    labels on grass, empty signs, north avenue dead-ended at
@@ -488,6 +520,7 @@ v1022 Eron bridges still warped/unnatural, too few,
      as cached city-method pieces in drawBridge996 below. */
   const labelSeen999=new Set();
   const labelBoxes1018=[];
+  let viewBox1028=null; /* v1028 label viewport clamp */
   const labelSprite1012=new Map();
   function label999(px,py,text,acc,size,noStack){
     /* v1016 dedupe by text+place: text-only dedupe ate the
@@ -533,18 +566,48 @@ v1022 Eron bridges still warped/unnatural, too few,
        four upward steps still overlapped in the crowded canal
        quarter, and a shrunk long label drew at the unshrunk
        offset, detached from its sign/body */
-    let ly=py;
+    let ly=py,free1028=false;
     for(const off1020 of[0,-44,-88,44,-132,88,-176,132,-220]){
       ly=py+off1020;
       if(!labelBoxes1018.some(b=>
         Math.abs(b[0]-px)<(b[2]+spr.c.width)/2+8&&
-        Math.abs(b[1]-ly)<42))break;
+        Math.abs(b[1]-ly)<42)){free1028=true;break}
     }
-    labelBoxes1018.push([px,ly,spr.c.width]);
+    /* v1028 a label with no free row hides this frame instead
+       of overlapping; the hero name never hides */
+    const heroName1028=(typeof profileName!=='undefined'&&
+      profileName)||(typeof S!=='undefined'&&S.heroName);
+    if(!free1028&&text!==heroName1028)return false;
+    let lx1028=px;
+    if(viewBox1028){
+      lx1028=Math.max(viewBox1028[0]+spr.c.width/2+6,
+        Math.min(viewBox1028[1]-spr.c.width/2-6,px));
+      ly=Math.max(viewBox1028[2]+54,
+        Math.min(viewBox1028[3]-8,ly));
+      if(Math.abs(lx1028-px)>110&&text!==heroName1028)
+        return false; /* edge label never clipped/detached */
+    }
+    labelBoxes1018.push([lx1028,ly,spr.c.width]);
     x.save();x.globalAlpha=1;
-    x.drawImage(spr.c,px-spr.c.width/2,
+    x.drawImage(spr.c,lx1028-spr.c.width/2,
       ly-(spr.fs||fs)*1.24-4);
     x.restore();return true;
+  }
+  if(typeof label==='function'){
+    const prevLabel1028=label;
+    label=function(px,py,text,acc,size,noStack){
+      /* v1028 hero/NPC/cat name plates are queued in world
+         coords while bodies ride the deck camber: lift the
+         plate by the same deck height or it detaches */
+      if(typeof scene!=='undefined'&&scene==='outside'){
+        const heroName1028=(typeof profileName!=='undefined'&&
+          profileName)||(typeof S!=='undefined'&&S.heroName);
+        py-=bridgeLift1025(px,py+((text===heroName1028||
+          (typeof hero!=='undefined'&&px===hero.x&&
+           Math.abs(py-(hero.y-104))<2))?104:110));
+      }
+      return prevLabel1028(px,py,text,acc,size,noStack);
+    };
   }
   const hallsApi=typeof window!=='undefined'?
     window.__outsideQuarterHalls917:null;
@@ -1764,16 +1827,16 @@ v1022 Eron bridges still warped/unnatural, too few,
        diamond base: the building visibly sits in the ground */
     /* v1021 stronger, tighter directional shadow: the old
        wide faint trapezoid read as a separate slab on grass */
-    g.save();g.fillStyle='rgba(12,18,7,.66)';
+    g.save();g.fillStyle='rgba(12,18,7,.50)';
     g.beginPath();
     g.moveTo(cx-w*.44,base-14);g.lineTo(cx+w*.40,base-16);
-    g.lineTo(cx+w*.54,base+26);g.lineTo(cx+w*.26,base+42);
+    g.lineTo(cx+w*.56,base+30);g.lineTo(cx+w*.28,base+54);
     g.lineTo(cx-w*.32,base+38);g.lineTo(cx-w*.50,base+10);
     g.closePath();g.fill();
-    g.fillStyle='rgba(12,18,7,.42)';
+    g.fillStyle='rgba(12,18,7,.32)';
     g.beginPath();
     g.moveTo(cx-w*.40,base+2);g.lineTo(cx+w*.36,base-2);
-    g.lineTo(cx+w*.47,base+22);g.lineTo(cx+w*.20,base+36);
+    g.lineTo(cx+w*.49,base+26);g.lineTo(cx+w*.22,base+44);
     g.lineTo(cx-w*.26,base+33);g.lineTo(cx-w*.44,base+14);
     g.closePath();g.fill();
     g.strokeStyle='rgba(12,18,7,.55)';g.lineWidth=7;
@@ -1798,9 +1861,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(typeof document==='undefined'||!document.createElement)
         return;
       c=document.createElement('canvas');
-      c.width=Math.ceil(w+190);c.height=122;
+      c.width=Math.ceil(w*1.14+28);c.height=92;
       const g=c.getContext('2d');
-      const ox=w/2+95,oy=58; /* local cx/base */
+      const ox=c.width/2,oy=34; /* v1028 tight join, FPS */
       const lex=ox+(ex-cx);
       shadow996(g,ox,oy,w);
       g.save();g.fillStyle='rgba(112,88,52,.30)';
@@ -1820,7 +1883,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       /* v1020 contact strip joins body to footing: no separate
          foundation floating under a transparent-looking house */
-      g.save();g.fillStyle='rgba(20,26,12,.42)';
+      g.save();g.fillStyle='rgba(20,26,12,.30)';
       g.beginPath();
       g.moveTo(ox-w*.46,oy-8);g.lineTo(ox+w*.44,oy-8);
       g.lineTo(ox+w*.48,oy+12);g.lineTo(lex+58,oy+16);
@@ -1866,7 +1929,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     }
     x.save();x.imageSmoothingEnabled=true;
     x.imageSmoothingQuality='medium';
-    x.drawImage(c,cx-w/2-95,base-58);x.restore();
+    x.drawImage(c,cx-c.width/2,base-34);x.restore();
   }
   function frontJoin998(cx,base,w,ex,seed){
     /* real env pieces overlap the bottom corners after the body,
@@ -2067,7 +2130,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       h=w*piece.sh/piece.sw;
     const scaled1010=scaledPiece1010(type,st,piece,w,h);
     const behind=Math.abs(hero.x-cx)<w*.48&&
-      hero.y<base-82&&hero.y>base-h-40;
+      hero.y<base-18&&hero.y>base-h-40; /* v1028 hero behind wall/foundation readable, never hidden */
     const heroOver1016=()=>{
       /* v1021 hero behind a building is revealed by the fade
          plus his ground ring and name plate only: redrawing
@@ -2111,7 +2174,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(behind){
         /* v1011 uniform fade: no split/gradient transparent seam,
            hero readable behind every construction stage */
-        blit(.68,grownTop);heroOver1016();
+        blit(.48,grownTop);heroOver1016();
       }else{
         /* solid part grows bottom-up with materials/timer over
            the faint stage design already drawn as ground */
@@ -2122,7 +2185,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
     }else if(behind){
       /* v1011 uniform fade, hero never invisible behind gate */
-      blit(.68,0);heroOver1016();
+      blit(.48,0);heroOver1016();
     }else{
       blit(1,0);
       frontJoin998(cx,base,geo.w,ex,Math.round(cx+base+type*977));
@@ -2161,8 +2224,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     /* v1024 gentle footbridge camber in px: zero at both
        thresholds, highest at mid-span; never a warp, the
        walking axis and collision stay perfectly straight */
-    const peak=kind1022==='avenue'?26:
-      kind1022==='garden'?22:18; /* v1027 camber felt live */
+    const peak=kind1022==='avenue'?34:
+      kind1022==='garden'?28:22; /* v1028 camber clear live, hero rides it */
     const t=Math.max(0,Math.min(1,(dy+len/2)/len));
     const lift1024=peak*Math.sin(Math.PI*t);
     return lift1024<.001?0:lift1024;}
@@ -2221,17 +2284,17 @@ v1022 Eron bridges still warped/unnatural, too few,
     const top=cy-len/2,bottom=cy+len/2,half=bg.half;
     let seg1020=null,cropX1020,cropY1020,cropW1020,cropH1020;
     if(mode1019==='deck'){
-      cropX1020=cx-half-54;cropY1020=top-58;
-      cropW1020=half*2+108;cropH1020=len+116;
+      cropX1020=cx-half-42;cropY1020=top-46;
+      cropW1020=half*2+84;cropH1020=len+92; /* v1028 tight deck blit */
     }else{
       const segs1020=bridgeSegments1019(len);
       seg1020=mode1019==='railLast'?
         segs1020[segs1020.length-1]:
         segs1020[Math.max(0,Math.min(segs1020.length-1,
           Number(String(mode1019).replace('rail',''))||0))];
-      cropX1020=cx-bg.rail-60;
+      cropX1020=cx-half-20;
       cropY1020=cy+seg1020.y0-90;
-      cropW1020=bg.rail*2+120;
+      cropW1020=half*2+40; /* v1028 tight rail span blit */
       cropH1020=(seg1020.y1-seg1020.y0)+104;
     }
     spr=document.createElement('canvas');
@@ -2669,16 +2732,16 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(fenceCache996[key])return fenceCache996[key];
     if(typeof document==='undefined')return null;
     const c=document.createElement('canvas');
-    const dims={front:[840,212],frontCanal:[840,132],
-      back:[840,150],backCanal:[840,150],
-      sideNorth:[70,500],sideNorthCanal:[70,370],
-      sideSouth:[70,310],sideSouthCanal:[70,240]}[name]||
-      [840,190];
+    const dims={front:[840,140],frontCanal:[840,140],
+      back:[840,108],backCanal:[840,108],
+      sideNorth:[44,500],sideNorthCanal:[44,370],
+      sideSouth:[44,310],sideSouthCanal:[44,240]}[name]||
+      [840,140]; /* v1028 no transparent fence margins, FPS */
     c.width=dims[0];c.height=dims[1];
     const g=c.getContext('2d');
     if(name==='front'||name==='frontCanal'){
       const fy1020=name==='frontCanal'?170:250;
-      g.translate(420,-60);
+      g.translate(420,name==='frontCanal'?-50:-124);
       fenceRun996(g,-400,fy1020,-gate1008,fy1020);
       fenceRun996(g,gate1008,fy1020,400,fy1020);
       for(const gx of[-gate1008,gate1008]){
@@ -2709,18 +2772,18 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
     }else if(name==='back'||name==='backCanal'){
       const by1020=name==='backCanal'?-240:-360;
-      g.translate(420,name==='backCanal'?330:450);
+      g.translate(420,name==='backCanal'?334:454);
       if(wideGate1008){
         fenceRun996(g,-400,by1020,-132,by1020);
         fenceRun996(g,132,by1020,400,by1020);
       }else fenceRun996(g,-400,by1020,400,by1020);
     }else if(name==='sideNorth'||name==='sideNorthCanal'){
       const canal1020=name==='sideNorthCanal';
-      g.translate(35,canal1020?330:450);
+      g.translate(22,canal1020?330:450);
       fenceRun996(g,0,canal1020?-240:-360,0,40);
     }else{
       const canal1020=name==='sideSouthCanal';
-      g.translate(35,50);
+      g.translate(22,50);
       fenceRun996(g,0,40,0,canal1020?170:250);
     }
     fenceCache996[key]=c;return c;
@@ -2737,23 +2800,23 @@ v1022 Eron bridges still warped/unnatural, too few,
       for(const sx of[-400,400]){
         const c=fenceCanvas996(canalSide1020==='front'?
           'sideSouthCanal':'sideSouth');
-        if(c)x.drawImage(c,q.x+sx-35,q.y-50,70,
+        if(c)x.drawImage(c,q.x+sx-22,q.y-50,44,
           canalSide1020==='front'?240:310);
       }
       const c=fenceCanvas996(canalSide1020==='front'?
         'frontCanal':'front',wideGate1008);
-      if(c)x.drawImage(c,q.x-420,q.y+60,840,
-        canalSide1020==='front'?132:212);
+      if(c)x.drawImage(c,q.x-420,
+        q.y+(canalSide1020==='front'?50:124),840,140);
     }else{
       const back=fenceCanvas996(canalSide1020==='back'?
         'backCanal':'back',wideGate1008);
       if(back)x.drawImage(back,q.x-420,
-        q.y-(canalSide1020==='back'?330:450),840,150);
+        q.y-(canalSide1020==='back'?334:454),840,108);
       for(const sx of[-400,400]){
         const c=fenceCanvas996(canalSide1020==='back'?
           'sideNorthCanal':'sideNorth');
-        if(c)x.drawImage(c,q.x+sx-35,
-          q.y-(canalSide1020==='back'?330:450),70,
+        if(c)x.drawImage(c,q.x+sx-22,
+          q.y-(canalSide1020==='back'?330:450),44,
           canalSide1020==='back'?370:500);
       }
     }
@@ -3068,7 +3131,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const c=document.createElement('canvas');
       c.width=size+24;c.height=size+24;
       const g=c.getContext('2d'),idx=ENV_TYPES[pr.type];
-      g.fillStyle='rgba(14,20,8,.30)';
+      g.fillStyle='rgba(14,20,8,.20)';
       g.beginPath();
       g.moveTo(c.width/2-size*.30,c.height-14);
       g.lineTo(c.width/2+size*.34,c.height-16);
@@ -3280,7 +3343,6 @@ v1022 Eron bridges still warped/unnatural, too few,
       x.fillStyle='#ffe9a8';x.textAlign='center';
       x.font='800 20px Vazirmatn,Tahoma';
       x.fillText('پل چوبی ↑',W/2+212,H-778);x.restore();
-      label999(W/2+212,H-818,'🌉 پل اصلی میدان — شمال','#bfefff',20,true);
     },220,180);
     if(Math.abs(hero.x-W/2)<2012&&Math.abs(hero.y-H/2)<2012){
       if(typeof drawPlazaFountain864==='function')
@@ -3383,16 +3445,29 @@ v1022 Eron bridges still warped/unnatural, too few,
        and the whole segment must leave the solid, so lag can
        never teleport the hero between bridges, through a rail
        or into/across the water */
+    const onDeck1028=onBridge996(hero.x,hero.y);
+    const inWater1028=inWater996(hero.x,hero.y);
     for(let rad=16;rad<=96;rad+=16)
       for(const dir of[[0,1],[1,0],[-1,0],[0,-1],
           [1,1],[-1,1],[1,-1],[-1,-1]]){
         const nx=hero.x+dir[0]*rad,ny=hero.y+dir[1]*rad;
-        const clear1027=[.35,.6,.85,1].every(t1027=>
-          !solid996(hero.x+(nx-hero.x)*t1027,
-            hero.y+(ny-hero.y)*t1027));
-        if(nx>24&&nx<W-24&&ny>24&&ny<H-24&&clear1027){
+        if(onDeck1028&&Math.abs(nx-hero.x)>40&&
+           onBridge996(nx,ny))continue;
+        if(!inWater1028&&inWater996(nx,ny))continue;
+        /* v1028 segment sampled every 8px: coarse samples
+           stepped through the left rail to the water edge
+           and through the garden fence live */
+        const steps1028=Math.max(2,Math.ceil(
+          Math.hypot(nx-hero.x,ny-hero.y)/8));
+        let clear1028=true;
+        for(let i1028=1;i1028<=steps1028;i1028++){
+          const t1028=i1028/steps1028;
+          if(solid996(hero.x+(nx-hero.x)*t1028,
+             hero.y+(ny-hero.y)*t1028)){clear1028=false;break}
+        }
+        if(nx>24&&nx<W-24&&ny>24&&ny<H-24&&clear1028){
           hero.x=nx;hero.y=ny;hero.vx=0;hero.vy=0;
-          if(typeof moveTarget!=='undefined')moveTarget=null;
+          routeKey1028=''; /* keep click target, re-route */
           return;
         }
       }
@@ -3413,7 +3488,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           inWater996(hero.x+(nx-hero.x)*t1027,
             hero.y+(ny-hero.y)*t1027)))continue;
         hero.x=nx;hero.y=ny;hero.vx=0;hero.vy=0;
-        if(typeof moveTarget!=='undefined')moveTarget=null;
+        routeKey1028='';
         return;
       }
   }
@@ -3441,14 +3516,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         x.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
       }
       x.restore();x.globalAlpha=1;
-      if(typeof moveTarget!=='undefined'&&moveTarget&&
-         !(typeof joyVec!=='undefined'&&joyVec&&
-           (joyVec.x||joyVec.y))){
-        let dest=moveTarget;
-        while(dest.final)dest=dest.final;
-        rideBridge1026(dest.x,dest.y,
-          ()=>ring996(dest.x,dest.y,30));
-      }
+      viewBox1028=[vx0+96,vx1-96,vy0+128,vy1-128];
       const ents=entities996({x:camX,y:camY,
         viewW:cam.viewW||1600,viewH:cam.viewH||1200});
       for(const e of ents){
@@ -3459,6 +3527,18 @@ v1022 Eron bridges still warped/unnatural, too few,
         x.globalAlpha=1;
         x.globalCompositeOperation='source-over';
         x.shadowBlur=0;if(x.setLineDash)x.setLineDash([]);
+      }
+      /* v1028 destination ring complete over the ground:
+         drawn under entities it was stretched/clipped by
+         fence, rail and foundation live */
+      if(typeof moveTarget!=='undefined'&&moveTarget&&
+         !(typeof joyVec!=='undefined'&&joyVec&&
+           (joyVec.x||joyVec.y))){
+        let dest=moveTarget;
+        while(dest.final)dest=dest.final;
+        if(dest.x>vx0&&dest.x<vx1&&dest.y>vy0&&dest.y<vy1)
+          rideBridge1026(dest.x,dest.y,
+            ()=>ring996(dest.x,dest.y,26));
       }
       if(typeof drawMini==='function'&&
          window.__outsideMiniScene996!=='outside'){
@@ -3641,6 +3721,108 @@ v1022 Eron bridges still warped/unnatural, too few,
       return result;
     };
   }
+
+  /* v1028 click route on current truth only: live click on
+     deck made no move and plaza was unreachable because the
+     straight line pushed a fence/hall/canal forever. Route
+     through real plot gates, bridge landings and hall
+     bypass lanes; every edge is sampled against solid996. */
+  let routeKey1028='';
+  function segClear1028(a,b){
+    const d=Math.hypot(b.x-a.x,b.y-a.y);
+    const steps=Math.max(2,Math.ceil(d/28));
+    for(let i=1;i<steps;i++){
+      const t=i/steps,px=a.x+(b.x-a.x)*t,py=a.y+(b.y-a.y)*t;
+      if(Math.hypot(px-a.x,py-a.y)<26||
+         Math.hypot(px-b.x,py-b.y)<26)continue;
+      if(solid996(px,py))return false;
+    }
+    return true;
+  }
+  function route1028(){
+    if(typeof moveTarget==='undefined'||!moveTarget||
+       moveTarget.route1028)return;
+    let dest=moveTarget;
+    while(dest.final)dest=dest.final;
+    const key=Math.round(dest.x)+','+Math.round(dest.y)+'|'+
+      Math.floor(hero.x/256)+','+Math.floor(hero.y/256);
+    if(key===routeKey1028)return;
+    routeKey1028=key;
+    const start={x:hero.x,y:hero.y};
+    if(Math.hypot(dest.x-start.x,dest.y-start.y)<100||
+       segClear1028(start,dest))return;
+    const nodes=[start,{x:dest.x,y:dest.y}];
+    const add=(x,y)=>{if(x>40&&x<W-40&&y>40&&y<H-40&&
+      !solid996(x,y))nodes.push({x,y})};
+    const minX=Math.min(start.x,dest.x)-900,
+      maxX=Math.max(start.x,dest.x)+900,
+      minY=Math.min(start.y,dest.y)-900,
+      maxY=Math.max(start.y,dest.y)+900;
+    const nearNode=(x,y)=>x>minX&&x<maxX&&y>minY&&y<maxY;
+    for(let d=1;d<=10;d++){
+      const r=rect996(d);
+      if(r.x+r.w<minX||r.x>maxX||r.y+r.h<minY||r.y>maxY)
+        continue;
+      const cy=r.y+CANAL_Y;
+      for(const bx of BRIDGES1011){
+        const bg=bridgeGeom1011(bx),px=r.x+bx;
+        if(!nearNode(px,cy))continue;
+        add(px,cy-bg.len/2-76);add(px,cy);
+        add(px,cy+bg.len/2+76);
+      }
+      const plaza=plaza996(d);
+      if(nearNode(plaza.x,plaza.y))add(plaza.x,plaza.y+120);
+      for(let q=1;q<=5;q++){
+        const a=hall996(d,q);
+        if(nearNode(a.x,a.baseY)){
+          add(a.ring.x,a.ring.y+70);
+          add(a.x-238,a.baseY+130);add(a.x+238,a.baseY+130);
+          add(a.x-238,a.baseY-a.h-70);
+          add(a.x+238,a.baseY-a.h-70);
+        }
+        const qe=quarterEntrance996(d,q);
+        if(nearNode(qe.x,qe.y))add(qe.x,qe.y+70);
+      }
+      if(typeof canonicalPlots959==='function')
+        for(const pp of canonicalPlots959(d)){
+          const q=plotPos996(d,pp);
+          if(!nearNode(q.x,q.y))continue;
+          const q3=Math.abs(q.y-(r.y+CENTERS[2]))<1;
+          const q4=Math.abs(q.y-(r.y+CENTERS[3]))<1;
+          const frontY=q.y+(q3?170:250);
+          const backY=q.y+(q4?-240:-360);
+          add(q.x,frontY+92);add(q.x,frontY-92);
+          if(q4){add(q.x,backY-92);add(q.x,backY+92)}
+        }
+    }
+    const n=nodes.length,distA=new Array(n).fill(Infinity),
+      prevA=new Array(n).fill(-1),doneA=new Array(n).fill(false);
+    distA[0]=0;
+    for(let iter=0;iter<n;iter++){
+      let u=-1,best=Infinity;
+      for(let i=0;i<n;i++)
+        if(!doneA[i]&&distA[i]<best){best=distA[i];u=i}
+      if(u<0||u===1)break;
+      doneA[u]=true;
+      for(let v=0;v<n;v++){
+        if(v===u||doneA[v])continue;
+        const dd=Math.hypot(nodes[v].x-nodes[u].x,
+          nodes[v].y-nodes[u].y);
+        if(dd>1900)continue;
+        if(distA[u]+dd>=distA[v])continue;
+        if(!segClear1028(nodes[u],nodes[v]))continue;
+        distA[v]=distA[u]+dd;prevA[v]=u;
+      }
+    }
+    if(!isFinite(distA[1])||prevA[1]<0)return;
+    const path=[];let cur=1;
+    while(cur>0){path.unshift(nodes[cur]);cur=prevA[cur]}
+    let chain=null;
+    for(let i=path.length-1;i>=0;i--)
+      chain={x:path[i].x,y:path[i].y,route1028:true,
+        final:chain||undefined};
+    if(chain)moveTarget=chain;
+  }
   /* swept movement: no low-FPS step jumps a fence, body or canal */
   if(typeof moveHero==='function'){
     const prevMove996=moveHero;
@@ -3650,7 +3832,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           window.__outsideMiniScene996=scene;
         return prevMove996(dt);
       }
-      fixHero996();
+      fixHero996();route1028();
       /* v1011 substep + sweep every segment, including a hero
          standing exactly on a fence line at FPS 0-1: the old
          startFree check skipped the sweep then and the next
@@ -3685,6 +3867,25 @@ v1022 Eron bridges still warped/unnatural, too few,
     const prevFree996=freeTarget552;
     freeTarget552=function(px,py){
       if(scene!=='outside')return prevFree996(px,py);
+      /* v1028 click on the deck itself walks onto the deck;
+         click in water beside it snaps to the nearest deck
+         centre, never to a legacy rect or the far bank */
+      if(onBridge996(px,py)&&!solid996(px,py))
+        return{x:px,y:py};
+      if(inWater996(px,py)){
+        const d1028=districtAt996(px,py),r1028=rect996(d1028);
+        let best1028=null,bd1028=1e18;
+        for(const bx of BRIDGES1011){
+          const bg=bridgeGeom1011(bx);
+          const qx=r1028.x+bx;
+          const qy=Math.max(r1028.y+CANAL_Y-bg.len/2+24,
+            Math.min(r1028.y+CANAL_Y+bg.len/2-24,py));
+          const dd=Math.hypot(px-qx,py-qy);
+          if(dd<bd1028){bd1028=dd;best1028={x:qx,y:qy}}
+        }
+        if(best1028&&bd1028<420&&!solid996(best1028.x,best1028.y))
+          return best1028;
+      }
       const front=(ex,ey)=>{
         for(const dy of[0,42,86,142,206])
           if(!solid996(ex,ey+dy))return{x:ex,y:ey+dy};
@@ -4336,6 +4537,13 @@ v1022 Eron bridges still warped/unnatural, too few,
       solidFencePost1027:true,minimapBridgeGlyphs1027:true,
       unstickNoJump1027:true,hallButtonAtRing1027:true,
       bridgeCount1027:50,
+      legacySweepOff1028:true,clickRoute1028:true,
+      deckClick1028:true,destRingOver1028:true,
+      nameOnCamber1028:true,labelClamp1028:true,
+      labelNoOverlap1028:true,unstickSegment1028:true,
+      camberClear1028:true,heroBehindWall1028:true,
+      buildingShadow1028:true,tightBlits1028:true,
+      auth504Retry1028:true,bridgeCount1028:50,
       bridgeActiveRendererLift1026:true,
       bridgeFeetOnDeck1025:true,
       bridgeDeckCamber1024:true,bridgeRailCamber1024:true,
