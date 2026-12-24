@@ -387,10 +387,18 @@ vy1=cam.y+cam.viewH/2+260;
    the fault repeated). Every outside phase is isolated now;
    a ground fault falls back to bright grass + roads and the
    depth entities, hero and labels still draw. */
-const phase975=(name,f)=>{try{f()}catch(e){
+const phase975=(name,f)=>{x.save();try{f();x.restore()}catch(e){
+/* v976 live buildings invisible on green: a fault after a
+   save/clip/alpha inside one phase leaked that canvas state
+   into every later building. Restore on fault and reset the
+   state a leaked save cannot carry back. */
+try{x.restore()}catch(_e){}
 window.__outsideDrawFault975=(window.__outsideDrawFault975||0)+1;
-if(name==='ground'){x.save();x.fillStyle='#8fce57';
-x.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);x.restore()}}};
+if(name==='ground'){x.save();x.globalAlpha=1;
+x.fillStyle='#8fce57';
+x.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);x.restore()}}
+x.globalAlpha=1;x.globalCompositeOperation='source-over';
+x.shadowBlur=0;if(x.setLineDash)x.setLineDash([])};
 phase975('ground',()=>drawGround(vx0,vy0,vx1,vy1));
 phase975('roads',()=>drawRoads(vx0,vy0,vx1,vy1));
 if(!window.__waterAfterStrips937)phase975('water',()=>drawWater(vx0,vy0,vx1,vy1)); /* v941 water once, after strips */
@@ -442,8 +450,12 @@ if(outGatePlate859&&plateReady(outGatePlate859)){
 x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=6;x.beginPath();x.ellipse(gx,gy+28,82,22,0,0,7);x.stroke();
 label(gx,gy-365,'🏰 دروازه برگشت به شهر خاکستر','#ffd75e',28,true)}});
 }); /* v975 assembly isolation ends; hero already in set */
-ents.sort((a,b)=>a.y-b.y).forEach(e=>{try{e.f()}catch(err){
-window.__outsideDrawFault975=(window.__outsideDrawFault975||0)+1}})}; /* v900 entity isolation: hero/labels survive a bad piece */
+ents.sort((a,b)=>a.y-b.y).forEach(e=>{x.save();
+try{e.f();x.restore()}catch(err){
+try{x.restore()}catch(_e){}
+window.__outsideDrawFault975=(window.__outsideDrawFault975||0)+1}
+x.globalAlpha=1;x.globalCompositeOperation='source-over';
+x.shadowBlur=0;if(x.setLineDash)x.setLineDash([])});}; /* v976 entity isolation: hero/labels survive a bad piece; one bad piece cannot clip/fade every later building */
 function outLandmarkSpot669(d){const r=districtRect(d),cx=r.x+r.w/2;
 const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
 4:[r.x+2000,r.y+1300],5:[r.x+2000,r.y+1300],6:[r.x+1700,r.y+8200],

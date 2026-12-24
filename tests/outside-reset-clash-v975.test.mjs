@@ -3,12 +3,15 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v975/);
-for(const f of ['outside-rich-v223','outside-natural-v902',
+assert.match(idx,/2026-12-24-outside-reset-clash-v976/);
+for(const f of ['outside-natural-v902',
   'outside-natural-v903','outside-quarter-halls-v917',
-  'outside-hall-interiors-v919','outside-live-faults-v937',
-  'outside-city-detail-v946','outside-reset-clash-v959'])
+  'outside-hall-interiors-v919',
+  'outside-city-detail-v946'])
   assert.match(idx,new RegExp(f+'\\.js\\?v=975'),f);
+for(const f of ['outside-rich-v223','outside-live-faults-v937',
+  'outside-reset-clash-v959'])
+  assert.match(idx,new RegExp(f+'\\.js\\?v=976'),f);
 const rich=read('assets/outside-rich-v223.js');
 const natural=read('assets/outside-natural-v902.js');
 const fence=read('assets/outside-natural-v903.js');
