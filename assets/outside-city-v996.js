@@ -1,4 +1,12 @@
-/* v1011 Eron: wooden bridges were warped/unnatural, too few,
+/* v1012 Eron: outside much much better, still work. Live v1006
+   FPS1-3, scale/seam/foundation/shadow, hero ghost/invisible,
+   floating fence, invisible garden, side-bridge seam,
+   minimap/label faults. Cached env-prop + label sprites (one
+   blit, garden always drawn), hero alpha reset outside,
+   front fence grounded .72, minimap roads clipped to district
+   with every bridge path. Bridges v1011 kept: unwarped, x30,
+   crossable, clear of hall/plaza building.
+   v1011 Eron: wooden bridges were warped/unnatural, too few,
    not crossable, and the plaza-side bridge stuck to the hall.
    Root: the bridge sprite itself was a trapezoid and was drawn
    stretched wider than its own aspect. New unwarped parallel-
@@ -180,10 +188,42 @@
     loadPlate(new Image(),'assets/outside-bridge-v1011.webp',
       'high'):null;
   const labelSeen999=new Set();
+  const labelSprite1012=new Map();
   function label999(px,py,text,acc,size,noStack){
     if(labelSeen999.has(text))return;
     labelSeen999.add(text);
-    if(typeof label==='function')label(px,py,text,acc,size,noStack);
+    /* v1012 one cached label sprite blitted per frame: font
+       measure + rounded plate + stroke for every sign every
+       frame was outside FPS cost; plate stays glued to body */
+    if(typeof document==='undefined'||!document.createElement){
+      if(typeof label==='function')label(px,py,text,acc,size,noStack);
+      return;
+    }
+    const fs=size||24,key=fs+'|'+(acc||'')+'|'+text;
+    let spr=labelSprite1012.get(key);
+    if(!spr){
+      const c=document.createElement('canvas');
+      const g=c.getContext('2d');
+      g.font='800 '+fs+'px Vazirmatn,Tahoma';
+      const w=Math.ceil(g.measureText(text).width+fs*1.05);
+      c.width=w+8;c.height=Math.ceil(fs*1.38)+8;
+      const m=c.getContext('2d');
+      m.font='800 '+fs+'px Vazirmatn,Tahoma';
+      m.fillStyle='#1a1230e6';
+      m.beginPath();
+      if(m.roundRect)m.roundRect(4,4,w,fs*1.38,10);
+      else m.rect(4,4,w,fs*1.38);
+      m.fill();m.strokeStyle=acc||'#d4af37';m.lineWidth=2.5;
+      m.stroke();m.fillStyle='#ffe9a8';m.textAlign='center';
+      m.textBaseline='middle';
+      m.fillText(text,c.width/2,4+fs*.72);
+      spr={c,w};labelSprite1012.set(key,spr);
+      if(labelSprite1012.size>160)
+        labelSprite1012.delete(labelSprite1012.keys().next().value);
+    }
+    x.save();x.globalAlpha=1;
+    x.drawImage(spr.c,px-spr.c.width/2,py-fs*1.24-4);
+    x.restore();
   }
   const hallsApi=typeof window!=='undefined'?
     window.__outsideQuarterHalls917:null;
@@ -1470,7 +1510,7 @@
     if(front){
       if(Math.abs(hero.x-q.x)<430&&
          hero.y>q.y-360&&hero.y<q.y+250)
-        x.globalAlpha=.48;
+        x.globalAlpha=.72; /* v1012 grounded, not floating ghost */
       for(const sx of[-400,400]){
         const c=fenceCanvas996('sideSouth');
         if(c)x.drawImage(c,q.x+sx-45,q.y-50,90,310);
@@ -1746,12 +1786,49 @@
       if(Math.abs(py-(r.y+cy))<reach1010)out.push(i+1)});
     return out.length?out:[quarterAt996(r.x+DW/2,py).quarter];
   }
-  function propEnt1004(pr){
-    /* v1004 static decorative entity built once per prop, not a
-       fresh closure/object every frame (FPS) */
-    if(!pr.ent1004)pr.ent1004={x:pr.x,y:pr.y,f:()=>{
+  const envSprite1012=new Map();
+  function drawProp1012(pr){
+    /* v1012 garden/decor always visible as one cached real
+       env-atlas piece with contact shadow at its feet; the
+       old per-frame atlas downscale + sway + halo per prop
+       was FPS cost and low-FPS culling made gardens vanish */
+    const ready=typeof envAtlas!=='undefined'&&
+      typeof plateReady==='function'&&plateReady(envAtlas)&&
+      typeof ENV_TYPES!=='undefined'&&
+      ENV_TYPES[pr.type]!==undefined;
+    if(!ready){
       if(typeof drawEnvSpriteAt==='function')
-        drawEnvSpriteAt(pr.type,pr.x,pr.y,pr.size,pr.seed)}};
+        drawEnvSpriteAt(pr.type,pr.x,pr.y,pr.size,pr.seed);
+      return;
+    }
+    const size=Math.round(pr.size),key=pr.type+'|'+size;
+    let spr=envSprite1012.get(key);
+    if(!spr){
+      const c=document.createElement('canvas');
+      c.width=size+24;c.height=size+24;
+      const g=c.getContext('2d'),idx=ENV_TYPES[pr.type];
+      g.fillStyle='rgba(14,20,8,.30)';
+      g.beginPath();g.ellipse(c.width/2+5,c.height-12,
+        size*.31,size*.074,0,0,7);g.fill();
+      g.imageSmoothingEnabled=true;
+      g.imageSmoothingQuality='high';
+      g.drawImage(envAtlas,(idx%7)*256,Math.floor(idx/7)*256,
+        256,256,12,12-size*.945+size*.055,size,size);
+      spr=c;envSprite1012.set(key,spr);
+      if(envSprite1012.size>96)
+        envSprite1012.delete(envSprite1012.keys().next().value);
+    }
+    x.save();
+    if(hero.y<pr.y-2&&hero.y>pr.y-size*.95&&
+       Math.abs(hero.x-pr.x)<size*.40)x.globalAlpha=.30;
+    x.imageSmoothingEnabled=true;
+    x.imageSmoothingQuality='medium';
+    x.drawImage(spr,pr.x-spr.width/2,pr.y-spr.height+12);
+    x.restore();
+  }
+  function propEnt1004(pr){
+    if(!pr.ent1004)pr.ent1004={x:pr.x,y:pr.y,
+      f:()=>drawProp1012(pr)};
     return pr.ent1004;
   }
   function entities996(cam){
@@ -1777,8 +1854,8 @@
     const pushProp=pr=>{
       if(low1008){
         const pd1008=Math.hypot(hero.x-pr.x,hero.y-pr.y);
-        if(pd1008>620)return;
-        if(pd1008>420&&['flower','grass','pebbles']
+        if(pd1008>940)return;
+        if(pd1008>820&&['flower','grass','pebbles']
           .includes(pr.type))return;
       }
       if(inView(pr.x,pr.y,pr.size,pr.size))
@@ -1964,6 +2041,8 @@
     drawOutside=function(cam){
       if(scene!=='outside')return prevDraw996(cam);
       fixHero996();labelSeen999.clear();
+      if(typeof entranceAnim!=='undefined'&&!entranceAnim&&
+         typeof heroAlpha!=='undefined')heroAlpha=1;
       /* v1009 pill/minimap never disagree across a seam: sync
          from the hero every frame, not only on minimap redraw */
       try{syncPlacePill1008(districtAt996(hero.x,hero.y),
@@ -2548,12 +2627,14 @@
         for(const dd of districts){
           const r=rect996(dd),ax=r.x+DW/2;
           m.lineWidth=8;m.beginPath();
-          m.moveTo(X(ax),38);m.lineTo(X(ax),222);m.stroke();
+          m.moveTo(X(ax),Math.max(38,Y(r.y)));
+          m.lineTo(X(ax),Math.min(222,Y(r.y+r.h)));m.stroke();
           for(const cy of CENTERS){
             const sy=r.y+cy+330;
             if(sy<wy0-80||sy>wy0+vh+80)continue;
             m.lineWidth=6;m.beginPath();
-            m.moveTo(14,Y(sy));m.lineTo(286,Y(sy));m.stroke();
+            m.moveTo(Math.max(14,X(r.x)),Y(sy));
+            m.lineTo(Math.min(286,X(r.x+r.w)),Y(sy));m.stroke();
           }
           if(WATER_DISTRICTS.has(dd)){
             const cy=r.y+CANAL_Y;
@@ -2562,9 +2643,11 @@
               m.lineWidth=10;m.beginPath();
               m.moveTo(14,Y(cy));m.lineTo(286,Y(cy));m.stroke();
               m.strokeStyle='rgba(232,214,170,.9)';
-              m.lineWidth=7;m.beginPath();
-              m.moveTo(X(ax),Y(cy-300));
-              m.lineTo(X(ax),Y(cy+300));m.stroke();
+              m.lineWidth=5;
+              for(const bx of BRIDGES1011){
+                m.beginPath();m.moveTo(X(r.x+bx),Y(cy-300));
+                m.lineTo(X(r.x+bx),Y(cy+300));m.stroke();
+              }
               m.strokeStyle='rgba(232,214,170,.75)';
             }
           }
@@ -2762,6 +2845,9 @@
       unwarpedBridge1011:true,bridgeCount1011:30,
       bridgesPerCanalDistrict1011:5,bridgeAspect1011:true,
       gardenBridgePaths1011:true,hallClearBridge1011:true,
+      envPropSprite1012:true,labelSprite1012:true,
+      heroAlphaReset1012:true,fenceGrounded1012:true,
+      minimapClipped1012:true,
       narrowGateTrigger1011:true,sweptFence1011:true,
       streetPropsClear1011:true,uniformHeroFade1011:true,
       fullerGardens1011:true,lowFpsCull1011:true,
