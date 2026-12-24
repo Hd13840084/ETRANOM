@@ -181,6 +181,63 @@
     if(b2){b2.readyAt=0;save()}
   };
   buildHouseStage=buildHouseStage253;
+  /* v962 Clash cancel: stop the current construction from the
+     existing build panel (no HUD button), two-step confirm in
+     the panel, delivered materials of the current stage return
+     to the bag in full, timer and builder clear, any finished
+     house already on the plot stays untouched */
+  let cancelArm962=0;
+  function matGive962(key,n){
+    if(n<=0)return;
+    if(key==='skin')S.skin=(S.skin||0)+n;
+    else if(key==='shard'){S.loot=S.loot||{};
+      S.loot.shard=(S.loot.shard||0)+n}
+    else{S.mats=S.mats||{};S.mats[key]=(S.mats[key]||0)+n}
+  }
+  window.cancelHouseBuild962=function(d,p){
+    const b=typeof houseBuildState253==='function'?
+      houseBuildState253():null;
+    if(!b||b.complete||!b.type)
+      return toast('ساخت فعالی برای لغو نیست.');
+    if(!cancelArm962||Date.now()-cancelArm962>15000){
+      cancelArm962=Date.now();
+      toast('⚠️ برای لغو ساخت، دوباره دکمهٔ لغو را بزن؛'+
+        ' مواد تحویل‌شدهٔ این مرحله کامل به کوله‌ات برمی‌گردد.');
+      showHouseBuild253(d,p);return;
+    }
+    cancelArm962=0;
+    let refunded=0;
+    for(const m of houseStageMats(b.type,b.stage+1)){
+      const got=Math.min(m.n,(b.delivered||{})[m.key]||0);
+      matGive962(m.key,got);refunded+=got;
+    }
+    const keep=myPlot()?myPlot().type||0:0;
+    S.houseBuild={district:d,plot:p,type:keep,stage:5,
+      delivered:{},complete:true,place:b.place||0};
+    if(typeof hud==='function')hud();
+    save();
+    toast('🛑 ساخت لغو شد؛ '+fa(refunded)+
+      ' مادهٔ تحویل‌شده به کوله‌ات برگشت و سازنده آزاد شد.');
+    if(typeof showCarpenter==='function')showCarpenter(d,p);
+  };
+  const prevShowBuild962=showHouseBuild253;
+  showHouseBuild253=function(d,p){
+    prevShowBuild962(d,p);
+    const el=document.getElementById('panel');
+    const b=typeof houseBuildState253==='function'?
+      houseBuildState253():null;
+    if(!el||!b||!b.type||b.complete)return;
+    el.innerHTML=el.innerHTML.replace('</h2>',
+      '</h2><div class="item">🛑 <b>لغو ساخت</b> — مثل کلش،'+
+      ' می‌توانی ساخت را متوقف کنی؛ مواد تحویل‌شدهٔ مرحلهٔ'+
+      ' جاری کامل به کوله‌ات برمی‌گردد، زمان‌سنج و سازنده'+
+      ' آزاد می‌شوند و خانهٔ ساخته‌شدهٔ قبلی سر جایش می‌ماند.'+
+      '<br><button class="btn" onclick="cancelHouseBuild962('+
+      d+','+p+')">'+(cancelArm962&&Date.now()-cancelArm962<=15000?
+        '⚠️ مطمئنم، ساخت را لغو کن':'لغو ساخت')+
+      '</button></div>');
+  };
+  showHouseBuild=showHouseBuild253;
 
   /* ---- clean drawn entity set ---- */
   function plate959(key){
@@ -602,6 +659,7 @@
     return prevInteract959();
   };
 
+  window.__outsideReset962={cancelBuild962:true,cancelRefund962:true,cancelTwoStep962:true,builderFreed962:true};
   window.__outsideReset961={timerRisesStructure961:true,builderNpc961:true,progressBar961:true,rearrangeAfterComplete961:true};
   window.__outsideReset960={cleanFrameCap960:true,cameraCull960:true,placementMovesHouse960:true};
   window.__outsideReset959={
