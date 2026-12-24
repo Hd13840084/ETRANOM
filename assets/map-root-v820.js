@@ -145,16 +145,23 @@
     /* v849 cache the scaled ground once per scene; blit 1:1.
        Rescaling the plate crop every frame was the city FPS cost. */
     const gk=src.src+'|'+mw+'x'+mh;
-    if(!drawGround._c||drawGround._k!==gk){
+    /* v1042 one scaled ground per scene: the single-slot cache
+       rebuilt the whole 2048px ground on every city/settlement
+       switch and stalled entry FPS */
+    if(!drawGround._map1042)drawGround._map1042=new Map();
+    let ground1042=drawGround._map1042.get(gk);
+    if(!ground1042){
       const c=document.createElement('canvas');c.width=mw;c.height=mh;
       const g=c.getContext('2d');g.imageSmoothingEnabled=true;
       g.imageSmoothingQuality='high' /* v938 sharp */;g.drawImage(src,0,0,mw,mh);
-      drawGround._c=c;drawGround._k=gk}
+      ground1042=c;drawGround._map1042.set(gk,c);
+      if(drawGround._map1042.size>6)
+        drawGround._map1042.delete(drawGround._map1042.keys().next().value)}
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(mw,vx+cam.viewW),iy1=Math.min(mh,vy+cam.viewH);
     x.imageSmoothingEnabled=false;
     if(ix1>ix0&&iy1>iy0)
-      x.drawImage(drawGround._c,ix0,iy0,ix1-ix0,iy1-iy0,
+      x.drawImage(ground1042,ix0,iy0,ix1-ix0,iy1-iy0,
         ix0,iy0,ix1-ix0,iy1-iy0);
     x.imageSmoothingEnabled=true}
   function nearRing(){
@@ -194,7 +201,9 @@
     path1033();x.stroke();x.restore()}
   const heroEnt1039={y:0,x:0,f:()=>{drawHeroRing();drawHero(heroAlpha)}};
   const compEnt1039={y:0,x:0,f:()=>drawCompanion()};
-  function livingEnts(ents,sceneId){ /* v1039 living entities persist, only x/y move (city FPS 1-5 live) */
+  const livingBuf1042=[];
+  function livingEnts(sceneId){ /* v1042 living list separate from pre-sorted static: no slice+full sort every frame (city FPS) */
+    const ents=livingBuf1042;ents.length=0;
     for(const n of placeNpcs()){
       if(!n._ent1039)n._ent1039={y:n.y,x:n.x,f:()=>drawNpc(n)};
       n._ent1039.x=n.x;n._ent1039.y=n.y;ents.push(n._ent1039)}
@@ -207,16 +216,24 @@
     heroEnt1039.x=hero.x;heroEnt1039.y=hero.y;ents.push(heroEnt1039);
     compEnt1039.x=hero.x;
     compEnt1039.y=(compPos?compPos.y:hero.y+16);
-    ents.push(compEnt1039)}
+    ents.push(compEnt1039);return ents}
   const staticEnts1039={};
   function cachedStatic1039(key,build){
-    if(!staticEnts1039[key])staticEnts1039[key]=build();
-    return staticEnts1039[key].slice()}
-  function runEnts(ents,cam){
-    ents.sort((a,b)=>a.y-b.y);
+    if(!staticEnts1039[key]){
+      staticEnts1039[key]=build();
+      staticEnts1039[key].sort((a,b)=>a.y-b.y)} /* v1042 sorted once */
+    return staticEnts1039[key]}
+  function runEnts(staticEnts1042,living1042,cam){
+    living1042.sort((a,b)=>a.y-b.y);
     const vy0=cam.y-cam.viewH/2-520,vy1=cam.y+cam.viewH/2+260;
     const vx0=cam.x-cam.viewW/2-420,vx1=cam.x+cam.viewW/2+420;
-    for(const e of ents){ /* v883 cull by bounds, never centre:
+    let si1042=0,di1042=0;
+    while(si1042<staticEnts1042.length||di1042<living1042.length){
+      const e=(di1042>=living1042.length||
+        (si1042<staticEnts1042.length&&
+         staticEnts1042[si1042].y<=living1042[di1042].y))?
+        staticEnts1042[si1042++]:living1042[di1042++];
+      /* v883 cull by bounds, never centre:
        a large hall whose centre is off-screen still covers the
        brown empty-ground hole at the screen edge */
       const hw=(e.w||0)/2,hh=e.h||0;
@@ -299,7 +316,7 @@
           f:()=>{if(bothReady){if(key.startsWith('gate'))box.gate903=true;drawPiece(plate,box,sx,sy)};
             if(key==='fountain')drawFountain()}})}
       return out});
-    livingEnts(ents,'city');runEnts(ents,cam);
+    runEnts(ents,livingEnts('city'),cam);
     for(const b of B)
       if(near&&near.type==='entrance'&&near.b===b)
         label(typeof entranceX==='function'?entranceX(b):b.x,
@@ -328,7 +345,7 @@
             w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
             f:()=>drawPiece(plate,strip,sx,sy)})}
       return out});
-    livingEnts(ents,scene);runEnts(ents,cam);
+    runEnts(ents,livingEnts(scene),cam);
     for(const b of placeBuildings())
       if(near&&near.type==='entrance'&&near.b.id===b.id)
         label(typeof entranceX==='function'?entranceX(b):b.x,

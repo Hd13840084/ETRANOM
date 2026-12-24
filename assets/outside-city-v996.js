@@ -1,4 +1,4 @@
-/* v1041 faster/better: saved-session entry before SDK + cloud-save scope root + direct hero create (index), claim token preflight so refresh never eats the hedged attempt, occupancy signature sees own claim at once, label boxes pooled (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1040 faster/better: presence+cloud-save self-recover (index), outside entity loop no save/restore per entity (only clip-risk plaza pieces isolated), claim writes occupancy locally at once so map/minimap/panel agree before background refresh. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1039 faster/better: live v1034 entry instant, FPS city1-5 outside5-12 spike35 end6, click fountain/gate path stuck behind workshop/fence, joystick up south of fountain uncertain, bamboo pole in plot/path, black pit spots, cut stone strip, fence/label/minimap mismatch, central bridge both ways, west bridge invisible fence, plot29 interact opened no panel. Roots: presence died before SDK + outside scene filtered out, cloud save waited SDK, pure cardinal slide chose a side, route samples jumped fence + no civic nodes, solid props on paths, chunk-end stone strokes, gate collision ate visible opening, minimap key ignored occupancy, plot point/priority wrong. All fixed below; 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1038 faster/better: entry refresh+account+signup direct REST no SDK (existing hero never sent to creation), claim refreshes expired token direct before RPC, entity/dynamic buffers reused (FPS). v1037: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
+/* v1042 faster/better: login form usable before SDK (index), hedged sign-in/claim losers really aborted, claim hedges never re-wait token refresh, outside static list merged without per-frame copy, bridge sign shadow seated (was a 700px streak). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1041 faster/better: saved-session entry before SDK + cloud-save scope root + direct hero create (index), claim token preflight so refresh never eats the hedged attempt, occupancy signature sees own claim at once, label boxes pooled (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1040 faster/better: presence+cloud-save self-recover (index), outside entity loop no save/restore per entity (only clip-risk plaza pieces isolated), claim writes occupancy locally at once so map/minimap/panel agree before background refresh. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1039 faster/better: live v1034 entry instant, FPS city1-5 outside5-12 spike35 end6, click fountain/gate path stuck behind workshop/fence, joystick up south of fountain uncertain, bamboo pole in plot/path, black pit spots, cut stone strip, fence/label/minimap mismatch, central bridge both ways, west bridge invisible fence, plot29 interact opened no panel. Roots: presence died before SDK + outside scene filtered out, cloud save waited SDK, pure cardinal slide chose a side, route samples jumped fence + no civic nodes, solid props on paths, chunk-end stone strokes, gate collision ate visible opening, minimap key ignored occupancy, plot point/priority wrong. All fixed below; 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1038 faster/better: entry refresh+account+signup direct REST no SDK (existing hero never sent to creation), claim refreshes expired token direct before RPC, entity/dynamic buffers reused (FPS). v1037: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1036 faster/better: Eron said make it faster and better, cannot enter, plot buy slow/error/in-progress. Entry double-tap shares one silent flight (no 'in progress'), auth gateway abort 3.5s->2.5s, sign-in hedges 0/450/1100ms; claim hedges 0/200/550ms with shorter caps and recovery; outside frame reuses merge/dynamic buffers (double-buffered) and squared-distance prop cull, no fresh arrays per frame. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1035 faster/better: live v1032 auto-entry no reload/504, FPS start14 avg9 move20 avg13 north-trench3 end4, plot49 panel 200 coins506 view-only. Cached tap enters before SDK wait, sign-in hedged 0/800/1800ms first success wins, claim hedges 0/300/750ms + shorter recovery, low-FPS entity filter in-place + nearer prop/NPC cull at the heavy north gate/bridges. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1034 faster/better: SDK modulepreload during parse, claim hedges 0/400/1000ms, token warm on panel, texSig/chunkSuffix memoised, label blit without save/restore, fewer low-FPS sim/minimap/near costs. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
@@ -3310,9 +3310,16 @@ v1022 Eron bridges still warped/unnatural, too few,
       (low1008?1:0)+'|'+occSig999();
     const staticHit1009=entities996._static1009&&
       entities996._staticKey1009===staticKey1009;
-    if(staticHit1009)for(const e1036 of entities996._static1009)ents.push(e1036); /* v1036 no spread allocation */
+    /* v1042 static list merged in place below: copying every
+       static entity into ents, then into merged, then culling
+       was three passes over hundreds of pieces per frame */
+    const staticSrc1042=staticHit1009?entities996._static1009:null;
+    const buildTarget1042=staticHit1009?null:
+      (entities996._staticBuild1042||
+       (entities996._staticBuild1042=[]));
+    if(buildTarget1042)buildTarget1042.length=0;
     const push=(px,py,f,w,h,down)=>{
-      if(inView(px,py,w,h,down))ents.push({x:px,y:py,f,
+      if(inView(px,py,w,h,down))buildTarget1042.push({x:px,y:py,f,
         b1020:[px-(w||340)/2,py-(h||360),
           px+(w||340)/2,py+(down||0)]})};
     const pushProp=pr=>{
@@ -3327,7 +3334,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           .includes(pr.type))return;
       }
       if(inView(pr.x,pr.y,pr.size,pr.size))
-        ents.push(propEnt1004(pr))};
+        buildTarget1042.push(propEnt1004(pr))};
     if(!staticHit1009){
     for(const d of nearDistricts996(cellX1020,cellY1020,
       Math.max(cam.viewW,cam.viewH)/2+816)){
@@ -3451,7 +3458,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       x.fillStyle='rgba(20,26,12,.28)';
       x.beginPath();x.moveTo(W/2+176,H-1397);
       x.lineTo(W/2+212,H-1407);x.lineTo(W/2+250,H-1399);
-      x.lineTo(W/2+232,H-1389);x.lineTo(W/2+190,H-680);
+      x.lineTo(W/2+232,H-1389);x.lineTo(W/2+190,H-1380); /* v1042 sign contact shadow seated at its posts, was a 700px dark streak to the gate */
       x.closePath();x.fill();
       x.fillStyle='#6e4c28';
       x.fillRect(W/2+176,H-1479,11,80);
@@ -3465,20 +3472,21 @@ v1022 Eron bridges still warped/unnatural, too few,
     },220,180);
     if(Math.abs(hero.x-W/2)<2012&&Math.abs(hero.y-H/2)<2012){
       if(typeof drawPlazaFountain864==='function')
-        push(W/2,H/2+178,()=>drawPlazaFountain864(),420,420);if(ents.length)ents[ents.length-1].iso1040=true;
+        push(W/2,H/2+178,()=>drawPlazaFountain864(),420,420);if(buildTarget1042.length)buildTarget1042[buildTarget1042.length-1].iso1040=true;
       if(typeof drawPlazaStall864==='function')
         for(let i=0;i<8;i++){
           const a=i*Math.PI/4;
           const sx=W/2+Math.cos(a)*520;
           const sy=H/2+Math.sin(a)*360;
-          push(sx,sy+140,()=>drawPlazaStall864(i,sx,sy),260,280);if(ents.length)ents[ents.length-1].iso1040=true;
+          push(sx,sy+140,()=>drawPlazaStall864(i,sx,sy),260,280);if(buildTarget1042.length)buildTarget1042[buildTarget1042.length-1].iso1040=true;
         }
     }
-    ents.sort((a,b)=>a.y-b.y);
-    entities996._static1009=ents.slice();
+    buildTarget1042.sort((a,b)=>a.y-b.y);
+    entities996._static1009=buildTarget1042;
     entities996._staticKey1009=staticKey1009;
     }
-    const staticCount1018=ents.length;
+    const staticList1042=staticSrc1042||entities996._static1009;
+    const staticCount1018=0; /* v1042 ents holds only living bodies now */
     for(const n of npcNear996(low1008?420:760)){ /* v1035 fewer living bodies at low FPS */
       /* v1038 living entity cached on the body, only x/y move */
       if(!n._ent1038)n._ent1038={x:n.x,y:n.y,
@@ -3584,10 +3592,10 @@ v1022 Eron bridges still warped/unnatural, too few,
       entities996._mergedFlip1036];
     merged1018.length=0;
     let si1018=0,di1018=0;
-    while(si1018<ents.length||di1018<dyn1018.length){
+    while(si1018<staticList1042.length||di1018<dyn1018.length){
       if(di1018>=dyn1018.length||
-         (si1018<ents.length&&ents[si1018].y<=dyn1018[di1018].y))
-        merged1018.push(ents[si1018++]);
+         (si1018<staticList1042.length&&staticList1042[si1018].y<=dyn1018[di1018].y))
+        merged1018.push(staticList1042[si1018++]);
       else merged1018.push(dyn1018[di1018++]);
     }
     /* v1020 per-frame bounds cull: cell-built static pieces
@@ -4893,21 +4901,12 @@ v1022 Eron bridges still warped/unnatural, too few,
     }catch(e){}
     return null;
   }
-  async function rpcDirect1037(fn,args,ms){
-    /* v1037 claim straight to PostgREST with the cached token:
-       instant cached entry could reach a plot before the SDK
-       landed and the buy tap sat waiting / errored */
-    let tok=directToken1037();
-    if(!tok&&typeof window!=='undefined'&&
-       window.__etranomRefresh1030){
-      /* v1038 expired token refreshes direct (shared flight,
-         capped) before the claim RPC, so the buy tap never
-         waits for the SDK or errors on a stale token */
-      await Promise.race([
-        Promise.resolve(window.__etranomRefresh1030())
-          .catch(()=>false),wait1029(250)]); /* v1041 refresh preflighted before hedges; it must not eat the attempt cap */
-      tok=directToken1037();
-    }
+  async function rpcDirect1037(fn,args,ms,signal1042){
+    /* v1037 claim straight to PostgREST with the cached token.
+       v1042: token refresh is preflighted ONCE in claimRpc1029;
+       each hedge re-waiting it stacked three refresh waits on
+       the buy tap and read as stuck/in-progress. */
+    const tok=directToken1037();
     if(!tok||typeof fetch==='undefined'||
        typeof SUPABASE_URL==='undefined'){
       if(typeof supabase!=='undefined'&&supabase)
@@ -4917,6 +4916,9 @@ v1022 Eron bridges still warped/unnatural, too few,
     const ctl=typeof AbortController!=='undefined'?
       new AbortController():null;
     const t=ctl?setTimeout(()=>ctl.abort(),ms):null;
+    const onAbort1042=()=>{if(ctl)ctl.abort()};
+    if(signal1042){if(signal1042.aborted)onAbort1042();
+      else signal1042.addEventListener('abort',onAbort1042,{once:true})}
     try{
       const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{
         method:'POST',
@@ -4929,12 +4931,11 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(!r.ok)return{data:null,error:new Error(
         (j&&(j.message||j.msg))||('HTTP '+r.status))};
       return{data:j,error:null};
-    }finally{if(t)clearTimeout(t)}
+    }finally{if(t)clearTimeout(t);
+      if(signal1042)signal1042.removeEventListener('abort',onAbort1042)}
   }
-  function rpc1029(fn,args,ms){
-    return Promise.race([
-      rpcDirect1037(fn,args,ms),
-      wait1029(ms).then(()=>{throw new Error('claim-timeout')})]);
+  function rpc1029(fn,args,ms,signal1042){
+    return rpcDirect1037(fn,args,ms,signal1042);
   }
   async function claimRpc1029(d,p,tries){
     /* v1033 hedged claim: sequential 4.5+3.5+3.5s attempts
@@ -4943,10 +4944,15 @@ v1022 Eron bridges still warped/unnatural, too few,
        second attempt starts after 650ms and a third after
        1500ms only if none has answered; first success wins,
        deterministic answers return at once. */
+    const ctls1042=[];
     const attempt1033=async()=>{
+      const ctl1042=typeof AbortController!=='undefined'?
+        new AbortController():null;
+      if(ctl1042)ctls1042.push(ctl1042);
       try{
         const r=await rpc1029('etranom_outside_claim_v217',
-          {p_district:d,p_plot:p,p_name:profileName},1600) /* v1036 claim attempt cap shorter, hedges cover a slow gateway */;
+          {p_district:d,p_plot:p,p_name:profileName},1600,
+          ctl1042?ctl1042.signal:undefined) /* v1036 claim attempt cap shorter, hedges cover a slow gateway */;
         if(!r.error)return{ok:true,data:r.data};
         return{ok:false,error:r.error};
       }catch(e){return{ok:false,error:e}}
@@ -4961,7 +4967,12 @@ v1022 Eron bridges still warped/unnatural, too few,
       let settled1033=0,deterministic1033=null,last1033=null;
       return await new Promise(resolve=>{
         let done1033=false;
-        const finish1033=v=>{if(!done1033){done1033=true;resolve(v)}};
+        const finish1033=v=>{if(!done1033){done1033=true;
+          /* v1042 losing hedges aborted at once: left running,
+             they loaded the gateway and the next tap queued
+             behind them as in-progress */
+          for(const c1042 of ctls1042)try{c1042.abort()}catch(e){}
+          resolve(v)}};
         for(const pr of pending1033)pr.then(r=>{
           settled1033++;
           if(r.ok)return finish1033(r);
@@ -5175,7 +5186,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     transientOnlyRetry:true,idempotentRetry:true,
     insufficientFlushRetry:true,lostResponseRecovery:true,
     doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,hedgedFast1035:true,cachedBeforeSdk1035:true,hedgedSignIn1035:true,fpsCull1035:true,authSharedFlight1036:true,authNoInProgress1036:true,hedgedSignIn1036:true,claimHedged1036:true,fpsBuffer1036:true,directEntry1037:true,directClaim1037:true,claimNoSdkWait1037:true,npcScanCache1037:true,directRefresh1038:true,directAccount1038:true,directSignup1038:true,claimTokenRefresh1038:true,fpsEntityBuffer1038:true,presenceOutside1039:true,directCloudSave1039:true,joystickPredictable1039:true,routeCivic1039:true,plotGateInteract1039:true,propsOffPath1039:true,noBlackPit1039:true,stoneJoin1039:true,fenceGateTruth1039:true,minimapOcc1039:true,fpsNoSaveRestore1039:true,railCornerTruth1039:true,
-      singleGoldRing1039:true,emptyPadSoil1039:true,presenceRecover1040:true,cloudSaveRetry1040:true,fpsEntityIso1040:true,claimOccupancyInstant1040:true,entryBeforeSdk1041:true,cloudSaveScope1041:true,directCreate1041:true,claimTokenPreflight1041:true,occSigOwnClaim1041:true,labelBoxPool1041:true,quarterBand1041:true,bridgeSignLanding1041:true,cityClickTangent1041:true,positionPreserved1041:true,
+      singleGoldRing1039:true,emptyPadSoil1039:true,presenceRecover1040:true,cloudSaveRetry1040:true,fpsEntityIso1040:true,claimOccupancyInstant1040:true,entryBeforeSdk1041:true,cloudSaveScope1041:true,directCreate1041:true,claimTokenPreflight1041:true,occSigOwnClaim1041:true,labelBoxPool1041:true,quarterBand1041:true,bridgeSignLanding1041:true,cityClickTangent1041:true,positionPreserved1041:true,entryFormBeforeSdk1042:true,hedgeAbort1042:true,claimNoHedgeRefresh1042:true,fpsStaticMerge1042:true,groundCachePerScene1042:true,bridgeSignShadow1042:true,
     buttonInstant:true,carpenterImmediate:true,
     mapRefreshBackground:true,extraButton:false,newSql:false};
 })();
