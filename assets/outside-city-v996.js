@@ -1,4 +1,9 @@
-/* v997 live-fault stage on the v996 redesign. Eron order: delete the whole old outside city and redesign
+/* v998 tight-body ground-join stage on the v996 redesign.
+   Eron: houses/buildings exactly like the city, never a pasted
+   picture. Root: sprite rects carried transparent margins, so
+   bodies floated above base/shadow; v998 tight alpha bodies sit
+   on stone foundation/threshold with directional shadow and
+   real front env overlap, entrance clear. v997 live-fault stage: Eron order: delete the whole old outside city and redesign
    it from zero, exactly like Ash City and the three settlements,
    only better. The old 20480x20000 empty plot grid, its stacked
    legacy render/collision/interact layers and its disconnected
@@ -644,32 +649,97 @@
     x.restore();
   }
   function shadow996(cx,base,w){
-    x.save();x.fillStyle='rgba(20,26,12,.28)';
-    x.beginPath();x.ellipse(cx+10,base+8,w*.42,17,0,0,7);
-    x.fill();x.restore();
+    /* v998 directional contact shadow, not a flat ellipse under a
+       floating picture: cast south-east from the real base line */
+    x.save();x.fillStyle='rgba(20,26,12,.26)';
+    x.beginPath();
+    x.moveTo(cx-w*.44,base-4);x.lineTo(cx+w*.40,base-6);
+    x.lineTo(cx+w*.58,base+30);x.lineTo(cx+w*.30,base+44);
+    x.lineTo(cx-w*.34,base+38);x.lineTo(cx-w*.52,base+16);
+    x.closePath();x.fill();x.restore();
+  }
+  function groundJoin998(cx,base,w,ex){
+    /* v998 exactly the city/settlement join: stone foundation and
+       entrance threshold in the ground under the measured base,
+       contact line along the wall with the door corridor open.
+       No rectangular apron, no foreign yard picture. */
+    shadow996(cx,base,w);
+    x.save();x.beginPath();
+    x.moveTo(cx-w*.47,base-13);x.lineTo(cx+w*.47,base-11);
+    x.lineTo(cx+w*.53,base+27);x.lineTo(cx+w*.34,base+39);
+    x.lineTo(cx-w*.36,base+37);x.lineTo(cx-w*.54,base+18);
+    x.closePath();x.clip();
+    if(!fillTex996(x,texture996('stone'),
+      cx-w*.56,base-16,cx+w*.56,base+42)){
+      x.fillStyle='rgba(150,132,104,.9)';
+      x.fillRect(cx-w*.56,base-16,w*1.12,58);
+    }
+    x.restore();
+    x.save();x.beginPath();
+    x.moveTo(ex-74,base-5);x.lineTo(ex+74,base-5);
+    x.lineTo(ex+90,base+43);x.lineTo(ex-90,base+43);
+    x.closePath();x.clip();x.globalAlpha=.96;
+    if(!fillTex996(x,texture996('stone'),
+      ex-92,base-8,ex+92,base+46)){
+      x.fillStyle='rgba(166,148,116,.95)';
+      x.fillRect(ex-92,base-8,184,54);
+    }
+    x.restore();
+    x.save();x.strokeStyle='rgba(43,30,16,.55)';
+    x.lineWidth=5;x.lineCap='round';x.beginPath();
+    x.moveTo(cx-w*.43,base+1);x.lineTo(ex-60,base+1);
+    x.moveTo(ex+60,base+1);x.lineTo(cx+w*.43,base+1);
+    x.stroke();x.restore();
+  }
+  function frontJoin998(cx,base,w,ex,seed){
+    /* real env pieces overlap the bottom corners after the body,
+       like hedges/flowers baked around city buildings; the
+       measured entrance stays completely clear */
+    if(typeof drawEnvSpriteAt!=='function')return;
+    const spots=[[-.44,'flower',72],[-.29,'grass',62],
+      [.30,'pebbles',58],[.45,'flower',70]];
+    spots.forEach((s,i)=>{
+      const px=cx+w*s[0];
+      if(Math.abs(px-ex)<92)return;
+      drawEnvSpriteAt(s[1],px,base+13+(i%2)*9,s[2],
+        seed+i*131);
+    });
   }
   function drawHouse996(type,cx,base,stage,frac){
-    shadow996(cx,base,geom996(type).w);
-    if(typeof window!=='undefined'&&window.__drawActualHouse980)
-      return window.__drawActualHouse980(type,cx,base,stage,frac);
+    const geo=geom996(type);
+    const ex=cx+(geo.entrance-.5)*geo.w;
+    if(spriteReady996())groundJoin998(cx,base,geo.w,ex);
+    if(typeof window!=='undefined'&&window.__drawActualHouse980){
+      const drawn=window.__drawActualHouse980(
+        type,cx,base,stage,frac);
+      if(drawn&&(stage==null||stage>=5))
+        frontJoin998(cx,base,geo.w,ex,
+          Math.round(cx+base+type*977));
+      return drawn;
+    }
     return false;
   }
   function spriteReady996(){
     return !!(spriteImg&&spriteMeta&&
       typeof plateReady==='function'&&plateReady(spriteImg));
   }
-  function drawSprite996(name,cx,base,w){
+  function drawSprite996(name,cx,base,w,hTarget){
     if(!spriteReady996())return false;
     const r=spriteMeta.rects[name];if(!r)return false;
-    const h=w*r[3]/r[2];
+    /* v998 tight rect: tower/gate are sized by real body height,
+       never stretched from the old transparent-margin rect */
+    const h=hTarget||w*r[3]/r[2];
+    if(hTarget)w=h*r[2]/r[3];
     const behind=Math.abs(hero.x-cx)<w*.46&&
       hero.y>base-h*.86&&hero.y<base-26;
-    shadow996(cx,base,w);
+    groundJoin998(cx,base,w,cx);
     x.save();x.globalAlpha=behind?.42:1;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
     x.drawImage(spriteImg,r[0],r[1],r[2],r[3],
       cx-w/2,base-h,w,h);
-    x.restore();return true;
+    x.restore();
+    frontJoin998(cx,base,w,cx,Math.round(cx+base+w));
+    return true;
   }
   function drawBridge996(bx,by,len){
     /* v997 wood-only vertical deck sprite: no rotation, no oval
@@ -993,13 +1063,13 @@
     }
     const TX=W/2-800,TY=H-1080,WX=W/2+820,WY=H-1080;
     push(TX-30,TY,()=>{
-      const drawn=drawSprite996('tower',TX-30,TY,400);
+      const drawn=drawSprite996('tower',TX-30,TY,0,640);
       if(drawn&&dist(hero.x,hero.y,TX-34,TY+14)<190&&
          hero.y>TY-190)ring996(TX-34,TY+14,76);
       if(drawn&&dist(hero.x,hero.y,TX,TY)<620)
-        label(TX-30,TY-600,'🗼 برج تغییر شغل و ارتقا',
+        label(TX-30,TY-660,'🗼 برج تغییر شغل و ارتقا',
           '#ffd75e',24,true);
-    },440,640);
+    },340,680);
     push(WX,WY,()=>{
       const geo=geom996(8);
       const drawn=drawHouse996(8,WX,WY);
@@ -1011,13 +1081,13 @@
           '#ffd75e',23,true);
     },560,520);
     push(W/2,H-400,()=>{
-      const drawn=drawSprite996('gate',W/2,H-400,400);
+      const drawn=drawSprite996('gate',W/2,H-400,0,348);
       if(drawn&&dist(hero.x,hero.y,W/2,H-420)<620)
-        label(W/2,H-400-360,'🏰 دروازه برگشت به شهر خاکستر',
+        label(W/2,H-400-368,'🏰 دروازه برگشت به شهر خاکستر',
           '#ffd75e',24,true);
       if(drawn&&dist(hero.x,hero.y,W/2,H-353)<200)
         ring996(W/2,H-353,62);
-    },440,420);
+    },360,400);
     if(Math.abs(hero.x-W/2)<1500&&Math.abs(hero.y-H/2)<1500){
       if(typeof drawPlazaFountain864==='function')
         push(W/2,H/2+178,()=>drawPlazaFountain864(),420,420);
@@ -1197,14 +1267,14 @@
     }
     const TX=W/2-800,TY=H-1080,WX=W/2+820,WY=H-1080;
     if(spriteReady996()&&
-       bodySolid996(px,py,TX-30,TY,400,560,TX-34))return true;
+       bodySolid996(px,py,TX-30,TY,292,640,TX-34))return true;
     {
       const geo=geom996(8);
       if(bodySolid996(px,py,WX,WY,geo.w,geo.h,
         WX+(geo.entrance-.5)*geo.w))return true;
     }
     if(spriteReady996()&&Math.abs(px-W/2)>=64&&
-       Math.abs(px-W/2)<208&&py>H-560&&py<H-396)return true;
+       Math.abs(px-W/2)<166&&py>H-748&&py<H-396)return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
       if(((px-W/2)/132)**2+((py-(H/2+54))/58)**2<1)
         return true;
@@ -1290,11 +1360,11 @@
           if(!solid996(ex,ey+dy))return{x:ex,y:ey+dy};
         return{x:ex,y:ey}};
       const TX=W/2-800,TY=H-1080,WX=W/2+820,WY=H-1080;
-      if(Math.abs(px-(TX-30))<196&&py>TY-520&&py<TY+6)
+      if(Math.abs(px-(TX-30))<160&&py>TY-600&&py<TY+6)
         return front(TX-34,TY+54);
       if(Math.abs(px-WX)<225&&py>WY-376&&py<WY+6)
         return front(WX+128,WY+54);
-      if(Math.abs(px-W/2)<208&&py>H-560&&py<H-392)
+      if(Math.abs(px-W/2)<176&&py>H-748&&py<H-392)
         return front(W/2,H-353);
       for(const d of nearDistricts996(px,py,760))
         for(const q of quartersNear996(d,py)){
@@ -1750,6 +1820,10 @@
       ghostStallShadowDeleted997:true,groundSeam997:true,
       layoutCache997:true,npcSpatial997:true,
       minimapWindowAligned997:true,chunkIdlePrefetch997:true,
+      tightBodySprites998:true,groundJoin998:true,
+      foundationThreshold998:true,frontEnvOverlap998:true,
+      directionalContactShadow998:true,
+      pastedPictureDeleted998:true,
       extraButton:false,newSql:false,
       richCityV291Applied:false,
       rect:rect996,plotPos:plotPos996,hall:hall996,
@@ -1758,5 +1832,6 @@
       quarterAt:quarterAt996,water:water996,
       onBridge:onBridge996,inWater:inWater996,
       solid:solid996,near:near996,props:props996,
-      canalHalf:canalHalf997,drawBridge:drawBridge996};
+      canalHalf:canalHalf997,drawBridge:drawBridge996,
+      drawHouse:drawHouse996,drawSprite:drawSprite996};
 })();

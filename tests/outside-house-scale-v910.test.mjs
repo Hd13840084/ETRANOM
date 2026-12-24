@@ -5,7 +5,7 @@ const idx=read('index.html');
 const rich=read('assets/outside-rich-v223.js');
 const natural=read('assets/outside-natural-v903.js');
 const house=read('assets/outside-house-v904.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v997/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v998/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.match(idx,/outside-rich-v223\.js\?v=997/);
 assert.ok(!idx.includes('outside-natural-v903.js'),'deleted in v996');

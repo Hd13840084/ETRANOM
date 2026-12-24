@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v997/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v998/);
 assert.match(idx,/outside-city-v217\.js\?v=996/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=996/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=998/);
 const city=read('assets/outside-city-v217.js');
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['outsideSpawnNorthOfReturnGate995:true',

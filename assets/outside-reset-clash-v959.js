@@ -1007,6 +1007,22 @@
        undrawn body is never an invisible wall */
   function houseGeom980(type){
     const spec=houseSpec980(type),g=pieceGeom983(spec);
+    /* v998 tight body: the v989 sprite rect carried transparent
+       margins (tower base floated ~88px, houses tens of px), so
+       the drawn body never touched its shadow/ground and read as
+       a pasted picture. Geometry now uses the actual alpha body;
+       the measured entrance fraction is moved onto that body. */
+    const name=spriteName989(spec);
+    const trim=name&&spriteMeta989&&spriteMeta989.trims?
+      spriteMeta989.trims[name]:null;
+    const rect=name?spriteRect989(name):null;
+    if(trim&&rect){
+      const sc=pieceScale983(spec);
+      const entrance=Math.max(.04,Math.min(.96,
+        (spec[2]*trim[2]-trim[0])/rect[2]));
+      return{spec,w:rect[2]*sc[0],h:rect[3]*sc[1],entrance,
+        tightBody998:true};
+    }
     return{spec,w:g.w,h:g.h,entrance:spec[2]};
   }
   /* v981 composite exactly like Ash City/settlements: the
