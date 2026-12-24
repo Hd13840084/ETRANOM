@@ -1,4 +1,4 @@
-/* v853 sixteen distinct tidy interiors: per-building counter/keeper/guest/wall/rug identity + footprint collision. v847 clean extraction of the 16 v721 interiors + v745-v752 approved identity.
+/* v854 full-width wall/floor + hero-ring depth; v853 sixteen distinct tidy interiors: per-building counter/keeper/guest/wall/rug identity + footprint collision. v847 clean extraction of the 16 v721 interiors + v745-v752 approved identity.
    Actual pieces extracted from settlement-interiors-identity-design-v721.webp
    are composed as separate depth entities for all 16 settlement interiors.
    Grainfield warm bakery/granary, Rootwood living tree/herbalist/carpentry,
@@ -108,7 +108,7 @@
   function cleanPiece721(name){
     if(cleanCache721.has(name))return cleanCache721.get(name);
     const p=P[name];if(!p||!plateReady(atlas))return null;
-    /* v853 sixteen distinct tidy interiors: per-building counter/keeper/guest/wall/rug identity + footprint collision. v847 clean extraction: atlas islands are scene chunks with
+    /* v854 full-width wall/floor + hero-ring depth; v853 sixteen distinct tidy interiors: per-building counter/keeper/guest/wall/rug identity + footprint collision. v847 clean extraction: atlas islands are scene chunks with
        baked floor/characters/rings. Crop the object itself, drop
        the baked floor band and side characters, feather the edge
        so no white fringe or rectangular seam reaches the room. */
@@ -164,7 +164,11 @@
         /* v847 one clean back-wall piece, never three overlapping
            scene chunks (the messy shared look Eron reported) */
         piece721(b.settlement==='rootwood'?'root_tree':L.wallPiece,
-          704,660,980,1,false);
+          z.cx,660,z.w+80,1,false); /* v854 wall spans whole room, no side void */
+        g.save();g.strokeStyle='rgba(40,22,10,.20)';g.lineWidth=4;
+        for(let py=760;py<1760;py+=118){g.beginPath();g.moveTo(0,py);g.bezierCurveTo(z.w*.3,py-14,z.w*.7,py+14,z.w,py);g.stroke()}
+        for(let px=120;px<z.w;px+=176){g.beginPath();g.moveTo(px,660);g.lineTo(px+(px-z.cx)*.18,1760);g.stroke()}
+        g.restore();
         
       }else{
         g.fillStyle=id.deep;g.fillRect(0,0,z.w,610);
@@ -211,9 +215,8 @@
       const st=guestErrandState729(b);
       label(gp.x,gp.y-140,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
-    ents.push({y:hero.y,f:()=>drawHero(heroAlpha)});
+    ents.push({y:hero.y,f:()=>{drawHeroRing();drawHero(heroAlpha)}}); /* v854 ring depth with hero */
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
-    drawHeroRing();
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>e.f());
     const pulse=5+Math.sin(T*5)*3;
     x.save();x.strokeStyle=near&&near.type==='exit'?'#ffe27a':'rgba(255,215,94,.62)';
@@ -285,7 +288,7 @@
     m.strokeStyle='#fff';m.lineWidth=2;m.stroke();
     m.restore();
   };
-  window.__settlementInteriors721={applied:true,cleanExtraction847:true,distinct16v853:true,perBuildingCounterKeeperGuest:true,buildings:16,pieces:Object.keys(P).length,
+  window.__settlementInteriors721={applied:true,cleanExtraction847:true,distinct16v853:true,fullWallFloor854:true,heroRingDepth854:true,perBuildingCounterKeeperGuest:true,buildings:16,pieces:Object.keys(P).length,
     identities:['grainfield','rootwood','ironhollow'],flatPhotosDeleted:true,
     richCityV291Applied:false,layout:layout721,solid:solid721,guestPos:guestPos721};
 })();

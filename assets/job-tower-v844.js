@@ -44,10 +44,10 @@
   solidAt=function(px,py){
     if(scene==='outside'){
       /* v847 visible tower footprint only, no invisible rectangle */
-      const inBody=px>TX-252&&px<TX+196&&py>TY-690&&py<TY+6;
+      const inBody=px>TX-252&&px<TX+196&&py>TY-112&&py<TY+6; /* v854 base footprint only, walk behind tower */
       const inDoor=px>TX-112&&px<TX+42&&py>TY-96;
       if(inBody&&!inDoor)return true}
     return prevSolid844(px,py)};
   window.__jobTower844={physical:true,cleanExtraction847:true,outsideCity:true,
-    entranceRing:true,solidBody:true,depthEntity852:true,heroRedraw:false,menuButton:false,newSql:false};
+    entranceRing:true,baseFootprint854:true,solidBody:true,depthEntity852:true,heroRedraw:false,menuButton:false,newSql:false};
 })();

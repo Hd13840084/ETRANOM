@@ -65,11 +65,11 @@
   const prevSolid846=solidAt;
   solidAt=function(px,py){
     const info=typeof sceneInfo==='function'?sceneInfo():null;
-    if(info&&info.kind==='hub'&&py>GY-GH+90&&py<GY+8){
+    if(info&&info.kind==='hub'&&py>GY-72&&py<GY+8){ /* v854 base footprint only, walk behind arch */
       if(px>GX-GW/2+18&&px<GX-92)return true;
       if(px>GX+92&&px<GX+GW/2-18)return true}
     return prevSolid846(px,py)};
   window.__deepGate846={physical:true,actualGatePiece847:true,
     regionHubCentre:true,guardianGate:true,pillarsSolid:true,depthEntity852:true,heroRedraw:false,
-    doorwayOpen:true,menuButton:false,newSql:false};
+    doorwayOpen:true,baseFootprint854:true,menuButton:false,newSql:false};
 })();
