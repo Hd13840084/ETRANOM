@@ -1,4 +1,7 @@
-/* v917 outside-city quarter service halls, exactly like Ash
+/* v957: hall piece table held the Rootwood carpenter twice,
+   so some districts repeated the same visual hall; slot 19
+   is now the measured Grainfield granary piece.
+   v917 outside-city quarter service halls, exactly like Ash
    City and the 3 settlements: every one of the 50 housing
    quarters (10 districts x 5, as 10 danger regions x 5 areas)
    now has its own physical public building on its avenue,
@@ -48,7 +51,7 @@
     ['city',[785,405,990,615],.56,300],
     ['grain',[875,145,1245,475],.57,314],
     ['city',[1075,500,1225,660],.50,248],
-    ['root',[185,605,545,945],.75,286]];
+    ['grain',[105,445,385,765],.54,286]]; /* v957 granary */
   function heart917(d,q){
     return hearts?hearts.heart(d,q):
       {x:districtRect(d).x+(q%2?760:3336),

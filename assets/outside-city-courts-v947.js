@@ -1,4 +1,7 @@
-/* v947 outside decorative-building courts exactly like the city.
+/* v957 district court layout differs by district (ordered,
+   soft, entrance/lanes open) and a caretaker near the hero
+   is never budget-dropped while body collision remains.
+   v947 outside decorative-building courts exactly like the city.
    Continued from pushed v946 (no duplicate): Eron asked for
    outside city exactly like the detailed city, rich not crowded,
    with many NPCs and decorative buildings/things. v946 placed
@@ -43,13 +46,21 @@
   }
   function court947(b){
     const tree=TREES947[b.district-1],out=[];
+    /* v957 settlement-like district court pattern */
+    const dx957=184+((b.district-1)%3)*12;
+    const dy957=8+((b.district-1)%4)*8;
     const defs=[
-      [tree,-196,16,150,0,2],[tree,196,16,150,0,2],
-      ['bush',-196,116,80,0,2],['bush',196,116,80,0,2],
-      ['flower',-164,156,74,0,2],['flower',164,156,74,0,2],
-      ['grass',-116,166,70,0,2],['grass',116,166,70,0,2],
-      ['pebbles',-164,64,68,0,2],['pebbles',164,64,68,0,2],
-      ['lantern',-96,58,88,0,2],['lantern',96,58,88,0,2]];
+      [tree,-dx957,dy957,150,0,2],[tree,dx957,dy957,150,0,2],
+      ['bush',-dx957,dy957+100,80,0,2],
+      ['bush',dx957,dy957+100,80,0,2],
+      ['flower',-(dx957-32),dy957+140,74,0,2],
+      ['flower',dx957-32,dy957+140,74,0,2],
+      ['grass',-(dx957-80),dy957+150,70,0,2],
+      ['grass',dx957-80,dy957+150,70,0,2],
+      ['pebbles',-(dx957-32),dy957+48,68,0,2],
+      ['pebbles',dx957-32,dy957+48,68,0,2],
+      ['lantern',-(dx957-100),dy957+42,88,0,2],
+      ['lantern',dx957-100,dy957+42,88,0,2]];
       /* v952 court trees out of inter-house lanes, all detail soft */
     defs.forEach((p,i)=>{
       const px=b.x+p[1],py=b.baseY+p[2];
@@ -162,7 +173,10 @@
     const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?12:
       (typeof perfScale!=='undefined'&&perfScale<.62)?18:24; /* v949 declutter */
     cand.sort((a,b)=>a.p-b.p||a.d-b.d);
-    for(const e of cand.slice(0,cap))
+    const kept957=cand.filter(e=>e.p<0&&e.d<240);
+    const rest957=cand.filter(e=>!(e.p<0&&e.d<240));
+    for(const e of kept957.concat(
+      rest957.slice(0,Math.max(0,cap-kept957.length))))
       out.push({y:e.y,x:e.x,piece:true,prio949:e.p,f:e.f});
     return out;
   };
@@ -220,6 +234,7 @@
     depthEntities:true,footprintCollision:true,
     entranceNotchOpen:true,roadCentreOpen:true,
     analyticCandidates:true,nearPriorityCap:24,
+    districtCourtLayout957:true,nearCaretakerKept957:true,
     extraButton:false,newSql:false,
     richCityV291Applied:false,quarters947:QUARTERS947,
     candidates:candidates947};

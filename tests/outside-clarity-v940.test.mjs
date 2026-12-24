@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-connected-v956/);
+assert.match(idx,/2026-12-24-outside-connected-v957/);
 assert.match(idx,/outside-clarity-v940\.js\?v=940/);
 assert.match(idx,/outside-natural-v902\.js\?v=951/);
 assert.match(idx,/outside-house-v904\.js\?v=952/);

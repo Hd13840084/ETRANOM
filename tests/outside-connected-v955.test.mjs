@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-connected-v956/);
+assert.match(idx,/2026-12-24-outside-connected-v957/);
 assert.match(idx,/outside-districts-identity-v911\.js\?v=956/);
-assert.match(idx,/outside-city-detail-v946\.js\?v=956/);
-assert.match(idx,/outside-connected-v952\.js\?v=956/);
+assert.match(idx,/outside-city-detail-v946\.js\?v=957/);
+assert.match(idx,/outside-connected-v952\.js\?v=957/);
 
 const districtRect=d=>({x:((d-1)%5)*4096,
   y:Math.floor((d-1)/5)*10000,w:4096,h:10000});

@@ -1,4 +1,11 @@
-/* v956 connected distinct districts: each district's ten
+/* v957 connected distinct districts: the piece table held
+   the Rootwood carpenter twice (slots 7 and 19), so districts
+   4/6/8 repeated the same visual house despite unique slot
+   indexes; slot 19 is now the measured Grainfield granary.
+   Court/garden layout also varies by district (ordered, soft,
+   lanes/entrances/street centres open), and this first detail
+   layer never budget-drops a solid house/NPC near the hero.
+   v956 connected distinct districts: each district's ten
    decorative houses are ten different real city/settlement
    pieces in a district-specific order (no repeated house in
    a district, neighbouring districts never share the same
@@ -65,7 +72,7 @@
     ['city',[785,405,990,615],.56],
     ['grain',[875,145,1245,475],.57],
     ['city',[1075,500,1225,660],.50],
-    ['root',[185,605,545,945],.75]];
+    ['grain',[105,445,385,765],.54]]; /* v957 granary, no duplicate carpenter */
   const FIRST946=['مهرآوا','کیانمهر','رها','سامان','ترانه',
     'بهارک','دریا','پارسا','یاسمن','فرهاد','شیرین','کوروش',
     'لیلا','رستم','آناهیتا','بهمن','نیلوفر','آریا','سارا','مهر'];
@@ -123,10 +130,15 @@
     flower:78,grass:72,pebbles:64};
   function court946(b){
     const id=ID953[b.district-1];
-    const defs=[[id[3],-150,54,SIZE953[id[3]],0],
-      [id[0],150,54,SIZE953[id[0]],0],
-      [id[1],-150,104,SIZE953[id[1]],0],
-      [id[2],150,104,SIZE953[id[2]],0]]; /* v952 court detail soft: drawn detail never an invisible wall */
+    /* v957 district layout, ordered like a settlement court:
+       width/depth pattern differs per district, entrance and
+       inter-house lanes stay clear, all detail soft */
+    const dx957=138+((b.district-1)%3)*12;
+    const dy957=46+((b.district-1)%4)*6;
+    const defs=[[id[3],-dx957,dy957,SIZE953[id[3]],0],
+      [id[0],dx957,dy957,SIZE953[id[0]],0],
+      [id[1],-dx957,dy957+50,SIZE953[id[1]],0],
+      [id[2],dx957,dy957+50,SIZE953[id[2]],0]]; /* v952 court detail soft: drawn detail never an invisible wall */
     return defs.map((p,i)=>({type:p[0],x:b.x+p[1],
       y:b.baseY+p[2],size:p[3],r:p[4],
       seed:b.district*4109+b.quarter*431+
@@ -140,7 +152,8 @@
     [.08,.28,.48,.68,.88].forEach((f,i)=>{
       for(const s of[-1,1]){
         if(f===.48&&s>0)return; /* hall forecourt stays open */
-        const px=h.x+dir*1270*f,py=h.y+s*120;
+        const px=h.x+dir*1270*f,
+          py=h.y+s*(108+((d+q)%3)*12); /* v957 district garden depth */
         if(typeof outInWater==='function'&&outInWater(px,py))
           return;
         const type=types[(i+(s>0?1:0)+q)%4];
@@ -155,7 +168,8 @@
         const s=(i+q+(side>0?1:0))%2?1:-1;
         for(const ss of[s,-s]){
           if(ss!==s&&i%2)return; /* ordered, not a hedge wall */
-          const px=r.x+off,py=sy+ss*104;
+          const px=r.x+off,
+            py=sy+ss*(92+((d-1)%3)*12); /* v957 verge depth by district */
           if(typeof outInWater==='function'&&outInWater(px,py))
             return;
           const type=types[(i+(ss>0?2:0)+q)%4];
@@ -363,7 +377,14 @@
     const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?14:
       (typeof perfScale!=='undefined'&&perfScale<.62)?20:28; /* v949 declutter: three layers share one scene */
     cand.sort((a,b)=>a.p-b.p||a.d-b.d);
-    for(const e of cand.slice(0,cap))
+    /* v957 invisible-wall root: at low perf the NPC-first cap
+       could fill before the nearest solid house, whose
+       collision stayed while its body vanished. Solid house/
+       NPC within 240px is never dropped by this first layer. */
+    const kept957=cand.filter(e=>e.p<=0&&e.d<240);
+    const rest957=cand.filter(e=>!(e.p<=0&&e.d<240));
+    for(const e of kept957.concat(
+      rest957.slice(0,Math.max(0,cap-kept957.length))))
       out.push({y:e.y,x:e.x,piece:true,prio949:e.p,f:e.f});
     return out;
   };
@@ -448,6 +469,9 @@
     districtIdentityGardens:true,borderCandidatesBothRows:true,
     decorativeHousesPerDistrict:10,
     uniqueHousesPerDistrict:true,districtHouseSequence:true,
+    visuallyUniqueHouses957:true,districtCourtLayout957:true,
+    districtGardenLayout957:true,nearSolidKept957:true,
+    pieces946:PIECES946,
     nearPriorityCap:28,extraButton:false,newSql:false,
     richCityV291Applied:false,building:building946,
     neighbour:neighbour946,quarters946:QUARTERS946,

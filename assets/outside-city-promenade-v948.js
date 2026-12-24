@@ -1,4 +1,7 @@
-/* v948 outside avenue promenades exactly like the city.
+/* v957 district promenade layout differs by district
+   (ordered, soft, avenue centre open) and a host near the
+   hero is never budget-dropped while body collision remains.
+   v948 outside avenue promenades exactly like the city.
    Continued from pushed v947 (no duplicate): Eron asked for
    outside city exactly like the detailed city, rich not
    crowded/simple, with many NPCs, decorative buildings and
@@ -73,13 +76,17 @@
   }
   function details948(k){
     const tree=TREES948[k.district-1],s=-k.side;
+    /* v957 settlement-like district promenade pattern */
+    const dx957=120+((k.district-1)%3)*12;
+    const dy957=((k.district-1)%4)*6;
     const defs=[
-      ['lantern',-132,s*34,88,0,2],
-      ['lantern',132,s*34,88,0,2],
-      ['bench',-132,s*92,84,0,2],
-      ['barrel',132,s*92,58,0,2],
-      ['flower',0,s*104,78,0,2],
-      [tree,k.side*164,s*18,150,0,2]]; /* v952 promenade detail soft, never invisible wall */
+      ['lantern',-dx957,s*(30+dy957),88,0,2],
+      ['lantern',dx957,s*(30+dy957),88,0,2],
+      ['bench',-dx957,s*(86+dy957),84,0,2],
+      ['barrel',dx957,s*(86+dy957),58,0,2],
+      ['flower',0,s*(98+dy957),78,0,2],
+      [tree,k.side*(152+((k.district-1)%3)*12),
+        s*(12+dy957),150,0,2]]; /* v952 promenade detail soft, never invisible wall */
     const out=[];
     defs.forEach((p,i)=>{
       const px=k.x+p[1],py=k.baseY+p[2];
@@ -252,7 +259,10 @@
     const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?12:
       (typeof perfScale!=='undefined'&&perfScale<.62)?18:24; /* v949 declutter */
     cand.sort((a,b)=>a.p-b.p||a.d-b.d);
-    for(const e of cand.slice(0,cap))
+    const kept957=cand.filter(e=>e.p<0&&e.d<240);
+    const rest957=cand.filter(e=>!(e.p<0&&e.d<240));
+    for(const e of kept957.concat(
+      rest957.slice(0,Math.max(0,cap-kept957.length))))
       out.push({y:e.y,x:e.x,piece:true,prio949:e.p,f:e.f});
     return out;
   };
@@ -317,6 +327,7 @@
     depthEntities:true,footprintCollision:true,
     entranceNotchOpen:true,avenueCentreOpen:true,
     analyticCandidates:true,nearPriorityCap:24,
+    districtPromenadeLayout957:true,nearHostKept957:true,
     extraButton:false,newSql:false,
     richCityV291Applied:false,quarters948:QUARTERS948,
     candidates:candidates948};

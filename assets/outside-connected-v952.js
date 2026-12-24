@@ -1,4 +1,9 @@
-/* v956 connected distinct districts: ten unique houses per
+/* v957 connected distinct districts: duplicate visual house
+   piece removed (Grainfield granary), district court/garden/
+   promenade layouts vary like settlements, and first detail
+   layers never budget-drop solid house/NPC near hero. Ten
+   houses/district, gaps and crossings stay open.
+   v956 connected distinct districts: ten unique houses per
    district, seam/connector crossing labels naming both
    districts, and frame budgets never drop a solid entity
    near the hero (invisible-wall root). Gaps stay open.
@@ -106,6 +111,8 @@
     verticalBorderIdentity:true,seamCrossings:48,
     uniqueHousesPerDistrict:true,crossingLabels956:true,
     nearSolidNeverDropped956:true,
+    visuallyUniqueHouses957:true,districtLayouts957:true,
+    firstLayerNearSolidKept957:true,
     extraButton:false,newSql:false,
     richCityV291Applied:false};
 })();
