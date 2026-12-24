@@ -1961,9 +1961,29 @@
            Math.abs(hero.y-c.y)<1100)
           ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
     ents.push({y:hero.y,x:hero.x,f:()=>{
-      if(typeof drawHeroRing==='function')drawHeroRing();
-      if(typeof drawHero==='function')
-        drawHero(typeof heroAlpha!=='undefined'?heroAlpha:1);
+      /* v1025 hero rides the bridge camber: feet, ring, name
+         and dust lift with the deck and settle at thresholds;
+         hero.y itself (collision/save) never changes */
+      const lift1025=(typeof window!=='undefined'&&
+        window.__outsideCity996&&
+        window.__outsideCity996.bridgeLift)?
+        window.__outsideCity996.bridgeLift(hero.x,hero.y):0;
+      if(lift1025){
+        hero.y-=lift1025;
+        if(hero.dust)for(const d1025 of hero.dust)d1025.y-=lift1025;
+        try{
+          if(typeof drawHeroRing==='function')drawHeroRing();
+          if(typeof drawHero==='function')
+            drawHero(typeof heroAlpha!=='undefined'?heroAlpha:1);
+        }finally{
+          hero.y+=lift1025;
+          if(hero.dust)for(const d1025 of hero.dust)d1025.y+=lift1025;
+        }
+      }else{
+        if(typeof drawHeroRing==='function')drawHeroRing();
+        if(typeof drawHero==='function')
+          drawHero(typeof heroAlpha!=='undefined'?heroAlpha:1);
+      }
     }});
     ents.push({y:(typeof compPos!=='undefined'&&compPos?
       compPos.y:hero.y+16),x:hero.x,f:()=>{

@@ -1,4 +1,22 @@
-/* v1024 Eron bridges still warped/unnatural, too few,
+/* v1025 Eron bridges still warped/unnatural, too few,
+   cannot cross, plaza bridge stuck to building; outside
+   much much better, still work. Root read: v1024 cambered
+   the deck, rails and posts, but the hero still walked the
+   flat axis, so at mid-span his feet, ring, name and dust
+   sank through the raised boards and the crossing still
+   read unnatural. Now bridgeLift1025 gives the exact deck
+   height at any point and the outside renderer rides the
+   hero (ring, body, name, dust) on the camber, settling
+   to zero at both thresholds. Collision and the walking
+   axis stay straight, entrances open, centre crossable,
+   rails solid where drawn, water beside closed, plaza
+   bridge clear of hall, 50 bridges. Approved NEW 20x5,
+   no city building, few ready/player builds rest, every
+   plot natural/superb, district decor, 10 plots/district,
+   connected distinct, gaps open, stage design at stage
+   start, Clash 5-stage, quality/FPS, no extra button,
+   resources untouched, rich-city v291 not applied.
+v1024 Eron bridges still warped/unnatural, too few,
    cannot cross, plaza bridge stuck to building; outside
    much much better, still work. Root read: deck, side beams
    and both rails were drawn perfectly flat and rectangular,
@@ -2080,6 +2098,20 @@ v1022 Eron bridges still warped/unnatural, too few,
     const t=Math.max(0,Math.min(1,(dy+len/2)/len));
     const lift1024=peak*Math.sin(Math.PI*t);
     return lift1024<.001?0:lift1024;}
+  function bridgeLift1025(px,py){
+    /* v1025 exact deck height under a point: the hero rides
+       the same camber the boards and rails are drawn with,
+       zero at both thresholds, peak at mid-span, and zero
+       everywhere off the deck so land walking never floats */
+    if(!bridgeReady996())return 0;
+    const d=districtAt996(px,py);
+    if(!WATER_DISTRICTS.has(d))return 0;
+    const r=rect996(d),cy=r.y+CANAL_Y,lx=px-r.x;
+    for(const bx of BRIDGES1011){
+      const g=bridgeGeom1011(bx);
+      if(Math.abs(lx-bx)<=g.half&&Math.abs(py-cy)<g.len/2)
+        return bridgeCamber1024(g.len,py-cy,g.kind);}
+    return 0;}
   function bridgePostYs1019(len){
     /* v1019 even post spacing: the old 44px march left a
        64px last span on the avenue bridge, one reason it
@@ -4156,6 +4188,8 @@ v1022 Eron bridges still warped/unnatural, too few,
       bridgeRiprap1023:true,bridgeReflection1023:true,
       bridgeDistrictMaterial1023:true,
       bridgeCamber1024:true,bridgeCount1024:50,
+      bridgeHeroLift1025:true,bridgeCount1025:50,
+      bridgeFeetOnDeck1025:true,
       bridgeDeckCamber1024:true,bridgeRailCamber1024:true,
       bridgeThresholdFlat1024:true,
       blueWaterBetween1021:true,tightApron1021:true,
@@ -4199,7 +4233,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       bridgePostYs:bridgePostYs1019,
       bridgeRoute:bridgeRoute1020,bridgeKind:bridgeKind1022,
       bridgePalette:bridgePalette1023,
-      bridgeCamber:bridgeCamber1024,
+      bridgeCamber:bridgeCamber1024,bridgeLift:bridgeLift1025,
       bridgePiece:bridgePiece1015,
       stoneLane:stoneLane1020,bakeSoftProp:bakeSoftProp1021};
 })();
