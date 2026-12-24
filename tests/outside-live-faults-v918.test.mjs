@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-live-faults-v918.js');
-assert.match(idx,/2026-12-24-outside-live-faults-v933/);
+assert.match(idx,/2026-12-24-outside-live-faults-v934/);
 assert.match(idx,/outside-live-faults-v918\.js\?v=929/);
 assert.match(idx,/outside-quarter-halls-v917\.js\?v=933"><\/script><script defer src="assets\/outside-live-faults-v918\.js\?v=929"><\/script>/);
 /* minimap larger, tracker fits beside it, never clipped */
@@ -31,8 +31,8 @@ const nat=read('assets/outside-natural-v903.js');
 const root=read('assets/map-root-v820.js');
 assert.match(q912,/v918 analytic candidates/);
 assert.match(h913,/v918 analytic candidates/);
-assert.match(a915,/hero\.x-1700/);
-assert.match(s916,/hero\.x-1700/);
+assert.match(a915,/hero\.x-820/);
+assert.match(s916,/hero\.x-820/);
 assert.match(s916,/i%2\?108:-108/); /* props off street edge */
 assert.match(s916,/ellipse\(s\.sign\.x,s\.sign\.y,196,82/);
 assert.match(rich,/r\.x\+2030\)\)<132/); /* bridge deck aligned */

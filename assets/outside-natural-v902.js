@@ -94,7 +94,7 @@
       /* v911 actual lawn texture at half strength over bright
          base: full-strength mirrored crop made bright/dark
          squares; texture stays, square contrast is gone */
-      x.globalAlpha=.05; /* v933 lawn texture faint, no kaleidoscope/mirror seam */
+      x.globalAlpha=.03; /* v934 lawn texture faint, no kaleidoscope/mirror band */
       if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,512,512);
       x.globalAlpha=1;
       /* v911 light district identity accent, never a dark wash */

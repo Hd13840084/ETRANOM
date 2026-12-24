@@ -101,12 +101,8 @@
     x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.clip();
     fillStone915(cx-rx,cy-ry,cx+rx,cy+ry);
     x.restore();
-    x.save();
-    x.globalAlpha=.9;x.strokeStyle=accent;x.lineWidth=7;
-    x.beginPath();x.ellipse(cx,cy,rx-12,ry-10,0,0,7);x.stroke();
-    x.globalAlpha=.55;x.lineWidth=4;
-    x.beginPath();x.ellipse(cx,cy,rx*.58,ry*.58,0,0,7);x.stroke();
-    x.restore();
+    /* v934 no accent ellipse ring over plaza/fences/ground:
+       stone plaza only, identity lives in the entities. */
   }
   function drawAvenue915(a){
     /* feathered bright avenue over the lane, under every living
@@ -119,19 +115,19 @@
     grad.addColorStop(.84,'rgba(216,189,142,.92)');
     grad.addColorStop(1,'rgba(216,189,142,0)');
     x.fillStyle=grad;
-    x.fillRect(a.x0,a.y-a.width/2,a.x1-a.x0,a.width);
+    x.fillRect(Math.max(a.x0,hero.x-820),a.y-a.width/2,Math.min(a.x1,hero.x+820)-Math.max(a.x0,hero.x-820),a.width); /* v934 camera-clipped, no full-width overdraw */
     x.beginPath();
-    x.rect(a.x0,a.y-a.width/2+14,a.x1-a.x0,a.width-28);
+    x.rect(Math.max(a.x0,hero.x-820),a.y-a.width/2+14,Math.min(a.x1,hero.x+820)-Math.max(a.x0,hero.x-820),a.width-28);
     x.clip();
-    fillStone915(Math.max(a.x0,hero.x-1700),a.y-a.width/2,
-      Math.min(a.x1,hero.x+1700),a.y+a.width/2); /* v918 camera-clipped stone, walking FPS */
+    fillStone915(Math.max(a.x0,hero.x-820),a.y-a.width/2,
+      Math.min(a.x1,hero.x+820),a.y+a.width/2); /* v934 camera-clipped stone, walking FPS */
     x.restore();
     x.save();
     x.globalAlpha=.8;x.strokeStyle=a.accent;x.lineWidth=5;
     for(const s of[-1,1]){
       x.beginPath();
-      x.moveTo(a.x0+24,a.y+s*(a.width/2-13));
-      x.lineTo(a.x1-24,a.y+s*(a.width/2-13));
+      x.moveTo(Math.max(a.x0+24,hero.x-820),a.y+s*(a.width/2-13));
+      x.lineTo(Math.min(a.x1-24,hero.x+820),a.y+s*(a.width/2-13));
       x.stroke();
     }
     x.restore();

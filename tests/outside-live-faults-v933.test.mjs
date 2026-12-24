@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v933/);
+assert.match(idx,/2026-12-24-outside-live-faults-v934/);
 assert.match(idx,/max-height:none;overflow:visible;line-height:1\.55/); /* tracker never clipped */
 const v905=read('assets/outside-fps-collision-house-v905.js');
 assert.match(v905,/return depthMemo905\.rows\.slice\(\)/);
@@ -16,11 +16,11 @@ assert.match(v929,/cheapViewportGuard933:true/);
 assert.doesNotMatch(read('assets/outside-quarter-halls-v917.js'),/globalAlpha=\.85;x\.strokeStyle=a\.accent/); /* huge ring gone */
 assert.doesNotMatch(read('assets/outside-hall-neighbours-v921.js'),/112,34/); /* gathering rim gone */
 assert.match(read('assets/outside-natural-v902.js'),/512,512/);
-assert.match(read('assets/outside-natural-v902.js'),/globalAlpha=\.05/);
+assert.match(read('assets/outside-natural-v902.js'),/globalAlpha=\.03/);
 assert.match(read('assets/outside-hall-cat-v932.js'),/p\.y,88,p\.dir/);
 assert.match(read('assets/outside-hall-gathering-craft-v928.js'),/rx:52,ry:20/);
 assert.match(read('assets/outside-hall-well-v931.js'),/rx:56,ry:21/);
-assert.match(read('assets/map-root-v820.js'),/\.slice\(0,28\)/); /* label cap */
+assert.match(read('assets/map-root-v820.js'),/\.slice\(0,18\)/); /* label cap */
 /* functional: cached rows + pushing wrappers must stay stable */
 let cache=null;
 function depth905(){ if(cache) return cache.slice();
@@ -33,4 +33,4 @@ assert.deepEqual(lens,[8,8,8,8,8,8,8,8]); /* no duplicate accumulation */
 assert.equal(cache.length,2);
 /* inline parse */
 for(const m of idx.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
-console.log('outside-live-faults-v933 ok');
+console.log('outside-live-faults-v934 ok');

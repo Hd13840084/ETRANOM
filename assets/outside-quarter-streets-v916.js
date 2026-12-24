@@ -115,12 +115,12 @@
     grad.addColorStop(.82,'rgba(216,189,142,.94)');
     grad.addColorStop(1,'rgba(216,189,142,0)');
     x.fillStyle=grad;
-    x.fillRect(s.x0,s.y-s.width/2,s.x1-s.x0,s.width);
+    x.fillRect(Math.max(s.x0,hero.x-820),s.y-s.width/2,Math.min(s.x1,hero.x+820)-Math.max(s.x0,hero.x-820),s.width); /* v934 camera-clipped, no full-width overdraw */
     x.beginPath();
-    x.rect(s.x0,s.y-s.width/2+12,s.x1-s.x0,s.width-24);
+    x.rect(Math.max(s.x0,hero.x-820),s.y-s.width/2+12,Math.min(s.x1,hero.x+820)-Math.max(s.x0,hero.x-820),s.width-24);
     x.clip();
-    fillStone916(Math.max(s.x0,hero.x-1700),s.y-s.width/2,
-      Math.min(s.x1,hero.x+1700),s.y+s.width/2); /* v918 camera-clipped stone, walking FPS */
+    fillStone916(Math.max(s.x0,hero.x-820),s.y-s.width/2,
+      Math.min(s.x1,hero.x+820),s.y+s.width/2); /* v934 camera-clipped stone, walking FPS */
     x.restore();
     /* identity junction plaza where the street meets the
        district boulevard, with the street sign post on it. */
@@ -134,15 +134,12 @@
     x.globalAlpha=.85;x.strokeStyle=s.accent;x.lineWidth=5;
     for(const e of[-1,1]){
       x.beginPath();
-      x.moveTo(s.x0+20,s.y+e*(s.width/2-11));
-      x.lineTo(s.x1-20,s.y+e*(s.width/2-11));
+      x.moveTo(Math.max(s.x0+20,hero.x-820),s.y+e*(s.width/2-11));
+      x.lineTo(Math.min(s.x1-20,hero.x+820),s.y+e*(s.width/2-11));
       x.stroke();
     }
-    x.beginPath();
-    x.ellipse(s.sign.x,s.sign.y,182,72,0,0,7);x.stroke();
-    x.globalAlpha=.5;x.lineWidth=4;
-    x.beginPath();
-    x.ellipse(s.sign.x,s.sign.y,104,50,0,0,7);x.stroke();
+    /* v934 no junction ellipse rings over fences/ground:
+       stone junction only, sign post carries identity. */
     x.restore();
   }
   function compass916(tx,ty){
