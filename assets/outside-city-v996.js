@@ -1,4 +1,22 @@
-/* v1023 Eron bridges still warped/unnatural, too few,
+/* v1024 Eron bridges still warped/unnatural, too few,
+   cannot cross, plaza bridge stuck to building; outside
+   much much better, still work. Root read: deck, side beams
+   and both rails were drawn perfectly flat and rectangular,
+   so every crossing read as a board laid on the ground, not
+   a footbridge carrying weight over water. Now each bridge
+   has a gentle true camber: deck boards, side beams, side
+   face, every rail span, posts, lanterns and banners rise
+   together to mid-span and settle to zero at both thresholds,
+   avenue highest, garden lower, plot lowest. Straight axis,
+   entrances open, centre crossable, rails solid where drawn,
+   water beside closed, plaza bridge clear of hall, 50
+   bridges. Approved NEW 20x5, no city building, few ready/
+   player builds rest, every plot natural/superb, district
+   decor, 10 plots/district, connected distinct, gaps open,
+   stage design at stage start, Clash 5-stage, quality/FPS,
+   no extra button, resources untouched, rich-city v291
+   not applied.
+v1023 Eron bridges still warped/unnatural, too few,
    cannot cross, plaza bridge stuck to building; outside
    much much better, still work. Root read: role bodies still
    landed as a sharp stone rectangle on the bank with the same
@@ -2053,6 +2071,15 @@ v1022 Eron bridges still warped/unnatural, too few,
     const i=((d||8)-1+10)%10;
     return{wood:BRIDGE_WOOD1023[i],stone:BRIDGE_STONE1023[i],
       accent:BRIDGE_ACCENT1015[i]};}
+  function bridgeCamber1024(len,dy,kind1022){
+    /* v1024 gentle footbridge camber in px: zero at both
+       thresholds, highest at mid-span; never a warp, the
+       walking axis and collision stay perfectly straight */
+    const peak=kind1022==='avenue'?16:
+      kind1022==='garden'?13:11;
+    const t=Math.max(0,Math.min(1,(dy+len/2)/len));
+    const lift1024=peak*Math.sin(Math.PI*t);
+    return lift1024<.001?0:lift1024;}
   function bridgePostYs1019(len){
     /* v1019 even post spacing: the old 44px march left a
        64px last span on the avenue bridge, one reason it
@@ -2106,6 +2133,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     g.translate(-cropX1020,-cropY1020);
     const pal1023=bridgePalette1023(d),accent=pal1023.accent,
       wood1023=pal1023.wood,stone1023=pal1023.stone;
+    const cam1024=dy=>bridgeCamber1024(len,dy,kind1022);
     const rr=(px,py,pw,ph,r)=>{
       g.beginPath();g.moveTo(px+r,py);
       g.lineTo(px+pw-r,py);g.quadraticCurveTo(px+pw,py,px+pw,py+r);
@@ -2145,7 +2173,8 @@ v1022 Eron bridges still warped/unnatural, too few,
          completely open. */
       const segs=bridgeSegments1019(len);
       const seg=seg1020;
-      const y0=cy+seg.y0,y1=cy+seg.y1;
+      const y0=cy+seg.y0-cam1024(seg.y0),
+        y1=cy+seg.y1-cam1024(seg.y1);
       for(const side of[-1,1]){
         const px=cx+side*bg.rail;
         g.lineCap='round';
@@ -2163,7 +2192,8 @@ v1022 Eron bridges still warped/unnatural, too few,
            keeps the entrance open and the axis true */
         if(seg.index===0||seg.index===segs.length-1){
           const wy=seg.index===0?y0:y1;
-          const ey=seg.index===0?top+8:bottom-8;
+          const ey=(seg.index===0?top+8:bottom-8)-
+            cam1024((seg.index===0?top+8:bottom-8)-cy);
           const ex2=cx+side*(half-7);
           for(const lift of[52,30]){
             g.strokeStyle=wood1023[0];g.lineWidth=9;
@@ -2183,7 +2213,7 @@ v1022 Eron bridges still warped/unnatural, too few,
            the rails, district accent blooms, never on deck */
         if(kind1022==='garden'&&seg.index>0&&
            seg.index<segs.length-1){
-          const fy=(y0+y1)/2;
+          const fy=(y0+y1)/2; /* already camber-lifted */
           g.fillStyle=wood1023[3];
           g.fillRect(px-side*16-4,fy-34,26,12);
           g.fillStyle=accent;
@@ -2197,12 +2227,14 @@ v1022 Eron bridges still warped/unnatural, too few,
           g.stroke();}
         if(seg.index===0)post(px,y0,76);
         post(px,y1,seg.index===segs.length-1?76:58);
-        if(seg.index===0)lantern(px+side*25,top+34,side);
+        if(seg.index===0)
+          lantern(px+side*25,top+34-cam1024(top+34-cy),side);
         if(seg.index===segs.length-1)
-          lantern(px+side*25,bottom-62,side);
+          lantern(px+side*25,bottom-62-cam1024(bottom-62-cy),
+            side);
         g.fillStyle=accent;
         for(const fy of[.34,.66]){
-          const by2=top+len*fy-58;
+          const by2=top+len*fy-58-cam1024(top+len*fy-cy);
           if(by2<y0-58||by2>=y1-58)continue;
           g.beginPath();g.moveTo(px-side*4,by2);
           g.lineTo(px-side*24,by2+7);
@@ -2320,11 +2352,23 @@ v1022 Eron bridges still warped/unnatural, too few,
        in the water with cross braces -- never a flat slab */
     g.fillStyle=wood1023[0];
     g.beginPath();
-    g.moveTo(cx+half,top);g.lineTo(cx+half+11,top+11);
-    g.lineTo(cx+half+11,bottom+11);g.lineTo(cx+half,bottom);
+    for(let i1024=0;i1024<=8;i1024++){
+      const yy1024=top+len*i1024/8;
+      const xx1024=cx+half,yl1024=yy1024-cam1024(yy1024-cy);
+      if(i1024===0)g.moveTo(xx1024,yl1024);
+      else g.lineTo(xx1024,yl1024);}
+    for(let i1024=8;i1024>=0;i1024--){
+      const yy1024=top+len*i1024/8;
+      g.lineTo(cx+half+11,yy1024+11-cam1024(yy1024-cy));}
     g.closePath();g.fill();
-    g.fillStyle=wood1023[3];
-    g.fillRect(cx+half,top,4,len);
+    g.strokeStyle=wood1023[3];g.lineWidth=4;g.lineCap='round';
+    g.beginPath();
+    for(let i1024=0;i1024<=8;i1024++){
+      const yy1024=top+len*i1024/8;
+      const yl1024=yy1024-cam1024(yy1024-cy);
+      if(i1024===0)g.moveTo(cx+half+2,yl1024);
+      else g.lineTo(cx+half+2,yl1024);}
+    g.stroke();
     g.fillStyle=wood1023[3];
     g.beginPath();
     g.moveTo(cx-half,bottom);g.lineTo(cx+half,bottom);
@@ -2357,14 +2401,26 @@ v1022 Eron bridges still warped/unnatural, too few,
     g.lineTo(cx-half+8,top+len*.70+30);g.stroke();
     /* plank deck: straight axis, worn centre, gentle light
        toward the middle, no warp and no crossbar entrance */
-    g.fillStyle=wood1023[0];rr(cx-half,top,half*2,len,3);g.fill();
+    g.fillStyle=wood1023[0];g.beginPath();
+    for(let i1024=0;i1024<=8;i1024++){
+      const yy1024=top+len*i1024/8;
+      const yl1024=yy1024-cam1024(yy1024-cy);
+      if(i1024===0)g.moveTo(cx-half,yl1024);
+      else g.lineTo(cx-half,yl1024);}
+    for(let i1024=8;i1024>=0;i1024--){
+      const yy1024=top+len*i1024/8;
+      g.lineTo(cx+half,yy1024-cam1024(yy1024-cy));}
+    g.closePath();g.fill();
     /* v1022 boards across the walking axis, like a real
        footbridge: longitudinal strips read as a floor slab
        laid on grass. Staggered joints + grain + nails. */
-    const tones=[wood1023[2],'#9c6a39',wood1023[2],'#936336'];
+    const tones=[wood1023[2],wood1023[1],wood1023[2],
+      wood1023[1]]; /* district wood, no shared hardcoded tone */
     let row1022=0;
-    for(let py2=top+5;py2<bottom-12;py2+=24,row1022++){
-      const ph=Math.min(21,bottom-5-py2);
+    for(let base1024=top+5;base1024<bottom-12;
+        base1024+=24,row1022++){
+      const py2=base1024-cam1024(base1024+12-cy);
+      const ph=Math.min(21,bottom-5-base1024);
       g.fillStyle=tones[(row1022+d)%4];
       rr(cx-half+7,py2,half*2-14,ph,4);g.fill();
       g.strokeStyle='rgba(84,52,24,.40)';g.lineWidth=2;
@@ -2383,23 +2439,31 @@ v1022 Eron bridges still warped/unnatural, too few,
     /* support beams under the boards, felt at the edges */
     g.fillStyle='rgba(62,38,18,.28)';
     for(let py=top+34;py<bottom-18;py+=58)
-      g.fillRect(cx-half+7,py,half*2-14,7);
+      g.fillRect(cx-half+7,py-cam1024(py-cy),half*2-14,7);
     const archGlow=g.createLinearGradient(0,top,0,bottom);
     archGlow.addColorStop(0,'rgba(255,226,170,.03)');
     archGlow.addColorStop(.5,'rgba(255,226,170,.14)');
     archGlow.addColorStop(1,'rgba(255,226,170,.03)');
     g.fillStyle=archGlow;rr(cx-half+7,top+5,half*2-14,len-10,5);
     g.fill();
-    g.fillStyle='rgba(255,238,196,.09)';
-    g.fillRect(cx-22,top+8,44,len-16);
-    g.fillStyle='rgba(70,44,20,.16)';
-    g.fillRect(cx-31,top+8,6,len-16);
-    g.fillRect(cx+25,top+8,6,len-16);
+    for(let i1024=0;i1024<8;i1024++){
+      const yy1024=top+8+(len-16)*i1024/8;
+      const yl1024=yy1024-cam1024(yy1024-cy);
+      g.fillStyle='rgba(255,238,196,.09)';
+      g.fillRect(cx-22,yl1024,44,(len-16)/8+1);
+      g.fillStyle='rgba(70,44,20,.16)';
+      g.fillRect(cx-31,yl1024,6,(len-16)/8+1);
+      g.fillRect(cx+25,yl1024,6,(len-16)/8+1);}
     /* side beams the rails stand on */
     for(const side of[-1,1]){
       const bx2=side<0?cx-half:cx+half-15;
-      g.fillStyle=wood1023[3];g.fillRect(bx2,top,15,len);
-      g.fillStyle=wood1023[2];g.fillRect(bx2+2,top,4,len);}
+      for(let i1024=0;i1024<8;i1024++){
+        const yy1024=top+len*i1024/8;
+        const yl1024=yy1024-cam1024(yy1024-cy);
+        g.fillStyle=wood1023[3];
+        g.fillRect(bx2,yl1024,15,len/8+2);
+        g.fillStyle=wood1023[2];
+        g.fillRect(bx2+2,yl1024,4,len/8+2);}}
     /* v1023 threshold step at both entrances: dark board,
        metal strips, worn centre -- crossing reads as a step
        onto the deck, never a slab edge */
@@ -4091,6 +4155,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       bridgeWingWalls1023:true,bridgeThreshold1023:true,
       bridgeRiprap1023:true,bridgeReflection1023:true,
       bridgeDistrictMaterial1023:true,
+      bridgeCamber1024:true,bridgeCount1024:50,
+      bridgeDeckCamber1024:true,bridgeRailCamber1024:true,
+      bridgeThresholdFlat1024:true,
       blueWaterBetween1021:true,tightApron1021:true,
       strongContactShadow1021:true,ungriddedGround1021:true,
       emptyPlotPad1021:true,heroBehindLabelOnly1021:true,
@@ -4132,6 +4199,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       bridgePostYs:bridgePostYs1019,
       bridgeRoute:bridgeRoute1020,bridgeKind:bridgeKind1022,
       bridgePalette:bridgePalette1023,
+      bridgeCamber:bridgeCamber1024,
       bridgePiece:bridgePiece1015,
       stoneLane:stoneLane1020,bakeSoftProp:bakeSoftProp1021};
 })();
