@@ -177,12 +177,19 @@
       if(n)p=[n.x,n.y+6]}
     else return;
     if(dist(hero.x,hero.y,p[0],p[1])>=340)return;
-    x.save();x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
-    x.beginPath();x.ellipse(p[0],p[1],34+Math.sin(T*5)*3,
-      10+Math.sin(T*5),0,0,7);x.stroke();
-    x.strokeStyle='#ffd75e';x.lineWidth=3.4;x.beginPath();
-    x.ellipse(p[0],p[1],34+Math.sin(T*5)*3,
-      10+Math.sin(T*5),0,0,7);x.stroke();x.restore()}
+    /* v1033 live: yellow ellipse floated separate at the north
+       entrance; irregular stone ring seated on the ground */
+    const pts1033=[[-34,0],[-23,-7],[-8,-10],[11,-9],[27,-5],
+      [34,1],[23,7],[7,10],[-14,9],[-28,5]];
+    const path1033=()=>{x.beginPath();pts1033.forEach((pt,i)=>{
+      const qx=p[0]+pt[0],qy=p[1]+pt[1];
+      i?x.lineTo(qx,qy):x.moveTo(qx,qy)});x.closePath()};
+    x.save();x.lineJoin='round';
+    x.fillStyle='rgba(10,16,6,.34)';path1033();x.fill();
+    x.strokeStyle='rgba(20,12,0,.85)';x.lineWidth=6;
+    path1033();x.stroke();
+    x.strokeStyle='#ffd75e';x.lineWidth=3.4;
+    path1033();x.stroke();x.restore()}
   function livingEnts(ents,sceneId){
     for(const n of placeNpcs())
       ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
@@ -472,23 +479,39 @@
   frame=function(now){labelQueue.length=0;try{prevFrame(now)}finally{flushLabels()}}; /* v900 labels flush even if a piece faults */
   /* hero ring: contact shadow + back arc before body, gold front arc
      with dark outline after body, bigger and glued to feet */
+  /* v1033 live v1031: this active layer overrode the hero ring
+     with a faint .18 ellipse, so no dark shadow showed under
+     the feet and the ring read as a floating yellow oval.
+     Directional polygon contact shadow + irregular stone ring
+     glued to the feet, back half before body, front after. */
+  const heroPts1033=[[-36,1],[-25,-6],[-9,-10],[12,-9],
+    [28,-4],[36,2],[24,8],[7,11],[-15,10],[-29,6]];
+  const heroPath1033=(front1033)=>{
+    const pts=front1033?heroPts1033.slice(4).concat([heroPts1033[0]]):
+      heroPts1033.slice(0,6);
+    x.beginPath();pts.forEach((pt,i)=>{
+      const qx=hero.x+pt[0],qy=hero.y+pt[1];
+      i?x.lineTo(qx,qy):x.moveTo(qx,qy)})};
   drawHeroRing=function(){
-    x.save();x.setLineDash([]);x.lineCap='round';
-    x.fillStyle='rgba(20,26,12,.18)';x.beginPath(); /* v849 no black-hole ellipse */
-    x.ellipse(hero.x,hero.y+7,28,8.5,0,0,7);x.fill();
-    x.strokeStyle='rgba(20,12,0,.75)';x.lineWidth=6;x.beginPath();
-    x.ellipse(hero.x,hero.y+6,36,11,0,Math.PI,Math.PI*2);x.stroke();
-    x.strokeStyle='rgba(255,215,94,.85)';x.lineWidth=3.6;x.beginPath();
-    x.ellipse(hero.x,hero.y+6,36,11,0,Math.PI,Math.PI*2);x.stroke();
+    x.save();x.setLineDash([]);x.lineCap='round';x.lineJoin='round';
+    x.fillStyle='rgba(8,14,5,.52)';x.beginPath();
+    heroPts1033.forEach((pt,i)=>{
+      const qx=hero.x+pt[0]*1.16+8,qy=hero.y+pt[1]*1.22+5;
+      i?x.lineTo(qx,qy):x.moveTo(qx,qy)});
+    x.closePath();x.fill();
+    x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
+    heroPath1033(false);x.stroke();
+    x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=3.6;
+    heroPath1033(false);x.stroke();
     x.restore()};
   const prevDrawHero=drawHero;
   drawHero=function(alpha){
     prevDrawHero(alpha);
-    x.save();x.setLineDash([]);x.lineCap='round';
-    x.strokeStyle='rgba(20,12,0,.85)';x.lineWidth=6.4;x.beginPath();
-    x.ellipse(hero.x,hero.y+6,36,11,0,0,Math.PI);x.stroke();
-    x.strokeStyle='#ffd75e';x.lineWidth=4;x.beginPath();
-    x.ellipse(hero.x,hero.y+6,36,11,0,0,Math.PI);x.stroke();
+    x.save();x.setLineDash([]);x.lineCap='round';x.lineJoin='round';
+    x.strokeStyle='rgba(20,12,0,.85)';x.lineWidth=6.4;
+    heroPath1033(true);x.stroke();
+    x.strokeStyle='#ffd75e';x.lineWidth=4;
+    heroPath1033(true);x.stroke();
     x.restore()};
   /* FPS display: stable p10 instead of one-frame worst */
   if(window.__fpsStats){

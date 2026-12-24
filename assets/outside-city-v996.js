@@ -1,4 +1,5 @@
-/* v1032 faster entry/purchase/FPS; v1031 live v1028: entry timeout then online, outside stayed, FPS city2-3 outside3-6, main bridge flat/camber unclear, rails low, quarter label over hero name, no shadow under hero, black ovals grass/garden, quarter panel opened/closed with no buy button seen. Roots: rails were straight chords at 58/34px and deck rows flat rectangles, hero name plate bypassed label999 boxes, quarter panel never offered its nearest empty plot, hero contact shadow too faint/small, ground tint patches still dark ovals. Now taller curved rails/posts following camber, sloped deck rows, hero name reserved in label stack, quarter/district panels offer nearest empty plot claim instantly (existing claimPlot, no extra screen button), stronger directional hero shadow, ground patches lightened/irregular, FPS light start kept. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
+/* v1033 faster/better: instant local-hero entry (no account/deferred wait), hedged idempotent claim, idle-only ground prefetch; live v1031 FPS6-18 avg8-16, plot bridge crossed, entrance lantern/post base stuck, rail not crossed, yellow oval separate/floating at north entrance, ring under feet, no dark hero shadow, black/brown oval pits on grass, plot49 buy200 view-only coins506. Roots: active map-root ring was faint ellipse, entry return post+inward lantern sat in bridge mouth, district tint/garden/pad textures too dark. Now polygon shadow/ring, mouth post deleted + lantern on rail post, ground tints lightened. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
+   v1032 faster entry/purchase/FPS; v1031 live v1028: entry timeout then online, outside stayed, FPS city2-3 outside3-6, main bridge flat/camber unclear, rails low, quarter label over hero name, no shadow under hero, black ovals grass/garden, quarter panel opened/closed with no buy button seen. Roots: rails were straight chords at 58/34px and deck rows flat rectangles, hero name plate bypassed label999 boxes, quarter panel never offered its nearest empty plot, hero contact shadow too faint/small, ground tint patches still dark ovals. Now taller curved rails/posts following camber, sloped deck rows, hero name reserved in label stack, quarter/district panels offer nearest empty plot claim instantly (existing claimPlot, no extra screen button), stronger directional hero shadow, ground patches lightened/irregular, FPS light start kept. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
    v1028 live v1025/v1026/v1027: FPS2-13, destination ring
    stretched/clipped under entities, name displaced off the
    cambered deck, transparent irregular shadow spots, labels
@@ -1253,7 +1254,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         const px=gx+rowOff+((h%173)-52),
           py=gy+((h>>7)%157)-18;
         if(h%100<38){
-          g.globalAlpha=.028+((h>>11)%3)/100; /* v1031 no black oval spots on grass/garden */
+          g.globalAlpha=.010+((h>>11)%2)/100; /* v1033 live black/brown pits: patch tint barely-there */
           g.fillStyle=GROUND_TINT1010[d-1];
           const prx=42+((h>>13)%62),pry=17+((h>>19)%24);
           g.beginPath();
@@ -1262,7 +1263,7 @@ v1022 Eron bridges still warped/unnatural, too few,
             const qx=px+pt[0]*prx,qy=py+pt[1]*pry;
             i?g.lineTo(qx,qy):g.moveTo(qx,qy)});
           g.closePath();g.fill();
-          g.globalAlpha=.34;g.strokeStyle=GROUND_TINT1010[d-1];
+          g.globalAlpha=.18;g.strokeStyle=GROUND_TINT1010[d-1];
           g.lineWidth=2.4;g.lineCap='round';
           for(let i=0;i<4;i++){
             const tx=px+((h>>(i*4+3))%73)-36;
@@ -1303,7 +1304,7 @@ v1022 Eron bridges still warped/unnatural, too few,
        ENV_TYPES[pr.type]===undefined)return false;
     const size=Math.round(pr.size),idx=ENV_TYPES[pr.type];
     g.save();
-    g.fillStyle='rgba(14,20,8,.26)';
+    g.fillStyle='rgba(14,20,8,.15)';
     g.beginPath();
     g.moveTo(pr.x-size*.30,pr.y+2);
     g.lineTo(pr.x+size*.34,pr.y);
@@ -1331,7 +1332,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       g.save();g.beginPath();g.rect(ix0,iy0,ix1-ix0,iy1-iy0);
       g.clip();
       g.fillStyle=GROUND_TINT1010[d-1];
-      g.globalAlpha=.34;g.fillRect(ix0,iy0,ix1-ix0,iy1-iy0);
+      g.globalAlpha=.15;g.fillRect(ix0,iy0,ix1-ix0,iy1-iy0); /* v1033 district tint no longer darkens texture into pits */
       g.globalAlpha=.94;
       fillTex996(g,texture996(DISTRICT_TEX[d-1]),
         ix0,iy0,ix1,iy1);
@@ -1463,7 +1464,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           g.closePath();g.clip();
           g.fillStyle='rgba(150,116,72,.62)';
           g.fillRect(pos.x-220,pos.y-140,440,280);
-          g.globalAlpha=.38;
+          g.globalAlpha=.20;
           fillTex996(g,texture996('ironGround'),
             pos.x-220,pos.y-140,pos.x+220,pos.y+140);
           g.globalAlpha=1;g.restore();
@@ -1494,9 +1495,9 @@ v1022 Eron bridges still warped/unnatural, too few,
           if(!hit1004(gx-330,cy-220,gx+330,cy+220))continue;
           for(const sx of[-190,190]){
             g.save();bedPath1020(g,gx+sx,cy,150,205);g.clip();
-            g.fillStyle='rgba(110,88,52,.34)'; /* v1027 soft garden bed */
+            g.fillStyle='rgba(110,88,52,.18)'; /* v1033 garden bed not a dark pit */
             g.fillRect(gx+sx-150,cy-205,300,410);
-            g.globalAlpha=.42;
+            g.globalAlpha=.20;
             fillTex996(g,texture996('ironGround'),
               gx+sx-155,cy-210,gx+sx+155,cy+210);
             g.globalAlpha=1;g.restore();
@@ -1757,18 +1758,24 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
     if(!missing.length)return;
     prefetch997=true;
-    const run=()=>{
+    const run=(deadline1033)=>{
+      /* v1033 FPS: timeout:500 forced chunk builds into busy
+         frames; build only in real idle time, one per idle */
+      if(deadline1033&&!deadline1033.didTimeout&&
+         deadline1033.timeRemaining&&
+         deadline1033.timeRemaining()<10){
+        requestIdleCallback(run,{timeout:2500});return;}
       const m=missing.shift();
       try{groundChunk996(m[0],m[1])}catch(e){}
       if(missing.length){
         if(typeof requestIdleCallback==='function')
-          requestIdleCallback(run,{timeout:500});
-        else setTimeout(run,60);
+          requestIdleCallback(run,{timeout:2500});
+        else setTimeout(run,160);
       }else prefetch997=false;
     };
     if(typeof requestIdleCallback==='function')
-      requestIdleCallback(run,{timeout:500});
-    else setTimeout(run,60);
+      requestIdleCallback(run,{timeout:2500});
+    else setTimeout(run,160);
   }
   function drawGround996(vx0,vy0,vx1,vy1){
     let ex0=Math.max(0,vx0),ey0=Math.max(0,vy0);
@@ -2377,12 +2384,15 @@ v1022 Eron bridges still warped/unnatural, too few,
             g.strokeStyle=wood1023[2];g.lineWidth=5;
             g.beginPath();g.moveTo(ex2,wy-lift-2);
             g.lineTo(ex2,ey-lift+4);g.stroke();}
-          post(ex2,ey+10,kind1022==='avenue'?86:76);
+          /* v1033 live: entry-return corner post + lantern base
+             sat in the mouth and stuck the hero; return rail
+             ends free, first rail post (inset 28) carries it */
           if(kind1022==='avenue'){
-            /* stone cap on the grand avenue corner posts */
+            const capY1033=seg.index===0?y0:y1;
             g.fillStyle='#9a927f';
-            g.fillRect(ex2-13,ey-82,26,9);
-            g.fillStyle='#c9c0aa';g.fillRect(ex2-13,ey-82,26,4);}
+            g.fillRect(px-13,capY1033-105,26,9);
+            g.fillStyle='#c9c0aa';
+            g.fillRect(px-13,capY1033-105,26,4);}
         }
         /* v1022 garden bridges carry flower boxes + vines on
            the rails, district accent blooms, never on deck */
@@ -2403,9 +2413,9 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(seg.index===0)post(px,y0,96);
         post(px,y1,seg.index===segs.length-1?96:86); /* v1031 posts carry tall rail */
         if(seg.index===0)
-          lantern(px-side*4,top+34-cam1024(top+34-cy),side); /* v1027 lamp on post, never over water */
+          lantern(px+side*5,top+34-cam1024(top+34-cy),side); /* v1033 lamp on outer post face, never in entrance mouth */
         if(seg.index===segs.length-1)
-          lantern(px-side*4,bottom-62-cam1024(bottom-62-cy),
+          lantern(px+side*5,bottom-62-cam1024(bottom-62-cy),
             side);
         g.fillStyle=accent;
         for(const fy of[.34,.66]){
@@ -3538,9 +3548,10 @@ v1022 Eron bridges still warped/unnatural, too few,
         try{e.f();x.restore()}catch(err){
           try{x.restore()}catch(_e){}
         }
-        x.globalAlpha=1;
-        x.globalCompositeOperation='source-over';
-        x.shadowBlur=0;if(x.setLineDash)x.setLineDash([]);
+        if(x.globalAlpha!==1)x.globalAlpha=1;
+        if(x.globalCompositeOperation!=='source-over')
+          x.globalCompositeOperation='source-over';
+        if(x.shadowBlur)x.shadowBlur=0; /* v1033 FPS state resets only when changed */
       }
       /* v1028 destination ring complete over the ground:
          drawn under entities it was stretched/clipped by
@@ -4573,7 +4584,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       claimAuthRefresh1030:true,bridgeCount1030:50,
       bridgeTallCurvedRail1031:true,bridgeCamberFelt1031:true,
       heroNameReserved1031:true,quarterPanelBuy1031:true,
-      heroShadow1031:true,noBlackOval1031:true,bridgeCount1031:50,instantCachedEntry1032:true,claimWaitsSdk1032:true,
+      heroShadow1031:true,noBlackOval1031:true,bridgeCount1031:50,instantCachedEntry1032:true,claimWaitsSdk1032:true,instantLocalHero1033:true,claimHedged1033:true,idlePrefetch1033:true,heroShadow1033:true,noFloatingOval1033:true,noDarkPit1033:true,bridgeMouthFree1033:true,bridgeCount1033:50,
       claimNoInProgress1029:true,bridgeCount1029:50,
       bridgeActiveRendererLift1026:true,
       bridgeFeetOnDeck1025:true,
@@ -4657,33 +4668,59 @@ v1022 Eron bridges still warped/unnatural, too few,
       wait1029(ms).then(()=>{throw new Error('claim-timeout')})]);
   }
   async function claimRpc1029(d,p,tries){
-    let last=null;
-    for(let i=0;i<tries;i++){
+    /* v1033 hedged claim: sequential 4.5+3.5+3.5s attempts
+       still read as slow/stuck on a 504 gateway. The server
+       claim is idempotent (already_owned, coins once), so a
+       second attempt starts after 650ms and a third after
+       1500ms only if none has answered; first success wins,
+       deterministic answers return at once. */
+    const attempt1033=async()=>{
       try{
         const r=await rpc1029('etranom_outside_claim_v217',
-          {p_district:d,p_plot:p,p_name:profileName},i?3500:4500);
+          {p_district:d,p_plot:p,p_name:profileName},3000);
         if(!r.error)return{ok:true,data:r.data};
-        last=r.error;
-        if(/jwt|401|unauthorized|session/i.test(
-            String(last&&last.message||last))&&
-           typeof window!=='undefined'&&
-           window.__etranomRefresh1030&&i<tries-1){
-          /* v1030 expired token after cached entry: refresh
-             once, then the same idempotent claim retries */
-          await Promise.race([
-            Promise.resolve(window.__etranomRefresh1030())
-              .catch(()=>false),
-            wait1029(6000)]);
-          continue;
-        }
-        if(!transient1029(last))return{ok:false,error:last};
-      }catch(e){
-        last=e;
-        if(!transient1029(last))return{ok:false,error:last};
-      }
-      if(i<tries-1)await wait1029(250*(i+1));
+        return{ok:false,error:r.error};
+      }catch(e){return{ok:false,error:e}}
+    };
+    const run1033=async()=>{
+      const delays1033=[0,650,1500].slice(0,Math.max(1,tries));
+      let cancelled1033=false;
+      const pending1033=delays1033.map((delay,i)=>
+        wait1029(delay).then(()=>cancelled1033?
+          {ok:false,error:new Error('claim-cancelled')}:
+          attempt1033()));
+      let settled1033=0,deterministic1033=null,last1033=null;
+      return await new Promise(resolve=>{
+        let done1033=false;
+        const finish1033=v=>{if(!done1033){done1033=true;resolve(v)}};
+        for(const pr of pending1033)pr.then(r=>{
+          settled1033++;
+          if(r.ok)return finish1033(r);
+          last1033=r.error;
+          if(!transient1029(r.error)&&
+             !/jwt|401|unauthorized|session/i.test(
+               String(r.error&&r.error.message||r.error)))
+            deterministic1033=r;
+          if(deterministic1033){
+            cancelled1033=true;
+            return finish1033(deterministic1033);}
+          if(settled1033>=pending1033.length)
+            finish1033(deterministic1033||
+              {ok:false,error:last1033,transient:true});
+        });
+      });
+    };
+    let r=await run1033();
+    if(!r.ok&&/jwt|401|unauthorized|session/i.test(
+        String(r.error&&r.error.message||r.error))&&
+       typeof window!=='undefined'&&
+       window.__etranomRefresh1030){
+      await Promise.race([
+        Promise.resolve(window.__etranomRefresh1030())
+          .catch(()=>false),wait1029(3000)]);
+      r=await run1033();
     }
-    return{ok:false,error:last,transient:true};
+    return r;
   }
   function warmFlush1029(){
     if(typeof proofFlush292!=='function')return;
@@ -4700,6 +4737,16 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(!mine&&typeof S!=='undefined'&&S.coins>=houseCost(1))
           warmFlush1029();
       }catch(e){}
+      return r;
+    };
+  }
+  if(typeof openPanel==='function'){
+    const prevOpenPanel1033=openPanel;
+    openPanel=function(html,kind){
+      const r=prevOpenPanel1033(html,kind);
+      try{if(String(html).includes('claimPlot(')&&
+         typeof S!=='undefined'&&S.coins>=houseCost(1))
+        warmFlush1029()}catch(e){}
       return r;
     };
   }
@@ -4730,7 +4777,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const ready1032=typeof window!=='undefined'&&
         window.__supabaseReady1032?await Promise.race([
           window.__supabaseReady1032,
-          wait1029(6000).then(()=>false)]):false;
+          wait1029(4000).then(()=>false)]):false;
       if(!ready1032||typeof supabase==='undefined'||!supabase){
         buyButton1029(d,p,false);
         return toast('اتصال سرور کند است؛ سکه‌ات کم نشده، دوباره بزن.');}
@@ -4749,7 +4796,7 @@ v1022 Eron bridges still warped/unnatural, too few,
          by itself, Eron never sees the error */
       if(typeof proofFlush292==='function')
         await Promise.race([Promise.resolve(proofFlush292())
-          .catch(()=>{}),wait1029(4000)]);
+          .catch(()=>{}),wait1029(2500)]);
       if(!current1029())return;
       r=await claimRpc1029(d,p,2);
       if(!current1029())return;
@@ -4758,7 +4805,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       /* response lost: the claim may have landed; ask the map,
          then re-claim once to read back the true coins */
       try{
-        const m=await rpc1029('etranom_outside_map_v217',{},3000);
+        const m=await rpc1029('etranom_outside_map_v217',{},2000);
         const rows=m&&Array.isArray(m.data)?m.data:[];
         const mine=rows.find(v=>v.mine);
         if(mine&&mine.district===d&&mine.plot===p){
@@ -4826,7 +4873,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     noBlockingFlush:true,attemptTimeout:true,
     transientOnlyRetry:true,idempotentRetry:true,
     insufficientFlushRetry:true,lostResponseRecovery:true,
-    doubleTapSilent:true,noInProgressToast:true,
+    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,
     buttonInstant:true,carpenterImmediate:true,
     mapRefreshBackground:true,extraButton:false,newSql:false};
 })();
