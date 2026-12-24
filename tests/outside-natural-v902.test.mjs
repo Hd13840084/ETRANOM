@@ -3,9 +3,9 @@ import fs from 'node:fs';
 const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-natural-v902.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-city-composition-v950/);
+assert.match(idx,/2026-12-24-outside-live-faults-v951/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
-assert.match(idx,/outside-natural-v902\.js\?v=950/);
+assert.match(idx,/outside-natural-v902\.js\?v=951/);
 /* black-screen root: deferred scripts ready, auth always released,
    scene/minimap/findNear faults isolated from the FPS-only page */
 assert.match(idx,/document\.readyState==='loading'.*DOMContentLoaded/s);
@@ -42,7 +42,7 @@ for(const ghost of ['[520,430,610,520]','[790,285,880,375]',
   assert.ok(!mod.includes(ghost),ghost);
 assert.match(mod,/cleanCrops:true/);
 assert.match(mod,/chunkCache:true/);
-assert.match(mod,/globalAlpha=\.14/); /* v950 yard ghost fainter */
+assert.match(mod,/globalAlpha=\.07/); /* v950 yard ghost fainter */
 assert.match(mod,/fill only the visible segment/);
 assert.match(mod,/readySig902/);
 assert.match(mod,/drawRichPlotGround900=function/);

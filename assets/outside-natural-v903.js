@@ -61,7 +61,7 @@
   function water903(){
     if(!waterTile903)
       /* actual Rootwood pond water + lilies, no bridge/person */
-      waterTile903=makeTile903(rootPlate903,[95,1160,210,1205],165,75); /* v949 half-size water tile: lilies city scale, not giant */ /* v945 pure pond water: old crop included the grassy shore, tiled into checker bands */
+      waterTile903=makeTile903(rootPlate903,[95,1160,210,1205],110,50); /* v951 lilies below city scale, never giant */ /* v945 pure pond water: old crop included the grassy shore, tiled into checker bands */
     return waterTile903;
   }
   function fillMirrored903(tile,vx0,vy0,vx1,vy1,tw,th){
@@ -118,8 +118,8 @@
         x.fillStyle='rgba(96,150,74,.85)';x.fill();
         blob903(w.x,w.y,w.rx,w.ry,d*1.7,.985);
         x.clip();
-        if(tile)fillMirrored903(tile,w.x-w.rx,w.y-w.ry,
-          w.x+w.rx,w.y+w.ry,165,75);
+        if(tile){fillMirrored903(tile,w.x-w.rx,w.y-w.ry,
+          w.x+w.rx,w.y+w.ry,110,50);x.fillStyle='rgba(46,122,184,.30)';x.fillRect(w.x-w.rx,w.y-w.ry,w.rx*2,w.ry*2)} /* v951 blue wash mutes lily checker */
         else{x.fillStyle='#2e7ab8';
           x.fillRect(w.x-w.rx,w.y-w.ry,w.rx*2,w.ry*2)}
         x.fillStyle='rgba(150,225,255,.16)';
@@ -139,8 +139,8 @@
           x.lineTo(w.x+Math.sin(py*.01)*18,py);
         x.lineTo(w.x+w.w,w.y);x.lineTo(w.x+w.w,w.y+w.h);
         x.closePath();x.clip();
-        if(tile)fillMirrored903(tile,Math.max(w.x,vx0),Math.max(w.y,vy0),
-          Math.min(w.x+w.w,vx1),Math.min(w.y+w.h,vy1),165,75);
+        if(tile){fillMirrored903(tile,Math.max(w.x,vx0),Math.max(w.y,vy0),
+          Math.min(w.x+w.w,vx1),Math.min(w.y+w.h,vy1),110,50);x.fillStyle='rgba(46,122,184,.30)';x.fillRect(Math.max(w.x,vx0),Math.max(w.y,vy0),Math.min(w.x+w.w,vx1)-Math.max(w.x,vx0),Math.min(w.y+w.h,vy1)-Math.max(w.y,vy0))} /* v951 sea wash */
         else{x.fillStyle='#2e7ab8';x.fillRect(w.x,w.y,w.w,w.h)}
       }else{
         /* river: shore stroke under actual water pattern, bridge clear */
@@ -178,7 +178,7 @@
        !plateReady(envAtlas))return false;
     x.save();
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-    x.drawImage(envAtlas,802,299,34,199,px-9,py-h,18,h); /* v945 whole pure post to its foot: old crop cut mid-post and included rail stubs */
+    x.drawImage(envAtlas,802,299,34,199,px-7,py-h,14,h); /* v951 post not stretched, city waist scale */
     x.restore();return true;
   }
   function fenceRail903(x0,y0,x1,y1){
@@ -193,7 +193,7 @@
   }
   function fenceRun903(x0,y0,x1,y1){
     const len=Math.hypot(x1-x0,y1-y0);
-    const n=Math.max(1,Math.round(len/82)); /* v945 wider post spacing, less crowded */
+    const n=Math.max(1,Math.round(len/96)); /* v951 sparse posts, rich not crowded */
     x.save();x.strokeStyle='rgba(20,26,12,.20)';
     x.lineWidth=10;x.lineCap='round';x.beginPath();
     x.moveTo(x0,y0+5);x.lineTo(x1,y1+5);x.stroke(); /* v941 contact shadow follows run, no floating ellipse */
@@ -201,11 +201,11 @@
     for(let i=0;i<n;i++){
       const ax=x0+(x1-x0)*i/n,ay=y0+(y1-y0)*i/n;
       const bx=x0+(x1-x0)*(i+1)/n,by=y0+(y1-y0)*(i+1)/n;
-      fenceRail903(ax,ay-46,bx,by-46);
-      fenceRail903(ax,ay-24,bx,by-24);
+      fenceRail903(ax,ay-36,bx,by-36);
+      fenceRail903(ax,ay-18,bx,by-18); /* v951 rails inside waist-high posts */
     }
     for(let i=0;i<=n;i++)
-      fencePost903(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,62); /* v945 fence waist-high like city, never huge/stretched */
+      fencePost903(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,48); /* v951 fence below hero waist, never huge/stretched */
   }
   window.__drawPlotFence903=function(d,p,q,mine,occ){
     /* one continuous fence on the collision rounded rect:
@@ -215,12 +215,12 @@
     fenceRun903(q.x+132,q.y-158,q.x+165,q.y+172);
     fenceRun903(q.x-165,q.y+172,q.x-76,q.y+172);
     fenceRun903(q.x+76,q.y+172,q.x+165,q.y+172);
-    fencePost903(q.x-76,q.y+172,70);
-    fencePost903(q.x+76,q.y+172,70);
+    fencePost903(q.x-76,q.y+172,54);
+    fencePost903(q.x+76,q.y+172,54); /* v951 gate posts city scale */
     /* sign: actual stone + post, label glued above */
     if(typeof drawEnvSpriteAt==='function')
       drawEnvSpriteAt('stone',q.x+133,q.y+158,60,d*3+p);
-    fencePost903(q.x+133,q.y+128,56);
+    fencePost903(q.x+133,q.y+128,44); /* v951 sign post city scale */
     if(window.__plotBand857&&
        (mine||occ||dist(q.x,q.y,hero.x,hero.y)<520))
       label(q.x+134,q.y+62,'قطعه '+fa(p),'#fff2c4',23,true);

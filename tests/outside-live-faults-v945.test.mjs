@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-city-composition-v950/);
+assert.match(idx,/2026-12-24-outside-live-faults-v951/);
 assert.match(idx,/outside-live-faults-v945\.js\?v=945/);
 assert.match(idx,/map-root-v820\.js\?v=945/);
 /* labels glued: overlap hidden, never displaced */
@@ -16,12 +16,12 @@ assert.match(n902,/ROAD902=\[665,300,725,390\]/);
 assert.match(n902,/function seamless902/);
 assert.ok(!n902.includes("off=((gy&1)?tw/2:0)"),'no brick-offset seam');
 const n903=read('assets/outside-natural-v903.js');
-assert.match(n903,/\[95,1160,210,1205\],165,75/);
+assert.match(n903,/\[95,1160,210,1205\],110,50/);
 assert.match(n903,/function seamless903/);
 assert.ok(!n903.includes("off=((gy&1)?tw/2:0)"));
 /* fence whole post, city scale */
 assert.match(n903,/802,299,34,199/);
-assert.match(n903,/i\/n,62\)/);
+assert.match(n903,/i\/n,48\)/);
 assert.ok(!n903.includes('800,306,42,122'),'mid-post crop deleted');
 /* declutter: real city pieces, simple shapes deleted */
 assert.match(read('assets/env-props-v235.js'),/outside'\?24:/);

@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-city-composition-v950/);
-assert.match(idx,/outside-live-faults-v949\.js\?v=950"><\/script><script defer src="assets\/outside-city-composition-v950\.js\?v=950/);
+assert.match(idx,/2026-12-24-outside-live-faults-v951/);
+assert.match(idx,/outside-live-faults-v949\.js\?v=951"><\/script><script defer src="assets\/outside-city-composition-v950\.js\?v=951/);
 const src=read('assets/outside-city-composition-v950.js');
 for(const k of ['balancedCityFrame:true','npcBodiesReserved:true',
   'buildingsReserved:true','solidDetailReserved:true',
@@ -17,10 +17,10 @@ assert.match(read('assets/outside-city-detail-v946.js'),
 assert.match(read('assets/outside-city-promenade-v948.js'),
   /__nearestDecor950/);
 assert.match(read('assets/outside-natural-v902.js'),
-  /globalAlpha=\.035/);
+  /globalAlpha=\.02/);
 assert.match(read('assets/outside-natural-v902.js'),/384,384/);
 assert.match(read('assets/outside-natural-v902.js'),
-  /globalAlpha=\.14/);
+  /globalAlpha=\.07/);
 
 function run(perfScale,make){
   const ents=[{y:-1e9,x:0,f:()=>{}}];

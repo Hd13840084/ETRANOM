@@ -141,11 +141,13 @@
   function drawForecourt917(a){
     /* stone forecourt from avenue centre to the entrance ring,
        feathered into the lane, never a depth band over hero */
-    const x0=a.ring.x-118,x1=a.ring.x+118;
-    const y0=a.heart.y-30,y1=a.ring.y+34;
+    const x0=a.ring.x-66,x1=a.ring.x+66;
+    const y0=a.heart.y-12,y1=a.ring.y+26;
     x.save();
-    x.beginPath();x.ellipse(a.ring.x,(y0+y1)/2,118,(y1-y0)/2,
-      0,0,7);x.clip();
+    x.beginPath(); /* v951 narrow city entrance path, giant cream forecourt ellipse deleted */
+    if(x.roundRect)x.roundRect(x0,y0,x1-x0,y1-y0,34);
+    else x.rect(x0,y0,x1-x0,y1-y0);
+    x.clip();
     fillStone917(x0,y0,x1,y1);
     x.restore();
     /* v933 no huge accent ellipse outline over fences/ground:
@@ -250,7 +252,7 @@
       if(Math.abs(hero.x-a.x)<980&&
          Math.abs(hero.y-a.baseY)<980){
         out.push({y:-1e9+200+a.district*10+a.quarter,x:a.x,
-          gx0:a.ring.x-118,gx1:a.ring.x+118,
+          gx0:a.ring.x-66,gx1:a.ring.x+66, /* v951 path bounds */
           gy0:a.heart.y-30,gy1:a.ring.y+34,
           piece:true,f:()=>drawForecourt917(a)}); /* v935 */
         out.push({y:a.baseY,x:a.x,piece:true,

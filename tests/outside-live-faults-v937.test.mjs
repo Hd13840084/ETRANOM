@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-city-composition-v950/);
+assert.match(idx,/2026-12-24-outside-live-faults-v951/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=938/);
 assert.match(idx,/outside-live-faults-v936\.js\?v=936/);
-for(const [f,v] of [['outside-natural-v902',950],
-  ['outside-natural-v903',949],['outside-fps-collision-house-v905',943],
+for(const [f,v] of [['outside-natural-v902',951],
+  ['outside-natural-v903',951],['outside-fps-collision-house-v905',943],
   ['outside-quarter-avenues-v915',945],
   ['outside-quarter-streets-v916',945],['outside-live-faults-v934',942]])
   assert.match(idx,new RegExp(f.replace(/-/g,'\\-')+'\\.js\\?v='+v),f);

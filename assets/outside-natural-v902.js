@@ -112,7 +112,7 @@
     /* v941 sharp city-like detail baked once into the ground chunk:
        deterministic grass blades, pebbles and sparse flowers break
        every tile repeat; no per-frame cost, no ghost object. */
-    const step=46;
+    const step=64; /* v951 ground detail off the visible grid */
     x.save();x.lineCap='round';
     for(let gy=Math.floor(vy0/step);gy*step<vy1;gy++)
       for(let gx=Math.floor(vx0/step);gx*step<vx1;gx++){
@@ -155,7 +155,7 @@
       /* v911 actual lawn texture at half strength over bright
          base: full-strength mirrored crop made bright/dark
          squares; texture stays, square contrast is gone */
-      x.globalAlpha=.035; /* v950 lawn texture faint: live checker squares gone */
+      x.globalAlpha=.02; /* v951 lawn texture fainter: live checker squares gone */
       if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,384,384);
       x.globalAlpha=1;
       /* v911 light district identity accent, never a dark wash */
@@ -268,7 +268,7 @@
     const spec=DISTRICT902[d-1];
     const yard=maskedYard902(spec,mine);
     /* v903 soft-edged actual garden plate, never a hard oval board */
-    if(yard){x.save();x.globalAlpha=.14; /* v950 yard oval no longer a cream ghost ellipse */x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v942 2x yard, quality governor */
+    if(yard){x.save();x.globalAlpha=.07; /* v951 yard oval ghost deleted, plot grid no checker */x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v942 2x yard, quality governor */
     /* v949 no cream fallback ellipse before yard plate loads */
     /* entrance path: same city stone, feathered sides, gate
        centre open, one cached blit, main canvas never erased */
