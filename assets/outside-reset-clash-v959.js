@@ -2400,11 +2400,19 @@
        py>OUT_H-560&&py<OUT_H-396)return true;
     return false;
   }
+  let returnGateArmed995=false;
   function gateWalk991(px,py){
-    /* arch corridor crossed northward = same transfer as the
-       existing interact button, no new button */
-    return Math.abs(px-OUT_W/2)<72&&
-      py<OUT_H-438&&py>OUT_H-640;
+    /* v995 root: enterOutside spawned at OUT_H-600, inside this
+       old position-only band, so the first outside frame sent
+       Eron straight back to Ash City. The return gate is on the
+       south edge: only a hero who has first stood on the open
+       avenue north of the gate and then deliberately walks south
+       through the arch centre returns. Standing/restoring inside
+       the corridor, or walking north into outside, never does. */
+    if(Math.abs(px-OUT_W/2)<420&&py<OUT_H-680)
+      returnGateArmed995=true;
+    return returnGateArmed995&&
+      Math.abs(px-OUT_W/2)<72&&py>=OUT_H-470;
   }
   function routeFence991(){
     /* v991 click-move stuck behind a fence forever: when the
@@ -2481,6 +2489,7 @@
         moveTarget=null;stuck991.key='';
       }
       if(scene!=='outside'){
+        returnGateArmed995=false;
         if(scene==='city'&&hero.y>396)northGateLatch994=false;
         const t993=cityBody993(hero.x,hero.y);
         if(t993){hero.vx=0;hero.vy=0;
@@ -2639,8 +2648,9 @@
           }
         }
       }else stuck991.key='';
-      /* v991 walk through the gate arch = transfer, exactly
-         the interact button destination */
+      /* v995 deliberate southward walk through the return-gate
+         arch = transfer, exactly the interact destination;
+         arrival/restore inside the corridor never transfers */
       if(gateWalk991(hero.x,hero.y)&&
          typeof travelTo==='function'&&
          !(typeof panelOpen!=='undefined'&&panelOpen)&&
@@ -3034,6 +3044,17 @@
       return st;
     };
   }
+  window.__outsideReset995={
+    outsideSpawnNorthOfReturnGate995:true,
+    returnGateSouthwardArmed995:true,
+    corridorRestoreNoReturn995:true,
+    northwardIntoOutsideNoReturn995:true,
+    polishedSpriteHousesTower995:true,
+    mapRedesignedCitySettlementWork995:true,
+    stageDesignAtStageStart995:true,
+    tenPlotsPerDistrict995:true,districtsConnectedDistinct995:true,
+    gapsOpen995:true,invisibleWallsDeleted995:true,
+    extraButton:false};
   window.__outsideReset994={
     northGateWalkChoice994:true,noForcedSpiralReturn994:true,
     heroNearestOpenFloor994:true,

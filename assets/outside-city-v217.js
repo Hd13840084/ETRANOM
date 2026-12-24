@@ -55,7 +55,7 @@ async function loadOutsidePlots(){const r=await outsideRpc('etranom_outside_map_
 if(Array.isArray(r)){outsidePlots=r;outsideLoaded=true;
 const mine=r.find(v=>v.mine);if(mine)S.plot={district:mine.district,plot:mine.plot,type:mine.house_type};else{S.plot=null;S.houseBuild=null} /* v744 no stale plot from previous account */
 save()}}
-function enterOutside(){travelTo('outside',OUT_W/2,OUT_H-600,'n');
+function enterOutside(){travelTo('outside',OUT_W/2,OUT_H-860,'n'); /* v995 spawn north of return gate, never inside its transfer corridor */
 toast('🏡 بیرون شهر؛ برج تغییر شغل سمت چپ دروازه برگشت است.');loadOutsidePlots()}
 function showGateChoice(){openPanel('<h2>🌌 دروازه شمالی شهر خاکستر</h2>'+
 '<div class="sub">از دروازه کجا می‌روی؟ برج تغییر شغل بیرون شهر کنار دروازه برگشت است؛ دروازه ژرفا مرکز هر منطقه خطر است.</div>'+

@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v994/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=994/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v995/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=995/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const env=read('assets/env-props-v235.js');
 for(const k of ['continuousRoadNetwork991:true',
@@ -196,17 +196,25 @@ ctx.moveTarget={x:1010,y:1500};
 ctx.moveHero(.016);
 assert.equal(ctx.moveTarget,null,'arrival clears target/ring');
 
-/* gate arch walk-through transfers to Ash City */
-assert.equal(A.gateWalk991(10240,19550),true);
-assert.equal(A.gateWalk991(10240,19700),false,
-  'south of gate no transfer');
-assert.equal(A.gateWalk991(10390,19550),false,
-  'beside arch no transfer');
+/* v995 gate: arrival/restore in corridor and walking north
+   into outside never return; deliberate southward arch walk
+   after standing north of the gate transfers to Ash City */
+assert.equal(A.gateWalk991(10240,19400),false,
+  'legacy spawn inside corridor no immediate return');
+assert.equal(A.gateWalk991(10240,19550),false,
+  'unarmed corridor no return');
 ctx.hero.x=10240;ctx.hero.y=19620;
 ctx.__dx991=0;ctx.__dy991=-80;ctx.moveTarget=null;
 ctx.moveHero(.05);
+assert.equal(JSON.stringify(ctx.__travel991),'[]',
+  'walking north into outside does not return');
+ctx.hero.x=10240;ctx.hero.y=19140;
+ctx.__dy991=0;ctx.moveHero(.016);
+assert.equal(JSON.stringify(ctx.__travel991),'[]',
+  'spawn north of gate stays outside');
+ctx.__dy991=420;ctx.moveHero(.05);
 assert.equal(JSON.stringify(ctx.__travel991),
   '[["city",1024,560,"s"]]',
-  'walk through arch = interact destination');
+  'deliberate southward arch walk = interact destination');
 
 console.log('outside reset clash v991 ok: continuous clipped road network + clean cobble, upright joined fence + gate routing, whole-body collision + entrance notch, gate walk-through transfer, ring at feet, destination ring clears, soft lamp halo, FPS lean kept, no button/SQL');

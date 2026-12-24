@@ -197,8 +197,8 @@ drawMini=function(){
           m.globalAlpha=1}
       path([[OUT_W/2,0],[OUT_W/2,OUT_H]],'#9a7d55',7);
       path([[0,OUT_H/2],[OUT_W,OUT_H/2]],'#9a7d55',7);
-      dot(OUT_W/2,OUT_H-600,'#ffd75e',7);
-      tag(X(OUT_W/2),Y(OUT_H-600)-12,'دروازه شهر خاکستر'); /* v661 outside gate destination named */
+      dot(OUT_W/2,OUT_H-420,'#ffd75e',7); /* v995 gate marker on drawn gate base */
+      tag(X(OUT_W/2),Y(OUT_H-420)-12,'دروازه شهر خاکستر'); /* v661 outside gate destination named */
       /* v637 outside minimap: every housing district numbered, central
          plaza named, own plot marked so the huge land is navigable */
       if(typeof DISTRICTS!=='undefined')

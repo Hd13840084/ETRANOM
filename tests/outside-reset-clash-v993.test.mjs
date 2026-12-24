@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v994/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=994/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v995/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=995/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['roadFootprintClip993:true','gateRoadSidesClipped993:true','archCorridorStone993:true','squareRoadJoins993:true','cityHeroGrounded993:true','clickBodyToEntrance993:true','joystickCancelsDestination993:true','extraButton:false'])
   assert.ok(reset.includes(k),k);
