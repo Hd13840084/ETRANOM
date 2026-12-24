@@ -1,4 +1,11 @@
-/* v954 root fix: v953 border-crossing props referenced
+/* v955 connected distinct districts: east-west residential
+   streets met at vertical seams with no identity transition,
+   so neighbouring districts read as one repeated grid, unlike
+   the three settlements. Every internal seam street crossing
+   now has facing identity pairs from both districts (centre
+   open, footprint collision only), and near911 is grouped by
+   district so the richer seam never scans every prop per probe.
+   v954 root fix: v953 border-crossing props referenced
    top/r outside their scope, so this whole identity layer
    threw while loading and no district entrance, identity
    avenue or border pair ever appeared. The district rect and
@@ -72,8 +79,40 @@
   }
   const ALL911=[];
   for(let d=1;d<=10;d++)for(const p of props911(d))ALL911.push({...p,d});
-  const near911=(px,py,rad)=>ALL911.filter(p=>
-    Math.abs(p.x-px)<rad&&Math.abs(p.y-py)<rad);
+  /* v955 facing identity pairs where residential streets cross
+     a vertical district seam: left district identity on its
+     verge, right district identity on its verge, street centre
+     completely open, only drawn footprints solid. */
+  const SEAM911=[];
+  const seamStreets911=[260,2020,3780,5540,7300,9060];
+  for(let row=0;row<2;row++)for(let col=0;col<4;col++){
+    const dl=row*5+col+1,dr=dl+1,seamX=(col+1)*(OUT_W/5);
+    seamStreets911.forEach((ly,i)=>{
+      const y=row*(OUT_H/2)+ly+(i%2?108:-108);
+      for(const [d,side] of [[dl,-1],[dr,1]]){
+        const type=ID911[d-1][7][(i+(side>0?1:0))%4];
+        SEAM911.push({type,x:seamX+side*178,y,
+          size:SIZE911[type],seed:d*401+i*19+side,
+          r:SOLID911[type]||0,d,seam:true});
+        SEAM911.push({type:'lantern',x:seamX+side*104,y,
+          size:106,seed:d*409+i*23+side,r:16,d,seam:true});
+      }
+    });
+  }
+  for(const p of SEAM911)ALL911.push(p);
+  const byDistrict911=Array.from({length:11},()=>[]);
+  for(const p of ALL911)byDistrict911[p.d].push(p);
+  const near911=(px,py,rad)=>{
+    const out=[];
+    for(let d=1;d<=10;d++){
+      const r=districtRect(d);
+      if(px<r.x-rad||px>r.x+r.w+rad||
+         py<r.y-rad||py>r.y+r.h+rad)continue;
+      for(const p of byDistrict911[d])
+        if(Math.abs(p.x-px)<rad&&Math.abs(p.y-py)<rad)out.push(p);
+    }
+    return out;
+  };
   function drawEntrance911(d){
     const e=entrance911(d),id=ID911[d-1];
     if(dist(hero.x,hero.y,e.x,e.y)<1250)
@@ -184,7 +223,9 @@
     brightNatural:true,depthEntities:true,footprintCollision:true,
     laneCentreOpen:true,borderCrossingIdentity:true,
     identityLayerLoads:true,borderCentreOpen:true,
+    verticalBorderIdentity:true,seamCrossings:48,
+    seamIdentityProps:SEAM911.length,groupedNear:true,
     districtsConnected:true,extraButton:false,newSql:false,
     richCityV291Applied:false,identity:ID911,entrance:entrance911,
-    props:props911,panel:panel911};
+    props:props911,seamProps:SEAM911,panel:panel911};
 })();

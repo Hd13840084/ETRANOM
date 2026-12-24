@@ -1,4 +1,12 @@
-/* v954 next real stage from pushed v953, no duplicate:
+/* v955 connected distinct districts: the connector lane
+   guarantee ran the full district height, erasing drawn
+   collision on the avenue itself (street-crossing stone,
+   warden/commons bodies) -- walk-through visible things.
+   It is now scoped to the horizontal border band; fence
+   bands and street crossings stay open through the ordinary
+   inter-house lane rule, so districts still connect and
+   every drawn footprint elsewhere stands exact.
+   v954 next real stage from pushed v953, no duplicate:
    the v953 identity layer crashed on load (top/r out of
    scope in props911) so entrances/avenues/border identity
    never appeared, and detail candidates ignored the facing
@@ -47,9 +55,12 @@
        open width 80 (fence front +-142, centres 380 apart) */
     const rel=(rx-130)/380,frac=rel-Math.floor(rel);
     const laneX=Math.min(frac,1-frac)*380<40; /* centres 510+380k */
-    /* district connector avenue: open the whole north-south
-       run and across the horizontal border, districts connect */
-    if(Math.abs(rx-2030)<46)return true;
+    /* district connector avenue: guarantee only the horizontal
+       border band; fence bands/street crossings are covered by
+       the inter-house lane rule below, drawn avenue footprints
+       elsewhere keep exact collision (v955) */
+    if(Math.abs(rx-2030)<46&&Math.abs(py-OUT_H/2)<260)
+      return true;
     if(laneX){
       const ry=py%(OUT_H/2);
       /* only where fences actually stand: plot-row bands
@@ -87,6 +98,8 @@
     laneScopedToFenceBands:true,buildingBaseSolid:true,
     districtIdentityCourts:true,identityLayerLoads:true,
     borderCandidatesBothRows:true,lane:lane952,
+    connectorScopedExactCollision:true,
+    verticalBorderIdentity:true,seamCrossings:48,
     extraButton:false,newSql:false,
     richCityV291Applied:false};
 })();
