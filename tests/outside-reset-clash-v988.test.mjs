@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v988/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=988/);
-assert.match(idx,/outside-city-detail-v946\.js\?v=988/);
-assert.match(idx,/outside-quarter-halls-v917\.js\?v=988/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v989/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=989/);
+assert.match(idx,/outside-city-detail-v946\.js\?v=989/);
+assert.match(idx,/outside-quarter-halls-v917\.js\?v=989/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const detail=read('assets/outside-city-detail-v946.js');
 const halls=read('assets/outside-quarter-halls-v917.js');
@@ -108,10 +108,10 @@ assert.equal(ctx.window.__outsideReset988
   .visibleActualBridge988,true);
 assert.equal(ctx.window.__outsideReset988.extraButton,false);
 /* v988 generated ground/stone/water textures, no mirror crops */
-for(const f of ['outside-ground-city-v988.webp',
-  'outside-ground-root-v988.webp','outside-ground-grain-v988.webp',
-  'outside-ground-iron-v988.webp','outside-ground-stone-v988.webp',
-  'outside-ground-water-v988.webp'])
+for(const f of ['outside-ground-city-v989.webp',
+  'outside-ground-root-v989.webp','outside-ground-grain-v989.webp',
+  'outside-ground-iron-v989.webp','outside-ground-stone-v989.webp',
+  'outside-ground-water-v989.webp'])
   assert.ok(reset.includes(f),f);
 assert.ok(!reset.includes('scale(-1,1);g.drawImage(img')&&
   !reset.includes('surround987'),
@@ -126,7 +126,7 @@ assert.ok(reset.includes('fenceRun979(g,-430,250,-80,250)')&&
   reset.includes('q.x-430,q.y+250,q.x-80,q.y+250'),
   'complete fence, gate lane open');
 /* v988 visible actual bridge + dry connected paths */
-assert.ok(reset.includes('bridgeCanvas988')&&
+assert.ok(reset.includes('drawBridge989')&&
   reset.includes('crossings988=bd===7?[620,2048,3380]:[2048]')&&
   reset.includes('drawGroundPaths981'),
   'visible bridge, plot bridges, connected paths');

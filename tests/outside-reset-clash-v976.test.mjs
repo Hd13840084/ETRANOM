@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v988/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v989/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=976/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=988/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=989/);
 assert.match(idx,/nearRange976\+24/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const mini=read('assets/outside-live-faults-v937.js');
@@ -93,6 +93,8 @@ const ctx={
 };
 ctx.window=ctx;
 vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(
+  'assets/outside-sprites-v989.js','utf8'),ctx);
 vm.runInContext(reset,ctx);
 assert.equal(ctx.window.__outsideReset976
   .quarterEntranceDrawn976,true);

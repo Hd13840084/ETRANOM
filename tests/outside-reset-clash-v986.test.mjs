@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v988/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=988/);
-assert.match(idx,/outside-city-detail-v946\.js\?v=988/);
-assert.match(idx,/outside-quarter-halls-v917\.js\?v=988/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v989/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=989/);
+assert.match(idx,/outside-city-detail-v946\.js\?v=989/);
+assert.match(idx,/outside-quarter-halls-v917\.js\?v=989/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['exactCitySettlementScale983:true',
   'fixedWidthUpscaleDeleted983:true','citySizePlotFence983:true',
@@ -39,7 +39,7 @@ for(const k of ['apronEdgeFeather984:true',
   'connectedEntrancePaths984:true'])
   assert.ok(reset.includes(k),k);
 assert.ok(reset.includes('groundPathL984')&&
-  reset.includes('bridgeCanvas988')&&
+  reset.includes('drawBridge989')&&
   reset.includes('fenceSolid959')&&
   reset.includes('outOnBridge')&&
   !reset.includes('Math.floor(Date.now()/160)'),
