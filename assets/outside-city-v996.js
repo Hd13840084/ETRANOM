@@ -1,4 +1,4 @@
-/* v1003 drawn-body truth + frame cut: cached exact ground-join (one blit, stone-ready keyed), soft-gradient upper fade (no horizontal transparent seam), fence fallback solid exactly where drawn, hall/plot/workshop/props/bridge never solid or walkable before their body is drawn (no invisible wall/deck). Approved NEW 20x5, no city building, few ready, player builds rest, every plot natural/superb, district decor, 10 plots/district, connected distinct districts, gaps open, quality/FPS. v1002 every plot position natural/superb: district yard beds+planting inside every fence (entrance/gate/gaps clear, exact prop collision), front fence canvas seated on its collision line (was drawn 130px north with clipped post tops), gate posts+lanterns, duplicate plot label deleted, dashed survey rectangle deleted for soil beds, builder present through construction, burnt prop sized/solid. Approved NEW 20x5, no city building, few ready, player builds rest, 10 plots/district, connected distinct districts, rich district decor, quality/FPS. v1001 live v1000 faults: FPS1, pasted scale/edge, gate transparent band, hero in facade, detached label, weak foundation/shadow, unclear empty plot, bridge unseen, floating fence pieces, disorderly decor. Root fixes: city-coordinated 0.8 scale, atlas diamond base is the foundation (second stone polygon deleted), stronger directional contact shadow + soil contact, footprint-only collision, upper-body-only fade, labels on measured roof, surveyed empty plot with corner flags/gate sign, grounded joined fence with internal fallback, ordered symmetric district decor, bridge sign on entry avenue, frame cost cut (cropped fence, culled props/labels/NPC, cached occupancy signature, medium smoothing). Approved NEW design 20x5, no city building, few ready, player builds rest. v1000 Eron approved NEW building design applied: 20 house types x 5 stages actual detailed pieces, magenta removed, tight body, city-method ground/foundation/shadow/depth/entrance/collision, no pasted picture, no Ash City building. Ready decorative houses deleted, few civic buildings only, players build rest; district decorative detail added. Every plot placement exact/natural/superb. v999 live v997 faults: feathered city-mask building bodies (no
+/* v1004 district gardens clear of player plots/roads/hall/civic bodies with 10 distinct ordered patterns (former ready-house clearings, few ready buildings, players build rest), entrance/hall props off streets, ground-chunk bounds culling + cached static prop entities for FPS. Approved NEW 20x5, no city building, every plot natural/superb, district decor, 10 plots/district, connected distinct districts, gaps open, quality/FPS. v1003 drawn-body truth + frame cut: cached exact ground-join (one blit, stone-ready keyed), soft-gradient upper fade (no horizontal transparent seam), fence fallback solid exactly where drawn, hall/plot/workshop/props/bridge never solid or walkable before their body is drawn (no invisible wall/deck). Approved NEW 20x5, no city building, few ready, player builds rest, every plot natural/superb, district decor, 10 plots/district, connected distinct districts, gaps open, quality/FPS. v1002 every plot position natural/superb: district yard beds+planting inside every fence (entrance/gate/gaps clear, exact prop collision), front fence canvas seated on its collision line (was drawn 130px north with clipped post tops), gate posts+lanterns, duplicate plot label deleted, dashed survey rectangle deleted for soil beds, builder present through construction, burnt prop sized/solid. Approved NEW 20x5, no city building, few ready, player builds rest, 10 plots/district, connected distinct districts, rich district decor, quality/FPS. v1001 live v1000 faults: FPS1, pasted scale/edge, gate transparent band, hero in facade, detached label, weak foundation/shadow, unclear empty plot, bridge unseen, floating fence pieces, disorderly decor. Root fixes: city-coordinated 0.8 scale, atlas diamond base is the foundation (second stone polygon deleted), stronger directional contact shadow + soil contact, footprint-only collision, upper-body-only fade, labels on measured roof, surveyed empty plot with corner flags/gate sign, grounded joined fence with internal fallback, ordered symmetric district decor, bridge sign on entry avenue, frame cost cut (cropped fence, culled props/labels/NPC, cached occupancy signature, medium smoothing). Approved NEW design 20x5, no city building, few ready, player builds rest. v1000 Eron approved NEW building design applied: 20 house types x 5 stages actual detailed pieces, magenta removed, tight body, city-method ground/foundation/shadow/depth/entrance/collision, no pasted picture, no Ash City building. Ready decorative houses deleted, few civic buildings only, players build rest; district decorative detail added. Every plot placement exact/natural/superb. v999 live v997 faults: feathered city-mask building bodies (no
    hard polygon pasted cut), partial roof/market pieces removed
    from decor scale, door-aligned plot paths, narrower ghost fade,
    straight-axis bridge + deck-only water exemption, upright fence
@@ -252,17 +252,23 @@
       out.push({type,x:px,y:py,size:PROP_SIZE[type]||90,
         seed,r:PROP_R[type]||0,district:d,quarter:q})};
     const e=quarterEntrance996(d,q);
+    /* v1004 entrance pair on the south shoulder, never standing
+       in the avenue or quarter street it marks */
+    const edy=q===5?-104:104; /* q5 south shoulder is the seam */
     for(const s of[-1,1]){
-      add('stone',e.x+s*138,e.y,d*1009+q*101+s);
-      add('lantern',e.x+s*92,e.y+30,d*1013+q*103+s);
-      add(idType,e.x+s*205,e.y+8,d*1019+q*107+s);
-      add('flower',e.x+s*268,e.y+44,d*1021+q*109+s);
+      add('lantern',e.x+s*118,e.y+edy,d*1009+q*101+s);
+      add('stone',e.x+s*178,e.y+edy+(q===5?-18:14),
+        d*1013+q*103+s);
+      add(idType,e.x+s*(q===5?360:248),e.y+edy,
+        d*1019+q*107+s);
+      add('flower',e.x+s*(q===5?430:318),
+        e.y+edy+(q===5?0:18),d*1021+q*109+s);
     }
     const a=hall996(d,q);
-    add('lantern',a.x-a.w/2-72,a.baseY+62,d*2101+q*223);
-    add('flower',a.x+a.w/2+72,a.baseY+62,d*2101+q*223+19);
-    add('bench',a.x-a.w/2-72,a.baseY+112,d*2101+q*223+38);
-    add('barrel',a.x+a.w/2+72,a.baseY+112,d*2101+q*223+57);
+    add('lantern',a.x-a.w/2-72,a.baseY+40,d*2101+q*223);
+    add('flower',a.x+a.w/2+72,a.baseY+40,d*2101+q*223+19);
+    add('bench',a.x-a.w/2-72,a.baseY+72,d*2101+q*223+38);
+    add('barrel',a.x+a.w/2+72,a.baseY+72,d*2101+q*223+57);
     const DECOR1000=[
       ['oak','pine','bush','flower','log','grass'],
       ['flower','bush','oak','pebbles','grass','lantern'],
@@ -275,14 +281,33 @@
       ['flower','bush','lantern','grass','oak','pebbles'],
       ['stone','lantern','burnt','pebbles','flower','bench']];
     const dset=DECOR1000[d-1];
-    /* v1001 ordered district garden: symmetric pairs in two
-       street rows, never a random ring where a deleted ready
-       house stood, never inside a plot/road/entrance */
+    /* v1004 district garden in the former ready-house clearings
+       (x1370/2726), never inside a player plot/fence, avenue,
+       quarter street, hall or civic body. Two ordered beds leave
+       the clearing centre open for players; width, stagger and
+       row rhythm differ in every district, so the decorative
+       environment is district-specific, not one copied pattern. */
     for(const side of[-1,1]){
-      const gx=r.x+DW/2+side*1180;
-      const spots=[[-260,-120],[-90,-120],[90,-120],[260,-120],
-        [-260,90],[-90,90],[90,90],[260,90],
-        [-175,-15],[175,-15]];
+      const gx=r.x+(side<0?1370:2726);
+      let spots=[];
+      const width=[235,255,220,265,240,225,260,245,230,250][d-1];
+      [-150,-82,-14,54,118].forEach((dy,i)=>{
+        const yy=dy+(((d*(i+2))%3)-1)*10;
+        const ww=width+(((d+i)%3)-1)*12;
+        const stagger=((d+i)%2?18:-18);
+        spots.push([-ww,yy+stagger],[ww,yy-stagger]);
+      });
+      /* district 8 civic bodies occupy the q4 clearings and the
+         q5 hall the west clearing: gardens move into the open
+         beds between those bodies, still clear of every plot */
+      if(d===8&&q===4)
+        spots=[[-150,-140],[-70,-140],[70,-140],[150,-140],
+          [-150,-45],[150,-45],[-150,50],[-70,50],[70,50],
+          [150,50]].map(sp=>[sp[0]+(side<0?300:-300),sp[1]]);
+      if(d===8&&q===5&&side<0)
+        spots=[[-260,-140],[310,-140],[-260,-55],[310,-55],
+          [-260,30],[310,30],[-260,105],[310,105],
+          [-260,150],[310,150]];
       spots.forEach((sp,i)=>{
         add(dset[(i+(side>0?3:0))%dset.length],
           gx+sp[0],cy+sp[1],
@@ -515,6 +540,11 @@
     g.restore();
   }
   function renderGround996(g,vx0,vy0,vx1,vy1){
+    /* v1004 bounds-culled chunk build: a 1024 chunk never pays
+       pattern fills for avenues, streets, plazas, paths, yards
+       or canal outside it (chunk build was the FPS cliff);
+       clamped rects keep identical pattern phase and visuals */
+    const hit1004=(x0,y0,x1,y1)=>x1>vx0&&x0<vx1&&y1>vy0&&y0<vy1;
     g.fillStyle='#79b84a';g.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
     for(let d=1;d<=10;d++){
       const r=rect996(d);
@@ -529,28 +559,40 @@
       const ax=r.x+DW/2;
       /* main avenue + quarter streets: one continuous network,
          extended past every join and across district seams */
-      stone996(g,ax-85,r.y-60,ax+85,r.y+r.h+60);
+      if(hit1004(ax-85,r.y-60,ax+85,r.y+r.h+60))
+        stone996(g,ax-85,Math.max(r.y-60,vy0-60),ax+85,
+          Math.min(r.y+r.h+60,vy1+60));
       for(const cy of CENTERS){
         const sy=r.y+cy+330;
-        stone996(g,r.x-60,sy-75,r.x+r.w+60,sy+75);
+        if(hit1004(r.x-60,sy-75,r.x+r.w+60,sy+75))
+          stone996(g,Math.max(r.x-60,vx0-60),sy-75,
+            Math.min(r.x+r.w+60,vx1+60),sy+75);
       }
-      stone996(g,r.x-60,r.y-75,r.x+r.w+60,r.y+75);
+      if(hit1004(r.x-60,r.y-75,r.x+r.w+60,r.y+75))
+        stone996(g,Math.max(r.x-60,vx0-60),r.y-75,
+          Math.min(r.x+r.w+60,vx1+60),r.y+75);
       /* district plaza */
       const p=plaza996(d);
-      g.save();g.beginPath();
-      g.ellipse(p.x,p.y,520,300,0,0,7);g.clip();
-      fillTex996(g,texture996('stone'),
-        p.x-520,p.y-300,p.x+520,p.y+300);
-      g.restore();
+      if(hit1004(p.x-520,p.y-300,p.x+520,p.y+300)){
+        g.save();g.beginPath();
+        g.ellipse(p.x,p.y,520,300,0,0,7);g.clip();
+        fillTex996(g,texture996('stone'),
+          Math.max(p.x-520,vx0),Math.max(p.y-300,vy0),
+          Math.min(p.x+520,vx1),Math.min(p.y+300,vy1));
+        g.restore();
+      }
       /* entrance paths: measured door -> ring -> street */
       for(let q=1;q<=5;q++){
         const sy=r.y+CENTERS[q-1]+330;
         const a=hall996(d,q);
-        stone996(g,a.ring.x-55,a.baseY,a.ring.x+55,sy+55);
+        if(hit1004(a.ring.x-55,a.baseY,a.ring.x+55,sy+55))
+          stone996(g,a.ring.x-55,a.baseY,a.ring.x+55,sy+55);
         if(typeof canonicalPlots959==='function')
           for(const pp of canonicalPlots959(d)){
             const pos=plotPos996(d,pp);
             if(Math.abs(pos.y-(r.y+CENTERS[q-1]))>1)continue;
+            if(!hit1004(pos.x-460,pos.y-40,pos.x+460,sy+55))
+              continue;
             const st999=plotState996(d,pp);
             const ex999=st999.type>0?pos.x+st999.place+
               (geom996(st999.type).entrance-.5)*
@@ -569,6 +611,8 @@
       if(typeof canonicalPlots959==='function')
         for(const pp of canonicalPlots959(d)){
           const pos=plotPos996(d,pp);
+          if(!hit1004(pos.x-420,pos.y-370,pos.x+420,pos.y+310))
+            continue;
           /* v1002 district yard beds inside every fence, occupied
              or empty: soil beds along both side fences, house
              footprint/entrance/gate/gaps stay completely clear */
@@ -599,27 +643,33 @@
              reads from mown yard, soil beds, flags and gate sign */
         }
       /* canal + raised bridge decks, both banks joined */
-      if(WATER_DISTRICTS.has(d)){
+      if(WATER_DISTRICTS.has(d)&&
+         hit1004(r.x,r.y+CANAL_Y-130,r.x+r.w,r.y+CANAL_Y+130)){
         const cy=r.y+CANAL_Y;
         /* v997 wavy canal edge, same wave as collision: stone bank
            then water, no straight canal slab edge */
         const band997=(extra,tex)=>{
           g.save();g.beginPath();
-          for(let px=r.x;px<=r.x+r.w;px+=64){
+          const bx0=Math.max(r.x,Math.floor((vx0-64)/64)*64);
+          const bx1=Math.min(r.x+r.w,
+            Math.ceil((vx1+64)/64)*64);
+          for(let px=bx0;px<=bx1;px+=64){
             const py=cy-canalHalf997(px,d)-extra;
-            px===r.x?g.moveTo(px,py):g.lineTo(px,py);
+            px===bx0?g.moveTo(px,py):g.lineTo(px,py);
           }
-          for(let px=r.x+r.w;px>=r.x;px-=64)
+          for(let px=bx1;px>=bx0;px-=64)
             g.lineTo(px,cy+canalHalf997(px,d)+extra);
           g.closePath();g.clip();
           fillTex996(g,texture996(tex),
-            r.x,cy-96,r.x+r.w,cy+96);
+            bx0,cy-96,bx1,cy+96);
           g.restore();
         };
         band997(20,'stone');
         band997(0,'water');
         for(const bx of[650,DW/2,3446]){
           const half=bx===DW/2?132:92;
+          if(!hit1004(r.x+bx-half,cy-300,r.x+bx+half,cy+300))
+            continue;
           /* stone approaches on both banks; the wooden deck sprite
              itself covers the water, no stone side strips */
           stone996(g,r.x+bx-half,cy-300,r.x+bx+half,cy-40);
@@ -628,12 +678,17 @@
       }
     }
     /* central plaza where the two district rows meet */
-    g.save();g.beginPath();
-    g.ellipse(W/2,H/2,640,450,0,0,7);g.clip();
-    fillTex996(g,texture996('stone'),
-      W/2-640,H/2-450,W/2+640,H/2+450);
-    g.restore();
-    stone996(g,W/2-85,H/2-450,W/2+85,H-240);
+    if(hit1004(W/2-640,H/2-450,W/2+640,H/2+450)){
+      g.save();g.beginPath();
+      g.ellipse(W/2,H/2,640,450,0,0,7);g.clip();
+      fillTex996(g,texture996('stone'),
+        Math.max(W/2-640,vx0),Math.max(H/2-450,vy0),
+        Math.min(W/2+640,vx1),Math.min(H/2+450,vy1));
+      g.restore();
+    }
+    if(hit1004(W/2-85,H/2-450,W/2+85,H-240))
+      stone996(g,W/2-85,Math.max(H/2-450,vy0-60),W/2+85,
+        Math.min(H-240,vy1+60));
   }
   let occSigCache1001={at:0,key:'',sig:''};
   function occSig999(){
@@ -1225,6 +1280,14 @@
       if(Math.abs(py-(r.y+cy))<980)out.push(i+1)});
     return out.length?out:[quarterAt996(r.x+DW/2,py).quarter];
   }
+  function propEnt1004(pr){
+    /* v1004 static decorative entity built once per prop, not a
+       fresh closure/object every frame (FPS) */
+    if(!pr.ent1004)pr.ent1004={x:pr.x,y:pr.y,f:()=>{
+      if(typeof drawEnvSpriteAt==='function')
+        drawEnvSpriteAt(pr.type,pr.x,pr.y,pr.size,pr.seed)}};
+    return pr.ent1004;
+  }
   function entities996(cam){
     const vx0=cam.x-cam.viewW/2-150,vx1=cam.x+cam.viewW/2+150;
     const vy0=cam.y-cam.viewH/2-240,vy1=cam.y+cam.viewH/2+150;
@@ -1233,14 +1296,13 @@
     const ents=[];
     const push=(px,py,f,w,h)=>{if(inView(px,py,w,h))
       ents.push({x:px,y:py,f})};
+    const pushProp=pr=>{if(inView(pr.x,pr.y,pr.size,pr.size))
+      ents.push(propEnt1004(pr))};
     for(const d of nearDistricts996(cam.x,cam.y,
       Math.max(cam.viewW,cam.viewH)/2+560)){
       const r=rect996(d);
       const e=entrance996(d);
-      for(const p of entranceProps996(d))
-        push(p.x,p.y,()=>{if(typeof drawEnvSpriteAt==='function')
-          drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)},
-          p.size,p.size);
+      for(const p of entranceProps996(d))pushProp(p);
       push(e.x,e.y+56,()=>{
         if(dist(hero.x,hero.y,e.x,e.y)<190)ring996(e.x,e.y+56,54);
         if(dist(hero.x,hero.y,e.x,e.y)<700)
@@ -1248,10 +1310,7 @@
             DISTRICTS[d-1][0]+' — ۱۰ زمین فعال','#ffe9a8',24,true);
       },360,260);
       const plaza=plaza996(d);
-      for(const p of plazaProps996(d))
-        push(p.x,p.y,()=>{if(typeof drawEnvSpriteAt==='function')
-          drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)},
-          p.size,p.size);
+      for(const p of plazaProps996(d))pushProp(p);
       push(plaza.x,plaza.y+40,()=>{
         if(dist(hero.x,hero.y,plaza.x,plaza.y)<760)
           label999(plaza.x,plaza.y-190,'⛲ میدان '+
@@ -1267,12 +1326,7 @@
       }
       for(const q of quartersNear996(d,cam.y)){
         const qe=quarterEntrance996(d,q);
-        for(const p of props996(d,q)){
-          if(p.x<vx0||p.x>vx1||p.y<vy0||p.y>vy1)continue;
-          push(p.x,p.y,()=>{if(typeof drawEnvSpriteAt==='function')
-            drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)},
-            p.size,p.size);
-        }
+        for(const p of props996(d,q))pushProp(p);
         push(qe.x,qe.y+56,()=>{
           if(dist(hero.x,hero.y,qe.x,qe.y+56)<190)
             ring996(qe.x,qe.y+56,54);
@@ -2105,6 +2159,9 @@
       drawnBodyTruth1003:true,cachedGroundJoin1003:true,
       softUpperFade1003:true,fallbackFenceSolid1003:true,
       noInvisibleBody1003:true,noInvisibleBridge1003:true,
+      districtGardenClear1004:true,districtGardenPatterns1004:10,
+      entrancePropsOffRoad1004:true,groundChunkCulled1004:true,
+      staticPropEntities1004:true,
       extraButton:false,newSql:false,
       richCityV291Applied:false,
       rect:rect996,plotPos:plotPos996,hall:hall996,
@@ -2117,5 +2174,6 @@
       yardProps:yardProps1002,bridgeReady:bridgeReady996,
       groundJoinCache:groundJoinCache1003,
       fadeCache:fadeCache1003,
-      drawHouse:drawHouse996,drawSprite:drawSprite996};
+      drawHouse:drawHouse996,drawSprite:drawSprite996,
+      renderGround:renderGround996,entities:entities996};
 })();
