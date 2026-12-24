@@ -177,6 +177,30 @@
     const prevX=x;x=g;
     try{fillTile902(tile,vx0,vy0,vx1,vy1,tw,th)}finally{x=prevX}
   }
+  /* v936 entrance path is feathered once on its OWN cached
+     canvas. The old code ran destination-out on the main
+     canvas every frame for every near plot, erasing the
+     already-drawn ground/roads into transparent bands and
+     paying a fresh gradient per plot per frame. */
+  let pathMask902=null;
+  function maskedPath902(){
+    if(pathMask902)return pathMask902;
+    const road=tile902('city',ROAD902,90,135);
+    if(!road)return null;
+    const c=document.createElement('canvas');c.width=68;c.height=132;
+    const g=c.getContext('2d');
+    g.beginPath();g.moveTo(0,131);g.lineTo(12,0);
+    g.lineTo(56,0);g.lineTo(68,131);g.closePath();g.clip();
+    g.drawImage(road,0,0,68,132);
+    g.globalCompositeOperation='destination-out';
+    const fade=g.createLinearGradient(0,0,68,0);
+    fade.addColorStop(0,'rgba(0,0,0,.85)');
+    fade.addColorStop(.22,'rgba(0,0,0,0)');
+    fade.addColorStop(.78,'rgba(0,0,0,0)');
+    fade.addColorStop(1,'rgba(0,0,0,.85)');
+    g.fillStyle=fade;g.fillRect(0,0,68,132);
+    pathMask902=c;return c;
+  }
   drawRichPlotGround900=function(d,p,q){
     const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
     const spec=DISTRICT902[d-1];
@@ -185,20 +209,14 @@
     if(yard){x.save();x.globalAlpha=.46;/* v919 yard soft, no hard oval/seam */x.drawImage(yard,q.x-235,q.y-193);x.restore()}
     else{x.fillStyle=mine?'rgba(255,215,94,.30)':'rgba(214,178,110,.34)';
       x.beginPath();x.ellipse(q.x,q.y,235,193,0,0,7);x.fill()}
-    /* entrance path: same city stone, feathered sides, gate centre open */
-    const road=tile902('city',ROAD902,90,135);
-    x.save();x.beginPath();
-    x.moveTo(q.x-34,q.y+165);x.lineTo(q.x-22,q.y+34);
-    x.lineTo(q.x+22,q.y+34);x.lineTo(q.x+34,q.y+165);
-    x.closePath();x.clip();
-    if(road)x.drawImage(road,q.x-34,q.y+34,68,132);
-    else{x.fillStyle='#c8b088';x.fillRect(q.x-34,q.y+34,68,132)}
-    x.globalCompositeOperation='destination-out';
-    const fade=x.createLinearGradient(q.x-34,0,q.x+34,0);
-    fade.addColorStop(0,'rgba(0,0,0,.85)');fade.addColorStop(.22,'rgba(0,0,0,0)');
-    fade.addColorStop(.78,'rgba(0,0,0,0)');fade.addColorStop(1,'rgba(0,0,0,.85)');
-    x.fillStyle=fade;x.fillRect(q.x-34,q.y+34,68,132);
-    x.restore();
+    /* entrance path: same city stone, feathered sides, gate
+       centre open, one cached blit, main canvas never erased */
+    const path=maskedPath902();
+    if(path)x.drawImage(path,q.x-34,q.y+34);
+    else{x.fillStyle='#c8b088';x.beginPath();
+      x.moveTo(q.x-34,q.y+165);x.lineTo(q.x-22,q.y+34);
+      x.lineTo(q.x+22,q.y+34);x.lineTo(q.x+34,q.y+165);
+      x.closePath();x.fill()}
   };
   /* FPS exactly like cached city/settlement ground: ground+roads
      render once per 1024 chunk (LRU 8) and blit 1:1; the v838
