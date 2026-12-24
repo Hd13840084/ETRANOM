@@ -5,9 +5,9 @@ const idx=read('index.html');
 const mod=read('assets/outside-district-quarters-v912.js');
 const identity=read('assets/outside-districts-identity-v911.js');
 const render=read('assets/outside-render-root-v900.js');
-assert.match(idx,/2026-12-24-outside-connected-v952/);
+assert.match(idx,/2026-12-24-outside-connected-v953/);
 assert.match(idx,/outside-district-quarters-v912\.js\?v=914/);
-assert.match(idx,/outside-districts-identity-v911\.js\?v=912/);
+assert.match(idx,/outside-districts-identity-v911\.js\?v=953/);
 assert.match(idx,/outside-render-root-v900\.js\?v=933/);
 /* 10 districts x 5 quarters = 50, like danger regions x areas */
 for(const name of ['ساحل بید','دریاچه شمالی','گلبرگ صبح','آبشار باغ','واگن آهن','قله چراغ','ستون شکسته','راز خرابه','گندم طلایی','خرمن‌گاه','اسکله نمک','موج آرام','بید رود','دهانه رود','دیوار نگهبان','دیده‌بان تاج','گل شب‌تاب','تالار بلور','میدان تاج','قصر خاکستر'])

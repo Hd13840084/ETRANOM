@@ -51,6 +51,17 @@
           seed:d*211+i*17+s,r:SOLID911[type]||0});
       }
     }
+    /* v953 districts connected: identity pair flanks the
+       connector avenue where it crosses the horizontal
+       district border, centre of the crossing stays open */
+    const borderY=top?r.y+r.h:r.y,dirIn=top?-1:1;
+    for(const s of[-1,1]){
+      const type=id[7][s>0?1:3];
+      out.push({type,x:e.x+s*178,y:borderY+dirIn*190,
+        size:SIZE911[type],seed:d*307+s,r:SOLID911[type]||0});
+      out.push({type:'lantern',x:e.x+s*104,
+        y:borderY+dirIn*120,size:106,seed:d*311+s,r:16});
+    }
     return out;
   }
   const ALL911=[];
@@ -165,7 +176,8 @@
     districts:10,categorized:true,physicalEntrances:10,
     identityAvenues:10,entrancePanel:true,contentPerDistrict:5,
     brightNatural:true,depthEntities:true,footprintCollision:true,
-    laneCentreOpen:true,extraButton:false,newSql:false,
+    laneCentreOpen:true,borderCrossingIdentity:true,
+    districtsConnected:true,extraButton:false,newSql:false,
     richCityV291Applied:false,identity:ID911,entrance:entrance911,
     props:props911,panel:panel911};
 })();

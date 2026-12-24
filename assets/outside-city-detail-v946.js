@@ -91,10 +91,29 @@
       name:(north?'خانه‌باغ ':'آلاچیق ')+quarterName946(d,q),
       ring:{x:x+(spec[2]-.5)*w,y:baseY+42}};
   }
+  /* v953 each district distinct like the three settlements:
+     court and garden detail uses that district identity set
+     (same sets as v911 entrance avenues), never one identical
+     lantern/flower/bench/barrel court in all ten districts. */
+  const ID953=[['oak','flower','stone','grass'],
+    ['flower','oak','grass','stone'],
+    ['stone','log','stump','lantern'],
+    ['stone','stump','lantern','bush'],
+    ['flower','grass','fence','log'],
+    ['stone','barrel','lantern','grass'],
+    ['oak','grass','log','flower'],
+    ['stone','lantern','pine','fence'],
+    ['flower','stone','grass','lantern'],
+    ['lantern','flower','stone','bench']];
+  const SIZE953={oak:150,pine:145,stone:92,log:104,stump:82,
+    bush:84,fence:104,lantern:92,bench:84,barrel:56,
+    flower:78,grass:72,pebbles:64};
   function court946(b){
-    const defs=[['lantern',-150,54,84,0],
-      ['flower',150,54,78,0],['bench',-150,104,80,0],
-      ['barrel',150,104,56,0]]; /* v952 court detail soft: drawn detail never an invisible wall */
+    const id=ID953[b.district-1];
+    const defs=[[id[3],-150,54,SIZE953[id[3]],0],
+      [id[0],150,54,SIZE953[id[0]],0],
+      [id[1],-150,104,SIZE953[id[1]],0],
+      [id[2],150,104,SIZE953[id[2]],0]]; /* v952 court detail soft: drawn detail never an invisible wall */
     return defs.map((p,i)=>({type:p[0],x:b.x+p[1],
       y:b.baseY+p[2],size:p[3],r:p[4],
       seed:b.district*4109+b.quarter*431+
@@ -103,7 +122,7 @@
   }
   function garden946(d,q){
     const r=districtRect(d),h=heart946(d,q),out=[];
-    const types=['flower','bush','grass','pebbles'];
+    const types=ID953[d-1]; /* v953 district identity garden */
     const dir=h.x<r.x+2030?1:-1;
     [.08,.28,.48,.68,.88].forEach((f,i)=>{
       for(const s of[-1,1]){
@@ -113,7 +132,7 @@
           return;
         const type=types[(i+(s>0?1:0)+q)%4];
         out.push({type,x:px,y:py,
-          size:type==='bush'?88:78,r:0,
+          size:Math.min(96,SIZE953[type]||78),r:0,
           seed:d*5209+q*521+i*43+s,district:d,quarter:q});
       }
     });
@@ -128,7 +147,7 @@
             return;
           const type=types[(i+(ss>0?2:0)+q)%4];
           out.push({type,x:px,y:py,
-            size:type==='bush'?84:76,r:0,
+            size:Math.min(92,SIZE953[type]||76),r:0,
             seed:d*6101+q*613+(side>0?71:0)+i*47+ss,
             district:d,quarter:q});
         }
@@ -408,7 +427,8 @@
     neighbourTalk:true,buildingPanel:true,
     depthEntities:true,footprintCollision:true,
     entranceNotchOpen:true,roadCentreOpen:true,
-    plotGatesOpen:true,analyticCandidates:true,
+    plotGatesOpen:true,analyticCandidates:true,districtIdentityCourts:true,
+    districtIdentityGardens:true,
     nearPriorityCap:28,extraButton:false,newSql:false,
     richCityV291Applied:false,building:building946,
     neighbour:neighbour946,quarters946:QUARTERS946,

@@ -1,4 +1,17 @@
-/* v952 Eron: spaces between houses could not be passed, many
+/* v953 Eron: districts connected, all distinct like the
+   three settlements exactly, ten houses per district, gaps
+   open, invisible walls deleted, richer. v952 lane guarantee
+   ran the full district height, so it also erased the drawn
+   base collision of decorative houses sitting on a lane line
+   (x 1670/2390 vs lanes 1650/2410) -- walk-through houses.
+   Now the guarantee covers only plot-row fence bands and
+   street crossings, plus the district connector avenue
+   (local x 2030, between plot columns, no building on it)
+   open north-south across the horizontal district border,
+   so districts truly connect. District courts/gardens take
+   each district identity (v946) and identity pairs flank
+   the border crossing (v911), like the three settlements.
+   v952 Eron: spaces between houses could not be passed, many
    invisible walls, not rich yet; for now low volume, ten houses
    per district. Districts connected, all distinct like the
    three settlements, exactly like them. Priority exact
@@ -27,7 +40,22 @@
     /* vertical lanes between plot columns: centres 510+380k,
        open width 80 (fence front +-142, centres 380 apart) */
     const rel=(rx-130)/380,frac=rel-Math.floor(rel);
-    if(Math.min(frac,1-frac)*380<40)return true; /* lane centres 510+380k */
+    const laneX=Math.min(frac,1-frac)*380<40; /* centres 510+380k */
+    /* district connector avenue: open the whole north-south
+       run and across the horizontal border, districts connect */
+    if(Math.abs(rx-2030)<46)return true;
+    if(laneX){
+      const ry=py%(OUT_H/2);
+      /* only where fences actually stand: plot-row bands
+         (centres 700+880k, fence -158..+172) -- elsewhere the
+         drawn building/prop collision stands, no walk-through */
+      const rowRel=(ry-700)/880,rowFrac=rowRel-Math.floor(rowRel);
+      const dyRow=Math.min(rowFrac,1-rowFrac)*880;
+      if(dyRow<235)return true;
+      /* residential street crossings keep lanes connected */
+      for(let q=0;q<5;q++)for(const side of[-880,880])
+        if(Math.abs(ry-(1140+q*1760+side))<58)return true;
+    }
     /* district border crossings on residential streets and the
        central road: connected, never an invisible seam wall */
     if(Math.abs(rx)<46||Math.abs(rx-OUT_W/5)<46){
@@ -49,7 +77,9 @@
     interHouseLaneOpen:true,laneWidth:80,
     exactFenceCollision:true,invisibleWallsDeleted:true,
     courtDetailSoft:true,richSoftDetail:true,
-    streetsMeetAtBorder:true,lane:lane952,
+    streetsMeetAtBorder:true,connectorAvenueOpen:true,
+    laneScopedToFenceBands:true,buildingBaseSolid:true,
+    districtIdentityCourts:true,lane:lane952,
     extraButton:false,newSql:false,
     richCityV291Applied:false};
 })();
