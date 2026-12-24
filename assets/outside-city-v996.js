@@ -1,4 +1,4 @@
-/* v1031 live v1028: entry timeout then online, outside stayed, FPS city2-3 outside3-6, main bridge flat/camber unclear, rails low, quarter label over hero name, no shadow under hero, black ovals grass/garden, quarter panel opened/closed with no buy button seen. Roots: rails were straight chords at 58/34px and deck rows flat rectangles, hero name plate bypassed label999 boxes, quarter panel never offered its nearest empty plot, hero contact shadow too faint/small, ground tint patches still dark ovals. Now taller curved rails/posts following camber, sloped deck rows, hero name reserved in label stack, quarter/district panels offer nearest empty plot claim instantly (existing claimPlot, no extra screen button), stronger directional hero shadow, ground patches lightened/irregular, FPS light start kept. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
+/* v1032 faster entry/purchase/FPS; v1031 live v1028: entry timeout then online, outside stayed, FPS city2-3 outside3-6, main bridge flat/camber unclear, rails low, quarter label over hero name, no shadow under hero, black ovals grass/garden, quarter panel opened/closed with no buy button seen. Roots: rails were straight chords at 58/34px and deck rows flat rectangles, hero name plate bypassed label999 boxes, quarter panel never offered its nearest empty plot, hero contact shadow too faint/small, ground tint patches still dark ovals. Now taller curved rails/posts following camber, sloped deck rows, hero name reserved in label stack, quarter/district panels offer nearest empty plot claim instantly (existing claimPlot, no extra screen button), stronger directional hero shadow, ground patches lightened/irregular, FPS light start kept. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
    v1028 live v1025/v1026/v1027: FPS2-13, destination ring
    stretched/clipped under entities, name displaced off the
    cambered deck, transparent irregular shadow spots, labels
@@ -4573,7 +4573,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       claimAuthRefresh1030:true,bridgeCount1030:50,
       bridgeTallCurvedRail1031:true,bridgeCamberFelt1031:true,
       heroNameReserved1031:true,quarterPanelBuy1031:true,
-      heroShadow1031:true,noBlackOval1031:true,bridgeCount1031:50,
+      heroShadow1031:true,noBlackOval1031:true,bridgeCount1031:50,instantCachedEntry1032:true,claimWaitsSdk1032:true,
       claimNoInProgress1029:true,bridgeCount1029:50,
       bridgeActiveRendererLift1026:true,
       bridgeFeetOnDeck1025:true,
@@ -4720,9 +4720,21 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(typeof isCanonicalPlot959==='function'&&
        !isCanonicalPlot959(d,p))
       return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');
-    if(typeof supabase==='undefined'||!supabase||
-       typeof currentUser==='undefined'||!currentUser)
+    if(typeof currentUser==='undefined'||!currentUser)
       return toast('برای خرید قطعه باید آنلاین و وارد حساب باشی.');
+    if(typeof supabase==='undefined'||!supabase){
+      /* v1032 instant cached entry can reach a plot before the
+         SDK lands: wait for it behind the disabled button
+         instead of erroring the purchase */
+      buyButton1029(d,p,true);
+      const ready1032=typeof window!=='undefined'&&
+        window.__supabaseReady1032?await Promise.race([
+          window.__supabaseReady1032,
+          wait1029(6000).then(()=>false)]):false;
+      if(!ready1032||typeof supabase==='undefined'||!supabase){
+        buyButton1029(d,p,false);
+        return toast('اتصال سرور کند است؛ سکه‌ات کم نشده، دوباره بزن.');}
+    }
     if(S.coins<houseCost(1))return toast('سکه کافی نیست.');
     const uid1029=typeof accountId502==='function'?accountId502():null;
     const current1029=()=>uid1029===null||
