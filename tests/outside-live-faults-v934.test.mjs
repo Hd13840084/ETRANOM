@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v936/);
-assert.match(idx,/outside-live-faults-v934\.js\?v=934/);
-assert.match(idx,/outside-quarter-avenues-v915\.js\?v=935/);
-assert.match(idx,/outside-quarter-streets-v916\.js\?v=935/);
+assert.match(idx,/2026-12-24-outside-live-faults-v937/);
+assert.match(idx,/outside-live-faults-v934\.js\?v=937/);
+assert.match(idx,/outside-quarter-avenues-v915\.js\?v=937/);
+assert.match(idx,/outside-quarter-streets-v916\.js\?v=937/);
 const v915=read('assets/outside-quarter-avenues-v915.js');
 assert.doesNotMatch(v915,/ellipse\(cx,cy,rx-12/); /* plaza ring gone */
 assert.match(v915,/hero\.x-820/); /* camera-clipped avenue */
@@ -49,7 +49,7 @@ assert.equal(sandbox.solidAt(21,0),true); /* same 4px grid+bucket */
 assert.equal(solidCalls,1);
 sandbox.hero.x=0;sandbox.hero.y=100;
 sandbox.drawRichPlotBand855(7,88,{x:0,y:0},true);
-assert.equal(bandAlpha,.16); /* live fade, not baked opaque */
+assert.equal(bandAlpha,.08); /* live fade, not baked opaque */
 sandbox.hero.y=400;
 sandbox.drawRichPlotBand855(7,88,{x:0,y:0},true);
 assert.equal(bandAlpha,1); /* in front of fence: solid band */

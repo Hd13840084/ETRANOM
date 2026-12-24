@@ -115,27 +115,30 @@
     grad.addColorStop(.82,'rgba(216,189,142,.94)');
     grad.addColorStop(1,'rgba(216,189,142,0)');
     x.fillStyle=grad;
-    x.fillRect(Math.max(s.x0,hero.x-820),s.y-s.width/2,Math.min(s.x1,hero.x+820)-Math.max(s.x0,hero.x-820),s.width); /* v934 camera-clipped, no full-width overdraw */
+    x.fillRect(Math.max(s.x0,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),s.y-s.width/2,Math.min(s.x1,(typeof viewBox!=='undefined'&&viewBox?viewBox.x1:hero.x+820))-Math.max(s.x0,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),s.width); /* v934 camera-clipped, no full-width overdraw */
     x.beginPath();
-    x.rect(Math.max(s.x0,hero.x-820),s.y-s.width/2+12,Math.min(s.x1,hero.x+820)-Math.max(s.x0,hero.x-820),s.width-24);
+    x.rect(Math.max(s.x0,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),s.y-s.width/2+12,Math.min(s.x1,(typeof viewBox!=='undefined'&&viewBox?viewBox.x1:hero.x+820))-Math.max(s.x0,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),s.width-24);
     x.clip();
-    fillStone916(Math.max(s.x0,hero.x-820),s.y-s.width/2,
-      Math.min(s.x1,hero.x+820),s.y+s.width/2); /* v934 camera-clipped stone, walking FPS */
+    fillStone916(Math.max(s.x0,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),s.y-s.width/2,
+      Math.min(s.x1,(typeof viewBox!=='undefined'&&viewBox?viewBox.x1:hero.x+820)),s.y+s.width/2); /* v934 camera-clipped stone, walking FPS */
     x.restore();
     /* identity junction plaza where the street meets the
        district boulevard, with the street sign post on it. */
+    if(typeof viewBox==='undefined'||!viewBox||
+       (s.sign.x+196>=viewBox.x0&&s.sign.x-196<=viewBox.x1&&
+        s.sign.y+82>=viewBox.y0&&s.sign.y-82<=viewBox.y1)){ /* v937 off-camera junction never fills */
     x.save();
     x.beginPath();
     x.ellipse(s.sign.x,s.sign.y,196,82,0,0,7);x.clip(); /* v918 junction plaza meets street, no grass strip */
     fillStone916(s.sign.x-196,s.sign.y-82,
       s.sign.x+196,s.sign.y+82);
-    x.restore();
+    x.restore();}
     x.save();
     x.globalAlpha=.85;x.strokeStyle=s.accent;x.lineWidth=5;
     for(const e of[-1,1]){
       x.beginPath();
-      x.moveTo(Math.max(s.x0+20,hero.x-820),s.y+e*(s.width/2-11));
-      x.lineTo(Math.min(s.x1-20,hero.x+820),s.y+e*(s.width/2-11));
+      x.moveTo(Math.max(s.x0+20,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),s.y+e*(s.width/2-11));
+      x.lineTo(Math.min(s.x1-20,(typeof viewBox!=='undefined'&&viewBox?viewBox.x1:hero.x+820)),s.y+e*(s.width/2-11));
       x.stroke();
     }
     /* v934 no junction ellipse rings over fences/ground:

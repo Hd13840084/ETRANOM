@@ -134,39 +134,65 @@
       if(outInWater(px,py))outEllipse(px,py,24,5,'rgba(255,255,255,.5)');
     }
   };
-  function fenceCell903(px,py,w,h){
+  /* v937 continuous fence from the real env piece: the sprite is
+     one diagonal isometric segment with a baked shadow; tiling it
+     made a disconnected floating zigzag (live v936). Combine its
+     own post and rail crops instead: posts on the collision rect,
+     rails stretched post-to-post, one soft contact shadow under
+     the run. Gate gap stays truly open. */
+  function fencePost903(px,py,h){
     if(typeof envAtlas==='undefined'||typeof plateReady!=='function'||
        !plateReady(envAtlas))return false;
     x.save();
-    x.fillStyle='rgba(0,0,0,.16)'; /* v919 contact shadow only */
-    x.beginPath();x.ellipse(px,py+4,w*.28,w*.06,0,0,7);x.fill();
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-    /* v910 crop the visible timber inside cell 10: drawing the
-       whole transparent cell made the fence knee-high and left
-       floating gaps between rails beside a 116px hero */
-    x.drawImage(envAtlas,792,330,176,160,px-w/2,py-h,w,h);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.drawImage(envAtlas,798,326,48,142,px-13,py-h,26,h);
     x.restore();return true;
   }
-  window.__drawPlotFence903=function(d,p,q,mine,occ){
-    /* v919 one continuous fence on the collision rounded rect:
-       segments meet at corners, front gate gap truly open */
-    for(const dx of[-132,-66,0,66,132])
-      fenceCell903(q.x+dx,q.y-158,72,86);
-    for(const dx of[-132,-88,88,132])
-      fenceCell903(q.x+dx,q.y+172,72,86);
-    for(const dy of[-158,-79,0,79,158]){
-      fenceCell903(q.x-165,q.y+dy,86,86);
-      fenceCell903(q.x+165,q.y+dy,86,86);
+  function fenceRail903(x0,y0,x1,y1){
+    if(typeof envAtlas==='undefined'||typeof plateReady!=='function'||
+       !plateReady(envAtlas))return false;
+    const len=Math.hypot(x1-x0,y1-y0);
+    x.save();x.translate((x0+x1)/2,(y0+y1)/2);
+    x.rotate(Math.atan2(y1-y0,x1-x0));
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.drawImage(envAtlas,852,350,76,30,-len/2,-8,len,16);
+    x.restore();return true;
+  }
+  function fenceRun903(x0,y0,x1,y1){
+    const len=Math.hypot(x1-x0,y1-y0);
+    const n=Math.max(1,Math.round(len/66));
+    x.save();x.fillStyle='rgba(0,0,0,.15)';
+    x.beginPath();
+    x.ellipse((x0+x1)/2,(y0+y1)/2+4,
+      Math.max(18,Math.abs(x1-x0)/2+14),
+      Math.max(6,Math.abs(y1-y0)/2*.12+6),0,0,7);x.fill();
+    x.restore();
+    for(let i=0;i<n;i++){
+      const ax=x0+(x1-x0)*i/n,ay=y0+(y1-y0)*i/n;
+      const bx=x0+(x1-x0)*(i+1)/n,by=y0+(y1-y0)*(i+1)/n;
+      fenceRail903(ax,ay-58,bx,by-58);
+      fenceRail903(ax,ay-30,bx,by-30);
     }
-    fenceCell903(q.x-76,q.y+172,36,92);
-    fenceCell903(q.x+76,q.y+172,36,92);
-    /* sign: actual stone + small fence piece, label glued above */
+    for(let i=0;i<=n;i++)
+      fencePost903(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,80);
+  }
+  window.__drawPlotFence903=function(d,p,q,mine,occ){
+    /* one continuous fence on the collision rounded rect:
+       corners meet, front gate gap truly open */
+    fenceRun903(q.x-165,q.y-158,q.x+165,q.y-158);
+    fenceRun903(q.x-165,q.y-158,q.x-165,q.y+172);
+    fenceRun903(q.x+165,q.y-158,q.x+165,q.y+172);
+    fenceRun903(q.x-165,q.y+172,q.x-76,q.y+172);
+    fenceRun903(q.x+76,q.y+172,q.x+165,q.y+172);
+    fencePost903(q.x-76,q.y+172,92);
+    fencePost903(q.x+76,q.y+172,92);
+    /* sign: actual stone + post, label glued above */
     if(typeof drawEnvSpriteAt==='function')
       drawEnvSpriteAt('stone',q.x+133,q.y+158,72,d*3+p);
-    fenceCell903(q.x+133,q.y+118,82,78);
+    fencePost903(q.x+133,q.y+128,72);
     if(window.__plotBand857&&
        (mine||occ||dist(q.x,q.y,hero.x,hero.y)<520))
-      label(q.x+134,q.y+62,'قطعه '+fa(p),'#fff2c4',23,true) /* v918 plot sign readable */;
+      label(q.x+134,q.y+62,'قطعه '+fa(p),'#fff2c4',23,true);
   };
   window.__drawFarm903=function(px,py){
     if(!farmTile903)

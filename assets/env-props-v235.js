@@ -239,7 +239,7 @@ function drawEnvSpriteAt(type,px,py,size,seed){
      front of the hero fades, never swallows the hero body */
   if(typeof hero!=='undefined'&&hero.y<py-2&&
      hero.y>py-size*.95&&Math.abs(hero.x-px)<size*.40)
-    x.globalAlpha=.24; /* v911 hero readable behind prop at plot entrance */
+    x.globalAlpha=.12; /* v937 hero/NPC readable behind fence/prop */
   x.rotate(sway);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   x.drawImage(envAtlas,(idx%7)*256,Math.floor(idx/7)*256,256,256,

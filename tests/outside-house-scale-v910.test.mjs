@@ -5,15 +5,15 @@ const idx=read('index.html');
 const rich=read('assets/outside-rich-v223.js');
 const natural=read('assets/outside-natural-v903.js');
 const house=read('assets/outside-house-v904.js');
-assert.match(idx,/2026-12-24-outside-live-faults-v936/);
+assert.match(idx,/2026-12-24-outside-live-faults-v937/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.match(idx,/outside-rich-v223\.js\?v=911/);
-assert.match(idx,/outside-natural-v903\.js\?v=911/);
+assert.match(idx,/outside-natural-v903\.js\?v=937/);
 assert.match(idx,/outside-house-v904\.js\?v=911/);
 /* fence visible timber cropped, continuous and grounded */
-assert.match(natural,/drawImage\(envAtlas,792,330,176,160/);
-assert.match(natural,/fenceCell903\(q\.x\+dx,q.y-158,72,86\)/);
-assert.match(natural,/fenceCell903\(q\.x-165,q\.y\+dy,86,86\)/);
+assert.match(natural,/drawImage\(envAtlas,798,326,48,142/);
+assert.match(natural,/fenceRun903\(q\.x-165,q\.y-158/);
+assert.match(natural,/fenceRun903\(q\.x-165,q\.y-158,q\.x-165,q\.y\+172\)/);
 assert.doesNotMatch(natural,/drawImage\(envAtlas,768,256,256,256,px-w\/2,py-h,w,h\)/);
 /* house heights coordinated, collision follows drawn geometry */
 assert.match(house,/maxH910=t===13\?430/);

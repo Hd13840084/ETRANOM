@@ -238,13 +238,34 @@
       renderRoads902(cx-96,cy-96,cx+1120,cy+1120)}
     finally{x=prevX}
     chunks902.set(key,c);
-    while(chunks902.size>8)chunks902.delete(chunks902.keys().next().value);
+    while(chunks902.size>12)chunks902.delete(chunks902.keys().next().value);
     return c}
   drawGround=function(vx0,vy0,vx1,vy1){
     roadsDone902=true;x.imageSmoothingEnabled=false;
-    for(let cx=Math.floor(vx0/1024)*1024;cx<vx1;cx+=1024)
-      for(let cy=Math.floor(vy0/1024)*1024;cy<vy1;cy+=1024)
-        x.drawImage(chunk902(cx,cy),cx-96,cy-96);
+    /* v937 root: drawOutside passes a rect expanded by
+       260/320px for entities, so ground used to build/blit up
+       to 9 full 1216px chunks against an 8-entry LRU: at a
+       chunk boundary the cache thrashed and re-rendered a
+       chunk every frame, and every blit alpha-composited the
+       whole chunk even when only a corner was on camera.
+       Ground is only ever visible inside viewBox: build and
+       source-crop only that intersection (max 4 chunks on a
+       desktop frame, 6 on a tall phone frame; LRU 12). */
+    let ex0=vx0,ey0=vy0,ex1=vx1,ey1=vy1;
+    if(typeof viewBox!=='undefined'&&viewBox){
+      ex0=Math.max(ex0,viewBox.x0);ey0=Math.max(ey0,viewBox.y0);
+      ex1=Math.min(ex1,viewBox.x1);ey1=Math.min(ey1,viewBox.y1);
+    }
+    if(ex1>ex0&&ey1>ey0)
+    for(let cx=Math.floor(ex0/1024)*1024;cx<ex1;cx+=1024)
+      for(let cy=Math.floor(ey0/1024)*1024;cy<ey1;cy+=1024){
+        const dx=cx-96,dy=cy-96;
+        const ix0=Math.max(dx,ex0),iy0=Math.max(dy,ey0);
+        const ix1=Math.min(dx+1216,ex1),iy1=Math.min(dy+1216,ey1);
+        if(ix1<=ix0||iy1<=iy0)continue;
+        x.drawImage(chunk902(cx,cy),ix0-dx,iy0-dy,
+          ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
+      }
     x.imageSmoothingEnabled=true};
   drawRoads=function(vx0,vy0,vx1,vy1){
     if(roadsDone902){roadsDone902=false;return}

@@ -75,15 +75,15 @@
     const prevBand934=drawRichPlotBand855;
     drawRichPlotBand855=function(d,p,q,front){
       const behindFront=front===true&&
-        Math.abs(hero.x-q.x)<235&&
-        hero.y>q.y-90&&hero.y<q.y+178;
+        Math.abs(hero.x-q.x)<260&&
+        hero.y>q.y-170&&hero.y<q.y+182;
       const behindBack=front===false&&
-        Math.abs(hero.x-q.x)<215&&
-        hero.y>q.y-320&&hero.y<q.y-118;
+        Math.abs(hero.x-q.x)<240&&
+        hero.y>q.y-340&&hero.y<q.y-110;
       if(!behindFront&&!behindBack)
         return prevBand934(d,p,q,front);
       x.save();
-      x.globalAlpha=behindFront?.16:.45;
+      x.globalAlpha=behindFront?.08:.22; /* v937 hero body always readable behind fence */
       try{prevBand934(d,p,q,front)}finally{x.restore()}
     };
   }

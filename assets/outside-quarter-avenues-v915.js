@@ -97,6 +97,9 @@
     x.fillRect(x0,y0,x1-x0,y1-y0);x.restore();
   }
   function plaza915(cx,cy,rx,ry,accent){
+    if(typeof viewBox!=='undefined'&&viewBox&&
+       (cx+rx<viewBox.x0||cx-rx>viewBox.x1||
+        cy+ry<viewBox.y0||cy-ry>viewBox.y1))return; /* v937 off-camera plaza never fills */
     x.save();
     x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.clip();
     fillStone915(cx-rx,cy-ry,cx+rx,cy+ry);
@@ -115,19 +118,19 @@
     grad.addColorStop(.84,'rgba(216,189,142,.92)');
     grad.addColorStop(1,'rgba(216,189,142,0)');
     x.fillStyle=grad;
-    x.fillRect(Math.max(a.x0,hero.x-820),a.y-a.width/2,Math.min(a.x1,hero.x+820)-Math.max(a.x0,hero.x-820),a.width); /* v934 camera-clipped, no full-width overdraw */
+    x.fillRect(Math.max(a.x0,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),a.y-a.width/2,Math.min(a.x1,(typeof viewBox!=='undefined'&&viewBox?viewBox.x1:hero.x+820))-Math.max(a.x0,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),a.width); /* v934 camera-clipped, no full-width overdraw */
     x.beginPath();
-    x.rect(Math.max(a.x0,hero.x-820),a.y-a.width/2+14,Math.min(a.x1,hero.x+820)-Math.max(a.x0,hero.x-820),a.width-28);
+    x.rect(Math.max(a.x0,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),a.y-a.width/2+14,Math.min(a.x1,(typeof viewBox!=='undefined'&&viewBox?viewBox.x1:hero.x+820))-Math.max(a.x0,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),a.width-28);
     x.clip();
-    fillStone915(Math.max(a.x0,hero.x-820),a.y-a.width/2,
-      Math.min(a.x1,hero.x+820),a.y+a.width/2); /* v934 camera-clipped stone, walking FPS */
+    fillStone915(Math.max(a.x0,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),a.y-a.width/2,
+      Math.min(a.x1,(typeof viewBox!=='undefined'&&viewBox?viewBox.x1:hero.x+820)),a.y+a.width/2); /* v934 camera-clipped stone, walking FPS */
     x.restore();
     x.save();
     x.globalAlpha=.8;x.strokeStyle=a.accent;x.lineWidth=5;
     for(const s of[-1,1]){
       x.beginPath();
-      x.moveTo(Math.max(a.x0+24,hero.x-820),a.y+s*(a.width/2-13));
-      x.lineTo(Math.min(a.x1-24,hero.x+820),a.y+s*(a.width/2-13));
+      x.moveTo(Math.max(a.x0+24,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),a.y+s*(a.width/2-13));
+      x.lineTo(Math.min(a.x1-24,(typeof viewBox!=='undefined'&&viewBox?viewBox.x1:hero.x+820)),a.y+s*(a.width/2-13));
       x.stroke();
     }
     x.restore();

@@ -55,6 +55,25 @@
     while(cache905.size>28)cache905.delete(cache905.keys().next().value);
     return c;
   }
+  /* v937 root: cached plot/landmark/water/construction canvases
+     are mostly transparent and were blitted whole every frame
+     (560x760 per plot, 1900x1250 landmark, 1216x1216 water)
+     even when only a corner was on camera. Source-crop every
+     cached blit to the real camera rect; pixels on screen are
+     identical, off-camera alpha work is deleted. */
+  function blitVisible905(c,dx,dy){
+    let ex0=dx,ey0=dy,ex1=dx+c.width,ey1=dy+c.height;
+    if(typeof viewBox!=='undefined'&&viewBox){
+      ex0=Math.max(ex0,viewBox.x0);ey0=Math.max(ey0,viewBox.y0);
+      ex1=Math.min(ex1,viewBox.x1);ey1=Math.min(ey1,viewBox.y1);
+    }
+    if(ex1<=ex0||ey1<=ey0)return false;
+    x.imageSmoothingEnabled=false;
+    x.drawImage(c,ex0-dx,ey0-dy,ex1-ex0,ey1-ey0,
+      ex0,ey0,ex1-ex0,ey1-ey0);
+    x.imageSmoothingEnabled=true;
+    return true;
+  }
   function plotState905(d,p){
     const occ=typeof outOcc892==='function'?outOcc892(d,p):null;
     const mine=!!(myPlot()&&myPlot().district===d&&myPlot().plot===p);
@@ -102,9 +121,7 @@
     const c=cached905(key,560,760,g=>{
       g.translate(-(q.x-280),-(q.y-460));render();
     });
-    x.imageSmoothingEnabled=false;
-    x.drawImage(c,q.x-280,q.y-460);
-    x.imageSmoothingEnabled=true;
+    blitVisible905(c,q.x-280,q.y-460); /* v937 camera-cropped */
     plotLabels905(d,p,q,st,front);
   }
   if(prevBand905)drawRichPlotBand855=function(d,p,q,front){
@@ -129,9 +146,7 @@
       g.translate(-(spot[0]-950),-(spot[1]-850));
       prevLandmark905(d);
     });
-    x.imageSmoothingEnabled=false;
-    x.drawImage(c,spot[0]-950,spot[1]-850);
-    x.imageSmoothingEnabled=true;
+    blitVisible905(c,spot[0]-950,spot[1]-850); /* v937 */
     if(dist(hero.x,hero.y,spot[0],spot[1])<980)
       label(spot[0],spot[1]-560,LAND_LABEL905[d],'#ffe9a8',24,true);
     return{x:spot[0],y:spot[1]};
@@ -140,6 +155,11 @@
   const prevWater905=typeof drawWater==='function'?drawWater:null;
   if(prevWater905)drawWater=function(vx0,vy0,vx1,vy1){
     const bucket=Math.floor(Date.now()/30000);
+    /* v937 water chunks only where the camera can see them */
+    if(typeof viewBox!=='undefined'&&viewBox){
+      vx0=Math.max(vx0,viewBox.x0);vy0=Math.max(vy0,viewBox.y0);
+      vx1=Math.min(vx1,viewBox.x1);vy1=Math.min(vy1,viewBox.y1);
+    }
     for(let cx=Math.floor(vx0/1024)*1024;cx<vx1;cx+=1024)
       for(let cy=Math.floor(vy0/1024)*1024;cy<vy1;cy+=1024){
         const key='water|'+cx+'|'+cy+'|'+readySig905()+'|'+bucket;
@@ -147,9 +167,7 @@
           g.translate(-(cx-96),-(cy-96));
           prevWater905(cx-96,cy-96,cx+1120,cy+1120);
         });
-        x.imageSmoothingEnabled=false;
-        x.drawImage(c,cx-96,cy-96);
-        x.imageSmoothingEnabled=true;
+        blitVisible905(c,cx-96,cy-96); /* v937 camera-cropped */
       }
   };
   /* --- construction stage render once, label live --- */
@@ -169,9 +187,7 @@
       g.translate(-(q.x-350),-(q.y-560));
       prevConstruction905();
     });
-    x.imageSmoothingEnabled=false;
-    x.drawImage(c,q.x-350,q.y-560);
-    x.imageSmoothingEnabled=true;
+    blitVisible905(c,q.x-350,q.y-560); /* v937 camera-cropped */
     const g=typeof window.__houseGeom904==='function'?
       window.__houseGeom904(b.type):{h:260};
     let progress906='';

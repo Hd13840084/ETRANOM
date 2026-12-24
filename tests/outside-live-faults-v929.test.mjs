@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v936/);
+assert.match(idx,/2026-12-24-outside-live-faults-v937/);
 assert.match(idx,/outside-hall-gathering-craft-v928\.js\?v=933"><\/script><script defer src="assets\/outside-live-faults-v929\.js\?v=933"><\/script>/);
 for(const f of ['assets/map-root-v820.js?v=934',
-  'assets/outside-natural-v902.js?v=936',
+  'assets/outside-natural-v902.js?v=937',
   'assets/outside-live-faults-v918.js?v=929',
   'assets/outside-hall-interiors-v919.js?v=933',
   'assets/outside-hall-neighbours-v921.js?v=935'])
