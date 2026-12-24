@@ -834,12 +834,23 @@
       }
     }
   }
-  function mapChunk978(cx,cy){
-    const occSig991=(typeof outsidePlots!=='undefined'&&
+  function chunkOccSig994(){
+    const f994=frame968();
+    if(window.__chunkOccFrame994===f994)
+      return window.__chunkOccSig994||'';
+    const sig994=(typeof outsidePlots!=='undefined'&&
       outsidePlots?outsidePlots.map(v=>v.district+'/'+
       v.plot+'/'+(v.house_type||0)).join(','):'')+
       '|'+(myPlot()?myPlot().type||0:0);
-    const key=cx+','+cy+'|'+texReadySig981()+'|'+occSig991;
+    window.__chunkOccFrame994=f994;
+    window.__chunkOccSig994=sig994;
+    return sig994;
+  }
+  function mapChunkKey994(cx,cy){
+    return cx+','+cy+'|'+texReadySig981()+'|'+chunkOccSig994();
+  }
+  function mapChunk978(cx,cy){
+    const key=mapChunkKey994(cx,cy);
     let c=mapChunks978.get(key);
     if(c){mapChunks978.delete(key);mapChunks978.set(key,c);return c}
     c=document.createElement('canvas');
@@ -880,14 +891,21 @@
          first entry was the severe 3-18 dip while walking.
          Prefetch the ring of neighbour chunks one per idle
          slice (never in the draw frame), LRU keeps 12. */
+      const preCx0994=Math.floor(ex0/1024)*1024-1024;
+      const preCy0994=Math.floor(ey0/1024)*1024-1024;
+      const preCx1994=Math.floor((ex1-1)/1024)*1024+1024;
+      const preCy1994=Math.floor((ey1-1)/1024)*1024+1024;
+      const prefetchKey994=[preCx0994,preCy0994,preCx1994,
+        preCy1994,texReadySig981(),chunkOccSig994()].join('|');
       if(typeof setTimeout==='function'&&
-         !window.__chunkPrefetch992){
+         !window.__chunkPrefetch992&&
+         window.__chunkPrefetchKey994!==prefetchKey994){
+        window.__chunkPrefetchKey994=prefetchKey994;
         const jobs992=[];
-        for(let cx=Math.floor(ex0/1024)*1024-1024;
-            cx<ex1+1024;cx+=1024)
-          for(let cy=Math.floor(ey0/1024)*1024-1024;
-              cy<ey1+1024;cy+=1024)
-            if(cx>=0&&cy>=0&&cx<OUT_W&&cy<OUT_H)
+        for(let cx=preCx0994;cx<=preCx1994;cx+=1024)
+          for(let cy=preCy0994;cy<=preCy1994;cy+=1024)
+            if(cx>=0&&cy>=0&&cx<OUT_W&&cy<OUT_H&&
+               !mapChunks978.has(mapChunkKey994(cx,cy)))
               jobs992.push([cx,cy]);
         if(jobs992.length){
           window.__chunkPrefetch992=true;
@@ -1527,20 +1545,26 @@
     if(drawn&&dist(hero.x,hero.y,px,py)<920)
       label(px,base-h-18,LAND_LABEL979[d],'#ffe9a8',24,true);
   }
-  function drawBridge989(bx,by){
+  function drawBridge989(bx,by,w994){
     /* v989 visible polished bridge sprite: actual Rootwood
        bridge silhouette, deck axis rotated onto the avenue,
-       rails solid where drawn, centre open */
+       rails solid where drawn, centre open. v994: the sprite
+       was drawn 660x612 from a 270x250 rect (blurry, rails far
+       outside their collision); avenue bridge is 500x463 and
+       the narrow plot-path bridge 340 wide, so the drawn deck,
+       rails, shadow, label and collision are one body. */
     if(!spriteReady989()||!spriteRect989('bridge'))return false;
     const r=spriteRect989('bridge');
-    /* v992 bridge axis: sprite deck runs NW-SE; old +58deg left it diagonal across the avenue/water so no bridge read live. Rotate deck axis onto the vertical avenue, contact shadow under deck. */
-    x.save();x.fillStyle='rgba(20,40,30,.28)';x.beginPath();x.ellipse(bx,by+250,190,42,0,0,7);x.fill();x.restore();
+    const bw994=w994||500,bh994=Math.round(bw994*463/500);
+    x.save();x.fillStyle='rgba(20,40,30,.28)';x.beginPath();
+    x.ellipse(bx,by+bh994*.42,bw994*.30,34,0,0,7);x.fill();
+    x.restore();
     x.save();x.translate(bx,by);x.rotate(-Math.PI/2.72);
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
     x.drawImage(spriteImg989,r[0],r[1],r[2],r[3],
-      -330,-306,660,612);x.restore();
+      -bw994/2,-bh994/2,bw994,bh994);x.restore();
     if(dist(hero.x,hero.y,bx,by)<760)
-      label(bx,by-330,'🌉 پل سنگی','#bfefff',22,true);
+      label(bx,by-bh994*.58,'🌉 پل سنگی','#bfefff',22,true);
     return true;
   }
   function cleanExtra959(){
@@ -1566,10 +1590,10 @@
     /* district identity entrances/avenues/seam pairs: drawn
        props only, soft except their own footprints */
     section976(()=>{if(identity&&identity.props){
-      const idProps=identityPropsNear968(hero.x,hero.y,560) /* v989 FPS */; /* v968 spatial */
+      const idProps=identityPropsNear968(hero.x,hero.y,720); /* v994 cache-cell solid cover */
       for(const p of idProps)
-        if(Math.abs(hero.x-p.x)<560&&
-           Math.abs(hero.y-p.y)<560&&
+        if(Math.abs(hero.x-p.x)<720&&
+           Math.abs(hero.y-p.y)<720&&
            !(typeof outInWater==='function'&&outInWater(p.x,p.y)))
           push(p.x,p.y,()=>{
             if(typeof drawEnvSpriteAt==='function')
@@ -1673,10 +1697,10 @@
           if(qq&&typeof drawNpc==='function')
             for(const n of qq.neighbours){
               if(Math.abs(hero.x-n.home)>1450||
-                 Math.abs(hero.y-n.homeY)>520)continue;
+                 Math.abs(hero.y-n.homeY)>680)continue;
               const st=npcState968(n);n.x=st.x;n.y=st.y;n.dir=st.dir; /* v968 */
-              if(Math.abs(hero.x-n.x)<560&&
-                 Math.abs(hero.y-n.y)<560 /* v989 FPS */)
+              if(Math.abs(hero.x-n.x)<720&&
+                 Math.abs(hero.y-n.y)<720 /* v994 cache-cell solid cover */)
                 push(n.x,n.y,()=>drawNpc(n),'npc');
             }
         }
@@ -1765,9 +1789,12 @@
       const crossings988=bd===7?[620,2048,3380]:[2048];
       for(const off988 of crossings988){
         const bx=br.x+off988;
-        if(Math.abs(hero.x-bx)<1900&&Math.abs(hero.y-by)<1900)
-          push(bx,by+330,()=>drawBridge989(bx,by),
-            'prop',true,560,700); /* v989 bridge sprite in view */
+        if(Math.abs(hero.x-bx)<1900&&Math.abs(hero.y-by)<1900){
+          const bw994=off988===2048?500:340;
+          push(bx,by+(off988===2048?250:170),
+            ()=>drawBridge989(bx,by,bw994),
+            'prop',true,bw994+40,Math.round(bw994*.93)+80);
+        } /* v994 bridge body/depth/bounds one scale */
       }
     }
     {const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;
@@ -1797,7 +1824,7 @@
          and labels still cull for FPS. */
       const solid972=e.kind960==='npc'||
         e.kind960==='building'||e.kind960==='prop';
-      if(solid972&&e.d960<560*560)return true;
+      if(solid972&&e.d960<720*720)return true; /* v994 solid cover for one cache cell */
       /* v987 FPS root: keep974 bypassed camera culling, so
          halls/plots/bridge/tower far off-screen blitted every
          frame. Keep means never quota-dropped IN VIEW; drawn
@@ -1820,7 +1847,7 @@
          never budget-dropped while its collision stays: that
          was an invisible wall. Soft detail/labels keep quota. */
       const solid964=k==='npc'||k==='building'||k==='prop';
-      if(e.keep974||e.d960<(solid964?560*560:300*300)||
+      if(e.keep974||e.d960<(solid964?720*720:300*300)||
          (used[k]||0)<quota[k]){
         used[k]=(used[k]||0)+1;kept.push(e)}
     }
@@ -1886,8 +1913,14 @@
     /* v984 FPS: time bucket rebuilt the whole clean set 6x/sec
        even standing still. Rebuild only on hero cell, build state,
        perf bucket or view size; closures draw live NPC/label state. */
-    const cleanKey980=Math.floor(hero.x/768)+','+
-      Math.floor(hero.y/768)+'|'+solidSig968()+'|'+
+    /* v994 FPS ROOT: solidSig968 starts with the frame number,
+       so this cache key changed every frame and the whole clean
+       set was rebuilt every frame despite the v980/v984 cache.
+       Key on a 160px hero cell + build/occupancy signature with
+       the frame stripped; solid keep radius above covers the
+       cell so no drawn solid can become an invisible wall. */
+    const cleanKey980=Math.floor(hero.x/160)+','+
+      Math.floor(hero.y/160)+'|'+buildSig994()+'|'+
       (typeof perfScale!=='undefined'&&perfScale<.62?'low':'hi')+'|'+
       Math.round((cam.viewW||1600)/256)+'x'+
       Math.round((cam.viewH||1200)/256);
@@ -2162,7 +2195,8 @@
         const offs988=bd===7?[620,2048,3380]:[2048];
         for(const off988 of offs988)
           if(Math.abs(Math.abs(px-(br.x+off988))-(off988===2048?140:96))<18&&
-             Math.abs(py-(br.y+bcy))<340)return true;
+             Math.abs(py-(br.y+bcy))<
+               (off988===2048?260:175))return true;
       } /* v988 drawn bridge rails only, deck open */
       const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;
       if(dist(hero.x,hero.y,wx,wy)<980&&Math.abs(px-wx)<275&&py>wy-90&&py<wy+132)return true;
@@ -2248,6 +2282,9 @@
         Object.keys(b.delivered||{}).sort()
           .map(k=>k+':'+b.delivered[k]).join(',')].join('/'):
         '-');
+  }
+  function buildSig994(){
+    return solidSig968().split('|').slice(1).join('|');
   }
   let solidSigCache968='';
   solidAt=function(px,py){
@@ -2432,6 +2469,7 @@
     }
     return null;
   }
+  let northGateLatch994=false;
   if(typeof moveHero==='function'){
     const prevMove980=moveHero;
     moveHero=function(dt){
@@ -2443,13 +2481,47 @@
         moveTarget=null;stuck991.key='';
       }
       if(scene!=='outside'){
+        if(scene==='city'&&hero.y>396)northGateLatch994=false;
         const t993=cityBody993(hero.x,hero.y);
-        if(t993){hero.x=t993.entranceX;
-          hero.y=t993.body.base+54;hero.vx=0;hero.vy=0;
-          if(typeof solidAt==='function'&&solidAt(hero.x,hero.y))
-            for(const dy993 of[96,140,196,260])
-              if(!solidAt(t993.entranceX,t993.body.base+dy993)){
-                hero.y=t993.body.base+dy993;break}}
+        if(t993){hero.vx=0;hero.vy=0;
+          let grounded994=false;
+          for(const dy994 of[54,96,140,196,260]){
+            for(const dx994 of[0,-72,72,-132,132]){
+              const px994=t993.entranceX+dx994;
+              const py994=t993.body.base+dy994;
+              if(typeof solidAt!=='function'||!solidAt(px994,py994)){
+                hero.x=px994;hero.y=py994;grounded994=true;break;
+              }
+            }
+            if(grounded994)break;
+          }
+          if(!grounded994){
+            hero.x=t993.entranceX;hero.y=t993.body.base+54;
+          }
+        }else if(typeof solidAt==='function'&&solidAt(hero.x,hero.y)){
+          /* v994 forced-return root: a hero starting inside any
+             solid (gate pillar/wall, fountain, NPC feet) fell
+             into the index depenetration spiral, which could
+             throw him up to 300px away or back to the fountain.
+             Ground him on the nearest open floor south-first,
+             exactly like the entrance-front rule; if none is
+             open, stand still instead of being returned. */
+          let freed994=false;
+          for(const r994 of[54,84,120,168,224,288]){
+            const offs994=[[0,r994],[r994*.7,r994*.7],
+              [-r994*.7,r994*.7],[r994,0],[-r994,0],
+              [r994*.7,-r994*.7],[-r994*.7,-r994*.7],[0,-r994]];
+            for(const [dx994,dy994] of offs994){
+              const px994=hero.x+dx994,py994=hero.y+dy994;
+              if(!solidAt(px994,py994)&&!cityBody993(px994,py994)){
+                hero.x=px994;hero.y=py994;freed994=true;break;
+              }
+            }
+            if(freed994)break;
+          }
+          hero.vx=0;hero.vy=0;
+          if(!freed994)return;
+        }
         const ox993=hero.x,oy993=hero.y;
         const startFree993=typeof solidAt!=='function'||
           !solidAt(ox993,oy993);
@@ -2468,6 +2540,25 @@
             }
             lx993=px993;ly993=py993;
           }
+        }
+        /* v994 north gate by walking: crossing the arch corridor
+           opens the same existing gate choice as the interact
+           button (no extra button); the hero waits on the open
+           floor south of the gate, never forced back, and the
+           latch stops the panel reopening until he steps south. */
+        if(scene==='city'&&!northGateLatch994&&
+           Math.abs(hero.x-1024)<58&&hero.y<318&&
+           (oy993>=330||hero.y<306)&&
+           typeof showGateChoice==='function'&&
+           !(typeof panelOpen!=='undefined'&&panelOpen)&&
+           !(typeof authOpen!=='undefined'&&authOpen)&&
+           !(typeof battle!=='undefined'&&battle)&&
+           !(typeof entranceAnim!=='undefined'&&entranceAnim)){
+          northGateLatch994=true;
+          hero.y=374;hero.vx=0;hero.vy=0;
+          if(typeof moveTarget!=='undefined')moveTarget=null;
+          stuck991.key='';
+          showGateChoice();
         }
         return;
       }
@@ -2837,6 +2928,26 @@
     return prevInteract959();
   };
 
+  /* v994 destination ring only existed outside; in the city and
+     settlements a click target had no ground ring, and a stale
+     ring could outlive the target. Same rule everywhere: ring
+     drawn exactly while the click target lives, joystick cancels
+     it (v993), arrival clears it in the index movement. */
+  if(typeof drawHeroRing==='function'&&!window.__destRing994){
+    window.__destRing994=true;
+    const prevRing994=drawHeroRing;
+    drawHeroRing=function(){
+      if(scene!=='outside'&&scene!=='in'&&
+         typeof moveTarget!=='undefined'&&moveTarget&&
+         !(typeof joyVec!=='undefined'&&joyVec&&
+           (joyVec.x||joyVec.y))){
+        let dest994=moveTarget;
+        while(dest994.final)dest994=dest994.final;
+        ring959(dest994.x,dest994.y,30);
+      }
+      return prevRing994();
+    };
+  }
   /* v992 NPC on roof / semi-transparent in wall (live city):
      the safe-stroll clamp only moved x at the authored homeY,
      so a keeper whose baseline sits inside the drawn building
@@ -2844,44 +2955,99 @@
      on open floor: search south from homeY for a baseline
      whose whole stroll segment is free at the feet, cached
      once per NPC/scene. Same city/settlement ground rule. */
-  if(typeof npcState==='function'&&!window.__npcGround992){
-    window.__npcGround992=true;
-    const prevNpc992=npcState;
-    const groundCache992=new Map();
+  /* v994 NPC root, same exact work as the city buildings: the
+     v992 search only moved the baseline south at the authored
+     home/range, so a keeper whose whole stroll segment never
+     cleared the drawn body fell back to the authored roof/wall
+     baseline. Anchor the keeper beside the measured entrance
+     front of his own building (physical table), shrink the
+     stroll range until the whole segment is open floor, cache
+     once per NPC/scene. City and settlements, one rule. */
+  if(typeof npcState==='function'&&!window.__npcGround994){
+    window.__npcGround994=true;
+    const prevNpc994=npcState;
+    const groundCache994=new Map();
     npcState=function(n){
-      const st=prevNpc992(n);
+      const st=prevNpc994(n);
       if(!n||n.scene!==scene||scene==='in'||scene==='outside')
         return st;
-      const key=scene+'|'+(n.b&&n.b.id)+'|'+n.home+'|'+n.homeY;
-      let gy=groundCache992.get(key);
-      if(gy==null){
-        gy=n.homeY;
-        const bodies=typeof placeNpcs==='function'?
-          placeNpcs():[];
-        const saved=bodies.map(v=>[v,v.x,v.y]);
-        for(const v of bodies){v.x=-99999;v.y=-99999}
+      const key=scene+'|'+(n.b&&n.b.id)+'|'+n.home+'|'+
+        n.homeY+'|'+(n.range||0);
+      let g994=groundCache994.get(key);
+      if(!g994){
+        const tab994=window.__physicalTable847;
+        const t994=tab994&&n.b?tab994.table(n.b):null;
+        const anchorX994=t994?t994.entranceX:n.home;
+        const baseY994=t994?t994.body.base:n.homeY;
+        const xOffs994=t994?[78,-78,132,-132,0]:
+          [0,-72,72,-132,132];
+        const yOffs994=t994?[58,96,140,196,260]:
+          [0,48,96,144,208,280];
+        const range994=n.range||0;
+        const ranges994=[range994,56,40,24,0]
+          .filter((v,i,a)=>v<=range994&&a.indexOf(v)===i);
+        g994={cx:anchorX994+(t994?78:0),
+          cy:baseY994+(t994?140:280),range:0};
+        const prevProbe994=window.__npcProbe681;
+        window.__npcProbe681=true;
+        let bodies994=[],saved994=[];
         try{
-          const free992=(px,py)=>
+          bodies994=typeof placeNpcs==='function'?placeNpcs():[];
+          saved994=bodies994.map(v=>[v,v.x,v.y]);
+          for(const v of bodies994){v.x=-99999;v.y=-99999}
+          const free994=(px,py)=>
             typeof solidAt!=='function'||
             (!solidAt(px,py)&&!solidAt(px-20,py)&&
              !solidAt(px+20,py)&&!solidAt(px,py+8));
-          outer992:
-          for(let dy=0;dy<=280;dy+=8){
-            const py=n.homeY+dy;
-            for(let px=n.home-n.range;px<=n.home+n.range;px+=16)
-              if(!free992(px,py))continue outer992;
-            gy=py;break;
+          const segFree994=(cx,cy,rg)=>{
+            for(let px=cx-rg;px<=cx+rg;px+=16)
+              if(!free994(px,cy))return false;
+            return free994(cx+rg,cy);
+          };
+          let found994=false;
+          for(const dy994 of yOffs994){
+            for(const dx994 of xOffs994){
+              for(const rg994 of ranges994){
+                const cx994=anchorX994+dx994;
+                const cy994=baseY994+dy994;
+                if(segFree994(cx994,cy994,rg994)){
+                  g994={cx:cx994,cy:cy994,range:rg994};
+                  found994=true;break;
+                }
+              }
+              if(found994)break;
+            }
+            if(found994)break;
           }
         }finally{
-          for(const [v,vx,vy] of saved){v.x=vx;v.y=vy}
+          for(const [v,vx,vy] of saved994){v.x=vx;v.y=vy}
+          window.__npcProbe681=prevProbe994;
         }
-        if(groundCache992.size>80)groundCache992.clear();
-        groundCache992.set(key,gy);
+        if(groundCache994.size>80)groundCache994.clear();
+        groundCache994.set(key,g994);
       }
-      st.y=gy+(st.y-n.homeY)*0; /* feet on open ground */
+      const off994=st.x-n.home;
+      st.x=g994.cx+(g994.range&&n.range?
+        Math.max(-g994.range,Math.min(g994.range,
+          off994*g994.range/n.range)):0);
+      st.y=g994.cy+Math.max(0,Math.min(4,st.y-n.homeY));
       return st;
     };
   }
+  window.__outsideReset994={
+    northGateWalkChoice994:true,noForcedSpiralReturn994:true,
+    heroNearestOpenFloor994:true,
+    npcEntranceFrontGrounded994:true,npcRangeShrink994:true,
+    destinationRingCitySettlement994:true,
+    cleanCacheFrameRoot994:true,cleanCell160994:true,
+    solidKeep720994:true,chunkPrefetchOnce994:true,
+    chunkOccFrameCache994:true,bridgeScaleRails994:true,
+    polishedSpriteHousesTower994:true,
+    mapRedesignedCitySettlementWork994:true,
+    stageDesignAtStageStart994:true,
+    tenPlotsPerDistrict994:true,districtsConnectedDistinct994:true,
+    gapsOpen994:true,invisibleWallsDeleted994:true,
+    extraButton:false};
   window.__outsideReset993={
     roadFootprintClip993:true,gateRoadSidesClipped993:true,
     archCorridorStone993:true,squareRoadJoins993:true,

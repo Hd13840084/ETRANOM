@@ -6,7 +6,7 @@ const ground=read('assets/outside-natural-v902.js');
 const mini=read('assets/outside-render-root-v900.js');
 const natural=read('assets/outside-natural-v903.js');
 const labels=read('assets/map-root-v820.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v993/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v994/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.match(idx,/visibility:hidden; \/\* v909 no stale badge first paint/);
 assert.match(idx,/__wantBuild911/);
