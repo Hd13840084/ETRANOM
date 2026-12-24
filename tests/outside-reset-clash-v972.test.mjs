@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v990/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=990/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v991/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=991/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['cleanInteractSearch972:true',
   'legacyInteractChainBypassed972:true',
@@ -151,7 +151,7 @@ assert.equal(solid(1890,2232),true,'drawn gate lantern solid');
 assert.equal(solid(2000,2250),false,'gate path centre open');
 assert.equal(solid(10240-99,19580),true,'drawn gate pillar solid');
 assert.equal(solid(10240,19580),false,'gate centre open');
-assert.equal(solid(10240-158,19580),false,'old invisible circle gone');
+assert.equal(solid(10240-240,19580),false,'v991 outside gate sprite open');
 ctx.hero.x=10240;ctx.hero.y=10300;assert.equal(solid(10240,10054),true,'drawn fountain basin solid');
 assert.equal(solid(10240+145,10040),false,'old offset basin edge open');
 assert.equal(solid(10240+520+105,10050),true,'drawn stall counter solid');

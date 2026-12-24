@@ -230,10 +230,24 @@ function drawEnvSpriteAt(type,px,py,size,seed){
   x.fillStyle='rgba(0,0,0,.20)';x.beginPath(); /* v911 soft shadow under real prop only */
   x.ellipse(5,5,size*.31,size*.074,0,0,7);x.fill();
   if(type==='lantern'&&night){
-    x.fillStyle='rgba(255,190,80,.18)';x.beginPath();
-    x.arc(0,-size*.78,size*.82,0,7);x.fill();
-    x.fillStyle='rgba(255,205,110,.28)';x.beginPath();
-    x.arc(0,-size*.78,size*.42,0,7);x.fill()} /* v389 no per-frame gradient */
+    /* v991 soft-edged halo: one cached radial-gradient sprite
+       blitted, never hard-edged alpha circles, no per-frame
+       gradient allocation */
+    if(!window.__lampHalo991&&typeof document!=='undefined'){
+      const hc=document.createElement('canvas');
+      hc.width=hc.height=128;
+      const hg=hc.getContext('2d');
+      const gr=hg.createRadialGradient(64,64,4,64,64,64);
+      gr.addColorStop(0,'rgba(255,214,130,.50)');
+      gr.addColorStop(.45,'rgba(255,196,96,.22)');
+      gr.addColorStop(1,'rgba(255,190,80,0)');
+      hg.fillStyle=gr;hg.fillRect(0,0,128,128);
+      window.__lampHalo991=hc;
+    }
+    if(window.__lampHalo991){
+      const hr=size*.95;
+      x.drawImage(window.__lampHalo991,-hr,-size*.78-hr,hr*2,hr*2);
+    }}
   /* v908 hero readable behind bush/tree/lantern/bench exactly
      like city/settlement building pieces: a prop standing in
      front of the hero fades, never swallows the hero body */

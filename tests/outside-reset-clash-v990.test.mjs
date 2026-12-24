@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v990/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v991/);
 assert.match(idx,/outside-sprites-v989\.js\?v=989/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=990/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=991/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const sprites=read('assets/outside-sprites-v989.js');
 for(const k of ['polishedTransparentSprites989:true',
@@ -20,7 +20,7 @@ for(const k of ['polishedTransparentSprites989:true',
   assert.ok(reset.includes(k),k);
 for(const f of ['outside-ground-city-v990.webp',
   'outside-ground-root-v990.webp','outside-ground-grain-v990.webp',
-  'outside-ground-iron-v990.webp','outside-ground-stone-v990.webp',
+  'outside-ground-iron-v990.webp','outside-ground-stone-v991.webp',
   'outside-ground-water-v990.webp','outside-sprites-v989.webp'])
   assert.ok(reset.includes(f)||sprites.includes(f),f);
 assert.ok(!reset.includes('outside-ground-city-v989.webp'),
@@ -30,7 +30,7 @@ assert.ok(!reset.includes('outside-ground-city-v989.webp'),
 import crypto from 'node:crypto';
 const hashes=new Set();
 for(const n of ['city','root','grain','iron','stone','water']){
-  const p='assets/outside-ground-'+n+'-v990.webp';
+  const p='assets/outside-ground-'+n+(n==='stone'?'-v991':'-v990')+'.webp';
   const buf=fs.readFileSync(p);
   assert.ok(buf.length>20000&&buf.length<200000,
     n+' ground light '+buf.length);
@@ -145,7 +145,7 @@ assert.ok(draws[0][0].src.includes('outside-sprites-v989'));
    loader is asked for exactly the committed v990 files */
 for(const n of ['city','root','grain','iron','stone','water'])
   assert.ok(ctx.__loads989.some(v=>(v||'')
-    .includes('outside-ground-'+n+'-v990.webp')),
+    .includes('outside-ground-'+n+(n==='stone'?'-v991':'-v990')+'.webp')),
     n+' v990 ground loaded');
 assert.ok(!ctx.__loads989.some(v=>(v||'')
   .includes('outside-ground-city-v989')),
@@ -156,7 +156,8 @@ assert.ok(draws.length>=1,'map chunk drawn');
 /* swept fence stopped, gate open */
 ctx.hero.x=1100;ctx.hero.y=1280;ctx.__dx989=0;
 ctx.moveHero(.05);
-assert.equal(ctx.hero.y,1280,'fence cannot be crossed');
+assert.ok(ctx.hero.y>=1266&&ctx.hero.y<=1280,
+  'v991 fence cannot be crossed, hero stops at the fence');
 ctx.hero.x=1000;ctx.hero.y=1280;
 ctx.moveHero(.05);
 assert.equal(ctx.hero.y,1210,'gate centre open');

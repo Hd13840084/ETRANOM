@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v990/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v991/);
 assert.match(idx,/outside-city-composition-v950\.js\?v=958"><\/script><script defer src="assets\/outside-live-faults-v951\.js\?v=958/);
 const src=read('assets/outside-live-faults-v951.js');
 for(const k of ['trueGlobalSceneBudget:true',

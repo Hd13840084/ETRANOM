@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v990/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=990/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v991/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=991/);
 assert.match(idx,/outside-rich-v223\.js\?v=982/);
 assert.match(idx,/outside-house-v904\.js\?v=982/);
 const reset=read('assets/outside-reset-clash-v959.js');
@@ -17,7 +17,7 @@ for(const k of ['legacyRendererDeleted979:true',
   'constructionGhostDeleted979:true',
   'stageDesignAtStart979:true','extraButton:false'])
   assert.ok(reset.includes(k),k);
-assert.ok(reset.includes('stone978(g,q.x-55,q.y+30,q.x+55,q.y+440,true)'),
+assert.ok(reset.includes('stoneSeg991(g,q.x-55,q.y+30,q.x+55,q.y+505'),
   'path runs entrance through gate to street centre');
 assert.ok(!reset.includes('try{prevDraw959(cam)}'),
   'legacy outside renderer is not called');

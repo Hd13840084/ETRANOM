@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v990/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=990/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v991/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=991/);
 assert.match(idx,/outside-city-detail-v946\.js\?v=989/);
 assert.match(idx,/outside-quarter-halls-v917\.js\?v=989/);
 const reset=read('assets/outside-reset-clash-v959.js');
@@ -110,7 +110,7 @@ assert.equal(ctx.window.__outsideReset988.extraButton,false);
 /* v988 generated ground/stone/water textures, no mirror crops */
 for(const f of ['outside-ground-city-v990.webp',
   'outside-ground-root-v990.webp','outside-ground-grain-v990.webp',
-  'outside-ground-iron-v990.webp','outside-ground-stone-v990.webp',
+  'outside-ground-iron-v990.webp','outside-ground-stone-v991.webp',
   'outside-ground-water-v990.webp'])
   assert.ok(reset.includes(f),f);
 assert.ok(!reset.includes('scale(-1,1);g.drawImage(img')&&
@@ -156,7 +156,7 @@ assert.ok(draws.length>=1,'map chunk drawn');
 /* swept fence stopped, gate open */
 ctx.hero.x=1100;ctx.hero.y=1280;ctx.__dx987=0;
 ctx.moveHero(.05);
-assert.equal(ctx.hero.y,1280,'fence cannot be crossed');
+assert.ok(ctx.hero.y>=1266&&ctx.hero.y<=1280,'v991 fence cannot be crossed, stops at fence');
 ctx.hero.x=1000;ctx.hero.y=1280;
 ctx.moveHero(.05);
 assert.equal(ctx.hero.y,1210,'gate centre open');

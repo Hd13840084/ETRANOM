@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v990/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=990/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v991/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=991/);
 assert.match(idx,/outside-city-detail-v946\.js\?v=989/);
 assert.match(idx,/outside-quarter-halls-v917\.js\?v=989/);
 const reset=read('assets/outside-reset-clash-v959.js');
@@ -132,7 +132,7 @@ assert.ok(geoCity983.w>300&&geoCity983.h>300,
 /* swept fence stopped, gate open */
 ctx.hero.x=1100;ctx.hero.y=1280;ctx.__dx981=0;
 ctx.moveHero(.05);
-assert.equal(ctx.hero.y,1280,'fence cannot be crossed');
+assert.ok(ctx.hero.y>=1266&&ctx.hero.y<=1280,'v991 fence cannot be crossed, stops at fence');
 ctx.hero.x=1000;ctx.hero.y=1280;
 ctx.moveHero(.05);
 assert.equal(ctx.hero.y,1210,'gate centre open');
