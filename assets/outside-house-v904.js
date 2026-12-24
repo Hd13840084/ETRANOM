@@ -260,6 +260,9 @@
     x.restore();
   }
   window.__drawHouse904=function(d,p,q,t,mine,occ){
+    /* v960 placement moves the real house, not only its ring */
+    if(mine&&typeof S!=='undefined'&&S.houseBuild)
+      q={x:q.x+(S.houseBuild.place||0)*70,y:q.y};
     const{w,h,cxOff}=geom904(t),base=q.y+36;
     x.save();
     x.fillStyle='rgba(20,26,12,.30)';
@@ -281,7 +284,7 @@
   drawConstruction253=function(){
     if(scene!=='outside'||!S.houseBuild||!myPlot()||
        S.houseBuild.complete||!S.houseBuild.type)return;
-    const b=S.houseBuild,q=plotPos(b.district,b.plot),t=b.type;
+    const b=S.houseBuild,q0=plotPos(b.district,b.plot),q={x:q0.x+(b.place||0)*70,y:q0.y},t=b.type; /* v960 placement */
     if(dist(hero.x,hero.y,q.x,q.y)>1100)return;
     const st=b.stage,{w,h,cxOff}=geom904(t),base=q.y+36,cx=q.x+cxOff,
       frac907=deliveredFraction907(b);

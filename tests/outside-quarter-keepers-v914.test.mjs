@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-quarter-keepers-v914.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v959/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v960/);
 assert.match(idx,/outside-quarter-keepers-v914\.js\?v=959/);
 /* v912 quarter script must really load: v911 tag closed, order kept */
 assert.match(idx,/outside-districts-identity-v911\.js\?v=959"><\/script><script defer src="assets\/outside-district-quarters-v912\.js\?v=959"><\/script><script defer src="assets\/outside-quarter-hearts-v913\.js\?v=959"><\/script><script defer src="assets\/outside-quarter-keepers-v914\.js\?v=959"><\/script>/);

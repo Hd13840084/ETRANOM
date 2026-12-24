@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(p,'utf8');
+const idx=read('index.html');
+assert.match(idx,/2026-12-24-outside-reset-clash-v960/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=960/);
+assert.match(idx,/outside-house-v904\.js\?v=960/);
+const reset=read('assets/outside-reset-clash-v959.js');
+const house=read('assets/outside-house-v904.js');
+/* clean set capped + camera culled, near solids kept */
+assert.match(reset,/kind960/);
+assert.match(reset,/quota=\{npc:14,building:10,prop:14,soft:20,label:6\}/);
+assert.match(reset,/e\.d960<300/);
+assert.match(reset,/vb\.x0-mx/);
+assert.match(reset,/identityProps960/);
+assert.match(reset,/cleanFrameCap960:true/);
+/* placement moves drawn house + collision, not only ring */
+assert.match(house,/q=\{x:q\.x\+\(S\.houseBuild\.place\|\|0\)\*70,y:q\.y\}/);
+assert.match(house,/q0\.x\+\(b\.place\|\|0\)\*70/);
+assert.match(reset,/hx960=pq\.x\+\(mine&&S\.houseBuild\?/);
+assert.match(reset,/placementMovesHouse960:true/);
+/* v959 reset contract intact */
+for(const k of ['plotsPerDistrict:10','totalActivePlots:100',
+  'districtsConnectedOnFoot:true','invisibleWallsDeleted:true',
+  'fiveStageVisualBuild:true','stageTimer:true',
+  'accountHeroResourcesUntouched:true','extraButton:false'])
+  assert.ok(reset.includes(k),k);
+console.log('outside reset clash v960 ok');
