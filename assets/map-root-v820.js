@@ -97,7 +97,7 @@
       img(SETTLE.scenes[k].plate)},15000+i*7000));
   const pieceCache=new Map();
   function pieceCanvas(plate,box){
-    const key=plate.src+'|'+box.join(',');
+    const key=box._k1039||(box._k1039=plate.src+'|'+box.join(',')); /* v1039 no string build per piece per frame (city FPS) */
     if(pieceCache.has(key))return pieceCache.get(key);
     const [x0,y0,x1,y1]=box,w=x1-x0,h=y1-y0;
     const c=document.createElement('canvas');c.width=w;c.height=h;
@@ -127,9 +127,11 @@
     const [x0,y0,x1,y1]=box,dx=x0*sx,dy=y0*sy,dw=(x1-x0)*sx,dh=(y1-y0)*sy;
     const behind=hero.x>dx&&hero.x<dx+dw&&
       hero.y>dy+dh*.30&&hero.y<dy+dh-6;
-    x.save();if(behind&&!box.noFade902)x.globalAlpha=box.gate903?.22:.42; /* v903 east rock/gate never hides hero; buildings .42 */
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
-    x.drawImage(pieceCanvas(plate,box),dx,dy,dw,dh);x.restore()}
+    const alpha1039=x.globalAlpha;
+    if(behind&&!box.noFade902)x.globalAlpha=box.gate903?.22:.42; /* v903 east rock/gate never hides hero; buildings .42 */
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1039 live city FPS0-4: high smoothing+save/restore per piece */
+    x.drawImage(pieceCanvas(plate,box),dx,dy,dw,dh);
+    x.globalAlpha=alpha1039}
   function drawGround(empty,cam,mw,mh,sx,sy,bg,plate){
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     x.fillStyle=bg;x.fillRect(vx,vy,cam.viewW,cam.viewH);
@@ -190,17 +192,26 @@
     path1033();x.stroke();
     x.strokeStyle='#ffd75e';x.lineWidth=3.4;
     path1033();x.stroke();x.restore()}
-  function livingEnts(ents,sceneId){
-    for(const n of placeNpcs())
-      ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
-    for(const c of CATS)if(c.scene===sceneId)
-      ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
-    for(const rp of remotePlayers.values())if(rp.scene===sceneId)
-      ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
-    ents.push({y:hero.y,x:hero.x,
-      f:()=>{drawHeroRing();drawHero(heroAlpha)}});
-    ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,
-      f:drawCompanion})}
+  const heroEnt1039={y:0,x:0,f:()=>{drawHeroRing();drawHero(heroAlpha)}};
+  const compEnt1039={y:0,x:0,f:()=>drawCompanion()};
+  function livingEnts(ents,sceneId){ /* v1039 living entities persist, only x/y move (city FPS 1-5 live) */
+    for(const n of placeNpcs()){
+      if(!n._ent1039)n._ent1039={y:n.y,x:n.x,f:()=>drawNpc(n)};
+      n._ent1039.x=n.x;n._ent1039.y=n.y;ents.push(n._ent1039)}
+    for(const c of CATS)if(c.scene===sceneId){
+      if(!c._ent1039)c._ent1039={y:c.y,x:c.x,f:()=>drawCat(c)};
+      c._ent1039.x=c.x;c._ent1039.y=c.y;ents.push(c._ent1039)}
+    for(const rp of remotePlayers.values())if(rp.scene===sceneId){
+      if(!rp._ent1039)rp._ent1039={y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)};
+      rp._ent1039.x=rp.x;rp._ent1039.y=rp.y;ents.push(rp._ent1039)}
+    heroEnt1039.x=hero.x;heroEnt1039.y=hero.y;ents.push(heroEnt1039);
+    compEnt1039.x=hero.x;
+    compEnt1039.y=(compPos?compPos.y:hero.y+16);
+    ents.push(compEnt1039)}
+  const staticEnts1039={};
+  function cachedStatic1039(key,build){
+    if(!staticEnts1039[key])staticEnts1039[key]=build();
+    return staticEnts1039[key].slice()}
   function runEnts(ents,cam){
     ents.sort((a,b)=>a.y-b.y);
     const vy0=cam.y-cam.viewH/2-520,vy1=cam.y+cam.viewH/2+260;
@@ -280,12 +291,14 @@
     const bothReady=plateReady(empty)&&plateReady(plate);
     for(const g of GATES)drawGateGlow(g);
     nearRing();
-    const ents=[];
-    for(const key in CITY.boxes){
-      const box=CITY.boxes[key];
-      ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
-        f:()=>{if(bothReady){if(key.startsWith('gate'))box.gate903=true;drawPiece(plate,box,sx,sy)};
-          if(key==='fountain')drawFountain()}})}
+    const ents=cachedStatic1039('city|'+(bothReady?1:0),()=>{
+      const out=[];
+      for(const key in CITY.boxes){
+        const box=CITY.boxes[key];
+        out.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
+          f:()=>{if(bothReady){if(key.startsWith('gate'))box.gate903=true;drawPiece(plate,box,sx,sy)};
+            if(key==='fountain')drawFountain()}})}
+      return out});
     livingEnts(ents,'city');runEnts(ents,cam);
     for(const b of B)
       if(near&&near.type==='entrance'&&near.b===b)
@@ -302,17 +315,19 @@
     drawGround(empty,cam,2048,2027,sx,sy,d.bg,plate);
     const bothReady=plateReady(empty)&&plateReady(plate);
     nearRing();
-    const ents=[];
-    for(const key in d.boxes){
-      const box=d.boxes[key];
-      ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
-        f:()=>{if(bothReady)drawPiece(plate,box,sx,sy)}})}
-    if(bothReady&&BAKED902[scene])
-      for(const box of BAKED902[scene].depth){
-        const strip=box.slice();strip.noFade902=true;
-        ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,
-          w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
-          f:()=>drawPiece(plate,strip,sx,sy)})}
+    const ents=cachedStatic1039(scene+'|'+(bothReady?1:0),()=>{
+      const out=[];
+      for(const key in d.boxes){
+        const box=d.boxes[key];
+        out.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
+          f:()=>{if(bothReady)drawPiece(plate,box,sx,sy)}})}
+      if(bothReady&&BAKED902[scene])
+        for(const box of BAKED902[scene].depth){
+          const strip=box.slice();strip.noFade902=true;
+          out.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,
+            w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
+            f:()=>drawPiece(plate,strip,sx,sy)})}
+      return out});
     livingEnts(ents,scene);runEnts(ents,cam);
     for(const b of placeBuildings())
       if(near&&near.type==='entrance'&&near.b.id===b.id)

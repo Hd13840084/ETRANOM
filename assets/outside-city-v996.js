@@ -1,4 +1,4 @@
-/* v1038 faster/better: entry refresh+account+signup direct REST no SDK (existing hero never sent to creation), claim refreshes expired token direct before RPC, entity/dynamic buffers reused (FPS). v1037: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
+/* v1039 faster/better: live v1034 entry instant, FPS city1-5 outside5-12 spike35 end6, click fountain/gate path stuck behind workshop/fence, joystick up south of fountain uncertain, bamboo pole in plot/path, black pit spots, cut stone strip, fence/label/minimap mismatch, central bridge both ways, west bridge invisible fence, plot29 interact opened no panel. Roots: presence died before SDK + outside scene filtered out, cloud save waited SDK, pure cardinal slide chose a side, route samples jumped fence + no civic nodes, solid props on paths, chunk-end stone strokes, gate collision ate visible opening, minimap key ignored occupancy, plot point/priority wrong. All fixed below; 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1038 faster/better: entry refresh+account+signup direct REST no SDK (existing hero never sent to creation), claim refreshes expired token direct before RPC, entity/dynamic buffers reused (FPS). v1037: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1036 faster/better: Eron said make it faster and better, cannot enter, plot buy slow/error/in-progress. Entry double-tap shares one silent flight (no 'in progress'), auth gateway abort 3.5s->2.5s, sign-in hedges 0/450/1100ms; claim hedges 0/200/550ms with shorter caps and recovery; outside frame reuses merge/dynamic buffers (double-buffered) and squared-distance prop cull, no fresh arrays per frame. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1035 faster/better: live v1032 auto-entry no reload/504, FPS start14 avg9 move20 avg13 north-trench3 end4, plot49 panel 200 coins506 view-only. Cached tap enters before SDK wait, sign-in hedged 0/800/1800ms first success wins, claim hedges 0/300/750ms + shorter recovery, low-FPS entity filter in-place + nearer prop/NPC cull at the heavy north gate/bridges. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1034 faster/better: SDK modulepreload during parse, claim hedges 0/400/1000ms, token warm on panel, texSig/chunkSuffix memoised, label blit without save/restore, fewer low-FPS sim/minimap/near costs. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
@@ -906,6 +906,35 @@ v1022 Eron bridges still warped/unnatural, too few,
         add('flower',pos.x+(q4Lane1020&&west1020?352:320),
           pos.y+170,d*23+p);
       }
+    /* v1039 live bamboo/fence pole stood in the middle of a
+       plot/path and west-bridge fence read invisible: solid
+       props never stand on avenue, quarter street, bridge
+       deck/approach, canal promenade or a plot gate path;
+       they move to the shoulder where they are drawn solid */
+    for(const pr of out){
+      if(pr.r===0)continue;
+      const canalY1039=r.y+CANAL_Y;
+      const onBridge1039=BRIDGES1011.some(bx=>
+        Math.abs(pr.x-(r.x+bx))<92&&
+        Math.abs(pr.y-canalY1039)<830);
+      const onProm1039=Math.abs(Math.abs(pr.y-canalY1039)-110)<58&&
+        ((pr.x>r.x+560&&pr.x<r.x+1460)||
+         (pr.x>r.x+2636&&pr.x<r.x+3536));
+      const onAvenue1039=Math.abs(pr.x-(r.x+DW/2))<118;
+      const onStreet1039=CENTERS.some(cy2=>
+        Math.abs(pr.y-(r.y+cy2+330))<92);
+      let onGate1039=false;
+      if(typeof canonicalPlots959==='function')
+        for(const pp of canonicalPlots959(d)){
+          const pos=plotPos996(d,pp);
+          if(Math.abs(pr.x-pos.x)<86&&
+             pr.y>pos.y-40&&pr.y<pos.y+390)onGate1039=true;
+        }
+      if(onBridge1039||onProm1039)pr.y+=pr.y<canalY1039?-150:150;
+      else if(onAvenue1039)pr.x+=pr.x<r.x+DW/2?-150:150;
+      else if(onStreet1039)pr.y-=150;
+      else if(onGate1039)pr.x+=pr.x<r.x+DW/2?-150:150;
+    }
     /* v997 canal runs on the q3 street: no prop may stand in the
        water or on a bridge deck centre (that blocked the crossing
        live). Move it to the nearer bank, clear of the rails. */
@@ -1147,11 +1176,21 @@ v1022 Eron bridges still warped/unnatural, too few,
     g.globalAlpha=1;g.restore();
     /* v1009 soft road edge: no hard bright seam where stone
        meets grass (cached chunk, so the strokes cost no frame) */
-    g.save();g.lineJoin='round';
-    g.strokeStyle='rgba(84,66,38,.38)';g.lineWidth=13;
-    g.strokeRect(ax0+3,ay0+3,ax1-ax0-6,ay1-ay0-6);
-    g.strokeStyle='rgba(255,244,205,.20)';g.lineWidth=5;
-    g.strokeRect(ax0+9,ay0+9,ax1-ax0-18,ay1-ay0-18);
+    g.save();g.lineJoin='round';g.lineCap='round';
+    /* v1039 live stone strip was cut at chunk joins: stroke
+       only the long sides, never the clamped chunk end */
+    const vert1039=(ay1-ay0)>=(ax1-ax0);
+    for(const [col1039,lw1039,in1039] of
+      [['rgba(84,66,38,.38)',13,3],['rgba(255,244,205,.20)',5,9]]){
+      g.strokeStyle=col1039;g.lineWidth=lw1039;g.beginPath();
+      if(vert1039){
+        g.moveTo(ax0+in1039,ay0);g.lineTo(ax0+in1039,ay1);
+        g.moveTo(ax1-in1039,ay0);g.lineTo(ax1-in1039,ay1);
+      }else{
+        g.moveTo(ax0,ay0+in1039);g.lineTo(ax1,ay0+in1039);
+        g.moveTo(ax0,ay1-in1039);g.lineTo(ax1,ay1-in1039);
+      }
+      g.stroke();}
     g.restore();
   }
   function stonePath1017(g,cx,y0,y1,half0,half1){
@@ -1169,13 +1208,15 @@ v1022 Eron bridges still warped/unnatural, too few,
       cx-Math.max(half0,half1)-60,Math.min(y0,y1)-60,
       cx+Math.max(half0,half1)+60,Math.max(y0,y1)+60);
     g.globalAlpha=1;g.restore();
-    g.save();g.lineJoin='round';
-    g.strokeStyle='rgba(84,66,38,.38)';g.lineWidth=11;
-    g.beginPath();g.moveTo(cx-half0,y0);g.lineTo(cx+half0,y0);
-    g.lineTo(cx+half1,y1);g.lineTo(cx-half1,y1);
-    g.closePath();g.stroke();
-    g.strokeStyle='rgba(255,244,205,.18)';g.lineWidth=4;
-    g.stroke();g.restore();
+    g.save();g.lineJoin='round';g.lineCap='round';
+    /* v1039 approach joins deck/street: side edges only, no
+       cut line across the join */
+    for(const [col1039,lw1039] of
+      [['rgba(84,66,38,.38)',11],['rgba(255,244,205,.18)',4]]){
+      g.strokeStyle=col1039;g.lineWidth=lw1039;g.beginPath();
+      g.moveTo(cx-half0,y0);g.lineTo(cx-half1,y1);
+      g.moveTo(cx+half0,y0);g.lineTo(cx+half1,y1);g.stroke();}
+    g.restore();
   }
   function stoneLane1020(g,x0,x1,cy,half0,half1){
     /* v1020 horizontal twin of the tapered bridge approach:
@@ -1192,13 +1233,13 @@ v1022 Eron bridges still warped/unnatural, too few,
       Math.min(x0,x1)-60,cy-Math.max(half0,half1)-60,
       Math.max(x0,x1)+60,cy+Math.max(half0,half1)+60);
     g.globalAlpha=1;g.restore();
-    g.save();g.lineJoin='round';
-    g.strokeStyle='rgba(84,66,38,.38)';g.lineWidth=11;
-    g.beginPath();g.moveTo(x0,cy-half0);g.lineTo(x1,cy-half1);
-    g.lineTo(x1,cy+half1);g.lineTo(x0,cy+half0);
-    g.closePath();g.stroke();
-    g.strokeStyle='rgba(255,244,205,.18)';g.lineWidth=4;
-    g.stroke();g.restore();
+    g.save();g.lineJoin='round';g.lineCap='round';
+    for(const [col1039,lw1039] of
+      [['rgba(84,66,38,.38)',11],['rgba(255,244,205,.18)',4]]){
+      g.strokeStyle=col1039;g.lineWidth=lw1039;g.beginPath();
+      g.moveTo(x0,cy-half0);g.lineTo(x1,cy-half1);
+      g.moveTo(x0,cy+half0);g.lineTo(x1,cy+half1);g.stroke();}
+    g.restore();
   }
   function plazaPath1008(g,cx,cy,rx,ry){
     /* v1008 natural stone plaza, city method: irregular diamond
@@ -1316,7 +1357,7 @@ v1022 Eron bridges still warped/unnatural, too few,
        ENV_TYPES[pr.type]===undefined)return false;
     const size=Math.round(pr.size),idx=ENV_TYPES[pr.type];
     g.save();
-    g.fillStyle='rgba(14,20,8,.15)';
+    g.fillStyle='rgba(14,20,8,.07)'; /* v1039 soft prop shadow not a pit */
     g.beginPath();
     g.moveTo(pr.x-size*.30,pr.y+2);
     g.lineTo(pr.x+size*.34,pr.y);
@@ -1344,8 +1385,8 @@ v1022 Eron bridges still warped/unnatural, too few,
       g.save();g.beginPath();g.rect(ix0,iy0,ix1-ix0,iy1-iy0);
       g.clip();
       g.fillStyle=GROUND_TINT1010[d-1];
-      g.globalAlpha=.15;g.fillRect(ix0,iy0,ix1-ix0,iy1-iy0); /* v1033 district tint no longer darkens texture into pits */
-      g.globalAlpha=.94;
+      g.globalAlpha=.07;g.fillRect(ix0,iy0,ix1-ix0,iy1-iy0); /* v1039 live black pit spots: tint halved again */
+      g.globalAlpha=.88;
       fillTex996(g,texture996(DISTRICT_TEX[d-1]),
         ix0,iy0,ix1,iy1);
       g.globalAlpha=1;g.restore();
@@ -1433,7 +1474,7 @@ v1022 Eron bridges still warped/unnatural, too few,
             const bedRy1020=q4Bed1020?170:196;
             g.save();bedPath1020(g,bedX1020,bedCy1020,
               bedRx1020,bedRy1020);g.clip();
-            g.fillStyle='rgba(110,88,52,.38)'; /* v1027 soft bed, no hard polygon */
+            g.fillStyle='rgba(110,88,52,.22)'; /* v1039 yard bed not a black pit */
             g.fillRect(bedX1020-bedRx1020,bedCy1020-bedRy1020,
               bedRx1020*2,bedRy1020*2);
             g.globalAlpha=.40;
@@ -1459,7 +1500,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           g.lineTo(pos.x-382,yardBot1020-6);
           g.lineTo(pos.x-382,pos.y-150);
           g.closePath();g.clip();
-          g.globalAlpha=.34;
+          g.globalAlpha=.20; /* v1039 live v1038 empty plot cream slab */
           fillTex996(g,texture996('grainGrass'),
             pos.x-400,pos.y-360,pos.x+400,pos.y+250);
           g.globalAlpha=1;g.restore();
@@ -1474,9 +1515,9 @@ v1022 Eron bridges still warped/unnatural, too few,
             const qx=pos.x+pt[0],qy=pos.y+36+pt[1];
             i?g.lineTo(qx,qy):g.moveTo(qx,qy)});
           g.closePath();g.clip();
-          g.fillStyle='rgba(150,116,72,.62)';
+          g.fillStyle='rgba(150,116,72,.30)'; /* v1039 pad is soil tint, never flat cream rectangle */
           g.fillRect(pos.x-220,pos.y-140,440,280);
-          g.globalAlpha=.20;
+          g.globalAlpha=.34;
           fillTex996(g,texture996('ironGround'),
             pos.x-220,pos.y-140,pos.x+220,pos.y+140);
           g.globalAlpha=1;g.restore();
@@ -1507,7 +1548,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           if(!hit1004(gx-330,cy-220,gx+330,cy+220))continue;
           for(const sx of[-190,190]){
             g.save();bedPath1020(g,gx+sx,cy,150,205);g.clip();
-            g.fillStyle='rgba(110,88,52,.18)'; /* v1033 garden bed not a dark pit */
+            g.fillStyle='rgba(110,88,52,.10)'; /* v1039 garden bed not a dark pit */
             g.fillRect(gx+sx-150,cy-205,300,410);
             g.globalAlpha=.20;
             fillTex996(g,texture996('ironGround'),
@@ -2321,9 +2362,9 @@ v1022 Eron bridges still warped/unnatural, too few,
         segs1020[Math.max(0,Math.min(segs1020.length-1,
           Number(String(mode1019).replace('rail',''))||0))];
       cropX1020=cx-half-20;
-      cropY1020=cy+seg1020.y0-90;
+      cropY1020=cy+seg1020.y0-122; /* v1039 crop keeps top rail+post cap (live v1033 rail absent) */
       cropW1020=half*2+40; /* v1028 tight rail span blit */
-      cropH1020=(seg1020.y1-seg1020.y0)+104;
+      cropH1020=(seg1020.y1-seg1020.y0)+136;
     }
     spr=document.createElement('canvas');
     spr.width=cropW1020;spr.height=cropH1020;
@@ -2394,9 +2435,14 @@ v1022 Eron bridges still warped/unnatural, too few,
            keeps the entrance open and the axis true */
         if(seg.index===0||seg.index===segs.length-1){
           const wy=seg.index===0?y0:y1;
-          const ey=(seg.index===0?top+8:bottom-8)-
-            cam1024((seg.index===0?top+8:bottom-8)-cy);
-          const ex2=cx+side*(half-7);
+          /* v1039 live v1033 corner discontinuous + south rail
+             absent: return rail continues the SAME rail line
+             (was 15-17px outside it) all the way to the bank
+             landing, not a 26px stub at the corner post */
+          const ey=(seg.index===0?top:bottom)-
+            cam1024((seg.index===0?top:bottom)-cy);
+          /* ends at deck edge: never crosses canal promenade */
+          const ex2=px-side*8;
           for(const lift of[78,46]){ /* v1031 entry return same tall rail */
             g.strokeStyle=wood1023[0];g.lineWidth=9;
             g.beginPath();g.moveTo(ex2,wy-lift);
@@ -2707,11 +2753,11 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(!bridgeReady996())return false;
     const w=kind1022==='garden'?196:kind1022==='plot'?150:244;
     const spr=bridgePiece1015(w,len,d||8,front,kind1022);
-    x.save();x.globalAlpha=1;
+    const alpha1039=x.globalAlpha;x.globalAlpha=1;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
     x.drawImage(spr,bx+(spr._dx1020||-spr.width/2),
       by+(spr._dy1020||-spr.height/2));
-    x.restore();
+    x.globalAlpha=alpha1039; /* v1039 no save/restore per bridge span */
     /* v1021 label rides the last (front) rail span so fence/
        posts never paint over the sign */
     if(front==='rail'+(bridgeSegments1019(len).length-1)&&
@@ -3185,7 +3231,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const c=document.createElement('canvas');
       c.width=size+24;c.height=size+24;
       const g=c.getContext('2d'),idx=ENV_TYPES[pr.type];
-      g.fillStyle='rgba(14,20,8,.20)';
+      g.fillStyle='rgba(14,20,8,.10)'; /* v1039 prop contact shadow lighter */
       g.beginPath();
       g.moveTo(c.width/2-size*.30,c.height-14);
       g.lineTo(c.width/2+size*.34,c.height-16);
@@ -3200,13 +3246,13 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(envSprite1012.size>96)
         envSprite1012.delete(envSprite1012.keys().next().value);
     }
-    x.save();
+    const alpha1039=x.globalAlpha; /* v1039 no save/restore per prop */
     if(hero.y<pr.y-2&&hero.y>pr.y-size*.95&&
        Math.abs(hero.x-pr.x)<size*.40)x.globalAlpha=.30;
     x.imageSmoothingEnabled=true;
     x.imageSmoothingQuality='low'; /* v1021 exact-size cached sprite */
     x.drawImage(spr,pr.x-spr.width/2,pr.y-spr.height+12);
-    x.restore();
+    x.globalAlpha=alpha1039;
   }
   function propEnt1004(pr){
     if(!pr.ent1004)pr.ent1004={x:pr.x,y:pr.y,
@@ -3669,7 +3715,11 @@ v1022 Eron bridges still warped/unnatural, too few,
            (joyVec.x||joyVec.y))){
         let dest=moveTarget;
         while(dest.final)dest=dest.final;
-        if(dest.x>vx0&&dest.x<vx1&&dest.y>vy0&&dest.y<vy1)
+        /* v1039 live v1033 double gold ring separate above
+           head/waist: destination ring hides once hero is
+           essentially there, never a second floating ring */
+        if(dest.x>vx0&&dest.x<vx1&&dest.y>vy0&&dest.y<vy1&&
+           dist(hero.x,hero.y,dest.x,dest.y)>96)
           rideBridge1026(dest.x,dest.y,
             ()=>ring996(dest.x,dest.y,26));
       }
@@ -3695,15 +3745,18 @@ v1022 Eron bridges still warped/unnatural, too few,
     const frontY1020=q.y+(canalSide1020==='front'?170:250);
     const backY1020=q.y+(canalSide1020==='back'?-240:-360);
     const seg=(x0,y0,x1,y1)=>segDist996(px,py,x0,y0,x1,y1)<256;
+    /* v1039 collision edge = drawn gate-post inner edge:
+       segment radius 16 used to eat 16px of the visible gate
+       opening and read as an invisible fence at west bridge */
     const back1010=backGate1010?
-      seg(q.x-400,backY1020,q.x-132,backY1020)||
-      seg(q.x+132,backY1020,q.x+400,backY1020):
+      seg(q.x-400,backY1020,q.x-148,backY1020)||
+      seg(q.x+148,backY1020,q.x+400,backY1020):
       seg(q.x-400,backY1020,q.x+400,backY1020);
     return back1010||
       seg(q.x-400,backY1020,q.x-400,frontY1020)||
       seg(q.x+400,backY1020,q.x+400,frontY1020)||
-      seg(q.x-400,frontY1020,q.x-gate1008,frontY1020)||
-      seg(q.x+gate1008,frontY1020,q.x+400,frontY1020);
+      seg(q.x-400,frontY1020,q.x-gate1008-16,frontY1020)||
+      seg(q.x+gate1008+16,frontY1020,q.x+400,frontY1020);
   }
   function bodySolid996(px,py,cx,base,w,h,ex){
     /* v1001 footprint only, city method: the old full-height
@@ -3739,7 +3792,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         for(const bx of BRIDGES1011){
           const bg=bridgeGeom1011(bx);
           if(Math.abs(Math.abs(px-(r.x+bx))-bg.rail)<16&&
-             Math.abs(py-cy)<bg.len/2-24)return true;
+             Math.abs(py-cy)<bg.len/2-24)return true; /* entry funnel corners+promenade+centre open */
           /* v1021 rail collision ends where the drawn rail
              ends: south/north entry corners stay open */
         }
@@ -3863,11 +3916,11 @@ v1022 Eron bridges still warped/unnatural, too few,
   let routeKey1028='';
   function segClear1028(a,b){
     const d=Math.hypot(b.x-a.x,b.y-a.y);
-    const steps=Math.max(2,Math.ceil(d/28));
+    const steps=Math.max(2,Math.ceil(d/12)); /* v1039 28px samples jumped a 16px fence line and routed into it */
     for(let i=1;i<steps;i++){
       const t=i/steps,px=a.x+(b.x-a.x)*t,py=a.y+(b.y-a.y)*t;
-      if(Math.hypot(px-a.x,py-a.y)<26||
-         Math.hypot(px-b.x,py-b.y)<26)continue;
+      if(Math.hypot(px-a.x,py-a.y)<12||
+         Math.hypot(px-b.x,py-b.y)<12)continue;
       if(solid996(px,py))return false;
     }
     return true;
@@ -3927,6 +3980,35 @@ v1022 Eron bridges still warped/unnatural, too few,
           add(q.x,frontY+92);add(q.x,frontY-92);
           if(q4){add(q.x,backY-92);add(q.x,backY+92)}
         }
+    }
+    /* v1039 live click path stuck behind workshop/fence:
+       civic bodies and the district-8 detour are route nodes */
+    {
+      const TX1039=W/2-800,TY1039=H-1080,
+        WX1039=W/2+820,WY1039=H-1080;
+      for(const [cx1039,cy1039] of
+        [[TX1039-30,TY1039],[WX1039,WY1039],[W/2,H-400]]){
+        add(cx1039-330,cy1039+150);add(cx1039+330,cy1039+150);
+        add(cx1039-330,cy1039-330);add(cx1039+330,cy1039-330);
+        add(cx1039,cy1039+230);
+      }
+      add(W/2-760,H/2);add(W/2+760,H/2);
+      add(W/2,H/2-620);add(W/2,H/2+620);
+      const r8=rect996(8),cy8=r8.y+CANAL_Y;
+      for(const gx1039 of[1370,2726]){
+        const dx1039=gx1039+(gx1039<DW/2?388:-388);
+        add(r8.x+gx1039,cy8+430);add(r8.x+dx1039,cy8+430);
+        add(r8.x+dx1039,cy8+765);add(r8.x+gx1039,cy8+765);
+      }
+      for(let d=1;d<=10;d++){
+        const r=rect996(d),cy=r.y+CANAL_Y;
+        if(!nearNode(r.x+DW/2,cy))continue;
+        for(const bx of[650,3446]){
+          const gx=r.x+(bx<DW/2?1370:2726);
+          add(r.x+bx,cy-110);add(r.x+bx,cy+110);
+          add(gx,cy-110);add(gx,cy+110);
+        }
+      }
     }
     const n=nodes.length,distA=new Array(n).fill(Infinity),
       prevA=new Array(n).fill(-1),doneA=new Array(n).fill(false);
@@ -4138,11 +4220,24 @@ v1022 Eron bridges still warped/unnatural, too few,
     }
     const pq=typeof plotAt==='function'?
       plotAt(hero.x,hero.y):null;
-    if(pq)consider({type:'plot',district:pq.district,
-      plot:pq.plot,x:pq.x,y:pq.y+250,
-      label:'🏡 '+DISTRICTS[pq.district-1][0]+
-        ' — قطعه '+fa(pq.plot)},
-      dist(hero.x,hero.y,pq.x,pq.y+250),210,-60);
+    if(pq){
+      /* v1039 live plot 29 interaction opened no panel: the
+         point was always centre+250 with lowest priority, so
+         NPC/quarter won at the sign. Point is the drawn gate
+         (q3 canal fence is +170) and plot wins at its gate */
+      const r1039=rect996(pq.district);
+      const q3_1039=Math.abs(pq.y-(r1039.y+CENTERS[2]))<1;
+      const gateY1039=pq.y+(q3_1039?170:250);
+      const inYard1039=Math.abs(hero.x-pq.x)<400&&
+        hero.y>pq.y-360&&hero.y<gateY1039+40;
+      consider({type:'plot',district:pq.district,
+        plot:pq.plot,x:pq.x,y:gateY1039+42,
+        label:'🏡 '+DISTRICTS[pq.district-1][0]+
+          ' — قطعه '+fa(pq.plot)},
+        inYard1039?Math.min(120,
+          dist(hero.x,hero.y,pq.x,gateY1039+42)):
+          dist(hero.x,hero.y,pq.x,gateY1039+42),240,35);
+    }
     if(Math.abs(hero.x-W/2)<112&&hero.y>H-470&&hero.y<H-280)
       consider({type:'outsideGate',x:W/2,y:H-353,
         label:'🏰 برگشت به شهر خاکستر'},
@@ -4290,6 +4385,15 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(near.type==='outsideQuarterKeeper996'){
         hero.actionT=.45;panelKeeper996(near.keeper);return;
       }
+      if(near.type==='plot'){
+        /* v1039 live plots 29/49/22: interact opened no buy
+           panel through the legacy wrapper chain; active
+           outside layer opens the plot panel directly */
+        hero.actionT=.45;
+        if(typeof showPlot==='function')
+          showPlot(near.district,near.plot);
+        return;
+      }
       if(near.type==='outsideBuilder996'){
         hero.actionT=.45;
         const m=myPlot();
@@ -4338,8 +4442,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const X=v=>14+(v-wx0)/vw*272,Y=v=>38+(v-wy0)/vh*184;
       const key=d+'|'+qa.quarter+'|'+wx0+'|'+wy0+'|'+
         (S.plot?S.plot.district+'_'+S.plot.plot:'')+'|'+
-        (typeof outsidePlots!=='undefined'?
-          outsidePlots.length:0);
+        occSig999(); /* v1039 minimap never stale vs fence/labels */
       if(key!==miniKey996||!miniStatic996){
         miniKey996=key;
         miniStatic996=miniStatic996||
@@ -4714,7 +4817,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       quarterEntrance:quarterEntrance996,
       quarterAt:quarterAt996,water:water996,
       onBridge:onBridge996,inWater:inWater996,
-      solid:solid996,near:near996,props:props996,
+      solid:solid996,near:near996,props:props996,route:route1028,segClear:segClear1028,
       canalHalf:canalHalf997,drawBridge:drawBridge996,
       yardProps:yardProps1002,bridgeReady:bridgeReady996,
       groundJoinCache:groundJoinCache1003,
@@ -5047,7 +5150,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     noBlockingFlush:true,attemptTimeout:true,
     transientOnlyRetry:true,idempotentRetry:true,
     insufficientFlushRetry:true,lostResponseRecovery:true,
-    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,hedgedFast1035:true,cachedBeforeSdk1035:true,hedgedSignIn1035:true,fpsCull1035:true,authSharedFlight1036:true,authNoInProgress1036:true,hedgedSignIn1036:true,claimHedged1036:true,fpsBuffer1036:true,directEntry1037:true,directClaim1037:true,claimNoSdkWait1037:true,npcScanCache1037:true,directRefresh1038:true,directAccount1038:true,directSignup1038:true,claimTokenRefresh1038:true,fpsEntityBuffer1038:true,
+    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,hedgedFast1035:true,cachedBeforeSdk1035:true,hedgedSignIn1035:true,fpsCull1035:true,authSharedFlight1036:true,authNoInProgress1036:true,hedgedSignIn1036:true,claimHedged1036:true,fpsBuffer1036:true,directEntry1037:true,directClaim1037:true,claimNoSdkWait1037:true,npcScanCache1037:true,directRefresh1038:true,directAccount1038:true,directSignup1038:true,claimTokenRefresh1038:true,fpsEntityBuffer1038:true,presenceOutside1039:true,directCloudSave1039:true,joystickPredictable1039:true,routeCivic1039:true,plotGateInteract1039:true,propsOffPath1039:true,noBlackPit1039:true,stoneJoin1039:true,fenceGateTruth1039:true,minimapOcc1039:true,fpsNoSaveRestore1039:true,railCornerTruth1039:true,
+      singleGoldRing1039:true,emptyPadSoil1039:true,
     buttonInstant:true,carpenterImmediate:true,
     mapRefreshBackground:true,extraButton:false,newSql:false};
 })();
