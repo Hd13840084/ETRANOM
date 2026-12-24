@@ -1,4 +1,26 @@
-/* v1015 Eron: wooden bridges still warped/unnatural, too few,
+/* v1016 Eron: wooden bridges too few and unnatural; live
+   v1010 FPS1-4, empty signs, bridge/plaza/spawn route
+   unreadable, fragmented fence, weak shadow, hero ghost/
+   invisible on roof, gate building ghost, bridge unproven.
+   Signs always carry their label while in view and boards
+   are carved, labels dedupe by text+place (same text at two
+   bridges/plots no longer eats the second), every bridge is
+   labelled near, front-fence canvas no longer clips its
+   contact shadow, hero-behind building fade is .52 with the
+   hero redrawn readable over it (never invisible on a roof,
+   building never a .36 ghost). Root bridges:
+   only 6 of 10 districts had a canal at all, so 4 districts
+   had no bridge and the canal stopped dead at district seams
+   (2|3, 9|10) like a cut picture; the wavy bank phase also
+   jumped at every seam. Now every district carries its canal
+   with five bridges (50 total: both plot gates, both garden
+   paths, avenue), q3 halls/keepers/neighbours/props/fence
+   gates follow the same canal rules everywhere, plaza bridge
+   clear of its hall in all 10, and the bank wave is a
+   continuous function of world x so water, banks and
+   collision join across seams. Centre crossable, rails solid
+   where drawn, water beside closed, entrances open.
+   v1015 Eron: wooden bridges still warped/unnatural, too few,
    not crossable, plaza bridge stuck to building; outside much
    much better, still work. The v1011 picture itself carried a
    crossbar across the north entrance, baked oval shadow and
@@ -184,9 +206,11 @@
   const DW=4096,DH=4054,W=OUT_W,H=OUT_H;
   const CENTERS=[480,1240,2000,2760,3520];
   const CANAL_Y=2325;
-  /* v1005 district 8 canal connected: entry avenue bridge north
-     of the return gate was signposted but had no canal/bridge */
-  const WATER_DISTRICTS=new Set([1,2,6,7,8,9]);
+  /* v1016 every district has its canal and five bridges: the
+     old 6-district set left 4 districts bridgeless and cut the
+     canal dead at seams. District identity stays in accent,
+     garden, props and ground, not in a missing river. */
+  const WATER_DISTRICTS=new Set([1,2,3,4,5,6,7,8,9,10]);
   const BRIDGES1011=[650,1370,DW/2,2726,3446];
   function bridgeGeom1011(bx){
     return bx===DW/2?{len:304,w:250,rail:98,half:112}:
@@ -229,8 +253,12 @@
   const labelSeen999=new Set();
   const labelSprite1012=new Map();
   function label999(px,py,text,acc,size,noStack){
-    if(labelSeen999.has(text))return;
-    labelSeen999.add(text);
+    /* v1016 dedupe by text+place: text-only dedupe ate the
+       second bridge/plot sign with the same words */
+    const seenKey1016=text+'|'+Math.round(px/8)+','+
+      Math.round(py/8);
+    if(labelSeen999.has(seenKey1016))return;
+    labelSeen999.add(seenKey1016);
     /* v1012 one cached label sprite blitted per frame: font
        measure + rounded plate + stroke for every sign every
        frame was outside FPS cost; plate stays glued to body */
@@ -407,9 +435,12 @@
     return[{t:'r',x:r.x,y:r.y+CANAL_Y-55,w:DW,h:110}];
   }
   function canalHalf997(px,d){
-    const r=rect996(d);
-    return 52+6*Math.sin((px-r.x)*.0042+d*1.7)+
-      3*Math.sin((px-r.x)*.011+d);
+    /* v1016 continuous in world x (row phase only): the old
+       per-district phase stepped the bank at every seam, so
+       water/bank/collision disagreed across the join */
+    const row=d>5?1:0;
+    return 52+6*Math.sin(px*.0042+row*1.7)+
+      3*Math.sin(px*.011+row);
   }
   function bridgeReady996(){
     /* v1015 composed piece is drawn the same frame it collides,
@@ -1408,6 +1439,11 @@
     const scaled1010=scaledPiece1010(type,st,piece,w,h);
     const behind=Math.abs(hero.x-cx)<w*.48&&
       hero.y<base-82&&hero.y>base-h-40;
+    const heroOver1016=()=>{
+      /* v1016 hero readable over the faded body: never
+         invisible on a roof, building never a ghost */
+      if(typeof drawHeroRing==='function')drawHeroRing();
+      if(typeof drawHero==='function')drawHero(1);};
     const blit=(alpha,topFrac)=>{
       if(topFrac>=1)return;
       x.save();x.globalAlpha=alpha;
@@ -1440,7 +1476,7 @@
       if(behind){
         /* v1011 uniform fade: no split/gradient transparent seam,
            hero readable behind every construction stage */
-        blit(.36,grownTop);
+        blit(.52,grownTop);heroOver1016();
       }else{
         /* solid part grows bottom-up with materials/timer over
            the faint stage design already drawn as ground */
@@ -1451,7 +1487,7 @@
       }
     }else if(behind){
       /* v1011 uniform fade, hero never invisible behind gate */
-      blit(.36,0);
+      blit(.52,0);heroOver1016();
     }else{
       blit(1,0);
       frontJoin998(cx,base,geo.w,ex,Math.round(cx+base+type*977));
@@ -1642,7 +1678,7 @@
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
     x.drawImage(spr,bx-spr.width/2,by-spr.height/2);
     x.restore();
-    if(!front&&len>280&&dist(hero.x,hero.y,bx,by)<640)
+    if(!front&&dist(hero.x,hero.y,bx,by)<560)
       label999(bx,by-len*.68,'🌉 پل چوبی','#bfefff',22,true);
     return true;
   }
@@ -1701,7 +1737,7 @@
     if(fenceCache996[key])return fenceCache996[key];
     if(typeof document==='undefined')return null;
     const c=document.createElement('canvas');
-    const dims={front:[920,190],back:[920,150],
+    const dims={front:[920,212],back:[920,150],
       sideNorth:[90,500],sideSouth:[90,310]}[name]||[920,190];
     c.width=dims[0];c.height=dims[1];
     const g=c.getContext('2d');
@@ -1760,7 +1796,7 @@
         if(c)x.drawImage(c,q.x+sx-45,q.y-50,90,310);
       }
       const c=fenceCanvas996('front',wideGate1008);
-      if(c)x.drawImage(c,q.x-460,q.y+60,920,190);
+      if(c)x.drawImage(c,q.x-460,q.y+60,920,212);
     }else{
       const back=fenceCanvas996('back',wideGate1008);
       if(back)x.drawImage(back,q.x-460,q.y-450,920,150);
@@ -1871,11 +1907,14 @@
         x.fillStyle='#8a6236';x.fillRect(q.x+58,q.y+196,92,36);
         x.fillStyle='rgba(255,233,168,.35)';
         x.fillRect(q.x+58,q.y+196,92,7);
+        x.strokeStyle='rgba(43,30,16,.55)';x.lineWidth=3;
+        x.beginPath();x.moveTo(q.x+68,q.y+212);
+        x.lineTo(q.x+140,q.y+212);x.moveTo(q.x+78,q.y+223);
+        x.lineTo(q.x+130,q.y+223);x.stroke();
         x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;
         x.strokeRect(q.x+58,q.y+196,92,36);
         x.restore();
-        if(dist(hero.x,hero.y,q.x,q.y+250)<560)
-          label999(q.x+104,q.y+190,'🏡 قطعه '+fa(p)+' — خالی',
+        label999(q.x+104,q.y+190,'🏡 قطعه '+fa(p)+' — خالی',
             '#fff2c4',20,true);
         if(dist(hero.x,hero.y,q.x,q.y+250)<190)
           ring996(q.x,q.y+250,54);
@@ -2212,7 +2251,7 @@
     /* v1001 bridge is signposted on the entry avenue itself:
        district 8 canal bridge due north of the return gate */
     push(W/2+118,H-760,()=>{
-      if(dist(hero.x,hero.y,W/2,H-760)>720)return;
+      /* v1016 sign readable from spawn, never a blank board */
       x.save();
       x.fillStyle='rgba(20,26,12,.28)';
       x.beginPath();x.ellipse(W/2+124,H-692,36,10,0,0,7);x.fill();
@@ -2221,7 +2260,11 @@
       x.fillRect(W/2+142,H-770,11,80);
       x.fillStyle='#8a6236';x.fillRect(W/2+62,H-806,112,40);
       x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;
-      x.strokeRect(W/2+62,H-806,112,40);x.restore();
+      x.strokeRect(W/2+62,H-806,112,40);
+      x.strokeStyle='rgba(43,30,16,.55)';
+      x.beginPath();x.moveTo(W/2+74,H-790);
+      x.lineTo(W/2+162,H-790);x.moveTo(W/2+86,H-779);
+      x.lineTo(W/2+150,H-779);x.stroke();x.restore();
       label999(W/2+118,H-818,'🌉 پل چوبی — شمال','#bfefff',20,true);
     },220,180);
     if(Math.abs(hero.x-W/2)<1500&&Math.abs(hero.y-H/2)<1500){
@@ -3102,6 +3145,11 @@
       bridgePictureDeleted1015:true,bridgeCount1015:30,
       bridgeEntranceOpen1015:true,bridgeDepth1015:true,
       bridgeDistrictAccent1015:true,bridgeAbutment1015:true,
+      bridgeCount1016:50,bridgesEveryDistrict1016:true,
+      canalEveryDistrict1016:true,canalSeamJoined1016:true,
+      bridgesPerDistrict1016:5,signsReadable1016:true,
+      heroReadableBehind1016:true,fenceShadowSeated1016:true,
+      everyBridgeLabelled1016:true,
       narrowGateTrigger1011:true,sweptFence1011:true,
       streetPropsClear1011:true,uniformHeroFade1011:true,
       fullerGardens1011:true,lowFpsCull1011:true,
