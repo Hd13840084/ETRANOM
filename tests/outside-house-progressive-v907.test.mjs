@@ -5,11 +5,11 @@ const idx=read('index.html');
 const house=read('assets/outside-house-v904.js');
 const mod=read('assets/outside-fps-collision-house-v905.js');
 const rich=read('assets/outside-rich-v223.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v996/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v997/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.ok(!idx.includes('outside-house-v904.js'),'deleted in v996');
 assert.ok(!idx.includes('outside-fps-collision-house-v905.js'),'deleted in v996');
-assert.match(idx,/outside-rich-v223\.js\?v=996/);
+assert.match(idx,/outside-rich-v223\.js\?v=997/);
 /* delivered fraction drives progressive assembly, no photo pop-in */
 assert.match(house,/function deliveredFraction907\(b\)/);
 assert.match(house,/progressive exact assembly/);

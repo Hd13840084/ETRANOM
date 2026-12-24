@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v996/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v997/);
 assert.match(idx,/outside-reset-clash-v959\.js\?v=996/);
 assert.ok(!idx.includes('outside-house-v904.js'),'deleted in v996');
 assert.ok(!idx.includes('outside-fps-collision-house-v905.js'),'deleted in v996');

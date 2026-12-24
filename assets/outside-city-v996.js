@@ -1,4 +1,4 @@
-/* v996 Eron order: delete the whole old outside city and redesign
+/* v997 live-fault stage on the v996 redesign. Eron order: delete the whole old outside city and redesign
    it from zero, exactly like Ash City and the three settlements,
    only better. The old 20480x20000 empty plot grid, its stacked
    legacy render/collision/interact layers and its disconnected
@@ -30,8 +30,8 @@
     rootGrass:'assets/outside-ground-root-v990.webp',
     grainGrass:'assets/outside-ground-grain-v990.webp',
     ironGround:'assets/outside-ground-iron-v990.webp',
-    stone:'assets/outside-ground-stone-v991.webp',
-    water:'assets/outside-ground-water-v990.webp'};
+    stone:'assets/outside-ground-stone-v997.webp',
+    water:'assets/outside-ground-water-v997.webp'};
   const DISTRICT_TEX=['rootGrass','grainGrass','ironGround',
     'ironGround','grainGrass','cityGrass','rootGrass','rootGrass',
     'ironGround','cityGrass'];
@@ -51,6 +51,12 @@
     window.__outsideSprites989:null;
   const spriteImg=spriteMeta&&typeof loadPlate==='function'?
     loadPlate(new Image(),spriteMeta.src,'high'):null;
+  /* v997 bridge is its own wood-only transparent sprite, deck axis
+     already vertical: no rotated oval of water/grass pasted over
+     the canal, rails drawn exactly where collision stands */
+  const bridgeImg997=typeof loadPlate==='function'?
+    loadPlate(new Image(),'assets/outside-bridge-v997.webp',
+      'high'):null;
   const hallsApi=typeof window!=='undefined'?
     window.__outsideQuarterHalls917:null;
   const detailApi=typeof window!=='undefined'?
@@ -67,6 +73,12 @@
   function rect996(d){
     const col=(d-1)%5,row=Math.floor((d-1)/5);
     return{x:col*DW,y:row*DH,w:DW,h:DH};
+  }
+  const layoutCache997=new Map();
+  function memo997(key,make){
+    let v=layoutCache997.get(key);
+    if(v===undefined){v=make();layoutCache997.set(key,v)}
+    return v;
   }
   function districtAt996(px,py){
     const col=Math.min(4,Math.max(0,Math.floor(px/DW)));
@@ -85,13 +97,15 @@
         quartersApi.names[d-1][q-1]:'محله '+fa(q)};
   }
   function plotPos996(d,p){
+    const _k='plot'+d+','+p;
+    const _hit=layoutCache997.get(_k);if(_hit)return _hit;
     const list=typeof canonicalPlots959==='function'?
       canonicalPlots959(d):[];
     const idx=list.indexOf(p);
     const r=rect996(d);
-    if(idx<0)return{x:r.x+DW/2,y:r.y+DH/2};
-    const q=Math.floor(idx/2),side=idx%2;
-    return{x:r.x+(side?3446:650),y:r.y+CENTERS[q]};
+    const _v=idx<0?{x:r.x+DW/2,y:r.y+DH/2}:
+      {x:r.x+(idx%2?3446:650),y:r.y+CENTERS[Math.floor(idx/2)]};
+    layoutCache997.set(_k,_v);return _v;
   }
   function geom996(type){
     if(typeof window!=='undefined'&&window.__houseGeom980)
@@ -106,6 +120,8 @@
     return DECOR_TYPES[(d*3+slot*7)%DECOR_TYPES.length];
   }
   function hall996(d,q){
+    const _k='hall'+d+','+q;
+    const _hit=layoutCache997.get(_k);if(_hit)return _hit;
     const r=rect996(d),cy=r.y+CENTERS[q-1];
     const old=hallsApi&&hallsApi.hall?null:null;
     const type=DECOR_TYPES[(d*5+q*3)%DECOR_TYPES.length];
@@ -125,12 +141,15 @@
     const accent=hallsApi&&hallsApi.halls&&
       hallsApi.halls[(d-1)*5+q-1]?
       hallsApi.halls[(d-1)*5+q-1].accent:'#ffd75e';
-    return{district:d,quarter:q,type,geo,spec:geo.spec,
+    const _v={district:d,quarter:q,type,geo,spec:geo.spec,
       name,service,accent,x:hx,baseY,w:geo.w,h:geo.h,
       heart:{x:r.x+DW/2,y:cy},
       ring:{x:hx+(geo.entrance-.5)*geo.w,y:baseY+47}};
+    layoutCache997.set(_k,_v);return _v;
   }
   function building996(d,q,side){
+    const _k='bld'+d+','+q+','+side;
+    const _hit=layoutCache997.get(_k);if(_hit)return _hit;
     const r=rect996(d),cy=r.y+CENTERS[q-1];
     const slot=(q-1)*2+(side>0?1:0);
     const type=decorType996(d,slot),geo=geom996(type);
@@ -145,11 +164,12 @@
     if(d===8&&q===5&&side<0){bx=r.x+DW/2;baseY=r.y+2450}
     const qname=quartersApi&&quartersApi.names?
       quartersApi.names[d-1][q-1]:'محله '+fa(q);
-    return{district:d,quarter:q,side,north:side<0,type,geo,
+    const _v={district:d,quarter:q,side,north:side<0,type,geo,
       spec:geo.spec,specIndex956:type-1,x:bx,baseY,
       w:geo.w,h:geo.h,
       name:(side<0?'خانه‌باغ ':'آلاچیق ')+qname,
       ring:{x:bx+(geo.entrance-.5)*geo.w,y:baseY+42}};
+    layoutCache997.set(_k,_v);return _v;
   }
   function entrance996(d){
     const r=rect996(d),top=d<=5;
@@ -168,6 +188,11 @@
     const r=rect996(d);
     return[{t:'r',x:r.x,y:r.y+CANAL_Y-55,w:DW,h:110}];
   }
+  function canalHalf997(px,d){
+    const r=rect996(d);
+    return 52+6*Math.sin((px-r.x)*.0042+d*1.7)+
+      3*Math.sin((px-r.x)*.011+d);
+  }
   function onBridge996(px,py){
     const d=districtAt996(px,py);
     if(!WATER_DISTRICTS.has(d))return false;
@@ -181,9 +206,12 @@
     const d=districtAt996(px,py);
     if(!WATER_DISTRICTS.has(d))return false;
     const r=rect996(d);
-    return Math.abs(py-(r.y+CANAL_Y))<55&&!onBridge996(px,py);
+    return Math.abs(py-(r.y+CANAL_Y))<canalHalf997(px,d)&&
+      !onBridge996(px,py);
   }
   function props996(d,q){
+    const _k='props'+d+','+q;
+    const _hit=layoutCache997.get(_k);if(_hit)return _hit;
     const r=rect996(d),cy=r.y+CENTERS[q-1],out=[];
     const idType=IDENTITY_PROP[d-1];
     const add=(type,px,py,seed)=>{
@@ -223,9 +251,25 @@
         add('lantern',pos.x+110,pos.y+232,d*19+p);
         add('flower',pos.x+320,pos.y+170,d*23+p);
       }
-    return out;
+    /* v997 canal runs on the q3 street: no prop may stand in the
+       water or on a bridge deck centre (that blocked the crossing
+       live). Move it to the nearer bank, clear of the rails. */
+    if(WATER_DISTRICTS.has(d)){
+      const canalY=r.y+CANAL_Y;
+      for(const pr of out){
+        if(Math.abs(pr.y-canalY)<150){
+          pr.y=canalY+(pr.y<canalY?-168:168);
+          for(const bx of[650,DW/2,3446])
+            if(Math.abs(pr.x-(r.x+bx))<210)
+              pr.x=r.x+bx+(pr.x<r.x+bx?-232:232);
+        }
+      }
+    }
+    layoutCache997.set(_k,out);return out;
   }
   function plazaProps996(d){
+    const _k='plazaProps'+d;
+    const _hit=layoutCache997.get(_k);if(_hit)return _hit;
     const p=plaza996(d),out=[],idType=IDENTITY_PROP[d-1];
     const add=(type,dx,dy,seed)=>out.push({type,x:p.x+dx,
       y:p.y+dy,size:PROP_SIZE[type]||90,seed,
@@ -235,9 +279,11 @@
     add('bench',-300,120,d*707);add('bench',300,120,d*709);
     add(idType,-430,-40,d*711);add(idType,430,-40,d*713);
     add('flower',-260,-90,d*715);add('flower',260,-90,d*717);
-    return out;
+    layoutCache997.set(_k,out);return out;
   }
   function entranceProps996(d){
+    const _k='entrProps'+d;
+    const _hit=layoutCache997.get(_k);if(_hit)return _hit;
     const e=entrance996(d),out=[],idType=IDENTITY_PROP[d-1];
     const add=(type,dx,dy,seed)=>out.push({type,x:e.x+dx,
       y:e.y+dy,size:PROP_SIZE[type]||90,seed,
@@ -249,7 +295,7 @@
       add('flower',s*196,52,d*109+s);
       add(idType,s*330,20,d*111+s);
     }
-    return out;
+    layoutCache997.set(_k,out);return out;
   }
 
   /* ---- adapt the surviving real-system APIs to the new map ---- */
@@ -279,9 +325,14 @@
         const r=rect996(qq.district);
         qq.neighbours.forEach((n,k)=>{
           const hx=r.x+DW/2+(k?330:-330);
-          const hy=r.y+CENTERS[qq.quarter-1]+330;
+          let hy=r.y+CENTERS[qq.quarter-1]+330;
+          /* v997 q3 street is the canal: neighbours stand on the
+             north bank, never in water or on the bridge deck */
+          if(qq.quarter===3&&WATER_DISTRICTS.has(qq.district))
+            hy=r.y+CANAL_Y-178;
           n.home=hx;n.homeY=hy;n.x=hx;n.y=hy;n.px=hx;n.py=hy;
-          n.range=64;
+          n.range=qq.quarter===3&&
+            WATER_DISTRICTS.has(qq.district)?30:64;
         });
       }
   }
@@ -314,10 +365,12 @@
   if(keepersApi&&Array.isArray(keepersApi.keepers))
     for(const k of keepersApi.keepers){
       const a=hall996(k.district,k.quarter);
-      const hx=a.ring.x+(k.quarter%2?120:-120);
-      const hy=a.baseY+120;
+      const hx=a.ring.x+(k.quarter%2?152:-152);
+      /* v997 keeper beside his hall entrance on open floor; the
+         old +120 baseline put q3 keepers in the canal/bridge */
+      const hy=a.baseY+92;
       k.home=hx;k.homeY=hy;k.x=hx;k.y=hy;k.px=hx;k.py=hy;
-      k.range=42;
+      k.range=28;
     }
   if(typeof npcs!=='undefined'&&Array.isArray(npcs))
     for(const n of npcs){
@@ -330,8 +383,10 @@
       const residentP=/^outside-resident-plaza-(\d+)$/.exec(id);
       if(stall){
         const a=(+stall[1])*Math.PI/4;
-        hx=W/2+Math.cos(a)*670;hy=H/2+Math.sin(a)*464;
-        n.range=24;
+        /* v997 keeper behind his own drawn stall counter */
+        hx=W/2+Math.cos(a)*(520+138);
+        hy=H/2+Math.sin(a)*(360+96);
+        n.range=16;
       }else if(warden){
         const e=entrance996(+warden[1]);
         hx=e.x+180;hy=e.y+40;n.range=36;
@@ -421,6 +476,22 @@
       g.clip();
       fillTex996(g,texture996(DISTRICT_TEX[d-1]),
         ix0,iy0,ix1,iy1);
+      /* v997 soft same-texture patches at world-fixed spots break
+         the 512px repeat and district-border seams; ground only,
+         under every entity, no ellipse painting */
+      g.globalAlpha=.32;
+      for(let gy=Math.floor(iy0/430);gy*430<iy1;gy++)
+        for(let gx=Math.floor(ix0/430);gx*430<ix1;gx++){
+          const hsh=((gx*73856093)^(gy*19349663)^(d*83492791))>>>0;
+          const px=gx*430+(hsh%260),py=gy*430+((hsh>>8)%260);
+          const rad=120+(hsh>>16)%110;
+          g.save();g.beginPath();
+          g.ellipse(px,py,rad,rad*.62,0,0,7);g.clip();
+          fillTex996(g,texture996(DISTRICT_TEX[d-1]),
+            px-rad-170,py-rad-120,px+rad+170,py+rad+120);
+          g.restore();
+        }
+      g.globalAlpha=1;
       g.restore();
       const ax=r.x+DW/2;
       /* main avenue + quarter streets: one continuous network,
@@ -459,23 +530,29 @@
       /* canal + raised bridge decks, both banks joined */
       if(WATER_DISTRICTS.has(d)){
         const cy=r.y+CANAL_Y;
-        g.save();g.beginPath();
-        g.rect(r.x,cy-72,r.w,144);g.clip();
-        fillTex996(g,texture996('stone'),
-          r.x,cy-72,r.x+r.w,cy+72);
-        g.restore();
-        g.save();g.beginPath();
-        g.rect(r.x,cy-55,r.w,110);g.clip();
-        fillTex996(g,texture996('water'),
-          r.x,cy-55,r.x+r.w,cy+55);
-        g.restore();
+        /* v997 wavy canal edge, same wave as collision: stone bank
+           then water, no straight canal slab edge */
+        const band997=(extra,tex)=>{
+          g.save();g.beginPath();
+          for(let px=r.x;px<=r.x+r.w;px+=64){
+            const py=cy-canalHalf997(px,d)-extra;
+            px===r.x?g.moveTo(px,py):g.lineTo(px,py);
+          }
+          for(let px=r.x+r.w;px>=r.x;px-=64)
+            g.lineTo(px,cy+canalHalf997(px,d)+extra);
+          g.closePath();g.clip();
+          fillTex996(g,texture996(tex),
+            r.x,cy-96,r.x+r.w,cy+96);
+          g.restore();
+        };
+        band997(20,'stone');
+        band997(0,'water');
         for(const bx of[650,DW/2,3446]){
           const half=bx===DW/2?132:92;
-          stone996(g,r.x+bx-half,cy-300,r.x+bx+half,cy+300);
-          stone996(g,r.x+bx-half-36,cy-240,
-            r.x+bx-half+4,cy+240);
-          stone996(g,r.x+bx+half-4,cy-240,
-            r.x+bx+half+36,cy+240);
+          /* stone approaches on both banks; the wooden deck sprite
+             itself covers the water, no stone side strips */
+          stone996(g,r.x+bx-half,cy-300,r.x+bx+half,cy-40);
+          stone996(g,r.x+bx-half,cy+40,r.x+bx+half,cy+300);
         }
       }
     }
@@ -504,6 +581,33 @@
       chunkCache996.delete(chunkCache996.keys().next().value);
     return c;
   }
+  let prefetch997=false;
+  function prefetchChunks997(ex0,ey0,ex1,ey1){
+    /* v997 build one neighbour chunk in idle time, never inside
+       the draw frame (chunk build was an FPS cliff) */
+    if(prefetch997||typeof document==='undefined')return;
+    const cx0=Math.floor(ex0/1024)*1024-1024;
+    const cy0=Math.floor(ey0/1024)*1024-1024;
+    const cx1=Math.floor((ex1-1)/1024)*1024+1024;
+    const cy1=Math.floor((ey1-1)/1024)*1024+1024;
+    const missing=[];
+    for(let cx=cx0;cx<=cx1;cx+=1024)
+      for(let cy=cy0;cy<=cy1;cy+=1024){
+        if(cx<0||cy<0||cx>=W||cy>=H)continue;
+        if(!chunkCache996.has(cx+','+cy+'|'+texSig996()))
+          missing.push([cx,cy]);
+      }
+    if(!missing.length)return;
+    prefetch997=true;
+    const run=()=>{
+      prefetch997=false;
+      const m=missing[0];
+      try{groundChunk996(m[0],m[1])}catch(e){}
+    };
+    if(typeof requestIdleCallback==='function')
+      requestIdleCallback(run,{timeout:900});
+    else setTimeout(run,240);
+  }
   function drawGround996(vx0,vy0,vx1,vy1){
     let ex0=Math.max(0,vx0),ey0=Math.max(0,vy0);
     let ex1=Math.min(W,vx1),ey1=Math.min(H,vy1);
@@ -515,16 +619,20 @@
     if(typeof document==='undefined'||!document.createElement){
       renderGround996(x,ex0,ey0,ex1,ey1);return;
     }
-    x.save();x.imageSmoothingEnabled=false;
+    /* v997 smoothing + 2px overlap: the old smoothing-off exact
+       chunk blits left visible seams between ground chunks */
+    x.save();x.imageSmoothingEnabled=true;
+    x.imageSmoothingQuality='medium';
     for(let cx=Math.floor(ex0/1024)*1024;cx<ex1;cx+=1024)
       for(let cy=Math.floor(ey0/1024)*1024;cy<ey1;cy+=1024){
         const ix0=Math.max(cx,ex0),iy0=Math.max(cy,ey0);
         const ix1=Math.min(cx+1024,ex1),iy1=Math.min(cy+1024,ey1);
         if(ix1<=ix0||iy1<=iy0)continue;
         x.drawImage(groundChunk996(cx,cy),ix0-cx,iy0-cy,
-          ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
+          ix1-ix0+2,iy1-iy0+2,ix0,iy0,ix1-ix0+2,iy1-iy0+2);
       }
     x.restore();
+    prefetchChunks997(ex0,ey0,ex1,ey1);
   }
 
   /* ---- drawn bodies ---- */
@@ -563,20 +671,22 @@
       cx-w/2,base-h,w,h);
     x.restore();return true;
   }
-  function drawBridge996(bx,by,w){
-    if(!spriteReady996()||!spriteMeta.rects.bridge)return false;
-    const r=spriteMeta.rects.bridge;
-    const bh=Math.round(w*463/500);
-    x.save();x.fillStyle='rgba(20,40,30,.28)';
-    x.beginPath();x.ellipse(bx,by+bh*.42,w*.30,34,0,0,7);
+  function drawBridge996(bx,by,len){
+    /* v997 wood-only vertical deck sprite: no rotation, no oval
+       water/grass patch, rails at the collision line, centre open */
+    if(!bridgeImg997||typeof plateReady!=='function'||
+       !plateReady(bridgeImg997))return false;
+    const w=Math.round(len*341/560);
+    x.save();x.fillStyle='rgba(16,34,28,.26)';
+    x.beginPath();
+    x.ellipse(bx,by+len*.30,w*.34,len*.20,0,0,7);
     x.fill();x.restore();
-    x.save();x.translate(bx,by);x.rotate(-Math.PI/2.72);
+    x.save();x.globalAlpha=1;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-    x.drawImage(spriteImg,r[0],r[1],r[2],r[3],
-      -w/2,-bh/2,w,bh);
+    x.drawImage(bridgeImg997,bx-w/2,by-len/2,w,len);
     x.restore();
     if(dist(hero.x,hero.y,bx,by)<760)
-      label(bx,by-bh*.58,'🌉 پل سنگی','#bfefff',22,true);
+      label(bx,by-len*.58,'🌉 پل چوبی','#bfefff',22,true);
     return true;
   }
   /* complete joined fence on the exact collision line, gate open;
@@ -657,9 +767,15 @@
     const m=Math.floor(sec/60),s=Math.floor(sec%60);
     return fa(m)+':'+(s<10?'۰':'')+fa(s);
   }
+  let occCache997={src:null,len:-1,map:null};
   function plotState996(d,p){
-    const occ=(typeof outsidePlots!=='undefined'?outsidePlots:[])
-      .find(v=>v.district===d&&v.plot===p);
+    const srcArr=typeof outsidePlots!=='undefined'?outsidePlots:[];
+    if(occCache997.src!==srcArr||
+       occCache997.len!==srcArr.length){
+      occCache997={src:srcArr,len:srcArr.length,
+        map:new Map(srcArr.map(v=>[v.district+','+v.plot,v]))};
+    }
+    const occ=occCache997.map.get(d+','+p);
     const mine=typeof myPlot==='function'&&myPlot()&&
       myPlot().district===d&&myPlot().plot===p;
     const building=mine&&typeof S!=='undefined'&&S.houseBuild&&
@@ -735,9 +851,19 @@
     return out;
   }
   const NPCS996=selectedNpcs996();
+  const npcByDistrict997={};
+  for(const n of NPCS996){
+    const dd=n.district||districtAt996(n.home,n.homeY);
+    (npcByDistrict997[dd]=npcByDistrict997[dd]||[]).push(n);
+  }
   function npcNear996(rad){
     const out=[];
-    for(const n of NPCS996){
+    /* v997 only districts that can reach the hero: scanning all
+       ~250 outside NPCs per solid/near/draw call was FPS cost */
+    const pool=[];
+    for(const dd of nearDistricts996(hero.x,hero.y,rad+260))
+      if(npcByDistrict997[dd])pool.push(...npcByDistrict997[dd]);
+    for(const n of pool){
       if(Math.abs(hero.x-n.home)>rad||
          Math.abs(hero.y-n.homeY)>rad)continue;
       if(typeof npcState==='function'){
@@ -786,7 +912,8 @@
     const ents=[];
     const push=(px,py,f,w,h)=>{if(inView(px,py,w,h))
       ents.push({x:px,y:py,f})};
-    for(const d of nearDistricts996(hero.x,hero.y,1900)){
+    for(const d of nearDistricts996(cam.x,cam.y,
+      Math.max(cam.viewW,cam.viewH)/2+560)){
       const r=rect996(d);
       const e=entrance996(d);
       for(const p of entranceProps996(d))
@@ -812,9 +939,9 @@
       if(WATER_DISTRICTS.has(d)){
         const cy=r.y+CANAL_Y;
         for(const bx of[650,DW/2,3446]){
-          const px=r.x+bx,w=bx===DW/2?500:340;
-          push(px,cy+(bx===DW/2?250:170),
-            ()=>drawBridge996(px,cy,w),w+40,560);
+          const px=r.x+bx,len=bx===DW/2?560:380;
+          push(px,cy+len/2,
+            ()=>drawBridge996(px,cy,len),380,len+40);
         }
       }
       for(const q of quartersNear996(d,hero.y)){
@@ -1021,15 +1148,16 @@
       if(WATER_DISTRICTS.has(d)){
         const r=rect996(d),cy=r.y+CANAL_Y;
         for(const bx of[650,DW/2,3446]){
-          const half=bx===DW/2?140:96;
-          if(Math.abs(Math.abs(px-(r.x+bx))-half)<18&&
-             Math.abs(py-cy)<260)return true;
+          const half=bx===DW/2?132:90;
+          if(Math.abs(Math.abs(px-(r.x+bx))-half)<16&&
+             Math.abs(py-cy)<(bx===DW/2?252:172))return true;
         }
       }
     }
     for(const d of nearDistricts996(px,py,760)){
       const r=rect996(d);
-      for(const p of entranceProps996(d).concat(plazaProps996(d)))
+      for(const p of memo997('entrPlazaProps'+d,
+        ()=>entranceProps996(d).concat(plazaProps996(d))))
         if(p.r>0&&Math.abs(px-p.x)<90&&Math.abs(py-p.y)<90&&
            dist(px,py,p.x,p.y)<p.r)return true;
       const plaza=plaza996(d);
@@ -1445,11 +1573,15 @@
       const d=districtAt996(hero.x,hero.y);
       const qa=quarterAt996(hero.x,hero.y);
       const vw=2600,vh=1760;
-      const wx0=Math.max(0,Math.min(W-vw,hero.x-vw/2));
-      const wy0=Math.max(0,Math.min(H-vh,hero.y-vh/2));
+      /* v997 static layer and hero dot share one quantized window:
+         the old floor(300) key let roads/markers lag the dot by up
+         to 300 world px, so labels/minimap disagreed with scene */
+      const wx0=Math.max(0,Math.min(W-vw,
+        Math.round((hero.x-vw/2)/50)*50));
+      const wy0=Math.max(0,Math.min(H-vh,
+        Math.round((hero.y-vh/2)/50)*50));
       const X=v=>14+(v-wx0)/vw*272,Y=v=>38+(v-wy0)/vh*184;
-      const key=d+'|'+qa.quarter+'|'+Math.floor(wx0/300)+'|'+
-        Math.floor(wy0/300)+'|'+
+      const key=d+'|'+qa.quarter+'|'+wx0+'|'+wy0+'|'+
         (S.plot?S.plot.district+'_'+S.plot.plot:'')+'|'+
         (typeof outsidePlots!=='undefined'?
           outsidePlots.length:0);
@@ -1612,6 +1744,12 @@
       clashFiveStage996:true,bridge996:true,
       hallEntry996:true,minimapMarkers996:true,
       northGateRoute996:true,legacyLayersDeleted996:true,
+      bridgeWoodSprite997:true,bridgeCentreOpen997:true,
+      canalWave997:true,propsOffBridge997:true,
+      npcOffCanal997:true,stallKeeperBehindStall997:true,
+      ghostStallShadowDeleted997:true,groundSeam997:true,
+      layoutCache997:true,npcSpatial997:true,
+      minimapWindowAligned997:true,chunkIdlePrefetch997:true,
       extraButton:false,newSql:false,
       richCityV291Applied:false,
       rect:rect996,plotPos:plotPos996,hall:hall996,
@@ -1619,5 +1757,6 @@
       quarterEntrance:quarterEntrance996,
       quarterAt:quarterAt996,water:water996,
       onBridge:onBridge996,inWater:inWater996,
-      solid:solid996,near:near996,props:props996};
+      solid:solid996,near:near996,props:props996,
+      canalHalf:canalHalf997,drawBridge:drawBridge996};
 })();

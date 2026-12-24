@@ -283,8 +283,10 @@ return{x:px,y:py}}
 const OUT_STALL_CROPS864=[[700,640,104,132],[788,632,104,132],
 [684,752,112,124],[784,758,104,122]];
 function drawPlazaStall864(i,px,py){
-outShadow(px,py+72,118);
+/* v997 ghost stall root: shadow was drawn before the plate was
+   ready, leaving a floating oval with no stall body */
 if(outCityPieces864&&plateReady(outCityPieces864)){
+x.save();x.globalAlpha=1;outShadow(px,py+72,118);x.restore();
 const c=OUT_STALL_CROPS864[i%4];
 x.save();x.beginPath();
 x.moveTo(px-118,py+74);x.lineTo(px-104,py-58);
@@ -295,8 +297,9 @@ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
 x.drawImage(outCityPieces864,c[0],c[1],c[2],c[3],
 px-124,py-112,248,248*c[3]/c[2]);x.restore()}}
 function drawPlazaFountain864(){
-const cx=OUT_W/2,cy=OUT_H/2;outShadow(cx,cy+148,230);
+const cx=OUT_W/2,cy=OUT_H/2;
 if(outCityPieces864&&plateReady(outCityPieces864)){
+x.save();x.globalAlpha=1;outShadow(cx,cy+148,230);x.restore();
 x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
 /* fountain cell (960,600,320,300): piece bbox measured inside it */
 x.drawImage(outCityPieces864,982,618,282,264,cx-190,cy-178,380,356); /* v910 fountain coordinated with stalls/houses */

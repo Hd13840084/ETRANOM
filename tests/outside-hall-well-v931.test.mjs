@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-hall-well-v931.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v996/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v997/);
 assert.ok(!idx.includes('outside-live-faults-v929.js'),'deleted in v996');
 assert.match(mod,/wells:50/);
 assert.match(mod,/dailyWaterRota:true/);

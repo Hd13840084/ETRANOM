@@ -7,8 +7,8 @@ const js=read('assets/outside-city-v996.js');
 const core=read('assets/outside-city-v217.js');
 /* Eron order: whole old outside city deleted, redesigned exactly
    like Ash City and the three settlements, even better */
-assert.match(idx,/2026-12-24-outside-reset-clash-v996/);
-assert.match(idx,/outside-city-v996\.js\?v=996/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v997/);
+assert.match(idx,/outside-city-v996\.js\?v=997/);
 assert.match(core,/OUT_W=20480,OUT_H=8108/);
 for(const v of [895,896,897,898,900,901,902,903,904,905,915,916,
   918,929,934,935,936,937,938,939,940,941,942,943,944,945,947,
