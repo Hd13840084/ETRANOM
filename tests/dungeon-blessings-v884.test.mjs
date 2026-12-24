@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/dungeon-blessings-v884.js','utf8');
 assert(html.includes('dungeon-blessings-v884'));
-assert(html.includes('FPS — • v887'));
+assert(html.includes('FPS — • v888'));
 assert(html.includes('dungeonBlessingsDerived884'));
 assert(html.includes('deep:null,deepEvent:null'));
 let panel='',waves=0;

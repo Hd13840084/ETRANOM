@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/ruin-boons-v886.js','utf8');
 assert(html.includes('ruin-boons-v886'));
-assert(html.includes('FPS — • v887'));
+assert(html.includes('FPS — • v888'));
 assert(html.includes('ruinBoonsDerived886'));
 let panel='',explores=0,day=100;
 const sandbox={console,IT:'<div class="item">',
