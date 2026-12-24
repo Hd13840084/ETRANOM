@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/region-gear-v868.js','utf8');
-assert(html.includes('region-gear-v868')&&html.includes('FPS — • v883'));
+assert(html.includes('region-gear-v868')&&html.includes('FPS — • v884'));
 assert(html.includes('assets/region-gear-v868.js?v=868'));
 assert(html.includes('regionGearDerived868'));
 assert(html.includes('v868 region gear sanitized'));

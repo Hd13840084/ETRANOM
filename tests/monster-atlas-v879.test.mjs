@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const mod=fs.readFileSync('assets/monster-atlas-v879.js','utf8');
-assert(html.includes('monster-atlas-v879')&&html.includes('FPS — • v883'));
+assert(html.includes('monster-atlas-v879')&&html.includes('FPS — • v884'));
 assert(html.includes('assets/monster-atlas-v879.js?v=879'));
 let panel='';
 const regions=Array.from({length:10},(_,i)=>({
