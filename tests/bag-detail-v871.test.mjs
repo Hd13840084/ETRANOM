@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const bag=fs.readFileSync('assets/bag-detail-v871.js','utf8');
 const banners=fs.readFileSync('assets/region-banners-v871.js','utf8');
-assert(html.includes('bag-detail-v871')&&html.includes('FPS — • v888'));
+assert(html.includes('bag-detail-v871')&&html.includes('FPS — • v889'));
 assert(html.includes('assets/bag-detail-v871.js?v=871'));
 assert(html.includes('assets/region-banners-v871.js?v=871'));
 assert(html.includes('regionBanners:{owned:{},raised:{}}'));

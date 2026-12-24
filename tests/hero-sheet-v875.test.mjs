@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const mod=fs.readFileSync('assets/hero-sheet-v875.js','utf8');
-assert(html.includes('hero-sheet-v875')&&html.includes('FPS — • v888'));
+assert(html.includes('hero-sheet-v875')&&html.includes('FPS — • v889'));
 assert(html.includes('assets/hero-sheet-v875.js?v=875'));
 let panel='';
 const derived={physAtk:40,magAtk:35,physDef:20,magDef:18,

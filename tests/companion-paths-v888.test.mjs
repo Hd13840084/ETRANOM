@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/companion-paths-v888.js','utf8');
 assert(html.includes('companion-paths-v888'));
-assert(html.includes('FPS — • v888'));
+assert(html.includes('FPS — • v889'));
 assert(html.includes('companionPathsDerived888'));
 assert(html.includes("path888:['fang','guard','spirit'].includes(c.path888)"));
 let panel='',toasts=[];

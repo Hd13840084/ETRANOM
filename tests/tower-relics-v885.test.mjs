@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/tower-relics-v885.js','utf8');
 assert(html.includes('tower-relics-v885'));
-assert(html.includes('FPS — • v888'));
+assert(html.includes('FPS — • v889'));
 assert(html.includes('towerRelicsDerived885'));
 assert(html.includes('deep:null,deepEvent:null'));
 let panel='',fights=0;

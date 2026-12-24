@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
 const s=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
 const m=fs.readFileSync('assets/map-root-v820.js','utf8');
-assert(idx.includes('FPS — • v888'));
+assert(idx.includes('FPS — • v889'));
 assert(idx.includes('assets/settlement-interiors-v721.js?v=883'));
 assert(idx.includes('assets/map-root-v820.js?v=883'));
 /* full-room geometry, exact city coordinates */
