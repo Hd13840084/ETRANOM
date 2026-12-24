@@ -72,7 +72,7 @@
     c.width=180;c.height=270; /* v939 2x stone tile */
     const g=c.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(plate915,680,280,60,90,0,0,180,270);
+    g.drawImage(plate915,665,300,60,90,0,0,180,270);
     tile915=c;return c;
   }
   function fillStone915(x0,y0,x1,y1){
@@ -125,15 +125,7 @@
     fillStone915(Math.max(a.x0,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),a.y-a.width/2,
       Math.min(a.x1,(typeof viewBox!=='undefined'&&viewBox?viewBox.x1:hero.x+820)),a.y+a.width/2); /* v934 camera-clipped stone, walking FPS */
     x.restore();
-    x.save();
-    x.globalAlpha=.8;x.strokeStyle=a.accent;x.lineWidth=5;
-    for(const s of[-1,1]){
-      x.beginPath();
-      x.moveTo(Math.max(a.x0+24,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),a.y+s*(a.width/2-13));
-      x.lineTo(Math.min(a.x1-24,(typeof viewBox!=='undefined'&&viewBox?viewBox.x1:hero.x+820)),a.y+s*(a.width/2-13));
-      x.stroke();
-    }
-    x.restore();
+    /* v945 accent edge lines deleted: simple turquoise clutter, identity is in real signs/props */
     plaza915(a.heart.x,a.heart.y,a.heartPlaza[0],
       a.heartPlaza[1],a.accent);
     plaza915(a.entrance.x,a.entrance.y,a.entrancePlaza[0],

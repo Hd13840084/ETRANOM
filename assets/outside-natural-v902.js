@@ -36,13 +36,44 @@
   };
   const DISTRICT902=['root','grain','iron','iron','grain',
     'city','root','root','iron','city'];
-  const ROAD902=[680,280,740,370]; /* actual city stone path */
+  const ROAD902=[665,300,725,390]; /* v945 pure city stone: old crop included the green path edge, tiled into checker stripes */
   const imgs902={},tiles902=new Map();
   function img902(name){
     if(!imgs902[name])
       imgs902[name]=loadPlate(new Image(),PLATES902[name],'high');
     plateReady(imgs902[name]);
     return imgs902[name];
+  }
+  /* v945 make a plate crop truly tileable: near each edge blend
+     toward the half-shifted copy, reaching 50/50 exactly on the
+     edge, so opposite edges are identical and no seam/checker
+     band can appear. Centre pixels are untouched; runs once per
+     cached tile, never per frame. */
+  function seamless902(c){
+    try{
+      const w=c.width,h=c.height,g=c.getContext('2d');
+      let src=g.getImageData(0,0,w,h);
+      /* v945 two separable passes: horizontal then vertical.
+         Each pass uses the half-shifted copy as base (edges are
+         source centre, continuous) and blends the original only
+         near the centre line; the second pass is a row blend,
+         so it cannot reopen the first seam. */
+      for(const horiz of [true,false]){
+        const out=g.createImageData(w,h),sd=src.data,od=out.data;
+        const f=Math.max(8,(horiz?w:h)>>3);
+        for(let py=0;py<h;py++)for(let px=0;px<w;px++){
+          const a=horiz?Math.max(0,.5*(1-Math.abs(px-w/2)/f))
+                       :Math.max(0,.5*(1-Math.abs(py-h/2)/f));
+          const sx=horiz?(px+(w>>1))%w:px;
+          const sy=horiz?py:(py+(h>>1))%h;
+          const i0=(sy*w+sx)*4,i1=(py*w+px)*4;
+          for(let k=0;k<4;k++)
+            od[i1+k]=sd[i0+k]*(1-a)+sd[i1+k]*a;
+        }
+        src=out;
+      }
+      g.putImageData(src,0,0);
+    }catch(e){}
   }
   function tile902(name,crop,w,h){
     const key=name+'|'+crop.join(',')+'|'+w+'x'+h;
@@ -57,8 +88,7 @@
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(img,crop[0],crop[1],crop[2]-crop[0],crop[3]-crop[1],
       0,0,w*2,h*2);
-    /* v909 no whole-tile offset blend: it made patchy quadrants.
-       Mirrored neighbours below share edges seamlessly. */
+    seamless902(c); /* v945 toroidal edge blend, no checker seam */
     tiles902.set(key,c);
     return c;
   }
@@ -66,18 +96,15 @@
      actual plate texture has no hard seam or grey rectangle. */
   function fillTile902(tile,vx0,vy0,vx1,vy1,tw,th){
     if(!tile)return false;
-    /* v941 live mirror/kaleidoscope seam: brick-offset rows, never
-       a flipped neighbour. The tile is feathered by its low alpha
-       on lawn and by the detail pass below on stone/yard. */
-    const x0=Math.floor(vx0/tw)-1,x1=Math.floor(vx1/tw)+1;
+    /* v945 tile is seamless902-blended, so plain repeat has no
+       seam; brick-offset rows only shifted the seam sideways. */
+    const x0=Math.floor(vx0/tw),x1=Math.floor(vx1/tw);
     const y0=Math.floor(vy0/th),y1=Math.floor(vy1/th);
     x.save();x.imageSmoothingEnabled=true;
     x.imageSmoothingQuality='high';
-    for(let gy=y0;gy<=y1;gy++){
-      const off=((gy&1)?tw/2:0)+((gy%3)*tw/7);
+    for(let gy=y0;gy<=y1;gy++)
       for(let gx=x0;gx<=x1;gx++)
-        x.drawImage(tile,gx*tw+off,gy*th,tw,th);
-    }
+        x.drawImage(tile,gx*tw,gy*th,tw,th);
     x.restore();
     return true;
   }
@@ -128,7 +155,7 @@
       /* v911 actual lawn texture at half strength over bright
          base: full-strength mirrored crop made bright/dark
          squares; texture stays, square contrast is gone */
-      x.globalAlpha=.10; /* v941 real lawn texture visible, brick offset */
+      x.globalAlpha=.16; /* v945 seamless lawn texture clearer, still no square contrast */
       if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,256,256);
       x.globalAlpha=1;
       /* v911 light district identity accent, never a dark wash */
@@ -241,7 +268,7 @@
     const spec=DISTRICT902[d-1];
     const yard=maskedYard902(spec,mine);
     /* v903 soft-edged actual garden plate, never a hard oval board */
-    if(yard){x.save();x.globalAlpha=.58;x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v942 2x yard, quality governor */
+    if(yard){x.save();x.globalAlpha=.38; /* v945 yard oval no longer a cream ghost ellipse */x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v942 2x yard, quality governor */
     else{x.fillStyle=mine?'rgba(255,215,94,.30)':'rgba(214,178,110,.34)';
       x.beginPath();x.ellipse(q.x,q.y,235,193,0,0,7);x.fill()}
     /* entrance path: same city stone, feathered sides, gate

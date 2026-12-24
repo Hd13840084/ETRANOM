@@ -16,6 +16,35 @@
     ?loadPlate(new Image(),
       'assets/grainfield-ground-masterpiece-v800.webp','high'):null;
   let waterTile903=null,farmTile903=null;
+  /* v945 toroidal edge blend (same method as v902 ground):
+     opposite tile edges become identical, so water/farm repeat
+     has no rectangular seam or checker band. Once per tile. */
+  function seamless903(c){
+    try{
+      const w=c.width,h=c.height,g=c.getContext('2d');
+      let src=g.getImageData(0,0,w,h);
+      /* v945 two separable passes: horizontal then vertical.
+         Each pass uses the half-shifted copy as base (edges are
+         source centre, continuous) and blends the original only
+         near the centre line; the second pass is a row blend,
+         so it cannot reopen the first seam. */
+      for(const horiz of [true,false]){
+        const out=g.createImageData(w,h),sd=src.data,od=out.data;
+        const f=Math.max(8,(horiz?w:h)>>3);
+        for(let py=0;py<h;py++)for(let px=0;px<w;px++){
+          const a=horiz?Math.max(0,.5*(1-Math.abs(px-w/2)/f))
+                       :Math.max(0,.5*(1-Math.abs(py-h/2)/f));
+          const sx=horiz?(px+(w>>1))%w:px;
+          const sy=horiz?py:(py+(h>>1))%h;
+          const i0=(sy*w+sx)*4,i1=(py*w+px)*4;
+          for(let k=0;k<4;k++)
+            od[i1+k]=sd[i0+k]*(1-a)+sd[i1+k]*a;
+        }
+        src=out;
+      }
+      g.putImageData(src,0,0);
+    }catch(e){}
+  }
   function makeTile903(img,crop,w,h){
     if(!img||typeof plateReady!=='function'||!plateReady(img))return null;
     /* v942 water/farm source tile supersampled 2x: the cache
@@ -26,25 +55,24 @@
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(img,crop[0],crop[1],crop[2]-crop[0],crop[3]-crop[1],
       0,0,w*2,h*2);
+    seamless903(c); /* v945 no water checker seam */
     return c;
   }
   function water903(){
     if(!waterTile903)
       /* actual Rootwood pond water + lilies, no bridge/person */
-      waterTile903=makeTile903(rootPlate903,[70,1150,215,1245],220,150);
+      waterTile903=makeTile903(rootPlate903,[95,1160,210,1205],330,150); /* v945 pure pond water: old crop included the grassy shore, tiled into checker bands */
     return waterTile903;
   }
   function fillMirrored903(tile,vx0,vy0,vx1,vy1,tw,th){
-    /* v941 brick-offset repeat, never mirrored kaleidoscope */
-    const x0=Math.floor(vx0/tw)-1,x1=Math.floor(vx1/tw)+1;
+    /* v945 seamless tile: plain repeat, no offset seam */
+    const x0=Math.floor(vx0/tw),x1=Math.floor(vx1/tw);
     const y0=Math.floor(vy0/th),y1=Math.floor(vy1/th);
     x.save();x.imageSmoothingEnabled=true;
     x.imageSmoothingQuality='high';
-    for(let gy=y0;gy<=y1;gy++){
-      const off=((gy&1)?tw/2:0)+((gy%3)*tw/7);
+    for(let gy=y0;gy<=y1;gy++)
       for(let gx=x0;gx<=x1;gx++)
-        x.drawImage(tile,gx*tw+off,gy*th,tw,th);
-    }
+        x.drawImage(tile,gx*tw,gy*th,tw,th);
     x.restore();
   }
   function blob903(cx,cy,rx,ry,seed,scale){
@@ -150,7 +178,7 @@
        !plateReady(envAtlas))return false;
     x.save();
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-    x.drawImage(envAtlas,800,306,42,122,px-13,py-h,26,h); /* v941 crop ends at post foot, no transparent float */
+    x.drawImage(envAtlas,802,299,34,199,px-9,py-h,18,h); /* v945 whole pure post to its foot: old crop cut mid-post and included rail stubs */
     x.restore();return true;
   }
   function fenceRail903(x0,y0,x1,y1){
@@ -160,12 +188,12 @@
     x.save();x.translate((x0+x1)/2,(y0+y1)/2);
     x.rotate(Math.atan2(y1-y0,x1-x0));
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-    x.drawImage(envAtlas,868,340,60,24,-len/2,-7,len,14); /* v941 brown rail only, grey shadow band deleted */
+    x.drawImage(envAtlas,884,352,44,20,-len/2,-5,len,10); /* v945 pure rail wood, thinner city-scale rail */
     x.restore();return true;
   }
   function fenceRun903(x0,y0,x1,y1){
     const len=Math.hypot(x1-x0,y1-y0);
-    const n=Math.max(1,Math.round(len/66));
+    const n=Math.max(1,Math.round(len/82)); /* v945 wider post spacing, less crowded */
     x.save();x.strokeStyle='rgba(20,26,12,.20)';
     x.lineWidth=10;x.lineCap='round';x.beginPath();
     x.moveTo(x0,y0+5);x.lineTo(x1,y1+5);x.stroke(); /* v941 contact shadow follows run, no floating ellipse */
@@ -173,11 +201,11 @@
     for(let i=0;i<n;i++){
       const ax=x0+(x1-x0)*i/n,ay=y0+(y1-y0)*i/n;
       const bx=x0+(x1-x0)*(i+1)/n,by=y0+(y1-y0)*(i+1)/n;
-      fenceRail903(ax,ay-58,bx,by-58);
-      fenceRail903(ax,ay-30,bx,by-30);
+      fenceRail903(ax,ay-46,bx,by-46);
+      fenceRail903(ax,ay-24,bx,by-24);
     }
     for(let i=0;i<=n;i++)
-      fencePost903(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,80);
+      fencePost903(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,62); /* v945 fence waist-high like city, never huge/stretched */
   }
   window.__drawPlotFence903=function(d,p,q,mine,occ){
     /* one continuous fence on the collision rounded rect:
@@ -187,12 +215,12 @@
     fenceRun903(q.x+165,q.y-158,q.x+165,q.y+172);
     fenceRun903(q.x-165,q.y+172,q.x-76,q.y+172);
     fenceRun903(q.x+76,q.y+172,q.x+165,q.y+172);
-    fencePost903(q.x-76,q.y+172,92);
-    fencePost903(q.x+76,q.y+172,92);
+    fencePost903(q.x-76,q.y+172,70);
+    fencePost903(q.x+76,q.y+172,70);
     /* sign: actual stone + post, label glued above */
     if(typeof drawEnvSpriteAt==='function')
-      drawEnvSpriteAt('stone',q.x+133,q.y+158,72,d*3+p);
-    fencePost903(q.x+133,q.y+128,72);
+      drawEnvSpriteAt('stone',q.x+133,q.y+158,60,d*3+p);
+    fencePost903(q.x+133,q.y+128,56);
     if(window.__plotBand857&&
        (mine||occ||dist(q.x,q.y,hero.x,hero.y)<520))
       label(q.x+134,q.y+62,'قطعه '+fa(p),'#fff2c4',23,true);

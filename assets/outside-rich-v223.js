@@ -335,9 +335,9 @@ if(window.__plotBand857!==true&&window.__drawHouse903)
   window.__drawHouse903(d,p,q,t,mine,occ); /* v903 cut body entity, never atlas photo */
 }
 if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&dist(hero.x,hero.y,q.x,q.y)<760&&typeof drawEnvSpriteAt==='function'){
-if(window.__plotBand857===true){drawEnvSpriteAt('lantern',q.x-138,q.y+112,106,d*3+p); /* v910 lantern above waist */drawEnvSpriteAt(d%2?'flower':'stone',q.x+112,q.y+132,78,d*5+p);
-drawEnvSpriteAt('bench',q.x-118,q.y+58,92,d+p);drawEnvSpriteAt('barrel',q.x+128,q.y+64,64,d*7+p);
-drawEnvSpriteAt('lantern',q.x-98,q.y+158,104,d*17+p);drawEnvSpriteAt('lantern',q.x+98,q.y+158,104,d*19+p) /* v918 gate lanterns flank open entrance */} /* v894 yard gate lantern pair, gate/path centre open */
+if(window.__plotBand857===true){drawEnvSpriteAt('lantern',q.x-138,q.y+112,92,d*3+p); /* v910 lantern above waist */drawEnvSpriteAt(d%2?'flower':'stone',q.x+112,q.y+132,68,d*5+p);
+drawEnvSpriteAt('bench',q.x-118,q.y+58,84,d+p);drawEnvSpriteAt('barrel',q.x+128,q.y+64,56,d*7+p);
+drawEnvSpriteAt('lantern',q.x-98,q.y+158,88,d*17+p);drawEnvSpriteAt('lantern',q.x+98,q.y+158,88,d*19+p) /* v918 gate lanterns flank open entrance */} /* v894 yard gate lantern pair, gate/path centre open */
 else if(window.__plotBand857===false){drawEnvSpriteAt(d%3===0?'bush':d%3===1?'flower':'grass',q.x-142,q.y-96,84,d*11+p);
 drawEnvSpriteAt(d%2?'grass':'flower',q.x+142,q.y-96,80,d*13+p)}} /* v893 lived-in yard: bench/barrel front band, garden back band, near only, FPS kept */
 if(!((occ||mine)&&(mine?myPlot().type:occ.house_type)>0)&&!building253){/* v910 empty plot has no floating empty shadow */

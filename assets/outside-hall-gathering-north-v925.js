@@ -80,9 +80,7 @@
   function drawLantern925(l){
     if(typeof drawEnvSpriteAt==='function')
       drawEnvSpriteAt('lantern',l.x,l.y,82,l.seed);
-    x.save();x.fillStyle=l.accent||'#ffd75e';
-    x.beginPath();x.ellipse(l.x,l.y-3,18,5,0,0,7);x.fill();
-    x.restore();
+    /* v945 accent ellipse overlay deleted */
   }
   function drawHost925(h){
     const row=((h.district*7+h.quarter+5)%10),base=row*19;
@@ -90,9 +88,9 @@
        typeof npcGrounded!=='undefined')
       drawFrame(npcGrounded,base,h.x,h.y,126,1,1,0,
         {cols:19,cell:160,phase:0,moving:false,sway:0});
-    if(dist(hero.x,hero.y,h.x,h.y)<430&&
+    if(dist(hero.x,hero.y,h.x,h.y)<320&&
        typeof label==='function')
-      label(h.x,h.y-140,
+      label(h.x,h.y-124,
         (near&&near.type==='outsideHallGathering925'&&
          near.district===h.district&&near.quarter===h.quarter?
          '✋ ':'')+h.name+' — '+h.role,'#ffe9c4',17,true);

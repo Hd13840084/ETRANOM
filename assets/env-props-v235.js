@@ -194,7 +194,7 @@ function envAllProps(){if(scene==='outside')return null;
   if(!_envCache[key])_envCache[key]=scene==='city'?envCityProps():
     SETTLEMENTS[scene]?envSettlementProps():scene==='bossroom'?envBossRoomProps():envRegionProps();
   return _envCache[key]}
-function envCap(){const base=scene==='city'?72:scene==='outside'?36:
+function envCap(){const base=scene==='city'?72:scene==='outside'?24: /* v945 outside rich but not crowded: sparse real props like city */
   SETTLEMENTS[scene]?64:64; /* v691 drawn props cover collision radius, no invisible bench/tree */
   return perfScale<.42?Math.ceil(base*.45):perfScale<.62?Math.ceil(base*.7):base} /* v941 FPS first */
 let _envAroundCache892={key:'',at:0,rows:[]};

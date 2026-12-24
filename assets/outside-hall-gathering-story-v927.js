@@ -76,23 +76,8 @@
       closeBtn);
   }
   function drawRug927(s){
-    x.save();
-    x.fillStyle=s.accent||'#ffd75e';x.globalAlpha=.88;
-    x.beginPath();x.ellipse(s.x,s.y,s.rx,s.ry,0,0,7);x.fill();
-    x.globalAlpha=1;x.strokeStyle='rgba(255,255,255,.8)';
-    x.lineWidth=3;x.beginPath();
-    x.ellipse(s.x,s.y,s.rx-9,s.ry-5,0,0,7);x.stroke();
-    x.strokeStyle='#6b4326';x.lineWidth=4;x.lineCap='round';
-    x.beginPath();x.moveTo(s.x-38,s.y+4);x.lineTo(s.x-32,s.y-18);
-    x.moveTo(s.x-24,s.y+4);x.lineTo(s.x-30,s.y-18);x.stroke();
-    x.fillStyle='#fff4d6';x.beginPath();
-    x.moveTo(s.x-46,s.y-18);x.quadraticCurveTo(s.x-32,s.y-27,s.x-31,s.y-18);
-    x.quadraticCurveTo(s.x-30,s.y-27,s.x-16,s.y-18);
-    x.lineTo(s.x-16,s.y-6);x.quadraticCurveTo(s.x-31,s.y-13,s.x-46,s.y-6);
-    x.closePath();x.fill();
-    x.strokeStyle='rgba(107,67,38,.75)';x.lineWidth=2;
-    x.beginPath();x.moveTo(s.x-31,s.y-18);x.lineTo(s.x-31,s.y-8);x.stroke();
-    x.restore();
+    if(typeof drawEnvSpriteAt==='function')
+      drawEnvSpriteAt('flower',s.x,s.y+6,84,s.seed||927); /* v945 real flower, simple rug/book deleted */
   }
   function drawStoryteller927(m){
     const row=((m.district*7+m.quarter+3)%10),base=row*19;
@@ -104,22 +89,10 @@
       drawFrame(npcGrounded,base,m.x,m.y+Math.abs(sway)*3,112,1,1,
         .02*sway,{cols:19,cell:160,phase,
           moving:false,sway});
-    if(dist(hero.x,hero.y,m.x,m.y)<520){
-      x.save();x.fillStyle='#ffe9a8';
-      x.font='700 24px Vazirmatn,Tahoma,sans-serif';
-      x.textAlign='center';
-      for(let k=0;k<3;k++){
-        const rise=((phase*.35+k/3)%1);
-        x.globalAlpha=.85-rise*.65;
-        x.fillText(k%2?'✦':'•',
-          m.x-20+k*20+Math.sin(phase*3+k)*5,
-          m.y-100-rise*36);
-      }
-      x.restore();
-    }
-    if(dist(hero.x,hero.y,m.x,m.y)<430&&
+    /* v945 floating sparkles deleted */
+    if(dist(hero.x,hero.y,m.x,m.y)<320&&
        typeof label==='function')
-      label(m.x,m.y-132,
+      label(m.x,m.y-124,
         (near&&near.type==='outsideHallGathering927'&&
          near.district===m.district&&near.quarter===m.quarter?
          '✋ ':'')+m.name+' — '+m.role,'#ffe9c4',17,true);

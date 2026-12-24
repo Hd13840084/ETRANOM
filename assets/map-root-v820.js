@@ -420,8 +420,9 @@
       if(seen929.has(k))return false;seen929.add(k);return true}) /* v929 same plate once per frame */
       .filter(l=>(l.d<620||l.text===heroName)&&
       (!l.text.includes('گربه')||l===nearestCat)) /* v903 label FPS */
-      .sort((a,b)=>(b.text===heroName)-(a.text===heroName)||a.d-b.d)
-      .slice(0,(typeof perfScale!=='undefined'&&perfScale<.62)?10:18); /* v941 label cap under severe FPS */
+      .sort((a,b)=>(b.text===heroName)-(a.text===heroName)||
+        (b.size>=24)-(a.size>=24)||a.d-b.d) /* v945 hero, signs, nearest bodies first */
+      .slice(0,(typeof perfScale!=='undefined'&&perfScale<.62)?8:16); /* v945 fewer plates at severe FPS, bodies stay readable */
     labelQueue.length=0;
     for(const l of items){
       const isHero=l.text===heroName;
@@ -439,15 +440,19 @@
         labelWidth905.set(wk,tw905)}
       let w=tw905+fs*1.05,h=fs*1.36; /* v905 no measureText per label per frame */
       if(w>W-16){const k=(W-16)/w;w*=k;h*=k; /* v911 long label fits screen edge, never clipped */}
-      /* v840 hero plate never displaced; others move at most two
-         rows (was eight: plates floated hundreds of px from heads) */
-      sx=Math.max(w/2+4,Math.min(W-w/2-4,sx)); /* v909 label never clipped at screen edge */
-      sy=Math.max(h+4,Math.min(H-8,sy));
-      let guard=0;
-      while(!isHero&&guard++<2&&placed.some(p=>
-        Math.abs(p.sx-sx)<(p.w+w)/2+4&&Math.abs(p.sy-sy)<(p.h+h)/2+3))
-        sy-=h+4;
-      sy=Math.max(h+4,sy); /* v909 anti-overlap cannot push plate off-screen/onto roof */
+      /* v945 plates stay glued to their body/sign: the old
+         anti-overlap walk moved NPC plates rows away from their
+         heads and edge clamping dragged bottom-right bodies'
+         plates to screen centre. A lower-priority plate that
+         would overlap or need a big clamp is hidden this frame;
+         hero plate is never displaced or hidden. */
+      const cx945=Math.max(w/2+4,Math.min(W-w/2-4,sx));
+      const cy945=Math.max(h+4,Math.min(H-8,sy));
+      if(!isHero&&(Math.abs(cx945-sx)>44||Math.abs(cy945-sy)>44||
+        placed.some(p=>Math.abs(p.sx-cx945)<(p.w+w)/2+4&&
+          Math.abs(p.sy-cy945)<(p.h+h)/2+3))){
+        x.restore();continue}
+      sx=cx945;sy=cy945;
       const _snap944=1/Math.max(DPR,.5); /* v944 plate on the device-pixel grid, no half-pixel smear */
       sx=Math.round(sx/_snap944)*_snap944;
       sy=Math.round(sy/_snap944)*_snap944;

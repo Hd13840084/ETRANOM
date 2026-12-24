@@ -80,7 +80,7 @@
     c.width=180;c.height=270; /* v939 2x stone tile */
     const g=c.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(plate916,680,280,60,90,0,0,180,270);
+    g.drawImage(plate916,665,300,60,90,0,0,180,270);
     tile916=c;return c;
   }
   function fillStone916(x0,y0,x1,y1){
@@ -133,17 +133,7 @@
     fillStone916(s.sign.x-196,s.sign.y-82,
       s.sign.x+196,s.sign.y+82);
     x.restore();}
-    x.save();
-    x.globalAlpha=.85;x.strokeStyle=s.accent;x.lineWidth=5;
-    for(const e of[-1,1]){
-      x.beginPath();
-      x.moveTo(Math.max(s.x0+20,(typeof viewBox!=='undefined'&&viewBox?viewBox.x0:hero.x-820)),s.y+e*(s.width/2-11));
-      x.lineTo(Math.min(s.x1-20,(typeof viewBox!=='undefined'&&viewBox?viewBox.x1:hero.x+820)),s.y+e*(s.width/2-11));
-      x.stroke();
-    }
-    /* v934 no junction ellipse rings over fences/ground:
-       stone junction only, sign post carries identity. */
-    x.restore();
+    /* v945 accent edge lines deleted: simple turquoise clutter, identity is in real signs/props */
   }
   function compass916(tx,ty){
     const dx=tx-hero.x,dy=ty-hero.y;

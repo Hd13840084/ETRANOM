@@ -5,13 +5,13 @@ const idx=read('index.html');
 const rich=read('assets/outside-rich-v223.js');
 const natural=read('assets/outside-natural-v903.js');
 const house=read('assets/outside-house-v904.js');
-assert.match(idx,/2026-12-24-outside-live-faults-v944/);
+assert.match(idx,/2026-12-24-outside-live-faults-v945/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
-assert.match(idx,/outside-rich-v223\.js\?v=943/);
-assert.match(idx,/outside-natural-v903\.js\?v=943/);
+assert.match(idx,/outside-rich-v223\.js\?v=945/);
+assert.match(idx,/outside-natural-v903\.js\?v=945/);
 assert.match(idx,/outside-house-v904\.js\?v=940/);
 /* fence visible timber cropped, continuous and grounded */
-assert.match(natural,/drawImage\(envAtlas,800,306,42,122/);
+assert.match(natural,/drawImage\(envAtlas,802,299,34,199/);
 assert.match(natural,/fenceRun903\(q\.x-165,q\.y-158/);
 assert.match(natural,/fenceRun903\(q\.x-165,q\.y-158,q\.x-165,q\.y\+172\)/);
 assert.doesNotMatch(natural,/drawImage\(envAtlas,768,256,256,256,px-w\/2,py-h,w,h\)/);
@@ -32,7 +32,7 @@ assert.doesNotMatch(rich,/py\+150,1\.7\)/);
 assert.doesNotMatch(rich,/gx-210,gy-366,420,381/);
 /* readable hero, lantern scale, no empty shadow */
 assert.match(rich,/x\.globalAlpha=\.18; \/\* v911 hero readable/);
-assert.match(rich,/drawEnvSpriteAt\('lantern',q\.x-98,q\.y\+158,104/);
+assert.match(rich,/drawEnvSpriteAt\('lantern',q\.x-98,q\.y\+158,88/);
 assert.match(rich,/emptyShadowDeleted:true/);
 assert.doesNotMatch(rich,/outEllipse\(q\.x,q\.y\+34,72,24/);
 assert.match(rich,/extraButton:false/);

@@ -36,7 +36,7 @@
     const a=halls.hall(d,q);
     return[-196,196].map((dx,k)=>({
       type:'lantern',x:a.ring.x+dx,y:a.baseY+150,
-      size:104,seed:d*4109+q*401+k*53,r:20,
+      size:88,seed:d*4109+q*401+k*53,r:20,
       district:d,quarter:q,accent:a.accent}));
   }
   function solid922(px,py,d,q){
@@ -81,12 +81,7 @@
   function drawBanner922(b){
     if(typeof drawEnvSpriteAt==='function')
       drawEnvSpriteAt(b.type,b.x,b.y,b.size,b.seed);
-    x.save();
-    x.fillStyle=b.accent||'#ffd75e';
-    x.beginPath();
-    x.moveTo(b.x,b.y-118);x.lineTo(b.x+34,b.y-104);
-    x.lineTo(b.x,b.y-90);x.closePath();x.fill();
-    x.restore();
+    /* v945 simple banner triangle deleted: real lantern only */
   }
   function drawSeated922(s){
     const row=((s.district*5+s.quarter+s.seat)%10),base=row*19;
@@ -94,9 +89,9 @@
        typeof npcGrounded!=='undefined')
       drawFrame(npcGrounded,base,s.x,s.y,126,1,1,0,
         {cols:19,cell:160,phase:0,moving:false,sway:0});
-    if(dist(hero.x,hero.y,s.x,s.y)<430&&
+    if(dist(hero.x,hero.y,s.x,s.y)<320&&
        typeof label==='function')
-      label(s.x,s.y-140,
+      label(s.x,s.y-124,
         (near&&near.type==='outsideHallGathering922'&&
          near.district===s.district&&near.quarter===s.quarter&&
          near.seat===s.seat?'✋ ':'')+

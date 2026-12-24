@@ -4,9 +4,9 @@ import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-live-faults-v918.js');
-assert.match(idx,/2026-12-24-outside-live-faults-v944/);
+assert.match(idx,/2026-12-24-outside-live-faults-v945/);
 assert.match(idx,/outside-live-faults-v918\.js\?v=929/);
-assert.match(idx,/outside-quarter-halls-v917\.js\?v=941"><\/script><script defer src="assets\/outside-live-faults-v918\.js\?v=929"><\/script>/);
+assert.match(idx,/outside-quarter-halls-v917\.js\?v=945"><\/script><script defer src="assets\/outside-live-faults-v918\.js\?v=929"><\/script>/);
 /* minimap larger, tracker fits beside it, never clipped */
 assert.match(idx,/#mini canvas\{width:164px;height:127px\}/);
 assert.match(idx,/#questTrack\{[^}]*width:min\(200px,calc\(100vw - 196px/);
@@ -40,7 +40,7 @@ assert.match(rich,/v918 bright stone approaches/);
 assert.match(rich,/bx\+s\*146/); /* drawn rails */
 assert.match(rich,/fx<68/); /* fence entrance open */
 assert.match(rich,/q\.x-98,q\.y\+158/); /* gate lanterns flank */
-assert.match(nat,/fencePost903\(q\.x-76,q\.y\+172,92\)/); /* gate posts clear */
+assert.match(nat,/fencePost903\(q\.x-76,q\.y\+172,70\)/); /* gate posts clear */
 assert.match(root,/cap918=isHero\?21:l\.size>=26\?24:19/);
 assert.match(q912,/'#ffe9a8',32,true\)/);
 assert.match(s916,/'#ffe9a8',31,true\)/);

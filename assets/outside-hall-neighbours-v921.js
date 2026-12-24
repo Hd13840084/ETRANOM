@@ -42,7 +42,7 @@
     return defs.map((p,i)=>({
       type:PROPS921[d-1][(i+q-1)%4],
       x:a.ring.x+p[0],y:a.baseY+p[1],
-      size:i%2?88:96,seed:d*3101+q*317+i*37,
+      size:i%2?76:84,seed:d*3101+q*317+i*37,
       r:i%2?22:26,district:d,quarter:q}));
   }
   function neighbour921(d,q){
@@ -100,13 +100,6 @@
       'برگشت از خیابان اصلی بیرون شهر پیدا می‌شوند.</div>'+
       closeBtn);
   }
-  function drawGatheringGround921(a){
-    x.save();
-    x.fillStyle='rgba(255,233,168,.06)'; /* v933 soft ground, no UI ring */
-    x.beginPath();
-    x.ellipse(a.ring.x,a.baseY+150,104,30,0,0,7);x.fill();
-    x.restore();
-  }
   function drawNeighbour921(d,q){
     const np=neighbourPos921(d,q),n=neighbour921(d,q);
     const row=((d*3+q)%10),base=row*19;
@@ -118,9 +111,9 @@
         np.x,np.y,132,np.dir,1,0,np.walking?.012*np.dir:0,
         {cols:19,cell:160,phase,moving:np.walking,
          sway:np.walking?Math.sin(phase*Math.PI*2)*np.dir:0});
-    if(dist(hero.x,hero.y,np.x,np.y)<430&&
+    if(dist(hero.x,hero.y,np.x,np.y)<320&&
        typeof label==='function')
-      label(np.x,np.y-146,
+      label(np.x,np.y-124, /* v945 city NPC plate offset */
         (near&&near.type==='outsideHallNeighbour921'?'✋ ':'')+
         n.name+' — '+n.role,'#e6d7ff',17,true);
   }
@@ -131,10 +124,7 @@
     for(const a of halls.halls){
       if(Math.abs(hero.x-a.x)>=980||
          Math.abs(hero.y-a.baseY)>=980)continue;
-      out.push({y:-1e9+400+a.district*10+a.quarter,x:a.x,
-        gx0:a.ring.x-104,gx1:a.ring.x+104,
-        gy0:a.baseY+120,gy1:a.baseY+180,
-        piece:true,f:()=>drawGatheringGround921(a)}); /* v935 */
+      /* v945 gathering ground ellipse deleted: props/NPCs define the circle, no ghost oval */
       if(typeof drawEnvSpriteAt==='function')
         for(const p of gathering921(a.district,a.quarter))
           out.push({y:p.y,x:p.x,piece:true,

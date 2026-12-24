@@ -3,15 +3,15 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v944/);
+assert.match(idx,/2026-12-24-outside-live-faults-v945/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=938/);
 assert.match(idx,/outside-live-faults-v936\.js\?v=936/);
-for(const [f,v] of [['outside-natural-v902',943],
-  ['outside-natural-v903',943],['outside-fps-collision-house-v905',943],
-  ['outside-quarter-avenues-v915',941],
-  ['outside-quarter-streets-v916',941],['outside-live-faults-v934',942]])
+for(const [f,v] of [['outside-natural-v902',945],
+  ['outside-natural-v903',945],['outside-fps-collision-house-v905',943],
+  ['outside-quarter-avenues-v915',945],
+  ['outside-quarter-streets-v916',945],['outside-live-faults-v934',942]])
   assert.match(idx,new RegExp(f.replace(/-/g,'\\-')+'\\.js\\?v='+v),f);
-assert.match(idx,/env-props-v235\.js\?v=943/);
+assert.match(idx,/env-props-v235\.js\?v=945/);
 /* clarity: sharp start, budget/floor/cap raised, no .24 blur */
 assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.58:\.82\)/);
 assert.match(idx,/budget=W\*H>1200000\?1150000:2400000/);

@@ -3,9 +3,9 @@ import fs from 'node:fs';
 const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-natural-v902.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-live-faults-v944/);
+assert.match(idx,/2026-12-24-outside-live-faults-v945/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
-assert.match(idx,/outside-natural-v902\.js\?v=943/);
+assert.match(idx,/outside-natural-v902\.js\?v=945/);
 /* black-screen root: deferred scripts ready, auth always released,
    scene/minimap/findNear faults isolated from the FPS-only page */
 assert.match(idx,/document\.readyState==='loading'.*DOMContentLoaded/s);
@@ -35,7 +35,7 @@ assert.match(mod,/drawGround=function/);
 assert.match(mod,/drawRoads=function/);
 /* clean audited crops: no ghost person/fence/hive/barrel tiled,
    no district tint wash, chunk cache + visible road segment FPS */
-for(const c of ['[920,650,960,690]','[680,280,740,370]']) /* v903 pure lawn, former hedge/path crops deleted */
+for(const c of ['[920,650,960,690]','[665,300,725,390]']) /* v903 pure lawn, former hedge/path crops deleted */
   assert.ok(mod.includes(c),c);
 for(const ghost of ['[520,430,610,520]','[790,285,880,375]',
  '[760,760,920,900]','[850,760,1010,900]'])

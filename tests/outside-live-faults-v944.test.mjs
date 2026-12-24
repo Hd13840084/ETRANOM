@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v944/);
+assert.match(idx,/2026-12-24-outside-live-faults-v945/);
 assert.match(idx,/outside-live-faults-v944\.js\?v=944/);
-assert.match(idx,/map-root-v820\.js\?v=944/);
+assert.match(idx,/map-root-v820\.js\?v=945/);
 /* opaque canvas, exact backing ratio */
 assert.match(idx,/getContext\('2d',\{alpha:false\}\)/);
 assert.match(idx,/DPR=_bw\/W/);

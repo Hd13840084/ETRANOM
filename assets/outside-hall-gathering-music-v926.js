@@ -77,19 +77,8 @@
       closeBtn);
   }
   function drawStand926(s){
-    x.save();
-    x.strokeStyle='#6b4326';x.lineWidth=5;x.lineCap='round';
-    x.beginPath();
-    x.moveTo(s.x-13,s.y+8);x.lineTo(s.x,s.y-34);
-    x.lineTo(s.x+13,s.y+8);x.moveTo(s.x,s.y-34);
-    x.lineTo(s.x,s.y+8);x.stroke();
-    x.fillStyle=s.accent||'#ffd75e';
-    x.beginPath();x.ellipse(s.x,s.y-42,17,12,-.35,0,7);
-    x.fill();
-    x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;
-    x.beginPath();x.moveTo(s.x-12,s.y-48);
-    x.lineTo(s.x+13,s.y-36);x.stroke();
-    x.restore();
+    if(typeof drawEnvSpriteAt==='function')
+      drawEnvSpriteAt('lantern',s.x,s.y,88,s.seed||926); /* v945 real city lantern, simple stand deleted */
   }
   function drawMusician926(m){
     const row=((m.district*11+m.quarter+7)%10),base=row*19;
@@ -101,22 +90,10 @@
       drawFrame(npcGrounded,base,m.x,m.y,126,-1,1,
         .012*sway,{cols:19,cell:160,phase,
           moving:false,sway});
-    if(dist(hero.x,hero.y,m.x,m.y)<520){
-      x.save();x.fillStyle='#ffe9a8';
-      x.font='700 24px Vazirmatn,Tahoma,sans-serif';
-      x.textAlign='center';
-      for(let k=0;k<3;k++){
-        const rise=((phase*.35+k/3)%1);
-        x.globalAlpha=.85-rise*.65;
-        x.fillText(k%2?'♪':'♫',
-          m.x-24+k*24+Math.sin(phase*3+k)*5,
-          m.y-112-rise*42);
-      }
-      x.restore();
-    }
-    if(dist(hero.x,hero.y,m.x,m.y)<430&&
+    /* v945 floating notes deleted: less clutter */
+    if(dist(hero.x,hero.y,m.x,m.y)<320&&
        typeof label==='function')
-      label(m.x,m.y-146,
+      label(m.x,m.y-124,
         (near&&near.type==='outsideHallGathering926'&&
          near.district===m.district&&near.quarter===m.quarter?
          '✋ ':'')+m.name+' — '+m.role,'#ffe9c4',17,true);

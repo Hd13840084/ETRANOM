@@ -76,11 +76,11 @@
   }
   function props917(d,q){
     const a=hall917(d,q),out=[];
-    const defs=[['lantern',-1,104,16],['flower',1,86,0],
-      ['bench',-1,94,28],['barrel',1,62,24]];
+    const defs=[['lantern',-1,92,16],['flower',1,78,0],
+      ['bench',-1,86,28],['barrel',1,56,24]]; /* v945 hall yard sparse, city scale */
     defs.forEach((p,i)=>{
-      out.push({type:p[0],x:a.x+p[1]*(a.w/2+54),
-        y:a.baseY+(i<2?54:96),size:p[2],
+      out.push({type:p[0],x:a.x+p[1]*(a.w/2+72),
+        y:a.baseY+(i<2?62:112),size:p[2],
         seed:d*2101+q*223+i*19,r:p[3],d,q});
     });
     return out;
@@ -114,7 +114,7 @@
     c.width=180;c.height=270; /* v939 2x stone tile */
     const g=c.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(plateStone917,680,280,60,90,0,0,180,270);
+    g.drawImage(plateStone917,665,300,60,90,0,0,180,270);
     tile917=c;return c;
   }
   function fillStone917(x0,y0,x1,y1){

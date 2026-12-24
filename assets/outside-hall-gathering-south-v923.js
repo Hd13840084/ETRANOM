@@ -81,15 +81,8 @@
   function drawTable923(t){
     if(typeof drawEnvSpriteAt==='function')
       drawEnvSpriteAt('barrel',t.x,t.y+8,76,t.seed);
-    x.save();
-    x.fillStyle=t.accent||'#ffd75e';
-    x.beginPath();
-    x.ellipse(t.x,t.y-18,54,20,0,0,7);x.fill();
-    x.fillStyle='rgba(255,255,255,.9)';
-    for(const dx of[-30,0,30]){
-      x.beginPath();x.ellipse(t.x+dx,t.y-20,7,4,0,0,7);x.fill();
-    }
-    x.restore();
+    if(typeof drawEnvSpriteAt==='function')
+      drawEnvSpriteAt('bench',t.x,t.y-6,88,t.seed+7); /* v945 real bench, simple accent tabletop deleted */
   }
   function drawSeated923(s){
     const row=((s.district*7+s.quarter+s.seat)%10),base=row*19;
@@ -97,9 +90,9 @@
        typeof npcGrounded!=='undefined')
       drawFrame(npcGrounded,base,s.x,s.y,126,1,1,0,
         {cols:19,cell:160,phase:0,moving:false,sway:0});
-    if(dist(hero.x,hero.y,s.x,s.y)<430&&
+    if(dist(hero.x,hero.y,s.x,s.y)<320&&
        typeof label==='function')
-      label(s.x,s.y-140,
+      label(s.x,s.y-124,
         (near&&near.type==='outsideHallGathering923'&&
          near.district===s.district&&near.quarter===s.quarter&&
          near.seat===s.seat?'✋ ':'')+

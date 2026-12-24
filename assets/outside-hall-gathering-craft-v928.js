@@ -80,32 +80,10 @@
       'همسایه‌ها هست.</div>'+closeBtn);
   }
   function drawBench928(s){
-    x.save();
-    x.fillStyle=s.accent||'#ffd75e';x.globalAlpha=.9;
-    x.beginPath();x.ellipse(s.x,s.y,s.rx,s.ry,0,0,7);x.fill();
-    x.globalAlpha=1;x.strokeStyle='rgba(255,255,255,.82)';
-    x.lineWidth=3;x.beginPath();
-    x.ellipse(s.x,s.y,s.rx-8,s.ry-5,0,0,7);x.stroke();
-    /* low work bench, tool roll and district material samples */
-    x.fillStyle='#7a4a28';
-    x.beginPath();x.ellipse(s.x+18,s.y-7,25,9,0,0,7);x.fill();
-    x.fillStyle='#a66a35';
-    x.beginPath();x.ellipse(s.x+18,s.y-11,25,8,0,0,7);x.fill();
-    x.strokeStyle='#5d351d';x.lineWidth=4;x.lineCap='round';
-    x.beginPath();
-    x.moveTo(s.x+2,s.y-4);x.lineTo(s.x-1,s.y+7);
-    x.moveTo(s.x+34,s.y-4);x.lineTo(s.x+37,s.y+7);x.stroke();
-    x.strokeStyle='#d9d9d9';x.lineWidth=3;
-    x.beginPath();x.moveTo(s.x+8,s.y-15);
-    x.lineTo(s.x+24,s.y-20);x.stroke();
-    x.fillStyle='#4b4b55';x.fillRect(s.x+22,s.y-24,9,6);
-    for(let k=0;k<3;k++){
-      x.fillStyle=['#c9b18c','#8fbc6a','#d88b4a'][k];
-      x.beginPath();
-      x.ellipse(s.x-28+k*13,s.y-8+(k%2)*4,6,4,0,0,7);
-      x.fill();
-    }
-    x.restore();
+    if(typeof drawEnvSpriteAt==='function'){
+      drawEnvSpriteAt('bench',s.x+14,s.y,92,s.seed||928);
+      drawEnvSpriteAt('barrel',s.x-34,s.y+4,62,(s.seed||928)+3);
+    } /* v945 real bench/barrel, simple mat deleted */
   }
   function drawArtisan928(m){
     const row=((m.district*5+m.quarter+6)%10),base=row*19;
@@ -117,22 +95,10 @@
       drawFrame(npcGrounded,base,m.x,m.y+Math.abs(sway)*3,128,1,1, /* v933 artisan body readable */
         .025*sway,{cols:19,cell:160,phase,
           moving:false,sway});
-    if(dist(hero.x,hero.y,m.x,m.y)<520){
-      x.save();x.fillStyle='#ffd98a';
-      x.font='700 22px Vazirmatn,Tahoma,sans-serif';
-      x.textAlign='center';
-      for(let k=0;k<3;k++){
-        const rise=((phase*.45+k/3)%1);
-        x.globalAlpha=.85-rise*.65;
-        x.fillText(k%2?'✦':'•',
-          m.x+18+k*13+Math.sin(phase*4+k)*4,
-          m.y-88-rise*34);
-      }
-      x.restore();
-    }
-    if(dist(hero.x,hero.y,m.x,m.y)<430&&
+    /* v945 floating sparkles deleted */
+    if(dist(hero.x,hero.y,m.x,m.y)<320&&
        typeof label==='function')
-      label(m.x,m.y-132,
+      label(m.x,m.y-124,
         (near&&near.type==='outsideHallGathering928'&&
          near.district===m.district&&near.quarter===m.quarter?
          '✋ ':'')+m.name+' — '+m.role,'#ffe9c4',17,true);

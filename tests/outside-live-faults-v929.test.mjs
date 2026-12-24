@@ -3,19 +3,19 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v944/);
-assert.match(idx,/outside-hall-gathering-craft-v928\.js\?v=933"><\/script><script defer src="assets\/outside-live-faults-v929\.js\?v=933"><\/script>/);
-for(const f of ['assets/map-root-v820.js?v=944',
-  'assets/outside-natural-v902.js?v=943',
+assert.match(idx,/2026-12-24-outside-live-faults-v945/);
+assert.match(idx,/outside-hall-gathering-craft-v928\.js\?v=945"><\/script><script defer src="assets\/outside-live-faults-v929\.js\?v=933"><\/script>/);
+for(const f of ['assets/map-root-v820.js?v=945',
+  'assets/outside-natural-v902.js?v=945',
   'assets/outside-live-faults-v918.js?v=929',
   'assets/outside-hall-interiors-v919.js?v=933',
-  'assets/outside-hall-neighbours-v921.js?v=935'])
+  'assets/outside-hall-neighbours-v921.js?v=945'])
   assert.ok(idx.includes(f),f);
 const cache=read('assets/outside-live-faults-v918.js');
 assert.match(cache,/return cache918\.slice\(\)/);
 assert.match(read('assets/map-root-v820.js'),/seen929/);
 assert.match(read('assets/outside-hall-neighbours-v921.js'),
-  /v933 soft ground/);
+  /v945 gathering ground ellipse deleted/);
 assert.match(read('assets/outside-natural-v902.js'),
   /v941 40px crop no longer stretched 512/);
 assert.match(read('assets/outside-hall-interiors-v919.js'),
