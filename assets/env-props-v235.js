@@ -167,6 +167,9 @@ function envOutsideProps(cx,cy,rad){const out=[],cell=1500;
     if(dist(px,py,OUT_W/2,OUT_H/2)<900)continue;
     if(dist(px,py,OUT_W/2,OUT_H-420)<520)continue;
     if(dist(px,py,OUT_W/2+820,OUT_H-1080)<560)continue; /* v891 carpenter/architect workshop clear */
+    {const _dd=typeof outDistrictAt==='function'?outDistrictAt(px,py):0;
+     if(_dd){const _r=districtRect(_dd);
+       if(dist(px,py,_r.x+2030,_r.y+(_dd===1?820:_dd===7?900:1140))<520)continue}} /* v892 district warden/waystone clear */
     if(typeof outInWater==='function'&&outInWater(px,py))continue;
     const pq=typeof plotAt==='function'?plotAt(px,py):null;
     if(pq&&Math.abs(px-pq.x)<330&&Math.abs(py-pq.y)<310)continue;
@@ -194,8 +197,22 @@ function envAllProps(){if(scene==='outside')return null;
 function envCap(){const base=scene==='city'?72:scene==='outside'?36:
   SETTLEMENTS[scene]?64:64; /* v691 drawn props cover collision radius, no invisible bench/tree */
   return perfScale<.3?Math.ceil(base*.5):perfScale<.45?Math.ceil(base*.75):base} /* v779 env halved at severe FPS */
+let _envAroundCache892={key:'',at:0,rows:[]};
 function envPropsAround(cx,cy,rad){
-  const all=scene==='outside'?envOutsideProps(cx,cy,rad+320):envAllProps();
+  /* v892 outside props are deterministic; cache the sorted/capped set
+     for 500ms per camera cell instead of regenerating+sorting it on
+     every frame and every collision probe (outside FPS). */
+  if(scene==='outside'){
+    const key=Math.floor(cx/300)+'_'+Math.floor(cy/300)+'_'+rad+'_'+envCap();
+    const now=Date.now();
+    if(_envAroundCache892.key===key&&now-_envAroundCache892.at<500)
+      return _envAroundCache892.rows;
+    const rows=envOutsideProps(cx,cy,rad+320)
+      .filter(p=>Math.abs(p.x-cx)<rad&&Math.abs(p.y-cy)<rad)
+      .sort((a,b)=>dist(a.x,a.y,hero.x,hero.y)-dist(b.x,b.y,hero.x,hero.y))
+      .slice(0,envCap()).sort((a,b)=>a.y-b.y);
+    _envAroundCache892={key,at:now,rows};return rows}
+  const all=envAllProps();
   if(!all)return[];
   return all.filter(p=>Math.abs(p.x-cx)<rad&&Math.abs(p.y-cy)<rad)
     .sort((a,b)=>dist(a.x,a.y,hero.x,hero.y)-dist(b.x,b.y,hero.x,hero.y))
@@ -246,8 +263,14 @@ solidAt=function(px,py){if(_solidAt235(px,py))return true;
      generated around the probe without sorting. */
   let props=scene==='outside'?envOutsideProps(px,py,360):envAllProps();
   if(!props)return false;
-  /* v857 undrawn capped props are never invisible solids */
-  if(scene==='outside'||scene==='bossroom'){const drawn=new Set(envPropsAround(hero.x,hero.y,980));props=props.filter(p=>drawn.has(p))}
+  /* v857 undrawn capped props are never invisible solids.
+     v892 stable prop keys: regenerated prop objects never matched the
+     drawn Set by identity, so outside prop collision silently never
+     fired; keys make drawn==solid exact again. */
+  if(scene==='outside'||scene==='bossroom'){
+    const drawn=new Set(envPropsAround(hero.x,hero.y,980)
+      .map(p=>p.type+'_'+Math.round(p.x)+'_'+Math.round(p.y)));
+    props=props.filter(p=>drawn.has(p.type+'_'+Math.round(p.x)+'_'+Math.round(p.y)))}
   for(const p of props){
     if(Math.abs(p.x-px)>90||Math.abs(p.y-py)>90)continue;
     const r=ENV_SOLID[p.type];

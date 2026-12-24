@@ -186,11 +186,12 @@ x.lineTo(cx-w/2,baseY-18);x.lineTo(cx-w/2,baseY-h+top);
 x.closePath();x.clip();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
 x.drawImage(img,box[0],box[1],box[2]-box[0],box[3]-box[1],cx-w/2,baseY-h,w,h);
 x.restore();return true}
-function drawBridgeWaterfall866(){
+function drawWaterfall866(){
 const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;
 outShadow(wx,wy+120,360);
 drawRealPiece866(outRealPlates866.sky,[1170,880,1440,1190],wx,wy+150,760);
-label(wx,wy-620,'💧 آبشار شکوفه','#bfefff',24,true);
+if(dist(hero.x,hero.y,wx,wy)<980)label(wx,wy-620,'💧 آبشار شکوفه','#bfefff',24,true)}
+function drawBridge866(){
 const r7=districtRect(7),bx=r7.x+2000,by=r7.y+1140;
 outShadow(bx,by+330,180);
 if(outRealPlates866.root&&plateReady(outRealPlates866.root)){
@@ -200,13 +201,14 @@ x.lineTo(360,95);x.lineTo(300,125);x.lineTo(-300,125);x.lineTo(-360,95);
 x.lineTo(-360,-40);x.closePath();x.clip();
 x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
 x.drawImage(outRealPlates866.root,205,1115,230,150,-360,-125,720,250);x.restore()}
-label(bx,by-430,'🌉 پل رود','#ffe9a8',24,true)}
+if(dist(hero.x,hero.y,bx,by)<980)label(bx,by-430,'🌉 پل رود','#ffe9a8',24,true)}
+function drawBridgeWaterfall866(){drawWaterfall866();drawBridge866()} /* v892 bridge/waterfall separate depth entities */
 window.__outsideReal866={dock:true,harbour:true,boats:true,blossom:true,
 crystal:true,bridge:true,waterfall:true,proceduralBodiesDeleted:true,
 depthEntity:true,extraButton:false,newSql:false};
 window.__outsideLandmarks865={realPieces:[3,4,5,7,8,10],
 proceduralBodiesDeleted:true,depthEntity:true,extraButton:false,newSql:false};
-function drawLandmark(d){const r=districtRect(d),cx=r.x+r.w/2;
+function drawLandmark(d){const r=districtRect(d),cx=r.x+r.w/2;const _label892=label;const label=(lx,ly,...a)=>{if(dist(hero.x,hero.y,lx,ly)<980)_label892(lx,ly,...a)}; /* v892 landmark label only near, no far clutter */
 const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
 4:[r.x+2000,r.y+1300],5:[r.x+2000,r.y+1300],6:[r.x+1700,r.y+8200],
 7:[r.x+2300,r.y+4000],8:[r.x+2000,r.y+1300],9:[r.x+1800,r.y+1500],
@@ -271,11 +273,16 @@ window.__outsidePlaza864={realCityPieces:true,stalls:8,
 stallDepthEntities:true,proceduralStallsDeleted:true,
 wrongGateCropFountainDeleted:true,keeperBehindOwnStall:true,
 extraButton:false,newSql:false};
+let _occArr892=null,_occMap892=new Map(),_occAt892=0;
+function outOcc892(d,p){const now=Date.now();
+if(_occArr892!==outsidePlots||now-_occAt892>2000){_occArr892=outsidePlots;_occAt892=now;
+_occMap892=new Map(outsidePlots.map(v=>[v.district+'_'+v.plot,v]))}
+return _occMap892.get(d+'_'+p)} /* v892 occupancy map, no linear scan per plot/probe */
 function drawRichPlotBand855(d,p,q,front){
 x.save();x.beginPath();
 if(front)x.rect(q.x-260,q.y+40,520,220);else x.rect(q.x-260,q.y-420,520,460);
 x.clip();window.__plotBand857=front;drawRichPlot(d,p,q);window.__plotBand857=false;x.restore()}
-function drawRichPlot(d,p,q){const occ=outsidePlots.find(v=>v.district===d&&v.plot===p);
+function drawRichPlot(d,p,q){const occ=outOcc892(d,p);
 const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
 const pal=OUT_PAL[d-1];
 /* yard ground, garden, path */
@@ -330,7 +337,9 @@ x.strokeStyle='rgba(255,215,94,.8)';x.lineWidth=4;
 x.beginPath();x.ellipse(q.x,q.y+42,58,18,0,0,7);x.stroke();
 if(!window.__plotBand857)label(q.x,q.y-size-6,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?occ.hero_name+' — ':''))+
 HOUSE_TYPES[t-1],'#ffe9a8',21,true)}
-else if(!building253){outEllipse(q.x,q.y+34,72,24,'rgba(0,0,0,.25)');
+if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&window.__plotBand857===true&&dist(hero.x,hero.y,q.x,q.y)<760&&typeof drawEnvSpriteAt==='function'){
+drawEnvSpriteAt('lantern',q.x-138,q.y+112,86,d*3+p);drawEnvSpriteAt(d%2?'flower':'stone',q.x+112,q.y+132,78,d*5+p)} /* v892 lived-in yard detail near only, FPS kept */
+if(!((occ||mine)&&(mine?myPlot().type:occ.house_type)>0)&&!building253){outEllipse(q.x,q.y+34,72,24,'rgba(0,0,0,.25)');
 if(!window.__plotBand857&&(mine||dist(q.x,q.y,hero.x,hero.y)<520))label(q.x,q.y-18,'قطعه '+fa(p)+' — زمین خالی','rgba(255,242,196,.95)',20,true);
 /* empty plot stays empty; sparse props live outside plots */}}
 drawOutside=function(cam){const vx0=cam.x-cam.viewW/2-260,
@@ -341,7 +350,7 @@ drawRoads(vx0,vy0,vx1,vy1);
 drawWater(vx0,vy0,vx1,vy1);
 for(let d=1;d<=10;d++){const r=districtRect(d);
 if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
-label(r.x+r.w/2,r.y+300,'🏡 منطقه '+fa(d)+' — '+DISTRICTS[d-1][0]+
+if(dist(hero.x,hero.y,r.x+r.w/2,r.y+300)<1100)label(r.x+r.w/2,r.y+300,'🏡 منطقه '+fa(d)+' — '+DISTRICTS[d-1][0]+
 ' — ۱۰۰ خانه','#ffe9a8',30,true)}
 const ents=[];
 for(let d=1;d<=10;d++){const r=districtRect(d);
@@ -349,8 +358,9 @@ if(r.x+r.w<vx0-700||r.x>vx1+700||r.y+r.h<vy0-700||r.y>vy1+700)continue;
 {const ls=outLandmarkSpot669(d);ents.push({y:ls[1]+150,x:ls[0],f:()=>drawLandmark(d)}) /* v865 landmark depth at piece base */} /* v701 landmark depth at its real baseline */
 for(let p=1;p<=100;p++){const q=plotPos(d,p);
 if(q.x<vx0||q.x>vx1||q.y<vy0||q.y>vy1)continue;
-ents.push({y:q.y+40,x:q.x,f:()=>drawRichPlotBand855(d,p,q,false)});
-ents.push({y:q.y+165,x:q.x,f:()=>drawRichPlotBand855(d,p,q,true)}) /* v855 front fence/sign depth over hero behind it */}}
+if(dist(hero.x,hero.y,q.x,q.y)>760)ents.push({y:q.y+40,x:q.x,f:()=>drawRichPlot(d,p,q)}); /* v892 far plot drawn once, FPS */
+else{ents.push({y:q.y+40,x:q.x,f:()=>drawRichPlotBand855(d,p,q,false)});
+ents.push({y:q.y+165,x:q.x,f:()=>drawRichPlotBand855(d,p,q,true)})} /* v855 front fence/sign depth over hero behind it */}}
 /* sparse detailed props: env-props-v235 */
 if(OUT_W/2>vx0-1100&&OUT_W/2<vx1+1100&&OUT_H/2>vy0-1100&&OUT_H/2<vy1+1100){
 ents.push({y:OUT_H/2+150,x:OUT_W/2,f:drawPlazaFountain864});
@@ -364,7 +374,7 @@ if(S.houseBuild&&myPlot()&&!S.houseBuild.complete&&S.houseBuild.type){const cq=p
 ents.push({y:hero.y,x:hero.x,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
 ents.push({y:hero.y+16,x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v289 */
-ents.push({y:districtRect(2).y+1300,x:districtRect(2).x+2900,f:drawBridgeWaterfall866}); /* v866 bridge/waterfall depth entity */
+ents.push({y:districtRect(2).y+1300,x:districtRect(2).x+2900,f:drawWaterfall866});ents.push({y:districtRect(7).y+1470,x:districtRect(7).x+2000,f:drawBridge866}); /* v892 bridge/waterfall own depth, bridge no longer sorted by waterfall */
 if(window.__depthExtra852)ents.push(...window.__depthExtra852()); /* v852 job tower depth entity */
 ents.push({y:OUT_H-420+20,x:OUT_W/2,f:()=>{ /* v859 actual gate piece, depth-sorted */
 const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,170);
@@ -399,7 +409,7 @@ solidAt=function(px,py){if(scene!=='outside')return _outPrevSolid(px,py);
 if(px<120||px>OUT_W-120||py<120||py>OUT_H-120)return true;
 if(outInWater(px,py)&&!outOnBridge(px,py))return true;
 {const r7=districtRect(7);if(Math.abs(Math.abs(px-(r7.x+2000))-120)<18&&Math.abs(py-(r7.y+1140))<340)return true} /* v857 drawn bridge rails solid, deck open */
-{const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;if(px>wx-340&&px<wx+340&&py>wy-680&&py<wy+130)return true} /* v866 drawn waterfall cliff body solid, path around open */
+{const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;if(Math.abs(px-wx)<300&&py>wy-90&&py<wy+132)return true} /* v892 waterfall cliff front band only, no huge invisible wall, path around/behind open */
 /* v667 central fountain basin ellipse only; plaza ring around it open,
    and each of the eight stall counters is its own footprint. */
 if(((px-OUT_W/2)/196)**2+((py-(OUT_H/2+78))/84)**2<1)return true; /* v864 basin of drawn fountain piece only, ring path open */
@@ -422,10 +432,11 @@ const fx=Math.abs(px-pq.x),fy=py-pq.y;
 const rd=Math.hypot(cx,cy);
 if(Math.abs(rd-26)<10&&!(fy>140&&fx<48))return true;
 if(dist(px,py,pq.x+133,pq.y+150)<16)return true}
-const occ=outsidePlots.find(v=>v.district===pq.district&&v.plot===pq.plot);
+const occ=outOcc892(pq.district,pq.plot);
 const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
 /* house front-wall band only, natural entrance step open, yard and
    behind-house ground stay walkable under the depth-sorted house. */
+if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&(dist(px,py,pq.x-138,pq.y+112)<15||dist(px,py,pq.x+112,pq.y+132)<14))return true; /* v892 drawn yard lantern/flower footprint */
 const building891=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
 if(((occ||mine)&&(mine?myPlot().type:occ.house_type)>0||building891)&&fx<170&&fy>-34&&fy<38&&!(fx<48&&fy>8))return true} /* v891 construction front band solid, entrance/yard/behind open; empty plot no invisible house */
 return false};

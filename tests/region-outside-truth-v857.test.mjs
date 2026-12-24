@@ -3,7 +3,7 @@ const read=f=>fs.readFileSync(f,'utf8');
 assert(/v8\d\d/.test(read('index.html')));
 assert(read('assets/settlement-interiors-v721.js').includes('geometry861:true'));
 assert(read('assets/outside-rich-v223.js').includes('drawBridgeWaterfall866' /* v866 real bridge piece on river crossing */));
-assert(read('assets/outside-rich-v223.js').includes('drawn waterfall cliff body solid'));
+assert(read('assets/outside-rich-v223.js').includes('waterfall cliff front band only'));
 assert(read('assets/env-props-v235.js').includes('undrawn capped props'));
 assert(read('assets/collision-precise-v274.js').includes('only drawn pillar columns'));
 assert(!read('assets/living-monsters-v227.js').includes('پاداش بر اساس سهم مشارکت'));
