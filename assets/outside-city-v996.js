@@ -1,4 +1,12 @@
-/* v1006 every construction stage of every one of the 20 new
+/* v1007 depth truth at every plot position, city method:
+   foundation/stage design/ground join, bridge deck and back
+   fence are ground entities under the hero; house body, front
+   fence and gate sign are front entities at their real base.
+   Hero/NPC standing on a foundation, inside a frame/yard or
+   crossing a bridge is no longer painted over by the whole
+   plot/bridge canvas, and every one of the 20 types x 5 stages
+   keeps its approved NEW piece, entrance and footprint.
+   v1006 every construction stage of every one of the 20 new
    house types gets the city method at that stage, not the final
    house: stage1 low foundation footprint only, stage2 solid
    timber posts with the frame interior/entrance open, stage3
@@ -1040,12 +1048,19 @@
       !(Math.abs(px-ex)<fp.entranceHalf&&
         py>base-fp.entranceTop);
   }
-  function drawHouse996(type,cx,base,stage,frac){
+  function drawHouse996(type,cx,base,stage,frac,layer){
     const geo=geom996(type);
     const ex=cx+(geo.entrance-.5)*geo.w;
     if(!newReady1000())return false;
+    if(!layer||layer==='all'){
+      /* v1007 one building, two depth entities exactly like the
+         city: ground join/foundation/stage design under living
+         bodies, drawn body at its real base in front of them */
+      drawHouse996(type,cx,base,stage,frac,'ground');
+      return drawHouse996(type,cx,base,stage,frac,'body');
+    }
     const st=stage==null||stage>=5?5:Math.max(1,stage+1);
-    groundJoin998(cx,base,geo.w,ex,st);
+    if(layer==='ground')groundJoin998(cx,base,geo.w,ex,st);
     const piece=stagePiece1005(type,st);
     if(!piece)return false;
     const r=piece.r,w=stageWidth1005(type,st),
@@ -1064,6 +1079,18 @@
         w,h*(1-topFrac));
       x.restore();
     };
+    if(layer==='ground'){
+      if(st<5){
+        const f=Math.max(0,Math.min(1,frac||0));
+        /* only this stage's design, faint from its first moment,
+           under the hero like a marked city plot; the stage1
+           foundation itself is ground the hero can stand on */
+        blit(.24,0);
+        if(st===1)blit(1,1-Math.max(.10,f));
+      }
+      return true;
+    }
+    if(st===1)return true; /* foundation drawn as ground */
     if(st<5){
       const f=Math.max(0,Math.min(1,frac||0));
       const grownTop=1-Math.max(.10,f);
@@ -1081,9 +1108,8 @@
           x.drawImage(faded,cx-w/2,base-h,w,h);x.restore();
         }else blit(.24,0);
       }else{
-        /* only this stage's design, faint from its first moment;
-           the solid part grows bottom-up with materials/timer */
-        blit(.24,0);
+        /* solid part grows bottom-up with materials/timer over
+           the faint stage design already drawn as ground */
         blit(1,grownTop);
         if(st>=4)
           frontJoin998(cx,base,geo.w,ex,
@@ -1198,14 +1224,25 @@
     fenceCache996[key]=c;return c;
   }
   function drawFence996(q,front){
-    const c=fenceCanvas996(front);
-    if(!c)return;
+    const back=fenceCanvas996(false);
+    if(!back)return;
     x.save();x.imageSmoothingEnabled=true;
     x.imageSmoothingQuality='medium';
+    /* v1007 fence depth split at the yard midline: back run and
+       north side runs behind the hero, south side runs and the
+       front run in front of a hero inside the yard */
+    x.beginPath();
+    if(front)x.rect(q.x-460,q.y+40,920,230);
+    else x.rect(q.x-460,q.y-450,920,490);
+    x.clip();
     if(front&&Math.abs(hero.x-q.x)<430&&
        hero.y>q.y-360&&hero.y<q.y+250)
       x.globalAlpha=.48;
-    x.drawImage(c,q.x-460,front?q.y+60:q.y-430,920,front?190:760);
+    x.drawImage(back,q.x-460,q.y-430,920,760);
+    if(front){
+      const c=fenceCanvas996(true);
+      if(c)x.drawImage(c,q.x-460,q.y+60,920,190);
+    }
     x.restore();
   }
   function stageFrac996(b){
@@ -1284,24 +1321,72 @@
       drawEnvSpriteAt(pr.type,pr.x,pr.y,pr.size,pr.seed);
     }
   }
-  function drawPlot996(d,p,q,front){
-    if(front){
+  function drawPlot996(d,p,q,layer){
+    /* v1007 every plot position is three depth entities like a
+       city building: ground (back fence/yard, foundation and
+       stage design), body (drawn house stage at its base) and
+       front (front fence/yard and gate sign). Hero inside the
+       yard/frame or on the foundation stays readable and
+       grounded; no whole-plot canvas paints over him. */
+    const mode=layer===true?'front':layer===false?'body':
+      (layer||'body');
+    const st=plotState996(d,p);
+    if(mode==='front'){
       drawYard1002(d,p,q,true);
       drawFence996(q,true);
-      /* v1002 duplicate front plot label deleted: one attached
-         house/empty-plot label only */
+      if(st.type<=0){
+        x.save();
+        x.fillStyle='rgba(20,26,12,.28)';
+        x.beginPath();x.ellipse(q.x+104,q.y+286,34,9,0,0,7);
+        x.fill();
+        x.fillStyle='#6e4c28';x.fillRect(q.x+98,q.y+218,12,68);
+        x.fillStyle='#8a6236';x.fillRect(q.x+58,q.y+196,92,34);
+        x.strokeStyle='rgba(43,30,16,.8)';x.lineWidth=3;
+        x.strokeRect(q.x+58,q.y+196,92,34);
+        x.restore();
+        if(dist(hero.x,hero.y,q.x,q.y+250)<560)
+          label999(q.x+104,q.y+188,'🏡 قطعه '+fa(p)+' — خالی',
+            '#fff2c4',20,true);
+        if(dist(hero.x,hero.y,q.x,q.y+250)<190)
+          ring996(q.x,q.y+250,54);
+      }
       return;
     }
-    drawFence996(q,false);
-    drawYard1002(d,p,q,false);
-    const st=plotState996(d,p);
+    if(mode==='ground'){
+      drawFence996(q,false);
+      drawYard1002(d,p,q,false);
+      if(st.type>0){
+        const base=q.y+36,cx=q.x+st.place;
+        if(st.building){
+          const b=S.houseBuild;
+          drawHouse996(st.type,cx,base,b.stage,
+            stageFrac996(b),'ground');
+        }else drawHouse996(st.type,cx,base,null,null,'ground');
+      }else{
+        /* surveyed empty land: corner flags in the ground layer */
+        x.save();
+        for(const sx of[-330,330])for(const sy of[-300,180]){
+          x.strokeStyle='#5d3f20';x.lineWidth=5;
+          x.lineCap='round';
+          x.beginPath();x.moveTo(q.x+sx,q.y+sy);
+          x.lineTo(q.x+sx,q.y+sy-64);x.stroke();
+          x.fillStyle='#ffd75e';x.beginPath();
+          x.moveTo(q.x+sx,q.y+sy-64);
+          x.lineTo(q.x+sx+34,q.y+sy-52);
+          x.lineTo(q.x+sx,q.y+sy-40);x.closePath();x.fill();
+        }
+        x.restore();
+      }
+      return;
+    }
     if(st.type>0){
       const geo=geom996(st.type),base=q.y+36,cx=q.x+st.place;
       const ex=cx+(geo.entrance-.5)*geo.w;
       if(st.building){
         const b=S.houseBuild;
         /* only the current stage design, from its first moment */
-        drawHouse996(st.type,cx,base,b.stage,stageFrac996(b));
+        drawHouse996(st.type,cx,base,b.stage,stageFrac996(b),
+          'body');
         if(dist(hero.x,hero.y,q.x,q.y)<560){
           const remain=b.readyAt?
             Math.max(0,Math.ceil((b.readyAt-Date.now())/1000)):0;
@@ -1327,7 +1412,8 @@
           }
         }
       }else{
-        const drawn=drawHouse996(st.type,cx,base);
+        const drawn=drawHouse996(st.type,cx,base,null,null,
+          'body');
         if(drawn&&dist(hero.x,hero.y,q.x,q.y)<520)
           label999(cx,base-geo.h-16,(st.mine?'🏠 خانهٔ تو — ':
             '🏡 '+(st.occ&&st.occ.hero_name?
@@ -1336,31 +1422,6 @@
         if(drawn&&dist(hero.x,hero.y,ex,base+52)<190&&
            hero.y>base-70)ring996(ex,base+52,54);
       }
-    }else{
-      /* v1001 surveyed empty land: corner flags + gate sign,
-         label attached to the gate, not floating over grass */
-      x.save();
-      for(const sx of[-330,330])for(const sy of[-300,180]){
-        x.strokeStyle='#5d3f20';x.lineWidth=5;x.lineCap='round';
-        x.beginPath();x.moveTo(q.x+sx,q.y+sy);
-        x.lineTo(q.x+sx,q.y+sy-64);x.stroke();
-        x.fillStyle='#ffd75e';x.beginPath();
-        x.moveTo(q.x+sx,q.y+sy-64);
-        x.lineTo(q.x+sx+34,q.y+sy-52);
-        x.lineTo(q.x+sx,q.y+sy-40);x.closePath();x.fill();
-      }
-      x.fillStyle='rgba(20,26,12,.28)';
-      x.beginPath();x.ellipse(q.x+104,q.y+286,34,9,0,0,7);x.fill();
-      x.fillStyle='#6e4c28';x.fillRect(q.x+98,q.y+218,12,68);
-      x.fillStyle='#8a6236';x.fillRect(q.x+58,q.y+196,92,34);
-      x.strokeStyle='rgba(43,30,16,.8)';x.lineWidth=3;
-      x.strokeRect(q.x+58,q.y+196,92,34);
-      x.restore();
-      if(dist(hero.x,hero.y,q.x,q.y+250)<560)
-        label999(q.x+104,q.y+188,'🏡 قطعه '+fa(p)+' — خالی',
-          '#fff2c4',20,true);
-      if(dist(hero.x,hero.y,q.x,q.y+250)<190)
-        ring996(q.x,q.y+250,54);
     }
   }
   function selectedNpcs996(){
@@ -1446,11 +1507,12 @@
   function entities996(cam){
     const vx0=cam.x-cam.viewW/2-150,vx1=cam.x+cam.viewW/2+150;
     const vy0=cam.y-cam.viewH/2-240,vy1=cam.y+cam.viewH/2+150;
-    const inView=(px,py,w,h)=>px+(w||340)/2>vx0&&
-      px-(w||340)/2<vx1&&py>vy0&&py-(h||360)<vy1;
+    const inView=(px,py,w,h,down)=>px+(w||340)/2>vx0&&
+      px-(w||340)/2<vx1&&py+(down||0)>vy0&&
+      py-(h||360)<vy1;
     const ents=[];
-    const push=(px,py,f,w,h)=>{if(inView(px,py,w,h))
-      ents.push({x:px,y:py,f})};
+    const push=(px,py,f,w,h,down)=>{
+      if(inView(px,py,w,h,down))ents.push({x:px,y:py,f})};
     const pushProp=pr=>{if(inView(pr.x,pr.y,pr.size,pr.size))
       ents.push(propEnt1004(pr))};
     for(const d of nearDistricts996(cam.x,cam.y,
@@ -1475,8 +1537,9 @@
         const cy=r.y+CANAL_Y;
         for(const bx of[650,DW/2,3446]){
           const px=r.x+bx,len=bx===DW/2?440:320;
-          push(px,cy+len/2,
-            ()=>drawBridge996(px,cy,len),380,len+40);
+          /* v1007 deck is ground under the crossing hero */
+          push(px,cy-len/2,
+            ()=>drawBridge996(px,cy,len),380,len+40,len);
         }
       }
       for(const q of quartersNear996(d,cam.y)){
@@ -1492,8 +1555,12 @@
               ' — ۲ زمین فعال','#ffe9a8',24,true);
         },560,300);
         const a=hall996(d,q);
+        push(a.x,a.baseY-118,()=>{
+          drawHouse996(a.type,a.x,a.baseY,null,null,'ground');
+        },a.w,a.h,118);
         push(a.x,a.baseY,()=>{
-          const drawn=drawHouse996(a.type,a.x,a.baseY);
+          const drawn=drawHouse996(a.type,a.x,a.baseY,null,
+            null,'body');
           if(drawn&&dist(hero.x,hero.y,a.ring.x,a.ring.y)<190&&
              hero.y>a.ring.y-190)ring996(a.ring.x,a.ring.y,54);
           if(drawn&&dist(hero.x,hero.y,a.x,a.baseY)<560)
@@ -1505,25 +1572,33 @@
           for(const p of canonicalPlots959(d)){
             const pos=plotPos996(d,p);
             if(Math.abs(pos.y-(r.y+CENTERS[q-1]))>1)continue;
+            push(pos.x,pos.y-360,
+              ()=>drawPlot996(d,p,pos,'ground'),940,760,610);
             push(pos.x,pos.y+40,
-              ()=>drawPlot996(d,p,pos,false),940,760);
+              ()=>drawPlot996(d,p,pos,'body'),940,760);
             push(pos.x,pos.y+250,
-              ()=>drawPlot996(d,p,pos,true),940,200);
+              ()=>drawPlot996(d,p,pos,'front'),940,260);
           }
       }
     }
     const TX=W/2-800,TY=H-1080,WX=W/2+820,WY=H-1080;
+    push(TX-30,TY-118,()=>{
+      drawHouse996(13,TX-30,TY,null,null,'ground');
+    },340,680,118);
     push(TX-30,TY,()=>{
-      const drawn=drawHouse996(13,TX-30,TY);
+      const drawn=drawHouse996(13,TX-30,TY,null,null,'body');
       if(drawn&&dist(hero.x,hero.y,TX-34,TY+14)<190&&
          hero.y>TY-190)ring996(TX-34,TY+14,76);
       if(drawn&&dist(hero.x,hero.y,TX,TY)<560)
         label999(TX-30,TY-geom996(13).h-20,'🗼 برج تغییر شغل و ارتقا',
           '#ffd75e',24,true);
     },340,680);
+    push(WX,WY-118,()=>{
+      drawHouse996(14,WX,WY,null,null,'ground');
+    },560,520,118);
     push(WX,WY,()=>{
       const geo=geom996(14);
-      const drawn=drawHouse996(14,WX,WY);
+      const drawn=drawHouse996(14,WX,WY,null,null,'body');
       const ex=WX+(geo.entrance-.5)*geo.w;
       if(drawn&&dist(hero.x,hero.y,ex,WY+47)<190&&hero.y>WY-190)
         ring996(ex,WY+47,58);
@@ -1531,8 +1606,11 @@
         label999(WX,WY-geo.h-18,'🪚 کارگاه نجار و معمار بیرون شهر',
           '#ffd75e',23,true);
     },560,520);
+    push(W/2,H-518,()=>{
+      drawHouse996(16,W/2,H-400,null,null,'ground');
+    },360,400,118);
     push(W/2,H-400,()=>{
-      const drawn=drawHouse996(16,W/2,H-400);
+      const drawn=drawHouse996(16,W/2,H-400,null,null,'body');
       if(drawn&&dist(hero.x,hero.y,W/2,H-420)<560)
         label999(W/2,H-400-geom996(16).h-20,'🏰 دروازه برگشت به شهر خاکستر',
           '#ffd75e',24,true);
@@ -2335,6 +2413,10 @@
       framePostsOpenInterior1006:true,
       stageGroundJoin1006:true,stageHeroFade1006:true,
       stageClickTarget1006:true,nearBuildingQuality1006:true,
+      depthLayers1007:true,foundationGround1007:true,
+      stageDesignGround1007:true,bridgeDeckGround1007:true,
+      fenceDepthSplit1007:true,plotGroundBodyFront1007:true,
+      heroReadableDepth1007:true,
       extraButton:false,newSql:false,
       richCityV291Applied:false,
       rect:rect996,plotPos:plotPos996,hall:hall996,
@@ -2347,7 +2429,8 @@
       yardProps:yardProps1002,bridgeReady:bridgeReady996,
       groundJoinCache:groundJoinCache1003,
       fadeCache:fadeCache1003,
-      drawHouse:drawHouse996,stagePiece:stagePiece1005,
+      drawHouse:drawHouse996,drawPlot:drawPlot996,
+      drawFence:drawFence996,stagePiece:stagePiece1005,
       stageWidth:stageWidth1005,stageHeight:stageHeight1005,
       stageFootprint:stageFootprint1006,
       stageSolid:stageSolid1006,

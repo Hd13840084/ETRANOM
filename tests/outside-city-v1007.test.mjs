@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read=p=>fs.readFileSync(p,'utf8');
+const idx=read('index.html'),js=read('assets/outside-city-v996.js');
+assert.match(idx,/2026-12-24-outside-reset-clash-v1007/);
+assert.match(idx,/outside-city-v996\.js\?v=1007/);
+assert.ok(!idx.includes('outside-sprites-v989'),
+  'old Ash City/settlement sprite atlas not loaded outside');
+for(const k of ['depthLayers1007:true',
+  'foundationGround1007:true','stageDesignGround1007:true',
+  'bridgeDeckGround1007:true','fenceDepthSplit1007:true',
+  'plotGroundBodyFront1007:true','heroReadableDepth1007:true',
+  'newHouseTypes1000:20','newHouseStages1000:5',
+  'cityBuildingsOutside1000:false','fewReadyBuildings1000:true',
+  'playerBuildsRest1000:true','plotsPerDistrict996:10',
+  'stageDesignAtStageStart996:true','extraButton:false',
+  'newSql:false','richCityV291Applied:false'])
+  assert.ok(js.includes(k),k);
+const canonical=d=>{const out=[];
+  for(let q=0;q<5;q++){const c1=(d*3+q*7)%10;
+    out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+const ctx={console,Math,Date,Set,Map,WeakMap,Array,Object,JSON,
+  OUT_W:20480,OUT_H:8108,scene:'outside',
+  hero:{x:100,y:100,vx:0,vy:0,face:'n'},
+  S:{plot:null,houseBuild:null},outsidePlots:[],fa:n=>String(n),
+  dist:(x0,y0,x1,y1)=>Math.hypot(x1-x0,y1-y0),
+  label:()=>{},toast:()=>{},openPanel:()=>{},
+  canonicalPlots959:canonical,activePlots959:canonical,
+  quarterPlots959:(d,q)=>canonical(d).slice((q-1)*2,q*2),
+  DISTRICTS:Array.from({length:10},(_,i)=>['منطقه '+(i+1)]),
+  HOUSE_TYPES:Array.from({length:20},(_,i)=>'خانه '+(i+1)),
+  envAtlas:{width:1024,height:1024,src:'env'},
+  plateReady:()=>true,
+  loadPlate:(img,src)=>{img.src=src;return img},
+  Image:class{constructor(){this.width=512;this.height=512}},
+  document:{createElement:()=>({width:0,height:0,
+    getContext:()=>new Proxy({},{get:(t,p)=>
+      p==='measureText'?()=>({width:10}):
+      p==='createLinearGradient'?()=>({addColorStop(){}}):
+      typeof p==='string'?()=>{}:undefined,set:()=>true})}),
+    getElementById:()=>null},
+  x:new Proxy({},{get:(t,p)=>typeof p==='string'?()=>{}:undefined,
+    set:()=>true}),
+  drawEnvSpriteAt:()=>{},window:{}};
+ctx.window=ctx;vm.createContext(ctx);
+vm.runInContext(read('assets/outside-new-houses-v1000.js'),ctx);
+vm.runInContext(js,ctx);
+const api=ctx.window.__outsideCity996;
+assert.ok(api);
+/* every approved new type x every stage draws in both depth
+   layers and as the combined building */
+for(let t=1;t<=20;t++)for(let s=0;s<5;s++){
+  assert.equal(api.drawHouse(t,3000,3000,s,.5,'ground'),true,
+    'ground layer '+t+'/'+s);
+  assert.equal(api.drawHouse(t,3000,3000,s,.5,'body'),true,
+    'body layer '+t+'/'+s);
+  assert.equal(api.drawHouse(t,3000,3000,s,.5),true,
+    'combined '+t+'/'+s);
+}
+/* plot depth: ground behind hero in yard, front fence ahead */
+const plot=canonical(8)[0],pos=api.plotPos(8,plot);
+ctx.hero.x=pos.x;ctx.hero.y=pos.y;
+let ents=api.entities({x:pos.x,y:pos.y,viewW:1600,viewH:1200});
+const plotYs=ents.filter(e=>e.x===pos.x).map(e=>e.y);
+assert.ok(plotYs.includes(pos.y-360),'plot ground entity');
+assert.ok(plotYs.includes(pos.y+40),'plot body entity');
+assert.ok(plotYs.includes(pos.y+250),'plot front entity');
+assert.ok(pos.y-360<ctx.hero.y&&ctx.hero.y<pos.y+250,
+  'hero between back and front fence');
+/* ground layer still drawn when camera is south of the plot */
+ents=api.entities({x:pos.x,y:pos.y+620,viewW:1600,viewH:1200});
+assert.ok(ents.some(e=>e.x===pos.x&&e.y===pos.y-360),
+  'plot ground not culled from south');
+for(const layer of ['ground','body','front'])
+  api.drawPlot(8,plot,pos,layer);
+/* occupied construction plot: all layers at every stage */
+ctx.outsidePlots=[{district:8,plot,house_type:0,
+  hero_name:'test'}];
+ctx.myPlot=()=>({district:8,plot,type:0});
+for(let stage=0;stage<4;stage++){
+  ctx.S.houseBuild={type:20,stage,place:0,delivered:{},
+    readyAt:0,complete:false};
+  for(const layer of ['ground','body','front'])
+    api.drawPlot(8,plot,pos,layer);
+}
+ctx.S.houseBuild=null;
+ctx.myPlot=()=>({district:8,plot,type:20});
+ctx.outsidePlots=[{district:8,plot,house_type:20,
+  hero_name:'test'}];
+for(const layer of ['ground','body','front'])
+  api.drawPlot(8,plot,pos,layer);
+/* bridge deck entity is ground under a hero crossing its centre */
+const r8=api.rect(8),bridgeX=r8.x+2048,bridgeY=r8.y+2325;
+ctx.hero.x=bridgeX;ctx.hero.y=bridgeY;
+ents=api.entities({x:bridgeX,y:bridgeY,viewW:1600,viewH:1200});
+assert.ok(ents.some(e=>e.x===bridgeX&&e.y===bridgeY-220),
+  'bridge deck depth at its back edge');
+assert.ok(bridgeY-220<ctx.hero.y,'hero over bridge deck');
+ents=api.entities({x:bridgeX,y:bridgeY+620,viewW:1600,
+  viewH:1200});
+assert.ok(ents.some(e=>e.x===bridgeX&&e.y===bridgeY-220),
+  'bridge deck not culled from south');
+/* hall ground join behind body base */
+const hall=api.hall(8,4);
+ctx.hero.x=hall.x;ctx.hero.y=hall.baseY+80;
+ents=api.entities({x:hall.x,y:hall.baseY,viewW:1600,viewH:1200});
+assert.ok(ents.some(e=>e.x===hall.x&&e.y===hall.baseY-118),
+  'hall ground entity');
+assert.ok(ents.some(e=>e.x===hall.x&&e.y===hall.baseY),
+  'hall body entity');
+console.log('outside-city-v1007 ok');
