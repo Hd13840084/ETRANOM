@@ -136,17 +136,27 @@
   const prevChoose959=chooseHouseType253;
   chooseHouseType253=async function(d,p,t){
     /* v966 re-choosing the active plan at the carpenter must
-       never kill the running stage timer or placement */
+       never kill the running stage timer or placement.
+       v969 Clash rearrangement survives an upgrade too: the
+       chosen west/centre/east place is the plot layout, not a
+       per-plan value the next house silently resets. */
     const before966=typeof houseBuildState253==='function'?
       houseBuildState253():null;
     const active966=before966&&!before966.complete&&
       before966.type===t;
-    const keepPlace966=active966?before966.place||0:place959;
+    const keepPlace966=before966&&
+      [-1,0,1].includes(before966.place)?
+      before966.place:place959;
     const keepReady966=active966?before966.readyAt||0:0;
+    const beforeStart969=before966?before966.startedAt||0:0;
+    const beforeType969=before966?before966.type||0:0;
     await prevChoose959(d,p,t);
     const b=typeof houseBuildState253==='function'?
       houseBuildState253():null;
-    if(b&&b.type===t&&!b.complete){
+    const started969=b&&(active966||
+      (b.startedAt||0)!==beforeStart969||
+      (b.type||0)!==beforeType969);
+    if(b&&b.type===t&&!b.complete&&started969){
       b.place=keepPlace966;b.readyAt=keepReady966;
       place959=keepPlace966;save();syncBuild963(b);
       if(typeof showHouseBuild253==='function')
@@ -218,8 +228,8 @@
         'روی زمینت هم مرحله و شمارش معکوس دیده می‌شود؛'+
         ' می‌توانی بروی و برگردی.':
         '<br>✅ زمان ساخت تمام شده؛ دکمهٔ ساخت مرحله را بزن.') :
-        '<br>مواد مرحله را کامل تحویل بده، بعد ساخت زمان‌دار'+
-        ' با دکمهٔ ساخت شروع می‌شود.')+'</div>');
+        '<br>مواد مرحله را کامل تحویل بده؛ سازنده همان لحظه'+
+        ' خودکار شروع می‌کند و شمارش معکوس روی زمین دیده می‌شود.')+'</div>');
     armBuildTick964(d,p);
   };
   showHouseBuild=showHouseBuild253;
@@ -257,6 +267,39 @@
     }
   };
   buildHouseStage=buildHouseStage253;
+  /* v969 Clash builder starts the moment the stage is paid
+     for: delivering the last material starts the timer and
+     puts the living builder on the plot. Before this the
+     full stockpile sat idle until a second build tap, so
+     the countdown, progress bar and builder never appeared
+     on delivery. Partial delivery never starts a timer, and
+     an already-running timer is never restarted. */
+  const prevDeliver969=typeof deliverHouseMats253==='function'?
+    deliverHouseMats253:null;
+  if(prevDeliver969){
+    deliverHouseMats253=async function(d,p){
+      const before969=typeof houseBuildState253==='function'?
+        houseBuildState253():null;
+      const beforeStage969=before969?before969.stage:-1;
+      const beforeType969=before969?before969.type:0;
+      await prevDeliver969(d,p);
+      const b=typeof houseBuildState253==='function'?
+        houseBuildState253():null;
+      if(!b||b.complete||!b.type||b.readyAt||
+         b.stage!==beforeStage969||b.type!==beforeType969)return;
+      const stage=b.stage+1;
+      if(!houseStageMats(b.type,stage)
+        .every(m=>(b.delivered[m.key]||0)>=m.n))return;
+      b.readyAt=Date.now()+
+        stageSeconds959(b.type,stage)*1000;
+      save();syncBuild963(b);
+      toast('🔨 سازنده شروع کرد — مرحله '+fa(stage)+
+        ' در '+clock959(stageSeconds959(b.type,stage))+
+        ' ساخته می‌شود.');
+      if(typeof showHouseBuild253==='function')
+        showHouseBuild253(d,p);
+    };
+  }
   /* v962 Clash cancel: stop the current construction from the
      existing build panel (no HUD button), two-step confirm in
      the panel, delivered materials of the current stage return
@@ -913,6 +956,10 @@
     return prevInteract959();
   };
 
+  window.__outsideReset969={builderStartsOnDelivery969:true,
+    partialDeliveryNoTimer969:true,
+    runningTimerNeverRestarted969:true,
+    placementSurvivesUpgrade969:true,extraButton:false};
   window.__outsideReset968={frameCollisionMemo968:true,
     identitySpatialIndex968:true,footprintsOncePerFrame968:true,
     npcStateOncePerFrame968:true,noStaleWall968:true,
