@@ -4,17 +4,16 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const house=read('assets/outside-house-v904.js');
 const mod=read('assets/outside-fps-collision-house-v905.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v976/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
-assert.match(idx,/outside-house-v904\.js\?v=967/);
-assert.match(idx,/outside-fps-collision-house-v905\.js\?v=967/);
+assert.match(idx,/outside-house-v904\.js\?v=977/);
+assert.match(idx,/outside-fps-collision-house-v905\.js\?v=977/);
 /* roof assembled over walls, never pasted at the base */
-assert.match(house,/roof top-aligned over walls, never pasted at base/);
-assert.match(house,/part==='roof'\?base-h:base-ph/);
-assert.match(house,/timber wall plate on the measured wall top/);
-assert.match(house,/eave beam over the wall\/roof seam/);
+assert.match(house,/natural composed city/);
+assert.match(house,/onlyCurrentStage977:true/);
+assert.match(house,/stageDesignAtStart977:true/);
 /* exact construction geometry */
-assert.match(house,/foundation perimeter around measured body/);
+assert.match(house,/1 foundation, 2 skeleton, 3 walls\/windows, 4 roof\/door,/);
 assert.match(house,/skeletonPosts907/); /* v907 progressive frame supersedes v906 flat comment */
 assert.match(house,/foundationPerimeter906:true/);
 assert.match(house,/skeletonFrame906:true/);

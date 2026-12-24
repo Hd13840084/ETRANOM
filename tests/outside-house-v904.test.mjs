@@ -3,11 +3,11 @@ import fs from 'node:fs';
 const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-house-v904.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-reset-clash-v976/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
-assert.match(idx,/outside-house-v904\.js\?v=967/);
+assert.match(idx,/outside-house-v904\.js\?v=977/);
 /* actual city/settlement pieces, isometric atlas photo deleted */
-assert.match(mod,/actualCitySettlementPieces:true/);
+assert.match(mod,/naturalBuilding977:true/);
 assert.match(mod,/houseTypes20:true/);
 assert.match(mod,/isometricAtlasPhotoDeleted:true/);
 assert.doesNotMatch(mod,/houseAtlas/);
@@ -26,13 +26,13 @@ assert.match(mod,/depthEntity:true/);
 assert.match(mod,/footprintCollision:true/);
 assert.match(mod,/entranceOpen:true/);
 assert.match(mod,/heroBehindFade42:true/);
-assert.match(mod,/x\.globalAlpha=\.42/);
+assert.match(mod,/behind\?\.42:1/);
 assert.match(rich,/collision follows coordinated drawn house/);
 /* 5 real stages of the same piece, scaffold gone at facade */
 assert.match(mod,/constructionStages5:true/);
 assert.match(mod,/drawConstruction253=function/);
-for(const st of ['stage 1: survey','stage 2: timber skeleton',
-  'stage 3: real walls','stage 4: real roof','stage 5: facade'])
+for(const st of ['1 foundation','2 skeleton','3 walls/windows',
+  '4 roof/door','5 facade/yard'])
   assert.ok(mod.includes(st),st);
 assert.match(mod,/scaffoldGoneFacade:true/);
 assert.match(mod,/extraButton:false/);

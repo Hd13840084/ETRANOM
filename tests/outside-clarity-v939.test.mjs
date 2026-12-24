@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v976/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
 assert.match(idx,/outside-clarity-v939\.js\?v=939/);
 assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.58:\.82\)/);
 assert.match(idx,/DPR=Math\.min\(devicePixelRatio\|\|1,2\.25\)\*perfScale/);
@@ -13,7 +13,7 @@ assert.match(idx,/else if\(f>=52\)/);
 assert.ok(!idx.includes("devicePixelRatio||1,2)"),'DPR2 blur cap deleted');
 for(const f of ['assets/outside-hall-interiors-v919.js',
   'assets/outside-house-v894.js','assets/outside-natural-v903.js',
-  'assets/outside-house-v904.js','assets/outside-workshop-v891.js']){
+  'assets/outside-workshop-v891.js']){
   const s=read(f);
   assert.ok(!s.includes("imageSmoothingQuality='medium'"),f+' medium deleted');
   assert.match(s,/imageSmoothingQuality='high'/,f+' high');

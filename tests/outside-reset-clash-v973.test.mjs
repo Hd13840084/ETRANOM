@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v976/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=976/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=977/);
 assert.match(idx,/job-tower-v844\.js\?v=973/);
 assert.match(idx,/outside-workshop-v891\.js\?v=973/);
 assert.match(idx,/outside-rich-v223\.js\?v=976/);
@@ -33,7 +33,7 @@ const ctx={
   outsidePlots:[],near:null,_frame919:1,
   viewBox:{x0:9000,y0:18000,x1:11500,y1:19800},
   perfScale:1,entranceAnim:null,
-  x:{save(){},restore(){},beginPath(){},ellipse(){},fill(){},
+  x:{save(){},restore(){},beginPath(){},ellipse(){},arc(){},fill(){},
     stroke(){},fillRect(){},strokeRect(){},moveTo(){},
     lineTo(){},closePath(){}},
   label:(x,y,t)=>labels.push(t),drawEnvSpriteAt(){},drawNpc(){},

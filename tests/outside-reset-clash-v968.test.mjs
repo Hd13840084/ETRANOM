@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v976/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=976/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=977/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['frameCollisionMemo968:true',
   'identitySpatialIndex968:true','footprintsOncePerFrame968:true',

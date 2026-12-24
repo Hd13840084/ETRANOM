@@ -7,9 +7,9 @@ const rich=read('assets/outside-rich-v223.js');
 const map=read('assets/map-root-v820.js');
 const house=read('assets/outside-house-v904.js');
 const env=read('assets/env-props-v235.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v976/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
-assert.match(idx,/outside-fps-collision-house-v905\.js\?v=967/);
+assert.match(idx,/outside-fps-collision-house-v905\.js\?v=977/);
 /* FPS root: cached static pieces, memoised lists/probes, visible only */
 for(const flag of ['standingFpsRoot:true','plotBandCache:true',
   'landmarkCache:true','waterChunkCache:true','constructionCache:true',
@@ -33,7 +33,7 @@ assert.match(house,/entrance platform: two low stone cheeks/);
 /* house construction exact geometry + footprints */
 assert.match(house,/foundation follows the measured house body/);
 assert.match(house,/scaffold hugs the measured body sides/);
-assert.match(house,/survey string rectangle/);
+assert.match(house,/stageDesignAtStart977:true/);
 assert.match(house,/window\.__houseGeom904=geom904/);
 assert.match(mod,/constructionFootprintsExact:true/);
 assert.match(mod,/entranceOpeningKept:true/);

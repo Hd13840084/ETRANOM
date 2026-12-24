@@ -67,44 +67,6 @@
     return typeof outRealPlates866!=='undefined'?
       outRealPlates866.root:null;
   }
-  const cache904=new Map();
-  function piece904(t,part){
-    const key=t+'|'+part;
-    if(cache904.has(key))return cache904.get(key);
-    const spec=HOUSE904[t-1]||HOUSE904[0],img=plate904(spec[0]);
-    if(!img||typeof plateReady!=='function'||!plateReady(img))
-      return null;
-    let[x0,y0,x1,y1]=spec[1];
-    if(part==='walls')y0=y0+(y1-y0)*.46;
-    if(part==='roof')y1=y0+(y1-y0)*.60;
-    const w=x1-x0,h=y1-y0;
-    /* v940 clarity: house piece+mask supersampled 2x; source
-       fractions in drawPiece904 unchanged, world size unchanged */
-    const c=document.createElement('canvas');
-    c.width=w*2;c.height=h*2;
-    const g=c.getContext('2d');g.scale(2,2);
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(img,x0,y0,w,h,0,0,w,h);
-    /* same soft polygon mask as map-root city/settlement pieces */
-    const inset=Math.min(48,w/5),top=Math.min(62,h/4);
-    const m=document.createElement('canvas');
-    m.width=w*2;m.height=h*2;
-    const mg=m.getContext('2d');mg.scale(2,2);mg.fillStyle='#fff';
-    mg.beginPath();mg.moveTo(inset,0);mg.lineTo(w-inset,0);
-    mg.lineTo(w,top);mg.lineTo(w,h-16);mg.lineTo(w-24,h);
-    mg.lineTo(24,h);mg.lineTo(0,h-16);mg.lineTo(0,top);
-    mg.closePath();mg.fill();
-    mg.globalCompositeOperation='destination-in';
-    const grad=mg.createRadialGradient(w/2,h/2,Math.min(w,h)*.30,
-      w/2,h/2,Math.max(w,h)*.72);
-    grad.addColorStop(0,'rgba(0,0,0,1)');
-    grad.addColorStop(.82,'rgba(0,0,0,1)');
-    grad.addColorStop(1,'rgba(0,0,0,0)');
-    mg.fillStyle=grad;mg.fillRect(0,0,w,h);
-    g.globalCompositeOperation='destination-in';g.drawImage(m,0,0,w,h);
-    cache904.set(key,c);
-    return c;
-  }
   function geom904(t){
     const spec=HOUSE904[t-1]||HOUSE904[0],box=spec[1];
     /* v910 coordinate every house with hero/fence/neighbours:
@@ -255,26 +217,6 @@
     }
     timber904(cx,q.y-h-34,w+56,30,Math.PI/2);
   }
-  function drawPiece904(t,part,q,base,alpha,reveal){
-    const piece=piece904(t,part);if(!piece)return false;
-    const{w,h,cxOff}=geom904(t);
-    const ph=part==='walls'?h*.54:part==='roof'?h*.60:h;
-    x.save();
-    if(alpha!=null)x.globalAlpha=alpha;
-    else if(hero.y<base-4&&hero.y>base-h&&
-      Math.abs(hero.x-(q.x+cxOff))<w*.46)
-      x.globalAlpha=.42; /* hero readable behind house, city method */
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v939 sharp like city */;
-    /* v906 roof top-aligned over walls, never pasted at base;
-       v907 reveal crops the real piece course by course from
-       its base/eave upward, never a finished-photo pop-in */
-    const rv=reveal==null?1:Math.max(0,Math.min(1,reveal));
-    if(rv<=0){x.restore();return true}
-    const top=part==='roof'?base-h:base-ph;
-    x.drawImage(piece,0,piece.height*(1-rv),piece.width,
-      piece.height*rv,q.x+cxOff-w/2,top+ph*(1-rv),w,ph*rv);
-    x.restore();return true;
-  }
   function ring904(q){
     x.save();
     x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
@@ -284,121 +226,58 @@
     x.restore();
   }
   window.__drawHouse904=function(d,p,q,t,mine,occ){
-    /* v960 placement moves the real house, not only its ring */
-    const q0=q; /* v967 placement inside fence, yard plot-relative */
+    /* v977 completed player house is a natural composed city
+       building, not a cut picture: plinth, side/front walls,
+       timber frame, roof slopes, chimney, windows, arched door,
+       step, lanterns and flowers, grounded at its real base. */
+    const q0=q;
     if(mine&&typeof S!=='undefined'&&S.houseBuild)
       q={x:q.x+(S.houseBuild.place||0)*28,y:q.y};
     const{w,h,cxOff}=geom904(t),base=q.y+36;
-    x.save();
-    x.fillStyle='rgba(20,26,12,.30)';
-    x.beginPath();x.ellipse(q.x+16,base+8,w*.46,20,0,0,7);x.fill();
-    x.restore();
-    foundation904(q,w,cxOff,null,q0.x);
-    drawPiece904(t,'full',q,base);
+    const behind=hero.y<base-4&&hero.y>base-h&&
+      Math.abs(hero.x-(q.x+cxOff))<w*.46;
+    if(window.__drawNaturalBuilding977)
+      window.__drawNaturalBuilding977(x,q.x+cxOff,base,
+        Math.max(300,w*1.18),h,t,'house',5,1,behind?.42:1);
     garden905(q0);
-    ring904(q0);
+    if(dist(hero.x,hero.y,q0.x,q0.y+52)<340)ring904(q0);
     if(dist(hero.x,hero.y,q.x,q.y)<760)
       label(q.x,base-h-14,(mine?'🏠 خانهٔ تو — ':
         '🏡 '+(occ?occ.hero_name+' — ':''))+HOUSE_TYPES[t-1],
         '#ffe9a8',20,true);
   };
-  /* rich plot renderer calls the v903 name; point it at the real
-     city/settlement piece body, never the isometric atlas photo */
   window.__drawHouse903=window.__drawHouse904;
-  /* 5 real stages of that same piece; scaffold gone at facade */
+  /* v977 five stages redesigned from zero. At the first moment
+     of each stage only that stage's design is shown (faint
+     blueprint + growing solid part), never all five together:
+     1 foundation, 2 skeleton, 3 walls/windows, 4 roof/door,
+     5 facade/yard. After completion the finished natural house
+     and yard details above take over exactly. */
   drawConstruction253=function(){
     if(scene!=='outside'||!S.houseBuild||!myPlot()||
        S.houseBuild.complete||!S.houseBuild.type)return;
-    const b=S.houseBuild,q0=plotPos(b.district,b.plot),q={x:q0.x+(b.place||0)*28,y:q0.y},t=b.type; /* v960 placement */
+    const b=S.houseBuild,q0=plotPos(b.district,b.plot),
+      q={x:q0.x+(b.place||0)*28,y:q0.y},t=b.type;
     if(dist(hero.x,hero.y,q.x,q.y)>1100)return;
-    const st=b.stage,{w,h,cxOff}=geom904(t),base=q.y+36,cx=q.x+cxOff,
+    const st=b.stage,{w,h,cxOff}=geom904(t),base=q.y+36,
       frac907=deliveredFraction907(b);
-    x.save();
-    x.fillStyle='rgba(20,26,12,.30)';
-    x.beginPath();x.ellipse(q.x+14,base+8,w*.48,20,0,0,7);x.fill();
-    x.restore();
-    if(st===0){ /* stage 1: survey + foundation + materials */
-      foundation904(q,w,cxOff,frac907,q0.x);
-      for(const dx of[-w/2,w/2])for(const dy of[-70,30])
-        timber904(Math.max(q0.x-132,Math.min(q0.x+132,cx+dx)),q.y+dy,22,64,0);
-      x.save();x.strokeStyle='rgba(255,233,168,.85)';x.lineWidth=3;
-      x.setLineDash([10,8]);x.strokeRect(Math.max(q0.x-132,cx-w/2),q.y-70,Math.min(q0.x+132,cx+w/2)-Math.max(q0.x-132,cx-w/2),100);
-      x.setLineDash([]);x.restore(); /* v905 survey string rectangle */
-      /* v906 foundation perimeter around measured body, entrance
-         gap on the path stays open */
-      if(typeof drawEnvSpriteAt==='function'){
-        for(const side of[-1,1])for(let dy=-58;dy<=30;dy+=30){
-          if((dy+58)/118>frac907)continue;
-          if(Math.abs(cx+side*(w/2-6)-q0.x)<=132)
-            drawEnvSpriteAt('stone',cx+side*(w/2-6),q.y+dy,52,
-              9061+side*10+dy);
-        }
-        for(let dx=-w/2+24;dx<w/2;dx+=44){
-          if((dx+w/2)/w>frac907)continue;
-          drawEnvSpriteAt('pebbles',cx+dx,q.y-66,50,9062+dx);
-        }
-      }
-      deliveredPiles906(q0,b);
-    }else if(st===1){ /* stage 2: timber skeleton */
-      foundation904(q,w,cxOff,null,q0.x);
-      for(const p of skeletonPosts907(q,w,cxOff,q0.x)){
-        if(frac907<p.at)continue;
-        timber904(p.x,p.y,30,h*.82,0);
-      }
-      if(frac907>=.68){
-        timber904(cx-w/4,base-h*.55,22,150,.7);
-        timber904(cx+w/4,base-h*.55,22,150,-.7);
-      }
-      if(frac907>=.80)for(const dx of[-w/2+16,w/2-16])
-        timber904(cx+dx,base-h*.40,20,150,dx<0?1.18:-1.18);
-      if(frac907>=.88)timber904(cx,base-64-h*.82,w,24,Math.PI/2);
-      if(frac907>=.96)timber904(cx,base-h*.82,w,28,Math.PI/2);
-      scaffold904(q,w,h*.82,cxOff,q0.x);
-      deliveredPiles906(q0,b);
-    }else if(st===2){ /* stage 3: real walls of the piece */
-      foundation904(q,w,cxOff,null,q0.x);
-      for(const p of skeletonPosts907(q,w,cxOff,q0.x))
-        timber904(p.x,p.y,28,h*.86,0);
-      drawPiece904(t,'walls',q,base,null,frac907);
-      for(const dx of[-w/2+14,w/2-14])timber904(cx+dx,base,28,h*.86,0);
-      timber904(cx,base-h*.86,w,26,Math.PI/2);
-      /* v906 timber wall plate on the measured wall top */
-      if(frac907>=.82)timber904(cx,base-h*.54,w*.96,24,Math.PI/2);
-      scaffold904(q,w,h*.86,cxOff,q0.x);
-      deliveredPiles906(q0,b);
-    }else if(st===3){ /* stage 4: real roof over real walls */
-      foundation904(q,w,cxOff,null,q0.x);
-      const behind=hero.y<base-4&&hero.y>base-h&&
-        Math.abs(hero.x-q.x)<w*.46;
-      drawPiece904(t,'walls',q,base,behind?.42:1);
-      drawPiece904(t,'roof',q,base,behind?.42:1,frac907);
-      /* v906 eave beam over the wall/roof seam */
-      if(frac907>=.08)timber904(cx,base-h*.42,w*.98,24,Math.PI/2);
-      scaffold904(q,w,h,cxOff,q0.x);
-      deliveredPiles906(q0,b);
-    }else{ /* stage 5: facade + yard, scaffold until complete */
-      foundation904(q,w,cxOff,null,q0.x);
-      const behind=hero.y<base-4&&hero.y>base-h&&
-        Math.abs(hero.x-q.x)<w*.46;
-      drawPiece904(t,'walls',q,base,behind?.42:1);
-      drawPiece904(t,'roof',q,base,behind?.42:1);
-      scaffold904(q,w,h,cxOff,q0.x);
-      if(typeof drawEnvSpriteAt==='function'){
-        if(frac907>=.25)drawEnvSpriteAt('lantern',q0.x-132,q0.y+72,106,4); /* v910 lantern above waist */
-        if(frac907>=.50)drawEnvSpriteAt('flower',q0.x+132,q0.y+72,80,6);
-        if(frac907>=.75)drawEnvSpriteAt('bench',q0.x-118,q0.y+96,88,8);
-      }
-      if(frac907>=.60)garden905(q0);
-      deliveredPiles906(q0,b);
-    }
-    ring904(q0); /* v967 ring on plot path */
+    const behind=hero.y<base-4&&hero.y>base-h&&
+      Math.abs(hero.x-(q.x+cxOff))<w*.46;
+    if(window.__drawNaturalBuilding977)
+      window.__drawNaturalBuilding977(x,q.x+cxOff,base,
+        Math.max(300,w*1.18),h,t,'house',st,frac907,
+        behind?.42:1);
+    if(st>=1&&st<=3)scaffold904(q,w,h*.86,cxOff,q0.x);
+    if(st===4&&frac907>=.60)garden905(q0);
+    deliveredPiles906(q0,b);
+    if(dist(hero.x,hero.y,q0.x,q0.y+52)<340)ring904(q0);
     label(q.x,base-h-34,'🏗️ '+HOUSE_TYPES[t-1]+
       ' — مرحله '+fa(Math.min(5,st+1))+' از ۵','#ffd75e',20,true);
   };
   window.__houseGeom904=geom904;
   window.__houseSpec904=HOUSE904;
   window.__outsideHouse904={
-    actualCitySettlementPieces:true,houseTypes20:true,
+    actualCitySettlementPieces:false,houseTypes20:true,
     isometricAtlasPhotoDeleted:true,measuredEntranceOnPath:true,
     depthEntity:true,footprintCollision:true,entranceOpen:true,
     heroBehindFade42:true,foundationYardSeparate:true,
@@ -409,5 +288,8 @@
     placementInsideFence967:true,yardPlotRelative967:true,
     timerFootprints967:true,scaffoldInsideFence967:true,
     scaffoldUntilFacadeComplete907:true,sharedFootprints907:true,
+    naturalBuilding977:true,pastedPictureDeleted977:true,
+    stageDesignAtStart977:true,onlyCurrentStage977:true,
+    facadeAfterCompletion977:true,ringOnlyNear977:true,
     houseScaleCoordinated910:true,lanternScale910:true,extraButton:false,newSql:false,richCityV291Applied:false};
 })();

@@ -3,16 +3,16 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v976/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=976/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=976/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=977/);
 assert.match(idx,/nearRange976\+24/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const mini=read('assets/outside-live-faults-v937.js');
 const rich=read('assets/outside-rich-v223.js');
 assert.match(idx,/outside-rich-v223\.js\?v=976/);
 assert.match(rich,/one bad piece cannot clip\/fade/);
-assert.match(reset,/cropValid976/);
+assert.match(reset,/naturalBuildings977:true/);
 assert.match(reset,/section976/);
 for(const k of ['quarterEntranceDrawn976:true',
   'quarterEntranceInteract976:true',
@@ -118,10 +118,10 @@ assert.ok(towerEnt&&workshopEnt,
   'tower/workshop survive identity fault');
 drawn.length=0;towerEnt.f();
 assert.ok(drawn.filter(v=>v==='fillRect').length>=5,
-  'invalid tower crop draws fallback body');
+  'natural tower body drawn');
 drawn.length=0;workshopEnt.f();
 assert.ok(drawn.filter(v=>v==='fillRect').length>=5,
-  'invalid workshop crop draws fallback body');
+  'natural workshop body drawn');
 const near=ctx.findNear();
 assert.equal(near.type,'outsideQuarter912');
 assert.equal(near.district,8);assert.equal(near.quarter,5);

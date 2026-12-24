@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v976/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
 assert.match(idx,/outside-clarity-v940\.js\?v=940/);
 assert.match(idx,/outside-natural-v902\.js\?v=975/);
-assert.match(idx,/outside-house-v904\.js\?v=967/);
-assert.match(idx,/outside-fps-collision-house-v905\.js\?v=967/);
+assert.match(idx,/outside-house-v904\.js\?v=977/);
+assert.match(idx,/outside-fps-collision-house-v905\.js\?v=977/);
 const c905=read('assets/outside-fps-collision-house-v905.js');
 assert.match(c905,/key\.startsWith\('plot\|'\)\|\|key\.startsWith\('build\|'\)\?2:1\.5/);
 assert.match(c905,/c\.width=Math\.round\(w\*ss905\)/);
@@ -19,9 +19,8 @@ assert.match(nat,/c\.width=w\*2;c\.height=h\*2/);
 assert.match(nat,/0,0,w\*2,h\*2/);
 assert.match(nat,/drawImage\(tile,gx\*tw,gy\*th,tw,th\)/ /* v945 seamless plain repeat */);
 const house=read('assets/outside-house-v904.js');
-assert.match(house,/c\.width=w\*2;c\.height=h\*2/);
-assert.match(house,/m\.width=w\*2;m\.height=h\*2/);
-assert.match(house,/g\.drawImage\(m,0,0,w,h\)/);
+assert.match(house,/naturalBuilding977:true/);
+assert.ok(!house.includes('function piece904'),'pasted house piece deleted v977');
 /* functional: supersampled cache source crop maps to same world rect */
 const crop=(dx,dy,ex0,ey0,ex1,ey1,ss)=>
   [(ex0-dx)*ss,(ey0-dy)*ss,(ex1-ex0)*ss,(ey1-ey0)*ss];
