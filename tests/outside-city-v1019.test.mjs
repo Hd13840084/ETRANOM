@@ -1,0 +1,397 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read=p=>fs.readFileSync(p,'utf8');
+const idx=read('index.html'),js=read('assets/outside-city-v996.js');
+assert.match(idx,/2026-12-24-outside-reset-clash-v1019/);
+assert.match(idx,/outside-city-v996\.js\?v=1019/);
+assert.ok(!idx.includes('outside-sprites-v989'),
+  'old Ash City/settlement sprite atlas not loaded outside');
+for(const k of ['stonePlaza1008:true','ovalPlazaDeleted1008:true',
+  'roundLampLight1008:true','placePillSync1008:true',
+  'minimapPillAligned1008:true','bridgeGateGap1008:true',
+  'fpsAdaptiveOutside1008:true','halfResGroundLow1008:true',
+  'depthLayers1007:true',
+  'foundationGround1007:true','stageDesignGround1007:true',
+  'bridgeDeckGround1007:true','fenceDepthSplit1007:true',
+  'plotGroundBodyFront1007:true','heroReadableDepth1007:true',
+  'newHouseTypes1000:20','newHouseStages1000:5',
+  'cityBuildingsOutside1000:false','fewReadyBuildings1000:true',
+  'playerBuildsRest1000:true','plotsPerDistrict996:10',
+  'stageDesignAtStageStart996:true','extraButton:false',
+  'newSql:false','richCityV291Applied:false'])
+  assert.ok(js.includes(k),k);
+const canonical=d=>{const out=[];
+  for(let q=0;q<5;q++){const c1=(d*3+q*7)%10;
+    out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+const ctx={console,Math,Date,Set,Map,WeakMap,Array,Object,JSON,
+  OUT_W:20480,OUT_H:8108,scene:'outside',
+  hero:{x:100,y:100,vx:0,vy:0,face:'n'},
+  S:{plot:null,houseBuild:null},outsidePlots:[],fa:n=>String(n),
+  dist:(x0,y0,x1,y1)=>Math.hypot(x1-x0,y1-y0),
+  label:()=>{},toast:()=>{},openPanel:()=>{},
+  canonicalPlots959:canonical,activePlots959:canonical,
+  quarterPlots959:(d,q)=>canonical(d).slice((q-1)*2,q*2),
+  DISTRICTS:Array.from({length:10},(_,i)=>['منطقه '+(i+1)]),
+  HOUSE_TYPES:Array.from({length:20},(_,i)=>'خانه '+(i+1)),
+  envAtlas:{width:1024,height:1024,src:'env'},
+  ENV_TYPES:{oak:0,pine:1,burnt:2,stone:3,pebbles:4,log:5,stump:6,bush:7,flower:8,grass:9,lantern:10,bench:11,barrel:12,fence:13},
+  entranceAnim:null,heroAlpha:.2,
+  plateReady:()=>true,
+  loadPlate:(img,src)=>{img.src=src;return img},
+  Image:class{constructor(){this.width=512;this.height=512}},
+  document:{createElement:()=>({width:0,height:0,
+    getContext:()=>new Proxy({},{get:(t,p)=>
+      p==='measureText'?()=>({width:10}):
+      p==='createLinearGradient'?()=>({addColorStop(){}}):
+      typeof p==='string'?()=>{}:undefined,set:()=>true})}),
+    getElementById:()=>null},
+  x:new Proxy({},{get:(t,p)=>typeof p==='string'?()=>{}:undefined,
+    set:()=>true}),
+  drawEnvSpriteAt:()=>{},window:{}};
+ctx.window=ctx;vm.createContext(ctx);
+vm.runInContext(read('assets/outside-new-houses-v1000.js'),ctx);
+vm.runInContext(js,ctx);
+const api=ctx.window.__outsideCity996;
+assert.ok(api);
+/* every approved new type x every stage draws in both depth
+   layers and as the combined building */
+for(let t=1;t<=20;t++)for(let s=0;s<5;s++){
+  assert.equal(api.drawHouse(t,3000,3000,s,.5,'ground'),true,
+    'ground layer '+t+'/'+s);
+  assert.equal(api.drawHouse(t,3000,3000,s,.5,'body'),true,
+    'body layer '+t+'/'+s);
+  assert.equal(api.drawHouse(t,3000,3000,s,.5),true,
+    'combined '+t+'/'+s);
+}
+/* plot depth: ground behind hero in yard, front fence ahead */
+const plot=canonical(8)[0],pos=api.plotPos(8,plot);
+ctx.hero.x=pos.x;ctx.hero.y=pos.y;
+let ents=api.entities({x:pos.x,y:pos.y,viewW:1600,viewH:1200});
+const plotYs=ents.filter(e=>e.x===pos.x).map(e=>e.y);
+assert.ok(plotYs.includes(pos.y-360),'plot ground entity');
+assert.ok(plotYs.includes(pos.y+40),'plot body entity');
+assert.ok(plotYs.includes(pos.y+250),'plot front entity');
+assert.ok(pos.y-360<ctx.hero.y&&ctx.hero.y<pos.y+250,
+  'hero between back and front fence');
+/* ground layer still drawn when camera is south of the plot */
+ents=api.entities({x:pos.x,y:pos.y+620,viewW:1600,viewH:1200});
+assert.ok(ents.some(e=>e.x===pos.x&&e.y===pos.y-360),
+  'plot ground not culled from south');
+for(const layer of ['ground','body','front'])
+  api.drawPlot(8,plot,pos,layer);
+/* occupied construction plot: all layers at every stage */
+ctx.outsidePlots=[{district:8,plot,house_type:0,
+  hero_name:'test'}];
+ctx.myPlot=()=>({district:8,plot,type:0});
+for(let stage=0;stage<4;stage++){
+  ctx.S.houseBuild={type:20,stage,place:0,delivered:{},
+    readyAt:0,complete:false};
+  for(const layer of ['ground','body','front'])
+    api.drawPlot(8,plot,pos,layer);
+}
+ctx.S.houseBuild=null;
+ctx.myPlot=()=>({district:8,plot,type:20});
+ctx.outsidePlots=[{district:8,plot,house_type:20,
+  hero_name:'test'}];
+for(const layer of ['ground','body','front'])
+  api.drawPlot(8,plot,pos,layer);
+/* bridge deck entity is ground under a hero crossing its centre */
+const r8=api.rect(8),bridgeX=r8.x+2048,bridgeY=r8.y+2325;
+ctx.hero.x=bridgeX;ctx.hero.y=bridgeY;
+ents=api.entities({x:bridgeX,y:bridgeY,viewW:1600,viewH:1200});
+assert.ok(ents.some(e=>e.x===bridgeX&&e.y===bridgeY-108),
+  'bridge deck depth at its back edge');
+assert.ok(bridgeY-108<ctx.hero.y,'hero over bridge deck');
+ents=api.entities({x:bridgeX,y:bridgeY+620,viewW:1600,
+  viewH:1200});
+assert.ok(ents.some(e=>e.x===bridgeX&&e.y===bridgeY-108),
+  'bridge deck not culled from south');
+/* hall ground join behind body base */
+const hall=api.hall(8,4);
+ctx.hero.x=hall.x;ctx.hero.y=hall.baseY+80;
+ents=api.entities({x:hall.x,y:hall.baseY,viewW:1600,viewH:1200});
+assert.ok(ents.some(e=>e.x===hall.x&&e.y===hall.baseY-118),
+  'hall ground entity');
+assert.ok(ents.some(e=>e.x===hall.x&&e.y===hall.baseY),
+  'hall body entity');
+/* v1014 plaza is a stone court path, never an ellipse clip */
+assert.ok(!js.includes('g.ellipse(p.x,p.y,520,300'),
+  'district oval plaza deleted');
+assert.ok(!js.includes('g.ellipse(W/2,H/2,640,450'),
+  'central oval plaza deleted');
+api.stonePlaza(ctx.x,3000,3000,520,300,2000,2000,4000,4000);
+/* bridge plot gate gap matches deck+rails, fence still solid */
+const bp=api.plotPos(8,canonical(8)[4]);
+assert.equal(api.fenceSolid(bp.x+96,bp.y+250,bp,true),false,
+  'wide bridge gate open at rail line');
+assert.equal(api.fenceSolid(bp.x+96,bp.y+250,bp,false),true,
+  'normal gate would block rail line');
+assert.equal(api.fenceSolid(bp.x+200,bp.y+250,bp,true),true,
+  'fence run still solid');
+/* place pill syncs with minimap district/quarter */
+let pillText='';
+ctx.document.getElementById=id=>id==='placePill'?
+  {set textContent(v){pillText=v}}:null;
+api.syncPlacePill(8,{quarter:5});
+assert.ok(pillText.includes('8')&&pillText.includes('5'),
+  'pill district/quarter synced: '+pillText);
+/* struggling frames use half-res ground, clarity returns */
+ctx.perfScale=.4;assert.equal(api.groundScale(),.5);
+ctx.perfScale=.9;assert.equal(api.groundScale(),1);
+/* joystick + low-FPS sim cap in index */
+assert.ok(idx.includes('v1008 stable joystick'));
+assert.ok(idx.includes("scene==='outside'?.25:.5"));
+
+/* v1014 clean atlas, city scale, foundation, signs, bridge,
+   pill frame sync, solid memo, static entity cache */
+assert.ok(fs.existsSync('assets/outside-new-houses-v1009.webp'),
+  'clean v1014 atlas in repo');
+assert.ok(read('assets/outside-new-houses-v1000.js')
+  .includes('outside-new-houses-v1009.webp'),'atlas src v1009');
+for(const k of ['cleanAtlas1009:true','pinkFringeDeleted1009:true',
+  'cityScale1009:.72','foundationApron1009:true',
+  'softRoadEdge1009:true','groundedSigns1009:true',
+  'bridgeVisible1009:true','pillFrameSync1009:true',
+  'solidMemo1009:true','staticEntityCache1009:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(idx.includes('hero.y-104'),'hero plate seated above head');
+assert.ok(idx.includes('v1009 contact shadow'),'hero ring grounded');
+const hall9=api.hall(8,4);
+assert.ok(hall9.w<=400&&hall9.h<=300,
+  'hall city scale not oversized '+hall9.w+'x'+hall9.h);
+/* static cache: same camera cell reuses the same static objects */
+const e1=api.entities({x:pos.x,y:pos.y,viewW:1600,viewH:1200});
+const e2=api.entities({x:pos.x+40,y:pos.y+30,viewW:1600,viewH:1200});
+assert.ok(e1.some(e=>e2.includes(e)),'static entities reused');
+/* solid memo: repeated probe same frame, fence still solid */
+assert.equal(api.solid(bp.x+200,bp.y+250),
+  api.solid(bp.x+200,bp.y+250));
+/* v1014 unwarped, more, crossable bridges clear of hall */
+assert.ok(!fs.existsSync('assets/outside-bridge-v1011.webp'),
+  'warped bridge picture deleted');
+assert.ok(!js.includes('outside-bridge-v1011.webp'));
+assert.ok(!js.includes('bridgeImg997'));
+for(const k of ['unwarpedBridge1011:true','bridgeCount1011:30',
+  'bridgesPerCanalDistrict1011:5','bridgeAspect1011:true',
+  'gardenBridgePaths1011:true','hallClearBridge1011:true',
+  'narrowGateTrigger1011:true','sweptFence1011:true',
+  'streetPropsClear1011:true','uniformHeroFade1011:true',
+  'fullerGardens1011:true','lowFpsCull1011:true'])
+  assert.ok(js.includes(k),k);
+assert.equal(api.bridges.join(','),'650,1370,2048,2726,3446');
+assert.equal(JSON.stringify(api.bridgeGeom(2048)),
+  JSON.stringify({len:216,w:220,rail:84,half:98}));
+assert.equal(JSON.stringify(api.bridgeGeom(1370)),
+  JSON.stringify({len:192,w:176,rail:66,half:80}));
+const hallQ3=api.hall(8,3),canalY=r8.y+2325;
+assert.ok(canalY-108>=hallQ3.baseY+90,
+  'avenue bridge clear of hall '+hallQ3.baseY);
+for(const d of [1,2,3,4,5,6,7,8,9,10]){
+  const r=api.rect(d),cy=r.y+2325;
+  for(const bx of api.bridges){
+    const g=api.bridgeGeom(bx),x=r.x+bx;
+    ctx.hero.x=x;ctx.hero.y=cy;
+    assert.equal(api.onBridge(x,cy),true,'deck '+d+'/'+bx);
+    assert.equal(api.solid(x,cy),false,'centre open '+d+'/'+bx);
+    assert.equal(api.solid(x+g.rail,cy),true,'rail '+d+'/'+bx);
+    assert.equal(api.inWater(x+g.rail+58,cy),true,
+      'water beside '+d+'/'+bx);
+    assert.equal(api.onBridge(x,cy+g.len/2+8),false,
+      'deck ends '+d+'/'+bx);
+  }
+}
+/* garden fuller, bridge path and streets clear of props */
+const gardenProps=api.props(8,3);
+assert.ok(gardenProps.length>=44,'fuller garden '+gardenProps.length);
+for(const pr of gardenProps){
+  for(const bx of api.bridges)
+    if(Math.abs(pr.y-canalY)<170)
+      assert.ok(Math.abs(pr.x-(r8.x+bx))>=190,
+        'prop clear of bridge '+pr.type+' '+pr.x+','+pr.y);
+  const streetY=r8.y+2000+330;
+  assert.ok(Math.abs(pr.y-streetY)>92||Math.abs(pr.x-(r8.x+2048))>150,
+    'prop off quarter street '+pr.type+' '+pr.x+','+pr.y);
+}
+/* narrow gate trigger source truth */
+const gateJs=read('assets/outside-reset-clash-v959.js');
+assert.ok(gateJs.includes('gatePrevY1011<OUT_H-500'));
+assert.ok(gateJs.includes('Math.abs(px-OUT_W/2)<48'));
+assert.ok(!gateJs.includes('Math.abs(px-OUT_W/2)<420'));
+assert.ok(js.includes('hero.y>H-430&&hero.y<H-300'));
+/* uniform fade, no gradient split seam in body draw */
+assert.ok(js.includes('blit(.52,0);heroOver1016()'));
+assert.ok(js.includes('blit(.52,grownTop);heroOver1016()'));
+/* tight fence + pre-scaled pieces + camera ranges preserved */
+assert.deepEqual([api.fenceCanvas('back').width,
+  api.fenceCanvas('back').height],[920,150]);
+const cacheBefore=api.housePieceCache.size;
+for(let t=1;t<=20;t++)for(let st=0;st<5;st++)
+  api.drawHouse(t,3000,3000,st,.5,'body');
+const cacheAfter=api.housePieceCache.size;
+for(let t=1;t<=20;t++)for(let st=0;st<5;st++)
+  api.drawHouse(t,3000,3000,st,.5,'body');
+assert.equal(api.housePieceCache.size,cacheAfter);
+assert.ok(cacheAfter>cacheBefore||cacheAfter>=20);
+assert.ok(api.quartersNear(8,r8.y+2000,620).length<=2);
+assert.ok(api.quartersNear(8,r8.y+2000,1900).length>=3);
+for(const k of ['envPropSprite1012:true','labelSprite1012:true',
+  'heroAlphaReset1012:true','fenceGrounded1012:true',
+  'minimapClipped1012:true'])assert.ok(js.includes(k),k);
+assert.ok(js.includes('pd1008>940'),'garden visible in view at low FPS');
+assert.ok(js.includes('x.globalAlpha=.72'),'front fence grounded');
+/* garden props draw through cached sprite entities */
+ctx.hero.x=r8.x+1370;ctx.hero.y=r8.y+2000;
+const gardenEnts=api.entities({x:ctx.hero.x,y:ctx.hero.y,viewW:1600,viewH:1200});
+assert.ok(gardenEnts.length>20,'garden entities present');
+for(const e of gardenEnts)e.f();
+for(const k of ['plazaJoints1013:true','gardenBeds1013:true',
+  'labelNatural1013:true','foundationSeated1013:true',
+  'fenceJoined1013:true','lanternSoft1013:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(!js.includes('rx*.72,ry*.72'),'no oval plaza ring');
+assert.ok(js.includes('len/64'),'fence posts joined');
+for(const k of ['tightBridgeBody1014:true',
+  'bridgeRailDrawn1014:true','cachedYardProps1014:true',
+  'cachedFrontJoin1014:true'])assert.ok(js.includes(k),k);
+assert.ok(!js.includes('36,32,409,498'),'no tight picture crop');
+for(const k of ['naturalBridge1015:true',
+  'bridgePictureDeleted1015:true','bridgeCount1015:30',
+  'bridgeEntranceOpen1015:true','bridgeDepth1015:true',
+  'bridgeDistrictAccent1015:true','bridgeAbutment1015:true'])
+  assert.ok(js.includes(k),k);
+assert.equal((js.match(/drawProp1012\(pr\)/g)||[]).length,3,
+  'yard cached, no recursive fallback');
+const bridgeCacheBefore=api.bridgeSpriteCache.size;
+api.drawBridge(r8.x+2048,canalY,216,1,'deck');
+for(const seg of api.bridgeSegments(216))
+  api.drawBridge(r8.x+2048,canalY,216,1,'rail'+seg.index);
+api.drawBridge(r8.x+1370,canalY,192,1,'deck');
+for(const seg of api.bridgeSegments(192))
+  api.drawBridge(r8.x+1370,canalY,192,1,'rail'+seg.index);
+const bridgeCacheAfter=api.bridgeSpriteCache.size;
+assert.ok(bridgeCacheAfter>bridgeCacheBefore,'bridge pieces cached');
+api.drawBridge(r8.x+2048,canalY,216,1,'deck');
+for(const seg of api.bridgeSegments(216))
+  api.drawBridge(r8.x+2048,canalY,216,1,'rail'+seg.index);
+assert.equal(api.bridgeSpriteCache.size,bridgeCacheAfter,
+  'bridge deck+rail pieces reused');
+/* front corner posts are a depth layer at the south base */
+ctx.hero.x=bridgeX;ctx.hero.y=bridgeY;
+ents=api.entities({x:bridgeX,y:bridgeY,viewW:1600,viewH:1200});
+assert.ok(ents.some(e=>e.x===bridgeX&&e.y===bridgeY+98),
+  'bridge south rail span depth at south post base');
+assert.ok(bridgeY-108<ctx.hero.y&&ctx.hero.y<bridgeY+98,
+  'hero between deck back edge and south rail span');
+/* every rail span is its own depth entity at its south post */
+const segYs1019=api.bridgeSegments(216).map(seg=>bridgeY+seg.y1);
+for(const sy of segYs1019)
+  assert.ok(ents.some(e=>e.x===bridgeX&&e.y===sy),
+    'rail span depth entity '+sy);
+assert.equal(api.bridgePostYs(216)
+  .map(v=>Math.round(v*10)/10).join(','),
+  '-98,-58.8,-19.6,19.6,58.8,98');
+for(const len1019 of[216,192]){
+  const ys1019=api.bridgePostYs(len1019);
+  const gaps1019=ys1019.slice(1).map((v,i)=>v-ys1019[i]);
+  assert.ok(Math.max(...gaps1019)-Math.min(...gaps1019)<.001,
+    'even bridge post spacing '+len1019);
+}
+assert.equal(api.bridgePostYs(192).join(','),'-86,-43,0,43,86');
+assert.equal(api.bridgeSegments(216).length,5);
+assert.equal(api.bridgeSegments(192).length,4);
+/* v1016 bridges in every district, canal joined at seams */
+for(const k of ['bridgeCount1016:50','bridgesEveryDistrict1016:true',
+  'canalEveryDistrict1016:true','canalSeamJoined1016:true',
+  'bridgesPerDistrict1016:5'])assert.ok(js.includes(k),k);
+let bridgeTotal1016=0;
+for(let d=1;d<=10;d++){
+  const r=api.rect(d),cy=r.y+2325;
+  assert.ok(api.water(d).length===1,'canal district '+d);
+  const hall3=api.hall(d,3);
+  assert.ok(cy-108>=hall3.baseY+90,
+    'plaza bridge clear of hall district '+d);
+  for(const bx of api.bridges){
+    bridgeTotal1016++;
+    const x=r.x+bx;
+    assert.equal(api.onBridge(x,cy),true,'deck '+d+'/'+bx);
+    assert.equal(api.solid(x,cy),false,'crossable '+d+'/'+bx);
+  }
+  for(const pr of api.props(d,3))
+    if(Math.abs(pr.y-cy)<170)
+      for(const bx of api.bridges)
+        assert.ok(Math.abs(pr.x-(r.x+bx))>=190,
+          'prop clear of bridge '+d+' '+pr.type);
+}
+assert.equal(bridgeTotal1016,50,'fifty bridges total');
+/* bank wave continuous across every horizontal seam */
+for(const seamX of [4096,8192,12288,16384]){
+  assert.ok(Math.abs(api.canalHalf(seamX-1,2)-
+    api.canalHalf(seamX+1,3))<.2,'seam wave top '+seamX);
+  assert.ok(Math.abs(api.canalHalf(seamX-1,7)-
+    api.canalHalf(seamX+1,8))<.2,'seam wave bottom '+seamX);
+  assert.equal(api.inWater(seamX,2325),true,'water at seam '+seamX);
+}
+for(const k of ['signsReadable1016:true',
+  'heroReadableBehind1016:true','fenceShadowSeated1016:true',
+  'everyBridgeLabelled1016:true'])assert.ok(js.includes(k),k);
+assert.ok(js.includes('seenKey1016'),'label dedupe by place');
+assert.ok(!js.includes('len>280&&dist(hero.x,hero.y,bx,by)'),
+  'every bridge labelled, not only avenue');
+assert.deepEqual([api.fenceCanvas('front').width,
+  api.fenceCanvas('front').height],[920,212],
+  'front fence shadow not clipped');
+/* v1017 deck spans water+banks only, never a land slab */
+for(const k of ['bridgeSpan1017:true','bridgeCount1017:50',
+  'bridgeSideFace1017:true','bridgePiles1017:true',
+  'taperedApproach1017:true','livingBanks1017:true',
+  'bridgeClearHall1017:true'])assert.ok(js.includes(k),k);
+for(const bx of api.bridges){
+  const g=api.bridgeGeom(bx);
+  assert.ok(g.len/2<=api.canalHalf(r8.x+bx,8)+52,
+    'deck end seated on bank '+bx+' '+g.len);
+  assert.ok(g.rail<g.half,'rail inside deck edge '+bx);
+}
+assert.ok(js.includes('stonePath1017(g,r.x+bx'),
+  'tapered approaches drawn');
+assert.ok(!js.includes('stone996(g,r.x+bx-half,cy-reach1011'),
+  'rectangular bridge approach slab deleted');
+api.stonePath(ctx.x,3000,2800,3200,76,52);
+/* v1019 live v1013 faults */
+for(const k of ['waterUnderBridge1018:true','minimapSpan1018:true',
+  'heroUnstick1018:true','thresholdNotch1018:true',
+  'irregularRing1018:true','labelStack1018:true',
+  'fullerGarden1018:true','presortedEntities1018:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(js.includes("tex==='water'"),'water colour before texture');
+assert.ok(js.includes('cy-bg.len/2+18'),
+  'approach starts on bank, water uncovered');
+assert.ok(js.includes('reach1018=(bx===1370||bx===2726)?765'),
+  'minimap garden span reaches both streets');
+assert.ok(!js.includes('ellipse(rx,ry'),'no oval ring');
+assert.ok(js.includes('labelBoxes1018'),'labels stack');
+assert.ok(api.props(8,3).length>=62,
+  'fuller garden '+api.props(8,3).length);
+/* hero ended inside a hall body eases to open floor */
+const hall18=api.hall(8,4);
+ctx.hero.x=hall18.x;ctx.hero.y=hall18.baseY-60;
+assert.equal(api.solid(ctx.hero.x,ctx.hero.y),true,
+  'inside body is solid');
+api.fixHero();
+assert.equal(api.solid(ctx.hero.x,ctx.hero.y),false,
+  'hero unstuck to open floor');
+/* west bridge crossing centre open end to end */
+const r8b=api.rect(8),westX=r8b.x+650,westY=r8b.y+2325;
+for(let dy=-140;dy<=140;dy+=20)
+  assert.equal(api.solid(westX,westY+dy),false,
+    'west crossing open dy '+dy);
+for(const k of ['bridgeDepthSegments1019:true',
+  'bridgeRailDepth1019:true','bridgeCount1019:50',
+  'bridgeCrossable1019:true'])assert.ok(js.includes(k),k);
+assert.ok(js.includes("drawBridge996(px,cy,len,d,'deck')"),
+  'deck is ground layer');
+assert.ok(js.includes("layer1019='rail'+seg1019.index"),
+  'rail spans are depth entities');
+assert.ok(!js.includes('drawBridge996(px,cy,len,d,true)'),
+  'whole-bridge front layer deleted');
+console.log('outside-city-v1019 ok');

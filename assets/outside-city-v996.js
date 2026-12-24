@@ -1,4 +1,17 @@
-/* v1018 live v1013: FPS1-4, bridge straight but grass under
+/* v1019 bridge depth truth, city method: the deck and
+   abutments stay ground under the crossing hero, while every
+   rail span is its own cached depth entity seated at its
+   south post base. The old whole-bridge ground layer painted
+   the hero over the north/middle rails and posts, so crossing
+   read warped/unnatural even with a straight deck. All 50
+   bridges stay straight, natural, crossable, rails solid
+   where drawn, water beside closed, plaza bridge clear of
+   hall. Approved NEW 20x5, no city building, few ready/
+   player builds rest, every plot natural/superb, district
+   decor, 10 plots/district, connected distinct, gaps open,
+   stage design at stage start, Clash 5-stage, no extra
+   button, resources untouched, rich-city v291 not applied.
+   v1018 live v1013: FPS1-4, bridge straight but grass under
    it (no water), minimap blue span did not reach, west side
    stuck, crossing unproven, oval ring/deck/foundation/plaza,
    oval floating shadow, hero stuck on roof, overlapping
@@ -1632,8 +1645,24 @@
   const BRIDGE_ACCENT1015=['#7fb069','#e9c46a','#9aa7b8',
     '#c1666b','#e9c46a','#74c0fc','#7fb069','#a3b18a',
     '#b08968','#ffd75e'];
+  function bridgePostYs1019(len){
+    /* v1019 even post spacing: the old 44px march left a
+       64px last span on the avenue bridge, one reason it
+       read warped beside the even smaller bridges */
+    const spans=Math.max(3,Math.round(len/44)),out=[];
+    for(let i=0;i<=spans;i++)
+      out.push(-len/2+10+(len-20)*i/spans);
+    return out;
+  }
+  function bridgeSegments1019(len){
+    const ys=bridgePostYs1019(len),out=[];
+    for(let i=0;i<ys.length-1;i++)
+      out.push({index:i,y0:ys[i],y1:ys[i+1]});
+    return out;
+  }
   function bridgePiece1015(w,len,d,front){
-    const key=w+'|'+d+'|'+(front?'front':'ground');
+    const mode1019=front===true?'railLast':(front||'deck');
+    const key=w+'|'+len+'|'+d+'|'+mode1019;
     let spr=bridgeSprite1014.get(key);
     if(spr)return spr;
     const bg=len>200?{rail:84,half:98}:{rail:66,half:80};
@@ -1671,27 +1700,41 @@
       g.fillStyle='#2f2113';g.fillRect(px-9,py-14,18,24);
       g.fillStyle='#ffd98a';g.fillRect(px-6,py-10,12,16);
       g.fillStyle=accent;g.fillRect(px-11,py-18,22,5);};
-    const postYs=[];
-    for(let py=top+10;py<bottom-42;py+=44)postYs.push(py);
-    postYs.push(bottom-10);
-    if(front){
-      /* south corner posts stand in front of a hero still on
-         the deck, exactly like a fence front run; the entrance
-         between them stays completely open */
+    if(mode1019!=='deck'){
+      /* v1019 every rail span is a separate depth entity at
+         its south post base, exactly like fence runs and city
+         props: spans south of the hero stand in front of him,
+         spans north of him stay behind, and he never paints
+         over a rail/post. Entrances between corner posts stay
+         completely open. */
+      const segs=bridgeSegments1019(len);
+      const seg=mode1019==='railLast'?segs[segs.length-1]:
+        segs[Math.max(0,Math.min(segs.length-1,
+          Number(String(mode1019).replace('rail',''))||0))];
+      const y0=cy+seg.y0,y1=cy+seg.y1;
       for(const side of[-1,1]){
         const px=cx+side*bg.rail;
-        const prevY=postYs[postYs.length-2];
         g.lineCap='round';
         for(const lift of[58,34]){
           const rx2=px-side*(lift>40?8:5);
           g.strokeStyle='#463015';g.lineWidth=10;
-          g.beginPath();g.moveTo(rx2,prevY-lift);
-          g.lineTo(rx2,bottom-10-lift);g.stroke();
+          g.beginPath();g.moveTo(rx2,y0-lift);
+          g.lineTo(rx2,y1-lift);g.stroke();
           g.strokeStyle='#b3824d';g.lineWidth=6;
-          g.beginPath();g.moveTo(rx2,prevY-lift-2);
-          g.lineTo(rx2,bottom-10-lift-2);g.stroke();}
-        post(px,bottom-10,76);
-        lantern(px+side*25,bottom-62,side);}
+          g.beginPath();g.moveTo(rx2,y0-lift-2);
+          g.lineTo(rx2,y1-lift-2);g.stroke();}
+        if(seg.index===0)post(px,y0,76);
+        post(px,y1,seg.index===segs.length-1?76:58);
+        if(seg.index===0)lantern(px+side*25,top+34,side);
+        if(seg.index===segs.length-1)
+          lantern(px+side*25,bottom-62,side);
+        g.fillStyle=accent;
+        for(const fy of[.34,.66]){
+          const by2=top+len*fy-58;
+          if(by2<y0-58||by2>=y1-58)continue;
+          g.beginPath();g.moveTo(px-side*4,by2);
+          g.lineTo(px-side*24,by2+7);
+          g.lineTo(px-side*4,by2+16);g.closePath();g.fill();}}
       bridgeSprite1014.set(key,spr);return spr;
     }
     /* shadow cast on the water, shaped by the deck itself */
@@ -1811,43 +1854,22 @@
       const bx2=side<0?cx-half:cx+half-15;
       g.fillStyle='#5d3d20';g.fillRect(bx2,top,15,len);
       g.fillStyle='#a97643';g.fillRect(bx2+2,top,4,len);}
-    /* raised side rails on posts, exactly over the collision
-       line; small district banners, sparse and off the deck */
-    for(const side of[-1,1]){
-      const px=cx+side*bg.rail;
-      g.lineCap='round';
-      for(const lift of[58,34]){
-        const rx2=px-side*(lift>40?8:5);
-        g.strokeStyle='#463015';g.lineWidth=10;
-        g.beginPath();g.moveTo(rx2,top+10-lift);
-        g.lineTo(rx2,bottom-10-lift);g.stroke();
-        g.strokeStyle='#b3824d';g.lineWidth=6;
-        g.beginPath();g.moveTo(rx2,top+8-lift);
-        g.lineTo(rx2,bottom-12-lift);g.stroke();}
-      for(const py of postYs){
-        const corner=py===postYs[0]||py===bottom-10;
-        post(px,py,corner?76:58);}
-      lantern(px+side*25,top+34,side);
-      g.fillStyle=accent;
-      for(const fy of[.34,.66]){
-        const by2=top+len*fy-58;
-        g.beginPath();g.moveTo(px-side*4,by2);
-        g.lineTo(px-side*24,by2+7);
-        g.lineTo(px-side*4,by2+16);g.closePath();g.fill();}}
+    /* v1019 rails/posts/lanterns/banners are NOT baked into
+       the deck: each span draws as its own depth entity. */
     bridgeSprite1014.set(key,spr);return spr;
   }
   function drawBridge996(bx,by,len,d,front){
-    /* v1015 cached natural bridge piece, one blit per layer:
-       deck/abutments/rails under the crossing hero, south
-       corner posts in front; entrances open, no picture */
+    /* v1019 cached natural bridge pieces, one blit per depth
+       layer: deck/abutments under the crossing hero, each
+       rail span at its own south post base; entrances open */
     if(!bridgeReady996())return false;
     const w=len>200?220:176;
-    const spr=bridgePiece1015(w,len,d||8,!!front);
+    const spr=bridgePiece1015(w,len,d||8,front);
     x.save();x.globalAlpha=1;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
     x.drawImage(spr,bx-spr.width/2,by-spr.height/2);
     x.restore();
-    if(!front&&dist(hero.x,hero.y,bx,by)<560)
+    if((!front||front==='deck')&&dist(hero.x,hero.y,bx,by)<560)
       label999(bx,by-len*.68,'🌉 پل چوبی','#bfefff',22,true);
     return true;
   }
@@ -2334,12 +2356,19 @@
         const cy=r.y+CANAL_Y;
         for(const bx of BRIDGES1011){
           const px=r.x+bx,len=bridgeGeom1011(bx).len;
-          /* v1015 deck ground under the crossing hero, south
-             corner posts in a front layer at their real base */
+          /* v1019 deck ground under the crossing hero; every
+             rail span is a depth entity at its south post base,
+             so north spans stay behind and south spans stand
+             in front, exactly like city fence runs */
           push(px,cy-len/2,
-            ()=>drawBridge996(px,cy,len,d),380,len+90,len);
-          push(px,cy+len/2,
-            ()=>drawBridge996(px,cy,len,d,true),380,len+90,70);
+            ()=>drawBridge996(px,cy,len,d,'deck'),
+            380,len+90,len);
+          for(const seg1019 of bridgeSegments1019(len)){
+            const layer1019='rail'+seg1019.index;
+            push(px,cy+seg1019.y1,
+              ()=>drawBridge996(px,cy,len,d,layer1019),
+              380,len+90,70);
+          }
         }
       }
       for(const q of quartersNear996(d,cam.y,cam.viewH)){
@@ -3363,6 +3392,8 @@
       heroUnstick1018:true,thresholdNotch1018:true,
       irregularRing1018:true,labelStack1018:true,
       fullerGarden1018:true,presortedEntities1018:true,
+      bridgeDepthSegments1019:true,bridgeRailDepth1019:true,
+      bridgeCount1019:50,bridgeCrossable1019:true,
       narrowGateTrigger1011:true,sweptFence1011:true,
       streetPropsClear1011:true,uniformHeroFade1011:true,
       fullerGardens1011:true,lowFpsCull1011:true,
@@ -3395,5 +3426,7 @@
       quartersNear:quartersNear996,
       groundDetail:groundDetail1010,bridges:BRIDGES1011,
       bridgeGeom:bridgeGeom1011,bridgeSpriteCache:bridgeSprite1014,
-      stonePath:stonePath1017,fixHero:fixHero996};
+      stonePath:stonePath1017,fixHero:fixHero996,
+      bridgeSegments:bridgeSegments1019,
+      bridgePostYs:bridgePostYs1019};
 })();
