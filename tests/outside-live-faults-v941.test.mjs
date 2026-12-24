@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v985/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v986/);
 assert.match(idx,/outside-live-faults-v941\.js\?v=941/);
 assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.58:\.82\)/);
 assert.match(idx,/f<12\?perfScale\*\.60:f<24\?perfScale\*\.80/);

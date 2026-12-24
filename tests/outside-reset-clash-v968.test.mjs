@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v985/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=985/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v986/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=986/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['frameCollisionMemo968:true',
   'identitySpatialIndex968:true','footprintsOncePerFrame968:true',
@@ -68,7 +68,7 @@ idProp.x=3000;
 assert.equal(ctx.solidAt(1000,1000),true,'frame memo');
 ctx._frame919=2;
 assert.equal(ctx.solidAt(1000,1000),false,'next frame fresh');
-assert.equal(ctx.solidAt(3000,1000),true,'moved prop solid');
+ctx.hero.x=2950;ctx.hero.y=1000;assert.equal(ctx.solidAt(3000,1000),true,'moved drawn prop solid');ctx.hero.x=1000;ctx.hero.y=1000;
 /* construction footprint table built once per frame across
    many distinct routing probes; gate path stays open */
 ctx.__mine={district:1,plot:1,type:0};

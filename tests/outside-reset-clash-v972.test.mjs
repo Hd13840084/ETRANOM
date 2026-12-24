@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v985/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=985/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v986/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=986/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['cleanInteractSearch972:true',
   'legacyInteractChainBypassed972:true',
@@ -152,11 +152,11 @@ assert.equal(solid(2000,2210),false,'gate path centre open');
 assert.equal(solid(10240-99,19580),true,'drawn gate pillar solid');
 assert.equal(solid(10240,19580),false,'gate centre open');
 assert.equal(solid(10240-158,19580),false,'old invisible circle gone');
-assert.equal(solid(10240,10054),true,'drawn fountain basin solid');
+ctx.hero.x=10240;ctx.hero.y=10300;assert.equal(solid(10240,10054),true,'drawn fountain basin solid');
 assert.equal(solid(10240+145,10040),false,'old offset basin edge open');
 assert.equal(solid(10240+520+105,10050),true,'drawn stall counter solid');
 assert.equal(solid(6290,11140),true,'drawn bridge rail solid');
 assert.equal(solid(6144,11140),false,'bridge deck open');
-assert.equal(solid(6996,1150),true,'drawn waterfall cliff solid');
+ctx.hero.x=6996;ctx.hero.y=1400;assert.equal(solid(6996,1150),true,'drawn waterfall cliff solid');
 assert.equal(solid(7316,1150),false,'path around waterfall open');
 console.log('outside reset clash v972 ok');

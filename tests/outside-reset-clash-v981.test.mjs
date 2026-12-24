@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v985/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=985/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v986/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=986/);
 assert.match(idx,/outside-house-v904\.js\?v=982/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['exactCitySettlementComposite981:true',
@@ -20,11 +20,11 @@ assert.ok(!reset.includes('entrancePath980'),
   'no depth-entity path can paint over a roof');
 assert.ok(!reset.includes("strokeStyle='#d8bd8e'"),
   'simple painted door path deleted');
-assert.ok(reset.includes('APRON981')&&
+assert.ok(!reset.includes('APRON981=72')&&reset.includes('actual Rootwood')&&
   reset.includes('drawGroundPaths981')&&
   reset.includes("texture981('water'")&&
   reset.includes("texture981('stone'"),
-  'same-source apron + ground paths + actual textures');
+  'piece only + ground paths + actual textures');
 assert.ok(reset.includes('envAtlas')&&
   reset.includes('outInWater(px,py)'),
   'real env fence + swept water');

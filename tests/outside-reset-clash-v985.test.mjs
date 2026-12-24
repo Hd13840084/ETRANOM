@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v985/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=985/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v986/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=986/);
 assert.match(idx,/outside-city-detail-v946\.js\?v=983/);
 assert.match(idx,/outside-quarter-halls-v917\.js\?v=983/);
 const reset=read('assets/outside-reset-clash-v959.js');
@@ -52,16 +52,16 @@ assert.ok(reset.includes('ash-city-ground-empty-v820.webp')&&
   reset.includes('grainfield-ground-empty-v820.webp')&&
   reset.includes('rootwood-ground-empty-v820.webp')&&
   reset.includes('ironhollow-ground-empty-v820.webp')&&
-  reset.includes('real surroundings donut')&&reset.includes('destination-out')&&!reset.includes('drawImage(empty982')&&
+  reset.includes('rectangular apron')&&reset.includes('piece986')&&!reset.includes('real surroundings donut')&&!reset.includes('drawImage(empty982')&&
   !reset.includes("fillStyle='#8a6f4a'")&&
   !reset.includes("fillStyle='#dcc492'")&&
   !reset.includes('rgba(214,178,110,.16)'),
-  'empty-ground apron, simple bridge/shore/yard deleted');
-assert.ok(reset.includes('APRON981')&&
+  'rectangular apron deleted, simple bridge/shore/yard deleted');
+assert.ok(!reset.includes('APRON981=72')&&reset.includes('actual Rootwood')&&
   reset.includes('drawGroundPaths981')&&
   reset.includes("texture981('water'")&&
   reset.includes("texture981('stone'"),
-  'same-source apron + ground paths + actual textures');
+  'piece only + ground paths + actual textures');
 assert.ok(reset.includes('envAtlas')&&
   reset.includes('outInWater(px,py)'),
   'real env fence + swept water');
