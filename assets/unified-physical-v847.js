@@ -4,7 +4,7 @@
    menu keeps only essentials. No system removed before its real
    place exists, no extra button, no new SQL, Eron untouched. */
 (function(){
-  /* --- one anime family, one scale (hero 116 / NPC 132) everywhere --- */
+  /* --- one anime family, one scale (hero 96 / NPC 108) v903 live plate scale everywhere --- */
   if(window.__heroPaintedSheet314)
     window.__heroPaintedSheet314=function(){return heroAnim};
   drawNpc=function(n){
@@ -25,7 +25,7 @@
         sway:Math.sin(st.phase*Math.PI*2)*1.2*n.dir,
         phase:st.phase,moving:true};
       n.px=n.x;n.py=n.y}
-    drawFrame(settle?settlementNpcAnim:npcGrounded,f.idx,n.x,n.y,132, /* v902 NPC matches plate doors */
+    drawFrame(settle?settlementNpcAnim:npcGrounded,f.idx,n.x,n.y,108, /* v903 NPC exact plate people scale */
       n.dir,1,f.bob,
       st.mode==='walk'?.014*n.dir:Math.sin(T*.55*n.tempo+n.t)*.004,
       {cols:19,cell:160,sway:f.sway,sy:f.sy||1,phase:f.phase,
@@ -34,16 +34,16 @@
     const qm=n.b.infoOnly?(window.__regionChainMarker867?window.__regionChainMarker867(n.b):''):!q||q.state==='done'?' !':
       q.state==='ready'?' ?':'';
     if(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?')
-      label(n.x,n.y-124,n.b.icon+' '+n.b.npc+qm,n.b.acc,19,true)};
+      label(n.x,n.y-102,n.b.icon+' '+n.b.npc+qm,n.b.acc,19,true)};
   drawRemotePlayer=function(rp){
     const st=rp.style;let idx=64+(st?3:0);
     if(rp.moving){
       const row=(rp.face==='e'||rp.face==='w')
         ?st*2+(rp.running?1:0):4+st*2+(rp.face==='s'?0:1);
       idx=row*8+(Math.floor(rp.phase*8)%8)}
-    drawFrame(heroAnim,idx,rp.x,rp.y,116,rp.dir,.96,0,0,
+    drawFrame(heroAnim,idx,rp.x,rp.y,96,rp.dir,.96,0,0,
       {phase:rp.phase,moving:rp.moving});
-    label(rp.x,rp.y-108,'🟢 '+rp.name+' • سطح '+fa(rp.lv),'#4ade80',21)};
+    label(rp.x,rp.y-90,'🟢 '+rp.name+' • سطح '+fa(rp.lv),'#4ade80',21)};
 
   /* --- button inventory: 28 menu systems, 6 always-on --- */
   const SYSTEMS28=[
@@ -82,7 +82,7 @@
       'خروج از حساب','شروع تازه'],
     systems:SYSTEMS28,systemsCount:SYSTEMS28.length,
     noSystemRemovedBeforePlace:true,extraButton:false,newSql:false};
-  window.__unifiedPhysical847={animeV207:true,oneScale902:true,heroVisibleScale902:116,npcVisibleScale902:132,
+  window.__unifiedPhysical847={animeV207:true,oneScale902:true,heroVisibleScale902:96,npcVisibleScale902:108,scale903:true,
     oneBodyEntranceTable:true,cleanInteriors16:true,
     towerPhysical:true,deepGatePhysical:true,menuEssentialOnly:true,
     richCityV291Applied:false,newSql:false,extraButton:false};

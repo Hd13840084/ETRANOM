@@ -287,7 +287,7 @@
       const st=guestErrandState729(b);
       label(gp.x,gp.y-148,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
-    ents.push({y:hero.y,f:()=>{x.save();x.translate(hero.x,hero.y);x.scale(SCALE861/116,SCALE861/116);x.translate(-hero.x,-hero.y);drawHeroRing();drawHero(heroAlpha);x.restore()}}); /* v858 hero scale matches plate furniture */
+    ents.push({y:hero.y,f:()=>{x.save();x.translate(hero.x,hero.y);x.scale(SCALE861/96,SCALE861/96);x.translate(-hero.x,-hero.y);drawHeroRing();drawHero(heroAlpha);x.restore()}}); /* v858 hero scale matches plate furniture */
     ents.push({y:compPos?compPos.y:hero.y+16,f:()=>{
       /* v883 companion/mount never stand on furniture/wall: if their
          follow target is solid, flip follow side; if both sides are

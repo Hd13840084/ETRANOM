@@ -6,8 +6,8 @@ const js=fs.readFileSync('assets/outside-render-root-v900.js','utf8');
 const rich=fs.readFileSync('assets/outside-rich-v223.js','utf8');
 const root=fs.readFileSync('assets/map-root-v820.js','utf8');
 assert(html.includes('outside-render-root-v900'));
-assert(html.includes('FPS — • v902'));
-assert(html.includes('2026-12-24-outside-natural-v902'));
+assert(html.includes('FPS — • v903'));
+assert(html.includes('2026-12-24-outside-natural-v903'));
 /* corrupted zoom sanitized on local restore and in camera */
 assert(html.includes("S.zoom=[.8,1,1.25].includes(o.zoom)?o.zoom:1"),
   'local restore zoom sanitized');
@@ -24,8 +24,8 @@ assert((html.match(/entranceAnim=null;heroAlpha=1/g)||[]).length>=2,
   'travel+restore reset fade');
 assert(html.includes('place+minimap sync on restore'));
 /* clearer canvas, readable minimap, prompt clarity return */
-assert(html.includes('perfScale=(innerWidth*innerHeight>1200000?.38:.65)'));
-assert(html.includes('W*H>1200000?380000:650000'));
+assert(html.includes('perfScale=(innerWidth*innerHeight>1200000?.30:.55)'));
+assert(html.includes('W*H>1200000?260000:520000'));
 assert(html.includes('#mini canvas{width:150px;height:116px}'));
 assert(html.includes('now-perfGood871>1500'),'clarity returns promptly');
 /* sampled routing lookahead */
@@ -35,7 +35,7 @@ assert(rich.includes('function drawRichPlotGround900'));
 assert(rich.includes('if(!window.__plotBand857)drawRichPlotGround900(d,p,q)'),
   'band body skips ground');
 assert(rich.includes('near plot ground under hero/NPCs'));
-assert(rich.includes('hero readable behind house'));
+assert(rich.includes('__drawHouse903')); /* v903 house fade in v903 module */
 assert(rich.includes('hero readable behind landmark'));
 assert(rich.includes('entity isolation: hero/labels survive'));
 assert(root.includes('finally{flushLabels()}'),'labels flush on fault');

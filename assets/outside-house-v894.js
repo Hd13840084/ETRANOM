@@ -291,7 +291,7 @@
         '📦 انبار روح و تالار غنیمت','#e6d7ff',18,true)});
     ents.push({y:hero.y,f:()=>{
       x.save();x.translate(hero.x,hero.y);
-      x.scale(152/132,152/132);x.translate(-hero.x,-hero.y);
+      x.scale(152/96,152/96);x.translate(-hero.x,-hero.y);
       drawHeroRing();drawHero(heroAlpha);x.restore()}});
     ents.push({y:typeof compPos!=='undefined'&&compPos?
       compPos.y:hero.y+16,f:()=>{

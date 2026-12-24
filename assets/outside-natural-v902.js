@@ -1,4 +1,4 @@
-/* v902 outside-city exactly like Ash City + the 3 settlements.
+/* v903 outside-city exactly like Ash City + the 3 settlements.
    Black-screen root first (index): entry waits for deferred world
    scripts, finishEnter always releases auth-pending, and a scene
    draw fault can never leave only the FPS pill on black.
@@ -25,11 +25,14 @@
      building, fence, hive, barrel, sunflower or stump is tiled
      over the land (the first v902 crops had those ghosts and a
      collision mismatch, exactly what Eron rejects). */
+  /* v903 visually audited pure lawn: former crops were hedge/path/
+     stone and mirrored into a kaleidoscope. One actual Ash City lawn
+     crop, seamless offset-blended at plate scale, every district. */
   const CROP902={
-    city:[[544,326,634,416],[544,326,634,416]],
-    grain:[[84,174,174,264],[538,1208,628,1298]],
-    root:[[495,615,575,695],[635,875,715,955]],
-    iron:[[564,1036,654,1126],[428,584,518,674]]
+    city:[[920,650,960,690],[920,650,960,690]],
+    grain:[[920,650,960,690],[538,1208,628,1298]],
+    root:[[920,650,960,690],[920,650,960,690]],
+    iron:[[920,650,960,690],[920,650,960,690]]
   };
   const DISTRICT902=['root','grain','iron','iron','grain',
     'city','root','root','iron','city'];
@@ -51,6 +54,20 @@
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(img,crop[0],crop[1],crop[2]-crop[0],crop[3]-crop[1],
       0,0,w,h);
+    if(w===h&&w>=150){ /* v903 seamless offset blend, no mirror repeat */
+      try{
+        const id=g.getImageData(0,0,w,h),src=new Uint8ClampedArray(id.data);
+        for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+          const sx=(xx+w/2)%w,sy=(yy+h/2)%h;
+          const weight=Math.max(Math.abs(xx-w/2)/(w/2),
+            Math.abs(yy-h/2)/(h/2));
+          const i=(yy*w+xx)*4,j=(sy*w+sx)*4;
+          for(let k=0;k<3;k++)
+            id.data[i+k]=src[i+k]*(1-weight)+src[j+k]*weight;
+        }
+        g.putImageData(id,0,0);
+      }catch(e){}
+    }
     tiles902.set(key,c);
     return c;
   }
@@ -62,9 +79,9 @@
     const y0=Math.floor(vy0/th),y1=Math.floor(vy1/th);
     for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){
       x.save();
-      x.translate(gx*tw+(gx%2?tw:0),gy*th+(gy%2?th:0));
-      x.scale(gx%2?-1:1,gy%2?-1:1);
-      x.drawImage(tile,0,0,tw,th);
+      /* v903 seamless tile drawn plain: mirroring/quarter-turns made
+         a kaleidoscope, never natural land */
+      x.drawImage(tile,gx*tw,gy*th,tw,th);
       x.restore();
     }
     return true;
@@ -82,7 +99,7 @@
       const ix1=Math.min(r.x+r.w,vx1),iy1=Math.min(r.y+r.h,vy1);
       if(ix1<=ix0||iy1<=iy0)continue;
       const spec=DISTRICT902[d-1];
-      const tile=tile902(spec,CROP902[spec][0],180,180);
+      const tile=tile902(spec,CROP902[spec][0],180,180); /* v903 plate-scale lawn */
       x.save();x.beginPath();x.rect(ix0,iy0,ix1-ix0,iy1-iy0);x.clip();
       if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,180,180);
       /* no district tint wash: city/settlements show the plate
@@ -115,43 +132,60 @@
       for(let row=0;row<=10;row++){
         const y=r.y+260+row*880;
         if(y<vy0-70||y>vy1+70)continue;
-        roadStrip902(true,r.x+r.w/2,y,r.w,92,vx0,vy0,vx1,vy1);
+        roadStrip902(true,r.x+r.w/2,y,r.w,78,vx0,vy0,vx1,vy1); /* v903 lane width like settlement paths */
       }
       for(let col=0;col<=10;col++){
         const px=r.x+130+col*380;
         if(px<vx0-70||px>vx1+70)continue;
-        roadStrip902(false,px,r.y+r.h/2,r.h,92,vx0,vy0,vx1,vy1);
+        roadStrip902(false,px,r.y+r.h/2,r.h,78,vx0,vy0,vx1,vy1);
       }
     }
-    roadStrip902(false,OUT_W/2,(vy0+vy1)/2,vy1-vy0+240,210,vx0,vy0,vx1,vy1);
-    roadStrip902(true,(vx0+vx1)/2,OUT_H/2,vx1-vx0+240,210,vx0,vy0,vx1,vy1);
+    roadStrip902(false,OUT_W/2,(vy0+vy1)/2,vy1-vy0+240,176,vx0,vy0,vx1,vy1);
+    roadStrip902(true,(vx0+vx1)/2,OUT_H/2,vx1-vx0+240,176,vx0,vy0,vx1,vy1);
     /* central plaza: same stone plate, soft oval like fountain ring */
     x.save();x.beginPath();
-    x.ellipse(OUT_W/2,OUT_H/2,640,450,0,0,7);x.clip();
+    x.ellipse(OUT_W/2,OUT_H/2,600,420,0,0,7);x.clip();
     const tile=tile902('city',ROAD902,120,180);
-    if(tile)fillTile902(tile,OUT_W/2-640,OUT_H/2-450,
-      OUT_W/2+640,OUT_H/2+450,120,180);
+    if(tile)fillTile902(tile,OUT_W/2-600,OUT_H/2-420,
+      OUT_W/2+600,OUT_H/2+420,120,180);
     else{x.fillStyle='#c8b088';
-      x.fillRect(OUT_W/2-640,OUT_H/2-450,1280,900)}
+      x.fillRect(OUT_W/2-600,OUT_H/2-420,1200,840)}
     x.restore();
-    x.strokeStyle='rgba(255,215,94,.55)';x.lineWidth=5;
-    x.beginPath();x.ellipse(OUT_W/2,OUT_H/2,640,450,0,0,7);x.stroke();
+    /* v903 no gold UI ring on the plaza: stone meets grass like the city fountain ring */
   };
   /* plot yard: actual garden/grass plate crop under every living
      entity, soft oval edge, entrance path centre stays readable */
+  const yardMask902=new Map();
+  function maskedYard902(spec,mine){
+    const key=spec+'|'+(mine?1:0);
+    if(yardMask902.has(key))return yardMask902.get(key);
+    const tile=tile902(spec,CROP902[spec][1],180,180);
+    if(!tile)return null;
+    const c=document.createElement('canvas');c.width=470;c.height=386;
+    const g=c.getContext('2d');
+    fillTileOn902(g,tile,0,0,470,386,180,180);
+    if(mine){g.globalAlpha=.12;g.fillStyle='#ffd75e';g.fillRect(0,0,470,386);g.globalAlpha=1}
+    g.globalCompositeOperation='destination-in';
+    g.save();g.translate(235,193);g.scale(1,386/470);
+    const grad=g.createRadialGradient(0,0,120,0,0,235);
+    grad.addColorStop(0,'rgba(0,0,0,1)');grad.addColorStop(.78,'rgba(0,0,0,.96)');
+    grad.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=grad;g.beginPath();g.arc(0,0,235,0,7);g.fill();g.restore();
+    yardMask902.set(key,c);return c;
+  }
+  function fillTileOn902(g,tile,vx0,vy0,vx1,vy1,tw,th){
+    const prevX=x;x=g;
+    try{fillTile902(tile,vx0,vy0,vx1,vy1,tw,th)}finally{x=prevX}
+  }
   drawRichPlotGround900=function(d,p,q){
     const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
     const spec=DISTRICT902[d-1];
-    const tile=tile902(spec,CROP902[spec][1],180,180);
-    x.save();x.beginPath();
-    x.ellipse(q.x,q.y,235,193,0,0,7);x.clip();
-    if(tile)fillTile902(tile,q.x-235,q.y-193,q.x+235,q.y+193,180,180);
+    const yard=maskedYard902(spec,mine);
+    /* v903 soft-edged actual garden plate, never a hard oval board */
+    if(yard)x.drawImage(yard,q.x-235,q.y-193);
     else{x.fillStyle=mine?'rgba(255,215,94,.30)':'rgba(214,178,110,.34)';
-      x.fillRect(q.x-235,q.y-193,470,386)}
-    if(mine){x.globalAlpha=.16;x.fillStyle='#ffd75e';
-      x.fillRect(q.x-235,q.y-193,470,386)}
-    x.restore();
-    /* entrance path: same city stone, gate centre open */
+      x.beginPath();x.ellipse(q.x,q.y,235,193,0,0,7);x.fill()}
+    /* entrance path: same city stone, feathered sides, gate centre open */
     const road=tile902('city',ROAD902,120,180);
     x.save();x.beginPath();
     x.moveTo(q.x-34,q.y+165);x.lineTo(q.x-22,q.y+34);
@@ -159,6 +193,11 @@
     x.closePath();x.clip();
     if(road)x.drawImage(road,q.x-34,q.y+34,68,132);
     else{x.fillStyle='#c8b088';x.fillRect(q.x-34,q.y+34,68,132)}
+    x.globalCompositeOperation='destination-out';
+    const fade=x.createLinearGradient(q.x-34,0,q.x+34,0);
+    fade.addColorStop(0,'rgba(0,0,0,.85)');fade.addColorStop(.22,'rgba(0,0,0,0)');
+    fade.addColorStop(.78,'rgba(0,0,0,0)');fade.addColorStop(1,'rgba(0,0,0,.85)');
+    x.fillStyle=fade;x.fillRect(q.x-34,q.y+34,68,132);
     x.restore();
   };
   /* FPS exactly like cached city/settlement ground: ground+roads
@@ -192,7 +231,7 @@
   drawRoads=function(vx0,vy0,vx1,vy1){
     if(roadsDone902){roadsDone902=false;return}
     renderRoads902(vx0,vy0,vx1,vy1)};
-  window.__outsideNatural902={
+  window.__outsideNatural902={natural903:true,groundTile903:180,seamlessLawn903:true,laneWidth903:78,mainRoadWidth903:176,softYard903:true,noPlazaGoldRing903:true,
     districts:10,plots:1000,actualPlateGround:true,
     actualStoneRoads:true,actualPlotYards:true,
     wholePlateTiled:false,ghostBuildings:false,

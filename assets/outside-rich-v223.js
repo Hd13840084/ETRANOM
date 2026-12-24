@@ -224,10 +224,8 @@ drawEnvSpriteAt('oak',px-430,py+90,210,3);drawEnvSpriteAt('pine',px+430,py+70,19
 label(px,py-560,'🌸 باغ شکوفه','#ffd7ea',24,true)}
 else if(d===3){drawLandmarkPiece865(outLandmarkPlates865.iron,[755,85,1025,305],px,py+130,2.3);label(px,py-420,'⛏️ معدن آهن سرد','#ffe9a8',24,true)}
 else if(d===4){drawLandmarkPiece865(outLandmarkPlates865.iron,[1005,235,1375,565],px,py+130,1.8);label(px,py-520,'🗿 خرابه و غار','#ffe9a8',24,true)}
-else if(d===5){/* v585 farm curved crop rows, no hard field rectangle */
-for(let i=0;i<6;i++){x.strokeStyle=i%2?'rgba(201,168,76,.85)':'rgba(154,168,88,.85)';
-x.lineWidth=42;x.lineCap='round';x.beginPath();x.moveTo(px-560,py-136+i*58);
-x.quadraticCurveTo(px,py-162+i*58,px+560,py-136+i*58);x.stroke()}
+else if(d===5){/* v903 actual Grainfield garden plate, procedural crop strokes deleted */
+if(window.__drawFarm903)window.__drawFarm903(px,py);
 drawLandmarkPiece865(outLandmarkPlates865.grain,[945,915,1335,1185],px+620,py+150,1.7);label(px+620,py-360,'🌾 انبار مزرعه','#ffe9a8',24,true)}
 else if(d===6){drawRealPiece866(outRealPlates866.swamp,[920,290,1320,520],px+360,py+150,1120);
 drawRealPiece866(outRealPlates866.swamp,[1160,410,1290,500],px+180,py+360,320);
@@ -306,44 +304,16 @@ function drawRichPlot(d,p,q){const occ=outOcc892(d,p);
 const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
 const pal=OUT_PAL[d-1];
 if(!window.__plotBand857)drawRichPlotGround900(d,p,q);
-/* fence with gate gap at bottom center */
-/* v587 plot fence rounded corners + open entrance, no hard frame */
-x.strokeStyle='#9a7448';x.lineWidth=7;x.lineJoin='round'; /* v714 warm timber fence, no dark grey grid */
-x.beginPath();x.roundRect(q.x-165,q.y-165,330,330,26);x.stroke();
-x.fillStyle=pal.g;x.beginPath();x.ellipse(q.x,q.y+165,48,12,0,0,7);x.fill();
-/* v668 fence tapered posts follow rounded yard; 330 wide leaves a real
-   lane between neighbouring plots instead of a 10px squeeze. */
-for(let px=q.x-165;px<=q.x+165;px+=46){
-outPoly([[px-6,q.y-150],[px-4,q.y-180],[px+4,q.y-180],[px+6,q.y-150]],'#8a6844');
-if(Math.abs(px-q.x)>48)outPoly([[px-6,q.y+180],[px-4,q.y+150],[px+4,q.y+150],[px+6,q.y+180]],'#8a6844')}
-for(let py=q.y-165;py<=q.y+165;py+=46){
-outPoly([[q.x-178,py+6],[q.x-150,py+4],[q.x-150,py-4],[q.x-178,py-6]],'#8a6844');
-outPoly([[q.x+150,py+6],[q.x+178,py+4],[q.x+178,py-4],[q.x+150,py-6]],'#8a6844')}
-/* sign board */
-outLine([[q.x+133,q.y+158],[q.x+133,q.y+96]],11,'#5a4030');
-outPoly([[q.x+82,q.y+66],[q.x+186,q.y+62],[q.x+182,q.y+106],[q.x+86,q.y+110]],'#a87f52');
-if(window.__plotBand857&&(mine||occ||dist(q.x,q.y,hero.x,hero.y)<520))label(q.x+134,q.y+86,'قطعه '+fa(p),'#fff2c4',19,true); /* v829 no duplicate far labels */
+/* v903 actual env fence/sign pieces exactly like settlement props;
+   procedural rounded-rect fence, tapered posts and polygon sign deleted.
+   Collision remains the drawn rounded fence footprint with gate open. */
+if(window.__drawPlotFence903)window.__drawPlotFence903(d,p,q,mine,occ);
 const building253=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
-if((occ||mine)&&!building253&&(mine?myPlot().type:occ.house_type)>0){const t=(mine?myPlot().type:occ.house_type)||0 /* v744 empty plot is not a finished cabin */; /* v283 one house entity: construction stage replaces finished house, never both */
-const size=Math.min(330,300+Math.min(19,t-1)*4) /* v744 house never overlaps neighbours */;
-x.fillStyle='rgba(0,0,0,.30)';x.beginPath();x.moveTo(q.x-size*.42,q.y+26);x.lineTo(q.x+size*.42,q.y+26);x.lineTo(q.x+size*.42+72,q.y+62);x.lineTo(q.x-size*.42+72,q.y+62);x.closePath();x.fill();
-outShadow(q.x,q.y+30,size*.44);
-/* v591 house stone foundation tapered + individual stones */
-outPoly([[q.x-size*.42,q.y+40],[q.x-size*.38,q.y+14],[q.x+size*.38,q.y+14],[q.x+size*.42,q.y+40]],'#6d6257');
-for(let px=q.x-size*.38;px<q.x+size*.36;px+=36)outEllipse(px+14,q.y+27,17,7,'#857768');
-if(plateReady(houseAtlas)){const col=(t-1)%5,row=Math.floor((t-1)/5);
-x.save();if(hero.y<q.y+26&&hero.y>q.y-size&&Math.abs(hero.x-q.x)<size*.42)x.globalAlpha=.42; /* v902 hero readable behind house, exactly city/settlement piece */
-x.drawImage(houseAtlas,col*200,row*200,200,200,
-q.x-size/2,q.y-size+34,size,size);x.restore()}
-else{ /* v622 loading house body: tapered walls, tiled roof, arch door, warm windows */
-outPoly([[q.x-size*.38,q.y+22],[q.x-size*.32,q.y-size*.48],[q.x+size*.32,q.y-size*.48],[q.x+size*.38,q.y+22]],t>=16?'#e8dcc4':'#c8a878');
-outPoly([[q.x-size*.46,q.y-size*.44],[q.x,q.y-size*.86],[q.x+size*.46,q.y-size*.44],[q.x+size*.34,q.y-size*.34],[q.x,q.y-size*.68],[q.x-size*.34,q.y-size*.34]],t>=16?'#2b1d4a':'#a84a32');
-outPoly([[q.x-34,q.y+22],[q.x-30,q.y-72],[q.x,q.y-104],[q.x+30,q.y-72],[q.x+34,q.y+22]],'#3a2818');
-for(const wx of[-size*.22,size*.22])outEllipse(q.x+wx,q.y-size*.28,24,30,'#ffd75e')}
-x.strokeStyle='rgba(255,215,94,.8)';x.lineWidth=4;
-x.beginPath();x.ellipse(q.x,q.y+42,58,18,0,0,7);x.stroke();
-if(!window.__plotBand857)label(q.x,q.y-size-6,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?occ.hero_name+' — ':''))+
-HOUSE_TYPES[t-1],'#ffe9a8',21,true)}
+if((occ||mine)&&!building253&&(mine?myPlot().type:occ.house_type)>0){
+const t=(mine?myPlot().type:occ.house_type)||0;
+if(window.__plotBand857!==true&&window.__drawHouse903)
+  window.__drawHouse903(d,p,q,t,mine,occ); /* v903 cut body entity, never atlas photo */
+}
 if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&dist(hero.x,hero.y,q.x,q.y)<760&&typeof drawEnvSpriteAt==='function'){
 if(window.__plotBand857===true){drawEnvSpriteAt('lantern',q.x-138,q.y+112,86,d*3+p);drawEnvSpriteAt(d%2?'flower':'stone',q.x+112,q.y+132,78,d*5+p);
 drawEnvSpriteAt('bench',q.x-118,q.y+58,92,d+p);drawEnvSpriteAt('barrel',q.x+128,q.y+64,76,d*7+p);
@@ -456,5 +426,6 @@ const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
    behind-house ground stay walkable under the depth-sorted house. */
 if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&(dist(px,py,pq.x-138,pq.y+112)<15||dist(px,py,pq.x+112,pq.y+132)<14||dist(px,py,pq.x-118,pq.y+58)<30||dist(px,py,pq.x+128,pq.y+64)<22||dist(px,py,pq.x-64,pq.y+158)<15||dist(px,py,pq.x+64,pq.y+158)<15))return true; /* v894 drawn yard lantern/flower/bench/barrel + gate lantern footprints, garden soft, gate/path open */
 const building891=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
-if(((occ||mine)&&(mine?myPlot().type:occ.house_type)>0||building891)&&fx<170&&fy>-34&&fy<38&&!(fx<48&&fy>8))return true} /* v891 construction front band solid, entrance/yard/behind open; empty plot no invisible house */
+if(((occ||mine)&&(mine?myPlot().type:occ.house_type)>0||building891)&&fx<150&&fy>-18&&fy<40&&!(fx<44&&fy>6))return true; /* v903 house/construction body footprint, entrance corridor + yard + behind open */
+if(building891&&(dist(px,py,pq.x-178,pq.y+18)<18||dist(px,py,pq.x+178,pq.y+18)<18||dist(px,py,pq.x-132,pq.y+72)<24||dist(px,py,pq.x+132,pq.y+72)<24))return true} /* v903 scaffold posts + material piles solid */
 return false};

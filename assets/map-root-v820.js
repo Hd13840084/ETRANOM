@@ -127,7 +127,7 @@
     const [x0,y0,x1,y1]=box,dx=x0*sx,dy=y0*sy,dw=(x1-x0)*sx,dh=(y1-y0)*sy;
     const behind=hero.x>dx&&hero.x<dx+dw&&
       hero.y>dy+dh*.30&&hero.y<dy+dh-6;
-    x.save();if(behind&&!box.noFade902)x.globalAlpha=.42; /* v902 hero readable behind roof/gate, exact city/settlement fade */
+    x.save();if(behind&&!box.noFade902)x.globalAlpha=box.gate903?.22:.42; /* v903 east rock/gate never hides hero; buildings .42 */
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
     x.drawImage(pieceCanvas(plate,box),dx,dy,dw,dh);x.restore()}
   function drawGround(empty,cam,mw,mh,sx,sy,bg,plate){
@@ -222,8 +222,8 @@
      [925,1125,48,26],[945,1065,55,34],[1160,1190,38,24],
      [345,1225,24,16],[620,625,42,20],[825,625,42,20],
      [620,735,42,20],[825,735,42,20]],
-    depth:[[845,790,1175,925],[415,1110,620,1295],
-     [745,1150,1345,1345],[195,735,270,790],[830,360,880,410],
+    depth:[[845,875,1175,925],[415,1240,620,1295],
+     [745,1285,1345,1345],[195,735,270,790],[830,360,880,410], /* v903 front fence strips only: whole pen/garden strip covered hero inside */
      [1010,620,1060,670],[1140,705,1190,755]]},
    rootwood:{seg:[[790,505,1010,585],[1010,585,1085,655],
      [790,505,790,585],[610,1040,760,1180],[760,1180,1130,1210],
@@ -234,8 +234,8 @@
      [915,1145,34,24],[590,320,80,36],[760,430,80,36],
      [475,475,38,24],[1135,545,28,18],[1105,1015,38,24],
      [965,1085,38,24],[625,760,55,26],[590,845,55,26]],
-    depth:[[780,560,1095,675],[600,1030,1140,1225],
-     [660,1030,960,1180],[820,760,1210,945]]},
+    depth:[[780,625,1095,675],[600,1175,1140,1225],
+     [660,1130,960,1180],[820,895,1210,945]]} /* v903 front strips only */,
    ironhollow:{seg:[],
     ell:[[600,430,28,18],[390,500,42,26],[565,535,42,26],
      [800,345,62,38],[930,445,42,34],[1285,500,42,34],
@@ -243,8 +243,8 @@
      [190,1065,62,38],[330,1175,62,38],[505,1195,62,38],
      [820,1145,38,24],[955,1165,38,24],[1090,1085,95,34],
      [1245,1015,95,34]],
-    depth:[[760,300,850,390],[900,400,1320,560],
-     [140,1000,580,1240],[790,1090,980,1200],[1030,980,1330,1120]]}};
+    depth:[[760,340,850,390],[900,510,1320,560],
+     [140,1190,580,1240],[790,1150,980,1200],[1030,1070,1330,1120]]}}; /* v903 front strips only */
   function bakedSolid902(sceneId,px,py,sx,sy){
     const d=BAKED902[sceneId];if(!d)return false;
     const qx=px/sx,qy=py/sy;
@@ -268,7 +268,7 @@
     for(const key in CITY.boxes){
       const box=CITY.boxes[key];
       ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
-        f:()=>{if(bothReady)drawPiece(plate,box,sx,sy);
+        f:()=>{if(bothReady){if(key.startsWith('gate'))box.gate903=true;drawPiece(plate,box,sx,sy)};
           if(key==='fountain')drawFountain()}})}
     livingEnts(ents,'city');runEnts(ents,cam);
     for(const b of B)
@@ -324,7 +324,11 @@
   solidAt=function(px,py){
     if(scene==='city'){
       const sx=WORLD.w/CITY.pw,sy=WORLD.h/CITY.ph;
-      const nearGate=GATES.some(g=>dist(px,py,g.x,g.y)<64);
+      const nearGate=GATES.some(g=>{
+        const side=g.id==='west'||g.id==='east';
+        return side?Math.abs(py-g.y)<46&&Math.abs(px-g.x)<120
+          :Math.abs(px-g.x)<46&&Math.abs(py-g.y)<120});
+      /* v903 doorway corridor only: hero climbed wall/rock beside gate */
       if(!nearGate){
         if(typeof colInPoly==='function'&&!colInPoly(px,py,WALL_POLY))
           return true;
@@ -333,6 +337,8 @@
           if(typeof colSeg==='function'&&
              colSeg(px,py,a[0],a[1],b[0],b[1])<20)return true}}
       for(const g of GATES){const side=g.id==='west'||g.id==='east';
+        if(side&&Math.abs(px-g.x)<118&&Math.abs(py-g.y)<92&&
+           Math.abs(py-g.y)>=46)return true; /* v903 drawn east/west rock body */
         for(const s of[-82,82]){
           const gx=side?g.x:g.x+s,gy=side?g.y+s:g.y+16;
           if(dist(px,py,gx,gy)<25)return true}}
@@ -386,8 +392,8 @@
       S.heroName||'قهرمان';
     let cats=labelQueue.filter(l=>l.text.includes('گربه'));
     const nearestCat=cats.sort((a,b)=>a.d-b.d)[0];
-    const items=labelQueue.filter(l=>
-      !l.text.includes('گربه')||l===nearestCat)
+    const items=labelQueue.filter(l=>(l.d<620||l.text===heroName)&&
+      (!l.text.includes('گربه')||l===nearestCat)) /* v903 label FPS */
       .sort((a,b)=>(b.text===heroName)-(a.text===heroName)||a.d-b.d);
     labelQueue.length=0;
     for(const l of items){
@@ -462,6 +468,6 @@
     templeReal:true,enchanterReal:true,duplicateDraw:false,
     invisibleEnvCollision:false,labelAntiOverlap:true,
     nearestCatOnly:true,heroRingFrontBack:true,badgeUrlMatch:true,
-    fpsP10:true,lazySettlements:true,bakedBodies902:true,roofGateFade902:.42,richCityV291Applied:false,
+    fpsP10:true,lazySettlements:true,bakedBodies902:true,roofGateFade902:.42,frontStrips903:true,gateFade903:.22,wallCorridor903:true,scale903:true,richCityV291Applied:false,
     interiorV721Applied:true,newSql:false,extraButton:false};
 })();

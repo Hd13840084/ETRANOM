@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/profession-paths-v890.js','utf8');
 assert(html.includes('profession-paths-v890'));
-assert(html.includes('FPS — • v902'));
+assert(html.includes('FPS — • v903'));
 assert(html.includes('professionPathsDerived890'));
 assert(html.includes('prof:null,ach:null,profPath890:null'));
 let panel='',toasts=[];
@@ -52,7 +52,7 @@ console.log('profession-paths-v890 ok: three Toren profession disciplines, earne
 const settle=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
 const cityIn=fs.readFileSync('assets/city-interiors-v848.js','utf8');
 const mapRoot=fs.readFileSync('assets/map-root-v820.js','utf8');
-assert(html.includes('hero.y,132,hero.dir'));
+assert(html.includes('hero.y,96,hero.dir'));
 assert(html.includes('perfScale<.4?160:90'));
 assert(html.includes('routing sidesteps instead of cancelling'));
 assert(settle.includes("guest:[.38,.90]"));

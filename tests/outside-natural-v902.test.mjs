@@ -3,9 +3,9 @@ import fs from 'node:fs';
 const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-natural-v902.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-natural-v902/);
-assert.match(idx,/FPS — • v902/);
-assert.match(idx,/outside-natural-v902\.js\?v=902/);
+assert.match(idx,/2026-12-24-outside-natural-v903/);
+assert.match(idx,/FPS — • v903/);
+assert.match(idx,/outside-natural-v902\.js\?v=903/);
 /* black-screen root: deferred scripts ready, auth always released,
    scene/minimap/findNear faults isolated from the FPS-only page */
 assert.match(idx,/document\.readyState==='loading'.*DOMContentLoaded/s);
@@ -35,8 +35,7 @@ assert.match(mod,/drawGround=function/);
 assert.match(mod,/drawRoads=function/);
 /* clean audited crops: no ghost person/fence/hive/barrel tiled,
    no district tint wash, chunk cache + visible road segment FPS */
-for(const c of ['[544,326,634,416]','[84,174,174,264]',
- '[495,615,575,695]','[564,1036,654,1126]','[680,280,740,370]'])
+for(const c of ['[920,650,960,690]','[680,280,740,370]']) /* v903 pure lawn, former hedge/path crops deleted */
   assert.ok(mod.includes(c),c);
 for(const ghost of ['[520,430,610,520]','[790,285,880,375]',
  '[760,760,920,900]','[850,760,1010,900]'])
@@ -47,11 +46,11 @@ assert.doesNotMatch(mod,/globalAlpha=\.14/);
 assert.match(mod,/fill only the visible segment/);
 assert.match(mod,/readySig902/);
 assert.match(mod,/drawRichPlotGround900=function/);
-assert.match(mod,/roadStrip902\(true,r\.x\+r\.w\/2,y,r\.w,92,vx0,vy0,vx1,vy1\)/);
+assert.match(mod,/roadStrip902\(true,r\.x\+r\.w\/2,y,r\.w,78,vx0,vy0,vx1,vy1\)/);
 assert.match(mod,/extraButton:false,newSql:false/);
 assert.match(mod,/richCityV291Applied:false/);
 /* building/house/landmark depth fade exactly city/settlement .42 */
-assert.ok((rich.match(/globalAlpha=\.42/g)||[]).length>=4);
+assert.ok((rich.match(/globalAlpha=\.42/g)||[]).length>=3); /* v903 house fade in v903 module */
 assert.doesNotMatch(rich,/globalAlpha=\.55/);
 new Function(mod);
 const inline=[...idx.matchAll(/<script>([\s\S]*?)<\/script>/g)]
@@ -67,8 +66,8 @@ const render=fs.readFileSync(new URL('../assets/outside-render-root-v900.js',imp
 const headers=fs.readFileSync(new URL('../_headers',import.meta.url),'utf8');
 assert.ok(idx.includes("textContent='FPS — • '+want[0]"));
 assert.match(headers,/\/\*\.html[\s\S]*Cloudflare-CDN-Cache-Control: no-store/);
-assert.match(idx,/hero\.x,hero\.y,116,hero\.dir/);
-assert.match(unified,/heroVisibleScale902:116,npcVisibleScale902:132/);
+assert.match(idx,/hero\.x,hero\.y,96,hero\.dir/); /* v903 live scale */
+assert.match(unified,/heroVisibleScale902:96,npcVisibleScale902:108/);
 assert.match(mapRoot,/bakedBodies902:true,roofGateFade902:\.42/);
 assert.match(mapRoot,/bakedSolid902\(scene,px,py,sx,sy\)/);
 assert.match(mapRoot,/strip\.noFade902=true/);
