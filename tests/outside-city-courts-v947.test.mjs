@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v962/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v963/);
 assert.match(idx,/outside-city-detail-v946\.js\?v=959"><\/script><script defer src="assets\/outside-city-courts-v947\.js\?v=959/);
 const src=read('assets/outside-city-courts-v947.js');
 assert.match(src,/caretakers:100/);

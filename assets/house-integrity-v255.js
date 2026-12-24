@@ -25,7 +25,10 @@ applyCloudCityState=function(city){
     S.houseBuild={district:b.district,plot:b.plot,type:b.type,stage:b.stage,
       delivered,complete:!!b.complete,
       place:[-1,0,1].includes(b.place)?b.place:0,
-      readyAt:isFinite(b.readyAt)?Math.max(0,+b.readyAt):0};
+      readyAt:isFinite(b.readyAt)?Math.max(0,+b.readyAt):0,
+      cancelled963:b.cancelled963&&Number.isInteger(b.cancelled963.type)&&
+        Number.isInteger(b.cancelled963.stage)?{type:b.cancelled963.type,
+        stage:b.cancelled963.stage,at:+b.cancelled963.at||0}:undefined};
   }
   hud();
 };

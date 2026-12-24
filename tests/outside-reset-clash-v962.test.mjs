@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v962/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=962/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v963/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=963/);
 const reset=read('assets/outside-reset-clash-v959.js');
 /* v962 Clash cancel: existing panel only, two-step, full refund */
 assert.match(reset,/v962 Clash cancel/);
-assert.match(reset,/window\.cancelHouseBuild962=function/);
+assert.match(reset,/window\.cancelHouseBuild962=async function/);
 assert.match(reset,/cancelArm962=Date\.now\(\)/);
 assert.match(reset,/Date\.now\(\)-cancelArm962>15000/);
 assert.match(reset,/matGive962\(m\.key,got\)/);

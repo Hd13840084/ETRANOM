@@ -14,15 +14,37 @@
       const uid502=accountId502();
       stateFlight784=(async()=>{
         try{
-          const {data,error}=await supabase.rpc('etranom_house_state_v784');
+          let {data,error}=await supabase.rpc('etranom_house_state_v963');
+          if(error){const fb=await supabase.rpc('etranom_house_state_v784');
+            data=fb.data;error=fb.error}
           if(error||!data||!accountCurrent502(uid502))return;
           if(!data.plot){S.plot=null;S.houseBuild=null;return}
           S.plot={district:data.plot.district,plot:data.plot.plot,
             type:Math.max(0,Math.min(20,Math.floor(+data.plot.house_type)||0))};
-          if(data.build){
+          const local963=S.houseBuild&&S.houseBuild.district===S.plot.district&&
+            S.houseBuild.plot===S.plot.plot?S.houseBuild:null;
+          const tomb963=local963&&local963.cancelled963;
+          if(data.build&&tomb963&&!data.build.complete&&
+             tomb963.type===data.build.house_type&&
+             tomb963.stage===data.build.stage){
+            /* v963: cancelled build never resurrects from a stale
+               server row while the cancel SQL is not yet executed */
+            S.houseBuild=local963;
+          }else if(data.build){
+            const same963=local963&&!local963.complete&&
+              local963.type===data.build.house_type&&
+              local963.stage===data.build.stage;
+            const del963=data.delivered&&Object.keys(data.delivered).length?
+              data.delivered:(same963?local963.delivered||{}:{});
             S.houseBuild={district:data.build.district,plot:data.build.plot,
               type:data.build.house_type,stage:data.build.stage,
-              delivered:data.delivered||{},complete:!!data.build.complete};
+              delivered:del963,complete:!!data.build.complete,
+              place:[-1,0,1].includes(data.build.place)?data.build.place:
+                (same963&&[-1,0,1].includes(local963.place)?local963.place:0),
+              readyAt:isFinite(data.build.readyAt)&&+data.build.readyAt>0?
+                +data.build.readyAt:(same963?+local963.readyAt||0:0)};
+          }else if(local963&&local963.cancelled963){
+            S.houseBuild=local963;
           }else if(!S.plot.type){
             S.houseBuild={district:S.plot.district,plot:S.plot.plot,type:0,
               stage:5,delivered:{},complete:true};

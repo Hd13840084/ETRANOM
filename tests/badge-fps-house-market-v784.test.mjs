@@ -17,7 +17,7 @@ assert(s.includes('1200000?380000:650000'),'clarity budget v792');
 assert(s.includes("1200000?.3:.5"),'clarity floor v792');
 assert(e.includes('perfScale<.3?Math.ceil(base*.5)'),'env halved severe');
 // house server state + market sweep client, fail soft
-assert(s.includes('assets/audit-fixes-v784.js?v=784'));
+assert(s.includes('assets/audit-fixes-v784.js?v=963'));
 assert(j.includes("rpc('etranom_house_state_v784')"));
 assert(j.includes("rpc('etranom_market_expire_v784')"));
 assert(j.includes('richCityV291Applied:false'));

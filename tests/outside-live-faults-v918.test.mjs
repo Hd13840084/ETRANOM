@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-live-faults-v918.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v962/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v963/);
 assert.match(idx,/outside-live-faults-v918\.js\?v=929/);
 assert.match(idx,/outside-quarter-halls-v917\.js\?v=959"><\/script><script defer src="assets\/outside-live-faults-v918\.js\?v=929"><\/script>/);
 /* minimap larger, tracker fits beside it, never clipped */

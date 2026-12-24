@@ -68,7 +68,7 @@
     place959=Math.max(-1,Math.min(1,Math.floor(+v)||0));
     const b=typeof houseBuildState253==='function'?
       houseBuildState253():null;
-    if(b){b.place=place959;save()} /* v961 rearrange after complete too, like Clash */
+    if(b){b.place=place959;save();syncBuild963(b)} /* v961 rearrange after complete too, like Clash */
     toast('جای ساختمان در زمین: '+
       (place959<0?'غرب زمین':place959>0?'شرق زمین':'وسط زمین'));
     const m=myPlot();
@@ -86,6 +86,16 @@
   function clock959(sec){
     const m=Math.floor(sec/60),s=sec%60;
     return fa(m)+':'+(s<10?'۰':'')+fa(s);
+  }
+  /* v963: placement + stage timer are server state too, so a
+     reload/new device keeps the Clash build exactly; fail-soft
+     until database/etranom-outside-clash-cancel-v963.sql runs */
+  function syncBuild963(b){
+    if(!b||typeof houseRpc255!=='function')return;
+    houseRpc255('etranom_house_build_sync_v963',
+      {p_place:[-1,0,1].includes(b.place)?b.place:0,
+       p_ready_at_ms:Math.max(0,Math.floor(+b.readyAt||0))})
+      .catch(()=>{});
   }
   const prevCarpenter959=showCarpenter;
   showCarpenter=function(d,p){
@@ -165,7 +175,7 @@
     const rem=remain959(b);
     if(!b.readyAt){
       b.readyAt=Date.now()+stageSeconds959(b.type,stage)*1000;
-      save();
+      save();syncBuild963(b);
       toast('🏗️ ساخت مرحله '+fa(stage)+' شروع شد — '+
         clock959(stageSeconds959(b.type,stage))+' طول می‌کشد.');
       showHouseBuild253(d,p);return;
@@ -174,7 +184,7 @@
       toast('⏳ هنوز در حال ساخت است — '+clock959(rem)+' مانده.');
       showHouseBuild253(d,p);return;
     }
-    b.readyAt=0;
+    b.readyAt=0;syncBuild963(b);
     await prevBuildStage959(d,p);
     const b2=typeof houseBuildState253==='function'?
       houseBuildState253():null;
@@ -194,7 +204,7 @@
       S.loot.shard=(S.loot.shard||0)+n}
     else{S.mats=S.mats||{};S.mats[key]=(S.mats[key]||0)+n}
   }
-  window.cancelHouseBuild962=function(d,p){
+  window.cancelHouseBuild962=async function(d,p){
     const b=typeof houseBuildState253==='function'?
       houseBuildState253():null;
     if(!b||b.complete||!b.type)
@@ -206,14 +216,35 @@
       showHouseBuild253(d,p);return;
     }
     cancelArm962=0;
-    let refunded=0;
-    for(const m of houseStageMats(b.type,b.stage+1)){
-      const got=Math.min(m.n,(b.delivered||{})[m.key]||0);
-      matGive962(m.key,got);refunded+=got;
-    }
     const keep=myPlot()?myPlot().type||0:0;
+    const tomb963={type:b.type,stage:b.stage,at:Date.now()};
+    let refunded=0,server963=false;
+    if(typeof houseFlush255==='function'&&
+       typeof houseRpc255==='function'){
+      await houseFlush255();
+      const r=await houseRpc255(
+        'etranom_house_build_cancel_v963',{});
+      if(r&&r.ok&&r.data&&r.data.cancelled){
+        server963=true;
+        const ref=r.data.refunded||{};
+        for(const k of Object.keys(ref)){
+          matGive962(k,Math.max(0,Math.floor(+ref[k])||0));
+          refunded+=Math.max(0,Math.floor(+ref[k])||0);
+        }
+      }else if(r&&!r.ok&&!r.missing&&!r.offline&&!r.stale){
+        return toast('سرور لغو ساخت را تأیید نکرد؛ ساخت سر جایش ماند و چیزی کم نشد.');
+      }
+    }
+    if(!server963){
+      for(const m of houseStageMats(b.type,b.stage+1)){
+        const got=Math.min(m.n,(b.delivered||{})[m.key]||0);
+        matGive962(m.key,got);refunded+=got;
+      }
+    }
     S.houseBuild={district:d,plot:p,type:keep,stage:5,
-      delivered:{},complete:true,place:b.place||0};
+      delivered:{},complete:true,place:b.place||0,
+      cancelled963:tomb963};
+    if(typeof houseSyncLegacy255==='function')houseSyncLegacy255();
     if(typeof hud==='function')hud();
     save();
     toast('🛑 ساخت لغو شد؛ '+fa(refunded)+
@@ -659,6 +690,9 @@
     return prevInteract959();
   };
 
+  window.__outsideReset963={serverCancel963:true,cancelTombstone963:true,
+    timerPlacementServer963:true,stateDeliveredStage963:true,
+    sqlFile963:'database/etranom-outside-clash-cancel-v963.sql'};
   window.__outsideReset962={cancelBuild962:true,cancelRefund962:true,cancelTwoStep962:true,builderFreed962:true};
   window.__outsideReset961={timerRisesStructure961:true,builderNpc961:true,progressBar961:true,rearrangeAfterComplete961:true};
   window.__outsideReset960={cleanFrameCap960:true,cameraCull960:true,placementMovesHouse960:true};
