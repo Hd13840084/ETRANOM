@@ -1,0 +1,11 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const idx=read('index.html'),r=read('assets/region-masterpiece-v809.js'),o=read('assets/outside-rich-v223.js');
+assert(idx.includes('2026-12-24-region-outside-depth-v855'));
+assert(r.includes('no fake light-pool ellipse'));
+assert(!r.includes("x.strokeStyle='#6d4f30'"));
+assert(r.includes('no dark overlay ellipse'));
+assert(o.includes('drawRichPlotBand855'));
+assert(o.includes('fence collision follows the drawn rounded rect'));
+assert(o.includes('pq.x+133,pq.y+150'));
+console.log('region-outside-depth-v855 ok');

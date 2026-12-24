@@ -51,9 +51,7 @@
     const ds=gates.map(g=>dist(hero.x,hero.y,g.x,g.y));
     const mn=Math.min(...ds);
     gates.forEach((g,gi)=>{const d=ds[gi];if(d>620)return;
-      x.save();x.fillStyle='rgba(255,190,80,'+
-        (clamp(1-d/620,0,1)*(.26+Math.sin(T*3)*.06))+')';
-      x.beginPath();x.ellipse(g.x,g.y,72,48,0,0,7);x.fill();x.restore();
+      /* v855 no fake light-pool ellipse over the actual plate */
       if(d<430&&d===mn)label(g.x,g.y-150,g.t,'#ffd75e',20)});
   }
   function nearRing(){
@@ -174,14 +172,7 @@
           x.ellipse(0,10,86,26,0,0,7);x.fill();
           x.strokeStyle='rgba(255,207,77,.55)';x.lineWidth=3;
           x.beginPath();x.ellipse(0,6,78,23,0,0,7);x.stroke();
-          x.strokeStyle='#6d4f30';x.lineCap='round';
-          for(let k=0;k<9;k++){x.lineWidth=5;x.beginPath();
-            x.moveTo(-58+k*13,8);
-            x.quadraticCurveTo(-30+k*8,-16,8+k*6,4);x.stroke()}
-          for(const ex of[-24,0,24]){x.fillStyle='#e8dcc0';
-            x.beginPath();x.ellipse(ex,-8,13,17,.2,0,7);x.fill();
-            x.fillStyle='rgba(122,74,50,.55)';x.beginPath();
-            x.ellipse(ex-3,-12,3,4,0,0,7);x.fill()}
+          /* v855 nest is the plate ground + ring only, no procedural sticks/eggs over it */
           x.restore();
           label(hx,hy-58,'لانه هیولاها','#ffd75e',17)}})}
     }
@@ -198,11 +189,10 @@
     const b=bossRoom,R=REGIONS[b.r-1];
     drawPlateGround(regionPlateFor('z'+b.r+'_'+b.zi,'high'),
       BG[b.r-1],cam);
-    x.save();x.fillStyle='rgba(10,6,24,.30)';x.beginPath();
-    x.ellipse(1024,1050,880,700,0,0,7);x.fill();
+    x.save();/* v855 no dark overlay ellipse over boss plate */
     x.strokeStyle=b.kind==='boss'?'rgba(255,207,77,.8)':
       'rgba(192,122,255,.8)';
-    x.lineWidth=8;x.beginPath();
+    x.lineWidth=5;x.beginPath();
     x.ellipse(1024,1050,850,672,0,0,7);x.stroke();x.restore();
     label(1024,408,(b.kind==='boss'?'👑 تالار باس منطقه':
       '🚪 اتاق مینی‌باس')+' — '+b.def.name,'#ffe9a8',34,true);

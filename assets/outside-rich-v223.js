@@ -239,6 +239,10 @@ outPoly([[px-130,py-80],[px,py-180],[px+130,py-80]],
 ['#a84a32','#3d6d8a','#6d4a8a','#3d7a4a'][i%4]);
 for(let j=0;j<4;j++)outEllipse(px-64+j*44,py-40,17,20,['#ffe9a8','#ffb7d5','#9fe8ff','#c8ffb0'][j])}
 label(cx,cy-470,'⛲ میدان مرکزی و بازارچهٔ بازیکن‌ها','#ffd75e',30,true)}
+function drawRichPlotBand855(d,p,q,front){
+x.save();x.beginPath();
+if(front)x.rect(q.x-260,q.y+40,520,220);else x.rect(q.x-260,q.y-420,520,460);
+x.clip();drawRichPlot(d,p,q);x.restore()}
 function drawRichPlot(d,p,q){const occ=outsidePlots.find(v=>v.district===d&&v.plot===p);
 const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
 const pal=OUT_PAL[d-1];
@@ -313,7 +317,8 @@ if(r.x+r.w<vx0-700||r.x>vx1+700||r.y+r.h<vy0-700||r.y>vy1+700)continue;
 {const ls=outLandmarkSpot669(d);ents.push({y:ls[1]+60,x:ls[0],f:()=>drawLandmark(d)})} /* v701 landmark depth at its real baseline */
 for(let p=1;p<=100;p++){const q=plotPos(d,p);
 if(q.x<vx0||q.x>vx1||q.y<vy0||q.y>vy1)continue;
-ents.push({y:q.y+40,x:q.x,f:()=>drawRichPlot(d,p,q)})}}
+ents.push({y:q.y+40,x:q.x,f:()=>drawRichPlotBand855(d,p,q,false)});
+ents.push({y:q.y+165,x:q.x,f:()=>drawRichPlotBand855(d,p,q,true)}) /* v855 front fence/sign depth over hero behind it */}}
 /* sparse detailed props: env-props-v235 */
 if(OUT_W/2>vx0-800&&OUT_W/2<vx1+800&&OUT_H/2>vy0-800&&OUT_H/2<vy1+800)
 ents.push({y:OUT_H/2+40,x:OUT_W/2,f:drawCentralPlaza});
@@ -376,9 +381,12 @@ if(pq&&Math.abs(px-pq.x)<=178&&Math.abs(py-pq.y)<=178){
 /* v668 plot fence segments block, bottom gate gap stays open; the lane
    between neighbouring fences is real walking space. */
 const fx=Math.abs(px-pq.x),fy=py-pq.y;
-if(Math.abs(fy+165)<10&&fx<172)return true;
-if(Math.abs(fy-165)<10&&fx<172&&fx>=48)return true;
-if(Math.abs(fx-165)<10&&Math.abs(fy)<172)return true;
+/* v855 fence collision follows the drawn rounded rect (r26),
+   bottom gate gap open; sign post is a real footprint */
+{const cx=Math.max(fx-139,0),cy=Math.max(Math.abs(fy)-139,0);
+const rd=Math.hypot(cx,cy);
+if(Math.abs(rd-26)<10&&!(fy>140&&fx<48))return true;
+if(dist(px,py,pq.x+133,pq.y+150)<16)return true}
 const occ=outsidePlots.find(v=>v.district===pq.district&&v.plot===pq.plot);
 const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
 /* house front-wall band only, natural entrance step open, yard and
