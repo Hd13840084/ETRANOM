@@ -126,9 +126,9 @@
         if(Math.abs(hero.x-h.x)<1300&&Math.abs(hero.y-h.y)<1300)
           out.push({y:h.y+64,x:h.x,piece:true,f:()=>{
             if(dist(hero.x,hero.y,h.x,h.y)<1150)
-              label(h.x,h.y-172,'💛 قلب محله '+fa(q)+' — '+
+              label(h.x,h.y-206,'💛 قلب محله '+fa(q)+' — '+
                 (quarters?quarters.names[d-1][q-1]:'')+' — '+
-                CONTENT913[d-1][q-1],'#ffe9a8',21,true);
+                CONTENT913[d-1][q-1],'#ffe9a8',27,true);
           }});
       }
     }

@@ -126,9 +126,9 @@
         if(Math.abs(hero.x-e.x)<1300&&Math.abs(hero.y-e.y)<1300)
           out.push({y:e.y+56,x:e.x,piece:true,f:()=>{
             if(dist(hero.x,hero.y,e.x,e.y)<1150)
-              label(e.x,e.y-176,'🏡 محله '+fa(q)+' — '+
+              label(e.x,e.y-208,'🏡 محله '+fa(q)+' — '+
                 Q912[d-1][q-1]+' — قطعه '+fa((q-1)*20+1)+
-                ' تا '+fa(q*20),'#ffe9a8',22,true);
+                ' تا '+fa(q*20),'#ffe9a8',28,true);
           }});
       }
     }
