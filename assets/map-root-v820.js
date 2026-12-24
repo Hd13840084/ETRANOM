@@ -122,6 +122,29 @@
     mg.fillStyle=grad;mg.fillRect(0,0,w,h);
     g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);
     pieceCache.set(key,c);return c}
+  const pieceLowCache1047=new Map();
+  function pieceLow1047(plate,box,dw,dh){
+    /* v1047 live city FPS1-3: full-size building pieces were
+       medium-smoothing downscaled from hundreds of px every
+       frame. While struggling the same exact piece is pre-scaled
+       once to 35% (still above the tiny destination) and blitted;
+       the full piece returns when FPS is sustained. */
+    const full=pieceCanvas(plate,box);
+    const key=(box._k1039||(box._k1039=plate.src+'|'+box.join(',')))+'|low1047';
+    let c=pieceLowCache1047.get(key);
+    if(c)return c;
+    if(typeof document==='undefined'||!document.createElement)
+      return full;
+    c=document.createElement('canvas');
+    c.width=Math.max(2,Math.ceil(dw*.35));
+    c.height=Math.max(2,Math.ceil(dh*.35));
+    const g=c.getContext('2d');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';
+    g.drawImage(full,0,0,c.width,c.height);
+    pieceLowCache1047.set(key,c);
+    while(pieceLowCache1047.size>80)
+      pieceLowCache1047.delete(pieceLowCache1047.keys().next().value);
+    return c}
   function drawPiece(plate,box,sx,sy){
     if(!plateReady(plate))return;
     const [x0,y0,x1,y1]=box,dx=x0*sx,dy=y0*sy,dw=(x1-x0)*sx,dh=(y1-y0)*sy;
@@ -129,8 +152,9 @@
       hero.y>dy+dh*.30&&hero.y<dy+dh-6;
     const alpha1039=x.globalAlpha;
     if(behind&&!box.noFade902)x.globalAlpha=box.gate903?.22:.42; /* v903 east rock/gate never hides hero; buildings .42 */
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1039 live city FPS0-4: high smoothing+save/restore per piece */
-    x.drawImage(pieceCanvas(plate,box),dx,dy,dw,dh);
+    const low1047=typeof perfScale!=='undefined'&&perfScale<.62;
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality=low1047?'low':'medium'; /* v1039 live city FPS0-4: high smoothing+save/restore per piece */
+    x.drawImage(low1047?pieceLow1047(plate,box,dw,dh):pieceCanvas(plate,box),dx,dy,dw,dh);
     x.globalAlpha=alpha1039}
   function drawGround(empty,cam,mw,mh,sx,sy,bg,plate){
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
@@ -450,6 +474,38 @@
     l.px=px;l.py=py;l.text=text;l.acc=acc;l.size=size||19;
     l.d=dist(px,py,hero.x,hero.y);labelQueue.push(l)}; /* v1041 pooled city labels: fresh objects + filter/slice every frame cost city FPS */
   const labelWidth905=new Map();
+  const labelSpriteCache1047=new Map();
+  function labelSprite1047(text,fs,w,h,acc){
+    /* v1047 live city FPS1-3: every name plate re-rasterised its
+       Persian text + rounded plate every frame. The exact plate
+       is rasterised once per text/size/accent and blitted; it
+       stays glued to the same body/sign at the same screen place. */
+    if(typeof document==='undefined'||!document.createElement)
+      return null;
+    const s1047=Math.max(1,Math.min(2,
+      Math.round((typeof DPR!=='undefined'?DPR:1)*4)/4));
+    const key=fs+'|'+Math.round(w)+'x'+Math.round(h)+'|'+
+      (acc||'')+'|'+s1047+'|'+text;
+    let c=labelSpriteCache1047.get(key);
+    if(c){labelSpriteCache1047.delete(key);
+      labelSpriteCache1047.set(key,c);return c}
+    c=document.createElement('canvas');
+    c.width=Math.ceil(w*s1047);c.height=Math.ceil(h*s1047);
+    const g=c.getContext('2d');
+    g.scale(s1047,s1047);g.direction='rtl';
+    g.font='900 '+fs+'px Vazirmatn,Tahoma';
+    g.fillStyle='rgba(43,28,18,.88)';
+    g.beginPath();
+    if(g.roundRect)g.roundRect(1,1,w-2,h-2,9);
+    else g.rect(1,1,w-2,h-2);
+    g.fill();g.strokeStyle=acc||'#d4af37';g.lineWidth=2;g.stroke();
+    g.fillStyle='#fff3d6';g.textAlign='center';
+    g.textBaseline='middle';g.fillText(text,w/2,h/2);
+    labelSpriteCache1047.set(key,c);
+    while(labelSpriteCache1047.size>180)
+      labelSpriteCache1047.delete(
+        labelSpriteCache1047.keys().next().value);
+    return c}
   function flushLabels(){
     if(!labelQueue.length)return;
     const cam=camera(),placed=flushLabels._placed1041||(flushLabels._placed1041=[]);placed.length=0;
@@ -481,7 +537,6 @@
       const fs=Math.round(Math.max(14,Math.min(cap918,
         (isHero?21:l.size)*cam.z))); /* v944 integer font size: fractional text rasterised blurry, width cache churned */
       x.save();x.setTransform(DPR,0,0,DPR,0,0);
-      x.font='900 '+fs+'px Vazirmatn,Tahoma';
       /* v974 Persian plates read mirrored/reversed live when an
          emoji or Persian digit sat at a bidi boundary. Isolate
          every Persian plate in an explicit RTL embedding for
@@ -490,7 +545,7 @@
         '\u200f'+l.text+'\u200f':l.text;
       const wk=fs+'|'+drawText974;
       let tw905=labelWidth905.get(wk);
-      if(tw905===undefined){tw905=x.measureText(drawText974).width;
+      if(tw905===undefined){x.font='900 '+fs+'px Vazirmatn,Tahoma';tw905=x.measureText(drawText974).width;
         if(labelWidth905.size>240)labelWidth905.clear();
         labelWidth905.set(wk,tw905)}
       let w=tw905+fs*1.05,h=fs*1.36; /* v905 no measureText per label per frame */
@@ -515,11 +570,17 @@
       if(!placed1041){placed1041={};(placed._pool1041=placed._pool1041||[]).push(placed1041)}
       placed1041.sx=sx;placed1041.sy=sy;placed1041.w=w;placed1041.h=h;
       placed.push(placed1041);
-      x.direction='rtl';x.fillStyle='rgba(43,28,18,.88)';
-      x.beginPath();x.roundRect(sx-w/2,sy-fs*1.02,w,h,9);x.fill();
-      x.strokeStyle=l.acc||'#d4af37';x.lineWidth=2;x.stroke();
-      x.fillStyle='#fff3d6';x.textAlign='center';x.textBaseline='middle';
-      x.fillText(drawText974,sx,sy-fs*.34);x.restore()}} /* v944 text drawn once: 4px stroke under fill blurred every plate and doubled text cost */
+      const spr1047=labelSprite1047(drawText974,fs,w,h,l.acc);
+      if(spr1047){x.imageSmoothingEnabled=true;
+        x.imageSmoothingQuality='low';
+        x.drawImage(spr1047,sx-w/2,sy-fs*1.02,w,h)}
+      else{x.direction='rtl';x.fillStyle='rgba(43,28,18,.88)';
+        x.beginPath();x.roundRect(sx-w/2,sy-fs*1.02,w,h,9);x.fill();
+        x.strokeStyle=l.acc||'#d4af37';x.lineWidth=2;x.stroke();
+        x.fillStyle='#fff3d6';x.textAlign='center';
+        x.textBaseline='middle';
+        x.fillText(drawText974,sx,sy-fs*.34)}
+      x.restore()}} /* v944 text drawn once: 4px stroke under fill blurred every plate and doubled text cost */
   const prevFrame=frame;
   frame=function(now){labelQueue.length=0;try{prevFrame(now)}finally{flushLabels()}}; /* v900 labels flush even if a piece faults */
   /* hero ring: contact shadow + back arc before body, gold front arc

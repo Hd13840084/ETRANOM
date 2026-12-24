@@ -7,6 +7,18 @@
 const _bandCache=new Map(),_bandCacheMax=192; /* v288 bounded LRU */
 const _drawSpriteBands236=drawSpriteBands;
 drawSpriteBands=function(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,amp,lean){
+  /* v1047 live v1046 city FPS1-3 avg2-3 root: the 192-entry band
+     cache thrashes when every hero/NPC gait frame x 16 phases x
+     size misses, so each character allocated a canvas and drew
+     8 band slices inside the frame. While struggling, one blit
+     of the same real animated frame (legs/arms in the sheet,
+     bob/sway/foot shadows unchanged) and no canvas allocation;
+     the 8-band in-between returns when FPS is sustained. */
+  if(typeof perfScale!=='undefined'&&perfScale<.62){
+    const sway1047=Math.sin(phase*Math.PI*2)*amp*.45;
+    x.drawImage(img,sx,sy,sw,sh,dx+sway1047+(lean||0)*.5,dy,dw,dh);
+    return;
+  }
   const ph16=Math.round(((phase%1)+1)%1*16)%16;
   /* v288: source and destination height belong in the key; the old key
      could reuse a frame built for a different sprite rectangle. */
@@ -28,6 +40,7 @@ drawSpriteBands=function(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,amp,lean){
       _bandCache.delete(_bandCache.keys().next().value);
     _bandCache.set(key,cv)}
   x.drawImage(cv,dx-cv._pad,dy-4)};
+window.__fps1047={bandCacheBypassLow:true,animationKept:true,extraButton:false,newSql:false};
 window.__bandCacheReport=()=>({size:_bandCache.size,max:_bandCacheMax,
   keyIncludesSourceRect:true,lru:true});
 /* stronger planted-foot contact: darker twin shadows, body sunk to baseline */
