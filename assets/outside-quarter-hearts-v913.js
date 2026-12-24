@@ -59,8 +59,19 @@
   const ALL913=[];
   for(let d=1;d<=10;d++)for(let q=1;q<=5;q++)
     for(const p of props913(d,q))ALL913.push({...p,d,q});
-  const near913=(px,py,rad)=>ALL913.filter(p=>
-    Math.abs(p.x-px)<rad&&Math.abs(p.y-py)<rad);
+  const near913=(px,py,rad)=>{ /* v918 analytic candidates, no 450-prop scan per probe/frame (walking FPS) */
+    const out=[],dc=Math.floor(px/(OUT_W/5)),dr=py<OUT_H/2?0:1;
+    for(let dci=Math.max(0,dc-1);dci<=Math.min(4,dc+1);dci++)
+    for(let dri=Math.max(0,dr-1);dri<=Math.min(1,dr+1);dri++){
+      const d=dri*5+dci+1,r=districtRect(d);
+      if(px<r.x-rad||px>r.x+r.w+rad||py<r.y-rad||py>r.y+r.h+rad)continue;
+      const q=Math.min(5,Math.max(1,Math.floor((py-r.y-260)/1760)+1));
+      for(let qq=Math.max(1,q-1);qq<=Math.min(5,q+1);qq++){
+        const base=((d-1)*5+qq-1)*9;
+        for(let i=0;i<9;i++){const p=ALL913[base+i];
+          if(Math.abs(p.x-px)<rad&&Math.abs(p.y-py)<rad)out.push(p)}
+      }
+    }return out};
   function compass913(tx,ty){
     const dx=tx-hero.x,dy=ty-hero.y;
     if(Math.abs(dx)<90&&Math.abs(dy)<90)return'همین‌جا';

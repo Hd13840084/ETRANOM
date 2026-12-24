@@ -117,7 +117,8 @@
     x.beginPath();
     x.rect(a.x0,a.y-a.width/2+14,a.x1-a.x0,a.width-28);
     x.clip();
-    fillStone915(a.x0,a.y-a.width/2,a.x1,a.y+a.width/2);
+    fillStone915(Math.max(a.x0,hero.x-1700),a.y-a.width/2,
+      Math.min(a.x1,hero.x+1700),a.y+a.width/2); /* v918 camera-clipped stone, walking FPS */
     x.restore();
     x.save();
     x.globalAlpha=.8;x.strokeStyle=a.accent;x.lineWidth=5;

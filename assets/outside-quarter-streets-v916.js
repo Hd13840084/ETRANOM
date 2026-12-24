@@ -25,7 +25,7 @@
     bush:18,fence:26,lantern:16,bench:28,barrel:24,
     flower:0,grass:0};
   const SIZE916={oak:172,pine:168,stone:104,log:110,stump:92,
-    bush:92,fence:110,lantern:102,bench:94,barrel:62,
+    bush:82,fence:110,lantern:102,bench:84,barrel:62, /* v918 bench/bush clear of street edge */
     flower:86,grass:80};
   const CROSS916=[510,1270,2030,2790,3550];
   function heart916(d,q){
@@ -54,7 +54,7 @@
       const type=i===2?'stone':i===1||i===3?'lantern':
         types[(i+q+(side>0?1:0))%4];
       out.push({type,x:r.x+off,
-        y:s.y+(i%2?74:-74),size:SIZE916[type],
+        y:s.y+(i%2?108:-108),size:SIZE916[type], /* v918 props on verge, never street edge/grass strip */
         seed:d*1901+q*211+(side>0?37:0)+i*17,
         r:SOLID916[type]||0,d,q,side});
     });
@@ -113,15 +113,16 @@
     x.beginPath();
     x.rect(s.x0,s.y-s.width/2+12,s.x1-s.x0,s.width-24);
     x.clip();
-    fillStone916(s.x0,s.y-s.width/2,s.x1,s.y+s.width/2);
+    fillStone916(Math.max(s.x0,hero.x-1700),s.y-s.width/2,
+      Math.min(s.x1,hero.x+1700),s.y+s.width/2); /* v918 camera-clipped stone, walking FPS */
     x.restore();
     /* identity junction plaza where the street meets the
        district boulevard, with the street sign post on it. */
     x.save();
     x.beginPath();
-    x.ellipse(s.sign.x,s.sign.y,196,98,0,0,7);x.clip();
-    fillStone916(s.sign.x-196,s.sign.y-98,
-      s.sign.x+196,s.sign.y+98);
+    x.ellipse(s.sign.x,s.sign.y,196,82,0,0,7);x.clip(); /* v918 junction plaza meets street, no grass strip */
+    fillStone916(s.sign.x-196,s.sign.y-82,
+      s.sign.x+196,s.sign.y+82);
     x.restore();
     x.save();
     x.globalAlpha=.85;x.strokeStyle=s.accent;x.lineWidth=5;
@@ -132,7 +133,7 @@
       x.stroke();
     }
     x.beginPath();
-    x.ellipse(s.sign.x,s.sign.y,182,88,0,0,7);x.stroke();
+    x.ellipse(s.sign.x,s.sign.y,182,72,0,0,7);x.stroke();
     x.globalAlpha=.5;x.lineWidth=4;
     x.beginPath();
     x.ellipse(s.sign.x,s.sign.y,104,50,0,0,7);x.stroke();
@@ -207,7 +208,7 @@
           if(dist(hero.x,hero.y,s.sign.x,s.sign.y)<1150)
             label(s.sign.x,s.sign.y-154,'🛣️ '+s.name+
               ' — قطعه '+fa(s.plotLo)+' تا '+fa(s.plotHi),
-              '#ffe9a8',27,true);
+              '#ffe9a8',31,true) /* v918 street sign readable */;
         }});
       }
     if(typeof drawEnvSpriteAt==='function')

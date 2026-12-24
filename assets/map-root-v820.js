@@ -423,7 +423,8 @@
       const isHero=l.text===heroName;
       let sx=(l.px-cam.x)*cam.z+W/2,sy=(l.py-cam.y)*cam.z+H/2;
       if(sx<-180||sx>W+180||sy<-30||sy>H+30)continue; /* v911 edge label clamped, not dropped/clipped */
-      const fs=Math.max(14,Math.min(isHero?21:19,
+      const cap918=isHero?21:l.size>=26?24:19; /* v918 quarter/street signs readable, not small/blurry */
+      const fs=Math.max(14,Math.min(cap918,
         (isHero?21:l.size)*cam.z));
       x.save();x.setTransform(DPR,0,0,DPR,0,0);
       x.font='900 '+fs+'px Vazirmatn,Tahoma';
