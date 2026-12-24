@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-quarter-avenues-v915.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v982/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v983/);
 assert.match(idx,/outside-quarter-avenues-v915\.js\?v=945/);
 assert.match(idx,/outside-quarter-keepers-v914\.js\?v=959"><\/script><script defer src="assets\/outside-quarter-avenues-v915\.js\?v=945"><\/script>/);
 /* 50 real quarter avenues + heart/entrance plazas, actual city stone */

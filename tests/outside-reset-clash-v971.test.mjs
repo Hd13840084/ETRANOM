@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v982/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=982/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v983/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=983/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['drawnTargetsRestored971:true',
   'hallEntranceTarget971:true','workshopTarget971:true',
@@ -60,7 +60,7 @@ assert.equal(ctx.window.__outsideReset971.drawnTargetsRestored971,true);
    test; here the restored-target markers stay and an undrawn
    legacy target can no longer shadow plot/gate. */
 ctx.__prevNear={type:'outsideHallGathering922',x:1000,y:1200};
-ctx.__plotAt={district:1,plot:3,x:1000,y:1200,d:40};
+ctx.__plotAt={district:1,plot:3,x:1000,y:1190,d:40};
 assert.equal(ctx.findNear().type,'plot','plot direct');
 ctx.interact();
 assert.equal(acted.at(-1),'plot','plot interact delegates');

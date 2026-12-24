@@ -92,7 +92,7 @@ if(typeof canonicalPlots959!=='function'){
     ['city',[315,175,575,390],.50],
     ['city',[880,170,1135,390],.47],
     ['root',[975,205,1325,505],.39],
-    ['iron',[785,675,1325,1165],.16],
+    ['city',[360,730,575,930],.74] /* v983 exact-scale city piece; Ironhollow hall plate is settlement-plaza scale */,
     ['city',[740,870,905,1050],.34],
     ['iron',[1005,235,1375,565],.61],
     ['city',[785,405,990,615],.56],
@@ -130,7 +130,12 @@ if(typeof canonicalPlots959!=='function'){
     const specIndex956=(d*3+slot956*7)%PIECES946.length;
     const spec=PIECES946[specIndex956];
     const box=spec[1],aspect=(box[3]-box[1])/(box[2]-box[0]);
-    const w=Math.min(368,420/aspect) /* v982 decorative house at Ash City/settlement scale, not small/simple */,hh=w*aspect;
+    /* v983 exact scale of the piece's own city/settlement
+       plate; fixed 368px width upscaled small city pieces
+       into blurry simple paintings */
+    const sc983=spec[0]==='city'?[2048/1388,2000/1361]:
+      [2048/1440,2027/1424];
+    const w=(box[2]-box[0])*sc983[0],hh=(box[3]-box[1])*sc983[1];
     const x=r.x+(north?1670:2390);
     let baseY=h.y+side*880+150;
     if(typeof outInWater==='function'&&outInWater(x,baseY))
@@ -162,7 +167,7 @@ if(typeof canonicalPlots959!=='function'){
     /* v957 district layout, ordered like a settlement court:
        width/depth pattern differs per district, entrance and
        inter-house lanes stay clear, all detail soft */
-    const dx957=192+((b.district-1)%3)*12; /* v975 court clear of the larger drawn facade */
+    const dx957=b.w/2+72+((b.district-1)%3)*12; /* v983 court clear of exact-scale facade */
     const dy957=46+((b.district-1)%4)*6;
     const defs=[[id[3],-dx957,dy957,SIZE953[id[3]],0],
       [id[0],dx957,dy957,SIZE953[id[0]],0],

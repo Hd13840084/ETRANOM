@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v982/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=982/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v983/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=983/);
 const reset=read('assets/outside-reset-clash-v959.js');
 /* v966 Clash builder-busy integrity */
 assert.match(reset,/builderBusyLock966:true/);

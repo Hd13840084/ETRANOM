@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v982/);
-assert.match(idx,/outside-city-detail-v946\.js\?v=982/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v983/);
+assert.match(idx,/outside-city-detail-v946\.js\?v=983/);
 const src=read('assets/outside-city-detail-v946.js');
 assert.match(src,/decorativeBuildings:100/);
 assert.match(src,/neighbours:100/);
@@ -76,7 +76,7 @@ for(const q of api.quarters946){
   assert.equal(q.neighbours.length,2);
   assert.equal(q.courts.length,8);
   for(const b of q.buildings){
-    assert.ok(b.w<=368&&b.h<=420,'city building scale v982');
+    assert.ok(b.w>=200&&b.w<=600&&b.h>=200&&b.h<=560,'exact city/settlement scale v983');
     assert.ok(!sandbox.outInWater(b.x,b.baseY),
       'decorative building never in water');
   }

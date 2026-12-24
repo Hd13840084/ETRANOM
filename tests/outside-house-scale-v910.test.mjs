@@ -5,7 +5,7 @@ const idx=read('index.html');
 const rich=read('assets/outside-rich-v223.js');
 const natural=read('assets/outside-natural-v903.js');
 const house=read('assets/outside-house-v904.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v982/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v983/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.match(idx,/outside-rich-v223\.js\?v=982/);
 assert.match(idx,/outside-natural-v903\.js\?v=975/);

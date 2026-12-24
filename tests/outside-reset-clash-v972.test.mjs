@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v982/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=982/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v983/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=983/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['cleanInteractSearch972:true',
   'legacyInteractChainBypassed972:true',
@@ -141,11 +141,11 @@ function solid(x,y){ctx._frame919++;return ctx.solidAt(x,y)}
 ctx.__myPlot={district:2,plot:3,type:2};
 ctx.outsidePlots=[{district:2,plot:3,house_type:2,mine:true}];
 ctx.__plotAt={district:2,plot:3,x:2000,y:2000,d:172};
-ctx.hero.x=2000;ctx.hero.y=2172;
-assert.equal(solid(1896,2058),true,'drawn bench solid');
-assert.equal(solid(2112,2064),true,'drawn barrel solid');
-assert.equal(solid(1912,2158),true,'drawn gate lantern solid');
-assert.equal(solid(2000,2172),false,'gate path centre open');
+ctx.hero.x=2000;ctx.hero.y=2210;
+assert.equal(solid(1762,2066),true,'drawn bench solid');
+assert.equal(solid(2248,2072),true,'drawn barrel solid');
+assert.equal(solid(1904,2196),true,'drawn gate lantern solid');
+assert.equal(solid(2000,2210),false,'gate path centre open');
 assert.equal(solid(10240-99,19580),true,'drawn gate pillar solid');
 assert.equal(solid(10240,19580),false,'gate centre open');
 assert.equal(solid(10240-158,19580),false,'old invisible circle gone');

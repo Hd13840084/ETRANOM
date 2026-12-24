@@ -66,7 +66,7 @@ if(typeof canonicalPlots959!=='function'){
     ['city',[315,175,575,390],.50,306],
     ['city',[880,170,1135,390],.47,300],
     ['root',[975,205,1325,505],.39,300],
-    ['iron',[785,675,1325,1165],.16,322],
+    ['city',[360,730,575,930],.74,322] /* v983 exact-scale city piece */,
     ['city',[740,870,905,1050],.34,262],
     ['iron',[1005,235,1375,565],.61,306],
     ['city',[785,405,990,615],.56,300],
@@ -90,7 +90,12 @@ if(typeof canonicalPlots959!=='function'){
     const dir=h.x<r.x+2030?1:-1;
     const spec=PIECES917[(d*7+q*3)%20];
     const box=spec[1],aspect=(box[3]-box[1])/(box[2]-box[0]);
-    const w=Math.min(spec[3]*1.16,372,372/aspect),hh=w*aspect; /* v975 hall at Ash City building scale, not a small shed beside the ring */
+    /* v983 exact scale of the piece's own city/settlement
+       plate; fixed hall width blurred small pieces and
+       shrank large settlement halls into simple sheds */
+    const sc983=spec[0]==='city'?[2048/1388,2000/1361]:
+      [2048/1440,2027/1424];
+    const w=(box[2]-box[0])*sc983[0],hh=(box[3]-box[1])*sc983[1];
     const cx=h.x+dir*635;
     let baseY=h.y+205;
     if(typeof outInWater==='function'&&outInWater(cx,baseY))

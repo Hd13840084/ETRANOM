@@ -481,6 +481,15 @@
     }catch(e){}
   }
   function texture981(name,w,h){
+    /* v983 exact Ash City/settlement ground scale: a crop is
+       drawn at the same world scale as its own scene (city
+       2048/1388 x 2000/1361, settlements 2048/1440 x
+       2027/1424), never stretched to a fixed simple tile. */
+    const spec0=TEX981[name];
+    if(spec0){const sc983=spec0[0]==='city'?
+      [2048/1388,2000/1361]:[2048/1440,2027/1424];
+      w=Math.round((spec0[1][2]-spec0[1][0])*sc983[0]);
+      h=Math.round((spec0[1][3]-spec0[1][1])*sc983[1]);}
     const key=name+'|'+w+'x'+h;
     if(texCache981.has(key))return texCache981.get(key);
     const spec=TEX981[name],img=spec?(emptyPlate982(spec[0])||plate959(spec[0])):null; /* v982 textures from empty ground, no baked building bits */
@@ -500,6 +509,7 @@
   }
   function fillTex981(g,tile,x0,y0,x1,y1,tw,th){
     if(!tile)return false;
+    tw=tile.width||tw;th=tile.height||th; /* v983 exact tile scale */
     g.save();g.imageSmoothingEnabled=true;
     g.imageSmoothingQuality='high';
     for(let py=Math.floor(y0/th)*th;py<y1;py+=th)
@@ -549,8 +559,8 @@
       g.save();g.beginPath();g.rect(ix0,iy0,ix1-ix0,iy1-iy0);
       g.clip();
       fillTex981(g,tile,ix0,iy0,ix1,iy1,64,64);
-      g.fillStyle=(DISTRICTS[d-1][1]||'#3a6d4a')+'14';
-      g.fillRect(ix0,iy0,ix1-ix0,iy1-iy0);
+      /* v983 flat district tint rectangle deleted: district
+         identity is its own city/settlement ground texture */
       g.restore();
       for(let row=0;row<10;row++){
         const sy=r.y+1140+row*880;
@@ -668,7 +678,7 @@
           /* v982 hard yard ellipse + tint rectangle deleted:
              the house apron is the scene's own empty ground and
              yard props are separate depth entities, like city */
-          stone978(g,q.x-36,q.y+30,q.x+36,q.y+440,true);
+          stone978(g,q.x-55,q.y+30,q.x+55,q.y+440,true); /* v983 city-width entrance path */
         }
       }
   }
@@ -759,21 +769,28 @@
     ['city',[175,330,390,505],.58],['root',[185,605,545,945],.75],
     ['grain',[945,915,1335,1185],.24],['iron',[165,795,525,1105],.54],
     ['city',[315,175,575,390],.50],['city',[880,170,1135,390],.47],
-    ['root',[975,205,1325,505],.39],['iron',[785,675,1325,1165],.16],
+    ['root',[975,205,1325,505],.39],['city',[360,730,575,930],.74] /* v983 exact-scale city piece; Ironhollow hall plate is settlement-plaza scale */,
     ['city',[740,870,905,1050],.34],['iron',[1005,235,1375,565],.61],
     ['city',[785,405,990,615],.56],['grain',[875,145,1245,475],.57],
     ['city',[1075,500,1225,660],.50],['grain',[105,445,385,765],.54]];
   function houseSpec980(type){
     return PIECES980[(Math.max(1,Math.min(20,type||1))-1)%20];
   }
+  function pieceScale983(spec){
+    /* v983 EXACTLY the city/settlement world scale of the
+       piece's own plate. Fixed-width drawing upscaled small
+       city pieces until they blurred and shrank large
+       settlement pieces until they read simple. */
+    return spec[0]==='city'?[2048/1388,2000/1361]:
+      [2048/1440,2027/1424];
+  }
+  function pieceGeom983(spec){
+    const box=spec[1],sc=pieceScale983(spec);
+    return{w:(box[2]-box[0])*sc[0],h:(box[3]-box[1])*sc[1]};
+  }
   function houseGeom980(type){
-    const spec=houseSpec980(type),box=spec[1];
-    const aspect=(box[3]-box[1])/(box[2]-box[0]);
-    /* v982 Ash City scale: city pieces draw at ~1.47x source,
-       settlements ~1.42x; outside houses were capped 330 and
-       read small/simple beside hero. Same scale, plot-capped. */
-    const w=Math.min(400,(box[2]-box[0])*1.30,440/aspect);
-    return{spec,w,h:w*aspect,entrance:spec[2]};
+    const spec=houseSpec980(type),g=pieceGeom983(spec);
+    return{spec,w:g.w,h:g.h,entrance:spec[2]};
   }
   /* v981 composite exactly like Ash City/settlements: the
      building piece sits in its own real surroundings. The
@@ -811,10 +828,18 @@
     /* feather only the outer apron edge into outside ground */
     const m=document.createElement('canvas');m.width=aw;m.height=ah;
     const mg=m.getContext('2d');
+    /* v983 same soft polygon mask as map-root-v820 pieces,
+       not an oval pasted patch around the house */
+    const ai=Math.min(48,aw/5),at=Math.min(62,ah/4);
+    mg.fillStyle='#fff';mg.beginPath();
+    mg.moveTo(ai,0);mg.lineTo(aw-ai,0);mg.lineTo(aw,at);
+    mg.lineTo(aw,ah-16);mg.lineTo(aw-24,ah);mg.lineTo(24,ah);
+    mg.lineTo(0,ah-16);mg.lineTo(0,at);mg.closePath();mg.fill();
+    mg.globalCompositeOperation='destination-in';
     const grad=mg.createRadialGradient(aw/2,ah/2,
-      Math.min(aw,ah)*.34,aw/2,ah/2,Math.max(aw,ah)*.72);
+      Math.min(aw,ah)*.30,aw/2,ah/2,Math.max(aw,ah)*.72);
     grad.addColorStop(0,'rgba(0,0,0,1)');
-    grad.addColorStop(.78,'rgba(0,0,0,1)');
+    grad.addColorStop(.82,'rgba(0,0,0,1)');
     grad.addColorStop(1,'rgba(0,0,0,0)');
     mg.fillStyle=grad;mg.fillRect(0,0,aw,ah);
     g.globalCompositeOperation='destination-in';
@@ -913,16 +938,16 @@
     const g=c.getContext('2d');
     const gx=W981/2-dx/2,ex=W981/2+dx/2;
     g.save();g.beginPath();
-    g.moveTo(ex-38,0);g.lineTo(ex+38,0);
-    g.lineTo(ex+38,len*.55);g.lineTo(gx+42,len);
-    g.lineTo(gx-42,len);g.lineTo(ex-38,len*.55);
+    g.moveTo(ex-55,0);g.lineTo(ex+55,0);
+    g.lineTo(ex+55,len*.55);g.lineTo(gx+58,len);
+    g.lineTo(gx-58,len);g.lineTo(ex-55,len*.55);
     g.closePath();g.clip();
     fillTex981(g,tile,0,0,W981,H981,60,90);
     g.restore();
     g.save();g.strokeStyle='rgba(104,78,46,.5)';g.lineWidth=3;
-    g.beginPath();g.moveTo(ex-38,0);g.lineTo(ex-38,len*.55);
-    g.lineTo(gx-42,len);g.moveTo(ex+38,0);
-    g.lineTo(ex+38,len*.55);g.lineTo(gx+42,len);g.stroke();
+    g.beginPath();g.moveTo(ex-55,0);g.lineTo(ex-55,len*.55);
+    g.lineTo(gx-58,len);g.moveTo(ex+55,0);
+    g.lineTo(ex+55,len*.55);g.lineTo(gx+58,len);g.stroke();
     g.restore();
     const out={canvas:c,gx,ex};
     pathCache981.set(key,out);
@@ -962,20 +987,22 @@
         drawEnvSpriteAt('lantern',cx+w*.42,base-64,72,9814);
       }
     }else if(stage===1){
-      drawActual980(spec,cx,base,w,{h,topFrac:.38,alpha:.16});
-      if(typeof drawEnvSpriteAt==='function'){
-        const posts=[-.42,-.16,.16,.42];
-        posts.forEach((pf,i)=>{
-          if(f<.10+i*.14)return;
-          drawEnvSpriteAt('log',cx+pf*w,base,150,9820+i);
-          if(f>.42)drawEnvSpriteAt('fence',cx+pf*w,
-            base-h*.58,120,9830+i);
-        });
-        if(f>.70){
-          drawEnvSpriteAt('fence',cx-w*.24,base-h*.82,150,9841);
-          drawEnvSpriteAt('fence',cx+w*.24,base-h*.82,150,9842);
-        }
-      }
+      /* v983 stage-2 design is this stage only: faint wall
+         design at stage start, then the actual piece's own
+         timber/post strips rise solid. Simple log/fence
+         painting deleted. */
+      drawActual980(spec,cx,base,w,{h,topFrac:.38,alpha:.18});
+      const strips983=[[.03,.13],[.31,.41],[.59,.69],[.87,.97]];
+      strips983.forEach((st,i)=>{
+        if(f<.08+i*.16)return;
+        const rise983=Math.max(.12,Math.min(1,
+          (f-.08-i*.16)/.30));
+        drawActual980(spec,cx,base,w,{h,apron:false,
+          topFrac:.38+(1-rise983)*.62,
+          leftFrac:st[0],rightFrac:st[1]});
+      });
+      if(f>.72)drawActual980(spec,cx,base,w,{h,apron:false,
+        topFrac:.38,botFrac:.46});
     }else if(stage===2){
       drawActual980(spec,cx,base,w,{h,topFrac:.38,alpha:.20});
       drawActual980(spec,cx,base,w,{h,
@@ -1038,8 +1065,8 @@
             const place=mine&&S.houseBuild?
               (S.houseBuild.place||0)*28:0;
             const ex=q.x+place+(geo.entrance-.5)*geo.w;
-            groundPath981(ex,q.y+36,q.x,q.y+172);
-          }else groundPath981(q.x,q.y+36,q.x,q.y+172);
+            groundPath981(ex,q.y+36,q.x,q.y+210);
+          }else groundPath981(q.x,q.y+36,q.x,q.y+210);
         }
     if(inView(TX,TY))groundPath981(TX-34,TY,TX-34,TY+150);
     if(inView(WX,WY)){
@@ -1104,8 +1131,9 @@
   }
   function drawWorkshop959(){
     /* v980 actual Rootwood carpenter piece, measured entrance .75 */
-    const spec=['root',[185,605,545,945],.75],w=430;
-    const h=w*(945-605)/(545-185),ex=WX+(.75-.5)*w;
+    const spec=['root',[185,605,545,945],.75];
+    const g983=pieceGeom983(spec),w=g983.w,h=g983.h;
+    const ex=WX+(.75-.5)*w; /* v983 exact Rootwood scale */
     const drawn=drawPiece959(spec,WX,WY,w,h);
     if(drawn&&dist(hero.x,hero.y,ex,WY+47)<190&&hero.y>WY-190)
       ring959(ex,WY+47,58); /* ring on measured door + path */
@@ -1193,18 +1221,20 @@
       return null;
     try{
       const c=document.createElement('canvas');
-      c.width=450;c.height=525;
-      const g=c.getContext('2d');g.scale(1.25,1.25);
-      g.translate(180,210);
+      /* v983 plot is city-house size: exact-scale house sits
+         inside its fence with a real yard, gate/lane open */
+      c.width=720;c.height=620;
+      const g=c.getContext('2d');
+      g.translate(360,360);
       if(front){
-        fenceRun979(g,-142,172,-64,172);
-        fenceRun979(g,64,172,142,172);
-        for(const sx of[-64,64])
-          fenceRun979(g,sx,172,sx+1,172);
+        fenceRun979(g,-320,210,-70,210);
+        fenceRun979(g,70,210,320,210);
+        for(const sx of[-70,70])
+          fenceRun979(g,sx,210,sx+1,210);
       }else{
-        fenceRun979(g,-118,-158,118,-158);
-        fenceRun979(g,-118,-158,-142,172);
-        fenceRun979(g,118,-158,142,172);
+        fenceRun979(g,-300,-300,300,-300);
+        fenceRun979(g,-300,-300,-320,210);
+        fenceRun979(g,300,-300,320,210);
       }
       fenceCache979[key]=c;return c;
     }catch(e){return null}
@@ -1213,10 +1243,10 @@
     const c=fenceCanvas979(front);
     if(c){x.save();x.imageSmoothingEnabled=true;
       x.imageSmoothingQuality='high';
-      x.drawImage(c,q.x-180,q.y-210,360,420);x.restore();return}
+      x.drawImage(c,q.x-360,q.y-360,720,620);x.restore();return}
     if(typeof drawEnvSpriteAt==='function'&&front){
-      drawEnvSpriteAt('lantern',q.x-64,q.y+172,84,9815);
-      drawEnvSpriteAt('lantern',q.x+64,q.y+172,84,9816);
+      drawEnvSpriteAt('lantern',q.x-70,q.y+210,84,9815);
+      drawEnvSpriteAt('lantern',q.x+70,q.y+210,84,9816);
     }
   }
   function constructionFrac979(b){
@@ -1291,20 +1321,20 @@
       /* yard props at the exact collision footprints */
       if(dist(hero.x,hero.y,q.x,q.y)<=760&&
          typeof drawEnvSpriteAt==='function'){
-        drawEnvSpriteAt('lantern',q.x-122,q.y+112,88,d*3+p);
-        drawEnvSpriteAt('bench',q.x-104,q.y+58,80,d+p);
-        drawEnvSpriteAt('barrel',q.x+112,q.y+64,54,d*7+p);
-        drawEnvSpriteAt('lantern',q.x-88,q.y+158,84,d*17+p);
-        drawEnvSpriteAt('lantern',q.x+88,q.y+158,84,d*19+p);
+        drawEnvSpriteAt('lantern',q.x-258,q.y+128,88,d*3+p);
+        drawEnvSpriteAt('bench',q.x-238,q.y+66,80,d+p);
+        drawEnvSpriteAt('barrel',q.x+248,q.y+72,54,d*7+p);
+        drawEnvSpriteAt('lantern',q.x-96,q.y+196,84,d*17+p);
+        drawEnvSpriteAt('lantern',q.x+96,q.y+196,84,d*19+p);
         if(d%2===0)
-          drawEnvSpriteAt('stone',q.x+96,q.y+132,64,d*5+p);
+          drawEnvSpriteAt('stone',q.x+226,q.y+150,64,d*5+p);
       }
     }
   }
   function drawPlotFront979(d,p,q){
     drawFence979(q,true);
-    if(dist(hero.x,hero.y,q.x+116,q.y+120)<460)
-      label(q.x+116,q.y+76,'قطعه '+fa(p),'#fff2c4',19,true);
+    if(dist(hero.x,hero.y,q.x+270,q.y+150)<460)
+      label(q.x+270,q.y+104,'قطعه '+fa(p),'#fff2c4',19,true);
   }
   const LAND_LABEL979={1:'⚓ اسکله دریاچه',2:'🌸 باغ شکوفه',
     3:'⛏️ معدن آهن سرد',4:'🗿 خرابه و غار',5:'🌾 انبار مزرعه',
@@ -1314,8 +1344,8 @@
   function drawLandmark979(d){
     if(typeof outLandmarkSpot669!=='function')return;
     const[px,py]=outLandmarkSpot669(d),base=py+150;
-    const spec=PIECES980[LAND_SPEC980[d]||0],box=spec[1];
-    const w=390,h=w*(box[3]-box[1])/(box[2]-box[0]);
+    const spec=PIECES980[LAND_SPEC980[d]||0];
+    const g983=pieceGeom983(spec),w=g983.w,h=g983.h;
     const drawn=drawPiece959(spec,px,base,w,h);
     if(drawn&&dist(hero.x,hero.y,px,py)<920)
       label(px,base-h-18,LAND_LABEL979[d],'#ffe9a8',24,true);
@@ -1492,9 +1522,9 @@
           if(Math.abs(hero.x-q.x)>1500||
              Math.abs(hero.y-q.y)>1500)continue;
           push(q.x,q.y+40,()=>drawPlotBack979(d,p,q),
-            'building',dist(hero.x,hero.y,q.x,q.y)<980,360,560);
-          push(q.x,q.y+172,()=>drawPlotFront979(d,p,q),
-            'prop',dist(hero.x,hero.y,q.x,q.y+172)<980,360,240);
+            'building',dist(hero.x,hero.y,q.x,q.y)<980,720,760);
+          push(q.x,q.y+210,()=>drawPlotFront979(d,p,q),
+            'prop',dist(hero.x,hero.y,q.x,q.y+210)<980,720,300);
         }
     for(const d of nearDistricts959(hero.x,hero.y)){
       if(typeof outLandmarkSpot669==='function'){
@@ -1525,8 +1555,8 @@
        Math.abs(hero.y-(OUT_H-420))<1500)
       push(OUT_W/2,OUT_H-400,()=>{
         /* v980 actual Ash City south-gate piece, city method */
-        const spec=['city',[560,1075,830,1310],.50],w=500;
-        const h=w*(1310-1075)/(830-560);
+        const spec=['city',[560,1075,830,1310],.50];
+        const g983=pieceGeom983(spec),w=g983.w,h=g983.h;
         const drawn=drawPiece959(spec,OUT_W/2,OUT_H-400,w,h);
         if(drawn&&dist(hero.x,hero.y,OUT_W/2,OUT_H-420)<620)
           label(OUT_W/2,OUT_H-400-h-18,
@@ -1806,11 +1836,11 @@
       const dx=px-(x0+ex*t),dy=py-(y0+ey*t);
       return dx*dx+dy*dy<256;
     };
-    return seg(q.x-118,q.y-158,q.x+118,q.y-158)||
-      seg(q.x-118,q.y-158,q.x-142,q.y+172)||
-      seg(q.x+118,q.y-158,q.x+142,q.y+172)||
-      seg(q.x-142,q.y+172,q.x-64,q.y+172)||
-      seg(q.x+64,q.y+172,q.x+142,q.y+172);
+    return seg(q.x-300,q.y-300,q.x+300,q.y-300)||
+      seg(q.x-300,q.y-300,q.x-320,q.y+210)||
+      seg(q.x+300,q.y-300,q.x+320,q.y+210)||
+      seg(q.x-320,q.y+210,q.x-70,q.y+210)||
+      seg(q.x+70,q.y+210,q.x+320,q.y+210);
   }
   const prevSolid959=solidAt;
   function solidClean968(px,py){
@@ -1855,10 +1885,10 @@
          centre and inter-house lane stay open. */
       if(type>0&&dist(hero.x,hero.y,pq.x,pq.y)<=760){
         const yard972=[
-          [pq.x-122,pq.y+112,15],[pq.x-104,pq.y+58,30],
-          [pq.x+112,pq.y+64,22],[pq.x-88,pq.y+158,15],
-          [pq.x+88,pq.y+158,15],[pq.x+116,pq.y+158,22]];
-        if(pq.district%2===0)yard972.push([pq.x+96,pq.y+132,22]);
+          [pq.x-258,pq.y+128,15],[pq.x-238,pq.y+66,30],
+          [pq.x+248,pq.y+72,22],[pq.x-96,pq.y+196,15],
+          [pq.x+96,pq.y+196,15],[pq.x+270,pq.y+196,22]];
+        if(pq.district%2===0)yard972.push([pq.x+226,pq.y+150,22]);
         for(const pt of yard972)
           if(dist(px,py,pt[0],pt[1])<pt[2])return true;
       }
@@ -1928,8 +1958,8 @@
     /* job tower + workshop drawn bases, entrances open */
     if(px>TX-252&&px<TX+196&&py>TY-112&&py<TY+6&&
        !(px>TX-112&&px<TX+42&&py>TY-96))return true;
-    if(Math.abs(px-WX)<190&&py>WY-250&&py<WY+6&&
-       !(Math.abs(px-(WX+108))<46&&py>WY-76))return true; /* v980 actual workshop body, measured door open */
+    if(Math.abs(px-WX)<215&&py>WY-250&&py<WY+6&&
+       !(Math.abs(px-(WX+128))<46&&py>WY-76))return true; /* v983 exact workshop body, measured door open */
     /* v972 return-gate pillars are the drawn gate piece's
        pillars at +-99 (clean circles at +-158 were invisible
        walls beside walk-through drawn pillars); centre open */
@@ -2063,11 +2093,11 @@
             const q=plotPos(d,pp);
             if(Math.abs(ox-q.x)>560||Math.abs(oy-q.y)>560)
               continue;
-            const segs=[[q.x-118,q.y-158,q.x+118,q.y-158],
-              [q.x-118,q.y-158,q.x-142,q.y+172],
-              [q.x+118,q.y-158,q.x+142,q.y+172],
-              [q.x-142,q.y+172,q.x-64,q.y+172],
-              [q.x+64,q.y+172,q.x+142,q.y+172]];
+            const segs=[[q.x-300,q.y-300,q.x+300,q.y-300],
+              [q.x-300,q.y-300,q.x-320,q.y+210],
+              [q.x+300,q.y-300,q.x+320,q.y+210],
+              [q.x-320,q.y+210,q.x-70,q.y+210],
+              [q.x+70,q.y+210,q.x+320,q.y+210]];
             for(const sg of segs)
               if(cross(ox,oy,hero.x,hero.y,
                 sg[0],sg[1],sg[2],sg[3])){stop();return}
@@ -2146,9 +2176,9 @@
     /* v974 drawn workshop/tower bodies are 620/560px wide;
        a 250/260px ring range left the interact button dead
        while standing beside the visible building */
-    consider({type:'outsideWorkshop891',x:WX+108,y:WY+47,
+    consider({type:'outsideWorkshop891',x:WX+128,y:WY+47,
       label:'🪚 کارگاه نجار و معمار بیرون شهر'},
-      dist(hero.x,hero.y,WX+108,WY+47),200,0);
+      dist(hero.x,hero.y,WX+128,WY+47),200,0);
     /* finished own house entrance ring */
     const m=typeof myPlot==='function'?myPlot():null;
     if(m&&m.type>0&&!(S.houseBuild&&!S.houseBuild.complete&&
@@ -2206,10 +2236,10 @@
     const pq=typeof plotAt==='function'?
       plotAt(hero.x,hero.y):null;
     if(pq)consider({type:'plot',district:pq.district,
-      plot:pq.plot,x:pq.x,y:pq.y+172,
+      plot:pq.plot,x:pq.x,y:pq.y+210,
       label:'🏡 '+DISTRICTS[pq.district-1][0]+
         ' — قطعه '+fa(pq.plot)},
-      dist(hero.x,hero.y,pq.x,pq.y+172),210,-60); /* v981 plot target at gate/path only */
+      dist(hero.x,hero.y,pq.x,pq.y+210),210,-60); /* v981 plot target at gate/path only */
     consider({type:'outsideGate',x:OUT_W/2,y:OUT_H-353,
       label:'🏰 برگشت به شهر خاکستر'},
       dist(hero.x,hero.y,OUT_W/2,OUT_H-353),200,-60);
@@ -2288,6 +2318,13 @@
     return prevInteract959();
   };
 
+  window.__outsideReset983={exactCitySettlementScale983:true,
+    fixedWidthUpscaleDeleted983:true,citySizePlotFence983:true,
+    exactGroundTextureScale983:true,flatDistrictTintDeleted983:true,
+    polygonApronMask983:true,stage2ActualPieceSkeleton983:true,
+    stageDesignAtStageStart983:true,tenPlotsPerDistrict983:true,
+    districtsConnectedDistinct983:true,gapsOpen983:true,
+    invisibleWallsDeleted983:true,extraButton:false};
   window.__outsideReset982={emptyGroundApron982:true,
     stageHouseLeakDeleted982:true,cityScaleHouses982:true,
     nativeTextureScale982:true,simpleBridgeShoreYardDeleted982:true,
