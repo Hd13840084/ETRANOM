@@ -8,10 +8,10 @@ const reset=read('assets/outside-reset-clash-v959.js');
 /* Eron: houses/buildings exactly like Ash City, never a pasted
    picture. Root: v989 sprite rects carried transparent margins,
    so actual bodies floated above base/shadow (tower ~88px). */
-assert.match(idx,/2026-12-24-outside-reset-clash-v998/);
-assert.match(idx,/outside-city-v996\.js\?v=998/);
-assert.match(idx,/outside-sprites-v989\.js\?v=998/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=998/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v999/);
+assert.match(idx,/outside-city-v996.js\?v=999/);
+assert.match(idx,/outside-sprites-v989.js\?v=999/);
+assert.match(idx,/outside-reset-clash-v959.js\?v=999/);
 for(const k of ['tightBodySprites998:true','groundJoin998:true',
   'foundationThreshold998:true','frontEnvOverlap998:true',
   'directionalContactShadow998:true',
@@ -20,8 +20,8 @@ for(const k of ['tightBodySprites998:true','groundJoin998:true',
   'extraButton:false','newSql:false',
   'richCityV291Applied:false'])
   assert.ok(js.includes(k),k);
-assert.ok(fs.existsSync('assets/outside-sprites-v998.webp'));
-assert.ok(fs.statSync('assets/outside-sprites-v998.webp').size<
+assert.ok(fs.existsSync('assets/outside-sprites-v999.webp'));
+assert.ok(fs.statSync('assets/outside-sprites-v999.webp').size<
   fs.statSync('assets/outside-sprites-v989.webp').size,
   'tight atlas lighter than margin atlas');
 assert.ok(reset.includes('tightBody998:true'));
@@ -37,7 +37,7 @@ const metaCtx={window:{}};metaCtx.window=metaCtx;
 vm.createContext(metaCtx);
 vm.runInContext(read('assets/outside-sprites-v989.js'),metaCtx);
 const meta=metaCtx.__outsideSprites989;
-assert.equal(meta.src,'assets/outside-sprites-v998.webp');
+assert.equal(meta.src,'assets/outside-sprites-v999.webp');
 assert.equal(meta.tightBody998,true);
 for(let i=1;i<=20;i++){
   const r=meta.rects['house'+i],t=meta.trims['house'+i];

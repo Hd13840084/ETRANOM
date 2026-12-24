@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v998/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v999/);
 for(const f of ['outside-natural-v902','outside-natural-v903'])
   assert.ok(!idx.includes(f+'.js'),'deleted in v996');
 assert.match(idx,/outside-hall-interiors-v919\.js\?v=996/);
@@ -11,7 +11,7 @@ assert.match(idx,/outside-quarter-halls-v917\.js\?v=996/);
 assert.match(idx,/outside-city-detail-v946\.js\?v=996/);
 assert.match(idx,/outside-rich-v223\.js\?v=997/);
 assert.ok(!idx.includes('outside-live-faults-v937.js'),'deleted in v996');
-assert.match(idx,/outside-reset-clash-v959\.js\?v=998/);
+assert.match(idx,/outside-reset-clash-v959.js\?v=999/);
 const rich=read('assets/outside-rich-v223.js');
 const natural=read('assets/outside-natural-v902.js');
 const fence=read('assets/outside-natural-v903.js');

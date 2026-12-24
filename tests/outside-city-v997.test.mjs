@@ -12,8 +12,8 @@ const rich=read('assets/outside-rich-v223.js');
    design at that stage start only, Clash five-stage, 10 plots
    per district, connected distinct districts, gaps open, no
    invisible wall, no extra button, no new SQL. */
-assert.match(idx,/2026-12-24-outside-reset-clash-v998/);
-assert.match(idx,/outside-city-v996\.js\?v=998/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v999/);
+assert.match(idx,/outside-city-v996.js\?v=999/);
 for(const k of ['bridgeWoodSprite997:true',
   'bridgeCentreOpen997:true','canalWave997:true',
   'propsOffBridge997:true','npcOffCanal997:true',
@@ -25,10 +25,10 @@ for(const k of ['bridgeWoodSprite997:true',
   'clashFiveStage996:true','extraButton:false','newSql:false',
   'richCityV291Applied:false'])
   assert.ok(js.includes(k),k);
-assert.ok(fs.existsSync('assets/outside-bridge-v997.webp'));
+assert.ok(fs.existsSync('assets/outside-bridge-v999.webp'));
 assert.ok(fs.existsSync('assets/outside-ground-stone-v997.webp'));
 assert.ok(fs.existsSync('assets/outside-ground-water-v997.webp'));
-assert.ok(js.includes("assets/outside-bridge-v997.webp"));
+assert.ok(js.includes("assets/outside-bridge-v999.webp"));
 assert.ok(js.includes("outside-ground-stone-v997.webp"));
 assert.ok(js.includes("outside-ground-water-v997.webp"));
 /* bridge draw: no rotation, no oval sprite patch */
@@ -43,7 +43,7 @@ const stallFn=rich.slice(rich.indexOf('function drawPlazaStall864'),
 assert.ok(stallFn.indexOf('plateReady')<
   stallFn.indexOf('outShadow'),'no shadow without stall body');
 /* minimap static + dot share quantized window */
-assert.ok(js.includes('Math.round((hero.x-vw/2)/50)*50'));
+assert.ok(js.includes('Math.round((hero.x-vw/2)/200)*200'));
 assert.ok(js.includes("const key=d+'|'+qa.quarter+'|'+wx0+'|'+wy0"));
 /* functional VM */
 const canonical=d=>{const out=[];

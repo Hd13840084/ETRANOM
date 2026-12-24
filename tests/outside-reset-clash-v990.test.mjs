@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v998/);
-assert.match(idx,/outside-sprites-v989\.js\?v=998/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=998/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v999/);
+assert.match(idx,/outside-sprites-v989.js\?v=999/);
+assert.match(idx,/outside-reset-clash-v959.js\?v=999/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const sprites=read('assets/outside-sprites-v989.js');
 for(const k of ['polishedTransparentSprites989:true',
@@ -21,7 +21,7 @@ for(const k of ['polishedTransparentSprites989:true',
 for(const f of ['outside-ground-city-v990.webp',
   'outside-ground-root-v990.webp','outside-ground-grain-v990.webp',
   'outside-ground-iron-v990.webp','outside-ground-stone-v991.webp',
-  'outside-ground-water-v990.webp','outside-sprites-v998.webp'])
+  'outside-ground-water-v990.webp','outside-sprites-v999.webp'])
   assert.ok(reset.includes(f)||sprites.includes(f),f);
 assert.ok(!reset.includes('outside-ground-city-v989.webp'),
   'canopy v989 ground deleted');
@@ -46,7 +46,7 @@ for(const k of ['groundFilesCommitted990:true',
 const meta=JSON.parse(sprites.match(/rects:(\{.*?\}),trims:/)[1]);
 for(let i=1;i<=20;i++)assert.ok(meta['house'+i],'house'+i);
 for(const n of ['tower','gate','bridge'])assert.ok(meta[n],n);
-assert.ok(fs.statSync('assets/outside-sprites-v998.webp').size>100000);
+assert.ok(fs.statSync('assets/outside-sprites-v999.webp').size>100000);
 assert.ok(reset.includes('spriteName989')&&
   reset.includes("spriteRect989('tower')")&&
   reset.includes('drawBridge989'),
@@ -119,7 +119,7 @@ assert.equal(ctx.window.__outsideReset989
   .polishedTransparentSprites989,true);
 assert.equal(ctx.window.__outsideReset989.towerSpriteExact989,true);
 assert.equal(ctx.window.__outsideReset989.extraButton,false);
-assert.ok(ctx.__loads989.some(v=>(v||'').includes('outside-sprites-v998')),
+assert.ok(ctx.__loads989.some(v=>(v||'').includes('outside-sprites-v999')),
   'sprite atlas loaded');
 assert.ok(!ctx.__loads989.some(v=>(v||'').includes('ground-empty')),
   'flat empty blob plate never loaded');
@@ -134,13 +134,13 @@ for(let st=0;st<5;st++){
   draws.length=0;
   ctx.window.__drawActualHouse980(1,1000,1036,st,0);
   assert.ok(draws.length>=1,'stage '+(st+1)+' design');
-  assert.ok(draws[0][0].src.includes('outside-sprites-v998'),
+  assert.ok(draws[0][0].src.includes('outside-sprites-v999'),
     'stage '+(st+1)+' polished sprite');
 }
 draws.length=0;
 ctx.window.__drawActualHouse980(20,1000,1036,5,1);
 assert.equal(draws.length,1,'complete house sprite one blit');
-assert.ok(draws[0][0].src.includes('outside-sprites-v998'));
+assert.ok(draws[0][0].src.includes('outside-sprites-v999'));
 /* map ground chunk renders with v990 clean textures, and the
    loader is asked for exactly the committed v990 files */
 for(const n of ['city','root','grain','iron','stone','water'])

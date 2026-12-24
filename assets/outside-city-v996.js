@@ -1,4 +1,10 @@
-/* v998 tight-body ground-join stage on the v996 redesign.
+/* v999 live v997 faults: feathered city-mask building bodies (no
+   hard polygon pasted cut), partial roof/market pieces removed
+   from decor scale, door-aligned plot paths, narrower ghost fade,
+   straight-axis bridge + deck-only water exemption, upright fence
+   sides, one label per text/frame, minimap tags deduped/not
+   mirrored, exact ground-chunk blits (no stretched seam), solid/
+   NPC/minimap caches for FPS. On the v998 tight-body redesign.
    Eron: houses/buildings exactly like the city, never a pasted
    picture. Root: sprite rects carried transparent margins, so
    bodies floated above base/shadow; v998 tight alpha bodies sit
@@ -60,8 +66,14 @@
      already vertical: no rotated oval of water/grass pasted over
      the canal, rails drawn exactly where collision stands */
   const bridgeImg997=typeof loadPlate==='function'?
-    loadPlate(new Image(),'assets/outside-bridge-v997.webp',
+    loadPlate(new Image(),'assets/outside-bridge-v999.webp',
       'high'):null;
+  const labelSeen999=new Set();
+  function label999(px,py,text,acc,size,noStack){
+    if(labelSeen999.has(text))return;
+    labelSeen999.add(text);
+    if(typeof label==='function')label(px,py,text,acc,size,noStack);
+  }
   const hallsApi=typeof window!=='undefined'?
     window.__outsideQuarterHalls917:null;
   const detailApi=typeof window!=='undefined'?
@@ -120,7 +132,9 @@
   /* decorative houses: ten different polished pieces per district,
      district-specific order, the one 768px palace piece is reserved
      for player plots so lanes between houses stay truly open */
-  const DECOR_TYPES=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20];
+  const DECOR_TYPES=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,18,20];
+  /* v999 types 15/17 are partial market/roof cuts: beside full
+     city houses they broke scale and read as pasted fragments */
   function decorType996(d,slot){
     return DECOR_TYPES[(d*3+slot*7)%DECOR_TYPES.length];
   }
@@ -204,8 +218,10 @@
     const r=rect996(d),cy=r.y+CANAL_Y;
     if(Math.abs(py-cy)>300)return false;
     const lx=px-r.x;
-    return Math.abs(lx-DW/2)<132||
-      Math.abs(lx-650)<92||Math.abs(lx-3446)<92;
+    return Math.abs(lx-DW/2)<96||
+      Math.abs(lx-650)<68||Math.abs(lx-3446)<68;
+    /* v999 only the drawn deck exempts water; the old 132/92
+       band let the hero walk in the canal beside the deck */
   }
   function inWater996(px,py){
     const d=districtAt996(px,py);
@@ -481,22 +497,6 @@
       g.clip();
       fillTex996(g,texture996(DISTRICT_TEX[d-1]),
         ix0,iy0,ix1,iy1);
-      /* v997 soft same-texture patches at world-fixed spots break
-         the 512px repeat and district-border seams; ground only,
-         under every entity, no ellipse painting */
-      g.globalAlpha=.32;
-      for(let gy=Math.floor(iy0/430);gy*430<iy1;gy++)
-        for(let gx=Math.floor(ix0/430);gx*430<ix1;gx++){
-          const hsh=((gx*73856093)^(gy*19349663)^(d*83492791))>>>0;
-          const px=gx*430+(hsh%260),py=gy*430+((hsh>>8)%260);
-          const rad=120+(hsh>>16)%110;
-          g.save();g.beginPath();
-          g.ellipse(px,py,rad,rad*.62,0,0,7);g.clip();
-          fillTex996(g,texture996(DISTRICT_TEX[d-1]),
-            px-rad-170,py-rad-120,px+rad+170,py+rad+120);
-          g.restore();
-        }
-      g.globalAlpha=1;
       g.restore();
       const ax=r.x+DW/2;
       /* main avenue + quarter streets: one continuous network,
@@ -529,7 +529,16 @@
           for(const pp of canonicalPlots959(d)){
             const pos=plotPos996(d,pp);
             if(Math.abs(pos.y-(r.y+CENTERS[q-1]))>1)continue;
-            stone996(g,pos.x-55,pos.y+30,pos.x+55,sy+55);
+            const st999=plotState996(d,pp);
+            const ex999=st999.type>0?pos.x+st999.place+
+              (geom996(st999.type).entrance-.5)*
+              geom996(st999.type).w:pos.x;
+            stone996(g,ex999-55,pos.y+30,ex999+55,pos.y+275);
+            stone996(g,Math.min(ex999,pos.x)-55,pos.y+220,
+              Math.max(ex999,pos.x)+55,pos.y+280);
+            stone996(g,pos.x-55,pos.y+250,pos.x+55,sy+55);
+            /* v999 door -> gate -> street, one aligned road;
+               the old centre path missed offset measured doors */
           }
       }
       /* canal + raised bridge decks, both banks joined */
@@ -569,9 +578,16 @@
     g.restore();
     stone996(g,W/2-85,H/2-450,W/2+85,H-240);
   }
+  function occSig999(){
+    const arr=typeof outsidePlots!=='undefined'?outsidePlots:[];
+    return arr.length+':'+arr.map(v=>v.district+'_'+v.plot+
+      '_'+(v.house_type||0)).join(',')+'|'+
+      (typeof S!=='undefined'&&S.houseBuild?
+        (S.houseBuild.type||0)+'_'+(S.houseBuild.place||0):'');
+  }
   const chunkCache996=new Map();
   function groundChunk996(cx,cy){
-    const key=cx+','+cy+'|'+texSig996();
+    const key=cx+','+cy+'|'+texSig996()+'|'+occSig999();
     let c=chunkCache996.get(key);
     if(c){chunkCache996.delete(key);
       chunkCache996.set(key,c);return c}
@@ -599,7 +615,7 @@
     for(let cx=cx0;cx<=cx1;cx+=1024)
       for(let cy=cy0;cy<=cy1;cy+=1024){
         if(cx<0||cy<0||cx>=W||cy>=H)continue;
-        if(!chunkCache996.has(cx+','+cy+'|'+texSig996()))
+        if(!chunkCache996.has(cx+','+cy+'|'+texSig996()+'|'+occSig999()))
           missing.push([cx,cy]);
       }
     if(!missing.length)return;
@@ -626,18 +642,24 @@
     }
     /* v997 smoothing + 2px overlap: the old smoothing-off exact
        chunk blits left visible seams between ground chunks */
-    x.save();x.imageSmoothingEnabled=true;
-    x.imageSmoothingQuality='medium';
+    x.save();x.imageSmoothingEnabled=false;
+    /* v999 exact 1:1 chunk blit: v997 +2px overlap stretched
+       every chunk and printed a seam at each border */
     for(let cx=Math.floor(ex0/1024)*1024;cx<ex1;cx+=1024)
       for(let cy=Math.floor(ey0/1024)*1024;cy<ey1;cy+=1024){
         const ix0=Math.max(cx,ex0),iy0=Math.max(cy,ey0);
         const ix1=Math.min(cx+1024,ex1),iy1=Math.min(cy+1024,ey1);
         if(ix1<=ix0||iy1<=iy0)continue;
         x.drawImage(groundChunk996(cx,cy),ix0-cx,iy0-cy,
-          ix1-ix0+2,iy1-iy0+2,ix0,iy0,ix1-ix0+2,iy1-iy0+2);
+          ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
       }
     x.restore();
-    prefetchChunks997(ex0,ey0,ex1,ey1);
+    const pfKey999=Math.floor(ex0/1024)+','+
+      Math.floor(ey0/1024)+'|'+texSig996();
+    if(pfKey999!==drawGround996._pf999){
+      drawGround996._pf999=pfKey999;
+      prefetchChunks997(ex0,ey0,ex1,ey1);
+    }
   }
 
   /* ---- drawn bodies ---- */
@@ -730,10 +752,10 @@
        never stretched from the old transparent-margin rect */
     const h=hTarget||w*r[3]/r[2];
     if(hTarget)w=h*r[2]/r[3];
-    const behind=Math.abs(hero.x-cx)<w*.46&&
-      hero.y>base-h*.86&&hero.y<base-26;
+    const behind=Math.abs(hero.x-cx)<w*.34&&
+      hero.y>base-h*.58&&hero.y<base-90;
     groundJoin998(cx,base,w,cx);
-    x.save();x.globalAlpha=behind?.42:1;
+    x.save();x.globalAlpha=behind?.68:1;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
     x.drawImage(spriteImg,r[0],r[1],r[2],r[3],
       cx-w/2,base-h,w,h);
@@ -746,7 +768,7 @@
        water/grass patch, rails at the collision line, centre open */
     if(!bridgeImg997||typeof plateReady!=='function'||
        !plateReady(bridgeImg997))return false;
-    const w=Math.round(len*341/560);
+    const w=Math.round(len*300/560);
     x.save();x.fillStyle='rgba(16,34,28,.26)';
     x.beginPath();
     x.ellipse(bx,by+len*.30,w*.34,len*.20,0,0,7);
@@ -756,7 +778,7 @@
     x.drawImage(bridgeImg997,bx-w/2,by-len/2,w,len);
     x.restore();
     if(dist(hero.x,hero.y,bx,by)<760)
-      label(bx,by-len*.58,'🌉 پل چوبی','#bfefff',22,true);
+      label999(bx,by-len*.58,'🌉 پل چوبی','#bfefff',22,true);
     return true;
   }
   /* complete joined fence on the exact collision line, gate open;
@@ -796,12 +818,12 @@
     c.width=920;c.height=760;
     const g=c.getContext('2d');g.translate(460,430);
     if(front){
-      fenceRun996(g,-430,250,-80,250);
-      fenceRun996(g,80,250,430,250);
+      fenceRun996(g,-400,250,-80,250);
+      fenceRun996(g,80,250,400,250);
     }else{
       fenceRun996(g,-400,-360,400,-360);
-      fenceRun996(g,-400,-360,-430,250);
-      fenceRun996(g,400,-360,430,250);
+      fenceRun996(g,-400,-360,-400,250);
+      fenceRun996(g,400,-360,400,250);
     }
     fenceCache996[key]=c;return c;
   }
@@ -859,8 +881,8 @@
   function drawPlot996(d,p,q,front){
     if(front){
       drawFence996(q,true);
-      if(dist(hero.x,hero.y,q.x+360,q.y+190)<460)
-        label(q.x+360,q.y+140,'قطعه '+fa(p),'#fff2c4',19,true);
+      if(dist(hero.x,hero.y,q.x+330,q.y+190)<460)
+        label999(q.x+330,q.y+140,'قطعه '+fa(p),'#fff2c4',19,true);
       return;
     }
     drawFence996(q,false);
@@ -875,7 +897,7 @@
         if(dist(hero.x,hero.y,q.x,q.y)<760){
           const remain=b.readyAt?
             Math.max(0,Math.ceil((b.readyAt-Date.now())/1000)):0;
-          label(cx,base-geo.h-18,'🏗️ '+HOUSE_TYPES[st.type-1]+
+          label999(cx,base-geo.h-18,'🏗️ '+HOUSE_TYPES[st.type-1]+
             ' — مرحله '+fa(Math.min(5,b.stage+1))+' از ۵'+
             (b.readyAt?(remain>0?' — ⏳ '+clock996(remain):
               ' — ✅ آماده ساخت'):' — مواد مرحله را تحویل بده'),
@@ -895,7 +917,7 @@
       }else{
         const drawn=drawHouse996(st.type,cx,base);
         if(drawn&&dist(hero.x,hero.y,q.x,q.y)<460)
-          label(cx,base-geo.h-16,(st.mine?'🏠 خانهٔ تو — ':
+          label999(cx,base-geo.h-16,(st.mine?'🏠 خانهٔ تو — ':
             '🏡 '+(st.occ&&st.occ.hero_name?
               st.occ.hero_name+' — ':''))+
             HOUSE_TYPES[st.type-1],'#ffe9a8',20,true);
@@ -903,7 +925,7 @@
            hero.y>base-70)ring996(ex,base+52,54);
       }
     }else if(dist(hero.x,hero.y,q.x,q.y)<520){
-      label(q.x,q.y-120,'🏡 قطعه '+fa(p)+' — خالی',
+      label999(q.x,q.y-120,'🏡 قطعه '+fa(p)+' — خالی',
         '#fff2c4',20,true);
       if(dist(hero.x,hero.y,q.x,q.y+250)<190)
         ring996(q.x,q.y+250,54);
@@ -926,7 +948,13 @@
     const dd=n.district||districtAt996(n.home,n.homeY);
     (npcByDistrict997[dd]=npcByDistrict997[dd]||[]).push(n);
   }
+  let npcCache999={key:'',rows:[]};
   function npcNear996(rad){
+    const frame999=typeof _frame919!=='undefined'?_frame919:
+      Math.floor(Date.now()/16);
+    const key999=frame999+'|'+rad+'|'+
+      Math.floor(hero.x/160)+','+Math.floor(hero.y/160);
+    if(npcCache999.key===key999)return npcCache999.rows;
     const out=[];
     /* v997 only districts that can reach the hero: scanning all
        ~250 outside NPCs per solid/near/draw call was FPS cost */
@@ -941,6 +969,7 @@
       }
       out.push(n);
     }
+    npcCache999={key:key999,rows:out};
     return out;
   }
   function builder996(){
@@ -975,8 +1004,8 @@
     return out.length?out:[quarterAt996(r.x+DW/2,py).quarter];
   }
   function entities996(cam){
-    const vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
-    const vy0=cam.y-cam.viewH/2-420,vy1=cam.y+cam.viewH/2+320;
+    const vx0=cam.x-cam.viewW/2-150,vx1=cam.x+cam.viewW/2+150;
+    const vy0=cam.y-cam.viewH/2-240,vy1=cam.y+cam.viewH/2+150;
     const inView=(px,py,w,h)=>px+(w||340)/2>vx0&&
       px-(w||340)/2<vx1&&py>vy0&&py-(h||360)<vy1;
     const ents=[];
@@ -993,7 +1022,7 @@
       push(e.x,e.y+56,()=>{
         if(dist(hero.x,hero.y,e.x,e.y)<190)ring996(e.x,e.y+56,54);
         if(dist(hero.x,hero.y,e.x,e.y)<700)
-          label(e.x,e.y-190,'🏡 منطقه خانه '+fa(d)+' — '+
+          label999(e.x,e.y-190,'🏡 منطقه خانه '+fa(d)+' — '+
             DISTRICTS[d-1][0]+' — ۱۰ زمین فعال','#ffe9a8',24,true);
       },360,260);
       const plaza=plaza996(d);
@@ -1003,7 +1032,7 @@
           p.size,p.size);
       push(plaza.x,plaza.y+40,()=>{
         if(dist(hero.x,hero.y,plaza.x,plaza.y)<760)
-          label(plaza.x,plaza.y-190,'⛲ میدان '+
+          label999(plaza.x,plaza.y-190,'⛲ میدان '+
             DISTRICTS[d-1][0],'#ffe9a8',23,true);
       },520,300);
       if(WATER_DISTRICTS.has(d)){
@@ -1024,7 +1053,7 @@
           if(dist(hero.x,hero.y,qe.x,qe.y+56)<190)
             ring996(qe.x,qe.y+56,54);
           if(dist(hero.x,hero.y,qe.x,qe.y)<650)
-            label(qe.x,qe.y-208,'🏡 محله '+fa(q)+' — '+
+            label999(qe.x,qe.y-208,'🏡 محله '+fa(q)+' — '+
               (quartersApi&&quartersApi.names?
                 quartersApi.names[d-1][q-1]:'')+
               ' — ۲ زمین فعال','#ffe9a8',24,true);
@@ -1035,7 +1064,7 @@
           if(drawn&&dist(hero.x,hero.y,a.ring.x,a.ring.y)<190&&
              hero.y>a.ring.y-190)ring996(a.ring.x,a.ring.y,54);
           if(drawn&&dist(hero.x,hero.y,a.x,a.baseY)<760)
-            label(a.x,a.baseY-a.h-16,'🏛️ '+a.name,
+            label999(a.x,a.baseY-a.h-16,'🏛️ '+a.name,
               '#ffe9a8',22,true);
         },a.w,a.h);
         for(const side of[-1,1]){
@@ -1045,7 +1074,7 @@
             if(drawn&&dist(hero.x,hero.y,b.ring.x,b.ring.y)<190&&
                hero.y>b.ring.y-190){
               ring996(b.ring.x,b.ring.y,50);
-              label(b.x,b.baseY-b.h-14,'🏡 '+b.name,
+              label999(b.x,b.baseY-b.h-14,'🏡 '+b.name,
                 '#ffe9a8',22,true);
             }
           },b.w,b.h);
@@ -1067,7 +1096,7 @@
       if(drawn&&dist(hero.x,hero.y,TX-34,TY+14)<190&&
          hero.y>TY-190)ring996(TX-34,TY+14,76);
       if(drawn&&dist(hero.x,hero.y,TX,TY)<620)
-        label(TX-30,TY-660,'🗼 برج تغییر شغل و ارتقا',
+        label999(TX-30,TY-660,'🗼 برج تغییر شغل و ارتقا',
           '#ffd75e',24,true);
     },340,680);
     push(WX,WY,()=>{
@@ -1077,13 +1106,13 @@
       if(drawn&&dist(hero.x,hero.y,ex,WY+47)<190&&hero.y>WY-190)
         ring996(ex,WY+47,58);
       if(drawn&&dist(hero.x,hero.y,WX,WY)<620)
-        label(WX,WY-geo.h-18,'🪚 کارگاه نجار و معمار بیرون شهر',
+        label999(WX,WY-geo.h-18,'🪚 کارگاه نجار و معمار بیرون شهر',
           '#ffd75e',23,true);
     },560,520);
     push(W/2,H-400,()=>{
       const drawn=drawSprite996('gate',W/2,H-400,0,348);
       if(drawn&&dist(hero.x,hero.y,W/2,H-420)<620)
-        label(W/2,H-400-368,'🏰 دروازه برگشت به شهر خاکستر',
+        label999(W/2,H-400-368,'🏰 دروازه برگشت به شهر خاکستر',
           '#ffd75e',24,true);
       if(drawn&&dist(hero.x,hero.y,W/2,H-353)<200)
         ring996(W/2,H-353,62);
@@ -1147,7 +1176,7 @@
     const prevDraw996=drawOutside;
     drawOutside=function(cam){
       if(scene!=='outside')return prevDraw996(cam);
-      fixHero996();
+      fixHero996();labelSeen999.clear();
       cam=cam||{};
       const camX=cam.x==null?hero.x:cam.x;
       const camY=cam.y==null?hero.y:cam.y;
@@ -1199,10 +1228,10 @@
   function fenceSolid996(px,py,q){
     const seg=(x0,y0,x1,y1)=>segDist996(px,py,x0,y0,x1,y1)<256;
     return seg(q.x-400,q.y-360,q.x+400,q.y-360)||
-      seg(q.x-400,q.y-360,q.x-430,q.y+250)||
-      seg(q.x+400,q.y-360,q.x+430,q.y+250)||
-      seg(q.x-430,q.y+250,q.x-80,q.y+250)||
-      seg(q.x+80,q.y+250,q.x+430,q.y+250);
+      seg(q.x-400,q.y-360,q.x-400,q.y+250)||
+      seg(q.x+400,q.y-360,q.x+400,q.y+250)||
+      seg(q.x-400,q.y+250,q.x-80,q.y+250)||
+      seg(q.x+80,q.y+250,q.x+400,q.y+250);
   }
   function bodySolid996(px,py,cx,base,w,h,ex){
     return Math.abs(px-cx)<w*.44&&
@@ -1218,7 +1247,7 @@
       if(WATER_DISTRICTS.has(d)){
         const r=rect996(d),cy=r.y+CANAL_Y;
         for(const bx of[650,DW/2,3446]){
-          const half=bx===DW/2?132:90;
+          const half=bx===DW/2?112:84;
           if(Math.abs(Math.abs(px-(r.x+bx))-half)<16&&
              Math.abs(py-cy)<(bx===DW/2?252:172))return true;
         }
@@ -1647,9 +1676,9 @@
          the old floor(300) key let roads/markers lag the dot by up
          to 300 world px, so labels/minimap disagreed with scene */
       const wx0=Math.max(0,Math.min(W-vw,
-        Math.round((hero.x-vw/2)/50)*50));
+        Math.round((hero.x-vw/2)/200)*200));
       const wy0=Math.max(0,Math.min(H-vh,
-        Math.round((hero.y-vh/2)/50)*50));
+        Math.round((hero.y-vh/2)/200)*200));
       const X=v=>14+(v-wx0)/vw*272,Y=v=>38+(v-wy0)/vh*184;
       const key=d+'|'+qa.quarter+'|'+wx0+'|'+wy0+'|'+
         (S.plot?S.plot.district+'_'+S.plot.plot:'')+'|'+
@@ -1727,23 +1756,29 @@
           m.arc(X(px),Y(py),rad||6,0,7);m.fill();
           m.strokeStyle='rgba(10,8,20,.8)';m.lineWidth=2;
           m.stroke()};
+        const tagSeen999=new Set(),tagBoxes999=[];
         const tag=(px,py,text,color)=>{
+          if(tagSeen999.has(text))return;
+          tagSeen999.add(text);
           m.save();m.font='900 17px Vazirmatn,Tahoma';
-          m.textAlign='center';m.direction='rtl';m.lineWidth=5;
+          m.textAlign='center';m.direction='ltr';m.lineWidth=5;
           const tw=m.measureText(text).width;
           px=Math.max(18+tw/2,Math.min(282-tw/2,px));
           py=Math.max(58,Math.min(214,py));
+          if(tagBoxes999.some(b=>Math.abs(b[0]-px)<(b[2]+tw)/2+4&&
+             Math.abs(b[1]-py)<22)){m.restore();return}
+          tagBoxes999.push([px,py,tw]);
           m.strokeStyle='rgba(10,8,20,.92)';
-          m.strokeText(text,px,py);
+          m.strokeText('\u200f'+text+'\u200f',px,py);
           m.fillStyle=color||'#ffe9a8';
-          m.fillText(text,px,py);m.restore()};
+          m.fillText('\u200f'+text+'\u200f',px,py);m.restore()};
         for(const dd of districts)
           for(let q=1;q<=5;q++){
             const a=hall996(dd,q);
             if(Math.abs(a.x-hero.x)>vw/2+300||
                Math.abs(a.baseY-hero.y)>vh/2+300)continue;
             dot(a.x,a.baseY,'#ffd75e',7);
-            tag(X(a.x),Y(a.baseY)-14,'تالار','#ffd75e');
+            if(Math.abs(a.x-hero.x)<900&&Math.abs(a.baseY-hero.y)<900)tag(X(a.x),Y(a.baseY)-14,'تالار','#ffd75e');
           }
         const place=(px,py,text,color)=>{
           if(px>=wx0&&px<=wx0+vw&&py>=wy0&&py<=wy0+vh){
@@ -1769,7 +1804,7 @@
         m.restore();
         m.strokeStyle='rgba(255,233,168,.55)';m.lineWidth=3;
         m.strokeRect(14,38,272,184);
-        m.save();m.direction='rtl';m.textAlign='center';
+        m.save();m.direction='ltr';m.textAlign='center';
         let tfs=22;
         const title='بیرون شهر — منطقه '+fa(d)+
           ' — محله '+fa(qa.quarter);
@@ -1824,6 +1859,11 @@
       foundationThreshold998:true,frontEnvOverlap998:true,
       directionalContactShadow998:true,
       pastedPictureDeleted998:true,
+      featheredCityMask999:true,partialDecorDeleted999:true,
+      doorAlignedRoad999:true,straightBridge999:true,
+      deckOnlyWater999:true,uprightFence999:true,
+      labelOnce999:true,minimapTagOnce999:true,
+      exactChunkBlit999:true,fpsCache999:true,
       extraButton:false,newSql:false,
       richCityV291Applied:false,
       rect:rect996,plotPos:plotPos996,hall:hall996,

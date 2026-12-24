@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v998/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=998/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v999/);
+assert.match(idx,/outside-reset-clash-v959.js\?v=999/);
 assert.match(idx,/outside-city-detail-v946\.js\?v=996/);
 assert.match(idx,/outside-quarter-halls-v917\.js\?v=996/);
 const reset=read('assets/outside-reset-clash-v959.js');
@@ -29,7 +29,7 @@ assert.ok(!reset.includes('[205,500,405,695]')&&
   'small simple city pieces deleted from all tables');
 assert.ok(!reset.includes('APRON987')&&
   reset.includes('rectangularDonutDeleted988')&&
-  reset.includes('behind988?.42:1')&&
+  reset.includes('behind988?.68:1')&&
   !reset.includes('Math.max(360,Math.min(460,native))')&&
   !detail.includes('Math.max(360,Math.min(460,native987))')&&
   !halls.includes('Math.max(360,Math.min(460,native987))'),

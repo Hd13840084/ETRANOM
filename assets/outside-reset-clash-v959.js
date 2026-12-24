@@ -1093,11 +1093,11 @@
        settlements, piece fades .42 and hero stays readable;
        from front/side the house is opaque and natural. */
     const behind988=typeof hero!=='undefined'&&
-      Math.abs(hero.x-cx)<w*.46&&
-      hero.y>base-h*.86&&hero.y<base-26;
+      Math.abs(hero.x-cx)<w*.34&&
+      hero.y>base-h*.58&&hero.y<base-90;
     /* v991 fade only when genuinely occluded behind the body;
        at the facade/entrance the house stays opaque */
-    x.globalAlpha=(o.alpha==null?1:o.alpha)*(behind988?.42:1);
+    x.globalAlpha=(o.alpha==null?1:o.alpha)*(behind988?.68:1);
     x.imageSmoothingEnabled=true;
     x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&
       perfScale<.82)?'medium':'high';
