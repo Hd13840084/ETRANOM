@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-connected-v955/);
-assert.match(idx,/outside-live-faults-v949\.js\?v=951"><\/script><script defer src="assets\/outside-city-composition-v950\.js\?v=952/);
+assert.match(idx,/2026-12-24-outside-connected-v956/);
+assert.match(idx,/outside-live-faults-v949\.js\?v=956"><\/script><script defer src="assets\/outside-city-composition-v950\.js\?v=956/);
 const src=read('assets/outside-city-composition-v950.js');
 for(const k of ['balancedCityFrame:true','npcBodiesReserved:true',
   'buildingsReserved:true','solidDetailReserved:true',
@@ -35,7 +35,7 @@ function run(perfScale,make){
 let r=run(1,ents=>{
   for(const p of[-1,0,1,2])
     for(let i=0;i<50;i++)
-      ents.push({y:i+10,x:i+10,piece:true,prio949:p,f:()=>{}});
+      ents.push({y:i+300,x:i+300,piece:true,prio949:p,f:()=>{}});
 });
 let tagged=r.out.filter(e=>e.prio949!==undefined);
 assert.equal(tagged.length,48,'balanced city frame total');
@@ -47,13 +47,13 @@ assert.equal(tagged.filter(e=>e.prio949===1).length,6,
   'solid detail reserved');
 assert.equal(tagged.filter(e=>e.prio949===2).length,20,
   'soft garden detail rich, gaps open');
-assert.equal(JSON.stringify(r.sandbox.window.__nearestDecor950),'{"x":10,"y":10}',
-  'only nearest building focused');
+assert.equal(JSON.stringify(r.sandbox.window.__nearestDecor950),'null',
+  'no building focused beyond 340, near solids kept by v956');
 
 r=run(.3,ents=>{
   for(const p of[-1,0,1,2])
     for(let i=0;i<50;i++)
-      ents.push({y:i+10,x:i+10,piece:true,prio949:p,f:()=>{}});
+      ents.push({y:i+300,x:i+300,piece:true,prio949:p,f:()=>{}});
 });
 tagged=r.out.filter(e=>e.prio949!==undefined);
 assert.equal(tagged.length,28,'low perf frame tighter');
@@ -66,7 +66,7 @@ r=run(1,ents=>{
   for(let i=0;i<3;i++)
     ents.push({y:i,x:i,piece:true,prio949:-1,f:()=>{}});
   for(let i=0;i<50;i++)
-    ents.push({y:i+20,x:i+20,piece:true,prio949:2,f:()=>{}});
+    ents.push({y:i+300,x:i+300,piece:true,prio949:2,f:()=>{}});
 });
 tagged=r.out.filter(e=>e.prio949!==undefined);
 assert.equal(tagged.length,48,'unused share filled, sparse stays rich');

@@ -1,4 +1,6 @@
-/* v951 live v950 faults, Eron confirmed this stage:
+/* v956: base cap never drops a solid entity within 240px
+   of the hero (invisible wall root).
+   v951 live v950 faults, Eron confirmed this stage:
    FPS 3-5, NPC bodies unseen, building floating on water,
    giant cream ellipse, checker ground, stretched fence,
    hall entry broken. Outside exactly like the detailed
@@ -58,7 +60,8 @@
     base.sort((a,b)=>
       dist(hero.x,hero.y,a.x||hero.x,a.y)-
       dist(hero.x,hero.y,b.x||hero.x,b.y));
-    const keptBase=base.slice(0,baseCap);
+    const keptBase=base.filter((e,i)=>i<baseCap||
+      dist(hero.x,hero.y,e.x||hero.x,e.y)<240); /* v956 */
     const result=ground.concat(keptBase,tagged);
     stats951={input:out.length,base:keptBase.length,
       tagged:tagged.length,output:result.length,baseCap,
@@ -92,7 +95,7 @@
     hallEntryExistingButton:true,
     forecourtEllipseDeleted:true,fenceCityScale:true,
     waterLilyCityScale:true,groundCheckerFainter:true,
-    stats951:()=>stats951,
+    nearSolidNeverDropped956:true,stats951:()=>stats951,
     extraButton:false,newSql:false,
     richCityV291Applied:false};
 })();

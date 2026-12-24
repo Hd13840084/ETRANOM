@@ -1,4 +1,9 @@
-/* v955 connected distinct districts: east-west residential
+/* v956 connected distinct districts: every seam crossing
+   now names both districts it joins (nearest crossing only,
+   no label crowd), and the north-south connector crossing
+   names the upper/lower district, so connected districts
+   read as distinct settlements meeting, not one grid.
+   v955 connected distinct districts: east-west residential
    streets met at vertical seams with no identity transition,
    so neighbouring districts read as one repeated grid, unlike
    the three settlements. Every internal seam street crossing
@@ -83,22 +88,28 @@
      a vertical district seam: left district identity on its
      verge, right district identity on its verge, street centre
      completely open, only drawn footprints solid. */
-  const SEAM911=[];
+  const SEAM911=[],CROSSINGS956=[];
   const seamStreets911=[260,2020,3780,5540,7300,9060];
   for(let row=0;row<2;row++)for(let col=0;col<4;col++){
     const dl=row*5+col+1,dr=dl+1,seamX=(col+1)*(OUT_W/5);
     seamStreets911.forEach((ly,i)=>{
-      const y=row*(OUT_H/2)+ly+(i%2?108:-108);
+      const y=row*(OUT_H/2)+ly;
+      CROSSINGS956.push({x:seamX,y,left:dl,right:dr,
+        vertical:true});
+      const py=y+(i%2?108:-108);
       for(const [d,side] of [[dl,-1],[dr,1]]){
         const type=ID911[d-1][7][(i+(side>0?1:0))%4];
-        SEAM911.push({type,x:seamX+side*178,y,
+        SEAM911.push({type,x:seamX+side*178,y:py,
           size:SIZE911[type],seed:d*401+i*19+side,
           r:SOLID911[type]||0,d,seam:true});
-        SEAM911.push({type:'lantern',x:seamX+side*104,y,
+        SEAM911.push({type:'lantern',x:seamX+side*104,y:py,
           size:106,seed:d*409+i*23+side,r:16,d,seam:true});
       }
     });
   }
+  for(let col=0;col<5;col++)
+    CROSSINGS956.push({x:col*(OUT_W/5)+2030,y:OUT_H/2,
+      left:col+1,right:col+6,vertical:false});
   for(const p of SEAM911)ALL911.push(p);
   const byDistrict911=Array.from({length:11},()=>[]);
   for(const p of ALL911)byDistrict911[p.d].push(p);
@@ -183,6 +194,21 @@
         if(Math.abs(hero.x-e.x)<980&&Math.abs(hero.y-e.y)<980)
           out.push({y:e.y+60,x:e.x,piece:true,f:()=>drawEntrance911(d)});
       }
+      /* v956 nearest district crossing names both sides */
+      let cross956=null,cd956=980;
+      for(const c of CROSSINGS956){
+        const dd=dist(hero.x,hero.y,c.x,c.y);
+        if(dd<cd956){cd956=dd;cross956=c}
+      }
+      if(cross956)out.push({y:cross956.y+64,x:cross956.x,
+        piece:true,f:()=>{
+          const a=ID911[cross956.left-1],
+            b=ID911[cross956.right-1];
+          label(cross956.x,cross956.y-176,
+            a[0]+' '+DISTRICTS[cross956.left-1][0]+
+            ' ⇄ '+b[0]+' '+DISTRICTS[cross956.right-1][0],
+            '#ffe9a8',23,true);
+        }});
     }
     return out;
   };
@@ -225,6 +251,7 @@
     identityLayerLoads:true,borderCentreOpen:true,
     verticalBorderIdentity:true,seamCrossings:48,
     seamIdentityProps:SEAM911.length,groupedNear:true,
+    crossingLabels956:true,crossings956:CROSSINGS956,
     districtsConnected:true,extraButton:false,newSql:false,
     richCityV291Applied:false,identity:ID911,entrance:entrance911,
     props:props911,seamProps:SEAM911,panel:panel911};

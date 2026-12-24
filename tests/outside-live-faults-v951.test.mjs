@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-connected-v955/);
-assert.match(idx,/outside-city-composition-v950\.js\?v=952"><\/script><script defer src="assets\/outside-live-faults-v951\.js\?v=952/);
+assert.match(idx,/2026-12-24-outside-connected-v956/);
+assert.match(idx,/outside-city-composition-v950\.js\?v=956"><\/script><script defer src="assets\/outside-live-faults-v951\.js\?v=956/);
 const src=read('assets/outside-live-faults-v951.js');
 for(const k of ['trueGlobalSceneBudget:true',
   'baseNearestCapped:true','waterBasesDropped:true',
@@ -23,7 +23,7 @@ assert.match(read('assets/outside-natural-v902.js'),
 function run(perfScale){
   const ents=[{y:-1e9,x:0,f:()=>{}}];
   for(let i=0;i<200;i++)
-    ents.push({y:i+10,x:i+10,f:()=>{}}); /* untagged base */
+    ents.push({y:i+300,x:i+300,f:()=>{}}); /* untagged base, far: v956 near solids exempt */
   for(let i=0;i<48;i++)
     ents.push({y:i+5,x:i+5,piece:true,prio949:-1,f:()=>{}});
   ents.push({y:20,x:9999,piece:true,prio949:0,f:()=>{}});

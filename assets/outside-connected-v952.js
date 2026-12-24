@@ -1,4 +1,8 @@
-/* v955 connected distinct districts: the connector lane
+/* v956 connected distinct districts: ten unique houses per
+   district, seam/connector crossing labels naming both
+   districts, and frame budgets never drop a solid entity
+   near the hero (invisible-wall root). Gaps stay open.
+   v955 connected distinct districts: the connector lane
    guarantee ran the full district height, erasing drawn
    collision on the avenue itself (street-crossing stone,
    warden/commons bodies) -- walk-through visible things.
@@ -100,6 +104,8 @@
     borderCandidatesBothRows:true,lane:lane952,
     connectorScopedExactCollision:true,
     verticalBorderIdentity:true,seamCrossings:48,
+    uniqueHousesPerDistrict:true,crossingLabels956:true,
+    nearSolidNeverDropped956:true,
     extraButton:false,newSql:false,
     richCityV291Applied:false};
 })();

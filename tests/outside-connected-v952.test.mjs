@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-connected-v955/);
-assert.match(idx,/outside-live-faults-v951\.js\?v=952"><\/script><script defer src="assets\/outside-connected-v952\.js\?v=955/);
+assert.match(idx,/2026-12-24-outside-connected-v956/);
+assert.match(idx,/outside-live-faults-v951\.js\?v=956"><\/script><script defer src="assets\/outside-connected-v952\.js\?v=956/);
 const src=read('assets/outside-connected-v952.js');
 for(const k of ['districtsConnected:true','districtDistinct:true',
   'likeSettlements:true','decorativeHousesPerDistrict:10',
@@ -26,7 +26,7 @@ assert.match(read('assets/outside-house-v904.js'),
 assert.match(read('assets/outside-city-detail-v946.js'),
   /decorativeBuildings:100/);
 assert.match(read('assets/outside-city-detail-v946.js'),
-  /FAM952/,'district plate family distinct like settlements');
+  /specIndex956/,'ten unique houses per district distinct like settlements');
 assert.match(read('assets/outside-city-promenade-v948.js'),
   /kiosks:0/);
 assert.match(read('assets/outside-quarter-streets-v916.js'),

@@ -1,4 +1,10 @@
-/* v954 connected districts: candidates946 only ever took
+/* v956 connected distinct districts: each district's ten
+   decorative houses are ten different real city/settlement
+   pieces in a district-specific order (no repeated house in
+   a district, neighbouring districts never share the same
+   sequence), like the three settlements each have their own
+   buildings. Identity courts/gardens keep the district set.
+   v954 connected districts: candidates946 only ever took
    the hero's own district row, so at the horizontal border
    the facing district's ten houses, courts, gardens and
    neighbours vanished (and lost collision) instead of the
@@ -83,18 +89,18 @@
   function building946(d,q,side){
     const r=districtRect(d),h=heart946(d,q);
     const north=side<0;
-    /* v952 each district distinct like a settlement: its ten
-       decorative houses come from one plate family (root/grain/
-       iron/city), never a random mix from every settlement. */
-    const FAM952=['root','root','iron','iron','grain',
-      'city','root','iron','city','city'][d-1];
-    const fam952=PIECES946.filter(p=>p[0]===FAM952);
-    const spec=fam952[(q*2+(north?0:1)+d)%fam952.length];
+    /* v956 each district distinct like a settlement: slot
+       0..9 maps through step 7 modulo 20, so the ten houses
+       are ten different pieces and the sequence shifts by
+       district; no house repeats inside a district. */
+    const slot956=(q-1)*2+(north?0:1);
+    const specIndex956=(d*3+slot956*7)%PIECES946.length;
+    const spec=PIECES946[specIndex956];
     const box=spec[1],aspect=(box[3]-box[1])/(box[2]-box[0]);
     const w=Math.min(208,208/aspect) /* v949 city scale, not stuck-on giant */,hh=w*aspect;
     const x=r.x+(north?1670:2390);
     const baseY=h.y+side*880+150;
-    return{district:d,quarter:q,side,north,spec,x,baseY,w,h:hh,
+    return{district:d,quarter:q,side,north,spec,specIndex956,x,baseY,w,h:hh,
       name:(north?'خانه‌باغ ':'آلاچیق ')+quarterName946(d,q),
       ring:{x:x+(spec[2]-.5)*w,y:baseY+42}};
   }
@@ -441,6 +447,7 @@
     plotGatesOpen:true,analyticCandidates:true,districtIdentityCourts:true,
     districtIdentityGardens:true,borderCandidatesBothRows:true,
     decorativeHousesPerDistrict:10,
+    uniqueHousesPerDistrict:true,districtHouseSequence:true,
     nearPriorityCap:28,extraButton:false,newSql:false,
     richCityV291Applied:false,building:building946,
     neighbour:neighbour946,quarters946:QUARTERS946,

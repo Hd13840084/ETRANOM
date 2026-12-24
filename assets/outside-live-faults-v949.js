@@ -1,4 +1,8 @@
-/* v949 live v947 faults: FPS1, crowded, labels over hidden
+/* v956 invisible-wall root: frame budgets could drop a
+   solid entity near the hero while its collision stayed,
+   so the hero hit something unseen. Entities within 240px
+   are never budget-dropped in v949/v950/v951.
+   v949 live v947 faults: FPS1, crowded, labels over hidden
    bodies, fence perspective, checker ground, giant water,
    stuck-on buildings, cream ellipse. Priority FPS/declutter/
    bodies/ground/buildings; no new content.
@@ -39,7 +43,8 @@
     tagged.sort((a,b)=>a.prio949-b.prio949||
       dist(hero.x,hero.y,a.x||hero.x,a.y)-
       dist(hero.x,hero.y,b.x||hero.x,b.y));
-    const kept=tagged.slice(0,cap);
+    const kept=tagged.filter((e,i)=>i<cap||
+      dist(hero.x,hero.y,e.x||hero.x,e.y)<240); /* v956 */
     stats949={input:out.length,tagged:tagged.length,
       output:base.length+kept.length,cap};
     return base.concat(kept);
@@ -50,7 +55,8 @@
     taggedCameraCull:true,buildingPlateNearOnly:true,
     lawnCheckerFaint:true,waterTileHalf:true,
     creamEllipseDeleted:true,fencePerspective:true,
-    buildingCityScale:true,stats949:()=>stats949,
+    buildingCityScale:true,nearSolidNeverDropped956:true,
+    stats949:()=>stats949,
     extraButton:false,newSql:false,
     richCityV291Applied:false};
 })();

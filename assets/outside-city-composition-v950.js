@@ -1,4 +1,6 @@
-/* v950 outside city composition exactly like the city:
+/* v956: quota never drops a solid entity within 240px of
+   the hero (invisible wall root); balanced frame otherwise.
+   v950 outside city composition exactly like the city:
    rich, detailed, not crowded. v949 gave the three new
    city-detail layers one global budget, but priority order
    alone could still fill a frame with one category (many
@@ -35,7 +37,14 @@
       {'-1':14,'0':8,'1':6,'2':20}; /* v952 richer soft detail, same frame total, gaps open */
     const total=low?28:mid?38:48;
     const kept=[],used=new Set(),counts={};
+    for(const e of tagged)
+      if(dist(hero.x,hero.y,e.x||hero.x,e.y)<240){
+        kept.push(e);used.add(e);
+        const k=String(e.prio949);
+        counts[k]=(counts[k]||0)+1;
+      }
     for(const e of tagged){
+      if(used.has(e))continue;
       const k=String(e.prio949);
       if((counts[k]||0)>=(quota[k]||0))continue;
       kept.push(e);used.add(e);counts[k]=(counts[k]||0)+1;
@@ -65,6 +74,7 @@
     nearestBuildingRingOnly:true,
     nearestBuildingPlateOnly:true,
     contactShadowGrounded:true,lawnCheckerFainter:true,
+    nearSolidNeverDropped956:true,
     yardGhostFainter:true,stats950:()=>stats950,
     extraButton:false,newSql:false,
     richCityV291Applied:false};

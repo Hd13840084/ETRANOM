@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-connected-v955/);
-assert.match(idx,/outside-city-promenade-v948\.js\?v=952"><\/script><script defer src="assets\/outside-live-faults-v949\.js\?v=951/);
+assert.match(idx,/2026-12-24-outside-connected-v956/);
+assert.match(idx,/outside-city-promenade-v948\.js\?v=952"><\/script><script defer src="assets\/outside-live-faults-v949\.js\?v=956/);
 const src=read('assets/outside-live-faults-v949.js');
 for(const k of ['globalDetailBudget:true','npcBodiesFirst:true',
   'taggedCameraCull:true','creamEllipseDeleted:true',
@@ -19,9 +19,9 @@ assert.match(read('assets/outside-city-detail-v946.js'),/prio949:e\.p/);
 assert.match(read('assets/outside-city-promenade-v948.js'),/prio949:e\.p/);
 
 const ents=[{y:-1e9,x:0,f:()=>{}}];
-for(let i=0;i<50;i++)ents.push({y:i,x:i,piece:true,prio949:2,f:()=>{}});
-for(let i=0;i<50;i++)ents.push({y:i,x:i,piece:true,prio949:0,f:()=>{}});
-for(let i=0;i<10;i++)ents.push({y:i,x:i,piece:true,prio949:-1,f:()=>{}});
+for(let i=0;i<50;i++)ents.push({y:i+300,x:i+300,piece:true,prio949:2,f:()=>{}});
+for(let i=0;i<50;i++)ents.push({y:i+300,x:i+300,piece:true,prio949:0,f:()=>{}});
+for(let i=0;i<10;i++)ents.push({y:i+300,x:i+300,piece:true,prio949:-1,f:()=>{}});
 ents.push({y:0,x:5000,piece:true,prio949:-1,f:()=>{}});
 const sandbox={console,Math,window:{__depthExtra852:()=>ents.slice()},
   scene:'outside',W:400,H:800,S:{zoom:1},perfScale:1,
