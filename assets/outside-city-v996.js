@@ -1,4 +1,23 @@
-/* v1021 live v1019 roots: rail posts/collision ran to the
+/* v1022 Eron bridges still warped/unnatural, too few,
+   cannot cross, plaza bridge stuck to building; outside
+   much much better, still work. Root read: all five bridges
+   in a district were near-identical longitudinal-plank slabs
+   and the v1021 diagonal guide wings bent the silhouette, so
+   50 bridges read as three repeated warped copies. Now each
+   role has its own body: grand avenue bridge by the plaza
+   (widest, stone-capped posts, paired banners), garden
+   bridges (flower boxes + vines on the rails), narrow plot
+   footbridges; deck boards run across the walking axis with
+   staggered joints and a worn centre, entry returns are
+   straight and parallel (diagonal wings deleted), entrances
+   open, centre crossable, rails solid where drawn, water
+   beside closed, plaza bridge clear of hall. Approved NEW
+   20x5, no city building, few ready/player builds rest,
+   every plot natural/superb, district decor, 10 plots/
+   district, connected distinct, gaps open, stage design at
+   stage start, Clash 5-stage, resources untouched,
+   rich-city v291 not applied.
+   v1021 live v1019 roots: rail posts/collision ran to the
    deck ends, so the south-west entry corner trapped the hero
    on the west rail; water between bridges still read grass;
    the foundation apron was a big trapezoid with weak shadow;
@@ -313,9 +332,16 @@
      garden, props and ground, not in a missing river. */
   const WATER_DISTRICTS=new Set([1,2,3,4,5,6,7,8,9,10]);
   const BRIDGES1011=[650,1370,DW/2,2726,3446];
+  function bridgeKind1022(bx){
+    return bx===DW/2?'avenue':
+      (bx===1370||bx===2726)?'garden':'plot';}
   function bridgeGeom1011(bx){
-    return bx===DW/2?{len:216,w:220,rail:84,half:98}:
-      {len:192,w:176,rail:66,half:80};
+    const kind1022=bridgeKind1022(bx);
+    return kind1022==='avenue'?
+      {len:216,w:220,rail:84,half:98,kind:kind1022}:
+      kind1022==='garden'?
+      {len:200,w:190,rail:72,half:86,kind:kind1022}:
+      {len:184,w:162,rail:60,half:74,kind:kind1022};
   }
   /* v1020 every bridge route joins real destinations: garden
      bridges street-to-street, avenue bridge avenue-to-avenue,
@@ -597,7 +623,7 @@
     const lx=px-r.x;
     for(const bx of BRIDGES1011){
       const g=bridgeGeom1011(bx);
-      if(Math.abs(lx-bx)<g.rail)
+      if(Math.abs(lx-bx)<=g.rail) /* v1022 entry corner on the rail line is deck, not water */
         return Math.abs(py-cy)<g.len/2;
     }
     return false;
@@ -2000,12 +2026,13 @@
       out.push({index:i,y0:ys[i],y1:ys[i+1]});
     return out;
   }
-  function bridgePiece1015(w,len,d,front){
+  function bridgePiece1015(w,len,d,front,kind1022){
     const mode1019=front===true?'railLast':(front||'deck');
-    const key=w+'|'+len+'|'+d+'|'+mode1019;
+    const key=w+'|'+len+'|'+d+'|'+mode1019+'|'+(kind1022||'avenue');
     let spr=bridgeSprite1014.get(key);
     if(spr)return spr;
-    const bg=len>200?{rail:84,half:98}:{rail:66,half:80};
+    const bg=kind1022==='garden'?{rail:72,half:86}:
+      kind1022==='plot'?{rail:60,half:74}:{rail:84,half:98};
     /* v1020 tight crop, city sprite method: a rail span used
        to blit a full bridge-height mostly transparent canvas
        (five of them per avenue bridge, every frame -- FPS).
@@ -2087,21 +2114,44 @@
           g.strokeStyle='#b3824d';g.lineWidth=6;
           g.beginPath();g.moveTo(rx2,y0-lift-5);
           g.lineTo(rx2,y1-lift+1);g.stroke();}
-        /* v1021 flared guide wing from corner post out to the
-           abutment edge: entry reads as a funnel, not a wall */
+        /* v1022 straight entry return, parallel to the deck:
+           the v1021 diagonal wing bent the silhouette
+           and read warped; a straight return at the deck edge
+           keeps the entrance open and the axis true */
         if(seg.index===0||seg.index===segs.length-1){
           const wy=seg.index===0?y0:y1;
-          const ey=seg.index===0?top+6:bottom-6;
-          const ex2=cx+side*(half-6);
+          const ey=seg.index===0?top+8:bottom-8;
+          const ex2=cx+side*(half-7);
           for(const lift of[52,30]){
             g.strokeStyle='#463015';g.lineWidth=9;
-            g.beginPath();g.moveTo(px-side*6,wy-lift);
-            g.lineTo(ex2,ey-lift+8);g.stroke();
+            g.beginPath();g.moveTo(ex2,wy-lift);
+            g.lineTo(ex2,ey-lift+6);g.stroke();
             g.strokeStyle='#b3824d';g.lineWidth=5;
-            g.beginPath();g.moveTo(px-side*6,wy-lift-2);
-            g.lineTo(ex2,ey-lift+6);g.stroke();}
-          post(ex2,ey+10,54);
+            g.beginPath();g.moveTo(ex2,wy-lift-2);
+            g.lineTo(ex2,ey-lift+4);g.stroke();}
+          post(ex2,ey+10,kind1022==='avenue'?62:54);
+          if(kind1022==='avenue'){
+            /* stone cap on the grand avenue corner posts */
+            g.fillStyle='#9a927f';
+            g.fillRect(ex2-13,ey-58,26,9);
+            g.fillStyle='#c9c0aa';g.fillRect(ex2-13,ey-58,26,4);}
         }
+        /* v1022 garden bridges carry flower boxes + vines on
+           the rails, district accent blooms, never on deck */
+        if(kind1022==='garden'&&seg.index>0&&
+           seg.index<segs.length-1){
+          const fy=(y0+y1)/2;
+          g.fillStyle='#5d3d20';
+          g.fillRect(px-side*16-4,fy-34,26,12);
+          g.fillStyle=accent;
+          for(let i=0;i<4;i++){
+            g.beginPath();
+            g.arc(px-side*16+1+i*6,fy-36-(i%2)*4,4.4,0,7);
+            g.fill();}
+          g.strokeStyle='#4d7a35';g.lineWidth=3;
+          g.beginPath();g.moveTo(px-side*10,y0-30);
+          g.quadraticCurveTo(px-side*20,fy-24,px-side*10,y1-30);
+          g.stroke();}
         if(seg.index===0)post(px,y0,76);
         post(px,y1,seg.index===segs.length-1?76:58);
         if(seg.index===0)lantern(px+side*25,top+34,side);
@@ -2201,25 +2251,28 @@
     /* plank deck: straight axis, worn centre, gentle light
        toward the middle, no warp and no crossbar entrance */
     g.fillStyle='#463015';rr(cx-half,top,half*2,len,3);g.fill();
+    /* v1022 boards across the walking axis, like a real
+       footbridge: longitudinal strips read as a floor slab
+       laid on grass. Staggered joints + grain + nails. */
     const tones=['#a97643','#9c6a39','#b3824d','#936336'];
-    let col=0;
-    for(let px2=cx-half+7;px2<cx+half-12;px2+=29,col++){
-      const pw=Math.min(25,cx+half-7-px2);
-      g.fillStyle=tones[(col+d)%4];
-      rr(px2,top+5,pw,len-10,4);g.fill();
-      g.strokeStyle='rgba(84,52,24,.42)';g.lineWidth=2;
-      for(const off of[7,17]){
-        if(off>=pw)continue;
-        g.beginPath();g.moveTo(px2+off,top+14);
-        g.quadraticCurveTo(px2+off+((col%3)-1)*2,cy,
-          px2+off,bottom-14);g.stroke();}
-      /* staggered board joints, never a ladder of crossbars */
+    let row1022=0;
+    for(let py2=top+5;py2<bottom-12;py2+=24,row1022++){
+      const ph=Math.min(21,bottom-5-py2);
+      g.fillStyle=tones[(row1022+d)%4];
+      rr(cx-half+7,py2,half*2-14,ph,4);g.fill();
+      g.strokeStyle='rgba(84,52,24,.40)';g.lineWidth=2;
+      for(const off of[6,14]){
+        if(off>=ph)continue;
+        g.beginPath();g.moveTo(cx-half+16,py2+off);
+        g.quadraticCurveTo(cx,py2+off+((row1022%3)-1)*2,
+          cx+half-16,py2+off);g.stroke();}
+      const jx1022=cx-half+34+((row1022*53+d*29)%(half*2-68));
       g.strokeStyle='rgba(62,38,18,.55)';g.lineWidth=3;
-      for(let jy=top+58+((col*37)%64);jy<bottom-24;jy+=96){
-        g.beginPath();g.moveTo(px2+2,jy);
-        g.lineTo(px2+pw-2,jy);g.stroke();
-        g.fillStyle='#3a2812';
-        g.beginPath();g.arc(px2+pw/2,jy-7,2.6,0,7);g.fill();}}
+      g.beginPath();g.moveTo(jx1022,py2+2);
+      g.lineTo(jx1022,py2+ph-2);g.stroke();
+      g.fillStyle='#3a2812';
+      for(const nx1022 of[cx-half+18,cx+half-18]){
+        g.beginPath();g.arc(nx1022,py2+ph/2,2.6,0,7);g.fill();}}
     /* support beams under the boards, felt at the edges */
     g.fillStyle='rgba(62,38,18,.28)';
     for(let py=top+34;py<bottom-18;py+=58)
@@ -2244,13 +2297,13 @@
        the deck: each span draws as its own depth entity. */
     bridgeSprite1014.set(key,spr);return spr;
   }
-  function drawBridge996(bx,by,len,d,front){
+  function drawBridge996(bx,by,len,d,front,kind1022){
     /* v1019 cached natural bridge pieces, one blit per depth
        layer: deck/abutments under the crossing hero, each
        rail span at its own south post base; entrances open */
     if(!bridgeReady996())return false;
-    const w=len>200?220:176;
-    const spr=bridgePiece1015(w,len,d||8,front);
+    const w=kind1022==='garden'?190:kind1022==='plot'?162:220;
+    const spr=bridgePiece1015(w,len,d||8,front,kind1022);
     x.save();x.globalAlpha=1;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
     x.drawImage(spr,bx+(spr._dx1020||-spr.width/2),
@@ -2814,18 +2867,19 @@
       if(WATER_DISTRICTS.has(d)){
         const cy=r.y+CANAL_Y;
         for(const bx of BRIDGES1011){
-          const px=r.x+bx,len=bridgeGeom1011(bx).len;
+          const px=r.x+bx,bg1022=bridgeGeom1011(bx),
+            len=bg1022.len,kind1022=bg1022.kind;
           /* v1019 deck ground under the crossing hero; every
              rail span is a depth entity at its south post base,
              so north spans stay behind and south spans stand
              in front, exactly like city fence runs */
           push(px,cy-len/2,
-            ()=>drawBridge996(px,cy,len,d,'deck'),
+            ()=>drawBridge996(px,cy,len,d,'deck',kind1022),
             320,len+90,len);
           for(const seg1019 of bridgeSegments1019(len)){
             const layer1019='rail'+seg1019.index;
             push(px,cy+seg1019.y1,
-              ()=>drawBridge996(px,cy,len,d,layer1019),
+              ()=>drawBridge996(px,cy,len,d,layer1019,kind1022),
               320,len+90,70);
           }
         }
@@ -3908,6 +3962,10 @@
       bridgeThickness1020:true,railContinuous1020:true,
       foundationContact1020:true,gatePriority1020:true,
       bridgeEntryFunnel1021:true,bridgeCount1021:50,
+      bridgeRoles1022:true,bridgeCount1022:50,
+      transverseDeck1022:true,straightEntry1022:true,
+      gardenFlowerRail1022:true,avenueStoneCap1022:true,
+      plotFootbridge1022:true,
       blueWaterBetween1021:true,tightApron1021:true,
       strongContactShadow1021:true,ungriddedGround1021:true,
       emptyPlotPad1021:true,heroBehindLabelOnly1021:true,
@@ -3947,6 +4005,6 @@
       stonePath:stonePath1017,fixHero:fixHero996,
       bridgeSegments:bridgeSegments1019,
       bridgePostYs:bridgePostYs1019,
-      bridgeRoute:bridgeRoute1020,
+      bridgeRoute:bridgeRoute1020,bridgeKind:bridgeKind1022,
       stoneLane:stoneLane1020,bakeSoftProp:bakeSoftProp1021};
 })();
