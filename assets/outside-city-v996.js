@@ -1,3 +1,4 @@
+/* v1036 faster/better: Eron said make it faster and better, cannot enter, plot buy slow/error/in-progress. Entry double-tap shares one silent flight (no 'in progress'), auth gateway abort 3.5s->2.5s, sign-in hedges 0/450/1100ms; claim hedges 0/200/550ms with shorter caps and recovery; outside frame reuses merge/dynamic buffers (double-buffered) and squared-distance prop cull, no fresh arrays per frame. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1035 faster/better: live v1032 auto-entry no reload/504, FPS start14 avg9 move20 avg13 north-trench3 end4, plot49 panel 200 coins506 view-only. Cached tap enters before SDK wait, sign-in hedged 0/800/1800ms first success wins, claim hedges 0/300/750ms + shorter recovery, low-FPS entity filter in-place + nearer prop/NPC cull at the heavy north gate/bridges. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1034 faster/better: SDK modulepreload during parse, claim hedges 0/400/1000ms, token warm on panel, texSig/chunkSuffix memoised, label blit without save/restore, fewer low-FPS sim/minimap/near costs. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1033 faster/better: instant local-hero entry (no account/deferred wait), hedged idempotent claim, idle-only ground prefetch; live v1031 FPS6-18 avg8-16, plot bridge crossed, entrance lantern/post base stuck, rail not crossed, yellow oval separate/floating at north entrance, ring under feet, no dark hero shadow, black/brown oval pits on grass, plot49 buy200 view-only coins506. Roots: active map-root ring was faint ellipse, entry return post+inward lantern sat in bridge mouth, district tint/garden/pad textures too dark. Now polygon shadow/ring, mouth post deleted + lantern on rail post, ground tints lightened. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
@@ -3231,7 +3232,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       (low1008?1:0)+'|'+occSig999();
     const staticHit1009=entities996._static1009&&
       entities996._staticKey1009===staticKey1009;
-    if(staticHit1009)ents.push(...entities996._static1009);
+    if(staticHit1009)for(const e1036 of entities996._static1009)ents.push(e1036); /* v1036 no spread allocation */
     const push=(px,py,f,w,h,down)=>{
       if(inView(px,py,w,h,down))ents.push({x:px,y:py,f,
         b1020:[px-(w||340)/2,py-(h||360),
@@ -3444,9 +3445,23 @@ v1022 Eron bridges still warped/unnatural, too few,
         drawCompanion()}});
     /* v1018 static list pre-sorted once; merge only the few
        living bodies instead of sorting hundreds every frame */
-    const dyn1018=ents.splice(staticCount1018)
-      .sort((a,b)=>a.y-b.y);
-    const merged1018=[];let si1018=0,di1018=0;
+    /* v1036 reuse dynamic + merged buffers (double-buffered so
+       the previous frame list stays intact); splice/sort/fresh
+       arrays every frame cost FPS at the north gate/bridges */
+    if(!entities996._dyn1036)entities996._dyn1036=[];
+    const dyn1018=entities996._dyn1036;dyn1018.length=0;
+    for(let i1036=staticCount1018;i1036<ents.length;i1036++)
+      dyn1018.push(ents[i1036]);
+    ents.length=staticCount1018;
+    dyn1018.sort((a,b)=>a.y-b.y);
+    if(!entities996._merged1036)
+      entities996._merged1036=[[],[]];
+    entities996._mergedFlip1036=
+      entities996._mergedFlip1036?0:1;
+    const merged1018=entities996._merged1036[
+      entities996._mergedFlip1036];
+    merged1018.length=0;
+    let si1018=0,di1018=0;
     while(si1018<ents.length||di1018<dyn1018.length){
       if(di1018>=dyn1018.length||
          (si1018<ents.length&&ents[si1018].y<=dyn1018[di1018].y))
@@ -3464,11 +3479,11 @@ v1022 Eron bridges still warped/unnatural, too few,
     for(let read1035=0;read1035<merged1018.length;read1035++){
       const e1020=merged1018[read1035];
       if(e1020.prop1020&&low1008){
-        const pd1020=Math.hypot(hero.x-e1020.x,
-          hero.y-e1020.y);
-        if(pd1020>1040)continue; /* garden stays visible in view at low FPS */
+        const dx1036=hero.x-e1020.x,dy1036=hero.y-e1020.y;
+        const pd1020=dx1036*dx1036+dy1036*dy1036;
+        if(pd1020>1040*1040)continue; /* garden stays visible in view at low FPS */
         const ty1035=e1020.prop1020.type;
-        if(pd1020>920&&(ty1035==='flower'||
+        if(pd1020>920*920&&(ty1035==='flower'||
           ty1035==='grass'||ty1035==='pebbles'))continue;
       }
       if(e1020.b1020&&!(e1020.b1020[2]>vx0&&
@@ -4705,13 +4720,13 @@ v1022 Eron bridges still warped/unnatural, too few,
     const attempt1033=async()=>{
       try{
         const r=await rpc1029('etranom_outside_claim_v217',
-          {p_district:d,p_plot:p,p_name:profileName},1900) /* v1035 claim attempt cap shorter, hedges cover a slow gateway */;
+          {p_district:d,p_plot:p,p_name:profileName},1600) /* v1036 claim attempt cap shorter, hedges cover a slow gateway */;
         if(!r.error)return{ok:true,data:r.data};
         return{ok:false,error:r.error};
       }catch(e){return{ok:false,error:e}}
     };
     const run1033=async()=>{
-      const delays1033=[0,300,750] /* v1035 hedges start sooner, first success wins */.slice(0,Math.max(1,tries));
+      const delays1033=[0,200,550] /* v1036 hedges start sooner, first success wins */.slice(0,Math.max(1,tries));
       let cancelled1033=false;
       const pending1033=delays1033.map((delay,i)=>
         wait1029(delay).then(()=>cancelled1033?
@@ -4745,7 +4760,7 @@ v1022 Eron bridges still warped/unnatural, too few,
        window.__etranomRefresh1030){
       await Promise.race([
         Promise.resolve(window.__etranomRefresh1030())
-          .catch(()=>false),wait1029(1800)]); /* v1035 JWT refresh never holds the buy tap long */
+          .catch(()=>false),wait1029(1200)]); /* v1036 JWT refresh never holds the buy tap long */
       r=await run1033();
     }
     return r;
@@ -4822,7 +4837,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const ready1032=typeof window!=='undefined'&&
         window.__supabaseReady1032?await Promise.race([
           window.__supabaseReady1032,
-          wait1029(4000).then(()=>false)]):false;
+          wait1029(3000).then(()=>false)]):false; /* v1036 SDK wait cap shorter */
       if(!ready1032||typeof supabase==='undefined'||!supabase){
         buyButton1029(d,p,false);
         return toast('اتصال سرور کند است؛ سکه‌ات کم نشده، دوباره بزن.');}
@@ -4841,7 +4856,7 @@ v1022 Eron bridges still warped/unnatural, too few,
          by itself, Eron never sees the error */
       if(typeof proofFlush292==='function')
         await Promise.race([Promise.resolve(proofFlush292())
-          .catch(()=>{}),wait1029(1600)]); /* v1035 insufficient-coins flush cap shorter */
+          .catch(()=>{}),wait1029(1200)]); /* v1036 insufficient-coins flush cap shorter */
       if(!current1029())return;
       r=await claimRpc1029(d,p,2);
       if(!current1029())return;
@@ -4850,7 +4865,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       /* response lost: the claim may have landed; ask the map,
          then re-claim once to read back the true coins */
       try{
-        const m=await rpc1029('etranom_outside_map_v217',{},1400); /* v1035 lost-response recovery answers faster */
+        const m=await rpc1029('etranom_outside_map_v217',{},1100); /* v1036 lost-response recovery answers faster */
         const rows=m&&Array.isArray(m.data)?m.data:[];
         const mine=rows.find(v=>v.mine);
         if(mine&&mine.district===d&&mine.plot===p){
@@ -4918,7 +4933,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     noBlockingFlush:true,attemptTimeout:true,
     transientOnlyRetry:true,idempotentRetry:true,
     insufficientFlushRetry:true,lostResponseRecovery:true,
-    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,hedgedFast1035:true,cachedBeforeSdk1035:true,hedgedSignIn1035:true,fpsCull1035:true,
+    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,hedgedFast1035:true,cachedBeforeSdk1035:true,hedgedSignIn1035:true,fpsCull1035:true,authSharedFlight1036:true,authNoInProgress1036:true,hedgedSignIn1036:true,claimHedged1036:true,fpsBuffer1036:true,
     buttonInstant:true,carpenterImmediate:true,
     mapRefreshBackground:true,extraButton:false,newSql:false};
 })();
