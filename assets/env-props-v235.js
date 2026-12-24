@@ -241,7 +241,7 @@ function drawEnvSpriteAt(type,px,py,size,seed){
      hero.y>py-size*.95&&Math.abs(hero.x-px)<size*.40)
     x.globalAlpha=.12; /* v937 hero/NPC readable behind fence/prop */
   x.rotate(sway);
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
   x.drawImage(envAtlas,(idx%7)*256,Math.floor(idx/7)*256,256,256,
     -size/2,-size*.86,size,size); /* v849 sprite feet on the ground, bench/lantern no longer float */
   x.restore();return true}

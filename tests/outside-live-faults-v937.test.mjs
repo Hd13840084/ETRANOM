@@ -3,18 +3,18 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v937/);
-assert.match(idx,/outside-live-faults-v937\.js\?v=937/);
+assert.match(idx,/2026-12-24-outside-clarity-v938/);
+assert.match(idx,/outside-live-faults-v937\.js\?v=938/);
 assert.match(idx,/outside-live-faults-v936\.js\?v=936/);
 for(const f of ['outside-natural-v902','outside-natural-v903',
   'outside-fps-collision-house-v905','outside-quarter-avenues-v915',
-  'outside-quarter-streets-v916','outside-live-faults-v934',
-  'env-props-v235'])
+  'outside-quarter-streets-v916','outside-live-faults-v934'])
   assert.match(idx,new RegExp(f.replace(/-/g,'\\-')+'\\.js\\?v=937'),f);
+assert.match(idx,/env-props-v235\.js\?v=938/);
 /* clarity: sharp start, budget/floor/cap raised, no .24 blur */
-assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.62:\.85\)/);
-assert.match(idx,/budget=W\*H>1200000\?1100000:1300000/);
-assert.match(idx,/_floor=W\*H>1200000\?\.40:\.58/);
+assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.8:1\)/);
+assert.match(idx,/budget=W\*H>1200000\?1700000:2400000/);
+assert.match(idx,/_floor=W\*H>1200000\?\.5:\.65/);
 assert.match(idx,/_cap871=1/);
 assert.ok(!idx.includes('>1200000?.24:.45'),'blur start deleted');
 /* NPC bodies: opts accepted in tilt slot */

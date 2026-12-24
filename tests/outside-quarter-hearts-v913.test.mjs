@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-quarter-hearts-v913.js');
-assert.match(idx,/2026-12-24-outside-live-faults-v937/);
+assert.match(idx,/2026-12-24-outside-clarity-v938/);
 assert.match(idx,/outside-quarter-hearts-v913\.js\?v=914/);
 assert.match(idx,/outside-district-quarters-v912\.js\?v=914/);
 /* 50 quarter hearts with own content, like danger areas */

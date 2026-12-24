@@ -66,7 +66,7 @@
   }
   function drawMiniOutside937(){
     const el=document.getElementById('miniCv');if(!el)return;
-    if(el.width!==300){el.width=300;el.height=232}
+    if(el.width!==600){el.width=600;el.height=464} /* v938 retina minimap backing */
     const wrap=document.getElementById('mini');
     if(wrap){wrap.classList.add('hud');
       wrap.style.display=innerHeight<=500?'none':'block'}
@@ -84,8 +84,8 @@
     if(key!==miniKey937||!miniStatic937){
       miniKey937=key;
       miniStatic937=miniStatic937||document.createElement('canvas');
-      miniStatic937.width=300;miniStatic937.height=232;
-      const m=miniStatic937.getContext('2d');
+      miniStatic937.width=600;miniStatic937.height=464;
+      const m=miniStatic937.getContext('2d');m.setTransform(2,0,0,2,0,0); /* v938 */
       m.fillStyle='#16241c';m.fillRect(0,0,300,232);
       const grad=m.createLinearGradient(0,38,0,222);
       grad.addColorStop(0,'#3f7a3a');grad.addColorStop(1,'#2c5c30');
@@ -189,8 +189,8 @@
       m.strokeText(title,150,24);m.fillStyle='#ffe9a8';
       m.fillText(title,150,24);m.restore();
     }
-    const m=el.getContext('2d');
-    m.drawImage(miniStatic937,0,0);
+    const m=el.getContext('2d');m.setTransform(1,0,0,1,0,0);
+    m.drawImage(miniStatic937,0,0);m.setTransform(2,0,0,2,0,0); /* v938 */
     /* hero dot + facing tick, live every draw */
     const hx=Math.max(23,Math.min(277,X(hero.x)));
     const hy=Math.max(47,Math.min(213,Y(hero.y)));

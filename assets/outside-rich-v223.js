@@ -172,7 +172,7 @@ x.lineTo(px+w/2,baseY-h+top);x.lineTo(px+w/2,baseY-22);
 x.lineTo(px+w/2-34,baseY);x.lineTo(px-w/2+34,baseY);
 x.lineTo(px-w/2,baseY-22);x.lineTo(px-w/2,baseY-h+top);
 x.closePath();x.clip();
-x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
 x.drawImage(img,box[0],box[1],box[2]-box[0],box[3]-box[1],
 px-w/2,baseY-h,w,h);x.restore();return true}
 function drawRealPiece866(img,box,cx,baseY,w){
@@ -185,7 +185,7 @@ x.moveTo(cx-w/2+inset,baseY-h);x.lineTo(cx+w/2-inset,baseY-h);
 x.lineTo(cx+w/2,baseY-h+top);x.lineTo(cx+w/2,baseY-18);
 x.lineTo(cx+w/2-30,baseY);x.lineTo(cx-w/2+30,baseY);
 x.lineTo(cx-w/2,baseY-18);x.lineTo(cx-w/2,baseY-h+top);
-x.closePath();x.clip();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+x.closePath();x.clip();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
 x.drawImage(img,box[0],box[1],box[2]-box[0],box[3]-box[1],cx-w/2,baseY-h,w,h);
 x.restore();return true}
 function drawWaterfall866(){
@@ -214,7 +214,7 @@ x.save();x.translate(bx,by);x.rotate(-Math.PI/2);
 x.beginPath();x.moveTo(-330,-105);x.lineTo(330,-105);x.lineTo(360,-40);
 x.lineTo(360,95);x.lineTo(300,125);x.lineTo(-300,125);x.lineTo(-360,95);
 x.lineTo(-360,-40);x.closePath();x.clip();
-x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
 x.drawImage(outRealPlates866.root,205,1115,230,150,-360,-125,720,250);x.restore()}
 if(typeof drawEnvSpriteAt==='function')for(const s of[-1,1])for(const dy of[-300,-150,0,150,300])
 drawEnvSpriteAt('fence',bx+s*146,by+dy,92,9180+s*10+dy); /* v918 drawn rails = solid rails */
@@ -272,13 +272,13 @@ x.moveTo(px-118,py+74);x.lineTo(px-104,py-58);
 x.quadraticCurveTo(px,py-118,px+104,py-58);
 x.lineTo(px+118,py+74);x.quadraticCurveTo(px,py+92,px-118,py+74);
 x.closePath();x.clip();
-x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
 x.drawImage(outCityPieces864,c[0],c[1],c[2],c[3],
 px-124,py-112,248,248*c[3]/c[2]);x.restore()}}
 function drawPlazaFountain864(){
 const cx=OUT_W/2,cy=OUT_H/2;outShadow(cx,cy+148,230);
 if(outCityPieces864&&plateReady(outCityPieces864)){
-x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
 /* fountain cell (960,600,320,300): piece bbox measured inside it */
 x.drawImage(outCityPieces864,982,618,282,264,cx-190,cy-178,380,356); /* v910 fountain coordinated with stalls/houses */
 x.restore()}
@@ -404,7 +404,7 @@ if(OUT_W/2>vx0-700&&OUT_W/2<vx1+700&&OUT_H-420>vy0-700&&OUT_H-420<vy1+700)ents.p
 const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,132);
 if(outGatePlate859&&plateReady(outGatePlate859)){
   x.save();if(hero.y<gy-40&&Math.abs(hero.x-gx)<280)x.globalAlpha=.42; /* v902 gate fade exactly city/settlement piece */
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
   x.drawImage(outGatePlate859,575,18,245,222,gx-180,gy-314,360,327); /* v910 gate coordinated, not a huge dark slab */
   x.restore()}
 x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=6;x.beginPath();x.ellipse(gx,gy+28,82,22,0,0,7);x.stroke();

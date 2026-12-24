@@ -52,7 +52,7 @@ drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
   x.globalAlpha=(alpha===undefined?1:alpha);
   x.translate(px+(o.sway||0),py-(bob||0)+h*.02+2);if(tilt)x.rotate(tilt);
   x.scale((dir<0?-1:1)*(o.sx||1),o.sy||1);
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
   const ix=2,iy=3,sx=(idx%cols)*cell+ix,sy=Math.floor(idx/cols)*cell+iy,sw=cell-2*ix,sh=cell-2*iy;
   drawSpriteBands(img,sx,sy,sw,sh,-h/2+h*ix/cell,-h+h*iy/cell,h*sw/cell,h*sh/cell,
     ph,h*.016,0);

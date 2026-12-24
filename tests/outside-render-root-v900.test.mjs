@@ -7,7 +7,7 @@ const rich=fs.readFileSync('assets/outside-rich-v223.js','utf8');
 const root=fs.readFileSync('assets/map-root-v820.js','utf8');
 assert(html.includes('outside-render-root-v900'));
 assert(html.includes('<div id="fps" style="visibility:hidden"></div>'));
-assert(html.includes('2026-12-24-outside-live-faults-v937'));
+assert(html.includes('2026-12-24-outside-clarity-v938'));
 /* corrupted zoom sanitized on local restore and in camera */
 assert(html.includes("S.zoom=[.8,1,1.25].includes(o.zoom)?o.zoom:1"),
   'local restore zoom sanitized');
@@ -24,8 +24,8 @@ assert((html.match(/entranceAnim=null;heroAlpha=1/g)||[]).length>=2,
   'travel+restore reset fade');
 assert(html.includes('place+minimap sync on restore'));
 /* clearer canvas, readable minimap, prompt clarity return */
-assert(html.includes('perfScale=(innerWidth*innerHeight>1200000?.62:.85)'));
-assert(html.includes('W*H>1200000?1100000:1300000'));
+assert(html.includes('perfScale=(innerWidth*innerHeight>1200000?.8:1)'));
+assert(html.includes('W*H>1200000?1700000:2400000'));
 assert(html.includes('#mini canvas{width:150px;height:116px}'));
 assert(html.includes('now-perfGood871>900'),'clarity returns promptly');
 /* sampled routing lookahead */

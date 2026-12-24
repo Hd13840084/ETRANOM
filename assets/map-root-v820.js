@@ -128,7 +128,7 @@
     const behind=hero.x>dx&&hero.x<dx+dw&&
       hero.y>dy+dh*.30&&hero.y<dy+dh-6;
     x.save();if(behind&&!box.noFade902)x.globalAlpha=box.gate903?.22:.42; /* v903 east rock/gate never hides hero; buildings .42 */
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
     x.drawImage(pieceCanvas(plate,box),dx,dy,dw,dh);x.restore()}
   function drawGround(empty,cam,mw,mh,sx,sy,bg,plate){
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
@@ -146,7 +146,7 @@
     if(!drawGround._c||drawGround._k!==gk){
       const c=document.createElement('canvas');c.width=mw;c.height=mh;
       const g=c.getContext('2d');g.imageSmoothingEnabled=true;
-      g.imageSmoothingQuality='medium';g.drawImage(src,0,0,mw,mh);
+      g.imageSmoothingQuality='high' /* v938 sharp */;g.drawImage(src,0,0,mw,mh);
       drawGround._c=c;drawGround._k=gk}
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(mw,vx+cam.viewW),iy1=Math.min(mh,vy+cam.viewH);
