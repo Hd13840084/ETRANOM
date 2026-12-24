@@ -1,4 +1,24 @@
-/* v1062 pending instant confirm survives reload/close:
+/* v1063 market rollback belongs to the market tap alone:
+   the v1050 toast wrapper rolled back the oldest pending
+   market snapshot for ANY toast containing the Persian
+   failure phrase, so a deterministic refusal from home,
+   guild, mail, house or echo while a market confirm was
+   still behind the hero refunded the optimistic buy/list/
+   bid even though the market tap itself later succeeded or
+   had already committed ambiguously (coins/item could then
+   duplicate). The market confirm now returns its own exact
+   outcome (success / deterministic refusal / ambiguous /
+   account paused), only that refusal restores that exact
+   snapshot delta, unrelated failure toasts never touch the
+   market, and journal resume joins the same silent market/
+   echo queues instead of bypassing a live tap. Preserve
+   instant purchases/actions no server-slow/in-progress,
+   carpenter 20 select, instant permanent no-lag save, 50
+   bridges entrances open centre crossable rails solid water
+   closed plaza clear hall, approved NEW 20x5 no city building
+   few ready/player builds rest, 10 plots/district, no extra
+   button, resources untouched, rich-city v291 not applied.
+   v1062 pending instant confirm survives reload/close:
    v1061 kept an ambiguous tap safe only inside the same page
    life; closing/reloading while home/guild/mail/world-boss/
    house/market/echo confirmation was queued, sending or
@@ -5656,9 +5676,11 @@ v1022 Eron bridges still warped/unnatural, too few,
       const run=async()=>{
         if(typeof currentUser==='undefined'||!currentUser){
           pendRelease1062(rec1062);
-          return toast('برای بازار خاکستر باید آنلاین و وارد حساب باشی.');
+          toast('برای بازار خاکستر باید آنلاین و وارد حساب باشی.');
+          return false; /* v1063 exact outcome for rollback */
         }
         const uid=accountId502();
+        let outcome1063=null;
         for(let attempt1060=0;;attempt1060++)try{
           if(!token1044()&&window.__etranomRefresh1030)
             await Promise.race([window.__etranomRefresh1030()
@@ -5667,22 +5689,24 @@ v1022 Eron bridges still warped/unnatural, too few,
           const r=await rpc1044(name,args,7000);
           if(r.error)throw r.error;
           if(!accountCurrent502(uid)){
-            pendRelease1062(rec1062);return}
+            pendRelease1062(rec1062);return null}
           const row=Array.isArray(r.data)?r.data[0]:r.data;
           mktApply(row);
           toast(row&&row.expired?
             '⏰ این پیمان منقضی شده بود و کالا به فرستنده برگشت.':ok);
           pendRemove1062(rec1062);
+          outcome1063=true;
           break;
         }catch(e){
           if(!accountCurrent502(uid)){
-            pendRelease1062(rec1062);return}
+            pendRelease1062(rec1062);return null}
           if(ambiguous1044(e)){
             /* v1061 market tap may have committed: keep the
                optimistic buy/list/bid, never send it twice,
                no rollback, no slow/in-progress toast */
             if(typeof save==='function')save();
             pendRemove1062(rec1062);
+            outcome1063='ambiguous';
             break;
           }
           if(transient1044(e)){
@@ -5695,6 +5719,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           }
           pendRemove1062(rec1062);
           toast('🏺 انجام نشد: '+mktErr(e));
+          outcome1063=false;
           break;
         }
         if(accountCurrent502(uid)&&
@@ -5702,6 +5727,7 @@ v1022 Eron bridges still warped/unnatural, too few,
            panelKind486==='market'&&
            typeof showMarket==='function')
           showMarket(mktTab);
+        return outcome1063;
       };
       mktFlight1044=(mktFlight1044||Promise.resolve())
         .then(run,run);
@@ -7951,8 +7977,9 @@ v1022 Eron bridges still warped/unnatural, too few,
         return; /* never reaches Eron, actions queue instead */
       const until=suppressToast1050.get(key)||0;
       if(until>Date.now())return;
-      if(key.includes('انجام نشد')&&mktPending1050.length)
-        restoreMarket1050(mktPending1050.shift());
+      /* v1063 a failure toast from another system must never
+         roll back a pending market tap; only the market
+         confirm's own deterministic outcome does that */
       return prevToast1050(msg,...rest);
     };
   }
@@ -7997,39 +8024,56 @@ v1022 Eron bridges still warped/unnatural, too few,
         typeof currentUser!=='undefined'&&currentUser?
         window.__pending1062.add({kind:'market',fn:name,
           args,ok,snap}).id:null;
-      const run=()=>{
+      const run=async()=>{
         if(rec1062)window.__pending1062Next=
           {kind:'market',id:rec1062};
-        return prevMkt1050(name,args,ok)};
+        try{
+          const outcome1063=await prevMkt1050(name,args,ok);
+          if(outcome1063===false&&snap)
+            restoreMarket1050(snap);
+          return outcome1063;
+        }catch(e){
+          if(snap)restoreMarket1050(snap);
+          throw e;
+        }finally{
+          const i=mktPending1050.indexOf(snap);
+          if(i>=0)mktPending1050.splice(i,1);
+        }};
       const p=mktChain1050.then(run,run);
       mktChain1050=p.catch(()=>{});
-      p.then(()=>{
-        const i=mktPending1050.indexOf(snap);
-        if(i>=0)mktPending1050.splice(i,1);
-      },()=>{
-        const i=mktPending1050.indexOf(snap);
-        if(i>=0){mktPending1050.splice(i,1);
-          restoreMarket1050(snap)}
-      });
       return p;
     };
     if(window.__pending1062)
-      window.__pending1062.register('market',async rec=>{
+      window.__pending1062.register('market',rec=>{
         if(['sending','ambiguous'].includes(rec.state)){
           /* may have committed: keep optimistic tap, no
              second send, no rollback */
           if(typeof save==='function')save();
           window.__pending1062.remove(rec.id);
-          return;
+          return Promise.resolve('ambiguous');
         }
-        const snap=rec.snap||null;
-        if(snap)mktPending1050.push(snap);
-        window.__pending1062Next={kind:'market',id:rec.id};
-        try{await prevMkt1050(rec.fn,rec.args,null)}
-        finally{
-          const i=mktPending1050.indexOf(snap);
-          if(i>=0)mktPending1050.splice(i,1);
-        }
+        /* v1063 resume joins the same silent queue as a live
+           tap, so snapshots/outcomes can never cross */
+        const run=async()=>{
+          const snap=rec.snap||null;
+          if(snap)mktPending1050.push(snap);
+          window.__pending1062Next={kind:'market',id:rec.id};
+          try{
+            const outcome1063=
+              await prevMkt1050(rec.fn,rec.args,null);
+            if(outcome1063===false&&snap)
+              restoreMarket1050(snap);
+            return outcome1063;
+          }catch(e){
+            if(snap)restoreMarket1050(snap);
+            throw e;
+          }finally{
+            const i=mktPending1050.indexOf(snap);
+            if(i>=0)mktPending1050.splice(i,1);
+          }};
+        const p=mktChain1050.then(run,run);
+        mktChain1050=p.catch(()=>{});
+        return p;
       });
   }
   if(typeof echoRpc==='function'){
@@ -8050,14 +8094,18 @@ v1022 Eron bridges still warped/unnatural, too few,
       return p;
     };
     if(window.__pending1062)
-      window.__pending1062.register('echo',async rec=>{
+      window.__pending1062.register('echo',rec=>{
         if(['sending','ambiguous'].includes(rec.state)){
           if(typeof save==='function')save();
           window.__pending1062.remove(rec.id);
-          return;
+          return Promise.resolve(null);
         }
-        window.__pending1062Next={kind:'echo',id:rec.id};
-        await prevEcho1050(rec.fn,rec.args,null);
+        const run=()=>{
+          window.__pending1062Next={kind:'echo',id:rec.id};
+          return prevEcho1050(rec.fn,rec.args,null)};
+        const p=echoChain1050.then(run,run);
+        echoChain1050=p.catch(()=>{});
+        return p;
       });
   }
   for(const fn1050 of['adminGrant','adminBan']){
@@ -8085,6 +8133,7 @@ v1022 Eron bridges still warped/unnatural, too few,
   window.__v1057={keepaliveThroughWrappers1057:true,keepaliveStartsImmediately1057:true,parallelKeepaliveFlight1057:true,accountPendingDirectSaveBlocked1057:true,claimWaitsAccount1057:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1057:true};
   window.__v1058={carpenterPlanSurvivesClaimFlushRetry1058:true,claimPendingThroughFlushRetry1058:true,claimTransientRetryKeepsPlan1058:true,houseRollbackNoResurrect1058:true,realFlushWaitsSave1058:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1058:true};
   window.__v1062={durableConfirm1062:true,pendingJournal1062:true,unsentResumeSendsOnce1062:true,ambiguousResumeReconciles1062:true,houseDeliverRemaining1062:true,marketResumeNoDoubleDeduct1062:true,accountBoundJournal1062:true,freshStartClearsJournal1062:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1062:true};
+  window.__v1063={marketRollbackOwnOutcome1063:true,unrelatedToastNeverRollsMarket1063:true,marketResumeQueued1063:true,echoResumeQueued1063:true,coinsOnce1063:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1063:true};
   window.__v1061={ambiguousNeverResends1061:true,notSentSafeRetry1061:true,reconcileReadOnly1061:true,coinsOnce1061:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1061:true};
   window.__v1060={instantConfirmNeverAbandons1060:true,houseConfirmNeverAbandons1060:true,marketEchoConfirmNeverAbandons1060:true,lateReplyMergesPendingProgress1060:true,transientNeverRollsBack1060:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1060:true};
   window.__v1059={claimSuccessKeepsPendingProgress1059:true,claimRetryDeductsCurrent1059:true,resumePreTapDeductsOnce1059:true,instantRollbackDelta1059:true,marketRollbackDelta1059:true,progressDuringConfirmSurvives1059:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1059:true};
