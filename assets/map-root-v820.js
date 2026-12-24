@@ -350,7 +350,7 @@
       x.strokeText(l.text,sx,sy-fs*.34);
       x.fillText(l.text,sx,sy-fs*.34);x.restore()}}
   const prevFrame=frame;
-  frame=function(now){labelQueue.length=0;prevFrame(now);flushLabels()};
+  frame=function(now){labelQueue.length=0;try{prevFrame(now)}finally{flushLabels()}}; /* v900 labels flush even if a piece faults */
   /* hero ring: contact shadow + back arc before body, gold front arc
      with dark outline after body, bigger and glued to feet */
   drawHeroRing=function(){

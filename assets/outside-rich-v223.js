@@ -164,7 +164,8 @@ if(outInWater(px,py))outEllipse(px,py,26,6,'rgba(255,255,255,.55)')}
 function drawLandmarkPiece865(img,box,px,baseY,scale){
 if(!img||!plateReady(img))return false;
 const w=(box[2]-box[0])*scale,h=(box[3]-box[1])*scale;
-x.save();x.beginPath();
+x.save();if(hero.y<baseY-8&&hero.y>baseY-h&&Math.abs(hero.x-px)<w*.42)x.globalAlpha=.55; /* v900 hero readable behind landmark */
+x.beginPath();
 const inset=Math.min(70,w/5),top=Math.min(90,h/4);
 x.moveTo(px-w/2+inset,baseY-h);x.lineTo(px+w/2-inset,baseY-h);
 x.lineTo(px+w/2,baseY-h+top);x.lineTo(px+w/2,baseY-22);
@@ -177,7 +178,8 @@ px-w/2,baseY-h,w,h);x.restore();return true}
 function drawRealPiece866(img,box,cx,baseY,w){
 if(!img||!plateReady(img))return false;
 const h=w*(box[3]-box[1])/(box[2]-box[0]);
-x.save();x.beginPath();
+x.save();if(hero.y<baseY-8&&hero.y>baseY-h&&Math.abs(hero.x-cx)<w*.42)x.globalAlpha=.55; /* v900 hero readable behind real piece */
+x.beginPath();
 const inset=Math.min(64,w/6),top=Math.min(80,h/4);
 x.moveTo(cx-w/2+inset,baseY-h);x.lineTo(cx+w/2-inset,baseY-h);
 x.lineTo(cx+w/2,baseY-h+top);x.lineTo(cx+w/2,baseY-18);
@@ -282,10 +284,10 @@ function drawRichPlotBand855(d,p,q,front){
 x.save();x.beginPath();
 if(front)x.rect(q.x-260,q.y+40,520,220);else x.rect(q.x-260,q.y-420,520,460);
 x.clip();window.__plotBand857=front;drawRichPlot(d,p,q);window.__plotBand857=false;x.restore()}
-function drawRichPlot(d,p,q){const occ=outOcc892(d,p);
-const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
+function drawRichPlotGround900(d,p,q){const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
 const pal=OUT_PAL[d-1];
-/* yard ground, garden, path */
+/* v900 yard/garden/path are GROUND: drawn under every living entity,
+   never as a depth band over the hero/label inside the plot. */
 /* v583 plot yard soft oval apron + garden rows, no hard grey rectangle */
 {const yg=x.createRadialGradient(q.x,q.y,40,q.x,q.y,235);
 yg.addColorStop(0,mine?'rgba(255,215,94,.30)':'rgba(214,178,110,.34)'); /* v714 dry plot warm soil */
@@ -299,7 +301,11 @@ x.fillStyle='#c8b088';x.beginPath();
 x.moveTo(q.x-34,q.y+165);x.lineTo(q.x-22,q.y+34);
 x.lineTo(q.x+22,q.y+34);x.lineTo(q.x+34,q.y+165);x.closePath();x.fill();
 for(let i=0;i<6;i++)outEllipse(q.x+(outHash(i,p)-.5)*30,q.y+52+i*20,15,8,
-'rgba(90,70,50,.35)');
+'rgba(90,70,50,.35)')}
+function drawRichPlot(d,p,q){const occ=outOcc892(d,p);
+const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
+const pal=OUT_PAL[d-1];
+if(!window.__plotBand857)drawRichPlotGround900(d,p,q);
 /* fence with gate gap at bottom center */
 /* v587 plot fence rounded corners + open entrance, no hard frame */
 x.strokeStyle='#9a7448';x.lineWidth=7;x.lineJoin='round'; /* v714 warm timber fence, no dark grey grid */
@@ -326,8 +332,9 @@ outShadow(q.x,q.y+30,size*.44);
 outPoly([[q.x-size*.42,q.y+40],[q.x-size*.38,q.y+14],[q.x+size*.38,q.y+14],[q.x+size*.42,q.y+40]],'#6d6257');
 for(let px=q.x-size*.38;px<q.x+size*.36;px+=36)outEllipse(px+14,q.y+27,17,7,'#857768');
 if(plateReady(houseAtlas)){const col=(t-1)%5,row=Math.floor((t-1)/5);
+x.save();if(hero.y<q.y+26&&hero.y>q.y-size&&Math.abs(hero.x-q.x)<size*.42)x.globalAlpha=.55; /* v900 hero readable behind house */
 x.drawImage(houseAtlas,col*200,row*200,200,200,
-q.x-size/2,q.y-size+34,size,size)}
+q.x-size/2,q.y-size+34,size,size);x.restore()}
 else{ /* v622 loading house body: tapered walls, tiled roof, arch door, warm windows */
 outPoly([[q.x-size*.38,q.y+22],[q.x-size*.32,q.y-size*.48],[q.x+size*.32,q.y-size*.48],[q.x+size*.38,q.y+22]],t>=16?'#e8dcc4':'#c8a878');
 outPoly([[q.x-size*.46,q.y-size*.44],[q.x,q.y-size*.86],[q.x+size*.46,q.y-size*.44],[q.x+size*.34,q.y-size*.34],[q.x,q.y-size*.68],[q.x-size*.34,q.y-size*.34]],t>=16?'#2b1d4a':'#a84a32');
@@ -356,6 +363,12 @@ for(let d=1;d<=10;d++){const r=districtRect(d);
 if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
 if(dist(hero.x,hero.y,r.x+r.w/2,r.y+300)<1100)label(r.x+r.w/2,r.y+300,'🏡 منطقه '+fa(d)+' — '+DISTRICTS[d-1][0]+
 ' — ۱۰۰ خانه','#ffe9a8',30,true)}
+/* v900 near plot ground under hero/NPCs, before depth entities */
+for(let d=1;d<=10;d++){const r=districtRect(d);
+if(r.x+r.w<vx0-700||r.x>vx1+700||r.y+r.h<vy0-700||r.y>vy1+700)continue;
+for(let p=1;p<=100;p++){const q=plotPos(d,p);
+if(q.x<vx0||q.x>vx1||q.y<vy0||q.y>vy1)continue;
+if(dist(hero.x,hero.y,q.x,q.y)<=760)drawRichPlotGround900(d,p,q)}}
 const ents=[];
 for(let d=1;d<=10;d++){const r=districtRect(d);
 if(r.x+r.w<vx0-700||r.x>vx1+700||r.y+r.h<vy0-700||r.y>vy1+700)continue;
@@ -380,7 +393,7 @@ ents.push({y:hero.y,x:hero.x,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
 ents.push({y:hero.y+16,x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v289 */
 ents.push({y:districtRect(2).y+1300,x:districtRect(2).x+2900,f:drawWaterfall866});ents.push({y:districtRect(7).y+1470,x:districtRect(7).x+2000,f:drawBridge866}); /* v892 bridge/waterfall own depth, bridge no longer sorted by waterfall */
-if(window.__depthExtra852)ents.push(...window.__depthExtra852()); /* v852 job tower depth entity */
+try{if(window.__depthExtra852)ents.push(...window.__depthExtra852())}catch(e){} /* v900 one depth piece cannot kill hero/labels */
 ents.push({y:OUT_H-420+20,x:OUT_W/2,f:()=>{ /* v859 actual gate piece, depth-sorted */
 const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,170);
 if(outGatePlate859&&plateReady(outGatePlate859)){
@@ -390,7 +403,7 @@ if(outGatePlate859&&plateReady(outGatePlate859)){
   x.restore()}
 x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=6;x.beginPath();x.ellipse(gx,gy+28,82,22,0,0,7);x.stroke();
 label(gx,gy-540,'🏰 دروازه برگشت به شهر خاکستر','#ffd75e',28,true)}});
-ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f())};
+ents.sort((a,b)=>a.y-b.y).forEach(e=>{try{e.f()}catch(err){}})}; /* v900 entity isolation: hero/labels survive a bad piece */
 function outLandmarkSpot669(d){const r=districtRect(d),cx=r.x+r.w/2;
 const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
 4:[r.x+2000,r.y+1300],5:[r.x+2000,r.y+1300],6:[r.x+1700,r.y+8200],

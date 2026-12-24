@@ -7,7 +7,7 @@ const house=fs.readFileSync('assets/house-build-v253.js','utf8');
 const rich=fs.readFileSync('assets/outside-rich-v223.js','utf8');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 assert(html.includes('outside-workshop-v891'));
-assert(html.includes('FPS — • v899'));
+assert(html.includes('FPS — • v900'));
 assert(house.includes('[1,2,3,4,5].map(stage=>'));
 assert(house.includes('function drawConstruction253()'));
 assert(!house.includes('const _drawHero253=drawHero'));
