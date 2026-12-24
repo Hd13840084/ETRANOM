@@ -1,0 +1,1867 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read=p=>fs.readFileSync(p,'utf8');
+const idx=read('index.html'),js=read('assets/outside-city-v996.js');
+assert.match(idx,/2026-12-24-outside-reset-clash-v1058/);
+assert.match(idx,/outside-city-v996\.js\?v=1058/);
+assert.match(idx,/modulepreload.*supabase-js@2/);
+assert.ok(js.includes('hedgedFast1034:true'));
+assert.ok(js.includes('tokenWarm1034:true'));
+assert.ok(js.includes('texSigCache1034'));
+assert.ok(!idx.includes('outside-sprites-v989'),
+  'old Ash City/settlement sprite atlas not loaded outside');
+for(const k of ['stonePlaza1008:true','ovalPlazaDeleted1008:true',
+  'roundLampLight1008:true','placePillSync1008:true',
+  'minimapPillAligned1008:true','bridgeGateGap1008:true',
+  'fpsAdaptiveOutside1008:true','halfResGroundLow1008:true',
+  'depthLayers1007:true',
+  'foundationGround1007:true','stageDesignGround1007:true',
+  'bridgeDeckGround1007:true','fenceDepthSplit1007:true',
+  'plotGroundBodyFront1007:true','heroReadableDepth1007:true',
+  'newHouseTypes1000:20','newHouseStages1000:5',
+  'cityBuildingsOutside1000:false','fewReadyBuildings1000:true',
+  'playerBuildsRest1000:true','plotsPerDistrict996:10',
+  'stageDesignAtStageStart996:true','extraButton:false',
+  'newSql:false','richCityV291Applied:false'])
+  assert.ok(js.includes(k),k);
+const canonical=d=>{const out=[];
+  for(let q=0;q<5;q++){const c1=(d*3+q*7)%10;
+    out.push(q*20+c1+1,q*20+10+(c1+5)%10+1)}return out};
+const ctx={console,Math,Date,Set,Map,WeakMap,Array,Object,JSON,
+  OUT_W:20480,OUT_H:8108,scene:'outside',
+  hero:{x:100,y:100,vx:0,vy:0,face:'n'},
+  S:{plot:null,houseBuild:null},outsidePlots:[],fa:n=>String(n),
+  dist:(x0,y0,x1,y1)=>Math.hypot(x1-x0,y1-y0),
+  label:(px,py,text)=>ctx.labels1028.push([px,py,text]),
+  labels1028:[],moveTarget:null,joyVec:{x:0,y:0},
+  moveHero:()=>{},solidAt:()=>false,
+  freeTarget552:(px,py)=>({x:px,y:py}),
+  toast:()=>{},openPanel:()=>{},
+  claimPlot:async()=>{},showPlot:()=>{},
+  supabase:{rpc:async()=>({data:null,error:null})},
+  currentUser:{id:'u1'},profileName:'Eron',
+  houseCost:()=>200,accountId502:()=>'u1',
+  accountCurrent502:()=>true,hud:()=>{},save:()=>{},
+  loadOutsidePlots:async()=>{},showCarpenter:()=>{},
+  proofFlush292:()=>new Promise(()=>{}),
+  isCanonicalPlot959:()=>true,myPlot:()=>ctx.S.plot,
+  setTimeout,clearTimeout,
+  canonicalPlots959:canonical,activePlots959:canonical,
+  quarterPlots959:(d,q)=>canonical(d).slice((q-1)*2,q*2),
+  DISTRICTS:Array.from({length:10},(_,i)=>['منطقه '+(i+1)]),
+  HOUSE_TYPES:Array.from({length:20},(_,i)=>'خانه '+(i+1)),
+  envAtlas:{width:1024,height:1024,src:'env'},
+  ENV_TYPES:{oak:0,pine:1,burnt:2,stone:3,pebbles:4,log:5,stump:6,bush:7,flower:8,grass:9,lantern:10,bench:11,barrel:12,fence:13},
+  entranceAnim:null,heroAlpha:.2,
+  plateReady:()=>true,
+  loadPlate:(img,src)=>{img.src=src;return img},
+  Image:class{constructor(){this.width=512;this.height=512}},
+  document:{createElement:()=>({width:0,height:0,
+    getContext:()=>new Proxy({},{get:(t,p)=>
+      p==='measureText'?()=>({width:10}):
+      p==='createLinearGradient'?()=>({addColorStop(){}}):
+      typeof p==='string'?()=>{}:undefined,set:()=>true})}),
+    getElementById:()=>null,
+    querySelectorAll:()=>ctx.claimBtns1029||[]},
+  translates1028:[],
+  x:new Proxy({},{get:(t,p)=>p==='translate'?
+      ((...a)=>ctx.translates1028.push(a)):
+      typeof p==='string'?()=>{}:undefined,
+    set:()=>true}),
+  drawEnvSpriteAt:()=>{},window:{}};
+ctx.window=ctx;vm.createContext(ctx);
+vm.runInContext(read('assets/outside-new-houses-v1000.js'),ctx);
+vm.runInContext(js,ctx);
+const api=ctx.window.__outsideCity996;
+assert.ok(api);
+/* every approved new type x every stage draws in both depth
+   layers and as the combined building */
+for(let t=1;t<=20;t++)for(let s=0;s<5;s++){
+  assert.equal(api.drawHouse(t,3000,3000,s,.5,'ground'),true,
+    'ground layer '+t+'/'+s);
+  assert.equal(api.drawHouse(t,3000,3000,s,.5,'body'),true,
+    'body layer '+t+'/'+s);
+  assert.equal(api.drawHouse(t,3000,3000,s,.5),true,
+    'combined '+t+'/'+s);
+}
+/* plot depth: ground behind hero in yard, front fence ahead */
+const plot=canonical(8)[0],pos=api.plotPos(8,plot);
+ctx.hero.x=pos.x;ctx.hero.y=pos.y;
+let ents=api.entities({x:pos.x,y:pos.y,viewW:1600,viewH:1200});
+const plotYs=ents.filter(e=>e.x===pos.x).map(e=>e.y);
+assert.ok(plotYs.includes(pos.y-360),'plot ground entity');
+assert.ok(plotYs.includes(pos.y+40),'plot body entity');
+assert.ok(plotYs.includes(pos.y+250),'plot front entity');
+assert.ok(pos.y-360<ctx.hero.y&&ctx.hero.y<pos.y+250,
+  'hero between back and front fence');
+/* ground layer still drawn when camera is south of the plot */
+ents=api.entities({x:pos.x,y:pos.y+620,viewW:1600,viewH:1200});
+assert.ok(ents.some(e=>e.x===pos.x&&e.y===pos.y-360),
+  'plot ground not culled from south');
+for(const layer of ['ground','body','front'])
+  api.drawPlot(8,plot,pos,layer);
+/* occupied construction plot: all layers at every stage */
+ctx.outsidePlots=[{district:8,plot,house_type:0,
+  hero_name:'test'}];
+ctx.myPlot=()=>({district:8,plot,type:0});
+for(let stage=0;stage<4;stage++){
+  ctx.S.houseBuild={type:20,stage,place:0,delivered:{},
+    readyAt:0,complete:false};
+  for(const layer of ['ground','body','front'])
+    api.drawPlot(8,plot,pos,layer);
+}
+ctx.S.houseBuild=null;
+ctx.myPlot=()=>({district:8,plot,type:20});
+ctx.outsidePlots=[{district:8,plot,house_type:20,
+  hero_name:'test'}];
+for(const layer of ['ground','body','front'])
+  api.drawPlot(8,plot,pos,layer);
+/* bridge deck entity is ground under a hero crossing its centre */
+const r8=api.rect(8),bridgeX=r8.x+2048,bridgeY=r8.y+2325;
+ctx.hero.x=bridgeX;ctx.hero.y=bridgeY;
+ents=api.entities({x:bridgeX,y:bridgeY,viewW:1600,viewH:1200});
+assert.ok(ents.some(e=>e.x===bridgeX&&e.y===bridgeY-114),
+  'bridge deck depth at its back edge');
+assert.ok(bridgeY-114<ctx.hero.y,'hero over bridge deck');
+ents=api.entities({x:bridgeX,y:bridgeY+620,viewW:1600,
+  viewH:1200});
+assert.ok(ents.some(e=>e.x===bridgeX&&e.y===bridgeY-114),
+  'bridge deck not culled from south');
+/* hall ground join behind body base */
+const hall=api.hall(8,4);
+ctx.hero.x=hall.x;ctx.hero.y=hall.baseY+80;
+ents=api.entities({x:hall.x,y:hall.baseY,viewW:1600,viewH:1200});
+assert.ok(ents.some(e=>e.x===hall.x&&e.y===hall.baseY-118),
+  'hall ground entity');
+assert.ok(ents.some(e=>e.x===hall.x&&e.y===hall.baseY),
+  'hall body entity');
+/* v1014 plaza is a stone court path, never an ellipse clip */
+assert.ok(!js.includes('g.ellipse(p.x,p.y,520,300'),
+  'district oval plaza deleted');
+assert.ok(!js.includes('g.ellipse(W/2,H/2,640,450'),
+  'central oval plaza deleted');
+api.stonePlaza(ctx.x,3000,3000,520,300,2000,2000,4000,4000);
+/* bridge plot gate gap matches deck+rails, fence still solid */
+const bp=api.plotPos(8,canonical(8)[4]);
+assert.equal(api.fenceSolid(bp.x+96,bp.y+250,bp,true),false,
+  'wide bridge gate open at rail line');
+assert.equal(api.fenceSolid(bp.x+96,bp.y+250,bp,false),true,
+  'normal gate would block rail line');
+assert.equal(api.fenceSolid(bp.x+200,bp.y+250,bp,true),true,
+  'fence run still solid');
+/* place pill syncs with minimap district/quarter */
+let pillText='';
+ctx.document.getElementById=id=>id==='placePill'?
+  {set textContent(v){pillText=v}}:null;
+api.syncPlacePill(8,{quarter:5});
+assert.ok(pillText.includes('8')&&pillText.includes('5'),
+  'pill district/quarter synced: '+pillText);
+/* struggling frames use half-res ground, clarity returns */
+ctx.perfScale=.4;assert.equal(api.groundScale(),.5);
+ctx.perfScale=.9;assert.equal(api.groundScale(),1);
+/* joystick + low-FPS sim cap in index */
+assert.ok(idx.includes('v1027 snap only on a strong push'));
+/* v1031 Eron cannot enter: cached session entry, hard fetch
+   abort, sign-in backoff retry, expired token never destroyed */
+for(const k of ['fetch1030','cachedSession1030',
+  'refreshSession1030','enterCached1030',
+  'global:{fetch:fetch1030}',
+  'سرور شلوغ است؛ خودکار دوباره تلاش می‌کنم'])
+  assert.ok(idx.includes(k),k);
+assert.ok(!idx.includes("signOut({scope:'local'}).catch(()=>{})}"),
+  'expired session not destroyed on gateway outage');
+for(const k of ['authCachedEntry1030:true',
+  'authNoStrand1030:true','claimAuthRefresh1030:true',
+  'bridgeCount1030:50'])assert.ok(js.includes(k),k);
+assert.ok(read('assets/outside-city-v217.js')
+  .includes('__etranomRefresh1030'),'outside rpc refresh');
+assert.ok(idx.includes("scene==='outside'?.34:.5"));
+
+/* v1014 clean atlas, city scale, foundation, signs, bridge,
+   pill frame sync, solid memo, static entity cache */
+assert.ok(fs.existsSync('assets/outside-new-houses-v1009.webp'),
+  'clean v1014 atlas in repo');
+assert.ok(read('assets/outside-new-houses-v1000.js')
+  .includes('outside-new-houses-v1009.webp'),'atlas src v1009');
+for(const k of ['cleanAtlas1009:true','pinkFringeDeleted1009:true',
+  'cityScale1009:.72','foundationApron1009:true',
+  'softRoadEdge1009:true','groundedSigns1009:true',
+  'bridgeVisible1009:true','pillFrameSync1009:true',
+  'solidMemo1009:true','staticEntityCache1009:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(idx.includes('hero.y-104'),'hero plate seated above head');
+assert.ok(idx.includes('v1020 irregular stone foot ring'),'hero ring grounded');
+const hall9=api.hall(8,4);
+assert.ok(hall9.w<=400&&hall9.h<=300,
+  'hall city scale not oversized '+hall9.w+'x'+hall9.h);
+/* static cache: same camera cell reuses the same static objects */
+const e1=api.entities({x:pos.x,y:pos.y,viewW:1600,viewH:1200});
+const e2=api.entities({x:pos.x+40,y:pos.y+30,viewW:1600,viewH:1200});
+assert.ok(e1.some(e=>e2.includes(e)),'static entities reused');
+/* solid memo: repeated probe same frame, fence still solid */
+assert.equal(api.solid(bp.x+200,bp.y+250),
+  api.solid(bp.x+200,bp.y+250));
+/* v1014 unwarped, more, crossable bridges clear of hall */
+assert.ok(!fs.existsSync('assets/outside-bridge-v1011.webp'),
+  'warped bridge picture deleted');
+assert.ok(!js.includes('outside-bridge-v1011.webp'));
+assert.ok(!js.includes('bridgeImg997'));
+for(const k of ['unwarpedBridge1011:true','bridgeCount1011:30',
+  'bridgesPerCanalDistrict1011:5','bridgeAspect1011:true',
+  'gardenBridgePaths1011:true','hallClearBridge1011:true',
+  'narrowGateTrigger1011:true','sweptFence1011:true',
+  'streetPropsClear1011:true','uniformHeroFade1011:true',
+  'fullerGardens1011:true','lowFpsCull1011:true'])
+  assert.ok(js.includes(k),k);
+assert.equal(api.bridges.join(','),'650,1370,2048,2726,3446');
+assert.equal(JSON.stringify(api.bridgeGeom(2048)),
+  JSON.stringify({len:228,w:244,rail:94,half:110,kind:'avenue'}));
+assert.equal(JSON.stringify(api.bridgeGeom(1370)),
+  JSON.stringify({len:204,w:196,rail:74,half:88,kind:'garden'}));
+assert.equal(JSON.stringify(api.bridgeGeom(650)),
+  JSON.stringify({len:180,w:150,rail:54,half:68,kind:'plot'}));
+assert.equal(api.bridgeKind(2048),'avenue');
+assert.equal(api.bridgeKind(2726),'garden');
+assert.equal(api.bridgeKind(3446),'plot');
+for(const k of ['bridgeRoles1022:true','bridgeCount1022:50',
+  'transverseDeck1022:true','straightEntry1022:true',
+  'gardenFlowerRail1022:true','avenueStoneCap1022:true',
+  'plotFootbridge1022:true'])assert.ok(js.includes(k),k);
+assert.ok(!js.includes('guide wing from corner post'),
+  'diagonal warped wing deleted');
+const hallQ3=api.hall(8,3),canalY=r8.y+2325;
+assert.ok(canalY-108>=hallQ3.baseY+90,
+  'avenue bridge clear of hall '+hallQ3.baseY);
+for(const d of [1,2,3,4,5,6,7,8,9,10]){
+  const r=api.rect(d),cy=r.y+2325;
+  for(const bx of api.bridges){
+    const g=api.bridgeGeom(bx),x=r.x+bx;
+    ctx.hero.x=x;ctx.hero.y=cy;
+    assert.equal(api.onBridge(x,cy),true,'deck '+d+'/'+bx);
+    assert.equal(api.solid(x,cy),false,'centre open '+d+'/'+bx);
+    assert.equal(api.solid(x+g.rail,cy),true,'rail '+d+'/'+bx);
+    assert.equal(api.inWater(x+g.rail+58,cy),true,
+      'water beside '+d+'/'+bx);
+    assert.equal(api.onBridge(x,cy+g.len/2+8),false,
+      'deck ends '+d+'/'+bx);
+  }
+}
+/* garden fuller, bridge path and streets clear of props */
+const gardenProps=api.props(8,3);
+assert.ok(gardenProps.length>=44,'fuller garden '+gardenProps.length);
+for(const pr of gardenProps){
+  for(const bx of api.bridges)
+    if(Math.abs(pr.y-canalY)<170)
+      assert.ok(Math.abs(pr.x-(r8.x+bx))>=190,
+        'prop clear of bridge '+pr.type+' '+pr.x+','+pr.y);
+  const streetY=r8.y+2000+330;
+  assert.ok(Math.abs(pr.y-streetY)>92||Math.abs(pr.x-(r8.x+2048))>150,
+    'prop off quarter street '+pr.type+' '+pr.x+','+pr.y);
+}
+/* narrow gate trigger source truth */
+const gateJs=read('assets/outside-reset-clash-v959.js');
+assert.ok(gateJs.includes('gatePrevY1011<OUT_H-500'));
+assert.ok(gateJs.includes('Math.abs(px-OUT_W/2)<48'));
+assert.ok(!gateJs.includes('Math.abs(px-OUT_W/2)<420'));
+assert.ok(js.includes('hero.y>H-470&&hero.y<H-280'));
+/* uniform fade, no gradient split seam in body draw */
+assert.ok(js.includes('blit(.48,0);heroOver1016()'));
+assert.ok(js.includes('blit(.48,grownTop);heroOver1016()'));
+/* tight fence + pre-scaled pieces + camera ranges preserved */
+assert.deepEqual([api.fenceCanvas('back').width,
+  api.fenceCanvas('back').height],[840,108]);
+const cacheBefore=api.housePieceCache.size;
+for(let t=1;t<=20;t++)for(let st=0;st<5;st++)
+  api.drawHouse(t,3000,3000,st,.5,'body');
+const cacheAfter=api.housePieceCache.size;
+for(let t=1;t<=20;t++)for(let st=0;st<5;st++)
+  api.drawHouse(t,3000,3000,st,.5,'body');
+assert.equal(api.housePieceCache.size,cacheAfter);
+assert.ok(cacheAfter>cacheBefore||cacheAfter>=20);
+assert.ok(api.quartersNear(8,r8.y+2000,620).length<=2);
+assert.ok(api.quartersNear(8,r8.y+2000,1900).length>=3);
+for(const k of ['envPropSprite1012:true','labelSprite1012:true',
+  'heroAlphaReset1012:true','fenceGrounded1012:true',
+  'minimapClipped1012:true'])assert.ok(js.includes(k),k);
+assert.ok(js.includes('pd1020>1040'),'garden visible in view at low FPS');
+assert.ok(js.includes('x.globalAlpha=.72'),'front fence grounded');
+/* garden props draw through cached sprite entities */
+ctx.hero.x=r8.x+1370;ctx.hero.y=r8.y+2000;
+const gardenEnts=api.entities({x:ctx.hero.x,y:ctx.hero.y,viewW:1600,viewH:1200});
+assert.ok(gardenEnts.length>20,'garden entities present');
+for(const e of gardenEnts)e.f();
+for(const k of ['plazaJoints1013:true','gardenBeds1013:true',
+  'labelNatural1013:true','foundationSeated1013:true',
+  'fenceJoined1013:true','lanternSoft1013:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(!js.includes('rx*.72,ry*.72'),'no oval plaza ring');
+assert.ok(js.includes('len/64'),'fence posts joined');
+for(const k of ['tightBridgeBody1014:true',
+  'bridgeRailDrawn1014:true','cachedYardProps1014:true',
+  'cachedFrontJoin1014:true'])assert.ok(js.includes(k),k);
+assert.ok(!js.includes('36,32,409,498'),'no tight picture crop');
+for(const k of ['naturalBridge1015:true',
+  'bridgePictureDeleted1015:true','bridgeCount1015:30',
+  'bridgeEntranceOpen1015:true','bridgeDepth1015:true',
+  'bridgeDistrictAccent1015:true','bridgeAbutment1015:true'])
+  assert.ok(js.includes(k),k);
+assert.equal((js.match(/drawProp1012\(pr\)/g)||[]).length,3,
+  'yard cached, no recursive fallback');
+const bridgeCacheBefore=api.bridgeSpriteCache.size;
+api.drawBridge(r8.x+2048,canalY,228,1,'deck');
+for(const seg of api.bridgeSegments(228))
+  api.drawBridge(r8.x+2048,canalY,228,1,'rail'+seg.index);
+api.drawBridge(r8.x+1370,canalY,204,1,'deck','garden');
+for(const seg of api.bridgeSegments(204))
+  api.drawBridge(r8.x+1370,canalY,204,1,'rail'+seg.index,'garden');
+api.drawBridge(r8.x+650,canalY,180,1,'deck','plot');
+for(const seg of api.bridgeSegments(180))
+  api.drawBridge(r8.x+650,canalY,180,1,'rail'+seg.index,'plot');
+const bridgeCacheAfter=api.bridgeSpriteCache.size;
+assert.ok(bridgeCacheAfter>bridgeCacheBefore,'bridge pieces cached');
+api.drawBridge(r8.x+2048,canalY,228,1,'deck');
+for(const seg of api.bridgeSegments(228))
+  api.drawBridge(r8.x+2048,canalY,228,1,'rail'+seg.index);
+assert.equal(api.bridgeSpriteCache.size,bridgeCacheAfter,
+  'bridge deck+rail pieces reused');
+/* front corner posts are a depth layer at the south base */
+ctx.hero.x=bridgeX;ctx.hero.y=bridgeY;
+ents=api.entities({x:bridgeX,y:bridgeY,viewW:1600,viewH:1200});
+assert.ok(ents.some(e=>e.x===bridgeX&&e.y===bridgeY+86),
+  'bridge south rail span depth at south post base');
+assert.ok(bridgeY-114<ctx.hero.y&&ctx.hero.y<bridgeY+86,
+  'hero between deck back edge and south rail span');
+/* every rail span is its own depth entity at its south post */
+const segYs1019=api.bridgeSegments(228).map(seg=>bridgeY+seg.y1);
+for(const sy of segYs1019)
+  assert.ok(ents.some(e=>e.x===bridgeX&&e.y===sy),
+    'rail span depth entity '+sy);
+assert.equal(api.bridgePostYs(228)
+  .map(v=>Math.round(v*10)/10).join(','),
+  '-86,-51.6,-17.2,17.2,51.6,86');
+for(const len1019 of[228,192]){
+  const ys1019=api.bridgePostYs(len1019);
+  const gaps1019=ys1019.slice(1).map((v,i)=>v-ys1019[i]);
+  assert.ok(Math.max(...gaps1019)-Math.min(...gaps1019)<.001,
+    'even bridge post spacing '+len1019);
+}
+assert.equal(api.bridgePostYs(192).join(','),'-68,-34,0,34,68');
+assert.equal(api.bridgeSegments(228).length,5);
+assert.equal(api.bridgeSegments(192).length,4);
+/* v1016 bridges in every district, canal joined at seams */
+for(const k of ['bridgeCount1016:50','bridgesEveryDistrict1016:true',
+  'canalEveryDistrict1016:true','canalSeamJoined1016:true',
+  'bridgesPerDistrict1016:5'])assert.ok(js.includes(k),k);
+let bridgeTotal1016=0;
+for(let d=1;d<=10;d++){
+  const r=api.rect(d),cy=r.y+2325;
+  assert.ok(api.water(d).length===1,'canal district '+d);
+  const hall3=api.hall(d,3);
+  assert.ok(cy-114>=hall3.baseY+90,
+    'plaza bridge clear of hall district '+d);
+  for(const bx of api.bridges){
+    bridgeTotal1016++;
+    const x=r.x+bx;
+    assert.equal(api.onBridge(x,cy),true,'deck '+d+'/'+bx);
+    assert.equal(api.solid(x,cy),false,'crossable '+d+'/'+bx);
+  }
+  for(const pr of api.props(d,3))
+    if(Math.abs(pr.y-cy)<170)
+      for(const bx of api.bridges)
+        assert.ok(Math.abs(pr.x-(r.x+bx))>=190,
+          'prop clear of bridge '+d+' '+pr.type);
+}
+assert.equal(bridgeTotal1016,50,'fifty bridges total');
+/* bank wave continuous across every horizontal seam */
+for(const seamX of [4096,8192,12288,16384]){
+  assert.ok(Math.abs(api.canalHalf(seamX-1,2)-
+    api.canalHalf(seamX+1,3))<.45,'seam wave top '+seamX);
+  assert.ok(Math.abs(api.canalHalf(seamX-1,7)-
+    api.canalHalf(seamX+1,8))<.45,'seam wave bottom '+seamX);
+  assert.equal(api.inWater(seamX,2325),true,'water at seam '+seamX);
+}
+for(const k of ['signsReadable1016:true',
+  'heroReadableBehind1016:true','fenceShadowSeated1016:true',
+  'everyBridgeLabelled1016:true'])assert.ok(js.includes(k),k);
+assert.ok(js.includes('seenKey1016'),'label dedupe by place');
+assert.ok(!js.includes('len>280&&dist(hero.x,hero.y,bx,by)'),
+  'every bridge labelled, not only avenue');
+assert.deepEqual([api.fenceCanvas('front').width,
+  api.fenceCanvas('front').height],[840,140],
+  'front fence shadow not clipped');
+/* v1017 deck spans water+banks only, never a land slab */
+for(const k of ['bridgeSpan1017:true','bridgeCount1017:50',
+  'bridgeSideFace1017:true','bridgePiles1017:true',
+  'taperedApproach1017:true','livingBanks1017:true',
+  'bridgeClearHall1017:true'])assert.ok(js.includes(k),k);
+for(const bx of api.bridges){
+  const g=api.bridgeGeom(bx);
+  assert.ok(g.len/2<=api.canalHalf(r8.x+bx,8)+52,
+    'deck end seated on bank '+bx+' '+g.len);
+  assert.ok(g.rail<g.half,'rail inside deck edge '+bx);
+}
+assert.ok(js.includes('stonePath1017(g,r.x+bx'),
+  'tapered approaches drawn');
+assert.ok(!js.includes('stone996(g,r.x+bx-half,cy-reach1011'),
+  'rectangular bridge approach slab deleted');
+api.stonePath(ctx.x,3000,2800,3200,76,52);
+/* v1020 live v1013 faults */
+for(const k of ['waterUnderBridge1018:true','minimapSpan1018:true',
+  'heroUnstick1018:true','thresholdNotch1018:true',
+  'irregularRing1018:true','labelStack1018:true',
+  'fullerGarden1018:true','presortedEntities1018:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(js.includes("tex==='water'"),'water colour before texture');
+assert.ok(js.includes('cy-bg.len/2+18'),
+  'approach starts on bank, water uncovered');
+assert.ok(js.includes('detour1020=d===8'),
+  'garden route reaches both streets');
+assert.ok(!js.includes('ellipse(rx,ry'),'no oval ring');
+assert.ok(js.includes('labelBoxes1018'),'labels stack');
+assert.ok(api.props(8,3).length>=62,
+  'fuller garden '+api.props(8,3).length);
+/* hero ended inside a hall body eases to open floor */
+const hall18=api.hall(8,4);
+ctx.hero.x=hall18.x;ctx.hero.y=hall18.baseY-60;
+assert.equal(api.solid(ctx.hero.x,ctx.hero.y),true,
+  'inside body is solid');
+api.fixHero();
+assert.equal(api.solid(ctx.hero.x,ctx.hero.y),false,
+  'hero unstuck to open floor');
+/* west bridge crossing centre open end to end */
+const r8b=api.rect(8),westX=r8b.x+650,westY=r8b.y+2325;
+for(let dy=-140;dy<=140;dy+=20)
+  assert.equal(api.solid(westX,westY+dy),false,
+    'west crossing open dy '+dy);
+for(const k of ['bridgeDepthSegments1019:true',
+  'bridgeRailDepth1019:true','bridgeCount1019:50',
+  'bridgeCrossable1019:true'])assert.ok(js.includes(k),k);
+assert.ok(js.includes("drawBridge996(px,cy,len,d,'deck',kind1022)"),
+  'deck is ground layer');
+assert.ok(js.includes("layer1019='rail'+seg1019.index"),
+  'rail spans are depth entities');
+assert.ok(!js.includes('drawBridge996(px,cy,len,d,true)'),
+  'whole-bridge front layer deleted');
+
+/* v1020 plot-bridge route joins q3 gate to q4 street */
+for(const k of ['bridgeRouteJoined1020:true',
+  'bridgeCount1020:50','plotBridgeStreetRoute1020:true',
+  'tightBridgePieces1020:true',
+  'cellSafeStaticEntities1020:true',
+  'frameBoundsCull1020:true','blueWater1020:true',
+  'publicPromenade1020:true','recessedCanalFence1020:true',
+  'labelFreeRow1020:true','plazaBase1020:true',
+  'groundHalfFirst1020:true','bridgeThickness1020:true',
+  'railContinuous1020:true','foundationContact1020:true',
+  'gatePriority1020:true'])assert.ok(js.includes(k),k);
+assert.ok(js.includes("tex==='water'?.16:.86"),
+  'green water texture never covers blue canal');
+assert.ok(js.includes("g.fillStyle='#b3a284'"),
+  'plaza/stone base colour before texture');
+assert.ok(api.canalHalf(bridgeX,8)>58,'canal wider beside deck');
+const q3Plot1020=api.plotPos(8,canonical(8)[4]);
+const q4Plot1020=api.plotPos(8,canonical(8)[6]);
+assert.equal(api.fenceSolid(q3Plot1020.x,q3Plot1020.y+170,
+  q3Plot1020,true,false,'front'),false,'q3 canal gate open');
+assert.equal(api.fenceSolid(q3Plot1020.x+200,q3Plot1020.y+170,
+  q3Plot1020,true,false,'front'),true,'q3 recessed fence solid');
+assert.equal(api.fenceSolid(q4Plot1020.x,q4Plot1020.y-240,
+  q4Plot1020,true,true,'back'),false,'q4 canal gate open');
+assert.equal(api.fenceSolid(q4Plot1020.x+200,q4Plot1020.y-240,
+  q4Plot1020,true,true,'back'),true,'q4 recessed fence solid');
+assert.deepEqual([api.fenceCanvas('frontCanal').width,
+  api.fenceCanvas('frontCanal').height],[840,140]);
+assert.deepEqual([api.fenceCanvas('backCanal').width,
+  api.fenceCanvas('backCanal').height],[840,108]);
+assert.ok(js.includes('bridgeRoute1020(dd,bx)'),
+  'minimap draws joined route');
+assert.ok(!js.includes('reach1018'),'minimap yard span deleted');
+api.stoneLane(ctx.x,3000,3400,3200,34,34);
+let routeTotal1020=0;
+for(let d=1;d<=10;d++){
+  const r=api.rect(d),cy=r.y+2325;
+  for(const bx of api.bridges){
+    routeTotal1020++;
+    const route=api.bridgeRoute(d,bx);
+    assert.ok(route.length>=2,'route points '+d+'/'+bx);
+    if(bx===1370||bx===2726){
+      assert.equal(route[0].y,cy-765,'garden north street');
+      assert.equal(route[route.length-1].y,cy+765,'garden south street');
+    }
+    if(bx===2048){
+      assert.equal(route[0].y,cy-900,'avenue north');
+      assert.equal(route[1].y,cy+900,'avenue south');
+    }
+  }
+  /* every q4 plot: crossing route open end to end even with
+     the largest house placed toward the lane */
+  for(const plot of canonical(d).slice(6,8)){
+    const pos=api.plotPos(d,plot),bx=pos.x-r.x;
+    const west=bx<2048;
+    ctx.outsidePlots=[{district:d,plot,house_type:20,
+      hero_name:'test'}];
+    ctx.myPlot=()=>({district:d,plot,type:20});
+    ctx.S.houseBuild={type:20,stage:4,place:west?1:-1,
+      delivered:{},readyAt:0,complete:false};
+    const route=api.bridgeRoute(d,bx);
+    assert.equal(route[0].y,cy-765,'garden north street '+d);
+    assert.equal(route[2].x,pos.x,'plot bridge north promenade '+d);
+    assert.equal(route[2].y,cy-110,'north promenade '+d);
+    assert.equal(route[3].y,cy+110,'south promenade '+d);
+    assert.equal(route[route.length-1].y,cy+765,'garden south street '+d);
+    for(let i=0;i<route.length-1;i++){
+      const a=route[i],b=route[i+1];
+      const steps=Math.max(1,Math.ceil(
+        Math.hypot(b.x-a.x,b.y-a.y)/16));
+      for(let j=0;j<=steps;j++){
+        const px=a.x+(b.x-a.x)*j/steps;
+        const py=a.y+(b.y-a.y)*j/steps;
+        ctx.hero.x=px;ctx.hero.y=py;
+        assert.equal(api.solid(px,py),false,
+          'route open '+d+'/'+plot+' '+Math.round(px)+
+          ','+Math.round(py));
+      }
+    }
+  }
+}
+assert.equal(routeTotal1020,50,'fifty joined bridge routes');
+ctx.S.houseBuild=null;ctx.outsidePlots=[];
+ctx.myPlot=()=>null;
+/* v1020 tight bridge pieces: no full-height transparent blit */
+api.drawBridge(6144,2325,228,2,'deck');
+for(const seg of api.bridgeSegments(228))
+  api.drawBridge(6144,2325,228,2,'rail'+seg.index);
+api.drawBridge(4746,2325,204,2,'deck','garden');
+for(const seg of api.bridgeSegments(204))
+  api.drawBridge(4746,2325,204,2,'rail'+seg.index,'garden');
+const deck1020=api.bridgeSpriteCache.get('244|228|2|deck|avenue');
+assert.deepEqual([deck1020.width,deck1020.height],[304,320],
+  'tight avenue deck piece');
+const plotDeck1020=api.bridgeSpriteCache.get('196|204|2|deck|garden');
+assert.deepEqual([plotDeck1020.width,plotDeck1020.height],
+  [260,296],'tight garden deck piece');
+for(let i=0;i<5;i++){
+  const rail1020=api.bridgeSpriteCache.get(
+    '244|228|2|rail'+i+'|avenue');
+  assert.ok(rail1020.height<=176 /* v1039 crop keeps top rail+cap */,
+    'tight rail span height '+i+' '+rail1020.height);
+  assert.ok(Number.isFinite(rail1020._dx1020)&&
+    Number.isFinite(rail1020._dy1020),'rail offset kept');
+}
+for(let i=0;i<4;i++){
+  const rail1020=api.bridgeSpriteCache.get(
+    '196|204|2|rail'+i+'|garden');
+  assert.ok(rail1020.height<=176 /* v1039 crop keeps top rail+cap */,
+    'tight garden rail span height '+i+' '+rail1020.height);
+}
+/* v1020 static cache is cell-safe: a bridge entering the
+   frame inside one 256px camera cell is already present */
+ctx.hero.x=bridgeX;ctx.hero.y=bridgeY;
+const cellEnts1=api.entities({x:8964,y:bridgeY,
+  viewW:1600,viewH:1200});
+assert.ok(!cellEnts1.some(e=>e.x===bridgeX&&
+  e.y===bridgeY-114),'bridge outside first frame culled');
+const cellEnts2=api.entities({x:9204,y:bridgeY,
+  viewW:1600,viewH:1200});
+assert.ok(cellEnts2.some(e=>e.x===bridgeX&&
+  e.y===bridgeY-114),'bridge entering inside cell present');
+assert.ok(cellEnts1.some(e=>cellEnts2.includes(e)),
+  'cell static entities reused');
+for(const e of cellEnts2)if(e.b1020)
+  assert.ok(e.b1020[2]>9204-890&&e.b1020[0]<9204+890&&
+    e.b1020[3]>bridgeY-770&&e.b1020[1]<bridgeY+690,
+    'frame bounds culled');
+
+/* v1022 live v1019 faults */
+for(const k of ['bridgeEntryFunnel1021:true','bridgeCount1021:50',
+  'blueWaterBetween1021:true','tightApron1021:true',
+  'strongContactShadow1021:true','ungriddedGround1021:true',
+  'emptyPlotPad1021:true','heroBehindLabelOnly1021:true',
+  'bakedSoftProps1021:true','bridgeLabelFront1021:true'])
+  assert.ok(js.includes(k),k);
+/* entry funnel: rail collision ends where drawn rail ends,
+   south-west corner entry open, mid rail + water closed */
+for(let d=1;d<=10;d++){
+  const r=api.rect(d),cy=r.y+2325;
+  for(const bx of api.bridges){
+    const g=api.bridgeGeom(bx),x=r.x+bx;
+    ctx.hero.x=x;ctx.hero.y=cy;
+    assert.equal(api.solid(x-g.rail,cy+g.len/2-12),false,
+      'south-west entry corner open '+d+'/'+bx);
+    assert.equal(api.solid(x+g.rail,cy-g.len/2+12),false,
+      'north-east entry corner open '+d+'/'+bx);
+    assert.equal(api.solid(x-g.rail,cy),true,
+      'west rail solid mid '+d+'/'+bx);
+    assert.equal(api.solid(x,cy+g.len/2-12),false,
+      'deck entry centre open '+d+'/'+bx);
+    assert.equal(api.inWater(x+g.rail+58,cy),true,
+      'water beside deck '+d+'/'+bx);
+    assert.ok(api.canalHalf(x,d)>=48,
+      'canal wide blue between bridges '+d+'/'+bx);
+  }
+}
+const postYs1022=api.bridgePostYs(200);
+assert.ok(postYs1022[0]>=-200/2+24&&
+  postYs1022[postYs1022.length-1]<=200/2-24,
+  'posts stop short of abutments');
+assert.ok(js.includes('straight entry return'),'straight entry returns drawn');
+assert.ok(js.includes("front==='rail'+(bridgeSegments1019(len).length-1)"),
+  'bridge label on front span');
+assert.ok(!js.includes('drawHero(1);};'),
+  'hero body never redrawn over faded building');
+assert.ok(js.includes('pad1021'),'empty plot pad baked');
+assert.ok(js.includes('bakeSoftProp1021'),'soft props baked');
+assert.ok(js.includes('chunkSuffix1021'),'chunk env suffix');
+/* baked soft cover: no r0 prop entities in frame, solids stay */
+ctx.hero.x=bridgeX;ctx.hero.y=bridgeY;ctx.perfScale=.58;
+const frame1022=api.entities({x:bridgeX,y:bridgeY,
+  viewW:1240,viewH:620});
+assert.ok(!frame1022.some(e=>e.prop1020&&e.prop1020.r===0),
+  'soft props baked, not frame entities');
+assert.ok(frame1022.some(e=>e.prop1020&&e.prop1020.r>0),
+  'solid props stay depth entities');
+assert.ok(frame1022.length<113,
+  'frame entity count cut '+frame1022.length);
+assert.equal(api.bakeSoftProp(ctx.x,
+  {type:'flower',x:100,y:100,size:84,r:0}),true,
+  'soft prop bakes into ground');
+/* ground render still runs with baked cover + pad + canal */
+api.renderGround(ctx.x,8192,4054,12288,8108);
+for(const layer of ['ground','body','front'])
+  api.drawPlot(8,canonical(8)[4],
+    api.plotPos(8,canonical(8)[4]),layer);
+
+/* v1025 seated landings + district bridge material */
+for(const k of ['bridgeLanding1023:true','bridgeCount1023:50',
+  'bridgeWingWalls1023:true','bridgeThreshold1023:true',
+  'bridgeRiprap1023:true','bridgeReflection1023:true',
+  'bridgeDistrictMaterial1023:true'])assert.ok(js.includes(k),k);
+const palettes1023=new Set(),stones1023=new Set();
+for(let d=1;d<=10;d++){
+  const pal=api.bridgePalette(d);
+  palettes1023.add(pal.wood.join(','));
+  stones1023.add(pal.stone.join(','));
+  assert.equal(pal.wood.length,4,'wood palette '+d);
+  assert.equal(pal.stone.length,3,'stone palette '+d);
+  for(const [w,len,kind] of [[244,228,'avenue'],
+      [196,204,'garden'],[150,180,'plot']]){
+    const deck=api.bridgePiece(w,len,d,'deck',kind);
+    const g=api.bridgeGeom(kind==='avenue'?2048:
+      kind==='garden'?1370:650);
+    assert.deepEqual([deck.width,deck.height],
+      [g.half*2+84,len+92],
+      'seated landing piece '+d+'/'+kind);
+    assert.ok(Number.isFinite(deck._dx1020)&&
+      Number.isFinite(deck._dy1020),'landing offset '+d);
+  }
+}
+assert.equal(palettes1023.size,10,'10 distinct bridge woods');
+assert.equal(stones1023.size,10,'10 distinct bridge stones');
+assert.ok(js.includes('wing walls into both banks'));
+assert.ok(js.includes('threshold step at both entrances'));
+assert.ok(js.includes('reflection streaks + riprap'));
+/* landings never close the crossing */
+for(let d=1;d<=10;d++){
+  const r=api.rect(d),cy=r.y+2325;
+  for(const bx of api.bridges){
+    const g=api.bridgeGeom(bx),x=r.x+bx;
+    ctx.hero.x=x;ctx.hero.y=cy;
+    assert.equal(api.solid(x,cy),false,'centre open '+d+'/'+bx);
+    assert.equal(api.solid(x,cy-g.len/2-20),false,
+      'north landing open '+d+'/'+bx);
+    assert.equal(api.solid(x,cy+g.len/2+20),false,
+      'south landing open '+d+'/'+bx);
+    assert.equal(api.solid(x-g.rail,cy),true,
+      'rail solid '+d+'/'+bx);
+    assert.equal(api.inWater(x+g.rail+58,cy),true,
+      'water beside '+d+'/'+bx);
+  }
+}
+/* v1025 gentle camber: flat thresholds, raised mid-span,
+   avenue highest, plot lowest, axis/collision unchanged */
+for(const k of ['bridgeCamber1024:true','bridgeCount1024:50',
+  'bridgeDeckCamber1024:true','bridgeRailCamber1024:true',
+  'bridgeThresholdFlat1024:true'])assert.ok(js.includes(k),k);
+for(const [len,kind,peak] of [[228,'avenue',40],
+    [204,'garden',33],[180,'plot',26]]){
+  assert.equal(api.bridgeCamber(len,-len/2,kind),0,
+    'north threshold flat '+kind);
+  assert.equal(api.bridgeCamber(len,len/2,kind),0,
+    'south threshold flat '+kind);
+  assert.ok(Math.abs(api.bridgeCamber(len,0,kind)-peak)<.001,
+    'mid-span peak '+kind);
+  assert.ok(api.bridgeCamber(len,-len/4,kind)>peak*.6&&
+    api.bridgeCamber(len,-len/4,kind)<peak,
+    'smooth rise '+kind);
+  assert.ok(Math.abs(api.bridgeCamber(len,-40,kind)-
+    api.bridgeCamber(len,40,kind))<.001,'symmetric '+kind);
+}
+assert.ok(js.includes('board rides the camber')||
+  js.includes('cam1024(base1024+12-cy)'),'deck boards cambered');
+assert.ok(js.includes('cam1024(seg.y0)'),'rail spans cambered');
+assert.ok(!js.includes("'#9c6a39'"),'no shared hardcoded deck tone');
+for(let d=1;d<=10;d++){
+  const r=api.rect(d),cy=r.y+2325;
+  for(const bx of api.bridges){
+    const g=api.bridgeGeom(bx),x=r.x+bx;
+    ctx.hero.x=x;ctx.hero.y=cy;
+    assert.equal(api.solid(x,cy),false,'centre open '+d+'/'+bx);
+    assert.equal(api.solid(x-g.rail,cy),true,'rail '+d+'/'+bx);
+    assert.equal(api.inWater(x+g.rail+58,cy),true,
+      'water beside '+d+'/'+bx);
+  }
+}
+console.log('outside-city-v1028 ok');
+
+/* v1025 hero rides the exact deck camber on every bridge */
+for(const k of ['bridgeHeroLift1025:true','bridgeCount1025:50',
+  'bridgeFeetOnDeck1025:true'])assert.ok(js.includes(k),k);
+const resetJs=read('assets/outside-reset-clash-v959.js');
+assert.ok(resetJs.includes('bridgeLift(hero.x,hero.y)'),
+  'outside renderer lifts hero on deck');
+assert.ok(idx.includes('outside-reset-clash-v959.js?v=1028'));
+for(const d of [1,2,3,4,5,6,7,8,9,10]){
+  const r=api.rect(d),cy=r.y+2325;
+  for(const bx of api.bridges){
+    const g=api.bridgeGeom(bx),x=r.x+bx;
+    const peak=g.kind==='avenue'?40:g.kind==='garden'?33:26;
+    assert.ok(Math.abs(api.bridgeLift(x,cy)-peak)<.001,
+      'mid-span lift '+d+'/'+bx+' '+api.bridgeLift(x,cy));
+    assert.equal(api.bridgeLift(x,cy-g.len/2),0,
+      'north threshold flat '+d+'/'+bx);
+    assert.equal(api.bridgeLift(x,cy+g.len/2),0,
+      'south threshold flat '+d+'/'+bx);
+    assert.equal(api.bridgeLift(x,cy+g.len/2+40),0,
+      'land never floats '+d+'/'+bx);
+    assert.equal(api.bridgeLift(x+g.half+40,cy),0,
+      'water beside deck no lift '+d+'/'+bx);
+    const q1=api.bridgeLift(x,cy-g.len/4),
+      q3=api.bridgeLift(x,cy+g.len/4);
+    assert.ok(Math.abs(q1-q3)<.001&&q1>0&&q1<peak,
+      'symmetric rise '+d+'/'+bx);
+    /* lift equals the drawn camber at sampled points */
+    for(const dy of [-g.len/2+6,-40,0,40,g.len/2-6])
+      assert.ok(Math.abs(api.bridgeLift(x,cy+dy)-
+        api.bridgeCamber(g.len,dy,g.kind))<.001,
+        'lift=drawn camber '+d+'/'+bx+'/'+dy);
+  }
+}
+console.log('outside-city-v1028 ok');
+
+/* v1028 ACTIVE renderer lift: v1025 lifted the hero only in
+   the reset renderer, which outside-city-v996 supersedes
+   outside, so live bodies still sank through raised boards.
+   Invoke the real dynamic entities at a bridge centre and
+   prove each drawing is shifted by the exact camber while
+   ground positions stay untouched. */
+for(const k of ['bridgeLivingLift1026:true',
+  'bridgeCount1026:50','bridgeActiveRendererLift1026:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(js.includes('ACTIVE outside renderer rides the hero'),
+  'active hero entity lifted');
+assert.ok(js.includes('rideBridge1026(n.x,n.y,()=>drawNpc(n))'),
+  'NPC lifted');
+assert.ok(js.includes('rideBridge1026(bn.x,bn.y,()=>drawNpc(bn))'),
+  'builder lifted');
+assert.ok(js.includes('rideBridge1026(rp.x,rp.y'),
+  'remote player lifted');
+assert.ok(js.includes('rideBridge1026(c.x,c.y'),
+  'cat lifted');
+assert.ok(idx.includes('companion rides bridge camber'),
+  'companion lifted after its move');
+const seen1028=[];
+ctx.drawHeroRing=()=>seen1028.push('ring');
+ctx.drawHero=()=>seen1028.push('hero');
+ctx.drawRemotePlayer=rp=>seen1028.push('remote:'+rp.y);
+ctx.drawCat=c=>seen1028.push('cat:'+c.y);
+ctx.drawCompanion=()=>seen1028.push('companion');
+ctx.remotePlayers=new Map([['r1',
+  {scene:'outside',x:bridgeX,y:bridgeY}]]);
+ctx.CATS=[{scene:'outside',x:bridgeX,y:bridgeY}];
+ctx.compPos={x:bridgeX,y:bridgeY+30};
+ctx.hero.x=bridgeX;ctx.hero.y=bridgeY;ctx.perfScale=.9;
+ctx.translates1028.length=0;
+const dyn1028=api.entities({x:bridgeX,y:bridgeY,
+  viewW:1600,viewH:1200});
+const living1028=dyn1028.filter(e=>!e.b1020);
+assert.ok(living1028.length>=2,'hero+companion dynamic entities');
+for(const e of living1028)e.f();
+/* remote + cat entities carry bounds; invoke the ones seated
+   exactly at the bridge centre */
+for(const e of dyn1028.filter(e=>e.x===bridgeX&&
+    e.y===bridgeY&&e.b1020))e.f();
+assert.ok(seen1028.includes('ring')&&seen1028.includes('hero'),
+  'hero drawn '+seen1028.join(','));
+assert.ok(seen1028.some(v=>v.startsWith('remote:')),
+  'remote drawn '+seen1028.join(','));
+assert.ok(seen1028.some(v=>v.startsWith('cat:')),
+  'cat drawn '+seen1028.join(','));
+const lifts1028=ctx.translates1028.filter(a=>a[0]===0&&a[1]<0);
+assert.ok(lifts1028.length>=3,
+  'hero/remote/cat shifted '+JSON.stringify(ctx.translates1028));
+assert.ok(lifts1028.every(a=>Math.abs(a[1]+40)<.001),
+  'exact avenue camber shift '+JSON.stringify(lifts1028));
+assert.equal(ctx.hero.y,bridgeY,'hero ground y untouched');
+assert.equal(ctx.remotePlayers.get('r1').y,bridgeY,
+  'remote ground y untouched');
+assert.equal(ctx.CATS[0].y,bridgeY,'cat ground y untouched');
+/* thresholds and land: no shift, never floating */
+ctx.translates1028.length=0;
+api.rideBridge(bridgeX,bridgeY-114,()=>seen1028.push('north'));
+api.rideBridge(bridgeX,bridgeY+114,()=>seen1028.push('south'));
+api.rideBridge(bridgeX,bridgeY+300,()=>seen1028.push('land'));
+assert.equal(ctx.translates1028.length,0,
+  'threshold/land unshifted');
+console.log('outside-city-v1028 ok');
+
+/* v1028 live v1020/v1021/v1022/v1023/v1024 roots */
+for(const k of ['bridgeCamberFelt1027:true',
+  'bridgeRolesDistinct1027:true','canalMeander1027:true',
+  'reedHeads1027:true','lampOnPost1027:true',
+  'bridgeRoleLabel1027:true','carvedSigns1027:true',
+  'hallBypass1027:true','gardenPlazaLane1027:true',
+  'softGarden1027:true','solidFencePost1027:true',
+  'minimapBridgeGlyphs1027:true','unstickNoJump1027:true',
+  'hallButtonAtRing1027:true','bridgeCount1027:50'])
+  assert.ok(js.includes(k),k);
+assert.ok(js.includes('پل اصلی میدان')&&js.includes('پل باغ')&&
+  js.includes('پل زمین‌ها'),'distinct bridge role labels');
+assert.ok(!js.includes("label999(bx,by-len*.68,'🌉 پل چوبی'"),
+  'identical grass bridge label deleted');
+assert.ok(js.includes("fillText('قطعه خالی'")&&
+  js.includes("fillText('پل چوبی ↑'"),'carved sign text');
+assert.ok(!js.includes('lantern(px+side*25'),'lamp never over water');
+assert.ok(idx.includes('joyPulseSteps1027=16')&&
+  idx.includes('knob follows the raw finger')&&
+  idx.includes('#mini canvas{width:198px'),
+  'joystick pulse/raw knob/minimap size');
+const rpc1028=read('assets/outside-city-v217.js');
+assert.ok(rpc1028.includes('outside-timeout')&&rpc1028.includes('deterministic answers')&&rpc1028.includes('login/network hiccup')&&
+  rpc1028.includes('attempt1027<3'),'quiet rpc retry');
+/* canal meanders away from bridges, calmed at decks */
+let mn1028=1e9,mx1028=-1e9;
+for(let px1028=0;px1028<4096;px1028+=32){
+  const h1028=api.canalHalf(px1028,8);
+  mn1028=Math.min(mn1028,h1028);mx1028=Math.max(mx1028,h1028);}
+assert.ok(mx1028-mn1028>14,'canal meander '+(mx1028-mn1028));
+for(const bx1028 of [650,1370,2048,2726,3446])
+  assert.ok(api.canalHalf(bx1028,8)<80,
+    'calmed at bridge '+bx1028+' '+api.canalHalf(bx1028,8));
+console.log('outside-city-v1028 roots ok');
+
+/* v1028 live v1025/v1026/v1027 roots */
+for(const k of ['legacySweepOff1028:true','clickRoute1028:true',
+  'deckClick1028:true','destRingOver1028:true',
+  'nameOnCamber1028:true','labelClamp1028:true',
+  'labelNoOverlap1028:true','unstickSegment1028:true',
+  'camberClear1028:true','heroBehindWall1028:true',
+  'buildingShadow1028:true','tightBlits1028:true',
+  'auth504Retry1028:true','bridgeCount1028:50'])
+  assert.ok(js.includes(k),k);
+const reset1028=read('assets/outside-reset-clash-v959.js');
+assert.ok(reset1028.includes('if(!window.__outsideCity996)routeFence991()')&&
+  reset1028.includes("scene==='outside'&&window.__outsideCity996"),
+  'legacy fence/water/body sweep off outside');
+assert.ok(idx.includes('transient1028')&&idx.includes('sbRetry1028')&&
+  idx.includes('single sequential')&&
+  idx.includes('unpkg.com/@supabase'),
+  'login HTTP504 self-retry');
+/* click on deck walks onto deck; water click snaps to deck */
+let ft1028=ctx.freeTarget552(bridgeX,bridgeY);
+assert.deepEqual([ft1028.x,ft1028.y],[bridgeX,bridgeY],
+  'deck click exact');
+ft1028=ctx.freeTarget552(bridgeX+180,bridgeY);
+assert.equal(ft1028.x,bridgeX,'water click snaps deck centre');
+assert.ok(api.onBridge(ft1028.x,ft1028.y),'snapped on bridge');
+/* click route south bank -> plaza north of canal crosses a
+   bridge/gate/bypass with every segment clear of solid */
+const plaza1028=api.plaza?api.plaza(8):null;
+ctx.hero.x=bridgeX+520;ctx.hero.y=bridgeY+430;
+ctx.hero.vx=0;ctx.hero.vy=0;
+const dest1028={x:bridgeX,y:bridgeY-620};
+ctx.moveTarget={x:dest1028.x,y:dest1028.y};
+ctx.moveHero(.016);
+let chain1028=ctx.moveTarget,path1028=[];
+while(chain1028){path1028.push(chain1028);chain1028=chain1028.final}
+assert.ok(path1028.length>=2,
+  'routed waypoints '+JSON.stringify(path1028));
+let from1028={x:bridgeX+520,y:bridgeY+430};
+for(const wp1028 of path1028){
+  const dd=Math.hypot(wp1028.x-from1028.x,wp1028.y-from1028.y);
+  const steps=Math.max(2,Math.ceil(dd/28));
+  for(let i=1;i<steps;i++){
+    const t=i/steps,px=from1028.x+(wp1028.x-from1028.x)*t,
+      py=from1028.y+(wp1028.y-from1028.y)*t;
+    if(Math.hypot(px-from1028.x,py-from1028.y)<26||
+       Math.hypot(px-wp1028.x,py-wp1028.y)<26)continue;
+    assert.ok(!api.solid(px,py),
+      'route segment clear '+px+','+py);
+  }
+  from1028=wp1028;
+}
+assert.deepEqual([from1028.x,from1028.y],
+  [dest1028.x,dest1028.y],'route ends at plaza-side dest');
+/* queued hero name rides camber exactly */
+ctx.labels1028.length=0;
+ctx.hero.x=bridgeX;ctx.hero.y=bridgeY;
+ctx.label(bridgeX,bridgeY-104,'Eron','#ffd75e',17,true);
+assert.ok(Math.abs(ctx.labels1028[0][1]-(bridgeY-144))<.001,
+  'name lifted with deck '+JSON.stringify(ctx.labels1028));
+console.log('outside-city-v1028 roots ok');
+
+/* v1029 urgent claim: instant, no error, no in-progress stick */
+for(const k of ['claimFast1029:true',
+  'claimNoBlockingFlush1029:true','claimNoInProgress1029:true',
+  'bridgeCount1029:50'])
+  assert.ok(js.includes(k),k);
+assert.ok(ctx.window.__claimFast1029&&
+  ctx.window.__claimFast1029.noBlockingFlush&&
+  ctx.window.__claimFast1029.noInProgressToast&&
+  ctx.window.__claimFast1029.idempotentRetry,'claim flags');
+{
+  /* v1044 claim is direct PostgREST with hard cap, never the
+     unbounded SDK fallback: route the mock through fetch */
+  ctx.SUPABASE_URL='https://example.supabase.co';
+  ctx.SUPABASE_PUBLISHABLE_KEY='test-key';
+  ctx.cachedSession1030=()=>({access_token:'test-token',
+    expires_at:Math.floor(Date.now()/1000)+3600,
+    user:{id:'u1'}});
+  ctx.fetch=async(url,opts)=>{
+    const fn=String(url).split('/rpc/')[1];
+    const args=JSON.parse(opts.body||'{}');
+    const r=await ctx.supabase.rpc(fn,args);
+    return{ok:!r.error,status:r.error?500:200,
+      json:async()=>r.error?{message:r.error.message}:r.data};};
+  const toasts=[];ctx.toast=t=>toasts.push(t);
+  let carpenter=0;ctx.showCarpenter=()=>carpenter++;
+  ctx.S={plot:null,houseBuild:null,coins:1000,ashHome:null};
+  ctx.myPlot=()=>ctx.S.plot;
+  let rpcCalls=0;
+  ctx.supabase={rpc:async fn=>{
+    rpcCalls++;
+    assert.equal(fn,'etranom_outside_claim_v217');
+    return{data:{district:8,plot:71,house_type:0,coins:800,
+      coin_cost:200,save_updated_at:'t1'},error:null};}};
+  /* panel open warms a flush that NEVER finishes; the tap must
+     still buy at once, and a double tap shares one flight */
+  ctx.showPlot(8,71);
+  const t0=Date.now();
+  const a=ctx.claimPlot(8,71),b=ctx.claimPlot(8,71);
+  assert.ok(a&&b,'double tap instant, no in-progress');
+  await a;
+  assert.ok(Date.now()-t0<1000,'claim instant despite stuck flush '+(Date.now()-t0));
+  assert.equal(rpcCalls,1,'one claim rpc');
+  assert.equal(ctx.S.coins,800,'server coins applied');
+  assert.deepEqual([ctx.S.plot.district,ctx.S.plot.plot,
+    ctx.S.plot.type],[8,71,0],'empty plot owned');
+  assert.equal(carpenter,1,'carpenter immediate');
+  assert.ok(!toasts.some(t=>t.includes('در حال انجام')),
+    'no in-progress toast');
+  /* transient 504 retries by itself into success */
+  ctx.S={plot:null,houseBuild:null,coins:1000,ashHome:{lv:1}};
+  let n=0;ctx.supabase={rpc:async()=>{n++;
+    return n<3?{data:null,error:{message:'HTTP 504 gateway'}}
+      :{data:{district:8,plot:72,house_type:0,coins:800,
+        already_owned:true},error:null};}};
+  await ctx.claimPlot(8,72);
+  assert.equal(ctx.S.plot.plot,72,'owned instantly before confirm');
+  await new Promise(r=>setTimeout(r,3400));
+  assert.equal(n,3,'504 retried in background');
+  assert.equal(ctx.S.plot.plot,72,'owned after retry');
+  /* insufficient cloud coins: flush once + retry, no error seen */
+  ctx.S={plot:null,houseBuild:null,coins:1000,ashHome:{lv:1}};
+  toasts.length=0;let flushed=0;
+  ctx.proofFlush292=async()=>{flushed++};
+  n=0;ctx.supabase={rpc:async()=>{n++;
+    return n===1?{data:null,error:{message:
+      'insufficient coins in cloud save'}}
+      :{data:{district:8,plot:73,house_type:0,coins:800},
+        error:null};}};
+  await ctx.claimPlot(8,73);
+  await new Promise(r=>setTimeout(r,300));
+  assert.equal(ctx.S.plot.plot,73,'owned after flush retry');
+  assert.ok(!toasts.some(t=>t.includes('کافی نیست')),
+    'insufficient never shown');
+  /* deterministic taken: one rpc, clear answer, busy released */
+  ctx.S={plot:null,houseBuild:null,coins:1000,ashHome:{lv:1}};
+  n=0;ctx.supabase={rpc:async()=>{n++;
+    return{data:null,error:{message:
+      'plot taken or you already own a plot'}};}};
+  await ctx.claimPlot(8,74);
+  await new Promise(r=>setTimeout(r,300));
+  assert.equal(n,1,'taken not retried');
+  assert.equal(ctx.S.plot,null,'not owned');
+  assert.equal(ctx.S.coins,1000,'coins untouched');
+  ctx.supabase={rpc:async()=>({data:{district:8,plot:75,
+    house_type:0,coins:800},error:null})};
+  await ctx.claimPlot(8,75);
+  await new Promise(r=>setTimeout(r,300));
+  assert.equal(ctx.S.plot.plot,75,'busy released after failure');
+}
+console.log('outside-city-v1029 claim-fast ok');
+
+/* v1031 live v1028 roots */
+for(const k of ['bridgeTallCurvedRail1031:true',
+  'bridgeCamberFelt1031:true','heroNameReserved1031:true',
+  'quarterPanelBuy1031:true','heroShadow1031:true',
+  'noBlackOval1031:true','bridgeCount1031:50'])
+  assert.ok(js.includes(k),k);
+assert.ok(js.includes('for(const lift of[84,50])'),'tall rails');
+assert.ok(js.includes('curved with deck not straight chords'));
+assert.ok(js.includes('sloped quad on the camber'));
+assert.ok(js.includes('pushLabelBox1041(hero.x,hero.y-104-bridgeLift1025(hero.x,hero.y),190)'),
+  'hero name row reserved before quarter label');
+assert.ok(js.includes('خرید فوری '),'quarter panel buy button');
+assert.ok((js.match(/onclick="claimPlot\('/g)||[]).length>=2,
+  'quarter and district panels offer claim');
+assert.ok(idx.includes('visible directional contact shadow under hero'));
+assert.ok(js.includes("g.globalAlpha=.006+((h>>11)%2)/200"),
+  'ground patches no black ovals');
+assert.equal(api.bridgeCamber(228,0,'avenue'),40);
+assert.equal(api.bridgeCamber(204,0,'garden'),33);
+assert.equal(api.bridgeCamber(180,0,'plot'),26);
+
+assert.match(idx,/name="etranom-build" content="2026-12-24-outside-reset-clash-v1058"/);
+for(const k of ['instantCachedEntry1032:true','claimWaitsSdk1032:true',
+  'instantLocalHero1033:true','claimHedged1033:true',
+  'idlePrefetch1033:true','heroShadow1033:true',
+  'noFloatingOval1033:true','noDarkPit1033:true',
+  'bridgeMouthFree1033:true','bridgeCount1033:50'])
+  assert.ok(js.includes(k),k);
+assert.ok(idx.includes('__supabaseReady1032')&&idx.includes('__cachedHero1032'));
+assert.ok(idx.includes('instant1033')&&idx.includes('__accountPending1033'),
+  'local hero enters without account wait');
+assert.ok(idx.includes("!window.__instantEntry1033"),
+  'instant hero never waits deferred scripts');
+assert.ok(idx.includes("cached1033.user.email"),
+  'same-account tap enters cached at once');
+assert.ok(idx.includes("includes('/auth/v1/')?2500:8000"),
+  'auth gateway abort 2.5s');
+const mapRoot1033=read('assets/map-root-v820.js');
+assert.ok(mapRoot1033.includes("rgba(8,14,5,.52)"),
+  'dark polygon hero shadow in active layer');
+assert.ok(!mapRoot1033.includes("x.ellipse(hero.x,hero.y+7,28,8.5"),
+  'faint hero ellipse deleted');
+assert.ok(mapRoot1033.includes('yellow ellipse floated separate'),
+  'north entrance ring seated polygon');
+assert.ok(js.includes('entry-return corner post + lantern base'),
+  'bridge mouth post deleted');
+assert.ok(js.includes('lantern(px+side*5'),
+  'lantern on outer post face');
+assert.ok(js.includes('timeout:2500')&&
+  js.includes('timeRemaining()<10'),
+  'ground prefetch idle only');
+assert.ok(ctx.window.__claimFast1029.hedged1033,'hedged claim flag');
+assert.ok(js.includes('hedgedFast1035:true'));
+assert.ok(js.includes('cachedBeforeSdk1035:true'));
+assert.ok(js.includes('hedgedSignIn1035:true'));
+assert.ok(js.includes('fpsCull1035:true'));
+assert.ok(idx.indexOf('cached1033.user.email')<idx.indexOf('sign-in and signup both direct REST'),
+  'cached same-account tap enters before SDK wait');
+assert.ok(idx.includes('const cap1052=12000'),'sequential sign-in full deadline');
+assert.ok(idx.includes('signup stays sequential'),'signup never hedged');
+assert.ok(js.includes('const delays1033=[0,200,550]'),'claim hedges sooner');
+assert.ok(js.includes('write1035'),'in-place entity cull');
+assert.ok(!js.includes('merged1018.filter'),'no per-frame filter allocation');
+assert.ok(js.includes('authSharedFlight1036:true'));
+assert.ok(js.includes('claimHedged1036:true'));
+assert.ok(js.includes('fpsBuffer1036:true'));
+assert.ok(idx.includes('authFlight1036'),'entry double tap shares flight');
+assert.ok(!idx.includes("authSay('در حال انجام است"),'no in-progress entry toast');
+assert.ok(js.includes('_merged1036'),'reused merge buffers');
+assert.ok(!js.includes('ents.splice(staticCount1018)'),'no per-frame splice');
+assert.ok(idx.includes('directSignIn1037'),'direct REST entry, no SDK wait');
+assert.ok(idx.includes('/auth/v1/token?grant_type=password'),'GoTrue direct');
+assert.ok(js.includes('directClaim1037:true'));
+assert.ok(js.includes('/rest/v1/rpc/'),'direct claim RPC');
+assert.ok(js.includes('npcScanCache1037:true'));
+assert.ok(js.includes('Math.floor(Date.now()/120)'),'npc scan bucket');
+assert.ok(idx.includes('directRefresh1038'),'direct token refresh, no SDK');
+assert.ok(idx.includes('grant_type=refresh_token'),'GoTrue refresh direct');
+assert.ok(idx.includes('directRows1038'),'direct account load');
+assert.ok(idx.includes("read1041('player_profiles'"),'profile direct');
+assert.ok(idx.includes("read1041('game_saves'"),'save direct');
+assert.ok(idx.includes('directSignUp1038'),'direct signup');
+assert.ok(idx.includes('/auth/v1/signup'),'GoTrue signup direct');
+assert.ok(!idx.includes('supabase.auth.signUp'),'signup never waits SDK');
+assert.ok(!idx.includes('supabase.auth.refreshSession'),'refresh never waits SDK');
+assert.ok(js.includes('directRefresh1038:true'));
+assert.ok(js.includes('claimTokenRefresh1038:true'));
+assert.ok(js.includes('fpsEntityBuffer1038:true'));
+assert.ok(js.includes('_ents1038'),'entity buffers reused');
+assert.ok(js.includes('_heroEnt1038'),'hero entity persists');
+assert.ok(js.includes('_cache1038'),'builder body cached');
+/* v1039 live v1034 faults */
+assert.ok(idx.includes("'outside','grainfield'"),'outside presence visible');
+assert.ok(idx.includes('presenceStarting1039'),'presence waits SDK');
+assert.ok(idx.includes('etranom_save_game_state_v1643')&&idx.includes('direct REST, never waits SDK'),'direct cloud save');
+assert.ok(idx.includes('tang1039'),'predictable joystick slide');
+assert.ok(js.includes('routeCivic1039:true'));
+assert.ok(js.includes('plotGateInteract1039:true'));
+assert.ok(js.includes('propsOffPath1039:true'));
+assert.ok(js.includes('stoneJoin1039:true'));
+assert.ok(js.includes('fenceGateTruth1039:true'));
+assert.ok(js.includes('occSig999(); /* v1039 minimap'));
+const map1039=read('assets/map-root-v820.js');
+assert.ok(map1039.includes('cachedStatic1039'),'city static entities cached');
+assert.ok(map1039.includes('heroEnt1039'),'city living entities persist');
+/* plot 29 is district 7 quarter 2 west plot: gate interact wins */
+ctx.S.plot=null;ctx.S.houseBuild=null;ctx.outsidePlots=[];
+ctx.myPlot=()=>null;
+const pos29=api.plotPos(7,29);
+ctx.hero.x=pos29.x;ctx.hero.y=pos29.y+292;
+ctx.plotAt=(px,py)=>({district:7,plot:29,x:pos29.x,y:pos29.y,
+  d:Math.hypot(px-pos29.x,py-pos29.y)});
+const near29=api.near();
+assert.equal(near29&&near29.type,'plot','plot29 gate interact');
+assert.equal(near29.plot,29);
+assert.ok(js.includes('live plots 29/49/22'),'plot interact direct');
+/* west plot bridge: centre crossable, gate opening truthful */
+const r7={x:2*4096,y:4054},cy7=r7.y+2325;
+assert.equal(api.solid(r7.x+650,cy7),false,'west bridge centre open');
+assert.equal(api.solid(r7.x+650,cy7-110),false,'west bridge north promenade open');
+assert.equal(api.solid(r7.x+650,cy7+110),false,'west bridge south promenade open');
+/* solid props off bridge/promenade/avenue/street/gate paths */
+for(let d=1;d<=10;d++)for(let q=1;q<=5;q++)
+  for(const pr of api.props(d,q)){
+    if(pr.r===0)continue;
+    const rr={x:((d-1)%5)*4096,y:Math.floor((d-1)/5)*4054};
+    assert.ok(!(Math.abs(pr.x-(rr.x+2048))<100),'prop off avenue '+d+'/'+q+' '+pr.type);
+  }
+for(const f of['railCornerTruth1039','singleGoldRing1039',
+  'emptyPadSoil1039'])
+  assert.equal(ctx.window.__claimFast1029[f],true,f);
+assert.ok(js.includes('const ex2=px-side*8'),
+  'return rail continues same rail line');
+assert.ok(js.includes('dist(hero.x,hero.y,dest.x,dest.y)>96'),
+  'no double gold ring at hero');
+assert.ok(mapRoot1033.includes("imageSmoothingQuality='medium'"),
+  'city piece medium smoothing FPS');
+/* v1040 presence/cloud-save self-recovery, FPS entity isolation, claim occupancy */
+assert.ok(idx.includes('schedulePresenceRetry1040'),'presence retry scheduled');
+assert.ok(idx.includes('presenceReady1040'),'healthy channel kept');
+assert.ok(idx.includes('loadSupabaseClient().then(c=>{supabase=c;return true})'),'SDK reload behind hero');
+assert.ok(idx.includes('retries until it lands'),'cloud save permanent retry v1046');
+assert.ok(idx.includes('heartbeat re-armed'),'presence heartbeat re-armed');
+assert.ok(idx.includes('[900,2200,5000,12000,30000]'),'cloud save retry delays capped backoff');
+assert.ok(read('assets/presence-lifecycle-v303.js').includes('__presenceActive1040'),'lifecycle active flag');
+assert.ok(js.includes('iso1040'),'plaza clip isolation only');
+assert.ok(!js.includes('try{e.f();x.restore()}'),'no save/restore per outside entity');
+assert.ok(js.includes('occupancy true on map/minimap/fence at once'),'claim occupancy instant');
+for(const f of['presenceRecover1040','cloudSaveRetry1040','fpsEntityIso1040','claimOccupancyInstant1040'])
+  assert.equal(ctx.window.__claimFast1029[f],true,f);
+/* v1041 entry before SDK, cloud-save scope root, direct create,
+   claim token preflight, occupancy signature, label pool */
+assert.ok(idx.includes('const saveP1041=read1041'), 'save promise hoisted');
+assert.ok(!idx.includes('const _saveP760'), 'scoped save promise gone');
+assert.ok(idx.indexOf('const saveP1041')<idx.indexOf('let profile=null'),
+  'save starts before profile, truly parallel');
+assert.ok(idx.includes('direct1041?directRows1038'),
+  'account load direct with live token');
+assert.ok(idx.includes('else if(transient1028(ext.error))accountTransient1050=true'),
+  'no sequential basic fallback on transient, transient marked');
+assert.ok(idx.includes('pending1050=loadAccount1043()'),
+  'slow account load deadline + auto re-entry itself');
+assert.ok(!idx.includes("authSay('سرور دیر پاسخ داد؛ دوباره وارد شو.')"),
+  'entry timeout strand gone');
+assert.ok(idx.indexOf('entered1032=await enterGame(cached1032)')<
+  idx.indexOf('window.__supabaseReady1032=loadSupabaseClient',idx.indexOf('entered1032=await enterGame(cached1032)')),
+  'saved session enters before SDK load');
+assert.ok(idx.includes('tokenLive1041'), 'live token enters at once');
+assert.ok(idx.includes('directRpc1041'), 'hero create direct RPC');
+assert.ok(idx.includes('directProfile1041'), 'hero profile direct fallback');
+assert.ok(js.includes('token preflight once'), 'claim token preflight');
+assert.ok(js.includes('wait1029(700)'), 'claim preflight capped');
+assert.ok(js.includes('S.plot.district'), 'occupancy sig sees own claim');
+assert.ok(js.includes('pushLabelBox1041'), 'label boxes pooled');
+assert.ok(!js.includes('labelBoxes1018.push(['), 'no per-frame label arrays');
+for(const f of['entryBeforeSdk1041','cloudSaveScope1041',
+  'directCreate1041','claimTokenPreflight1041',
+  'occSigOwnClaim1041','labelBoxPool1041'])
+  assert.equal(ctx.window.__claimFast1029[f],true,f);
+/* live v1036: city FPS/joystick/click, bridge sign, quarter band */
+assert.ok(idx.includes('walk the tangent around the body'),
+  'click routes around building/stall');
+assert.ok(idx.includes('Math.abs(tang1039)>.08'),
+  'joystick slide smaller tangential push');
+assert.ok(idx.includes('pointercancel'), 'touch cancel clears hold');
+const mapRoot1041=read('assets/map-root-v820.js');
+assert.ok(mapRoot1041.includes('market stall counter is a real body'),
+  'stall solid in active map root');
+assert.ok(mapRoot1041.includes('labelPool1041'), 'city labels pooled');
+assert.ok(js.includes('quarter territory is a band'),
+  'header/minimap/panel quarter agree');
+assert.ok(js.includes('H-1469'), 'bridge sign at south landing');
+assert.ok(!js.includes('push(W/2+212,H-760'),
+  'sign no longer alone far south of bridge');
+for(const f of['quarterBand1041','bridgeSignLanding1041',
+  'cityClickTangent1041'])
+  assert.equal(ctx.window.__claimFast1029[f],true,f);
+assert.ok(idx.includes('walking itself stamps+saves position'),
+  'position autosaves while walking');
+assert.ok(idx.includes('must not overwrite the live outside place'),
+  'cloud load keeps live place');
+assert.ok(idx.includes('outside restore never falls back to south fountain'),
+  'outside restore fallback stays outside');
+assert.ok(!idx.includes('if(!authOpen)restorePosition303();hud();toast'),
+  'conflict/adjusted never teleports hero');
+assert.equal(ctx.window.__claimFast1029.positionPreserved1041,true);
+console.log('v1041 faster entry claim FPS cloud-save-scope ok');
+/* v1042 faster/better + live v1035: entry instant, city FPS1-4,
+   outside FPS17-32 avg13-15 end4, bridge crossing + plot49
+   unconfirmed, fence/building stick, joystick uncertain,
+   coins506 untouched. Roots: login form hidden behind SDK+
+   getSession when no saved session; hedged sign-in/claim
+   losers never aborted; every claim hedge re-waited token
+   refresh; city static slice+full sort and outside static
+   copy+merge+cull every frame; single-slot ground cache
+   rebuilt on scene switch; bridge sign shadow 700px streak. */
+assert.ok(idx.includes('login form usable before SDK')||idx.includes('auth-checking hid the whole'),
+  'login form before SDK root named');
+assert.ok(idx.indexOf("document.body.classList.remove('auth-checking');authSay('با حساب بازی")<
+  idx.indexOf('window.__supabaseReady1032.then(async ok1042'),
+  'form usable before SDK session check');
+assert.ok(!idx.includes("if(!sdkOk1032)throw new Error('sdk unavailable')"),
+  'SDK failure never strands entry form');
+assert.ok(idx.includes('ctl1052')&&idx.includes('const cap1052=12000'),
+  'sign-in single attempt deadline');
+assert.ok(idx.includes('signal:signal1042'),'direct sign-in abortable');
+assert.ok(js.includes('losing hedges aborted at once'),
+  'claim hedge losers aborted');
+assert.ok(!js.includes('refresh preflighted before hedges; it must not eat the attempt cap'),
+  'claim hedges never re-wait token refresh');
+assert.ok(js.includes('static list merged in place'),
+  'outside static merged without copy');
+assert.ok(!js.includes('for(const e1036 of entities996._static1009)ents.push(e1036)'),
+  'outside static per-frame copy gone');
+assert.ok(js.includes('H-1380')&&!js.includes('H-680'),
+  'bridge sign shadow seated, no 700px streak');
+const mapRoot1042=read('assets/map-root-v820.js');
+assert.ok(mapRoot1042.includes('_map1042'),'ground cache per scene');
+assert.ok(mapRoot1042.includes('sorted once'),'city static sorted once');
+assert.ok(!mapRoot1042.includes('staticEnts1039[key].slice()'),
+  'city static slice per frame gone');
+assert.ok(idx.includes('_act1042'),'act button cached, no DOM lookup per frame');
+for(const f of['entryFormBeforeSdk1042','hedgeAbort1042',
+  'claimNoHedgeRefresh1042','fpsStaticMerge1042',
+  'groundCachePerScene1042','bridgeSignShadow1042'])
+  assert.equal(ctx.window.__claimFast1029[f],true,f);
+console.log('v1042 faster entry claim FPS form-before-sdk ok');
+
+
+/* v1044 faster/better: expired-token account read never
+   retried; claim fell back to unbounded supabase.rpc;
+   panel-open world redraw starved buy tap at FPS1-4;
+   bridge deck read flat without arch ribs. */
+assert.ok(idx.includes('loadAccount1043'),
+  'account read retries after direct refresh');
+assert.ok(idx.includes('refreshes direct behind the hero at once'),
+  'expiring token refresh not SDK-dependent');
+assert.ok(idx.includes('_panelDraw1043'),
+  'panel-open world redraw throttled at low FPS');
+assert.ok(!js.includes('return supabase.rpc(fn,args||{})'),
+  'claim never unbounded SDK fallback');
+assert.ok(js.includes('claim attempt is hard-capped'),
+  'claim hard cap root named');
+assert.ok(js.includes('twin arch ribs under the deck'),
+  'bridge arch ribs follow camber');
+for(const f of['entryAccountRetry1043',
+  'claimNoUnboundedSdk1043','panelFpsThrottle1043',
+  'bridgeArchRibs1043'])
+  assert.equal(ctx.window.__claimFast1029[f],true,f);
+console.log('v1044 faster entry claim FPS bridge-arch ok');
+
+
+/* v1044 instant purchases: claim optimistic same-frame,
+   sequential 7s confirm behind it, exact rollback, flush
+   warm-only, market/echo direct silent queue, no slow toast */
+assert.ok(js.includes('claim attempt was capped at 1600ms'),
+  'slow-toast root named');
+assert.ok(js.includes('__instantActions1044'),'instant flags');
+assert.ok(js.includes('claimInstantOptimistic:true'));
+assert.ok(js.includes('flushWarmOnly:true'));
+assert.ok(js.includes('marketDirectSilentQueue:true'));
+assert.ok(js.includes('noServerSlowToast:true'));
+assert.ok(idx.includes('__instantPending1044'),
+  'cloud save waits behind instant purchase');
+assert.equal(ctx.window.__instantActions1044
+  .claimInstantOptimistic,true);
+assert.equal(ctx.window.__instantActions1044
+  .noServerSlowToast,true);
+console.log('v1044 instant purchases no-server-slow ok');
+
+/* v1046 ALL purchases/actions instant */
+assert.ok(js.includes('ALL purchases and most actions instant'),'all-instant root named');
+assert.ok(js.includes('__instantActions1045'),'instant flags');
+for(const f of['allPurchasesInstant','ashHomeInstant','guildHallInstant','mailInstant','worldBossInstant','houseInstant','marketEchoToastOnTap','silentQueue','exactRollback','noServerSlowToast'])
+  assert.equal(ctx.window.__instantActions1045[f],true,f);
+assert.ok(js.includes("confirm1045('ashhome'"),'ash confirm behind tap');
+assert.ok(js.includes("confirm1045('guildhall'"),'guild confirm behind tap');
+assert.ok(js.includes("confirm1045('mail'"),'mail confirm behind tap');
+assert.ok(js.includes('houseConfirm1045'),'house confirm behind tap');
+console.log('v1046 all purchases instant ok');
+
+/* v1046 carpenter selection root + instant permanent no-lag save */
+assert.ok(js.includes('emptyPlotNotFinishedCabin:true'));
+assert.ok(js.includes('allTwentyAnswerTap:true'));
+assert.ok(js.includes('chooseBehindClaimConfirm:true'));
+assert.ok(read('assets/house-build-v253.js')
+  .includes('every one of the 20 answers the tap'));
+for(const k of ['flushLocalSave1046','saveDirty1046',
+  'cloudDirtyAt1046','savedAt1046',
+  'retries until it lands'])
+  assert.ok(idx.includes(k),k);
+assert.ok(!idx.includes('saveCloudNow()},6000)'),
+  'cloud save no longer waits 6s');
+assert.ok(idx.includes('Math.min(120,500-'),
+  'cloud save coalesced 120ms max 500ms no lag');
+/* server default house_type=1 on an empty plot normalizes to
+   type 0 before the carpenter panel, so house 1 is selectable */
+ctx.S.plot={district:8,plot, type:1};
+ctx.S.houseBuild={district:8,plot,type:0,stage:5,
+  delivered:{},complete:true};
+ctx.outsidePlots=[{district:8,plot,house_type:1,mine:true}];
+await ctx.loadOutsidePlots();
+assert.equal(ctx.S.plot.type,0,'empty plot not finished cabin');
+assert.equal(ctx.outsidePlots[0].house_type,0,
+  'mine row normalized for panels/minimap');
+/* v1047 live v1046: reload lost outside workshop place to city
+   fountain; city FPS1-3 avg2-3, bridge14-21 avg6-8,
+   carpenter18-22 avg6-7, Dara panel view-only coins506 */
+assert.ok(idx.includes("scene==='outside'?null"),
+  'drawMini outside never asks settlement plate');
+assert.ok(idx.includes('minimap/HUD fault after restore'),
+  'restore fault never teleports to fountain');
+assert.ok(idx.includes('keepPos1047'),
+  'newer local position kept over stale cloud');
+assert.ok(idx.indexOf('const keepPos1047')<
+  idx.indexOf('restoreExtraState(city);if(keepPos1047)'),
+  'position captured before cloud overwrite');
+assert.ok(idx.includes('S.heroCreated=1'),
+  'local identity complete for instant reload');
+for(const f of['bandCacheBypassLow','cityPieceLow',
+  'cityLabelSprite','outsideHousePieceLow','reloadPlaceKept',
+  'animationKept'])
+  assert.equal(ctx.window.__fps1047[f],true,f);
+assert.equal(ctx.window.__instantActions1045.fps1047,true);
+const fps236=read('assets/fps-ground-monster-v236.js');
+assert.ok(fps236.includes('cache thrashes'),
+  'band thrash root named');
+const map1047=read('assets/map-root-v820.js');
+assert.ok(map1047.includes('pieceLow1047'),'city piece low variant');
+assert.ok(map1047.includes('labelSprite1047'),
+  'city label sprite once');
+assert.ok(js.includes('low1047'),'outside house piece low variant');
+/* low-FPS house draw uses the 35% exact variant cache */
+ctx.perfScale=.4;
+api.drawHouse(1,3000,3000,4,.5,'body');
+assert.ok([...api.housePieceCache.keys()]
+  .some(k=>k.includes('low1047')),'low house piece cached');
+ctx.perfScale=.9;
+/* band bypass behaviour: low FPS one blit, no canvas alloc;
+   sustained FPS keeps the 8-band cache path */
+{
+  let draws1047=0,allocs1047=0;
+  const c1047={console,Math,window:{},perfScale:.4,
+    drawSpriteBands:()=>{},
+    drawFrame:()=>{},spawnLiving:()=>[],
+    document:{createElement:()=>{
+      allocs1047++;
+      return{width:0,height:0,getContext:()=>new Proxy({},{
+        get:(t,pr)=>typeof pr==='string'?()=>{}:undefined,
+        set:()=>true})}}},
+    x:{drawImage:()=>{draws1047++}}};
+  c1047.window=c1047;vm.createContext(c1047);
+  vm.runInContext(fps236,c1047);
+  c1047.drawSpriteBands({src:'a'},0,0,100,100,0,0,100,100,.25,2,0);
+  assert.equal(draws1047,1,'low FPS single animated blit');
+  assert.equal(allocs1047,0,'low FPS no band canvas allocation');
+  c1047.perfScale=.9;
+  c1047.drawSpriteBands({src:'a'},0,0,100,100,0,0,100,100,.25,2,0);
+  assert.equal(allocs1047,1,'sustained FPS band cache returns');
+}
+/* v1048 carpenter choose behind instant claim + no-lag permanent save */
+assert.equal(ctx.window.__carpenter1048.chooseWaitsClaimFlight,true);
+assert.equal(ctx.window.__carpenter1048.compactTwentyRows,true);
+assert.ok(js.includes('__claimConfirm1048'),'choose waits claim flight');
+assert.ok(!js.includes('i<450&&window.__instantPending1044'),'no 45s choose cap');
+const hb=read('assets/house-build-v253.js');
+assert.ok(hb.includes('compact carpenter list'),'compact 20 rows');
+assert.ok(!hb.includes("[1,2,3,4,5].map(stage=>'مرحله '"),'no 100 material lines in list');
+assert.ok(idx.includes('requestIdleCallback(run1048'),'idle local save');
+assert.ok(idx.includes('cloudDirtyGen1048'),'cloud dirty generation');
+assert.ok(idx.includes('a save tapped during a cloud flight is never dropped'));
+/* v1049 Dara carpenter route normalized + locked answer in
+   panel + save instant/permanent/no-lag */
+for(const f of['daraRouteNormalized','emptyPlotSelectable',
+  'lockedAnswerInPanel','toastAbovePanel','stalePlotRedirect',
+  'saveInstantPermanentNoLag','allPurchasesInstant',
+  'noServerSlowToast'])
+  assert.equal(ctx.window.__carpenter1049[f],true,f);
+assert.ok(js.includes('captured the pre-v959'),
+  'Dara bypass root named');
+assert.ok(js.includes("b.id==='outside-carpenter'"),
+  'Dara route wrapped');
+assert.ok(js.includes('carpenterMsg1049'),
+  'locked answer inside panel');
+assert.ok(idx.includes('#toast{position:fixed;z-index:70'),
+  'toast above z-50 panel');
+assert.ok(idx.includes('Math.max(50,wait1046)'),
+  'local save idle capped 50ms');
+assert.ok(idx.includes('keepalive:!!(opts1049&&opts1049.keepalive)'),
+  'cloud keepalive on hide');
+assert.ok(idx.includes("saveCloudNow({keepalive:true})"),
+  'pagehide/hidden cloud flush');
+assert.ok(idx.includes('__save1049'),'save flags');
+/* functional: level-3 hero, empty plot default type1, Dara
+   panel must normalize so house 1 is selectable, locked
+   house 2 answers instead of silence */
+{
+  let carpenterArgs=null,toasts1049=[];
+  ctx.S.lv=3;
+  ctx.S.plot={district:8,plot,type:1};
+  ctx.S.houseBuild={district:8,plot,type:0,stage:5,
+    delivered:{},complete:true};
+  ctx.outsidePlots=[{district:8,plot,house_type:1,mine:true}];
+  ctx.toast=m=>toasts1049.push(String(m));
+  ctx.houseBuildState253=()=>ctx.S.houseBuild;
+  ctx.houseLevel=t=>1+(t-1)*5;
+  ctx.chooseHouseType253=(d,p,t)=>{carpenterArgs=[d,p,t]};
+  ctx.npcPanel=()=>{throw new Error('old Dara route used')};
+  const showBefore1049=ctx.showCarpenter;
+  ctx.showCarpenter=(d,p)=>{carpenterArgs=['panel',d,p]};
+  /* re-run only the v1049 block against fresh stubs */
+  const block1049=js.slice(js.indexOf('/* v1049 carpenter'));
+  vm.runInContext(block1049,ctx);
+  assert.equal(ctx.S.plot.type,0,
+    'default type1 normalized on load of v1049');
+  ctx.npcPanel({id:'outside-carpenter'});
+  assert.deepEqual(carpenterArgs,['panel',8,plot],
+    'Dara opens current normalized carpenter');
+  ctx.chooseHouseType253(8,plot,2);
+  assert.ok(toasts1049.some(m=>m.includes('سطح 6')||
+    m.includes('سطح ۶')),'locked house answers: '+toasts1049);
+  ctx.chooseHouseType253(1,1,1);
+  assert.deepEqual(carpenterArgs,[8,plot,1],
+    'stale panel redirects to owned plot, house1 selectable');
+}
+
+/* v1050 entry auto-retry, ownership preservation, queued
+   carpenter choice, backup save, same-frame market purchase */
+for(const k of['scheduleEntryRetry1050','scheduleAuthRetry1050',
+  'accountTransient1050','definitive empty account',
+  'etranom-ashcity-v118-backup1050','newest valid local copy',
+  '__cloudKeepaliveQueued1050','__mktRows1050',
+  '__mktTrades1050','editing credentials cancels'])
+  assert.ok(idx.includes(k),k);
+assert.ok(js.includes('quarterCache1050'),'quarter object cached');
+assert.ok(js.includes('stale server map'),'ownership root named');
+{
+  let toasts1050=[],chooseArgs1050=null;
+  ctx.S.lv=3;ctx.S.coins=500;ctx.S.skin=0;ctx.S.pot=0;
+  ctx.S.ashBond=0;ctx.S.loot={};ctx.S.posUser='u1';
+  ctx.S.plot={district:8,plot,type:0};
+  ctx.S.houseBuild={district:8,plot,type:0,stage:5,
+    delivered:{},complete:true};
+  ctx.outsidePlots=[{district:8,plot,house_type:0,mine:true}];
+  ctx.toast=m=>toasts1050.push(String(m));
+  ctx.houseLevel=t=>1+(t-1)*5;
+  ctx.houseBuildState253=()=>ctx.S.houseBuild;
+  ctx.chooseHouseType253=(d,p,t)=>{chooseArgs1050=[d,p,t]};
+  ctx.__loadMode1050='stale';
+  ctx.loadOutsidePlots=async()=>{
+    if(ctx.__loadMode1050==='adopt'){
+      ctx.outsidePlots=[{district:8,plot,house_type:1,mine:true}];
+      return;
+    }
+    /* stale map: no mine row yet, original code wiped both */
+    ctx.S.plot=null;ctx.S.houseBuild=null;ctx.outsidePlots=[];
+  };
+  ctx.mktRpc=async()=>{ctx.toast('🏺 انجام نشد: test')};
+  ctx.window.__mktRows1050=[{id:'listing-1',item_key:'r1',
+    quantity:2,price:100}];
+  const block1050=js.slice(js.indexOf('/* v1050 carpenter ownership'));
+  ctx.__v1050=undefined;ctx.window.__v1050=undefined; /* fresh stubs, wrap once */
+  vm.runInContext(block1050,ctx);
+  assert.equal(ctx.window.__v1050.carpenterOwnershipPreserved,true);
+  assert.equal(ctx.window.__v1050.marketSameFrame,true);
+  await ctx.loadOutsidePlots();
+  assert.deepEqual(ctx.S.plot,{district:8,plot,type:0},
+    'bought plot survives stale map');
+  assert.ok(ctx.S.houseBuild,'house plan survives stale map');
+  assert.ok(ctx.outsidePlots.some(v=>v.mine),
+    'mine row restored for map/minimap/fence');
+  /* choose before ownership lands: kept, then applied */
+  ctx.S.plot=null;ctx.S.houseBuild=null;ctx.outsidePlots=[];
+  ctx.__loadMode1050='adopt';
+  ctx.chooseHouseType253(1,1,1);
+  assert.ok(toasts1050.some(m=>m.includes('نگه داشته شد')),
+    'queued choice answers at once: '+toasts1050);
+  await new Promise(r=>setTimeout(r,30));
+  assert.deepEqual(chooseArgs1050,[8,plot,1],
+    'queued choice applied to owned plot when it lands');
+  assert.equal(ctx.S.plot.type,0,'empty plot selectable, not built');
+  /* market buy same frame, exact rollback on refusal */
+  const buyP=ctx.mktRpc('etranom_v203_market_buy',
+    {p_listing_id:'listing-1'},'🏺 خرید کامل شد');
+  assert.equal(ctx.S.coins,300,'coins move on the tap');
+  assert.equal(ctx.S.loot.r1,2,'item arrives on the tap');
+  await buyP;
+  assert.equal(ctx.S.coins,500,'refusal refunds exactly');
+  assert.equal(ctx.S.loot.r1||0,0,'refusal removes item exactly');
+  const before1050=toasts1050.length;
+  ctx.toast('⏳ معامله قبلی هنوز در حال انجام است');
+  ctx.toast('اتصال سرور کند است؛ دوباره بزن');
+  assert.equal(toasts1050.length,before1050,
+    'in-progress/server-slow toasts never reach Eron');
+}
+
+assert.ok(idx.includes('form frames now only update the badge'),
+  'v1051 form FPS stable root');
+assert.ok(idx.includes('no hero/cat/dust simulation behind the login form'),
+  'v1051 no sim behind form');
+assert.ok(js.includes('__v1052'),'v1052 flags');
+console.log('outside-city-v1056 inherited ok');
+
+/* v1052 live v1049 busy form: single sequential password grant */
+for(const k of ['singleSequentialSignIn1052:true',
+  'authDeadline1052:true','rateLimitTransient1052:true',
+  'calmAuthRetry1052:true','v1052:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(idx.includes('const cap1052=12000'),
+  'full sign-in deadline every attempt');
+assert.ok(!idx.includes('[0,450,1100].forEach'),
+  'parallel password hedges deleted');
+assert.ok(idx.includes('429|500|502|503|504'),
+  'rate limit and 500 transient');
+assert.ok(idx.includes('[4000,8000,15000,30000,45000,60000]'),
+  'calm auth retry backoff, faster first retry');
+console.log('v1052 inherited ok');
+
+
+/* v1053 stalled-body deadline: behavioural proof on the real
+   fetch1030 extracted from index.html */
+for(const k of ['bodyDeadline1053:true','signInBodyBounded1053:true',
+  'cloudSaveBodyBounded1053:true','sdkActionBodyBounded1053:true',
+  'v1053:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(idx.includes('Deadlines now live until the body is consumed'),
+  'body deadline root documented');
+{
+  const start1053=idx.indexOf('async function fetch1030');
+  const end1053=idx.indexOf('\n',start1053);
+  const src1053=idx.slice(start1053,end1053);
+  // gateway sends headers at once, body never arrives unless aborted
+  const stallFetch1053=(url,opts)=>Promise.resolve({
+    ok:true,status:200,
+    json:()=>new Promise((_,rej)=>{
+      const sig=opts.signal;
+      if(sig.aborted)rej(sig.reason||new Error('aborted'));
+      else sig.addEventListener('abort',
+        ()=>rej(sig.reason||new Error('aborted')),{once:true});
+    }),
+    text:async()=>'{}'});
+  const ctx1053={fetch:stallFetch1053,AbortController,
+    setTimeout,clearTimeout,Promise,Error,String};
+  vm.createContext(ctx1053);
+  vm.runInContext(src1053+';this.fetch1030=fetch1030;',ctx1053);
+  // caller deadline (sign-in attempt cap) must abort the BODY too
+  const ctl1053=new AbortController();
+  const r1053=await ctx1053.fetch1030(
+    'https://x.supabase.co/auth/v1/token?grant_type=password',
+    {method:'POST',signal:ctl1053.signal});
+  const body1053=r1053.json();
+  setTimeout(()=>ctl1053.abort(new Error('timeout')),30);
+  await assert.rejects(body1053,/timeout/,
+    'caller deadline aborts stalled sign-in body');
+  // healthy body still parses and cleans up
+  ctx1053.fetch=async()=>({ok:true,status:200,
+    json:async()=>({access_token:'t'}),text:async()=>'{}'});
+  const ok1053=await ctx1053.fetch1030(
+    'https://x.supabase.co/rest/v1/rpc/x',{method:'POST'});
+  assert.equal((await ok1053.json()).access_token,'t',
+    'healthy body parses normally');
+}
+console.log('v1053 inherited ok');
+
+
+/* v1054 unreadable body is transient everywhere: behavioural
+   proof on the real directRows1038 + directSignIn1037 extracted
+   from index.html, plus source truth for save/claim/instant. */
+for(const k of ['unreadableBodyTransient1054:true',
+  'signInBodyRetry1054:true','accountBodyNotEmpty1054:true',
+  'cloudSaveBodyNotSuccess1054:true',
+  'instantConfirmBodyNotSuccess1054:true',
+  'claimBodyNotSuccess1054:true','v1054:true'])
+  assert.ok(js.includes(k),k);
+assert.equal((js.match(/bodyErr1054/g)||[]).length>=6,true,
+  'claim/house/instant RPCs all guard unreadable body');
+assert.ok(idx.includes(
+  "if(bodyErr1054)throw new Error('timeout: response body incomplete');if(!r1039.ok)"),
+  'cloud save unreadable body never counts as saved');
+{
+  const line1054=name=>{
+    const i=idx.indexOf('async function '+name);
+    assert.ok(i>=0,name);
+    return idx.slice(i,idx.indexOf('\n',i));};
+  const badBody1054=async()=>({ok:true,status:200,
+    json:async()=>{throw new Error('timeout')}});
+  const ctx1054={
+    console,Promise,Error,String,JSON,encodeURIComponent,
+    AbortController,setTimeout,clearTimeout,
+    SUPABASE_URL:'https://x.supabase.co',
+    SUPABASE_PUBLISHABLE_KEY:'k',
+    cachedSession1030:()=>({access_token:'t',
+      user:{id:'u1',email:'a@b.c'}}),
+    fetch:badBody1054,
+    fetch1030:badBody1054,
+    supabase:null,localStorage:{setItem(){}},
+    window:{}};
+  vm.createContext(ctx1054);
+  vm.runInContext(line1054('directRows1038')+
+    ';this.directRows1038=directRows1038;',ctx1054);
+  await assert.rejects(
+    ctx1054.directRows1038('player_profiles','display_name','u1'),
+    /timeout: response body incomplete/,
+    'unreadable account body is transient, never empty account');
+  vm.runInContext(line1054('directSignIn1037')+
+    ';this.directSignIn1037=directSignIn1037;',ctx1054);
+  const sign1054=await ctx1054.directSignIn1037('a@b.c','secret1');
+  assert.match(String(sign1054.error&&sign1054.error.message),
+    /timeout: response body incomplete/,
+    'unreadable sign-in body retries, never HTTP 200 dead end');
+  // healthy empty account still reads as empty, not an error
+  ctx1054.fetch=async()=>({ok:true,status:200,
+    json:async()=>[]});
+  const empty1054=await ctx1054.directRows1038(
+    'player_profiles','display_name','u1');
+  assert.equal(empty1054.data,null,'healthy empty stays empty');
+}
+console.log('v1054 inherited ok');
+/* v1055 claim-confirm liveness + carpenter wait timer */
+for(const k of ['claimConfirmNeverAbandons1055:true',
+  'carpenterWaitTimer1055:true','duplicateConfirmShared1055:true','v1055:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(js.includes('for(let i=0;;i++){'),
+  'pending instant purchase retries until success/rollback/account change');
+assert.ok(js.includes('delays[Math.min(i,delays.length-1)]'),
+  'calm capped retry delay, no gateway hammering');
+assert.ok(js.includes('confirmKeys1055.has(key1055)'),
+  'duplicate online/resume confirm shares one flight');
+assert.ok(js.includes('await new Promise(r=>setTimeout(r,250));'),
+  'carpenter choose yields on timer, never microtask spin');
+assert.ok(!js.includes('for(let i=0;i<delays.length;i++){\n        if(delays[i])await wait1044(delays[i]);'),
+  'old six-try abandonment removed');
+console.log('v1055 ok');
+
+
+/* v1056 entry/pending liveness: live v1048 retry still could
+   not enter on the busy server, form FPS144 avg120. */
+for(const k of ['entryRetryNeverExpires1056:true',
+  'refreshRearm1056:true','accountRetryNeverExpires1056:true',
+  'authRetryRearm1056:true','pendingClaimWatcher1056:true',
+  'pendingClaimRestoresPlot1056:true',
+  'freshStartClearsBackup1056:true','v1056:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(idx.includes('scheduleRefreshRearm1056'),
+  'transient refresh exhaustion re-arms');
+assert.ok(idx.includes('if(transient1056)scheduleRefreshRearm1056();'),
+  'only transient refresh exhaustion re-arms');
+assert.ok(!idx.includes('window.__accountRetry1050<=6'),
+  'account refresh no longer gives up after six tries');
+assert.ok(idx.includes('accountRetry1056'),
+  'account refresh retries behind instant hero');
+assert.ok(idx.includes('scheduleAuthRetry1050(2000)'),
+  'auth retry timer re-arms while manual attempt busy');
+assert.ok(idx.includes('hung grant: auto-retry in 4s'),
+  'hung password grant ends cycle instead of stacked aborts');
+assert.ok(idx.includes(
+  "localStorage.removeItem('etranom-ashcity-v118-backup1050')"),
+  'fresh start clears backup local save');
+assert.ok(idx.includes(
+  "localStorage.removeItem('etranom-pending-claim-1044')"),
+  'fresh start clears pending claim');
+assert.ok(js.includes('setInterval(resume1044,5000);'),
+  'pending claim watcher lives for whole page');
+assert.ok(!js.includes('tries1044'),
+  'old 63s pending watcher deleted');
+for(const ev of ['online','pageshow','focus','visibilitychange'])
+  assert.ok(js.includes("'"+ev+"'"),'resume on '+ev);
+assert.ok(js.includes('applyClaim1044(pend.d,pend.p,'),
+  'missing restored plot is reapplied before confirm');
+assert.ok(js.includes('keepBuild1056'),
+  'chosen house plan preserved while plot restores');
+{
+  /* behavioural: auth auto-retry firing during a manual
+     attempt must re-arm, then enter by itself when free */
+  const a1056=idx.indexOf('let authRetryT1050');
+  const b1056=idx.indexOf('\nfunction authAction',a1056);
+  assert.ok(a1056>=0&&b1056>a1056,'auth retry source found');
+  const timers1056=[];let authCalls1056=0;
+  const ctx1056={console,currentUser:null,authBusy482:true,
+    $:()=>({classList:{contains:()=>false}}),
+    authAction:()=>{authCalls1056++},
+    setTimeout:(fn,ms)=>{timers1056.push({fn,ms});
+      return timers1056.length},
+    clearTimeout:()=>{}};
+  vm.createContext(ctx1056);
+  vm.runInContext(idx.slice(a1056,b1056)+
+    ';this.scheduleAuthRetry1050=scheduleAuthRetry1050;',
+    ctx1056);
+  ctx1056.scheduleAuthRetry1050();
+  assert.equal(timers1056.length,1,'first auth retry armed');
+  assert.equal(timers1056[0].ms,4000,'first retry in 4s');
+  timers1056[0].fn();
+  assert.equal(authCalls1056,0,'busy manual attempt not doubled');
+  assert.equal(timers1056.length,2,'retry re-armed, not lost');
+  assert.equal(timers1056[1].ms,2000,'busy re-arm is short');
+  ctx1056.authBusy482=false;
+  timers1056[1].fn();
+  assert.equal(authCalls1056,1,'free form re-enters by itself');
+}
+console.log('v1056 ok');
+
+/* v1057 permanent-save keepalive truth: opts were dropped by
+   every saveCloudNow wrapper, action locks waited behind RPCs,
+   and the queue parked the closing save behind a non-keepalive
+   flight. Direct saves also bypassed the account-pending block. */
+for(const k of ['keepaliveThroughWrappers1057:true',
+  'keepaliveStartsImmediately1057:true',
+  'parallelKeepaliveFlight1057:true',
+  'accountPendingDirectSaveBlocked1057:true',
+  'claimWaitsAccount1057:true','v1057:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(idx.includes('keepaliveThroughWrappers:true'),
+  'index save flags v1057');
+for(const f of ['server-action-lock-v294','server-action-lock-v295',
+  'cloud-save-queue-v298','fresh-start-drain-v299',
+  'sign-out-drain-v300']){
+  assert.ok(idx.includes('assets/'+f+'.js?v=1057'),
+    f+' cache-busted to v1057');
+  const src=read('assets/'+f+'.js');
+  assert.ok(!src.includes('saveCloudNow=function(){'),
+    f+' no longer drops save opts');
+  assert.ok(src.includes('opts1057'),f+' forwards save opts');
+}
+assert.ok(idx.includes(
+  'window.__accountPending1033===currentUser.id'),
+  'direct save obeys same-account pending block');
+assert.ok(idx.includes(
+  'cloudSaving&&!(opts1049&&opts1049.keepalive)'),
+  'keepalive save starts during a running save');
+assert.ok(idx.includes('cloudSaveFlights1057'),
+  'parallel save flights counted');
+assert.ok(idx.includes(
+  'flight1057!==cloudSaveSeq1057'),
+  'older parallel reply cannot regress save state');
+assert.ok(js.includes(
+  'window.__accountPending1033===uid&&'),
+  'plot confirm waits for account read instead of rollback');
+assert.ok(idx.includes(
+  'new TextEncoder().encode(body1057).length<60000'),
+  'oversized keepalive body falls back instead of rejecting');
+{
+  /* behavioural: load the real wrapper chain in page order over
+     a recording base save. A normal save occupies the queue;
+     the pagehide keepalive must still reach the base at once,
+     with keepalive intact, instead of trailing behind it. */
+  const calls1057=[];
+  let release1057;
+  const ctx1057={console,setTimeout,clearTimeout,
+    cloudSaveTimer:null,toast:()=>{},
+    saveCloudNow:(opts)=>{
+      calls1057.push(opts);
+      if(calls1057.length===1)
+        return new Promise(r=>{release1057=r});
+      return Promise.resolve();
+    }};
+  ctx1057.window=ctx1057;
+  vm.createContext(ctx1057);
+  for(const f of ['server-action-lock-v294',
+    'server-action-lock-v295','cloud-save-queue-v298',
+    'fresh-start-drain-v299','sign-out-drain-v300'])
+    vm.runInContext(read('assets/'+f+'.js'),ctx1057);
+  const normal1057=ctx1057.saveCloudNow();
+  await new Promise(r=>setTimeout(r,10));
+  assert.equal(calls1057.length,1,'normal save reached base');
+  assert.equal(calls1057[0],undefined,'normal save has no opts');
+  const closing1057=ctx1057.saveCloudNow({keepalive:true});
+  assert.equal(calls1057.length,2,
+    'keepalive starts immediately, not queued behind save');
+  assert.deepEqual(calls1057[1],{keepalive:true},
+    'keepalive opts survive every wrapper');
+  await closing1057;
+  release1057();
+  await normal1057;
+}
+console.log('v1057 ok');
+
+/* v1058 carpenter plan survives claim flush-retry: live v1047
+   retry entry incomplete on busy server, form FPS144 avg120.
+   Insufficient cloud coins rolled the plot back and erased a
+   house plan chosen during the pending confirm; pending also
+   cleared mid-retry so the queued choose could restore a stale
+   snapshot over the rollback. */
+for(const k of ['carpenterPlanSurvivesClaimFlushRetry1058:true',
+  'claimPendingThroughFlushRetry1058:true',
+  'claimTransientRetryKeepsPlan1058:true',
+  'houseRollbackNoResurrect1058:true',
+  'realFlushWaitsSave1058:true','v1058:true'])
+  assert.ok(js.includes(k),k);
+assert.ok(idx.includes('carpenterPlanSurvivesClaimFlushRetry:true'),
+  'index save flags v1058');
+assert.ok(js.includes('rollback1044(d,p,cost,null,true)'),
+  'flush-retry rollback keeps pending set');
+assert.ok(js.includes('keepBuild1058'),
+  'chosen plan captured before rollback');
+assert.ok(js.includes('round1058<6'),
+  'real flush waits out a long running save');
+{
+  /* behavioural: buy plot (tap instant), choose house 1 at the
+     carpenter while confirm is pending, server answers
+     insufficient cloud coins, earnings flush, retry succeeds.
+     The chosen plan must survive, coins deducted once. */
+  const store1058={};
+  ctx.localStorage={getItem:k=>store1058[k]??null,
+    setItem:(k,v)=>{store1058[k]=v},
+    removeItem:k=>{delete store1058[k]}};
+  ctx.SUPABASE_URL='https://example.invalid';
+  ctx.SUPABASE_PUBLISHABLE_KEY='test';
+  ctx.cachedSession1030=()=>({access_token:'tok',
+    expires_at:Date.now()/1000+3600});
+  ctx.cloudSaveTimer=null;ctx.cloudSaving=false;
+  let flush1058=0,pendingAtFlush1058=null;
+  ctx.saveCloudNow=async()=>{flush1058++;
+    pendingAtFlush1058=ctx.window.__instantPending1044};
+  const replies1058=[
+    {ok:false,status:400,json:async()=>({message:'insufficient coins'})},
+    {ok:true,status:200,json:async()=>({coins:306})}];
+  let fetch1058=0;
+  ctx.fetch=async()=>{fetch1058++;
+    await new Promise(r=>setTimeout(r,20));
+    return replies1058.shift()};
+  ctx.S={coins:506,plot:null,houseBuild:null};
+  ctx.outsidePlots=[];ctx.myPlot=()=>ctx.S.plot;
+  ctx.currentUser={id:'u1058'};
+  await ctx.claimPlot(8,canonical(8)[0]);
+  assert.equal(ctx.S.coins,306,'tap deducts once, instantly');
+  assert.ok(ctx.S.plot,'tap owns the plot instantly');
+  /* carpenter choice while the confirm is still pending */
+  ctx.S.houseBuild={district:8,plot:canonical(8)[0],type:1,
+    stage:0,delivered:{},complete:false,place:0,readyAt:0};
+  await new Promise(r=>setTimeout(r,200));
+  assert.equal(fetch1058,2,'claim retried after flush');
+  assert.equal(flush1058,1,'earnings flushed for real');
+  assert.equal(pendingAtFlush1058,1,
+    'pending stays set through rollback/flush/retry');
+  assert.ok(ctx.S.plot&&ctx.S.plot.plot===canonical(8)[0],
+    'plot owned after retry success');
+  assert.ok(ctx.S.houseBuild&&ctx.S.houseBuild.type===1&&
+    !ctx.S.houseBuild.complete,
+    'carpenter plan survives flush-retry, not reset to empty');
+  assert.equal(ctx.S.coins,306,'coins deducted exactly once');
+  assert.equal(ctx.window.__instantPending1044,0,
+    'pending cleared only after success');
+}
+console.log('v1058 ok');

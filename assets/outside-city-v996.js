@@ -1,4 +1,28 @@
-/* v1057 permanent-save keepalive truth: pagehide/hidden called
+/* v1058 carpenter choice survives claim flush-retry: live v1047
+   retry still could not enter on the busy server, form FPS144
+   avg120 (form smooth, gateway fault). Root below: when the
+   instant plot confirm met insufficient cloud coins, it rolled
+   the plot back (pending cleared, houseBuild nulled), flushed
+   earnings and retried; success reapplied an empty plot, so a
+   house plan chosen at the carpenter during the pending confirm
+   was silently erased, and the queued choose RPC could exit on
+   the cleared pending flag, see no plot, and restore its stale
+   pre-choose snapshot -- resurrecting a rolled-back plot. The
+   flush itself also gave up waiting after 3s, so a longer
+   keepalive save made the "real" flush a dropped no-op. Now the
+   chosen build is captured and restored on retry success,
+   pending stays set through rollback/flush/retry so choose keeps
+   waiting, a transient retry reapplies the optimistic claim and
+   continues the calm confirm loop instead of a final refusal,
+   house confirm never restores a snapshot over a rolled-back
+   plot, and realFlush waits out the running save then carries
+   the latest state. Preserve instant purchases/actions no
+   server-slow/in-progress, carpenter 20 select, instant permanent
+   no-lag save, 50 bridges entrances open centre crossable rails
+   solid water closed plaza clear hall, approved NEW 20x5 no city
+   building few ready/player builds rest, 10 plots/district, no
+   extra button, resources untouched, rich-city v291 not applied.
+   v1057 permanent-save keepalive truth: pagehide/hidden called
    saveCloudNow({keepalive:true}), but every wrapper between the
    page and the base save (v294/v295 action locks, v298 queue,
    v299 fresh-start drain, v300 sign-out drain) dropped opts, so
@@ -5320,9 +5344,19 @@ v1022 Eron bridges still warped/unnatural, too few,
     try{
       if(typeof saveCloudNow!=='function')return;
       clearTimeout(cloudSaveTimer);
-      for(let i=0;i<30&&typeof cloudSaving!=='undefined'&&
-          cloudSaving;i++)await wait1044(100);
-      await saveCloudNow();
+      /* v1058 a flush that stops waiting after 3s is not real:
+         the base save drops a non-keepalive call while a longer
+         keepalive flight runs, so earnings never landed and the
+         claim retry met the same insufficient cloud coins. Wait
+         the running save out, then carry the latest state; if a
+         parallel flight started meanwhile, go again. */
+      for(let round1058=0;round1058<6;round1058++){
+        for(let i=0;i<300&&typeof cloudSaving!=='undefined'&&
+            cloudSaving;i++)await wait1044(100);
+        await saveCloudNow();
+        if(typeof cloudSaving==='undefined'||!cloudSaving)
+          break;
+      }
     }catch(e){}finally{window.__instantFlush1044=false}
   }
   /* flush-before-action never blocks a tap again */
@@ -5509,9 +5543,15 @@ v1022 Eron bridges still warped/unnatural, too few,
       legacySave.ashCityV150.coins=S.coins;
     hud();save();
   }
-  function rollback1044(d,p,cost,msg){
-    window.__instantPending1044=0;
-    try{localStorage.removeItem(PEND1044)}catch(e){}
+  function rollback1044(d,p,cost,msg,keepPending1058){
+    /* v1058 the insufficient-coins flush-retry rolls back only
+       to flush earnings; pending must stay set (and the record
+       kept) so a carpenter choice queued behind the claim keeps
+       waiting instead of exiting into a no-plot snapshot restore */
+    if(!keepPending1058){
+      window.__instantPending1044=0;
+      try{localStorage.removeItem(PEND1044)}catch(e){}
+    }
     if(S.plot&&S.plot.district===d&&S.plot.plot===p){
       S.coins+=cost;S.plot=null;S.houseBuild=null;
       if(typeof outsidePlots!=='undefined'&&
@@ -5525,7 +5565,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       hud();save();
     }
     if(msg)toast(msg);
-    if(typeof showPlot==='function')showPlot(d,p);
+    if(!keepPending1058&&typeof showPlot==='function')
+      showPlot(d,p); /* v1058 flush-retry keeps the carpenter
+      panel the player is looking at */
   }
   let confirmFlight1044=null;
   const confirmKeys1055=new Set();
@@ -5583,8 +5625,20 @@ v1022 Eron bridges still warped/unnatural, too few,
             continue; /* v1057 account read still landing: local earnings cannot flush yet, so this is not a definitive refusal; keep the instant plot/carpenter choice and confirm behind the hero instead of rolling back */
           if(/insufficient coins/i.test(msg)){
             /* earnings not flushed yet: roll back, flush for
-               real, retry once, reapply only on success */
-            rollback1044(d,p,cost,null);
+               real, retry, reapply only on success. v1058: a
+               house plan chosen at the carpenter while this
+               confirm was pending is captured first and restored
+               on success (applyClaim alone reset it to an empty
+               plot), pending stays set through the whole
+               rollback/flush/retry so the queued choose keeps
+               waiting, and a transient retry answer reapplies
+               the optimistic claim and continues the calm loop
+               instead of a final refusal. */
+            const keepBuild1058=S.houseBuild&&
+              S.houseBuild.district===d&&
+              S.houseBuild.plot===p?
+              JSON.parse(JSON.stringify(S.houseBuild)):null;
+            rollback1044(d,p,cost,null,true);
             await realFlush1044();
             if(typeof currentUser==='undefined'||!currentUser||
                currentUser.id!==uid)return;
@@ -5594,6 +5648,11 @@ v1022 Eron bridges still warped/unnatural, too few,
               .catch(e=>({error:e}));
             if(!r2.error){
               applyClaim1044(d,p,cost,false);
+              if(keepBuild1058){
+                S.houseBuild=keepBuild1058;
+                if(typeof houseSyncLegacy255==='function')
+                  houseSyncLegacy255();
+              }
               const data=r2.data||{};
               if(isFinite(data.coins))
                 S.coins=Math.max(0,Math.min(999999999,
@@ -5601,12 +5660,39 @@ v1022 Eron bridges still warped/unnatural, too few,
               if(data.save_updated_at&&
                  typeof cloudSaveRevision!=='undefined')
                 cloudSaveRevision=data.save_updated_at;
+              window.__instantPending1044=0;
+              try{localStorage.removeItem(PEND1044)}catch(e){}
               hud();save();
-              toast('🏡 قطعه مال تو شد؛ حالا پیش نجار نقشه ساختمان را انتخاب کن.');
-              if(typeof showCarpenter==='function')
-                showCarpenter(d,p);
+              if(keepBuild1058&&keepBuild1058.type&&
+                 !keepBuild1058.complete){
+                toast('🏡 قطعه و نقشه ساختمانت ثبت شد؛ مواد مرحله را به قطعه‌ات ببر.');
+                if(typeof showHouseBuild253==='function')
+                  showHouseBuild253(d,p);
+              }else{
+                toast('🏡 قطعه مال تو شد؛ حالا پیش نجار نقشه ساختمان را انتخاب کن.');
+                if(typeof showCarpenter==='function')
+                  showCarpenter(d,p);
+              }
+              if(typeof loadOutsidePlots==='function')
+                Promise.resolve(loadOutsidePlots()).catch(()=>{});
               return;
             }
+            if(transient1044(r2.error)){
+              /* gateway still busy: put the optimistic claim and
+                 chosen plan back exactly and keep confirming
+                 behind the hero; coins deducted once */
+              applyClaim1044(d,p,cost,true);
+              if(keepBuild1058){
+                S.houseBuild=keepBuild1058;
+                if(typeof houseSyncLegacy255==='function')
+                  houseSyncLegacy255();
+                hud();save();
+              }
+              continue;
+            }
+            window.__instantPending1044=0;
+            try{localStorage.removeItem(PEND1044)}catch(e){}
+            if(typeof showPlot==='function')showPlot(d,p);
             return toast('سکهٔ ذخیرهٔ ابری کافی نیست؛ سکه‌ات کم نشده است.');
           }
           if(/plot taken|already own/i.test(msg))
@@ -6164,6 +6250,14 @@ v1022 Eron bridges still warped/unnatural, too few,
         await houseRpc255(fn,args):{ok:false,missing:true};
       if(r&&r.stale)return r;
       if(r&&!r.ok&&!r.missing&&!r.offline){
+        /* v1058 the plot claim itself rolled back while this
+           choice waited behind it: the claim rollback already
+           refunded and answered, so restoring the pre-choose
+           snapshot would resurrect the rejected plot/plan */
+        if(before&&before.plot&&
+           (!S.plot||S.plot.district!==before.plot.district||
+            S.plot.plot!==before.plot.plot))
+          return r;
         restore1045(before);
         toast(errMsg||
           'سرور ساخت خانه را تأیید نکرد؛ چیزی از تو کم نشد.');
@@ -7090,6 +7184,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     cityBuildingsOutside:false,plotsPerDistrict:10,
     extraButton:false,newSql:false,richCityV291Applied:false};
   window.__v1057={keepaliveThroughWrappers1057:true,keepaliveStartsImmediately1057:true,parallelKeepaliveFlight1057:true,accountPendingDirectSaveBlocked1057:true,claimWaitsAccount1057:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1057:true};
+  window.__v1058={carpenterPlanSurvivesClaimFlushRetry1058:true,claimPendingThroughFlushRetry1058:true,claimTransientRetryKeepsPlan1058:true,houseRollbackNoResurrect1058:true,realFlushWaitsSave1058:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1058:true};
   window.__v1056={entryRetryNeverExpires1056:true,refreshRearm1056:true,accountRetryNeverExpires1056:true,authRetryRearm1056:true,pendingClaimWatcher1056:true,pendingClaimRestoresPlot1056:true,freshStartClearsBackup1056:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1056:true};
   window.__v1055={claimConfirmNeverAbandons1055:true,carpenterWaitTimer1055:true,duplicateConfirmShared1055:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1055:true};
   window.__v1054={unreadableBodyTransient1054:true,signInBodyRetry1054:true,accountBodyNotEmpty1054:true,cloudSaveBodyNotSuccess1054:true,instantConfirmBodyNotSuccess1054:true,claimBodyNotSuccess1054:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1054:true};
