@@ -4,8 +4,8 @@ const idx=fs.readFileSync('index.html','utf8');
 const phys=fs.readFileSync('assets/physical-systems-v842.js','utf8');
 const map=fs.readFileSync('assets/map-root-v820.js','utf8');
 const inter=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
-assert(idx.includes('2026-12-24-collision-truth-v843'));
-assert(idx.includes('physical-systems-v842.js?v=842'));
+assert(idx.includes('2026-12-24-job-tower-v844'));
+assert(idx.includes('physical-systems-v842.js?v=844'));
 const menu=idx.slice(idx.indexOf("if(p==='menu')"),idx.indexOf('function drink()'));
 for(const gone of ['showMarket()','showCompanion()','showEcho()','showGuildHalls()',
   'showAshHome()','showWear()','showWorldBoss()','showMissions()',
@@ -19,9 +19,9 @@ for(const keep of ['showSkills()','showSpec()','toggleHeroStyle()',
 for(const fn of ['showMissions()','showGuildHalls()','showAchProf()',
   'showMarket()','showMailMountStory()','showCompanion()','showEcho()',
   'showWear()','showWorldBoss()','showDifficulty()','showBalance()',
-  'showAdmin()','showOnline()','showAshHome()','showTower()','showDeep()'])
+  'showAdmin()','showOnline()','showAshHome()','showDeep()'])
   assert(phys.includes(fn),'physical missing '+fn);
-assert(phys.includes('jobTowerApplied:false'));
+assert(phys.includes('jobTowerApplied:true'));
 assert(idx.includes("scene==='in'?164:154"),'hero anime scale');
 assert(map.includes('box[0]*sx+8')&&map.includes('Math.abs(px-ex)<28'));
 assert(inter.includes('LAYOUT16'));

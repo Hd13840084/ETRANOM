@@ -12,8 +12,7 @@
   const ROWS={
     guild:[['showMissions()','📜 دفتر خاکستر — مأموریت‌های روزانه و هفتگی پیش تورن'],
       ['showGuildHalls()','🏰 تالارهای خاکستر انجمن'],
-      ['showAchProf()','🏆 تاج دستاورد و حرفه‌های خاکستر'],
-      ['showTower()','🗼 برج تغییر شغل — تا ساخت برج بیرون شهر، میز تورن']],
+      ['showAchProf()','🏆 تاج دستاورد و حرفه‌های خاکستر']],
     market:[['showMarket()','🏺 بازار خاکستر رن — خرید و فروش بازیکنان'],
       ['showMailMountStory()','🕊️ پیک خاکستر — نامه پیش رن']],
     stable:[['showCompanion()','🦊 هم‌روح خاکستر پیش میرا'],
@@ -54,6 +53,6 @@
     echoAtPvp:true,missionsAtGuild:true,wearAtSmith:true,
     worldBossAtTemple:true,difficultyAtGuard:true,
     deepAtRegionHub:true,jobTowerDesignShown:true,
-    jobTowerApplied:false,extraHudButton:false,newSql:false,
+    jobTowerApplied:true,extraHudButton:false,newSql:false,
     richCityV291Applied:false};
 })();
