@@ -250,7 +250,9 @@
       if(Math.abs(hero.x-a.x)<980&&
          Math.abs(hero.y-a.baseY)<980){
         out.push({y:-1e9+200+a.district*10+a.quarter,x:a.x,
-          piece:true,f:()=>drawForecourt917(a)});
+          gx0:a.ring.x-118,gx1:a.ring.x+118,
+          gy0:a.heart.y-30,gy1:a.ring.y+34,
+          piece:true,f:()=>drawForecourt917(a)}); /* v935 */
         out.push({y:a.baseY,x:a.x,piece:true,
           f:()=>drawHall917(a)});
       }

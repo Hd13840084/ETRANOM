@@ -147,6 +147,9 @@
     if(scene!=='outside')return out;
     for(const a of nearAvenues915())
       out.push({y:-1e9+a.district*10+a.quarter,x:a.heart.x,
+        gx0:Math.min(a.x0,a.heart.x-392,a.entrance.x-318),
+        gx1:Math.max(a.x1,a.heart.x+392,a.entrance.x+318),
+        gy0:a.y-196,gy1:a.y+196, /* v935 real drawn bounds */
         piece:true,f:()=>drawAvenue915(a)});
     if(typeof drawEnvSpriteAt==='function')
       for(const p of PROPS915)

@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v934/);
+assert.match(idx,/2026-12-24-outside-live-faults-v935/);
 assert.match(idx,/outside-live-faults-v934\.js\?v=934/);
-assert.match(idx,/outside-quarter-avenues-v915\.js\?v=934/);
-assert.match(idx,/outside-quarter-streets-v916\.js\?v=934/);
+assert.match(idx,/outside-quarter-avenues-v915\.js\?v=935/);
+assert.match(idx,/outside-quarter-streets-v916\.js\?v=935/);
 const v915=read('assets/outside-quarter-avenues-v915.js');
 assert.doesNotMatch(v915,/ellipse\(cx,cy,rx-12/); /* plaza ring gone */
 assert.match(v915,/hero\.x-820/); /* camera-clipped avenue */

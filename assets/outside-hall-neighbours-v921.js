@@ -132,7 +132,9 @@
       if(Math.abs(hero.x-a.x)>=980||
          Math.abs(hero.y-a.baseY)>=980)continue;
       out.push({y:-1e9+400+a.district*10+a.quarter,x:a.x,
-        piece:true,f:()=>drawGatheringGround921(a)});
+        gx0:a.ring.x-104,gx1:a.ring.x+104,
+        gy0:a.baseY+120,gy1:a.baseY+180,
+        piece:true,f:()=>drawGatheringGround921(a)}); /* v935 */
       if(typeof drawEnvSpriteAt==='function')
         for(const p of gathering921(a.district,a.quarter))
           out.push({y:p.y,x:p.x,piece:true,

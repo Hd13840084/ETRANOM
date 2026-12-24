@@ -205,8 +205,9 @@
       if(hero.x>s.x0-980&&hero.x<s.x1+980&&
          Math.abs(hero.y-s.y)<980){
         out.push({y:-1e9+100+s.district*10+s.quarter+
-          (s.north?0:1),x:s.sign.x,piece:true,
-          f:()=>drawStreet916(s)});
+          (s.north?0:1),x:s.sign.x,
+          gx0:s.x0,gx1:s.x1,gy0:s.y-82,gy1:s.y+82,
+          piece:true,f:()=>drawStreet916(s)}); /* v935 bounds */
         out.push({y:s.sign.y+56,x:s.sign.x,piece:true,f:()=>{
           if(dist(hero.x,hero.y,s.sign.x,s.sign.y)<640)
             label(s.sign.x,s.sign.y-154,'🛣️ '+s.name+
