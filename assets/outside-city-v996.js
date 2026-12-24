@@ -8479,3 +8479,123 @@ v1022 Eron bridges still warped/unnatural, too few,
     staleTabTapBlocked:true,transitionLeaseAccountBound:true,
     silentBlock:true,extraButton:false,newSql:false};
 })();
+
+/* v1073 cross-tab fresh-start save invalidation: v1072
+   blocked instant taps in a stale tab, but its ordinary
+   save still ran. After fresh start deleted the hero in
+   one tab, another tab holding the old hero in memory
+   could walk, hide or close and write it straight back
+   locally and to the cloud (the cloud conflict retry
+   then re-inserted the deleted row). Fresh start now
+   publishes an account-bound invalidation before reload;
+   any tab booted before it is stale: its local/backup/
+   cloud saves and mirror syncs are silently blocked and
+   it reloads into hero creation. The reloaded tab boots
+   after the record, so the new hero saves normally. A
+   transition lease from another tab also blocks saves;
+   the sign-out owner's own final save still runs. */
+(function(){
+  const FRESH1073='etranom-fresh-start-1073';
+  const LEASE1073='etranom-account-transition-1072';
+  const boot1073=Date.now();
+  const uid1073=()=>{try{
+      if(typeof currentUser!=='undefined'&&currentUser)
+        return currentUser.id;
+      if(typeof S!=='undefined'&&S&&S.posUser)
+        return S.posUser;
+    }catch(e){}return null};
+  const read1073=key=>{try{
+      if(typeof localStorage==='undefined')return null;
+      return JSON.parse(localStorage.getItem(key)||'null');
+    }catch(e){return null}};
+  const staleFresh1073=()=>{
+    const v=read1073(FRESH1073),uid=uid1073();
+    return !!(v&&uid&&v.uid===uid&&v.at>boot1073);
+  };
+  let invalidated1073=false;
+  const invalidate1073=()=>{
+    if(invalidated1073||!staleFresh1073())return false;
+    invalidated1073=true;
+    window.__etranomFreshStart=true;
+    try{if(typeof cloudSaveTimer!=='undefined'&&cloudSaveTimer)
+      clearTimeout(cloudSaveTimer)}catch(e){}
+    try{if(typeof location!=='undefined'&&location.reload)
+      location.reload()}catch(e){}
+    return true;
+  };
+  const saveBlocked1073=()=>{
+    if(window.__etranomFreshStart)return true;
+    if(staleFresh1073()){invalidate1073();return true}
+    const v=read1073(LEASE1073);
+    if(!v||!(v.until>Date.now()))return false;
+    const uid=uid1073();
+    if(v.uid&&uid&&v.uid!==uid)return false;
+    /* Own sign-out must still take its final save; own
+       fresh start must not save the hero being deleted;
+       any other lease belongs to another tab. */
+    if(window.__accountTransition1071==='signout')
+      return false;
+    return true;
+  };
+  for(const name1073 of ['save','flushLocalSave1046',
+      'writeBackup1066','scheduleCloudSave']){
+    if(typeof window[name1073]!=='function')continue;
+    const prev1073=window[name1073];
+    window[name1073]=function(...a1073){
+      if(saveBlocked1073())return undefined;
+      return prev1073(...a1073);
+    };
+  }
+  for(const name1073 of ['saveCloudNow','wearSync',
+      'companionSync','missionSync','deepSync','achSync',
+      'claimPlot','mktRpc','echoRpc','sendMail','claimMail',
+      'wbStrike','wbClaim','chooseHouseType253',
+      'deliverHouseMats253','buildHouseStage253',
+      'cancelHouseBuild962','houseRpc255','outsideRpc',
+      'ashHomeAct','guildHallAct','adminGrant','adminBan']){
+    if(typeof window[name1073]!=='function')continue;
+    const prev1073=window[name1073];
+    window[name1073]=function(...a1073){
+      if(saveBlocked1073()&&
+         (name1073==='saveCloudNow'||
+          name1073.endsWith('Sync')||
+          staleFresh1073()||
+          window.__etranomFreshStart))
+        return Promise.resolve(null);
+      return prev1073(...a1073);
+    };
+  }
+  if(typeof addEventListener==='function'){
+    addEventListener('storage',e1073=>{
+      if(e1073&&e1073.key===FRESH1073)invalidate1073();
+    });
+    const recheck1073=()=>{
+      if(invalidate1073())return;
+      /* Progress made while another tab's transition
+         lease blocked saving is still dirty; flush the
+         latest snapshot once the lease is gone. */
+      try{if(typeof saveDirty1046!=='undefined'&&
+             saveDirty1046&&typeof save==='function'&&
+             !saveBlocked1073())save()}catch(e){}
+    };
+    addEventListener('focus',recheck1073);
+    addEventListener('pageshow',recheck1073);
+  }
+  if(typeof document!=='undefined'&&document.addEventListener)
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden)invalidate1073();
+    });
+  window.__v1073={
+    crossTabFreshStartInvalidatesStaleSave1073:true,
+    deletedSaveConflictNeverReinserts1073:true,
+    staleTabSaveBlockedDuringTransition1073:true,
+    signOutFinalSaveKept1073:true,coinsOnce1073:true,
+    bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,
+    extraButton:false,newSql:false,richCityV291Applied:false,
+    v1073:true};
+  window.__freshStartSaveGuard1073={
+    crossTabFreshStartInvalidatesStaleSave:true,
+    staleTabSaveBlockedDuringTransition:true,
+    signOutFinalSaveKept:true,silentBlock:true,
+    extraButton:false,newSql:false};
+})();
