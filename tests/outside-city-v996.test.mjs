@@ -7,8 +7,8 @@ const js=read('assets/outside-city-v996.js');
 const core=read('assets/outside-city-v217.js');
 /* Eron order: whole old outside city deleted, redesigned exactly
    like Ash City and the three settlements, even better */
-assert.match(idx,/2026-12-24-outside-reset-clash-v1000/);
-assert.match(idx,/outside-city-v996.js\?v=1000/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v1001/);
+assert.match(idx,/outside-city-v996.js\?v=1001/);
 assert.match(core,/OUT_W=20480,OUT_H=8108/);
 for(const v of [895,896,897,898,900,901,902,903,904,905,915,916,
   918,929,934,935,936,937,938,939,940,941,942,943,944,945,947,
@@ -123,7 +123,7 @@ assert.equal(api.inWater(6144+420,6379),true);
 }
 {
   const a=api.hall(8,4);
-  assert.equal(api.solid(a.x,a.baseY-120),true,'hall body solid');
+  assert.equal(api.solid(a.x+100,a.baseY-40),true,'hall body solid');
   assert.equal(api.solid(a.ring.x,a.ring.y),false,
     'hall entrance ring open');
   ctx.hero.x=a.ring.x;ctx.hero.y=a.ring.y;

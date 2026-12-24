@@ -8,8 +8,8 @@ const reset=read('assets/outside-reset-clash-v959.js');
 /* Eron: houses/buildings exactly like Ash City, never a pasted
    picture. Root: v989 sprite rects carried transparent margins,
    so actual bodies floated above base/shadow (tower ~88px). */
-assert.match(idx,/2026-12-24-outside-reset-clash-v1000/);
-assert.match(idx,/outside-city-v996.js\?v=1000/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v1001/);
+assert.match(idx,/outside-city-v996.js\?v=1001/);
 assert.match(idx,/outside-sprites-v989.js\?v=999/);
 assert.match(idx,/outside-reset-clash-v959.js\?v=999/);
 for(const k of ['tightBodySprites998:true','groundJoin998:true',
@@ -104,10 +104,10 @@ assert.equal(calls.env.length,0,
 assert.equal(api.drawSprite('tower',9440,7028,0,640),true);
 assert.equal(api.drawSprite('gate',10240,7708,0,348),true);
 /* tower/gate collision matches tight drawn body, arch open */
-assert.equal(api.solid(9440-120,6900),true,'tower body solid');
-assert.equal(api.solid(9440-320,6900),false,'beside tower open');
-assert.equal(api.solid(10240-120,7500),true,'gate side solid');
-assert.equal(api.solid(10240,7500),false,'gate arch open');
+assert.equal(api.solid(9440-120,6990),true,'tower body solid');
+assert.equal(api.solid(9440-320,6990),false,'beside tower open');
+assert.equal(api.solid(10240-120,7600),true,'gate side solid');
+assert.equal(api.solid(10240,7600),false,'gate arch open');
 assert.equal(api.solid(10240+260,7500),false,'beside gate open');
 const a=api.hall(8,4);
 assert.equal(api.solid(a.ring.x,a.ring.y),false,'hall ring open');
