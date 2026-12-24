@@ -6466,3 +6466,140 @@ v1022 Eron bridges still warped/unnatural, too few,
   if(window.__instantActions1045)
     Object.assign(window.__instantActions1045,{fps1047:true});
 })();
+
+/* v1049 carpenter selection root, second path. Eron bought a
+   plot, went to the carpenter and tapping choose among the 20
+   houses did nothing. v1046 normalized the empty-plot default
+   type 1 only inside showCarpenter/loadOutsidePlots, but Dara's
+   npcPanel in outside-workshop-v891 captured the pre-v959
+   showCarpenter and calls it directly, bypassing normalize:
+   house 1 read built (no button) and 2-20 level-locked, so
+   zero selectable houses at level 3. Locked-house toasts also
+   sat at z-index 40 under the z-50 panel, invisible. Now every
+   carpenter entry (Dara, claim, plot, choose) normalizes/adopts
+   the owned plot first, locked taps answer inside the panel,
+   and toast rides above the panel. Save instant/permanent/
+   no-lag is in index v1049 (50ms idle local cap, 120ms cloud
+   coalesce, keepalive cloud on hide/pagehide). */
+(function(){
+  function normalize1049(){
+    if(typeof S==='undefined')return false;
+    let changed=false;
+    if(!S.plot&&typeof outsidePlots!=='undefined'&&
+       Array.isArray(outsidePlots)){
+      const row=outsidePlots.find(v=>v.mine);
+      if(row){S.plot={district:row.district,plot:row.plot,
+        type:row.house_type||0};changed=true;}
+    }
+    const mine=S.plot;
+    if(!mine)return changed;
+    const b=S.houseBuild;
+    const here=b&&b.district===mine.district&&
+      b.plot===mine.plot?b:null;
+    const completed=here&&here.complete&&here.type?
+      here.type:0;
+    if(completed&&mine.type!==completed){
+      mine.type=completed;changed=true;
+    }else if(mine.type===1&&completed!==1){
+      mine.type=0;changed=true;
+      if(!here)S.houseBuild={district:mine.district,
+        plot:mine.plot,type:0,stage:5,delivered:{},
+        complete:true};
+    }
+    if(typeof outsidePlots!=='undefined'&&
+       Array.isArray(outsidePlots)){
+      const row=outsidePlots.find(v=>v.mine&&
+        v.district===mine.district&&v.plot===mine.plot);
+      if(row&&row.house_type!==mine.type){
+        row.house_type=mine.type;changed=true;
+      }
+    }
+    if(changed){
+      if(typeof houseSyncLegacy255==='function')
+        houseSyncLegacy255();
+      if(typeof save==='function')save();
+    }
+    return changed;
+  }
+  function status1049(msg){
+    try{
+      const el=document.getElementById('carpenterMsg1049');
+      if(el)el.textContent=msg;
+    }catch(e){}
+    if(typeof toast==='function')toast(msg);
+  }
+  function ensureStatus1049(){
+    try{
+      const pn=document.getElementById('panel');
+      if(!pn||document.getElementById('carpenterMsg1049'))
+        return;
+      if(!pn.innerHTML.includes('نجار بیرون شهر'))return;
+      const div=document.createElement('div');
+      div.id='carpenterMsg1049';div.className='sub';
+      div.setAttribute('role','status');
+      const h2=pn.querySelector('h2');
+      if(h2&&h2.nextSibling)pn.insertBefore(div,h2.nextSibling);
+      else pn.insertBefore(div,pn.firstChild);
+    }catch(e){}
+  }
+  if(typeof showCarpenter==='function'){
+    const prevCarpenter1049=showCarpenter;
+    showCarpenter=function(...a){
+      normalize1049();
+      const r=prevCarpenter1049(...a);
+      ensureStatus1049();
+      return r;
+    };
+  }
+  if(typeof npcPanel==='function'){
+    const prevNpc1049=npcPanel;
+    npcPanel=function(b,...rest){
+      if(b&&b.id==='outside-carpenter'){
+        normalize1049();
+        const mine=typeof S!=='undefined'?S.plot:null;
+        const act=typeof houseBuildState253==='function'?
+          houseBuildState253():null;
+        if(mine&&!(act&&!act.complete&&act.type)){
+          /* Dara route: current carpenter chain, normalized,
+             never the captured pre-v959 list */
+          return showCarpenter(mine.district,mine.plot);
+        }
+      }
+      return prevNpc1049(b,...rest);
+    };
+  }
+  if(typeof chooseHouseType253==='function'){
+    const prevChoose1049=chooseHouseType253;
+    chooseHouseType253=function(d,p,t){
+      normalize1049();
+      const mine=typeof S!=='undefined'?S.plot:null;
+      if(mine&&(mine.district!==d||mine.plot!==p)){
+        d=mine.district;p=mine.plot;
+      }
+      if(!mine){
+        status1049('اول یک قطعه بخر؛ بعد پیش نجار نقشه را انتخاب کن.');
+        return;
+      }
+      const need=typeof houseLevel==='function'?
+        houseLevel(t):1+(t-1)*5;
+      if(typeof S!=='undefined'&&S.lv<need){
+        status1049('🏠 «'+HOUSE_TYPES[t-1]+'» سطح '+
+          fa(need)+' لازم دارد؛ سطح تو '+fa(S.lv)+
+          ' است. خانه‌های باز برای سطحت قابل انتخاب‌اند.');
+        return;
+      }
+      return prevChoose1049(d,p,t);
+    };
+    chooseHouseType=chooseHouseType253;
+  }
+  normalize1049();
+  window.__carpenter1049={
+    daraRouteNormalized:true,emptyPlotSelectable:true,
+    lockedAnswerInPanel:true,toastAbovePanel:true,
+    stalePlotRedirect:true,saveInstantPermanentNoLag:true,
+    allPurchasesInstant:true,noServerSlowToast:true,
+    extraButton:false,newSql:false};
+  if(window.__instantActions1045)
+    Object.assign(window.__instantActions1045,
+      {carpenter1049:true,save1049:true});
+})();
