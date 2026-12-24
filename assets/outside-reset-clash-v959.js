@@ -717,6 +717,17 @@
   drawOutside=function(cam){
     if(scene!=='outside')return prevDraw959(cam);
     const prevExtra=window.__depthExtra852;
+    const prevCleanDraw973=window.__outsideResetDraw973;
+    /* v973 the clean set already draws the job tower and the
+       workshop once, depth-sorted with their ring + label. The
+       legacy v844/v891 drawOutside wrappers underneath then
+       drew the exact same ring + label again after the scene
+       (bold/blurred double text over the hero, extra frame
+       work), and the rich base drew a second district label
+       on top of the clean entrance label for districts 6-10.
+       Mark the clean pass so those legacy overlays stand down;
+       bodies, entrances and labels stay exactly once. */
+    window.__outsideResetDraw973=true;
     window.__depthExtra852=cleanExtra959;
     /* v965 the base renderer still pushed legacy envDepthEntities
        outside the clean set: drawn trees/benches/barrels with no
@@ -728,6 +739,7 @@
     if(prevEnv965)envDepthEntities=function(){return[]};
     try{prevDraw959(cam)}
     finally{window.__depthExtra852=prevExtra;
+      window.__outsideResetDraw973=prevCleanDraw973;
       if(prevEnv965)envDepthEntities=prevEnv965}
   };
 
@@ -1132,6 +1144,10 @@
     return prevInteract959();
   };
 
+  window.__outsideReset973={singleTowerWorkshopDraw973:true,
+    legacyRingLabelOverlayDeleted973:true,
+    singleDistrictEntranceLabel973:true,
+    cleanDrawFlagRestored973:true,extraButton:false};
   window.__outsideReset972={cleanInteractSearch972:true,
     legacyInteractChainBypassed972:true,
     drawnTargetNeverShadowed972:true,

@@ -385,7 +385,7 @@ drawRoads(vx0,vy0,vx1,vy1);
 if(!window.__waterAfterStrips937)drawWater(vx0,vy0,vx1,vy1); /* v941 water once, after strips */
 for(let d=1;d<=10;d++){const r=districtRect(d);
 if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
-if(dist(hero.x,hero.y,r.x+r.w/2,r.y+300)<1100)label(r.x+r.w/2,r.y+300,'🏡 منطقه '+fa(d)+' — '+DISTRICTS[d-1][0]+
+if(!(window.__outsideResetDraw973&&d>5)&&dist(hero.x,hero.y,r.x+r.w/2,r.y+300)<1100)label(r.x+r.w/2,r.y+300,'🏡 منطقه '+fa(d)+' — '+DISTRICTS[d-1][0]+
 ' — ۱۰ زمین فعال','#ffe9a8',30,true)} /* v959 ten active plots per district */
 /* v900 near plot ground under hero/NPCs, before depth entities */
 const plots905=visiblePlots905(vx0,vy0,vx1,vy1);

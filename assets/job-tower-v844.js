@@ -28,6 +28,8 @@
   const prevDraw844=drawOutside;
   drawOutside=function(cam){
     prevDraw844(cam);
+    /* v973 clean reset draws tower ring + label once, depth-sorted */
+    if(window.__outsideResetDraw973)return;
     if(Math.abs(hero.x-TX)>1900||Math.abs(hero.y-TY)>1900)return;
     x.save();x.strokeStyle='#ffd75e';x.lineWidth=5;
     x.beginPath();x.ellipse(TX-34,TY+14,76,21,0,0,7);x.stroke();x.restore();

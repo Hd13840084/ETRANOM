@@ -113,6 +113,8 @@
   const prevDraw891=drawOutside;
   drawOutside=function(cam){
     prevDraw891(cam);
+    /* v973 clean reset draws workshop ring + label once, depth-sorted */
+    if(window.__outsideResetDraw973)return;
     if(scene!=='outside'||Math.abs(hero.x-WX)>1900||
        Math.abs(hero.y-WY)>1900)return;
     x.save();x.strokeStyle='rgba(255,215,94,.92)';x.lineWidth=5;
