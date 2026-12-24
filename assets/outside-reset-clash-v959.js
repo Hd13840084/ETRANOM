@@ -68,7 +68,7 @@
     place959=Math.max(-1,Math.min(1,Math.floor(+v)||0));
     const b=typeof houseBuildState253==='function'?
       houseBuildState253():null;
-    if(b&&!b.complete){b.place=place959;save()}
+    if(b){b.place=place959;save()} /* v961 rearrange after complete too, like Clash */
     toast('جای ساختمان در زمین: '+
       (place959<0?'غرب زمین':place959>0?'شرق زمین':'وسط زمین'));
     const m=myPlot();
@@ -268,6 +268,18 @@
     label(WX,WY-616,'🪚 کارگاه نجار و معمار بیرون شهر',
       '#ffd75e',29,true);
   }
+  function builderNpc961(q,b){
+    const side=(b.place||0)>0?-1:1;
+    const home=q.x+side*104,homeY=q.y+104;
+    if(typeof SETTLE_ROW!=='undefined')
+      SETTLE_ROW['داران — سازنده خانه تو']=5;
+    return{b:{id:'outside-builder-961',name:'زمین تو',
+        npc:'داران — سازنده خانه تو',icon:'🔨',
+        acc:'#ffd75e',infoOnly:true,desc:'سازنده'},
+      scene:'outside',x:home,y:homeY,home,homeY,
+      t:2.1,phase:0,px:home,py:homeY,dir:-side,
+      seed:.37,tempo:1.15,range:20};
+  }
   function cleanExtra959(){
     if(scene!=='outside')return[];
     const out=[];
@@ -371,7 +383,7 @@
     const m=myPlot(),b=S.houseBuild;
     if(m&&b&&!b.complete&&b.type){
       const q=plotPos(m.district,m.plot);
-      if(Math.abs(hero.x-q.x)<1300&&Math.abs(hero.y-q.y)<1300)
+      if(Math.abs(hero.x-q.x)<1300&&Math.abs(hero.y-q.y)<1300){
         push(q.x,q.y+190,()=>{
           const rem=remain959(b);
           ring959(q.x+(b.place||0)*70,q.y+120,58);
@@ -379,7 +391,30 @@
             ' — مرحله '+fa(b.stage+1)+' از ۵'+
             (b.readyAt?(rem>0?' — ⏳ '+clock959(rem):
               ' — ✅ آماده ساخت'):' — مواد مرحله را تحویل بده'),
-            '#ffd75e',22,true)},'label');
+            '#ffd75e',22,true);
+          /* v961 Clash progress bar over the rising stage */
+          if(b.readyAt){
+            const total=stageSeconds959(b.type,b.stage+1);
+            const pct=Math.max(0,Math.min(1,1-rem/total));
+            x.save();
+            x.fillStyle='rgba(20,12,0,.78)';
+            x.fillRect(q.x-92,q.y-306,184,15);
+            x.fillStyle='#ffd75e';
+            x.fillRect(q.x-89,q.y-303,178*pct,9);
+            x.strokeStyle='rgba(255,233,168,.9)';x.lineWidth=2;
+            x.strokeRect(q.x-92,q.y-306,184,15);
+            x.restore();
+          }},'label');
+        /* v961 a living builder works the plot while the timer
+           runs (and waits by it when ready), same anime NPC
+           family/scale as the city, inside the fence opposite
+           the placed house so gate, lane and entrance stay open */
+        if(b.readyAt&&typeof drawNpc==='function'){
+          const bn=builderNpc961(q,b),st=npcState(bn);
+          bn.x=st.x;bn.y=st.y;bn.dir=st.dir;
+          push(bn.x,bn.y,()=>drawNpc(bn),'npc');
+        }
+      }
     }
     const vb=(typeof viewBox!=='undefined')?viewBox:null;
     const culled=vb?out.filter(e=>{
@@ -512,6 +547,15 @@
         if(p.r>0&&Math.abs(px-p.x)<90&&Math.abs(py-p.y)<90&&
            dist(px,py,p.x,p.y)<p.r)return true;
     }
+    /* v961 drawn builder body is solid, exactly its footprint */
+    const bm=myPlot(),bb=S.houseBuild;
+    if(bm&&bb&&!bb.complete&&bb.type&&bb.readyAt){
+      const bq=plotPos(bm.district,bm.plot);
+      if(Math.abs(px-bq.x)<260&&Math.abs(py-bq.y)<260){
+        const st=npcState(builderNpc961(bq,bb));
+        if(dist(px,py,st.x,st.y)<21)return true;
+      }
+    }
     /* living bodies that are drawn */
     if(typeof placeNpcs==='function')
       for(const n of placeNpcs())
@@ -558,6 +602,7 @@
     return prevInteract959();
   };
 
+  window.__outsideReset961={timerRisesStructure961:true,builderNpc961:true,progressBar961:true,rearrangeAfterComplete961:true};
   window.__outsideReset960={cleanFrameCap960:true,cameraCull960:true,placementMovesHouse960:true};
   window.__outsideReset959={
     reset:true,plotsPerDistrict:10,totalActivePlots:100,

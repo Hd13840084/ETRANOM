@@ -156,7 +156,21 @@
     if(!need)return 0;
     const got=mats.reduce((a,m)=>a+
       Math.min(m.n,(b.delivered||{})[m.key]||0),0);
-    return Math.max(0,Math.min(1,got/need));
+    const delivered=Math.max(0,Math.min(1,got/need));
+    /* v961 Clash build: delivered stock only prepares the site
+       (first 35%); the structure itself rises over the stage
+       timer, so the countdown is visibly building, not a wait
+       in front of an already-finished stage. Piles shrink as
+       the timer incorporates them. */
+    if(b.readyAt){
+      const stage=Math.min(5,b.stage+1);
+      const total=Math.round([60,120,180,300,420][stage-1]*
+        (1+(Math.max(1,b.type)-1)*.25))*1000;
+      const timed=Math.max(0,Math.min(1,
+        1-(b.readyAt-Date.now())/total));
+      return .35+.65*timed;
+    }
+    return delivered*.35;
   }
   function pileLayout907(q,b){
     /* v907 one layout for drawing and collision: piles are the
