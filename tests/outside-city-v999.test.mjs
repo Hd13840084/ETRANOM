@@ -4,8 +4,8 @@ import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
 const js=read('assets/outside-city-v996.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v999/);
-assert.match(idx,/outside-city-v996\.js\?v=999/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v1000/);
+assert.match(idx,/outside-city-v996\.js\?v=1000/);
 assert.match(idx,/outside-sprites-v989\.js\?v=999/);
 for(const k of ['featheredCityMask999:true',
   'partialDecorDeleted999:true','doorAlignedRoad999:true',

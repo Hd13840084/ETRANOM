@@ -12,8 +12,8 @@ const rich=read('assets/outside-rich-v223.js');
    design at that stage start only, Clash five-stage, 10 plots
    per district, connected distinct districts, gaps open, no
    invisible wall, no extra button, no new SQL. */
-assert.match(idx,/2026-12-24-outside-reset-clash-v999/);
-assert.match(idx,/outside-city-v996.js\?v=999/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v1000/);
+assert.match(idx,/outside-city-v996.js\?v=1000/);
 for(const k of ['bridgeWoodSprite997:true',
   'bridgeCentreOpen997:true','canalWave997:true',
   'propsOffBridge997:true','npcOffCanal997:true',

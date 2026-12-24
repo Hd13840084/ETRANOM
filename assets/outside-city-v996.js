@@ -1,4 +1,4 @@
-/* v999 live v997 faults: feathered city-mask building bodies (no
+/* v1000 Eron approved NEW building design applied: 20 house types x 5 stages actual detailed pieces, magenta removed, tight body, city-method ground/foundation/shadow/depth/entrance/collision, no pasted picture, no Ash City building. Ready decorative houses deleted, few civic buildings only, players build rest; district decorative detail added. Every plot placement exact/natural/superb. v999 live v997 faults: feathered city-mask building bodies (no
    hard polygon pasted cut), partial roof/market pieces removed
    from decor scale, door-aligned plot paths, narrower ghost fade,
    straight-axis bridge + deck-only water exemption, upright fence
@@ -62,6 +62,12 @@
     window.__outsideSprites989:null;
   const spriteImg=spriteMeta&&typeof loadPlate==='function'?
     loadPlate(new Image(),spriteMeta.src,'high'):null;
+  const newMeta1000=typeof window!=='undefined'?
+    window.__outsideNewHouses1000:null;
+  const newImg1000=newMeta1000&&typeof loadPlate==='function'?
+    loadPlate(new Image(),newMeta1000.src,'high'):null;
+  function newReady1000(){return !!(newImg1000&&newMeta1000&&
+    typeof plateReady==='function'&&plateReady(newImg1000))}
   /* v997 bridge is its own wood-only transparent sprite, deck axis
      already vertical: no rotated oval of water/grass pasted over
      the canal, rails drawn exactly where collision stands */
@@ -125,8 +131,10 @@
     layoutCache997.set(_k,_v);return _v;
   }
   function geom996(type){
-    if(typeof window!=='undefined'&&window.__houseGeom980)
-      return window.__houseGeom980(type);
+    const t=newMeta1000&&newMeta1000.types?
+      newMeta1000.types[Math.max(1,Math.min(20,type))-1]:null;
+    if(t)return{spec:null,w:t.w,h:t.h,entrance:t.entrance,
+      newDesign1000:true};
     return{spec:null,w:420,h:380,entrance:.5};
   }
   /* decorative houses: ten different polished pieces per district,
@@ -143,7 +151,7 @@
     const _hit=layoutCache997.get(_k);if(_hit)return _hit;
     const r=rect996(d),cy=r.y+CENTERS[q-1];
     const old=hallsApi&&hallsApi.hall?null:null;
-    const type=DECOR_TYPES[(d*5+q*3)%DECOR_TYPES.length];
+    const type=[14,15,12,18,11][(d+q)%5];
     const geo=geom996(type);
     let hx=r.x+DW/2,baseY=cy+150;
     /* district 8 civic row: job tower + workshop flank the q4 hall,
@@ -250,16 +258,27 @@
     add('flower',a.x+a.w/2+72,a.baseY+62,d*2101+q*223+19);
     add('bench',a.x-a.w/2-72,a.baseY+112,d*2101+q*223+38);
     add('barrel',a.x+a.w/2+72,a.baseY+112,d*2101+q*223+57);
+    const DECOR1000=[
+      ['oak','pine','bush','flower','log','grass'],
+      ['flower','bush','oak','pebbles','grass','lantern'],
+      ['stone','stump','pine','pebbles','log','barrel'],
+      ['stone','burnt','pebbles','stump','grass','lantern'],
+      ['flower','grass','fence','barrel','oak','bush'],
+      ['pebbles','stone','grass','lantern','bench','flower'],
+      ['oak','log','bush','flower','stone','grass'],
+      ['pine','stone','lantern','bench','fence','grass'],
+      ['flower','bush','lantern','grass','oak','pebbles'],
+      ['stone','lantern','burnt','pebbles','flower','bench']];
+    const dset=DECOR1000[d-1];
     for(const side of[-1,1]){
       const b=building996(d,q,side);
-      add(idType,b.x-b.w/2-64,b.baseY+54,
-        d*4109+q*431+(side<0?0:97));
-      add('flower',b.x+b.w/2+64,b.baseY+54,
-        d*4109+q*431+(side<0?41:138));
-      add('bench',b.x-b.w/2-64,b.baseY+104,
-        d*4109+q*431+(side<0?82:179));
-      add('lantern',b.x+b.w/2+64,b.baseY+104,
-        d*4109+q*431+(side<0?123:220));
+      const spots=[[-190,-150],[-70,-190],[70,-180],[190,-140],
+        [-220,30],[220,30],[-150,120],[150,120],[-60,170],[80,175]];
+      spots.forEach((sp,i)=>{
+        add(dset[(i+q+(side>0?3:0))%dset.length],
+          b.x+sp[0],b.baseY+sp[1],
+          d*4109+q*431+i*37+(side<0?0:97));
+      });
     }
     if(typeof canonicalPlots959==='function')
       for(const p of canonicalPlots959(d)){
@@ -519,12 +538,6 @@
         const sy=r.y+CENTERS[q-1]+330;
         const a=hall996(d,q);
         stone996(g,a.ring.x-55,a.baseY,a.ring.x+55,sy+55);
-        for(const side of[-1,1]){
-          const b=building996(d,q,side);
-          stone996(g,b.ring.x-55,b.baseY,b.ring.x+55,sy+55);
-          stone996(g,Math.min(b.ring.x,ax)-55,sy-55,
-            Math.max(b.ring.x,ax)+55,sy+55);
-        }
         if(typeof canonicalPlots959==='function')
           for(const pp of canonicalPlots959(d)){
             const pos=plotPos996(d,pp);
@@ -730,16 +743,34 @@
   function drawHouse996(type,cx,base,stage,frac){
     const geo=geom996(type);
     const ex=cx+(geo.entrance-.5)*geo.w;
-    if(spriteReady996())groundJoin998(cx,base,geo.w,ex);
-    if(typeof window!=='undefined'&&window.__drawActualHouse980){
-      const drawn=window.__drawActualHouse980(
-        type,cx,base,stage,frac);
-      if(drawn&&(stage==null||stage>=5))
-        frontJoin998(cx,base,geo.w,ex,
-          Math.round(cx+base+type*977));
-      return drawn;
+    if(!newReady1000())return false;
+    groundJoin998(cx,base,geo.w,ex);
+    const st=stage==null||stage>=5?5:Math.max(1,stage+1);
+    const r=newMeta1000.rects['h'+type+'s'+st];
+    if(!r)return false;
+    const w=geo.w,h=w*r[3]/r[2];
+    const behind=Math.abs(hero.x-cx)<w*.34&&
+      hero.y>base-h*.58&&hero.y<base-90;
+    const blit=(alpha,topFrac)=>{
+      if(topFrac>=1)return;
+      x.save();x.globalAlpha=alpha*(behind?.68:1);
+      x.imageSmoothingEnabled=true;
+      x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&
+        perfScale<.82)?'medium':'high';
+      x.drawImage(newImg1000,r[0],r[1]+r[3]*topFrac,
+        r[2],r[3]*(1-topFrac),cx-w/2,base-h+h*topFrac,
+        w,h*(1-topFrac));
+      x.restore();
+    };
+    if(st<5){
+      const f=Math.max(0,Math.min(1,frac||0));
+      blit(.24,0);
+      blit(1,1-Math.max(.10,f));
+    }else{
+      blit(1,0);
+      frontJoin998(cx,base,geo.w,ex,Math.round(cx+base+type*977));
     }
-    return false;
+    return true;
   }
   function spriteReady996(){
     return !!(spriteImg&&spriteMeta&&
@@ -1067,18 +1098,7 @@
             label999(a.x,a.baseY-a.h-16,'🏛️ '+a.name,
               '#ffe9a8',22,true);
         },a.w,a.h);
-        for(const side of[-1,1]){
-          const b=building996(d,q,side);
-          push(b.x,b.baseY,()=>{
-            const drawn=drawHouse996(b.type,b.x,b.baseY);
-            if(drawn&&dist(hero.x,hero.y,b.ring.x,b.ring.y)<190&&
-               hero.y>b.ring.y-190){
-              ring996(b.ring.x,b.ring.y,50);
-              label999(b.x,b.baseY-b.h-14,'🏡 '+b.name,
-                '#ffe9a8',22,true);
-            }
-          },b.w,b.h);
-        }
+        /* v1000 no ready decorative houses */
         if(typeof canonicalPlots959==='function')
           for(const p of canonicalPlots959(d)){
             const pos=plotPos996(d,p);
@@ -1092,16 +1112,16 @@
     }
     const TX=W/2-800,TY=H-1080,WX=W/2+820,WY=H-1080;
     push(TX-30,TY,()=>{
-      const drawn=drawSprite996('tower',TX-30,TY,0,640);
+      const drawn=drawHouse996(13,TX-30,TY);
       if(drawn&&dist(hero.x,hero.y,TX-34,TY+14)<190&&
          hero.y>TY-190)ring996(TX-34,TY+14,76);
       if(drawn&&dist(hero.x,hero.y,TX,TY)<620)
-        label999(TX-30,TY-660,'🗼 برج تغییر شغل و ارتقا',
+        label999(TX-30,TY-geom996(13).h-20,'🗼 برج تغییر شغل و ارتقا',
           '#ffd75e',24,true);
     },340,680);
     push(WX,WY,()=>{
-      const geo=geom996(8);
-      const drawn=drawHouse996(8,WX,WY);
+      const geo=geom996(14);
+      const drawn=drawHouse996(14,WX,WY);
       const ex=WX+(geo.entrance-.5)*geo.w;
       if(drawn&&dist(hero.x,hero.y,ex,WY+47)<190&&hero.y>WY-190)
         ring996(ex,WY+47,58);
@@ -1110,9 +1130,9 @@
           '#ffd75e',23,true);
     },560,520);
     push(W/2,H-400,()=>{
-      const drawn=drawSprite996('gate',W/2,H-400,0,348);
+      const drawn=drawHouse996(16,W/2,H-400);
       if(drawn&&dist(hero.x,hero.y,W/2,H-420)<620)
-        label999(W/2,H-400-368,'🏰 دروازه برگشت به شهر خاکستر',
+        label999(W/2,H-400-geom996(16).h-20,'🏰 دروازه برگشت به شهر خاکستر',
           '#ffd75e',24,true);
       if(drawn&&dist(hero.x,hero.y,W/2,H-353)<200)
         ring996(W/2,H-353,62);
@@ -1270,11 +1290,6 @@
         const a=hall996(d,q);
         if(bodySolid996(px,py,a.x,a.baseY,a.w,a.h,a.ring.x))
           return true;
-        for(const side of[-1,1]){
-          const b=building996(d,q,side);
-          if(bodySolid996(px,py,b.x,b.baseY,b.w,b.h,b.ring.x))
-            return true;
-        }
         if(typeof canonicalPlots959==='function')
           for(const pp of canonicalPlots959(d)){
             const pos=plotPos996(d,pp);
@@ -1295,15 +1310,19 @@
       }
     }
     const TX=W/2-800,TY=H-1080,WX=W/2+820,WY=H-1080;
-    if(spriteReady996()&&
-       bodySolid996(px,py,TX-30,TY,292,640,TX-34))return true;
     {
-      const geo=geom996(8);
+      const tg=geom996(13);
+      if(newReady1000()&&bodySolid996(px,py,TX-30,TY,tg.w,tg.h,
+        TX-30+(tg.entrance-.5)*tg.w))return true;
+    }
+    {
+      const geo=geom996(14);
       if(bodySolid996(px,py,WX,WY,geo.w,geo.h,
         WX+(geo.entrance-.5)*geo.w))return true;
     }
-    if(spriteReady996()&&Math.abs(px-W/2)>=64&&
-       Math.abs(px-W/2)<166&&py>H-748&&py<H-396)return true;
+    if(newReady1000()&&Math.abs(px-W/2)>=64&&
+       Math.abs(px-W/2)<geom996(16).w*.44&&
+       py>H-400-geom996(16).h*.82&&py<H-392)return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
       if(((px-W/2)/132)**2+((py-(H/2+54))/58)**2<1)
         return true;
@@ -1391,8 +1410,9 @@
       const TX=W/2-800,TY=H-1080,WX=W/2+820,WY=H-1080;
       if(Math.abs(px-(TX-30))<160&&py>TY-600&&py<TY+6)
         return front(TX-34,TY+54);
-      if(Math.abs(px-WX)<225&&py>WY-376&&py<WY+6)
-        return front(WX+128,WY+54);
+      if(Math.abs(px-WX)<geom996(14).w*.44&&
+         py>WY-geom996(14).h*.82&&py<WY+6)
+        return front(WX+(geom996(14).entrance-.5)*geom996(14).w,WY+54);
       if(Math.abs(px-W/2)<176&&py>H-748&&py<H-392)
         return front(W/2,H-353);
       for(const d of nearDistricts996(px,py,760))
@@ -1401,12 +1421,6 @@
           if(Math.abs(px-a.x)<a.w*.44&&
              py>a.baseY-a.h*.82&&py<a.baseY+8)
             return front(a.ring.x,a.ring.y+54);
-          for(const side of[-1,1]){
-            const b=building996(d,q,side);
-            if(Math.abs(px-b.x)<b.w*.44&&
-               py>b.baseY-b.h*.82&&py<b.baseY+8)
-              return front(b.ring.x,b.ring.y+54);
-          }
         }
       const pq=typeof plotAt==='function'?plotAt(px,py):null;
       if(pq&&pq.d<640){
@@ -1442,13 +1456,6 @@
         if(hd<190)return{type:'outsideHallEnter919',
           district:d,quarter:q,x:a.ring.x,y:a.ring.y,
           nearRange976:166,label:'⬆️ ورود به '+a.name};
-        for(const side of[-1,1]){
-          const b=building996(d,q,side);
-          consider({type:'outsideCityDetailBuilding946',
-            building:b,x:b.ring.x,y:b.ring.y,
-            label:'✋ '+b.name},
-            dist(hero.x,hero.y,b.ring.x,b.ring.y),190,0);
-        }
         const qe=quarterEntrance996(d,q);
         consider({type:'outsideQuarter996',district:d,
           quarter:q,x:qe.x,y:qe.y+56,
@@ -1478,9 +1485,10 @@
       y:bn.homeY,label:'✋ صحبت با داران — سازنده خانه تو'},
       dist(hero.x,hero.y,bn.home,bn.homeY),190,20);
     const TX=W/2-800,TY=H-1080,WX=W/2+820,WY=H-1080;
-    consider({type:'outsideWorkshop891',x:WX+115,y:WY+47,
+    const wex=WX+(geom996(14).entrance-.5)*geom996(14).w;
+    consider({type:'outsideWorkshop891',x:wex,y:WY+47,
       label:'🪚 کارگاه نجار و معمار بیرون شهر'},
-      dist(hero.x,hero.y,WX+115,WY+47),200,0);
+      dist(hero.x,hero.y,wex,WY+47),200,0);
     const m=typeof myPlot==='function'?myPlot():null;
     if(m&&m.type>0&&!(S.houseBuild&&!S.houseBuild.complete&&
        S.houseBuild.type)){
@@ -1547,7 +1555,7 @@
     openPanel('<h2>🏡 منطقه خانه '+fa(d)+' — '+
       DISTRICTS[d-1][0]+'<br>محله '+fa(q)+' از ۵ — '+
       qname+'</h2><div class="sub">هر منطقه مثل سه آبادی '+
-      '۵ محله با تالار، خانه‌های تزئینی، همسایه و ۲ زمین فعال '+
+      '۵ محله با تالار، محیط تزئینی مخصوص منطقه، همسایه و ۲ زمین فعال '+
       'دارد؛ خدمت تالار این محله: <b>'+a.service+'</b>.</div>'+
       IT+'زمین‌های فعال این محله: <b>'+
       occ.plots.map(p=>fa(p)).join(' و ')+'</b> — گرفته‌شده: '+
@@ -1584,7 +1592,7 @@
       DISTRICTS[d-1][0]+'</h2><div class="sub">'+
       (id?id[0]+' '+id[1]+' — '+id[2]+' — نشانه: '+id[3]:
         'یکی از ۱۰ منطقه خانه بیرون شهر')+
-      '؛ ۵ محله، ۵ تالار، ۱۰ خانه تزئینی و دقیقاً ۱۰ زمین '+
+      '؛ ۵ محله، ۵ تالار، ساختمان آماده کم و دقیقاً ۱۰ زمین '+
       'فعال، وصل به منطقه‌های همسایه با خیابان و گذر باز.</div>'+
       IT+'قطعه گرفته‌شده: <b>'+fa(occ.occupied)+' از '+
       fa(occ.plots.length)+'</b> — خانه ساخته‌شده: <b>'+
@@ -1840,7 +1848,7 @@
       districtSize996:[DW,DH],worldSize996:[W,H],
       districts996:10,quartersPerDistrict996:5,
       plotsPerDistrict996:10,totalActivePlots996:100,
-      decorativeHousesPerDistrict996:10,
+      decorativeHousesPerDistrict996:0,
       halls996:50,districtsConnected996:true,
       districtsDistinct996:true,gapsOpen996:true,
       invisibleWallsDeleted996:true,
@@ -1864,6 +1872,12 @@
       deckOnlyWater999:true,uprightFence999:true,
       labelOnce999:true,minimapTagOnce999:true,
       exactChunkBlit999:true,fpsCache999:true,
+      newBuildingsApproved1000:true,newHouseTypes1000:20,
+      newHouseStages1000:5,newStagePieces1000:100,
+      cityBuildingsOutside1000:false,
+      fewReadyBuildings1000:true,playerBuildsRest1000:true,
+      districtDecorDetail1000:true,
+      everyPlotPositionNatural1000:true,
       extraButton:false,newSql:false,
       richCityV291Applied:false,
       rect:rect996,plotPos:plotPos996,hall:hall996,

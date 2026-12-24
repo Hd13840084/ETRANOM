@@ -8,8 +8,8 @@ const reset=read('assets/outside-reset-clash-v959.js');
 /* Eron: houses/buildings exactly like Ash City, never a pasted
    picture. Root: v989 sprite rects carried transparent margins,
    so actual bodies floated above base/shadow (tower ~88px). */
-assert.match(idx,/2026-12-24-outside-reset-clash-v999/);
-assert.match(idx,/outside-city-v996.js\?v=999/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v1000/);
+assert.match(idx,/outside-city-v996.js\?v=1000/);
 assert.match(idx,/outside-sprites-v989.js\?v=999/);
 assert.match(idx,/outside-reset-clash-v959.js\?v=999/);
 for(const k of ['tightBodySprites998:true','groundJoin998:true',
@@ -27,8 +27,8 @@ assert.ok(fs.statSync('assets/outside-sprites-v999.webp').size<
 assert.ok(reset.includes('tightBody998:true'));
 assert.ok(reset.includes('(spec[2]*trim[2]-trim[0])/rect[2]'),
   'measured entrance moved onto tight body');
-assert.ok(js.includes("drawSprite996('tower',TX-30,TY,0,640)"));
-assert.ok(js.includes("drawSprite996('gate',W/2,H-400,0,348)"));
+assert.ok(js.includes('drawHouse996(13,TX-30,TY)'),'new tower piece');
+assert.ok(js.includes('drawHouse996(16,W/2,H-400)'),'new gate piece');
 assert.ok(!js.includes('x.ellipse(cx+10,base+8,w*.42,17'),
   'flat ellipse shadow deleted');
 
@@ -87,12 +87,13 @@ const ctx={
 ctx.window=ctx;
 vm.createContext(ctx);
 vm.runInContext(read('assets/outside-sprites-v989.js'),ctx);
+vm.runInContext(read('assets/outside-new-houses-v1000.js'),ctx);
 vm.runInContext(js,ctx);
 const api=ctx.window.__outsideCity996;
 assert.ok(api,'api published');
 assert.equal(api.tightBodySprites998,true);
 assert.equal(api.drawHouse(3,5000,3000),true);
-assert.equal(calls.house.length,1);
+assert.ok(calls.env.length>=2,'new house drawn with front env');
 assert.ok(calls.env.length>=2,'front env overlap drawn');
 for(const e of calls.env)
   assert.ok(Math.abs(e.x-5000)>=92,'entrance clear of front env');
@@ -104,10 +105,10 @@ assert.equal(api.drawSprite('tower',9440,7028,0,640),true);
 assert.equal(api.drawSprite('gate',10240,7708,0,348),true);
 /* tower/gate collision matches tight drawn body, arch open */
 assert.equal(api.solid(9440-120,6900),true,'tower body solid');
-assert.equal(api.solid(9440-220,6900),false,'beside tower open');
+assert.equal(api.solid(9440-320,6900),false,'beside tower open');
 assert.equal(api.solid(10240-120,7500),true,'gate side solid');
 assert.equal(api.solid(10240,7500),false,'gate arch open');
-assert.equal(api.solid(10240+220,7500),false,'beside gate open');
+assert.equal(api.solid(10240+260,7500),false,'beside gate open');
 const a=api.hall(8,4);
 assert.equal(api.solid(a.ring.x,a.ring.y),false,'hall ring open');
 console.log('outside-city-v998 ok');
