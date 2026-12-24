@@ -337,8 +337,11 @@ x.strokeStyle='rgba(255,215,94,.8)';x.lineWidth=4;
 x.beginPath();x.ellipse(q.x,q.y+42,58,18,0,0,7);x.stroke();
 if(!window.__plotBand857)label(q.x,q.y-size-6,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?occ.hero_name+' — ':''))+
 HOUSE_TYPES[t-1],'#ffe9a8',21,true)}
-if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&window.__plotBand857===true&&dist(hero.x,hero.y,q.x,q.y)<760&&typeof drawEnvSpriteAt==='function'){
-drawEnvSpriteAt('lantern',q.x-138,q.y+112,86,d*3+p);drawEnvSpriteAt(d%2?'flower':'stone',q.x+112,q.y+132,78,d*5+p)} /* v892 lived-in yard detail near only, FPS kept */
+if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&dist(hero.x,hero.y,q.x,q.y)<760&&typeof drawEnvSpriteAt==='function'){
+if(window.__plotBand857===true){drawEnvSpriteAt('lantern',q.x-138,q.y+112,86,d*3+p);drawEnvSpriteAt(d%2?'flower':'stone',q.x+112,q.y+132,78,d*5+p);
+drawEnvSpriteAt('bench',q.x-118,q.y+58,92,d+p);drawEnvSpriteAt('barrel',q.x+128,q.y+64,76,d*7+p)}
+else if(window.__plotBand857===false){drawEnvSpriteAt(d%3===0?'bush':d%3===1?'flower':'grass',q.x-142,q.y-96,84,d*11+p);
+drawEnvSpriteAt(d%2?'grass':'flower',q.x+142,q.y-96,80,d*13+p)}} /* v893 lived-in yard: bench/barrel front band, garden back band, near only, FPS kept */
 if(!((occ||mine)&&(mine?myPlot().type:occ.house_type)>0)&&!building253){outEllipse(q.x,q.y+34,72,24,'rgba(0,0,0,.25)');
 if(!window.__plotBand857&&(mine||dist(q.x,q.y,hero.x,hero.y)<520))label(q.x,q.y-18,'قطعه '+fa(p)+' — زمین خالی','rgba(255,242,196,.95)',20,true);
 /* empty plot stays empty; sparse props live outside plots */}}
@@ -368,6 +371,7 @@ for(let i=0;i<8;i++){const a=i*Math.PI/4,
 sx=OUT_W/2+Math.cos(a)*520,sy=OUT_H/2+Math.sin(a)*360;
 ents.push({y:sy+74,x:sx,f:()=>drawPlazaStall864(i,sx,sy)})}} /* v864 each stall depth-sorted at own base */
 for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v674 stall keepers */
+if(typeof CATS!=='undefined')for(const c of CATS)if(c.scene==='outside')ents.push({y:c.y,x:c.x,f:()=>drawCat(c)}); /* v893 living outside cats depth-sorted */
 for(const rp of remotePlayers.values())if(rp.scene===scene)
 ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
 if(S.houseBuild&&myPlot()&&!S.houseBuild.complete&&S.houseBuild.type){const cq=plotPos(S.houseBuild.district,S.houseBuild.plot);if(Math.abs(cq.x-hero.x)<1200&&Math.abs(cq.y-hero.y)<1200)ents.push({y:cq.y+40,x:cq.x,f:()=>{if(typeof drawConstruction253==='function')drawConstruction253()}})} /* v891 construction depth entity, hero behind/in front correctly */
@@ -436,7 +440,7 @@ const occ=outOcc892(pq.district,pq.plot);
 const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
 /* house front-wall band only, natural entrance step open, yard and
    behind-house ground stay walkable under the depth-sorted house. */
-if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&(dist(px,py,pq.x-138,pq.y+112)<15||dist(px,py,pq.x+112,pq.y+132)<14))return true; /* v892 drawn yard lantern/flower footprint */
+if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&(dist(px,py,pq.x-138,pq.y+112)<15||dist(px,py,pq.x+112,pq.y+132)<14||dist(px,py,pq.x-118,pq.y+58)<30||dist(px,py,pq.x+128,pq.y+64)<22))return true; /* v893 drawn yard lantern/flower/bench/barrel footprint, garden soft, gate/path open */
 const building891=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
 if(((occ||mine)&&(mine?myPlot().type:occ.house_type)>0||building891)&&fx<170&&fy>-34&&fy<38&&!(fx<48&&fy>8))return true} /* v891 construction front band solid, entrance/yard/behind open; empty plot no invisible house */
 return false};
