@@ -1,4 +1,18 @@
-/* v1008 live v1007 faults: FPS 0-1, oval plaza cut by
+/* v1009 live v1001 faults still open: FPS 1-2, buildings
+   large/pasted with seams, bright band and pink fringe, weak
+   foundation/shadow, hero label/ring detached, empty-plot sign
+   floating, bridge/water unseen, minimap/pill mismatch. Clean
+   despilled v1009 atlas (pink edge eroded/feathered), city
+   scale .72, irregular stone foundation apron + stronger
+   directional contact shadow, soft road/threshold edges (no
+   bright band), grounded two-post plot/bridge signs, larger
+   brighter bridge deck + wider canal, pill synced every frame
+   with minimap district/quarter, static entity list cached by
+   camera cell and solid probes memoised per frame for FPS.
+   Approved NEW 20x5, no city building, few ready, player
+   builds rest, every plot natural/superb, district decor,
+   10 plots/district, connected distinct, gaps open.
+   v1008 live v1007 faults: FPS 0-1, oval plaza cut by
    rectangular floor pieces, rectangular lamp light, place pill
    stale across district seams while minimap moved, bridge
    landing fence, joystick jump at low FPS. Plaza is now an
@@ -180,8 +194,8 @@
   function geom996(type){
     const t=newMeta1000&&newMeta1000.types?
       newMeta1000.types[Math.max(1,Math.min(20,type))-1]:null;
-    if(t)return{spec:null,w:Math.round(t.w*.8),h:Math.round(t.h*.8),entrance:t.entrance,
-      newDesign1000:true,scale1001:.8};
+    if(t)return{spec:null,w:Math.round(t.w*.72),h:Math.round(t.h*.72),entrance:t.entrance,
+      newDesign1000:true,scale1001:.72};
     return{spec:null,w:420,h:380,entrance:.5};
   }
   /* decorative houses: ten different polished pieces per district,
@@ -586,6 +600,14 @@
     g.clip();
     fillTex996(g,texture996('stone'),ax0-60,ay0-60,ax1+60,ay1+60);
     g.restore();
+    /* v1009 soft road edge: no hard bright seam where stone
+       meets grass (cached chunk, so the strokes cost no frame) */
+    g.save();g.lineJoin='round';
+    g.strokeStyle='rgba(84,66,38,.38)';g.lineWidth=13;
+    g.strokeRect(ax0+3,ay0+3,ax1-ax0-6,ay1-ay0-6);
+    g.strokeStyle='rgba(255,244,205,.20)';g.lineWidth=5;
+    g.strokeRect(ax0+9,ay0+9,ax1-ax0-18,ay1-ay0-18);
+    g.restore();
   }
   function plazaPath1008(g,cx,cy,rx,ry){
     /* v1008 natural stone plaza, city method: irregular diamond
@@ -867,13 +889,13 @@
   function shadow996(g,cx,base,w){
     /* v1001 strong directional contact shadow from the real
        diamond base: the building visibly sits in the ground */
-    g.save();g.fillStyle='rgba(18,24,10,.34)';
+    g.save();g.fillStyle='rgba(14,20,8,.46)';
     g.beginPath();
     g.moveTo(cx-w*.46,base-18);g.lineTo(cx+w*.42,base-20);
     g.lineTo(cx+w*.62,base+34);g.lineTo(cx+w*.30,base+52);
     g.lineTo(cx-w*.36,base+46);g.lineTo(cx-w*.56,base+14);
     g.closePath();g.fill();
-    g.fillStyle='rgba(18,24,10,.22)';
+    g.fillStyle='rgba(14,20,8,.30)';
     g.beginPath();g.ellipse(cx+w*.08,base+18,w*.48,24,0,0,7);
     g.fill();g.restore();
   }
@@ -912,10 +934,30 @@
         g.restore();
       }
       if(st>=3){
+        /* v1009 irregular stone foundation apron under the real
+           diamond base, city method: the body sits in a seated
+           stone footing, never a pasted picture on grass */
+        g.save();g.beginPath();
+        const fp=[[-.48,6],[-.34,-10],[-.10,-16],[.16,-14],
+          [.38,-8],[.50,8],[.40,34],[.14,48],[-.18,46],
+          [-.42,32]];
+        fp.forEach((pt,i)=>{const px=ox+pt[0]*w,py=oy+pt[1];
+          i?g.lineTo(px,py):g.moveTo(px,py)});
+        g.closePath();g.clip();g.globalAlpha=.88;
+        if(!fillTex996(g,stone,ox-w*.52,oy-18,ox+w*.52,oy+50)){
+          g.fillStyle='rgba(150,132,102,.9)';
+          g.fillRect(ox-w*.52,oy-18,w*1.04,68);
+        }
+        g.restore();
+        g.save();g.strokeStyle='rgba(62,48,28,.55)';
+        g.lineWidth=5;g.lineJoin='round';g.beginPath();
+        fp.forEach((pt,i)=>{const px=ox+pt[0]*w,py=oy+pt[1];
+          i?g.lineTo(px,py):g.moveTo(px,py)});
+        g.closePath();g.stroke();g.restore();
         g.save();g.beginPath();
         g.moveTo(lex-62,oy-2);g.lineTo(lex+62,oy-2);
         g.lineTo(lex+82,oy+48);g.lineTo(lex-82,oy+48);
-        g.closePath();g.clip();g.globalAlpha=.92;
+        g.closePath();g.clip();g.globalAlpha=.78;
         if(!fillTex996(g,stone,lex-84,oy-4,lex+84,oy+50)){
           g.fillStyle='rgba(166,148,116,.95)';
           g.fillRect(lex-84,oy-4,168,54);
@@ -1177,7 +1219,7 @@
     /* v997 wood-only vertical deck sprite: no rotation, no oval
        water/grass patch, rails at the collision line, centre open */
     if(!bridgeReady996())return false;
-    const w=Math.round(len*.54);
+    const w=Math.round(len*.62);
     x.save();x.fillStyle='rgba(16,34,28,.26)';
     x.beginPath();
     x.ellipse(bx,by+len*.30,w*.34,len*.20,0,0,7);
@@ -1186,7 +1228,7 @@
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
     x.drawImage(bridgeImg997,bx-w/2,by-len/2,w,len);
     x.restore();
-    if(dist(hero.x,hero.y,bx,by)<620)
+    if(dist(hero.x,hero.y,bx,by)<920)
       label999(bx,by-len*.58,'🌉 پل چوبی','#bfefff',22,true);
     return true;
   }
@@ -1393,13 +1435,17 @@
         x.fillStyle='rgba(20,26,12,.28)';
         x.beginPath();x.ellipse(q.x+104,q.y+286,34,9,0,0,7);
         x.fill();
-        x.fillStyle='#6e4c28';x.fillRect(q.x+98,q.y+218,12,68);
-        x.fillStyle='#8a6236';x.fillRect(q.x+58,q.y+196,92,34);
-        x.strokeStyle='rgba(43,30,16,.8)';x.lineWidth=3;
-        x.strokeRect(q.x+58,q.y+196,92,34);
+        x.fillStyle='#6e4c28';
+        x.fillRect(q.x+72,q.y+224,11,62);
+        x.fillRect(q.x+126,q.y+224,11,62);
+        x.fillStyle='#8a6236';x.fillRect(q.x+58,q.y+196,92,36);
+        x.fillStyle='rgba(255,233,168,.35)';
+        x.fillRect(q.x+58,q.y+196,92,7);
+        x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;
+        x.strokeRect(q.x+58,q.y+196,92,36);
         x.restore();
         if(dist(hero.x,hero.y,q.x,q.y+250)<560)
-          label999(q.x+104,q.y+188,'🏡 قطعه '+fa(p)+' — خالی',
+          label999(q.x+104,q.y+190,'🏡 قطعه '+fa(p)+' — خالی',
             '#fff2c4',20,true);
         if(dist(hero.x,hero.y,q.x,q.y+250)<190)
           ring996(q.x,q.y+250,54);
@@ -1566,6 +1612,16 @@
       py-(h||360)<vy1;
     const ents=[];
     const low1008=typeof perfScale!=='undefined'&&perfScale<.62;
+    /* v1009 static entity list cached by camera cell: rebuilding
+       hundreds of closures/objects every frame was an FPS cost;
+       hero/NPC/cat/remote stay dynamic below, labels/rings in
+       the cached closures still read the live hero at draw */
+    const staticKey1009=Math.floor(cam.x/256)+','+
+      Math.floor(cam.y/256)+'|'+cam.viewW+'x'+cam.viewH+'|'+
+      (low1008?1:0)+'|'+occSig999();
+    const staticHit1009=entities996._static1009&&
+      entities996._staticKey1009===staticKey1009;
+    if(staticHit1009)ents.push(...entities996._static1009);
     const push=(px,py,f,w,h,down)=>{
       if(inView(px,py,w,h,down))ents.push({x:px,y:py,f})};
     const pushProp=pr=>{
@@ -1577,6 +1633,7 @@
       }
       if(inView(pr.x,pr.y,pr.size,pr.size))
         ents.push(propEnt1004(pr))};
+    if(!staticHit1009){
     for(const d of nearDistricts996(cam.x,cam.y,
       Math.max(cam.viewW,cam.viewH)/2+560)){
       const r=rect996(d);
@@ -1686,7 +1743,9 @@
       x.save();
       x.fillStyle='rgba(20,26,12,.28)';
       x.beginPath();x.ellipse(W/2+124,H-692,36,10,0,0,7);x.fill();
-      x.fillStyle='#6e4c28';x.fillRect(W/2+112,H-772,12,82);
+      x.fillStyle='#6e4c28';
+      x.fillRect(W/2+82,H-770,11,80);
+      x.fillRect(W/2+142,H-770,11,80);
       x.fillStyle='#8a6236';x.fillRect(W/2+62,H-806,112,40);
       x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;
       x.strokeRect(W/2+62,H-806,112,40);x.restore();
@@ -1702,6 +1761,9 @@
           const sy=H/2+Math.sin(a)*360;
           push(sx,sy+140,()=>drawPlazaStall864(i,sx,sy),260,280);
         }
+    }
+    entities996._static1009=ents.slice();
+    entities996._staticKey1009=staticKey1009;
     }
     for(const n of npcNear996(low1008?620:820))
       push(n.x,n.y,()=>{if(typeof drawNpc==='function')
@@ -1752,6 +1814,10 @@
     drawOutside=function(cam){
       if(scene!=='outside')return prevDraw996(cam);
       fixHero996();labelSeen999.clear();
+      /* v1009 pill/minimap never disagree across a seam: sync
+         from the hero every frame, not only on minimap redraw */
+      try{syncPlacePill1008(districtAt996(hero.x,hero.y),
+        quarterAt996(hero.x,hero.y))}catch(e){}
       cam=cam||{};
       const camX=cam.x==null?hero.x:cam.x;
       const camY=cam.y==null?hero.y:cam.y;
@@ -1816,7 +1882,23 @@
       py>base-118&&py<base+8&&
       !(Math.abs(px-ex)<42&&py>base-64);
   }
+  const solidMemo1009=new Map();let solidFrame1009=-1;
   function solid996(px,py){
+    /* v1009 direct probes (swept move, click routing) share the
+       per-frame memo solidAt already had: one scan per point */
+    const frame1009=typeof _frame919!=='undefined'?_frame919:
+      Math.floor(Date.now()/16);
+    if(frame1009!==solidFrame1009){
+      solidFrame1009=frame1009;solidMemo1009.clear();}
+    const key1009=Math.round(px*2)+','+Math.round(py*2);
+    const hit1009=solidMemo1009.get(key1009);
+    if(hit1009!==undefined)return hit1009;
+    const result1009=solidScan1009(px,py);
+    if(solidMemo1009.size>2400)solidMemo1009.clear();
+    solidMemo1009.set(key1009,result1009);
+    return result1009;
+  }
+  function solidScan1009(px,py){
     if(px<24||py<24||px>W-24||py>H-24)return true;
     if(inWater996(px,py))return true;
     /* bridge rails where drawn, deck centre open */
@@ -2497,6 +2579,12 @@
       roundLampLight1008:true,placePillSync1008:true,
       minimapPillAligned1008:true,bridgeGateGap1008:true,
       fpsAdaptiveOutside1008:true,halfResGroundLow1008:true,
+      cleanAtlas1009:true,pinkFringeDeleted1009:true,
+      cityScale1009:.72,foundationApron1009:true,
+      softRoadEdge1009:true,groundedSigns1009:true,
+      bridgeVisible1009:true,pillFrameSync1009:true,
+      solidMemo1009:true,heroGrounded1009:true,
+      staticEntityCache1009:true,
       softDecorCullLow1008:true,
       extraButton:false,newSql:false,
       richCityV291Applied:false,
