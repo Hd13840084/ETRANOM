@@ -1,4 +1,20 @@
-/* v1010 Eron: outside getting better, make it much much
+/* v1011 Eron: wooden bridges were warped/unnatural, too few,
+   not crossable, and the plaza-side bridge stuck to the hall.
+   Root: the bridge sprite itself was a trapezoid and was drawn
+   stretched wider than its own aspect. New unwarped parallel-
+   rail bridge drawn at exact aspect, five crossings in every
+   canal district (30 total: both plot gates, both garden paths
+   and the avenue), stone approaches joining quarter streets,
+   q3 hall moved north clear of deck/plaza, rails/water exact.
+   Live v1004 faults also fixed: wide gate auto-return narrowed
+   to a deliberate southward arch crossing, swept substep move
+   cannot cross a fence from its line, street props off roads,
+   uniform hero-behind fade with no transparent seam, fuller
+   district gardens, low-FPS entity culling. Approved NEW 20x5,
+   no city building, few ready, player builds rest, every plot
+   natural/superb, district decor, 10 plots/district, connected
+   distinct, gaps open, stage design at stage start, Clash
+   five-stage, quality/FPS. v1010 Eron: outside getting better, make it much much
    better, still work. Frame truth: every building downscaled
    its atlas rect at high smoothing every frame, every plot
    blitted a 920x760 mostly-transparent fence canvas up to
@@ -122,6 +138,11 @@
   /* v1005 district 8 canal connected: entry avenue bridge north
      of the return gate was signposted but had no canal/bridge */
   const WATER_DISTRICTS=new Set([1,2,6,7,8,9]);
+  const BRIDGES1011=[650,1370,DW/2,2726,3446];
+  function bridgeGeom1011(bx){
+    return bx===DW/2?{len:300,w:250,rail:112,half:132}:
+      {len:240,w:200,rail:84,half:100};
+  }
   const TEX={
     cityGrass:'assets/outside-ground-city-v990.webp',
     rootGrass:'assets/outside-ground-root-v990.webp',
@@ -156,7 +177,7 @@
      already vertical: no rotated oval of water/grass pasted over
      the canal, rails drawn exactly where collision stands */
   const bridgeImg997=typeof loadPlate==='function'?
-    loadPlate(new Image(),'assets/outside-bridge-v1010.webp',
+    loadPlate(new Image(),'assets/outside-bridge-v1011.webp',
       'high'):null;
   const labelSeen999=new Set();
   function label999(px,py,text,acc,size,noStack){
@@ -238,6 +259,9 @@
     const type=[14,15,12,18,11][(d+q)%5];
     const geo=geom996(type);
     let hx=r.x+DW/2,baseY=cy+150;
+    /* v1011 q3 hall north of canal bridge/plaza, never stuck
+       to the deck: base 275px north of canal centre */
+    if(q===3&&WATER_DISTRICTS.has(d))baseY=cy+50;
     /* district 8 civic row: job tower + workshop flank the q4 hall,
        the return gate stands in the q5 centre, so the q5 hall takes
        the west house place and every body stays separate */
@@ -314,9 +338,11 @@
     if(!WATER_DISTRICTS.has(d))return false;
     const r=rect996(d),cy=r.y+CANAL_Y;
     const lx=px-r.x;
-    if(Math.abs(lx-DW/2)<112)return Math.abs(py-cy)<150;
-    if(Math.abs(lx-650)<84||Math.abs(lx-3446)<84)
-      return Math.abs(py-cy)<110;
+    for(const bx of BRIDGES1011){
+      const g=bridgeGeom1011(bx);
+      if(Math.abs(lx-bx)<g.rail)
+        return Math.abs(py-cy)<g.len/2;
+    }
     return false;
     /* v1005 deck exemption exactly to the drawn rails
        (avenue 112, plot 84): centre open, water beside the
@@ -340,14 +366,16 @@
     const e=quarterEntrance996(d,q);
     /* v1004 entrance pair on the south shoulder, never standing
        in the avenue or quarter street it marks */
-    const edy=q===5?-104:104; /* q5 south shoulder is the seam */
+    const canalQ1011=q===3&&WATER_DISTRICTS.has(d);
+    const edy=canalQ1011?-150:(q===5?-138:138);
     for(const s of[-1,1]){
-      add('lantern',e.x+s*118,e.y+edy,d*1009+q*101+s);
-      add('stone',e.x+s*178,e.y+edy+(q===5?-18:14),
-        d*1013+q*103+s);
-      add(idType,e.x+s*(q===5?360:248),e.y+edy,
-        d*1019+q*107+s);
-      add('flower',e.x+s*(q===5?430:318),
+      add('lantern',e.x+s*(canalQ1011?196:118),e.y+edy,
+        d*1009+q*101+s);
+      add('stone',e.x+s*(canalQ1011?268:178),
+        e.y+edy+(q===5?-18:14),d*1013+q*103+s);
+      add(idType,e.x+s*(canalQ1011?372:(q===5?360:248)),
+        e.y+edy,d*1019+q*107+s);
+      add('flower',e.x+s*(canalQ1011?442:(q===5?430:318)),
         e.y+edy+(q===5?0:18),d*1021+q*109+s);
     }
     const a=hall996(d,q);
@@ -399,6 +427,16 @@
           gx+sp[0],cy+sp[1],
           d*4109+q*431+i*37+(side<0?0:97));
       });
+      /* v1011 garden centre was empty: inner soft rows fill the
+         beds while the garden bridge path stays open */
+      const soft1011=['flower','grass','pebbles','bush'];
+      [-118,118].forEach((dx,col)=>{
+        [-118,-38,42,118].forEach((dy,row)=>{
+          add(soft1011[(d+q+col+row)%soft1011.length],
+            gx+dx,cy+dy,d*5209+q*719+col*101+row*37+
+            (side<0?0:53));
+        });
+      });
     }
     if(typeof canonicalPlots959==='function')
       for(const p of canonicalPlots959(d)){
@@ -407,8 +445,8 @@
         add('lantern',pos.x-340,pos.y+150,d*3+p);
         add('bench',pos.x-320,pos.y+80,d+p);
         add('barrel',pos.x+330,pos.y+86,d*7+p);
-        add('lantern',pos.x-110,pos.y+232,d*17+p);
-        add('lantern',pos.x+110,pos.y+232,d*19+p);
+        add('lantern',pos.x-152,pos.y+232,d*17+p);
+        add('lantern',pos.x+152,pos.y+232,d*19+p);
         add('flower',pos.x+320,pos.y+170,d*23+p);
       }
     /* v997 canal runs on the q3 street: no prop may stand in the
@@ -417,11 +455,11 @@
     if(WATER_DISTRICTS.has(d)){
       const canalY=r.y+CANAL_Y;
       for(const pr of out){
-        if(Math.abs(pr.y-canalY)<150){
+        if(Math.abs(pr.y-canalY)<196){
           pr.y=canalY+(pr.y<canalY?-168:168);
-          for(const bx of[650,DW/2,3446])
-            if(Math.abs(pr.x-(r.x+bx))<210)
-              pr.x=r.x+bx+(pr.x<r.x+bx?-232:232);
+          for(const bx of BRIDGES1011)
+            if(Math.abs(pr.x-(r.x+bx))<238)
+              pr.x=r.x+bx+(pr.x<r.x+bx?-262:262);
         }
       }
     }
@@ -826,15 +864,16 @@
         };
         band997(20,'stone');
         band997(0,'water');
-        for(const bx of[650,DW/2,3446]){
-          const half=bx===DW/2?132:92;
-          if(!hit1004(r.x+bx-half,cy-300,r.x+bx+half,cy+300))
-            continue;
-          /* stone approaches on both banks; the wooden deck sprite
-             itself covers the water, no stone side strips */
-          const reach1010=bx===DW/2?190:110;
-          stone996(g,r.x+bx-half,cy-reach1010,r.x+bx+half,cy-40);
-          stone996(g,r.x+bx-half,cy+40,r.x+bx+half,cy+reach1010);
+        for(const bx of BRIDGES1011){
+          const bg=bridgeGeom1011(bx),half=bg.half;
+          const garden1011=bx===1370||bx===2726;
+          const reach1011=garden1011?765:bg.len/2+40;
+          if(!hit1004(r.x+bx-half,cy-reach1011,
+             r.x+bx+half,cy+reach1011))continue;
+          /* stone approaches join both quarter streets; garden
+             bridges get a real path through the garden centre */
+          stone996(g,r.x+bx-half,cy-reach1011,r.x+bx+half,cy-40);
+          stone996(g,r.x+bx-half,cy+40,r.x+bx+half,cy+reach1011);
         }
       }
     }
@@ -1286,18 +1325,9 @@
       const f=Math.max(0,Math.min(1,frac||0));
       const grownTop=1-Math.max(.10,f);
       if(behind){
-        /* v1006 replace the upper stage piece with its soft fade
-           (the old overlay painted over the solid piece and made
-           it more opaque); lower grown body stays solid */
-        blit(1,Math.max(grownTop,.55));
-        const faded=fadedPiece1003('stage1005-'+type+'s'+st+'|'+
-          Math.round(w)+'x'+Math.round(h),scaled1010||piece.img,scaled1010?[0,0,w,h]:r,w,h);
-        if(faded){
-          x.save();x.globalAlpha=.55;
-          x.imageSmoothingEnabled=true;
-          x.imageSmoothingQuality='medium';
-          x.drawImage(faded,cx-w/2,base-h,w,h);x.restore();
-        }else blit(.24,0);
+        /* v1011 uniform fade: no split/gradient transparent seam,
+           hero readable behind every construction stage */
+        blit(.36,grownTop);
       }else{
         /* solid part grows bottom-up with materials/timer over
            the faint stage design already drawn as ground */
@@ -1307,16 +1337,8 @@
             Math.round(cx+base+type*977));
       }
     }else if(behind){
-      /* opaque lower body first, soft-gradient faded upper piece
-         over it: hero readable, no seam/transparent band */
-      blit(1,.55);
-      const faded=fadedPiece1003('h'+type+'s'+st+'|'+
-        Math.round(w)+'x'+Math.round(h),scaled1010||piece.img,scaled1010?[0,0,w,h]:r,w,h);
-      if(faded){
-        x.save();x.imageSmoothingEnabled=true;
-        x.imageSmoothingQuality='medium';
-        x.drawImage(faded,cx-w/2,base-h,w,h);x.restore();
-      }else blit(.58,0);
+      /* v1011 uniform fade, hero never invisible behind gate */
+      blit(.36,0);
     }else{
       blit(1,0);
       frontJoin998(cx,base,geo.w,ex,Math.round(cx+base+type*977));
@@ -1324,10 +1346,10 @@
     return true;
   }
   function drawBridge996(bx,by,len){
-    /* v997 wood-only vertical deck sprite: no rotation, no oval
-       water/grass patch, rails at the collision line, centre open */
+    /* v1011 unwarped parallel rails at exact sprite aspect:
+       avenue 250x300, garden/plot 200x240, never stretched */
     if(!bridgeReady996())return false;
-    const w=Math.round(len*1.15);
+    const w=Math.round(len*250/300);
     x.save();x.fillStyle='rgba(16,34,28,.26)';
     x.beginPath();
     x.ellipse(bx,by+len*.34,w*.30,len*.13,0,0,7);
@@ -1755,8 +1777,8 @@
     const pushProp=pr=>{
       if(low1008){
         const pd1008=Math.hypot(hero.x-pr.x,hero.y-pr.y);
-        if(pd1008>780)return;
-        if(pd1008>540&&['flower','grass','pebbles']
+        if(pd1008>620)return;
+        if(pd1008>420&&['flower','grass','pebbles']
           .includes(pr.type))return;
       }
       if(inView(pr.x,pr.y,pr.size,pr.size))
@@ -1782,8 +1804,8 @@
       },520,300);
       if(WATER_DISTRICTS.has(d)){
         const cy=r.y+CANAL_Y;
-        for(const bx of[650,DW/2,3446]){
-          const px=r.x+bx,len=bx===DW/2?260:210;
+        for(const bx of BRIDGES1011){
+          const px=r.x+bx,len=bridgeGeom1011(bx).len;
           /* v1007 deck is ground under the crossing hero */
           push(px,cy-len/2,
             ()=>drawBridge996(px,cy,len),380,len+40,len);
@@ -1893,7 +1915,7 @@
     entities996._static1009=ents.slice();
     entities996._staticKey1009=staticKey1009;
     }
-    for(const n of npcNear996(low1008?560:760))
+    for(const n of npcNear996(low1008?480:760))
       push(n.x,n.y,()=>{if(typeof drawNpc==='function')
         drawNpc(n)},120,180);
     const bn=builder996();
@@ -2038,10 +2060,10 @@
       const d=districtAt996(px,py);
       if(bridgeReady996()&&WATER_DISTRICTS.has(d)){
         const r=rect996(d),cy=r.y+CANAL_Y;
-        for(const bx of[650,DW/2,3446]){
-          const half=bx===DW/2?112:84;
-          if(Math.abs(Math.abs(px-(r.x+bx))-half)<16&&
-             Math.abs(py-cy)<(bx===DW/2?132:92))return true;
+        for(const bx of BRIDGES1011){
+          const bg=bridgeGeom1011(bx);
+          if(Math.abs(Math.abs(px-(r.x+bx))-bg.rail)<16&&
+             Math.abs(py-cy)<bg.len/2)return true;
         }
       }
     }
@@ -2161,22 +2183,31 @@
         return prevMove996(dt);
       }
       fixHero996();
-      const ox=hero.x,oy=hero.y;
-      const startFree=!solid996(ox,oy);
-      prevMove996(dt);
-      if(scene!=='outside')return;
-      if(startFree&&(hero.x!==ox||hero.y!==oy)){
+      /* v1011 substep + sweep every segment, including a hero
+         standing exactly on a fence line at FPS 0-1: the old
+         startFree check skipped the sweep then and the next
+         tangential slide crossed the fence. A segment may leave
+         a solid line to open floor, never enter/re-enter solid. */
+      const slices1011=Math.max(1,Math.min(12,
+        Math.ceil(dt/(1/45))));
+      for(let slice=0;slice<slices1011;slice++){
+        const ox=hero.x,oy=hero.y;
+        prevMove996(dt/slices1011);
+        if(scene!=='outside')return;
+        if(hero.x===ox&&hero.y===oy)continue;
         const steps=Math.max(1,Math.ceil(
-          Math.hypot(hero.x-ox,hero.y-oy)/12));
-        let lx=ox,ly=oy;
+          Math.hypot(hero.x-ox,hero.y-oy)/8));
+        let lx=ox,ly=oy,wasSolid=solid996(ox,oy),leftSolid=!wasSolid;
         for(let i=1;i<=steps;i++){
           const px=ox+(hero.x-ox)*i/steps;
           const py=oy+(hero.y-oy)*i/steps;
-          if(solid996(px,py)){
+          const solidNow=solid996(px,py);
+          if(solidNow&&leftSolid){
             hero.x=lx;hero.y=ly;
             hero.vx*=.18;hero.vy*=.18;
             break;
           }
+          if(!solidNow)leftSolid=true;
           lx=px;ly=py;
         }
       }
@@ -2310,9 +2341,10 @@
       label:'🏡 '+DISTRICTS[pq.district-1][0]+
         ' — قطعه '+fa(pq.plot)},
       dist(hero.x,hero.y,pq.x,pq.y+250),210,-60);
-    consider({type:'outsideGate',x:W/2,y:H-353,
-      label:'🏰 برگشت به شهر خاکستر'},
-      dist(hero.x,hero.y,W/2,H-353),200,-60);
+    if(Math.abs(hero.x-W/2)<96&&hero.y>H-430&&hero.y<H-300)
+      consider({type:'outsideGate',x:W/2,y:H-353,
+        label:'🏰 برگشت به شهر خاکستر'},
+        dist(hero.x,hero.y,W/2,H-353),150,-60);
     return best;
   }
   function compass996(tx,ty){
@@ -2607,7 +2639,11 @@
         place(W/2,H/2,'میدان مرکزی','#9fe8ff');
         if(WATER_DISTRICTS.has(d)){
           const r=rect996(d);
-          place(r.x+DW/2,r.y+CANAL_Y,'پل','#bfefff');
+          for(const bx of BRIDGES1011)
+            dot(r.x+bx,r.y+CANAL_Y,'#bfefff',5);
+          const nearBx=BRIDGES1011.reduce((a,b)=>
+            Math.abs(hero.x-(r.x+b))<Math.abs(hero.x-(r.x+a))?b:a);
+          place(r.x+nearBx,r.y+CANAL_Y,'پل','#bfefff');
         }
         if(S.plot){
           const pp=plotPos996(S.plot.district,S.plot.plot);
@@ -2723,6 +2759,12 @@
       groundChunkFallback1010:true,districtGroundDetail1010:true,
       cameraRange1010:true,nearLabels1010:true,
       straightBridge1010:true,bridgeCount1010:18,
+      unwarpedBridge1011:true,bridgeCount1011:30,
+      bridgesPerCanalDistrict1011:5,bridgeAspect1011:true,
+      gardenBridgePaths1011:true,hallClearBridge1011:true,
+      narrowGateTrigger1011:true,sweptFence1011:true,
+      streetPropsClear1011:true,uniformHeroFade1011:true,
+      fullerGardens1011:true,lowFpsCull1011:true,
       bridgeClearOfHall1010:true,bridgeSouthGate1010:true,
       softDecorCullLow1008:true,
       extraButton:false,newSql:false,
@@ -2750,5 +2792,6 @@
       fenceCanvas:fenceCanvas996,
       groundChunkDraw:groundChunkDraw1010,
       quartersNear:quartersNear996,
-      groundDetail:groundDetail1010};
+      groundDetail:groundDetail1010,bridges:BRIDGES1011,
+      bridgeGeom:bridgeGeom1011};
 })();

@@ -2416,7 +2416,7 @@
        py>OUT_H-560&&py<OUT_H-396)return true;
     return false;
   }
-  let returnGateArmed995=false;
+  let returnGateArmed995=false,gatePrevY1011=null;
   function gateWalk991(px,py){
     /* v995 root: enterOutside spawned at OUT_H-600, inside this
        old position-only band, so the first outside frame sent
@@ -2425,10 +2425,18 @@
        avenue north of the gate and then deliberately walks south
        through the arch centre returns. Standing/restoring inside
        the corridor, or walking north into outside, never does. */
-    if(Math.abs(px-OUT_W/2)<420&&py<OUT_H-680)
+    /* v1011 narrow deliberate crossing only: previous point
+       north of the arch, this point south through its centre.
+       Wide proximity, side approach and walking north from the
+       south front never auto-return. */
+    if(Math.abs(px-OUT_W/2)<180&&py<OUT_H-620)
       returnGateArmed995=true;
-    return returnGateArmed995&&
-      Math.abs(px-OUT_W/2)<72&&py>=OUT_H-470;
+    const crossed1011=returnGateArmed995&&
+      gatePrevY1011!==null&&gatePrevY1011<OUT_H-500&&
+      py>=OUT_H-430&&Math.abs(px-OUT_W/2)<48;
+    gatePrevY1011=py;
+    if(py>OUT_H-300)returnGateArmed995=false;
+    return crossed1011;
   }
   function routeFence991(){
     /* v991 click-move stuck behind a fence forever: when the
@@ -2505,7 +2513,7 @@
         moveTarget=null;stuck991.key='';
       }
       if(scene!=='outside'){
-        returnGateArmed995=false;
+        returnGateArmed995=false;gatePrevY1011=null;
         if(scene==='city'&&hero.y>396)northGateLatch994=false;
         const t993=cityBody993(hero.x,hero.y);
         if(t993){hero.vx=0;hero.vy=0;
