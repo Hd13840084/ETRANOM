@@ -368,7 +368,7 @@ if(Math.abs(px-sx)<106&&py>sy-22&&py<sy+38)return true}
 if(outLandmarkSolid669(px,py))return true; /* v669 */
 /* v849 return-gate columns are real bodies; hero stood on one */
 for(const s of[-154,154])
-  if(dist(px,py,OUT_W/2+s,OUT_H-420+8)<42)return true;
+  if(Math.abs(px-(OUT_W/2+s))<42&&py>OUT_H-420-330&&py<OUT_H-420+20)return true; /* v851 whole drawn column solid, centre open */
 for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true; /* v674 keeper body */
 const pq=plotAt(px,py);
 if(pq&&Math.abs(px-pq.x)<=178&&Math.abs(py-pq.y)<=178){

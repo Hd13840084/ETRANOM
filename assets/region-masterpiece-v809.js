@@ -215,7 +215,8 @@
         state:b.alert>=1?'chase':'idle',phase:b.phase,
         alert:b.alert,atkT:0})}];
     livingEnts(ents.concat(depthEnts(
-      regionPlateFor('z'+b.r+'_'+b.zi,'high'),'zone',cam)),cam);
+      regionPlateFor('z'+b.r+'_'+b.zi,'high'),'zone',cam),
+      typeof envDepthEntities==='function'?envDepthEntities(cam):[]),cam); /* v851 boss props drawn, collision matches */
   };
   window.__regionMasterpiece809={regions:10,hubs:10,areas:50,
     bossRooms:60,exactPlateGround:true,separateLivingEntities:true,

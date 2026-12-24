@@ -5,7 +5,7 @@ const gate=fs.readFileSync('assets/deep-gate-v846.js','utf8');
 const phys=fs.readFileSync('assets/physical-systems-v842.js','utf8');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 const out=fs.readFileSync('assets/outside-rich-v223.js','utf8');
-assert(idx.includes('2026-12-24-bossroom-tower-v850'));
+assert(idx.includes('2026-12-24-region-outside-v851'));
 assert(map.includes('guard:.34'),'guard door on the real door');
 assert(map.includes('x.globalAlpha=.55'),'readable behind-building fade');
 assert(map.includes('drawGround._c'),'cached scaled ground, city FPS');

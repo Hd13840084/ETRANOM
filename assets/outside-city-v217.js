@@ -15,11 +15,13 @@ function districtRect(d){const col=(d-1)%5,row=Math.floor((d-1)/5);
 return{x:col*(OUT_W/5),y:row*(OUT_H/2),w:OUT_W/5,h:OUT_H/2}}
 function plotPos(d,p){const r=districtRect(d),col=(p-1)%10,row=Math.floor((p-1)/10);
 return{x:r.x+320+col*380,y:r.y+700+row*880}}
-function plotAt(px,py){let best=null,bd=1e18;
+function plotAt(px,py){let best=null,bd=1e18; /* v851 analytic nearest plot, same result, no 100-200 sqrt per probe */
 for(let d=1;d<=10;d++){const r=districtRect(d);
 if(px<r.x-200||px>r.x+r.w+200||py<r.y-200||py>r.y+r.h+200)continue;
-for(let p=1;p<=100;p++){const q=plotPos(d,p),dd=dist(px,py,q.x,q.y);
-if(dd<bd){bd=dd;best={district:d,plot:p,x:q.x,y:q.y,d:dd}}}}
+const col=Math.max(0,Math.min(9,Math.round((px-r.x-320)/380)));
+const row=Math.max(0,Math.min(9,Math.round((py-r.y-700)/880)));
+const p=row*10+col+1,q=plotPos(d,p),dd=dist(px,py,q.x,q.y);
+if(dd<bd){bd=dd;best={district:d,plot:p,x:q.x,y:q.y,d:dd}}}
 return best}
 function myPlot(){return S.plot||null}
 async function outsideRpc(fn,args){const uid502=accountId502();try{if(!supabase||!currentUser)throw new Error('login');

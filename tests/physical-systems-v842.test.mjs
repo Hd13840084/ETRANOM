@@ -4,7 +4,7 @@ const idx=fs.readFileSync('index.html','utf8');
 const phys=fs.readFileSync('assets/physical-systems-v842.js','utf8');
 const map=fs.readFileSync('assets/map-root-v820.js','utf8');
 const inter=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
-assert(idx.includes('2026-12-24-bossroom-tower-v850'));
+assert(idx.includes('2026-12-24-region-outside-v851'));
 assert(idx.includes('physical-systems-v842.js?v=849'));
 const menu=idx.slice(idx.indexOf("if(p==='menu')"),idx.indexOf('function drink()'));
 for(const gone of ['showMarket()','showCompanion()','showEcho()','showGuildHalls()',

@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const tower=fs.readFileSync('assets/job-tower-v844.js','utf8');
-assert(idx.includes('2026-12-24-bossroom-tower-v850'));
+assert(idx.includes('2026-12-24-region-outside-v851'));
 assert(idx.includes('job-tower-v844.js?v=847'));
 assert(fs.existsSync('assets/job-tower-v844-data.js'));
 assert(tower.includes('showTower()')&&tower.includes('solidBody:true'));

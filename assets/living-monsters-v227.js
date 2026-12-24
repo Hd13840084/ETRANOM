@@ -121,10 +121,10 @@ solidAt=function(px,py){if(scene==='bossroom'){
   return _solidAt227(px,py)}; /* v675 guard body */
 moveHero=function(dt){_moveHero227(dt);updateLiving(dt);updateBossRoom(dt)};
 findNear=function(){const i=sceneInfo();
-  if(scene==='bossroom'&&bossRoom){const d=dist(hero.x,hero.y,1024,1680);
+  if(scene==='bossroom'&&bossRoom){const d=dist(hero.x,hero.y,1024,1740) /* v851 trigger on drawn exit door */;
     const g=placeNpcs()[0],gd=g?dist(hero.x,hero.y,g.x,g.y):1e9;
     if(g&&gd<190&&gd<d)return{type:'npc',b:g.b,x:g.x,y:g.y,label:'✋ صحبت با '+g.b.npc};
-    return d<230?{type:'bossExit',x:1024,y:1680,label:'🏃 خروج اضطراری — جریمه ۱۰٪ سکه'}:null}
+    return d<230?{type:'bossExit',x:1024,y:1740,label:'🏃 خروج اضطراری — جریمه ۱۰٪ سکه'}:null}
   if(i&&i.kind==='zone'){const base=_findNear227();
     const gates=[{type:'bossGate',kind:'mini',r:i.r,zi:i.zi,x:BOSS_ROOM_POS.mini[0],y:BOSS_ROOM_POS.mini[1],
       label:'🚪 اتاق مینی‌باس — '+bossRoomDef(i.r,i.zi,'mini').name}];
