@@ -130,7 +130,7 @@ if(typeof canonicalPlots959!=='function'){
     const specIndex956=(d*3+slot956*7)%PIECES946.length;
     const spec=PIECES946[specIndex956];
     const box=spec[1],aspect=(box[3]-box[1])/(box[2]-box[0]);
-    const w=Math.min(302,330/aspect) /* v975 decorative house at city/settlement scale beside hall+player house */,hh=w*aspect;
+    const w=Math.min(368,420/aspect) /* v982 decorative house at Ash City/settlement scale, not small/simple */,hh=w*aspect;
     const x=r.x+(north?1670:2390);
     let baseY=h.y+side*880+150;
     if(typeof outInWater==='function'&&outInWater(x,baseY))

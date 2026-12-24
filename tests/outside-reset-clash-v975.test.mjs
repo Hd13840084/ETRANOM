@@ -3,15 +3,15 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v981/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v982/);
 for(const f of ['outside-natural-v902',
   'outside-natural-v903','outside-quarter-halls-v917',
-  'outside-hall-interiors-v919',
-  'outside-city-detail-v946'])
+  'outside-hall-interiors-v919'])
   assert.match(idx,new RegExp(f+'\\.js\\?v=975'),f);
-assert.match(idx,/outside-rich-v223\.js\?v=981/);
+assert.match(idx,/outside-city-detail-v946\.js\?v=982/);
+assert.match(idx,/outside-rich-v223\.js\?v=982/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=976/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=981/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=982/);
 const rich=read('assets/outside-rich-v223.js');
 const natural=read('assets/outside-natural-v902.js');
 const fence=read('assets/outside-natural-v903.js');
@@ -32,7 +32,7 @@ assert.match(fence,/invisible fence/);
 assert.match(fence,/len\/64/);
 /* hall/decorative city scale */
 assert.match(halls,/372\/aspect/);
-assert.match(detail,/Math\.min\(302,330\/aspect\)/);
+assert.match(detail,/Math\.min\(368,420\/aspect\)/);
 for(const k of ['hallBodyVisible975:true','towerWorkshopKeep975:true',
   'boundsCull975:true','fenceSegmentCollision975:true',
   'hallInteriorFps975:true','minimapExitReset975:true',

@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v981/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=981/);
-assert.match(idx,/outside-rich-v223\.js\?v=981/);
-assert.match(idx,/outside-house-v904\.js\?v=981/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v982/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=982/);
+assert.match(idx,/outside-rich-v223\.js\?v=982/);
+assert.match(idx,/outside-house-v904\.js\?v=982/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const rich=read('assets/outside-rich-v223.js');
 const house=read('assets/outside-house-v904.js');
@@ -75,8 +75,8 @@ assert.equal(ctx.window.__outsideReset979.directCleanRenderer979,true);
 ctx.drawOutside({x:1000,y:1000,viewW:1600,viewH:1200});
 assert.equal(legacyCalls,0,'legacy renderer bypassed for FPS');
 assert.equal(heroDrawn,1,'hero drawn by direct renderer');
-assert.ok(rects.some(r=>r[0]===964&&r[1]===1030&&r[2]===72&&r[3]===410),
-  'continuous path entrance->gate->street in map chunk');
+assert.ok(!rects.some(r=>r[0]===822&&r[2]===356&&r[3]===336),
+  'v982 hard yard tint rectangle deleted; stone path is texture');
 assert.ok(labels.some(t=>t.includes('قطعه 1')),
   'sign label glued near plot sign');
 assert.ok(!labels.some(t=>t.includes('زمین خالی')),

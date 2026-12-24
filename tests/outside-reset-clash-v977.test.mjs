@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v981/);
-assert.match(idx,/outside-house-v904\.js\?v=981/);
-assert.match(idx,/outside-fps-collision-house-v905\.js\?v=981/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=981/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v982/);
+assert.match(idx,/outside-house-v904\.js\?v=982/);
+assert.match(idx,/outside-fps-collision-house-v905\.js\?v=982/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=982/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const house=read('assets/outside-house-v904.js');
 assert.ok(reset.includes('pieceCanvas980')&&!reset.includes('naturalParts977'),

@@ -440,6 +440,25 @@
     'ironGround','grainGrass','cityGrass','rootGrass','rootGrass',
     'ironGround','cityGrass'];
   const texCache981=new Map();
+  /* v982 exactly the Ash City/settlement method (map-root-v820):
+     the apron around a piece is cropped from that scene's
+     building-EMPTY repaired ground, never from the original
+     plate. v981 cropped the original, so the complete house
+     sat inside its own apron: matte pasted edge on complete
+     houses and the finished house leaked through every
+     construction stage. Empty plates load only when outside
+     first needs them, never before entry. */
+  const EMPTY982={city:'assets/ash-city-ground-empty-v820.webp',
+    grain:'assets/grainfield-ground-empty-v820.webp',
+    root:'assets/rootwood-ground-empty-v820.webp',
+    iron:'assets/ironhollow-ground-empty-v820.webp'};
+  const emptyImgs982={};
+  function emptyPlate982(key){
+    if(!EMPTY982[key])return null;
+    if(!emptyImgs982[key]&&typeof loadPlate==='function')
+      emptyImgs982[key]=loadPlate(new Image(),EMPTY982[key],'high');
+    return emptyImgs982[key]||null;
+  }
   function seamless981(c){
     try{
       const w=c.width,h=c.height,g=c.getContext('2d');
@@ -464,7 +483,7 @@
   function texture981(name,w,h){
     const key=name+'|'+w+'x'+h;
     if(texCache981.has(key))return texCache981.get(key);
-    const spec=TEX981[name],img=spec?plate959(spec[0]):null;
+    const spec=TEX981[name],img=spec?(emptyPlate982(spec[0])||plate959(spec[0])):null; /* v982 textures from empty ground, no baked building bits */
     if(!img||typeof plateReady!=='function'||!plateReady(img))
       return null;
     if(typeof document==='undefined'||!document.createElement)
@@ -490,14 +509,14 @@
   }
   function texReadySig981(){
     return ['city','grain','root','iron'].map(k=>{
-      const img=plate959(k);
+      const img=emptyPlate982(k)||plate959(k);
       return img&&typeof plateReady==='function'&&
         plateReady(img)?'1':'0'}).join('');
   }
   function stone978(g,x0,y0,x1,y1,vertical){
     /* actual city stone path, wavy feathered edge like the
        settlement paths, never a hard painted rectangle */
-    const tile=texture981('stone',90,135);
+    const tile=texture981('stone',60,90);
     g.save();g.beginPath();
     const step=72;
     if(vertical){
@@ -514,12 +533,10 @@
         g.lineTo(px,y1+Math.sin(px*.01+2)*7);
     }
     g.closePath();g.clip();
-    if(!fillTex981(g,tile,x0-90,y0-135,x1+90,y1+135,90,135)){
-      g.fillStyle='#c8b088';g.fillRect(x0,y0,x1-x0,y1-y0);
+    if(!fillTex981(g,tile,x0-60,y0-90,x1+60,y1+90,60,90)){
+      /* texture not decoded yet: leave district ground, never a simple painted rectangle */
     }
-    g.restore();
-    g.save();g.strokeStyle='rgba(104,78,46,.45)';g.lineWidth=3;
-    g.strokeRect(x0+2,y0+2,x1-x0-4,y1-y0-4);g.restore();
+    g.restore(); /* v982 hard painted rectangle border deleted */
   }
   function renderMap978(g,vx0,vy0,vx1,vy1){
     g.fillStyle='#79b84a';g.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
@@ -528,10 +545,10 @@
       const ix0=Math.max(r.x,vx0),iy0=Math.max(r.y,vy0);
       const ix1=Math.min(r.x+r.w,vx1),iy1=Math.min(r.y+r.h,vy1);
       if(ix1<=ix0||iy1<=iy0)continue;
-      const tile=texture981(DISTRICT_TEX981[d-1],128,128);
+      const tile=texture981(DISTRICT_TEX981[d-1],64,64); /* v982 native scale, was 40px crop stretched 128 = blurry simple */
       g.save();g.beginPath();g.rect(ix0,iy0,ix1-ix0,iy1-iy0);
       g.clip();
-      fillTex981(g,tile,ix0,iy0,ix1,iy1,128,128);
+      fillTex981(g,tile,ix0,iy0,ix1,iy1,64,64);
       g.fillStyle=(DISTRICTS[d-1][1]||'#3a6d4a')+'14';
       g.fillRect(ix0,iy0,ix1-ix0,iy1-iy0);
       g.restore();
@@ -557,12 +574,10 @@
         Math.min(OUT_W,vx1),OUT_H/2+85,false);
     g.save();g.beginPath();
     g.ellipse(OUT_W/2,OUT_H/2,640,450,0,0,7);g.clip();
-    fillTex981(g,texture981('stone',90,135),
-      OUT_W/2-640,OUT_H/2-450,OUT_W/2+640,OUT_H/2+450,90,135);
+    fillTex981(g,texture981('stone',60,90),
+      OUT_W/2-640,OUT_H/2-450,OUT_W/2+640,OUT_H/2+450,60,90);
     g.restore();
-    g.save();g.strokeStyle='rgba(104,78,46,.5)';g.lineWidth=5;
-    g.beginPath();g.ellipse(OUT_W/2,OUT_H/2,640,450,0,0,7);
-    g.stroke();g.restore();
+    /* v982 hard plaza ellipse outline deleted */
     /* v981 water/bridge/yard from actual plate textures.
        Lakes/river/sea are clipped to their exact collision
        shapes and filled with the real Ash City pond texture;
@@ -572,15 +587,18 @@
        deck centre open, water beside it solid. Plot yards are
        real grass/garden texture, never painted ellipses/rows,
        and the gate-to-street path is actual city stone. */
-    const waterTile981=texture981('water',96,84);
+    const waterTile981=texture981('water',64,56);
+    const shoreTile982=texture981('ironGround',60,50);
     const shore981=(pathFn,bbox)=>{
-      g.save();pathFn(1.09);g.fillStyle='#dcc492';g.fill();
-      pathFn(1.03);g.fillStyle='#e8d7a8';g.fill();
-      pathFn(.985);g.clip();
-      if(!fillTex981(g,waterTile981,bbox[0],bbox[1],bbox[2],
-        bbox[3],96,84)){g.fillStyle='#2e7ab8';
-        g.fillRect(bbox[0],bbox[1],bbox[2]-bbox[0],
-          bbox[3]-bbox[1])}
+      /* v982 shore is actual Ironhollow ground texture clipped
+         to the bank, never solid sand-colour painted bands */
+      g.save();pathFn(1.09);g.clip();
+      fillTex981(g,shoreTile982,bbox[0]-90,bbox[1]-90,
+        bbox[2]+90,bbox[3]+90,60,50);
+      g.restore();
+      g.save();pathFn(.985);g.clip();
+      fillTex981(g,waterTile981,bbox[0],bbox[1],bbox[2],
+        bbox[3],64,56);
       g.restore();
     };
     if(typeof outWater==='function')
@@ -611,17 +629,17 @@
           const maxY=Math.max(...w.pts.map(pt=>pt[1]))+220;
           if(maxY<vy0||minY>vy1)continue;
           g.save();g.lineCap='round';g.lineJoin='round';
-          g.strokeStyle='#dcc492';g.lineWidth=w.w+58;
+          g.strokeStyle=(shoreTile982&&g.createPattern)?g.createPattern(shoreTile982,'repeat'):'rgba(0,0,0,0)';g.lineWidth=w.w+58; /* v982 textured bank */
           g.beginPath();w.pts.forEach((pt,i)=>
             i?g.lineTo(pt[0],pt[1]):g.moveTo(pt[0],pt[1]));
           g.stroke();g.restore();
           g.save();g.lineCap='round';g.lineJoin='round';
-          g.strokeStyle='#fff';g.lineWidth=w.w-8;
+          g.strokeStyle=(waterTile981&&g.createPattern)?g.createPattern(waterTile981,'repeat'):'rgba(0,0,0,0)';g.lineWidth=w.w-8;
           g.beginPath();w.pts.forEach((pt,i)=>
             i?g.lineTo(pt[0],pt[1]):g.moveTo(pt[0],pt[1]));
           g.stroke();
           g.globalCompositeOperation='source-atop';
-          fillTex981(g,waterTile981,vx0,minY,vx1,maxY,96,84);
+          fillTex981(g,waterTile981,vx0,minY,vx1,maxY,64,56);
           g.restore();
         }
       }
@@ -632,21 +650,11 @@
       g.save();
       g.fillStyle='rgba(20,26,12,.34)';
       g.beginPath();g.ellipse(bx+16,by+18,168,520,0,0,7);g.fill();
-      g.fillStyle='#8a6f4a';
-      g.fillRect(bx-146,Math.max(by-620,vy0),292,
-        Math.min(by+620,vy1)-Math.max(by-620,vy0));
       g.restore();
-      stone978(g,bx-132,Math.max(by-620,vy0),bx+132,
+      /* v982 deck is actual city stone texture only; brown slab,
+         painted stripes and highlight rectangles deleted */
+      stone978(g,bx-146,Math.max(by-620,vy0),bx+146,
         Math.min(by+620,vy1),true);
-      g.save();g.fillStyle='rgba(104,78,46,.55)';
-      for(let yy=by-590;yy<=by+590;yy+=88)
-        if(yy>vy0&&yy<vy1)g.fillRect(bx-132,yy,264,7);
-      g.fillStyle='rgba(255,240,200,.35)';
-      g.fillRect(bx-132,Math.max(by-620,vy0),10,
-        Math.min(by+620,vy1)-Math.max(by-620,vy0));
-      g.fillRect(bx+122,Math.max(by-620,vy0),10,
-        Math.min(by+620,vy1)-Math.max(by-620,vy0));
-      g.restore();
     }
     if(typeof activePlots959==='function'&&
        typeof plotPos==='function')
@@ -657,14 +665,9 @@
           const q=plotPos(d,p);
           if(q.x+260<vx0||q.x-260>vx1||
              q.y+470<vy0||q.y-220>vy1)continue;
-          g.save();g.beginPath();
-          g.ellipse(q.x,q.y+8,178,168,0,0,7);g.clip();
-          fillTex981(g,texture981(
-            d%3===0?'grainGrass':'rootGrass',128,128),
-            q.x-178,q.y-160,q.x+178,q.y+176,128,128);
-          g.fillStyle='rgba(214,178,110,.16)';
-          g.fillRect(q.x-178,q.y-160,356,336);
-          g.restore();
+          /* v982 hard yard ellipse + tint rectangle deleted:
+             the house apron is the scene's own empty ground and
+             yard props are separate depth entities, like city */
           stone978(g,q.x-36,q.y+30,q.x+36,q.y+440,true);
         }
       }
@@ -766,7 +769,10 @@
   function houseGeom980(type){
     const spec=houseSpec980(type),box=spec[1];
     const aspect=(box[3]-box[1])/(box[2]-box[0]);
-    const w=Math.min(330,350/aspect);
+    /* v982 Ash City scale: city pieces draw at ~1.47x source,
+       settlements ~1.42x; outside houses were capped 330 and
+       read small/simple beside hero. Same scale, plot-capped. */
+    const w=Math.min(400,(box[2]-box[0])*1.30,440/aspect);
     return{spec,w,h:w*aspect,entrance:spec[2]};
   }
   /* v981 composite exactly like Ash City/settlements: the
@@ -780,8 +786,13 @@
   const APRON981=72;
   function pieceCanvas980(spec){
     const img=plate959(spec[0]);
+    const empty982=emptyPlate982(spec[0]);
     if(!img||typeof plateReady!=='function'||!plateReady(img))
       return null;
+    /* v982 wait for empty ground too, exactly like city pieces
+       join only when both plates are ready; never fall back to
+       the original plate apron with the house baked inside */
+    if(empty982&&!plateReady(empty982))return null;
     const box=spec[1],key=spec[0]+'|'+box.join(',');
     if(pieceCache980.has(key))return pieceCache980.get(key);
     if(typeof document==='undefined'||!document.createElement)
@@ -796,7 +807,7 @@
     const c=document.createElement('canvas');c.width=aw;c.height=ah;
     const g=c.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(img,ax0,ay0,aw,ah,0,0,aw,ah);
+    g.drawImage(empty982||img,ax0,ay0,aw,ah,0,0,aw,ah); /* v982 building-empty apron */
     /* feather only the outer apron edge into outside ground */
     const m=document.createElement('canvas');m.width=aw;m.height=ah;
     const mg=m.getContext('2d');
@@ -831,7 +842,13 @@
     pmg.fillStyle=pgrad;pmg.fillRect(0,0,w,h);
     pg.globalCompositeOperation='destination-in';
     pg.drawImage(pm,0,0);
-    const out={canvas:c,piece:pc,ax0,ay0,aw,ah,box};
+    /* v982 complete house precomposited once (empty apron +
+       piece aligned) = one blit per building, city FPS method */
+    const full=document.createElement('canvas');
+    full.width=aw;full.height=ah;
+    const fg=full.getContext('2d');
+    fg.drawImage(c,0,0);fg.drawImage(pc,x0-ax0,y0-ay0);
+    const out={canvas:c,piece:pc,full,ax0,ay0,aw,ah,box};
     pieceCache980.set(key,out);
     while(pieceCache980.size>28)
       pieceCache980.delete(pieceCache980.keys().next().value);
@@ -862,8 +879,7 @@
     x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&
       perfScale<.82)?'medium':'high'; /* v981 FPS: bodies stay sharp, downsample medium only while struggling */
     if(topFrac===0&&botFrac===1&&leftFrac===0&&rightFrac===1){
-      x.drawImage(comp.canvas,dx,dy,dw,dh);
-      x.drawImage(comp.piece,cx-w/2,base-h,w,h);
+      x.drawImage(comp.full||comp.canvas,dx,dy,dw,dh); /* v982 one blit */
     }else{
       /* real apron ground whole, then only this stage's band
          of the actual piece: future stages never appear */
@@ -889,7 +905,7 @@
   function pathCanvas981(dx,len){
     const key=Math.round(dx/4)+'|'+len;
     if(pathCache981.has(key))return pathCache981.get(key);
-    const tile=texture981('stone',90,135);
+    const tile=texture981('stone',60,90);
     if(!tile||typeof document==='undefined')return null;
     const W981=Math.abs(dx)+150,H981=len+60;
     const c=document.createElement('canvas');
@@ -901,7 +917,7 @@
     g.lineTo(ex+38,len*.55);g.lineTo(gx+42,len);
     g.lineTo(gx-42,len);g.lineTo(ex-38,len*.55);
     g.closePath();g.clip();
-    fillTex981(g,tile,0,0,W981,H981,90,135);
+    fillTex981(g,tile,0,0,W981,H981,60,90);
     g.restore();
     g.save();g.strokeStyle='rgba(104,78,46,.5)';g.lineWidth=3;
     g.beginPath();g.moveTo(ex-38,0);g.lineTo(ex-38,len*.55);
@@ -2272,6 +2288,12 @@
     return prevInteract959();
   };
 
+  window.__outsideReset982={emptyGroundApron982:true,
+    stageHouseLeakDeleted982:true,cityScaleHouses982:true,
+    nativeTextureScale982:true,simpleBridgeShoreYardDeleted982:true,
+    completeHouseOneBlit982:true,stageDesignAtStageStart982:true,
+    tenPlotsPerDistrict982:true,districtsConnectedDistinct982:true,
+    gapsOpen982:true,invisibleWallsDeleted982:true,extraButton:false};
   window.__outsideReset981={exactCitySettlementComposite981:true,
     sameSourceGroundApron981:true,matteEdgeDeleted981:true,
     actualTextureMap981:true,simplePaintingDeleted981:true,
