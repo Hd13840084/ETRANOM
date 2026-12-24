@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const mod=fs.readFileSync('assets/bag-atlas-v874.js','utf8');
-assert(html.includes('bag-atlas-v874')&&html.includes('FPS — • v881'));
+assert(html.includes('bag-atlas-v874')&&html.includes('FPS — • v882'));
 assert(html.includes('assets/bag-atlas-v874.js?v=874'));
 let panel='';
 const sandbox={console,IT:'<div class="item">',
