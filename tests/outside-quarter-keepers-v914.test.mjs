@@ -3,10 +3,10 @@ import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-quarter-keepers-v914.js');
-assert.match(idx,/2026-12-24-outside-connected-v953/);
+assert.match(idx,/2026-12-24-outside-connected-v954/);
 assert.match(idx,/outside-quarter-keepers-v914\.js\?v=914/);
 /* v912 quarter script must really load: v911 tag closed, order kept */
-assert.match(idx,/outside-districts-identity-v911\.js\?v=953"><\/script><script defer src="assets\/outside-district-quarters-v912\.js\?v=914"><\/script><script defer src="assets\/outside-quarter-hearts-v913\.js\?v=914"><\/script><script defer src="assets\/outside-quarter-keepers-v914\.js\?v=914"><\/script>/);
+assert.match(idx,/outside-districts-identity-v911\.js\?v=954"><\/script><script defer src="assets\/outside-district-quarters-v912\.js\?v=914"><\/script><script defer src="assets\/outside-quarter-hearts-v913\.js\?v=914"><\/script><script defer src="assets\/outside-quarter-keepers-v914\.js\?v=914"><\/script>/);
 /* 50 named living keepers, one per quarter heart */
 for(const name of ['قایق‌بان ساحل بید','فانوس‌بان دریاچه شمالی','زنبوردار باغ زنبور','باغبان آبشار باغ','واگن‌بان واگن آهن','دیده‌بان قله چراغ','نگهبان ستون شکسته','رازبان خرابه','کشاورز گندم طلایی','خرمن‌بان خرمن‌گاه','اسکله‌بان اسکله نمک','ساحل‌بان موج آرام','بیدبان بید رود','رودبان دهانه رود','دیواربان دیوار نگهبان','دیده‌بان تاج','گل‌بان گل شب‌تاب','خادم تالار بلور','میدان‌دار میدان تاج','دربان قصر خاکستر'])
   assert.ok(mod.includes(name),name);

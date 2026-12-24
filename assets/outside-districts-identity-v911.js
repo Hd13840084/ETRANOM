@@ -1,4 +1,9 @@
-/* v911 outside-city redesign: the 10 housing districts are
+/* v954 root fix: v953 border-crossing props referenced
+   top/r outside their scope, so this whole identity layer
+   threw while loading and no district entrance, identity
+   avenue or border pair ever appeared. The district rect and
+   row are now derived inside props911 itself.
+   v911 outside-city redesign: the 10 housing districts are
    categorized, named places with a physical entrance and their
    own identity/content, exactly like the 10 danger regions are
    categorized by identity -- not one dark empty plot grid.
@@ -33,6 +38,7 @@
     return{x:r.x+2030,y:top?r.y+r.h-260:r.y+260,dir:top?-1:1};
   }
   function props911(d){
+    const r=districtRect(d),top=d<=5;
     const e=entrance911(d),id=ID911[d-1],out=[];
     /* entrance arch: posts + fence wings + lanterns + flowers,
        centre of the lane completely open */
@@ -177,6 +183,7 @@
     identityAvenues:10,entrancePanel:true,contentPerDistrict:5,
     brightNatural:true,depthEntities:true,footprintCollision:true,
     laneCentreOpen:true,borderCrossingIdentity:true,
+    identityLayerLoads:true,borderCentreOpen:true,
     districtsConnected:true,extraButton:false,newSql:false,
     richCityV291Applied:false,identity:ID911,entrance:entrance911,
     props:props911,panel:panel911};

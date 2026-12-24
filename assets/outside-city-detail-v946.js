@@ -1,4 +1,11 @@
-/* v946 outside city exactly like Ash City, rich not crowded.
+/* v954 connected districts: candidates946 only ever took
+   the hero's own district row, so at the horizontal border
+   the facing district's ten houses, courts, gardens and
+   neighbours vanished (and lost collision) instead of the
+   two distinct districts meeting like the settlements.
+   Near the border both rows are candidates now; courts and
+   promenade inherit this through base946.candidates.
+   v946 outside city exactly like Ash City, rich not crowded.
    Eron: outside felt crowded yet simple; add many NPCs,
    decorative buildings and decorative things, full of detail
    exactly like the city. This stage composes the city method
@@ -184,13 +191,17 @@
   }
   function candidates946(px,py){
     const col=Math.min(4,Math.max(0,Math.floor(px/(OUT_W/5))));
-    const row=py<OUT_H/2?0:1,cols=[col];
+    const row=py<OUT_H/2?0:1,cols=[col],rows=[row];
     const localX=px-col*(OUT_W/5);
     if(localX<1100&&col>0)cols.push(col-1);
     if(localX>OUT_W/5-1100&&col<4)cols.push(col+1);
+    /* v954 districts connected: near the horizontal border
+       the facing row's houses/courts/gardens/neighbours are
+       candidates too, drawn and solid, never a seam */
+    if(Math.abs(py-OUT_H/2)<1100)rows.push(1-row);
     const out=[];
-    for(const c of cols){
-      const d=row*5+c+1,r=districtRect(d);
+    for(const rw of rows)for(const c of cols){
+      const d=rw*5+c+1,r=districtRect(d);
       const q=Math.min(5,Math.max(1,
         Math.floor((py-r.y-260)/1760)+1));
       for(let qq=Math.max(1,q-1);qq<=Math.min(5,q+1);qq++)
@@ -428,7 +439,8 @@
     depthEntities:true,footprintCollision:true,
     entranceNotchOpen:true,roadCentreOpen:true,
     plotGatesOpen:true,analyticCandidates:true,districtIdentityCourts:true,
-    districtIdentityGardens:true,
+    districtIdentityGardens:true,borderCandidatesBothRows:true,
+    decorativeHousesPerDistrict:10,
     nearPriorityCap:28,extraButton:false,newSql:false,
     richCityV291Applied:false,building:building946,
     neighbour:neighbour946,quarters946:QUARTERS946,

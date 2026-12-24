@@ -1,4 +1,10 @@
-/* v953 Eron: districts connected, all distinct like the
+/* v954 next real stage from pushed v953, no duplicate:
+   the v953 identity layer crashed on load (top/r out of
+   scope in props911) so entrances/avenues/border identity
+   never appeared, and detail candidates ignored the facing
+   district row at the horizontal border. Both roots fixed
+   in v911/v946; lanes, ten houses and exact collision kept.
+   v953 Eron: districts connected, all distinct like the
    three settlements exactly, ten houses per district, gaps
    open, invisible walls deleted, richer. v952 lane guarantee
    ran the full district height, so it also erased the drawn
@@ -79,7 +85,8 @@
     courtDetailSoft:true,richSoftDetail:true,
     streetsMeetAtBorder:true,connectorAvenueOpen:true,
     laneScopedToFenceBands:true,buildingBaseSolid:true,
-    districtIdentityCourts:true,lane:lane952,
+    districtIdentityCourts:true,identityLayerLoads:true,
+    borderCandidatesBothRows:true,lane:lane952,
     extraButton:false,newSql:false,
     richCityV291Applied:false};
 })();
