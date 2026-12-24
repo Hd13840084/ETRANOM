@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v970/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=970/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v971/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=971/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['builderDoneNotice970:true',
   'doneNoticeOncePerStage970:true',

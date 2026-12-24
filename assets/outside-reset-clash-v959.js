@@ -968,8 +968,19 @@
   findNear=function(){
     if(scene!=='outside')return prevNear959();
     const prev=prevNear959();
+    /* v971 drawn-target allowlist: the clean reset filtered
+       every legacy target, but it also dropped targets the
+       clean set itself draws — the quarter-hall entrance
+       ring (v951 outsideHallEnter919), the carpenter
+       workshop building (v891) and the player's finished
+       own house (v894) — so their rings/labels were visible
+       yet the existing interact button did nothing there.
+       Restore exactly those drawn targets; undrawn legacy
+       gathering/heart/street targets stay deleted. */
     const keep=['plot','outsideGate','jobTower844','npc',
       'outsideEntrance911','outsideQuarterHall917',
+      'outsideHallEnter919','outsideWorkshop891',
+      'outsideHouse894',
       'outsideCityDetailBuilding946','outsideCityDetailNpc946'];
     if(prev&&keep.includes(prev.type))return prev;
     const pq=typeof plotAt==='function'?
@@ -989,6 +1000,10 @@
     return prevInteract959();
   };
 
+  window.__outsideReset971={drawnTargetsRestored971:true,
+    hallEntranceTarget971:true,workshopTarget971:true,
+    ownHouseTarget971:true,undrawnLegacyTargetsDeleted971:true,
+    extraButton:false};
   window.__outsideReset970={builderDoneNotice970:true,
     doneNoticeOncePerStage970:true,
     doneNoticePanelNotDoubled970:true,extraButton:false};
