@@ -1,4 +1,22 @@
-/* v1060 instant confirm never abandons on a busy server:
+/* v1061 ambiguous busy-server reply never double-spends:
+   v1060 retried every transient confirm, but a 504/abort/
+   lost body after the server committed is ambiguous for
+   non-idempotent taps (mail send, home/guild spend, market
+   list/bid, echo create, house deliver): resending could
+   apply the same tap twice and deduct twice. Errors now
+   split not-sent (no token/auth/rate-limit: safe retry)
+   from ambiguous (gateway/timeout/fetch/body: may have
+   committed). Idempotent confirms still retry; ambiguous
+   non-idempotent taps are never resent or rolled back --
+   read-only state reconciles home/guild/world-boss/house
+   (applied -> success, missing -> one safe resend, unknown
+   -> calm poll), mail/market/echo keep the optimistic tap
+   with no second send. No slow/in-progress toast, coins
+   once. Preserve instant purchases/actions, carpenter 20
+   select, instant permanent no-lag save, 50 bridges,
+   approved NEW 20x5, 10 plots/district, no extra button,
+   resources untouched, rich-city v291 not applied.
+   v1060 instant confirm never abandons on a busy server:
    confirm1045 gave up after 1 try (3 for idempotent) and
    rolled the tap back on a transient 504, house RPC gave up
    after 2 and houseConfirm/deliver kept the optimistic state
@@ -5047,10 +5065,13 @@ v1022 Eron bridges still warped/unnatural, too few,
       let j=null,bodyErr1054=null;
       try{j=await r.json()}catch(e){bodyErr1054=e}
       if(bodyErr1054&&r.status!==204)
-        return{data:null,error:new Error(
-          'timeout: response body incomplete')};
-      if(!r.ok)return{data:null,error:new Error(
-        (j&&(j.message||j.msg))||('HTTP '+r.status))};
+        return{data:null,error:tagErr1061(new Error(
+          'timeout: response body incomplete'),true)};
+      if(!r.ok){const e1061=new Error(
+        (j&&(j.message||j.msg))||('HTTP '+r.status));
+        tagErr1061(e1061,![401,403,429].includes(r.status)&&
+          transient1044(e1061));
+        return{data:null,error:e1061}}
       return{data:j,error:null};
     }finally{if(t)clearTimeout(t);
       if(signal1042)signal1042.removeEventListener('abort',onAbort1042)}
@@ -5332,8 +5353,16 @@ v1022 Eron bridges still warped/unnatural, too few,
    and no "in progress"/"server slow" toast can reach Eron. */
 (function(){
   const wait1044=ms=>new Promise(r=>setTimeout(r,ms));
-  const transient1044=e=>/\b(502|503|504)\b|gateway|timeout|timed out|fetch|network|load failed|abort|session|jwt|401|unauthorized/i
+  const transient1044=e=>/\b(429|502|503|504)\b|gateway|timeout|timed out|fetch|network|load failed|abort|session|jwt|401|403|unauthorized|rate limit/i
     .test(String(e&&e.message||e||''));
+  /* v1061 not-sent = request provably never executed (safe
+     to resend); ambiguous = may have committed server-side */
+  const notSent1044=e=>!!(e&&(e.notSent1061||
+    /session|jwt|\b401\b|\b403\b|\b429\b|unauthorized|rate limit/i
+      .test(String(e.message||e||''))));
+  const ambiguous1044=e=>transient1044(e)&&!notSent1044(e);
+  const tagErr1061=(e,amb)=>{try{e.ambiguous1061=!!amb;
+    e.notSent1061=!amb}catch(x){}return e};
   function token1044(){
     try{
       if(typeof cachedSession1030!=='function')return null;
@@ -5346,7 +5375,7 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   async function rpc1044(fn,args,ms){
     const tok=token1044();
-    if(!tok)throw new Error('session refresh pending');
+    if(!tok)throw tagErr1061(new Error('session refresh pending'),false);
     const ctl=typeof AbortController!=='undefined'?
       new AbortController():null;
     const t=ctl?setTimeout(()=>ctl.abort(),ms||7000):null;
@@ -5427,15 +5456,21 @@ v1022 Eron bridges still warped/unnatural, too few,
           if(attempt===0&&/insufficient|not enough|missing/i
                .test(m)&&!window.__instantPending1044){
             await realFlush1044();continue}
+          if(ambiguous1044(r.error))
+            /* v1061 may have committed: never resend the
+               carpenter choice/deliver, reconcile read-only */
+            return{ok:false,missing:false,offline:true,
+              ambiguous1061:true,error:r.error};
           if(transient1044(r.error)){
-            /* v1060 busy gateway never abandons the carpenter
-               choice/stage confirm; calm retry behind hero */
             if(window.__etranomRefresh1030)
               window.__etranomRefresh1030().catch(()=>{});
             await wait1044(Math.min(60000,
               800*Math.pow(2,Math.min(attempt,6))));continue}
           return{ok:false,missing:false,error:r.error};
         }catch(e){
+          if(ambiguous1044(e))
+            return{ok:false,missing:false,offline:true,
+              ambiguous1061:true,error:e};
           if(transient1044(e)){
             if(window.__etranomRefresh1030)
               window.__etranomRefresh1030().catch(()=>{});
@@ -5491,9 +5526,14 @@ v1022 Eron bridges still warped/unnatural, too few,
           break;
         }catch(e){
           if(!accountCurrent502(uid))return;
+          if(ambiguous1044(e)){
+            /* v1061 market tap may have committed: keep the
+               optimistic buy/list/bid, never send it twice,
+               no rollback, no slow/in-progress toast */
+            if(typeof save==='function')save();
+            break;
+          }
           if(transient1044(e)){
-            /* v1060 instant market tap stays; confirm retries
-               calmly, no rollback, no slow/in-progress toast */
             if(window.__etranomRefresh1030)
               window.__etranomRefresh1030().catch(()=>{});
             await wait1044(Math.min(60000,
@@ -5534,6 +5574,11 @@ v1022 Eron bridges still warped/unnatural, too few,
           return row;
         }catch(e){
           if(!accountCurrent502(uid))return null;
+          if(ambiguous1044(e)){
+            /* v1061 echo tap may have committed: no resend */
+            if(typeof save==='function')save();
+            return null;
+          }
           if(transient1044(e)){
             if(window.__etranomRefresh1030)
               window.__etranomRefresh1030().catch(()=>{});
@@ -5910,8 +5955,17 @@ v1022 Eron bridges still warped/unnatural, too few,
 (function(){
   const wait1045=ms=>new Promise(r=>setTimeout(r,ms));
   const clone1045=v=>v==null?v:JSON.parse(JSON.stringify(v));
-  const transient1045=e=>/504|502|503|timeout|timed out|failed to fetch|network|abort|jwt|401|unauthorized|session/i
+  const transient1045=e=>/504|502|503|429|timeout|timed out|failed to fetch|network|abort|jwt|401|403|unauthorized|session|rate limit/i
     .test(String((e&&e.message)||e||''));
+  const notSent1045=e=>!!(e&&(e.notSent1061||
+    /session|jwt|\b401\b|\b403\b|\b429\b|unauthorized|rate limit/i
+      .test(String(e.message||e||''))));
+  const ambiguous1045=e=>transient1045(e)&&!notSent1045(e);
+  const tagErr1045=(e,amb)=>{try{e.ambiguous1061=!!amb;
+    e.notSent1061=!amb}catch(x){}return e};
+  if(typeof window!=='undefined')
+    window.__ambiguous1061={notSent:notSent1045,
+      ambiguous:ambiguous1045};
   const equal1059=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const enumKey1059=/^(district|plot|type|place|readyAt|startedAt|builtAt|at)$/;
   function rollbackValue1059(cur,before,after,key){
@@ -6029,7 +6083,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         tok=ses&&ses.access_token;
       }catch(e){}
     }
-    if(!tok)throw new Error('session token missing');
+    if(!tok)throw tagErr1045(new Error('session token missing'),false);
     const ctl=typeof AbortController!=='undefined'?
       new AbortController():null;
     const t=ctl?setTimeout(()=>ctl.abort(),7000):null;
@@ -6044,10 +6098,18 @@ v1022 Eron bridges still warped/unnatural, too few,
       let j=null,bodyErr1054=null;
       try{j=await r.json()}catch(e){bodyErr1054=e}
       if(bodyErr1054&&r.status!==204)
-        throw new Error('timeout: response body incomplete');
-      if(!r.ok)throw new Error(
+        throw tagErr1045(new Error(
+          'timeout: response body incomplete'),true);
+      if(!r.ok){const e1061=new Error(
         (j&&(j.message||j.msg))||('HTTP '+r.status));
+        throw tagErr1045(e1061,
+          ![401,403,429].includes(r.status)&&
+          transient1045(e1061))}
       return j;
+    }catch(e){
+      if(e&&e.ambiguous1061===undefined&&transient1045(e))
+        tagErr1045(e,!notSent1045(e));
+      throw e;
     }finally{if(t)clearTimeout(t)}
   }
   const queues1045={};
@@ -6117,6 +6179,37 @@ v1022 Eron bridges still warped/unnatural, too few,
           if(!transient1045(e))break;
           if(window.__etranomRefresh1030)
             window.__etranomRefresh1030().catch(()=>{});
+          if(!opts.idempotent&&ambiguous1045(e)){
+            /* v1061 this tap may already have committed:
+               never resend it and never roll it back (either
+               could double-spend/refund). Read-only state
+               decides: applied -> success, missing -> one
+               safe resend, unknown -> calm poll behind hero.
+               No reconcile route (mail send): keep the
+               optimistic tap, save it, send nothing twice. */
+            if(typeof opts.reconcile1061!=='function'){
+              if(typeof save==='function')save();
+              return{ambiguous1061:true};
+            }
+            let verdict=null;
+            for(let k=0;;k++){
+              await wait1045(Math.min(60000,
+                900*Math.pow(2,Math.min(k,6))));
+              if(uid&&typeof accountCurrent502==='function'&&
+                 !accountCurrent502(uid))return null;
+              try{verdict=await opts.reconcile1061()}
+              catch(x){verdict=null}
+              if(verdict&&(verdict.state==='applied'||
+                 verdict.state==='missing'))break;
+            }
+            if(verdict.state==='missing')continue;
+            const data=verdict.data||null;
+            if(opts.apply&&data)opts.apply(data);
+            if(typeof hud==='function')hud();
+            if(typeof save==='function')save();
+            if(opts.onOk)opts.onOk(data);
+            return data;
+          }
         }
       }
       if(uid&&typeof accountCurrent502==='function'&&
@@ -6197,6 +6290,18 @@ v1022 Eron bridges still warped/unnatural, too few,
          typeof renderAshHome==='function')
         renderAshHome(S.ashHome);
       return confirm1045('ashhome',fn,args,{snap1059:before,
+        reconcile1061:async()=>{
+          const r=await rpc1045(
+            'etranom_ash_home_get_v210',{p_buy:false});
+          const home=r&&(r.home||r);
+          const after=before.after1059&&before.after1059.ashHome;
+          if(equal1059(home,after))return{state:'applied',data:r};
+          if(equal1059(home,before.ashHome))
+            return{state:'missing'};
+          if(!before.ashHome&&home&&home.lv)
+            return{state:'applied',data:r};
+          return null;
+        },
         apply:r=>{ashHomeApply(r);
           if(typeof hud==='function')hud()},
         onOk:r=>{
@@ -6259,6 +6364,17 @@ v1022 Eron bridges still warped/unnatural, too few,
          typeof renderGuildHalls==='function')
         renderGuildHalls(g,S.guildHall);
       return confirm1045('guildhall',fn,args,{snap1059:before,
+        reconcile1061:async()=>{
+          const r=await rpc1045(
+            'etranom_guild_hall_get_v209',
+            {p_leader:g.leaderId,p_name:g.name||'انجمن'});
+          const hall=r&&(r.hall||r);
+          const after=before.after1059&&before.after1059.guildHall;
+          if(equal1059(hall,after))return{state:'applied',data:r};
+          if(equal1059(hall,before.guildHall))
+            return{state:'missing'};
+          return null;
+        },
         apply:r=>{guildHallApply(r);
           if(typeof hud==='function')hud()},
         onOk:r=>{
@@ -6394,6 +6510,14 @@ v1022 Eron bridges still warped/unnatural, too few,
       confirm1045('worldboss','etranom_wb_strike_v212',
         {p_week:typeof wbWeek==='function'?wbWeek():0,
          p_damage:dmg,p_name:profileName},{
+        reconcile1061:async()=>{
+          const r=await rpc1045('etranom_wb_state_v212',
+            {p_week:typeof wbWeek==='function'?wbWeek():0});
+          if(r&&(r.my_damage||0)>=dmg)
+            return{state:'applied',data:r};
+          if(r&&!(r.my_damage||0))return{state:'missing'};
+          return null;
+        },
         apply:r=>{
           if(r&&r.cooldown){
             S.hp=hpBefore;
@@ -6432,6 +6556,34 @@ v1022 Eron bridges still warped/unnatural, too few,
   const stageSec1045=(type,stage)=>Math.round(
     [60,120,180,300,420][stage-1]*
     (1+(Math.max(1,type)-1)*.25));
+  async function reconcileHouse1061(before){
+    /* v1061 read-only authoritative house state: applied if
+       server build matches the optimistic tap, missing if it
+       still matches the pre-tap build, else unknown */
+    try{
+      const r=await rpc1045('etranom_house_state_v963',{});
+      const b=r&&r.build,del=(r&&r.delivered)||{};
+      const cur=S.houseBuild,pre=before&&before.houseBuild;
+      const same=(x,y)=>!!x&&!!y&&
+        (x.type||x.house_type)===(y.type||y.house_type)&&
+        (x.stage||0)===(y.stage||0)&&
+        !!x.complete===!!y.complete;
+      if(b&&cur&&same(b,cur)){
+        const want=cur.delivered||{};
+        const keys=new Set([...Object.keys(want),
+          ...Object.keys(del)]);
+        let delOk=true;
+        for(const k of keys)
+          if((del[k]||0)<(want[k]||0))delOk=false;
+        if(delOk)return'applied';
+      }
+      if(!b&&!cur)return'applied';
+      if((!b&&pre&&!pre.type)||(b&&pre&&same(b,pre)))
+        return'missing';
+      if(!b&&cur&&cur.type)return'missing';
+      return null;
+    }catch(e){return null}
+  }
   function houseConfirm1045(fn,args,before,errMsg){
     captureSnap1059(before);
     return queue1045('house',async()=>{
@@ -6439,9 +6591,19 @@ v1022 Eron bridges still warped/unnatural, too few,
       for(let i1060=0;;i1060++){
         r=typeof houseRpc255==='function'?
           await houseRpc255(fn,args):{ok:false,missing:true};
+        if(r&&r.ambiguous1061){
+          /* v1061 carpenter choice/stage may have committed:
+             read-only house state decides, never resend blind */
+          const verdict=await reconcileHouse1061(before);
+          if(verdict==='applied'){r={ok:true,data:null};break}
+          if(verdict==='missing')continue;
+          await wait1045(Math.min(60000,
+            1000*Math.pow(2,Math.min(i1060,6))));
+          r={ok:false,missing:false,offline:true,
+            ambiguous1061:true};
+          continue;
+        }
         if(!(r&&r.offline&&!r.missing))break;
-        /* v1060 offline confirm retries behind hero, the
-           carpenter choice/stage is never left unconfirmed */
         await wait1045(Math.min(60000,
           1000*Math.pow(2,Math.min(i1060,6))));
         if(before&&before.plot&&
@@ -6554,6 +6716,14 @@ v1022 Eron bridges still warped/unnatural, too few,
                 'etranom_house_build_deliver_v253',
                 {p_stage:stage,p_material:mv.key,
                  p_amount:mv.take}):{ok:false,missing:true};
+            if(r&&r.ambiguous1061){
+              const verdict=await reconcileHouse1061(before);
+              if(verdict==='applied'){r={ok:true,data:null};break}
+              if(verdict==='missing')continue;
+              await wait1045(Math.min(60000,
+                1000*Math.pow(2,Math.min(i1060,6))));
+              continue;
+            }
             if(!(r&&r.offline&&!r.missing))break;
             await wait1045(Math.min(60000,
               1000*Math.pow(2,Math.min(i1060,6))));
@@ -7428,6 +7598,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     extraButton:false,newSql:false,richCityV291Applied:false};
   window.__v1057={keepaliveThroughWrappers1057:true,keepaliveStartsImmediately1057:true,parallelKeepaliveFlight1057:true,accountPendingDirectSaveBlocked1057:true,claimWaitsAccount1057:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1057:true};
   window.__v1058={carpenterPlanSurvivesClaimFlushRetry1058:true,claimPendingThroughFlushRetry1058:true,claimTransientRetryKeepsPlan1058:true,houseRollbackNoResurrect1058:true,realFlushWaitsSave1058:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1058:true};
+  window.__v1061={ambiguousNeverResends1061:true,notSentSafeRetry1061:true,reconcileReadOnly1061:true,coinsOnce1061:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1061:true};
   window.__v1060={instantConfirmNeverAbandons1060:true,houseConfirmNeverAbandons1060:true,marketEchoConfirmNeverAbandons1060:true,lateReplyMergesPendingProgress1060:true,transientNeverRollsBack1060:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1060:true};
   window.__v1059={claimSuccessKeepsPendingProgress1059:true,claimRetryDeductsCurrent1059:true,resumePreTapDeductsOnce1059:true,instantRollbackDelta1059:true,marketRollbackDelta1059:true,progressDuringConfirmSurvives1059:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1059:true};
   window.__v1056={entryRetryNeverExpires1056:true,refreshRearm1056:true,accountRetryNeverExpires1056:true,authRetryRearm1056:true,pendingClaimWatcher1056:true,pendingClaimRestoresPlot1056:true,freshStartClearsBackup1056:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1056:true};
