@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v986/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v987/);
 assert.match(idx,/outside-districts-identity-v911\.js\?v=959/);
-assert.match(idx,/outside-city-detail-v946\.js\?v=983/);
+assert.match(idx,/outside-city-detail-v946\.js\?v=987/);
 assert.match(idx,/outside-connected-v952\.js\?v=958/);
 
 const districtRect=d=>({x:((d-1)%5)*4096,

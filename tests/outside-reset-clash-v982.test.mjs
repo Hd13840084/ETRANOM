@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v986/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=986/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v987/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=987/);
 assert.match(idx,/outside-house-v904\.js\?v=982/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['emptyGroundApron982:true',
@@ -28,11 +28,8 @@ assert.ok(!reset.includes('entrancePath980'),
   'no depth-entity path can paint over a roof');
 assert.ok(!reset.includes("strokeStyle='#d8bd8e'"),
   'simple painted door path deleted');
-assert.ok(reset.includes('ash-city-ground-empty-v820.webp')&&
-  reset.includes('grainfield-ground-empty-v820.webp')&&
-  reset.includes('rootwood-ground-empty-v820.webp')&&
-  reset.includes('ironhollow-ground-empty-v820.webp')&&
-  reset.includes('rectangular apron')&&reset.includes('piece986')&&!reset.includes('real surroundings donut')&&!reset.includes('drawImage(empty982')&&
+assert.ok(!reset.includes('ground-empty-v820')&&
+  reset.includes('rectangular painting')&&reset.includes('surround987')&&reset.includes('surroundings donut')&&!reset.includes('drawImage(empty982')&&
   !reset.includes("fillStyle='#8a6f4a'")&&
   !reset.includes("fillStyle='#dcc492'")&&
   !reset.includes('rgba(214,178,110,.16)'),

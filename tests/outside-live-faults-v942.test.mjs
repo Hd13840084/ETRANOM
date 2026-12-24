@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v986/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v987/);
 assert.match(idx,/outside-live-faults-v942\.js\?v=942/);
 /* frame-gated throttles: ms alone collapsed at FPS1 */
 assert.match(idx,/miniFrame942/);

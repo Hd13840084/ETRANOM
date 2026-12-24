@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v986/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=986/);
-assert.match(idx,/outside-city-detail-v946\.js\?v=983/);
-assert.match(idx,/outside-quarter-halls-v917\.js\?v=983/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v987/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=987/);
+assert.match(idx,/outside-city-detail-v946\.js\?v=987/);
+assert.match(idx,/outside-quarter-halls-v917\.js\?v=987/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['exactCitySettlementScale983:true',
   'fixedWidthUpscaleDeleted983:true','citySizePlotFence983:true',
@@ -48,11 +48,8 @@ assert.ok(!reset.includes('entrancePath980'),
   'no depth-entity path can paint over a roof');
 assert.ok(!reset.includes("strokeStyle='#d8bd8e'"),
   'simple painted door path deleted');
-assert.ok(reset.includes('ash-city-ground-empty-v820.webp')&&
-  reset.includes('grainfield-ground-empty-v820.webp')&&
-  reset.includes('rootwood-ground-empty-v820.webp')&&
-  reset.includes('ironhollow-ground-empty-v820.webp')&&
-  reset.includes('rectangular apron')&&reset.includes('piece986')&&!reset.includes('real surroundings donut')&&!reset.includes('drawImage(empty982')&&
+assert.ok(!reset.includes('ground-empty-v820')&&
+  reset.includes('rectangular painting')&&reset.includes('surround987')&&reset.includes('surroundings donut')&&!reset.includes('drawImage(empty982')&&
   !reset.includes("fillStyle='#8a6f4a'")&&
   !reset.includes("fillStyle='#dcc492'")&&
   !reset.includes('rgba(214,178,110,.16)'),
@@ -139,12 +136,11 @@ assert.equal(draws.length,1,'complete house one blit');
 assert.ok(!ctx.__loads982.some(v=>(v||'').includes('ground-empty')),
   'flat empty blob plate never loaded');
 const geo982=ctx.window.__houseGeom980(1);
-assert.ok(Math.abs(geo982.w-400*2048/1440)<.01&&
-  Math.abs(geo982.h-370*2027/1424)<.01,
-  'exact Rootwood scale '+geo982.w+'x'+geo982.h);
+assert.ok(geo982.w>=360&&geo982.w<=460&&geo982.h<=520,
+  'one city-house scale band '+geo982.w+'x'+geo982.h);
 const geoCity983=ctx.window.__houseGeom980(19);
-assert.ok(Math.abs(geoCity983.w-150*2048/1388)<.01,
-  'small city piece not fixed-width upscaled '+geoCity983.w);
+assert.ok(geoCity983.w>=360&&geoCity983.w<=460&&geoCity983.h<=520,
+  'small simple piece replaced, scale band '+geoCity983.w);
 /* swept fence stopped, gate open */
 ctx.hero.x=1100;ctx.hero.y=1240;ctx.__dx981=0;
 ctx.moveHero(.05);

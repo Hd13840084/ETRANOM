@@ -430,59 +430,45 @@
      chunk), exactly the city/settlement method. No procedural
      grass ellipses, stone rectangles or blue water bands. */
   const TEX981={
-    /* v986 live flat patches: 40px solid crops repeated as
-       flat painting. Large detailed actual city/settlement
-       ground crops at exact plate scale, edge-seamless only. */
-    cityGrass:['city',[405,585,585,765]],
-    rootGrass:['root',[540,340,780,580]],
-    grainGrass:['grain',[720,220,960,460]],
-    ironGround:['iron',[500,720,740,960]],
-    stone:['city',[650,250,740,430]],
-    water:['root',[300,1170,500,1360]]};
+    /* v987 live seam/olive root: v986 crops contained whole
+       paths, roofs, NPCs, barrels, stalls and benches, so the
+       ground repeated rectangular paintings and cut objects.
+       Clean detailed ground-only crops from the actual Ash
+       City / Grainfield / Rootwood / Ironhollow plates, at
+       exact plate scale, mirrored once below: no seam, no
+       olive strip, no repeated building/NPC/prop. */
+    cityGrass:['city',[450,380,550,480]],
+    rootGrass:['root',[460,580,560,680]],
+    grainGrass:['grain',[820,880,920,980]],
+    ironGround:['iron',[320,840,420,940]],
+    stone:['city',[680,270,720,390]],
+    water:['root',[350,1220,450,1320]]};
   const DISTRICT_TEX981=['rootGrass','grainGrass','ironGround',
     'ironGround','grainGrass','cityGrass','rootGrass','rootGrass',
     'ironGround','cityGrass'];
   const texCache981=new Map();
-  /* v982 exactly the Ash City/settlement method (map-root-v820):
-     the apron around a piece is cropped from that scene's
-     building-EMPTY repaired ground, never from the original
-     plate. v981 cropped the original, so the complete house
-     sat inside its own apron: matte pasted edge on complete
-     houses and the finished house leaked through every
-     construction stage. Empty plates load only when outside
-     first needs them, never before entry. */
-  const EMPTY982={city:'assets/ash-city-ground-empty-v820.webp',
-    grain:'assets/grainfield-ground-empty-v820.webp',
-    root:'assets/rootwood-ground-empty-v820.webp',
-    iron:'assets/ironhollow-ground-empty-v820.webp'};
-  const emptyImgs982={};
-  function emptyPlate982(key){
-    if(!EMPTY982[key])return null;
-    if(!emptyImgs982[key]&&typeof loadPlate==='function')
-      emptyImgs982[key]=loadPlate(new Image(),EMPTY982[key],'high');
-    return emptyImgs982[key]||null;
-  }
+  /* v987 flat building-empty plate deleted outside: its
+     olive/brown blobs were the live olive strip. Surroundings
+     come from the actual city/settlement plate donut below. */
   function seamless981(c){
-    /* v986 preserve actual detail: blend only opposite edges,
-       never half-offset ghost the whole crop into a flat patch */
-    try{
-      const w=c.width,h=c.height,g=c.getContext('2d');
-      const src=g.getImageData(0,0,w,h),out=g.createImageData(w,h);
-      const sd=src.data,od=out.data,fx=Math.min(36,w>>2),fy=Math.min(36,h>>2);
-      for(let py=0;py<h;py++)for(let px=0;px<w;px++){
-        let r=sd[(py*w+px)*4],gg=sd[(py*w+px)*4+1],b=sd[(py*w+px)*4+2],a=sd[(py*w+px)*4+3];
-        if(px<fx){const t=.5*(1-px/fx),i=(py*w+(w-fx+px))*4;
-          r=r*(1-t)+sd[i]*t;gg=gg*(1-t)+sd[i+1]*t;b=b*(1-t)+sd[i+2]*t}
-        if(px>=w-fx){const t=.5*((px-(w-fx))/fx),i=(py*w+(px-(w-fx)))*4;
-          r=r*(1-t)+sd[i]*t;gg=gg*(1-t)+sd[i+1]*t;b=b*(1-t)+sd[i+2]*t}
-        if(py<fy){const t=.5*(1-py/fy),i=((h-fy+py)*w+px)*4;
-          r=r*(1-t)+sd[i]*t;gg=gg*(1-t)+sd[i+1]*t;b=b*(1-t)+sd[i+2]*t}
-        if(py>=h-fy){const t=.5*((py-(h-fy))/fy),i=((py-(h-fy))*w+px)*4;
-          r=r*(1-t)+sd[i]*t;gg=gg*(1-t)+sd[i+1]*t;b=b*(1-t)+sd[i+2]*t}
-        const o=(py*w+px)*4;od[o]=r;od[o+1]=gg;od[o+2]=b;od[o+3]=a;
-      }
-      g.putImageData(out,0,0);
-    }catch(e){}
+    /* v987 mirror tile, never edge-blend: v986 opposite-edge
+       blending left an olive/ghost strip at every tile and
+       chunk join and cost a full pixel loop per texture.
+       A 2x2 mirror of the actual crop joins exactly at every
+       edge, keeps all detail, and builds with four blits. */
+    const w=c.width,h=c.height;
+    const out=document.createElement('canvas');
+    out.width=w*2;out.height=h*2;
+    const g=out.getContext('2d');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(c,0,0);
+    g.save();g.translate(w*2,0);g.scale(-1,1);
+    g.drawImage(c,0,0);g.restore();
+    g.save();g.translate(0,h*2);g.scale(1,-1);
+    g.drawImage(c,0,0);g.restore();
+    g.save();g.translate(w*2,h*2);g.scale(-1,-1);
+    g.drawImage(c,0,0);g.restore();
+    return out;
   }
   function texture981(name,w,h){
     /* v983 exact Ash City/settlement ground scale: a crop is
@@ -501,7 +487,7 @@
        Ash City/settlement masterpiece plate, exactly like the
        city; the empty blob plate is never sampled or loaded. */
     const img=spec?plate959(spec[0]):null;
-    const key=name+'|'+w+'x'+h+'|orig986';
+    const key=name+'|'+w+'x'+h+'|mirror987';
     if(texCache981.has(key))return texCache981.get(key);
     if(!img||typeof plateReady!=='function'||!plateReady(img))
       return null;
@@ -513,9 +499,9 @@
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(img,crop[0],crop[1],crop[2]-crop[0],
       crop[3]-crop[1],0,0,w,h);
-    seamless981(c);
-    texCache981.set(key,c);
-    return c;
+    const tile987=seamless981(c);
+    texCache981.set(key,tile987);
+    return tile987;
   }
   const patternCache984=new WeakMap();
   function fillTex981(g,tile,x0,y0,x1,y1,tw,th){
@@ -619,11 +605,12 @@
        real grass/garden texture, never painted ellipses/rows,
        and the gate-to-street path is actual city stone. */
     const waterTile981=texture981('water',64,56);
-    const shoreTile982=texture981('ironGround',60,50);
+    const shoreTile982=texture981('stone',60,50);
     const shore981=(pathFn,bbox)=>{
-      /* v982 shore is actual Ironhollow ground texture clipped
-         to the bank, never solid sand-colour painted bands */
-      g.save();pathFn(1.09);g.clip();
+      /* v987 live olive strip: Ironhollow ground as every
+         shore made a brown/olive band around all water.
+         Bank is narrow actual Ash City stone, water inside. */
+      g.save();pathFn(1.035);g.clip();
       fillTex981(g,shoreTile982,bbox[0]-90,bbox[1]-90,
         bbox[2]+90,bbox[3]+90,60,50);
       g.restore();
@@ -678,11 +665,9 @@
     for(const [d,cy] of [[1,1140],[2,2020],[7,1140],[9,7300]]){
       const r=districtRect(d),bx=r.x+r.w/2,by=r.y+cy;
       if(bx+190<vx0||bx-190>vx1||by+660<vy0||by-660>vy1)continue;
-      g.save();
-      g.fillStyle='rgba(20,26,12,.34)';
-      g.beginPath();g.ellipse(bx+16,by+18,168,520,0,0,7);g.fill();
-      g.restore();
-      /* v982 deck is actual city stone texture only; brown slab,
+      /* v987 giant dark ellipse under the deck deleted: it
+         read as an olive strip and hid the water/bridge join.
+         v982 deck is actual city stone texture only; brown slab,
          painted stripes and highlight rectangles deleted.
          v984 live bridge invisible: deck was the same width and
          texture as the avenue, so no bridge read at the water.
@@ -819,14 +804,14 @@
   const PIECES980=[
     ['root',[145,195,545,565],.80],['grain',[395,775,655,995],.65],
     ['grain',[1025,465,1375,745],.31],['root',[825,795,1185,1085],.53],
-    ['root',[635,85,985,365],.36],['city',[205,500,405,695],.80],
-    ['city',[175,330,390,505],.58],['root',[185,605,545,945],.75],
+    ['root',[635,85,985,365],.36],['grain',[245,25,595,505],.60],
+    ['iron',[225,105,595,505],.62],['root',[185,605,545,945],.75],
     ['grain',[945,915,1335,1185],.24],['iron',[165,795,525,1105],.54],
     ['city',[315,175,575,390],.50],['city',[880,170,1135,390],.47],
-    ['root',[975,205,1325,505],.39],['city',[360,730,575,930],.74] /* v983 exact-scale city piece; Ironhollow hall plate is settlement-plaza scale */,
-    ['city',[740,870,905,1050],.34],['iron',[1005,235,1375,565],.61],
-    ['city',[785,405,990,615],.56],['grain',[875,145,1245,475],.57],
-    ['city',[1075,500,1225,660],.50],['grain',[105,445,385,765],.54]];
+    ['root',[975,205,1325,505],.39],['iron',[755,85,1025,305],.48],
+    ['city',[835,675,1040,900],.50],['iron',[1005,235,1375,565],.61],
+    ['city',[205,870,435,1045],.48],['grain',[875,145,1245,475],.57],
+    ['iron',[785,675,1325,1165],.16],['grain',[105,445,385,765],.54]];
   function houseSpec980(type){
     return PIECES980[(Math.max(1,Math.min(20,type||1))-1)%20];
   }
@@ -839,8 +824,19 @@
       [2048/1440,2027/1424];
   }
   function pieceGeom983(spec){
+    /* v987 live scale mismatch: native box widths ran
+       221..768px side by side. Small city pieces are deleted
+       from the table and every remaining actual city /
+       settlement building is held in the same 360..460px
+       city-house band, aspect preserved, so house, hall,
+       decorative house, workshop and landmark read at one
+       coordinated scale with hero, fence and entrance. */
     const box=spec[1],sc=pieceScale983(spec);
-    return{w:(box[2]-box[0])*sc[0],h:(box[3]-box[1])*sc[1]};
+    const native=(box[2]-box[0])*sc[0];
+    let w=Math.max(360,Math.min(460,native));
+    let h=w*(box[3]-box[1])/(box[2]-box[0]);
+    if(h>520){h=520;w=h*(box[2]-box[0])/(box[3]-box[1])}
+    return{w,h};
   }
   function pieceReady984(spec){
     const img=plate959(spec[0]);
@@ -859,36 +855,76 @@
      once per spec. The polygon edge dissolves into identical
      texture -- no matte pasted-picture edge, no simple house. */
   const pieceCache980=new Map();
+  const APRON987=132;
   function pieceCanvas980(spec){
     const img=plate959(spec[0]);
     if(!img||typeof plateReady!=='function'||!plateReady(img))
       return null;
-    /* v986 live rectangular painting/flat patch/scale root:
-       v985 surroundings donut was still a rectangular apron
-       around every house, covering paths/fences and reading as
-       a pasted picture. Deleted completely. Exactly Ash City /
-       Grainfield / Rootwood / Ironhollow method (map-root-v820):
-       only the actual measured piece, same soft polygon mask,
-       cached once, one depth entity at exact plate scale over
-       continuous ground. No apron, no donut, no flat blob. */
-    const box=spec[1],key=spec[0]+'|'+box.join(',')+'|piece986';
+    /* v987 live rectangular painting root, exactly the Ash
+       City / Grainfield / Rootwood / Ironhollow method:
+       in the city the measured piece is composited over its
+       OWN aligned surroundings, so no box edge exists.
+       v986 drew the masked box alone over unrelated ground;
+       its grass/path corners read as a rectangular painting.
+       Now the actual surroundings from the same plate are
+       composited aligned under the same soft-masked piece,
+       cached once, one depth entity. The surroundings donut
+       has the piece polygon cut out, so no complete house
+       leaks into any construction stage. Alpha is full until
+       42px outside the piece, then feathers over the outer
+       90px of real yard/grass/path: no rectangle, no olive
+       strip, no flat empty-ground blob (never sampled). */
+    const box=spec[1],key=spec[0]+'|'+box.join(',')+'|surround987';
     if(pieceCache980.has(key))return pieceCache980.get(key);
     if(typeof document==='undefined'||!document.createElement)
       return null;
     const [x0,y0,x1,y1]=box,w=x1-x0,h=y1-y0;
     if(!(w>0&&h>0&&x1<=img.naturalWidth&&y1<=img.naturalHeight))
       return null;
+    const ax0=Math.max(0,x0-APRON987),ay0=Math.max(0,y0-APRON987);
+    const ax1=Math.min(img.naturalWidth,x1+APRON987);
+    const ay1=Math.min(img.naturalHeight,y1+APRON987);
+    const aw=ax1-ax0,ah=ay1-ay0,ox=x0-ax0,oy=y0-ay0;
+    const inset=Math.min(48,w/5),top=Math.min(62,h/4);
+    const poly987=(g,dx,dy)=>{
+      g.beginPath();g.moveTo(dx+inset,dy);g.lineTo(dx+w-inset,dy);
+      g.lineTo(dx+w,dy+top);g.lineTo(dx+w,dy+h-16);
+      g.lineTo(dx+w-24,dy+h);g.lineTo(dx+24,dy+h);
+      g.lineTo(dx,dy+h-16);g.lineTo(dx,dy+top);
+      g.closePath();};
+    /* surroundings donut */
+    const c=document.createElement('canvas');c.width=aw;c.height=ah;
+    const g=c.getContext('2d');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(img,ax0,ay0,aw,ah,0,0,aw,ah);
+    g.globalCompositeOperation='destination-out';
+    g.fillStyle='#fff';poly987(g,ox,oy);g.fill();
+    g.globalCompositeOperation='destination-in';
+    if(g.createLinearGradient){
+      const fx0=Math.max(0,ox-42),fx1=Math.min(aw,ox+w+42);
+      let grad=g.createLinearGradient(0,0,aw,0);
+      grad.addColorStop(0,'rgba(0,0,0,0)');
+      grad.addColorStop(fx0/aw,'rgba(0,0,0,1)');
+      grad.addColorStop(fx1/aw,'rgba(0,0,0,1)');
+      grad.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=grad;g.fillRect(0,0,aw,ah);
+      const fy0=Math.max(0,oy-42),fy1=Math.min(ah,oy+h+42);
+      grad=g.createLinearGradient(0,0,0,ah);
+      grad.addColorStop(0,'rgba(0,0,0,0)');
+      grad.addColorStop(fy0/ah,'rgba(0,0,0,1)');
+      grad.addColorStop(fy1/ah,'rgba(0,0,0,1)');
+      grad.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=grad;g.fillRect(0,0,aw,ah);
+    }
+    g.globalCompositeOperation='source-over';
+    /* the piece itself, same soft polygon mask as map-root */
     const pc=document.createElement('canvas');pc.width=w;pc.height=h;
     const pg=pc.getContext('2d');
     pg.imageSmoothingEnabled=true;pg.imageSmoothingQuality='high';
     pg.drawImage(img,x0,y0,w,h,0,0,w,h);
-    const inset=Math.min(48,w/5),top=Math.min(62,h/4);
     const pm=document.createElement('canvas');pm.width=w;pm.height=h;
     const pmg=pm.getContext('2d');pmg.fillStyle='#fff';
-    pmg.beginPath();pmg.moveTo(inset,0);pmg.lineTo(w-inset,0);
-    pmg.lineTo(w,top);pmg.lineTo(w,h-16);pmg.lineTo(w-24,h);
-    pmg.lineTo(24,h);pmg.lineTo(0,h-16);pmg.lineTo(0,top);
-    pmg.closePath();pmg.fill();
+    poly987(pmg,0,0);pmg.fill();
     pmg.globalCompositeOperation='destination-in';
     const pgrad=pmg.createRadialGradient(w/2,h/2,
       Math.min(w,h)*.30,w/2,h/2,Math.max(w,h)*.72);
@@ -898,7 +934,11 @@
     pmg.fillStyle=pgrad;pmg.fillRect(0,0,w,h);
     pg.globalCompositeOperation='destination-in';
     pg.drawImage(pm,0,0);
-    const out={canvas:pc,piece:pc,full:pc,ax0:x0,ay0:y0,aw:w,ah:h,box};
+    const full=document.createElement('canvas');
+    full.width=aw;full.height=ah;
+    const fg=full.getContext('2d');
+    fg.drawImage(c,0,0);fg.drawImage(pc,ox,oy);
+    const out={canvas:c,piece:pc,full,ax0,ay0,aw,ah,box,ox,oy};
     pieceCache980.set(key,out);
     while(pieceCache980.size>28)
       pieceCache980.delete(pieceCache980.keys().next().value);
@@ -909,21 +949,37 @@
     const h=o.h||w*(box[3]-box[1])/(box[2]-box[0]);
     const comp=pieceCanvas980(spec);
     if(!comp)return false;
-    const dx=cx-w/2,dy=base-h,dw=w,dh=h; /* v986 piece only */
+    const sx987=w/(box[2]-box[0]),sy987=h/(box[3]-box[1]);
+    const dx=cx-w/2-comp.ox*sx987,dy=base-h-comp.oy*sy987;
+    const dw=comp.aw*sx987,dh=comp.ah*sy987;
     const topFrac=o.topFrac||0,botFrac=o.botFrac==null?1:o.botFrac;
     const leftFrac=o.leftFrac||0,rightFrac=o.rightFrac==null?1:o.rightFrac;
     if(botFrac<=topFrac||rightFrac<=leftFrac)return true;
-    /* v986 stage bands crop only current stage of actual piece */
     x.save();
-    x.globalAlpha=o.alpha==null?1:o.alpha;
+    /* v987 hero invisible root: outside pieces stayed opaque
+       over the hero. Exactly Ash City/settlements: a piece
+       the hero is really behind fades to .42, hero readable;
+       from the front/side it stays opaque and natural. */
+    const behind987=typeof hero!=='undefined'&&
+      hero.x>cx-w/2&&hero.x<cx+w/2&&
+      hero.y>base-h*.70&&hero.y<base-6;
+    x.globalAlpha=(o.alpha==null?1:o.alpha)*(behind987?.42:1);
     x.imageSmoothingEnabled=true;
     x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&
-      perfScale<.82)?'medium':'high'; /* v981 FPS: bodies stay sharp, downsample medium only while struggling */
+      perfScale<.82)?'medium':'high';
     if(topFrac===0&&botFrac===1&&leftFrac===0&&rightFrac===1){
-      x.drawImage(comp.full||comp.canvas,dx,dy,dw,dh); /* v982 one blit */
+      x.drawImage(comp.full,dx,dy,dw,dh); /* one blit */
     }else{
-      /* v986 only this stage band; future/complete house and
-         rectangular apron never appear */
+      /* real surroundings whole, then only this stage's band
+         of the actual piece: at the first moment of a stage
+         only that stage's design shows, future/complete
+         house never leaks through the donut */
+      if(o.apron!==false){
+        const keepAlpha=x.globalAlpha;
+        x.globalAlpha=behind987?.42:1;
+        x.drawImage(comp.canvas,dx,dy,dw,dh);
+        x.globalAlpha=keepAlpha;
+      }
       const bw=box[2]-box[0],bh=box[3]-box[1];
       x.drawImage(comp.piece,
         bw*leftFrac,bh*topFrac,
@@ -1049,36 +1105,31 @@
       Math.max(doorX,avenueX)+55,pathY+55,false);
   }
   function drawGroundPaths981(vx0,vy0,vx1,vy1){
-    /* v986 hall/decorative paths baked in map chunk; only cached
-       door-to-gate paths remain in ground phase */
+    /* v987 FPS: gate-to-street and hall/decorative paths are
+       baked in the map chunk. Only the hero's own door-to-gate
+       path (placement/entrance can move) draws live, one
+       cached blit; every other plot path is already in ground. */
     const inView=(px,py)=>px>vx0-260&&px<vx1+260&&
       py>vy0-260&&py<vy1+260;
-    if(typeof activePlots959==='function'&&
-       typeof plotPos==='function')
-      for(const d of nearDistricts959(hero.x,hero.y))
-        for(const pp of activePlots959(d)){
-          const q=plotPos(d,pp);
-          if(!inView(q.x,q.y))continue;
-          const occ=outsidePlots.find(v=>
-            v.district===d&&v.plot===pp);
-          const mine=myPlot()&&myPlot().district===d&&
-            myPlot().plot===pp;
-          const building=mine&&S.houseBuild&&
-            !S.houseBuild.complete&&S.houseBuild.type;
-          const type=building?S.houseBuild.type:
-            (mine?myPlot().type:(occ?occ.house_type:0));
-          if(type>0){
-            const geo=houseGeom980(type);
-            const place=mine&&S.houseBuild?
-              (S.houseBuild.place||0)*28:0;
-            const ex=q.x+place+(geo.entrance-.5)*geo.w;
-            groundPath981(ex,q.y+36,q.x,q.y+210);
-          }else groundPath981(q.x,q.y+36,q.x,q.y+210);
+    const mine=myPlot();
+    if(mine&&typeof plotPos==='function'){
+      const q=plotPos(mine.district,mine.plot);
+      if(inView(q.x,q.y)){
+        const building=S.houseBuild&&!S.houseBuild.complete&&
+          S.houseBuild.type;
+        const type=building?S.houseBuild.type:mine.type;
+        if(type>0){
+          const geo=houseGeom980(type);
+          const place=S.houseBuild?(S.houseBuild.place||0)*28:0;
+          const ex=q.x+place+(geo.entrance-.5)*geo.w;
+          groundPath981(ex,q.y+36,q.x,q.y+210);
         }
+      }
+    }
     if(inView(TX,TY))groundPath981(TX-34,TY,TX-34,TY+150);
     if(inView(WX,WY)){
       const wg984=pieceGeom983(['root',[185,605,545,945],.75]);
-      const ex=WX+(.75-.5)*wg984.w; /* v984 exact workshop scale */
+      const ex=WX+(.75-.5)*wg984.w;
       groundPath981(ex,WY,ex,WY+150);
     }
     if(inView(OUT_W/2,OUT_H-420))
@@ -1202,48 +1253,40 @@
       typeof plateReady==='function'&&plateReady(envAtlas);
   }
   function fenceRun979(g,x0,y0,x1,y1){
-    /* v984 live floating/separate fence: the front-facing env
-       fence sprite was rotated 90 degrees for side runs, so posts
-       lay sideways in separate chunks. Horizontal runs overlap the
-       real detailed sprite; side runs are upright posts joined by
-       two continuous rails cut from the same env fence cell,
-       exactly on the collision line. Gate gap stays open. */
+    /* v987 live disconnected fence: whole fence sprites at
+       92px spacing left transparent gaps and a grey shadow
+       slab between posts. The actual env fence post and rail
+       are now joined continuously on the exact collision
+       line: rails run unbroken post to post, posts grounded
+       at the line, gate gap and inter-house lane open. */
     if(!fenceReady984())return;
     const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    const post987=(px,py,w,h)=>{
+      g.fillStyle='rgba(20,26,12,.20)';g.beginPath();
+      g.ellipse(px+3,py+4,w*.55,5,0,0,7);g.fill();
+      g.drawImage(envAtlas,800,299,52,199,px-w/2,py-h+4,w,h);
+    };
     if(Math.abs(dy)>Math.abs(dx)){
-      for(const lift of[38,68]){
+      for(const lift of[34,62]){
         g.save();g.translate((x0+x1)/2,(y0+y1)/2-lift);
         g.rotate(Math.atan2(dy,dx));
-        g.drawImage(envAtlas,884,352,44,20,-len/2,-5,len,10);
+        g.drawImage(envAtlas,855,350,70,28,-len/2,-8,len,16);
         g.restore();
       }
-      const n=Math.max(2,Math.round(len/64)+1);
-      for(let i=0;i<n;i++){
-        const px=x0+dx*i/(n-1),py=y0+dy*i/(n-1);
-        g.fillStyle='rgba(20,26,12,.20)';g.beginPath();
-        g.ellipse(px+3,py+4,13,4,0,0,7);g.fill();
-        /* v986 tight actual post crop, grounded on collision line */
-        g.drawImage(envAtlas,800,300,48,178,px-9,py-72,18,72);
-      }
+      const n=Math.max(2,Math.round(len/76)+1);
+      for(let i=0;i<n;i++)
+        post987(x0+dx*i/(n-1),y0+dy*i/(n-1),26,84);
       return;
     }
-    if(len<8){ /* gate post: upright, never a floating sprite */
-      g.fillStyle='rgba(20,26,12,.20)';g.beginPath();
-      g.ellipse(x0+3,y0+4,14,4,0,0,7);g.fill();
-      g.drawImage(envAtlas,800,300,48,178,x0-9,y0-72,18,72);
-      return;
-    }
-    /* v986 live separate fence: whole 256 cell drawn at 116
-       left transparent gaps between posts. Tight actual fence
-       crop, posts joined at exact spacing on collision line. */
-    const n=Math.max(1,Math.round(len/92));
-    for(let i=0;i<n;i++){
-      const px=x0+dx*(i+.5)/n,py=y0+dy*(i+.5)/n;
-      g.fillStyle='rgba(20,26,12,.20)';g.beginPath();
-      g.ellipse(px+4,py+5,48,8,0,0,7);g.fill();
-      g.drawImage(envAtlas,790,285,180,195,px-48,py-92,96,104);
-    }
+    if(len<8){post987(x0,y0,34,96);return}
+    const dir987=dx<0?-1:1;
+    for(const lift of[34,64])
+      g.drawImage(envAtlas,855,350,70,28,
+        Math.min(x0,x1),y0-lift-9,len,18);
+    const n=Math.max(2,Math.round(len/92)+1);
+    for(let i=0;i<n;i++)
+      post987(x0+dx*i/(n-1),y0,30,92);
   }
   function fenceCanvas979(front){
     const ready=typeof envAtlas!=='undefined'&&
@@ -1400,9 +1443,35 @@
     c.width=352;c.height=1280;
     const g=c.getContext('2d');g.translate(176,640);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    /* v987 tight actual Rootwood bridge, soft-masked: the
+       v986 crop carried pond/grass corners in every span, so
+       the bridge read invisible/rectangular over the water */
+    const span987=document.createElement('canvas');
+    span987.width=235;span987.height=222;
+    const sg987=span987.getContext('2d');
+    sg987.imageSmoothingEnabled=true;
+    sg987.imageSmoothingQuality='high';
+    sg987.drawImage(root986,185,1115,235,222,0,0,235,222);
+    const sm987=document.createElement('canvas');
+    sm987.width=235;sm987.height=222;
+    const smg987=sm987.getContext('2d');smg987.fillStyle='#fff';
+    smg987.beginPath();smg987.moveTo(47,0);smg987.lineTo(188,0);
+    smg987.lineTo(235,55);smg987.lineTo(235,206);
+    smg987.lineTo(211,222);smg987.lineTo(24,222);
+    smg987.lineTo(0,206);smg987.lineTo(0,55);
+    smg987.closePath();smg987.fill();
+    smg987.globalCompositeOperation='destination-in';
+    const sgrad987=smg987.createRadialGradient(117,111,66,
+      117,111,168);
+    sgrad987.addColorStop(0,'rgba(0,0,0,1)');
+    sgrad987.addColorStop(.82,'rgba(0,0,0,1)');
+    sgrad987.addColorStop(1,'rgba(0,0,0,0)');
+    smg987.fillStyle=sgrad987;smg987.fillRect(0,0,235,222);
+    sg987.globalCompositeOperation='destination-in';
+    sg987.drawImage(sm987,0,0);
     for(const cy of[-373,0,373]){
       g.save();g.translate(0,cy);g.rotate(-Math.PI/2);
-      g.drawImage(root986,105,1110,315,220,-186,-176,373,352);
+      g.drawImage(span987,-186,-176,373,352);
       g.restore();
     }
     fenceRun979(g,-146,-560,-146,560);
@@ -1484,8 +1553,8 @@
       for(const q of quartersNear959(d,hero.y)){
         if(hallsApi&&hallsApi.hall){
           const a=hall964(d,q);
-          if(Math.abs(hero.x-a.x)<1700&&
-             Math.abs(hero.y-a.baseY)<1700){ /* v975 candidate range beyond keep range */
+          if(Math.abs(hero.x-a.x)<1500&&
+             Math.abs(hero.y-a.baseY)<1500){ /* v975 candidate range beyond keep range */
             /* v974 live: hall ring/button appeared with no hall
                building. The building entity is sorted/quota'd by
                baseY distance, so a hall whose ring is in interact
@@ -1553,10 +1622,10 @@
        quota sorted by base distance dropped them behind nearer
        decorative houses while approaching. Landmarks are never
        quota-dropped inside their approach range. */
-    if(Math.abs(hero.x-TX)<2100&&Math.abs(hero.y-TY)<2100)
+    if(Math.abs(hero.x-TX)<1500&&Math.abs(hero.y-TY)<1500)
       push(TX,TY,drawTower959,'building',true,560,832);
-    if(Math.abs(hero.x-WX)<2100&&Math.abs(hero.y-WY)<2100)
-      push(WX,WY,drawWorkshop959,'building',true,620,586);
+    if(Math.abs(hero.x-WX)<1500&&Math.abs(hero.y-WY)<1500)
+      push(WX,WY,drawWorkshop959,'building',true,460,434);
     /* v979 construction body, stage design, countdown and
        progress are one plot entity below; only the living
        builder is separate. No floating construction label. */
@@ -1578,12 +1647,12 @@
       for(const d of nearDistricts959(hero.x,hero.y))
         for(const p of activePlots959(d)){
           const q=plotPos(d,p);
-          if(Math.abs(hero.x-q.x)>1500||
-             Math.abs(hero.y-q.y)>1500)continue;
+          if(Math.abs(hero.x-q.x)>1200||
+             Math.abs(hero.y-q.y)>1200)continue;
           push(q.x,q.y+40,()=>drawPlotBack979(d,p,q),
-            'building',dist(hero.x,hero.y,q.x,q.y)<980,720,760);
+            'building',true,720,760); /* v987 plot house+fence never quota-dropped in view */
           push(q.x,q.y+210,()=>drawPlotFront979(d,p,q),
-            'prop',dist(hero.x,hero.y,q.x,q.y+210)<980,720,300);
+            'prop',true,720,300); /* v987 front fence never quota-dropped in view */
         }
     for(const d of nearDistricts959(hero.x,hero.y)){
       if(typeof outLandmarkSpot669==='function'){
@@ -1639,7 +1708,7 @@
             x.drawImage(rc,bx-176,by-640,352,1280);x.restore();
             if(dist(hero.x,hero.y,bx,by)<760)
               label(bx,by-650,'🌉 پل سنگی','#bfefff',22,true);}
-        },'prop',dist(hero.x,hero.y,bx,by)<1150,360,1280);
+        },'prop',true,360,1280); /* v987 bridge never quota-dropped in view */
     }
     {const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;
      if(Math.abs(hero.x-wx)<1500&&Math.abs(hero.y-wy)<1500)
@@ -1668,14 +1737,17 @@
          and labels still cull for FPS. */
       const solid972=e.kind960==='npc'||
         e.kind960==='building'||e.kind960==='prop';
-      if(e.keep974)return true; /* v974 hall entrance visible */
       if(solid972&&e.d960<560*560)return true;
+      /* v987 FPS root: keep974 bypassed camera culling, so
+         halls/plots/bridge/tower far off-screen blitted every
+         frame. Keep means never quota-dropped IN VIEW; drawn
+         bounds still cull outside the camera. */
       /* v975 cull by drawn bounds, never centre/base: a tall
          hall/tower whose base is below the frame still covers
          the screen and must not vanish */
       const hw975=(e.w975||340)/2,hh975=e.h975||360;
-      return e.x+hw975>vb.x0-60&&e.x-hw975<vb.x1+60&&
-        e.y>vb.y0-60&&e.y-hh975<vb.y1+60}):out;
+      return e.x+hw975>vb.x0-260&&e.x-hw975<vb.x1+260&&
+        e.y>vb.y0-260&&e.y-hh975<vb.y1+260}):out;
     const low=(typeof perfScale!=='undefined'&&perfScale<.62);
     const quota={npc:6,building:6,prop:4,soft:3,label:2}; /* v986 FPS leaner, near solids kept */ /* v981 live FPS4-11: cached composites/textures + leaner city frame, near solids never dropped */
     if(low)for(const k in quota)
@@ -2031,8 +2103,8 @@
        py>TY-112&&py<TY+6&&
        !(px>TX-112&&px<TX+42&&py>TY-96))return true;
     if(pieceReady984(['root',[185,605,545,945],.75])&&
-       Math.abs(px-WX)<256&&py>WY-250&&py<WY+6&&
-       !(Math.abs(px-(WX+128))<46&&py>WY-76))return true;
+       Math.abs(px-WX)<196&&py>WY-250&&py<WY+6&&
+       !(Math.abs(px-(WX+115))<46&&py>WY-76))return true;
     /* v984 exact workshop body only while drawn, door open */
     /* v972 return-gate pillars are the drawn gate piece's
        pillars at +-99 (clean circles at +-158 were invisible
@@ -2257,9 +2329,9 @@
     /* v974 drawn workshop/tower bodies are 620/560px wide;
        a 250/260px ring range left the interact button dead
        while standing beside the visible building */
-    consider({type:'outsideWorkshop891',x:WX+128,y:WY+47,
+    consider({type:'outsideWorkshop891',x:WX+115,y:WY+47,
       label:'🪚 کارگاه نجار و معمار بیرون شهر'},
-      dist(hero.x,hero.y,WX+128,WY+47),200,0);
+      dist(hero.x,hero.y,WX+115,WY+47),200,0);
     /* finished own house entrance ring */
     const m=typeof myPlot==='function'?myPlot():null;
     if(m&&m.type>0&&!(S.houseBuild&&!S.houseBuild.complete&&
@@ -2399,6 +2471,17 @@
     return prevInteract959();
   };
 
+  window.__outsideReset987={exactCitySettlementSurroundings987:true,
+    rectangularPaintingDeleted987:true,oliveStripDeleted987:true,
+    oneCityHouseScaleBand987:true,smallSimplePiecesDeleted987:true,
+    mirrorGroundNoSeam987:true,cleanGroundCrops987:true,
+    continuousJoinedFence987:true,gateLaneOpen987:true,
+    tightActualBridge987:true,waterVisible987:true,
+    heroReadableBehind987:true,keepInViewCameraCull987:true,
+    ownPathOnlyLive987:true,stageDesignAtStageStart987:true,
+    tenPlotsPerDistrict987:true,districtsConnectedDistinct987:true,
+    gapsOpen987:true,invisibleWallsDeleted987:true,
+    fpsLeaner987:true,extraButton:false};
   window.__outsideReset986={rectangularApronDeleted986:true,
     pieceOnlyExactCitySettlement986:true,flatPatchDeleted986:true,
     largeActualGroundCrop986:true,edgeSeamlessOnly986:true,

@@ -84,20 +84,20 @@ if(typeof canonicalPlots959!=='function'){
     ['grain',[1025,465,1375,745],.31],
     ['root',[825,795,1185,1085],.53],
     ['root',[635,85,985,365],.36],
-    ['city',[205,500,405,695],.80],
-    ['city',[175,330,390,505],.58],
+    ['grain',[245,25,595,505],.60],
+    ['iron',[225,105,595,505],.62],
     ['root',[185,605,545,945],.75],
     ['grain',[945,915,1335,1185],.24],
     ['iron',[165,795,525,1105],.54],
     ['city',[315,175,575,390],.50],
     ['city',[880,170,1135,390],.47],
     ['root',[975,205,1325,505],.39],
-    ['city',[360,730,575,930],.74] /* v983 exact-scale city piece; Ironhollow hall plate is settlement-plaza scale */,
-    ['city',[740,870,905,1050],.34],
+    ['iron',[755,85,1025,305],.48],
+    ['city',[835,675,1040,900],.50],
     ['iron',[1005,235,1375,565],.61],
-    ['city',[785,405,990,615],.56],
+    ['city',[205,870,435,1045],.48],
     ['grain',[875,145,1245,475],.57],
-    ['city',[1075,500,1225,660],.50],
+    ['iron',[785,675,1325,1165],.16],
     ['grain',[105,445,385,765],.54]]; /* v957 granary, no duplicate carpenter */
   const FIRST946=['مهرآوا','کیانمهر','رها','سامان','ترانه',
     'بهارک','دریا','پارسا','یاسمن','فرهاد','شیرین','کوروش',
@@ -135,7 +135,8 @@ if(typeof canonicalPlots959!=='function'){
        into blurry simple paintings */
     const sc983=spec[0]==='city'?[2048/1388,2000/1361]:
       [2048/1440,2027/1424];
-    const w=(box[2]-box[0])*sc983[0],hh=(box[3]-box[1])*sc983[1];
+    const native987=(box[2]-box[0])*sc983[0];
+    let w=Math.max(360,Math.min(460,native987)),hh=w*aspect; if(hh>520){hh=520;w=hh/aspect} /* v987 one city-house scale band */
     const x=r.x+(north?1670:2390);
     let baseY=h.y+side*880+150;
     if(typeof outInWater==='function'&&outInWater(x,baseY))
