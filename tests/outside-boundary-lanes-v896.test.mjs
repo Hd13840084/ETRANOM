@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/outside-boundary-lanes-v896.js','utf8');
 assert(html.includes('outside-boundary-lanes-v896'));
-assert(html.includes('FPS — • v897'));
+assert(html.includes('FPS — • v898'));
 const sandbox={console,OUT_W:20480,OUT_H:20000,scene:'outside',
  hero:{x:10240,y:10000},outsidePlots:[],S:{},
  myPlot:()=>sandbox._mine||null,
