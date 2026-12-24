@@ -3,8 +3,8 @@ import fs from 'node:fs';
 const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-house-v904.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-house-progressive-v907/);
-assert.match(idx,/FPS — • v907/);
+assert.match(idx,/2026-12-24-outside-hero-scale-v908/);
+assert.match(idx,/FPS — • v908/);
 assert.match(idx,/outside-house-v904\.js\?v=907/);
 /* actual city/settlement pieces, isometric atlas photo deleted */
 assert.match(mod,/actualCitySettlementPieces:true/);

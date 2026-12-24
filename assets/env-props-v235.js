@@ -234,6 +234,12 @@ function drawEnvSpriteAt(type,px,py,size,seed){
     x.arc(0,-size*.72,size*.82,0,7);x.fill();
     x.fillStyle='rgba(255,205,110,.28)';x.beginPath();
     x.arc(0,-size*.72,size*.42,0,7);x.fill()} /* v389 no per-frame gradient */
+  /* v908 hero readable behind bush/tree/lantern/bench exactly
+     like city/settlement building pieces: a prop standing in
+     front of the hero fades, never swallows the hero body */
+  if(typeof hero!=='undefined'&&hero.y<py-2&&
+     hero.y>py-size*.95&&Math.abs(hero.x-px)<size*.40)
+    x.globalAlpha=.42;
   x.rotate(sway);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   x.drawImage(envAtlas,(idx%7)*256,Math.floor(idx/7)*256,256,256,
@@ -312,3 +318,5 @@ findNear=function(){if(scene==='outside'){
       label:'🚶 رفتن به قطعه '+fa(pq.plot)+' — '+DISTRICTS[pq.district-1][0]}}
   return _findNear235()};
 /* v555 second FPS adapt interval removed: it realloc'd the canvas every 900ms and thrashed frames; frame adapt with cooldown remains */
+
+window.__envHeroFade908={propFade42:true,heroReadableBehindProp:true,extraButton:false,newSql:false,richCityV291Applied:false};
