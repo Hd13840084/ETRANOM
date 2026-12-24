@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
-assert.match(idx,/outside-rich-v223\.js\?v=979/);
-assert.match(idx,/outside-house-v904\.js\?v=979/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=980/);
+assert.match(idx,/outside-rich-v223\.js\?v=980/);
+assert.match(idx,/outside-house-v904\.js\?v=980/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const rich=read('assets/outside-rich-v223.js');
 const house=read('assets/outside-house-v904.js');
@@ -21,9 +21,9 @@ assert.ok(reset.includes('stone978(g,q.x-36,q.y+30,q.x+36,q.y+440,true)'),
   'path runs entrance through gate to street centre');
 assert.ok(!reset.includes('try{prevDraw959(cam)}'),
   'legacy outside renderer is not called');
-assert.ok(house.includes('behind?.68:1')&&
-  house.includes('v979 construction opaque'),
-  'construction is opaque unless occluded');
+assert.ok(!house.includes('behind?.68:1')&&
+  house.includes('v980 stage design from the actual piece, opaque, no ghost'),
+  'construction opaque, no ghost v980');
 assert.ok(rich.includes('v979 label glued to fountain'));
 
 const rects=[],labels=[];
@@ -32,7 +32,9 @@ const g={save(){},restore(){},beginPath(){},closePath(){},
   moveTo(){},lineTo(){},ellipse(){},arc(){},fill(){},
   stroke(){},fillRect(x,y,w,h){rects.push([x,y,w,h])},
   strokeRect(){},drawImage(){},translate(){},scale(){},
-  clip(){},rect(){},setLineDash(){},fillStyle:'',
+  clip(){},rect(){},setLineDash(){},quadraticCurveTo(){},
+  createRadialGradient:()=>({addColorStop(){}}),
+  createLinearGradient:()=>({addColorStop(){}}),fillStyle:'',
   strokeStyle:'',lineWidth:1,lineCap:'',globalAlpha:1,
   globalCompositeOperation:'',shadowBlur:0,
   imageSmoothingEnabled:true,imageSmoothingQuality:'high'};

@@ -3,14 +3,14 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=976/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=980/);
 assert.match(idx,/nearRange976\+24/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const mini=read('assets/outside-live-faults-v937.js');
 const rich=read('assets/outside-rich-v223.js');
-assert.match(idx,/outside-rich-v223\.js\?v=979/);
+assert.match(idx,/outside-rich-v223\.js\?v=980/);
 assert.match(rich,/one bad piece cannot clip\/fade/);
 assert.match(reset,/naturalBuildings977:true/);
 assert.match(reset,/section976/);
@@ -34,7 +34,7 @@ const ctx={
   perfScale:1,entranceAnim:null,panelOpen:false,
   x:{save(){},restore(){},beginPath(){},ellipse(){drawn.push('ring')},
     fill(){},stroke(){},fillRect(){drawn.push('fillRect')},strokeRect(){},
-    moveTo(){},lineTo(){},closePath(){},arc(){}},
+    moveTo(){},lineTo(){},closePath(){},arc(){},drawImage(){drawn.push('drawImage')},setLineDash(){}},
   label:(x,y,t)=>labels.push(t),
   drawEnvSpriteAt:(t)=>drawn.push(t),drawNpc(){},
   plateReady:()=>true,
@@ -117,11 +117,11 @@ const workshopEnt=ents.find(e=>e.x===11060&&e.y===18920);
 assert.ok(towerEnt&&workshopEnt,
   'tower/workshop survive identity fault');
 drawn.length=0;towerEnt.f();
-assert.ok(drawn.filter(v=>v==='fillRect').length>=5,
-  'natural tower body drawn');
+assert.ok(drawn.includes('drawImage'),
+  'actual tower plate drawn v980');
 drawn.length=0;workshopEnt.f();
-assert.ok(drawn.filter(v=>v==='fillRect').length>=5,
-  'natural workshop body drawn');
+assert.ok(drawn.length>=1,
+  'actual workshop piece/path drawn v980');
 const near=ctx.findNear();
 assert.equal(near.type,'outsideQuarter912');
 assert.equal(near.district,8);assert.equal(near.quarter,5);

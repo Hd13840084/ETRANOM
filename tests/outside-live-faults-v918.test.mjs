@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-live-faults-v918.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
 assert.match(idx,/outside-live-faults-v918\.js\?v=929/);
 assert.match(idx,/outside-quarter-halls-v917\.js\?v=975"><\/script><script defer src="assets\/outside-live-faults-v918\.js\?v=929"><\/script>/);
 /* minimap larger, tracker fits beside it, never clipped */
@@ -35,7 +35,7 @@ assert.match(a915,/hero\.x-820/);
 assert.match(s916,/hero\.x-820/);
 assert.match(s916,/i%2\?108:-108/); /* props off street edge */
 assert.match(s916,/ellipse\(s\.sign\.x,s\.sign\.y,196,82/);
-assert.match(rich,/r\.x\+2030\)\)<132/); /* bridge deck aligned */
+assert.match(rich,/r\.x\+r\.w\/2\)\)<132/); /* v980 bridge deck at avenue centre */
 assert.match(rich,/v918 bright stone approaches/);
 assert.match(rich,/bx\+s\*146/); /* drawn rails */
 assert.match(rich,/fx>=64/); /* fence entrance open */

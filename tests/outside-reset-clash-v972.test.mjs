@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=980/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['cleanInteractSearch972:true',
   'legacyInteractChainBypassed972:true',
@@ -152,8 +152,8 @@ assert.equal(solid(10240-158,19580),false,'old invisible circle gone');
 assert.equal(solid(10240,10054),true,'drawn fountain basin solid');
 assert.equal(solid(10240+145,10040),false,'old offset basin edge open');
 assert.equal(solid(10240+520+105,10050),true,'drawn stall counter solid');
-assert.equal(solid(6272,11140),true,'drawn bridge rail solid');
-assert.equal(solid(6126,11140),false,'bridge deck open');
+assert.equal(solid(6290,11140),true,'drawn bridge rail solid');
+assert.equal(solid(6144,11140),false,'bridge deck open');
 assert.equal(solid(6996,1150),true,'drawn waterfall cliff solid');
 assert.equal(solid(7316,1150),false,'path around waterfall open');
 console.log('outside reset clash v972 ok');

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=980/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const house=read('assets/outside-fps-collision-house-v905.js');
 /* v965 soft detail once, legacy env props deleted outside */

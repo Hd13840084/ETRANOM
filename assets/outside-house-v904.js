@@ -234,11 +234,10 @@
     if(mine&&typeof S!=='undefined'&&S.houseBuild)
       q={x:q.x+(S.houseBuild.place||0)*28,y:q.y};
     const{w,h,cxOff}=geom904(t),base=q.y+36;
-    const behind=hero.y<base-18&&hero.y>base-h*.62&&
-      Math.abs(hero.x-(q.x+cxOff))<w*.34; /* v978 occluded only */
-    if(window.__drawNaturalBuilding977)
-      window.__drawNaturalBuilding977(x,q.x+cxOff,base,
-        Math.max(300,w*1.18),h,t,'house',5,1,behind?.68:1 /* v978 no ghost construction */);
+    /* v980 simple painted house deleted: actual Ash City /
+       settlement masterpiece piece, same method and quality */
+    if(window.__drawActualHouse980)
+      window.__drawActualHouse980(t,q.x+cxOff,base,5,1);
     garden905(q0);
     if(dist(hero.x,hero.y,q0.x,q0.y+52)<340)ring904(q0);
     if(dist(hero.x,hero.y,q.x,q.y)<760)
@@ -261,12 +260,9 @@
     if(dist(hero.x,hero.y,q.x,q.y)>1100)return;
     const st=b.stage,{w,h,cxOff}=geom904(t),base=q.y+36,
       frac907=deliveredFraction907(b);
-    const behind=hero.y<base-4&&hero.y>base-h&&
-      Math.abs(hero.x-(q.x+cxOff))<w*.46;
-    if(window.__drawNaturalBuilding977)
-      window.__drawNaturalBuilding977(x,q.x+cxOff,base,
-        Math.max(300,w*1.18),h,t,'house',st,frac907,
-        behind?.68:1); /* v979 construction opaque unless occluded, no ghost */
+    /* v980 stage design from the actual piece, opaque, no ghost */
+    if(window.__drawActualHouse980)
+      window.__drawActualHouse980(t,q.x+cxOff,base,st,frac907);
     if(st>=1&&st<=3)scaffold904(q,w,h*.86,cxOff,q0.x);
     if(st===4&&frac907>=.60)garden905(q0);
     deliveredPiles906(q0,b);
@@ -277,10 +273,10 @@
   window.__houseGeom904=geom904;
   window.__houseSpec904=HOUSE904;
   window.__outsideHouse904={
-    actualCitySettlementPieces:false,houseTypes20:true,
+    actualCitySettlementPieces:true /* v980 */,houseTypes20:true,
     isometricAtlasPhotoDeleted:true,measuredEntranceOnPath:true,
     depthEntity:true,footprintCollision:true,entranceOpen:true,
-    heroBehindFade68:true /* v978 */,foundationYardSeparate:true,
+    heroBehindFade68:false /* v980 opaque, no ghost */,foundationYardSeparate:true,
     constructionStages5:true,scaffoldGoneFacade:true,
     roofTopAligned906:true,deliveredPiles906:true,
     foundationPerimeter906:true,skeletonFrame906:true,

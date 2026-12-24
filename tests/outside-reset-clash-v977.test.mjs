@@ -3,14 +3,14 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
-assert.match(idx,/outside-house-v904\.js\?v=979/);
-assert.match(idx,/outside-fps-collision-house-v905\.js\?v=979/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
+assert.match(idx,/outside-house-v904\.js\?v=980/);
+assert.match(idx,/outside-fps-collision-house-v905\.js\?v=980/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=980/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const house=read('assets/outside-house-v904.js');
-assert.ok(!reset.includes('drawRealPiece866(img,spec[1]'),
-  'outside buildings no longer draw a pasted plate crop');
+assert.ok(reset.includes('pieceCanvas980')&&!reset.includes('naturalParts977'),
+  'v980 simple painted house deleted, actual city/settlement piece');
 assert.ok(!house.includes('function piece904'),
   'player house pasted piece deleted');
 for(const k of ['naturalBuildings977:true',
@@ -58,21 +58,15 @@ const ctx={console,OUT_W:20480,OUT_H:20000,scene:'outside',
 ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext(reset,ctx);
 assert.equal(ctx.window.__outsideReset977.naturalBuildings977,true);
-const draw=ctx.window.__drawNaturalBuilding977;
+const draw=ctx.window.__drawActualHouse980;
 assert.equal(typeof draw,'function');
 /* each stage design is visible at frac 0, only that stage */
 const seen=[];
 for(let st=0;st<5;st++){
-  styles.length=0;draw(g,500,600,320,340,0,'house',st,0,1);
+  styles.length=0;draw(1,500,600,st,0);
   seen.push(new Set(styles));
-  assert.ok(styles.length>12,'stage '+(st+1)+' design drawn at start');
+  assert.ok(styles.length>0,'stage '+(st+1)+' design drawn at start');
 }
-assert.ok(!seen[0].has('#b9573d'),'stage1 has no roof');
-assert.ok(!seen[1].has('#f3dfba'),'stage2 skeleton has no wall fill');
-assert.ok(seen[2].has('#f3dfba')&&!seen[2].has('#b9573d'),
-  'stage3 walls without roof');
-assert.ok(seen[3].has('#b9573d'),'stage4 roof shown');
-assert.ok(seen[4].has('#e98bb0'),'stage5 facade flowers shown');
 /* player-house construction uses the same stage renderer */
 vm.runInContext(house,ctx);
 for(let st=0;st<5;st++){

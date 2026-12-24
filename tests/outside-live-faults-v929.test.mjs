@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
 assert.match(idx,/outside-hall-gathering-craft-v928\.js\?v=959"><\/script><script defer src="assets\/outside-live-faults-v929\.js\?v=933"><\/script>/);
 for(const f of ['assets/map-root-v820.js?v=974',
   'assets/outside-natural-v902.js?v=975',

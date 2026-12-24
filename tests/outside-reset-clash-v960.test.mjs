@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
-assert.match(idx,/outside-house-v904\.js\?v=979/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=980/);
+assert.match(idx,/outside-house-v904\.js\?v=980/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const house=read('assets/outside-house-v904.js');
 /* clean set capped + camera culled, near solids kept */
 assert.match(reset,/kind960/);
-assert.match(reset,/quota=\{npc:10,building:8,prop:8,soft:8,label:5\}/);
+assert.match(reset,/quota=\{npc:10,building:8,prop:6,soft:6,label:4\}/);
 assert.match(reset,/e\.d960<\(solid964\?560\*560:300\*300\)/);
 assert.match(reset,/vb\.x0-60/); /* v975 bounds cull */
 assert.match(reset,/identityPropsNear968/);

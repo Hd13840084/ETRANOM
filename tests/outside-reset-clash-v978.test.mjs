@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
-assert.match(idx,/outside-rich-v223\.js\?v=979/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=980/);
+assert.match(idx,/outside-rich-v223\.js\?v=980/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const rich=read('assets/outside-rich-v223.js');
 const house=read('assets/outside-house-v904.js');
@@ -20,7 +20,7 @@ assert.ok(!reset.includes('b.ring.x,b.ring.y)<520'),
   'decorative ring no longer floats at 520');
 assert.ok(rich.includes('x.globalAlpha=.48'),'front fence readable');
 assert.ok(!rich.includes('x.globalAlpha=.18'),'fence not erased');
-assert.ok(house.includes('behind?.68:1'),'construction not ghost');
+assert.ok(!house.includes('behind?.68:1')&&reset.includes('opaqueNoGhost980:true'),'v980 opaque, no ghost');
 
 const g={save(){},restore(){},beginPath(){},closePath(){},
   moveTo(){},lineTo(){},ellipse(){},arc(){},fill(){},
@@ -56,17 +56,7 @@ const ctx={console,OUT_W:20480,OUT_H:20000,scene:'outside',
 ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext(reset,ctx);
 assert.equal(ctx.window.__outsideReset978.ghostBuildingDeleted978,true);
-const alpha=ctx.window.__behindAlpha978;
-assert.equal(typeof alpha,'function');
-/* hero in front of / beside the building: fully opaque,
-   so no path shows through the roof */
-ctx.hero.x=1000;ctx.hero.y=1400;
-assert.equal(alpha(1000,1300,400,400),1,'in front opaque');
-ctx.hero.x=1250;ctx.hero.y=1100;
-assert.equal(alpha(1000,1300,400,400),1,'beside opaque');
-ctx.hero.x=1000;ctx.hero.y=800;
-assert.equal(alpha(1000,1300,400,400),1,'far behind opaque');
-/* hero actually occluded by the body: readable .68, not ghost */
-ctx.hero.x=1000;ctx.hero.y=1150;
-assert.equal(alpha(1000,1300,400,400),.68,'occluded readable');
+assert.equal(ctx.window.__behindAlpha978,undefined,
+  'v980 ghost fade deleted');
+assert.equal(ctx.window.__outsideReset980.opaqueNoGhost980,true);
 console.log('outside reset clash v978 ok');

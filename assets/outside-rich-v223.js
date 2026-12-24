@@ -51,7 +51,7 @@ function outWater(d){const r=districtRect(d);
 if(d===1)return[{t:'e',x:r.x+2048,y:r.y+1140,rx:1500,ry:240}]; /* v700 lake in lane between plot rows, all plots dry */
 if(d===2)return[{t:'e',x:r.x+2048,y:r.y+2020,rx:1300,ry:240}];
 if(d===6)return[{t:'r',x:r.x+3950,y:r.y,w:r.w-3950,h:r.h}]; /* v700 sea east of last fence */
-if(d===7)return[{t:'p',pts:[[r.x,r.y+1140],[r.x+1400,r.y+1140],[r.x+2800,r.y+1140],[r.x+r.w,r.y+1140]],w:300}]; /* v700 river in dry lane */
+if(d===7)return[{t:'p',pts:[[r.x,r.y+1080],[r.x+700,r.y+1190],[r.x+1400,r.y+1070],[r.x+2048,r.y+1140],[r.x+2800,r.y+1200],[r.x+3500,r.y+1080],[r.x+r.w,r.y+1150]],w:300}]; /* v980 natural wavy river, bridge at avenue centre */
 if(d===9)return[{t:'e',x:r.x+2048,y:r.y+7300,rx:1200,ry:240}];
 return[]}
 function outInWater(px,py){const d=outDistrictAt(px,py);
@@ -63,8 +63,11 @@ const[a,b]=[w.pts[i],w.pts[i+1]],ex=b[0]-a[0],ey=b[1]-a[1];
 let t=((px-a[0])*ex+(py-a[1])*ey)/(ex*ex+ey*ey);t=clamp(t,0,1);
 if(dist(px,py,a[0]+ex*t,a[1]+ey*t)<w.w/2)return true}}}
 return false}
-function outOnBridge(px,py){const r=districtRect(7);
-return Math.abs(px-(r.x+2030))<132&&py>r.y+740&&py<r.y+1540} /* v918 bridge deck aligned with quarter entrance/boulevard, water crossing open */
+function outOnBridge(px,py){/* v980 causeway/bridge deck at every avenue water crossing, approaches join both banks */
+for(const [d,cy] of [[1,1140],[2,2020],[7,1140],[9,7300]]){
+const r=districtRect(d);
+if(Math.abs(px-(r.x+r.w/2))<132&&py>r.y+cy-470&&py<r.y+cy+470)return true}
+return false}
 function drawGround(vx0,vy0,vx1,vy1){
 for(let d=1;d<=10;d++){const r=districtRect(d),pal=OUT_PAL[d-1];
 if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
