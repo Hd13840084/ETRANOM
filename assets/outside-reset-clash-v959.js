@@ -510,16 +510,19 @@
                   label(b.x,b.baseY-b.h-14,'🏡 '+b.name,
                     '#ffe9a8',22,true);
                 }},'building');
-              for(const p of detail964(d,q).soft)
-                if(Math.abs(hero.x-p.x)<1100&&
-                   Math.abs(hero.y-p.y)<1100&&
-                   !(typeof outInWater==='function'&&
-                     outInWater(p.x,p.y)))
-                  push(p.x,p.y,()=>{
-                    if(typeof drawEnvSpriteAt==='function')
-                      drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)},'soft');
             }
           }
+          /* v965 court+garden soft detail once per quarter:
+             it was pushed inside the two-building side loop, so
+             every flower/bush/pebble drew twice (crowd + FPS) */
+          for(const p of detail964(d,q).soft)
+            if(Math.abs(hero.x-p.x)<1100&&
+               Math.abs(hero.y-p.y)<1100&&
+               !(typeof outInWater==='function'&&
+                 outInWater(p.x,p.y)))
+              push(p.x,p.y,()=>{
+                if(typeof drawEnvSpriteAt==='function')
+                  drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)},'soft');
           const qq=detail964(d,q).qq;
           if(qq&&typeof drawNpc==='function')
             for(const n of qq.neighbours){
@@ -603,8 +606,17 @@
     if(scene!=='outside')return prevDraw959(cam);
     const prevExtra=window.__depthExtra852;
     window.__depthExtra852=cleanExtra959;
+    /* v965 the base renderer still pushed legacy envDepthEntities
+       outside the clean set: drawn trees/benches/barrels with no
+       clean collision (walk-through), landing in gaps/entrances
+       and stealing FPS. The clean set already carries identity,
+       hall, court and garden props with exact footprints. */
+    const prevEnv965=typeof envDepthEntities==='function'?
+      envDepthEntities:null;
+    if(prevEnv965)envDepthEntities=function(){return[]};
     try{prevDraw959(cam)}
-    finally{window.__depthExtra852=prevExtra}
+    finally{window.__depthExtra852=prevExtra;
+      if(prevEnv965)envDepthEntities=prevEnv965}
   };
 
   /* v960 identity props are static: cache per district set so
@@ -765,6 +777,11 @@
     return prevInteract959();
   };
 
+  window.__outsideResetClashLabel965=true;
+  window.__outsideReset965={softDetailOnce965:true,
+    legacyEnvPropsDeletedOutside965:true,
+    placementCacheKey965:true,timerProgressCacheKey965:true,
+    singleConstructionLabel965:true,extraButton:false};
   window.__outsideReset964={livePanelCountdown964:true,
     placementKeptOnChoose964:true,staticDescriptorCache964:true,
     solidNeverBudgetDropped964:true,extraButton:false};

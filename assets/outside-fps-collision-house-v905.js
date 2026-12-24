@@ -108,7 +108,8 @@
     const type=(occ||mine)?((mine?myPlot().type:occ.house_type)||0):0;
     const building=mine&&S.houseBuild&&!S.houseBuild.complete&&
       S.houseBuild.type?S.houseBuild.stage:-1;
-    return{occ,mine,type,building};
+    return{occ,mine,type,building,
+      place:mine&&S.houseBuild?S.houseBuild.place||0:0}; /* v965 */
   }
   function behind905(q,type){
     if(!type||typeof window.__houseGeom904!=='function')return 0;
@@ -144,8 +145,8 @@
     const st=plotState905(d,p);
     const key='plot|'+d+'|'+p+'|'+front+'|'+st.type+'|'+
       (st.mine?1:0)+'|'+(st.occ?st.occ.hero_name||'':'')+'|'+
-      st.building+'|'+readySig905()+'|'+night905()+'|'+
-      behind905(q,st.type);
+      st.building+'|'+st.place+'|'+readySig905()+'|'+night905()+'|'+
+      behind905({x:q.x+st.place*70,y:q.y},st.type); /* v965 placement in cache key: rearrange really moves the drawn house */
     /* v943 tight band canvas: back clip is 520x460, front
        520x220, far 520x680. The old 560x760 mostly-transparent
        canvas doubled alpha overdraw and cache memory. */
@@ -213,9 +214,18 @@
     if(dist(hero.x,hero.y,q.x,q.y)>1100)return;
     const deliveredSig906=Object.keys(b.delivered||{}).sort()
       .map(k=>k+':'+b.delivered[k]).join(',');
+    /* v965 cache key carries placement + Clash timer progress:
+       without them the rising stage and west/east rearrangement
+       stayed frozen in the first cached canvas */
+    const total965=Math.round([60,120,180,300,420]
+      [Math.min(5,b.stage+1)-1]*(1+(Math.max(1,b.type)-1)*.25))*1000;
+    const frac965=b.readyAt?.35+.65*Math.max(0,Math.min(1,
+      1-(b.readyAt-Date.now())/total965)):0;
     const key='build|'+b.district+'|'+b.plot+'|'+b.type+'|'+b.stage+
-      '|'+deliveredSig906+
-      '|'+readySig905()+'|'+night905()+'|'+behind905(q,b.type);
+      '|'+deliveredSig906+'|'+(b.place||0)+'|'+
+      Math.floor(frac965*20)+
+      '|'+readySig905()+'|'+night905()+'|'+
+      behind905({x:q.x+(b.place||0)*70,y:q.y},b.type);
     const c=cached905(key,700,820,g=>{
       g.translate(-(q.x-350),-(q.y-560));
       prevConstruction905();
@@ -231,9 +241,10 @@
         Math.min(m.n,(b.delivered||{})[m.key]||0),0);
       if(need>0)progress906=' — مواد '+fa(got)+' از '+fa(need);
     }
-    label(q.x,q.y+2-g.h,'🏗️ '+HOUSE_TYPES[b.type-1]+
-      ' — مرحله '+fa(Math.min(5,b.stage+1))+' از ۵'+progress906,
-      '#ffd75e',20,true);
+    if(!window.__outsideResetClashLabel965) /* v965 one label */
+      label(q.x,q.y+2-g.h,'🏗️ '+HOUSE_TYPES[b.type-1]+
+        ' — مرحله '+fa(Math.min(5,b.stage+1))+' از ۵'+progress906,
+        '#ffd75e',20,true);
   };
   /* --- depth-extra + env entity lists memoised per camera cell --- */
   const prevDepth905=window.__depthExtra852;
