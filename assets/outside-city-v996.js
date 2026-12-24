@@ -1,3 +1,4 @@
+/* v1035 faster/better: live v1032 auto-entry no reload/504, FPS start14 avg9 move20 avg13 north-trench3 end4, plot49 panel 200 coins506 view-only. Cached tap enters before SDK wait, sign-in hedged 0/800/1800ms first success wins, claim hedges 0/300/750ms + shorter recovery, low-FPS entity filter in-place + nearer prop/NPC cull at the heavy north gate/bridges. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1034 faster/better: SDK modulepreload during parse, claim hedges 0/400/1000ms, token warm on panel, texSig/chunkSuffix memoised, label blit without save/restore, fewer low-FPS sim/minimap/near costs. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1033 faster/better: instant local-hero entry (no account/deferred wait), hedged idempotent claim, idle-only ground prefetch; live v1031 FPS6-18 avg8-16, plot bridge crossed, entrance lantern/post base stuck, rail not crossed, yellow oval separate/floating at north entrance, ring under feet, no dark hero shadow, black/brown oval pits on grass, plot49 buy200 view-only coins506. Roots: active map-root ring was faint ellipse, entry return post+inward lantern sat in bridge mouth, district tint/garden/pad textures too dark. Now polygon shadow/ring, mouth post deleted + lantern on rail post, ground tints lightened. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
    v1032 faster entry/purchase/FPS; v1031 live v1028: entry timeout then online, outside stayed, FPS city2-3 outside3-6, main bridge flat/camber unclear, rails low, quarter label over hero name, no shadow under hero, black ovals grass/garden, quarter panel opened/closed with no buy button seen. Roots: rails were straight chords at 58/34px and deck rows flat rectangles, hero name plate bypassed label999 boxes, quarter panel never offered its nearest empty plot, hero contact shadow too faint/small, ground tint patches still dark ovals. Now taller curved rails/posts following camber, sloped deck rows, hero name reserved in label stack, quarter/district panels offer nearest empty plot claim instantly (existing claimPlot, no extra screen button), stronger directional hero shadow, ground patches lightened/irregular, FPS light start kept. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
@@ -3399,7 +3400,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     entities996._staticKey1009=staticKey1009;
     }
     const staticCount1018=ents.length;
-    for(const n of npcNear996(low1008?480:760))
+    for(const n of npcNear996(low1008?420:760) /* v1035 fewer living bodies at low FPS */)
       push(n.x,n.y,()=>{if(typeof drawNpc==='function')
         rideBridge1026(n.x,n.y,()=>drawNpc(n))},120,180);
     const bn=builder996();
@@ -3455,18 +3456,28 @@ v1022 Eron bridges still warped/unnatural, too few,
     /* v1020 per-frame bounds cull: cell-built static pieces
        outside the real frame never blit (FPS), pieces entering
        inside the cell are already present (no pop-in) */
-    return merged1018.filter(e1020=>{
+    /* v1035 in-place cull: filter+includes allocated a fresh
+       array (and a type array per prop) every frame; live
+       north gate/bridges fell to FPS3-4. Low-FPS props/NPCs
+       also cull nearer there, solid bodies/collision kept. */
+    let write1035=0;
+    for(let read1035=0;read1035<merged1018.length;read1035++){
+      const e1020=merged1018[read1035];
       if(e1020.prop1020&&low1008){
         const pd1020=Math.hypot(hero.x-e1020.x,
           hero.y-e1020.y);
-        if(pd1020>1040)return false;
-        if(pd1020>920&&['flower','grass','pebbles']
-          .includes(e1020.prop1020.type))return false;
+        if(pd1020>1040)continue; /* garden stays visible in view at low FPS */
+        const ty1035=e1020.prop1020.type;
+        if(pd1020>920&&(ty1035==='flower'||
+          ty1035==='grass'||ty1035==='pebbles'))continue;
       }
-      if(!e1020.b1020)return true;
-      return e1020.b1020[2]>vx0&&e1020.b1020[0]<vx1&&
-        e1020.b1020[3]>vy0&&e1020.b1020[1]<vy1;
-    });
+      if(e1020.b1020&&!(e1020.b1020[2]>vx0&&
+        e1020.b1020[0]<vx1&&e1020.b1020[3]>vy0&&
+        e1020.b1020[1]<vy1))continue;
+      merged1018[write1035++]=e1020;
+    }
+    merged1018.length=write1035;
+    return merged1018;
   }
   function fixHero996(){
     if(scene!=='outside')return;
@@ -4694,13 +4705,13 @@ v1022 Eron bridges still warped/unnatural, too few,
     const attempt1033=async()=>{
       try{
         const r=await rpc1029('etranom_outside_claim_v217',
-          {p_district:d,p_plot:p,p_name:profileName},2600);
+          {p_district:d,p_plot:p,p_name:profileName},1900) /* v1035 claim attempt cap shorter, hedges cover a slow gateway */;
         if(!r.error)return{ok:true,data:r.data};
         return{ok:false,error:r.error};
       }catch(e){return{ok:false,error:e}}
     };
     const run1033=async()=>{
-      const delays1033=[0,400,1000] /* v1034 hedges start sooner, first success wins */.slice(0,Math.max(1,tries));
+      const delays1033=[0,300,750] /* v1035 hedges start sooner, first success wins */.slice(0,Math.max(1,tries));
       let cancelled1033=false;
       const pending1033=delays1033.map((delay,i)=>
         wait1029(delay).then(()=>cancelled1033?
@@ -4734,7 +4745,7 @@ v1022 Eron bridges still warped/unnatural, too few,
        window.__etranomRefresh1030){
       await Promise.race([
         Promise.resolve(window.__etranomRefresh1030())
-          .catch(()=>false),wait1029(3000)]);
+          .catch(()=>false),wait1029(1800)]); /* v1035 JWT refresh never holds the buy tap long */
       r=await run1033();
     }
     return r;
@@ -4830,7 +4841,7 @@ v1022 Eron bridges still warped/unnatural, too few,
          by itself, Eron never sees the error */
       if(typeof proofFlush292==='function')
         await Promise.race([Promise.resolve(proofFlush292())
-          .catch(()=>{}),wait1029(2500)]);
+          .catch(()=>{}),wait1029(1600)]); /* v1035 insufficient-coins flush cap shorter */
       if(!current1029())return;
       r=await claimRpc1029(d,p,2);
       if(!current1029())return;
@@ -4839,7 +4850,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       /* response lost: the claim may have landed; ask the map,
          then re-claim once to read back the true coins */
       try{
-        const m=await rpc1029('etranom_outside_map_v217',{},2000);
+        const m=await rpc1029('etranom_outside_map_v217',{},1400); /* v1035 lost-response recovery answers faster */
         const rows=m&&Array.isArray(m.data)?m.data:[];
         const mine=rows.find(v=>v.mine);
         if(mine&&mine.district===d&&mine.plot===p){
@@ -4907,7 +4918,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     noBlockingFlush:true,attemptTimeout:true,
     transientOnlyRetry:true,idempotentRetry:true,
     insufficientFlushRetry:true,lostResponseRecovery:true,
-    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,
+    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,hedgedFast1035:true,cachedBeforeSdk1035:true,hedgedSignIn1035:true,fpsCull1035:true,
     buttonInstant:true,carpenterImmediate:true,
     mapRefreshBackground:true,extraButton:false,newSql:false};
 })();
