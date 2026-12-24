@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/deep-event-v869.js','utf8');
-assert(html.includes('deep-event-v869')&&html.includes('FPS — • v876'));
+assert(html.includes('deep-event-v869')&&html.includes('FPS — • v877'));
 assert(html.includes('assets/deep-event-v869.js?v=869'));
 assert(html.includes('deepEvent:null'));
 let panel='',day=70; /* week 10 -> region 1 */
