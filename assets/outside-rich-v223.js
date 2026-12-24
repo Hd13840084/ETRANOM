@@ -482,7 +482,7 @@ const building891=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
 const hg910=ht910&&window.__houseGeom904?window.__houseGeom904(ht910):null;
 const hcx910=pq.x+(hg910?hg910.cxOff:0),hhw910=hg910?hg910.w/2-8:150;
 if(((occ||mine)&&ht910>0||building891)&&Math.abs(px-hcx910)<hhw910&&fy>-18&&fy<40&&!(fx<44&&fy>6))return true} /* v910 collision follows coordinated drawn house, entrance/yard/behind open */
-if(building891&&window.__constructionFootprints907&&window.__constructionFootprints907(pq,S.houseBuild.type,S.houseBuild.stage,S.houseBuild.delivered).some(p=>dist(px,py,p.x,p.y)<p.r))return true} /* v907 drawn construction footprints only, no fixed invisible circles */
+if(building891&&window.__constructionFootprints907&&window.__constructionFootprints907(pq,S.houseBuild.type,S.houseBuild.stage,S.houseBuild.delivered,S.houseBuild).some(p=>dist(px,py,p.x,p.y)<p.r))return true} /* v907 drawn construction footprints only, no fixed invisible circles */
 return false};
 
 window.__outsideHeroScale908={landmarkScaleCoordinated:true,gateScaleCoordinated:true,fountainBasinMatchesDrawn:true,frontBandFade908:true,heroReadableInYard:true,extraButton:false,newSql:false,richCityV291Applied:false};

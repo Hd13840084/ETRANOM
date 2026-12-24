@@ -146,7 +146,7 @@
     const key='plot|'+d+'|'+p+'|'+front+'|'+st.type+'|'+
       (st.mine?1:0)+'|'+(st.occ?st.occ.hero_name||'':'')+'|'+
       st.building+'|'+st.place+'|'+readySig905()+'|'+night905()+'|'+
-      behind905({x:q.x+st.place*70,y:q.y},st.type); /* v965 placement in cache key: rearrange really moves the drawn house */
+      behind905({x:q.x+st.place*28,y:q.y},st.type); /* v965 placement in cache key: rearrange really moves the drawn house */
     /* v943 tight band canvas: back clip is 520x460, front
        520x220, far 520x680. The old 560x760 mostly-transparent
        canvas doubled alpha overdraw and cache memory. */
@@ -225,7 +225,7 @@
       '|'+deliveredSig906+'|'+(b.place||0)+'|'+
       Math.floor(frac965*20)+
       '|'+readySig905()+'|'+night905()+'|'+
-      behind905({x:q.x+(b.place||0)*70,y:q.y},b.type);
+      behind905({x:q.x+(b.place||0)*28,y:q.y},b.type);
     const c=cached905(key,700,820,g=>{
       g.translate(-(q.x-350),-(q.y-560));
       prevConstruction905();
@@ -291,7 +291,7 @@
   function constructionSolid905(px,py,q,type,stage){
     if(typeof window.__constructionFootprints907==='function')
       return window.__constructionFootprints907(q,type,stage,
-        S.houseBuild?S.houseBuild.delivered:null)
+        S.houseBuild?S.houseBuild.delivered:null,S.houseBuild||null) /* v967 timer/placement footprints */
         .some(p=>dist(px,py,p.x,p.y)<p.r);
     if(typeof window.__houseGeom904!=='function')return false;
     const g=window.__houseGeom904(type),cx=q.x+g.cxOff;

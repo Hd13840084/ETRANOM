@@ -574,7 +574,7 @@
       if(Math.abs(hero.x-q.x)<1300&&Math.abs(hero.y-q.y)<1300){
         push(q.x,q.y+190,()=>{
           const rem=remain959(b);
-          ring959(q.x+(b.place||0)*70,q.y+120,58);
+          ring959(q.x+(b.place||0)*28,q.y+120,58); /* v967 inside fence */
           label(q.x,q.y-330,'🏗️ '+HOUSE_TYPES[b.type-1]+
             ' — مرحله '+fa(b.stage+1)+' از ۵'+
             (b.readyAt?(rem>0?' — ⏳ '+clock959(rem):
@@ -691,10 +691,18 @@
       const building=mine&&S.houseBuild&&
         !S.houseBuild.complete&&S.houseBuild.type;
       const hx960=pq.x+(mine&&S.houseBuild?
-        (S.houseBuild.place||0)*70:0);
+        (S.houseBuild.place||0)*28:0);
       if((type>0||building)&&
          Math.abs(px-hx960)<118&&py>pq.y-52&&py<pq.y+42&&
-         !(Math.abs(px-hx960)<44&&py>pq.y-6))
+         !(Math.abs(px-pq.x)<44&&py>pq.y-6))
+        return true;
+      /* v967 drawn construction footprints (posts, scaffold,
+         piles, lantern, bench) are solid exactly where drawn,
+         timer-aware; gate, entrance path and lane stay open */
+      if(building&&typeof window.__constructionFootprints907==='function'&&
+         window.__constructionFootprints907(pq,S.houseBuild.type,
+           S.houseBuild.stage,S.houseBuild.delivered,S.houseBuild)
+           .some(pt=>dist(px,py,pt.x,pt.y)<pt.r))
         return true;
     }
     for(const d of nearDistricts959(px,py)){
@@ -804,6 +812,10 @@
     return prevInteract959();
   };
 
+  window.__outsideReset967={placementInsideFence967:true,
+    yardPlotRelative967:true,timerFootprints967:true,
+    constructionFootprintsSolid967:true,gateLaneOpen967:true,
+    extraButton:false};
   window.__outsideReset966={builderBusyLock966:true,
     placementLockedWhileBuilding966:true,
     rechooseKeepsTimer966:true,finishFailureKeepsTimer966:true,
