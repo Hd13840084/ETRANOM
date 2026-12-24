@@ -1,4 +1,8 @@
-/* v956: base cap never drops a solid entity within 240px
+/* v958: near-solid radius 480px (160px cell cache safe),
+   and a water-base entity within 480px is still drawn, so
+   no remaining shore solid can be hit unseen; far water
+   bases still never float.
+   v956: base cap never drops a solid entity within 240px
    of the hero (invisible wall root).
    v951 live v950 faults, Eron confirmed this stage:
    FPS 3-5, NPC bodies unseen, building floating on water,
@@ -49,7 +53,8 @@
       if(!e||typeof e.f!=='function')continue;
       if(e.y<-1e8){ground.push(e);continue}
       if(typeof outInWater==='function'&&
-         typeof e.x==='number'&&outInWater(e.x,e.y)){
+         typeof e.x==='number'&&outInWater(e.x,e.y)&&
+         dist(hero.x,hero.y,e.x,e.y)>=480){ /* v958 near shore solid visible */
         waterDropped++;continue; /* v951 nothing floats */
       }
       if(e.prio949===undefined)base.push(e);
@@ -61,7 +66,7 @@
       dist(hero.x,hero.y,a.x||hero.x,a.y)-
       dist(hero.x,hero.y,b.x||hero.x,b.y));
     const keptBase=base.filter((e,i)=>i<baseCap||
-      dist(hero.x,hero.y,e.x||hero.x,e.y)<240); /* v956 */
+      dist(hero.x,hero.y,e.x||hero.x,e.y)<480); /* v958 */
     const result=ground.concat(keptBase,tagged);
     stats951={input:out.length,base:keptBase.length,
       tagged:tagged.length,output:result.length,baseCap,
@@ -95,7 +100,8 @@
     hallEntryExistingButton:true,
     forecourtEllipseDeleted:true,fenceCityScale:true,
     waterLilyCityScale:true,groundCheckerFainter:true,
-    nearSolidNeverDropped956:true,stats951:()=>stats951,
+    nearSolidNeverDropped956:true,nearSolid480958:true,
+    waterNearSolidVisible958:true,stats951:()=>stats951,
     extraButton:false,newSql:false,
     richCityV291Applied:false};
 })();

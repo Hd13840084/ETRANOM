@@ -1,4 +1,6 @@
-/* v957 district court layout differs by district (ordered,
+/* v958 near-solid keeping widened to 480px (160px cell
+   cache cannot drop a body entering collision range).
+   v957 district court layout differs by district (ordered,
    soft, entrance/lanes open) and a caretaker near the hero
    is never budget-dropped while body collision remains.
    v947 outside decorative-building courts exactly like the city.
@@ -173,8 +175,8 @@
     const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?12:
       (typeof perfScale!=='undefined'&&perfScale<.62)?18:24; /* v949 declutter */
     cand.sort((a,b)=>a.p-b.p||a.d-b.d);
-    const kept957=cand.filter(e=>e.p<0&&e.d<240);
-    const rest957=cand.filter(e=>!(e.p<0&&e.d<240));
+    const kept957=cand.filter(e=>e.p<0&&e.d<480); /* v958 */
+    const rest957=cand.filter(e=>!(e.p<0&&e.d<480));
     for(const e of kept957.concat(
       rest957.slice(0,Math.max(0,cap-kept957.length))))
       out.push({y:e.y,x:e.x,piece:true,prio949:e.p,f:e.f});
@@ -235,6 +237,7 @@
     entranceNotchOpen:true,roadCentreOpen:true,
     analyticCandidates:true,nearPriorityCap:24,
     districtCourtLayout957:true,nearCaretakerKept957:true,
+    nearSolid480958:true,
     extraButton:false,newSql:false,
     richCityV291Applied:false,quarters947:QUARTERS947,
     candidates:candidates947};

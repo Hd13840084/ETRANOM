@@ -1,4 +1,5 @@
-/* v956: quota never drops a solid entity within 240px of
+/* v958: quota near-solid radius 480px, cell-cache safe.
+   v956: quota never drops a solid entity within 240px of
    the hero (invisible wall root); balanced frame otherwise.
    v950 outside city composition exactly like the city:
    rich, detailed, not crowded. v949 gave the three new
@@ -38,7 +39,7 @@
     const total=low?28:mid?38:48;
     const kept=[],used=new Set(),counts={};
     for(const e of tagged)
-      if(dist(hero.x,hero.y,e.x||hero.x,e.y)<240){
+      if(e.prio949<=0&&dist(hero.x,hero.y,e.x||hero.x,e.y)<480){ /* v958 solid only */
         kept.push(e);used.add(e);
         const k=String(e.prio949);
         counts[k]=(counts[k]||0)+1;
@@ -74,7 +75,7 @@
     nearestBuildingRingOnly:true,
     nearestBuildingPlateOnly:true,
     contactShadowGrounded:true,lawnCheckerFainter:true,
-    nearSolidNeverDropped956:true,
+    nearSolidNeverDropped956:true,nearSolid480958:true,
     yardGhostFainter:true,stats950:()=>stats950,
     extraButton:false,newSql:false,
     richCityV291Applied:false};

@@ -1,4 +1,9 @@
-/* v957 connected distinct districts: duplicate visual house
+/* v958 connected distinct districts: water-edge halls and
+   houses step to dry shore, neighbours and seam identity
+   props home dry, and near-solid keeping is 480px so the
+   160px depth-cell cache can never drop a solid entering
+   collision range. Ten houses/district, gaps open.
+   v957 connected distinct districts: duplicate visual house
    piece removed (Grainfield granary), district court/garden/
    promenade layouts vary like settlements, and first detail
    layers never budget-drop solid house/NPC near hero. Ten
@@ -113,6 +118,8 @@
     nearSolidNeverDropped956:true,
     visuallyUniqueHouses957:true,districtLayouts957:true,
     firstLayerNearSolidKept957:true,
+    dryShoreBuildings958:true,nearSolid480958:true,
+    seamPropsDry958:true,neighboursDry958:true,
     extraButton:false,newSql:false,
     richCityV291Applied:false};
 })();

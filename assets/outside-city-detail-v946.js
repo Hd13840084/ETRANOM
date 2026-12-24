@@ -1,4 +1,14 @@
-/* v957 connected distinct districts: the piece table held
+/* v958 connected distinct districts: four decorative
+   houses (districts 2 and 9) had their base in the lake, so
+   v951 draw-dropped them while collision stayed, and the
+   district-1 avenue neighbours homed in the lake. Houses now
+   step to the dry shore on the same street (still ten
+   visually distinct houses per district) and neighbours
+   home on dry ground. Near-solid keeping widened to 480px:
+   the depth chain is cached per 160px hero cell, so a solid
+   kept only within 240px could enter collision range inside
+   one cell while the cached list still dropped it.
+   v957 connected distinct districts: the piece table held
    the Rootwood carpenter twice (slots 7 and 19), so districts
    4/6/8 repeated the same visual house despite unique slot
    indexes; slot 19 is now the measured Grainfield granary.
@@ -106,7 +116,10 @@
     const box=spec[1],aspect=(box[3]-box[1])/(box[2]-box[0]);
     const w=Math.min(208,208/aspect) /* v949 city scale, not stuck-on giant */,hh=w*aspect;
     const x=r.x+(north?1670:2390);
-    const baseY=h.y+side*880+150;
+    let baseY=h.y+side*880+150;
+    if(typeof outInWater==='function'&&outInWater(x,baseY))
+      for(const dy958 of[110,-110,170,-170,230,-230])
+        if(!outInWater(x,baseY+dy958)){baseY+=dy958;break}
     return{district:d,quarter:q,side,north,spec,specIndex956,x,baseY,w,h:hh,
       name:(north?'خانه‌باغ ':'آلاچیق ')+quarterName946(d,q),
       ring:{x:x+(spec[2]-.5)*w,y:baseY+42}};
@@ -186,8 +199,15 @@
     const r=districtRect(d),h=heart946(d,q);
     const i=(d-1)*5+(q-1),dir=h.x<r.x+2030?1:-1;
     const waterAvenue=(d===1||d===7)&&q===1;
-    const home=waterAvenue?r.x+2030:(h.x+r.x+2030)/2;
-    const homeY=waterAvenue?h.y-768:h.y+(k?-112:112);
+    let home=waterAvenue?r.x+2030:(h.x+r.x+2030)/2;
+    let homeY=waterAvenue?h.y-768:h.y+(k?-112:112);
+    if(typeof outInWater==='function'&&outInWater(home,homeY)){
+      outer958:for(const dy958 of[-260,260,-380,380,-500,500])
+        for(const dx958 of[0,220,-220,440,-440])
+          if(!outInWater(home+dx958,homeY+dy958)){
+            home+=dx958;homeY+=dy958;break outer958;
+          }
+    }
     const name=FIRST946[(i*2+k)%20]+' '+EPITHET946[d-1];
     const role=ROLES946[(i+k)%ROLES946.length];
     if(typeof SETTLE_ROW!=='undefined')
@@ -381,8 +401,8 @@
        could fill before the nearest solid house, whose
        collision stayed while its body vanished. Solid house/
        NPC within 240px is never dropped by this first layer. */
-    const kept957=cand.filter(e=>e.p<=0&&e.d<240);
-    const rest957=cand.filter(e=>!(e.p<=0&&e.d<240));
+    const kept957=cand.filter(e=>e.p<=0&&e.d<480); /* v958 cell-cache safe */
+    const rest957=cand.filter(e=>!(e.p<=0&&e.d<480));
     for(const e of kept957.concat(
       rest957.slice(0,Math.max(0,cap-kept957.length))))
       out.push({y:e.y,x:e.x,piece:true,prio949:e.p,f:e.f});
@@ -470,6 +490,8 @@
     decorativeHousesPerDistrict:10,
     uniqueHousesPerDistrict:true,districtHouseSequence:true,
     visuallyUniqueHouses957:true,districtCourtLayout957:true,
+    housesDryShore958:true,neighboursDry958:true,
+    nearSolid480958:true,
     districtGardenLayout957:true,nearSolidKept957:true,
     pieces946:PIECES946,
     nearPriorityCap:28,extraButton:false,newSql:false,

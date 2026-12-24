@@ -1,4 +1,8 @@
-/* v956 invisible-wall root: frame budgets could drop a
+/* v958: near-solid radius 240->480, because the whole
+   depth chain is cached per 160px hero cell; inside one cell
+   the hero can close ~226px, so 240px keeping could still
+   drop a solid that entered collision range.
+   v956 invisible-wall root: frame budgets could drop a
    solid entity near the hero while its collision stayed,
    so the hero hit something unseen. Entities within 240px
    are never budget-dropped in v949/v950/v951.
@@ -44,7 +48,7 @@
       dist(hero.x,hero.y,a.x||hero.x,a.y)-
       dist(hero.x,hero.y,b.x||hero.x,b.y));
     const kept=tagged.filter((e,i)=>i<cap||
-      dist(hero.x,hero.y,e.x||hero.x,e.y)<240); /* v956 */
+      (e.prio949<=0&&dist(hero.x,hero.y,e.x||hero.x,e.y)<480)); /* v958 solid only */
     stats949={input:out.length,tagged:tagged.length,
       output:base.length+kept.length,cap};
     return base.concat(kept);
@@ -55,7 +59,7 @@
     taggedCameraCull:true,buildingPlateNearOnly:true,
     lawnCheckerFaint:true,waterTileHalf:true,
     creamEllipseDeleted:true,fencePerspective:true,
-    buildingCityScale:true,nearSolidNeverDropped956:true,
+    buildingCityScale:true,nearSolidNeverDropped956:true,nearSolid480958:true,
     stats949:()=>stats949,
     extraButton:false,newSql:false,
     richCityV291Applied:false};

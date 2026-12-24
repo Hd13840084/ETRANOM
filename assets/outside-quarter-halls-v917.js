@@ -1,4 +1,9 @@
-/* v957: hall piece table held the Rootwood carpenter twice,
+/* v958: the district-1 quarter-1 hall base sat in the lake,
+   so v951 draw-dropped the whole hall while its front-band
+   collision and entrance stayed -- an invisible settlement
+   building. Water-edge halls now step to the dry shore on
+   the same avenue; ring, forecourt and collision follow.
+   v957: hall piece table held the Rootwood carpenter twice,
    so some districts repeated the same visual hall; slot 19
    is now the measured Grainfield granary piece.
    v917 outside-city quarter service halls, exactly like Ash
@@ -70,7 +75,11 @@
     const spec=PIECES917[(d*7+q*3)%20];
     const box=spec[1],aspect=(box[3]-box[1])/(box[2]-box[0]);
     const w=Math.min(spec[3],330/aspect),hh=w*aspect;
-    const cx=h.x+dir*635,baseY=h.y+205;
+    const cx=h.x+dir*635;
+    let baseY=h.y+205;
+    if(typeof outInWater==='function'&&outInWater(cx,baseY))
+      for(const dy958 of[80,-80,140,-140,200,-200])
+        if(!outInWater(cx,baseY+dy958)){baseY+=dy958;break}
     const ringX=cx+(spec[2]-.5)*w;
     return{district:d,quarter:q,heart:h,dir,spec,
       name:'تالار '+quarterName917(d,q),
@@ -330,7 +339,8 @@
     footprintCollision:true,entranceCorridorOpen:true,
     forecourtOpen:true,avenueCentreOpen:true,laneOpen:true,
     plotGatesOpen:true,behindHallOpen:true,hallPanel:true,
-    nearOnlyDraw:true,extraButton:false,newSql:false,
+    nearOnlyDraw:true,hallDryShore958:true,
+    extraButton:false,newSql:false,
     richCityV291Applied:false,hall:hall917,props:props917,
     halls:HALLS917,panel:panel917};
 })();

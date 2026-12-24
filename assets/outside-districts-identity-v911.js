@@ -1,4 +1,9 @@
-/* v956 connected distinct districts: every seam crossing
+/* v958 connected distinct districts: seam identity props
+   whose footprint fell in water (sea-shore lantern) were
+   draw-dropped by v951 while collision stayed -- an invisible
+   wall at the district connection. They now shift toward the
+   seam centre until dry; crossing centre stays open.
+   v956 connected distinct districts: every seam crossing
    now names both districts it joins (nearest crossing only,
    no label crowd), and the north-south connector crossing
    names the upper/lower district, so connected districts
@@ -99,10 +104,18 @@
       const py=y+(i%2?108:-108);
       for(const [d,side] of [[dl,-1],[dr,1]]){
         const type=ID911[d-1][7][(i+(side>0?1:0))%4];
-        SEAM911.push({type,x:seamX+side*178,y:py,
+        const dry958=(off)=>{
+          for(const o958 of[off,off+32,off-32,off+64,
+                            off-64,off+96,off+128])
+            if(o958>=64&&!(typeof outInWater==='function'&&
+               outInWater(seamX+side*o958,py)))
+              return seamX+side*o958;
+          return seamX+side*off;
+        };
+        SEAM911.push({type,x:dry958(178),y:py,
           size:SIZE911[type],seed:d*401+i*19+side,
           r:SOLID911[type]||0,d,seam:true});
-        SEAM911.push({type:'lantern',x:seamX+side*104,y:py,
+        SEAM911.push({type:'lantern',x:dry958(104),y:py,
           size:106,seed:d*409+i*23+side,r:16,d,seam:true});
       }
     });
@@ -252,6 +265,7 @@
     verticalBorderIdentity:true,seamCrossings:48,
     seamIdentityProps:SEAM911.length,groupedNear:true,
     crossingLabels956:true,crossings956:CROSSINGS956,
+    seamPropsDry958:true,
     districtsConnected:true,extraButton:false,newSql:false,
     richCityV291Applied:false,identity:ID911,entrance:entrance911,
     props:props911,seamProps:SEAM911,panel:panel911};
