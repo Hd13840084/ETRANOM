@@ -5,7 +5,7 @@ new Function(j);
 assert(/content="2026-12-24-[^"]+-v\d+"/.test(s));
 assert(/BUILD='2026-12-24-[^']+-v\d+'/.test(s));
 assert(/FPS — • v\d+/.test(s));
-assert(s.includes('assets/map-root-v820.js?v=820'));
+assert(/assets\/map-root-v820\.js\?v=(8[2-9]\d|9\d\d|\d{4,})/.test(s),'map-root script v820+');
 for(const f of['ash-city-ground-empty-v820.webp',
  'grainfield-ground-empty-v820.webp','rootwood-ground-empty-v820.webp',
  'ironhollow-ground-empty-v820.webp']){

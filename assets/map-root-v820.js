@@ -50,6 +50,15 @@
   function img(src){ /* lazy: only the current scene starts loading */
     if(!imgs[src])imgs[src]=loadPlate(new Image(),src,'high');
     return imgs[src]}
+  /* v840 first-paint void root: ground+plate started loading only
+     after entry, so first seconds were flat bg + one octagon piece
+     + detached plate/ring. City pair starts NOW (script load, while
+     auth runs); settlements warm in idle time after entry so their
+     first paint is never a brown/green void either. */
+  img(CITY.empty);img(CITY.plate);
+  (window.requestIdleCallback||(f=>setTimeout(f,4000)))(()=>{
+    for(const k in SETTLE.scenes){
+      img(SETTLE.scenes[k].empty);img(SETTLE.scenes[k].plate)}});
   const pieceCache=new Map();
   function pieceCanvas(plate,box){
     const key=plate.src+'|'+box.join(',');
@@ -66,8 +75,15 @@
     mg.lineTo(w,top);mg.lineTo(w,h-16);mg.lineTo(w-24,h);
     mg.lineTo(24,h);mg.lineTo(0,h-16);mg.lineTo(0,top);
     mg.closePath();mg.fill();
-    mg.filter='blur(5px)';mg.globalCompositeOperation='source-in';
-    mg.drawImage(m,0,0);
+    /* v840 feather without ctx.filter (unsupported filter left a
+       hard dark octagon seam): redraw mask shrunk, low alpha steps */
+    mg.globalCompositeOperation='destination-in';
+    const grad=mg.createRadialGradient(w/2,h/2,Math.min(w,h)*.30,
+      w/2,h/2,Math.max(w,h)*.72);
+    grad.addColorStop(0,'rgba(0,0,0,1)');
+    grad.addColorStop(.82,'rgba(0,0,0,1)');
+    grad.addColorStop(1,'rgba(0,0,0,0)');
+    mg.fillStyle=grad;mg.fillRect(0,0,w,h);
     g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);
     pieceCache.set(key,c);return c}
   function drawPiece(plate,box,sx,sy){
@@ -75,25 +91,36 @@
     const [x0,y0,x1,y1]=box,dx=x0*sx,dy=y0*sy,dw=(x1-x0)*sx,dh=(y1-y0)*sy;
     const behind=hero.x>dx&&hero.x<dx+dw&&
       hero.y>dy+dh*.30&&hero.y<dy+dh-6;
-    x.save();if(behind)x.globalAlpha=.42;
+    x.save();if(behind)x.globalAlpha=.78; /* v840 no ghost tower */
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
     x.drawImage(pieceCanvas(plate,box),dx,dy,dw,dh);x.restore()}
-  function drawGround(empty,cam,mw,mh,sx,sy,bg){
+  function drawGround(empty,cam,mw,mh,sx,sy,bg,plate){
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     x.fillStyle=bg;x.fillRect(vx,vy,cam.viewW,cam.viewH);
-    if(!plateReady(empty))return;
+    /* v840 until BOTH images are ready draw whichever full picture
+       exists (plate has buildings baked, empty has ground): never
+       flat void, never one octagon piece floating on bg. Pieces
+       join only when both are ready (see drawCity/drawSettlement). */
+    const src=plateReady(empty)?empty:
+      (plate&&plateReady(plate)?plate:null);
+    if(!src)return;
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(mw,vx+cam.viewW),iy1=Math.min(mh,vy+cam.viewH);
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
     if(ix1>ix0&&iy1>iy0)
-      x.drawImage(empty,ix0/sx,iy0/sy,(ix1-ix0)/sx,(iy1-iy0)/sy,
+      x.drawImage(src,ix0/sx,iy0/sy,(ix1-ix0)/sx,(iy1-iy0)/sy,
         ix0,iy0,ix1-ix0,iy1-iy0)}
   function nearRing(){
     if(!near||hero.moving)return;
     let p=[hero.x,hero.y+6];
-    if(near.type==='entrance')
+    if(near.type==='entrance'){
+      /* v840 ring on the piece's real base, not b.y+42 (sat on the
+         bakery wall, detached from the door) */
+      const d=scene==='city'?CITY:SETTLE.scenes[scene];
+      const box=d&&d.boxes[near.b.id];
+      const sy=scene==='city'?WORLD.h/CITY.ph:2027/SETTLE.ph;
       p=[typeof entranceX==='function'?entranceX(near.b):near.b.x,
-         near.b.y+42];
+         box?box[3]*sy+12:near.b.y+42]}
     else if(near.type==='gate')p=[near.g.x,near.g.y+34];
     else if(near.type==='returnGate'&&SETTLEMENTS[scene])
       p=[SETTLEMENTS[scene].gate[0],SETTLEMENTS[scene].gate[1]+34];
@@ -132,14 +159,15 @@
     const sx=WORLD.w/CITY.pw,sy=WORLD.h/CITY.ph;
     const empty=img(CITY.empty),plate=img(CITY.plate);
     plateReady(empty);plateReady(plate);
-    drawGround(empty,cam,WORLD.w,WORLD.h,sx,sy,CITY.bg);
+    drawGround(empty,cam,WORLD.w,WORLD.h,sx,sy,CITY.bg,plate);
+    const bothReady=plateReady(empty)&&plateReady(plate);
     for(const g of GATES)drawGateGlow(g);
     nearRing();
     const ents=[];
     for(const key in CITY.boxes){
       const box=CITY.boxes[key];
       ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,
-        f:()=>{drawPiece(plate,box,sx,sy);
+        f:()=>{if(bothReady)drawPiece(plate,box,sx,sy);
           if(key==='fountain')drawFountain()}})}
     livingEnts(ents,'city');runEnts(ents,cam);
     for(const b of B)
@@ -152,13 +180,14 @@
     const sx=2048/SETTLE.pw,sy=2027/SETTLE.ph;
     const empty=img(d.empty),plate=img(d.plate);
     plateReady(empty);plateReady(plate);
-    drawGround(empty,cam,2048,2027,sx,sy,d.bg);
+    drawGround(empty,cam,2048,2027,sx,sy,d.bg,plate);
+    const bothReady=plateReady(empty)&&plateReady(plate);
     nearRing();
     const ents=[];
     for(const key in d.boxes){
       const box=d.boxes[key];
       ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,
-        f:()=>drawPiece(plate,box,sx,sy)})}
+        f:()=>{if(bothReady)drawPiece(plate,box,sx,sy)}})}
     livingEnts(ents,scene);runEnts(ents,cam);
     for(const b of placeBuildings())
       if(near&&near.type==='entrance'&&near.b.id===b.id)
@@ -174,10 +203,14 @@
      Undrawn env props no longer make invisible walls here. */
   const prevSolid=solidAt;
   function buildingSolid(px,py,box,sx,sy,b){
-    const x0=box[0]*sx+18,x1=box[2]*sx-18,base=box[3]*sy;
-    if(px<x0||px>x1||py<base-54||py>base+8)return false;
+    /* v840 whole visible body solid (was front band only: hero
+       walked inside the tower and stood semi-transparent on roofs
+       and walls). Only the entrance corridor stays open. */
+    const x0=box[0]*sx+26,x1=box[2]*sx-26,base=box[3]*sy,
+      top=box[1]*sy+(box[3]-box[1])*sy*.16;
+    if(px<x0||px>x1||py<top||py>base+8)return false;
     const ex=typeof entranceX==='function'?entranceX(b):b.x;
-    if(Math.abs(px-ex)<52&&py>b.y+8)return false;
+    if(Math.abs(px-ex)<46&&py>base-96)return false;
     return true}
   solidAt=function(px,py){
     if(scene==='city'){
@@ -196,7 +229,9 @@
           if(dist(px,py,gx,gy)<25)return true}}
       for(const b of B)
         if(buildingSolid(px,py,CITY.boxes[b.id],sx,sy,b))return true;
-      if(((px-1024)/150)**2+((py-1038)/70)**2<1)return true;
+      /* v840 basin ellipse matches the visible fountain piece
+         (was a thin strip: hero stood in the upper basin) */
+      if(((px-1024)/166)**2+((py-988)/116)**2<1)return true;
       for(const n of placeNpcs())
         if(dist(px,py,n.x,n.y)<21)return true;
       return false}
@@ -235,14 +270,16 @@
     for(const l of items){
       const isHero=l.text===heroName;
       let sx=(l.px-cam.x)*cam.z+W/2,sy=(l.py-cam.y)*cam.z+H/2;
-      if(sx<-160||sx>W+160||sy<-80||sy>H+80)continue;
+      if(sx<-40||sx>W+40||sy<-30||sy>H+30)continue;
       const fs=Math.max(14,Math.min(isHero?21:19,
         (isHero?21:l.size)*cam.z));
       x.save();x.setTransform(DPR,0,0,DPR,0,0);
       x.font='900 '+fs+'px Vazirmatn,Tahoma';
       const w=x.measureText(l.text).width+fs*1.05,h=fs*1.36;
+      /* v840 hero plate never displaced; others move at most two
+         rows (was eight: plates floated hundreds of px from heads) */
       let guard=0;
-      while(guard++<8&&placed.some(p=>
+      while(!isHero&&guard++<2&&placed.some(p=>
         Math.abs(p.sx-sx)<(p.w+w)/2+4&&Math.abs(p.sy-sy)<(p.h+h)/2+3))
         sy-=h+4;
       placed.push({sx,sy,w,h});
@@ -279,7 +316,9 @@
   if(window.__fpsStats){
     const prevStats=window.__fpsStats;
     window.__fpsStats=function(){const s=prevStats();
-      if(s&&s.low)s.worst=s.low;return s}}
+      if(s){/* v840 consistent display: worst never above average */
+        s.avg=Math.min(120,s.avg);
+        s.worst=Math.min(s.low||s.worst,s.avg)}return s}}
   /* badge: URL version must match page version, controlled reload
      once per version per 20s, including bfcache restore */
   function badgeCheck(){

@@ -85,12 +85,21 @@
       [20,760,430,1060,1510,'tent'],[1000,800,1400,1280,1820,'tent'],
       [540,360,900,780,1110,'tall'],[120,140,520,430,610,'tall'],
       [1050,140,1440,430,610,'tall']]};
-  function drawDepth(img,kind){
-    if(!plateReady(img))return;
+  /* v839 per-plate pieces as sorted depth entities: each piece is
+     blitted 1:1 from the SAME cached ground canvas (identical
+     pixels, no rescale seam/blur, no per-frame smoothing cost) at
+     its real base y, so ANY living entity behind the base (hero,
+     monster, NPC, remote player, companion) passes behind the
+     arch/tent and any in front stays in front. Before, pieces keyed
+     only on the hero and rescaled from the raw plate each frame. */
+  function depthEnts(img,kind,cam){
+    if(!plateReady(img))return[];
+    const out=[],vx0=cam.x-cam.viewW/2-80,vx1=cam.x+cam.viewW/2+80,
+      vy0=cam.y-cam.viewH/2-80,vy1=cam.y+cam.viewH/2+80;
     for(const p of DEPTH[kind]){
       const dx=p[0]*SX,dy=p[1]*SY,dw=(p[2]-p[0])*SX,dh=(p[3]-p[1])*SY;
-      if(hero.y>=p[4]+30||hero.y<dy-170)continue;
-      if(hero.x<dx-90||hero.x>dx+dw+90)continue;
+      if(dx+dw<vx0||dx>vx1||dy+dh<vy0||dy>vy1)continue;
+      out.push({y:p[4],x:dx+dw/2,piece:true,f:()=>{
       const inside=hero.x>dx&&hero.x<dx+dw&&hero.y>dy&&hero.y<p[4];
       x.save();x.globalAlpha=inside?.48:1;
       x.beginPath();
@@ -109,10 +118,12 @@
         x.lineTo(dx+dw-inset,dy);x.lineTo(dx+dw,dy+dh);
         x.closePath();x.clip();
       }
-      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
-      x.drawImage(img,p[0],p[1],p[2]-p[0],p[3]-p[1],dx,dy,dw,dh);
+      x.imageSmoothingEnabled=false;
+      x.drawImage(cachedGround(img),dx,dy,dw,dh,dx,dy,dw,dh);
       x.restore();
+      }});
     }
+    return out;
   }
   function livingEnts(ents,cam){
     for(const n of placeNpcs())
@@ -127,7 +138,7 @@
     const vy0=cam.y-cam.viewH/2-360,vy1=cam.y+cam.viewH/2+200;
     const vx0=cam.x-cam.viewW/2-280,vx1=cam.x+cam.viewW/2+280;
     for(const e of ents)
-      if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
+      if(e.piece||(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1))e.f();
   }
   drawRegionScene=function(cam){
     const i=sceneInfo();if(!i)return;
@@ -172,8 +183,8 @@
           x.restore();
           label(hx,hy-58,'لانه هیولاها','#ffd75e',17)}})}
     }
-    livingEnts(ents,cam);
-    drawDepth(regionPlateFor(scene,'high'),i.kind);
+    livingEnts(ents.concat(
+      depthEnts(regionPlateFor(scene,'high'),i.kind,cam)),cam);
     label(1024,i.kind==='hub'?790:790,
       (i.kind==='hub'?'🏛️ مرکز منطقه ':'🏛️ ')+
       (i.kind==='hub'?R.name:R.zones[i.zi-1]),'#ffe9a8',21,true);
@@ -203,13 +214,14 @@
         slot:b.kind==='boss'?9:8,x:b.x,y:b.y,dir:b.dir||1,
         state:b.alert>=1?'chase':'idle',phase:b.phase,
         alert:b.alert,atkT:0})}];
-    livingEnts(ents,cam);
-    drawDepth(regionPlateFor('z'+b.r+'_'+b.zi,'high'),'zone');
+    livingEnts(ents.concat(depthEnts(
+      regionPlateFor('z'+b.r+'_'+b.zi,'high'),'zone',cam)),cam);
   };
   window.__regionMasterpiece809={regions:10,hubs:10,areas:50,
     bossRooms:60,exactPlateGround:true,separateLivingEntities:true,
     darkAtlas:false,greyRectangles:false,duplicateEnvProps:false,
     depthCutGatesTents:true,depthPiecesHub:9,depthPiecesZone:7,
+    depthPiecesSortedEntities:true,depthPieceCachedBlit:true,
     doorwayOpeningClear:true,heroReadableBehind:true,
     richCityV291Applied:false,interiorV721Applied:true,
     newSql:false,extraButton:false};
