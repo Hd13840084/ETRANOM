@@ -421,7 +421,7 @@
       .filter(l=>(l.d<620||l.text===heroName)&&
       (!l.text.includes('گربه')||l===nearestCat)) /* v903 label FPS */
       .sort((a,b)=>(b.text===heroName)-(a.text===heroName)||a.d-b.d)
-      .slice(0,18); /* v934 label cap: hero+nearest only, FPS */
+      .slice(0,(typeof perfScale!=='undefined'&&perfScale<.62)?10:18); /* v941 label cap under severe FPS */
     labelQueue.length=0;
     for(const l of items){
       const isHero=l.text===heroName;

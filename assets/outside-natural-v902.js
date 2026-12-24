@@ -66,19 +66,49 @@
      actual plate texture has no hard seam or grey rectangle. */
   function fillTile902(tile,vx0,vy0,vx1,vy1,tw,th){
     if(!tile)return false;
-    const x0=Math.floor(vx0/tw),x1=Math.floor(vx1/tw);
+    /* v941 live mirror/kaleidoscope seam: brick-offset rows, never
+       a flipped neighbour. The tile is feathered by its low alpha
+       on lawn and by the detail pass below on stone/yard. */
+    const x0=Math.floor(vx0/tw)-1,x1=Math.floor(vx1/tw)+1;
     const y0=Math.floor(vy0/th),y1=Math.floor(vy1/th);
-    for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){
-      x.save();
-      /* v909 mirrored pure lawn/stone: shared edges, no seam and
-         no patchy offset-blend quadrant */
-      x.translate(gx*tw+(gx%2?tw:0),gy*th+(gy%2?th:0));
-      x.scale(gx%2?-1:1,gy%2?-1:1);
-      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-      x.drawImage(tile,0,0,tw,th); /* v940 2x tile downsample */
-      x.restore();
+    x.save();x.imageSmoothingEnabled=true;
+    x.imageSmoothingQuality='high';
+    for(let gy=y0;gy<=y1;gy++){
+      const off=((gy&1)?tw/2:0)+((gy%3)*tw/7);
+      for(let gx=x0;gx<=x1;gx++)
+        x.drawImage(tile,gx*tw+off,gy*th,tw,th);
     }
+    x.restore();
     return true;
+  }
+  function groundDetail902(vx0,vy0,vx1,vy1){
+    /* v941 sharp city-like detail baked once into the ground chunk:
+       deterministic grass blades, pebbles and sparse flowers break
+       every tile repeat; no per-frame cost, no ghost object. */
+    const step=46;
+    x.save();x.lineCap='round';
+    for(let gy=Math.floor(vy0/step);gy*step<vy1;gy++)
+      for(let gx=Math.floor(vx0/step);gx*step<vx1;gx++){
+        const h=hash902(gx,gy),px=gx*step+h*34,py=gy*step+hash902(gy,gx)*34;
+        if(h<.62){
+          x.strokeStyle=h<.3?'rgba(46,112,38,.34)':'rgba(190,235,120,.30)';
+          x.lineWidth=2;x.beginPath();
+          x.moveTo(px,py);x.lineTo(px-3,py-9-h*7);
+          x.moveTo(px+4,py);x.lineTo(px+7,py-8-h*6);x.stroke();
+        }else if(h<.82){
+          x.fillStyle='rgba(122,104,72,.28)';x.beginPath();
+          x.ellipse(px,py,5+h*5,2.5+h*2,h*3,0,7);x.fill();
+        }else if(h>.94){
+          x.fillStyle=h>.97?'rgba(255,183,213,.75)':'rgba(255,244,170,.75)';
+          x.beginPath();x.arc(px,py,3.2,0,7);x.fill();
+        }
+      }
+    x.restore();
+  }
+  function hash902(a,b){
+    let h=(a*374761393+b*668265263)^0x5bf03635;
+    h=(h^(h>>13))*1274126177;
+    return((h^(h>>16))>>>0)/4294967295;
   }
   function district902(px,py){
     return typeof outDistrictAt==='function'?outDistrictAt(px,py):1;
@@ -93,13 +123,13 @@
       const ix1=Math.min(r.x+r.w,vx1),iy1=Math.min(r.y+r.h,vy1);
       if(ix1<=ix0||iy1<=iy0)continue;
       const spec=DISTRICT902[d-1];
-      const tile=tile902(spec,CROP902[spec][0],512,512); /* v933 larger lawn tile, less mirror seam */
+      const tile=tile902(spec,CROP902[spec][0],256,256); /* v941 40px crop no longer stretched 512 */
       x.save();x.beginPath();x.rect(ix0,iy0,ix1-ix0,iy1-iy0);x.clip();
       /* v911 actual lawn texture at half strength over bright
          base: full-strength mirrored crop made bright/dark
          squares; texture stays, square contrast is gone */
-      x.globalAlpha=.03; /* v934 lawn texture faint, no kaleidoscope/mirror band */
-      if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,512,512);
+      x.globalAlpha=.10; /* v941 real lawn texture visible, brick offset */
+      if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,256,256);
       x.globalAlpha=1;
       /* v911 light district identity accent, never a dark wash */
       x.fillStyle=['rgba(87,196,106,.07)','rgba(255,158,203,.07)',
@@ -108,6 +138,7 @@
         'rgba(127,224,195,.07)','rgba(255,233,168,.06)',
         'rgba(159,232,255,.07)','rgba(255,215,94,.08)'][d-1];
       x.fillRect(ix0,iy0,ix1-ix0,iy1-iy0);
+      groundDetail902(ix0,iy0,ix1,iy1);
       x.restore();
     }
   };
@@ -163,7 +194,7 @@
   function maskedYard902(spec,mine){
     const key=spec+'|'+(mine?1:0);
     if(yardMask902.has(key))return yardMask902.get(key);
-    const tile=tile902(spec,CROP902[spec][1],288,288); /* v939 2x yard cache */
+    const tile=tile902(spec,CROP902[spec][1],144,144); /* v941 yard crop near native scale */
     if(!tile)return null;
     const c=document.createElement('canvas');c.width=940;c.height=772;
     const g=c.getContext('2d');g.scale(2,2);
@@ -210,7 +241,7 @@
     const spec=DISTRICT902[d-1];
     const yard=maskedYard902(spec,mine);
     /* v903 soft-edged actual garden plate, never a hard oval board */
-    if(yard){x.save();x.globalAlpha=.46;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v939 2x yard blit */
+    if(yard){x.save();x.globalAlpha=.58;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v939 2x yard blit */
     else{x.fillStyle=mine?'rgba(255,215,94,.30)':'rgba(214,178,110,.34)';
       x.beginPath();x.ellipse(q.x,q.y,235,193,0,0,7);x.fill()}
     /* entrance path: same city stone, feathered sides, gate

@@ -45,6 +45,7 @@
    Eron resources untouched. */
 (function(){
   /* --- water over ground strips, under living entities --- */
+  window.__waterAfterStrips937=true; /* v941 drawOutside skips first water */
   const prevDepth937=window.__depthExtra852;
   if(prevDepth937)window.__depthExtra852=function(){
     const out=prevDepth937()||[];

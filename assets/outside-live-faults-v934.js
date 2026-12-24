@@ -45,7 +45,7 @@
       (typeof outsidePlots!=='undefined'?outsidePlots.length:0)+
       '|'+houseSig934();
     const now=Date.now();
-    if(cache934&&key===key934&&now-at934<400)
+    if(cache934&&key===key934) /* v941 cell-keyed, no 400ms expiry at FPS1 */
       return cache934.slice();
     const out=prevDepth934()||[];
     /* camera exactly as index camera(): base 880/1240, centre
@@ -92,7 +92,7 @@
   const solidMemo934=new Map();
   solidAt=function(px,py){
     if(scene!=='outside')return prevSolid934(px,py);
-    const bucket=Math.floor((typeof T!=='undefined'?T:0)*4);
+    const bucket=Math.floor((typeof T!=='undefined'?T:0)/2);
     const key=bucket+'|'+Math.round(px/4)+'|'+
       Math.round(py/4)+'|'+
       (typeof outsidePlots!=='undefined'?outsidePlots.length:0)+

@@ -3,18 +3,18 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-clarity-v940/);
-assert.match(idx,/outside-live-faults-v934\.js\?v=937/);
-assert.match(idx,/outside-quarter-avenues-v915\.js\?v=937/);
-assert.match(idx,/outside-quarter-streets-v916\.js\?v=937/);
+assert.match(idx,/2026-12-24-outside-live-faults-v941/);
+assert.match(idx,/outside-live-faults-v934\.js\?v=941/);
+assert.match(idx,/outside-quarter-avenues-v915\.js\?v=941/);
+assert.match(idx,/outside-quarter-streets-v916\.js\?v=941/);
 const v915=read('assets/outside-quarter-avenues-v915.js');
 assert.doesNotMatch(v915,/ellipse\(cx,cy,rx-12/); /* plaza ring gone */
 assert.match(v915,/hero\.x-820/); /* camera-clipped avenue */
 const v916=read('assets/outside-quarter-streets-v916.js');
 assert.doesNotMatch(v916,/ellipse\(s\.sign\.x,s\.sign\.y,182/);
 assert.match(v916,/hero\.x-820/);
-assert.match(read('assets/outside-natural-v902.js'),/globalAlpha=\.03/);
-assert.match(read('assets/map-root-v820.js'),/\.slice\(0,18\)/);
+assert.match(read('assets/outside-natural-v902.js'),/globalAlpha=\.10/);
+assert.match(read('assets/map-root-v820.js'),/perfScale<\.62\)\?10:18/);
 /* functional: whole-chain cache, camera cull, live fence fade,
    solid-chain memo */
 let rebuilds=0,solidCalls=0,bandAlpha=null;

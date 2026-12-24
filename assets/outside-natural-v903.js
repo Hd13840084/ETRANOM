@@ -32,15 +32,17 @@
     return waterTile903;
   }
   function fillMirrored903(tile,vx0,vy0,vx1,vy1,tw,th){
-    const x0=Math.floor(vx0/tw),x1=Math.floor(vx1/tw);
+    /* v941 brick-offset repeat, never mirrored kaleidoscope */
+    const x0=Math.floor(vx0/tw)-1,x1=Math.floor(vx1/tw)+1;
     const y0=Math.floor(vy0/th),y1=Math.floor(vy1/th);
-    for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){
-      x.save();
-      x.translate(gx*tw+(gx%2?tw:0),gy*th+(gy%2?th:0));
-      x.scale(gx%2?-1:1,gy%2?-1:1);
-      x.drawImage(tile,0,0,tw,th);
-      x.restore();
+    x.save();x.imageSmoothingEnabled=true;
+    x.imageSmoothingQuality='high';
+    for(let gy=y0;gy<=y1;gy++){
+      const off=((gy&1)?tw/2:0)+((gy%3)*tw/7);
+      for(let gx=x0;gx<=x1;gx++)
+        x.drawImage(tile,gx*tw+off,gy*th,tw,th);
     }
+    x.restore();
   }
   function blob903(cx,cy,rx,ry,seed,scale){
     x.beginPath();
@@ -145,7 +147,7 @@
        !plateReady(envAtlas))return false;
     x.save();
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-    x.drawImage(envAtlas,798,326,48,142,px-13,py-h,26,h);
+    x.drawImage(envAtlas,800,306,42,122,px-13,py-h,26,h); /* v941 crop ends at post foot, no transparent float */
     x.restore();return true;
   }
   function fenceRail903(x0,y0,x1,y1){
@@ -155,17 +157,15 @@
     x.save();x.translate((x0+x1)/2,(y0+y1)/2);
     x.rotate(Math.atan2(y1-y0,x1-x0));
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-    x.drawImage(envAtlas,852,350,76,30,-len/2,-8,len,16);
+    x.drawImage(envAtlas,868,340,60,24,-len/2,-7,len,14); /* v941 brown rail only, grey shadow band deleted */
     x.restore();return true;
   }
   function fenceRun903(x0,y0,x1,y1){
     const len=Math.hypot(x1-x0,y1-y0);
     const n=Math.max(1,Math.round(len/66));
-    x.save();x.fillStyle='rgba(0,0,0,.15)';
-    x.beginPath();
-    x.ellipse((x0+x1)/2,(y0+y1)/2+4,
-      Math.max(18,Math.abs(x1-x0)/2+14),
-      Math.max(6,Math.abs(y1-y0)/2*.12+6),0,0,7);x.fill();
+    x.save();x.strokeStyle='rgba(20,26,12,.20)';
+    x.lineWidth=10;x.lineCap='round';x.beginPath();
+    x.moveTo(x0,y0+5);x.lineTo(x1,y1+5);x.stroke(); /* v941 contact shadow follows run, no floating ellipse */
     x.restore();
     for(let i=0;i<n;i++){
       const ax=x0+(x1-x0)*i/n,ay=y0+(y1-y0)*i/n;

@@ -99,7 +99,7 @@
       pg.drawImage(tile,0,0,180,270);pg.restore();
       pg.save();pg.translate(360,540);pg.scale(-1,-1);
       pg.drawImage(tile,0,0,180,270);pg.restore();
-      tile._pat916=x.createPattern(pc,'repeat');if(tile._pat916.setTransform)tile._pat916.setTransform(new DOMMatrix().scale(.5)); /* v939 pattern world size unchanged */
+      tile._pat916=x.createPattern(pc,'repeat');if(tile._pat916.setTransform)tile._pat916.setTransform(new DOMMatrix().scale(.25) /* v941 finer cobble, mirror repeat unreadable */); /* v939 pattern world size unchanged */
     }
     x.save();x.fillStyle=tile._pat916;
     x.fillRect(x0,y0,x1-x0,y1-y0);x.restore();

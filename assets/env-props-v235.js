@@ -196,7 +196,7 @@ function envAllProps(){if(scene==='outside')return null;
   return _envCache[key]}
 function envCap(){const base=scene==='city'?72:scene==='outside'?36:
   SETTLEMENTS[scene]?64:64; /* v691 drawn props cover collision radius, no invisible bench/tree */
-  return perfScale<.3?Math.ceil(base*.5):perfScale<.45?Math.ceil(base*.75):base} /* v779 env halved at severe FPS */
+  return perfScale<.42?Math.ceil(base*.45):perfScale<.62?Math.ceil(base*.7):base} /* v941 FPS first */
 let _envAroundCache892={key:'',at:0,rows:[]};
 function envPropsAround(cx,cy,rad){
   /* v892 outside props are deterministic; cache the sorted/capped set
@@ -205,7 +205,7 @@ function envPropsAround(cx,cy,rad){
   if(scene==='outside'){
     const key=Math.floor(cx/300)+'_'+Math.floor(cy/300)+'_'+rad+'_'+envCap();
     const now=Date.now();
-    if(_envAroundCache892.key===key&&now-_envAroundCache892.at<500)
+    if(_envAroundCache892.key===key) /* v941 no TTL: at FPS1 every cache expired every frame */
       return _envAroundCache892.rows;
     const rows=envOutsideProps(cx,cy,rad+320)
       .filter(p=>Math.abs(p.x-cx)<rad&&Math.abs(p.y-cy)<rad)
@@ -231,9 +231,9 @@ function drawEnvSpriteAt(type,px,py,size,seed){
   x.ellipse(5,5,size*.31,size*.074,0,0,7);x.fill();
   if(type==='lantern'&&night){
     x.fillStyle='rgba(255,190,80,.18)';x.beginPath();
-    x.arc(0,-size*.72,size*.82,0,7);x.fill();
+    x.arc(0,-size*.78,size*.82,0,7);x.fill();
     x.fillStyle='rgba(255,205,110,.28)';x.beginPath();
-    x.arc(0,-size*.72,size*.42,0,7);x.fill()} /* v389 no per-frame gradient */
+    x.arc(0,-size*.78,size*.42,0,7);x.fill()} /* v389 no per-frame gradient */
   /* v908 hero readable behind bush/tree/lantern/bench exactly
      like city/settlement building pieces: a prop standing in
      front of the hero fades, never swallows the hero body */
@@ -242,8 +242,11 @@ function drawEnvSpriteAt(type,px,py,size,seed){
     x.globalAlpha=.12; /* v937 hero/NPC readable behind fence/prop */
   x.rotate(sway);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
+  /* v941 bench/log/trunk in water deleted; bridge fence exempt */
+  if(scene==='outside'&&['bench','log','stump','barrel'].includes(type)&&
+     typeof outInWater==='function'&&outInWater(px,py)){x.restore();return false}
   x.drawImage(envAtlas,(idx%7)*256,Math.floor(idx/7)*256,256,256,
-    -size/2,-size*.86,size,size); /* v849 sprite feet on the ground, bench/lantern no longer float */
+    -size/2,-size*.945,size,size); /* v941 alpha bbox bottom 242/256 = feet exactly on py */
   x.restore();return true}
 function drawEnvProp(p){drawEnvSpriteAt(p.type,p.x,p.y,(ENV_SIZE[p.type]||100)*p.s,p.seed)}
 /* v289: props are independent y-sorted entities in each scene renderer,
@@ -276,7 +279,7 @@ solidAt=function(px,py){if(_solidAt235(px,py))return true;
     const key=Math.floor(px/300)+'_'+Math.floor(py/300);
     const now=Date.now();
     if(!window.__envProbe905||window.__envProbe905.key!==key||
-       now-window.__envProbe905.at>500)
+       false) /* v941 probe cache keyed by cell only */
       window.__envProbe905={key,at:now,rows:envOutsideProps(px,py,520)};
     props=window.__envProbe905.rows;
   }else props=envAllProps();

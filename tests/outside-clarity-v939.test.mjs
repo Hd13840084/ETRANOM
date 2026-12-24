@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-clarity-v940/);
+assert.match(idx,/2026-12-24-outside-live-faults-v941/);
 assert.match(idx,/outside-clarity-v939\.js\?v=939/);
-assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.9:1\)/);
-assert.match(idx,/DPR=Math\.min\(devicePixelRatio\|\|1,2\.75\)\*perfScale/);
-assert.match(idx,/budget=W\*H>1200000\?2200000:3400000/);
-assert.match(idx,/_floor=W\*H>1200000\?\.65:\.85/);
-assert.match(idx,/if\(f<30&&perfScale>_floor/);
-assert.match(idx,/else if\(f>=42\)/);
+assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.58:\.82\)/);
+assert.match(idx,/DPR=Math\.min\(devicePixelRatio\|\|1,2\.25\)\*perfScale/);
+assert.match(idx,/budget=W\*H>1200000\?1150000:2400000/);
+assert.match(idx,/_floor=W\*H>1200000\?\.34:\.55/);
+assert.match(idx,/if\(f<38&&perfScale>_floor/);
+assert.match(idx,/else if\(f>=52\)/);
 assert.ok(!idx.includes("devicePixelRatio||1,2)"),'DPR2 blur cap deleted');
 for(const f of ['assets/outside-hall-interiors-v919.js',
   'assets/outside-house-v894.js','assets/outside-natural-v903.js',
@@ -32,17 +32,17 @@ for(const f of ['assets/outside-quarter-avenues-v915.js',
   const s=read(f);
   assert.match(s,/c\.width=180;c\.height=270/,f+' 2x tile');
   assert.match(s,/pc\.width=360;pc\.height=540/,f+' 2x pattern');
-  assert.match(s,/setTransform\(new DOMMatrix\(\)\.scale\(\.5\)\)/,f+' world size');
+  assert.match(s,/setTransform\(new DOMMatrix\(\)\.scale\(\.25\)/,f+' world size');
 }
 /* functional: DPR3 phone near-native, large within budget */
 const rs=(W,H,dprDev,perf)=>{
-  let DPR=Math.min(dprDev,2.75)*perf;
-  const budget=W*H>1200000?2200000:3400000,px=W*H*DPR*DPR;
-  if(px>budget)DPR=Math.max(W*H>1200000?.7:.9,DPR*Math.sqrt(budget/px));
+  let DPR=Math.min(dprDev,2.25)*perf;
+  const budget=W*H>1200000?1150000:2400000,px=W*H*DPR*DPR;
+  if(px>budget)DPR=Math.max(W*H>1200000?.34:.55,DPR*Math.sqrt(budget/px));
   return Math.round(W*DPR)*Math.round(H*DPR)};
-assert.ok(rs(390,844,3,1)>2400000,'phone near-native >2.4M px');
-assert.ok(rs(390,844,3,.85)>1700000,'phone floor still sharp');
-assert.ok(rs(1920,1080,1,.9)<=2200000,'large within budget');
+assert.ok(rs(390,844,3,.82)>1100000,'phone sharp within FPS budget');
+assert.ok(rs(390,844,3,.55)>500000,'phone emergency floor readable');
+assert.ok(rs(1920,1080,1,.58)<=1150000,'large within budget');
 for(const m of idx.matchAll(/<script>([\s\S]*?)<\/script>/g))
   new Function(m[1]);
 console.log('outside-clarity-v939 ok');

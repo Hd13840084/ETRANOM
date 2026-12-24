@@ -79,7 +79,7 @@
       ex1=Math.min(ex1,viewBox.x1);ey1=Math.min(ey1,viewBox.y1);
     }
     if(ex1<=ex0||ey1<=ey0)return false;
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.62)?'medium':'high'; /* v941 software-canvas FPS */
     x.drawImage(c,(ex0-dx)*ss905,(ey0-dy)*ss905,
       (ex1-ex0)*ss905,(ey1-ey0)*ss905,
       ex0,ey0,ex1-ex0,ey1-ey0);
@@ -225,7 +225,7 @@
        rebuild append another copy of fence/hall/ring/props,
        stacking translucent pieces opaque over bodies/hero and
        collapsing FPS. Always hand out a copy. */
-    if(depthMemo905.key===key&&now-depthMemo905.at<250)
+    if(depthMemo905.key===key) /* v941 no TTL expiry */
       return depthMemo905.rows.slice();
     const rows=prevDepth905()||[];
     depthMemo905={key,at:now,rows};
@@ -240,7 +240,7 @@
     const now=Date.now();
     /* v933 same cache-mutation root for env rows; keep the
        collision key set attached to the copy. */
-    if(envMemo905.key===key&&now-envMemo905.at<250){
+    if(envMemo905.key===key){ /* v941 no TTL expiry */
       const hit905=envMemo905.rows.slice();
       hit905.keys894=envMemo905.rows.keys894;return hit905}
     const rows=prevEnv905(cam)||[];
@@ -264,7 +264,7 @@
     return pts.some(p=>dist(px,py,p[0],p[1])<p[2]);
   }
   solidAt=function(px,py){
-    const bucket=Math.floor(T*8);
+    const bucket=Math.floor(T/2);
     const deliveredKey907=S.houseBuild?
       Object.keys(S.houseBuild.delivered||{}).sort()
         .map(k=>k+':'+S.houseBuild.delivered[k]).join(','):'';
