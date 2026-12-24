@@ -337,7 +337,7 @@
       m.fillRect(X(px894(r[0])),Y(py894(r[1])),
         X(px894(r[2]))-X(px894(r[0])),
         Math.max(4,Y(py894(r[3]))-Y(py894(r[1]))));
-    m.font='900 15px Vazirmatn,Tahoma';m.lineWidth=5;
+    m.font='900 19px Vazirmatn,Tahoma' /* v909 readable minimap tags */;m.lineWidth=5;
     m.strokeStyle='rgba(10,8,20,.95)';
     const tag=(px,py,t,c)=>{m.strokeText(t,px,py);
       m.fillStyle=c;m.fillText(t,px,py)};

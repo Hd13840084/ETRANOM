@@ -11,5 +11,5 @@ assert(!deep.includes('onclick="deepTower()"'));
 assert(src.includes('onclick="sourceTower830()"'));
 assert(deep.includes('mob.region===1&&!mob.sourceTower'));
 assert(idx.includes('deep-content-v220.js?v=850'));
-assert(idx.includes('map-root-v820.js?v=883'));
+assert(idx.includes('map-root-v820.js?v=909'));
 console.log('bossroom-tower-v850 ok');

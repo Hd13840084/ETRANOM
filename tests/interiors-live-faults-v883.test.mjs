@@ -3,9 +3,9 @@ import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
 const s=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
 const m=fs.readFileSync('assets/map-root-v820.js','utf8');
-assert(idx.includes('FPS — • v908'));
+assert(idx.includes('FPS — • v909'));
 assert(idx.includes('assets/settlement-interiors-v721.js?v=903'));
-assert(idx.includes('assets/map-root-v820.js?v=903'));
+assert(idx.includes('assets/map-root-v820.js?v=909'));
 /* full-room geometry, exact city coordinates */
 assert(s.includes('const PLATE_Y861=0,PLATE_H861=1760,SCALE861=136'));
 assert(!s.includes('PLATE_Y861=352'));

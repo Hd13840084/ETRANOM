@@ -435,10 +435,13 @@
       const w=tw905+fs*1.05,h=fs*1.36; /* v905 no measureText per label per frame */
       /* v840 hero plate never displaced; others move at most two
          rows (was eight: plates floated hundreds of px from heads) */
+      sx=Math.max(w/2+4,Math.min(W-w/2-4,sx)); /* v909 label never clipped at screen edge */
+      sy=Math.max(h+4,Math.min(H-8,sy));
       let guard=0;
       while(!isHero&&guard++<2&&placed.some(p=>
         Math.abs(p.sx-sx)<(p.w+w)/2+4&&Math.abs(p.sy-sy)<(p.h+h)/2+3))
         sy-=h+4;
+      sy=Math.max(h+4,sy); /* v909 anti-overlap cannot push plate off-screen/onto roof */
       placed.push({sx,sy,w,h});
       x.direction='rtl';x.fillStyle='rgba(43,28,18,.88)';
       x.beginPath();x.roundRect(sx-w/2,sy-fs*1.02,w,h,9);x.fill();

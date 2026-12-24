@@ -78,7 +78,7 @@
       const dot=(px,py,c,rad)=>{m.fillStyle=c;m.beginPath();
         m.arc(X(px),Y(py),rad||6,0,7);m.fill()};
       const tag=(px,py,text,color)=>{m.save();
-        m.font='900 15px Vazirmatn,Tahoma';m.textAlign='center';
+        m.font='900 19px Vazirmatn,Tahoma' /* v909 readable minimap tags */;m.textAlign='center';
         m.direction='rtl';m.lineWidth=5;
         const tw=m.measureText(text).width;
         px=Math.max(tw/2+4,Math.min(296-tw/2,px));
@@ -102,10 +102,10 @@
       /* return gate / plaza direction when in a southern district */
       if(d>5){tag(150,220,'دروازه شهر خاکستر ↓','#ffd75e')}
       m.save();m.direction='rtl';m.textAlign='center';
-      let tfs=18;const title='بیرون شهر — منطقه '+fa(d)+' — '+
+      let tfs=22; /* v909 readable minimap title */const title='بیرون شهر — منطقه '+fa(d)+' — '+
         DISTRICTS[d-1][0];
       m.font='900 '+tfs+'px Vazirmatn,Tahoma';
-      while(tfs>11&&m.measureText(title).width>286){
+      while(tfs>15&&m.measureText(title).width>286){
         tfs--;m.font='900 '+tfs+'px Vazirmatn,Tahoma'}
       m.lineWidth=5;m.strokeStyle='rgba(10,8,20,.92)';
       m.strokeText(title,150,24);m.fillStyle='#ffe9a8';

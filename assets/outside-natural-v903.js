@@ -382,15 +382,15 @@
       else if(scene==='bossroom')title='اتاق باس';
       else if(typeof sceneName==='function')title=sceneName(scene);
       m.save();
-      m.fillStyle='#16241c';m.fillRect(4,2,292,30);
+      m.fillStyle='#16241c';m.fillRect(4,2,292,34);
       m.direction='rtl';m.textAlign='center';
-      let fs=19;m.font='900 '+fs+'px Vazirmatn,Tahoma';
-      while(fs>11&&m.measureText(title).width>286){
+      let fs=23; /* v909 readable minimap title */m.font='900 '+fs+'px Vazirmatn,Tahoma';
+      while(fs>15&&m.measureText(title).width>286){
         fs--;m.font='900 '+fs+'px Vazirmatn,Tahoma';
       }
       m.lineWidth=5;m.strokeStyle='rgba(10,8,20,.92)';
-      m.strokeText(title,150,24);
-      m.fillStyle='#ffe9a8';m.fillText(title,150,24);
+      m.strokeText(title,150,26);
+      m.fillStyle='#ffe9a8';m.fillText(title,150,26);
       m.restore();
     }catch(e){}
   };

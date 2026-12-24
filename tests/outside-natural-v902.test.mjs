@@ -3,9 +3,9 @@ import fs from 'node:fs';
 const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-natural-v902.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-hero-scale-v908/);
-assert.match(idx,/FPS — • v908/);
-assert.match(idx,/outside-natural-v902\.js\?v=903/);
+assert.match(idx,/2026-12-24-outside-readable-ground-v909/);
+assert.match(idx,/FPS — • v909/);
+assert.match(idx,/outside-natural-v902\.js\?v=909/);
 /* black-screen root: deferred scripts ready, auth always released,
    scene/minimap/findNear faults isolated from the FPS-only page */
 assert.match(idx,/document\.readyState==='loading'.*DOMContentLoaded/s);
@@ -64,7 +64,7 @@ const unified=fs.readFileSync(new URL('../assets/unified-physical-v847.js',impor
 const gardens=fs.readFileSync(new URL('../assets/outside-gardens-v901.js',import.meta.url),'utf8');
 const render=fs.readFileSync(new URL('../assets/outside-render-root-v900.js',import.meta.url),'utf8');
 const headers=fs.readFileSync(new URL('../_headers',import.meta.url),'utf8');
-assert.ok(idx.includes("textContent='FPS — • '+want[0]"));
+assert.ok(idx.includes("badge.textContent='FPS — • '+(want?want[0]:v)"));
 assert.match(headers,/\/\*\.html[\s\S]*Cloudflare-CDN-Cache-Control: no-store/);
 assert.match(idx,/hero\.x,hero\.y,96,hero\.dir/); /* v903 live scale */
 assert.match(unified,/heroVisibleScale902:96,npcVisibleScale902:108/);
