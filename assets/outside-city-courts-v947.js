@@ -44,12 +44,13 @@
   function court947(b){
     const tree=TREES947[b.district-1],out=[];
     const defs=[
-      [tree,-268,16,190,24,1],[tree,268,16,190,24,1],
-      ['bush',-268,116,84,0,2],['bush',268,116,84,0,2],
-      ['flower',-214,156,76,0,2],['flower',214,156,76,0,2],
-      ['grass',-128,166,72,0,2],['grass',128,166,72,0,2],
-      ['pebbles',-214,64,70,0,2],['pebbles',214,64,70,0,2],
-      ['lantern',-104,58,92,15,1],['lantern',104,58,92,15,1]];
+      [tree,-196,16,150,0,2],[tree,196,16,150,0,2],
+      ['bush',-196,116,80,0,2],['bush',196,116,80,0,2],
+      ['flower',-164,156,74,0,2],['flower',164,156,74,0,2],
+      ['grass',-116,166,70,0,2],['grass',116,166,70,0,2],
+      ['pebbles',-164,64,68,0,2],['pebbles',164,64,68,0,2],
+      ['lantern',-96,58,88,0,2],['lantern',96,58,88,0,2]];
+      /* v952 court trees out of inter-house lanes, all detail soft */
     defs.forEach((p,i)=>{
       const px=b.x+p[1],py=b.baseY+p[2];
       if(inWater947(px,py))return;

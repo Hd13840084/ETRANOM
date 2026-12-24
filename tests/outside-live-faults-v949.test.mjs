@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v951/);
-assert.match(idx,/outside-city-promenade-v948\.js\?v=951"><\/script><script defer src="assets\/outside-live-faults-v949\.js\?v=951/);
+assert.match(idx,/2026-12-24-outside-connected-v952/);
+assert.match(idx,/outside-city-promenade-v948\.js\?v=952"><\/script><script defer src="assets\/outside-live-faults-v949\.js\?v=951/);
 const src=read('assets/outside-live-faults-v949.js');
 for(const k of ['globalDetailBudget:true','npcBodiesFirst:true',
   'taggedCameraCull:true','creamEllipseDeleted:true',
@@ -14,7 +14,7 @@ assert.match(read('assets/outside-natural-v902.js'),/globalAlpha=\.02/);
 assert.doesNotMatch(read('assets/outside-natural-v902.js'),
   /ellipse\(q\.x,q\.y,235,193/);
 assert.match(read('assets/outside-natural-v903.js'),/110,50/);
-assert.match(read('assets/outside-natural-v903.js'),/q\.x-132,q\.y-158/);
+assert.match(read('assets/outside-natural-v903.js'),/q\.x-118,q\.y-158/);
 assert.match(read('assets/outside-city-detail-v946.js'),/prio949:e\.p/);
 assert.match(read('assets/outside-city-promenade-v948.js'),/prio949:e\.p/);
 

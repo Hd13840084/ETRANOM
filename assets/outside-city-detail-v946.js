@@ -76,7 +76,13 @@
   function building946(d,q,side){
     const r=districtRect(d),h=heart946(d,q);
     const north=side<0;
-    const spec=PIECES946[(d*11+q*5+(north?0:7))%20];
+    /* v952 each district distinct like a settlement: its ten
+       decorative houses come from one plate family (root/grain/
+       iron/city), never a random mix from every settlement. */
+    const FAM952=['root','root','iron','iron','grain',
+      'city','root','iron','city','city'][d-1];
+    const fam952=PIECES946.filter(p=>p[0]===FAM952);
+    const spec=fam952[(q*2+(north?0:1)+d)%fam952.length];
     const box=spec[1],aspect=(box[3]-box[1])/(box[2]-box[0]);
     const w=Math.min(208,208/aspect) /* v949 city scale, not stuck-on giant */,hh=w*aspect;
     const x=r.x+(north?1670:2390);
@@ -86,9 +92,9 @@
       ring:{x:x+(spec[2]-.5)*w,y:baseY+42}};
   }
   function court946(b){
-    const defs=[['lantern',-168,54,88,16],
-      ['flower',168,54,80,0],['bench',-168,104,84,28],
-      ['barrel',168,104,58,24]];
+    const defs=[['lantern',-150,54,84,0],
+      ['flower',150,54,78,0],['bench',-150,104,80,0],
+      ['barrel',150,104,56,0]]; /* v952 court detail soft: drawn detail never an invisible wall */
     return defs.map((p,i)=>({type:p[0],x:b.x+p[1],
       y:b.baseY+p[2],size:p[3],r:p[4],
       seed:b.district*4109+b.quarter*431+

@@ -112,9 +112,9 @@
        only tower/castle/fortress/palace types keep extra height */
     const aspect=(box[3]-box[1])/(box[2]-box[0]);
     const maxH910=t===13?430:[15,16,17,19,20].includes(t)?384:344;
-    const w=Math.min(spec[3],maxH910/aspect),h=w*aspect;
+    const w=Math.min(spec[3],252,maxH910/aspect),h=w*aspect; /* v952 house body inside plot, 80px lane between houses */
     /* measured entrance of the real piece sits on the plot path */
-    return{w,h,cxOff:(.5-spec[2])*w,entrance:spec[2]};
+    return{w,h,cxOff:Math.max(-24,Math.min(24,(.5-spec[2])*w)),entrance:spec[2]}; /* v952 entrance offset never pushes body into lane */
   }
   function foundation904(q,w,cxOff,reveal){
     /* v905 foundation follows the measured house body (cxOff), and
@@ -137,9 +137,9 @@
        flower/grass are ground detail with no invisible wall. */
     if(typeof drawEnvSpriteAt!=='function')return;
     drawEnvSpriteAt('flower',q.x-112,q.y+104,76,9053);
-    drawEnvSpriteAt('grass',q.x-142,q.y+132,72,9054);
+    drawEnvSpriteAt('grass',q.x-118,q.y+132,68,9054); /* v952 soft garden off lane */
     drawEnvSpriteAt('flower',q.x+112,q.y+104,76,9055);
-    drawEnvSpriteAt('grass',q.x+142,q.y+132,72,9056);
+    drawEnvSpriteAt('grass',q.x+118,q.y+132,68,9056);
   }
   function timber904(px,py,w,h,rot){
     if(typeof envAtlas==='undefined'||!plateReady(envAtlas))return;
@@ -165,7 +165,7 @@
        only; entrance path/platform/gate stay open. */
     if(typeof houseStageMats!=='function')return[];
     const mats=houseStageMats(b.type,Math.min(5,b.stage+1));
-    const spots=[[-132,72],[132,72],[158,58],[-158,58]];
+    const spots=[[-112,72],[112,72],[124,58],[-124,58]]; /* v952 piles inside fence, lane clear */
     const kinds={wood:'log',stone:'stone',iron:'barrel',
       skin:'barrel',shard:'pebbles'};
     const frac=deliveredFraction907(b),out=[];
@@ -177,7 +177,7 @@
       const n=Math.max(1,Math.ceil(base*(1-frac)));
       for(let k=0;k<n;k++)out.push({kind:kinds[m.key]||'stone',
         x:q.x+spot[0]+(k-1)*22,y:q.y+spot[1]-k*10,
-        size:62+k*14,seed:9060+i*7+k,r:24});
+        size:58+k*12,seed:9060+i*7+k,r:20});
     });
     return out;
   }
@@ -191,10 +191,10 @@
     const front=[-w/2+16,w/2-16,-w/4,w/4,0];
     front.forEach((dx,i)=>{
       if(Math.abs(cx+dx-q.x)<46)return; /* entrance opening */
-      posts.push({x:cx+dx,y:q.y+36,r:19,at:.08+i*.11,back:false});
+      posts.push({x:cx+dx,y:q.y+36,r:12,at:.08+i*.11,back:false}); /* v952 exact post footprint */
     });
     [-w/2+16,w/2-16].forEach((dx,i)=>posts.push(
-      {x:cx+dx,y:q.y-28,r:17,at:.52+i*.12,back:true}));
+      {x:cx+dx,y:q.y-28,r:12,at:.52+i*.12,back:true}));
     return posts;
   }
   window.__constructionFootprints907=function(q,type,stage,delivered){
@@ -204,20 +204,20 @@
     for(const p of pileLayout907(q,b))pts.push(p);
     if(stage===0){
       for(const dx of[-w/2,w/2])for(const dy of[-70,30])
-        pts.push({x:cx+dx,y:q.y+dy,r:14});
+        pts.push({x:cx+dx,y:q.y+dy,r:11});
       for(const side of[-1,1])for(let dy=-58;dy<=30;dy+=30)
         if((dy+58)/118<=frac)
-          pts.push({x:cx+side*(w/2-6),y:q.y+dy,r:16});
+          pts.push({x:cx+side*(w/2-6),y:q.y+dy,r:11});
     }
     if(stage>=1){
-      const sx=Math.min(168,w/2+24);
-      pts.push({x:cx-sx,y:q.y+18,r:20},{x:cx+sx,y:q.y+18,r:20});
+      const sx=Math.min(132,w/2+10); /* v952 scaffold inside fence */
+      pts.push({x:cx-sx,y:q.y+18,r:14},{x:cx+sx,y:q.y+18,r:14});
       for(const p of skeletonPosts907(q,w,cxOff))
         if(stage>1||frac>=p.at)pts.push(p);
     }
     if(stage===4){
-      if(frac>=.25)pts.push({x:q.x-132,y:q.y+72,r:18});
-      if(frac>=.75)pts.push({x:q.x-118,y:q.y+96,r:28});
+      if(frac>=.25)pts.push({x:q.x-112,y:q.y+72,r:15});
+      if(frac>=.75)pts.push({x:q.x-104,y:q.y+96,r:22});
     }
     return pts;
   };

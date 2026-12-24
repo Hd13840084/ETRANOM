@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v951/);
-assert.match(idx,/outside-city-detail-v946\.js\?v=951"><\/script><script defer src="assets\/outside-city-courts-v947\.js\?v=951/);
+assert.match(idx,/2026-12-24-outside-connected-v952/);
+assert.match(idx,/outside-city-detail-v946\.js\?v=952"><\/script><script defer src="assets\/outside-city-courts-v947\.js\?v=952/);
 const src=read('assets/outside-city-courts-v947.js');
 assert.match(src,/caretakers:100/);
 assert.match(src,/nearPriorityCap:24/);
@@ -93,9 +93,9 @@ assert.ok(ents.length<=40,'near court cap, rich not crowded');
 for(const e of ents)e.f();
 assert.ok(drawn.npc>=1,'living caretaker drawn');
 assert.ok(drawn.env>=8,'ordered court detail drawn');
-/* collision: tree footprint solid, entrance and street open */
-const tree=q7.courts.find(p=>p.r===24);
-assert.equal(sandbox.solidAt(tree.x,tree.y),true);
+/* v952 court detail soft, entrance and street open, no invisible wall */
+assert.ok(q7.courts.every(p=>p.r===0));
+assert.equal(sandbox.solidAt(q7.courts[0].x,q7.courts[0].y),false);
 assert.equal(sandbox.solidAt(b.ring.x,b.ring.y),false,
   'entrance notch open');
 assert.equal(sandbox.solidAt(b.x,b.baseY-150),false,

@@ -33,9 +33,8 @@
   }
   if(prevDepth951)window.__depthExtra852=function(){
     if(scene!=='outside')return prevDepth951()||[];
-    const key=Math.floor(hero.x/96)+'|'+
-      Math.floor(hero.y/96)+'|'+
-      Math.floor(Date.now()/500)+'|'+W+'x'+H+'|'+
+    const key=Math.floor(hero.x/160)+'|'+
+      Math.floor(hero.y/160)+'|'+W+'x'+H+'|'+ /* v952 no 500ms expiry: at low FPS it rebuilt whole chain every frame */
       (typeof S!=='undefined'?S.zoom:1)+'|'+
       perfBucket951()+'|'+
       (typeof outsidePlots!=='undefined'?

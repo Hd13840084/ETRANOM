@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v951/);
-assert.match(idx,/outside-city-courts-v947\.js\?v=951"><\/script><script defer src="assets\/outside-city-promenade-v948\.js\?v=951/);
+assert.match(idx,/2026-12-24-outside-connected-v952/);
+assert.match(idx,/outside-city-courts-v947\.js\?v=952"><\/script><script defer src="assets\/outside-city-promenade-v948\.js\?v=952/);
 const src=read('assets/outside-city-promenade-v948.js');
-assert.match(src,/kiosks:100/);
+assert.match(src,/kiosks:0/); /* v952 low volume, ten houses per district */
 assert.match(src,/hosts:100/);
 assert.match(src,/nearPriorityCap:24/);
 assert.match(src,/extraButton:false/);
@@ -73,7 +73,8 @@ vm.createContext(sandbox);
 vm.runInContext(src,sandbox);
 const api=sandbox.window.__outsideCityPromenade948;
 assert.equal(api.quarters,50);
-assert.equal(api.kiosks,100);
+assert.equal(api.kiosks,0);
+assert.equal(api.decorativeHousesPerDistrict,10);
 assert.equal(api.hosts,100);
 assert.ok(api.details<=600&&api.details>=580);
 assert.equal(api.quarters948.length,50);
@@ -99,9 +100,9 @@ assert.ok(ents.length<=36,'near promenade cap, rich not crowded');
 for(const e of ents)e.f();
 assert.ok(drawn.npc>=1,'living host drawn');
 assert.ok(drawn.env>=6,'ordered promenade detail drawn');
-/* collision: detail footprint solid, entrance/avenue open */
-const solid=q7.details.find(p=>p.r>0);
-assert.equal(sandbox.solidAt(solid.x,solid.y),true);
+/* v952 detail soft: no invisible wall, avenue open */
+assert.ok(q7.details.every(p=>p.r===0));
+assert.equal(sandbox.solidAt(q7.details[0].x,q7.details[0].y),false);
 assert.equal(sandbox.solidAt(k.ring.x,k.ring.y),false,
   'entrance notch open');
 const r7=sandbox.districtRect(7);

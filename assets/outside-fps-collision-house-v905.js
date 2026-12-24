@@ -284,8 +284,8 @@
         .some(p=>dist(px,py,p.x,p.y)<p.r);
     if(typeof window.__houseGeom904!=='function')return false;
     const g=window.__houseGeom904(type),cx=q.x+g.cxOff;
-    const sx=Math.min(168,g.w/2+24);
-    const pts=[[cx-sx,q.y+18,20],[cx+sx,q.y+18,20]];
+    const sx=Math.min(132,g.w/2+10); /* v952 scaffold inside fence */
+    const pts=[[cx-sx,q.y+18,14],[cx+sx,q.y+18,14]];
     return pts.some(p=>dist(px,py,p[0],p[1])<p[2]);
   }
   solidAt=function(px,py){

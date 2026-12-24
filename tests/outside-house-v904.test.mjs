@@ -3,9 +3,9 @@ import fs from 'node:fs';
 const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-house-v904.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-live-faults-v951/);
+assert.match(idx,/2026-12-24-outside-connected-v952/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
-assert.match(idx,/outside-house-v904\.js\?v=940/);
+assert.match(idx,/outside-house-v904\.js\?v=952/);
 /* actual city/settlement pieces, isometric atlas photo deleted */
 assert.match(mod,/actualCitySettlementPieces:true/);
 assert.match(mod,/houseTypes20:true/);
@@ -19,7 +19,7 @@ for(const plate of ['outGatePlate859','outLandmarkPlates865.grain',
 const rows=mod.match(/\['(city|grain|root|iron)',\[/g)||[];
 assert.equal(rows.length,20);
 assert.match(mod,/measuredEntranceOnPath:true/);
-assert.match(mod,/cxOff:\(\.5-spec\[2\]\)\*w/);
+assert.match(mod,/cxOff:Math\.max\(-24,Math\.min\(24,\(\.5-spec\[2\]\)\*w\)\)/); /* v952 body inside plot */
 assert.match(mod,/window\.__drawHouse903=window\.__drawHouse904/);
 /* depth, footprint collision, entrance open, fade .42 */
 assert.match(mod,/depthEntity:true/);

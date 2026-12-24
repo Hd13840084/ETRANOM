@@ -74,12 +74,12 @@
   function details948(k){
     const tree=TREES948[k.district-1],s=-k.side;
     const defs=[
-      ['lantern',-132,s*34,88,15,1],
-      ['lantern',132,s*34,88,15,1],
-      ['bench',-132,s*92,84,28,1],
-      ['barrel',132,s*92,58,24,1],
+      ['lantern',-132,s*34,88,0,2],
+      ['lantern',132,s*34,88,0,2],
+      ['bench',-132,s*92,84,0,2],
+      ['barrel',132,s*92,58,0,2],
       ['flower',0,s*104,78,0,2],
-      [tree,k.side*178,s*18,168,23,1]];
+      [tree,k.side*164,s*18,150,0,2]]; /* v952 promenade detail soft, never invisible wall */
     const out=[];
     defs.forEach((p,i)=>{
       const px=k.x+p[1],py=k.baseY+p[2];
@@ -230,11 +230,9 @@
     if(scene!=='outside')return out;
     const cand=[];
     for(const qq of candidates948(hero.x,hero.y)){
-      for(const k of qq.kiosks)
-        if(Math.abs(hero.x-k.x)<1100&&
-           Math.abs(hero.y-k.baseY)<1100)
-          cand.push({p:0,d:dist(hero.x,hero.y,k.x,k.baseY),
-            y:k.baseY,x:k.x,f:()=>drawKiosk948(k)});
+      /* v952 low volume: no kiosk buildings. Ten decorative
+         houses per district (v946) only; promenade keeps its
+         living hosts and soft garden detail, gaps stay open. */
       if(typeof drawNpc==='function')
         for(const n of qq.hosts){
           const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
@@ -262,13 +260,7 @@
   solidAt=function(px,py){
     if(scene==='outside'){
       for(const qq of candidates948(px,py)){
-        for(const k of qq.kiosks){
-          if(Math.abs(px-k.x)<k.w*.42&&
-             py>k.baseY-42&&py<k.baseY+8&&
-             !(Math.abs(px-k.ring.x)<36&&
-               Math.abs(py-k.ring.y)<30))
-            return true;
-        }
+        /* v952 kiosk collision deleted with kiosk buildings */
         for(const p of qq.details)
           if(p.r>0&&Math.abs(px-p.x)<80&&
              Math.abs(py-p.y)<80&&
@@ -298,14 +290,7 @@
             label:'✋ صحبت با '+n.person};
         }
       }
-      for(const k of qq.kiosks){
-        const dd=dist(hero.x,hero.y,k.ring.x,k.ring.y);
-        if(dd<180&&dd<bd){
-          bd=dd;best={type:'outsideCityPromenadeKiosk948',
-            kiosk:k,x:k.ring.x,y:k.ring.y,
-            label:'✋ '+k.name};
-        }
-      }
+      /* v952 no kiosk interact: hosts only, existing button */
     }
     if(!best)return prev;
     if(prev&&dist(hero.x,hero.y,prev.x,prev.y)<=bd-24)
@@ -323,8 +308,8 @@
     return prevInteract948();
   };
   window.__outsideCityPromenade948={
-    quarters:50,kiosksPerQuarter:2,kiosks:100,
-    decorativeBuildings:100,actualCitySettlementPieces:true,
+    quarters:50,kiosksPerQuarter:0,kiosks:0,
+    decorativeBuildings:0,decorativeHousesPerDistrict:10,actualCitySettlementPieces:true,
     detailsPerKiosk:6,
     details:QUARTERS948.reduce((a,q)=>a+q.details.length,0),
     hostsPerQuarter:2,hosts:100,hostTalk:true,

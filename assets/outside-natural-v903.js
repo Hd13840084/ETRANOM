@@ -210,20 +210,20 @@
   window.__drawPlotFence903=function(d,p,q,mine,occ){
     /* one continuous fence on the collision rounded rect:
        corners meet, front gate gap truly open */
-    fenceRun903(q.x-132,q.y-158,q.x+132,q.y-158); /* v949 2.5D perspective: back fence narrower */
-    fenceRun903(q.x-132,q.y-158,q.x-165,q.y+172);
-    fenceRun903(q.x+132,q.y-158,q.x+165,q.y+172);
-    fenceRun903(q.x-165,q.y+172,q.x-76,q.y+172);
-    fenceRun903(q.x+76,q.y+172,q.x+165,q.y+172);
-    fencePost903(q.x-76,q.y+172,54);
-    fencePost903(q.x+76,q.y+172,54); /* v951 gate posts city scale */
+    fenceRun903(q.x-118,q.y-158,q.x+118,q.y-158); /* v952 back fence inside plot, inter-house lane open */
+    fenceRun903(q.x-118,q.y-158,q.x-142,q.y+172); /* v952 side fence never seals the 80px lane */
+    fenceRun903(q.x+118,q.y-158,q.x+142,q.y+172);
+    fenceRun903(q.x-142,q.y+172,q.x-64,q.y+172);
+    fenceRun903(q.x+64,q.y+172,q.x+142,q.y+172);
+    fencePost903(q.x-64,q.y+172,54);
+    fencePost903(q.x+64,q.y+172,54); /* v952 gate posts inside fence line */
     /* sign: actual stone + post, label glued above */
     if(typeof drawEnvSpriteAt==='function')
-      drawEnvSpriteAt('stone',q.x+133,q.y+158,60,d*3+p);
-    fencePost903(q.x+133,q.y+128,44); /* v951 sign post city scale */
+      drawEnvSpriteAt('stone',q.x+116,q.y+158,54,d*3+p); /* v952 sign inside fence, lane clear */
+    fencePost903(q.x+116,q.y+128,44);
     if(window.__plotBand857&&
        (mine||occ||dist(q.x,q.y,hero.x,hero.y)<520))
-      label(q.x+134,q.y+62,'قطعه '+fa(p),'#fff2c4',23,true);
+      label(q.x+116,q.y+62,'قطعه '+fa(p),'#fff2c4',23,true);
   };
   window.__drawFarm903=function(px,py){
     if(!farmTile903)

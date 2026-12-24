@@ -30,9 +30,9 @@
       dist(hero.x,hero.y,b.x||hero.x,b.y));
     const low=typeof perfScale!=='undefined'&&perfScale<.42;
     const mid=!low&&typeof perfScale!=='undefined'&&perfScale<.62;
-    const quota=low?{'-1':10,'0':6,'1':7,'2':5}:
-      mid?{'-1':12,'0':8,'1':10,'2':8}:
-      {'-1':14,'0':10,'1':14,'2':10};
+    const quota=low?{'-1':10,'0':4,'1':4,'2':10}:
+      mid?{'-1':12,'0':6,'1':6,'2':14}:
+      {'-1':14,'0':8,'1':6,'2':20}; /* v952 richer soft detail, same frame total, gaps open */
     const total=low?28:mid?38:48;
     const kept=[],used=new Set(),counts={};
     for(const e of tagged){

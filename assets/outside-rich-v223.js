@@ -335,11 +335,11 @@ if(window.__plotBand857!==true&&window.__drawHouse903)
   window.__drawHouse903(d,p,q,t,mine,occ); /* v903 cut body entity, never atlas photo */
 }
 if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&dist(hero.x,hero.y,q.x,q.y)<760&&typeof drawEnvSpriteAt==='function'){
-if(window.__plotBand857===true){drawEnvSpriteAt('lantern',q.x-138,q.y+112,92,d*3+p); /* v910 lantern above waist */drawEnvSpriteAt(d%2?'flower':'stone',q.x+112,q.y+132,68,d*5+p);
-drawEnvSpriteAt('bench',q.x-118,q.y+58,84,d+p);drawEnvSpriteAt('barrel',q.x+128,q.y+64,56,d*7+p);
-drawEnvSpriteAt('lantern',q.x-98,q.y+158,88,d*17+p);drawEnvSpriteAt('lantern',q.x+98,q.y+158,88,d*19+p) /* v918 gate lanterns flank open entrance */} /* v894 yard gate lantern pair, gate/path centre open */
-else if(window.__plotBand857===false){drawEnvSpriteAt(d%3===0?'bush':d%3===1?'flower':'grass',q.x-142,q.y-96,84,d*11+p);
-drawEnvSpriteAt(d%2?'grass':'flower',q.x+142,q.y-96,80,d*13+p)}} /* v893 lived-in yard: bench/barrel front band, garden back band, near only, FPS kept */
+if(window.__plotBand857===true){drawEnvSpriteAt('lantern',q.x-122,q.y+112,88,d*3+p); /* v952 yard detail inside fence, lane clear */drawEnvSpriteAt(d%2?'flower':'stone',q.x+96,q.y+132,64,d*5+p);
+drawEnvSpriteAt('bench',q.x-104,q.y+58,80,d+p);drawEnvSpriteAt('barrel',q.x+112,q.y+64,54,d*7+p);
+drawEnvSpriteAt('lantern',q.x-88,q.y+158,84,d*17+p);drawEnvSpriteAt('lantern',q.x+88,q.y+158,84,d*19+p) /* v918 gate lanterns flank open entrance */} /* v894 yard gate lantern pair, gate/path centre open */
+else if(window.__plotBand857===false){drawEnvSpriteAt(d%3===0?'bush':d%3===1?'flower':'grass',q.x-118,q.y-96,80,d*11+p); /* v952 soft detail off the lane */
+drawEnvSpriteAt(d%2?'grass':'flower',q.x+118,q.y-96,76,d*13+p)}} /* v893 lived-in yard: bench/barrel front band, garden back band, near only, FPS kept */
 if(!((occ||mine)&&(mine?myPlot().type:occ.house_type)>0)&&!building253){/* v910 empty plot has no floating empty shadow */
 if(!window.__plotBand857&&(mine||dist(q.x,q.y,hero.x,hero.y)<520))label(q.x,q.y-18,'قطعه '+fa(p)+' — زمین خالی','rgba(255,242,196,.95)',20,true);
 /* empty plot stays empty; sparse props live outside plots */}}
@@ -370,7 +370,7 @@ if(!window.__waterAfterStrips937)drawWater(vx0,vy0,vx1,vy1); /* v941 water once,
 for(let d=1;d<=10;d++){const r=districtRect(d);
 if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
 if(dist(hero.x,hero.y,r.x+r.w/2,r.y+300)<1100)label(r.x+r.w/2,r.y+300,'🏡 منطقه '+fa(d)+' — '+DISTRICTS[d-1][0]+
-' — ۱۰۰ خانه','#ffe9a8',30,true)}
+' — ۱۰ خانه تزئینی، ۱۰۰ قطعه','#ffe9a8',30,true)} /* v952 low volume: ten decorative houses per district */
 /* v900 near plot ground under hero/NPCs, before depth entities */
 const plots905=visiblePlots905(vx0,vy0,vx1,vy1);
 for(const{d,p,q}of plots905)
@@ -446,21 +446,21 @@ for(const s of[-99,99]) /* v910 drawn gate pillars */
   if(Math.abs(px-(OUT_W/2+s))<32&&py>OUT_H-420-90&&py<OUT_H-420+20)return true; /* v859 gate pillar base footprint only, centre + behind open */
 for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true; /* v674 keeper body */
 const pq=plotAt(px,py);
-if(pq&&Math.abs(px-pq.x)<=178&&Math.abs(py-pq.y)<=178){
-/* v668 plot fence segments block, bottom gate gap stays open; the lane
-   between neighbouring fences is real walking space. */
+if(pq&&Math.abs(px-pq.x)<=160&&Math.abs(py-pq.y)<=190){
+/* v952 exact fence collision: drawn trapezoid only, 8px line.
+   Plot centres are 380 apart, fence front is +-142, so the
+   inter-house lane is a real 80px walking gap, never sealed. */
 const fx=Math.abs(px-pq.x),fy=py-pq.y;
-/* v855 fence collision follows the drawn rounded rect (r26),
-   bottom gate gap open; sign post is a real footprint */
-{const cx=Math.max(fx-139,0),cy=Math.max(Math.abs(fy)-139,0);
-const rd=Math.hypot(cx,cy);
-if(Math.abs(rd-26)<10&&!(fy>140&&fx<68))return true; /* v918 fence entrance truly open */
-if(dist(px,py,pq.x+133,pq.y+150)<16)return true}
+const sideX=118+(Math.max(-158,Math.min(172,fy))+158)/330*24;
+if(fy>=-158&&fy<=172&&Math.abs(fx-sideX)<8)return true;
+if(Math.abs(fy+158)<8&&fx<=118)return true;
+if(Math.abs(fy-172)<8&&fx>=64&&fx<=142)return true;
+if(dist(px,py,pq.x+116,pq.y+150)<13)return true;
 const occ=outOcc892(pq.district,pq.plot);
 const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
 /* house front-wall band only, natural entrance step open, yard and
    behind-house ground stay walkable under the depth-sorted house. */
-if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&(dist(px,py,pq.x-138,pq.y+112)<15||dist(px,py,pq.x+112,pq.y+132)<14||dist(px,py,pq.x-118,pq.y+58)<30||dist(px,py,pq.x+128,pq.y+64)<22||dist(px,py,pq.x-98,pq.y+158)<15||dist(px,py,pq.x+98,pq.y+158)<15))return true; /* v894 drawn yard lantern/flower/bench/barrel + gate lantern footprints, garden soft, gate/path open */
+if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&(dist(px,py,pq.x-122,pq.y+112)<13||dist(px,py,pq.x+96,pq.y+132)<12||dist(px,py,pq.x-104,pq.y+58)<22||dist(px,py,pq.x+112,pq.y+64)<18||dist(px,py,pq.x-88,pq.y+158)<13||dist(px,py,pq.x+88,pq.y+158)<13) /* v952 exact yard footprints inside fence */)return true; /* v894 drawn yard lantern/flower/bench/barrel + gate lantern footprints, garden soft, gate/path open */
 const building891=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
 {const ht910=building891?S.houseBuild.type:(mine?myPlot().type:occ&&occ.house_type);
 const hg910=ht910&&window.__houseGeom904?window.__houseGeom904(ht910):null;

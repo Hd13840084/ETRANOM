@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v951/);
-assert.match(idx,/outside-live-faults-v949\.js\?v=951"><\/script><script defer src="assets\/outside-city-composition-v950\.js\?v=951/);
+assert.match(idx,/2026-12-24-outside-connected-v952/);
+assert.match(idx,/outside-live-faults-v949\.js\?v=951"><\/script><script defer src="assets\/outside-city-composition-v950\.js\?v=952/);
 const src=read('assets/outside-city-composition-v950.js');
 for(const k of ['balancedCityFrame:true','npcBodiesReserved:true',
   'buildingsReserved:true','solidDetailReserved:true',
@@ -41,12 +41,12 @@ let tagged=r.out.filter(e=>e.prio949!==undefined);
 assert.equal(tagged.length,48,'balanced city frame total');
 assert.equal(tagged.filter(e=>e.prio949===-1).length,14,
   'NPC bodies reserved, not a label crowd');
-assert.equal(tagged.filter(e=>e.prio949===0).length,10,
-  'buildings reserved');
-assert.equal(tagged.filter(e=>e.prio949===1).length,14,
-  'solid court detail reserved');
-assert.equal(tagged.filter(e=>e.prio949===2).length,10,
-  'soft garden detail reserved');
+assert.equal(tagged.filter(e=>e.prio949===0).length,8,
+  'buildings reserved, low volume');
+assert.equal(tagged.filter(e=>e.prio949===1).length,6,
+  'solid detail reserved');
+assert.equal(tagged.filter(e=>e.prio949===2).length,20,
+  'soft garden detail rich, gaps open');
 assert.equal(JSON.stringify(r.sandbox.window.__nearestDecor950),'{"x":10,"y":10}',
   'only nearest building focused');
 
@@ -58,9 +58,9 @@ r=run(.3,ents=>{
 tagged=r.out.filter(e=>e.prio949!==undefined);
 assert.equal(tagged.length,28,'low perf frame tighter');
 assert.equal(tagged.filter(e=>e.prio949===-1).length,10);
-assert.equal(tagged.filter(e=>e.prio949===0).length,6);
-assert.equal(tagged.filter(e=>e.prio949===1).length,7);
-assert.equal(tagged.filter(e=>e.prio949===2).length,5);
+assert.equal(tagged.filter(e=>e.prio949===0).length,4);
+assert.equal(tagged.filter(e=>e.prio949===1).length,4);
+assert.equal(tagged.filter(e=>e.prio949===2).length,10);
 
 r=run(1,ents=>{
   for(let i=0;i<3;i++)

@@ -42,7 +42,7 @@
     return{district:d,quarter:q,side,north,
       name:'خیابان '+(north?'شمالی':'جنوبی')+' '+
         quarterName916(d,q),
-      x0:r.x+130,x1:r.x+3930,y:h.y+side*880,width:116,
+      x0:r.x,x1:r.x+r.w,y:h.y+side*880,width:116, /* v952 street meets neighbouring district street at border, districts connected */
       sign:{x:r.x+2030,y:h.y+side*880},
       plotLo:lo,plotHi:lo+9,accent:ACCENT916[d-1]};
   }
