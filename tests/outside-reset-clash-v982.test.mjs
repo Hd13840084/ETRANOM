@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v984/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=984/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v985/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=985/);
 assert.match(idx,/outside-house-v904\.js\?v=982/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['emptyGroundApron982:true',
@@ -32,7 +32,7 @@ assert.ok(reset.includes('ash-city-ground-empty-v820.webp')&&
   reset.includes('grainfield-ground-empty-v820.webp')&&
   reset.includes('rootwood-ground-empty-v820.webp')&&
   reset.includes('ironhollow-ground-empty-v820.webp')&&
-  reset.includes('drawImage(empty982||img')&&
+  reset.includes('real surroundings donut')&&reset.includes('destination-out')&&!reset.includes('drawImage(empty982')&&
   !reset.includes("fillStyle='#8a6f4a'")&&
   !reset.includes("fillStyle='#dcc492'")&&
   !reset.includes('rgba(214,178,110,.16)'),
@@ -116,8 +116,8 @@ ctx.window.__drawActualHouse980(20,1000,1036,5,1);
 draws.length=0; /* cache warm: frame draw only */
 ctx.window.__drawActualHouse980(20,1000,1036,5,1);
 assert.equal(draws.length,1,'complete house one blit');
-assert.ok(ctx.__loads982.some(v=>(v||'').includes('ground-empty')),
-  'empty ground plate requested');
+assert.ok(!ctx.__loads982.some(v=>(v||'').includes('ground-empty')),
+  'flat empty blob plate never loaded');
 const geo982=ctx.window.__houseGeom980(1);
 assert.ok(geo982.w>=360,'city-scale house width '+geo982.w);
 /* swept fence stopped, gate open */

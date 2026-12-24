@@ -491,16 +491,13 @@
       w=Math.round((spec0[1][2]-spec0[1][0])*sc983[0]);
       h=Math.round((spec0[1][3]-spec0[1][1])*sc983[1]);}
     const spec=TEX981[name];
-    /* v984 live bridge/path invisible: empty plate object exists
-       before it decodes, so texture981 returned null and every
-       stone path/bridge deck vanished while its collision stayed.
-       Audited clean ground crops use the original city/settlement
-       plate until the empty plate is ready, then switch to it. */
-    const empty984=spec?emptyPlate982(spec[0]):null;
-    const orig984=spec?plate959(spec[0]):null;
-    const img=empty984&&typeof plateReady==='function'&&
-      plateReady(empty984)?empty984:orig984;
-    const key=name+'|'+w+'x'+h+'|'+(img===empty984?'empty':'orig');
+    /* v985 simple painting deleted: the building-empty plates
+       are flat olive/brown blobs where buildings were removed.
+       Outside ground/stone/water crops come only from the actual
+       Ash City/settlement masterpiece plate, exactly like the
+       city; the empty blob plate is never sampled or loaded. */
+    const img=spec?plate959(spec[0]):null;
+    const key=name+'|'+w+'x'+h+'|orig985';
     if(texCache981.has(key))return texCache981.get(key);
     if(!img||typeof plateReady!=='function'||!plateReady(img))
       return null;
@@ -539,10 +536,9 @@
   }
   function texReadySig981(){
     return ['city','grain','root','iron'].map(k=>{
-      const e=emptyPlate982(k),o=plate959(k);
-      return e&&typeof plateReady==='function'&&plateReady(e)?'2':
-        o&&typeof plateReady==='function'&&plateReady(o)?'1':'0'
-    }).join(''); /* v984 chunk rebuilds orig->empty texture */
+      const o=plate959(k);
+      return o&&typeof plateReady==='function'&&plateReady(o)?'1':'0'
+    }).join(''); /* v985 actual plate only, no empty-blob rebuild */
   }
   function stone978(g,x0,y0,x1,y1,vertical){
     /* actual city stone path, wavy feathered edge like the
@@ -818,10 +814,10 @@
     return{w:(box[2]-box[0])*sc[0],h:(box[3]-box[1])*sc[1]};
   }
   function pieceReady984(spec){
-    const img=plate959(spec[0]),empty=emptyPlate982(spec[0]);
-    return !!(img&&typeof plateReady==='function'&&
-      plateReady(img)&&(!empty||plateReady(empty)));
-  } /* v984 undrawn body is never an invisible wall */
+    const img=plate959(spec[0]);
+    return !!(img&&typeof plateReady==='function'&&plateReady(img));
+  } /* v985 drawn actual piece only; empty blob plate not loaded,
+       undrawn body is never an invisible wall */
   function houseGeom980(type){
     const spec=houseSpec980(type),g=pieceGeom983(spec);
     return{spec,w:g.w,h:g.h,entrance:spec[2]};
@@ -837,13 +833,17 @@
   const APRON981=72;
   function pieceCanvas980(spec){
     const img=plate959(spec[0]);
-    const empty982=emptyPlate982(spec[0]);
     if(!img||typeof plateReady!=='function'||!plateReady(img))
       return null;
-    /* v982 wait for empty ground too, exactly like city pieces
-       join only when both plates are ready; never fall back to
-       the original plate apron with the house baked inside */
-    if(empty982&&!plateReady(empty982))return null;
+    /* v985 ROOT of simple/pasted houses: v982 apron came from
+       the building-empty plate, whose removed-building area is
+       a flat olive/brown blob. In Ash City/settlements that blob
+       is covered exactly by the piece; outside, the apron stuck
+       out around every house as a simple flat painting. The
+       apron is now the piece's OWN real surroundings from the
+       original masterpiece plate with the piece polygon cut out
+       (donut): real yard/path/props around the house, no flat
+       blob, and no complete house can leak into a stage. */
     const box=spec[1],key=spec[0]+'|'+box.join(',');
     if(pieceCache980.has(key))return pieceCache980.get(key);
     if(typeof document==='undefined'||!document.createElement)
@@ -858,7 +858,7 @@
     const c=document.createElement('canvas');c.width=aw;c.height=ah;
     const g=c.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(empty982||img,ax0,ay0,aw,ah,0,0,aw,ah); /* v982 building-empty apron */
+    g.drawImage(img,ax0,ay0,aw,ah,0,0,aw,ah); /* v985 real surroundings donut */
     /* feather only the outer apron edge into outside ground */
     const m=document.createElement('canvas');m.width=aw;m.height=ah;
     const mg=m.getContext('2d');
@@ -891,6 +891,18 @@
     }
     g.globalCompositeOperation='destination-in';
     g.drawImage(m,0,0);
+    /* v985 cut the exact city piece polygon out of the apron:
+       surroundings stay, the house interior never leaks into
+       any construction stage and no flat blob remains */
+    g.globalCompositeOperation='destination-out';
+    g.fillStyle='#fff';g.beginPath();
+    const ox985=x0-ax0,oy985=y0-ay0;
+    const in985=Math.min(48,w/5),top985=Math.min(62,h/4);
+    g.moveTo(ox985+in985,oy985);g.lineTo(ox985+w-in985,oy985);
+    g.lineTo(ox985+w,oy985+top985);g.lineTo(ox985+w,oy985+h-16);
+    g.lineTo(ox985+w-24,oy985+h);g.lineTo(ox985+24,oy985+h);
+    g.lineTo(ox985,oy985+h-16);g.lineTo(ox985,oy985+top985);
+    g.closePath();g.fill();
     g.globalCompositeOperation='source-over';
     /* the piece itself, same soft polygon mask as map-root,
        aligned exactly over its own surroundings */
@@ -2432,6 +2444,13 @@
     return prevInteract959();
   };
 
+  window.__outsideReset985={flatEmptyBlobDeleted985:true,
+    realSurroundingsDonut985:true,stageHouseLeakDeleted985:true,
+    actualPlateTextureOnly985:true,emptyPlateNotLoaded985:true,
+    exactCitySettlementHouses985:true,
+    stageDesignAtStageStart985:true,tenPlotsPerDistrict985:true,
+    districtsConnectedDistinct985:true,gapsOpen985:true,
+    invisibleWallsDeleted985:true,extraButton:false};
   window.__outsideReset983={exactCitySettlementScale983:true,
     fixedWidthUpscaleDeleted983:true,citySizePlotFence983:true,
     apronEdgeFeather984:true,textureOrigUntilEmpty984:true,
