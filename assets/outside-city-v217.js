@@ -64,7 +64,8 @@ if(schema1027){if(accountCurrent502(uid502))toast('🏡 بیرون شهر هنو
 /* v1029 deterministic answers (taken/insufficient/not active)
    return at once; only transient gateway errors retry, fast */
 const transient1029=/\b(502|503|504)\b|gateway|timeout|timed out|fetch|network|load failed|login-pending/i.test(msg1027);
-if(!transient1029)return null;
+if(/jwt|401|unauthorized|session/i.test(msg1027)&&typeof window!=='undefined'&&window.__etranomRefresh1030&&attempt1027<2){await Promise.race([Promise.resolve(window.__etranomRefresh1030()).catch(()=>false),new Promise(res1030=>setTimeout(res1030,6000))])} /* v1030 expired token refreshes itself, outside actions do not error out */
+else if(!transient1029)return null;
 /* v1027 login/network hiccup is not 'server inactive': retry
    quietly, the SQL is executed; never scare with a false toast */
 if(attempt1027<2)await new Promise(res1027=>setTimeout(res1027,300*(attempt1027+1)))}}

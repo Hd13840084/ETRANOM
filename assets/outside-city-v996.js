@@ -4545,6 +4545,8 @@ v1022 Eron bridges still warped/unnatural, too few,
       buildingShadow1028:true,tightBlits1028:true,
       auth504Retry1028:true,bridgeCount1028:50,
       claimFast1029:true,claimNoBlockingFlush1029:true,
+      authCachedEntry1030:true,authNoStrand1030:true,
+      claimAuthRefresh1030:true,bridgeCount1030:50,
       claimNoInProgress1029:true,bridgeCount1029:50,
       bridgeActiveRendererLift1026:true,
       bridgeFeetOnDeck1025:true,
@@ -4635,6 +4637,18 @@ v1022 Eron bridges still warped/unnatural, too few,
           {p_district:d,p_plot:p,p_name:profileName},i?3500:4500);
         if(!r.error)return{ok:true,data:r.data};
         last=r.error;
+        if(/jwt|401|unauthorized|session/i.test(
+            String(last&&last.message||last))&&
+           typeof window!=='undefined'&&
+           window.__etranomRefresh1030&&i<tries-1){
+          /* v1030 expired token after cached entry: refresh
+             once, then the same idempotent claim retries */
+          await Promise.race([
+            Promise.resolve(window.__etranomRefresh1030())
+              .catch(()=>false),
+            wait1029(6000)]);
+          continue;
+        }
         if(!transient1029(last))return{ok:false,error:last};
       }catch(e){
         last=e;
