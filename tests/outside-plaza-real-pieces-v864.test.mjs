@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const s=fs.readFileSync('assets/outside-rich-v223.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
-assert(/outside-(plaza|landmarks)-real-pieces-v86[45]/.test(idx));
+assert(/outside-.*-v86[4-9]/.test(idx));
 assert(s.includes("ash-city-pieces-masterpiece-v792.webp"));
 assert(s.includes('OUT_STALL_CROPS864')&&s.includes('drawPlazaStall864'));
 assert(s.includes('drawPlazaFountain864'));

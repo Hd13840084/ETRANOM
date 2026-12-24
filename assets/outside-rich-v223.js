@@ -17,6 +17,9 @@ const outGatePlate859=typeof loadPlate==='function'?loadPlate(new Image(),'asset
 const outLandmarkPlates865={grain:typeof loadPlate==='function'?loadPlate(new Image(),'assets/settlements/grainfield.webp','high'):null,
 iron:typeof loadPlate==='function'?loadPlate(new Image(),'assets/settlements/ironhollow.webp','high'):null};
 const outCityPieces864=typeof loadPlate==='function'?loadPlate(new Image(),'assets/ash-city-pieces-masterpiece-v792.webp','high'):null; /* v864 actual city market/fountain pieces */
+const outRealPlates866={swamp:typeof loadPlate==='function'?loadPlate(new Image(),'assets/regions/r2.webp','high'):null,
+sky:typeof loadPlate==='function'?loadPlate(new Image(),'assets/regions/r9.webp','high'):null,
+root:typeof loadPlate==='function'?loadPlate(new Image(),'assets/settlements/rootwood.webp','high'):null}; /* v866 dock/harbour/boat/blossom/crystal/bridge/waterfall actual plate pieces */
 function outDistrictAt(px,py){const col=clamp(Math.floor(px/(OUT_W/5)),0,4),
 row=clamp(Math.floor(py/(OUT_H/2)),0,1);return row*5+col+1}
 function outEllipse(px,py,rx,ry,fill){x.fillStyle=fill;x.beginPath();
@@ -152,21 +155,7 @@ x.restore()}
 for(let i=0;i<40;i++){const px=vx0+outHash(i,Math.floor(t))*(vx1-vx0),
 py=vy0+outHash(Math.floor(t),i)*(vy1-vy0);
 if(outInWater(px,py))outEllipse(px,py,26,6,'rgba(255,255,255,.55)')}
-const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;
-if(wx>vx0-500&&wx<vx1+500&&wy>vy0-700&&wy<vy1+700){
-outPoly([[wx-330,wy-560],[wx+330,wy-560],[wx+430,wy+80],[wx-430,wy+80]],'#6d7a72');
-/* v589 waterfall tapered living streams, no hard strips */
-for(let i=-2;i<=2;i++)outPoly([[wx+i*72-18,wy-520],[wx+i*72+18,wy-520],
-[wx+i*84+30,wy+84],[wx+i*84-30,wy+84]],'rgba(190,240,255,.85)');
-outEllipse(wx,wy+110,430,90,'rgba(230,250,255,.8)')}
-const r7=districtRect(7);
-for(const by of[r7.y+1140]){ /* v857 deck exactly on river crossing */
-if(by<vy0-200||by>vy1+200)continue;
-/* v589 river bridge tapered deck, planks and rails */
-outPoly([[r7.x+1890,by-340],[r7.x+2110,by-340],[r7.x+2110,by+340],[r7.x+1890,by+340]],'#8a6844');
-for(let py=by-320;py<by+320;py+=92)outPoly([[r7.x+1900,py],[r7.x+2100,py],[r7.x+2100,py+74],[r7.x+1900,py+74]],'#a87f52');
-outLine([[r7.x+1880,by-340],[r7.x+1880,by+340]],24,'#6d4f30');
-outLine([[r7.x+2120,by-340],[r7.x+2120,by+340]],24,'#6d4f30')}}
+}
 /* v865 district landmarks real pieces: mine/ruins/farm/mill/
    watchtower/crown are actual masterpiece plate pieces cut with the
    same soft polygon mask as city/settlement buildings, depth entity
@@ -185,6 +174,36 @@ x.closePath();x.clip();
 x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
 x.drawImage(img,box[0],box[1],box[2]-box[0],box[3]-box[1],
 px-w/2,baseY-h,w,h);x.restore();return true}
+function drawRealPiece866(img,box,cx,baseY,w){
+if(!img||!plateReady(img))return false;
+const h=w*(box[3]-box[1])/(box[2]-box[0]);
+x.save();x.beginPath();
+const inset=Math.min(64,w/6),top=Math.min(80,h/4);
+x.moveTo(cx-w/2+inset,baseY-h);x.lineTo(cx+w/2-inset,baseY-h);
+x.lineTo(cx+w/2,baseY-h+top);x.lineTo(cx+w/2,baseY-18);
+x.lineTo(cx+w/2-30,baseY);x.lineTo(cx-w/2+30,baseY);
+x.lineTo(cx-w/2,baseY-18);x.lineTo(cx-w/2,baseY-h+top);
+x.closePath();x.clip();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+x.drawImage(img,box[0],box[1],box[2]-box[0],box[3]-box[1],cx-w/2,baseY-h,w,h);
+x.restore();return true}
+function drawBridgeWaterfall866(){
+const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;
+outShadow(wx,wy+120,360);
+drawRealPiece866(outRealPlates866.sky,[1170,880,1440,1190],wx,wy+150,760);
+label(wx,wy-620,'💧 آبشار شکوفه','#bfefff',24,true);
+const r7=districtRect(7),bx=r7.x+2000,by=r7.y+1140;
+outShadow(bx,by+330,180);
+if(outRealPlates866.root&&plateReady(outRealPlates866.root)){
+x.save();x.translate(bx,by);x.rotate(-Math.PI/2);
+x.beginPath();x.moveTo(-330,-105);x.lineTo(330,-105);x.lineTo(360,-40);
+x.lineTo(360,95);x.lineTo(300,125);x.lineTo(-300,125);x.lineTo(-360,95);
+x.lineTo(-360,-40);x.closePath();x.clip();
+x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+x.drawImage(outRealPlates866.root,205,1115,230,150,-360,-125,720,250);x.restore()}
+label(bx,by-430,'🌉 پل رود','#ffe9a8',24,true)}
+window.__outsideReal866={dock:true,harbour:true,boats:true,blossom:true,
+crystal:true,bridge:true,waterfall:true,proceduralBodiesDeleted:true,
+depthEntity:true,extraButton:false,newSql:false};
 window.__outsideLandmarks865={realPieces:[3,4,5,7,8,10],
 proceduralBodiesDeleted:true,depthEntity:true,extraButton:false,newSql:false};
 function drawLandmark(d){const r=districtRect(d),cx=r.x+r.w/2;
@@ -193,12 +212,12 @@ const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
 7:[r.x+2300,r.y+4000],8:[r.x+2000,r.y+1300],9:[r.x+1800,r.y+1500],
 10:[cx,r.y+1300]};
 const[px,py]=spots[d];outShadow(px,py+16,190);
-if(d===1){/* v585 dock tapered pier planks, no simple rectangle body */outPoly([[px-70,py-34],[px+610,py-18],[px+560,py+92],[px-20,py+80]],'#8a6844');
-for(let i=0;i<7;i++)outPoly([[px+i*92,py-28+i*2],[px+72+i*92,py-24+i*2],[px+62+i*92,py+82],[px+8+i*92,py+78]],'#a87f52');
-outPoly([[px+430,py+120],[px+560,py+40],[px+700,py+120]],'#7a4a32');
-x.fillStyle='#fff2c4';outPoly([[px+560,py+40],[px+560,py-90],[px+660,py+30]],'#fff2c4')}
-else if(d===2){drawEnvSpriteAt('oak',px-260,py+80,190,3);drawEnvSpriteAt('pine',px+300,py+60,170,5);
-outEllipse(px,py,300,90,'rgba(255,183,213,.5)')}
+if(d===1){drawRealPiece866(outRealPlates866.swamp,[120,300,500,520],px+250,py+150,980);
+drawRealPiece866(outRealPlates866.swamp,[1160,410,1290,500],px+565,py+150,300);
+label(px+250,py-430,'⚓ اسکله دریاچه','#ffe9a8',24,true)}
+else if(d===2){drawRealPiece866(outRealPlates866.root,[790,420,1080,660],px,py+150,820);
+drawEnvSpriteAt('oak',px-430,py+90,210,3);drawEnvSpriteAt('pine',px+430,py+70,190,5);
+label(px,py-560,'🌸 باغ شکوفه','#ffd7ea',24,true)}
 else if(d===3){drawLandmarkPiece865(outLandmarkPlates865.iron,[755,85,1025,305],px,py+130,2.3);label(px,py-420,'⛏️ معدن آهن سرد','#ffe9a8',24,true)}
 else if(d===4){drawLandmarkPiece865(outLandmarkPlates865.iron,[1005,235,1375,565],px,py+130,1.8);label(px,py-520,'🗿 خرابه و غار','#ffe9a8',24,true)}
 else if(d===5){/* v585 farm curved crop rows, no hard field rectangle */
@@ -206,18 +225,15 @@ for(let i=0;i<6;i++){x.strokeStyle=i%2?'rgba(201,168,76,.85)':'rgba(154,168,88,.
 x.lineWidth=42;x.lineCap='round';x.beginPath();x.moveTo(px-560,py-136+i*58);
 x.quadraticCurveTo(px,py-162+i*58,px+560,py-136+i*58);x.stroke()}
 drawLandmarkPiece865(outLandmarkPlates865.grain,[945,915,1335,1185],px+620,py+150,1.7);label(px+620,py-360,'🌾 انبار مزرعه','#ffe9a8',24,true)}
-else if(d===6){/* v585 harbour tapered pier */outPoly([[px-110,py-54],[px+930,py-34],[px+880,py+82],[px-50,py+70]],'#8a6844');
-for(let i=0;i<10;i++)outPoly([[px-60+i*100,py-48+i*2],[px+18+i*100,py-44+i*2],[px+8+i*100,py+68],[px-48+i*100,py+64]],'#a87f52');
-for(let i=0;i<3;i++){const bx=px+180+i*300,by=py+230+i*70;
-outPoly([[bx-130,by],[bx+150,by],[bx+80,by+70],[bx-70,by+70]],'#7a4a32');
-outLine([[bx,by],[bx,by-150]],10,'#5a4030');
-outPoly([[bx+6,by-148],[bx+6,by-10],[bx+105,by-18]],i?'#fff2c4':'#e86a5a')}}
+else if(d===6){drawRealPiece866(outRealPlates866.swamp,[920,290,1320,520],px+360,py+150,1120);
+drawRealPiece866(outRealPlates866.swamp,[1160,410,1290,500],px+180,py+360,320);
+drawRealPiece866(outRealPlates866.swamp,[1160,410,1290,500],px+560,py+430,320);
+label(px+360,py-500,'⛵ بندر و قایق‌ها','#ffe9a8',24,true)}
 else if(d===7){drawLandmarkPiece865(outLandmarkPlates865.grain,[245,25,595,505],px,py+150,1.55);label(px,py-640,'🌾 آسیاب رود','#ffe9a8',24,true)}
 else if(d===8){drawLandmarkPiece865(outGatePlate859,[1005,325,1115,610],px,py+150,2.5);label(px,py-620,'🗼 برج دیده‌بانی','#ffe9a8',24,true)}
-else if(d===9){for(let i=-3;i<=3;i++)
-outPoly([[px+i*150-58,py+110],[px+i*150,py-210-Math.abs(i)*-24],
-[px+i*150+58,py+110]],i%2?'#6be8ff':'#9a6bff');
-outEllipse(px,py+130,520,80,'rgba(107,232,255,.35)')}
+else if(d===9){drawRealPiece866(outRealPlates866.sky,[70,120,260,360],px-260,py+150,560);
+drawRealPiece866(outRealPlates866.sky,[520,40,660,220],px+300,py+150,460);
+label(px,py-620,'🔮 بلورهای آسمانی','#c9f4ff',24,true)}
 else{drawLandmarkPiece865(outGatePlate859,[315,175,575,390],px,py+140,2.7);label(px,py-500,'👑 تاج خاکستر','#ffd75e',28,true)}
 return{x:px,y:py}}
 /* v864 central plaza real pieces: fountain and each of the 8 stalls
@@ -347,6 +363,7 @@ ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
 ents.push({y:hero.y,x:hero.x,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
 ents.push({y:hero.y+16,x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v289 */
+ents.push({y:districtRect(2).y+1300,x:districtRect(2).x+2900,f:drawBridgeWaterfall866}); /* v866 bridge/waterfall depth entity */
 if(window.__depthExtra852)ents.push(...window.__depthExtra852()); /* v852 job tower depth entity */
 ents.push({y:OUT_H-420+20,x:OUT_W/2,f:()=>{ /* v859 actual gate piece, depth-sorted */
 const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,170);
@@ -366,24 +383,22 @@ const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
 function outLandmarkSolid669(px,py){const d=outDistrictAt(px,py);
 const[qx,qy]=outLandmarkSpot669(d),dx=px-qx,dy=py-qy;
 const ell=(cx,cy,rx,ry)=>((px-cx)/rx)**2+((py-cy)/ry)**2<1;
-if(d===1)return ell(qx+565,qy+95,135,38); /* boat hull; pier walkable */
-if(d===2)return dist(px,py,qx-260,qy+80)<24||dist(px,py,qx+300,qy+60)<22;
+if(d===1)return ell(qx+565,qy+105,145,42); /* v866 drawn boat hull; pier deck walkable */
+if(d===2)return dist(px,py,qx-430,qy+90)<26||dist(px,py,qx+430,qy+70)<24||(Math.abs(dx)<330&&dy>78&&dy<152); /* v866 blossom garden front band, path around open */
 if(d===3)return Math.abs(dx)<270&&dy>52&&dy<142; /* v865 mine piece front band */
 if(d===4)return Math.abs(dx)<300&&dy>52&&dy<142; /* v865 ruins piece front band */
 if(d===5)return Math.abs(px-(qx+620))<300&&dy>72&&dy<162&&!(Math.abs(px-(qx+620))<52&&dy>110); /* v865 barn front, entrance open, crop rows open */
-if(d===6){for(let i=0;i<3;i++){const bx=qx+180+i*300,by=qy+230+i*70;
-if(ell(bx,by+35,132,40))return true}return false} /* pier walkable */
+if(d===6)return ell(qx+180,qy+315,150,44)||ell(qx+560,qy+385,150,44); /* v866 drawn boat hulls; harbour pier walkable */
 if(d===7)return Math.abs(dx)<240&&dy>72&&dy<162&&!(Math.abs(dx)<52&&dy>110); /* v865 mill front, door open */
 if(d===8)return Math.abs(dx)<110&&dy>72&&dy<162; /* v865 tower base only */
-if(d===9){for(let i=-3;i<=3;i++)if(dist(px,py,qx+i*150,qy+96)<58)return true;
-return false}
+if(d===9)return ell(qx-260,qy+105,190,52)||ell(qx+300,qy+105,150,48); /* v866 crystal bases only, path between open */
 return Math.abs(dx)<320&&dy>62&&dy<152&&!(Math.abs(dx)<56&&dy>100)} /* v865 crown front, entrance open */
 const _outPrevSolid=solidAt;
 solidAt=function(px,py){if(scene!=='outside')return _outPrevSolid(px,py);
 if(px<120||px>OUT_W-120||py<120||py>OUT_H-120)return true;
 if(outInWater(px,py)&&!outOnBridge(px,py))return true;
 {const r7=districtRect(7);if(Math.abs(Math.abs(px-(r7.x+2000))-120)<18&&Math.abs(py-(r7.y+1140))<340)return true} /* v857 drawn bridge rails solid, deck open */
-{const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;if(px>wx-430&&px<wx+430&&py>wy-560&&py<wy+80)return true} /* v857 waterfall cliff body solid */
+{const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;if(px>wx-340&&px<wx+340&&py>wy-680&&py<wy+130)return true} /* v866 drawn waterfall cliff body solid, path around open */
 /* v667 central fountain basin ellipse only; plaza ring around it open,
    and each of the eight stall counters is its own footprint. */
 if(((px-OUT_W/2)/196)**2+((py-(OUT_H/2+78))/84)**2<1)return true; /* v864 basin of drawn fountain piece only, ring path open */
