@@ -42,8 +42,9 @@ solidAt=function(px,py){
     if(px<64||px>z.w-64||py<292||py>1696)return true;
     if(py>1606&&Math.abs(px-z.cx)>66)return true;
     if(px>z.cx-z.w*.28&&px<z.cx+z.w*.28&&py>1018&&py<1128)return true; /* v688 counter scales: settlement side gaps open */
-    for(const [fx,fy,r] of [[.13,760,46],[.88,820,34],[.16,1430,34],[.84,1450,62],[.90,520,34],[.10,1180,46]])
-      if(dist(px,py,z.w*fx,fy)<r)return true; /* v689 drawn interior props are solid in final collision */
+    /* v843 fixed interior prop circles deleted: they blocked empty
+       floor where no drawn prop stood (invisible walls). Counter,
+       keeper, guest and walls remain the real interior bodies. */
     const gp=z.guest,gc=(T*.085+B.indexOf(curB)*.19)%1,
       gt=gc<.4?gc/.4:gc<.58?1:1-(gc-.58)/.42,
       ge=gt*gt*(3-2*Math.min(1,Math.max(0,gt))),
@@ -56,6 +57,20 @@ solidAt=function(px,py){
        pillars solid; undrawn landmark/companion/lamps/props/gate
        pillars deleted (invisible walls). */
     if(colEllipse(px,py,1024,940,95,48))return true;
+    /* v843 visible region pieces are real bodies: tent footprint and
+       tall landmark trunk solid, arch doorway stays open. Boxes are
+       the same DEPTH pieces region-masterpiece draws. */
+    const SX843=2048/1440,SY843=2027/1424;
+    const pieces843=info.kind==='hub'
+      ?[[360,350,800,660,940,'tent'],[760,600,1080,920,1310,'tent'],
+        [820,420,1120,700,1000,'tent']]
+      :[[20,760,430,1060,1510,'tent'],[1000,800,1400,1280,1820,'tent'],
+        [540,360,900,780,1110,'tall'],[120,140,520,430,610,'tall'],
+        [1050,140,1440,430,610,'tall']];
+    for(const q of pieces843){
+      const cx=(q[0]+q[2])/2*SX843,w=(q[2]-q[0])*SX843;
+      if(q[5]==='tent'&&colEllipse(px,py,cx,q[4]-26,w*.36,54))return true;
+      if(q[5]==='tall'&&colEllipse(px,py,cx,q[4]-20,w*.16,44))return true}
     if(info.kind==='zone'){ /* boss-door pillars solid */
       for(const g of[[1024,470],...(info.zi===5?[[420,470]]:[])])
         for(const s of[-82,82])
