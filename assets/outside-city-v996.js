@@ -1,4 +1,4 @@
-/* v1048 carpenter select behind instant claim: choose confirm waits the real claim flight (no 45s cap firing into no-plot rollback), compact 20-row carpenter panel, idle permanent save + cloud dirty generation (index). Preserve v1047 reload place/FPS, v1046 carpenter/save, v1044/v1045 instant purchases no server-slow/in-progress, 50 bridges, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1047 faster/better: live v1046 entry online, reload lost the outside workshop place to the city fountain (index drawMini outside root + newer-local position kept), city FPS1-3 avg2-3 gate10 bridge14-21 avg6-8 carpenter18-22 avg6-7, Dara panel cabin300 stone900 villa2500 view-only coins506. FPS roots: band-cache thrash single animated blit low (fps-ground), city piece 35% pre-scale + label sprite once (map-root), outside house piece 35% variant low, plate/body medium smoothing low; animation/detail return sustained. Preserve v1046 carpenter 20 select + instant permanent no-lag save, v1044/v1045 instant purchases/actions no server-slow/in-progress, 50 bridges, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1043 faster/better: entry account read retries after direct token refresh (index), claim RPC never falls back to an unbounded SDK call, panel-open world redraw throttled at low FPS (index), bridge arch ribs follow camber in cached piece. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1042 faster/better: login form usable before SDK (index), hedged sign-in/claim losers really aborted, claim hedges never re-wait token refresh, outside static list merged without per-frame copy, bridge sign shadow seated (was a 700px streak). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1041 faster/better: saved-session entry before SDK + cloud-save scope root + direct hero create (index), claim token preflight so refresh never eats the hedged attempt, occupancy signature sees own claim at once, label boxes pooled (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1040 faster/better: presence+cloud-save self-recover (index), outside entity loop no save/restore per entity (only clip-risk plaza pieces isolated), claim writes occupancy locally at once so map/minimap/panel agree before background refresh. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1039 faster/better: live v1034 entry instant, FPS city1-5 outside5-12 spike35 end6, click fountain/gate path stuck behind workshop/fence, joystick up south of fountain uncertain, bamboo pole in plot/path, black pit spots, cut stone strip, fence/label/minimap mismatch, central bridge both ways, west bridge invisible fence, plot29 interact opened no panel. Roots: presence died before SDK + outside scene filtered out, cloud save waited SDK, pure cardinal slide chose a side, route samples jumped fence + no civic nodes, solid props on paths, chunk-end stone strokes, gate collision ate visible opening, minimap key ignored occupancy, plot point/priority wrong. All fixed below; 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1038 faster/better: entry refresh+account+signup direct REST no SDK (existing hero never sent to creation), claim refreshes expired token direct before RPC, entity/dynamic buffers reused (FPS). v1037: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
+/* v1050 entry/carpenter/save/purchases/FPS: live v1048 entry sat on busy-server form no answer (FPS form65 avg47, hero/coins safe) -> index transient account/sign-in auto-retry + 3s entry deadline + definitive-empty-only creation; stale outside map wiping bought plot/houseBuild fixed below (ownership preserved, queued carpenter choice applied when plot lands, Dara active-build opens stage panel); save backup local + keepalive queued during cloud flight (index); market buy/cancel/list/bid/trade coins+item same frame with exact rollback, market/echo/admin silent queues, in-progress/server-slow toasts never reach Eron; quarter object cached per district/quarter (FPS). Preserve 50 bridges entrances open centre crossable rails solid water closed plaza clear hall, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1048 carpenter select behind instant claim: choose confirm waits the real claim flight (no 45s cap firing into no-plot rollback), compact 20-row carpenter panel, idle permanent save + cloud dirty generation (index). Preserve v1047 reload place/FPS, v1046 carpenter/save, v1044/v1045 instant purchases no server-slow/in-progress, 50 bridges, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1047 faster/better: live v1046 entry online, reload lost the outside workshop place to the city fountain (index drawMini outside root + newer-local position kept), city FPS1-3 avg2-3 gate10 bridge14-21 avg6-8 carpenter18-22 avg6-7, Dara panel cabin300 stone900 villa2500 view-only coins506. FPS roots: band-cache thrash single animated blit low (fps-ground), city piece 35% pre-scale + label sprite once (map-root), outside house piece 35% variant low, plate/body medium smoothing low; animation/detail return sustained. Preserve v1046 carpenter 20 select + instant permanent no-lag save, v1044/v1045 instant purchases/actions no server-slow/in-progress, 50 bridges, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1043 faster/better: entry account read retries after direct token refresh (index), claim RPC never falls back to an unbounded SDK call, panel-open world redraw throttled at low FPS (index), bridge arch ribs follow camber in cached piece. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1042 faster/better: login form usable before SDK (index), hedged sign-in/claim losers really aborted, claim hedges never re-wait token refresh, outside static list merged without per-frame copy, bridge sign shadow seated (was a 700px streak). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1041 faster/better: saved-session entry before SDK + cloud-save scope root + direct hero create (index), claim token preflight so refresh never eats the hedged attempt, occupancy signature sees own claim at once, label boxes pooled (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1040 faster/better: presence+cloud-save self-recover (index), outside entity loop no save/restore per entity (only clip-risk plaza pieces isolated), claim writes occupancy locally at once so map/minimap/panel agree before background refresh. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1039 faster/better: live v1034 entry instant, FPS city1-5 outside5-12 spike35 end6, click fountain/gate path stuck behind workshop/fence, joystick up south of fountain uncertain, bamboo pole in plot/path, black pit spots, cut stone strip, fence/label/minimap mismatch, central bridge both ways, west bridge invisible fence, plot29 interact opened no panel. Roots: presence died before SDK + outside scene filtered out, cloud save waited SDK, pure cardinal slide chose a side, route samples jumped fence + no civic nodes, solid props on paths, chunk-end stone strokes, gate collision ate visible opening, minimap key ignored occupancy, plot point/priority wrong. All fixed below; 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1038 faster/better: entry refresh+account+signup direct REST no SDK (existing hero never sent to creation), claim refreshes expired token direct before RPC, entity/dynamic buffers reused (FPS). v1037: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1036 faster/better: Eron said make it faster and better, cannot enter, plot buy slow/error/in-progress. Entry double-tap shares one silent flight (no 'in progress'), auth gateway abort 3.5s->2.5s, sign-in hedges 0/450/1100ms; claim hedges 0/200/550ms with shorter caps and recovery; outside frame reuses merge/dynamic buffers (double-buffered) and squared-distance prop cull, no fresh arrays per frame. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1035 faster/better: live v1032 auto-entry no reload/504, FPS start14 avg9 move20 avg13 north-trench3 end4, plot49 panel 200 coins506 view-only. Cached tap enters before SDK wait, sign-in hedged 0/800/1800ms first success wins, claim hedges 0/300/750ms + shorter recovery, low-FPS entity filter in-place + nearer prop/NPC cull at the heavy north gate/bridges. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1034 faster/better: SDK modulepreload during parse, claim hedges 0/400/1000ms, token warm on panel, texSig/chunkSuffix memoised, label blit without save/restore, fewer low-FPS sim/minimap/near costs. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
@@ -648,6 +648,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const row=py<DH?0:1;
     return row*5+col+1;
   }
+  const quarterCache1050=[];
   function quarterAt996(px,py){
     const d=districtAt996(px,py),r=rect996(d);
     /* v1041 quarter territory is a band, not nearest centre:
@@ -655,9 +656,16 @@ v1022 Eron bridges still warped/unnatural, too few,
        while its panel said q4 live */
     const q=Math.min(5,Math.max(1,
       Math.floor((py-r.y-100)/760)+1));
-    return{district:d,quarter:q,
+    /* v1050 FPS: pill sync asked this every frame and a fresh
+       object was allocated each time; one cached object per
+       district/quarter, name/identity unchanged */
+    const key1050=(d-1)*5+(q-1);
+    let out1050=quarterCache1050[key1050];
+    if(!out1050){out1050={district:d,quarter:q,
       name:quartersApi&&quartersApi.names?
         quartersApi.names[d-1][q-1]:'محله '+fa(q)};
+      quarterCache1050[key1050]=out1050}
+    return out1050;
   }
   function plotPos996(d,p){
     const _k='plot'+d+','+p;
@@ -6602,4 +6610,415 @@ v1022 Eron bridges still warped/unnatural, too few,
   if(window.__instantActions1045)
     Object.assign(window.__instantActions1045,
       {carpenter1049:true,save1049:true});
+})();
+
+/* v1050 carpenter ownership + instant purchases, second roots.
+   Eron bought a plot, went to the carpenter and choosing among
+   the 20 houses still did nothing. Root found here: the original
+   loadOutsidePlots copies a stale server map over local state --
+   if that map has no mine row yet (claim confirm / map refresh
+   lag), it sets S.plot=null and S.houseBuild=null, wiping the
+   bought plot and any chosen plan; the carpenter then answers
+   "buy a plot" or swallows the tap. Now a canonical owned plot
+   for this account survives a stale map (unless that exact plot
+   is shown owned by someone else), a choose tap made before
+   ownership lands is kept and applied the moment it lands, and
+   Dara with an active build opens the stage panel directly.
+   Purchases: market buy/cancel/list/auction/trade/bid move
+   coins+item on the tap itself (row cache from index), exact
+   snapshot rollback on a deterministic refusal, and market /
+   echo / admin actions queue silently behind each other so no
+   "in progress" or "server connection slow" toast can reach
+   Eron. Entry auto-retry and permanent backup save are in
+   index v1050. No extra button, no new SQL. */
+(function(){
+  if(typeof window!=='undefined'&&window.__v1050)return;
+  const clone1050=v=>v?JSON.parse(JSON.stringify(v)):null;
+  let queuedChoose1050=null,loadFlight1050=null;
+  function status1050(msg){
+    try{
+      const el=document.getElementById('carpenterMsg1049');
+      if(el)el.textContent=msg;
+    }catch(e){}
+    if(typeof toast==='function')toast(msg);
+  }
+  function ensureStatus1050(){
+    try{
+      const pn=document.getElementById('panel');
+      if(!pn||document.getElementById('carpenterMsg1049'))
+        return;
+      if(!pn.innerHTML.includes('نجار بیرون شهر'))return;
+      const div=document.createElement('div');
+      div.id='carpenterMsg1049';div.className='sub';
+      div.setAttribute('role','status');
+      const h2=pn.querySelector('h2');
+      if(h2&&h2.nextSibling)pn.insertBefore(div,h2.nextSibling);
+      else pn.insertBefore(div,pn.firstChild);
+    }catch(e){}
+  }
+  function normalize1050(){
+    if(typeof S==='undefined')return null;
+    let changed=false;
+    if(!S.plot&&S.houseBuild&&
+       Number.isInteger(S.houseBuild.district)&&
+       Number.isInteger(S.houseBuild.plot)){
+      S.plot={district:S.houseBuild.district,
+        plot:S.houseBuild.plot,
+        type:S.houseBuild.complete&&S.houseBuild.type?
+          S.houseBuild.type:0};
+      changed=true;
+    }
+    if(!S.plot&&typeof outsidePlots!=='undefined'&&
+       Array.isArray(outsidePlots)){
+      const row=outsidePlots.find(v=>v.mine);
+      if(row){S.plot={district:row.district,plot:row.plot,
+        type:row.house_type||0};changed=true;}
+    }
+    const mine=S.plot;
+    if(!mine){
+      if(changed&&typeof save==='function')save();
+      return null;
+    }
+    const b=S.houseBuild;
+    const here=b&&b.district===mine.district&&
+      b.plot===mine.plot?b:null;
+    const completed=here&&here.complete&&here.type?
+      here.type:0;
+    if(completed&&mine.type!==completed){
+      mine.type=completed;changed=true;
+    }else if(mine.type===1&&completed!==1){
+      mine.type=0;changed=true;
+      if(!here)S.houseBuild={district:mine.district,
+        plot:mine.plot,type:0,stage:5,delivered:{},
+        complete:true};
+    }
+    if(typeof outsidePlots!=='undefined'&&
+       Array.isArray(outsidePlots)){
+      const row=outsidePlots.find(v=>v.mine&&
+        v.district===mine.district&&v.plot===mine.plot);
+      if(row&&row.house_type!==mine.type){
+        row.house_type=mine.type;changed=true;
+      }
+    }
+    if(changed){
+      if(typeof houseSyncLegacy255==='function')
+        houseSyncLegacy255();
+      if(typeof save==='function')save();
+    }
+    return mine;
+  }
+  function preserve1050(beforePlot,beforeBuild){
+    normalize1050();
+    if(typeof S==='undefined'||S.plot||!beforePlot)return;
+    if(typeof isCanonicalPlot959==='function'&&
+       !isCanonicalPlot959(beforePlot.district,beforePlot.plot))
+      return;
+    if(S.posUser&&typeof currentUser!=='undefined'&&
+       currentUser&&S.posUser!==currentUser.id)return;
+    if(typeof outsidePlots!=='undefined'&&
+       Array.isArray(outsidePlots)){
+      const other=outsidePlots.find(v=>!v.mine&&
+        v.district===beforePlot.district&&
+        v.plot===beforePlot.plot);
+      if(other)return; /* exact plot truly taken: no resurrect */
+    }
+    S.plot=clone1050(beforePlot);
+    if(beforeBuild&&!S.houseBuild)
+      S.houseBuild=clone1050(beforeBuild);
+    if(typeof outsidePlots!=='undefined'&&
+       Array.isArray(outsidePlots)&&
+       !outsidePlots.some(v=>v.mine)){
+      outsidePlots.push({district:S.plot.district,
+        plot:S.plot.plot,house_type:S.plot.type||0,
+        hero_name:typeof profileName!=='undefined'?
+          profileName:'',mine:true});
+    }
+    normalize1050();
+    if(typeof save==='function')save();
+  }
+  let prevChoose1050=null;
+  function applyQueued1050(){
+    if(!queuedChoose1050)return;
+    const mine=normalize1050();
+    if(!mine)return;
+    const q=queuedChoose1050;queuedChoose1050=null;
+    if(q.uid&&typeof accountCurrent502==='function'&&
+       !accountCurrent502(q.uid))return;
+    if(prevChoose1050)
+      prevChoose1050(mine.district,mine.plot,q.t);
+  }
+  if(typeof loadOutsidePlots==='function'){
+    const prevLoad1050=loadOutsidePlots;
+    loadOutsidePlots=async function(...a){
+      const beforePlot=typeof S!=='undefined'?
+        clone1050(S.plot):null;
+      const beforeBuild=typeof S!=='undefined'?
+        clone1050(S.houseBuild):null;
+      const r=await prevLoad1050(...a);
+      preserve1050(beforePlot,beforeBuild);
+      applyQueued1050();
+      return r;
+    };
+  }
+  function refreshOwnership1050(){
+    if(loadFlight1050)return loadFlight1050;
+    if(typeof loadOutsidePlots!=='function')
+      return Promise.resolve(null);
+    loadFlight1050=Promise.resolve(loadOutsidePlots())
+      .catch(()=>null)
+      .finally(()=>{loadFlight1050=null});
+    return loadFlight1050;
+  }
+  if(typeof showCarpenter==='function'){
+    const prevCarpenter1050=showCarpenter;
+    showCarpenter=function(...a){
+      const mine=normalize1050();
+      const r=prevCarpenter1050(...a);
+      ensureStatus1050();
+      if(!mine){
+        status1050('اگر قطعه خریده‌ای، مالکیتش را پیدا می‌کنم؛ انتخابت همین‌جا می‌ماند.');
+        refreshOwnership1050().then(()=>{
+          const m2=normalize1050();
+          try{
+            const pn=document.getElementById('panel');
+            if(m2&&pn&&pn.innerHTML.includes('نجار بیرون شهر'))
+              showCarpenter(m2.district,m2.plot);
+            else if(!m2&&pn&&
+              pn.innerHTML.includes('نجار بیرون شهر'))
+              status1050('اول یک قطعه بخر؛ بعد پیش نجار نقشه را انتخاب کن.');
+          }catch(e){}
+        });
+      }
+      return r;
+    };
+  }
+  if(typeof npcPanel==='function'){
+    const prevNpc1050=npcPanel;
+    npcPanel=function(b,...rest){
+      if(b&&b.id==='outside-carpenter'){
+        const mine=normalize1050();
+        if(mine){
+          const act=typeof houseBuildState253==='function'?
+            houseBuildState253():null;
+          if(act&&!act.complete&&act.type&&
+             typeof showHouseBuild253==='function')
+            return showHouseBuild253(mine.district,mine.plot);
+          return showCarpenter(mine.district,mine.plot);
+        }
+        const r=prevNpc1050(b,...rest);
+        refreshOwnership1050().then(()=>{
+          const m2=normalize1050();
+          try{
+            const pn=document.getElementById('panel');
+            if(m2&&pn&&pn.innerHTML.includes('نجار'))
+              showCarpenter(m2.district,m2.plot);
+          }catch(e){}
+        });
+        return r;
+      }
+      return prevNpc1050(b,...rest);
+    };
+  }
+  if(typeof chooseHouseType253==='function'){
+    prevChoose1050=chooseHouseType253;
+    chooseHouseType253=function(d,p,t){
+      t=Math.max(1,Math.min(20,Math.floor(+t)||1));
+      const need=typeof houseLevel==='function'?
+        houseLevel(t):1+(t-1)*5;
+      if(typeof S!=='undefined'&&S.lv<need){
+        status1050('🏠 «'+HOUSE_TYPES[t-1]+'» سطح '+
+          fa(need)+' لازم دارد؛ سطح تو '+fa(S.lv)+
+          ' است. خانه‌های باز برای سطحت قابل انتخاب‌اند.');
+        return;
+      }
+      const mine=normalize1050();
+      if(!mine){
+        queuedChoose1050={t,
+          uid:typeof accountId502==='function'?
+            accountId502():null};
+        status1050('🪚 انتخاب «'+HOUSE_TYPES[t-1]+
+          '» نگه داشته شد؛ قطعه‌ات را پیدا می‌کنم و همان نقشه را انتخاب می‌کنم.');
+        refreshOwnership1050().then(()=>{
+          if(queuedChoose1050&&!normalize1050()){
+            queuedChoose1050=null;
+            status1050('اول یک قطعه بخر؛ بعد پیش نجار نقشه را انتخاب کن.');
+          }
+        });
+        return;
+      }
+      const act=typeof houseBuildState253==='function'?
+        houseBuildState253():null;
+      if(act&&!act.complete&&act.type===t&&
+         typeof showHouseBuild253==='function')
+        return showHouseBuild253(mine.district,mine.plot);
+      if(t<=(mine.type||0)&&(!act||act.complete)){
+        status1050('🏠 «'+HOUSE_TYPES[t-1]+
+          '» همین حالا ساخته شده است؛ نقشه بالاتر را انتخاب کن.');
+        return;
+      }
+      return prevChoose1050(mine.district,mine.plot,t);
+    };
+    chooseHouseType=chooseHouseType253;
+  }
+  /* ---- instant purchases: silent queues + same-frame market ---- */
+  const mktPending1050=[];
+  const suppressToast1050=new Map();
+  function snapMarket1050(){
+    return{coins:S.coins,skin:S.skin,pot:S.pot,
+      ashBond:S.ashBond,loot:clone1050(S.loot||{})};
+  }
+  function restoreMarket1050(snap){
+    if(!snap)return;
+    S.coins=snap.coins;S.skin=snap.skin;S.pot=snap.pot;
+    S.ashBond=snap.ashBond;S.loot=clone1050(snap.loot);
+    if(typeof hud==='function')hud();
+    if(typeof save==='function')save();
+  }
+  function itemDelta1050(key,qty){
+    if(!key||!qty)return;
+    if(key==='skin')S.skin=Math.max(0,(S.skin||0)+qty);
+    else if(key==='pot')S.pot=Math.max(0,(S.pot||0)+qty);
+    else if(String(key).startsWith('named:')){
+      S.loot=S.loot||{};S.loot.named=S.loot.named||{};
+      const n=String(key).slice(6);
+      S.loot.named[n]=Math.max(0,(S.loot.named[n]||0)+qty);
+    }else{
+      S.loot=S.loot||{};
+      S.loot[key]=Math.max(0,(S.loot[key]||0)+qty);
+    }
+  }
+  function applyMarket1050(name,args){
+    if(typeof S==='undefined'||!args)return null;
+    const rows=window.__mktRows1050||[];
+    const trades=window.__mktTrades1050||{};
+    let snap=null;
+    const begin=()=>{snap=snapMarket1050();return snap};
+    if(name==='etranom_v203_market_buy'){
+      const r=rows.find(v=>v.id===args.p_listing_id);
+      if(!r)return null;
+      const unit=Math.max(0,Math.floor(+r.price||+r.unit_price)||0);
+      const qty=Math.max(1,Math.floor(+r.quantity)||1);
+      const total=unit*qty;
+      if((S.coins||0)<total)return null;
+      begin();S.coins-=total;
+      itemDelta1050(r.item_key||r.item_id,qty);
+      S.ashBond=(S.ashBond||0)+1;
+    }else if(name==='etranom_v203_market_cancel'){
+      const r=rows.find(v=>v.id===args.p_listing_id);
+      if(!r)return null;
+      begin();
+      itemDelta1050(r.item_key||r.item_id,
+        Math.max(1,Math.floor(+r.quantity)||1));
+    }else if(name==='etranom_v203_market_list'||
+      name==='etranom_v203_auction_create'||
+      name==='etranom_v203_trade_create'){
+      const qty=Math.max(1,Math.floor(+args.p_quantity)||1);
+      begin();itemDelta1050(args.p_item_key,-qty);
+    }else if(name==='etranom_v203_auction_bid'){
+      const amt=Math.max(0,Math.floor(+args.p_amount)||0);
+      if(!amt||(S.coins||0)<amt)return null;
+      begin();S.coins-=amt;
+    }else if(name==='etranom_v203_trade_respond'){
+      const o=(trades.incoming||[])
+        .find(v=>v.id===args.p_offer_id);
+      if(!o||!args.p_accept)return null;
+      const a=o.proposer_assets||{};
+      const coins=Math.max(0,Math.floor(
+        +(o.receiver_assets||{}).coins)||0);
+      if((S.coins||0)<coins)return null;
+      begin();S.coins-=coins;
+      itemDelta1050(a.item_key,
+        Math.max(1,Math.floor(+a.quantity)||1));
+      S.ashBond=(S.ashBond||0)+1;
+    }else if(name==='etranom_v203_trade_cancel'){
+      const o=(trades.outgoing||[])
+        .find(v=>v.id===args.p_offer_id);
+      if(!o)return null;
+      const a=o.proposer_assets||{};
+      begin();
+      itemDelta1050(a.item_key,
+        Math.max(1,Math.floor(+a.quantity)||1));
+    }
+    if(snap){
+      if(typeof hud==='function')hud();
+      if(typeof save==='function')save();
+    }
+    return snap;
+  }
+  if(typeof toast==='function'){
+    const prevToast1050=toast;
+    toast=function(msg,...rest){
+      const key=String(msg||'');
+      if(/در حال انجام است|اتصال سرور کند است/.test(key))
+        return; /* never reaches Eron, actions queue instead */
+      const until=suppressToast1050.get(key)||0;
+      if(until>Date.now())return;
+      if(key.includes('انجام نشد')&&mktPending1050.length)
+        restoreMarket1050(mktPending1050.shift());
+      return prevToast1050(msg,...rest);
+    };
+  }
+  function instantOk1050(ok){
+    if(!ok||typeof ok!=='string')return;
+    if(typeof toast==='function')toast(ok);
+    suppressToast1050.set(ok,Date.now()+20000);
+  }
+  if(typeof mktRpc==='function'){
+    const prevMkt1050=mktRpc;
+    let mktChain1050=Promise.resolve();
+    mktRpc=function(name,args,ok){
+      const snap=applyMarket1050(name,args);
+      if(snap)mktPending1050.push(snap);
+      instantOk1050(ok);
+      const run=()=>prevMkt1050(name,args,ok);
+      const p=mktChain1050.then(run,run);
+      mktChain1050=p.catch(()=>{});
+      p.then(()=>{
+        const i=mktPending1050.indexOf(snap);
+        if(i>=0)mktPending1050.splice(i,1);
+      },()=>{
+        const i=mktPending1050.indexOf(snap);
+        if(i>=0){mktPending1050.splice(i,1);
+          restoreMarket1050(snap)}
+      });
+      return p;
+    };
+  }
+  if(typeof echoRpc==='function'){
+    const prevEcho1050=echoRpc;
+    let echoChain1050=Promise.resolve();
+    echoRpc=function(name,args,ok){
+      instantOk1050(ok);
+      const run=()=>prevEcho1050(name,args,ok);
+      const p=echoChain1050.then(run,run);
+      echoChain1050=p.catch(()=>{});
+      return p;
+    };
+  }
+  for(const fn1050 of['adminGrant','adminBan']){
+    if(typeof window[fn1050]==='function'){
+      const prevAdmin1050=window[fn1050];
+      let adminChain1050=Promise.resolve();
+      window[fn1050]=function(...a){
+        const run=()=>prevAdmin1050(...a);
+        const p=adminChain1050.then(run,run);
+        adminChain1050=p.catch(()=>{});
+        return p;
+      };
+    }
+  }
+  normalize1050();
+  window.__v1050={
+    entryAutoRetry:true,carpenterOwnershipPreserved:true,
+    queuedCarpenterChoice:true,saveBackupLocal:true,
+    marketSameFrame:true,exactMarketRollback:true,
+    silentActionQueues:true,noInProgressToast:true,
+    noServerSlowToast:true,quarterObjectCached:true,
+    bridges50:true,approvedNew20x5:true,
+    cityBuildingsOutside:false,plotsPerDistrict:10,
+    extraButton:false,newSql:false,richCityV291Applied:false};
+  if(window.__instantActions1045)
+    Object.assign(window.__instantActions1045,
+      {v1050:true,marketSameFrame1050:true,
+       carpenterOwnership1050:true});
 })();
