@@ -49,11 +49,14 @@
     if(tiles902.has(key))return tiles902.get(key);
     const img=img902(name);
     if(!plateReady(img))return null;
-    const c=document.createElement('canvas');c.width=w;c.height=h;
+    /* v940 clarity: lawn/road source tiles supersampled 2x,
+       drawn at unchanged world size (downsampled, sharp) */
+    const c=document.createElement('canvas');
+    c.width=w*2;c.height=h*2;
     const g=c.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(img,crop[0],crop[1],crop[2]-crop[0],crop[3]-crop[1],
-      0,0,w,h);
+      0,0,w*2,h*2);
     /* v909 no whole-tile offset blend: it made patchy quadrants.
        Mirrored neighbours below share edges seamlessly. */
     tiles902.set(key,c);
@@ -71,7 +74,8 @@
          no patchy offset-blend quadrant */
       x.translate(gx*tw+(gx%2?tw:0),gy*th+(gy%2?th:0));
       x.scale(gx%2?-1:1,gy%2?-1:1);
-      x.drawImage(tile,0,0,tw,th);
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+      x.drawImage(tile,0,0,tw,th); /* v940 2x tile downsample */
       x.restore();
     }
     return true;

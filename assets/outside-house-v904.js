@@ -78,13 +78,18 @@
     if(part==='walls')y0=y0+(y1-y0)*.46;
     if(part==='roof')y1=y0+(y1-y0)*.60;
     const w=x1-x0,h=y1-y0;
-    const c=document.createElement('canvas');c.width=w;c.height=h;
-    const g=c.getContext('2d');
+    /* v940 clarity: house piece+mask supersampled 2x; source
+       fractions in drawPiece904 unchanged, world size unchanged */
+    const c=document.createElement('canvas');
+    c.width=w*2;c.height=h*2;
+    const g=c.getContext('2d');g.scale(2,2);
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(img,x0,y0,w,h,0,0,w,h);
     /* same soft polygon mask as map-root city/settlement pieces */
     const inset=Math.min(48,w/5),top=Math.min(62,h/4);
-    const m=document.createElement('canvas');m.width=w;m.height=h;
-    const mg=m.getContext('2d');mg.fillStyle='#fff';
+    const m=document.createElement('canvas');
+    m.width=w*2;m.height=h*2;
+    const mg=m.getContext('2d');mg.scale(2,2);mg.fillStyle='#fff';
     mg.beginPath();mg.moveTo(inset,0);mg.lineTo(w-inset,0);
     mg.lineTo(w,top);mg.lineTo(w,h-16);mg.lineTo(w-24,h);
     mg.lineTo(24,h);mg.lineTo(0,h-16);mg.lineTo(0,top);
@@ -96,7 +101,7 @@
     grad.addColorStop(.82,'rgba(0,0,0,1)');
     grad.addColorStop(1,'rgba(0,0,0,0)');
     mg.fillStyle=grad;mg.fillRect(0,0,w,h);
-    g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);
+    g.globalCompositeOperation='destination-in';g.drawImage(m,0,0,w,h);
     cache904.set(key,c);
     return c;
   }

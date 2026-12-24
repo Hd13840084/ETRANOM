@@ -47,8 +47,17 @@
   function cached905(key,w,h,render){
     let c=cache905.get(key);
     if(c){cache905.delete(key);cache905.set(key,c);return c}
-    c=document.createElement('canvas');c.width=w;c.height=h;
+    /* v940 clarity: static bands were the last 1x world-pixel
+       caches, upscaled through camera zoom + retina DPR and
+       blitted with smoothing off. Supersample plot/construction
+       2x, landmark/water 1.5x; world geometry unchanged. */
+    const ss905=key.startsWith('plot|')||key.startsWith('build|')?2:1.5;
+    c=document.createElement('canvas');
+    c.width=Math.round(w*ss905);c.height=Math.round(h*ss905);
+    c.__ss905=ss905;c.__w905=w;c.__h905=h;
     const g=c.getContext('2d'),prevX=x,prevLabel=label;
+    g.scale(ss905,ss905);
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     x=g;label=function(){}; /* labels stay live, never baked */
     try{render(g)}finally{x=prevX;label=prevLabel}
     cache905.set(key,c);
@@ -62,16 +71,18 @@
      cached blit to the real camera rect; pixels on screen are
      identical, off-camera alpha work is deleted. */
   function blitVisible905(c,dx,dy){
-    let ex0=dx,ey0=dy,ex1=dx+c.width,ey1=dy+c.height;
+    const ss905=c.__ss905||1;
+    let ex0=dx,ey0=dy,ex1=dx+(c.__w905||c.width),
+      ey1=dy+(c.__h905||c.height);
     if(typeof viewBox!=='undefined'&&viewBox){
       ex0=Math.max(ex0,viewBox.x0);ey0=Math.max(ey0,viewBox.y0);
       ex1=Math.min(ex1,viewBox.x1);ey1=Math.min(ey1,viewBox.y1);
     }
     if(ex1<=ex0||ey1<=ey0)return false;
-    x.imageSmoothingEnabled=false;
-    x.drawImage(c,ex0-dx,ey0-dy,ex1-ex0,ey1-ey0,
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.drawImage(c,(ex0-dx)*ss905,(ey0-dy)*ss905,
+      (ex1-ex0)*ss905,(ey1-ey0)*ss905,
       ex0,ey0,ex1-ex0,ey1-ey0);
-    x.imageSmoothingEnabled=true;
     return true;
   }
   function plotState905(d,p){

@@ -5,11 +5,11 @@ const idx=read('index.html');
 const rich=read('assets/outside-rich-v223.js');
 const natural=read('assets/outside-natural-v903.js');
 const house=read('assets/outside-house-v904.js');
-assert.match(idx,/2026-12-24-outside-clarity-v939/);
+assert.match(idx,/2026-12-24-outside-clarity-v940/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.match(idx,/outside-rich-v223\.js\?v=938/);
 assert.match(idx,/outside-natural-v903\.js\?v=937/);
-assert.match(idx,/outside-house-v904\.js\?v=911/);
+assert.match(idx,/outside-house-v904\.js\?v=940/);
 /* fence visible timber cropped, continuous and grounded */
 assert.match(natural,/drawImage\(envAtlas,798,326,48,142/);
 assert.match(natural,/fenceRun903\(q\.x-165,q\.y-158/);
