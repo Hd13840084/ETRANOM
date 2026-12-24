@@ -415,7 +415,10 @@
       S.heroName||'قهرمان';
     let cats=labelQueue.filter(l=>l.text.includes('گربه'));
     const nearestCat=cats.sort((a,b)=>a.d-b.d)[0];
-    const items=labelQueue.filter(l=>(l.d<620||l.text===heroName)&&
+    const seen929=new Set();
+    const items=labelQueue.filter(l=>{const k=l.text+'|'+Math.round(l.px/4)+'|'+Math.round(l.py/4);
+      if(seen929.has(k))return false;seen929.add(k);return true}) /* v929 same plate once per frame */
+      .filter(l=>(l.d<620||l.text===heroName)&&
       (!l.text.includes('گربه')||l===nearestCat)) /* v903 label FPS */
       .sort((a,b)=>(b.text===heroName)-(a.text===heroName)||a.d-b.d);
     labelQueue.length=0;

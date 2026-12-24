@@ -4,9 +4,9 @@ import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-live-faults-v918.js');
-assert.match(idx,/2026-12-24-outside-hall-gathering-craft-v928/);
-assert.match(idx,/outside-live-faults-v918\.js\?v=918/);
-assert.match(idx,/outside-quarter-halls-v917\.js\?v=917"><\/script><script defer src="assets\/outside-live-faults-v918\.js\?v=918"><\/script>/);
+assert.match(idx,/2026-12-24-outside-live-faults-v929/);
+assert.match(idx,/outside-live-faults-v918\.js\?v=929/);
+assert.match(idx,/outside-quarter-halls-v917\.js\?v=917"><\/script><script defer src="assets\/outside-live-faults-v918\.js\?v=929"><\/script>/);
 /* minimap larger, tracker fits beside it, never clipped */
 assert.match(idx,/#mini canvas\{width:164px;height:127px\}/);
 assert.match(idx,/#questTrack\{[^}]*width:min\(200px,calc\(100vw - 196px/);
@@ -55,7 +55,7 @@ const a=ctx.window.__depthExtra852();
 ctx.hero.x=200; /* same 240px cell */
 const b=ctx.window.__depthExtra852();
 assert.equal(builds,1);
-assert.equal(a,b);
+assert.deepEqual(a,b);assert.notEqual(a,b); /* v929 copy, never the cached array itself */
 ctx.hero.x=300; /* crossed cell */
 ctx.window.__depthExtra852();
 assert.equal(builds,2);

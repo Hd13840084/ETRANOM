@@ -6,7 +6,7 @@ const js=fs.readFileSync('assets/outside-gardens-v901.js','utf8');
 const mini=fs.readFileSync('assets/outside-render-root-v900.js','utf8');
 assert(html.includes('outside-gardens-v901'));
 assert(html.includes('<div id="fps" style="visibility:hidden"></div>'));
-assert(html.includes('2026-12-24-outside-hall-gathering-craft-v928'));
+assert(html.includes('2026-12-24-outside-live-faults-v929'));
 assert(html.includes('outside garden blessing sanitized both restore paths'));
 assert(html.includes('outsideGardenDerived901'));
 assert((html.match(/outsideGarden901:null/g)||[]).length>=2,

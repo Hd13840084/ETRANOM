@@ -33,8 +33,11 @@
     const key=Math.floor(hero.x/240)+'|'+Math.floor(hero.y/240)+
       '|'+(typeof outsidePlots!=='undefined'?outsidePlots.length:0)+
       '|'+hb;
-    if(cache918&&key===key918)return cache918;
-    key918=key;cache918=prevDepth918();return cache918;
+    /* v929 root of triple names/FPS2-5/ghost stacking: upper
+       v919-v928 wrappers push into the returned array every
+       frame, so the cache must hand out a copy, never itself */
+    if(cache918&&key===key918)return cache918.slice();
+    key918=key;cache918=prevDepth918();return cache918.slice();
   };
   window.__outsideLiveFaults918={
     walkingFpsCache:true,analyticCandidates:true,

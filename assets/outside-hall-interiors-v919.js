@@ -109,7 +109,7 @@
   }
   function solid919(px,py,d,q){
     const L=layout919(d,q);
-    if(px<54||px>1354||py<260||py>1732)return true;
+    if(px<92||px>1316||py<330||py>1710)return true; /* v929 never through hall wall into black void */
     const g=guestPos919(d,q);
     if(py>1600&&Math.abs(px-L.exit[0])<72)
       return dist(px,py,L.keeper[0],L.keeper[1])<34||
