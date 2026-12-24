@@ -241,13 +241,13 @@
     const spec=DISTRICT902[d-1];
     const yard=maskedYard902(spec,mine);
     /* v903 soft-edged actual garden plate, never a hard oval board */
-    if(yard){x.save();x.globalAlpha=.58;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v939 2x yard blit */
+    if(yard){x.save();x.globalAlpha=.58;x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v942 2x yard, quality governor */
     else{x.fillStyle=mine?'rgba(255,215,94,.30)':'rgba(214,178,110,.34)';
       x.beginPath();x.ellipse(q.x,q.y,235,193,0,0,7);x.fill()}
     /* entrance path: same city stone, feathered sides, gate
        centre open, one cached blit, main canvas never erased */
     const path=maskedPath902();
-    if(path){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(path,q.x-34,q.y+34,68,132);x.restore()} /* v939 2x path blit */
+    if(path){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(path,q.x-34,q.y+34,68,132);x.restore()} /* v942 2x path, quality governor */
     else{x.fillStyle='#c8b088';x.beginPath();
       x.moveTo(q.x-34,q.y+165);x.lineTo(q.x-22,q.y+34);
       x.lineTo(q.x+22,q.y+34);x.lineTo(q.x+34,q.y+165);
@@ -273,10 +273,10 @@
       renderRoads902(cx-96,cy-96,cx+1120,cy+1120)}
     finally{x=prevX}
     chunks902.set(key,c);
-    while(chunks902.size>8)chunks902.delete(chunks902.keys().next().value); /* v939 1.5x chunk memory bound */
+    while(chunks902.size>12)chunks902.delete(chunks902.keys().next().value); /* v942 LRU12 actually applied, v937 claim/code mismatch deleted */
     return c}
   drawGround=function(vx0,vy0,vx1,vy1){
-    roadsDone902=true;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* v939 supersampled ground */
+    roadsDone902=true;x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high'; /* v942 large ground blit medium only while device struggles; bodies/labels stay high, clarity returns sustained */
     /* v937 root: drawOutside passes a rect expanded by
        260/320px for entities, so ground used to build/blit up
        to 9 full 1216px chunks against an 8-entry LRU: at a
@@ -295,8 +295,11 @@
     for(let cx=Math.floor(ex0/1024)*1024;cx<ex1;cx+=1024)
       for(let cy=Math.floor(ey0/1024)*1024;cy<ey1;cy+=1024){
         const dx=cx-96,dy=cy-96;
-        const ix0=Math.max(dx,ex0),iy0=Math.max(dy,ey0);
-        const ix1=Math.min(dx+1216,ex1),iy1=Math.min(dy+1216,ey1);
+        /* v942 each chunk blits only its own 1024 cell: the
+           192px overlap bands were alpha-composited twice by
+           neighbouring chunks every frame (overdraw + seam) */
+        const ix0=Math.max(cx,ex0),iy0=Math.max(cy,ey0);
+        const ix1=Math.min(cx+1024,ex1),iy1=Math.min(cy+1024,ey1);
         if(ix1<=ix0||iy1<=iy0)continue;
         x.drawImage(chunk902(cx,cy),(ix0-dx)*1.5,(iy0-dy)*1.5,
           (ix1-ix0)*1.5,(iy1-iy0)*1.5,ix0,iy0,ix1-ix0,iy1-iy0);

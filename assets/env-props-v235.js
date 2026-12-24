@@ -220,7 +220,7 @@ function envPropsAround(cx,cy,rad){
     .slice(0,envCap()).sort((a,b)=>a.y-b.y)}
 function drawEnvSpriteAt(type,px,py,size,seed){
   const idx=ENV_TYPES[type];if(idx===undefined||!plateReady(envAtlas))return false;
-  const _th=new Date(Date.now()+126e5).getUTCHours(),night=_th>=20||_th<6; /* v389 Tehran night */
+  const _th=Math.floor(((Date.now()+126e5)%864e5)/36e5),night=_th>=20||_th<6; /* v942 no Date allocation per prop per frame */
   const sway=['oak','pine','burnt','bush','flower','grass'].includes(type)?
     Math.sin(T*1.5+(seed||0))*0.012:0;
   x.save();x.translate(px,py);
@@ -241,7 +241,7 @@ function drawEnvSpriteAt(type,px,py,size,seed){
      hero.y>py-size*.95&&Math.abs(hero.x-px)<size*.40)
     x.globalAlpha=.12; /* v937 hero/NPC readable behind fence/prop */
   x.rotate(sway);
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sharp */;
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high'; /* v942 env atlas downsample medium while struggling; bodies stay high */
   /* v941 bench/log/trunk in water deleted; bridge fence exempt */
   if(scene==='outside'&&['bench','log','stump','barrel'].includes(type)&&
      typeof outInWater==='function'&&outInWater(px,py)){x.restore();return false}

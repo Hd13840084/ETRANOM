@@ -70,7 +70,7 @@
      even when only a corner was on camera. Source-crop every
      cached blit to the real camera rect; pixels on screen are
      identical, off-camera alpha work is deleted. */
-  function blitVisible905(c,dx,dy){
+  function blitVisible905(c,dx,dy,clip942){ /* v942 optional own-cell clip */
     const ss905=c.__ss905||1;
     let ex0=dx,ey0=dy,ex1=dx+(c.__w905||c.width),
       ey1=dy+(c.__h905||c.height);
@@ -78,8 +78,14 @@
       ex0=Math.max(ex0,viewBox.x0);ey0=Math.max(ey0,viewBox.y0);
       ex1=Math.min(ex1,viewBox.x1);ey1=Math.min(ey1,viewBox.y1);
     }
+    if(clip942){ /* v942 water chunk: own 1024 cell only,
+       192px overlap never alpha-composited twice */
+      ex0=Math.max(ex0,clip942[0]);ey0=Math.max(ey0,clip942[1]);
+      ex1=Math.min(ex1,clip942[0]+1024);
+      ey1=Math.min(ey1,clip942[1]+1024);
+    }
     if(ex1<=ex0||ey1<=ey0)return false;
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.62)?'medium':'high'; /* v941 software-canvas FPS */
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high'; /* v942 large static blits medium while struggling, high returns sustained */
     x.drawImage(c,(ex0-dx)*ss905,(ey0-dy)*ss905,
       (ex1-ex0)*ss905,(ey1-ey0)*ss905,
       ex0,ey0,ex1-ex0,ey1-ey0);
@@ -178,7 +184,7 @@
           g.translate(-(cx-96),-(cy-96));
           prevWater905(cx-96,cy-96,cx+1120,cy+1120);
         });
-        blitVisible905(c,cx-96,cy-96); /* v937 camera-cropped */
+        blitVisible905(c,cx-96,cy-96,[cx,cy]); /* v942 camera + own-cell cropped */
       }
   };
   /* --- construction stage render once, label live --- */
@@ -218,7 +224,9 @@
   let depthMemo905={key:'',at:0,rows:[]};
   if(prevDepth905)window.__depthExtra852=function(){
     const key=scene+'|'+Math.floor(hero.x/300)+'|'+
-      Math.floor(hero.y/300);
+      Math.floor(hero.y/300)+'|'+W+'x'+H+'|'+
+      (typeof S!=='undefined'?S.zoom:1)+'|'+
+      (typeof perfScale!=='undefined'&&perfScale<.62?'low':'hi'); /* v942 zoom/viewport/perf bucket in depth key: bodies never culled by a stale small-viewport cache */
     const now=Date.now();
     /* v933 ROOT: upper depth wrappers push into the returned
        array. Handing out the cached array itself made every
@@ -236,7 +244,8 @@
   let envMemo905={key:'',at:0,rows:[]};
   if(prevEnv905)envDepthEntities=function(cam){
     const key=scene+'|'+Math.floor(cam.x/300)+'|'+
-      Math.floor(cam.y/300)+'|'+perfScale;
+      Math.floor(cam.y/300)+'|'+
+      (perfScale<.42?'a':perfScale<.62?'b':'c'); /* v942 env key bucketed: exact perfScale rebuilt the list on every adapt step */
     const now=Date.now();
     /* v933 same cache-mutation root for env rows; keep the
        collision key set attached to the copy. */

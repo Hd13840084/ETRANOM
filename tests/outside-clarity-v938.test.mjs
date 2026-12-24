@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v941/);
+assert.match(idx,/2026-12-24-outside-live-faults-v942/);
 assert.match(idx,/outside-clarity-v938\.js\?v=938/);
 assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.58:\.82\)/);
 assert.match(idx,/DPR=Math\.min\(devicePixelRatio\|\|1,2\.25\)\*perfScale/);
@@ -14,8 +14,13 @@ for(const f of ['assets/env-props-v235.js','assets/map-root-v820.js',
   'assets/fullframe-animation-v229.js','assets/outside-rich-v223.js']){
   const s=read(f);
   assert.ok(!s.includes("imageSmoothingQuality='low'"),f+' low deleted');
-  assert.ok(!s.includes("imageSmoothingQuality='medium'"),f+' medium deleted');
-  assert.match(s,/imageSmoothingQuality='high'/,f+' high');
+  if(f==='assets/env-props-v235.js')
+    assert.match(s,/perfScale<\.82\)\?'medium':'high'/,
+      f+' v942 governor: medium only while struggling');
+  else{
+    assert.ok(!s.includes("imageSmoothingQuality='medium'"),f+' medium deleted');
+    assert.match(s,/imageSmoothingQuality='high'/,f+' high');
+  }
 }
 const v937=read('assets/outside-live-faults-v937.js');
 assert.match(v937,/el\.width=600;el\.height=464/);

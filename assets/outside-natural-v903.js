@@ -18,11 +18,14 @@
   let waterTile903=null,farmTile903=null;
   function makeTile903(img,crop,w,h){
     if(!img||typeof plateReady!=='function'||!plateReady(img))return null;
-    const c=document.createElement('canvas');c.width=w;c.height=h;
+    /* v942 water/farm source tile supersampled 2x: the cache
+       was 1.5x but this tile itself was 1x, so water stayed
+       the blurriest surface outside. World size unchanged. */
+    const c=document.createElement('canvas');c.width=w*2;c.height=h*2;
     const g=c.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.drawImage(img,crop[0],crop[1],crop[2]-crop[0],crop[3]-crop[1],
-      0,0,w,h);
+      0,0,w*2,h*2);
     return c;
   }
   function water903(){

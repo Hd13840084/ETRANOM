@@ -41,9 +41,11 @@
     if(scene!=='outside'||!prevDepth934)
       return prevDepth934?prevDepth934():[];
     const key=Math.floor(hero.x/160)+'|'+
-      Math.floor(hero.y/160)+'|'+
+      Math.floor(hero.y/160)+'|'+W+'x'+H+'|'+
+      (typeof S!=='undefined'?S.zoom:1)+'|'+
+      (typeof perfScale!=='undefined'&&perfScale<.62?'low':'hi')+'|'+
       (typeof outsidePlots!=='undefined'?outsidePlots.length:0)+
-      '|'+houseSig934();
+      '|'+houseSig934(); /* v942 viewport/zoom/perf in key: a cache culled for a small/zoomed view never hides NPC bodies after resize/zoom-out */
     const now=Date.now();
     if(cache934&&key===key934) /* v941 cell-keyed, no 400ms expiry at FPS1 */
       return cache934.slice();
