@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v963/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=963/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v964/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=964/);
 assert.match(idx,/outside-house-v904\.js\?v=962/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const house=read('assets/outside-house-v904.js');
 /* clean set capped + camera culled, near solids kept */
 assert.match(reset,/kind960/);
 assert.match(reset,/quota=\{npc:14,building:10,prop:14,soft:20,label:6\}/);
-assert.match(reset,/e\.d960<300/);
+assert.match(reset,/e\.d960<\(solid964\?560\*560:300\*300\)/);
 assert.match(reset,/vb\.x0-mx/);
 assert.match(reset,/identityProps960/);
 assert.match(reset,/cleanFrameCap960:true/);

@@ -104,7 +104,8 @@
     if(!el||!el.innerHTML.includes('نجار'))return;
     const b=typeof houseBuildState253==='function'?
       houseBuildState253():null;
-    const cur=b&&b.place!==undefined?b.place:place959;
+    if(b&&[-1,0,1].includes(b.place))place959=b.place;
+    const cur=place959;
     const btn=(v,t)=>'<button class="btn'+
       (cur===v?' gold':'')+'" onclick="setHousePlace959('+v+
       ')">'+t+'</button>';
@@ -126,12 +127,48 @@
     const b=typeof houseBuildState253==='function'?
       houseBuildState253():null;
     if(b&&b.type===t&&!b.complete){
-      b.place=place959;b.readyAt=0;save();
+      b.place=place959;b.readyAt=0;save();syncBuild963(b);
       if(typeof showHouseBuild253==='function')
         showHouseBuild253(d,p);
     }
   };
   chooseHouseType=chooseHouseType253;
+  /* v964 Clash panel countdown is live: only the clock and
+     progress nodes update, the panel is never rebuilt per tick;
+     when the timer lands it rerenders once so finish is ready */
+  let buildTick964=0;
+  function armBuildTick964(d,p){
+    clearInterval(buildTick964);buildTick964=0;
+    const b=typeof houseBuildState253==='function'?
+      houseBuildState253():null;
+    if(!b||b.complete||!b.readyAt||remain959(b)<=0)return;
+    const readyAt=b.readyAt,stage=b.stage;
+    buildTick964=setInterval(()=>{
+      const el=document.getElementById('panel');
+      const cur=typeof houseBuildState253==='function'?
+        houseBuildState253():null;
+      const clock=el&&el.querySelector('#clashClock964');
+      if(!panelOpen||!clock||!cur||cur.complete||
+         cur.readyAt!==readyAt||cur.stage!==stage){
+        clearInterval(buildTick964);buildTick964=0;return;
+      }
+      const rem=remain959(cur);
+      if(rem<=0){
+        clearInterval(buildTick964);buildTick964=0;
+        toast('✅ ساخت مرحله '+fa(stage+1)+
+          ' تمام شد؛ سازنده آزاد است و مرحله آماده ثبت است.');
+        showHouseBuild253(d,p);return;
+      }
+      const total=stageSeconds959(cur.type,stage+1);
+      const pct=Math.max(0,Math.min(100,Math.round(
+        (1-rem/total)*100)));
+      clock.textContent=clock959(rem);
+      const pctEl=el.querySelector('#clashPct964');
+      if(pctEl)pctEl.textContent=fa(pct)+'٪';
+      const bar=el.querySelector('#clashBar964');
+      if(bar)bar.style.width=pct+'%';
+    },500);
+  }
   const prevShowBuild959=showHouseBuild253;
   showHouseBuild253=function(d,p){
     prevShowBuild959(d,p);
@@ -151,16 +188,18 @@
         'شرق زمین':'وسط زمین')+'</b> — زمان ساخت این مرحله: <b>'+
       clock959(total)+'</b>'+
       (b.readyAt?(rem>0?
-        '<br>⏳ در حال ساخت… مانده: <b>'+clock959(rem)+
-        '</b> — پیشرفت '+fa(pct)+'٪'+
+        '<br>⏳ در حال ساخت… مانده: <b id="clashClock964">'+
+        clock959(rem)+
+        '</b> — پیشرفت <span id="clashPct964">'+fa(pct)+'٪</span>'+
         '<div style="height:12px;background:#2a2118;border-radius:6px;overflow:hidden">'+
-        '<div style="height:100%;width:'+pct+
+        '<div id="clashBar964" style="height:100%;width:'+pct+
         '%;background:linear-gradient(90deg,#d4af37,#ffd75e)"></div></div>'+
         'روی زمینت هم مرحله و شمارش معکوس دیده می‌شود؛'+
         ' می‌توانی بروی و برگردی.':
         '<br>✅ زمان ساخت تمام شده؛ دکمهٔ ساخت مرحله را بزن.') :
         '<br>مواد مرحله را کامل تحویل بده، بعد ساخت زمان‌دار'+
         ' با دکمهٔ ساخت شروع می‌شود.')+'</div>');
+    armBuildTick964(d,p);
   };
   showHouseBuild=showHouseBuild253;
   const prevBuildStage959=buildHouseStage253;
@@ -368,6 +407,36 @@
       t:2.1,phase:0,px:home,py:homeY,dir:-side,
       seed:.37,tempo:1.15,range:20};
   }
+  /* v964 static descriptors are cached once: hall/building/
+     court descriptors were rebuilt and court+garden arrays
+     re-concatenated every frame and every collision probe */
+  const hallCache964={},hallPropsCache964={},
+    buildingCache964={},detailCache964={};
+  function hall964(d,q){
+    const k=d+'-'+q;
+    if(!hallCache964[k])hallCache964[k]=hallsApi.hall(d,q);
+    return hallCache964[k];
+  }
+  function hallProps964(d,q){
+    const k=d+'-'+q;
+    if(!hallPropsCache964[k])
+      hallPropsCache964[k]=hallsApi.props(d,q);
+    return hallPropsCache964[k];
+  }
+  function building964(d,q,side){
+    const k=d+'-'+q+'-'+side;
+    if(!buildingCache964[k])
+      buildingCache964[k]=detail.building(d,q,side);
+    return buildingCache964[k];
+  }
+  function detail964(d,q){
+    const k=d+'-'+q;
+    if(!detailCache964[k]){
+      const qq=detail.quarters946[(d-1)*5+q-1];
+      detailCache964[k]={qq,soft:qq?qq.courts.concat(qq.garden):[]};
+    }
+    return detailCache964[k];
+  }
   function cleanExtra959(){
     if(scene!=='outside')return[];
     const out=[];
@@ -375,15 +444,15 @@
        sprites at district seams -> FPS collapse). Tag kinds,
        camera-cull to viewBox, balanced city-frame quotas;
        near-hero solids never dropped (no invisible wall). */
-    const push=(ex,ey,f,kind)=>out.push({y:ey,x:ex,piece:true,f,
-      kind960:kind||'soft',d960:dist(hero.x,hero.y,ex,ey)});
+    const push=(ex,ey,f,kind)=>{
+      const dx964=hero.x-ex,dy964=hero.y-ey;
+      out.push({y:ey,x:ex,piece:true,f,
+        kind960:kind||'soft',d960:dx964*dx964+dy964*dy964})};
+
     /* district identity entrances/avenues/seam pairs: drawn
        props only, soft except their own footprints */
     if(identity&&identity.props){
-      const idProps=[];
-      for(const d of nearDistricts959(hero.x,hero.y))
-        idProps.push(...identity.props(d));
-      if(identity.seamProps)idProps.push(...identity.seamProps);
+      const idProps=identityProps960(hero.x,hero.y);
       for(const p of idProps)
         if(Math.abs(hero.x-p.x)<1300&&
            Math.abs(hero.y-p.y)<1300&&
@@ -415,7 +484,7 @@
       }
       for(const q of quartersNear959(d,hero.y)){
         if(hallsApi&&hallsApi.hall){
-          const a=hallsApi.hall(d,q);
+          const a=hall964(d,q);
           if(Math.abs(hero.x-a.x)<1300&&
              Math.abs(hero.y-a.baseY)<1300){
             push(a.x,a.baseY,()=>{
@@ -423,7 +492,7 @@
               ring959(a.ring.x,a.ring.y,54);
               label(a.x,a.baseY-a.h-16,'🏛️ '+a.name,
                 '#ffe9a8',22,true)},'building');
-            for(const p of hallsApi.props(d,q))
+            for(const p of hallProps964(d,q))
               push(p.x,p.y,()=>{
                 if(typeof drawEnvSpriteAt==='function')
                   drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)},'prop');
@@ -431,7 +500,7 @@
         }
         if(detail&&detail.building){
           for(const side of[-1,1]){
-            const b=detail.building(d,q,side);
+            const b=building964(d,q,side);
             if(Math.abs(hero.x-b.x)<1300&&
                Math.abs(hero.y-b.baseY)<1300){
               push(b.x,b.baseY,()=>{
@@ -441,8 +510,7 @@
                   label(b.x,b.baseY-b.h-14,'🏡 '+b.name,
                     '#ffe9a8',22,true);
                 }},'building');
-              const qq=detail.quarters946[(d-1)*5+q-1];
-              if(qq)for(const p of qq.courts.concat(qq.garden))
+              for(const p of detail964(d,q).soft)
                 if(Math.abs(hero.x-p.x)<1100&&
                    Math.abs(hero.y-p.y)<1100&&
                    !(typeof outInWater==='function'&&
@@ -452,9 +520,11 @@
                       drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)},'soft');
             }
           }
-          const qq=detail.quarters946[(d-1)*5+q-1];
+          const qq=detail964(d,q).qq;
           if(qq&&typeof drawNpc==='function')
             for(const n of qq.neighbours){
+              if(Math.abs(hero.x-n.home)>1450||
+                 Math.abs(hero.y-n.homeY)>520)continue;
               const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
               if(Math.abs(hero.x-n.x)<1100&&
                  Math.abs(hero.y-n.y)<1100)
@@ -518,7 +588,12 @@
     culled.sort((a,b)=>a.d960-b.d960);
     for(const e of culled){
       const k=e.kind960;
-      if(e.d960<300||(used[k]||0)<quota[k]){
+      /* v964 a solid entity inside movement/routing range is
+         never budget-dropped while its collision stays: that
+         was an invisible wall. Soft detail/labels keep quota. */
+      const solid964=k==='npc'||k==='building'||k==='prop';
+      if(e.d960<(solid964?560*560:300*300)||
+         (used[k]||0)<quota[k]){
         used[k]=(used[k]||0)+1;kept.push(e)}
     }
     return kept;
@@ -586,17 +661,17 @@
     for(const d of nearDistricts959(px,py)){
       for(const q of quartersNear959(d,py)){
         if(hallsApi&&hallsApi.hall){
-          const a=hallsApi.hall(d,q);
+          const a=hall964(d,q);
           if(Math.abs(px-a.x)<a.w*.42&&
              py>a.baseY-52&&py<a.baseY+8&&
              !(Math.abs(px-a.ring.x)<42&&py>a.baseY-22))
             return true;
-          for(const p of hallsApi.props(d,q))
+          for(const p of hallProps964(d,q))
             if(p.r>0&&dist(px,py,p.x,p.y)<p.r)return true;
         }
         if(detail&&detail.building)
           for(const side of[-1,1]){
-            const b=detail.building(d,q,side);
+            const b=building964(d,q,side);
             if(Math.abs(px-b.x)<b.w*.42&&
                py>b.baseY-46&&py<b.baseY+8&&
                !(Math.abs(px-b.ring.x)<38&&py>b.baseY-18))
@@ -652,7 +727,7 @@
     if(detail&&detail.quarters946)
       for(const d of nearDistricts959(px,py))
         for(const q of quartersNear959(d,py)){
-          const qq=detail.quarters946[(d-1)*5+q-1];
+          const qq=detail964(d,q).qq;
           if(!qq)continue;
           for(const n of qq.neighbours){
             if(Math.abs(px-n.home)>380||
@@ -690,6 +765,9 @@
     return prevInteract959();
   };
 
+  window.__outsideReset964={livePanelCountdown964:true,
+    placementKeptOnChoose964:true,staticDescriptorCache964:true,
+    solidNeverBudgetDropped964:true,extraButton:false};
   window.__outsideReset963={serverCancel963:true,cancelTombstone963:true,
     timerPlacementServer963:true,stateDeliveredStage963:true,
     sqlFile963:'database/etranom-outside-clash-cancel-v963.sql'};
