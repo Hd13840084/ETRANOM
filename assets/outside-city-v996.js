@@ -1,4 +1,27 @@
-/* v1009 live v1001 faults still open: FPS 1-2, buildings
+/* v1010 Eron: outside getting better, make it much much
+   better, still work. Frame truth: every building downscaled
+   its atlas rect at high smoothing every frame, every plot
+   blitted a 920x760 mostly-transparent fence canvas up to
+   three times, and a perfScale flip rebuilt visible ground
+   chunks inside the draw frame. Now each approved NEW piece
+   (20 types x 5 stages) is pre-scaled once to its exact drawn
+   city size and blitted 1:1, fence is four tight runs on the
+   same collision line/depth, ground chunks fall back to the
+   other cached scale while the exact scale builds in idle
+   time, entity/quarter/NPC ranges follow the real camera,
+   labels sit nearer their bodies, and district-specific
+   baked ground detail (soft patches, flowers, pebbles) makes
+   every region/plot natural without new frame entities.
+   Approved NEW 20x5, no city building, few ready, player
+   builds rest, every plot natural/superb, district decor,
+   10 plots/district, connected distinct, gaps open, stage
+   design at stage start, Clash 5-stage, quality/FPS.
+   Bridges: the old sprite itself was diagonal/warped and its
+   440px avenue deck ran into the hall beside the plaza; new
+   straight natural wooden bridge (planks, posts, two rails,
+   stone abutments), shorter decks clear of hall/fence, south
+   landing gate in the next quarter fence, same 18 bridges.
+   v1009 live v1001 faults still open: FPS 1-2, buildings
    large/pasted with seams, bright band and pink fringe, weak
    foundation/shadow, hero label/ring detached, empty-plot sign
    floating, bridge/water unseen, minimap/pill mismatch. Clean
@@ -133,7 +156,7 @@
      already vertical: no rotated oval of water/grass pasted over
      the canal, rails drawn exactly where collision stands */
   const bridgeImg997=typeof loadPlate==='function'?
-    loadPlate(new Image(),'assets/outside-bridge-v999.webp',
+    loadPlate(new Image(),'assets/outside-bridge-v1010.webp',
       'high'):null;
   const labelSeen999=new Set();
   function label999(px,py,text,acc,size,noStack){
@@ -290,10 +313,11 @@
     const d=districtAt996(px,py);
     if(!WATER_DISTRICTS.has(d))return false;
     const r=rect996(d),cy=r.y+CANAL_Y;
-    if(Math.abs(py-cy)>300)return false;
     const lx=px-r.x;
-    return Math.abs(lx-DW/2)<112||
-      Math.abs(lx-650)<84||Math.abs(lx-3446)<84;
+    if(Math.abs(lx-DW/2)<112)return Math.abs(py-cy)<150;
+    if(Math.abs(lx-650)<84||Math.abs(lx-3446)<84)
+      return Math.abs(py-cy)<110;
+    return false;
     /* v1005 deck exemption exactly to the drawn rails
        (avenue 112, plot 84): centre open, water beside the
        rails closed, no invisible water strip on the deck */
@@ -641,6 +665,45 @@
     g.strokeStyle='rgba(255,242,196,.28)';g.lineWidth=7;
     g.stroke();g.restore();
   }
+  const GROUND_TINT1010=['#2f6b2e','#8a9a3a','#7a6a4a',
+    '#5a4632','#a8a04a','#4a7a3a','#2e5c34','#3f7040',
+    '#6a5a44','#557a44'];
+  const GROUND_SPECK1010=['#ffd75e','#ffb7d5','#ffffff',
+    '#c9b18a','#e8d8a8','#ff9a7a','#bfefff','#ffd75e',
+    '#d8c9a8','#ffe9a8'];
+  function groundDetail1010(g,d,x0,y0,x1,y1){
+    /* v1010 baked district ground life: deterministic soft
+       patches + flower/pebble speckles in the cached chunk,
+       under roads/paths/plaza/canal, so the environment is
+       rich and district-specific at zero frame cost */
+    g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();
+    const step=144;
+    for(let gy=Math.floor(y0/step)*step;gy<y1+step;gy+=step)
+      for(let gx=Math.floor(x0/step)*step;gx<x1+step;gx+=step){
+        let h=(Math.imul(gx,73856093)^Math.imul(gy,19349663)^
+          Math.imul(d,83492791))>>>0;
+        const px=gx+24+(h%97),py=gy+20+((h>>7)%101);
+        if(h%100<46){
+          g.globalAlpha=.10+((h>>11)%7)/100;
+          g.fillStyle=GROUND_TINT1010[d-1];
+          g.beginPath();
+          g.ellipse(px,py,38+((h>>13)%58),
+            15+((h>>19)%22),((h>>5)%7)/7,0,7);
+          g.fill();
+        }
+        if(h%100<20){
+          g.globalAlpha=.55;
+          g.fillStyle=GROUND_SPECK1010[d-1];
+          for(let i=0;i<5;i++){
+            const sx=px+((h>>(i*3))%61)-30;
+            const sy=py+((h>>(i*4+2))%35)-17;
+            g.beginPath();g.ellipse(sx,sy,3.4,2.1,0,0,7);
+            g.fill();
+          }
+        }
+      }
+    g.restore();g.globalAlpha=1;
+  }
   function renderGround996(g,vx0,vy0,vx1,vy1){
     /* v1004 bounds-culled chunk build: a 1024 chunk never pays
        pattern fills for avenues, streets, plazas, paths, yards
@@ -658,6 +721,7 @@
       fillTex996(g,texture996(DISTRICT_TEX[d-1]),
         ix0,iy0,ix1,iy1);
       g.restore();
+      groundDetail1010(g,d,ix0,iy0,ix1,iy1);
       const ax=r.x+DW/2;
       /* main avenue + quarter streets: one continuous network,
          extended past every join and across district seams */
@@ -768,8 +832,9 @@
             continue;
           /* stone approaches on both banks; the wooden deck sprite
              itself covers the water, no stone side strips */
-          stone996(g,r.x+bx-half,cy-300,r.x+bx+half,cy-40);
-          stone996(g,r.x+bx-half,cy+40,r.x+bx+half,cy+300);
+          const reach1010=bx===DW/2?190:110;
+          stone996(g,r.x+bx-half,cy-reach1010,r.x+bx+half,cy-40);
+          stone996(g,r.x+bx-half,cy+40,r.x+bx+half,cy+reach1010);
         }
       }
     }
@@ -814,6 +879,21 @@
     while(chunkCache996.size>12)
       chunkCache996.delete(chunkCache996.keys().next().value);
     return c;
+  }
+  function groundChunkDraw1010(cx,cy){
+    /* v1010 a perfScale flip never rebuilds visible chunks in
+       the draw frame: blit the other cached scale now, build
+       the exact scale in idle time via prefetch */
+    const scale=groundScale1008();
+    const suffix='|'+texSig996()+'|'+occSig999();
+    const exact=chunkCache996.get(cx+','+cy+'|'+scale+suffix);
+    if(exact)return{c:exact,scale};
+    for(const other of[1,.5]){
+      if(other===scale)continue;
+      const c=chunkCache996.get(cx+','+cy+'|'+other+suffix);
+      if(c)return{c,scale:other};
+    }
+    return{c:groundChunk996(cx,cy),scale};
   }
   let prefetch997=false;
   function prefetchChunks997(ex0,ey0,ex1,ey1){
@@ -863,16 +943,17 @@
         const ix0=Math.max(cx,ex0),iy0=Math.max(cy,ey0);
         const ix1=Math.min(cx+1024,ex1),iy1=Math.min(cy+1024,ey1);
         if(ix1<=ix0||iy1<=iy0)continue;
-        const gs1008=groundScale1008();
-        x.drawImage(groundChunk996(cx,cy),
+        const chunk1010=groundChunkDraw1010(cx,cy);
+        const gs1008=chunk1010.scale;
+        x.drawImage(chunk1010.c,
           (ix0-cx)*gs1008,(iy0-cy)*gs1008,
           (ix1-ix0)*gs1008,(iy1-iy0)*gs1008,
           ix0,iy0,ix1-ix0,iy1-iy0);
       }
     x.restore();
     const pfKey999=Math.floor(ex0/1024)+','+
-      Math.floor(ey0/1024)+'|'+texSig996();
-    if(groundScale1008()>=1&&pfKey999!==drawGround996._pf999){
+      Math.floor(ey0/1024)+'|'+groundScale1008()+'|'+texSig996();
+    if(pfKey999!==drawGround996._pf999){
       drawGround996._pf999=pfKey999;
       prefetchChunks997(ex0,ey0,ex1,ey1);
     }
@@ -1095,6 +1176,30 @@
     return piece?stageWidth1005(type,stage)*piece.sh/piece.sw:
       geo.h;
   }
+  const housePieceCache1010=new Map();
+  function scaledPiece1010(type,st,piece,w,h){
+    /* v1010 city method, one exact piece: pre-scale the
+       approved NEW stage piece once to its drawn city size;
+       every frame is a 1:1 blit, never a high-smoothing atlas
+       downscale of a 2048x4276 sheet per building */
+    const key=piece.source+'|'+Math.round(w)+'x'+Math.round(h);
+    let c=housePieceCache1010.get(key);
+    if(c)return c;
+    if(typeof document==='undefined'||!document.createElement)
+      return null;
+    c=document.createElement('canvas');
+    c.width=Math.max(2,Math.ceil(w));
+    c.height=Math.max(2,Math.ceil(h));
+    const g=c.getContext('2d');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(piece.img,piece.r[0],piece.r[1],piece.r[2],
+      piece.r[3],0,0,c.width,c.height);
+    housePieceCache1010.set(key,c);
+    while(housePieceCache1010.size>140)
+      housePieceCache1010.delete(
+        housePieceCache1010.keys().next().value);
+    return c;
+  }
   /* v1006 drawn-stage footprint for every type: collision follows
      what is actually built at this stage, exactly like the city
      footprint follows the drawn building body. */
@@ -1148,18 +1253,21 @@
     if(!piece)return false;
     const r=piece.r,w=stageWidth1005(type,st),
       h=w*piece.sh/piece.sw;
+    const scaled1010=scaledPiece1010(type,st,piece,w,h);
     const behind=Math.abs(hero.x-cx)<w*.48&&
       hero.y<base-82&&hero.y>base-h-40;
     const blit=(alpha,topFrac)=>{
       if(topFrac>=1)return;
       x.save();x.globalAlpha=alpha;
       x.imageSmoothingEnabled=true;
-      /* v1006 near buildings at city quality, far ones lighter */
-      x.imageSmoothingQuality=
-        dist(hero.x,hero.y,cx,base)<700?'high':'medium';
-      x.drawImage(piece.img,r[0],r[1]+r[3]*topFrac,
-        r[2],r[3]*(1-topFrac),cx-w/2,base-h+h*topFrac,
-        w,h*(1-topFrac));
+      x.imageSmoothingQuality='medium';
+      if(scaled1010)
+        x.drawImage(scaled1010,0,h*topFrac,w,h*(1-topFrac),
+          cx-w/2,base-h+h*topFrac,w,h*(1-topFrac));
+      else
+        x.drawImage(piece.img,r[0],r[1]+r[3]*topFrac,
+          r[2],r[3]*(1-topFrac),cx-w/2,base-h+h*topFrac,
+          w,h*(1-topFrac));
       x.restore();
     };
     if(layer==='ground'){
@@ -1183,7 +1291,7 @@
            it more opaque); lower grown body stays solid */
         blit(1,Math.max(grownTop,.55));
         const faded=fadedPiece1003('stage1005-'+type+'s'+st+'|'+
-          Math.round(w)+'x'+Math.round(h),piece.img,r,w,h);
+          Math.round(w)+'x'+Math.round(h),scaled1010||piece.img,scaled1010?[0,0,w,h]:r,w,h);
         if(faded){
           x.save();x.globalAlpha=.55;
           x.imageSmoothingEnabled=true;
@@ -1203,7 +1311,7 @@
          over it: hero readable, no seam/transparent band */
       blit(1,.55);
       const faded=fadedPiece1003('h'+type+'s'+st+'|'+
-        Math.round(w)+'x'+Math.round(h),piece.img,r,w,h);
+        Math.round(w)+'x'+Math.round(h),scaled1010||piece.img,scaled1010?[0,0,w,h]:r,w,h);
       if(faded){
         x.save();x.imageSmoothingEnabled=true;
         x.imageSmoothingQuality='medium';
@@ -1219,17 +1327,17 @@
     /* v997 wood-only vertical deck sprite: no rotation, no oval
        water/grass patch, rails at the collision line, centre open */
     if(!bridgeReady996())return false;
-    const w=Math.round(len*.62);
+    const w=Math.round(len*1.15);
     x.save();x.fillStyle='rgba(16,34,28,.26)';
     x.beginPath();
-    x.ellipse(bx,by+len*.30,w*.34,len*.20,0,0,7);
+    x.ellipse(bx,by+len*.34,w*.30,len*.13,0,0,7);
     x.fill();x.restore();
     x.save();x.globalAlpha=1;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
     x.drawImage(bridgeImg997,bx-w/2,by-len/2,w,len);
     x.restore();
-    if(dist(hero.x,hero.y,bx,by)<920)
-      label999(bx,by-len*.58,'🌉 پل چوبی','#bfefff',22,true);
+    if(dist(hero.x,hero.y,bx,by)<640)
+      label999(bx,by-len*.62,'🌉 پل چوبی','#bfefff',22,true);
     return true;
   }
   /* complete joined fence on the exact collision line, gate open;
@@ -1274,21 +1382,27 @@
     }
     g.restore();
   }
-  function fenceCanvas996(front,wideGate1008){
+  function fenceCanvas996(part,wideGate1008){
+    /* v1010 tight fence runs: the old 920x760 mostly
+       transparent canvas was blitted up to three times per
+       plot per frame. Same posts/rails/gate/lanterns on the
+       same collision line, four cropped pieces instead. */
     const ready=fenceReady996();
     const gate1008=wideGate1008?120:80;
-    const key=(front?'front':'back')+(wideGate1008?'Wide':'')+(ready?'|env':'|wood');
+    const name=part===true?'front':part===false?'back':part;
+    const key=name+((name==='front'||name==='back')&&wideGate1008?'Wide':'')+
+      (ready?'|env':'|wood');
     if(fenceCache996[key])return fenceCache996[key];
     if(typeof document==='undefined')return null;
     const c=document.createElement('canvas');
-    c.width=920;c.height=front?190:760;
+    const dims={front:[920,190],back:[920,150],
+      sideNorth:[90,500],sideSouth:[90,310]}[name]||[920,190];
+    c.width=dims[0];c.height=dims[1];
     const g=c.getContext('2d');
-    g.translate(460,front?-60:430); /* v1002 front base y250 seats at canvas bottom = collision line; old -190 drew it 130px north, post tops clipped */
-    if(front){
+    if(name==='front'){
+      g.translate(460,-60);
       fenceRun996(g,-400,250,-gate1008,250);
       fenceRun996(g,gate1008,250,400,250);
-      /* v1002 gate posts + lanterns exactly on the fence ends;
-         gate centre stays open, post feet on the collision line */
       for(const gx of[-gate1008,gate1008]){
         g.fillStyle='rgba(20,26,12,.30)';
         g.beginPath();g.ellipse(gx+6,254,20,7,0,0,7);g.fill();
@@ -1311,32 +1425,43 @@
         g.strokeStyle='rgba(62,40,20,.9)';g.lineWidth=3;
         g.beginPath();g.arc(gx,166,12,0,7);g.stroke();
       }
+    }else if(name==='back'){
+      g.translate(460,450);
+      if(wideGate1008){
+        fenceRun996(g,-400,-360,-120,-360);
+        fenceRun996(g,120,-360,400,-360);
+      }else fenceRun996(g,-400,-360,400,-360);
+    }else if(name==='sideNorth'){
+      g.translate(45,450);
+      fenceRun996(g,0,-360,0,40);
     }else{
-      fenceRun996(g,-400,-360,400,-360);
-      fenceRun996(g,-400,-360,-400,250);
-      fenceRun996(g,400,-360,400,250);
+      g.translate(45,50);
+      fenceRun996(g,0,40,0,250);
     }
     fenceCache996[key]=c;return c;
   }
   function drawFence996(q,front,wideGate1008){
-    const back=fenceCanvas996(false);
-    if(!back)return;
     x.save();x.imageSmoothingEnabled=true;
     x.imageSmoothingQuality='medium';
-    /* v1007 fence depth split at the yard midline: back run and
-       north side runs behind the hero, south side runs and the
-       front run in front of a hero inside the yard */
-    x.beginPath();
-    if(front)x.rect(q.x-460,q.y+40,920,230);
-    else x.rect(q.x-460,q.y-450,920,490);
-    x.clip();
-    if(front&&Math.abs(hero.x-q.x)<430&&
-       hero.y>q.y-360&&hero.y<q.y+250)
-      x.globalAlpha=.48;
-    x.drawImage(back,q.x-460,q.y-430,920,760);
+    /* v1007 depth split kept: back + north sides behind the
+       hero, south sides + front run in front inside the yard */
     if(front){
-      const c=fenceCanvas996(true,wideGate1008);
+      if(Math.abs(hero.x-q.x)<430&&
+         hero.y>q.y-360&&hero.y<q.y+250)
+        x.globalAlpha=.48;
+      for(const sx of[-400,400]){
+        const c=fenceCanvas996('sideSouth');
+        if(c)x.drawImage(c,q.x+sx-45,q.y-50,90,310);
+      }
+      const c=fenceCanvas996('front',wideGate1008);
       if(c)x.drawImage(c,q.x-460,q.y+60,920,190);
+    }else{
+      const back=fenceCanvas996('back',wideGate1008);
+      if(back)x.drawImage(back,q.x-460,q.y-450,920,150);
+      for(const sx of[-400,400]){
+        const c=fenceCanvas996('sideNorth');
+        if(c)x.drawImage(c,q.x+sx-45,q.y-450,90,500);
+      }
     }
     x.restore();
   }
@@ -1453,7 +1578,8 @@
       return;
     }
     if(mode==='ground'){
-      drawFence996(q,false);
+      drawFence996(q,false,WATER_DISTRICTS.has(d)&&
+        Math.abs(q.y-(rect996(d).y+CENTERS[3]))<1);
       drawYard1002(d,p,q,false);
       if(st.type>0){
         const base=q.y+36,cx=q.x+st.place;
@@ -1590,10 +1716,12 @@
     }
     return out;
   }
-  function quartersNear996(d,py){
+  function quartersNear996(d,py,viewH1010){
     const r=rect996(d),out=[];
+    const reach1010=viewH1010?
+      Math.max(700,viewH1010/2+380):980;
     CENTERS.forEach((cy,i)=>{
-      if(Math.abs(py-(r.y+cy))<980)out.push(i+1)});
+      if(Math.abs(py-(r.y+cy))<reach1010)out.push(i+1)});
     return out.length?out:[quarterAt996(r.x+DW/2,py).quarter];
   }
   function propEnt1004(pr){
@@ -1605,8 +1733,8 @@
     return pr.ent1004;
   }
   function entities996(cam){
-    const vx0=cam.x-cam.viewW/2-150,vx1=cam.x+cam.viewW/2+150;
-    const vy0=cam.y-cam.viewH/2-240,vy1=cam.y+cam.viewH/2+150;
+    const vx0=cam.x-cam.viewW/2-90,vx1=cam.x+cam.viewW/2+90;
+    const vy0=cam.y-cam.viewH/2-170,vy1=cam.y+cam.viewH/2+90;
     const inView=(px,py,w,h,down)=>px+(w||340)/2>vx0&&
       px-(w||340)/2<vx1&&py+(down||0)>vy0&&
       py-(h||360)<vy1;
@@ -1641,33 +1769,33 @@
       for(const p of entranceProps996(d))pushProp(p);
       push(e.x,e.y+56,()=>{
         if(dist(hero.x,hero.y,e.x,e.y)<190)ring996(e.x,e.y+56,54);
-        if(dist(hero.x,hero.y,e.x,e.y)<700)
+        if(dist(hero.x,hero.y,e.x,e.y)<520)
           label999(e.x,e.y-190,'🏡 منطقه خانه '+fa(d)+' — '+
             DISTRICTS[d-1][0]+' — ۱۰ زمین فعال','#ffe9a8',24,true);
       },360,260);
       const plaza=plaza996(d);
       for(const p of plazaProps996(d))pushProp(p);
       push(plaza.x,plaza.y+40,()=>{
-        if(dist(hero.x,hero.y,plaza.x,plaza.y)<760)
+        if(dist(hero.x,hero.y,plaza.x,plaza.y)<560)
           label999(plaza.x,plaza.y-190,'⛲ میدان '+
             DISTRICTS[d-1][0],'#ffe9a8',23,true);
       },520,300);
       if(WATER_DISTRICTS.has(d)){
         const cy=r.y+CANAL_Y;
         for(const bx of[650,DW/2,3446]){
-          const px=r.x+bx,len=bx===DW/2?440:320;
+          const px=r.x+bx,len=bx===DW/2?260:210;
           /* v1007 deck is ground under the crossing hero */
           push(px,cy-len/2,
             ()=>drawBridge996(px,cy,len),380,len+40,len);
         }
       }
-      for(const q of quartersNear996(d,cam.y)){
+      for(const q of quartersNear996(d,cam.y,cam.viewH)){
         const qe=quarterEntrance996(d,q);
         for(const p of props996(d,q))pushProp(p);
         push(qe.x,qe.y+56,()=>{
           if(dist(hero.x,hero.y,qe.x,qe.y+56)<190)
             ring996(qe.x,qe.y+56,54);
-          if(dist(hero.x,hero.y,qe.x,qe.y)<650)
+          if(dist(hero.x,hero.y,qe.x,qe.y)<480)
             label999(qe.x,qe.y-208,'🏡 محله '+fa(q)+' — '+
               (quartersApi&&quartersApi.names?
                 quartersApi.names[d-1][q-1]:'')+
@@ -1765,7 +1893,7 @@
     entities996._static1009=ents.slice();
     entities996._staticKey1009=staticKey1009;
     }
-    for(const n of npcNear996(low1008?620:820))
+    for(const n of npcNear996(low1008?560:760))
       push(n.x,n.y,()=>{if(typeof drawNpc==='function')
         drawNpc(n)},120,180);
     const bn=builder996();
@@ -1866,10 +1994,14 @@
     const dx=px-(x0+ex*t),dy=py-(y0+ey*t);
     return dx*dx+dy*dy;
   }
-  function fenceSolid996(px,py,q,wideGate1008){
+  function fenceSolid996(px,py,q,wideGate1008,backGate1010){
     const gate1008=wideGate1008?120:80;
     const seg=(x0,y0,x1,y1)=>segDist996(px,py,x0,y0,x1,y1)<256;
-    return seg(q.x-400,q.y-360,q.x+400,q.y-360)||
+    const back1010=backGate1010?
+      seg(q.x-400,q.y-360,q.x-120,q.y-360)||
+      seg(q.x+120,q.y-360,q.x+400,q.y-360):
+      seg(q.x-400,q.y-360,q.x+400,q.y-360);
+    return back1010||
       seg(q.x-400,q.y-360,q.x-400,q.y+250)||
       seg(q.x+400,q.y-360,q.x+400,q.y+250)||
       seg(q.x-400,q.y+250,q.x-gate1008,q.y+250)||
@@ -1909,7 +2041,7 @@
         for(const bx of[650,DW/2,3446]){
           const half=bx===DW/2?112:84;
           if(Math.abs(Math.abs(px-(r.x+bx))-half)<16&&
-             Math.abs(py-cy)<(bx===DW/2?252:172))return true;
+             Math.abs(py-cy)<(bx===DW/2?132:92))return true;
         }
       }
     }
@@ -1939,7 +2071,9 @@
             if(Math.abs(px-pos.x)>560||
                Math.abs(py-pos.y)>560)continue;
             if(fenceSolid996(px,py,pos,WATER_DISTRICTS.has(d)&&
-               Math.abs(pos.y-(r.y+CENTERS[2]))<1))
+               Math.abs(pos.y-(r.y+CENTERS[2]))<1,
+               WATER_DISTRICTS.has(d)&&
+               Math.abs(pos.y-(r.y+CENTERS[3]))<1))
               return true;
             const st=plotState996(d,pp);
             for(const pr of yardProps1002(d,pp,pos,st.type>0))
@@ -2585,6 +2719,11 @@
       bridgeVisible1009:true,pillFrameSync1009:true,
       solidMemo1009:true,heroGrounded1009:true,
       staticEntityCache1009:true,
+      scaledHousePieces1010:true,tightFenceRuns1010:true,
+      groundChunkFallback1010:true,districtGroundDetail1010:true,
+      cameraRange1010:true,nearLabels1010:true,
+      straightBridge1010:true,bridgeCount1010:18,
+      bridgeClearOfHall1010:true,bridgeSouthGate1010:true,
       softDecorCullLow1008:true,
       extraButton:false,newSql:false,
       richCityV291Applied:false,
@@ -2606,5 +2745,10 @@
       renderGround:renderGround996,entities:entities996,
       plazaPath:plazaPath1008,stonePlaza:stonePlaza1008,
       syncPlacePill:syncPlacePill1008,
-      fenceSolid:fenceSolid996,groundScale:groundScale1008};
+      fenceSolid:fenceSolid996,groundScale:groundScale1008,
+      housePieceCache:housePieceCache1010,
+      fenceCanvas:fenceCanvas996,
+      groundChunkDraw:groundChunkDraw1010,
+      quartersNear:quartersNear996,
+      groundDetail:groundDetail1010};
 })();
