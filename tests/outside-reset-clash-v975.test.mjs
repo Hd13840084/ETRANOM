@@ -3,15 +3,15 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v987/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v988/);
 for(const f of ['outside-natural-v902',
   'outside-natural-v903','outside-hall-interiors-v919'])
   assert.match(idx,new RegExp(f+'\\.js\\?v=975'),f);
-assert.match(idx,/outside-quarter-halls-v917\.js\?v=987/);
-assert.match(idx,/outside-city-detail-v946\.js\?v=987/);
+assert.match(idx,/outside-quarter-halls-v917\.js\?v=988/);
+assert.match(idx,/outside-city-detail-v946\.js\?v=988/);
 assert.match(idx,/outside-rich-v223\.js\?v=982/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=976/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=987/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=988/);
 const rich=read('assets/outside-rich-v223.js');
 const natural=read('assets/outside-natural-v902.js');
 const fence=read('assets/outside-natural-v903.js');
@@ -121,9 +121,9 @@ assert.ok(!drawn.includes('ring'),
   'v980 no empty ring while actual hall piece loads');
 /* fence segment collision: side solid, gate centre open */
 ctx.hero.x=2000;ctx.hero.y=2400;ctx._frame919++;
-assert.equal(ctx.solidAt(1688,2000),true,'fence side solid');
-assert.equal(ctx.solidAt(2000,2210),false,'gate centre open');
-assert.equal(ctx.solidAt(1900,2210),true,'front fence solid');
+assert.equal(ctx.solidAt(1585,2000),true,'fence side solid');
+assert.equal(ctx.solidAt(2000,2250),false,'gate centre open');
+assert.equal(ctx.solidAt(1800,2250),true,'front fence solid');
 /* hall interior: direct solid/near, legacy chain bypassed */
 ctx.scene='in';
 ctx.curB={outsideHall919:true,district:1,quarter:1,

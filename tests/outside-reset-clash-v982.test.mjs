@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v987/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=987/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v988/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=988/);
 assert.match(idx,/outside-house-v904\.js\?v=982/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['emptyGroundApron982:true',
@@ -29,7 +29,7 @@ assert.ok(!reset.includes('entrancePath980'),
 assert.ok(!reset.includes("strokeStyle='#d8bd8e'"),
   'simple painted door path deleted');
 assert.ok(!reset.includes('ground-empty-v820')&&
-  reset.includes('rectangular painting')&&reset.includes('surround987')&&reset.includes('surroundings donut')&&!reset.includes('drawImage(empty982')&&
+  reset.includes('rectangular painting')&&reset.includes('rectangularDonutDeleted988')&&!reset.includes('surround987')&&!reset.includes('drawImage(empty982')&&
   !reset.includes("fillStyle='#8a6f4a'")&&
   !reset.includes("fillStyle='#dcc492'")&&
   !reset.includes('rgba(214,178,110,.16)'),
@@ -118,12 +118,12 @@ assert.ok(!ctx.__loads982.some(v=>(v||'').includes('ground-empty')),
 const geo982=ctx.window.__houseGeom980(1);
 assert.ok(geo982.w>=360,'city-scale house width '+geo982.w);
 /* swept fence stopped, gate open */
-ctx.hero.x=1100;ctx.hero.y=1240;ctx.__dx981=0;
+ctx.hero.x=1100;ctx.hero.y=1280;ctx.__dx981=0;
 ctx.moveHero(.05);
-assert.equal(ctx.hero.y,1240,'fence cannot be crossed');
-ctx.hero.x=1000;ctx.hero.y=1240;
+assert.equal(ctx.hero.y,1280,'fence cannot be crossed');
+ctx.hero.x=1000;ctx.hero.y=1280;
 ctx.moveHero(.05);
-assert.equal(ctx.hero.y,1170,'gate centre open');
+assert.equal(ctx.hero.y,1210,'gate centre open');
 /* swept water: step into water stopped, bridge-side land open */
 ctx.hero.x=2950;ctx.hero.y=1190;ctx.__dx981=120;
 ctx.moveHero(.05);

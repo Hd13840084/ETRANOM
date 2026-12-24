@@ -95,9 +95,8 @@ if(typeof canonicalPlots959!=='function'){
        shrank large settlement halls into simple sheds */
     const sc983=spec[0]==='city'?[2048/1388,2000/1361]:
       [2048/1440,2027/1424];
-    const native987=(box[2]-box[0])*sc983[0];
-    let w=Math.max(360,Math.min(460,native987)),hh=w*aspect; if(hh>520){hh=520;w=hh/aspect} /* v987 one city-house scale band */
-    const cx=h.x+dir*635;
+    const w=(box[2]-box[0])*sc983[0],hh=w*aspect; /* v988 exact native city/settlement scale, no clamp */
+    let cx=h.x+dir*635; cx=cx<r.x+2048?Math.min(cx,r.x+1840-w/2):Math.max(cx,r.x+2256+w/2); /* v988 native hall keeps avenue open */
     let baseY=h.y+205;
     if(typeof outInWater==='function'&&outInWater(cx,baseY))
       for(const dy958 of[80,-80,140,-140,200,-200])

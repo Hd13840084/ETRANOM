@@ -4,9 +4,9 @@ import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-live-faults-v918.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v987/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v988/);
 assert.match(idx,/outside-live-faults-v918\.js\?v=929/);
-assert.match(idx,/outside-quarter-halls-v917\.js\?v=987"><\/script><script defer src="assets\/outside-live-faults-v918\.js\?v=929"><\/script>/);
+assert.match(idx,/outside-quarter-halls-v917\.js\?v=988"><\/script><script defer src="assets\/outside-live-faults-v918\.js\?v=929"><\/script>/);
 /* minimap larger, tracker fits beside it, never clipped */
 assert.match(idx,/#mini canvas\{width:164px;height:127px\}/);
 assert.match(idx,/#questTrack\{[^}]*width:min\(200px,calc\(100vw - 196px/);

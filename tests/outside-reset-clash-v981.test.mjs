@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v987/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=987/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v988/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=988/);
 assert.match(idx,/outside-house-v904\.js\?v=982/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['exactCitySettlementComposite981:true',
@@ -98,12 +98,12 @@ draws.length=0;
 ctx.window.__drawActualHouse980(20,1000,1036,5,1);
 assert.ok(draws.length>=2,'apron + actual piece composite');
 /* swept fence stopped, gate open */
-ctx.hero.x=1100;ctx.hero.y=1240;ctx.__dx981=0;
+ctx.hero.x=1100;ctx.hero.y=1280;ctx.__dx981=0;
 ctx.moveHero(.05);
-assert.equal(ctx.hero.y,1240,'fence cannot be crossed');
-ctx.hero.x=1000;ctx.hero.y=1240;
+assert.equal(ctx.hero.y,1280,'fence cannot be crossed');
+ctx.hero.x=1000;ctx.hero.y=1280;
 ctx.moveHero(.05);
-assert.equal(ctx.hero.y,1170,'gate centre open');
+assert.equal(ctx.hero.y,1210,'gate centre open');
 /* swept water: step into water stopped, bridge-side land open */
 ctx.hero.x=2950;ctx.hero.y=1190;ctx.__dx981=120;
 ctx.moveHero(.05);

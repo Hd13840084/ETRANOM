@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v987/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=987/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v988/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=988/);
 assert.match(idx,/outside-house-v904\.js\?v=982/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const rich=read('assets/outside-rich-v223.js');
@@ -97,11 +97,11 @@ const geo=ctx.window.__houseGeom980(1);
 assert.ok(geo.w>=260&&geo.h>=200&&geo.entrance===.80,
   'city-scale measured piece + entrance');
 /* swept fence: a low-FPS step across the front fence is stopped */
-ctx.hero.x=1100;ctx.hero.y=1240;
+ctx.hero.x=1100;ctx.hero.y=1280;
 ctx.moveHero(.05);
-assert.equal(ctx.hero.y,1240,'fence cannot be crossed');
+assert.equal(ctx.hero.y,1280,'fence cannot be crossed');
 /* gate gap stays open */
-ctx.hero.x=1000;ctx.hero.y=1240;
+ctx.hero.x=1000;ctx.hero.y=1280;
 ctx.moveHero(.05);
 assert.equal(ctx.hero.y,1120,'gate centre open');
 console.log('outside reset clash v980 ok');

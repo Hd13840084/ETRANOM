@@ -135,9 +135,8 @@ if(typeof canonicalPlots959!=='function'){
        into blurry simple paintings */
     const sc983=spec[0]==='city'?[2048/1388,2000/1361]:
       [2048/1440,2027/1424];
-    const native987=(box[2]-box[0])*sc983[0];
-    let w=Math.max(360,Math.min(460,native987)),hh=w*aspect; if(hh>520){hh=520;w=hh/aspect} /* v987 one city-house scale band */
-    const x=r.x+(north?1670:2390);
+    const w=(box[2]-box[0])*sc983[0],hh=w*aspect; /* v988 exact native city/settlement scale, no clamp */
+    const x=r.x+(north?Math.min(1670,1840-w/2):Math.max(2390,2256+w/2)); /* v988 native width keeps avenue/lane open */
     let baseY=h.y+side*880+150;
     if(typeof outInWater==='function'&&outInWater(x,baseY))
       for(const dy958 of[110,-110,170,-170,230,-230])

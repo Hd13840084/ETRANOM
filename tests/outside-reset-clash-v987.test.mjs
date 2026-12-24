@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v987/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=987/);
-assert.match(idx,/outside-city-detail-v946\.js\?v=987/);
-assert.match(idx,/outside-quarter-halls-v917\.js\?v=987/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v988/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=988/);
+assert.match(idx,/outside-city-detail-v946\.js\?v=988/);
+assert.match(idx,/outside-quarter-halls-v917\.js\?v=988/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const detail=read('assets/outside-city-detail-v946.js');
 const halls=read('assets/outside-quarter-halls-v917.js');
@@ -27,16 +27,16 @@ assert.ok(!reset.includes('[205,500,405,695]')&&
   !detail.includes('[205,500,405,695]')&&
   !halls.includes('[205,500,405,695]'),
   'small simple city pieces deleted from all tables');
-assert.ok(reset.includes('APRON987=132')&&
-  reset.includes('surroundings donut')&&
-  reset.includes('behind987?.42:1')&&
-  reset.includes('Math.max(360,Math.min(460,native))')&&
-  detail.includes('Math.max(360,Math.min(460,native987))')&&
-  halls.includes('Math.max(360,Math.min(460,native987))'),
-  'exact surroundings + hero fade + one scale band');
-assert.ok(!reset.includes('getImageData')&&
-  reset.includes('mirror tile, never edge-blend'),
-  'seam pixel loop deleted, mirror ground');
+assert.ok(!reset.includes('APRON987')&&
+  reset.includes('rectangularDonutDeleted988')&&
+  reset.includes('behind988?.42:1')&&
+  !reset.includes('Math.max(360,Math.min(460,native))')&&
+  !detail.includes('Math.max(360,Math.min(460,native987))')&&
+  !halls.includes('Math.max(360,Math.min(460,native987))'),
+  'rectangular donut deleted + hero fade + exact native scale');
+assert.ok(reset.includes('kaleidoscopeMirrorDeleted988')&&
+  !reset.includes('mirror tile, never edge-blend'),
+  'kaleidoscope mirror deleted, generated ground');
 assert.ok(reset.includes("texture981('stone',60,50)")&&
   !reset.includes("shoreTile982=texture981('ironGround'"),
   'olive shore deleted');
@@ -98,11 +98,11 @@ ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext(reset,ctx);
 assert.equal(ctx.window.__outsideReset987
   .exactCitySettlementSurroundings987,true);
-/* one coordinated city-house scale band, all 20 types */
+/* v988 exact native city/settlement scale, all 20 types */
 for(let t=1;t<=20;t++){
   const g=ctx.window.__houseGeom980(t);
-  assert.ok(g.w>=360&&g.w<=460,'type '+t+' width '+g.w);
-  assert.ok(g.h>180&&g.h<560,'type '+t+' height '+g.h);
+  assert.ok(g.w>=300&&g.w<=800,'type '+t+' width '+g.w);
+  assert.ok(g.h>180&&g.h<760,'type '+t+' height '+g.h);
 }
 /* each stage design only at its own start */
 for(let st=0;st<5;st++){
@@ -114,20 +114,20 @@ draws.length=0;
 ctx.window.__drawActualHouse980(20,1000,1036,5,1);
 draws.length=0;
 ctx.window.__drawActualHouse980(20,1000,1036,5,1);
-assert.equal(draws.length,1,'complete house+surroundings one blit');
+assert.equal(draws.length,1,'complete house piece-only one blit');
 assert.ok(!ctx.__loads987.some(v=>(v||'').includes('ground-empty')),
   'flat empty blob plate never loaded');
-/* map ground chunk renders with mirrored actual textures */
+/* map ground chunk renders with generated actual textures */
 draws.length=0;
 ctx.drawGround(0,0,1024,1024);
 assert.ok(draws.length>=1,'map chunk drawn');
 /* swept fence stopped, gate open */
-ctx.hero.x=1100;ctx.hero.y=1240;ctx.__dx987=0;
+ctx.hero.x=1100;ctx.hero.y=1280;ctx.__dx987=0;
 ctx.moveHero(.05);
-assert.equal(ctx.hero.y,1240,'fence cannot be crossed');
-ctx.hero.x=1000;ctx.hero.y=1240;
+assert.equal(ctx.hero.y,1280,'fence cannot be crossed');
+ctx.hero.x=1000;ctx.hero.y=1280;
 ctx.moveHero(.05);
-assert.equal(ctx.hero.y,1170,'gate centre open');
+assert.equal(ctx.hero.y,1210,'gate centre open');
 /* swept water stopped, bridge deck open */
 ctx.hero.x=2950;ctx.hero.y=1190;ctx.__dx987=120;
 ctx.moveHero(.05);
