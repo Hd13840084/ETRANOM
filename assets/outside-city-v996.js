@@ -1,4 +1,20 @@
-/* v1013 live v1008: FPS0-3, oval plaza ring, lantern light
+/* v1014 Eron: wooden bridges warped/unnatural, too few,
+   not crossable, plaza bridge stuck to building; outside
+   much much better, still work. Root: bridge sprite carried
+   transparent margins, so drawn rails sat ~83px from centre
+   while collision/deck exemption stood at 112px -- hero
+   walked through the visible rail into an invisible deck
+   strip beside it. Now the tight real bridge body is drawn
+   at exact aspect (avenue 250x304, others 200x244), rails/
+   deck/water/approach all share the drawn body (rail 98/78),
+   30 bridges kept, q3 hall clear of deck. Yard and front-
+   join props were the last per-frame env-atlas downscales;
+   they now blit the cached prop sprite like garden props.
+   Approved NEW 20x5, no city building, few ready, player
+   builds rest, every plot natural/superb, district decor,
+   10 plots/district, connected distinct, gaps open, stage
+   design at stage start, Clash five-stage, quality/FPS.
+   v1013 live v1008: FPS0-3, oval plaza ring, lantern light
    ring, stretched label, bridge unreachable, joystick,
    detached platform/weak shadow, hidden hero, fence gaps,
    flat garden. Plaza inner oval ring deleted for irregular
@@ -156,8 +172,8 @@
   const WATER_DISTRICTS=new Set([1,2,6,7,8,9]);
   const BRIDGES1011=[650,1370,DW/2,2726,3446];
   function bridgeGeom1011(bx){
-    return bx===DW/2?{len:300,w:250,rail:112,half:132}:
-      {len:240,w:200,rail:84,half:100};
+    return bx===DW/2?{len:304,w:250,rail:98,half:112}:
+      {len:244,w:200,rail:78,half:92};
   }
   const TEX={
     cityGrass:'assets/outside-ground-city-v990.webp',
@@ -1179,13 +1195,13 @@
     /* real env pieces overlap the bottom corners after the body,
        like hedges/flowers baked around city buildings; the
        measured entrance stays completely clear */
-    if(typeof drawEnvSpriteAt!=='function')return;
     const spots=[[-.44,'flower',68],[.45,'grass',62]];
     spots.forEach((s,i)=>{
       const px=cx+w*s[0];
       if(Math.abs(px-ex)<92)return;
-      drawEnvSpriteAt(s[1],px,base+13+(i%2)*9,s[2],
-        seed+i*131);
+      /* v1014 cached prop sprite, no per-frame atlas downscale */
+      drawProp1012({type:s[1],x:px,y:base+13+(i%2)*9,
+        size:s[2],seed:seed+i*131});
     });
   }
   const fadeCache1003=new Map();
@@ -1425,18 +1441,34 @@
     }
     return true;
   }
+  const bridgeSprite1014=new Map();
   function drawBridge996(bx,by,len){
-    /* v1011 unwarped parallel rails at exact sprite aspect:
-       avenue 250x300, garden/plot 200x240, never stretched */
+    /* v1014 tight real body at exact aspect, pre-scaled once:
+       source bbox 36,32,409x498 (transparent margins deleted),
+       avenue 250x304, garden/plot 200x244, rails drawn where
+       collision stands, never stretched or warped */
     if(!bridgeReady996())return false;
-    const w=Math.round(len*250/300);
-    x.save();x.fillStyle='rgba(16,34,28,.26)';
+    const w=len>280?250:200;
+    let spr=bridgeSprite1014.get(w);
+    if(!spr&&typeof document!=='undefined'&&
+       document.createElement){
+      spr=document.createElement('canvas');
+      spr.width=w;spr.height=len;
+      const g=spr.getContext('2d');
+      g.imageSmoothingEnabled=true;
+      g.imageSmoothingQuality='high';
+      g.drawImage(bridgeImg997,36,32,409,498,0,0,w,len);
+      bridgeSprite1014.set(w,spr);
+    }
+    x.save();x.fillStyle='rgba(16,34,28,.22)';
     x.beginPath();
-    x.ellipse(bx,by+len*.34,w*.30,len*.13,0,0,7);
+    x.ellipse(bx+8,by+len*.30,w*.34,len*.16,0,0,7);
     x.fill();x.restore();
     x.save();x.globalAlpha=1;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-    x.drawImage(bridgeImg997,bx-w/2,by-len/2,w,len);
+    if(spr)x.drawImage(spr,bx-w/2,by-len/2);
+    else x.drawImage(bridgeImg997,36,32,409,498,
+      bx-w/2,by-len/2,w,len);
     x.restore();
     if(dist(hero.x,hero.y,bx,by)<640)
       label999(bx,by-len*.62,'🌉 پل چوبی','#bfefff',22,true);
@@ -1636,11 +1668,10 @@
     yardCache1002.set(key,out);return out;
   }
   function drawYard1002(d,p,q,front){
-    if(typeof drawEnvSpriteAt!=='function')return;
     const st=plotState996(d,p);
     for(const pr of yardProps1002(d,p,q,st.type>0)){
       if(front!==(pr.y>=q.y+40))continue;
-      drawEnvSpriteAt(pr.type,pr.x,pr.y,pr.size,pr.seed);
+      drawProp1012(pr); /* v1014 cached yard prop sprite */
     }
   }
   function drawPlot996(d,p,q,layer){
@@ -2890,7 +2921,9 @@
       minimapClipped1012:true,plazaJoints1013:true,
       gardenBeds1013:true,labelNatural1013:true,
       foundationSeated1013:true,fenceJoined1013:true,
-      lanternSoft1013:true,
+      lanternSoft1013:true,tightBridgeBody1014:true,
+      bridgeRailDrawn1014:true,cachedYardProps1014:true,
+      cachedFrontJoin1014:true,
       narrowGateTrigger1011:true,sweptFence1011:true,
       streetPropsClear1011:true,uniformHeroFade1011:true,
       fullerGardens1011:true,lowFpsCull1011:true,
@@ -2922,5 +2955,5 @@
       groundChunkDraw:groundChunkDraw1010,
       quartersNear:quartersNear996,
       groundDetail:groundDetail1010,bridges:BRIDGES1011,
-      bridgeGeom:bridgeGeom1011};
+      bridgeGeom:bridgeGeom1011,bridgeSpriteCache:bridgeSprite1014};
 })();
