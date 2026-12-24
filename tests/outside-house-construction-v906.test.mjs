@@ -4,10 +4,10 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const house=read('assets/outside-house-v904.js');
 const mod=read('assets/outside-fps-collision-house-v905.js');
-assert.match(idx,/2026-12-24-outside-house-construction-v906/);
-assert.match(idx,/FPS — • v906/);
-assert.match(idx,/outside-house-v904\.js\?v=906/);
-assert.match(idx,/outside-fps-collision-house-v905\.js\?v=906/);
+assert.match(idx,/2026-12-24-outside-house-progressive-v907/);
+assert.match(idx,/FPS — • v907/);
+assert.match(idx,/outside-house-v904\.js\?v=907/);
+assert.match(idx,/outside-fps-collision-house-v905\.js\?v=907/);
 /* roof assembled over walls, never pasted at the base */
 assert.match(house,/roof top-aligned over walls, never pasted at base/);
 assert.match(house,/part==='roof'\?base-h:base-ph/);
@@ -15,11 +15,11 @@ assert.match(house,/timber wall plate on the measured wall top/);
 assert.match(house,/eave beam over the wall\/roof seam/);
 /* exact construction geometry */
 assert.match(house,/foundation perimeter around measured body/);
-assert.match(house,/back posts \+ side beams: a real 3D skeleton frame/);
+assert.match(house,/skeletonPosts907/); /* v907 progressive frame supersedes v906 flat comment */
 assert.match(house,/foundationPerimeter906:true/);
 assert.match(house,/skeletonFrame906:true/);
 /* delivered materials visible in proportion, path open */
-assert.match(house,/delivered materials are visible on the plot/);
+assert.match(house,/delivered stock not yet incorporated/); /* v907 remaining piles */
 assert.match(house,/houseStageMats\(b\.type,Math\.min\(5,b\.stage\+1\)\)/);
 assert.match(house,/deliveredPiles906\(q,b\)/);
 assert.match(house,/deliveredPiles906:true/);

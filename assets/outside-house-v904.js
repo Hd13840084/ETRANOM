@@ -22,7 +22,15 @@
    has front/back posts and side beams, and delivered stage
    materials appear as real piles in the yard corners in
    proportion to what was actually delivered.
-   No extra HUD/menu button, no new state, no new SQL,
+   v907 progressive exact assembly: delivered materials are
+   visibly incorporated course by course (foundation perimeter,
+   skeleton posts/beams, wall piece rising from its base, roof
+   piece covering from the eave upward, facade/yard details),
+   remaining yard piles shrink as they are incorporated, the
+   scaffold stays until the facade stage is actually complete,
+   and one shared footprint table drives both the drawn piles/
+   posts/stones and their collision. No stage pops in as a
+   finished photo. No extra HUD/menu button, no new state, no new SQL,
    rich-city v291 NOT applied. */
 (function(){
   /* type -> [plate, measured box on that plate, entrance fraction,
@@ -98,19 +106,21 @@
     /* measured entrance of the real piece sits on the plot path */
     return{w,h,cxOff:(.5-spec[2])*w,entrance:spec[2]};
   }
-  function foundation904(q,w,cxOff){
+  function foundation904(q,w,cxOff,reveal){
     /* v905 foundation follows the measured house body (cxOff), and
        the entrance platform corridor is never paved over with a
        solid-looking stone row: platform + path stay walkable. */
     if(typeof drawEnvSpriteAt!=='function')return;
     const cx=q.x+(cxOff||0);
+    const rv=reveal==null?1:Math.max(0,Math.min(1,reveal));
     for(let dx=-w/2+18;dx<w/2;dx+=44){
+      if((dx+w/2)/w>rv)continue; /* v907 foundation laid in order */
       if(Math.abs(cx+dx-q.x)<52)continue;
       drawEnvSpriteAt(dx%88?'stone':'pebbles',cx+dx,q.y+42,58,dx);
     }
     /* entrance platform: two low stone cheeks flank the open step */
-    drawEnvSpriteAt('pebbles',q.x-58,q.y+48,54,9051);
-    drawEnvSpriteAt('pebbles',q.x+58,q.y+48,54,9052);
+    if(rv>.12)drawEnvSpriteAt('pebbles',q.x-58,q.y+48,54,9051);
+    if(rv>.24)drawEnvSpriteAt('pebbles',q.x+58,q.y+48,54,9052);
   }
   function garden905(q){
     /* v905 soft garden beds flank the path, never across it;
@@ -129,27 +139,78 @@
     x.drawImage(envAtlas,768+104,256+20,48,216,-w/2,-h,w,h);
     x.restore();
   }
-  function deliveredPiles906(q,b){
-    /* v906 delivered materials are visible on the plot, in
-       proportion to the real delivered fraction of this stage;
-       yard corners only, entrance path/platform stays open. */
-    if(typeof drawEnvSpriteAt!=='function'||
-       typeof houseStageMats!=='function')return;
+  function deliveredFraction907(b){
+    if(typeof houseStageMats!=='function')return 0;
+    const mats=houseStageMats(b.type,Math.min(5,b.stage+1));
+    const need=mats.reduce((a,m)=>a+m.n,0);
+    if(!need)return 0;
+    const got=mats.reduce((a,m)=>a+
+      Math.min(m.n,(b.delivered||{})[m.key]||0),0);
+    return Math.max(0,Math.min(1,got/need));
+  }
+  function pileLayout907(q,b){
+    /* v907 one layout for drawing and collision: piles are the
+       delivered stock not yet incorporated into the structure,
+       so they shrink as the stage visibly rises. Yard corners
+       only; entrance path/platform/gate stay open. */
+    if(typeof houseStageMats!=='function')return[];
     const mats=houseStageMats(b.type,Math.min(5,b.stage+1));
     const spots=[[-132,72],[132,72],[158,58],[-158,58]];
     const kinds={wood:'log',stone:'stone',iron:'barrel',
       skin:'barrel',shard:'pebbles'};
+    const frac=deliveredFraction907(b),out=[];
     mats.forEach((m,i)=>{
       const got=Math.min(m.n,(b.delivered||{})[m.key]||0);
-      if(got<=0)return;
-      const spot=spots[i%spots.length],frac=got/m.n;
-      const n=frac>=.99?3:frac>=.5?2:1;
-      for(let k=0;k<n;k++)
-        drawEnvSpriteAt(kinds[m.key]||'stone',
-          q.x+spot[0]+(k-1)*22,q.y+spot[1]-k*10,
-          62+k*14,9060+i*7+k);
+      if(got<=0||frac>=1)return;
+      const spot=spots[i%spots.length],mf=got/m.n;
+      const base=mf>=.99?3:mf>=.5?2:1;
+      const n=Math.max(1,Math.ceil(base*(1-frac)));
+      for(let k=0;k<n;k++)out.push({kind:kinds[m.key]||'stone',
+        x:q.x+spot[0]+(k-1)*22,y:q.y+spot[1]-k*10,
+        size:62+k*14,seed:9060+i*7+k,r:24});
     });
+    return out;
   }
+  function deliveredPiles906(q,b){
+    if(typeof drawEnvSpriteAt!=='function')return;
+    for(const p of pileLayout907(q,b))
+      drawEnvSpriteAt(p.kind,p.x,p.y,p.size,p.seed);
+  }
+  function skeletonPosts907(q,w,cxOff){
+    const cx=q.x+(cxOff||0),posts=[];
+    const front=[-w/2+16,w/2-16,-w/4,w/4,0];
+    front.forEach((dx,i)=>{
+      if(Math.abs(cx+dx-q.x)<46)return; /* entrance opening */
+      posts.push({x:cx+dx,y:q.y+36,r:19,at:.08+i*.11,back:false});
+    });
+    [-w/2+16,w/2-16].forEach((dx,i)=>posts.push(
+      {x:cx+dx,y:q.y-28,r:17,at:.52+i*.12,back:true}));
+    return posts;
+  }
+  window.__constructionFootprints907=function(q,type,stage,delivered){
+    const{w,cxOff}=geom904(type),cx=q.x+cxOff;
+    const b={type,stage,delivered:delivered||{}};
+    const frac=deliveredFraction907(b),pts=[];
+    for(const p of pileLayout907(q,b))pts.push(p);
+    if(stage===0){
+      for(const dx of[-w/2,w/2])for(const dy of[-70,30])
+        pts.push({x:cx+dx,y:q.y+dy,r:14});
+      for(const side of[-1,1])for(let dy=-58;dy<=30;dy+=30)
+        if((dy+58)/118<=frac)
+          pts.push({x:cx+side*(w/2-6),y:q.y+dy,r:16});
+    }
+    if(stage>=1){
+      const sx=Math.min(168,w/2+24);
+      pts.push({x:cx-sx,y:q.y+18,r:20},{x:cx+sx,y:q.y+18,r:20});
+      for(const p of skeletonPosts907(q,w,cxOff))
+        if(stage>1||frac>=p.at)pts.push(p);
+    }
+    if(stage===4){
+      if(frac>=.25)pts.push({x:q.x-132,y:q.y+72,r:18});
+      if(frac>=.75)pts.push({x:q.x-118,y:q.y+96,r:28});
+    }
+    return pts;
+  };
   function scaffold904(q,w,h,cxOff){
     /* v905 scaffold hugs the measured body sides, inside the plot
        fence; material piles flank the entrance path, never on it. */
@@ -160,7 +221,7 @@
     }
     timber904(cx,q.y-h-34,w+56,30,Math.PI/2);
   }
-  function drawPiece904(t,part,q,base,alpha){
+  function drawPiece904(t,part,q,base,alpha,reveal){
     const piece=piece904(t,part);if(!piece)return false;
     const{w,h,cxOff}=geom904(t);
     const ph=part==='walls'?h*.54:part==='roof'?h*.60:h;
@@ -170,8 +231,14 @@
       Math.abs(hero.x-(q.x+cxOff))<w*.46)
       x.globalAlpha=.42; /* hero readable behind house, city method */
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-    /* v906 roof top-aligned over walls, never pasted at base */
-    x.drawImage(piece,q.x+cxOff-w/2,part==='roof'?base-h:base-ph,w,ph);
+    /* v906 roof top-aligned over walls, never pasted at base;
+       v907 reveal crops the real piece course by course from
+       its base/eave upward, never a finished-photo pop-in */
+    const rv=reveal==null?1:Math.max(0,Math.min(1,reveal));
+    if(rv<=0){x.restore();return true}
+    const top=part==='roof'?base-h:base-ph;
+    x.drawImage(piece,0,piece.height*(1-rv),piece.width,
+      piece.height*rv,q.x+cxOff-w/2,top+ph*(1-rv),w,ph*rv);
     x.restore();return true;
   }
   function ring904(q){
@@ -206,13 +273,14 @@
        S.houseBuild.complete||!S.houseBuild.type)return;
     const b=S.houseBuild,q=plotPos(b.district,b.plot),t=b.type;
     if(dist(hero.x,hero.y,q.x,q.y)>1100)return;
-    const st=b.stage,{w,h,cxOff}=geom904(t),base=q.y+36,cx=q.x+cxOff;
+    const st=b.stage,{w,h,cxOff}=geom904(t),base=q.y+36,cx=q.x+cxOff,
+      frac907=deliveredFraction907(b);
     x.save();
     x.fillStyle='rgba(20,26,12,.30)';
     x.beginPath();x.ellipse(q.x+14,base+8,w*.48,20,0,0,7);x.fill();
     x.restore();
     if(st===0){ /* stage 1: survey + foundation + materials */
-      foundation904(q,w,cxOff);
+      foundation904(q,w,cxOff,frac907);
       for(const dx of[-w/2,w/2])for(const dy of[-70,30])
         timber904(cx+dx,q.y+dy,22,64,0);
       x.save();x.strokeStyle='rgba(255,233,168,.85)';x.lineWidth=3;
@@ -221,38 +289,42 @@
       /* v906 foundation perimeter around measured body, entrance
          gap on the path stays open */
       if(typeof drawEnvSpriteAt==='function'){
-        for(const side of[-1,1])for(let dy=-58;dy<=30;dy+=30)
+        for(const side of[-1,1])for(let dy=-58;dy<=30;dy+=30){
+          if((dy+58)/118>frac907)continue;
           drawEnvSpriteAt('stone',cx+side*(w/2-6),q.y+dy,52,
             9061+side*10+dy);
-        for(let dx=-w/2+24;dx<w/2;dx+=44)
+        }
+        for(let dx=-w/2+24;dx<w/2;dx+=44){
+          if((dx+w/2)/w>frac907)continue;
           drawEnvSpriteAt('pebbles',cx+dx,q.y-66,50,9062+dx);
+        }
       }
       deliveredPiles906(q,b);
     }else if(st===1){ /* stage 2: timber skeleton */
       foundation904(q,w,cxOff);
-      for(const dx of[-w/2+16,-w/4,0,w/4,w/2-16]){
-        if(Math.abs(cx+dx-q.x)<46)continue; /* entrance opening */
-        timber904(cx+dx,base,30,h*.82,0);
+      for(const p of skeletonPosts907(q,w,cxOff)){
+        if(frac907<p.at)continue;
+        timber904(p.x,p.y,30,h*.82,0);
       }
-      timber904(cx,base-h*.82,w,28,Math.PI/2);
-      timber904(cx-w/4,base-h*.55,22,150,.7);
-      timber904(cx+w/4,base-h*.55,22,150,-.7);
-      /* v906 back posts + side beams: a real 3D skeleton frame,
-         not a flat front row of posts */
-      for(const dx of[-w/2+16,w/2-16]){
-        timber904(cx+dx,base-64,26,h*.82,0);
+      if(frac907>=.68){
+        timber904(cx-w/4,base-h*.55,22,150,.7);
+        timber904(cx+w/4,base-h*.55,22,150,-.7);
+      }
+      if(frac907>=.80)for(const dx of[-w/2+16,w/2-16])
         timber904(cx+dx,base-h*.40,20,150,dx<0?1.18:-1.18);
-      }
-      timber904(cx,base-64-h*.82,w,24,Math.PI/2);
+      if(frac907>=.88)timber904(cx,base-64-h*.82,w,24,Math.PI/2);
+      if(frac907>=.96)timber904(cx,base-h*.82,w,28,Math.PI/2);
       scaffold904(q,w,h*.82,cxOff);
       deliveredPiles906(q,b);
     }else if(st===2){ /* stage 3: real walls of the piece */
       foundation904(q,w,cxOff);
-      drawPiece904(t,'walls',q,base);
+      for(const p of skeletonPosts907(q,w,cxOff))
+        timber904(p.x,p.y,28,h*.86,0);
+      drawPiece904(t,'walls',q,base,null,frac907);
       for(const dx of[-w/2+14,w/2-14])timber904(cx+dx,base,28,h*.86,0);
       timber904(cx,base-h*.86,w,26,Math.PI/2);
       /* v906 timber wall plate on the measured wall top */
-      timber904(cx,base-h*.54,w*.96,24,Math.PI/2);
+      if(frac907>=.82)timber904(cx,base-h*.54,w*.96,24,Math.PI/2);
       scaffold904(q,w,h*.86,cxOff);
       deliveredPiles906(q,b);
     }else if(st===3){ /* stage 4: real roof over real walls */
@@ -260,21 +332,27 @@
       const behind=hero.y<base-4&&hero.y>base-h&&
         Math.abs(hero.x-q.x)<w*.46;
       drawPiece904(t,'walls',q,base,behind?.42:1);
-      drawPiece904(t,'roof',q,base,behind?.42:1);
+      drawPiece904(t,'roof',q,base,behind?.42:1,frac907);
       /* v906 eave beam over the wall/roof seam */
-      timber904(cx,base-h*.42,w*.98,24,Math.PI/2);
+      if(frac907>=.08)timber904(cx,base-h*.42,w*.98,24,Math.PI/2);
       scaffold904(q,w,h,cxOff);
       deliveredPiles906(q,b);
-    }else{ /* stage 5: facade + yard, scaffold gone */
-      window.__drawHouse904(b.district,b.plot,q,t,true,null);
+    }else{ /* stage 5: facade + yard, scaffold until complete */
+      foundation904(q,w,cxOff);
+      const behind=hero.y<base-4&&hero.y>base-h&&
+        Math.abs(hero.x-q.x)<w*.46;
+      drawPiece904(t,'walls',q,base,behind?.42:1);
+      drawPiece904(t,'roof',q,base,behind?.42:1);
+      scaffold904(q,w,h,cxOff);
       if(typeof drawEnvSpriteAt==='function'){
-        drawEnvSpriteAt('lantern',q.x-132,q.y+72,82,4);
-        drawEnvSpriteAt('flower',q.x+132,q.y+72,80,6);
-        drawEnvSpriteAt('bench',q.x-118,q.y+96,88,8);
+        if(frac907>=.25)drawEnvSpriteAt('lantern',q.x-132,q.y+72,82,4);
+        if(frac907>=.50)drawEnvSpriteAt('flower',q.x+132,q.y+72,80,6);
+        if(frac907>=.75)drawEnvSpriteAt('bench',q.x-118,q.y+96,88,8);
       }
+      if(frac907>=.60)garden905(q);
       deliveredPiles906(q,b);
     }
-    if(st<4)ring904(q);
+    ring904(q); /* v907 construction ring every stage */
     label(q.x,base-h-34,'🏗️ '+HOUSE_TYPES[t-1]+
       ' — مرحله '+fa(Math.min(5,st+1))+' از ۵','#ffd75e',20,true);
   };
@@ -288,5 +366,7 @@
     constructionStages5:true,scaffoldGoneFacade:true,
     roofTopAligned906:true,deliveredPiles906:true,
     foundationPerimeter906:true,skeletonFrame906:true,
+    progressiveAssembly907:true,remainingPiles907:true,
+    scaffoldUntilFacadeComplete907:true,sharedFootprints907:true,
     extraButton:false,newSql:false,richCityV291Applied:false};
 })();

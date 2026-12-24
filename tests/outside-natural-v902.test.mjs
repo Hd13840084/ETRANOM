@@ -3,8 +3,8 @@ import fs from 'node:fs';
 const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-natural-v902.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-house-construction-v906/);
-assert.match(idx,/FPS — • v906/);
+assert.match(idx,/2026-12-24-outside-house-progressive-v907/);
+assert.match(idx,/FPS — • v907/);
 assert.match(idx,/outside-natural-v902\.js\?v=903/);
 /* black-screen root: deferred scripts ready, auth always released,
    scene/minimap/findNear faults isolated from the FPS-only page */

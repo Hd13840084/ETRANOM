@@ -19,7 +19,11 @@
    cache key includes delivered materials, the live label shows
    delivered progress, and from the walls stage the threshold
    itself is solid so the hero stops at the platform instead
-   of walking into the unfinished body. No extra button,
+   of walking into the unfinished body. v907 collision reads
+   the same shared footprint table that draws the progressive
+   assembly, so a pile/post/stone is solid exactly where seen
+   and incorporated material leaves no invisible wall.
+   No extra button,
    no new state, no new SQL, rich-city v291 NOT applied. */
 (function(){
   const cache905=new Map();
@@ -213,23 +217,24 @@
   const prevSolid905=solidAt;
   const solidMemo905=new Map();
   function constructionSolid905(px,py,q,type,stage){
+    if(typeof window.__constructionFootprints907==='function')
+      return window.__constructionFootprints907(q,type,stage,
+        S.houseBuild?S.houseBuild.delivered:null)
+        .some(p=>dist(px,py,p.x,p.y)<p.r);
     if(typeof window.__houseGeom904!=='function')return false;
     const g=window.__houseGeom904(type),cx=q.x+g.cxOff;
     const sx=Math.min(168,g.w/2+24);
-    const pts=[[cx-sx,q.y+18,20],[cx+sx,q.y+18,20],
-      [q.x-132,q.y+72,26],[q.x+132,q.y+72,26],[q.x+158,q.y+58,24]];
-    if(stage===0)for(const dx of[-g.w/2,g.w/2])
-      for(const dy of[-70,30])pts.push([cx+dx,q.y+dy,14]);
-    if(stage>=1)for(const dx of[-g.w/2+16,-g.w/4,0,g.w/4,g.w/2-16]){
-      if(Math.abs(cx+dx-q.x)<46)continue; /* entrance opening */
-      pts.push([cx+dx,q.y+36,19]);
-    }
+    const pts=[[cx-sx,q.y+18,20],[cx+sx,q.y+18,20]];
     return pts.some(p=>dist(px,py,p[0],p[1])<p[2]);
   }
   solidAt=function(px,py){
     const bucket=Math.floor(T*8);
+    const deliveredKey907=S.houseBuild?
+      Object.keys(S.houseBuild.delivered||{}).sort()
+        .map(k=>k+':'+S.houseBuild.delivered[k]).join(','):'';
     const memoKey=scene+'|'+bucket+'|'+Math.round(px/4)+'|'+
-      Math.round(py/4)+'|'+(S.houseBuild?S.houseBuild.stage:-1);
+      Math.round(py/4)+'|'+(S.houseBuild?S.houseBuild.stage:-1)+
+      '|'+deliveredKey907;
     const hit=solidMemo905.get(memoKey);
     if(hit!==undefined)return hit;
     let result=null;
@@ -271,7 +276,8 @@
     stonePathGateOpen:true,gardenBedSoft:true,
     constructionFootprintsExact:true,entranceOpeningKept:true,
     deliveredCacheKey906:true,deliveredLabel906:true,
-    constructionThreshold906:true,
+    constructionThreshold906:true,sharedFootprints907:true,
+    progressiveCollision907:true,
     labelsLive:true,heroBehindFadeKeyed:true,
     extraButton:false,newSql:false,richCityV291Applied:false,
     cacheSize:()=>cache905.size};

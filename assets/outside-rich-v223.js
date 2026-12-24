@@ -443,5 +443,5 @@ const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
 if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&(dist(px,py,pq.x-138,pq.y+112)<15||dist(px,py,pq.x+112,pq.y+132)<14||dist(px,py,pq.x-118,pq.y+58)<30||dist(px,py,pq.x+128,pq.y+64)<22||dist(px,py,pq.x-64,pq.y+158)<15||dist(px,py,pq.x+64,pq.y+158)<15))return true; /* v894 drawn yard lantern/flower/bench/barrel + gate lantern footprints, garden soft, gate/path open */
 const building891=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
 if(((occ||mine)&&(mine?myPlot().type:occ.house_type)>0||building891)&&fx<150&&fy>-18&&fy<40&&!(fx<44&&fy>6))return true; /* v903 house/construction body footprint, entrance corridor + yard + behind open */
-if(building891&&(dist(px,py,pq.x-178,pq.y+18)<18||dist(px,py,pq.x+178,pq.y+18)<18||dist(px,py,pq.x-132,pq.y+72)<24||dist(px,py,pq.x+132,pq.y+72)<24))return true} /* v903 scaffold posts + material piles solid */
+if(building891&&window.__constructionFootprints907&&window.__constructionFootprints907(pq,S.houseBuild.type,S.houseBuild.stage,S.houseBuild.delivered).some(p=>dist(px,py,p.x,p.y)<p.r))return true} /* v907 drawn construction footprints only, no fixed invisible circles */
 return false};
