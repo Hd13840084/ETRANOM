@@ -1,3 +1,4 @@
+/* v1034 faster/better: SDK modulepreload during parse, claim hedges 0/400/1000ms, token warm on panel, texSig/chunkSuffix memoised, label blit without save/restore, fewer low-FPS sim/minimap/near costs. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1033 faster/better: instant local-hero entry (no account/deferred wait), hedged idempotent claim, idle-only ground prefetch; live v1031 FPS6-18 avg8-16, plot bridge crossed, entrance lantern/post base stuck, rail not crossed, yellow oval separate/floating at north entrance, ring under feet, no dark hero shadow, black/brown oval pits on grass, plot49 buy200 view-only coins506. Roots: active map-root ring was faint ellipse, entry return post+inward lantern sat in bridge mouth, district tint/garden/pad textures too dark. Now polygon shadow/ring, mouth post deleted + lantern on rail post, ground tints lightened. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
    v1032 faster entry/purchase/FPS; v1031 live v1028: entry timeout then online, outside stayed, FPS city2-3 outside3-6, main bridge flat/camber unclear, rails low, quarter label over hero name, no shadow under hero, black ovals grass/garden, quarter panel opened/closed with no buy button seen. Roots: rails were straight chords at 58/34px and deck rows flat rectangles, hero name plate bypassed label999 boxes, quarter panel never offered its nearest empty plot, hero contact shadow too faint/small, ground tint patches still dark ovals. Now taller curved rails/posts following camber, sloped deck rows, hero name reserved in label stack, quarter/district panels offer nearest empty plot claim instantly (existing claimPlot, no extra screen button), stronger directional hero shadow, ground patches lightened/irregular, FPS light start kept. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
    v1028 live v1025/v1026/v1027: FPS2-13, destination ring
@@ -590,10 +591,10 @@ v1022 Eron bridges still warped/unnatural, too few,
         return false; /* edge label never clipped/detached */
     }
     labelBoxes1018.push([lx1028,ly,spr.c.width]);
-    x.save();x.globalAlpha=1;
+    const alpha1034=x.globalAlpha;x.globalAlpha=1;
     x.drawImage(spr.c,lx1028-spr.c.width/2,
       ly-(spr.fs||fs)*1.24-4);
-    x.restore();return true;
+    x.globalAlpha=alpha1034;return true; /* v1034 no save/restore per label */
   }
   if(typeof label==='function'){
     const prevLabel1028=label;
@@ -1100,11 +1101,19 @@ v1022 Eron bridges still warped/unnatural, too few,
     return img&&typeof plateReady==='function'&&
       plateReady(img)?img:null;
   }
+  let texSigCache1034={at:0,sig:''};
   function texSig996(){
-    return Object.keys(TEXIMG).map(k=>{
+    /* v1034 memoised: Object.keys+plateReady ran per chunk
+       per frame in chunkSuffix (FPS) */
+    const now1034=Date.now();
+    if(now1034-texSigCache1034.at<400)
+      return texSigCache1034.sig;
+    const sig1034=Object.keys(TEXIMG).map(k=>{
       const o=TEXIMG[k];
       return o&&typeof plateReady==='function'&&
         plateReady(o)?'1':'0'}).join('');
+    texSigCache1034={at:now1034,sig:sig1034};
+    return sig1034;
   }
   const patternCache996=new WeakMap();
   function fillTex996(g,tile,x0,y0,x1,y1){
@@ -1692,9 +1701,17 @@ v1022 Eron bridges still warped/unnatural, too few,
   function groundScale1008(){
     return typeof perfScale!=='undefined'&&perfScale<.5?.5:1;
   }
+  let chunkSuffixCache1034={at:0,sig:''};
   function chunkSuffix1021(){
-    return '|'+texSig996()+'|'+occSig999()+'|'+
+    /* v1034 memoised 250ms: suffix built per visible chunk
+       per frame was pure string/FPS waste */
+    const now1034=Date.now();
+    if(now1034-chunkSuffixCache1034.at<250)
+      return chunkSuffixCache1034.sig;
+    const sig1034='|'+texSig996()+'|'+occSig999()+'|'+
       (fenceReady996()?'env':'noenv');
+    chunkSuffixCache1034={at:now1034,sig:sig1034};
+    return sig1034;
   }
   function groundChunk996(cx,cy,forceScale1020){
     const scale1008=forceScale1020||groundScale1008();
@@ -4677,13 +4694,13 @@ v1022 Eron bridges still warped/unnatural, too few,
     const attempt1033=async()=>{
       try{
         const r=await rpc1029('etranom_outside_claim_v217',
-          {p_district:d,p_plot:p,p_name:profileName},3000);
+          {p_district:d,p_plot:p,p_name:profileName},2600);
         if(!r.error)return{ok:true,data:r.data};
         return{ok:false,error:r.error};
       }catch(e){return{ok:false,error:e}}
     };
     const run1033=async()=>{
-      const delays1033=[0,650,1500].slice(0,Math.max(1,tries));
+      const delays1033=[0,400,1000] /* v1034 hedges start sooner, first success wins */.slice(0,Math.max(1,tries));
       let cancelled1033=false;
       const pending1033=delays1033.map((delay,i)=>
         wait1029(delay).then(()=>cancelled1033?
@@ -4723,6 +4740,23 @@ v1022 Eron bridges still warped/unnatural, too few,
     return r;
   }
   function warmFlush1029(){
+    /* v1034 expired token refreshes while panel is open, so
+       the buy tap never waits on a JWT round-trip */
+    try{
+      if(typeof window!=='undefined'&&
+         window.__etranomRefresh1030){
+        for(let i=0;i<localStorage.length;i++){
+          const k=localStorage.key(i);
+          if(!k||!/^sb-.*-auth-token$/.test(k))continue;
+          const v=JSON.parse(localStorage.getItem(k)||'null');
+          const ses=v&&(v.currentSession||v.session||v);
+          if(ses&&ses.expires_at&&
+             ses.expires_at*1000<=Date.now()+60000)
+            window.__etranomRefresh1030();
+          break;
+        }
+      }
+    }catch(e){}
     if(typeof proofFlush292!=='function')return;
     if(warm1029&&Date.now()-warmAt1029<20000)return;
     warmAt1029=Date.now();
@@ -4873,7 +4907,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     noBlockingFlush:true,attemptTimeout:true,
     transientOnlyRetry:true,idempotentRetry:true,
     insufficientFlushRetry:true,lostResponseRecovery:true,
-    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,
+    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,
     buttonInstant:true,carpenterImmediate:true,
     mapRefreshBackground:true,extraButton:false,newSql:false};
 })();
