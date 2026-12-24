@@ -546,24 +546,14 @@
     const tile=texture981('stone',60,90);
     const ax0=Math.min(x0,x1),ax1=Math.max(x0,x1);
     const ay0=Math.min(y0,y1),ay1=Math.max(y0,y1);
-    g.save();g.beginPath();
-    if(g.roundRect)g.roundRect(ax0,ay0,ax1-ax0,ay1-ay0,20);
-    else g.rect(ax0,ay0,ax1-ax0,ay1-ay0);
+    /* v993 square segment ends: rounded corners scalloped
+       every join into a grass notch (live disjoint roads) */
+    g.save();g.beginPath();g.rect(ax0,ay0,ax1-ax0,ay1-ay0);
     g.clip();
     fillTex981(g,tile,ax0-60,ay0-90,ax1+60,ay1+90,60,90);
     g.restore();
-    /* clean defined edge on the long sides only, so no line
-       ever cuts across a junction */
-    g.save();g.strokeStyle='rgba(96,72,40,.38)';g.lineWidth=3;
-    g.beginPath();
-    if(vertical){
-      g.moveTo(ax0+1.5,ay0);g.lineTo(ax0+1.5,ay1);
-      g.moveTo(ax1-1.5,ay0);g.lineTo(ax1-1.5,ay1);
-    }else{
-      g.moveTo(ax0,ay0+1.5);g.lineTo(ax1,ay0+1.5);
-      g.moveTo(ax0,ay1-1.5);g.lineTo(ax1,ay1-1.5);
-    }
-    g.stroke();g.restore();
+    /* v993 long-side edge strokes deleted: they crossed every
+       junction as straight join seams on the live road */
   }
   function splitSeg991(a0,a1,cuts){
     let segs=[[Math.min(a0,a1),Math.max(a0,a1)]];
@@ -580,9 +570,16 @@
   }
   function roadBlockers991(vx0,vy0,vx1,vy1){
     const out=[];
+    /* v993 ROOT disjoint roads: blockers were the whole body
+       projection (base-h*.82), so every hall/decorative house
+       north of a street cut a grass gap across that street
+       even though its ground footprint sits south of it.
+       A road is clipped only at the ground footprint band;
+       the sprite itself covers the road behind it, exactly
+       like city/settlement ground under a piece. */
     const add=(cx,base,w,h)=>{
       const b={x0:cx-w*.44,x1:cx+w*.44,
-        y0:base-h*.82,y1:base+8};
+        y0:base-36,y1:base+8};
       if(b.x1>vx0-200&&b.x0<vx1+200&&
          b.y1>vy0-200&&b.y0<vy1+200)out.push(b)};
     for(let d=1;d<=10;d++){
@@ -619,6 +616,21 @@
     add(TX-30,TY,400,640);
     {const wg=pieceGeom983(['root',[185,605,545,945],.75]);
      add(WX,WY,wg.w,wg.h)}
+    /* v993 gate was absent from road blockers: the last street
+       ran through/over the gate building and the vertical road
+       reached its roof. Clip both gate sides by the drawn
+       projection, keep only the arch corridor stone open. */
+    for(const sgn993 of[-1,1]){
+      const b={x0:OUT_W/2+(sgn993<0?-208:64),
+        x1:OUT_W/2+(sgn993<0?-64:208),
+        y0:OUT_H-560,y1:OUT_H-392};
+      if(b.x1>vx0-200&&b.x0<vx1+200&&
+         b.y1>vy0-200&&b.y0<vy1+200)out.push(b)}
+    /* plaza fountain basin footprint, path around open */
+    {const b={x0:OUT_W/2-132,x1:OUT_W/2+132,
+       y0:OUT_H/2-4,y1:OUT_H/2+112};
+     if(b.x1>vx0-200&&b.x0<vx1+200&&
+        b.y1>vy0-200&&b.y0<vy1+200)out.push(b)}
     return out;
   }
   function stoneSeg991(g,x0,y0,x1,y1,vertical,blockers){
@@ -777,7 +789,7 @@
         for(const p of activePlots959(d)){
           const q=plotPos(d,p);
           if(q.x+260<vx0||q.x-260>vx1||
-             q.y+560<vy0||q.y-220>vy1)continue;
+             q.y+505<vy0||q.y+30>vy1)continue; /* v993 segment bounds, not ring proximity */
           /* v982 hard yard ellipse + tint rectangle deleted:
              the house apron is the scene's own empty ground and
              yard props are separate depth entities, like city */
@@ -811,13 +823,13 @@
       for(let q=1;q<=5;q++){
         if(hallsApi&&hallsApi.hall){
           const a=hall964(d,q);
-          if(a.ring.y>vy0-400&&a.ring.y<vy1+400)
-            stoneL986(a.ring.x,a.baseY,r.x+r.w/2,a.ring.y+120);
+          /* v993 ring-proximity cull cut the leg at chunk
+             borders (east branches ended in grass) */
+          stoneL986(a.ring.x,a.baseY,r.x+r.w/2,a.ring.y+120);
         }
         if(detail&&detail.building)for(const side of[-1,1]){
           const b=building964(d,q,side);
-          if(b.ring.y>vy0-400&&b.ring.y<vy1+400)
-            stoneL986(b.ring.x,b.baseY,r.x+r.w/2,b.ring.y+110);
+          stoneL986(b.ring.x,b.baseY,r.x+r.w/2,b.ring.y+110);
         }
       }
     }
@@ -1854,7 +1866,8 @@
       x.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
     }
     x.restore();x.globalAlpha=1;
-    if(typeof moveTarget!=='undefined'&&moveTarget){
+    if(typeof moveTarget!=='undefined'&&moveTarget&&
+       !(typeof joyVec!=='undefined'&&joyVec&&(joyVec.x||joyVec.y))){
       let dest991=moveTarget;
       while(dest991.final)dest991=dest991.final;
       ring959(dest991.x,dest991.y,30); /* v991 destination
@@ -2398,10 +2411,66 @@
     while(dest.final)dest=dest.final;
     return Math.round(dest.x)+','+Math.round(dest.y);
   }
+  /* v993 hero on city roof/gate wall: city collision was the
+     whole body, but click routing sidesteps and the index
+     depenetration spiral could land the hero north of the
+     body, semi-transparent on the roof. Same exact work as
+     outside: ground a hero found inside a drawn body at its
+     measured entrance front, and sweep the movement segment
+     so no step jumps a body/wall. */
+  function cityBody993(px,py){
+    if(scene!=='city'&&!(typeof SETTLEMENTS!=='undefined'&&
+       SETTLEMENTS[scene]))return null;
+    const tab=window.__physicalTable847;
+    if(!tab||typeof placeBuildings!=='function')return null;
+    for(const b of placeBuildings()){
+      const t=tab.table(b);if(!t)continue;
+      if(px>t.body.x0&&px<t.body.x1&&py>t.body.top&&
+         py<t.body.base+2&&
+         !(Math.abs(px-t.entranceX)<42&&py>t.body.base-64))
+        return t;
+    }
+    return null;
+  }
   if(typeof moveHero==='function'){
     const prevMove980=moveHero;
     moveHero=function(dt){
-      if(scene!=='outside')return prevMove980(dt);
+      /* v993 destination ring lived on after joystick took
+         over: any real joystick vector cancels click-move
+         before movement and before the ring is drawn */
+      if(typeof joyVec!=='undefined'&&joyVec&&(joyVec.x||joyVec.y)&&
+         typeof moveTarget!=='undefined'&&moveTarget){
+        moveTarget=null;stuck991.key='';
+      }
+      if(scene!=='outside'){
+        const t993=cityBody993(hero.x,hero.y);
+        if(t993){hero.x=t993.entranceX;
+          hero.y=t993.body.base+54;hero.vx=0;hero.vy=0;
+          if(typeof solidAt==='function'&&solidAt(hero.x,hero.y))
+            for(const dy993 of[96,140,196,260])
+              if(!solidAt(t993.entranceX,t993.body.base+dy993)){
+                hero.y=t993.body.base+dy993;break}}
+        const ox993=hero.x,oy993=hero.y;
+        const startFree993=typeof solidAt!=='function'||
+          !solidAt(ox993,oy993);
+        prevMove980(dt);
+        if(startFree993&&(hero.x!==ox993||hero.y!==oy993)){
+          const steps993=Math.max(1,Math.ceil(
+            Math.hypot(hero.x-ox993,hero.y-oy993)/12));
+          let lx993=ox993,ly993=oy993;
+          for(let i993=1;i993<=steps993;i993++){
+            const px993=ox993+(hero.x-ox993)*i993/steps993;
+            const py993=oy993+(hero.y-oy993)*i993/steps993;
+            if(cityBody993(px993,py993)||
+               (typeof solidAt==='function'&&solidAt(px993,py993))){
+              hero.x=lx993;hero.y=ly993;
+              hero.vx*=.18;hero.vy*=.18;break;
+            }
+            lx993=px993;ly993=py993;
+          }
+        }
+        return;
+      }
       routeFence991();
       const ox=hero.x,oy=hero.y;
       prevMove980(dt);
@@ -2492,6 +2561,69 @@
         if(typeof toast==='function')
           toast('🏰 به شهر خاکستر برگشتی.');
       }
+    };
+  }
+  /* v993 click on a drawn body/roof goes to its measured
+     entrance front, never inside/behind it (live: click path
+     to tower stopped early on grass, city click climbed the
+     purple house roof). Same rule city, settlements, outside. */
+  if(typeof freeTarget552==='function'&&!window.__freeTarget993){
+    window.__freeTarget993=true;
+    const prevFree993=freeTarget552;
+    freeTarget552=function(px,py){
+      const front993=(ex,ey)=>{
+        for(const dy993 of[0,42,86,142,206])
+          if(typeof solidAt!=='function'||!solidAt(ex,ey+dy993))
+            return{x:ex,y:ey+dy993};
+        return{x:ex,y:ey}};
+      const t993=cityBody993(px,py);
+      if(t993)return front993(t993.entranceX,t993.body.base+54);
+      if(scene==='outside'){
+        if(Math.abs(px-(TX-30))<196&&py>TY-520&&py<TY+6)
+          return front993(TX-34,TY+54);
+        if(Math.abs(px-WX)<225&&py>WY-376&&py<WY+6)
+          return front993(WX+128,WY+54);
+        if(Math.abs(px-OUT_W/2)<208&&
+           py>OUT_H-560&&py<OUT_H-392)
+          return front993(OUT_W/2,OUT_H-353);
+        for(const d of nearDistricts959(px,py))
+          for(const q of quartersNear959(d,py)){
+            if(hallsApi&&hallsApi.hall){
+              const a=hall964(d,q);
+              if(Math.abs(px-a.x)<a.w*.44&&
+                 py>a.baseY-a.h*.78&&py<a.baseY+8)
+                return front993(a.ring.x,a.ring.y+54);
+            }
+            if(detail&&detail.building)
+              for(const side of[-1,1]){
+                const b=building964(d,q,side);
+                if(Math.abs(px-b.x)<b.w*.44&&
+                   py>b.baseY-b.h*.78&&py<b.baseY+8)
+                  return front993(b.ring.x,b.ring.y+54);
+              }
+          }
+        const pq993=typeof plotAt==='function'?plotAt(px,py):null;
+        if(pq993&&pq993.d<640){
+          const occ993=(typeof outsidePlots!=='undefined'?
+            outsidePlots:[]).find(v=>
+            v.district===pq993.district&&v.plot===pq993.plot);
+          const mine993=myPlot()&&
+            myPlot().district===pq993.district&&
+            myPlot().plot===pq993.plot;
+          const type993=mine993?myPlot().type:
+            (occ993?occ993.house_type:0);
+          if(type993>0){
+            const geo993=houseGeom980(type993);
+            const cx993=pq993.x+(mine993&&S.houseBuild?
+              (S.houseBuild.place||0)*28:0);
+            if(Math.abs(px-cx993)<geo993.w*.44&&
+               py>pq993.y+36-geo993.h*.80&&py<pq993.y+44)
+              return front993(
+                cx993+(geo993.entrance-.5)*geo993.w,pq993.y+96);
+          }
+        }
+      }
+      return prevFree993(px,py);
     };
   }
   window.__outside991={splitSeg991,bodySolid991,gateWalk991,
@@ -2750,6 +2882,18 @@
       return st;
     };
   }
+  window.__outsideReset993={
+    roadFootprintClip993:true,gateRoadSidesClipped993:true,
+    archCorridorStone993:true,squareRoadJoins993:true,
+    roadSeamStrokesDeleted993:true,chunkBorderPaths993:true,
+    cityHeroGrounded993:true,citySweptBody993:true,
+    clickBodyToEntrance993:true,joystickCancelsDestination993:true,
+    polishedSpriteHousesTower993:true,
+    mapRedesignedCitySettlementWork993:true,
+    stageDesignAtStageStart993:true,
+    tenPlotsPerDistrict993:true,districtsConnectedDistinct993:true,
+    gapsOpen993:true,invisibleWallsDeleted993:true,
+    extraButton:false};
   window.__outsideReset992={bridgeAxisOnAvenue992:true,
     bridgeContactShadow992:true,npcGroundedOpenFloor992:true,
     chunkPrefetchIdle992:true,fpsDipRoot992:true,
