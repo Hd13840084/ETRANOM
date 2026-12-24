@@ -24,7 +24,7 @@ assert((html.match(/entranceAnim=null;heroAlpha=1/g)||[]).length>=2,
   'travel+restore reset fade');
 assert(html.includes('place+minimap sync on restore'));
 /* clearer canvas, readable minimap, prompt clarity return */
-assert(html.includes('perfScale=(innerWidth*innerHeight>1200000?.45:.8)'));
+assert(html.includes('perfScale=(innerWidth*innerHeight>1200000?.38:.65)'));
 assert(html.includes('W*H>1200000?380000:650000'));
 assert(html.includes('#mini canvas{width:150px;height:116px}'));
 assert(html.includes('now-perfGood871>1500'),'clarity returns promptly');

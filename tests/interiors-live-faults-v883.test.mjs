@@ -3,11 +3,11 @@ import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
 const s=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
 const m=fs.readFileSync('assets/map-root-v820.js','utf8');
-assert(idx.includes('FPS — • v890'));
-assert(idx.includes('assets/settlement-interiors-v721.js?v=883'));
-assert(idx.includes('assets/map-root-v820.js?v=883'));
+assert(idx.includes('FPS — • v902'));
+assert(idx.includes('assets/settlement-interiors-v721.js?v=902'));
+assert(idx.includes('assets/map-root-v820.js?v=902'));
 /* full-room geometry, exact city coordinates */
-assert(s.includes('const PLATE_Y861=0,PLATE_H861=1760,SCALE861=152'));
+assert(s.includes('const PLATE_Y861=0,PLATE_H861=1760,SCALE861=136'));
 assert(!s.includes('PLATE_Y861=352'));
 assert(s.includes('fullRoomGeometry883:true'));
 assert(s.includes('directDepth883:true'));
@@ -50,6 +50,6 @@ assert(idx.includes('if(a.t>=.36)'));
 assert(idx.includes('if(a.t>=.24)entranceAnim=null'));
 /* large pieces culled by bounds, not centre: no brown void */
 assert(m.includes('boundsCull883:true'));
-assert.equal((m.match(/w:\(box\[2\]-box\[0\]\)\*sx/g)||[]).length,2);
+assert.equal((m.match(/w:\(box\[2\]-box\[0\]\)\*sx/g)||[]).length,3);
 assert(m.includes('e.x+hw>vx0&&e.x-hw<vx1'));
 console.log('interiors-live-faults-v883 ok: full-room geometry 16, direct depth, animal open floor, bakery entry, farmhouse keeper, fast exit, bounds cull');

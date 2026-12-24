@@ -176,7 +176,10 @@
     if(scene==='outside'&&typeof drawEnvSpriteAt==='function')
       for(const p of near901(hero.x,hero.y,1500))
         out.push({y:p.y,x:p.x,piece:true,
-          f:()=>drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)});
+          f:()=>{drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed);
+            if(p.type==='stone'&&dist(hero.x,hero.y,p.x,p.y)<560)
+              label(p.x,p.y-118,GARDEN901[p.district-1][0],
+                '#7affa8',19,true)}}); /* v902 shrine labelled, panel findable */
     return out;
   };
   const prevSolid901=solidAt;
@@ -193,16 +196,21 @@
     if(scene!=='outside'||entranceAnim)return prev;
     /* person, errand post, landmark, house, workshop, gate and a
        plot you stand at win; the garden wins over the common board */
-    if(prev&&prev.type!=='outsideCommon898'&&prev.type!=='plot')
-      return prev;
+    /* v902 garden reachable: a nearer shrine wins over the common
+       board, errand post and a plot merely nearby; a person, house,
+       workshop, gate, landmark or the plot you stand in still win */
+    if(prev&&!['outsideCommon898','outsideErrand899','plot']
+        .includes(prev.type))return prev;
     let best=null,bd=1e18;
     for(let d=1;d<=10;d++){
       const s=shrine901(d),dd=dist(hero.x,hero.y,s.x,s.y);
       if(dd<bd){bd=dd;best=d}
     }
-    if(!best||bd>=150)return prev;
+    if(!best||bd>=195)return prev;
     if(prev&&prev.type==='plot'&&
-       dist(hero.x,hero.y,prev.x,prev.y)<200)return prev;
+       dist(hero.x,hero.y,prev.x,prev.y)<120)return prev;
+    if(prev&&prev.type==='outsideErrand899'&&prev.x!==undefined&&
+       dist(hero.x,hero.y,prev.x,prev.y)<bd)return prev;
     const s=shrine901(best),q=sanitize901();
     return{type:'outsideGarden901',district:best,x:s.x,y:s.y,
       label:(q?'🌿 ':'✋ ')+GARDEN901[best-1][0]+

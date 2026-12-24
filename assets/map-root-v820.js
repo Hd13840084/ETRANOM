@@ -89,8 +89,12 @@
   img(CITY.empty);img(CITY.plate);
   /* v849 settlements preload now: idle delay left Ironhollow a
      brown void with a floating cat on first entry */
-  setTimeout(()=>{for(const k in SETTLE.scenes){
-    img(SETTLE.scenes[k].empty);img(SETTLE.scenes[k].plate)}},5000); /* v890 settlement plates warm after entry; gate warm loads destination */
+  /* v902 entry FPS: settlement pairs warm one scene at a time long
+     after entry; the gate warm still loads the chosen destination
+     immediately, so first paint there is never a void. */
+  ['grainfield','rootwood','ironhollow'].forEach((k,i)=>
+    setTimeout(()=>{img(SETTLE.scenes[k].empty);
+      img(SETTLE.scenes[k].plate)},15000+i*7000));
   const pieceCache=new Map();
   function pieceCanvas(plate,box){
     const key=plate.src+'|'+box.join(',');
@@ -123,7 +127,7 @@
     const [x0,y0,x1,y1]=box,dx=x0*sx,dy=y0*sy,dw=(x1-x0)*sx,dh=(y1-y0)*sy;
     const behind=hero.x>dx&&hero.x<dx+dw&&
       hero.y>dy+dh*.30&&hero.y<dy+dh-6;
-    x.save();if(behind)x.globalAlpha=.55; /* v849 hero readable behind dome/gate/inn, no semi-transparent ghost */
+    x.save();if(behind&&!box.noFade902)x.globalAlpha=.42; /* v902 hero readable behind roof/gate, exact city/settlement fade */
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
     x.drawImage(pieceCanvas(plate,box),dx,dy,dw,dh);x.restore()}
   function drawGround(empty,cam,mw,mh,sx,sy,bg,plate){
@@ -199,6 +203,59 @@
        brown empty-ground hole at the screen edge */
       const hw=(e.w||0)/2,hh=e.h||0;
       if(e.y>vy0&&e.y-hh<vy1&&e.x+hw>vx0&&e.x-hw<vx1)e.f()}}
+  /* v902 baked plate bodies: fences, garden, animal pen, barrels,
+     hay/cart/trough, hives/logs, crates/statues/tables are visible
+     in the empty ground, so they are footprint collision AND front
+     depth strips cut from the same plate. Paths/gates stay open;
+     no invisible wall, no walking through a drawn fence/barrel. */
+  const BAKED902={
+   grainfield:{seg:[[475,150,610,150],[835,150,1165,150],
+     [1165,150,1345,330],[1345,330,1345,470],[55,760,55,900],
+     [55,900,150,1010],[855,775,1015,725],[1015,725,1165,805],
+     [1165,805,985,915],[985,915,855,855],[855,855,855,775],
+     [425,1045,605,1125],[605,1125,605,1215],[605,1215,505,1285],
+     [505,1285,425,1190],[425,1190,425,1045],[455,1325,645,1325],
+     [760,1085,760,1245],[760,1245,865,1335],[865,1335,1135,1285],
+     [1135,1285,1335,1175],[1335,1175,1335,1085],[760,1085,940,1015]],
+    ell:[[855,390,24,16],[1035,650,24,16],[1165,735,24,16],
+     [215,765,34,20],[390,690,55,34],[330,765,55,34],[855,925,70,38],
+     [925,1125,48,26],[945,1065,55,34],[1160,1190,38,24],
+     [345,1225,24,16],[620,625,42,20],[825,625,42,20],
+     [620,735,42,20],[825,735,42,20]],
+    depth:[[845,790,1175,925],[415,1110,620,1295],
+     [745,1150,1345,1345],[195,735,270,790],[830,360,880,410],
+     [1010,620,1060,670],[1140,705,1190,755]]},
+   rootwood:{seg:[[790,505,1010,585],[1010,585,1085,655],
+     [790,505,790,585],[610,1040,760,1180],[760,1180,1130,1210],
+     [205,1160,390,1105],[205,1215,390,1160]],
+    ell:[[150,1160,105,55],[390,1260,105,55],[895,790,34,24],
+     [850,850,34,24],[1095,835,34,24],[1145,865,34,24],
+     [1180,915,34,24],[690,1065,34,24],[760,1095,34,24],
+     [915,1145,34,24],[590,320,80,36],[760,430,80,36],
+     [475,475,38,24],[1135,545,28,18],[1105,1015,38,24],
+     [965,1085,38,24],[625,760,55,26],[590,845,55,26]],
+    depth:[[780,560,1095,675],[600,1030,1140,1225],
+     [660,1030,960,1180],[820,760,1210,945]]},
+   ironhollow:{seg:[],
+    ell:[[600,430,28,18],[390,500,42,26],[565,535,42,26],
+     [800,345,62,38],[930,445,42,34],[1285,500,42,34],
+     [850,655,48,28],[1010,655,48,28],[300,1045,70,40],
+     [190,1065,62,38],[330,1175,62,38],[505,1195,62,38],
+     [820,1145,38,24],[955,1165,38,24],[1090,1085,95,34],
+     [1245,1015,95,34]],
+    depth:[[760,300,850,390],[900,400,1320,560],
+     [140,1000,580,1240],[790,1090,980,1200],[1030,980,1330,1120]]}};
+  function bakedSolid902(sceneId,px,py,sx,sy){
+    const d=BAKED902[sceneId];if(!d)return false;
+    const qx=px/sx,qy=py/sy;
+    for(const e of d.ell)
+      if(((qx-e[0])/e[2])**2+((qy-e[1])/e[3])**2<1)return true;
+    for(const g of d.seg){
+      const dx=g[2]-g[0],dy=g[3]-g[1],L=dx*dx+dy*dy||1;
+      const t=Math.max(0,Math.min(1,
+        ((qx-g[0])*dx+(qy-g[1])*dy)/L));
+      if(Math.hypot(qx-(g[0]+dx*t),qy-(g[1]+dy*t))<11)return true}
+    return false}
   drawCity=function(cam){
     const sx=WORLD.w/CITY.pw,sy=WORLD.h/CITY.ph;
     const empty=img(CITY.empty),plate=img(CITY.plate);
@@ -234,6 +291,12 @@
       const box=d.boxes[key];
       ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
         f:()=>{if(bothReady)drawPiece(plate,box,sx,sy)}})}
+    if(bothReady&&BAKED902[scene])
+      for(const box of BAKED902[scene].depth){
+        const strip=box.slice();strip.noFade902=true;
+        ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,
+          w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
+          f:()=>drawPiece(plate,strip,sx,sy)})}
     livingEnts(ents,scene);runEnts(ents,cam);
     for(const b of placeBuildings())
       if(near&&near.type==='entrance'&&near.b.id===b.id)
@@ -304,6 +367,7 @@
         if(dist(px,py,st.gate[0]+s,st.gate[1]+16)<24)return true;
       if(((px-st.center[0])/134)**2+
          ((py-(st.center[1]+30))/60)**2<1)return true;
+      if(bakedSolid902(scene,px,py,sx,sy))return true; /* v902 fence/garden/pen/barrel bodies */
       for(const n of placeNpcs())
         if(dist(px,py,n.x,n.y)<34)return true;
       return false}
@@ -387,7 +451,7 @@
       if(!want||want[0]===have)return;
       const key='etranom-badge-'+want[0];
       const last=+sessionStorage.getItem(key)||0;
-      if(Date.now()-last<3000)return; /* v890 badge mismatch retries promptly */
+      if(Date.now()-last<1500)return; /* v902 badge mismatch retries promptly */
       sessionStorage.setItem(key,String(Date.now()));
       const u=new URL(location.href);
       u.searchParams.set('cb',want[0]+'-'+Date.now());
@@ -398,6 +462,6 @@
     templeReal:true,enchanterReal:true,duplicateDraw:false,
     invisibleEnvCollision:false,labelAntiOverlap:true,
     nearestCatOnly:true,heroRingFrontBack:true,badgeUrlMatch:true,
-    fpsP10:true,lazySettlements:true,richCityV291Applied:false,
+    fpsP10:true,lazySettlements:true,bakedBodies902:true,roofGateFade902:.42,richCityV291Applied:false,
     interiorV721Applied:true,newSql:false,extraButton:false};
 })();

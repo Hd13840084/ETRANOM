@@ -17,10 +17,10 @@
    never stretched, top wall extended from own plate), drawn
    once full-room with NOTHING over it, GEO16 solids drive
    collision lower footprint + depth front strip at exact coords
-   + minimap, keeper/guest measured open floor, scale 152, exit
+   + minimap, keeper/guest measured open floor, scale 136, exit
    corridor open, spawn relocated, all 16 plates preload, no
    shared template/props/counter/rug, no floor polygon.
-   v861 measured interior geometry: plate at y352..1760, per-building furniture footprints/depth crops, keeper/guest on open floor, scale 152. v856 sixteen truly distinct settlement room plates (own architecture/feature/floor per building); v854 full-width wall/floor + hero-ring depth; v853 sixteen distinct tidy interiors: per-building counter/keeper/guest/wall/rug identity + footprint collision. v847 clean extraction of the 16 v721 interiors + v745-v752 approved identity.
+   v861 measured interior geometry: plate at y352..1760, per-building furniture footprints/depth crops, keeper/guest on open floor, scale 136. v856 sixteen truly distinct settlement room plates (own architecture/feature/floor per building); v854 full-width wall/floor + hero-ring depth; v853 sixteen distinct tidy interiors: per-building counter/keeper/guest/wall/rug identity + footprint collision. v847 clean extraction of the 16 v721 interiors + v745-v752 approved identity.
    Actual pieces extracted from settlement-interiors-identity-design-v721.webp
    are composed as separate depth entities for all 16 settlement interiors.
    Grainfield warm bakery/granary, Rootwood living tree/herbalist/carpentry,
@@ -105,7 +105,7 @@
      uses each rectangle's lower footprint, depth redraw uses its
      front strip, so hero/NPC go behind furniture instead of over
      a flat stretched photo. */
-  const PLATE_Y861=0,PLATE_H861=1760,SCALE861=152; /* v883 exact city full-room geometry */
+  const PLATE_Y861=0,PLATE_H861=1760,SCALE861=136; /* v902 exact city geometry, body matches furniture/doors */
   const GEO16={
     'grain-mill':{keeper:[.58,.60],guest:[.74,.80],solids:[[.02,.38,.34,.62],[.30,.18,.55,.45],[0,.62,.18,.92],[.62,.34,.76,.52]]},
     'grain-bakery':{keeper:[.52,.56],guest:[.68,.78],solids:[[.34,.12,.66,.42],[.70,.20,.98,.55],[.02,.38,.34,.66],[0,.66,.16,.90],[.40,.56,.64,.78],[.62,.70,.74,.86]]}, /* v871 bakery centre table + stool are solid, spawn never on shelf/table */
@@ -141,7 +141,7 @@
   }
   const layoutCache721={};
   /* v858 preload every own sheet before entry; never show shared fallback */
-  setTimeout(()=>{for(const id in ROOM16)roomPlate863({id})},8000); /* v890 preload after entry FPS settles; entrance warm loads own plate */ /* v863 preload all sixteen own plates like city */
+  setTimeout(()=>{for(const id in ROOM16)roomPlate863({id})},16000); /* v902 preload long after entry FPS settles; entrance warm loads own plate */ /* v863 preload all sixteen own plates like city */
   function layout721(b){
     if(layoutCache721[b.id])return layoutCache721[b.id];
     const id=ID[b.settlement],z=indoorSize();
@@ -278,16 +278,16 @@
     ents.push({y:L.keeper[1],f:()=>{
       drawFrame(settlementNpcAnim,keeperF.idx,L.keeper[0],L.keeper[1],SCALE861,1,1,0,
         Math.sin(T*.45)*.004,{cols:19,cell:160,sway:Math.sin(T*.55)*.7});
-      label(L.keeper[0],L.keeper[1]-164,
+      label(L.keeper[0],L.keeper[1]-148,
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
     ents.push({y:gp.y,f:()=>{
       drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,SCALE861,gp.dir,1,0,
         gp.walking?.012*gp.dir:0,{cols:19,cell:160,phase:guestPhase,
           moving:gp.walking,sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
       const st=guestErrandState729(b);
-      label(gp.x,gp.y-164,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
+      label(gp.x,gp.y-148,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
-    ents.push({y:hero.y,f:()=>{x.save();x.translate(hero.x,hero.y);x.scale(SCALE861/132,SCALE861/132);x.translate(-hero.x,-hero.y);drawHeroRing();drawHero(heroAlpha);x.restore()}}); /* v858 hero scale matches plate furniture */
+    ents.push({y:hero.y,f:()=>{x.save();x.translate(hero.x,hero.y);x.scale(SCALE861/116,SCALE861/116);x.translate(-hero.x,-hero.y);drawHeroRing();drawHero(heroAlpha);x.restore()}}); /* v858 hero scale matches plate furniture */
     ents.push({y:compPos?compPos.y:hero.y+16,f:()=>{
       /* v883 companion/mount never stand on furniture/wall: if their
          follow target is solid, flip follow side; if both sides are

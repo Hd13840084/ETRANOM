@@ -21,6 +21,19 @@
      hero dot are all on the same mapping. Static layer cached per
      district/plot (FPS), only the dot redraws. --- */
   let miniStatic900=null,miniKey900='';
+  /* v902 natural minimap: actual city/settlement plate as the
+     ground picture, soft lanes over it, never a chart grid */
+  const MINI_PLATE902=['rootwood','grainfield','ironhollow',
+    'ironhollow','grainfield','ash-city','rootwood','rootwood',
+    'ironhollow','ash-city'];
+  const miniImgs902={};
+  function miniImg902(d){
+    const name=MINI_PLATE902[d-1];
+    if(!miniImgs902[name]&&typeof loadPlate==='function')
+      miniImgs902[name]=loadPlate(new Image(),
+        name==='ash-city'?'assets/ash-city-ground-masterpiece-v792.webp'
+        :'assets/'+name+'-ground-masterpiece-v800.webp');
+    return miniImgs902[name]}
   const prevMini900=typeof drawMini==='function'?drawMini:null;
   function district900(){
     return Math.min(5,Math.floor(hero.x/(OUT_W/5))+1)+
@@ -33,7 +46,8 @@
     if(wrap){wrap.classList.add('hud');
       wrap.style.display=innerHeight<=500?'none':'block'}
     const d=district900(),r=districtRect(d);
-    const key=d+'|'+(S.plot?S.plot.district+'_'+S.plot.plot:'');
+    const mimg=miniImg902(d),mready=!!(mimg&&typeof plateReady==='function'&&plateReady(mimg));
+    const key=d+'|'+(S.plot?S.plot.district+'_'+S.plot.plot:'')+'|'+(mready?1:0);
     const X=v=>14+(v-r.x)/r.w*272,Y=v=>38+(v-r.y)/r.h*184;
     if(key!==miniKey900||!miniStatic900){
       miniKey900=key;
@@ -41,16 +55,26 @@
       miniStatic900.width=300;miniStatic900.height=232;
       const m=miniStatic900.getContext('2d');
       m.fillStyle='#16241c';m.fillRect(0,0,300,232);
-      m.fillStyle=(DISTRICTS[d-1]&&DISTRICTS[d-1][1])||'#24402c';
-      m.globalAlpha=.8;m.fillRect(14,38,272,184);m.globalAlpha=1;
+      if(mready){m.save();m.beginPath();m.rect(14,38,272,184);
+        m.clip();m.drawImage(mimg,14,38,272,184);m.restore();
+        m.fillStyle='rgba(16,28,18,.28)';m.fillRect(14,38,272,184)}
+      else{m.fillStyle=(DISTRICTS[d-1]&&DISTRICTS[d-1][1])||'#24402c';
+        m.globalAlpha=.8;m.fillRect(14,38,272,184);m.globalAlpha=1}
       m.strokeStyle='rgba(255,233,168,.55)';m.lineWidth=3;
       m.strokeRect(14,38,272,184);
       /* district lanes between plot rows/columns */
-      m.strokeStyle='rgba(154,130,98,.75)';m.lineWidth=3;
+      /* soft stone lanes only, translucent over the plate */
+      m.strokeStyle='rgba(232,214,170,.38)';m.lineWidth=5;
+      m.lineCap='round';
       for(let row=0;row<=10;row++){const y=r.y+260+row*880;
         m.beginPath();m.moveTo(14,Y(y));m.lineTo(286,Y(y));m.stroke()}
       for(let col=0;col<=10;col++){const px=r.x+130+col*380;
         m.beginPath();m.moveTo(X(px),38);m.lineTo(X(px),222);m.stroke()}
+      m.strokeStyle='rgba(255,233,168,.85)';m.lineWidth=7;
+      m.beginPath();m.moveTo(X(r.x+2030),38);
+      m.lineTo(X(r.x+2030),222);m.stroke();
+      m.beginPath();m.moveTo(14,Y(r.y+4660));
+      m.lineTo(286,Y(r.y+4660));m.stroke();
       const dot=(px,py,c,rad)=>{m.fillStyle=c;m.beginPath();
         m.arc(X(px),Y(py),rad||6,0,7);m.fill()};
       const tag=(px,py,text,color)=>{m.save();
@@ -148,7 +172,7 @@
     plotGroundUnderHero:true,houseLandmarkFade:true,
     entityIsolation:true,labelFlushFinally:true,
     staleEntranceReset:true,placeSync:true,
-    localDistrictMinimap:true,menuFallback:true,
+    localDistrictMinimap:true,naturalPlateMinimap902:true,menuFallback:true,
     clearerCanvas:true,sampledRouting:true,
     extraButton:false,newSql:false,richCityV291Applied:false};
 })();

@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert';
 const s=fs.readFileSync('assets/city-interiors-v848.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
 assert(/v8\d\d/.test(idx)); /* build stamp moves on */
-assert(idx.includes('city-interiors-v848.js?v=862'));
+assert(idx.includes('city-interiors-v848.js?v=902'));
 const geo=Function('return '+s.match(/const GEO11=(\{[\s\S]*?\n  \});/)[1])();
 assert.equal(Object.keys(geo).length,11);
 const solid=(g,u,v)=>g.solids.some(r=>u>r[0]+.012&&u<r[2]-.012&&
