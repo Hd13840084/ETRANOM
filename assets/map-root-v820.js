@@ -433,9 +433,15 @@
         (isHero?21:l.size)*cam.z))); /* v944 integer font size: fractional text rasterised blurry, width cache churned */
       x.save();x.setTransform(DPR,0,0,DPR,0,0);
       x.font='900 '+fs+'px Vazirmatn,Tahoma';
-      const wk=fs+'|'+l.text;
+      /* v974 Persian plates read mirrored/reversed live when an
+         emoji or Persian digit sat at a bidi boundary. Isolate
+         every Persian plate in an explicit RTL embedding for
+         both measuring and drawing. */
+      const drawText974=/[\u0600-\u06FF]/.test(l.text)?
+        '\u200f'+l.text+'\u200f':l.text;
+      const wk=fs+'|'+drawText974;
       let tw905=labelWidth905.get(wk);
-      if(tw905===undefined){tw905=x.measureText(l.text).width;
+      if(tw905===undefined){tw905=x.measureText(drawText974).width;
         if(labelWidth905.size>240)labelWidth905.clear();
         labelWidth905.set(wk,tw905)}
       let w=tw905+fs*1.05,h=fs*1.36; /* v905 no measureText per label per frame */
@@ -461,7 +467,7 @@
       x.beginPath();x.roundRect(sx-w/2,sy-fs*1.02,w,h,9);x.fill();
       x.strokeStyle=l.acc||'#d4af37';x.lineWidth=2;x.stroke();
       x.fillStyle='#fff3d6';x.textAlign='center';x.textBaseline='middle';
-      x.fillText(l.text,sx,sy-fs*.34);x.restore()}} /* v944 text drawn once: 4px stroke under fill blurred every plate and doubled text cost */
+      x.fillText(drawText974,sx,sy-fs*.34);x.restore()}} /* v944 text drawn once: 4px stroke under fill blurred every plate and doubled text cost */
   const prevFrame=frame;
   frame=function(now){labelQueue.length=0;try{prevFrame(now)}finally{flushLabels()}}; /* v900 labels flush even if a piece faults */
   /* hero ring: contact shadow + back arc before body, gold front arc

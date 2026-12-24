@@ -547,9 +547,9 @@
        sprites at district seams -> FPS collapse). Tag kinds,
        camera-cull to viewBox, balanced city-frame quotas;
        near-hero solids never dropped (no invisible wall). */
-    const push=(ex,ey,f,kind)=>{
+    const push=(ex,ey,f,kind,keep974)=>{
       const dx964=hero.x-ex,dy964=hero.y-ey;
-      out.push({y:ey,x:ex,piece:true,f,
+      out.push({y:ey,x:ex,piece:true,f,keep974:!!keep974,
         kind960:kind||'soft',d960:dx964*dx964+dy964*dy964})};
 
     /* district identity entrances/avenues/seam pairs: drawn
@@ -590,11 +590,18 @@
           const a=hall964(d,q);
           if(Math.abs(hero.x-a.x)<1300&&
              Math.abs(hero.y-a.baseY)<1300){
+            /* v974 live: hall ring/button appeared with no hall
+               building. The building entity is sorted/quota'd by
+               baseY distance, so a hall whose ring is in interact
+               range could be camera/quota-dropped while its ring
+               target stayed live: an invisible entrance. A hall
+               with its ring within 980 is never dropped. */
             push(a.x,a.baseY,()=>{
               drawPiece959(a.spec,a.x,a.baseY,a.w);
               ring959(a.ring.x,a.ring.y,54);
               label(a.x,a.baseY-a.h-16,'🏛️ '+a.name,
-                '#ffe9a8',22,true)},'building');
+                '#ffe9a8',22,true)},'building',
+              dist(hero.x,hero.y,a.ring.x,a.ring.y)<980);
             for(const p of hallProps964(d,q))
               push(p.x,p.y,()=>{
                 if(typeof drawEnvSpriteAt==='function')
@@ -690,6 +697,7 @@
          and labels still cull for FPS. */
       const solid972=e.kind960==='npc'||
         e.kind960==='building'||e.kind960==='prop';
+      if(e.keep974)return true; /* v974 hall entrance visible */
       if(solid972&&e.d960<560*560)return true;
       const mx=e.kind960==='building'?360:170;
       const my=e.kind960==='building'?460:190;
@@ -707,15 +715,28 @@
          never budget-dropped while its collision stays: that
          was an invisible wall. Soft detail/labels keep quota. */
       const solid964=k==='npc'||k==='building'||k==='prop';
-      if(e.d960<(solid964?560*560:300*300)||
+      if(e.keep974||e.d960<(solid964?560*560:300*300)||
          (used[k]||0)<quota[k]){
         used[k]=(used[k]||0)+1;kept.push(e)}
     }
     return kept;
   }
   const prevDraw959=drawOutside;
+  let miniScene974='';
   drawOutside=function(cam){
     if(scene!=='outside')return prevDraw959(cam);
+    /* v974 live: after leaving a hall the minimap kept the
+       interior map for seconds (drawMini is throttled by time
+       AND frame count, which at low FPS is a long stale map).
+       Scene entry to outside redraws the minimap immediately
+       once, outside the throttle. */
+    if(miniScene974!=='outside'){
+      miniScene974='outside';
+      if(typeof drawMini==='function'&&
+         typeof requestAnimationFrame==='function')
+        requestAnimationFrame(()=>{try{
+          if(scene==='outside')drawMini()}catch(e){}});
+    }
     const prevExtra=window.__depthExtra852;
     const prevCleanDraw973=window.__outsideResetDraw973;
     /* v973 the clean set already draws the job tower and the
@@ -742,6 +763,19 @@
       window.__outsideResetDraw973=prevCleanDraw973;
       if(prevEnv965)envDepthEntities=prevEnv965}
   };
+  if(typeof drawInterior==='function'){
+    const prevDrawInterior974=drawInterior;
+    drawInterior=function(){
+      if(miniScene974!=='in'){
+        miniScene974='in';
+        if(typeof drawMini==='function'&&
+           typeof requestAnimationFrame==='function')
+          requestAnimationFrame(()=>{try{
+            if(scene==='in')drawMini()}catch(e){}});
+      }
+      return prevDrawInterior974();
+    };
+  }
 
   /* v960 identity props are static: cache per district set so
      solidAt probes never rebuild arrays (FPS).
@@ -1069,9 +1103,12 @@
           consider({type:'npc',b:n.b,x:n.x,y:n.y,
             label:'✋ صحبت با '+n.b.npc},dd,210,0);
       }
+    /* v974 drawn workshop/tower bodies are 620/560px wide;
+       a 250/260px ring range left the interact button dead
+       while standing beside the visible building */
     consider({type:'outsideWorkshop891',x:WX,y:WY+34,
       label:'🪚 کارگاه نجار و معمار بیرون شهر'},
-      dist(hero.x,hero.y,WX,WY+34),250,0);
+      dist(hero.x,hero.y,WX,WY+34),380,0);
     /* finished own house entrance ring */
     const m=typeof myPlot==='function'?myPlot():null;
     if(m&&m.type>0&&!(S.houseBuild&&!S.houseBuild.complete&&
@@ -1084,7 +1121,7 @@
     }
     consider({type:'jobTower844',x:TX-34,y:TY+14,
       label:'🗼 ورود به برج تغییر شغل'},
-      dist(hero.x,hero.y,TX-34,TY+14),260,0);
+      dist(hero.x,hero.y,TX-34,TY+14),380,0);
     /* decorative houses + living neighbours + district gate */
     for(const d of nearDistricts959(hero.x,hero.y)){
       if(identity&&identity.entrance){
@@ -1102,7 +1139,7 @@
           consider({type:'outsideCityDetailBuilding946',
             building:b,x:b.ring.x,y:b.ring.y,
             label:'✋ '+b.name},
-            dist(hero.x,hero.y,b.ring.x,b.ring.y),180,0);
+            dist(hero.x,hero.y,b.ring.x,b.ring.y),260,0);
         }
         const qq=detail964(d,q).qq;
         if(qq)for(const n of qq.neighbours){
@@ -1144,6 +1181,9 @@
     return prevInteract959();
   };
 
+  window.__outsideReset974={hallEntranceVisible974:true,
+    hallNeverQuotaDropped974:true,minimapSceneSync974:true,
+    buildingInteractRange974:true,extraButton:false};
   window.__outsideReset973={singleTowerWorkshopDraw973:true,
     legacyRingLabelOverlayDeleted973:true,
     singleDistrictEntranceLabel973:true,

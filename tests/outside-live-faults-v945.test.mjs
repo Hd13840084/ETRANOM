@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v973/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v974/);
 assert.match(idx,/outside-live-faults-v945\.js\?v=945/);
-assert.match(idx,/map-root-v820\.js\?v=945/);
+assert.match(idx,/map-root-v820\.js\?v=974/);
 /* labels glued: overlap hidden, never displaced */
 const root=read('assets/map-root-v820.js');
 assert.match(root,/labelOverlapHiddenNotDisplaced|plates stay glued/);

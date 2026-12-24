@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v973/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v974/);
 assert.match(idx,/outside-clarity-v939\.js\?v=939/);
 assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.58:\.82\)/);
 assert.match(idx,/DPR=Math\.min\(devicePixelRatio\|\|1,2\.25\)\*perfScale/);
@@ -23,9 +23,9 @@ assert.match(nat,/c\.width=c\.height=1024\*1\.5/);
 assert.match(nat,/g\.scale\(1\.5,1\.5\)/);
 assert.match(nat,/\(ix0-cx\)\*1\.5/);
 assert.match(nat,/c\.width=940;c\.height=772/);
-assert.match(nat,/c\.width=136;c\.height=264/);
+assert.match(nat,/c\.width=136;c\.height=880/);
 assert.match(nat,/drawImage\(yard,q\.x-235,q\.y-193,470,386\)/);
-assert.match(nat,/drawImage\(path,q\.x-34,q\.y\+34,68,132\)/);
+assert.match(nat,/drawImage\(path,q\.x-34,q\.y\+34,68,440\)/);
 for(const f of ['assets/outside-quarter-avenues-v915.js',
   'assets/outside-quarter-streets-v916.js',
   'assets/outside-quarter-halls-v917.js']){

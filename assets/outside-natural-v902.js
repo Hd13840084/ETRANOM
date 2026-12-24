@@ -249,18 +249,23 @@
     if(pathMask902)return pathMask902;
     const road=tile902('city',ROAD902,180,270); /* v939 2x path cache */
     if(!road)return null;
-    const c=document.createElement('canvas');c.width=136;c.height=264;
+    /* v974 live dead-end: entrance path stopped at q.y+166
+       while the street below is at q.y+440, leaving a grass
+       gap between path, fence and street. The same feathered
+       city-stone path now runs gate -> street centre. */
+    const c=document.createElement('canvas');c.width=136;c.height=880;
     const g=c.getContext('2d');g.scale(2,2);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.beginPath();g.moveTo(0,131);g.lineTo(12,0);
-    g.lineTo(56,0);g.lineTo(68,131);g.closePath();g.clip();
-    g.drawImage(road,0,0,68,132);
+    g.beginPath();g.moveTo(0,439);g.lineTo(12,0);
+    g.lineTo(56,0);g.lineTo(68,439);g.closePath();g.clip();
+    for(let py974=0;py974<440;py974+=132)
+      g.drawImage(road,0,py974,68,132);
     g.globalCompositeOperation='destination-out';
     const fade=g.createLinearGradient(0,0,68,0);
     fade.addColorStop(0,'rgba(0,0,0,.85)');
     fade.addColorStop(.22,'rgba(0,0,0,0)');
     fade.addColorStop(.78,'rgba(0,0,0,0)');
     fade.addColorStop(1,'rgba(0,0,0,.85)');
-    g.fillStyle=fade;g.fillRect(0,0,68,132);
+    g.fillStyle=fade;g.fillRect(0,0,68,440);
     pathMask902=c;return c;
   }
   drawRichPlotGround900=function(d,p,q){
@@ -273,7 +278,7 @@
     /* entrance path: same city stone, feathered sides, gate
        centre open, one cached blit, main canvas never erased */
     const path=maskedPath902();
-    if(path){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(path,q.x-34,q.y+34,68,132);x.restore()} /* v942 2x path, quality governor */
+    if(path){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(path,q.x-34,q.y+34,68,440);x.restore()} /* v974 path reaches street, v942 2x quality governor */
     /* v949 no simple cream path polygon fallback */
   };
   /* FPS exactly like cached city/settlement ground: ground+roads
