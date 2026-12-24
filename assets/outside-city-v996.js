@@ -5653,3 +5653,689 @@ v1022 Eron bridges still warped/unnatural, too few,
       {instantClaim1044:true,instantActions1044:true,
        noServerSlow1044:true});
 })();
+
+/* v1045 ALL purchases and most actions instant (Eron: plot
+   purchase kept saying "server connection slow" -- what has
+   that to do with it; make every purchase and most actions
+   instant). v1044 made the plot claim optimistic, but ash
+   home buy/upgrade/feed/move, guild hall contribute/
+   upgrade/train, mail send/claim, world-boss strike/claim
+   and house choose/deliver/stage/cancel still applied only
+   after the server answered, so every tap sat dead for the
+   whole round-trip on a slow gateway. Now the tap IS the
+   action everywhere: coins/materials/levels/ownership move
+   the same frame, panel and toast answer at once, and one
+   direct confirm runs behind it in a silent per-system
+   queue. A deterministic refusal rolls the exact snapshot
+   back and says so; a transient gateway error retries
+   behind the hero for idempotent confirms and never shows
+   "in progress" or "server connection slow". Market/echo
+   success toast also lands on the tap, not on the reply.
+   No extra button; Eron resources untouched by checks. */
+(function(){
+  const wait1045=ms=>new Promise(r=>setTimeout(r,ms));
+  const clone1045=v=>v==null?v:JSON.parse(JSON.stringify(v));
+  const transient1045=e=>/504|502|503|timeout|timed out|failed to fetch|network|abort|jwt|401|unauthorized|session/i
+    .test(String((e&&e.message)||e||''));
+  function snap1045(){
+    return{coins:S.coins,skin:S.skin,pot:S.pot,hp:S.hp,mp:S.mp,
+      loot:clone1045(S.loot||{}),mats:clone1045(S.mats||{}),
+      ashHome:clone1045(S.ashHome||null),
+      guildHall:clone1045(S.guildHall||null),
+      plot:clone1045(S.plot||null),
+      houseBuild:clone1045(S.houseBuild||null)};
+  }
+  function restore1045(s){
+    S.coins=s.coins;S.skin=s.skin;S.pot=s.pot;S.hp=s.hp;
+    S.mp=s.mp;S.loot=s.loot;S.mats=s.mats;
+    S.ashHome=s.ashHome;S.guildHall=s.guildHall;
+    S.plot=s.plot;S.houseBuild=s.houseBuild;
+    if(typeof houseSyncLegacy255==='function')
+      houseSyncLegacy255();
+    if(typeof hud==='function')hud();
+    if(typeof save==='function')save();
+  }
+  async function rpc1045(fn,args){
+    let tok=null;
+    try{
+      const ses=typeof cachedSession1030==='function'?
+        cachedSession1030():null;
+      tok=ses&&ses.access_token;
+    }catch(e){}
+    if(!tok&&window.__etranomRefresh1030){
+      await Promise.race([
+        Promise.resolve(window.__etranomRefresh1030())
+          .catch(()=>false),wait1045(700)]);
+      try{
+        const ses=cachedSession1030();
+        tok=ses&&ses.access_token;
+      }catch(e){}
+    }
+    if(!tok)throw new Error('session token missing');
+    const ctl=typeof AbortController!=='undefined'?
+      new AbortController():null;
+    const t=ctl?setTimeout(()=>ctl.abort(),7000):null;
+    try{
+      const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{
+        method:'POST',
+        headers:{apikey:SUPABASE_PUBLISHABLE_KEY,
+          Authorization:'Bearer '+tok,
+          'Content-Type':'application/json'},
+        body:JSON.stringify(args||{}),
+        signal:ctl?ctl.signal:undefined});
+      let j=null;try{j=await r.json()}catch(e){}
+      if(!r.ok)throw new Error(
+        (j&&(j.message||j.msg))||('HTTP '+r.status));
+      return j;
+    }finally{if(t)clearTimeout(t)}
+  }
+  const queues1045={};
+  function queue1045(key,job){
+    const prev=queues1045[key]||Promise.resolve();
+    const run=prev.then(job,job);
+    queues1045[key]=run.catch(()=>{});
+    return run;
+  }
+  /* confirm behind the tap; idempotent confirms retry a
+     transient gateway behind the hero, others answer once
+     and roll back exactly instead of double-applying */
+  function confirm1045(key,fn,args,opts){
+    opts=opts||{};
+    const uid=typeof accountId502==='function'?
+      accountId502():null;
+    return queue1045(key,async()=>{
+      const delays=opts.idempotent?[0,900,2200]:[0];
+      let lastErr=null;
+      for(let i=0;i<delays.length;i++){
+        if(delays[i])await wait1045(delays[i]);
+        try{
+          const data=await rpc1045(fn,args);
+          if(uid&&typeof accountCurrent502==='function'&&
+             !accountCurrent502(uid))return null;
+          if(opts.apply)opts.apply(data);
+          if(opts.onOk)opts.onOk(data);
+          return data;
+        }catch(e){
+          lastErr=e;
+          if(!transient1045(e))break;
+          if(window.__etranomRefresh1030)
+            window.__etranomRefresh1030().catch(()=>{});
+        }
+      }
+      if(uid&&typeof accountCurrent502==='function'&&
+         !accountCurrent502(uid))return null;
+      if(opts.rollback)opts.rollback(lastErr);
+      return null;
+    });
+  }
+  function bagAdd1045(item,qty,sign){
+    const n=sign*qty;
+    if(item==='skin')S.skin=Math.max(0,(S.skin||0)+n);
+    else if(item==='pot')S.pot=Math.max(0,(S.pot||0)+n);
+    else if(item.startsWith('named:')){
+      S.loot=S.loot||{};S.loot.named=S.loot.named||{};
+      const name=item.slice(6);
+      S.loot.named[name]=Math.max(0,
+        (S.loot.named[name]||0)+n);
+      if(!S.loot.named[name])delete S.loot.named[name];
+    }else{
+      S.loot=S.loot||{};
+      S.loot[item]=Math.max(0,(S.loot[item]||0)+n);
+    }
+  }
+  /* ---- ash home: buy/upgrade/feed/move/rest instant ---- */
+  if(typeof ashHomeAct==='function'&&
+     typeof ashHomeApply==='function'){
+    ashHomeAct=function(fn,args,okMsg){
+      const tok=typeof panelToken486==='function'?
+        panelToken486('ashhome'):null;
+      const before=snap1045();
+      const h=S.ashHome;
+      let instantMsg=true;
+      if(fn==='etranom_ash_home_get_v210'&&args&&args.p_buy){
+        S.coins=Math.max(0,(S.coins||0)-500);
+        S.ashHome={lv:1,ember:20,used:0,capacity:20,
+          storage:{},trophies:{}};
+      }else if(fn==='etranom_ash_home_upgrade_v210'&&h){
+        S.coins=Math.max(0,(S.coins||0)-300*h.lv*h.lv);
+        h.ember=Math.max(0,(h.ember||0)-10*h.lv);h.lv++;
+      }else if(fn==='etranom_ash_home_feed_v210'&&h){
+        S.skin=Math.max(0,(S.skin||0)-5);
+        h.ember=Math.min(1000000,(h.ember||0)+20);
+      }else if(fn==='etranom_ash_home_named_v357'&&h){
+        bagAdd1045(args.p_item,1,-1);
+        h.ember=Math.min(1000000,(h.ember||0)+30);
+      }else if(fn==='etranom_ash_home_trophy_v359'&&h){
+        bagAdd1045(args.p_item,1,-1);
+        h.trophies=h.trophies||{};
+        h.trophies[String(args.p_item).slice(6)]=1;
+        h.capacity=(h.capacity||0)+2;
+      }else if(fn==='etranom_ash_home_move_v210'&&h){
+        const qty=Math.max(1,Math.min(10,
+          Math.floor(args.p_qty)||1));
+        h.storage=h.storage||{};
+        if(args.p_deposit){
+          bagAdd1045(args.p_item,qty,-1);
+          h.storage[args.p_item]=
+            (h.storage[args.p_item]||0)+qty;
+          h.used=(h.used||0)+qty;
+        }else{
+          bagAdd1045(args.p_item,qty,1);
+          h.storage[args.p_item]=Math.max(0,
+            (h.storage[args.p_item]||0)-qty);
+          if(!h.storage[args.p_item])
+            delete h.storage[args.p_item];
+          h.used=Math.max(0,(h.used||0)-qty);
+        }
+      }else if(fn==='etranom_ash_home_rest_v210'){
+        if(typeof maxHp==='function')S.hp=maxHp();
+        if(typeof maxMp==='function')S.mp=maxMp();
+      }else instantMsg=false; /* garden yield lands on reply */
+      if(typeof hud==='function')hud();
+      if(typeof save==='function')save();
+      if(okMsg&&instantMsg)
+        toast(typeof okMsg==='function'?okMsg(null):okMsg);
+      if(tok&&typeof panelCurrent486==='function'&&
+         panelCurrent486(tok)&&
+         typeof renderAshHome==='function')
+        renderAshHome(S.ashHome);
+      return confirm1045('ashhome',fn,args,{
+        apply:r=>{ashHomeApply(r);
+          if(typeof hud==='function')hud()},
+        onOk:r=>{
+          if(okMsg&&!instantMsg)
+            toast(typeof okMsg==='function'?okMsg(r):okMsg);
+          if(tok&&typeof panelCurrent486==='function'&&
+             panelCurrent486(tok)&&
+             typeof renderAshHome==='function')
+            renderAshHome(S.ashHome);
+        },
+        rollback:e=>{
+          restore1045(before);
+          toast('⚠️ انجام نشد؛ چیزی از تو کم نشد، دوباره بزن.');
+          if(tok&&typeof panelCurrent486==='function'&&
+             panelCurrent486(tok)&&
+             typeof renderAshHome==='function')
+            renderAshHome(S.ashHome);
+        }});
+    };
+  }
+  /* ---- guild halls: contribute/upgrade/train instant ---- */
+  if(typeof guildHallAct==='function'&&
+     typeof guildHallApply==='function'){
+    guildHallAct=function(fn,args,okMsg){
+      const g=typeof myGuild==='function'?myGuild():null;
+      if(!g)return toast('عضو انجمن نیستی؛ تالار خاکستر انجمن می‌خواهد.');
+      const tok=typeof panelToken486==='function'?
+        panelToken486('guildhalls'):null;
+      const before=snap1045();
+      const h=S.guildHall;
+      let instantMsg=true;
+      if(h&&fn==='etranom_guild_hall_contribute_v209'){
+        S.coins=Math.max(0,(S.coins||0)-(args.p_coins||0));
+        S.skin=Math.max(0,(S.skin||0)-(args.p_skin||0));
+        h.treasuryCoins=(h.treasuryCoins||0)+(args.p_coins||0);
+        h.treasurySkin=(h.treasurySkin||0)+(args.p_skin||0);
+        h.soulLink=Math.min(1000000,(h.soulLink||0)+10);
+      }else if(h&&fn==='etranom_guild_hall_named_v357'){
+        bagAdd1045(args.p_item,1,-1);
+        h.soulLink=Math.min(1000000,(h.soulLink||0)+15);
+      }else if(h&&fn==='etranom_guild_hall_upgrade_v209'){
+        const lv=h[args.p_hall]||0;
+        h.treasuryCoins=Math.max(0,
+          (h.treasuryCoins||0)-150*(lv+1)*(lv+1));
+        h.treasurySkin=Math.max(0,
+          (h.treasurySkin||0)-3*(lv+1));
+        h[args.p_hall]=lv+1;
+      }else if(h&&fn==='etranom_guild_hall_train_v209'){
+        const n=Math.max(1,Math.floor(args.p_count)||1);
+        h.treasuryCoins=Math.max(0,(h.treasuryCoins||0)-40*n);
+        h.treasurySkin=Math.max(0,(h.treasurySkin||0)-n);
+        h.soldiers=(h.soldiers||0)+n;
+      }else instantMsg=false; /* defense outcome on reply */
+      if(typeof hud==='function')hud();
+      if(typeof save==='function')save();
+      if(okMsg&&instantMsg)
+        toast(typeof okMsg==='function'?okMsg(null):okMsg);
+      if(tok&&typeof panelCurrent486==='function'&&
+         panelCurrent486(tok)&&
+         typeof renderGuildHalls==='function')
+        renderGuildHalls(g,S.guildHall);
+      return confirm1045('guildhall',fn,args,{
+        apply:r=>{guildHallApply(r);
+          if(typeof hud==='function')hud()},
+        onOk:r=>{
+          if(okMsg&&!instantMsg)
+            toast(typeof okMsg==='function'?okMsg(r):okMsg);
+          if(tok&&typeof panelCurrent486==='function'&&
+             panelCurrent486(tok)&&
+             typeof renderGuildHalls==='function')
+            renderGuildHalls(g,S.guildHall);
+        },
+        rollback:()=>{
+          restore1045(before);
+          toast('⚠️ انجام نشد؛ چیزی از تو کم نشد، دوباره بزن.');
+          if(tok&&typeof panelCurrent486==='function'&&
+             panelCurrent486(tok)&&
+             typeof renderGuildHalls==='function')
+            renderGuildHalls(g,S.guildHall);
+        }});
+    };
+  }
+  /* ---- mail: send and claim instant ---- */
+  if(typeof sendMail==='function'){
+    sendMail=function(){
+      const hero=(($('mailHero')||{}).value||'').trim();
+      const body=(($('mailText')||{}).value||'').trim();
+      const coins=Math.max(0,Math.min(999999999,
+        parseInt(($('mailCoins')||{}).value,10)||0));
+      const namedIdx=parseInt(($('mailNamed')||{}).value,10);
+      const namedName=namedIdx>=0?
+        (window.__mailNamedKeys||[])[namedIdx]:null;
+      const namedQty=namedName?Math.max(1,Math.min(99,
+        parseInt(($('mailNamedQty')||{}).value,10)||1)):0;
+      if(hero.length<2||hero.length>20||!body||
+         body.length>240)
+        return toast('نام گیرنده و متن نامه را درست بنویس.');
+      if(typeof profileName!=='undefined'&&
+         hero===profileName)
+        return toast('به خودت نامه نمی‌فرستی؛ سکه و غنیمت نزد پیک گیر نمی‌کند.');
+      if(coins>S.coins)
+        return toast('سکه همراه نامه از سکه‌هایت بیشتر است.');
+      if(namedName&&(((S.loot&&S.loot.named&&
+         S.loot.named[namedName])||0)<namedQty))
+        return toast('🎁 از «'+namedName+'» این‌قدر در کوله نداری.');
+      const before=snap1045();
+      S.coins-=coins;
+      if(namedName)bagAdd1045('named:'+namedName,namedQty,-1);
+      if($('mailText'))$('mailText').value='';
+      if($('mailCoins'))$('mailCoins').value='0';
+      if(typeof hud==='function')hud();
+      if(typeof save==='function')save();
+      toast('🕊️ پیک خاکستر نامه را برد'+(namedName?
+        '؛ 🎁 «'+namedName+'» × '+fa(namedQty)+
+        ' نزد پیک امانت شد.':'.'));
+      confirm1045('mail','etranom_mail_send_v358',
+        {p_hero_name:hero,p_body:body,p_coins:coins,
+         p_item:namedName?'named:'+namedName:null,
+         p_qty:namedQty},{
+        apply:data=>{
+          if(data&&data.state&&typeof mktApply==='function')
+            mktApply({state:data.state});
+          else if(data&&isFinite(data.coins))
+            S.coins=Math.max(0,Math.min(999999999,
+              Math.floor(data.coins)));
+          if(typeof hud==='function')hud();
+          if(typeof save==='function')save();
+        },
+        rollback:()=>{
+          restore1045(before);
+          toast('🕊️ نامه نرفت؛ سکه و غنیمتت برگشت، دوباره بزن.');
+        }});
+      return Promise.resolve();
+    };
+  }
+  const mailClaimed1045=new Set();
+  if(typeof claimMail==='function'){
+    claimMail=function(id){
+      if(mailClaimed1045.has(id))return Promise.resolve();
+      const row=(window.__mailRows||[])
+        .find(r=>r&&r.id===id);
+      if(!row||row.claimed)
+        return toast('این نامه دیگر در صندوق نیست.');
+      const rowCoins=Math.max(0,Math.min(999999999,
+        Math.floor(row.coins)||0));
+      const rowName=row.item_key?
+        String(row.item_key).replace(/^named:/,'')
+          .slice(0,80):null;
+      const rowQty=rowName?Math.max(1,Math.min(99,
+        Math.floor(row.item_qty)||1)):0;
+      if(rowCoins>999999999-(S.coins||0))
+        return toast('سکه‌ات جا برای سکه همراه نامه ندارد؛ نامه گرفته نمی‌شود تا هدر نرود.');
+      const before=snap1045();
+      mailClaimed1045.add(id);
+      row.claimed=true;
+      S.coins=Math.min(999999999,(S.coins||0)+rowCoins);
+      if(rowName)bagAdd1045('named:'+rowName,rowQty,1);
+      if(typeof hud==='function')hud();
+      if(typeof save==='function')save();
+      toast('✉️ نامه گرفته شد'+(rowCoins?
+        '؛ 🪙 +'+fa(rowCoins):'')+(rowName?
+        '؛ 🎁 «'+rowName+'» × '+fa(rowQty)+
+        ' وارد کوله شد.':'.'));
+      confirm1045('mail','etranom_mail_claim_v358',
+        {p_mail_id:id},{idempotent:true,
+        apply:data=>{
+          if(data&&data.state&&typeof mktApply==='function')
+            mktApply({state:data.state});
+          if(typeof hud==='function')hud();
+          if(typeof save==='function')save();
+        },
+        rollback:()=>{
+          mailClaimed1045.delete(id);
+          row.claimed=false;
+          restore1045(before);
+          toast('✉️ نامه گرفته نشد؛ چیزی هدر نرفت، دوباره بزن.');
+        }});
+      return Promise.resolve();
+    };
+  }
+  /* ---- world boss: strike instant, claim queued ---- */
+  if(typeof wbStrike==='function'){
+    wbStrike=function(){
+      const he=typeof heroStats==='function'?heroStats():null;
+      const dmg=he?Math.max(1,Math.round(
+        (he.derived.physAtk+he.derived.magAtk)*
+        (0.8+Math.random()*0.6))):1;
+      const hpBefore=S.hp;
+      if(typeof maxHp==='function')
+        S.hp=Math.max(1,S.hp-Math.round(maxHp()*0.04));
+      if(typeof hud==='function')hud();
+      if(typeof save==='function')save();
+      if(typeof beep==='function')beep(520);
+      toast('🌋 '+fa(dmg)+' آسیب به تایتان زدی.');
+      confirm1045('worldboss','etranom_wb_strike_v212',
+        {p_week:typeof wbWeek==='function'?wbWeek():0,
+         p_damage:dmg,p_name:profileName},{
+        apply:r=>{
+          if(r&&r.cooldown){
+            S.hp=hpBefore;
+            if(typeof hud==='function')hud();
+            if(typeof save==='function')save();
+            toast('⏳ تایتان دارد تکان می‌خورد؛ چند ثانیه صبر کن.');
+          }
+        },
+        rollback:()=>{
+          S.hp=hpBefore;
+          if(typeof hud==='function')hud();
+          if(typeof save==='function')save();
+          toast('🌋 ضربه ثبت نشد؛ جانت برگشت، دوباره بزن.');
+        }});
+      return Promise.resolve();
+    };
+  }
+  const wbClaimed1045=new Set();
+  if(typeof wbClaim==='function'){
+    const prevWbClaim1045=wbClaim;
+    wbClaim=function(week){
+      const key=week==null?
+        (typeof wbWeek==='function'?wbWeek():0):week;
+      if(wbClaimed1045.has(key))return Promise.resolve();
+      wbClaimed1045.add(key);
+      toast('🎁 سهمت از تایتان گرفته شد.');
+      return Promise.resolve(prevWbClaim1045(week))
+        .catch(()=>{wbClaimed1045.delete(key)});
+    };
+    if(typeof wbClaimPrev==='function')
+      wbClaimPrev=function(){
+        return wbClaim((typeof wbWeek==='function'?
+          wbWeek():0)-1)};
+  }
+  /* ---- house: choose/deliver/stage/cancel instant ---- */
+  const stageSec1045=(type,stage)=>Math.round(
+    [60,120,180,300,420][stage-1]*
+    (1+(Math.max(1,type)-1)*.25));
+  function houseConfirm1045(fn,args,before,errMsg){
+    return queue1045('house',async()=>{
+      const r=typeof houseRpc255==='function'?
+        await houseRpc255(fn,args):{ok:false,missing:true};
+      if(r&&r.stale)return r;
+      if(r&&!r.ok&&!r.missing&&!r.offline){
+        restore1045(before);
+        toast(errMsg||
+          'سرور ساخت خانه را تأیید نکرد؛ چیزی از تو کم نشد.');
+        const m=typeof myPlot==='function'?myPlot():null;
+        if(m&&typeof showHouseBuild253==='function')
+          showHouseBuild253(m.district,m.plot);
+      }
+      return r;
+    });
+  }
+  if(typeof chooseHouseType253==='function'){
+    chooseHouseType253=function(d,p,t){
+      const mine=typeof myPlot==='function'?myPlot():null;
+      if(!mine||mine.district!==d||mine.plot!==p||
+         !Number.isInteger(t)||t<1||t>20)
+        return toast('این قطعه مال تو نیست یا ساختمان درست نیست.');
+      if(t<=(mine.type||0))
+        return toast('این ساختمان یا بالاترش را ساخته‌ای.');
+      if(S.lv<houseLevel(t))
+        return toast('سطح '+fa(houseLevel(t))+' لازم است.');
+      const b=typeof houseBuildState253==='function'?
+        houseBuildState253():null;
+      if(b&&!b.complete&&b.type&&b.type!==t)
+        return toast('اول ساخت فعلی را کامل کن؛ نقشه وسط ساخت عوض نمی‌شود.');
+      if(b&&!b.complete&&b.type===t)
+        return showHouseBuild253(d,p);
+      const cost=typeof houseCoinCost256==='function'?
+        houseCoinCost256(t):0;
+      if(S.coins<cost)
+        return toast('سکه کافی نیست؛ هزینه ارتقای این ساختمان 🪙 '+fa(cost)+' است.');
+      const before=snap1045();
+      const keepPlace=b&&[-1,0,1].includes(b.place)?
+        b.place:0;
+      S.coins-=cost;
+      S.houseBuild={district:d,plot:p,type:t,stage:0,
+        delivered:{},complete:false,place:keepPlace,
+        readyAt:0,startedAt:Date.now()};
+      if(typeof houseSyncLegacy255==='function')
+        houseSyncLegacy255();
+      if(typeof hud==='function')hud();
+      if(typeof save==='function')save();
+      if(cost>0)
+        toast('🪙 هزینه ارتقای ساختمان پرداخت شد: '+
+          fa(cost)+' سکه.');
+      showHouseBuild253(d,p);
+      houseConfirm1045('etranom_house_build_choose_v253',
+        {p_type:t},before,
+        'نقشه ساختمان ثبت نشد؛ سکه‌ات برگشت، دوباره بزن.');
+      return Promise.resolve();
+    };
+    chooseHouseType=chooseHouseType253;
+  }
+  if(typeof deliverHouseMats253==='function'){
+    deliverHouseMats253=function(d,p){
+      const b=typeof houseBuildState253==='function'?
+        houseBuildState253():null;
+      if(!b||b.complete||b.district!==d||b.plot!==p)
+        return toast('ساخت فعالی در این قطعه نداری.');
+      const stage=b.stage+1;
+      const moves=[];
+      for(const m of houseStageMats(b.type,stage)){
+        const need=m.n-(b.delivered[m.key]||0);
+        const take=Math.max(0,Math.min(need,matHave(m.key)));
+        if(take>0)moves.push({key:m.key,take});
+      }
+      if(!moves.length)
+        return toast('ماده‌ای برای تحویل نداری.');
+      const before=snap1045();
+      for(const mv of moves){
+        matTake(mv.key,mv.take);
+        b.delivered[mv.key]=(b.delivered[mv.key]||0)+mv.take;
+      }
+      const full=houseStageMats(b.type,stage)
+        .every(m=>(b.delivered[m.key]||0)>=m.n);
+      if(full&&!b.readyAt)
+        b.readyAt=Date.now()+stageSec1045(b.type,stage)*1000;
+      if(typeof houseSyncLegacy255==='function')
+        houseSyncLegacy255();
+      if(typeof hud==='function')hud();
+      if(typeof save==='function')save();
+      toast(full?
+        '🔨 سازنده شروع کرد — مرحله '+fa(stage)+
+        ' ساخته می‌شود.':
+        '📦 مواد به انبار ساخت قطعه تحویل شد.');
+      showHouseBuild253(d,p);
+      queue1045('house',async()=>{
+        for(const mv of moves){
+          const r=typeof houseRpc255==='function'?
+            await houseRpc255(
+              'etranom_house_build_deliver_v253',
+              {p_stage:stage,p_material:mv.key,
+               p_amount:mv.take}):{ok:false,missing:true};
+          if(r&&r.stale)return;
+          if(r&&!r.ok&&!r.missing&&!r.offline){
+            restore1045(before);
+            toast('تحویل مواد ثبت نشد؛ موادت برگشت، دوباره بزن.');
+            showHouseBuild253(d,p);
+            return;
+          }
+        }
+        if(full&&typeof houseRpc255==='function')
+          houseRpc255('etranom_house_build_sync_v963',
+            {p_place:[-1,0,1].includes(b.place)?b.place:0,
+             p_ready_at_ms:Math.max(0,
+               Math.floor(+b.readyAt||0))}).catch(()=>{});
+      });
+      return Promise.resolve();
+    };
+  }
+  if(typeof buildHouseStage253==='function'){
+    buildHouseStage253=function(d,p){
+      const b=typeof houseBuildState253==='function'?
+        houseBuildState253():null;
+      if(!b||b.complete||b.district!==d||b.plot!==p)
+        return toast('ساخت فعالی در این قطعه نداری.');
+      const stage=b.stage+1;
+      if(!houseStageMats(b.type,stage)
+         .every(m=>(b.delivered[m.key]||0)>=m.n))
+        return toast('مواد این مرحله کامل تحویل نشده است.');
+      const rem=b.readyAt?Math.max(0,
+        Math.ceil((b.readyAt-Date.now())/1000)):0;
+      if(!b.readyAt){
+        b.readyAt=Date.now()+stageSec1045(b.type,stage)*1000;
+        if(typeof save==='function')save();
+        toast('🏗️ ساخت مرحله '+fa(stage)+' شروع شد.');
+        showHouseBuild253(d,p);
+        return Promise.resolve();
+      }
+      if(rem>0){
+        toast('⏳ هنوز در حال ساخت است — '+
+          fa(rem)+' ثانیه مانده.');
+        showHouseBuild253(d,p);
+        return Promise.resolve();
+      }
+      const before=snap1045();
+      b.stage=stage;b.delivered={};b.readyAt=0;
+      b.builtAt=Date.now();
+      if(b.stage>=5){
+        b.complete=true;
+        const mine=typeof myPlot==='function'?myPlot():null;
+        if(mine)mine.type=b.type;
+      }
+      if(typeof houseSyncLegacy255==='function')
+        houseSyncLegacy255();
+      if(typeof hud==='function')hud();
+      if(typeof save==='function')save();
+      toast('🏗️ مرحله '+fa(b.stage)+' از ۵ ساخته شد!');
+      if(b.complete&&typeof showPlot==='function')
+        showPlot(d,p);
+      else showHouseBuild253(d,p);
+      houseConfirm1045(stage>=5?
+        'etranom_house_build_finish_v253':
+        'etranom_house_build_stage_v253',
+        stage>=5?{p_type:b.type}:{p_stage:stage},before,
+        'ثبت مرحله انجام نشد؛ ساخت سر جایش ماند، دوباره بزن.');
+      return Promise.resolve();
+    };
+    buildHouseStage=buildHouseStage253;
+  }
+  let cancelArm1045=0;
+  if(typeof window!=='undefined'){
+    window.cancelHouseBuild962=function(d,p){
+      const b=typeof houseBuildState253==='function'?
+        houseBuildState253():null;
+      if(!b||b.complete||!b.type)
+        return toast('ساخت فعالی برای لغو نیست.');
+      if(!cancelArm1045||Date.now()-cancelArm1045>15000){
+        cancelArm1045=Date.now();
+        toast('⚠️ برای لغو ساخت، دوباره دکمهٔ لغو را بزن؛ مواد تحویل‌شدهٔ این مرحله کامل به کوله‌ات برمی‌گردد.');
+        showHouseBuild253(d,p);
+        return Promise.resolve();
+      }
+      cancelArm1045=0;
+      const before=snap1045();
+      const keep=(typeof myPlot==='function'&&myPlot())?
+        myPlot().type||0:0;
+      let refunded=0;
+      for(const m of houseStageMats(b.type,b.stage+1)){
+        const got=Math.min(m.n,(b.delivered||{})[m.key]||0);
+        if(got<=0)continue;
+        if(m.key==='skin')S.skin=(S.skin||0)+got;
+        else if(m.key==='shard'){
+          S.loot=S.loot||{};
+          S.loot.shard=(S.loot.shard||0)+got;
+        }else{
+          S.mats=S.mats||{};
+          S.mats[m.key]=(S.mats[m.key]||0)+got;
+        }
+        refunded+=got;
+      }
+      S.houseBuild={district:d,plot:p,type:keep,stage:5,
+        delivered:{},complete:true,place:b.place||0,
+        cancelled963:{type:b.type,stage:b.stage,
+          at:Date.now()}};
+      if(typeof houseSyncLegacy255==='function')
+        houseSyncLegacy255();
+      if(typeof hud==='function')hud();
+      if(typeof save==='function')save();
+      toast('🛑 ساخت لغو شد؛ '+fa(refunded)+
+        ' مادهٔ تحویل‌شده به کوله‌ات برگشت و سازنده آزاد شد.');
+      if(typeof showPlot==='function')showPlot(d,p);
+      houseConfirm1045('etranom_house_build_cancel_v963',{},
+        before,
+        'لغو ساخت ثبت نشد؛ ساخت سر جایش ماند، دوباره بزن.');
+      return Promise.resolve();
+    };
+  }
+  /* ---- market/echo: success toast on the tap ---- */
+  const suppress1045=new Map();
+  if(typeof toast==='function'){
+    const prevToast1045=toast;
+    toast=function(msg,...rest){
+      const key=String(msg||'');
+      const until=suppress1045.get(key)||0;
+      if(until>Date.now()){
+        suppress1045.delete(key);
+        return;
+      }
+      return prevToast1045(msg,...rest);
+    };
+  }
+  function instantToast1045(ok){
+    if(!ok||typeof ok!=='string')return;
+    toast(ok);
+    /* the confirm reply repeats ok once; suppress that copy */
+    suppress1045.set(ok,Date.now()+20000);
+  }
+  if(typeof mktRpc==='function'){
+    const prevMkt1045=mktRpc;
+    mktRpc=function(name,args,ok){
+      instantToast1045(ok);
+      return prevMkt1045(name,args,ok);
+    };
+  }
+  if(typeof echoRpc==='function'){
+    const prevEcho1045=echoRpc;
+    echoRpc=function(name,args,ok){
+      instantToast1045(ok);
+      return prevEcho1045(name,args,ok);
+    };
+  }
+  window.__instantActions1045={
+    allPurchasesInstant:true,ashHomeInstant:true,
+    guildHallInstant:true,mailInstant:true,
+    worldBossInstant:true,houseInstant:true,
+    marketEchoToastOnTap:true,silentQueue:true,
+    exactRollback:true,noInProgressToast:true,
+    noServerSlowToast:true,extraButton:false,
+    newSql:false};
+  if(window.__instantActions1044)
+    Object.assign(window.__instantActions1044,
+      {allPurchasesInstant1045:true});
+  if(window.__claimFast1029)
+    Object.assign(window.__claimFast1029,
+      {allPurchasesInstant1045:true,
+       ashHomeInstant1045:true,guildHallInstant1045:true,
+       mailInstant1045:true,houseInstant1045:true});
+})();
