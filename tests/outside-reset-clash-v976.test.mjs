@@ -3,14 +3,14 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v981/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=976/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=980/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=981/);
 assert.match(idx,/nearRange976\+24/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const mini=read('assets/outside-live-faults-v937.js');
 const rich=read('assets/outside-rich-v223.js');
-assert.match(idx,/outside-rich-v223\.js\?v=980/);
+assert.match(idx,/outside-rich-v223\.js\?v=981/);
 assert.match(rich,/one bad piece cannot clip\/fade/);
 assert.match(reset,/naturalBuildings977:true/);
 assert.match(reset,/section976/);
@@ -38,7 +38,9 @@ const ctx={
   label:(x,y,t)=>labels.push(t),
   drawEnvSpriteAt:(t)=>drawn.push(t),drawNpc(){},
   plateReady:()=>true,
-  loadPlate:()=>({naturalWidth:10,naturalHeight:10}),Image:class{},
+  loadPlate:()=>({naturalWidth:1440,naturalHeight:1424}),Image:class{},
+  outRealPlates866:{root:{naturalWidth:1440,naturalHeight:1424},sky:{naturalWidth:1440,naturalHeight:1424},swamp:{naturalWidth:1440,naturalHeight:1424}},
+  outLandmarkPlates865:{grain:{naturalWidth:1440,naturalHeight:1424},iron:{naturalWidth:1440,naturalHeight:1424}},
   __jobTowerImg844:'tower.webp',
   DISTRICTS:Array.from({length:10},(_,i)=>['منطقه '+(i+1)]),
   HOUSE_TYPES:Array.from({length:20},(_,i)=>'خانه '+(i+1)),
@@ -46,7 +48,7 @@ const ctx={
   toast(){},save(){},hud(){},
   setInterval:()=>1,clearInterval(){},
   document:{getElementById:()=>({innerHTML:'<h2>ساخت</h2>',
-    querySelector:()=>null})},
+    querySelector:()=>null}),createElement:()=>({width:0,height:0,getContext:()=>({save(){},restore(){},beginPath(){},closePath(){},moveTo(){},lineTo(){},fill(){},fillRect(){},drawImage(){},createRadialGradient:()=>({addColorStop(){}}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},globalAlpha:1,globalCompositeOperation:''})})},
   districtRect:d=>({x:((d-1)%5)*4096,y:d>5?10000:0,w:4096,h:10000}),
   loadOutsidePlots:async()=>{},showCarpenter(){},
   chooseHouseType253:async()=>{},
@@ -125,7 +127,7 @@ assert.ok(drawn.length>=1,
 const near=ctx.findNear();
 assert.equal(near.type,'outsideQuarter912');
 assert.equal(near.district,8);assert.equal(near.quarter,5);
-assert.equal(near.nearRange976,250,'stale expiry range carried');
+assert.equal(near.nearRange976,166,'v981 expiry exactly at ring range');
 
 /* minimap: seam districts + tower/workshop/gate + quarter */
 const texts=[];

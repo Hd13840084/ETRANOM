@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
-assert.match(idx,/outside-house-v904\.js\?v=980/);
-assert.match(idx,/outside-fps-collision-house-v905\.js\?v=980/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=980/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v981/);
+assert.match(idx,/outside-house-v904\.js\?v=981/);
+assert.match(idx,/outside-fps-collision-house-v905\.js\?v=981/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=981/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const house=read('assets/outside-house-v904.js');
 assert.ok(reset.includes('pieceCanvas980')&&!reset.includes('naturalParts977'),
@@ -25,7 +25,7 @@ for(const k of ['naturalBuilding977:true',
 const styles=[],labels=[];
 const g={save(){},restore(){},beginPath(){},closePath(){},
   moveTo(){},lineTo(){},ellipse(){},arc(){},fill(){},
-  stroke(){},fillRect(){},strokeRect(){},drawImage(){},
+  stroke(){},fillRect(){},strokeRect(){},drawImage(){styles.push('drawImage')},
   setLineDash(){}};
 Object.defineProperty(g,'fillStyle',{get(){return this._f},
   set(v){this._f=v;styles.push(String(v))}});
@@ -35,12 +35,14 @@ const ctx={console,OUT_W:20480,OUT_H:20000,scene:'outside',
   viewBox:{x0:9000,y0:17000,x1:11500,y1:19500},perfScale:1,
   entranceAnim:null,panelOpen:false,x:g,
   label:(x,y,t)=>labels.push(t),drawEnvSpriteAt(){},drawNpc(){},
-  plateReady:()=>true,loadPlate:()=>null,Image:class{},
+  plateReady:()=>true,loadPlate:()=>({naturalWidth:1440,naturalHeight:1424}),Image:class{},
+  outRealPlates866:{root:{naturalWidth:1440,naturalHeight:1424},sky:{naturalWidth:1440,naturalHeight:1424},swamp:{naturalWidth:1440,naturalHeight:1424}},
+  outLandmarkPlates865:{grain:{naturalWidth:1440,naturalHeight:1424},iron:{naturalWidth:1440,naturalHeight:1424}},
   DISTRICTS:Array.from({length:10},(_,i)=>['منطقه '+(i+1)]),
   HOUSE_TYPES:Array.from({length:20},(_,i)=>'خانه '+(i+1)),
   fa:n=>String(n),dist:(a,b,c,d)=>Math.hypot(a-c,b-d),
   toast(){},save(){},hud(){},setInterval:()=>1,clearInterval(){},
-  document:{getElementById:()=>({innerHTML:'',querySelector:()=>null})},
+  document:{getElementById:()=>({innerHTML:'',querySelector:()=>null}),createElement:()=>({width:0,height:0,getContext:()=>({save(){},restore(){},beginPath(){},closePath(){},moveTo(){},lineTo(){},fill(){},fillRect(){},drawImage(){styles.push('drawImage')},createRadialGradient:()=>({addColorStop(){}}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},globalAlpha:1,globalCompositeOperation:''})})},
   districtRect:d=>({x:((d-1)%5)*4096,y:d>5?10000:0,w:4096,h:10000}),
   loadOutsidePlots:async()=>{},showCarpenter(){},
   chooseHouseType253:async()=>{},deliverHouseMats253:async()=>{},

@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=980/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v981/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=981/);
 assert.match(idx,/outside-natural-v902\.js\?v=975/);
 assert.match(idx,/map-root-v820\.js\?v=974/);
 const reset=read('assets/outside-reset-clash-v959.js');
@@ -102,7 +102,7 @@ ctx.scene='outside';ctx.drawOutside({});ctx.__ents974=ctx.window.__outsideCleanE
 while(raf.length)raf.shift()();
 assert.equal(miniDraws,3,'exit minimap sync, no stale interior map');
 /* tower interact beside the drawn body, beyond the old 260 */
-ctx.hero.x=20480/2-800-34+340;ctx.hero.y=20000-1080+14;
+ctx.hero.x=20480/2-800-34+150;ctx.hero.y=20000-1080+14;
 ctx._frame919++;
 assert.equal(ctx.findNear().type,'jobTower844');
 console.log('outside reset clash v974 ok');

@@ -4,10 +4,10 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const house=read('assets/outside-house-v904.js');
 const mod=read('assets/outside-fps-collision-house-v905.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v980/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v981/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
-assert.match(idx,/outside-house-v904\.js\?v=980/);
-assert.match(idx,/outside-fps-collision-house-v905\.js\?v=980/);
+assert.match(idx,/outside-house-v904\.js\?v=981/);
+assert.match(idx,/outside-fps-collision-house-v905\.js\?v=981/);
 /* roof assembled over walls, never pasted at the base */
 assert.match(house,/natural composed city/);
 assert.match(house,/onlyCurrentStage977:true/);
