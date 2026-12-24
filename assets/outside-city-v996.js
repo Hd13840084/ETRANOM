@@ -5659,7 +5659,9 @@ v1022 Eron bridges still warped/unnatural, too few,
        delete or a sign-out already in progress */
     if(typeof window!=='undefined'&&
        (window.__accountTransition1071||
-        window.__etranomFreshStart))return;
+        window.__etranomFreshStart||
+        (window.__accountTransitionActive1072&&
+         window.__accountTransitionActive1072())))return;
     const uid=pendUid1062();
     if(!uid||typeof currentUser==='undefined'||!currentUser)
       return;
@@ -5745,7 +5747,9 @@ v1022 Eron bridges still warped/unnatural, too few,
        slow/in-progress toast) until the transition ends. */
     if(typeof window!=='undefined'&&
        (window.__accountTransition1071||
-        window.__etranomFreshStart))
+        window.__etranomFreshStart||
+        (window.__accountTransitionActive1072&&
+         window.__accountTransitionActive1072())))
       throw tagErr1061(
         new Error('session refresh pending'),false);
     const tok=token1044();
@@ -8368,7 +8372,7 @@ v1022 Eron bridges still warped/unnatural, too few,
   window.__v1058={carpenterPlanSurvivesClaimFlushRetry1058:true,claimPendingThroughFlushRetry1058:true,claimTransientRetryKeepsPlan1058:true,houseRollbackNoResurrect1058:true,realFlushWaitsSave1058:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1058:true};
   window.__v1062={durableConfirm1062:true,pendingJournal1062:true,unsentResumeSendsOnce1062:true,ambiguousResumeReconciles1062:true,houseDeliverRemaining1062:true,marketResumeNoDoubleDeduct1062:true,accountBoundJournal1062:true,freshStartClearsJournal1062:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1062:true};
   window.__v1064={crossTabConfirmLease1064:true,perRecordPendingJournal1064:true,crossTabClaimLease1064:true,coinsOnce1064:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1064:true};
-  window.__v1065={crossTabSaveAdopt1065:true,staleTabNeverClobbers1065:true,cloudConflictNewerServerWins1065:true,coinsOnce1065:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1065:true};window.__v1066={backupNeverResurrects1066:true,backupNeverGoesBackwards1066:true,monotonicSaveStamp1066:true,coinsOnce1066:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1066:true};window.__v1067={servedNewerBuildAccepted1067:true,badgeHonest1067:true,liveSessionEntersNoLocalHero1067:true,authErrorNeverEmptyAccount1067:true,coinsOnce1067:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1067:true};window.__v1068={exactProjectSessionOnly1068:true,foreignSessionNeverEnters1068:true,directTokenAccountBound1068:true,coinsOnce1068:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1068:true};window.__v1069={crossTabRefreshSingleSender1069:true,lateRefreshNeverClobbers1069:true,refreshAccountBound1069:true,sdkAutoRefreshOff1069:true,coinsOnce1069:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1069:true};window.__v1071={instantTapBlockedDuringAccountTransition1071:true,confirmRpcPausedDuringTransition1071:true,pendingResumePausedDuringTransition1071:true,coinsOnce1071:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1071:true};window.__v1070={signOutWithoutSdk1070:true,crossTabSignOut1070:true,sessionRemovedAccountBound1070:true,coinsOnce1070:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1070:true};
+  window.__v1065={crossTabSaveAdopt1065:true,staleTabNeverClobbers1065:true,cloudConflictNewerServerWins1065:true,coinsOnce1065:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1065:true};window.__v1066={backupNeverResurrects1066:true,backupNeverGoesBackwards1066:true,monotonicSaveStamp1066:true,coinsOnce1066:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1066:true};window.__v1067={servedNewerBuildAccepted1067:true,badgeHonest1067:true,liveSessionEntersNoLocalHero1067:true,authErrorNeverEmptyAccount1067:true,coinsOnce1067:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1067:true};window.__v1068={exactProjectSessionOnly1068:true,foreignSessionNeverEnters1068:true,directTokenAccountBound1068:true,coinsOnce1068:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1068:true};window.__v1069={crossTabRefreshSingleSender1069:true,lateRefreshNeverClobbers1069:true,refreshAccountBound1069:true,sdkAutoRefreshOff1069:true,coinsOnce1069:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1069:true};window.__v1071={instantTapBlockedDuringAccountTransition1071:true,confirmRpcPausedDuringTransition1071:true,pendingResumePausedDuringTransition1071:true,coinsOnce1071:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1071:true};window.__v1072={crossTabAccountTransitionLease1072:true,staleTabTapBlocked1072:true,transitionLeaseAccountBound1072:true,coinsOnce1072:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1072:true};window.__v1070={signOutWithoutSdk1070:true,crossTabSignOut1070:true,sessionRemovedAccountBound1070:true,coinsOnce1070:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1070:true};
   window.__v1063={marketRollbackOwnOutcome1063:true,unrelatedToastNeverRollsMarket1063:true,marketResumeQueued1063:true,echoResumeQueued1063:true,coinsOnce1063:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1063:true};
   window.__v1061={ambiguousNeverResends1061:true,notSentSafeRetry1061:true,reconcileReadOnly1061:true,coinsOnce1061:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1061:true};
   window.__v1060={instantConfirmNeverAbandons1060:true,houseConfirmNeverAbandons1060:true,marketEchoConfirmNeverAbandons1060:true,lateReplyMergesPendingProgress1060:true,transientNeverRollsBack1060:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1060:true};
@@ -8387,52 +8391,91 @@ v1022 Eron bridges still warped/unnatural, too few,
        v1054:true,unreadableBodyTransient1054:true});
 })();
 
-/* v1071 account-transition guard for instant taps (see rpc1044
-   root): this outermost layer marks the whole fresh-start /
-   sign-out drain, and no new instant purchase/action tap can
-   start inside it -- no optimistic coins/plot/plan move, no
-   journal record, no success toast for a tap that would land
-   after the delete or after the session is gone. Silent, so
-   no in-progress toast reaches Eron. A failed transition
-   clears the guard and taps work again at once; a successful
-   one keeps it until the reload. */
+/* v1072 cross-tab account-transition lease: v1071 guarded
+   only the tab that started fresh-start/sign-out. Another
+   tab of the same account could still tap a plot/market/
+   carpenter purchase during that drain and land it after
+   the delete or after the session was gone. The transition
+   now publishes a short account-bound lease; every tab
+   checks it before an instant tap, a confirm RPC or a
+   pending resume. A failed transition clears it at once;
+   a successful one leaves it briefly so stale tabs stay
+   blocked until they reload/switch account. Silent. */
 (function(){
-  const ENTRY1071=['claimPlot','mktRpc','echoRpc','sendMail',
+  const KEY1072='etranom-account-transition-1072';
+  const tab1072='t'+Math.random().toString(36).slice(2)+
+    Date.now().toString(36);
+  const uid1072=()=>{try{return typeof currentUser!=='undefined'&&
+    currentUser?currentUser.id:null}catch(e){return null}};
+  const read1072=()=>{try{
+      if(typeof localStorage==='undefined')return null;
+      const v=JSON.parse(localStorage.getItem(KEY1072)||'null');
+      return v&&v.until>Date.now()?v:null;
+    }catch(e){return null}};
+  const write1072=(kind,uid,ms)=>{try{
+      if(typeof localStorage!=='undefined')
+        localStorage.setItem(KEY1072,JSON.stringify(
+          {kind,uid,owner:tab1072,until:Date.now()+ms}));
+    }catch(e){}};
+  const clear1072=()=>{try{
+      const v=read1072();
+      if(v&&v.owner===tab1072&&
+         typeof localStorage!=='undefined')
+        localStorage.removeItem(KEY1072);
+    }catch(e){}};
+  window.__accountTransitionActive1072=function(){
+    const v=read1072();if(!v)return false;
+    const uid=uid1072();
+    return !uid||!v.uid||v.uid===uid;
+  };
+  const ENTRY1072=['claimPlot','mktRpc','echoRpc','sendMail',
     'claimMail','wbStrike','wbClaim','chooseHouseType253',
     'deliverHouseMats253','buildHouseStage253',
     'cancelHouseBuild962','houseRpc255','outsideRpc',
     'ashHomeAct','guildHallAct','adminGrant','adminBan'];
-  for(const name1071 of ENTRY1071){
-    if(typeof window[name1071]!=='function')continue;
-    const prev1071=window[name1071];
-    window[name1071]=function(...a1071){
+  for(const name1072 of ENTRY1072){
+    if(typeof window[name1072]!=='function')continue;
+    const prev1072=window[name1072];
+    window[name1072]=function(...a1072){
       if(window.__accountTransition1071||
-         window.__etranomFreshStart)
+         window.__etranomFreshStart||
+         window.__accountTransitionActive1072())
         return Promise.resolve(null);
-      return prev1071(...a1071);
+      return prev1072(...a1072);
     };
   }
-  for(const [name1071,kind1071] of
+  for(const [name1072,kind1072] of
       [['doResetSave','fresh'],['signOutAccount','signout']]){
-    if(typeof window[name1071]!=='function')continue;
-    const prev1071=window[name1071];
-    window[name1071]=async function(...a1071){
+    if(typeof window[name1072]!=='function')continue;
+    const prev1072=window[name1072];
+    window[name1072]=async function(...a1072){
       if(window.__accountTransition1071)
-        return prev1071(...a1071);
-      window.__accountTransition1071=kind1071;
-      try{return await prev1071(...a1071)}
+        return prev1072(...a1072);
+      const other1072=read1072();
+      if(other1072&&other1072.owner!==tab1072&&
+         window.__accountTransitionActive1072())
+        return null; /* another tab is already transitioning */
+      const uid1072b=uid1072();
+      window.__accountTransition1071=kind1072;
+      write1072(kind1072,uid1072b,20000);
+      const beat1072=typeof setInterval==='function'?
+        setInterval(()=>write1072(kind1072,uid1072b,20000),5000):
+        null;
+      try{return await prev1072(...a1072)}
       finally{
-        const landed1071=window.__etranomFreshStart||
-          (kind1071==='signout'&&
+        if(beat1072)clearInterval(beat1072);
+        const landed1072=window.__etranomFreshStart||
+          (kind1072==='signout'&&
            (typeof currentUser==='undefined'||!currentUser));
-        if(!landed1071)
+        if(!landed1072){
           window.__accountTransition1071=null;
+          clear1072();
+        }else write1072(kind1072,uid1072b,30000);
       }
     };
   }
-  window.__accountTransitionGuard1071={
-    instantTapBlockedDuringAccountTransition:true,
-    confirmRpcPausedDuringTransition:true,
-    pendingResumePausedDuringTransition:true,
+  window.__accountTransitionGuard1072={
+    crossTabAccountTransitionLease:true,
+    staleTabTapBlocked:true,transitionLeaseAccountBound:true,
     silentBlock:true,extraButton:false,newSql:false};
 })();
