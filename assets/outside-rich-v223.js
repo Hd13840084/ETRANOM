@@ -360,6 +360,7 @@ ents.push({y:sy+74,x:sx,f:()=>drawPlazaStall864(i,sx,sy)})}} /* v864 each stall 
 for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v674 stall keepers */
 for(const rp of remotePlayers.values())if(rp.scene===scene)
 ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
+if(S.houseBuild&&myPlot()&&!S.houseBuild.complete&&S.houseBuild.type){const cq=plotPos(S.houseBuild.district,S.houseBuild.plot);if(Math.abs(cq.x-hero.x)<1200&&Math.abs(cq.y-hero.y)<1200)ents.push({y:cq.y+40,x:cq.x,f:()=>{if(typeof drawConstruction253==='function')drawConstruction253()}})} /* v891 construction depth entity, hero behind/in front correctly */
 ents.push({y:hero.y,x:hero.x,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
 ents.push({y:hero.y+16,x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v289 */
@@ -425,5 +426,6 @@ const occ=outsidePlots.find(v=>v.district===pq.district&&v.plot===pq.plot);
 const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
 /* house front-wall band only, natural entrance step open, yard and
    behind-house ground stay walkable under the depth-sorted house. */
-if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&fx<170&&fy>-34&&fy<38&&!(fx<48&&fy>8))return true} /* v829 empty plot no invisible house */
+const building891=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
+if(((occ||mine)&&(mine?myPlot().type:occ.house_type)>0||building891)&&fx<170&&fy>-34&&fy<38&&!(fx<48&&fy>8))return true} /* v891 construction front band solid, entrance/yard/behind open; empty plot no invisible house */
 return false};

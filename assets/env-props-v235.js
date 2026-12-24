@@ -166,6 +166,7 @@ function envOutsideProps(cx,cy,rad){const out=[],cell=1500;
     if(Math.abs(px-OUT_W/2)<300||Math.abs(py-OUT_H/2)<300)continue;
     if(dist(px,py,OUT_W/2,OUT_H/2)<900)continue;
     if(dist(px,py,OUT_W/2,OUT_H-420)<520)continue;
+    if(dist(px,py,OUT_W/2+820,OUT_H-1080)<560)continue; /* v891 carpenter/architect workshop clear */
     if(typeof outInWater==='function'&&outInWater(px,py))continue;
     const pq=typeof plotAt==='function'?plotAt(px,py):null;
     if(pq&&Math.abs(px-pq.x)<330&&Math.abs(py-pq.y)<310)continue;

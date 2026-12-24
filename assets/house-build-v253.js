@@ -31,7 +31,7 @@ showCarpenter=function(d,p){
     const locked=S.lv<houseLevel(t),done=t<=current&&(!b||b.complete);
     h+='<div class="item"><b>'+fa(t)+'. '+HOUSE_TYPES[t-1]+'</b> — سطح '+fa(houseLevel(t))+
       ' — 🪙 '+fa(houseCost(t))+(t>Math.max(current,1)?' (هزینه ارتقا 🪙 '+fa(houseCost(t)-houseCost(Math.max(current,1)))+')':'')+(done?' — ساخته‌شده':'')+
-      '<div class="sub">مرحله ۱: '+houseMatsText253(t,1)+'<br>مرحله ۵: '+houseMatsText253(t,5)+'</div>'+
+       '<div class="sub">'+[1,2,3,4,5].map(stage=>'مرحله '+fa(stage)+' '+houseStageName253(stage)+': '+houseMatsText253(t,stage)).join('<br>')+'</div>'+
       (done||locked?'':'<button class="btn" onclick="chooseHouseType253('+d+','+p+','+t+')">انتخاب این نقشه</button>')+
       (locked?'<div class="sub">سطح لازم را نداری.</div>':'')+'</div>';
   }
@@ -124,9 +124,7 @@ upgradeHouse=async function(){
 /* Stage-specific construction entity: foundation, posts, walls, roof and
    finished facade rise in order, with scaffold, crane, workers' dust and a
    contact shadow. It replaces the plain brown rectangle from v231. */
-const _drawHero253=drawHero;
-drawHero=function(alpha){
-  _drawHero253(alpha);
+function drawConstruction253(){
   if(scene==='outside'&&S.houseBuild&&myPlot()&&!S.houseBuild.complete&&S.houseBuild.type){
     const b=S.houseBuild,q=plotPos(b.district,b.plot);
     if(dist(hero.x,hero.y,q.x,q.y)<=950){
@@ -174,10 +172,9 @@ drawHero=function(alpha){
         x.ellipse(-130+i*43,-q2*52,11+q2*24,5+q2*8,0,0,7);x.fill();}
       x.restore();
       label(q.x,q.y-345,'🏗️ '+HOUSE_TYPES[b.type-1]+' — مرحله '+fa(st)+' از ۵','#ffd75e',21,true);
-      return;
     }
   }
-};
+}
 window.__houseBuild253=function(){const b=S.houseBuild;
   return b?{type:b.type,stage:b.stage,complete:!!b.complete,
     delivered:Object.assign({},b.delivered)}:null};
