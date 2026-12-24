@@ -48,9 +48,18 @@ dd=dist(px,py,q.x,q.y);
 if(dd<bd){bd=dd;best={district:d,plot:p,x:q.x,y:q.y,d:dd}}}}
 return best}
 function myPlot(){return S.plot||null}
-async function outsideRpc(fn,args){const uid502=accountId502();try{if(!supabase||!currentUser)throw new Error('login');
-const r=await supabase.rpc(fn,args||{});if(r.error)throw r.error;return accountCurrent502(uid502)?r.data:null} /* v506 stale outside reply dropped */
-catch(e){if(accountCurrent502(uid502))toast('🏡 بیرون شهر هنوز روی سرور فعال نشده است.');return null}}
+async function outsideRpc(fn,args){const uid502=accountId502();
+for(let attempt1027=0;attempt1027<3;attempt1027++){try{
+if(!supabase||!currentUser)throw new Error('login-pending');
+const r=await supabase.rpc(fn,args||{});if(r.error)throw r.error;
+return accountCurrent502(uid502)?r.data:null} /* v506 stale reply dropped */
+catch(e){const msg1027=String(e&&e.message||e);
+const schema1027=/schema cache|Could not find|does not exist|etranom_outside/i.test(msg1027);
+if(schema1027){if(accountCurrent502(uid502))toast('🏡 بیرون شهر هنوز روی سرور فعال نشده است.');return null}
+/* v1027 login/network hiccup is not 'server inactive': retry
+   quietly, the SQL is executed; never scare with a false toast */
+if(attempt1027<2)await new Promise(res1027=>setTimeout(res1027,900*(attempt1027+1)))}}
+return null}
 async function loadOutsidePlots(){const r=await outsideRpc('etranom_outside_map_v217',{});
 if(Array.isArray(r)){outsidePlots=r;outsideLoaded=true;
 const mine=r.find(v=>v.mine);if(mine)S.plot={district:mine.district,plot:mine.plot,type:mine.house_type};else{S.plot=null;S.houseBuild=null} /* v744 no stale plot from previous account */
