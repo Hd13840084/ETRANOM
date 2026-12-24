@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="etranom-build" content="2026-12-24-job-tower-v844">
+<meta name="etranom-build" content="2026-12-24-live-faults-v845">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://esm.sh" crossorigin><link rel="preconnect" href="https://oqqhtctqzffglorurdhg.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="image" href="assets/rootwood-ground-empty-v820.webp"><link rel="preload" as="image" href="assets/settlements/rootwood.webp"><link rel="preload" as="image" href="assets/grainfield-ground-empty-v820.webp"><link rel="preload" as="image" href="assets/ironhollow-ground-empty-v820.webp"><link rel="preload" as="image" href="assets/settlement-interiors-v721.webp"><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet"></noscript>
 <title>ETRANOM — شهر خاکستر</title>
 <style>:root{--f:Vazirmatn,Tahoma}
 *{box-sizing:border-box;-webkit-tap-highlight-color:#0000}
@@ -114,7 +114,7 @@ body.auth-checking #authCard label,body.auth-checking #authCard input,body.auth-
 #act{padding:7px 18px;font-size:13px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:72vw}
 </style></head><body class="auth-pending auth-checking">
 <canvas id="cv"></canvas>
-<div id="fps">FPS — • v837</div><script>/* v777 badge from meta at parse time, never stale v720/v760 */(function(){var m=document.querySelector('meta[name="etranom-build"]'),v=m&&(m.content.match(/v\d+$/)||[])[0];if(v)document.getElementById('fps').textContent='FPS — • '+v})();</script>
+<div id="fps">FPS — • v845</div><script>/* v845 badge+version at parse time: cached old page reloads once immediately, never shows stale badge */(function(){var m=document.querySelector('meta[name="etranom-build"]'),v=m&&(m.content.match(/v\d+$/)||[])[0];if(v)document.getElementById('fps').textContent='FPS — • '+v;try{var want=(new URLSearchParams(location.search).get('v')||'').match(/v\d+$/);if(want&&v&&want[0]!==v){var k='etranom-badge-'+want[0],last=+sessionStorage.getItem(k)||0;if(Date.now()-last>=20000){sessionStorage.setItem(k,String(Date.now()));var u=new URL(location.href);u.searchParams.set('cb',want[0]+'-'+Date.now());location.replace(u.toString())}}}catch(e){}})();</script>
 <div id="onlineBadge">🟢 آنلاین • ۱ بازیکن</div>
 <div class="hud" id="status" title="برگه قهرمان" style="cursor:pointer" onclick="document.querySelector('[data-p=menu]').click()"><span class="nm" id="heroName">Eron</span><span class="lv" id="lv">سطح ۱ از ۱۰۰</span>
 <div class="bar" id="hp"><i></i><span></span></div><div class="bar" id="mp"><i></i><span></span></div><div class="bar" id="xp"><i></i><span></span></div>
@@ -150,7 +150,7 @@ body.auth-checking #authCard label,body.auth-checking #authCard input,body.auth-
 <div id="panelWrap"><div id="panel"></div></div>
 <script>
 'use strict';
-const BUILD='2026-12-24-job-tower-v844';/* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
+const BUILD='2026-12-24-live-faults-v845';/* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 function tehranDay(now){return Math.floor(((now||Date.now())+126e5)/864e5)} /* v367 Asia/Tehran UTC+03:30 daily rotations reset at Tehran midnight */
 const cv=document.getElementById('cv');let x=cv.getContext('2d');const mainX=x;
@@ -336,7 +336,7 @@ ironhollow:{c:[[1157,517,42],[1341,588,40],[1208,790,42],[860,872,20],[1198,872,
 const SETTLEMENT_BUILDINGS=Object.entries(SETTLEMENTS).flatMap(([sid,st])=>st.buildings.map(b=>({...b,settlement:sid,returnScene:sid,interior:'assets/settlement-interiors-v721.webp',
 frames:NPC_FRAMES[{ 'امید':'omid','تالا':'tala','وارو':'varo','وسا':'vesa','داران':'daran','نیما':'nima','سورین':'sorin','کاوه':'kaveh','روها':'roha','بوران':'boran','دامدار':'varo','اره‌کش':'nima','گیاه‌شناس':'vesa','سرکارگر معدن':'kaveh','گاری‌ساز':'boran'}[b.npc]]})));
 const ALL_B=[...B.map(b=>({...b,returnScene:'city'})),...SETTLEMENT_BUILDINGS];
-const OUTDOOR_NPCS=['grain-mill','grain-bakery','grain-granary','grain-farmhouse','grain-herbhouse','grain-barn','root-hunters','root-sawmill','root-carpenter','root-apiary','root-herbalist','iron-smelter','iron-mine','iron-stonecutter','iron-hall','iron-cartwright']; /* v664 every settlement keeper beside own building outdoors too */
+const OUTDOOR_NPCS=['grain-mill','grain-bakery','grain-granary','grain-herbhouse','grain-barn','root-hunters','root-sawmill','root-carpenter','root-apiary','root-herbalist','iron-smelter','iron-mine','iron-stonecutter','iron-hall','iron-cartwright']; /* v664 every settlement keeper beside own building outdoors too */
 const CATS=[{scene:'city',home:[1024,1270],box:[760,1300,1080,1420],x:900,y:1160,c:0,a:0,dir:1,phase:0,pause:1.2,tx:900,ty:1160},{scene:'city',home:[1024,1270],box:[760,1300,1080,1420],x:1160,y:1120,c:1,a:2,dir:-1,phase:2,pause:.4,tx:1160,ty:1120},{scene:'city',home:[1024,1270],box:[760,1300,1080,1420],x:1024,y:1330,c:1,a:4,dir:1,phase:4,pause:2,tx:1024,ty:1330},{scene:'grainfield',home:[1150,285],box:[760,1300,150,430],x:1150,y:285,c:0,a:1,dir:1,phase:1,pause:1,tx:1150,ty:285},{scene:'rootwood',home:[1180,1160],box:[790,1320,1010,1320],x:1180,y:1160,c:1,a:3,dir:-1,phase:3,pause:1,tx:1180,ty:1160},{scene:'ironhollow',home:[1180,1080],box:[790,1320,930,1240],x:1180,y:1080,c:0,a:5,dir:1,phase:5,pause:1,tx:1180,ty:1080}]; /* v672 one living cat per settlement */
 let currentUser=null;const nm24=v=>String(v||'ماجراجو').slice(0,24); /* v381 social sanitizers usable during local restore */
 let S={lv:2,xp:45,coins:254,hp:124,mp:60,pot:3,atk:14,def:6,atkBonus:0,defBonus:0,cls:'warrior',spec:'',heroName:'',heroCreated:0,skin:0,loot:{},quests:{},done:{},friends:[],party:null,guild:null,ashBond:0,echoRating:1000,echoStreak:0,echoWins:0,echoLosses:0,companion:null,guildHall:null,ashHome:null,wear:null,deep:null,ach:null,prof:null,mail:null,mounts:null,story:null,audio:null,counters:null,missions:null,guestErrands:{},sourcePack:{mats:{},owned:{},equipped:{},recipes:{},derived:null},sourceQuest:{step:0,state:'available',defeated:0},sourceDeep:{run:null,ruinsStage:0,ruinsClears:0},difficulty:'normal',bossRooms:{},mountRental:null,profVigor:100,profVigorAt:0,mats:null,plot:null,houseBuild:null,zoom:1,sound:true,mount:0,heroStyle:0,px:1024,py:1270,pscene:'city',posUser:''};
@@ -1058,17 +1058,17 @@ f={idx:burst>0?base+2:base+1,bob:0,sway:burst*1.1*n.dir};
 }else if(st.mode==='walk'){
 f={idx:base+3+(Math.floor(st.phase*8)%8),bob:0,sway:Math.sin(st.phase*Math.PI*2)*1.2*n.dir,phase:st.phase,moving:true};
 n.px=n.x;n.py=n.y}
-drawFrame(settle?settlementNpcAnim:npcGrounded,f.idx,n.x,n.y,124,n.dir,1,f.bob,
+drawFrame(settle?settlementNpcAnim:npcGrounded,f.idx,n.x,n.y,148,n.dir,1,f.bob,
 st.mode==='walk'?.014*n.dir:Math.sin(T*.55*n.tempo+n.t)*.004,
 {cols:19,cell:160,sway:f.sway,sy:f.sy||1,phase:f.phase,moving:f.moving});
 const q=S.quests[n.b.id];const _qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
-if(dist(n.x,n.y,hero.x,hero.y)<470||_qm===' ?')label(n.x,n.y-140, /* v717 above head */ /* v553 plate anchored to body, not roof */n.b.icon+' '+n.b.npc+_qm,n.b.acc,19,true)} /* v465 near NPC plate only, anchored above body */ /* v389 full NPC name with quest marker on the same plate, never a separate floating ! */
+if(dist(n.x,n.y,hero.x,hero.y)<470||_qm===' ?')label(n.x,n.y-168, /* v717 above head */ /* v553 plate anchored to body, not roof */n.b.icon+' '+n.b.npc+_qm,n.b.acc,19,true)} /* v465 near NPC plate only, anchored above body */ /* v389 full NPC name with quest marker on the same plate, never a separate floating ! */
 function drawCat(c){const walking=c.pause<=0;
 const f=walking?seqFrame(c.c===0?[43,44,43,44]:[47,45,47,46],c.phase,0):{idx:c.c===0?44:45};
-drawFrame(npcAnim,f.idx,c.x,c.y,54,c.dir,1,
+drawFrame(npcAnim,f.idx,c.x,c.y,72,c.dir,1,
 walking?Math.max(0,Math.sin(c.phase*Math.PI/2))*1.6:Math.sin(T*1.1+c.a)*.45,
 walking?.018*c.dir:0,{next:f.next,mix:f.mix,sway:walking?Math.sin(c.phase*Math.PI/2)*1.1*c.dir:0});
-if(dist(c.x,c.y,hero.x,hero.y)<300)label(c.x,c.y-66,c.scene==='city'?'🐱 گربه شهر':'🐱 گربه آبادی','#ffd75e',16,true)} /* v465 cat named when near */
+if(dist(c.x,c.y,hero.x,hero.y)<300)label(c.x,c.y-84,c.scene==='city'?'🐱 گربه شهر':'🐱 گربه آبادی','#ffd75e',16,true)} /* v465 cat named when near */
 function catGround(px,py){return !solidAt(px,py)&&!solidAt(px-18,py)&&!solidAt(px+18,py)&&!solidAt(px,py-10)&&!solidAt(px,py+10)}
 function updateCat(c,dt){c.a+=dt;
 if(scene!==c.scene)return;

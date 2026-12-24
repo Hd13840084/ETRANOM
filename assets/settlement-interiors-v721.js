@@ -62,15 +62,20 @@
     'iron-stonecutter':[['iron_anvil',320,770,360],['iron_shelf',1110,750,320],['iron_crystal',215,1180,300]],
     'iron-hall':[['iron_shelf',300,760,340],['iron_cart',1120,770,350],['iron_anvil',1210,1180,300]],
     'iron-cartwright':[['iron_cart',1110,780,390],['iron_anvil',310,760,330],['iron_rails',704,1240,520]]};
+  const layoutCache721={};
   function layout721(b){
+    if(layoutCache721[b.id])return layoutCache721[b.id];
     const id=ID[b.settlement],z=indoorSize();
     const rows=LAYOUT16[b.id]||[[id.feature,320,770,380],[id.shelf,1100,750,320]];
     const props=rows.map(r=>({piece:r[0],x:r[1],y:r[2],w:r[3],
       r:Math.min(74,r[3]*.20)}));
-    return{id,z,flip:false,featureX:rows[0][1],shelfX:1100,
+    const L={id,z,flip:false,featureX:rows[0][1],shelfX:1100,
       specific:rows[0][0],props,
       counter:{x:z.cx,y:1035,w:640,h:400,left:z.cx-300,right:z.cx+300,top:945,bottom:1035},
       keeper:z.keeper,guest:z.guest,exit:[z.cx,1668]};
+    layoutCache721[b.id]=L;return L;
+    layoutCache721[b.id]=arguments&&layoutCache721[b.id]||null;
+    return layoutCache721[b.id]=Object.assign({},layoutCache721[b.id],{id,z,flip:false,featureX:rows[0][1],shelfX:1100,specific:rows[0][0],props,counter:{x:z.cx,y:1035,w:640,h:400,left:z.cx-300,right:z.cx+300,top:945,bottom:1035},keeper:z.keeper,guest:z.guest,exit:[z.cx,1668]});
   }
   function guestPos721(b){
     const z=indoorSize(),idx=Math.max(0,ALL_B.findIndex(v=>v.id===b.id));
@@ -95,7 +100,7 @@
     x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
     x.ellipse(cx,baseline+7,Math.min(190,w*.36),17,0,0,7);x.fill();
     if(flip){x.translate(cx*2,0);x.scale(-1,1)}
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
     x.drawImage(atlas,p[0],p[1],p[2],p[3],cx-w/2,baseline-h,w,h);
     x.restore();return true;
   }
