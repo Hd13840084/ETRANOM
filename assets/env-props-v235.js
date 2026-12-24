@@ -176,8 +176,8 @@ function envOutsideProps(cx,cy,rad){const out=[],cell=1500;
       [d%2?'flower':'grass',-132,64,.9]])}
   return out}
 const _envCache={};
-function envBossRoomProps(){ /* v604/v712 sparse themed depth entities, seeded per room kind */
-  if(!bossRoom)return[];const pal=ENV_REGION_PALETTE[bossRoom.r-1]||ENV_REGION_PALETTE[0],out=[];
+function envBossRoomProps(){ /* v860 plate is themed truth: duplicate env props over boss plate deleted */
+  return[];if(!bossRoom)return[];const pal=ENV_REGION_PALETTE[bossRoom.r-1]||ENV_REGION_PALETTE[0],out=[];
   const s=bossRoom.r*31+bossRoom.zi*17+(bossRoom.kind==='boss'?101:7),
     dx=(s%90)-45,dy=(s%70)-35,rot=s%4;
   envCluster(out,330+dx,760+dy,[[pal[rot],0,0,.95],[pal[(rot+2)%4],110,48,.9],['lantern',-90,30,.95]]);

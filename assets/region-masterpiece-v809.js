@@ -179,7 +179,7 @@
           x.beginPath();x.ellipse(0,6,78,23,0,0,7);x.stroke();
           /* v855 nest is the plate ground + ring only, no procedural sticks/eggs over it */
           x.restore();
-          label(hx,hy-58,'لانه هیولاها','#ffd75e',17)}})}
+          if(dist(e.homeX,e.homeY,hero.x,hero.y)<430)label(hx,hy-58,'لانه هیولاها','#ffd75e',17) /* v860 lair label near only */}})}
     }
     livingEnts(ents.concat(
       depthEnts(regionPlateFor(scene,'high'),i.kind,cam)),cam);
@@ -194,11 +194,7 @@
     const b=bossRoom,R=REGIONS[b.r-1];
     drawPlateGround(regionPlateFor('z'+b.r+'_'+b.zi,'high'),
       BG[b.r-1],cam);
-    x.save();/* v855 no dark overlay ellipse over boss plate */
-    x.strokeStyle=b.kind==='boss'?'rgba(255,207,77,.8)':
-      'rgba(192,122,255,.8)';
-    x.lineWidth=5;x.beginPath();
-    x.ellipse(1024,1050,850,672,0,0,7);x.stroke();x.restore();
+    /* v860 no procedural arena ellipse over the actual plate */
     label(1024,408,(b.kind==='boss'?'👑 تالار باس منطقه':
       '🚪 اتاق مینی‌باس')+' — '+b.def.name,'#ffe9a8',34,true);
     label(1024,458,R.icon+' '+R.name+' — '+R.zones[b.zi-1],

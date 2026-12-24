@@ -225,16 +225,13 @@ label(px,py-760,'👑 تاج خاکستر','#ffd75e',28,true)}
 return{x:px,y:py}}
 function drawCentralPlaza(){const cx=OUT_W/2,cy=OUT_H/2;
 outShadow(cx,cy+30,240);
-outEllipse(cx,cy,250,150,'#7d7468');outEllipse(cx,cy-18,205,118,'#2e7ab8');
-outEllipse(cx,cy-34,120,68,'rgba(160,230,255,.55)');
-outPoly([[cx-42,cy-20],[cx-28,cy-250],[cx+28,cy-250],[cx+42,cy-20]],'#8d8578');
-outEllipse(cx,cy-258,92,42,'#a89f92');outEllipse(cx,cy-268,66,30,'#5cc8e8');
-x.strokeStyle='rgba(220,250,255,.85)';x.lineWidth=7;
-for(const dx of[-120,-60,0,60,120]){x.beginPath();
-x.moveTo(cx,cy-300);x.quadraticCurveTo(cx+dx,cy-360,cx+dx*1.5,cy-120);x.stroke()}
+/* v860 plaza fountain = actual Ash City fountain piece, not procedural */
+if(outGatePlate859&&plateReady(outGatePlate859)){
+  x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+  x.drawImage(outGatePlate859,570,540,250,210,cx-300,cy-260,600,504);x.restore()}
 for(let i=0;i<8;i++){const a=i*Math.PI/4,px=cx+Math.cos(a)*520,
 py=cy+Math.sin(a)*360;outShadow(px,py+14,105);
-/* v585 plaza stall tapered counter */outPoly([[px-105,py+25],[px-88,py-80],[px+88,py-80],[px+105,py+25]],'#8a6844');
+outPoly([[px-105,py+25],[px-88,py-80],[px+88,py-80],[px+105,py+25]],'#8a6844');
 outPoly([[px-130,py-80],[px,py-180],[px+130,py-80]],
 ['#a84a32','#3d6d8a','#6d4a8a','#3d7a4a'][i%4]);
 for(let j=0;j<4;j++)outEllipse(px-64+j*44,py-40,17,20,['#ffe9a8','#ffb7d5','#9fe8ff','#c8ffb0'][j])}

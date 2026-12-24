@@ -1,10 +1,10 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const read=f=>fs.readFileSync(f,'utf8');
-assert(read('index.html').includes('region-pieces-deep-boss-outside-v859'));
+assert(read('index.html').includes('bossroom-plaza-truth-v860'));
 assert(read('assets/settlement-interiors-v721.js').includes('cache key stable'));
 assert(read('assets/outside-rich-v223.js').includes('deck exactly on river crossing'));
 assert(read('assets/outside-rich-v223.js').includes('waterfall cliff body solid'));
 assert(read('assets/env-props-v235.js').includes('undrawn capped props'));
 assert(read('assets/collision-precise-v274.js').includes('only drawn pillar columns'));
 assert(!read('assets/living-monsters-v227.js').includes('پاداش بر اساس سهم مشارکت'));
-console.log('region-pieces-deep-boss-outside-v859 ok');
+console.log('bossroom-plaza-truth-v860 ok');

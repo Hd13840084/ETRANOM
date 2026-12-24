@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const idx=read('index.html'),s=read('assets/settlement-interiors-v721.js');
-assert(idx.includes('2026-12-24-region-pieces-deep-boss-outside-v859'));
+assert(idx.includes('2026-12-24-bossroom-plaza-truth-v860'));
 assert(idx.includes('settlement-interiors-v721.js?v=856'));
 const layout=s.slice(s.indexOf('const LAYOUT16='),s.indexOf('const layoutCache721'));
 const ids=[...layout.matchAll(/'((?:grain|root|iron)-[a-z]+)':/g)].map(m=>m[1]);
