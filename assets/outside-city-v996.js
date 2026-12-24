@@ -1,4 +1,4 @@
-/* v1037 faster/better: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
+/* v1038 faster/better: entry refresh+account+signup direct REST no SDK (existing hero never sent to creation), claim refreshes expired token direct before RPC, entity/dynamic buffers reused (FPS). v1037: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1036 faster/better: Eron said make it faster and better, cannot enter, plot buy slow/error/in-progress. Entry double-tap shares one silent flight (no 'in progress'), auth gateway abort 3.5s->2.5s, sign-in hedges 0/450/1100ms; claim hedges 0/200/550ms with shorter caps and recovery; outside frame reuses merge/dynamic buffers (double-buffered) and squared-distance prop cull, no fresh arrays per frame. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1035 faster/better: live v1032 auto-entry no reload/504, FPS start14 avg9 move20 avg13 north-trench3 end4, plot49 panel 200 coins506 view-only. Cached tap enters before SDK wait, sign-in hedged 0/800/1800ms first success wins, claim hedges 0/300/750ms + shorter recovery, low-FPS entity filter in-place + nearer prop/NPC cull at the heavy north gate/bridges. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1034 faster/better: SDK modulepreload during parse, claim hedges 0/400/1000ms, token warm on panel, texSig/chunkSuffix memoised, label blit without save/restore, fewer low-FPS sim/minimap/near costs. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
@@ -3125,17 +3125,27 @@ v1022 Eron bridges still warped/unnatural, too few,
     const m=typeof myPlot==='function'?myPlot():null;
     const b=typeof S!=='undefined'?S.houseBuild:null;
     if(!m||!b||b.complete||!b.type)return null; /* v1002 builder waits at the plot through material delivery + timer */
+    /* v1038 builder body cached: a fresh object every frame
+       reset its living state and cost FPS beside the plot */
+    const cacheKey1038=m.district+'|'+m.plot+'|'+b.type+'|'+
+      (b.place||0);
+    if(builder996._cache1038&&
+       builder996._key1038===cacheKey1038)
+      return builder996._cache1038;
     const q=plotPos996(m.district,m.plot);
     const side=(b.place||0)>0?-1:1;
     const home=q.x+side*104,homeY=q.y+104;
     if(typeof SETTLE_ROW!=='undefined')
       SETTLE_ROW['داران — سازنده خانه تو']=5;
-    return{b:{id:'outside-builder-996',name:'زمین تو',
+    const built1038={b:{id:'outside-builder-996',name:'زمین تو',
         npc:'داران — سازنده خانه تو',icon:'🔨',
         acc:'#ffd75e',infoOnly:true,desc:'سازنده'},
       scene:'outside',x:home,y:homeY,home,homeY,
       t:2.1,phase:0,px:home,py:homeY,dir:-side,
       seed:.37,tempo:1.15,range:20};
+    builder996._cache1038=built1038;
+    builder996._key1038=cacheKey1038;
+    return built1038;
   }
   function nearDistricts996(px,py,rad){
     const out=[];
@@ -3224,7 +3234,15 @@ v1022 Eron bridges still warped/unnatural, too few,
     const inView=(px,py,w,h,down)=>px+(w||340)/2>bvx0&&
       px-(w||340)/2<bvx1&&py+(down||0)>bvy0&&
       py-(h||360)<bvy1;
-    const ents=[];
+    /* v1038 entity list double-buffered like the merge list:
+       a fresh array + dynamic closures every frame cost FPS
+       at the north gate/bridges; static cache keeps its slice */
+    if(!entities996._ents1038)entities996._ents1038=[[],[]];
+    entities996._entsFlip1038=
+      entities996._entsFlip1038?0:1;
+    const ents=entities996._ents1038[
+      entities996._entsFlip1038];
+    ents.length=0;
     const low1008=typeof perfScale!=='undefined'&&perfScale<.62;
     /* v1009 static entity list cached by camera cell: rebuilding
        hundreds of closures/objects every frame was an FPS cost;
@@ -3404,48 +3422,92 @@ v1022 Eron bridges still warped/unnatural, too few,
     entities996._staticKey1009=staticKey1009;
     }
     const staticCount1018=ents.length;
-    for(const n of npcNear996(low1008?420:760) /* v1035 fewer living bodies at low FPS */)
-      push(n.x,n.y,()=>{if(typeof drawNpc==='function')
-        rideBridge1026(n.x,n.y,()=>drawNpc(n))},120,180);
+    for(const n of npcNear996(low1008?420:760)){ /* v1035 fewer living bodies at low FPS */
+      /* v1038 living entity cached on the body, only x/y move */
+      if(!n._ent1038)n._ent1038={x:n.x,y:n.y,
+        b1020:[0,0,0,0],
+        f:()=>{if(typeof drawNpc==='function')
+          rideBridge1026(n.x,n.y,()=>drawNpc(n))}};
+      const ne1038=n._ent1038;
+      ne1038.x=n.x;ne1038.y=n.y;
+      ne1038.b1020[0]=n.x-60;ne1038.b1020[1]=n.y-180;
+      ne1038.b1020[2]=n.x+60;ne1038.b1020[3]=n.y;
+      if(inView(n.x,n.y,120,180))ents.push(ne1038);
+    }
     const bn=builder996();
     if(bn&&Math.abs(hero.x-bn.home)<820&&
        Math.abs(hero.y-bn.homeY)<820){
       if(typeof npcState==='function'){
         const st=npcState(bn);bn.x=st.x;bn.y=st.y;bn.dir=st.dir;
       }
-      push(bn.x,bn.y,()=>{if(typeof drawNpc==='function')
-        rideBridge1026(bn.x,bn.y,()=>drawNpc(bn))},120,180);
+      if(!bn._ent1038)bn._ent1038={x:bn.x,y:bn.y,
+        b1020:[0,0,0,0],
+        f:()=>{if(typeof drawNpc==='function')
+          rideBridge1026(bn.x,bn.y,()=>drawNpc(bn))}};
+      bn._ent1038.x=bn.x;bn._ent1038.y=bn.y;
+      bn._ent1038.b1020[0]=bn.x-60;
+      bn._ent1038.b1020[1]=bn.y-180;
+      bn._ent1038.b1020[2]=bn.x+60;
+      bn._ent1038.b1020[3]=bn.y;
+      if(inView(bn.x,bn.y,120,180))ents.push(bn._ent1038);
     }
     if(typeof remotePlayers!=='undefined'&&remotePlayers)
       for(const rp of remotePlayers.values())
         if(rp.scene==='outside'&&
            Math.abs(hero.x-rp.x)<1400&&
-           Math.abs(hero.y-rp.y)<1400)
-          push(rp.x,rp.y,()=>rideBridge1026(rp.x,rp.y,
-            ()=>drawRemotePlayer(rp)),120,180);
+           Math.abs(hero.y-rp.y)<1400){
+          if(!rp._ent1038)rp._ent1038={x:rp.x,y:rp.y,
+            b1020:[0,0,0,0],
+            f:()=>rideBridge1026(rp.x,rp.y,
+              ()=>drawRemotePlayer(rp))};
+          rp._ent1038.x=rp.x;rp._ent1038.y=rp.y;
+          rp._ent1038.b1020[0]=rp.x-60;
+          rp._ent1038.b1020[1]=rp.y-180;
+          rp._ent1038.b1020[2]=rp.x+60;
+          rp._ent1038.b1020[3]=rp.y;
+          if(inView(rp.x,rp.y,120,180))
+            ents.push(rp._ent1038);
+        }
     if(typeof CATS!=='undefined'&&CATS&&
        typeof drawCat==='function')
       for(const c of CATS)
         if(c.scene==='outside'&&
            Math.abs(hero.x-c.x)<1100&&
-           Math.abs(hero.y-c.y)<1100)
-          push(c.x,c.y,()=>rideBridge1026(c.x,c.y,
-            ()=>drawCat(c)),90,90);
-    ents.push({x:hero.x,y:hero.y,f:()=>{
-      /* v1026 the ACTIVE outside renderer rides the hero on
-         the deck camber; v1025 lifted him only in the reset
-         renderer this file supersedes outside */
-      rideBridge1026(hero.x,hero.y,()=>{
-        if(typeof drawHeroRing==='function')drawHeroRing();
-        if(typeof drawHero==='function')
-          drawHero(typeof heroAlpha!=='undefined'?heroAlpha:1);
-      });
-    }});
-    ents.push({x:hero.x,
-      y:typeof compPos!=='undefined'&&compPos?
-        compPos.y:hero.y+16,
-      f:()=>{if(typeof drawCompanion==='function')
-        drawCompanion()}});
+           Math.abs(hero.y-c.y)<1100){
+          if(!c._ent1038)c._ent1038={x:c.x,y:c.y,
+            b1020:[0,0,0,0],
+            f:()=>rideBridge1026(c.x,c.y,()=>drawCat(c))};
+          c._ent1038.x=c.x;c._ent1038.y=c.y;
+          c._ent1038.b1020[0]=c.x-45;
+          c._ent1038.b1020[1]=c.y-90;
+          c._ent1038.b1020[2]=c.x+45;
+          c._ent1038.b1020[3]=c.y;
+          if(inView(c.x,c.y,90,90))ents.push(c._ent1038);
+        }
+    /* v1038 hero/companion entities persist, only x/y move */
+    if(!entities996._heroEnt1038)
+      entities996._heroEnt1038={x:hero.x,y:hero.y,f:()=>{
+        /* v1026 the ACTIVE outside renderer rides the hero on
+           the deck camber; v1025 lifted him only in the reset
+           renderer this file supersedes outside */
+        rideBridge1026(hero.x,hero.y,()=>{
+          if(typeof drawHeroRing==='function')drawHeroRing();
+          if(typeof drawHero==='function')
+            drawHero(typeof heroAlpha!=='undefined'?heroAlpha:1);
+        });
+      }};
+    entities996._heroEnt1038.x=hero.x;
+    entities996._heroEnt1038.y=hero.y;
+    ents.push(entities996._heroEnt1038);
+    if(!entities996._compEnt1038)
+      entities996._compEnt1038={x:hero.x,y:hero.y+16,
+        f:()=>{if(typeof drawCompanion==='function')
+          drawCompanion()}};
+    entities996._compEnt1038.x=hero.x;
+    entities996._compEnt1038.y=
+      typeof compPos!=='undefined'&&compPos?
+        compPos.y:hero.y+16;
+    ents.push(entities996._compEnt1038);
     /* v1018 static list pre-sorted once; merge only the few
        living bodies instead of sorting hundreds every frame */
     /* v1036 reuse dynamic + merged buffers (double-buffered so
@@ -4722,10 +4784,23 @@ v1022 Eron bridges still warped/unnatural, too few,
     /* v1037 claim straight to PostgREST with the cached token:
        instant cached entry could reach a plot before the SDK
        landed and the buy tap sat waiting / errored */
-    const tok=directToken1037();
+    let tok=directToken1037();
+    if(!tok&&typeof window!=='undefined'&&
+       window.__etranomRefresh1030){
+      /* v1038 expired token refreshes direct (shared flight,
+         capped) before the claim RPC, so the buy tap never
+         waits for the SDK or errors on a stale token */
+      await Promise.race([
+        Promise.resolve(window.__etranomRefresh1030())
+          .catch(()=>false),wait1029(900)]);
+      tok=directToken1037();
+    }
     if(!tok||typeof fetch==='undefined'||
-       typeof SUPABASE_URL==='undefined')
-      return supabase.rpc(fn,args||{});
+       typeof SUPABASE_URL==='undefined'){
+      if(typeof supabase!=='undefined'&&supabase)
+        return supabase.rpc(fn,args||{});
+      throw new Error('session refresh timeout');
+    }
     const ctl=typeof AbortController!=='undefined'?
       new AbortController():null;
     const t=ctl?setTimeout(()=>ctl.abort(),ms):null;
@@ -4972,7 +5047,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     noBlockingFlush:true,attemptTimeout:true,
     transientOnlyRetry:true,idempotentRetry:true,
     insufficientFlushRetry:true,lostResponseRecovery:true,
-    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,hedgedFast1035:true,cachedBeforeSdk1035:true,hedgedSignIn1035:true,fpsCull1035:true,authSharedFlight1036:true,authNoInProgress1036:true,hedgedSignIn1036:true,claimHedged1036:true,fpsBuffer1036:true,directEntry1037:true,directClaim1037:true,claimNoSdkWait1037:true,npcScanCache1037:true,
+    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,hedgedFast1035:true,cachedBeforeSdk1035:true,hedgedSignIn1035:true,fpsCull1035:true,authSharedFlight1036:true,authNoInProgress1036:true,hedgedSignIn1036:true,claimHedged1036:true,fpsBuffer1036:true,directEntry1037:true,directClaim1037:true,claimNoSdkWait1037:true,npcScanCache1037:true,directRefresh1038:true,directAccount1038:true,directSignup1038:true,claimTokenRefresh1038:true,fpsEntityBuffer1038:true,
     buttonInstant:true,carpenterImmediate:true,
     mapRefreshBackground:true,extraButton:false,newSql:false};
 })();
