@@ -4,7 +4,7 @@ const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-natural-v903.js',import.meta.url),'utf8');
 const ground=fs.readFileSync(new URL('../assets/outside-natural-v902.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-hall-gathering-east-v924/);
+assert.match(idx,/2026-12-24-outside-hall-gathering-north-v925/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.match(idx,/outside-natural-v903\.js\?v=911/);
 assert.match(idx,/outside-rich-v223\.js\?v=911/);
