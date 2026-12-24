@@ -1,8 +1,8 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const tower=fs.readFileSync('assets/job-tower-v844.js','utf8');
-assert(idx.includes('2026-12-24-live-faults-v845'));
-assert(idx.includes('job-tower-v844.js?v=844'));
+assert(idx.includes('2026-12-24-tower-deep-gate-v846'));
+assert(idx.includes('job-tower-v844.js?v=846'));
 assert(fs.existsSync('assets/job-tower-v844-data.js'));
 assert(tower.includes('showTower()')&&tower.includes('solidBody:true'));
 const menu=idx.slice(idx.indexOf("if(p==='menu')"),idx.indexOf('function drink()'));

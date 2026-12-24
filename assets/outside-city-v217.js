@@ -30,11 +30,11 @@ if(Array.isArray(r)){outsidePlots=r;outsideLoaded=true;
 const mine=r.find(v=>v.mine);if(mine)S.plot={district:mine.district,plot:mine.plot,type:mine.house_type};else{S.plot=null;S.houseBuild=null} /* v744 no stale plot from previous account */
 save()}}
 function enterOutside(){travelTo('outside',OUT_W/2,OUT_H-600,'n');
-toast('🏡 وارد بیرون شهر شدی؛ سرزمین خانهٔ بازیکن‌ها.');loadOutsidePlots()}
+toast('🏡 بیرون شهر؛ برج تغییر شغل سمت چپ دروازه برگشت است.');loadOutsidePlots()}
 function showGateChoice(){openPanel('<h2>🌌 دروازه شمالی شهر خاکستر</h2>'+
-'<div class="sub">از دروازه کجا می‌روی؟</div>'+
-'<div class="row"><button class="btn gold" onclick="closePanel();travelTo(\'r1\',1024,1520,\'n\');toast(\'🔥 وارد ورودی منطقه ۱ — جنگل سوخته شدی.\')">⚔️ مناطق خطر</button></div>'+
-'<div class="row"><button class="btn gold" onclick="closePanel();enterOutside()">🏡 بیرون شهر؛ خانهٔ بازیکن‌ها</button></div>'+closeBtn)}
+'<div class="sub">از دروازه کجا می‌روی؟ برج تغییر شغل بیرون شهر کنار دروازه برگشت است؛ دروازه ژرفا مرکز هر منطقه خطر است.</div>'+
+'<div class="row"><button class="btn gold" onclick="closePanel();travelTo(\'r1\',1024,1520,\'n\');toast(\'🔥 وارد ورودی منطقه ۱ — جنگل سوخته شدی.\')">⚔️ مناطق خطر — دروازه ژرفا در مرکز منطقه</button></div>'+
+'<div class="row"><button class="btn gold" onclick="closePanel();enterOutside()">🏡 بیرون شهر — برج تغییر شغل و خانه بازیکن‌ها</button></div>'+closeBtn)}
 function houseCost(type){return Math.round(200*Math.pow(1.55,type-1))}
 function houseLevel(type){return 1+(type-1)*5}
 async function showPlot(d,p){const occ=outsidePlots.find(v=>v.district===d&&v.plot===p);

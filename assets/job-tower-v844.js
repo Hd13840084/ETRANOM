@@ -5,7 +5,7 @@
    No menu button, no extra HUD button, no SQL. */
 (function(){
   const img=loadPlate(new Image(),window.__jobTowerImg844,'high');
-  const TX=OUT_W/2-1150,TY=OUT_H-1250,TW=760,TH=1064;
+  const TX=OUT_W/2-800,TY=OUT_H-1080,TW=760,TH=1064;
   const prevDraw844=drawOutside;
   drawOutside=function(cam){
     prevDraw844(cam);

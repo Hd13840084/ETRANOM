@@ -1,0 +1,13 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8');
+const gate=fs.readFileSync('assets/deep-gate-v846.js','utf8');
+const tower=fs.readFileSync('assets/job-tower-v844.js','utf8');
+const outside=fs.readFileSync('assets/outside-city-v217.js','utf8');
+assert(idx.includes('2026-12-24-tower-deep-gate-v846'));
+assert(idx.includes('deep-gate-v846.js?v=846'));
+assert(gate.includes('دروازه ژرفای خاکستر'));
+assert(tower.includes('OUT_W/2-800'));
+assert(outside.includes('برج تغییر شغل بیرون شهر'));
+const menu=idx.slice(idx.indexOf("if(p==='menu')"),idx.indexOf('function drink()'));
+assert(!menu.includes('showTower()')&&!menu.includes('showDeep()'));
+console.log('tower-deep-gate-v846 ok');
