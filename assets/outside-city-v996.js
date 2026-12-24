@@ -1,4 +1,15 @@
-/* v1058 carpenter choice survives claim flush-retry: live v1047
+/* v1059 progress during a pending instant confirm survives:
+   a late server reply carried the cloud balance from before
+   earnings made while the plot confirm was pending and
+   overwrote them, and instant-action/market rollback restored
+   a whole pre-tap snapshot, erasing coins, items and progress
+   gained while the confirm ran behind the hero. Now claim
+   success keeps the exact local deduction (retry success
+   deducts the refunded cost from the current balance), and
+   rollback reverses only the optimistic delta, three-way
+   merging object state so later progress stays. Save stays
+   instant/permanent/no-lag; no slow/in-progress toast.
+   v1058 carpenter choice survives claim flush-retry: live v1047
    retry still could not enter on the busy server, form FPS144
    avg120 (form smooth, gateway fault). Root below: when the
    instant plot confirm met insufficient cloud coins, it rolled
@@ -5606,7 +5617,21 @@ v1022 Eron bridges still warped/unnatural, too few,
             {p_district:d,p_plot:p,p_name:profileName},7000);
           if(!r.error){
             const data=r.data||{};
-            if(isFinite(data.coins))
+            /* v1059 the tap already deducted exactly once and
+               cloud save waits behind this confirm, so the
+               reply balance predates earnings/spending made
+               while pending; overwriting S.coins with it erased
+               that progress. Keep the local balance when the
+               pending record proves the tap deduction; only an
+               old record without that proof adopts the reply. */
+            let keepLocalCoins1059=false;
+            try{
+              const pend1059=JSON.parse(
+                localStorage.getItem(PEND1044)||'null');
+              keepLocalCoins1059=!!(pend1059&&
+                isFinite(pend1059.baseCoins1059));
+            }catch(e){}
+            if(!keepLocalCoins1059&&isFinite(data.coins))
               S.coins=Math.max(0,Math.min(999999999,
                 Math.floor(data.coins)));
             if(data.save_updated_at&&
@@ -5654,9 +5679,13 @@ v1022 Eron bridges still warped/unnatural, too few,
                   houseSyncLegacy255();
               }
               const data=r2.data||{};
-              if(isFinite(data.coins))
-                S.coins=Math.max(0,Math.min(999999999,
-                  Math.floor(data.coins)));
+              /* v1059 rollback refunded the cost before the
+                 flush; deduct it from the CURRENT balance so
+                 earnings/spending during the flush survive,
+                 instead of adopting the reply balance from
+                 before them. Coins still leave exactly once. */
+              S.coins=Math.max(0,Math.min(999999999,
+                Math.floor(S.coins||0)-cost));
               if(data.save_updated_at&&
                  typeof cloudSaveRevision!=='undefined')
                 cloudSaveRevision=data.save_updated_at;
@@ -5741,7 +5770,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(S.coins<cost)return toast('سکه کافی نیست.');
       window.__instantPending1044=1;
       try{localStorage.setItem(PEND1044,JSON.stringify(
-        {uid:currentUser.id,d,p,cost,at:Date.now()}))}catch(e){}
+        {uid:currentUser.id,d,p,cost,at:Date.now(),
+         beforeCoins1059:S.coins,
+         baseCoins1059:S.coins-cost}))}catch(e){}
       applyClaim1044(d,p,cost,true);
       toast('🏡 قطعه مال تو شد؛ حالا پیش نجار نقشه ساختمان را انتخاب کن.');
       if(typeof showCarpenter==='function')showCarpenter(d,p);
@@ -5774,8 +5805,13 @@ v1022 Eron bridges still warped/unnatural, too few,
         const keepBuild1056=S.houseBuild&&
           S.houseBuild.district===pend.d&&
           S.houseBuild.plot===pend.p?S.houseBuild:null;
+        /* v1059 a restored snapshot at the exact pre-tap
+           balance has not paid yet; a post-tap or later
+           balance already carries the one deduction. */
         applyClaim1044(pend.d,pend.p,
-          pend.cost||houseCost(1),false);
+          pend.cost||houseCost(1),
+          isFinite(pend.beforeCoins1059)&&
+            S.coins===pend.beforeCoins1059);
         if(keepBuild1056){
           S.houseBuild=keepBuild1056;save();
         }
@@ -5843,7 +5879,39 @@ v1022 Eron bridges still warped/unnatural, too few,
   const clone1045=v=>v==null?v:JSON.parse(JSON.stringify(v));
   const transient1045=e=>/504|502|503|timeout|timed out|failed to fetch|network|abort|jwt|401|unauthorized|session/i
     .test(String((e&&e.message)||e||''));
-  function snap1045(){
+  const equal1059=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const enumKey1059=/^(district|plot|type|place|readyAt|startedAt|builtAt|at)$/;
+  function rollbackValue1059(cur,before,after,key){
+    /* v1059 reverse only this tap's optimistic delta. A
+       quantity moves by the exact difference, so earnings or
+       spending while the confirm ran behind the hero survive;
+       object state three-way merges (still at the optimistic
+       value -> restore, changed since -> keep the later
+       progress, created by this tap -> remove). */
+    if(equal1059(before,after))return clone1045(cur);
+    if(equal1059(cur,after))return clone1045(before);
+    const num=v=>v==null||typeof v==='number';
+    if(!enumKey1059.test(key||'')&&num(before)&&num(after)&&
+       typeof cur==='number'&&
+       (typeof before==='number'||typeof after==='number'))
+      return Math.max(0,cur+(before||0)-(after||0));
+    const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+    if(plain(before)&&plain(after)&&plain(cur)){
+      const out=clone1045(cur);
+      for(const k of new Set([...Object.keys(before),
+          ...Object.keys(after)])){
+        const v=rollbackValue1059(cur[k],before[k],after[k],k);
+        if(v===undefined)delete out[k];else out[k]=v;
+      }
+      return out;
+    }
+    if(!before&&plain(after)&&plain(cur))
+      return clone1045(before);
+    return clone1045(cur);
+  }
+  if(typeof window!=='undefined')
+    window.__rollbackDelta1059=rollbackValue1059;
+  function snapState1045(){
     return{coins:S.coins,skin:S.skin,pot:S.pot,hp:S.hp,mp:S.mp,
       loot:clone1045(S.loot||{}),mats:clone1045(S.mats||{}),
       ashHome:clone1045(S.ashHome||null),
@@ -5851,11 +5919,36 @@ v1022 Eron bridges still warped/unnatural, too few,
       plot:clone1045(S.plot||null),
       houseBuild:clone1045(S.houseBuild||null)};
   }
+  function snap1045(){return snapState1045()}
+  function captureSnap1059(s){
+    /* called synchronously when the confirm is queued, after
+       this tap's mutation and before any later tap/action */
+    if(s&&!s.after1059)s.after1059=snapState1045();
+  }
   function restore1045(s){
-    S.coins=s.coins;S.skin=s.skin;S.pot=s.pot;S.hp=s.hp;
-    S.mp=s.mp;S.loot=s.loot;S.mats=s.mats;
-    S.ashHome=s.ashHome;S.guildHall=s.guildHall;
-    S.plot=s.plot;S.houseBuild=s.houseBuild;
+    const a=s&&s.after1059;
+    if(!a){
+      S.coins=s.coins;S.skin=s.skin;S.pot=s.pot;S.hp=s.hp;
+      S.mp=s.mp;S.loot=s.loot;S.mats=s.mats;
+      S.ashHome=s.ashHome;S.guildHall=s.guildHall;
+      S.plot=s.plot;S.houseBuild=s.houseBuild;
+    }else{
+      S.coins=Math.min(999999999,
+        rollbackValue1059(S.coins,s.coins,a.coins,'coins'));
+      S.skin=rollbackValue1059(S.skin,s.skin,a.skin,'skin');
+      S.pot=rollbackValue1059(S.pot,s.pot,a.pot,'pot');
+      S.hp=rollbackValue1059(S.hp,s.hp,a.hp,'hp');
+      S.mp=rollbackValue1059(S.mp,s.mp,a.mp,'mp');
+      S.loot=rollbackValue1059(S.loot,s.loot,a.loot,'loot');
+      S.mats=rollbackValue1059(S.mats,s.mats,a.mats,'mats');
+      S.ashHome=rollbackValue1059(
+        S.ashHome,s.ashHome,a.ashHome,'ashHome');
+      S.guildHall=rollbackValue1059(
+        S.guildHall,s.guildHall,a.guildHall,'guildHall');
+      S.plot=rollbackValue1059(S.plot,s.plot,a.plot,'plot');
+      S.houseBuild=rollbackValue1059(
+        S.houseBuild,s.houseBuild,a.houseBuild,'houseBuild');
+    }
     if(typeof houseSyncLegacy255==='function')
       houseSyncLegacy255();
     if(typeof hud==='function')hud();
@@ -5910,6 +6003,7 @@ v1022 Eron bridges still warped/unnatural, too few,
      and roll back exactly instead of double-applying */
   function confirm1045(key,fn,args,opts){
     opts=opts||{};
+    captureSnap1059(opts.snap1059);
     const uid=typeof accountId502==='function'?
       accountId502():null;
     return queue1045(key,async()=>{
@@ -6008,7 +6102,7 @@ v1022 Eron bridges still warped/unnatural, too few,
          panelCurrent486(tok)&&
          typeof renderAshHome==='function')
         renderAshHome(S.ashHome);
-      return confirm1045('ashhome',fn,args,{
+      return confirm1045('ashhome',fn,args,{snap1059:before,
         apply:r=>{ashHomeApply(r);
           if(typeof hud==='function')hud()},
         onOk:r=>{
@@ -6070,7 +6164,7 @@ v1022 Eron bridges still warped/unnatural, too few,
          panelCurrent486(tok)&&
          typeof renderGuildHalls==='function')
         renderGuildHalls(g,S.guildHall);
-      return confirm1045('guildhall',fn,args,{
+      return confirm1045('guildhall',fn,args,{snap1059:before,
         apply:r=>{guildHallApply(r);
           if(typeof hud==='function')hud()},
         onOk:r=>{
@@ -6127,7 +6221,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       confirm1045('mail','etranom_mail_send_v358',
         {p_hero_name:hero,p_body:body,p_coins:coins,
          p_item:namedName?'named:'+namedName:null,
-         p_qty:namedQty},{
+         p_qty:namedQty},{snap1059:before,
         apply:data=>{
           if(data&&data.state&&typeof mktApply==='function')
             mktApply({state:data.state});
@@ -6173,7 +6267,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         '؛ 🎁 «'+rowName+'» × '+fa(rowQty)+
         ' وارد کوله شد.':'.'));
       confirm1045('mail','etranom_mail_claim_v358',
-        {p_mail_id:id},{idempotent:true,
+        {p_mail_id:id},{snap1059:before,idempotent:true,
         apply:data=>{
           if(data&&data.state&&typeof mktApply==='function')
             mktApply({state:data.state});
@@ -6245,6 +6339,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     [60,120,180,300,420][stage-1]*
     (1+(Math.max(1,type)-1)*.25));
   function houseConfirm1045(fn,args,before,errMsg){
+    captureSnap1059(before);
     return queue1045('house',async()=>{
       const r=typeof houseRpc255==='function'?
         await houseRpc255(fn,args):{ok:false,missing:true};
@@ -6343,6 +6438,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         ' ساخته می‌شود.':
         '📦 مواد به انبار ساخت قطعه تحویل شد.');
       showHouseBuild253(d,p);
+      captureSnap1059(before);
       queue1045('house',async()=>{
         for(const mv of moves){
           const r=typeof houseRpc255==='function'?
@@ -7035,8 +7131,20 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   function restoreMarket1050(snap){
     if(!snap)return;
-    S.coins=snap.coins;S.skin=snap.skin;S.pot=snap.pot;
-    S.ashBond=snap.ashBond;S.loot=clone1050(snap.loot);
+    const a=snap.after1059,rb=window.__rollbackDelta1059;
+    if(a&&typeof rb==='function'){
+      /* v1059 reverse only the market tap; progress made
+         while its confirm queued behind the hero survives */
+      S.coins=Math.min(999999999,
+        rb(S.coins,snap.coins,a.coins,'coins'));
+      S.skin=rb(S.skin,snap.skin,a.skin,'skin');
+      S.pot=rb(S.pot,snap.pot,a.pot,'pot');
+      S.ashBond=rb(S.ashBond,snap.ashBond,a.ashBond,'ashBond');
+      S.loot=rb(S.loot,snap.loot,a.loot,'loot');
+    }else{
+      S.coins=snap.coins;S.skin=snap.skin;S.pot=snap.pot;
+      S.ashBond=snap.ashBond;S.loot=clone1050(snap.loot);
+    }
     if(typeof hud==='function')hud();
     if(typeof save==='function')save();
   }
@@ -7106,6 +7214,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         Math.max(1,Math.floor(+a.quantity)||1));
     }
     if(snap){
+      snap.after1059=snapMarket1050();
       if(typeof hud==='function')hud();
       if(typeof save==='function')save();
     }
@@ -7185,6 +7294,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     extraButton:false,newSql:false,richCityV291Applied:false};
   window.__v1057={keepaliveThroughWrappers1057:true,keepaliveStartsImmediately1057:true,parallelKeepaliveFlight1057:true,accountPendingDirectSaveBlocked1057:true,claimWaitsAccount1057:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1057:true};
   window.__v1058={carpenterPlanSurvivesClaimFlushRetry1058:true,claimPendingThroughFlushRetry1058:true,claimTransientRetryKeepsPlan1058:true,houseRollbackNoResurrect1058:true,realFlushWaitsSave1058:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1058:true};
+  window.__v1059={claimSuccessKeepsPendingProgress1059:true,claimRetryDeductsCurrent1059:true,resumePreTapDeductsOnce1059:true,instantRollbackDelta1059:true,marketRollbackDelta1059:true,progressDuringConfirmSurvives1059:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1059:true};
   window.__v1056={entryRetryNeverExpires1056:true,refreshRearm1056:true,accountRetryNeverExpires1056:true,authRetryRearm1056:true,pendingClaimWatcher1056:true,pendingClaimRestoresPlot1056:true,freshStartClearsBackup1056:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1056:true};
   window.__v1055={claimConfirmNeverAbandons1055:true,carpenterWaitTimer1055:true,duplicateConfirmShared1055:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1055:true};
   window.__v1054={unreadableBodyTransient1054:true,signInBodyRetry1054:true,accountBodyNotEmpty1054:true,cloudSaveBodyNotSuccess1054:true,instantConfirmBodyNotSuccess1054:true,claimBodyNotSuccess1054:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1054:true};
