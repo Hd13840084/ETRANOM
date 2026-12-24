@@ -490,9 +490,18 @@
       [2048/1388,2000/1361]:[2048/1440,2027/1424];
       w=Math.round((spec0[1][2]-spec0[1][0])*sc983[0]);
       h=Math.round((spec0[1][3]-spec0[1][1])*sc983[1]);}
-    const key=name+'|'+w+'x'+h;
+    const spec=TEX981[name];
+    /* v984 live bridge/path invisible: empty plate object exists
+       before it decodes, so texture981 returned null and every
+       stone path/bridge deck vanished while its collision stayed.
+       Audited clean ground crops use the original city/settlement
+       plate until the empty plate is ready, then switch to it. */
+    const empty984=spec?emptyPlate982(spec[0]):null;
+    const orig984=spec?plate959(spec[0]):null;
+    const img=empty984&&typeof plateReady==='function'&&
+      plateReady(empty984)?empty984:orig984;
+    const key=name+'|'+w+'x'+h+'|'+(img===empty984?'empty':'orig');
     if(texCache981.has(key))return texCache981.get(key);
-    const spec=TEX981[name],img=spec?(emptyPlate982(spec[0])||plate959(spec[0])):null; /* v982 textures from empty ground, no baked building bits */
     if(!img||typeof plateReady!=='function'||!plateReady(img))
       return null;
     if(typeof document==='undefined'||!document.createElement)
@@ -507,9 +516,20 @@
     texCache981.set(key,c);
     return c;
   }
+  const patternCache984=new WeakMap();
   function fillTex981(g,tile,x0,y0,x1,y1,tw,th){
     if(!tile)return false;
     tw=tile.width||tw;th=tile.height||th; /* v983 exact tile scale */
+    /* v984 FPS: one pattern fill instead of hundreds of tile
+       blits per map chunk; pattern space is world space, so
+       chunks join seamlessly at the exact city texture scale. */
+    if(g.createPattern){
+      let pat=patternCache984.get(tile);
+      if(!pat){pat=g.createPattern(tile,'repeat');
+        if(pat)patternCache984.set(tile,pat)}
+      if(pat){g.save();g.fillStyle=pat;
+        g.fillRect(x0,y0,x1-x0,y1-y0);g.restore();return true}
+    }
     g.save();g.imageSmoothingEnabled=true;
     g.imageSmoothingQuality='high';
     for(let py=Math.floor(y0/th)*th;py<y1;py+=th)
@@ -519,9 +539,10 @@
   }
   function texReadySig981(){
     return ['city','grain','root','iron'].map(k=>{
-      const img=emptyPlate982(k)||plate959(k);
-      return img&&typeof plateReady==='function'&&
-        plateReady(img)?'1':'0'}).join('');
+      const e=emptyPlate982(k),o=plate959(k);
+      return e&&typeof plateReady==='function'&&plateReady(e)?'2':
+        o&&typeof plateReady==='function'&&plateReady(o)?'1':'0'
+    }).join(''); /* v984 chunk rebuilds orig->empty texture */
   }
   function stone978(g,x0,y0,x1,y1,vertical){
     /* actual city stone path, wavy feathered edge like the
@@ -662,9 +683,17 @@
       g.beginPath();g.ellipse(bx+16,by+18,168,520,0,0,7);g.fill();
       g.restore();
       /* v982 deck is actual city stone texture only; brown slab,
-         painted stripes and highlight rectangles deleted */
-      stone978(g,bx-146,Math.max(by-620,vy0),bx+146,
+         painted stripes and highlight rectangles deleted.
+         v984 live bridge invisible: deck was the same width and
+         texture as the avenue, so no bridge read at the water.
+         Raised parapet bases flank the open deck centre and the
+         approaches join both banks; rails are depth entities. */
+      stone978(g,bx-132,Math.max(by-620,vy0),bx+132,
         Math.min(by+620,vy1),true);
+      stone978(g,bx-168,Math.max(by-560,vy0),bx-128,
+        Math.min(by+560,vy1),true);
+      stone978(g,bx+128,Math.max(by-560,vy0),bx+168,
+        Math.min(by+560,vy1),true);
     }
     if(typeof activePlots959==='function'&&
        typeof plotPos==='function')
@@ -788,6 +817,11 @@
     const box=spec[1],sc=pieceScale983(spec);
     return{w:(box[2]-box[0])*sc[0],h:(box[3]-box[1])*sc[1]};
   }
+  function pieceReady984(spec){
+    const img=plate959(spec[0]),empty=emptyPlate982(spec[0]);
+    return !!(img&&typeof plateReady==='function'&&
+      plateReady(img)&&(!empty||plateReady(empty)));
+  } /* v984 undrawn body is never an invisible wall */
   function houseGeom980(type){
     const spec=houseSpec980(type),g=pieceGeom983(spec);
     return{spec,w:g.w,h:g.h,entrance:spec[2]};
@@ -835,13 +869,26 @@
     mg.moveTo(ai,0);mg.lineTo(aw-ai,0);mg.lineTo(aw,at);
     mg.lineTo(aw,ah-16);mg.lineTo(aw-24,ah);mg.lineTo(24,ah);
     mg.lineTo(0,ah-16);mg.lineTo(0,at);mg.closePath();mg.fill();
+    /* v984 live rectangular hard edge: radial mask stayed alpha 1
+       at the side midpoints, so the apron read as a pasted
+       rectangle over district ground. Feather by distance to
+       each apron edge (city ground joins with no patch edge). */
     mg.globalCompositeOperation='destination-in';
-    const grad=mg.createRadialGradient(aw/2,ah/2,
-      Math.min(aw,ah)*.30,aw/2,ah/2,Math.max(aw,ah)*.72);
-    grad.addColorStop(0,'rgba(0,0,0,1)');
-    grad.addColorStop(.82,'rgba(0,0,0,1)');
+    if(mg.createLinearGradient){
+    const feather984=Math.min(64,aw/4,ah/4);
+    let grad=mg.createLinearGradient(0,0,aw,0);
+    grad.addColorStop(0,'rgba(0,0,0,0)');
+    grad.addColorStop(feather984/aw,'rgba(0,0,0,1)');
+    grad.addColorStop(1-feather984/aw,'rgba(0,0,0,1)');
     grad.addColorStop(1,'rgba(0,0,0,0)');
     mg.fillStyle=grad;mg.fillRect(0,0,aw,ah);
+    grad=mg.createLinearGradient(0,0,0,ah);
+    grad.addColorStop(0,'rgba(0,0,0,0)');
+    grad.addColorStop(feather984/ah,'rgba(0,0,0,1)');
+    grad.addColorStop(1-feather984/ah,'rgba(0,0,0,1)');
+    grad.addColorStop(1,'rgba(0,0,0,0)');
+    mg.fillStyle=grad;mg.fillRect(0,0,aw,ah);
+    }
     g.globalCompositeOperation='destination-in';
     g.drawImage(m,0,0);
     g.globalCompositeOperation='source-over';
@@ -1028,6 +1075,15 @@
     return drawStage980(type,cx,base,stage,frac);
   };
   window.__houseGeom980=houseGeom980;
+  function groundPathL984(doorX,doorY,avenueX,pathY){
+    /* v984 live disconnected path: hall/decorative entrance path
+       stopped in grass south of the street. Stone path runs from
+       the measured door to the district avenue, which joins every
+       street; ground phase only, never over a roof. */
+    stone978(x,doorX-55,doorY,doorX+55,pathY,true);
+    stone978(x,Math.min(doorX,avenueX)-55,pathY-55,
+      Math.max(doorX,avenueX)+55,pathY+55,false);
+  }
   function drawGroundPaths981(vx0,vy0,vx1,vy1){
     /* every entrance path in the ground phase only */
     const inView=(px,py)=>px>vx0-260&&px<vx1+260&&
@@ -1037,13 +1093,15 @@
         if(hallsApi&&hallsApi.hall){
           const a=hall964(d,q);
           if(inView(a.ring.x,a.ring.y))
-            groundPath981(a.ring.x,a.baseY,a.ring.x,a.ring.y+120);
+            groundPathL984(a.ring.x,a.baseY,
+              districtRect(d).x+districtRect(d).w/2,a.ring.y+120);
         }
         if(detail&&detail.building)
           for(const side of[-1,1]){
             const b=building964(d,q,side);
             if(inView(b.ring.x,b.ring.y))
-              groundPath981(b.ring.x,b.baseY,b.ring.x,b.ring.y+110);
+              groundPathL984(b.ring.x,b.baseY,
+                districtRect(d).x+districtRect(d).w/2,b.ring.y+110);
           }
       }
     if(typeof activePlots959==='function'&&
@@ -1070,7 +1128,8 @@
         }
     if(inView(TX,TY))groundPath981(TX-34,TY,TX-34,TY+150);
     if(inView(WX,WY)){
-      const ex=WX+(.75-.5)*430;
+      const wg984=pieceGeom983(['root',[185,605,545,945],.75]);
+      const ex=WX+(.75-.5)*wg984.w; /* v984 exact workshop scale */
       groundPath981(ex,WY,ex,WY+150);
     }
     if(inView(OUT_W/2,OUT_H-420))
@@ -1189,26 +1248,49 @@
      v978 incomplete fence), the gate gap stays truly open and
      the inter-house lane stays open. Cached once, blitted. */
   const fenceCache979={};
+  function fenceReady984(){
+    return typeof envAtlas!=='undefined'&&
+      typeof plateReady==='function'&&plateReady(envAtlas);
+  }
   function fenceRun979(g,x0,y0,x1,y1){
-    /* v981 fence composed from the REAL detailed env fence
-       sprite (cell 10), segments along the exact collision
-       line; simple painted rails/posts deleted */
-    const len=Math.hypot(x1-x0,y1-y0);
-    const n=Math.max(1,Math.round(len/104));
-    const ang=Math.atan2(y1-y0,x1-x0);
-    for(let i=0;i<n;i++){
-      const px=x0+(x1-x0)*(i+.5)/n,py=y0+(y1-y0)*(i+.5)/n;
-      g.save();g.translate(px,py);g.rotate(ang);
-      g.fillStyle='rgba(20,26,12,.20)';g.beginPath();
-      g.ellipse(4,5,54,9,0,0,7);g.fill();
-      if(typeof envAtlas!=='undefined'&&
-         typeof plateReady==='function'&&plateReady(envAtlas)){
-        g.imageSmoothingEnabled=true;
-        g.imageSmoothingQuality='high';
-        g.drawImage(envAtlas,(10%7)*256,Math.floor(10/7)*256,
-          256,256,-58,-86,116,116);
+    /* v984 live floating/separate fence: the front-facing env
+       fence sprite was rotated 90 degrees for side runs, so posts
+       lay sideways in separate chunks. Horizontal runs overlap the
+       real detailed sprite; side runs are upright posts joined by
+       two continuous rails cut from the same env fence cell,
+       exactly on the collision line. Gate gap stays open. */
+    if(!fenceReady984())return;
+    const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy);
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    if(Math.abs(dy)>Math.abs(dx)){
+      for(const lift of[38,68]){
+        g.save();g.translate((x0+x1)/2,(y0+y1)/2-lift);
+        g.rotate(Math.atan2(dy,dx));
+        g.drawImage(envAtlas,884,352,44,20,-len/2,-5,len,10);
+        g.restore();
       }
-      g.restore();
+      const n=Math.max(2,Math.round(len/64)+1);
+      for(let i=0;i<n;i++){
+        const px=x0+dx*i/(n-1),py=y0+dy*i/(n-1);
+        g.fillStyle='rgba(20,26,12,.20)';g.beginPath();
+        g.ellipse(px+3,py+4,13,4,0,0,7);g.fill();
+        g.drawImage(envAtlas,802,299,34,199,px-7,py-64,14,64);
+      }
+      return;
+    }
+    if(len<8){ /* gate post: upright, never a floating sprite */
+      g.fillStyle='rgba(20,26,12,.20)';g.beginPath();
+      g.ellipse(x0+3,y0+4,14,4,0,0,7);g.fill();
+      g.drawImage(envAtlas,802,299,34,199,x0-8,y0-72,16,72);
+      return;
+    }
+    const n=Math.max(1,Math.round(len/88));
+    for(let i=0;i<n;i++){
+      const px=x0+dx*(i+.5)/n,py=y0+dy*(i+.5)/n;
+      g.fillStyle='rgba(20,26,12,.20)';g.beginPath();
+      g.ellipse(px+4,py+5,54,9,0,0,7);g.fill();
+      g.drawImage(envAtlas,(10%7)*256,Math.floor(10/7)*256,
+        256,256,px-58,py-86,116,116);
     }
   }
   function fenceCanvas979(front){
@@ -1349,6 +1431,18 @@
     const drawn=drawPiece959(spec,px,base,w,h);
     if(drawn&&dist(hero.x,hero.y,px,py)<920)
       label(px,base-h-18,LAND_LABEL979[d],'#ffe9a8',24,true);
+  }
+  let bridgeRailCache984=null;
+  function bridgeRailCanvas984(){
+    if(bridgeRailCache984)return bridgeRailCache984;
+    if(!fenceReady984()||typeof document==='undefined'||
+       !document.createElement)return null;
+    const c=document.createElement('canvas');
+    c.width=352;c.height=1280;
+    const g=c.getContext('2d');g.translate(176,640);
+    fenceRun979(g,-146,-560,-146,560);
+    fenceRun979(g,146,-560,146,560);
+    bridgeRailCache984=c;return c;
   }
   function cleanExtra959(){
     if(scene!=='outside')return[];
@@ -1571,13 +1665,15 @@
       const br=districtRect(bd),bx=br.x+br.w/2,by=br.y+bcy;
       if(Math.abs(hero.x-bx)<1500&&Math.abs(hero.y-by)<1500)
         push(bx,by+620,()=>{
-          if(typeof drawEnvSpriteAt==='function')
-            for(const side of[-146,146])
-              for(let yy=by-560;yy<=by+560;yy+=112)
-                drawEnvSpriteAt('fence',bx+side,yy,118,
-                  bd*100+yy);
-          if(dist(hero.x,hero.y,bx,by)<760)
-            label(bx,by-650,'🌉 پل سنگی','#bfefff',22,true);
+          /* v984 continuous cached rails: upright posts + joined
+             rails on both parapets, one blit (FPS), never stacked
+             horizontal fence sprites reading as no bridge. */
+          const rc=bridgeRailCanvas984();
+          if(rc){x.save();x.imageSmoothingEnabled=true;
+            x.imageSmoothingQuality='high';
+            x.drawImage(rc,bx-176,by-640,352,1280);x.restore();
+            if(dist(hero.x,hero.y,bx,by)<760)
+              label(bx,by-650,'🌉 پل سنگی','#bfefff',22,true);}
         },'prop',dist(hero.x,hero.y,bx,by)<1150,360,1280);
     }
     {const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;
@@ -1661,10 +1757,10 @@
     window.__depthExtra852=cleanExtra959;
     cam=cam||{};const camX979=cam.x==null?hero.x:cam.x;
     const camY979=cam.y==null?hero.y:cam.y;
-    const vx0=camX979-(cam.viewW||1600)/2-260;
-    const vx1=camX979+(cam.viewW||1600)/2+260;
-    const vy0=camY979-(cam.viewH||1200)/2-320;
-    const vy1=camY979+(cam.viewH||1200)/2+320;
+    const vx0=camX979-(cam.viewW||1600)/2-96; /* v984 FPS margin */
+    const vx1=camX979+(cam.viewW||1600)/2+96;
+    const vy0=camY979-(cam.viewH||1200)/2-128;
+    const vy1=camY979+(cam.viewH||1200)/2+128;
     x.save();
     try{drawGround(vx0,vy0,vx1,vy1)}catch(e){
       window.__outsideCleanFault976=
@@ -1683,9 +1779,14 @@
        the legacy renderer died. Cache the assembled set for
        160ms per 256px hero cell (v981) + build signature; hero, remote
        players and cats are still added fresh every frame. */
+    /* v984 FPS: time bucket rebuilt the whole clean set 6x/sec
+       even standing still. Rebuild only on hero cell, build state,
+       perf bucket or view size; closures draw live NPC/label state. */
     const cleanKey980=Math.floor(hero.x/256)+','+
-      Math.floor(hero.y/256)+'|'+Math.floor(Date.now()/160)+'|'+
-      solidSig968();
+      Math.floor(hero.y/256)+'|'+solidSig968()+'|'+
+      (typeof perfScale!=='undefined'&&perfScale<.62?'low':'hi')+'|'+
+      Math.round((cam.viewW||1600)/256)+'x'+
+      Math.round((cam.viewH||1200)/256);
     if(window.__cleanKey980!==cleanKey980){
       window.__cleanKey980=cleanKey980;
       window.__cleanEnts980=cleanExtra959();
@@ -1852,7 +1953,8 @@
     /* active plots: fence line + drawn house base, gate open */
     const pq=typeof plotAt==='function'?plotAt(px,py):null;
     if(pq&&pq.d<520){
-      if(fenceSolid959(px,py,pq))return true;
+      if(fenceReady984()&&fenceSolid959(px,py,pq))return true;
+      /* v984 fence not decoded = not drawn = not solid */
       const occ=outsidePlots.find(v=>
         v.district===pq.district&&v.plot===pq.plot);
       const mine=myPlot()&&myPlot().district===pq.district&&
@@ -1864,7 +1966,7 @@
         (S.houseBuild.place||0)*28:0);
       const geo980=houseGeom980(type||1);
       const ex980=hx960+(geo980.entrance-.5)*geo980.w;
-      if((type>0||building)&&
+      if((type>0||building)&&pieceReady984(geo980.spec)&&
          Math.abs(px-hx960)<geo980.w*.42&&
          py>pq.y+36-Math.min(210,geo980.h*.62)&&py<pq.y+42&&
          !(Math.abs(px-ex980)<44&&py>pq.y-6))
@@ -1897,7 +1999,7 @@
       for(const q of quartersNear959(d,py)){
         if(hallsApi&&hallsApi.hall){
           const a=hall964(d,q);
-          if(Math.abs(px-a.x)<a.w*.42&&
+          if(pieceReady984(a.spec)&&Math.abs(px-a.x)<a.w*.42&&
              py>a.baseY-Math.min(210,a.h*.58)&&py<a.baseY+8&&
              !(Math.abs(px-a.ring.x)<42&&py>a.baseY-76))
             return true; /* v975 hall body solid, entrance corridor open */
@@ -1917,7 +2019,7 @@
         if(detail&&detail.building)
           for(const side of[-1,1]){
             const b=building964(d,q,side);
-            if(Math.abs(px-b.x)<b.w*.42&&
+            if(pieceReady984(b.spec)&&Math.abs(px-b.x)<b.w*.42&&
                py>b.baseY-Math.min(180,b.h*.55)&&py<b.baseY+8&&
                !(Math.abs(px-b.ring.x)<38&&py>b.baseY-64))
               return true; /* v975 decorative body solid, entrance open */
@@ -1947,22 +2049,28 @@
        renderer draws them, the clean collision dropped them
        (walk-through rails/cliff). Deck and path around open. */
     if(typeof districtRect==='function'){
+      if(fenceReady984())
       for(const [bd,bcy] of [[1,1140],[2,2020],[7,1140],[9,7300]]){
         const br=districtRect(bd);
         if(Math.abs(Math.abs(px-(br.x+br.w/2))-146)<18&&
            Math.abs(py-(br.y+bcy))<470)return true;
-      }
+      } /* v984 undrawn rails are not an invisible wall */
       const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;
       if(Math.abs(px-wx)<275&&py>wy-90&&py<wy+132)return true;
     }
     /* job tower + workshop drawn bases, entrances open */
-    if(px>TX-252&&px<TX+196&&py>TY-112&&py<TY+6&&
+    if(towerImg&&typeof plateReady==='function'&&
+       plateReady(towerImg)&&px>TX-252&&px<TX+196&&
+       py>TY-112&&py<TY+6&&
        !(px>TX-112&&px<TX+42&&py>TY-96))return true;
-    if(Math.abs(px-WX)<215&&py>WY-250&&py<WY+6&&
-       !(Math.abs(px-(WX+128))<46&&py>WY-76))return true; /* v983 exact workshop body, measured door open */
+    if(pieceReady984(['root',[185,605,545,945],.75])&&
+       Math.abs(px-WX)<256&&py>WY-250&&py<WY+6&&
+       !(Math.abs(px-(WX+128))<46&&py>WY-76))return true;
+    /* v984 exact workshop body only while drawn, door open */
     /* v972 return-gate pillars are the drawn gate piece's
        pillars at +-99 (clean circles at +-158 were invisible
        walls beside walk-through drawn pillars); centre open */
+    if(pieceReady984(['city',[560,1075,830,1310],.50]))
     for(const s of[-99,99])
       if(Math.abs(px-(OUT_W/2+s))<32&&
          py>OUT_H-420-90&&py<OUT_H-420+20)return true;
@@ -2086,7 +2194,7 @@
       };
       const stop=()=>{hero.x=ox;hero.y=oy;
         hero.vx*=.18;hero.vy*=.18};
-      if(typeof activePlots959==='function'&&
+      if(fenceReady984()&&typeof activePlots959==='function'&&
          typeof plotPos==='function')
         for(const d of nearDistricts959(ox,oy))
           for(const pp of activePlots959(d)){
@@ -2108,7 +2216,13 @@
         for(let i=1;i<=steps;i++){
           const px=ox+(hero.x-ox)*i/steps;
           const py=oy+(hero.y-oy)*i/steps;
-          if(outInWater(px,py)&&!outInWater(ox,oy)){
+          /* v984 bridge deck is open: swept water check stopped
+             every bridge crossing because the deck sits over the
+             water shape, so the bridge could never be walked. */
+          const onBridge984=typeof outOnBridge==='function'&&
+            outOnBridge(px,py);
+          if(!onBridge984&&outInWater(px,py)&&
+             !outInWater(ox,oy)){
             stop();return;
           }
         }
@@ -2320,6 +2434,10 @@
 
   window.__outsideReset983={exactCitySettlementScale983:true,
     fixedWidthUpscaleDeleted983:true,citySizePlotFence983:true,
+    apronEdgeFeather984:true,textureOrigUntilEmpty984:true,
+    bridgeParapetRails984:true,continuousFence984:true,
+    drawnOnlyCollision984:true,patternFill984:true,
+    cleanSetCellCache984:true,connectedEntrancePaths984:true,
     exactGroundTextureScale983:true,flatDistrictTintDeleted983:true,
     polygonApronMask983:true,stage2ActualPieceSkeleton983:true,
     stageDesignAtStageStart983:true,tenPlotsPerDistrict983:true,

@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v983/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=983/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v984/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=984/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['frameCollisionMemo968:true',
   'identitySpatialIndex968:true','footprintsOncePerFrame968:true',
@@ -41,7 +41,12 @@ const ctx={
   placeNpcs:()=>[],npcState:n=>({x:n.home,y:n.homeY,dir:1}),
   houseBuildState253:()=>ctx.S.houseBuild,
   houseStageMats:()=>[{key:'wood',n:10}],
-  isCanonicalPlot959:()=>true,
+  isCanonicalPlot959:()=>true,plateReady:()=>true,
+  loadPlate:()=>({naturalWidth:1440,naturalHeight:1424}),
+  Image:class{},envAtlas:{naturalWidth:1792,naturalHeight:512},
+  outGatePlate859:{naturalWidth:1388,naturalHeight:1361},
+  outLandmarkPlates865:{grain:{},iron:{}},
+  outRealPlates866:{root:{}},
 };
 ctx.window=ctx;
 ctx.__outsideDistricts911={

@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v983/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=983/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v984/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=984/);
 assert.match(idx,/outside-house-v904\.js\?v=982/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const rich=read('assets/outside-rich-v223.js');
@@ -50,7 +50,7 @@ const ctx={console,OUT_W:20480,OUT_H:20000,scene:'outside',
   entranceAnim:null,panelOpen:false,x:g,
   label:(x,y,t)=>labels.push(t),drawEnvSpriteAt(){},drawNpc(){},
   plateReady:()=>true,loadPlate:()=>plate,Image:class{},
-  outGatePlate859:plate,
+  envAtlas:plate,outGatePlate859:plate,
   outLandmarkPlates865:{grain:plate,iron:plate},
   outRealPlates866:{root:plate},
   DISTRICTS:Array.from({length:10},(_,i)=>['منطقه '+(i+1),'#3a6d4a']),

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v983/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v984/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=976/);
 assert.match(idx,/outside-live-faults-v936\.js\?v=936/);
 for(const [f,v] of [['outside-natural-v902',975],
@@ -11,7 +11,7 @@ for(const [f,v] of [['outside-natural-v902',975],
   ['outside-quarter-avenues-v915',945],
   ['outside-quarter-streets-v916',952],['outside-live-faults-v934',942]])
   assert.match(idx,new RegExp(f.replace(/-/g,'\\-')+'\\.js\\?v='+v),f);
-assert.match(idx,/env-props-v235\.js\?v=945/);
+assert.match(idx,/env-props-v235\.js\?v=984/);
 /* clarity: sharp start, budget/floor/cap raised, no .24 blur */
 assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.58:\.82\)/);
 assert.match(idx,/budget=W\*H>1200000\?1150000:2400000/);

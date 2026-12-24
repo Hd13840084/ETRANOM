@@ -10,7 +10,7 @@ const ENV_SIZE={oak:210,pine:205,burnt:205,stone:118,pebbles:86,log:132,stump:10
   bush:104,flower:92,grass:82,fence:118,lantern:112,bench:112,barrel:88};
 const ENV_SOLID={oak:24,pine:22,burnt:24,stone:34,log:38,stump:30,fence:30,
   lantern:16,bench:34,barrel:26};
-const envAtlas=loadPlate(new Image(),'assets/env-props-detailed-v235.webp');
+const envAtlas=loadPlate(new Image(),'assets/env-props-detailed-v235.webp','high'); /* v984 fence/bridge rails drawn before collision */
 function envProp(type,x,y,s,seed){return{type,x,y,s:s||1,seed:seed||0}}
 function envCluster(out,cx,cy,items){for(const[type,dx,dy,s]of items)
   out.push(envProp(type,cx+dx,cy+dy,s||1,(cx+cy+dx*3+dy)%17))}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v983/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v984/);
 assert.match(idx,/outside-live-faults-v943\.js\?v=943/);
 /* no same-size canvas realloc; sustained clarity return */
 assert.match(idx,/if\(cv\.width!==_bw\|\|cv\.height!==_bh\)/);

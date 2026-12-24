@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v983/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=983/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v984/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=984/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['cleanInteractSearch972:true',
   'legacyInteractChainBypassed972:true',
@@ -29,7 +29,10 @@ const ctx={
   perfScale:1,entranceAnim:null,
   x:{save(){},restore(){},beginPath(){},ellipse(){},fill(){},
     stroke(){},fillRect(){},strokeRect(){}},
-  label(){},drawEnvSpriteAt(){},drawNpc(){},plateReady:()=>false,
+  label(){},drawEnvSpriteAt(){},drawNpc(){},plateReady:()=>true,
+  loadPlate:()=>({naturalWidth:1440,naturalHeight:1424}),Image:class{},
+  envAtlas:{},outGatePlate859:{},outLandmarkPlates865:{grain:{},iron:{}},
+  outRealPlates866:{root:{}},
   DISTRICTS:Array.from({length:10},(_,i)=>['منطقه '+(i+1)]),
   HOUSE_TYPES:Array.from({length:20},(_,i)=>'خانه '+(i+1)),
   fa:n=>String(n),dist:(a,b,c,d)=>Math.hypot(a-c,b-d),
