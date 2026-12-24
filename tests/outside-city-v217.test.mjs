@@ -4,7 +4,7 @@ const js=fs.readFileSync(new URL('../assets/outside-city-v217.js',import.meta.ur
 const sql=fs.readFileSync(new URL('../database/etranom-outside-city-v217.sql',import.meta.url),'utf8');
 const a=(c,m)=>{if(!c){console.error('FAIL',m);process.exit(1)}};
 a(s.includes('outside-city-v217')&&s.includes('showGateChoice'),'build+gate choice');
-a(js.includes('20480')&&js.includes('20000'),'100x land');
+a(js.includes('20480')&&js.includes('8108'),'v996 city-scale land');
 a((js.match(/خانه|کلبه|عمارت|قلعه|دژ|قصر/g)||[]).length>=20,'20 house types');
 a(js.includes('قصر تاج خاکستر')&&js.includes('کلبه چوبی'),'cabin to palace');
 a(sql.includes('primary key (district, plot)')&&sql.includes('user_id uuid not null unique'),'unique plot+player');
