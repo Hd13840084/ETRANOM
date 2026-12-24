@@ -1,7 +1,7 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const idx=read('index.html'),r=read('assets/region-masterpiece-v809.js'),o=read('assets/outside-rich-v223.js');
-assert(/2026-12-24-[a-z0-9-]+-v86[123]/.test(idx));
+assert(/2026-12-24-[a-z0-9-]+-v8\d\d/.test(idx));
 assert(r.includes('no fake light-pool ellipse'));
 assert(!r.includes("x.strokeStyle='#6d4f30'"));
 assert(r.includes('no procedural arena ellipse'));

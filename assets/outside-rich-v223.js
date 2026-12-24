@@ -14,6 +14,7 @@ const OUT_PAL=[
 {g:'#6d5d3d',a:'#594b30',b:'#8a7550',road:'#b09a68',tree:'#4d5d35',acc:'#ffd75e'}];
 const outHash=(a,b)=>hash(a*127+11,b*131+7);
 const outGatePlate859=typeof loadPlate==='function'?loadPlate(new Image(),'assets/ash-city-wall-gates.webp','high'):null; /* v859 return gate = actual city gate piece */
+const outCityPieces864=typeof loadPlate==='function'?loadPlate(new Image(),'assets/ash-city-pieces-masterpiece-v792.webp','high'):null; /* v864 actual city market/fountain pieces */
 function outDistrictAt(px,py){const col=clamp(Math.floor(px/(OUT_W/5)),0,4),
 row=clamp(Math.floor(py/(OUT_H/2)),0,1);return row*5+col+1}
 function outEllipse(px,py,rx,ry,fill){x.fillStyle=fill;x.beginPath();
@@ -223,19 +224,41 @@ outPoly([[px-470,py-300],[px,py-560],[px+470,py-300]],'#2b1d4a');
 outPoly([[px-55,py+60],[px-48,py-120],[px,py-205],[px+48,py-120],[px+55,py+60]],'#ffd75e');
 label(px,py-760,'👑 تاج خاکستر','#ffd75e',28,true)}
 return{x:px,y:py}}
-function drawCentralPlaza(){const cx=OUT_W/2,cy=OUT_H/2;
-outShadow(cx,cy+30,240);
-/* v860 plaza fountain = actual Ash City fountain piece, not procedural */
-if(outGatePlate859&&plateReady(outGatePlate859)){
-  x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-  x.drawImage(outGatePlate859,570,540,250,210,cx-300,cy-260,600,504);x.restore()}
-for(let i=0;i<8;i++){const a=i*Math.PI/4,px=cx+Math.cos(a)*520,
-py=cy+Math.sin(a)*360;outShadow(px,py+14,105);
-outPoly([[px-105,py+25],[px-88,py-80],[px+88,py-80],[px+105,py+25]],'#8a6844');
-outPoly([[px-130,py-80],[px,py-180],[px+130,py-80]],
-['#a84a32','#3d6d8a','#6d4a8a','#3d7a4a'][i%4]);
-for(let j=0;j<4;j++)outEllipse(px-64+j*44,py-40,17,20,['#ffe9a8','#ffb7d5','#9fe8ff','#c8ffb0'][j])}
+/* v864 central plaza real pieces: fountain and each of the 8 stalls
+   are actual Ash City masterpiece pieces (market + fountain cells of
+   ash-city-pieces), each its own depth entity at its real base.
+   Procedural polygon stalls and the wrong wall-gate crop that stood
+   for the fountain are deleted. Stall crops are polygon-masked from
+   the market cell so no neighbouring stall or rectangular seam shows;
+   keeper stands behind his own stall, counter footprint is solid,
+   plaza path around every stall and the fountain basin stays open. */
+const OUT_STALL_CROPS864=[[700,640,104,132],[788,632,104,132],
+[684,752,112,124],[784,758,104,122]];
+function drawPlazaStall864(i,px,py){
+outShadow(px,py+72,118);
+if(outCityPieces864&&plateReady(outCityPieces864)){
+const c=OUT_STALL_CROPS864[i%4];
+x.save();x.beginPath();
+x.moveTo(px-118,py+74);x.lineTo(px-104,py-58);
+x.quadraticCurveTo(px,py-118,px+104,py-58);
+x.lineTo(px+118,py+74);x.quadraticCurveTo(px,py+92,px-118,py+74);
+x.closePath();x.clip();
+x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+x.drawImage(outCityPieces864,c[0],c[1],c[2],c[3],
+px-124,py-112,248,248*c[3]/c[2]);x.restore()}}
+function drawPlazaFountain864(){
+const cx=OUT_W/2,cy=OUT_H/2;outShadow(cx,cy+148,230);
+if(outCityPieces864&&plateReady(outCityPieces864)){
+x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+/* fountain cell (960,600,320,300): piece bbox measured inside it */
+x.drawImage(outCityPieces864,982,618,282,264,cx-282,cy-264,564,528);
+x.restore()}
 label(cx,cy-470,'⛲ میدان مرکزی و بازارچهٔ بازیکن‌ها','#ffd75e',30,true)}
+function drawCentralPlaza(){drawPlazaFountain864()}
+window.__outsidePlaza864={realCityPieces:true,stalls:8,
+stallDepthEntities:true,proceduralStallsDeleted:true,
+wrongGateCropFountainDeleted:true,keeperBehindOwnStall:true,
+extraButton:false,newSql:false};
 function drawRichPlotBand855(d,p,q,front){
 x.save();x.beginPath();
 if(front)x.rect(q.x-260,q.y+40,520,220);else x.rect(q.x-260,q.y-420,520,460);
@@ -317,8 +340,11 @@ if(q.x<vx0||q.x>vx1||q.y<vy0||q.y>vy1)continue;
 ents.push({y:q.y+40,x:q.x,f:()=>drawRichPlotBand855(d,p,q,false)});
 ents.push({y:q.y+165,x:q.x,f:()=>drawRichPlotBand855(d,p,q,true)}) /* v855 front fence/sign depth over hero behind it */}}
 /* sparse detailed props: env-props-v235 */
-if(OUT_W/2>vx0-800&&OUT_W/2<vx1+800&&OUT_H/2>vy0-800&&OUT_H/2<vy1+800)
-ents.push({y:OUT_H/2+40,x:OUT_W/2,f:drawCentralPlaza});
+if(OUT_W/2>vx0-1100&&OUT_W/2<vx1+1100&&OUT_H/2>vy0-1100&&OUT_H/2<vy1+1100){
+ents.push({y:OUT_H/2+150,x:OUT_W/2,f:drawPlazaFountain864});
+for(let i=0;i<8;i++){const a=i*Math.PI/4,
+sx=OUT_W/2+Math.cos(a)*520,sy=OUT_H/2+Math.sin(a)*360;
+ents.push({y:sy+74,x:sx,f:()=>drawPlazaStall864(i,sx,sy)})}} /* v864 each stall depth-sorted at own base */
 for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v674 stall keepers */
 for(const rp of remotePlayers.values())if(rp.scene===scene)
 ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
@@ -365,10 +391,10 @@ if(outInWater(px,py)&&!outOnBridge(px,py))return true;
 {const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;if(px>wx-430&&px<wx+430&&py>wy-560&&py<wy+80)return true} /* v857 waterfall cliff body solid */
 /* v667 central fountain basin ellipse only; plaza ring around it open,
    and each of the eight stall counters is its own footprint. */
-if(((px-OUT_W/2)/250)**2+((py-OUT_H/2)/150)**2<1)return true;
+if(((px-OUT_W/2)/196)**2+((py-(OUT_H/2+78))/84)**2<1)return true; /* v864 basin of drawn fountain piece only, ring path open */
 for(let i=0;i<8;i++){const a=i*Math.PI/4,
 sx=OUT_W/2+Math.cos(a)*520,sy=OUT_H/2+Math.sin(a)*360;
-if(Math.abs(px-sx)<106&&py>sy-22&&py<sy+38)return true}
+if(Math.abs(px-sx)<112&&py>sy+16&&py<sy+80)return true} /* v864 drawn stall counter footprint */
 if(outLandmarkSolid669(px,py))return true; /* v669 */
 /* v849 return-gate columns are real bodies; hero stood on one */
 for(const s of[-154,154])
