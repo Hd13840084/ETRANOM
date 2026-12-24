@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/profession-paths-v890.js','utf8');
 assert(html.includes('profession-paths-v890'));
-assert(html.includes('FPS — • v898'));
+assert(html.includes('FPS — • v899'));
 assert(html.includes('professionPathsDerived890'));
 assert(html.includes('prof:null,ach:null,profPath890:null'));
 let panel='',toasts=[];

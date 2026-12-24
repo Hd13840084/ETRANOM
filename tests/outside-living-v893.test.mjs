@@ -5,7 +5,7 @@ const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/outside-living-v893.js','utf8');
 const rich=fs.readFileSync('assets/outside-rich-v223.js','utf8');
 assert(html.includes('outside-living-v893'));
-assert(html.includes('FPS — • v898'));
+assert(html.includes('FPS — • v899'));
 assert(html.includes('گربه بیرون شهر'));
 assert(rich.includes("c.scene==='outside'"),'outside cats depth-sorted');
 assert(rich.includes('lived-in yard: bench/barrel front band'));
