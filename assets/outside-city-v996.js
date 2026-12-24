@@ -1,4 +1,21 @@
-/* v1014 Eron: wooden bridges warped/unnatural, too few,
+/* v1015 Eron: wooden bridges still warped/unnatural, too few,
+   not crossable, plaza bridge stuck to building; outside much
+   much better, still work. The v1011 picture itself carried a
+   crossbar across the north entrance, baked oval shadow and
+   detached stone slabs, so it read as a ladder pasted over the
+   canal. Deleted that picture: every bridge is now a cached
+   city-method piece composed once (stone abutments seated in
+   both banks, plank deck with worn centre, side beams, posts,
+   two raised rails, corner lanterns, district accent), deck
+   ground under the crossing hero and south corner posts in a
+   front depth layer, entrances completely open, 30 bridges,
+   centre crossable, rails solid where drawn, water beside
+   closed, plaza bridge clear of hall. Approved NEW 20x5, no
+   city building, few ready/player builds rest, every plot
+   natural/superb, district decor, 10 plots/district, connected
+   distinct, gaps open, stage design at stage start, Clash
+   five-stage, quality/FPS, no extra button, resources safe.
+   v1014 Eron: wooden bridges warped/unnatural, too few,
    not crossable, plaza bridge stuck to building; outside
    much much better, still work. Root: bridge sprite carried
    transparent margins, so drawn rails sat ~83px from centre
@@ -205,12 +222,10 @@
     loadPlate(new Image(),newMeta1000.src,'high'):null;
   function newReady1000(){return !!(newImg1000&&newMeta1000&&
     typeof plateReady==='function'&&plateReady(newImg1000))}
-  /* v997 bridge is its own wood-only transparent sprite, deck axis
-     already vertical: no rotated oval of water/grass pasted over
-     the canal, rails drawn exactly where collision stands */
-  const bridgeImg997=typeof loadPlate==='function'?
-    loadPlate(new Image(),'assets/outside-bridge-v1011.webp',
-      'high'):null;
+  /* v1015 no bridge picture at all: the old sprite had a
+     crossbar over its entrance, a baked oval shadow and stone
+     slabs detached from the banks. Bridges are composed once
+     as cached city-method pieces in drawBridge996 below. */
   const labelSeen999=new Set();
   const labelSprite1012=new Map();
   function label999(px,py,text,acc,size,noStack){
@@ -397,8 +412,10 @@
       3*Math.sin((px-r.x)*.011+d);
   }
   function bridgeReady996(){
-    return !!(bridgeImg997&&typeof plateReady==='function'&&
-      plateReady(bridgeImg997));
+    /* v1015 composed piece is drawn the same frame it collides,
+       so there is no invisible deck and no waiting on a picture */
+    return typeof document!=='undefined'&&
+      !!document.createElement;
   }
   function onBridge996(px,py){
     if(!bridgeReady996())return false; /* v1003 no invisible deck */
@@ -1442,36 +1459,191 @@
     return true;
   }
   const bridgeSprite1014=new Map();
-  function drawBridge996(bx,by,len){
-    /* v1014 tight real body at exact aspect, pre-scaled once:
-       source bbox 36,32,409x498 (transparent margins deleted),
-       avenue 250x304, garden/plot 200x244, rails drawn where
-       collision stands, never stretched or warped */
+  const BRIDGE_ACCENT1015=['#7fb069','#e9c46a','#9aa7b8',
+    '#c1666b','#e9c46a','#74c0fc','#7fb069','#a3b18a',
+    '#b08968','#ffd75e'];
+  function bridgePiece1015(w,len,d,front){
+    const key=w+'|'+d+'|'+(front?'front':'ground');
+    let spr=bridgeSprite1014.get(key);
+    if(spr)return spr;
+    const bg=len>280?{rail:98,half:112}:{rail:78,half:92};
+    spr=document.createElement('canvas');
+    spr.width=w+76;spr.height=len+104;
+    const g=spr.getContext('2d');
+    const cx=spr.width/2,cy=spr.height/2;
+    const top=cy-len/2,bottom=cy+len/2,half=bg.half;
+    const accent=BRIDGE_ACCENT1015[(d-1+10)%10];
+    const rr=(px,py,pw,ph,r)=>{
+      g.beginPath();g.moveTo(px+r,py);
+      g.lineTo(px+pw-r,py);g.quadraticCurveTo(px+pw,py,px+pw,py+r);
+      g.lineTo(px+pw,py+ph-r);
+      g.quadraticCurveTo(px+pw,py+ph,px+pw-r,py+ph);
+      g.lineTo(px+r,py+ph);g.quadraticCurveTo(px,py+ph,px,py+ph-r);
+      g.lineTo(px,py+r);g.quadraticCurveTo(px,py,px+r,py);
+      g.closePath();};
+    const post=(px,baseY,hgt)=>{
+      g.fillStyle='rgba(18,24,14,.30)';
+      g.beginPath();g.ellipse(px+4,baseY+4,16,6,0,0,7);g.fill();
+      g.fillStyle='#5d3d20';g.fillRect(px-7,baseY-hgt,14,hgt);
+      g.fillStyle='#96683a';g.fillRect(px-7,baseY-hgt,5,hgt);
+      g.fillStyle='#3f2a15';
+      g.fillRect(px-11,baseY-hgt-9,22,10);
+      g.fillStyle='#b07f45';
+      g.fillRect(px-11,baseY-hgt-9,22,4);};
+    const lantern=(px,py,side)=>{
+      g.fillStyle='rgba(255,205,105,.16)';
+      g.beginPath();g.arc(px,py,30,0,7);g.fill();
+      g.fillStyle='rgba(255,205,105,.20)';
+      g.beginPath();g.arc(px,py,19,0,7);g.fill();
+      g.strokeStyle='#3f2a15';g.lineWidth=4;
+      g.beginPath();g.moveTo(px-side*18,py-24);
+      g.lineTo(px,py-24);g.lineTo(px,py-13);g.stroke();
+      g.fillStyle='#2f2113';g.fillRect(px-9,py-14,18,24);
+      g.fillStyle='#ffd98a';g.fillRect(px-6,py-10,12,16);
+      g.fillStyle=accent;g.fillRect(px-11,py-18,22,5);};
+    const postYs=[];
+    for(let py=top+10;py<bottom-34;py+=48)postYs.push(py);
+    postYs.push(bottom-10);
+    if(front){
+      /* south corner posts stand in front of a hero still on
+         the deck, exactly like a fence front run; the entrance
+         between them stays completely open */
+      for(const side of[-1,1]){
+        const px=cx+side*bg.rail;
+        const prevY=postYs[postYs.length-2];
+        g.lineCap='round';
+        for(const lift of[58,34]){
+          const rx2=px-side*(lift>40?8:5);
+          g.strokeStyle='#463015';g.lineWidth=10;
+          g.beginPath();g.moveTo(rx2,prevY-lift);
+          g.lineTo(rx2,bottom-10-lift);g.stroke();
+          g.strokeStyle='#b3824d';g.lineWidth=6;
+          g.beginPath();g.moveTo(rx2,prevY-lift-2);
+          g.lineTo(rx2,bottom-10-lift-2);g.stroke();}
+        post(px,bottom-10,76);
+        lantern(px+side*25,bottom-62,side);}
+      bridgeSprite1014.set(key,spr);return spr;
+    }
+    /* shadow cast on the water, shaped by the deck itself */
+    g.fillStyle='rgba(7,30,38,.30)';
+    rr(cx-half+12,cy-56,half*2,118,18);g.fill();
+    g.fillStyle='rgba(7,30,38,.18)';
+    rr(cx-half+22,cy-46,half*2-12,98,16);g.fill();
+    /* stone abutments seated into both banks, wider than the
+       deck and joined to the stone approaches, never slabs */
+    for(const end of[-1,1]){
+      const ey=end<0?top:bottom;
+      const y0=end<0?ey-34:ey-30,y1=end<0?ey+32:ey+34;
+      g.beginPath();
+      g.moveTo(cx-half-16,y0+(end<0?10:0));
+      g.lineTo(cx+half+16,y0+(end<0?10:0));
+      g.lineTo(cx+half+12,y1-(end<0?0:10));
+      g.lineTo(cx-half-12,y1-(end<0?0:10));
+      g.closePath();
+      g.fillStyle='#8d8577';g.fill();
+      g.strokeStyle='rgba(62,54,42,.65)';g.lineWidth=3;g.stroke();
+      g.save();g.clip();
+      g.strokeStyle='rgba(70,62,50,.45)';g.lineWidth=3;
+      for(let i=1;i<4;i++){
+        g.beginPath();g.moveTo(cx-half-16,y0+i*16);
+        g.lineTo(cx+half+16,y0+i*16);g.stroke();}
+      for(let i=-3;i<=3;i++){
+        g.beginPath();g.moveTo(cx+i*34+(end<0?8:-8),y0);
+        g.lineTo(cx+i*34-(end<0?8:-8),y1);g.stroke();}
+      g.fillStyle='rgba(255,246,214,.16)';
+      g.fillRect(cx-half-16,y0,half*2+52,12);
+      g.restore();
+      /* moss, pebbles and grass where stone meets bank */
+      for(const side of[-1,1]){
+        const gx=cx+side*(half+18),gy=end<0?top-20:bottom+20;
+        g.fillStyle=accent;g.globalAlpha=.55;
+        g.beginPath();g.ellipse(gx,gy,20,9,side*.4,0,7);g.fill();
+        g.globalAlpha=1;g.strokeStyle='#5d7d3c';g.lineWidth=3;
+        for(let i=-2;i<=2;i++){
+          g.beginPath();g.moveTo(gx+i*6,gy+5);
+          g.lineTo(gx+i*8,gy-11-Math.abs(i)*2);g.stroke();}
+        g.fillStyle='#a79d8c';
+        g.beginPath();g.ellipse(gx-side*16,gy+8,9,5,0,0,7);g.fill();}}
+    /* plank deck: straight axis, worn centre, gentle light
+       toward the middle, no warp and no crossbar entrance */
+    g.fillStyle='#463015';rr(cx-half,top,half*2,len,10);g.fill();
+    const tones=['#a97643','#9c6a39','#b3824d','#936336'];
+    let col=0;
+    for(let px2=cx-half+7;px2<cx+half-12;px2+=29,col++){
+      const pw=Math.min(25,cx+half-7-px2);
+      g.fillStyle=tones[(col+d)%4];
+      rr(px2,top+5,pw,len-10,4);g.fill();
+      g.strokeStyle='rgba(84,52,24,.42)';g.lineWidth=2;
+      for(const off of[7,17]){
+        if(off>=pw)continue;
+        g.beginPath();g.moveTo(px2+off,top+14);
+        g.quadraticCurveTo(px2+off+((col%3)-1)*2,cy,
+          px2+off,bottom-14);g.stroke();}
+      /* staggered board joints, never a ladder of crossbars */
+      g.strokeStyle='rgba(62,38,18,.55)';g.lineWidth=3;
+      for(let jy=top+58+((col*37)%64);jy<bottom-24;jy+=96){
+        g.beginPath();g.moveTo(px2+2,jy);
+        g.lineTo(px2+pw-2,jy);g.stroke();
+        g.fillStyle='#3a2812';
+        g.beginPath();g.arc(px2+pw/2,jy-7,2.6,0,7);g.fill();}}
+    /* support beams under the boards, felt at the edges */
+    g.fillStyle='rgba(62,38,18,.28)';
+    for(let py=top+34;py<bottom-18;py+=58)
+      g.fillRect(cx-half+7,py,half*2-14,7);
+    const archGlow=g.createLinearGradient(0,top,0,bottom);
+    archGlow.addColorStop(0,'rgba(255,226,170,.03)');
+    archGlow.addColorStop(.5,'rgba(255,226,170,.14)');
+    archGlow.addColorStop(1,'rgba(255,226,170,.03)');
+    g.fillStyle=archGlow;rr(cx-half+7,top+5,half*2-14,len-10,5);
+    g.fill();
+    g.fillStyle='rgba(255,238,196,.13)';
+    g.fillRect(cx-30,top+8,60,len-16);
+    g.fillStyle='rgba(70,44,20,.20)';
+    g.fillRect(cx-42,top+8,7,len-16);
+    g.fillRect(cx+35,top+8,7,len-16);
+    /* side beams the rails stand on */
+    for(const side of[-1,1]){
+      const bx2=side<0?cx-half:cx+half-15;
+      g.fillStyle='#5d3d20';g.fillRect(bx2,top,15,len);
+      g.fillStyle='#a97643';g.fillRect(bx2+2,top,4,len);}
+    /* raised side rails on posts, exactly over the collision
+       line; small district banners, sparse and off the deck */
+    for(const side of[-1,1]){
+      const px=cx+side*bg.rail;
+      g.lineCap='round';
+      for(const lift of[58,34]){
+        const rx2=px-side*(lift>40?8:5);
+        g.strokeStyle='#463015';g.lineWidth=10;
+        g.beginPath();g.moveTo(rx2,top+10-lift);
+        g.lineTo(rx2,bottom-10-lift);g.stroke();
+        g.strokeStyle='#b3824d';g.lineWidth=6;
+        g.beginPath();g.moveTo(rx2,top+8-lift);
+        g.lineTo(rx2,bottom-12-lift);g.stroke();}
+      for(const py of postYs){
+        const corner=py===postYs[0]||py===bottom-10;
+        post(px,py,corner?76:58);}
+      lantern(px+side*25,top+34,side);
+      g.fillStyle=accent;
+      for(const fy of[.34,.66]){
+        const by2=top+len*fy-58;
+        g.beginPath();g.moveTo(px-side*4,by2);
+        g.lineTo(px-side*24,by2+7);
+        g.lineTo(px-side*4,by2+16);g.closePath();g.fill();}}
+    bridgeSprite1014.set(key,spr);return spr;
+  }
+  function drawBridge996(bx,by,len,d,front){
+    /* v1015 cached natural bridge piece, one blit per layer:
+       deck/abutments/rails under the crossing hero, south
+       corner posts in front; entrances open, no picture */
     if(!bridgeReady996())return false;
     const w=len>280?250:200;
-    let spr=bridgeSprite1014.get(w);
-    if(!spr&&typeof document!=='undefined'&&
-       document.createElement){
-      spr=document.createElement('canvas');
-      spr.width=w;spr.height=len;
-      const g=spr.getContext('2d');
-      g.imageSmoothingEnabled=true;
-      g.imageSmoothingQuality='high';
-      g.drawImage(bridgeImg997,36,32,409,498,0,0,w,len);
-      bridgeSprite1014.set(w,spr);
-    }
-    x.save();x.fillStyle='rgba(16,34,28,.22)';
-    x.beginPath();
-    x.ellipse(bx+8,by+len*.30,w*.34,len*.16,0,0,7);
-    x.fill();x.restore();
+    const spr=bridgePiece1015(w,len,d||8,!!front);
     x.save();x.globalAlpha=1;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-    if(spr)x.drawImage(spr,bx-w/2,by-len/2);
-    else x.drawImage(bridgeImg997,36,32,409,498,
-      bx-w/2,by-len/2,w,len);
+    x.drawImage(spr,bx-spr.width/2,by-spr.height/2);
     x.restore();
-    if(dist(hero.x,hero.y,bx,by)<640)
-      label999(bx,by-len*.62,'🌉 پل چوبی','#bfefff',22,true);
+    if(!front&&len>280&&dist(hero.x,hero.y,bx,by)<640)
+      label999(bx,by-len*.68,'🌉 پل چوبی','#bfefff',22,true);
     return true;
   }
   /* complete joined fence on the exact collision line, gate open;
@@ -1954,9 +2126,12 @@
         const cy=r.y+CANAL_Y;
         for(const bx of BRIDGES1011){
           const px=r.x+bx,len=bridgeGeom1011(bx).len;
-          /* v1007 deck is ground under the crossing hero */
+          /* v1015 deck ground under the crossing hero, south
+             corner posts in a front layer at their real base */
           push(px,cy-len/2,
-            ()=>drawBridge996(px,cy,len),380,len+40,len);
+            ()=>drawBridge996(px,cy,len,d),380,len+90,len);
+          push(px,cy+len/2,
+            ()=>drawBridge996(px,cy,len,d,true),380,len+90,70);
         }
       }
       for(const q of quartersNear996(d,cam.y,cam.viewH)){
@@ -2923,7 +3098,10 @@
       foundationSeated1013:true,fenceJoined1013:true,
       lanternSoft1013:true,tightBridgeBody1014:true,
       bridgeRailDrawn1014:true,cachedYardProps1014:true,
-      cachedFrontJoin1014:true,
+      cachedFrontJoin1014:true,naturalBridge1015:true,
+      bridgePictureDeleted1015:true,bridgeCount1015:30,
+      bridgeEntranceOpen1015:true,bridgeDepth1015:true,
+      bridgeDistrictAccent1015:true,bridgeAbutment1015:true,
       narrowGateTrigger1011:true,sweptFence1011:true,
       streetPropsClear1011:true,uniformHeroFade1011:true,
       fullerGardens1011:true,lowFpsCull1011:true,
