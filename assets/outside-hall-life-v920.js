@@ -184,20 +184,18 @@
         (near&&near.type==='outsideHallResident920'?'✋ ':'')+
         r.name+' — '+r.role,'#e6d7ff',17,true);
   }
-  const prevDrawInterior920=drawInterior;
-  drawInterior=function(){
-    if(!inHall920())return prevDrawInterior920();
-    const d=curB.district,q=curB.quarter;
+  /* v921: stations/resident join the v919 sorted interior
+     entity list (keeper/guest/hero/furniture), never painted
+     under the room plate or over the hero out of depth */
+  window.__outsideHallInteriorEnts919=
+    window.__outsideHallInteriorEnts919||[];
+  window.__outsideHallInteriorEnts919.push((d,q)=>{
     const ents=stations920(d,q).map(s=>({y:s.y,
       f:()=>drawStation920(s)}));
     ents.push({y:residentPos920(d,q).y,
       f:()=>drawResident920(d,q)});
-    /* depth: entities behind the hero draw under the v919 room
-       pass, entities in front draw over it */
-    for(const e of ents)if(e.y<=hero.y)e.f();
-    prevDrawInterior920();
-    for(const e of ents)if(e.y>hero.y)e.f();
-  };
+    return ents;
+  });
   const prevDrawMini920=drawMini;
   drawMini=function(){
     prevDrawMini920();

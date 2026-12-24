@@ -284,6 +284,13 @@
           (r[2]-r[0])*im.naturalWidth,(r[3]-fy)*im.naturalHeight,
           px919(r[0]),py919(fy),(r[2]-r[0])*1408,(r[3]-fy)*1760);
         x.restore()}});
+    /* v921 interior depth providers (v920 stations/resident)
+       join the SAME sorted entity list as keeper/guest/hero/
+       furniture front strips, so nothing is painted under
+       the room plate or over the hero out of depth order */
+    if(window.__outsideHallInteriorEnts919)
+      for(const provide of window.__outsideHallInteriorEnts919)
+        ents.push(...provide(d,q));
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>e.f());
     const pulse=5+Math.sin(T*5)*3;
     x.save();x.strokeStyle=near&&near.type==='exit'?
