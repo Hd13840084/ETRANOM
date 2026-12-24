@@ -1,3 +1,21 @@
+/* v1064 cross-tab single sender: live v1055 entry still
+   incomplete on the busy server, form FPS63 avg59, so the
+   form was smooth and the gateway was the fault. Every open
+   tab also resumed the same durable pending confirm and
+   rewrote the same one-array journal, so two tabs could
+   send one instant tap twice or erase each other's record.
+   Records now live under per-record keys (legacy array
+   migrated), the originating/resuming tab owns a lease
+   (Web Lock when available, verified lease otherwise,
+   heartbeat while confirming, same-tab reload keeps its
+   identity), and only that tab sends. Preserve instant
+   purchases/actions no server-slow/in-progress, carpenter
+   20 select, instant permanent no-lag save, 50 bridges
+   entrances open centre crossable rails solid water closed
+   plaza clear hall, approved NEW 20x5 no city building few
+   ready/player builds rest, 10 plots/district, no extra
+   button, resources untouched, rich-city v291 not applied.
+*/
 /* v1063 market rollback belongs to the market tap alone:
    the v1050 toast wrapper rolled back the oldest pending
    market snapshot for ANY toast containing the Persian
@@ -5404,25 +5422,91 @@ v1022 Eron bridges still warped/unnatural, too few,
   const ambiguous1044=e=>transient1044(e)&&!notSent1044(e);
   const tagErr1061=(e,amb)=>{try{e.ambiguous1061=!!amb;
     e.notSent1061=!amb}catch(x){}return e};
-  /* v1062 durable pending-confirm journal (see header) */
+  /* v1062 durable pending-confirm journal (see header);
+     v1064 per-record keys + cross-tab single sender */
   const PEND1062='etranom-pending-confirm-1062';
+  const PEND1064='etranom-pending-confirm-1064:';
+  const tab1064=(()=>{try{
+      let t=sessionStorage.getItem('etranom-tab-1064');
+      if(!t){t='t'+Date.now().toString(36)+
+        Math.floor(Math.random()*1e9).toString(36);
+        sessionStorage.setItem('etranom-tab-1064',t)}
+      return t;
+    }catch(e){return 't'+Date.now().toString(36)+
+      Math.floor(Math.random()*1e9).toString(36)}})();
   const pendHandlers1062={},pendActive1062=new Set();
+  const pendLockRelease1064=new Map();
   let pendResuming1062=false,pendSeq1062=0;
   const pendClone1062=v=>v==null?v:
     JSON.parse(JSON.stringify(v));
+  const pendKey1064=id=>PEND1064+encodeURIComponent(id);
+  function pendReadOne1064(id){
+    try{
+      if(typeof localStorage==='undefined'||!id)return null;
+      const r=JSON.parse(
+        localStorage.getItem(pendKey1064(id))||'null');
+      return r&&r.id===id&&r.kind?r:null;
+    }catch(e){return null}
+  }
+  function pendWriteOne1064(rec){
+    try{
+      if(typeof localStorage==='undefined'||!rec||!rec.id)
+        return false;
+      localStorage.setItem(pendKey1064(rec.id),
+        JSON.stringify(rec));
+      return true;
+    }catch(e){return false}
+  }
   function pendRead1062(){
+    const byId=new Map();
     try{
       if(typeof localStorage==='undefined')return[];
-      const a=JSON.parse(localStorage.getItem(PEND1062)||'[]');
-      return Array.isArray(a)?a.filter(r=>r&&r.id&&r.kind):[];
-    }catch(e){return[]}
+      if(isFinite(localStorage.length)&&
+         typeof localStorage.key==='function'){
+        for(let i=0;i<localStorage.length;i++){
+          const k=localStorage.key(i);
+          if(!k||!k.startsWith(PEND1064))continue;
+          try{
+            const r=JSON.parse(localStorage.getItem(k)||'null');
+            if(r&&r.id&&r.kind)byId.set(r.id,r);
+          }catch(e){}
+        }
+      }
+      const legacy=JSON.parse(
+        localStorage.getItem(PEND1062)||'[]');
+      if(Array.isArray(legacy)&&legacy.length){
+        let migrated=true;
+        for(const r of legacy){
+          if(!r||!r.id||!r.kind)continue;
+          if(!byId.has(r.id)){
+            byId.set(r.id,r);
+            if(!pendWriteOne1064(r))migrated=false;
+          }
+        }
+        if(migrated)localStorage.removeItem(PEND1062);
+      }
+    }catch(e){}
+    return[...byId.values()];
   }
   function pendWrite1062(a){
+    const keep=new Set();
+    for(const r of a||[]){
+      if(r&&r.id&&r.kind){
+        keep.add(r.id);pendWriteOne1064(r);
+      }
+    }
     try{
-      if(typeof localStorage==='undefined')return;
-      if(a.length)localStorage.setItem(PEND1062,
-        JSON.stringify(a));
-      else localStorage.removeItem(PEND1062);
+      if(typeof localStorage!=='undefined'&&
+         isFinite(localStorage.length)&&
+         typeof localStorage.key==='function'){
+        for(let i=localStorage.length-1;i>=0;i--){
+          const k=localStorage.key(i);
+          if(k&&k.startsWith(PEND1064)&&
+             !keep.has(decodeURIComponent(
+               k.slice(PEND1064.length))))
+            localStorage.removeItem(k);
+        }
+      }
     }catch(e){}
   }
   function pendUid1062(){
@@ -5433,6 +5517,27 @@ v1022 Eron bridges still warped/unnatural, too few,
     }catch(e){}
     return typeof currentUser!=='undefined'&&currentUser?
       currentUser.id:null;
+  }
+  function pendHoldLock1064(id){
+    try{
+      if(typeof navigator==='undefined'||!navigator.locks||
+         !navigator.locks.request||
+         pendLockRelease1064.has(id))return;
+      let release;
+      const held=new Promise(r=>{release=r});
+      pendLockRelease1064.set(id,release);
+      navigator.locks.request(
+        'etranom-pending-1064:'+id,
+        ()=>held).catch(()=>{
+          pendLockRelease1064.delete(id)});
+    }catch(e){}
+  }
+  function pendDropLock1064(id){
+    const release=pendLockRelease1064.get(id);
+    if(release){
+      pendLockRelease1064.delete(id);
+      try{release()}catch(e){}
+    }
   }
   function pendAdd1062(rec){
     rec=pendClone1062(rec)||{};
@@ -5445,34 +5550,108 @@ v1022 Eron bridges still warped/unnatural, too few,
       (typeof S!=='undefined'&&S?S.heroName:null)||null;
     rec.at=rec.at||Date.now();
     rec.state=rec.state||'queued';
-    const a=pendRead1062().filter(r=>r.id!==rec.id);
-    a.push(rec);pendWrite1062(a);
+    rec.owner1064=tab1064;
+    rec.leaseUntil1064=Date.now()+20000;
+    pendWriteOne1064(rec);
     pendActive1062.add(rec.id);
+    pendHoldLock1064(rec.id);
     return rec;
   }
   function pendSet1062(id,patch){
     if(!id)return;
-    const a=pendRead1062();let hit=false;
-    for(const r of a)if(r.id===id){
-      Object.assign(r,patch);hit=true}
-    if(hit)pendWrite1062(a);
+    const r=pendReadOne1064(id)||
+      pendRead1062().find(v=>v.id===id);
+    if(!r)return; /* never resurrect a removed record */
+    Object.assign(r,patch);
+    if(r.owner1064===tab1064)
+      r.leaseUntil1064=Date.now()+20000;
+    pendWriteOne1064(r);
   }
   function pendRemove1062(id){
     if(!id)return;
     pendActive1062.delete(id);
-    pendWrite1062(pendRead1062().filter(r=>r.id!==id));
+    pendDropLock1064(id);
+    try{
+      if(typeof localStorage!=='undefined'){
+        localStorage.removeItem(pendKey1064(id));
+        const legacy=JSON.parse(
+          localStorage.getItem(PEND1062)||'[]');
+        if(Array.isArray(legacy)&&
+           legacy.some(r=>r&&r.id===id))
+          localStorage.setItem(PEND1062,JSON.stringify(
+            legacy.filter(r=>!r||r.id!==id)));
+      }
+    }catch(e){}
   }
   function pendRelease1062(id){
-    if(id)pendActive1062.delete(id);
+    if(!id)return;
+    pendActive1062.delete(id);
+    pendDropLock1064(id);
+    const r=pendReadOne1064(id);
+    if(r&&r.owner1064===tab1064){
+      delete r.owner1064;delete r.leaseUntil1064;
+      pendWriteOne1064(r);
+    }
   }
   function pendClaimNext1062(kind){
     const n=window.__pending1062Next;
     if(n&&n.kind===kind){
       window.__pending1062Next=null;
       pendActive1062.add(n.id);
+      pendSet1062(n.id,{owner1064:tab1064,
+        leaseUntil1064:Date.now()+20000});
+      pendHoldLock1064(n.id);
       return n.id;
     }
     return null;
+  }
+  async function pendClaim1064(rec){
+    /* Web Lock first: a live originating/resuming tab holds
+       it until the record ends; a closed tab releases it at
+       once. Verified lease is the no-Web-Locks fallback. */
+    try{
+      if(typeof navigator!=='undefined'&&navigator.locks&&
+         navigator.locks.request){
+        let release,signal,abandoned=false;
+        const held=new Promise(r=>{release=r});
+        const acquiredP=new Promise(r=>{signal=r});
+        const req=navigator.locks.request(
+          'etranom-pending-1064:'+rec.id,
+          {ifAvailable:true},async lock=>{
+            if(!lock){signal(false);return false}
+            if(abandoned){signal(false);return false}
+            pendLockRelease1064.set(rec.id,release);
+            signal(true);
+            await held;
+            return true;
+          });
+        req.catch(()=>signal(false));
+        const acquired=await Promise.race([
+          acquiredP,
+          wait1044(250).then(()=>false)]);
+        if(!acquired){
+          abandoned=true;
+          pendDropLock1064(rec.id);
+          return null;
+        }
+        const cur=pendReadOne1064(rec.id)||rec;
+        cur.owner1064=tab1064;
+        cur.leaseUntil1064=Date.now()+20000;
+        pendWriteOne1064(cur);
+        return cur;
+      }
+    }catch(e){}
+    const cur=pendReadOne1064(rec.id)||
+      pendRead1062().find(r=>r.id===rec.id);
+    if(!cur)return null;
+    if(cur.owner1064&&cur.owner1064!==tab1064&&
+       cur.leaseUntil1064>Date.now())return null;
+    cur.owner1064=tab1064;
+    cur.leaseUntil1064=Date.now()+20000;
+    pendWriteOne1064(cur);
+    await wait1044(35);
+    const verify=pendReadOne1064(rec.id);
+    return verify&&verify.owner1064===tab1064?verify:null;
   }
   async function pendResume1062(){
     if(pendResuming1062)return;
@@ -5496,9 +5675,12 @@ v1022 Eron bridges still warped/unnatural, too few,
         async list=>{
           for(const r of list){
             if(pendUid1062()!==uid)return;
+            const claimed=await pendClaim1064(r);
+            if(!claimed)continue; /* another tab sends it */
             pendActive1062.add(r.id);
-            try{await pendHandlers1062[r.kind](r)}
-            catch(e){pendRelease1062(r.id)}
+            try{await pendHandlers1062[r.kind](claimed)}
+            catch(e){}
+            finally{pendRelease1062(r.id)}
           }
         }));
     }finally{pendResuming1062=false}
@@ -5509,7 +5691,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       claimNext:pendClaimNext1062,read:pendRead1062,
       resume:pendResume1062,
       register:(kind,fn)=>{pendHandlers1062[kind]=fn},
-      key:PEND1062,durableConfirm1062:true,
+      key:PEND1062,perRecordKey1064:PEND1064,tab1064,
+      crossTabLease1064:true,perRecordJournal1064:true,
+      durableConfirm1062:true,
       ambiguousResumeReconciles1062:true,
       unsentResumeSendsOnce1062:true};
     if(typeof addEventListener==='function'){
@@ -5522,7 +5706,17 @@ v1022 Eron bridges still warped/unnatural, too few,
       document.addEventListener('visibilitychange',()=>{
         if(!document.hidden)pendResume1062()});
     if(typeof setInterval==='function')
-      setInterval(()=>pendResume1062(),5000);
+      setInterval(()=>{
+        /* heartbeat only records this tab is confirming */
+        for(const id of pendActive1062){
+          const r=pendReadOne1064(id);
+          if(r&&r.owner1064===tab1064){
+            r.leaseUntil1064=Date.now()+20000;
+            pendWriteOne1064(r);
+          }
+        }
+        pendResume1062();
+      },5000);
     setTimeout(()=>pendResume1062(),1200);
   }
   function token1044(){
@@ -6040,7 +6234,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(S.coins<cost)return toast('سکه کافی نیست.');
       window.__instantPending1044=1;
       try{localStorage.setItem(PEND1044,JSON.stringify(
-        {uid:currentUser.id,d,p,cost,at:Date.now(),
+        {uid:currentUser.id,d,p,cost,at:Date.now(),owner1064:tab1064,leaseUntil1064:Date.now()+20000,
          beforeCoins1059:S.coins,
          baseCoins1059:S.coins-cost}))}catch(e){}
       applyClaim1044(d,p,cost,true);
@@ -6064,6 +6258,28 @@ v1022 Eron bridges still warped/unnatural, too few,
         return;
       const pend=JSON.parse(raw);
       if(!pend||pend.uid!==currentUser.id)return;
+      if(pend.owner1064&&pend.owner1064!==tab1064&&
+         pend.leaseUntil1064>Date.now()){
+        window.__instantPending1044=1;
+        return; /* v1064 another tab confirms this purchase */
+      }
+      if(pend.owner1064!==tab1064){
+        pend.owner1064=tab1064;
+        pend.leaseUntil1064=Date.now()+20000;
+        localStorage.setItem(PEND1044,JSON.stringify(pend));
+        if(!window.__claimVerify1064){
+          window.__claimVerify1064=true;
+          setTimeout(()=>{
+            window.__claimVerify1064=false;
+            resume1044();
+          },40);
+        }
+        return;
+      }
+      if(confirming1044){
+        pend.leaseUntil1064=Date.now()+20000;
+        localStorage.setItem(PEND1044,JSON.stringify(pend));
+      }
       if(S.plot&&(S.plot.district!==pend.d||
          S.plot.plot!==pend.p)){
         localStorage.removeItem(PEND1044);
@@ -8133,6 +8349,7 @@ v1022 Eron bridges still warped/unnatural, too few,
   window.__v1057={keepaliveThroughWrappers1057:true,keepaliveStartsImmediately1057:true,parallelKeepaliveFlight1057:true,accountPendingDirectSaveBlocked1057:true,claimWaitsAccount1057:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1057:true};
   window.__v1058={carpenterPlanSurvivesClaimFlushRetry1058:true,claimPendingThroughFlushRetry1058:true,claimTransientRetryKeepsPlan1058:true,houseRollbackNoResurrect1058:true,realFlushWaitsSave1058:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1058:true};
   window.__v1062={durableConfirm1062:true,pendingJournal1062:true,unsentResumeSendsOnce1062:true,ambiguousResumeReconciles1062:true,houseDeliverRemaining1062:true,marketResumeNoDoubleDeduct1062:true,accountBoundJournal1062:true,freshStartClearsJournal1062:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1062:true};
+  window.__v1064={crossTabConfirmLease1064:true,perRecordPendingJournal1064:true,crossTabClaimLease1064:true,coinsOnce1064:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1064:true};
   window.__v1063={marketRollbackOwnOutcome1063:true,unrelatedToastNeverRollsMarket1063:true,marketResumeQueued1063:true,echoResumeQueued1063:true,coinsOnce1063:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1063:true};
   window.__v1061={ambiguousNeverResends1061:true,notSentSafeRetry1061:true,reconcileReadOnly1061:true,coinsOnce1061:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1061:true};
   window.__v1060={instantConfirmNeverAbandons1060:true,houseConfirmNeverAbandons1060:true,marketEchoConfirmNeverAbandons1060:true,lateReplyMergesPendingProgress1060:true,transientNeverRollsBack1060:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1060:true};
