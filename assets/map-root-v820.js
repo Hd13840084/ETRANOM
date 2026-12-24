@@ -428,8 +428,8 @@
       let sx=(l.px-cam.x)*cam.z+W/2,sy=(l.py-cam.y)*cam.z+H/2;
       if(sx<-180||sx>W+180||sy<-30||sy>H+30)continue; /* v911 edge label clamped, not dropped/clipped */
       const cap918=isHero?21:l.size>=26?24:19; /* v918 quarter/street signs readable, not small/blurry */
-      const fs=Math.max(14,Math.min(cap918,
-        (isHero?21:l.size)*cam.z));
+      const fs=Math.round(Math.max(14,Math.min(cap918,
+        (isHero?21:l.size)*cam.z))); /* v944 integer font size: fractional text rasterised blurry, width cache churned */
       x.save();x.setTransform(DPR,0,0,DPR,0,0);
       x.font='900 '+fs+'px Vazirmatn,Tahoma';
       const wk=fs+'|'+l.text;
@@ -448,14 +448,15 @@
         Math.abs(p.sx-sx)<(p.w+w)/2+4&&Math.abs(p.sy-sy)<(p.h+h)/2+3))
         sy-=h+4;
       sy=Math.max(h+4,sy); /* v909 anti-overlap cannot push plate off-screen/onto roof */
+      const _snap944=1/Math.max(DPR,.5); /* v944 plate on the device-pixel grid, no half-pixel smear */
+      sx=Math.round(sx/_snap944)*_snap944;
+      sy=Math.round(sy/_snap944)*_snap944;
       placed.push({sx,sy,w,h});
       x.direction='rtl';x.fillStyle='rgba(43,28,18,.88)';
       x.beginPath();x.roundRect(sx-w/2,sy-fs*1.02,w,h,9);x.fill();
       x.strokeStyle=l.acc||'#d4af37';x.lineWidth=2;x.stroke();
       x.fillStyle='#fff3d6';x.textAlign='center';x.textBaseline='middle';
-      x.lineWidth=4;x.strokeStyle='rgba(20,12,6,.85)';
-      x.strokeText(l.text,sx,sy-fs*.34);
-      x.fillText(l.text,sx,sy-fs*.34);x.restore()}}
+      x.fillText(l.text,sx,sy-fs*.34);x.restore()}} /* v944 text drawn once: 4px stroke under fill blurred every plate and doubled text cost */
   const prevFrame=frame;
   frame=function(now){labelQueue.length=0;try{prevFrame(now)}finally{flushLabels()}}; /* v900 labels flush even if a piece faults */
   /* hero ring: contact shadow + back arc before body, gold front arc
