@@ -82,7 +82,7 @@
     if(!sheetCache856[r[0]]){ /* lazy own sheet only, base64 plate */
       const img=new Image();sheetCache856[r[0]]=img;
       const sc=document.createElement('script');
-      sc.src='assets/interiors16-v856-'+r[0]+'.js?v=856';
+      sc.src='assets/interiors16-v856-'+r[0]+'.js?v=858';sc.onerror=()=>{delete sheetCache856[r[0]]};
       sc.onload=()=>{if(window.__int856&&window.__int856[r[0]])img.src=window.__int856[r[0]]};
       document.head.appendChild(sc);
     }
@@ -90,6 +90,8 @@
     return plateReady(img)?{img,cell:r[1]}:null;
   }
   const layoutCache721={};
+  /* v858 preload every own sheet before entry; never show shared fallback */
+  setTimeout(()=>{for(const id in ROOM16)roomPlate856({id})},350);
   function layout721(b){
     if(layoutCache721[b.id])return layoutCache721[b.id];
     const id=ID[b.settlement],z=indoorSize();
@@ -111,8 +113,13 @@
       counter:{x:counterX,y:1035,w:counterW,h:400,
         left:counterX-counterW*.42,right:counterX+counterW*.42,
         top:945,bottom:1035},
-      keeper:[counterX,850+((h853>>>3)%5-2)*14],
-      guest:[guestX,1260+((h853>>>7)%5-2)*24],exit:[z.cx,1668]};
+      keeper:({ 'grain-mill':[760,930],'grain-bakery':[760,930],'grain-granary':[760,980],
+        'grain-farmhouse':[620,980],'grain-herbhouse':[760,930],'grain-barn':[620,1080],
+        'root-hunters':[760,1030],'root-sawmill':[620,1080],'root-carpenter':[704,980],
+        'root-apiary':[704,980],'root-herbalist':[760,980],'iron-smelter':[760,1030],
+        'iron-mine':[820,1030],'iron-stonecutter':[704,1030],'iron-hall':[820,1080],
+        'iron-cartwright':[620,1080]}[b.id]||[704,980]),
+      guest:[guestX===325?430:978,1330],exit:[z.cx,1668]};
     layoutCache721[b.id]=L;return L;
   }
   function guestPos721(b){
@@ -127,8 +134,8 @@
     if(px<64||px>z.w-64||py<292||py>1696)return true;
     if(py>1606&&Math.abs(px-z.cx)>66)return true;
     if(roomPlate856(b||curB)){ /* v856 drawn plate furniture: back/side bands + own centre piece, centre path open */
-      if(py<600)return true;
-      if((px<205||px>z.w-205)&&py<1280)return true;
+      if(py<800)return true; /* v858 plate y176..1584, back furniture band */
+      if((px<235||px>z.w-235)&&py<1300)return true;
       const c=CENTRE16[(b||curB).id];
       if(c&&px>c[0]&&px<c[0]+c[2]&&py>c[1]&&py<c[1]+c[3])return true;
     }else{
@@ -189,7 +196,7 @@
       if(plate856){ /* v856 own full room plate, stretched to walkable room */
         const cw=plate856.img.naturalWidth/2,ch=plate856.img.naturalHeight/2;
         g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-        g.drawImage(plate856.img,(plate856.cell%2)*cw,Math.floor(plate856.cell/2)*ch,cw,ch,0,0,z.w,1760);
+        g.fillStyle=L.id.deep;g.fillRect(0,0,z.w,1760);g.drawImage(plate856.img,(plate856.cell%2)*cw,Math.floor(plate856.cell/2)*ch,cw,ch,0,176,z.w,z.w); /* v858 square plate never stretched */
         return; /* v857 cache key stable: no per-frame plate redraw */
       }
       /* Draw the static room once into its own canvas by temporarily
@@ -198,7 +205,7 @@
       const grd=g.createLinearGradient(0,0,0,1760);
       grd.addColorStop(0,id.deep);grd.addColorStop(.36,id.floor);
       grd.addColorStop(1,id.deep);g.fillStyle=grd;g.fillRect(0,0,z.w,1760);
-      if(plateReady(atlas)){
+      if(false){ /* v858 shared fallback deleted; own plate or identity loading only */
         /* v842 tidy floor: plain warm floor, no repeated floor-piece
            tiling with baked counters/circles; wall spans full width
            with a centre piece so no empty gap remains. */
@@ -244,20 +251,20 @@
     const plate856=!!roomPlate856(b);
     if(!plate856)for(const p of L.props)ents.push({y:p.y,f:()=>piece721(p.piece,p.x,p.y,p.w,1,p.x>z.cx)});
     ents.push({y:L.keeper[1],f:()=>{
-      drawFrame(settlementNpcAnim,keeperF.idx,L.keeper[0],L.keeper[1],148,1,1,0,
+      drawFrame(settlementNpcAnim,keeperF.idx,L.keeper[0],L.keeper[1],176,1,1,0,
         Math.sin(T*.45)*.004,{cols:19,cell:160,sway:Math.sin(T*.55)*.7});
-      label(L.keeper[0],L.keeper[1]-140,
+      label(L.keeper[0],L.keeper[1]-168,
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
     if(!plate856)ents.push({y:L.rug.y,f:()=>piece721(id.rug,L.rug.x,L.rug.y,L.rug.w,.92,false)});
     if(!plate856)ents.push({y:L.counter.y,f:()=>piece721(id.counter,L.counter.x,L.counter.y,L.counter.w,1,false)});
     ents.push({y:gp.y,f:()=>{
-      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,148,gp.dir,1,0,
+      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,176,gp.dir,1,0,
         gp.walking?.012*gp.dir:0,{cols:19,cell:160,phase:guestPhase,
           moving:gp.walking,sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
       const st=guestErrandState729(b);
-      label(gp.x,gp.y-140,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
+      label(gp.x,gp.y-168,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
-    ents.push({y:hero.y,f:()=>{drawHeroRing();drawHero(heroAlpha)}}); /* v854 ring depth with hero */
+    ents.push({y:hero.y,f:()=>{x.save();x.translate(hero.x,hero.y);x.scale(176/148,176/148);x.translate(-hero.x,-hero.y);drawHeroRing();drawHero(heroAlpha);x.restore()}}); /* v858 hero scale matches plate furniture */
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>e.f());
     const pulse=5+Math.sin(T*5)*3;
@@ -278,16 +285,16 @@
       const L=layout721(curB),g=guestPos721(curB);
       if(hero.y>1430||dist(hero.x,hero.y,L.exit[0],1660)<260)
         return{type:'exit',tx:L.exit[0],ty:1628,label:'⬇️ خروج از '+curB.name};
-      const dk=dist(hero.x,hero.y,L.keeper[0],1060);
+      const dk=dist(hero.x,hero.y,L.keeper[0],L.keeper[1]+90);
       const dg=dist(hero.x,hero.y,g.x,g.y);
       const de=dist(hero.x,hero.y,L.exit[0],1660);
-      if(dk<230&&dk<=dg)return{type:'keeper',tx:L.keeper[0],ty:1060,
+      if(dk<230&&dk<=dg)return{type:'keeper',tx:L.keeper[0],ty:L.keeper[1]+90,
         label:'✋ صحبت با '+curB.npc};
       if(dg<230)return{type:'guest721',tx:g.x,ty:g.y+56,
         label:'✋ صحبت با '+guestOf721(curB).name};
       if(de<300)return{type:'exit',tx:L.exit[0],ty:1628,
         label:'⬇️ خروج از '+curB.name};
-      const far=dk<=dg&&dk<=de?{type:'keeper',tx:L.keeper[0],ty:1060,
+      const far=dk<=dg&&dk<=de?{type:'keeper',tx:L.keeper[0],ty:L.keeper[1]+90,
           label:'🚶 رفتن پیش '+curB.npc}
         :dg<=de?{type:'guest721',tx:g.x,ty:g.y+56,
           label:'🚶 رفتن پیش '+guestOf721(curB).name}
@@ -330,7 +337,7 @@
     m.strokeStyle='#fff';m.lineWidth=2;m.stroke();
     m.restore();
   };
-  window.__settlementInteriors721={applied:true,cleanExtraction847:true,distinct16v853:true,trulyDistinct16v856:true,room16:Object.keys(ROOM16).length,fullWallFloor854:true,heroRingDepth854:true,perBuildingCounterKeeperGuest:true,buildings:16,pieces:Object.keys(P).length,
+  window.__settlementInteriors721={applied:true,cleanExtraction847:true,distinct16v853:true,trulyDistinct16v856:true,rootFix858:true,aspectPreserved858:true,preload858:true,sharedFallbackDeleted858:true,room16:Object.keys(ROOM16).length,fullWallFloor854:true,heroRingDepth854:true,perBuildingCounterKeeperGuest:true,buildings:16,pieces:Object.keys(P).length,
     identities:['grainfield','rootwood','ironhollow'],flatPhotosDeleted:true,
     richCityV291Applied:false,layout:layout721,solid:solid721,guestPos:guestPos721};
 })();
