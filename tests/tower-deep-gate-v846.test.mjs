@@ -3,7 +3,7 @@ const idx=fs.readFileSync('index.html','utf8');
 const gate=fs.readFileSync('assets/deep-gate-v846.js','utf8');
 const tower=fs.readFileSync('assets/job-tower-v844.js','utf8');
 const outside=fs.readFileSync('assets/outside-city-v217.js','utf8');
-assert(/2026-12-24-[a-z-]+-v85[0-9]/.test(idx));
+assert(/2026-12-24-[a-z0-9-]+-v85[0-9]/.test(idx));
 assert(/deep-gate-v846\.js\?v=85[0-9]/.test(idx));
 assert(gate.includes('دروازه ژرفای خاکستر'));
 assert(tower.includes('OUT_W/2-800'));

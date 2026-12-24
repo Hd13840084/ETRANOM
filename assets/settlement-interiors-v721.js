@@ -1,4 +1,4 @@
-/* v847 clean extraction of the 16 v721 interiors + v745-v752 approved identity.
+/* v853 sixteen distinct tidy interiors: per-building counter/keeper/guest/wall/rug identity + footprint collision. v847 clean extraction of the 16 v721 interiors + v745-v752 approved identity.
    Actual pieces extracted from settlement-interiors-identity-design-v721.webp
    are composed as separate depth entities for all 16 settlement interiors.
    Grainfield warm bakery/granary, Rootwood living tree/herbalist/carpentry,
@@ -69,17 +69,30 @@
     const rows=LAYOUT16[b.id]||[[id.feature,320,770,380],[id.shelf,1100,750,320]];
     const props=rows.map(r=>({piece:r[0],x:r[1],y:r[2],w:r[3],
       r:Math.min(74,r[3]*.20)}));
+    /* v853 every building its own tidy identity: counter place/width,
+       keeper behind that counter, guest opposite the feature piece,
+       alternate real wall piece and rug place differ per building,
+       while side gaps and the exit path always stay open. */
+    let h853=0;for(const ch of b.id)h853=(h853*31+ch.charCodeAt(0))>>>0;
+    const counterX=z.cx+((h853%5)-2)*46;
+    const counterW=560+(h853%3)*60;
+    const guestX=rows[0][1]<z.cx?1085:325;
     const L={id,z,flip:false,featureX:rows[0][1],shelfX:1100,
-      specific:rows[0][0],props,
-      counter:{x:z.cx,y:1035,w:640,h:400,left:z.cx-300,right:z.cx+300,top:945,bottom:1035},
-      keeper:z.keeper,guest:z.guest,exit:[z.cx,1668]};
+      specific:rows[0][0],props,hash853:h853,
+      wallPiece:(h853&1)?id.wall[1]:id.wall[0],
+      rug:{x:z.cx+(((h853>>>4)%5)-2)*70,y:1305+((h853>>>7)%3)*55,w:430},
+      counter:{x:counterX,y:1035,w:counterW,h:400,
+        left:counterX-counterW*.42,right:counterX+counterW*.42,
+        top:945,bottom:1035},
+      keeper:[counterX,850+((h853>>>3)%5-2)*14],
+      guest:[guestX,1260+((h853>>>7)%5-2)*24],exit:[z.cx,1668]};
     layoutCache721[b.id]=L;return L;
   }
   function guestPos721(b){
     const z=indoorSize(),idx=Math.max(0,ALL_B.findIndex(v=>v.id===b.id));
     const cyc=(T*.085+idx*.19)%1;
     const travel=cyc<.4?ease(cyc/.4):cyc<.58?1:1-ease((cyc-.58)/.42);
-    return{x:z.guest[0]+(travel-.5)*132,y:z.guest[1],
+    const gb=layout721(b).guest;return{x:gb[0]+(travel-.5)*132,y:gb[1],
       dir:cyc<.5?1:-1,walking:cyc<.4||cyc>=.58,travel,idx};
   }
   function solid721(px,py,b){
@@ -87,7 +100,7 @@
     if(px<64||px>z.w-64||py<292||py>1696)return true;
     if(py>1606&&Math.abs(px-z.cx)>66)return true;
     if(px>L.counter.left&&px<L.counter.right&&py>L.counter.top&&py<L.counter.bottom)return true;
-    for(const p of L.props)if(((px-p.x)/(p.w*.30))**2+((py-p.y+6)/40)**2<1)return true; /* v847 footprint only, no invisible circle */
+    for(const p of L.props)if(((px-p.x)/(p.w*.42))**2+((py-p.y+6)/46)**2<1)return true; /* v853 footprint matches drawn piece width, path around open */
     const g=guestPos721(b||curB);
     return dist(px,py,L.keeper[0],L.keeper[1])<22||dist(px,py,g.x,g.y)<21;
   }
@@ -95,7 +108,7 @@
   function cleanPiece721(name){
     if(cleanCache721.has(name))return cleanCache721.get(name);
     const p=P[name];if(!p||!plateReady(atlas))return null;
-    /* v847 clean extraction: atlas islands are scene chunks with
+    /* v853 sixteen distinct tidy interiors: per-building counter/keeper/guest/wall/rug identity + footprint collision. v847 clean extraction: atlas islands are scene chunks with
        baked floor/characters/rings. Crop the object itself, drop
        the baked floor band and side characters, feather the edge
        so no white fringe or rectangular seam reaches the room. */
@@ -150,7 +163,7 @@
            with a centre piece so no empty gap remains. */
         /* v847 one clean back-wall piece, never three overlapping
            scene chunks (the messy shared look Eron reported) */
-        piece721(b.settlement==='rootwood'?'root_tree':id.wall[0],
+        piece721(b.settlement==='rootwood'?'root_tree':L.wallPiece,
           704,660,980,1,false);
         
       }else{
@@ -189,7 +202,8 @@
         Math.sin(T*.45)*.004,{cols:19,cell:160,sway:Math.sin(T*.55)*.7});
       label(L.keeper[0],L.keeper[1]-140,
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
-    ents.push({y:L.counter.y,f:()=>piece721(id.counter,z.cx,L.counter.y,L.counter.w,1,false)});
+    ents.push({y:L.rug.y,f:()=>piece721(id.rug,L.rug.x,L.rug.y,L.rug.w,.92,false)}); /* v853 rug identity per building */
+    ents.push({y:L.counter.y,f:()=>piece721(id.counter,L.counter.x,L.counter.y,L.counter.w,1,false)});
     ents.push({y:gp.y,f:()=>{
       drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,148,gp.dir,1,0,
         gp.walking?.012*gp.dir:0,{cols:19,cell:160,phase:guestPhase,
@@ -271,7 +285,7 @@
     m.strokeStyle='#fff';m.lineWidth=2;m.stroke();
     m.restore();
   };
-  window.__settlementInteriors721={applied:true,cleanExtraction847:true,buildings:16,pieces:Object.keys(P).length,
+  window.__settlementInteriors721={applied:true,cleanExtraction847:true,distinct16v853:true,perBuildingCounterKeeperGuest:true,buildings:16,pieces:Object.keys(P).length,
     identities:['grainfield','rootwood','ironhollow'],flatPhotosDeleted:true,
     richCityV291Applied:false,layout:layout721,solid:solid721,guestPos:guestPos721};
 })();

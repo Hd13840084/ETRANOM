@@ -1,0 +1,15 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const idx=read('index.html'),s=read('assets/settlement-interiors-v721.js');
+assert(idx.includes('2026-12-24-interiors16-v853'));
+assert(idx.includes('settlement-interiors-v721.js?v=853'));
+const layout=s.slice(s.indexOf('const LAYOUT16='),s.indexOf('const layoutCache721'));
+const ids=[...layout.matchAll(/'((?:grain|root|iron)-[a-z]+)':/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,16,ids.join(','));
+assert(s.includes('distinct16v853:true'));
+assert(s.includes('perBuildingCounterKeeperGuest:true'));
+assert(s.includes('p.w*.42'));
+assert(s.includes('L.wallPiece'));
+assert(s.includes('id.rug,L.rug.x'));
+console.log('interiors16-v853 ok 16 layouts');

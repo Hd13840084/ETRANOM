@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8');
 const city=fs.readFileSync('assets/city-interiors-v848.js','utf8');
-assert(/2026-12-24-[a-z-]+-v85[0-9]/.test(idx));
+assert(/2026-12-24-[a-z0-9-]+-v85[0-9]/.test(idx));
 assert(idx.includes('city-interiors-v848.js?v=848'));
 assert(idx.indexOf('city-interiors-v848.js')>
   idx.indexOf('unified-physical-v847.js'),'loads last, overrides city only');
