@@ -1,4 +1,25 @@
-/* v1061 ambiguous busy-server reply never double-spends:
+/* v1062 pending instant confirm survives reload/close:
+   v1061 kept an ambiguous tap safe only inside the same page
+   life; closing/reloading while home/guild/mail/world-boss/
+   house/market/echo confirmation was queued, sending or
+   ambiguous lost the confirm entirely (optimistic state was
+   saved, server state unknown). Every instant tap now writes
+   a small account-bound journal record synchronously on the
+   tap (no frame work): queued/unsent resumes and sends once
+   after reload/online/focus, sending/ambiguous never resends
+   blind -- read-only state reconciles home/guild/world-boss/
+   house (applied=done, missing=one safe send, unknown=calm
+   poll), mail/market/echo keep the optimistic tap with no
+   second send, idempotent claim resends safely. Success or
+   deterministic refusal removes the record; account change
+   pauses it for that account; fresh start clears it. Preserve
+   instant purchases/actions no server-slow/in-progress,
+   carpenter 20 select, instant permanent no-lag save, 50
+   bridges entrances open centre crossable rails solid water
+   closed plaza clear hall, approved NEW 20x5 no city building
+   few ready/player builds rest, 10 plots/district, no extra
+   button, resources untouched, rich-city v291 not applied.
+   v1061 ambiguous busy-server reply never double-spends:
    v1060 retried every transient confirm, but a 504/abort/
    lost body after the server committed is ambiguous for
    non-idempotent taps (mail send, home/guild spend, market
@@ -5363,6 +5384,127 @@ v1022 Eron bridges still warped/unnatural, too few,
   const ambiguous1044=e=>transient1044(e)&&!notSent1044(e);
   const tagErr1061=(e,amb)=>{try{e.ambiguous1061=!!amb;
     e.notSent1061=!amb}catch(x){}return e};
+  /* v1062 durable pending-confirm journal (see header) */
+  const PEND1062='etranom-pending-confirm-1062';
+  const pendHandlers1062={},pendActive1062=new Set();
+  let pendResuming1062=false,pendSeq1062=0;
+  const pendClone1062=v=>v==null?v:
+    JSON.parse(JSON.stringify(v));
+  function pendRead1062(){
+    try{
+      if(typeof localStorage==='undefined')return[];
+      const a=JSON.parse(localStorage.getItem(PEND1062)||'[]');
+      return Array.isArray(a)?a.filter(r=>r&&r.id&&r.kind):[];
+    }catch(e){return[]}
+  }
+  function pendWrite1062(a){
+    try{
+      if(typeof localStorage==='undefined')return;
+      if(a.length)localStorage.setItem(PEND1062,
+        JSON.stringify(a));
+      else localStorage.removeItem(PEND1062);
+    }catch(e){}
+  }
+  function pendUid1062(){
+    try{
+      if(typeof accountId502==='function'){
+        const u=accountId502();if(u)return u;
+      }
+    }catch(e){}
+    return typeof currentUser!=='undefined'&&currentUser?
+      currentUser.id:null;
+  }
+  function pendAdd1062(rec){
+    rec=pendClone1062(rec)||{};
+    rec.id=rec.id||('p'+Date.now().toString(36)+
+      (++pendSeq1062).toString(36)+
+      Math.floor(Math.random()*1e6).toString(36));
+    rec.uid=rec.uid||pendUid1062();
+    rec.hero=rec.hero||(typeof profileName!=='undefined'?
+      profileName:null)||
+      (typeof S!=='undefined'&&S?S.heroName:null)||null;
+    rec.at=rec.at||Date.now();
+    rec.state=rec.state||'queued';
+    const a=pendRead1062().filter(r=>r.id!==rec.id);
+    a.push(rec);pendWrite1062(a);
+    pendActive1062.add(rec.id);
+    return rec;
+  }
+  function pendSet1062(id,patch){
+    if(!id)return;
+    const a=pendRead1062();let hit=false;
+    for(const r of a)if(r.id===id){
+      Object.assign(r,patch);hit=true}
+    if(hit)pendWrite1062(a);
+  }
+  function pendRemove1062(id){
+    if(!id)return;
+    pendActive1062.delete(id);
+    pendWrite1062(pendRead1062().filter(r=>r.id!==id));
+  }
+  function pendRelease1062(id){
+    if(id)pendActive1062.delete(id);
+  }
+  function pendClaimNext1062(kind){
+    const n=window.__pending1062Next;
+    if(n&&n.kind===kind){
+      window.__pending1062Next=null;
+      pendActive1062.add(n.id);
+      return n.id;
+    }
+    return null;
+  }
+  async function pendResume1062(){
+    if(pendResuming1062)return;
+    const uid=pendUid1062();
+    if(!uid||typeof currentUser==='undefined'||!currentUser)
+      return;
+    if(window.__accountPending1033===uid)return;
+    if(typeof S==='undefined'||!S)return;
+    const hero=(typeof profileName!=='undefined'&&
+      profileName)||S.heroName||null;
+    const due=pendRead1062().filter(r=>
+      r.uid===uid&&(!r.hero||!hero||r.hero===hero)&&
+      pendHandlers1062[r.kind]&&!pendActive1062.has(r.id));
+    if(!due.length)return;
+    pendResuming1062=true;
+    try{
+      const groups={};
+      for(const r of due)(groups[r.kind]=
+        groups[r.kind]||[]).push(r);
+      await Promise.all(Object.values(groups).map(
+        async list=>{
+          for(const r of list){
+            if(pendUid1062()!==uid)return;
+            pendActive1062.add(r.id);
+            try{await pendHandlers1062[r.kind](r)}
+            catch(e){pendRelease1062(r.id)}
+          }
+        }));
+    }finally{pendResuming1062=false}
+  }
+  if(typeof window!=='undefined'){
+    window.__pending1062={add:pendAdd1062,set:pendSet1062,
+      remove:pendRemove1062,release:pendRelease1062,
+      claimNext:pendClaimNext1062,read:pendRead1062,
+      resume:pendResume1062,
+      register:(kind,fn)=>{pendHandlers1062[kind]=fn},
+      key:PEND1062,durableConfirm1062:true,
+      ambiguousResumeReconciles1062:true,
+      unsentResumeSendsOnce1062:true};
+    if(typeof addEventListener==='function'){
+      addEventListener('online',()=>pendResume1062());
+      addEventListener('pageshow',()=>pendResume1062());
+      addEventListener('focus',()=>pendResume1062());
+    }
+    if(typeof document!=='undefined'&&
+       document.addEventListener)
+      document.addEventListener('visibilitychange',()=>{
+        if(!document.hidden)pendResume1062()});
+    if(typeof setInterval==='function')
+      setInterval(()=>pendResume1062(),5000);
+    setTimeout(()=>pendResume1062(),1200);
+  }
   function token1044(){
     try{
       if(typeof cachedSession1030!=='function')return null;
@@ -5508,38 +5650,50 @@ v1022 Eron bridges still warped/unnatural, too few,
   let mktFlight1044=null;
   if(typeof mktRpc==='function'){
     mktRpc=function(name,args,ok){
+      const rec1062=pendClaimNext1062('market')||
+        (typeof currentUser!=='undefined'&&currentUser?
+          pendAdd1062({kind:'market',fn:name,args,ok}).id:null);
       const run=async()=>{
-        if(typeof currentUser==='undefined'||!currentUser)
+        if(typeof currentUser==='undefined'||!currentUser){
+          pendRelease1062(rec1062);
           return toast('برای بازار خاکستر باید آنلاین و وارد حساب باشی.');
+        }
         const uid=accountId502();
         for(let attempt1060=0;;attempt1060++)try{
           if(!token1044()&&window.__etranomRefresh1030)
             await Promise.race([window.__etranomRefresh1030()
               .catch(()=>false),wait1044(2500)]);
+          pendSet1062(rec1062,{state:'sending'});
           const r=await rpc1044(name,args,7000);
           if(r.error)throw r.error;
-          if(!accountCurrent502(uid))return;
+          if(!accountCurrent502(uid)){
+            pendRelease1062(rec1062);return}
           const row=Array.isArray(r.data)?r.data[0]:r.data;
           mktApply(row);
           toast(row&&row.expired?
             '⏰ این پیمان منقضی شده بود و کالا به فرستنده برگشت.':ok);
+          pendRemove1062(rec1062);
           break;
         }catch(e){
-          if(!accountCurrent502(uid))return;
+          if(!accountCurrent502(uid)){
+            pendRelease1062(rec1062);return}
           if(ambiguous1044(e)){
             /* v1061 market tap may have committed: keep the
                optimistic buy/list/bid, never send it twice,
                no rollback, no slow/in-progress toast */
             if(typeof save==='function')save();
+            pendRemove1062(rec1062);
             break;
           }
           if(transient1044(e)){
+            pendSet1062(rec1062,{state:'unsent'});
             if(window.__etranomRefresh1030)
               window.__etranomRefresh1030().catch(()=>{});
             await wait1044(Math.min(60000,
               800*Math.pow(2,Math.min(attempt1060,6))));
             continue;
           }
+          pendRemove1062(rec1062);
           toast('🏺 انجام نشد: '+mktErr(e));
           break;
         }
@@ -5557,35 +5711,47 @@ v1022 Eron bridges still warped/unnatural, too few,
   let echoFlight1044=null;
   if(typeof echoRpc==='function'){
     echoRpc=function(name,args,ok){
+      const rec1062=pendClaimNext1062('echo')||
+        (typeof currentUser!=='undefined'&&currentUser?
+          pendAdd1062({kind:'echo',fn:name,args,ok}).id:null);
       const run=async()=>{
-        if(typeof currentUser==='undefined'||!currentUser)
+        if(typeof currentUser==='undefined'||!currentUser){
+          pendRelease1062(rec1062);
           return toast('برای نبرد پژواک باید آنلاین و وارد حساب باشی.'),null;
+        }
         const uid=accountId502();
         for(let attempt1060=0;;attempt1060++)try{
           if(!token1044()&&window.__etranomRefresh1030)
             await Promise.race([window.__etranomRefresh1030()
               .catch(()=>false),wait1044(2500)]);
+          pendSet1062(rec1062,{state:'sending'});
           const r=await rpc1044(name,args,7000);
           if(r.error)throw r.error;
-          if(!accountCurrent502(uid))return null;
+          if(!accountCurrent502(uid)){
+            pendRelease1062(rec1062);return null}
           const row=Array.isArray(r.data)?r.data[0]:r.data;
           echoApply(row&&row.state);
           if(ok)toast(ok);
+          pendRemove1062(rec1062);
           return row;
         }catch(e){
-          if(!accountCurrent502(uid))return null;
+          if(!accountCurrent502(uid)){
+            pendRelease1062(rec1062);return null}
           if(ambiguous1044(e)){
             /* v1061 echo tap may have committed: no resend */
             if(typeof save==='function')save();
+            pendRemove1062(rec1062);
             return null;
           }
           if(transient1044(e)){
+            pendSet1062(rec1062,{state:'unsent'});
             if(window.__etranomRefresh1030)
               window.__etranomRefresh1030().catch(()=>{});
             await wait1044(Math.min(60000,
               800*Math.pow(2,Math.min(attempt1060,6))));
             continue;
           }
+          pendRemove1062(rec1062);
           toast('🌀 انجام نشد: '+echoErr(e));
           return null;
         }
@@ -6127,8 +6293,27 @@ v1022 Eron bridges still warped/unnatural, too few,
     captureSnap1059(opts.snap1059);
     const uid=typeof accountId502==='function'?
       accountId502():null;
+    const journal1062=window.__pending1062;
+    const rec1062=opts.record1062?opts.record1062.id:
+      (journal1062?journal1062.add({kind:'confirm:'+key,
+        key,fn,args,snap:opts.snap1059||null,
+        idempotent:!!opts.idempotent,
+        meta:opts.meta1062||null,
+        state:opts.ambiguousResume1062?'ambiguous':'queued'}).id:null);
+    if(opts.record1062&&journal1062)
+      journal1062.set(rec1062,{state:
+        opts.ambiguousResume1062?'ambiguous':
+        (opts.record1062.state||'queued')});
+    const set1062=st=>{if(journal1062)
+      journal1062.set(rec1062,{state:st})};
+    const done1062=()=>{if(journal1062)
+      journal1062.remove(rec1062)};
+    const pause1062=()=>{if(journal1062)
+      journal1062.release(rec1062)};
     return queue1045(key,async()=>{
       let lastErr=null;
+      let reconcileFirst1062=!!opts.ambiguousResume1062&&
+        !opts.idempotent;
       /* v1060 transient busy gateway never rolls an instant
          tap back: calm retry behind the hero until success,
          deterministic refusal or account change */
@@ -6136,14 +6321,47 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(i)await wait1045(Math.min(60000,
           [400,900,2000,4000,8000,15000,30000][i-1]||60000));
         if(uid&&typeof accountCurrent502==='function'&&
-           !accountCurrent502(uid))return null;
+           !accountCurrent502(uid)){pause1062();return null}
         try{
+          if(reconcileFirst1062){
+            /* v1062 reload during a sending/ambiguous tap:
+               read-only state decides before any resend */
+            reconcileFirst1062=false;
+            if(typeof opts.reconcile1061!=='function'){
+              if(typeof save==='function')save();
+              done1062();
+              return{ambiguous1061:true,resumed1062:true};
+            }
+            let verdict=null;
+            for(let k=0;;k++){
+              if(k)await wait1045(Math.min(60000,
+                900*Math.pow(2,Math.min(k,6))));
+              if(uid&&typeof accountCurrent502==='function'&&
+                 !accountCurrent502(uid)){
+                pause1062();return null}
+              try{verdict=await opts.reconcile1061()}
+              catch(x){verdict=null}
+              if(verdict&&(verdict.state==='applied'||
+                 verdict.state==='missing'))break;
+            }
+            if(verdict.state==='applied'){
+              const data=verdict.data||null;
+              if(opts.apply&&data)opts.apply(data);
+              if(typeof hud==='function')hud();
+              if(typeof save==='function')save();
+              if(opts.onOk)opts.onOk(data);
+              done1062();
+              return data;
+            }
+            set1062('unsent'); /* proven missing: send once */
+          }
           const snap=opts.snap1059;
+          set1062('sending');
           const data=await rpc1045(fn,args);
           const preApply=snap&&snap.after1059?
             snapState1045():null;
           if(uid&&typeof accountCurrent502==='function'&&
-             !accountCurrent502(uid))return null;
+             !accountCurrent502(uid)){pause1062();return null}
           if(opts.apply)opts.apply(data);
           if(preApply){
             const server=snapState1045(),after=snap.after1059;
@@ -6173,6 +6391,7 @@ v1022 Eron bridges still warped/unnatural, too few,
             if(typeof save==='function')save();
           }
           if(opts.onOk)opts.onOk(data);
+          done1062();
           return data;
         }catch(e){
           lastErr=e;
@@ -6187,8 +6406,10 @@ v1022 Eron bridges still warped/unnatural, too few,
                safe resend, unknown -> calm poll behind hero.
                No reconcile route (mail send): keep the
                optimistic tap, save it, send nothing twice. */
+            set1062('ambiguous');
             if(typeof opts.reconcile1061!=='function'){
               if(typeof save==='function')save();
+              done1062();
               return{ambiguous1061:true};
             }
             let verdict=null;
@@ -6196,28 +6417,137 @@ v1022 Eron bridges still warped/unnatural, too few,
               await wait1045(Math.min(60000,
                 900*Math.pow(2,Math.min(k,6))));
               if(uid&&typeof accountCurrent502==='function'&&
-                 !accountCurrent502(uid))return null;
+                 !accountCurrent502(uid)){
+                pause1062();return null}
               try{verdict=await opts.reconcile1061()}
               catch(x){verdict=null}
               if(verdict&&(verdict.state==='applied'||
                  verdict.state==='missing'))break;
             }
-            if(verdict.state==='missing')continue;
+            if(verdict.state==='missing'){
+              set1062('unsent');continue}
             const data=verdict.data||null;
             if(opts.apply&&data)opts.apply(data);
             if(typeof hud==='function')hud();
             if(typeof save==='function')save();
             if(opts.onOk)opts.onOk(data);
+            done1062();
             return data;
           }
+          set1062('unsent');
         }
       }
       if(uid&&typeof accountCurrent502==='function'&&
-         !accountCurrent502(uid))return null;
+         !accountCurrent502(uid)){pause1062();return null}
+      done1062();
       if(opts.rollback)opts.rollback(lastErr);
       return null;
     });
   }
+  /* v1062 resume a journaled confirm after reload/close:
+     rebuild apply/rollback/reconcile from the record alone;
+     the optimistic tap already lives in the saved state, so
+     nothing is applied twice locally. */
+  function resumeConfirm1062(rec){
+    const before=rec.snap||null;
+    const amb=['sending','ambiguous'].includes(rec.state);
+    const base={snap1059:before,idempotent:!!rec.idempotent,
+      record1062:rec,ambiguousResume1062:amb,
+      meta1062:rec.meta||null};
+    if(rec.key==='ashhome'){
+      return confirm1045(rec.key,rec.fn,rec.args,{...base,
+        reconcile1061:async()=>{
+          const r=await rpc1045(
+            'etranom_ash_home_get_v210',{p_buy:false});
+          const home=r&&(r.home||r);
+          const after=before&&before.after1059&&
+            before.after1059.ashHome;
+          if(equal1059(home,after))
+            return{state:'applied',data:r};
+          if(equal1059(home,before&&before.ashHome))
+            return{state:'missing'};
+          if(before&&!before.ashHome&&home&&home.lv)
+            return{state:'applied',data:r};
+          return null;
+        },
+        apply:r=>{if(typeof ashHomeApply==='function')
+          ashHomeApply(r);
+          if(typeof hud==='function')hud()},
+        rollback:()=>{if(before)restore1045(before);
+          toast('⚠️ انجام نشد؛ چیزی از تو کم نشد، دوباره بزن.')}});
+    }
+    if(rec.key==='guildhall'){
+      const g=rec.meta||{};
+      return confirm1045(rec.key,rec.fn,rec.args,{...base,
+        reconcile1061:async()=>{
+          const r=await rpc1045(
+            'etranom_guild_hall_get_v209',
+            {p_leader:g.leaderId,p_name:g.name||'انجمن'});
+          const hall=r&&(r.hall||r);
+          const after=before&&before.after1059&&
+            before.after1059.guildHall;
+          if(equal1059(hall,after))
+            return{state:'applied',data:r};
+          if(equal1059(hall,before&&before.guildHall))
+            return{state:'missing'};
+          return null;
+        },
+        apply:r=>{if(typeof guildHallApply==='function')
+          guildHallApply(r);
+          if(typeof hud==='function')hud()},
+        rollback:()=>{if(before)restore1045(before);
+          toast('⚠️ انجام نشد؛ چیزی از تو کم نشد، دوباره بزن.')}});
+    }
+    if(rec.key==='mail'){
+      const claim=rec.fn==='etranom_mail_claim_v358';
+      return confirm1045(rec.key,rec.fn,rec.args,{...base,
+        apply:data=>{
+          if(data&&data.state&&typeof mktApply==='function')
+            mktApply({state:data.state});
+          else if(!claim&&data&&isFinite(data.coins))
+            S.coins=Math.max(0,Math.min(999999999,
+              Math.floor(data.coins)));
+          if(typeof hud==='function')hud();
+          if(typeof save==='function')save();
+        },
+        rollback:()=>{if(before)restore1045(before);
+          toast(claim?
+            '✉️ نامه گرفته نشد؛ چیزی هدر نرفت، دوباره بزن.':
+            '🕊️ نامه نرفت؛ سکه و غنیمتت برگشت، دوباره بزن.')}});
+    }
+    if(rec.key==='worldboss'){
+      const m=rec.meta||{};
+      return confirm1045(rec.key,rec.fn,rec.args,{...base,
+        reconcile1061:async()=>{
+          const r=await rpc1045('etranom_wb_state_v212',
+            {p_week:m.week||0});
+          if(r&&(r.my_damage||0)>=(m.dmg||1))
+            return{state:'applied',data:r};
+          if(r&&!(r.my_damage||0))
+            return{state:'missing'};
+          return null;
+        },
+        apply:r=>{
+          if(r&&r.cooldown&&isFinite(m.hpBefore)){
+            S.hp=m.hpBefore;
+            if(typeof hud==='function')hud();
+            if(typeof save==='function')save();
+          }
+        },
+        rollback:()=>{if(before)restore1045(before);
+          else if(isFinite(m.hpBefore))S.hp=m.hpBefore;
+          if(typeof hud==='function')hud();
+          if(typeof save==='function')save();
+          toast('🌋 ضربه ثبت نشد؛ جانت برگشت، دوباره بزن.')}});
+    }
+    if(window.__pending1062)
+      window.__pending1062.remove(rec.id);
+    return Promise.resolve(null);
+  }
+  if(window.__pending1062)
+    for(const k of['ashhome','guildhall','mail','worldboss'])
+      window.__pending1062.register('confirm:'+k,
+        resumeConfirm1062);
   function bagAdd1045(item,qty,sign){
     const n=sign*qty;
     if(item==='skin')S.skin=Math.max(0,(S.skin||0)+n);
@@ -6364,6 +6694,7 @@ v1022 Eron bridges still warped/unnatural, too few,
          typeof renderGuildHalls==='function')
         renderGuildHalls(g,S.guildHall);
       return confirm1045('guildhall',fn,args,{snap1059:before,
+        meta1062:{leaderId:g.leaderId,name:g.name||'انجمن'},
         reconcile1061:async()=>{
           const r=await rpc1045(
             'etranom_guild_hall_get_v209',
@@ -6501,6 +6832,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         (he.derived.physAtk+he.derived.magAtk)*
         (0.8+Math.random()*0.6))):1;
       const hpBefore=S.hp;
+      const before=snap1045();
       if(typeof maxHp==='function')
         S.hp=Math.max(1,S.hp-Math.round(maxHp()*0.04));
       if(typeof hud==='function')hud();
@@ -6509,7 +6841,10 @@ v1022 Eron bridges still warped/unnatural, too few,
       toast('🌋 '+fa(dmg)+' آسیب به تایتان زدی.');
       confirm1045('worldboss','etranom_wb_strike_v212',
         {p_week:typeof wbWeek==='function'?wbWeek():0,
-         p_damage:dmg,p_name:profileName},{
+         p_damage:dmg,p_name:profileName},
+        {snap1059:before,
+        meta1062:{dmg,hpBefore,
+          week:typeof wbWeek==='function'?wbWeek():0},
         reconcile1061:async()=>{
           const r=await rpc1045('etranom_wb_state_v212',
             {p_week:typeof wbWeek==='function'?wbWeek():0});
@@ -6584,19 +6919,45 @@ v1022 Eron bridges still warped/unnatural, too few,
       return null;
     }catch(e){return null}
   }
-  function houseConfirm1045(fn,args,before,errMsg){
+  function houseConfirm1045(fn,args,before,errMsg,rec1062){
     captureSnap1059(before);
+    const journal1062=window.__pending1062;
+    const id1062=rec1062?rec1062.id:
+      (journal1062?journal1062.add({kind:'house',fn,args,
+        snap:before,errMsg:errMsg||null}).id:null);
+    const set1062=st=>{if(journal1062)
+      journal1062.set(id1062,{state:st})};
+    const done1062=()=>{if(journal1062)
+      journal1062.remove(id1062)};
+    const pause1062=()=>{if(journal1062)
+      journal1062.release(id1062)};
     return queue1045('house',async()=>{
       let r=null;
+      if(rec1062&&['sending','ambiguous']
+          .includes(rec1062.state)){
+        /* v1062 reload during carpenter/stage confirm:
+           read-only house state decides before any resend */
+        for(let k=0;;k++){
+          const verdict=await reconcileHouse1061(before);
+          if(verdict==='applied'){
+            done1062();return{ok:true,data:null,
+              resumed1062:true}}
+          if(verdict==='missing'){set1062('unsent');break}
+          await wait1045(Math.min(60000,
+            1000*Math.pow(2,Math.min(k,6))));
+        }
+      }
       for(let i1060=0;;i1060++){
+        set1062('sending');
         r=typeof houseRpc255==='function'?
           await houseRpc255(fn,args):{ok:false,missing:true};
         if(r&&r.ambiguous1061){
           /* v1061 carpenter choice/stage may have committed:
              read-only house state decides, never resend blind */
+          set1062('ambiguous');
           const verdict=await reconcileHouse1061(before);
           if(verdict==='applied'){r={ok:true,data:null};break}
-          if(verdict==='missing')continue;
+          if(verdict==='missing'){set1062('unsent');continue}
           await wait1045(Math.min(60000,
             1000*Math.pow(2,Math.min(i1060,6))));
           r={ok:false,missing:false,offline:true,
@@ -6604,19 +6965,21 @@ v1022 Eron bridges still warped/unnatural, too few,
           continue;
         }
         if(!(r&&r.offline&&!r.missing))break;
+        set1062('unsent');
         await wait1045(Math.min(60000,
           1000*Math.pow(2,Math.min(i1060,6))));
         if(before&&before.plot&&
            (!S.plot||S.plot.district!==before.plot.district||
-            S.plot.plot!==before.plot.plot))
-          return r;
+            S.plot.plot!==before.plot.plot)){
+          done1062();return r}
       }
-      if(r&&r.stale)return r;
+      if(r&&r.stale){pause1062();return r}
       if(r&&!r.ok&&!r.missing&&!r.offline){
         /* v1058 the plot claim itself rolled back while this
            choice waited behind it: the claim rollback already
            refunded and answered, so restoring the pre-choose
            snapshot would resurrect the rejected plot/plan */
+        done1062();
         if(before&&before.plot&&
            (!S.plot||S.plot.district!==before.plot.district||
             S.plot.plot!==before.plot.plot))
@@ -6627,9 +6990,121 @@ v1022 Eron bridges still warped/unnatural, too few,
         const m=typeof myPlot==='function'?myPlot():null;
         if(m&&typeof showHouseBuild253==='function')
           showHouseBuild253(m.district,m.plot);
+        return r;
       }
+      done1062();
       return r;
     });
+  }
+  async function remainingDeliver1062(before,moves){
+    /* v1062 read-only delivered amounts: only the materials
+       the server has not recorded are sent again, so an
+       ambiguous deliver never delivers twice */
+    try{
+      const r=await rpc1045('etranom_house_state_v963',{});
+      if(!r)return null;
+      const del=r.delivered||{};
+      const pre=(before&&before.houseBuild&&
+        before.houseBuild.delivered)||{};
+      const out=[];
+      for(const mv of moves){
+        const want=(pre[mv.key]||0)+mv.take;
+        const have=del[mv.key]||0;
+        if(have<want)out.push({key:mv.key,
+          take:want-have});
+      }
+      return out;
+    }catch(e){return null}
+  }
+  function deliverConfirm1062(d,p,moves,stage,full,place,
+      readyAt,before,rec1062){
+    captureSnap1059(before);
+    const journal1062=window.__pending1062;
+    const id1062=rec1062?rec1062.id:
+      (journal1062?journal1062.add({kind:'house-deliver',
+        d,p,moves,stage,full:!!full,place,readyAt,
+        snap:before}).id:null);
+    const set1062=st=>{if(journal1062)
+      journal1062.set(id1062,{state:st})};
+    const done1062=()=>{if(journal1062)
+      journal1062.remove(id1062)};
+    const pause1062=()=>{if(journal1062)
+      journal1062.release(id1062)};
+    return queue1045('house',async()=>{
+      let todo=moves;
+      if(rec1062&&['sending','ambiguous']
+          .includes(rec1062.state)){
+        for(let k=0;;k++){
+          const rem=await remainingDeliver1062(before,moves);
+          if(rem){todo=rem;break}
+          await wait1045(Math.min(60000,
+            1000*Math.pow(2,Math.min(k,6))));
+        }
+        if(!todo.length){done1062();return}
+        set1062('unsent');
+      }
+      for(const mv of todo){
+        let r=null;
+        for(let i1060=0;;i1060++){
+          set1062('sending');
+          r=typeof houseRpc255==='function'?
+            await houseRpc255(
+              'etranom_house_build_deliver_v253',
+              {p_stage:stage,p_material:mv.key,
+               p_amount:mv.take}):{ok:false,missing:true};
+          if(r&&r.ambiguous1061){
+            set1062('ambiguous');
+            const rem=await remainingDeliver1062(
+              before,[mv]);
+            if(rem&&!rem.length){
+              r={ok:true,data:null};break}
+            if(rem&&rem[0].take<mv.take){
+              mv.take=rem[0].take;set1062('unsent');continue}
+            if(rem){set1062('unsent');continue}
+            await wait1045(Math.min(60000,
+              1000*Math.pow(2,Math.min(i1060,6))));
+            continue;
+          }
+          if(!(r&&r.offline&&!r.missing))break;
+          set1062('unsent');
+          await wait1045(Math.min(60000,
+            1000*Math.pow(2,Math.min(i1060,6))));
+        }
+        if(r&&r.stale){pause1062();return}
+        if(r&&!r.ok&&!r.missing&&!r.offline){
+          done1062();
+          restore1045(before);
+          toast('تحویل مواد ثبت نشد؛ موادت برگشت، دوباره بزن.');
+          if(typeof showHouseBuild253==='function')
+            showHouseBuild253(d,p);
+          return;
+        }
+      }
+      if(full&&typeof houseRpc255==='function'){
+        /* place/readyAt sync is idempotent: finish it before
+           the journal record leaves, reload cannot lose it */
+        for(let i1062=0;i1062<8;i1062++){
+          const r=await houseRpc255(
+            'etranom_house_build_sync_v963',
+            {p_place:[-1,0,1].includes(place)?place:0,
+             p_ready_at_ms:Math.max(0,
+               Math.floor(+readyAt||0))}).catch(()=>null);
+          if(r&&(r.ok||(!r.offline&&!r.ambiguous1061)))
+            break;
+          await wait1045(Math.min(30000,
+            1000*Math.pow(2,Math.min(i1062,5))));
+        }
+      }
+      done1062();
+    });
+  }
+  if(window.__pending1062){
+    window.__pending1062.register('house',rec=>
+      houseConfirm1045(rec.fn,rec.args,rec.snap,
+        rec.errMsg,rec));
+    window.__pending1062.register('house-deliver',rec=>
+      deliverConfirm1062(rec.d,rec.p,rec.moves,rec.stage,
+        rec.full,rec.place,rec.readyAt,rec.snap,rec));
   }
   if(typeof chooseHouseType253==='function'){
     chooseHouseType253=function(d,p,t){
@@ -6706,42 +7181,8 @@ v1022 Eron bridges still warped/unnatural, too few,
         ' ساخته می‌شود.':
         '📦 مواد به انبار ساخت قطعه تحویل شد.');
       showHouseBuild253(d,p);
-      captureSnap1059(before);
-      queue1045('house',async()=>{
-        for(const mv of moves){
-          let r=null;
-          for(let i1060=0;;i1060++){
-            r=typeof houseRpc255==='function'?
-              await houseRpc255(
-                'etranom_house_build_deliver_v253',
-                {p_stage:stage,p_material:mv.key,
-                 p_amount:mv.take}):{ok:false,missing:true};
-            if(r&&r.ambiguous1061){
-              const verdict=await reconcileHouse1061(before);
-              if(verdict==='applied'){r={ok:true,data:null};break}
-              if(verdict==='missing')continue;
-              await wait1045(Math.min(60000,
-                1000*Math.pow(2,Math.min(i1060,6))));
-              continue;
-            }
-            if(!(r&&r.offline&&!r.missing))break;
-            await wait1045(Math.min(60000,
-              1000*Math.pow(2,Math.min(i1060,6))));
-          }
-          if(r&&r.stale)return;
-          if(r&&!r.ok&&!r.missing&&!r.offline){
-            restore1045(before);
-            toast('تحویل مواد ثبت نشد؛ موادت برگشت، دوباره بزن.');
-            showHouseBuild253(d,p);
-            return;
-          }
-        }
-        if(full&&typeof houseRpc255==='function')
-          houseRpc255('etranom_house_build_sync_v963',
-            {p_place:[-1,0,1].includes(b.place)?b.place:0,
-             p_ready_at_ms:Math.max(0,
-               Math.floor(+b.readyAt||0))}).catch(()=>{});
-      });
+      deliverConfirm1062(d,p,moves,stage,full,b.place,
+        b.readyAt,before,null);
       return Promise.resolve();
     };
   }
@@ -7549,7 +7990,17 @@ v1022 Eron bridges still warped/unnatural, too few,
       const snap=applyMarket1050(name,args);
       if(snap)mktPending1050.push(snap);
       instantOk1050(ok);
-      const run=()=>prevMkt1050(name,args,ok);
+      /* v1062 journal the tap with its rollback snapshot
+         before it queues, so reload cannot lose the confirm
+         or deduct the optimistic buy a second time */
+      const rec1062=window.__pending1062&&
+        typeof currentUser!=='undefined'&&currentUser?
+        window.__pending1062.add({kind:'market',fn:name,
+          args,ok,snap}).id:null;
+      const run=()=>{
+        if(rec1062)window.__pending1062Next=
+          {kind:'market',id:rec1062};
+        return prevMkt1050(name,args,ok)};
       const p=mktChain1050.then(run,run);
       mktChain1050=p.catch(()=>{});
       p.then(()=>{
@@ -7562,17 +8013,52 @@ v1022 Eron bridges still warped/unnatural, too few,
       });
       return p;
     };
+    if(window.__pending1062)
+      window.__pending1062.register('market',async rec=>{
+        if(['sending','ambiguous'].includes(rec.state)){
+          /* may have committed: keep optimistic tap, no
+             second send, no rollback */
+          if(typeof save==='function')save();
+          window.__pending1062.remove(rec.id);
+          return;
+        }
+        const snap=rec.snap||null;
+        if(snap)mktPending1050.push(snap);
+        window.__pending1062Next={kind:'market',id:rec.id};
+        try{await prevMkt1050(rec.fn,rec.args,null)}
+        finally{
+          const i=mktPending1050.indexOf(snap);
+          if(i>=0)mktPending1050.splice(i,1);
+        }
+      });
   }
   if(typeof echoRpc==='function'){
     const prevEcho1050=echoRpc;
     let echoChain1050=Promise.resolve();
     echoRpc=function(name,args,ok){
       instantOk1050(ok);
-      const run=()=>prevEcho1050(name,args,ok);
+      const rec1062=window.__pending1062&&
+        typeof currentUser!=='undefined'&&currentUser?
+        window.__pending1062.add({kind:'echo',fn:name,
+          args,ok}).id:null;
+      const run=()=>{
+        if(rec1062)window.__pending1062Next=
+          {kind:'echo',id:rec1062};
+        return prevEcho1050(name,args,ok)};
       const p=echoChain1050.then(run,run);
       echoChain1050=p.catch(()=>{});
       return p;
     };
+    if(window.__pending1062)
+      window.__pending1062.register('echo',async rec=>{
+        if(['sending','ambiguous'].includes(rec.state)){
+          if(typeof save==='function')save();
+          window.__pending1062.remove(rec.id);
+          return;
+        }
+        window.__pending1062Next={kind:'echo',id:rec.id};
+        await prevEcho1050(rec.fn,rec.args,null);
+      });
   }
   for(const fn1050 of['adminGrant','adminBan']){
     if(typeof window[fn1050]==='function'){
@@ -7598,6 +8084,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     extraButton:false,newSql:false,richCityV291Applied:false};
   window.__v1057={keepaliveThroughWrappers1057:true,keepaliveStartsImmediately1057:true,parallelKeepaliveFlight1057:true,accountPendingDirectSaveBlocked1057:true,claimWaitsAccount1057:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1057:true};
   window.__v1058={carpenterPlanSurvivesClaimFlushRetry1058:true,claimPendingThroughFlushRetry1058:true,claimTransientRetryKeepsPlan1058:true,houseRollbackNoResurrect1058:true,realFlushWaitsSave1058:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1058:true};
+  window.__v1062={durableConfirm1062:true,pendingJournal1062:true,unsentResumeSendsOnce1062:true,ambiguousResumeReconciles1062:true,houseDeliverRemaining1062:true,marketResumeNoDoubleDeduct1062:true,accountBoundJournal1062:true,freshStartClearsJournal1062:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1062:true};
   window.__v1061={ambiguousNeverResends1061:true,notSentSafeRetry1061:true,reconcileReadOnly1061:true,coinsOnce1061:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1061:true};
   window.__v1060={instantConfirmNeverAbandons1060:true,houseConfirmNeverAbandons1060:true,marketEchoConfirmNeverAbandons1060:true,lateReplyMergesPendingProgress1060:true,transientNeverRollsBack1060:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1060:true};
   window.__v1059={claimSuccessKeepsPendingProgress1059:true,claimRetryDeductsCurrent1059:true,resumePreTapDeductsOnce1059:true,instantRollbackDelta1059:true,marketRollbackDelta1059:true,progressDuringConfirmSurvives1059:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1059:true};
