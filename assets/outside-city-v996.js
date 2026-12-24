@@ -6339,3 +6339,112 @@ v1022 Eron bridges still warped/unnatural, too few,
        ashHomeInstant1045:true,guildHallInstant1045:true,
        mailInstant1045:true,houseInstant1045:true});
 })();
+
+/* v1046 carpenter house selection + permanent save.
+   Eron: after buying a plot and going to the carpenter, the
+   20 houses cannot be selected. Root: loadOutsidePlots in
+   v959 runs after the v292/v293 empty-plot repairs and copies
+   the server row default house_type=1 back over the empty
+   plot, so house 1 reads already built and houses 2-20 are
+   level-locked at Eron's level: zero select buttons. The
+   server default is not a finished cabin until a completed
+   five-stage build proves it. Selection also confirms behind
+   a still-pending instant plot claim instead of rolling back
+   because the plot row has not landed yet. Save itself is
+   instant/permanent/no-lag in index (dirty mark, 50ms local
+   coalesce, 650ms cloud coalesce, retry until it lands). */
+(function(){
+  function normalize1046(){
+    const mine=typeof S!=='undefined'?S.plot:null;
+    if(!mine)return false;
+    let b=S.houseBuild;
+    const here=b&&b.district===mine.district&&
+      b.plot===mine.plot?b:null;
+    const completed=here&&here.complete&&here.type?
+      here.type:0;
+    const active=here&&!here.complete&&here.type?
+      here.type:0;
+    let changed=false;
+    if(completed&&mine.type!==completed){
+      mine.type=completed;changed=true;
+    }else if(mine.type===1&&completed!==1){
+      /* default row / first build running: not built yet */
+      mine.type=0;changed=true;
+      if(!here){
+        S.houseBuild={district:mine.district,plot:mine.plot,
+          type:0,stage:5,delivered:{},complete:true};
+        b=S.houseBuild;
+      }
+    }
+    if(typeof outsidePlots!=='undefined'&&
+       Array.isArray(outsidePlots)){
+      const row=outsidePlots.find(v=>v.mine&&
+        v.district===mine.district&&v.plot===mine.plot);
+      if(row&&row.house_type!==mine.type){
+        row.house_type=mine.type;changed=true;
+      }
+    }
+    if(changed){
+      if(typeof houseSyncLegacy255==='function')
+        houseSyncLegacy255();
+      if(typeof save==='function')save();
+    }
+    return changed;
+  }
+  if(typeof loadOutsidePlots==='function'){
+    const prevLoad1046=loadOutsidePlots;
+    loadOutsidePlots=async function(...a){
+      const r=await prevLoad1046(...a);
+      normalize1046();
+      return r;
+    };
+  }
+  if(typeof showCarpenter==='function'){
+    const prevCarpenter1046=showCarpenter;
+    showCarpenter=function(...a){
+      normalize1046();
+      return prevCarpenter1046(...a);
+    };
+  }
+  if(typeof houseRpc255==='function'){
+    const prevHouseRpc1046=houseRpc255;
+    houseRpc255=async function(fn,args){
+      if(fn==='etranom_house_build_choose_v253'){
+        const uid=typeof accountId502==='function'?
+          accountId502():null;
+        for(let i=0;i<450&&window.__instantPending1044;i++){
+          if(uid&&typeof accountCurrent502==='function'&&
+             !accountCurrent502(uid))
+            return{ok:false,stale:true};
+          await new Promise(r=>setTimeout(r,100));
+        }
+      }
+      return prevHouseRpc1046(fn,args);
+    };
+  }
+  if(typeof chooseHouseType253==='function'){
+    const prevChoose1046=chooseHouseType253;
+    chooseHouseType253=function(d,p,t){
+      normalize1046();
+      const r=prevChoose1046(d,p,t);
+      const b=typeof S!=='undefined'?S.houseBuild:null;
+      if(b&&!b.complete&&b.type===t&&
+         b.district===d&&b.plot===p){
+        if(typeof save==='function')save();
+        toast('🪚 نقشه «'+HOUSE_TYPES[t-1]+
+          '» انتخاب شد؛ مواد مرحله ۱ را به قطعه‌ات ببر.');
+      }
+      return r;
+    };
+    chooseHouseType=chooseHouseType253;
+  }
+  normalize1046();
+  window.__carpenterSelect1046={
+    emptyPlotNotFinishedCabin:true,allTwentyAnswerTap:true,
+    chooseBehindClaimConfirm:true,selectToast:true,
+    saveInstantPermanentNoLag:true,extraButton:false,
+    newSql:false};
+  if(window.__instantActions1045)
+    Object.assign(window.__instantActions1045,
+      {carpenterSelect1046:true,savePermanent1046:true});
+})();
