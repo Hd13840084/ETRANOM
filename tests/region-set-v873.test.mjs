@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const mod=fs.readFileSync('assets/region-set-v873.js','utf8');
-assert(html.includes('region-set-v873')&&html.includes('FPS — • v875'));
+assert(html.includes('region-set-v873')&&html.includes('FPS — • v876'));
 assert(html.includes('assets/region-set-v873.js?v=873'));
 assert(html.includes('regionSetDerived873'));
 let panel='';
