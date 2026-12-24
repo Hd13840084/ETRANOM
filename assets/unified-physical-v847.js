@@ -31,7 +31,7 @@
       {cols:19,cell:160,sway:f.sway,sy:f.sy||1,phase:f.phase,
        moving:st.mode==='walk'});
     const q=S.quests[n.b.id];
-    const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':
+    const qm=n.b.infoOnly?(window.__regionChainMarker867?window.__regionChainMarker867(n.b):''):!q||q.state==='done'?' !':
       q.state==='ready'?' ?':'';
     if(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?')
       label(n.x,n.y-140,n.b.icon+' '+n.b.npc+qm,n.b.acc,19,true)};
