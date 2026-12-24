@@ -5219,3 +5219,437 @@ v1022 Eron bridges still warped/unnatural, too few,
     buttonInstant:true,carpenterImmediate:true,
     mapRefreshBackground:true,extraButton:false,newSql:false};
 })();
+
+/* v1044 Eron: plot purchase always said "server connection is
+   slow" and every purchase/action must be instant. Root: each
+   claim attempt was capped at 1600ms and three hedges ran in
+   parallel on the same locked save/plot rows, so a healthy
+   2-4s Supabase reply was aborted by the client itself and
+   reported as slow; market/house/guild/mail actions also
+   awaited a full cloud-save flush (poll up to 5s + save queue)
+   before their RPC even started. Now the tap itself is the
+   purchase: local validation, coins/plot/occupancy applied and
+   the carpenter opened in the same frame, while ONE sequential
+   confirm (7s cap, no lock contention) runs behind it with
+   background retries and a persisted pending record; only a
+   deterministic server answer rolls back, with the exact
+   reason. Insufficient cloud coins rolls back, flushes for
+   real, retries once and reapplies on success. Flush-before-
+   action is warm-only everywhere (panel open warms it), market
+   and echo go direct with the cached token and queue silently,
+   and no "in progress"/"server slow" toast can reach Eron. */
+(function(){
+  const wait1044=ms=>new Promise(r=>setTimeout(r,ms));
+  const transient1044=e=>/\b(502|503|504)\b|gateway|timeout|timed out|fetch|network|load failed|abort|session|jwt|401|unauthorized/i
+    .test(String(e&&e.message||e||''));
+  function token1044(){
+    try{
+      if(typeof cachedSession1030!=='function')return null;
+      const ses=cachedSession1030();
+      if(ses&&ses.access_token&&
+         (!ses.expires_at||ses.expires_at*1000>Date.now()+5000))
+        return ses.access_token;
+    }catch(e){}
+    return null;
+  }
+  async function rpc1044(fn,args,ms){
+    const tok=token1044();
+    if(!tok)throw new Error('session refresh pending');
+    const ctl=typeof AbortController!=='undefined'?
+      new AbortController():null;
+    const t=ctl?setTimeout(()=>ctl.abort(),ms||7000):null;
+    try{
+      const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{
+        method:'POST',
+        headers:{apikey:SUPABASE_PUBLISHABLE_KEY,
+          Authorization:'Bearer '+tok,
+          'Content-Type':'application/json'},
+        body:JSON.stringify(args||{}),
+        signal:ctl?ctl.signal:undefined});
+      let j=null;try{j=await r.json()}catch(e){}
+      if(!r.ok)return{data:null,error:new Error(
+        (j&&(j.message||j.msg))||('HTTP '+r.status))};
+      return{data:j,error:null};
+    }finally{if(t)clearTimeout(t)}
+  }
+  async function realFlush1044(){
+    window.__instantFlush1044=true;
+    try{
+      if(typeof saveCloudNow!=='function')return;
+      clearTimeout(cloudSaveTimer);
+      for(let i=0;i<30&&typeof cloudSaving!=='undefined'&&
+          cloudSaving;i++)await wait1044(100);
+      await saveCloudNow();
+    }catch(e){}finally{window.__instantFlush1044=false}
+  }
+  /* flush-before-action never blocks a tap again */
+  if(typeof houseFlush255==='function'){
+    houseFlush255=function(){
+      if(!window.__instantPending1044&&
+         typeof saveCloudNow==='function')
+        Promise.resolve(saveCloudNow()).catch(()=>{});
+      return Promise.resolve();
+    };
+  }
+  /* house RPC direct + one real-flush retry on stale cloud state */
+  if(typeof houseRpc255==='function'){
+    houseRpc255=async function(fn,args){
+      if(typeof currentUser==='undefined'||!currentUser)
+        return{ok:false,missing:false,offline:true,
+          error:{message:'not logged in'}};
+      const uid=typeof accountId502==='function'?accountId502():null;
+      const cur=()=>uid===null||
+        typeof accountCurrent502!=='function'||
+        accountCurrent502(uid);
+      for(let attempt=0;attempt<2;attempt++){
+        try{
+          if(!token1044()&&window.__etranomRefresh1030)
+            await Promise.race([window.__etranomRefresh1030()
+              .catch(()=>false),wait1044(2500)]);
+          const r=await rpc1044(fn,args,7000);
+          if(!cur())return{ok:false,stale:true};
+          if(!r.error){
+            if(r.data&&r.data.save_updated_at&&
+               typeof cloudSaveRevision!=='undefined')
+              cloudSaveRevision=r.data.save_updated_at;
+            if(r.data&&r.data.already_chosen&&
+               !isFinite(r.data.coins)){
+              r.data.coins=S.coins;r.data.coin_cost=0}
+            return{ok:true,data:r.data};
+          }
+          const m=String(r.error.message||'');
+          if(attempt===0&&/insufficient|not enough|missing/i
+               .test(m)&&!window.__instantPending1044){
+            await realFlush1044();continue}
+          if(attempt===0&&transient1044(r.error)){
+            if(window.__etranomRefresh1030)
+              window.__etranomRefresh1030().catch(()=>{});
+            await wait1044(800);continue}
+          return{ok:false,missing:false,error:r.error};
+        }catch(e){
+          if(attempt===0&&transient1044(e)){
+            if(window.__etranomRefresh1030)
+              window.__etranomRefresh1030().catch(()=>{});
+            await wait1044(800);continue}
+          return{ok:false,missing:false,offline:true,error:e};
+        }
+      }
+      return{ok:false,missing:false,offline:true,
+        error:{message:'unreachable'}};
+    };
+  }
+  /* outside map/upgrade direct, one quiet transient retry */
+  if(typeof outsideRpc==='function'){
+    outsideRpc=async function(fn,args){
+      const uid=typeof accountId502==='function'?accountId502():null;
+      for(let attempt=0;attempt<2;attempt++){
+        try{
+          if(!token1044()&&window.__etranomRefresh1030)
+            await Promise.race([window.__etranomRefresh1030()
+              .catch(()=>false),wait1044(2500)]);
+          const r=await rpc1044(fn,args,5000);
+          if(r.error)throw r.error;
+          return uid===null||
+            typeof accountCurrent502!=='function'||
+            accountCurrent502(uid)?r.data:null;
+        }catch(e){
+          if(attempt===0&&transient1044(e)){
+            await wait1044(600);continue}
+          return null;
+        }
+      }
+      return null;
+    };
+  }
+  /* market + echo: direct, no flush wait, silent queue */
+  let mktFlight1044=null;
+  if(typeof mktRpc==='function'){
+    mktRpc=function(name,args,ok){
+      const run=async()=>{
+        if(typeof currentUser==='undefined'||!currentUser)
+          return toast('برای بازار خاکستر باید آنلاین و وارد حساب باشی.');
+        const uid=accountId502();
+        try{
+          if(!token1044()&&window.__etranomRefresh1030)
+            await Promise.race([window.__etranomRefresh1030()
+              .catch(()=>false),wait1044(2500)]);
+          const r=await rpc1044(name,args,7000);
+          if(r.error)throw r.error;
+          if(!accountCurrent502(uid))return;
+          const row=Array.isArray(r.data)?r.data[0]:r.data;
+          mktApply(row);
+          toast(row&&row.expired?
+            '⏰ این پیمان منقضی شده بود و کالا به فرستنده برگشت.':ok);
+        }catch(e){
+          if(!accountCurrent502(uid))return;
+          if(transient1044(e)){
+            if(typeof showMarket==='function')
+              Promise.resolve(showMarket(mktTab)).catch(()=>{});
+            toast('🏺 نتیجهٔ معامله در بازار تازه شد؛ کالا و سکه‌ات را همان‌جا ببین.');
+          }else toast('🏺 انجام نشد: '+mktErr(e));
+        }finally{
+          if(accountCurrent502(uid)&&
+             typeof panelKind486!=='undefined'&&
+             panelKind486==='market'&&
+             typeof showMarket==='function')
+            showMarket(mktTab);
+        }
+      };
+      mktFlight1044=(mktFlight1044||Promise.resolve())
+        .then(run,run);
+      return mktFlight1044;
+    };
+  }
+  let echoFlight1044=null;
+  if(typeof echoRpc==='function'){
+    echoRpc=function(name,args,ok){
+      const run=async()=>{
+        if(typeof currentUser==='undefined'||!currentUser)
+          return toast('برای نبرد پژواک باید آنلاین و وارد حساب باشی.'),null;
+        const uid=accountId502();
+        try{
+          if(!token1044()&&window.__etranomRefresh1030)
+            await Promise.race([window.__etranomRefresh1030()
+              .catch(()=>false),wait1044(2500)]);
+          const r=await rpc1044(name,args,7000);
+          if(r.error)throw r.error;
+          if(!accountCurrent502(uid))return null;
+          const row=Array.isArray(r.data)?r.data[0]:r.data;
+          echoApply(row&&row.state);
+          if(ok)toast(ok);
+          return row;
+        }catch(e){
+          if(accountCurrent502(uid)&&!transient1044(e))
+            toast('🌀 انجام نشد: '+echoErr(e));
+          return null;
+        }
+      };
+      echoFlight1044=(echoFlight1044||Promise.resolve())
+        .then(run,run);
+      return echoFlight1044;
+    };
+  }
+  /* warm the cloud save when an action panel opens */
+  const warm1044=()=>{if(!window.__instantPending1044&&
+    typeof saveCloudNow==='function')
+    Promise.resolve(saveCloudNow()).catch(()=>{})};
+  if(typeof showMarket==='function'){
+    const prev=showMarket;
+    showMarket=function(...a){warm1044();return prev(...a)};
+  }
+  if(typeof showCarpenter==='function'){
+    const prev=showCarpenter;
+    showCarpenter=function(...a){warm1044();return prev(...a)};
+  }
+  /* instant plot purchase */
+  const PEND1044='etranom-pending-claim-1044';
+  let confirming1044=false;
+  function applyClaim1044(d,p,cost,deduct){
+    if(deduct)S.coins=Math.max(0,S.coins-cost);
+    S.plot={district:d,plot:p,type:0};
+    S.houseBuild={district:d,plot:p,type:0,stage:5,
+      delivered:{},complete:true};
+    if(typeof outsidePlots!=='undefined'&&
+       Array.isArray(outsidePlots)){
+      const row={district:d,plot:p,house_type:0,
+        hero_name:profileName,mine:true};
+      const at=outsidePlots.findIndex(
+        v=>v.district===d&&v.plot===p);
+      if(at>=0)outsidePlots[at]={...outsidePlots[at],...row};
+      else outsidePlots.push(row);
+    }
+    if(!S.ashHome)S.ashHome={lv:1,ember:10};
+    if(typeof houseSyncLegacy255==='function')
+      houseSyncLegacy255();
+    if(typeof legacySave!=='undefined'&&legacySave&&
+       legacySave.ashCityV150)
+      legacySave.ashCityV150.coins=S.coins;
+    hud();save();
+  }
+  function rollback1044(d,p,cost,msg){
+    window.__instantPending1044=0;
+    try{localStorage.removeItem(PEND1044)}catch(e){}
+    if(S.plot&&S.plot.district===d&&S.plot.plot===p){
+      S.coins+=cost;S.plot=null;S.houseBuild=null;
+      if(typeof outsidePlots!=='undefined'&&
+         Array.isArray(outsidePlots)){
+        const at=outsidePlots.findIndex(
+          v=>v.district===d&&v.plot===p&&v.mine);
+        if(at>=0)outsidePlots.splice(at,1);
+      }
+      if(typeof houseSyncLegacy255==='function')
+        houseSyncLegacy255();
+      hud();save();
+    }
+    if(msg)toast(msg);
+    if(typeof showPlot==='function')showPlot(d,p);
+  }
+  let confirmFlight1044=null;
+  function confirm1044(d,p,cost,uid){
+    /* confirms queue: a second instant purchase while the
+       first confirm is finishing must never lose its confirm */
+    confirmFlight1044=(confirmFlight1044||Promise.resolve())
+      .then(()=>confirmRun1044(d,p,cost,uid),
+            ()=>confirmRun1044(d,p,cost,uid));
+    return confirmFlight1044;
+  }
+  async function confirmRun1044(d,p,cost,uid){
+    confirming1044=true;
+    const delays=[0,900,2200,5000,12000,30000];
+    try{
+      for(let i=0;i<delays.length;i++){
+        if(delays[i])await wait1044(delays[i]);
+        if(typeof currentUser==='undefined'||!currentUser||
+           currentUser.id!==uid)return;
+        try{
+          if(!token1044()&&window.__etranomRefresh1030)
+            await Promise.race([window.__etranomRefresh1030()
+              .catch(()=>false),wait1044(3000)]);
+          const r=await rpc1044('etranom_outside_claim_v217',
+            {p_district:d,p_plot:p,p_name:profileName},7000);
+          if(!r.error){
+            const data=r.data||{};
+            if(isFinite(data.coins))
+              S.coins=Math.max(0,Math.min(999999999,
+                Math.floor(data.coins)));
+            if(data.save_updated_at&&
+               typeof cloudSaveRevision!=='undefined')
+              cloudSaveRevision=data.save_updated_at;
+            window.__instantPending1044=0;
+            try{localStorage.removeItem(PEND1044)}catch(e){}
+            hud();save();
+            if(typeof loadOutsidePlots==='function')
+              Promise.resolve(loadOutsidePlots()).catch(()=>{});
+            return;
+          }
+          const msg=String(r.error.message||'');
+          if(/insufficient coins/i.test(msg)){
+            /* earnings not flushed yet: roll back, flush for
+               real, retry once, reapply only on success */
+            rollback1044(d,p,cost,null);
+            await realFlush1044();
+            if(typeof currentUser==='undefined'||!currentUser||
+               currentUser.id!==uid)return;
+            const r2=await rpc1044(
+              'etranom_outside_claim_v217',
+              {p_district:d,p_plot:p,p_name:profileName},7000)
+              .catch(e=>({error:e}));
+            if(!r2.error){
+              applyClaim1044(d,p,cost,false);
+              const data=r2.data||{};
+              if(isFinite(data.coins))
+                S.coins=Math.max(0,Math.min(999999999,
+                  Math.floor(data.coins)));
+              if(data.save_updated_at&&
+                 typeof cloudSaveRevision!=='undefined')
+                cloudSaveRevision=data.save_updated_at;
+              hud();save();
+              toast('🏡 قطعه مال تو شد؛ حالا پیش نجار نقشه ساختمان را انتخاب کن.');
+              if(typeof showCarpenter==='function')
+                showCarpenter(d,p);
+              return;
+            }
+            return toast('سکهٔ ذخیرهٔ ابری کافی نیست؛ سکه‌ات کم نشده است.');
+          }
+          if(/plot taken|already own/i.test(msg))
+            return rollback1044(d,p,cost,
+              'این قطعه گرفته شده است؛ سکه‌ات برگشت، قطعهٔ خالی دیگری را انتخاب کن.');
+          if(/not active|bad plot/i.test(msg))
+            return rollback1044(d,p,cost,
+              'این زمین فعلاً فعال نیست؛ سکه‌ات برگشت.');
+          if(/cloud save missing|not authenticated/i.test(msg))
+            return rollback1044(d,p,cost,
+              'خرید ثبت نشد؛ سکه‌ات برگشت. یک بار وارد حساب شو و دوباره بزن.');
+          if(!transient1044(r.error))
+            return rollback1044(d,p,cost,
+              'خرید ثبت نشد؛ سکه‌ات برگشت، دوباره بزن.');
+        }catch(e){
+          if(!transient1044(e))
+            return rollback1044(d,p,cost,
+              'خرید ثبت نشد؛ سکه‌ات برگشت، دوباره بزن.');
+        }
+      }
+      /* still unreachable: keep the plot, pending record stays,
+         confirm resumes on reload/online; never a slow toast */
+    }finally{confirming1044=false}
+  }
+  if(typeof claimPlot==='function'){
+    claimPlot=function(d,p){
+      if(typeof isCanonicalPlot959==='function'&&
+         !isCanonicalPlot959(d,p))
+        return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');
+      if(typeof currentUser==='undefined'||!currentUser)
+        return toast('برای خرید قطعه باید آنلاین و وارد حساب باشی.');
+      const mine=typeof myPlot==='function'?myPlot():S.plot;
+      if(mine&&mine.district===d&&mine.plot===p){
+        if(!window.__instantPending1044&&
+           typeof showCarpenter==='function')
+          showCarpenter(d,p);
+        return Promise.resolve();
+      }
+      if(mine)
+        return toast('همین حالا یک قطعه داری؛ اول همان را بساز.');
+      const occ=typeof outsidePlots!=='undefined'&&
+        Array.isArray(outsidePlots)?
+        outsidePlots.find(v=>v.district===d&&v.plot===p):null;
+      if(occ&&!occ.mine)
+        return toast('این قطعه گرفته شده است؛ قطعهٔ خالی دیگری را انتخاب کن.');
+      const cost=houseCost(1);
+      if(S.coins<cost)return toast('سکه کافی نیست.');
+      window.__instantPending1044=1;
+      try{localStorage.setItem(PEND1044,JSON.stringify(
+        {uid:currentUser.id,d,p,cost,at:Date.now()}))}catch(e){}
+      applyClaim1044(d,p,cost,true);
+      toast('🏡 قطعه مال تو شد؛ حالا پیش نجار نقشه ساختمان را انتخاب کن.');
+      if(typeof showCarpenter==='function')showCarpenter(d,p);
+      confirm1044(d,p,cost,currentUser.id);
+      return Promise.resolve();
+    };
+  }
+  /* resume a pending confirm after reload/online */
+  function resume1044(){
+    try{
+      const raw=localStorage.getItem(PEND1044);
+      if(!raw||typeof currentUser==='undefined'||!currentUser)
+        return;
+      const pend=JSON.parse(raw);
+      if(!pend||pend.uid!==currentUser.id)return;
+      if(S.plot&&S.plot.district===pend.d&&
+         S.plot.plot===pend.p){
+        window.__instantPending1044=1;
+        confirm1044(pend.d,pend.p,pend.cost||houseCost(1),
+          pend.uid);
+      }else localStorage.removeItem(PEND1044);
+    }catch(e){}
+  }
+  if(typeof window!=='undefined'&&window.addEventListener){
+    window.addEventListener('online',resume1044);
+    let tries1044=0;
+    const iv1044=setInterval(()=>{
+      resume1044();
+      if(++tries1044>20||confirming1044)
+        clearInterval(iv1044);
+    },3000);
+  }
+  /* no in-progress / server-slow toast ever reaches Eron */
+  if(typeof toast==='function'){
+    const prevToast1044=toast;
+    toast=function(msg,...rest){
+      if(/در حال انجام است|اتصال سرور کند است/.test(
+           String(msg||'')))return;
+      return prevToast1044(msg,...rest);
+    };
+  }
+  window.__instantActions1044={
+    claimInstantOptimistic:true,claimSequentialConfirm:true,
+    claimConfirmCap7000:true,claimPendingPersisted:true,
+    claimExactRollback:true,insufficientFlushRetry:true,
+    flushWarmOnly:true,marketDirectSilentQueue:true,
+    echoDirectSilentQueue:true,houseDirectFlushRetry:true,
+    outsideDirect:true,noInProgressToast:true,
+    noServerSlowToast:true,extraButton:false,newSql:false};
+  if(window.__claimFast1029)
+    Object.assign(window.__claimFast1029,
+      {instantClaim1044:true,instantActions1044:true,
+       noServerSlow1044:true});
+})();
