@@ -1,4 +1,12 @@
-/* v1012 Eron: outside much much better, still work. Live v1006
+/* v1013 live v1008: FPS0-3, oval plaza ring, lantern light
+   ring, stretched label, bridge unreachable, joystick,
+   detached platform/weak shadow, hidden hero, fence gaps,
+   flat garden. Plaza inner oval ring deleted for irregular
+   stone joints; lantern halo small/soft with real body;
+   label font shrinks to natural width; foundation apron
+   raised into body + stronger contact shadow; fence posts
+   every 64px joined; garden soil beds baked in ground chunk.
+   v1012 Eron: outside much much better, still work. Live v1006
    FPS1-3, scale/seam/foundation/shadow, hero ghost/invisible,
    floating fence, invisible garden, side-bridge seam,
    minimap/label faults. Cached env-prop + label sprites (one
@@ -199,13 +207,17 @@
       if(typeof label==='function')label(px,py,text,acc,size,noStack);
       return;
     }
-    const fs=size||24,key=fs+'|'+(acc||'')+'|'+text;
+    let fs=size||24;
+    const key=fs+'|'+(acc||'')+'|'+text;
     let spr=labelSprite1012.get(key);
     if(!spr){
       const c=document.createElement('canvas');
       const g=c.getContext('2d');
       g.font='800 '+fs+'px Vazirmatn,Tahoma';
-      const w=Math.ceil(g.measureText(text).width+fs*1.05);
+      let w=Math.ceil(g.measureText(text).width+fs*1.05);
+      while(w>560&&fs>16){fs-=2;
+        g.font='800 '+fs+'px Vazirmatn,Tahoma';
+        w=Math.ceil(g.measureText(text).width+fs*1.05)}
       c.width=w+8;c.height=Math.ceil(fs*1.38)+8;
       const m=c.getContext('2d');
       m.font='800 '+fs+'px Vazirmatn,Tahoma';
@@ -739,9 +751,16 @@
     g.save();plazaPath1008(g,cx,cy,rx,ry);
     g.strokeStyle='rgba(92,74,48,.55)';g.lineWidth=14;
     g.stroke();
-    plazaPath1008(g,cx,cy,rx*.72,ry*.72);
-    g.strokeStyle='rgba(255,242,196,.28)';g.lineWidth=7;
-    g.stroke();g.restore();
+    /* v1013 no inner oval ring: irregular stone joints */
+    g.save();plazaPath1008(g,cx,cy,rx*.94,ry*.94);g.clip();
+    g.strokeStyle='rgba(92,74,48,.30)';g.lineWidth=4;
+    for(let i=-4;i<=4;i++){
+      g.beginPath();g.moveTo(cx-rx,cy+i*ry/4.6+((i*37)%23));
+      g.lineTo(cx+rx,cy+i*ry/4.6-((i*29)%19));g.stroke();
+      g.beginPath();g.moveTo(cx+i*rx/4.4+((i*31)%21),cy-ry);
+      g.lineTo(cx+i*rx/4.4-((i*41)%17),cy+ry);g.stroke();
+    }
+    g.restore();g.restore();
   }
   const GROUND_TINT1010=['#2f6b2e','#8a9a3a','#7a6a4a',
     '#5a4632','#a8a04a','#4a7a3a','#2e5c34','#3f7040',
@@ -880,6 +899,27 @@
           /* v1002 dashed survey rectangle deleted: surveyed land
              reads from mown yard, soil beds, flags and gate sign */
         }
+      /* v1013 garden soil beds baked under the real props:
+         flat grass garden deleted, beds + centre path read
+         as a tended district garden at zero frame cost */
+      for(let q=1;q<=5;q++){
+        const cy=r.y+CENTERS[q-1];
+        for(const gx of[r.x+1370,r.x+2726]){
+          if(!hit1004(gx-330,cy-220,gx+330,cy+220))continue;
+          for(const sx of[-190,190]){
+            g.save();g.beginPath();
+            g.ellipse(gx+sx,cy,150,205,0,0,7);g.clip();
+            g.globalAlpha=.42;
+            fillTex996(g,texture996('ironGround'),
+              gx+sx-155,cy-210,gx+sx+155,cy+210);
+            g.globalAlpha=1;g.restore();
+            g.save();g.strokeStyle='rgba(96,72,40,.45)';
+            g.lineWidth=5;g.beginPath();
+            g.ellipse(gx+sx,cy,150,205,0,0,7);g.stroke();
+            g.restore();
+          }
+        }
+      }
       /* canal + raised bridge decks, both banks joined */
       if(WATER_DISTRICTS.has(d)&&
          hit1004(r.x,r.y+CANAL_Y-130,r.x+r.w,r.y+CANAL_Y+130)){
@@ -1049,7 +1089,7 @@
   function shadow996(g,cx,base,w){
     /* v1001 strong directional contact shadow from the real
        diamond base: the building visibly sits in the ground */
-    g.save();g.fillStyle='rgba(14,20,8,.46)';
+    g.save();g.fillStyle='rgba(14,20,8,.58)';
     g.beginPath();
     g.moveTo(cx-w*.46,base-18);g.lineTo(cx+w*.42,base-20);
     g.lineTo(cx+w*.62,base+34);g.lineTo(cx+w*.30,base+52);
@@ -1098,7 +1138,7 @@
            diamond base, city method: the body sits in a seated
            stone footing, never a pasted picture on grass */
         g.save();g.beginPath();
-        const fp=[[-.48,6],[-.34,-10],[-.10,-16],[.16,-14],
+        const fp=[[-.48,2],[-.34,-16],[-.10,-24],[.16,-22],
           [.38,-8],[.50,8],[.40,34],[.14,48],[-.18,46],
           [-.42,32]];
         fp.forEach((pt,i)=>{const px=ox+pt[0]*w,py=oy+pt[1];
@@ -1417,7 +1457,7 @@
        never floating separate pieces */
     const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy);
     if(len<4)return;
-    const n=Math.max(1,Math.round(len/92));
+    const n=Math.max(1,Math.round(len/64)); /* v1013 no fence gaps */
     const px=i=>x0+dx*i/n,py=i=>y0+dy*i/n;
     g.save();g.lineCap='round';
     for(const lift of[58,34]){
@@ -1473,15 +1513,15 @@
         g.fillStyle='#5d3f20';g.fillRect(gx-14,136,28,14);
         let halo1008='rgba(255,214,120,.28)';
         const grad1008=g.createRadialGradient&&
-          g.createRadialGradient(gx,166,2,gx,166,34);
+          g.createRadialGradient(gx,166,2,gx,166,22);
         if(grad1008&&grad1008.addColorStop){
-          grad1008.addColorStop(0,'rgba(255,226,160,.75)');
+          grad1008.addColorStop(0,'rgba(255,226,160,.45)');
           grad1008.addColorStop(.55,'rgba(255,205,110,.22)');
           grad1008.addColorStop(1,'rgba(255,195,90,0)');
           halo1008=grad1008;
         }
         g.fillStyle=halo1008;g.beginPath();
-        g.arc(gx,166,34,0,7);g.fill();
+        g.arc(gx,166,22,0,7);g.fill();
         g.fillStyle='rgba(255,214,120,.95)';
         g.beginPath();g.arc(gx,166,9,0,7);g.fill();
         g.strokeStyle='rgba(62,40,20,.9)';g.lineWidth=3;
@@ -2847,7 +2887,10 @@
       gardenBridgePaths1011:true,hallClearBridge1011:true,
       envPropSprite1012:true,labelSprite1012:true,
       heroAlphaReset1012:true,fenceGrounded1012:true,
-      minimapClipped1012:true,
+      minimapClipped1012:true,plazaJoints1013:true,
+      gardenBeds1013:true,labelNatural1013:true,
+      foundationSeated1013:true,fenceJoined1013:true,
+      lanternSoft1013:true,
       narrowGateTrigger1011:true,sweptFence1011:true,
       streetPropsClear1011:true,uniformHeroFade1011:true,
       fullerGardens1011:true,lowFpsCull1011:true,
