@@ -66,7 +66,9 @@
         const ls=outLandmarkSpot669(d);
         dot(ls[0],ls[1],'#ffd75e',7);tag(X(ls[0]),Y(ls[1])-13,'نشانه')}
       dot(r.x+2030,r.y+4660,'#7fd4e8',7);
-      tag(X(r.x+2030),Y(r.y+4660)-13,'میدان محله','#9fe8ff');
+      tag(X(r.x+2030)+18,Y(r.y+4660)-13,'میدان محله','#9fe8ff');
+      dot(r.x+1925,r.y+4625,'#7affa8',6); /* v901 seasonal garden */
+      tag(X(r.x+1925)-16,Y(r.y+4625)+24,'باغ','#7affa8');
       const wy=r.y+(d===1?820:d===7?900:1140);
       dot(r.x+2030,wy,'#cbb8ff',6);
       tag(X(r.x+2030),Y(wy)-13,'نگهبان','#e0b3ff');

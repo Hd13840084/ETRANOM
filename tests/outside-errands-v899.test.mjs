@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/outside-errands-v899.js','utf8');
 assert(html.includes('outside-errands-v899'));
-assert(html.includes('FPS — • v900'));
+assert(html.includes('FPS — • v901'));
 assert(html.includes('outside errands sanitized both restore paths'));
 assert((html.match(/outsideErrands899:\{\}/g)||[]).length>=2,
   'default and fresh hero state');
