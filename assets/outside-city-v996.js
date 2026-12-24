@@ -1,4 +1,22 @@
-/* v1022 Eron bridges still warped/unnatural, too few,
+/* v1023 Eron bridges still warped/unnatural, too few,
+   cannot cross, plaza bridge stuck to building; outside
+   much much better, still work. Root read: role bodies still
+   landed as a sharp stone rectangle on the bank with the same
+   wood/stone in every district, so 50 crossings read as one
+   pasted piece repeated. Now every landing is seated city
+   method: symmetric stone wing walls into both banks, a
+   threshold step + worn landing fan joining the approach,
+   riprap + ripple + reflection where abutment meets water,
+   and district wood/stone palettes (10 distinct). All baked
+   in the cached bridge piece, zero frame cost. 50 bridges,
+   entrances open, centre crossable, rails solid where drawn,
+   water beside closed, plaza bridge clear of hall. Approved
+   NEW 20x5, no city building, few ready/player builds rest,
+   every plot natural/superb, district decor, 10 plots per
+   district, connected distinct, gaps open, stage design at
+   stage start, Clash 5-stage, quality/FPS, no extra button,
+   resources untouched, rich-city v291 not applied.
+v1022 Eron bridges still warped/unnatural, too few,
    cannot cross, plaza bridge stuck to building; outside
    much much better, still work. Root read: all five bridges
    in a district were near-identical longitudinal-plank slabs
@@ -2011,6 +2029,30 @@
   const BRIDGE_ACCENT1015=['#7fb069','#e9c46a','#9aa7b8',
     '#c1666b','#e9c46a','#74c0fc','#7fb069','#a3b18a',
     '#b08968','#ffd75e'];
+  /* v1023 district bridge material: [dark,mid,light,beam]
+     wood + [stone,stoneDark,stoneLight]; same role bodies,
+     never the same pasted piece in every district */
+  const BRIDGE_WOOD1023=[
+    ['#4c3a1e','#7d5c30','#a37c46','#5d4525'],
+    ['#5a3a18','#96682f','#c08d45','#6e4a20'],
+    ['#3d3428','#6b5a44','#8f7a5c','#4c4032'],
+    ['#4a2418','#7c4030','#a65a40','#5c2e20'],
+    ['#5c421c','#9a7434','#c49a52','#6e5226'],
+    ['#4a3c26','#7a6a48','#a08c62','#5a4c34'],
+    ['#42301c','#71522c','#96703e','#503a22'],
+    ['#463620','#77603c','#9c8256','#54442c'],
+    ['#36281c','#5f4630','#826244','#423222'],
+    ['#503014','#8a5a24','#b57f38','#623c1a']];
+  const BRIDGE_STONE1023=[
+    ['#8d8a76','#5f5c4c','#b8b49c'],['#9a8a6e','#6a5c46','#c2b090'],
+    ['#7e8288','#54585e','#a8adb2'],['#96786a','#664c40','#bfa08e'],
+    ['#a08c62','#706040','#c8b488'],['#8a948e','#5c6660','#b4beb6'],
+    ['#8d8577','#5f584c','#b8b0a0'],['#8d8a7a','#605e50','#b6b2a2'],
+    ['#7a7268','#504a42','#a29a8e'],['#9a8a72','#6a5c48','#c4b498']];
+  function bridgePalette1023(d){
+    const i=((d||8)-1+10)%10;
+    return{wood:BRIDGE_WOOD1023[i],stone:BRIDGE_STONE1023[i],
+      accent:BRIDGE_ACCENT1015[i]};}
   function bridgePostYs1019(len){
     /* v1019 even post spacing: the old 44px march left a
        64px last span on the avenue bridge, one reason it
@@ -2043,8 +2085,8 @@
     const top=cy-len/2,bottom=cy+len/2,half=bg.half;
     let seg1020=null,cropX1020,cropY1020,cropW1020,cropH1020;
     if(mode1019==='deck'){
-      cropX1020=cx-half-42;cropY1020=top-40;
-      cropW1020=half*2+84;cropH1020=len+80;
+      cropX1020=cx-half-54;cropY1020=top-58;
+      cropW1020=half*2+108;cropH1020=len+116;
     }else{
       const segs1020=bridgeSegments1019(len);
       seg1020=mode1019==='railLast'?
@@ -2062,7 +2104,8 @@
     spr._dy1020=cropY1020-fullH1020/2;
     const g=spr.getContext('2d');
     g.translate(-cropX1020,-cropY1020);
-    const accent=BRIDGE_ACCENT1015[(d-1+10)%10];
+    const pal1023=bridgePalette1023(d),accent=pal1023.accent,
+      wood1023=pal1023.wood,stone1023=pal1023.stone;
     const rr=(px,py,pw,ph,r)=>{
       g.beginPath();g.moveTo(px+r,py);
       g.lineTo(px+pw-r,py);g.quadraticCurveTo(px+pw,py,px+pw,py+r);
@@ -2076,18 +2119,18 @@
       g.beginPath();g.moveTo(px-14,baseY+2);
       g.lineTo(px+16,baseY);g.lineTo(px+22,baseY+8);
       g.lineTo(px-6,baseY+10);g.closePath();g.fill();
-      g.fillStyle='#5d3d20';g.fillRect(px-7,baseY-hgt,14,hgt);
-      g.fillStyle='#96683a';g.fillRect(px-7,baseY-hgt,5,hgt);
-      g.fillStyle='#3f2a15';
+      g.fillStyle=wood1023[3];g.fillRect(px-7,baseY-hgt,14,hgt);
+      g.fillStyle=wood1023[2];g.fillRect(px-7,baseY-hgt,5,hgt);
+      g.fillStyle=wood1023[0];
       g.fillRect(px-11,baseY-hgt-9,22,10);
-      g.fillStyle='#b07f45';
+      g.fillStyle=wood1023[2];
       g.fillRect(px-11,baseY-hgt-9,22,4);};
     const lantern=(px,py,side)=>{
       g.fillStyle='rgba(255,205,105,.16)';
       g.beginPath();g.arc(px,py,30,0,7);g.fill();
       g.fillStyle='rgba(255,205,105,.20)';
       g.beginPath();g.arc(px,py,19,0,7);g.fill();
-      g.strokeStyle='#3f2a15';g.lineWidth=4;
+      g.strokeStyle=wood1023[0];g.lineWidth=4;
       g.beginPath();g.moveTo(px-side*18,py-24);
       g.lineTo(px,py-24);g.lineTo(px,py-13);g.stroke();
       g.fillStyle='#2f2113';g.fillRect(px-9,py-14,18,24);
@@ -2108,10 +2151,10 @@
         g.lineCap='round';
         for(const lift of[58,34]){
           const rx2=px-side*(lift>40?8:5);
-          g.strokeStyle='#463015';g.lineWidth=10;
+          g.strokeStyle=wood1023[0];g.lineWidth=10;
           g.beginPath();g.moveTo(rx2,y0-lift-3);
           g.lineTo(rx2,y1-lift+3);g.stroke();
-          g.strokeStyle='#b3824d';g.lineWidth=6;
+          g.strokeStyle=wood1023[2];g.lineWidth=6;
           g.beginPath();g.moveTo(rx2,y0-lift-5);
           g.lineTo(rx2,y1-lift+1);g.stroke();}
         /* v1022 straight entry return, parallel to the deck:
@@ -2123,10 +2166,10 @@
           const ey=seg.index===0?top+8:bottom-8;
           const ex2=cx+side*(half-7);
           for(const lift of[52,30]){
-            g.strokeStyle='#463015';g.lineWidth=9;
+            g.strokeStyle=wood1023[0];g.lineWidth=9;
             g.beginPath();g.moveTo(ex2,wy-lift);
             g.lineTo(ex2,ey-lift+6);g.stroke();
-            g.strokeStyle='#b3824d';g.lineWidth=5;
+            g.strokeStyle=wood1023[2];g.lineWidth=5;
             g.beginPath();g.moveTo(ex2,wy-lift-2);
             g.lineTo(ex2,ey-lift+4);g.stroke();}
           post(ex2,ey+10,kind1022==='avenue'?62:54);
@@ -2141,7 +2184,7 @@
         if(kind1022==='garden'&&seg.index>0&&
            seg.index<segs.length-1){
           const fy=(y0+y1)/2;
-          g.fillStyle='#5d3d20';
+          g.fillStyle=wood1023[3];
           g.fillRect(px-side*16-4,fy-34,26,12);
           g.fillStyle=accent;
           for(let i=0;i<4;i++){
@@ -2166,6 +2209,33 @@
           g.lineTo(px-side*4,by2+16);g.closePath();g.fill();}}
       bridgeSprite1014.set(key,spr);return spr;
     }
+    /* v1023 reflection streaks + riprap where the abutment
+       meets the water: the landing sits in the canal, it is
+       not a rectangle pasted on the bank */
+    for(const side of[-1,1]){
+      for(let i=0;i<5;i++){
+        const ry=cy-52+i*26+((d*7+i*3)%7);
+        g.fillStyle=i%2?'rgba(220,245,255,.20)':
+          'rgba(255,226,170,.16)';
+        g.beginPath();
+        g.moveTo(cx+side*(half+5),ry);
+        g.lineTo(cx+side*(half+22),ry+3);
+        g.lineTo(cx+side*(half+18),ry+8);
+        g.lineTo(cx+side*(half+4),ry+6);
+        g.closePath();g.fill();}
+      for(const end of[-1,1])
+        for(let i=0;i<4;i++){
+          const rx=cx+side*(half+16+i*7),
+            ry=cy+end*(56+i*6);
+          g.fillStyle=stone1023[i%3];
+          g.beginPath();
+          g.moveTo(rx-9,ry+4);g.lineTo(rx-3,ry-5);
+          g.lineTo(rx+8,ry-4);g.lineTo(rx+11,ry+4);
+          g.lineTo(rx,ry+8);g.closePath();g.fill();
+          g.strokeStyle='rgba(220,245,255,.35)';
+          g.lineWidth=2;g.beginPath();
+          g.moveTo(rx-13,ry+10);g.lineTo(rx+14,ry+10);
+          g.stroke();}}
     /* shadow cast on the water, shaped by the deck itself */
     g.fillStyle='rgba(7,30,38,.30)';
     g.beginPath();g.moveTo(cx-half+10,cy-62);
@@ -2184,7 +2254,7 @@
       g.moveTo(cx-half-18,y0);g.lineTo(cx+half+18,y0);
       g.lineTo(cx+half+18,y1);g.lineTo(cx-half-18,y1);
       g.closePath();
-      g.fillStyle='#8d8577';g.fill();
+      g.fillStyle=stone1023[0];g.fill();
       g.strokeStyle='rgba(62,54,42,.65)';g.lineWidth=3;g.stroke();
       g.save();g.clip();
       g.strokeStyle='rgba(70,62,50,.45)';g.lineWidth=3;
@@ -2208,17 +2278,54 @@
           g.lineTo(gx+i*8,gy-11-Math.abs(i)*2);g.stroke();}
         g.fillStyle='#a79d8c';
         g.beginPath();g.ellipse(gx-side*16,gy+8,9,5,0,0,7);g.fill();}}
+    /* v1023 symmetric stone wing walls into both banks +
+       worn landing fan joining the approach: straight axis,
+       entrances open, plaza bridge still clear of the hall */
+    for(const end of[-1,1]){
+      const ey=end<0?top:bottom;
+      g.fillStyle=stone1023[2];g.globalAlpha=.92;
+      g.beginPath();
+      g.moveTo(cx-half-24,ey+end*30);
+      g.lineTo(cx+half+24,ey+end*30);
+      g.lineTo(cx+half+8,ey+end*54);
+      g.lineTo(cx-half-8,ey+end*54);
+      g.closePath();g.fill();g.globalAlpha=1;
+      g.strokeStyle='rgba(70,62,50,.40)';g.lineWidth=3;
+      for(const fx of[-.55,0,.55]){
+        g.beginPath();
+        g.moveTo(cx+fx*half*1.6,ey+end*32);
+        g.lineTo(cx+fx*half*1.25,ey+end*52);g.stroke();}
+      for(const side of[-1,1]){
+        g.beginPath();
+        g.moveTo(cx+side*(half+6),ey+end*18);
+        g.lineTo(cx+side*(half+40),ey+end*48);
+        g.lineTo(cx+side*(half+40),ey-end*22);
+        g.lineTo(cx+side*(half+14),ey-end*28);
+        g.closePath();
+        g.fillStyle=stone1023[0];g.fill();
+        g.strokeStyle='rgba(62,54,42,.65)';g.lineWidth=3;
+        g.stroke();
+        g.strokeStyle='rgba(70,62,50,.45)';
+        g.beginPath();
+        g.moveTo(cx+side*(half+12),ey+end*6);
+        g.lineTo(cx+side*(half+38),ey+end*30);
+        g.moveTo(cx+side*(half+16),ey-end*12);
+        g.lineTo(cx+side*(half+39),ey+end*8);
+        g.stroke();
+        g.fillStyle=stone1023[2];
+        g.fillRect(side<0?cx-half-40:cx+half+30,
+          ey+end*40-4,10,8);}}
     /* v1017 real volume, city method: east side face and
        south end face under the deck, support piles standing
        in the water with cross braces -- never a flat slab */
-    g.fillStyle='#3a2812';
+    g.fillStyle=wood1023[0];
     g.beginPath();
     g.moveTo(cx+half,top);g.lineTo(cx+half+11,top+11);
     g.lineTo(cx+half+11,bottom+11);g.lineTo(cx+half,bottom);
     g.closePath();g.fill();
-    g.fillStyle='#5d3d20';
+    g.fillStyle=wood1023[3];
     g.fillRect(cx+half,top,4,len);
-    g.fillStyle='#4a3319';
+    g.fillStyle=wood1023[3];
     g.beginPath();
     g.moveTo(cx-half,bottom);g.lineTo(cx+half,bottom);
     g.lineTo(cx+half+11,bottom+11);g.lineTo(cx-half+11,bottom+11);
@@ -2237,8 +2344,8 @@
         g.beginPath();g.moveTo(px2-12,py+32);
         g.lineTo(px2+18,py+30);g.lineTo(px2+24,py+38);
         g.lineTo(px2-4,py+40);g.closePath();g.fill();
-        g.fillStyle='#4a3319';g.fillRect(px2-7,py-6,14,42);
-        g.fillStyle='#7a552e';g.fillRect(px2-7,py-6,5,42);
+        g.fillStyle=wood1023[3];g.fillRect(px2-7,py-6,14,42);
+        g.fillStyle=wood1023[1];g.fillRect(px2-7,py-6,5,42);
         g.fillStyle='rgba(190,230,245,.5)';
         g.fillRect(px2-8,py+30,16,3);}}
     g.strokeStyle='rgba(58,40,18,.8)';g.lineWidth=7;
@@ -2250,11 +2357,11 @@
     g.lineTo(cx-half+8,top+len*.70+30);g.stroke();
     /* plank deck: straight axis, worn centre, gentle light
        toward the middle, no warp and no crossbar entrance */
-    g.fillStyle='#463015';rr(cx-half,top,half*2,len,3);g.fill();
+    g.fillStyle=wood1023[0];rr(cx-half,top,half*2,len,3);g.fill();
     /* v1022 boards across the walking axis, like a real
        footbridge: longitudinal strips read as a floor slab
        laid on grass. Staggered joints + grain + nails. */
-    const tones=['#a97643','#9c6a39','#b3824d','#936336'];
+    const tones=[wood1023[2],'#9c6a39',wood1023[2],'#936336'];
     let row1022=0;
     for(let py2=top+5;py2<bottom-12;py2+=24,row1022++){
       const ph=Math.min(21,bottom-5-py2);
@@ -2270,7 +2377,7 @@
       g.strokeStyle='rgba(62,38,18,.55)';g.lineWidth=3;
       g.beginPath();g.moveTo(jx1022,py2+2);
       g.lineTo(jx1022,py2+ph-2);g.stroke();
-      g.fillStyle='#3a2812';
+      g.fillStyle=wood1023[0];
       for(const nx1022 of[cx-half+18,cx+half-18]){
         g.beginPath();g.arc(nx1022,py2+ph/2,2.6,0,7);g.fill();}}
     /* support beams under the boards, felt at the edges */
@@ -2291,8 +2398,22 @@
     /* side beams the rails stand on */
     for(const side of[-1,1]){
       const bx2=side<0?cx-half:cx+half-15;
-      g.fillStyle='#5d3d20';g.fillRect(bx2,top,15,len);
-      g.fillStyle='#a97643';g.fillRect(bx2+2,top,4,len);}
+      g.fillStyle=wood1023[3];g.fillRect(bx2,top,15,len);
+      g.fillStyle=wood1023[2];g.fillRect(bx2+2,top,4,len);}
+    /* v1023 threshold step at both entrances: dark board,
+       metal strips, worn centre -- crossing reads as a step
+       onto the deck, never a slab edge */
+    for(const end of[-1,1]){
+      const ty=end<0?top+2:bottom-14;
+      g.fillStyle=wood1023[0];
+      g.fillRect(cx-half+7,ty,half*2-14,12);
+      g.fillStyle=wood1023[2];
+      g.fillRect(cx-half+7,ty+(end<0?8:0),half*2-14,4);
+      g.fillStyle='rgba(255,238,196,.14)';
+      g.fillRect(cx-24,ty,48,12);
+      g.fillStyle='#3c3f45';
+      for(const mx of[-.62,0,.62])
+        g.fillRect(cx+mx*half-3,ty+1,6,10);}
     /* v1019 rails/posts/lanterns/banners are NOT baked into
        the deck: each span draws as its own depth entity. */
     bridgeSprite1014.set(key,spr);return spr;
@@ -3966,6 +4087,10 @@
       transverseDeck1022:true,straightEntry1022:true,
       gardenFlowerRail1022:true,avenueStoneCap1022:true,
       plotFootbridge1022:true,
+      bridgeLanding1023:true,bridgeCount1023:50,
+      bridgeWingWalls1023:true,bridgeThreshold1023:true,
+      bridgeRiprap1023:true,bridgeReflection1023:true,
+      bridgeDistrictMaterial1023:true,
       blueWaterBetween1021:true,tightApron1021:true,
       strongContactShadow1021:true,ungriddedGround1021:true,
       emptyPlotPad1021:true,heroBehindLabelOnly1021:true,
@@ -4006,5 +4131,7 @@
       bridgeSegments:bridgeSegments1019,
       bridgePostYs:bridgePostYs1019,
       bridgeRoute:bridgeRoute1020,bridgeKind:bridgeKind1022,
+      bridgePalette:bridgePalette1023,
+      bridgePiece:bridgePiece1015,
       stoneLane:stoneLane1020,bakeSoftProp:bakeSoftProp1021};
 })();
