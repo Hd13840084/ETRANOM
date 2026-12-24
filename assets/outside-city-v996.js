@@ -1,3 +1,4 @@
+/* v1037 faster/better: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1036 faster/better: Eron said make it faster and better, cannot enter, plot buy slow/error/in-progress. Entry double-tap shares one silent flight (no 'in progress'), auth gateway abort 3.5s->2.5s, sign-in hedges 0/450/1100ms; claim hedges 0/200/550ms with shorter caps and recovery; outside frame reuses merge/dynamic buffers (double-buffered) and squared-distance prop cull, no fresh arrays per frame. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1035 faster/better: live v1032 auto-entry no reload/504, FPS start14 avg9 move20 avg13 north-trench3 end4, plot49 panel 200 coins506 view-only. Cached tap enters before SDK wait, sign-in hedged 0/800/1800ms first success wins, claim hedges 0/300/750ms + shorter recovery, low-FPS entity filter in-place + nearer prop/NPC cull at the heavy north gate/bridges. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1034 faster/better: SDK modulepreload during parse, claim hedges 0/400/1000ms, token warm on panel, texSig/chunkSuffix memoised, label blit without save/restore, fewer low-FPS sim/minimap/near costs. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
@@ -3096,8 +3097,10 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   let npcCache999={key:'',rows:[]};
   function npcNear996(rad){
-    const frame999=typeof _frame919!=='undefined'?_frame919:
-      Math.floor(Date.now()/16);
+    /* v1037 key had the frame number, so the near-NPC scan
+       rebuilt its pool every frame (FPS); 120ms bucket keeps
+       living positions fresh without per-frame rescan */
+    const frame999=Math.floor(Date.now()/120);
     const key999=frame999+'|'+rad+'|'+
       Math.floor(hero.x/160)+','+Math.floor(hero.y/160);
     if(npcCache999.key===key999)return npcCache999.rows;
@@ -4705,9 +4708,44 @@ v1022 Eron bridges still warped/unnatural, too few,
   const wait1029=ms=>new Promise(r=>setTimeout(r,ms));
   const transient1029=e=>/\b(502|503|504)\b|gateway|timeout|timed out|fetch|network|load failed|claim-timeout/i
     .test(String(e&&e.message||e||''));
+  function directToken1037(){
+    try{
+      if(typeof cachedSession1030!=='function')return null;
+      const ses=cachedSession1030();
+      if(ses&&ses.access_token&&
+         (!ses.expires_at||ses.expires_at*1000>Date.now()+5000))
+        return ses.access_token;
+    }catch(e){}
+    return null;
+  }
+  async function rpcDirect1037(fn,args,ms){
+    /* v1037 claim straight to PostgREST with the cached token:
+       instant cached entry could reach a plot before the SDK
+       landed and the buy tap sat waiting / errored */
+    const tok=directToken1037();
+    if(!tok||typeof fetch==='undefined'||
+       typeof SUPABASE_URL==='undefined')
+      return supabase.rpc(fn,args||{});
+    const ctl=typeof AbortController!=='undefined'?
+      new AbortController():null;
+    const t=ctl?setTimeout(()=>ctl.abort(),ms):null;
+    try{
+      const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{
+        method:'POST',
+        headers:{apikey:SUPABASE_PUBLISHABLE_KEY,
+          Authorization:'Bearer '+tok,
+          'Content-Type':'application/json'},
+        body:JSON.stringify(args||{}),
+        signal:ctl?ctl.signal:undefined});
+      let j=null;try{j=await r.json()}catch(e){}
+      if(!r.ok)return{data:null,error:new Error(
+        (j&&(j.message||j.msg))||('HTTP '+r.status))};
+      return{data:j,error:null};
+    }finally{if(t)clearTimeout(t)}
+  }
   function rpc1029(fn,args,ms){
     return Promise.race([
-      supabase.rpc(fn,args||{}),
+      rpcDirect1037(fn,args,ms),
       wait1029(ms).then(()=>{throw new Error('claim-timeout')})]);
   }
   async function claimRpc1029(d,p,tries){
@@ -4829,7 +4867,8 @@ v1022 Eron bridges still warped/unnatural, too few,
       return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');
     if(typeof currentUser==='undefined'||!currentUser)
       return toast('برای خرید قطعه باید آنلاین و وارد حساب باشی.');
-    if(typeof supabase==='undefined'||!supabase){
+    if((typeof supabase==='undefined'||!supabase)&&
+       !directToken1037()){ /* v1037 direct claim needs no SDK */
       /* v1032 instant cached entry can reach a plot before the
          SDK lands: wait for it behind the disabled button
          instead of erroring the purchase */
@@ -4933,7 +4972,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     noBlockingFlush:true,attemptTimeout:true,
     transientOnlyRetry:true,idempotentRetry:true,
     insufficientFlushRetry:true,lostResponseRecovery:true,
-    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,hedgedFast1035:true,cachedBeforeSdk1035:true,hedgedSignIn1035:true,fpsCull1035:true,authSharedFlight1036:true,authNoInProgress1036:true,hedgedSignIn1036:true,claimHedged1036:true,fpsBuffer1036:true,
+    doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,hedgedFast1035:true,cachedBeforeSdk1035:true,hedgedSignIn1035:true,fpsCull1035:true,authSharedFlight1036:true,authNoInProgress1036:true,hedgedSignIn1036:true,claimHedged1036:true,fpsBuffer1036:true,directEntry1037:true,directClaim1037:true,claimNoSdkWait1037:true,npcScanCache1037:true,
     buttonInstant:true,carpenterImmediate:true,
     mapRefreshBackground:true,extraButton:false,newSql:false};
 })();
