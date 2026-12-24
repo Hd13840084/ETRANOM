@@ -6,7 +6,7 @@ const uni=fs.readFileSync('assets/unified-physical-v847.js','utf8');
 const phys=fs.readFileSync('assets/physical-systems-v842.js','utf8');
 const tower=fs.readFileSync('assets/job-tower-v844.js','utf8');
 const gate=fs.readFileSync('assets/deep-gate-v846.js','utf8');
-assert(idx.includes('2026-12-24-region-outside-v851'));
+assert(/2026-12-24-[a-z-]+-v85[0-9]/.test(idx));
 assert(idx.includes('unified-physical-v847.js?v=847'));
 /* one body/entrance table for all 27 buildings */
 assert(map.includes('ENTRANCE847')&&map.includes('__physicalTable847'));

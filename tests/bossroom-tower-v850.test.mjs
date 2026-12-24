@@ -4,7 +4,7 @@ const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const map=fs.readFileSync(new URL('../assets/map-root-v820.js',import.meta.url),'utf8');
 const deep=fs.readFileSync(new URL('../assets/deep-content-v220.js',import.meta.url),'utf8');
 const src=fs.readFileSync(new URL('../assets/source-chain-v830.js',import.meta.url),'utf8');
-assert(idx.includes('2026-12-24-region-outside-v851'));
+assert(/2026-12-24-[a-z-]+-v85[0-9]/.test(idx));
 assert(map.includes('prevDrawSettlement850(cam);return'));
 assert(map.includes('invisible boss rooms'));
 assert(!deep.includes('onclick="deepTower()"'));

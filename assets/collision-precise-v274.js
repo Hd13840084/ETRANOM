@@ -71,6 +71,18 @@ solidAt=function(px,py){
       const cx=(q[0]+q[2])/2*SX843,w=(q[2]-q[0])*SX843;
       if(q[5]==='tent'&&colEllipse(px,py,cx,q[4]-26,w*.36,54))return true;
       if(q[5]==='tall'&&colEllipse(px,py,cx,q[4]-20,w*.16,44))return true}
+    /* v852 arch pillars from the SAME measured DEPTH table that draws
+       them: solid side columns at the real base, doorway opening
+       (centre 34% of piece width, same as draw mask) stays open.
+       No invisible wall on grass, no walking through a drawn pillar. */
+    const depth852=window.__regionDepth852;
+    if(depth852)for(const q of depth852[info.kind]||[]){
+      if(q[5]!=='arch')continue;
+      const dx=q[0]*SX843,dw=(q[2]-q[0])*SX843,base=q[4];
+      if(py<base-170||py>base+26)continue;
+      const cx=dx+dw/2,halfDoor=dw*.17;
+      if(px>dx+dw*.05&&px<cx-halfDoor)return true;
+      if(px>cx+halfDoor&&px<dx+dw*.95)return true}
     if(info.kind==='zone'){ /* boss-door pillars solid */
       for(const g of[[1024,470],...(info.zi===5?[[420,470]]:[])])
         for(const s of[-82,82])

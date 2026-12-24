@@ -323,6 +323,7 @@ ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
 ents.push({y:hero.y,x:hero.x,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
 ents.push({y:hero.y+16,x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v289 */
+if(window.__depthExtra852)ents.push(...window.__depthExtra852()); /* v852 job tower depth entity */
 ents.push({y:OUT_H-420+20,x:OUT_W/2,f:()=>{ /* v829 return gate depth-sorted, never always over hero */
 const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,170);
 /* v586 return gate integrated tapered arch + golden ring, no rectangular door */

@@ -24,17 +24,14 @@
     g.fillStyle=grad;g.fillRect(0,0,sw,sh);
     gateCanvas=c;return c}
   const GX=1024,GY=1013,GW=470,GH=426;
-  const prevDraw846=drawRegionScene;
-  drawRegionScene=function(cam){
-    prevDraw846(cam);
-    const info=typeof sceneInfo==='function'?sceneInfo():null;
-    if(!info||info.kind!=='hub')return;
-    if(Math.abs(hero.x-GX)>1500||Math.abs(hero.y-GY)>1500)return;
+  /* v852 deep gate is a sorted depth entity in the region scene:
+     hero/monster/NPC behind its base pass behind the arch, in front
+     stay in front. No hero redraw after the scene. */
+  function drawGate852(){
     const piece=gatePiece();
     x.save();
-    x.fillStyle='rgba(0,0,0,.16)';x.beginPath(); /* v849 no black ellipse */
+    x.fillStyle='rgba(0,0,0,.16)';x.beginPath();
     x.ellipse(GX,GY+16,150,26,0,0,7);x.fill();
-    /* deep glow inside the real arch doorway */
     const grd=x.createRadialGradient(GX,GY-150,16,GX,GY-150,175);
     grd.addColorStop(0,'rgba(190,120,255,.80)');
     grd.addColorStop(.55,'rgba(110,50,200,.45)');
@@ -42,16 +39,28 @@
     x.fillStyle=grd;x.beginPath();
     x.ellipse(GX,GY-145,96,150,0,0,7);x.fill();
     if(piece){
-      if(hero.y<GY-40&&Math.abs(hero.x-GX)<GW/2)x.globalAlpha=.50; /* v849 hero visible under arch */
+      if(hero.y<GY-40&&Math.abs(hero.x-GX)<GW/2)x.globalAlpha=.50;
       x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-      x.drawImage(piece,GX-GW/2,GY-GH,GW,GH);
-      x.globalAlpha=1;
-      if(hero.y>=GY-40){drawHeroRing();drawHero(heroAlpha)}}
+      x.drawImage(piece,GX-GW/2,GY-GH,GW,GH)}
+    x.restore()}
+  const prevExtra852=window.__depthExtra852;
+  window.__depthExtra852=function(){
+    const out=prevExtra852?prevExtra852():[];
+    const info=typeof sceneInfo==='function'?sceneInfo():null;
+    if(info&&info.kind==='hub'&&Math.abs(hero.x-GX)<1500&&
+       Math.abs(hero.y-GY)<1500)
+      out.push({y:GY,x:GX,piece:true,f:drawGate852});
+    return out};
+  const prevDraw846=drawRegionScene;
+  drawRegionScene=function(cam){
+    prevDraw846(cam);
+    const info=typeof sceneInfo==='function'?sceneInfo():null;
+    if(!info||info.kind!=='hub')return;
+    if(Math.abs(hero.x-GX)>1500||Math.abs(hero.y-GY)>1500)return;
     if(dist(hero.x,hero.y,GX,GY)<380){
-      x.strokeStyle='#ffd75e';x.lineWidth=5;
-      x.beginPath();x.ellipse(GX,GY+28,78,22,0,0,7);x.stroke()}
-    x.restore();
-    label(GX,GY-GH-28,'🕳️ دروازه ژرفای خاکستر','#e6d7ff',19,true)}; /* v849 short readable plate */
+      x.save();x.strokeStyle='#ffd75e';x.lineWidth=5;
+      x.beginPath();x.ellipse(GX,GY+28,78,22,0,0,7);x.stroke();x.restore()}
+    label(GX,GY-GH-28,'🕳️ دروازه ژرفای خاکستر','#e6d7ff',19,true)};
   /* pillars of the drawn gate are solid; the doorway stays open */
   const prevSolid846=solidAt;
   solidAt=function(px,py){
@@ -61,6 +70,6 @@
       if(px>GX+92&&px<GX+GW/2-18)return true}
     return prevSolid846(px,py)};
   window.__deepGate846={physical:true,actualGatePiece847:true,
-    regionHubCentre:true,guardianGate:true,pillarsSolid:true,
+    regionHubCentre:true,guardianGate:true,pillarsSolid:true,depthEntity852:true,heroRedraw:false,
     doorwayOpen:true,menuButton:false,newSql:false};
 })();

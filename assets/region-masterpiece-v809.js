@@ -125,7 +125,9 @@
     }
     return out;
   }
+  window.__regionDepth852=DEPTH; /* v852 one measured plate table: draw + arch pillar collision */
   function livingEnts(ents,cam){
+    if(window.__depthExtra852)ents.push(...window.__depthExtra852());
     for(const n of placeNpcs())
       ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
     for(const rp of remotePlayers.values())if(rp.scene===scene)
@@ -222,7 +224,7 @@
     bossRooms:60,exactPlateGround:true,separateLivingEntities:true,
     darkAtlas:false,greyRectangles:false,duplicateEnvProps:false,
     depthCutGatesTents:true,depthPiecesHub:9,depthPiecesZone:7,
-    depthPiecesSortedEntities:true,depthPieceCachedBlit:true,
+    depthPiecesSortedEntities:true,depthPieceCachedBlit:true,archPillarTable852:true,extraDepthEntities852:true,
     doorwayOpeningClear:true,heroReadableBehind:true,
     richCityV291Applied:false,interiorV721Applied:true,
     newSql:false,extraButton:false};
