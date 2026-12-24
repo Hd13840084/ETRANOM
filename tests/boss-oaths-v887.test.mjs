@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/boss-oaths-v887.js','utf8');
 assert(html.includes('boss-oaths-v887'));
-assert(html.includes('FPS — • v889'));
+assert(html.includes('FPS — • v890'));
 assert(html.includes('bossOathsDerived887'));
 let panel='',baseVictories=0;
 const sandbox={console,setTimeout:()=>0,IT:'<div class="item">',scene:'z2_1',

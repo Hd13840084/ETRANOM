@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
 const s=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
 const m=fs.readFileSync('assets/map-root-v820.js','utf8');
-assert(idx.includes('FPS — • v889'));
+assert(idx.includes('FPS — • v890'));
 assert(idx.includes('assets/settlement-interiors-v721.js?v=883'));
 assert(idx.includes('assets/map-root-v820.js?v=883'));
 /* full-room geometry, exact city coordinates */
@@ -45,9 +45,9 @@ assert(idx.includes("'grain-farmhouse','grain-herbhouse'"));
 const outdoor=idx.match(/const OUTDOOR_NPCS=\[([^\]]+)\]/)[1];
 assert.equal((outdoor.match(/'/g)||[]).length/2,16);
 /* faster enter/exit/leave */
-assert(idx.includes('if(a.t>=.52)'));
-assert(idx.includes('if(a.t>=.48)'));
-assert(idx.includes('if(a.t>=.32)entranceAnim=null'));
+assert(idx.includes('if(a.t>=.38)'));
+assert(idx.includes('if(a.t>=.36)'));
+assert(idx.includes('if(a.t>=.24)entranceAnim=null'));
 /* large pieces culled by bounds, not centre: no brown void */
 assert(m.includes('boundsCull883:true'));
 assert.equal((m.match(/w:\(box\[2\]-box\[0\]\)\*sx/g)||[]).length,2);

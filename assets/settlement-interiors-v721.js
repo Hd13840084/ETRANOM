@@ -121,7 +121,7 @@
     'iron-smelter':{keeper:[.50,.76],guest:[.32,.90],solids:[[.08,.24,.42,.66],[.58,.56,.82,.80],[.76,.44,1,.68],[.72,.72,1,.96],[0,.72,.24,.96]]},
     'iron-mine':{keeper:[.64,.76],guest:[.48,.92],solids:[[.22,.62,.42,.82],[0,.36,.22,.92],[.78,.30,1,.92],[.62,.48,.82,.68]]},
     'iron-stonecutter':{keeper:[.44,.58],guest:[.22,.90],exitU:.30,solids:[[.52,.22,.84,.68],[.12,.52,.42,.76],[.34,.72,.62,.94],[.58,.84,.82,1],[.76,.76,.96,.98]]},
-    'iron-hall':{keeper:[.72,.76],guest:[.72,.92],exitU:.72, /* v883 guest was south of the exit wall inside the table footprint */solids:[[.08,.24,.38,.68],[.62,.30,.92,.66],[.20,.62,.62,.88]]},
+    'iron-hall':{keeper:[.72,.76],guest:[.38,.90] /* v890 guest off exit/keeper column */,exitU:.72, /* v883 guest was south of the exit wall inside the table footprint */solids:[[.08,.24,.38,.68],[.62,.30,.92,.66],[.20,.62,.62,.88]]},
     'iron-cartwright':{keeper:[.54,.62],guest:[.36,.92],exitU:.68,solids:[[.16,.52,.52,.78],[.58,.36,.96,.76],[.44,.74,.64,.94],[0,.78,.28,1],[.76,.76,1,.98]]}};
   const FLOOR861=[[.03,.58],[.18,.42],[.42,.34],[.70,.34],[.90,.44],[.98,.60],[.98,.95],[.84,1],[.16,1],[.02,.95]];
   const px861=u=>u*1408,py861=v=>PLATE_Y861+v*PLATE_H861;
@@ -141,7 +141,7 @@
   }
   const layoutCache721={};
   /* v858 preload every own sheet before entry; never show shared fallback */
-  setTimeout(()=>{for(const id in ROOM16)roomPlate863({id})},400); /* v863 preload all sixteen own plates like city */
+  setTimeout(()=>{for(const id in ROOM16)roomPlate863({id})},8000); /* v890 preload after entry FPS settles; entrance warm loads own plate */ /* v863 preload all sixteen own plates like city */
   function layout721(b){
     if(layoutCache721[b.id])return layoutCache721[b.id];
     const id=ID[b.settlement],z=indoorSize();
@@ -254,10 +254,10 @@
   let entered861='';
   function ensureOpen861(b){
     if(entered861===b.id)return;entered861=b.id;
-    if(!solid721(hero.x,hero.y,b))return;
-    for(const [px,py] of [[layout721(b).exit[0],1680],[704,1680],[704,1640],[620,1640],[788,1640],[704,1560],[480,1500],[928,1500],[480,1640],[928,1640]])
-      if(!solid721(px,py,b)){hero.x=px;hero.y=py;return}
-  }
+    const L=layout721(b),g=guestPos721(b),ex=L.exit[0];
+    for(const [px,py] of [[ex,1680],[ex-130,1660],[ex+130,1660],[ex-250,1620],[ex+250,1620],[704,1680],[480,1620],[928,1620],[704,1560]])
+      if(!solid721(px,py,b)&&dist(px,py,L.keeper[0],L.keeper[1])>115&&dist(px,py,g.x,g.y)>115){hero.x=px;hero.y=py;return}
+  } /* v890 spawn at own exit, never overlapping keeper/guest labels */
   const _drawInterior721=drawInterior;
   drawInterior=function(){
     const b=curB;
@@ -287,7 +287,7 @@
       const st=guestErrandState729(b);
       label(gp.x,gp.y-164,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
-    ents.push({y:hero.y,f:()=>{x.save();x.translate(hero.x,hero.y);x.scale(SCALE861/148,SCALE861/148);x.translate(-hero.x,-hero.y);drawHeroRing();drawHero(heroAlpha);x.restore()}}); /* v858 hero scale matches plate furniture */
+    ents.push({y:hero.y,f:()=>{x.save();x.translate(hero.x,hero.y);x.scale(SCALE861/132,SCALE861/132);x.translate(-hero.x,-hero.y);drawHeroRing();drawHero(heroAlpha);x.restore()}}); /* v858 hero scale matches plate furniture */
     ents.push({y:compPos?compPos.y:hero.y+16,f:()=>{
       /* v883 companion/mount never stand on furniture/wall: if their
          follow target is solid, flip follow side; if both sides are

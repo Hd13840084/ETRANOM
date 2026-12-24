@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const mod=fs.readFileSync('assets/skill-atlas-v878.js','utf8');
-assert(html.includes('skill-atlas-v878')&&html.includes('FPS — • v889'));
+assert(html.includes('skill-atlas-v878')&&html.includes('FPS — • v890'));
 assert(html.includes('assets/skill-atlas-v878.js?v=878'));
 let panel='';
 const ids=['wizard','warrior','assassin','gunner','monk','paladin',

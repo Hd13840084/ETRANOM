@@ -39,7 +39,7 @@
     layoutCache862[b.id]=L;return L;
   }
   /* preload all eleven own plates before entry, never a fallback */
-  setTimeout(()=>{for(const id in GEO11)interiorPhoto({id})},400);
+  setTimeout(()=>{for(const id in GEO11)interiorPhoto({id})},8000); /* v890 preload after entry FPS settles */
   function guestPos862(b){
     const L=layout862(b),idx=Math.max(0,B.indexOf(b));
     const cyc=(T*.085+idx*.19)%1;
@@ -113,11 +113,10 @@
   let entered862='';
   function ensureOpen862(b){
     if(entered862===b.id)return;entered862=b.id;
-    if(!solid862(hero.x,hero.y,b))return;
-    for(const [px,py] of [[704,1680],[704,1640],[620,1640],[788,1640],
-      [704,1560],[480,1500],[928,1500],[480,1640],[928,1640]])
-      if(!solid862(px,py,b)){hero.x=px;hero.y=py;return}
-  }
+    const L=layout862(b),g=guestPos862(b);
+    for(const [px,py] of [[704,1680],[574,1660],[834,1660],[454,1620],[954,1620],[704,1580],[480,1560],[928,1560]])
+      if(!solid862(px,py,b)&&dist(px,py,L.keeper[0],L.keeper[1])>115&&dist(px,py,g.x,g.y)>115){hero.x=px;hero.y=py;return}
+  } /* v890 spawn at exit, never overlapping keeper/guest labels */
   const prevDrawInterior862=drawInterior;
   drawInterior=function(){
     const b=curB;
@@ -153,7 +152,7 @@
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
-      x.scale(scale862(b)/148,scale862(b)/148);
+      x.scale(scale862(b)/132,scale862(b)/132);
       x.translate(-hero.x,-hero.y);
       drawHeroRing();drawHero(heroAlpha);x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});

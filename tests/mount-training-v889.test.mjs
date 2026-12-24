@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/mount-training-v889.js','utf8');
 assert(html.includes('mount-training-v889'));
-assert(html.includes('FPS — • v889'));
+assert(html.includes('FPS — • v890'));
 assert(html.includes('mountTrainingDerived889'));
 assert(html.includes('mounts:null,mountRental:null'));
 let panel='',toasts=[];

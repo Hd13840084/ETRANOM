@@ -41,9 +41,9 @@
       const row=(rp.face==='e'||rp.face==='w')
         ?st*2+(rp.running?1:0):4+st*2+(rp.face==='s'?0:1);
       idx=row*8+(Math.floor(rp.phase*8)%8)}
-    drawFrame(heroAnim,idx,rp.x,rp.y,148,rp.dir,.96,0,0,
+    drawFrame(heroAnim,idx,rp.x,rp.y,132,rp.dir,.96,0,0,
       {phase:rp.phase,moving:rp.moving});
-    label(rp.x,rp.y-140,'🟢 '+rp.name+' • سطح '+fa(rp.lv),'#4ade80',21)};
+    label(rp.x,rp.y-124,'🟢 '+rp.name+' • سطح '+fa(rp.lv),'#4ade80',21)};
 
   /* --- button inventory: 28 menu systems, 6 always-on --- */
   const SYSTEMS28=[
@@ -82,7 +82,7 @@
       'خروج از حساب','شروع تازه'],
     systems:SYSTEMS28,systemsCount:SYSTEMS28.length,
     noSystemRemovedBeforePlace:true,extraButton:false,newSql:false};
-  window.__unifiedPhysical847={animeV207:true,oneScale148:true,
+  window.__unifiedPhysical847={animeV207:true,oneScale148:true,heroVisibleScale890:132,
     oneBodyEntranceTable:true,cleanInteriors16:true,
     towerPhysical:true,deepGatePhysical:true,menuEssentialOnly:true,
     richCityV291Applied:false,newSql:false,extraButton:false};

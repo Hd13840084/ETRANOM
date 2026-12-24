@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const mod=fs.readFileSync('assets/craft-atlas-v880.js','utf8');
-assert(html.includes('craft-atlas-v880')&&html.includes('FPS — • v889'));
+assert(html.includes('craft-atlas-v880')&&html.includes('FPS — • v890'));
 assert(html.includes('assets/craft-atlas-v880.js?v=880'));
 let panel='';
 const panelObj={get innerHTML(){return panel},set innerHTML(v){panel=v}};

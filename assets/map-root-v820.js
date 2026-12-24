@@ -89,8 +89,8 @@
   img(CITY.empty);img(CITY.plate);
   /* v849 settlements preload now: idle delay left Ironhollow a
      brown void with a floating cat on first entry */
-  for(const k in SETTLE.scenes){
-    img(SETTLE.scenes[k].empty);img(SETTLE.scenes[k].plate)}
+  setTimeout(()=>{for(const k in SETTLE.scenes){
+    img(SETTLE.scenes[k].empty);img(SETTLE.scenes[k].plate)}},5000); /* v890 settlement plates warm after entry; gate warm loads destination */
   const pieceCache=new Map();
   function pieceCanvas(plate,box){
     const key=plate.src+'|'+box.join(',');
@@ -256,7 +256,7 @@
       top=box[1]*sy+(box[3]-box[1])*sy*.04;
     if(px<x0||px>x1||py<top||py>base+2)return false;
     const ex=entranceX(b);
-    if(Math.abs(px-ex)<30&&py>base-58)return false;
+    if(Math.abs(px-ex)<42&&py>base-64)return false; /* v890 entrance corridor fits hero footprint */
     return true}
   solidAt=function(px,py){
     if(scene==='city'){
@@ -292,7 +292,7 @@
           [860,640],[1188,640]])
         if(dist(px,py,lp[0],lp[1])<16)return true;
       for(const n of placeNpcs())
-        if(dist(px,py,n.x,n.y)<30)return true;
+        if(dist(px,py,n.x,n.y)<34)return true;
       return false}
     if(SETTLEMENTS[scene]){
       const d=SETTLE.scenes[scene],st=SETTLEMENTS[scene];
@@ -305,7 +305,7 @@
       if(((px-st.center[0])/134)**2+
          ((py-(st.center[1]+30))/60)**2<1)return true;
       for(const n of placeNpcs())
-        if(dist(px,py,n.x,n.y)<30)return true;
+        if(dist(px,py,n.x,n.y)<34)return true;
       return false}
     return prevSolid(px,py)};
   /* labels: queued per frame, anti-overlap, nearest cat only,
@@ -387,7 +387,7 @@
       if(!want||want[0]===have)return;
       const key='etranom-badge-'+want[0];
       const last=+sessionStorage.getItem(key)||0;
-      if(Date.now()-last<20000)return;
+      if(Date.now()-last<3000)return; /* v890 badge mismatch retries promptly */
       sessionStorage.setItem(key,String(Date.now()));
       const u=new URL(location.href);
       u.searchParams.set('cb',want[0]+'-'+Date.now());

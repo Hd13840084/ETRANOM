@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const mod=fs.readFileSync('assets/region-seals-v872.js','utf8');
-assert(html.includes('region-seals-v872')&&html.includes('FPS — • v889'));
+assert(html.includes('region-seals-v872')&&html.includes('FPS — • v890'));
 assert(html.includes('assets/region-seals-v872.js?v=872'));
 assert(html.includes('regionSealsDerived872'));
 let panel='';
