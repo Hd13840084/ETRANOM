@@ -164,7 +164,7 @@ if(outInWater(px,py))outEllipse(px,py,26,6,'rgba(255,255,255,.55)')}
 function drawLandmarkPiece865(img,box,px,baseY,scale){
 if(!img||!plateReady(img))return false;
 const w=(box[2]-box[0])*scale,h=(box[3]-box[1])*scale;
-x.save();if(hero.y<baseY-8&&hero.y>baseY-h&&Math.abs(hero.x-px)<w*.42)x.globalAlpha=.55; /* v900 hero readable behind landmark */
+x.save();if(hero.y<baseY-8&&hero.y>baseY-h&&Math.abs(hero.x-px)<w*.42)x.globalAlpha=.42; /* v902 hero readable behind landmark, exactly city/settlement piece */
 x.beginPath();
 const inset=Math.min(70,w/5),top=Math.min(90,h/4);
 x.moveTo(px-w/2+inset,baseY-h);x.lineTo(px+w/2-inset,baseY-h);
@@ -178,7 +178,7 @@ px-w/2,baseY-h,w,h);x.restore();return true}
 function drawRealPiece866(img,box,cx,baseY,w){
 if(!img||!plateReady(img))return false;
 const h=w*(box[3]-box[1])/(box[2]-box[0]);
-x.save();if(hero.y<baseY-8&&hero.y>baseY-h&&Math.abs(hero.x-cx)<w*.42)x.globalAlpha=.55; /* v900 hero readable behind real piece */
+x.save();if(hero.y<baseY-8&&hero.y>baseY-h&&Math.abs(hero.x-cx)<w*.42)x.globalAlpha=.42; /* v902 hero readable behind real piece, exactly city/settlement piece */
 x.beginPath();
 const inset=Math.min(64,w/6),top=Math.min(80,h/4);
 x.moveTo(cx-w/2+inset,baseY-h);x.lineTo(cx+w/2-inset,baseY-h);
@@ -332,7 +332,7 @@ outShadow(q.x,q.y+30,size*.44);
 outPoly([[q.x-size*.42,q.y+40],[q.x-size*.38,q.y+14],[q.x+size*.38,q.y+14],[q.x+size*.42,q.y+40]],'#6d6257');
 for(let px=q.x-size*.38;px<q.x+size*.36;px+=36)outEllipse(px+14,q.y+27,17,7,'#857768');
 if(plateReady(houseAtlas)){const col=(t-1)%5,row=Math.floor((t-1)/5);
-x.save();if(hero.y<q.y+26&&hero.y>q.y-size&&Math.abs(hero.x-q.x)<size*.42)x.globalAlpha=.55; /* v900 hero readable behind house */
+x.save();if(hero.y<q.y+26&&hero.y>q.y-size&&Math.abs(hero.x-q.x)<size*.42)x.globalAlpha=.42; /* v902 hero readable behind house, exactly city/settlement piece */
 x.drawImage(houseAtlas,col*200,row*200,200,200,
 q.x-size/2,q.y-size+34,size,size);x.restore()}
 else{ /* v622 loading house body: tapered walls, tiled roof, arch door, warm windows */
@@ -397,7 +397,7 @@ try{if(window.__depthExtra852)ents.push(...window.__depthExtra852())}catch(e){} 
 ents.push({y:OUT_H-420+20,x:OUT_W/2,f:()=>{ /* v859 actual gate piece, depth-sorted */
 const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,170);
 if(outGatePlate859&&plateReady(outGatePlate859)){
-  x.save();if(hero.y<gy-40&&Math.abs(hero.x-gx)<280)x.globalAlpha=.55;
+  x.save();if(hero.y<gy-40&&Math.abs(hero.x-gx)<280)x.globalAlpha=.42; /* v902 gate fade exactly city/settlement piece */
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
   x.drawImage(outGatePlate859,575,18,245,222,gx-280,gy-488,560,508);
   x.restore()}

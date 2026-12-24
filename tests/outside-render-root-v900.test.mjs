@@ -6,16 +6,15 @@ const js=fs.readFileSync('assets/outside-render-root-v900.js','utf8');
 const rich=fs.readFileSync('assets/outside-rich-v223.js','utf8');
 const root=fs.readFileSync('assets/map-root-v820.js','utf8');
 assert(html.includes('outside-render-root-v900'));
-assert(html.includes('FPS — • v901'));
-assert(html.includes('2026-12-24-outside-gardens-v901'));
+assert(html.includes('FPS — • v902'));
+assert(html.includes('2026-12-24-outside-natural-v902'));
 /* corrupted zoom sanitized on local restore and in camera */
 assert(html.includes("S.zoom=[.8,1,1.25].includes(o.zoom)?o.zoom:1"),
   'local restore zoom sanitized');
 assert(html.includes("if(![.8,1,1.25].includes(S.zoom))S.zoom=1"),
   'camera zoom sanitized');
-/* wider outside camera scale, city/interior unchanged */
-assert(html.includes("scene==='outside'?(W<H?1040:1400)"),
-  'outside camera base wider');
+/* v902 outside camera exactly city/settlement scale */
+assert(html.includes("(W<H?880:1240)"),'outside camera city scale');
 assert(html.includes("scene==='in'?(W<H?1020:1320)"),'interior base kept');
 /* place pill before quest tracker, tracker fault isolated */
 assert(html.indexOf("$('placePill').textContent=")<
