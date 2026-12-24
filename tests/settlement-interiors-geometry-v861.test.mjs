@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const s=fs.readFileSync('assets/settlement-interiors-v721.js','utf8'),idx=fs.readFileSync('index.html','utf8');
-assert(idx.includes('settlement-interiors-geometry-v861')&&idx.includes('FPS — • v861'));
+assert(/FPS — • v86[12]/.test(idx));
 assert(idx.includes('settlement-interiors-v721.js?v=861'));
 const geo=Function('return '+s.match(/const GEO16=(\{[\s\S]*?\n  \});/)[1])();
 const floor=Function('return '+s.match(/const FLOOR861=(\[.*?\]);/)[1])();

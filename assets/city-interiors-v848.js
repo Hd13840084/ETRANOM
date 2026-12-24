@@ -1,243 +1,198 @@
-/* v848 Ash City interiors as separate living entities.
-   Root fault: each city room was one flat interior photo with the
-   same generic crate/barrel/plant/table props drawn over it, while
-   collision was one fixed counter band in the room centre even when
-   the keeper stood elsewhere (invisible wall + walking through the
-   photographed furniture). Fix: the ACTUAL pieces of each building's
-   own interior picture are extracted with soft masks and composed
-   as separate depth entities (back wall, left/right furniture,
-   identity feature, real counter, lower props) around a clean
-   room plate at their exact original coordinates, so the room
-   stays rich and seamless while counter/furniture are real depth
-   entities the hero walks behind. Collision reads the same layout
-   table: entity footprints only, keeper/guest feet, walls and the
-   exit corridor. No flat-photo-only room, no generic props,
-   no section labels, one exit ring, anime v207 at scale 148.
-   Rich-city v291 NOT applied. No extra button. No new SQL. */
+/* v862 Ash City interiors measured geometry, same root as v861.
+   Root fault (live v860): the whole interior photo was drawn flat
+   under duplicate soft-masked pieces of the SAME photo, collision
+   was generic ellipses, keeper/guest stood at generic indoorSize
+   spots, so hero walked on walls/tables/shelves/beds and keeper/
+   guest were labels on furniture. Fix: each building's own plate
+   (1056x1320, exact room ratio 1408x1760, never stretched) drawn
+   once; GEO11 measured furniture rectangles of THIS plate drive
+   collision (lower footprint), depth (front strip of the actual
+   plate redrawn at exact coordinates, sorted by baseline) and
+   minimap. Keeper/guest stand on measured open floor per building,
+   scale 152 like settlement interiors, labels above heads, exit
+   corridor always open, spawn relocated off furniture. All eleven
+   plates preload before entry; no duplicate pieces, no generic
+   props, no extra button. Rich-city v291 NOT applied. No new SQL. */
 (function(){
-  /* crop = [x,y,w,h] fractions of assets/interiors/<id>.webp;
-     featureSolid=false means rug/arena/carpet/aisle you walk on. */
-  const ROOM={
-    guild:{floor:'#5b4632',deep:'#2a1d16',glow:'rgba(255,205,110,.18)',
-      wall:[0,0,1,.28],left:[.01,.34,.30,.42],right:[.69,.34,.30,.42],
-      feature:[.35,.34,.30,.48],featureSolid:false,
-      counter:[.22,.06,.56,.24],counterX:704,
-      lowL:[.02,.76,.28,.22],lowR:[.70,.76,.28,.22]},
-    pvp:{floor:'#5a4a42',deep:'#281a20',glow:'rgba(255,150,130,.16)',
-      wall:[0,0,1,.27],left:[.02,.27,.27,.43],right:[.71,.27,.27,.43],
-      feature:[.30,.36,.40,.40],featureSolid:false,
-      counter:[.28,.05,.44,.22],counterX:704,
-      lowL:[.02,.74,.27,.23],lowR:[.71,.74,.27,.23]},
-    stable:{floor:'#7a6238',deep:'#382a18',glow:'rgba(255,215,140,.18)',
-      wall:[0,0,1,.24],left:[.01,.20,.34,.55],right:[.65,.20,.34,.55],
-      feature:[.36,.25,.28,.58],featureSolid:false,
-      counter:[.34,.82,.32,.16],counterX:704,
-      lowL:[.02,.78,.28,.20],lowR:[.70,.78,.28,.20]},
-    smith:{floor:'#5c5148',deep:'#241c18',glow:'rgba(255,140,70,.20)',
-      wall:[0,0,1,.30],left:[.01,.30,.30,.48],right:[.69,.30,.30,.48],
-      feature:[.36,.08,.28,.34],featureSolid:true,
-      counter:[.24,.72,.52,.24],counterX:704,
-      lowL:[.02,.78,.27,.20],lowR:[.71,.78,.27,.20]},
-    inn:{floor:'#6d4b2c',deep:'#2e1e12',glow:'rgba(255,190,100,.20)',
-      wall:[0,0,1,.30],left:[.01,.25,.34,.52],right:[.64,.28,.34,.50],
-      feature:[.30,.48,.34,.34],featureSolid:true,
-      counter:[.55,.48,.38,.30],counterX:930,
-      lowL:[.02,.78,.28,.20],lowR:[.70,.78,.28,.20]},
-    alch:{floor:'#46584e',deep:'#1c2a24',glow:'rgba(120,255,190,.16)',
-      wall:[0,0,1,.28],left:[.01,.24,.30,.50],right:[.69,.24,.30,.50],
-      feature:[.36,.24,.28,.36],featureSolid:true,
-      counter:[.22,.72,.56,.24],counterX:704,
-      lowL:[.02,.76,.27,.21],lowR:[.71,.76,.27,.21]},
-    clinic:{floor:'#8a7a5c',deep:'#4a3e2c',glow:'rgba(190,255,210,.18)',
-      wall:[0,0,1,.28],left:[.01,.22,.34,.50],right:[.65,.22,.34,.50],
-      feature:[.34,.44,.32,.34],featureSolid:true,
-      counter:[.58,.58,.36,.28],counterX:920,
-      lowL:[.02,.78,.28,.20],lowR:[.70,.78,.28,.20]},
-    ench:{floor:'#40304e',deep:'#1a1226',glow:'rgba(190,140,255,.20)',
-      wall:[0,0,1,.28],left:[.01,.24,.30,.50],right:[.69,.24,.30,.50],
-      feature:[.32,.32,.36,.40],featureSolid:false,
-      counter:[.24,.08,.52,.22],counterX:704,
-      lowL:[.02,.76,.27,.21],lowR:[.71,.76,.27,.21]},
-    temple:{floor:'#5c3a30',deep:'#2a1410',glow:'rgba(255,150,70,.22)',
-      wall:[0,0,1,.28],left:[.01,.28,.30,.48],right:[.69,.28,.30,.48],
-      feature:[.38,.30,.24,.52],featureSolid:false,
-      counter:[.36,.04,.28,.26],counterX:704,
-      lowL:[.02,.78,.27,.20],lowR:[.71,.78,.27,.20]},
-    guard:{floor:'#55504a',deep:'#26221e',glow:'rgba(170,200,255,.14)',
-      wall:[0,0,1,.27],left:[.01,.24,.31,.48],right:[.68,.24,.31,.48],
-      feature:[.34,.36,.32,.36],featureSolid:true,
-      counter:[.62,.34,.34,.34],counterX:930,
-      lowL:[.02,.76,.28,.21],lowR:[.70,.76,.28,.21]},
-    market:{floor:'#7a6a4a',deep:'#3a2e1c',glow:'rgba(255,225,140,.18)',
-      wall:[0,0,1,.26],left:[.01,.24,.32,.48],right:[.67,.24,.32,.48],
-      feature:[.34,.52,.32,.34],featureSolid:true,
-      counter:[.30,.30,.40,.30],counterX:704,
-      lowL:[.02,.78,.28,.20],lowR:[.70,.78,.28,.20]}};
-  const layoutCache848={};
-  function layout848(b){
-    if(layoutCache848[b.id])return layoutCache848[b.id];
-    const r=ROOM[b.id],z=indoorSize();
-    /* exact original coordinates: crop fraction -> room pixels */
-    const ent=name=>{const c=r[name];return{piece:name,
-      x:(c[0]+c[2]/2)*z.w,y:(c[1]+c[3])*1760,w:c[2]*z.w,
-      top:c[1]*1760}};
-    const props=['left','right','lowL','lowR'].map(ent);
-    if(r.featureSolid)props.push(ent('feature'));
-    const counter=ent('counter');
-    const L={r,z,props,counter,keeper:z.keeper,guest:z.guest,
-      exit:[z.cx,1668]};
-    layoutCache848[b.id]=L;return L;
+  const SCALE862=152;
+  /* plate-normalized [u,v]; solids [u0,v0,u1,v1] visible furniture */
+  const GEO11={
+    guild:{keeper:[.50,.34],guest:[.50,.74],solids:[[.16,.10,.84,.27],[.04,.30,.30,.72],[.70,.30,.96,.72],[.04,.78,.34,.96],[.66,.78,.96,.96]]},
+    pvp:{keeper:[.50,.32],guest:[.40,.80],solids:[[.28,.06,.72,.24],[.02,.24,.24,.76],[.76,.24,.98,.76],[.04,.80,.36,.94],[.64,.80,.96,.94]]},
+    stable:{keeper:[.50,.48],guest:[.50,.82],solids:[[.34,.02,.66,.15],[0,.18,.35,.86],[.65,.18,1,.86]]},
+    smith:{keeper:[.38,.60],guest:[.52,.84],solids:[[.30,.03,.58,.30],[0,.30,.27,.78],[.66,.34,.98,.72],[.66,.78,.92,.96]]},
+    inn:{keeper:[.50,.80],guest:[.36,.68],solids:[[0,.02,1,.23],[.04,.28,.44,.56],[.58,.34,.97,.74],[.06,.76,.30,.94],[.72,.80,.96,.95]]},
+    alch:{keeper:[.52,.64],guest:[.36,.82],solids:[[0,.02,.29,.44],[.71,.02,1,.62],[.37,.23,.62,.44],[.07,.21,.33,.37],[.02,.58,.24,.84]]},
+    clinic:{keeper:[.50,.70],guest:[.38,.84],solids:[[0,.07,.42,.38],[.48,.03,.97,.24],[.62,.30,.93,.68],[0,.48,.29,.66],[.33,.50,.53,.65]]},
+    ench:{keeper:[.50,.34],guest:[.40,.80],solids:[[.27,.09,.73,.28],[0,.04,.25,.56],[.75,.04,1,.56],[.05,.62,.29,.83],[.71,.62,.95,.83]]},
+    temple:{keeper:[.50,.40],guest:[.40,.80],solids:[[.33,.03,.67,.30],[0,.24,.29,.86],[.71,.24,1,.86]]},
+    guard:{keeper:[.50,.72],guest:[.36,.84],solids:[[0,.04,.33,.48],[.65,.15,.98,.44],[.35,.43,.65,.62],[.70,.62,.98,.86],[0,.78,.29,.96]]},
+    market:{keeper:[.50,.80],guest:[.32,.90],solids:[[.02,.13,.34,.42],[.66,.13,.98,.42],[.02,.48,.35,.78],[.65,.48,.98,.78],[.37,.50,.63,.71]]}};
+  const px862=u=>u*1408,py862=v=>v*1760;
+  const layoutCache862={};
+  function layout862(b){
+    if(layoutCache862[b.id])return layoutCache862[b.id];
+    const g=GEO11[b.id],z=indoorSize();
+    const L={g,z,keeper:[px862(g.keeper[0]),py862(g.keeper[1])],
+      guest:[px862(g.guest[0]),py862(g.guest[1])],exit:[z.cx,1668]};
+    layoutCache862[b.id]=L;return L;
   }
-  function guestPos848(b){
-    const L=layout848(b),idx=Math.max(0,B.indexOf(b));
+  /* preload all eleven own plates before entry, never a fallback */
+  setTimeout(()=>{for(const id in GEO11)interiorPhoto({id})},400);
+  function guestPos862(b){
+    const L=layout862(b),idx=Math.max(0,B.indexOf(b));
     const cyc=(T*.085+idx*.19)%1;
     const travel=cyc<.4?ease(cyc/.4):cyc<.58?1:1-ease((cyc-.58)/.42);
-    return{x:L.guest[0]+(travel-.5)*132,y:L.guest[1],
+    return{x:L.guest[0]+(travel-.5)*110,y:L.guest[1],
       dir:cyc<.5?1:-1,walking:cyc<.4||cyc>=.58,travel,idx};
   }
-  function solid848(px,py,b){
-    const L=layout848(b||curB),z=L.z;
-    if(px<64||px>z.w-64||py<300||py>1696)return true;
-    if(py>1606&&Math.abs(px-z.cx)>66)return true;
-    if(Math.abs(px-L.counter.x)<L.counter.w*.34&&
-       py>L.counter.y-64&&py<L.counter.y+6)return true;
-    for(const p of L.props)
-      if(((px-p.x)/(p.w*.30))**2+((py-p.y+8)/42)**2<1)return true;
-    const g=guestPos848(b||curB);
-    return dist(px,py,L.keeper[0],L.keeper[1])<22||
-      dist(px,py,g.x,g.y)<21;
+  function solid862(px,py,b){
+    const L=layout862(b||curB),z=L.z;
+    if(px<54||px>z.w-54||py<260||py>1732)return true;
+    if(py>1600&&Math.abs(px-L.exit[0])<72){ /* exit corridor always open */
+      const g0=guestPos862(b||curB);
+      return dist(px,py,L.keeper[0],L.keeper[1])<34||
+        dist(px,py,g0.x,g0.y)<32}
+    if(py>1640)return true;
+    const u=px/1408,v=py/1760;
+    for(const r of L.g.solids){
+      const fy=r[3]-(r[3]-r[1])*.42;
+      if(u>r[0]+.012&&u<r[2]-.012&&v>fy&&v<r[3]+.012)return true;
+    }
+    const g=guestPos862(b||curB);
+    return dist(px,py,L.keeper[0],L.keeper[1])<34||
+      dist(px,py,g.x,g.y)<32;
   }
-  const pieceCache848=new Map();
-  function piece848(b,name){
-    const key=b.id+'|'+name;
-    if(pieceCache848.has(key))return pieceCache848.get(key);
-    const im=interiorPhoto(b);
-    if(!plateReady(im))return null;
-    const c=ROOM[b.id][name];
-    const sx=c[0]*im.naturalWidth,sy=c[1]*im.naturalHeight;
-    const sw=c[2]*im.naturalWidth,sh=c[3]*im.naturalHeight;
-    const cv=document.createElement('canvas');
-    cv.width=Math.round(sw);cv.height=Math.round(sh);
-    const g=cv.getContext('2d');
-    g.drawImage(im,sx,sy,sw,sh,0,0,cv.width,cv.height);
-    /* soft mask: no rectangular seam, no white fringe */
-    g.globalCompositeOperation='destination-in';
-    const grad=g.createRadialGradient(cv.width/2,cv.height/2,
-      Math.min(cv.width,cv.height)*.34,cv.width/2,cv.height/2,
-      Math.max(cv.width,cv.height)*.74);
-    grad.addColorStop(0,'rgba(0,0,0,1)');
-    grad.addColorStop(name==='wall'?.90:.84,'rgba(0,0,0,1)');
-    grad.addColorStop(1,'rgba(0,0,0,0)');
-    g.fillStyle=grad;g.fillRect(0,0,cv.width,cv.height);
-    const out={canvas:cv,ratio:sh/sw};
-    pieceCache848.set(key,out);return out;
-  }
-  function drawPiece848(b,name,cx,baseline,w,shadow){
-    const p=piece848(b,name);if(!p)return false;
-    const h=w*p.ratio;
-    if(shadow){x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
-      x.ellipse(cx,baseline+8,w*.34,16,0,0,7);x.fill()}
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-    x.drawImage(p.canvas,cx-w/2,baseline-h,w,h);
-    return true;
-  }
-  let backKey848='',backCanvas848=null;
-  function drawBack848(b,L){
-    const z=L.z,r=L.r,im=interiorPhoto(b);
+  let backKey862='',backCanvas862=null;
+  function drawBack862(b,L){
+    const z=L.z,im=interiorPhoto(b);
     const key=b.id+'|'+(plateReady(im)?'ready':'wait');
-    if(backKey848!==key||!backCanvas848){
-      backCanvas848=backCanvas848||document.createElement('canvas');
-      backCanvas848.width=z.w;backCanvas848.height=1760;
-      backKey848=key;
-      const g=backCanvas848.getContext('2d');
-      const grd=g.createLinearGradient(0,0,0,1760);
-      grd.addColorStop(0,r.deep);grd.addColorStop(.36,r.floor);
-      grd.addColorStop(1,r.deep);g.fillStyle=grd;
-      g.fillRect(0,0,z.w,1760);
-      if(plateReady(im)){
-        g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';
+    if(backKey862!==key||!backCanvas862){
+      backCanvas862=backCanvas862||document.createElement('canvas');
+      backCanvas862.width=z.w;backCanvas862.height=1760;
+      backKey862=key;
+      const g=backCanvas862.getContext('2d');
+      g.fillStyle='#1c1410';g.fillRect(0,0,z.w,1760);
+      if(plateReady(im)){ /* own plate exact ratio, drawn once */
+        g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
         g.drawImage(im,0,0,z.w,1760);
       }
-      const glow=g.createRadialGradient(z.cx,780,80,z.cx,780,780);
-      glow.addColorStop(0,r.glow);glow.addColorStop(1,'rgba(0,0,0,0)');
-      g.fillStyle=glow;g.fillRect(0,0,z.w,1760);
     }
-    x.drawImage(backCanvas848,0,0);
+    x.drawImage(backCanvas862,0,0);
   }
-  const prevDrawInterior848=drawInterior;
+  const depthCache862=new Map();
+  function depthPiece862(b,r){
+    const im=interiorPhoto(b);if(!plateReady(im))return false;
+    const key=b.id+'|'+r.join(',');
+    let cv=depthCache862.get(key);
+    if(!cv){
+      const sx=r[0]*im.naturalWidth,sy=r[1]*im.naturalHeight;
+      const sw=(r[2]-r[0])*im.naturalWidth,sh=(r[3]-r[1])*im.naturalHeight;
+      cv=document.createElement('canvas');
+      cv.width=Math.max(2,Math.round(sw));
+      cv.height=Math.max(2,Math.round(sh));
+      const g=cv.getContext('2d');
+      g.drawImage(im,sx,sy,sw,sh,0,0,cv.width,cv.height);
+      g.globalCompositeOperation='destination-in';
+      const grad=g.createRadialGradient(cv.width/2,cv.height/2,
+        Math.min(cv.width,cv.height)*.30,cv.width/2,cv.height/2,
+        Math.max(cv.width,cv.height)*.72);
+      grad.addColorStop(0,'rgba(0,0,0,1)');
+      grad.addColorStop(.86,'rgba(0,0,0,1)');
+      grad.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=grad;g.fillRect(0,0,cv.width,cv.height);
+      depthCache862.set(key,cv);
+    }
+    x.save();x.imageSmoothingEnabled=true;
+    x.imageSmoothingQuality='medium';
+    x.drawImage(cv,px862(r[0]),py862(r[1]),
+      (r[2]-r[0])*1408,(r[3]-r[1])*1760);
+    x.restore();return true;
+  }
+  let entered862='';
+  function ensureOpen862(b){
+    if(entered862===b.id)return;entered862=b.id;
+    if(!solid862(hero.x,hero.y,b))return;
+    for(const [px,py] of [[704,1680],[704,1640],[620,1640],[788,1640],
+      [704,1560],[480,1500],[928,1500],[480,1640],[928,1640]])
+      if(!solid862(px,py,b)){hero.x=px;hero.y=py;return}
+  }
+  const prevDrawInterior862=drawInterior;
   drawInterior=function(){
     const b=curB;
-    if(!b||b.settlement||!ROOM[b.id])return prevDrawInterior848();
-    const L=layout848(b),z=L.z;
+    if(!b||b.settlement||!GEO11[b.id])return prevDrawInterior862();
+    const L=layout862(b),z=L.z;ensureOpen862(b);
     x.fillStyle='#120d18';x.fillRect(-520,-520,2448,2800);
-    drawBack848(b,L);
+    drawBack862(b,L);
     const inY=y=>!viewBox||(y>viewBox.y0-80&&y<viewBox.y1+80);
-    if(inY(150))label(z.cx,150,b.icon+' '+b.npc+' — '+b.name,b.acc,24,true);
+    if(inY(120))label(z.cx,120,b.icon+' '+b.npc+' — '+b.name,b.acc,24,true);
     const row=B.indexOf(b),base=row*19;
     const keeperQ=(T*.22+row*.37)%1;
     const keeperF=keeperQ<.52?seqFrame([base+2,base+1],T*.55,0)
       :seqFrame([base+1,base],T*.40,0);
-    const gp=guestPos848(b),guestBase=((row+5)%11)*19;
-    const guestPhase=gp.travel*132/170;
+    const gp=guestPos862(b),guestBase=((row+5)%11)*19;
+    const guestPhase=gp.travel*110/170;
     const guestF=gp.walking
       ?{idx:guestBase+3+(Math.floor(guestPhase*8)%8)}:{idx:guestBase};
     const ents=[];
-    for(const p of L.props)
-      ents.push({y:p.y,f:()=>drawPiece848(b,p.piece,p.x,p.y,p.w,false)});
     ents.push({y:L.keeper[1],f:()=>{
-      drawFrame(npcGrounded,keeperF.idx,L.keeper[0],L.keeper[1],148,
-        1,1,0,Math.sin(T*.45)*.004,
+      drawFrame(npcGrounded,keeperF.idx,L.keeper[0],L.keeper[1],
+        SCALE862,1,1,0,Math.sin(T*.45)*.004,
         {cols:19,cell:160,sway:Math.sin(T*.55)*.7});
-      label(L.keeper[0],L.keeper[1]-140,
+      label(L.keeper[0],L.keeper[1]-164,
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
-    ents.push({y:L.counter.y,f:()=>
-      drawPiece848(b,'counter',L.counter.x,L.counter.y,L.counter.w,false)});
     ents.push({y:gp.y,f:()=>{
-      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,148,gp.dir,1,0,
+      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,SCALE862,gp.dir,1,0,
         gp.walking?.012*gp.dir:0,
         {cols:19,cell:160,phase:guestPhase,moving:gp.walking,
          sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
       const st=guestErrandState729(b);
-      label(gp.x,gp.y-140,
+      label(gp.x,gp.y-164,
         (st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
-    ents.push({y:hero.y,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
+    ents.push({y:hero.y,f:()=>{x.save();
+      x.translate(hero.x,hero.y);
+      x.scale(SCALE862/148,SCALE862/148);
+      x.translate(-hero.x,-hero.y);
+      drawHeroRing();drawHero(heroAlpha);x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
+    for(const r of L.g.solids)
+      ents.push({y:py862(r[3]),f:()=>depthPiece862(b,r)});
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>e.f());
     const pulse=5+Math.sin(T*5)*3;
     x.save();
     x.strokeStyle=near&&near.type==='exit'
       ?'#ffe27a':'rgba(255,215,94,.62)';
     x.lineWidth=5;x.shadowColor=b.acc;x.shadowBlur=18;
-    x.beginPath();x.ellipse(z.cx,1668,76+pulse,23+pulse*.3,0,0,7);
+    x.beginPath();x.ellipse(L.exit[0],1668,76+pulse,23+pulse*.3,0,0,7);
     x.stroke();x.restore();
-    if(inY(1612))label(z.cx,1612,'⬇️ خروج',b.acc,20,true);
+    if(inY(1612))label(L.exit[0],1612,'⬇️ خروج',b.acc,20,true);
   };
-  const prevSolid848=solidAt;
+  const prevSolid862=solidAt;
   solidAt=function(px,py){
-    if(scene==='in'&&curB&&!curB.settlement&&ROOM[curB.id])
-      return solid848(px,py,curB);
-    return prevSolid848(px,py);
+    if(scene==='in'&&curB&&!curB.settlement&&GEO11[curB.id])
+      return solid862(px,py,curB);
+    return prevSolid862(px,py);
   };
-  const prevFindNear848=findNear;
+  const prevFindNear862=findNear;
   findNear=function(){
-    if(scene==='in'&&curB&&!curB.settlement&&ROOM[curB.id]&&
+    if(scene==='in'&&curB&&!curB.settlement&&GEO11[curB.id]&&
        !entranceAnim){
-      const L=layout848(curB),g=guestPos848(curB);
-      if(hero.y>1500||dist(hero.x,hero.y,L.exit[0],1660)<220)
+      const L=layout862(curB),g=guestPos862(curB);
+      if(hero.y>1580||dist(hero.x,hero.y,L.exit[0],1660)<210)
         return{type:'exit',tx:L.exit[0],ty:1628,
           label:'⬇️ خروج از '+curB.name};
-      const dk=dist(hero.x,hero.y,L.keeper[0],L.keeper[1]);
+      const dk=dist(hero.x,hero.y,L.keeper[0],L.keeper[1]+92);
       const dg=dist(hero.x,hero.y,g.x,g.y);
       const de=dist(hero.x,hero.y,L.exit[0],1660);
-      if(dk<250&&dk<=dg)return{type:'keeper',tx:L.keeper[0],
-        ty:L.keeper[1]+64,label:'✋ صحبت با '+curB.npc};
+      if(dk<230&&dk<=dg)return{type:'keeper',tx:L.keeper[0],
+        ty:L.keeper[1]+92,label:'✋ صحبت با '+curB.npc};
       if(dg<230)return{type:'guest721',tx:g.x,ty:g.y+56,
         label:'✋ صحبت با '+guestOf721(curB).name};
       if(de<300)return{type:'exit',tx:L.exit[0],ty:1628,
         label:'⬇️ خروج از '+curB.name};
       const far=dk<=dg&&dk<=de
-        ?{type:'keeper',tx:L.keeper[0],ty:L.keeper[1]+64,
+        ?{type:'keeper',tx:L.keeper[0],ty:L.keeper[1]+92,
           label:'🚶 رفتن پیش '+curB.npc}
         :dg<=de?{type:'guest721',tx:g.x,ty:g.y+56,
           label:'🚶 رفتن پیش '+guestOf721(curB).name}
@@ -245,44 +200,40 @@
           label:'🚶 رفتن به خروج '+curB.name};
       far.far=true;return far;
     }
-    return prevFindNear848();
+    return prevFindNear862();
   };
-  const prevDrawMini848=drawMini;
+  const prevDrawMini862=drawMini;
   drawMini=function(){
-    prevDrawMini848();
-    if(scene!=='in'||!curB||curB.settlement||!ROOM[curB.id])return;
+    prevDrawMini862();
+    if(scene!=='in'||!curB||curB.settlement||!GEO11[curB.id])return;
     const el=document.getElementById('miniCv');if(!el)return;
-    const m=el.getContext('2d'),L=layout848(curB),z=L.z,g=guestPos848(curB);
+    const m=el.getContext('2d'),L=layout862(curB),z=L.z,g=guestPos862(curB);
     const X=v=>14+v/z.w*272,Y=v=>38+v/1760*184;
     m.save();m.direction='rtl';m.textAlign='center';
     m.fillStyle='rgba(20,16,24,.92)';m.fillRect(8,30,284,202);
     m.strokeStyle=curB.acc;m.lineWidth=3;m.strokeRect(8,30,284,202);
     m.fillStyle='rgba(255,207,122,.95)';
-    for(const p of L.props){m.beginPath();
-      m.arc(X(p.x),Y(p.y),5,0,7);m.fill()}
-    m.fillStyle='rgba(122,90,50,.95)';
-    m.fillRect(X(L.counter.x-L.counter.w/2),Y(L.counter.top),
-      X(L.counter.x+L.counter.w/2)-X(L.counter.x-L.counter.w/2),
-      Math.max(7,Y(L.counter.y)-Y(L.counter.top)));
+    for(const r of L.g.solids)m.fillRect(X(px862(r[0])),Y(py862(r[1])),
+      X(px862(r[2]))-X(px862(r[0])),
+      Math.max(4,Y(py862(r[3]))-Y(py862(r[1]))));
     m.font='900 15px Vazirmatn,Tahoma';m.lineWidth=5;
     m.strokeStyle='rgba(10,8,20,.95)';
     const tag=(px,py,t,c)=>{m.strokeText(t,px,py);
       m.fillStyle=c;m.fillText(t,px,py)};
-    tag(X(L.counter.x),Y(L.counter.y)+5,'پیشخوان','#ffd75e');
     tag(X(L.keeper[0]),Y(L.keeper[1])-14,curB.npc,'#ffe9a8');
     tag(X(g.x),Y(g.y)-16,guestOf721(curB).name,'#e6d7ff');
     m.fillStyle='rgba(122,255,168,.9)';
-    m.fillRect(X(z.cx-90),Y(1628),X(z.cx+90)-X(z.cx-90),10);
-    tag(X(z.cx),Y(1660)-16,'خروج','#9fe8ff');
+    m.fillRect(X(L.exit[0]-90),Y(1628),X(L.exit[0]+90)-X(L.exit[0]-90),10);
+    tag(X(L.exit[0]),Y(1660)-16,'خروج','#9fe8ff');
     m.fillStyle='#ff3b30';m.beginPath();
     m.arc(X(hero.x),Y(hero.y),7,0,7);m.fill();
     m.strokeStyle='#fff';m.lineWidth=2;m.stroke();
     m.restore();
   };
-  window.__cityInteriors848={buildings:Object.keys(ROOM).length,
-    separateEntities:true,actualPieces:true,exactCoordinates:true,
-    flatPhotoOnly:false,
-    genericProps:false,oneLayoutTable:true,animeV207Scale148:true,
-    richCityV291Applied:false,newSql:false,extraButton:false,
-    layout:layout848,solid:solid848,guestPos:guestPos848};
+  window.__cityInteriors862={buildings:Object.keys(GEO11).length,
+    geometry862:true,geo11:GEO11,scale862:SCALE862,
+    duplicatePiecesDeleted:true,flatPhotoOnly:false,
+    genericProps:false,richCityV291Applied:false,newSql:false,
+    extraButton:false,layout:layout862,solid:solid862,
+    guestPos:guestPos862};
 })();
