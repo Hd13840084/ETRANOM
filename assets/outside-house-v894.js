@@ -265,7 +265,7 @@
       const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
       const sw=Math.min(1408,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
       if(sw>0&&sh>0){
-        x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+        x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v939 sharp like city */;
         x.drawImage(im,sx/1408*im.naturalWidth,
           sy/1760*im.naturalHeight,sw/1408*im.naturalWidth,
           sh/1760*im.naturalHeight,sx,sy,sw,sh);
@@ -307,7 +307,7 @@
            direct crop, depth-sorted by furniture baseline */
         const fy=r[3]-(r[3]-r[1])*.42;
         x.save();x.imageSmoothingEnabled=true;
-        x.imageSmoothingQuality='medium';
+        x.imageSmoothingQuality='high' /* v939 sharp like city */;
         x.drawImage(im,r[0]*im.naturalWidth,fy*im.naturalHeight,
           (r[2]-r[0])*im.naturalWidth,(r[3]-fy)*im.naturalHeight,
           px894(r[0]),py894(fy),(r[2]-r[0])*1408,(r[3]-fy)*1760);

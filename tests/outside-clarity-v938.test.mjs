@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-clarity-v938/);
+assert.match(idx,/2026-12-24-outside-clarity-v939/);
 assert.match(idx,/outside-clarity-v938\.js\?v=938/);
-assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.8:1\)/);
-assert.match(idx,/DPR=Math\.min\(devicePixelRatio\|\|1,2\)\*perfScale/);
-assert.match(idx,/budget=W\*H>1200000\?1700000:2400000/);
-assert.match(idx,/_floor=W\*H>1200000\?\.5:\.65/);
+assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.9:1\)/);
+assert.match(idx,/DPR=Math\.min\(devicePixelRatio\|\|1,2\.75\)\*perfScale/);
+assert.match(idx,/budget=W\*H>1200000\?2200000:3400000/);
+assert.match(idx,/_floor=W\*H>1200000\?\.65:\.85/);
 assert.ok(!idx.includes("devicePixelRatio||1,1.25"),'retina blur cap deleted');
 assert.ok(!idx.includes("imageSmoothingQuality='low'"),'no low smoothing in index');
 for(const f of ['assets/env-props-v235.js','assets/map-root-v820.js',
@@ -23,12 +23,12 @@ assert.match(v937,/miniStatic937\.width=600;miniStatic937\.height=464/);
 assert.match(v937,/setTransform\(2,0,0,2,0,0\)/);
 /* functional: retina phone canvas near device pixels */
 const rs=(W,H,dprDev,perf)=>{
-  let DPR=Math.min(dprDev,2)*perf;
-  const budget=W*H>1200000?1700000:2400000,px=W*H*DPR*DPR;
-  if(px>budget)DPR=Math.max(W*H>1200000?.55:.75,DPR*Math.sqrt(budget/px));
+  let DPR=Math.min(dprDev,2.75)*perf;
+  const budget=W*H>1200000?2200000:3400000,px=W*H*DPR*DPR;
+  if(px>budget)DPR=Math.max(W*H>1200000?.7:.9,DPR*Math.sqrt(budget/px));
   return Math.round(W*DPR)*Math.round(H*DPR)};
 assert.ok(rs(390,844,3,1)>1200000,'phone retina canvas >1.2M px');
-assert.ok(rs(1920,1080,1,.8)<=1700000,'large within budget');
+assert.ok(rs(1920,1080,1,.9)<=2200000,'large within budget');
 for(const m of idx.matchAll(/<script>([\s\S]*?)<\/script>/g))
   new Function(m[1]);
 console.log('outside-clarity-v938 ok');

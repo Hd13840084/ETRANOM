@@ -235,7 +235,7 @@
     else if(hero.y<base-4&&hero.y>base-h&&
       Math.abs(hero.x-(q.x+cxOff))<w*.46)
       x.globalAlpha=.42; /* hero readable behind house, city method */
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v939 sharp like city */;
     /* v906 roof top-aligned over walls, never pasted at base;
        v907 reveal crops the real piece course by course from
        its base/eave upward, never a finished-photo pop-in */

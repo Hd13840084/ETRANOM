@@ -97,7 +97,7 @@
     x.lineTo(WX-WW/2,WY-24);x.lineTo(WX-WW/2,WY-WH+92);
     x.closePath();x.clip();
     if(hero.y<WY-40&&Math.abs(hero.x-WX)<WW/2)x.globalAlpha=.72;
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v939 sharp like city */;
     /* actual Rootwood carpentry building piece */
     x.drawImage(img,185,605,360,340,WX-WW/2,WY-WH,WW,WH);
     x.restore();

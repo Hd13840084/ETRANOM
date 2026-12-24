@@ -111,10 +111,10 @@
     if(!plateStone917||typeof plateReady!=='function'||
        !plateReady(plateStone917))return null;
     const c=document.createElement('canvas');
-    c.width=90;c.height=135;
+    c.width=180;c.height=270; /* v939 2x stone tile */
     const g=c.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(plateStone917,680,280,60,90,0,0,90,135);
+    g.drawImage(plateStone917,680,280,60,90,0,0,180,270);
     tile917=c;return c;
   }
   function fillStone917(x0,y0,x1,y1){
@@ -126,14 +126,14 @@
        not hundreds of transformed drawImage calls per frame */
     if(!tile._pat917){
       const pc=document.createElement('canvas');
-      pc.width=180;pc.height=270;const pg=pc.getContext('2d');
-      pg.drawImage(tile,0,0);pg.save();pg.translate(180,0);
-      pg.scale(-1,1);pg.drawImage(tile,0,0);pg.restore();
-      pg.save();pg.translate(0,270);pg.scale(1,-1);
-      pg.drawImage(tile,0,0);pg.restore();
-      pg.save();pg.translate(180,270);pg.scale(-1,-1);
-      pg.drawImage(tile,0,0);pg.restore();
-      tile._pat917=x.createPattern(pc,'repeat');
+      pc.width=360;pc.height=540; /* v939 2x mirrored pattern */const pg=pc.getContext('2d');
+      pg.drawImage(tile,0,0,180,270);pg.save();pg.translate(360,0);
+      pg.scale(-1,1);pg.drawImage(tile,0,0,180,270);pg.restore();
+      pg.save();pg.translate(0,540);pg.scale(1,-1);
+      pg.drawImage(tile,0,0,180,270);pg.restore();
+      pg.save();pg.translate(360,540);pg.scale(-1,-1);
+      pg.drawImage(tile,0,0,180,270);pg.restore();
+      tile._pat917=x.createPattern(pc,'repeat');if(tile._pat917.setTransform)tile._pat917.setTransform(new DOMMatrix().scale(.5)); /* v939 pattern world size unchanged */
     }
     x.save();x.fillStyle=tile._pat917;
     x.fillRect(x0,y0,x1-x0,y1-y0);x.restore();

@@ -315,7 +315,7 @@
       x.save();
       if(hero.y<base-4&&hero.y>base-h&&Math.abs(hero.x-q.x)<w*.46)
         x.globalAlpha=.42; /* hero readable behind house, city method */
-      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v939 sharp like city */;
       x.drawImage(piece,q.x-w/2,base-h,w,h);
       x.restore();
     }

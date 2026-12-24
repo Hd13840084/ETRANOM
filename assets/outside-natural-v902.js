@@ -159,10 +159,10 @@
   function maskedYard902(spec,mine){
     const key=spec+'|'+(mine?1:0);
     if(yardMask902.has(key))return yardMask902.get(key);
-    const tile=tile902(spec,CROP902[spec][1],144,144);
+    const tile=tile902(spec,CROP902[spec][1],288,288); /* v939 2x yard cache */
     if(!tile)return null;
-    const c=document.createElement('canvas');c.width=470;c.height=386;
-    const g=c.getContext('2d');
+    const c=document.createElement('canvas');c.width=940;c.height=772;
+    const g=c.getContext('2d');g.scale(2,2);
     fillTileOn902(g,tile,0,0,470,386,144,144);
     if(mine){g.globalAlpha=.12;g.fillStyle='#ffd75e';g.fillRect(0,0,470,386);g.globalAlpha=1}
     g.globalCompositeOperation='destination-in';
@@ -185,10 +185,10 @@
   let pathMask902=null;
   function maskedPath902(){
     if(pathMask902)return pathMask902;
-    const road=tile902('city',ROAD902,90,135);
+    const road=tile902('city',ROAD902,180,270); /* v939 2x path cache */
     if(!road)return null;
-    const c=document.createElement('canvas');c.width=68;c.height=132;
-    const g=c.getContext('2d');
+    const c=document.createElement('canvas');c.width=136;c.height=264;
+    const g=c.getContext('2d');g.scale(2,2);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.beginPath();g.moveTo(0,131);g.lineTo(12,0);
     g.lineTo(56,0);g.lineTo(68,131);g.closePath();g.clip();
     g.drawImage(road,0,0,68,132);
@@ -206,13 +206,13 @@
     const spec=DISTRICT902[d-1];
     const yard=maskedYard902(spec,mine);
     /* v903 soft-edged actual garden plate, never a hard oval board */
-    if(yard){x.save();x.globalAlpha=.46;/* v919 yard soft, no hard oval/seam */x.drawImage(yard,q.x-235,q.y-193);x.restore()}
+    if(yard){x.save();x.globalAlpha=.46;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v939 2x yard blit */
     else{x.fillStyle=mine?'rgba(255,215,94,.30)':'rgba(214,178,110,.34)';
       x.beginPath();x.ellipse(q.x,q.y,235,193,0,0,7);x.fill()}
     /* entrance path: same city stone, feathered sides, gate
        centre open, one cached blit, main canvas never erased */
     const path=maskedPath902();
-    if(path)x.drawImage(path,q.x-34,q.y+34);
+    if(path){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(path,q.x-34,q.y+34,68,132);x.restore()} /* v939 2x path blit */
     else{x.fillStyle='#c8b088';x.beginPath();
       x.moveTo(q.x-34,q.y+165);x.lineTo(q.x-22,q.y+34);
       x.lineTo(q.x+22,q.y+34);x.lineTo(q.x+34,q.y+165);
@@ -231,17 +231,17 @@
     const key=cx+','+cy+'|'+readySig902();
     let c=chunks902.get(key);
     if(c){chunks902.delete(key);chunks902.set(key,c);return c}
-    c=document.createElement('canvas');c.width=c.height=1024+192;
+    c=document.createElement('canvas');c.width=c.height=(1024+192)*1.5; /* v939 ground chunk supersampled 1.5x like city plate */
     const g=c.getContext('2d');const prevX=x;x=g;
-    g.translate(-(cx-96),-(cy-96));
+    g.scale(1.5,1.5);g.translate(-(cx-96),-(cy-96));
     try{renderGround902(cx-96,cy-96,cx+1120,cy+1120);
       renderRoads902(cx-96,cy-96,cx+1120,cy+1120)}
     finally{x=prevX}
     chunks902.set(key,c);
-    while(chunks902.size>12)chunks902.delete(chunks902.keys().next().value);
+    while(chunks902.size>8)chunks902.delete(chunks902.keys().next().value); /* v939 1.5x chunk memory bound */
     return c}
   drawGround=function(vx0,vy0,vx1,vy1){
-    roadsDone902=true;x.imageSmoothingEnabled=false;
+    roadsDone902=true;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* v939 supersampled ground */
     /* v937 root: drawOutside passes a rect expanded by
        260/320px for entities, so ground used to build/blit up
        to 9 full 1216px chunks against an 8-entry LRU: at a
@@ -263,8 +263,8 @@
         const ix0=Math.max(dx,ex0),iy0=Math.max(dy,ey0);
         const ix1=Math.min(dx+1216,ex1),iy1=Math.min(dy+1216,ey1);
         if(ix1<=ix0||iy1<=iy0)continue;
-        x.drawImage(chunk902(cx,cy),ix0-dx,iy0-dy,
-          ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
+        x.drawImage(chunk902(cx,cy),(ix0-dx)*1.5,(iy0-dy)*1.5,
+          (ix1-ix0)*1.5,(iy1-iy0)*1.5,ix0,iy0,ix1-ix0,iy1-iy0);
       }
     x.imageSmoothingEnabled=true};
   drawRoads=function(vx0,vy0,vx1,vy1){
