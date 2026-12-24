@@ -4,8 +4,8 @@ const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-natural-v903.js',import.meta.url),'utf8');
 const ground=fs.readFileSync(new URL('../assets/outside-natural-v902.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-fps-collision-house-v905/);
-assert.match(idx,/FPS — • v905/);
+assert.match(idx,/2026-12-24-outside-house-construction-v906/);
+assert.match(idx,/FPS — • v906/);
 assert.match(idx,/outside-natural-v903\.js\?v=903/);
 assert.match(idx,/outside-rich-v223\.js\?v=903/);
 /* actual plate water/farm + approved env fence, procedural deleted */

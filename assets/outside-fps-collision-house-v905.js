@@ -15,7 +15,11 @@
    platform + stone path + gate are one open corridor to the
    measured door, garden beds flanking the path are soft ground,
    and construction posts/scaffold/material piles are exact
-   footprints that never seal the entrance. No extra button,
+   footprints that never seal the entrance. v906: construction
+   cache key includes delivered materials, the live label shows
+   delivered progress, and from the walls stage the threshold
+   itself is solid so the hero stops at the platform instead
+   of walking into the unfinished body. No extra button,
    no new state, no new SQL, rich-city v291 NOT applied. */
 (function(){
   const cache905=new Map();
@@ -152,7 +156,10 @@
        S.houseBuild.complete||!S.houseBuild.type)return;
     const b=S.houseBuild,q=plotPos(b.district,b.plot);
     if(dist(hero.x,hero.y,q.x,q.y)>1100)return;
+    const deliveredSig906=Object.keys(b.delivered||{}).sort()
+      .map(k=>k+':'+b.delivered[k]).join(',');
     const key='build|'+b.district+'|'+b.plot+'|'+b.type+'|'+b.stage+
+      '|'+deliveredSig906+
       '|'+readySig905()+'|'+night905()+'|'+behind905(q,b.type);
     const c=cached905(key,700,820,g=>{
       g.translate(-(q.x-350),-(q.y-560));
@@ -163,8 +170,17 @@
     x.imageSmoothingEnabled=true;
     const g=typeof window.__houseGeom904==='function'?
       window.__houseGeom904(b.type):{h:260};
+    let progress906='';
+    if(typeof houseStageMats==='function'){
+      const mats=houseStageMats(b.type,Math.min(5,b.stage+1));
+      const need=mats.reduce((a,m)=>a+m.n,0);
+      const got=mats.reduce((a,m)=>a+
+        Math.min(m.n,(b.delivered||{})[m.key]||0),0);
+      if(need>0)progress906=' — مواد '+fa(got)+' از '+fa(need);
+    }
     label(q.x,q.y+2-g.h,'🏗️ '+HOUSE_TYPES[b.type-1]+
-      ' — مرحله '+fa(Math.min(5,b.stage+1))+' از ۵','#ffd75e',20,true);
+      ' — مرحله '+fa(Math.min(5,b.stage+1))+' از ۵'+progress906,
+      '#ffd75e',20,true);
   };
   /* --- depth-extra + env entity lists memoised per camera cell --- */
   const prevDepth905=window.__depthExtra852;
@@ -222,7 +238,10 @@
       if(pq&&Math.abs(px-pq.x)<=190&&Math.abs(py-pq.y)<=190){
         const st=plotState905(pq.district,pq.plot);
         const fx=px-pq.x,fy=py-pq.y;
-        if((st.type>0||st.building>=0)&&Math.abs(fx)<46&&
+        if(st.building>=2&&Math.abs(fx)<46&&fy>=-2&&fy<34){
+          result=true; /* v906 walls-stage threshold solid: hero
+            stops at the platform, never inside the unfinished body */
+        }else if((st.type>0||st.building>=0)&&Math.abs(fx)<46&&
            fy>=-2&&fy<=182){
           /* entrance platform + stone path + gate: one open
              corridor to the measured door; only a person blocks */
@@ -251,6 +270,8 @@
     visiblePlotsOnly:true,entrancePlatformOpen:true,
     stonePathGateOpen:true,gardenBedSoft:true,
     constructionFootprintsExact:true,entranceOpeningKept:true,
+    deliveredCacheKey906:true,deliveredLabel906:true,
+    constructionThreshold906:true,
     labelsLive:true,heroBehindFadeKeyed:true,
     extraButton:false,newSql:false,richCityV291Applied:false,
     cacheSize:()=>cache905.size};
