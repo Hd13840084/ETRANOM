@@ -7,7 +7,7 @@ const ground=read('assets/outside-natural-v902.js');
 const rich=read('assets/outside-rich-v223.js');
 const env=read('assets/env-props-v235.js');
 const labels=read('assets/map-root-v820.js');
-assert.match(idx,/2026-12-24-outside-live-faults-v945/);
+assert.match(idx,/2026-12-24-outside-city-detail-v946/);
 assert.match(idx,/outside-districts-identity-v911.js\?v=912/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.doesNotMatch(idx,/<div id="fps">FPS — • v911<\/div>/);
