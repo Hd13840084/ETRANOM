@@ -323,7 +323,8 @@
       m.fillStyle=c;m.fillText(t,px,py)};
     tag(X(L.keeper[0]),Y(L.keeper[1])-14,'نگهبان','#ffd75e');
     const g=guestPos919(curB.district,curB.quarter);
-    tag(X(g.x),Y(g.y)-16,'همسایه','#e6d7ff');
+    m.fillStyle='#e6d7ff';m.beginPath();
+    m.arc(X(g.x),Y(g.y),6,0,7);m.fill(); /* v933 dot, no overlap */
     m.fillStyle='rgba(122,255,168,.9)';
     m.fillRect(X(L.exit[0]-90),Y(1628),
       X(L.exit[0]+90)-X(L.exit[0]-90),10);

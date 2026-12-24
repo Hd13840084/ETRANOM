@@ -33,7 +33,7 @@
   }
   function bench928(d,q){
     const a=halls.hall(d,q);
-    return{x:a.ring.x+132,y:a.baseY+234,rx:44,ry:17,
+    return{x:a.ring.x+132,y:a.baseY+234,rx:52,ry:20, /* v933 bench readable */
       district:d,quarter:q,accent:a.accent,
       seed:d*7307+q*811};
   }
@@ -114,7 +114,7 @@
     const sway=Math.sin(phase*Math.PI*2);
     if(typeof drawFrame==='function'&&
        typeof npcGrounded!=='undefined')
-      drawFrame(npcGrounded,base,m.x,m.y+Math.abs(sway)*3,112,1,1,
+      drawFrame(npcGrounded,base,m.x,m.y+Math.abs(sway)*3,128,1,1, /* v933 artisan body readable */
         .025*sway,{cols:19,cell:160,phase,
           moving:false,sway});
     if(dist(hero.x,hero.y,m.x,m.y)<520){

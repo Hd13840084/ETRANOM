@@ -3,21 +3,21 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-hall-cat-v932/);
-assert.match(idx,/outside-hall-gathering-craft-v928\.js\?v=928"><\/script><script defer src="assets\/outside-live-faults-v929\.js\?v=929"><\/script>/);
-for(const f of ['assets/map-root-v820.js?v=929',
-  'assets/outside-natural-v902.js?v=929',
+assert.match(idx,/2026-12-24-outside-live-faults-v933/);
+assert.match(idx,/outside-hall-gathering-craft-v928\.js\?v=933"><\/script><script defer src="assets\/outside-live-faults-v929\.js\?v=933"><\/script>/);
+for(const f of ['assets/map-root-v820.js?v=933',
+  'assets/outside-natural-v902.js?v=933',
   'assets/outside-live-faults-v918.js?v=929',
-  'assets/outside-hall-interiors-v919.js?v=929',
-  'assets/outside-hall-neighbours-v921.js?v=929'])
+  'assets/outside-hall-interiors-v919.js?v=933',
+  'assets/outside-hall-neighbours-v921.js?v=933'])
   assert.ok(idx.includes(f),f);
 const cache=read('assets/outside-live-faults-v918.js');
 assert.match(cache,/return cache918\.slice\(\)/);
 assert.match(read('assets/map-root-v820.js'),/seen929/);
 assert.match(read('assets/outside-hall-neighbours-v921.js'),
-  /v929 soft gathering ground/);
+  /v933 soft ground/);
 assert.match(read('assets/outside-natural-v902.js'),
-  /v929 larger lawn tile/);
+  /v933 larger lawn tile/);
 assert.match(read('assets/outside-hall-interiors-v919.js'),
   /v929 never through hall wall/);
 const mod=read('assets/outside-live-faults-v929.js');
@@ -43,13 +43,13 @@ ctx.window.__depthExtra852=()=>{
 for(let i=0;i<5;i++)
   assert.equal(ctx.window.__depthExtra852().length,2,
     'depth list must not grow per frame');
-/* functional: v929 dedupe + cap */
+/* functional: v933 cheap viewport guard keeps near pieces, no cap */
 const dup={y:5,x:5,piece:true,f:function drawA(){}};
-const ctx2={window:{},console,hero:{x:0,y:0}};
+const ctx2={window:{},console,scene:'outside',hero:{x:0,y:0}};
 ctx2.window.__depthExtra852=()=>[dup,{...dup},
   {y:5,x:5,piece:true,f:function drawB(){}}];
 vm.createContext(ctx2);
 vm.runInContext(mod,ctx2);
-assert.equal(ctx2.window.__depthExtra852().length,2);
-assert.equal(ctx2.window.__outsideLiveFaults929.depthCap,760);
+assert.equal(ctx2.window.__depthExtra852().length,3);
+assert.equal(ctx2.window.__outsideLiveFaults929.depthCap,0);
 console.log('v929 ok');

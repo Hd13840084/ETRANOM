@@ -21,7 +21,7 @@
   function well931(d,q){
     const a=halls.hall(d,q);
     return{district:d,quarter:q,accent:a.accent,
-      x:a.x+a.dir*(a.w/2+126),y:a.baseY+138,rx:44,ry:17,
+      x:a.x+a.dir*(a.w/2+126),y:a.baseY+138,rx:56,ry:21, /* v933 well body readable */
       seed:d*1031+q*149};
   }
   function solid931(px,py,d,q){
@@ -109,7 +109,7 @@
     x.beginPath();
     x.ellipse(s.x+sway,s.y-52,11,3.4,0,0,7);x.fill();
     x.restore();
-    if(dist(hero.x,hero.y,s.x,s.y)<430&&
+    if(dist(hero.x,hero.y,s.x,s.y)<520&&
        typeof label==='function')
       label(s.x,s.y-146,
         (near&&near.type==='outsideHallWell931'&&

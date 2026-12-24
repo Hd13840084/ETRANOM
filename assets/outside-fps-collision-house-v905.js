@@ -193,11 +193,16 @@
     const key=scene+'|'+Math.floor(hero.x/300)+'|'+
       Math.floor(hero.y/300);
     const now=Date.now();
+    /* v933 ROOT: upper depth wrappers push into the returned
+       array. Handing out the cached array itself made every
+       rebuild append another copy of fence/hall/ring/props,
+       stacking translucent pieces opaque over bodies/hero and
+       collapsing FPS. Always hand out a copy. */
     if(depthMemo905.key===key&&now-depthMemo905.at<250)
-      return depthMemo905.rows;
+      return depthMemo905.rows.slice();
     const rows=prevDepth905()||[];
     depthMemo905={key,at:now,rows};
-    return rows;
+    return rows.slice();
   };
   const prevEnv905=typeof envDepthEntities==='function'?
     envDepthEntities:null;
@@ -206,11 +211,15 @@
     const key=scene+'|'+Math.floor(cam.x/300)+'|'+
       Math.floor(cam.y/300)+'|'+perfScale;
     const now=Date.now();
-    if(envMemo905.key===key&&now-envMemo905.at<250)
-      return envMemo905.rows;
+    /* v933 same cache-mutation root for env rows; keep the
+       collision key set attached to the copy. */
+    if(envMemo905.key===key&&now-envMemo905.at<250){
+      const hit905=envMemo905.rows.slice();
+      hit905.keys894=envMemo905.rows.keys894;return hit905}
     const rows=prevEnv905(cam)||[];
     envMemo905={key,at:now,rows};
-    return rows;
+    const copy905=rows.slice();copy905.keys894=rows.keys894;
+    return copy905;
   };
   /* --- collision: open platform/path/garden, exact construction,
      memoised answers for sim steps + cats + routing probes --- */

@@ -89,13 +89,13 @@
       const ix1=Math.min(r.x+r.w,vx1),iy1=Math.min(r.y+r.h,vy1);
       if(ix1<=ix0||iy1<=iy0)continue;
       const spec=DISTRICT902[d-1];
-      const tile=tile902(spec,CROP902[spec][0],384,384); /* v929 larger lawn tile, less mirror repeat */
+      const tile=tile902(spec,CROP902[spec][0],512,512); /* v933 larger lawn tile, less mirror seam */
       x.save();x.beginPath();x.rect(ix0,iy0,ix1-ix0,iy1-iy0);x.clip();
       /* v911 actual lawn texture at half strength over bright
          base: full-strength mirrored crop made bright/dark
          squares; texture stays, square contrast is gone */
-      x.globalAlpha=.10; /* v929 lawn texture faint, no kaleidoscope/mirror squares */
-      if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,384,384);
+      x.globalAlpha=.05; /* v933 lawn texture faint, no kaleidoscope/mirror seam */
+      if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,512,512);
       x.globalAlpha=1;
       /* v911 light district identity accent, never a dark wash */
       x.fillStyle=['rgba(87,196,106,.07)','rgba(255,158,203,.07)',

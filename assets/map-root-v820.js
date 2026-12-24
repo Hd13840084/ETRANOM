@@ -420,7 +420,8 @@
       if(seen929.has(k))return false;seen929.add(k);return true}) /* v929 same plate once per frame */
       .filter(l=>(l.d<620||l.text===heroName)&&
       (!l.text.includes('گربه')||l===nearestCat)) /* v903 label FPS */
-      .sort((a,b)=>(b.text===heroName)-(a.text===heroName)||a.d-b.d);
+      .sort((a,b)=>(b.text===heroName)-(a.text===heroName)||a.d-b.d)
+      .slice(0,28); /* v933 label cap: hero+nearest only, FPS */
     labelQueue.length=0;
     for(const l of items){
       const isHero=l.text===heroName;

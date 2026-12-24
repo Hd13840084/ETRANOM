@@ -108,7 +108,7 @@
        typeof npcAnim!=='undefined'){
       const frame=p.walking?
         43+(Math.floor(p.phase*2)%2):44;
-      drawFrame(npcAnim,frame,p.x,p.y,72,p.dir,1,
+      drawFrame(npcAnim,frame,p.x,p.y,88,p.dir,1, /* v933 cat body readable */
         p.walking?Math.max(0,Math.sin(p.phase*Math.PI))*1.6:
           Math.sin(t*1.1+c.seed)*.45,
         p.walking?.018*p.dir:0,

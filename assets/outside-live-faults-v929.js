@@ -19,24 +19,32 @@
    Eron resources untouched. */
 (function(){
   const prevDepth929=window.__depthExtra852;
-  if(prevDepth929)window.__depthExtra852=function(){
-    const list=prevDepth929()||[];
-    const seen=new Set(),out=[];
-    for(const e of list){
+  let lastStats933={input:0,output:0};
+  window.__depthExtra852=function(){
+    const out=prevDepth929?prevDepth929():[];
+    if(scene!=='outside')return out;
+    /* v933 cheap guard: no String(closure) per entity per frame
+       and no nearest-cap that could cut the hall body, well,
+       notice board, neighbours or artisan bench. Ground pieces
+       (y=-1e9+...) near the camera are kept; only far
+       off-camera depth extras are dropped. Duplicate stacking
+       itself is fixed at the v905 cache root. */
+    const kept=[];
+    for(const e of out){
       if(!e||typeof e.f!=='function')continue;
-      const k=Math.round(e.y||0)+'|'+Math.round(e.x||0)+
-        '|'+String(e.f).slice(0,90); /* same wrapper, same place = duplicate */
-      if(seen.has(k))continue;
-      seen.add(k);out.push(e);
+      const ground=e.y<-1e8;
+      const dx=Math.abs((e.x||hero.x)-hero.x);
+      const dy=ground?0:Math.abs(e.y-hero.y);
+      if(dx>1050||dy>820)continue;
+      kept.push(e);
     }
-    if(out.length>760&&typeof hero!=='undefined')
-      out.sort((a,b)=>
-        ((a.x-hero.x)**2+(a.y-hero.y)**2)-
-        ((b.x-hero.x)**2+(b.y-hero.y)**2)).length=760;
-    return out;
+    lastStats933={input:out.length,output:kept.length};
+    return kept;
   };
   window.__outsideLiveFaults929={
-    depthCacheCopy:true,depthDedupe:true,depthCap:760,
+    depthCacheCopy:true,depthDedupe:true,depthCap:0,
+    cheapViewportGuard933:true,cacheMutationRootFixed933:true,
+    stats933:()=>lastStats933,
     tripleNamesFixed:true,bodiesVisible:true,
     gatheringRingSoft:true,ghostStackingFixed:true,
     heroBehindFenceReadable:true,grassMirrorSoft:true,

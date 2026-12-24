@@ -102,12 +102,9 @@
   }
   function drawGatheringGround921(a){
     x.save();
-    x.fillStyle='rgba(255,233,168,.10)'; /* v929 soft gathering ground, not a UI ellipse */
+    x.fillStyle='rgba(255,233,168,.06)'; /* v933 soft ground, no UI ring */
     x.beginPath();
-    x.ellipse(a.ring.x,a.baseY+150,118,37,0,0,7);x.fill();
-    x.strokeStyle=a.accent;x.globalAlpha=.32;x.lineWidth=2.5; /* v929 faint identity rim */
-    x.beginPath();
-    x.ellipse(a.ring.x,a.baseY+150,112,34,0,0,7);x.stroke();
+    x.ellipse(a.ring.x,a.baseY+150,104,30,0,0,7);x.fill();
     x.restore();
   }
   function drawNeighbour921(d,q){

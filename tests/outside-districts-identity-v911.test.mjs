@@ -7,7 +7,7 @@ const ground=read('assets/outside-natural-v902.js');
 const rich=read('assets/outside-rich-v223.js');
 const env=read('assets/env-props-v235.js');
 const labels=read('assets/map-root-v820.js');
-assert.match(idx,/2026-12-24-outside-hall-cat-v932/);
+assert.match(idx,/2026-12-24-outside-live-faults-v933/);
 assert.match(idx,/outside-districts-identity-v911.js\?v=912/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.doesNotMatch(idx,/<div id="fps">FPS — • v911<\/div>/);
@@ -27,7 +27,7 @@ assert.match(mod,/newSql:false/);
 assert.match(mod,/richCityV291Applied:false/);
 /* bright natural ground, square contrast deleted */
 assert.match(ground,/#8fce57/);
-assert.match(ground,/x\.globalAlpha=\.10/);
+assert.match(ground,/x\.globalAlpha=\.05/);
 assert.match(ground,/squareContrastDeleted911:true/);
 assert.match(ground,/districtAccent911:true/);
 /* hero readable, shadows only with objects */

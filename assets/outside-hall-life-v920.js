@@ -215,8 +215,7 @@
     const rp=residentPos920(curB.district,curB.quarter);
     m.fillStyle='#e6d7ff';m.beginPath();
     m.arc(X(rp.x),Y(rp.y),6,0,7);m.fill();
-    m.strokeText('همسایه',X(rp.x),Y(rp.y)-12);
-    m.fillStyle='#e6d7ff';m.fillText('همسایه',X(rp.x),Y(rp.y)-12);
+    m.fillStyle='#e6d7ff';m.beginPath();m.arc(X(rp.x),Y(rp.y),6,0,7);m.fill(); /* v933 dot, no minimap overlap */
     m.restore();
   };
   window.__outsideHallLife920={

@@ -148,11 +148,8 @@
       0,0,7);x.clip();
     fillStone917(x0,y0,x1,y1);
     x.restore();
-    x.save();
-    x.globalAlpha=.85;x.strokeStyle=a.accent;x.lineWidth=5;
-    x.beginPath();x.ellipse(a.ring.x,(y0+y1)/2,106,(y1-y0)/2-8,
-      0,0,7);x.stroke();
-    x.restore();
+    /* v933 no huge accent ellipse outline over fences/ground:
+       stone forecourt only, entrance gold ring stays small. */
   }
   function drawHall917(a){
     const img=plate917(a.spec[0]);

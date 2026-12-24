@@ -111,9 +111,8 @@
       /* return gate / plaza direction when in a southern district */
       if(d>5){tag(150,220,'دروازه شهر خاکستر ↓','#ffd75e')}
       m.save();m.direction='rtl';m.textAlign='center';
-      let tfs=22; /* v909 readable minimap title */const title='بیرون شهر — منطقه '+fa(d)+' — '+
-        DISTRICTS[d-1][0]+(q912?' — محله '+fa(q912.quarter)+
-        ' '+q912.name:'');
+      let tfs=22; /* v933 short readable minimap title */const title='بیرون شهر — منطقه '+fa(d)+
+        (q912?' — محله '+fa(q912.quarter):'');
       m.font='900 '+tfs+'px Vazirmatn,Tahoma';
       while(tfs>15&&m.measureText(title).width>286){
         tfs--;m.font='900 '+tfs+'px Vazirmatn,Tahoma'}
