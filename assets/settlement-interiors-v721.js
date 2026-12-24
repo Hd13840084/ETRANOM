@@ -1,4 +1,10 @@
-/* v863 settlement interiors EXACT city-interiors v862 method.
+/* v883 live-fault root: GEO16 still used square-plate y352..1760
+   coordinates over the full-room 1408x1760 plate, so keeper/guest/
+   furniture collision/depth were offset and squashed (spawn on
+   furniture, scale/depth wrong). Geometry now uses exact city
+   full-room coordinates. Depth crops draw directly from the own
+   plate (no first-entry canvas/gradient FPS drop), companion/mount
+   stay on open floor, exit wins from y1500. v863 city method.
    Root difference vs city (Eron: city ok, settlements broken):
    drawBack721 drew the own plate then painted an OPAQUE gradient
    + deep band + floor lines OVER it, so the room plate was fully
@@ -99,7 +105,7 @@
      uses each rectangle's lower footprint, depth redraw uses its
      front strip, so hero/NPC go behind furniture instead of over
      a flat stretched photo. */
-  const PLATE_Y861=352,PLATE_H861=1408,SCALE861=152;
+  const PLATE_Y861=0,PLATE_H861=1760,SCALE861=152; /* v883 exact city full-room geometry */
   const GEO16={
     'grain-mill':{keeper:[.58,.60],guest:[.74,.80],solids:[[.02,.38,.34,.62],[.30,.18,.55,.45],[0,.62,.18,.92],[.62,.34,.76,.52]]},
     'grain-bakery':{keeper:[.52,.56],guest:[.68,.78],solids:[[.34,.12,.66,.42],[.70,.20,.98,.55],[.02,.38,.34,.66],[0,.66,.16,.90],[.40,.56,.64,.78],[.62,.70,.74,.86]]}, /* v871 bakery centre table + stool are solid, spawn never on shelf/table */
@@ -115,7 +121,7 @@
     'iron-smelter':{keeper:[.50,.76],guest:[.32,.90],solids:[[.08,.24,.42,.66],[.58,.56,.82,.80],[.76,.44,1,.68],[.72,.72,1,.96],[0,.72,.24,.96]]},
     'iron-mine':{keeper:[.64,.76],guest:[.48,.92],solids:[[.22,.62,.42,.82],[0,.36,.22,.92],[.78,.30,1,.92],[.62,.48,.82,.68]]},
     'iron-stonecutter':{keeper:[.44,.58],guest:[.22,.90],exitU:.30,solids:[[.52,.22,.84,.68],[.12,.52,.42,.76],[.34,.72,.62,.94],[.58,.84,.82,1],[.76,.76,.96,.98]]},
-    'iron-hall':{keeper:[.72,.76],guest:[.30,.94],exitU:.72,solids:[[.08,.24,.38,.68],[.62,.30,.92,.66],[.20,.62,.62,.88]]},
+    'iron-hall':{keeper:[.72,.76],guest:[.72,.92],exitU:.72, /* v883 guest was south of the exit wall inside the table footprint */solids:[[.08,.24,.38,.68],[.62,.30,.92,.66],[.20,.62,.62,.88]]},
     'iron-cartwright':{keeper:[.54,.62],guest:[.36,.92],exitU:.68,solids:[[.16,.52,.52,.78],[.58,.36,.96,.76],[.44,.74,.64,.94],[0,.78,.28,1],[.76,.76,1,.98]]}};
   const FLOOR861=[[.03,.58],[.18,.42],[.42,.34],[.70,.34],[.90,.44],[.98,.60],[.98,.95],[.84,1],[.16,1],[.02,.95]];
   const px861=u=>u*1408,py861=v=>PLATE_Y861+v*PLATE_H861;
@@ -173,7 +179,7 @@
   }
   function solid721(px,py,b){
     const L=layout721(b||curB),z=L.z,geo=L.geo;
-    if(px<54||px>z.w-54||py<300||py>1732)return true; /* v863 city bound, no invisible north wall */
+    if(px<54||px>z.w-54||py<260||py>1732)return true; /* v883 exact city bound */
     if(py>1600&&Math.abs(px-L.exit[0])<72){const g0=guestPos721(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<34||dist(px,py,g0.x,g0.y)<32} /* v861 exit corridor always open */
     if(py>1640)return true;
     if(geo){
@@ -225,50 +231,25 @@
     x.drawImage(clean.canvas,cx-w/2,baseline-h,w,h);
     x.restore();return true;
   }
-  let backKey='',backCanvas=null;
   function drawBack721(b,L){
     const z=L.z,im=roomPlate863(b);
-    const key=b.id+'|'+(im?'ready':'wait');
-    if(backKey!==key||!backCanvas){
-      backCanvas=backCanvas||document.createElement('canvas');
-      backCanvas.width=z.w;backCanvas.height=1760;backKey=key;
-      const g=backCanvas.getContext('2d');
-      g.fillStyle='#1c1410';g.fillRect(0,0,z.w,1760);
-      if(im){ /* v863 own plate exact ratio drawn once, nothing over it */
-        g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-        g.drawImage(im,0,0,z.w,1760);
-      }
+    x.fillStyle='#1c1410';x.fillRect(0,0,z.w,1760);
+    if(im){ /* v883 own plate exact ratio, nothing over it; direct
+       draw avoids first-entry full-room canvas creation FPS drop */
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+      x.drawImage(im,0,0,z.w,1760);
     }
-    x.drawImage(backCanvas,0,0);
   }
 
-  const depthCache861=new Map();
   function depthPiece861(b,r){
     const plate=roomPlate863(b);if(!plate)return false;
-    const key=b.id+'|'+r.join(',');
-    let cv=depthCache861.get(key);
-    if(!cv){
-      const sx=r[0]*plate.naturalWidth,
-        sy=(PLATE_Y861+r[1]*PLATE_H861)/1760*plate.naturalHeight;
-      const sw=(r[2]-r[0])*plate.naturalWidth,
-        sh=(r[3]-r[1])*PLATE_H861/1760*plate.naturalHeight;
-      cv=document.createElement('canvas');
-      cv.width=Math.max(2,Math.round(sw));cv.height=Math.max(2,Math.round(sh));
-      const g=cv.getContext('2d');
-      g.drawImage(plate,sx,sy,sw,sh,0,0,cv.width,cv.height);
-      g.globalCompositeOperation='destination-in';
-      const grad=g.createRadialGradient(cv.width/2,cv.height/2,
-        Math.min(cv.width,cv.height)*.30,cv.width/2,cv.height/2,
-        Math.max(cv.width,cv.height)*.72);
-      grad.addColorStop(0,'rgba(0,0,0,1)');
-      grad.addColorStop(.86,'rgba(0,0,0,1)');
-      grad.addColorStop(1,'rgba(0,0,0,0)');
-      g.fillStyle=grad;g.fillRect(0,0,cv.width,cv.height);
-      depthCache861.set(key,cv);
-    }
-    const dx=px861(r[0]),dy=py861(r[1]),dw=(r[2]-r[0])*1408,dh=(r[3]-r[1])*PLATE_H861;
+    /* v883 exact crop of the same plate at exact room coordinates:
+       identical pixels, no canvas/radial-mask creation on entry */
     x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-    x.drawImage(cv,dx,dy,dw,dh);x.restore();return true;
+    x.drawImage(plate,r[0]*plate.naturalWidth,r[1]*plate.naturalHeight,
+      (r[2]-r[0])*plate.naturalWidth,(r[3]-r[1])*plate.naturalHeight,
+      px861(r[0]),py861(r[1]),(r[2]-r[0])*1408,(r[3]-r[1])*1760);
+    x.restore();return true;
   }
   let entered861='';
   function ensureOpen861(b){
@@ -307,7 +288,24 @@
       label(gp.x,gp.y-164,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
     ents.push({y:hero.y,f:()=>{x.save();x.translate(hero.x,hero.y);x.scale(SCALE861/148,SCALE861/148);x.translate(-hero.x,-hero.y);drawHeroRing();drawHero(heroAlpha);x.restore()}}); /* v858 hero scale matches plate furniture */
-    ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
+    ents.push({y:compPos?compPos.y:hero.y+16,f:()=>{
+      /* v883 companion/mount never stand on furniture/wall: if their
+         follow target is solid, flip follow side; if both sides are
+         solid, park them on the hero's open floor point */
+      const dir0=hero.dir||1;
+      const openSide=d=>!solid721(hero.x-d*64,hero.y+16,b)&&
+        !solid721(hero.x+d*82,hero.y+22,b);
+      if(!openSide(dir0)&&openSide(-dir0))hero.dir=-dir0;
+      else if(!openSide(dir0)){
+        if(typeof compPos!=='undefined'&&compPos){compPos.x=hero.x;compPos.y=hero.y+16}
+        if(typeof mountPos!=='undefined'&&mountPos){mountPos.x=hero.x;mountPos.y=hero.y+22}
+      }
+      drawCompanion();hero.dir=dir0;
+      if(typeof compPos!=='undefined'&&compPos&&solid721(compPos.x,compPos.y,b)){
+        compPos.x=hero.x;compPos.y=hero.y+16}
+      if(typeof mountPos!=='undefined'&&mountPos&&solid721(mountPos.x,mountPos.y,b)){
+        mountPos.x=hero.x;mountPos.y=hero.y+22}
+    }});
     if(L.geo)for(const r of L.geo.solids)
       ents.push({y:py861(r[3]),f:()=>depthPiece861(b,r)});
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>e.f());
@@ -328,7 +326,7 @@
   findNear=function(){
     if(scene==='in'&&curB&&curB.settlement&&!entranceAnim){
       const L=layout721(curB),g=guestPos721(curB);
-      if(hero.y>1580||dist(hero.x,hero.y,L.exit[0],1660)<210)
+      if(hero.y>1500||dist(hero.x,hero.y,L.exit[0],1660)<210) /* v883 exit wins earlier, no delayed far walk */
         return{type:'exit',tx:L.exit[0],ty:1628,label:'⬇️ خروج از '+curB.name};
       const dk=dist(hero.x,hero.y,L.keeper[0],L.keeper[1]+92);
       const dg=dist(hero.x,hero.y,g.x,g.y);
@@ -379,7 +377,7 @@
     m.strokeStyle='#fff';m.lineWidth=2;m.stroke();
     m.restore();
   };
-  window.__settlementInteriors721={applied:true,cleanExtraction847:true,distinct16v853:true,trulyDistinct16v856:true,rootFix858:true,aspectPreserved858:true,preload858:true,sharedFallbackDeleted858:true,geometry861:true,cityMethod863:true,ownPlate863:true,gradientCoverDeleted863:true,plateY861:PLATE_Y861,scale861:SCALE861,geo16:GEO16,floor861:FLOOR861,room16:Object.keys(ROOM16).length,fullWallFloor854:true,heroRingDepth854:true,perBuildingCounterKeeperGuest:true,buildings:16,pieces:Object.keys(P).length,
+  window.__settlementInteriors721={applied:true,cleanExtraction847:true,distinct16v853:true,trulyDistinct16v856:true,rootFix858:true,aspectPreserved858:true,preload858:true,sharedFallbackDeleted858:true,geometry861:true,fullRoomGeometry883:true,directDepth883:true,animalOpenFloor883:true,fastExit883:true,cityMethod863:true,ownPlate863:true,gradientCoverDeleted863:true,plateY861:PLATE_Y861,scale861:SCALE861,geo16:GEO16,floor861:FLOOR861,room16:Object.keys(ROOM16).length,fullWallFloor854:true,heroRingDepth854:true,perBuildingCounterKeeperGuest:true,buildings:16,pieces:Object.keys(P).length,
     identities:['grainfield','rootwood','ironhollow'],flatPhotosDeleted:true,
     richCityV291Applied:false,layout:layout721,solid:solid721,guestPos:guestPos721};
 })();

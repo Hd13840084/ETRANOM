@@ -1,4 +1,6 @@
-/* v847 unified physical table + v813-v820 map root fix (Eron confirmed repo work 2026-12-24 02:05).
+/* v883 large building pieces culled by centre left the brown
+   empty-ground hole visible (Ironhollow 16th building not found);
+   entities now cull by their full bounds. v847 unified table + v813-v820 map root fix (Eron confirmed repo work 2026-12-24 02:05).
    Audit root: the "ground" plates were complete pictures and the
    building pieces were drawn again over the same buildings (seams,
    duplicate/cut stalls, FPS cost; temple piece was grass).
@@ -192,8 +194,11 @@
     ents.sort((a,b)=>a.y-b.y);
     const vy0=cam.y-cam.viewH/2-520,vy1=cam.y+cam.viewH/2+260;
     const vx0=cam.x-cam.viewW/2-420,vx1=cam.x+cam.viewW/2+420;
-    for(const e of ents)
-      if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f()}
+    for(const e of ents){ /* v883 cull by bounds, never centre:
+       a large hall whose centre is off-screen still covers the
+       brown empty-ground hole at the screen edge */
+      const hw=(e.w||0)/2,hh=e.h||0;
+      if(e.y>vy0&&e.y-hh<vy1&&e.x+hw>vx0&&e.x-hw<vx1)e.f()}}
   drawCity=function(cam){
     const sx=WORLD.w/CITY.pw,sy=WORLD.h/CITY.ph;
     const empty=img(CITY.empty),plate=img(CITY.plate);
@@ -205,7 +210,7 @@
     const ents=[];
     for(const key in CITY.boxes){
       const box=CITY.boxes[key];
-      ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,
+      ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
         f:()=>{if(bothReady)drawPiece(plate,box,sx,sy);
           if(key==='fountain')drawFountain()}})}
     livingEnts(ents,'city');runEnts(ents,cam);
@@ -227,7 +232,7 @@
     const ents=[];
     for(const key in d.boxes){
       const box=d.boxes[key];
-      ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,
+      ents.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
         f:()=>{if(bothReady)drawPiece(plate,box,sx,sy)}})}
     livingEnts(ents,scene);runEnts(ents,cam);
     for(const b of placeBuildings())
@@ -389,7 +394,7 @@
       location.replace(u.toString())}catch(e){}}
   badgeCheck();
   addEventListener('pageshow',e=>{if(e.persisted)badgeCheck()});
-  window.__mapRoot820={emptyGround:true,actualPieces:true,
+  window.__mapRoot820={boundsCull883:true,emptyGround:true,actualPieces:true,
     templeReal:true,enchanterReal:true,duplicateDraw:false,
     invisibleEnvCollision:false,labelAntiOverlap:true,
     nearestCatOnly:true,heroRingFrontBack:true,badgeUrlMatch:true,

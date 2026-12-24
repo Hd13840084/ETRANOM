@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const s=fs.readFileSync('assets/settlement-interiors-v721.js','utf8'),idx=fs.readFileSync('index.html','utf8');
 assert(/FPS — • v8\d\d/.test(idx));
-assert(idx.includes('settlement-interiors-v721.js?v=863'));
+assert(idx.includes('settlement-interiors-v721.js?v=883'));
 const geo=Function('return '+s.match(/const GEO16=(\{[\s\S]*?\n  \});/)[1])();
 const floor=Function('return '+s.match(/const FLOOR861=(\[.*?\]);/)[1])();
 assert.equal(Object.keys(geo).length,16);
@@ -15,7 +15,7 @@ for(const [id,g] of Object.entries(geo)){
   for(const dx of[-55,0,55])
     assert(!solid(g,g.guest[0]+dx/1408,g.guest[1]),id+' guest path');
 }
-assert(s.includes('PLATE_Y861=352')&&s.includes('depthPiece861')&&s.includes('ensureOpen861'));
+assert(s.includes('PLATE_Y861=0')&&s.includes('depthPiece861')&&s.includes('ensureOpen861'));
 assert(s.includes('exit corridor always open')&&s.includes('SCALE861=152'));
 assert(!s.includes('0,176,z.w,z.w')&&!s.includes('176/148'));
 console.log('settlement-interiors-geometry-v861 ok');
