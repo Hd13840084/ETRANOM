@@ -65,9 +65,21 @@
   const STAGE_SEC959=[60,120,180,300,420];
   let place959=0;
   window.setHousePlace959=function(v){
-    place959=Math.max(-1,Math.min(1,Math.floor(+v)||0));
     const b=typeof houseBuildState253==='function'?
       houseBuildState253():null;
+    /* v966 Clash builder-busy: a rising structure cannot be
+       rearranged mid-timer; placement unlocks when the stage
+       lands or the build is cancelled/completed */
+    if(b&&!b.complete&&b.readyAt&&remain959(b)>0){
+      toast('🔨 سازنده مشغول است — '+
+        clock959(remain959(b))+
+        ' مانده؛ جای ساختمان وسط ساخت عوض نمی‌شود.');
+      const m0=myPlot();
+      if(m0&&typeof showCarpenter==='function')
+        showCarpenter(m0.district,m0.plot);
+      return;
+    }
+    place959=Math.max(-1,Math.min(1,Math.floor(+v)||0));
     if(b){b.place=place959;save();syncBuild963(b)} /* v961 rearrange after complete too, like Clash */
     toast('جای ساختمان در زمین: '+
       (place959<0?'غرب زمین':place959>0?'شرق زمین':'وسط زمین'));
@@ -123,11 +135,20 @@
   };
   const prevChoose959=chooseHouseType253;
   chooseHouseType253=async function(d,p,t){
+    /* v966 re-choosing the active plan at the carpenter must
+       never kill the running stage timer or placement */
+    const before966=typeof houseBuildState253==='function'?
+      houseBuildState253():null;
+    const active966=before966&&!before966.complete&&
+      before966.type===t;
+    const keepPlace966=active966?before966.place||0:place959;
+    const keepReady966=active966?before966.readyAt||0:0;
     await prevChoose959(d,p,t);
     const b=typeof houseBuildState253==='function'?
       houseBuildState253():null;
     if(b&&b.type===t&&!b.complete){
-      b.place=place959;b.readyAt=0;save();syncBuild963(b);
+      b.place=keepPlace966;b.readyAt=keepReady966;
+      place959=keepPlace966;save();syncBuild963(b);
       if(typeof showHouseBuild253==='function')
         showHouseBuild253(d,p);
     }
@@ -223,11 +244,17 @@
       toast('⏳ هنوز در حال ساخت است — '+clock959(rem)+' مانده.');
       showHouseBuild253(d,p);return;
     }
-    b.readyAt=0;syncBuild963(b);
+    /* v966 timer is only spent once the stage really lands;
+       a failed finish keeps the landed timer, never a restart */
+    const landed966=b.readyAt,stageBefore966=b.stage;
     await prevBuildStage959(d,p);
     const b2=typeof houseBuildState253==='function'?
       houseBuildState253():null;
-    if(b2){b2.readyAt=0;save()}
+    if(b2){
+      if(b2.stage>stageBefore966||b2.complete)b2.readyAt=0;
+      else b2.readyAt=landed966;
+      save();syncBuild963(b2);
+    }
   };
   buildHouseStage=buildHouseStage253;
   /* v962 Clash cancel: stop the current construction from the
@@ -777,6 +804,10 @@
     return prevInteract959();
   };
 
+  window.__outsideReset966={builderBusyLock966:true,
+    placementLockedWhileBuilding966:true,
+    rechooseKeepsTimer966:true,finishFailureKeepsTimer966:true,
+    extraButton:false};
   window.__outsideResetClashLabel965=true;
   window.__outsideReset965={softDetailOnce965:true,
     legacyEnvPropsDeletedOutside965:true,

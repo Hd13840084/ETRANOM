@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v965/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=965/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v966/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=966/);
 const reset=read('assets/outside-reset-clash-v959.js');
 /* v964 live Clash panel countdown, placement kept on choose */
 assert.match(reset,/armBuildTick964/);
@@ -11,7 +11,7 @@ assert.match(reset,/clashClock964/);
 assert.match(reset,/clashBar964/);
 assert.match(reset,/setInterval\(\(\)=>\{/);
 assert.match(reset,/if\(b&&\[-1,0,1\]\.includes\(b\.place\)\)place959=b\.place/);
-assert.match(reset,/b\.place=place959;b\.readyAt=0;save\(\);syncBuild963\(b\)/);
+assert.match(reset,/b\.place=keepPlace966;b\.readyAt=keepReady966/);
 /* static descriptors cached once, not rebuilt per frame/probe */
 assert.equal((reset.match(/hallsApi\.hall\(d,q\)/g)||[]).length,1);
 assert.equal((reset.match(/hallsApi\.props\(d,q\)/g)||[]).length,1);
