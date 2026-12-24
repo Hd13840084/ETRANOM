@@ -1,4 +1,18 @@
-/* v1005 approved NEW stage truth for every one of 20 house types:
+/* v1006 every construction stage of every one of the 20 new
+   house types gets the city method at that stage, not the final
+   house: stage1 low foundation footprint only, stage2 solid
+   timber posts with the frame interior/entrance open, stage3
+   own-wall footprint, stage4 roof/body footprint, stage5 final
+   footprint. No invisible final-house wall around a foundation
+   or frame, and no walking through drawn posts/walls. Ground
+   join is stage-true too (no finished threshold/wall contact
+   line before walls), hero-behind fade replaces the upper
+   stage piece instead of painting over it, and click routing
+   targets the drawn stage footprint. Approved NEW design, no
+   Ash City building, few ready buildings, players build rest,
+   every plot natural/superb, district decor, 10 plots/district,
+   connected distinct districts, gaps open, quality/FPS.
+   v1005 approved NEW stage truth for every one of 20 house types:
    stage1 foundation only (broken type1-3 fragments deleted),
    stage2 timber frame only (complete-house stage2 pieces deleted),
    stage3 own walls/door/windows under open frame, no roof leak,
@@ -815,13 +829,17 @@
     g.fill();g.restore();
   }
   const groundJoinCache1003=new Map();
-  function groundJoin998(cx,base,w,ex){
+  function groundJoin998(cx,base,w,ex,stage){
     /* v1003 exact city ground join cached once per body width +
        measured entrance + stone readiness: one blit per building
        instead of shadow/soil/pattern-clip/contact paths every
-       frame (FPS), with identical seated foundation/threshold. */
+       frame (FPS), with identical seated foundation/threshold.
+       v1006 the join is stage-true: foundation/frame never show
+       the finished threshold or wall contact line early. */
+    const st=Math.max(1,Math.min(5,stage||5));
     const stone=texture996('stone');
-    const key=Math.round(w)+'|'+Math.round(ex-cx)+'|'+(stone?1:0);
+    const key=Math.round(w)+'|'+Math.round(ex-cx)+'|'+
+      (stone?1:0)+'|s'+st;
     let c=groundJoinCache1003.get(key);
     if(!c){
       if(typeof document==='undefined'||!document.createElement)
@@ -835,20 +853,31 @@
       g.save();g.fillStyle='rgba(112,88,52,.30)';
       g.beginPath();g.ellipse(ox,oy+8,w*.50,26,0,0,7);g.fill();
       g.restore();
-      g.save();g.beginPath();
-      g.moveTo(lex-62,oy-2);g.lineTo(lex+62,oy-2);
-      g.lineTo(lex+82,oy+48);g.lineTo(lex-82,oy+48);
-      g.closePath();g.clip();g.globalAlpha=.92;
-      if(!fillTex996(g,stone,lex-84,oy-4,lex+84,oy+50)){
-        g.fillStyle='rgba(166,148,116,.95)';
-        g.fillRect(lex-84,oy-4,168,54);
+      if(st===2){
+        /* contact shadow under every drawn frame post */
+        g.save();g.fillStyle='rgba(20,26,12,.34)';
+        for(const px of[ox-w*.36,ox+w*.36,lex-54,lex+54]){
+          g.beginPath();g.ellipse(px+6,oy+5,24,8,0,0,7);
+          g.fill();
+        }
+        g.restore();
       }
-      g.restore();
-      g.save();g.strokeStyle='rgba(43,30,16,.62)';
-      g.lineWidth=6;g.lineCap='round';g.beginPath();
-      g.moveTo(ox-w*.42,oy-4);g.lineTo(lex-54,oy-4);
-      g.moveTo(lex+54,oy-4);g.lineTo(ox+w*.42,oy-4);
-      g.stroke();g.restore();
+      if(st>=3){
+        g.save();g.beginPath();
+        g.moveTo(lex-62,oy-2);g.lineTo(lex+62,oy-2);
+        g.lineTo(lex+82,oy+48);g.lineTo(lex-82,oy+48);
+        g.closePath();g.clip();g.globalAlpha=.92;
+        if(!fillTex996(g,stone,lex-84,oy-4,lex+84,oy+50)){
+          g.fillStyle='rgba(166,148,116,.95)';
+          g.fillRect(lex-84,oy-4,168,54);
+        }
+        g.restore();
+        g.save();g.strokeStyle='rgba(43,30,16,.62)';
+        g.lineWidth=6;g.lineCap='round';g.beginPath();
+        g.moveTo(ox-w*.42,oy-4);g.lineTo(lex-54,oy-4);
+        g.moveTo(lex+54,oy-4);g.lineTo(ox+w*.42,oy-4);
+        g.stroke();g.restore();
+      }
       groundJoinCache1003.set(key,c);
     }
     x.save();x.imageSmoothingEnabled=true;
@@ -975,12 +1004,48 @@
     return piece?stageWidth1005(type,stage)*piece.sh/piece.sw:
       geo.h;
   }
+  /* v1006 drawn-stage footprint for every type: collision follows
+     what is actually built at this stage, exactly like the city
+     footprint follows the drawn building body. */
+  function stageFootprint1006(type,stage){
+    const geo=geom996(type);
+    const st=Math.max(1,Math.min(5,stage||5));
+    const w=stageWidth1005(type,st);
+    if(st===1)return{stage:st,w,halfW:w*.40,top:54,bottom:8,
+      entranceHalf:38,entranceTop:34,posts:null};
+    if(st===2)return{stage:st,w,halfW:w*.44,top:92,bottom:8,
+      entranceHalf:42,entranceTop:92,
+      posts:[-.36,.36],postHalf:18};
+    if(st===3)return{stage:st,w,halfW:w*.43,top:104,bottom:8,
+      entranceHalf:42,entranceTop:64,posts:null};
+    if(st===4)return{stage:st,w,halfW:w*.44,top:112,bottom:8,
+      entranceHalf:42,entranceTop:64,posts:null};
+    return{stage:st,w:geo.w,halfW:geo.w*.44,top:118,bottom:8,
+      entranceHalf:42,entranceTop:64,posts:null};
+  }
+  function stageSolid1006(px,py,type,stage,cx,base){
+    const geo=geom996(type);
+    const fp=stageFootprint1006(type,stage);
+    const ex=cx+(geo.entrance-.5)*geo.w;
+    if(py<=base-fp.top||py>=base+fp.bottom)return false;
+    if(fp.posts){
+      /* timber frame: only the drawn post clusters are solid;
+         the frame interior and measured entrance stay open */
+      const postXs=fp.posts.map(f=>cx+fp.w*f)
+        .concat([ex-54,ex+54]);
+      return postXs.some(postX=>
+        Math.abs(px-postX)<fp.postHalf);
+    }
+    return Math.abs(px-cx)<fp.halfW&&
+      !(Math.abs(px-ex)<fp.entranceHalf&&
+        py>base-fp.entranceTop);
+  }
   function drawHouse996(type,cx,base,stage,frac){
     const geo=geom996(type);
     const ex=cx+(geo.entrance-.5)*geo.w;
     if(!newReady1000())return false;
-    groundJoin998(cx,base,geo.w,ex);
     const st=stage==null||stage>=5?5:Math.max(1,stage+1);
+    groundJoin998(cx,base,geo.w,ex,st);
     const piece=stagePiece1005(type,st);
     if(!piece)return false;
     const r=piece.r,w=stageWidth1005(type,st),
@@ -991,7 +1056,9 @@
       if(topFrac>=1)return;
       x.save();x.globalAlpha=alpha;
       x.imageSmoothingEnabled=true;
-      x.imageSmoothingQuality='medium';
+      /* v1006 near buildings at city quality, far ones lighter */
+      x.imageSmoothingQuality=
+        dist(hero.x,hero.y,cx,base)<700?'high':'medium';
       x.drawImage(piece.img,r[0],r[1]+r[3]*topFrac,
         r[2],r[3]*(1-topFrac),cx-w/2,base-h+h*topFrac,
         w,h*(1-topFrac));
@@ -999,11 +1066,12 @@
     };
     if(st<5){
       const f=Math.max(0,Math.min(1,frac||0));
-      /* only this stage's design, faint from its first moment;
-         the solid part grows bottom-up with materials/timer */
-      blit(.24,0);
-      blit(1,1-Math.max(.10,f));
+      const grownTop=1-Math.max(.10,f);
       if(behind){
+        /* v1006 replace the upper stage piece with its soft fade
+           (the old overlay painted over the solid piece and made
+           it more opaque); lower grown body stays solid */
+        blit(1,Math.max(grownTop,.55));
         const faded=fadedPiece1003('stage1005-'+type+'s'+st+'|'+
           Math.round(w)+'x'+Math.round(h),piece.img,r,w,h);
         if(faded){
@@ -1011,7 +1079,15 @@
           x.imageSmoothingEnabled=true;
           x.imageSmoothingQuality='medium';
           x.drawImage(faded,cx-w/2,base-h,w,h);x.restore();
-        }
+        }else blit(.24,0);
+      }else{
+        /* only this stage's design, faint from its first moment;
+           the solid part grows bottom-up with materials/timer */
+        blit(.24,0);
+        blit(1,grownTop);
+        if(st>=4)
+          frontJoin998(cx,base,geo.w,ex,
+            Math.round(cx+base+type*977));
       }
     }else if(behind){
       /* opaque lower body first, soft-gradient faded upper piece
@@ -1647,11 +1723,12 @@
                  Math.abs(py-pr.y)<90&&
                  dist(px,py,pr.x,pr.y)<pr.r)return true;
             if(st.type>0){
-              const geo=geom996(st.type);
               const cx=pos.x+st.place,base=pos.y+36;
-              const ex=cx+(geo.entrance-.5)*geo.w;
-              if(newReady1000()&&
-                 bodySolid996(px,py,cx,base,geo.w,geo.h,ex))
+              const stage1006=st.building&&
+                typeof S!=='undefined'&&S.houseBuild?
+                Math.min(5,(S.houseBuild.stage||0)+1):5;
+              if(newReady1000()&&stageSolid1006(px,py,
+                 st.type,stage1006,cx,base))
                 return true;
             }
           }
@@ -1775,9 +1852,18 @@
         const st=plotState996(pq.district,pq.plot);
         if(st.type>0){
           const geo=geom996(st.type);
-          const cx=pq.x+st.place;
-          if(Math.abs(px-cx)<geo.w*.44&&
-             py>pq.y-82&&py<pq.y+44)
+          const cx=pq.x+st.place,base=pq.y+36;
+          const stage1006=st.building&&
+            typeof S!=='undefined'&&S.houseBuild?
+            Math.min(5,(S.houseBuild.stage||0)+1):5;
+          const fp=stageFootprint1006(st.type,stage1006);
+          const insideStage=Math.abs(px-cx)<fp.halfW&&
+            py>base-stageHeight1005(st.type,stage1006)&&
+            py<base+fp.bottom;
+          if(insideStage&&stage1006<=2&&
+             !stageSolid1006(px,py,st.type,stage1006,cx,base))
+            return{x:px,y:py}; /* open frame interior */
+          if(insideStage)
             return front(cx+(geo.entrance-.5)*geo.w,pq.y+96);
         }
       }
@@ -2245,6 +2331,10 @@
       stageFrameOnly1005:true,stageWallsNoRoof1005:true,
       stageLabelOnStage1005:true,cityAtlasOutside1005:false,
       bridgeDeckToRails1005:true,
+      stageFootprint1006:true,foundationFootprint1006:true,
+      framePostsOpenInterior1006:true,
+      stageGroundJoin1006:true,stageHeroFade1006:true,
+      stageClickTarget1006:true,nearBuildingQuality1006:true,
       extraButton:false,newSql:false,
       richCityV291Applied:false,
       rect:rect996,plotPos:plotPos996,hall:hall996,
@@ -2259,5 +2349,7 @@
       fadeCache:fadeCache1003,
       drawHouse:drawHouse996,stagePiece:stagePiece1005,
       stageWidth:stageWidth1005,stageHeight:stageHeight1005,
+      stageFootprint:stageFootprint1006,
+      stageSolid:stageSolid1006,
       renderGround:renderGround996,entities:entities996};
 })();
