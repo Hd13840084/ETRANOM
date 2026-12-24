@@ -1,4 +1,4 @@
-/* v745-v752 Eron-approved settlement interiors identity v721.
+/* v847 clean extraction of the 16 v721 interiors + v745-v752 approved identity.
    Actual pieces extracted from settlement-interiors-identity-design-v721.webp
    are composed as separate depth entities for all 16 settlement interiors.
    Grainfield warm bakery/granary, Rootwood living tree/herbalist/carpentry,
@@ -74,8 +74,6 @@
       counter:{x:z.cx,y:1035,w:640,h:400,left:z.cx-300,right:z.cx+300,top:945,bottom:1035},
       keeper:z.keeper,guest:z.guest,exit:[z.cx,1668]};
     layoutCache721[b.id]=L;return L;
-    layoutCache721[b.id]=arguments&&layoutCache721[b.id]||null;
-    return layoutCache721[b.id]=Object.assign({},layoutCache721[b.id],{id,z,flip:false,featureX:rows[0][1],shelfX:1100,specific:rows[0][0],props,counter:{x:z.cx,y:1035,w:640,h:400,left:z.cx-300,right:z.cx+300,top:945,bottom:1035},keeper:z.keeper,guest:z.guest,exit:[z.cx,1668]});
   }
   function guestPos721(b){
     const z=indoorSize(),idx=Math.max(0,ALL_B.findIndex(v=>v.id===b.id));
@@ -89,19 +87,47 @@
     if(px<64||px>z.w-64||py<292||py>1696)return true;
     if(py>1606&&Math.abs(px-z.cx)>66)return true;
     if(px>L.counter.left&&px<L.counter.right&&py>L.counter.top&&py<L.counter.bottom)return true;
-    for(const p of L.props)if(dist(px,py,p.x,p.y)<p.r)return true;
+    for(const p of L.props)if(((px-p.x)/(p.w*.30))**2+((py-p.y+6)/40)**2<1)return true; /* v847 footprint only, no invisible circle */
     const g=guestPos721(b||curB);
     return dist(px,py,L.keeper[0],L.keeper[1])<22||dist(px,py,g.x,g.y)<21;
   }
+  const cleanCache721=new Map();
+  function cleanPiece721(name){
+    if(cleanCache721.has(name))return cleanCache721.get(name);
+    const p=P[name];if(!p||!plateReady(atlas))return null;
+    /* v847 clean extraction: atlas islands are scene chunks with
+       baked floor/characters/rings. Crop the object itself, drop
+       the baked floor band and side characters, feather the edge
+       so no white fringe or rectangular seam reaches the room. */
+    const wall=name.includes('_wall')||name==='root_tree';
+    const counter=name.includes('_counter');
+    const rails=name==='iron_rails';
+    const fx=wall?0:counter?.10:rails?.04:.14;
+    const fy=wall?0:counter?.10:rails?.18:.04;
+    const fw=wall?1:counter?.80:rails?.92:.72;
+    const fh=wall?.66:counter?.72:rails?.62:.80;
+    const sx=p[0]+p[2]*fx,sy=p[1]+p[3]*fy,sw=p[2]*fw,sh=p[3]*fh;
+    const c=document.createElement('canvas');
+    c.width=Math.round(sw);c.height=Math.round(sh);
+    const g=c.getContext('2d');
+    g.drawImage(atlas,sx,sy,sw,sh,0,0,c.width,c.height);
+    g.globalCompositeOperation='destination-in';
+    const grad=g.createRadialGradient(c.width/2,c.height/2,
+      Math.min(c.width,c.height)*.34,c.width/2,c.height/2,
+      Math.max(c.width,c.height)*.74);
+    grad.addColorStop(0,'rgba(0,0,0,1)');
+    grad.addColorStop(.84,'rgba(0,0,0,1)');
+    grad.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=grad;g.fillRect(0,0,c.width,c.height);
+    const out={canvas:c,ratio:sh/sw};
+    cleanCache721.set(name,out);return out;}
   function piece721(name,cx,baseline,w,alpha,flip){
-    const p=P[name];if(!p||!plateReady(atlas))return false;
-    const h=w*p[3]/p[2];
+    const clean=cleanPiece721(name);if(!clean)return false;
+    const h=w*clean.ratio;
     x.save();x.globalAlpha=alpha==null?1:alpha;
-    x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
-    x.ellipse(cx,baseline+7,Math.min(190,w*.36),17,0,0,7);x.fill();
     if(flip){x.translate(cx*2,0);x.scale(-1,1)}
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-    x.drawImage(atlas,p[0],p[1],p[2],p[3],cx-w/2,baseline-h,w,h);
+    x.drawImage(clean.canvas,cx-w/2,baseline-h,w,h);
     x.restore();return true;
   }
   let backKey='',backCanvas=null;
@@ -122,10 +148,10 @@
         /* v842 tidy floor: plain warm floor, no repeated floor-piece
            tiling with baked counters/circles; wall spans full width
            with a centre piece so no empty gap remains. */
-        piece721(id.wall[0],235,650,560,1,false);
-        piece721(id.wall[1],704,650,560,1,false);
-        piece721(id.wall[1],1173,650,560,1,true);
-        if(b.settlement==='rootwood')piece721('root_tree',704,690,620,1,false);
+        /* v847 one clean back-wall piece, never three overlapping
+           scene chunks (the messy shared look Eron reported) */
+        piece721(b.settlement==='rootwood'?'root_tree':id.wall[0],
+          704,660,980,1,false);
         
       }else{
         g.fillStyle=id.deep;g.fillRect(0,0,z.w,610);
@@ -149,8 +175,6 @@
     drawBack721(b,L);
     const inY=y=>!viewBox||(y>viewBox.y0-80&&y<viewBox.y1+80);
     if(inY(150))label(z.cx,150,b.icon+' '+b.npc+' — '+b.name,b.acc,24,true);
-    if(inY(255))b.sec.forEach((s,i)=>
-      label(z.cx+(i-1)*(z.w/3.35),255,b.icon+' '+s,b.acc,20,true));
     const frames=b.frames||null,kRow=frames?(SETTLE_ROW[b.npc]||0):0,base=kRow*19;
     const keeperQ=(T*.22+ALL_B.findIndex(v=>v.id===b.id)*.37)%1;
     const keeperF=keeperQ<.52?seqFrame([base+2,base+1],T*.55,0)
@@ -159,20 +183,19 @@
     const guestPhase=gp.travel*132/170;
     const guestF=gp.walking?{idx:guestBase+3+(Math.floor(guestPhase*8)%8)}:{idx:guestBase};
     const ents=[];
-    ents.push({y:1325,f:()=>piece721(id.rug,z.cx,1375,480,.96,false)});
     for(const p of L.props)ents.push({y:p.y,f:()=>piece721(p.piece,p.x,p.y,p.w,1,p.x>z.cx)});
     ents.push({y:L.keeper[1],f:()=>{
-      drawFrame(settlementNpcAnim,keeperF.idx,L.keeper[0],L.keeper[1],164,1,1,0,
+      drawFrame(settlementNpcAnim,keeperF.idx,L.keeper[0],L.keeper[1],148,1,1,0,
         Math.sin(T*.45)*.004,{cols:19,cell:160,sway:Math.sin(T*.55)*.7});
-      label(L.keeper[0],L.keeper[1]-148,
+      label(L.keeper[0],L.keeper[1]-140,
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
     ents.push({y:L.counter.y,f:()=>piece721(id.counter,z.cx,L.counter.y,L.counter.w,1,false)});
     ents.push({y:gp.y,f:()=>{
-      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,154,gp.dir,1,0,
+      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,148,gp.dir,1,0,
         gp.walking?.012*gp.dir:0,{cols:19,cell:160,phase:guestPhase,
           moving:gp.walking,sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
       const st=guestErrandState729(b);
-      label(gp.x,gp.y-132,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
+      label(gp.x,gp.y-140,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
     ents.push({y:hero.y,f:()=>drawHero(heroAlpha)});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
@@ -181,8 +204,7 @@
     const pulse=5+Math.sin(T*5)*3;
     x.save();x.strokeStyle=near&&near.type==='exit'?'#ffe27a':'rgba(255,215,94,.62)';
     x.lineWidth=5;x.shadowColor=b.acc;x.shadowBlur=18;
-    x.beginPath();x.ellipse(z.cx,1668,82+pulse,25+pulse*.35,0,0,7);x.stroke();
-    x.lineWidth=2;x.beginPath();x.ellipse(z.cx,1668,58+pulse,17+pulse*.25,0,0,7);x.stroke();
+    x.beginPath();x.ellipse(z.cx,1668,76+pulse,23+pulse*.3,0,0,7);x.stroke();
     x.restore();
     if(inY(1612))label(z.cx,1612,'⬇️ خروج',b.acc,20,true);
   };
@@ -249,7 +271,7 @@
     m.strokeStyle='#fff';m.lineWidth=2;m.stroke();
     m.restore();
   };
-  window.__settlementInteriors721={applied:true,buildings:16,pieces:Object.keys(P).length,
+  window.__settlementInteriors721={applied:true,cleanExtraction847:true,buildings:16,pieces:Object.keys(P).length,
     identities:['grainfield','rootwood','ironhollow'],flatPhotosDeleted:true,
     richCityV291Applied:false,layout:layout721,solid:solid721,guestPos:guestPos721};
 })();

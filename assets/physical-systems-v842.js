@@ -25,7 +25,8 @@
     guard:[['showDifficulty()','🌋 ژرفای خاکستر — سختی منطقه‌ها پیش آردن'],
       ['showBalance()','⚖️ تراز خاکستر — بالانس و امنیت نگهبانی'],
       ['showAdmin()','🛡️ پنل مدیریت خاکستر نگهبانی']],
-    inn:[['showOnline()','💬 اجتماع و گفتگوی جهانی در مسافرخانه الا']],
+    inn:[['showOnline()','💬 اجتماع و گفتگوی جهانی در مسافرخانه الا'],
+      ['showAudio()','🎵 صدای زنده خاکستر پیش الا']],
     carpenter:[['showAshHome()','🏠 خانه خاکستر — ساخت‌وساز پیش نیما']]};
   const prevServiceBtns842=serviceBtns;
   serviceBtns=function(b){
@@ -51,7 +52,7 @@
   window.__physicalSystems842={menuSystemsRemoved:true,
     forgeAtSmith:true,marketAtRen:true,companionAtMira:true,
     echoAtPvp:true,missionsAtGuild:true,wearAtSmith:true,
-    worldBossAtTemple:true,difficultyAtGuard:true,
+    worldBossAtTemple:true,difficultyAtGuard:true,audioAtInn:true,
     deepAtRegionHub:true,jobTowerDesignShown:true,
     jobTowerApplied:true,extraHudButton:false,newSql:false,
     richCityV291Applied:false};

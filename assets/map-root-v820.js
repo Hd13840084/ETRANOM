@@ -1,4 +1,4 @@
-/* v813-v820 map root fix (Eron confirmed repo work 2026-12-24 02:05).
+/* v847 unified physical table + v813-v820 map root fix (Eron confirmed repo work 2026-12-24 02:05).
    Audit root: the "ground" plates were complete pictures and the
    building pieces were drawn again over the same buildings (seams,
    duplicate/cut stalls, FPS cost; temple piece was grass).
@@ -46,6 +46,35 @@
      'iron-cartwright':[165,795,525,1105],
      'iron-hall':[785,675,1325,1165],center:[635,585,805,765],
      gate:[0,425,225,765]}}}};
+  /* v847 ONE table: piece box + measured entrance fraction on that
+     same piece. Draw, depth, fade, label, ring, collision notch,
+     click target, enter/exit animation all read this table; the old
+     v239 atlas fractions no longer place doors on current pieces. */
+  const ENTRANCE847={guild:.50,pvp:.47,smith:.58,inn:.80,alch:.56,
+    ench:.50,temple:.50,clinic:.74,stable:.48,guard:.58,market:.50,
+    'grain-mill':.60,'grain-bakery':.57,'grain-granary':.54,
+    'grain-farmhouse':.31,'grain-herbhouse':.65,'grain-barn':.24,
+    'root-hunters':.80,'root-sawmill':.36,'root-herbalist':.39,
+    'root-carpenter':.75,'root-apiary':.53,'iron-smelter':.62,
+    'iron-mine':.48,'iron-stonecutter':.61,'iron-hall':.16,
+    'iron-cartwright':.54};
+  function table847(b){
+    if(!b)return null;
+    const city=!b.settlement,d=city?CITY:SETTLE.scenes[b.settlement];
+    const box=d&&d.boxes[b.id];if(!box)return null;
+    const sx=city?WORLD.w/CITY.pw:2048/SETTLE.pw;
+    const sy=city?WORLD.h/CITY.ph:2027/SETTLE.ph;
+    const fr=ENTRANCE847[b.id]==null?.5:ENTRANCE847[b.id];
+    return{scene:city?'city':b.settlement,box,base:box[3]*sy,
+      entranceX:(box[0]+(box[2]-box[0])*fr)*sx,
+      entranceY:box[3]*sy+14,labelY:box[3]*sy+30,
+      body:{x0:box[0]*sx+8,x1:box[2]*sx-8,
+        top:box[1]*sy+(box[3]-box[1])*sy*.04,base:box[3]*sy}};}
+  window.__physicalTable847={table:table847,entrances:ENTRANCE847,
+    buildings:Object.keys(ENTRANCE847).length,oneTable:true};
+  entranceX=function(b){const t=table847(b);return t?t.entranceX:b.x};
+  window.entranceY=function(b){const t=table847(b);
+    return t?t.entranceY:b.y+34};
   const imgs={};
   function img(src){ /* lazy: only the current scene starts loading */
     if(!imgs[src])imgs[src]=loadPlate(new Image(),src,'high');
@@ -120,7 +149,7 @@
       const box=d&&d.boxes[near.b.id];
       const sy=scene==='city'?WORLD.h/CITY.ph:2027/SETTLE.ph;
       p=[typeof entranceX==='function'?entranceX(near.b):near.b.x,
-         box?box[3]*sy+12:near.b.y+42]}
+         box?box[3]*sy+14:near.b.y+34]}
     else if(near.type==='gate')p=[near.g.x,near.g.y+34];
     else if(near.type==='returnGate'&&SETTLEMENTS[scene])
       p=[SETTLEMENTS[scene].gate[0],SETTLEMENTS[scene].gate[1]+34];
@@ -173,7 +202,7 @@
     for(const b of B)
       if(near&&near.type==='entrance'&&near.b===b)
         label(typeof entranceX==='function'?entranceX(b):b.x,
-          CITY.boxes[b.id][3]*sy+24,b.icon+' '+b.name,b.acc,20,true);
+          entranceY(b)+16,b.icon+' '+b.name,b.acc,20,true);
   };
   drawSettlement=function(cam){
     const d=SETTLE.scenes[scene];if(!d)return;
@@ -192,7 +221,7 @@
     for(const b of placeBuildings())
       if(near&&near.type==='entrance'&&near.b.id===b.id)
         label(typeof entranceX==='function'?entranceX(b):b.x,
-          d.boxes[b.id][3]*sy+24,b.icon+' '+b.name,b.acc,20,true);
+          entranceY(b)+16,b.icon+' '+b.name,b.acc,20,true);
     if(near&&near.type==='returnGate'){
       const st=SETTLEMENTS[scene];
       label(st.gate[0],d.boxes.gate[1]*sy-26,
@@ -209,8 +238,8 @@
     const x0=box[0]*sx+8,x1=box[2]*sx-8,base=box[3]*sy,
       top=box[1]*sy+(box[3]-box[1])*sy*.04;
     if(px<x0||px>x1||py<top||py>base+2)return false;
-    const ex=typeof entranceX==='function'?entranceX(b):b.x;
-    if(Math.abs(px-ex)<28&&py>base-54)return false;
+    const ex=entranceX(b);
+    if(Math.abs(px-ex)<30&&py>base-58)return false;
     return true}
   solidAt=function(px,py){
     if(scene==='city'){
