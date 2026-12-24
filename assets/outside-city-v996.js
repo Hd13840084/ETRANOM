@@ -1,4 +1,4 @@
-/* v1040 faster/better: presence+cloud-save self-recover (index), outside entity loop no save/restore per entity (only clip-risk plaza pieces isolated), claim writes occupancy locally at once so map/minimap/panel agree before background refresh. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1039 faster/better: live v1034 entry instant, FPS city1-5 outside5-12 spike35 end6, click fountain/gate path stuck behind workshop/fence, joystick up south of fountain uncertain, bamboo pole in plot/path, black pit spots, cut stone strip, fence/label/minimap mismatch, central bridge both ways, west bridge invisible fence, plot29 interact opened no panel. Roots: presence died before SDK + outside scene filtered out, cloud save waited SDK, pure cardinal slide chose a side, route samples jumped fence + no civic nodes, solid props on paths, chunk-end stone strokes, gate collision ate visible opening, minimap key ignored occupancy, plot point/priority wrong. All fixed below; 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1038 faster/better: entry refresh+account+signup direct REST no SDK (existing hero never sent to creation), claim refreshes expired token direct before RPC, entity/dynamic buffers reused (FPS). v1037: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
+/* v1041 faster/better: saved-session entry before SDK + cloud-save scope root + direct hero create (index), claim token preflight so refresh never eats the hedged attempt, occupancy signature sees own claim at once, label boxes pooled (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1040 faster/better: presence+cloud-save self-recover (index), outside entity loop no save/restore per entity (only clip-risk plaza pieces isolated), claim writes occupancy locally at once so map/minimap/panel agree before background refresh. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1039 faster/better: live v1034 entry instant, FPS city1-5 outside5-12 spike35 end6, click fountain/gate path stuck behind workshop/fence, joystick up south of fountain uncertain, bamboo pole in plot/path, black pit spots, cut stone strip, fence/label/minimap mismatch, central bridge both ways, west bridge invisible fence, plot29 interact opened no panel. Roots: presence died before SDK + outside scene filtered out, cloud save waited SDK, pure cardinal slide chose a side, route samples jumped fence + no civic nodes, solid props on paths, chunk-end stone strokes, gate collision ate visible opening, minimap key ignored occupancy, plot point/priority wrong. All fixed below; 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1038 faster/better: entry refresh+account+signup direct REST no SDK (existing hero never sent to creation), claim refreshes expired token direct before RPC, entity/dynamic buffers reused (FPS). v1037: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1036 faster/better: Eron said make it faster and better, cannot enter, plot buy slow/error/in-progress. Entry double-tap shares one silent flight (no 'in progress'), auth gateway abort 3.5s->2.5s, sign-in hedges 0/450/1100ms; claim hedges 0/200/550ms with shorter caps and recovery; outside frame reuses merge/dynamic buffers (double-buffered) and squared-distance prop cull, no fresh arrays per frame. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1035 faster/better: live v1032 auto-entry no reload/504, FPS start14 avg9 move20 avg13 north-trench3 end4, plot49 panel 200 coins506 view-only. Cached tap enters before SDK wait, sign-in hedged 0/800/1800ms first success wins, claim hedges 0/300/750ms + shorter recovery, low-FPS entity filter in-place + nearer prop/NPC cull at the heavy north gate/bridges. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1034 faster/better: SDK modulepreload during parse, claim hedges 0/400/1000ms, token warm on panel, texSig/chunkSuffix memoised, label blit without save/restore, fewer low-FPS sim/minimap/near costs. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
@@ -526,6 +526,11 @@ v1022 Eron bridges still warped/unnatural, too few,
      as cached city-method pieces in drawBridge996 below. */
   const labelSeen999=new Set();
   const labelBoxes1018=[];
+  const labelBoxPool1041=[];
+  function pushLabelBox1041(px,py,w){ /* v1041 pooled label boxes: a fresh [x,y,w] per sign per frame was outside FPS garbage */
+    let b=labelBoxPool1041[labelBoxes1018.length];
+    if(!b){b=[0,0,0];labelBoxPool1041.push(b)}
+    b[0]=px;b[1]=py;b[2]=w;labelBoxes1018.push(b)}
   let viewBox1028=null; /* v1028 label viewport clamp */
   const labelSprite1012=new Map();
   function label999(px,py,text,acc,size,noStack){
@@ -593,7 +598,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(Math.abs(lx1028-px)>110&&text!==heroName1028)
         return false; /* edge label never clipped/detached */
     }
-    labelBoxes1018.push([lx1028,ly,spr.c.width]);
+    pushLabelBox1041(lx1028,ly,spr.c.width);
     const alpha1034=x.globalAlpha;x.globalAlpha=1;
     x.drawImage(spr.c,lx1028-spr.c.width/2,
       ly-(spr.fs||fs)*1.24-4);
@@ -645,11 +650,11 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   function quarterAt996(px,py){
     const d=districtAt996(px,py),r=rect996(d);
-    let q=1,bd=1e18;
-    CENTERS.forEach((cy,i)=>{
-      const dd=Math.abs(py-(r.y+cy));
-      if(dd<bd){bd=dd;q=i+1}
-    });
+    /* v1041 quarter territory is a band, not nearest centre:
+       q4 entrance (centre+330) read as q5 in the header/minimap
+       while its panel said q4 live */
+    const q=Math.min(5,Math.max(1,
+      Math.floor((py-r.y-100)/760)+1));
     return{district:d,quarter:q,
       name:quartersApi&&quartersApi.names?
         quartersApi.names[d-1][q-1]:'محله '+fa(q)};
@@ -1307,7 +1312,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         const px=gx+rowOff+((h%173)-52),
           py=gy+((h>>7)%157)-18;
         if(h%100<38){
-          g.globalAlpha=.010+((h>>11)%2)/100; /* v1033 live black/brown pits: patch tint barely-there */
+          g.globalAlpha=.006+((h>>11)%2)/200; /* v1041 black pit patches fainter still */ /* v1033 live black/brown pits: patch tint barely-there */
           g.fillStyle=GROUND_TINT1010[d-1];
           const prx=42+((h>>13)%62),pry=17+((h>>19)%24);
           g.beginPath();
@@ -1732,8 +1737,14 @@ v1022 Eron bridges still warped/unnatural, too few,
   let occSigCache1001={at:0,key:'',sig:''};
   function occSig999(){
     const arr=typeof outsidePlots!=='undefined'?outsidePlots:[];
-    const key=arr.length+'|'+(typeof S!=='undefined'&&S.houseBuild?
-      (S.houseBuild.type||0)+'_'+(S.houseBuild.place||0):'');
+    const key=arr.length+'|'+(typeof S!=='undefined'&&S.plot?
+      S.plot.district+'_'+S.plot.plot+'_'+(S.plot.type||0):'')+'|'+
+      (typeof S!=='undefined'&&S.houseBuild?
+      (S.houseBuild.type||0)+'_'+(S.houseBuild.place||0)+'_'+
+      (S.houseBuild.stage||0)+'_'+(S.houseBuild.complete?1:0):'');
+    /* v1041 own claim replaces a row at the same length: the old
+       length-only key kept the stale occupancy signature, so
+       fence/minimap/static pieces lagged the purchase */
     const now=Date.now();
     if(occSigCache1001.key===key&&now-occSigCache1001.at<700)
       return occSigCache1001.sig;
@@ -3231,7 +3242,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const c=document.createElement('canvas');
       c.width=size+24;c.height=size+24;
       const g=c.getContext('2d'),idx=ENV_TYPES[pr.type];
-      g.fillStyle='rgba(14,20,8,.10)'; /* v1039 prop contact shadow lighter */
+      g.fillStyle='rgba(14,20,8,.055)'; /* v1041 prop contact shadow never a black pit */
       g.beginPath();
       g.moveTo(c.width/2-size*.30,c.height-14);
       g.lineTo(c.width/2+size*.34,c.height-16);
@@ -3433,24 +3444,24 @@ v1022 Eron bridges still warped/unnatural, too few,
     },360,400);
     /* v1001 bridge is signposted on the entry avenue itself:
        district 8 canal bridge due north of the return gate */
-    push(W/2+212,H-760,()=>{
-      /* v1027 sign clear of the avenue path, carved text on
+    push(W/2+212,H-1469,()=>{
+      /* v1041 sign beside the south landing, bridge structure in the same view (was 969px south, sign alone live); v1027 sign clear of the avenue path, carved text on
          the board: never blank, never closing the route */
       x.save();
       x.fillStyle='rgba(20,26,12,.28)';
-      x.beginPath();x.moveTo(W/2+176,H-688);
-      x.lineTo(W/2+212,H-698);x.lineTo(W/2+250,H-690);
-      x.lineTo(W/2+232,H-680);x.lineTo(W/2+190,H-680);
+      x.beginPath();x.moveTo(W/2+176,H-1397);
+      x.lineTo(W/2+212,H-1407);x.lineTo(W/2+250,H-1399);
+      x.lineTo(W/2+232,H-1389);x.lineTo(W/2+190,H-680);
       x.closePath();x.fill();
       x.fillStyle='#6e4c28';
-      x.fillRect(W/2+176,H-770,11,80);
-      x.fillRect(W/2+236,H-770,11,80);
-      x.fillStyle='#8a6236';x.fillRect(W/2+156,H-806,112,40);
+      x.fillRect(W/2+176,H-1479,11,80);
+      x.fillRect(W/2+236,H-1479,11,80);
+      x.fillStyle='#8a6236';x.fillRect(W/2+156,H-1515,112,40);
       x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;
-      x.strokeRect(W/2+156,H-806,112,40);
+      x.strokeRect(W/2+156,H-1515,112,40);
       x.fillStyle='#ffe9a8';x.textAlign='center';
       x.font='800 20px Vazirmatn,Tahoma';
-      x.fillText('پل چوبی ↑',W/2+212,H-778);x.restore();
+      x.fillText('پل چوبی ↑',W/2+212,H-1487);x.restore();
     },220,180);
     if(Math.abs(hero.x-W/2)<2012&&Math.abs(hero.y-H/2)<2012){
       if(typeof drawPlazaFountain864==='function')
@@ -3674,7 +3685,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(scene!=='outside')return prevDraw996(cam);
       fixHero996();labelSeen999.clear();labelBoxes1018.length=0;
       /* v1031 hero name plate bypassed label999, so quarter label drew over it: reserve its row first */
-      labelBoxes1018.push([hero.x,hero.y-104-bridgeLift1025(hero.x,hero.y),190]);
+      pushLabelBox1041(hero.x,hero.y-104-bridgeLift1025(hero.x,hero.y),190);
       if(typeof entranceAnim!=='undefined'&&!entranceAnim&&
          typeof heroAlpha!=='undefined')heroAlpha=1;
       /* v1009 pill/minimap never disagree across a seam: sync
@@ -4894,7 +4905,7 @@ v1022 Eron bridges still warped/unnatural, too few,
          waits for the SDK or errors on a stale token */
       await Promise.race([
         Promise.resolve(window.__etranomRefresh1030())
-          .catch(()=>false),wait1029(900)]);
+          .catch(()=>false),wait1029(250)]); /* v1041 refresh preflighted before hedges; it must not eat the attempt cap */
       tok=directToken1037();
     }
     if(!tok||typeof fetch==='undefined'||
@@ -4968,6 +4979,14 @@ v1022 Eron bridges still warped/unnatural, too few,
         });
       });
     };
+    if(!directToken1037()&&typeof window!=='undefined'&&
+       window.__etranomRefresh1030)
+      await Promise.race([
+        Promise.resolve(window.__etranomRefresh1030())
+          .catch(()=>false),wait1029(700)]);
+    /* v1041 token preflight once, then hedges are pure claim
+       attempts: an expired token used to burn the whole first
+       attempt cap inside every hedge and read as stuck */
     let r=await run1033();
     if(!r.ok&&/jwt|401|unauthorized|session/i.test(
         String(r.error&&r.error.message||r.error))&&
@@ -5156,7 +5175,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     transientOnlyRetry:true,idempotentRetry:true,
     insufficientFlushRetry:true,lostResponseRecovery:true,
     doubleTapSilent:true,noInProgressToast:true,hedged1033:true,hedgedFast1034:true,tokenWarm1034:true,hedgedFast1035:true,cachedBeforeSdk1035:true,hedgedSignIn1035:true,fpsCull1035:true,authSharedFlight1036:true,authNoInProgress1036:true,hedgedSignIn1036:true,claimHedged1036:true,fpsBuffer1036:true,directEntry1037:true,directClaim1037:true,claimNoSdkWait1037:true,npcScanCache1037:true,directRefresh1038:true,directAccount1038:true,directSignup1038:true,claimTokenRefresh1038:true,fpsEntityBuffer1038:true,presenceOutside1039:true,directCloudSave1039:true,joystickPredictable1039:true,routeCivic1039:true,plotGateInteract1039:true,propsOffPath1039:true,noBlackPit1039:true,stoneJoin1039:true,fenceGateTruth1039:true,minimapOcc1039:true,fpsNoSaveRestore1039:true,railCornerTruth1039:true,
-      singleGoldRing1039:true,emptyPadSoil1039:true,presenceRecover1040:true,cloudSaveRetry1040:true,fpsEntityIso1040:true,claimOccupancyInstant1040:true,
+      singleGoldRing1039:true,emptyPadSoil1039:true,presenceRecover1040:true,cloudSaveRetry1040:true,fpsEntityIso1040:true,claimOccupancyInstant1040:true,entryBeforeSdk1041:true,cloudSaveScope1041:true,directCreate1041:true,claimTokenPreflight1041:true,occSigOwnClaim1041:true,labelBoxPool1041:true,quarterBand1041:true,bridgeSignLanding1041:true,cityClickTangent1041:true,positionPreserved1041:true,
     buttonInstant:true,carpenterImmediate:true,
     mapRefreshBackground:true,extraButton:false,newSql:false};
 })();

@@ -385,6 +385,7 @@
         return false}
       /* v840 basin ellipse matches the visible fountain piece
          (was a thin strip: hero stood in the upper basin) */
+      if(px>1442&&px<1598&&py>1366&&py<1426)return true; /* v1041 market stall counter is a real body in the active map root too; hero entered it then joystick stuck */
       if(((px-1024)/166)**2+((py-988)/116)**2<1)return true;
       /* v849 baked hedges/benches/lanterns are real bodies:
          hero walked through hedges and the guard */
@@ -424,28 +425,37 @@
     return prevSolid(px,py)};
   /* labels: queued per frame, anti-overlap, nearest cat only,
      hero plate bigger and closer to his head */
-  const labelQueue=[];
+  const labelQueue=[],labelPool1041=[];
   const rawLabel=label;
   label=function(px,py,text,acc,size,noStack){
-    labelQueue.push({px,py,text,acc,size:size||19,
-      d:dist(px,py,hero.x,hero.y)})};
+    let l=labelPool1041[labelQueue.length];
+    if(!l){l={};labelPool1041.push(l)}
+    l.px=px;l.py=py;l.text=text;l.acc=acc;l.size=size||19;
+    l.d=dist(px,py,hero.x,hero.y);labelQueue.push(l)}; /* v1041 pooled city labels: fresh objects + filter/slice every frame cost city FPS */
   const labelWidth905=new Map();
   function flushLabels(){
     if(!labelQueue.length)return;
-    const cam=camera(),placed=[];
+    const cam=camera(),placed=flushLabels._placed1041||(flushLabels._placed1041=[]);placed.length=0;
     const heroName=(typeof profileName!=='undefined'&&profileName)||
       S.heroName||'قهرمان';
     let cats=labelQueue.filter(l=>l.text.includes('گربه'));
     const nearestCat=cats.sort((a,b)=>a.d-b.d)[0];
-    const seen929=new Set();
-    const items=labelQueue.filter(l=>{const k=l.text+'|'+Math.round(l.px/4)+'|'+Math.round(l.py/4);
-      if(seen929.has(k))return false;seen929.add(k);return true}) /* v929 same plate once per frame */
-      .filter(l=>(l.d<620||l.text===heroName)&&
-      (!l.text.includes('گربه')||l===nearestCat)) /* v903 label FPS */
-      .sort((a,b)=>(b.text===heroName)-(a.text===heroName)||
-        (b.size>=24)-(a.size>=24)||a.d-b.d) /* v945 hero, signs, nearest bodies first */
-      .slice(0,(typeof perfScale!=='undefined'&&perfScale<.62)?8:16); /* v945 fewer plates at severe FPS, bodies stay readable */
-    labelQueue.length=0;
+    const seen929=flushLabels._seen1041||(flushLabels._seen1041=new Set());
+    seen929.clear();
+    let write1041=0;
+    for(let read1041=0;read1041<labelQueue.length;read1041++){
+      const l=labelQueue[read1041];
+      const k=l.text+'|'+Math.round(l.px/4)+'|'+Math.round(l.py/4);
+      if(seen929.has(k))continue;seen929.add(k);
+      if(!((l.d<620||l.text===heroName)&&
+        (!l.text.includes('گربه')||l===nearestCat)))continue;
+      labelQueue[write1041++]=l}
+    labelQueue.length=write1041;
+    labelQueue.sort((a,b)=>(b.text===heroName)-(a.text===heroName)||
+      (b.size>=24)-(a.size>=24)||a.d-b.d); /* v945 hero, signs, nearest bodies first */
+    const items=labelQueue;
+    items.length=Math.min(items.length,
+      (typeof perfScale!=='undefined'&&perfScale<.62)?8:16);
     for(const l of items){
       const isHero=l.text===heroName;
       let sx=(l.px-cam.x)*cam.z+W/2,sy=(l.py-cam.y)*cam.z+H/2;
@@ -484,7 +494,10 @@
       const _snap944=1/Math.max(DPR,.5); /* v944 plate on the device-pixel grid, no half-pixel smear */
       sx=Math.round(sx/_snap944)*_snap944;
       sy=Math.round(sy/_snap944)*_snap944;
-      placed.push({sx,sy,w,h});
+      let placed1041=placed._pool1041&&placed._pool1041[placed.length];
+      if(!placed1041){placed1041={};(placed._pool1041=placed._pool1041||[]).push(placed1041)}
+      placed1041.sx=sx;placed1041.sy=sy;placed1041.w=w;placed1041.h=h;
+      placed.push(placed1041);
       x.direction='rtl';x.fillStyle='rgba(43,28,18,.88)';
       x.beginPath();x.roundRect(sx-w/2,sy-fs*1.02,w,h,9);x.fill();
       x.strokeStyle=l.acc||'#d4af37';x.lineWidth=2;x.stroke();
@@ -555,6 +568,6 @@
     templeReal:true,enchanterReal:true,duplicateDraw:false,
     invisibleEnvCollision:false,labelAntiOverlap:true,
     nearestCatOnly:true,heroRingFrontBack:true,badgeUrlMatch:true,
-    fpsP10:true,lazySettlements:true,bakedBodies902:true,roofGateFade902:.42,frontStrips903:true,gateFade903:.22,wallCorridor903:true,scale903:true,richCityV291Applied:false,
+    fpsP10:true,labelPool1041:true,stallSolid1041:true,lazySettlements:true,bakedBodies902:true,roofGateFade902:.42,frontStrips903:true,gateFade903:.22,wallCorridor903:true,scale903:true,richCityV291Applied:false,
     interiorV721Applied:true,newSql:false,extraButton:false};
 })();
