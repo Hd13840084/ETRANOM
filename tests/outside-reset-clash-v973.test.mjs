@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=978/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
 assert.match(idx,/job-tower-v844\.js\?v=973/);
 assert.match(idx,/outside-workshop-v891\.js\?v=973/);
-assert.match(idx,/outside-rich-v223\.js\?v=978/);
+assert.match(idx,/outside-rich-v223\.js\?v=979/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const tower=read('assets/job-tower-v844.js');
 const workshop=read('assets/outside-workshop-v891.js');
@@ -52,11 +52,7 @@ const ctx={
   showHouseBuild253(){},
   buildHouseStage253:async()=>{},
   envDepthEntities:()=>[{legacyEnv:true}],
-  drawOutside(){
-    ctx.__flagDuring973=ctx.window.__outsideResetDraw973;
-    ctx.__ents973=ctx.window.__depthExtra852();
-    ctx.__env973=ctx.envDepthEntities({});
-  },
+  drawOutside(){ctx.__legacyDrawn973=(ctx.__legacyDrawn973||0)+1},
   solidAt:()=>false,
   findNear:()=>null,
   interact(){},
@@ -77,15 +73,15 @@ assert.equal(ctx.window.__outsideReset973
   .singleTowerWorkshopDraw973,true);
 const envBefore=ctx.envDepthEntities;
 ctx.drawOutside({});
-assert.equal(ctx.__flagDuring973,true,'clean pass marked');
-assert.equal(ctx.window.__outsideResetDraw973,undefined,
+ctx.__ents973=ctx.window.__outsideCleanEnts979;
+assert.equal(ctx.__legacyDrawn973||0,0,'legacy renderer deleted v979');
+assert.equal(ctx.window.__outsideResetDraw973,false,
   'clean flag restored after pass');
-assert.equal(ctx.envDepthEntities,envBefore,'env chain restored');
-assert.equal(ctx.__env973.length,0,'legacy env suppressed in clean pass');
+assert.equal(ctx.envDepthEntities,envBefore,'env chain untouched');
 /* tower + workshop are in the clean set exactly once each */
 const buildings=ctx.__ents973.filter(e=>e.kind960==='building');
-assert.equal(buildings.length,2,'tower and workshop once');
-for(const e of buildings)e.f();
+assert.equal(buildings.length,3,'tower, workshop and return gate once');
+/* direct renderer already drew each building once */
 assert.equal(labels.filter(t=>t.includes('برج تغییر شغل')).length,1,
   'one tower label');
 assert.equal(labels.filter(t=>t.includes('کارگاه نجار')).length,1,

@@ -3,14 +3,14 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=976/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=978/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
 assert.match(idx,/nearRange976\+24/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const mini=read('assets/outside-live-faults-v937.js');
 const rich=read('assets/outside-rich-v223.js');
-assert.match(idx,/outside-rich-v223\.js\?v=978/);
+assert.match(idx,/outside-rich-v223\.js\?v=979/);
 assert.match(rich,/one bad piece cannot clip\/fade/);
 assert.match(reset,/naturalBuildings977:true/);
 assert.match(reset,/section976/);
@@ -53,7 +53,7 @@ const ctx={
   deliverHouseMats253:async()=>{},
   showHouseBuild253(){},buildHouseStage253:async()=>{},
   envDepthEntities:()=>[],
-  drawOutside(){ctx.__ents976=ctx.window.__depthExtra852()},
+  drawOutside(){ctx.__legacyDrawn=(ctx.__legacyDrawn||0)+1},
   solidAt:()=>false,findNear:()=>null,interact(){},
   drawMini(){},drawInterior(){},
   myPlot:()=>null,plotPos:()=>({x:2000,y:2000}),
@@ -94,7 +94,7 @@ vm.createContext(ctx);
 vm.runInContext(reset,ctx);
 assert.equal(ctx.window.__outsideReset976
   .quarterEntranceDrawn976,true);
-ctx.drawOutside({});
+ctx.drawOutside({});ctx.__ents976=ctx.window.__outsideCleanEnts979;
 const ents=ctx.__ents976;
 const qProps=ents.filter(e=>e.kind960==='prop'&&e.keep974&&
   Math.abs(e.y-18180)<80);

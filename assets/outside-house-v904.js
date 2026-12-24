@@ -266,7 +266,7 @@
     if(window.__drawNaturalBuilding977)
       window.__drawNaturalBuilding977(x,q.x+cxOff,base,
         Math.max(300,w*1.18),h,t,'house',st,frac907,
-        behind?.42:1);
+        behind?.68:1); /* v979 construction opaque unless occluded, no ghost */
     if(st>=1&&st<=3)scaffold904(q,w,h*.86,cxOff,q0.x);
     if(st===4&&frac907>=.60)garden905(q0);
     deliveredPiles906(q0,b);

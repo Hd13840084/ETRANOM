@@ -3,15 +3,15 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
 for(const f of ['outside-natural-v902',
   'outside-natural-v903','outside-quarter-halls-v917',
   'outside-hall-interiors-v919',
   'outside-city-detail-v946'])
   assert.match(idx,new RegExp(f+'\\.js\\?v=975'),f);
-assert.match(idx,/outside-rich-v223\.js\?v=978/);
+assert.match(idx,/outside-rich-v223\.js\?v=979/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=976/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=978/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
 const rich=read('assets/outside-rich-v223.js');
 const natural=read('assets/outside-natural-v902.js');
 const fence=read('assets/outside-natural-v903.js');
@@ -70,7 +70,7 @@ const ctx={
   deliverHouseMats253:async()=>{},
   showHouseBuild253(){},buildHouseStage253:async()=>{},
   envDepthEntities:()=>[],
-  drawOutside(){ctx.__ents975=ctx.window.__depthExtra852()},
+  drawOutside(){ctx.__legacyDrawn=(ctx.__legacyDrawn||0)+1},
   solidAt(){prevSolidCalls++;return false},
   findNear(){prevNearCalls++;return null},
   interact(){},drawMini(){miniDraws++},
@@ -104,7 +104,7 @@ vm.runInContext(reset,ctx);
 assert.equal(ctx.window.__outsideReset975.hallBodyVisible975,true);
 /* hero between tower/workshop, hall ring 1253px away, tiny
    far viewBox, low perf quota: hall + tower + workshop kept */
-ctx.drawOutside({});
+ctx.drawOutside({});ctx.__ents975=ctx.window.__outsideCleanEnts979;
 assert.equal(miniDraws,1,'minimap reset immediate on outside entry');
 const ents=ctx.__ents975;
 assert.ok(ents.some(e=>e.x===hall.x&&e.y===hall.baseY&&e.keep974),

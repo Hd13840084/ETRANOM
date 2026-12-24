@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=978/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
 const core=read('assets/outside-city-v217.js');
 const reset=read('assets/outside-reset-clash-v959.js');
 const sql=read('database/etranom-outside-reset-v959.sql');
@@ -32,7 +32,7 @@ for(const k of ['plotsPerDistrict:10','totalActivePlots:100',
   'placementChoice:true','upgradeAtCarpenter:true',
   'accountHeroResourcesUntouched:true','extraButton:false'])
   assert.ok(reset.includes(k),k);
-assert.match(reset,/window\.__depthExtra852=cleanExtra959/);
+assert.match(reset,/directCleanRenderer979:true/); assert.match(reset,/window\.__depthExtra852=cleanExtra959/);
 assert.match(reset,/setHousePlace959/);
 assert.match(reset,/STAGE_SEC959=\[60,120,180,300,420\]/);
 /* SQL deletes only outside construction, guards canonical */

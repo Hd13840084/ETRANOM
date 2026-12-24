@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=978/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['cleanInteractSearch972:true',
   'legacyInteractChainBypassed972:true',
@@ -43,7 +43,7 @@ const ctx={
   deliverHouseMats253:async()=>{},
   showHouseBuild253(){},
   buildHouseStage253:async()=>{},
-  drawOutside(){ctx.__ents=ctx.window.__depthExtra852()},
+  drawOutside(){ctx.__legacyDrawn=(ctx.__legacyDrawn||0)+1},
   solidAt:()=>false,
   findNear:()=>{ctx.__legacyNear=(ctx.__legacyNear||0)+1;
     return{type:'outsideHallGathering922',x:ctx.hero.x,
@@ -129,7 +129,7 @@ assert.equal(ctx.__npcScans,scans,'same frame served from cache');
 
 /* solid clean entities are never camera-culled in range */
 ctx.hero.x=1000;ctx.hero.y=940;ctx._frame919++;
-ctx.drawOutside({});
+ctx.drawOutside({});ctx.__ents=ctx.window.__outsideCleanEnts979;
 const kinds=ctx.__ents.map(e=>e.kind960);
 assert.ok(kinds.includes('building'),'hall kept despite viewBox');
 assert.ok(kinds.includes('prop'),'identity/hall prop kept');

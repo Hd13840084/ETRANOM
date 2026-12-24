@@ -4,10 +4,10 @@ const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-natural-v903.js',import.meta.url),'utf8');
 const ground=fs.readFileSync(new URL('../assets/outside-natural-v902.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.match(idx,/outside-natural-v903\.js\?v=975/);
-assert.match(idx,/outside-rich-v223\.js\?v=978/);
+assert.match(idx,/outside-rich-v223\.js\?v=979/);
 /* actual plate water/farm + approved env fence, procedural deleted */
 assert.ok(mod.includes('rootwood-ground-masterpiece-v800.webp'));
 assert.ok(mod.includes('[95,1160,210,1205]'));

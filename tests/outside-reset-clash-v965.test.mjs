@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=978/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
 const reset=read('assets/outside-reset-clash-v959.js');
 const house=read('assets/outside-fps-collision-house-v905.js');
 /* v965 soft detail once, legacy env props deleted outside */
 assert.equal((reset.match(/detail964\(d,q\)\.soft/g)||[]).length,1);
 assert.match(reset,/soft detail once per quarter/);
-assert.match(reset,/envDepthEntities=function\(\)\{return\[\]\}/);
+assert.ok(!reset.includes('try{prevDraw959(cam)}'),'legacy env/renderer bypassed v979');
 assert.match(reset,/legacyEnvPropsDeletedOutside965:true/);
 /* placement + timer progress in cache keys, one label */
 assert.match(house,/place:mine&&S\.houseBuild\?S\.houseBuild\.place\|\|0:0/);

@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=978/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
 assert.match(idx,/outside-natural-v902\.js\?v=975/);
 assert.match(idx,/map-root-v820\.js\?v=974/);
 const reset=read('assets/outside-reset-clash-v959.js');
@@ -55,7 +55,7 @@ const ctx={
   showHouseBuild253(){},
   buildHouseStage253:async()=>{},
   envDepthEntities:()=>[],
-  drawOutside(){ctx.__ents974=ctx.window.__depthExtra852()},
+  drawOutside(){ctx.__legacyDrawn=(ctx.__legacyDrawn||0)+1},
   solidAt:()=>false,
   findNear:()=>null,
   interact(){},
@@ -89,7 +89,7 @@ assert.equal(ctx.window.__outsideReset974.hallEntranceVisible974,true);
    632px away and outside the viewBox building margin, with
    nearer decorative buildings filling the quota: the hall
    building must still be in the drawn set */
-ctx.drawOutside({});
+ctx.drawOutside({});ctx.__ents974=ctx.window.__outsideCleanEnts979;
 assert.ok(ctx.__ents974.some(e=>e.x===2600&&e.y===3000&&e.keep974),
   'hall building never quota/camera dropped at its ring');
 /* minimap redraws immediately on scene entry, both ways */
@@ -98,7 +98,7 @@ assert.equal(miniDraws,1,'outside minimap sync');
 ctx.scene='in';ctx.drawInterior();
 while(raf.length)raf.shift()();
 assert.equal(miniDraws,2,'interior minimap sync');
-ctx.scene='outside';ctx.drawOutside({});
+ctx.scene='outside';ctx.drawOutside({});ctx.__ents974=ctx.window.__outsideCleanEnts979;
 while(raf.length)raf.shift()();
 assert.equal(miniDraws,3,'exit minimap sync, no stale interior map');
 /* tower interact beside the drawn body, beyond the old 260 */

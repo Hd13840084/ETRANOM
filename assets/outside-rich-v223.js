@@ -298,7 +298,7 @@ x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high' /* v938 sha
 /* fountain cell (960,600,320,300): piece bbox measured inside it */
 x.drawImage(outCityPieces864,982,618,282,264,cx-190,cy-178,380,356); /* v910 fountain coordinated with stalls/houses */
 x.restore()}
-label(cx,cy-330,'⛲ میدان مرکزی و بازارچهٔ بازیکن‌ها','#ffd75e',30,true)}
+if(dist(hero.x,hero.y,cx,cy)<920)label(cx,cy-330,'⛲ میدان مرکزی و بازارچهٔ بازیکن‌ها','#ffd75e',30,true)} /* v979 label glued to fountain */
 function drawCentralPlaza(){drawPlazaFountain864()}
 window.__outsidePlaza864={realCityPieces:true,stalls:8,
 stallDepthEntities:true,proceduralStallsDeleted:true,

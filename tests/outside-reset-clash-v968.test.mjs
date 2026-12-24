@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=978/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v979/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=979/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['frameCollisionMemo968:true',
   'identitySpatialIndex968:true','footprintsOncePerFrame968:true',
@@ -73,14 +73,14 @@ ctx.S.houseBuild={district:1,plot:1,type:1,stage:1,
 ctx._frame919=3;footprintCalls=0;
 for(let i=0;i<40;i++)
   assert.equal(ctx.solidAt(2000,2060+i),false,'gate path open');
-assert.equal(footprintCalls,1,'footprints once per frame');
-assert.equal(ctx.solidAt(2000,1900),true,'drawn post solid');
+assert.equal(footprintCalls,0,'undrawn legacy footprints never solid v979');
+assert.equal(ctx.solidAt(2000,1980),true,'drawn stage body solid');
 ctx._frame919=4;
 assert.equal(ctx.solidAt(2000,2060),false);
-assert.equal(footprintCalls,2,'new frame rebuilds once');
+assert.equal(footprintCalls,0,'no invisible footprint table v979');
 /* cancel between frames: signature change clears the memo */
 ctx.S.houseBuild={district:1,plot:1,type:0,stage:5,
   delivered:{},complete:true,place:0,readyAt:0,
   cancelled963:{type:1,stage:1,at:1}};
-assert.equal(ctx.solidAt(2000,1900),false,'no stale wall');
+assert.equal(ctx.solidAt(2000,1980),false,'no stale wall');
 console.log('outside reset clash v968 ok');
