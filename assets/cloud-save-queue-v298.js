@@ -16,26 +16,33 @@ if(typeof saveCloudNow==='function'){
   const _saveCloudNow298=saveCloudNow;
   let saveRunning298=null;
   let trailing298=null;
-  saveCloudNow=function(){
+  saveCloudNow=function(opts1057){
     if(typeof cloudSaveTimer!=='undefined'&&cloudSaveTimer){
       clearTimeout(cloudSaveTimer);
       cloudSaveTimer=null;
     }
+    /* v1057 a keepalive save queued behind the running save dies
+       with the page, and the running fetch itself is not
+       keepalive. Start the latest snapshot immediately in
+       parallel; the base save tracks both flights and the
+       expected-revision guard keeps the older one from winning. */
+    if(opts1057&&opts1057.keepalive)
+      return _saveCloudNow298(opts1057);
     if(!saveRunning298){
       saveRunning298=(async()=>{
-        try{await _saveCloudNow298()}
+        try{await _saveCloudNow298(opts1057)}
         finally{
           saveRunning298=null;
           if(trailing298){
             const t=trailing298;trailing298=null;
-            saveCloudNow().then(t.resolve,t.reject);
+            saveCloudNow(t.opts1057).then(t.resolve,t.reject);
           }
         }
       })();
       return saveRunning298;
     }
     if(!trailing298){
-      trailing298={};
+      trailing298={opts1057};
       trailing298.promise=new Promise((resolve,reject)=>{
         trailing298.resolve=resolve;trailing298.reject=reject;
       });

@@ -30,12 +30,13 @@ function trackWrite300(p){
 }
 if(typeof saveCloudNow==='function'){
   const _saveCloudNow300=saveCloudNow;
-  saveCloudNow=function(){
+  saveCloudNow=function(opts1057){
     if(hardBlock300){
       if(!allowOneFinalSave300)return Promise.resolve();
       allowOneFinalSave300=false;
     }
-    return trackWrite300(_saveCloudNow300());
+    /* v1057 forward keepalive through the outermost wrapper. */
+    return trackWrite300(_saveCloudNow300(opts1057));
   };
 }
 if(typeof scheduleCloudSave==='function'){

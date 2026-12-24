@@ -35,7 +35,14 @@ if(typeof outsideRpc==='function'){
 }
 if(typeof saveCloudNow==='function'){
   const _saveCloudNow294=saveCloudNow;
-  saveCloudNow=function(){
+  saveCloudNow=function(opts1057){
+    /* v1057 pagehide/hidden keepalive cannot wait out a running
+       RPC: the page may be gone before the wait ends. Start the
+       latest snapshot now; the expected-revision guard in the
+       base save prevents overwriting a server adjustment that
+       lands first. Normal saves still wait for fresh state. */
+    if(opts1057&&opts1057.keepalive)
+      return _saveCloudNow294(opts1057);
     if(saveWait294)return saveWait294;
     saveWait294=(async()=>{
       /* Wait out a running trade/build instead of racing it; the
@@ -44,7 +51,7 @@ if(typeof saveCloudNow==='function'){
          block saving forever. */
       for(let i=0;i<100&&serverActionBusy294();i++)
         await new Promise(r=>setTimeout(r,100));
-      return _saveCloudNow294();
+      return _saveCloudNow294(opts1057);
     })().finally(()=>{saveWait294=null});
     return saveWait294;
   };

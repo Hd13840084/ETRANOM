@@ -26,12 +26,17 @@ for(const name of ['echoRpc','guildHallRpc','ashHomeRpc','wbRpc']){
 }
 if(typeof saveCloudNow==='function'){
   const _saveCloudNow295=saveCloudNow;
-  saveCloudNow=function(){
+  saveCloudNow=function(opts1057){
+    /* v1057 keepalive starts now (see v294): waiting behind an
+       echo/guild/home/boss/mail RPC on pagehide loses the save
+       with the page. */
+    if(opts1057&&opts1057.keepalive)
+      return _saveCloudNow295(opts1057);
     if(saveWait295)return saveWait295;
     saveWait295=(async()=>{
       for(let i=0;i<100&&serverRpcBusy295>0;i++)
         await new Promise(r=>setTimeout(r,100));
-      return _saveCloudNow295();
+      return _saveCloudNow295(opts1057);
     })().finally(()=>{saveWait295=null});
     return saveWait295;
   };

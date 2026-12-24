@@ -25,9 +25,11 @@ function trackWrite299(p){
 }
 if(typeof saveCloudNow==='function'){
   const _saveCloudNow299=saveCloudNow;
-  saveCloudNow=function(){
+  saveCloudNow=function(opts1057){
     if(writesBlocked299)return Promise.resolve();
-    return trackWrite299(_saveCloudNow299());
+    /* v1057 forward keepalive: dropping opts here silently
+       turned the pagehide save into an ordinary fetch. */
+    return trackWrite299(_saveCloudNow299(opts1057));
   };
 }
 if(typeof scheduleCloudSave==='function'){
