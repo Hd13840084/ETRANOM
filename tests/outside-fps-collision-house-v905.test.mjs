@@ -7,9 +7,9 @@ const rich=read('assets/outside-rich-v223.js');
 const map=read('assets/map-root-v820.js');
 const house=read('assets/outside-house-v904.js');
 const env=read('assets/env-props-v235.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
-assert.match(idx,/outside-fps-collision-house-v905\.js\?v=977/);
+assert.match(idx,/outside-fps-collision-house-v905\.js\?v=978/);
 /* FPS root: cached static pieces, memoised lists/probes, visible only */
 for(const flag of ['standingFpsRoot:true','plotBandCache:true',
   'landmarkCache:true','waterChunkCache:true','constructionCache:true',

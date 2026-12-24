@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
 assert.match(idx,/max-height:none;overflow:visible;line-height:1\.55/); /* tracker never clipped */
 const v905=read('assets/outside-fps-collision-house-v905.js');
 assert.match(v905,/return depthMemo905\.rows\.slice\(\)/);

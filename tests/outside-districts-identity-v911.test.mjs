@@ -7,7 +7,7 @@ const ground=read('assets/outside-natural-v902.js');
 const rich=read('assets/outside-rich-v223.js');
 const env=read('assets/env-props-v235.js');
 const labels=read('assets/map-root-v820.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
 assert.match(idx,/outside-districts-identity-v911.js\?v=959/);
 assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
 assert.doesNotMatch(idx,/<div id="fps">FPS — • v911<\/div>/);
@@ -31,7 +31,7 @@ assert.match(ground,/x\.globalAlpha=\.02/);
 assert.match(ground,/squareContrastDeleted911:true/);
 assert.match(ground,/districtAccent911:true/);
 /* hero readable, shadows only with objects */
-assert.match(rich,/x\.globalAlpha=\.18; \/\* v911 hero readable/);
+assert.match(rich,/x\.globalAlpha=\.48; \/\* v978 live incomplete fence/);
 assert.match(rich,/no shadow without landmark object/);
 assert.match(env,/x\.globalAlpha=\.12; \/\* v937 hero/);
 /* labels fit edge */

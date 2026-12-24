@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v977/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=977/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v978/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=978/);
 const reset=read('assets/outside-reset-clash-v959.js');
 /* v964 live Clash panel countdown, placement kept on choose */
 assert.match(reset,/armBuildTick964/);
@@ -17,7 +17,7 @@ assert.equal((reset.match(/hallsApi\.hall\(d,q\)/g)||[]).length,1);
 assert.equal((reset.match(/hallsApi\.props\(d,q\)/g)||[]).length,1);
 assert.equal((reset.match(/detail\.building\(d,q,side\)/g)||[]).length,1);
 assert.equal((reset.match(/courts\.concat\(qq\.garden\)/g)||[]).length,1);
-assert.match(reset,/const idProps=identityPropsNear968\(hero\.x,hero\.y,1300\)/);
+assert.match(reset,/const idProps=identityPropsNear968\(hero\.x,hero\.y,950\)/);
 assert.match(reset,/d960:dx964\*dx964\+dy964\*dy964/);
 /* solid inside movement range never budget-dropped: no invisible wall */
 assert.match(reset,/solid964=k==='npc'\|\|k==='building'\|\|k==='prop'/);

@@ -234,11 +234,11 @@
     if(mine&&typeof S!=='undefined'&&S.houseBuild)
       q={x:q.x+(S.houseBuild.place||0)*28,y:q.y};
     const{w,h,cxOff}=geom904(t),base=q.y+36;
-    const behind=hero.y<base-4&&hero.y>base-h&&
-      Math.abs(hero.x-(q.x+cxOff))<w*.46;
+    const behind=hero.y<base-18&&hero.y>base-h*.62&&
+      Math.abs(hero.x-(q.x+cxOff))<w*.34; /* v978 occluded only */
     if(window.__drawNaturalBuilding977)
       window.__drawNaturalBuilding977(x,q.x+cxOff,base,
-        Math.max(300,w*1.18),h,t,'house',5,1,behind?.42:1);
+        Math.max(300,w*1.18),h,t,'house',5,1,behind?.68:1 /* v978 no ghost construction */);
     garden905(q0);
     if(dist(hero.x,hero.y,q0.x,q0.y+52)<340)ring904(q0);
     if(dist(hero.x,hero.y,q.x,q.y)<760)
@@ -280,7 +280,7 @@
     actualCitySettlementPieces:false,houseTypes20:true,
     isometricAtlasPhotoDeleted:true,measuredEntranceOnPath:true,
     depthEntity:true,footprintCollision:true,entranceOpen:true,
-    heroBehindFade42:true,foundationYardSeparate:true,
+    heroBehindFade68:true /* v978 */,foundationYardSeparate:true,
     constructionStages5:true,scaffoldGoneFacade:true,
     roofTopAligned906:true,deliveredPiles906:true,
     foundationPerimeter906:true,skeletonFrame906:true,

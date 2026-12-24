@@ -413,6 +413,136 @@
   };
   showHouseBuild=showHouseBuild253;
 
+  /* v978 Eron: outside map deleted and redesigned from zero,
+     exactly like the city: bright living grass, continuous
+     light-stone streets under every plot row, vertical avenues
+     connecting all districts, central plaza. The old tiled
+     ground/roads are bypassed entirely; this ground is drawn
+     once per 1024 chunk (LRU 12) under every entity, so no
+     path can ever paint over a roof. */
+  const mapChunks978=new Map();let mapRoadsDone978=false;
+  function hash978(a,b){let h=Math.sin(a*127.1+b*311.7)*43758.5453;
+    return h-Math.floor(h)}
+  function stone978(g,x0,y0,x1,y1,vertical){
+    g.fillStyle='#cbb489';g.fillRect(x0,y0,x1-x0,y1-y0);
+    g.fillStyle='rgba(255,240,200,.35)';
+    if(vertical)g.fillRect(x0+8,y0,10,y1-y0);
+    else g.fillRect(x0,y0+8,x1-x0,10);
+    g.strokeStyle='rgba(122,96,62,.55)';g.lineWidth=4;
+    g.strokeRect(x0+2,y0+2,x1-x0-4,y1-y0-4);
+    const step=92;
+    for(let py=Math.floor(y0/step)*step;py<y1;py+=step)
+      for(let px=Math.floor(x0/step)*step;px<x1;px+=step){
+        const h=hash978(px,py);
+        g.fillStyle=h>.5?'rgba(255,244,205,.30)':
+          'rgba(120,92,58,.22)';
+        g.beginPath();
+        g.ellipse(px+46+(h-.5)*30,py+46+(hash978(py,px)-.5)*30,
+          34,19,0,0,7);g.fill();
+      }
+  }
+  function renderMap978(g,vx0,vy0,vx1,vy1){
+    g.fillStyle='#7fbc52';g.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
+    /* living grass patches + sparse flowers, deterministic */
+    for(let gy=Math.floor(vy0/256)*256;gy<vy1;gy+=256)
+      for(let gx=Math.floor(vx0/256)*256;gx<vx1;gx+=256){
+        const h=hash978(gx,gy);
+        g.fillStyle=h>.55?'rgba(105,168,72,.55)':
+          'rgba(146,205,96,.45)';
+        g.beginPath();
+        g.ellipse(gx+128+(h-.5)*90,gy+128+(hash978(gy,gx)-.5)*90,
+          150,92,h*3,0,7);g.fill();
+        for(let i=0;i<5;i++){
+          const fx=gx+hash978(gx+i*17,gy)*256;
+          const fy=gy+hash978(gx,gy+i*29)*256;
+          g.fillStyle=i%2?'rgba(255,215,94,.8)':
+            'rgba(255,255,255,.75)';
+          g.beginPath();g.arc(fx,fy,4,0,7);g.fill();
+        }
+      }
+    /* district tint wash: identity without grey slabs */
+    for(let d=1;d<=10;d++){
+      const r=districtRect(d);
+      if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
+      g.fillStyle=(DISTRICTS[d-1][1]||'#3a6d4a')+'22';
+      g.fillRect(Math.max(r.x,vx0),Math.max(r.y,vy0),
+        Math.min(r.x+r.w,vx1)-Math.max(r.x,vx0),
+        Math.min(r.y+r.h,vy1)-Math.max(r.y,vy0));
+      /* horizontal stone street under every plot row */
+      for(let row=0;row<10;row++){
+        const sy=r.y+1140+row*880;
+        if(sy+80<vy0||sy-80>vy1)continue;
+        stone978(g,Math.max(r.x,vx0),sy-75,
+          Math.min(r.x+r.w,vx1),sy+75,false);
+      }
+      /* vertical avenue through district centre */
+      const ax=r.x+r.w/2;
+      if(ax+95>vx0&&ax-95<vx1)
+        stone978(g,ax-85,Math.max(r.y,vy0),ax+85,
+          Math.min(r.y+r.h,vy1),true);
+    }
+    /* seam avenues connect neighbouring districts */
+    for(let c=1;c<5;c++){
+      const ax=c*(OUT_W/5);
+      if(ax+80>vx0&&ax-80<vx1)
+        stone978(g,ax-70,Math.max(0,vy0),ax+70,
+          Math.min(OUT_H,vy1),true);
+    }
+    /* central connector + plaza */
+    if(OUT_H/2+95>vy0&&OUT_H/2-95<vy1)
+      stone978(g,Math.max(0,vx0),OUT_H/2-85,
+        Math.min(OUT_W,vx1),OUT_H/2+85,false);
+    g.fillStyle='#d6bd8f';g.beginPath();
+    g.ellipse(OUT_W/2,OUT_H/2,640,450,0,0,7);g.fill();
+    g.strokeStyle='rgba(122,96,62,.6)';g.lineWidth=6;g.stroke();
+  }
+  function mapChunk978(cx,cy){
+    const key=cx+','+cy;let c=mapChunks978.get(key);
+    if(c){mapChunks978.delete(key);mapChunks978.set(key,c);return c}
+    c=document.createElement('canvas');
+    c.width=c.height=1280; /* 1024 chunk at 1.25 clarity */
+    const g=c.getContext('2d');
+    g.scale(1.25,1.25);g.translate(-cx,-cy);
+    g.beginPath();g.rect(cx,cy,1024,1024);g.clip();
+    renderMap978(g,cx,cy,cx+1024,cy+1024);
+    mapChunks978.set(key,c);
+    while(mapChunks978.size>12)
+      mapChunks978.delete(mapChunks978.keys().next().value);
+    return c;
+  }
+  if(typeof drawGround==='function'){
+    drawGround=function(vx0,vy0,vx1,vy1){
+      mapRoadsDone978=true;
+      let ex0=vx0,ey0=vy0,ex1=vx1,ey1=vy1;
+      if(typeof viewBox!=='undefined'&&viewBox){
+        ex0=Math.max(ex0,viewBox.x0);ey0=Math.max(ey0,viewBox.y0);
+        ex1=Math.min(ex1,viewBox.x1);ey1=Math.min(ey1,viewBox.y1);
+      }
+      if(ex1<=ex0||ey1<=ey0)return;
+      if(typeof document==='undefined'||!document.createElement){
+        renderMap978(x,ex0,ey0,ex1,ey1);return;
+      }
+      x.save();x.imageSmoothingEnabled=true;
+      x.imageSmoothingQuality='high';
+      for(let cx=Math.floor(ex0/1024)*1024;cx<ex1;cx+=1024)
+        for(let cy=Math.floor(ey0/1024)*1024;cy<ey1;cy+=1024){
+          const ix0=Math.max(cx,ex0),iy0=Math.max(cy,ey0);
+          const ix1=Math.min(cx+1024,ex1),iy1=Math.min(cy+1024,ey1);
+          if(ix1<=ix0||iy1<=iy0)continue;
+          x.drawImage(mapChunk978(cx,cy),(ix0-cx)*1.25,
+            (iy0-cy)*1.25,(ix1-ix0)*1.25,(iy1-iy0)*1.25,
+            ix0,iy0,ix1-ix0,iy1-iy0);
+        }
+      x.restore();
+    };
+    drawRoads=function(){ /* streets are in the map chunk */
+      if(mapRoadsDone978){mapRoadsDone978=false;return}
+    };
+  }
+  window.__outsideMap978={mapDeletedRedesigned978:true,
+    cityGrass978:true,stoneStreets978:true,
+    districtsConnected978:true,chunkCached978:true};
+
   /* ---- clean drawn entity set ---- */
   function plate959(key){
     if(key==='city')return typeof outGatePlate859!=='undefined'?
@@ -633,9 +763,9 @@
        a faint blueprint; only that stage, never all five. The
        solid part then grows with delivered materials and timer. */
     if(st<5&&f<1){
-      g.save();g.globalAlpha=.20;
-      naturalParts977(g,cx,base,w,h,variant,kind,st,1);
-      g.restore();
+      /* v978 blueprint was redrawn part-by-part every frame
+         (FPS); it is the same cached body at alpha .20 */
+      drawNatural977(g,cx,base,w,h,variant,kind,st,1,.20);
     }
     const key=[variant,kind,st,Math.round(w),Math.round(h),
       Math.round(f*10)].join('|');
@@ -664,11 +794,21 @@
     return Math.abs((spec[0]||'').length*17+box[0]+box[1]*3+
       box[2]*5+box[3]*7)%naturalPal977.length;
   }
+  /* v978 live ghost building + path visible through roof:
+     v977 faded the WHOLE body to .42 whenever the hero was
+     anywhere in the building's vertical span, so ground paths
+     showed through the roof and the house read as a ghost.
+     City method: opaque unless the hero is actually occluded
+     by the body footprint, and then only to .68. */
+  function behindAlpha978(bx,baseY,w,h){
+    const occluded=hero.y<baseY-18&&hero.y>baseY-h*.62&&
+      Math.abs(hero.x-bx)<w*.34;
+    return occluded?.68:1;
+  }
+  window.__behindAlpha978=behindAlpha978;
   function drawPiece959(spec,bx,baseY,w,h){
-    const behind=hero.y<baseY-4&&hero.y>baseY-(h||w*.92)&&
-      Math.abs(hero.x-bx)<w*.46;
     drawNatural977(x,bx,baseY,w,h||w*.92,variant977(spec),
-      'house',5,1,behind?.42:1);
+      'house',5,1,behindAlpha978(bx,baseY,w,h||w*.92));
   }
   function nearDistricts959(px,py){
     const col=Math.min(4,Math.max(0,Math.floor(px/(OUT_W/5))));
@@ -708,18 +848,18 @@
     return out.sort((a,b)=>a.d-b.d);
   }
   function drawTower959(){
-    const behind=hero.y<TY-4&&Math.abs(hero.x-TX)<280;
     drawNatural977(x,TX-30,TY,500,760,3,'tower',5,1,
-      behind?.48:1);
-    if(dist(hero.x,hero.y,TX-34,TY+14)<340)ring959(TX-34,TY+14,76);
+      behindAlpha978(TX-30,TY,500,760));
+    if(dist(hero.x,hero.y,TX-34,TY+14)<300&&hero.y>TY-190)
+      ring959(TX-34,TY+14,76); /* v978 ring at entrance only */
     if(dist(hero.x,hero.y,TX,TY)<1050)
       label(TX-30,TY-858,'🗼 برج تغییر شغل و ارتقا','#ffd75e',30,true);
   }
   function drawWorkshop959(){
-    const behind=hero.y<WY-4&&Math.abs(hero.x-WX)<310;
     drawNatural977(x,WX,WY,560,540,5,'workshop',5,1,
-      behind?.48:1);
-    if(dist(hero.x,hero.y,WX,WY+34)<360)ring959(WX,WY+34,82);
+      behindAlpha978(WX,WY,560,540));
+    if(dist(hero.x,hero.y,WX,WY+34)<300&&hero.y>WY-190)
+      ring959(WX,WY+34,82); /* v978 ring at entrance only */
     if(dist(hero.x,hero.y,WX,WY)<1050)
       label(WX,WY-616,'🪚 کارگاه نجار و معمار بیرون شهر',
         '#ffd75e',29,true);
@@ -789,10 +929,10 @@
     /* district identity entrances/avenues/seam pairs: drawn
        props only, soft except their own footprints */
     section976(()=>{if(identity&&identity.props){
-      const idProps=identityPropsNear968(hero.x,hero.y,1300); /* v968 spatial */
+      const idProps=identityPropsNear968(hero.x,hero.y,950) /* v978 FPS: identity detail only where readable */; /* v968 spatial */
       for(const p of idProps)
-        if(Math.abs(hero.x-p.x)<1300&&
-           Math.abs(hero.y-p.y)<1300&&
+        if(Math.abs(hero.x-p.x)<950&&
+           Math.abs(hero.y-p.y)<950&&
            !(typeof outInWater==='function'&&outInWater(p.x,p.y)))
           push(p.x,p.y,()=>{
             if(typeof drawEnvSpriteAt==='function')
@@ -812,8 +952,8 @@
     /* v976 physical quarter entrances: nearest entrance is
        never quota/camera dropped, so crossing into a quarter
        always passes its drawn posts, lanterns, ring and name */
-    section976(()=>quarterEntrances976(hero.x,hero.y,1500).forEach((e,ei)=>{
-      if(quartersApi.props)
+    section976(()=>quarterEntrances976(hero.x,hero.y,1150) /* v978 FPS */.forEach((e,ei)=>{
+      if(quartersApi.props&&(ei===0||e.d<900)) /* v978 FPS */
         for(const p of quartersApi.props(e.district,e.quarter))
           if(!(typeof outInWater==='function'&&
                outInWater(p.x,p.y)))
@@ -851,13 +991,14 @@
                with its ring within 980 is never dropped. */
             push(a.x,a.baseY,()=>{
               drawPiece959(a.spec,a.x,a.baseY,a.w,a.h);
-              if(dist(hero.x,hero.y,a.ring.x,a.ring.y)<320)
-                ring959(a.ring.x,a.ring.y,54);
+              if(dist(hero.x,hero.y,a.ring.x,a.ring.y)<300&&hero.y>a.ring.y-190)
+                ring959(a.ring.x,a.ring.y,54); /* v978 no floating ring */
               if(dist(hero.x,hero.y,a.x,a.baseY)<980)
                 label(a.x,a.baseY-a.h-16,'🏛️ '+a.name,
                   '#ffe9a8',22,true)},'building',
               dist(hero.x,hero.y,a.ring.x,a.ring.y)<1500,
               a.w,a.h); /* v975 hall visible on approach, bounds-culled */
+            if(dist(hero.x,hero.y,a.x,a.baseY)<1100) /* v978 FPS */
             for(const p of hallProps964(d,q))
               push(p.x,p.y,()=>{
                 if(typeof drawEnvSpriteAt==='function')
@@ -871,7 +1012,7 @@
                Math.abs(hero.y-b.baseY)<1500){
               push(b.x,b.baseY,()=>{
                 drawPiece959(b.spec,b.x,b.baseY,b.w,b.h);
-                if(dist(hero.x,hero.y,b.ring.x,b.ring.y)<520){
+                if(dist(hero.x,hero.y,b.ring.x,b.ring.y)<300&&hero.y>b.ring.y-190){ /* v978 ring was floating at 520 */
                   ring959(b.ring.x,b.ring.y,50);
                   label(b.x,b.baseY-b.h-14,'🏡 '+b.name,
                     '#ffe9a8',22,true);
@@ -884,8 +1025,8 @@
              it was pushed inside the two-building side loop, so
              every flower/bush/pebble drew twice (crowd + FPS) */
           for(const p of detail964(d,q).soft)
-            if(Math.abs(hero.x-p.x)<1100&&
-               Math.abs(hero.y-p.y)<1100&&
+            if(Math.abs(hero.x-p.x)<850&&
+               Math.abs(hero.y-p.y)<850&& /* v978 FPS soft radius */
                !(typeof outInWater==='function'&&
                  outInWater(p.x,p.y)))
               push(p.x,p.y,()=>{
@@ -897,8 +1038,8 @@
               if(Math.abs(hero.x-n.home)>1450||
                  Math.abs(hero.y-n.homeY)>520)continue;
               const st=npcState968(n);n.x=st.x;n.y=st.y;n.dir=st.dir; /* v968 */
-              if(Math.abs(hero.x-n.x)<1100&&
-                 Math.abs(hero.y-n.y)<1100)
+              if(Math.abs(hero.x-n.x)<900&&
+                 Math.abs(hero.y-n.y)<900 /* v978 FPS */)
                 push(n.x,n.y,()=>drawNpc(n),'npc');
             }
         }
@@ -920,7 +1061,7 @@
       if(Math.abs(hero.x-q.x)<1300&&Math.abs(hero.y-q.y)<1300){
         push(q.x,q.y+190,()=>{
           const rem=remain959(b);
-          if(dist(hero.x,hero.y,q.x,q.y+120)<340)ring959(q.x+(b.place||0)*28,q.y+120,58); /* v977 ring only at the entrance, never floating */
+          if(dist(hero.x,hero.y,q.x,q.y+120)<300&&hero.y>q.y-70)ring959(q.x+(b.place||0)*28,q.y+120,58); /* v977 ring only at the entrance, never floating */
           label(q.x,q.y-330,'🏗️ '+HOUSE_TYPES[b.type-1]+
             ' — مرحله '+fa(b.stage+1)+' از ۵'+
             (b.readyAt?(rem>0?' — ⏳ '+clock959(rem):
@@ -969,9 +1110,9 @@
       return e.x+hw975>vb.x0-60&&e.x-hw975<vb.x1+60&&
         e.y>vb.y0-60&&e.y-hh975<vb.y1+60}):out;
     const low=(typeof perfScale!=='undefined'&&perfScale<.62);
-    const quota={npc:12,building:10,prop:10,soft:12,label:6}; /* v977 natural cached bodies + leaner soft detail for FPS */
+    const quota={npc:10,building:8,prop:8,soft:8,label:5}; /* v978 live FPS3-11: leaner city frame, near solids still never dropped */
     if(low)for(const k in quota)
-      quota[k]=Math.max(4,Math.round(quota[k]*.6));
+      quota[k]=Math.max(3,Math.round(quota[k]*.55)); /* v978 low-perf frame */
     const used={},kept=[];
     culled.sort((a,b)=>a.d960-b.d960);
     for(const e of culled){
@@ -1556,6 +1697,10 @@
     return prevInteract959();
   };
 
+  window.__outsideReset978={ghostBuildingDeleted978:true,
+    pathThroughRoofDeleted978:true,opaqueUnlessOccluded978:true,
+    ringEntranceOnly978:true,fenceFrontReadable978:true,
+    blueprintCached978:true,leanerFrame978:true,mapRedesigned978:true,extraButton:false};
   window.__outsideReset977={naturalBuildings977:true,
     pastedPictureDeleted977:true,cityMethod977:true,
     groundedParts977:true,sideWall977:true,roofSlopes977:true,
