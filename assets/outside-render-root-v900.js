@@ -46,8 +46,10 @@
     if(wrap){wrap.classList.add('hud');
       wrap.style.display=innerHeight<=500?'none':'block'}
     const d=district900(),r=districtRect(d);
+    const q912=typeof window!=='undefined'&&window.__outsideQuarterAt912?
+      window.__outsideQuarterAt912(hero.x,hero.y):null;
     const mimg=miniImg902(d),mready=!!(mimg&&typeof plateReady==='function'&&plateReady(mimg));
-    const key=d+'|'+(S.plot?S.plot.district+'_'+S.plot.plot:'')+'|'+(mready?1:0);
+    const key=d+'|'+(q912?q912.quarter:0)+'|'+(S.plot?S.plot.district+'_'+S.plot.plot:'')+'|'+(mready?1:0);
     const X=v=>14+(v-r.x)/r.w*272,Y=v=>38+(v-r.y)/r.h*184;
     if(key!==miniKey900||!miniStatic900){
       miniKey900=key;
@@ -89,6 +91,14 @@
       if(typeof outLandmarkSpot669==='function'){
         const ls=outLandmarkSpot669(d);
         dot(ls[0],ls[1],'#ffd75e',7);tag(X(ls[0]),Y(ls[1])-13,'نشانه')}
+      /* v912 five quarters like five danger areas: boundary
+         lanes + numbered quarter tags on the same mapping */
+      m.strokeStyle='rgba(255,215,94,.75)';m.lineWidth=4;
+      for(let q=1;q<=5;q++){const qy=r.y+260+q*1760;
+        if(q<5){m.beginPath();m.moveTo(14,Y(qy));
+          m.lineTo(286,Y(qy));m.stroke()}
+        tag(34,Y(r.y+1140+(q-1)*1760)+7,'محله '+fa(q),
+          q912&&q912.quarter===q?'#7affa8':'#ffe9a8')}
       dot(r.x+2030,r.y+4660,'#7fd4e8',7);
       tag(X(r.x+2030)+18,Y(r.y+4660)-13,'میدان محله','#9fe8ff');
       dot(r.x+1925,r.y+4625,'#7affa8',6); /* v901 seasonal garden */
@@ -103,7 +113,8 @@
       if(d>5){tag(150,220,'دروازه شهر خاکستر ↓','#ffd75e')}
       m.save();m.direction='rtl';m.textAlign='center';
       let tfs=22; /* v909 readable minimap title */const title='بیرون شهر — منطقه '+fa(d)+' — '+
-        DISTRICTS[d-1][0];
+        DISTRICTS[d-1][0]+(q912?' — محله '+fa(q912.quarter)+
+        ' '+q912.name:'');
       m.font='900 '+tfs+'px Vazirmatn,Tahoma';
       while(tfs>15&&m.measureText(title).width>286){
         tfs--;m.font='900 '+tfs+'px Vazirmatn,Tahoma'}
@@ -161,8 +172,12 @@
       if(scene==='in'&&curB)want='📍 '+curB.name;
       else if(scene==='outside'&&typeof DISTRICTS!=='undefined'){
         const d=district900();
+        const q912=typeof window!=='undefined'&&
+          window.__outsideQuarterAt912?
+          window.__outsideQuarterAt912(hero.x,hero.y):null;
         want='📍 🏡 بیرون شهر — منطقه خانه '+fa(d)+' — '+
-          DISTRICTS[d-1][0];
+          DISTRICTS[d-1][0]+(q912?' — محله '+fa(q912.quarter)+
+          ' '+q912.name:'');
       }else want='📍 '+sceneName(scene);
       if(pill.textContent!==want)pill.textContent=want;
     }catch(e){}
