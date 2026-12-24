@@ -156,14 +156,13 @@ for(let i=-2;i<=2;i++)outPoly([[wx+i*72-18,wy-520],[wx+i*72+18,wy-520],
 [wx+i*84+30,wy+84],[wx+i*84-30,wy+84]],'rgba(190,240,255,.85)');
 outEllipse(wx,wy+110,430,90,'rgba(230,250,255,.8)')}
 const r7=districtRect(7);
-for(const by of[r7.y+4000,r7.y+7000]){
+for(const by of[r7.y+1140]){ /* v857 deck exactly on river crossing */
 if(by<vy0-200||by>vy1+200)continue;
 /* v589 river bridge tapered deck, planks and rails */
-outPoly([[r7.x+170,by-70],[r7.x+2130,by-70],[r7.x+2060,by+95],[r7.x+240,by+95]],'#8a6844');
-for(let px=r7.x+220;px<r7.x+2080;px+=92)
-outPoly([[px,by-66],[px+74,by-66],[px+64,by+88],[px+10,by+88]],'#a87f52');
-outLine([[r7.x+190,by-104],[r7.x+1150,by-122],[r7.x+2110,by-104]],24,'#6d4f30');
-outLine([[r7.x+230,by+104],[r7.x+1150,by+122],[r7.x+2070,by+104]],24,'#6d4f30')}}
+outPoly([[r7.x+1890,by-340],[r7.x+2110,by-340],[r7.x+2110,by+340],[r7.x+1890,by+340]],'#8a6844');
+for(let py=by-320;py<by+320;py+=92)outPoly([[r7.x+1900,py],[r7.x+2100,py],[r7.x+2100,py+74],[r7.x+1900,py+74]],'#a87f52');
+outLine([[r7.x+1880,by-340],[r7.x+1880,by+340]],24,'#6d4f30');
+outLine([[r7.x+2120,by-340],[r7.x+2120,by+340]],24,'#6d4f30')}}
 function drawLandmark(d){const r=districtRect(d),cx=r.x+r.w/2;
 const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
 4:[r.x+2000,r.y+1300],5:[r.x+2000,r.y+1300],6:[r.x+1700,r.y+8200],
@@ -242,7 +241,7 @@ label(cx,cy-470,'⛲ میدان مرکزی و بازارچهٔ بازیکن‌ه
 function drawRichPlotBand855(d,p,q,front){
 x.save();x.beginPath();
 if(front)x.rect(q.x-260,q.y+40,520,220);else x.rect(q.x-260,q.y-420,520,460);
-x.clip();drawRichPlot(d,p,q);x.restore()}
+x.clip();window.__plotBand857=front;drawRichPlot(d,p,q);window.__plotBand857=false;x.restore()}
 function drawRichPlot(d,p,q){const occ=outsidePlots.find(v=>v.district===d&&v.plot===p);
 const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
 const pal=OUT_PAL[d-1];
@@ -277,7 +276,7 @@ outPoly([[q.x+150,py+6],[q.x+178,py+4],[q.x+178,py-4],[q.x+150,py-6]],'#8a6844')
 /* sign board */
 outLine([[q.x+133,q.y+158],[q.x+133,q.y+96]],11,'#5a4030');
 outPoly([[q.x+82,q.y+66],[q.x+186,q.y+62],[q.x+182,q.y+106],[q.x+86,q.y+110]],'#a87f52');
-if(mine||occ||dist(q.x,q.y,hero.x,hero.y)<520)label(q.x+134,q.y+86,'قطعه '+fa(p),'#fff2c4',19,true); /* v829 no duplicate far labels */
+if(window.__plotBand857&&(mine||occ||dist(q.x,q.y,hero.x,hero.y)<520))label(q.x+134,q.y+86,'قطعه '+fa(p),'#fff2c4',19,true); /* v829 no duplicate far labels */
 const building253=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
 if((occ||mine)&&!building253&&(mine?myPlot().type:occ.house_type)>0){const t=(mine?myPlot().type:occ.house_type)||0 /* v744 empty plot is not a finished cabin */; /* v283 one house entity: construction stage replaces finished house, never both */
 const size=Math.min(330,300+Math.min(19,t-1)*4) /* v744 house never overlaps neighbours */;
@@ -296,10 +295,10 @@ outPoly([[q.x-34,q.y+22],[q.x-30,q.y-72],[q.x,q.y-104],[q.x+30,q.y-72],[q.x+34,q
 for(const wx of[-size*.22,size*.22])outEllipse(q.x+wx,q.y-size*.28,24,30,'#ffd75e')}
 x.strokeStyle='rgba(255,215,94,.8)';x.lineWidth=4;
 x.beginPath();x.ellipse(q.x,q.y+42,58,18,0,0,7);x.stroke();
-label(q.x,q.y-size-6,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?occ.hero_name+' — ':''))+
+if(!window.__plotBand857)label(q.x,q.y-size-6,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?occ.hero_name+' — ':''))+
 HOUSE_TYPES[t-1],'#ffe9a8',21,true)}
 else if(!building253){outEllipse(q.x,q.y+34,72,24,'rgba(0,0,0,.25)');
-if(mine||dist(q.x,q.y,hero.x,hero.y)<520)label(q.x,q.y-18,'قطعه '+fa(p)+' — زمین خالی','rgba(255,242,196,.95)',20,true);
+if(!window.__plotBand857&&(mine||dist(q.x,q.y,hero.x,hero.y)<520))label(q.x,q.y-18,'قطعه '+fa(p)+' — زمین خالی','rgba(255,242,196,.95)',20,true);
 /* empty plot stays empty; sparse props live outside plots */}}
 drawOutside=function(cam){const vx0=cam.x-cam.viewW/2-260,
 vx1=cam.x+cam.viewW/2+260,vy0=cam.y-cam.viewH/2-320,
@@ -365,6 +364,8 @@ const _outPrevSolid=solidAt;
 solidAt=function(px,py){if(scene!=='outside')return _outPrevSolid(px,py);
 if(px<120||px>OUT_W-120||py<120||py>OUT_H-120)return true;
 if(outInWater(px,py)&&!outOnBridge(px,py))return true;
+{const r7=districtRect(7);if(Math.abs(Math.abs(px-(r7.x+2000))-120)<18&&Math.abs(py-(r7.y+1140))<340)return true} /* v857 drawn bridge rails solid, deck open */
+{const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;if(px>wx-430&&px<wx+430&&py>wy-560&&py<wy+80)return true} /* v857 waterfall cliff body solid */
 /* v667 central fountain basin ellipse only; plaza ring around it open,
    and each of the eight stall counters is its own footprint. */
 if(((px-OUT_W/2)/250)**2+((py-OUT_H/2)/150)**2<1)return true;

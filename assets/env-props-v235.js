@@ -243,8 +243,10 @@ solidAt=function(px,py){if(_solidAt235(px,py))return true;
   /* v290: direct footprint scan; envPropsAround sorted/sliced on every
      collision probe and was a major low-FPS cost. Outside props are
      generated around the probe without sorting. */
-  const props=scene==='outside'?envOutsideProps(px,py,360):envAllProps();
+  let props=scene==='outside'?envOutsideProps(px,py,360):envAllProps();
   if(!props)return false;
+  /* v857 undrawn capped props are never invisible solids */
+  if(scene==='outside'||scene==='bossroom'){const drawn=new Set(envPropsAround(hero.x,hero.y,980));props=props.filter(p=>drawn.has(p))}
   for(const p of props){
     if(Math.abs(p.x-px)>90||Math.abs(p.y-py)>90)continue;
     const r=ENV_SOLID[p.type];

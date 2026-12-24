@@ -190,7 +190,7 @@
         const cw=plate856.img.naturalWidth/2,ch=plate856.img.naturalHeight/2;
         g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
         g.drawImage(plate856.img,(plate856.cell%2)*cw,Math.floor(plate856.cell/2)*ch,cw,ch,0,0,z.w,1760);
-        backKey=readyKey+'|plate856';return;
+        return; /* v857 cache key stable: no per-frame plate redraw */
       }
       /* Draw the static room once into its own canvas by temporarily
          pointing the shared context helpers at it. */
@@ -312,14 +312,14 @@
     m.fillStyle='rgba(20,16,24,.92)';m.fillRect(8,30,284,202);
     m.strokeStyle=curB.acc;m.lineWidth=3;m.strokeRect(8,30,284,202);
     m.fillStyle='rgba(255,207,122,.95)';
-    for(const p of L.props){m.beginPath();m.arc(X(p.x),Y(p.y),5,0,7);m.fill()}
+    if(!roomPlate856(curB))for(const p of L.props){m.beginPath();m.arc(X(p.x),Y(p.y),5,0,7);m.fill()}
     m.fillStyle='rgba(122,90,50,.95)';
-    m.fillRect(X(L.counter.left),Y(L.counter.top),
+    if(!roomPlate856(curB))m.fillRect(X(L.counter.left),Y(L.counter.top),
       X(L.counter.right)-X(L.counter.left),Math.max(7,Y(L.counter.bottom)-Y(L.counter.top)));
     m.font='900 15px Vazirmatn,Tahoma';m.lineWidth=5;
     m.strokeStyle='rgba(10,8,20,.95)';
     const tag=(px,py,t,c)=>{m.strokeText(t,px,py);m.fillStyle=c;m.fillText(t,px,py)};
-    tag(X(z.cx),Y(982)+5,'پیشخوان','#ffd75e');
+    if(!roomPlate856(curB))tag(X(z.cx),Y(982)+5,'پیشخوان','#ffd75e');
     tag(X(L.keeper[0]),Y(L.keeper[1])-14,curB.npc,'#ffe9a8');
     tag(X(g.x),Y(g.y)-16,guestOf721(curB).name,'#e6d7ff');
     m.fillStyle='rgba(122,255,168,.9)';

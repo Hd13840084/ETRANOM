@@ -81,8 +81,8 @@ solidAt=function(px,py){
       const dx=q[0]*SX843,dw=(q[2]-q[0])*SX843,base=q[4];
       if(py<base-170||py>base+26)continue;
       const cx=dx+dw/2,halfDoor=dw*.17;
-      if(px>dx+dw*.05&&px<cx-halfDoor)return true;
-      if(px>cx+halfDoor&&px<dx+dw*.95)return true}
+      /* v857 only drawn pillar columns solid, not whole arch width */
+      if(Math.abs(px-(dx+dw*.10))<34||Math.abs(px-(dx+dw*.90))<34)return true}
     if(info.kind==='zone'){ /* boss-door pillars solid */
       for(const g of[[1024,470],...(info.zi===5?[[420,470]]:[])])
         for(const s of[-82,82])
