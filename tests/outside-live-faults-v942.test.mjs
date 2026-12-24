@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v942/);
+assert.match(idx,/2026-12-24-outside-live-faults-v943/);
 assert.match(idx,/outside-live-faults-v942\.js\?v=942/);
 /* frame-gated throttles: ms alone collapsed at FPS1 */
 assert.match(idx,/miniFrame942/);
@@ -20,7 +20,7 @@ const nat3=read('assets/outside-natural-v903.js');
 assert.match(nat3,/c\.width=w\*2;c\.height=h\*2/);
 assert.match(nat3,/water\/farm source tile supersampled 2x/);
 const v905=read('assets/outside-fps-collision-house-v905.js');
-assert.match(v905,/blitVisible905\(c,cx-96,cy-96,\[cx,cy\]\)/);
+assert.match(v905,/blitVisible905\(c,cx,cy,\[cx,cy\]\)/); /* v943 own-cell */
 assert.match(v905,/perfScale<\.82\)\?'medium':'high'/);
 assert.match(v905,/zoom\/viewport\/perf bucket in depth key/);
 assert.ok(!v905.includes("Math.floor(cam.y/300)+'|'+perfScale"),

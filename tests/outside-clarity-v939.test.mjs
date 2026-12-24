@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v942/);
+assert.match(idx,/2026-12-24-outside-live-faults-v943/);
 assert.match(idx,/outside-clarity-v939\.js\?v=939/);
 assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.58:\.82\)/);
 assert.match(idx,/DPR=Math\.min\(devicePixelRatio\|\|1,2\.25\)\*perfScale/);
@@ -19,9 +19,9 @@ for(const f of ['assets/outside-hall-interiors-v919.js',
   assert.match(s,/imageSmoothingQuality='high'/,f+' high');
 }
 const nat=read('assets/outside-natural-v902.js');
-assert.match(nat,/c\.width=c\.height=\(1024\+192\)\*1\.5/);
+assert.match(nat,/c\.width=c\.height=1024\*1\.5/);
 assert.match(nat,/g\.scale\(1\.5,1\.5\)/);
-assert.match(nat,/\(ix0-dx\)\*1\.5/);
+assert.match(nat,/\(ix0-cx\)\*1\.5/);
 assert.match(nat,/c\.width=940;c\.height=772/);
 assert.match(nat,/c\.width=136;c\.height=264/);
 assert.match(nat,/drawImage\(yard,q\.x-235,q\.y-193,470,386\)/);

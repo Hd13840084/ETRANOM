@@ -266,9 +266,9 @@
     const key=cx+','+cy+'|'+readySig902();
     let c=chunks902.get(key);
     if(c){chunks902.delete(key);chunks902.set(key,c);return c}
-    c=document.createElement('canvas');c.width=c.height=(1024+192)*1.5; /* v939 ground chunk supersampled 1.5x like city plate */
+    c=document.createElement('canvas');c.width=c.height=1024*1.5; /* v943 own-cell canvas only: overlap margin was rendered then never blitted (v942), wasting fill/memory */
     const g=c.getContext('2d');const prevX=x;x=g;
-    g.scale(1.5,1.5);g.translate(-(cx-96),-(cy-96));
+    g.scale(1.5,1.5);g.translate(-cx,-cy); /* v943 expanded render clips to own cell, same blitted pixels */
     try{renderGround902(cx-96,cy-96,cx+1120,cy+1120);
       renderRoads902(cx-96,cy-96,cx+1120,cy+1120)}
     finally{x=prevX}
@@ -301,7 +301,7 @@
         const ix0=Math.max(cx,ex0),iy0=Math.max(cy,ey0);
         const ix1=Math.min(cx+1024,ex1),iy1=Math.min(cy+1024,ey1);
         if(ix1<=ix0||iy1<=iy0)continue;
-        x.drawImage(chunk902(cx,cy),(ix0-dx)*1.5,(iy0-dy)*1.5,
+        x.drawImage(chunk902(cx,cy),(ix0-cx)*1.5,(iy0-cy)*1.5, /* v943 own-cell source */
           (ix1-ix0)*1.5,(iy1-iy0)*1.5,ix0,iy0,ix1-ix0,iy1-iy0);
       }
     x.imageSmoothingEnabled=true};

@@ -298,7 +298,7 @@ x.save();
 /* v908 hero inside the yard stays readable: the whole front
    fence/prop band fades like a city building piece instead of
    painting fence, lantern and bench over the hero body */
-if(front&&Math.abs(hero.x-q.x)<230&&hero.y>q.y-80&&hero.y<q.y+205)
+if(!window.__cacheRender943&&front&&Math.abs(hero.x-q.x)<230&&hero.y>q.y-80&&hero.y<q.y+205) /* v943 live fade only, cache stays truthful */
   x.globalAlpha=.18; /* v911 hero readable at plot entrance, never dim/invisible */x.beginPath();
 if(front)x.rect(q.x-260,q.y+40,520,220);else x.rect(q.x-260,q.y-420,520,460);
 x.clip();window.__plotBand857=front;drawRichPlot(d,p,q);window.__plotBand857=false;x.restore()}

@@ -70,7 +70,7 @@
     for(let i=0;i<10;i++){
       const a=i/10*Math.PI*2+seed*.37;
       const px=cx+Math.cos(a)*(rx+34),py=cy+Math.sin(a)*(ry+30);
-      if(dist(hero.x,hero.y,px,py)>1250)continue;
+      /* v943 shore detail is cached per chunk: hero distance must not bake missing props into the cache */
       drawEnvSpriteAt(i%3===0?'stone':i%3===1?'grass':'flower',
         px,py,i%3===0?74:82,seed*10+i);
     }

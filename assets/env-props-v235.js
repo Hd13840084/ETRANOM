@@ -237,7 +237,7 @@ function drawEnvSpriteAt(type,px,py,size,seed){
   /* v908 hero readable behind bush/tree/lantern/bench exactly
      like city/settlement building pieces: a prop standing in
      front of the hero fades, never swallows the hero body */
-  if(typeof hero!=='undefined'&&hero.y<py-2&&
+  if(!window.__cacheRender943&&typeof hero!=='undefined'&&hero.y<py-2&& /* v943 hero fade is live, never baked into a static cache */
      hero.y>py-size*.95&&Math.abs(hero.x-px)<size*.40)
     x.globalAlpha=.12; /* v937 hero/NPC readable behind fence/prop */
   x.rotate(sway);

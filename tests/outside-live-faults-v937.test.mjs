@@ -3,15 +3,15 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-live-faults-v942/);
+assert.match(idx,/2026-12-24-outside-live-faults-v943/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=938/);
 assert.match(idx,/outside-live-faults-v936\.js\?v=936/);
-for(const [f,v] of [['outside-natural-v902',942],
-  ['outside-natural-v903',942],['outside-fps-collision-house-v905',942],
+for(const [f,v] of [['outside-natural-v902',943],
+  ['outside-natural-v903',943],['outside-fps-collision-house-v905',943],
   ['outside-quarter-avenues-v915',941],
   ['outside-quarter-streets-v916',941],['outside-live-faults-v934',942]])
   assert.match(idx,new RegExp(f.replace(/-/g,'\\-')+'\\.js\\?v='+v),f);
-assert.match(idx,/env-props-v235\.js\?v=942/);
+assert.match(idx,/env-props-v235\.js\?v=943/);
 /* clarity: sharp start, budget/floor/cap raised, no .24 blur */
 assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.58:\.82\)/);
 assert.match(idx,/budget=W\*H>1200000\?1150000:2400000/);
@@ -27,10 +27,10 @@ assert.match(idx,/joyVector303\(\(e\.clientX-cx\)\/rad,\(e\.clientY-cy\)\/rad\)/
 const nat=read('assets/outside-natural-v902.js');
 assert.match(nat,/chunks902\.size>12/);
 assert.match(nat,/viewBox\.x0/);
-assert.match(nat,/x\.drawImage\(chunk902\(cx,cy\),\(ix0-dx\)\*1\.5,\(iy0-dy\)\*1\.5/);
+assert.match(nat,/x\.drawImage\(chunk902\(cx,cy\),\(ix0-cx\)\*1\.5,\(iy0-cy\)\*1\.5/);
 /* cached canvas blits all camera-cropped */
 const v905=read('assets/outside-fps-collision-house-v905.js');
-assert.equal((v905.match(/blitVisible905\(c,(q\.|spot|cx)/g)||[]).length,4,
+assert.equal((v905.match(/blitVisible905\(c,(q\.|spot|cx|bx)/g)||[]).length,4,
   'plot/landmark/water/construction cropped');
 assert.ok(!/x\.drawImage\(c,(q\.x-280|spot\[0\]-950|cx-96|q\.x-350)/.test(v905),
   'no whole cached blit remains');

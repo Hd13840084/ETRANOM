@@ -59,9 +59,20 @@
     g.scale(ss905,ss905);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     x=g;label=function(){}; /* labels stay live, never baked */
-    try{render(g)}finally{x=prevX;label=prevLabel}
+    window.__cacheRender943=true; /* v943 hero-relative fade never baked */
+    try{render(g)}finally{x=prevX;label=prevLabel;
+      window.__cacheRender943=false}
     cache905.set(key,c);
-    while(cache905.size>28)cache905.delete(cache905.keys().next().value);
+    /* v943 per-kind budgets: one shared 28-entry cache let water/
+       landmark evict visible plot fences/houses, re-rendering
+       ~70 fence sprites per plot per frame while walking. */
+    const kind905=key.split('|')[0];
+    const cap905=kind905==='plot'?36:kind905==='water'?8:
+      kind905==='land'?3:kind905==='build'?2:28;
+    let same905=[...cache905.keys()].filter(k=>
+      k.startsWith(kind905+'|'));
+    while(same905.length>cap905){
+      cache905.delete(same905.shift());}
     return c;
   }
   /* v937 root: cached plot/landmark/water/construction canvases
@@ -135,10 +146,15 @@
       (st.mine?1:0)+'|'+(st.occ?st.occ.hero_name||'':'')+'|'+
       st.building+'|'+readySig905()+'|'+night905()+'|'+
       behind905(q,st.type);
-    const c=cached905(key,560,760,g=>{
-      g.translate(-(q.x-280),-(q.y-460));render();
+    /* v943 tight band canvas: back clip is 520x460, front
+       520x220, far 520x680. The old 560x760 mostly-transparent
+       canvas doubled alpha overdraw and cache memory. */
+    const bx=q.x-260,by=front===true?q.y+40:q.y-420;
+    const bw=520,bh=front===true?220:front===false?460:680;
+    const c=cached905(key,bw,bh,g=>{
+      g.translate(-bx,-by);render();
     });
-    blitVisible905(c,q.x-280,q.y-460); /* v937 camera-cropped */
+    blitVisible905(c,bx,by); /* v937 camera-cropped */
     plotLabels905(d,p,q,st,front);
   }
   if(prevBand905)drawRichPlotBand855=function(d,p,q,front){
@@ -180,11 +196,11 @@
     for(let cx=Math.floor(vx0/1024)*1024;cx<vx1;cx+=1024)
       for(let cy=Math.floor(vy0/1024)*1024;cy<vy1;cy+=1024){
         const key='water|'+cx+'|'+cy+'|'+readySig905()+'|'+bucket;
-        const c=cached905(key,1216,1216,g=>{
-          g.translate(-(cx-96),-(cy-96));
+        const c=cached905(key,1024,1024,g=>{ /* v943 own-cell canvas, margin rendered-then-discarded deleted */
+          g.translate(-cx,-cy);
           prevWater905(cx-96,cy-96,cx+1120,cy+1120);
         });
-        blitVisible905(c,cx-96,cy-96,[cx,cy]); /* v942 camera + own-cell cropped */
+        blitVisible905(c,cx,cy,[cx,cy]); /* v942 camera + own-cell cropped */
       }
   };
   /* --- construction stage render once, label live --- */
