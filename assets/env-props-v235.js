@@ -262,7 +262,18 @@ solidAt=function(px,py){if(_solidAt235(px,py))return true;
   /* v290: direct footprint scan; envPropsAround sorted/sliced on every
      collision probe and was a major low-FPS cost. Outside props are
      generated around the probe without sorting. */
-  let props=scene==='outside'?envOutsideProps(px,py,360):envAllProps();
+  let props;
+  if(scene==='outside'){
+    /* v905 collision FPS: deterministic outside props cached per
+       300px cell; regenerating clusters on every probe (hero sim
+       steps + cats + routing) was a standing-FPS cost. */
+    const key=Math.floor(px/300)+'_'+Math.floor(py/300);
+    const now=Date.now();
+    if(!window.__envProbe905||window.__envProbe905.key!==key||
+       now-window.__envProbe905.at>500)
+      window.__envProbe905={key,at:now,rows:envOutsideProps(px,py,520)};
+    props=window.__envProbe905.rows;
+  }else props=envAllProps();
   if(!props)return false;
   /* v857 undrawn capped props are never invisible solids.
      v892 stable prop keys: regenerated prop objects never matched the

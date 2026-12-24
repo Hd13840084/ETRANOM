@@ -6,8 +6,8 @@ const js=fs.readFileSync('assets/outside-render-root-v900.js','utf8');
 const rich=fs.readFileSync('assets/outside-rich-v223.js','utf8');
 const root=fs.readFileSync('assets/map-root-v820.js','utf8');
 assert(html.includes('outside-render-root-v900'));
-assert(html.includes('FPS — • v904'));
-assert(html.includes('2026-12-24-outside-house-v904'));
+assert(html.includes('FPS — • v905'));
+assert(html.includes('2026-12-24-outside-fps-collision-house-v905'));
 /* corrupted zoom sanitized on local restore and in camera */
 assert(html.includes("S.zoom=[.8,1,1.25].includes(o.zoom)?o.zoom:1"),
   'local restore zoom sanitized');
@@ -24,8 +24,8 @@ assert((html.match(/entranceAnim=null;heroAlpha=1/g)||[]).length>=2,
   'travel+restore reset fade');
 assert(html.includes('place+minimap sync on restore'));
 /* clearer canvas, readable minimap, prompt clarity return */
-assert(html.includes('perfScale=(innerWidth*innerHeight>1200000?.30:.55)'));
-assert(html.includes('W*H>1200000?260000:520000'));
+assert(html.includes('perfScale=(innerWidth*innerHeight>1200000?.24:.45)'));
+assert(html.includes('W*H>1200000?180000:420000'));
 assert(html.includes('#mini canvas{width:150px;height:116px}'));
 assert(html.includes('now-perfGood871>1500'),'clarity returns promptly');
 /* sampled routing lookahead */

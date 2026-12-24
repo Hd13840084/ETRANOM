@@ -4,8 +4,8 @@ const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-natural-v903.js',import.meta.url),'utf8');
 const ground=fs.readFileSync(new URL('../assets/outside-natural-v902.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-house-v904/);
-assert.match(idx,/FPS — • v904/);
+assert.match(idx,/2026-12-24-outside-fps-collision-house-v905/);
+assert.match(idx,/FPS — • v905/);
 assert.match(idx,/outside-natural-v903\.js\?v=903/);
 assert.match(idx,/outside-rich-v223\.js\?v=903/);
 /* actual plate water/farm + approved env fence, procedural deleted */
@@ -50,7 +50,7 @@ const mapRoot=fs.readFileSync(new URL('../assets/map-root-v820.js',import.meta.u
 const unified=fs.readFileSync(new URL('../assets/unified-physical-v847.js',import.meta.url),'utf8');
 assert.match(idx,/hero\.y,96,hero\.dir/);
 assert.match(unified,/n\.y,108,/);
-assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.30:\.55\)/);
+assert.match(idx,/perfScale=\(innerWidth\*innerHeight>1200000\?\.24:\.45\)/);
 assert.match(mapRoot,/frontStrips903:true/);
 assert.match(mapRoot,/gateFade903:\.22/);
 assert.match(mapRoot,/wallCorridor903:true/);

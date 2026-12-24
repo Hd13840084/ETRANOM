@@ -245,9 +245,18 @@
      [1245,1015,95,34]],
     depth:[[760,340,850,390],[900,510,1320,560],
      [140,1190,580,1240],[790,1150,980,1200],[1030,1070,1330,1120]]}}; /* v903 front strips only */
+  /* v905 garden-bed/pen gates: closed baked polygons trapped the
+     hero and auto-walk; measured openings on the south/west fence
+     lines let the path enter/leave, fence elsewhere stays solid. */
+  const BAKED_GATES905={grainfield:[[920,885,42],[855,815,36],
+     [465,1238,42],[605,1170,36],[760,1165,42],[1000,1310,44]],
+    rootwood:[[685,1110,42],[945,1195,44],[300,1162,42]],
+    ironhollow:[]};
   function bakedSolid902(sceneId,px,py,sx,sy){
     const d=BAKED902[sceneId];if(!d)return false;
     const qx=px/sx,qy=py/sy;
+    for(const g of BAKED_GATES905[sceneId]||[])
+      if(Math.hypot(qx-g[0],qy-g[1])<g[2])return false;
     for(const e of d.ell)
       if(((qx-e[0])/e[2])**2+((qy-e[1])/e[3])**2<1)return true;
     for(const g of d.seg){
@@ -344,6 +353,14 @@
           if(dist(px,py,gx,gy)<25)return true}}
       for(const b of B)
         if(buildingSolid(px,py,CITY.boxes[b.id],sx,sy,b))return true;
+      /* v905 entrance platform/path: baked hedge/bench/lantern
+         ellipses must never seal the measured doorway corridor */
+      const platform905=B.some(b=>Math.abs(px-entranceX(b))<46&&
+        py>CITY.boxes[b.id][3]*sy-70&&py<CITY.boxes[b.id][3]*sy+150);
+      if(platform905){
+        for(const n of placeNpcs())
+          if(dist(px,py,n.x,n.y)<30)return true;
+        return false}
       /* v840 basin ellipse matches the visible fountain piece
          (was a thin strip: hero stood in the upper basin) */
       if(((px-1024)/166)**2+((py-988)/116)**2<1)return true;
@@ -373,7 +390,12 @@
         if(dist(px,py,st.gate[0]+s,st.gate[1]+16)<24)return true;
       if(((px-st.center[0])/134)**2+
          ((py-(st.center[1]+30))/60)**2<1)return true;
-      if(bakedSolid902(scene,px,py,sx,sy))return true; /* v902 fence/garden/pen/barrel bodies */
+      /* v905 entrance platform/path open through garden/pen/barrel
+         baked bodies; building body and NPC feet above stay solid */
+      const platform905=placeBuildings().some(b=>
+        Math.abs(px-entranceX(b))<46&&
+        py>d.boxes[b.id][3]*sy-70&&py<d.boxes[b.id][3]*sy+150);
+      if(!platform905&&bakedSolid902(scene,px,py,sx,sy))return true; /* v902 fence/garden/pen/barrel bodies */
       for(const n of placeNpcs())
         if(dist(px,py,n.x,n.y)<34)return true;
       return false}
@@ -385,6 +407,7 @@
   label=function(px,py,text,acc,size,noStack){
     labelQueue.push({px,py,text,acc,size:size||19,
       d:dist(px,py,hero.x,hero.y)})};
+  const labelWidth905=new Map();
   function flushLabels(){
     if(!labelQueue.length)return;
     const cam=camera(),placed=[];
@@ -404,7 +427,12 @@
         (isHero?21:l.size)*cam.z));
       x.save();x.setTransform(DPR,0,0,DPR,0,0);
       x.font='900 '+fs+'px Vazirmatn,Tahoma';
-      const w=x.measureText(l.text).width+fs*1.05,h=fs*1.36;
+      const wk=fs+'|'+l.text;
+      let tw905=labelWidth905.get(wk);
+      if(tw905===undefined){tw905=x.measureText(l.text).width;
+        if(labelWidth905.size>240)labelWidth905.clear();
+        labelWidth905.set(wk,tw905)}
+      const w=tw905+fs*1.05,h=fs*1.36; /* v905 no measureText per label per frame */
       /* v840 hero plate never displaced; others move at most two
          rows (was eight: plates floated hundreds of px from heads) */
       let guard=0;

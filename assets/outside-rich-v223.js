@@ -323,6 +323,24 @@ drawEnvSpriteAt(d%2?'grass':'flower',q.x+142,q.y-96,80,d*13+p)}} /* v893 lived-i
 if(!((occ||mine)&&(mine?myPlot().type:occ.house_type)>0)&&!building253){outEllipse(q.x,q.y+34,72,24,'rgba(0,0,0,.25)');
 if(!window.__plotBand857&&(mine||dist(q.x,q.y,hero.x,hero.y)<520))label(q.x,q.y-18,'قطعه '+fa(p)+' — زمین خالی','rgba(255,242,196,.95)',20,true);
 /* empty plot stays empty; sparse props live outside plots */}}
+/* v905 FPS: analytic visible districts/plots only. The old frame
+   scanned all 10 districts x 100 plots twice and pushed every
+   landmark/waterfall/bridge/gate even kilometres off camera. */
+function visiblePlots905(vx0,vy0,vx1,vy1){
+const out=[];
+const dc0=Math.max(0,Math.floor(vx0/(OUT_W/5))),
+dc1=Math.min(4,Math.floor(vx1/(OUT_W/5)));
+const dr0=Math.max(0,Math.floor(vy0/(OUT_H/2))),
+dr1=Math.min(1,Math.floor(vy1/(OUT_H/2)));
+for(let dr=dr0;dr<=dr1;dr++)for(let dc=dc0;dc<=dc1;dc++){
+const d=dr*5+dc+1,r=districtRect(d);
+const c0=Math.max(0,Math.ceil((vx0-r.x-320)/380)),
+c1=Math.min(9,Math.floor((vx1-r.x-320)/380));
+const r0=Math.max(0,Math.ceil((vy0-r.y-700)/880)),
+r1=Math.min(9,Math.floor((vy1-r.y-700)/880));
+for(let row=r0;row<=r1;row++)for(let col=c0;col<=c1;col++){
+const plot=row*10+col+1;out.push({d,p:plot,q:plotPos(d,plot)})}}
+return out}
 drawOutside=function(cam){const vx0=cam.x-cam.viewW/2-260,
 vx1=cam.x+cam.viewW/2+260,vy0=cam.y-cam.viewH/2-320,
 vy1=cam.y+cam.viewH/2+260;
@@ -334,37 +352,35 @@ if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
 if(dist(hero.x,hero.y,r.x+r.w/2,r.y+300)<1100)label(r.x+r.w/2,r.y+300,'🏡 منطقه '+fa(d)+' — '+DISTRICTS[d-1][0]+
 ' — ۱۰۰ خانه','#ffe9a8',30,true)}
 /* v900 near plot ground under hero/NPCs, before depth entities */
-for(let d=1;d<=10;d++){const r=districtRect(d);
-if(r.x+r.w<vx0-700||r.x>vx1+700||r.y+r.h<vy0-700||r.y>vy1+700)continue;
-for(let p=1;p<=100;p++){const q=plotPos(d,p);
-if(q.x<vx0||q.x>vx1||q.y<vy0||q.y>vy1)continue;
-if(dist(hero.x,hero.y,q.x,q.y)<=760)drawRichPlotGround900(d,p,q)}}
+const plots905=visiblePlots905(vx0,vy0,vx1,vy1);
+for(const{d,p,q}of plots905)
+if(dist(hero.x,hero.y,q.x,q.y)<=760)drawRichPlotGround900(d,p,q);
 const ents=[];
-for(let d=1;d<=10;d++){const r=districtRect(d);
-if(r.x+r.w<vx0-700||r.x>vx1+700||r.y+r.h<vy0-700||r.y>vy1+700)continue;
-{const ls=outLandmarkSpot669(d);ents.push({y:ls[1]+150,x:ls[0],f:()=>drawLandmark(d)}) /* v865 landmark depth at piece base */} /* v701 landmark depth at its real baseline */
-for(let p=1;p<=100;p++){const q=plotPos(d,p);
-if(q.x<vx0||q.x>vx1||q.y<vy0||q.y>vy1)continue;
+for(let d=1;d<=10;d++){const ls=outLandmarkSpot669(d);
+if(ls[0]>vx0-900&&ls[0]<vx1+900&&ls[1]>vy0-900&&ls[1]<vy1+900)
+ents.push({y:ls[1]+150,x:ls[0],f:()=>drawLandmark(d)})} /* v905 landmark only near camera */
+for(const{d,p,q}of plots905){
 if(dist(hero.x,hero.y,q.x,q.y)>760)ents.push({y:q.y+40,x:q.x,f:()=>drawRichPlot(d,p,q)}); /* v892 far plot drawn once, FPS */
 else{ents.push({y:q.y+40,x:q.x,f:()=>drawRichPlotBand855(d,p,q,false)});
-ents.push({y:q.y+165,x:q.x,f:()=>drawRichPlotBand855(d,p,q,true)})} /* v855 front fence/sign depth over hero behind it */}}
+ents.push({y:q.y+165,x:q.x,f:()=>drawRichPlotBand855(d,p,q,true)})} /* v855 front fence/sign depth over hero behind it */}
 /* sparse detailed props: env-props-v235 */
 if(OUT_W/2>vx0-1100&&OUT_W/2<vx1+1100&&OUT_H/2>vy0-1100&&OUT_H/2<vy1+1100){
 ents.push({y:OUT_H/2+150,x:OUT_W/2,f:drawPlazaFountain864});
 for(let i=0;i<8;i++){const a=i*Math.PI/4,
 sx=OUT_W/2+Math.cos(a)*520,sy=OUT_H/2+Math.sin(a)*360;
 ents.push({y:sy+74,x:sx,f:()=>drawPlazaStall864(i,sx,sy)})}} /* v864 each stall depth-sorted at own base */
-for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v674 stall keepers */
-if(typeof CATS!=='undefined')for(const c of CATS)if(c.scene==='outside')ents.push({y:c.y,x:c.x,f:()=>drawCat(c)}); /* v893 living outside cats depth-sorted */
+for(const n of placeNpcs())if(n.x>vx0-220&&n.x<vx1+220&&n.y>vy0-260&&n.y<vy1+220)ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v905 NPC only in camera */
+if(typeof CATS!=='undefined')for(const c of CATS)if(c.scene==='outside'&&c.x>vx0-160&&c.x<vx1+160&&c.y>vy0-160&&c.y<vy1+160)ents.push({y:c.y,x:c.x,f:()=>drawCat(c)}); /* v905 cat only in camera */
 for(const rp of remotePlayers.values())if(rp.scene===scene)
 ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
 if(S.houseBuild&&myPlot()&&!S.houseBuild.complete&&S.houseBuild.type){const cq=plotPos(S.houseBuild.district,S.houseBuild.plot);if(Math.abs(cq.x-hero.x)<1200&&Math.abs(cq.y-hero.y)<1200)ents.push({y:cq.y+40,x:cq.x,f:()=>{if(typeof drawConstruction253==='function')drawConstruction253()}})} /* v891 construction depth entity, hero behind/in front correctly */
 ents.push({y:hero.y,x:hero.x,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
 ents.push({y:hero.y+16,x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v289 */
-ents.push({y:districtRect(2).y+1300,x:districtRect(2).x+2900,f:drawWaterfall866});ents.push({y:districtRect(7).y+1470,x:districtRect(7).x+2000,f:drawBridge866}); /* v892 bridge/waterfall own depth, bridge no longer sorted by waterfall */
+{const wf={y:districtRect(2).y+1300,x:districtRect(2).x+2900};if(wf.x>vx0-900&&wf.x<vx1+900&&wf.y>vy0-900&&wf.y<vy1+900)ents.push({...wf,f:drawWaterfall866});
+const br={y:districtRect(7).y+1470,x:districtRect(7).x+2000};if(br.x>vx0-900&&br.x<vx1+900&&br.y>vy0-900&&br.y<vy1+900)ents.push({...br,f:drawBridge866})} /* v905 waterfall/bridge only near camera */
 try{if(window.__depthExtra852)ents.push(...window.__depthExtra852())}catch(e){} /* v900 one depth piece cannot kill hero/labels */
-ents.push({y:OUT_H-420+20,x:OUT_W/2,f:()=>{ /* v859 actual gate piece, depth-sorted */
+if(OUT_W/2>vx0-700&&OUT_W/2<vx1+700&&OUT_H-420>vy0-700&&OUT_H-420<vy1+700)ents.push({y:OUT_H-420+20,x:OUT_W/2,f:()=>{ /* v905 gate only near camera; v859 actual gate piece */
 const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,170);
 if(outGatePlate859&&plateReady(outGatePlate859)){
   x.save();if(hero.y<gy-40&&Math.abs(hero.x-gx)<280)x.globalAlpha=.42; /* v902 gate fade exactly city/settlement piece */

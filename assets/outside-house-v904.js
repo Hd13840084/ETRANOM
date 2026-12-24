@@ -91,10 +91,28 @@
     /* measured entrance of the real piece sits on the plot path */
     return{w,h,cxOff:(.5-spec[2])*w,entrance:spec[2]};
   }
-  function foundation904(q,w){
+  function foundation904(q,w,cxOff){
+    /* v905 foundation follows the measured house body (cxOff), and
+       the entrance platform corridor is never paved over with a
+       solid-looking stone row: platform + path stay walkable. */
     if(typeof drawEnvSpriteAt!=='function')return;
-    for(let dx=-w/2+18;dx<w/2;dx+=44)
-      drawEnvSpriteAt(dx%88?'stone':'pebbles',q.x+dx,q.y+42,58,dx);
+    const cx=q.x+(cxOff||0);
+    for(let dx=-w/2+18;dx<w/2;dx+=44){
+      if(Math.abs(cx+dx-q.x)<52)continue;
+      drawEnvSpriteAt(dx%88?'stone':'pebbles',cx+dx,q.y+42,58,dx);
+    }
+    /* entrance platform: two low stone cheeks flank the open step */
+    drawEnvSpriteAt('pebbles',q.x-58,q.y+48,54,9051);
+    drawEnvSpriteAt('pebbles',q.x+58,q.y+48,54,9052);
+  }
+  function garden905(q){
+    /* v905 soft garden beds flank the path, never across it;
+       flower/grass are ground detail with no invisible wall. */
+    if(typeof drawEnvSpriteAt!=='function')return;
+    drawEnvSpriteAt('flower',q.x-112,q.y+104,76,9053);
+    drawEnvSpriteAt('grass',q.x-142,q.y+132,72,9054);
+    drawEnvSpriteAt('flower',q.x+112,q.y+104,76,9055);
+    drawEnvSpriteAt('grass',q.x+142,q.y+132,72,9056);
   }
   function timber904(px,py,w,h,rot){
     if(typeof envAtlas==='undefined'||!plateReady(envAtlas))return;
@@ -104,12 +122,15 @@
     x.drawImage(envAtlas,768+104,256+20,48,216,-w/2,-h,w,h);
     x.restore();
   }
-  function scaffold904(q,w,h){
-    for(const sx of[-178,178]){
-      timber904(q.x+sx,q.y+18,34,h+70,0);
-      timber904(q.x+sx*.92,q.y-h*.42,24,150,sx<0?.62:-.62);
+  function scaffold904(q,w,h,cxOff){
+    /* v905 scaffold hugs the measured body sides, inside the plot
+       fence; material piles flank the entrance path, never on it. */
+    const cx=q.x+(cxOff||0),sx=Math.min(168,w/2+24);
+    for(const side of[-1,1]){
+      timber904(cx+side*sx,q.y+18,34,h+70,0);
+      timber904(cx+side*sx*.92,q.y-h*.42,24,150,side<0?.62:-.62);
     }
-    timber904(q.x,q.y-h-34,w+70,30,Math.PI/2);
+    timber904(cx,q.y-h-34,w+56,30,Math.PI/2);
     if(typeof drawEnvSpriteAt==='function'){
       drawEnvSpriteAt('log',q.x-132,q.y+72,92,3);
       drawEnvSpriteAt('stone',q.x+132,q.y+72,84,5);
@@ -138,13 +159,14 @@
     x.restore();
   }
   window.__drawHouse904=function(d,p,q,t,mine,occ){
-    const{w,h}=geom904(t),base=q.y+36;
+    const{w,h,cxOff}=geom904(t),base=q.y+36;
     x.save();
     x.fillStyle='rgba(20,26,12,.30)';
     x.beginPath();x.ellipse(q.x+16,base+8,w*.46,20,0,0,7);x.fill();
     x.restore();
-    foundation904(q,w);
+    foundation904(q,w,cxOff);
     drawPiece904(t,'full',q,base);
+    garden905(q);
     ring904(q);
     if(dist(hero.x,hero.y,q.x,q.y)<760)
       label(q.x,base-h-14,(mine?'🏠 خانهٔ تو — ':
@@ -160,41 +182,46 @@
        S.houseBuild.complete||!S.houseBuild.type)return;
     const b=S.houseBuild,q=plotPos(b.district,b.plot),t=b.type;
     if(dist(hero.x,hero.y,q.x,q.y)>1100)return;
-    const st=b.stage,{w,h}=geom904(t),base=q.y+36;
+    const st=b.stage,{w,h,cxOff}=geom904(t),base=q.y+36,cx=q.x+cxOff;
     x.save();
     x.fillStyle='rgba(20,26,12,.30)';
     x.beginPath();x.ellipse(q.x+14,base+8,w*.48,20,0,0,7);x.fill();
     x.restore();
     if(st===0){ /* stage 1: survey + foundation + materials */
-      foundation904(q,w);
+      foundation904(q,w,cxOff);
       for(const dx of[-w/2,w/2])for(const dy of[-70,30])
-        timber904(q.x+dx,q.y+dy,22,64,0);
+        timber904(cx+dx,q.y+dy,22,64,0);
+      x.save();x.strokeStyle='rgba(255,233,168,.85)';x.lineWidth=3;
+      x.setLineDash([10,8]);x.strokeRect(cx-w/2,q.y-70,w,100);
+      x.setLineDash([]);x.restore(); /* v905 survey string rectangle */
       if(typeof drawEnvSpriteAt==='function'){
         drawEnvSpriteAt('log',q.x-132,q.y+72,92,3);
         drawEnvSpriteAt('stone',q.x+132,q.y+72,84,5);
         drawEnvSpriteAt('pebbles',q.x,q.y+58,76,9);
       }
     }else if(st===1){ /* stage 2: timber skeleton */
-      foundation904(q,w);
-      for(const dx of[-w/2+16,-w/4,0,w/4,w/2-16])
-        timber904(q.x+dx,base,30,h*.82,0);
-      timber904(q.x,base-h*.82,w,28,Math.PI/2);
-      timber904(q.x-w/4,base-h*.55,22,150,.7);
-      timber904(q.x+w/4,base-h*.55,22,150,-.7);
-      scaffold904(q,w,h*.82);
+      foundation904(q,w,cxOff);
+      for(const dx of[-w/2+16,-w/4,0,w/4,w/2-16]){
+        if(Math.abs(cx+dx-q.x)<46)continue; /* entrance opening */
+        timber904(cx+dx,base,30,h*.82,0);
+      }
+      timber904(cx,base-h*.82,w,28,Math.PI/2);
+      timber904(cx-w/4,base-h*.55,22,150,.7);
+      timber904(cx+w/4,base-h*.55,22,150,-.7);
+      scaffold904(q,w,h*.82,cxOff);
     }else if(st===2){ /* stage 3: real walls of the piece */
-      foundation904(q,w);
+      foundation904(q,w,cxOff);
       drawPiece904(t,'walls',q,base);
-      for(const dx of[-w/2+14,w/2-14])timber904(q.x+dx,base,28,h*.86,0);
-      timber904(q.x,base-h*.86,w,26,Math.PI/2);
-      scaffold904(q,w,h*.86);
+      for(const dx of[-w/2+14,w/2-14])timber904(cx+dx,base,28,h*.86,0);
+      timber904(cx,base-h*.86,w,26,Math.PI/2);
+      scaffold904(q,w,h*.86,cxOff);
     }else if(st===3){ /* stage 4: real roof over real walls */
-      foundation904(q,w);
+      foundation904(q,w,cxOff);
       const behind=hero.y<base-4&&hero.y>base-h&&
         Math.abs(hero.x-q.x)<w*.46;
       drawPiece904(t,'walls',q,base,behind?.42:1);
       drawPiece904(t,'roof',q,base,behind?.42:1);
-      scaffold904(q,w,h);
+      scaffold904(q,w,h,cxOff);
     }else{ /* stage 5: facade + yard, scaffold gone */
       window.__drawHouse904(b.district,b.plot,q,t,true,null);
       if(typeof drawEnvSpriteAt==='function'){
@@ -207,6 +234,8 @@
     label(q.x,base-h-34,'🏗️ '+HOUSE_TYPES[t-1]+
       ' — مرحله '+fa(Math.min(5,st+1))+' از ۵','#ffd75e',20,true);
   };
+  window.__houseGeom904=geom904;
+  window.__houseSpec904=HOUSE904;
   window.__outsideHouse904={
     actualCitySettlementPieces:true,houseTypes20:true,
     isometricAtlasPhotoDeleted:true,measuredEntranceOnPath:true,

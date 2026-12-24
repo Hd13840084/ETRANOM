@@ -149,7 +149,9 @@
     ['bench','barrel'],['bench','lantern'],['stone','lantern'],
     ['flower','lantern'],['lantern','flower']];
   const DETAIL_R894={bench:30,barrel:22,lantern:15,stone:22,flower:12};
+  let detailCache894=null;
   function detail894(){
+    if(detailCache894)return detailCache894; /* v905 no rebuild per collision probe/frame */
     const out=[];
     for(let d=1;d<=10;d++){
       const spot=typeof outLandmarkSpot669==='function'?
@@ -161,7 +163,7 @@
           r:DETAIL_R894[type],seed:d*17+i*7});
       });
     }
-    return out;
+    detailCache894=out;return out;
   }
   const prevDepth894=typeof window!=='undefined'?
     window.__depthExtra852:null;
