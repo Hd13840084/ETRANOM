@@ -51,14 +51,23 @@ function myPlot(){return S.plot||null}
 async function outsideRpc(fn,args){const uid502=accountId502();
 for(let attempt1027=0;attempt1027<3;attempt1027++){try{
 if(!supabase||!currentUser)throw new Error('login-pending');
-const r=await supabase.rpc(fn,args||{});if(r.error)throw r.error;
+/* v1029 hard per-attempt timeout: a hung gateway held the
+   server-action lock and stalled saving/claiming for a minute */
+const r=await Promise.race([supabase.rpc(fn,args||{}),
+new Promise((_,rej1029)=>setTimeout(
+()=>rej1029(new Error('outside-timeout')),4000))]);
+if(r.error)throw r.error;
 return accountCurrent502(uid502)?r.data:null} /* v506 stale reply dropped */
 catch(e){const msg1027=String(e&&e.message||e);
-const schema1027=/schema cache|Could not find|does not exist|etranom_outside/i.test(msg1027);
+const schema1027=/schema cache|Could not find|does not exist/i.test(msg1027);
 if(schema1027){if(accountCurrent502(uid502))toast('🏡 بیرون شهر هنوز روی سرور فعال نشده است.');return null}
+/* v1029 deterministic answers (taken/insufficient/not active)
+   return at once; only transient gateway errors retry, fast */
+const transient1029=/\b(502|503|504)\b|gateway|timeout|timed out|fetch|network|load failed|login-pending/i.test(msg1027);
+if(!transient1029)return null;
 /* v1027 login/network hiccup is not 'server inactive': retry
    quietly, the SQL is executed; never scare with a false toast */
-if(attempt1027<2)await new Promise(res1027=>setTimeout(res1027,900*(attempt1027+1)))}}
+if(attempt1027<2)await new Promise(res1027=>setTimeout(res1027,300*(attempt1027+1)))}}
 return null}
 async function loadOutsidePlots(){const r=await outsideRpc('etranom_outside_map_v217',{});
 if(Array.isArray(r)){outsidePlots=r;outsideLoaded=true;

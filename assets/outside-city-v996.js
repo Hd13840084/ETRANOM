@@ -4544,6 +4544,8 @@ v1022 Eron bridges still warped/unnatural, too few,
       camberClear1028:true,heroBehindWall1028:true,
       buildingShadow1028:true,tightBlits1028:true,
       auth504Retry1028:true,bridgeCount1028:50,
+      claimFast1029:true,claimNoBlockingFlush1029:true,
+      claimNoInProgress1029:true,bridgeCount1029:50,
       bridgeActiveRendererLift1026:true,
       bridgeFeetOnDeck1025:true,
       bridgeDeckCamber1024:true,bridgeRailCamber1024:true,
@@ -4593,4 +4595,185 @@ v1022 Eron bridges still warped/unnatural, too few,
       rideBridge:rideBridge1026,
       bridgePiece:bridgePiece1015,
       stoneLane:stoneLane1020,bakeSoftProp:bakeSoftProp1021};
+})();
+
+/* v1029 Eron urgent: plot purchase took very long, errored, or
+   sat on "in progress". Root: claim awaited a full cloud-save
+   flush first (poll up to 5s + save queue waits up to 10s, no
+   timeout anywhere), then outsideRpc retried EVERY error three
+   times with 900/1800ms sleeps and no per-attempt timeout, so a
+   slow/504 gateway held the busy flag for a minute and every
+   extra tap only said "in progress". Now: the save flush warms
+   in the background when the plot panel opens; the tap itself
+   goes straight to the one server-paid claim RPC with a hard
+   per-attempt timeout, fast retry only on transient gateway
+   errors (the RPC is idempotent: a lost response retries into
+   already_owned with the true coins), deterministic errors
+   answer at once, an insufficient-coins reply (earnings not
+   flushed yet) flushes once and retries by itself, a lost
+   response is recovered by checking ownership, double taps
+   share the same flight silently (no "in progress" toast),
+   the buy button disables instantly and restores on failure,
+   and success opens the carpenter immediately while the map
+   refresh runs in the background. No extra button, no SQL. */
+(function(){
+  if(typeof claimPlot==='undefined')return;
+  let flight1029=null,warm1029=null,warmAt1029=0;
+  const wait1029=ms=>new Promise(r=>setTimeout(r,ms));
+  const transient1029=e=>/\b(502|503|504)\b|gateway|timeout|timed out|fetch|network|load failed|claim-timeout/i
+    .test(String(e&&e.message||e||''));
+  function rpc1029(fn,args,ms){
+    return Promise.race([
+      supabase.rpc(fn,args||{}),
+      wait1029(ms).then(()=>{throw new Error('claim-timeout')})]);
+  }
+  async function claimRpc1029(d,p,tries){
+    let last=null;
+    for(let i=0;i<tries;i++){
+      try{
+        const r=await rpc1029('etranom_outside_claim_v217',
+          {p_district:d,p_plot:p,p_name:profileName},i?3500:4500);
+        if(!r.error)return{ok:true,data:r.data};
+        last=r.error;
+        if(!transient1029(last))return{ok:false,error:last};
+      }catch(e){
+        last=e;
+        if(!transient1029(last))return{ok:false,error:last};
+      }
+      if(i<tries-1)await wait1029(250*(i+1));
+    }
+    return{ok:false,error:last,transient:true};
+  }
+  function warmFlush1029(){
+    if(typeof proofFlush292!=='function')return;
+    if(warm1029&&Date.now()-warmAt1029<20000)return;
+    warmAt1029=Date.now();
+    warm1029=Promise.resolve(proofFlush292()).catch(()=>{});
+  }
+  if(typeof showPlot==='function'){
+    const prevShowPlot1029=showPlot;
+    showPlot=function(d,p){
+      const r=prevShowPlot1029(d,p);
+      try{
+        const mine=typeof myPlot==='function'&&myPlot();
+        if(!mine&&typeof S!=='undefined'&&S.coins>=houseCost(1))
+          warmFlush1029();
+      }catch(e){}
+      return r;
+    };
+  }
+  function buyButton1029(d,p,on){
+    try{
+      const btns=document.querySelectorAll('#panel button');
+      for(const b of btns){
+        const oc=b.getAttribute&&b.getAttribute('onclick')||'';
+        if(oc.indexOf('claimPlot('+d+','+p+')')<0)continue;
+        if(on){b.disabled=true;b.dataset.claim1029=b.innerHTML;
+          b.innerHTML='🏡 …';}
+        else{b.disabled=false;
+          if(b.dataset.claim1029)b.innerHTML=b.dataset.claim1029;}
+      }
+    }catch(e){}
+  }
+  async function doClaim1029(d,p){
+    if(typeof isCanonicalPlot959==='function'&&
+       !isCanonicalPlot959(d,p))
+      return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');
+    if(typeof supabase==='undefined'||!supabase||
+       typeof currentUser==='undefined'||!currentUser)
+      return toast('برای خرید قطعه باید آنلاین و وارد حساب باشی.');
+    if(S.coins<houseCost(1))return toast('سکه کافی نیست.');
+    const uid1029=typeof accountId502==='function'?accountId502():null;
+    const current1029=()=>uid1029===null||
+      typeof accountCurrent502!=='function'||
+      accountCurrent502(uid1029);
+    buyButton1029(d,p,true);
+    let r=await claimRpc1029(d,p,3);
+    if(!current1029())return;
+    if(!r.ok&&/insufficient coins/i.test(
+        String(r.error&&r.error.message||''))){
+      /* earnings not in the cloud save yet: flush once, retry
+         by itself, Eron never sees the error */
+      if(typeof proofFlush292==='function')
+        await Promise.race([Promise.resolve(proofFlush292())
+          .catch(()=>{}),wait1029(4000)]);
+      if(!current1029())return;
+      r=await claimRpc1029(d,p,2);
+      if(!current1029())return;
+    }
+    if(!r.ok&&r.transient){
+      /* response lost: the claim may have landed; ask the map,
+         then re-claim once to read back the true coins */
+      try{
+        const m=await rpc1029('etranom_outside_map_v217',{},3000);
+        const rows=m&&Array.isArray(m.data)?m.data:[];
+        const mine=rows.find(v=>v.mine);
+        if(mine&&mine.district===d&&mine.plot===p){
+          const again=await claimRpc1029(d,p,1);
+          r=again.ok?again:{ok:true,recovered1029:true,
+            data:{district:d,plot:p,
+              house_type:mine.house_type,already_owned:true}};
+        }
+      }catch(e){}
+      if(!current1029())return;
+    }
+    if(!r.ok){
+      buyButton1029(d,p,false);
+      const msg=String(r.error&&r.error.message||'');
+      if(/plot taken|already own/i.test(msg))
+        return toast('این قطعه گرفته شده است؛ قطعهٔ خالی دیگری را انتخاب کن.');
+      if(/insufficient coins/i.test(msg))
+        return toast('سکهٔ ذخیرهٔ ابری کافی نیست؛ سکه‌ات کم نشده است.');
+      if(/not active|bad plot/i.test(msg))
+        return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');
+      return toast('اتصال سرور کند است؛ سکه‌ات کم نشده، دوباره بزن.');
+    }
+    const data=r.data||{};
+    const coinsKnown=isFinite(data.coins);
+    if(coinsKnown)
+      S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));
+    else if(!data.already_owned&&!r.recovered1029)
+      S.coins-=houseCost(1);
+    if(data.save_updated_at&&typeof cloudSaveRevision!=='undefined')
+      cloudSaveRevision=data.save_updated_at;
+    S.plot={district:d,plot:p,type:Math.max(0,Math.min(20,
+      Math.floor(+data.house_type)||0))};
+    if(!S.plot.type)
+      S.houseBuild={district:d,plot:p,type:0,stage:5,
+        delivered:{},complete:true};
+    if(!S.ashHome)S.ashHome={lv:1,ember:10};
+    if(typeof houseSyncLegacy255==='function')houseSyncLegacy255();
+    if(typeof legacySave!=='undefined'&&legacySave&&
+       legacySave.ashCityV150&&coinsKnown)
+      legacySave.ashCityV150.coins=S.coins;
+    hud();
+    /* recovered with unknown coins: never autosave local coins
+       over the server-paid state */
+    if(coinsKnown||!r.recovered1029)save();
+    toast('🏡 قطعه مال تو شد؛ حالا پیش نجار نقشه ساختمان را انتخاب کن.');
+    showCarpenter(d,p);
+    if(typeof loadOutsidePlots==='function')
+      Promise.resolve(loadOutsidePlots()).catch(()=>{});
+  }
+  claimPlot=function(d,p){
+    if(flight1029){
+      if(flight1029.d===d&&flight1029.p===p)
+        return flight1029.promise;
+      return flight1029.promise.then(()=>claimPlot(d,p));
+    }
+    const promise=doClaim1029(d,p)
+      .catch(()=>{buyButton1029(d,p,false);
+        toast('اتصال سرور کند است؛ سکه‌ات کم نشده، دوباره بزن.');})
+      .finally(()=>{if(flight1029&&
+        flight1029.promise===promise)flight1029=null});
+    flight1029={d,p,promise};
+    return promise;
+  };
+  window.__claimFast1029={warmFlushOnPanel:true,
+    noBlockingFlush:true,attemptTimeout:true,
+    transientOnlyRetry:true,idempotentRetry:true,
+    insufficientFlushRetry:true,lostResponseRecovery:true,
+    doubleTapSilent:true,noInProgressToast:true,
+    buttonInstant:true,carpenterImmediate:true,
+    mapRefreshBackground:true,extraButton:false,newSql:false};
 })();
