@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const mod=fs.readFileSync('assets/world-atlas-v876.js','utf8');
-assert(html.includes('world-atlas-v876')&&html.includes('FPS — • v879'));
+assert(html.includes('world-atlas-v876')&&html.includes('FPS — • v880'));
 assert(html.includes('assets/world-atlas-v876.js?v=876'));
 let panel='';
 const regions=Array.from({length:10},(_,i)=>({
