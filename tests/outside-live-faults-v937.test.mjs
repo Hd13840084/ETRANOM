@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v971/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v972/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=959/);
 assert.match(idx,/outside-live-faults-v936\.js\?v=936/);
 for(const [f,v] of [['outside-natural-v902',959],

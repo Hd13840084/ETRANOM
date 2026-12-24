@@ -682,6 +682,15 @@
     }
     const vb=(typeof viewBox!=='undefined')?viewBox:null;
     const culled=vb?out.filter(e=>{
+      /* v972 camera cull ran before the near-solid quota, so a
+         solid hall/building/prop/NPC within collision range
+         could be culled by a small/zoomed viewBox while its
+         footprint stayed solid: an invisible wall. Solids in
+         movement range are never camera-culled; soft detail
+         and labels still cull for FPS. */
+      const solid972=e.kind960==='npc'||
+        e.kind960==='building'||e.kind960==='prop';
+      if(solid972&&e.d960<560*560)return true;
       const mx=e.kind960==='building'?360:170;
       const my=e.kind960==='building'?460:190;
       return e.x>vb.x0-mx&&e.x<vb.x1+mx&&
@@ -839,6 +848,22 @@
          constructionFootprints968(pq) /* v968 once per frame */
            .some(pt=>dist(px,py,pt.x,pt.y)<pt.r))
         return true;
+      /* v972 finished-house yard detail is drawn by the rich
+         plot renderer (bench/barrel/lanterns/sign stone) but
+         the clean collision ignored it: walk-through drawn
+         props. Footprints mirror the drawn positions exactly
+         and only while that yard is drawn (hero within 760),
+         so far routing never meets an unseen wall. Gate path
+         centre and inter-house lane stay open. */
+      if(type>0&&dist(hero.x,hero.y,pq.x,pq.y)<=760){
+        const yard972=[
+          [pq.x-122,pq.y+112,15],[pq.x-104,pq.y+58,30],
+          [pq.x+112,pq.y+64,22],[pq.x-88,pq.y+158,15],
+          [pq.x+88,pq.y+158,15],[pq.x+116,pq.y+158,22]];
+        if(pq.district%2===0)yard972.push([pq.x+96,pq.y+132,22]);
+        for(const pt of yard972)
+          if(dist(px,py,pt[0],pt[1])<pt[2])return true;
+      }
     }
     for(const d of nearDistricts959(px,py)){
       for(const q of quartersNear959(d,py)){
@@ -867,25 +892,40 @@
            outLandmarkSolid669(px,py))return true;
       }
     }
-    /* plaza fountain basin + drawn stall counters, paths open */
+    /* v972 plaza collision mirrors the drawn fountain basin
+       and stall counters exactly (the clean ellipse/counter
+       was offset: invisible edge + walk-through counter) */
     if(Math.abs(px-OUT_W/2)<900&&Math.abs(py-OUT_H/2)<700){
-      if(((px-OUT_W/2)/150)**2+((py-OUT_H/2-40)/62)**2<1)
+      if(((px-OUT_W/2)/132)**2+((py-(OUT_H/2+54))/58)**2<1)
         return true;
       for(let i=0;i<8;i++){
         const a=i*Math.PI/4;
         const sx=OUT_W/2+Math.cos(a)*520;
         const sy=OUT_H/2+Math.sin(a)*360;
-        if(Math.abs(px-sx)<92&&py>sy+18&&py<sy+74)return true;
+        if(Math.abs(px-sx)<112&&py>sy+16&&py<sy+80)return true;
       }
+    }
+    /* v972 drawn bridge rails + waterfall cliff: the base
+       renderer draws them, the clean collision dropped them
+       (walk-through rails/cliff). Deck and path around open. */
+    if(typeof districtRect==='function'){
+      const r7=districtRect(7);
+      if(Math.abs(Math.abs(px-(r7.x+2030))-146)<18&&
+         Math.abs(py-(r7.y+1140))<360)return true;
+      const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;
+      if(Math.abs(px-wx)<275&&py>wy-90&&py<wy+132)return true;
     }
     /* job tower + workshop drawn bases, entrances open */
     if(px>TX-252&&px<TX+196&&py>TY-112&&py<TY+6&&
        !(px>TX-112&&px<TX+42&&py>TY-96))return true;
     if(Math.abs(px-WX)<274&&py>WY-120&&py<WY+6&&
        !(Math.abs(px-WX)<52&&py>WY-70))return true;
-    /* return gate posts only, centre walkable */
-    if(dist(px,py,OUT_W/2-158,OUT_H-420)<30||
-       dist(px,py,OUT_W/2+158,OUT_H-420)<30)return true;
+    /* v972 return-gate pillars are the drawn gate piece's
+       pillars at +-99 (clean circles at +-158 were invisible
+       walls beside walk-through drawn pillars); centre open */
+    for(const s of[-99,99])
+      if(Math.abs(px-(OUT_W/2+s))<32&&
+         py>OUT_H-420-90&&py<OUT_H-420+20)return true;
     /* identity entrance posts, centre open */
     if(identity&&identity.props){
       for(const p of identityPropsNear968(px,py,90)) /* v968 spatial */
@@ -901,11 +941,13 @@
         if(dist(px,py,st.x,st.y)<21)return true;
       }
     }
-    /* living bodies that are drawn */
+    /* living bodies that are drawn (squared, no sqrt/probe) */
     if(typeof placeNpcs==='function')
-      for(const n of placeNpcs())
-        if(n.scene==='outside'&&dist(px,py,n.x,n.y)<21)
-          return true;
+      for(const n of placeNpcs()){
+        if(n.scene!=='outside')continue;
+        const dx=px-n.x,dy=py-n.y;
+        if(dx*dx+dy*dy<441)return true;
+      }
     if(detail&&detail.quarters946)
       for(const d of nearDistricts959(px,py))
         for(const q of quartersNear959(d,py)){
@@ -965,33 +1007,123 @@
 
   /* ---- interact only with drawn, reachable things ---- */
   const prevNear959=findNear,prevInteract959=interact;
-  findNear=function(){
-    if(scene!=='outside')return prevNear959();
-    const prev=prevNear959();
-    /* v971 drawn-target allowlist: the clean reset filtered
-       every legacy target, but it also dropped targets the
-       clean set itself draws — the quarter-hall entrance
-       ring (v951 outsideHallEnter919), the carpenter
-       workshop building (v891) and the player's finished
-       own house (v894) — so their rings/labels were visible
-       yet the existing interact button did nothing there.
-       Restore exactly those drawn targets; undrawn legacy
-       gathering/heart/street targets stay deleted. */
-    const keep=['plot','outsideGate','jobTower844','npc',
-      'outsideEntrance911','outsideQuarterHall917',
-      'outsideHallEnter919','outsideWorkshop891',
-      'outsideHouse894',
-      'outsideCityDetailBuilding946','outsideCityDetailNpc946'];
-    if(prev&&keep.includes(prev.type))return prev;
+  /* v972 ROOT: the clean reset bypassed the stacked depth and
+     collision chains, but findNear still called the whole
+     legacy interact chain every frame (dozens of wrappers
+     scanning halls/hearts/streets/caretakers/hosts/commons),
+     and an undrawn legacy target could shadow a drawn clean
+     target, leaving the existing interact button dead at a
+     visible ring. Outside now searches only the drawn clean
+     set directly (hall ring, workshop + carpenter/architect,
+     finished own house, job tower, decorative houses +
+     neighbours, district entrance, living place NPCs, active
+     plot, return gate), cached per frame so the legacy
+     interact handlers that each re-ask findNear stay cheap.
+     Undrawn legacy targets are never consulted outside. */
+  let nearCache972={key:'',val:null};
+  function cleanNear972(){
+    if(typeof entranceAnim!=='undefined'&&entranceAnim)
+      return null;
+    let best=null,bs=1e18;
+    const consider=(o,dd,range,priority)=>{
+      if(dd>=range)return;
+      const score=dd-(priority||0);
+      if(score<bs){bs=score;best=o}
+    };
+    /* hall entrance ring wins inside 240 (v951) */
+    if(hallsApi&&hallsApi.hall){
+      let hall=null,hd=240;
+      for(const d of nearDistricts959(hero.x,hero.y))
+        for(const q of quartersNear959(d,hero.y)){
+          const a=hall964(d,q);
+          const dd=dist(hero.x,hero.y,a.ring.x,a.ring.y);
+          if(dd<hd){hd=dd;hall=a}
+        }
+      if(hall)return{type:'outsideHallEnter919',
+        district:hall.district,quarter:hall.quarter,
+        x:hall.ring.x,y:hall.ring.y,
+        label:'⬆️ ورود به '+hall.name};
+    }
+    /* carpenter/architect bodies, then workshop building */
+    if(typeof placeNpcs==='function')
+      for(const n of placeNpcs()){
+        if(!n.b||!n.b.infoOnly)continue;
+        const dd=dist(hero.x,hero.y,n.x,n.y);
+        if(n.b.id==='outside-carpenter'||
+           n.b.id==='outside-architect')
+          consider({type:'npc',b:n.b,x:n.x,y:n.y,
+            label:'✋ صحبت با '+n.b.npc},dd,220,20);
+        else
+          consider({type:'npc',b:n.b,x:n.x,y:n.y,
+            label:'✋ صحبت با '+n.b.npc},dd,210,0);
+      }
+    consider({type:'outsideWorkshop891',x:WX,y:WY+34,
+      label:'🪚 کارگاه نجار و معمار بیرون شهر'},
+      dist(hero.x,hero.y,WX,WY+34),250,0);
+    /* finished own house entrance ring */
+    const m=typeof myPlot==='function'?myPlot():null;
+    if(m&&m.type>0&&!(S.houseBuild&&!S.houseBuild.complete&&
+       S.houseBuild.type)){
+      const q=plotPos(m.district,m.plot);
+      if(hero.y>=q.y-20)
+        consider({type:'outsideHouse894',x:q.x,y:q.y+42,
+          label:'⬆️ ورود به خانه‌ات — '+HOUSE_TYPES[m.type-1]},
+          dist(hero.x,hero.y,q.x,q.y+42),175,20);
+    }
+    consider({type:'jobTower844',x:TX-34,y:TY+14,
+      label:'🗼 ورود به برج تغییر شغل'},
+      dist(hero.x,hero.y,TX-34,TY+14),260,0);
+    /* decorative houses + living neighbours + district gate */
+    for(const d of nearDistricts959(hero.x,hero.y)){
+      if(identity&&identity.entrance){
+        const e=identity.entrance(d);
+        consider({type:'outsideEntrance911',district:d,
+          x:e.x,y:e.y,label:'✋ '+
+            (identity.identity[d-1]?identity.identity[d-1][2]:'')+
+            ' — '+DISTRICTS[d-1][0]},
+          dist(hero.x,hero.y,e.x,e.y),260,-40);
+      }
+      if(!detail||!detail.building)continue;
+      for(const q of quartersNear959(d,hero.y)){
+        for(const side of[-1,1]){
+          const b=building964(d,q,side);
+          consider({type:'outsideCityDetailBuilding946',
+            building:b,x:b.ring.x,y:b.ring.y,
+            label:'✋ '+b.name},
+            dist(hero.x,hero.y,b.ring.x,b.ring.y),180,0);
+        }
+        const qq=detail964(d,q).qq;
+        if(qq)for(const n of qq.neighbours){
+          if(Math.abs(hero.x-n.home)>520||
+             Math.abs(hero.y-n.homeY)>320)continue;
+          const st=npcState968(n);
+          consider({type:'outsideCityDetailNpc946',
+            neighbour:n,x:st.x,y:st.y,
+            label:'✋ صحبت با '+n.person},
+            dist(hero.x,hero.y,st.x,st.y),190,0);
+        }
+      }
+    }
     const pq=typeof plotAt==='function'?
       plotAt(hero.x,hero.y):null;
-    if(pq&&pq.d<340)
-      return{type:'plot',district:pq.district,plot:pq.plot,
-        x:pq.x,y:pq.y+172,label:'✋ قطعه '+fa(pq.plot)};
-    if(dist(hero.x,hero.y,OUT_W/2,OUT_H-420)<300)
-      return{type:'outsideGate',x:OUT_W/2,y:OUT_H-420,
-        label:'🏰 برگشت به شهر خاکستر'};
-    return null;
+    if(pq)consider({type:'plot',district:pq.district,
+      plot:pq.plot,x:pq.x,y:pq.y+172,
+      label:'🏡 '+DISTRICTS[pq.district-1][0]+
+        ' — قطعه '+fa(pq.plot)},pq.d,340,-60);
+    consider({type:'outsideGate',x:OUT_W/2,y:OUT_H-420,
+      label:'🏰 برگشت به شهر خاکستر'},
+      dist(hero.x,hero.y,OUT_W/2,OUT_H-420),300,-60);
+    return best;
+  }
+  findNear=function(){
+    if(scene!=='outside')return prevNear959();
+    const key=solidSig968()+'|'+Math.round(hero.x)+'|'+
+      Math.round(hero.y)+'|'+
+      (typeof entranceAnim!=='undefined'&&entranceAnim?1:0);
+    if(nearCache972.key!==key)
+      nearCache972={key,val:cleanNear972()};
+    const v=nearCache972.val;
+    return v?{...v}:null;
   };
   interact=function(){
     if(scene!=='outside')return prevInteract959();
@@ -1000,6 +1132,14 @@
     return prevInteract959();
   };
 
+  window.__outsideReset972={cleanInteractSearch972:true,
+    legacyInteractChainBypassed972:true,
+    drawnTargetNeverShadowed972:true,
+    nearCachePerFrame972:true,
+    solidNeverCameraCulled972:true,
+    gatePillarsExact972:true,yardFootprintsExact972:true,
+    plazaFootprintsExact972:true,
+    bridgeWaterfallSolid972:true,extraButton:false};
   window.__outsideReset971={drawnTargetsRestored971:true,
     hallEntranceTarget971:true,workshopTarget971:true,
     ownHouseTarget971:true,undrawnLegacyTargetsDeleted971:true,

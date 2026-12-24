@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v971/);
-assert.match(idx,/outside-reset-clash-v959\.js\?v=971/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v972/);
+assert.match(idx,/outside-reset-clash-v959\.js\?v=972/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['drawnTargetsRestored971:true',
   'hallEntranceTarget971:true','workshopTarget971:true',
@@ -55,31 +55,16 @@ vm.createContext(ctx);
 vm.runInContext(reset,ctx);
 assert.equal(ctx.window.__outsideReset971.drawnTargetsRestored971,true);
 
-/* drawn clean-set targets survive the reset filter */
-for(const type of ['outsideHallEnter919','outsideWorkshop891',
-  'outsideHouse894','outsideQuarterHall917','jobTower844',
-  'outsideEntrance911','outsideCityDetailBuilding946',
-  'outsideCityDetailNpc946','npc','plot','outsideGate']){
-  ctx.__prevNear={type,x:1000,y:1200,label:type};
-  assert.equal(ctx.findNear().type,type,type+' kept');
-  ctx.interact();
-  assert.equal(acted.at(-1),type,type+' interact delegates');
-}
-/* undrawn legacy targets stay deleted: no invisible interact */
-for(const type of ['outsideHallGathering922',
-  'outsideQuarterHeart913','outsideQuarterStreet916',
-  'outsideCommon898','outsideGarden901','outsideErrandPost899',
-  'outsideCityCourtCaretaker947','outsideCityPromenadeHost948',
-  'outsideLandmark897']){
-  ctx.__prevNear={type,x:1000,y:1200,label:type};
-  ctx.__plotAt=null;
-  assert.equal(ctx.findNear(),null,type+' deleted');
-}
-/* plot + return-gate fallbacks still work under a legacy target */
+/* v972 supersedes the v971 allowlist with a direct clean
+   search: drawn targets are covered in the v972 functional
+   test; here the restored-target markers stay and an undrawn
+   legacy target can no longer shadow plot/gate. */
 ctx.__prevNear={type:'outsideHallGathering922',x:1000,y:1200};
 ctx.__plotAt={district:1,plot:3,x:1000,y:1200,d:40};
-assert.equal(ctx.findNear().type,'plot','plot fallback');
-ctx.__plotAt=null;
+assert.equal(ctx.findNear().type,'plot','plot direct');
+ctx.interact();
+assert.equal(acted.at(-1),'plot','plot interact delegates');
+ctx.__plotAt=null;ctx._frame919++;
 ctx.hero.x=ctx.OUT_W/2;ctx.hero.y=ctx.OUT_H-420;
-assert.equal(ctx.findNear().type,'outsideGate','gate fallback');
+assert.equal(ctx.findNear().type,'outsideGate','gate direct');
 console.log('outside reset clash v971 ok');
