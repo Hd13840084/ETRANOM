@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/region-chains-v867.js','utf8');
 const unified=fs.readFileSync('assets/unified-physical-v847.js','utf8');
-assert(html.includes('region-keeper-chains-v867'));
+assert(html.includes('region-gear-v868'));
 assert(html.includes('assets/region-chains-v867.js?v=867'));
 assert(html.includes('regionChains:{}'));
 assert(html.includes('v867 region chains sanitized'));
