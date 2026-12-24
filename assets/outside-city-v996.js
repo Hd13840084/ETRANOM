@@ -1,4 +1,26 @@
-/* v1020 live v1014/v1016 roots: opaque green water texture
+/* v1021 live v1019 roots: rail posts/collision ran to the
+   deck ends, so the south-west entry corner trapped the hero
+   on the west rail; water between bridges still read grass;
+   the foundation apron was a big trapezoid with weak shadow;
+   regular oval ground spots; empty plots read plain grass;
+   hero redrawn over a faded hall read standing on its roof
+   edge; ~half the frame entities were soft flower/grass/
+   pebbles blitted every frame. Now posts/rails stop short of
+   both abutments with flared guide wings and collision only
+   where rails are drawn, canal is wider blue-first with the
+   green texture barely over it, apron is tighter with a
+   stronger directional contact shadow, ground patches are
+   irregular and ungridded, empty plots carry a packed-earth
+   building pad with stone edging, hero behind a building is
+   revealed by the fade + ring + name only (never a body on
+   the roof), and soft ground-cover props are baked into the
+   cached ground chunk instead of per-frame entities.
+   Approved NEW 20x5, no city building, few ready/player
+   builds rest, every plot natural/superb, district decor,
+   10 plots/district, connected distinct, gaps open, stage
+   design at stage start, Clash 5-stage, no extra button,
+   resources untouched, rich-city v291 not applied.
+   v1020 live v1014/v1016 roots: opaque green water texture
    covered the blue canal, plaza had no base colour, plot
    bridges landed inside fenced yards, labels could still
    overlap, and ground chunks built full-size in the draw
@@ -551,14 +573,14 @@
   function water996(d){
     if(!WATER_DISTRICTS.has(d))return[];
     const r=rect996(d);
-    return[{t:'r',x:r.x,y:r.y+CANAL_Y-66,w:DW,h:132}];
+    return[{t:'r',x:r.x,y:r.y+CANAL_Y-72,w:DW,h:144}];
   }
   function canalHalf997(px,d){
     /* v1016 continuous in world x (row phase only): the old
        per-district phase stepped the bank at every seam, so
        water/bank/collision disagreed across the join */
     const row=d>5?1:0;
-    return 66+6*Math.sin(px*.0042+row*1.7)+
+    return 72+6*Math.sin(px*.0042+row*1.7)+
       3*Math.sin(px*.011+row);
   }
   function bridgeReady996(){
@@ -1039,14 +1061,19 @@
        under roads/paths/plaza/canal, so the environment is
        rich and district-specific at zero frame cost */
     g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();
-    const step=144;
+    /* v1021 ungridded: row offset + wide jitter + fewer,
+       fainter patches -- the old 144px lattice read as
+       regular oval spots across the grass */
+    const step=176;
     for(let gy=Math.floor(y0/step)*step;gy<y1+step;gy+=step)
       for(let gx=Math.floor(x0/step)*step;gx<x1+step;gx+=step){
         let h=(Math.imul(gx,73856093)^Math.imul(gy,19349663)^
           Math.imul(d,83492791))>>>0;
-        const px=gx+24+(h%97),py=gy+20+((h>>7)%101);
-        if(h%100<52){
-          g.globalAlpha=.15+((h>>11)%7)/100;
+        const rowOff=((gy/step)%2)?88:0;
+        const px=gx+rowOff+((h%173)-52),
+          py=gy+((h>>7)%157)-18;
+        if(h%100<38){
+          g.globalAlpha=.10+((h>>11)%6)/100;
           g.fillStyle=GROUND_TINT1010[d-1];
           const prx=42+((h>>13)%62),pry=17+((h>>19)%24);
           g.beginPath();
@@ -1069,8 +1096,10 @@
           for(let i=0;i<5;i++){
             const sx=px+((h>>(i*3))%61)-30;
             const sy=py+((h>>(i*4+2))%35)-17;
-            g.beginPath();g.ellipse(sx,sy,3.4,2.1,0,0,7);
-            g.fill();
+            g.beginPath();g.moveTo(sx-3.4,sy);
+            g.lineTo(sx-1,sy-2.2);g.lineTo(sx+2.6,sy-1.4);
+            g.lineTo(sx+3.4,sy+1.2);g.lineTo(sx,sy+2.2);
+            g.closePath();g.fill();
           }
         }
       }
@@ -1084,6 +1113,28 @@
       const px=cx+pt[0]*rx,py=cy+pt[1]*ry;
       i?g.lineTo(px,py):g.moveTo(px,py)});
     g.closePath();
+  }
+  function bakeSoftProp1021(g,pr){
+    /* v1021 soft ground cover (flower/grass/pebbles, no
+       collision) baked into the cached ground chunk: half
+       the frame entities were these blitted every frame.
+       Solid props stay depth entities with exact collision. */
+    if(!fenceReady996()||typeof ENV_TYPES==='undefined'||
+       ENV_TYPES[pr.type]===undefined)return false;
+    const size=Math.round(pr.size),idx=ENV_TYPES[pr.type];
+    g.save();
+    g.fillStyle='rgba(14,20,8,.26)';
+    g.beginPath();
+    g.moveTo(pr.x-size*.30,pr.y+2);
+    g.lineTo(pr.x+size*.34,pr.y);
+    g.lineTo(pr.x+size*.42,pr.y+8);
+    g.lineTo(pr.x-size*.16,pr.y+10);
+    g.closePath();g.fill();
+    g.imageSmoothingEnabled=true;
+    g.imageSmoothingQuality='medium';
+    g.drawImage(envAtlas,(idx%7)*256,Math.floor(idx/7)*256,
+      256,256,pr.x-size/2,pr.y-size*.89,size,size);
+    g.restore();return true;
   }
   function renderGround996(g,vx0,vy0,vx1,vy1){
     /* v1004 bounds-culled chunk build: a 1024 chunk never pays
@@ -1203,6 +1254,37 @@
           fillTex996(g,texture996('grainGrass'),
             pos.x-400,pos.y-360,pos.x+400,pos.y+250);
           g.globalAlpha=1;g.restore();
+          /* v1021 empty plot is surveyed building land, never
+             plain grass: packed-earth pad where the house will
+             stand, irregular stone edging, district tint */
+          g.save();g.beginPath();
+          const pad1021=[[-196,-118],[-120,-158],[40,-166],
+            [188,-128],[214,-20],[176,92],[40,118],
+            [-150,104],[-212,10]];
+          pad1021.forEach((pt,i)=>{
+            const qx=pos.x+pt[0],qy=pos.y+36+pt[1];
+            i?g.lineTo(qx,qy):g.moveTo(qx,qy)});
+          g.closePath();g.clip();
+          g.fillStyle='rgba(150,116,72,.62)';
+          g.fillRect(pos.x-220,pos.y-140,440,280);
+          g.globalAlpha=.38;
+          fillTex996(g,texture996('ironGround'),
+            pos.x-220,pos.y-140,pos.x+220,pos.y+140);
+          g.globalAlpha=1;g.restore();
+          g.save();g.strokeStyle='rgba(96,72,40,.65)';
+          g.lineWidth=6;g.lineJoin='round';g.beginPath();
+          pad1021.forEach((pt,i)=>{
+            const qx=pos.x+pt[0],qy=pos.y+36+pt[1];
+            i?g.lineTo(qx,qy):g.moveTo(qx,qy)});
+          g.closePath();g.stroke();
+          g.fillStyle='rgba(167,157,140,.9)';
+          for(const pt of pad1021){
+            const qx=pos.x+pt[0],qy=pos.y+36+pt[1];
+            g.beginPath();g.moveTo(qx-11,qy+4);
+            g.lineTo(qx-4,qy-7);g.lineTo(qx+9,qy-5);
+            g.lineTo(qx+12,qy+5);g.lineTo(qx,qy+9);
+            g.closePath();g.fill();}
+          g.restore();
           stone996(g,pos.x-58,pos.y+118,pos.x+58,pos.y+292);
           /* v1002 dashed survey rectangle deleted: surveyed land
              reads from mown yard, soil beds, flags and gate sign */
@@ -1249,16 +1331,19 @@
           /* v1018 real colour first: water/stone visible even
              before its texture decodes, never grass under deck */
           if(tex==='water'){
-            const wg=g.createLinearGradient(0,cy-70,0,cy+70);
-            wg.addColorStop(0,'#1f6fb4');
-            wg.addColorStop(.5,'#35a6e8');
-            wg.addColorStop(1,'#1b639f');
-            g.fillStyle=wg;
+            const wg=g.createLinearGradient&&
+              g.createLinearGradient(0,cy-70,0,cy+70);
+            if(wg&&wg.addColorStop){
+              wg.addColorStop(0,'#17649f');
+              wg.addColorStop(.5,'#2f9fe0');
+              wg.addColorStop(1,'#155a92');
+              g.fillStyle=wg;
+            }else g.fillStyle='#1f7fc0';
           }else g.fillStyle='#8d8577';
           g.fillRect(bx0,cy-110,bx1-bx0,220);
           /* v1020 water texture is green algae: opaque over the
              blue band it read as grass beside the bridge */
-          g.globalAlpha=tex==='water'?.34:.86;
+          g.globalAlpha=tex==='water'?.16:.86; /* v1021 blue water between bridges, never grass */
           fillTex996(g,texture996(tex),
             bx0,cy-110,bx1,cy+110);
           g.globalAlpha=1;g.restore();
@@ -1352,6 +1437,25 @@
             r.y+CANAL_Y+765,32,32);
         }
       }
+      /* v1021 baked soft ground cover for this district */
+      if(fenceReady996()){
+        const soft1021=[];
+        soft1021.push(...entranceProps996(d),
+          ...plazaProps996(d));
+        for(let q=1;q<=5;q++)soft1021.push(...props996(d,q));
+        if(typeof canonicalPlots959==='function')
+          for(const pp of canonicalPlots959(d)){
+            const pos=plotPos996(d,pp);
+            soft1021.push(...yardProps1002(d,pp,pos,
+              plotState996(d,pp).type>0));
+          }
+        for(const pr of soft1021){
+          if(pr.r>0)continue;
+          if(pr.x<vx0-120||pr.x>vx1+120||
+             pr.y<vy0-40||pr.y>vy1+140)continue;
+          bakeSoftProp1021(g,pr);
+        }
+      }
     }
     /* central plaza where the two district rows meet */
     if(hit1004(W/2-640,H/2-450,W/2+640,H/2+450))
@@ -1376,10 +1480,13 @@
   function groundScale1008(){
     return typeof perfScale!=='undefined'&&perfScale<.5?.5:1;
   }
+  function chunkSuffix1021(){
+    return '|'+texSig996()+'|'+occSig999()+'|'+
+      (fenceReady996()?'env':'noenv');
+  }
   function groundChunk996(cx,cy,forceScale1020){
     const scale1008=forceScale1020||groundScale1008();
-    const key=cx+','+cy+'|'+scale1008+'|'+texSig996()+'|'+
-      occSig999();
+    const key=cx+','+cy+'|'+scale1008+chunkSuffix1021();
     let c=chunkCache996.get(key);
     if(c){chunkCache996.delete(key);
       chunkCache996.set(key,c);return c}
@@ -1400,13 +1507,20 @@
        the draw frame: blit the other cached scale now, build
        the exact scale in idle time via prefetch */
     const scale=groundScale1008();
-    const suffix='|'+texSig996()+'|'+occSig999();
+    const suffix=chunkSuffix1021();
     const exact=chunkCache996.get(cx+','+cy+'|'+scale+suffix);
     if(exact)return{c:exact,scale};
     for(const other of[1,.5]){
       if(other===scale)continue;
       const c=chunkCache996.get(cx+','+cy+'|'+other+suffix);
       if(c)return{c,scale:other};
+    }
+    /* v1021 texture/env just decoded: blit the stale chunk
+       now, exact rebuild follows in idle prefetch -- never a
+       full chunk build inside the draw frame */
+    for(const [k,c] of chunkCache996){
+      if(k.startsWith(cx+','+cy+'|'))
+        return{c,scale:parseFloat(k.split('|')[1])||1};
     }
     /* v1020 missing visible ground builds half-size first;
        exact scale follows in idle time, never a full-size
@@ -1427,7 +1541,7 @@
     for(let cx=cx0;cx<=cx1;cx+=1024)
       for(let cy=cy0;cy<=cy1;cy+=1024){
         if(cx<0||cy<0||cx>=W||cy>=H)continue;
-        if(!chunkCache996.has(cx+','+cy+'|'+groundScale1008()+'|'+texSig996()+'|'+occSig999()))
+        if(!chunkCache996.has(cx+','+cy+'|'+groundScale1008()+chunkSuffix1021()))
           missing.push([cx,cy]);
       }
     if(!missing.length)return;
@@ -1475,7 +1589,7 @@
       }
     x.restore();
     const pfKey999=Math.floor(ex0/1024)+','+
-      Math.floor(ey0/1024)+'|'+groundScale1008()+'|'+texSig996();
+      Math.floor(ey0/1024)+'|'+groundScale1008()+chunkSuffix1021();
     if(pfKey999!==drawGround996._pf999){
       drawGround996._pf999=pfKey999;
       prefetchChunks997(ex0,ey0,ex1,ey1);
@@ -1501,18 +1615,24 @@
   function shadow996(g,cx,base,w){
     /* v1001 strong directional contact shadow from the real
        diamond base: the building visibly sits in the ground */
-    g.save();g.fillStyle='rgba(14,20,8,.58)';
+    /* v1021 stronger, tighter directional shadow: the old
+       wide faint trapezoid read as a separate slab on grass */
+    g.save();g.fillStyle='rgba(12,18,7,.66)';
     g.beginPath();
-    g.moveTo(cx-w*.46,base-18);g.lineTo(cx+w*.42,base-20);
-    g.lineTo(cx+w*.62,base+34);g.lineTo(cx+w*.30,base+52);
-    g.lineTo(cx-w*.36,base+46);g.lineTo(cx-w*.56,base+14);
+    g.moveTo(cx-w*.44,base-14);g.lineTo(cx+w*.40,base-16);
+    g.lineTo(cx+w*.54,base+26);g.lineTo(cx+w*.26,base+42);
+    g.lineTo(cx-w*.32,base+38);g.lineTo(cx-w*.50,base+10);
     g.closePath();g.fill();
-    g.fillStyle='rgba(14,20,8,.30)';
+    g.fillStyle='rgba(12,18,7,.42)';
     g.beginPath();
-    g.moveTo(cx-w*.40,base+6);g.lineTo(cx+w*.38,base+2);
-    g.lineTo(cx+w*.54,base+30);g.lineTo(cx+w*.22,base+44);
-    g.lineTo(cx-w*.28,base+40);g.lineTo(cx-w*.48,base+20);
-    g.closePath();g.fill();g.restore();
+    g.moveTo(cx-w*.40,base+2);g.lineTo(cx+w*.36,base-2);
+    g.lineTo(cx+w*.47,base+22);g.lineTo(cx+w*.20,base+36);
+    g.lineTo(cx-w*.26,base+33);g.lineTo(cx-w*.44,base+14);
+    g.closePath();g.fill();
+    g.strokeStyle='rgba(12,18,7,.55)';g.lineWidth=7;
+    g.lineCap='round';g.beginPath();
+    g.moveTo(cx-w*.42,base+4);g.lineTo(cx+w*.40,base+2);
+    g.stroke();g.restore();
   }
   const groundJoinCache1003=new Map();
   function groundJoin998(cx,base,w,ex,stage){
@@ -1564,9 +1684,9 @@
            diamond base, city method: the body sits in a seated
            stone footing, never a pasted picture on grass */
         g.save();g.beginPath();
-        const fp=[[-.48,2],[-.34,-16],[-.10,-24],[.16,-22],
-          [.38,-8],[.50,8],[.40,34],[.14,48],[-.18,46],
-          [-.42,32]];
+        const fp=[[-.45,0],[-.32,-14],[-.10,-20],[.15,-19],
+          [.35,-7],[.46,6],[.37,27],[.13,38],[-.17,36],
+          [-.39,25]]; /* v1021 tighter apron, no big trapezoid */
         fp.forEach((pt,i)=>{const px=ox+pt[0]*w,py=oy+pt[1];
           i?g.lineTo(px,py):g.moveTo(px,py)});
         g.closePath();g.clip();g.globalAlpha=.88;
@@ -1581,8 +1701,8 @@
           i?g.lineTo(px,py):g.moveTo(px,py)});
         g.closePath();g.stroke();g.restore();
         g.save();g.beginPath();
-        g.moveTo(lex-62,oy-2);g.lineTo(lex+62,oy-2);
-        g.lineTo(lex+82,oy+48);g.lineTo(lex-82,oy+48);
+        g.moveTo(lex-54,oy-2);g.lineTo(lex+54,oy-2);
+        g.lineTo(lex+68,oy+40);g.lineTo(lex-68,oy+40);
         g.closePath();g.clip();g.globalAlpha=.78;
         if(!fillTex996(g,stone,lex-84,oy-4,lex+84,oy+50)){
           g.fillStyle='rgba(166,148,116,.95)';
@@ -1802,10 +1922,15 @@
     const behind=Math.abs(hero.x-cx)<w*.48&&
       hero.y<base-82&&hero.y>base-h-40;
     const heroOver1016=()=>{
-      /* v1016 hero readable over the faded body: never
-         invisible on a roof, building never a ghost */
+      /* v1021 hero behind a building is revealed by the fade
+         plus his ground ring and name plate only: redrawing
+         the whole body over the faded hall read as standing
+         on its roof edge live */
       if(typeof drawHeroRing==='function')drawHeroRing();
-      if(typeof drawHero==='function')drawHero(1);};
+      label999(hero.x,hero.y-104,
+        (typeof profileName!=='undefined'&&profileName)||
+        (typeof S!=='undefined'&&S.heroName)||'قهرمان',
+        '#ffd75e',17,true);};
     const blit=(alpha,topFrac)=>{
       if(topFrac>=1)return;
       x.save();x.globalAlpha=alpha;
@@ -1866,7 +1991,7 @@
        read warped beside the even smaller bridges */
     const spans=Math.max(3,Math.round(len/44)),out=[];
     for(let i=0;i<=spans;i++)
-      out.push(-len/2+10+(len-20)*i/spans);
+      out.push(-len/2+28+(len-56)*i/spans); /* v1021 posts stop short of abutments: entry funnel open */
     return out;
   }
   function bridgeSegments1019(len){
@@ -1962,6 +2087,21 @@
           g.strokeStyle='#b3824d';g.lineWidth=6;
           g.beginPath();g.moveTo(rx2,y0-lift-5);
           g.lineTo(rx2,y1-lift+1);g.stroke();}
+        /* v1021 flared guide wing from corner post out to the
+           abutment edge: entry reads as a funnel, not a wall */
+        if(seg.index===0||seg.index===segs.length-1){
+          const wy=seg.index===0?y0:y1;
+          const ey=seg.index===0?top+6:bottom-6;
+          const ex2=cx+side*(half-6);
+          for(const lift of[52,30]){
+            g.strokeStyle='#463015';g.lineWidth=9;
+            g.beginPath();g.moveTo(px-side*6,wy-lift);
+            g.lineTo(ex2,ey-lift+8);g.stroke();
+            g.strokeStyle='#b3824d';g.lineWidth=5;
+            g.beginPath();g.moveTo(px-side*6,wy-lift-2);
+            g.lineTo(ex2,ey-lift+6);g.stroke();}
+          post(ex2,ey+10,54);
+        }
         if(seg.index===0)post(px,y0,76);
         post(px,y1,seg.index===segs.length-1?76:58);
         if(seg.index===0)lantern(px+side*25,top+34,side);
@@ -2011,7 +2151,7 @@
       for(const side of[-1,1]){
         const gx=cx+side*(half+18),gy=end<0?top-20:bottom+20;
         g.fillStyle=accent;g.globalAlpha=.55;
-        g.beginPath();g.ellipse(gx,gy,20,9,side*.4,0,7);g.fill();
+        g.beginPath();g.moveTo(gx-19,gy+4);g.lineTo(gx-6,gy-8);g.lineTo(gx+14,gy-6);g.lineTo(gx+20,gy+5);g.lineTo(gx+2,gy+10);g.closePath();g.fill();
         g.globalAlpha=1;g.strokeStyle='#5d7d3c';g.lineWidth=3;
         for(let i=-2;i<=2;i++){
           g.beginPath();g.moveTo(gx+i*6,gy+5);
@@ -2116,7 +2256,10 @@
     x.drawImage(spr,bx+(spr._dx1020||-spr.width/2),
       by+(spr._dy1020||-spr.height/2));
     x.restore();
-    if((!front||front==='deck')&&dist(hero.x,hero.y,bx,by)<460)
+    /* v1021 label rides the last (front) rail span so fence/
+       posts never paint over the sign */
+    if(front==='rail'+(bridgeSegments1019(len).length-1)&&
+       dist(hero.x,hero.y,bx,by)<460)
       label999(bx,by-len*.68,'🌉 پل چوبی','#bfefff',20,true);
     return true;
   }
@@ -2149,7 +2292,7 @@
     for(let i=0;i<=n;i++){
       const fx=px(i),fy=py(i);
       g.fillStyle='rgba(20,26,12,.28)';
-      g.beginPath();g.ellipse(fx+5,fy+4,17,6,0,0,7);g.fill();
+      g.beginPath();g.moveTo(fx-13,fy+5);g.lineTo(fx+2,fy-2);g.lineTo(fx+19,fy+2);g.lineTo(fx+12,fy+9);g.lineTo(fx-6,fy+10);g.closePath();g.fill();
       if(fenceReady996()){
         g.imageSmoothingEnabled=true;
         g.imageSmoothingQuality='medium';
@@ -2347,6 +2490,7 @@
   function drawYard1002(d,p,q,front){
     const st=plotState996(d,p);
     for(const pr of yardProps1002(d,p,q,st.type>0)){
+      if(pr.r===0&&fenceReady996())continue;
       if(front!==(pr.y>=q.y+40))continue;
       drawProp1012(pr); /* v1014 cached yard prop sprite */
     }
@@ -2589,7 +2733,7 @@
     if(hero.y<pr.y-2&&hero.y>pr.y-size*.95&&
        Math.abs(hero.x-pr.x)<size*.40)x.globalAlpha=.30;
     x.imageSmoothingEnabled=true;
-    x.imageSmoothingQuality='medium';
+    x.imageSmoothingQuality='low'; /* v1021 exact-size cached sprite */
     x.drawImage(spr,pr.x-spr.width/2,pr.y-spr.height+12);
     x.restore();
   }
@@ -2636,6 +2780,8 @@
         b1020:[px-(w||340)/2,py-(h||360),
           px+(w||340)/2,py+(down||0)]})};
     const pushProp=pr=>{
+      if(pr.r===0&&fenceReady996())return;
+      /* v1021 soft cover baked in ground chunk, not an entity */
       if(low1008){
         /* cell-expanded build margin; exact low-FPS cull is
            reapplied against the live hero in the frame filter */
@@ -2988,7 +3134,9 @@
         for(const bx of BRIDGES1011){
           const bg=bridgeGeom1011(bx);
           if(Math.abs(Math.abs(px-(r.x+bx))-bg.rail)<16&&
-             Math.abs(py-cy)<bg.len/2)return true;
+             Math.abs(py-cy)<bg.len/2-24)return true;
+          /* v1021 rail collision ends where the drawn rail
+             ends: south/north entry corners stay open */
         }
       }
     }
@@ -3759,6 +3907,11 @@
       plazaBase1020:true,groundHalfFirst1020:true,
       bridgeThickness1020:true,railContinuous1020:true,
       foundationContact1020:true,gatePriority1020:true,
+      bridgeEntryFunnel1021:true,bridgeCount1021:50,
+      blueWaterBetween1021:true,tightApron1021:true,
+      strongContactShadow1021:true,ungriddedGround1021:true,
+      emptyPlotPad1021:true,heroBehindLabelOnly1021:true,
+      bakedSoftProps1021:true,bridgeLabelFront1021:true,
       narrowGateTrigger1011:true,sweptFence1011:true,
       streetPropsClear1011:true,uniformHeroFade1011:true,
       fullerGardens1011:true,lowFpsCull1011:true,
@@ -3795,5 +3948,5 @@
       bridgeSegments:bridgeSegments1019,
       bridgePostYs:bridgePostYs1019,
       bridgeRoute:bridgeRoute1020,
-      stoneLane:stoneLane1020};
+      stoneLane:stoneLane1020,bakeSoftProp:bakeSoftProp1021};
 })();
