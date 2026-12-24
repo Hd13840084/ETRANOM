@@ -6,7 +6,7 @@ const js=fs.readFileSync('assets/outside-districts-v892.js','utf8');
 const rich=fs.readFileSync('assets/outside-rich-v223.js','utf8');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 assert(html.includes('outside-districts-v892'));
-assert(html.includes('FPS — • v895'));
+assert(html.includes('FPS — • v896'));
 assert(rich.includes('drawWaterfall866')&&rich.includes('drawBridge866'));
 assert(rich.includes('far plot drawn once'));
 assert(rich.includes('waterfall cliff front band only'));
