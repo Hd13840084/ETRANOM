@@ -13,8 +13,8 @@ assert(m.includes('if(bothReady)drawPiece'));
 // no hard octagon seam from unsupported ctx.filter
 assert(!m.includes("mg.filter='blur"));
 // whole building body solid, entrance corridor open, basin ellipse real
-assert(m.includes('py<top||py>base+8'));
-assert(m.includes('Math.abs(px-ex)<46&&py>base-96'));
+assert(m.includes('py<top||py>base+2'));
+assert(m.includes('Math.abs(px-ex)<28&&py>base-54'));
 assert(m.includes('((px-1024)/166)**2+((py-988)/116)**2<1'));
 assert(!m.includes('py<base-54'),'front-band-only collision gone');
 // ring on piece base; hero plate fixed; displacement capped; fps sane

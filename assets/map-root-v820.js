@@ -206,11 +206,11 @@
     /* v840 whole visible body solid (was front band only: hero
        walked inside the tower and stood semi-transparent on roofs
        and walls). Only the entrance corridor stays open. */
-    const x0=box[0]*sx+26,x1=box[2]*sx-26,base=box[3]*sy,
-      top=box[1]*sy+(box[3]-box[1])*sy*.16;
-    if(px<x0||px>x1||py<top||py>base+8)return false;
+    const x0=box[0]*sx+8,x1=box[2]*sx-8,base=box[3]*sy,
+      top=box[1]*sy+(box[3]-box[1])*sy*.04;
+    if(px<x0||px>x1||py<top||py>base+2)return false;
     const ex=typeof entranceX==='function'?entranceX(b):b.x;
-    if(Math.abs(px-ex)<46&&py>base-96)return false;
+    if(Math.abs(px-ex)<28&&py>base-54)return false;
     return true}
   solidAt=function(px,py){
     if(scene==='city'){

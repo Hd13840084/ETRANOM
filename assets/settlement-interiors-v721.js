@@ -45,21 +45,31 @@
     'root-herbalist':'root_mushroom','iron-smelter':'iron_forge',
     'iron-mine':'iron_cart','iron-stonecutter':'iron_anvil',
     'iron-hall':'iron_shelf','iron-cartwright':'iron_cart'};
+  const LAYOUT16={
+    'grain-mill':[['grain_wheat',300,760,360],['grain_crates',1120,740,320],['grain_barrels',215,1180,300]],
+    'grain-bakery':[['grain_oven',320,780,380],['grain_shelf',1100,740,320],['grain_crates',1210,1180,300]],
+    'grain-granary':[['grain_crates',300,760,350],['grain_barrels',1110,760,330],['grain_wheat',215,1190,300]],
+    'grain-farmhouse':[['grain_barrels',1120,760,340],['grain_shelf',300,740,320],['grain_crates',215,1180,300]],
+    'grain-herbhouse':[['grain_wheat',1120,760,340],['grain_shelf',300,740,320],['grain_barrels',1210,1180,300]],
+    'grain-barn':[['grain_barrels',300,780,360],['grain_wheat',1120,760,330],['grain_crates',1210,1190,300]],
+    'root-hunters':[['root_workbench',310,760,370],['root_lantern',1110,750,300],['root_mushroom',215,1180,300]],
+    'root-sawmill':[['root_workbench',1110,760,370],['root_plants',310,750,320],['root_lantern',1210,1180,290]],
+    'root-carpenter':[['root_workbench',704,720,390],['root_shelf',250,780,300],['root_plants',1160,780,310]],
+    'root-apiary':[['root_lantern',310,760,320],['root_plants',1110,760,330],['root_mushroom',1210,1180,300]],
+    'root-herbalist':[['root_mushroom',320,770,350],['root_shelf',1100,750,320],['root_plants',215,1180,310]],
+    'iron-smelter':[['iron_forge',320,790,390],['iron_anvil',1110,760,320],['iron_crystal',1210,1180,300]],
+    'iron-mine':[['iron_cart',330,770,380],['iron_crystal',1110,760,330],['iron_rails',704,1240,520]],
+    'iron-stonecutter':[['iron_anvil',320,770,360],['iron_shelf',1110,750,320],['iron_crystal',215,1180,300]],
+    'iron-hall':[['iron_shelf',300,760,340],['iron_cart',1120,770,350],['iron_anvil',1210,1180,300]],
+    'iron-cartwright':[['iron_cart',1110,780,390],['iron_anvil',310,760,330],['iron_rails',704,1240,520]]};
   function layout721(b){
-    const id=ID[b.settlement],h=hash721(b.id),flip=(h&1)===1;
-    const z=indoorSize(),guestSide=z.guest[0]>z.cx?1:-1;
-    const featureX=flip?1120:288,shelfX=flip?288:1120;
-    const specific=SPECIFIC[b.id]||id.feature;
-    const sideProps=id.props.filter(p=>p!==specific);
-    const props=[
-      {piece:specific,x:featureX,y:735,w:430,r:92},
-      {piece:id.shelf,x:shelfX,y:720,w:360,r:78},
-      {piece:sideProps[h%sideProps.length],x:190,y:1125,w:330,r:62},
-      {piece:sideProps[(h>>>3)%sideProps.length],x:1218,y:1125,w:330,r:62},
-      {piece:sideProps[(h>>>5)%sideProps.length],
-        x:guestSide>0?235:1173,y:1485,w:320,r:58}];
-    return{id,z,flip,featureX,shelfX,specific,props,
-      counter:{x:z.cx,y:1035,w:760,h:475,left:z.cx-360,right:z.cx+360,top:930,bottom:1035},
+    const id=ID[b.settlement],z=indoorSize();
+    const rows=LAYOUT16[b.id]||[[id.feature,320,770,380],[id.shelf,1100,750,320]];
+    const props=rows.map(r=>({piece:r[0],x:r[1],y:r[2],w:r[3],
+      r:Math.min(74,r[3]*.20)}));
+    return{id,z,flip:false,featureX:rows[0][1],shelfX:1100,
+      specific:rows[0][0],props,
+      counter:{x:z.cx,y:1035,w:640,h:400,left:z.cx-300,right:z.cx+300,top:945,bottom:1035},
       keeper:z.keeper,guest:z.guest,exit:[z.cx,1668]};
   }
   function guestPos721(b){
@@ -92,9 +102,10 @@
   let backKey='',backCanvas=null;
   function drawBack721(b,L){
     const z=L.z,id=L.id;
-    if(backKey!==b.id||!backCanvas){
+    const readyKey=b.id+'|'+(plateReady(atlas)?'ready':'wait');
+    if(backKey!==readyKey||!backCanvas){
       backCanvas=backCanvas||document.createElement('canvas');
-      backCanvas.width=z.w;backCanvas.height=1760;backKey=b.id;
+      backCanvas.width=z.w;backCanvas.height=1760;backKey=readyKey;
       const g=backCanvas.getContext('2d'),old=x;
       /* Draw the static room once into its own canvas by temporarily
          pointing the shared context helpers at it. */
@@ -103,16 +114,14 @@
       grd.addColorStop(0,id.deep);grd.addColorStop(.36,id.floor);
       grd.addColorStop(1,id.deep);g.fillStyle=grd;g.fillRect(0,0,z.w,1760);
       if(plateReady(atlas)){
-        /* Actual v721 floor pieces, mirrored rows for perspective. */
-        for(let row=0;row<4;row++){
-          const y=760+row*285,w=500+row*95;
-          for(let col=-1;col<4;col++)
-            piece721(id.floorPiece,col*w+w/2+(row%2?80:-40),y+250,w,.88,(col+row)%2===0);
-        }
-        piece721(id.wall[0],250,650,620,1,false);
-        piece721(id.wall[1],1158,650,620,1,true);
-        if(b.settlement==='rootwood')piece721('root_tree',704,690,760,1,false);
-        if(b.settlement==='ironhollow')piece721('iron_rails',704,1510,760,.72,false);
+        /* v842 tidy floor: plain warm floor, no repeated floor-piece
+           tiling with baked counters/circles; wall spans full width
+           with a centre piece so no empty gap remains. */
+        piece721(id.wall[0],235,650,560,1,false);
+        piece721(id.wall[1],704,650,560,1,false);
+        piece721(id.wall[1],1173,650,560,1,true);
+        if(b.settlement==='rootwood')piece721('root_tree',704,690,620,1,false);
+        
       }else{
         g.fillStyle=id.deep;g.fillRect(0,0,z.w,610);
         g.strokeStyle='rgba(255,225,170,.16)';g.lineWidth=5;
@@ -145,16 +154,16 @@
     const guestPhase=gp.travel*132/170;
     const guestF=gp.walking?{idx:guestBase+3+(Math.floor(guestPhase*8)%8)}:{idx:guestBase};
     const ents=[];
-    ents.push({y:1325,f:()=>piece721(id.rug,z.cx,1375,650,.96,false)});
+    ents.push({y:1325,f:()=>piece721(id.rug,z.cx,1375,480,.96,false)});
     for(const p of L.props)ents.push({y:p.y,f:()=>piece721(p.piece,p.x,p.y,p.w,1,p.x>z.cx)});
     ents.push({y:L.keeper[1],f:()=>{
-      drawFrame(settlementNpcAnim,keeperF.idx,L.keeper[0],L.keeper[1],148,1,1,0,
+      drawFrame(settlementNpcAnim,keeperF.idx,L.keeper[0],L.keeper[1],164,1,1,0,
         Math.sin(T*.45)*.004,{cols:19,cell:160,sway:Math.sin(T*.55)*.7});
       label(L.keeper[0],L.keeper[1]-148,
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
     ents.push({y:L.counter.y,f:()=>piece721(id.counter,z.cx,L.counter.y,L.counter.w,1,false)});
     ents.push({y:gp.y,f:()=>{
-      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,140,gp.dir,1,0,
+      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,154,gp.dir,1,0,
         gp.walking?.012*gp.dir:0,{cols:19,cell:160,phase:guestPhase,
           moving:gp.walking,sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
       const st=guestErrandState729(b);
