@@ -1,4 +1,22 @@
-/* v1016 Eron: wooden bridges too few and unnatural; live
+/* v1017 Eron: wooden bridges still warped/unnatural, too
+   few, not crossable, plaza bridge stuck to building;
+   outside much much better, still work. Root: the deck was
+   304/244 long over a ~110-wide canal, so most of every
+   bridge lay as a flat wooden slab on dry land and its stone
+   approach was wider than the avenue itself. Now the deck
+   spans only water + stone banks (216 avenue / 192 others,
+   narrower city scale), with a visible side face, support
+   piles and braces in the water, tapered approaches narrower
+   than the deck, and baked reeds/pebbles/light on the banks
+   clear of every crossing. All 50 bridges stay, centre
+   crossable, rails solid where drawn, water beside closed,
+   plaza bridge clear of the hall. Approved NEW 20x5, no city
+   building, few ready/player builds rest, every plot
+   natural/superb, district decor, 10 plots/district,
+   connected distinct, gaps open, stage design at stage
+   start, Clash 5-stage, quality/FPS, no extra button,
+   resources untouched, rich-city v291 not applied.
+   v1016 Eron: wooden bridges too few and unnatural; live
    v1010 FPS1-4, empty signs, bridge/plaza/spawn route
    unreadable, fragmented fence, weak shadow, hero ghost/
    invisible on roof, gate building ghost, bridge unproven.
@@ -213,8 +231,8 @@
   const WATER_DISTRICTS=new Set([1,2,3,4,5,6,7,8,9,10]);
   const BRIDGES1011=[650,1370,DW/2,2726,3446];
   function bridgeGeom1011(bx){
-    return bx===DW/2?{len:304,w:250,rail:98,half:112}:
-      {len:244,w:200,rail:78,half:92};
+    return bx===DW/2?{len:216,w:220,rail:84,half:98}:
+      {len:192,w:176,rail:66,half:80};
   }
   const TEX={
     cityGrass:'assets/outside-ground-city-v990.webp',
@@ -787,6 +805,26 @@
     g.strokeRect(ax0+9,ay0+9,ax1-ax0-18,ay1-ay0-18);
     g.restore();
   }
+  function stonePath1017(g,cx,y0,y1,half0,half1){
+    /* v1017 tapered bridge approach: wide only where it meets
+       the deck, narrowing into the street/garden so the stone
+       never reads as a rectangular slab stuck to the bridge */
+    g.save();g.beginPath();
+    g.moveTo(cx-half0,y0);g.lineTo(cx+half0,y0);
+    g.lineTo(cx+half1,y1);g.lineTo(cx-half1,y1);
+    g.closePath();g.clip();
+    fillTex996(g,texture996('stone'),
+      cx-Math.max(half0,half1)-60,Math.min(y0,y1)-60,
+      cx+Math.max(half0,half1)+60,Math.max(y0,y1)+60);
+    g.restore();
+    g.save();g.lineJoin='round';
+    g.strokeStyle='rgba(84,66,38,.38)';g.lineWidth=11;
+    g.beginPath();g.moveTo(cx-half0,y0);g.lineTo(cx+half0,y0);
+    g.lineTo(cx+half1,y1);g.lineTo(cx-half1,y1);
+    g.closePath();g.stroke();
+    g.strokeStyle='rgba(255,244,205,.18)';g.lineWidth=4;
+    g.stroke();g.restore();
+  }
   function plazaPath1008(g,cx,cy,rx,ry){
     /* v1008 natural stone plaza, city method: irregular diamond
        court with soft corners, never a flat oval pasted on grass */
@@ -1008,6 +1046,37 @@
         };
         band997(20,'stone');
         band997(0,'water');
+        /* v1017 living banks baked in the chunk: reeds,
+           pebbles and water light along the wavy edge, always
+           clear of bridge decks/approaches, zero frame cost */
+        for(let px=Math.max(r.x,Math.floor(vx0/128)*128);
+            px<Math.min(r.x+r.w,vx1);px+=128){
+          const lx=px-r.x;
+          if(BRIDGES1011.some(bx=>Math.abs(lx-bx)<150))continue;
+          let h=(Math.imul(px,2654435761)^
+            Math.imul(d,40503))>>>0;
+          for(const side of[-1,1]){
+            const by=cy+side*(canalHalf997(px,d)+14);
+            g.save();g.strokeStyle=side<0?'#4d7a35':'#5d8a3c';
+            g.lineWidth=3;g.lineCap='round';
+            for(let i=0;i<5;i++){
+              const rx2=px+((h>>(i*4))%72)-36;
+              g.beginPath();g.moveTo(rx2,by);
+              g.quadraticCurveTo(rx2+((h>>i)%9)-4,
+                by-side*16,rx2+((h>>(i+8))%13)-6,
+                by-side*(24+((h>>(i+3))%12)));g.stroke();}
+            g.fillStyle='rgba(167,157,140,.85)';
+            for(let i=0;i<3;i++){
+              g.beginPath();
+              g.ellipse(px+((h>>(i*5+2))%88)-44,
+                by+side*(4+i*3),7-i,3.6,0,0,7);g.fill();}
+            g.restore();}
+          g.save();g.fillStyle='rgba(210,240,255,.16)';
+          g.beginPath();
+          g.ellipse(px+((h>>6)%60)-30,
+            cy+((h>>11)%44)-22,34,4.5,0,0,7);g.fill();
+          g.restore();
+        }
         for(const bx of BRIDGES1011){
           const bg=bridgeGeom1011(bx),half=bg.half;
           const garden1011=bx===1370||bx===2726;
@@ -1016,8 +1085,11 @@
              r.x+bx+half,cy+reach1011))continue;
           /* stone approaches join both quarter streets; garden
              bridges get a real path through the garden centre */
-          stone996(g,r.x+bx-half,cy-reach1011,r.x+bx+half,cy-40);
-          stone996(g,r.x+bx-half,cy+40,r.x+bx+half,cy+reach1011);
+          const apHalf1017=bg.rail-8;
+          stonePath1017(g,r.x+bx,cy-40,cy-reach1011,
+            apHalf1017,garden1011?52:76);
+          stonePath1017(g,r.x+bx,cy+40,cy+reach1011,
+            apHalf1017,garden1011?52:76);
         }
       }
     }
@@ -1502,7 +1574,7 @@
     const key=w+'|'+d+'|'+(front?'front':'ground');
     let spr=bridgeSprite1014.get(key);
     if(spr)return spr;
-    const bg=len>280?{rail:98,half:112}:{rail:78,half:92};
+    const bg=len>200?{rail:84,half:98}:{rail:66,half:80};
     spr=document.createElement('canvas');
     spr.width=w+76;spr.height=len+104;
     const g=spr.getContext('2d');
@@ -1538,7 +1610,7 @@
       g.fillStyle='#ffd98a';g.fillRect(px-6,py-10,12,16);
       g.fillStyle=accent;g.fillRect(px-11,py-18,22,5);};
     const postYs=[];
-    for(let py=top+10;py<bottom-34;py+=48)postYs.push(py);
+    for(let py=top+10;py<bottom-42;py+=44)postYs.push(py);
     postYs.push(bottom-10);
     if(front){
       /* south corner posts stand in front of a hero still on
@@ -1600,6 +1672,41 @@
           g.lineTo(gx+i*8,gy-11-Math.abs(i)*2);g.stroke();}
         g.fillStyle='#a79d8c';
         g.beginPath();g.ellipse(gx-side*16,gy+8,9,5,0,0,7);g.fill();}}
+    /* v1017 real volume, city method: east side face and
+       south end face under the deck, support piles standing
+       in the water with cross braces -- never a flat slab */
+    g.fillStyle='#3a2812';
+    g.beginPath();
+    g.moveTo(cx+half,top+8);g.lineTo(cx+half+13,top+20);
+    g.lineTo(cx+half+13,bottom+12);g.lineTo(cx+half,bottom);
+    g.closePath();g.fill();
+    g.fillStyle='#4a3319';
+    g.beginPath();
+    g.moveTo(cx-half,bottom);g.lineTo(cx+half,bottom);
+    g.lineTo(cx+half+13,bottom+12);g.lineTo(cx-half+13,bottom+12);
+    g.closePath();g.fill();
+    g.strokeStyle='rgba(20,12,4,.55)';g.lineWidth=3;
+    for(let px2=cx-half+16;px2<cx+half;px2+=29){
+      g.beginPath();g.moveTo(px2,bottom+1);
+      g.lineTo(px2+13,bottom+12);g.stroke();}
+    for(const fy of[.30,.70]){
+      const py=top+len*fy;
+      for(const side of[-1,1]){
+        const px2=cx+side*(half-8);
+        g.fillStyle='rgba(7,30,38,.35)';
+        g.beginPath();g.ellipse(px2+5,py+34,17,5,0,0,7);
+        g.fill();
+        g.fillStyle='#4a3319';g.fillRect(px2-7,py-6,14,42);
+        g.fillStyle='#7a552e';g.fillRect(px2-7,py-6,5,42);
+        g.fillStyle='rgba(190,230,245,.5)';
+        g.fillRect(px2-8,py+30,16,3);}}
+    g.strokeStyle='rgba(58,40,18,.8)';g.lineWidth=7;
+    g.lineCap='round';
+    g.beginPath();
+    g.moveTo(cx-half+8,top+len*.30+30);
+    g.lineTo(cx+half-8,top+len*.70+30);
+    g.moveTo(cx+half-8,top+len*.30+30);
+    g.lineTo(cx-half+8,top+len*.70+30);g.stroke();
     /* plank deck: straight axis, worn centre, gentle light
        toward the middle, no warp and no crossbar entrance */
     g.fillStyle='#463015';rr(cx-half,top,half*2,len,10);g.fill();
@@ -1672,7 +1779,7 @@
        deck/abutments/rails under the crossing hero, south
        corner posts in front; entrances open, no picture */
     if(!bridgeReady996())return false;
-    const w=len>280?250:200;
+    const w=len>200?220:176;
     const spr=bridgePiece1015(w,len,d||8,!!front);
     x.save();x.globalAlpha=1;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
@@ -3150,6 +3257,10 @@
       bridgesPerDistrict1016:5,signsReadable1016:true,
       heroReadableBehind1016:true,fenceShadowSeated1016:true,
       everyBridgeLabelled1016:true,
+      bridgeSpan1017:true,bridgeCount1017:50,
+      bridgeSideFace1017:true,bridgePiles1017:true,
+      taperedApproach1017:true,livingBanks1017:true,
+      bridgeClearHall1017:true,
       narrowGateTrigger1011:true,sweptFence1011:true,
       streetPropsClear1011:true,uniformHeroFade1011:true,
       fullerGardens1011:true,lowFpsCull1011:true,
@@ -3181,5 +3292,6 @@
       groundChunkDraw:groundChunkDraw1010,
       quartersNear:quartersNear996,
       groundDetail:groundDetail1010,bridges:BRIDGES1011,
-      bridgeGeom:bridgeGeom1011,bridgeSpriteCache:bridgeSprite1014};
+      bridgeGeom:bridgeGeom1011,bridgeSpriteCache:bridgeSprite1014,
+      stonePath:stonePath1017};
 })();
