@@ -339,7 +339,8 @@ if(!window.__plotBand857)label(q.x,q.y-size-6,(mine?'🏠 خانهٔ تو — ':
 HOUSE_TYPES[t-1],'#ffe9a8',21,true)}
 if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&dist(hero.x,hero.y,q.x,q.y)<760&&typeof drawEnvSpriteAt==='function'){
 if(window.__plotBand857===true){drawEnvSpriteAt('lantern',q.x-138,q.y+112,86,d*3+p);drawEnvSpriteAt(d%2?'flower':'stone',q.x+112,q.y+132,78,d*5+p);
-drawEnvSpriteAt('bench',q.x-118,q.y+58,92,d+p);drawEnvSpriteAt('barrel',q.x+128,q.y+64,76,d*7+p)}
+drawEnvSpriteAt('bench',q.x-118,q.y+58,92,d+p);drawEnvSpriteAt('barrel',q.x+128,q.y+64,76,d*7+p);
+drawEnvSpriteAt('lantern',q.x-64,q.y+158,80,d*17+p);drawEnvSpriteAt('lantern',q.x+64,q.y+158,80,d*19+p)} /* v894 yard gate lantern pair, gate/path centre open */
 else if(window.__plotBand857===false){drawEnvSpriteAt(d%3===0?'bush':d%3===1?'flower':'grass',q.x-142,q.y-96,84,d*11+p);
 drawEnvSpriteAt(d%2?'grass':'flower',q.x+142,q.y-96,80,d*13+p)}} /* v893 lived-in yard: bench/barrel front band, garden back band, near only, FPS kept */
 if(!((occ||mine)&&(mine?myPlot().type:occ.house_type)>0)&&!building253){outEllipse(q.x,q.y+34,72,24,'rgba(0,0,0,.25)');
@@ -440,7 +441,7 @@ const occ=outOcc892(pq.district,pq.plot);
 const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
 /* house front-wall band only, natural entrance step open, yard and
    behind-house ground stay walkable under the depth-sorted house. */
-if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&(dist(px,py,pq.x-138,pq.y+112)<15||dist(px,py,pq.x+112,pq.y+132)<14||dist(px,py,pq.x-118,pq.y+58)<30||dist(px,py,pq.x+128,pq.y+64)<22))return true; /* v893 drawn yard lantern/flower/bench/barrel footprint, garden soft, gate/path open */
+if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&(dist(px,py,pq.x-138,pq.y+112)<15||dist(px,py,pq.x+112,pq.y+132)<14||dist(px,py,pq.x-118,pq.y+58)<30||dist(px,py,pq.x+128,pq.y+64)<22||dist(px,py,pq.x-64,pq.y+158)<15||dist(px,py,pq.x+64,pq.y+158)<15))return true; /* v894 drawn yard lantern/flower/bench/barrel + gate lantern footprints, garden soft, gate/path open */
 const building891=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
 if(((occ||mine)&&(mine?myPlot().type:occ.house_type)>0||building891)&&fx<170&&fy>-34&&fy<38&&!(fx<48&&fy>8))return true} /* v891 construction front band solid, entrance/yard/behind open; empty plot no invisible house */
 return false};

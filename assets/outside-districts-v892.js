@@ -116,6 +116,8 @@
       h+=IT+'خانه تو: <b>'+HOUSE_TYPES[t-1]+'</b> — سطح لازم '+
         fa(houseLevel(t))+'؛ با خانه خاکستر یکی است و آتشدان، انبار روح و باغ همان‌جا کار می‌کند.</div>';
       h+='<div class="row"><button class="btn gold" onclick="showAshHome()">🔥 خانه خاکستر من</button></div>';
+      h+=IT+'داخل خانه‌ات قابل راه رفتن است: آتشدان، انبار روح، تالار غنیمت و باغچه و استراحت همان‌جا هستند؛ از حلقه طلایی جلوی خانه وارد شو.</div>';
+      h+='<div class="row"><button class="btn" onclick="enterOwnHouse894()">⬆️ ورود به خانه‌ام</button></div>'; /* v894 physical own-house interior */
       if(t<20){
         h+=IT+'ساختمان بعدی: <b>'+HOUSE_TYPES[t]+'</b> — سطح '+
           fa(houseLevel(t+1))+'؛ نقشه فقط پیش دارا در کارگاه شرق دروازه برگشت انتخاب می‌شود و پنج مرحله‌اش مواد جدا دارد'+

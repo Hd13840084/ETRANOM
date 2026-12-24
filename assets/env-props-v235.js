@@ -211,6 +211,7 @@ function envPropsAround(cx,cy,rad){
       .filter(p=>Math.abs(p.x-cx)<rad&&Math.abs(p.y-cy)<rad)
       .sort((a,b)=>dist(a.x,a.y,hero.x,hero.y)-dist(b.x,b.y,hero.x,hero.y))
       .slice(0,envCap()).sort((a,b)=>a.y-b.y);
+    rows.keys894=new Set(rows.map(p=>p.type+'_'+Math.round(p.x)+'_'+Math.round(p.y))); /* v894 drawn key set cached with rows, no Set rebuild per collision probe (FPS) */
     _envAroundCache892={key,at:now,rows};return rows}
   const all=envAllProps();
   if(!all)return[];
@@ -268,8 +269,9 @@ solidAt=function(px,py){if(_solidAt235(px,py))return true;
      drawn Set by identity, so outside prop collision silently never
      fired; keys make drawn==solid exact again. */
   if(scene==='outside'||scene==='bossroom'){
-    const drawn=new Set(envPropsAround(hero.x,hero.y,980)
-      .map(p=>p.type+'_'+Math.round(p.x)+'_'+Math.round(p.y)));
+    const drawnRows=envPropsAround(hero.x,hero.y,980);
+    const drawn=drawnRows.keys894||new Set(drawnRows
+      .map(p=>p.type+'_'+Math.round(p.x)+'_'+Math.round(p.y))); /* v894 cached drawn keys */
     props=props.filter(p=>drawn.has(p.type+'_'+Math.round(p.x)+'_'+Math.round(p.y)))}
   for(const p of props){
     if(Math.abs(p.x-px)>90||Math.abs(p.y-py)>90)continue;

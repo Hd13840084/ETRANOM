@@ -5,11 +5,11 @@ const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/outside-living-v893.js','utf8');
 const rich=fs.readFileSync('assets/outside-rich-v223.js','utf8');
 assert(html.includes('outside-living-v893'));
-assert(html.includes('FPS — • v893'));
+assert(html.includes('FPS — • v894'));
 assert(html.includes('گربه بیرون شهر'));
 assert(rich.includes("c.scene==='outside'"),'outside cats depth-sorted');
 assert(rich.includes('lived-in yard: bench/barrel front band'));
-assert(rich.includes('drawn yard lantern/flower/bench/barrel footprint'));
+assert(rich.includes('drawn yard lantern/flower/bench/barrel + gate lantern footprints'));
 let panel='';
 const sandbox={console,OUT_W:20480,OUT_H:20000,scene:'outside',
  hero:{x:10240,y:10000},npcs:[],CATS:[],SETTLE_ROW:{},
