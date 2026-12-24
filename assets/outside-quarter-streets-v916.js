@@ -88,15 +88,21 @@
     if(!tile){
       x.fillStyle='#d8bd8e';x.fillRect(x0,y0,x1-x0,y1-y0);return;
     }
-    const tw=90,th=135;
-    for(let gy=Math.floor(y0/th);gy<=Math.floor(y1/th);gy++)
-      for(let gx=Math.floor(x0/tw);gx<=Math.floor(x1/tw);gx++){
-        x.save();
-        x.translate(gx*tw+(gx%2?tw:0),gy*th+(gy%2?th:0));
-        x.scale(gx%2?-1:1,gy%2?-1:1);
-        x.drawImage(tile,0,0,tw,th);
-        x.restore();
-      }
+    /* v919 one cached mirrored pattern fill per strip/plaza,
+       not hundreds of transformed drawImage calls per frame */
+    if(!tile._pat916){
+      const pc=document.createElement('canvas');
+      pc.width=180;pc.height=270;const pg=pc.getContext('2d');
+      pg.drawImage(tile,0,0);pg.save();pg.translate(180,0);
+      pg.scale(-1,1);pg.drawImage(tile,0,0);pg.restore();
+      pg.save();pg.translate(0,270);pg.scale(1,-1);
+      pg.drawImage(tile,0,0);pg.restore();
+      pg.save();pg.translate(180,270);pg.scale(-1,-1);
+      pg.drawImage(tile,0,0);pg.restore();
+      tile._pat916=x.createPattern(pc,'repeat');
+    }
+    x.save();x.fillStyle=tile._pat916;
+    x.fillRect(x0,y0,x1-x0,y1-y0);x.restore();
   }
   function drawStreet916(s){
     /* feathered bright residential street over the existing lane,
@@ -199,13 +205,13 @@
     const out=prevDepth916?prevDepth916():[];
     if(scene!=='outside')return out;
     for(const s of STREETS916)
-      if(hero.x>s.x0-1500&&hero.x<s.x1+1500&&
-         Math.abs(hero.y-s.y)<1500){
+      if(hero.x>s.x0-980&&hero.x<s.x1+980&&
+         Math.abs(hero.y-s.y)<980){
         out.push({y:-1e9+100+s.district*10+s.quarter+
           (s.north?0:1),x:s.sign.x,piece:true,
           f:()=>drawStreet916(s)});
         out.push({y:s.sign.y+56,x:s.sign.x,piece:true,f:()=>{
-          if(dist(hero.x,hero.y,s.sign.x,s.sign.y)<1150)
+          if(dist(hero.x,hero.y,s.sign.x,s.sign.y)<640)
             label(s.sign.x,s.sign.y-154,'🛣️ '+s.name+
               ' — قطعه '+fa(s.plotLo)+' تا '+fa(s.plotHi),
               '#ffe9a8',31,true) /* v918 street sign readable */;
@@ -213,7 +219,7 @@
       }
     if(typeof drawEnvSpriteAt==='function')
       for(const p of PROPS916)
-        if(Math.abs(hero.x-p.x)<1500&&Math.abs(hero.y-p.y)<1500)
+        if(Math.abs(hero.x-p.x)<980&&Math.abs(hero.y-p.y)<980)
           out.push({y:p.y,x:p.x,piece:true,
             f:()=>drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)});
     return out;

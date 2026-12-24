@@ -179,13 +179,13 @@
     const out=prevDepth914?prevDepth914():[];
     if(scene==='outside'&&typeof drawEnvSpriteAt==='function')
       for(const p of TOTEMS914)
-        if(Math.abs(hero.x-p.x)<1500&&Math.abs(hero.y-p.y)<1500)
+        if(Math.abs(hero.x-p.x)<980&&Math.abs(hero.y-p.y)<980)
           out.push({y:p.y,x:p.x,piece:true,
             f:()=>drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)});
     if(scene==='outside'&&typeof drawNpc==='function')
       for(const k of KEEPERS914)
-        if(Math.abs(hero.x-k.home)<1500&&
-           Math.abs(hero.y-k.homeY)<1500)
+        if(Math.abs(hero.x-k.home)<980&&
+           Math.abs(hero.y-k.homeY)<980)
           out.push({y:k.homeY,x:k.home,piece:true,
             f:()=>drawNpc(k)});
     return out;

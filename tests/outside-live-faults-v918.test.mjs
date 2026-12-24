@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const mod=read('assets/outside-live-faults-v918.js');
-assert.match(idx,/2026-12-24-outside-live-faults-v918/);
+assert.match(idx,/2026-12-24-outside-hall-interiors-v919/);
 assert.match(idx,/outside-live-faults-v918\.js\?v=918/);
 assert.match(idx,/outside-quarter-halls-v917\.js\?v=917"><\/script><script defer src="assets\/outside-live-faults-v918\.js\?v=918"><\/script>/);
 /* minimap larger, tracker fits beside it, never clipped */
@@ -35,12 +35,12 @@ assert.match(a915,/hero\.x-1700/);
 assert.match(s916,/hero\.x-1700/);
 assert.match(s916,/i%2\?108:-108/); /* props off street edge */
 assert.match(s916,/ellipse\(s\.sign\.x,s\.sign\.y,196,82/);
-assert.match(rich,/r\.x\+2030\)<132/); /* bridge deck aligned */
+assert.match(rich,/r\.x\+2030\)\)<132/); /* bridge deck aligned */
 assert.match(rich,/v918 bright stone approaches/);
 assert.match(rich,/bx\+s\*146/); /* drawn rails */
 assert.match(rich,/fx<68/); /* fence entrance open */
 assert.match(rich,/q\.x-98,q\.y\+158/); /* gate lanterns flank */
-assert.match(nat,/q\.x-84,q\.y\+172,52,92/); /* gate posts clear */
+assert.match(nat,/q\.x-76,q\.y\+172,36,92/); /* gate posts clear */
 assert.match(root,/cap918=isHero\?21:l\.size>=26\?24:19/);
 assert.match(q912,/'#ffe9a8',32,true\)/);
 assert.match(s916,/'#ffe9a8',31,true\)/);

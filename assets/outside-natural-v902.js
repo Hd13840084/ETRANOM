@@ -89,13 +89,13 @@
       const ix1=Math.min(r.x+r.w,vx1),iy1=Math.min(r.y+r.h,vy1);
       if(ix1<=ix0||iy1<=iy0)continue;
       const spec=DISTRICT902[d-1];
-      const tile=tile902(spec,CROP902[spec][0],192,192);
+      const tile=tile902(spec,CROP902[spec][0],288,288);
       x.save();x.beginPath();x.rect(ix0,iy0,ix1-ix0,iy1-iy0);x.clip();
       /* v911 actual lawn texture at half strength over bright
          base: full-strength mirrored crop made bright/dark
          squares; texture stays, square contrast is gone */
-      x.globalAlpha=.48;
-      if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,192,192);
+      x.globalAlpha=.20; /* v919 lawn texture faint, no kaleidoscope squares */
+      if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,288,288);
       x.globalAlpha=1;
       /* v911 light district identity accent, never a dark wash */
       x.fillStyle=['rgba(87,196,106,.07)','rgba(255,158,203,.07)',
@@ -182,7 +182,7 @@
     const spec=DISTRICT902[d-1];
     const yard=maskedYard902(spec,mine);
     /* v903 soft-edged actual garden plate, never a hard oval board */
-    if(yard){x.save();x.globalAlpha=.72;/* v911 yard no bright/dark square */x.drawImage(yard,q.x-235,q.y-193);x.restore()}
+    if(yard){x.save();x.globalAlpha=.46;/* v919 yard soft, no hard oval/seam */x.drawImage(yard,q.x-235,q.y-193);x.restore()}
     else{x.fillStyle=mine?'rgba(255,215,94,.30)':'rgba(214,178,110,.34)';
       x.beginPath();x.ellipse(q.x,q.y,235,193,0,0,7);x.fill()}
     /* entrance path: same city stone, feathered sides, gate centre open */

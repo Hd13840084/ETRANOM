@@ -138,8 +138,8 @@
     if(typeof envAtlas==='undefined'||typeof plateReady!=='function'||
        !plateReady(envAtlas))return false;
     x.save();
-    x.fillStyle='rgba(0,0,0,.30)';
-    x.beginPath();x.ellipse(px,py+4,w*.34,w*.075,0,0,7);x.fill();
+    x.fillStyle='rgba(0,0,0,.16)'; /* v919 contact shadow only */
+    x.beginPath();x.ellipse(px,py+4,w*.28,w*.06,0,0,7);x.fill();
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
     /* v910 crop the visible timber inside cell 10: drawing the
        whole transparent cell made the fence knee-high and left
@@ -148,20 +148,18 @@
     x.restore();return true;
   }
   window.__drawPlotFence903=function(d,p,q,mine,occ){
-    const seg=[-152,-76,0,76,152];
-    /* back + front rails: actual fence pieces, gate centre open */
-    for(const dx of seg){
-      fenceCell903(q.x+dx,q.y-158,104,86); /* v910 continuous grounded rail */
-      if(Math.abs(dx)>58)fenceCell903(q.x+dx,q.y+172,104,86);
+    /* v919 one continuous fence on the collision rounded rect:
+       segments meet at corners, front gate gap truly open */
+    for(const dx of[-132,-66,0,66,132])
+      fenceCell903(q.x+dx,q.y-158,72,86);
+    for(const dx of[-132,-88,88,132])
+      fenceCell903(q.x+dx,q.y+172,72,86);
+    for(const dy of[-158,-79,0,79,158]){
+      fenceCell903(q.x-165,q.y+dy,86,86);
+      fenceCell903(q.x+165,q.y+dy,86,86);
     }
-    /* side rails compressed in perspective, corners grounded */
-    for(const dy of[-114,-38,38,114]){
-      fenceCell903(q.x-165,q.y+dy+14,72,86); /* v910 side rail meets corners */
-      fenceCell903(q.x+165,q.y+dy+14,72,86);
-    }
-    /* gate posts flank the open entrance, never across it */
-    fenceCell903(q.x-84,q.y+172,52,92); /* v918 gate posts clear of entrance, never closed */
-    fenceCell903(q.x+84,q.y+172,52,92);
+    fenceCell903(q.x-76,q.y+172,36,92);
+    fenceCell903(q.x+76,q.y+172,36,92);
     /* sign: actual stone + small fence piece, label glued above */
     if(typeof drawEnvSpriteAt==='function')
       drawEnvSpriteAt('stone',q.x+133,q.y+158,72,d*3+p);

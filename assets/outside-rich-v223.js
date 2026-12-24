@@ -198,11 +198,17 @@ const r7=districtRect(7),bx=r7.x+2030,by=r7.y+1140; /* v918 bridge visible on bo
 outShadow(bx,by+330,180);
 /* v918 bright stone approaches both banks, deck never hidden in water */
 x.save();x.fillStyle='#d8bd8e';
-x.beginPath();x.ellipse(bx,by-360,150,72,0,0,7);x.fill();
-x.beginPath();x.ellipse(bx,by+360,150,72,0,0,7);x.fill();
+/* v919 stone approaches on BOTH banks along lane and boulevard */
+for(const [ax,ay] of [[bx,by-360],[bx,by+360],[bx-360,by],[bx+360,by]]){
+x.beginPath();x.ellipse(ax,ay,150,72,0,0,7);x.fill();
 x.strokeStyle='#ffd75e';x.lineWidth=5;
-x.beginPath();x.ellipse(bx,by-360,132,58,0,0,7);x.stroke();
-x.beginPath();x.ellipse(bx,by+360,132,58,0,0,7);x.stroke();x.restore();
+x.beginPath();x.ellipse(ax,ay,132,58,0,0,7);x.stroke()}
+/* deck always drawn even while plate loads: timber over water */
+x.fillStyle='#8a6238';x.fillRect(bx-132,by-360,264,720);
+x.fillStyle='#a87a48';
+for(let py=by-348;py<by+360;py+=36)x.fillRect(bx-126,py,252,24);
+x.strokeStyle='#5a3a20';x.lineWidth=8;
+x.strokeRect(bx-132,by-360,264,720);x.restore();
 if(outRealPlates866.root&&plateReady(outRealPlates866.root)){
 x.save();x.translate(bx,by);x.rotate(-Math.PI/2);
 x.beginPath();x.moveTo(-330,-105);x.lineTo(330,-105);x.lineTo(360,-40);

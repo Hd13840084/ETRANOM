@@ -138,7 +138,7 @@
           '✅ آماده تحویل پیش نگهبان مرکز — ':
           REGIONS[r-1].icon+' زنجیره نگهبان '+REGIONS[r-1].name+': ')+
           'مرحله '+fa(d.step+1)+' از ۶ — شکست '+d.target+
-          (q.defeated?' ✅':' …')+' — '+REGION_LOOT[r-1][0]+' '+
+          (q.defeated?' ✅':' ('+fa(0)+' از '+fa(1)+')')+' — '+REGION_LOOT[r-1][0]+' '+
           fa(Math.min(S.loot&&S.loot['r'+r]||0,d.matQty))+' از '+
           fa(d.matQty);
         return}

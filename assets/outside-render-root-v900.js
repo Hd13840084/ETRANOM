@@ -68,10 +68,9 @@
       /* soft stone lanes only, translucent over the plate */
       m.strokeStyle='rgba(232,214,170,.38)';m.lineWidth=5;
       m.lineCap='round';
-      for(let row=0;row<=10;row++){const y=r.y+260+row*880;
+      /* v919 only quarter boundaries + boulevard, no lane grid */
+      for(let row=0;row<=5;row++){const y=r.y+260+row*1760;
         m.beginPath();m.moveTo(14,Y(y));m.lineTo(286,Y(y));m.stroke()}
-      for(let col=0;col<=10;col++){const px=r.x+130+col*380;
-        m.beginPath();m.moveTo(X(px),38);m.lineTo(X(px),222);m.stroke()}
       m.strokeStyle='rgba(255,233,168,.85)';m.lineWidth=7;
       m.beginPath();m.moveTo(X(r.x+2030),38);
       m.lineTo(X(r.x+2030),222);m.stroke();
@@ -90,22 +89,22 @@
       /* landmark, common, warden of this district */
       if(typeof outLandmarkSpot669==='function'){
         const ls=outLandmarkSpot669(d);
-        dot(ls[0],ls[1],'#ffd75e',7);tag(X(ls[0]),Y(ls[1])-13,'نشانه')}
+        dot(ls[0],ls[1],'#ffd75e',7)}
       /* v912 five quarters like five danger areas: boundary
          lanes + numbered quarter tags on the same mapping */
       m.strokeStyle='rgba(255,215,94,.75)';m.lineWidth=4;
       for(let q=1;q<=5;q++){const qy=r.y+260+q*1760;
         if(q<5){m.beginPath();m.moveTo(14,Y(qy));
           m.lineTo(286,Y(qy));m.stroke()}
-        tag(34,Y(r.y+1140+(q-1)*1760)+7,'محله '+fa(q),
-          q912&&q912.quarter===q?'#7affa8':'#ffe9a8')}
+        tag(30,Y(r.y+1140+(q-1)*1760)+7,fa(q),
+          q912&&q912.quarter===q?'#7affa8':'#ffe9a8') /* v919 number only */}
       dot(r.x+2030,r.y+4660,'#7fd4e8',7);
-      tag(X(r.x+2030)+18,Y(r.y+4660)-13,'میدان محله','#9fe8ff');
+
       dot(r.x+1925,r.y+4625,'#7affa8',6); /* v901 seasonal garden */
-      tag(X(r.x+1925)-16,Y(r.y+4625)+24,'باغ','#7affa8');
+
       const wy=r.y+(d===1?820:d===7?900:1140);
       dot(r.x+2030,wy,'#cbb8ff',6);
-      tag(X(r.x+2030),Y(wy)-13,'نگهبان','#e0b3ff');
+
       if(S.plot&&S.plot.district===d&&typeof plotPos==='function'){
         const pp=plotPos(S.plot.district,S.plot.plot);
         dot(pp.x,pp.y,'#7affa8',8);tag(X(pp.x),Y(pp.y)-14,'خانه تو','#7affa8')}

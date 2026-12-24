@@ -80,15 +80,21 @@
     if(!tile){
       x.fillStyle='#d8bd8e';x.fillRect(x0,y0,x1-x0,y1-y0);return;
     }
-    const tw=90,th=135;
-    for(let gy=Math.floor(y0/th);gy<=Math.floor(y1/th);gy++)
-      for(let gx=Math.floor(x0/tw);gx<=Math.floor(x1/tw);gx++){
-        x.save();
-        x.translate(gx*tw+(gx%2?tw:0),gy*th+(gy%2?th:0));
-        x.scale(gx%2?-1:1,gy%2?-1:1);
-        x.drawImage(tile,0,0,tw,th);
-        x.restore();
-      }
+    /* v919 one cached mirrored pattern fill per strip/plaza,
+       not hundreds of transformed drawImage calls per frame */
+    if(!tile._pat915){
+      const pc=document.createElement('canvas');
+      pc.width=180;pc.height=270;const pg=pc.getContext('2d');
+      pg.drawImage(tile,0,0);pg.save();pg.translate(180,0);
+      pg.scale(-1,1);pg.drawImage(tile,0,0);pg.restore();
+      pg.save();pg.translate(0,270);pg.scale(1,-1);
+      pg.drawImage(tile,0,0);pg.restore();
+      pg.save();pg.translate(180,270);pg.scale(-1,-1);
+      pg.drawImage(tile,0,0);pg.restore();
+      tile._pat915=x.createPattern(pc,'repeat');
+    }
+    x.save();x.fillStyle=tile._pat915;
+    x.fillRect(x0,y0,x1-x0,y1-y0);x.restore();
   }
   function plaza915(cx,cy,rx,ry,accent){
     x.save();
@@ -136,8 +142,8 @@
   }
   function nearAvenues915(){
     return AVENUES915.filter(a=>
-      hero.x>a.x0-1500&&hero.x<a.x1+1500&&
-      Math.abs(hero.y-a.y)<1500);
+      hero.x>a.x0-980&&hero.x<a.x1+980&&
+      Math.abs(hero.y-a.y)<980);
   }
   const prevDepth915=window.__depthExtra852;
   window.__depthExtra852=function(){
@@ -148,7 +154,7 @@
         piece:true,f:()=>drawAvenue915(a)});
     if(typeof drawEnvSpriteAt==='function')
       for(const p of PROPS915)
-        if(Math.abs(hero.x-p.x)<1500&&Math.abs(hero.y-p.y)<1500)
+        if(Math.abs(hero.x-p.x)<980&&Math.abs(hero.y-p.y)<980)
           out.push({y:p.y,x:p.x,piece:true,
             f:()=>drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)});
     return out;

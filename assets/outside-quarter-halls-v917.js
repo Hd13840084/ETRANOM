@@ -122,15 +122,21 @@
     if(!tile){
       x.fillStyle='#d8bd8e';x.fillRect(x0,y0,x1-x0,y1-y0);return;
     }
-    const tw=90,th=135;
-    for(let gy=Math.floor(y0/th);gy<=Math.floor(y1/th);gy++)
-      for(let gx=Math.floor(x0/tw);gx<=Math.floor(x1/tw);gx++){
-        x.save();
-        x.translate(gx*tw+(gx%2?tw:0),gy*th+(gy%2?th:0));
-        x.scale(gx%2?-1:1,gy%2?-1:1);
-        x.drawImage(tile,0,0,tw,th);
-        x.restore();
-      }
+    /* v919 one cached mirrored pattern fill per strip/plaza,
+       not hundreds of transformed drawImage calls per frame */
+    if(!tile._pat917){
+      const pc=document.createElement('canvas');
+      pc.width=180;pc.height=270;const pg=pc.getContext('2d');
+      pg.drawImage(tile,0,0);pg.save();pg.translate(180,0);
+      pg.scale(-1,1);pg.drawImage(tile,0,0);pg.restore();
+      pg.save();pg.translate(0,270);pg.scale(1,-1);
+      pg.drawImage(tile,0,0);pg.restore();
+      pg.save();pg.translate(180,270);pg.scale(-1,-1);
+      pg.drawImage(tile,0,0);pg.restore();
+      tile._pat917=x.createPattern(pc,'repeat');
+    }
+    x.save();x.fillStyle=tile._pat917;
+    x.fillRect(x0,y0,x1-x0,y1-y0);x.restore();
   }
   function drawForecourt917(a){
     /* stone forecourt from avenue centre to the entrance ring,
@@ -173,9 +179,9 @@
     x.beginPath();x.ellipse(a.ring.x,a.ring.y,54,16,0,0,7);
     x.stroke();
     x.restore();
-    if(dist(hero.x,hero.y,a.x,a.baseY)<1150)
-      label(a.x,a.baseY-a.h-16,'🏛️ '+a.name+' — '+a.service,
-        '#ffe9a8',26,true);
+    if(dist(hero.x,hero.y,a.x,a.baseY)<640)
+      label(a.x,a.baseY-a.h-16,'🏛️ '+a.name,
+        '#ffe9a8',24,true); /* v919 short sign, service inside hall */
   }
   function compass917(tx,ty){
     const dx=tx-hero.x,dy=ty-hero.y;
@@ -244,8 +250,8 @@
     const out=prevDepth917?prevDepth917():[];
     if(scene!=='outside')return out;
     for(const a of HALLS917)
-      if(Math.abs(hero.x-a.x)<1500&&
-         Math.abs(hero.y-a.baseY)<1500){
+      if(Math.abs(hero.x-a.x)<980&&
+         Math.abs(hero.y-a.baseY)<980){
         out.push({y:-1e9+200+a.district*10+a.quarter,x:a.x,
           piece:true,f:()=>drawForecourt917(a)});
         out.push({y:a.baseY,x:a.x,piece:true,
@@ -253,7 +259,7 @@
       }
     if(typeof drawEnvSpriteAt==='function')
       for(const p of PROPS917)
-        if(Math.abs(hero.x-p.x)<1500&&Math.abs(hero.y-p.y)<1500)
+        if(Math.abs(hero.x-p.x)<980&&Math.abs(hero.y-p.y)<980)
           out.push({y:p.y,x:p.x,piece:true,
             f:()=>drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)});
     return out;

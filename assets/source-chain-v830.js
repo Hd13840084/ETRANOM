@@ -58,7 +58,7 @@ showQuests=function(){let h='<h2>📜 مأموریت‌ها</h2>'+sourceQuestHtm
 const _questTrack830=questTrack;
 questTrack=function(){const q=sourceQuestState830();
  if(q.state==='active'&&q.step<6){const el=$('questTrack'),def=SOURCE_QUESTS830[q.step];
-  if(el){el.style.display='block';el.textContent=(sourceQuestReady830()?'✅ آماده تحویل پیش تورن — ':'🌲 زنجیره جنگل سوخته: ')+def.name+' — شکست '+def.target+' '+(q.defeated?'✅':'…');return}}
+  if(el){el.style.display='block';el.textContent=(sourceQuestReady830()?'✅ آماده تحویل پیش تورن — ':'🌲 زنجیره جنگل سوخته: ')+def.name+' — شکست '+def.target+' '+(q.defeated?'✅':'('+fa(0)+' از '+fa(1)+')');return}}
  _questTrack830()};
 function sourceDeepHtml830(){const d=sourceDeepState830(),deep=deepState();let h='<h3>🌲 منبع جنگل سوخته — سیاه‌چال، ویرانه و برج</h3>';
  if(d.run){const def=SOURCE_DUNGEONS830.find(x=>x.id===d.run.id);

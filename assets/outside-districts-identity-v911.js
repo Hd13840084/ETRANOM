@@ -124,7 +124,7 @@
           f:()=>drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)});
       for(let d=1;d<=10;d++){
         const e=entrance911(d);
-        if(Math.abs(hero.x-e.x)<1500&&Math.abs(hero.y-e.y)<1500)
+        if(Math.abs(hero.x-e.x)<980&&Math.abs(hero.y-e.y)<980)
           out.push({y:e.y+60,x:e.x,piece:true,f:()=>drawEntrance911(d)});
       }
     }
