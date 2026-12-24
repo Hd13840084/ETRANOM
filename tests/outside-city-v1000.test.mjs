@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html'),js=read('assets/outside-city-v996.js');
-assert.match(idx,/2026-12-24-outside-reset-clash-v1001/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v1002/);
 assert.match(idx,/outside-new-houses-v1000\.js\?v=1000/);
-assert.match(idx,/outside-city-v996\.js\?v=1001/);
+assert.match(idx,/outside-city-v996\.js\?v=1002/);
 for(const k of ['newBuildingsApproved1000:true',
   'newHouseTypes1000:20','newHouseStages1000:5',
   'newStagePieces1000:100','cityBuildingsOutside1000:false',

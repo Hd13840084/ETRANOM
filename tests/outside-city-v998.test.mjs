@@ -8,8 +8,8 @@ const reset=read('assets/outside-reset-clash-v959.js');
 /* Eron: houses/buildings exactly like Ash City, never a pasted
    picture. Root: v989 sprite rects carried transparent margins,
    so actual bodies floated above base/shadow (tower ~88px). */
-assert.match(idx,/2026-12-24-outside-reset-clash-v1001/);
-assert.match(idx,/outside-city-v996.js\?v=1001/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v1002/);
+assert.match(idx,/outside-city-v996.js\?v=1002/);
 assert.match(idx,/outside-sprites-v989.js\?v=999/);
 assert.match(idx,/outside-reset-clash-v959.js\?v=999/);
 for(const k of ['tightBodySprites998:true','groundJoin998:true',

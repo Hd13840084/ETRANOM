@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-reset-clash-v1001/);
+assert.match(idx,/2026-12-24-outside-reset-clash-v1002/);
 assert.match(idx,/outside-reset-clash-v959.js\?v=999/);
 const reset=read('assets/outside-reset-clash-v959.js');
 for(const k of ['northGateWalkChoice994:true','noForcedSpiralReturn994:true','npcEntranceFrontGrounded994:true','destinationRingCitySettlement994:true','cleanCacheFrameRoot994:true','chunkPrefetchOnce994:true','bridgeScaleRails994:true','extraButton:false'])
