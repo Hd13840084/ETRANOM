@@ -422,7 +422,7 @@
     for(const l of items){
       const isHero=l.text===heroName;
       let sx=(l.px-cam.x)*cam.z+W/2,sy=(l.py-cam.y)*cam.z+H/2;
-      if(sx<-40||sx>W+40||sy<-30||sy>H+30)continue;
+      if(sx<-180||sx>W+180||sy<-30||sy>H+30)continue; /* v911 edge label clamped, not dropped/clipped */
       const fs=Math.max(14,Math.min(isHero?21:19,
         (isHero?21:l.size)*cam.z));
       x.save();x.setTransform(DPR,0,0,DPR,0,0);
@@ -432,7 +432,8 @@
       if(tw905===undefined){tw905=x.measureText(l.text).width;
         if(labelWidth905.size>240)labelWidth905.clear();
         labelWidth905.set(wk,tw905)}
-      const w=tw905+fs*1.05,h=fs*1.36; /* v905 no measureText per label per frame */
+      let w=tw905+fs*1.05,h=fs*1.36; /* v905 no measureText per label per frame */
+      if(w>W-16){const k=(W-16)/w;w*=k;h*=k; /* v911 long label fits screen edge, never clipped */}
       /* v840 hero plate never displaced; others move at most two
          rows (was eight: plates floated hundreds of px from heads) */
       sx=Math.max(w/2+4,Math.min(W-w/2-4,sx)); /* v909 label never clipped at screen edge */

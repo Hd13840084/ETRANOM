@@ -4,10 +4,10 @@ const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-natural-v903.js',import.meta.url),'utf8');
 const ground=fs.readFileSync(new URL('../assets/outside-natural-v902.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-house-scale-v910/);
-assert.match(idx,/FPS — • v910/);
-assert.match(idx,/outside-natural-v903\.js\?v=910/);
-assert.match(idx,/outside-rich-v223\.js\?v=910/);
+assert.match(idx,/2026-12-24-outside-districts-identity-v911/);
+assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
+assert.match(idx,/outside-natural-v903\.js\?v=911/);
+assert.match(idx,/outside-rich-v223\.js\?v=911/);
 /* actual plate water/farm + approved env fence, procedural deleted */
 assert.ok(mod.includes('rootwood-ground-masterpiece-v800.webp'));
 assert.ok(mod.includes('[70,1150,215,1245]'));
@@ -29,7 +29,7 @@ assert.match(rich,/__drawFarm903/);
 assert.doesNotMatch(rich,/x\.roundRect\(q\.x-165/);
 assert.doesNotMatch(rich,/v585 farm curved crop rows/);
 /* settlement-scale ground/roads/yard, no plaza UI ring */
-assert.match(ground,/groundTile903:144/);
+assert.match(ground,/groundTile903:192/);
 assert.match(ground,/seamlessLawn903:true/);
 assert.match(ground,/920,650,960,690/);
 assert.match(ground,/laneWidth903:78/);

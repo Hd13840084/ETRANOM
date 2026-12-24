@@ -5,11 +5,11 @@ const idx=read('index.html');
 const rich=read('assets/outside-rich-v223.js');
 const natural=read('assets/outside-natural-v903.js');
 const house=read('assets/outside-house-v904.js');
-assert.match(idx,/2026-12-24-outside-house-scale-v910/);
-assert.match(idx,/FPS — • v910/);
-assert.match(idx,/outside-rich-v223\.js\?v=910/);
-assert.match(idx,/outside-natural-v903\.js\?v=910/);
-assert.match(idx,/outside-house-v904\.js\?v=910/);
+assert.match(idx,/2026-12-24-outside-districts-identity-v911/);
+assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
+assert.match(idx,/outside-rich-v223\.js\?v=911/);
+assert.match(idx,/outside-natural-v903\.js\?v=911/);
+assert.match(idx,/outside-house-v904\.js\?v=911/);
 /* fence visible timber cropped, continuous and grounded */
 assert.match(natural,/drawImage\(envAtlas,792,330,176,160/);
 assert.match(natural,/fenceCell903\(q\.x\+dx,q\.y-158,104,86\)/);
@@ -31,7 +31,7 @@ assert.match(rich,/for\(const s of\[-99,99\]\)/);
 assert.doesNotMatch(rich,/py\+150,1\.7\)/);
 assert.doesNotMatch(rich,/gx-210,gy-366,420,381/);
 /* readable hero, lantern scale, no empty shadow */
-assert.match(rich,/x\.globalAlpha=\.30; \/\* v910 hero readable/);
+assert.match(rich,/x\.globalAlpha=\.18; \/\* v911 hero readable/);
 assert.match(rich,/drawEnvSpriteAt\('lantern',q\.x-64,q\.y\+158,104/);
 assert.match(rich,/emptyShadowDeleted:true/);
 assert.doesNotMatch(rich,/outEllipse\(q\.x,q\.y\+34,72,24/);

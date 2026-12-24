@@ -24,7 +24,7 @@ function outDistrictAt(px,py){const col=clamp(Math.floor(px/(OUT_W/5)),0,4),
 row=clamp(Math.floor(py/(OUT_H/2)),0,1);return row*5+col+1}
 function outEllipse(px,py,rx,ry,fill){x.fillStyle=fill;x.beginPath();
 x.ellipse(px,py,rx,ry,0,0,7);x.fill()}
-function outShadow(px,py,rx){outEllipse(px,py,rx,rx*.3,'rgba(0,0,0,.38)')}
+function outShadow(px,py,rx){outEllipse(px,py,rx,rx*.3,'rgba(0,0,0,.18)')} /* v911 soft contact shadow, no dark empty slab */
 function outPoly(pts,fill){x.fillStyle=fill;x.beginPath();
 pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill()}
 function outLine(pts,w,style){x.strokeStyle=style;x.lineWidth=w;x.lineCap='round';
@@ -215,7 +215,7 @@ const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
 4:[r.x+2000,r.y+1300],5:[r.x+2000,r.y+1300],6:[r.x+1700,r.y+8200],
 7:[r.x+2300,r.y+4000],8:[r.x+2000,r.y+1300],9:[r.x+1800,r.y+1500],
 10:[cx,r.y+1300]};
-const[px,py]=spots[d];outShadow(px,py+16,190);
+const[px,py]=spots[d];const _plate911=d===1||d===6?outRealPlates866.swamp:d===2?outRealPlates866.root:d===3||d===4?outLandmarkPlates865.iron:d===5||d===7?outLandmarkPlates865.grain:d===9?outRealPlates866.sky:outGatePlate859;if(_plate911&&plateReady(_plate911))outShadow(px,py+16,150); /* v911 no shadow without landmark object */
 if(d===1){drawRealPiece866(outRealPlates866.swamp,[120,300,500,520],px+250,py+150,620) /* v908 dock coordinated with houses */;
 drawRealPiece866(outRealPlates866.swamp,[1160,410,1290,500],px+565,py+150,300);
 label(px+250,py-430,'⚓ اسکله دریاچه','#ffe9a8',24,true)}
@@ -284,7 +284,7 @@ x.save();
    fence/prop band fades like a city building piece instead of
    painting fence, lantern and bench over the hero body */
 if(front&&Math.abs(hero.x-q.x)<230&&hero.y>q.y-80&&hero.y<q.y+205)
-  x.globalAlpha=.30; /* v910 hero readable at spawn/inside yard */x.beginPath();
+  x.globalAlpha=.18; /* v911 hero readable at plot entrance, never dim/invisible */x.beginPath();
 if(front)x.rect(q.x-260,q.y+40,520,220);else x.rect(q.x-260,q.y-420,520,460);
 x.clip();window.__plotBand857=front;drawRichPlot(d,p,q);window.__plotBand857=false;x.restore()}
 function drawRichPlotGround900(d,p,q){const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;

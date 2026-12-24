@@ -81,7 +81,7 @@
   }
   /* ground: same bright plate method as city/settlements */
   function renderGround902(vx0,vy0,vx1,vy1){
-    x.fillStyle='#79b84a'; /* city/settlement loading grass */
+    x.fillStyle='#8fce57'; /* v911 bright natural city/settlement grass */
     x.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
     for(let d=1;d<=10;d++){
       const r=districtRect(d);
@@ -89,11 +89,21 @@
       const ix1=Math.min(r.x+r.w,vx1),iy1=Math.min(r.y+r.h,vy1);
       if(ix1<=ix0||iy1<=iy0)continue;
       const spec=DISTRICT902[d-1];
-      const tile=tile902(spec,CROP902[spec][0],144,144); /* v909 finer actual lawn, less stretch */
+      const tile=tile902(spec,CROP902[spec][0],192,192);
       x.save();x.beginPath();x.rect(ix0,iy0,ix1-ix0,iy1-iy0);x.clip();
-      if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,144,144);
-      /* no district tint wash: city/settlements show the plate
-         itself, so outside does too */
+      /* v911 actual lawn texture at half strength over bright
+         base: full-strength mirrored crop made bright/dark
+         squares; texture stays, square contrast is gone */
+      x.globalAlpha=.48;
+      if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,192,192);
+      x.globalAlpha=1;
+      /* v911 light district identity accent, never a dark wash */
+      x.fillStyle=['rgba(87,196,106,.07)','rgba(255,158,203,.07)',
+        'rgba(255,179,92,.07)','rgba(201,168,255,.06)',
+        'rgba(255,215,94,.08)','rgba(111,211,255,.07)',
+        'rgba(127,224,195,.07)','rgba(255,233,168,.06)',
+        'rgba(159,232,255,.07)','rgba(255,215,94,.08)'][d-1];
+      x.fillRect(ix0,iy0,ix1-ix0,iy1-iy0);
       x.restore();
     }
   };
@@ -172,7 +182,7 @@
     const spec=DISTRICT902[d-1];
     const yard=maskedYard902(spec,mine);
     /* v903 soft-edged actual garden plate, never a hard oval board */
-    if(yard)x.drawImage(yard,q.x-235,q.y-193);
+    if(yard){x.save();x.globalAlpha=.72;/* v911 yard no bright/dark square */x.drawImage(yard,q.x-235,q.y-193);x.restore()}
     else{x.fillStyle=mine?'rgba(255,215,94,.30)':'rgba(214,178,110,.34)';
       x.beginPath();x.ellipse(q.x,q.y,235,193,0,0,7);x.fill()}
     /* entrance path: same city stone, feathered sides, gate centre open */
@@ -221,7 +231,7 @@
   drawRoads=function(vx0,vy0,vx1,vy1){
     if(roadsDone902){roadsDone902=false;return}
     renderRoads902(vx0,vy0,vx1,vy1)};
-  window.__outsideNatural902={natural903:true,groundTile903:144,groundTile909:144,mirroredSeamless909:true,patchBlendDeleted909:true,seamlessLawn903:true,laneWidth903:78,mainRoadWidth903:176,softYard903:true,noPlazaGoldRing903:true,
+  window.__outsideNatural902={natural903:true,groundTile903:192,groundTile909:192,brightNatural911:true,squareContrastDeleted911:true,districtAccent911:true,mirroredSeamless909:true,patchBlendDeleted909:true,seamlessLawn903:true,laneWidth903:78,mainRoadWidth903:176,softYard903:true,noPlazaGoldRing903:true,
     districts:10,plots:1000,actualPlateGround:true,
     actualStoneRoads:true,actualPlotYards:true,
     wholePlateTiled:false,ghostBuildings:false,

@@ -227,7 +227,7 @@ function drawEnvSpriteAt(type,px,py,size,seed){
   /* dirt/stone base + contact shadow + directional shadow to lower-right */
   /* v303 one grounded contact shadow (the old dirt+directional+contact
      stack read as a floating dark slab under benches/props). */
-  x.fillStyle='rgba(0,0,0,.34)';x.beginPath();
+  x.fillStyle='rgba(0,0,0,.20)';x.beginPath(); /* v911 soft shadow under real prop only */
   x.ellipse(5,5,size*.31,size*.074,0,0,7);x.fill();
   if(type==='lantern'&&night){
     x.fillStyle='rgba(255,190,80,.18)';x.beginPath();
@@ -239,7 +239,7 @@ function drawEnvSpriteAt(type,px,py,size,seed){
      front of the hero fades, never swallows the hero body */
   if(typeof hero!=='undefined'&&hero.y<py-2&&
      hero.y>py-size*.95&&Math.abs(hero.x-px)<size*.40)
-    x.globalAlpha=.42;
+    x.globalAlpha=.24; /* v911 hero readable behind prop at plot entrance */
   x.rotate(sway);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
   x.drawImage(envAtlas,(idx%7)*256,Math.floor(idx/7)*256,256,256,

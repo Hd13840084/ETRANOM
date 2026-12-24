@@ -4,10 +4,10 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const rich=read('assets/outside-rich-v223.js');
 const env=read('assets/env-props-v235.js');
-assert.match(idx,/2026-12-24-outside-house-scale-v910/);
-assert.match(idx,/FPS — • v910/);
-assert.match(idx,/outside-rich-v223\.js\?v=910/);
-assert.match(idx,/env-props-v235\.js\?v=908/);
+assert.match(idx,/2026-12-24-outside-districts-identity-v911/);
+assert.match(idx,/<div id="fps" style="visibility:hidden"><\/div>/);
+assert.match(idx,/outside-rich-v223\.js\?v=911/);
+assert.match(idx,/env-props-v235\.js\?v=911/);
 /* hero readable behind bush/tree/lantern/bench, city .42 method */
 assert.match(env,/hero readable behind bush\/tree\/lantern\/bench/);
 assert.match(env,/hero\.y>py-size\*\.95&&Math\.abs\(hero\.x-px\)<size\*\.40/);

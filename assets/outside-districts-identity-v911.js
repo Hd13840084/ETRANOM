@@ -1,0 +1,165 @@
+/* v911 outside-city redesign: the 10 housing districts are
+   categorized, named places with a physical entrance and their
+   own identity/content, exactly like the 10 danger regions are
+   categorized by identity -- not one dark empty plot grid.
+   Every district gets an entrance arch on its main lane (stone
+   posts, fence wings, lanterns, identity flowers, banner label),
+   a themed avenue of separate depth entities into the district,
+   and an entrance panel (existing interact button, no extra
+   HUD/menu button) listing category, entrance, landmark, common,
+   garden, warden, occupancy, nearest empty plot and directions.
+   Centre of every entrance and lane stays open; only drawn post/
+   prop footprints are solid. No new state, no new SQL, rich-city
+   v291 NOT applied, Eron resources untouched. */
+(function(){
+  const ID911=[
+    ['🌲','طبیعت و آب','دروازه دریاچه','اسکله دریاچه','قایق و عرشه','باغ ساحلی','#57c46a',['oak','flower','stone','grass']],
+    ['🌸','باغ و شکوفه','دروازه شکوفه','باغ شکوفه و آبشار','پل و برکه','گل و زنبور','#ff9ecb',['flower','oak','grass','stone']],
+    ['⛏️','سنگ و آهن','دروازه معدن','معدن آهن سرد','واگن و ریل','سنگ و چراغ','#ffb35c',['stone','log','stump','lantern']],
+    ['🗿','تاریخ و راز','دروازه خرابه','خرابه و غار','ستون کهن','مشعل و سنگ','#c9a8ff',['stone','stump','lantern','bush']],
+    ['🌾','کشاورزی و دشت','دروازه مزرعه','انبار مزرعه','ردیف کشت','گل آفتابگردان','#ffd75e',['flower','grass','fence','log']],
+    ['⛵','دریا و تجارت','دروازه بندر','بندر و قایق‌ها','اسکله و بار','فانوس ساحل','#6fd3ff',['stone','barrel','lantern','grass']],
+    ['🌉','رود و آسیاب','دروازه آسیاب','آسیاب رود و پل رود','پل چوبی','بید و نی','#7fe0c3',['oak','grass','log','flower']],
+    ['🗼','نگهبانی و چشم‌انداز','دروازه برج','برج دیده‌بانی','دیوار نگهبان','چراغ راه','#ffe9a8',['stone','lantern','pine','fence']],
+    ['🔮','بلور و نور','دروازه بلور','بلورهای آسمانی','باغ نورانی','گل شب‌تاب','#9fe8ff',['flower','stone','grass','lantern']],
+    ['👑','اشرافی و تاج','دروازه تاج','تاج خاکستر','میدان تاج','باغ سلطنتی','#ffd75e',['lantern','flower','stone','bench']]
+  ];
+  const SOLID911={oak:24,pine:22,stone:30,log:34,stump:28,bush:18,
+    fence:26,lantern:16,bench:28,barrel:24,flower:0,grass:0};
+  const SIZE911={oak:190,pine:185,stone:104,log:118,stump:92,bush:92,
+    fence:118,lantern:106,bench:96,barrel:64,flower:88,grass:80};
+  function entrance911(d){
+    const r=districtRect(d),top=d<=5;
+    return{x:r.x+2030,y:top?r.y+r.h-260:r.y+260,dir:top?-1:1};
+  }
+  function props911(d){
+    const e=entrance911(d),id=ID911[d-1],out=[];
+    /* entrance arch: posts + fence wings + lanterns + flowers,
+       centre of the lane completely open */
+    for(const s of[-1,1]){
+      out.push({type:'stone',x:e.x+s*150,y:e.y,size:118,seed:d*101+s,r:32});
+      out.push({type:'fence',x:e.x+s*238,y:e.y+10,size:118,seed:d*103+s,r:26});
+      out.push({type:'lantern',x:e.x+s*104,y:e.y+34,size:106,seed:d*107+s,r:16});
+      out.push({type:'flower',x:e.x+s*196,y:e.y+52,size:88,seed:d*109+s,r:0});
+    }
+    /* themed avenue into the district, sparse pairs flanking lane */
+    for(let i=1;i<=4;i++){
+      const y=e.y+e.dir*i*440;
+      for(const s of[-1,1]){
+        const type=id[7][(i+(s>0?1:0))%4];
+        out.push({type,x:e.x+s*178,y,size:SIZE911[type],
+          seed:d*211+i*17+s,r:SOLID911[type]||0});
+      }
+    }
+    return out;
+  }
+  const ALL911=[];
+  for(let d=1;d<=10;d++)for(const p of props911(d))ALL911.push({...p,d});
+  const near911=(px,py,rad)=>ALL911.filter(p=>
+    Math.abs(p.x-px)<rad&&Math.abs(p.y-py)<rad);
+  function drawEntrance911(d){
+    const e=entrance911(d),id=ID911[d-1];
+    if(dist(hero.x,hero.y,e.x,e.y)<1250)
+      label(e.x,e.y-190,id[0]+' منطقه خانه '+fa(d)+' — '+
+        DISTRICTS[d-1][0]+' — '+id[1]+' — '+id[2],id[6],23,true);
+  }
+  function compass911(tx,ty){
+    const dx=tx-hero.x,dy=ty-hero.y;
+    if(Math.abs(dx)<90&&Math.abs(dy)<90)return'همین‌جا';
+    const ns=dy<-90?'شمال':dy>90?'جنوب':'';
+    const ew=dx<-90?'غرب':dx>90?'شرق':'';
+    return(ns&&ew?ns+'‌'+ew:ns||ew)+' — '+
+      fa(Math.round(Math.hypot(dx,dy)))+' گام';
+  }
+  function panel911(d){
+    const id=ID911[d-1],r=districtRect(d);
+    const occupied=outsidePlots.filter(v=>v.district===d);
+    const houses=occupied.filter(v=>v.house_type>0).length;
+    let nearest=null,nd=1e18;
+    for(let p=1;p<=100;p++){
+      if(occupied.some(v=>v.plot===p))continue;
+      const q=plotPos(d,p),dd=dist(hero.x,hero.y,q.x,q.y);
+      if(dd<nd){nd=dd;nearest=p}
+    }
+    const m=myPlot();
+    let h='<h2>'+id[0]+' منطقه خانه '+fa(d)+' — '+
+      DISTRICTS[d-1][0]+'</h2><div class="sub">دسته‌بندی: <b>'+
+      id[1]+'</b> — ورودی: <b>'+id[2]+'</b>؛ ۱۰۰ قطعه، مثل '+
+      'مناطق خطر هر منطقه هویت و محتوای خودش را دارد.</div>';
+    h+=IT+'محتوای این منطقه:<br>۱. '+id[2]+' و خیابان هویت منطقه'+
+      '<br>۲. نشانه: <b>'+id[3]+'</b><br>۳. '+id[4]+
+      '<br>۴. '+id[5]+'<br>۵. محله، باغ فصلی، نگهبان منطقه و '+
+      '۱۰۰ قطعه خانه</div>';
+    h+=IT+'قطعه گرفته‌شده: <b>'+fa(occupied.length)+' از ۱۰۰</b>'+
+      ' — خانه ساخته‌شده: <b>'+fa(houses)+'</b> — خالی: <b>'+
+      fa(100-occupied.length)+'</b>'+
+      (nearest?'<br>نزدیک‌ترین قطعه خالی: <b>قطعه '+fa(nearest)+
+        '</b> ('+compass911(plotPos(d,nearest).x,
+        plotPos(d,nearest).y)+')':'')+
+      (m?'<br>قطعه تو: <b>'+DISTRICTS[m.district-1][0]+
+        ' — قطعه '+fa(m.plot)+'</b>':'<br>هنوز قطعه‌ای نداری؛ '+
+        'هر بازیکن فقط یک قطعه در هر ۱۰ منطقه می‌گیرد.')+'</div>';
+    h+=IT+'روند خانه: قطعه را بخر، پیش <b>دارا نجار و مهرا '+
+      'معمار</b> شرق دروازه برگشت برو، یکی از ۲۰ ساختمان را '+
+      'انتخاب کن، مواد هر پنج مرحله را جدا به قطعه‌ات ببر و '+
+      'همان‌جا بساز.<br>میدان مرکزی و بازارچه: '+
+      compass911(OUT_W/2,OUT_H/2)+'؛ کارگاه: '+
+      compass911(OUT_W/2+820,OUT_H-1080)+'؛ دروازه برگشت: '+
+      compass911(OUT_W/2,OUT_H-420)+'.</div>';
+    openPanel(h+closeBtn);
+  }
+  const prevDepth911=typeof window!=='undefined'?
+    window.__depthExtra852:null;
+  if(typeof window!=='undefined')window.__depthExtra852=function(){
+    const out=prevDepth911?prevDepth911():[];
+    if(scene==='outside'&&typeof drawEnvSpriteAt==='function'){
+      for(const p of near911(hero.x,hero.y,1500))
+        out.push({y:p.y,x:p.x,piece:true,
+          f:()=>drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)});
+      for(let d=1;d<=10;d++){
+        const e=entrance911(d);
+        if(Math.abs(hero.x-e.x)<1500&&Math.abs(hero.y-e.y)<1500)
+          out.push({y:e.y+60,x:e.x,piece:true,f:()=>drawEntrance911(d)});
+      }
+    }
+    return out;
+  };
+  const prevSolid911=solidAt;
+  solidAt=function(px,py){
+    if(scene==='outside')
+      for(const p of near911(px,py,90))
+        if(p.r>0&&dist(px,py,p.x,p.y)<p.r)return true;
+    return prevSolid911(px,py);
+  };
+  const prevNear911=findNear,prevInteract911=interact;
+  findNear=function(){
+    const prev=prevNear911();
+    if(scene!=='outside'||entranceAnim)return prev;
+    if(prev&&prev.type!=='plot')return prev;
+    let best=null,bd=1e18;
+    for(let d=1;d<=10;d++){
+      const e=entrance911(d),dd=dist(hero.x,hero.y,e.x,e.y);
+      if(dd<bd){bd=dd;best=d}
+    }
+    if(bd>=260)return prev;
+    if(prev&&prev.type==='plot'&&
+       dist(hero.x,hero.y,prev.x,prev.y)<200)return prev;
+    const e=entrance911(best);
+    return{type:'outsideEntrance911',district:best,x:e.x,y:e.y,
+      label:'✋ '+ID911[best-1][2]+' — '+DISTRICTS[best-1][0]};
+  };
+  interact=function(){
+    near=findNear();
+    if(near&&near.type==='outsideEntrance911'){
+      hero.actionT=.45;panel911(near.district);return;
+    }
+    return prevInteract911();
+  };
+  if(typeof window!=='undefined')window.__outsideDistricts911={
+    districts:10,categorized:true,physicalEntrances:10,
+    identityAvenues:10,entrancePanel:true,contentPerDistrict:5,
+    brightNatural:true,depthEntities:true,footprintCollision:true,
+    laneCentreOpen:true,extraButton:false,newSql:false,
+    richCityV291Applied:false,identity:ID911,entrance:entrance911,
+    props:props911,panel:panel911};
+})();

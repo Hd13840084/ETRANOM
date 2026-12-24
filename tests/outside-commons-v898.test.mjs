@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/outside-commons-v898.js','utf8');
 assert(html.includes('outside-commons-v898'));
-assert(html.includes('FPS — • v910'));
+assert(html.includes('<div id="fps" style="visibility:hidden"></div>'));
 let panel='';
 const sandbox={console,OUT_W:20480,OUT_H:20000,scene:'outside',
  hero:{x:10240,y:10000,actionT:0},entranceAnim:false,near:null,
