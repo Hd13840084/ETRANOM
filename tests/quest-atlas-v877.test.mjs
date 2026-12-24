@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const mod=fs.readFileSync('assets/quest-atlas-v877.js','utf8');
-assert(html.includes('quest-atlas-v877')&&html.includes('FPS — • v885'));
+assert(html.includes('quest-atlas-v877')&&html.includes('FPS — • v886'));
 assert(html.includes('assets/quest-atlas-v877.js?v=877'));
 let panel='';
 const buildings=Array.from({length:27},(_,i)=>({

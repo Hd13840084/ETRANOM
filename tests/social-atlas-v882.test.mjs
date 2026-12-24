@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const mod=fs.readFileSync('assets/social-atlas-v882.js','utf8');
-assert(html.includes('social-atlas-v882')&&html.includes('FPS — • v885'));
+assert(html.includes('social-atlas-v882')&&html.includes('FPS — • v886'));
 assert(html.includes('assets/social-atlas-v882.js?v=882'));
 let panel='';
 const panelObj={get innerHTML(){return panel},set innerHTML(v){panel=v}};
