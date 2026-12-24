@@ -13,6 +13,7 @@ const OUT_PAL=[
 {g:'#4a3d6d',a:'#3a3057',b:'#5d4d85',road:'#7a6a9a',tree:'#7a4de8',acc:'#6be8ff'},
 {g:'#6d5d3d',a:'#594b30',b:'#8a7550',road:'#b09a68',tree:'#4d5d35',acc:'#ffd75e'}];
 const outHash=(a,b)=>hash(a*127+11,b*131+7);
+const outGatePlate859=typeof loadPlate==='function'?loadPlate(new Image(),'assets/ash-city-wall-gates.webp','high'):null; /* v859 return gate = actual city gate piece */
 function outDistrictAt(px,py){const col=clamp(Math.floor(px/(OUT_W/5)),0,4),
 row=clamp(Math.floor(py/(OUT_H/2)),0,1);return row*5+col+1}
 function outEllipse(px,py,rx,ry,fill){x.fillStyle=fill;x.beginPath();
@@ -328,16 +329,15 @@ ents.push({y:hero.y,x:hero.x,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
 ents.push({y:hero.y+16,x:hero.x,f:drawCompanion});
   ents.push(...envDepthEntities(cam)); /* v289 */
 if(window.__depthExtra852)ents.push(...window.__depthExtra852()); /* v852 job tower depth entity */
-ents.push({y:OUT_H-420+20,x:OUT_W/2,f:()=>{ /* v829 return gate depth-sorted, never always over hero */
+ents.push({y:OUT_H-420+20,x:OUT_W/2,f:()=>{ /* v859 actual gate piece, depth-sorted */
 const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,170);
-/* v586 return gate integrated tapered arch + golden ring, no rectangular door */
-outPoly([[gx-196,gy+20],[gx-172,gy-330],[gx-104,gy-330],[gx-112,gy+20]],'#7d7468');
-outPoly([[gx+112,gy+20],[gx+104,gy-330],[gx+172,gy-330],[gx+196,gy+20]],'#7d7468');
-outPoly([[gx-240,gy-330],[gx,gy-520],[gx+240,gy-330],[gx+170,gy-292],[gx,gy-430],[gx-170,gy-292]],'#7a3d2e'); /* v849 warm tiled roof, no purple triangle */
+if(outGatePlate859&&plateReady(outGatePlate859)){
+  x.save();if(hero.y<gy-40&&Math.abs(hero.x-gx)<280)x.globalAlpha=.55;
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+  x.drawImage(outGatePlate859,575,18,245,222,gx-280,gy-488,560,508);
+  x.restore()}
 x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=6;x.beginPath();x.ellipse(gx,gy+28,82,22,0,0,7);x.stroke();
-x.fillStyle='#ffd75e';x.beginPath();x.arc(gx-154,gy-120,18,0,7);x.fill();
-x.beginPath();x.arc(gx+154,gy-120,18,0,7);x.fill();
-label(gx,gy-560,'🏰 دروازه برگشت به شهر خاکستر','#ffd75e',28,true)}});
+label(gx,gy-540,'🏰 دروازه برگشت به شهر خاکستر','#ffd75e',28,true)}});
 ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f())};
 function outLandmarkSpot669(d){const r=districtRect(d),cx=r.x+r.w/2;
 const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
@@ -375,7 +375,7 @@ if(Math.abs(px-sx)<106&&py>sy-22&&py<sy+38)return true}
 if(outLandmarkSolid669(px,py))return true; /* v669 */
 /* v849 return-gate columns are real bodies; hero stood on one */
 for(const s of[-154,154])
-  if(Math.abs(px-(OUT_W/2+s))<42&&py>OUT_H-420-330&&py<OUT_H-420+20)return true; /* v851 whole drawn column solid, centre open */
+  if(Math.abs(px-(OUT_W/2+s))<42&&py>OUT_H-420-90&&py<OUT_H-420+20)return true; /* v859 gate pillar base footprint only, centre + behind open */
 for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true; /* v674 keeper body */
 const pq=plotAt(px,py);
 if(pq&&Math.abs(px-pq.x)<=178&&Math.abs(py-pq.y)<=178){

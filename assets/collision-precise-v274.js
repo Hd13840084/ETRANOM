@@ -61,12 +61,9 @@ solidAt=function(px,py){
        tall landmark trunk solid, arch doorway stays open. Boxes are
        the same DEPTH pieces region-masterpiece draws. */
     const SX843=2048/1440,SY843=2027/1424;
-    const pieces843=info.kind==='hub'
-      ?[[360,350,800,660,940,'tent'],[760,600,1080,920,1310,'tent'],
-        [820,420,1120,700,1000,'tent']]
-      :[[20,760,430,1060,1510,'tent'],[1000,800,1400,1280,1820,'tent'],
-        [540,360,900,780,1110,'tall'],[120,140,520,430,610,'tall'],
-        [1050,140,1440,430,610,'tall']];
+    /* v859 collision reads the SAME measured DEPTH table that
+       draws the pieces; no second hardcoded tent/landmark table */
+    const pieces843=(window.__regionDepth852||{})[info.kind]||[];
     for(const q of pieces843){
       const cx=(q[0]+q[2])/2*SX843,w=(q[2]-q[0])*SX843;
       if(q[5]==='tent'&&colEllipse(px,py,cx,q[4]-26,w*.36,54))return true;
@@ -79,12 +76,12 @@ solidAt=function(px,py){
     if(depth852)for(const q of depth852[info.kind]||[]){
       if(q[5]!=='arch')continue;
       const dx=q[0]*SX843,dw=(q[2]-q[0])*SX843,base=q[4];
-      if(py<base-170||py>base+26)continue;
+      if(py<base-120||py>base+20)continue; /* v859 pillar footprint at drawn base only */
       const cx=dx+dw/2,halfDoor=dw*.17;
       /* v857 only drawn pillar columns solid, not whole arch width */
       if(Math.abs(px-(dx+dw*.10))<34||Math.abs(px-(dx+dw*.90))<34)return true}
     if(info.kind==='zone'){ /* boss-door pillars solid */
-      for(const g of[[1024,470],...(info.zi===5?[[420,470]]:[])])
+      for(const g of[[1024,410],...(info.zi===5?[[420,470]]:[])]) /* v859 mini door on north arch base */
         for(const s of[-82,82])
           if(dist(px,py,g[0]+s,g[1]+16)<24)return true}
     for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true; /* v673 guard body */

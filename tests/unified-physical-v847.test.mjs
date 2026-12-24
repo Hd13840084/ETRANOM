@@ -42,6 +42,6 @@ assert.equal([...inter.matchAll(/'(grain|root|iron)-[a-z]+':\[\[/g)].length,16);
 /* tower + deep gate actual pieces, solid pillars, open doorway */
 assert(tower.includes('drawImage(img,55,0,350,520'));
 assert(tower.includes('cleanExtraction847'));
-assert(gate.includes('actualGatePiece847')&&gate.includes('pillarsSolid:true'));
-assert(gate.includes('ash-city-wall-gates.webp'));
+assert(gate.includes('actualCentreFirePiece859')&&gate.includes('duplicateCityArchDeleted859:true'));
+assert(!gate.includes('ash-city-wall-gates.webp')); /* v859 duplicate city arch deleted */
 console.log('unified-physical-v847 ok');

@@ -59,7 +59,7 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
       e.tx=e.homeX+(Math.random()-.5)*520;e.ty=e.homeY+(Math.random()-.5)*380;for(let k=0;k<8&&livingSolid(e.tx,e.ty);k++){e.tx=e.homeX+(Math.random()-.5)*360;e.ty=e.homeY+(Math.random()-.5)*260}if(livingSolid(e.tx,e.ty)){e.tx=e.homeX;e.ty=e.homeY}} /* v686 roam target is open ground, never centre/door/prop */
     if(e.state==='roam'&&e.tx!==undefined)moveLiving(e,e.tx,e.ty,e.speed,dt)}}
 /* Boss rooms */
-const BOSS_ROOM_POS={mini:[1024,470],boss:[1024,470]};
+const BOSS_ROOM_POS={mini:[1024,410],boss:[420,470]}; /* v859 mini door ring on the plate north arch, boss hall on NW structure */
 function bossRoomDef(r,zi,kind){return livingMonsterDef(r,zi,kind==='boss'?9:8)}
 function bossRoomKey(r,zi,kind){return 'bossroom-'+r+'-'+zi+'-'+kind}
 function bossRoomReady(r,zi,kind){if(!S.bossRooms)S.bossRooms={};return (S.bossRooms[bossRoomKey(r,zi,kind)]||0)<=Date.now()}
@@ -168,7 +168,7 @@ function drawBossGateDoor(px,py,title,color){
   x.fillStyle=color;x.globalAlpha=.30+Math.sin(T*3)*.08;
   x.beginPath();x.ellipse(0,8,68,19,0,0,7);x.fill();x.globalAlpha=1;
   x.restore();
-  label(px,py-292,title,color,21,true)}
+  label(px,py-250,title,color,21,true)}
 /* v606 dead v227 flat-photo region renderer deleted; region-ground separate entities are the only region renderer. */
 /* v580 dead boss-room rectangle/photo layer deleted; region-ground oval arena is the only boss-room renderer */
 /* v602 dead v228 emoji lair layer deleted; region-ground drawn nest is the only lair entity. Night behaviour kept below. */

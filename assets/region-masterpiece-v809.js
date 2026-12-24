@@ -73,16 +73,21 @@
      to the ground beneath it, so no seam/rectangle can appear; the
      arch mask keeps the doorway opening clear, and the piece fades
      while the hero is inside its footprint so he stays readable. */
+  /* v859 measured plate pieces: one table for draw depth, arch
+     pillars, tent/landmark footprints and centre-fire depth.
+     Boxes hug the drawn gates/tents/landmarks on the hub/zone
+     plates (gate bases = ZONE_GATES/boss-door bases), no generic
+     half-map rectangles redrawing paths over living entities. */
   const DEPTH={
-    hub:[[90,90,520,470,560,'arch'],[920,90,1350,470,560,'arch'],
-      [0,520,470,920,1140,'arch'],[970,520,1440,920,1140,'arch'],
-      [470,0,970,360,380,'arch'],[430,930,1010,1424,1840,'arch'],
-      [360,350,800,660,940,'tent'],[760,600,1080,920,1310,'tent'],
-      [820,420,1120,700,1000,'tent']],
-    zone:[[500,0,1040,360,380,'arch'],[300,980,860,1424,1840,'arch'],
-      [20,760,430,1060,1510,'tent'],[1000,800,1400,1280,1820,'tent'],
-      [540,360,900,780,1110,'tall'],[120,140,520,430,610,'tall'],
-      [1050,140,1440,430,610,'tall']]};
+    hub:[[150,120,455,430,500,'arch'],[985,120,1290,430,500,'arch'],
+      [35,650,360,1010,1080,'arch'],[1080,650,1405,1010,1080,'arch'],
+      [555,0,885,300,320,'arch'],[500,1030,940,1424,1840,'arch'],
+      [390,430,650,650,900,'tent'],[800,700,1040,920,1240,'tent'],
+      [850,450,1080,660,940,'tent'],[620,560,820,720,940,'tall']],
+    zone:[[555,0,885,300,320,'arch'],[500,1030,940,1424,1840,'arch'],
+      [60,820,360,1080,1460,'tent'],[1060,860,1360,1160,1560,'tent'],
+      [590,430,850,720,1010,'tall'],[180,180,460,430,600,'tall'],
+      [980,180,1260,430,600,'tall']]};
   /* v839 per-plate pieces as sorted depth entities: each piece is
      blitted 1:1 from the SAME cached ground canvas (identical
      pixels, no rescale seam/blur, no per-frame smoothing cost) at
@@ -213,7 +218,7 @@
   window.__regionMasterpiece809={regions:10,hubs:10,areas:50,
     bossRooms:60,exactPlateGround:true,separateLivingEntities:true,
     darkAtlas:false,greyRectangles:false,duplicateEnvProps:false,
-    depthCutGatesTents:true,depthPiecesHub:9,depthPiecesZone:7,
+    depthCutGatesTents:true,depthPiecesHub:10,depthPiecesZone:7,measuredPieces859:true,centreFirePiece859:true,
     depthPiecesSortedEntities:true,depthPieceCachedBlit:true,archPillarTable852:true,extraDepthEntities852:true,
     doorwayOpeningClear:true,heroReadableBehind:true,
     richCityV291Applied:false,interiorV721Applied:true,
