@@ -31,7 +31,7 @@ showCarpenter=function(d,p){
     const locked=S.lv<houseLevel(t),done=t<=current&&(!b||b.complete);
     h+='<div class="item"><b>'+fa(t)+'. '+HOUSE_TYPES[t-1]+'</b> — سطح '+fa(houseLevel(t))+
       ' — 🪙 '+fa(houseCost(t))+(t>Math.max(current,1)?' (هزینه ارتقا 🪙 '+fa(houseCost(t)-houseCost(Math.max(current,1)))+')':'')+(done?' — ساخته‌شده':'')+
-       '<div class="sub">'+[1,2,3,4,5].map(stage=>'مرحله '+fa(stage)+' '+houseStageName253(stage)+': '+houseMatsText253(t,stage)).join('<br>')+'</div>'+
+       '<div class="sub">مرحله ۱ '+houseStageName253(1)+': '+houseMatsText253(t,1)+'؛ مواد هر ۵ مرحله بعد از انتخاب جدا نشان داده می‌شود.</div>'+ /* v1048 compact carpenter list: 20 rows, no 100 material lines lagging the tap */
       (done?'':'<button class="btn" onclick="chooseHouseType253('+d+','+p+','+t+')">'+(locked?'انتخاب این نقشه — سطح '+fa(houseLevel(t))+' لازم است':'انتخاب این نقشه')+'</button>') /* v1046 every one of the 20 answers the tap; locked explains level instead of no button */+
       (locked?'<div class="sub">سطح لازم را نداری.</div>':'')+'</div>';
   }
