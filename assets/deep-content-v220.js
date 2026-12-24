@@ -46,10 +46,6 @@ h+=IT+g[1]+' <b>'+g[0]+'</b> — منطقه '+fa(r)+' '+REGIONS[r-1].name+' — 
 ' — پاک‌سازی: '+fa(d.clears[r]||0)+' — بهترین موج: '+fa(d.best[r]||0)+'/۶'+
 (locked?'<br>🔒 سطح '+fa(req)+' لازم است.':
 '<div class="row"><button class="btn gold" onclick="deepStart('+r+')">ورود به سیاه‌چال</button></div>')+'</div>'});
-h+='<h3>🗼 برج باستانی (۲۰ طبقه)</h3>'+IT+'طبقه فعلی: '+fa(d.towerFloor)+
-' — کلید: 🗝️ '+fa(d.keys)+' (از باس‌ها با شانس ۱۲٪ می‌افتد)'+
-'<div class="row"><button class="btn gold" onclick="deepTower()">🗼 '+
-(d.towerFloor?'نبرد طبقه '+fa(d.towerFloor)+' از ۲۰':'ورود با یک کلید')+'</button></div></div>';
 const day=tehranDay(),hi=day%HIDDEN_RUINS.length,hid='d'+day;
 h+='<h3>🗿 راز پنهان امروز</h3>'+IT+'<b>'+HIDDEN_RUINS[hi][0]+'</b><br>'+
 HIDDEN_RUINS[hi][1]+(d.hidden[hid]?'<br>✅ امروز حل شده است.':
@@ -67,7 +63,7 @@ mobIcon:w===6?DUNGEONS[r-1][1]:reg.mobIcon,region:r,zi:Math.min(5,w),
 mi:w===6?5:w===5?4:(w-1)%4,def,lv:Math.min(100,r*10-10+w*2),
 name:DUNGEONS[r-1][0]+' — موج '+fa(w),deepRun:true})}
 function deepAbandon(){const d=deepState();if(!d.run)return toast('سیاه‌چال فعالی نداری.'); /* v443 abandon feedback */ d.run=null;save();toast('سیاه‌چال را رها کردی؛ ژرفایت سر جایش است.');showDeep()}
-function deepTower(){if(typeof battle!=='undefined'&&battle)return toast('همین حالا در نبرد هستی؛ کلید برج هدر نمی‌رود.');const d=deepState(); /* v392 towerFloor is the floor to fight; only victory advances it, fleeing retries the same floor */
+function deepTower(){if(typeof sourceTower830==='function')return sourceTower830(); /* v850 one ancient tower, source rules only */ if(typeof battle!=='undefined'&&battle)return toast('همین حالا در نبرد هستی؛ کلید برج هدر نمی‌رود.');const d=deepState(); /* v392 towerFloor is the floor to fight; only victory advances it, fleeing retries the same floor */
 if(!d.towerFloor){if(d.keys<1)return toast('🗝️ کلید برج باستانی نداری؛ از باس‌ها می‌افتد.');
 d.keys--;d.towerFloor=1}
 save();
@@ -86,7 +82,7 @@ toast('🗿 راز پنهان حل شد؛ ژرفا +'+fa(depthGot)+' و 🪙 '+f
 const _deepPrevHooks=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
 battleVictoryHooks=function(mob,ee){const uid518=typeof accountId502==='function'?accountId502():null;const later518=(msg,ms)=>setTimeout(()=>{if(!uid518||(typeof accountCurrent502==='function'&&accountCurrent502(uid518)))toast(msg)},ms);if(_deepPrevHooks)_deepPrevHooks(mob,ee); /* v519 delayed deep toast owner-bound */
 const d=deepState();
-if(ee&&(ee.rank==='boss')&&Math.random()<.12){const keysBefore=d.keys;d.keys=Math.min(DEEP_CAPS373.keys,d.keys+1);
+if(mob&&mob.region===1&&!mob.sourceTower&&ee&&(ee.rank==='boss')&&Math.random()<.12) /* v850 key only region-1 boss, never tower itself */{const keysBefore=d.keys;d.keys=Math.min(DEEP_CAPS373.keys,d.keys+1);
 if(d.keys>keysBefore)later518('🗝️ کلید برج باستانی افتاد!',1100)} /* v546 key toast only when a key actually fits */
 if(mob&&mob.deepRun&&d.run){const r=d.run.r,w=d.run.wave;
 d.best[r]=Math.max(d.best[r]||0,w);

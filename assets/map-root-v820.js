@@ -214,8 +214,10 @@
         label(typeof entranceX==='function'?entranceX(b):b.x,
           entranceY(b)+16,b.icon+' '+b.name,b.acc,20,true);
   };
+  const prevDrawSettlement850=drawSettlement;
   drawSettlement=function(cam){
-    const d=SETTLE.scenes[scene];if(!d)return;
+    const d=SETTLE.scenes[scene];
+    if(!d){prevDrawSettlement850(cam);return} /* v850 bossroom renderer was swallowed: invisible boss rooms */
     const sx=2048/SETTLE.pw,sy=2027/SETTLE.ph;
     const empty=img(d.empty),plate=img(d.plate);
     plateReady(empty);plateReady(plate);

@@ -8,7 +8,8 @@ assert.doesNotMatch(deep,/d\.towerFloor=Math\.min\(20,d\.towerFloor\+1\)/);
 assert.match(deep,/d\.keys--;d\.towerFloor=1/);
 assert.match(deep,/const cleared=d\.towerFloor/);
 assert.match(deep,/d\.towerFloor=cleared\+1/);
-assert.match(deep,/نبرد طبقه '\+fa\(d\.towerFloor\)/);
+assert.doesNotMatch(deep,/onclick="deepTower\(\)"/); /* v850 one source tower entry */
+assert.match(deep,/sourceTower830\(\)/);
 // active dungeon run is never silently overwritten
 assert.match(deep,/activeRunGuard:true/);
 assert.match(deep,/if\(d\.run\)return toast\('⚔️ اول سیاه‌چال فعلی/);

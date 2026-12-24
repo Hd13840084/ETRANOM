@@ -1,0 +1,15 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const map=fs.readFileSync(new URL('../assets/map-root-v820.js',import.meta.url),'utf8');
+const deep=fs.readFileSync(new URL('../assets/deep-content-v220.js',import.meta.url),'utf8');
+const src=fs.readFileSync(new URL('../assets/source-chain-v830.js',import.meta.url),'utf8');
+assert(idx.includes('2026-12-24-bossroom-tower-v850'));
+assert(map.includes('prevDrawSettlement850(cam);return'));
+assert(map.includes('invisible boss rooms'));
+assert(!deep.includes('onclick="deepTower()"'));
+assert(src.includes('onclick="sourceTower830()"'));
+assert(deep.includes('mob.region===1&&!mob.sourceTower'));
+assert(idx.includes('deep-content-v220.js?v=850'));
+assert(idx.includes('map-root-v820.js?v=850'));
+console.log('bossroom-tower-v850 ok');
