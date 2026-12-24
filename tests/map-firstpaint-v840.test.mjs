@@ -2,8 +2,8 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8');
 const m=fs.readFileSync('assets/map-root-v820.js','utf8');
-assert(idx.includes("BUILD='2026-12-24-map-firstpaint-v840'"));
-assert(idx.includes('assets/map-root-v820.js?v=840'));
+assert(/BUILD='2026-12-24-[^']*-v(84\d|8[5-9]\d|9\d\d)'/.test(idx)); /* v841+ build stamps */
+assert(/assets\/map-root-v820\.js\?v=8(4\d|[5-9]\d)/.test(idx));
 // first paint: city pair eager, settlements idle-warm, full-picture fallback
 assert(m.includes('img(CITY.empty);img(CITY.plate);'));
 assert(m.includes('requestIdleCallback'));

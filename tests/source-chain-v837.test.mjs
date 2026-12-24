@@ -4,7 +4,7 @@ const a=fs.readFileSync('assets/source-chain-v830.js','utf8');
 const pack=fs.readFileSync('assets/source-pack-v828.js','utf8');
 new Function(a);new Function(pack);
 for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);
-assert(s.includes('2026-12-24-source-chain-v837'));
+assert(/2026-12-24-[^']*-v(83[7-9]|84\d|8[5-9]\d|9\d\d)/.test(s)); /* v841+ build stamps */
 assert(s.includes('assets/source-chain-v830.js?v=837'));
 assert(s.includes("if(p==='quests')showQuests()"),'same quest panel');
 assert(!s.includes('rich-city-v291')||s.includes('richCityV291Applied:false'));

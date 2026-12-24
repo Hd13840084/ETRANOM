@@ -1,0 +1,18 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8');
+const forge=fs.readFileSync('assets/forge-keepers-v841.js','utf8');
+const craft=fs.readFileSync('assets/difficulty-craft-v218.js','utf8');
+const pack=fs.readFileSync('assets/source-pack-v828.js','utf8');
+assert(idx.includes("BUILD='2026-12-24-forge-keepers-v841'"));
+assert(idx.includes('content="2026-12-24-forge-keepers-v841"'));
+assert(idx.includes('assets/forge-keepers-v841.js?v=841'));
+assert(forge.includes("b.svc==='smith'||b.svc==='smelter'"));
+assert(forge.includes('onclick="showCraft()"'));
+assert(forge.includes('extraHudButton:false'));
+assert(craft.indexOf('پک جنگل سوخته')<craft.indexOf('for(let i=0;i<RECIPES.length'));
+assert(craft.includes('دستور باز:'));
+assert(craft.includes('🔒 قفل:'));
+assert(pack.includes('knownCount=c.recipes.filter'));
+assert(pack.includes('دستور باز:'));
+console.log('forge-keepers-v841 ok');

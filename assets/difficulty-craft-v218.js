@@ -24,6 +24,9 @@ const RECIPES=[
 function cheapestNamedLoot(){const opts=Object.entries((S.loot&&S.loot.named)||{}).filter(([,q])=>q>0).map(([name,qty])=>({name,qty,value:typeof namedLootValue==='function'?namedLootValue(name):16}));opts.sort((a,b)=>a.value-b.value||a.name.localeCompare(b.name,'fa'));return opts[0]||null} /* v355 cheapest named catalyst, never burn the dearest drop by accident */
 function namedEnchantChance(v){return v>=150?.95:v>=50?.85:.75}
 function showCraft(){if(!S.loot||typeof S.loot!=='object')S.loot={};let h='<h2>🔥 کورهٔ خاکستر — ساخت‌وساز و افسون</h2><div class="sub">مواد منطقه‌ها را در کورهٔ خاکستر به تجهیزات تبدیل کن. افسون با پوست خاکستر شانس دارد و شکستش ماده را می‌سوزاند.</div>';
+const _known841=typeof sourcePackState828==='function'?Object.keys(sourcePackState828().recipes).filter(id=>/^recipe_\d+_\d+_\d+$/.test(id)).length:0; /* v841 locked recipes visible at forge top, not buried below enchant rows */
+h+=IT+'🧺 <b>پک جنگل سوخته</b> — ۲۶۰ آیتم و ۲۶۰ دستور منبع با ۴۲ ماده منطقه ۱؛ دستور باز: '+fa(_known841)+' — 🔒 قفل: '+fa(260-_known841)+'. دستور قفل با برچسب منبعش داخل پک دیده می‌شود و ساختش بسته است.'+
+'<div class="row"><button class="btn gold" onclick="showSourcePack828(0)">🧺 باز کردن پک منبع و دستورهای قفل</button></div></div>';
 for(let i=0;i<RECIPES.length;i++){const r=RECIPES[i],have=S.loot['r'+r[2]]||0;
 h+=IT+r[1]+' <b>'+r[0]+'</b> — '+r[6]+'<br>مواد: '+fa(have)+' از '+fa(r[3])+' '+(REGION_LOOT[r[2]-1][1]+' '+REGION_LOOT[r[2]-1][0])+' (منطقه '+fa(r[2])+' — '+REGIONS[r[2]-1].name+')'+
 '<div class="row"><button class="btn gold" onclick="craftItem('+i+')">🔥 ساختن</button></div></div>'}
@@ -34,8 +37,7 @@ if(cat){const ch=Math.round(namedEnchantChance(cat.value)*100);
 h+=IT+'🎁 <b>افسون با غنیمت نام‌دار</b> — ارزان‌ترین غنیمتت «'+escHtml(cat.name)+'» (ارزش نزد رن 🪙 '+fa(cat.value)+'، داری '+fa(cat.qty)+') در کوره می‌سوزد؛ شانس '+fa(ch)+'٪ حمله +۲، شکست غنیمت را می‌سوزاند. غنیمت گران‌تر دست نمی‌خورد.'+
 '<div class="row"><button class="btn gold" onclick="enchantNamedLoot()">🎁 افسون با '+escHtml(cat.name)+'</button></div></div>'}
 else h+=IT+'🎁 <b>افسون با غنیمت نام‌دار</b> — هنوز غنیمت نام‌دار هیولا نداری؛ از هیولاها دراپ نام‌دار بگیر تا کوره با شانس بالاتر افسون کند.</div>';
-h+=IT+'🧺 <b>پک جنگل سوخته</b> — ۲۶۰ آیتم و ۲۶۰ دستور منبع با ۴۲ ماده منطقه ۱؛ ماده از هیولاهای جنگل سوخته می‌افتد و آیتم ساخته‌شده پوشیده می‌شود.'+
-'<div class="row"><button class="btn gold" onclick="showSourcePack828(0)">🧺 باز کردن پک منبع</button></div></div>'; /* v828 source pack inside existing forge panel, no extra HUD button */
+/* v841 source pack moved to forge top */
 window.__namedCatalyst355={cheapestOnly:true,chanceByValue:true};
 openPanel(h+closeBtn)}
 function craftItem(i){const r=RECIPES[i];if(!r)return toast('این دستور ساخت وجود ندارد.'); /* v452 craft feedback */if(!S.loot||typeof S.loot!=='object')S.loot={};const key='r'+r[2]; /* v404 recipe guard */

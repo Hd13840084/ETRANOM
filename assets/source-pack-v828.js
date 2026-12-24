@@ -82,9 +82,9 @@ function renderSourcePack828(){const c=sourceCatalog828;if(!c)return showSourceP
    '<br>'+sourceStatsText828(it)+(known?'<br>مواد: '+ing:'<br>🔒 دستور قفل است — '+(r.drop_source_label_fa||'از منبع خودش می‌افتد'))+(owned?'<br>داری: '+fa(owned):'')+
    '<div class="row">'+(known?'<button class="btn'+(ready?' gold':'')+'" onclick="craftSourceItem828(\''+r.id+'\')">🔥 ساختن</button>':'<button class="btn" onclick="toast(\'🔒 این دستور هنوز باز نشده است.\')">🔒 قفل</button>')+
    (owned?'<button class="btn" onclick="equipSourceItem828(\''+it.id+'\')">'+(eq?'پوشیده است':'پوشیدن')+'</button>':'')+'</div></div>'}).join('');
- const matCount=Object.values(p.mats).reduce((a,v)=>a+v,0),ownedCount=Object.keys(p.owned).length;
+ const matCount=Object.values(p.mats).reduce((a,v)=>a+v,0),ownedCount=Object.keys(p.owned).length,knownCount=c.recipes.filter(r=>sourceRecipeKnown828(r)).length; /* v841 honest known/locked counts */
  openPanel('<h2>🧺 پک جنگل سوخته — ۲۶۰ آیتم و ۲۶۰ دستور</h2><div class="sub">'+
-  (sourceShowAll828?'همه کلاس‌ها':'فقط کلاس تو: '+escHtml(heroClass))+' — ماده منبع: '+fa(matCount)+' — آیتم ساخته‌شده: '+fa(ownedCount)+' از ۲۶۰ — صفحه '+fa(sourcePage828+1)+' از '+fa(pages)+'</div>'+
+  (sourceShowAll828?'همه کلاس‌ها':'فقط کلاس تو: '+escHtml(heroClass))+' — دستور باز: '+fa(knownCount)+' — 🔒 قفل: '+fa(c.recipes.length-knownCount)+' — ماده منبع: '+fa(matCount)+' — آیتم ساخته‌شده: '+fa(ownedCount)+' از ۲۶۰ — صفحه '+fa(sourcePage828+1)+' از '+fa(pages)+'</div>'+
   '<div class="row"><button class="btn" onclick="sourceShowAll828=!sourceShowAll828;renderSourcePack828()">'+(sourceShowAll828?'فقط کلاس من':'همه کلاس‌ها')+'</button>'+
   '<button class="btn" onclick="showCraft()">🔥 برگشت به کوره</button></div>'+rows+
   '<div class="row">'+(sourcePage828>0?'<button class="btn" onclick="renderSourcePack828Page828('+(sourcePage828-1)+')">قبلی</button>':'')+
