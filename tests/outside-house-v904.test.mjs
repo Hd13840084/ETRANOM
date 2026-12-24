@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const mod=fs.readFileSync(new URL('../assets/outside-house-v904.js',import.meta.url),'utf8');
+const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
+assert.match(idx,/2026-12-24-outside-house-v904/);
+assert.match(idx,/FPS — • v904/);
+assert.match(idx,/outside-house-v904\.js\?v=904/);
+/* actual city/settlement pieces, isometric atlas photo deleted */
+assert.match(mod,/actualCitySettlementPieces:true/);
+assert.match(mod,/houseTypes20:true/);
+assert.match(mod,/isometricAtlasPhotoDeleted:true/);
+assert.doesNotMatch(mod,/houseAtlas/);
+assert.doesNotMatch(mod,/HOUSE_BOX903/);
+for(const plate of ['outGatePlate859','outLandmarkPlates865.grain',
+  'outLandmarkPlates865.iron','outRealPlates866.root'])
+  assert.ok(mod.includes(plate),plate);
+/* 20 measured types, entrance aligned to plot path */
+const rows=mod.match(/\['(city|grain|root|iron)',\[/g)||[];
+assert.equal(rows.length,20);
+assert.match(mod,/measuredEntranceOnPath:true/);
+assert.match(mod,/cxOff:\(\.5-spec\[2\]\)\*w/);
+assert.match(mod,/window\.__drawHouse903=window\.__drawHouse904/);
+/* depth, footprint collision, entrance open, fade .42 */
+assert.match(mod,/depthEntity:true/);
+assert.match(mod,/footprintCollision:true/);
+assert.match(mod,/entranceOpen:true/);
+assert.match(mod,/heroBehindFade42:true/);
+assert.match(mod,/x\.globalAlpha=\.42/);
+assert.match(rich,/house\/construction body footprint/);
+/* 5 real stages of the same piece, scaffold gone at facade */
+assert.match(mod,/constructionStages5:true/);
+assert.match(mod,/drawConstruction253=function/);
+for(const st of ['stage 1: survey','stage 2: timber skeleton',
+  'stage 3: real walls','stage 4: real roof','stage 5: facade'])
+  assert.ok(mod.includes(st),st);
+assert.match(mod,/scaffoldGoneFacade:true/);
+assert.match(mod,/extraButton:false/);
+assert.match(mod,/newSql:false/);
+assert.match(mod,/richCityV291Applied:false/);
+new Function(mod);
+const inline=[...idx.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  .map(m=>m[1]).join('\n');
+new Function(inline);
+console.log('outside-house-v904 ok: 20 actual city/settlement pieces, measured entrance, depth+collision+fade, 5 stages, no atlas photo/button/SQL');
