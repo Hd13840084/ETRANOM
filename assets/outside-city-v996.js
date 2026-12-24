@@ -1,13 +1,17 @@
-/* v1025 Eron bridges still warped/unnatural, too few,
+/* v1026 Eron bridges still warped/unnatural, too few,
    cannot cross, plaza bridge stuck to building; outside
    much much better, still work. Root read: v1024 cambered
    the deck, rails and posts, but the hero still walked the
    flat axis, so at mid-span his feet, ring, name and dust
    sank through the raised boards and the crossing still
-   read unnatural. Now bridgeLift1025 gives the exact deck
-   height at any point and the outside renderer rides the
-   hero (ring, body, name, dust) on the camber, settling
-   to zero at both thresholds. Collision and the walking
+   read unnatural. v1025 added bridgeLift1025 but put the
+   hero lift in the reset renderer, which this file's active
+   outside renderer supersedes, so the live hero and every
+   other living body still walked the flat axis and sank
+   through the raised boards. Now the active renderer rides
+   hero, NPCs, builder, remote players and cats on the exact
+   camber (companion after its own move), settling to zero
+   at both thresholds; depth stays on the ground axis. Collision and the walking
    axis stay straight, entrances open, centre crossable,
    rails solid where drawn, water beside closed, plaza
    bridge clear of hall, 50 bridges. Approved NEW 20x5,
@@ -2006,11 +2010,12 @@ v1022 Eron bridges still warped/unnatural, too few,
          plus his ground ring and name plate only: redrawing
          the whole body over the faded hall read as standing
          on its roof edge live */
-      if(typeof drawHeroRing==='function')drawHeroRing();
-      label999(hero.x,hero.y-104,
+      rideBridge1026(hero.x,hero.y,()=>{
+        if(typeof drawHeroRing==='function')drawHeroRing();
+        label999(hero.x,hero.y-104,
         (typeof profileName!=='undefined'&&profileName)||
         (typeof S!=='undefined'&&S.heroName)||'قهرمان',
-        '#ffd75e',17,true);};
+        '#ffd75e',17,true);});};
     const blit=(alpha,topFrac)=>{
       if(topFrac>=1)return;
       x.save();x.globalAlpha=alpha;
@@ -2112,6 +2117,15 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(Math.abs(lx-bx)<=g.half&&Math.abs(py-cy)<g.len/2)
         return bridgeCamber1024(g.len,py-cy,g.kind);}
     return 0;}
+  function rideBridge1026(px,py,draw){
+    /* v1026 active-renderer lift: shift only the drawing, so
+       feet/ring/name/dust sit on the cambered boards while
+       the ground position, depth sort, collision and save
+       stay on the straight axis; zero off deck/thresholds */
+    const lift1026=bridgeLift1025(px,py);
+    if(!lift1026)return draw();
+    x.save();x.translate(0,-lift1026);
+    try{return draw()}finally{x.restore()}}
   function bridgePostYs1019(len){
     /* v1019 even post spacing: the old 44px march left a
        64px last span on the avenue bridge, one reason it
@@ -3213,7 +3227,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const staticCount1018=ents.length;
     for(const n of npcNear996(low1008?480:760))
       push(n.x,n.y,()=>{if(typeof drawNpc==='function')
-        drawNpc(n)},120,180);
+        rideBridge1026(n.x,n.y,()=>drawNpc(n))},120,180);
     const bn=builder996();
     if(bn&&Math.abs(hero.x-bn.home)<820&&
        Math.abs(hero.y-bn.homeY)<820){
@@ -3221,25 +3235,32 @@ v1022 Eron bridges still warped/unnatural, too few,
         const st=npcState(bn);bn.x=st.x;bn.y=st.y;bn.dir=st.dir;
       }
       push(bn.x,bn.y,()=>{if(typeof drawNpc==='function')
-        drawNpc(bn)},120,180);
+        rideBridge1026(bn.x,bn.y,()=>drawNpc(bn))},120,180);
     }
     if(typeof remotePlayers!=='undefined'&&remotePlayers)
       for(const rp of remotePlayers.values())
         if(rp.scene==='outside'&&
            Math.abs(hero.x-rp.x)<1400&&
            Math.abs(hero.y-rp.y)<1400)
-          push(rp.x,rp.y,()=>drawRemotePlayer(rp),120,180);
+          push(rp.x,rp.y,()=>rideBridge1026(rp.x,rp.y,
+            ()=>drawRemotePlayer(rp)),120,180);
     if(typeof CATS!=='undefined'&&CATS&&
        typeof drawCat==='function')
       for(const c of CATS)
         if(c.scene==='outside'&&
            Math.abs(hero.x-c.x)<1100&&
            Math.abs(hero.y-c.y)<1100)
-          push(c.x,c.y,()=>drawCat(c),90,90);
+          push(c.x,c.y,()=>rideBridge1026(c.x,c.y,
+            ()=>drawCat(c)),90,90);
     ents.push({x:hero.x,y:hero.y,f:()=>{
-      if(typeof drawHeroRing==='function')drawHeroRing();
-      if(typeof drawHero==='function')
-        drawHero(typeof heroAlpha!=='undefined'?heroAlpha:1);
+      /* v1026 the ACTIVE outside renderer rides the hero on
+         the deck camber; v1025 lifted him only in the reset
+         renderer this file supersedes outside */
+      rideBridge1026(hero.x,hero.y,()=>{
+        if(typeof drawHeroRing==='function')drawHeroRing();
+        if(typeof drawHero==='function')
+          drawHero(typeof heroAlpha!=='undefined'?heroAlpha:1);
+      });
     }});
     ents.push({x:hero.x,
       y:typeof compPos!=='undefined'&&compPos?
@@ -3326,7 +3347,8 @@ v1022 Eron bridges still warped/unnatural, too few,
            (joyVec.x||joyVec.y))){
         let dest=moveTarget;
         while(dest.final)dest=dest.final;
-        ring996(dest.x,dest.y,30);
+        rideBridge1026(dest.x,dest.y,
+          ()=>ring996(dest.x,dest.y,30));
       }
       const ents=entities996({x:camX,y:camY,
         viewW:cam.viewW||1600,viewH:cam.viewH||1200});
@@ -4189,6 +4211,8 @@ v1022 Eron bridges still warped/unnatural, too few,
       bridgeDistrictMaterial1023:true,
       bridgeCamber1024:true,bridgeCount1024:50,
       bridgeHeroLift1025:true,bridgeCount1025:50,
+      bridgeLivingLift1026:true,bridgeCount1026:50,
+      bridgeActiveRendererLift1026:true,
       bridgeFeetOnDeck1025:true,
       bridgeDeckCamber1024:true,bridgeRailCamber1024:true,
       bridgeThresholdFlat1024:true,
@@ -4234,6 +4258,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       bridgeRoute:bridgeRoute1020,bridgeKind:bridgeKind1022,
       bridgePalette:bridgePalette1023,
       bridgeCamber:bridgeCamber1024,bridgeLift:bridgeLift1025,
+      rideBridge:rideBridge1026,
       bridgePiece:bridgePiece1015,
       stoneLane:stoneLane1020,bakeSoftProp:bakeSoftProp1021};
 })();
