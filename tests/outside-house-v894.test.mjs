@@ -7,7 +7,7 @@ const rich=fs.readFileSync('assets/outside-rich-v223.js','utf8');
 const env=fs.readFileSync('assets/env-props-v235.js','utf8');
 const districts=fs.readFileSync('assets/outside-districts-v892.js','utf8');
 assert(html.includes('outside-house-v894'));
-assert(html.includes('FPS — • v909'));
+assert(html.includes('FPS — • v910'));
 assert(rich.includes('yard gate lantern pair'));
 assert(rich.includes('gate lantern footprints'));
 assert(env.includes('keys894'),'drawn key set cached for FPS');

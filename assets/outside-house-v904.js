@@ -102,7 +102,12 @@
   }
   function geom904(t){
     const spec=HOUSE904[t-1]||HOUSE904[0],box=spec[1];
-    const w=spec[3],h=w*(box[3]-box[1])/(box[2]-box[0]);
+    /* v910 coordinate every house with hero/fence/neighbours:
+       fixed width made tall-aspect pieces tower over the plot;
+       only tower/castle/fortress/palace types keep extra height */
+    const aspect=(box[3]-box[1])/(box[2]-box[0]);
+    const maxH910=t===13?430:[15,16,17,19,20].includes(t)?384:344;
+    const w=Math.min(spec[3],maxH910/aspect),h=w*aspect;
     /* measured entrance of the real piece sits on the plot path */
     return{w,h,cxOff:(.5-spec[2])*w,entrance:spec[2]};
   }
@@ -345,7 +350,7 @@
       drawPiece904(t,'roof',q,base,behind?.42:1);
       scaffold904(q,w,h,cxOff);
       if(typeof drawEnvSpriteAt==='function'){
-        if(frac907>=.25)drawEnvSpriteAt('lantern',q.x-132,q.y+72,82,4);
+        if(frac907>=.25)drawEnvSpriteAt('lantern',q.x-132,q.y+72,106,4); /* v910 lantern above waist */
         if(frac907>=.50)drawEnvSpriteAt('flower',q.x+132,q.y+72,80,6);
         if(frac907>=.75)drawEnvSpriteAt('bench',q.x-118,q.y+96,88,8);
       }
@@ -368,5 +373,5 @@
     foundationPerimeter906:true,skeletonFrame906:true,
     progressiveAssembly907:true,remainingPiles907:true,
     scaffoldUntilFacadeComplete907:true,sharedFootprints907:true,
-    extraButton:false,newSql:false,richCityV291Applied:false};
+    houseScaleCoordinated910:true,lanternScale910:true,extraButton:false,newSql:false,richCityV291Applied:false};
 })();

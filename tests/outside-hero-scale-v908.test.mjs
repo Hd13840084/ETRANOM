@@ -4,9 +4,9 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const idx=read('index.html');
 const rich=read('assets/outside-rich-v223.js');
 const env=read('assets/env-props-v235.js');
-assert.match(idx,/2026-12-24-outside-readable-ground-v909/);
-assert.match(idx,/FPS — • v909/);
-assert.match(idx,/outside-rich-v223\.js\?v=908/);
+assert.match(idx,/2026-12-24-outside-house-scale-v910/);
+assert.match(idx,/FPS — • v910/);
+assert.match(idx,/outside-rich-v223\.js\?v=910/);
 assert.match(idx,/env-props-v235\.js\?v=908/);
 /* hero readable behind bush/tree/lantern/bench, city .42 method */
 assert.match(env,/hero readable behind bush\/tree\/lantern\/bench/);
@@ -24,8 +24,8 @@ assert.match(rich,/landmarkScaleCoordinated:true/);
 assert.match(rich,/gateScaleCoordinated:true/);
 assert.match(rich,/fountainBasinMatchesDrawn:true/);
 /* collision follows the drawn smaller pieces, no invisible wall */
-assert.match(rich,/OUT_W\/2\)\/152\)\*\*2/);
-assert.match(rich,/for\(const s of\[-116,116\]\)/);
+assert.match(rich,/OUT_W\/2\)\/132\)\*\*2/);
+assert.match(rich,/for\(const s of\[-99,99\]\)/);
 assert.match(rich,/extraButton:false/);
 assert.match(rich,/newSql:false/);
 assert.match(rich,/richCityV291Applied:false/);

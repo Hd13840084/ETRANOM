@@ -3,9 +3,9 @@ import fs from 'node:fs';
 const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const mod=fs.readFileSync(new URL('../assets/outside-house-v904.js',import.meta.url),'utf8');
 const rich=fs.readFileSync(new URL('../assets/outside-rich-v223.js',import.meta.url),'utf8');
-assert.match(idx,/2026-12-24-outside-readable-ground-v909/);
-assert.match(idx,/FPS — • v909/);
-assert.match(idx,/outside-house-v904\.js\?v=907/);
+assert.match(idx,/2026-12-24-outside-house-scale-v910/);
+assert.match(idx,/FPS — • v910/);
+assert.match(idx,/outside-house-v904\.js\?v=910/);
 /* actual city/settlement pieces, isometric atlas photo deleted */
 assert.match(mod,/actualCitySettlementPieces:true/);
 assert.match(mod,/houseTypes20:true/);
@@ -27,7 +27,7 @@ assert.match(mod,/footprintCollision:true/);
 assert.match(mod,/entranceOpen:true/);
 assert.match(mod,/heroBehindFade42:true/);
 assert.match(mod,/x\.globalAlpha=\.42/);
-assert.match(rich,/house\/construction body footprint/);
+assert.match(rich,/collision follows coordinated drawn house/);
 /* 5 real stages of the same piece, scaffold gone at facade */
 assert.match(mod,/constructionStages5:true/);
 assert.match(mod,/drawConstruction253=function/);

@@ -141,29 +141,31 @@
     x.fillStyle='rgba(0,0,0,.30)';
     x.beginPath();x.ellipse(px,py+4,w*.34,w*.075,0,0,7);x.fill();
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-    /* approved env fence sprite (cell 10), same as settlements */
-    x.drawImage(envAtlas,768,256,256,256,px-w/2,py-h,w,h);
+    /* v910 crop the visible timber inside cell 10: drawing the
+       whole transparent cell made the fence knee-high and left
+       floating gaps between rails beside a 116px hero */
+    x.drawImage(envAtlas,792,330,176,160,px-w/2,py-h,w,h);
     x.restore();return true;
   }
   window.__drawPlotFence903=function(d,p,q,mine,occ){
     const seg=[-152,-76,0,76,152];
     /* back + front rails: actual fence pieces, gate centre open */
     for(const dx of seg){
-      fenceCell903(q.x+dx,q.y-158,92,92);
-      if(Math.abs(dx)>58)fenceCell903(q.x+dx,q.y+172,92,92);
+      fenceCell903(q.x+dx,q.y-158,104,86); /* v910 continuous grounded rail */
+      if(Math.abs(dx)>58)fenceCell903(q.x+dx,q.y+172,104,86);
     }
     /* side rails compressed in perspective, corners grounded */
     for(const dy of[-114,-38,38,114]){
-      fenceCell903(q.x-165,q.y+dy+14,46,88);
-      fenceCell903(q.x+165,q.y+dy+14,46,88);
+      fenceCell903(q.x-165,q.y+dy+14,72,86); /* v910 side rail meets corners */
+      fenceCell903(q.x+165,q.y+dy+14,72,86);
     }
     /* gate posts flank the open entrance, never across it */
-    fenceCell903(q.x-58,q.y+172,54,96);
-    fenceCell903(q.x+58,q.y+172,54,96);
+    fenceCell903(q.x-58,q.y+172,64,92);
+    fenceCell903(q.x+58,q.y+172,64,92);
     /* sign: actual stone + small fence piece, label glued above */
     if(typeof drawEnvSpriteAt==='function')
       drawEnvSpriteAt('stone',q.x+133,q.y+158,72,d*3+p);
-    fenceCell903(q.x+133,q.y+118,76,76);
+    fenceCell903(q.x+133,q.y+118,82,78);
     if(window.__plotBand857&&
        (mine||occ||dist(q.x,q.y,hero.x,hero.y)<520))
       label(q.x+134,q.y+62,'قطعه '+fa(p),'#fff2c4',19,true);

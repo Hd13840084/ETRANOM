@@ -4,7 +4,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('assets/outside-water-market-v895.js','utf8');
 assert(html.includes('outside-water-market-v895'));
-assert(html.includes('FPS — • v909'));
+assert(html.includes('FPS — • v910'));
 const sandbox={console,OUT_W:20480,OUT_H:20000,scene:'outside',
  hero:{x:10240,y:10000},
  dist:(x1,y1,x2,y2)=>Math.hypot(x1-x2,y1-y2),

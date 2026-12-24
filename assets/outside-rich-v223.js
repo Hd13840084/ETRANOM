@@ -222,21 +222,21 @@ label(px+250,py-430,'⚓ اسکله دریاچه','#ffe9a8',24,true)}
 else if(d===2){drawRealPiece866(outRealPlates866.root,[790,420,1080,660],px,py+150,560) /* v908 blossom garden coordinated */;
 drawEnvSpriteAt('oak',px-430,py+90,210,3);drawEnvSpriteAt('pine',px+430,py+70,190,5);
 label(px,py-560,'🌸 باغ شکوفه','#ffd7ea',24,true)}
-else if(d===3){drawLandmarkPiece865(outLandmarkPlates865.iron,[755,85,1025,305],px,py+130,1.55) /* v908 mine coordinated */;label(px,py-420,'⛏️ معدن آهن سرد','#ffe9a8',24,true)}
-else if(d===4){drawLandmarkPiece865(outLandmarkPlates865.iron,[1005,235,1375,565],px,py+130,1.35) /* v908 ruins coordinated */;label(px,py-520,'🗿 خرابه و غار','#ffe9a8',24,true)}
+else if(d===3){drawLandmarkPiece865(outLandmarkPlates865.iron,[755,85,1025,305],px,py+130,1.15) /* v910 mine house-coordinated */;label(px,py-340,'⛏️ معدن آهن سرد','#ffe9a8',24,true)}
+else if(d===4){drawLandmarkPiece865(outLandmarkPlates865.iron,[1005,235,1375,565],px,py+130,1.0) /* v910 ruins house-coordinated */;label(px,py-390,'🗿 خرابه و غار','#ffe9a8',24,true)}
 else if(d===5){/* v903 actual Grainfield garden plate, procedural crop strokes deleted */
 if(window.__drawFarm903)window.__drawFarm903(px,py);
-drawLandmarkPiece865(outLandmarkPlates865.grain,[945,915,1335,1185],px+620,py+150,1.25) /* v908 barn coordinated */;label(px+620,py-360,'🌾 انبار مزرعه','#ffe9a8',24,true)}
+drawLandmarkPiece865(outLandmarkPlates865.grain,[945,915,1335,1185],px+620,py+150,.95) /* v910 barn house-coordinated */;label(px+620,py-300,'🌾 انبار مزرعه','#ffe9a8',24,true)}
 else if(d===6){drawRealPiece866(outRealPlates866.swamp,[920,290,1320,520],px+360,py+150,680) /* v908 harbour coordinated */;
 drawRealPiece866(outRealPlates866.swamp,[1160,410,1290,500],px+180,py+360,320);
 drawRealPiece866(outRealPlates866.swamp,[1160,410,1290,500],px+560,py+430,320);
 label(px+360,py-500,'⛵ بندر و قایق‌ها','#ffe9a8',24,true)}
-else if(d===7){drawLandmarkPiece865(outLandmarkPlates865.grain,[245,25,595,505],px,py+150,1.25) /* v908 mill coordinated */;label(px,py-640,'🌾 آسیاب رود','#ffe9a8',24,true)}
-else if(d===8){drawLandmarkPiece865(outGatePlate859,[1005,325,1115,610],px,py+150,1.7) /* v908 watchtower coordinated */;label(px,py-620,'🗼 برج دیده‌بانی','#ffe9a8',24,true)}
+else if(d===7){drawLandmarkPiece865(outLandmarkPlates865.grain,[245,25,595,505],px,py+150,.82) /* v910 mill house-coordinated */;label(px,py-500,'🌾 آسیاب رود','#ffe9a8',24,true)}
+else if(d===8){drawLandmarkPiece865(outGatePlate859,[1005,325,1115,610],px,py+150,1.28) /* v910 watchtower no longer huge slab */;label(px,py-470,'🗼 برج دیده‌بانی','#ffe9a8',24,true)}
 else if(d===9){drawRealPiece866(outRealPlates866.sky,[70,120,260,360],px-260,py+150,400) /* v908 crystal coordinated */;
 drawRealPiece866(outRealPlates866.sky,[520,40,660,220],px+300,py+150,340) /* v908 crystal coordinated */;
 label(px,py-620,'🔮 بلورهای آسمانی','#c9f4ff',24,true)}
-else{drawLandmarkPiece865(outGatePlate859,[315,175,575,390],px,py+140,1.9) /* v908 ash crown coordinated */;label(px,py-500,'👑 تاج خاکستر','#ffd75e',28,true)}
+else{drawLandmarkPiece865(outGatePlate859,[315,175,575,390],px,py+140,1.35) /* v910 ash crown house-coordinated */;label(px,py-380,'👑 تاج خاکستر','#ffd75e',28,true)}
 return{x:px,y:py}}
 /* v864 central plaza real pieces: fountain and each of the 8 stalls
    are actual Ash City masterpiece pieces (market + fountain cells of
@@ -265,9 +265,9 @@ const cx=OUT_W/2,cy=OUT_H/2;outShadow(cx,cy+148,230);
 if(outCityPieces864&&plateReady(outCityPieces864)){
 x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
 /* fountain cell (960,600,320,300): piece bbox measured inside it */
-x.drawImage(outCityPieces864,982,618,282,264,cx-220,cy-206,440,412); /* v908 fountain coordinated with stalls/houses */
+x.drawImage(outCityPieces864,982,618,282,264,cx-190,cy-178,380,356); /* v910 fountain coordinated with stalls/houses */
 x.restore()}
-label(cx,cy-380,'⛲ میدان مرکزی و بازارچهٔ بازیکن‌ها','#ffd75e',30,true)}
+label(cx,cy-330,'⛲ میدان مرکزی و بازارچهٔ بازیکن‌ها','#ffd75e',30,true)}
 function drawCentralPlaza(){drawPlazaFountain864()}
 window.__outsidePlaza864={realCityPieces:true,stalls:8,
 stallDepthEntities:true,proceduralStallsDeleted:true,
@@ -283,8 +283,8 @@ x.save();
 /* v908 hero inside the yard stays readable: the whole front
    fence/prop band fades like a city building piece instead of
    painting fence, lantern and bench over the hero body */
-if(front&&Math.abs(hero.x-q.x)<205&&hero.y>q.y-60&&hero.y<q.y+165)
-  x.globalAlpha=.45;x.beginPath();
+if(front&&Math.abs(hero.x-q.x)<230&&hero.y>q.y-80&&hero.y<q.y+205)
+  x.globalAlpha=.30; /* v910 hero readable at spawn/inside yard */x.beginPath();
 if(front)x.rect(q.x-260,q.y+40,520,220);else x.rect(q.x-260,q.y-420,520,460);
 x.clip();window.__plotBand857=front;drawRichPlot(d,p,q);window.__plotBand857=false;x.restore()}
 function drawRichPlotGround900(d,p,q){const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
@@ -320,12 +320,12 @@ if(window.__plotBand857!==true&&window.__drawHouse903)
   window.__drawHouse903(d,p,q,t,mine,occ); /* v903 cut body entity, never atlas photo */
 }
 if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&dist(hero.x,hero.y,q.x,q.y)<760&&typeof drawEnvSpriteAt==='function'){
-if(window.__plotBand857===true){drawEnvSpriteAt('lantern',q.x-138,q.y+112,86,d*3+p);drawEnvSpriteAt(d%2?'flower':'stone',q.x+112,q.y+132,78,d*5+p);
-drawEnvSpriteAt('bench',q.x-118,q.y+58,92,d+p);drawEnvSpriteAt('barrel',q.x+128,q.y+64,76,d*7+p);
-drawEnvSpriteAt('lantern',q.x-64,q.y+158,80,d*17+p);drawEnvSpriteAt('lantern',q.x+64,q.y+158,80,d*19+p)} /* v894 yard gate lantern pair, gate/path centre open */
+if(window.__plotBand857===true){drawEnvSpriteAt('lantern',q.x-138,q.y+112,106,d*3+p); /* v910 lantern above waist */drawEnvSpriteAt(d%2?'flower':'stone',q.x+112,q.y+132,78,d*5+p);
+drawEnvSpriteAt('bench',q.x-118,q.y+58,92,d+p);drawEnvSpriteAt('barrel',q.x+128,q.y+64,64,d*7+p);
+drawEnvSpriteAt('lantern',q.x-64,q.y+158,104,d*17+p);drawEnvSpriteAt('lantern',q.x+64,q.y+158,104,d*19+p)} /* v894 yard gate lantern pair, gate/path centre open */
 else if(window.__plotBand857===false){drawEnvSpriteAt(d%3===0?'bush':d%3===1?'flower':'grass',q.x-142,q.y-96,84,d*11+p);
 drawEnvSpriteAt(d%2?'grass':'flower',q.x+142,q.y-96,80,d*13+p)}} /* v893 lived-in yard: bench/barrel front band, garden back band, near only, FPS kept */
-if(!((occ||mine)&&(mine?myPlot().type:occ.house_type)>0)&&!building253){outEllipse(q.x,q.y+34,72,24,'rgba(0,0,0,.25)');
+if(!((occ||mine)&&(mine?myPlot().type:occ.house_type)>0)&&!building253){/* v910 empty plot has no floating empty shadow */
 if(!window.__plotBand857&&(mine||dist(q.x,q.y,hero.x,hero.y)<520))label(q.x,q.y-18,'قطعه '+fa(p)+' — زمین خالی','rgba(255,242,196,.95)',20,true);
 /* empty plot stays empty; sparse props live outside plots */}}
 /* v905 FPS: analytic visible districts/plots only. The old frame
@@ -390,10 +390,10 @@ const gx=OUT_W/2,gy=OUT_H-420;outShadow(gx,gy+14,132);
 if(outGatePlate859&&plateReady(outGatePlate859)){
   x.save();if(hero.y<gy-40&&Math.abs(hero.x-gx)<280)x.globalAlpha=.42; /* v902 gate fade exactly city/settlement piece */
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-  x.drawImage(outGatePlate859,575,18,245,222,gx-210,gy-366,420,381); /* v908 gate coordinated, not a huge dark slab */
+  x.drawImage(outGatePlate859,575,18,245,222,gx-180,gy-314,360,327); /* v910 gate coordinated, not a huge dark slab */
   x.restore()}
 x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=6;x.beginPath();x.ellipse(gx,gy+28,82,22,0,0,7);x.stroke();
-label(gx,gy-420,'🏰 دروازه برگشت به شهر خاکستر','#ffd75e',28,true)}});
+label(gx,gy-365,'🏰 دروازه برگشت به شهر خاکستر','#ffd75e',28,true)}});
 ents.sort((a,b)=>a.y-b.y).forEach(e=>{try{e.f()}catch(err){}})}; /* v900 entity isolation: hero/labels survive a bad piece */
 function outLandmarkSpot669(d){const r=districtRect(d),cx=r.x+r.w/2;
 const spots={1:[r.x+1500,r.y+1500],2:[r.x+1500,r.y+1500],3:[r.x+2000,r.y+1300],
@@ -405,14 +405,14 @@ const[qx,qy]=outLandmarkSpot669(d),dx=px-qx,dy=py-qy;
 const ell=(cx,cy,rx,ry)=>((px-cx)/rx)**2+((py-cy)/ry)**2<1;
 if(d===1)return ell(qx+565,qy+105,145,42); /* v866 drawn boat hull; pier deck walkable */
 if(d===2)return dist(px,py,qx-430,qy+90)<26||dist(px,py,qx+430,qy+70)<24||(Math.abs(dx)<275&&dy>78&&dy<152) /* v908 drawn garden front */; /* v866 blossom garden front band, path around open */
-if(d===3)return Math.abs(dx)<205&&dy>52&&dy<142; /* v865 mine piece front band */
-if(d===4)return Math.abs(dx)<245&&dy>52&&dy<142; /* v865 ruins piece front band */
-if(d===5)return Math.abs(px-(qx+620))<240&&dy>72&&dy<162&&!(Math.abs(px-(qx+620))<52&&dy>110); /* v865 barn front, entrance open, crop rows open */
+if(d===3)return Math.abs(dx)<150&&dy>52&&dy<142; /* v910 drawn mine front band */
+if(d===4)return Math.abs(dx)<180&&dy>52&&dy<142; /* v910 drawn ruins front band */
+if(d===5)return Math.abs(px-(qx+620))<180&&dy>72&&dy<162&&!(Math.abs(px-(qx+620))<52&&dy>110); /* v865 barn front, entrance open, crop rows open */
 if(d===6)return ell(qx+180,qy+315,150,44)||ell(qx+560,qy+385,150,44); /* v866 drawn boat hulls; harbour pier walkable */
-if(d===7)return Math.abs(dx)<215&&dy>72&&dy<162&&!(Math.abs(dx)<52&&dy>110); /* v865 mill front, door open */
-if(d===8)return Math.abs(dx)<92&&dy>72&&dy<162; /* v865 tower base only */
+if(d===7)return Math.abs(dx)<140&&dy>72&&dy<162&&!(Math.abs(dx)<52&&dy>110); /* v865 mill front, door open */
+if(d===8)return Math.abs(dx)<68&&dy>72&&dy<162; /* v910 drawn tower base only */
 if(d===9)return ell(qx-260,qy+105,150,48)||ell(qx+300,qy+105,120,44); /* v866 crystal bases only, path between open */
-return Math.abs(dx)<245&&dy>62&&dy<152&&!(Math.abs(dx)<56&&dy>100)} /* v865 crown front, entrance open */
+return Math.abs(dx)<172&&dy>62&&dy<152&&!(Math.abs(dx)<56&&dy>100)} /* v865 crown front, entrance open */
 const _outPrevSolid=solidAt;
 solidAt=function(px,py){if(scene!=='outside')return _outPrevSolid(px,py);
 if(px<120||px>OUT_W-120||py<120||py>OUT_H-120)return true;
@@ -421,13 +421,13 @@ if(outInWater(px,py)&&!outOnBridge(px,py))return true;
 {const r2=districtRect(2),wx=r2.x+2900,wy=r2.y+1150;if(Math.abs(px-wx)<275&&py>wy-90&&py<wy+132)return true} /* v892 waterfall cliff front band only, no huge invisible wall, path around/behind open */
 /* v667 central fountain basin ellipse only; plaza ring around it open,
    and each of the eight stall counters is its own footprint. */
-if(((px-OUT_W/2)/152)**2+((py-(OUT_H/2+62))/66)**2<1)return true; /* v908 basin of drawn fountain only */ /* v864 basin of drawn fountain piece only, ring path open */
+if(((px-OUT_W/2)/132)**2+((py-(OUT_H/2+54))/58)**2<1)return true; /* v910 basin of drawn fountain only */ /* v864 basin of drawn fountain piece only, ring path open */
 for(let i=0;i<8;i++){const a=i*Math.PI/4,
 sx=OUT_W/2+Math.cos(a)*520,sy=OUT_H/2+Math.sin(a)*360;
 if(Math.abs(px-sx)<112&&py>sy+16&&py<sy+80)return true} /* v864 drawn stall counter footprint */
 if(outLandmarkSolid669(px,py))return true; /* v669 */
 /* v849 return-gate columns are real bodies; hero stood on one */
-for(const s of[-116,116]) /* v908 drawn gate pillars */
+for(const s of[-99,99]) /* v910 drawn gate pillars */
   if(Math.abs(px-(OUT_W/2+s))<32&&py>OUT_H-420-90&&py<OUT_H-420+20)return true; /* v859 gate pillar base footprint only, centre + behind open */
 for(const n of placeNpcs())if(dist(px,py,n.x,n.y)<21)return true; /* v674 keeper body */
 const pq=plotAt(px,py);
@@ -447,8 +447,12 @@ const mine=myPlot()&&myPlot().district===pq.district&&myPlot().plot===pq.plot;
    behind-house ground stay walkable under the depth-sorted house. */
 if((occ||mine)&&(mine?myPlot().type:occ.house_type)>0&&(dist(px,py,pq.x-138,pq.y+112)<15||dist(px,py,pq.x+112,pq.y+132)<14||dist(px,py,pq.x-118,pq.y+58)<30||dist(px,py,pq.x+128,pq.y+64)<22||dist(px,py,pq.x-64,pq.y+158)<15||dist(px,py,pq.x+64,pq.y+158)<15))return true; /* v894 drawn yard lantern/flower/bench/barrel + gate lantern footprints, garden soft, gate/path open */
 const building891=mine&&S.houseBuild&&!S.houseBuild.complete&&S.houseBuild.type;
-if(((occ||mine)&&(mine?myPlot().type:occ.house_type)>0||building891)&&fx<150&&fy>-18&&fy<40&&!(fx<44&&fy>6))return true; /* v903 house/construction body footprint, entrance corridor + yard + behind open */
+{const ht910=building891?S.houseBuild.type:(mine?myPlot().type:occ&&occ.house_type);
+const hg910=ht910&&window.__houseGeom904?window.__houseGeom904(ht910):null;
+const hcx910=pq.x+(hg910?hg910.cxOff:0),hhw910=hg910?hg910.w/2-8:150;
+if(((occ||mine)&&ht910>0||building891)&&Math.abs(px-hcx910)<hhw910&&fy>-18&&fy<40&&!(fx<44&&fy>6))return true} /* v910 collision follows coordinated drawn house, entrance/yard/behind open */
 if(building891&&window.__constructionFootprints907&&window.__constructionFootprints907(pq,S.houseBuild.type,S.houseBuild.stage,S.houseBuild.delivered).some(p=>dist(px,py,p.x,p.y)<p.r))return true} /* v907 drawn construction footprints only, no fixed invisible circles */
 return false};
 
 window.__outsideHeroScale908={landmarkScaleCoordinated:true,gateScaleCoordinated:true,fountainBasinMatchesDrawn:true,frontBandFade908:true,heroReadableInYard:true,extraButton:false,newSql:false,richCityV291Applied:false};
+window.__outsideScale910={watchtowerMillCrownCoordinated:true,gateFountainCoordinated:true,houseCollisionMatchesDrawn:true,emptyShadowDeleted:true,frontBandFade30:true,extraButton:false,newSql:false,richCityV291Applied:false};
