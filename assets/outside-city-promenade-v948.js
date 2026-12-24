@@ -63,7 +63,7 @@
     const dir=h.x<r.x+2030?1:-1;
     const x=h.x+dir*(slot?760:430);
     const baseY=h.y+side*252;
-    const w=Math.min(196,src.w*.86),hh=src.h*(w/src.w);
+    const w=Math.min(176,src.w*.78) /* v949 city scale */,hh=src.h*(w/src.w);
     const kind=KINDS948[(d+qu+slot)%KINDS948.length];
     return{district:d,quarter:qu,slot,side,spec:src.spec,
       x,baseY,w,h:hh,kind,
@@ -161,7 +161,7 @@
     x.strokeStyle='#ffd75e';x.lineWidth=3.4;
     x.beginPath();x.ellipse(k.ring.x,k.ring.y,46,14,0,0,7);
     x.stroke();x.restore();
-    if(dist(hero.x,hero.y,k.x,k.baseY)<560&&
+    if(dist(hero.x,hero.y,k.x,k.baseY)<340&&
        typeof label==='function')
       label(k.x,k.baseY-k.h-12,'🏡 '+k.name,'#ffe9a8',22,true);
   }
@@ -235,7 +235,7 @@
           const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
           if(Math.abs(hero.x-n.x)<1100&&
              Math.abs(hero.y-n.y)<1100)
-            cand.push({p:0,d:dist(hero.x,hero.y,n.x,n.y),
+            cand.push({p:-1,d:dist(hero.x,hero.y,n.x,n.y),
               y:n.y,x:n.x,f:()=>drawNpc(n)});
         }
       if(typeof drawEnvSpriteAt==='function')
@@ -246,11 +246,11 @@
               y:p.y,x:p.x,
               f:()=>drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)});
     }
-    const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?18:
-      (typeof perfScale!=='undefined'&&perfScale<.62)?26:36;
+    const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?12:
+      (typeof perfScale!=='undefined'&&perfScale<.62)?18:24; /* v949 declutter */
     cand.sort((a,b)=>a.p-b.p||a.d-b.d);
     for(const e of cand.slice(0,cap))
-      out.push({y:e.y,x:e.x,piece:true,f:e.f});
+      out.push({y:e.y,x:e.x,piece:true,prio949:e.p,f:e.f});
     return out;
   };
   const prevSolid948=solidAt;
@@ -326,7 +326,7 @@
     kioskPanel:true,orderedPromenades:true,
     depthEntities:true,footprintCollision:true,
     entranceNotchOpen:true,avenueCentreOpen:true,
-    analyticCandidates:true,nearPriorityCap:36,
+    analyticCandidates:true,nearPriorityCap:24,
     extraButton:false,newSql:false,
     richCityV291Applied:false,quarters948:QUARTERS948,
     candidates:candidates948};

@@ -147,7 +147,7 @@
           const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
           if(Math.abs(hero.x-n.x)<1100&&
              Math.abs(hero.y-n.y)<1100)
-            cand.push({p:0,d:dist(hero.x,hero.y,n.x,n.y),
+            cand.push({p:-1,d:dist(hero.x,hero.y,n.x,n.y),
               y:n.y,x:n.x,f:()=>drawNpc(n)});
         }
       if(typeof drawEnvSpriteAt==='function')
@@ -158,11 +158,11 @@
               y:p.y,x:p.x,
               f:()=>drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)});
     }
-    const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?20:
-      (typeof perfScale!=='undefined'&&perfScale<.62)?28:40;
+    const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?12:
+      (typeof perfScale!=='undefined'&&perfScale<.62)?18:24; /* v949 declutter */
     cand.sort((a,b)=>a.p-b.p||a.d-b.d);
     for(const e of cand.slice(0,cap))
-      out.push({y:e.y,x:e.x,piece:true,f:e.f});
+      out.push({y:e.y,x:e.x,piece:true,prio949:e.p,f:e.f});
     return out;
   };
   const prevSolid947=solidAt;
@@ -218,7 +218,7 @@
     caretakerTalk:true,orderedCityCourts:true,
     depthEntities:true,footprintCollision:true,
     entranceNotchOpen:true,roadCentreOpen:true,
-    analyticCandidates:true,nearPriorityCap:40,
+    analyticCandidates:true,nearPriorityCap:24,
     extraButton:false,newSql:false,
     richCityV291Applied:false,quarters947:QUARTERS947,
     candidates:candidates947};

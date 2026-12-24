@@ -155,7 +155,7 @@
       /* v911 actual lawn texture at half strength over bright
          base: full-strength mirrored crop made bright/dark
          squares; texture stays, square contrast is gone */
-      x.globalAlpha=.16; /* v945 seamless lawn texture clearer, still no square contrast */
+      x.globalAlpha=.07; /* v949 lawn texture faint: live checker squares gone */
       if(tile)fillTile902(tile,ix0,iy0,ix1,iy1,256,256);
       x.globalAlpha=1;
       /* v911 light district identity accent, never a dark wash */
@@ -268,17 +268,13 @@
     const spec=DISTRICT902[d-1];
     const yard=maskedYard902(spec,mine);
     /* v903 soft-edged actual garden plate, never a hard oval board */
-    if(yard){x.save();x.globalAlpha=.38; /* v945 yard oval no longer a cream ghost ellipse */x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v942 2x yard, quality governor */
-    else{x.fillStyle=mine?'rgba(255,215,94,.30)':'rgba(214,178,110,.34)';
-      x.beginPath();x.ellipse(q.x,q.y,235,193,0,0,7);x.fill()}
+    if(yard){x.save();x.globalAlpha=.22; /* v945 yard oval no longer a cream ghost ellipse */x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(yard,q.x-235,q.y-193,470,386);x.restore()} /* v942 2x yard, quality governor */
+    /* v949 no cream fallback ellipse before yard plate loads */
     /* entrance path: same city stone, feathered sides, gate
        centre open, one cached blit, main canvas never erased */
     const path=maskedPath902();
     if(path){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.82)?'medium':'high';x.drawImage(path,q.x-34,q.y+34,68,132);x.restore()} /* v942 2x path, quality governor */
-    else{x.fillStyle='#c8b088';x.beginPath();
-      x.moveTo(q.x-34,q.y+165);x.lineTo(q.x-22,q.y+34);
-      x.lineTo(q.x+22,q.y+34);x.lineTo(q.x+34,q.y+165);
-      x.closePath();x.fill()}
+    /* v949 no simple cream path polygon fallback */
   };
   /* FPS exactly like cached city/settlement ground: ground+roads
      render once per 1024 chunk (LRU 8) and blit 1:1; the v838

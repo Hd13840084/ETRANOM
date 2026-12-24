@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-city-promenade-v948/);
+assert.match(idx,/2026-12-24-outside-live-faults-v949/);
 assert.match(idx,/outside-live-faults-v937\.js\?v=938/);
 assert.match(idx,/outside-live-faults-v936\.js\?v=936/);
-for(const [f,v] of [['outside-natural-v902',945],
-  ['outside-natural-v903',945],['outside-fps-collision-house-v905',943],
+for(const [f,v] of [['outside-natural-v902',949],
+  ['outside-natural-v903',949],['outside-fps-collision-house-v905',943],
   ['outside-quarter-avenues-v915',945],
   ['outside-quarter-streets-v916',945],['outside-live-faults-v934',942]])
   assert.match(idx,new RegExp(f.replace(/-/g,'\\-')+'\\.js\\?v='+v),f);
@@ -47,7 +47,7 @@ assert.match(read('assets/outside-quarter-streets-v916.js'),
   /off-camera junction never fills/);
 /* continuous fence from real post/rail crops */
 const v903=read('assets/outside-natural-v903.js');
-assert.match(v903,/fenceRun903\(q\.x-165,q\.y-158,q\.x\+165,q\.y-158\)/);
+assert.match(v903,/fenceRun903\(q\.x-132,q\.y-158,q\.x\+132,q\.y-158\)/);
 assert.match(v903,/fenceRail903/);
 assert.ok(!v903.includes('fenceCell903'),'diagonal tile fence deleted');
 /* hero behind fence readable */

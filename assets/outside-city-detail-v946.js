@@ -78,7 +78,7 @@
     const north=side<0;
     const spec=PIECES946[(d*11+q*5+(north?0:7))%20];
     const box=spec[1],aspect=(box[3]-box[1])/(box[2]-box[0]);
-    const w=Math.min(238,235/aspect),hh=w*aspect;
+    const w=Math.min(208,208/aspect) /* v949 city scale, not stuck-on giant */,hh=w*aspect;
     const x=r.x+(north?1670:2390);
     const baseY=h.y+side*880+150;
     return{district:d,quarter:q,side,north,spec,x,baseY,w,h:hh,
@@ -203,7 +203,7 @@
     x.strokeStyle='#ffd75e';x.lineWidth=3.4;
     x.beginPath();x.ellipse(b.ring.x,b.ring.y,50,15,0,0,7);
     x.stroke();x.restore();
-    if(dist(hero.x,hero.y,b.x,b.baseY)<560&&
+    if(dist(hero.x,hero.y,b.x,b.baseY)<340&& /* v949 building plate only near, bodies first */
        typeof label==='function')
       label(b.x,b.baseY-b.h-14,'🏡 '+b.name,'#ffe9a8',22,true);
   }
@@ -295,7 +295,7 @@
           const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
           if(Math.abs(hero.x-n.x)<1100&&
              Math.abs(hero.y-n.y)<1100)
-            cand.push({p:0,d:dist(hero.x,hero.y,n.x,n.y),
+            cand.push({p:-1,d:dist(hero.x,hero.y,n.x,n.y),
               y:n.y,x:n.x,piece:true,f:()=>drawNpc(n)});
         }
       if(typeof drawEnvSpriteAt==='function'){
@@ -313,11 +313,11 @@
               f:()=>drawEnvSpriteAt(p.type,p.x,p.y,p.size,p.seed)});
       }
     }
-    const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?24:
-      (typeof perfScale!=='undefined'&&perfScale<.62)?32:44;
+    const cap=(typeof perfScale!=='undefined'&&perfScale<.42)?14:
+      (typeof perfScale!=='undefined'&&perfScale<.62)?20:28; /* v949 declutter: three layers share one scene */
     cand.sort((a,b)=>a.p-b.p||a.d-b.d);
     for(const e of cand.slice(0,cap))
-      out.push({y:e.y,x:e.x,piece:true,f:e.f});
+      out.push({y:e.y,x:e.x,piece:true,prio949:e.p,f:e.f});
     return out;
   };
   const prevSolid946=solidAt;
@@ -398,7 +398,7 @@
     depthEntities:true,footprintCollision:true,
     entranceNotchOpen:true,roadCentreOpen:true,
     plotGatesOpen:true,analyticCandidates:true,
-    nearPriorityCap:44,extraButton:false,newSql:false,
+    nearPriorityCap:28,extraButton:false,newSql:false,
     richCityV291Applied:false,building:building946,
     neighbour:neighbour946,quarters946:QUARTERS946,
     candidates:candidates946};

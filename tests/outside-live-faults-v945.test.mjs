@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-city-promenade-v948/);
+assert.match(idx,/2026-12-24-outside-live-faults-v949/);
 assert.match(idx,/outside-live-faults-v945\.js\?v=945/);
 assert.match(idx,/map-root-v820\.js\?v=945/);
 /* labels glued: overlap hidden, never displaced */
@@ -16,7 +16,7 @@ assert.match(n902,/ROAD902=\[665,300,725,390\]/);
 assert.match(n902,/function seamless902/);
 assert.ok(!n902.includes("off=((gy&1)?tw/2:0)"),'no brick-offset seam');
 const n903=read('assets/outside-natural-v903.js');
-assert.match(n903,/\[95,1160,210,1205\],330,150/);
+assert.match(n903,/\[95,1160,210,1205\],165,75/);
 assert.match(n903,/function seamless903/);
 assert.ok(!n903.includes("off=((gy&1)?tw/2:0)"));
 /* fence whole post, city scale */

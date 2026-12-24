@@ -61,7 +61,7 @@
   function water903(){
     if(!waterTile903)
       /* actual Rootwood pond water + lilies, no bridge/person */
-      waterTile903=makeTile903(rootPlate903,[95,1160,210,1205],330,150); /* v945 pure pond water: old crop included the grassy shore, tiled into checker bands */
+      waterTile903=makeTile903(rootPlate903,[95,1160,210,1205],165,75); /* v949 half-size water tile: lilies city scale, not giant */ /* v945 pure pond water: old crop included the grassy shore, tiled into checker bands */
     return waterTile903;
   }
   function fillMirrored903(tile,vx0,vy0,vx1,vy1,tw,th){
@@ -119,7 +119,7 @@
         blob903(w.x,w.y,w.rx,w.ry,d*1.7,.985);
         x.clip();
         if(tile)fillMirrored903(tile,w.x-w.rx,w.y-w.ry,
-          w.x+w.rx,w.y+w.ry,220,150);
+          w.x+w.rx,w.y+w.ry,165,75);
         else{x.fillStyle='#2e7ab8';
           x.fillRect(w.x-w.rx,w.y-w.ry,w.rx*2,w.ry*2)}
         x.fillStyle='rgba(150,225,255,.16)';
@@ -140,7 +140,7 @@
         x.lineTo(w.x+w.w,w.y);x.lineTo(w.x+w.w,w.y+w.h);
         x.closePath();x.clip();
         if(tile)fillMirrored903(tile,Math.max(w.x,vx0),Math.max(w.y,vy0),
-          Math.min(w.x+w.w,vx1),Math.min(w.y+w.h,vy1),220,150);
+          Math.min(w.x+w.w,vx1),Math.min(w.y+w.h,vy1),165,75);
         else{x.fillStyle='#2e7ab8';x.fillRect(w.x,w.y,w.w,w.h)}
       }else{
         /* river: shore stroke under actual water pattern, bridge clear */
@@ -210,9 +210,9 @@
   window.__drawPlotFence903=function(d,p,q,mine,occ){
     /* one continuous fence on the collision rounded rect:
        corners meet, front gate gap truly open */
-    fenceRun903(q.x-165,q.y-158,q.x+165,q.y-158);
-    fenceRun903(q.x-165,q.y-158,q.x-165,q.y+172);
-    fenceRun903(q.x+165,q.y-158,q.x+165,q.y+172);
+    fenceRun903(q.x-132,q.y-158,q.x+132,q.y-158); /* v949 2.5D perspective: back fence narrower */
+    fenceRun903(q.x-132,q.y-158,q.x-165,q.y+172);
+    fenceRun903(q.x+132,q.y-158,q.x+165,q.y+172);
     fenceRun903(q.x-165,q.y+172,q.x-76,q.y+172);
     fenceRun903(q.x+76,q.y+172,q.x+165,q.y+172);
     fencePost903(q.x-76,q.y+172,70);

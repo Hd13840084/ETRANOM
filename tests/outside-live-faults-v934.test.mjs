@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(p,'utf8');
 const idx=read('index.html');
-assert.match(idx,/2026-12-24-outside-city-promenade-v948/);
+assert.match(idx,/2026-12-24-outside-live-faults-v949/);
 assert.match(idx,/outside-live-faults-v934\.js\?v=942/);
 assert.match(idx,/outside-quarter-avenues-v915\.js\?v=945/);
 assert.match(idx,/outside-quarter-streets-v916\.js\?v=945/);
@@ -13,7 +13,7 @@ assert.match(v915,/hero\.x-820/); /* camera-clipped avenue */
 const v916=read('assets/outside-quarter-streets-v916.js');
 assert.doesNotMatch(v916,/ellipse\(s\.sign\.x,s\.sign\.y,182/);
 assert.match(v916,/hero\.x-820/);
-assert.match(read('assets/outside-natural-v902.js'),/globalAlpha=\.16/);
+assert.match(read('assets/outside-natural-v902.js'),/globalAlpha=\.07/);
 assert.match(read('assets/map-root-v820.js'),/perfScale<\.62\)\?8:16/);
 /* functional: whole-chain cache, camera cull, live fence fade,
    solid-chain memo */
