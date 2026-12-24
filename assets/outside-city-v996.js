@@ -1,4 +1,16 @@
-/* v1007 depth truth at every plot position, city method:
+/* v1008 live v1007 faults: FPS 0-1, oval plaza cut by
+   rectangular floor pieces, rectangular lamp light, place pill
+   stale across district seams while minimap moved, bridge
+   landing fence, joystick jump at low FPS. Plaza is now an
+   irregular stone city plaza with soft border, lamp light is
+   round and smaller, pill/minimap share districtAt996, plot
+   bridge gate gap matches deck+rails, and struggling frames
+   cull soft decor/NPC radius and use half-res ground chunks
+   (clarity returns with perfScale). Approved NEW 20x5, no city
+   building, few ready, player builds rest, every plot natural/
+   superb, district decor, 10 plots/district, connected distinct
+   districts, gaps open, quality/FPS.
+   v1007 depth truth at every plot position, city method:
    foundation/stage design/ground join, bridge deck and back
    fence are ground entities under the hero; house body, front
    fence and gate sign are front entities at their real base.
@@ -575,6 +587,38 @@
     fillTex996(g,texture996('stone'),ax0-60,ay0-60,ax1+60,ay1+60);
     g.restore();
   }
+  function plazaPath1008(g,cx,cy,rx,ry){
+    /* v1008 natural stone plaza, city method: irregular diamond
+       court with soft corners, never a flat oval pasted on grass */
+    const pts=[[-1,0],[-.72,-.62],[-.34,-.92],[.08,-1],
+      [.48,-.88],[.82,-.55],[1,-.08],[.78,.48],[.42,.86],
+      [.02,1],[-.42,.88],[-.80,.52]];
+    g.beginPath();
+    pts.forEach((pt,i)=>{
+      const px=cx+pt[0]*rx,py=cy+pt[1]*ry;
+      if(i===0)g.moveTo(px,py);
+      else{
+        const prev=pts[i-1];
+        const mx=cx+(prev[0]+pt[0])/2*rx;
+        const my=cy+(prev[1]+pt[1])/2*ry;
+        g.quadraticCurveTo(cx+prev[0]*rx,cy+prev[1]*ry,mx,my);
+      }
+    });
+    g.closePath();
+  }
+  function stonePlaza1008(g,cx,cy,rx,ry,vx0,vy0,vx1,vy1){
+    g.save();plazaPath1008(g,cx,cy,rx,ry);g.clip();
+    fillTex996(g,texture996('stone'),
+      Math.max(cx-rx,vx0),Math.max(cy-ry,vy0),
+      Math.min(cx+rx,vx1),Math.min(cy+ry,vy1));
+    g.restore();
+    g.save();plazaPath1008(g,cx,cy,rx,ry);
+    g.strokeStyle='rgba(92,74,48,.55)';g.lineWidth=14;
+    g.stroke();
+    plazaPath1008(g,cx,cy,rx*.72,ry*.72);
+    g.strokeStyle='rgba(255,242,196,.28)';g.lineWidth=7;
+    g.stroke();g.restore();
+  }
   function renderGround996(g,vx0,vy0,vx1,vy1){
     /* v1004 bounds-culled chunk build: a 1024 chunk never pays
        pattern fills for avenues, streets, plazas, paths, yards
@@ -609,14 +653,8 @@
           Math.min(r.x+r.w+60,vx1+60),r.y+75);
       /* district plaza */
       const p=plaza996(d);
-      if(hit1004(p.x-520,p.y-300,p.x+520,p.y+300)){
-        g.save();g.beginPath();
-        g.ellipse(p.x,p.y,520,300,0,0,7);g.clip();
-        fillTex996(g,texture996('stone'),
-          Math.max(p.x-520,vx0),Math.max(p.y-300,vy0),
-          Math.min(p.x+520,vx1),Math.min(p.y+300,vy1));
-        g.restore();
-      }
+      if(hit1004(p.x-520,p.y-300,p.x+520,p.y+300))
+        stonePlaza1008(g,p.x,p.y,520,300,vx0,vy0,vx1,vy1);
       /* entrance paths: measured door -> ring -> street */
       for(let q=1;q<=5;q++){
         const sy=r.y+CENTERS[q-1]+330;
@@ -714,14 +752,8 @@
       }
     }
     /* central plaza where the two district rows meet */
-    if(hit1004(W/2-640,H/2-450,W/2+640,H/2+450)){
-      g.save();g.beginPath();
-      g.ellipse(W/2,H/2,640,450,0,0,7);g.clip();
-      fillTex996(g,texture996('stone'),
-        Math.max(W/2-640,vx0),Math.max(H/2-450,vy0),
-        Math.min(W/2+640,vx1),Math.min(H/2+450,vy1));
-      g.restore();
-    }
+    if(hit1004(W/2-640,H/2-450,W/2+640,H/2+450))
+      stonePlaza1008(g,W/2,H/2,640,450,vx0,vy0,vx1,vy1);
     if(hit1004(W/2-85,H/2-450,W/2+85,H-240))
       stone996(g,W/2-85,Math.max(H/2-450,vy0-60),W/2+85,
         Math.min(H-240,vy1+60));
@@ -739,14 +771,20 @@
     occSigCache1001={at:now,key,sig};return sig;
   }
   const chunkCache996=new Map();
+  function groundScale1008(){
+    return typeof perfScale!=='undefined'&&perfScale<.5?.5:1;
+  }
   function groundChunk996(cx,cy){
-    const key=cx+','+cy+'|'+texSig996()+'|'+occSig999();
+    const scale1008=groundScale1008();
+    const key=cx+','+cy+'|'+scale1008+'|'+texSig996()+'|'+
+      occSig999();
     let c=chunkCache996.get(key);
     if(c){chunkCache996.delete(key);
       chunkCache996.set(key,c);return c}
     c=document.createElement('canvas');
-    c.width=c.height=1024;
+    c.width=c.height=Math.round(1024*scale1008);
     const g=c.getContext('2d');
+    g.scale(scale1008,scale1008);
     g.translate(-cx,-cy);
     g.beginPath();g.rect(cx,cy,1024,1024);g.clip();
     renderGround996(g,cx,cy,cx+1024,cy+1024);
@@ -768,7 +806,7 @@
     for(let cx=cx0;cx<=cx1;cx+=1024)
       for(let cy=cy0;cy<=cy1;cy+=1024){
         if(cx<0||cy<0||cx>=W||cy>=H)continue;
-        if(!chunkCache996.has(cx+','+cy+'|'+texSig996()+'|'+occSig999()))
+        if(!chunkCache996.has(cx+','+cy+'|'+groundScale1008()+'|'+texSig996()+'|'+occSig999()))
           missing.push([cx,cy]);
       }
     if(!missing.length)return;
@@ -803,13 +841,16 @@
         const ix0=Math.max(cx,ex0),iy0=Math.max(cy,ey0);
         const ix1=Math.min(cx+1024,ex1),iy1=Math.min(cy+1024,ey1);
         if(ix1<=ix0||iy1<=iy0)continue;
-        x.drawImage(groundChunk996(cx,cy),ix0-cx,iy0-cy,
-          ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
+        const gs1008=groundScale1008();
+        x.drawImage(groundChunk996(cx,cy),
+          (ix0-cx)*gs1008,(iy0-cy)*gs1008,
+          (ix1-ix0)*gs1008,(iy1-iy0)*gs1008,
+          ix0,iy0,ix1-ix0,iy1-iy0);
       }
     x.restore();
     const pfKey999=Math.floor(ex0/1024)+','+
       Math.floor(ey0/1024)+'|'+texSig996();
-    if(pfKey999!==drawGround996._pf999){
+    if(groundScale1008()>=1&&pfKey999!==drawGround996._pf999){
       drawGround996._pf999=pfKey999;
       prefetchChunks997(ex0,ey0,ex1,ey1);
     }
@@ -1191,9 +1232,10 @@
     }
     g.restore();
   }
-  function fenceCanvas996(front){
+  function fenceCanvas996(front,wideGate1008){
     const ready=fenceReady996();
-    const key=(front?'front':'back')+(ready?'|env':'|wood');
+    const gate1008=wideGate1008?120:80;
+    const key=(front?'front':'back')+(wideGate1008?'Wide':'')+(ready?'|env':'|wood');
     if(fenceCache996[key])return fenceCache996[key];
     if(typeof document==='undefined')return null;
     const c=document.createElement('canvas');
@@ -1201,20 +1243,31 @@
     const g=c.getContext('2d');
     g.translate(460,front?-60:430); /* v1002 front base y250 seats at canvas bottom = collision line; old -190 drew it 130px north, post tops clipped */
     if(front){
-      fenceRun996(g,-400,250,-80,250);
-      fenceRun996(g,80,250,400,250);
+      fenceRun996(g,-400,250,-gate1008,250);
+      fenceRun996(g,gate1008,250,400,250);
       /* v1002 gate posts + lanterns exactly on the fence ends;
          gate centre stays open, post feet on the collision line */
-      for(const gx of[-80,80]){
+      for(const gx of[-gate1008,gate1008]){
         g.fillStyle='rgba(20,26,12,.30)';
         g.beginPath();g.ellipse(gx+6,254,20,7,0,0,7);g.fill();
         g.fillStyle='#6e4c28';g.fillRect(gx-10,146,20,104);
         g.fillStyle='#9a6c3a';g.fillRect(gx-10,146,7,104);
         g.fillStyle='#5d3f20';g.fillRect(gx-14,136,28,14);
-        g.fillStyle='rgba(255,214,120,.92)';
+        let halo1008='rgba(255,214,120,.28)';
+        const grad1008=g.createRadialGradient&&
+          g.createRadialGradient(gx,166,2,gx,166,34);
+        if(grad1008&&grad1008.addColorStop){
+          grad1008.addColorStop(0,'rgba(255,226,160,.75)');
+          grad1008.addColorStop(.55,'rgba(255,205,110,.22)');
+          grad1008.addColorStop(1,'rgba(255,195,90,0)');
+          halo1008=grad1008;
+        }
+        g.fillStyle=halo1008;g.beginPath();
+        g.arc(gx,166,34,0,7);g.fill();
+        g.fillStyle='rgba(255,214,120,.95)';
         g.beginPath();g.arc(gx,166,9,0,7);g.fill();
         g.strokeStyle='rgba(62,40,20,.9)';g.lineWidth=3;
-        g.strokeRect(gx-11,154,22,24);
+        g.beginPath();g.arc(gx,166,12,0,7);g.stroke();
       }
     }else{
       fenceRun996(g,-400,-360,400,-360);
@@ -1223,7 +1276,7 @@
     }
     fenceCache996[key]=c;return c;
   }
-  function drawFence996(q,front){
+  function drawFence996(q,front,wideGate1008){
     const back=fenceCanvas996(false);
     if(!back)return;
     x.save();x.imageSmoothingEnabled=true;
@@ -1240,7 +1293,7 @@
       x.globalAlpha=.48;
     x.drawImage(back,q.x-460,q.y-430,920,760);
     if(front){
-      const c=fenceCanvas996(true);
+      const c=fenceCanvas996(true,wideGate1008);
       if(c)x.drawImage(c,q.x-460,q.y+60,920,190);
     }
     x.restore();
@@ -1333,7 +1386,8 @@
     const st=plotState996(d,p);
     if(mode==='front'){
       drawYard1002(d,p,q,true);
-      drawFence996(q,true);
+      drawFence996(q,true,WATER_DISTRICTS.has(d)&&
+        Math.abs(q.y-(rect996(d).y+CENTERS[2]))<1);
       if(st.type<=0){
         x.save();
         x.fillStyle='rgba(20,26,12,.28)';
@@ -1511,10 +1565,18 @@
       px-(w||340)/2<vx1&&py+(down||0)>vy0&&
       py-(h||360)<vy1;
     const ents=[];
+    const low1008=typeof perfScale!=='undefined'&&perfScale<.62;
     const push=(px,py,f,w,h,down)=>{
       if(inView(px,py,w,h,down))ents.push({x:px,y:py,f})};
-    const pushProp=pr=>{if(inView(pr.x,pr.y,pr.size,pr.size))
-      ents.push(propEnt1004(pr))};
+    const pushProp=pr=>{
+      if(low1008){
+        const pd1008=Math.hypot(hero.x-pr.x,hero.y-pr.y);
+        if(pd1008>780)return;
+        if(pd1008>540&&['flower','grass','pebbles']
+          .includes(pr.type))return;
+      }
+      if(inView(pr.x,pr.y,pr.size,pr.size))
+        ents.push(propEnt1004(pr))};
     for(const d of nearDistricts996(cam.x,cam.y,
       Math.max(cam.viewW,cam.viewH)/2+560)){
       const r=rect996(d);
@@ -1641,7 +1703,7 @@
           push(sx,sy+140,()=>drawPlazaStall864(i,sx,sy),260,280);
         }
     }
-    for(const n of npcNear996(820))
+    for(const n of npcNear996(low1008?620:820))
       push(n.x,n.y,()=>{if(typeof drawNpc==='function')
         drawNpc(n)},120,180);
     const bn=builder996();
@@ -1738,13 +1800,14 @@
     const dx=px-(x0+ex*t),dy=py-(y0+ey*t);
     return dx*dx+dy*dy;
   }
-  function fenceSolid996(px,py,q){
+  function fenceSolid996(px,py,q,wideGate1008){
+    const gate1008=wideGate1008?120:80;
     const seg=(x0,y0,x1,y1)=>segDist996(px,py,x0,y0,x1,y1)<256;
     return seg(q.x-400,q.y-360,q.x+400,q.y-360)||
       seg(q.x-400,q.y-360,q.x-400,q.y+250)||
       seg(q.x+400,q.y-360,q.x+400,q.y+250)||
-      seg(q.x-400,q.y+250,q.x-80,q.y+250)||
-      seg(q.x+80,q.y+250,q.x+400,q.y+250);
+      seg(q.x-400,q.y+250,q.x-gate1008,q.y+250)||
+      seg(q.x+gate1008,q.y+250,q.x+400,q.y+250);
   }
   function bodySolid996(px,py,cx,base,w,h,ex){
     /* v1001 footprint only, city method: the old full-height
@@ -1793,7 +1856,8 @@
             if(Math.abs(pos.y-(r.y+CENTERS[q-1]))>1)continue;
             if(Math.abs(px-pos.x)>560||
                Math.abs(py-pos.y)>560)continue;
-            if(fenceSolid996(px,py,pos)) /* fallback fence is drawn, so solid */
+            if(fenceSolid996(px,py,pos,WATER_DISTRICTS.has(d)&&
+               Math.abs(pos.y-(r.y+CENTERS[2]))<1))
               return true;
             const st=plotState996(d,pp);
             for(const pr of yardProps1002(d,pp,pos,st.type>0))
@@ -2177,6 +2241,17 @@
     };
   }
 
+  let pillKey1008='';
+  function syncPlacePill1008(d,qa){
+    const key=d+'|'+qa.quarter;
+    if(key===pillKey1008)return;
+    pillKey1008=key;
+    const pill=typeof document!=='undefined'&&
+      document.getElementById?
+      document.getElementById('placePill'):null;
+    if(pill)pill.textContent='📍 🏡 بیرون شهر — منطقه خانه '+
+      fa(d)+' — '+DISTRICTS[d-1][0]+' — محله '+fa(qa.quarter);
+  }
   /* ---- minimap: local window, real places ---- */
   if(typeof drawMini==='function'){
     const prevMini996=drawMini;
@@ -2196,9 +2271,10 @@
          the old floor(300) key let roads/markers lag the dot by up
          to 300 world px, so labels/minimap disagreed with scene */
       const wx0=Math.max(0,Math.min(W-vw,
-        Math.round((hero.x-vw/2)/200)*200));
+        Math.round((hero.x-vw/2)/400)*400));
       const wy0=Math.max(0,Math.min(H-vh,
-        Math.round((hero.y-vh/2)/200)*200));
+        Math.round((hero.y-vh/2)/400)*400));
+      syncPlacePill1008(d,qa);
       const X=v=>14+(v-wx0)/vw*272,Y=v=>38+(v-wy0)/vh*184;
       const key=d+'|'+qa.quarter+'|'+wx0+'|'+wy0+'|'+
         (S.plot?S.plot.district+'_'+S.plot.plot:'')+'|'+
@@ -2417,6 +2493,11 @@
       stageDesignGround1007:true,bridgeDeckGround1007:true,
       fenceDepthSplit1007:true,plotGroundBodyFront1007:true,
       heroReadableDepth1007:true,
+      stonePlaza1008:true,ovalPlazaDeleted1008:true,
+      roundLampLight1008:true,placePillSync1008:true,
+      minimapPillAligned1008:true,bridgeGateGap1008:true,
+      fpsAdaptiveOutside1008:true,halfResGroundLow1008:true,
+      softDecorCullLow1008:true,
       extraButton:false,newSql:false,
       richCityV291Applied:false,
       rect:rect996,plotPos:plotPos996,hall:hall996,
@@ -2434,5 +2515,8 @@
       stageWidth:stageWidth1005,stageHeight:stageHeight1005,
       stageFootprint:stageFootprint1006,
       stageSolid:stageSolid1006,
-      renderGround:renderGround996,entities:entities996};
+      renderGround:renderGround996,entities:entities996,
+      plazaPath:plazaPath1008,stonePlaza:stonePlaza1008,
+      syncPlacePill:syncPlacePill1008,
+      fenceSolid:fenceSolid996,groundScale:groundScale1008};
 })();

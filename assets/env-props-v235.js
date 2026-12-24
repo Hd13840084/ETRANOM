@@ -239,13 +239,14 @@ function drawEnvSpriteAt(type,px,py,size,seed){
       const hg=hc.getContext('2d');
       const gr=hg.createRadialGradient(64,64,4,64,64,64);
       gr.addColorStop(0,'rgba(255,214,130,.50)');
-      gr.addColorStop(.45,'rgba(255,196,96,.22)');
+      gr.addColorStop(.45,'rgba(255,196,96,.16)');
+      gr.addColorStop(.72,'rgba(255,192,88,.05)');
       gr.addColorStop(1,'rgba(255,190,80,0)');
       hg.fillStyle=gr;hg.fillRect(0,0,128,128);
       window.__lampHalo991=hc;
     }
     if(window.__lampHalo991){
-      const hr=size*.95;
+      const hr=size*.72; /* v1008 round lamp light, no rectangular wash */
       x.drawImage(window.__lampHalo991,-hr,-size*.78-hr,hr*2,hr*2);
     }}
   /* v908 hero readable behind bush/tree/lantern/bench exactly
