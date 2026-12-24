@@ -11,7 +11,7 @@
    re-enables presence with a fresh heartbeat.
    No extra button; no new SQL; rich-city design v291 not applied
    (pending Eron approval). */
-let presenceActive303=false;
+let presenceActive303=false;window.__presenceActive1040=false;
 let presenceGeneration303=0;
 let presenceStarting303=null;
 let presenceHeartbeat303=null;
@@ -22,7 +22,7 @@ function clearHeartbeat303(){
   }
 }
 function stopPresence303(){
-  presenceActive303=false;
+  presenceActive303=false;window.__presenceActive1040=false;
   presenceGeneration303++;
   clearHeartbeat303();
 }
@@ -46,7 +46,7 @@ if(typeof startPresence==='function'){
     const gen=++presenceGeneration303;
     const userId=(typeof currentUser!=='undefined'&&currentUser)
       ?currentUser.id:null;
-    presenceActive303=true;
+    presenceActive303=true;window.__presenceActive1040=true;
     clearHeartbeat303();
     const realSetInterval=globalThis.setInterval;
     globalThis.setInterval=function(fn,ms,...rest){
@@ -91,7 +91,7 @@ if(typeof doResetSave==='function'){
        and the hero/channel are still alive, so restore presence. */
     if(typeof currentUser!=='undefined'&&currentUser&&
         typeof presenceChannel!=='undefined'&&presenceChannel){
-      presenceActive303=true;
+      presenceActive303=true;window.__presenceActive1040=true;
       clearHeartbeat303();
       presenceHeartbeat303=setInterval(
         ()=>trackPresence(false),30000);
