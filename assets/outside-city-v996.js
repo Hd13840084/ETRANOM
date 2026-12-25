@@ -8790,7 +8790,14 @@ window.__v1076={
        isFinite(profile1077.player_level)&&
        profile1077.player_level<rec1077.heroLevel)||
       (cls1078&&rec1077.heroClass&&cls1078!==rec1077.heroClass));
-    if((!profile1077&&!save1077)||newHero1078||
+    /* v1079: server creation stamp captured before the delete
+       (see index doResetSave). A different or missing stamp is
+       a different hero even with the same name/class/level. */
+    const stamp1079=rec1077.heroCreatedAt?
+      Date.parse(rec1077.heroCreatedAt):0;
+    const replaced1079=!!profile1077&&!!stamp1079&&
+      created1077!==stamp1079;
+    if((!profile1077&&!save1077)||newHero1078||replaced1079||
        created1077>(rec1077.at||0)+1000)return 'gone';
     if(profile1077&&save1077)return 'present';
     return 'unknown';
@@ -8844,3 +8851,10 @@ window.__v1077={
   coinsOnce1077:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1077:true};
+window.__v1079={
+  freshStartReconcileByServerHeroStamp1079:true,
+  sameIdentityNewHeroNeverDeleted1079:true,
+  fallbackCreateStampsHero1079:true,
+  coinsOnce1079:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1079:true};
