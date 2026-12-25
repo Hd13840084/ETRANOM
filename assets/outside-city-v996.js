@@ -7120,6 +7120,21 @@ v1022 Eron bridges still warped/unnatural, too few,
   wrapLocal1089('echoLogIdx',()=>'');
   wrapLocal1089('mktDiag',()=>'');
   wrapLocal1089('pickClass',id=>id);
+  /* v1095 shifted-row / next-cheapest double tap: ash-home
+     storage rows are index buttons and the panel re-renders
+     instantly after a move, so the second half of one fast
+     double tap landed on the NEXT row and moved a different
+     item (the ashHomeAct key differed, so v1088 let it
+     through). One storage move per window, whatever the
+     item, quantity or direction; a deliberate move after
+     the window still works instantly. Same shape for the
+     cheapest-named-loot buttons: feedAshHomeNamed and
+     contributeGuildNamed burn the cheapest named loot, so
+     a double tap burned the next-cheapest too. One per
+     window each, repeat after the window instant. */
+  wrapShared1092('moveAshHome','ashHomeMove1095:');
+  wrapLocal1089('feedAshHomeNamed',()=>'');
+  wrapLocal1089('contributeGuildNamed',()=>'');
   const owned1087=item=>{
     if(typeof S==='undefined'||!item)return 0;
     if(item==='skin')return S.skin||0;
@@ -9458,6 +9473,14 @@ window.__v1094={
   coinsOnce1094:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1094:true};
+window.__v1095={
+  ashHomeMoveShiftedRowOnce1095:true,
+  feedNamedNextCheapestOnce1095:true,
+  guildNamedNextCheapestOnce1095:true,
+  realRepeatAfterWindowStillInstant1095:true,
+  coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1095:true};
 window.__v1088={
   exactDoubleTapJoinsOneInstantAction1088:true,
   homeGuildMailBossHouseDoubleTapOnce1088:true,
