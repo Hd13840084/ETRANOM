@@ -113,6 +113,7 @@
     freshStartPublishesInvalidation1075:true,
     freshStartClearsBackupPending1075:true,
     freshStartDrainChainPreserved1076:true,
+    ambiguousFreshStartReconciled1077:true,
     sqlV776:'database/etranom-escrow-claim-v776.sql',
     richCityV291Applied:false,extraButton:false};
 })();

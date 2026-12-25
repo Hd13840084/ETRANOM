@@ -8680,3 +8680,144 @@ window.__v1076={
   coinsOnce1076:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1076:true};
+
+/* v1077 fresh-start pending outcome guard: if the page was
+   closed/reloaded while an ambiguous delete reply was being
+   reconciled, the durable pending record blocks saves/taps
+   for that account on the next boot and read-only core-row
+   checks settle it: both core rows gone (or a hero created
+   after the pending record) clears the old local hero and
+   reloads; both rows present proves the delete never landed,
+   clears the record and resumes saving. A live transition
+   lease from another tab is waited out first, so this guard
+   never unblocks a delete still running elsewhere. */
+(function(){
+  const KEY1077='etranom-fresh-start-pending-1077';
+  const LEASE1077='etranom-account-transition-1072';
+  const read1077=key=>{try{
+      if(typeof localStorage==='undefined')return null;
+      return JSON.parse(localStorage.getItem(key)||'null');
+    }catch(e){return null}};
+  const rec1077=read1077(KEY1077);
+  if(!rec1077||!rec1077.uid)return;
+  const uid1077=()=>{try{
+      if(typeof currentUser!=='undefined'&&currentUser)
+        return currentUser.id;
+      if(typeof cachedSession1030==='function'){
+        const ses1077=cachedSession1030();
+        if(ses1077&&ses1077.user)return ses1077.user.id;
+      }
+      if(typeof S!=='undefined'&&S&&S.posUser)
+        return S.posUser;
+    }catch(e){}return null};
+  if(uid1077()!==rec1077.uid)return;
+  window.__etranomFreshStart=true;
+  let done1077=false;
+  const clearRecord1077=()=>{try{
+      const v1077=read1077(KEY1077);
+      if(!v1077||(v1077.uid===rec1077.uid&&
+         v1077.at===rec1077.at))
+        localStorage.removeItem(KEY1077);
+    }catch(e){}};
+  const finishGone1077=()=>{
+    if(done1077)return;done1077=true;
+    try{
+      localStorage.setItem('etranom-fresh-start-1073',
+        JSON.stringify({uid:rec1077.uid,at:Date.now()}));
+      clearRecord1077();
+      localStorage.removeItem('etranom-ashcity-v118');
+      localStorage.removeItem(
+        'etranom-ashcity-v118-backup1050');
+      localStorage.removeItem('etranom-simple-v1');
+      localStorage.removeItem('etranom-pending-claim-1044');
+      localStorage.removeItem('etranom-pending-confirm-1062');
+      for(let i1077=localStorage.length-1;i1077>=0;i1077--){
+        const k1077=localStorage.key(i1077);
+        if(k1077&&k1077.startsWith(
+          'etranom-pending-confirm-1064:'))
+          localStorage.removeItem(k1077);
+      }
+    }catch(e){}
+    window.__instantPending1044=0;
+    try{if(typeof location!=='undefined'&&location.reload)
+      location.reload()}catch(e){}
+  };
+  const finishPresent1077=()=>{
+    if(done1077)return;done1077=true;
+    clearRecord1077();
+    window.__etranomFreshStart=false;
+    try{if(typeof save==='function')save()}catch(e){}
+  };
+  const coreState1077=async()=>{
+    let profile1077=null,save1077=null;
+    if(typeof directRows1038==='function'){
+      const rows1077=await Promise.all([
+        directRows1038('player_profiles',
+          'user_id,display_name,hero_created_at',rec1077.uid),
+        directRows1038('game_saves','user_id,updated_at',
+          rec1077.uid)]);
+      profile1077=rows1077[0].data;
+      save1077=rows1077[1].data;
+    }else if(typeof supabase!=='undefined'&&supabase&&
+        supabase.from){
+      const rows1077=await Promise.all([
+        supabase.from('player_profiles')
+          .select('user_id,display_name,hero_created_at')
+          .eq('user_id',rec1077.uid).maybeSingle(),
+        supabase.from('game_saves').select('user_id,updated_at')
+          .eq('user_id',rec1077.uid).maybeSingle()]);
+      if(rows1077[0].error)throw rows1077[0].error;
+      if(rows1077[1].error)throw rows1077[1].error;
+      profile1077=rows1077[0].data;
+      save1077=rows1077[1].data;
+    }else throw new Error('session token missing');
+    const created1077=profile1077&&
+      profile1077.hero_created_at?
+      Date.parse(profile1077.hero_created_at):0;
+    if((!profile1077&&!save1077)||
+       created1077>(rec1077.at||0)+1000)return 'gone';
+    if(profile1077&&save1077)return 'present';
+    return 'unknown';
+  };
+  const run1077=async(attempt1077)=>{
+    if(done1077)return;
+    if(uid1077()!==rec1077.uid){
+      window.__etranomFreshStart=false;return;
+    }
+    const lease1077=read1077(LEASE1077);
+    if(lease1077&&lease1077.uid===rec1077.uid&&
+       lease1077.until>Date.now()){
+      setTimeout(()=>run1077(attempt1077),1000);return;
+    }
+    try{
+      const state1077=await coreState1077();
+      if(state1077==='gone'){finishGone1077();return}
+      if(state1077==='present'){finishPresent1077();return}
+      throw new Error('fresh start outcome unknown');
+    }catch(e1077){
+      if(/session|jwt|\b401\b|unauthorized/i.test(
+           String(e1077&&e1077.message||e1077||''))&&
+         window.__etranomRefresh1030)
+        await window.__etranomRefresh1030().catch(()=>false);
+      const delay1077=[1000,2500,5000,10000,20000,45000,60000]
+        [Math.min(attempt1077,6)];
+      setTimeout(()=>run1077(attempt1077+1),delay1077);
+    }
+  };
+  run1077(0);
+  window.__freshStartPendingGuard1077={
+    pendingBlocksSaveAndTap:true,
+    coreRowsReconcileReadOnly:true,
+    transitionLeaseWaitedOut:true,
+    otherAccountNeverBlocked:true,
+    extraButton:false,newSql:false};
+})();
+
+window.__v1077={
+  ambiguousFreshStartReconciled1077:true,
+  unknownFreshStartKeepsSaveBlocked1077:true,
+  freshStartPendingSurvivesReload1077:true,
+  unknownFreshStartPresenceStopped1077:true,
+  coinsOnce1077:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1077:true};

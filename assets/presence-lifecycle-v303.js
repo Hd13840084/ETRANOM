@@ -87,9 +87,12 @@ if(typeof doResetSave==='function'){
   doResetSave=async function(){
     stopPresence303();
     await _doResetSave303();
-    /* Success reloads the page; returning means the delete failed
-       and the hero/channel are still alive, so restore presence. */
-    if(typeof currentUser!=='undefined'&&currentUser&&
+    /* Success reloads the page; returning with the fresh-start
+       flag cleared means the delete definitively failed and the
+       hero/channel are still alive, so restore presence. An
+       unknown outcome (v1077) keeps the flag and presence off. */
+    if(!window.__etranomFreshStart&&
+        typeof currentUser!=='undefined'&&currentUser&&
         typeof presenceChannel!=='undefined'&&presenceChannel){
       presenceActive303=true;window.__presenceActive1040=true;
       clearHeartbeat303();
@@ -117,4 +120,5 @@ window.__presenceLifecycle303={
   singleHeartbeat:true,coalescedStart:true,
   blocksRealtimeWhenStopped:true,staleChannelDropped:true,
   failedFreshStartRestores:true,
+  unknownFreshStartPresenceStopped1077:true,
   newSql:false,extraButton:false,richCityDesignApplied:false};
