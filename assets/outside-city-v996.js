@@ -2352,7 +2352,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1144|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1145|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -7360,7 +7360,11 @@ v1022 Eron bridges still warped/unnatural, too few,
     try{
       if(typeof cachedSession1030!=='function')return null;
       const ses=cachedSession1030();
+      /* v1145 a cached session of ANOTHER account must never
+         register this hero's purchase to that account */
       if(ses&&ses.access_token&&
+         (typeof currentUser==='undefined'||!currentUser||
+          (ses.user&&ses.user.id===currentUser.id))&&
          (!ses.expires_at||ses.expires_at*1000>Date.now()+5000))
         return ses.access_token;
     }catch(e){}
@@ -7403,15 +7407,27 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(bodyErr1054&&r.status!==204)
         return{data:null,error:new Error(
           'timeout: response body incomplete')};
-      if(!r.ok)return{data:null,error:new Error(
-        (j&&(j.message||j.msg))||('HTTP '+r.status))};
+      if(!r.ok){const e1145=new Error(
+        (j&&(j.message||j.msg))||('HTTP '+r.status));
+        e1145.status1145=r.status;
+        e1145.code1145=j&&(j.code||j.error_code)||'';
+        return{data:null,error:e1145}}
       return{data:j,error:null};
     }finally{if(t)clearTimeout(t)}
   }
   async function realFlush1044(){
     window.__instantFlush1044=true;
     try{
-      if(typeof saveCloudNow!=='function')return;
+      if(typeof saveCloudNow!=='function')return false;
+      /* v1145 the flush used to report done while the account
+         read still blocked the cloud save, so the claim retry
+         met the same stale cloud coins/save and rolled back
+         for good: wait the account read out, then prove the
+         save landed before retrying the purchase */
+      for(let i1145=0;i1145<200&&
+          typeof currentUser!=='undefined'&&currentUser&&
+          window.__accountPending1033===currentUser.id;i1145++)
+        await wait1044(100);
       clearTimeout(cloudSaveTimer);
       /* v1058 a flush that stops waiting after 3s is not real:
          the base save drops a non-keepalive call while a longer
@@ -7419,14 +7435,19 @@ v1022 Eron bridges still warped/unnatural, too few,
          claim retry met the same insufficient cloud coins. Wait
          the running save out, then carry the latest state; if a
          parallel flight started meanwhile, go again. */
+      let landed1145=false;
       for(let round1058=0;round1058<6;round1058++){
         for(let i=0;i<300&&typeof cloudSaving!=='undefined'&&
             cloudSaving;i++)await wait1044(100);
-        await saveCloudNow();
-        if(typeof cloudSaving==='undefined'||!cloudSaving)
+        landed1145=await saveCloudNow()===true;
+        if(landed1145&&
+           (typeof cloudSaving==='undefined'||!cloudSaving))
           break;
+        if(!landed1145)await wait1044(700);
       }
-    }catch(e){}finally{window.__instantFlush1044=false}
+      return landed1145;
+    }catch(e){return false}
+    finally{window.__instantFlush1044=false}
   }
   /* flush-before-action never blocks a tap again */
   if(typeof houseFlush255==='function'){
@@ -7673,6 +7694,10 @@ v1022 Eron bridges still warped/unnatural, too few,
        legacySave.ashCityV150)
       legacySave.ashCityV150.coins=S.coins;
     hud();save();
+    /* v1145 ownership+coins on disk in the same frame, so a
+       reload/close right after the tap cannot lose them */
+    try{if(typeof flushLocalSave1046==='function')
+      flushLocalSave1046(true)}catch(e){}
   }
   function rollback1044(d,p,cost,msg,keepPending1058){
     /* v1058 the insufficient-coins flush-retry rolls back only
@@ -7769,7 +7794,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           if(window.__accountPending1033===uid&&
              /insufficient coins|cloud save missing/i.test(msg))
             continue; /* v1057 account read still landing: local earnings cannot flush yet, so this is not a definitive refusal; keep the instant plot/carpenter choice and confirm behind the hero instead of rolling back */
-          if(/insufficient coins/i.test(msg)){
+          if(/insufficient coins|cloud save missing/i.test(msg)){
             /* earnings not flushed yet: roll back, flush for
                real, retry, reapply only on success. v1058: a
                house plan chosen at the carpenter while this
@@ -7785,7 +7810,19 @@ v1022 Eron bridges still warped/unnatural, too few,
               S.houseBuild.plot===p?
               JSON.parse(JSON.stringify(S.houseBuild)):null;
             rollback1044(d,p,cost,null,true);
-            await realFlush1044();
+            const flushed1145=await realFlush1044();
+            if(!flushed1145){
+              /* earnings/save never landed: not a refusal,
+                 put the purchase back and keep confirming */
+              applyClaim1044(d,p,cost,true);
+              if(keepBuild1058){
+                S.houseBuild=keepBuild1058;
+                if(typeof houseSyncLegacy255==='function')
+                  houseSyncLegacy255();
+                hud();save();
+              }
+              continue;
+            }
             if(typeof currentUser==='undefined'||!currentUser||
                currentUser.id!==uid)return;
             const r2=await rpc1044(
@@ -7851,11 +7888,14 @@ v1022 Eron bridges still warped/unnatural, too few,
           if(/not active|bad plot/i.test(msg))
             return rollback1044(d,p,cost,
               'این زمین فعلاً فعال نیست؛ سکه‌ات برگشت.');
-          if(/cloud save missing|not authenticated/i.test(msg))
+          if(/not authenticated/i.test(msg))
             return rollback1044(d,p,cost,
               'خرید ثبت نشد؛ سکه‌ات برگشت. یک بار وارد حساب شو و دوباره بزن.');
           if(!transient1044(r.error))
             return rollback1044(d,p,cost,
+              /PGRST202|does not exist|permission denied/i.test(
+                msg+' '+(r.error.code1145||''))?
+              'خرید در سرور ثبت نشد؛ سکه‌ات برگشت. تابع خرید روی سرور پاسخ نداد، دوباره بزن.':
               'خرید ثبت نشد؛ سکه‌ات برگشت، دوباره بزن.');
         }catch(e){
           if(!transient1044(e))
@@ -7875,8 +7915,12 @@ v1022 Eron bridges still warped/unnatural, too few,
         return toast('برای خرید قطعه باید آنلاین و وارد حساب باشی.');
       const mine=typeof myPlot==='function'?myPlot():S.plot;
       if(mine&&mine.district===d&&mine.plot===p){
-        if(!window.__instantPending1044&&
-           typeof showCarpenter==='function')
+        /* v1145 a pending purchase whose confirm flight died
+           (reload/tab switch) re-kicks registration on tap
+           instead of silently doing nothing */
+        if(window.__instantPending1044)
+          confirm1044(d,p,houseCost(1),currentUser.id);
+        else if(typeof showCarpenter==='function')
           showCarpenter(d,p);
         return Promise.resolve();
       }
@@ -7889,6 +7933,11 @@ v1022 Eron bridges still warped/unnatural, too few,
         return toast('این قطعه گرفته شده است؛ قطعهٔ خالی دیگری را انتخاب کن.');
       const cost=houseCost(1);
       if(S.coins<cost)return toast('سکه کافی نیست.');
+      /* v1145 claim stamps the shared house-flow key so the
+         blow-through second tap cannot choose a house, but
+         the claim tap itself is never eaten by an earlier
+         house-flow tap (see wrap below) */
+      try{if(window.__houseFlow1096)window.__houseFlow1096()}catch(e){}
       window.__instantPending1044=1;
       try{localStorage.setItem(PEND1044,JSON.stringify(
         {uid:currentUser.id,d,p,cost,at:Date.now(),owner1064:tab1064,leaseUntil1064:Date.now()+20000,
@@ -8778,7 +8827,7 @@ v1022 Eron bridges still warped/unnatural, too few,
   if(typeof window!=='undefined')
     window.__houseFlow1096=
       ()=>doubleTap1088('houseFlow1096:');
-  wrapShared1092('claimPlot','houseFlow1096:');
+  wrapLocal1089('claimPlot',(d,p)=>d+':'+p); /* v1145 own key: a buy tap right after another house-flow tap was silently eaten and the purchase never registered */
   const owned1087=item=>{
     if(typeof S==='undefined'||!item)return 0;
     if(item==='skin')return S.skin||0;
@@ -10635,8 +10684,36 @@ v1022 Eron bridges still warped/unnatural, too few,
     window[name1072]=function(...a1072){
       if(window.__accountTransition1071||
          window.__etranomFreshStart||
-         window.__accountTransitionActive1072())
+         window.__accountTransitionActive1072()){
+        /* v1145 a plot-buy tap during another tab's short
+           account-transition lease was silently dropped and
+           never registered: hold this one tap and land it
+           by itself when the lease clears */
+        if(name1072==='claimPlot'&&
+           !window.__etranomFreshStart&&
+           !window.__claimQueued1145){
+          window.__claimQueued1145=true;
+          const uid1145=uid1072();
+          if(typeof toast==='function')
+            toast('🏡 خرید قطعه نگه داشته شد؛ چند ثانیه دیگر خودش ثبت می‌شود.');
+          let tries1145=0;
+          const retry1145=()=>{
+            if(window.__etranomFreshStart||
+               (uid1145&&uid1072()!==uid1145)){
+              window.__claimQueued1145=false;return}
+            if(window.__accountTransition1071||
+               window.__accountTransitionActive1072()){
+              if(++tries1145<40)
+                setTimeout(retry1145,1000);
+              else window.__claimQueued1145=false;
+              return}
+            window.__claimQueued1145=false;
+            prev1072(...a1072);
+          };
+          setTimeout(retry1145,1000);
+        }
         return Promise.resolve(null);
+      }
       return prev1072(...a1072);
     };
   }
