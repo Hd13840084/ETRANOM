@@ -42,7 +42,7 @@
   }
   function groundScale1229(cam){
     const bpw=(cam.z||1)*((typeof DPR!=='undefined'&&DPR)||1);
-    return bpw<.42?.5:bpw<.55?.75:1} /* v1231 live centre ground soft: full-res ground cache from .55 backing/world px, no .75 stretch at the .62 sharp start */
+    return 1} /* v1232 live v1231 centre platform/cliff soft painterly + e spikes: scale bucket flips rebuilt the 2048 ground cache and .75 stretch softened centre; ground cache always full-res sharp, one key per plate */
   function drawPlateGround(img,bg,cam){
     const _gt1229=performance.now();
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
@@ -58,8 +58,7 @@
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(2048,vx+cam.viewW),
           iy1=Math.min(2027,vy+cam.viewH);
-    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-    /* v1231 nearest-neighbour ground blit aliased/softened cobble at centre; medium resample of the full cache stays sharp */
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* v1232 centre platform/cliff sharp resample of full cache */
     const gs1229=groundScale1229(cam);
     if(ix1>ix0&&iy1>iy0)
       x.drawImage(cachedGround(img,gs1229),ix0*gs1229,iy0*gs1229,

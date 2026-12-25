@@ -648,6 +648,11 @@ function drawLivingMonster(e){const def=e.def,size=118+(e.slot%4)*10,moving=e.st
   else if(e.state==='eat')label(e.x,e.y-size-14,'🌿','#9fe8a8',18,true);
   if(dist(e.x,e.y,hero.x,hero.y)<430)label(e.x,e.y-size+8,def.name,'#ffb3b3',17)}
 function drawBossGateDoor(px,py,title,color){
+  /* v1232 live v1231 stray purple dashed filled ellipse on empty
+     road persisting reload: this boss-gate ring drew always, far
+     from the hero and detached from any drawn arch. Ring+label
+     only inside interact approach range, like the lair ring. */
+  if(typeof hero!=='undefined'&&dist(hero.x,hero.y,px,py)>=430)return;
   /* v579 integrated stone arch entrance + golden ring only;
      no separate rectangular door shape (Eron locked rule). */
   /* v829 duplicate procedural arch deleted; plate gate + ring only */

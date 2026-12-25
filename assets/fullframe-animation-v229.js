@@ -72,20 +72,31 @@ function drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,sty
      the backing scale bucket; gait/body size unchanged. */
   const bpw1229=((typeof viewBox!=='undefined'&&viewBox&&viewBox.z)||1)*
     ((typeof DPR!=='undefined'&&DPR)||1);
-  const bs1229=bpw1229<.42?.5:bpw1229<.55?.75:1; /* v1231 live centre hero soft: full-res band cache from .55 backing/world px */
+  const bs1229=1; /* v1232 live v1231 e spikes 22-57 once115 + centre soft: backing-scale bucket flips (.5/.75/1) invalidated every band canvas at once and rebuilt in bursts; band cache is always full-res sharp, one key per body/phase */
   const key=(img.src||'')+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+
     qw1228+'|'+qh1228+'|'+ph16+'|'+(moving?1:0)+
     (run?1:0)+'|'+leanQ1193+'|'+style+'|'+groundQ1193+'|'+bs1229;
   let cv=_bodyBandCache1180.get(key);
   const prof1228=window.__bandProfile1228||(window.__bandProfile1228={builds:0,hits:0});
   if(cv){prof1228.hits++;_bodyBandCache1180.delete(key);_bodyBandCache1180.set(key,cv)}
-  if(!cv){prof1228.builds++;cv=document.createElement('canvas');
+  if(!cv){/* v1232 entity spike root: entering a crowd built a burst
+     of 16-band canvases in one frame (e115). At most 2 builds per
+     16ms; excess misses draw the exact bands direct (no canvas
+     alloc) and build on a later frame, gait/phase unchanged. */
+    const _now1232=typeof performance!=='undefined'?performance.now():0;
+    if(_now1232-(prof1228._win1232||0)>=16){prof1228._win1232=_now1232;prof1228._n1232=0}
+    if((prof1228._n1232=(prof1228._n1232||0)+1)>2){
+      prof1228.deferred1232=(prof1228.deferred1232||0)+1;
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+      return drawBodyBandsCore1180(img,sx,sy,sw,sh,dx,dy,dw,dh,ph16/8,
+        moving,run,leanQ1193,style,null,groundQ1193)}
+    prof1228.builds++;cv=document.createElement('canvas');
     const pad=Math.ceil(qw1228*.16+Math.abs(leanQ1193)+8);
     cv.width=Math.ceil((qw1228+pad*2)*bs1229);
     cv.height=Math.ceil((qh1228+groundQ1193+10)*bs1229);
     cv._pad=pad;cv._qw=qw1228;cv._qh=qh1228;cv._bs1229=bs1229;
     const g=cv.getContext('2d');g.scale(bs1229,bs1229);
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium'; /* v1232 band build cost */
     drawBodyBandsCore1180(img,sx,sy,sw,sh,pad,5,qw1228,qh1228,ph16/8,
       moving,run,leanQ1193,style,g,groundQ1193);
     while(_bodyBandCache1180.size>=512)
