@@ -1155,6 +1155,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(d===1&&Math.abs(px-1000)<46&&py>2158&&py<2374)return false;
     /* v1138 viewing deck walkable over the falls pool edge, water beside it closed */
     if(d===2&&Math.abs(px-5096)<46&&py>2158&&py<2330)return false;
+    /* v1154 pier deck walkable over the shore water, water beside it closed */
+    if(d===6&&Math.abs(px-21480)<46&&py>2158&&py<2374)return false;
     return Math.abs(py-(r.y+CANAL_Y))<canalHalf997(px,d)&&
       !onBridge996(px,py);
   }
@@ -2352,7 +2354,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1153|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1154|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -5188,6 +5190,133 @@ v1022 Eron bridges still warped/unnatural, too few,
         x.beginPath();x.moveTo(px,sy-6);x.lineTo(px+18,sy-6);x.stroke();}
       for(const px of[sx-62,sx+62]){x.fillStyle='#5d4022';x.fillRect(px-7,sy+16,14,16);}
       x.restore();},220,110,26);
+
+    /* v1154 region 6 (shore & pier) deep identity, north bank:
+       walkable pier over water, lighthouse living beam, bobbing
+       boat, gulls, crates, fishing nets, sign; separate depth
+       entities, foundation/contact/exact collision, existing
+       interact, no extra button */
+    const shoreT1154=()=>Date.now()/1000;
+    /* sandy shore strip with shells, walkable */
+    push(21796,2196,()=>{x.save();
+      x.fillStyle='rgba(232,214,164,.75)';x.beginPath();
+      x.ellipse(21796,2204,430,64,0,0,7);x.fill();
+      for(let i=0;i<26;i++){const px=21440+((i*83)%720),py=2176+((i*37)%52);
+        x.fillStyle=i%3?'#fff2dc':'#f2c8b8';x.beginPath();
+        x.ellipse(px,py,7,4.5,(i%5)*.4,0,7);x.fill();
+        x.strokeStyle='rgba(160,110,80,.5)';x.lineWidth=1.4;x.stroke();}
+      x.restore();},920,180,18);
+    /* pier deck over the water: planks, posts, rope, lantern */
+    push(21480,2374,()=>{const t=shoreT1154();x.save();
+      x.fillStyle='rgba(10,30,44,.35)';x.beginPath();
+      x.ellipse(21480,2386,86,16,0,0,7);x.fill();
+      for(const px of[21442,21518])for(const py of[2196,2280,2360]){
+        x.fillStyle='#5d4022';x.fillRect(px-7,py-26,14,58);
+        x.fillStyle='rgba(190,230,255,.55)';x.beginPath();
+        x.ellipse(px,py+34,20,5,0,0,7);x.fill();}
+      x.fillStyle='#8a6236';x.fillRect(21436,2158,88,216);
+      x.strokeStyle='rgba(43,30,16,.55)';x.lineWidth=2.4;
+      for(let py=2174;py<2374;py+=24){x.beginPath();
+        x.moveTo(21436,py);x.lineTo(21524,py);x.stroke();}
+      x.strokeStyle='#c8a86a';x.lineWidth=3;
+      for(const px of[21442,21518]){x.beginPath();x.moveTo(px,2170);
+        x.quadraticCurveTo(px+((px<21480)?-6:6),2264,px,2358);x.stroke();}
+      const gl=.5+Math.sin(t*3.1)*.14;
+      x.fillStyle='rgba(255,196,96,'+(.28+gl*.3)+')';x.beginPath();
+      x.arc(21518,2196,30,0,7);x.fill();
+      x.fillStyle='#3a2c1c';x.fillRect(21508,2178,20,26);
+      x.fillStyle='#ffd75e';x.fillRect(21512,2183,12,16);
+      x.restore();},220,300,30);
+    /* moored boat bobbing beside the pier, hull solid */
+    push(21636,2320,()=>{const t=shoreT1154(),bob=Math.sin(t*1.5)*3.4,
+        rock=Math.sin(t*1.1)*.03;x.save();x.translate(21636,2320+bob);x.rotate(rock);
+      x.fillStyle='rgba(10,30,44,.35)';x.beginPath();x.ellipse(0,30,86,13,0,0,7);x.fill();
+      x.fillStyle='#7a4e2a';x.beginPath();
+      x.moveTo(-82,-6);x.quadraticCurveTo(0,44,82,-6);x.lineTo(64,-22);
+      x.lineTo(-64,-22);x.closePath();x.fill();
+      x.fillStyle='#96683a';x.fillRect(-64,-26,128,10);
+      x.strokeStyle='rgba(43,30,16,.5)';x.lineWidth=2.4;
+      for(const py of[-2,12]){x.beginPath();x.moveTo(-72,py);
+        x.quadraticCurveTo(0,py+22,72,py);x.stroke();}
+      x.fillStyle='#5d4022';x.fillRect(-4,-118,8,96);
+      x.fillStyle='#f2e6cc';x.beginPath();
+      x.moveTo(6,-114);x.quadraticCurveTo(58,-72,6,-30);x.closePath();x.fill();
+      x.strokeStyle='rgba(120,96,60,.6)';x.stroke();
+      x.fillStyle='#c84e3c';x.beginPath();
+      x.moveTo(-4,-118);x.lineTo(-34,-108+Math.sin(t*4)*3);x.lineTo(-4,-98);
+      x.closePath();x.fill();
+      x.restore();
+      if(dist(hero.x,hero.y,21636,2320)<320)label999(21636,2178,'⛵ قایق اسکله','#c8ecff',17,true);
+    },240,220,34);
+    /* lighthouse: stone tower, living rotating beam, door step open */
+    push(22120,2104,()=>{const sx=22120,sy=2104,t=shoreT1154();x.save();
+      const ba=t*.55;
+      x.save();x.translate(sx,sy-238);x.rotate(ba);
+      const grd=x.createLinearGradient(0,0,340,0);
+      grd.addColorStop(0,'rgba(255,230,150,.34)');grd.addColorStop(1,'rgba(255,230,150,0)');
+      x.fillStyle=grd;x.beginPath();x.moveTo(0,0);x.lineTo(340,-44);x.lineTo(340,44);
+      x.closePath();x.fill();x.restore();
+      x.fillStyle='rgba(20,16,10,.34)';x.beginPath();x.ellipse(sx,sy+24,104,19,0,0,7);x.fill();
+      x.fillStyle='#e8e0d0';x.beginPath();
+      x.moveTo(sx-72,sy+20);x.lineTo(sx-46,sy-208);x.lineTo(sx+46,sy-208);x.lineTo(sx+72,sy+20);
+      x.closePath();x.fill();
+      x.fillStyle='#c84e3c';
+      for(const py of[-176,-104,-32]){const ww=52+(py+208)*.11;
+        x.beginPath();x.moveTo(sx-ww,sy+py);x.lineTo(sx+ww,sy+py);
+        x.lineTo(sx+ww+5,sy+py+34);x.lineTo(sx-ww-5,sy+py+34);x.closePath();x.fill();}
+      x.fillStyle='#5d4022';x.beginPath();
+      x.moveTo(sx-24,sy+20);x.lineTo(sx-24,sy-50);x.quadraticCurveTo(sx,sy-72,sx+24,sy-50);
+      x.lineTo(sx+24,sy+20);x.closePath();x.fill();
+      x.fillStyle='#3a2c1c';x.fillRect(sx-34,sy-262,68,54);
+      x.fillStyle='#ffe9a8';x.fillRect(sx-24,sy-252,48,34);
+      x.strokeStyle='#3a2c1c';x.lineWidth=3;x.strokeRect(sx-24,sy-252,48,34);
+      x.fillStyle='#8a2e22';x.beginPath();
+      x.moveTo(sx-46,sy-262);x.quadraticCurveTo(sx,sy-312,sx+46,sy-262);
+      x.closePath();x.fill();
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<400)label999(sx,sy-348,'🗼 فانوس دریایی ساحل','#ffe9a8',18,true);
+    },760,470,40);
+    /* crates, barrels and fishing net on the shore, solid */
+    for(const cr of[[21852,2052],[21928,2076],[21776,2084]])
+      push(cr[0],cr[1],()=>{const px=cr[0],py=cr[1];x.save();
+        x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+30,46,11,0,0,7);x.fill();
+        x.fillStyle='#96683a';x.fillRect(px-36,py-34,72,62);
+        x.strokeStyle='#5d4022';x.lineWidth=3.4;x.strokeRect(px-36,py-34,72,62);
+        x.beginPath();x.moveTo(px-36,py-34);x.lineTo(px+36,py+28);
+        x.moveTo(px+36,py-34);x.lineTo(px-36,py+28);x.stroke();
+        x.restore();},140,130,26);
+    push(22004,2244,()=>{const t=shoreT1154();x.save();
+      x.fillStyle='rgba(20,16,10,.28)';x.beginPath();x.ellipse(22004,2268,84,13,0,0,7);x.fill();
+      x.strokeStyle='rgba(210,200,170,.85)';x.lineWidth=1.8;
+      for(let i=0;i<7;i++){x.beginPath();x.moveTo(21936+i*23,2204);
+        x.quadraticCurveTo(21936+i*23+Math.sin(t*1.4+i)*3,2236,21936+i*23,2264);x.stroke();}
+      for(let i=0;i<4;i++){x.beginPath();x.moveTo(21936,2210+i*17);
+        x.quadraticCurveTo(22004,2222+i*17,22072,2210+i*17);x.stroke();}
+      x.fillStyle='#c84e3c';
+      for(let i=0;i<5;i++){x.beginPath();x.arc(21944+i*30,2204,5,0,7);x.fill();}
+      x.restore();},210,130,24);
+    /* living gulls circling the pier */
+    push(21760,1960,()=>{const t=shoreT1154();x.save();
+      for(let i=0;i<6;i++){const a=t*.32+i*1.05,
+          px=21760+Math.cos(a)*(150+i*26),py=1960+Math.sin(a)*44-i*9,
+          flap=Math.sin(t*6+i*1.7)*8;
+        x.strokeStyle='#f4f6f8';x.lineWidth=4;x.lineCap='round';
+        x.beginPath();x.moveTo(px-17,py-flap);
+        x.quadraticCurveTo(px-6,py+3,px,py);
+        x.quadraticCurveTo(px+6,py+3,px+17,py-flap);x.stroke();
+        x.fillStyle='#f4f6f8';x.beginPath();x.ellipse(px,py+2,8,4,0,0,7);x.fill();
+        x.fillStyle='#e8a83c';x.beginPath();x.arc(px+9,py,2.6,0,7);x.fill();}
+      x.restore();},640,220,20);
+    /* shore sign, carved text, solid posts */
+    push(21384,2126,()=>{const bx=21384,by=2126;x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(bx,by+16,58,12,0,0,7);x.fill();
+      x.fillStyle='#6e4c28';x.fillRect(bx-54,by-58,11,72);x.fillRect(bx+43,by-58,11,72);
+      x.fillStyle='#8a6236';x.fillRect(bx-74,by-128,148,78);
+      x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;x.strokeRect(bx-74,by-128,148,78);
+      x.fillStyle='#ffe9a8';x.textAlign='center';x.font='800 18px Vazirmatn,Tahoma';
+      x.fillText('ساحل و اسکله',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
+      x.fillText('قایق‌ها در آب می‌رقصند',bx,by-74);x.fillText('فانوس راه را نشان می‌دهد',bx,by-56);
+      x.restore();},210,190,24);
     push(W/2,H-518,()=>{
       drawHouse996(16,W/2,H-400,null,null,'ground');
     },360,400,118);
@@ -5954,6 +6083,16 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(Math.abs(px-17956)<54&&py>2232&&py<2300)return true;
     if(Math.abs(px-18292)<54&&py>2174&&py<2242)return true;
     if(Math.abs(px-18336)<80&&py>2044&&py<2100)return true;
+    /* v1154 shore pieces solid exactly where drawn: lighthouse
+       tower (door step open), sign posts, boat hull, crates, net
+       posts; pier deck and sandy shore walkable, water beside closed */
+    if(Math.abs(px-22120)<70&&Math.abs(px-22120)>28&&py>1930&&py<2128)return true;
+    if(dist(px,py,21335,2126)<15||dist(px,py,21433,2126)<15)return true;
+    if(Math.abs(px-21636)<80&&py>2292&&py<2352)return true;
+    if(Math.abs(px-21852)<40&&py>2020&&py<2084)return true;
+    if(Math.abs(px-21928)<40&&py>2044&&py<2108)return true;
+    if(Math.abs(px-21776)<40&&py>2052&&py<2116)return true;
+    if(dist(px,py,21936,2236)<14||dist(px,py,22072,2236)<14)return true;
     if(dist(px,py,W/2+181,H-1404)<15||
        dist(px,py,W/2+241,H-1404)<15)return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
@@ -6331,6 +6470,9 @@ v1022 Eron bridges still warped/unnatural, too few,
     consider({type:'outsideFarm1153',x:17384,y:2126,
       label:'🌾 دشت و مزرعه و آسیاب بادی'},
       dist(hero.x,hero.y,17384,2126),200,15);
+    consider({type:'outsideShore1154',x:21384,y:2126,
+      label:'⚓ ساحل و اسکله و فانوس دریایی'},
+      dist(hero.x,hero.y,21384,2126),200,15);
     consider({type:'jobTower844',x:TX-34,y:TY+14,
       label:'🗼 ورود به برج تغییر شغل'},
       dist(hero.x,hero.y,TX-34,TY+14),200,0);
@@ -6558,6 +6700,17 @@ v1022 Eron bridges still warped/unnatural, too few,
       '<br>آبشخور: '+compass996(18336,2072)+'</div>'+
       closeBtn);
   }
+  function panelShore1154(){
+    openPanel('<h2>⚓ ساحل و اسکله</h2><div class="sub">'+
+      'اسکلهٔ چوبی روی آب، قایق موج‌خور، فانوس دریایی با نور '+
+      'چرخان، تور ماهیگیری و مرغ‌های دریایی کنار ساحل است.</div>'+IT+
+      'مأموریت نگهبان محله: سه صدف درخشان از شن‌های ساحل '+
+      'برای فانوس بیاور؛ روی اسکله تا انتها برو.'+
+      '<br>فانوس دریایی: '+compass996(22120,2104)+
+      '<br>قایق: '+compass996(21636,2320)+
+      '<br>تور ماهیگیری: '+compass996(22004,2244)+'</div>'+
+      closeBtn);
+  }
   if(typeof findNear==='function'){
     const prevNear996=findNear;
     findNear=function(){
@@ -6594,6 +6747,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       if(near.type==='outsideFarm1153'){
         hero.actionT=.45;panelFarm1153();return;
+      }
+      if(near.type==='outsideShore1154'){
+        hero.actionT=.45;panelShore1154();return;
       }
       if(near.type==='outsideQuarterKeeper996'){
         hero.actionT=.45;panelKeeper996(near.keeper);return;
