@@ -2129,6 +2129,29 @@ v1022 Eron bridges still warped/unnatural, too few,
     x.strokeStyle='#ffd75e';x.lineWidth=3.4;
     path();x.stroke();x.restore();
   }
+  /* v1106 live v1105: a gold ring sat detached on the road
+     separate from the hero (also NE of him after reload), and
+     the click destination read as a second floating oval
+     while walking. Root: every entrance ring drew from 190px
+     away -- hero still three ring-radii off, ring alone on
+     the road with nothing in it. A threshold ring now draws
+     only once the hero's feet are essentially at that real
+     entrance (inside rad+58), under/around him at the door
+     or gate; interact button range is unchanged. The
+     destination marker is a small ring with a centre dot,
+     unmistakably a target, never a bare oval. */
+  function thresholdRing1106(px,py,rad){
+    const r1106=rad||54;
+    if(dist(hero.x,hero.y,px,py)<r1106+58)
+      ring996(px,py,r1106);
+  }
+  function destRing1106(px,py){
+    ring996(px,py,22);
+    x.save();x.fillStyle='#ffd75e';x.beginPath();
+    x.arc(px,py,4.5,0,7);x.fill();
+    x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=2;x.stroke();
+    x.restore();
+  }
   function shadow996(g,cx,base,w){
     /* v1001 strong directional contact shadow from the real
        diamond base: the building visibly sits in the ground */
@@ -3309,8 +3332,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         label999(q.x+170,q.y+signDy1020-6,
           '🏡 قطعه '+fa(p)+' — خالی','#fff2c4',18,true);
         const gateY1020=q.y+(q3Fence1020?170:250);
-        if(dist(hero.x,hero.y,q.x,gateY1020)<190)
-          ring996(q.x,gateY1020,54);
+        thresholdRing1106(q.x,gateY1020,54);
       }
       return;
     }
@@ -3387,8 +3409,8 @@ v1022 Eron bridges still warped/unnatural, too few,
             '🏡 '+(st.occ&&st.occ.hero_name?
               st.occ.hero_name+' — ':''))+
             HOUSE_TYPES[st.type-1],'#ffe9a8',20,true);
-        if(drawn&&dist(hero.x,hero.y,ex,base+52)<190&&
-           hero.y>base-70)ring996(ex,base+52,54);
+        if(drawn&&hero.y>base-70)
+          thresholdRing1106(ex,base+52,54);
       }
     }
   }
@@ -3607,7 +3629,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const e=entrance996(d);
       for(const p of entranceProps996(d))pushProp(p);
       push(e.x,e.y+56,()=>{
-        if(dist(hero.x,hero.y,e.x,e.y)<190)ring996(e.x,e.y+56,54);
+        thresholdRing1106(e.x,e.y+56,54);
         if(dist(hero.x,hero.y,e.x,e.y)<520)
           label999(e.x,e.y-190,'🏡 منطقه خانه '+fa(d)+' — '+
             DISTRICTS[d-1][0]+' — ۱۰ زمین فعال','#ffe9a8',22,true);
@@ -3643,8 +3665,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         const qe=quarterEntrance996(d,q);
         for(const p of props996(d,q))pushProp(p);
         push(qe.x,qe.y+56,()=>{
-          if(dist(hero.x,hero.y,qe.x,qe.y+56)<190)
-            ring996(qe.x,qe.y+56,54);
+          thresholdRing1106(qe.x,qe.y+56,54);
           if(dist(hero.x,hero.y,qe.x,qe.y)<480)
             label999(qe.x,qe.y-208,'🏡 محله '+fa(q)+' — '+
               (quartersApi&&quartersApi.names?
@@ -3658,8 +3679,8 @@ v1022 Eron bridges still warped/unnatural, too few,
         push(a.x,a.baseY,()=>{
           const drawn=drawHouse996(a.type,a.x,a.baseY,null,
             null,'body');
-          if(drawn&&dist(hero.x,hero.y,a.ring.x,a.ring.y)<190&&
-             hero.y>a.ring.y-190)ring996(a.ring.x,a.ring.y,54);
+          if(drawn&&hero.y>a.ring.y-190)
+            thresholdRing1106(a.ring.x,a.ring.y,54);
           if(drawn&&dist(hero.x,hero.y,a.x,a.baseY)<560)
             label999(a.x,a.baseY-a.h-16,'🏛️ '+a.name,
               '#ffe9a8',21,true);
@@ -3684,8 +3705,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     },340,680,118);
     push(TX-30,TY,()=>{
       const drawn=drawHouse996(13,TX-30,TY,null,null,'body');
-      if(drawn&&dist(hero.x,hero.y,TX-34,TY+14)<190&&
-         hero.y>TY-190)ring996(TX-34,TY+14,76);
+      if(drawn&&hero.y>TY-190)
+        thresholdRing1106(TX-34,TY+14,76);
       if(drawn&&dist(hero.x,hero.y,TX,TY)<560)
         label999(TX-30,TY-geom996(13).h-20,'🗼 برج تغییر شغل و ارتقا',
           '#ffd75e',24,true);
@@ -3697,8 +3718,8 @@ v1022 Eron bridges still warped/unnatural, too few,
       const geo=geom996(14);
       const drawn=drawHouse996(14,WX,WY,null,null,'body');
       const ex=WX+(geo.entrance-.5)*geo.w;
-      if(drawn&&dist(hero.x,hero.y,ex,WY+47)<190&&hero.y>WY-190)
-        ring996(ex,WY+47,58);
+      if(drawn&&hero.y>WY-190)
+        thresholdRing1106(ex,WY+47,58);
       if(drawn&&dist(hero.x,hero.y,WX,WY)<560)
         label999(WX,WY-geo.h-18,'🪚 کارگاه نجار و معمار بیرون شهر',
           '#ffd75e',23,true);
@@ -3711,8 +3732,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(drawn&&dist(hero.x,hero.y,W/2,H-420)<560)
         label999(W/2,H-400-geom996(16).h-20,'🏰 دروازه برگشت به شهر خاکستر',
           '#ffd75e',24,true);
-      if(drawn&&dist(hero.x,hero.y,W/2,H-353)<200)
-        ring996(W/2,H-353,62);
+      if(drawn)thresholdRing1106(W/2,H-353,62);
     },360,400);
     /* v1001 bridge is signposted on the entry avenue itself:
        district 8 canal bridge due north of the return gate */
@@ -4004,7 +4024,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(dest.x>vx0&&dest.x<vx1&&dest.y>vy0&&dest.y<vy1&&
            dist(hero.x,hero.y,dest.x,dest.y)>96)
           rideBridge1026(dest.x,dest.y,
-            ()=>ring996(dest.x,dest.y,26));
+            ()=>destRing1106(dest.x,dest.y));
       }
       if(typeof drawMini==='function'&&
          window.__outsideMiniScene996!=='outside'){
@@ -9626,6 +9646,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
+window.__v1106={thresholdRingOnlyAtEntrance1106:true,noDetachedRoadRing1106:true,destinationMarkerDot1106:true,interactRangeUnchanged1106:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1106:true};
 window.__v1105={labelSafeBand1105:true,bannerNeverOverHud1105:true,npcPlatesShareLabelStack1105:true,labelCollisionAfterClamp1105:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1105:true};
 window.__v1104={propSpriteFullBody1104:true,propFeetOnGround1104:true,blackOvalRootFixed1104:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1104:true};
 window.__v1103={actDispatchNeverPresetsTapKey1103:true,wrappedInteractOwnsTapKey1103:true,pointerClickInlineExactlyOnce1103:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1103:true};

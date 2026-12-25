@@ -3009,7 +3009,16 @@
            (joyVec.x||joyVec.y))){
         let dest994=moveTarget;
         while(dest994.final)dest994=dest994.final;
-        ring959(dest994.x,dest994.y,30);
+        /* v1106 same marker as outside: small ring + centre
+           dot, hides once hero is essentially there, never a
+           bare detached oval on the road */
+        if(dist(hero.x,hero.y,dest994.x,dest994.y)>96){
+          ring959(dest994.x,dest994.y,22);
+          x.save();x.fillStyle='#ffd75e';x.beginPath();
+          x.arc(dest994.x,dest994.y,4.5,0,7);x.fill();
+          x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=2;
+          x.stroke();x.restore();
+        }
       }
       return prevRing994();
     };
