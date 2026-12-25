@@ -9820,19 +9820,21 @@ AREAS.z7_4={solids(px,py){
     clockWatch1210('🛖 کلبهٔ دیده‌بانی برج'));
  }};
 const WALL75=[[220,760,760,820],[1288,760,1828,820],[220,1300,700,1360],[1348,1300,1828,1360]];
-function clockWall(w){return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
+function clockWall(w){const low1214=typeof perfScale!=='undefined'&&perfScale<.62; /* v1214 live v1213 FPS5-7 avg6 worst3-4 final7 root: clock heart wall gears/pillar glow/arena gradients+rings every frame; alternate wall gears, flat glow, flat arena floor, fewer rings under pressure, clock heart gradients/rings adapt */
+  return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
   shadowE((w[0]+w[2])/2,w[3]+16,(w[2]-w[0])/2);
   for(let px=w[0];px<w[2];px+=76){const h=76+hash(px,w[1])*108;
     x.fillStyle=hash(px,9)<.5?'#6b5b45':'#7d6a4e';x.fillRect(px,w[3]-h,72,h);
     x.fillStyle='rgba(255,226,160,.26)';x.fillRect(px,w[3]-h,72,13);
     x.strokeStyle='rgba(44,33,25,.66)';x.lineWidth=3.2;
     x.strokeRect(px+3,w[3]-h+17,66,36);x.strokeRect(px+3,w[3]-47,66,41);
-    drawGearShape(px+36,w[3]-h-18,27,T*.6+px*.02,'#6e5636','#e0bc62');
+    if(!low1214||((px/76)|0)%2===0)drawGearShape(px+36,w[3]-h-18,27,T*.6+px*.02,'#6e5636','#e0bc62');
     x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=7;
     x.beginPath();x.moveTo(px+13,w[3]-h+8);
     x.quadraticCurveTo(px+40,w[3]-h+58,px+24,w[3]-8);x.stroke()}
 }}}
-function clockPillar(px,py,s,seed){return{y:py,x:px,f:()=>{
+function clockPillar(px,py,s,seed){const low1214=typeof perfScale!=='undefined'&&perfScale<.62;
+  return{y:py,x:px,f:()=>{
   shadowE(px,py+13,62*s);
   x.fillStyle='#3a3128';x.beginPath();x.ellipse(px,py+9,66*s,22*s,0,0,7);x.fill();
   x.fillStyle='#574a38';x.beginPath();x.ellipse(px,py+2,54*s,17*s,0,0,7);x.fill();
@@ -9845,25 +9847,29 @@ function clockPillar(px,py,s,seed){return{y:py,x:px,f:()=>{
     x.lineTo(px+35*s,py-(142-k*36)*s);x.stroke()}
   drawGearShape(px,py-118*s,34*s,T*.75+seed,'#6e5636','#e0bc62');
   const f=.5+.5*Math.sin(T*2.8+seed);
-  const g=x.createRadialGradient(px,py-228*s,3,px,py-228*s,62*s);
+  if(low1214){x.fillStyle='rgba(255,214,140,.22)';x.beginPath();x.arc(px,py-228*s,44*s,0,7);x.fill()}
+  else{const g=x.createRadialGradient(px,py-228*s,3,px,py-228*s,62*s);
   g.addColorStop(0,'rgba(255,226,160,'+(.5+.3*f)+')');g.addColorStop(1,'rgba(255,190,90,0)');
-  x.fillStyle=g;x.beginPath();x.arc(px,py-228*s,62*s,0,7);x.fill();
+  x.fillStyle=g;x.beginPath();x.arc(px,py-228*s,62*s,0,7);x.fill()}
   x.fillStyle='#2c2119';x.fillRect(px-23*s,py-258*s,46*s,56*s);
   x.fillStyle='rgba(255,226,160,.95)';x.fillRect(px-16*s,py-251*s,32*s,42*s);
   x.fillStyle='#4e3a2c';x.beginPath();x.moveTo(px-31*s,py-258*s);
   x.lineTo(px,py-288*s);x.lineTo(px+31*s,py-258*s);x.closePath();x.fill();
 }}}
-function clockHeartArena(){return{y:640,x:1024,f:()=>{
+function clockHeartArena(){const low1214=typeof perfScale!=='undefined'&&perfScale<.62;
+  return{y:640,x:1024,f:()=>{
   shadowE(1024,632,346);
   x.fillStyle='#3a3128';x.beginPath();x.ellipse(1024,574,348,128,0,0,7);x.fill();
-  const g=x.createRadialGradient(1024,574,20,1024,574,334);
+  if(low1214){x.fillStyle='#b98f3e'}
+  else{const g=x.createRadialGradient(1024,574,20,1024,574,334);
   g.addColorStop(0,'#f4e8c8');g.addColorStop(.55,'#b98f3e');g.addColorStop(1,'#4a3d2e');
-  x.fillStyle=g;x.beginPath();x.ellipse(1024,574,326,116,0,0,7);x.fill();
+  x.fillStyle=g}
+  x.beginPath();x.ellipse(1024,574,326,116,0,0,7);x.fill();
   x.strokeStyle='#c9a44a';x.lineWidth=7;
   x.beginPath();x.ellipse(1024,574,306,106,0,0,7);x.stroke();
   /* giant clock-face floor: hour marks + turning hands */
   x.fillStyle='#2c2119';
-  for(let k=0;k<12;k++){const a=k*Math.PI/6;
+  for(let k=0;k<12;k+=(low1214?2:1)){const a=k*Math.PI/6;
     x.beginPath();x.ellipse(1024+Math.cos(a)*272,574+Math.sin(a)*92,k%3?7:12,k%3?4:7,a,0,7);x.fill()}
   x.strokeStyle='rgba(44,33,25,.82)';x.lineCap='round';x.lineWidth=11;
   x.beginPath();x.moveTo(1024,574);
@@ -9871,7 +9877,7 @@ function clockHeartArena(){return{y:640,x:1024,f:()=>{
   x.lineWidth=7;x.beginPath();x.moveTo(1024,574);
   x.lineTo(1024+Math.cos(T*3.1)*248,574+Math.sin(T*3.1)*86);x.stroke();
   x.strokeStyle='rgba(255,240,200,.66)';x.lineWidth=4.4;
-  for(let k=0;k<3;k++){const ph=(T*.4+k*.33)%1;
+  for(let k=0;k<(low1214?1:3);k++){const ph=(T*.4+k*.33)%1;
     x.beginPath();x.ellipse(1024,574,44+ph*252,16+ph*84,0,0,7);x.stroke()}
   /* swinging pendulum + gear wings behind the last-second throne */
   const swing=Math.sin(T*1.65)*.42;
@@ -9888,9 +9894,10 @@ function clockHeartArena(){return{y:640,x:1024,f:()=>{
   x.fillStyle='#7d623c';x.fillRect(956,460,136,18);
   x.fillStyle='#e0bc62';x.fillRect(950,450,148,13);
   const f=.5+.5*Math.sin(T*3.1);
-  const hg=x.createRadialGradient(1024,498,3,1024,498,60);
+  if(low1214){x.fillStyle='rgba(255,214,140,.3)';x.beginPath();x.arc(1024,498,42,0,7);x.fill()}
+  else{const hg=x.createRadialGradient(1024,498,3,1024,498,60);
   hg.addColorStop(0,'rgba(255,226,160,'+(.62+.3*f)+')');hg.addColorStop(1,'rgba(255,190,90,0)');
-  x.fillStyle=hg;x.beginPath();x.arc(1024,498,60,0,7);x.fill();
+  x.fillStyle=hg;x.beginPath();x.arc(1024,498,60,0,7);x.fill()}
   x.fillStyle='#fff3cf';x.beginPath();x.arc(1024,498,19,0,7);x.fill();
   x.strokeStyle='rgba(255,243,207,.9)';x.lineWidth=4;
   x.beginPath();x.ellipse(1024,498,36+Math.sin(T*3.1)**2*10,13,0,0,7);x.stroke();
@@ -9898,27 +9905,86 @@ function clockHeartArena(){return{y:640,x:1024,f:()=>{
     label(1024,180,'👑 قلب ساعت شهر — آخرین ثانیهٔ زنده','#ffe9a8',20,true);
 }}}
 const PIL75=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
-const HOUSE75=[[340,1540,1.05],[1700,1540,1],[360,440,.9],[1690,440,.9]];
-const GEAR75=[[760,1120,.85],[1290,1120,.85]];
+/* v1214 Ruined Clock City city-clock heart boss arena main
+   environment: rotating clock-face floor and hands, swinging
+   pendulum, gear wings and last-second throne kept; heart-farers
+   camp, heart-keepers ruins, last-second shrine and heart watch
+   hut, dense clock trees, gear rocks, time crystals and clock
+   lanterns as separate depth entities with foundation, contact
+   shadow and exact footprint. Wall gaps, arena south and
+   branch-path centres stay open; walls, pillars, throne, boss,
+   houses and landmarks closed. Detail/particles view only for
+   FPS. Visible designed boss beside the throne, exact name +
+   health, never name-only. */
+function clockBossGuardian1214(){
+  return{y:560,x:1340,f:()=>{
+    if(typeof livingMonsterDef==='function'&&
+       typeof drawLivingMonster==='function'){
+      drawLivingMonster({def:livingMonsterDef(7,5,9),slot:9,
+        x:1340,y:560,dir:-1,state:'idle',phase:T*.16,alert:0,
+        atkT:0,hpFrac:1});
+    }
+  }};}
+function richClockHeartDetail1214(cam){richGearDetail1210(cam,true)}
+const TREES1214=[[220,320,.95],[360,240,.7],[620,240,.85],[820,240,.65],
+ [1240,240,.65],[1420,240,.85],[1690,180,.7],[1880,320,.9],[240,620,.8],
+ [620,620,.7],[1420,620,.7],[1880,700,.8],[260,980,.65],[1790,980,.65],
+ [240,1180,.75],[1808,1180,.75],[220,1420,.75],[1830,1420,.75],
+ [220,1840,.85],[360,1840,.7],[620,1840,.8],[820,1840,.7],
+ [1240,1840,.7],[1420,1840,.75],[1740,1840,.85],[1880,1760,.7]];
+const ROCKS1214=[[300,980,.6],[1740,980,.6],[300,1500,.6],[1740,1500,.6],
+ [900,1840,.55],[1160,1840,.55],[760,360,.55],[1290,360,.55],
+ [420,980,.55],[1630,980,.6],[640,1760,.5],[1410,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1214=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1180],[1170,1180],[520,1480],[1520,1480],[360,700],[1690,700],
+ [460,620],[1600,620]];
+const CRYSTALS1214=[[520,1400,.95],[1528,1400,.9],[300,600,.85],
+ [1750,660,.85],[300,1240,.7],[1750,1240,.7],[620,1080,.8],[1428,1080,.8]];
+const CRATE1214=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const HOUSE75=[[620,1480,.92],[1428,1480,.92],[620,320,.85],[1428,320,.85]];
+const GEAR75=[[760,1120,.85],[1290,1120,.85],[760,900,.8],[1290,900,.8]];
 AREAS.z7_5={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62)return true;
   for(const w of WALL75)if(px>w[0]&&px<w[2]&&py>w[1]&&py<w[3])return true;
   for(const p of PIL75)if(dist(px,py,p[0],p[1])<48*p[2])return true;
-  if(dist(px,py,1024,498)<74)return true;
-  if(dist(px,py,520,1480)<48||dist(px,py,1520,1480)<48)return true;
+  if(dist(px,py,1024,498)<74)return true; /* throne */
+  if(dist(px,py,1340,560)<72)return true; /* visible boss */
+  for(const t of TREES1214)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1214)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1214)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1214)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1214)if(dist(px,py,c[0],c[1])<58)return true;
   for(const c of GEAR75)if(dist(px,py,c[0],c[1])<50*c[2])return true;
   for(const t of HOUSE75)if(dist(px,py,t[0],t[1])<62*t[2])return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#453b30','rgba(112,94,68,.52)','rgba(76,62,46,.58)',null);
-  timeDust(cam,75);
+  richClockHeartDetail1214(cam);timeDust(cam,75);
   WALL75.forEach(w=>ents.push(clockWall(w)));
   PIL75.forEach((p,k)=>ents.push(clockPillar(p[0],p[1],p[2],k*1.9)));
-  ents.push(clockHeartArena(),clockLamp(520,1480,2.4),clockLamp(1520,1480,4.6),
+  ents.push(clockHeartArena(),clockBossGuardian1214(),
     signPost(900,1460,'قلب ساعت شهر — میدان آخرین ثانیه ↑'),
-    signPost(1240,1080,'کف ساعت شهر ↑'));
+    signPost(1240,1080,'کف ساعت شهر ↑'),
+    signPost(760,1760,'اردوگاه قلب‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ قلب‌بانان →'),
+    signPost(360,620,'زیارتگاه آخرین ثانیه ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی قلب ↑'));
+  TREES1214.forEach((t,k)=>ents.push(clockTree1210(t[0],t[1],t[2],k*1.37+1214)));
+  ROCKS1214.forEach((r,k)=>ents.push(gearPile(r[0],r[1],r[2],k+1224)));
+  CRYSTALS1214.forEach((c,k)=>ents.push(timeCrystal1210(c[0],c[1],c[2],k*2.5+75)));
+  LANTERNS1214.forEach((l,k)=>ents.push(clockLamp(l[0],l[1],k*1.7+210)));
+  CRATE1214.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
   GEAR75.forEach((c,k)=>ents.push(gearPile(c[0],c[1],c[2],k*2.6+14)));
   HOUSE75.forEach((t,k)=>ents.push(ruinedClockHouse(t[0],t[1],t[2],k*3.4+15)));
+  ents.push(clockCamp1210('⛺ اردوگاه قلب‌روان'),
+    clockRuins1210('🏛 ویرانهٔ قلب‌بانان'),
+    clockShrine1210('✦ زیارتگاه آخرین ثانیه'),
+    clockWatch1210('🛖 کلبهٔ دیده‌بانی قلب'));
  }};
 
 

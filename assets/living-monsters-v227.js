@@ -283,6 +283,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [700,1620],[1350,1560],[800,300],[1250,300],[760,1180],[1290,1180]];
       const home1213=homes1213[i%homes1213.length];
       cx=home1213[0];cy=home1213[1]}
+    if(r===7&&zi===5){/* v1214 Clock Heart homes on open
+        ground: entrance/wall gaps/arena south, never arena,
+        walls, pillars, throne, boss, clock trees, gear rocks,
+        time crystals, lanterns, houses or landmark footprints */
+      const homes1214=[[850,1620],[1200,1620],[700,1180],[1350,1180],
+        [1024,1120],[700,980],[1350,980],[760,1420],[1290,1420]];
+      const home1214=homes1214[i%homes1214.length];
+      cx=home1214[0];cy=home1214[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
