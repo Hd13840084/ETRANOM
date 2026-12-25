@@ -166,9 +166,9 @@
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
-      x.scale(84/96,84/96) /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
+      x.scale(80/96,80/96) /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
-      /* v1323 single interior hero draw: hero painted once by index repaint over foreground at exact 84/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
+      /* v1323 single interior hero draw1324: hero painted once by index repaint over foreground at exact 80/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     for(const r of L.g.solids)
       ents.push({y:py862(r[3]),f:()=>depthPiece862(b,r)});
