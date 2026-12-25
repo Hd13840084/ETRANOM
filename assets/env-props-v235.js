@@ -330,10 +330,10 @@ findNear=function(){if(scene==='outside'){
     const gd=dist(hero.x,hero.y,OUT_W/2,OUT_H-420);
     const pq=plotAt(hero.x,hero.y);
     if(pq&&pq.d<360&&pq.d<=gd)return{type:'plot',district:pq.district,plot:pq.plot,
-      x:pq.x,y:pq.y,label:'🏡 '+DISTRICTS[pq.district-1][0]+' — قطعه '+fa(pq.plot)};
+      x:pq.x,y:pq.y,label:'🏡 '+DISTRICTS[pq.district-1][0]+' — قطعه '+plotFa959(pq.district,pq.plot)};
     if(gd<420)return{type:'outsideGate',x:OUT_W/2,y:OUT_H-420,label:'🏰 برگشت به شهر خاکستر'};
     if(pq)return{type:'plot',far:true,tx:pq.x,ty:pq.y+120,
-      label:'🚶 رفتن به قطعه '+fa(pq.plot)+' — '+DISTRICTS[pq.district-1][0]}}
+      label:'🚶 رفتن به قطعه '+plotFa959(pq.district,pq.plot)+' — '+DISTRICTS[pq.district-1][0]}}
   return _findNear235()};
 /* v555 second FPS adapt interval removed: it realloc'd the canvas every 900ms and thrashed frames; frame adapt with cooldown remains */
 

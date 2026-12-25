@@ -156,7 +156,7 @@ existing rows and physical places. No button, state or SQL. */
     'خانه خاکستر نداری؛ بنیان و ساخت‌وساز پیش نیما و در زمین بیرون شهر است.')+
    row882('🏡','قطعه و خانه بیرون شهر',
     S.plot?'ناحیه '+fa(q882(plot.district,1,10))+'، قطعه '+
-     fa(q882(plot.plot,1,100))+' — نوع خانه '+fa(q882(plot.type,0,20))+
+     (typeof plotFa959==='function'?plotFa959(plot.district,plot.plot):fa(q882(plot.plot,1,100)))+' از ۱۰ — نوع خانه '+fa(q882(plot.type,0,20))+
      (S.houseBuild?'<br>ساخت مرحله '+fa(q882(build.stage,0,5))+
       ' از ۵'+(build.complete?' و کامل است.':' و هنوز کامل نیست.'):
       '<br>ساخت خانه هنوز شروع نشده است.'):

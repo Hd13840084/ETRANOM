@@ -24,7 +24,7 @@ function houseMatsText253(type,stage){
 }
 showCarpenter=function(d,p){
   const b=houseBuildState253();
-  let h='<h2>🪚 نجار بیرون شهر</h2><div class="sub">قطعه '+fa(p)+' در '+DISTRICTS[d-1][0]+
+  let h='<h2>🪚 نجار بیرون شهر</h2><div class="sub">قطعه '+plotFa959(d,p)+' از ۱۰ در '+DISTRICTS[d-1][0]+
     ' مال توست. یکی از ۲۰ ساختمان را انتخاب کن؛ ساخت در <b>۵ مرحله</b> است و مواد هر مرحله جداست. تحویل تدریجی روی قطعه ذخیره می‌شود و می‌توانی بین مرحله‌ها مکث کنی.</div>';
   const current=myPlot()&&myPlot().type?myPlot().type:0;
   for(let t=1;t<=20;t++){

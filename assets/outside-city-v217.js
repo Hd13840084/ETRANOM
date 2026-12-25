@@ -29,6 +29,12 @@ function activePlots959(d){return canonicalPlots959(d)} /* v959 reset: ten activ
 function isActivePlot959(d,p){return activePlots959(d).includes(p)}
 function emptyPlots959(d){return canonicalPlots959(d)
   .filter(p=>!outsidePlots.some(v=>v.district===d&&v.plot===p))}
+/* v1178 display numbering: canonical server ids are sparse
+   (e.g. 4,19,97) but each district has exactly 10 active
+   plots, so every sign/label/panel/minimap shows 1..10. */
+function plotNo959(d,p){const i=canonicalPlots959(d).indexOf(p);
+return i>=0?i+1:p}
+function plotFa959(d,p){return fa(plotNo959(d,p))}
 function quarterPlots959(d,q){const lo=(q-1)*20+1,hi=q*20;
 return activePlots959(d).filter(p=>p>=lo&&p<=hi)}
 function emptyQuarterPlots959(d,q){const lo=(q-1)*20+1,hi=q*20;
@@ -38,7 +44,7 @@ if(typeof window!=='undefined')window.__outsidePlots959={
   canonical:canonicalPlots959,active:activePlots959,
   empty:emptyPlots959,isCanonical:isCanonicalPlot959,
   isActive:isActivePlot959,quarter:quarterPlots959,
-  emptyQuarter:emptyQuarterPlots959,
+  emptyQuarter:emptyQuarterPlots959,plotNo:plotNo959,plotFa:plotFa959,
   outsideConstructionReset:true,accountHeroResourcesUntouched:true,extraButton:false,newSql:false};
 function plotAt(px,py){let best=null,bd=1e18; /* v959 active plots only */
 for(let d=1;d<=10;d++){const r=districtRect(d);
@@ -86,14 +92,14 @@ async function showPlot(d,p){if(!isActivePlot959(d,p))
 return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');
 const occ=outsidePlots.find(v=>v.district===d&&v.plot===p);
 const mine=myPlot()&&myPlot().district===d&&myPlot().plot===p;
-let h='<h2>🏡 '+DISTRICTS[d-1][0]+' — قطعه '+fa(p)+'</h2>';
+let h='<h2>🏡 '+DISTRICTS[d-1][0]+' — قطعه '+plotFa959(d,p)+' از ۱۰</h2>';
 if(occ&&!mine)h+='<div class="sub">خانهٔ '+escHtml(occ.hero_name||'بازیکن')+' — '+(occ.house_type>0?HOUSE_TYPES[occ.house_type-1]:'زمین خالی، هنوز خانه‌ای ساخته نشده')+'. بازدید خواندنی است؛ داخل خانهٔ دیگران نمی‌شوی.</div>';
 else if(mine){const t=myPlot().type||1;
 h+='<div class="sub">خانهٔ تو: <b>'+HOUSE_TYPES[t-1]+'</b> — با خانهٔ خاکستر یکی است؛ آتشدان، انبار روح و باغ همان‌جا کار می‌کند.</div>';
 h+='<div class="row"><button class="btn gold" onclick="showAshHome()">🔥 خانهٔ خاکستر من</button></div>';
 if(t<20)h+='<div class="row"><button class="btn" onclick="upgradeHouse()">⬆️ ارتقا به '+HOUSE_TYPES[t]+' — سطح '+fa(houseLevel(t+1))+' — 🪙 '+fa(houseCost(t+1))+'</button></div>';
 else h+='<div class="sub">👑 قصر تاج خاکستر؛ بالاتر از این نیست.</div>'}
-else if(myPlot())h+='<div class="sub">این قطعه خالی است، ولی تو در '+DISTRICTS[myPlot().district-1][0]+' قطعه '+fa(myPlot().plot)+' داری؛ هر بازیکن یک قطعه.</div>';
+else if(myPlot())h+='<div class="sub">این قطعه خالی است، ولی تو در '+DISTRICTS[myPlot().district-1][0]+' قطعه '+plotFa959(myPlot().district,myPlot().plot)+' از ۱۰ داری؛ هر بازیکن یک قطعه.</div>';
 else{h+='<div class="sub">قطعه خالی است. با کلبهٔ چوبی شروع کن و در همان قطعه تا قصر تاج خاکستر ارتقا بده.</div>';
 h+='<div class="row"><button class="btn gold" onclick="claimPlot('+d+','+p+')">🏠 گرفتن قطعه و ساخت کلبه چوبی — 🪙 '+fa(houseCost(1))+'</button></div>'}
 openPanel(h+closeBtn)}
@@ -156,7 +162,7 @@ if(plateReady(houseAtlas)){const col=(t-1)%5,row=Math.floor((t-1)/5),size=300+(t
 x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(q.x,q.y+8,size*.36,size*.11,0,0,7);x.fill();
 x.drawImage(houseAtlas,col*200,row*200,200,200,q.x-size/2,q.y-size+10,size,size)}
 label(q.x,q.y-320,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?escHtml(occ.hero_name||'')+' — ':''))+HOUSE_TYPES[t-1],'#ffe9a8',20,true)}
-else label(q.x,q.y-40,'قطعه '+fa(p)+' — خالی','rgba(255,233,168,.85)',18,true)}
+else label(q.x,q.y-40,'قطعه '+plotFa959(d,p)+' از ۱۰ — خالی','rgba(255,233,168,.85)',18,true)}
 
 /* v703 plots load when restored/travelled outside too, refresh while staying */
 setInterval(()=>{try{if(scene==='outside'&&typeof currentUser!=='undefined'&&currentUser&&!document.hidden)loadOutsidePlots()}catch(e){}},60000);

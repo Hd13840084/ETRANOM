@@ -85,7 +85,7 @@
     const esc=typeof escHtml==='function'?escHtml:s=>s;
     let out='<h2>🏠 '+HOUSE_TYPES[m.type-1]+' تو</h2>'+
       '<div class="sub">'+DISTRICTS[m.district-1][0]+' — قطعه '+
-      fa(m.plot)+' — یکی از ۱۰ زمین فعال منطقه؛ '+(kind==='storage'?
+      plotFa959(m.district,m.plot)+' — یکی از ۱۰ زمین فعال منطقه؛ '+(kind==='storage'?
         'انبار روح و تالار غنیمت همین‌جا در خانه‌ات است.':
         'آتشدان خانه خاکستر همین‌جا در خانه‌ات روشن است.')+
       ' حیاط از بیرون با حصار، دروازه، مسیر سنگی، چراغ‌های دروازه، نیمکت، بشکه و باغچه دیده می‌شود.</div>';
@@ -275,7 +275,7 @@
     const inY=y=>typeof viewBox==='undefined'||!viewBox||
       (y>viewBox.y0-80&&y<viewBox.y1+80);
     if(inY(120))label(704,120,'🏠 '+b.name+' — '+
-      DISTRICTS[b.district-1][0]+'، قطعه '+fa(b.plot),
+      DISTRICTS[b.district-1][0]+'، قطعه '+plotFa959(b.district,b.plot),
       '#ffe9a8',24,true);
     const ents=[];
     /* hearth glow: light only, no solid shape over the plate */

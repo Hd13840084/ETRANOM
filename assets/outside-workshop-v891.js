@@ -30,7 +30,7 @@
     const m=myPlot();
     openPanel('<h2>🪚 کارگاه نجار و معمار بیرون شهر</h2>'+
       '<div class="sub">کارگاه شرق دروازه برگشت به شهر خاکستر است؛ روبه‌روی برج تغییر شغل. دارا نجار و مهرا معمار کنار کارگاه‌اند.</div>'+
-      IT+(m?'قطعه تو: <b>'+DISTRICTS[m.district-1][0]+' — قطعه '+fa(m.plot)+
+      IT+(m?'قطعه تو: <b>'+DISTRICTS[m.district-1][0]+' — قطعه '+plotFa959(m.district,m.plot)+
         '</b>. برای انتخاب یکی از ۲۰ ساختمان پیش دارا برو؛ بعد مواد هر مرحله را به همین قطعه ببر و همان‌جا تحویل بده.':
         'هنوز قطعه‌ای نداری. اول در یکی از ۱۰ منطقه مسکن، روی یکی از ۱۰ زمین فعال هر منطقه قطعه بخر؛ بعد پیش دارا و مهرا بیا.')+
       '</div>'+closeBtn);
@@ -42,11 +42,11 @@
       '<div class="sub">ساخت هر خانه پنج مرحله دارد و مواد هر مرحله جداست: پی و زمین، اسکلت و ستون‌ها، دیوارها و پنجره‌ها، سقف و ورودی، نما و حیاط و تزئین. تحویل مواد و ساخت مرحله فقط روی قطعه خودت انجام می‌شود.</div>';
     if(!m)h+=IT+'هنوز قطعه‌ای نداری؛ اول در یکی از ۱۰ منطقه مسکن قطعه بخر، بعد دارا نقشه را ثبت می‌کند و من مرحله‌ها را بررسی می‌کنم.</div>';
     else if(!b||!b.type||b.complete)h+=IT+'قطعه تو <b>'+
-      DISTRICTS[m.district-1][0]+' — قطعه '+fa(m.plot)+
+      DISTRICTS[m.district-1][0]+' — قطعه '+plotFa959(m.district,m.plot)+
       '</b> است. نقشه فعالی نداری؛ کنار همین کارگاه پیش دارا یکی از ۲۰ ساختمان را انتخاب کن.</div>';
     else{
       h+=IT+'ساخت <b>'+HOUSE_TYPES[b.type-1]+'</b> در '+
-        DISTRICTS[m.district-1][0]+' — قطعه '+fa(m.plot)+
+        DISTRICTS[m.district-1][0]+' — قطعه '+plotFa959(m.district,m.plot)+
         '؛ مرحله ساخته‌شده '+fa(b.stage)+' از ۵.</div>';
       for(let stage=1;stage<=5;stage++){
         const state=stage<=b.stage?'ساخته‌شده':
@@ -67,7 +67,7 @@
         '<div class="sub">نقشه <b>'+HOUSE_TYPES[b.type-1]+
         '</b> ثبت شده و مرحله '+fa(b.stage)+' از ۵ ساخته شده است. مواد مرحله '+
         fa(b.stage+1)+' را به قطعه‌ات در '+DISTRICTS[m.district-1][0]+
-        ' — قطعه '+fa(m.plot)+' ببر و همان‌جا تحویل بده.</div>'+
+        ' — قطعه '+plotFa959(m.district,m.plot)+' ببر و همان‌جا تحویل بده.</div>'+
         IT+'<b>'+houseStageName253(b.stage+1)+'</b><br>'+
         houseMatsText253(b.type,b.stage+1)+'</div>'+closeBtn);
       return;

@@ -117,7 +117,7 @@
     const mine=hasPlot?'قطعه تو: منطقه خانه '+fa(plot.district)+
       (districts[plot.district-1]?' «'+
       esc876(districts[plot.district-1][0])+'»':'')+
-      ' — قطعه '+fa(plot.plot)+' از ۱۰ زمین فعال — خانه: '+
+      ' — قطعه '+(typeof plotFa959==='function'?plotFa959(plot.district,plot.plot):fa(plot.plot))+' از ۱۰ زمین فعال — خانه: '+
       (type&&typeof HOUSE_TYPES!=='undefined'?
       esc876(HOUSE_TYPES[type-1]||'ساخته‌شده'):'هنوز خانه‌ای ساخته نشده')+
       ' — مرحله ساخت '+fa(stage)+' از ۵':

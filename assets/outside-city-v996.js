@@ -3939,17 +3939,17 @@ v1022 Eron bridges still warped/unnatural, too few,
         x.fillRect(q.x+138,q.y+signDy1020+28,11,62);
         x.fillRect(q.x+192,q.y+signDy1020+28,11,62);
         x.fillStyle='#8a6236';
-        x.fillRect(q.x+124,q.y+signDy1020,92,36);
+        x.fillRect(q.x+106,q.y+signDy1020,128,36);
         x.fillStyle='rgba(255,233,168,.35)';
-        x.fillRect(q.x+124,q.y+signDy1020,92,7);
+        x.fillRect(q.x+106,q.y+signDy1020,128,7);
         x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;
-        x.strokeRect(q.x+124,q.y+signDy1020,92,36);
+        x.strokeRect(q.x+106,q.y+signDy1020,128,36);
         x.fillStyle='#ffe9a8';x.textAlign='center';
         x.font='800 19px Vazirmatn,Tahoma';
-        x.fillText('قطعه خالی',q.x+170,q.y+signDy1020+25);
+        x.fillText('قطعه '+plotFa959(d,p)+' خالی',q.x+170,q.y+signDy1020+25);
         x.restore();
         label999(q.x+170,q.y+signDy1020-6,
-          '🏡 قطعه '+fa(p)+' — خالی','#fff2c4',18,true);
+          '🏡 قطعه '+plotFa959(d,p)+' از ۱۰ — خالی','#fff2c4',18,true);
         const gateY1020=q.y+(q3Fence1020?170:250);
         thresholdRing1109(q.x,gateY1020,54);
       }
@@ -6997,7 +6997,7 @@ v1022 Eron bridges still warped/unnatural, too few,
            yard and interact opened no panel; yard range is the
            drawn fence yard itself */nearRange976:inYard1039?920:216,
         label:'🏡 '+DISTRICTS[pq.district-1][0]+
-          ' — قطعه '+fa(pq.plot)},
+          ' — قطعه '+plotFa959(pq.district,pq.plot)+' از ۱۰'},
         inYard1039?Math.min(120,
           dist(hero.x,hero.y,pq.x,gateY1039+42)):
           dist(hero.x,hero.y,pq.x,gateY1039+42),240,35);
@@ -7043,16 +7043,16 @@ v1022 Eron bridges still warped/unnatural, too few,
       '۵ محله با تالار، محیط تزئینی مخصوص منطقه، همسایه و ۲ زمین فعال '+
       'دارد؛ خدمت تالار این محله: <b>'+a.service+'</b>.</div>'+
       IT+'زمین‌های فعال این محله: <b>'+
-      occ.plots.map(p=>fa(p)).join(' و ')+'</b> — گرفته‌شده: '+
+      occ.plots.map(p=>plotFa959(d,p)).join(' و ')+'</b> — گرفته‌شده: '+
       '<b>'+fa(occ.occupied)+' از '+fa(occ.plots.length)+
       '</b> — خانه ساخته‌شده: <b>'+fa(occ.houses)+
       '</b> — خالی: <b>'+fa(occ.empty.length)+'</b>'+
       (nearest?'<br>نزدیک‌ترین قطعه خالی: <b>قطعه '+
-        fa(nearest)+'</b> ('+
+        plotFa959(d,nearest)+'</b> ('+
         compass996(plotPos996(d,nearest).x,
           plotPos996(d,nearest).y)+')':'')+
       (m?'<br>قطعه تو: <b>'+DISTRICTS[m.district-1][0]+
-        ' — قطعه '+fa(m.plot)+'</b>':'<br>هنوز قطعه‌ای نداری.')+
+        ' — قطعه '+plotFa959(m.district,m.plot)+'</b>':'<br>هنوز قطعه‌ای نداری.')+
       '</div>'+IT+'تالار محله: '+compass996(a.ring.x,a.ring.y)+
       '<br>میدان مرکزی و بازارچه: '+compass996(W/2,H/2)+
       '<br>کارگاه دارا نجار و مهرا معمار: '+
@@ -7064,7 +7064,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       '</div>'+(!m&&nearest?
         '<div class="row"><button class="btn gold" '+
         'onclick="claimPlot('+d+','+nearest+')">🏠 خرید فوری '+
-        'نزدیک‌ترین قطعه خالی محله — قطعه '+fa(nearest)+
+        'نزدیک‌ترین قطعه خالی محله — قطعه '+plotFa959(d,nearest)+
         ' — 🪙 '+fa(houseCost(1))+'</button></div>':'')+
       closeBtn); /* v1031 quarter panel itself offers purchase, no extra screen button */
   }
@@ -7088,11 +7088,11 @@ v1022 Eron bridges still warped/unnatural, too few,
       fa(occ.plots.length)+'</b> — خانه ساخته‌شده: <b>'+
       fa(occ.houses)+'</b> — خالی: <b>'+fa(occ.empty.length)+
       '</b>'+(nearest?'<br>نزدیک‌ترین قطعه خالی: <b>قطعه '+
-        fa(nearest)+'</b> ('+
+        plotFa959(d,nearest)+'</b> ('+
         compass996(plotPos996(d,nearest).x,
           plotPos996(d,nearest).y)+')':'')+
       (m?'<br>قطعه تو: <b>'+DISTRICTS[m.district-1][0]+
-        ' — قطعه '+fa(m.plot)+'</b>':'<br>هنوز قطعه‌ای نداری.')+
+        ' — قطعه '+plotFa959(m.district,m.plot)+'</b>':'<br>هنوز قطعه‌ای نداری.')+
       '</div>'+IT+'میدان مرکزی و بازارچه: '+compass996(W/2,H/2)+
       '<br>کارگاه دارا نجار و مهرا معمار: '+
       compass996(W/2+820,H-1080)+
@@ -7100,24 +7100,34 @@ v1022 Eron bridges still warped/unnatural, too few,
       compass996(W/2,H-420)+'</div>'+(!m&&nearest?
         '<div class="row"><button class="btn gold" '+
         'onclick="claimPlot('+d+','+nearest+')">🏠 خرید فوری '+
-        'نزدیک‌ترین قطعه خالی — قطعه '+fa(nearest)+
+        'نزدیک‌ترین قطعه خالی — قطعه '+plotFa959(d,nearest)+
         ' — 🪙 '+fa(houseCost(1))+'</button></div>':'')+
       closeBtn);
   }
   function panelKeeper996(k){
     const d=k.district,q=k.quarter,occ=occupancy996(d,q);
+    let nearest=null,nd=1e18;
+    for(const p of occ.empty){
+      const pos=plotPos996(d,p);
+      const dd=dist(hero.x,hero.y,pos.x,pos.y);
+      if(dd<nd){nd=dd;nearest=p}
+    }
     const a=hall996(d,q),m=myPlot();
     openPanel('<h2>🧑 '+k.b.npc+'</h2><div class="sub">'+
       '«من نگهبان تالار محله '+fa(q)+' در منطقه خانه '+fa(d)+
       '، '+DISTRICTS[d-1][0]+' هستم. خدمت تالار ما: <b>'+
       a.service+'</b>.»</div>'+IT+
       'زمین‌های فعال این محله: <b>'+
-      occ.plots.map(p=>fa(p)).join(' و ')+'</b> — گرفته‌شده: '+
+      occ.plots.map(p=>plotFa959(d,p)).join(' و ')+'</b> — گرفته‌شده: '+
       '<b>'+fa(occ.occupied)+' از '+fa(occ.plots.length)+
       '</b> — خانه ساخته‌شده: <b>'+fa(occ.houses)+
       '</b> — خالی: <b>'+fa(occ.empty.length)+'</b>'+
+      (nearest?'<br>نزدیک‌ترین قطعه خالی: <b>قطعه '+
+        plotFa959(d,nearest)+' از ۱۰</b> ('+
+        compass996(plotPos996(d,nearest).x,
+          plotPos996(d,nearest).y)+')':'')+
       (m?'<br>قطعه تو: <b>'+DISTRICTS[m.district-1][0]+
-        ' — قطعه '+fa(m.plot)+'</b>':'<br>هنوز قطعه‌ای نداری.')+
+        ' — قطعه '+plotFa959(m.district,m.plot)+'</b>':'<br>هنوز قطعه‌ای نداری.')+
       '</div>'+IT+'ورودی تالار: '+compass996(a.ring.x,a.ring.y)+
       '<br>میدان مرکزی: '+compass996(W/2,H/2)+
       '<br>کارگاه دارا و مهرا: '+compass996(W/2+820,H-1080)+
@@ -7452,17 +7462,37 @@ v1022 Eron bridges still warped/unnatural, too few,
           m.lineTo(286,Y(DH));m.stroke();
         }
         m.restore();
-        m.fillStyle='rgba(255,242,196,.20)';
-        m.strokeStyle='rgba(255,233,168,.45)';m.lineWidth=1.5;
+        /* v1178 minimap plots: number 1..10 + status colour
+           (empty pale, occupied orange, mine green) matching
+           sign/panel numbering exactly */
+        m.lineWidth=1.5;
         for(const dd of districts)
           for(const p of activePlots959(dd)){
             const q=plotPos996(dd,p);
             if(q.x<wx0-200||q.x>wx0+vw+200||
                q.y<wy0-200||q.y>wy0+vh+200)continue;
+            const mine1178=S.plot&&S.plot.district===dd&&
+              S.plot.plot===p;
+            const occ1178=mine1178||(typeof outsidePlots!==
+              'undefined'&&outsidePlots.some(v=>
+              v.district===dd&&v.plot===p));
+            m.fillStyle=mine1178?'rgba(122,255,168,.55)':
+              occ1178?'rgba(255,150,60,.50)':
+              'rgba(255,242,196,.20)';
+            m.strokeStyle=mine1178?'#7affa8':
+              occ1178?'rgba(255,179,122,.8)':
+              'rgba(255,233,168,.45)';
             m.fillRect(X(q.x-430),Y(q.y-360),
               860/vw*272,610/vh*184);
             m.strokeRect(X(q.x-430),Y(q.y-360),
               860/vw*272,610/vh*184);
+            m.save();m.font='900 20px Vazirmatn,Tahoma';
+            m.textAlign='center';m.direction='ltr';
+            m.lineWidth=5;m.strokeStyle='rgba(10,8,20,.85)';
+            const no1178=plotFa959(dd,p);
+            m.strokeText(no1178,X(q.x),Y(q.y)+7);
+            m.fillStyle=mine1178?'#d8ffe4':'#fff2c4';
+            m.fillText(no1178,X(q.x),Y(q.y)+7);m.restore();
           }
         const dot=(px,py,c,rad)=>{
           m.fillStyle=c;m.beginPath();
@@ -12532,18 +12562,18 @@ window.__v1088={
         route1175()+'</div>'+catalogue1175();
     }else if(active){
       h+=IT+'ساخت <b>'+HOUSE_TYPES[b.type-1]+'</b> در '+
-        DISTRICTS[m.district-1][0]+' — قطعه '+fa(m.plot)+
+        DISTRICTS[m.district-1][0]+' — قطعه '+plotFa959(m.district,m.plot)+
         '؛ جای ساختمان: <b>'+((b.place||0)<0?'غرب زمین':
           (b.place||0)>0?'شرق زمین':'وسط زمین')+
         '</b>؛ مرحلهٔ ساخته‌شده '+fa(b.stage)+' از ۵.'+
         stageLines1175(b.type,b)+'</div>'+live1175(b);
     }else if(doneType>0){
       h+=IT+'خانهٔ ساخته‌شده‌ات <b>'+HOUSE_TYPES[doneType-1]+
-        '</b> در '+DISTRICTS[m.district-1][0]+' — قطعه '+fa(m.plot)+
+        '</b> در '+DISTRICTS[m.district-1][0]+' — قطعه '+plotFa959(m.district,m.plot)+
         ' است و هر پنج مرحله‌اش کامل شده.</div>'+next1175(doneType);
     }else{
       h+=IT+'قطعه‌ات <b>'+DISTRICTS[m.district-1][0]+' — قطعه '+
-        fa(m.plot)+'</b> است و هنوز نقشه‌ای ثبت نشده؛ کنار همین کارگاه پیش دارا یکی از ۲۰ ساختمان را انتخاب کن.</div>'+
+        plotFa959(m.district,m.plot)+'</b> است و هنوز نقشه‌ای ثبت نشده؛ کنار همین کارگاه پیش دارا یکی از ۲۰ ساختمان را انتخاب کن.</div>'+
         catalogue1175();
     }
     openPanel(h+closeBtn);
@@ -12560,7 +12590,7 @@ window.__v1088={
           HOUSE_TYPES[b.type-1]+'</b> ثبت شده؛ مرحلهٔ '+fa(b.stage)+
           ' از ۵ ساخته شده. مواد مرحلهٔ '+fa(b.stage+1)+
           ' را به قطعه‌ات در '+DISTRICTS[m.district-1][0]+
-          ' — قطعه '+fa(m.plot)+' ببر؛ تحویل همان لحظه ذخیره می‌شود و با کامل‌شدن مواد، داران سازنده خودکار شروع می‌کند.»</div>'+
+          ' — قطعه '+plotFa959(m.district,m.plot)+' ببر؛ تحویل همان لحظه ذخیره می‌شود و با کامل‌شدن مواد، داران سازنده خودکار شروع می‌کند.»</div>'+
           live1175(b));
       }
       return;
