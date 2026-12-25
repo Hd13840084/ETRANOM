@@ -20,7 +20,19 @@ function paintedWarriorActive(){
   return S.cls==='warrior'&&plateReady(paintedWarrior)}
 const _heroFrame239=heroFrame;
 heroFrame=function(){
-  if(!paintedWarriorActive())return _heroFrame239();
+  /* v1128 live v1126 hero identity changed by direction (archer
+     side, dark knight front/run): v847 forces the drawn sheet to
+     the one anime v207 family (heroAnim), but this override still
+     returned painted-sheet cells 0-38, which on v207 are knight
+     walk/run rows + archer side + knight front. Painted frames
+     only when the painted sheet is actually drawn; otherwise the
+     base v207 frame (one consistent character by heroStyle).
+     Checking the sheet first also stops loading the 0.5MB class
+     sheet that is never drawn. */
+  const sheet1128=window.__heroPaintedSheet314?
+    window.__heroPaintedSheet314():null;
+  if(sheet1128===heroAnim||sheet1128===oldHeroAnim||
+     !paintedWarriorActive())return _heroFrame239();
   /* v1123 live v1122: painted override returned bob:0 and no
      frame blend, so the v1122 gait never reached the hero --
      arm swing read weak, north/south front/back cells swapped
