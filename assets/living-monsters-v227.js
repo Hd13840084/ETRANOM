@@ -335,6 +335,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [1024,1120],[700,980],[1350,980],[760,1420],[1290,1420]];
       const home1219=homes1219[i%homes1219.length];
       cx=home1219[0];cy=home1219[1]}
+    if(r===9&&zi===1){/* v1220 Ice Bridge homes on open south
+        and north banks, never storm chasm, bridge, towers, snow
+        pines, shard rocks, ice crystals, lanterns, frost vents
+        or landmark footprints */
+      const homes1220=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,560],[1290,560],[800,300],[1250,300]];
+      const home1220=homes1220[i%homes1220.length];
+      cx=home1220[0];cy=home1220[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
