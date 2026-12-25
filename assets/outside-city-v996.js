@@ -3441,8 +3441,16 @@ v1022 Eron bridges still warped/unnatural, too few,
       g.closePath();g.fill();
       g.imageSmoothingEnabled=true;
       g.imageSmoothingQuality='high';
+      /* v1104 root of the standalone black ovals: dest y was
+         12-size*.89, so the cached sprite clipped the whole
+         body and kept only the root slice at its top plus the
+         contact shadow at its base -- trees/stones/lanterns
+         read as black oval pits with a brown centre and no
+         body above. Atlas feet sit at .945 of the cell, so
+         dest y=12+size*.055 puts feet at 12+size in the
+         sprite and exactly on pr.y when blitted. */
       g.drawImage(envAtlas,(idx%7)*256,Math.floor(idx/7)*256,
-        256,256,12,12-size*.945+size*.055,size,size);
+        256,256,12,12+size*.055,size,size);
       spr=c;envSprite1012.set(key,spr);
       if(envSprite1012.size>96)
         envSprite1012.delete(envSprite1012.keys().next().value);
@@ -9551,6 +9559,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
+window.__v1104={propSpriteFullBody1104:true,propFeetOnGround1104:true,blackOvalRootFixed1104:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1104:true};
 window.__v1103={actDispatchNeverPresetsTapKey1103:true,wrappedInteractOwnsTapKey1103:true,pointerClickInlineExactlyOnce1103:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1103:true};
 window.__v1102={actClickCaptureDispatchesInteract1102:true,potClickCaptureDispatchesDrink1102:true,actInlineOnclick1102:true,pointerAndClickShareOneTap1102:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1102:true};
 window.__v1101={actPointerDownDispatchesInteract1101:true,potPointerDownDispatchesDrink1101:true,actLabelCacheNeverDetached1101:true,clickAfterPointerDownSuppressed1101:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1101:true};
