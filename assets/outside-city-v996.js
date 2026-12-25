@@ -7909,7 +7909,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     };
     buildHouseStage=buildHouseStage253;
   }
-  let cancelArm1045=0;
+  let cancelArm1045=0,cancelArmKey1094='';
   if(typeof window!=='undefined'){
     window.cancelHouseBuild962=function(d,p){
       if(noSession1087(
@@ -7927,19 +7927,35 @@ v1022 Eron bridges still warped/unnatural, too few,
          The arm time is exposed so the build panel button
          can really switch to its confirm label (it read
          the old v962 arm, which nothing sets any more). */
-      if(cancelArm1045&&Date.now()-cancelArm1045<700)
+      /* v1094 the arm is bound to this exact build:
+         district, plot, house type, stage and the
+         delivered materials the refund would return.
+         If the stage advances, more materials are
+         delivered or a different build starts inside
+         the 15s window, the old warning must not
+         cancel the new state sight unseen; that tap
+         re-arms with a fresh warning instead. */
+      const armKey1094=[d,p,b.type,b.stage,
+        JSON.stringify(Object.entries(b.delivered||{})
+          .sort())].join(':');
+      if(cancelArm1045&&cancelArmKey1094===armKey1094&&
+         Date.now()-cancelArm1045<700)
         return Promise.resolve();
-      if(!cancelArm1045||Date.now()-cancelArm1045>15000){
+      if(!cancelArm1045||cancelArmKey1094!==armKey1094||
+         Date.now()-cancelArm1045>15000){
         cancelArm1045=Date.now();
-        if(typeof window!=='undefined')
+        cancelArmKey1094=armKey1094;
+        if(typeof window!=='undefined'){
           window.__cancelArm1093=cancelArm1045;
+          window.__cancelArmKey1094=cancelArmKey1094;}
         toast('⚠️ برای لغو ساخت، دوباره دکمهٔ لغو را بزن؛ مواد تحویل‌شدهٔ این مرحله کامل به کوله‌ات برمی‌گردد.');
         showHouseBuild253(d,p);
         return Promise.resolve();
       }
-      cancelArm1045=0;
-      if(typeof window!=='undefined')
+      cancelArm1045=0;cancelArmKey1094='';
+      if(typeof window!=='undefined'){
         window.__cancelArm1093=0;
+        window.__cancelArmKey1094='';}
       const before=snap1045();
       const keep=(typeof myPlot==='function'&&myPlot())?
         myPlot().type||0:0;
@@ -9433,6 +9449,15 @@ window.__v1093={
   coinsOnce1093:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1093:true};
+window.__v1094={
+  cancelArmBoundToExactBuild1094:true,
+  changedStageOrDeliveredRearms1094:true,
+  newBuildNeverCancelledByOldArm1094:true,
+  cancelLabelOnlyForArmedBuild1094:true,
+  cancelRefundKept1094:true,
+  coinsOnce1094:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1094:true};
 window.__v1088={
   exactDoubleTapJoinsOneInstantAction1088:true,
   homeGuildMailBossHouseDoubleTapOnce1088:true,
