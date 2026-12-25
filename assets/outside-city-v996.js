@@ -8654,3 +8654,15 @@ window.__v1074={
   coinsOnce1074:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1074:true};
+
+
+/* v1075 marker (active fresh-start fix lives in the
+   audit-fixes layer that actually overrides doResetSave) */
+window.__v1075={
+  activeFreshStartDirectWithoutSdk1075:true,
+  freshStartPublishesInvalidation1075:true,
+  freshStartClearsBackupPending1075:true,
+  freshStartFailureKeepsHero1075:true,
+  coinsOnce1075:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1075:true};
