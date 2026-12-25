@@ -674,14 +674,29 @@ v1022 Eron bridges still warped/unnatural, too few,
     pebbles:0,burnt:24};
   const TEXIMG={};
   for(const k in TEX)
-    TEXIMG[k]=typeof loadPlate==='function'?
-      loadPlate(new Image(),TEX[k],'high'):null;
+    TEXIMG[k]=(typeof window!=='undefined'&&
+      window.__outsideWarmImgs1114&&
+      window.__outsideWarmImgs1114[TEX[k]])||
+      (typeof loadPlate==='function'?
+      loadPlate(new Image(),TEX[k],'high'):null);
   /* v1005 no Ash City/settlement building atlas outside: the old
      v989 city sprite sheet is not loaded here at all */
   const newMeta1000=typeof window!=='undefined'?
     window.__outsideNewHouses1000:null;
-  const newImg1000=newMeta1000&&typeof loadPlate==='function'?
-    loadPlate(new Image(),newMeta1000.src,'high'):null;
+  const newImg1000=newMeta1000?
+    ((typeof window!=='undefined'&&window.__outsideWarmImgs1114&&
+      window.__outsideWarmImgs1114[newMeta1000.src])||
+     (typeof loadPlate==='function'?
+      loadPlate(new Image(),newMeta1000.src,'high'):null)):null;
+  /* v1114 start outside plates at module init when the saved or
+     current place is outside, never on the first draw frame */
+  if(typeof plateReady==='function'&&
+     ((typeof scene!=='undefined'&&scene==='outside')||
+      (typeof S!=='undefined'&&S.pscene==='outside'))){
+    for(const k1114 in TEXIMG)if(TEXIMG[k1114])plateReady(TEXIMG[k1114]);
+    if(newImg1000)plateReady(newImg1000);
+    if(typeof envAtlas!=='undefined')plateReady(envAtlas);
+  }
   function newReady1000(){return !!(newImg1000&&newMeta1000&&
     typeof plateReady==='function'&&plateReady(newImg1000))}
   /* v1015 no bridge picture at all: the old sprite had a
@@ -2121,9 +2136,26 @@ v1022 Eron bridges still warped/unnatural, too few,
     }
     /* v1020 missing visible ground builds half-size first;
        exact scale follows in idle time, never a full-size
-       pattern-fill cliff inside the draw frame */
+       pattern-fill cliff inside the draw frame.
+       v1114 entry FPS dip root: every visible missing chunk
+       built inside the same first frame (up to six half-size
+       pattern fills back to back). Now at most one chunk builds
+       in a frame; the rest queue between frames and drawGround
+       fills their base tone meanwhile, entities still draw. */
+    if(chunkBudget1114<=0){queueChunk1114(cx,cy);return null}
+    chunkBudget1114--;
     if(scale===1)return{c:groundChunk996(cx,cy,.5),scale:.5};
     return{c:groundChunk996(cx,cy),scale};
+  }
+  let chunkBudget1114=1;
+  const chunkQueued1114=new Set();
+  function queueChunk1114(cx,cy){
+    const key=cx+','+cy;
+    if(chunkQueued1114.has(key)||typeof setTimeout!=='function')
+      return;
+    chunkQueued1114.add(key);
+    setTimeout(()=>{chunkQueued1114.delete(key);
+      try{groundChunk996(cx,cy,.5)}catch(e){}},0);
   }
   let prefetch997=false;
   function prefetchChunks997(ex0,ey0,ex1,ey1){
@@ -2175,6 +2207,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     }
     /* v997 smoothing + 2px overlap: the old smoothing-off exact
        chunk blits left visible seams between ground chunks */
+    chunkBudget1114=1; /* v1114 one in-frame chunk build max */
     x.save();x.imageSmoothingEnabled=false;
     /* v999 exact 1:1 chunk blit: v997 +2px overlap stretched
        every chunk and printed a seam at each border */
@@ -2184,6 +2217,10 @@ v1022 Eron bridges still warped/unnatural, too few,
         const ix1=Math.min(cx+1024,ex1),iy1=Math.min(cy+1024,ey1);
         if(ix1<=ix0||iy1<=iy0)continue;
         const chunk1010=groundChunkDraw1010(cx,cy);
+        if(!chunk1010){ /* v1114 queued between frames */
+          x.fillStyle='#79b84a';
+          x.fillRect(ix0,iy0,ix1-ix0,iy1-iy0);continue;
+        }
         const gs1008=chunk1010.scale;
         x.drawImage(chunk1010.c,
           (ix0-cx)*gs1008,(iy0-cy)*gs1008,
@@ -9773,7 +9810,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
-window.__v1113={roadWashRoot1113:true,roadBaseWarm1113:true,roadTextureAlpha1113:true,cobblesOpaque1113:true,jointsDarkWide1113:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1113:true};window.__v1112={roadCobbleContrast1112:true,roadJointStrong1112:true,roadPebblesBig1112:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1112:true};window.__v1111={roadCobbleDetail1111:true,roadTwoToneWorn1111:true,roadPebbles1111:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1111:true};window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
+window.__v1114={entryPrewarm1114:true,outsidePlatesWarmAtBoot1114:true,chunkBuildStagger1114:true,oneChunkBuildPerFrame1114:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1114:true};window.__v1113={roadWashRoot1113:true,roadBaseWarm1113:true,roadTextureAlpha1113:true,cobblesOpaque1113:true,jointsDarkWide1113:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1113:true};window.__v1112={roadCobbleContrast1112:true,roadJointStrong1112:true,roadPebblesBig1112:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1112:true};window.__v1111={roadCobbleDetail1111:true,roadTwoToneWorn1111:true,roadPebbles1111:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1111:true};window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
 window.__v1107={thresholdRingFeetInside1107:true,noDetachedGoldRing1107:true,heroPlateOneAnchor1107:true,bodyRingNameSameFrame1107:true,interactRangeUnchanged1107:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1107:true};
 window.__v1106={thresholdRingOnlyAtEntrance1106:true,noDetachedRoadRing1106:true,destinationMarkerDot1106:true,interactRangeUnchanged1106:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1106:true};
 window.__v1105={labelSafeBand1105:true,bannerNeverOverHud1105:true,npcPlatesShareLabelStack1105:true,labelCollisionAfterClamp1105:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1105:true};
