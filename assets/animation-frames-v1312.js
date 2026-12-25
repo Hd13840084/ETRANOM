@@ -181,7 +181,7 @@ const api={BODY42,CUSTOM_FIELDS42,customSignature42,gun42,proportion42,
  attack41:P?P.attack41:null,raceAnim41:P?P.raceAnim41:null,
  combinationCount:P?P.combinationCount:null};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
-root.__animFrames1311=api;
+root.__animFrames1312=api; /* v1313 registration root: was 1311, so 42 paths never ran */
 root.__anim1312={gunnerShield:false,gunnerBow:false,opaqueBody:true,
  legsWhole:true,bootsWhole:true,gunOnHand:true,singleRifle:true,
  firstFrameOpaque:true,labelClearance:BODY42.labelClearance,
