@@ -785,6 +785,19 @@ v1022 Eron bridges still warped/unnatural, too few,
       ly-(spr.fs||fs)*1.24-4);
     x.globalAlpha=alpha1034;return true; /* v1034 no save/restore per label */
   }
+  /* v1107 one anchor for body/ring/name in the same frame:
+     the hero plate is snapped to the exact anchor drawHero
+     and the frame-start reserve box use (hero.x, hero.y-104,
+     same bridge lift), so a stale or second caller can never
+     queue the plate beside an entrance ring NE of the body.
+     A far same-name remote plate is left alone. */
+  function heroPlateAnchor1107(px,py){
+    if(typeof hero==='undefined')return[px,py];
+    if(Math.abs(px-hero.x)<=160&&
+       Math.abs(py-(hero.y-104))<=160)
+      return[hero.x,hero.y-104];
+    return[px,py];
+  }
   if(typeof label==='function'){
     const prevLabel1028=label;
     label=function(px,py,text,acc,size,noStack){
@@ -794,6 +807,8 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(typeof scene!=='undefined'&&scene==='outside'){
         const heroName1028=(typeof profileName!=='undefined'&&
           profileName)||(typeof S!=='undefined'&&S.heroName);
+        if(text===heroName1028)
+          [px,py]=heroPlateAnchor1107(px,py);
         py-=bridgeLift1025(px,py+((text===heroName1028||
           (typeof hero!=='undefined'&&px===hero.x&&
            Math.abs(py-(hero.y-104))<2))?104:110));
@@ -2140,12 +2155,32 @@ v1022 Eron bridges still warped/unnatural, too few,
      or gate; interact button range is unchanged. The
      destination marker is a small ring with a centre dot,
      unmistakably a target, never a bare oval. */
-  function thresholdRing1106(px,py,rad){
-    const r1106=rad||54;
-    if(dist(hero.x,hero.y,px,py)<r1106+58)
-      ring996(px,py,r1106);
+  /* v1107 live v1106 first entry (district8 q5): a wide gold
+     ring still sat NE of the hero on the road near the
+     lantern/stone and the name plate above his head read
+     displaced NE beside it, body SW of both, through short
+     joystick north/south; aligned after click-to-move SW and
+     after reload. Audit: no code path splits body/ring/name
+     -- hero entity draws foot ring + body at hero.x/hero.y in
+     one rideBridge1026 lift, drawHero queues the plate at
+     hero.x/hero.y-104, flushLabels converts with the same
+     per-frame cached camera() the body transform used. The
+     provable remainder is ring geometry: v1106 still drew a
+     threshold ring whose CENTRE was rad+58 from the feet
+     (112px, return gate rad62 = 120px at W/2,H-353, right by
+     the q5 lantern/stone props), so a separate wide ring NE
+     of the body was by design, and the plate over the head
+     clustered with it. A threshold ring now draws only once
+     the feet are inside it (centre within rad+14), so the
+     gold ring always overlaps the foot ring/body at the door
+     and can never sit alone NE on the road; interact ranges
+     unchanged. */
+  function thresholdRing1107(px,py,rad){
+    const r1107=rad||54;
+    if(dist(hero.x,hero.y,px,py)<r1107+14)
+      ring996(px,py,r1107);
   }
-  function destRing1106(px,py){
+  function destRing1107(px,py){
     ring996(px,py,22);
     x.save();x.fillStyle='#ffd75e';x.beginPath();
     x.arc(px,py,4.5,0,7);x.fill();
@@ -3332,7 +3367,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         label999(q.x+170,q.y+signDy1020-6,
           '🏡 قطعه '+fa(p)+' — خالی','#fff2c4',18,true);
         const gateY1020=q.y+(q3Fence1020?170:250);
-        thresholdRing1106(q.x,gateY1020,54);
+        thresholdRing1107(q.x,gateY1020,54);
       }
       return;
     }
@@ -3410,7 +3445,7 @@ v1022 Eron bridges still warped/unnatural, too few,
               st.occ.hero_name+' — ':''))+
             HOUSE_TYPES[st.type-1],'#ffe9a8',20,true);
         if(drawn&&hero.y>base-70)
-          thresholdRing1106(ex,base+52,54);
+          thresholdRing1107(ex,base+52,54);
       }
     }
   }
@@ -3629,7 +3664,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const e=entrance996(d);
       for(const p of entranceProps996(d))pushProp(p);
       push(e.x,e.y+56,()=>{
-        thresholdRing1106(e.x,e.y+56,54);
+        thresholdRing1107(e.x,e.y+56,54);
         if(dist(hero.x,hero.y,e.x,e.y)<520)
           label999(e.x,e.y-190,'🏡 منطقه خانه '+fa(d)+' — '+
             DISTRICTS[d-1][0]+' — ۱۰ زمین فعال','#ffe9a8',22,true);
@@ -3665,7 +3700,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         const qe=quarterEntrance996(d,q);
         for(const p of props996(d,q))pushProp(p);
         push(qe.x,qe.y+56,()=>{
-          thresholdRing1106(qe.x,qe.y+56,54);
+          thresholdRing1107(qe.x,qe.y+56,54);
           if(dist(hero.x,hero.y,qe.x,qe.y)<480)
             label999(qe.x,qe.y-208,'🏡 محله '+fa(q)+' — '+
               (quartersApi&&quartersApi.names?
@@ -3680,7 +3715,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           const drawn=drawHouse996(a.type,a.x,a.baseY,null,
             null,'body');
           if(drawn&&hero.y>a.ring.y-190)
-            thresholdRing1106(a.ring.x,a.ring.y,54);
+            thresholdRing1107(a.ring.x,a.ring.y,54);
           if(drawn&&dist(hero.x,hero.y,a.x,a.baseY)<560)
             label999(a.x,a.baseY-a.h-16,'🏛️ '+a.name,
               '#ffe9a8',21,true);
@@ -3706,7 +3741,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     push(TX-30,TY,()=>{
       const drawn=drawHouse996(13,TX-30,TY,null,null,'body');
       if(drawn&&hero.y>TY-190)
-        thresholdRing1106(TX-34,TY+14,76);
+        thresholdRing1107(TX-34,TY+14,76);
       if(drawn&&dist(hero.x,hero.y,TX,TY)<560)
         label999(TX-30,TY-geom996(13).h-20,'🗼 برج تغییر شغل و ارتقا',
           '#ffd75e',24,true);
@@ -3719,7 +3754,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const drawn=drawHouse996(14,WX,WY,null,null,'body');
       const ex=WX+(geo.entrance-.5)*geo.w;
       if(drawn&&hero.y>WY-190)
-        thresholdRing1106(ex,WY+47,58);
+        thresholdRing1107(ex,WY+47,58);
       if(drawn&&dist(hero.x,hero.y,WX,WY)<560)
         label999(WX,WY-geo.h-18,'🪚 کارگاه نجار و معمار بیرون شهر',
           '#ffd75e',23,true);
@@ -3732,7 +3767,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(drawn&&dist(hero.x,hero.y,W/2,H-420)<560)
         label999(W/2,H-400-geom996(16).h-20,'🏰 دروازه برگشت به شهر خاکستر',
           '#ffd75e',24,true);
-      if(drawn)thresholdRing1106(W/2,H-353,62);
+      if(drawn)thresholdRing1107(W/2,H-353,62);
     },360,400);
     /* v1001 bridge is signposted on the entry avenue itself:
        district 8 canal bridge due north of the return gate */
@@ -4024,7 +4059,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(dest.x>vx0&&dest.x<vx1&&dest.y>vy0&&dest.y<vy1&&
            dist(hero.x,hero.y,dest.x,dest.y)>96)
           rideBridge1026(dest.x,dest.y,
-            ()=>destRing1106(dest.x,dest.y));
+            ()=>destRing1107(dest.x,dest.y));
       }
       if(typeof drawMini==='function'&&
          window.__outsideMiniScene996!=='outside'){
@@ -9646,6 +9681,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
+window.__v1107={thresholdRingFeetInside1107:true,noDetachedGoldRing1107:true,heroPlateOneAnchor1107:true,bodyRingNameSameFrame1107:true,interactRangeUnchanged1107:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1107:true};
 window.__v1106={thresholdRingOnlyAtEntrance1106:true,noDetachedRoadRing1106:true,destinationMarkerDot1106:true,interactRangeUnchanged1106:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1106:true};
 window.__v1105={labelSafeBand1105:true,bannerNeverOverHud1105:true,npcPlatesShareLabelStack1105:true,labelCollisionAfterClamp1105:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1105:true};
 window.__v1104={propSpriteFullBody1104:true,propFeetOnGround1104:true,blackOvalRootFixed1104:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1104:true};
