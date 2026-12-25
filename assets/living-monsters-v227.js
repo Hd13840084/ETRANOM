@@ -217,6 +217,19 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,560],[1290,560],[700,460],[1350,460]];
         const home1206=homes1206[i%homes1206.length];
         cx=home1206[0];cy=home1206[1]}}
+    if(r===6&&zi===3){/* v1207 Root Climb homes: lantern-eye
+        fish and spore-electric eel live in the black river
+        away from the root bridge, the rest on open south
+        bank, climb apron and summit, never river, bridge,
+        cliff beside climb, mushrooms, willows, rocks,
+        crystals, vents or landmarks */
+      if(slot===0||slot===2){const river1207=[[420,1195],[760,1195],[1024,1195],[1680,1195]];
+        const homeRiver1207=river1207[i%river1207.length];
+        cx=homeRiver1207[0];cy=homeRiver1207[1]}
+      else{const homes1207=[[850,1620],[1200,1620],[760,1420],[1100,1420],
+        [760,1090],[1640,1090],[850,500],[1200,500],[700,400],[1350,400]];
+        const home1207=homes1207[i%homes1207.length];
+        cx=home1207[0];cy=home1207[1]}}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
@@ -235,12 +248,14 @@ function moveLiving(e,tx,ty,sp,dt){
     (scene==='z4_1'&&e.slot===2)||
     (scene==='z4_3'&&e.slot===0)||
     (scene==='z5_3'&&e.slot===0)||
-    (scene==='z6_2'&&e.slot===1); /* v1206 crystal-back toad in the crystal pool */
-  if(aquatic1183){ty=(scene==='z4_3'||scene==='z6_2')?Math.max(720,Math.min(1180,ty))
+    (scene==='z6_2'&&e.slot===1)||
+    (scene==='z6_3'&&(e.slot===0||e.slot===2)); /* v1207 fish/eel in the black river */
+  if(aquatic1183){ty=scene==='z6_3'?Math.max(1150,Math.min(1240,ty)):(scene==='z4_3'||scene==='z6_2')?Math.max(720,Math.min(1180,ty))
       :Math.max(925,Math.min(1175,ty));
     tx=Math.max(240,Math.min(1808,tx));
     if(scene==='z4_1')tx=e.homeX<1024?Math.min(tx,900):Math.max(tx,1150);
-    if(scene==='z5_3'||scene==='z6_2')tx=e.homeX<1024?Math.min(tx,760):Math.max(tx,1290)} /* v1206 aquatic stays off the stepping caps/stones */
+    if(scene==='z5_3'||scene==='z6_2')tx=e.homeX<1024?Math.min(tx,760):Math.max(tx,1290);
+    if(scene==='z6_3')tx=e.homeX<1360?Math.min(tx,1240):Math.max(tx,1480)} /* v1207 aquatic stays off the root bridge */
   const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
   let dx=(tx-e.x)/d,dy=(ty-e.y)/d;
   /* v1180 live eel/fish on grass, monsters in river/fire/gate:
@@ -293,7 +308,8 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
         (area1185&&area1185.solids(px,py)&&
          !(scene==='z1_4'&&e.slot<3&&py>880&&py<1220)&&
          !(scene==='z4_3'&&e.slot===0&&py>656&&py<1244)&&
-         !(scene==='z6_2'&&e.slot===1&&py>650&&py<1230)); /* v1206 pool toad roams the pool */
+         !(scene==='z6_2'&&e.slot===1&&py>650&&py<1230)&&
+         !(scene==='z6_3'&&(e.slot===0||e.slot===2)&&py>1132&&py<1258)); /* v1207 fish/eel roam the river */
       e.tx=e.homeX+(Math.random()-.5)*520;e.ty=e.homeY+(Math.random()-.5)*380;for(let k=0;k<12&&bad1185(e.tx,e.ty);k++){e.tx=e.homeX+(Math.random()-.5)*360;e.ty=e.homeY+(Math.random()-.5)*260}if(bad1185(e.tx,e.ty)){e.tx=e.homeX;e.ty=e.homeY}} /* v1185 roam target open vs area solids too: ravine/pools/landmarks never swallow monsters */
     if(e.state==='roam'&&e.tx!==undefined)moveLiving(e,e.tx,e.ty,e.speed,dt)}}
 /* v1201 live forced battle while opening the map (HP 65->54):

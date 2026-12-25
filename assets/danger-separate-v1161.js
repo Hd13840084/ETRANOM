@@ -8392,7 +8392,7 @@ function blackRiver(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   for(let px=vx+cam.viewW;px>=vx;px-=84)x.lineTo(px,1248+Math.sin(px*.004+2)*16);
   x.closePath();x.fill();
   x.strokeStyle='rgba(150,255,225,.58)';x.lineCap='round';
-  for(let k=0;k<26;k++){const px=vx+((hash(k,63)*1600+T*118)%(cam.viewW+200))-100;
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?12:26);k++){ /* v1207 FPS river flow adapts */ const px=vx+((hash(k,63)*1600+T*118)%(cam.viewW+200))-100;
     const py=1164+hash(k,19)*68;x.lineWidth=4.4;x.beginPath();x.moveTo(px,py);
     x.quadraticCurveTo(px+28,py-7+Math.sin(T*3+k)*4,px+58,py);x.stroke();
     x.fillStyle='rgba(225,255,244,.85)';x.beginPath();x.arc(px,py,2.8,0,7);x.fill()}
@@ -8460,27 +8460,128 @@ function rootCliff(){const on=onRoot63(hero.x,hero.y)&&hero.y<1050;
       x.arc(hero.x+Math.sin(k*8+T*4)*28,hero.y+22+dy*.35,3.4,0,7);x.fill()}
     label(1024,302,'🧗 بالا رفتن از ریشه‌های غول‌پیکر','#d9ffe9',19,true)}
  }}}
-const MUSH63=[[320,590,1],[1720,610,.95],[400,1660,1],[1640,1660,.95]];
-const ROCK63=[[540,1420,1],[1510,1420,.95],[620,1560,.85]];
+/* v1207 Glowing Mushroom Forest root climb main environment:
+   switchback root climb with handholds and root bridge over
+   the black river kept; root-farers camp, river-keepers
+   ruins, giant-root shrine and river watch hut, dense
+   glowing mushrooms, willows, root rocks, glow crystals,
+   lanterns and vents as separate depth entities with
+   foundation, contact shadow and exact footprint. Climb
+   centre, summit, bridge centre and branch-path centres
+   stay open; cliff beside the climb, river beside the
+   bridge, vents and landmarks closed.
+   Detail/particles view only for FPS. */
+function richRootDetail1207(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1207 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1180,1720],[1360,1640],[1360,1480],[1360,1340]]);
+  ashPathStones(cam,[[1360,1090],[1200,1070],[1024,1060]]);
+  ashPathStones(cam,[[1024,470],[1024,390]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[360,1330],[360,1420]]);
+  ashPathStones(cam,[[1690,1330],[1690,1420]]);
+  ashPathStones(cam,[[360,620]]);
+  ashPathStones(cam,[[1690,700]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+701,gy/s+707),px=gx+26+h*92,py=gy+28+hash(gy,gx+419)*86;
+    if(py>1090&&py<1290)continue; /* black river owns the band */
+    if(py>430&&py<1070&&px>440&&px<1610)continue; /* root cliff owns the middle */
+    if(h<.30){x.fillStyle='rgba(72,150,116,.55)';x.beginPath();
+      x.ellipse(px,py,64,23,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(190,255,225,.7)';x.lineWidth=2.6;
+      x.beginPath();x.ellipse(px,py-4,46,14,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+8;
+        x.fillStyle='#e4d8b8';x.fillRect(mx-3,my-14-k%2*6,6,14+k%2*6);
+        x.fillStyle=k%2?'#35c9a7':'#8d6be8';x.beginPath();
+        x.ellipse(mx,my-16-k%2*6,13,6,0,Math.PI,0);x.fill();
+        x.fillStyle='rgba(245,255,248,.92)';x.beginPath();
+        x.arc(mx-4,my-20-k%2*6,2.4,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(105,201,111,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(42,92,72,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#40544a':'#4d6254';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='#2c2119';x.lineWidth=5;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(101,217,189,.95)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(234,255,244,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}}
+    else{x.strokeStyle='rgba(170,255,225,.6)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* root motes, view only */
+    const px=vx+((hash(k,719)*cam.viewW+T*(40+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,727)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(190,255,225,.55)':'rgba(226,212,255,.9)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}const MUSH1207=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.9],[240,620,.8],[620,620,.7],[1420,620,.7],
+ [1880,700,.8],[260,760,.65],[1790,760,.65],[240,1320,.8],[1808,1320,.8],
+ [220,1420,.75],[1830,1420,.75],[220,1500,.85],[1880,1500,.85],
+ [360,1840,.8],[620,1840,.8],[820,1840,.7],[1120,1840,.7],
+ [1520,1840,.75],[1740,1840,.85],[700,1760,.6],[1600,1760,.6]];
+const WILLOWS1207=[[220,900,.8],[1830,900,.8],[220,1080,.7],
+ [1830,1080,.7],[620,360,.7],[1420,360,.7]];
+const ROCKS1207=[[300,820,.6],[1740,820,.6],[300,1080,.6],[1740,1080,.6],
+ [900,1840,.55],[1160,1840,.55],[760,360,.55],[1290,360,.55],
+ [360,700,.55],[1740,700,.6],[640,1760,.5],[1520,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1207=[[1240,1700],[1480,1700],[1240,1420],[1480,1420],
+ [1240,1300],[1480,1300],[1240,1090],[1480,1090],[900,1090],[1150,1090],
+ [360,700],[1690,700]];
+const CRYSTALS1207=[[620,1480,.95],[1528,1480,.9],[300,600,.85],
+ [1750,660,.85],[300,960,.7],[1750,960,.7],[360,820,.8],[1690,820,.8]];
+const CRATE1207=[[840,1760],[1210,1760],[620,1500],[1440,1500]];
+const VENTS1207=[[620,1340,2.2],[1450,1340,4.1],[420,560,1.3],[360,1080,5.2]];
 AREAS.z6_3={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
-  if(py>1132&&py<1258&&Math.abs(px-1360)>48)return true;
+  if(py>1132&&py<1258&&Math.abs(px-1360)>48)return true; /* river beside bridge */
   if(px>458&&px<1590&&py>450&&py<1050){
     const top=py<546&&px>750&&px<1298;
-    if(!onRoot63(px,py)&&!top)return true;
+    if(!onRoot63(px,py)&&!top)return true; /* cliff beside climb */
   }
-  for(const t of MUSH63)if(dist(px,py,t[0],t[1])<40*t[2])return true;
-  for(const r of ROCK63)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const t of MUSH1207)if(dist(px,py,t[0],t[1])<40*t[2])return true;
+  for(const t of WILLOWS1207)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1207)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1207)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1207)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const v of VENTS1207)if(dist(px,py,v[0],v[1])<46)return true;
+  for(const c of CRATE1207)if(dist(px,py,c[0],c[1])<58)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#263f36','rgba(72,150,116,.5)','rgba(42,92,72,.58)',
     (px,py)=>py>440&&py<1280);
-  blackRiver(cam);sporeDrift(cam,63);
-  ents.push(rootCliff(),rootBridge63(),sporeVent(620,960,1.4),
+  blackRiver(cam);richRootDetail1207(cam);sporeDrift(cam,63);
+  ents.push(rootCliff(),rootBridge63(),
     signPost(1180,1360,'رودخانهٔ زیرزمینی سیاه — پل ریشه‌ای ↑'),
-    signPost(900,1090,'از ریشه‌ها بالا برو ↑'));
-  MUSH63.forEach((t,k)=>ents.push(glowMushroom(t[0],t[1],t[2],k*2.9+6)));
-  ROCK63.forEach((r,k)=>ents.push(rootRock(r[0],r[1],r[2],k+9)));
+    signPost(900,1090,'از ریشه‌ها بالا برو ↑'),
+    signPost(760,1760,'اردوگاه ریشه‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ رودبانان →'),
+    signPost(360,620,'زیارتگاه ریشهٔ غول‌پیکر ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی رود سیاه ↑'));
+  MUSH1207.forEach((t,k)=>ents.push(glowMushroom(t[0],t[1],t[2],k*1.37+621)));
+  WILLOWS1207.forEach((t,k)=>ents.push(willow(t[0],t[1],t[2],k*2.3+27)));
+  ROCKS1207.forEach((r,k)=>ents.push(rootRock(r[0],r[1],r[2],k+631)));
+  CRYSTALS1207.forEach((c,k)=>ents.push(glowCrystal(c[0],c[1],c[2],k*2.5+33)));
+  LANTERNS1207.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+159)));
+  VENTS1207.forEach(v=>ents.push(sporeVent(v[0],v[1],v[2])));
+  CRATE1207.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  ents.push(sporeCamp1205('⛺ اردوگاه ریشه‌روان'),
+    sporeRuins1205('🏛 ویرانهٔ رودبانان'),
+    sporeShrine1205('✦ زیارتگاه ریشهٔ غول‌پیکر'),
+    sporeWatch1205('🛖 کلبهٔ دیده‌بانی رود سیاه'));
  }};
 const CAVE64=[[220,1290,1400,1360],[648,1010,1828,1080],[220,730,1400,800]];
 function caveWall(w){return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
