@@ -516,7 +516,7 @@ function startLivingBattle(e,pack){
   if(typeof near!=='undefined'&&near&&near.type!=='mob')return;
   const i=sceneInfo(),z=zoneObj(i.r,i.zi);
   const mates=pack.filter(m=>m!==e&&m.pack===e.pack&&e.pack>=0&&!m.deadUntil).slice(0,2);
-  const mob={...z,mi:e.slot<4?e.slot:0,mob:e.def.name,def:e.def,livingId:e.id,packMates:mates.map(m=>m.def.name),packMateIds:mates.map(m=>m.id),packMateDefs:mates.map(m=>m.def)};
+  const mob={...z,mi:e.slot<4?e.slot:0,mob:e.def.name,def:e.def,livingId:e.id,forcedLiving1253:true,packMates:mates.map(m=>m.def.name),packMateIds:mates.map(m=>m.id),packMateDefs:mates.map(m=>m.def)};
   livingCooldownUntil=Date.now()+60000;startBattle(mob); /* v1199 traversal cooldown 60s */
   if(mates.length&&battle)battle.log.push(fa(mates.length+1)+' هیولای هم‌گله وارد نبرد شدند: '+e.def.name+' و '+mates.map(m=>m.def.name).join('، ')+' — جان و حمله گله بیشتر است.')}
 function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone')return;
@@ -524,6 +524,7 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone')return;
      window.__modules1241done&&!_modulesDone1242){
     _modulesDone1242=true;forcedCalm1242(10000,'loading-done');return}
   if(forcedBlocked1242()){clearAggro1242();return}
+  const idle1253=Date.now()-((typeof hero!=='undefined'&&hero.lastInput1253)||0)>8000;if(idle1253){clearAggro1242();return} /* v1253 idle standing hero: no alert, no chase, no forced damage (live HP132->54 idle area3) */
   const safeNear1242=typeof near!=='undefined'&&near&&
     near.type!=='mob'; /* safe interact/gate/NPC bubble, roam lives */
   /* v1209 live FPS3-7 final6 avg7 worst5 root: moveHero wrapper
@@ -611,7 +612,7 @@ function enterBossRoom(r,zi,kind){if(!bossRoomValid559(r,zi,kind))return toast('
 function exitBossRoom(emergency){if(!bossRoom)return;const{r,zi,kind}=bossRoom;bossRoom=null;if(!bossRoomValid559(r,zi,kind)){travelTo('city',1024,1270,'n');hud();save();return} /* v561 corrupt boss-room state exits to Ash City, never crashes travel */
   if(emergency&&!(bossRoom&&bossRoom.defeated1251)){const fee=Math.round(Math.max(0,S.coins||0)*.1); /* v1251 leaving through an opened gate room is free */S.coins=Math.max(0,(S.coins||0)-fee);toast('🏃 خروج اضطراری؛ 🪙 '+fa(fee)+' جریمه داده شد.')}
   travelTo('z'+r+'_'+zi,1024,1520,'n');hud();save()}
-function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||bossRoom.defeated1251||forcedBlocked1242()) /* v1251 defeated final boss never re-attacks beside its open gate */{if(bossRoom)bossRoom.alert=0;return} /* v1242 no boss battle while panel/loading */if(!bossRoomValid559(bossRoom.r,bossRoom.zi,bossRoom.kind)||!bossRoom.def){bossRoom=null;travelTo('city',1024,1270,'n');return} /* v563 corrupt boss room never crashes update */const b=bossRoom;
+function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||bossRoom.defeated1251||forcedBlocked1242()||Date.now()-((typeof hero!=='undefined'&&hero.lastInput1253)||0)>8000) /* v1251 defeated final boss never re-attacks beside its open gate */{if(bossRoom)bossRoom.alert=0;return} /* v1242 no boss battle while panel/loading */if(!bossRoomValid559(bossRoom.r,bossRoom.zi,bossRoom.kind)||!bossRoom.def){bossRoom=null;travelTo('city',1024,1270,'n');return} /* v563 corrupt boss room never crashes update */const b=bossRoom;
   const d=dist(b.x,b.y,hero.x,hero.y);b.moving1180=false; /* v1180 phase from real displacement, never time-slide */
   if(d<460){b.alert=Math.min(1,b.alert+dt*.55); /* v1242 boss warning time */
     if(d<84){const z=zoneObj(b.r,b.zi); /* v1242 boss real contact */

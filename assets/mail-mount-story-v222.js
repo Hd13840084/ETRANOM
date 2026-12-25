@@ -103,8 +103,8 @@ if(ctx==='mail'){
 }
 openPanel(h+closeBtn,'mail');if(ctx==='mail')loadMail()}
 async function loadMail(){const el=document.getElementById('mailRows');if(!el)return;const tok486=panelToken486('mail'); /* v493 mail reply identity */
-if(!supabase||!currentUser){el.innerHTML='<div class="item">برای صندوق پستی باید آنلاین و وارد حساب باشی.</div>';return}
-try{const{data,error}=await window.readRetry1250(()=>supabase.rpc('etranom_v222_mail_list'));
+if(!currentUser){el.innerHTML='<div class="item">برای صندوق پستی باید آنلاین و وارد حساب باشی.</div>';return} /* v1253 direct REST */
+try{const{data,error}=await window.readRetry1250(()=>window.backendRpc1253('etranom_v222_mail_list'));
 if(error)throw error;const rows=Array.isArray(data)?data.slice(0,100):[];
 if(!accountCurrent502(tok486.user))return;window.__mailIds=rows.map(r=>r&&r.id);window.__mailRows=rows;window.__mailCache1250={uid:currentUser.id,at:Date.now(),rows}; /* v384/v505 claim by index; stale mail rows dropped */
 const capC=v=>Math.max(0,Math.min(999999999,Math.floor(v)||0));
@@ -124,7 +124,7 @@ if(typeof profileName!=='undefined'&&hero===profileName)return toast('به خو�
 if(coins>S.coins)return toast('سکه همراه نامه از سکه‌هایت بیشتر است.'); /* v404 mail guards */
 if(namedName&&(((S.loot&&S.loot.named&&S.loot.named[namedName])||0)<namedQty))
 return toast('🎁 از «'+namedName+'» این‌قدر در کوله نداری.');
-try{const{data,error}=await supabase.rpc('etranom_mail_send_v358',
+try{const{data,error}=await window.backendRpc1253('etranom_mail_send_v358',
 {p_hero_name:hero,p_body:body,p_coins:coins,
 p_item:namedName?'named:'+namedName:null,p_qty:namedQty});if(error)throw error;if(!accountCurrent502(tok486.user))return; /* v505 stale mail-send state dropped */
 if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
@@ -136,7 +136,7 @@ async function claimMail(id){const tok486=panelToken486('mail');const row= /* v4
 if(rowCoins>999999999-(S.coins||0))return toast('سکه‌ات جا برای سکه همراه نامه ندارد؛ نامه گرفته نمی‌شود تا هدر نرود.'); /* v446 mail claim waste guard */
 if(rowName&&rowQty>999999-(((S.loot&&S.loot.named&&S.loot.named[rowName])||0)))return toast('کوله‌ات جا برای غنیمت همراه نامه ندارد؛ نامه گرفته نمی‌شود تا هدر نرود.');
 const coinsBefore=S.coins||0;try{const{data,error}=await
-supabase.rpc('etranom_mail_claim_v358',{p_mail_id:id});if(error)throw error;if(!accountCurrent502(tok486.user))return; /* v505 stale mail-claim state dropped */
+window.backendRpc1253('etranom_mail_claim_v358',{p_mail_id:id});if(error)throw error;if(!accountCurrent502(tok486.user))return; /* v505 stale mail-claim state dropped */
 if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
 else if(data&&isFinite(data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));hud();save();
 const coinsGot=Math.max(0,(S.coins||0)-coinsBefore); /* v447 honest mail claim amount */
