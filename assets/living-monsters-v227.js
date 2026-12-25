@@ -161,6 +161,15 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,1280],[1290,1280],[760,800],[1290,800],[760,620],[1290,620]];
       const home1200=homes1200[i%homes1200.length];
       cx=home1200[0];cy=home1200[1]}
+    if(r===5&&zi===2){/* v1201 Mirror Maze homes on open
+        corridors: entrance/east gap/middle/west gap/north,
+        never mirror walls, kiln, glass trees, rocks, crystals
+        or landmark footprints */
+      const homes1201=[[850,1620],[1200,1620],[1024,1500],
+        [1620,1180],[1200,1240],[850,1240],[420,900],
+        [850,860],[1200,860],[700,560],[1350,560]];
+      const home1201=homes1201[i%homes1201.length];
+      cx=home1201[0];cy=home1201[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
@@ -236,6 +245,20 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
          !(scene==='z4_3'&&e.slot===0&&py>656&&py<1244));
       e.tx=e.homeX+(Math.random()-.5)*520;e.ty=e.homeY+(Math.random()-.5)*380;for(let k=0;k<12&&bad1185(e.tx,e.ty);k++){e.tx=e.homeX+(Math.random()-.5)*360;e.ty=e.homeY+(Math.random()-.5)*260}if(bad1185(e.tx,e.ty)){e.tx=e.homeX;e.ty=e.homeY}} /* v1185 roam target open vs area solids too: ravine/pools/landmarks never swallow monsters */
     if(e.state==='roam'&&e.tx!==undefined)moveLiving(e,e.tx,e.ty,e.speed,dt)}}
+/* v1201 live forced battle while opening the map (HP 65->54):
+   alert/chase kept running behind the panel click. Opening any
+   panel/atlas clears alert+chase and grants 90s calm; closing
+   grants 20s so the hero is never ambushed out of a panel. */
+function panelCalm1201(ms){livingCooldownUntil=Math.max(
+  livingCooldownUntil,Date.now()+ms);
+  for(const key in livingByScene)for(const e of livingByScene[key]){
+    e.alert=0;if(e.state==='chase')e.state='return'}}
+const _openPanel1201=typeof openPanel==='function'?openPanel:null;
+if(_openPanel1201)openPanel=function(html,kind){
+  panelCalm1201(90000);return _openPanel1201(html,kind)};
+const _closePanel1201=typeof closePanel==='function'?closePanel:null;
+if(_closePanel1201)closePanel=function(){
+  const r=_closePanel1201();panelCalm1201(20000);return r};
 /* Boss rooms */
 const BOSS_ROOM_POS={mini:[1024,410],boss:[420,470]}; /* v859 mini door ring on the plate north arch, boss hall on NW structure */
 function bossRoomDef(r,zi,kind){return livingMonsterDef(r,zi,kind==='boss'?9:8)}
