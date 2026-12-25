@@ -135,6 +135,17 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [340,1120],[1720,1120],[820,460],[1220,460]];
       const home1196=homes1196[i%homes1196.length];
       cx=home1196[0];cy=home1196[1]}
+    if(r===4&&zi===3){/* v1197 Lightning Rocks homes: electric
+        eel lives in the brine away from stones and rods, the
+        rest on open south/north banks, never brine, stones,
+        rods, palms, salt crystals or landmark footprints */
+      if(slot===0){const brine1197=[[420,820],[1620,820],[620,1160],[1450,760]];
+        const homeBrine1197=brine1197[i%brine1197.length];
+        cx=homeBrine1197[0];cy=homeBrine1197[1]}
+      else{const homes1197=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [700,560],[1350,560],[760,460],[1290,460]];
+        const home1197=homes1197[i%homes1197.length];
+        cx=home1197[0];cy=home1197[1]}}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*90,y:cy+(rnd()-.5)*70 /* v1193 spawn spacing */,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
@@ -142,8 +153,10 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
 function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||((px-1024)/95)**2+((py-940)/48)**2<1||dist(px,py,1024,300)<120||dist(px,py,1024,1780)<120||dist(px,py,1024,470)<104||dist(px,py,420,470)<104} /* v829 monster pathing: real centre fire + doors only, no undrawn props */
 function moveLiving(e,tx,ty,sp,dt){
   const aquatic1183=(scene==='z1_4'&&e.slot<3)||
-    (scene==='z4_1'&&e.slot===2); /* v1195 shore snake in the sea */
-  if(aquatic1183){ty=Math.max(925,Math.min(1175,ty));
+    (scene==='z4_1'&&e.slot===2)||
+    (scene==='z4_3'&&e.slot===0); /* v1197 electric eel in the brine */
+  if(aquatic1183){ty=scene==='z4_3'?Math.max(720,Math.min(1180,ty))
+      :Math.max(925,Math.min(1175,ty));
     tx=Math.max(240,Math.min(1808,tx));
     if(scene==='z4_1')tx=e.homeX<1024?Math.min(tx,900):Math.max(tx,1150)}
   const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
@@ -157,7 +170,7 @@ function moveLiving(e,tx,ty,sp,dt){
   for(const a of[0,.7,-.7,1.3,-1.3]){const c=Math.cos(a),s=Math.sin(a),rx=dx*c-dy*s,ry=dx*s+dy*c;
     const nx=e.x+rx*54,ny=e.y+ry*54;
     if(!livingSolid(nx,ny)&&(!area1180||inSolid1180||
-       (aquatic1183&&ny>880&&ny<1220)||!area1180.solids(nx,ny))){
+       (aquatic1183&&ny>640&&ny<1260)||!area1180.solids(nx,ny))){
       e.x+=rx*sp*dt;e.y+=ry*sp*dt;e.dir=rx>=0?1:-1;
       e.phase+=sp*dt/96;return false /* v1193 stride-matched cadence, no sliding */}}
   return false}
@@ -195,7 +208,8 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
         window.__dangerSeparate1161.areas[scene];
       const bad1185=(px,py)=>livingSolid(px,py)||
         (area1185&&area1185.solids(px,py)&&
-         !(scene==='z1_4'&&e.slot<3&&py>880&&py<1220));
+         !(scene==='z1_4'&&e.slot<3&&py>880&&py<1220)&&
+         !(scene==='z4_3'&&e.slot===0&&py>656&&py<1244));
       e.tx=e.homeX+(Math.random()-.5)*520;e.ty=e.homeY+(Math.random()-.5)*380;for(let k=0;k<12&&bad1185(e.tx,e.ty);k++){e.tx=e.homeX+(Math.random()-.5)*360;e.ty=e.homeY+(Math.random()-.5)*260}if(bad1185(e.tx,e.ty)){e.tx=e.homeX;e.ty=e.homeY}} /* v1185 roam target open vs area solids too: ravine/pools/landmarks never swallow monsters */
     if(e.state==='roam'&&e.tx!==undefined)moveLiving(e,e.tx,e.ty,e.speed,dt)}}
 /* Boss rooms */

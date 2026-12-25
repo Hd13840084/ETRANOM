@@ -6034,29 +6034,133 @@ function lightningRod(px,py,s,seed){return{y:py,x:px,f:()=>{
     x.lineTo(px+18*s,py-404*s);x.stroke()}
   if(dist(hero.x,hero.y,px,py)<340)label(px,py-318*s,'⚡ برق‌گیر صخره','#eafcff',18,true);
 }}}
-const ROD43=[[520,960,1],[1500,940,.95]];
-const PALM43=[[330,500,1],[1710,480,.95],[380,1580,1.05],[1660,1600,1]];
-const CRY43=[[620,1420,.9],[1428,1420,.9]];
+/* v1197 Lightning Rocks salt stones main environment: brine,
+   bobbing salt stones, lightning rods and sparks kept;
+   lightning-farers camp, rod-keepers ruins, salt-lightning
+   shrine and lightning watch hut, dense palms, salt rocks,
+   salt crystals and lanterns as separate depth entities with
+   foundation, contact shadow and exact footprint. Stone
+   centres and branch-path centres stay open; brine beside the
+   stones, rods and landmark footprints stay closed. */
+function richLightningDetail1197(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1197 rich detail grid lighter, FPS */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1380]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[900,380],[760,380],[620,380]]);
+  ashPathStones(cam,[[1290,420],[1450,420],[1580,420]]);
+  ashPathStones(cam,[[360,1320],[360,1480]]);
+  ashPathStones(cam,[[1690,1320],[1690,1480]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+227,gy/s+233),px=gx+24+h*88,py=gy+26+hash(gy,gx+151)*84;
+    if(py>620&&py<1280)continue; /* brine owns the band */
+    if(h<.30){x.fillStyle='rgba(246,242,230,.92)';x.beginPath();
+      x.ellipse(px,py,66,24,h*3,0,7);x.fill();
+      x.fillStyle='rgba(222,212,190,.75)';x.beginPath();
+      x.ellipse(px-12,py+7,43,14,h*2,0,7);x.fill();
+      x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;
+      x.beginPath();x.ellipse(px,py-4,49,15,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      x.fillStyle='#ffffff';
+      for(let k=0;k<6;k++){x.beginPath();
+        x.arc(px-38+k*15,py+((k*13)%13)-6,3.2,0,7);x.fill()}
+    }else if(h<.50){x.fillStyle='rgba(232,200,176,.55)';x.beginPath();
+      x.ellipse(px,py,58,22,h*3,0,7);x.fill();
+      for(let k=0;k<5;k++){const sx=px-34+k*17,sy=py+((k*11)%11)-5;
+        x.fillStyle=k%2?'#f2d8c8':'#e8b8a0';x.beginPath();
+        x.ellipse(sx,sy,10,6,k*.7,0,7);x.fill();
+        x.strokeStyle='rgba(160,110,90,.7)';x.lineWidth=2;
+        x.beginPath();x.arc(sx,sy,5,Math.PI,0);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(125,114,100,.4)';x.beginPath();
+      x.ellipse(px,py,56,21,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#7d7264':'#8a7d6c';x.beginPath();
+        x.ellipse(px-32+k*13,py+((k*17)%15)-7,9.5,5.5,k,0,7);x.fill();
+        x.fillStyle='#f6f2e6';x.beginPath();
+        x.ellipse(px-32+k*13,py+((k*17)%15)-11,7,3.4,k,0,7);x.fill()}
+    }else if(h<.85){x.strokeStyle='rgba(63,148,112,.94)';x.lineWidth=3.4;x.lineCap='round';
+      for(let k=-4;k<=4;k++){const sway=Math.sin(T*2.1+px*.02+k)*7;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*11+sway,py-30,px+k*16+sway*1.7,py-54+Math.abs(k)*5);x.stroke();
+        x.fillStyle='#f2eee2';x.beginPath();
+        x.arc(px+k*16+sway*1.7,py-57+Math.abs(k)*5,3.6,0,7);x.fill()}
+    }else{for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='#ffffff';x.beginPath();x.moveTo(mx-7,my+8);
+        x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);x.closePath();x.fill();
+        x.fillStyle='rgba(170,230,245,.92)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}}
+   }
+  for(let k=0;k<34;k++){ /* lightning spark and salt motes */
+    const px=vx+((hash(k,263)*cam.viewW+T*(58+k%5*13))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,269)*cam.viewH+Math.sin(T*1.9+k)*24)%(cam.viewH+60))-30;
+    x.strokeStyle=k%3?'rgba(245,252,255,.5)':'rgba(150,225,255,.9)';
+    x.lineWidth=k%3?2.2:3;x.lineCap='round';x.beginPath();
+    x.moveTo(px,py);x.lineTo(px+18+k%4*7,py-8);x.lineTo(px+30+k%4*7,py-3);x.stroke();}
+}
+function lightningCamp1197(){return windCamp1193('⛺ اردوگاه برق‌روان');}
+function lightningRuins1197(){return windRuins1193('🏛 ویرانهٔ برق‌گیربانان');}
+function lightningShrine1197(){
+  const e=windShrine1193('✦ زیارتگاه نمک و برق',430,250,430,442);
+  return{y:470,x:430,f:()=>{x.save();x.translate(100,-470);e.f();x.restore()}};}
+function lightningWatch1197(){
+  const e=windWatch1193('🛖 کلبهٔ دیده‌بانی برق',1720,270,1720,540);
+  return{y:590,x:1720,f:()=>{x.save();x.translate(0,-420);e.f();x.restore()}};}
+const ROD43=[[520,960,1],[1500,940,.95],[300,780,.8],[1740,1160,.8]];
+const PALMS1197=[[220,320,1],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.95],[240,560,.8],[1808,560,.85],
+ [360,600,.65],[1700,620,.65],[220,1420,.8],[1830,1420,.8],
+ [220,1500,.85],[1880,1500,.85],[360,1840,.8],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],
+ [620,1400,.6],[1420,1400,.6],[700,1500,.6],[1350,1500,.6],
+ [260,600,.65],[1790,640,.65]];
+const ROCKS1197=[[620,520,.6],[1420,560,.6],[300,820,.65],[1740,820,.65],
+ [300,1500,.6],[900,1840,.6],[1160,1840,.6],[760,360,.55],
+ [1290,360,.55],[420,1400,.55],[1630,1400,.6],[640,1320,.55],
+ [1320,1760,.6],[220,1760,.6]];
+const LANTERNS1197=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,620],[1170,620],[700,1380],[1350,1380],[620,540],[1500,600],
+ [460,620],[1600,620]];
+const SALT1197=[[520,1400,1],[1528,1400,.95],[520,600,.85],
+ [1528,600,.85],[300,760,.7],[1750,760,.7],[760,1760,.8],[1290,1760,.8]];
+const CRATE43=[[840,1760],[1210,1760],[620,1500],[1440,1760]];
 AREAS.z4_3={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
-  if(py>656&&py<1244){
+  if(py>656&&py<1236){ /* v1197 south shore open at entrance pack */
     const step=SALTSTEPS.some(p=>dist(px,py,p[0],p[1])<68);
-    const rod=dist(px,py,520,960)<58||dist(px,py,1500,940)<58;
+    const rod=ROD43.some(r=>dist(px,py,r[0],r[1])<58*r[2]);
     if(!step)return true;
     if(rod)return true;
   }
-  for(const t of PALM43)if(dist(px,py,t[0],t[1])<38*t[2])return true;
-  for(const c of CRY43)if(dist(px,py,c[0],c[1])<45*c[2])return true;
+  for(const t of PALMS1197)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1197)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const l of LANTERNS1197)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of SALT1197)if(dist(px,py,c[0],c[1])<42*c[2])return true;
+  for(const c of CRATE43)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const c of[[226,1700],[640,1696],[206,1628],[664,1596]])
+    if(dist(px,py,c[0],c[1])<44)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#9a8a68','rgba(224,214,192,.6)','rgba(172,156,124,.62)',
     (px,py)=>py>640&&py<1260);
-  saltFlat(cam);stormSpray(cam,43);
-  ents.push(saltSteps(),lightningRod(520,960,1,1.3),lightningRod(1500,940,.95,3.9),
+  saltFlat(cam);richLightningDetail1197(cam);stormSpray(cam,43);
+  ents.push(saltSteps(),
     signPost(900,1340,'صخره برق‌گیر — از سنگ‌های نمکی بپر'),
-    signPost(1240,560,'خلیج طوفان ↑'));
-  PALM43.forEach((t,k)=>ents.push(saltPalm(t[0],t[1],t[2],k*2.7+9)));
-  CRY43.forEach((c,k)=>ents.push(saltCrystal(c[0],c[1],c[2],k*2.5+4)));
+    signPost(1240,560,'خلیج طوفان ↑'),
+    signPost(760,1760,'اردوگاه برق‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ برق‌گیربانان →'),
+    signPost(760,380,'زیارتگاه نمک و برق ←'),
+    signPost(1400,380,'کلبهٔ دیده‌بانی برق →'));
+  ROD43.forEach((r,k)=>ents.push(lightningRod(r[0],r[1],r[2],k*2.6+1.3)));
+  PALMS1197.forEach((t,k)=>ents.push(saltPalm(t[0],t[1],t[2],k*1.43+157)));
+  ROCKS1197.forEach((r,k)=>ents.push(saltRock(r[0],r[1],r[2],k+163)));
+  LANTERNS1197.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+43)));
+  SALT1197.forEach((c,k)=>ents.push(saltCrystal(c[0],c[1],c[2],k*2.7+21)));
+  CRATE43.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  ents.push(lightningCamp1197(),lightningRuins1197(),
+    lightningShrine1197(),lightningWatch1197());
  }};
 const STAIR44=[[1024,1040],[812,896],[1046,756],[826,612],[1024,470]];
 function onStair44(px,py){for(let k=0;k<STAIR44.length-1;k++)
