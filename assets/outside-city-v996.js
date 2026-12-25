@@ -7006,14 +7006,20 @@ v1022 Eron bridges still warped/unnatural, too few,
        in capture, like a game button; the shared tap key
        suppresses the trailing click and any double tap. */
     document.addEventListener('pointerdown',e=>{
+      /* v1103 root found: wrapLocal1089('interact') below
+         guards window.interact with the SAME 'interact:' tap
+         key, so the v1090-v1102 capture guard setting that
+         key first made the wrapped interact silently return
+         on every button tap, while keyboard E (no guard)
+         worked. Dispatch must never preset the key: the
+         wrapped handler owns it, and pointerdown+click+
+         inline onclick together still fire exactly once. */
       if(hit1101(e,'pot')){
         e.stopPropagation();e.preventDefault();
-        if(!doubleTap1088('drink:')&&
-           typeof drink==='function')drink()}
+        if(typeof drink==='function')drink()}
       else if(hit1101(e,'act')){
         e.stopPropagation();e.preventDefault();
-        if(!doubleTap1088('interact:')&&
-           typeof interact==='function')interact()}
+        if(typeof interact==='function')interact()}
     },true);
     /* v1102 live v1101: button still dead on a normal click
        while E worked, so dispatch in click capture too (a
@@ -7025,12 +7031,10 @@ v1022 Eron bridges still warped/unnatural, too few,
     document.addEventListener('click',e=>{
       if(hit1101(e,'pot')){
         e.stopPropagation();e.preventDefault();
-        if(!doubleTap1088('drink:')&&
-           typeof drink==='function')drink()}
+        if(typeof drink==='function')drink()}
       else if(hit1101(e,'act')){
         e.stopPropagation();e.preventDefault();
-        if(!doubleTap1088('interact:')&&
-           typeof interact==='function')interact()}
+        if(typeof interact==='function')interact()}
     },true)}
   /* v1091 exact double tap once for the remaining
      one-shot choices, claims, quests, social actions
@@ -9547,6 +9551,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
+window.__v1103={actDispatchNeverPresetsTapKey1103:true,wrappedInteractOwnsTapKey1103:true,pointerClickInlineExactlyOnce1103:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1103:true};
 window.__v1102={actClickCaptureDispatchesInteract1102:true,potClickCaptureDispatchesDrink1102:true,actInlineOnclick1102:true,pointerAndClickShareOneTap1102:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1102:true};
 window.__v1101={actPointerDownDispatchesInteract1101:true,potPointerDownDispatchesDrink1101:true,actLabelCacheNeverDetached1101:true,clickAfterPointerDownSuppressed1101:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1101:true};
 window.__v1100={actButtonDispatchesCurrentInteract1100:true,potButtonDispatchesCurrentDrink1100:true,joystickKnobStaysInsideRing1100:true,plotInteractRangeCoversYard1100:true,heroNameOnceBehindBuilding1100:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1100:true};
