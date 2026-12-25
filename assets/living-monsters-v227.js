@@ -190,6 +190,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [680,400],[1370,400]];
       const home1203=homes1203[i%homes1203.length];
       cx=home1203[0];cy=home1203[1]}
+    if(r===5&&zi===5){/* v1204 Burnt Mirror homes on open
+        ground: entrance/wall gaps/arena south, never arena,
+        walls, pillars, throne, boss, glass trees, crystals
+        or landmark footprints */
+      const homes1204=[[850,1620],[1200,1620],[700,1180],[1350,1180],
+        [1024,1120],[700,980],[1350,980],[760,1420],[1290,1420]];
+      const home1204=homes1204[i%homes1204.length];
+      cx=home1204[0];cy=home1204[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
