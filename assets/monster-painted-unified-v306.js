@@ -73,6 +73,7 @@
       x.ellipse(moving?f.dx:(f===gait.left?-size*.10:size*.10),6,
         size*.13,size*.038,0,0,7);x.fill()}
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
+    if(def.region===1&&def.zi===3&&def.slot===0)x.filter='contrast(1.28) saturate(1.4) brightness(.86)'; /* v1224 live v1223 pale beetle on ash: exact body, stronger contrast */
     try{drawMonsterBands1160(img,frame*192,row*192,192,192,
       -drawSize/2,-drawSize+drawSize*.035-bob,drawSize,drawSize,
       phase,moving,attacking?size*.06:(state==='chase'?size*.04:0),
@@ -81,7 +82,7 @@
         designed monster: draw the exact painted frame whole */
       x.drawImage(img,frame*192,row*192,192,192,
         -drawSize/2,-drawSize+drawSize*.035-bob,drawSize,drawSize)}
-    x.restore();return true;
+    x.filter='none';x.restore();return true;
   };
   window.__monsterPaintedInfo=function(){
     return{handPaintedSheets:460,target:460,

@@ -8246,7 +8246,7 @@ function crystalPool(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     x.strokeStyle='rgba(220,255,244,.58)';x.lineWidth=3.4;
     const ph=(T*.36+h)%1;x.beginPath();
     x.ellipse(px,py,14+ph*58,5+ph*20,0,0,7);x.stroke()}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+  for(let px=Math.floor(vx/(low1220?132:88))*(low1220?132:88);px<vx+cam.viewW+132;px+=(low1220?132:88)) /* v1224 lake edge rocks sparse under pressure */
    for(const by of[654+Math.sin(px*.004)*20,1226+Math.sin(px*.004+2)*20]){
     if(Math.abs(px-1024)<150)continue;shadowE(px,by+12,43);
     x.fillStyle=hash(px,by)<.5?'#40544a':'#4d6254';x.beginPath();
@@ -8412,7 +8412,7 @@ function blackRiver(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     const py=1164+hash(k,19)*68;x.lineWidth=4.4;x.beginPath();x.moveTo(px,py);
     x.quadraticCurveTo(px+28,py-7+Math.sin(T*3+k)*4,px+58,py);x.stroke();
     x.fillStyle='rgba(225,255,244,.85)';x.beginPath();x.arc(px,py,2.8,0,7);x.fill()}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+  for(let px=Math.floor(vx/(low1220?132:88))*(low1220?132:88);px<vx+cam.viewW+132;px+=(low1220?132:88)) /* v1224 lake edge rocks sparse under pressure */
    for(const by of[1134+Math.sin(px*.005)*16,1256+Math.sin(px*.004+2)*16]){
     if(Math.abs(px-1360)<142)continue;shadowE(px,by+11,42);
     x.fillStyle=hash(px,by)<.5?'#40544a':'#4d6254';x.beginPath();
@@ -11050,7 +11050,7 @@ AREAS.z8_5={solids(px,py){
    crystal/pillar is its own depth entity with foundation, contact
    shadow and exact footprint. No whole-map plate. */
 function snowFall(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
-  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?18:52);k++){ /* v1220 snow sparse under pressure */const px=vx+((hash(k,seed)*1700+T*(30+hash(k,seed+2)*42))%(cam.viewW+180))-90;
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?10:52);k++){ /* v1224 live v1223 FPS6-19: snow sparser under pressure */const px=vx+((hash(k,seed)*1700+T*(30+hash(k,seed+2)*42))%(cam.viewW+180))-90;
     const py=vy+((hash(k,seed+5)*1200+T*(38+hash(k,seed+7)*30))%(cam.viewH+140))-70;
     const ph=.5+.5*Math.sin(T*2.4+k*2.1),r=1.8+ph*3.2;
     x.fillStyle='rgba(240,250,255,'+(.5+.4*ph)+')';
@@ -11065,9 +11065,10 @@ function iceShardRock(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.fillStyle='#5d7d99';x.beginPath();x.ellipse(px,py+9,70*s,23*s,0,0,7);x.fill();
   x.fillStyle='#cfe6f7';x.beginPath();x.ellipse(px,py+2,57*s,18*s,0,0,7);x.fill();
   for(const d of[[-34,58,-96],[0,74,-138],[36,56,-88]]){
-    const g=x.createLinearGradient(px+(d[0]-d[1]/2)*s,py,px+(d[0]+d[1]/2)*s,py);
+    if(typeof perfScale!=='undefined'&&perfScale<.62)x.fillStyle='#a8cde8'; /* v1224 ice rock flat under pressure */
+    else{const g=x.createLinearGradient(px+(d[0]-d[1]/2)*s,py,px+(d[0]+d[1]/2)*s,py);
     g.addColorStop(0,'#7fa8c9');g.addColorStop(.52,'#dff2ff');g.addColorStop(1,'#5d87ad');
-    x.fillStyle=g;x.beginPath();
+    x.fillStyle=g}x.beginPath();
     x.moveTo(px+(d[0]-d[1]/2)*s,py+10*s);x.lineTo(px+(d[0]-12)*s,py+d[2]*s);
     x.lineTo(px+(d[0]+16)*s,py+(d[2]+28)*s);x.lineTo(px+(d[0]+d[1]/2)*s,py+10*s);
     x.closePath();x.fill();
@@ -11085,9 +11086,10 @@ function frostVent(px,py,seed){return{y:py,x:px,f:()=>{
   x.fillStyle='#cfe6f7';x.beginPath();x.ellipse(px,py,50,16,0,0,7);x.fill();
   x.fillStyle='#3d5a78';x.beginPath();x.ellipse(px,py-3,36,12,0,0,7);x.fill();
   const f=.5+.5*Math.sin(T*2.9+seed);
-  const g=x.createRadialGradient(px,py-8,3,px,py-8,58);
+  if(typeof perfScale!=='undefined'&&perfScale<.62)x.fillStyle='rgba(170,220,255,.24)'; /* v1224 frost vent glow flat under pressure */
+  else{const g=x.createRadialGradient(px,py-8,3,px,py-8,58);
   g.addColorStop(0,'rgba(190,230,255,'+(.5+.3*f)+')');g.addColorStop(1,'rgba(120,190,240,0)');
-  x.fillStyle=g;x.beginPath();x.arc(px,py-8,58,0,7);x.fill();
+  x.fillStyle=g}x.beginPath();x.arc(px,py-8,58,0,7);x.fill();
   x.fillStyle='#eaf7ff';x.beginPath();x.ellipse(px,py-5,24,8,0,0,7);x.fill();
   x.fillStyle='#ffffff';x.beginPath();x.ellipse(px,py-6,12,4.4,0,0,7);x.fill();
   for(let k=0;k<6;k++){const rise=((T*46+k*27+seed*17)%96);
@@ -11102,17 +11104,19 @@ function iceCrystal(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.fillStyle='#5d7d99';x.beginPath();x.ellipse(px,py+7,58*s,20*s,0,0,7);x.fill();
   x.fillStyle='#cfe6f7';x.beginPath();x.ellipse(px,py+1,46*s,15*s,0,0,7);x.fill();
   for(const d of[[-30,42,-104],[0,54,-150],[32,44,-112]]){
-    const g=x.createLinearGradient(px+d[0]*s,py+d[2]*s,px+d[0]*s,py);
+    if(typeof perfScale!=='undefined'&&perfScale<.62)x.fillStyle='#9fd4f7'; /* v1224 ice crystal flat under pressure */
+    else{const g=x.createLinearGradient(px+d[0]*s,py+d[2]*s,px+d[0]*s,py);
     g.addColorStop(0,'#ffffff');g.addColorStop(.48,'#9fd4f7');g.addColorStop(1,'#4d7fa8');
-    x.fillStyle=g;x.beginPath();
+    x.fillStyle=g}x.beginPath();
     x.moveTo(px+(d[0]-d[1]/2)*s,py+6*s);x.lineTo(px+d[0]*s,py+d[2]*s);
     x.lineTo(px+(d[0]+d[1]/2)*s,py+6*s);x.closePath();x.fill();
     x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3*s;
     x.beginPath();x.moveTo(px+d[0]*s,py+d[2]*s);x.lineTo(px+(d[0]-8)*s,py-8*s);x.stroke()}
   const f=.5+.5*Math.sin(T*2.7+seed);
-  const g=x.createRadialGradient(px,py-72*s,3,px,py-72*s,76*s);
+  if(typeof perfScale!=='undefined'&&perfScale<.62)x.fillStyle='rgba(170,220,255,.20)'; /* v1224 ice crystal glow flat under pressure */
+  else{const g=x.createRadialGradient(px,py-72*s,3,px,py-72*s,76*s);
   g.addColorStop(0,'rgba(170,220,255,'+(.36+.28*f)+')');g.addColorStop(1,'rgba(110,180,235,0)');
-  x.fillStyle=g;x.beginPath();x.arc(px,py-72*s,76*s,0,7);x.fill();
+  x.fillStyle=g}x.beginPath();x.arc(px,py-72*s,76*s,0,7);x.fill();
   if(dist(hero.x,hero.y,px,py)<980)label(px,py-182*s,'💎 بلور یخ','#bfe6ff',18,true);
 }}}
 function frozenBand(cam,y0,y1,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
@@ -11126,8 +11130,8 @@ function frozenBand(cam,y0,y1,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.view
   for(let px=vx;px<=vx+cam.viewW;px+=86)x.lineTo(px,y0+18+Math.sin(px*.004+seed)*20);
   for(let px=vx+cam.viewW;px>=vx;px-=86)x.lineTo(px,y1-18+Math.sin(px*.004+seed+2)*20);
   x.closePath();x.fill();
-  for(let px=Math.floor(vx/150)*150;px<vx+cam.viewW+150;px+=150)
-   for(let py=y0+76;py<y1-40;py+=118){const h=hash(px,py+seed);if(h<.26)continue;
+  for(let px=Math.floor(vx/(low1220?220:150))*(low1220?220:150);px<vx+cam.viewW+220;px+=(low1220?220:150)) /* v1224 lake crack grid sparse under pressure */
+   for(let py=y0+76;py<y1-40;py+=(low1220?170:118)){const h=hash(px,py+seed);if(h<.26)continue;
     const f=.5+.5*Math.sin(T*2.2+px*.03+py*.02);
     if(low1220){x.fillStyle='rgba(190,228,255,.22)'} /* v1220 chasm glow flat under pressure */
     else{const gg=x.createRadialGradient(px,py,3,px,py,76);
@@ -11140,7 +11144,7 @@ function frozenBand(cam,y0,y1,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.view
     x.beginPath();x.moveTo(px-8,py-26);x.lineTo(px+6,py);x.lineTo(px-14,py+24);x.stroke();
     x.fillStyle='rgba(20,44,72,.55)';x.beginPath();
     x.ellipse(px+36,py+18,30,10,h,0,7);x.fill()}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+  for(let px=Math.floor(vx/(low1220?132:88))*(low1220?132:88);px<vx+cam.viewW+132;px+=(low1220?132:88)) /* v1224 lake edge rocks sparse under pressure */
    for(const by of[y0+8+Math.sin(px*.004+seed)*20,y1-8+Math.sin(px*.004+seed+2)*20]){
     if(Math.abs(px-1024)<150)continue;shadowE(px,by+12,43);
     x.fillStyle=hash(px,by)<.5?'#7fa8c9':'#a8cde8';x.beginPath();
@@ -11505,27 +11509,123 @@ function floeSteps(){const on=STEP93.some(p=>dist(hero.x,hero.y,p[0],p[1])<74);
     x.strokeStyle='rgba(120,180,230,.85)';x.lineCap='round';x.lineWidth=3.6;
     x.beginPath();x.moveTo(p[0]-42,p[1]-8+bob);
     x.lineTo(p[0]-12,p[1]-20+bob);x.lineTo(p[0]+18,p[1]-4+bob);x.lineTo(p[0]+44,p[1]-14+bob);x.stroke();
+    if(typeof perfScale==='undefined'||perfScale>=.62||k%2===0){ /* v1224 floe ripples sparse under pressure */
     x.strokeStyle='rgba(220,242,255,.7)';
     const ph=(T*.4+k*.17)%1;x.beginPath();
-    x.ellipse(p[0],p[1]+26,30+ph*62,9+ph*18,0,0,7);x.stroke()});
+    x.ellipse(p[0],p[1]+26,30+ph*62,9+ph*18,0,0,7);x.stroke()}});
   if(on)label(1024,500,'🧊 پریدن روی یخ‌پاره‌های دریاچهٔ آینه‌ای','#bfe6ff',19,true);
  }}}
-const ROCK93=[[620,1480,1],[1428,1480,1],[520,520,.9],[1540,520,.9]];
-const CRY93=[[300,1420,.95],[1748,1420,.9]];
+/* v1224 rich Mirror Lake: bobbing ice floes kept; mirror-farers
+   camp, eternal-mirror ruins, mirror-lake shrine and mirror
+   watch hut, snow pines, ice shard rocks, ice crystals, ice
+   lanterns and frost vents as separate depth entities with
+   foundation, contact shadow and exact footprint. Floe centres
+   and branch path centres stay open; lake beside floes, vents
+   and landmarks closed. Detail and snow view only for FPS.
+   Main painted design persistence and full exact monster
+   bodies/name-shape from v1222 preserved; no simple switch,
+   no medallions, no transient simple reload from v1223. */
+function richMirrorLakeDetail1224(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1224 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1300]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[1024,620],[1024,520],[1024,430]]);
+  ashPathStones(cam,[[800,360],[900,340]]);ashPathStones(cam,[[1250,360],[1150,340]]);
+  ashPathStones(cam,[[360,1320],[360,1420]]);ashPathStones(cam,[[1690,1320],[1690,1420]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+1224,gy/s+1234),px=gx+26+h*92,py=gy+28+hash(gy,gx+1224)*86;
+    if(py>610&&py<1270)continue; /* mirror lake owns the band */
+    if(h<.30){x.fillStyle='rgba(240,250,255,.72)';x.beginPath();
+      x.ellipse(px,py,66,24,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(120,180,230,.72)';x.lineWidth=2.8;x.lineCap='round';
+      x.beginPath();x.moveTo(px-48,py+6);x.quadraticCurveTo(px,py-14,px+48,py+4);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+10;
+        x.fillStyle=k%2?'#a8cde8':'#ffffff';x.beginPath();
+        x.ellipse(mx,my,10,6,k,0,7);x.fill();
+        x.fillStyle='rgba(120,200,245,.9)';x.beginPath();
+        x.arc(mx-3,my-3,2.2,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(90,140,190,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+      x.fillStyle='rgba(255,255,255,.95)';
+      for(let k=0;k<3;k++){x.beginPath();x.arc(px-14+k*14,py-38,3,0,7);x.fill()}
+    }else if(h<.68){x.fillStyle='rgba(170,205,235,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#7fa8c9':'#cfe6f7';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='rgba(90,160,220,.62)';x.lineWidth=3;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(159,212,247,.92)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,255,255,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(200,235,255,.55)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* snow motes, view only */
+    const px=vx+((hash(k,1224)*cam.viewW+T*(42+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,1234)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(220,242,255,.58)':'rgba(255,255,255,.92)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const TREES1224=[[220,320,.95],[360,240,.7],[620,240,.85],[820,240,.65],
+ [1240,240,.65],[1420,240,.85],[1690,180,.7],[1880,320,.9],[240,620,.8],
+ [1880,700,.8],[260,760,.65],[1790,760,.65],[240,1320,.75],[1808,1320,.75],
+ [220,1500,.75],[1830,1500,.75],[220,1840,.85],[360,1840,.7],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],[1880,1760,.7],
+ [300,1020,.7],[1750,1020,.7]];
+const ROCKS1224=[[330,520,1],[1710,500,.95],[380,1590,1.05],[1660,1610,1],
+ [300,840,.6],[1740,840,.6],[300,1240,.6],[1740,1240,.6],
+ [900,1840,.55],[1160,1840,.55],[640,1760,.5],[1410,1760,.5],
+ [360,700,.55],[1690,700,.55]];
+const LANTERNS1224=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1300],[1170,1300],[290,900],[1760,900],[460,620],[1600,620],
+ [700,360],[1350,360]];
+const CRYSTALS1224=[[300,600,.85],[1750,660,.85],[560,1470,.85],
+ [1500,1490,.95],[760,1320,.7],[1300,1320,.7],[620,650,.8],[1430,660,.8]];
+const CRATE1224=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const VENTS1224=[[620,1320],[1450,1320],[360,1120],[1690,1120]];
 AREAS.z9_3={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
   if(py>650&&py<1230&&!STEP93.some(p=>dist(px,py,p[0],p[1])<66))return true;
-  for(const t of ROCK93)if(dist(px,py,t[0],t[1])<54*t[2])return true;
-  for(const t of CRY93)if(dist(px,py,t[0],t[1])<46*t[2])return true;
+  for(const t of TREES1224)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1224)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1224)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1224)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1224)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const v of VENTS1224)if(dist(px,py,v[0],v[1])<50)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#9db9d4','rgba(215,238,252,.55)','rgba(160,195,228,.58)',
     (px,py)=>py>630&&py<1250);
-  frozenBand(cam,640,1240,93);snowFall(cam,93);
-  ents.push(floeSteps(),signPost(900,1330,'دریاچه آینه یخی — روی یخ‌پاره‌ها بپر'),
-    signPost(1270,560,'دریاچهٔ آینه‌ای ↘'));
-  ROCK93.forEach((t,k)=>ents.push(iceShardRock(t[0],t[1],t[2],k*2.3)));
-  CRY93.forEach((t,k)=>ents.push(iceCrystal(t[0],t[1],t[2],k*3.1+7)));
+  richMirrorLakeDetail1224(cam);frozenBand(cam,640,1240,93);snowFall(cam,93);
+  ents.push(floeSteps(),
+    signPost(900,1330,'دریاچه آینه یخی — روی یخ‌پاره‌ها بپر'),
+    signPost(1270,560,'دریاچهٔ آینه‌ای ↘'),
+    signPost(760,1760,'اردوگاه آینه‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ آینهٔ ابدی →'),
+    signPost(360,620,'زیارتگاه دریاچهٔ آینه ↑'),
+    signPost(1690,620,'کلبهٔ دیده‌بانی آینه ↑'));
+  TREES1224.forEach((t,k)=>ents.push(snowPine(t[0],t[1],t[2],k*1.37+1224)));
+  ROCKS1224.forEach((r,k)=>ents.push(iceShardRock(r[0],r[1],r[2],k+1234)));
+  CRYSTALS1224.forEach((c,k)=>ents.push(iceCrystal(c[0],c[1],c[2],k*2.5+93)));
+  LANTERNS1224.forEach((l,k)=>ents.push(iceLamp1220(l[0],l[1],k*1.7+224)));
+  CRATE1224.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  VENTS1224.forEach((v,k)=>ents.push(frostVent(v[0],v[1],k*1.9+2.4)));
+  ents.push(frozenCamp1190('⛺ اردوگاه آینه‌روان'),
+    frozenRuins1190('🏛 ویرانهٔ آینهٔ ابدی'),
+    frozenShrine1190('✦ زیارتگاه دریاچهٔ آینه'),
+    frozenWatch1190('🛖 کلبهٔ دیده‌بانی آینه'));
  }};
 const SLIDE94=[[1024,690],[890,806],[1032,926],[896,1046],[1024,1186]];
 function onSlide94(px,py){for(let k=0;k<SLIDE94.length-1;k++)
@@ -11774,8 +11874,8 @@ function riftBand(cam,y0,y1,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/
   for(let px=vx;px<=vx+cam.viewW;px+=86)x.lineTo(px,y0+18+Math.sin(px*.004+seed)*20);
   for(let px=vx+cam.viewW;px>=vx;px-=86)x.lineTo(px,y1-18+Math.sin(px*.004+seed+2)*20);
   x.closePath();x.fill();
-  for(let px=Math.floor(vx/150)*150;px<vx+cam.viewW+150;px+=150)
-   for(let py=y0+76;py<y1-40;py+=118){const h=hash(px,py+seed);if(h<.24)continue;
+  for(let px=Math.floor(vx/(low1220?220:150))*(low1220?220:150);px<vx+cam.viewW+220;px+=(low1220?220:150)) /* v1224 lake crack grid sparse under pressure */
+   for(let py=y0+76;py<y1-40;py+=(low1220?170:118)){const h=hash(px,py+seed);if(h<.24)continue;
     const f=.5+.5*Math.sin(T*2.3+px*.03+py*.02);
     const gg=x.createRadialGradient(px,py,3,px,py,82);
     gg.addColorStop(0,'rgba(190,140,255,'+(.3+.28*f)+')');
@@ -11789,7 +11889,7 @@ function riftBand(cam,y0,y1,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/
       x.arc(px-42+hash(px+k,py)*84,py-24+hash(py,px+k)*48,2.4,0,7);x.fill()}
     x.fillStyle='rgba(10,6,20,.6)';x.beginPath();
     x.ellipse(px+38,py+20,32,11,h,0,7);x.fill()}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+  for(let px=Math.floor(vx/(low1220?132:88))*(low1220?132:88);px<vx+cam.viewW+132;px+=(low1220?132:88)) /* v1224 lake edge rocks sparse under pressure */
    for(const by of[y0+8+Math.sin(px*.004+seed)*20,y1-8+Math.sin(px*.004+seed+2)*20]){
     if(Math.abs(px-1024)<150)continue;shadowE(px,by+12,43);
     x.fillStyle=hash(px,by)<.5?'#4a3860':'#6b5636';x.beginPath();

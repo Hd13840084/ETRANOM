@@ -195,11 +195,11 @@ function monsterPlate1189(e,size,boss){
      and viewport-clamps plates up to 72px off the body. Every
      visible monster/boss now gets its own exact plate glued
      above its body, plus a health bar for boss/damaged. */
-  const name=(e.def&&e.def.name)||'هیولا',fs=boss?20:18; /* v1223 plate readable */
+  const name=(e.def&&e.def.name)||'هیولا',fs=boss?24:22; /* v1224 live v1223 distant/edge plates compressed unreadable: larger plate text */
   x.save();x.font='800 '+fs+'px Vazirmatn,Tahoma';
   const wkey1193=name+'|'+fs;
   let w=monsterPlate1189._w&&monsterPlate1189._w.get(wkey1193);
-  if(!w){w=Math.min(196,Math.max(104,x.measureText(name).width+fs*1.1)); /* v1223 plate never huge slab */
+  if(!w){w=Math.min(252,Math.max(128,x.measureText(name).width+fs*1.15)); /* v1224 plate never compressed, still capped */
     (monsterPlate1189._w=monsterPlate1189._w||new Map()).set(wkey1193,w)} /* v1193 no measureText per monster per frame */
   if(window.__plateQueue1196){window.__plateQueue1196.push({e,size,boss,w,fs});return}
   const px=e.x+(e._plateDx1199||0),py=e.y-size-16+(e._plateDy1196||0);
@@ -254,8 +254,9 @@ window.__flushMonsterPlates1196=function(){
   return rects};
 drawLivingMonster=function(e){
   const boss=e.slot>=8;
-  const aquatic1183=typeof scene!=='undefined'&&scene==='z1_4'&&e.slot<3;
-  const size=boss?142:aquatic1183?96+(e.slot%3)*5:106+(e.slot%4)*5; /* v1223 live v1222 body small camouflaged: full readable body */ /* v1193 coordinated scale */ /* v1189 live monsters huge/overlapping beside 96px hero: coordinated scale */
+  const aquatic1183=typeof scene!=='undefined'&&((scene==='z1_4'&&e.slot<3)||
+    (scene==='z9_3'&&(e.slot===0||e.slot===2))); /* v1224 mirror-lake dragon/fish sit in the lake */
+  const size=boss?142:aquatic1183?(scene==='z9_3'&&e.slot===0?118:96+(e.slot%3)*5):106+(e.slot%4)*5; /* v1223 live v1222 body small camouflaged: full readable body */ /* v1193 coordinated scale */ /* v1189 live monsters huge/overlapping beside 96px hero: coordinated scale */
   const moving=e.state==='roam'||e.state==='chase'||e.state==='return';
   const lunge=e.atkT>0?Math.sin((.45-e.atkT)/.45*Math.PI)*26:0;
   let ok=false;
