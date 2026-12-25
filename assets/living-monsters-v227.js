@@ -146,6 +146,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [700,560],[1350,560],[760,460],[1290,460]];
         const home1197=homes1197[i%homes1197.length];
         cx=home1197[0];cy=home1197[1]}}
+    if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
+        south shore and west/east banks beside the rock, never
+        rock, stairs, lighthouse, palms, salt crystals or
+        landmark footprints */
+      const homes1198=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [360,900],[1690,900],[360,1240],[1690,1240]];
+      const home1198=homes1198[i%homes1198.length];
+      cx=home1198[0];cy=home1198[1]}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*90,y:cy+(rnd()-.5)*70 /* v1193 spawn spacing */,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
