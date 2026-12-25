@@ -145,7 +145,7 @@ function visibleMonsterFallback1183(e,size,moving){
     monsterCategory(def):'humanoid';
   const gait=bodyGait1180(e.phase,moving,e.state==='chase',size);
   const bob=moving?gait.bob:Math.sin(T*2+e.phase)*size*.012;
-  const cols=['#5a3a5e','#3a5e4a','#6e3a2a','#2a5e7a','#7a5a2a'];
+  const cols=['#8a5aa8','#4a9e6a','#b85a3a','#3a9ec9','#c99a3a']; /* v1268 fallback readable, never camouflaged */
   const body=cols[Math.abs((def.region||1)*3+(def.slot||0))%cols.length];
   x.save();x.translate(e.x,e.y);x.scale(e.dir||1,1);
   x.globalAlpha=1;
@@ -236,7 +236,7 @@ window.__flushMonsterPlates1196=function(){
   for(const el of _platePool1229)if(el&&el.style.display!=='none')el.style.display='none';
   if(_plateLayer1229)_plateLayer1229.style.display='none';
   return[]};
-drawLivingMonster=function(e){
+drawLivingMonster=function(e){e.__drawnAt1268=Date.now(); /* v1268 visible-attacker stamp */
   const boss=e.slot>=8;
   const aquatic1183=typeof scene!=='undefined'&&((scene==='z1_4'&&e.slot<3)||
     (scene==='z9_3'&&(e.slot===0||e.slot===2))); /* v1224 mirror-lake dragon/fish sit in the lake */

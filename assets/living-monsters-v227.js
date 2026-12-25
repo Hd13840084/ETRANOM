@@ -510,6 +510,7 @@ function forcedBlocked1242(){
      !window.__modules1241done)return true; /* still loading */
   return false}
 function startLivingBattle(e,pack){
+  if(!(e.__drawnAt1268&&Date.now()-e.__drawnAt1268<1800))return; /* v1268 no invisible attacker */
   if(forcedBlocked1242()||Date.now()<livingCooldownUntil)return;
   if(dist(e.x,e.y,hero.x,hero.y)>64)return; /* real contact only,
     hero who fled during the frame is never teleported into battle */

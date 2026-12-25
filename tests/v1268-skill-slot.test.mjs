@@ -1,0 +1,27 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8');
+const danger=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
+const full=fs.readFileSync('assets/fullframe-animation-v229.js','utf8');
+const living=fs.readFileSync('assets/living-monsters-v227.js','utf8');
+assert(idx.includes('content="2026-12-26-etranom-v1268"'));
+assert(idx.includes("const BUILD='2026-12-26-etranom-v1268'"));
+assert((idx.match(/\?v=1268/g)||[]).length>=142);
+assert(danger.includes('روی کدام جا بنشیند'));
+assert(danger.includes('chooseSkillSlot1268'));
+assert(danger.includes('لغو و برگشت به مهارت‌ها'));
+assert(danger.includes('swap, never duplicate'));
+assert(!danger.includes("ids.shift();ids.push(id)"));
+assert(danger.includes('cache key lacked loadout'));
+assert(danger.includes('foeVisible1268'));
+assert(danger.includes('undrawn monster never aggros'));
+assert(full.includes('__drawnAt1268'));
+assert(living.includes('no invisible attacker'));
+assert(danger.includes('black square body/equipment'));
+// swap logic simulation: assign race skill to W, then swap Q<->W, no duplicates, reload round-trip
+let ids=['cls:0','cls:1','cls:2','cls:3'];
+const choose=(id,slot)=>{const at=ids.indexOf(id),old=ids[slot];if(at>=0)ids[at]=old;ids[slot]=id};
+choose('race:0',1);assert.deepEqual(ids,['cls:0','race:0','cls:2','cls:3']);
+choose('race:0',0);assert.deepEqual(ids,['race:0','cls:0','cls:2','cls:3']);
+assert.equal(new Set(ids).size,4);
+assert.deepEqual(JSON.parse(JSON.stringify({loadout:ids})).loadout,ids);
+console.log('v1268 skill slot PASS');
