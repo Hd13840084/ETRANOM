@@ -54,12 +54,12 @@ heroFrame=function(){
           (hero.running?3.4:2.4),
         tilt:Math.sin(hero.phase*Math.PI*2)*
           (hero.running?.045:.03),
-        sy:g.sy,sx:g.sx,phase:hero.phase,moving:true};}
+        sy:g.sy,sx:g.sx,phase:hero.phase,moving:true,running:hero.running};}
     return{idx:(hero.running?8:0)+g.fr,
       next:(hero.running?8:0)+g.next,
       mix:Math.min(.7,g.mix*1.3),bob:g.bob,
       sway:g.sway*(hero.running?1.25:1.1),
-      sy:g.sy,sx:g.sx,phase:hero.phase,moving:true}}
+      sy:g.sy,sx:g.sx,phase:hero.phase,moving:true,running:hero.running}}
   const breath=Math.sin(T*1.85)*.5+.5;
   return{idx:hero.face==='s'?16:hero.face==='n'?18:17,mix:0,
     bob:breath*.7,sway:Math.sin(T*.72)*.8,
@@ -74,7 +74,7 @@ drawRemotePlayer=function(rp){
       ?st*2+(rp.running?1:0):4+st*2+(rp.face==='s'?0:1);
     idx=row*8+(Math.floor(rp.phase*8)%8)}
   drawFrame(plateReady(oldHeroAnim)?oldHeroAnim:heroAnim,idx,rp.x,rp.y,136,
-    rp.dir,.96,0,0,{phase:rp.phase,moving:rp.moving});
+    rp.dir,.96,0,0,{phase:rp.phase,moving:rp.moving,running:rp.running});
   label(rp.x,rp.y-152,'🟢 '+rp.name+' • سطح '+fa(rp.lv),'#4ade80',21)};
 
 /* ---------- Ash City separate building sprites ---------- */

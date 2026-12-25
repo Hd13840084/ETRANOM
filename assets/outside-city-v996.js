@@ -2164,9 +2164,7 @@ v1022 Eron bridges still warped/unnatural, too few,
            then water, no straight canal slab edge */
         const band997=(extra,tex)=>{
           g.save();g.beginPath();
-          const bx0=Math.max(r.x,Math.floor((vx0-64)/64)*64);
-          const bx1=Math.min(r.x+r.w,
-            Math.ceil((vx1+64)/64)*64);
+          const bx0=r.x,bx1=r.x+r.w; /* v1180 full band, tile clips, no border cut */
           for(let px=bx0;px<=bx1;px+=64){
             const py=cy-canalHalf997(px,d)-extra-
             (extra?5*Math.sin(px*.017+d):0); /* v1027 bank width breathes */
@@ -3096,7 +3094,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(behind){
         /* v1011 uniform fade: no split/gradient transparent seam,
            hero readable behind every construction stage */
-        blit(.34,grownTop);heroOver1016();
+        blit(.48,grownTop);heroOver1016(); /* v1180 hero readable, building not ghost rectangle */
       }else{
         /* solid part grows bottom-up with materials/timer over
            the faint stage design already drawn as ground */
@@ -3107,7 +3105,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
     }else if(behind){
       /* v1011 uniform fade, hero never invisible behind gate */
-      blit(.34,0);heroOver1016();
+      blit(.48,0);heroOver1016();
     }else{
       blit(1,0);
       frontJoin998(cx,base,geo.w,ex,Math.round(cx+base+type*977));
@@ -3669,8 +3667,8 @@ v1022 Eron bridges still warped/unnatural, too few,
        than their height, rails and ground gaps read between
        them; front/back runs keep the full post. */
     const vert1147=Math.abs(dy)>Math.abs(dx);
-    const postH1147=vert1147?44:82,postW1147=vert1147?10:16;
-    const n=Math.max(1,Math.round(len/(vert1147?80:64)));
+    const postH1147=vert1147?56:82,postW1147=vert1147?12:16; /* v1180 side posts readable */
+    const n=Math.max(1,Math.round(len/(vert1147?72:64)));
     const px=i=>x0+dx*i/n,py=i=>y0+dy*i/n;
     g.save();g.lineCap='round';
     /* v1173 live tall vertical fence strips over hero/south
@@ -3681,15 +3679,15 @@ v1022 Eron bridges still warped/unnatural, too few,
        into spans between posts -- ground gaps read between
        posts and the hero stays visible through the run.
        Front/back rails keep full width. */
-    for(const lift of(vert1147?[34,17]:[58,34])){
+    for(const lift of(vert1147?[42,21]:[58,34])){
       if(vert1147){
         for(let i=0;i<n;i++){
-          g.strokeStyle='rgba(62,40,20,.92)';g.lineWidth=5;
-          g.beginPath();g.moveTo(px(i)+5,py(i)-lift);
-          g.lineTo(px(i+1)+5,py(i+1)-lift);g.stroke();
-          g.strokeStyle='rgba(146,102,58,.98)';g.lineWidth=3;
-          g.beginPath();g.moveTo(px(i)+5,py(i)-lift-1);
-          g.lineTo(px(i+1)+5,py(i+1)-lift-1);g.stroke();
+          g.strokeStyle='rgba(62,40,20,.96)';g.lineWidth=8;
+          g.beginPath();g.moveTo(px(i),py(i)-lift);
+          g.lineTo(px(i+1),py(i+1)-lift);g.stroke();
+          g.strokeStyle='rgba(160,112,64,.98)';g.lineWidth=5;
+          g.beginPath();g.moveTo(px(i),py(i)-lift-1);
+          g.lineTo(px(i+1),py(i+1)-lift-1);g.stroke();
         }
       }else{
         g.strokeStyle='rgba(62,40,20,.92)';g.lineWidth=11;
@@ -3725,7 +3723,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const ready=fenceReady996();
     const gate1008=wideGate1008?132:80;
     const name=part===true?'front':part===false?'back':part;
-    const key='v1173'+name+((name==='front'||name==='back')&&wideGate1008?'Wide':'')+
+    const key='v1180'+name+((name==='front'||name==='back')&&wideGate1008?'Wide':'')+
       (ready?'|env':'|wood');
     if(fenceCache996[key])return fenceCache996[key];
     if(typeof document==='undefined')return null;
@@ -3794,7 +3792,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(front){
       if(Math.abs(hero.x-q.x)<430&&
          hero.y>q.y-360&&hero.y<q.y+250)
-        x.globalAlpha=.40; /* v1147 hero body/legs readable behind front fence */
+        x.globalAlpha=.52; /* v1180 fence and hero both readable */
       for(const sx of[-400,400]){
         const c=fenceCanvas996(canalSide1020==='front'?
           'sideSouthCanal':'sideSouth');
@@ -6058,14 +6056,13 @@ v1022 Eron bridges still warped/unnatural, too few,
         x.beginPath();x.moveTo(x0,py);x.lineTo(x1,py);x.stroke()}
       x.restore()};
     const lane1144=(x0,x1,cy,h)=>{
-      const a=Math.max(Math.min(x0,x1),vx0-80),
-        b=Math.min(Math.max(x0,x1),vx1+80);
-      if(b>a)cobble1144(a,cy-h,b,cy+h)};
+      /* v1180 live rectangular cuts: clamping the cobble shape
+         to the tile/view made an end-cap at every tile border.
+         Draw the whole lane; the tile canvas clips it. */
+      cobble1144(Math.min(x0,x1),cy-h,Math.max(x0,x1),cy+h)};
     const path1144=(cx,y0,y1,h0,h1)=>{
-      const a=Math.max(Math.min(y0,y1),vy0-80),
-        b=Math.min(Math.max(y0,y1),vy1+80);
-      if(b>a)cobble1144(cx-Math.max(h0,h1),a,
-        cx+Math.max(h0,h1),b)};
+      cobble1144(cx-Math.max(h0,h1),Math.min(y0,y1),
+        cx+Math.max(h0,h1),Math.max(y0,y1))};
     for(let d=1;d<=10;d++){
       const r=rect996(d);
       if(!hit(r.x-80,r.y-80,r.x+r.w+80,r.y+r.h+80))continue;
@@ -6137,9 +6134,7 @@ v1022 Eron bridges still warped/unnatural, too few,
            first, texture only a tint, broken texture safe */
         const band1144=(extra,tex)=>{
           x.save();x.beginPath();
-          const bx0=Math.max(r.x,Math.floor((vx0-64)/64)*64);
-          const bx1=Math.min(r.x+r.w,
-            Math.ceil((vx1+64)/64)*64);
+          const bx0=r.x,bx1=r.x+r.w; /* v1180 full band, tile clips, no border cut */
           for(let px=bx0;px<=bx1;px+=64){
             const py=cy-canalHalf997(px,d)-extra-
               (extra?5*Math.sin(px*.017+d):0);

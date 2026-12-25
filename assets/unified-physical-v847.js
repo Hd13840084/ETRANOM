@@ -42,7 +42,7 @@
         ?st*2+(rp.running?1:0):4+st*2+(rp.face==='s'?0:1);
       idx=row*8+(Math.floor(rp.phase*8)%8)}
     drawFrame(heroAnim,idx,rp.x,rp.y,96,rp.dir,.96,0,0,
-      {phase:rp.phase,moving:rp.moving});
+      {phase:rp.phase,moving:rp.moving,running:rp.running});
     label(rp.x,rp.y-90,'🟢 '+rp.name+' • سطح '+fa(rp.lv),'#4ade80',21)};
 
   /* --- button inventory: 28 menu systems, 6 always-on --- */

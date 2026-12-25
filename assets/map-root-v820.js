@@ -151,7 +151,7 @@
     const behind=hero.x>dx&&hero.x<dx+dw&&
       hero.y>dy+dh*.30&&hero.y<dy+dh-6;
     const alpha1039=x.globalAlpha;
-    if(behind&&!box.noFade902)x.globalAlpha=box.gate903?.22:.42; /* v903 east rock/gate never hides hero; buildings .42 */
+    if(behind&&!box.noFade902&&!box.fountain1180)x.globalAlpha=box.gate903?.30:.52; /* v1180 fountain never transparent rectangle, hero readable */ /* v903 east rock/gate never hides hero; buildings .42 */
     const low1047=typeof perfScale!=='undefined'&&perfScale<.62;
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality=low1047?'low':'medium'; /* v1039 live city FPS0-4: high smoothing+save/restore per piece */
     x.drawImage(low1047?pieceLow1047(plate,box,dw,dh):pieceCanvas(plate,box),dx,dy,dw,dh);
@@ -165,7 +165,16 @@
        join only when both are ready (see drawCity/drawSettlement). */
     const src=plateReady(empty)?empty:
       (plate&&plateReady(plate)?plate:null);
-    if(!src)return;
+    if(!src){/* v1180 rich loading ground, never flat green empty */
+      for(let gy=Math.floor(vy/150)*150;gy<vy+cam.viewH+150;gy+=150)
+       for(let gx=Math.floor(vx/150)*150;gx<vx+cam.viewW+150;gx+=150){
+        const h=Math.abs(Math.sin(gx*.013+gy*.017));
+        x.fillStyle=h<.5?'rgba(96,150,58,.55)':'rgba(126,176,74,.5)';
+        x.beginPath();x.ellipse(gx+h*80,gy+h*60,110,64,h*3,0,7);x.fill();
+        x.strokeStyle='rgba(52,92,34,.8)';x.lineWidth=3;
+        for(let k=-2;k<=2;k++){x.beginPath();
+          x.moveTo(gx+50+k*9,gy+80);x.lineTo(gx+50+k*14,gy+52);x.stroke()}}
+      return}
     /* v849 cache the scaled ground once per scene; blit 1:1.
        Rescaling the plate crop every frame was the city FPS cost. */
     const gk=src.src+'|'+mw+'x'+mh;
@@ -337,7 +346,7 @@
       for(const key in CITY.boxes){
         const box=CITY.boxes[key];
         out.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
-          f:()=>{if(bothReady){if(key.startsWith('gate'))box.gate903=true;drawPiece(plate,box,sx,sy)};
+          f:()=>{if(bothReady){if(key.startsWith('gate'))box.gate903=true;if(key==='fountain')box.fountain1180=true;drawPiece(plate,box,sx,sy)};
             if(key==='fountain')drawFountain()}})}
       return out});
     runEnts(ents,livingEnts('city'),cam);

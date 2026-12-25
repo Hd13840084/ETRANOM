@@ -234,7 +234,7 @@ drawSettlement=function(cam){
   drawBossGateDoor(1024,1740,'🏃 خروج اضطراری','#ff8a8a');
   const ents=[{y:b.y,x:b.x,f:()=>drawLivingMonster({def:b.def,
     slot:b.kind==='boss'?9:8,x:b.x,y:b.y,dir:b.dir||1,
-    state:b.alert>=1?'chase':'idle',phase:b.phase,alert:b.alert,atkT:0})}];
+    state:b.moving1180?'chase':'idle',phase:b.phase,alert:b.alert,atkT:0})}];
   for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v675 boss-room guard */
   ents.push({y:hero.y,x:hero.x,f:()=>drawHero(heroAlpha)});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});

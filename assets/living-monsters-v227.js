@@ -34,8 +34,18 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
 function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||((px-1024)/95)**2+((py-940)/48)**2<1||dist(px,py,1024,300)<120||dist(px,py,1024,1780)<120||dist(px,py,1024,470)<104||dist(px,py,420,470)<104} /* v829 monster pathing: real centre fire + doors only, no undrawn props */
 function moveLiving(e,tx,ty,sp,dt){const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
   let dx=(tx-e.x)/d,dy=(ty-e.y)/d;
+  /* v1180 live eel/fish on grass, monsters in river/fire/gate:
+     movement ignored the danger area solids. Block entering an
+     area solid; a monster already inside one may walk out. */
+  const area1180=window.__dangerSeparate1161&&
+    window.__dangerSeparate1161.areas[scene];
+  const inSolid1180=area1180&&area1180.solids(e.x,e.y);
   for(const a of[0,.7,-.7,1.3,-1.3]){const c=Math.cos(a),s=Math.sin(a),rx=dx*c-dy*s,ry=dx*s+dy*c;
-    if(!livingSolid(e.x+rx*54,e.y+ry*54)){e.x+=rx*sp*dt;e.y+=ry*sp*dt;e.dir=rx>=0?1:-1;e.phase+=sp*dt/128 /* v1122 monster stride matched to body size, gait follows ground speed */;return false}}
+    const nx=e.x+rx*54,ny=e.y+ry*54;
+    if(!livingSolid(nx,ny)&&(!area1180||inSolid1180||
+       !area1180.solids(nx,ny))){
+      e.x+=rx*sp*dt;e.y+=ry*sp*dt;e.dir=rx>=0?1:-1;
+      e.phase+=sp*dt/128;return false}}
   return false}
 function startLivingBattle(e,pack){if(battle||panelOpen||Date.now()<livingCooldownUntil)return;
   const i=sceneInfo(),z=zoneObj(i.r,i.zi);
@@ -76,7 +86,7 @@ function exitBossRoom(emergency){if(!bossRoom)return;const{r,zi,kind}=bossRoom;b
   if(emergency){const fee=Math.round(Math.max(0,S.coins||0)*.1);S.coins=Math.max(0,(S.coins||0)-fee);toast('🏃 خروج اضطراری؛ 🪙 '+fa(fee)+' جریمه داده شد.')}
   travelTo('z'+r+'_'+zi,1024,1520,'n');hud();save()}
 function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)return;if(!bossRoomValid559(bossRoom.r,bossRoom.zi,bossRoom.kind)||!bossRoom.def){bossRoom=null;travelTo('city',1024,1270,'n');return} /* v563 corrupt boss room never crashes update */const b=bossRoom;
-  const d=dist(b.x,b.y,hero.x,hero.y);b.phase+=dt*1.4;
+  const d=dist(b.x,b.y,hero.x,hero.y);b.moving1180=false; /* v1180 phase from real displacement, never time-slide */
   if(d<520){b.alert=Math.min(1,b.alert+dt);
     if(d<110){const z=zoneObj(b.r,b.zi);
       startBattle({...z,mi:b.kind==='boss'?5:4,mob:b.def.name,mobIcon:'👑',def:b.def,bossRoom:{r:b.r,zi:b.zi,kind:b.kind}});return}
@@ -87,8 +97,11 @@ function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)
         ((py-1050)/(lay.arenaRy-80))**2<1):
         (px>240&&px<1808&&py>430&&py<1660);
       return inside&&dist(px,py,760,1640)>64}; /* v829 boss arena, no undrawn props */
+    const ox1180=b.x,oy1180=b.y;
     if(bossFree(b.x+dx*sp*dt,b.y))b.x+=dx*sp*dt;
     if(bossFree(b.x,b.y+dy*sp*dt))b.y+=dy*sp*dt;
+    const moved1180=dist(ox1180,oy1180,b.x,b.y);
+    b.moving1180=moved1180>.01;b.phase+=moved1180/128;
     b.dir=dx>=0?1:-1}}
 /* Victory hook: mark living individual / boss room respawn, chest reward. */
 const _battleVictoryHooks227=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;

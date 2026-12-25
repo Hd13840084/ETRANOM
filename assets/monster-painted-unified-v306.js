@@ -56,13 +56,26 @@
     const row=def.zi===5&&remappedZone5.has(def.region)
       ?zone5Rows[def.slot]:def.slot;
     const drawSize=size*1.22;
+    /* v1180 final painted bodies were one whole-picture blit: the
+       v1160 leg gait never reached them. Articulated bands now move
+       head/chest/hips/arms/legs over the real painted frame, stance
+       foot planted, swing foot lifted, idle breathing feet down. */
+    const gait=bodyGait1180(phase,moving,state==='chase',drawSize);
+    const bob=moving?gait.bob:Math.sin(T*2+phase)*size*.010;
     x.save();x.translate(px,py);x.scale(dir||1,1);
     x.fillStyle=def.region===1?'rgba(0,0,0,.58)':'rgba(0,0,0,.50)';
     x.beginPath();
     x.ellipse(0,5,size*.38,size*.105,0,0,7);x.fill();
+    for(const f of[gait.left,gait.right]){
+      x.fillStyle='rgba(0,0,0,'+(f.planted?.52:.26)+')';x.beginPath();
+      x.ellipse(moving?f.dx:(f===gait.left?-size*.10:size*.10),6,
+        size*.13,size*.038,0,0,7);x.fill()}
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
-    x.drawImage(img,frame*192,row*192,192,192,
-      -drawSize/2,-drawSize+drawSize*.035,drawSize,drawSize);
+    drawMonsterBands1160(img,frame*192,row*192,192,192,
+      -drawSize/2,-drawSize+drawSize*.035-bob,drawSize,drawSize,
+      phase,moving,attacking?size*.06:(state==='chase'?size*.04:0),
+      typeof monsterCategory==='function'?monsterCategory(def):'humanoid',
+      bob);
     x.restore();return true;
   };
   window.__monsterPaintedInfo=function(){

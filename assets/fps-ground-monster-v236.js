@@ -24,18 +24,17 @@ drawSpriteBands=function(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,amp,lean){
      could reuse a frame built for a different sprite rectangle. */
   const key=(img.src||'')+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+
     Math.round(dw)+'|'+Math.round(dh)+'|'+ph16+'|'+
-    Math.round(amp*2)+'|'+Math.round(lean*2);
+    Math.round(amp*2)+'|'+Math.round(lean*2)+'|v1180';
   let cv=_bandCache.get(key);
   if(cv){_bandCache.delete(key);_bandCache.set(key,cv)} /* LRU refresh */
   if(!cv){cv=document.createElement('canvas');
-    const pad=Math.ceil(Math.abs(amp)+Math.abs(lean)+6);
+    const pad=Math.ceil(dw*.16+Math.abs(amp)+Math.abs(lean)+6);
     cv.width=Math.ceil(dw)+pad*2;cv.height=Math.ceil(dh)+8;cv._pad=pad;
-    const g=cv.getContext('2d'),bands=8,bh=sh/bands,dbh=dh/bands,ph=ph16/16;
+    const g=cv.getContext('2d'),ph=ph16/16;
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';
-    for(let i=0;i<bands;i++){const v=i/(bands-1);
-      const sway=Math.sin(ph*Math.PI*2+v*2.4)*amp*(1-v*.72);
-      const lift=v>.72?0:Math.max(0,Math.sin(ph*Math.PI*2+v*1.7))*amp*.34*.25; /* v259 feet band never lifts off ground */
-      g.drawImage(img,sx,sy+i*bh,sw,bh+1,pad+sway+lean*(1-v),i*dbh-lift,dw,dbh+1)}
+    /* v1180 cached articulated arms/legs/head/chest/hips, stance planted */
+    drawBodyBands1180(img,sx,sy,sw,sh,pad,4,dw,dh,ph,
+      amp>dw*.012,amp>dw*.030,lean,'humanoid',g,0);
     while(_bandCache.size>=_bandCacheMax)
       _bandCache.delete(_bandCache.keys().next().value);
     _bandCache.set(key,cv)}
@@ -49,7 +48,7 @@ drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
   const o=opts||{};
   if(o.moving){const ph=o.phase||0;
     for(const k of[0,1]){const a=ph*Math.PI*2+k*Math.PI;
-      const lift=Math.max(0,Math.cos(a)),dx=Math.sin(a)*h*.13*(dir<0?-1:1);
+      const lift=Math.max(0,Math.cos(a)),dx=Math.sin(a)*h*(o.running?.115:.085)*(dir<0?-1:1); /* v1180 shadow under the real foot */
       x.fillStyle='rgba(0,0,0,'+(.18-lift*.08)+')';x.beginPath();
       x.ellipse(px+dx+3,py+5,h*(.115+lift*.04),h*(.038+lift*.014),0,0,7);x.fill()}}
   _drawFrame236(img,idx,px,py+3,h,dir,alpha,bob,tilt,o)};

@@ -5,37 +5,89 @@ const monsterVariantAtlases={};
 function monsterVariantAtlas(r){if(!monsterVariantAtlases[r])monsterVariantAtlases[r]=loadPlate(new Image(),'assets/monsters-r'+r+'-variant-v229.webp');return monsterVariantAtlases[r]}
 /* correct atlas layout: zones 1-4 five cells, zone 5 six cells incl. boss */
 function monsterCellRect(cell){const zi=Math.floor(cell/6),mi=cell%6;return{x:mi*200+7,y:zi*200+7,w:186,h:186}}
-function drawSpriteBands(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,amp,lean){
-  const bands=8,bh=sh/bands,dbh=dh/bands;
-  for(let i=0;i<bands;i++){const v=i/(bands-1); /* 0 top .. 1 feet */
-    const sway=Math.sin(phase*Math.PI*2+v*2.4)*amp*(1-v*.72);
-    const lift=Math.max(0,Math.sin(phase*Math.PI*2+v*1.7))*amp*.34*(v>.72?1:.25);
-    x.drawImage(img,sx,sy+i*bh,sw,bh+1,dx+sway+lean*(1-v),dy+i*dbh-lift,dw,dbh+1)}}
-/* v1160 monster leg/body gait: two feet alternate stride+lift, stance foot
-   planted on ground, hips counter-sway, chest/head lag behind, breathing
-   when idle; full-frame body, never a circle picture */
-function monsterGait1160(phase,moving,size){
-  const a=phase*Math.PI*2;
-  const foot=k=>{const p=a+k*Math.PI;return{
-    dx:moving?Math.sin(p)*size*.085:0,
-    lift:moving?Math.max(0,Math.cos(p))*size*.045:0,
-    planted:!moving||Math.cos(p)<=0}};
-  return{left:foot(0),right:foot(1),
+/* v1180 deep full-body gait: the final painted monster renderer and
+   hero/NPC drawFrame previously bypassed leg bands (whole-picture blit /
+   generic sway), so arms never counter-swung and feet could slide.
+   One articulated band renderer now drives head, chest, hips, both
+   arms and both legs (four legs for quadruped/reptile/winged bodies);
+   the stance foot stays planted at the ground point, the swing foot
+   lifts, arms oppose the same-side leg, idle breathes with feet down. */
+function bodyGait1180(phase,moving,run,size){
+  const a=phase*Math.PI*2,stride=size*(run?.115:.085),
+    lift=size*(run?.062:.045);
+  const foot=k=>{const q=a+k*Math.PI;return{
+    dx:moving?Math.sin(q)*stride:0,
+    lift:moving?Math.max(0,Math.cos(q))*lift:0,
+    planted:!moving||Math.cos(q)<=0}};
+  const left=foot(0),right=foot(1);
+  const arm=f=>({dx:moving?-f.dx*.72:Math.sin(a)*size*.006,
+    lift:moving?Math.max(0,-Math.cos(a+(f===left?0:Math.PI)))*size*.018:0});
+  return{left,right,armL:arm(left),armR:arm(right),
     hip:moving?Math.sin(a)*size*.018:0,
-    chest:moving?-Math.sin(a)*size*.026:Math.sin(phase*Math.PI*2)*size*.006,
-    head:moving?-Math.sin(a-.7)*size*.032:Math.sin(phase*Math.PI*2-.7)*size*.008,
-    bob:moving?Math.abs(Math.sin(a))*size*.034:0};}
-function drawMonsterBands1160(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,lean){
-  const bands=12,bh=sh/bands,dbh=dh/bands,g=monsterGait1160(phase,moving,dw);
-  for(let i=0;i<bands;i++){const v=i/(bands-1); /* 0 head .. 1 feet */
-    const sway=v<.34?g.head*(1-v/.34)+g.chest*(v/.34):
-      v<.72?g.chest+(g.hip-g.chest)*((v-.34)/.38):g.hip*(1-(v-.72)/.28);
-    if(v>=.72){/* legs: left/right halves stride opposite, stance planted */
-      for(const[k,f]of[[0,g.left],[1,g.right]]){
-        const legSway=sway+(f.dx-g.hip)*((v-.72)/.28);
-        x.drawImage(img,sx+k*sw/2,sy+i*bh,sw/2,bh+1,
-          dx+k*dw/2+legSway+lean*(1-v),dy+i*dbh-f.lift*((v-.72)/.28),dw/2,dbh+1);}
-    }else x.drawImage(img,sx,sy+i*bh,sw,bh+1,dx+sway+lean*(1-v),dy+i*dbh,dw,dbh+1);}}
+    chest:moving?-Math.sin(a)*size*.026:Math.sin(a)*size*.006,
+    head:moving?-Math.sin(a-.7)*size*.032:Math.sin(a-.7)*size*.008,
+    bob:moving?Math.abs(Math.sin(a))*size*(run?.042:.034):0,
+    lean:moving?(run?size*.030:size*.014):0};}
+function drawBodyBandsCore1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,style,ctx,groundDrop){
+  const g=ctx||x,bands=16,bh=sh/bands,dbh=dh/bands,
+    gait=bodyGait1180(phase,moving,run,dw),
+    quad=style==='quadruped'||style==='reptile'||style==='winged';
+  const swayAt=v=>v<.34?gait.head*(1-v/.34)+gait.chest*(v/.34):
+    v<.68?gait.chest+(gait.hip-gait.chest)*((v-.34)/.34):
+    gait.hip*(1-(v-.68)/.32);
+  for(let i=0;i<bands;i++){const v=i/(bands-1),sway=swayAt(v)+(lean||0)*(1-v);
+    if(v<.68){
+      g.drawImage(img,sx,sy+i*bh,sw,bh+1,dx+sway,dy+i*dbh,dw,dbh+1);
+      if(!quad&&v>=.30){/* arm strips counter-swing over the torso sides */
+        const q=(v-.30)/.38;
+        for(const[k,arm]of[[0,gait.armL],[1,gait.armR]]){
+          const aw=sw*.20;
+          g.drawImage(img,sx+k*sw*.80,sy+i*bh,aw,bh+1,
+            dx+k*dw*.80+sway+arm.dx*q,dy+i*dbh-arm.lift*q,dw*.20,dbh+1);}}
+    }else{/* legs: halves (biped) or quarters (quadruped diagonal pairs) */
+      const q=(v-.68)/.32,parts=quad?4:2;
+      for(let k=0;k<parts;k++){
+        const f=quad?(k===0||k===3?gait.left:gait.right):
+          (k===0?gait.left:gait.right);
+        const legSway=sway+(f.dx-gait.hip)*q;
+        g.drawImage(img,sx+k*sw/parts,sy+i*bh,sw/parts,bh+1,
+          dx+k*dw/parts+legSway,dy+i*dbh-f.lift*q+(groundDrop||0)*q,dw/parts,dbh+1);}}}
+  return gait;}
+
+const _bodyBandCache1180=new Map();
+function drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,style,ctx,groundDrop){
+  if(ctx||typeof document==='undefined')
+    return drawBodyBandsCore1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,style,ctx,groundDrop);
+  const ph16=Math.round((((phase%1)+1)%1)*16)%16;
+  const key=(img.src||'')+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+
+    Math.round(dw)+'|'+Math.round(dh)+'|'+ph16+'|'+(moving?1:0)+
+    (run?1:0)+'|'+Math.round((lean||0)*2)+'|'+style+'|'+
+    Math.round(groundDrop||0);
+  let cv=_bodyBandCache1180.get(key);
+  if(cv){_bodyBandCache1180.delete(key);_bodyBandCache1180.set(key,cv)}
+  if(!cv){cv=document.createElement('canvas');
+    const pad=Math.ceil(dw*.16+Math.abs(lean||0)+8);
+    cv.width=Math.ceil(dw)+pad*2;
+    cv.height=Math.ceil(dh+(groundDrop||0))+10;cv._pad=pad;
+    const g=cv.getContext('2d');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    drawBodyBandsCore1180(img,sx,sy,sw,sh,pad,5,dw,dh,ph16/16,
+      moving,run,lean,style,g,groundDrop||0);
+    while(_bodyBandCache1180.size>=192)
+      _bodyBandCache1180.delete(_bodyBandCache1180.keys().next().value);
+    _bodyBandCache1180.set(key,cv)}
+  x.drawImage(cv,dx-cv._pad,dy-5);
+  return bodyGait1180(phase,moving,run,dw);}
+function drawSpriteBands(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,amp,lean){
+  drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,
+    amp>dw*.012,amp>dw*.030,lean||0,'humanoid');}
+function monsterGait1160(phase,moving,size){
+  const g=bodyGait1180(phase,moving,false,size);
+  return{left:g.left,right:g.right,armL:g.armL,armR:g.armR,
+    hip:g.hip,chest:g.chest,head:g.head,bob:g.bob};}
+function drawMonsterBands1160(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,lean,style,groundDrop){
+  return drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,
+    false,lean||0,style||'humanoid',null,groundDrop||0);}
 function drawMonsterFull(def,px,py,size,dir,phase,state,alert){
   const img=def.variant?monsterVariantAtlas(def.region):def.atlas;
   if(!img||!plateReady(img))return false;
@@ -49,12 +101,13 @@ function drawMonsterFull(def,px,py,size,dir,phase,state,alert){
   for(const f of[gait1160.left,gait1160.right]){x.fillStyle='rgba(0,0,0,'+(f.planted?.5:.26)+')';x.beginPath();x.ellipse(f.dx,6,size*.13,size*.038,0,0,7);x.fill()} /* v1160 planted foot dark contact, swinging foot light */
   x.scale(1,squash);
   drawMonsterBands1160(img,rc.x,rc.y,rc.w,rc.h,-size/2,-size-bob,size,size,
-    phase,moving,(state==='chase'?size*.05:0));
+    phase,moving,(state==='chase'?size*.05:0),
+    typeof monsterCategory==='function'?monsterCategory(def):'humanoid',bob);
   x.restore();return true}
 drawMonsterSprite=function(def,px,py,size){
   return drawMonsterFull(def,px,py,size*1.18,1,T*.55,'idle',0)};
 drawLivingMonster=function(e){
-  const boss=e.slot>=8,size=(boss?196:148)+(e.slot%4)*9;
+  const boss=e.slot>=8,size=(boss?166:120)+(e.slot%4)*7; /* v1180 area4 monsters huge beside 96px hero */
   const moving=e.state==='roam'||e.state==='chase'||e.state==='return';
   const lunge=e.atkT>0?Math.sin((.45-e.atkT)/.45*Math.PI)*26:0;
   const ok=drawMonsterFull(e.def,e.x+(e.dir||1)*lunge,e.y,size,e.dir||1,
@@ -69,22 +122,40 @@ drawLivingMonster=function(e){
 const _drawFrame229=drawFrame;
 drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
   const o=opts||{};
-  if(!o.moving||!plateReady(img)){_drawFrame229(img,idx,px,py,h,dir,alpha,bob,tilt,o);return}
-  const cell=o.cell||200,cols=o.cols||8,ph=o.phase||0;
-  const feet=[0,1].map(k=>{const a=ph*Math.PI*2+k*Math.PI;
-    return{dx:Math.sin(a)*h*.13*(dir<0?-1:1),lift:Math.max(0,Math.cos(a))}});
+  if(!plateReady(img)){
+    if(h>=72){/* v1180 loading body silhouette, never name alone */
+      x.save();x.globalAlpha=(alpha===undefined?1:alpha);
+      x.fillStyle='rgba(0,0,0,.45)';x.beginPath();
+      x.ellipse(px+3,py+4,h*.20,h*.055,0,0,7);x.fill();
+      x.translate(px,py-(bob||0));x.scale(dir<0?-1:1,1);
+      x.fillStyle='#2c2440';x.beginPath();
+      x.ellipse(0,-h*.78,h*.17,h*.20,0,0,7);x.fill();
+      x.fillStyle='#4a3866';x.beginPath();
+      x.moveTo(-h*.20,-h*.62);x.quadraticCurveTo(0,-h*.72,h*.20,-h*.62);
+      x.lineTo(h*.15,-h*.08);x.lineTo(h*.05,-h*.08);x.lineTo(0,-h*.34);
+      x.lineTo(-h*.05,-h*.08);x.lineTo(-h*.15,-h*.08);x.closePath();x.fill();
+      x.strokeStyle='#6b5636';x.lineWidth=Math.max(3,h*.045);x.lineCap='round';
+      x.beginPath();x.moveTo(-h*.17,-h*.56);x.lineTo(-h*.28,-h*.24);x.stroke();
+      x.beginPath();x.moveTo(h*.17,-h*.56);x.lineTo(h*.28,-h*.24);x.stroke();
+      x.restore();return}
+    _drawFrame229(img,idx,px,py,h,dir,alpha,bob,tilt,o);return}
+  if(!o.moving&&h<96){_drawFrame229(img,idx,px,py,h,dir,alpha,bob,tilt,o);return}
+  const cell=o.cell||200,cols=o.cols||8,ph=o.moving?(o.phase||0):T*.22+px*.001+py*.0007;
+  const gait1180=bodyGait1180(ph,!!o.moving,!!o.running,h);
+  const feet=[gait1180.left,gait1180.right].map(f=>({
+    dx:(o.moving?f.dx:(f===gait1180.left?-h*.07:h*.07))*(dir<0?-1:1),lift:f.lift/Math.max(1,h*.045)}));
   x.save();
   for(const f of feet){x.fillStyle='rgba(0,0,0,'+(.55-f.lift*.24)+')';x.beginPath();
     x.ellipse(px+f.dx+3,py+4,h*(.105+f.lift*.04),h*(.034+f.lift*.014),0,0,7);x.fill()}
   x.globalAlpha=(alpha===undefined?1:alpha);
-  x.translate(px+(o.sway||0),py-(bob||0)+h*.02+2);if(tilt)x.rotate(tilt);
+  x.translate(px+(o.sway||0),py-(bob||0)+h*.02+2); /* v1180 stance foot at py, swing foot lifts */if(tilt)x.rotate(tilt);
   x.scale((dir<0?-1:1)*(o.sx||1),o.sy||1);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.62)?'medium':'high' /* v938 sharp */; /* v1047 live city FPS1-3 avg2-3: body blit medium while struggling, sharp returns sustained */
   const ix=2,iy=3,sw=cell-2*ix,sh=cell-2*iy;
   const band1122=(id,a)=>{if(a<=0)return;x.globalAlpha=(alpha===undefined?1:alpha)*a;
     const sx=(id%cols)*cell+ix,sy=Math.floor(id/cols)*cell+iy;
-    drawSpriteBands(img,sx,sy,sw,sh,-h/2+h*ix/cell,-h+h*iy/cell,h*sw/cell,h*sh/cell,
-      ph,h*.016,0)};
+    drawBodyBands1180(img,sx,sy,sw,sh,-h/2+h*ix/cell,-h+h*iy/cell,h*sw/cell,h*sh/cell,
+      ph,!!o.moving,!!o.running,0,'humanoid',null,bob||0)};
   const mix1122=Math.max(0,Math.min(1,o.mix||0));
   band1122(idx,1-mix1122);
   if(o.next!==undefined&&mix1122>0)band1122(o.next,mix1122); /* v1122 arm/leg in-between at frame change, no pop, no full ghost */

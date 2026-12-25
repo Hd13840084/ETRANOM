@@ -205,7 +205,7 @@
         '🏃 خروج اضطراری','#ff8a8a')},
       {y:b.y,x:b.x,f:()=>drawLivingMonster({def:b.def,
         slot:b.kind==='boss'?9:8,x:b.x,y:b.y,dir:b.dir||1,
-        state:b.alert>=1?'chase':'idle',phase:b.phase,
+        state:b.moving1180?'chase':'idle',phase:b.phase,
         alert:b.alert,atkT:0})}];
     livingEnts(ents.concat(depthEnts(
       regionPlateFor('z'+b.r+'_'+b.zi,'high'),'zone',cam),
