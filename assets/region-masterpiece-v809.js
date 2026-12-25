@@ -36,8 +36,15 @@
   }
   function drawPlateGround(img,bg,cam){
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
-    x.fillStyle=bg;x.fillRect(vx,vy,cam.viewW,cam.viewH);
-    if(!plateReady(img))return;
+    if(!plateReady(img)){x.fillStyle=bg;
+      x.fillRect(vx,vy,cam.viewW,cam.viewH);return}
+    /* v1227 live v1226 FPS1-16: bg only in margins outside the
+       plate, never a full-view fill under the plate blit */
+    x.fillStyle=bg;
+    if(vx<0)x.fillRect(vx,vy,-vx,cam.viewH);
+    if(vx+cam.viewW>2048)x.fillRect(2048,vy,vx+cam.viewW-2048,cam.viewH);
+    if(vy<0)x.fillRect(vx,vy,cam.viewW,-vy);
+    if(vy+cam.viewH>2027)x.fillRect(vx,2027,cam.viewW,vy+cam.viewH-2027);
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(2048,vx+cam.viewW),
           iy1=Math.min(2027,vy+cam.viewH);
@@ -103,6 +110,21 @@
       const dx=p[0]*SX,dy=p[1]*SY,dw=(p[2]-p[0])*SX,dh=(p[3]-p[1])*SY;
       if(dx+dw<vx0||dx>vx1||dy+dh<vy0||dy>vy1)continue;
       out.push({y:p[4],x:dx+dw/2,piece:true,f:()=>{
+      /* v1227 live v1226 FPS1-16 root: every depth piece clipped
+         and re-blitted its slice over identical ground pixels
+         every frame (several screenfuls of overdraw). The slice
+         only matters while a living body stands behind its base;
+         otherwise the ground already shows exactly those pixels. */
+      const behind1227=(bx,by)=>bx>dx-70&&bx<dx+dw+70&&by>dy-40&&by<p[4];
+      let need1227=behind1227(hero.x,hero.y);
+      if(!need1227&&typeof spawnLiving==='function'){
+        const mm1227=/^z([1-9]|10)_([1-5])$/.exec(scene||'');
+        if(mm1227)for(const e1227 of spawnLiving(+mm1227[1],+mm1227[2]))
+          if(!e1227.deadUntil&&behind1227(e1227.x,e1227.y)){need1227=true;break}}
+      if(!need1227&&typeof remotePlayers!=='undefined')
+        for(const rp1227 of remotePlayers.values())
+          if(rp1227.scene===scene&&behind1227(rp1227.x,rp1227.y)){need1227=true;break}
+      if(!need1227)return;
       const inside=hero.x>dx&&hero.x<dx+dw&&hero.y>dy&&hero.y<p[4];
       x.save();x.globalAlpha=inside?.48:1;
       x.beginPath();

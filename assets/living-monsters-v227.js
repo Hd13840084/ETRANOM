@@ -392,6 +392,13 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [1024,1120],[700,980],[1350,980],[760,1420],[1290,1420]];
       const home1226=homes1226[i%homes1226.length];
       cx=home1226[0];cy=home1226[1]}
+    if(r===10&&zi===1){/* v1227 Sky Rift homes on open south
+        and north banks, never rift, bridge, towers, sky pines,
+        shard rocks, crown crystals, lanterns, vents or landmarks */
+      const homes1227=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,560],[1290,560],[800,300],[1250,300]];
+      const home1227=homes1227[i%homes1227.length];
+      cx=home1227[0];cy=home1227[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

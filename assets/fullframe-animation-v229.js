@@ -248,25 +248,35 @@ window.__flushMonsterPlates1196=function(){
       baseDx=cx-it.e.x;
       if(baseTop<top1226)baseDy=top1226-baseTop;
       if(baseTop+h>viewBox.y1-8)baseDy=viewBox.y1-8-h-baseTop}
-    /* v1226 near-body candidates only, preordered (no per-frame
-       sort, FPS): anchor, just below, sides, then one row */
-    const cand=[[baseDx,baseDy],[baseDx,baseDy+h+4],
-      [baseDx-w*.56,baseDy],[baseDx+w*.56,baseDy],
-      [baseDx-w*.56,baseDy+h+4],[baseDx+w*.56,baseDy+h+4],
-      [baseDx,baseDy-(h+4)],[baseDx-w*.56,baseDy-(h+4)],
-      [baseDx+w*.56,baseDy-(h+4)],[baseDx,baseDy+2*(h+4)]];
-    let placed=null;
+    /* v1227 live v1226 plates complete/readable but slight
+       overlap: the 10 near candidates ran out in a crowd and the
+       fallback placed on top of another plate. Search a wider
+       attached grid (preordered by distance, no per-frame sort),
+       and if every slot collides pick the least-overlap slot
+       instead of the anchor. Plate stays complete and readable. */
+    const cand=[];
+    for(const oy of[0,1,-1,2,-2,3])
+     for(const ox of[0,-.56,.56,-1.12,1.12,-.28,.28,-.84,.84])
+      cand.push([baseDx+ox*w,baseDy+oy*(h+4),
+        Math.abs(ox)*1.4+Math.abs(oy)]);
+    cand.sort((a,b)=>a[2]-b[2]);
+    let placed=null,best1227=null;
     for(const[cdx,cdy]of cand){
       const r={x:it.e.x+cdx-w/2,y:baseTop+cdy,w,h};
       if(typeof viewBox!=='undefined'&&viewBox&&
         (r.x<viewBox.x0+4||r.x+r.w>viewBox.x1-4||
          r.y<top1226||r.y+r.h>viewBox.y1-4))continue;
-      if(rects.some(o=>r.x<o.x+o.w&&r.x+r.w>o.x&&r.y<o.y+o.h&&r.y+r.h>o.y))continue;
-      placed={r,dx:cdx,dy:cdy};break}
-    if(!placed){ /* crowded edge: nearest in-view attached slot */
-      dx=baseDx;dy=baseDy;
-      const r={x:it.e.x+dx-w/2,y:baseTop+dy,w,h};rects.push(r)}
-    else{dx=placed.dx;dy=placed.dy;rects.push(placed.r)}
+      let ov1227=0;
+      for(const o of rects){
+        const ox2=Math.min(r.x+r.w,o.x+o.w)-Math.max(r.x,o.x);
+        const oy2=Math.min(r.y+r.h,o.y+o.h)-Math.max(r.y,o.y);
+        if(ox2>0&&oy2>0)ov1227+=ox2*oy2}
+      if(ov1227===0){placed={r,dx:cdx,dy:cdy};break}
+      if(!best1227||ov1227<best1227.ov)
+        best1227={r,dx:cdx,dy:cdy,ov:ov1227}}
+    if(!placed)placed=best1227||{r:{x:it.e.x+baseDx-w/2,
+      y:baseTop+baseDy,w,h},dx:baseDx,dy:baseDy};
+    dx=placed.dx;dy=placed.dy;rects.push(placed.r)
     it.e._plateDy1196=dy;it.e._plateDx1199=dx;
     monsterPlate1189(it.e,it.size,it.boss);
     it.e._plateDy1196=0;it.e._plateDx1199=0}
