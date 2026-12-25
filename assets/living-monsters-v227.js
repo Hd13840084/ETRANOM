@@ -60,6 +60,13 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [1024,820],[880,660],[1170,660],[700,1760],[1360,1760]];
       const home1186=homes1186[i%homes1186.length];
       cx=home1186[0];cy=home1186[1]}
+    if(r===2&&zi===3){/* v1187 Floating Roots homes on open shores:
+        entrance/lake banks/exit, never lake, pads, roots or
+        landmark footprints */
+      const homes1187=[[1024,1620],[850,1500],[1200,1500],[700,1760],
+        [1360,1760],[1024,430],[850,540],[1200,540],[700,360]];
+      const home1187=homes1187[i%homes1187.length];
+      cx=home1187[0];cy=home1187[1]}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*150,y:cy+(rnd()-.5)*110,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}

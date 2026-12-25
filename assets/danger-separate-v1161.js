@@ -2728,7 +2728,7 @@ function richSunkenDetail1186(cam){
   ashPathStones(cam,[[1024,1760],[1024,1460],[1024,1260]]);
   ashPathStones(cam,[[1024,820],[1024,620],[1024,420]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
-  ashPathStones(cam,[[1130,1640],[1300,1660],[1400,1660]]);
+  ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
   ashPathStones(cam,[[1130,500],[1280,470],[1400,460]]);
   ashPathStones(cam,[[920,1480],[760,1480],[650,1480]]);
   ashPathStones(cam,[[1130,560],[1280,560],[1400,560]]);
@@ -2780,7 +2780,7 @@ function richSunkenDetail1186(cam){
     x.fillStyle=k%3?'rgba(190,240,220,.40)':'rgba(220,255,170,.85)';
     x.beginPath();x.arc(px,py,k%3?2.4:3,0,7);x.fill();}
 }
-function sunkenCamp1186(){
+function sunkenCamp1186(label1187='⛺ اردوگاه ویرانه‌پیمایان',cx1187=430,cy1187=1650){
   return{y:1690,x:430,f:()=>{
     shadowE(430,1688,244);
     x.fillStyle='rgba(110,88,58,.46)';x.beginPath();
@@ -2826,10 +2826,10 @@ function sunkenCamp1186(){
       x.strokeStyle='#3a2818';x.lineWidth=5;
       x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
       x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,430,1650)<450)
-      label(430,1438,'⛺ اردوگاه ویرانه‌پیمایان','#c9ffe4',20,true);
+    if(dist(hero.x,hero.y,cx1187,cy1187)<450)
+      label(430,1438,label1187,'#c9ffe4',20,true);
   }};}
-function sunkenShrine1186(){
+function sunkenShrine1186(label1187='✦ زیارتگاه پژواک غرق‌شده',cx1187=1620,cy1187=440){
   return{y:500,x:1620,f:()=>{
     shadowE(1620,498,228);
     x.fillStyle='rgba(96,110,92,.40)';x.beginPath();
@@ -2859,10 +2859,10 @@ function sunkenShrine1186(){
     x.strokeStyle='rgba(190,240,220,.58)';x.lineWidth=3.4;
     for(let k=0;k<3;k++){const ph=(T*.4+k*.33)%1;
       x.beginPath();x.ellipse(1620,336,28+ph*128,10+ph*40,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,1620,440)<460)
-      label(1620,202,'✦ زیارتگاه پژواک غرق‌شده','#c9ffe4',20,true);
+    if(dist(hero.x,hero.y,cx1187,cy1187)<460)
+      label(1620,202,label1187,'#c9ffe4',20,true);
   }};}
-function sunkenWatch1186(){
+function sunkenWatch1186(label1187='🛖 کلبهٔ دیده‌بانی ویرانه',cx1187=1620,cy1187=1690){
   return{y:1760,x:1620,f:()=>{
     shadowE(1620,1758,186);
     x.fillStyle='rgba(110,88,58,.42)';x.beginPath();
@@ -2903,8 +2903,8 @@ function sunkenWatch1186(){
     x.fillStyle='#4f8f7d';x.beginPath();x.moveTo(1620,1232);
     x.quadraticCurveTo(1664,1240+wave,1684,1258+wave);
     x.quadraticCurveTo(1652,1266,1620,1262);x.closePath();x.fill();
-    if(dist(hero.x,hero.y,1620,1690)<460)
-      label(1620,1200,'🛖 کلبهٔ دیده‌بانی ویرانه','#c9ffe4',20,true);
+    if(dist(hero.x,hero.y,cx1187,cy1187)<460)
+      label(1620,1200,label1187,'#c9ffe4',20,true);
   }};}
 const TREES1186=[[220,420,1],[620,360,.9],[900,360,.8],[1320,360,.85],
  [1880,420,.95],[240,620,.85],[760,620,.7],[1280,620,.7],
@@ -3045,6 +3045,155 @@ AREAS.z2_2={solids(px,py){
   LANTERNS1186.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+3)));
   ents.push(sunkenCamp1186(),sunkenShrine1186(),sunkenWatch1186());
  }};
+
+/* v1187 Floating Roots Forest main environment: lily lake and
+   bobbing pads kept, dense willow/root swamp around both shores,
+   camp, root ruins, lily shrine and watch hut as separate depth
+   entities with foundation, contact shadow and exact footprint.
+   Lake beside pads and landmark footprints stay closed; pad route,
+   shore and branch-path centres stay open. */
+function richFloatingDetail1187(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=112;
+  ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320]]);
+  ashPathStones(cam,[[1024,620],[1024,500],[1024,360]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
+  ashPathStones(cam,[[920,460],[760,460],[660,460]]);
+  ashPathStones(cam,[[1130,460],[1300,460],[1400,460]]);
+  ashPathStones(cam,[[760,1320],[560,1320],[360,1320]]);
+  ashPathStones(cam,[[1290,1320],[1500,1320],[1700,1320]]);
+  ashPathStones(cam,[[760,600],[560,600],[360,600]]);
+  ashPathStones(cam,[[1290,600],[1500,600],[1700,600]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+71,gy/s+89),px=gx+22+h*70,py=gy+24+hash(gy,gx+61)*68;
+    if(py>640&&py<1260)continue; /* lily lake owns this band */
+    if(h<.28){x.strokeStyle='rgba(76,130,82,.95)';x.lineWidth=3.4;x.lineCap='round';
+      for(let k=-4;k<=4;k++){const sway=Math.sin(T*1.7+px*.02+k)*5;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*11+sway,py-32,px+k*16+sway*1.7,py-58+Math.abs(k)*6);x.stroke();
+        x.fillStyle='#7a5c38';x.beginPath();
+        x.ellipse(px+k*16+sway*1.7,py-62+Math.abs(k)*6,4.4,10,sway*.03,0,7);x.fill()}
+    }else if(h<.48){x.fillStyle='rgba(30,70,62,.52)';x.beginPath();
+      x.ellipse(px,py,56,23,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(170,240,220,.45)';x.lineWidth=2.6;
+      for(let k=0;k<3;k++){const ph=(T*.32+k*.33+h)%1;
+        x.beginPath();x.ellipse(px,py,9+ph*42,3+ph*12,0,0,7);x.stroke()}
+      for(let k=0;k<4;k++){const lx=px-32+k*21,ly=py+((k*13)%15)-7;
+        x.fillStyle=k%2?'#3f7a4e':'#548c58';x.beginPath();
+        x.ellipse(lx,ly,13,6.5,k*.8,0,7);x.fill();
+        if(k===2){x.fillStyle='#e8a8c8';x.beginPath();x.arc(lx,ly-5,4.6,0,7);x.fill()}}
+    }else if(h<.66){x.fillStyle='rgba(92,74,50,.34)';x.beginPath();
+      x.ellipse(px,py,52,19,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#5d6a60':'#718276';
+        x.beginPath();x.ellipse(px-28+k*12,py+((k*17)%15)-7,9,5.5,k,0,7);x.fill()}
+      x.strokeStyle='rgba(70,110,66,.8)';x.lineWidth=5;x.lineCap='round';
+      for(let k=0;k<3;k++){x.beginPath();x.moveTo(px-40,py+8-k*7);
+        x.quadraticCurveTo(px,py-14-k*5,px+42,py+6-k*7);x.stroke()}
+    }else if(h<.84){for(let k=0;k<6;k++){
+        const fx=px-28+hash(k,px+17)*58,fy=py-14+hash(py,k+11)*32;
+        x.strokeStyle='#4d7a4a';x.lineWidth=2.6;x.beginPath();
+        x.moveTo(fx,fy+12);x.quadraticCurveTo(fx+3,fy,fx,fy-12);x.stroke();
+        x.fillStyle=['#e8a8c8','#b8e6d8','#f2ead8','#9ad8e8'][k%4];
+        for(let q=0;q<5;q++){x.beginPath();
+          x.arc(fx+Math.cos(q*1.26)*6,fy-14+Math.sin(q*1.26)*6,4.4,0,7);x.fill()}
+        x.fillStyle='#fff3b0';x.beginPath();x.arc(fx,fy-14,2.8,0,7);x.fill()}
+    }else{for(let k=0;k<4;k++){const mx=px-20+k*14,my=py+((k*11)%9);
+        x.fillStyle='#e8dcc0';x.fillRect(mx-2,my-10,4,11);
+        x.fillStyle=k%2?'#4a8a7a':'#7a9a5a';x.beginPath();
+        x.ellipse(mx,my-12,11,7,0,Math.PI,0);x.fill();
+        x.fillStyle='rgba(170,255,220,.95)';x.beginPath();
+        x.arc(mx+3,my-15,2,0,7);x.fill()}}
+   }
+  for(let k=0;k<46;k++){ /* mist, fireflies and drifting spores */
+    const px=vx+((hash(k,127)*cam.viewW+T*(9+k%5*3))%(cam.viewW+80))-40;
+    const py=vy+((hash(k,131)*cam.viewH+Math.sin(T+k)*18)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(190,240,220,.40)':'rgba(255,220,170,.85)';
+    x.beginPath();x.arc(px,py,k%3?2.4:3,0,7);x.fill();}
+}
+function floatingCamp1187(){const e=sunkenCamp1186('⛺ اردوگاه ریشه‌پیمایان',430,1650);
+  return{y:e.y,x:e.x,f:()=>e.f()};}
+function floatingShrine1187(){const e=sunkenShrine1186('🪷 زیارتگاه نیلوفر شناور',430,440);
+  return{y:e.y,x:430,f:()=>{x.save();x.translate(-1190,0);e.f();x.restore()}};}
+function floatingWatch1187(){const e=sunkenWatch1186('🛖 کلبهٔ دیده‌بانی ریشه‌ها',1620,500);
+  return{y:612,x:1620,f:()=>{x.save();x.translate(0,-1148);e.f();x.restore()}};}
+function floatingRuins1187(){
+  return{y:1690,x:1620,f:()=>{
+    shadowE(1620,1688,248);
+    x.fillStyle='rgba(96,110,92,.42)';x.beginPath();
+    x.ellipse(1620,1656,250,88,0,0,7);x.fill();
+    for(const[wx,wy,ww,wh]of[[1430,1668,150,150],[1660,1668,150,118],
+        [1480,1588,110,84],[1690,1588,110,104]]){
+      shadowE(wx+ww/2,wy+12,ww/2);
+      x.fillStyle='#5d6a60';x.fillRect(wx,wy-wh,ww,wh);
+      x.fillStyle='rgba(190,240,220,.22)';x.fillRect(wx,wy-wh,ww,14);
+      x.strokeStyle='rgba(24,38,34,.62)';x.lineWidth=3.4;
+      for(let ry=wy-wh+38;ry<wy-12;ry+=38){x.beginPath();
+        x.moveTo(wx+4,ry);x.lineTo(wx+ww-4,ry);x.stroke()}
+      x.strokeStyle='#3f6b4a';x.lineCap='round';x.lineWidth=9;
+      x.beginPath();x.moveTo(wx+18,wy-wh+6);
+      x.quadraticCurveTo(wx+ww*.62,wy-wh*.45,wx+30,wy-8);x.stroke();
+      x.fillStyle='#6f9a62';for(let k=0;k<4;k++){x.beginPath();
+        x.ellipse(wx+24+k*28,wy-wh+34+k*26,13,7,k,0,7);x.fill()}}
+    shadowE(1620,1674,76);
+    x.fillStyle='#54665c';x.beginPath();x.ellipse(1620,1666,82,28,0,0,7);x.fill();
+    x.fillStyle='#718276';x.fillRect(1592,1518,56,142);
+    x.fillStyle='rgba(190,240,220,.28)';x.fillRect(1592,1518,18,142);
+    x.fillStyle='#5d6a60';x.fillRect(1578,1494,84,28);x.fillRect(1578,1638,84,26);
+    x.strokeStyle='#3d3326';x.lineCap='round';
+    for(let k=0;k<5;k++){x.lineWidth=15-k*2;x.beginPath();
+      x.moveTo(1548,1668-k*12);
+      x.quadraticCurveTo(1620,1588-k*18+Math.sin(T*1.5+k)*4,1694,1662-k*12);x.stroke()}
+    x.fillStyle='#e8a8c8';
+    for(let k=0;k<6;k++){x.beginPath();
+      x.ellipse(1620+Math.cos(k*1.05)*17,1478+Math.sin(k*1.05)*9,14,8,k*1.05,0,7);x.fill()}
+    x.fillStyle='#f2d878';x.beginPath();x.arc(1620,1478,8,0,7);x.fill();
+    for(const bx of[1510,1730]){shadowE(bx,1712,42);
+      x.fillStyle='#46584e';x.beginPath();x.ellipse(bx,1704,40,17,0,0,7);x.fill();
+      x.fillStyle='#2c3a34';x.fillRect(bx-24,1668,48,34);
+      const f=.5+.5*Math.sin(T*4.6+bx);
+      x.fillStyle='rgba(120,255,200,.92)';x.beginPath();
+      x.ellipse(bx,1652,15,28+9*f,0,0,7);x.fill();
+      x.fillStyle='rgba(240,255,230,.98)';x.beginPath();
+      x.ellipse(bx,1660,7,16+5*f,0,0,7);x.fill()}
+    if(dist(hero.x,hero.y,1620,1650)<450)
+      label(1620,1438,'🏛 ویرانهٔ ریشه‌های شناور','#c9ffe4',20,true);
+  }};}
+const TREES1187=[[220,420,1],[620,340,.85],[1420,340,.85],[1880,420,.95],
+ [240,600,.8],[1880,600,.85],[240,760,.75],[1808,760,.75],
+ [240,960,.8],[1808,960,.8],[240,1160,.75],[1808,1160,.75],
+ [240,1320,.8],[1880,1320,.85],[220,1500,.85],[620,1820,.8],
+ [820,1820,.7],[1240,1820,.7],[1420,1820,.75],[360,1820,.8],
+ [1740,1820,.85],[620,1500,.7],[1420,1500,.7],[900,340,.7],
+ [1160,340,.7],[700,600,.65],[1360,600,.65]];
+const ROCKS1187=[[620,520,.7],[1420,520,.7],[300,840,.7],[1740,840,.75],
+ [300,1240,.7],[1740,1240,.75],[900,1820,.65],[1160,1820,.65],
+ [760,360,.6],[1290,360,.6],[760,1500,.6],[1290,1500,.6],
+ [420,1320,.65],[1630,1320,.65]];
+const LANTERNS1187=[[900,1700],[1150,1700],[860,1380],[1190,1380],
+ [860,620],[1190,620],[900,360],[1150,360],[700,1580],[1360,1580],
+ [700,500],[1360,500]];
+const POOLS1187=[[620,360,64],[1420,1820,64]];
+const ROOTS1187=[[520,960,1,1.4],[1500,940,.95,3.8],[360,820,.8,5.2],
+ [1690,820,.8,6.6],[360,1100,.8,8.1],[1690,1100,.8,9.5]];
+
+function lilyLanding1187(cy){return{y:cy+28,x:1024,f:()=>{
+  shadowE(1024,cy+30,150);
+  x.fillStyle='#4c3624';
+  for(const px of[918,1130]){x.fillRect(px-10,cy-58,20,104);
+    x.beginPath();x.ellipse(px,cy+48,22,11,0,0,7);x.fill()}
+  for(let py=cy-52;py<=cy+44;py+=32){
+    x.fillStyle=((py-cy)/32)%2?'#7a5a38':'#68492c';
+    x.fillRect(902,py-13,244,26);
+    x.strokeStyle='rgba(38,26,16,.7)';x.lineWidth=3;
+    x.strokeRect(902,py-13,244,26)}
+  x.strokeStyle='#3d3326';x.lineCap='round';x.lineWidth=13;
+  for(const sx of[902,1146]){x.beginPath();x.moveTo(sx,cy-58);
+    x.quadraticCurveTo(sx+(sx<1024?-16:16),cy,sx,cy+58);x.stroke()}
+  x.fillStyle='#548c58';
+  for(let k=0;k<6;k++){x.beginPath();
+    x.ellipse(930+k*38,cy-58+Math.sin(T*1.7+k)*3,17,8,k*.6,0,7);x.fill()}
+}};}
 const PADS3=[[1024,1186],[900,1086],[1030,986],[892,886],[1018,786],[1024,690]];
 function lilyLake(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   if(vy>1320||vy+cam.viewH<600)return;
@@ -3095,25 +3244,46 @@ function floatRoot(px,py,s,seed){return{y:py,x:px,f:()=>{
     x.ellipse(px+(k-3.5)*26*s,py-34*s+Math.sin(T*1.7+seed+k)*5,17*s,8*s,k*.6,0,7);x.fill()}
   if(dist(hero.x,hero.y,px,py)<330)label(px,py-96*s,'🌿 ریشه شناور','#c9ffe4',18,true);
 }}}
-const WIL3=[[330,500,1],[1710,480,.95],[380,1580,1.05],[1660,1600,1]];
+const WIL3=[[330,1320,1],[1710,1320,.95],[330,600,1.05],[1710,600,1]];
 AREAS.z2_3={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
   if(py>656&&py<1244){
     const pad=PADS3.some(p=>dist(px,py,p[0],p[1])<66);
-    const root=dist(px,py,520,960)<86||dist(px,py,1500,940)<86;
-    if(!pad&&!root)return true;
-    if(root&&!pad)return true;
+    const landing=px>902&&px<1146&&((py>1176&&py<1284)||(py>616&&py<724));
+    if(!pad&&!landing)return true; /* lake/roots closed, pads+landings open */
   }
   for(const t of WIL3)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const t of TREES1187)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1187)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const l of LANTERNS1187)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const p of POOLS1187)
+    if(((px-p[0])/(p[2]+14))**2+((py-p[1])/(p[2]*.52+10))**2<1)return true;
+  for(const c of[[226,1700],[640,1696],[206,1628],[664,1596]])
+    if(dist(px,py,c[0],c[1])<44)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-430)/188)**2+((py-452)/62)**2<1)return true; /* shrine */
+  if(px>1498&&px<1742&&py>256&&py<624)return true; /* watch hut */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
   return false},
  draw(cam,ents){groundGen(cam,'#2e4a3a','rgba(66,106,80,.55)','rgba(40,72,54,.62)',
     (px,py)=>py>640&&py<1260);
-  lilyLake(cam);
-  ents.push(lilyPads(),floatRoot(520,960,1,1.4),floatRoot(1500,940,.95,3.8),
-    signPost(900,1340,'جنگل ریشه شناور — از نیلوفرها بپر'),
-    signPost(1240,560,'دریاچه آینه سیاه ↑'));
+  richFloatingDetail1187(cam);lilyLake(cam);
+  POOLS1187.forEach((p,k)=>ents.push(swampPool(p[0],p[1],p[2],k*2.7+23)));
+  ents.push(lilyPads(),lilyLanding1187(1232),lilyLanding1187(668));
+  ROOTS1187.forEach(r=>ents.push(floatRoot(r[0],r[1],r[2],r[3])));
+  ents.push(signPost(900,1340,'جنگل ریشه شناور — از نیلوفرها بپر'),
+    signPost(1240,560,'دریاچه آینه سیاه ↑'),
+    signPost(760,1760,'اردوگاه ریشه‌پیمایان ←'),
+    signPost(1300,1760,'ویرانهٔ ریشه‌ها →'),
+    signPost(760,360,'زیارتگاه نیلوفر ←'),
+    signPost(1300,360,'کلبهٔ دیده‌بانی →'));
   WIL3.forEach((t,k)=>ents.push(willow(t[0],t[1],t[2],k*2.7+9)));
+  TREES1187.forEach((t,k)=>ents.push(willow(t[0],t[1],t[2],k*1.31+71)));
+  ROCKS1187.forEach((r,k)=>ents.push(swampRock1185(r[0],r[1],r[2],k+67)));
+  LANTERNS1187.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+7)));
+  ents.push(floatingCamp1187(),floatingShrine1187(),
+    floatingWatch1187(),floatingRuins1187());
  }};
 const CLIMB4=[[1024,1010],[806,858],[1032,712],[824,566],[1024,420]];
 function onClimb4(px,py){for(let k=0;k<CLIMB4.length-1;k++)if(distSeg(px,py,CLIMB4[k],CLIMB4[k+1])<74)return true;return false}
