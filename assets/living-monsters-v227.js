@@ -376,6 +376,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,560],[1290,560],[800,300],[1250,300]];
         const home1224=homes1224[i%homes1224.length];
         cx=home1224[0];cy=home1224[1]}}
+    if(r===9&&zi===4){/* v1225 Dead Kings Hall homes on open
+        south/north banks, never hall body beside slide, slide,
+        snow pines, shard rocks, ice crystals, lanterns, frost
+        vents or landmark footprints */
+      const homes1225=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,560],[1290,560],[800,300],[1250,300]];
+      const home1225=homes1225[i%homes1225.length];
+      cx=home1225[0];cy=home1225[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

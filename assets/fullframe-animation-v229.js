@@ -195,14 +195,15 @@ function monsterPlate1189(e,size,boss){
      and viewport-clamps plates up to 72px off the body. Every
      visible monster/boss now gets its own exact plate glued
      above its body, plus a health bar for boss/damaged. */
-  const name=(e.def&&e.def.name)||'هیولا',fs=boss?24:22; /* v1224 live v1223 distant/edge plates compressed unreadable: larger plate text */
+  const name=(e.def&&e.def.name)||'هیولا',fs=boss?26:24; /* v1225 live v1224 distant plate small covered: larger plate text, flushed last */
   x.save();x.font='800 '+fs+'px Vazirmatn,Tahoma';
   const wkey1193=name+'|'+fs;
   let w=monsterPlate1189._w&&monsterPlate1189._w.get(wkey1193);
-  if(!w){w=Math.min(252,Math.max(128,x.measureText(name).width+fs*1.15)); /* v1224 plate never compressed, still capped */
+  if(!w){w=Math.min(280,Math.max(140,x.measureText(name).width+fs*1.15)); /* v1225 plate never compressed, still capped */
     (monsterPlate1189._w=monsterPlate1189._w||new Map()).set(wkey1193,w)} /* v1193 no measureText per monster per frame */
   if(window.__plateQueue1196){window.__plateQueue1196.push({e,size,boss,w,fs});return}
   const px=e.x+(e._plateDx1199||0),py=e.y-size-16+(e._plateDy1196||0);
+  if(e._plateDx1199||e._plateDy1196){x.strokeStyle='rgba(255,233,168,.85)';x.lineWidth=2.4;x.lineCap='round';x.beginPath();x.moveTo(px,py+fs*.72);x.lineTo(e.x,e.y-size+8);x.stroke()} /* v1225 plate attachment leader, never floats detached */
   x.fillStyle='rgba(26,18,48,.92)';
   x.beginPath();x.roundRect(px-w/2,py-fs*.72,w,fs*1.34,9);x.fill();
   x.strokeStyle=boss?'#ffd75e':'#ff9a9a';x.lineWidth=2.2;x.stroke();
@@ -233,21 +234,37 @@ window.__flushMonsterPlates1196=function(){
     if(typeof viewBox!=='undefined'&&viewBox&&
       (it.e.x<viewBox.x0-30||it.e.x>viewBox.x1+30||
        it.e.y<viewBox.y0-30||it.e.y>viewBox.y1+30))continue;
-    /* v1223 live v1222 plate with body offscreen: skip, never clamp detached */
+    /* v1223 plate with body offscreen: skip, never clamp detached.
+       v1225 live v1224 beetle plate clipped/overlap/high above
+       tiny body: search attached offsets in every direction,
+       inside view, no overlap, nearest to body first. */
     const w=it.w||Math.max(90,((it.e.def&&it.e.def.name)||'').length*11);
-    const h=(it.fs||16)*1.34+13;
+    const h=(it.fs||16)*1.34+13,baseTop=it.e.y-it.size-16-(it.fs||16)*.72;
+    let baseDx=0,baseDy=0;
     if(typeof viewBox!=='undefined'&&viewBox){
       const cx=Math.max(viewBox.x0+w/2+6,
         Math.min(viewBox.x1-w/2-6,it.e.x));
-      dx=cx-it.e.x;
-      const top=it.e.y-it.size-16-(it.fs||16)*.72;
-      if(top<viewBox.y0+8)dy=viewBox.y0+8-top}
-    for(let guard=0;guard<10;guard++){
-      const r={x:it.e.x+dx-w/2,y:it.e.y-it.size-16+dy-(it.fs||16)*.72,w,h};
-      if(!rects.some(o=>r.x<o.x+o.w&&r.x+r.w>o.x&&r.y<o.y+o.h&&r.y+r.h>o.y)){
-        rects.push(r);break}
-      dy-=h+4;
-      if(guard===9)rects.push(r)}
+      baseDx=cx-it.e.x;
+      if(baseTop<viewBox.y0+8)baseDy=viewBox.y0+8-baseTop;
+      if(baseTop+h>viewBox.y1-8)baseDy=viewBox.y1-8-h-baseTop}
+    const cand=[];
+    for(const oy of[0,-(h+4),h+4,-2*(h+4),2*(h+4)])
+     for(const ox of[0,-w*.58,w*.58,-w,w])
+      cand.push([baseDx+ox,baseDy+oy]);
+    cand.sort((a,b)=>(Math.abs(a[0]-baseDx)+Math.abs(a[1]-baseDy))-
+      (Math.abs(b[0]-baseDx)+Math.abs(b[1]-baseDy)));
+    let placed=null;
+    for(const[cdx,cdy]of cand){
+      const r={x:it.e.x+cdx-w/2,y:baseTop+cdy,w,h};
+      if(typeof viewBox!=='undefined'&&viewBox&&
+        (r.x<viewBox.x0+4||r.x+r.w>viewBox.x1-4||
+         r.y<viewBox.y0+4||r.y+r.h>viewBox.y1-4))continue;
+      if(rects.some(o=>r.x<o.x+o.w&&r.x+r.w>o.x&&r.y<o.y+o.h&&r.y+r.h>o.y))continue;
+      placed={r,dx:cdx,dy:cdy};break}
+    if(!placed){ /* crowded edge: nearest in-view attached slot */
+      dx=baseDx;dy=baseDy;
+      const r={x:it.e.x+dx-w/2,y:baseTop+dy,w,h};rects.push(r)}
+    else{dx=placed.dx;dy=placed.dy;rects.push(placed.r)}
     it.e._plateDy1196=dy;it.e._plateDx1199=dx;
     monsterPlate1189(it.e,it.size,it.boss);
     it.e._plateDy1196=0;it.e._plateDx1199=0}
@@ -256,7 +273,8 @@ drawLivingMonster=function(e){
   const boss=e.slot>=8;
   const aquatic1183=typeof scene!=='undefined'&&((scene==='z1_4'&&e.slot<3)||
     (scene==='z9_3'&&(e.slot===0||e.slot===2))); /* v1224 mirror-lake dragon/fish sit in the lake */
-  const size=boss?142:aquatic1183?(scene==='z9_3'&&e.slot===0?118:96+(e.slot%3)*5):106+(e.slot%4)*5; /* v1223 live v1222 body small camouflaged: full readable body */ /* v1193 coordinated scale */ /* v1189 live monsters huge/overlapping beside 96px hero: coordinated scale */
+  const beetle1225=e.def&&e.def.region===1&&e.def.zi===3&&e.def.slot===0;
+  const size=boss?148:beetle1225?140:aquatic1183?(scene==='z9_3'&&e.slot===0?124:102+(e.slot%3)*5):118+(e.slot%4)*5; /* v1225 live v1224 tiny camouflaged body legs invisible: larger full readable body, beetle biggest */ /* v1193 coordinated scale */ /* v1189 live monsters huge/overlapping beside 96px hero: coordinated scale */
   const moving=e.state==='roam'||e.state==='chase'||e.state==='return';
   const lunge=e.atkT>0?Math.sin((.45-e.atkT)/.45*Math.PI)*26:0;
   let ok=false;

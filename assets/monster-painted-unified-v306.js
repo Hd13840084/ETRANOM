@@ -72,8 +72,9 @@
       x.fillStyle='rgba(0,0,0,'+(f.planted?.52:.26)+')';x.beginPath();
       x.ellipse(moving?f.dx:(f===gait.left?-size*.10:size*.10),6,
         size*.13,size*.038,0,0,7);x.fill()}
+    if(def.region===1&&def.zi===3&&def.slot===0){x.fillStyle='rgba(24,16,12,.42)';x.beginPath();x.ellipse(0,4,size*.52,size*.16,0,0,7);x.fill()} /* v1225 beetle ground separation, legs readable */
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
-    if(def.region===1&&def.zi===3&&def.slot===0)x.filter='contrast(1.28) saturate(1.4) brightness(.86)'; /* v1224 live v1223 pale beetle on ash: exact body, stronger contrast */
+    if(def.region===1&&def.zi===3&&def.slot===0)x.filter='contrast(1.48) saturate(1.68) brightness(.76)'; /* v1225 live v1224 beetle tiny camouflaged legs invisible: exact body, much stronger contrast */
     try{drawMonsterBands1160(img,frame*192,row*192,192,192,
       -drawSize/2,-drawSize+drawSize*.035-bob,drawSize,drawSize,
       phase,moving,attacking?size*.06:(state==='chase'?size*.04:0),

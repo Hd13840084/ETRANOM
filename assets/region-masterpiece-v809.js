@@ -142,8 +142,10 @@
     ents.sort((a,b)=>a.y-b.y);
     const vy0=cam.y-cam.viewH/2-360,vy1=cam.y+cam.viewH/2+200;
     const vx0=cam.x-cam.viewW/2-280,vx1=cam.x+cam.viewW/2+280;
+    window.__plateQueue1196=[]; /* v1225 live v1224 plates covered/clipped: queue was never wired into scene draw */
     for(const e of ents)
       if(e.piece||(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1))e.f();
+    if(window.__flushMonsterPlates1196)window.__flushMonsterPlates1196(); /* plates after every depth entity, never covered */
   }
   drawRegionScene=function(cam){
     const i=sceneInfo();if(!i)return;
