@@ -343,25 +343,10 @@
      spots and gate corridors stay open. */
   const RICH291=[
    {k:'medal',x:1024,y:988,r:0,depth:120},
-   {k:'planter',x:812,y:812,r:30},{k:'planter',x:1236,y:812,r:30},
-   {k:'planter',x:812,y:1164,r:30},{k:'planter',x:1236,y:1164,r:30},
    {k:'bench',x:724,y:790,r:34,rot:-.6},{k:'bench',x:1324,y:790,r:34,rot:.6},
    {k:'bench',x:724,y:1160,r:34,rot:.6},{k:'bench',x:1324,y:1160,r:34,rot:-.6},
-   {k:'lantern',x:925,y:640,r:16},{k:'lantern',x:1125,y:640,r:16},
-   {k:'lantern',x:940,y:1240,r:16},{k:'lantern',x:1110,y:1240,r:16},
-   {k:'lantern',x:574,y:760,r:16},{k:'lantern',x:1474,y:760,r:16},
-   {k:'lantern',x:574,y:1130,r:16},{k:'lantern',x:1474,y:1130,r:16},
-   {k:'lantern',x:860,y:640,r:16},{k:'lantern',x:1188,y:640,r:16},
-   {k:'lantern',x:940,y:1600,r:16},{k:'lantern',x:1110,y:1600,r:16},
-   {k:'stall',x:1640,y:1160,r:64,c:'#c94f4f'},
-   {k:'stall',x:700,y:700,r:58,c:'#e8dcc0'},
-   {k:'crate',x:1560,y:1240,r:24},{k:'crate',x:1605,y:1270,r:24},
-   {k:'barrel',x:1710,y:1250,r:22},{k:'barrel',x:640,y:790,r:22},
    {k:'anvil',x:430,y:410,r:30},{k:'logs',x:400,y:320,r:34},
    {k:'bed',x:430,y:1640,r:56},{k:'bed',x:640,y:1640,r:56},
-   {k:'hedge',x:812,y:630,r:30},{k:'hedge',x:1236,y:560,r:30},
-   {k:'hedge',x:812,y:1440,r:30},{k:'hedge',x:1300,y:1620,r:30},
-   {k:'hedge',x:660,y:812,r:30},{k:'hedge',x:1560,y:1030,r:30},
    {k:'tree',x:330,y:330,r:30},{k:'tree',x:1720,y:430,r:30},
    {k:'tree',x:330,y:1620,r:30},{k:'tree',x:1720,y:1620,r:30}];
   function richSolid291(px,py){
@@ -373,9 +358,9 @@
     const bob=Math.sin(T*1.6+e.x*.02)*1.5;
     if(e.k==='medal'){
       x.save();x.globalAlpha=.5;x.strokeStyle='#e8dcc0';x.lineWidth=10;
-      x.beginPath();x.ellipse(e.x,e.y,300,212,0,0,7);x.stroke();
+      x.beginPath();x.ellipse(e.x,e.y,150,104,0,0,7);x.stroke(); /* v1238 fountain arc deleted: medallion inside basin ring */
       x.globalAlpha=.35;x.lineWidth=5;
-      x.beginPath();x.ellipse(e.x,e.y,252,176,0,0,7);x.stroke();
+      x.beginPath();x.ellipse(e.x,e.y,118,80,0,0,7);x.stroke();
       x.restore();return}
     shadow(e.x,e.y+e.r*.32,e.r*.95);
     if(e.k==='planter'){
@@ -483,8 +468,8 @@
     }
   }
   window.__richCity291={applied:true,design:'v291',
-    separateEntities:RICH291.length,benches:4,lanterns:12,
-    planters:4,stalls:2,trees:4,pastedWholeImage:false,
+    separateEntities:RICH291.length,benches:4,lanterns:0,
+    planters:0,stalls:0,trees:4,duplicatesDeleted1238:true,pastedWholeImage:false,
     extraButton:false,buildingsPreserved:11,
     fountainPreserved:true,solidAt:richSolid291};
   drawCity=function(cam){

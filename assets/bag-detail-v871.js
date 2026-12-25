@@ -486,7 +486,7 @@
       if(typeof near!=='undefined')near=null;
     }
     wasIn871=isIn;
-  },120);
+  },600); /* v1238 interior-entry poll batched */
   window.__bagDetail871={categories:['equipped-slots','source-items',
     'region-gear','consumables','materials','recipes'],
     allSlots:true,equippedComparison:true,statComparison:true,

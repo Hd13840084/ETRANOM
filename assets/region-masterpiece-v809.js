@@ -82,11 +82,11 @@
       x.save();x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
       x.beginPath();x.ellipse(near.x,
         near.type==='mob'?near.y+8:near.y+34,
-        42+Math.sin(T*5)*4,14+Math.sin(T*5)*2,0,0,7);x.stroke();
+        25+Math.sin(T*5)*2,8+Math.sin(T*5)*1,0,0,7);x.stroke();
       x.strokeStyle=near.type==='mob'?'#ff5a5a':'#ffd75e';x.lineWidth=3.4;
       x.beginPath();x.ellipse(near.x,
         near.type==='mob'?near.y+8:near.y+34,
-        42+Math.sin(T*5)*4,14+Math.sin(T*5)*2,0,0,7);x.stroke();
+        25+Math.sin(T*5)*2,8+Math.sin(T*5)*1,0,0,7);x.stroke();
       x.restore()}
   }
   /* v811 depth cut: gates/tents/centre landmark are the plate's own
@@ -227,13 +227,7 @@
         const hx=e.homeX,hy=e.homeY;
         ents.push({y:hy-2,x:hx,f:()=>{
           if(dist(e.homeX,e.homeY,hero.x,hero.y)>=430)return; /* v1231 live stray yellow ring mid burnt-tree trunk persisting reload: lair ring only when close, same gate as its label */
-          x.save();x.translate(hx,hy);
-          x.fillStyle='rgba(0,0,0,.4)';x.beginPath();
-          x.ellipse(0,10,86,26,0,0,7);x.fill();
-          x.strokeStyle='rgba(255,207,77,.55)';x.lineWidth=3;
-          x.beginPath();x.ellipse(0,6,78,23,0,0,7);x.stroke();
-          /* v855 nest is the plate ground + ring only, no procedural sticks/eggs over it */
-          x.restore();
+          /* v1238 huge lair/fire/empty ring deleted, label only */
           if(dist(e.homeX,e.homeY,hero.x,hero.y)<430)label(hx,hy-58,'لانه هیولاها','#ffd75e',17) /* v860 lair label near only */}})}
     }
     livingEnts(ents.concat(

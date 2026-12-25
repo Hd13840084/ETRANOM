@@ -84,7 +84,7 @@ audioTick();
 audioTimer=setInterval(()=>{if(document.hidden)return; /* v317 */
 const key=audioSceneKeyNow();
 if(key!==audioSceneKey){audioSceneKey=key;audioTick();return}
-audioTick()},1400)}
+audioTick()},2800)} /* v1238 audio watcher batched */
 function audioStop(){if(audioTimer)clearInterval(audioTimer);audioTimer=null}
 const audioKick557=()=>{if(!audioState().music)return;const ctx=audioEnsure();if(ctx&&ctx.state==='suspended')ctx.resume().then(()=>audioStart()).catch(()=>audioStart());else audioStart()}; /* v557 resume first, then tick: tones scheduled while suspended were lost */
 document.addEventListener('pointerdown',audioKick557,{once:false});

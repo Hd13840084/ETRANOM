@@ -8621,8 +8621,8 @@ v1022 Eron bridges still warped/unnatural, too few,
             pendWriteOne1064(r);
           }
         }
-        pendResume1062();
-      },5000);
+        if(!document.hidden)pendResume1062();
+      },8000); /* v1238 heartbeat batched, lease 20s kept */
     setTimeout(()=>pendResume1062(),1200);
   }
   function token1044(){
@@ -9310,7 +9310,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       document.addEventListener('visibilitychange',()=>{
         if(!document.hidden)resume1044();
       });
-    setInterval(resume1044,5000);
+    setInterval(()=>{if(!document.hidden)resume1044()},15000); /* v1238 events resume instantly, poll is backstop only */
     resume1044();
   }
   /* no in-progress / server-slow toast ever reaches Eron */

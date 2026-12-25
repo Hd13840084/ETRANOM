@@ -14104,7 +14104,7 @@ setInterval(()=>{
     if(changed){save();
       toast('🤫 مرحلهٔ تازهٔ مأموریت مخفی نگهبان آسمان باز شد؛ از نگهبان جزیره بپرس.')}
   }catch(e){}
-},4000);
+},15000); /* v1238 sky class poll batched */
 /* gate pillars + mob bodies exact collision */
 if(typeof solidAt==='function'){
   const prevSolidA1233=solidAt;

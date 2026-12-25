@@ -451,8 +451,7 @@ drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
 const fpsSamples=[];let fpsLastT=performance.now();
 const _frame229=frame;
 frame=function(now){const dt=now-fpsLastT;fpsLastT=now;
-  if(_plateLayer1229&&!/^(z([1-9]|10)_[1-5]|r([1-9]|10)|bossroom)$/.test(scene||''))
-    for(const el of _platePool1229)if(el)el.style.display='none';
+  if(_plateLayer1229&&frame._plateScene1238!==scene){frame._plateScene1238=scene;if(!/^(z([1-9]|10)_[1-5]|r([1-9]|10)|bossroom)$/.test(scene||''))for(const el of _platePool1229)if(el&&el.style.display!=='none')el.style.display='none'} /* v1238 no per-frame DOM writes */
   if(dt>0&&dt<1000){fpsSamples.push({t:now,dt,scene});
     /* v288: batch-trim instead of shifting a 900-item array every frame */
     if(fpsSamples.length>900)fpsSamples.splice(0,fpsSamples.length-600)}

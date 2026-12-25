@@ -179,7 +179,7 @@
       }else want='📍 '+sceneName(scene);
       if(pill.textContent!==want)pill.textContent=want;
     }catch(e){}
-  },500);
+  },1500); /* v1238 place-pill sync batched, DOM write only on change */
   window.__outsideRenderRoot900={
     zoomSanitized:true,outsideCameraBase:[1040,1400],
     plotGroundUnderHero:true,houseLandmarkFade:true,

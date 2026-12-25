@@ -178,7 +178,7 @@
       ' را تمام کرد؛ روی زمینت آماده ثبت است.');
   }
   if(typeof setInterval==='function')
-    setInterval(checkBuildDone970,1000);
+    setInterval(()=>{if(!document.hidden)checkBuildDone970()},5000); /* v1238 construction poll batched */
   /* v963: placement + stage timer are server state too, so a
      reload/new device keeps the Clash build exactly; fail-soft
      until database/etranom-outside-clash-cancel-v963.sql runs */

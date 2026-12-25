@@ -422,11 +422,11 @@ colBuilding=function(px,py,b){const box=cityBuildingBox(b); /* v693 collision = 
 /* preload the settlement atlas while approaching a settlement gate, so
    houses are painted on entry instead of the fallback card */
 setInterval(()=>{try{
-  if(document.hidden)return; /* v317 */
+  if(document.hidden)return;
   if(scene==='city'&&!authOpen&&
     GATES.some(g=>g.id!=='north'&&dist(hero.x,hero.y,g.x,g.y)<460))
     plateReady(settlementBuildingsAtlas);
-}catch(e){}},700);
+}catch(e){}},3000); /* v1238 preload poll batched */
 
 window.__liveFaults309={
   badgeCacheBust:true,authHudHiddenUntilEnter:true,
