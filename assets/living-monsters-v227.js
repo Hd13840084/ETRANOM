@@ -356,6 +356,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,560],[1290,560],[800,300],[1250,300]];
       const home1220=homes1220[i%homes1220.length];
       cx=home1220[0];cy=home1220[1]}
+    if(r===9&&zi===2){/* v1223 Glacier Climb homes on open south
+        apron, climb foot and summit sides, never glacier body,
+        climb, silent tomb, snow pines, shard rocks, ice
+        crystals, lanterns, frost vents or landmark footprints */
+      const homes1223=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,1180],[1290,1180],[800,300],[1250,300]];
+      const home1223=homes1223[i%homes1223.length];
+      cx=home1223[0];cy=home1223[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

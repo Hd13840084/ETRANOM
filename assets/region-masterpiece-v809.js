@@ -164,10 +164,11 @@
           BOSS_ROOM_POS.mini[1],'🚪 اتاق مینی‌باس','#c07aff')});
       if(i.zi===5)ents.push({y:470,x:420,
         f:()=>drawBossGateDoor(420,470,'👑 تالار باس منطقه','#ffcf4d')});
-      for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil)
+      const mobs1223=spawnLiving(i.r,i.zi); /* v1223 FPS: spawn list once per frame */
+      for(const e of mobs1223)if(!e.deadUntil)
         ents.push({y:e.y,x:e.x,f:()=>drawLivingMonster(e)});
       const seen=new Set();
-      for(const e of spawnLiving(i.r,i.zi)){
+      for(const e of mobs1223){
         if(e.pack<0||seen.has(e.pack))continue;seen.add(e.pack);
         if(dist(e.homeX,e.homeY,hero.x,hero.y)>900)continue;
         const hx=e.homeX,hy=e.homeY;

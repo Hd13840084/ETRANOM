@@ -11314,6 +11314,83 @@ AREAS.z9_1={solids(px,py){
     frozenShrine1190('✦ زیارتگاه دروازهٔ طوفان'),
     frozenWatch1190('🛖 کلبهٔ دیده‌بانی پل یخین'));
  }};
+
+/* v1223 rich Glacier Climb: switchback climb beside frozen
+   knight statues and silent tomb mouth kept; glacier-farers
+   camp, silent-knight ruins, silent tomb shrine and glacier
+   watch hut, snow pines, ice shard rocks, ice crystals, ice
+   lanterns and frost vents as separate depth entities with
+   foundation, contact shadow and exact footprint. Climb
+   centre, summit sides and branch path centres stay open;
+   glacier body beside climb, tomb mouth, vents and landmarks
+   closed. Detail and snow view only for FPS. Main painted
+   design persistence and full exact monster bodies/name-shape
+   from v1222 preserved; no simple switch, no medallions. */
+function richGlacierDetail1223(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1223 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1240],[1024,1080]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[800,360],[900,340]]);ashPathStones(cam,[[1250,360],[1150,340]]);
+  ashPathStones(cam,[[360,900],[360,1240]]);ashPathStones(cam,[[1690,900],[1690,1240]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+1223,gy/s+1233),px=gx+26+h*92,py=gy+28+hash(gy,gx+1223)*86;
+    if(px>440&&px<1610&&py>430&&py<1070)continue; /* glacier owns the massif */
+    if(h<.30){x.fillStyle='rgba(240,250,255,.72)';x.beginPath();
+      x.ellipse(px,py,66,24,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(120,180,230,.72)';x.lineWidth=2.8;x.lineCap='round';
+      x.beginPath();x.moveTo(px-48,py+6);x.quadraticCurveTo(px,py-14,px+48,py+4);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+10;
+        x.fillStyle=k%2?'#a8cde8':'#ffffff';x.beginPath();
+        x.ellipse(mx,my,10,6,k,0,7);x.fill();
+        x.fillStyle='rgba(120,200,245,.9)';x.beginPath();
+        x.arc(mx-3,my-3,2.2,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(90,140,190,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+      x.fillStyle='rgba(255,255,255,.95)';
+      for(let k=0;k<3;k++){x.beginPath();x.arc(px-14+k*14,py-38,3,0,7);x.fill()}
+    }else if(h<.68){x.fillStyle='rgba(170,205,235,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#7fa8c9':'#cfe6f7';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='rgba(90,160,220,.62)';x.lineWidth=3;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(159,212,247,.92)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,255,255,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(200,235,255,.55)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* snow motes, view only */
+    const px=vx+((hash(k,1223)*cam.viewW+T*(42+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,1233)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(220,242,255,.58)':'rgba(255,255,255,.92)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const TREES1223=[[220,320,.95],[360,240,.7],[620,240,.85],[820,240,.65],
+ [1240,240,.65],[1420,240,.85],[1690,180,.7],[1880,320,.9],[240,620,.8],
+ [1880,700,.8],[260,760,.65],[1790,760,.65],[240,1320,.75],[1808,1320,.75],
+ [220,1500,.75],[1830,1500,.75],[220,1840,.85],[360,1840,.7],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],[1880,1760,.7],
+ [300,1020,.7],[1750,1020,.7]];
+const ROCKS1223=[[330,520,1],[1710,500,.95],[380,1590,1.05],[1660,1610,1],
+ [300,840,.6],[1740,840,.6],[300,1240,.6],[1740,1240,.6],
+ [900,1840,.55],[1160,1840,.55],[640,1760,.5],[1410,1760,.5],
+ [360,700,.55],[1690,700,.55]];
+const LANTERNS1223=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1180],[1170,1180],[290,900],[1760,900],[460,620],[1600,620],
+ [700,360],[1350,360]];
+const CRYSTALS1223=[[300,600,.85],[1750,660,.85],[560,1470,.85],
+ [1500,1490,.95],[760,1320,.7],[1300,1320,.7],[620,650,.8],[1430,660,.8]];
+const CRATE1223=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const VENTS1223=[[620,1320],[1450,1320],[360,1120],[1690,1120]];
 const CLIMB92=[[1024,1040],[812,896],[1046,756],[826,612],[1024,470]];
 function onClimb92(px,py){for(let k=0;k<CLIMB92.length-1;k++)
   if(distSeg(px,py,CLIMB92[k],CLIMB92[k+1])<74)return true;return false}
@@ -11330,7 +11407,7 @@ function glacierMassif(){const on=onClimb92(hero.x,hero.y)&&hero.y<1050;
     x.moveTo(t[6],t[7]);x.lineTo(t[4],t[5]);x.lineTo(t[4]-42,t[5]+34);x.lineTo(t[6]+42,t[7]+34);
     x.closePath();x.fill();
     x.strokeStyle='rgba(90,140,190,.55)';x.lineCap='round';x.lineWidth=4;
-    for(let k=1;k<4;k++){const yy=t[1]-(t[1]-t[7])*k/4;
+    for(let k=1;k<((typeof perfScale!=='undefined'&&perfScale<.62)?3:4);k++){const yy=t[1]-(t[1]-t[7])*k/4; /* v1223 glacier tier strokes sparse under pressure */
       x.beginPath();x.moveTo(t[0]+(t[6]-t[0])*k/4,yy);
       x.quadraticCurveTo(1024,yy+22,t[2]-(t[2]-t[4])*k/4,yy);x.stroke()}}
   x.fillStyle='#eaf7ff';x.beginPath();x.ellipse(1024,462,274,58,0,0,7);x.fill();
@@ -11341,7 +11418,7 @@ function glacierMassif(){const on=onClimb92(hero.x,hero.y)&&hero.y<1050;
   x.beginPath();x.moveTo(CLIMB92[0][0],CLIMB92[0][1]);
   for(const p of CLIMB92.slice(1))x.lineTo(p[0],p[1]);x.stroke();x.setLineDash([]);
   /* frozen knight statues as handholds beside the climb */
-  for(let k=0;k<16;k++){const t=k/15,seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
+  for(let k=0;k<16;k++){const t=k/15,seg=Math.min(3,Math.floor(t*4)),u=t*4-seg; /* v1223 all frozen knights kept, detail alternates under pressure */
     const px=CLIMB92[seg][0]+(CLIMB92[seg+1][0]-CLIMB92[seg][0])*u+(k%2?82:-82);
     const py=CLIMB92[seg][1]+(CLIMB92[seg+1][1]-CLIMB92[seg][1])*u;
     shadowE(px,py+10,36);
@@ -11360,9 +11437,10 @@ function glacierMassif(){const on=onClimb92(hero.x,hero.y)&&hero.y<1050;
   x.fillStyle='#16283e';x.beginPath();
   x.moveTo(940,462);x.quadraticCurveTo(1024,318,1108,462);x.closePath();x.fill();
   const f=.5+.5*Math.sin(T*2.6);
-  const g=x.createRadialGradient(1024,430,3,1024,430,86);
+  if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='rgba(150,210,250,.28)'} /* v1223 silent tomb glow flat under pressure */
+  else{const g=x.createRadialGradient(1024,430,3,1024,430,86);
   g.addColorStop(0,'rgba(170,220,255,'+(.45+.3*f)+')');g.addColorStop(1,'rgba(110,180,235,0)');
-  x.fillStyle=g;x.beginPath();x.arc(1024,430,86,0,7);x.fill();
+  x.fillStyle=g}x.beginPath();x.arc(1024,430,86,0,7);x.fill();
   for(const d of[[-72,-118],[72,-118],[-38,-152],[38,-152]]){
     x.fillStyle='#dff2ff';x.beginPath();
     x.moveTo(1024+d[0]-18,462);x.lineTo(1024+d[0],462+d[1]);x.lineTo(1024+d[0]+18,462);
@@ -11377,8 +11455,6 @@ function glacierMassif(){const on=onClimb92(hero.x,hero.y)&&hero.y<1050;
       x.arc(hero.x+Math.sin(k*8+T*4)*28,hero.y+22+dy*.35,3.2,0,7);x.fill()}
     label(1024,250,'🧗 بالا رفتن از یخچال کنار شوالیه‌های خاموش','#bfe6ff',19,true)}
  }}}
-const ROCK92=[[320,590,1],[1720,610,.95],[400,1660,1],[1640,1660,.95]];
-const CRY92=[[540,1420,.95],[1510,1420,.9],[620,1560,.8]];
 AREAS.z9_2={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
@@ -11386,19 +11462,38 @@ AREAS.z9_2={solids(px,py){
     const top=py<546&&px>750&&px<1298&&dist(px,py,1024,462)>96;
     if(!onClimb92(px,py)&&!top)return true;
   }
-  if(dist(px,py,1024,462)<96&&py<560)return true;
-  for(const t of ROCK92)if(dist(px,py,t[0],t[1])<54*t[2])return true;
-  for(const r of CRY92)if(dist(px,py,r[0],r[1])<46*r[2])return true;
-  if(dist(px,py,620,960)<50)return true;
+  if(dist(px,py,1024,462)<96&&py<560)return true; /* silent tomb mouth */
+  for(const t of TREES1223)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1223)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1223)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1223)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1223)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const v of VENTS1223)if(dist(px,py,v[0],v[1])<50)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#8fb0cf','rgba(205,232,250,.55)','rgba(145,185,222,.58)',
     (px,py)=>py>440&&py<1070);
-  snowFall(cam,92);
-  ents.push(glacierMassif(),frostVent(620,960,1.4),
+  richGlacierDetail1223(cam);snowFall(cam,92);
+  ents.push(glacierMassif(),
     signPost(900,1090,'مقبره شوالیه‌های خاموش — از یخچال بالا برو'),
-    signPost(1510,1360,'دهانهٔ مقبرهٔ یخی ↗'));
-  ROCK92.forEach((t,k)=>ents.push(iceShardRock(t[0],t[1],t[2],k*2.9+6)));
-  CRY92.forEach((r,k)=>ents.push(iceCrystal(r[0],r[1],r[2],k+9)));
+    signPost(1270,650,'دهانهٔ مقبرهٔ یخی ↗'),
+    signPost(760,1760,'اردوگاه یخچال‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ شوالیه‌های خاموش →'),
+    signPost(360,620,'زیارتگاه مقبرهٔ خاموش ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی یخچال ↑'));
+  TREES1223.forEach((t,k)=>ents.push(snowPine(t[0],t[1],t[2],k*1.37+1223)));
+  ROCKS1223.forEach((r,k)=>ents.push(iceShardRock(r[0],r[1],r[2],k+1233)));
+  CRYSTALS1223.forEach((c,k)=>ents.push(iceCrystal(c[0],c[1],c[2],k*2.5+92)));
+  LANTERNS1223.forEach((l,k)=>ents.push(iceLamp1220(l[0],l[1],k*1.7+223)));
+  CRATE1223.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  VENTS1223.forEach((v,k)=>ents.push(frostVent(v[0],v[1],k*1.9+2.3)));
+  ents.push(frozenCamp1190('⛺ اردوگاه یخچال‌روان'),
+    frozenRuins1190('🏛 ویرانهٔ شوالیه‌های خاموش'),
+    frozenShrine1190('✦ زیارتگاه مقبرهٔ خاموش'),
+    frozenWatch1190('🛖 کلبهٔ دیده‌بانی یخچال'));
  }};
 const STEP93=[[1024,1186],[896,1086],[1032,986],[890,886],[1016,786],[1024,690]];
 function floeSteps(){const on=STEP93.some(p=>dist(hero.x,hero.y,p[0],p[1])<74);

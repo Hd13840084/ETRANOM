@@ -195,11 +195,11 @@ function monsterPlate1189(e,size,boss){
      and viewport-clamps plates up to 72px off the body. Every
      visible monster/boss now gets its own exact plate glued
      above its body, plus a health bar for boss/damaged. */
-  const name=(e.def&&e.def.name)||'هیولا',fs=boss?18:16;
+  const name=(e.def&&e.def.name)||'هیولا',fs=boss?20:18; /* v1223 plate readable */
   x.save();x.font='800 '+fs+'px Vazirmatn,Tahoma';
   const wkey1193=name+'|'+fs;
   let w=monsterPlate1189._w&&monsterPlate1189._w.get(wkey1193);
-  if(!w){w=x.measureText(name).width+fs*1.1;
+  if(!w){w=Math.min(196,Math.max(104,x.measureText(name).width+fs*1.1)); /* v1223 plate never huge slab */
     (monsterPlate1189._w=monsterPlate1189._w||new Map()).set(wkey1193,w)} /* v1193 no measureText per monster per frame */
   if(window.__plateQueue1196){window.__plateQueue1196.push({e,size,boss,w,fs});return}
   const px=e.x+(e._plateDx1199||0),py=e.y-size-16+(e._plateDy1196||0);
@@ -230,6 +230,10 @@ window.__flushMonsterPlates1196=function(){
     (Math.hypot(a.e.x-hero.x,a.e.y-hero.y)-
      Math.hypot(b.e.x-hero.x,b.e.y-hero.y)));
   for(const it of q){let dy=0,dx=0;
+    if(typeof viewBox!=='undefined'&&viewBox&&
+      (it.e.x<viewBox.x0-30||it.e.x>viewBox.x1+30||
+       it.e.y<viewBox.y0-30||it.e.y>viewBox.y1+30))continue;
+    /* v1223 live v1222 plate with body offscreen: skip, never clamp detached */
     const w=it.w||Math.max(90,((it.e.def&&it.e.def.name)||'').length*11);
     const h=(it.fs||16)*1.34+13;
     if(typeof viewBox!=='undefined'&&viewBox){
@@ -251,7 +255,7 @@ window.__flushMonsterPlates1196=function(){
 drawLivingMonster=function(e){
   const boss=e.slot>=8;
   const aquatic1183=typeof scene!=='undefined'&&scene==='z1_4'&&e.slot<3;
-  const size=boss?132:aquatic1183?88+(e.slot%3)*5:92+(e.slot%4)*4; /* v1193 coordinated scale */ /* v1189 live monsters huge/overlapping beside 96px hero: coordinated scale */
+  const size=boss?142:aquatic1183?96+(e.slot%3)*5:106+(e.slot%4)*5; /* v1223 live v1222 body small camouflaged: full readable body */ /* v1193 coordinated scale */ /* v1189 live monsters huge/overlapping beside 96px hero: coordinated scale */
   const moving=e.state==='roam'||e.state==='chase'||e.state==='return';
   const lunge=e.atkT>0?Math.sin((.45-e.atkT)/.45*Math.PI)*26:0;
   let ok=false;
