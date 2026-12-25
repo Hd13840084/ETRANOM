@@ -1664,7 +1664,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         let h=(Math.imul(k,73856093)^
           Math.imul(side?ax1:ax0,19349663)^0x1123)>>>0;
         if(h%5===0||h%7===3)continue; /* v1124 broken rows: two gap rhythms */
-        const t=k*64+((h%57)-28);
+        const t=k*64+((h%81)-40); /* v1125 fringe spacing jitter past the 64px lattice */
         if(t<t0||t>t1)continue;
         const pt=edgePt(side,t);
         const outD1124=2+(h>>17)%11;const out=vert?(side?outD1124:-outD1124):0,outy=vert?0:(side?outD1124:-outD1124);
@@ -1785,8 +1785,8 @@ v1022 Eron bridges still warped/unnatural, too few,
        fainter patches -- the old 144px lattice read as
        regular oval spots across the grass */
     const step=176;
-    for(let gy=Math.floor((y0-step)/step)*step;gy<y1+step;gy+=step)
-      for(let gx=Math.floor((x0-step)/step)*step;gx<x1+step;gx+=step){ /* v1124 patches centred outside the chunk still paint their tail inside it: same world blob in every chunk, no right-angle cut at borders */
+    for(let gy=Math.floor((y0-460)/step)*step;gy<y1+460;gy+=step)
+      for(let gx=Math.floor((x0-460)/step)*step;gx<x1+460;gx+=step){ /* v1125 live v1124 rectangular grass patches remained: v1124 expanded the patch loop by one 176px step but the large radial scale reaches prx*2.6+30 ~= 404px, so tails centred 176-404px outside a chunk were missing inside it while the neighbour chunk painted them -- a straight tone cut exactly on the chunk border. Loop now expands 460px, past the largest radius, same world blob in every chunk */
         let h=(Math.imul(gx,73856093)^Math.imul(gy,19349663)^
           Math.imul(d,83492791))>>>0;
         const rowOff=((gy/step)%2)?88:0;
@@ -2285,7 +2285,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|'+texSig996()+'|'+occSig999()+'|'+
+    const sig1034='|v1125|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -2324,38 +2324,35 @@ v1022 Eron bridges still warped/unnatural, too few,
     return c;
   }
   function groundChunkDraw1010(cx,cy){
-    /* v1010 a perfScale flip never rebuilds visible chunks in
-       the draw frame: blit the other cached scale now, build
-       the exact scale in idle time via prefetch */
+    /* v1125 live v1124 large rectangular grass patches with
+       right-angle seams + translucent strips remained. Audit:
+       v996 is the outermost drawOutside (old layers never
+       paint), but a visible chunk first built HALF-size and
+       blitted smoothing-OFF while its exact build waited for
+       an idle slice that busy walking frames may never leave;
+       stale-suffix chunks likewise blitted indefinitely. A
+       half/stale chunk beside full neighbours is exactly a
+       1024px rectangular tone patch with a straight border.
+       Now the one in-frame build budget builds the EXACT
+       scale/suffix chunk; half/stale blits only while that
+       budget is spent this frame, and queue exact meanwhile. */
     const scale=groundScale1008();
     const suffix=chunkSuffix1021();
     const exact=chunkCache996.get(cx+','+cy+'|'+scale+suffix);
     if(exact)return{c:exact,scale};
+    if(chunkBudget1114>0){chunkBudget1114--;
+      return{c:groundChunk996(cx,cy,scale),scale};}
+    queueChunk1114(cx,cy,true);
     for(const other of[1,.5]){
       if(other===scale)continue;
       const c=chunkCache996.get(cx+','+cy+'|'+other+suffix);
-      if(c){if(scale===1)queueChunk1114(cx,cy,true); /* v1121 live v1120 cobbles soft: a visible half-size chunk blitted smoothing-off forever because nothing ever queued its full-size build and idle prefetch starved; exact build now queues in idle, half blit meanwhile, no hole/pop-in */
-        return{c,scale:other}}
+      if(c)return{c,scale:other};
     }
-    /* v1021 texture/env just decoded: blit the stale chunk
-       now, exact rebuild follows in idle prefetch -- never a
-       full chunk build inside the draw frame */
     for(const [k,c] of chunkCache996){
-      if(k.startsWith(cx+','+cy+'|')){queueChunk1114(cx,cy,true); /* v1121 stale-suffix blit also queues exact rebuild in idle */
-        return{c,scale:parseFloat(k.split('|')[1])||1}}
+      if(k.startsWith(cx+','+cy+'|'))
+        return{c,scale:parseFloat(k.split('|')[1])||1};
     }
-    /* v1020 missing visible ground builds half-size first;
-       exact scale follows in idle time, never a full-size
-       pattern-fill cliff inside the draw frame.
-       v1114 entry FPS dip root: every visible missing chunk
-       built inside the same first frame (up to six half-size
-       pattern fills back to back). Now at most one chunk builds
-       in a frame; the rest queue between frames and drawGround
-       fills their base tone meanwhile, entities still draw. */
-    if(chunkBudget1114<=0){queueChunk1114(cx,cy);return null}
-    chunkBudget1114--;
-    if(scale===1)return{c:groundChunk996(cx,cy,.5),scale:.5};
-    return{c:groundChunk996(cx,cy),scale};
+    return null;
   }
   let chunkBudget1114=1;
   const chunkQueued1114=new Set();
@@ -2479,7 +2476,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     /* v997 smoothing + 2px overlap: the old smoothing-off exact
        chunk blits left visible seams between ground chunks */
     chunkBudget1114=1; /* v1114 one in-frame chunk build max */
-    x.save();x.imageSmoothingEnabled=false;
+    x.save();x.imageSmoothingEnabled=true; /* v1125 smoothing-off chunk blits printed pixelated rectangular patches at non-integer zoom; medium/high like pieces */
+    x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.62)?'medium':'high';
     /* v999 exact 1:1 chunk blit: v997 +2px overlap stretched
        every chunk and printed a seam at each border */
     for(let cx=Math.floor(ex0/1024)*1024;cx<ex1;cx+=1024)
@@ -4239,11 +4237,11 @@ v1022 Eron bridges still warped/unnatural, too few,
       const a=Math.sin(t*9.1+seed)*.52+Math.sin(t*17.3+seed*1.7)*.30+
         Math.sin(t*4.7+seed*.6)*.18;
       const b=Math.sin(t*13.7+seed*2.3)*.6+Math.sin(t*6.1+seed)*.4;
-      return{lean:a*15,lean2:b*11,
-        height:52+Math.abs(a)*22+Math.sin(t*15+seed*2.1)*6,
-        height2:36+Math.abs(b)*18,
-        core:30+Math.abs(Math.sin(t*11+seed*3.1))*16,
-        glow:.24+Math.abs(a)*.22,glowR:62+Math.abs(a)*34,
+      return{lean:a*22,lean2:b*16, /* v1125 live v1124 flame still read static: swing widened past screenshot scale */
+        height:46+Math.abs(a)*34+Math.sin(t*15+seed*2.1)*8,
+        height2:30+Math.abs(b)*26,
+        core:24+Math.abs(Math.sin(t*11+seed*3.1))*22,
+        glow:.30+Math.abs(a)*.26,glowR:74+Math.abs(a)*44,
         alpha:.82+Math.abs(b)*.18};};
     const braziers1122=[[W/2-300,H-1108],[W/2+300,H-1108],
       [TX-270,TY-28],[TX+250,TY-28],[WX-270,WY-28],[WX+270,WY-28]];
@@ -4269,11 +4267,12 @@ v1022 Eron bridges still warped/unnatural, too few,
           x.fillStyle=pool1124;x.beginPath();
           x.arc(0,0,fl3.glowR*1.25,0,7);x.fill();}
         const dark1124=x.createRadialGradient?
-          x.createRadialGradient(0,0,2,0,0,52):null;
-        if(dark1124){dark1124.addColorStop(0,'rgba(12,18,7,.46)');
+          x.createRadialGradient(0,0,2,0,0,68):null;
+        if(dark1124){dark1124.addColorStop(0,'rgba(12,18,7,.30)'); /* v1125 defined dark oval softened */
+          dark1124.addColorStop(.6,'rgba(12,18,7,.14)');
           dark1124.addColorStop(1,'rgba(12,18,7,0)');
           x.fillStyle=dark1124;x.beginPath();
-          x.arc(0,0,52,0,7);x.fill();}
+          x.arc(0,0,68,0,7);x.fill();}
         x.restore();
         for(let si1124=0;si1124<3;si1124++){
           const sw1124=30-si1124*6,sy1124=by+14-si1124*11;
@@ -4291,10 +4290,22 @@ v1022 Eron bridges still warped/unnatural, too few,
           x.beginPath();x.moveTo(bx-sw1124*.5+off1124,sy1124-8);
           x.lineTo(bx,sy1124-11);x.lineTo(bx+sw1124*.4,sy1124-7);
           x.lineTo(bx,sy1124-4);x.closePath();x.fill();}
-        x.fillStyle='#4c3d28';
-        x.beginPath();x.moveTo(bx-34,by-16);x.lineTo(bx+34,by-16);
-        x.lineTo(bx+24,by-28);x.lineTo(bx-24,by-28);
-        x.closePath();x.fill();
+        /* v1125 live v1124 hard brown trapezoid pedestal: the
+           bowl was a straight trapezoid path. Irregular rim
+           stones now, no straight trapezoid anywhere. */
+        for(let bi1125=0;bi1125<7;bi1125++){
+          const ba1125=bi1125/7*Math.PI*2+((bx*7)%10)*.05;
+          const brx1125=Math.cos(ba1125)*27,bry1125=Math.sin(ba1125)*7;
+          x.fillStyle=['#5d4c34','#6b5a40','#4c3d28'][bi1125%3];
+          x.beginPath();
+          x.moveTo(bx+brx1125-10,by-20+bry1125+4);
+          x.lineTo(bx+brx1125-4,by-27+bry1125);
+          x.lineTo(bx+brx1125+7,by-26+bry1125+2);
+          x.lineTo(bx+brx1125+10,by-19+bry1125+5);
+          x.lineTo(bx+brx1125,by-15+bry1125+5);
+          x.closePath();x.fill();}
+        x.fillStyle='rgba(40,26,14,.9)';
+        x.beginPath();x.ellipse(bx,by-23,24,6,0,0,7);x.fill();
         const glow1122=x.createRadialGradient?
           x.createRadialGradient(bx,by-44,4,bx,by-44,fl3.glowR):null;
         if(glow1122){glow1122.addColorStop(0,
@@ -4333,7 +4344,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           x.globalAlpha=.9*(1-ph);
           x.beginPath();
           x.arc(bx+Math.sin(ph*11+ei*2.4)*13+fl3.lean*ph,
-            by-34-ph*72,2.8-ph*1.6,0,7);x.fill();}
+            by-34-ph*88,4.2-ph*2.2,0,7);x.fill();} /* v1125 embers readable at play zoom */
         x.globalAlpha=1;
         x.restore();
         if(dist(hero.x,hero.y,bx,by)<300)
