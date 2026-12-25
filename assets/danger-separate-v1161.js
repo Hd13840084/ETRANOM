@@ -4934,7 +4934,7 @@ function richWindDetail1193(cam){
     x.lineWidth=k%3?2.2:3;x.lineCap='round';x.beginPath();
     x.moveTo(px,py);x.lineTo(px+26+k%4*9,py-5);x.stroke();}
 }
-function windCamp1193(){
+function windCamp1193(title1194='⛺ اردوگاه بادگیر'){
   return{y:1690,x:430,f:()=>{
     shadowE(430,1688,244);
     x.fillStyle='rgba(214,232,244,.52)';x.beginPath();
@@ -4994,9 +4994,9 @@ function windCamp1193(){
     x.fillStyle='#6e5a38';x.fillRect(366,1738,128,34);
     x.fillStyle='#eef7fc';x.fillRect(366,1732,128,10);
     if(dist(hero.x,hero.y,430,1650)<450)
-      label(430,1438,'⛺ اردوگاه بادگیر','#dff4ff',20,true);
+      label(430,1438,title1194,'#dff4ff',20,true);
   }};}
-function windShrine1193(){
+function windShrine1193(title1194='✦ زیارتگاه باد سرد',lx1194=330,ly1194=650,hx1194=330,hy1194=860){
   return{y:920,x:330,f:()=>{
     shadowE(330,918,196);x.fillStyle='rgba(214,232,244,.48)';x.beginPath();
     x.ellipse(330,890,198,72,0,0,7);x.fill();
@@ -5029,10 +5029,10 @@ function windShrine1193(){
     for(let k=0;k<4;k++){const ph=(T*.55+k*.25)%1;
       x.beginPath();x.moveTo(238+ph*44,806-k*24);
       x.quadraticCurveTo(330,776-k*24,424-ph*30,806-k*24);x.stroke()}
-    if(dist(hero.x,hero.y,330,860)<460)
-      label(330,650,'✦ زیارتگاه باد سرد','#dff4ff',20,true);
+    if(dist(hero.x,hero.y,hx1194,hy1194)<460)
+      label(lx1194,ly1194,title1194,'#dff4ff',20,true);
   }};}
-function windWatch1193(){
+function windWatch1193(title1194='🛖 کلبهٔ دیده‌بانی دژ بادگیر',lx1194=1720,ly1194=462,hx1194=1720,hy1194=900){
   return{y:1010,x:1720,f:()=>{
     shadowE(1720,1008,176);x.fillStyle='rgba(214,232,244,.46)';x.beginPath();
     x.ellipse(1720,980,178,60,0,0,7);x.fill();
@@ -5065,10 +5065,10 @@ function windWatch1193(){
     const wave=Math.sin(T*4.8)*9;x.fillStyle='#c0392b';x.beginPath();
     x.moveTo(1720,494);x.quadraticCurveTo(1768,502+wave,1790,520+wave);
     x.quadraticCurveTo(1756,528,1720,524);x.closePath();x.fill();
-    if(dist(hero.x,hero.y,1720,900)<460)
-      label(1720,462,'🛖 کلبهٔ دیده‌بانی دژ بادگیر','#dff4ff',20,true);
+    if(dist(hero.x,hero.y,hx1194,hy1194)<460)
+      label(lx1194,ly1194,title1194,'#dff4ff',20,true);
   }};}
-function windRuins1193(){
+function windRuins1193(title1194='🏛 ویرانهٔ دژ بادگیر'){
   return{y:1690,x:1620,f:()=>{
     shadowE(1620,1688,248);x.fillStyle='rgba(214,232,244,.46)';x.beginPath();
     x.ellipse(1620,1656,250,88,0,0,7);x.fill();
@@ -5107,7 +5107,7 @@ function windRuins1193(){
       x.fillStyle='rgba(255,240,190,.98)';x.beginPath();
       x.ellipse(bx,1660,7,16+5*f,0,0,7);x.fill()}
     if(dist(hero.x,hero.y,1620,1650)<450)
-      label(1620,1398,'🏛 ویرانهٔ دژ بادگیر','#dff4ff',20,true);
+      label(1620,1398,title1194,'#dff4ff',20,true);
   }};}
 const TREES1193=[[220,320,1],[620,240,.85],[900,300,.7],[1160,300,.7],
  [1420,240,.85],[1880,320,.95],[240,560,.8],[1808,560,.85],
@@ -5229,6 +5229,114 @@ AREAS.z3_4={solids(px,py){
   CRY1193.forEach((c,k)=>ents.push(iceCrystal(c[0],c[1],c[2],k*2.7+13)));
   ents.push(windCamp1193(),windShrine1193(),windWatch1193(),windRuins1193());
  }};
+/* v1194 Iron Peak boss arena main environment: ice ring,
+   crystal pillars, snow walls and throne kept; peak camp,
+   peak ruins, cold-iron shrine and peak watch hut, dense snow
+   pines, iron rocks, crystals and lanterns as separate depth
+   entities with foundation, contact shadow and exact footprint.
+   Wall gaps, arena south and branch-path centres stay open;
+   walls, pillars, throne, boss and landmark footprints stay
+   closed. Visible designed boss stands beside the throne,
+   never name-only, with exact name and health plate. */
+function richPeakDetail1194(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1194 rich detail grid lighter, FPS */
+  ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320],[1024,1120],[1024,920],[1024,760]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
+  ashPathStones(cam,[[820,520],[700,460],[620,460]]);
+  ashPathStones(cam,[[1230,520],[1400,560],[1500,560]]);
+  ashPathStones(cam,[[760,1080],[560,1120],[380,1180]]);
+  ashPathStones(cam,[[1290,1080],[1500,1120],[1680,1180]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+179,gy/s+181),px=gx+24+h*88,py=gy+26+hash(gy,gx+127)*84;
+    if(((px-1024)/360)**2+((py-574)/150)**2<1)continue; /* arena owns centre */
+    if(py>740&&py<840&&(px<780||px>1268))continue; /* snow walls */
+    if(py>1280&&py<1380&&(px<720||px>1328))continue;
+    if(h<.30){x.fillStyle='rgba(240,250,255,.9)';x.beginPath();
+      x.ellipse(px,py,66,24,h*3,0,7);x.fill();
+      x.fillStyle='rgba(190,216,236,.72)';x.beginPath();
+      x.ellipse(px-12,py+7,43,14,h*2,0,7);x.fill();
+      x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;
+      x.beginPath();x.ellipse(px,py-4,49,15,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      x.strokeStyle='rgba(120,170,205,.55)';x.lineWidth=3.4;x.lineCap='round';
+      for(let k=0;k<3;k++){x.beginPath();x.moveTo(px-48+k*12,py+12-k*9);
+        x.quadraticCurveTo(px,py-2-k*8,px+52-k*8,py+4-k*10);x.stroke()}
+    }else if(h<.50){x.fillStyle='rgba(150,205,240,.46)';x.beginPath();
+      x.ellipse(px,py,58,24,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(235,250,255,.72)';x.lineWidth=2.6;
+      for(let k=0;k<3;k++){x.beginPath();x.moveTo(px-38+k*18,py+8-k*7);
+        x.lineTo(px-8+k*20,py-8+k*5);x.lineTo(px+24+k*12,py+4-k*6);x.stroke()}
+      x.fillStyle='rgba(190,240,255,.95)';
+      for(let k=0;k<5;k++){x.beginPath();x.moveTo(px-34+k*17,py+8);
+        x.lineTo(px-28+k*17,py-14-hash(k,px)*12);x.lineTo(px-20+k*17,py+8);
+        x.closePath();x.fill()}
+    }else if(h<.68){x.fillStyle='rgba(92,108,124,.4)';x.beginPath();
+      x.ellipse(px,py,56,21,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#5d6874':'#7c8a96';x.beginPath();
+        x.ellipse(px-32+k*13,py+((k*17)%15)-7,9.5,5.5,k,0,7);x.fill();
+        x.fillStyle='#eef7fc';x.beginPath();
+        x.ellipse(px-32+k*13,py+((k*17)%15)-11,7,3.4,k,0,7);x.fill()}
+      x.strokeStyle='#b87333';x.lineCap='round';x.lineWidth=4.2;
+      for(let k=0;k<3;k++){x.beginPath();x.moveTo(px-36+k*28,py+9);
+        x.lineTo(px-12+k*28,py-13);x.stroke()}
+      x.fillStyle='#d89a5a';
+      for(let k=0;k<4;k++){x.beginPath();x.arc(px-28+k*18,py-6+((k*7)%9),3.4,0,7);x.fill()}
+    }else if(h<.85){x.strokeStyle='rgba(70,116,96,.94)';x.lineWidth=3.4;x.lineCap='round';
+      for(let k=-4;k<=4;k++){const sway=Math.sin(T*2.1+px*.02+k)*7;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*11+sway,py-30,px+k*16+sway*1.7,py-54+Math.abs(k)*5);x.stroke();
+        x.fillStyle='#eaf8ff';x.beginPath();
+        x.arc(px+k*16+sway*1.7,py-57+Math.abs(k)*5,3.6,0,7);x.fill()}
+    }else{for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='#dfeef8';x.beginPath();x.moveTo(mx-7,my+8);
+        x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);x.closePath();x.fill();
+        x.fillStyle='rgba(150,225,255,.92)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}}
+   }
+  for(let k=0;k<34;k++){ /* wind-blown snow streaks and crystal motes */
+    const px=vx+((hash(k,223)*cam.viewW+T*(46+k%5*11))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,227)*cam.viewH+Math.sin(T*1.6+k)*22)%(cam.viewH+60))-30;
+    x.strokeStyle=k%3?'rgba(240,250,255,.5)':'rgba(170,225,255,.82)';
+    x.lineWidth=k%3?2.2:3;x.lineCap='round';x.beginPath();
+    x.moveTo(px,py);x.lineTo(px+26+k%4*9,py-5);x.stroke();}
+}
+function peakCamp1194(){return windCamp1193('⛺ اردوگاه قلهٔ آهن');}
+function peakRuins1194(){return windRuins1193('🏛 ویرانهٔ قلهٔ آهن');}
+function peakShrine1194(){
+  const e=windShrine1193('✦ زیارتگاه آهن سرد',330,650,430,410);
+  return{y:470,x:430,f:()=>{x.save();x.translate(100,-450);e.f();x.restore()}};}
+function peakWatch1194(){
+  const e=windWatch1193('🛖 کلبهٔ دیده‌بانی قله',1720,462,1720,540);
+  return{y:650,x:1720,f:()=>{x.save();x.translate(0,-360);e.f();x.restore()}};}
+function peakBossGuardian1194(){
+  return{y:560,x:1340,f:()=>{
+    /* visible designed boss body beside the throne, never
+       name-only; painted atlas when ready, animated fallback
+       while loading, exact name + health plate above the body */
+    if(typeof livingMonsterDef==='function'&&
+       typeof drawLivingMonster==='function'){
+      drawLivingMonster({def:livingMonsterDef(3,5,9),slot:9,
+        x:1340,y:560,dir:-1,state:'idle',phase:T*.16,alert:0,
+        atkT:0,hpFrac:1});
+    }
+  }};}
+const TREES1194=[[220,320,1],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.95],[240,560,.8],[1808,700,.85],
+ [240,980,.75],[1808,980,.75],[220,1120,.8],[1830,1120,.8],
+ [220,1500,.85],[1880,1500,.85],[360,1840,.8],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],
+ [620,1080,.65],[1420,1080,.65],[700,1500,.65],[1360,1500,.65],
+ [300,700,.7],[1750,700,.7]];
+const ROCKS1194=[[620,520,.65],[1420,720,.65],[300,980,.7],[1740,1240,.75],
+ [300,1240,.7],[900,1840,.65],[1160,1840,.65],[760,360,.6],
+ [1290,360,.6],[420,1460,.6],[1630,1460,.6],[640,1240,.6],
+ [1410,1240,.6],[240,1680,.65]];
+const LANTERNS1194=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [900,1120],[1150,1120],[900,860],[1150,860],[700,1580],[1360,1580],
+ [700,520],[1360,520]];
+const CRY1194=[[520,700,1],[1528,700,.95],[520,1400,.9],
+ [1528,1400,.9],[300,840,.7],[1750,840,.7],[760,1120,.85],[1290,1120,.85]];
 const WALL35=[[220,760,760,820],[1288,760,1828,820],[220,1300,700,1360],[1348,1300,1828,1360]];
 function snowWall(w){return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
   shadowE((w[0]+w[2])/2,w[3]+16,(w[2]-w[0])/2);
@@ -5301,17 +5409,35 @@ AREAS.z3_5={solids(px,py){
   for(const w of WALL35)if(px>w[0]&&px<w[2]&&py>w[1]&&py<w[3])return true;
   for(const p of PIL35)if(dist(px,py,p[0],p[1])<47*p[2])return true;
   if(dist(px,py,1024,498)<73)return true;
-  for(const c of CRY35)if(dist(px,py,c[0],c[1])<43*c[2])return true;
-  for(const t of PINE35)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  if(dist(px,py,1340,560)<58)return true; /* visible boss guardian */
+  for(const t of TREES1194)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1194)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const l of LANTERNS1194)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRY1194)if(dist(px,py,c[0],c[1])<42*c[2])return true;
+  for(const c of[[226,1700],[640,1696],[206,1628],[664,1596]])
+    if(dist(px,py,c[0],c[1])<44)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>300&&py<664)return true; /* watch hut */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
   return false},
  draw(cam,ents){groundGen(cam,'#718394','rgba(202,224,238,.55)','rgba(112,130,146,.62)',null);
-  snowfall(cam,35);
+  richPeakDetail1194(cam);snowfall(cam,35);
   WALL35.forEach(w=>ents.push(snowWall(w)));
   PIL35.forEach((p,k)=>ents.push(peakPillar(p[0],p[1],p[2],k*1.9)));
-  ents.push(peakArena(),signPost(900,1460,'قله آهنین برفی — میدان پادشاه خاموش ↑'),
-    signPost(1240,1080,'حلقه یخی ↑'));
-  CRY35.forEach((c,k)=>ents.push(iceCrystal(c[0],c[1],c[2],k*2.6+8)));
-  PINE35.forEach((t,k)=>ents.push(snowPine(t[0],t[1],t[2],k*3.4+17)));
+  ents.push(peakArena(),peakBossGuardian1194(),
+    signPost(900,1460,'قله آهنین برفی — میدان پادشاه خاموش ↑'),
+    signPost(1240,1080,'حلقه یخی ↑'),
+    signPost(760,1760,'اردوگاه قلهٔ آهن ←'),
+    signPost(1300,1760,'ویرانهٔ قله →'),
+    signPost(760,380,'زیارتگاه آهن سرد ←'),
+    signPost(1400,380,'کلبهٔ دیده‌بانی →'));
+  TREES1194.forEach((t,k)=>ents.push(snowPine(t[0],t[1],t[2],k*1.31+131)));
+  ROCKS1194.forEach((r,k)=>ents.push(ironRock(r[0],r[1],r[2],k+127)));
+  LANTERNS1194.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+31)));
+  CRY1194.forEach((c,k)=>ents.push(iceCrystal(c[0],c[1],c[2],k*2.7+15)));
+  ents.push(peakCamp1194(),peakShrine1194(),
+    peakWatch1194(),peakRuins1194());
  }};
 /* v1166 region4 Salt Storm Coast all5: pier+boat, wreck cliff climb,
    salt-flat stepping under lightning rods, lighthouse stairs, storm-eye
