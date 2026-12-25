@@ -126,8 +126,11 @@
   function ensureOpen862(b){
     if(entered862===b.id)return;entered862=b.id;
     const L=layout862(b),g=guestPos862(b);
-    for(const [px,py] of [[704,1680],[574,1660],[834,1660],[454,1620],[954,1620],[704,1580],[480,1560],[928,1560]])
-      if(!solid862(px,py,b)&&dist(px,py,L.keeper[0],L.keeper[1])>115&&dist(px,py,g.x,g.y)>115){hero.x=px;hero.y=py;return}
+    /* v1322 live v1321 interior exit bodiless shadows root: first interior draw teleported hero to bottom-edge 704,1680 even from exact saved place, body under bottom HUD/shadow-only at exit; exact open place kept, relocation only when solid/out-of-bounds, spawn at exit 1560 with body+label+gun visible, stride north open */
+    if(hero.x>=60&&hero.x<=1348&&hero.y>=280&&hero.y<=1700&&!solid862(hero.x,hero.y,b))return;
+    for(const [px,py] of [[704,1560],[574,1540],[834,1540],[704,1460],[480,1500],[928,1500],[574,1620],[834,1620]])
+      if(!solid862(px,py,b)&&dist(px,py,L.keeper[0],L.keeper[1])>115&&dist(px,py,g.x,g.y)>115){hero.x=px;hero.y=py;hero.face='n';return}
+    hero.x=704;hero.y=1560;hero.face='n';
   } /* v890 spawn at exit, never overlapping keeper/guest labels */
   const prevDrawInterior862=drawInterior;
   drawInterior=function(){
@@ -163,7 +166,7 @@
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
-      x.scale(92/96,92/96) /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
+      x.scale(88/96,88/96) /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
       drawHeroRing();drawHero(heroAlpha);x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
