@@ -163,6 +163,7 @@
    building few ready/player builds rest, 10 plots/district, no
    extra button, resources untouched, rich-city v291 not applied.
    v1056 entry/pending liveness: live v1048 retry still could not enter on the busy server while form FPS was 144 avg120, so the form was smooth and the gateway was the fault. Refresh/account/auth retries in index no longer expire during a long busy entry, fresh start clears backup/simple local saves plus pending claim, and the pending instant plot confirm below resumes for the whole page life (online/pageshow/focus/visible + calm 5s watcher) instead of stopping after about 63s or deleting itself when the plot had not restored yet; carpenter choice therefore cannot wait forever behind a stranded claim. Preserve instant purchases/actions no server-slow/in-progress, carpenter 20 select, instant permanent no-lag save, 50 bridges entrances open centre crossable rails solid water closed plaza clear hall, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1055 claim-confirm liveness: confirmRun1044 gave up after six transient delays while __instantPending1044 stayed set, and carpenter choose then awaited the already-resolved claim flight in a tight microtask loop, freezing FPS and never retrying the purchase/house choice. Confirm now retries calmly forever behind the tap until success/deterministic rollback/account change, duplicate resume/online confirms share one flight, and choose waits on a real timer. Preserve instant purchases/actions, carpenter 20 select, instant permanent no-lag save, 50 bridges, approved NEW 20x5, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1054 unreadable-body truth: v1053 deadlines abort a stalled body, but direct sign-in/refresh/account/cloud-save and claim/house/instant RPCs swallowed the json error as empty, HTTP 200 non-transient or outright success, so entry stopped retrying and saves/confirms could count unconfirmed; every unreadable body is now a transient timeout that retries/rolls back, valid JSON null and 204 still succeed. Preserve instant purchases/actions, carpenter 20 select, instant permanent no-lag save, 50 bridges, approved NEW 20x5, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1053 entry/save/action body deadline: index fetch1030 cleared its own and the caller abort deadline at headers, so a stalled response body held sign-in/cloud-save/SDK actions forever with no retry; deadlines now live until body consumed or cap aborts it. Preserve instant purchases/actions, carpenter 20 select, instant permanent no-lag save, 50 bridges, approved NEW 20x5, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1052 live v1049 entry incomplete busy-server form (FPS form45 avg46): index password grant single sequential attempt with growing 5/9/12s deadline (was 3 parallel hedges aborted at 2.5s loading the gateway), 429/500/rate-limit transient, calm auth retry backoff. Preserve 50 bridges, approved NEW 20x5, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1051 live v1047 entry incomplete busy-server form no answer + form FPS fluctuated: index auth-form frames only update badge (no quality realloc/sim behind form), v1050 entry auto-retry kept. Preserve 50 bridges, approved NEW 20x5, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1050 entry/carpenter/save/purchases/FPS: live v1048 entry sat on busy-server form no answer (FPS form65 avg47, hero/coins safe) -> index transient account/sign-in auto-retry + 3s entry deadline + definitive-empty-only creation; stale outside map wiping bought plot/houseBuild fixed below (ownership preserved, queued carpenter choice applied when plot lands, Dara active-build opens stage panel); save backup local + keepalive queued during cloud flight (index); market buy/cancel/list/bid/trade coins+item same frame with exact rollback, market/echo/admin silent queues, in-progress/server-slow toasts never reach Eron; quarter object cached per district/quarter (FPS). Preserve 50 bridges entrances open centre crossable rails solid water closed plaza clear hall, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1048 carpenter select behind instant claim: choose confirm waits the real claim flight (no 45s cap firing into no-plot rollback), compact 20-row carpenter panel, idle permanent save + cloud dirty generation (index). Preserve v1047 reload place/FPS, v1046 carpenter/save, v1044/v1045 instant purchases no server-slow/in-progress, 50 bridges, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1047 faster/better: live v1046 entry online, reload lost the outside workshop place to the city fountain (index drawMini outside root + newer-local position kept), city FPS1-3 avg2-3 gate10 bridge14-21 avg6-8 carpenter18-22 avg6-7, Dara panel cabin300 stone900 villa2500 view-only coins506. FPS roots: band-cache thrash single animated blit low (fps-ground), city piece 35% pre-scale + label sprite once (map-root), outside house piece 35% variant low, plate/body medium smoothing low; animation/detail return sustained. Preserve v1046 carpenter 20 select + instant permanent no-lag save, v1044/v1045 instant purchases/actions no server-slow/in-progress, 50 bridges, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1043 faster/better: entry account read retries after direct token refresh (index), claim RPC never falls back to an unbounded SDK call, panel-open world redraw throttled at low FPS (index), bridge arch ribs follow camber in cached piece. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1042 faster/better: login form usable before SDK (index), hedged sign-in/claim losers really aborted, claim hedges never re-wait token refresh, outside static list merged without per-frame copy, bridge sign shadow seated (was a 700px streak). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1041 faster/better: saved-session entry before SDK + cloud-save scope root + direct hero create (index), claim token preflight so refresh never eats the hedged attempt, occupancy signature sees own claim at once, label boxes pooled (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1040 faster/better: presence+cloud-save self-recover (index), outside entity loop no save/restore per entity (only clip-risk plaza pieces isolated), claim writes occupancy locally at once so map/minimap/panel agree before background refresh. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1039 faster/better: live v1034 entry instant, FPS city1-5 outside5-12 spike35 end6, click fountain/gate path stuck behind workshop/fence, joystick up south of fountain uncertain, bamboo pole in plot/path, black pit spots, cut stone strip, fence/label/minimap mismatch, central bridge both ways, west bridge invisible fence, plot29 interact opened no panel. Roots: presence died before SDK + outside scene filtered out, cloud save waited SDK, pure cardinal slide chose a side, route samples jumped fence + no civic nodes, solid props on paths, chunk-end stone strokes, gate collision ate visible opening, minimap key ignored occupancy, plot point/priority wrong. All fixed below; 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1038 faster/better: entry refresh+account+signup direct REST no SDK (existing hero never sent to creation), claim refreshes expired token direct before RPC, entity/dynamic buffers reused (FPS). v1037: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
+/* v1137 outside region 1 identity: forest-lake dock/boat/reeds/fishing, shrine, herb beds, secret stepping path, fireflies; separate entities, foundation/contact/depth/exact collision, existing interact only. */
 /* v1036 faster/better: Eron said make it faster and better, cannot enter, plot buy slow/error/in-progress. Entry double-tap shares one silent flight (no 'in progress'), auth gateway abort 3.5s->2.5s, sign-in hedges 0/450/1100ms; claim hedges 0/200/550ms with shorter caps and recovery; outside frame reuses merge/dynamic buffers (double-buffered) and squared-distance prop cull, no fresh arrays per frame. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1035 faster/better: live v1032 auto-entry no reload/504, FPS start14 avg9 move20 avg13 north-trench3 end4, plot49 panel 200 coins506 view-only. Cached tap enters before SDK wait, sign-in hedged 0/800/1800ms first success wins, claim hedges 0/300/750ms + shorter recovery, low-FPS entity filter in-place + nearer prop/NPC cull at the heavy north gate/bridges. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
 /* v1034 faster/better: SDK modulepreload during parse, claim hedges 0/400/1000ms, token warm on panel, texSig/chunkSuffix memoised, label blit without save/restore, fewer low-FPS sim/minimap/near costs. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
@@ -1147,6 +1148,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     const d=districtAt996(px,py);
     if(!WATER_DISTRICTS.has(d))return false;
     const r=rect996(d);
+    /* v1137 dock deck walkable over the lake water, water beside it closed */
+    if(d===1&&Math.abs(px-1000)<46&&py>2158&&py<2374)return false;
     return Math.abs(py-(r.y+CANAL_Y))<canalHalf997(px,d)&&
       !onBridge996(px,py);
   }
@@ -1183,6 +1186,9 @@ v1022 Eron bridges still warped/unnatural, too few,
         add('stone',a.x+s8*(a.w/2+248),a.baseY+66,d*3113+q*347+s8);
       }
     }
+    if(d===1&&q===3){/* v1137 shrine grove oaks, clear of avenue/bridge/shrine */
+      add('oak',1480,1976,113701);add('oak',1804,1976,113702);
+      add('log',1560,2196,113703);add('flower',1728,2196,113704);}
     add('lantern',a.x-a.w/2-72,a.baseY+40,d*2101+q*223);
     add('flower',a.x+a.w/2+72,a.baseY+40,d*2101+q*223+19);
     add('bench',a.x-a.w/2-72,a.baseY+72,d*2101+q*223+38);
@@ -2581,7 +2587,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1136|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1137|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -4666,6 +4672,226 @@ v1022 Eron bridges still warped/unnatural, too few,
       x.fillText('گشت شبانه از تالار',bx,by-12);
       x.restore();
     },220,190);
+    /* v1137 region 1 (forest & lake) deep identity, north bank
+       of its canal between plot bridge x650 and garden bridge
+       x1370, shrine grove toward the avenue: every piece a
+       separate depth entity with foundation/contact shadow and
+       exact collision below; existing approved wood/stone
+       language composed, no pasted picture, no extra button */
+    const lakeT1137=()=>Date.now()/1000;
+    /* secret stepping-stone path: dock sign -> shrine grove */
+    push(1320,2162,()=>{
+      x.save();
+      for(let i=0;i<13;i++){
+        const t=i/12,sx=1046+t*528,
+          sy=2148+Math.sin(t*Math.PI)*-34+t*8;
+        x.fillStyle='rgba(20,26,12,.26)';
+        x.beginPath();x.ellipse(sx+4,sy+9,30,9,0,0,7);x.fill();
+        x.fillStyle=['#8a7a5c','#97835f','#7d6c50'][i%3];
+        x.beginPath();
+        x.moveTo(sx-28,sy+4);x.lineTo(sx-16,sy-8);
+        x.lineTo(sx+10,sy-10);x.lineTo(sx+29,sy+2);
+        x.lineTo(sx+14,sy+9);x.lineTo(sx-14,sy+9);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,244,200,.20)';
+        x.beginPath();x.ellipse(sx-4,sy-3,15,4,-.2,0,7);x.fill();
+      }
+      x.restore();
+    },760,150,30);
+    /* herb beds: irregular soil, herb sprigs, sparse flowers */
+    for(const hb of[[760,2026],[1246,2066]])
+      push(hb[0],hb[1]+26,()=>{
+        const hx=hb[0],hy=hb[1];x.save();
+        x.fillStyle='rgba(20,26,12,.24)';
+        x.beginPath();x.ellipse(hx+5,hy+30,96,20,0,0,7);x.fill();
+        x.fillStyle='#5d4630';x.beginPath();
+        x.moveTo(hx-92,hy+16);x.quadraticCurveTo(hx-70,hy-26,hx-18,hy-20);
+        x.quadraticCurveTo(hx+34,hy-34,hx+78,hy-8);
+        x.quadraticCurveTo(hx+98,hy+18,hx+40,hy+28);
+        x.quadraticCurveTo(hx-30,hy+36,hx-92,hy+16);
+        x.closePath();x.fill();
+        x.strokeStyle='#7a5c3a';x.lineWidth=3;
+        for(const ry of[-8,6,19]){x.beginPath();
+          x.moveTo(hx-74,hy+ry);x.quadraticCurveTo(hx,hy+ry-9,hx+74,hy+ry);
+          x.stroke();}
+        for(let i=0;i<26;i++){
+          const px=hx-72+(i%9)*18+((i*37)%7)-3,
+            py=hy-14+Math.floor(i/9)*17;
+          x.strokeStyle=i%3?'#3f7a34':'#57a047';x.lineWidth=3;
+          x.lineCap='round';
+          for(const lean of[-6,0,6]){x.beginPath();
+            x.moveTo(px,py+6);
+            x.quadraticCurveTo(px+lean*.5,py-6,px+lean,py-15);
+            x.stroke();}
+          if(i%5===0){x.fillStyle='#e8b7d8';x.beginPath();
+            x.arc(px,py-17,4,0,7);x.fill();}
+        }
+        x.restore();
+        if(dist(hero.x,hero.y,hx,hy)<300)
+          label999(hx,hy-58,'🌿 باغچهٔ گیاه دریاچه','#c8f0b0',17,true);
+      },230,120,40);
+    /* reed clusters on the shore, living sway */
+    for(const rd of[[786,2252],[866,2262],[1186,2262],[1272,2250]])
+      push(rd[0],rd[1],()=>{
+        const rx=rd[0],ry=rd[1],t=lakeT1137();x.save();
+        x.fillStyle='rgba(16,34,28,.30)';
+        x.beginPath();x.ellipse(rx,ry+8,44,10,0,0,7);x.fill();
+        for(let i=0;i<11;i++){
+          const px=rx-34+i*7,hh=54+((i*29)%34),
+            sway=Math.sin(t*1.7+i*1.3+rx*.01)*7;
+          x.strokeStyle=i%3?'#3c7a3e':'#5da24e';x.lineWidth=4;
+          x.lineCap='round';x.beginPath();x.moveTo(px,ry+8);
+          x.quadraticCurveTo(px+sway*.4,ry-hh*.55,px+sway,ry-hh);
+          x.stroke();
+          if(i%3===1){x.fillStyle='#6e4c28';x.beginPath();
+            x.ellipse(px+sway,ry-hh-6,4,11,sway*.02,0,7);x.fill();}
+        }
+        x.restore();
+      },120,140,16);
+    /* dock deck under the hero, posts into the water */
+    push(1000,2158,()=>{
+      x.save();
+      x.fillStyle='rgba(10,26,30,.34)';
+      x.beginPath();x.ellipse(1006,2338,86,26,0,0,7);x.fill();
+      for(let i=0;i<9;i++){
+        const py=2166+i*23;
+        x.fillStyle=i%2?'#8a6236':'#7a552e';
+        x.fillRect(954,py,92,19);
+        x.strokeStyle='rgba(43,30,16,.55)';x.lineWidth=2;
+        x.strokeRect(954,py,92,19);
+        x.fillStyle='rgba(255,230,180,.16)';
+        x.fillRect(958,py+3,84,4);
+      }
+      x.fillStyle='#5d4022';
+      x.fillRect(948,2160,10,212);x.fillRect(1042,2160,10,212);
+      x.restore();
+    },170,300,220);
+    /* dock south posts + rope + lantern, depth in front */
+    push(1000,2374,()=>{
+      x.save();
+      for(const px of[954,1046]){
+        x.fillStyle='#4c341e';x.fillRect(px-7,2286,14,88);
+        x.fillStyle='#6e4c28';x.beginPath();
+        x.ellipse(px,2286,11,6,0,0,7);x.fill();
+        x.strokeStyle='rgba(220,240,235,.5)';x.lineWidth=2;
+        x.beginPath();x.ellipse(px,2372,20,6,0,0,7);x.stroke();
+      }
+      x.strokeStyle='#c9a86a';x.lineWidth=4;x.lineCap='round';
+      x.beginPath();x.moveTo(954,2306);
+      x.quadraticCurveTo(1000,2332,1046,2306);x.stroke();
+      const t=lakeT1137(),gl=.5+Math.sin(t*3.1)*.14;
+      x.fillStyle='rgba(255,196,96,'+gl+')';
+      x.beginPath();x.arc(1046,2262,30,0,7);x.fill();
+      x.fillStyle='#3a2c1c';x.fillRect(1038,2242,16,26);
+      x.fillStyle='#ffd98a';x.fillRect(1041,2246,10,18);
+      x.restore();
+      if(dist(hero.x,hero.y,1000,2280)<340)
+        label999(1000,2196,'🎣 اسکلهٔ جنگل و دریاچه','#bfe8ff',18,true);
+    },170,190,10);
+    /* moored boat beside the dock, hull solid where drawn */
+    push(1162,2368,()=>{
+      const t=lakeT1137(),bob=Math.sin(t*1.4)*3;x.save();
+      x.fillStyle='rgba(10,26,30,.36)';
+      x.beginPath();x.ellipse(1166,2372,104,26,0,0,7);x.fill();
+      x.strokeStyle='rgba(220,240,235,.45)';x.lineWidth=2;
+      x.beginPath();x.ellipse(1162,2368,112+Math.sin(t*2)*5,30,0,0,7);
+      x.stroke();
+      x.fillStyle='#6e4c28';x.beginPath();
+      x.moveTo(1072,2336+bob);x.quadraticCurveTo(1162,2388+bob,1254,2336+bob);
+      x.quadraticCurveTo(1162,2358+bob,1072,2336+bob);
+      x.closePath();x.fill();
+      x.fillStyle='#8a6236';x.beginPath();
+      x.moveTo(1086,2338+bob);x.quadraticCurveTo(1162,2372+bob,1240,2338+bob);
+      x.quadraticCurveTo(1162,2352+bob,1086,2338+bob);
+      x.closePath();x.fill();
+      x.fillStyle='#a87c44';
+      x.fillRect(1118,2344+bob,90,10);x.fillRect(1136,2358+bob,54,8);
+      x.strokeStyle='#c9a86a';x.lineWidth=3;
+      x.beginPath();x.moveTo(1080,2338+bob);
+      x.quadraticCurveTo(1030,2320,1008,2308);x.stroke();
+      x.restore();
+    },250,110,16);
+    /* fishing notice at the dock head, carved text, solid posts */
+    push(1000,2126,()=>{
+      const bx=1000,by=2126;x.save();
+      x.fillStyle='rgba(20,26,12,.30)';
+      x.beginPath();x.moveTo(bx-50,by+4);x.lineTo(bx+46,by);
+      x.lineTo(bx+62,by+16);x.lineTo(bx-34,by+20);
+      x.closePath();x.fill();
+      x.fillStyle='#6e4c28';
+      x.fillRect(bx-54,by-58,11,72);x.fillRect(bx+43,by-58,11,72);
+      x.fillStyle='#8a6236';x.fillRect(bx-74,by-128,148,78);
+      x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;
+      x.strokeRect(bx-74,by-128,148,78);
+      x.fillStyle='#e8f6ff';x.textAlign='center';
+      x.font='800 18px Vazirmatn,Tahoma';
+      x.fillText('اسکلهٔ دریاچه',bx,by-98);
+      x.font='700 14px Vazirmatn,Tahoma';
+      x.fillText('ماهیگیری سپیده‌دم',bx,by-74);
+      x.fillText('نیلوفر را نکنید',bx,by-56);
+      x.restore();
+    },210,190,24);
+    /* forest shrine: stone foundation, pillars, crystal */
+    push(1640,2124,()=>{
+      const sx=1640,sy=2124,t=lakeT1137();x.save();
+      x.fillStyle='rgba(20,26,12,.32)';
+      x.beginPath();x.moveTo(sx-104,sy+2);x.lineTo(sx+96,sy-4);
+      x.lineTo(sx+122,sy+22);x.lineTo(sx-78,sy+28);
+      x.closePath();x.fill();
+      x.fillStyle='#77644a';x.beginPath();
+      x.moveTo(sx-96,sy+8);x.lineTo(sx-72,sy-16);
+      x.lineTo(sx+72,sy-16);x.lineTo(sx+96,sy+8);
+      x.lineTo(sx+60,sy+22);x.lineTo(sx-60,sy+22);
+      x.closePath();x.fill();
+      x.strokeStyle='rgba(43,30,16,.5)';x.lineWidth=2;
+      for(const gx of[-48,0,48]){x.beginPath();
+        x.moveTo(sx+gx,sy-14);x.lineTo(sx+gx*.8,sy+20);x.stroke();}
+      for(const px of[sx-58,sx+58]){
+        x.fillStyle='#8a7a5c';x.fillRect(px-13,sy-118,26,104);
+        x.fillStyle='#6b5a40';x.fillRect(px-17,sy-128,34,14);
+        x.fillRect(px-17,sy-22,34,12);
+        x.fillStyle='rgba(255,244,200,.18)';
+        x.fillRect(px-9,sy-114,6,92);
+      }
+      x.fillStyle='#77644a';x.beginPath();
+      x.moveTo(sx-88,sy-128);x.lineTo(sx,sy-162);
+      x.lineTo(sx+88,sy-128);x.lineTo(sx+72,sy-116);
+      x.lineTo(sx-72,sy-116);x.closePath();x.fill();
+      const gl=.45+Math.sin(t*2.2)*.16;
+      x.fillStyle='rgba(150,230,200,'+gl+')';
+      x.beginPath();x.arc(sx,sy-72,44,0,7);x.fill();
+      x.fillStyle='#9fe8c8';x.beginPath();
+      x.moveTo(sx,sy-112);x.lineTo(sx+17,sy-72);
+      x.lineTo(sx,sy-38);x.lineTo(sx-17,sy-72);
+      x.closePath();x.fill();
+      x.fillStyle='#d8fff0';x.beginPath();
+      x.moveTo(sx,sy-112);x.lineTo(sx+8,sy-72);
+      x.lineTo(sx,sy-38);x.closePath();x.fill();
+      for(const px of[sx-34,sx+34]){
+        x.fillStyle='#5d4c34';x.beginPath();
+        x.ellipse(px,sy-8,17,7,0,0,7);x.fill();
+        x.fillStyle='#e8b7d8';x.beginPath();
+        x.arc(px-5,sy-13,4,0,7);x.arc(px+6,sy-12,3,0,7);x.fill();
+      }
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<340)
+        label999(sx,sy-184,'🌲 زیارتگاه جنگل','#c8f0d8',18,true);
+    },260,240,34);
+    /* fireflies over the grove and herb beds, living light */
+    push(1400,2190,()=>{
+      const t=lakeT1137();x.save();
+      for(let i=0;i<22;i++){
+        const cx=820+(i*173)%980,cy=2010+(i*97)%190,
+          px=cx+Math.sin(t*.9+i*2.7)*34,
+          py=cy+Math.cos(t*1.3+i*1.9)*20,
+          a=.35+.55*Math.abs(Math.sin(t*2.4+i*3.1));
+        x.fillStyle='rgba(255,240,160,'+(a*.35)+')';
+        x.beginPath();x.arc(px,py,9,0,7);x.fill();
+        x.fillStyle='rgba(255,248,190,'+a+')';
+        x.beginPath();x.arc(px,py,3,0,7);x.fill();
+      }
+      x.restore();
+    },1100,320,30);
     push(W/2,H-518,()=>{
       drawHouse996(16,W/2,H-400,null,null,'ground');
     },360,400,118);
@@ -5209,6 +5435,12 @@ v1022 Eron bridges still warped/unnatural, too few,
        (live east passed through the sign) */
     if(Math.abs(px-(W/2+560))<62&&py>H-1078&&py<H-986)
       return true;
+    /* v1137 lake pieces solid exactly where drawn: shrine base,
+       notice posts, boat hull, dock posts; deck centre open */
+    if(Math.abs(px-1640)<86&&py>2096&&py<2148)return true;
+    if(dist(px,py,951,2126)<15||dist(px,py,1049,2126)<15)return true;
+    if(((px-1162)/96)**2+((py-2348)/30)**2<1)return true;
+    if(dist(px,py,954,2330)<16||dist(px,py,1046,2330)<16)return true;
     if(dist(px,py,W/2+181,H-1404)<15||
        dist(px,py,W/2+241,H-1404)<15)return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
@@ -5571,6 +5803,9 @@ v1022 Eron bridges still warped/unnatural, too few,
           label:'⬆️ ورود به خانه‌ات — '+HOUSE_TYPES[m.type-1]},
           dist(hero.x,hero.y,ex,q.y+88),190,20);
     }
+    consider({type:'outsideLake1137',x:1000,y:2126,
+      label:'🎣 اسکله و ماهیگیری جنگل و دریاچه'},
+      dist(hero.x,hero.y,1000,2126),200,15);
     consider({type:'jobTower844',x:TX-34,y:TY+14,
       label:'🗼 ورود به برج تغییر شغل'},
       dist(hero.x,hero.y,TX-34,TY+14),200,0);
@@ -5725,7 +5960,24 @@ v1022 Eron bridges still warped/unnatural, too few,
       '</div>'+IT+'ورودی تالار: '+compass996(a.ring.x,a.ring.y)+
       '<br>میدان مرکزی: '+compass996(W/2,H/2)+
       '<br>کارگاه دارا و مهرا: '+compass996(W/2+820,H-1080)+
-      '<br>دروازه برگشت: '+compass996(W/2,H-420)+'</div>'+
+      '<br>دروازه برگشت: '+compass996(W/2,H-420)+
+      (d===1&&q===3?'<br>خدمت دریاچه: اسکله و ماهیگیری '+
+        compass996(1000,2126)+'؛ زیارتگاه جنگل '+
+        compass996(1640,2124)+'؛ مأموریتم: سه نیلوفر تازه '+
+        'از کنار نیزار برای زیارتگاه بیاور.':'')+'</div>'+
+      closeBtn);
+  }
+  function panelLake1137(){
+    openPanel('<h2>🎣 اسکلهٔ جنگل و دریاچه</h2><div class="sub">'+
+      'اسکلهٔ چوبی روی آب دریاچه، قایق بسته کنار نیزار و '+
+      'جای ماهیگیری سپیده‌دم. از تابلو، مسیر سنگی مخفی به '+
+      'زیارتگاه جنگل و باغچهٔ گیاه می‌رسد و شب‌ها کرم‌های '+
+      'شب‌تاب بالای بیشه می‌چرخند.</div>'+IT+
+      'مأموریت نگهبان محله: سه نیلوفر تازه از کنار نیزار '+
+      'برای کاسه‌های زیارتگاه بیاور؛ نیلوفرها را از ریشه نکن.'+
+      '<br>زیارتگاه جنگل: '+compass996(1640,2124)+
+      '<br>باغچهٔ گیاه: '+compass996(1246,2066)+
+      '<br>قایق و نیزار: '+compass996(1162,2348)+'</div>'+
       closeBtn);
   }
   if(typeof findNear==='function'){
@@ -5749,6 +6001,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(near.type==='outsideEntrance996'){
         hero.actionT=.45;
         panelDistrict996(near.district);return;
+      }
+      if(near.type==='outsideLake1137'){
+        hero.actionT=.45;panelLake1137();return;
       }
       if(near.type==='outsideQuarterKeeper996'){
         hero.actionT=.45;panelKeeper996(near.keeper);return;
