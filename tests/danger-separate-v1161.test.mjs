@@ -3,7 +3,7 @@ const src=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
 let ops=0;const ctx2d=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{ops++},set:()=>true});
 const sb={console,window:{},scene:'z1_1',T:1,hero:{x:1024,y:1050,moving:true},near:null,heroAlpha:1,compPos:null,
  x:ctx2d,dist:(a,b,c,d)=>Math.hypot(a-c,b-d),fa:n=>''+n,label(){ops++},
- sceneInfo:()=>({kind:'zone',r:+sb.scene[1],zi:+sb.scene[3]}),REGIONS:[{name:'جنگل سوخته',zones:['جنگل سوخته','بیشه خارزار','تپه','رود','ویرانه']},{name:'باتلاق پژواک',zones:['نیزار','ویرانه','ریشه','دریاچه','قلب']}],
+ sceneInfo:()=>({kind:'zone',r:+sb.scene[1],zi:+sb.scene[3]}),REGIONS:[{name:'جنگل سوخته',zones:['جنگل سوخته','بیشه خارزار','تپه','رود','ویرانه']},{name:'باتلاق پژواک',zones:['نیزار','ویرانه','ریشه','دریاچه','قلب']},{name:'کوهستان آهن سرد',zones:['گذرگاه یخ‌زده','معدن رها شده آهن','غار بلور سرد','دژ ویرانه بادگیر','قله آهنین برفی']}],
  BOSS_ROOM_POS:{mini:[420,470]},drawBossGateDoor(){},spawnLiving:()=>[{y:900,x:620,deadUntil:0}],
  drawLivingMonster(){ops++},placeNpcs:()=>[],drawNpc(){},remotePlayers:new Map(),
  drawRemotePlayer(){},drawHeroRing(){},drawHero(){ops++},drawCompanion(){},
@@ -21,7 +21,7 @@ assert(sb.solidAt(1550,650)===true,'slope rock solid');
 assert(sb.solidAt(1680,470)===false,'plateau open');
 assert(sb.solidAt(300,620)===true,'tree footprint solid');
 assert(sb.solidAt(620,1180)===true,'vent solid');
-sb.scene='z3_1';assert(sb.solidAt(600,1050)==='prev','other regions untouched');
+sb.scene='z4_1';assert(sb.solidAt(600,1050)==='prev','other regions untouched');
 sb.scene='z1_1';sb.drawRegionScene({x:1024,y:1050,viewW:1200,viewH:800});
 assert(ops>200,'separate entities drawn ops='+ops);
 sb.scene='z1_2';
@@ -101,4 +101,47 @@ sb.hero.x=1024;sb.hero.y=850;ops=0;
 sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
 assert(ops>200,'echo swamp5 entities ops='+ops);
 
-console.log('danger-separate v1161-v1164 ALL PASS ops',ops);
+
+sb.scene='z3_1';
+assert(sb.solidAt(1024,1040)===false,'valley bridge open');
+assert(sb.solidAt(700,1040)===true,'valley gorge solid');
+assert(sb.solidAt(918,902)===true,'bridge tower solid');
+assert(sb.solidAt(320,520)===true,'snow pine solid');
+sb.hero.x=1024;sb.hero.y=1040;ops=0;
+sb.drawRegionScene({x:1024,y:1040,viewW:1600,viewH:900});
+assert(ops>200,'cold iron1 entities ops='+ops);
+sb.scene='z3_2';
+assert(sb.solidAt(650,700)===true,'mountain solid off climb');
+assert(sb.solidAt(907,930)===false,'mountain climb open');
+assert(sb.solidAt(1024,460)===false,'mountain summit open');
+assert(sb.solidAt(540,1220)===true,'iron rock solid');
+sb.hero.x=907;sb.hero.y=930;ops=0;
+sb.drawRegionScene({x:1024,y:760,viewW:1600,viewH:900});
+assert(ops>200,'cold iron2 entities ops='+ops);
+sb.scene='z3_3';
+assert(sb.solidAt(1024,1030)===false,'mine elevator open');
+assert(sb.solidAt(700,1030)===true,'mine shaft solid');
+assert(sb.solidAt(520,720)===true,'ice crystal solid');
+assert(sb.solidAt(620,1480)===true,'mine cart solid');
+sb.hero.x=1024;sb.hero.y=1030;ops=0;
+sb.drawRegionScene({x:1024,y:1000,viewW:1600,viewH:900});
+assert(ops>200,'cold iron3 entities ops='+ops);
+sb.scene='z3_4';
+assert(sb.solidAt(922,525)===false,'ice slide open');
+assert(sb.solidAt(650,700)===true,'ice field solid off slide');
+assert(sb.solidAt(1024,1180)===false,'ice slide bottom open');
+assert(sb.solidAt(560,520)===true,'fort tower solid');
+sb.hero.x=922;sb.hero.y=525;ops=0;
+sb.drawRegionScene({x:1024,y:820,viewW:1600,viewH:900});
+assert(ops>200,'cold iron4 entities ops='+ops);
+sb.scene='z3_5';
+assert(sb.solidAt(500,790)===true,'peak wall solid');
+assert(sb.solidAt(1024,850)===false,'peak gate centre open');
+assert(sb.solidAt(620,560)===true,'peak pillar solid');
+assert(sb.solidAt(1024,498)===true,'peak throne solid');
+assert(sb.solidAt(1024,620)===false,'peak arena open');
+sb.hero.x=1024;sb.hero.y=850;ops=0;
+sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
+assert(ops>200,'cold iron5 entities ops='+ops);
+
+console.log('danger-separate v1161-v1165 ALL PASS ops',ops);
