@@ -1531,97 +1531,210 @@ v1022 Eron bridges still warped/unnatural, too few,
     ['#548c3c','#3f7040','#79b84a','#93c75e','#2e5c34'],
     ['#6b8a4a','#8a7350','#a8c86a','#4e7d2e','#c9b18a'],
     ['#5e9448','#7ab35e','#a8d47a','#3f7a2e','#87c76a']];
-  const grassStamps1130={};
-  function grassStamp1130(d,variant1133){
-    /* v1133 live v1132 ground finally rich but noisy with
-       obvious repetitive vertical blades: calmer stamp, three
-       hashed variants per district, fewer thicker varied
-       blades, larger soft patches, more dirt, sparse flowers */
-    const v1133=(variant1133||0)%3,key1133=d+'_'+v1133;
-    if(grassStamps1130[key1133])return grassStamps1130[key1133];
-    if(typeof document==='undefined')return null;
+  /* v1135 live v1134: mirror tiling showed a vertical mirror
+     seam and mirrored diamonds, blades still a tall pale dense
+     uniform field, road edge hard. NO tiled stamp at all now:
+     world-space hashed meadow baked into the chunk/view cache.
+     Large soft meadow/dirt/light patches hashed by world cell
+     (varied centre/radius/rotation, feathered rings), sparse
+     blade CLUSTERS hashed by world cell (calm ground between),
+     sparse flowers/pebbles. Hash is world-deterministic, so a
+     patch crossing a chunk border draws identically in both
+     chunks and the overlay redraws the exact same geometry --
+     no repeat period, no seam, no mirror anywhere in view. */
+  function cellRng1135(cx,cy,salt){
+    let h=(Math.imul(cx,73856093)^Math.imul(cy,19349663)^
+      Math.imul(salt,83492791))>>>0;
+    return ()=>{h=(Math.imul(h,1103515245)+12345)>>>0;
+      return h/4294967296};
+  }
+  function softPatch1135(g,cx,cy,rx,ry,rot,color,alpha){
+    g.fillStyle=color;
+    const ring=[[1,.30],[.72,.50],[.45,.85]];
+    for(const [s,a] of ring){
+      g.globalAlpha=alpha*a;g.beginPath();
+      g.ellipse(cx,cy,rx*s,ry*s,rot,0,7);g.fill();}
+  }
+  function meadow1135(g,d,x0,y0,x1,y1){
     const pal=GRASS_PAL1130[(d-1+10)%10];
-    const c=document.createElement('canvas');c.width=c.height=512;
-    const q=c.getContext('2d');
-    q.fillStyle=pal[0];q.fillRect(0,0,512,512);
-    let seed=1133+d*7919+v1133*104729;
-    const rnd=()=>{seed=(Math.imul(seed,1103515245)+12345)>>>0;
-      return seed/4294967296};
-    const wrap=(x,y,r,fn)=>{
-      for(const dx of[-512,0,512])for(const dy of[-512,0,512]){
-        if(dx&&x+dx+r<0||dx&&x+dx-r>512)continue;
-        if(dy&&y+dy+r<0||dy&&y+dy-r>512)continue;
-        fn(x+dx,y+dy)}};
-    for(let i=0;i<55;i++){
-      const cx=rnd()*512,cy=rnd()*512,rx=70+rnd()*150,
-        ry=36+rnd()*80,rot=rnd()*3;
-      q.globalAlpha=.26+rnd()*.24;
-      q.fillStyle=pal[1+i%4];
-      wrap(cx,cy,rx,(x,y)=>{q.beginPath();
-        q.ellipse(x,y,rx,ry,rot,0,7);q.fill()});}
-    for(let i=0;i<55;i++){
-      const cx=rnd()*512,cy=rnd()*512,rx=22+rnd()*60,
-        ry=12+rnd()*30,rot=rnd()*3;
-      q.globalAlpha=.30+rnd()*.28;
-      q.fillStyle=['#8a7350','#77603f','#a08458','#605030'][i%4];
-      wrap(cx,cy,rx,(x,y)=>{q.beginPath();
-        q.ellipse(x,y,rx,ry,rot,0,7);q.fill()});}
-    q.lineCap='round';
-    for(let i=0;i<1200;i++){
-      const bx=rnd()*512,by=rnd()*512,bh=13+rnd()*16,
-        lean=(rnd()-.5)*22;
-      q.globalAlpha=.55+rnd()*.32;
-      q.strokeStyle=['#2e5c22','#3f7a2e','#5f9438','#93c75e',
-        '#c2d47a','#a8a04a'][i%6];
-      q.lineWidth=i%3?3.6:5;
-      wrap(bx,by,40,(x,y)=>{q.beginPath();q.moveTo(x,y);
-        q.quadraticCurveTo(x+lean*.4,y-bh*.6,x+lean,y-bh);
-        q.stroke()});}
-    for(let i=0;i<36;i++){
-      const cx=rnd()*512,cy=rnd()*512;
-      q.globalAlpha=.65;
-      q.fillStyle=['#ffd75e','#ffb7d5','#ffffff','#c9b18a'][i%4];
-      wrap(cx,cy,6,(x,y)=>{q.beginPath();
-        q.ellipse(x,y,3.4,2.6,0,0,7);q.fill()});}
-    q.globalAlpha=1;
-    grassStamps1130[key1133]=c;return c;
+    g.fillStyle=pal[2];g.fillRect(x0,y0,x1-x0,y1-y0);
+    g.globalAlpha=.68;g.fillStyle=pal[0];
+    g.fillRect(x0,y0,x1-x0,y1-y0);g.globalAlpha=1;
+    const layer=(cell,margin,salt,fn)=>{
+      for(let cy=Math.floor((y0-margin)/cell);
+          cy*cell<y1+margin;cy++)
+        for(let cx=Math.floor((x0-margin)/cell);
+            cx*cell<x1+margin;cx++)
+          fn(cellRng1135(cx,cy,salt+d*131),cx*cell,cy*cell);
+    };
+    /* large soft meadow patches carry the surface */
+    layer(360,340,11351,(rnd,ox,oy)=>{
+      const n=rnd()<.62?2:1;
+      for(let i=0;i<n;i++)
+        softPatch1135(g,ox+rnd()*360,oy+rnd()*360,
+          115+rnd()*195,58+rnd()*98,rnd()*3,
+          pal[1+Math.floor(rnd()*4)],.28+rnd()*.24);
+    });
+    /* sunlit light patches */
+    layer(460,320,11352,(rnd,ox,oy)=>{
+      if(rnd()>.58)return;
+      softPatch1135(g,ox+rnd()*460,oy+rnd()*460,
+        95+rnd()*125,50+rnd()*70,rnd()*3,
+        rnd()<.5?pal[3]:'#cfe89a',.19+rnd()*.17);
+    });
+    /* worn dirt patches */
+    layer(300,170,11353,(rnd,ox,oy)=>{
+      if(rnd()>.62)return;
+      const cx=ox+rnd()*300,cy=oy+rnd()*300;
+      softPatch1135(g,cx,cy,36+rnd()*72,19+rnd()*34,rnd()*3,
+        ['#8a7350','#77603f','#a08458','#605030']
+          [Math.floor(rnd()*4)],.22+rnd()*.22);
+      for(let i=0;i<3;i++)
+        softPatch1135(g,cx+(rnd()-.5)*90,cy+(rnd()-.5)*44,
+          10+rnd()*18,6+rnd()*9,rnd()*3,'#6e5838',
+          .20+rnd()*.18);
+    });
+    /* sparse blade clusters, calm ground between them */
+    g.lineCap='round';
+    layer(170,90,11354,(rnd,ox,oy)=>{
+      if(rnd()>.68)return;
+      const cx=ox+30+rnd()*110,cy=oy+30+rnd()*110;
+      const n=7+Math.floor(rnd()*9);
+      for(let i=0;i<n;i++){
+        const bx=cx+(rnd()+rnd()-1)*36,
+          by=cy+(rnd()+rnd()-1)*17,
+          bh=10+rnd()*15,lean=(rnd()-.5)*19;
+        g.globalAlpha=.48+rnd()*.38;
+        g.strokeStyle=['#2e5c22','#3f7a2e','#5f9438',
+          '#93c75e','#c2d47a','#a8a04a']
+          [Math.floor(rnd()*6)];
+        g.lineWidth=2.4+rnd()*1.7;
+        g.beginPath();g.moveTo(bx,by);
+        g.quadraticCurveTo(bx+lean*.4,by-bh*.6,bx+lean,by-bh);
+        g.stroke();}
+    });
+    /* sparse flowers and pebbles */
+    layer(280,60,11355,(rnd,ox,oy)=>{
+      if(rnd()>.34)return;
+      const cx=ox+rnd()*280,cy=oy+rnd()*280;
+      const n=1+Math.floor(rnd()*3);
+      for(let i=0;i<n;i++){
+        g.globalAlpha=.72;
+        g.fillStyle=['#ffd75e','#ffb7d5','#ffffff','#c9b18a']
+          [Math.floor(rnd()*4)];
+        g.beginPath();
+        g.ellipse(cx+(rnd()-.5)*36,cy+(rnd()-.5)*22,
+          3.4,2.6,0,0,7);g.fill();}
+    });
+    layer(210,50,11356,(rnd,ox,oy)=>{
+      if(rnd()>.42)return;
+      const n=2+Math.floor(rnd()*3);
+      for(let i=0;i<n;i++){
+        g.globalAlpha=.42+rnd()*.3;
+        g.fillStyle=rnd()<.5?'#a79d8c':'#8a7a5c';
+        g.beginPath();
+        g.ellipse(ox+rnd()*210,oy+rnd()*210,
+          4+rnd()*6,2.6+rnd()*3.4,rnd()*3,0,7);g.fill();}
+    });
+    g.globalAlpha=1;
   }
   function grassGround1130(g,d,x0,y0,x1,y1){
-    /* v1131 live v1130 ground STILL flat uniform green while
-       the stamp alone rasterised rich (std31.9): the stamp
-       reached the chunk only as a cached CanvasPattern, and
-       any fault in drawGround fell into the flat-green catch
-       over the whole view. Stamp now tiles by direct
-       drawImage on the world 512 grid -- no pattern cache,
-       no pattern-space/transform question, identical in
-       every chunk -- and faults are counted, never flat. */
+    /* v1135 world-space meadow; name kept for call sites.
+       Faults counted, never flat green (v1131). */
     try{
-      if(!grassStamp1130(d||8,0))return false;
-      g.save();g.imageSmoothingEnabled=true;
-      /* v1133 stamp tiles at 768 world px (blades larger and
-         softer, repetition period longer) with the variant
-         hashed by tile coords so neighbours never repeat */
-      /* v1134 live v1133 seams: neighbouring DIFFERENT stamp
-         variants cut the pattern at every tile border.
-         Mirror tiling of ONE stamp: flipped neighbours share
-         the exact edge pixels, so borders are seamless and
-         blade direction alternates instead of repeating. */
-      const tile1134=grassStamp1130(d||8,0);
-      for(let py=Math.floor(y0/768)*768;py<y1;py+=768)
-        for(let px=Math.floor(x0/768)*768;px<x1;px+=768){
-          const fx1134=((px/768)%2+2)%2?-1:1;
-          const fy1134=((py/768)%2+2)%2?-1:1;
-          g.save();
-          g.translate(px+(fx1134<0?768:0),py+(fy1134<0?768:0));
-          g.scale(fx1134,fy1134);
-          g.drawImage(tile1134,0,0,768,768);
-          g.restore();}
-      g.restore();return true;
+      g.save();meadow1135(g,d||8,x0,y0,x1,y1);g.restore();
+      return true;
     }catch(e){
       if(typeof window!=='undefined')
         window.__groundFault1131=
           (window.__groundFault1131||0)+1;
       return false;
+    }
+  }
+  /* v1135 road edge truly feathered: dirt fringe gradient
+     fading outward from the cobble edge plus sparse hashed
+     tufts along the edge, cobble itself clean. Baked into
+     the ground chunk after roads/canal, zero frame cost. */
+  function fringeBand1135(g,x0,y0,x1,y1,dir){
+    /* dir: 'l' fades left, 'r' right, 'u' up, 'd' down */
+    const w=x1-x0,h=y1-y0;
+    if(w<=0||h<=0)return;
+    g.save();
+    if(g.createLinearGradient){
+      const gr=dir==='l'?g.createLinearGradient(x1,0,x0,0):
+        dir==='r'?g.createLinearGradient(x0,0,x1,0):
+        dir==='u'?g.createLinearGradient(0,y1,0,y0):
+        g.createLinearGradient(0,y0,0,y1);
+      if(gr&&gr.addColorStop){
+        gr.addColorStop(0,'rgba(122,96,58,.44)');
+        gr.addColorStop(.55,'rgba(122,96,58,.20)');
+        gr.addColorStop(1,'rgba(122,96,58,0)');
+        g.fillStyle=gr;g.fillRect(x0,y0,w,h);g.restore();
+        return;
+      }
+    }
+    g.fillStyle='rgba(122,96,58,.16)';
+    g.fillRect(x0,y0,w,h);g.restore();
+  }
+  function edgeTufts1135(g,x0,y0,dx,dy,len,skip){
+    const step=112;
+    for(let s=0;s<len;s+=step){
+      const px=x0+dx*s,py=y0+dy*s;
+      if(skip&&skip(px,py))continue;
+      const rnd=cellRng1135(Math.round(px/step),
+        Math.round(py/step),11357);
+      if(rnd()>.62)continue;
+      const cx=px+(rnd()-.5)*44,cy=py+(rnd()-.5)*44;
+      const n=5+Math.floor(rnd()*5);
+      g.lineCap='round';
+      for(let i=0;i<n;i++){
+        const bx=cx+(rnd()+rnd()-1)*22,
+          by=cy+(rnd()+rnd()-1)*11,
+          bh=9+rnd()*10,lean=(rnd()-.5)*16;
+        g.globalAlpha=.5+rnd()*.36;
+        g.strokeStyle=['#3f7a2e','#5f9438','#93c75e',
+          '#a8a04a'][Math.floor(rnd()*4)];
+        g.lineWidth=2.3+rnd()*1.5;
+        g.beginPath();g.moveTo(bx,by);
+        g.quadraticCurveTo(bx+lean*.4,by-bh*.6,bx+lean,by-bh);
+        g.stroke();}
+    }
+    g.globalAlpha=1;
+  }
+  function roadFringe1135(g,d,vx0,vy0,vx1,vy1){
+    const r=rect996(d),ax=r.x+DW/2,p=plaza996(d);
+    const canalY=r.y+CANAL_Y;
+    const hit=(x0,y0,x1,y1)=>x1>vx0&&x0<vx1&&y1>vy0&&y0<vy1;
+    /* avenue edges, canal band excluded */
+    for(const seg of[[r.y,canalY-150],[canalY+150,r.y+r.h]]){
+      if(!hit(ax-150,seg[0],ax+150,seg[1]))continue;
+      fringeBand1135(g,ax-85-56,seg[0],ax-85,seg[1],'l');
+      fringeBand1135(g,ax+85,seg[0],ax+85+56,seg[1],'r');
+    }
+    edgeTufts1135(g,ax-97,r.y,0,1,r.h,
+      (px,py)=>Math.abs(py-canalY)<165);
+    edgeTufts1135(g,ax+97,r.y,0,1,r.h,
+      (px,py)=>Math.abs(py-canalY)<165);
+    /* quarter streets + top street edges, avenue excluded */
+    const streets=[r.y,...CENTERS.map(cy=>r.y+cy+330)];
+    for(const sy of streets){
+      if(!hit(r.x,sy-140,r.x+r.w,sy+140))continue;
+      for(const seg of[[r.x-40,ax-100],[ax+100,r.x+r.w+40]]){
+        fringeBand1135(g,seg[0],sy-75-52,seg[1],sy-75,'u');
+        fringeBand1135(g,seg[0],sy+75,seg[1],sy+75+52,'d');
+      }
+      edgeTufts1135(g,r.x,sy-87,1,0,r.w,
+        px=>Math.abs(px-ax)<115);
+      edgeTufts1135(g,r.x,sy+87,1,0,r.w,
+        px=>Math.abs(px-ax)<115);
+    }
+    /* plaza rim: dirt ring feathering the oval into meadow */
+    if(hit(p.x-600,p.y-380,p.x+600,p.y+380)){
+      g.save();g.strokeStyle='rgba(122,96,58,1)';
+      for(const [lw,a] of[[68,.13],[44,.16],[24,.19]]){
+        g.globalAlpha=a;g.lineWidth=lw;g.beginPath();
+        g.ellipse(p.x,p.y,520,300,0,0,7);g.stroke();}
+      g.restore();g.globalAlpha=1;
     }
   }
   const patternCache996=new WeakMap();
@@ -2382,6 +2495,7 @@ v1022 Eron bridges still warped/unnatural, too few,
             r.y+CANAL_Y+765,32,32);
         }
       }
+      roadFringe1135(g,d,vx0,vy0,vx1,vy1);
       /* v1021 baked soft ground cover for this district */
       if(fenceReady996()){
         const soft1021=[];
@@ -2438,7 +2552,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1134|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1135|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -4801,7 +4915,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         320+grow1134*2);
       if(g.clip)g.clip('evenodd');
       g.globalCompositeOperation='overlay';
-      g.globalAlpha=.85/4*1.6;
+      g.globalAlpha=.17; /* v1135 overlay geometry aligns with chunk meadow: contrast only, no double blade field */
       grassGround1130(g,d,vx0,vy0,vx1,vy1);
       g.globalAlpha=1;g.globalCompositeOperation='source-over';
       g.restore();
