@@ -267,6 +267,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [700,1620],[1350,1560],[850,560],[1200,560],[760,300],[1290,300]];
       const home1211=homes1211[i%homes1211.length];
       cx=home1211[0];cy=home1211[1]}
+    if(r===7&&zi===3){/* v1212 Pendulum Market homes on open
+        south/north banks: entrance/pendulum aprons/north shore,
+        never pit, pendulums, clock trees, gear rocks, time
+        crystals, lanterns, stalls or landmark footprints */
+      const homes1212=[[850,1620],[1200,1620],[760,1320],[1290,1320],
+        [700,1620],[1350,1560],[850,560],[1200,560],[760,300],[1290,300]];
+      const home1212=homes1212[i%homes1212.length];
+      cx=home1212[0];cy=home1212[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

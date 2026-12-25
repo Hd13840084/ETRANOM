@@ -9562,21 +9562,25 @@ AREAS.z7_2={solids(px,py){
 const PEND73=[[1024,1186],[896,1086],[1032,986],[890,886],[1016,786],[1024,690]];
 function gearPit73(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   if(vy>1300||vy+cam.viewH<600)return;
-  const g=x.createLinearGradient(0,640,0,1260);
+  const low1212=typeof perfScale!=='undefined'&&perfScale<.62; /* v1212 live FPS root: gear pit drew a full-band gradient plus a radial gradient per pit gear every frame; flat pit + flat glow under pressure */
+  if(low1212)x.fillStyle='#2e2114';
+  else{const g=x.createLinearGradient(0,640,0,1260);
   g.addColorStop(0,'#574a38');g.addColorStop(.5,'#1c1208');g.addColorStop(1,'#574a38');
-  x.fillStyle=g;x.beginPath();x.moveTo(vx,662);
+  x.fillStyle=g}x.beginPath();x.moveTo(vx,662);
   for(let px=vx;px<=vx+cam.viewW;px+=86)x.lineTo(px,662+Math.sin(px*.004)*20);
   for(let px=vx+cam.viewW;px>=vx;px-=86)x.lineTo(px,1218+Math.sin(px*.004+2)*20);
   x.closePath();x.fill();
-  for(let px=Math.floor(vx/150)*150;px<vx+cam.viewW+150;px+=150)
-   for(let py=730;py<1200;py+=150){const h=hash(px,py);if(h<.28)continue;
+  for(let px=Math.floor(vx/150)*150;px<vx+cam.viewW+150;px+=(low1212?300:150))
+   for(let py=730;py<1200;py+=(low1212?300:150)){const h=hash(px,py);if(h<.28)continue;
     drawGearShape(px,py,38+h*24,(h<.5?1:-1)*T*.34+h*9,'#4e3d28','#8a6c3c');
     const f=.5+.5*Math.sin(T*2.6+px*.03+py*.02);
-    const gg=x.createRadialGradient(px,py,3,px,py,62);
+    if(low1212){x.fillStyle='rgba(255,214,140,.14)';
+      x.beginPath();x.ellipse(px,py,62,26,0,0,7);x.fill()}
+    else{const gg=x.createRadialGradient(px,py,3,px,py,62);
     gg.addColorStop(0,'rgba(255,214,140,'+(.18+.16*f)+')');
     gg.addColorStop(1,'rgba(210,160,80,0)');
-    x.fillStyle=gg;x.beginPath();x.ellipse(px,py,62,26,0,0,7);x.fill()}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+    x.fillStyle=gg;x.beginPath();x.ellipse(px,py,62,26,0,0,7);x.fill()}}
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=(low1212?176:88))
    for(const by of[654+Math.sin(px*.004)*20,1226+Math.sin(px*.004+2)*20]){
     if(Math.abs(px-1024)<150)continue;shadowE(px,by+12,43);
     x.fillStyle=hash(px,by)<.5?'#6b5b45':'#7d6a4e';x.beginPath();
@@ -9626,22 +9630,69 @@ function marketStall(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.lineTo(px+48*s+Math.cos(T*3+seed)*14*s,py-100*s+Math.sin(T*3+seed)*14*s);x.stroke();
   if(dist(hero.x,hero.y,px,py)<320)label(px,py-226*s,'⚖️ دکهٔ بازار چرخ‌دنده‌ها','#ffe9a8',18,true);
 }}}
-const STALL73=[[620,1480,1],[1428,1480,1],[520,520,.9],[1540,520,.9]];
-const HOUSE73=[[300,1420,.95],[1748,1420,.9]];
+/* v1212 Ruined Clock City pendulum gear market main environment:
+   swinging pendulums and dead gear-market pit kept; market-farers
+   camp, stall-keepers ruins, silent-market shrine and market watch
+   hut, dense clock trees, gear rocks, time crystals and clock
+   lanterns as separate depth entities with foundation, contact
+   shadow and exact footprint. Pendulum/platform and branch-path
+   centres stay open; pit beside pendulums, stalls and landmarks
+   closed. Detail and particles view only for FPS. */
+function richMarketDetail1212(cam){richGearDetail1210(cam,true)}
+const TREES1212=[[220,320,.95],[360,240,.7],[620,240,.85],[900,260,.65],
+ [1160,260,.65],[1420,240,.85],[1690,240,.7],[1880,320,.9],[240,560,.7],
+ [620,560,.65],[1420,560,.65],[1880,560,.75],[240,1320,.75],[1808,1320,.75],
+ [220,1420,.7],[1830,1420,.7],[220,1840,.85],[360,1840,.7],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],
+ [700,1760,.55],[1350,1760,.55],[1880,1760,.7]];
+const ROCKS1212=[[300,600,.55],[1750,640,.55],[300,1280,.6],[1750,1280,.6],
+ [760,360,.5],[1290,360,.5],[420,1320,.55],[1630,1320,.55],[1024,1840,.5],
+ [560,1560,.5],[1490,1560,.5],[560,300,.5],[1490,300,.5],[1880,1320,.55]];
+const LANTERNS1212=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1280],[1170,1280],[880,620],[1170,620],[700,1380],[1350,1380],
+ [360,620],[1690,620]];
+const CRYSTALS1212=[[520,1400,.9],[1528,1400,.9],[640,620,.8],[1410,620,.8],
+ [420,1240,.7],[1630,1240,.7],[700,240,.75],[1350,240,.75]];
+const CRATE1212=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const STALL73=[[760,1420,.9],[1290,1420,.9],[760,470,.9],[1290,470,.9]];
+const HOUSE73=[[620,1480,.92],[1428,1480,.92],[700,560,.85],[1350,560,.85]];
 AREAS.z7_3={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
-  if(py>650&&py<1230&&!PEND73.some(p=>dist(px,py,p[0],p[1])<66))return true;
+  if(py>650&&py<1230&&!PEND73.some(p=>dist(px,py,p[0],p[1])<66))return true; /* pit beside pendulums */
+  for(const t of TREES1212)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1212)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1212)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1212)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1212)if(dist(px,py,c[0],c[1])<58)return true;
   for(const t of STALL73)if(dist(px,py,t[0],t[1])<62*t[2])return true;
-  for(const t of HOUSE73)if(dist(px,py,t[0],t[1])<62*t[2])return true;
+  for(const t of HOUSE73)if(dist(px,py,t[0],t[1])<52*t[2])return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#4a4034','rgba(122,102,74,.52)','rgba(82,68,50,.58)',
     (px,py)=>py>630&&py<1250);
-  gearPit73(cam);timeDust(cam,73);
-  ents.push(pendulumSteps(),signPost(900,1330,'بازار چرخ‌دنده‌های مرده — روی آونگ‌ها بپر'),
-    signPost(1270,560,'گودال چرخ‌دنده‌ها ↘'));
+  richMarketDetail1212(cam);gearPit73(cam);timeDust(cam,73);
+  ents.push(pendulumSteps(),
+    signPost(900,1330,'بازار چرخ‌دنده‌های مرده — روی آونگ‌ها بپر'),
+    signPost(1270,560,'گودال چرخ‌دنده‌ها ↘'),
+    signPost(760,1760,'اردوگاه بازارروان ←'),
+    signPost(1240,1760,'ویرانهٔ دکه‌بانان →'),
+    signPost(460,620,'زیارتگاه بازار خاموش ↑'),
+    signPost(1600,620,'کلبهٔ دیده‌بانی بازار ↑'));
   STALL73.forEach((t,k)=>ents.push(marketStall(t[0],t[1],t[2],k*2.3)));
-  HOUSE73.forEach((t,k)=>ents.push(ruinedClockHouse(t[0],t[1],t[2],k*3.1+7)));
+  HOUSE73.forEach((t,k)=>ents.push(gearPile(t[0],t[1],t[2],k*3.1+7)));
+  TREES1212.forEach((t,k)=>ents.push(clockTree1210(t[0],t[1],t[2],k*1.37+1212)));
+  ROCKS1212.forEach((r,k)=>ents.push(gearPile(r[0],r[1],r[2],k+1221)));
+  CRYSTALS1212.forEach((c,k)=>ents.push(timeCrystal1210(c[0],c[1],c[2],k*2.5+73)));
+  LANTERNS1212.forEach((l,k)=>ents.push(clockLamp(l[0],l[1],k*1.7+199)));
+  CRATE1212.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  ents.push(clockCamp1210('⛺ اردوگاه بازارروان'),
+    clockRuins1210('🏛 ویرانهٔ دکه‌بانان'),
+    clockShrine1210('✦ زیارتگاه بازار خاموش'),
+    clockWatch1210('🛖 کلبهٔ دیده‌بانی بازار'));
  }};
 const CLIMB74=[[1024,1040],[812,896],[1046,756],[826,612],[1024,470]];
 function onClimb74(px,py){for(let k=0;k<CLIMB74.length-1;k++)
