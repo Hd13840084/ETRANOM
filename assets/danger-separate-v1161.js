@@ -12909,9 +12909,10 @@ function riftPillar(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.beginPath();x.moveTo(px-14*s,py-172*s);
   x.quadraticCurveTo(px+16*s,py-94*s,px-8*s,py-24*s);x.stroke();
   const f=.5+.5*Math.sin(T*2.7+seed);
-  const g=x.createRadialGradient(px,py-234*s,3,px,py-234*s,64*s);
+  if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='rgba(255,205,120,.24)'} /* v1231 rift pillar glow flat under pressure */
+  else{const g=x.createRadialGradient(px,py-234*s,3,px,py-234*s,64*s);
   g.addColorStop(0,'rgba(255,205,120,'+(.48+.3*f)+')');g.addColorStop(1,'rgba(220,150,60,0)');
-  x.fillStyle=g;x.beginPath();x.arc(px,py-234*s,64*s,0,7);x.fill();
+  x.fillStyle=g}x.beginPath();x.arc(px,py-234*s,64*s,0,7);x.fill();
   x.fillStyle='#ffd75e';x.beginPath();
   x.moveTo(px-34*s,py-204*s);x.lineTo(px-22*s,py-258*s);x.lineTo(px-8*s,py-214*s);
   x.lineTo(px+4*s,py-272*s);x.lineTo(px+16*s,py-214*s);x.lineTo(px+30*s,py-250*s);
@@ -12921,19 +12922,20 @@ function riftPillar(px,py,s,seed){return{y:py,x:px,f:()=>{
 function kayronArena(){return{y:640,x:1024,f:()=>{
   shadowE(1024,632,350);
   x.fillStyle='#241a33';x.beginPath();x.ellipse(1024,574,352,130,0,0,7);x.fill();
-  const g=x.createRadialGradient(1024,574,20,1024,574,338);
+  if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='#463064'} /* v1231 Kayron arena floor flat under pressure */
+  else{const g=x.createRadialGradient(1024,574,20,1024,574,338);
   g.addColorStop(0,'#6b4e9e');g.addColorStop(.48,'#3d2a5e');g.addColorStop(1,'#160f22');
-  x.fillStyle=g;x.beginPath();x.ellipse(1024,574,330,118,0,0,7);x.fill();
+  x.fillStyle=g}x.beginPath();x.ellipse(1024,574,330,118,0,0,7);x.fill();
   x.strokeStyle='#ffd75e';x.lineWidth=7;
   x.beginPath();x.ellipse(1024,574,310,108,0,0,7);x.stroke();
   /* rotating rift spiral with star sparks */
   x.strokeStyle='rgba(230,205,255,.88)';x.lineCap='round';x.lineWidth=5;
-  for(let arm=0;arm<3;arm++){x.beginPath();
+  for(let arm=0;arm<((typeof perfScale!=='undefined'&&perfScale<.62)?1:3);arm++){x.beginPath(); /* v1231 rift spiral sparse under pressure */
     for(let k=0;k<=42;k++){const t=k/42,ang=arm*2.1+t*4.6+T*.22;
       const px=1024+Math.cos(ang)*(24+t*272),py=574+Math.sin(ang)*(9+t*96);
       if(k===0)x.moveTo(px,py);else x.lineTo(px,py)}x.stroke()}
   x.fillStyle='#fff3d0';
-  for(let k=0;k<26;k++){const ang=k*2.4+T*.3,rr=44+(k%7)*40;
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?10:26);k++){const ang=k*2.4+T*.3,rr=44+(k%7)*40; /* v1231 arena sparks sparse under pressure */
     x.beginPath();x.arc(1024+Math.cos(ang)*rr,574+Math.sin(ang)*rr*.36,2.6,0,7);x.fill()}
   x.strokeStyle='rgba(255,205,120,.82)';x.lineWidth=4.4;
   for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?1:3);k++){const ph=(T*.38+k*.33)%1; /* v1226 arena rings sparse under pressure */
@@ -12950,17 +12952,19 @@ function kayronArena(){return{y:640,x:1024,f:()=>{
     x.moveTo(1024+side*246,300);x.lineTo(1024+side*292,246);x.lineTo(1024+side*272,330);
     x.closePath();x.fill()}
   const f=.5+.5*Math.sin(T*2.9);
-  const hg=x.createRadialGradient(1024,388,3,1024,388,122);
+  if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='rgba(255,205,120,.26)'} /* v1231 Kayron heart glow flat under pressure */
+  else{const hg=x.createRadialGradient(1024,388,3,1024,388,122);
   hg.addColorStop(0,'rgba(255,205,120,'+(.55+.3*f)+')');hg.addColorStop(1,'rgba(220,150,60,0)');
-  x.fillStyle=hg;x.beginPath();x.arc(1024,388,122,0,7);x.fill();
+  x.fillStyle=hg}x.beginPath();x.arc(1024,388,122,0,7);x.fill();
   /* Kayron ash-crown throne */
   x.fillStyle='#2c2138';x.beginPath();
   x.moveTo(958,458);x.quadraticCurveTo(1024,258,1090,458);
   x.quadraticCurveTo(1024,498,958,458);x.closePath();x.fill();
   for(const d of[[-64,-132],[-32,-178],[0,-202],[34,-172],[66,-126]]){
-    const gg=x.createLinearGradient(1024+d[0],458+d[1],1024+d[0],458);
+    if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='#c99a4a'} /* v1231 Kayron throne glow flat under pressure */
+    else{const gg=x.createLinearGradient(1024+d[0],458+d[1],1024+d[0],458);
     gg.addColorStop(0,'#ffe9a8');gg.addColorStop(1,'#6b4e28');
-    x.fillStyle=gg;x.beginPath();
+    x.fillStyle=gg}x.beginPath();
     x.moveTo(1024+d[0]-19,458);x.lineTo(1024+d[0],458+d[1]);x.lineTo(1024+d[0]+19,458);
     x.closePath();x.fill()}
   x.fillStyle='#4a3860';x.fillRect(954,462,140,86);
@@ -12973,6 +12977,89 @@ function kayronArena(){return{y:640,x:1024,f:()=>{
     label(1024,172,'👑 قلب شکاف آسمان — کایرون، نگهبان نهایی تاج خاکستر','#ffd75e',20,true);
 }}}
 const PIL105=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
+/* v1231 rich Sky Rift Heart Kayron final boss arena: rotating
+   rift spiral, crown wings and ash-crown throne kept; heart-farer
+   camp, ash-crown keeper ruins, sky-rift-heart shrine and Kayron
+   watch hut, dense sky pines, shard rocks, crown crystals, rift
+   lanterns and vents as separate depth entities with foundation,
+   contact shadow and exact footprint. Wall gaps, arena south and
+   branch path centres stay open; walls, pillars, throne, boss,
+   vents and landmarks closed. Detail and star ash view only for
+   FPS. Visible designed final boss beside the throne, exact name
+   + health, never name-only. This completes 50/50 rich danger
+   areas in repo. Main painted design persistence, full exact
+   monster bodies/name-shape, sharp DOM plates, no-blur sharp
+   floor, reload gate and FPS caches preserved. */
+function kayronBossGuardian1231(){
+  return{y:560,x:1340,f:()=>{
+    if(typeof livingMonsterDef==='function'&&
+       typeof drawLivingMonster==='function'){
+      drawLivingMonster({def:livingMonsterDef(10,5,9),slot:9,
+        x:1340,y:560,dir:-1,state:'idle',phase:T*.16,alert:0,
+        atkT:0,hpFrac:1});
+    }
+  }};}
+function richSkyRiftHeartDetail1231(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1231 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1280],
+    [1024,1120],[1024,960],[1024,820]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[800,360],[900,340]]);ashPathStones(cam,[[1250,360],[1150,340]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+1231,gy/s+1241),px=gx+26+h*92,py=gy+28+hash(gy,gx+1231)*86;
+    if(((px-1024)/380)**2+((py-574)/170)**2<1)continue; /* arena floor owns the heart */
+    if(h<.30){x.fillStyle='rgba(150,118,190,.42)';x.beginPath();
+      x.ellipse(px,py,66,24,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(230,205,255,.66)';x.lineWidth=2.8;x.lineCap='round';
+      x.beginPath();x.moveTo(px-48,py+6);x.quadraticCurveTo(px,py-14,px+48,py+4);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+10;
+        x.fillStyle=k%2?'#8d6fc0':'#e6ccff';x.beginPath();x.ellipse(mx,my,10,6,k,0,7);x.fill();
+        x.fillStyle='rgba(255,205,120,.9)';x.beginPath();x.arc(mx-3,my-3,2.2,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(120,92,160,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+      x.fillStyle='rgba(255,225,160,.95)';
+      for(let k=0;k<3;k++){x.beginPath();x.arc(px-14+k*14,py-38,3,0,7);x.fill()}
+    }else if(h<.68){x.fillStyle='rgba(90,70,120,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#57466b':'#8d6fc0';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='rgba(255,205,120,.55)';x.lineWidth=3;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(201,168,106,.92)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);x.closePath();x.fill();
+        x.fillStyle='rgba(255,240,210,.95)';x.beginPath();x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(230,205,255,.5)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* star motes, view only */
+    const px=vx+((hash(k,1231)*cam.viewW+T*(42+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,1241)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(230,205,255,.58)':'rgba(255,225,160,.92)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const TREES1231=[[220,320,.95],[360,240,.7],[620,240,.85],[820,240,.65],
+ [1240,240,.65],[1420,240,.85],[1690,180,.7],[1880,320,.9],[240,620,.8],
+ [620,620,.7],[1420,620,.7],[1880,700,.8],[260,980,.65],[1790,980,.65],
+ [240,1180,.75],[1808,1180,.75],[220,1420,.75],[1830,1420,.75],
+ [220,1840,.85],[360,1840,.7],[620,1840,.8],[820,1840,.7],
+ [1240,1840,.7],[1420,1840,.75],[1740,1840,.85],[1880,1760,.7]];
+const ROCKS1231=[[300,980,.6],[1740,980,.6],[300,1500,.6],[1740,1500,.6],
+ [900,1840,.55],[1160,1840,.55],[760,360,.55],[1290,360,.55],
+ [420,980,.55],[1630,980,.6],[640,1760,.5],[1410,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1231=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1180],[1170,1180],[880,820],[1170,820],[360,700],[1690,700],
+ [460,620],[1600,620]];
+const CRYSTALS1231=[[760,1120,.85],[1290,1120,.85],[520,1400,.95],
+ [1528,1400,.9],[300,600,.85],[1750,660,.85],[300,1240,.7],[1750,1240,.7]];
+const CRATE1231=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const VENTS1231=[[520,1480],[1520,1480],[600,1080],[1448,1080]];
+
 const ROCK105=[[340,1540,1.05],[1700,1540,1],[360,440,.9],[1690,440,.9]];
 const CRY105=[[760,1120,.85],[1290,1120,.85]];
 AREAS.z10_5={solids(px,py){
@@ -12980,20 +13067,40 @@ AREAS.z10_5={solids(px,py){
   if(dist(px,py,1024,1780)<62)return true;
   for(const w of WALL105)if(px>w[0]&&px<w[2]&&py>w[1]&&py<w[3])return true;
   for(const p of PIL105)if(dist(px,py,p[0],p[1])<48*p[2])return true;
-  if(dist(px,py,1024,500)<74)return true;
-  if(dist(px,py,520,1480)<50||dist(px,py,1520,1480)<50)return true;
-  for(const c of CRY105)if(dist(px,py,c[0],c[1])<46*c[2])return true;
-  for(const t of ROCK105)if(dist(px,py,t[0],t[1])<54*t[2])return true;
+  if(dist(px,py,1024,500)<74)return true; /* throne */
+  if(dist(px,py,1340,560)<72)return true; /* visible final boss */
+  for(const t of TREES1231)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1231)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1231)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1231)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1231)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const v of VENTS1231)if(dist(px,py,v[0],v[1])<50)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#34253e','rgba(92,66,128,.5)','rgba(64,48,86,.58)',null);
-  starAsh(cam,105);
+  richSkyRiftHeartDetail1231(cam);starAsh(cam,105);
   WALL105.forEach(w=>ents.push(riftWall(w)));
   PIL105.forEach((p,k)=>ents.push(riftPillar(p[0],p[1],p[2],k*1.9)));
-  ents.push(kayronArena(),riftVent(520,1480,2.4),riftVent(1520,1480,4.6),
+  ents.push(kayronArena(),kayronBossGuardian1231(),
     signPost(900,1460,'قلب شکاف آسمان — میدان کایرون ↑'),
-    signPost(1240,1080,'حلقهٔ شکاف ↑'));
-  CRY105.forEach((c,k)=>ents.push(crownCrystal(c[0],c[1],c[2],k*2.6+14)));
-  ROCK105.forEach((t,k)=>ents.push(skyShardRock(t[0],t[1],t[2],k*3.4+15)));
+    signPost(1240,1080,'حلقهٔ شکاف ↑'),
+    signPost(760,1760,'اردوگاه قلب شکاف ←'),
+    signPost(1240,1760,'ویرانهٔ نگهبانان تاج خاکستر →'),
+    signPost(360,620,'زیارتگاه قلب شکاف آسمان ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی کایرون ↑'));
+  TREES1231.forEach((t,k)=>ents.push(skyPine1227(t[0],t[1],t[2],k*1.37+1231)));
+  ROCKS1231.forEach((r,k)=>ents.push(skyShardRock(r[0],r[1],r[2],k+1241)));
+  CRYSTALS1231.forEach((c,k)=>ents.push(crownCrystal(c[0],c[1],c[2],k*2.5+105)));
+  LANTERNS1231.forEach((l,k)=>ents.push(riftLamp1227(l[0],l[1],k*1.7+231)));
+  CRATE1231.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  VENTS1231.forEach((v,k)=>ents.push(riftVent(v[0],v[1],k*1.9+2.4)));
+  ents.push(skyCamp1227('⛺ اردوگاه قلب شکاف'),
+    skyRuins1227('🏛 ویرانهٔ نگهبانان تاج خاکستر'),
+    skyShrine1227('✦ زیارتگاه قلب شکاف آسمان'),
+    skyWatch1227('🛖 کلبهٔ دیده‌بانی کایرون'));
  }};
 
 
