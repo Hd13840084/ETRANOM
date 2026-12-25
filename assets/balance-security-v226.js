@@ -17,14 +17,14 @@ if(changed){hud();save()}return changed}
 setTimeout(sanitizeSaveCaps,1500);
 setInterval(()=>{if(!document.hidden)sanitizeSaveCaps()},60000); /* v317 */
 function avgDamage(att,def,skillMult){const type=att.type==='magic'?'magic':'phys';
-const hit=clamp(att.derived.accuracy-def.derived.dodge,5,99)/100;
+const hit=clamp(att.derived.accuracy-def.derived.dodge,5,97)/100;
 const crit=att.derived.crit/100;
 const raw=(type==='magic'?att.derived.magAtk:att.derived.physAtk)*(skillMult||1);
 const guard=type==='magic'?def.derived.magDef:def.derived.physDef;
 return Math.max(1,raw*100/(100+guard*2.5))*hit*(1+crit*.6)}
 function balanceRow(region){const lv=region*10;
 const boss=monsterStats({region,zi:5,mi:5,lv:lv-2});
-const classes=Object.keys(CLASS_STATS).map(cls=>{
+const classes=CLASS_ORDER.map(cls=>{ /* v1248 hidden class not in balance */
 const hero=classStats(cls,'',lv);
 const dps=avgDamage(hero,boss,1.55);
 const taken=avgDamage(boss,hero,1);

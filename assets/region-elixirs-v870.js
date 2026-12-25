@@ -84,7 +84,7 @@
     let h=IT+'🧪 <b>اکسیر منطقه‌ها</b> — ۱۰ اکسیر واقعی، برای هر '+
       'منطقه یکی؛ در کیف: '+fa(total)+'. ماده همان منطقه دقیق '+
       'مصرف می‌شود و نوشیدن از کیف است.</div>';
-    for(let r=1;r<=10;r++)h+=row870(item870(r),false);
+    for(let r=1;r<=10;r++){const it=item870(r),have=S.loot&&S.loot['r'+r]||0;if(e[it.id]||have)h+=row870(it,false)} /* v1248 forge: owned/in-progress only */
     pn.innerHTML=pn.innerHTML.replace(
       '<div class="row closeRow">',h+'<div class="row closeRow">');
   };

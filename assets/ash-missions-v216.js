@@ -35,9 +35,9 @@ S.missions.streak=Math.max(0,Math.min(3650,Math.floor(S.missions.streak)||0))}
 return S.missions}
 function missionEvent(key,amount){const m=missionState(),n=Math.max(1,Math.min(9,Math.floor(amount)||1));let changed=false;
 for(const q of missionSet(m.day))if(q[0]===key&&(m.prog[key]||0)<q[2]){m.prog[key]=Math.min(q[2],(m.prog[key]||0)+n);changed=true;
-if(m.prog[key]>=q[2])toast('📜 مأموریت روزانه «'+q[1]+'» کامل شد؛ از منو ← دفتر خاکستر جایزه بگیر.')}
+if(m.prog[key]>=q[2])toast('📜 مأموریت روزانه «'+q[1]+'» کامل شد؛ پیش تورن در انجمن جایزه بگیر.')}
 for(const q of missionSet(m.week+9999))if(q[0]===key&&(m.wprog[key]||0)<q[2]*3){const before=m.wprog[key]||0;m.wprog[key]=Math.min(q[2]*3,before+n);changed=true;
-if(before<q[2]*3&&m.wprog[key]>=q[2]*3)toast('📜 مأموریت هفتگی «'+q[1]+'» کامل شد؛ از منو ← دفتر خاکستر جایزه بگیر.')} /* v365 pack victory counts every pack member, capped at the objective */
+if(before<q[2]*3&&m.wprog[key]>=q[2]*3)toast('📜 مأموریت هفتگی «'+q[1]+'» کامل شد؛ پیش تورن در انجمن جایزه بگیر.')} /* v365 pack victory counts every pack member, capped at the objective */
 if(changed)save()}
 function showMissions(){const m=missionState();
 let h='<h2>📜 دفتر خاکستر — مأموریت‌های متنوع</h2><div class="sub">هر روز چهار مأموریت متفاوت از دفتر خاکستر می‌آید و تکرار دیروز نیست؛ دفتر نیمه‌شب به وقت تهران تازه می‌شود. زنجیرهٔ مهر خاکستر: '+fa(m.streak)+' روز — جایزه با زنجیره بیشتر می‌شود.</div>';

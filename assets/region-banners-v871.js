@@ -96,7 +96,7 @@
     let h=IT+'🚩 <b>پرچم منطقه‌ها</b> — ۱۰ پرچم واقعی، برای هر '+
       'منطقه یکی؛ ساخته‌شده: '+fa(owned)+' از ۱۰ و برافراشته: '+
       fa(raised)+'. ماده همان منطقه دقیق مصرف می‌شود.</div>';
-    for(let r=1;r<=10;r++)h+=row871(item871(r),false);
+    for(let r=1;r<=10;r++){const it=item871(r),have=S.loot&&S.loot['r'+r]||0;if(b.owned[it.id]||have)h+=row871(it,false)} /* v1248 forge: owned/in-progress only */
     pn.innerHTML=pn.innerHTML.replace(
       '<div class="row closeRow">',h+'<div class="row closeRow">');
   };

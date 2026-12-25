@@ -171,7 +171,7 @@
           (isEq?'همین حالا پوشیده است.':compare871(it.stats,eq&&eq.stats))+
           '<div class="row"><button class="btn'+(isEq?'':' gold')+
           '" onclick="equipSourceItem828(\''+it.id+'\')">'+
-          (isEq?'پوشیده است':'پوشیدن')+'</button></div></div>';
+          (isEq?'درآوردن':'پوشیدن')+'</button></div></div>';
       }
     }
     return{html,count,types:ownedIds.length};
@@ -341,7 +341,7 @@
       fa(src.types)+' نوع، '+fa(src.count)+' عدد',src.html,true);
     if(gear.count)h+=cat871('🧰','تجهیزات منطقه‌ها',
       fa(gear.count)+' آیتم',gear.html,true);
-    if(cons.types)h+=cat871('🧪','مصرفی',
+    if(cons.types)h+=cat871('🧪','مصرفی و ویژه',
       fa(cons.types)+' نوع، '+fa(cons.totalQty)+' عدد',cons.html,true);
     if(mat.types)h+=cat871('🧺','مواد و غنیمت',
       fa(mat.types)+' نوع، '+fa(mat.totalQty)+' عدد',mat.html,true)+

@@ -13,17 +13,15 @@
     guild:[['showMissions()','📜 دفتر خاکستر — مأموریت‌های روزانه و هفتگی پیش تورن'],
       ['showGuildHalls()','🏰 تالارهای خاکستر انجمن'],
       ['showAchProf()','🏆 تاج دستاورد و حرفه‌های خاکستر']],
-    market:[['showMarket()','🏺 بازار خاکستر رن — خرید و فروش بازیکنان'],
-      ['showMailMountStory()','🕊️ پیک خاکستر — نامه پیش رن']],
+    market:[['showMailMountStory(\'mail\')','🕊️ پیک خاکستر — نامه پیش رن']], /* v1248 market once in base, mail only at Ren */
     stable:[['showCompanion()','🦊 هم‌روح خاکستر پیش میرا'],
-      ['showMailMountStory()','🐴 مرکب و روایت تاج پیش میرا']],
-    arena:[['showEcho()','🌀 نبرد پژواک در تالار نبرد کای']],
+      ['showMailMountStory(\'mount\')','🐴 مرکب‌های روحی پیش میرا']], /* v1248 mount only at Mira */
+    arena:[], /* v1248 echo once in base at Kai */
     smith:[['showWear()','🔨 فرسودگی و تعمیر تجهیزات پیش برام']],
     smelter:[['showWear()','🔨 فرسودگی و تعمیر تجهیزات پیش روها']],
     temple:[['showWorldBoss()','🌋 بیداری خاکستر — باس جهانی پیش سنا'],
-      ['showMailMountStory()','👑 روایت تاج خاکستر پیش سنا']],
+      ['showMailMountStory(\'story\')','👑 روایت تاج خاکستر پیش سنا']], /* v1248 story only at Sena */
     guard:[['showDifficulty()','🌋 ژرفای خاکستر — سختی منطقه‌ها پیش آردن'],
-      ['showBalance()','⚖️ تراز خاکستر — بالانس و امنیت نگهبانی'],
       ['showAdmin()','🛡️ پنل مدیریت خاکستر نگهبانی']],
     inn:[['showOnline()','💬 اجتماع و گفتگوی جهانی در مسافرخانه الا'],
       ['showAudio()','🎵 صدای زنده خاکستر پیش الا']],

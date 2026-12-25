@@ -40,8 +40,11 @@ if(d.run)h+='<div class="item">⚔️ در سیاه‌چال <b>'+DUNGEONS[d.run
 '</b> هستی؛ موج '+fa(d.run.wave)+' از ۶'+
 '<div class="row"><button class="btn gold" onclick="deepWave()">⚔️ موج بعدی</button>'+
 '<button class="btn" onclick="deepAbandon()">رها کردن</button></div></div>';
-h+='<h3>🕳️ سیاه‌چال منطقه‌ها (۶ موج، موج آخر باس)</h3>';
+h+='<h3>🕳️ سیاه‌چال این منطقه (۶ موج، موج آخر باس)</h3>';
+const info1248=typeof sceneInfo==='function'?sceneInfo():null;
+const here1248=info1248&&info1248.kind==='hub'?info1248.r:Math.max(1,Math.min(10,Math.ceil(S.lv/10)));
 DUNGEONS.forEach((g,i)=>{const r=i+1,req=r*10-9,locked=S.lv<req;
+if(r!==here1248&&!(d.run&&d.run.r===r))return; /* v1248 deep gate: this region only */
 h+=IT+g[1]+' <b>'+g[0]+'</b> — منطقه '+fa(r)+' '+REGIONS[r-1].name+' — سطح '+fa(req)+'+'+
 ' — پاک‌سازی: '+fa(d.clears[r]||0)+' — بهترین موج: '+fa(d.best[r]||0)+'/۶'+
 (locked?'<br>🔒 سطح '+fa(req)+' لازم است.':

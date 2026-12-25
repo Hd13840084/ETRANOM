@@ -27,9 +27,13 @@ function showCraft(){if(!S.loot||typeof S.loot!=='object')S.loot={};let h='<h2>�
 const _known841=typeof sourcePackState828==='function'?Object.keys(sourcePackState828().recipes).filter(id=>/^recipe_\d+_\d+_\d+$/.test(id)).length:0; /* v841 locked recipes visible at forge top, not buried below enchant rows */
 h+=IT+'🧺 <b>دستورهای جنگل سوخته</b> — باز: '+fa(_known841)+' از ۲۶۰.'+
 '<div class="row"><button class="btn gold" onclick="showSourcePack828(0)">🧺 دیدن دستورها</button></div></div>';
+let shown1248=0;
 for(let i=0;i<RECIPES.length;i++){const r=RECIPES[i],have=S.loot['r'+r[2]]||0;
+if(!have)continue; /* v1248 forge shows only recipes you have material for */
+shown1248++;
 h+=IT+r[1]+' <b>'+r[0]+'</b> — '+r[6]+'<br>مواد: '+fa(have)+' از '+fa(r[3])+' '+(REGION_LOOT[r[2]-1][1]+' '+REGION_LOOT[r[2]-1][0])+' (منطقه '+fa(r[2])+' — '+REGIONS[r[2]-1].name+')'+
-'<div class="row"><button class="btn gold" onclick="craftItem('+i+')">🔥 ساختن</button></div></div>'}
+(have>=r[3]?'<div class="row"><button class="btn gold" onclick="craftItem('+i+')">🔥 ساختن</button></div>':'<br>مواد کامل نیست.')+'</div>'}
+if(!shown1248)h+=IT+'مواد منطقه نداری؛ از هیولاها ماده بگیر تا دستور ساختش همین‌جا بیاید.</div>';
 h+=IT+'🔮 <b>افسون خاکستر</b> — ۳ ماه‌سرا، شانس ۶۵٪ حمله +۲، شکست ماده را می‌سوزاند'+
 '<div class="row"><button class="btn" onclick="enchantAsh()">🔮 افسون کردن</button></div></div>';
 const cat=cheapestNamedLoot();

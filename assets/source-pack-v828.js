@@ -81,7 +81,7 @@ function renderSourcePack828(){const c=sourceCatalog828;if(!c)return showSourceP
   return IT+(eq?'✅ ':'')+'<b>'+escHtml(it.name)+'</b><br>'+escHtml(it.slot)+' — '+escHtml(it.class_name)+' — '+escHtml(it.rarity)+
    '<br>'+sourceStatsText828(it)+(known?'<br>مواد: '+ing:'<br>🔒 دستور قفل است — '+(r.drop_source_label_fa||'از منبع خودش می‌افتد'))+(owned?'<br>داری: '+fa(owned):'')+
    '<div class="row">'+(known?'<button class="btn'+(ready?' gold':'')+'" onclick="craftSourceItem828(\''+r.id+'\')">🔥 ساختن</button>':'<button class="btn" onclick="toast(\'🔒 این دستور هنوز باز نشده است.\')">🔒 قفل</button>')+
-   (owned?'<button class="btn" onclick="equipSourceItem828(\''+it.id+'\')">'+(eq?'پوشیده است':'پوشیدن')+'</button>':'')+'</div></div>'}).join('');
+   (owned?'<button class="btn" onclick="equipSourceItem828(\''+it.id+'\')">'+(eq?'درآوردن':'پوشیدن')+'</button>':'')+'</div></div>'}).join('');
  const matCount=Object.values(p.mats).reduce((a,v)=>a+v,0),ownedCount=Object.keys(p.owned).length,knownCount=c.recipes.filter(r=>sourceRecipeKnown828(r)).length; /* v841 honest known/locked counts */
  openPanel('<h2>🧺 پک جنگل سوخته — ۲۶۰ آیتم و ۲۶۰ دستور</h2><div class="sub">'+
   (sourceShowAll828?'همه کلاس‌ها':'فقط کلاس تو: '+escHtml(heroClass))+' — دستور باز: '+fa(knownCount)+' — 🔒 قفل: '+fa(c.recipes.length-knownCount)+' — ماده منبع: '+fa(matCount)+' — آیتم ساخته‌شده: '+fa(ownedCount)+' از ۲۶۰ — صفحه '+fa(sourcePage828+1)+' از '+fa(pages)+'</div>'+
@@ -105,8 +105,9 @@ function craftSourceItem828(recipeId){const c=sourceCatalog828;if(!c)return show
 function equipSourceItem828(itemId){const c=sourceCatalog828;if(!c)return showSourcePack828(0);
  const it=c.itemById[itemId],p=sourcePackState828();
  if(!it||!(p.owned[it.id]>0))return toast('این آیتم را نداری؛ اول در کوره بسازش.');
- p.equipped[it.slot]=it.id;refreshHeroStats();hud();save();
- toast('✅ '+it.name+' پوشیده شد.');renderSourcePack828()}
+ const wasEq=p.equipped[it.slot]===it.id;if(wasEq)delete p.equipped[it.slot];else p.equipped[it.slot]=it.id;refreshHeroStats();hud();save();
+ toast(wasEq?'✅ '+it.name+' درآورده شد.':'✅ '+it.name+' پوشیده شد.');
+ if(typeof panelKind486!=='undefined'&&panelKind486==='bag'&&typeof showBag==='function')showBag();else renderSourcePack828()} /* v1248 equip from bag stays in bag, toggle works */
 function sourceBagHtml828(){const p=sourcePackState828();
  const mats=Object.entries(p.mats).filter(([,q])=>q>0);
  const owned=Object.keys(p.owned).filter(id=>p.owned[id]>0).length;

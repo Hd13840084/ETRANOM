@@ -70,31 +70,38 @@ const mailErr=e=>/v222|v358|schema cache|Could not find/.test(String(e&&e.messag
 'صندوق پستی موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.':String(e&&e.message||e).slice(0,120);
 window.__namedMail358={namedAttachment:true,escrow:true,soulShardBound:true};
 function mailNamedOptions(){const rows=Object.entries((S.loot&&S.loot.named)||{}).filter(([,q])=>q>0);window.__mailNamedKeys=rows.map(([n])=>n);return '<option value="-1">بدون غنیمت نام‌دار</option>'+rows.map(([n,q],i)=>'<option value="'+i+'">🎁 '+escHtml(n)+' — داری: '+fa(q)+'</option>').join('')} /* v358 named loot mail attachment, index avoids Persian name in option value */
-async function showMailMountStory(){const m=mountState(),st=storyState();
-let h='<h2>🕊️ پیک خاکستر، مرکب و روایت تاج</h2><div class="sub">'+
-'نامه با پیک خاکستر می‌رود و سکه‌اش نزد پیک امانت است؛ مرکب روحی به جانت بسته است و فروخته نمی‌شود؛ انتخاب داستان برای همیشه روی قهرمانت می‌ماند.</div>'+
-'<h3>✉️ صندوق پستی خاکستر</h3><div id="mailRows"><div class="item">⏳ در حال خواندن نامه‌ها…</div></div>'+
-'<div class="row"><input id="mailHero" class="tin" maxlength="20" placeholder="نام دقیق قهرمان گیرنده">'+
-'<input id="mailCoins" class="tin" type="number" min="0" value="0" aria-label="سکه همراه نامه"></div>'+
-['<div class="row"><input id="mailText" class="tin" maxlength="240" placeholder="متن نامه"></div>',
-'<div class="row"><select id="mailNamed" class="tin" aria-label="غنیمت نام‌دار همراه نامه">'+mailNamedOptions()+'</select>',
-'<input id="mailNamedQty" class="tin" type="number" min="1" max="99" value="1" aria-label="تعداد غنیمت نام‌دار">',
-'<button class="btn gold fx" onclick="sendMail()">🕊️ فرستادن با پیک</button></div>',
-'<div class="sub">غنیمت نام‌دار انتخاب‌شده نزد پیک امانت می‌شود و فقط گیرنده می‌تواند بگیرد؛ 💎 تکه روح به روحت بسته است و با نامه نمی‌رود.</div>'].join('');
-h+='<h3>🐴 مرکب‌های روحی</h3>';
-Object.entries(MOUNTS).forEach(([k,v])=>{const owned=m.owned[k],eq=m.equipped===k;
-h+=IT+mountSprite(k)+'<b>'+v[1]+'</b> — '+v[4]+(mountDef(k)?'<br>پیکر روحی از '+REGIONS[mountDef(k).region-1].name:'')+(eq?'<br>✅ سوار همین مرکبی.':
-owned?'<div class="row"><button class="btn gold" onclick="equipMount(\''+k+'\')">سوار شدن</button></div>':
-'<div class="row"><button class="btn gold" onclick="buyMount(\''+k+'\')">پیمان روحی 🪙 '+fa(v[2])+'</button></div>')+'</div>'});
-if(m.equipped)h+='<div class="row"><button class="btn" onclick="equipMount(null)">پیاده شدن</button></div>';
-h+='<h3>📖 روایت تاج خاکستر</h3>';
-STORY.forEach((ch,i)=>{const req=i*10+1,locked=S.lv<req,choice=st.choices[i];
-h+=IT+'<b>'+ch[0]+'</b> — سطح '+fa(req)+'+<br>'+ch[1]+
-(choice!==undefined?'<br>✅ انتخاب تو: '+(choice?ch[3]:ch[2]):
-locked?'<br>🔒 سطح '+fa(req)+' لازم است.':
-'<div class="row"><button class="btn" onclick="storyChoose('+i+',0)">'+ch[2]+'</button>'+
-'<button class="btn gold" onclick="storyChoose('+i+',1)">'+ch[3]+'</button></div>')+'</div>'});
-openPanel(h+closeBtn,'mail');loadMail()} /* v493 mail panel identity */
+let mailContext1248='mail';
+async function showMailMountStory(context){ /* v1248 one system per NPC: mail Ren, mount Mira, story Sena */
+if(['mail','mount','story'].includes(context))mailContext1248=context;
+const ctx=mailContext1248,m=mountState(),st=storyState();
+let h='';
+if(ctx==='mail'){
+ h='<h2>🕊️ پیک خاکستر — نامه پیش رن</h2><div class="sub">سکه و غنیمت همراه نامه نزد پیک امانت است.</div>'+
+ '<h3>✉️ صندوق پستی</h3><div id="mailRows"><div class="item">⏳ در حال خواندن نامه‌ها…</div></div>'+
+ '<div class="row"><input id="mailHero" class="tin" maxlength="20" placeholder="نام دقیق قهرمان گیرنده">'+
+ '<input id="mailCoins" class="tin" type="number" min="0" value="0" aria-label="سکه همراه نامه"></div>'+
+ ['<div class="row"><input id="mailText" class="tin" maxlength="240" placeholder="متن نامه"></div>',
+ '<div class="row"><select id="mailNamed" class="tin" aria-label="غنیمت نام‌دار همراه نامه">'+mailNamedOptions()+'</select>',
+ '<input id="mailNamedQty" class="tin" type="number" min="1" max="99" value="1" aria-label="تعداد غنیمت نام‌دار">',
+ '<button class="btn gold fx" onclick="sendMail()">🕊️ فرستادن با پیک</button></div>'].join('');
+}else if(ctx==='mount'){
+ h='<h2>🐴 مرکب‌های روحی پیش میرا</h2>';
+ Object.entries(MOUNTS).forEach(([k,v])=>{const owned=m.owned[k],eq=m.equipped===k;
+ h+=IT+mountSprite(k)+'<b>'+v[1]+'</b> — '+v[4]+(eq?'<br>✅ سوار همین مرکبی.':
+ owned?'<div class="row"><button class="btn gold" onclick="equipMount(\''+k+'\')">سوار شدن</button></div>':
+ '<div class="row"><button class="btn gold" onclick="buyMount(\''+k+'\')">پیمان روحی 🪙 '+fa(v[2])+'</button></div>')+'</div>'});
+ if(m.equipped)h+='<div class="row"><button class="btn" onclick="equipMount(null)">پیاده شدن</button></div>';
+}else{
+ const done=Object.keys(st.choices).length,next=STORY.findIndex((ch,i)=>st.choices[i]===undefined);
+ h='<h2>👑 روایت تاج خاکستر پیش سنا</h2><div class="sub">فصل‌های کامل‌شده: '+fa(done)+' از ۱۰ — انتخاب هر فصل همیشگی است.</div>';
+ if(next<0)h+=IT+'🏆 هر ۱۰ فصل روایت کامل شده است.</div>';
+ else{const ch=STORY[next],req=next*10+1,locked=S.lv<req;
+  h+=IT+'<b>'+ch[0]+'</b> — سطح '+fa(req)+'+<br>'+ch[1]+
+  (locked?'<br>🔒 سطح '+fa(req)+' لازم است.':
+  '<div class="row"><button class="btn" onclick="storyChoose('+next+',0)">'+ch[2]+'</button>'+
+  '<button class="btn gold" onclick="storyChoose('+next+',1)">'+ch[3]+'</button></div>')+'</div>'}
+}
+openPanel(h+closeBtn,'mail');if(ctx==='mail')loadMail()}
 async function loadMail(){const el=document.getElementById('mailRows');if(!el)return;const tok486=panelToken486('mail'); /* v493 mail reply identity */
 if(!supabase||!currentUser){el.innerHTML='<div class="item">برای صندوق پستی باید آنلاین و وارد حساب باشی.</div>';return}
 try{const{data,error}=await supabase.rpc('etranom_v222_mail_list');
@@ -122,7 +129,7 @@ try{const{data,error}=await supabase.rpc('etranom_mail_send_v358',
 p_item:namedName?'named:'+namedName:null,p_qty:namedQty});if(error)throw error;if(!accountCurrent502(tok486.user))return; /* v505 stale mail-send state dropped */
 if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
 else if(data&&isFinite(data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));hud();save();
-toast('🕊️ پیک خاکستر نامه را برد'+(namedName?'؛ 🎁 «'+namedName+'» × '+fa(namedQty)+' نزد پیک امانت شد.':'.'));if(panelCurrent486(tok486))showMailMountStory()}
+toast('🕊️ پیک خاکستر نامه را برد'+(namedName?'؛ 🎁 «'+namedName+'» × '+fa(namedQty)+' نزد پیک امانت شد.':'.'));if(panelCurrent486(tok486))showMailMountStory('mail')}
 catch(e){if(accountCurrent502(tok486.user))toast('🕊️ نامه نرفت: '+mailErr(e))}} /* v358/v505 */
 function claimMailIdx(i){const id=(window.__mailIds||[])[i];if(id)claimMail(id);else toast('این نامه دیگر در صندوق نیست.')} /* v384/v446 claim feedback */
 async function claimMail(id){const tok486=panelToken486('mail');const row= /* v493 mail claim identity */(window.__mailRows||[]).find(r=>r&&r.id===id),rowCoins=row?Math.max(0,Math.min(999999999,Math.floor(row.coins)||0)):0,rowName=row&&row.item_key?String(row.item_key).replace(/^named:/,'').slice(0,80):null,rowQty=rowName?Math.max(1,Math.min(99,Math.floor(row.item_qty)||1)):0;
@@ -133,18 +140,18 @@ supabase.rpc('etranom_mail_claim_v358',{p_mail_id:id});if(error)throw error;if(!
 if(data&&data.state&&typeof mktApply==='function')mktApply({state:data.state});
 else if(data&&isFinite(data.coins))S.coins=Math.max(0,Math.min(999999999,Math.floor(data.coins)));hud();save();
 const coinsGot=Math.max(0,(S.coins||0)-coinsBefore); /* v447 honest mail claim amount */
-toast('✉️ نامه گرفته شد'+(coinsGot?'؛ 🪙 +'+fa(coinsGot):'')+(data&&data.item_key?'؛ 🎁 «'+String(data.item_key).replace(/^named:/,'')+'» × '+fa(Math.max(1,Math.min(99,Math.floor(data.item_qty)||1)))+' وارد کوله شد.':'.'));if(panelCurrent486(tok486))showMailMountStory()}
+toast('✉️ نامه گرفته شد'+(coinsGot?'؛ 🪙 +'+fa(coinsGot):'')+(data&&data.item_key?'؛ 🎁 «'+String(data.item_key).replace(/^named:/,'')+'» × '+fa(Math.max(1,Math.min(99,Math.floor(data.item_qty)||1)))+' وارد کوله شد.':'.'));if(panelCurrent486(tok486))showMailMountStory('mail')}
 catch(e){if(accountCurrent502(tok486.user))toast('✉️ نامه گرفته نشد: '+mailErr(e))}} /* v358/v505 */
 function buyMount(k){const m=mountState(),v=MOUNTS[k];if(!v)return toast('این مرکب وجود ندارد.');if(m.owned[k])return toast('این مرکب همین حالا مال توست؛ سکه هدر نمی‌رود.'); /* v439 mount feedback, no silent no-op */
 if(S.coins<v[2])return toast('🪙 سکه‌ات برای پیمان این مرکب کم است.');
 S.coins-=v[2];m.owned[k]=Date.now();m.equipped=k;syncMountTimer();
 hud();save();toast(v[0]+' '+v[1]+' به روحت بسته شد و سوارش شدی.');
-showMailMountStory()}
+showMailMountStory('mount')}
 function equipMount(k){const m=mountState();if(k&&!m.owned[k])return toast('این مرکب را نداری؛ اول پیمانش را ببند.'); /* v439 equip feedback */
 m.equipped=k&&m.owned[k]?k:null;
 syncMountTimer();hud();save();
 toast(m.equipped?MOUNTS[k][0]+' سوار '+MOUNTS[k][1]+' شدی.':'پیاده شدی.');
-showMailMountStory()}
+showMailMountStory('mount')}
 function storyChoose(i,choice){if(!Number.isInteger(i)||i<0||i>=STORY.length||(choice!==0&&choice!==1))return toast('این فصل روایت وجود ندارد.');const st=storyState(); /* v404 story guard, v446 invalid feedback */
 if(st.choices[i]!==undefined||S.lv<i*10+1)return toast('این فصل آماده انتخاب نیست.');
 const sideFull=choice?(S.ashBond||0)>=100000:!!(S.deep&&(S.deep.depth||0)>=1000000);
@@ -153,8 +160,8 @@ st.choices[i]=choice;const coins=Math.min(200+i*200,Math.max(0,999999999-(S.coin
 let sideGot=0;if(choice){sideGot=Math.min(2,Math.max(0,100000-(S.ashBond||0)));S.ashBond=Math.min(100000,(S.ashBond||0)+sideGot)}else{if(!S.deep||typeof S.deep!=='object')S.deep={depth:0};sideGot=Math.min(1,Math.max(0,1000000-(S.deep.depth||0)));S.deep.depth=Math.min(1000000,(S.deep.depth||0)+sideGot)}
 const xpGot=gainXp(100+i*50);hud();save(); /* v535 story xp actual even at level 100 until xp cap */
 toast('📖 فصل ثبت شد؛ 🪙 +'+fa(coins)+(xpGot?' و ⭐ +'+fa(xpGot):'')+(choice?' و پیوند خاکستر +'+fa(sideGot):' و ژرفا +'+fa(sideGot)));
-showMailMountStory()}
+showMailMountStory('story')}
 
 /* v654 mail panel always opens: mount/story fault falls back to mailbox */
 const _showMailMountStory654=showMailMountStory;
-showMailMountStory=async function(){try{await _showMailMountStory654()}catch(e){openPanel('<h2>🕊️ پیک خاکستر</h2><div class="sub">صندوق پستی خاکستر؛ نامه و سکه همراه نزد پیک امانت است.</div><h3>✉️ صندوق پستی</h3><div id="mailRows"><div class="item">⏳ در حال خواندن نامه‌ها…</div></div><div class="row"><input id="mailHero" class="tin" maxlength="20" placeholder="نام دقیق قهرمان گیرنده"><input id="mailCoins" class="tin" type="number" min="0" value="0"></div><div class="row"><input id="mailText" class="tin" maxlength="240" placeholder="متن نامه"><button class="btn gold fx" onclick="sendMail()">🕊️ فرستادن با پیک</button></div>'+closeBtn,'mail');loadMail()}};
+showMailMountStory=async function(context){try{await _showMailMountStory654(context)}catch(e){openPanel('<h2>🕊️ پیک خاکستر</h2><div class="sub">صندوق پستی خاکستر؛ نامه و سکه همراه نزد پیک امانت است.</div><h3>✉️ صندوق پستی</h3><div id="mailRows"><div class="item">⏳ در حال خواندن نامه‌ها…</div></div><div class="row"><input id="mailHero" class="tin" maxlength="20" placeholder="نام دقیق قهرمان گیرنده"><input id="mailCoins" class="tin" type="number" min="0" value="0"></div><div class="row"><input id="mailText" class="tin" maxlength="240" placeholder="متن نامه"><button class="btn gold fx" onclick="sendMail()">🕊️ فرستادن با پیک</button></div>'+closeBtn,'mail');loadMail()}};

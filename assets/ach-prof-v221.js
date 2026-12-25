@@ -56,7 +56,12 @@ let h='<h2>🏆 تاج دستاورد و حرفه‌های خاکستر</h2><div
 'پیروزی: '+fa(c.wins)+' — باس و مینی‌باس: '+fa(c.bosses)+
 ' — رویداد مأموریت: '+fa(c.events)+' — غنیمت نام‌دار متفاوت: 🎁 '+fa(namedDistinctCount())+' — توان حرفه: ⚡ '+fa(S.profVigor)+'/۱۰۰'+
 '<br>حرفه‌های اترانوم حافظه خاکستر دارند: هر سطح حرفه پیوند خاکستر و ژرفا را هم جلو می‌برد.</div><h3>🏆 دستاوردها</h3>';
-ACHIEVEMENTS.forEach(a=>{const cur=a[4](c),done=cur>=a[5],claimed=S.ach[a[0]];
+const achRows1248=ACHIEVEMENTS.map(a=>({a,cur:a[4](c),done:a[4](c)>=a[5],claimed:S.ach[a[0]]}));
+const achShow1248=[...achRows1248.filter(x=>x.done&&!x.claimed),
+ ...achRows1248.filter(x=>!x.done).sort((x,y)=>(y.cur/y.a[5])-(x.cur/x.a[5])).slice(0,3)];
+const achClaimed1248=achRows1248.filter(x=>x.claimed).length;
+if(achClaimed1248)h+='<div class="sub">✅ پاداش گرفته‌شده: '+fa(achClaimed1248)+' از '+fa(ACHIEVEMENTS.length)+'</div>';
+achShow1248.forEach(({a,cur,done,claimed})=>{ /* v1248 claimable + nearest only */
 h+=IT+a[1]+' <b>'+a[2]+'</b> — '+a[3]+' — '+fa(Math.min(cur,a[5]))+'/'+fa(a[5])+
 (claimed?'<br>✅ پاداش گرفته شده.':done?
 '<div class="row"><button class="btn gold" onclick="claimAch(\''+a[0]+'\')">گرفتن 🪙 '+fa(a[6])+'</button></div>':

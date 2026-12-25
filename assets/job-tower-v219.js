@@ -19,7 +19,7 @@ t.choices.forEach((c,i)=>{h+=IT+c[0]+' '+c[1]+' — +'+fa(c[3])+' '+STAT_DEFS[c[
 '<div class="row"><button class="btn gold" onclick="towerPick('+i+')">انتخاب</button></div></div>'})}
 else if(t.floor>=10){const sug=towerSuggest();
 h+='<div class="item"><b>پیشنهاد برج برای شغل تازه:</b></div>';
-sug.forEach(cls=>{h+=IT+CLASS_STATS[cls].icon+' <b>'+CLASS_STATS[cls].name+'</b> — '+CLASS_STATS[cls].desc+
+sug.forEach(cls=>{h+=IT+CLASS_STATS[cls].icon+' <b>'+CLASS_STATS[cls].name+'</b> — '+(CLASS_INFO[cls]?CLASS_INFO[cls].desc:'') /* v1248 no undefined in tower */+
 '<div class="row"><button class="btn gold" onclick="towerChangeJob(\''+cls+'\')">شدن '+CLASS_STATS[cls].name+'</button></div></div>'});
 h+='<div class="row"><button class="btn" onclick="towerChangeJob(null)">همین شغل می‌مانم</button></div>'}
 else if(S.lv<t.lockUntil)h+='<div class="sub">🔒 برج تا سطح '+fa(t.lockUntil)+' قفل است.</div>';
@@ -54,7 +54,7 @@ spi:['priest','shaman'],vit:['warrior','monk'],acc:['gunner','ranger'],spd:['ass
 const out=[];for(const k of top)for(const c of(map[k]||[]))if(!out.includes(c)&&c!==S.cls)out.push(c);
 return out.slice(0,3).length?out.slice(0,3):['warrior','wizard','ranger'].filter(c=>c!==S.cls).slice(0,2)} /* v445 fallback never suggests current class */
 function towerChangeJob(cls){const t=towerState();if(t.choices||t.floor<10)return toast('اول هر ۱۰ طبقه برج را تمام کن.');if(cls&&cls===S.cls)cls=null; /* v445 same class = stay, spec never wiped */ if(cls&&!towerSuggest().includes(cls))return toast('این شغل پیشنهاد برج نیست.'); /* v398 job change only at top, suggested classes only */
-if(cls){S.cls=cls;S.spec=null;refreshHeroStats();S.hp=maxHp();S.mp=maxMp();
+if(cls){S.cls=cls;S.spec=''; /* v1248 spec reset is empty string like save */refreshHeroStats();S.hp=maxHp();S.mp=maxMp();
 toast('🗼 شغلت عوض شد؛ حالا '+CLASS_STATS[cls].name+' هستی!')}
 else toast('🗼 همین شغل ماندی.');
 t.floor=0;t.stats={};t.choices=null;t.lockUntil=Math.min(100,S.lv+20); /* v423 20-level lock, never past cap */hud();save();showTower()}

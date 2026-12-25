@@ -54,7 +54,7 @@
       return toast('آموزش مرکب با ۱۰ پیروزی باز می‌شود؛ پیروزی فعلی '+fa(wins889())+' است.');
     m.training889=id;save();beep(940);
     toast(PATHS889[id].icon+' '+PATHS889[id].name+' برای '+MOUNTS[m.equipped][1]+' برگزیده شد.');
-    showMailMountStory();
+    showMailMountStory('mount');
   };
   function html889(){
     const m=mountState(),p=sanitize889(),tier=tier889(wins889());
@@ -73,13 +73,14 @@
     return h+'</div></div>';
   }
   const prevShow889=showMailMountStory;
-  showMailMountStory=async function(){
-    await prevShow889();
-    const pn=$('panel');if(!pn||!Object.keys(mountState().owned||{}).length)return;
+  showMailMountStory=async function(context){ /* v1248 training only in mount panel at Mira */
+    await prevShow889(context);
+    if(context&&context!=='mount')return;
+    const pn=$('panel');if(!pn||!pn.innerHTML.includes('مرکب‌های روحی پیش میرا')||!Object.keys(mountState().owned||{}).length)return;
     if(pn.innerHTML.includes('آموزش مرکب روحی'))return;
     pn.innerHTML=pn.innerHTML.replace(
-      '<h3>📖 روایت تاج خاکستر</h3>',
-      html889()+'<h3>📖 روایت تاج خاکستر</h3>');
+      '<div class="row closeRow">',
+      html889()+'<div class="row closeRow">');
   };
   sanitize889();
   window.__mountTraining889={paths:3,unlockWins:10,

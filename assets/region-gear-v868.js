@@ -110,7 +110,8 @@
     refreshHeroStats();hud();save();
     toast(it.icon+' '+it.name+(g.equipped[it.slot]===id?
       ' پوشیده شد.':' درآورده شد.'));
-    if(typeof showCraft==='function')showCraft();
+    if(typeof panelKind486!=='undefined'&&panelKind486==='bag'&&typeof showBag==='function')showBag();
+    else if(typeof showCraft==='function')showCraft(); /* v1248 equip from bag stays in bag */
   };
   const prevShowCraft868=showCraft;
   showCraft=function(){
@@ -120,7 +121,7 @@
     let h=IT+'🧰 <b>ست تجهیزات منطقه‌ها</b> — ۳۰ آیتم واقعی: برای هر '+
       'منطقه سلاح، زره و نشان؛ ساخته‌شده: '+fa(owned)+' از ۳۰. '+
       'نشان هر منطقه دراپ نام‌دار باس همان منطقه را هم می‌خواهد.</div>';
-    for(const it of all868())h+=row868(it);
+    for(const it of all868()){const have=S.loot&&S.loot['r'+it.r]||0;if(g.owned[it.id]||have)h+=row868(it)} /* v1248 forge: owned/in-progress only */
     pn.innerHTML=pn.innerHTML.replace(
       '<div class="row closeRow">',h+'<div class="row closeRow">');
   };
