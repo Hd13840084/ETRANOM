@@ -254,9 +254,15 @@
       if(!rp._ent1039)rp._ent1039={y:rp.y,x:rp.x,player1247:true,f:()=>drawRemotePlayer(rp)};
       rp._ent1039.x=rp.x;rp._ent1039.y=rp.y;ents.push(rp._ent1039)}
     heroEnt1039.x=hero.x;heroEnt1039.y=hero.y;heroEnt1039.player1247=true;ents.push(heroEnt1039);
-    compEnt1039.x=hero.x;
-    compEnt1039.y=(compPos?compPos.y:hero.y+16);compEnt1039.player1247=true;
-    ents.push(compEnt1039);return ents}
+    /* v1249 no phantom companion entity: it forced front-piece
+       redraws and a draw call for players with no companion/mount */
+    if((typeof companionInfo==='function'&&companionInfo())||
+       (S.mountRental&&S.mountRental.until>Date.now())||
+       (S.mounts&&S.mounts.equipped)){
+      compEnt1039.x=hero.x;
+      compEnt1039.y=(compPos?compPos.y:hero.y+16);
+      compEnt1039.player1247=true;ents.push(compEnt1039)}
+    return ents}
   const staticEnts1039={};
   function cachedStatic1039(key,build){
     if(!staticEnts1039[key]){
@@ -316,20 +322,26 @@
       x.drawImage(layer,ix0,iy0,ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
     x.imageSmoothingEnabled=true;
     living.sort((a,b)=>a.y-b.y);
-    const vy0=cam.y-cam.viewH/2-520,vy1=cam.y+cam.viewH/2+260;
-    const vx0=cam.x-cam.viewW/2-420,vx1=cam.x+cam.viewW/2+420;
+    /* v1249 tight cull: the old +-420/520 margin drew most of
+       the city's NPC/cat bodies every frame even off-screen */
+    const vy0=cam.y-cam.viewH/2-170,vy1=cam.y+cam.viewH/2+90;
+    const vx0=cam.x-cam.viewW/2-150,vx1=cam.x+cam.viewW/2+150;
     for(const e of living)
       if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
-    /* front pieces only: base south of a living body inside
-       their footprint redraw over it (depth + hero fade) */
+    /* v1249 front piece redraw is CLIPPED to the hero's own
+       bounds: whole-piece alpha redraw showed the piece mask
+       as green/red debug rectangles at Mira and buried the
+       hero behind the market stall. Clipped, the building
+       fades only over the hero body and he stays readable. */
     let front1245=0;
     for(const e of ents){
-      if(!e.front1247)continue; /* v1247 FPS root: every NPC/cat near a piece re-blitted full buildings over the static layer each frame (city e165); front redraw only for player bodies behind real building pieces */
+      if(!e.front1247)continue;
       const hw=(e.w||0)/2,hh=e.h||0;
       if(!(e.y>vy0&&e.y-hh<vy1&&e.x+hw>vx0&&e.x-hw<vx1))continue;
-      for(const l of living){
-        if(l.player1247&&e.y>l.y&&l.y>e.y-hh&&Math.abs(l.x-e.x)<hw){
-          e.f();front1245++;break}}
+      if(e.y>hero.y&&hero.y>e.y-hh&&Math.abs(hero.x-e.x)<hw){
+        x.save();x.beginPath();
+        x.rect(hero.x-78,hero.y-150,156,168);x.clip();
+        e.f();x.restore();front1245++}
     }
     if(window.__staticLayer1245)
       window.__staticLayer1245.front=front1245;
@@ -705,8 +717,7 @@
     const key=fs+'|'+Math.round(w)+'x'+Math.round(h)+'|'+
       (acc||'')+'|'+s1047+'|'+text;
     let c=labelSpriteCache1047.get(key);
-    if(c){labelSpriteCache1047.delete(key);
-      labelSpriteCache1047.set(key,c);return c}
+    if(c)return c; /* v1249 no LRU delete/set churn per plate per frame */
     c=document.createElement('canvas');
     c.width=Math.ceil(w*s1047);c.height=Math.ceil(h*s1047);
     const g=c.getContext('2d');
@@ -729,7 +740,7 @@
     const cam=camera(),placed=flushLabels._placed1041||(flushLabels._placed1041=[]);placed.length=0;
     const heroName=(typeof profileName!=='undefined'&&profileName)||
       S.heroName||'قهرمان';
-    let cats=labelQueue.filter(l=>l.text.includes('گربه'));
+    let cats=labelQueue.filter(l=>['پشمک','برفی','زغالی','عسلی','نقره‌ای','دودی'].includes(l.text)); /* v1249 cats have own names since v1247; nearest-cat rule follows them */
     const nearestCat=cats.sort((a,b)=>a.d-b.d)[0];
     const seen929=flushLabels._seen1041||(flushLabels._seen1041=new Set());
     seen929.clear();
@@ -739,7 +750,7 @@
       const k=l.text+'|'+Math.round(l.px/4)+'|'+Math.round(l.py/4);
       if(seen929.has(k))continue;seen929.add(k);
       if(!((l.d<620||l.text===heroName)&&
-        (!l.text.includes('گربه')||l===nearestCat)))continue;
+        (!['پشمک','برفی','زغالی','عسلی','نقره‌ای','دودی'].includes(l.text)||l===nearestCat)))continue;
       labelQueue[write1041++]=l}
     labelQueue.length=write1041;
     labelQueue.sort((a,b)=>(b.text===heroName)-(a.text===heroName)||

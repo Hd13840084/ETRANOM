@@ -22,7 +22,7 @@ function diffDropMult828(){return S.difficulty==='hell'?2.25:S.difficulty==='har
 function sourcePackRoll828(mob,rank){const out=[];if(!mob||mob.region!==1||!mob.zi)return out;
  const p=sourcePackState828(),area=SOURCE_MAT_BY_AREA828[mob.zi-1]||[];
  const defs=[mob.def,...(mob.packMateDefs||[])];
- defs.forEach((d,idx)=>{const slot=idx===0?(mob.mi||0):(d&&Number.isInteger(d.slot)?d.slot:(mob.mi||0));
+ defs.forEach((d,idx)=>{const slot=d&&Number.isInteger(d.slot)?d.slot:(mob.mi===5?9:mob.mi===4?8:(mob.mi||0)); /* v1249 extra species dropped area-slot-0 material because battle mi is 0 for slots 4-7; body slot is identity */
   const mats=area[Math.min(slot,area.length-1)]||[];
   for(const id of mats){const base=rank==='boss'||rank==='miniboss'?.3:.3;
    const chance=Math.min(1,base*diffDropMult828());

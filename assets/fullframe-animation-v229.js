@@ -73,12 +73,13 @@ function drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,sty
   const bpw1229=((typeof viewBox!=='undefined'&&viewBox&&viewBox.z)||1)*
     ((typeof DPR!=='undefined'&&DPR)||1);
   const bs1229=1; /* v1232 live v1231 e spikes 22-57 once115 + centre soft: backing-scale bucket flips (.5/.75/1) invalidated every band canvas at once and rebuilt in bursts; band cache is always full-res sharp, one key per body/phase */
-  const key=(img.src||'')+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+
+  if(!img._bid1249)img._bid1249=(window.__bid1249=(window.__bid1249||0)+1);
+  const key=img._bid1249+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+ /* v1249 short numeric body key, no long src string per body per frame */
     qw1228+'|'+qh1228+'|'+ph16+'|'+(moving?1:0)+
     (run?1:0)+'|'+leanQ1193+'|'+style+'|'+groundQ1193+'|'+bs1229;
   let cv=_bodyBandCache1180.get(key);
   const prof1228=window.__bandProfile1228||(window.__bandProfile1228={builds:0,hits:0});
-  if(cv){prof1228.hits++;_bodyBandCache1180.delete(key);_bodyBandCache1180.set(key,cv)}
+  if(cv)prof1228.hits++; /* v1249 no LRU delete/set churn per body per frame */
   if(!cv){/* v1232 entity spike root: entering a crowd built a burst
      of 16-band canvases in one frame (e115). At most 2 builds per
      16ms; excess misses draw the exact bands direct (no canvas

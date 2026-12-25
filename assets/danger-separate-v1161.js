@@ -13648,7 +13648,7 @@ function skyChest1233(){
       BTN+'closePanel()">بستن</button>','skyChest');
   q.chestCycle=o.cycle;
   S.loot=S.loot||{};S.loot.shard=(S.loot.shard||0)+1;
-  const coins=120+S.lv*4;S.coins+=coins;save();hud();beep(990);
+  const coins=coinGot(120+S.lv*4);S.coins=Math.min(999999999,(S.coins||0)+coins); /* v1249 sky coins capped */save();hud();beep(990);
   openPanel('<h2>✨ صندوق ستارهٔ مخفی</h2><div class="sub">'+
     'یک خرده‌ستاره و '+fa(coins)+' سکه پیدا کردی. صندوق هر دورِ جزیره یک بار پر می‌شود.</div>'+
     BTN+'closePanel()">بستن</button>','skyChest');
@@ -13659,7 +13659,7 @@ function skyLantern1233(i){
   q.lanterns.push(i);beep(880);
   if(q.lanterns.length>=3&&q.rewardCycle!==o.cycle){
     q.rewardCycle=o.cycle;q.lanterns=[];
-    const coins=200+S.lv*6;S.coins+=coins;gainXp(120);save();hud();
+    const coins=coinGot(200+S.lv*6);S.coins=Math.min(999999999,(S.coins||0)+coins);gainXp(120);save();hud();
     toast('🏮 هر سه فانوس روشن شد! پاداش نگهبان: '+fa(coins)+' سکه و ۱۲۰ تجربه.');
   }else{save();toast('🏮 فانوس آسمانی روشن شد ('+fa(q.lanterns.length)+' از ۳).')}
 }
@@ -14854,7 +14854,7 @@ function chestPanel4(l){
     BTN+'closePanel()\">بستن</button>','skyChest4');
   q.chests1234[key]=1;S.loot=S.loot||{};S.loot.named=S.loot.named||{};
   S.loot.named[l.loot]=(S.loot.named[l.loot]||0)+1;
-  const coins=250+l.r*120+l.a*60;S.coins+=coins;save();hud();beep(990);
+  const coins=coinGot(250+l.r*120+l.a*60);S.coins=Math.min(999999999,(S.coins||0)+coins);save();hud();beep(990);
   openPanel('<h2>✨ صندوق پنهان '+l.title+'</h2><div class="sub">گنج پنهان «'+
     l.loot+'» و '+fa(coins)+' سکه پیدا کردی.</div>'+
     BTN+'closePanel()\">بستن</button>','skyChest4');
@@ -14872,7 +14872,7 @@ function missionPanel4(l){
   if(kills<need)return openPanel('<h2>📜 مأموریت '+l.title+'</h2><div class="sub">'+
     l.mission+' پیشرفت: '+fa(kills)+' از '+fa(need)+'.</div>'+
     BTN+'closePanel()\">بستن</button>','skyMission4');
-  q.missions1234[key]='done';S.coins+=400;gainXp(200);save();hud();beep(990);
+  q.missions1234[key]='done';S.coins=Math.min(999999999,(S.coins||0)+coinGot(400));gainXp(200);save();hud();beep(990);
   openPanel('<h2>🏆 مأموریت تمام شد</h2><div class="sub">'+l.title+
     ': ۴۰۰ سکه و ۲۰۰ تجربه گرفتی.</div>'+BTN+'closePanel()\">بستن</button>','skyMission4');
 }
@@ -15283,7 +15283,7 @@ function chestPanel5(l){
     BTN+'closePanel()">بستن</button>','skyChest5');
   q.chests1234[key]=1;S.loot=S.loot||{};S.loot.named=S.loot.named||{};
   S.loot.named[l.loot]=(S.loot.named[l.loot]||0)+1;
-  const coins=250+l.r*120+l.a*60;S.coins+=coins;save();hud();beep(990);
+  const coins=coinGot(250+l.r*120+l.a*60);S.coins=Math.min(999999999,(S.coins||0)+coins);save();hud();beep(990);
   openPanel('<h2>✨ صندوق پنهان '+l.title+'</h2><div class="sub">گنج پنهان «'+
     l.loot+'» و '+fa(coins)+' سکه پیدا کردی.</div>'+
     BTN+'closePanel()">بستن</button>','skyChest5');
@@ -15300,7 +15300,7 @@ function missionPanel5(l){
   if(kills<3)return openPanel('<h2>📜 مأموریت '+l.title+'</h2><div class="sub">'+
     l.mission+' پیشرفت: '+fa(kills)+' از ۳.</div>'+
     BTN+'closePanel()">بستن</button>','skyMission5');
-  q.missions1234[key]='done';S.coins+=400;gainXp(200);save();hud();beep(990);
+  q.missions1234[key]='done';S.coins=Math.min(999999999,(S.coins||0)+coinGot(400));gainXp(200);save();hud();beep(990);
   openPanel('<h2>🏆 مأموریت تمام شد</h2><div class="sub">'+l.title+
     ': ۴۰۰ سکه و ۲۰۰ تجربه گرفتی.</div>'+BTN+'closePanel()">بستن</button>','skyMission5');
 }
@@ -15782,9 +15782,9 @@ function chestPanel6(l){
   S.loot.named[l.loot]=(S.loot.named[l.loot]||0)+1;
   /* top-tier endgame loot: scaled coins + permanent atk/def,
      secret-king gem is the best single chest in the game */
-  const coins=600+l.r*300+l.a*120;
+  const coins=coinGot(600+l.r*300+l.a*120);
   const bonus=(l.r===6&&l.a===4)?5:2;
-  S.coins+=coins;S.atkBonus=(S.atkBonus||0)+bonus;
+  S.coins=Math.min(999999999,(S.coins||0)+coins);S.atkBonus=(S.atkBonus||0)+bonus;
   S.defBonus=(S.defBonus||0)+bonus;save();hud();beep(990);
   openPanel('<h2>✨ صندوق پنهان '+l.title+'</h2><div class="sub">گنج پنهان «'+
     l.loot+'» و '+fa(coins)+' سکه پیدا کردی؛ حمله و دفاعت برای همیشه +'+
@@ -15803,7 +15803,7 @@ function missionPanel6(l){
   if(kills<3)return openPanel('<h2>📜 مأموریت '+l.title+'</h2><div class="sub">'+
     l.mission+' پیشرفت: '+fa(kills)+' از ۳.</div>'+
     BTN+'closePanel()">بستن</button>','skyMission6');
-  q.missions1234[key]='done';S.coins+=coins;gainXp(xp);save();hud();beep(990);
+  q.missions1234[key]='done';S.coins=Math.min(999999999,(S.coins||0)+coins);gainXp(xp);save();hud();beep(990);
   openPanel('<h2>🏆 مأموریت تمام شد</h2><div class="sub">'+l.title+
     ': '+fa(coins)+' سکه و '+fa(xp)+' تجربه گرفتی.</div>'+
     BTN+'closePanel()">بستن</button>','skyMission6');
