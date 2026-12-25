@@ -1638,7 +1638,7 @@ v1022 Eron bridges still warped/unnatural, too few,
        world-deterministic spacing/size/lean, some missing, so
        chunk borders agree and nothing repeats like ticks */
     const kerb1123=(ex,ey,h)=>{
-      const sc=.68+((h>>7)%60)/100,rot=((h>>13)%25-12)*.02;
+      const sc=.5+((h>>7)%95)/100,rot=((h>>13)%41-20)*.022; /* v1124 fringe was near-identical tufts in regular rows: scale/lean spread doubled */
       g.save();g.translate(ex,ey);g.rotate(rot);g.scale(sc,sc);
       g.fillStyle=['#8a7350','#77603f','#97835e','#6e5a3e'][h%4];
       g.beginPath();g.moveTo(-14,3);g.lineTo(-7,-7);
@@ -1647,24 +1647,27 @@ v1022 Eron bridges still warped/unnatural, too few,
       g.fillStyle='rgba(255,243,208,.32)';
       g.beginPath();g.moveTo(-8,-2);g.lineTo(0,-7);
       g.lineTo(9,-3);g.lineTo(0,0);g.closePath();g.fill();
-      const tufts=h%6; /* 0..5 blades, sometimes none */
-      g.lineWidth=2.4;g.lineCap='round';
+      const tufts=h%9; /* v1124 0..8 blades, clumps and bare gaps */
+      g.lineCap='round';
       for(let i=0;i<tufts;i++){
         g.strokeStyle=['#4a7a34','#5d8a3c','#6da34a','#87a04a'][(h>>i)%4];
-        const bx=-10+i*5+((h>>(i+3))%5),lean=((h>>(i+6))%13)-6;
+        const bx=-14+i*3.6+((h>>(i+3))%9)-4,
+          lean=((h>>(i+6))%23)-11;
+        g.lineWidth=1.7+((h>>(i+1))%3)*.8;
         g.beginPath();g.moveTo(bx,6);
-        g.quadraticCurveTo(bx+lean*.4,-3,bx+lean,-10-((h>>(i+9))%8));
+        g.quadraticCurveTo(bx+lean*.4,-3,bx+lean,
+          -7-((h>>(i+9))%15));
         g.stroke();}
       g.restore();};
     for(const side of[0,1]){
       for(let k=Math.floor(t0/64);k*64<t1;k++){
         let h=(Math.imul(k,73856093)^
           Math.imul(side?ax1:ax0,19349663)^0x1123)>>>0;
-        if(h%5===0)continue; /* missing kerb stone */
-        const t=k*64+((h%41)-20);
+        if(h%5===0||h%7===3)continue; /* v1124 broken rows: two gap rhythms */
+        const t=k*64+((h%57)-28);
         if(t<t0||t>t1)continue;
         const pt=edgePt(side,t);
-        const out=vert?(side?5:-5):0,outy=vert?0:(side?5:-5);
+        const outD1124=2+(h>>17)%11;const out=vert?(side?outD1124:-outD1124):0,outy=vert?0:(side?outD1124:-outD1124);
         kerb1123(pt[0]+out,pt[1]+outy,h);
       }
     }
@@ -1782,8 +1785,8 @@ v1022 Eron bridges still warped/unnatural, too few,
        fainter patches -- the old 144px lattice read as
        regular oval spots across the grass */
     const step=176;
-    for(let gy=Math.floor(y0/step)*step;gy<y1+step;gy+=step)
-      for(let gx=Math.floor(x0/step)*step;gx<x1+step;gx+=step){
+    for(let gy=Math.floor((y0-step)/step)*step;gy<y1+step;gy+=step)
+      for(let gx=Math.floor((x0-step)/step)*step;gx<x1+step;gx+=step){ /* v1124 patches centred outside the chunk still paint their tail inside it: same world blob in every chunk, no right-angle cut at borders */
         let h=(Math.imul(gx,73856093)^Math.imul(gy,19349663)^
           Math.imul(d,83492791))>>>0;
         const rowOff=((gy/step)%2)?88:0;
@@ -1798,22 +1801,49 @@ v1022 Eron bridges still warped/unnatural, too few,
              oval pit; baked in the cached chunk, zero frame
              cost, and roads/plaza drawn after cover them. */
           const sunlit1110=((h>>11)%2)===0;
-          g.globalAlpha=sunlit1110?.13:.10;
-          g.fillStyle=sunlit1110?'#cfe89a':GROUND_TINT1010[d-1];
-          const prx=42+((h>>13)%62),pry=17+((h>>19)%24);
-          g.beginPath();
-          [[-1,.1],[-.62,-.72],[-.08,-1],[.58,-.66],[1,.04],
-           [.66,.72],[.02,1],[-.7,.66]].forEach((pt,i)=>{
-            const qx=px+pt[0]*prx,qy=py+pt[1]*pry;
-            i?g.lineTo(qx,qy):g.moveTo(qx,qy)});
-          g.closePath();g.fill();
-          g.globalAlpha=.38;g.strokeStyle=GROUND_TINT1010[d-1];
-          g.lineWidth=2.6;g.lineCap='round';
+          /* v1124 live v1123 rectangular lighter/darker grass
+             patches with right-angle seams: root was this hard
+             8-gon polygon at alpha .13/.10 clipped by the chunk
+             rect. Variation is now three soft radial scales in
+             world space (large meadow tone, mid patch, small
+             worn spot), gradient to zero at every edge, so tone
+             crosses chunk/district borders with no seam, strip
+             or straight edge anywhere; baked, zero frame cost. */
+          const prx=58+((h>>13)%86),pry=24+((h>>19)%36);
+          const tone1124=sunlit1110?'207,232,154':
+            ({'#2f6b2e':'47,107,46','#8a9a3a':'138,154,58',
+             '#7a6a4a':'122,106,74','#5a4632':'90,70,50',
+             '#a8a04a':'168,160,74','#4a7a3a':'74,122,58',
+             '#2e5c34':'46,92,52','#3f7040':'63,112,64',
+             '#6a5a44':'106,90,68','#557a44':'85,122,68'}
+             [GROUND_TINT1010[d-1]]||'63,112,64');
+          for(const sc1124 of[2.6,1.5,.8]){
+            const rx1124=prx*sc1124,ry1124=pry*sc1124;
+            const ox1124=px+((h>>(sc1124>2?3:sc1124>1?9:15))%61)-30;
+            const oy1124=py+((h>>(sc1124>2?5:sc1124>1?11:17))%41)-20;
+            g.save();g.translate(ox1124,oy1124);
+            g.scale(1,ry1124/rx1124);
+            const gr1124=g.createRadialGradient&&
+              g.createRadialGradient(0,0,rx1124*.08,0,0,rx1124);
+            if(gr1124&&gr1124.addColorStop){
+              const a1124=(sunlit1110?.10:.085)/sc1124;
+              gr1124.addColorStop(0,'rgba('+tone1124+','+a1124+')');
+              gr1124.addColorStop(.62,'rgba('+tone1124+','+
+                (a1124*.55)+')');
+              gr1124.addColorStop(1,'rgba('+tone1124+',0)');
+              g.fillStyle=gr1124;g.beginPath();
+              g.arc(0,0,rx1124,0,7);g.fill();
+            }g.restore();}
+          g.globalAlpha=.34;g.strokeStyle=GROUND_TINT1010[d-1];
+          g.lineCap='round';
           for(let i=0;i<7;i++){
-            const tx=px+((h>>(i*4+3))%73)-36;
-            const ty=py+((h>>(i*5+1))%31)-15;
+            const tx=px+((h>>(i*4+3))%97)-48;
+            const ty=py+((h>>(i*5+1))%43)-21;
+            g.lineWidth=1.8+((h>>(i+2))%3)*.7;
             g.beginPath();g.moveTo(tx,ty+6);
-            g.lineTo(tx+((h>>i)%9)-4,ty-8);g.stroke();}
+            g.quadraticCurveTo(tx+((h>>i)%9)-4,ty-2,
+              tx+((h>>(i+4))%15)-7,ty-7-((h>>(i+6))%9));
+            g.stroke();}
         }
         if(h%100<34){
           g.globalAlpha=.75;
@@ -1984,14 +2014,20 @@ v1022 Eron bridges still warped/unnatural, too few,
           const yardTop1020=pos.y+(q4Yard1020?-220:-338);
           const yardBot1020=pos.y+(q3Yard1020?150:238);
           g.save();g.beginPath();
-          g.moveTo(pos.x,yardTop1020);
-          g.lineTo(pos.x+382,pos.y-150);
-          g.lineTo(pos.x+382,yardBot1020-6);
-          g.lineTo(pos.x,yardBot1020);
-          g.lineTo(pos.x-382,yardBot1020-6);
-          g.lineTo(pos.x-382,pos.y-150);
+          /* v1124 yard tone was a straight-edged hexagon slab:
+             wavy world-deterministic rim, softer alpha, so the
+             mown yard melts into meadow with no straight seam */
+          for(let yi1124=0;yi1124<=24;yi1124++){
+            const aa1124=yi1124/24*Math.PI*2;
+            const rr1124=1+.05*Math.sin(aa1124*3+pos.x*.01)+
+              .04*Math.sin(aa1124*5+pos.y*.013);
+            const qx1124=pos.x+Math.cos(aa1124)*382*rr1124;
+            const qy1124=(yardTop1020+yardBot1020)/2+
+              Math.sin(aa1124)*(yardBot1020-yardTop1020)/2*rr1124;
+            yi1124?g.lineTo(qx1124,qy1124):
+              g.moveTo(qx1124,qy1124);}
           g.closePath();g.clip();
-          g.globalAlpha=.20; /* v1039 live v1038 empty plot cream slab */
+          g.globalAlpha=.11; /* v1039/v1124 empty plot never a slab */
           fillTex996(g,texture996('grainGrass'),
             pos.x-400,pos.y-360,pos.x+400,pos.y+250);
           g.globalAlpha=1;g.restore();
@@ -2461,11 +2497,18 @@ v1022 Eron bridges still warped/unnatural, too few,
            blits at non-integer zoom/perfScale leave a sampling
            seam every 1024 world px; 1px dest overlap stretches
            the edge pixel under the next chunk, seam covered */
-        const ovx1123=ix1<cx+1024?0:1,ovy1123=iy1<cy+1024?0:1;
+        /* v1124 live v1123 translucent vertical strips: the
+           v1123 1px dest overlap STRETCHED the edge pixel into
+           a strip at non-integer zoom. Overlap now expands
+           source and dest by the same half pixel, so identical
+           pixels double-draw and nothing stretches. */
+        const ov1124=.5;
         x.drawImage(chunk1010.c,
-          (ix0-cx)*gs1008,(iy0-cy)*gs1008,
-          (ix1-ix0)*gs1008,(iy1-iy0)*gs1008,
-          ix0,iy0,ix1-ix0+ovx1123,iy1-iy0+ovy1123);
+          (ix0-cx-ov1124)*gs1008,(iy0-cy-ov1124)*gs1008,
+          (ix1-ix0+ov1124*2)*gs1008,
+          (iy1-iy0+ov1124*2)*gs1008,
+          ix0-ov1124,iy0-ov1124,
+          ix1-ix0+ov1124*2,iy1-iy0+ov1124*2);
       }
     x.restore();
     const pfKey999=Math.floor(ex0/1024)+','+
@@ -4186,75 +4229,116 @@ v1022 Eron bridges still warped/unnatural, too few,
     /* v1122 signal braziers of the watchtower district: stone bowl
        on a real footing, living flame, exact solid footprint;
        flanking hall/tower/workshop entrances, paths stay open */
-    const flame1123=(t,seed)=>{/* v1123 living flame: three
-       incommensurate flicker terms, height/glow/lean all move,
-       never a static triangle; cheap, six braziers only */
-      const a=Math.sin(t*11+seed)*.5+Math.sin(t*23+seed*1.7)*.3+
-        Math.sin(t*5.3+seed*.6)*.2;
-      return{lean:a*8,height:46+Math.abs(a)*20+
-        Math.sin(t*17+seed*2.1)*5,glow:.26+Math.abs(a)*.16,
-        glowR:66+Math.abs(a)*22};};
+    const flame1124=(t,seed)=>{/* v1124 live v1123 flames read
+       static identical orange cones: time reached draw (T
+       advances real dt) but amplitude was too small to see at
+       soft zoom and every tongue shared one phase. Height now
+       swings ~38..76, lean +-15, each tongue own phase, glow
+       radius/alpha breathe wide; caller feeds wall-clock
+       seconds so flame lives even if sim dt is capped. */
+      const a=Math.sin(t*9.1+seed)*.52+Math.sin(t*17.3+seed*1.7)*.30+
+        Math.sin(t*4.7+seed*.6)*.18;
+      const b=Math.sin(t*13.7+seed*2.3)*.6+Math.sin(t*6.1+seed)*.4;
+      return{lean:a*15,lean2:b*11,
+        height:52+Math.abs(a)*22+Math.sin(t*15+seed*2.1)*6,
+        height2:36+Math.abs(b)*18,
+        core:30+Math.abs(Math.sin(t*11+seed*3.1))*16,
+        glow:.24+Math.abs(a)*.22,glowR:62+Math.abs(a)*34,
+        alpha:.82+Math.abs(b)*.18};};
     const braziers1122=[[W/2-300,H-1108],[W/2+300,H-1108],
       [TX-270,TY-28],[TX+250,TY-28],[WX-270,WY-28],[WX+270,WY-28]];
     for(const bp1122 of braziers1122)
       push(bp1122[0],bp1122[1],()=>{
         const bx=bp1122[0],by=bp1122[1];
-        const fl1122=typeof T!=='undefined'?T:0;
+        const fl1122=Date.now()/1000; /* v1124 wall clock: never frozen by sim cap/throttle */
+        const fl3=flame1124(fl1122,bx*.013+by*.004);
         x.save();
-        x.fillStyle='rgba(12,18,7,.42)';
-        x.beginPath();x.moveTo(bx-34,by+4);x.lineTo(bx+30,by+2);
-        x.lineTo(bx+44,by+18);x.lineTo(bx+16,by+28);
-        x.lineTo(bx-24,by+24);x.lineTo(bx-42,by+12);
-        x.closePath();x.fill();
-        x.fillStyle='#6b5a40';
-        x.beginPath();x.moveTo(bx-26,by+16);x.lineTo(bx-14,by-16);
-        x.lineTo(bx+14,by-16);x.lineTo(bx+26,by+16);
-        x.closePath();x.fill();
+        /* v1124 live translucent light trapezoids under braziers:
+           hard polygon shadow/pedestal + clipped glow read as a
+           trapezoid slab. Ground light is now a radial soft
+           pool (ellipse gradient to zero), contact shadow a
+           radial dark pool, pedestal irregular stacked stones. */
+        x.save();x.translate(bx,by+14);x.scale(1,.36);
+        const pool1124=x.createRadialGradient?
+          x.createRadialGradient(0,0,4,0,0,fl3.glowR*1.25):null;
+        if(pool1124){pool1124.addColorStop(0,
+          'rgba(255,186,92,'+(fl3.glow*.85)+')');
+          pool1124.addColorStop(.55,'rgba(255,170,80,'+
+            (fl3.glow*.38)+')');
+          pool1124.addColorStop(1,'rgba(255,170,80,0)');
+          x.fillStyle=pool1124;x.beginPath();
+          x.arc(0,0,fl3.glowR*1.25,0,7);x.fill();}
+        const dark1124=x.createRadialGradient?
+          x.createRadialGradient(0,0,2,0,0,52):null;
+        if(dark1124){dark1124.addColorStop(0,'rgba(12,18,7,.46)');
+          dark1124.addColorStop(1,'rgba(12,18,7,0)');
+          x.fillStyle=dark1124;x.beginPath();
+          x.arc(0,0,52,0,7);x.fill();}
+        x.restore();
+        for(let si1124=0;si1124<3;si1124++){
+          const sw1124=30-si1124*6,sy1124=by+14-si1124*11;
+          const off1124=((bx+si1124*37)%13)-6;
+          x.fillStyle=['#6b5a40','#77644a','#5d4c34'][si1124];
+          x.beginPath();
+          x.moveTo(bx-sw1124+off1124,sy1124);
+          x.lineTo(bx-sw1124*.55+off1124,sy1124-10);
+          x.lineTo(bx+sw1124*.5-off1124,sy1124-11);
+          x.lineTo(bx+sw1124-off1124,sy1124-2);
+          x.lineTo(bx+sw1124*.6,sy1124+4);
+          x.lineTo(bx-sw1124*.6,sy1124+5);
+          x.closePath();x.fill();
+          x.fillStyle='rgba(255,243,208,.20)';
+          x.beginPath();x.moveTo(bx-sw1124*.5+off1124,sy1124-8);
+          x.lineTo(bx,sy1124-11);x.lineTo(bx+sw1124*.4,sy1124-7);
+          x.lineTo(bx,sy1124-4);x.closePath();x.fill();}
         x.fillStyle='#4c3d28';
         x.beginPath();x.moveTo(bx-34,by-16);x.lineTo(bx+34,by-16);
         x.lineTo(bx+24,by-28);x.lineTo(bx-24,by-28);
         x.closePath();x.fill();
-        const fl3=flame1123(fl1122,bx*.01+by*.003);
         const glow1122=x.createRadialGradient?
           x.createRadialGradient(bx,by-44,4,bx,by-44,fl3.glowR):null;
         if(glow1122){glow1122.addColorStop(0,
           'rgba(255,190,90,'+fl3.glow+')');
+          glow1122.addColorStop(.6,'rgba(255,170,80,'+
+            (fl3.glow*.45)+')');
           glow1122.addColorStop(1,'rgba(255,190,90,0)');
           x.fillStyle=glow1122;x.beginPath();
           x.arc(bx,by-44,fl3.glowR,0,7);x.fill();}
-        /* three tongues: outer, side lick, bright core */
-        x.fillStyle='rgba(255,140,40,.92)';
+        /* three tongues, own phase/height/lean each */
+        x.globalAlpha=fl3.alpha;
+        x.fillStyle='rgba(255,132,34,.92)';
         x.beginPath();x.moveTo(bx-16,by-26);
-        x.quadraticCurveTo(bx-13+fl3.lean*.5,by-26-fl3.height*.55,
+        x.quadraticCurveTo(bx-14+fl3.lean*.5,by-26-fl3.height*.55,
           bx+fl3.lean,by-26-fl3.height);
         x.quadraticCurveTo(bx+14+fl3.lean*.5,by-26-fl3.height*.5,
           bx+16,by-26);
         x.closePath();x.fill();
-        x.fillStyle='rgba(255,170,60,.85)';
-        x.beginPath();x.moveTo(bx+4,by-26);
-        x.quadraticCurveTo(bx+16-fl3.lean*.6,by-44,
-          bx+20-fl3.lean,by-26-fl3.height*.72);
+        x.fillStyle='rgba(255,170,60,.88)';
+        x.beginPath();x.moveTo(bx+3,by-26);
+        x.quadraticCurveTo(bx+17-fl3.lean2*.6,by-42,
+          bx+19-fl3.lean2,by-26-fl3.height2);
         x.quadraticCurveTo(bx+12,by-40,bx+13,by-26);
         x.closePath();x.fill();
         x.fillStyle='rgba(255,224,140,.96)';
         x.beginPath();x.moveTo(bx-8,by-26);
-        x.quadraticCurveTo(bx-5+fl3.lean*.4,by-44,
-          bx+fl3.lean*.7,by-26-fl3.height*.68);
-        x.quadraticCurveTo(bx+7+fl3.lean*.4,by-42,bx+8,by-26);
+        x.quadraticCurveTo(bx-6-fl3.lean2*.4,by-42,
+          bx-fl3.lean2*.7,by-26-fl3.core);
+        x.quadraticCurveTo(bx+7-fl3.lean2*.4,by-40,bx+8,by-26);
         x.closePath();x.fill();
+        x.globalAlpha=1;
         /* embers rise and fade, deterministic per brazier */
-        x.fillStyle='rgba(255,200,110,.9)';
-        for(let ei=0;ei<4;ei++){
-          const ph=((fl1122*.55+ei*.27+bx*.0007)%1+1)%1;
-          x.globalAlpha=.85*(1-ph);
+        x.fillStyle='rgba(255,205,120,.95)';
+        for(let ei=0;ei<6;ei++){
+          const ph=((fl1122*.7+ei*.19+bx*.0007)%1+1)%1;
+          x.globalAlpha=.9*(1-ph);
           x.beginPath();
-          x.arc(bx+Math.sin(ph*9+ei*2.4)*10+fl3.lean*ph,
-            by-34-ph*58,2.2-ph*1.2,0,7);x.fill();}
+          x.arc(bx+Math.sin(ph*11+ei*2.4)*13+fl3.lean*ph,
+            by-34-ph*72,2.8-ph*1.6,0,7);x.fill();}
         x.globalAlpha=1;
         x.restore();
         if(dist(hero.x,hero.y,bx,by)<300)
-          label999(bx,by-96,'🔥 آتش نشانهٔ نگهبانان','#ffd75e',18,true);
-      },150,170);
+          label999(bx,by-104,'🔥 آتش نشانهٔ نگهبانان','#ffd75e',18,true);
+      },190,190);
     /* watch notice board beside the q4 hall, carved text, solid posts */
     push(W/2+560,H-1060,()=>{/* v1123 board south of the lookout
        stone/fence props that occluded its lower text live v1122,

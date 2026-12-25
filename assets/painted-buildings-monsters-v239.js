@@ -38,7 +38,7 @@ heroFrame=function(){
       const f2=(hero.phase*2)%1;
       return{idx:step?b:a,next:step?a:b,
         mix:f2<.78?0:(f2-.78)/.22*.6,
-        bob:g.bob*1.15,sway:Math.sin(hero.phase*Math.PI*2)*
+        bob:g.bob, /* v1124 north/south bob no longer amplified */sway:Math.sin(hero.phase*Math.PI*2)*
           (hero.running?3.4:2.4),
         tilt:Math.sin(hero.phase*Math.PI*2)*
           (hero.running?.045:.03),
