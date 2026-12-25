@@ -106,13 +106,105 @@ function drawMonsterFull(def,px,py,size,dir,phase,state,alert){
   x.restore();return true}
 drawMonsterSprite=function(def,px,py,size){
   return drawMonsterFull(def,px,py,size*1.18,1,T*.55,'idle',0)};
+function visibleMonsterFallback1183(e,size,moving){
+  /* v1183 Eron: monster design/character disappeared. While either
+     atlas loads (or a renderer faults) a full designed body stays
+     visible: head, torso, arms/legs or quadruped legs, tail/wings,
+     horns and eyes, animated by the same gait. Never name-only,
+     never an invisible monster, never a picture in a circle. */
+  const def=e.def||{},cat=typeof monsterCategory==='function'?
+    monsterCategory(def):'humanoid';
+  const gait=bodyGait1180(e.phase,moving,e.state==='chase',size);
+  const bob=moving?gait.bob:Math.sin(T*2+e.phase)*size*.012;
+  const cols=['#5a3a5e','#3a5e4a','#6e3a2a','#2a5e7a','#7a5a2a'];
+  const body=cols[Math.abs((def.region||1)*3+(def.slot||0))%cols.length];
+  x.save();x.translate(e.x,e.y);x.scale(e.dir||1,1);
+  x.globalAlpha=1;
+  x.fillStyle='rgba(0,0,0,.55)';x.beginPath();
+  x.ellipse(0,5,size*.38,size*.105,0,0,7);x.fill();
+  for(const f of[gait.left,gait.right]){x.fillStyle='rgba(0,0,0,'+
+    (f.planted?.52:.26)+')';x.beginPath();
+    x.ellipse(moving?f.dx:(f===gait.left?-size*.10:size*.10),6,
+      size*.13,size*.038,0,0,7);x.fill()}
+  x.translate(gait.hip,-bob);x.lineCap='round';
+  const quad=cat==='quadruped'||cat==='reptile'||cat==='winged';
+  x.strokeStyle=body;
+  if(quad){
+    x.lineWidth=size*.13;
+    for(const[k,f]of[[0,gait.left],[1,gait.right],[2,gait.right],[3,gait.left]]){
+      const lx=-size*.34+k*size*.22+(moving?f.dx*.7:0);
+      x.beginPath();x.moveTo(-size*.34+k*size*.22,-size*.34);
+      x.quadraticCurveTo(lx,-size*.16,lx,-f.lift);x.stroke()}
+    x.fillStyle=body;x.beginPath();
+    x.ellipse(0,-size*.52,size*.46,size*.30,gait.chest*.01,0,7);x.fill();
+    x.fillStyle='rgba(255,240,210,.28)';x.beginPath();
+    x.ellipse(-size*.08,-size*.62,size*.30,size*.17,-.25,0,7);x.fill();
+    x.strokeStyle=body;x.lineWidth=size*.11;x.beginPath();
+    x.moveTo(-size*.42,-size*.58);
+    x.quadraticCurveTo(-size*.68,-size*.72+Math.sin(T*3+e.phase)*size*.05,
+      -size*.76,-size*.40);x.stroke();
+    if(cat==='winged'){x.fillStyle='rgba(220,230,255,.72)';
+      for(const sgn of[-1,1]){x.beginPath();
+        x.moveTo(-size*.05,-size*.72);
+        x.quadraticCurveTo(sgn*size*.42,-size*1.02-Math.sin(T*6+e.phase)*size*.08,
+          sgn*size*.58,-size*.66);
+        x.quadraticCurveTo(sgn*size*.24,-size*.58,-size*.05,-size*.72);
+        x.fill()}}
+    x.fillStyle=body;x.beginPath();
+    x.ellipse(size*.48+gait.head,-size*.72,size*.24,size*.21,0,0,7);x.fill();
+    x.strokeStyle='#e8dcc0';x.lineWidth=size*.055;
+    for(const sgn of[-1,1]){x.beginPath();
+      x.moveTo(size*.42+gait.head,-size*.88);
+      x.quadraticCurveTo(size*.48+gait.head,-size*1.04,
+        size*(.42+sgn*.16)+gait.head,-size*1.08);x.stroke()}
+    x.fillStyle='#ffe9a8';x.beginPath();
+    x.arc(size*.58+gait.head,-size*.76,size*.035,0,7);x.fill();
+  }else{
+    x.lineWidth=size*.14;
+    for(const[k,f]of[[0,gait.left],[1,gait.right]]){
+      const lx=(k?size*.16:-size*.16)+(moving?f.dx:0);
+      x.beginPath();x.moveTo(k?size*.14:-size*.14,-size*.42);
+      x.quadraticCurveTo(lx,-size*.20,lx,-f.lift);x.stroke()}
+    x.fillStyle=body;x.beginPath();
+    x.moveTo(-size*.30,-size*.78);x.quadraticCurveTo(0,-size*.90,size*.30,-size*.78);
+    x.lineTo(size*.22,-size*.34);x.quadraticCurveTo(0,-size*.26,-size*.22,-size*.34);
+    x.closePath();x.fill();
+    x.fillStyle='rgba(255,240,210,.30)';x.beginPath();
+    x.ellipse(0,-size*.62,size*.17,size*.22,0,0,7);x.fill();
+    x.strokeStyle=body;x.lineWidth=size*.12;
+    for(const[k,arm]of[[0,gait.armL],[1,gait.armR]]){
+      const sx=k?size*.28:-size*.28;
+      x.beginPath();x.moveTo(sx,-size*.72);
+      x.quadraticCurveTo(sx+(moving?arm.dx:size*.05*(k?1:-1)),-size*.48,
+        sx+(moving?arm.dx*1.25:size*.10*(k?1:-1)),-size*.30-arm.lift);x.stroke()}
+    x.fillStyle=body;x.beginPath();
+    x.ellipse(gait.head,-size*.98,size*.21,size*.20,0,0,7);x.fill();
+    x.strokeStyle='#e8dcc0';x.lineWidth=size*.05;
+    for(const sgn of[-1,1]){x.beginPath();
+      x.moveTo(gait.head+sgn*size*.14,-size*1.10);
+      x.quadraticCurveTo(gait.head+sgn*size*.26,-size*1.24,
+        gait.head+sgn*size*.18,-size*1.32);x.stroke()}
+    x.fillStyle='#ffe9a8';
+    for(const sgn of[-1,1]){x.beginPath();
+      x.arc(gait.head+sgn*size*.08,-size*1.00,size*.032,0,7);x.fill()}
+  }
+  x.restore();return true}
 drawLivingMonster=function(e){
-  const boss=e.slot>=8,size=(boss?166:120)+(e.slot%4)*7; /* v1180 area4 monsters huge beside 96px hero */
+  const boss=e.slot>=8;
+  const aquatic1183=typeof scene!=='undefined'&&scene==='z1_4'&&e.slot<3;
+  const size=boss?166:aquatic1183?108+(e.slot%3)*7:112+(e.slot%4)*6;
   const moving=e.state==='roam'||e.state==='chase'||e.state==='return';
   const lunge=e.atkT>0?Math.sin((.45-e.atkT)/.45*Math.PI)*26:0;
-  const ok=drawMonsterFull(e.def,e.x+(e.dir||1)*lunge,e.y,size,e.dir||1,
-    e.phase+(moving?0:T*.16),e.state,e.alert);
-  if(!ok)label(e.x,e.y-60,e.def.name,'#ffb3b3',17,true); /* v341 loading shows named monster, not generic wolf */
+  let ok=false;
+  try{ok=drawMonsterFull(e.def,e.x+(e.dir||1)*lunge,e.y,size,e.dir||1,
+    e.phase+(moving?0:T*.16),e.state,e.alert)}catch(err){ok=false}
+  if(!ok)visibleMonsterFallback1183(e,size,moving);
+  if(aquatic1183){/* body sits in the river: rings + water over feet */
+    x.strokeStyle='rgba(220,245,255,.72)';x.lineWidth=3.4;
+    x.beginPath();x.ellipse(e.x,e.y+7,size*.46+Math.sin(T*3+e.phase)**2*10,
+      size*.13,0,0,7);x.stroke();
+    x.fillStyle='rgba(36,120,176,.42)';x.beginPath();
+    x.ellipse(e.x,e.y+3,size*.42,size*.11,0,0,7);x.fill();}
   if(e.alert>0&&e.alert<1)label(e.x,e.y-size-16,'❗','#ffd75e',26,true);
   else if(e.alert>=1)label(e.x,e.y-size-16,'⚔️','#ff5a5a',24,true);
   else if(e.state==='sleep')label(e.x,e.y-size-12,'💤','#cbb8ff',20,true);

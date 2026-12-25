@@ -112,7 +112,7 @@ function r1DistinctCell(zi,slot){
   return 25}
 const _drawMonsterFull239=drawMonsterFull;
 drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
-  if(!def||def.distinctCell===undefined||!!def.distinctAtlas||!plateReady(def.distinctAtlas))
+  if(!def||def.distinctCell===undefined||!def.distinctAtlas||!plateReady(def.distinctAtlas)) /* v1183 inverted guard hid fallback body */
     return _drawMonsterFull239(def,px,py,size,dir,phase,state,alert);
   const cell=def.distinctCell,moving=state==='roam'||state==='chase'
     ||state==='return';

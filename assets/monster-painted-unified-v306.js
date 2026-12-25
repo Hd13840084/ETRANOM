@@ -55,6 +55,8 @@
     else frame=10;
     const row=def.zi===5&&remappedZone5.has(def.region)
       ?zone5Rows[def.slot]:def.slot;
+    if(row<0||(row+1)*192>img.naturalHeight)
+      return fallback(def,px,py,size,dir,phase,state,alert);
     const drawSize=size*1.22;
     /* v1180 final painted bodies were one whole-picture blit: the
        v1160 leg gait never reached them. Articulated bands now move
@@ -71,11 +73,14 @@
       x.ellipse(moving?f.dx:(f===gait.left?-size*.10:size*.10),6,
         size*.13,size*.038,0,0,7);x.fill()}
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';
-    drawMonsterBands1160(img,frame*192,row*192,192,192,
+    try{drawMonsterBands1160(img,frame*192,row*192,192,192,
       -drawSize/2,-drawSize+drawSize*.035-bob,drawSize,drawSize,
       phase,moving,attacking?size*.06:(state==='chase'?size*.04:0),
       typeof monsterCategory==='function'?monsterCategory(def):'humanoid',
-      bob);
+      bob)}catch(err){/* v1183 band/cache fault must never erase the
+        designed monster: draw the exact painted frame whole */
+      x.drawImage(img,frame*192,row*192,192,192,
+        -drawSize/2,-drawSize+drawSize*.035-bob,drawSize,drawSize)}
     x.restore();return true;
   };
   window.__monsterPaintedInfo=function(){

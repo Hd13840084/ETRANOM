@@ -27,12 +27,22 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
       if(dist(cx,cy,gp[0],gp[1])<300)cy+=cy<gp[1]?-260:260;
     cx=Math.max(300,Math.min(1748,cx));cy=Math.max(560,Math.min(1610,cy));
     const slot=i%8,def=livingMonsterDef(r,zi,slot);
+    if(r===1&&zi===4){/* v1183 fish/eel/crab live in Vardash water,
+        reed bird on the bank, the rest on plain/north ground */
+      if(slot<3){cx=360+((i*337)%1250);cy=950+((i*173)%210);
+        if(Math.abs(cx-740)<190)cx+=300;if(Math.abs(cx-1360)<190)cx-=320}
+      else if(slot===3){cx=420+((i*281)%1100);cy=i%2?820:1280}
+      else if(cy>830&&cy<1270)cy=cy<1050?700:1400}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*150,y:cy+(rnd()-.5)*110,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
   livingByScene[key]=list;return list}
 function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||((px-1024)/95)**2+((py-940)/48)**2<1||dist(px,py,1024,300)<120||dist(px,py,1024,1780)<120||dist(px,py,1024,470)<104||dist(px,py,420,470)<104} /* v829 monster pathing: real centre fire + doors only, no undrawn props */
-function moveLiving(e,tx,ty,sp,dt){const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
+function moveLiving(e,tx,ty,sp,dt){
+  const aquatic1183=scene==='z1_4'&&e.slot<3;
+  if(aquatic1183){ty=Math.max(925,Math.min(1175,ty));
+    tx=Math.max(240,Math.min(1808,tx))}
+  const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
   let dx=(tx-e.x)/d,dy=(ty-e.y)/d;
   /* v1180 live eel/fish on grass, monsters in river/fire/gate:
      movement ignored the danger area solids. Block entering an
@@ -43,7 +53,7 @@ function moveLiving(e,tx,ty,sp,dt){const d=dist(e.x,e.y,tx,ty);if(d<8)return tru
   for(const a of[0,.7,-.7,1.3,-1.3]){const c=Math.cos(a),s=Math.sin(a),rx=dx*c-dy*s,ry=dx*s+dy*c;
     const nx=e.x+rx*54,ny=e.y+ry*54;
     if(!livingSolid(nx,ny)&&(!area1180||inSolid1180||
-       !area1180.solids(nx,ny))){
+       (aquatic1183&&ny>880&&ny<1220)||!area1180.solids(nx,ny))){
       e.x+=rx*sp*dt;e.y+=ry*sp*dt;e.dir=rx>=0?1:-1;
       e.phase+=sp*dt/128;return false}}
   return false}
