@@ -7135,6 +7135,27 @@ v1022 Eron bridges still warped/unnatural, too few,
   wrapShared1092('moveAshHome','ashHomeMove1095:');
   wrapLocal1089('feedAshHomeNamed',()=>'');
   wrapLocal1089('contributeGuildNamed',()=>'');
+  /* v1096 house-flow blow-through: every step of buying
+     and building re-renders the panel instantly in the
+     same place, so the second half of one fast double
+     tap landed on the NEXT step's button: claim opened
+     the carpenter and the same double tap chose (and
+     paid for) a house, choose opened the build panel
+     and it delivered materials, deliver opened it and
+     it started the stage, build opened it and it armed
+     cancel. Each step had its own tap key, so v1088
+     let the blow-through pass. The whole flow now
+     shares one tap key: one step per 700ms window, a
+     deliberate next tap after the window still works
+     instantly. claimPlot is wrapped here; choose checks
+     the exposed guard in its outermost wrapper (its
+     level/locked answers must not overwrite the claim
+     success toast either); deliver/build/cancel check
+     it at the top of their definitions below. */
+  if(typeof window!=='undefined')
+    window.__houseFlow1096=
+      ()=>doubleTap1088('houseFlow1096:');
+  wrapShared1092('claimPlot','houseFlow1096:');
   const owned1087=item=>{
     if(typeof S==='undefined'||!item)return 0;
     if(item==='skin')return S.skin||0;
@@ -7828,6 +7849,8 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   if(typeof deliverHouseMats253==='function'){
     deliverHouseMats253=function(d,p){
+      if(doubleTap1088('houseFlow1096:'))
+        return Promise.resolve(); /* v1096 */
       if(noSession1087(
         'برای ساخت خانه باید آنلاین و وارد حساب باشی.'))
         return;
@@ -7871,6 +7894,8 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   if(typeof buildHouseStage253==='function'){
     buildHouseStage253=function(d,p){
+      if(doubleTap1088('houseFlow1096:'))
+        return Promise.resolve(); /* v1096 */
       if(noSession1087(
         'برای ساخت خانه باید آنلاین و وارد حساب باشی.'))
         return;
@@ -7927,6 +7952,8 @@ v1022 Eron bridges still warped/unnatural, too few,
   let cancelArm1045=0,cancelArmKey1094='';
   if(typeof window!=='undefined'){
     window.cancelHouseBuild962=function(d,p){
+      if(doubleTap1088('houseFlow1096:'))
+        return Promise.resolve(); /* v1096 */
       if(noSession1087(
         'برای ساخت خانه باید آنلاین و وارد حساب باشی.'))
         return;
@@ -8528,6 +8555,10 @@ v1022 Eron bridges still warped/unnatural, too few,
   if(typeof chooseHouseType253==='function'){
     prevChoose1050=chooseHouseType253;
     chooseHouseType253=function(d,p,t){
+      if(typeof window!=='undefined'&&
+         window.__houseFlow1096&&
+         window.__houseFlow1096())
+        return; /* v1096 claim blow-through never chooses */
       t=Math.max(1,Math.min(20,Math.floor(+t)||1));
       const need=typeof houseLevel==='function'?
         houseLevel(t):1+(t-1)*5;
@@ -9481,6 +9512,15 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
+window.__v1096={
+  claimNeverBlowsThroughToCarpenterChoice1096:true,
+  chooseNeverBlowsThroughToDeliver1096:true,
+  deliverNeverBlowsThroughToBuild1096:true,
+  buildNeverArmsCancel1096:true,
+  deliberateNextStepAfterWindowStillInstant1096:true,
+  coinsOnce1096:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1096:true};
 window.__v1088={
   exactDoubleTapJoinsOneInstantAction1088:true,
   homeGuildMailBossHouseDoubleTapOnce1088:true,
