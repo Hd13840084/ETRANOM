@@ -16948,7 +16948,7 @@ let _eqCache1257='',_eqVal1257=[];function equipVisual1257(){const key=JSON.stri
 window.__equipVisual1257=equipVisual1257;window.__equipCount1259=()=>equipVisual1257().length; /* v1261 starter weapon+armor are real equipped gear: bag/custom/world agree, durability applies to them */
 let _eqLayers1261={};
 const _itemImgs1261={};function itemImg1261(sheet){if(!_itemImgs1261[sheet]){const im=new Image();
- im.src='assets/items-'+({w:'weapons',a:'armor',m:'materials'}[sheet])+'-v1261.webp?v=1261';_itemImgs1261[sheet]=im}return _itemImgs1261[sheet]}
+ im.src='assets/items-'+({w:'weapons',w2:'weapons2',a:'armor',a2:'armor2',m:'materials',m2:'materials2',r:'relics'}[sheet])+(sheet.endsWith('2')||sheet==='r'?'-v1262.webp?v=1262':'-v1261.webp?v=1262');_itemImgs1261[sheet]=im}return _itemImgs1261[sheet]}
 function drawPiece1261(g,e,cx,cy,w,h,rot,half){const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':S.cls==='wizard'||S.cls==='shaman'||S.cls==='summoner'||S.cls==='priest'?'staff':S.cls==='assassin'?'dagger':S.cls==='paladin'||S.cls==='monk'?'hammer':'sword'):e.kind);
  const im=itemImg1261(v.sheet);if(!im.complete||!im.naturalWidth)return false;
  const cell=im.naturalWidth/8,sx=(v.cell%8)*cell,sy=Math.floor(v.cell/8)*cell;
