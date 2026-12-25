@@ -8892,3 +8892,10 @@ window.__v1083={
   coinsOnce1083:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1083:true};
+window.__v1084={
+  stampLessLowerLevelHeroClearsStamp1084:true,
+  stampIdentityMustBePresent1084:true,
+  sameNameClassLowerLevelNeverInheritsStamp1084:true,
+  coinsOnce1084:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1084:true};
