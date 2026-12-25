@@ -1039,7 +1039,7 @@ function distSeg(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];
 function groundGen(cam,base,c1,c2,pathSkip){
   const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   x.fillStyle=base;x.fillRect(vx,vy,cam.viewW,cam.viewH);
-  const s=(typeof perfScale!=='undefined'&&perfScale<.5)?248:165; /* v1202 live FPS10-14: ground patches coarser when struggling */
+  const s=(typeof perfScale!=='undefined'&&perfScale<.5)?320:165; /* v1205 live FPS8-13: ground patches coarser still when struggling */
   for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
    for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
     const h=hash(gx/s+31,gy/s);
@@ -6820,7 +6820,7 @@ function glassTree1200(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.beginPath();x.arc(px+sway,py-252*s,5*s,0,7);x.fill();
 }}}
 function richGlassDetail1200(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?232:176; /* v1201 FPS detail grid adapts */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1201 FPS detail grid adapts */
   ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1380],[1024,1260]]);
   ashPathStones(cam,[[1024,800],[1024,620],[1024,440]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -7037,7 +7037,7 @@ AREAS.z5_1={solids(px,py){
    and branch-path centres stay open; mirror walls, kiln and
    landmarks closed. Detail/particles view only for FPS. */
 function richMirrorDetail1201(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?232:176; /* v1201 FPS detail grid adapts */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1201 FPS detail grid adapts */
   ashPathStones(cam,[[1024,1760],[1024,1560],[1200,1480],[1420,1420],[1620,1325]]);
   ashPathStones(cam,[[1620,1180],[1350,1180],[1024,1180],[760,1180],[560,1120],[420,1045]]);
   ashPathStones(cam,[[420,940],[700,900],[1024,900],[1350,900],[1620,765]]);
@@ -7269,7 +7269,7 @@ function glassSteps(){const on=GLASSSTEPS.some(p=>dist(hero.x,hero.y,p[0],p[1])<
    springs, pillars and landmarks closed. Detail/particles
    view only for FPS. */
 function richOasisDetail1202(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?232:176; /* v1202 FPS detail grid adapts */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1202 FPS detail grid adapts */
   ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1400],[1024,1280]]);
   ashPathStones(cam,[[1024,620],[1024,500],[1024,420]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -7451,7 +7451,7 @@ function mirageDune(){const on=onDune54(hero.x,hero.y)&&hero.y<1050;
    summit and branch-path centres stay open; dune body beside
    climb and landmarks closed. Detail/particles view only. */
 function richMirageDetail1203(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?232:176; /* v1203 FPS detail grid adapts */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1203 FPS detail grid adapts */
   ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1400],[1024,1200],[1024,1080]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
@@ -7662,7 +7662,7 @@ function mirrorBossGuardian1204(){
     }
   }};}
 function richMirrorArenaDetail1204(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?232:176; /* v1204 FPS detail grid adapts */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1204 FPS detail grid adapts */
   ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1180],[1024,980],[1024,860]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
@@ -7778,7 +7778,7 @@ AREAS.z5_5={solids(px,py){
    Every mushroom/crystal/root/vent/pillar is its own depth entity
    with foundation, contact shadow and exact footprint. No plate. */
 function sporeDrift(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
-  for(let k=0;k<42;k++){const px=vx+((hash(k,seed)*1700+T*(34+hash(k,seed+2)*46))%(cam.viewW+180))-90;
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?18:42);k++){ /* v1205 FPS spore particles adapt */const px=vx+((hash(k,seed)*1700+T*(34+hash(k,seed+2)*46))%(cam.viewW+180))-90;
     const py=vy+((hash(k,seed+5)*1200+Math.sin(T*1.3+k)*36+T*18)%(cam.viewH+140))-70;
     const ph=.5+.5*Math.sin(T*2.7+k*2.1),r=2.2+ph*4.6;
     const g=x.createRadialGradient(px,py,1,px,py,r*4.4);
@@ -7787,7 +7787,7 @@ function sporeDrift(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     x.fillStyle=g;x.beginPath();x.arc(px,py,r*4.4,0,7);x.fill();
     x.fillStyle='rgba(235,255,244,.92)';x.beginPath();x.arc(px,py,r,0,7);x.fill()}
   x.strokeStyle='rgba(150,255,214,.34)';x.lineCap='round';
-  for(let k=0;k<12;k++){const px=vx+hash(k,seed+11)*cam.viewW;
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:12);k++){const px=vx+hash(k,seed+11)*cam.viewW;
     const py=vy+hash(k,seed+13)*cam.viewH,ph=.5+.5*Math.sin(T*3+k*1.8);
     x.lineWidth=2.6;x.beginPath();x.moveTo(px-18-ph*18,py);
     x.quadraticCurveTo(px,py-12-ph*10,px+18+ph*18,py);x.stroke()}}
@@ -7963,26 +7963,252 @@ function capBridge(){const on=Math.abs(hero.x-1024)<56&&hero.y>880&&hero.y<1210;
       x.arc(1024+Math.sin(k*9+T*3)*44,hero.y+16+dy*.4,3.4,0,7);x.fill()}
     label(1024,800,'🍄 پل کلاهک قارچ','#d9ffe9',19,true)}
  }}}
-const MUSH61=[[330,520,1],[1710,500,.95],[380,1590,1.05],[1660,1610,1]];
-const ROCK61=[[620,650,1],[1430,660,.95],[560,1470,.9],[1500,1490,1]];
-const CRY61=[[760,760,.9],[1300,760,.9]];
+/* v1205 Glowing Mushroom Forest cap bridge main environment:
+   springy mushroom-cap deck, spore chasm and vents kept;
+   spore-farers camp, cap-keepers ruins, glowing-cap shrine
+   and chasm watch hut, dense glowing mushrooms, willows,
+   root rocks, glow crystals and lanterns as separate depth
+   entities with foundation, contact shadow and exact
+   footprint. Bridge centre and branch-path centres stay
+   open; chasm beside the bridge, bridge posts, vents and
+   landmarks closed. Detail/particles view only for FPS. */
+function richSporeDetail1205(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1205 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1280]]);
+  ashPathStones(cam,[[1024,800],[1024,700],[1024,620]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[360,1080],[360,1240]]);
+  ashPathStones(cam,[[1690,1080],[1690,1240]]);
+  ashPathStones(cam,[[360,760],[360,620]]);
+  ashPathStones(cam,[[1690,700]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+601,gy/s+607),px=gx+26+h*92,py=gy+28+hash(gy,gx+353)*86;
+    if(py>890&&py<1190)continue; /* spore chasm owns the band */
+    if(h<.30){x.fillStyle='rgba(72,150,116,.55)';x.beginPath();
+      x.ellipse(px,py,64,23,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(190,255,225,.7)';x.lineWidth=2.6;
+      x.beginPath();x.ellipse(px,py-4,46,14,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+8;
+        x.fillStyle='#e4d8b8';x.fillRect(mx-3,my-14-k%2*6,6,14+k%2*6);
+        x.fillStyle=k%2?'#35c9a7':'#8d6be8';x.beginPath();
+        x.ellipse(mx,my-16-k%2*6,13,6,0,Math.PI,0);x.fill();
+        x.fillStyle='rgba(245,255,248,.92)';x.beginPath();
+        x.arc(mx-4,my-20-k%2*6,2.4,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(105,201,111,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(42,92,72,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#40544a':'#4d6254';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='#2c2119';x.lineWidth=5;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(101,217,189,.95)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(234,255,244,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}}
+    else{x.strokeStyle='rgba(170,255,225,.6)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* spore motes, view only */
+    const px=vx+((hash(k,613)*cam.viewW+T*(40+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,617)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(190,255,225,.55)':'rgba(226,212,255,.9)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+function sporeCamp1205(){return{y:1690,x:430,f:()=>{
+  shadowE(430,1688,244);x.fillStyle='rgba(72,150,116,.45)';
+  x.beginPath();x.ellipse(430,1656,246,86,0,0,7);x.fill();
+  for(const[tx,ty,flip]of[[318,1612,1],[548,1602,-1]]){
+    shadowE(tx,ty+54,102);x.fillStyle='#3d5a43';x.beginPath();
+    x.moveTo(tx-102,ty+54);x.lineTo(tx,ty-116);x.lineTo(tx+102,ty+54);
+    x.closePath();x.fill();x.fillStyle='#2c4634';x.beginPath();
+    x.moveTo(tx,ty-116);x.lineTo(tx+102,ty+54);x.lineTo(tx+18,ty+54);
+    x.closePath();x.fill();
+    const pulse=.5+.5*Math.sin(T*2.4+tx);
+    x.fillStyle=flip>0?'#1d6b5d':'#3c2a63';x.beginPath();
+    x.ellipse(tx,ty-108,86,24,0,0,7);x.fill();
+    x.fillStyle=flip>0?'#35c9a7':'#8d6be8';x.beginPath();
+    x.moveTo(tx-88,ty-108);x.quadraticCurveTo(tx,ty-176,tx+88,ty-108);
+    x.quadraticCurveTo(tx,ty-88,tx-88,ty-108);x.closePath();x.fill();
+    x.fillStyle='rgba(245,255,248,'+(.72+.24*pulse)+')';
+    for(const d of[[-46,-132,10],[-6,-150,8],[40,-128,11]]){x.beginPath();
+      x.ellipse(tx+d[0],ty+d[1],d[2],d[2]*.48,-.25,0,7);x.fill()}
+    x.fillStyle='#14231c';x.beginPath();x.moveTo(tx-33*flip,ty+54);
+    x.lineTo(tx,ty-34);x.lineTo(tx+33*flip,ty+54);x.closePath();x.fill();
+    x.strokeStyle='#2c2119';x.lineWidth=6;x.lineCap='round';x.beginPath();
+    x.moveTo(tx,ty-160);x.lineTo(tx,ty-194);x.stroke();
+    const wave=Math.sin(T*4.4+tx)*9;x.fillStyle='#69c96f';x.beginPath();
+    x.moveTo(tx,ty-194);x.quadraticCurveTo(tx+46*flip,ty-186+wave,tx+66*flip,ty-168+wave);
+    x.quadraticCurveTo(tx+30*flip,ty-162,tx,ty-158);x.closePath();x.fill()}
+  shadowE(430,1674,68);x.fillStyle='#26382e';x.beginPath();
+  x.ellipse(430,1666,56,23,0,0,7);x.fill();
+  const f=.5+.5*Math.sin(T*5.2);x.fillStyle='rgba(255,150,60,.95)';
+  x.beginPath();x.ellipse(430+Math.sin(T*3)*5,1642,23,40+12*f,0,0,7);x.fill();
+  x.fillStyle='rgba(255,232,170,.98)';x.beginPath();
+  x.ellipse(430,1652,11,23+7*f,0,0,7);x.fill();
+  x.strokeStyle='#2c2119';x.lineWidth=16;x.lineCap='round';x.beginPath();
+  x.moveTo(326,1718);x.lineTo(522,1728);x.stroke();
+  if(dist(hero.x,hero.y,430,1650)<450)
+    label(430,1438,'⛺ اردوگاه هاگ‌روان','#d9ffe9',20,true);
+}}}
+function sporeRuins1205(){return{y:1690,x:1620,f:()=>{
+  shadowE(1620,1688,252);x.fillStyle='rgba(72,150,116,.42)';
+  x.beginPath();x.ellipse(1620,1656,254,88,0,0,7);x.fill();
+  for(const[px,h]of[[1430,190],[1560,250],[1690,210],[1810,160]]){
+    shadowE(px,1680,52);x.fillStyle='#40544a';x.fillRect(px-34,1680-h,68,h);
+    x.fillStyle='rgba(190,255,225,.32)';x.fillRect(px-34,1680-h,20,h);
+    x.fillStyle='#26382e';x.fillRect(px-46,1662-h,92,24);
+    x.fillStyle='#1d6b5d';x.beginPath();x.ellipse(px,1656-h,54,15,0,0,7);x.fill();
+    x.fillStyle='#35c9a7';x.beginPath();
+    x.moveTo(px-56,1656-h);x.quadraticCurveTo(px,1602-h,px+56,1656-h);
+    x.quadraticCurveTo(px,1670-h,px-56,1656-h);x.closePath();x.fill();
+    x.fillStyle='rgba(245,255,248,.92)';
+    for(const d of[[-26,-22,7],[16,-32,6]]){x.beginPath();
+      x.ellipse(px+d[0],1656-h+d[1],d[2],d[2]*.48,-.25,0,7);x.fill()}
+    x.strokeStyle='rgba(20,35,28,.6)';x.lineWidth=3.4;
+    for(let k=1;k<4;k++){x.beginPath();x.moveTo(px-34,1680-h+k*h/4);
+      x.lineTo(px+34,1680-h+k*h/4);x.stroke()}}
+  x.fillStyle='#4d6254';x.fillRect(1430,1418,380,26);
+  x.fillStyle='rgba(170,255,225,.6)';x.fillRect(1442,1424,356,8);
+  shadowE(1620,1696,58);x.fillStyle='#40544a';x.beginPath();
+  x.ellipse(1620,1690,56,22,0,0,7);x.fill();
+  x.fillStyle='#4d6254';x.fillRect(1592,1560,56,128);
+  x.fillStyle='#e4d8b8';x.beginPath();x.arc(1620,1536,26,0,7);x.fill();
+  x.fillStyle='#5c2747';x.beginPath();x.ellipse(1620,1518,44,13,0,0,7);x.fill();
+  x.fillStyle='#d95f9e';x.beginPath();
+  x.moveTo(1574,1518);x.quadraticCurveTo(1620,1472,1666,1518);
+  x.quadraticCurveTo(1620,1530,1574,1518);x.closePath();x.fill();
+  x.strokeStyle='#69c96f';x.lineWidth=8;x.lineCap='round';x.beginPath();
+  x.moveTo(1644,1580);x.quadraticCurveTo(1706,1510,1688,1448);x.stroke();
+  if(dist(hero.x,hero.y,1620,1650)<450)
+    label(1620,1330,'🏛 ویرانهٔ کلاهک‌بانان','#d9ffe9',20,true);
+}}}
+function sporeShrine1205(){return{y:510,x:430,f:()=>{
+  shadowE(430,508,196);x.fillStyle='rgba(72,150,116,.42)';
+  x.beginPath();x.ellipse(430,480,198,72,0,0,7);x.fill();
+  for(let k=0;k<10;k++){const a=k/10*Math.PI*2,px=430+Math.cos(a)*146,
+    py=480+Math.sin(a)*48,h=66+((k*37)%48);
+    shadowE(px,py+8,30);x.fillStyle=k%2?'#40544a':'#4d6254';x.beginPath();
+    x.moveTo(px-21,py+8);x.lineTo(px-13,py-h);x.lineTo(px+8,py-h-14);
+    x.lineTo(px+21,py+8);x.closePath();x.fill();
+    x.fillStyle='rgba(170,255,225,.85)';x.beginPath();
+    x.moveTo(px-9,py-8);x.lineTo(px+2,py-h+8);x.lineTo(px+11,py-8);
+    x.closePath();x.fill()}
+  shadowE(430,488,68);x.fillStyle='#26382e';x.beginPath();
+  x.ellipse(430,478,72,25,0,0,7);x.fill();
+  x.fillStyle='#40544a';x.fillRect(386,410,88,58);
+  x.fillStyle='#4d6254';x.fillRect(374,396,112,20);
+  const f=.5+.5*Math.sin(T*2.8);
+  const g=x.createRadialGradient(430,340,4,430,340,104);
+  g.addColorStop(0,'rgba(170,255,225,'+(.4+.26*f)+')');
+  g.addColorStop(1,'rgba(110,255,205,0)');
+  x.fillStyle=g;x.beginPath();x.arc(430,340,104,0,7);x.fill();
+  x.fillStyle='#e4d8b8';x.beginPath();
+  x.moveTo(412,396);x.quadraticCurveTo(418,340,424,318);
+  x.lineTo(440,318);x.quadraticCurveTo(444,350,450,396);x.closePath();x.fill();
+  x.fillStyle='#174f4a';x.beginPath();x.ellipse(432,316,62,18,0,0,7);x.fill();
+  x.fillStyle='#35c9a7';x.beginPath();
+  x.moveTo(368,316);x.quadraticCurveTo(432,244,496,316);
+  x.quadraticCurveTo(432,338,368,316);x.closePath();x.fill();
+  x.fillStyle='rgba(245,255,248,.92)';
+  for(const d of[[-34,-24,9],[4,-40,8],[36,-18,7]]){x.beginPath();
+    x.ellipse(432+d[0],316+d[1],d[2],d[2]*.48,-.25,0,7);x.fill()}
+  if(dist(hero.x,hero.y,430,442)<460)
+    label(430,230,'✦ زیارتگاه کلاهک نورانی','#d9ffe9',20,true);
+}}}
+function sporeWatch1205(){return{y:590,x:1720,f:()=>{
+  shadowE(1720,588,150);x.fillStyle='rgba(72,150,116,.42)';
+  x.beginPath();x.ellipse(1720,560,152,52,0,0,7);x.fill();
+  for(const dx of[-86,86]){x.fillStyle='#2c2119';
+    x.fillRect(1720+dx-14,380,28,190);
+    x.fillStyle='rgba(190,255,225,.28)';x.fillRect(1720+dx-14,380,10,190)}
+  x.strokeStyle='#1d2b22';x.lineWidth=12;x.lineCap='round';
+  x.beginPath();x.moveTo(1634,540);x.lineTo(1806,420);
+  x.moveTo(1806,540);x.lineTo(1634,420);x.stroke();
+  x.fillStyle='#3d5a43';x.fillRect(1604,300,232,96);
+  x.fillStyle='rgba(190,255,225,.28)';x.fillRect(1604,300,64,96);
+  x.fillStyle='#274d2d';x.beginPath();x.ellipse(1720,300,150,34,0,0,7);x.fill();
+  x.fillStyle='#69c96f';x.beginPath();
+  x.moveTo(1566,300);x.quadraticCurveTo(1720,196,1874,300);
+  x.quadraticCurveTo(1720,334,1566,300);x.closePath();x.fill();
+  x.fillStyle='rgba(245,255,248,.92)';
+  for(const d of[[-72,-34,11],[-8,-58,9],[58,-30,10]]){x.beginPath();
+    x.ellipse(1720+d[0],300+d[1],d[2],d[2]*.48,-.25,0,7);x.fill()}
+  x.fillStyle='#14231c';x.fillRect(1688,330,64,66);
+  const f=.5+.5*Math.sin(T*3.1);
+  x.fillStyle='rgba(190,255,225,'+(.75+.25*f)+')';
+  x.beginPath();x.arc(1720,356,13,0,7);x.fill();
+  x.strokeStyle='#2c2119';x.lineWidth=7;x.beginPath();
+  x.moveTo(1720,232);x.lineTo(1720,178);x.stroke();
+  const wave=Math.sin(T*4.6)*9;x.fillStyle='#35c9a7';x.beginPath();
+  x.moveTo(1720,178);x.quadraticCurveTo(1770,186+wave,1792,204+wave);
+  x.quadraticCurveTo(1752,210,1720,214);x.closePath();x.fill();
+  if(dist(hero.x,hero.y,1720,480)<460)
+    label(1720,130,'🛖 کلبهٔ دیده‌بانی درهٔ هاگ','#d9ffe9',20,true);
+}}}
+const MUSH1205=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.9],[240,620,.8],[620,620,.7],[1420,620,.7],
+ [1880,700,.8],[260,760,.65],[1790,760,.65],[240,1320,.8],[1808,1320,.8],
+ [220,1420,.75],[1830,1420,.75],[220,1500,.85],[1880,1500,.85],
+ [360,1840,.8],[620,1840,.8],[820,1840,.7],[1240,1840,.7],
+ [1420,1840,.75],[1740,1840,.85],[700,1760,.6],[1350,1760,.6]];
+const WILLOWS1205=[[220,900,.8],[1830,900,.8],[220,1180,.7],
+ [1830,1180,.7],[620,360,.7],[1420,360,.7]];
+const ROCKS1205=[[300,820,.6],[1740,820,.6],[300,1260,.6],[1740,1260,.6],
+ [900,1840,.55],[1160,1840,.55],[760,360,.55],[1290,360,.55],
+ [420,760,.55],[1630,760,.6],[640,1760,.5],[1410,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1205=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1280],[1170,1280],[880,800],[1170,800],[700,1380],[1350,1380],
+ [360,700],[1690,700]];
+const CRYSTALS1205=[[520,1400,.95],[1528,1400,.9],[300,600,.85],
+ [1750,660,.85],[300,1240,.7],[1750,1240,.7],[640,820,.8],[1410,820,.8]];
+const CRATE61=[[840,1760],[1210,1760],[620,1500],[1440,1760]];
+const VENTS1205=[[620,1320,2.2],[1450,760,4.1],[420,820,1.3],[1630,1260,5.2]];
 AREAS.z6_1={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
-  if(py>906&&py<1174&&Math.abs(px-1024)>54)return true;
-  for(const t of MUSH61)if(dist(px,py,t[0],t[1])<40*t[2])return true;
-  for(const r of ROCK61)if(dist(px,py,r[0],r[1])<54*r[2])return true;
-  for(const c of CRY61)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  if(py>906&&py<1174&&Math.abs(px-1024)>54)return true; /* chasm beside bridge */
+  for(const px2 of[914,1134])for(const py2 of[902,1178])
+    if(dist(px,py,px2,py2)<30)return true; /* bridge posts */
+  for(const t of MUSH1205)if(dist(px,py,t[0],t[1])<40*t[2])return true;
+  for(const t of WILLOWS1205)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1205)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1205)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1205)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const v of VENTS1205)if(dist(px,py,v[0],v[1])<46)return true;
+  for(const c of CRATE61)if(dist(px,py,c[0],c[1])<58)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#263f36','rgba(72,150,116,.5)','rgba(42,92,72,.58)',
     (px,py)=>py>890&&py<1190);
-  sporeChasm(cam);sporeDrift(cam,61);
-  ents.push(capBridge(),sporeVent(620,1320,2.2),sporeVent(1450,760,4.1),
+  sporeChasm(cam);richSporeDetail1205(cam);sporeDrift(cam,61);
+  ents.push(capBridge(),
     signPost(900,1310,'ورودی هاگ‌زار — از پل کلاهک قارچ رد شو'),
-    signPost(1270,650,'درهٔ هاگ ↘'));
-  MUSH61.forEach((t,k)=>ents.push(glowMushroom(t[0],t[1],t[2],k*2.1)));
-  ROCK61.forEach((r,k)=>ents.push(rootRock(r[0],r[1],r[2],k)));
-  CRY61.forEach((c,k)=>ents.push(glowCrystal(c[0],c[1],c[2],k*2.6+8)));
+    signPost(1270,650,'درهٔ هاگ ↘'),
+    signPost(760,1760,'اردوگاه هاگ‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ کلاهک‌بانان →'),
+    signPost(360,620,'زیارتگاه کلاهک نورانی ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی درهٔ هاگ ↑'));
+  MUSH1205.forEach((t,k)=>ents.push(glowMushroom(t[0],t[1],t[2],k*1.37+421)));
+  WILLOWS1205.forEach((t,k)=>ents.push(willow(t[0],t[1],t[2],k*2.3+7)));
+  ROCKS1205.forEach((r,k)=>ents.push(rootRock(r[0],r[1],r[2],k+431)));
+  CRYSTALS1205.forEach((c,k)=>ents.push(glowCrystal(c[0],c[1],c[2],k*2.5+13)));
+  LANTERNS1205.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+139)));
+  VENTS1205.forEach(v=>ents.push(sporeVent(v[0],v[1],v[2])));
+  CRATE61.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  ents.push(sporeCamp1205(),sporeRuins1205(),
+    sporeShrine1205(),sporeWatch1205());
  }};
 const SPORESTEPS=[[1024,1186],[896,1086],[1032,986],[890,886],[1016,786],[1024,690]];
 function crystalPool(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
@@ -10230,7 +10456,7 @@ drawRegionScene=function(cam){
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,actor1193:true,f:drawCompanion});
   const low1199=typeof perfScale!=='undefined'&&perfScale<.62;
   const vy0=cam.y-cam.viewH/2-(low1199?170:260),vy1=cam.y+cam.viewH/2+(low1199?90:180);
-  const vx0=cam.x-cam.viewW/2-(low1199?120:210),vx1=cam.x+cam.viewW/2+(low1199?120:210);
+  const vx0=cam.x-cam.viewW/2-(low1199?90:210),vx1=cam.x+cam.viewW/2+(low1199?90:210); /* v1205 FPS tighter cull when struggling */
   const visible1199=ents.filter(e=>e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1);
   visible1199.sort((p,q)=>p.y-q.y); /* v1199 FPS: cull before sort, tighter when struggling */
   window.__plateQueue1196=[]; /* v1196 plates after depth entities */

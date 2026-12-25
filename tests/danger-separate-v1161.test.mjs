@@ -235,7 +235,7 @@ assert(ops>200,'glass desert5 entities ops='+ops);
 sb.scene='z6_1';
 assert(sb.solidAt(1024,1040)===false,'cap bridge open');
 assert(sb.solidAt(700,1040)===true,'spore chasm solid off bridge');
-assert(sb.solidAt(330,520)===true,'glow mushroom solid');
+assert(sb.solidAt(220,320)===true,'glow mushroom solid'); /* v1205 rich cap bridge mushroom */
 sb.hero.x=1024;sb.hero.y=1040;ops=0;
 sb.drawRegionScene({x:1024,y:1040,viewW:1600,viewH:900});
 assert(ops>200,'mushroom forest1 entities ops='+ops);
