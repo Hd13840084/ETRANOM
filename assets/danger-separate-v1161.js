@@ -3774,8 +3774,8 @@ function richFrozenDetail1190(cam){
   ashPathStones(cam,[[1024,760],[1024,560],[1024,380]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
-  ashPathStones(cam,[[820,520],[700,460],[660,440]]);
-  ashPathStones(cam,[[1230,520],[1350,460],[1390,440]]);
+  ashPathStones(cam,[[340,760],[360,640],[400,560]]);
+  ashPathStones(cam,[[1830,760],[1800,640],[1780,560]]);
   ashPathStones(cam,[[760,1320],[560,1320],[380,1320]]);
   ashPathStones(cam,[[1290,1320],[1500,1320],[1700,1320]]);
   ashPathStones(cam,[[760,760],[560,760],[380,760]]);
@@ -4066,7 +4066,13 @@ function mountainSlope(){const climbing=onClimbR3(hero.x,hero.y)&&hero.y<1020;
     x.lineTo(t[6]+44,t[7]+38);x.closePath();x.fill();
     x.strokeStyle='rgba(30,42,54,.5)';x.lineWidth=4;
     for(let k=0;k<7;k++){const px=t[6]+70+k*((t[4]-t[6]-140)/6);
-      x.beginPath();x.moveTo(px,t[7]+44);x.lineTo(px-26,t[1]-34);x.stroke()}}
+      x.beginPath();x.moveTo(px,t[7]+44);x.lineTo(px-26,t[1]-34);x.stroke()}
+    x.strokeStyle='#b87333';x.lineCap='round';
+    for(let k=0;k<5;k++){const px=t[6]+90+k*((t[4]-t[6]-180)/4);
+      x.lineWidth=6;x.beginPath();x.moveTo(px,t[1]-26);
+      x.quadraticCurveTo(px+34,(t[1]+t[7])/2,px+8,t[7]+52);x.stroke();
+      x.fillStyle='#d89a5a';for(let j=0;j<3;j++){x.beginPath();
+        x.arc(px+10+j*12,t[1]-52-j*30,4.6,0,7);x.fill()}}}
   x.fillStyle='#e6f1f8';x.beginPath();x.ellipse(1024,460,276,60,0,0,7);x.fill();
   x.strokeStyle='#8a97a4';x.lineCap='round';x.lineWidth=68;x.beginPath();
   x.moveTo(CLIMB_R3[0][0],CLIMB_R3[0][1]);
@@ -4088,6 +4094,14 @@ function mountainSlope(){const climbing=onClimbR3(hero.x,hero.y)&&hero.y<1020;
     x.moveTo(px,py-28);x.lineTo(px+(k%2?-42:42),py-14);x.stroke();
     x.strokeStyle='#b87333';x.lineWidth=5;x.beginPath();
     x.moveTo(px-16,py+2);x.lineTo(px+8,py-20);x.stroke()}
+  shadowE(900,472,64);x.fillStyle='#54626e';
+  for(const[dx,dy,w]of[[0,0,96],[-8,-30,72],[4,-56,48]]){
+    x.beginPath();x.ellipse(900+dx,462+dy,w/2,17,0,0,7);x.fill();
+    x.fillStyle='#eef7fc';x.beginPath();
+    x.ellipse(900+dx,452+dy,w/2-8,8,0,0,7);x.fill();x.fillStyle='#5d6874'}
+  for(let k=0;k<6;k++){x.fillStyle=k%2?'#7c8a96':'#5d6874';x.beginPath();
+    x.arc(1052+k*17,470-hash(k,7)*16,10,0,7);x.fill();
+    x.fillStyle='#d89a5a';x.beginPath();x.arc(1056+k*17,466-hash(k,7)*16,3.6,0,7);x.fill()}
   x.strokeStyle='#3a2818';x.lineWidth=9;x.beginPath();
   x.moveTo(1164,462);x.lineTo(1164,330);x.stroke();
   const wav=Math.sin(T*4.4)*7;x.fillStyle='#3a7ca8';x.beginPath();
@@ -4098,8 +4112,276 @@ function mountainSlope(){const climbing=onClimbR3(hero.x,hero.y)&&hero.y<1020;
       x.beginPath();x.ellipse(hero.x+Math.sin(k*8+T*4)*30,hero.y+22+dy*.36,7,3.8,0,0,7);x.fill()}
     label(1024,330,'🧗 بالا رفتن کنار سنگ‌های کوه','#dff4ff',19,true)}
  }}}
-const PINE32=[[320,560,1],[1720,580,.95],[400,1640,1],[1640,1640,.95]];
-const ROCK32=[[540,1220,1],[1510,1220,.95],[620,1540,.85]];
+
+/* v1191 Abandoned Iron Mine climb main environment: switchback
+   beside handhold rocks, wooden pegs and copper/iron veins kept;
+   miners camp, mine ruins with headframe, iron-vein shrine and
+   watch hut, dense snow pines, iron rocks, crystals and lanterns
+   as separate depth entities with foundation, contact shadow and
+   exact footprint. Slope beside the climb and landmark footprints
+   stay closed; climb, summit and branch paths stay open. */
+function richMineDetail1191(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1300],[1024,1100]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
+  ashPathStones(cam,[[340,760],[360,640],[400,560]]);
+  ashPathStones(cam,[[1830,760],[1800,640],[1780,560]]);
+  ashPathStones(cam,[[760,1320],[560,1320],[380,1320]]);
+  ashPathStones(cam,[[1290,1320],[1500,1320],[1700,1320]]);
+  ashPathStones(cam,[[340,1180],[300,980],[260,820]]);
+  ashPathStones(cam,[[1710,1180],[1760,980],[1800,820]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+131,gy/s+137),px=gx+24+h*86,py=gy+26+hash(gy,gx+89)*82;
+    if(px>420&&px<1630&&py>390&&py<1050)continue; /* slope owns centre */
+    if(h<.28){x.fillStyle='rgba(240,250,255,.88)';x.beginPath();
+      x.ellipse(px,py,64,24,h*3,0,7);x.fill();
+      x.fillStyle='rgba(196,220,238,.72)';x.beginPath();
+      x.ellipse(px-12,py+7,42,14,h*2,0,7);x.fill();
+      x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;
+      x.beginPath();x.ellipse(px,py-4,48,15,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+    }else if(h<.48){x.fillStyle='rgba(92,108,124,.4)';x.beginPath();
+      x.ellipse(px,py,56,21,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#5d6874':'#7c8a96';
+        x.beginPath();x.ellipse(px-32+k*13,py+((k*17)%15)-7,9.5,5.5,k,0,7);x.fill();
+        x.fillStyle='#eef7fc';x.beginPath();
+        x.ellipse(px-32+k*13,py+((k*17)%15)-11,7,3.4,k,0,7);x.fill()}
+      x.strokeStyle='#b87333';x.lineCap='round';x.lineWidth=4.4;
+      for(let k=0;k<3;k++){x.beginPath();x.moveTo(px-36+k*28,py+9);
+        x.lineTo(px-12+k*28,py-13);x.stroke()}
+      x.fillStyle='#d89a5a';for(let k=0;k<4;k++){x.beginPath();
+        x.arc(px-28+k*19,py-6+hash(k,px)*12,3.8,0,7);x.fill()}
+    }else if(h<.66){x.fillStyle='rgba(150,205,240,.44)';x.beginPath();
+      x.ellipse(px,py,58,24,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(235,250,255,.72)';x.lineWidth=2.6;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.moveTo(px-38+k*18,py+8-k*7);
+        x.lineTo(px-8+k*20,py-8+k*5);x.lineTo(px+24+k*12,py+4-k*6);x.stroke()}
+    }else if(h<.84){x.strokeStyle='rgba(70,116,96,.94)';x.lineWidth=3.4;x.lineCap='round';
+      for(let k=-4;k<=4;k++){const sway=Math.sin(T*1.7+px*.02+k)*5;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*11+sway,py-30,px+k*16+sway*1.6,py-54+Math.abs(k)*5);x.stroke();
+        x.fillStyle='#eaf8ff';x.beginPath();
+        x.arc(px+k*16+sway*1.6,py-57+Math.abs(k)*5,3.6,0,7);x.fill()}
+    }else{for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='#dfeef8';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(150,225,255,.92)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}}
+   }
+  for(let k=0;k<30;k++){ /* snow and iron-dust motes */
+    const px=vx+((hash(k,173)*cam.viewW+T*(18+k%5*4))%(cam.viewW+80))-40;
+    const py=vy+((hash(k,179)*cam.viewH+Math.sin(T+k)*16)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(240,250,255,.55)':'rgba(216,154,90,.9)';
+    x.beginPath();x.arc(px,py,k%3?2.3:3,0,7);x.fill();}
+}
+function mineCamp1191(){
+  return{y:1690,x:430,f:()=>{
+    shadowE(430,1688,244);
+    x.fillStyle='rgba(214,232,244,.52)';x.beginPath();
+    x.ellipse(430,1656,246,86,0,0,7);x.fill();
+    for(const[tx,ty,flip]of[[318,1612,1],[548,1602,-1]]){
+      shadowE(tx,ty+54,102);
+      x.fillStyle='#54626e';x.beginPath();
+      x.moveTo(tx-102,ty+54);x.lineTo(tx,ty-116);x.lineTo(tx+102,ty+54);
+      x.closePath();x.fill();
+      x.fillStyle='#46525e';x.beginPath();
+      x.moveTo(tx,ty-116);x.lineTo(tx+102,ty+54);x.lineTo(tx+18,ty+54);
+      x.closePath();x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();
+      x.moveTo(tx-58,ty-52);x.lineTo(tx,ty-116);x.lineTo(tx+58,ty-52);
+      x.quadraticCurveTo(tx,ty-34,tx-58,ty-52);x.closePath();x.fill();
+      x.fillStyle='#101c28';x.beginPath();
+      x.moveTo(tx-33*flip,ty+54);x.lineTo(tx,ty-34);x.lineTo(tx+33*flip,ty+54);
+      x.closePath();x.fill();
+      x.strokeStyle='#3a2c20';x.lineWidth=6;x.lineCap='round';x.beginPath();
+      x.moveTo(tx,ty-116);x.lineTo(tx,ty-148);x.stroke();
+      const wave=Math.sin(T*3.4+tx)*7;
+      x.fillStyle='#b87333';x.beginPath();x.moveTo(tx,ty-148);
+      x.quadraticCurveTo(tx+42*flip,ty-140+wave,tx+60*flip,ty-124+wave);
+      x.quadraticCurveTo(tx+28*flip,ty-118,tx,ty-114);x.closePath();x.fill();}
+    shadowE(430,1674,68);
+    x.fillStyle='#2c3844';x.beginPath();x.ellipse(430,1666,56,23,0,0,7);x.fill();
+    x.strokeStyle='#4c3624';x.lineCap='round';x.lineWidth=13;
+    for(const a of[.4,2.4,4.2]){x.beginPath();
+      x.moveTo(430+Math.cos(a)*33,1668+Math.sin(a)*11);
+      x.lineTo(430-Math.cos(a)*29,1662-Math.sin(a)*9);x.stroke()}
+    const f=.5+.5*Math.sin(T*5);
+    x.fillStyle='rgba(255,140,60,.95)';x.beginPath();
+    x.ellipse(430,1642,23,40+12*f,0,0,7);x.fill();
+    x.fillStyle='rgba(255,230,170,.98)';x.beginPath();
+    x.ellipse(430,1652,11,23+7*f,0,0,7);x.fill();
+    x.strokeStyle='#4c3624';x.lineWidth=16;
+    x.beginPath();x.moveTo(326,1718);x.lineTo(522,1728);x.stroke();
+    for(const[cx,cy]of[[226,1700],[640,1696]]){
+      shadowE(cx,cy+30,42);x.fillStyle='#6e5a38';x.fillRect(cx-34,cy-28,68,58);
+      x.fillStyle='#eef7fc';x.fillRect(cx-34,cy-34,68,10);
+      x.strokeStyle='#3d2c18';x.lineWidth=5;x.strokeRect(cx-34,cy-28,68,58);
+      x.beginPath();x.moveTo(cx-34,cy-28);x.lineTo(cx+34,cy+30);
+      x.moveTo(cx+34,cy-28);x.lineTo(cx-34,cy+30);x.stroke()}
+    for(const[cx,cy]of[[206,1628],[664,1596]]){
+      shadowE(cx,cy+36,36);x.fillStyle='#5d4a2e';x.beginPath();
+      x.ellipse(cx,cy,32,42,0,0,7);x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();x.ellipse(cx,cy-40,28,9,0,0,7);x.fill();
+      x.strokeStyle='#39434e';x.lineWidth=5;
+      x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
+      x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
+    for(const[px,py,flip]of[[360,1740,1],[512,1746,-1]]){ /* pickaxes */
+      x.strokeStyle='#6b4f34';x.lineCap='round';x.lineWidth=8;
+      x.beginPath();x.moveTo(px,py);x.lineTo(px+34*flip,py-52);x.stroke();
+      x.strokeStyle='#7c8a96';x.lineWidth=7;x.beginPath();
+      x.moveTo(px+6*flip,py-66);x.quadraticCurveTo(px+38*flip,py-78,px+62*flip,py-52);x.stroke()}
+    for(let k=0;k<7;k++){x.fillStyle=k%2?'#7c8a96':'#5d6874';x.beginPath();
+      x.arc(292+k*16,1762-hash(k,3)*14,10,0,7);x.fill();
+      x.fillStyle='#d89a5a';x.beginPath();x.arc(296+k*16,1758-hash(k,3)*14,3.4,0,7);x.fill()}
+    if(dist(hero.x,hero.y,430,1650)<450)
+      label(430,1438,'⛺ اردوگاه معدنچیان رها شده','#dff4ff',20,true);
+  }};}
+function mineShrine1191(){
+  return{y:500,x:430,f:()=>{
+    shadowE(430,498,228);
+    x.fillStyle='rgba(214,232,244,.48)';x.beginPath();
+    x.ellipse(430,468,230,80,0,0,7);x.fill();
+    for(let k=0;k<10;k++){const a=k/10*Math.PI*2,
+      px=430+Math.cos(a)*170,py=468+Math.sin(a)*55,h=72+((k*37)%52);
+      shadowE(px,py+8,33);x.fillStyle=k%2?'#54626e':'#687684';
+      x.beginPath();x.moveTo(px-23,py+8);x.lineTo(px-15,py-h);
+      x.lineTo(px+8,py-h-15);x.lineTo(px+23,py+8);x.closePath();x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();
+      x.moveTo(px-15,py-h);x.lineTo(px+8,py-h-15);x.lineTo(px+14,py-h+4);
+      x.quadraticCurveTo(px,py-h-4,px-15,py-h);x.closePath();x.fill();
+      x.strokeStyle='#b87333';x.lineWidth=4;x.beginPath();
+      x.moveTo(px-10,py-8);x.lineTo(px+4,py-h+16);x.stroke()}
+    shadowE(430,476,74);
+    x.fillStyle='#46525e';x.beginPath();x.ellipse(430,466,80,27,0,0,7);x.fill();
+    x.fillStyle='#5d6874';x.fillRect(380,394,100,64);
+    x.fillStyle='#e8f2f8';x.fillRect(366,378,128,22);
+    for(const[dx,h]of[[-33,88],[0,126],[33,100]]){
+      const g=x.createLinearGradient(430+dx,378-h,430+dx,378);
+      g.addColorStop(0,'rgba(240,252,255,.98)');g.addColorStop(1,'rgba(184,115,51,.92)');
+      x.fillStyle=g;x.beginPath();x.moveTo(430+dx-16,378);
+      x.lineTo(430+dx,378-h);x.lineTo(430+dx+16,378);x.closePath();x.fill()}
+    const f=.5+.5*Math.sin(T*2.4);
+    const g=x.createRadialGradient(430,314,4,430,314,116);
+    g.addColorStop(0,'rgba(216,154,90,'+(.4+.28*f)+')');
+    g.addColorStop(1,'rgba(184,115,51,0)');
+    x.fillStyle=g;x.beginPath();x.arc(430,314,116,0,7);x.fill();
+    x.strokeStyle='rgba(240,200,150,.58)';x.lineWidth=3.4;
+    for(let k=0;k<3;k++){const ph=(T*.4+k*.33)%1;
+      x.beginPath();x.ellipse(430,336,28+ph*128,10+ph*40,0,0,7);x.stroke()}
+    if(dist(hero.x,hero.y,430,440)<460)
+      label(430,202,'✦ زیارتگاه رگهٔ آهن','#dff4ff',20,true);
+  }};}
+function mineWatch1191(){
+  return{y:612,x:1620,f:()=>{
+    shadowE(1620,610,186);
+    x.fillStyle='rgba(214,232,244,.46)';x.beginPath();
+    x.ellipse(1620,580,188,64,0,0,7);x.fill();
+    x.strokeStyle='#4c3624';x.lineCap='round';x.lineWidth=17;
+    for(const[dx,dy]of[[-92,34],[92,34],[-76,-8],[76,-8]]){
+      x.beginPath();x.moveTo(1620+dx,580+dy);x.lineTo(1620+dx*.82,404);x.stroke();
+      x.fillStyle='#3d2c18';x.beginPath();
+      x.ellipse(1620+dx,586+dy,24,11,0,0,7);x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();
+      x.ellipse(1620+dx,580+dy,20,7,0,0,7);x.fill()}
+    x.strokeStyle='#6b4f34';x.lineWidth=10;
+    x.beginPath();x.moveTo(1532,538);x.lineTo(1708,458);x.stroke();
+    x.beginPath();x.moveTo(1708,538);x.lineTo(1532,458);x.stroke();
+    shadowE(1620,416,140);
+    x.fillStyle='#5d4a2e';x.fillRect(1498,256,244,164);
+    x.fillStyle='#6e5a38';x.fillRect(1498,256,244,26);
+    x.strokeStyle='rgba(38,26,16,.62)';x.lineWidth=4;
+    for(let px=1530;px<1742;px+=42){x.beginPath();
+      x.moveTo(px,282);x.lineTo(px,420);x.stroke()}
+    x.fillStyle='#46525e';x.beginPath();
+    x.moveTo(1468,268);x.lineTo(1620,144);x.lineTo(1772,268);
+    x.lineTo(1730,292);x.lineTo(1620,196);x.lineTo(1510,292);x.closePath();x.fill();
+    x.fillStyle='#eef7fc';x.beginPath();
+    x.moveTo(1504,238);x.lineTo(1620,144);x.lineTo(1736,238);
+    x.quadraticCurveTo(1620,196,1504,238);x.closePath();x.fill();
+    x.fillStyle='#101c28';x.fillRect(1586,304,68,116);
+    x.fillStyle='rgba(255,226,160,.96)';x.fillRect(1518,302,42,52);
+    x.fillRect(1680,302,42,52);
+    x.strokeStyle='#3d2c18';x.lineWidth=5;
+    x.strokeRect(1518,302,42,52);x.strokeRect(1680,302,42,52);
+    x.strokeStyle='#6b4f34';x.lineWidth=9;
+    for(const dx of[-28,28]){x.beginPath();
+      x.moveTo(1620+dx,616);x.lineTo(1620+dx,420);x.stroke()}
+    for(let py=450;py<612;py+=36){x.beginPath();
+      x.moveTo(1592,py);x.lineTo(1648,py);x.stroke()}
+    x.strokeStyle='#4c3624';x.lineWidth=7;x.beginPath();
+    x.moveTo(1620,144);x.lineTo(1620,84);x.stroke();
+    const wave=Math.sin(T*3.6)*7;
+    x.fillStyle='#b87333';x.beginPath();x.moveTo(1620,84);
+    x.quadraticCurveTo(1664,92+wave,1684,110+wave);
+    x.quadraticCurveTo(1652,118,1620,114);x.closePath();x.fill();
+    if(dist(hero.x,hero.y,1620,500)<460)
+      label(1620,52,'🛖 کلبهٔ دیده‌بانی معدن','#dff4ff',20,true);
+  }};}
+function mineRuins1191(){
+  return{y:1690,x:1620,f:()=>{
+    shadowE(1620,1688,248);
+    x.fillStyle='rgba(214,232,244,.46)';x.beginPath();
+    x.ellipse(1620,1656,250,88,0,0,7);x.fill();
+    for(const[wx,wy,ww,wh]of[[1430,1668,150,150],[1660,1668,150,118],
+        [1480,1588,110,84],[1690,1588,110,104]]){
+      shadowE(wx+ww/2,wy+12,ww/2);
+      x.fillStyle='#5d6874';x.fillRect(wx,wy-wh,ww,wh);
+      x.fillStyle='#eef7fc';x.fillRect(wx,wy-wh,ww,14);
+      x.strokeStyle='rgba(24,34,44,.62)';x.lineWidth=3.4;
+      for(let ry=wy-wh+38;ry<wy-12;ry+=38){x.beginPath();
+        x.moveTo(wx+4,ry);x.lineTo(wx+ww-4,ry);x.stroke()}
+      x.strokeStyle='#b87333';x.lineCap='round';x.lineWidth=7;
+      x.beginPath();x.moveTo(wx+18,wy-wh+18);
+      x.quadraticCurveTo(wx+ww*.62,wy-wh*.45,wx+30,wy-10);x.stroke();
+      x.fillStyle='#d89a5a';for(let k=0;k<4;k++){x.beginPath();
+        x.arc(wx+24+k*28,wy-wh+34+k*26,4.4,0,7);x.fill()}}
+    /* abandoned headframe with wheel, cable and hanging cage */
+    x.strokeStyle='#4c3624';x.lineCap='round';x.lineWidth=15;
+    for(const dx of[-64,64]){x.beginPath();
+      x.moveTo(1620+dx,1674);x.lineTo(1620+dx*.42,1468);x.stroke()}
+    x.lineWidth=10;x.beginPath();x.moveTo(1568,1580);x.lineTo(1672,1500);x.stroke();
+    x.beginPath();x.moveTo(1672,1580);x.lineTo(1568,1500);x.stroke();
+    const sway=Math.sin(T*1.3)*5;
+    x.strokeStyle='#39434e';x.lineWidth=8;x.beginPath();
+    x.arc(1620,1452,34,T*.4,T*.4+5.4);x.stroke();
+    x.strokeStyle='#6b5636';x.lineWidth=5;x.beginPath();
+    x.moveTo(1620,1452);x.lineTo(1620+sway,1568);x.stroke();
+    shadowE(1620+sway,1648,52);
+    x.strokeStyle='#39434e';x.lineWidth=7;
+    x.strokeRect(1578+sway,1568,84,74);
+    for(let px=-28;px<=28;px+=28){x.beginPath();
+      x.moveTo(1620+sway+px,1568);x.lineTo(1620+sway+px,1642);x.stroke()}
+    x.fillStyle='#5d4630';x.fillRect(1572+sway,1638,96,14);
+    for(const bx of[1510,1730]){shadowE(bx,1712,42);
+      x.fillStyle='#46525e';x.beginPath();x.ellipse(bx,1704,40,17,0,0,7);x.fill();
+      x.fillStyle='#2c3844';x.fillRect(bx-24,1668,48,34);
+      const f=.5+.5*Math.sin(T*4.6+bx);
+      x.fillStyle='rgba(255,160,80,.92)';x.beginPath();
+      x.ellipse(bx,1652,15,28+9*f,0,0,7);x.fill();
+      x.fillStyle='rgba(255,255,255,.98)';x.beginPath();
+      x.ellipse(bx,1660,7,16+5*f,0,0,7);x.fill()}
+    if(dist(hero.x,hero.y,1620,1650)<450)
+      label(1620,1398,'🏛 ویرانهٔ معدن آهن رها شده','#dff4ff',20,true);
+  }};}
+const TREES1191=[[220,320,1],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.95],[240,620,.8],[1808,620,.85],
+ [240,900,.75],[1808,900,.75],[220,1320,.8],[1830,1320,.8],
+ [220,1500,.85],[1880,1500,.85],[360,1840,.8],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],
+ [620,1120,.65],[1420,1120,.65],[520,1320,.65],[1530,1320,.65],
+ [320,520,.9],[1860,500,.85]];
+const ROCKS1191=[[360,760,.7],[1690,760,.75],[360,1040,.7],[1690,1040,.75],
+ [900,1840,.65],[1160,1840,.65],[760,360,.6],[1290,360,.6],
+ [420,1460,.6],[1630,1460,.6],[640,1240,.6],[1410,1240,.6],
+ [240,1680,.65],[1860,1680,.65]];
+const LANTERNS1191=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [700,1580],[1360,1580],[330,700],[1720,700],[340,1320],[1710,1320],
+ [900,1120],[1150,1120]];
+const CRY1191=[[520,360,.7],[1760,300,.65],[300,1420,.7],
+ [1750,1420,.7],[540,1200,.65],[1510,1200,.65]];
 AREAS.z3_2={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
@@ -4107,16 +4389,33 @@ AREAS.z3_2={solids(px,py){
     const summit=py<516&&px>742&&px<1306;
     if(!onClimbR3(px,py)&&!summit)return true;
   }
-  for(const t of PINE32)if(dist(px,py,t[0],t[1])<38*t[2])return true;
-  for(const r of ROCK32)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const t of TREES1191)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1191)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const l of LANTERNS1191)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRY1191)if(dist(px,py,c[0],c[1])<42*c[2])return true;
+  for(const c of[[226,1700],[640,1696],[206,1628],[664,1596]])
+    if(dist(px,py,c[0],c[1])<44)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-430)/188)**2+((py-452)/62)**2<1)return true; /* shrine */
+  if(px>1498&&px<1742&&py>256&&py<624)return true; /* watch hut */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
   return false},
  draw(cam,ents){groundGen(cam,'#6e7f8e','rgba(188,210,226,.55)','rgba(104,122,138,.62)',
     (px,py)=>py>410&&py<1030);
-  snowfall(cam,32);
-  ents.push(mountainSlope(),signPost(900,1120,'معدن رها شده آهن — کنار سنگ‌ها بالا برو'),
+  richMineDetail1191(cam);snowfall(cam,32);
+  ents.push(mountainSlope(),
+    signPost(820,1080,'معدن رها شده آهن — کنار سنگ‌ها بالا برو'),
+    signPost(760,1760,'اردوگاه معدنچیان ←'),
+    signPost(1300,1760,'ویرانهٔ معدن →'),
+    signPost(700,420,'زیارتگاه رگهٔ آهن ←'),
+    signPost(1360,380,'کلبهٔ دیده‌بانی →'),
     signPost(1460,1560,'پرچم کوه ↗'));
-  PINE32.forEach((t,k)=>ents.push(snowPine(t[0],t[1],t[2],k*2.4+5)));
-  ROCK32.forEach((r,k)=>ents.push(ironRock(r[0],r[1],r[2],k+11)));
+  TREES1191.forEach((t,k)=>ents.push(snowPine(t[0],t[1],t[2],k*1.31+103)));
+  ROCKS1191.forEach((r,k)=>ents.push(ironRock(r[0],r[1],r[2],k+97)));
+  LANTERNS1191.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+19)));
+  CRY1191.forEach((c,k)=>ents.push(iceCrystal(c[0],c[1],c[2],k*2.7+7)));
+  ents.push(mineCamp1191(),mineShrine1191(),
+    mineWatch1191(),mineRuins1191());
  }};
 function mineShaft(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   if(vy>1210||vy+cam.viewH<870)return;

@@ -88,6 +88,13 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,820],[1290,820],[700,620],[1350,620],[1024,700]];
       const home1190=homes1190[i%homes1190.length];
       cx=home1190[0];cy=home1190[1]}
+    if(r===3&&zi===2){/* v1191 Abandoned Iron Mine homes on open
+        snow: entrance/side banks/west-east paths, never slope beside
+        climb, summit, crystals or landmark footprints */
+      const homes1191=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [340,1180],[1710,1180],[220,760],[1830,760],[1024,1240]];
+      const home1191=homes1191[i%homes1191.length];
+      cx=home1191[0];cy=home1191[1]}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*150,y:cy+(rnd()-.5)*110,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
