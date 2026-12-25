@@ -2352,7 +2352,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1151|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1152|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -4990,6 +4990,91 @@ v1022 Eron bridges still warped/unnatural, too few,
         for(let i=0;i<5;i++){x.fillStyle='rgba(255,215,94,'+gl+')';x.beginPath();x.arc(px-26+i*14,py-8-((i*23)%22),4.5,0,7);x.fill();}
         x.fillStyle='#9fe8c8';x.beginPath();x.moveTo(px+30,py-52);x.lineTo(px+40,py-22);x.lineTo(px+22,py-20);x.closePath();x.fill();
         x.restore();},140,110,20);
+
+    /* v1152 region 4 (ruins & cave) deep identity, north bank:
+       broken arch + fallen columns, cave mouth with stalactites
+       and glowing crystals, rubble, living torches and bats,
+       sign; separate depth entities, foundation/contact/exact
+       collision, existing interact, no extra button */
+    const ruinsT1152=()=>Date.now()/1000;
+    /* cracked stone path: sign -> cave mouth, walkable */
+    push(13608,2162,()=>{x.save();
+      for(let i=0;i<14;i++){const px=13296+i*46,py=2166+((i*29)%13)-6;
+        x.fillStyle=i%2?'#8a7a5c':'#77644a';x.beginPath();
+        x.ellipse(px,py,24,11,(i%3-1)*.18,0,7);x.fill();
+        x.strokeStyle='rgba(43,30,16,.45)';x.lineWidth=2;x.stroke();}
+      x.restore();},700,90,24);
+    /* fallen column drums + rubble beside the path, solid */
+    for(const rb of[[13556,2096],[13836,2218],[14196,2206]])
+      push(rb[0],rb[1],()=>{const px=rb[0],py=rb[1];x.save();
+        x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+18,66,14,0,0,7);x.fill();
+        x.fillStyle='#9a8a6c';x.beginPath();x.ellipse(px-26,py,30,20,0,0,7);x.fill();
+        x.fillStyle='#77644a';x.beginPath();x.ellipse(px-26,py,19,12,0,0,7);x.fill();
+        x.fillStyle='#8a7a5c';x.fillRect(px+2,py-16,52,30);
+        x.strokeStyle='rgba(43,30,16,.5)';x.lineWidth=2;
+        for(const gx of[14,28,42]){x.beginPath();x.moveTo(px+gx,py-16);x.lineTo(px+gx,py+14);x.stroke();}
+        x.fillStyle='#5d7a3c';x.beginPath();x.ellipse(px+18,py-18,26,8,0,0,7);x.fill();
+        x.restore();},180,110,24);
+    /* ruins sign, carved text, solid posts */
+    push(13288,2126,()=>{const bx=13288,by=2126;x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(bx,by+16,58,12,0,0,7);x.fill();
+      x.fillStyle='#6e4c28';x.fillRect(bx-54,by-58,11,72);x.fillRect(bx+43,by-58,11,72);
+      x.fillStyle='#8a6236';x.fillRect(bx-74,by-128,148,78);
+      x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;x.strokeRect(bx-74,by-128,148,78);
+      x.fillStyle='#ffe9a8';x.textAlign='center';x.font='800 18px Vazirmatn,Tahoma';
+      x.fillText('خرابه و غار',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
+      x.fillText('مشعل بردار',bx,by-74);x.fillText('به خفاش‌ها دست نزن',bx,by-56);
+      x.restore();},210,190,24);
+    /* broken arch: two standing columns, cracked lintel, moss */
+    push(13684,2088,()=>{const sx=13684,sy=2088;x.save();
+      x.fillStyle='rgba(20,16,10,.32)';x.beginPath();x.ellipse(sx,sy+22,150,20,0,0,7);x.fill();
+      x.fillStyle='#8a7a5c';x.fillRect(sx-132,sy+2,264,22);
+      x.fillStyle='#77644a';x.fillRect(sx-132,sy+2,264,7);
+      for(const px of[sx-96,sx+96]){
+        x.fillStyle='#9a8a6c';x.fillRect(px-24,sy-168,48,172);
+        x.fillStyle='#77644a';x.fillRect(px-30,sy-182,60,16);x.fillRect(px-30,sy-14,60,16);
+        x.strokeStyle='rgba(43,30,16,.45)';x.lineWidth=2;
+        for(const gx of[-12,0,12]){x.beginPath();x.moveTo(px+gx,sy-166);x.lineTo(px+gx,sy-16);x.stroke();}
+        x.fillStyle='#5d7a3c';x.beginPath();x.ellipse(px-14,sy-60,16,30,.3,0,7);x.fill();}
+      x.fillStyle='#9a8a6c';x.beginPath();
+      x.moveTo(sx-126,sy-182);x.lineTo(sx+30,sy-182);x.lineTo(sx+6,sy-148);x.lineTo(sx-126,sy-148);
+      x.closePath();x.fill();
+      x.strokeStyle='rgba(43,30,16,.6)';x.lineWidth=3;x.beginPath();
+      x.moveTo(sx-40,sy-182);x.lineTo(sx-24,sy-160);x.lineTo(sx-44,sy-148);x.stroke();
+      x.fillStyle='#8a7a5c';x.fillRect(sx+52,sy-196,74,30);
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<360)label999(sx,sy-236,'🏛️ طاق شکستهٔ خرابه','#ffe9a8',18,true);
+    },380,300,40);
+    /* cave mouth in the rock face: stalactites, crystal glow,
+       living torches either side */
+    push(13988,2124,()=>{const sx=13988,sy=2124,t=ruinsT1152();x.save();
+      x.fillStyle='rgba(20,16,10,.34)';x.beginPath();x.moveTo(sx-150,sy+4);x.lineTo(sx+140,sy-4);x.lineTo(sx+172,sy+26);x.lineTo(sx-118,sy+32);x.closePath();x.fill();
+      x.fillStyle='#5d4c34';x.beginPath();x.moveTo(sx-158,sy+16);x.quadraticCurveTo(sx-124,sy-156,sx-26,sy-192);x.quadraticCurveTo(sx+84,sy-202,sx+140,sy-92);x.quadraticCurveTo(sx+164,sy-28,sx+150,sy+16);x.closePath();x.fill();
+      x.fillStyle='#6b5a44';x.beginPath();x.moveTo(sx-158,sy+16);x.quadraticCurveTo(sx-124,sy-156,sx-26,sy-192);x.quadraticCurveTo(sx-66,sy-92,sx-58,sy+16);x.closePath();x.fill();
+      x.fillStyle='#5d7a3c';for(let i=0;i<6;i++){x.beginPath();x.ellipse(sx-110+i*42,sy-120-((i*37)%56),26,10,0,0,7);x.fill();}
+      x.fillStyle='#0d0a14';x.beginPath();x.moveTo(sx-56,sy+14);x.lineTo(sx-56,sy-66);x.quadraticCurveTo(sx,sy-124,sx+56,sy-66);x.lineTo(sx+56,sy+14);x.closePath();x.fill();
+      x.fillStyle='#3a3448';for(let i=0;i<5;i++){const px=sx-40+i*20;x.beginPath();x.moveTo(px-8,sy-88-((i*13)%18));x.lineTo(px+8,sy-88-((i*13)%18));x.lineTo(px,sy-52-((i*17)%22));x.closePath();x.fill();}
+      const gl=.55+Math.sin(t*2.8)*.22;
+      for(const cp of[[-34,-16],[30,-26],[6,-6]]){
+        x.fillStyle='rgba(150,220,255,'+gl+')';x.beginPath();
+        x.moveTo(sx+cp[0],sy+cp[1]-26);x.lineTo(sx+cp[0]+10,sy+cp[1]+12);x.lineTo(sx+cp[0]-10,sy+cp[1]+12);x.closePath();x.fill();}
+      for(const px of[sx-88,sx+88]){const fl=.5+Math.sin(t*5.2+px)*.16;
+        x.fillStyle='#4c3a26';x.fillRect(px-5,sy-64,10,78);
+        x.fillStyle='rgba(255,150,50,'+fl+')';x.beginPath();x.ellipse(px,sy-84,15,24,0,0,7);x.fill();
+        x.fillStyle='rgba(255,224,150,.95)';x.beginPath();x.ellipse(px,sy-80,7,13,0,0,7);x.fill();}
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<360)label999(sx,sy-232,'🕳️ دهانهٔ غار خرابه','#cfe8ff',18,true);
+    },380,300,40);
+    /* bats circling the cave mouth, living */
+    push(13988,1960,()=>{const t=ruinsT1152();x.save();
+      x.fillStyle='#241c30';
+      for(let i=0;i<7;i++){const a=t*.55+i*.9,px=13988+Math.cos(a)*(120+i*16),
+          py=1960+Math.sin(a*1.7+i)*34,flap=Math.abs(Math.sin(t*13+i*2.1))*9+3;
+        x.beginPath();x.moveTo(px-flap-8,py-4);x.quadraticCurveTo(px-flap,py+4,px,py);
+        x.quadraticCurveTo(px+flap,py+4,px+flap+8,py-4);
+        x.quadraticCurveTo(px+flap*.4,py-8,px,py-3);
+        x.quadraticCurveTo(px-flap*.4,py-8,px-flap-8,py-4);x.fill();}
+      x.restore();},560,180,36);
     push(W/2,H-518,()=>{
       drawHouse996(16,W/2,H-400,null,null,'ground');
     },360,400,118);
@@ -5738,6 +5823,14 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(Math.abs(px-9460)<54&&py>2128&&py<2204)return true;
     if(dist(px,py,9143,2126)<15||dist(px,py,9241,2126)<15)return true;
     if(Math.abs(px-10036)<56&&py>1996&&py<2116)return true;
+    /* v1152 ruins pieces solid exactly where drawn: cave face,
+       arch columns (centre open), sign posts, rubble; path open */
+    if(Math.abs(px-13988)<140&&py>1960&&py<2148)return true;
+    if(Math.abs(Math.abs(px-13684)-96)<30&&py>1920&&py<2116)return true;
+    if(dist(px,py,13239,2126)<15||dist(px,py,13337,2126)<15)return true;
+    if(Math.abs(px-13556)<58&&py>2068&&py<2128)return true;
+    if(Math.abs(px-13836)<58&&py>2190&&py<2250)return true;
+    if(Math.abs(px-14196)<58&&py>2178&&py<2238)return true;
     if(dist(px,py,W/2+181,H-1404)<15||
        dist(px,py,W/2+241,H-1404)<15)return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
@@ -6109,6 +6202,9 @@ v1022 Eron bridges still warped/unnatural, too few,
     consider({type:'outsideMine1151',x:9192,y:2126,
       label:'⛏️ معدن تپه و کورهٔ ذوب'},
       dist(hero.x,hero.y,9192,2126),200,15);
+    consider({type:'outsideRuins1152',x:13288,y:2126,
+      label:'🏛️ خرابه و غار و طاق شکسته'},
+      dist(hero.x,hero.y,13288,2126),200,15);
     consider({type:'jobTower844',x:TX-34,y:TY+14,
       label:'🗼 ورود به برج تغییر شغل'},
       dist(hero.x,hero.y,TX-34,TY+14),200,0);
@@ -6313,6 +6409,18 @@ v1022 Eron bridges still warped/unnatural, too few,
       '<br>واگن سنگ: '+compass996(9460,2166)+'</div>'+
       closeBtn);
   }
+  function panelRuins1152(){
+    openPanel('<h2>🏛️ خرابه و غار</h2><div class="sub">'+
+      'طاق شکسته و ستون‌های افتاده روی مسیر سنگی، دهانهٔ غار '+
+      'با قندیل و بلورهای درخشان و مشعل‌های زنده، و خفاش‌ها '+
+      'بالای غار می‌چرخند.</div>'+IT+
+      'مأموریت نگهبان محله: سه بلور درخشان از دهانهٔ غار '+
+      'بیاور؛ مشعل را روشن نگه دار و خفاش‌ها را بیدار نکن.'+
+      '<br>دهانهٔ غار: '+compass996(13988,2124)+
+      '<br>طاق شکسته: '+compass996(13684,2088)+
+      '<br>ستون افتاده: '+compass996(13556,2096)+'</div>'+
+      closeBtn);
+  }
   if(typeof findNear==='function'){
     const prevNear996=findNear;
     findNear=function(){
@@ -6343,6 +6451,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       if(near.type==='outsideMine1151'){
         hero.actionT=.45;panelMine1151();return;
+      }
+      if(near.type==='outsideRuins1152'){
+        hero.actionT=.45;panelRuins1152();return;
       }
       if(near.type==='outsideQuarterKeeper996'){
         hero.actionT=.45;panelKeeper996(near.keeper);return;
