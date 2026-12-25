@@ -35,7 +35,7 @@ function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||((px-1024)/
 function moveLiving(e,tx,ty,sp,dt){const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
   let dx=(tx-e.x)/d,dy=(ty-e.y)/d;
   for(const a of[0,.7,-.7,1.3,-1.3]){const c=Math.cos(a),s=Math.sin(a),rx=dx*c-dy*s,ry=dx*s+dy*c;
-    if(!livingSolid(e.x+rx*54,e.y+ry*54)){e.x+=rx*sp*dt;e.y+=ry*sp*dt;e.dir=rx>=0?1:-1;e.phase+=sp*dt/95;return false}}
+    if(!livingSolid(e.x+rx*54,e.y+ry*54)){e.x+=rx*sp*dt;e.y+=ry*sp*dt;e.dir=rx>=0?1:-1;e.phase+=sp*dt/128 /* v1122 monster stride matched to body size, gait follows ground speed */;return false}}
   return false}
 function startLivingBattle(e,pack){if(battle||panelOpen||Date.now()<livingCooldownUntil)return;
   const i=sceneInfo(),z=zoneObj(i.r,i.zi);

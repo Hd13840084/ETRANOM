@@ -15,11 +15,11 @@ function drawMonsterFull(def,px,py,size,dir,phase,state,alert){
   const img=def.variant?monsterVariantAtlas(def.region):def.atlas;
   if(!img||!plateReady(img))return false;
   const rc=monsterCellRect(def.cell),moving=state==='roam'||state==='chase'||state==='return';
-  const bob=moving?Math.abs(Math.sin(phase*Math.PI))*size*.045:Math.sin(T*2+phase)*size*.012;
-  const squash=1+(moving?Math.sin(phase*Math.PI*2)*.018:Math.sin(T*2+phase)*.006);
+  const bob=moving?Math.abs(Math.sin(phase*Math.PI*2))*size*.040:Math.sin(T*2+phase)*size*.012;
+  const squash=1+(moving?-Math.cos(phase*Math.PI*4)*.016:Math.sin(T*2+phase)*.006);
   x.save();x.translate(px,py);x.scale(dir||1,1);
-  x.fillStyle='rgba(0,0,0,.58)';x.beginPath();
-  x.ellipse(0,5,size*.38*(2-squash),size*.105,0,0,7);x.fill();
+  x.fillStyle='rgba(0,0,0,'+(.58-Math.min(.2,bob/size*2.2))+')';x.beginPath();
+  x.ellipse(0,5,size*.38*(2-squash)*(1-bob/size*.5),size*.105,0,0,7);x.fill(); /* v1122 contact shadow shrinks/lightens as the body rises between footfalls, never detached */
   x.scale(1,squash);
   drawSpriteBands(img,rc.x,rc.y,rc.w,rc.h,-size/2,-size-bob,size,size,
     phase,moving?size*.028:size*.008,(state==='chase'?size*.05:0));
@@ -53,9 +53,14 @@ drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
   x.translate(px+(o.sway||0),py-(bob||0)+h*.02+2);if(tilt)x.rotate(tilt);
   x.scale((dir<0?-1:1)*(o.sx||1),o.sy||1);
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.62)?'medium':'high' /* v938 sharp */; /* v1047 live city FPS1-3 avg2-3: body blit medium while struggling, sharp returns sustained */
-  const ix=2,iy=3,sx=(idx%cols)*cell+ix,sy=Math.floor(idx/cols)*cell+iy,sw=cell-2*ix,sh=cell-2*iy;
-  drawSpriteBands(img,sx,sy,sw,sh,-h/2+h*ix/cell,-h+h*iy/cell,h*sw/cell,h*sh/cell,
-    ph,h*.016,0);
+  const ix=2,iy=3,sw=cell-2*ix,sh=cell-2*iy;
+  const band1122=(id,a)=>{if(a<=0)return;x.globalAlpha=(alpha===undefined?1:alpha)*a;
+    const sx=(id%cols)*cell+ix,sy=Math.floor(id/cols)*cell+iy;
+    drawSpriteBands(img,sx,sy,sw,sh,-h/2+h*ix/cell,-h+h*iy/cell,h*sw/cell,h*sh/cell,
+      ph,h*.016,0)};
+  const mix1122=Math.max(0,Math.min(1,o.mix||0));
+  band1122(idx,1-mix1122);
+  if(o.next!==undefined&&mix1122>0)band1122(o.next,mix1122); /* v1122 arm/leg in-between at frame change, no pop, no full ghost */
   x.restore();x.globalAlpha=1};
 /* FPS stats: average, stable low (p10), worst drop, per scene */
 const fpsSamples=[];let fpsLastT=performance.now();

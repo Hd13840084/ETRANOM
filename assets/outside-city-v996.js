@@ -1174,6 +1174,15 @@ v1022 Eron bridges still warped/unnatural, too few,
         e.y+edy+(q===5?0:18),d*1021+q*109+s);
     }
     const a=hall996(d,q);
+    if(d===8){/* v1122 watchtower identity in the world: lookout
+       pines, guard fence pieces and stone posts flank every hall,
+       sparse separate entities with exact footprint collision */
+      for(const s8 of[-1,1]){
+        add('pine',a.x+s8*(a.w/2+196),a.baseY-6,d*3101+q*331+s8);
+        add('fence',a.x+s8*(a.w/2+132),a.baseY+58,d*3107+q*337+s8);
+        add('stone',a.x+s8*(a.w/2+248),a.baseY+66,d*3113+q*347+s8);
+      }
+    }
     add('lantern',a.x-a.w/2-72,a.baseY+40,d*2101+q*223);
     add('flower',a.x+a.w/2+72,a.baseY+40,d*2101+q*223+19);
     add('bench',a.x-a.w/2-72,a.baseY+72,d*2101+q*223+38);
@@ -1598,6 +1607,35 @@ v1022 Eron bridges still warped/unnatural, too few,
         g.moveTo(ax0,ay1-in1039);g.lineTo(ax1,ay1-in1039);
       }
       g.stroke();}
+    /* v1122 foundation edge: broken kerb stones and grass fringe
+       along both long sides break the rectangular slab seam where
+       stone meets grass; deterministic in world space so chunk
+       borders agree, baked in the cached chunk at zero frame cost */
+    const edge1122=(ex,ey,vert)=>{
+      let h=(Math.imul(Math.round(ex),73856093)^
+        Math.imul(Math.round(ey),19349663)^0x1122)>>>0;
+      const jx=((h%13)-6),jy=((h>>5)%11)-5;
+      g.save();g.translate(ex+jx,ey+jy);
+      g.fillStyle=((h>>3)%2)?'#8a7350':'#77603f';
+      g.beginPath();g.moveTo(-13,3);g.lineTo(-6,-6);
+      g.lineTo(7,-7);g.lineTo(14,2);g.lineTo(5,7);
+      g.lineTo(-8,6);g.closePath();g.fill();
+      g.fillStyle='rgba(255,243,208,.35)';
+      g.beginPath();g.moveTo(-8,-2);g.lineTo(0,-6);
+      g.lineTo(8,-3);g.lineTo(0,0);g.closePath();g.fill();
+      g.strokeStyle='rgba(74,122,52,.75)';g.lineWidth=2.4;
+      g.lineCap='round';
+      for(let i=-1;i<=1;i++){g.beginPath();
+        g.moveTo(i*7,5);g.quadraticCurveTo(i*9,(-4)-Math.abs(i)*2,
+          i*12+(vert?0:3),-11-((h>>i+4)%5));g.stroke()}
+      g.restore();};
+    if(vert1039){
+      for(let ey=Math.floor(ay0/64)*64;ey<ay1;ey+=64){
+        edge1122(ax0-4,ey+32,true);edge1122(ax1+4,ey,true);}
+    }else{
+      for(let ex=Math.floor(ax0/64)*64;ex<ax1;ex+=64){
+        edge1122(ex+32,ay0-4,false);edge1122(ex,ay1+4,false);}
+    }
     g.restore();
   }
   function stonePath1017(g,cx,y0,y1,half0,half1){
@@ -2523,11 +2561,63 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(typeof document==='undefined'||!document.createElement)
         return;
       c=document.createElement('canvas');
-      c.width=Math.ceil(w*1.14+28);c.height=92;
+      c.width=Math.ceil(w*1.22+36);c.height=116; /* v1122 room for the lower foundation course + drainage */
       const g=c.getContext('2d');
       const ox=c.width/2,oy=34; /* v1028 tight join, FPS */
       const lex=ox+(ex-cx);
       shadow996(g,ox,oy,w);
+      /* v1122 real understructure: a lower stone course wider than
+         the apron, a soil/drainage channel at its foot and broken
+         edge stones with grass tufts, so every hall/workshop/tower/
+         gate/plot body sits on a foundation in the ground instead
+         of a pasted picture on grass; cached once, zero frame cost */
+      g.save();
+      const lc1122=[[-.54,16],[-.40,4],[-.12,-2],[.18,-1],
+        [.42,8],[.55,22],[.44,52],[.16,66],[-.20,63],
+        [-.46,48]];
+      g.beginPath();
+      lc1122.forEach((pt,i)=>{const px=ox+pt[0]*w,py=oy+pt[1];
+        i?g.lineTo(px,py):g.moveTo(px,py)});
+      g.closePath();g.clip();
+      if(!fillTex996(g,stone,ox-w*.58,oy-4,ox+w*.58,oy+72)){
+        g.fillStyle='rgba(122,102,72,.95)';
+        g.fillRect(ox-w*.58,oy-4,w*1.16,76);}
+      g.fillStyle='rgba(46,36,22,.34)';
+      g.fillRect(ox-w*.58,oy+40,w*1.16,32);
+      g.restore();
+      g.save();g.strokeStyle='rgba(52,40,24,.6)';
+      g.lineWidth=5;g.lineJoin='round';g.beginPath();
+      lc1122.forEach((pt,i)=>{const px=ox+pt[0]*w,py=oy+pt[1];
+        i?g.lineTo(px,py):g.moveTo(px,py)});
+      g.closePath();g.stroke();
+      /* drainage channel along the foot, entrance stays clear */
+      g.strokeStyle='rgba(70,54,32,.55)';g.lineWidth=7;
+      g.lineCap='round';g.beginPath();
+      g.moveTo(ox-w*.50,oy+58);g.lineTo(lex-72,oy+64);
+      g.moveTo(lex+72,oy+64);g.lineTo(ox+w*.50,oy+56);
+      g.stroke();
+      g.strokeStyle='rgba(120,170,190,.35)';g.lineWidth=3;
+      g.beginPath();
+      g.moveTo(ox-w*.46,oy+57);g.lineTo(lex-76,oy+63);
+      g.moveTo(lex+76,oy+63);g.lineTo(ox+w*.46,oy+55);
+      g.stroke();
+      /* broken edge stones + tufts on the lower course rim */
+      for(let i=0;i<9;i++){
+        const fx=-.48+i*.12,px=ox+fx*w;
+        if(Math.abs(px-lex)<78)continue;
+        const py=oy+52+((i*29)%13)-6;
+        g.fillStyle=i%2?'#8a7350':'#77603f';
+        g.beginPath();g.moveTo(px-12,py+4);g.lineTo(px-5,py-6);
+        g.lineTo(px+8,py-6);g.lineTo(px+13,py+3);
+        g.lineTo(px+4,py+8);g.lineTo(px-7,py+7);
+        g.closePath();g.fill();
+        g.strokeStyle='rgba(74,122,52,.8)';g.lineWidth=2.4;
+        for(let k=-1;k<=1;k++){g.beginPath();
+          g.moveTo(px+k*6,py+6);
+          g.quadraticCurveTo(px+k*8,py-4,px+k*11,py-12);
+          g.stroke()}
+      }
+      g.restore();
       g.save();g.fillStyle='rgba(112,88,52,.30)';
       g.beginPath();
       g.moveTo(ox-w*.48,oy-4);g.lineTo(ox+w*.44,oy-8);
@@ -4056,6 +4146,72 @@ v1022 Eron bridges still warped/unnatural, too few,
         label999(WX,WY-geo.h-18,'🪚 کارگاه نجار و معمار بیرون شهر',
           '#ffd75e',23,true);
     },560,520);
+    /* v1122 signal braziers of the watchtower district: stone bowl
+       on a real footing, living flame, exact solid footprint;
+       flanking hall/tower/workshop entrances, paths stay open */
+    const braziers1122=[[W/2-300,H-1108],[W/2+300,H-1108],
+      [TX-270,TY-28],[TX+250,TY-28],[WX-270,WY-28],[WX+270,WY-28]];
+    for(const bp1122 of braziers1122)
+      push(bp1122[0],bp1122[1],()=>{
+        const bx=bp1122[0],by=bp1122[1];
+        const fl1122=typeof T!=='undefined'?T:0;
+        x.save();
+        x.fillStyle='rgba(12,18,7,.42)';
+        x.beginPath();x.moveTo(bx-34,by+4);x.lineTo(bx+30,by+2);
+        x.lineTo(bx+44,by+18);x.lineTo(bx+16,by+28);
+        x.lineTo(bx-24,by+24);x.lineTo(bx-42,by+12);
+        x.closePath();x.fill();
+        x.fillStyle='#6b5a40';
+        x.beginPath();x.moveTo(bx-26,by+16);x.lineTo(bx-14,by-16);
+        x.lineTo(bx+14,by-16);x.lineTo(bx+26,by+16);
+        x.closePath();x.fill();
+        x.fillStyle='#4c3d28';
+        x.beginPath();x.moveTo(bx-34,by-16);x.lineTo(bx+34,by-16);
+        x.lineTo(bx+24,by-28);x.lineTo(bx-24,by-28);
+        x.closePath();x.fill();
+        const flick1122=Math.sin(fl1122*11+bx*.01)*.5+
+          Math.sin(fl1122*23+by*.01)*.3;
+        const glow1122=x.createRadialGradient?
+          x.createRadialGradient(bx,by-44,4,bx,by-44,74):null;
+        if(glow1122){glow1122.addColorStop(0,'rgba(255,190,90,.34)');
+          glow1122.addColorStop(1,'rgba(255,190,90,0)');
+          x.fillStyle=glow1122;x.beginPath();
+          x.arc(bx,by-44,74,0,7);x.fill();}
+        x.fillStyle='rgba(255,140,40,.92)';
+        x.beginPath();x.moveTo(bx-15,by-26);
+        x.quadraticCurveTo(bx-12+flick1122*4,by-52,bx+flick1122*7,by-72-Math.abs(flick1122)*8);
+        x.quadraticCurveTo(bx+13+flick1122*4,by-50,bx+15,by-26);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,220,130,.95)';
+        x.beginPath();x.moveTo(bx-8,by-26);
+        x.quadraticCurveTo(bx-5+flick1122*3,by-44,bx+flick1122*5,by-58);
+        x.quadraticCurveTo(bx+7+flick1122*3,by-42,bx+8,by-26);
+        x.closePath();x.fill();
+        x.restore();
+        if(dist(hero.x,hero.y,bx,by)<300)
+          label999(bx,by-96,'🔥 آتش نشانهٔ نگهبانان','#ffd75e',18,true);
+      },150,170);
+    /* watch notice board beside the q4 hall, carved text, solid posts */
+    push(W/2+500,H-1130,()=>{
+      const bx=W/2+500,by=H-1130;
+      x.save();
+      x.fillStyle='rgba(20,26,12,.30)';
+      x.beginPath();x.moveTo(bx-52,by+66);x.lineTo(bx+48,by+62);
+      x.lineTo(bx+66,by+80);x.lineTo(bx-34,by+84);
+      x.closePath();x.fill();
+      x.fillStyle='#6e4c28';
+      x.fillRect(bx-46,by-6,10,76);x.fillRect(bx+36,by-6,10,76);
+      x.fillStyle='#8a6236';x.fillRect(bx-62,by-72,124,72);
+      x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;
+      x.strokeRect(bx-62,by-72,124,72);
+      x.fillStyle='#ffe9a8';x.textAlign='center';
+      x.font='800 17px Vazirmatn,Tahoma';
+      x.fillText('نگهبانی برج',bx,by-46);
+      x.font='700 13px Vazirmatn,Tahoma';
+      x.fillText('آتش نشانه همیشه روشن',bx,by-24);
+      x.fillText('گشت شبانه از تالار',bx,by-6);
+      x.restore();
+    },220,190);
     push(W/2,H-518,()=>{
       drawHouse996(16,W/2,H-400,null,null,'ground');
     },360,400,118);
@@ -4514,6 +4670,12 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(newReady1000()&&Math.abs(px-W/2)>=80&&
        Math.abs(px-W/2)<geom996(16).w*.44&&
        py>H-518&&py<H-392)return true;
+    /* v1122 brazier bowls + notice posts solid exactly where drawn */
+    for(const bp1122 of[[W/2-300,H-1108],[W/2+300,H-1108],
+      [TX-270,TY-28],[TX+250,TY-28],[WX-270,WY-28],[WX+270,WY-28]])
+      if(dist(px,py,bp1122[0],bp1122[1])<30)return true;
+    if(Math.abs(px-(W/2+500))<58&&py>H-1146&&py<H-1054)
+      return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
       if(((px-W/2)/132)**2+((py-(H/2+54))/58)**2<1)
         return true;
