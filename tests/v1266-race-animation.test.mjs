@@ -1,0 +1,13 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
+assert(idx.includes('content="2026-12-26-etranom-v1266"'));
+assert(idx.includes("const BUILD='2026-12-26-etranom-v1266'"));
+assert((idx.match(/\?v=1266/g)||[]).length>=142);
+assert(fs.existsSync('assets/races-animation-v1266.webp'));
+assert(js.includes("races:30,states:['idle','walk','run','attack','hit','death']"));
+assert(js.includes('initialOverlay:false'));
+assert(js.includes('drawEquip1257'));
+assert(idx.includes('.rtLabel1266')&&js.includes('rtLabel1266'));
+assert(idx.includes('max-width:calc(100vw - 28px)!important'));
+assert(idx.includes('data-slot'));
+console.log('v1266 race animation PASS');

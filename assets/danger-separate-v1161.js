@@ -16622,7 +16622,7 @@ function updateBar1255(){
       ' ('+s.key+')" onclick="rtCast1255(\''+s.key+'\')"><small>'+s.key+'</small>'+skillArt1259(s)+
       (S.lv<s.unlock?'<span class="lockBadge1261">سطح '+fa(s.unlock)+'</span>':'')+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'}
   const small=(fn,icon,title,cd,on,slot)=>'<button data-slot="'+slot+'" class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
-    '" onclick="'+fn+'()">'+icon+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>';
+    '" onclick="'+fn+'()">'+icon+(['potion','food','mount'].includes(slot)?'<span class="rtLabel1266">'+title+'</span>':'')+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'; /* v1266 visible consumable labels */
   h+=small('rtRoll1255',uiIcon1259('roll','#80d8ff'),'غلت (Space)',Math.max(0,RT.rollCd-t),false,'roll');
   h+=small('rtPotion1255',itemArt1261('starter-potion','potion',42),'معجون',Math.max(0,RT.potCd-t),false,'potion');
   h+=small('rtFood1255',itemArt1261('starter-food','food',42),'غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t,'food');
@@ -16948,7 +16948,7 @@ let _eqCache1257='',_eqVal1257=[];function equipVisual1257(){const key=JSON.stri
 window.__equipVisual1257=equipVisual1257;window.__equipCount1259=()=>equipVisual1257().length; /* v1261 starter weapon+armor are real equipped gear: bag/custom/world agree, durability applies to them */
 let _eqLayers1261={};
 const _itemImgs1261={};function itemImg1261(sheet){if(!_itemImgs1261[sheet]){const im=new Image();
- im.src='assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[sheet])+(sheet.endsWith('5')||sheet==='r4'?'-v1265.webp?v=1265':sheet.endsWith('4')||sheet==='r3'?'-v1264.webp?v=1265':sheet.endsWith('3')||sheet==='r2'?'-v1263.webp?v=1265':sheet.endsWith('2')||sheet==='r'?'-v1262.webp?v=1265':'-v1261.webp?v=1265');_itemImgs1261[sheet]=im}return _itemImgs1261[sheet]}
+ im.src='assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[sheet])+(sheet.endsWith('5')||sheet==='r4'?'-v1265.webp?v=1266':sheet.endsWith('4')||sheet==='r3'?'-v1264.webp?v=1266':sheet.endsWith('3')||sheet==='r2'?'-v1263.webp?v=1266':sheet.endsWith('2')||sheet==='r'?'-v1262.webp?v=1266':'-v1261.webp?v=1266');_itemImgs1261[sheet]=im}return _itemImgs1261[sheet]}
 const _pieceCache1264={};function floodAlpha1265(c){const g=c.getContext('2d'),W=c.width,H=c.height;try{const d=g.getImageData(0,0,W,H),a=d.data,seen=new Uint8Array(W*H),q=[];const bg=[a[0],a[1],a[2]];const near=i=>{const dr=a[i]-bg[0],dg=a[i+1]-bg[1],db=a[i+2]-bg[2];return dr*dr+dg*dg+db*db<3600&&Math.max(a[i],a[i+1],a[i+2])<96};for(let x=0;x<W;x++){q.push(x,(H-1)*W+x)}for(let y=0;y<H;y++){q.push(y*W,y*W+W-1)}while(q.length){const p=q.pop();if(seen[p])continue;seen[p]=1;const i=p*4;if(!near(i))continue;a[i+3]=0;const x=p%W,y=(p/W)|0;if(x>0)q.push(p-1);if(x<W-1)q.push(p+1);if(y>0)q.push(p-W);if(y<H-1)q.push(p+W)}g.putImageData(d,0,0)}catch(e){}return c}
 function pieceCanvas1264(im,cell,sx,sy){const key=im.src+'|'+sx+'|'+sy;if(_pieceCache1264[key])return _pieceCache1264[key];const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(im,sx,sy,cell,cell,0,0,128,128);return _pieceCache1264[key]=floodAlpha1265(c)} /* v1265 edge flood-fill: no dark translucent rectangle, dark gun/shield opaque */
 function drawPiece1261(g,e,cx,cy,w,h,rot,half){const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':S.cls==='wizard'||S.cls==='shaman'||S.cls==='summoner'||S.cls==='priest'?'staff':S.cls==='assassin'?'dagger':S.cls==='paladin'||S.cls==='monk'?'hammer':'sword'):e.kind);
@@ -16981,24 +16981,44 @@ function drawEquipRaw1257(g,behind){const eq=equipVisual1257();g.save();
  if(armorEq&&!behind)drawPiece1261(g,{id:armorEq.id+'-belt',kind:'belt'},0,-32,52,24,0);
  g.restore()}
 /* race body + customization layers in world/battle */
-const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1261.webp?v=1261'; /* v1261 flood-filled alpha: light armor/clothing preserved */
+const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1261.webp?v=1266';
+const raceAnimImg1266=new Image();raceAnimImg1266.src='assets/races-animation-v1266.webp?v=1266'; /* approved exact sheet: 30 rows x idle/walk/run/attack/hit/death */
 const _raceCrop1258={};function raceCrop1258(race){if(_raceCrop1258[race[0]])return _raceCrop1258[race[0]];
  const c=document.createElement('canvas');c.width=250;c.height=258;c.getContext('2d').drawImage(raceImg1257,race[3]-125,race[4]-129,250,258,0,0,250,258);floodAlpha1265(c);
  let bb={x0:0,y0:0,x1:250,y1:258};try{const a=c.getContext('2d').getImageData(0,0,250,258).data;let x0=250,y0=258,x1=0,y1=0;for(let y=0;y<258;y++)for(let x=0;x<250;x++)if(a[(y*250+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1>x0&&y1>y0)bb={x0,y0,x1:x1+1,y1:y1+1}}catch(e){}
- c.__bb1265=bb;return _raceCrop1258[race[0]]=c} /* v1265 each of 30 races: own exact body, measured bbox, no initial-character overlay */ /* v1258 FPS: crop race sheet once, never scale 1.3MB sheet every frame */
-const _drawHero1257=drawHero;drawHero=function(alpha){ensure1257();const race=raceById1257(S.race1257);
- if(!raceImg1257.complete||!raceImg1257.naturalWidth){_drawHero1257(alpha);drawEquip1257(x,hero.x,hero.y,1,hero.dir,false);return}
- const crop=raceCrop1258(race),bb=crop.__bb1265||{x0:0,y0:0,x1:250,y1:258},bw=bb.x1-bb.x0,bh=bb.y1-bb.y0;
- const phase=hero.moving?hero.phase*6.283:T*2.2,bob=hero.moving?Math.abs(Math.sin(phase))*5:Math.sin(phase)*1.4;
- const squash=hero.moving?1+Math.sin(phase*2)*.035:1+Math.sin(phase)*.012,lean=(hero.lean||0)+ (hero.moving?Math.sin(phase)*.035:0);
- const act=hero.actionT>0?Math.sin((1-hero.actionT/.45)*Math.PI):0,H=116,W=H*bw/bh;
+ c.__bb1265=bb;return _raceCrop1258[race[0]]=c}
+const _raceFrame1266={};
+function raceFrame1266(raceIdx,state){const key=raceIdx+'|'+state;if(_raceFrame1266[key])return _raceFrame1266[key];
+ const cw=raceAnimImg1266.naturalWidth/6,ch=raceAnimImg1266.naturalHeight/30;
+ const c=document.createElement('canvas');c.width=Math.ceil(cw);c.height=Math.ceil(ch);
+ c.getContext('2d').drawImage(raceAnimImg1266,state*cw,raceIdx*ch,cw,ch,0,0,c.width,c.height);floodAlpha1265(c);
+ let bb={x0:0,y0:0,x1:c.width,y1:c.height};try{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
+ for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(a[(y*c.width+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1>x0&&y1>y0)bb={x0,y0,x1:x1+1,y1:y1+1}}catch(e){}
+ c.__bb=bb;return _raceFrame1266[key]=c} /* exact approved pieces, cached once per race/state */
+let _lastHp1266=null,_hitUntil1266=0;
+const _drawHero1257=drawHero;drawHero=function(alpha){ensure1257();const race=raceById1257(S.race1257),raceIdx=Math.max(0,RACES1257.indexOf(race));
+ if(_lastHp1266!==null&&S.hp<_lastHp1266)_hitUntil1266=performance.now()+420;_lastHp1266=S.hp;
+ if(!raceAnimImg1266.complete||!raceAnimImg1266.naturalWidth){_drawHero1257(alpha);drawEquip1257(x,hero.x,hero.y,1,hero.dir,false);return}
+ const now=performance.now(),dead=S.hp<=0,hit=now<_hitUntil1266,attack=hero.actionT>0;
+ const state=dead?5:hit?4:attack?3:hero.moving?(hero.running?2:(Math.floor(hero.phase*2)%2?1:0)):0;
+ const frame=raceFrame1266(raceIdx,state),bb=frame.__bb,bw=bb.x1-bb.x0,bh=bb.y1-bb.y0;
+ const phase=hero.moving?hero.phase*6.283:T*2.2,bob=dead||hit?0:hero.moving?Math.abs(Math.sin(phase))*4:Math.sin(phase)*1.2;
+ const act=attack?Math.sin((1-hero.actionT/.45)*Math.PI):0;
+ const H=dead?54:116,W=Math.min(dead?150:132,H*bw/Math.max(1,bh));
  x.save();x.globalAlpha=alpha||1;x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.ellipse(hero.x,hero.y+3,34,10,0,0,7);x.fill();x.restore();
- drawEquip1257(x,hero.x,hero.y-bob,1,hero.dir,true);
- x.save();x.globalAlpha=alpha||1;x.translate(hero.x+act*10*hero.dir,hero.y-bob);x.rotate(lean+act*.07*hero.dir);x.scale(hero.dir*(2-squash),squash);
- x.drawImage(crop,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);x.restore();
- drawEquip1257(x,hero.x+act*10*hero.dir,hero.y-bob,1,hero.dir,false);
- label(hero.x,hero.y-bob-H-10,(typeof profileName!=='undefined'&&profileName)||S.heroName||'قهرمان','#ffd75e',17,true)}; /* v1265 separate race body/animation + equipment anchors, zero customization overlay */
-
+ if(!dead)drawEquip1257(x,hero.x,hero.y-bob,1,hero.dir,true);
+ x.save();x.globalAlpha=alpha||1;x.translate(hero.x+act*10*hero.dir+(hit?-7*hero.dir:0),hero.y-bob);
+ x.rotate(hit?-.12*hero.dir:act*.05*hero.dir);x.scale(hero.dir,1);
+ /* Some approved attack/hit cells are weapon/effect-only: exact piece is drawn as the strike over the same race run/idle body, never the initial character. */
+ if((state===3||state===4)&&bh<34){const body=raceFrame1266(raceIdx,state===3?2:0),bbb=body.__bb;
+  x.drawImage(body,bbb.x0,bbb.y0,bbb.x1-bbb.x0,bbb.y1-bbb.y0,-58,-116,116,116);
+  x.drawImage(frame,bb.x0,bb.y0,bw,bh,8,-92,Math.min(118,W*1.7),Math.max(28,H*bh/Math.max(1,bw)))}
+ else x.drawImage(frame,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
+ x.restore();
+ if(!dead)drawEquip1257(x,hero.x+act*10*hero.dir,hero.y-bob,1,hero.dir,false);
+ label(hero.x,hero.y-bob-(dead?62:126),(typeof profileName!=='undefined'&&profileName)||S.heroName||'قهرمان','#ffd75e',17,true)};
+window.__raceAnim1266={races:30,states:['idle','walk','run','attack','hit','death'],sheet:'assets/races-animation-v1266.webp',initialOverlay:false};
 /* ===== Albion-like world layer (ETRANOM identity, no copied assets) =====
    Isometric zones, roads/exits, resources/gathering, camps, dungeons,
    chests, shrines, PvP zone colours, minimap/world-map coordinates,
@@ -17181,7 +17201,7 @@ function buildCustom1257(){let el=$('customScreen1257');
  '<div class="cs-main"><div class="cs-rail">'+rail.map((r,i)=>'<button class="'+(i===0?'sel':'')+'" title="'+r[1]+'" onclick="document.querySelector(\'.cs-right\').scrollTop='+(i*180)+'">'+uiIcon1259(r[0],'#ffd75e')+'<small style="display:block;font-size:9px">'+r[1]+'</small></button>').join('')+'</div>'+
  '<div class="cs-center"><div class="cs-platform"></div>'+
  '<div class="cs-hero" style="'+raceBg1257(race,'716% 520%')+';transform:translateX(-50%) scaleX('+csFlip1257+') scale('+(cu.height==='غول‌پیکر'?1.12:cu.height==='کوتاه'?.88:1)+')"></div>'+
- '<div class="cs-equip">'+eq.filter(e=>!['ring1','ring2','amulet','badge'].includes(e.kind)).map(e=>{const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':'weapon'):e.kind);const pos={helmet:'left:31%;top:0;width:38%;height:20%',armor:'left:24%;top:24%;width:52%;height:34%',cloak:'left:14%;top:16%;width:72%;height:58%;z-index:-1',gloves:'left:12%;top:42%;width:76%;height:20%',bracer:'left:12%;top:40%;width:76%;height:20%',boots:'left:22%;bottom:0;width:56%;height:20%',greaves:'left:22%;bottom:2%;width:56%;height:22%',weapon:'right:-14%;top:30%;width:62%;height:34%;transform:rotate('+(S.cls==='gunner'?-18:14)+'deg)',offhand:'left:-10%;top:32%;width:44%;height:34%'}[e.kind]||'display:none';return '<span class="cs-eq1261" title="'+e.slot+'" style="'+pos+';background-image:url(assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[v.sheet])+(v.sheet.endsWith('5')||v.sheet==='r4'?'-v1265.webp?v=1265':v.sheet.endsWith('4')||v.sheet==='r3'?'-v1264.webp?v=1265':v.sheet.endsWith('3')||v.sheet==='r2'?'-v1263.webp?v=1265':v.sheet.endsWith('2')||v.sheet==='r'?'-v1262.webp?v=1265':'-v1261.webp?v=1265')+');background-position:'+(v.cell%8)*100/7+'% '+Math.floor(v.cell/8)*100/7+'%;filter:hue-rotate('+v.hue+'deg) saturate(1.12) drop-shadow(0 4px 6px #000)"></span>'}).join('')+'</div>'+
+ '<div class="cs-equip">'+eq.filter(e=>!['ring1','ring2','amulet','badge'].includes(e.kind)).map(e=>{const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':'weapon'):e.kind);const pos={helmet:'left:31%;top:0;width:38%;height:20%',armor:'left:24%;top:24%;width:52%;height:34%',cloak:'left:14%;top:16%;width:72%;height:58%;z-index:-1',gloves:'left:12%;top:42%;width:76%;height:20%',bracer:'left:12%;top:40%;width:76%;height:20%',boots:'left:22%;bottom:0;width:56%;height:20%',greaves:'left:22%;bottom:2%;width:56%;height:22%',weapon:'right:-14%;top:30%;width:62%;height:34%;transform:rotate('+(S.cls==='gunner'?-18:14)+'deg)',offhand:'left:-10%;top:32%;width:44%;height:34%'}[e.kind]||'display:none';return '<span class="cs-eq1261" title="'+e.slot+'" style="'+pos+';background-image:url(assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[v.sheet])+(v.sheet.endsWith('5')||v.sheet==='r4'?'-v1265.webp?v=1266':v.sheet.endsWith('4')||v.sheet==='r3'?'-v1264.webp?v=1266':v.sheet.endsWith('3')||v.sheet==='r2'?'-v1263.webp?v=1266':v.sheet.endsWith('2')||v.sheet==='r'?'-v1262.webp?v=1266':'-v1261.webp?v=1266')+');background-position:'+(v.cell%8)*100/7+'% '+Math.floor(v.cell/8)*100/7+'%;filter:hue-rotate('+v.hue+'deg) saturate(1.12) drop-shadow(0 4px 6px #000)"></span>'}).join('')+'</div>'+
  '<div class="cs-rotate"><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('back')+'</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+' چرخاندن</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+'</button></div></div>'+
  '<div class="cs-right">'+right+'</div></div>'+
  '<div class="cs-bottom"><span>'+uiIcon1259('feather','#ffd75e')+'</span><input id="csName1257" maxlength="20" placeholder="نام قهرمان…" value="'+escHtml(($('heroNameInput')||{}).value||S.heroName||'')+'">'+
