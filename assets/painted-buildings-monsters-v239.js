@@ -21,19 +21,37 @@ function paintedWarriorActive(){
 const _heroFrame239=heroFrame;
 heroFrame=function(){
   if(!paintedWarriorActive())return _heroFrame239();
+  /* v1123 live v1122: painted override returned bob:0 and no
+     frame blend, so the v1122 gait never reached the hero --
+     arm swing read weak, north/south front/back cells swapped
+     flat with no weight shift. Gait bob/sway/squash/blend now
+     drive every direction; south/north alternate the real
+     front/back cells per footfall with blend at the change. */
   if(hero.actionT>0){const q=1-hero.actionT/.45;
-    return{idx:24+Math.min(5,Math.floor(q*6)),bob:0,
+    return{idx:24+Math.min(5,Math.floor(q*6)),
+      bob:Math.sin(q*Math.PI)*2.2,
       sway:Math.sin(q*Math.PI)*3*hero.dir}}
-  if(hero.moving){const fr=Math.floor(hero.phase*8)%8;
-    if(hero.face==='s')return{idx:fr%2?37:16,bob:0,sway:hero.sway,
-      phase:hero.phase,moving:true};
-    if(hero.face==='n')return{idx:fr%2?38:18,bob:0,sway:hero.sway,
-      phase:hero.phase,moving:true};
-    return{idx:(hero.running?8:0)+fr,bob:0,sway:hero.sway,
-      phase:hero.phase,moving:true}}
+  if(hero.moving){const g=gait1122(hero.phase,hero.running);
+    if(hero.face==='s'||hero.face==='n'){
+      const a=hero.face==='s'?16:18,b=hero.face==='s'?37:38;
+      const step=Math.floor(hero.phase*2)%2;
+      const f2=(hero.phase*2)%1;
+      return{idx:step?b:a,next:step?a:b,
+        mix:f2<.78?0:(f2-.78)/.22*.6,
+        bob:g.bob*1.15,sway:Math.sin(hero.phase*Math.PI*2)*
+          (hero.running?3.4:2.4),
+        tilt:Math.sin(hero.phase*Math.PI*2)*
+          (hero.running?.045:.03),
+        sy:g.sy,sx:g.sx,phase:hero.phase,moving:true};}
+    return{idx:(hero.running?8:0)+g.fr,
+      next:(hero.running?8:0)+g.next,
+      mix:Math.min(.7,g.mix*1.3),bob:g.bob,
+      sway:g.sway*(hero.running?1.25:1.1),
+      sy:g.sy,sx:g.sx,phase:hero.phase,moving:true}}
   const breath=Math.sin(T*1.85)*.5+.5;
-  return{idx:hero.face==='s'?16:hero.face==='n'?18:17,mix:0,bob:0,
-    sway:Math.sin(T*.72)*.8,sy:1+breath*.008}};
+  return{idx:hero.face==='s'?16:hero.face==='n'?18:17,mix:0,
+    bob:breath*.7,sway:Math.sin(T*.72)*.8,
+    sy:1+breath*.008,sx:1-breath*.004}};
 const _drawHero239=drawHero;
 /* v314: base drawHero uses the already-decoded painted sheet directly;
    no second Image/src decode of the same class sheet. */

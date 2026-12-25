@@ -611,9 +611,9 @@
       i?x.lineTo(qx,qy):x.moveTo(qx,qy)})};
   drawHeroRing=function(){
     x.save();x.setLineDash([]);x.lineCap='round';x.lineJoin='round';
-    x.fillStyle='rgba(8,14,5,.52)';x.beginPath();
+    x.fillStyle='rgba(8,14,5,.40)';x.beginPath();
     heroPts1033.forEach((pt,i)=>{
-      const qx=hero.x+pt[0]*1.16+8,qy=hero.y+pt[1]*1.22+5;
+      const qx=hero.x+pt[0]*1.05+4,qy=hero.y+pt[1]*1.1+3;
       i?x.lineTo(qx,qy):x.moveTo(qx,qy)});
     x.closePath();x.fill();
     x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
