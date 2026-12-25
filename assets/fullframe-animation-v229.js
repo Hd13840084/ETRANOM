@@ -11,18 +11,45 @@ function drawSpriteBands(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,amp,lean){
     const sway=Math.sin(phase*Math.PI*2+v*2.4)*amp*(1-v*.72);
     const lift=Math.max(0,Math.sin(phase*Math.PI*2+v*1.7))*amp*.34*(v>.72?1:.25);
     x.drawImage(img,sx,sy+i*bh,sw,bh+1,dx+sway+lean*(1-v),dy+i*dbh-lift,dw,dbh+1)}}
+/* v1160 monster leg/body gait: two feet alternate stride+lift, stance foot
+   planted on ground, hips counter-sway, chest/head lag behind, breathing
+   when idle; full-frame body, never a circle picture */
+function monsterGait1160(phase,moving,size){
+  const a=phase*Math.PI*2;
+  const foot=k=>{const p=a+k*Math.PI;return{
+    dx:moving?Math.sin(p)*size*.085:0,
+    lift:moving?Math.max(0,Math.cos(p))*size*.045:0,
+    planted:!moving||Math.cos(p)<=0}};
+  return{left:foot(0),right:foot(1),
+    hip:moving?Math.sin(a)*size*.018:0,
+    chest:moving?-Math.sin(a)*size*.026:Math.sin(phase*Math.PI*2)*size*.006,
+    head:moving?-Math.sin(a-.7)*size*.032:Math.sin(phase*Math.PI*2-.7)*size*.008,
+    bob:moving?Math.abs(Math.sin(a))*size*.034:0};}
+function drawMonsterBands1160(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,lean){
+  const bands=12,bh=sh/bands,dbh=dh/bands,g=monsterGait1160(phase,moving,dw);
+  for(let i=0;i<bands;i++){const v=i/(bands-1); /* 0 head .. 1 feet */
+    const sway=v<.34?g.head*(1-v/.34)+g.chest*(v/.34):
+      v<.72?g.chest+(g.hip-g.chest)*((v-.34)/.38):g.hip*(1-(v-.72)/.28);
+    if(v>=.72){/* legs: left/right halves stride opposite, stance planted */
+      for(const[k,f]of[[0,g.left],[1,g.right]]){
+        const legSway=sway+(f.dx-g.hip)*((v-.72)/.28);
+        x.drawImage(img,sx+k*sw/2,sy+i*bh,sw/2,bh+1,
+          dx+k*dw/2+legSway+lean*(1-v),dy+i*dbh-f.lift*((v-.72)/.28),dw/2,dbh+1);}
+    }else x.drawImage(img,sx,sy+i*bh,sw,bh+1,dx+sway+lean*(1-v),dy+i*dbh,dw,dbh+1);}}
 function drawMonsterFull(def,px,py,size,dir,phase,state,alert){
   const img=def.variant?monsterVariantAtlas(def.region):def.atlas;
   if(!img||!plateReady(img))return false;
   const rc=monsterCellRect(def.cell),moving=state==='roam'||state==='chase'||state==='return';
-  const bob=moving?Math.abs(Math.sin(phase*Math.PI*2))*size*.040:Math.sin(T*2+phase)*size*.012;
+  const gait1160=monsterGait1160(phase,moving,size);
+  const bob=moving?gait1160.bob:Math.sin(T*2+phase)*size*.012;
   const squash=1+(moving?-Math.cos(phase*Math.PI*4)*.016:Math.sin(T*2+phase)*.006);
   x.save();x.translate(px,py);x.scale(dir||1,1);
   x.fillStyle='rgba(0,0,0,'+(.58-Math.min(.2,bob/size*2.2))+')';x.beginPath();
   x.ellipse(0,5,size*.38*(2-squash)*(1-bob/size*.5),size*.105,0,0,7);x.fill(); /* v1122 contact shadow shrinks/lightens as the body rises between footfalls, never detached */
+  for(const f of[gait1160.left,gait1160.right]){x.fillStyle='rgba(0,0,0,'+(f.planted?.5:.26)+')';x.beginPath();x.ellipse(f.dx,6,size*.13,size*.038,0,0,7);x.fill()} /* v1160 planted foot dark contact, swinging foot light */
   x.scale(1,squash);
-  drawSpriteBands(img,rc.x,rc.y,rc.w,rc.h,-size/2,-size-bob,size,size,
-    phase,moving?size*.028:size*.008,(state==='chase'?size*.05:0));
+  drawMonsterBands1160(img,rc.x,rc.y,rc.w,rc.h,-size/2,-size-bob,size,size,
+    phase,moving,(state==='chase'?size*.05:0));
   x.restore();return true}
 drawMonsterSprite=function(def,px,py,size){
   return drawMonsterFull(def,px,py,size*1.18,1,T*.55,'idle',0)};
