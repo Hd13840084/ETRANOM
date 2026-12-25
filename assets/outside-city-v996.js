@@ -5952,8 +5952,9 @@ v1022 Eron bridges still warped/unnatural, too few,
             pendRelease1062(rec1062);return null}
           const row=Array.isArray(r.data)?r.data[0]:r.data;
           mktApply(row);
-          toast(row&&row.expired?
-            '⏰ این پیمان منقضی شده بود و کالا به فرستنده برگشت.':ok);
+          if(row&&row.expired)toast(
+            '⏰ این پیمان منقضی شده بود و کالا به فرستنده برگشت.');
+          else if(ok)toast(ok); /* v1086 */
           pendRemove1062(rec1062);
           outcome1063=true;
           break;
@@ -8270,7 +8271,13 @@ v1022 Eron bridges still warped/unnatural, too few,
   function instantOk1050(ok){
     if(!ok||typeof ok!=='string')return;
     if(typeof toast==='function')toast(ok);
-    suppressToast1050.set(ok,Date.now()+20000);
+    /* v1086 root: duplicate suppression lasted only 20s,
+       but a busy-server confirm can land minutes later and
+       repeated the same success toast over whatever Eron was
+       doing then. The confirm now receives ok=null, so the
+       instant toast is the only copy however long it takes,
+       and a later different tap with the same message still
+       answers at once instead of being time-suppressed. */
   }
   if(typeof mktApply==='function'){
     const prevMktApply1060=mktApply;
@@ -8294,10 +8301,67 @@ v1022 Eron bridges still warped/unnatural, too few,
       return out;
     };
   }
+  /* v1086 instant success must be possible on the tap:
+     a market buy/trade accept/bid beyond the coins in hand,
+     a listing beyond the items in hand, or any market/echo
+     tap with no live session used to toast success first and
+     only fail when the server answered. It now answers the
+     real reason the same frame, journals/sends nothing, and
+     an exact double tap while the first confirm is queued
+     joins that one tap instead of buying/challenging twice. */
+  const tapKey1086=(name,args)=>{try{
+    return name+'|'+JSON.stringify(args||{})}catch(e){
+    return String(name)}};
+  const owned1086=key=>{
+    if(typeof S==='undefined'||!key)return 0;
+    if(key==='skin')return S.skin||0;
+    if(key==='pot')return S.pot||0;
+    if(String(key).startsWith('named:'))
+      return (S.loot&&S.loot.named&&
+        S.loot.named[String(key).slice(6)])||0;
+    return (S.loot&&S.loot[key])||0};
+  const impossibleMarket1086=(name,args)=>{
+    if(typeof currentUser==='undefined'||!currentUser)
+      return 'برای بازار خاکستر باید آنلاین و وارد حساب باشی.';
+    if(typeof S==='undefined'||!args)return '';
+    if(name==='etranom_v203_market_buy'){
+      const r=(window.__mktRows1050||[]).find(
+        v=>v.id===args.p_listing_id);
+      if(r){
+        const total=Math.max(0,Math.floor(
+          +r.price||+r.unit_price)||0)*
+          Math.max(1,Math.floor(+r.quantity)||1);
+        if((S.coins||0)<total)
+          return 'سکه‌ات برای این خرید کافی نیست.'}}
+    if(name==='etranom_v203_auction_bid'&&
+       Math.max(0,Math.floor(+args.p_amount)||0)>(S.coins||0))
+      return 'سکه‌ات برای این پیشنهاد کافی نیست.';
+    if(['etranom_v203_market_list',
+        'etranom_v203_auction_create',
+        'etranom_v203_trade_create'].includes(name)&&
+       Math.max(1,Math.floor(+args.p_quantity)||1)>
+         owned1086(args.p_item_key))
+      return 'این تعداد کالا در کیفت نداری.';
+    if(name==='etranom_v203_trade_respond'&&args.p_accept){
+      const o=((window.__mktTrades1050||{}).incoming||[])
+        .find(v=>v.id===args.p_offer_id);
+      const coins=o?Math.max(0,Math.floor(
+        +((o.receiver_assets||{}).coins))||0):0;
+      if(o&&(S.coins||0)<coins)
+        return 'سکه‌ات برای پذیرفتن این پیمان کافی نیست.'}
+    return ''};
   if(typeof mktRpc==='function'){
     const prevMkt1050=mktRpc;
     let mktChain1050=Promise.resolve();
+    const mktTaps1086=new Map();
     mktRpc=function(name,args,ok){
+      const key1086=tapKey1086(name,args);
+      if(mktTaps1086.has(key1086))
+        return mktTaps1086.get(key1086);
+      const impossible1086=impossibleMarket1086(name,args);
+      if(impossible1086){
+        if(typeof toast==='function')toast(impossible1086);
+        return Promise.resolve(false)}
       const snap=applyMarket1050(name,args);
       if(snap)mktPending1050.push(snap);
       instantOk1050(ok);
@@ -8312,7 +8376,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(rec1062)window.__pending1062Next=
           {kind:'market',id:rec1062};
         try{
-          const outcome1063=await prevMkt1050(name,args,ok);
+          const outcome1063=await prevMkt1050(name,args,null); /* v1086 */
           if(outcome1063===false&&snap)
             restoreMarket1050(snap);
           return outcome1063;
@@ -8325,6 +8389,10 @@ v1022 Eron bridges still warped/unnatural, too few,
         }};
       const p=mktChain1050.then(run,run);
       mktChain1050=p.catch(()=>{});
+      mktTaps1086.set(key1086,p);
+      const done1086=()=>{if(mktTaps1086.get(key1086)===p)
+        mktTaps1086.delete(key1086)};
+      p.then(done1086,done1086);
       return p;
     };
     if(window.__pending1062)
@@ -8363,7 +8431,21 @@ v1022 Eron bridges still warped/unnatural, too few,
   if(typeof echoRpc==='function'){
     const prevEcho1050=echoRpc;
     let echoChain1050=Promise.resolve();
+    const echoTaps1086=new Map();
     echoRpc=function(name,args,ok){
+      const key1086=tapKey1086(name,args);
+      if(echoTaps1086.has(key1086))
+        return echoTaps1086.get(key1086);
+      if(typeof currentUser==='undefined'||!currentUser){
+        if(typeof toast==='function')
+          toast('برای نبرد پژواک باید آنلاین و وارد حساب باشی.');
+        return Promise.resolve(null)}
+      if(name==='etranom_v206_create'&&args&&
+         typeof S!=='undefined'&&
+         Math.max(0,Math.floor(+args.p_wager)||0)>(S.coins||0)){
+        if(typeof toast==='function')
+          toast('سکه‌ات برای این شرط کافی نیست.');
+        return Promise.resolve(null)}
       instantOk1050(ok);
       const rec1062=window.__pending1062&&
         typeof currentUser!=='undefined'&&currentUser?
@@ -8372,9 +8454,13 @@ v1022 Eron bridges still warped/unnatural, too few,
       const run=()=>{
         if(rec1062)window.__pending1062Next=
           {kind:'echo',id:rec1062};
-        return prevEcho1050(name,args,ok)};
+        return prevEcho1050(name,args,null)}; /* v1086 */
       const p=echoChain1050.then(run,run);
       echoChain1050=p.catch(()=>{});
+      echoTaps1086.set(key1086,p);
+      const done1086=()=>{if(echoTaps1086.get(key1086)===p)
+        echoTaps1086.delete(key1086)};
+      p.then(done1086,done1086);
       return p;
     };
     if(window.__pending1062)
@@ -8906,3 +8992,11 @@ window.__v1085={
   coinsOnce1085:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1085:true};
+window.__v1086={
+  instantSuccessOnlyWhenPossible1086:true,
+  confirmNeverRepeatsInstantSuccess1086:true,
+  exactDoubleTapJoinsOneConfirm1086:true,
+  insufficientMarketAnswersInstantly1086:true,
+  coinsOnce1086:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1086:true};
