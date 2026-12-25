@@ -66,17 +66,25 @@ function drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,sty
      (blit scales back to exact dw/dh), ground to 6, lean to 8. */
   const qw1228=Math.max(8,Math.round(dw/4)*4),qh1228=Math.max(8,Math.round(dh/4)*4);
   const leanQ1193=Math.round((lean||0)/8)*8,groundQ1193=Math.round((groundDrop||0)/6)*6;
+  /* v1229 live v1228 FPS3-10 measured scale root: backing canvas is
+     ~0.48px per world px on large screens, yet band canvases were
+     built at full world size and downsampled every blit. Build at
+     the backing scale bucket; gait/body size unchanged. */
+  const bpw1229=((typeof viewBox!=='undefined'&&viewBox&&viewBox.z)||1)*
+    ((typeof DPR!=='undefined'&&DPR)||1);
+  const bs1229=bpw1229<.62?.5:bpw1229<.9?.75:1;
   const key=(img.src||'')+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+
     qw1228+'|'+qh1228+'|'+ph16+'|'+(moving?1:0)+
-    (run?1:0)+'|'+leanQ1193+'|'+style+'|'+groundQ1193;
+    (run?1:0)+'|'+leanQ1193+'|'+style+'|'+groundQ1193+'|'+bs1229;
   let cv=_bodyBandCache1180.get(key);
   const prof1228=window.__bandProfile1228||(window.__bandProfile1228={builds:0,hits:0});
   if(cv){prof1228.hits++;_bodyBandCache1180.delete(key);_bodyBandCache1180.set(key,cv)}
   if(!cv){prof1228.builds++;cv=document.createElement('canvas');
     const pad=Math.ceil(qw1228*.16+Math.abs(leanQ1193)+8);
-    cv.width=Math.ceil(qw1228)+pad*2;
-    cv.height=Math.ceil(qh1228+groundQ1193)+10;cv._pad=pad;cv._qw=qw1228;cv._qh=qh1228;
-    const g=cv.getContext('2d');
+    cv.width=Math.ceil((qw1228+pad*2)*bs1229);
+    cv.height=Math.ceil((qh1228+groundQ1193+10)*bs1229);
+    cv._pad=pad;cv._qw=qw1228;cv._qh=qh1228;cv._bs1229=bs1229;
+    const g=cv.getContext('2d');g.scale(bs1229,bs1229);
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     drawBodyBandsCore1180(img,sx,sy,sw,sh,pad,5,qw1228,qh1228,ph16/8,
       moving,run,leanQ1193,style,g,groundQ1193);
@@ -84,7 +92,8 @@ function drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,sty
       _bodyBandCache1180.delete(_bodyBandCache1180.keys().next().value);
     _bodyBandCache1180.set(key,cv)}
   x.drawImage(cv,dx-cv._pad*(dw/cv._qw),dy-5*(dh/cv._qh),
-    cv.width*(dw/cv._qw),cv.height*(dh/cv._qh));
+    cv.width/(cv._bs1229||1)*(dw/cv._qw),
+    cv.height/(cv._bs1229||1)*(dh/cv._qh));
   return bodyGait1180(phase,moving,run,dw);}
 function drawSpriteBands(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,amp,lean){
   drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,
@@ -203,12 +212,22 @@ function monsterPlate1189(e,size,boss){
      and viewport-clamps plates up to 72px off the body. Every
      visible monster/boss now gets its own exact plate glued
      above its body, plus a health bar for boss/damaged. */
-  const name=(e.def&&e.def.name)||'هیولا',fs=boss?24:21; /* v1226 live v1225 beetle plate huge half-clipped: readable but not oversized, flushed last */
-  x.save();x.font='800 '+fs+'px Vazirmatn,Tahoma';
-  const wkey1193=name+'|'+fs;
-  let w=monsterPlate1189._w&&monsterPlate1189._w.get(wkey1193);
-  if(!w){w=Math.min(232,Math.max(112,x.measureText(name).width+fs*.95)); /* v1226 plate never compressed, capped near body width */
-    (monsterPlate1189._w=monsterPlate1189._w||new Map()).set(wkey1193,w)} /* v1193 no measureText per monster per frame */
+  /* v1229 live v1228 plates stretched pixelated unreadable vs HUD
+     sharp. Root measured: plate text was rasterised inside the
+     low backing canvas (~0.48 backing px/world px, 21px world font
+     = ~10 backing px stretched 3x), while HUD is DOM at full CSS
+     resolution. Plates now size in screen px (15/17) and render as
+     pooled DOM like HUD; canvas remains only as no-DOM fallback. */
+  const name=(e.def&&e.def.name)||'هیولا';
+  const z1229=(typeof viewBox!=='undefined'&&viewBox&&viewBox.z)||1;
+  const fsPx1229=boss?17:15,fs=fsPx1229/z1229;
+  x.save();x.font='800 '+fsPx1229+'px Vazirmatn,Tahoma';
+  const wkey1193=name+'|'+fsPx1229;
+  let wPx1229=monsterPlate1189._w&&monsterPlate1189._w.get(wkey1193);
+  if(!wPx1229){wPx1229=Math.min(230,Math.max(64,
+      x.measureText(name).width+20)); /* plate never compressed, exact text width */
+    (monsterPlate1189._w=monsterPlate1189._w||new Map()).set(wkey1193,wPx1229)}
+  const w=wPx1229/z1229;
   if(window.__plateQueue1196){window.__plateQueue1196.push({e,size,boss,w,fs});return}
   const px=e.x+(e._plateDx1199||0),py=e.y-size-16+(e._plateDy1196||0);
   if(e._plateDx1199||e._plateDy1196){x.strokeStyle='rgba(255,233,168,.85)';x.lineWidth=2.4;x.lineCap='round';x.beginPath();x.moveTo(px,py+fs*.72);x.lineTo(e.x,e.y-size+8);x.stroke()} /* v1225 plate attachment leader, never floats detached */
@@ -224,11 +243,50 @@ function monsterPlate1189(e,size,boss){
     x.fillStyle=hp>.45?'#7affa8':hp>.2?'#ffd75e':'#ff5a5a';
     x.fillRect(bx,by,bw*hp,7)}
   x.restore()}
+let _plateLayer1229=null;const _platePool1229=[];let _plateShown1229=0;
+function domPlate1229(it,r){
+  if(typeof document==='undefined'||!document.body||
+     typeof viewBox==='undefined'||!viewBox||!viewBox.z)return false;
+  if(!_plateLayer1229){_plateLayer1229=document.createElement('div');
+    _plateLayer1229.id='plateLayer1229';
+    _plateLayer1229.style.cssText='position:fixed;inset:0;z-index:9;'+
+      'pointer-events:none;overflow:hidden';
+    document.body.appendChild(_plateLayer1229)}
+  const idx=_plateShown1229++;
+  let el=_platePool1229[idx];
+  if(!el){el=document.createElement('div');
+    el.style.cssText='position:absolute;left:0;top:0;box-sizing:border-box;'+
+      'background:rgba(26,18,48,.92);border:1.5px solid #ff9a9a;'+
+      'border-radius:8px;color:#ffe9a8;font-family:Vazirmatn,Tahoma;'+
+      'font-weight:800;text-align:center;white-space:nowrap;'+
+      'padding:2px 6px 4px;will-change:transform';
+    el.innerHTML='<div></div><div style="height:6px;margin-top:2px;'+
+      'background:#3a1420;border-radius:3px;overflow:hidden">'+
+      '<div style="height:100%;background:#7affa8"></div></div>';
+    _platePool1229[idx]=el;_plateLayer1229.appendChild(el)}
+  const z=viewBox.z,name=(it.e.def&&it.e.def.name)||'هیولا';
+  const hp=it.e.hpFrac===undefined?1:Math.max(0,Math.min(1,it.e.hpFrac));
+  const sig=name+'|'+it.boss+'|'+Math.round(r.w*z)+'|'+Math.round(it.fs*z);
+  if(el._sig1229!==sig){el._sig1229=sig;
+    el.firstChild.textContent=name;
+    el.style.width=Math.round(r.w*z)+'px';
+    el.style.fontSize=Math.round(it.fs*z)+'px';
+    el.style.lineHeight='1.35';
+    el.style.borderColor=it.boss?'#ffd75e':'#ff9a9a'}
+  if(Math.abs((el._hp1229===undefined?-1:el._hp1229)-hp)>.01){
+    el._hp1229=hp;const fill=el.lastChild.firstChild;
+    fill.style.width=(hp*100)+'%';
+    fill.style.background=hp>.45?'#7affa8':hp>.2?'#ffd75e':'#ff5a5a'}
+  el.style.display='block';
+  el.style.transform='translate3d('+Math.round((r.x-viewBox.x0)*z)+'px,'+
+    Math.round((r.y-viewBox.y0)*z)+'px,0)';
+  return true}
 window.__flushMonsterPlates1196=function(){
   /* v1196 live plates overlapped and south trees covered them:
      plates flush after every depth entity, stacked upward when
      their rects collide, each still glued over its own body. */
   const q=window.__plateQueue1196||[];window.__plateQueue1196=null;
+  _plateShown1229=0;const _plateT1229=typeof performance!=='undefined'?performance.now():0;
   /* v1199 live plates clipped at view edge, overlapped each
      other and Eron's plate: measured widths, hero rect reserved
      first, plates clamped inside the view and stacked clear */
@@ -262,12 +320,14 @@ window.__flushMonsterPlates1196=function(){
        attached grid (preordered by distance, no per-frame sort),
        and if every slot collides pick the least-overlap slot
        instead of the anchor. Plate stays complete and readable. */
-    const cand=[];
-    for(const oy of[0,1,-1,2,-2,3])
-     for(const ox of[0,-.56,.56,-1.12,1.12,-.28,.28,-.84,.84])
-      cand.push([baseDx+ox*w,baseDy+oy*(h+4),
-        Math.abs(ox)*1.4+Math.abs(oy)]);
-    cand.sort((a,b)=>a[2]-b[2]);
+    /* v1229 candidate offsets precomputed once, no per-plate
+       allocation+sort every frame */
+    const cand=(window.__plateCand1229||(window.__plateCand1229=(()=>{const c=[];
+      for(const oy of[0,1,-1,2,-2,3])
+       for(const ox of[0,-.56,.56,-1.12,1.12,-.28,.28,-.84,.84])
+        c.push([ox,oy,Math.abs(ox)*1.4+Math.abs(oy)]);
+      return c.sort((a,b)=>a[2]-b[2])})()))
+      .map(c=>[baseDx+c[0]*w,baseDy+c[1]*(h+4)]);
     let placed=null,best1227=null;
     for(const[cdx,cdy]of cand){
       const r={x:it.e.x+cdx-w/2,y:baseTop+cdy,w,h};
@@ -285,9 +345,22 @@ window.__flushMonsterPlates1196=function(){
     if(!placed)placed=best1227||{r:{x:it.e.x+baseDx-w/2,
       y:baseTop+baseDy,w,h},dx:baseDx,dy:baseDy};
     dx=placed.dx;dy=placed.dy;rects.push(placed.r)
-    it.e._plateDy1196=dy;it.e._plateDx1199=dx;
-    monsterPlate1189(it.e,it.size,it.boss);
-    it.e._plateDy1196=0;it.e._plateDx1199=0}
+    if(dx||dy){x.save();x.strokeStyle='rgba(255,233,168,.85)';
+      x.lineWidth=2.4;x.lineCap='round';x.beginPath();
+      x.moveTo(it.e.x+dx,placed.r.y+placed.r.h);
+      x.lineTo(it.e.x,it.e.y-it.size+8);x.stroke();x.restore()}
+    if(!domPlate1229(it,placed.r)){
+      it.e._plateDy1196=dy;it.e._plateDx1199=dx;
+      monsterPlate1189(it.e,it.size,it.boss);
+      it.e._plateDy1196=0;it.e._plateDx1199=0}}
+  for(let i=_plateShown1229;i<_platePool1229.length;i++)
+    if(_platePool1229[i])_platePool1229[i].style.display='none';
+  window.__plateProfile1229={shown:_plateShown1229,
+    ms:typeof performance!=='undefined'?
+      Math.round((performance.now()-_plateT1229)*100)/100:0,
+    backingPxPerWorld:Math.round(((viewBox&&viewBox.z)||1)*
+      ((typeof DPR!=='undefined'&&DPR)||1)*100)/100,
+    plateFontPx:15,dom:_plateShown1229>0};
   return rects};
 drawLivingMonster=function(e){
   const boss=e.slot>=8;
@@ -364,6 +437,8 @@ drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
 const fpsSamples=[];let fpsLastT=performance.now();
 const _frame229=frame;
 frame=function(now){const dt=now-fpsLastT;fpsLastT=now;
+  if(_plateLayer1229&&!/^(z([1-9]|10)_[1-5]|r([1-9]|10)|bossroom)$/.test(scene||''))
+    for(const el of _platePool1229)if(el)el.style.display='none';
   if(dt>0&&dt<1000){fpsSamples.push({t:now,dt,scene});
     /* v288: batch-trim instead of shifting a 900-item array every frame */
     if(fpsSamples.length>900)fpsSamples.splice(0,fpsSamples.length-600)}

@@ -22,19 +22,29 @@
      per frame only the camera region blits 1:1 (no rescale/smoothing
      cost each frame). LRU 3 plates (hub+zone+boss), ~16MB max. */
   const groundCache=new Map();
-  function cachedGround(img){
-    let c=groundCache.get(img);
-    if(c){groundCache.delete(img);groundCache.set(img,c);return c}
-    c=document.createElement('canvas');c.width=2048;c.height=2027;
+  function cachedGround(img,scale1229){
+    /* v1229 live v1228 FPS3-10: backing ~0.48px/world px, yet the
+       2048 ground crop was resampled every frame. Half-res cache
+       matches the backing scale while struggling; full cache
+       returns when the backing can actually show it. */
+    const sc1229=scale1229||1,key1229=(img.src||'')+'|'+sc1229;
+    let c=groundCache.get(key1229);
+    if(c){groundCache.delete(key1229);groundCache.set(key1229,c);return c}
+    c=document.createElement('canvas');
+    c.width=Math.round(2048*sc1229);c.height=Math.round(2027*sc1229);
     const g=c.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(img,0,0,2048,2027);
-    groundCache.set(img,c);
-    while(groundCache.size>3)
+    g.drawImage(img,0,0,c.width,c.height);
+    groundCache.set(key1229,c);
+    while(groundCache.size>4)
       groundCache.delete(groundCache.keys().next().value);
     return c;
   }
+  function groundScale1229(cam){
+    const bpw=(cam.z||1)*((typeof DPR!=='undefined'&&DPR)||1);
+    return bpw<.62?.5:1}
   function drawPlateGround(img,bg,cam){
+    const _gt1229=performance.now();
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     if(!plateReady(img)){x.fillStyle=bg;
       x.fillRect(vx,vy,cam.viewW,cam.viewH);return}
@@ -49,10 +59,16 @@
     const ix1=Math.min(2048,vx+cam.viewW),
           iy1=Math.min(2027,vy+cam.viewH);
     x.imageSmoothingEnabled=false;
+    const gs1229=groundScale1229(cam);
     if(ix1>ix0&&iy1>iy0)
-      x.drawImage(cachedGround(img),ix0,iy0,ix1-ix0,iy1-iy0,
-        ix0,iy0,ix1-ix0,iy1-iy0);
+      x.drawImage(cachedGround(img,gs1229),ix0*gs1229,iy0*gs1229,
+        (ix1-ix0)*gs1229,(iy1-iy0)*gs1229,ix0,iy0,ix1-ix0,iy1-iy0);
     x.imageSmoothingEnabled=true;
+    const fp1229=window.__frameProfile1229||
+      (window.__frameProfile1229={groundMs:0,entsMs:0,platesMs:0,ents:0});
+    fp1229.groundMs=Math.round((fp1229.groundMs*.8+
+      (performance.now()-_gt1229)*.2)*100)/100;
+    fp1229.groundScale=groundScale1229(cam);
   }
   function gateGlow(gates){
     const ds=gates.map(g=>dist(hero.x,hero.y,g.x,g.y));
@@ -144,7 +160,9 @@
         x.closePath();x.clip();
       }
       x.imageSmoothingEnabled=false;
-      x.drawImage(cachedGround(img),dx,dy,dw,dh,dx,dy,dw,dh);
+      const gs1229=groundScale1229(cam);
+      x.drawImage(cachedGround(img,gs1229),dx*gs1229,dy*gs1229,
+        dw*gs1229,dh*gs1229,dx,dy,dw,dh);
       x.restore();
       }});
     }
@@ -165,9 +183,17 @@
     const vy0=cam.y-cam.viewH/2-360,vy1=cam.y+cam.viewH/2+200;
     const vx0=cam.x-cam.viewW/2-280,vx1=cam.x+cam.viewW/2+280;
     window.__plateQueue1196=[]; /* v1225 live v1224 plates covered/clipped: queue was never wired into scene draw */
+    const _et1229=performance.now();let _en1229=0;
     for(const e of ents)
-      if(e.piece||(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1))e.f();
+      if(e.piece||(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)){e.f();_en1229++}
+    const _pt1229=performance.now();
     if(window.__flushMonsterPlates1196)window.__flushMonsterPlates1196(); /* plates after every depth entity, never covered */
+    const fp1229=window.__frameProfile1229||
+      (window.__frameProfile1229={groundMs:0,entsMs:0,platesMs:0,ents:0});
+    fp1229.entsMs=Math.round((fp1229.entsMs*.8+(_pt1229-_et1229)*.2)*100)/100;
+    fp1229.platesMs=Math.round((fp1229.platesMs*.8+
+      (performance.now()-_pt1229)*.2)*100)/100;
+    fp1229.ents=_en1229;
   }
   drawRegionScene=function(cam){
     const i=sceneInfo();if(!i)return;

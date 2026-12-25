@@ -188,4 +188,11 @@ ok(newKeys<oldKeys,'band cache fragmentation reduced '+oldKeys+'->'+newKeys);
 
 ok(d.includes('crown blade glow flat under pressure')&&
  d.includes('crown gate glow flat under pressure'),'crown FPS guards');
+/* v1229 live v1228 FPS3-10 + plates stretched pixelated vs HUD sharp */
+ok(full.includes('plates stretched pixelated unreadable vs HUD')&&
+ full.includes('plateLayer1229')&&full.includes('plateFontPx:15'),
+ 'DOM sharp plates at screen px, pooled');
+ok(full.includes('backing scale bucket')&&mas.includes('Half-res cache')&&
+ mas.includes('__frameProfile1229'),
+ 'band+ground backing-scale caches, frame profiler');
 console.log(fail?'FAILURES '+fail:'ALL PASS');process.exit(fail?1:0);
