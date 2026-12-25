@@ -3,7 +3,7 @@ const src=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
 let ops=0;const ctx2d=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{ops++},set:()=>true});
 const sb={console,window:{},scene:'z1_1',T:1,hero:{x:1024,y:1050,moving:true},near:null,heroAlpha:1,compPos:null,
  x:ctx2d,dist:(a,b,c,d)=>Math.hypot(a-c,b-d),fa:n=>''+n,label(){ops++},
- sceneInfo:()=>({kind:'zone',r:1,zi:1}),REGIONS:[{name:'جنگل سوخته',zones:['جنگل سوخته','بیشه خارزار']}],
+ sceneInfo:()=>({kind:'zone',r:+sb.scene[1],zi:+sb.scene[3]}),REGIONS:[{name:'جنگل سوخته',zones:['جنگل سوخته','بیشه خارزار','تپه','رود','ویرانه']},{name:'باتلاق پژواک',zones:['نیزار','ویرانه','ریشه','دریاچه','قلب']}],
  BOSS_ROOM_POS:{mini:[420,470]},drawBossGateDoor(){},spawnLiving:()=>[{y:900,x:620,deadUntil:0}],
  drawLivingMonster(){ops++},placeNpcs:()=>[],drawNpc(){},remotePlayers:new Map(),
  drawRemotePlayer(){},drawHeroRing(){},drawHero(){ops++},drawCompanion(){},
@@ -21,7 +21,7 @@ assert(sb.solidAt(1550,650)===true,'slope rock solid');
 assert(sb.solidAt(1680,470)===false,'plateau open');
 assert(sb.solidAt(300,620)===true,'tree footprint solid');
 assert(sb.solidAt(620,1180)===true,'vent solid');
-sb.scene='z2_1';assert(sb.solidAt(600,1050)==='prev','other regions untouched');
+sb.scene='z3_1';assert(sb.solidAt(600,1050)==='prev','other regions untouched');
 sb.scene='z1_1';sb.drawRegionScene({x:1024,y:1050,viewW:1200,viewH:800});
 assert(ops>200,'separate entities drawn ops='+ops);
 sb.scene='z1_2';
@@ -60,4 +60,45 @@ assert(sb.solidAt(1420,600)===false,'boss arena open');
 sb.hero.x=1024;sb.hero.y=800;ops=0;
 sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
 assert(ops>200,'rootbound entities ops='+ops);
-console.log('danger-separate v1161-v1163 ALL PASS ops',ops);
+
+sb.scene='z2_1';
+assert(sb.solidAt(1024,1160)===false,'boardwalk open');
+assert(sb.solidAt(520,1320)===true,'swamp pool solid');
+assert(sb.solidAt(320,500)===true,'willow solid');
+sb.hero.x=1024;sb.hero.y=1160;ops=0;
+sb.drawRegionScene({x:1024,y:1100,viewW:1600,viewH:900});
+assert(ops>200,'echo swamp1 entities ops='+ops);
+sb.scene='z2_2';
+assert(sb.solidAt(1024,1040)===false,'rope bridge open');
+assert(sb.solidAt(700,1040)===true,'echo channel solid');
+assert(sb.solidAt(500,730)===true,'sunken wall solid');
+assert(sb.solidAt(520,1480)===true,'echo bell solid');
+sb.hero.x=1024;sb.hero.y=1040;ops=0;
+sb.drawRegionScene({x:1024,y:1040,viewW:1600,viewH:900});
+assert(ops>200,'echo swamp2 entities ops='+ops);
+sb.scene='z2_3';
+assert(sb.solidAt(1030,986)===false,'lily pad open');
+assert(sb.solidAt(700,986)===true,'lily lake solid');
+assert(sb.solidAt(520,960)===true,'floating root solid');
+sb.hero.x=1030;sb.hero.y=986;ops=0;
+sb.drawRegionScene({x:1024,y:950,viewW:1600,viewH:900});
+assert(ops>200,'echo swamp3 entities ops='+ops);
+sb.scene='z2_4';
+assert(sb.solidAt(700,720)===true,'mud slope solid off climb');
+assert(sb.solidAt(919,785)===false,'mud climb open');
+assert(sb.solidAt(1024,470)===false,'mud summit open');
+assert(sb.solidAt(520,1280)===true,'mud pool solid');
+sb.hero.x=919;sb.hero.y=785;ops=0;
+sb.drawRegionScene({x:1024,y:760,viewW:1600,viewH:900});
+assert(ops>200,'echo swamp4 entities ops='+ops);
+sb.scene='z2_5';
+assert(sb.solidAt(500,790)===true,'temple wall solid');
+assert(sb.solidAt(1024,850)===false,'temple gate centre open');
+assert(sb.solidAt(620,560)===true,'temple pillar solid');
+assert(sb.solidAt(1024,498)===true,'echo throne solid');
+assert(sb.solidAt(1024,620)===false,'echo arena open');
+sb.hero.x=1024;sb.hero.y=850;ops=0;
+sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
+assert(ops>200,'echo swamp5 entities ops='+ops);
+
+console.log('danger-separate v1161-v1164 ALL PASS ops',ops);
