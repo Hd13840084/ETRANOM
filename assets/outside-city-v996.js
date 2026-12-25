@@ -1156,7 +1156,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     /* v1138 viewing deck walkable over the falls pool edge, water beside it closed */
     if(d===2&&Math.abs(px-5096)<46&&py>2158&&py<2330)return false;
     /* v1154 pier deck walkable over the shore water, water beside it closed */
-    if(d===6&&Math.abs(px-21480)<46&&py>2158&&py<2374)return false;
+    if(d===6&&Math.abs(px-1096)<46&&py>6212&&py<6428)return false;
     return Math.abs(py-(r.y+CANAL_Y))<canalHalf997(px,d)&&
       !onBridge996(px,py);
   }
@@ -2354,7 +2354,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1158|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1159|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -5191,45 +5191,45 @@ v1022 Eron bridges still warped/unnatural, too few,
       for(const px of[sx-62,sx+62]){x.fillStyle='#5d4022';x.fillRect(px-7,sy+16,14,16);}
       x.restore();},220,110,26);
 
-    /* v1154 region 6 (shore & pier) deep identity, north bank:
+    /* v1159 region 6 identity moved row2 (was beyond OUT_W unreachable), north bank:
        walkable pier over water, lighthouse living beam, bobbing
        boat, gulls, crates, fishing nets, sign; separate depth
        entities, foundation/contact/exact collision, existing
        interact, no extra button */
     const shoreT1154=()=>Date.now()/1000;
     /* sandy shore strip with shells, walkable */
-    push(21796,2196,()=>{x.save();
+    push(1412,6250,()=>{x.save();
       x.fillStyle='rgba(232,214,164,.75)';x.beginPath();
-      x.ellipse(21796,2204,430,64,0,0,7);x.fill();
-      for(let i=0;i<26;i++){const px=21440+((i*83)%720),py=2176+((i*37)%52);
+      x.ellipse(1412,6258,430,64,0,0,7);x.fill();
+      for(let i=0;i<26;i++){const px=1056+((i*83)%720),py=6230+((i*37)%52);
         x.fillStyle=i%3?'#fff2dc':'#f2c8b8';x.beginPath();
         x.ellipse(px,py,7,4.5,(i%5)*.4,0,7);x.fill();
         x.strokeStyle='rgba(160,110,80,.5)';x.lineWidth=1.4;x.stroke();}
       x.restore();},920,180,18);
     /* pier deck over the water: planks, posts, rope, lantern */
-    push(21480,2374,()=>{const t=shoreT1154();x.save();
+    push(1096,6428,()=>{const t=shoreT1154();x.save();
       x.fillStyle='rgba(10,30,44,.35)';x.beginPath();
-      x.ellipse(21480,2386,86,16,0,0,7);x.fill();
-      for(const px of[21442,21518])for(const py of[2196,2280,2360]){
+      x.ellipse(1096,6440,86,16,0,0,7);x.fill();
+      for(const px of[1058,1134])for(const py of[6250,6334,6414]){
         x.fillStyle='#5d4022';x.fillRect(px-7,py-26,14,58);
         x.fillStyle='rgba(190,230,255,.55)';x.beginPath();
         x.ellipse(px,py+34,20,5,0,0,7);x.fill();}
-      x.fillStyle='#8a6236';x.fillRect(21436,2158,88,216);
+      x.fillStyle='#8a6236';x.fillRect(1052,6212,88,216);
       x.strokeStyle='rgba(43,30,16,.55)';x.lineWidth=2.4;
-      for(let py=2174;py<2374;py+=24){x.beginPath();
-        x.moveTo(21436,py);x.lineTo(21524,py);x.stroke();}
+      for(let py=6228;py<6428;py+=24){x.beginPath();
+        x.moveTo(1052,py);x.lineTo(1140,py);x.stroke();}
       x.strokeStyle='#c8a86a';x.lineWidth=3;
-      for(const px of[21442,21518]){x.beginPath();x.moveTo(px,2170);
-        x.quadraticCurveTo(px+((px<21480)?-6:6),2264,px,2358);x.stroke();}
+      for(const px of[1058,1134]){x.beginPath();x.moveTo(px,6224);
+        x.quadraticCurveTo(px+((px<1096)?-6:6),6318,px,6412);x.stroke();}
       const gl=.5+Math.sin(t*3.1)*.14;
       x.fillStyle='rgba(255,196,96,'+(.28+gl*.3)+')';x.beginPath();
-      x.arc(21518,2196,30,0,7);x.fill();
-      x.fillStyle='#3a2c1c';x.fillRect(21508,2178,20,26);
-      x.fillStyle='#ffd75e';x.fillRect(21512,2183,12,16);
+      x.arc(1134,6250,30,0,7);x.fill();
+      x.fillStyle='#3a2c1c';x.fillRect(1124,6232,20,26);
+      x.fillStyle='#ffd75e';x.fillRect(1128,6237,12,16);
       x.restore();},220,300,30);
     /* moored boat bobbing beside the pier, hull solid */
-    push(21636,2320,()=>{const t=shoreT1154(),bob=Math.sin(t*1.5)*3.4,
-        rock=Math.sin(t*1.1)*.03;x.save();x.translate(21636,2320+bob);x.rotate(rock);
+    push(1252,6374,()=>{const t=shoreT1154(),bob=Math.sin(t*1.5)*3.4,
+        rock=Math.sin(t*1.1)*.03;x.save();x.translate(1252,6374+bob);x.rotate(rock);
       x.fillStyle='rgba(10,30,44,.35)';x.beginPath();x.ellipse(0,30,86,13,0,0,7);x.fill();
       x.fillStyle='#7a4e2a';x.beginPath();
       x.moveTo(-82,-6);x.quadraticCurveTo(0,44,82,-6);x.lineTo(64,-22);
@@ -5246,10 +5246,10 @@ v1022 Eron bridges still warped/unnatural, too few,
       x.moveTo(-4,-118);x.lineTo(-34,-108+Math.sin(t*4)*3);x.lineTo(-4,-98);
       x.closePath();x.fill();
       x.restore();
-      if(dist(hero.x,hero.y,21636,2320)<320)label999(21636,2178,'⛵ قایق اسکله','#c8ecff',17,true);
+      if(dist(hero.x,hero.y,1252,6374)<320)label999(1252,6232,'⛵ قایق اسکله','#c8ecff',17,true);
     },240,220,34);
     /* lighthouse: stone tower, living rotating beam, door step open */
-    push(22120,2104,()=>{const sx=22120,sy=2104,t=shoreT1154();x.save();
+    push(1736,6158,()=>{const sx=1736,sy=6158,t=shoreT1154();x.save();
       const ba=t*.55;
       x.save();x.translate(sx,sy-238);x.rotate(ba);
       const grd=x.createLinearGradient(0,0,340,0);
@@ -5277,7 +5277,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(dist(hero.x,hero.y,sx,sy)<400)label999(sx,sy-348,'🗼 فانوس دریایی ساحل','#ffe9a8',18,true);
     },760,470,40);
     /* crates, barrels and fishing net on the shore, solid */
-    for(const cr of[[21852,2052],[21928,2076],[21776,2084]])
+    for(const cr of[[1468,6106],[1544,6130],[1392,6138]])
       push(cr[0],cr[1],()=>{const px=cr[0],py=cr[1];x.save();
         x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+30,46,11,0,0,7);x.fill();
         x.fillStyle='#96683a';x.fillRect(px-36,py-34,72,62);
@@ -5285,20 +5285,20 @@ v1022 Eron bridges still warped/unnatural, too few,
         x.beginPath();x.moveTo(px-36,py-34);x.lineTo(px+36,py+28);
         x.moveTo(px+36,py-34);x.lineTo(px-36,py+28);x.stroke();
         x.restore();},140,130,26);
-    push(22004,2244,()=>{const t=shoreT1154();x.save();
-      x.fillStyle='rgba(20,16,10,.28)';x.beginPath();x.ellipse(22004,2268,84,13,0,0,7);x.fill();
+    push(1620,6298,()=>{const t=shoreT1154();x.save();
+      x.fillStyle='rgba(20,16,10,.28)';x.beginPath();x.ellipse(1620,6322,84,13,0,0,7);x.fill();
       x.strokeStyle='rgba(210,200,170,.85)';x.lineWidth=1.8;
-      for(let i=0;i<7;i++){x.beginPath();x.moveTo(21936+i*23,2204);
-        x.quadraticCurveTo(21936+i*23+Math.sin(t*1.4+i)*3,2236,21936+i*23,2264);x.stroke();}
-      for(let i=0;i<4;i++){x.beginPath();x.moveTo(21936,2210+i*17);
-        x.quadraticCurveTo(22004,2222+i*17,22072,2210+i*17);x.stroke();}
+      for(let i=0;i<7;i++){x.beginPath();x.moveTo(1552+i*23,6258);
+        x.quadraticCurveTo(1552+i*23+Math.sin(t*1.4+i)*3,6290,1552+i*23,6318);x.stroke();}
+      for(let i=0;i<4;i++){x.beginPath();x.moveTo(1552,6264+i*17);
+        x.quadraticCurveTo(1620,6276+i*17,1688,6264+i*17);x.stroke();}
       x.fillStyle='#c84e3c';
-      for(let i=0;i<5;i++){x.beginPath();x.arc(21944+i*30,2204,5,0,7);x.fill();}
+      for(let i=0;i<5;i++){x.beginPath();x.arc(1560+i*30,6258,5,0,7);x.fill();}
       x.restore();},210,130,24);
     /* living gulls circling the pier */
-    push(21760,1960,()=>{const t=shoreT1154();x.save();
+    push(1376,6014,()=>{const t=shoreT1154();x.save();
       for(let i=0;i<6;i++){const a=t*.32+i*1.05,
-          px=21760+Math.cos(a)*(150+i*26),py=1960+Math.sin(a)*44-i*9,
+          px=1376+Math.cos(a)*(150+i*26),py=6014+Math.sin(a)*44-i*9,
           flap=Math.sin(t*6+i*1.7)*8;
         x.strokeStyle='#f4f6f8';x.lineWidth=4;x.lineCap='round';
         x.beginPath();x.moveTo(px-17,py-flap);
@@ -5308,7 +5308,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         x.fillStyle='#e8a83c';x.beginPath();x.arc(px+9,py,2.6,0,7);x.fill();}
       x.restore();},640,220,20);
     /* shore sign, carved text, solid posts */
-    push(21384,2126,()=>{const bx=21384,by=2126;x.save();
+    push(1000,6180,()=>{const bx=1000,by=6180;x.save();
       x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(bx,by+16,58,12,0,0,7);x.fill();
       x.fillStyle='#6e4c28';x.fillRect(bx-54,by-58,11,72);x.fillRect(bx+43,by-58,11,72);
       x.fillStyle='#8a6236';x.fillRect(bx-74,by-128,148,78);
@@ -5318,21 +5318,20 @@ v1022 Eron bridges still warped/unnatural, too few,
       x.fillText('قایق‌ها در آب می‌رقصند',bx,by-74);x.fillText('فانوس راه را نشان می‌دهد',bx,by-56);
       x.restore();},210,190,24);
 
-    /* v1155 region 7 (river & watermill) deep identity, north
-       bank: mill house, living rotating waterwheel at the canal
+    /* v1159 region 7 identity moved row2 (was beyond OUT_W unreachable), north bank: mill house, living rotating waterwheel at the canal
        edge with foam, flour sacks, grain cart, ducks, sign;
        separate depth entities, foundation/contact/exact
        collision, existing interact, no extra button */
     const millT1155=()=>Date.now()/1000;
     /* millrace foam where the wheel meets the river, walkable edge */
-    push(26216,2304,()=>{const t=millT1155();x.save();
-      for(let i=0;i<9;i++){const px=26136+i*20+Math.sin(t*2.6+i*1.4)*6,
-          py=2296+((i*23)%30);
+    push(5736,6358,()=>{const t=millT1155();x.save();
+      for(let i=0;i<9;i++){const px=5656+i*20+Math.sin(t*2.6+i*1.4)*6,
+          py=6350+((i*23)%30);
         x.strokeStyle='rgba(220,242,255,.8)';x.lineWidth=3;x.lineCap='round';
         x.beginPath();x.moveTo(px,py);x.lineTo(px+15,py);x.stroke();}
       x.restore();},260,90,18);
     /* flour sacks by the mill door, solid */
-    for(const sk of[[26084,2136],[26124,2152],[26330,2144]])
+    for(const sk of[[5604,6190],[5644,6206],[5850,6198]])
       push(sk[0],sk[1],()=>{const px=sk[0],py=sk[1];x.save();
         x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+22,36,10,0,0,7);x.fill();
         x.fillStyle='#e2d4b4';x.beginPath();
@@ -5346,7 +5345,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         x.fillText('آرد',px,py+8);
         x.restore();},110,110,26);
     /* grain cart with big wheels, solid */
-    push(25892,2092,()=>{const px=25892,py=2092;x.save();
+    push(5412,6146,()=>{const px=5412,py=6146;x.save();
       x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+34,84,13,0,0,7);x.fill();
       x.fillStyle='#96683a';x.fillRect(px-72,py-30,144,44);
       x.strokeStyle='#5d4022';x.lineWidth=3;x.strokeRect(px-72,py-30,144,44);
@@ -5363,10 +5362,10 @@ v1022 Eron bridges still warped/unnatural, too few,
       x.beginPath();x.moveTo(px+72,py-8);x.lineTo(px+116,py+16);x.stroke();
       x.restore();},280,150,28);
     /* watermill house + living rotating waterwheel at river edge */
-    push(26216,2104,()=>{const sx=26216,sy=2104,t=millT1155();x.save();
+    push(5736,6158,()=>{const sx=5736,sy=6158,t=millT1155();x.save();
       x.fillStyle='rgba(20,16,10,.34)';x.beginPath();x.ellipse(sx,sy+24,132,20,0,0,7);x.fill();
       x.fillStyle='#9a8a6c';x.fillRect(sx-104,sy-150,208,170);
-      x.fillStyle='#877757';x.fillRect(sx-104,sy-150,52,170);
+      x.fillStyle='#857277';x.fillRect(sx-104,sy-150,52,170);
       x.strokeStyle='rgba(43,30,16,.35)';x.lineWidth=2;
       for(let i=0;i<5;i++){x.beginPath();x.moveTo(sx-104,sy-116+i*34);
         x.lineTo(sx+104,sy-116+i*34);x.stroke();}
@@ -5404,9 +5403,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(dist(hero.x,hero.y,sx,sy)<420)label999(sx,sy-282,'⚙️ آسیاب آبی رود','#ffe9a8',18,true);
     },560,470,40);
     /* living ducks paddling near the millrace */
-    push(25996,2332,()=>{const t=millT1155();x.save();
-      for(let i=0;i<4;i++){const px=25936+i*44+Math.sin(t*.5+i*1.9)*14,
-          py=2324+((i*17)%26)+Math.sin(t*1.8+i)*2.4,dir=Math.cos(t*.5+i*1.9)>=0?1:-1;
+    push(5516,6386,()=>{const t=millT1155();x.save();
+      for(let i=0;i<4;i++){const px=5456+i*44+Math.sin(t*.5+i*1.9)*14,
+          py=6378+((i*17)%26)+Math.sin(t*1.8+i)*2.4,dir=Math.cos(t*.5+i*1.9)>=0?1:-1;
         x.strokeStyle='rgba(200,235,255,.6)';x.lineWidth=2.2;
         x.beginPath();x.ellipse(px,py+9,24,5,0,0,7);x.stroke();
         x.fillStyle=i%2?'#e8e2d4':'#b8a888';x.beginPath();
@@ -5418,7 +5417,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         x.fillStyle='#2c2114';x.beginPath();x.arc(px+dir*17,py-11,1.8,0,7);x.fill();}
       x.restore();},300,110,20);
     /* river-mill sign, carved text, solid posts */
-    push(25576,2126,()=>{const bx=25576,by=2126;x.save();
+    push(5096,6180,()=>{const bx=5096,by=6180;x.save();
       x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(bx,by+16,58,12,0,0,7);x.fill();
       x.fillStyle='#6e4c28';x.fillRect(bx-54,by-58,11,72);x.fillRect(bx+43,by-58,11,72);
       x.fillStyle='#8a6236';x.fillRect(bx-74,by-128,148,78);
@@ -6476,23 +6475,23 @@ v1022 Eron bridges still warped/unnatural, too few,
     /* v1154 shore pieces solid exactly where drawn: lighthouse
        tower (door step open), sign posts, boat hull, crates, net
        posts; pier deck and sandy shore walkable, water beside closed */
-    if(Math.abs(px-22120)<70&&Math.abs(px-22120)>28&&py>1930&&py<2128)return true;
-    if(dist(px,py,21335,2126)<15||dist(px,py,21433,2126)<15)return true;
-    if(Math.abs(px-21636)<80&&py>2292&&py<2352)return true;
-    if(Math.abs(px-21852)<40&&py>2020&&py<2084)return true;
-    if(Math.abs(px-21928)<40&&py>2044&&py<2108)return true;
-    if(Math.abs(px-21776)<40&&py>2052&&py<2116)return true;
-    if(dist(px,py,21936,2236)<14||dist(px,py,22072,2236)<14)return true;
+    if(Math.abs(px-1736)<70&&Math.abs(px-1736)>28&&py>5984&&py<6182)return true;
+    if(dist(px,py,951,6180)<15||dist(px,py,1049,6180)<15)return true;
+    if(Math.abs(px-1252)<80&&py>6346&&py<6406)return true;
+    if(Math.abs(px-1468)<40&&py>6074&&py<6138)return true;
+    if(Math.abs(px-1544)<40&&py>6098&&py<6162)return true;
+    if(Math.abs(px-1392)<40&&py>6106&&py<6170)return true;
+    if(dist(px,py,1552,6290)<14||dist(px,py,1688,6290)<14)return true;
     /* v1155 mill pieces solid exactly where drawn: mill house
        walls (door step open), waterwheel, sign posts, flour
        sacks, grain cart; millrace foam edge walkable */
-    if(Math.abs(px-26216)<106&&Math.abs(px-26216)>30&&py>1968&&py<2128)return true;
-    if(dist(px,py,26366,2200)<80)return true;
-    if(dist(px,py,25527,2126)<15||dist(px,py,25625,2126)<15)return true;
-    if(Math.abs(px-26084)<30&&py>2108&&py<2162)return true;
-    if(Math.abs(px-26124)<30&&py>2124&&py<2178)return true;
-    if(Math.abs(px-26330)<30&&py>2116&&py<2170)return true;
-    if(Math.abs(px-25892)<76&&py>2058&&py<2132)return true;
+    if(Math.abs(px-5736)<106&&Math.abs(px-5736)>30&&py>6022&&py<6182)return true;
+    if(dist(px,py,5886,6254)<80)return true;
+    if(dist(px,py,5047,6180)<15||dist(px,py,5145,6180)<15)return true;
+    if(Math.abs(px-5604)<30&&py>6162&&py<6216)return true;
+    if(Math.abs(px-5644)<30&&py>6178&&py<6232)return true;
+    if(Math.abs(px-5850)<30&&py>6170&&py<6224)return true;
+    if(Math.abs(px-5412)<76&&py>6112&&py<6186)return true;
     /* v1156 watchtower pieces solid exactly where drawn: tower
        walls (door step open), sign posts, targets, rack, crates */
     if(Math.abs(px-9832)<90&&Math.abs(px-9832)>30&&py>5980&&py<6184)return true;
@@ -6893,12 +6892,12 @@ v1022 Eron bridges still warped/unnatural, too few,
     consider({type:'outsideFarm1153',x:17384,y:2126,
       label:'🌾 دشت و مزرعه و آسیاب بادی'},
       dist(hero.x,hero.y,17384,2126),200,15);
-    consider({type:'outsideShore1154',x:21384,y:2126,
+    consider({type:'outsideShore1154',x:1000,y:6180,
       label:'⚓ ساحل و اسکله و فانوس دریایی'},
-      dist(hero.x,hero.y,21384,2126),200,15);
-    consider({type:'outsideMill1155',x:25576,y:2126,
+      dist(hero.x,hero.y,1000,6180),200,15);
+    consider({type:'outsideMill1155',x:5096,y:6180,
       label:'⚙️ رود و آسیاب و چرخ آبی'},
-      dist(hero.x,hero.y,25576,2126),200,15);
+      dist(hero.x,hero.y,5096,6180),200,15);
     consider({type:'outsideWatch1156',x:9192,y:6180,
       label:'🗼 برج دیده‌بانی و آتش نشانه'},
       dist(hero.x,hero.y,9192,6180),200,15);
@@ -7141,9 +7140,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       'چرخان، تور ماهیگیری و مرغ‌های دریایی کنار ساحل است.</div>'+IT+
       'مأموریت نگهبان محله: سه صدف درخشان از شن‌های ساحل '+
       'برای فانوس بیاور؛ روی اسکله تا انتها برو.'+
-      '<br>فانوس دریایی: '+compass996(22120,2104)+
-      '<br>قایق: '+compass996(21636,2320)+
-      '<br>تور ماهیگیری: '+compass996(22004,2244)+'</div>'+
+      '<br>فانوس دریایی: '+compass996(1736,6158)+
+      '<br>قایق: '+compass996(1252,6374)+
+      '<br>تور ماهیگیری: '+compass996(1620,6298)+'</div>'+
       closeBtn);
   }
   function panelMill1155(){
@@ -7152,9 +7151,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       'غله و اردک‌های رودخانه کنار آسیاب است.</div>'+IT+
       'مأموریت نگهبان محله: دو کیسه غله از گاری به در آسیاب '+
       'برسان؛ چرخ را از نزدیک ببین.'+
-      '<br>آسیاب آبی: '+compass996(26216,2104)+
-      '<br>گاری غله: '+compass996(25892,2092)+
-      '<br>اردک‌ها: '+compass996(25996,2332)+'</div>'+
+      '<br>آسیاب آبی: '+compass996(5736,6158)+
+      '<br>گاری غله: '+compass996(5412,6146)+
+      '<br>اردک‌ها: '+compass996(5516,6386)+'</div>'+
       closeBtn);
   }
   function panelWatch1156(){
