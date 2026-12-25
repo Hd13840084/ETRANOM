@@ -12541,6 +12541,80 @@ AREAS.z10_2={solids(px,py){
     skyShrine1227('✦ زیارتگاه شهر آسمانی'),
     skyWatch1227('🛖 کلبهٔ دیده‌بانی جزیره‌ها'));
  }};
+
+/* v1229 rich crown climb and dead-light river: switchback climb
+   beside golden crown blades, dead-light river ribbon and broken
+   crown gate kept; crown-farers camp, crown-keepers ruins,
+   dead-light shrine and crown watch hut, dense sky pines, shard
+   rocks, crown crystals, rift lanterns and vents on the south
+   apron, climb foot and summit sides as separate depth entities
+   with foundation, contact shadow and exact footprint. Climb
+   centre, summit sides and branch path centres stay open; crown
+   massif beside climb, river ribbon, gate, vents and landmarks
+   closed. Detail and star ash view only for FPS. Main painted
+   design persistence, full exact monster bodies/name-shape,
+   attached plates, reload gate and FPS band cache preserved. */
+function richCrownClimbDetail1229(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1229 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1280]]);
+  ashPathStones(cam,[[1024,1180],[1024,1100]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[800,360],[900,340]]);ashPathStones(cam,[[1250,360],[1150,340]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+1229,gy/s+1239),px=gx+26+h*92,py=gy+28+hash(gy,gx+1229)*86;
+    if(px>440&&px<1610&&py>430&&py<1080)continue; /* crown massif and dead-light river own the climb */
+    if(h<.30){x.fillStyle='rgba(150,118,190,.42)';x.beginPath();
+      x.ellipse(px,py,66,24,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(230,205,255,.66)';x.lineWidth=2.8;x.lineCap='round';
+      x.beginPath();x.moveTo(px-48,py+6);x.quadraticCurveTo(px,py-14,px+48,py+4);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+10;
+        x.fillStyle=k%2?'#8d6fc0':'#e6ccff';x.beginPath();x.ellipse(mx,my,10,6,k,0,7);x.fill();
+        x.fillStyle='rgba(255,205,120,.9)';x.beginPath();x.arc(mx-3,my-3,2.2,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(120,92,160,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+      x.fillStyle='rgba(255,225,160,.95)';
+      for(let k=0;k<3;k++){x.beginPath();x.arc(px-14+k*14,py-38,3,0,7);x.fill()}
+    }else if(h<.68){x.fillStyle='rgba(90,70,120,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#57466b':'#8d6fc0';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='rgba(255,205,120,.55)';x.lineWidth=3;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(201,168,106,.92)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);x.closePath();x.fill();
+        x.fillStyle='rgba(255,240,210,.95)';x.beginPath();x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(230,205,255,.5)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* star motes, view only */
+    const px=vx+((hash(k,1229)*cam.viewW+T*(42+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,1239)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(230,205,255,.58)':'rgba(255,225,160,.92)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const TREES1229=[[220,320,.95],[360,240,.7],[620,240,.85],[820,240,.65],
+ [1240,240,.65],[1420,240,.85],[1880,180,.7],[240,560,.8],
+ [300,760,.7],[300,980,.7],[1740,760,.7],[1740,980,.7],
+ [260,1320,.65],[1790,1320,.65],[220,1420,.75],[1830,1420,.75],
+ [220,1560,.75],[1830,1560,.75],[220,1840,.85],[360,1840,.7],
+ [620,1840,.8],[820,1840,.7],[1240,1840,.7],[1420,1840,.75],
+ [1740,1840,.85],[1880,1760,.7]];
+const ROCKS1229=[[320,590,.8],[1720,610,.8],[400,1660,.8],[1640,1660,.8],
+ [300,1320,.6],[1740,1320,.6],[300,1500,.6],[1740,1500,.6],
+ [900,1840,.55],[1160,1840,.55],[760,360,.55],[1290,360,.55],
+ [640,1760,.5],[1410,1760,.5]];
+const LANTERNS1229=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1180],[1170,1180],[760,360],[1290,360],[360,560],[1690,620],
+ [460,620],[1600,620]];
+const CRYSTALS1229=[[540,1420,.9],[1510,1420,.9],[620,1560,.8],
+ [1430,1560,.85],[300,600,.85],[1750,620,.85],[300,1240,.7],[1750,1240,.7]];
+const CRATE1229=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const VENTS1229=[[620,1180],[1450,1180],[520,1480],[1520,1480]];
 const CLIMB103=[[1024,1040],[812,896],[1046,756],[826,612],[1024,470]];
 function onClimb103(px,py){for(let k=0;k<CLIMB103.length-1;k++)
   if(distSeg(px,py,CLIMB103[k],CLIMB103[k+1])<74)return true;return false}
@@ -12578,9 +12652,10 @@ function crownMassif(){const on=onClimb103(hero.x,hero.y)&&hero.y<1050;
     const py=CLIMB103[seg][1]+(CLIMB103[seg+1][1]-CLIMB103[seg][1])*u;
     shadowE(px,py+10,36);
     x.fillStyle='#2c2138';x.beginPath();x.ellipse(px,py+6,40,15,0,0,7);x.fill();
-    const g=x.createLinearGradient(px,py-104,px,py);
+    if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='#c99a4a'} /* v1229 crown blade glow flat under pressure */
+    else{const g=x.createLinearGradient(px,py-104,px,py);
     g.addColorStop(0,'#ffe9a8');g.addColorStop(.55,'#c99a4a');g.addColorStop(1,'#5c4326');
-    x.fillStyle=g;x.beginPath();
+    x.fillStyle=g}x.beginPath();
     x.moveTo(px-24,py+8);x.lineTo(px-8,py-72-(k%3)*16);x.lineTo(px+8,py-38);
     x.lineTo(px+22,py-88-(k%2)*14);x.lineTo(px+28,py+8);x.closePath();x.fill();
     x.strokeStyle='rgba(255,240,200,.9)';x.lineWidth=3.4;x.lineCap='round';
@@ -12591,13 +12666,15 @@ function crownMassif(){const on=onClimb103(hero.x,hero.y)&&hero.y<1050;
   x.fillStyle='#160f22';x.beginPath();
   x.moveTo(938,462);x.quadraticCurveTo(1024,310,1110,462);x.closePath();x.fill();
   const f=.5+.5*Math.sin(T*2.7);
-  const g=x.createRadialGradient(1024,428,3,1024,428,90);
+  if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='rgba(255,205,120,.20)'} /* v1229 crown gate glow flat under pressure */
+  else{const g=x.createRadialGradient(1024,428,3,1024,428,90);
   g.addColorStop(0,'rgba(255,205,120,'+(.48+.3*f)+')');g.addColorStop(1,'rgba(220,150,60,0)');
-  x.fillStyle=g;x.beginPath();x.arc(1024,428,90,0,7);x.fill();
+  x.fillStyle=g}x.beginPath();x.arc(1024,428,90,0,7);x.fill();
   for(const d of[[-78,-128],[-38,-168],[0,-188],[40,-160],[80,-120]]){
-    const gg=x.createLinearGradient(1024+d[0],462+d[1],1024+d[0],462);
+    if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='#c99a4a'}
+    else{const gg=x.createLinearGradient(1024+d[0],462+d[1],1024+d[0],462);
     gg.addColorStop(0,'#ffe9a8');gg.addColorStop(1,'#6b4e28');
-    x.fillStyle=gg;x.beginPath();
+    x.fillStyle=gg}x.beginPath();
     x.moveTo(1024+d[0]-20,462);x.lineTo(1024+d[0],462+d[1]);x.lineTo(1024+d[0]+20,462);
     x.closePath();x.fill()}
   x.strokeStyle='#3a2818';x.lineWidth=9;x.beginPath();
@@ -12617,21 +12694,40 @@ AREAS.z10_3={solids(px,py){
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
   if(px>458&&px<1590&&py>450&&py<1050){
     const top=py<546&&px>750&&px<1298&&dist(px,py,1024,462)>96;
-    if(!onClimb103(px,py)&&!top)return true;
+    if(!onClimb103(px,py)&&!top)return true; /* massif beside climb */
   }
-  if(dist(px,py,1024,462)<96&&py<560)return true;
-  for(const t of ROCK103)if(dist(px,py,t[0],t[1])<54*t[2])return true;
-  for(const r of CRY103)if(dist(px,py,r[0],r[1])<46*r[2])return true;
-  if(dist(px,py,620,960)<50)return true;
+  if(dist(px,py,1024,462)<96&&py<560)return true; /* broken crown gate */
+  for(const t of TREES1229)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1229)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1229)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1229)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1229)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const v of VENTS1229)if(dist(px,py,v[0],v[1])<50)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#3d2c46','rgba(104,76,140,.5)','rgba(74,56,96,.58)',
     (px,py)=>py>440&&py<1070);
-  starAsh(cam,103);
-  ents.push(crownMassif(),riftVent(620,960,1.4),
-    signPost(900,1090,'رودخانه نور مرده — از تاج بالا برو'),
-    signPost(1510,1360,'دروازهٔ تاج شکسته ↗'));
-  ROCK103.forEach((t,k)=>ents.push(skyShardRock(t[0],t[1],t[2],k*2.9+6)));
-  CRY103.forEach((r,k)=>ents.push(crownCrystal(r[0],r[1],r[2],k+9)));
+  richCrownClimbDetail1229(cam);starAsh(cam,103);
+  ents.push(crownMassif(),
+    signPost(900,1130,'رودخانه نور مرده — از تاج بالا برو'),
+    signPost(1270,560,'دروازهٔ تاج شکسته ↘'),
+    signPost(760,1760,'اردوگاه تاج‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ تاج‌بانان →'),
+    signPost(360,620,'زیارتگاه نور مرده ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی تاج ↑'));
+  TREES1229.forEach((t,k)=>ents.push(skyPine1227(t[0],t[1],t[2],k*1.37+1229)));
+  ROCKS1229.forEach((r,k)=>ents.push(skyShardRock(r[0],r[1],r[2],k+1239)));
+  CRYSTALS1229.forEach((c,k)=>ents.push(crownCrystal(c[0],c[1],c[2],k*2.5+103)));
+  LANTERNS1229.forEach((l,k)=>ents.push(riftLamp1227(l[0],l[1],k*1.7+229)));
+  CRATE1229.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  VENTS1229.forEach((v,k)=>ents.push(riftVent(v[0],v[1],k*1.9+2.4)));
+  ents.push(skyCamp1227('⛺ اردوگاه تاج‌روان'),
+    skyRuins1227('🏛 ویرانهٔ تاج‌بانان'),
+    skyShrine1227('✦ زیارتگاه نور مرده'),
+    skyWatch1227('🛖 کلبهٔ دیده‌بانی تاج'));
  }};
 const SLIDE104=[[1024,690],[890,806],[1032,926],[896,1046],[1024,1186]];
 function onSlide104(px,py){for(let k=0;k<SLIDE104.length-1;k++)
