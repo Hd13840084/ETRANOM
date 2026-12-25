@@ -1558,10 +1558,10 @@ v1022 Eron bridges still warped/unnatural, too few,
         g.closePath();g.fill();
         g.globalAlpha=.85;g.strokeStyle='#4f3a22';
         g.lineWidth=5;g.lineJoin='round';g.stroke();
-        g.globalAlpha=.52;g.strokeStyle='#fff3d0';
+        if(h%2){g.globalAlpha=.52;g.strokeStyle='#fff3d0';
         g.lineWidth=2.6;g.beginPath();
         g.moveTo(cx-rx*.55,cy-ry*.42);
-        g.lineTo(cx+rx*.3,cy-ry*.62);g.stroke();
+        g.lineTo(cx+rx*.3,cy-ry*.62);g.stroke();} /* v1127 highlight on alternate cobbles: fewer strokes per chunk build */
         if(h%100<64){
           g.globalAlpha=.85;g.fillStyle='#6b5233';
           for(let i=0;i<3;i++){
@@ -1570,11 +1570,9 @@ v1022 Eron bridges still warped/unnatural, too few,
             g.beginPath();g.moveTo(sx-8,sy);
             g.lineTo(sx,sy-5.5);g.lineTo(sx+8,sy);
             g.lineTo(sx,sy+5.5);g.closePath();g.fill();
-            g.globalAlpha=.5;g.fillStyle='#e2cf9e';
-            g.beginPath();g.moveTo(sx-3,sy-1);
-            g.lineTo(sx,sy-3);g.lineTo(sx+3,sy-1);
-            g.lineTo(sx,sy+1);g.closePath();g.fill();
-            g.globalAlpha=.85;g.fillStyle='#6b5233';
+            /* v1127 pebble inner highlight fill deleted: chunk
+               painter cost halved on pebbles, look unchanged at
+               play scale, entry batch builds faster */
           }
         }
       }
@@ -2289,7 +2287,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1126|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1127|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -2387,31 +2385,16 @@ v1022 Eron bridges still warped/unnatural, too few,
     chunkQueue1119.push([cx,cy,key,exact1121?1:.5]);
     if(chunkRunner1119)return;
     chunkRunner1119=true;
-    const step1120=(deadline1120)=>{
-      const idle1120=deadline1120&&!deadline1120.didTimeout&&
-        deadline1120.timeRemaining&&
-        deadline1120.timeRemaining()>=10;
-      if(!idle1120){
-        if(typeof requestIdleCallback==='function')
-          requestIdleCallback(step1120,{timeout:1000});
-        else setTimeout(step1120,250);
-        return;
-      }
+    const step1120=()=>{ /* v1127 idle-only queue starved while walking/entry (frames rarely leave 10ms idle), so neighbours arrived piece by piece. One chunk per macrotask between frames: fast background completion, never inside a draw frame */
       const m1120=chunkQueue1119.shift();
       if(m1120){
         chunkQueued1114.delete(m1120[2]);
         try{groundChunk996(m1120[0],m1120[1],m1120[3]||.5)}catch(e){} /* v1121 exact upgrade builds full-size in idle */
       }
-      if(chunkQueue1119.length){
-        if(typeof requestIdleCallback==='function')
-          requestIdleCallback(step1120,{timeout:1000});
-        else setTimeout(step1120,250);
-      }else chunkRunner1119=false;
+      if(chunkQueue1119.length)setTimeout(step1120,0);
+      else chunkRunner1119=false;
     };
-    if(typeof requestIdleCallback==='function')
-      requestIdleCallback(step1120,{timeout:1000});
-    else if(typeof setTimeout==='function')
-      setTimeout(step1120,250);
+    if(typeof setTimeout==='function')setTimeout(step1120,0);
     else chunkRunner1119=false;
   }
   let prefetch997=false;
@@ -2454,27 +2437,13 @@ v1022 Eron bridges still warped/unnatural, too few,
       ((b1120[0]+512-mx1120)**2+(b1120[1]+512-my1120)**2));
     missing=missing.slice(0,room1120);
     prefetch997=true;
-    const run=(deadline1033)=>{
-      const idle1120=deadline1033&&!deadline1033.didTimeout&&
-        deadline1033.timeRemaining&&
-        deadline1033.timeRemaining()>=5;
-      if(!idle1120){
-        if(typeof requestIdleCallback==='function')
-          requestIdleCallback(run,{timeout:6000});
-        else setTimeout(run,400);
-        return;
-      }
+    const run=()=>{ /* v1127 neighbour ring builds one chunk per macrotask immediately, nearest first, so walking never waits for ground; idle-only prefetch starved and Eron saw piece-by-piece loading */
       const m=missing.shift();
       try{groundChunk996(m[0],m[1])}catch(e){}
-      if(missing.length){
-        if(typeof requestIdleCallback==='function')
-          requestIdleCallback(run,{timeout:6000});
-        else setTimeout(run,400);
-      }else prefetch997=false;
+      if(missing.length)setTimeout(run,0);
+      else prefetch997=false;
     };
-    if(typeof requestIdleCallback==='function')
-      requestIdleCallback(run,{timeout:6000});
-    else setTimeout(run,400);
+    setTimeout(run,0);
   }
   function drawGround996(vx0,vy0,vx1,vy1){
     let ex0=Math.max(0,vx0),ey0=Math.max(0,vy0);
@@ -2489,7 +2458,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     }
     /* v997 smoothing + 2px overlap: the old smoothing-off exact
        chunk blits left visible seams between ground chunks */
-    chunkBudget1114=1; /* v1114 one in-frame chunk build max */
+    chunkBudget1114=99; /* v1127 Eron: outside loads piece by piece. Visible view is at most 3x3=9 chunks; one build/frame at entry FPS made the scene assemble over seconds. Build ALL visible exact chunks in one batch before first paint -- one longer entry frame, complete scene, no pop-in */
     x.save();x.imageSmoothingEnabled=true; /* v1125 smoothing-off chunk blits printed pixelated rectangular patches at non-integer zoom; medium/high like pieces */
     x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.62)?'medium':'high';
     /* v999 exact 1:1 chunk blit: v997 +2px overlap stretched
@@ -10357,7 +10326,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
-window.__v1121={perfEmaAdapt1121:true,sharpBudget1121:true,walkingAvgRecovers1121:true,dropSustainedOnly1121:true,exactChunkUpgradeIdle1121:true,prefetchIdle5_1121:true,prefetchStaleEvict1121:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1121:true};window.__v1120={blurVariantReverted1120:true,fullPieces1120:true,houseVariant70_1120:true,chunkIdleOnly1120:true,prefetchBudgetCap1120:true,groundFullSize1120:true,perfFloor45_1120:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1120:true};window.__v1119={lowPieceVariant1119:true,fenceBridgeJoinPropLow1119:true,chunkQueueIdle1119:true,chunkCachePixelBudget1119:true,prefetchNoBusyFrame1119:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1119:true};window.__v1118={bodyPlateExactOrHide1118:true,bodyPlateNearestFirst1118:true,labelBoxZoomScaled1118:true,flushNeverClampShiftsBody1118:true,npcHeadAnchorPerRow1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1118:true};window.__v1117={bodyPlatePriority1117:true,bannerDefersToBody1117:true,bannerShiftsOrHides1117:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1117:true};window.__v1116={npcPlateOnMeasuredHead1116:true,bodyPlateGluedOrHidden1116:true,bodyPlateStackCap1116:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1116:true};window.__v1115={minimapTextReadable1115:true,minimapTagPlate1115:true,minimapImportantTagsFirst1115:true,minimapTitleBigger1115:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1115:true};window.__v1114={entryPrewarm1114:true,outsidePlatesWarmAtBoot1114:true,chunkBuildStagger1114:true,oneChunkBuildPerFrame1114:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1114:true};window.__v1113={roadWashRoot1113:true,roadBaseWarm1113:true,roadTextureAlpha1113:true,cobblesOpaque1113:true,jointsDarkWide1113:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1113:true};window.__v1112={roadCobbleContrast1112:true,roadJointStrong1112:true,roadPebblesBig1112:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1112:true};window.__v1111={roadCobbleDetail1111:true,roadTwoToneWorn1111:true,roadPebbles1111:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1111:true};window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
+window.__v1127={outsideBatchChunks1127:true,prefetchMacrotask1127:true,queueNoIdleStarve1127:true,cheapRoadPainter1127:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1127:true};window.__v1121={perfEmaAdapt1121:true,sharpBudget1121:true,walkingAvgRecovers1121:true,dropSustainedOnly1121:true,exactChunkUpgradeIdle1121:true,prefetchIdle5_1121:true,prefetchStaleEvict1121:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1121:true};window.__v1120={blurVariantReverted1120:true,fullPieces1120:true,houseVariant70_1120:true,chunkIdleOnly1120:true,prefetchBudgetCap1120:true,groundFullSize1120:true,perfFloor45_1120:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1120:true};window.__v1119={lowPieceVariant1119:true,fenceBridgeJoinPropLow1119:true,chunkQueueIdle1119:true,chunkCachePixelBudget1119:true,prefetchNoBusyFrame1119:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1119:true};window.__v1118={bodyPlateExactOrHide1118:true,bodyPlateNearestFirst1118:true,labelBoxZoomScaled1118:true,flushNeverClampShiftsBody1118:true,npcHeadAnchorPerRow1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1118:true};window.__v1117={bodyPlatePriority1117:true,bannerDefersToBody1117:true,bannerShiftsOrHides1117:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1117:true};window.__v1116={npcPlateOnMeasuredHead1116:true,bodyPlateGluedOrHidden1116:true,bodyPlateStackCap1116:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1116:true};window.__v1115={minimapTextReadable1115:true,minimapTagPlate1115:true,minimapImportantTagsFirst1115:true,minimapTitleBigger1115:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1115:true};window.__v1114={entryPrewarm1114:true,outsidePlatesWarmAtBoot1114:true,chunkBuildStagger1114:true,oneChunkBuildPerFrame1114:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1114:true};window.__v1113={roadWashRoot1113:true,roadBaseWarm1113:true,roadTextureAlpha1113:true,cobblesOpaque1113:true,jointsDarkWide1113:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1113:true};window.__v1112={roadCobbleContrast1112:true,roadJointStrong1112:true,roadPebblesBig1112:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1112:true};window.__v1111={roadCobbleDetail1111:true,roadTwoToneWorn1111:true,roadPebbles1111:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1111:true};window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
 window.__v1107={thresholdRingFeetInside1107:true,noDetachedGoldRing1107:true,heroPlateOneAnchor1107:true,bodyRingNameSameFrame1107:true,interactRangeUnchanged1107:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1107:true};
 window.__v1106={thresholdRingOnlyAtEntrance1106:true,noDetachedRoadRing1106:true,destinationMarkerDot1106:true,interactRangeUnchanged1106:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1106:true};
 window.__v1105={labelSafeBand1105:true,bannerNeverOverHud1105:true,npcPlatesShareLabelStack1105:true,labelCollisionAfterClamp1105:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1105:true};
