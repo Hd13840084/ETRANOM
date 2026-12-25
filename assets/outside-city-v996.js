@@ -6953,6 +6953,50 @@ v1022 Eron bridges still warped/unnatural, too few,
   /* index shifts after a sale, so identity cannot be
      resolved on the second tap: one sale per window */
   wrapLocal1089('sellNamedOne',()=>'');
+  /* v1090 exact double tap once for the remaining local
+     taps that spend or toggle on EVERY tap: battleAct
+     (a fast double attack/potion/skill spent two turns,
+     two potions or twice the mana and took two enemy
+     hits), drink + region elixir, source/region craft
+     (materials paid twice), profession work (vigor paid
+     twice), skill-stone break/fuse, banner/gear toggles
+     (second tap undid the first) and toggleFriend
+     (second tap removed the friend just added). Same
+     tap inside 700ms is one silent tap; a real repeat
+     after the window still works instantly. */
+  wrapLocal1089('battleAct',a=>a);
+  wrapLocal1089('drink',()=>'');
+  wrapLocal1089('drinkRegionElixir870',r=>r);
+  wrapLocal1089('craftSourceItem828',id=>id);
+  wrapLocal1089('craftRegionGear868',(r,slot)=>r+':'+slot);
+  wrapLocal1089('craftRegionElixir870',r=>r);
+  wrapLocal1089('craftRegionBanner871',r=>r);
+  wrapLocal1089('raiseRegionBanner871',r=>r);
+  wrapLocal1089('equipRegionGear868',id=>id);
+  wrapLocal1089('doProfession',k=>k);
+  wrapLocal1089('breakStone',()=>'');
+  wrapLocal1089('fuseSkills',()=>'');
+  wrapLocal1089('toggleFriend',id=>id);
+  /* The HUD potion and interact buttons captured the
+     ORIGINAL drink/interact references at bind time, so
+     wrapping window.drink never reached them: a fast
+     double tap on the potion button still drank twice,
+     and a double interact at the fountain could roll
+     its skin/event reward twice. A document capture
+     guard sharing the same tap keys stops the second
+     tap before the captured listener runs. */
+  if(typeof document!=='undefined'&&
+     document.addEventListener&&!document.__v1090){
+    document.__v1090=true;
+    document.addEventListener('click',e=>{
+      const t=e&&e.target;
+      const hit=id=>!!(t&&((t.id===id)||
+        (t.closest&&t.closest('#'+id))));
+      if(hit('pot')&&doubleTap1088('drink:')){
+        e.stopPropagation();e.preventDefault()}
+      else if(hit('act')&&doubleTap1088('interact:')){
+        e.stopPropagation();e.preventDefault()}
+    },true)}
   const owned1087=item=>{
     if(typeof S==='undefined'||!item)return 0;
     if(item==='skin')return S.skin||0;
@@ -9213,6 +9257,15 @@ window.__v1089={
   coinsOnce1089:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1089:true};
+window.__v1090={
+  exactDoubleTapOnceBattleConsumableCraft1090:true,
+  battleTurnPotionManaOnce1090:true,
+  hudPotionInteractCaptureGuard1090:true,
+  friendToggleNotUndone1090:true,
+  realRepeatAfterWindowStillInstant1090:true,
+  coinsOnce1090:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1090:true};
 window.__v1088={
   exactDoubleTapJoinsOneInstantAction1088:true,
   homeGuildMailBossHouseDoubleTapOnce1088:true,
