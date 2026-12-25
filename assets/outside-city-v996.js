@@ -7205,7 +7205,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         IDENTITY1232[d-1][5]+
         compass996(IDENTITY1232[d-1][7],IDENTITY1232[d-1][8])+
         IDENTITY1232[d-1][6]:'')+'</div>'+
-      closeBtn);
+      (window.__skyHint1233?window.__skyHint1233():'')+closeBtn); /* v1233 subtle sky hint at quarter keeper */
   }
   function panelLake1137(){
     openPanel('<h2>🎣 اسکلهٔ جنگل و دریاچه</h2><div class="sub">'+

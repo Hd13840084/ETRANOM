@@ -13207,3 +13207,1113 @@ try{const m1221=(typeof S!=='undefined'&&S&&
     /* v1227 live v1226 FPS1-16: unused 2048 static-layer prebuild deleted (painted main design is drawn, layer was never blitted) */}
 }catch(e){}
 })();
+
+/* ===== v1233 secret orbiting sky island (item 4) =====
+   Approved design language (spell circle, ascent through clouds,
+   stone-infrastructure sky island) applied as separate framed
+   entities, never a pasted picture and never a conversion of
+   outside region 9: all 10 outside identity regions, plots and
+   bridges stay. The island orbits the whole world map on one
+   deterministic shared time cycle: 90-minute orbit, visible and
+   reachable for a 15-minute appearance window, appearing at the
+   next side (north/east/south/west) each cycle. Four physical
+   stone spell circles stand at the outside-city perimeter; only
+   the appearing side's circle wakes. Attuning 3 circles at
+   level 10+ earns the teleport spell; level 40+ with a visit
+   earns flight from any circle during the window. No travel
+   button, no extra HUD button: existing interact + panels only.
+   Window ending on the island never strands the hero: staying is
+   allowed and the return circle always works. */
+(function(){
+'use strict';
+const EPOCH1233=Date.UTC(2026,11,25,0,0,0);
+const ORBIT1233=90*60000,WINDOW1233=15*60000;
+const SIDES1233=['شمال','شرق','جنوب','غرب'];
+const CIRCLES1233=[[10240,640],[19860,4054],[10240,7420],[620,4054]];
+function orbit1233(now){
+  const t=(now===undefined?Date.now():now)-EPOCH1233;
+  const cycle=Math.floor(t/ORBIT1233);
+  const phase=t-cycle*ORBIT1233;
+  const side=((cycle%4)+4)%4;
+  const active=phase<WINDOW1233;
+  return{cycle,phase,side,active,
+    angle:cycle*90+phase/ORBIT1233*360,
+    remain:active?WINDOW1233-phase:ORBIT1233-phase,
+    nextSide:active?side:((side+1)%4)};
+}
+function fmt1233(ms){const m=Math.max(0,Math.ceil(ms/60000));
+  return fa(Math.floor(m/60))+' ساعت و '+fa(m%60)+' دقیقه'}
+function st1233(){
+  if(!S.sky1233||typeof S.sky1233!=='object')
+    S.sky1233={stones:[],teleport:0,flight:0,visits:0,
+      lanterns:[],rewardCycle:-1,chestCycle:-1,returnSide:0};
+  const q=S.sky1233;
+  if(!Array.isArray(q.stones))q.stones=[];
+  if(!Array.isArray(q.lanterns))q.lanterns=[];
+  return q;
+}
+function learnCheck1233(){
+  const q=st1233();
+  if(!q.teleport&&q.stones.length>=3&&S.lv>=10){
+    q.teleport=1;save();
+    toast('✨ طلسم تلپورت جزیرهٔ آسمانی را یاد گرفتی! هنگام پیداشدن جزیره، در حلقهٔ بیدار بایست.');
+    beep(990);return true}
+  return false;
+}
+window.__skyHint1233=function(){
+  const o=orbit1233(),q=st1233();
+  return IT+'☁️ زمزمهٔ نگهبان: «گاهی سایه‌ای روی ابرها دور تا دور نقشه می‌چرخد… '+
+    (o.active?('همین حالا جزیرهٔ آسمانی سمت <b>'+SIDES1233[o.side]+
+      '</b> پیداست و تا '+fmt1233(o.remain)+' می‌ماند.')
+    :('جزیرهٔ آسمانی دفعهٔ بعد سمت <b>'+SIDES1233[o.nextSide]+
+      '</b>، حدود '+fmt1233(o.remain)+' دیگر، پیدا می‌شود.'))+
+    ' حلقه‌های سنگی خاموش در چهار سمت بیرون شهر را پیدا کن؛ '+
+    'هم‌نوا شدن با سه حلقه و سطح ۱۰ طلسم تلپورت می‌آموزد. '+
+    'هم‌نوایی تو: <b>'+fa(q.stones.length)+' از ۳</b>'+
+    (q.teleport?' — طلسم تلپورت را داری.':'')+
+    (q.flight?' — پرواز را هم داری.':'')+'»</div>';
+};
+/* ---- ascent / descent through clouds ---- */
+let ascent1233=null;
+function startAscent1233(mode,side){
+  if(ascent1233)return;
+  closePanel();
+  ascent1233={t0:performance.now(),mode,side,done:false};
+  beep(mode==='up'?880:660);
+}
+function ascentDraw1233(cam){
+  if(!ascent1233)return;
+  const p=Math.min(1,(performance.now()-ascent1233.t0)/2400);
+  if(p>=.5&&!ascent1233.done){
+    ascent1233.done=true;
+    const q=st1233();
+    if(ascent1233.mode==='up'){
+      q.returnSide=ascent1233.side;q.visits++;save();
+      travelTo('sky',1024,1560,'n');
+      toast('☁️ از میان ابرها گذشتی و روی جزیرهٔ آسمانی فرود آمدی.');
+    }else{
+      const c=CIRCLES1233[q.returnSide]||CIRCLES1233[0];
+      travelTo('outside',c[0],c[1]+150,'s');
+      toast('☁️ از جزیره پایین آمدی و کنار حلقهٔ سنگی فرود آمدی.');
+    }
+  }
+  if(p>=1){ascent1233=null;return}
+  const a=Math.sin(p*Math.PI);
+  x.save();
+  x.fillStyle='rgba(235,242,255,'+(a*.92)+')';
+  x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
+  for(let i=0;i<14;i++){
+    const cx=cam.x-cam.viewW/2+((i*197)%Math.max(1,cam.viewW));
+    const cy=cam.y+cam.viewH/2-((p*1.4+(i%5)*.22)%1.4)*cam.viewH;
+    x.fillStyle='rgba(255,255,255,'+(a*.85)+')';
+    x.beginPath();x.ellipse(cx,cy,150+(i%4)*60,42+(i%3)*16,0,0,7);x.fill();
+  }
+  x.fillStyle='rgba(90,70,160,'+a+')';
+  x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
+  x.fillText(ascent1233.mode==='up'?'✨ صعود از میان ابرها…':'☁️ فرود از میان ابرها…',
+    cam.x,cam.y);
+  x.restore();
+}
+/* ---- circle panel / access gating ---- */
+window.skyAttune1233=function(side){
+  const q=st1233();
+  if(!q.stones.includes(side)){q.stones.push(side);save();beep(880);
+    toast('✦ حلقهٔ '+SIDES1233[side]+' با تو هم‌نوا شد ('+
+      fa(q.stones.length)+' از ۳).')}
+  learnCheck1233();skyCirclePanel1233(side);
+};
+window.skyAscend1233=function(side,byFlight){
+  const o=orbit1233(),q=st1233();
+  if(!o.active)return toast('جزیرهٔ آسمانی حالا پیدا نیست؛ حلقه خاموش است.');
+  if(byFlight){if(!q.flight)return toast('هنوز پرواز را یاد نگرفته‌ای.')}
+  else{
+    if(o.side!==side)return toast('جزیره این بار سمت '+SIDES1233[o.side]+' است؛ این حلقه خاموش است.');
+    if(!q.teleport)return toast('طلسم تلپورت را نداری؛ با سه حلقه هم‌نوا شو و سطح ۱۰ برس.');
+  }
+  startAscent1233('up',o.side);
+};
+function skyCirclePanel1233(side){
+  const o=orbit1233(),q=st1233();learnCheck1233();
+  const awake=o.active&&o.side===side;
+  let h='<h2>✦ حلقهٔ سنگی '+SIDES1233[side]+'</h2>'+
+    '<div class="sub">حلقه‌ای از سنگ‌های کهنه و نشانه‌های ستاره‌ای در لبهٔ نقشه. '+
+    'جزیرهٔ آسمانی دور تا دور نقشه می‌چرخد و هر دور، مدتی در یک سمت پیدا می‌شود.</div>'+
+    IT+(o.active?('☁️ جزیره همین حالا سمت <b>'+SIDES1233[o.side]+
+      '</b> پیداست و تا '+fmt1233(o.remain)+' می‌ماند.')
+      :('☁️ جزیره حالا پیدا نیست؛ دفعهٔ بعد سمت <b>'+SIDES1233[o.nextSide]+
+      '</b>، حدود '+fmt1233(o.remain)+' دیگر، پیدا می‌شود.'))+
+    '<br>هم‌نوایی حلقه‌ها: <b>'+fa(q.stones.length)+' از ۳</b>'+
+    (q.teleport?'<br>✨ طلسم تلپورت را داری.':
+      '<br>برای طلسم تلپورت: سه حلقهٔ متفاوت + سطح ۱۰ (سطح تو '+fa(S.lv)+').')+
+    (q.flight?'<br>🪽 پرواز را داری؛ هنگام پیداشدن جزیره از هر حلقه‌ای می‌توانی پرواز کنی.':
+      '<br>🪽 پرواز: سطح ۴۰ + یک بار رسیدن به جزیره، نزد نگهبان جزیره.')+'</div>';
+  if(!q.stones.includes(side))
+    h+=BTN+'skyAttune1233('+side+')">✦ هم‌نوا شدن با این حلقه</button>';
+  if(awake&&q.teleport)
+    h+=BTN+'skyAscend1233('+side+',0)">✨ ایستادن در حلقه و صعود به جزیره</button>';
+  if(o.active&&q.flight)
+    h+=BTN+'skyAscend1233('+side+',1)">🪽 پرواز به جزیرهٔ آسمانی</button>';
+  h+=BTN+'closePanel()">بستن</button>';
+  openPanel(h,'skyCircle');
+}
+/* ---- island entities: separate framed pieces ---- */
+const ENT1233=[
+ {k:'tower',x:560,y:620,r:86,t:'برج ستاره‌خوانی'},
+ {k:'tower',x:1490,y:620,r:86,t:'برج نگهبانی ابر'},
+ {k:'shrine',x:1024,y:520,r:96,t:'زیارتگاه باد'},
+ {k:'house',x:640,y:1080,r:92,t:'خانهٔ نگهبان جزیره'},
+ {k:'house',x:1420,y:1080,r:92,t:'انبار ابر و ستاره'},
+ {k:'obelisk',x:820,y:860,r:34},{k:'obelisk',x:1230,y:860,r:34},
+ {k:'obelisk',x:820,y:1240,r:34},{k:'obelisk',x:1230,y:1240,r:34},
+ {k:'crystal',x:420,y:900,r:30},{k:'crystal',x:1640,y:900,r:30},
+ {k:'crystal',x:1024,y:380,r:30},
+ {k:'chest',x:1620,y:1280,r:40,t:'صندوق ستارهٔ مخفی'},
+ {k:'barrel',x:760,y:1160,r:30},{k:'barrel',x:1300,y:1160,r:30},
+ {k:'sign',x:1024,y:1420,r:26,t:'تابلو'},
+];
+const PINES1233=[[380,640],[470,780],[330,1040],[520,1320],[700,420],
+ [1360,420],[1560,780],[1700,1040],[1540,1340],[900,300],[1160,300],
+ [260,860],[1800,860],[1024,1660]];
+const LANTERNS1233=[[700,980],[1348,980],[1024,1180]];
+const KEEPER1233={x:1024,y:940};
+const RETURN1233={x:1024,y:1560};
+function skySolid1233(px,py){
+  const dx=(px-1024)/880,dy=(py-1013)/800;
+  if(dx*dx+dy*dy>1)return true; /* visible island edge, no invisible wall */
+  for(const e of ENT1233)if(dist(px,py,e.x,e.y)<e.r)return true;
+  for(const p of PINES1233)if(dist(px,py,p[0],p[1])<26)return true;
+  if(dist(px,py,KEEPER1233.x,KEEPER1233.y)<34)return true;
+  return false;
+}
+const SPECK1233=[];
+for(let i=0;i<260;i++){const a=i*2.39996,rr2=Math.sqrt((i+.5)/260);
+  SPECK1233.push([1024+Math.cos(a)*rr2*830,1013+Math.sin(a)*rr2*750,i%4])}
+const CLOUDS1233=[];
+for(let i=0;i<26;i++)CLOUDS1233.push([(i*389)%2300-120,(i*271)%2200-80,
+  120+(i%5)*46,i%3]);
+function drawEnt1233(e){
+  const bob=Math.sin(T*1.3+e.x*.01)*2;
+  shadow(e.x,e.y+6,e.r*.95);
+  if(e.k==='tower'){
+    x.fillStyle='#8d94a6';rr(e.x-52,e.y-210,104,214,10);x.fill();
+    x.fillStyle='#6d7488';rr(e.x-52,e.y-210,30,214,10);x.fill();
+    x.fillStyle='#4a3a6b';x.beginPath();
+    x.moveTo(e.x-72,e.y-206);x.lineTo(e.x,e.y-300);
+    x.lineTo(e.x+72,e.y-206);x.closePath();x.fill();
+    x.fillStyle='#ffe9a8';rr(e.x-14,e.y-168,28,44,12);x.fill();
+    x.fillStyle='#3a2c50';rr(e.x-20,e.y-64,40,68,16);x.fill();
+    x.fillStyle='#c9b8ff';x.beginPath();
+    x.arc(e.x,e.y-308+bob,9,0,7);x.fill();
+  }else if(e.k==='shrine'){
+    x.fillStyle='#a8aec0';rr(e.x-96,e.y-26,192,34,8);x.fill();
+    for(const s of[-78,78]){x.fillStyle='#8d94a6';
+      rr(e.x+s-14,e.y-170,28,150,8);x.fill();
+      x.fillStyle='#c9b8ff';x.beginPath();
+      x.arc(e.x+s,e.y-182+bob,11,0,7);x.fill()}
+    x.fillStyle='#4a3a6b';x.beginPath();
+    x.moveTo(e.x-116,e.y-164);x.lineTo(e.x,e.y-238);
+    x.lineTo(e.x+116,e.y-164);x.closePath();x.fill();
+    x.fillStyle='#7de8ff';x.beginPath();
+    x.ellipse(e.x,e.y-84+bob,26,40,0,0,7);x.fill();
+    x.fillStyle='#e8fbff';x.beginPath();
+    x.ellipse(e.x-7,e.y-96+bob,9,16,0,0,7);x.fill();
+  }else if(e.k==='house'){
+    x.fillStyle='#b8a888';rr(e.x-84,e.y-110,168,116,8);x.fill();
+    x.fillStyle='#9a8a6c';rr(e.x-84,e.y-110,44,116,8);x.fill();
+    x.fillStyle='#5b4a7a';x.beginPath();
+    x.moveTo(e.x-102,e.y-104);x.lineTo(e.x,e.y-196);
+    x.lineTo(e.x+102,e.y-104);x.closePath();x.fill();
+    x.fillStyle='#3a2c50';rr(e.x-22,e.y-66,44,72,18);x.fill();
+    x.fillStyle='#ffe9a8';rr(e.x-64,e.y-84,30,34,6);x.fill();
+    rr(e.x+34,e.y-84,30,34,6);x.fill();
+  }else if(e.k==='obelisk'){
+    x.fillStyle='#7d8499';x.beginPath();
+    x.moveTo(e.x-24,e.y);x.lineTo(e.x-13,e.y-150);
+    x.lineTo(e.x,e.y-186);x.lineTo(e.x+13,e.y-150);
+    x.lineTo(e.x+24,e.y);x.closePath();x.fill();
+    x.fillStyle='#c9b8ff';x.font='900 26px Vazirmatn,Tahoma';
+    x.textAlign='center';x.fillText('✦',e.x,e.y-96+bob);
+  }else if(e.k==='crystal'){
+    x.fillStyle='#7de8ff';x.beginPath();
+    x.moveTo(e.x-26,e.y);x.lineTo(e.x-8,e.y-84+bob);
+    x.lineTo(e.x+10,e.y-40);x.lineTo(e.x+26,e.y);x.closePath();x.fill();
+    x.fillStyle='#e8fbff';x.beginPath();
+    x.moveTo(e.x-8,e.y-84+bob);x.lineTo(e.x+2,e.y-30);
+    x.lineTo(e.x-14,e.y-24);x.closePath();x.fill();
+  }else if(e.k==='chest'){
+    x.fillStyle='#7a5230';rr(e.x-46,e.y-44,92,50,8);x.fill();
+    x.fillStyle='#96683c';rr(e.x-46,e.y-62,92,30,12);x.fill();
+    x.fillStyle='#ffd75e';rr(e.x-9,e.y-40,18,24,4);x.fill();
+  }else if(e.k==='barrel'){
+    x.fillStyle='#8a6238';x.beginPath();
+    x.ellipse(e.x,e.y-26,28,34,0,0,7);x.fill();
+    x.strokeStyle='#5e4022';x.lineWidth=5;
+    x.beginPath();x.ellipse(e.x,e.y-26,28,34,0,0,7);x.stroke();
+  }else if(e.k==='sign'){
+    x.fillStyle='#6b4a2a';rr(e.x-6,e.y-72,12,76,4);x.fill();
+    x.fillStyle='#a87c4c';rr(e.x-62,e.y-118,124,52,8);x.fill();
+    x.fillStyle='#fff3d0';x.font='900 24px Vazirmatn,Tahoma';
+    x.textAlign='center';x.fillText('جزیرهٔ آسمانی',e.x,e.y-84);
+  }
+  if(e.t&&dist(hero.x,hero.y,e.x,e.y)<620)
+    label(e.x,e.y-(e.k==='tower'?330:e.k==='shrine'?262:210),e.t,'#e6dcff',20,true);
+}
+let warnedCycle1233=-1;
+window.drawSky1233=function(cam){
+  if(window.__skyInterior1233&&window.__skyInterior1233(cam))return;
+  const o=orbit1233();
+  if(!o.active&&warnedCycle1233!==o.cycle){warnedCycle1233=o.cycle;
+    toast('☁️ جزیره از دید زمین دور شد؛ تو روی جزیره می‌مانی و حلقهٔ برگشت همیشه کار می‌کند.')}
+  const pal1233=window.__skyPal1233?window.__skyPal1233():
+    ['#2c3a6e','#5a6fb0','#a8c4e8','#6fae5a','#7fbc66'];
+  const g=x.createLinearGradient(0,cam.y-cam.viewH/2,0,cam.y+cam.viewH/2);
+  g.addColorStop(0,pal1233[0]);g.addColorStop(.55,pal1233[1]);
+  g.addColorStop(1,pal1233[2]);
+  x.fillStyle=g;
+  x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
+  x.fillStyle='#ffffffcc';
+  for(let i=0;i<40;i++){const sx=(i*613)%2048,sy=(i*389)%900;
+    if(Math.sin(T*2+i)>0)x.fillRect(sx,sy,4,4)}
+  for(const c of CLOUDS1233){
+    const cx=((c[0]+T*(6+c[3]*3))%2400)-160;
+    x.fillStyle='rgba(240,246,255,.75)';
+    x.beginPath();x.ellipse(cx,c[1],c[2],c[2]*.30,0,0,7);x.fill();
+    x.beginPath();x.ellipse(cx+c[2]*.4,c[1]-14,c[2]*.6,c[2]*.22,0,0,7);x.fill();
+  }
+  /* island rock underside + grass top: one island body, entities separate */
+  x.fillStyle='#5e5468';x.beginPath();
+  x.moveTo(1024-880,1013);x.quadraticCurveTo(1024-420,1560,1024,1900);
+  x.quadraticCurveTo(1024+420,1560,1024+880,1013);x.closePath();x.fill();
+  x.fillStyle='#4a4256';x.beginPath();
+  x.moveTo(1024,1013);x.quadraticCurveTo(1024+420,1560,1024,1900);
+  x.quadraticCurveTo(1024+180,1500,1024,1013);x.closePath();x.fill();
+  x.fillStyle=pal1233[3];x.beginPath();
+  x.ellipse(1024,1013,880,800,0,0,7);x.fill();
+  x.fillStyle=pal1233[4];x.beginPath();
+  x.ellipse(1024,990,820,742,0,0,7);x.fill();
+  for(const s of SPECK1233){
+    x.fillStyle=['#8fca74','#5f9c4c','#c9b8ff55','#ffffff44'][s[2]];
+    x.beginPath();x.ellipse(s[0],s[1],16,7,s[0]%3,0,7);x.fill();
+  }
+  x.strokeStyle='#c9b088';x.lineCap='round';
+  x.lineWidth=64;x.beginPath();
+  x.moveTo(1024,1560);x.quadraticCurveTo(1000,1200,1024,940);x.stroke();
+  x.lineWidth=44;x.beginPath();
+  x.moveTo(640,1080);x.quadraticCurveTo(1024,1020,1420,1080);x.stroke();
+  x.beginPath();x.moveTo(1024,940);x.quadraticCurveTo(1024,720,1024,560);
+  x.stroke();
+  x.fillStyle='#a8aec0';x.beginPath();
+  x.ellipse(1024,1013,300,240,0,0,7);x.fill();
+  x.strokeStyle='#8d94a6';x.lineWidth=6;
+  for(const r of[110,190,270]){x.beginPath();
+    x.ellipse(1024,1013,r,r*.8,0,0,7);x.stroke()}
+  /* return spell circle: real runes, always works */
+  const q=st1233();
+  x.save();x.translate(RETURN1233.x,RETURN1233.y);
+  x.strokeStyle='#c9b8ff';x.lineWidth=7;
+  x.beginPath();x.ellipse(0,0,120,64,0,0,7);x.stroke();
+  x.strokeStyle='#7de8ff';x.lineWidth=4;
+  x.beginPath();x.ellipse(0,0,88,46,0,0,7);x.stroke();
+  x.fillStyle='#e6dcff';x.font='900 30px Vazirmatn,Tahoma';
+  x.textAlign='center';
+  for(let i=0;i<8;i++){const a=T*.5+i*Math.PI/4;
+    x.fillText('✦',Math.cos(a)*104,Math.sin(a)*56+10)}
+  x.restore();
+  if(dist(hero.x,hero.y,RETURN1233.x,RETURN1233.y)<620)
+    label(RETURN1233.x,RETURN1233.y-120,'✦ حلقهٔ برگشت','#c9b8ff',21,true);
+  /* sky lanterns (keeper quest) */
+  LANTERNS1233.forEach((L,i)=>{
+    const lit=q.lanterns.includes(i);
+    shadow(L[0],L[1]+4,30);
+    x.fillStyle='#4a4256';rr(L[0]-6,L[1]-96,12,100,4);x.fill();
+    x.fillStyle=lit?'#ffd75e':'#6d7488';
+    rr(L[0]-24,L[1]-148,48,56,10);x.fill();
+    if(lit){x.fillStyle='rgba(255,215,94,.28)';x.beginPath();
+      x.arc(L[0],L[1]-120,58+Math.sin(T*3+i)*6,0,7);x.fill()}
+  });
+  /* depth: entities + pines + keeper sorted with hero */
+  const drawables=[];
+  for(const e of ENT1233)drawables.push({y:e.y,f:()=>drawEnt1233(e)});
+  for(const p of PINES1233)drawables.push({y:p[1],f:()=>{
+    shadow(p[0],p[1]+4,44);
+    x.fillStyle='#5e4022';rr(p[0]-9,p[1]-56,18,60,6);x.fill();
+    x.fillStyle='#2e6b4f';
+    for(let j=0;j<3;j++){x.beginPath();
+      x.moveTo(p[0]-64+j*14,p[1]-44-j*52);
+      x.lineTo(p[0],p[1]-150-j*52);
+      x.lineTo(p[0]+64-j*14,p[1]-44-j*52);x.closePath();x.fill()}
+    x.fillStyle='#c9b8ff';x.beginPath();
+    x.arc(p[0],p[1]-262+Math.sin(T*1.6+p[0]) *3,7,0,7);x.fill();
+  }});
+  drawables.push({y:KEEPER1233.y,f:()=>{
+    const bob=Math.sin(T*2.2)*3;
+    shadow(KEEPER1233.x,KEEPER1233.y+4,36);
+    x.fillStyle='#4a3a6b';x.beginPath();
+    x.moveTo(KEEPER1233.x-34,KEEPER1233.y);
+    x.quadraticCurveTo(KEEPER1233.x,KEEPER1233.y-128+bob,
+      KEEPER1233.x+34,KEEPER1233.y);x.closePath();x.fill();
+    x.fillStyle='#f2c9a0';x.beginPath();
+    x.arc(KEEPER1233.x,KEEPER1233.y-118+bob,24,0,7);x.fill();
+    x.fillStyle='#2c2145';x.beginPath();
+    x.arc(KEEPER1233.x,KEEPER1233.y-130+bob,26,Math.PI,0);x.fill();
+    x.fillStyle='#c9b8ff';x.font='900 24px Vazirmatn,Tahoma';
+    x.textAlign='center';
+    x.fillText('✦',KEEPER1233.x,KEEPER1233.y-62+bob);
+    label(KEEPER1233.x,KEEPER1233.y-176,'نگهبان جزیرهٔ آسمانی','#e6dcff',21,true);
+  }});
+  drawables.push({y:hero.y,f:()=>{drawHeroRing();drawHero(1)}});
+  drawables.sort((a,b)=>a.y-b.y);
+  for(const d of drawables)d.f();
+  if(window.__skyArchDraw1233)window.__skyArchDraw1233(cam);
+  ascentDraw1233(cam);
+};
+/* ---- island panels / quest / service ---- */
+window.skyFlight1233=function(){
+  const q=st1233();
+  if(S.lv<40)return toast('پرواز از سطح ۴۰ باز می‌شود؛ سطح تو '+fa(S.lv)+' است.');
+  if(q.visits<1)return toast('اول یک بار با طلسم به جزیره برس.');
+  q.flight=1;save();beep(990);
+  toast('🪽 پرواز را یاد گرفتی! هنگام پیداشدن جزیره از هر حلقهٔ سنگی پرواز کن.');
+  skyKeeperPanel1233();
+};
+window.skyReturn1233=function(){startAscent1233('down',st1233().returnSide)};
+function skyKeeperPanel1233(){
+  const o=orbit1233(),q=st1233();
+  let h='<h2>☁️ نگهبان جزیرهٔ آسمانی</h2>'+
+    '<div class="sub">«جزیره‌ام دور تا دور نقشه می‌چرخد و هر دور، مدتی در یک سمت پیدا می‌شود. '+
+    'تو '+(q.visits?fa(q.visits)+' بار':'')+' به اینجا رسیده‌ای.»</div>'+
+    IT+(o.active?('جزیره حالا از زمین سمت <b>'+SIDES1233[o.side]+
+      '</b> پیداست؛ '+fmt1233(o.remain)+' دیگر از دید دور می‌شود، ولی تو می‌توانی بمانی و هر وقت خواستی با حلقهٔ برگشت پایین بروی.')
+      :'جزیره حالا از زمین پیدا نیست؛ نگران نباش، حلقهٔ برگشت همیشه کار می‌کند و چیزی از دست نمی‌رود.')+
+    '<br>مأموریت جزیره: سه فانوس آسمانی دور میدان را روشن کن ('+
+    fa(q.lanterns.length)+' از ۳)؛ پاداش هر دور یک بار.</div>';
+  if(window.__skyKeeperExtra1233)h+=window.__skyKeeperExtra1233();
+  if(!q.flight)
+    h+=BTN+'skyFlight1233()">🪽 یادگیری پرواز (سطح ۴۰)</button>';
+  else h+=IT+'🪽 پرواز را داری؛ هنگام پیداشدن جزیره از هر حلقه‌ای پرواز کن.</div>';
+  h+=BTN+'skyReturn1233()">✦ برگشت با حلقهٔ برگشت</button>'+
+     BTN+'closePanel()">بستن</button>';
+  openPanel(h,'skyKeeper');
+}
+function skyChest1233(){
+  const o=orbit1233(),q=st1233();
+  if(q.chestCycle===o.cycle)
+    return openPanel('<h2>صندوق ستارهٔ مخفی</h2><div class="sub">'+
+      'این دور خالی است؛ دور بعدِ جزیره دوباره پر می‌شود.</div>'+
+      BTN+'closePanel()">بستن</button>','skyChest');
+  q.chestCycle=o.cycle;
+  S.loot=S.loot||{};S.loot.shard=(S.loot.shard||0)+1;
+  const coins=120+S.lv*4;S.coins+=coins;save();hud();beep(990);
+  openPanel('<h2>✨ صندوق ستارهٔ مخفی</h2><div class="sub">'+
+    'یک خرده‌ستاره و '+fa(coins)+' سکه پیدا کردی. صندوق هر دورِ جزیره یک بار پر می‌شود.</div>'+
+    BTN+'closePanel()">بستن</button>','skyChest');
+}
+function skyLantern1233(i){
+  const o=orbit1233(),q=st1233();
+  if(q.lanterns.includes(i))return toast('این فانوس آسمانی روشن است.');
+  q.lanterns.push(i);beep(880);
+  if(q.lanterns.length>=3&&q.rewardCycle!==o.cycle){
+    q.rewardCycle=o.cycle;q.lanterns=[];
+    const coins=200+S.lv*6;S.coins+=coins;gainXp(120);save();hud();
+    toast('🏮 هر سه فانوس روشن شد! پاداش نگهبان: '+fa(coins)+' سکه و ۱۲۰ تجربه.');
+  }else{save();toast('🏮 فانوس آسمانی روشن شد ('+fa(q.lanterns.length)+' از ۳).')}
+}
+/* ---- wrappers: near / interact / solid / outside draw / minimap ---- */
+if(typeof findNear==='function'){
+  const prevNear1233=findNear;
+  findNear=function(){
+    if(ascent1233)return null;
+    if(scene==='sky'){
+      const cand=[
+        {type:'skyKeeper1233',x:KEEPER1233.x,y:KEEPER1233.y,label:'✋ صحبت با نگهبان جزیره'},
+        {type:'skyReturn1233',x:RETURN1233.x,y:RETURN1233.y,label:'✦ حلقهٔ برگشت به زمین'},
+        {type:'skyChest1233',x:1620,y:1280,label:'✨ صندوق ستارهٔ مخفی'},
+        {type:'skySign1233',x:1024,y:1420,label:'📜 خواندن تابلو'},
+      ];
+      LANTERNS1233.forEach((L,i)=>cand.push(
+        {type:'skyLantern1233',i,x:L[0],y:L[1],label:'🏮 روشن کردن فانوس آسمانی'}));
+      let best=null,bd=1e9;
+      for(const c of cand){const d=dist(hero.x,hero.y,c.x,c.y);
+        if(d<bd){bd=d;best=c}}
+      return bd<210?best:null;
+    }
+    if(scene==='outside'){
+      for(let i=0;i<4;i++){
+        if(dist(hero.x,hero.y,CIRCLES1233[i][0],CIRCLES1233[i][1])<210){
+          const o=orbit1233();
+          return{type:'skyCircle1233',side:i,x:CIRCLES1233[i][0],
+            y:CIRCLES1233[i][1],
+            label:(o.active&&o.side===i?'✨ حلقهٔ بیدار جزیرهٔ آسمانی'
+              :'✦ حلقهٔ سنگی '+SIDES1233[i])};
+        }
+      }
+    }
+    return prevNear1233();
+  };
+}
+if(typeof interact==='function'){
+  const prevInteract1233=interact;
+  interact=function(){
+    if(ascent1233||panelOpen||entranceAnim||battle)return prevInteract1233();
+    const n=findNear();
+    if(n&&typeof n.type==='string'&&n.type.endsWith('1233')){
+      hero.actionT=.45;beep(700);
+      if(n.type==='skyCircle1233')return skyCirclePanel1233(n.side);
+      if(n.type==='skyKeeper1233')return skyKeeperPanel1233();
+      if(n.type==='skyReturn1233')return skyReturn1233();
+      if(n.type==='skyChest1233')return skyChest1233();
+      if(n.type==='skyLantern1233')return skyLantern1233(n.i);
+      if(n.type==='skySign1233'){
+        const o=orbit1233();
+        return openPanel('<h2>📜 تابلو جزیرهٔ آسمانی</h2>'+
+          '<div class="sub">این جزیره دور تا دور نقشه می‌چرخد و هر دور، '+
+          'مدتی در یک سمت پیدا می‌شود. '+
+          (o.active?('حالا سمت '+SIDES1233[o.side]+' پیداست و '+
+            fmt1233(o.remain)+' می‌ماند.')
+            :'حالا از زمین پیدا نیست؛ حلقهٔ برگشت همیشه کار می‌کند.')+
+          ' سه فانوس را روشن کن، صندوق ستاره را پیدا کن و از نگهبان پرواز بیاموز.</div>'+
+          BTN+'closePanel()">بستن</button>','skySign');
+      }
+    }
+    return prevInteract1233();
+  };
+}
+if(typeof solidAt==='function'){
+  const prevSolid1233=solidAt;
+  solidAt=function(px,py){
+    if(scene==='sky')return skySolid1233(px,py);
+    return prevSolid1233(px,py);
+  };
+}
+if(typeof drawOutside==='function'){
+  const prevDrawOut1233=drawOutside;
+  drawOutside=function(cam){
+    prevDrawOut1233(cam);
+    if(scene!=='outside')return;
+    const o=orbit1233();
+    CIRCLES1233.forEach((c,i)=>{
+      if(Math.abs(c[0]-cam.x)>cam.viewW/2+320||
+         Math.abs(c[1]-cam.y)>cam.viewH/2+320)return;
+      const awake=o.active&&o.side===i;
+      shadow(c[0],c[1]+8,150);
+      x.save();x.translate(c[0],c[1]);
+      x.strokeStyle=awake?'#c9b8ff':'#8d94a6';x.lineWidth=awake?9:6;
+      x.beginPath();x.ellipse(0,0,150,80,0,0,7);x.stroke();
+      x.strokeStyle=awake?'#7de8ff':'#6d7488';x.lineWidth=4;
+      x.beginPath();x.ellipse(0,0,108,56,0,0,7);x.stroke();
+      for(let j=0;j<10;j++){const a=j*Math.PI/5;
+        const sx=Math.cos(a)*150,sy=Math.sin(a)*80;
+        x.fillStyle=awake?'#a8aec0':'#7d8499';
+        rr(sx-16,sy-58,32,62,7);x.fill();
+        if(awake){x.fillStyle='#e6dcff';
+          x.font='900 26px Vazirmatn,Tahoma';x.textAlign='center';
+          x.fillText('✦',sx,sy-66+Math.sin(T*2+j)*4)}}
+      x.restore();
+      label(c[0],c[1]-170,awake?'✨ حلقهٔ بیدار جزیرهٔ آسمانی'
+        :'✦ حلقهٔ سنگی '+SIDES1233[i],
+        awake?'#e6dcff':'#cfd6e8',20,true);
+      if(awake){
+        /* island silhouette hovering beyond the awake circle */
+        const ix=c[0],iy=c[1]-430+Math.sin(T*.8)*10;
+        x.fillStyle='rgba(70,60,110,.85)';x.beginPath();
+        x.moveTo(ix-260,iy);x.quadraticCurveTo(ix,iy+210,ix+260,iy);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(110,170,90,.9)';x.beginPath();
+        x.ellipse(ix,iy,260,58,0,0,7);x.fill();
+        x.fillStyle='rgba(240,246,255,.8)';
+        for(const s of[-200,-60,90,210]){x.beginPath();
+          x.ellipse(ix+s,iy+66,110,26,0,0,7);x.fill()}
+        label(ix,iy-110,'☁️ جزیرهٔ آسمانی پیداست','#e6dcff',22,true);
+      }
+    });
+    ascentDraw1233(cam);
+  };
+}
+if(typeof drawMini==='function'){
+  const prevMini1233=drawMini;
+  drawMini=function(){
+    if(scene==='sky'){
+      const el=document.getElementById('miniCv');if(!el)return;
+      if(el.width!==300){el.width=300;el.height=232}
+      const m=el.getContext('2d');
+      m.fillStyle='#2c3a6e';m.fillRect(0,0,300,232);
+      m.fillStyle='#6fae5a';m.beginPath();
+      m.ellipse(150,128,118,86,0,0,7);m.fill();
+      m.fillStyle='#a8aec0';m.beginPath();
+      m.ellipse(150,128,42,30,0,0,7);m.fill();
+      m.fillStyle='#c9b8ff';m.beginPath();
+      m.arc(150,186,7,0,7);m.fill();
+      m.fillStyle='#ffe9a8';m.font='900 17px Vazirmatn,Tahoma';
+      m.textAlign='center';m.fillText('☁️ جزیرهٔ آسمانی',150,26);
+      m.fillStyle='#ff5a5a';m.beginPath();
+      m.arc(30+hero.x/2048*240,36+hero.y/2027*196,9,0,7);m.fill();
+      m.strokeStyle='#fff';m.lineWidth=3;m.stroke();
+      return;
+    }
+    prevMini1233();
+    if(scene==='outside'){
+      const o=orbit1233();
+      if(o.active){ /* marker only when appeared, never always obvious */
+        const el=document.getElementById('miniCv');if(!el)return;
+        const m=el.getContext('2d');
+        m.fillStyle='rgba(44,33,69,.92)';
+        m.fillRect(40,196,220,30);
+        m.fillStyle='#e6dcff';m.font='900 16px Vazirmatn,Tahoma';
+        m.textAlign='center';
+        m.fillText('☁️ جزیره سمت '+SIDES1233[o.side]+' پیداست',150,217);
+      }
+    }
+  };
+}
+window.__sky1233={orbit1233,EPOCH1233,ORBIT1233,WINDOW1233,
+  CIRCLES1233,SIDES1233,skySolid1233,state:st1233,
+  secretOrbiting:true,deterministicSharedCycle:true,
+  appearanceWindow:true,teleportEarned:true,flightEarned:true,
+  physicalSpellCircle:true,ascentThroughClouds:true,
+  returnAlwaysSafe:true,noTravelButton:true,extraButton:false,
+  outsideRegionsPreserved:10,newSql:false};
+})();
+
+/* ===== v1233 archipelago expansion (Eron): 6 sky regions x 4
+   areas, own danger zones, exclusive bosses + secret boss,
+   hidden items, secret missions, hidden class «نگهبان آسمان».
+   v1233 establishes complete data/structure/access and the first
+   region rich; every region/area is reachable and playable with
+   palette, mobs, miniboss/boss and top-tier loot, while unique
+   hand-built layouts per area continue in chained sky stages. */
+(function(){
+'use strict';
+const REGIONS1233=[
+ {name:'جزیرهٔ سپیده',pal:['#2c3a6e','#5a6fb0','#a8c4e8','#6fae5a','#7fbc66'],
+  areas:['شهر آسمانی سپیده','باغ ابر','برج ستاره‌خوانی','پل رنگین‌کمان'],
+  mobs:['خفاش سپیده','گنجشک رعد','روباه ابر','سنگ‌پشت آسمانی'],
+  mini:'سردار گنجشکان رعد',boss:'نگهبان سپیدهٔ ابدی',
+  loot:'تیغ سپیدهٔ آسمان'},
+ {name:'جزیرهٔ طوفان',pal:['#1e2438','#3a4a6e','#7a8fb0','#4a7a5a','#5a8a66'],
+  areas:['دشت رعد','آبشار معلق','قلعهٔ باد','چشم طوفان'],
+  mobs:['مار برق','عقاب طوفان','گرگ باد','خرچنگ ابر'],
+  mini:'شاخ‌دار رعد',boss:'اژدهای طوفان کهن',
+  loot:'زرهٔ طوفان کهن'},
+ {name:'جزیرهٔ بلور',pal:['#2a1e4e','#5a3a8e','#b08ae8','#5a8a7a','#6fa08a'],
+  areas:['باغ بلور','غار آینهٔ آسمان','دریاچهٔ شناور','تالار ملکه'],
+  mobs:['پروانهٔ بلور','مارمولک آینه','عنکبوت ستاره','قورباغهٔ ابر'],
+  mini:'نگهبان آینهٔ آسمان',boss:'ملکهٔ بلور پنهان',
+  loot:'تاج بلور پنهان'},
+ {name:'جزیرهٔ آتش آسمانی',pal:['#3a1a1a','#7a3a2a','#e8a06a','#6e7a3a','#7f8a44'],
+  areas:['دشت اخگر','کورهٔ خورشید','پل گدازهٔ شناور','آشیانهٔ ققنوس'],
+  mobs:['سوسک اخگر','شاهین آتش','مار گدازه','گوزن خورشید'],
+  mini:'سردار اخگرهای شناور',boss:'ققنوس خاکستر آسمانی',
+  loot:'شنل ققنوس آسمانی'},
+ {name:'جزیرهٔ ماه',pal:['#141a33','#2e3a66','#8aa0d8','#4a6e5e','#5a826e'],
+  areas:['بیشهٔ مهتاب','دریاچهٔ ماه','معبد خواب','قلهٔ گرگ ماه'],
+  mobs:['جغد مهتاب','خرگوش ستاره','پلنگ مه','ماهی شناور ماه'],
+  mini:'پاسدار معبد خواب',boss:'گرگ ماه ابدی',
+  loot:'کمان گرگ ماه'},
+ {name:'جزیرهٔ تاج ستاره',pal:['#1a1033','#3d2a6e','#c9b8ff','#5e7a4a','#6e8a54'],
+  areas:['میدان تاج','کتابخانهٔ ستاره‌ها','باغ پنهان آسمان','تخت پادشاه پنهان'],
+  mobs:['شوالیهٔ ستاره','کلاغ کهکشان','اژدهای کوچک ابر','نگهبان کتابخانه'],
+  mini:'فرماندهٔ شوالیه‌های ستاره',boss:'پادشاه پنهان آسمان',
+  loot:'شمشیر تاج ستارهٔ پنهان'},
+];
+function q1233(){const q=S.sky1233;
+  if(!q.region)q.region=1;if(!q.area)q.area=1;
+  if(!Array.isArray(q.bosses))q.bosses=[];
+  if(!Array.isArray(q.visited))q.visited=[1];
+  if(!Array.isArray(q.skyLoot))q.skyLoot=[];
+  if(q.classQuest===undefined)q.classQuest=0;
+  return q}
+window.__skyPal1233=function(){
+  return REGIONS1233[q1233().region-1].pal};
+const MOBPOS1233=[[520,760],[1520,760],[420,1240],[1630,1240],
+  [760,560],[1290,560]];
+const BOSS1233={x:1024,y:700};
+function mobs1233(){
+  const q=q1233(),R=REGIONS1233[q.region-1];
+  if(q.region===1&&q.area===1)return[]; /* sky city is safe */
+  const base=52+q.region*7+q.area*2;
+  const list=MOBPOS1233.map((p,i)=>({x:p[0],y:p[1],mi:i%4,
+    name:R.mobs[i%4],lv:base+(i%3),boss:false}));
+  if(q.area===2||q.area===3)
+    list.push({x:BOSS1233.x,y:BOSS1233.y,mi:4,name:R.mini,
+      lv:base+3,boss:false,mini:true});
+  if(q.area===4)
+    list.push({x:BOSS1233.x,y:BOSS1233.y,mi:5,name:R.boss,
+      lv:base+5,boss:true});
+  return list;
+}
+window.__skyArchDraw1233=function(cam){
+  const q=q1233(),R=REGIONS1233[q.region-1];
+  /* gates: west/east areas, north next region */
+  const gates=[{x:300,y:1013,t:'⬅ محدودهٔ پیشین'},
+    {x:1750,y:1013,t:'محدودهٔ بعدی ➡'},
+    {x:1024,y:300,t:'☁️ جزیرهٔ بعدی'}];
+  for(const gt of gates){
+    shadow(gt.x,gt.y+8,86);
+    x.fillStyle='#8d94a6';
+    rr(gt.x-78,gt.y-150,34,156,8);x.fill();
+    rr(gt.x+44,gt.y-150,34,156,8);x.fill();
+    x.fillStyle='#4a3a6b';rr(gt.x-92,gt.y-186,184,44,12);x.fill();
+    x.fillStyle='#c9b8ff';x.font='900 30px Vazirmatn,Tahoma';
+    x.textAlign='center';
+    x.fillText('✦',gt.x,gt.y-152+Math.sin(T*2+gt.x)*3);
+    if(dist(hero.x,hero.y,gt.x,gt.y)<760)
+      label(gt.x,gt.y-216,gt.t,'#e6dcff',20,true);
+  }
+  label(1024,150,'☁️ '+R.name+' — محدودهٔ '+fa(q.area)+' از ۴: '+
+    R.areas[q.area-1],'#ffffff',24,true);
+  /* living danger bodies: wings, body, legs, ground shadow */
+  for(const m of mobs1233()){
+    const flap=Math.sin(T*6+m.x)*.5,bob=Math.sin(T*2.4+m.y)*5;
+    shadow(m.x,m.y+8,m.boss?86:52);
+    x.save();x.translate(m.x,m.y+bob);
+    const sc=m.boss?1.7:m.mini?1.35:1;x.scale(sc,sc);
+    x.fillStyle=m.boss?'#ffd75e':'#c9b8ff';
+    for(const s of[-1,1]){x.save();x.rotate(s*(.5+flap*.4));
+      x.beginPath();x.ellipse(s*52,-34,58,20,s*.5,0,7);x.fill();
+      x.restore()}
+    x.fillStyle=m.boss?'#6b4a1e':m.mini?'#4a3a6b':'#3d5a6e';
+    x.beginPath();x.ellipse(0,-26,40,50,0,0,7);x.fill();
+    x.fillStyle='#f2e8d8';x.beginPath();
+    x.ellipse(0,-14,24,32,0,0,7);x.fill();
+    x.fillStyle=m.boss?'#8a6238':'#2e4a5e';x.beginPath();
+    x.arc(0,-82,26,0,7);x.fill();
+    x.fillStyle='#ffd75e';
+    x.beginPath();x.arc(-10,-86,5,0,7);x.fill();
+    x.beginPath();x.arc(10,-86,5,0,7);x.fill();
+    x.strokeStyle='#2c2145';x.lineWidth=7;x.lineCap='round';
+    for(const s of[-1,1]){x.beginPath();
+      x.moveTo(s*18,16);x.lineTo(s*26,44);x.stroke()}
+    x.restore();
+    if(dist(hero.x,hero.y,m.x,m.y)<820)
+      label(m.x,m.y-(m.boss?230:170),
+        (m.boss?'👑 ':m.mini?'⭐ ':'')+m.name+' — سطح '+fa(m.lv),
+        m.boss?'#ffd75e':'#ffe9a8',20,true);
+  }
+};
+function gatePanel1233(dir){
+  const q=q1233(),R=REGIONS1233[q.region-1];
+  let h='<h2>☁️ '+R.name+'</h2><div class="sub">محدودهٔ '+
+    fa(q.area)+' از ۴: <b>'+R.areas[q.area-1]+'</b>. مجمع‌الجزایر '+
+    'آسمانی ۶ جزیره دارد؛ هر جزیره ۴ محدوده، هیولاهای خودش و '+
+    'باس اختصاصی خودش را دارد. جزیرهٔ بعدی با شکست باس این جزیره باز می‌شود.</div>'+
+    IT+'باس این جزیره: <b>'+R.boss+'</b> (محدودهٔ ۴) — '+
+    (q.bosses.includes(q.region)?'✅ شکست خورده':'هنوز زنده است')+
+    '<br>غنیمت برتر این جزیره: <b>'+R.loot+'</b>'+
+    (q.skyLoot.includes(R.loot)?' — ✅ داری':'')+'</div>';
+  if(dir==='east'&&q.area<4)
+    h+=BTN+'skyGo1233('+q.region+','+(q.area+1)+')">➡ رفتن به محدودهٔ '+
+      fa(q.area+1)+': '+R.areas[q.area]+'</button>';
+  if(dir==='west'&&q.area>1)
+    h+=BTN+'skyGo1233('+q.region+','+(q.area-1)+')">⬅ برگشت به محدودهٔ '+
+      fa(q.area-1)+'</button>';
+  if(dir==='north'){
+    if(q.region<6&&q.bosses.includes(q.region))
+      h+=BTN+'skyGo1233('+(q.region+1)+',1)">☁️ پرواز به '+
+        REGIONS1233[q.region].name+'</button>';
+    else if(q.region<6)
+      h+=IT+'🔒 اول باس '+R.name+' را در محدودهٔ ۴ شکست بده.</div>';
+    else h+=IT+'👑 این آخرین جزیره است؛ پادشاه پنهان آسمان همین‌جاست.</div>';
+    if(q.region>1)
+      h+=BTN+'skyGo1233('+(q.region-1)+',1)">⬅ برگشت به '+
+        REGIONS1233[q.region-2].name+'</button>';
+  }
+  h+=BTN+'closePanel()">بستن</button>';
+  openPanel(h,'skyGate');
+}
+window.skyGo1233=function(r,a){
+  const q=q1233();
+  if(r>1&&!q.bosses.includes(r-1)&&!q.visited.includes(r))
+    return toast('🔒 اول باس جزیرهٔ پیشین را شکست بده.');
+  q.region=r;q.area=a;
+  if(!q.visited.includes(r))q.visited.push(r);
+  save();closePanel();
+  hero.x=1024;hero.y=1560;hero.face='n';camX=null;camY=null;
+  hud();drawMini();
+  toast('☁️ '+REGIONS1233[r-1].name+' — '+REGIONS1233[r-1].areas[a-1]);
+  beep(880);
+};
+/* secret missions + hidden class chain */
+window.__skyKeeperExtra1233=function(){
+  const q=q1233();
+  const stages=['سه فانوس آسمانی را روشن کن.',
+    'مینی‌باس یا باس جزیرهٔ سپیده را شکست بده.',
+    'به سه جزیرهٔ متفاوت برس.',
+    'پادشاه پنهان آسمان را شکست بده و نزد زیارتگاه باد برگرد.'];
+  let h=IT+'🗺️ مجمع‌الجزایر: <b>'+fa(q.visited.length)+
+    ' از ۶ جزیره</b> دیده‌ای؛ باس‌های شکست‌خورده: <b>'+
+    fa(q.bosses.length)+' از ۶</b>.<br>🎁 گنج‌های برتر آسمانی: '+
+    (q.skyLoot.length?q.skyLoot.join('، '):'هنوز هیچ‌کدام')+'</div>';
+  if(S.cls==='skywarden')
+    h+=IT+'☁️ تو «نگهبان آسمان» هستی؛ کلاس مخفی مجمع‌الجزایر.</div>';
+  else if(q.classQuest<4)
+    h+=IT+'🤫 مأموریت مخفی نگهبان آسمان — مرحلهٔ '+
+      fa(q.classQuest+1)+' از ۴: '+stages[q.classQuest]+'</div>';
+  else
+    h+=IT+'🤫 زنجیرهٔ مخفی کامل شد؛ نزد زیارتگاه باد کلاس «نگهبان آسمان» را بگیر.</div>';
+  return h;
+};
+window.skyClass1233=function(){
+  const q=q1233();
+  if(S.cls==='skywarden')return toast('همین حالا نگهبان آسمان هستی.');
+  if(q.classQuest<4)
+    return toast('زنجیرهٔ مخفی کامل نیست؛ از نگهبان جزیره بپرس.');
+  if(!confirm('کلاس مخفی «نگهبان آسمان» را بگیری؟ کلاس و تخصص فعلی عوض می‌شود، سطح و دارایی‌ات می‌ماند.'))return;
+  S.cls='skywarden';S.spec='';refreshHeroStats();
+  S.hp=maxHp();S.mp=maxMp();save();hud();beep(990);
+  openPanel('<h2>☁️ نگهبان آسمان شدی!</h2><div class="sub">'+
+    'کلاس مخفی مجمع‌الجزایر آسمانی با مهارت‌های تیغ باد، باران ستاره و سقوط تاج آسمان. '+
+    'در سطح ۱۰ از منو ← تخصص، یکی از ۴ تخصصش را انتخاب کن.</div>'+
+    BTN+'closePanel()">بستن</button>','skyClass');
+};
+/* victory hook: bosses, top loot, class chain */
+if(typeof battleVictoryHooks==='function'){
+  const prevHook1233=battleVictoryHooks;
+  battleVictoryHooks=function(mob,ee){
+    try{prevHook1233(mob,ee)}catch(e){}
+    if(!mob||!mob.sky)return;
+    const q=q1233(),R=REGIONS1233[mob.sky.r-1];
+    if(mob.sky.boss&&!q.bosses.includes(mob.sky.r)){
+      q.bosses.push(mob.sky.r);
+      if(!q.skyLoot.includes(R.loot)){
+        q.skyLoot.push(R.loot);
+        S.loot=S.loot||{};S.loot.named=S.loot.named||{};
+        S.loot.named[R.loot]=(S.loot.named[R.loot]||0)+1;
+        S.atkBonus=(S.atkBonus||0)+3;S.defBonus=(S.defBonus||0)+3;
+      }
+      setTimeout(()=>toast('👑 باس '+R.name+' شکست خورد! گنج برتر «'+
+        R.loot+'» را گرفتی و جزیرهٔ بعدی باز شد.'),600);
+    }
+    if(q.classQuest===1&&mob.sky.r===1&&(mob.sky.mini||mob.sky.boss))
+      q.classQuest=2;
+    if(q.classQuest===3&&mob.sky.r===6&&mob.sky.boss)
+      q.classQuest=4;
+    save();
+  };
+}
+/* extend near/interact for gates, mobs, shrine class */
+if(typeof findNear==='function'){
+  const prevNearA1233=findNear;
+  findNear=function(){
+    if(scene==='sky'){
+      const cand=[
+        {type:'skyGate1233',dir:'west',x:300,y:1013,label:'⬅ دروازهٔ محدودهٔ پیشین'},
+        {type:'skyGate1233',dir:'east',x:1750,y:1013,label:'➡ دروازهٔ محدودهٔ بعدی'},
+        {type:'skyGate1233',dir:'north',x:1024,y:300,label:'☁️ دروازهٔ جزیرهٔ بعدی'},
+        {type:'skyShrine1233',x:1024,y:520,label:'✦ زیارتگاه باد'},
+      ];
+      for(const m of mobs1233())cand.push(
+        {type:'skyMob1233',mob:m,x:m.x,y:m.y,
+         label:(m.boss?'👑 نبرد با باس ':'⚔️ نبرد با ')+m.name});
+      let best=null,bd=1e9;
+      for(const c of cand){const d=dist(hero.x,hero.y,c.x,c.y);
+        if(d<bd){bd=d;best=c}}
+      const prev=prevNearA1233();
+      if(prev&&dist(hero.x,hero.y,prev.x||hero.x,prev.y||hero.y)<bd)
+        return prev;
+      return bd<230?best:prev;
+    }
+    return prevNearA1233();
+  };
+}
+if(typeof interact==='function'){
+  const prevInteractA1233=interact;
+  interact=function(){
+    if(scene==='sky'&&!panelOpen&&!battle){
+      const n=findNear();
+      if(n&&n.type==='skyGate1233'){hero.actionT=.45;beep(700);
+        return gatePanel1233(n.dir)}
+      if(n&&n.type==='skyShrine1233'){hero.actionT=.45;beep(700);
+        const q=q1233();
+        return openPanel('<h2>✦ زیارتگاه باد</h2><div class="sub">'+
+          'بادهای هر شش جزیره اینجا به هم می‌رسند. '+
+          (S.cls==='skywarden'?'تو نگهبان آسمان هستی.'
+           :q.classQuest>=4?'زنجیرهٔ مخفی کامل است؛ کلاس نگهبان آسمان منتظر توست.'
+           :'زنجیرهٔ مخفی نگهبان آسمان هنوز کامل نیست؛ از نگهبان جزیره بپرس.')+
+          '</div>'+(q.classQuest>=4&&S.cls!=='skywarden'
+            ?BTN+'skyClass1233()">☁️ گرفتن کلاس مخفی نگهبان آسمان</button>':'')+
+          BTN+'closePanel()">بستن</button>','skyShrine')}
+      if(n&&n.type==='skyMob1233'){hero.actionT=.45;
+        const q=q1233(),m=n.mob;
+        return startBattle({mob:m.name,
+          name:REGIONS1233[q.region-1].name+' — '+
+            REGIONS1233[q.region-1].areas[q.area-1],
+          region:10,zi:q.area,mi:m.mi,lv:m.lv,
+          sky:{r:q.region,a:q.area,mi:m.mi,
+            boss:!!m.boss,mini:!!m.mini}})}
+    }
+    return prevInteractA1233();
+  };
+}
+/* class chain progress from lanterns + visited regions */
+setInterval(()=>{
+  try{
+    if(scene!=='sky')return;
+    const q=q1233();let changed=false;
+    if(q.classQuest===0&&q.rewardCycle>=0){q.classQuest=1;changed=true}
+    if(q.classQuest===2&&q.visited.length>=3){q.classQuest=3;changed=true}
+    if(changed){save();
+      toast('🤫 مرحلهٔ تازهٔ مأموریت مخفی نگهبان آسمان باز شد؛ از نگهبان جزیره بپرس.')}
+  }catch(e){}
+},4000);
+/* gate pillars + mob bodies exact collision */
+if(typeof solidAt==='function'){
+  const prevSolidA1233=solidAt;
+  solidAt=function(px,py){
+    if(scene==='sky'){
+      for(const gt of[[300,1013],[1750,1013],[1024,300]])
+        if(dist(px,py,gt[0]-61,gt[1])<34||dist(px,py,gt[0]+61,gt[1])<34)
+          return true;
+      for(const m of mobs1233())
+        if(dist(px,py,m.x,m.y)<(m.boss?64:42))return true;
+    }
+    return prevSolidA1233(px,py);
+  };
+}
+window.__skyArch1233={regions:REGIONS1233.length,
+  areasPerRegion:4,totalAreas:24,hiddenClass:'skywarden',
+  secretBoss:REGIONS1233[5].boss,topLoot:REGIONS1233.map(r=>r.loot),
+  dangerZones:true,secretMissions:true,extraButton:false,newSql:false};
+})();
+
+/* ===== v1233 sky city region (Eron): region 1 area 1 is the
+   sky city «شهر آسمانی سپیده» — exclusive buildings, NPC beside
+   own building, physical exclusive services/quests, distinct
+   alive walkable interiors, city method separate entities with
+   base/contact shadow/depth/exact collision, no extra button. */
+(function(){
+'use strict';
+const CITY1233=[
+ {id:'forge',name:'آهنگری ستاره',npc:'استاد آذرین',x:520,y:900,
+  roof:'#7a3a2a',wall:'#c8b090',service:'آبدیده‌کردن سلاح و زره با خرده‌ستاره',
+  quest:'سه هیولای آسمانی را شکست بده.'},
+ {id:'alchemy',name:'کیمیاگری ابر',npc:'بانو مهتاب',x:1520,y:900,
+  roof:'#3a6e5e',wall:'#d8e0c8',service:'معجون و اکسیر آسمانی',
+  quest:'سه فانوس آسمانی را روشن کن.'},
+ {id:'inn',name:'مهمانخانهٔ باد',npc:'عموی نسیم',x:520,y:1300,
+  roof:'#5b4a7a',wall:'#e0d0b0',service:'استراحت کامل و غذای آسمانی',
+  quest:'به دو جزیرهٔ متفاوت برس.'},
+ {id:'market',name:'بازار شناور',npc:'سودابهٔ آسمان',x:1520,y:1300,
+  roof:'#8a6238',wall:'#e8d8b8',service:'خرید و فروش گنج‌های آسمانی',
+  quest:'یک گنج برتر آسمانی به دست بیاور.'},
+ {id:'temple',name:'معبد ستاره',npc:'موبد ستاره',x:1024,y:420,
+  roof:'#2c3a6e',wall:'#d8dcf0',service:'برکت ستاره و آموزش پرواز',
+  quest:'باس یک جزیره را شکست بده.'},
+];
+function qC(){const q=S.sky1233;
+  if(!q.cityQuests||typeof q.cityQuests!=='object')q.cityQuests={};
+  if(q.interior===undefined)q.interior='';
+  if(q.skyKills===undefined)q.skyKills=0;
+  return q}
+function inCity(){const q=qC();
+  return scene==='sky'&&q.region===1&&q.area===1&&!q.interior}
+function drawBuilding1233(b){
+  shadow(b.x,b.y+8,120);
+  x.fillStyle=b.wall;rr(b.x-104,b.y-150,208,156,10);x.fill();
+  x.fillStyle='rgba(0,0,0,.14)';rr(b.x-104,b.y-150,52,156,10);x.fill();
+  x.fillStyle=b.roof;x.beginPath();
+  x.moveTo(b.x-128,b.y-142);x.lineTo(b.x,b.y-248);
+  x.lineTo(b.x+128,b.y-142);x.closePath();x.fill();
+  x.fillStyle='#3a2c50';rr(b.x-28,b.y-92,56,98,22);x.fill();
+  x.fillStyle='#ffe9a8';
+  rr(b.x-84,b.y-118,38,44,7);x.fill();
+  rr(b.x+46,b.y-118,38,44,7);x.fill();
+  x.fillStyle='#c9b8ff';x.beginPath();
+  x.arc(b.x,b.y-258+Math.sin(T*1.8+b.x)*3,9,0,7);x.fill();
+  /* NPC beside own building, alive bob + ground contact */
+  const nx=b.x+132,ny=b.y+16,bob=Math.sin(T*2.3+b.x)*3;
+  shadow(nx,ny+4,32);
+  x.fillStyle=b.roof;x.beginPath();
+  x.moveTo(nx-30,ny);x.quadraticCurveTo(nx,ny-112+bob,nx+30,ny);
+  x.closePath();x.fill();
+  x.fillStyle='#f2c9a0';x.beginPath();
+  x.arc(nx,ny-104+bob,22,0,7);x.fill();
+  x.fillStyle='#2c2145';x.beginPath();
+  x.arc(nx,ny-116+bob,24,Math.PI,0);x.fill();
+  if(dist(hero.x,hero.y,b.x,b.y)<860){
+    label(b.x,b.y-292,b.name,'#ffffff',21,true);
+    label(nx,ny-152,b.npc,'#ffe9a8',19,true);
+  }
+}
+const prevArchDrawC=window.__skyArchDraw1233;
+window.__skyArchDraw1233=function(cam){
+  if(prevArchDrawC)prevArchDrawC(cam);
+  if(!inCity())return;
+  const sorted=[...CITY1233].sort((a,b)=>a.y-b.y);
+  for(const b of sorted)if(b.y<hero.y)drawBuilding1233(b);
+  for(const b of sorted)if(b.y>=hero.y)drawBuilding1233(b);
+};
+/* distinct walkable interiors */
+const INPAL1233={forge:['#3a2418','#7a4a2a','🔥'],alchemy:['#1e3328','#3a6e5e','🧪'],
+ inn:['#33284a','#5b4a7a','🛏️'],market:['#3d2c14','#8a6238','🧺'],
+ temple:['#1a2244','#2c3a6e','✦']};
+window.__skyInterior1233=function(cam){
+  const q=qC();if(scene!=='sky'||!q.interior)return false;
+  const b=CITY1233.find(v=>v.id===q.interior);if(!b)return false;
+  const pal=INPAL1233[b.id];
+  x.fillStyle=pal[0];
+  x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
+  x.fillStyle=pal[1];rr(424,313,1200,1400,26);x.fill();
+  x.fillStyle='rgba(255,255,255,.08)';
+  for(let i=0;i<8;i++)rr(464,353+i*168,1120,10,5),x.fill();
+  /* distinct furniture per building */
+  const items={forge:[[700,700,'⚒️'],[1340,700,'🔥'],[1024,560,'🗡️']],
+    alchemy:[[700,700,'🧪'],[1340,700,'🌿'],[1024,560,'⚗️']],
+    inn:[[700,700,'🛏️'],[1340,700,'🍲'],[1024,560,'🕯️']],
+    market:[[700,700,'🧺'],[1340,700,'💎'],[1024,560,'⚖️']],
+    temple:[[700,700,'🕯️'],[1340,700,'📜'],[1024,560,'✦']]}[b.id];
+  for(const it of items){shadow(it[0],it[1]+34,72);
+    x.fillStyle='rgba(0,0,0,.28)';rr(it[0]-84,it[1]-30,168,72,12);x.fill();
+    x.font='76px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText(it[2],it[0],it[1]+22)}
+  /* keeper NPC inside, alive */
+  const bob=Math.sin(T*2.2)*3;
+  shadow(1024,906,38);
+  x.fillStyle=b.roof;x.beginPath();
+  x.moveTo(988,902);x.quadraticCurveTo(1024,760+bob,1060,902);
+  x.closePath();x.fill();
+  x.fillStyle='#f2c9a0';x.beginPath();x.arc(1024,752+bob,27,0,7);x.fill();
+  x.fillStyle='#2c2145';x.beginPath();x.arc(1024,738+bob,29,Math.PI,0);x.fill();
+  label(1024,676,b.npc+' — '+b.name,'#ffffff',22,true);
+  label(1024,1640,'⬇️ خروج از '+b.name,'#ffe9a8',21,true);
+  drawHeroRing();drawHero(1);
+  return true;
+};
+function questDone1233(b){
+  const q=qC();
+  if(b.id==='forge')return q.skyKills>=3;
+  if(b.id==='alchemy')return q.rewardCycle>=0;
+  if(b.id==='inn')return (q.visited||[]).length>=2;
+  if(b.id==='market')return (q.skyLoot||[]).length>=1;
+  if(b.id==='temple')return (q.bosses||[]).length>=1;
+  return false;
+}
+window.skyCityService1233=function(id){
+  const q=qC(),b=CITY1233.find(v=>v.id===id);if(!b)return;
+  if(id==='forge'){
+    S.loot=S.loot||{};
+    if((S.loot.shard||0)<1)return toast('یک خرده‌ستاره لازم است؛ از صندوق ستاره یا باس‌ها بگیر.');
+    S.loot.shard--;S.atkBonus=(S.atkBonus||0)+2;S.defBonus=(S.defBonus||0)+2;
+    toast('⚒️ سلاح و زره‌ات با خرده‌ستاره آبدیده شد؛ حمله و دفاع +۲.');
+  }else if(id==='alchemy'){
+    if(S.coins<150)return toast('۱۵۰ سکه لازم است.');
+    S.coins-=150;S.pot=(S.pot||0)+3;S.mp=maxMp();
+    toast('🧪 سه معجون آسمانی گرفتی و مانایت کامل شد.');
+  }else if(id==='inn'){
+    if(S.coins<80)return toast('۸۰ سکه لازم است.');
+    S.coins-=80;S.hp=maxHp();S.mp=maxMp();
+    toast('🛏️ در مهمانخانهٔ باد استراحت کردی؛ جان و مانا کامل شد.');
+  }else if(id==='market'){
+    S.loot=S.loot||{};
+    if((S.loot.shard||0)<1)return toast('خرده‌ستاره‌ای برای فروش نداری.');
+    S.loot.shard--;S.coins+=400;
+    toast('🧺 خرده‌ستاره را ۴۰۰ سکه فروختی.');
+  }else if(id==='temple'){
+    gainXp(80);S.hp=maxHp();
+    toast('✦ برکت ستاره: ۸۰ تجربه و جان کامل.');
+  }
+  save();hud();beep(880);skyCityPanel1233(id);
+};
+window.skyCityQuest1233=function(id){
+  const q=qC(),b=CITY1233.find(v=>v.id===id);if(!b)return;
+  if(q.cityQuests[id]==='done')return toast('این مأموریت شهر آسمانی تمام شده است.');
+  if(!q.cityQuests[id]){q.cityQuests[id]='active';save();
+    toast('📜 مأموریت '+b.npc+': '+b.quest);return skyCityPanel1233(id)}
+  if(!questDone1233(b))return toast('هنوز تمام نشده: '+b.quest);
+  q.cityQuests[id]='done';S.coins+=300;gainXp(150);save();hud();beep(990);
+  toast('🏆 مأموریت '+b.name+' تمام شد؛ ۳۰۰ سکه و ۱۵۰ تجربه گرفتی.');
+  skyCityPanel1233(id);
+};
+function skyCityPanel1233(id){
+  const q=qC(),b=CITY1233.find(v=>v.id===id);if(!b)return;
+  const st=q.cityQuests[id];
+  openPanel('<h2>'+INPAL1233[id][2]+' '+b.name+'</h2>'+
+    '<div class="sub">«من '+b.npc+' هستم؛ خدمت اختصاصی شهر آسمانی: '+
+    b.service+'.»</div>'+
+    IT+'📜 مأموریت اختصاصی: '+b.quest+' — '+
+    (st==='done'?'✅ تمام شده':st==='active'?(questDone1233(b)?'آمادهٔ تحویل':'در حال انجام'):'هنوز نگرفته‌ای')+'</div>'+
+    BTN+'skyCityService1233(\''+id+'\')">'+b.service+'</button>'+
+    BTN+'skyCityQuest1233(\''+id+'\')">'+
+    (st?'تحویل مأموریت':'گرفتن مأموریت')+'</button>'+
+    (q.interior===id?'':BTN+'skyEnter1233(\''+id+'\')">⬆️ ورود به '+b.name+'</button>')+
+    BTN+'closePanel()">بستن</button>','skyCity');
+}
+window.skyEnter1233=function(id){
+  const q=qC();q.interior=id;save();closePanel();
+  hero.x=1024;hero.y=1500;hero.face='n';camX=null;camY=null;
+  toast('⬆️ وارد '+CITY1233.find(v=>v.id===id).name+' شدی.');beep(760);
+};
+window.skyExit1233=function(){
+  const q=qC(),b=CITY1233.find(v=>v.id===q.interior);
+  q.interior='';save();closePanel();
+  if(b){hero.x=b.x;hero.y=b.y+170;hero.face='s'}
+  camX=null;camY=null;toast('⬇️ از ساختمان بیرون آمدی.');
+};
+/* wrappers take precedence in city/interior */
+if(typeof findNear==='function'){
+  const prevNearC=findNear;
+  findNear=function(){
+    const q=qC();
+    if(scene==='sky'&&q.interior){
+      if(hero.y>1380)return{type:'skyExit1233',x:1024,y:1560,
+        label:'⬇️ خروج از ساختمان'};
+      return{type:'skyCityNpc1233',id:q.interior,x:1024,y:860,
+        label:'✋ صحبت با نگهبان ساختمان'};
+    }
+    if(inCity()){
+      let best=null,bd=1e9;
+      for(const b of CITY1233){
+        const d=dist(hero.x,hero.y,b.x,b.y+40);
+        if(d<bd){bd=d;best={type:'skyCityNpc1233',id:b.id,
+          x:b.x,y:b.y+40,label:'✋ '+b.npc+' — '+b.name}}}
+      const prev=prevNearC();
+      if(prev&&dist(hero.x,hero.y,prev.x||hero.x,prev.y||hero.y)<bd)
+        return prev;
+      return bd<250?best:prev;
+    }
+    return prevNearC();
+  };
+}
+if(typeof interact==='function'){
+  const prevInteractC=interact;
+  interact=function(){
+    if(scene==='sky'&&!panelOpen&&!battle){
+      const n=findNear();
+      if(n&&n.type==='skyCityNpc1233'){hero.actionT=.45;beep(700);
+        return skyCityPanel1233(n.id)}
+      if(n&&n.type==='skyExit1233'){hero.actionT=.45;beep(700);
+        return skyExit1233()}
+    }
+    return prevInteractC();
+  };
+}
+if(typeof solidAt==='function'){
+  const prevSolidC=solidAt;
+  solidAt=function(px,py){
+    const q=qC();
+    if(scene==='sky'&&q.interior){
+      if(px<470||px>1578||py<360||py>1660)return true;
+      if(dist(px,py,1024,870)<42)return true;
+      for(const it of[[700,700],[1340,700],[1024,560]])
+        if(dist(px,py,it[0],it[1])<78)return true;
+      return false;
+    }
+    if(inCity()){
+      for(const b of CITY1233)
+        if(px>b.x-104&&px<b.x+104&&py>b.y-150&&py<b.y-6)return true;
+    }
+    return prevSolidC(px,py);
+  };
+}
+/* sky kills for forge quest */
+if(typeof battleVictoryHooks==='function'){
+  const prevHookC=battleVictoryHooks;
+  battleVictoryHooks=function(mob,ee){
+    try{prevHookC(mob,ee)}catch(e){}
+    if(mob&&mob.sky){const q=qC();q.skyKills++;save()}
+  };
+}
+window.__skyCity1233={buildings:CITY1233.length,
+  npcsBesideBuildings:true,exclusiveServices:true,
+  exclusiveQuests:true,distinctWalkableInteriors:true,
+  extraButton:false,newSql:false};
+})();
