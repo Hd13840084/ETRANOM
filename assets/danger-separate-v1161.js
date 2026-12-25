@@ -16121,3 +16121,628 @@ window.__regionGateDraw1251={gateInFinalBossRoom:true,regions:'1-9 to next area 
   minimapGuidance:true,mapGuidance:true,noTeleportBypass:true,
   extraButton:false,newSql:false};
 })();
+
+/* ===== v1255 Albion-like real-time 2D map combat (original ETRANOM identity).
+   Card battle removed: every startBattle caller becomes a living world foe.
+   battle stays null so movement/panels/world never lock. Animation frame
+   sheets are HELD for Eron approval (docs/rt-combat-frame-specs-v1255.md);
+   mechanics/UI/telegraphs/effects hooks are live in world. No SQL. ===== */
+(function(){
+'use strict';
+const RT={foes:[],target:null,auto:true,atkT:0,cd:{Q:0,W:0,E:0,R:0},cast:null,
+ stamina:100,potCd:0,foodCd:0,foodUntil:0,rollCd:0,rollUntil:0,dismounted:false,
+ dealt:0,taken:0,kills:0,startedAt:0,nums:[],fx:[],proj:[],tele:[],lootFeed:[],
+ shake:0,hitstop:0,lastTick:performance.now(),sceneKey:'',pvp:false,seq:0};
+window.__rt1255=RT;
+const $id=id=>document.getElementById(id);
+const nowS=()=>performance.now()/1000;
+const clamp1255=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist1255=(a,b,c,d)=>Math.hypot(a-c,b-d);
+const idle1255=()=>Date.now()-((typeof hero!=='undefined'&&hero.lastInput1253)||0)>8000;
+const calm1255=()=>typeof panelOpen!=='undefined'&&panelOpen||typeof authOpen!=='undefined'&&authOpen||document.hidden||(typeof entranceAnim!=='undefined'&&entranceAnim);
+function snd1255(f,d,type){try{if(typeof beep==='function')beep(f)}catch(e){}}
+/* ---- skill mapping: Q/W/E = class weapon skills, R = spec/armor skill ---- */
+const SPEC_SKILL1255={}; /* filled for all 44 specs below by family */
+const SPEC_FAMILY1255=[
+ [/arcane|elemental|warlock|necro/,'🔮','انفجار آرکین','#b388ff'],
+ [/sword|iron|chaos|apocalypse/,'⚔️','موج تیغ خاکستر','#ffd75e'],
+ [/assassin/,'🌑','سایه‌ضربه','#9d7bff'],
+ [/gunner/,'💥','شلیک تاج‌شکن','#ffb74d'],
+ [/monk/,'👊','مشت زلزله','#a5d6a7'],
+ [/paladin/,'☀️','داوری سپیده','#fff59d'],
+ [/priest/,'🕊️','باران شفا','#81d4fa'],
+ [/ranger/,'🦅','تیر شاهین خاکستر','#aed581'],
+ [/shaman/,'🌩️','خشم ارواح','#80cbc4'],
+ [/summoner/,'💀','فرمان مرگ','#ce93d8'],
+ [/sky/,'☁️','سقوط آسمان','#90caf9']];
+function skills1255(){
+  const cls=(typeof S!=='undefined'&&S.cls&&typeof CLASS_SKILLS!=='undefined'&&CLASS_SKILLS[S.cls])?S.cls:(S&&S.heroStyle?'ranger':'warrior');
+  const base=CLASS_SKILLS[cls].map((k,i)=>({key:'QWE'[i],name:k[0],icon:k[1],unlock:k[2],mana:k[3],
+    mult:k[5]==='heal'?0:k[4],heal:k[5]==='heal'?k[4]:0,cd:[4,8,14][i],
+    cast:i===2?.7:i===1?.35:0,range:i===2?340:300,aoe:i===2?150:i===1?95:0,
+    color:['#ffb74d','#ff7043','#e53935'][i],slot:i===2?'weapon':'weapon'}));
+  let r={key:'R',name:'زره خاکستر',icon:'🛡️',unlock:10,mana:22,mult:2.6,heal:0,cd:22,cast:.6,range:320,aoe:170,color:'#ffd75e',slot:'armor'};
+  if(S&&S.spec&&typeof SPEC_STATS!=='undefined'&&SPEC_STATS[S.spec]){
+    const specName=SPEC_STATS[S.spec][1];
+    for(const [re,icon,nm,col] of SPEC_FAMILY1255)if(re.test(S.spec)){r.icon=icon;r.name=nm+' — '+specName;r.color=col;break}
+    if(/priest|paladin|shaman/.test(S.spec)&&/شفا|سپیده|ارواح/.test(r.name)){r.heal=38;r.mult=1.6}
+  }
+  return base.concat([r]);
+}
+function weaponRange1255(){const cls=S&&S.cls;return['warrior','assassin','monk','paladin'].includes(cls)?86:300}
+function foePos1255(f){return f.ent?{x:f.ent.x,y:f.ent.y}:{x:f.x,y:f.y}}
+function foeName1255(f){return (f.mob&&(f.mob.mob||f.mob.name))||'حریف'}
+function makeFoe1255(mob,ent,kind){
+  const ee=mob&&mob.mirror?mirrorStats():mob&&mob.training?creatureStats('training',S.lv,mob.trainingClass)
+    :mob&&mob.region?monsterStats(mob):creatureStats(mob&&mob.rank||'normal',clamp1255((mob&&mob.lv)||S.lv,1,100),(mob&&mob.cls)||'warrior');
+  const packN=mob&&Array.isArray(mob.packMates)?Math.min(8,mob.packMates.length):0;
+  if(packN){ee.derived.maxHp=Math.round(ee.derived.maxHp*(1+.6*packN));
+    ee.derived.physAtk=Math.round(ee.derived.physAtk*(1+.25*packN));
+    ee.derived.magAtk=Math.round(ee.derived.magAtk*(1+.25*packN))}
+  const p=ent?{x:ent.x,y:ent.y}:{x:hero.x+180,y:hero.y-40};
+  return{id:++RT.seq,mob:mob||{},ee,hp:ee.derived.maxHp,max:ee.derived.maxHp,ent:ent||null,kind,
+    x:p.x,y:p.y,homeX:p.x,homeY:p.y,atkT:.8,abilT:3.5+Math.random()*2,phase:1,status:null,
+    dead:false,aggro:true,sceneKey:scene,hitFlash:0,castTele:null};
+}
+function addFoe1255(f){RT.foes=RT.foes.filter(o=>!o.dead);RT.foes.push(f);
+  if(!RT.target||RT.target.dead)RT.target=f;
+  if(!RT.startedAt){RT.startedAt=Date.now();RT.dealt=0;RT.taken=0;RT.kills=0}
+  updateBar1255();return f}
+/* central replacement: no card, no panel, foe lives on the map */
+startBattle=function(mob){
+  try{
+    if(S.hp<1)S.hp=1;
+    let ent=null,kind='virtual';
+    if(mob&&mob.livingId&&typeof livingByScene!=='undefined'){
+      for(const k in livingByScene){const e=(livingByScene[k]||[]).find(v=>v.id===mob.livingId);if(e){ent=e;kind='living';break}}
+    }
+    if(mob&&mob.bossRoom&&typeof bossRoom!=='undefined'&&bossRoom){ent=bossRoom;kind='boss'}
+    const existing=RT.foes.find(f=>!f.dead&&((ent&&f.ent===ent)||(mob&&f.mob===mob)));
+    if(existing){RT.target=existing;return existing}
+    const f=addFoe1255(makeFoe1255(mob,ent,kind));
+    if(mob&&Array.isArray(mob.packMates)&&typeof livingByScene!=='undefined'){
+      for(const pid of mob.packMates.slice(0,8)){
+        let pe=null;for(const k in livingByScene){pe=(livingByScene[k]||[]).find(v=>v.id===pid);if(pe)break}
+        if(pe&&!RT.foes.some(o=>o.ent===pe)){
+          const pm=Object.assign({},mob,{mob:(pe.def&&pe.def.name)||mob.mob,packMates:[],livingId:pid,def:pe.def});
+          const pf=makeFoe1255(pm,pe,'living');pf.hp=Math.round(pf.max*.7);pf.max=pf.hp;RT.foes.push(pf);
+        }
+      }
+    }
+    toast('⚔️ '+(mob&&mob.mob?mob.mob:'حریف')+' — روی نقشه بجنگ؛ Q/W/E/R مهارت، Space غلت');
+    snd1255(520);return f;
+  }catch(e){return null}
+};
+battlePanel=function(){updateBar1255()}; /* card panel permanently gone */
+battleAct=function(){}; /* turn actions permanently gone */
+window.rtTarget1255=function(f){if(f&&!f.dead){RT.target=f;f.aggro=true;snd1255(660);updateBar1255()}};
+window.rtAuto1255=function(){RT.auto=!RT.auto;toast(RT.auto?'⚔️ حمله خودکار روشن':'✋ حمله خودکار خاموش');updateBar1255()};
+window.rtRoll1255=function(){const t=nowS();if(t<RT.rollCd||RT.stamina<20)return;
+  RT.stamina-=20;RT.rollCd=t+4;RT.rollUntil=t+.45;hero.actionT=.45;
+  const dx=(typeof joyVec!=='undefined'&&joyVec.x)||hero.dir||1,dy=(typeof joyVec!=='undefined'&&joyVec.y)||0;
+  const m=Math.hypot(dx,dy)||1;hero.x+=dx/m*130;hero.y+=dy/m*130;hero.vx=dx/m*420;hero.vy=dy/m*420;
+  fx1255(hero.x,hero.y,'roll','#ffe9a8',130);snd1255(440);updateBar1255()};
+window.rtPotion1255=function(){const t=nowS();if(t<RT.potCd)return toast('🧪 معجون در کول‌داون است.');
+  if(S.pot<1)return toast('معجون نداری!');if(S.hp>=maxHp())return toast('جانت کامل است؛ معجون هدر نمی‌رود.');
+  S.pot--;RT.potCd=t+12;const h=Math.min(Math.max(60,Math.round(maxHp()*.3)),maxHp()-S.hp);
+  S.hp=clamp1255(S.hp+h,0,maxHp());num1255(hero.x,hero.y-120,'+'+fa(Math.round(h)),'#69f0ae',26);
+  fx1255(hero.x,hero.y,'heal','#69f0ae',90);hud();save();updateBar1255()};
+window.rtFood1255=function(){const t=nowS();if(t<RT.foodCd)return toast('🍖 غذا در کول‌داون است.');
+  const e=S.regionElixirs||{};let best=0;for(let r=1;r<=10;r++)if(e['re'+r]>0)best=r;
+  if(!best)return toast('🍖 غذایی در کیف نیست؛ اکسیر منطقه را در کوره خاکستر بساز.');
+  e['re'+best]--;if(e['re'+best]<=0)delete e['re'+best];
+  RT.foodCd=t+30;RT.foodUntil=t+30;const h=Math.round(maxHp()*.18);
+  S.hp=clamp1255(S.hp+h,0,maxHp());S.mp=clamp1255(S.mp+Math.round(maxMp()*.15),0,maxMp());
+  num1255(hero.x,hero.y-120,'🍖 +'+fa(h),'#ffcc80',24);fx1255(hero.x,hero.y,'food','#ffcc80',90);
+  hud();save();updateBar1255()};
+window.rtMount1255=function(){RT.dismounted=!RT.dismounted;
+  toast(RT.dismounted?'🐴 پیاده شدی':'🐴 سوار مرکب شدی');snd1255(500);updateBar1255()};
+if(typeof mountSpeedFactor==='function'){const _msf=mountSpeedFactor;
+  mountSpeedFactor=function(){return RT.dismounted?1:_msf()}}
+if(typeof drink==='function'){const _drink=drink;
+  drink=function(){if(RT.foes.some(f=>!f.dead))return rtPotion1255();return _drink()}}
+function num1255(x,y,txt,color,size){RT.nums.push({x,y,txt,color,size:size||22,t:0,vy:-64});
+  if(RT.nums.length>42)RT.nums.splice(0,RT.nums.length-42)}
+function fx1255(x,y,kind,color,r){RT.fx.push({x,y,kind,color,r:r||90,t:0,life:.55});
+  if(RT.fx.length>60)RT.fx.splice(0,RT.fx.length-60)}
+function feed1255(txt){RT.lootFeed.unshift(txt);RT.lootFeed=RT.lootFeed.slice(0,5);updateBar1255()}
+
+function face1255(x,y){const dx=x-hero.x,dy=y-hero.y;
+  hero.dir=dx>=0?1:-1;hero.face=Math.abs(dx)>Math.abs(dy)?(dx>=0?'e':'w'):(dy>=0?'s':'n')}
+function damageFoe1255(f,mult,skill){
+  const he=heroStats();let hit=statDamage(he,f.ee,mult===1?false:mult);
+  if(hit.miss){const p=foePos1255(f);num1255(p.x,p.y-110,'خطا','#cfd8dc',20);return hit}
+  let dmg=hit.dmg;if(RT.foodUntil>nowS())dmg=Math.round(dmg*1.08);
+  f.hp-=dmg;RT.dealt+=dmg;f.hitFlash=.18;f.aggro=true;
+  const p=foePos1255(f);
+  num1255(p.x+(Math.random()*36-18),p.y-118,(hit.crit?'💥 ':'')+fa(dmg),hit.crit?'#ffea00':'#ffffff',hit.crit?34:24);
+  fx1255(p.x,p.y-40,hit.crit?'crit':'hit',skill?skill.color:'#ffd75e',hit.crit?130:84);
+  if(hit.crit){RT.hitstop=.05;RT.shake=Math.max(RT.shake,5)}
+  if(skill&&Math.random()<.22&&!f.status)
+    f.status={kind:he.type==='magic'?'burn':'poison',until:nowS()+4,icon:he.type==='magic'?'🔥':'☠️'};
+  if(typeof wearTick==='function')try{wearTick(skill?'skill':'atk')}catch(e){}
+  snd1255(hit.crit?180:300);
+  if(f.hp<=0)killFoe1255(f);
+  return hit;
+}
+function damageHero1255(f,mult){
+  if(nowS()<RT.rollUntil){num1255(hero.x,hero.y-120,'غلت!','#80d8ff',22);return}
+  const he=heroStats();const hit=statDamage(f.ee,he,mult===1?false:mult);
+  if(hit.miss){num1255(hero.x,hero.y-120,'جاخالی','#80d8ff',20);return}
+  S.hp-=hit.dmg;RT.taken+=hit.dmg;RT.shake=Math.max(RT.shake,hit.crit?7:3);
+  num1255(hero.x,hero.y-122,'-'+fa(hit.dmg),hit.crit?'#ff1744':'#ff8a80',hit.crit?32:24);
+  fx1255(hero.x,hero.y-40,'hurt','#e53935',90);snd1255(140);
+  hud();save();
+  if(S.hp<=0)heroDeath1255(f);
+}
+function killFoe1255(f){
+  if(f.dead)return;f.dead=true;RT.kills++;
+  const p=foePos1255(f),mob=f.mob,ee=f.ee,he=heroStats();
+  fx1255(p.x,p.y,'death','#ffd75e',170);fx1255(p.x,p.y,'loot','#ffea00',120);
+  if(f.ent&&f.kind==='living'){f.ent.state='dead';f.ent.deadUntil=Date.now()+90000;f.ent.hpFrac=0;f.ent.alert=0}
+  if(f.kind==='boss'&&typeof bossRoom!=='undefined'&&bossRoom)bossRoom.defeated1251=true;
+  try{companionGainXp(18)}catch(e){}
+  const packN=mob&&Array.isArray(mob.packMates)?Math.min(8,mob.packMates.length):0;
+  const reward=Math.round((mob&&mob.region?40+ee.lv*9:50+S.lv*8)*(1+he.stats.luk/200)*
+    (mob&&typeof diffReward==='function'?diffReward():1)*(1+.5*packN));
+  const xpGain=Math.round((mob&&mob.region?30+ee.lv*4:35)*
+    (mob&&typeof diffReward==='function'?diffReward():1)*(1+.5*packN));
+  const rewardGot=typeof coinGot==='function'?coinGot(reward):reward;
+  S.coins=Math.min(999999999,(S.coins||0)+rewardGot);
+  let lootLines=[];try{lootLines=rollLoot(mob,ee,he)||[]}catch(e){}
+  try{if(typeof battleVictoryHooks==='function')battleVictoryHooks(mob,ee)}catch(e){}
+  const xpGot=gainXp(xpGain);
+  if(mob&&mob.region&&typeof defeatedMobs!=='undefined')
+    defeatedMobs[mob.region+'-'+mob.zi+'-'+(mob.mi||0)]=Date.now()+90000;
+  try{event(mob&&mob.training?'arena':'battle',mob&&!mob.training?1+packN:1)}catch(e){}
+  feed1255('🏆 '+foeName1255(f)+' • ⭐+'+fa(xpGot)+' • 🪙+'+fa(rewardGot));
+  for(const l of lootLines)feed1255('🎁 '+String(l).replace(/<[^>]+>/g,''));
+  num1255(p.x,p.y-150,'⭐ +'+fa(xpGot),'#ffea00',26);
+  if(RT.target===f)RT.target=RT.foes.find(o=>!o.dead)||null;
+  if(!RT.foes.some(o=>!o.dead)&&RT.startedAt){
+    const sec=Math.max(1,Math.round((Date.now()-RT.startedAt)/1000));
+    feed1255('📜 گزارش نبرد: '+fa(RT.kills)+' کشته • '+fa(sec)+' ثانیه • آسیب '+fa(RT.dealt)+' / خورده '+fa(RT.taken));
+    RT.startedAt=0;
+    if(typeof livingCooldownUntil!=='undefined')livingCooldownUntil=Date.now()+45000;
+  }
+  hud();save();updateBar1255();
+}
+function heroDeath1255(f){
+  const xpLoss=Math.min(S.xp,Math.round(xpNeed()*.03)),goldLoss=Math.floor(S.coins*.01);
+  S.xp-=xpLoss;S.coins-=goldLoss;S.hp=Math.round(maxHp()*.4);
+  RT.foes=[];RT.target=null;RT.cast=null;RT.startedAt=0;
+  if(typeof bossRoom!=='undefined')bossRoom=null;
+  scene='city';curB=null;near=null;entranceAnim=null;heroAlpha=1;
+  hero.x=1024;hero.y=1270;hero.face='s';hero.vx=0;hero.vy=0;
+  if(typeof moveTarget!=='undefined')moveTarget=null;
+  if(typeof livingCooldownUntil!=='undefined')livingCooldownUntil=Date.now()+20000;
+  feed1255('💀 شکست • ⭐−'+fa(xpLoss)+' • 🪙−'+fa(goldLoss)+' — در شهر خاکستر به هوش آمدی');
+  toast('💀 در شهر خاکستر به هوش آمدی؛ −'+fa(xpLoss)+' تجربه، −'+fa(goldLoss)+' سکه');
+  hud();save();updateBar1255();
+}
+window.rtCast1255=function(key){
+  const sk=skills1255().find(s=>s.key===key);if(!sk||calm1255())return;
+  const t=nowS();if(t<(RT.cd[key]||0))return;
+  if(S.lv<sk.unlock)return toast('🔒 '+sk.name+' در سطح '+fa(sk.unlock)+' باز می‌شود.');
+  if(S.mp<sk.mana)return toast('مانا کافی نیست!');
+  if(sk.heal&&S.hp>=maxHp()&&!sk.mult)return toast('جانت کامل است؛ درمان هدر نمی‌رود.');
+  const f=RT.target&&!RT.target.dead?RT.target:nearestFoe1255(560);
+  if(!sk.heal&&!f)return toast('اول روی هیولا بزن تا هدف شود.');
+  if(f)RT.target=f;
+  S.mp-=sk.mana;RT.cd[key]=t+sk.cd;hero.lastInput1253=Date.now();
+  const finish=()=>{
+    RT.cast=null;hero.actionT=.45;
+    if(sk.heal){const h=Math.min(Math.round(maxHp()*sk.heal/100),Math.max(0,maxHp()-S.hp));
+      S.hp=clamp1255(S.hp+h,0,maxHp());num1255(hero.x,hero.y-124,'+'+fa(h),'#69f0ae',28);
+      fx1255(hero.x,hero.y,'heal',sk.color,140)}
+    if(sk.mult&&f&&!f.dead){
+      const p=foePos1255(f);face1255(p.x,p.y);
+      if(weaponRange1255()>=300||sk.aoe){
+        RT.proj.push({x:hero.x,y:hero.y-60,tx:p.x,ty:p.y-50,t:0,life:.38,foe:f,sk,color:sk.color});
+      }else damageFoe1255(f,sk.mult,sk);
+      if(sk.aoe)for(const o of RT.foes)if(o!==f&&!o.dead){
+        const q=foePos1255(o);if(dist1255(p.x,p.y,q.x,q.y)<=sk.aoe)damageFoe1255(o,sk.mult*.65,sk)}
+      fx1255(p.x,p.y,'aoe',sk.color,sk.aoe||110);
+    }
+    hud();save();updateBar1255();
+  };
+  if(sk.cast>0){RT.cast={sk,until:t+sk.cast,total:sk.cast,finish};
+    if(f){const p=foePos1255(f);RT.tele.push({x:p.x,y:p.y,r:sk.aoe||90,color:'#69f0ae',until:t+sk.cast,friendly:true})}
+  }else finish();
+  updateBar1255();
+};
+function nearestFoe1255(maxD){let best=null,bd=maxD||1e9;
+  for(const f of RT.foes)if(!f.dead){const p=foePos1255(f),d=dist1255(hero.x,hero.y,p.x,p.y);
+    if(d<bd){bd=d;best=f}}return best}
+function aggroScan1255(){
+  if(calm1255()||idle1255())return;
+  const i=typeof sceneInfo==='function'?sceneInfo():null;
+  if(!i||i.kind!=='zone'||typeof livingByScene==='undefined')return;
+  if(typeof livingCooldownUntil!=='undefined'&&Date.now()<livingCooldownUntil)return;
+  const list=livingByScene[i.r+'-'+i.zi]||[];
+  for(const e of list){
+    if(!e||e.state==='dead'||(e.deadUntil&&e.deadUntil>Date.now()))continue;
+    if(RT.foes.some(f=>f.ent===e&&!f.dead))continue;
+    const d=dist1255(hero.x,hero.y,e.x,e.y);
+    if(d<150){ /* aggro ring: warn first, damage only after foe reaches hero */
+      const mob={mob:e.def?e.def.name:'هیولا',name:sceneName(scene),region:i.r,zi:i.zi,
+        mi:e.slot>=8?e.slot-3:e.slot%6,lv:(i.r-1)*10+Math.min(9,(i.zi-1)*2+(e.slot%2)),
+        def:e.def,livingId:e.id,packMates:[]};
+      addFoe1255(makeFoe1255(mob,e,'living'));
+    }
+  }
+}
+function foeTick1255(f,dt){
+  const p=foePos1255(f),d=dist1255(hero.x,hero.y,p.x,p.y),t=nowS();
+  if(f.hitFlash>0)f.hitFlash-=dt;
+  if(f.status&&t<f.status.until&&Math.random()<dt*1.2){
+    const sd=Math.max(1,Math.round(f.max*.012));f.hp-=sd;RT.dealt+=sd;
+    num1255(p.x,p.y-104,f.status.icon+' '+fa(sd),'#ffab91',19);
+    if(f.hp<=0)return killFoe1255(f);
+  }else if(f.status)f.status=null;
+  const rank=f.ee.rank||'normal';
+  const ph=rank==='boss'?(f.hp<f.max*.33?3:f.hp<f.max*.66?2:1):1;
+  if(ph>f.phase){f.phase=ph;f.ee.derived.physAtk=Math.round(f.ee.derived.physAtk*1.15);
+    f.ee.derived.magAtk=Math.round(f.ee.derived.magAtk*1.15);
+    fx1255(p.x,p.y,'phase','#ff1744',240);RT.shake=Math.max(RT.shake,8);
+    toast('🔥 '+foeName1255(f)+' وارد فاز '+fa(ph)+' شد!');snd1255(120)}
+  /* leash: too far from home or hero idle/panel -> return, no forced damage */
+  const homeD=dist1255(p.x,p.y,f.homeX,f.homeY);
+  if(homeD>900||d>980||idle1255()||calm1255()){
+    if(f.ent&&f.kind==='living'){f.ent.alert=0;f.ent.state='return'}
+    f.dead=true;if(RT.target===f)RT.target=null;return;
+  }
+  const range=rank==='boss'?118:92;
+  if(d>range){
+    const sp=(f.ent&&f.ent.speed?f.ent.speed:118)*(rank==='boss'?1.05:1)*(f.phase===3?1.25:1);
+    if(f.ent&&typeof moveLiving==='function'&&f.kind==='living'){f.ent.alert=1;f.ent.state='chase';
+      moveLiving(f.ent,hero.x,hero.y,sp,dt)}
+    else{const dx=(hero.x-p.x)/d,dy=(hero.y-p.y)/d;
+      if(f.ent){f.ent.x+=dx*sp*dt;f.ent.y+=dy*sp*dt;f.ent.dir=dx>=0?1:-1}
+      else{f.x+=dx*sp*dt;f.y+=dy*sp*dt}}
+  }else{
+    f.atkT-=dt;
+    if(f.atkT<=0){f.atkT=rank==='boss'?1.5:1.9;hero.actionT=Math.max(hero.actionT||0,.12);
+      fx1255(p.x,p.y-40,'foeAtk','#ff8a80',96);damageHero1255(f,1)}
+  }
+  /* monster ability: red telegraph first, dodgeable */
+  f.abilT-=dt;
+  if(f.abilT<=0&&d<520){
+    f.abilT=rank==='boss'?(f.phase===3?3.2:4.6):6.5;
+    const cone=rank==='boss'||Math.random()<.4;
+    RT.tele.push({x:hero.x,y:hero.y,r:rank==='boss'?190:140,color:'#ff1744',
+      until:t+(rank==='boss'?1.1:1.3),foe:f,cone,ang:Math.atan2(hero.y-p.y,hero.x-p.x),
+      fx:p.x,fy:p.y,mult:rank==='boss'?1.9:1.55});
+    snd1255(220);
+  }
+}
+function tick1255(){
+  const t=nowS();let dt=Math.min(.12,t-RT.lastTick);RT.lastTick=t;
+  if(RT.hitstop>0){RT.hitstop-=dt;dt*=.15}
+  try{
+    if(typeof S==='undefined'||typeof hero==='undefined')return;
+    if(scene!==RT.sceneKey){RT.sceneKey=scene;
+      RT.foes=RT.foes.filter(f=>f.sceneKey===scene&&!f.dead);
+      if(RT.target&&RT.target.dead)RT.target=null}
+    aggroScan1255();
+    RT.stamina=clamp1255(RT.stamina+dt*(RT.foes.some(f=>!f.dead)?9:16),0,100);
+    if(RT.cast&&t>=RT.cast.until)RT.cast.finish();
+    for(const pr of RT.proj){pr.t+=dt;const k=clamp1255(pr.t/pr.life,0,1);
+      pr.cx=pr.x+(pr.tx-pr.x)*k;pr.cy=pr.y+(pr.ty-pr.y)*k-Math.sin(k*Math.PI)*46;
+      if(k>=1&&!pr.done){pr.done=true;if(pr.foe&&!pr.foe.dead)damageFoe1255(pr.foe,pr.sk.mult,pr.sk)}}
+    RT.proj=RT.proj.filter(p=>!p.done);
+    for(const tl of RT.tele)if(t>=tl.until&&!tl.done){tl.done=true;
+      if(!tl.friendly&&tl.foe&&!tl.foe.dead){
+        const inside=tl.cone?dist1255(hero.x,hero.y,tl.fx,tl.fy)<tl.r+120&&
+          Math.abs(Math.atan2(Math.sin(Math.atan2(hero.y-tl.fy,hero.x-tl.fx)-tl.ang),
+            Math.cos(Math.atan2(hero.y-tl.fy,hero.x-tl.fx)-tl.ang)))<.62
+          :dist1255(hero.x,hero.y,tl.x,tl.y)<=tl.r;
+        fx1255(tl.cone?tl.fx+Math.cos(tl.ang)*150:tl.x,tl.cone?tl.fy+Math.sin(tl.ang)*150:tl.y,
+          'blast','#ff1744',tl.r);RT.shake=Math.max(RT.shake,6);
+        if(inside)damageHero1255(tl.foe,tl.mult);
+        else num1255(hero.x,hero.y-120,'جاخالی از منطقه!','#80d8ff',20);
+      }}
+    RT.tele=RT.tele.filter(x=>!x.done);
+    for(const f of RT.foes)if(!f.dead)foeTick1255(f,dt);
+    RT.foes=RT.foes.filter(f=>!f.dead);
+    /* companion assist in world */
+    if(RT.target&&!RT.target.dead&&S.companion&&Math.random()<dt*.28){
+      const p=foePos1255(RT.target);fx1255(p.x,p.y-50,'companion','#ffab91',80);
+      RT.target.hp-=Math.max(1,Math.round(heroStats().derived.physAtk*.22));
+      if(RT.target.hp<=0)killFoe1255(RT.target);
+    }
+    /* auto-attack + chase */
+    const f=RT.target&&!RT.target.dead?RT.target:null;
+    if(f&&RT.auto&&!calm1255()&&!idle1255()){
+      const p=foePos1255(f),d=dist1255(hero.x,hero.y,p.x,p.y),range=weaponRange1255();
+      face1255(p.x,p.y);
+      const manual=(typeof joyVec!=='undefined'&&(Math.abs(joyVec.x)>.12||Math.abs(joyVec.y)>.12))||
+        (typeof keys!=='undefined'&&(keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight||keys.ArrowUp||keys.ArrowDown));
+      if(d>range&&!manual&&typeof moveTarget!=='undefined')
+        moveTarget={x:p.x-(p.x-hero.x)/d*range*.8,y:p.y-(p.y-hero.y)/d*range*.8};
+      RT.atkT-=dt;
+      if(d<=range&&RT.atkT<=0&&!RT.cast){
+        RT.atkT=range>=300?1.15:.92;hero.actionT=.45;hero.lastInput1253=Date.now();
+        if(range>=300)RT.proj.push({x:hero.x,y:hero.y-60,tx:p.x,ty:p.y-50,t:0,life:.34,foe:f,
+          sk:{mult:1,color:'#ffe9a8',name:'حمله خودکار'},color:'#ffe9a8'});
+        else{fx1255((hero.x+p.x)/2,(hero.y+p.y)/2-40,'slash','#ffffff',110);damageFoe1255(f,1,null)}
+      }
+    }
+    for(const n of RT.nums){n.t+=dt;n.y+=n.vy*dt;n.vy*=.92}
+    RT.nums=RT.nums.filter(n=>n.t<1.15);
+    for(const e of RT.fx)e.t+=dt;RT.fx=RT.fx.filter(e=>e.t<e.life);
+    RT.shake=Math.max(0,RT.shake-dt*26);
+    drawOverlay1255();updateBar1255();
+  }catch(e){}
+  requestAnimationFrame(tick1255);
+}
+
+/* ---- exact approved layout: logo/currencies TL, zone/PvP TC, circular
+   minimap + right buttons TR, party left, loot feed left, target plate TC,
+   joystick BL (existing), cast bar + HP/energy/stamina + QWER bar bottom ---- */
+function buildUi1255(){
+  if($id('rt1255'))return;
+  const st=document.createElement('style');st.textContent=`
+#mini{top:calc(10px + env(safe-area-inset-top,0px))!important;left:auto!important;
+ right:calc(10px + env(safe-area-inset-right,0px))!important;border-radius:50%!important;
+ padding:4px!important;overflow:hidden}
+#mini canvas{width:148px!important;height:148px!important;border-radius:50%}
+#quick{top:calc(172px + env(safe-area-inset-top,0px))!important;right:calc(14px + env(safe-area-inset-right,0px))!important;
+ left:auto!important;flex-direction:column!important}
+#questTrack{left:calc(10px + env(safe-area-inset-left,0px))!important;right:auto!important;
+ top:calc(238px + env(safe-area-inset-top,0px))!important}
+#pot{display:none!important}
+#act{bottom:calc(158px + env(safe-area-inset-bottom,0px))!important;padding:8px 22px!important;font-size:15px!important}
+#rt1255{position:fixed;inset:0;z-index:55;pointer-events:none;font-family:var(--f,Tahoma)}
+#rtTop{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));
+ background:linear-gradient(160deg,rgba(26,18,48,.92),rgba(10,8,24,.88));border:2px solid #d4af37;
+ border-radius:14px;padding:6px 12px;color:#ffe9a8;box-shadow:0 4px 16px #000c;max-width:46vw}
+#rtTop .logo{font-weight:1000;letter-spacing:2px;font-size:19px;color:#ffd75e;
+ text-shadow:0 2px 0 #7a4d00,0 0 14px #d4af3766}
+#rtTop .cur{font-size:13px;font-weight:900;display:flex;gap:10px;flex-wrap:wrap}
+#rtParty{position:absolute;top:calc(96px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));
+ display:flex;flex-direction:column;gap:5px}
+.rtFrame{background:rgba(12,10,28,.86);border:1.5px solid #d4af37;border-radius:10px;
+ padding:4px 9px;color:#fff;font-size:12px;font-weight:900;min-width:128px}
+.rtFrame .bar{height:7px;background:#311;border-radius:99px;overflow:hidden;margin-top:2px}
+.rtFrame .bar i{display:block;height:100%;background:linear-gradient(90deg,#69f0ae,#00c853)}
+#rtFeed{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(232px + env(safe-area-inset-bottom,0px));
+ color:#ffe9a8;font-size:12.5px;font-weight:900;text-shadow:0 2px 4px #000;line-height:1.9;max-width:44vw}
+#rtTarget{position:absolute;top:calc(74px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+ background:linear-gradient(180deg,rgba(40,8,16,.94),rgba(16,6,20,.92));border:2px solid #e53935;
+ border-radius:14px;padding:6px 16px;color:#fff;text-align:center;min-width:230px;box-shadow:0 6px 20px #000d}
+#rtTarget .nm{font-weight:1000;font-size:16px}
+#rtTarget .bar{height:13px;background:#2b0a0a;border:1px solid #ff8a80;border-radius:99px;overflow:hidden;margin-top:3px}
+#rtTarget .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff1744,#ff7043)}
+#rtBottom{position:absolute;left:50%;transform:translateX(-50%);
+ bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:5px;
+ pointer-events:none;width:min(96vw,640px)}
+#rtCast{width:min(72vw,380px);height:16px;background:rgba(10,8,24,.9);border:1.5px solid #ffd75e;
+ border-radius:99px;overflow:hidden;color:#fff;font-size:11px;font-weight:900;text-align:center;position:relative}
+#rtCast i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#7c4dff,#00b0ff)}
+#rtCast span{position:relative;z-index:1}
+.rtBars{width:min(78vw,430px);display:flex;flex-direction:column;gap:3px}
+.rtBar{height:15px;border:1.5px solid #000000aa;border-radius:99px;overflow:hidden;position:relative;
+ background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:1000;text-align:center}
+.rtBar i{position:absolute;inset:0;width:100%}
+.rtBar span{position:relative;z-index:1;text-shadow:0 1px 3px #000}
+#rtHp i{background:linear-gradient(90deg,#c62828,#ff5252)}
+#rtMp i{background:linear-gradient(90deg,#1565c0,#40c4ff)}
+#rtSt i{background:linear-gradient(90deg,#2e7d32,#69f0ae)}
+#rtSkills{display:flex;gap:7px;align-items:flex-end;pointer-events:auto}
+.rtSkill{width:62px;height:62px;border-radius:50%;border:3px solid #d4af37;cursor:pointer;position:relative;
+ background:radial-gradient(circle at 35% 28%,#4a3577,#17102e 72%);color:#fff;font-size:26px;
+ box-shadow:0 5px 16px #000c,inset 0 0 0 2px #0008}
+.rtSkill small{position:absolute;top:-7px;left:-4px;background:#ffd75e;color:#3a2400;border-radius:99px;
+ font-size:12px;font-weight:1000;padding:1px 7px}
+.rtSkill .cd{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;
+ display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:1000}
+.rtSkill.locked{filter:grayscale(1) brightness(.6)}
+.rtSmall{width:46px;height:46px;font-size:20px;border-width:2.5px}
+.rtSmall.on{border-color:#69f0ae;box-shadow:0 0 14px #69f0ae88}
+@media(max-width:600px){#mini canvas{width:116px!important;height:116px!important}
+ #quick{top:calc(140px + env(safe-area-inset-top,0px))!important}
+ .rtSkill{width:54px;height:54px;font-size:22px}.rtSmall{width:40px;height:40px;font-size:17px}
+ #rtTop .logo{font-size:15px}#rtTarget{min-width:190px;top:calc(66px + env(safe-area-inset-top,0px))}}`;
+  document.head.appendChild(st);
+  const d=document.createElement('div');d.id='rt1255';d.innerHTML=`
+<div id="rtTop"><div class="logo">⚔️ ETRANOM</div><div class="cur" id="rtCur"></div></div>
+<div id="rtParty"></div><div id="rtFeed"></div>
+<div id="rtTarget" style="display:none"></div>
+<div id="rtBottom">
+ <div id="rtCast" style="visibility:hidden"><i></i><span></span></div>
+ <div class="rtBars">
+  <div class="rtBar" id="rtHp"><i></i><span></span></div>
+  <div class="rtBar" id="rtMp"><i></i><span></span></div>
+  <div class="rtBar" id="rtSt"><i></i><span></span></div>
+ </div>
+ <div id="rtSkills"></div>
+</div>`;
+  document.body.appendChild(d);
+  const oc=document.createElement('canvas');oc.id='rtCanvas1255';
+  oc.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none';
+  document.body.appendChild(oc);RT.oc=oc;
+}
+let barCache1255='';
+function updateBar1255(){
+  if(!$id('rt1255'))return;
+  const t=nowS(),sk=skills1255();
+  const key=[S.coins,S.pot,Math.round(S.hp),Math.round(S.mp),Math.round(RT.stamina),
+    sk.map(s=>s.key+s.icon+Math.ceil(Math.max(0,(RT.cd[s.key]||0)-t))).join(','),
+    RT.target?RT.target.id+Math.ceil(RT.target.hp):'',RT.auto,RT.dismounted,
+    Math.ceil(Math.max(0,RT.potCd-t)),Math.ceil(Math.max(0,RT.foodCd-t)),
+    Math.ceil(Math.max(0,RT.rollCd-t)),RT.lootFeed.join('|'),
+    RT.cast?Math.round((1-(RT.cast.until-t)/RT.cast.total)*20):''].join('|');
+  if(key===barCache1255)return;barCache1255=key;
+  $id('rtCur').innerHTML='🪙 '+fa(S.coins||0)+' &nbsp;💎 '+fa((S.loot&&S.loot.shard)||0)+
+    ' &nbsp;🧪 '+fa(S.pot||0)+' &nbsp;⭐ سطح '+fa(S.lv);
+  const party=(typeof myParty==='function'&&myParty())||null;
+  const guild=(typeof myGuild==='function'&&myGuild())||null;
+  let ph='<div class="rtFrame">👑 '+escHtml(S.heroName||'قهرمان')+' • '+fa(S.lv)+
+    '<div class="bar"><i style="width:'+clamp1255(S.hp/maxHp()*100,0,100)+'%"></i></div></div>';
+  const members=party&&Array.isArray(party.members)?party.members.slice(0,4):[];
+  for(const m of members)ph+='<div class="rtFrame">🟢 '+escHtml(m.name||m.heroName||'یار')+
+    '<div class="bar"><i style="width:100%"></i></div></div>';
+  if(guild)ph+='<div class="rtFrame">🏰 '+escHtml(guild.name||'انجمن')+'</div>';
+  $id('rtParty').innerHTML=ph;
+  $id('rtFeed').innerHTML=RT.lootFeed.map(escHtml).join('<br>');
+  const f=RT.target&&!RT.target.dead?RT.target:null,tt=$id('rtTarget');
+  if(f){tt.style.display='block';
+    tt.innerHTML='<div class="nm">'+(f.ee.rank==='boss'?'💀 ':f.ee.rank==='miniboss'?'☠️ ':'')+
+      escHtml(foeName1255(f))+' • سطح '+fa(f.ee.lv)+
+      (f.phase>1?' • فاز '+fa(f.phase):'')+(f.status?' '+f.status.icon:'')+'</div>'+
+      '<div class="bar"><i style="width:'+clamp1255(f.hp/f.max*100,0,100)+'%"></i></div>'+
+      '<div style="font-size:12px;font-weight:900">'+fa(Math.max(0,Math.ceil(f.hp)))+' / '+fa(f.max)+'</div>';
+  }else tt.style.display='none';
+  const setBar=(id,v,m,label)=>{const e=$id(id);if(!e)return;
+    e.querySelector('i').style.width=clamp1255(v/m*100,0,100)+'%';
+    e.querySelector('span').textContent=label+' '+fa(Math.round(v))+'/'+fa(m)};
+  setBar('rtHp',S.hp,maxHp(),'❤️ جان');setBar('rtMp',S.mp,maxMp(),'🔷 انرژی');
+  setBar('rtSt',RT.stamina,100,'🟢 استقامت');
+  const cast=$id('rtCast');
+  if(RT.cast){cast.style.visibility='visible';
+    cast.querySelector('i').style.width=clamp1255((1-(RT.cast.until-t)/RT.cast.total)*100,0,100)+'%';
+    cast.querySelector('span').textContent=RT.cast.sk.icon+' '+RT.cast.sk.name;
+  }else cast.style.visibility='hidden';
+  let h='';
+  for(const s of sk){const cd=Math.max(0,(RT.cd[s.key]||0)-t);
+    h+='<button class="rtSkill'+(S.lv<s.unlock?' locked':'')+'" title="'+escHtml(s.name)+
+      ' ('+s.key+')" onclick="rtCast1255(\''+s.key+'\')"><small>'+s.key+'</small>'+s.icon+
+      (cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'}
+  const small=(fn,icon,title,cd,on)=>'<button class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
+    '" onclick="'+fn+'()">'+icon+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>';
+  h+=small('rtRoll1255','🌀','غلت (Space)',Math.max(0,RT.rollCd-t),false);
+  h+=small('rtPotion1255','🧪','معجون',Math.max(0,RT.potCd-t),false);
+  h+=small('rtFood1255','🍖','غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t);
+  h+=small('rtMount1255','🐴','مرکب',0,!RT.dismounted);
+  h+=small('rtAuto1255','⚔️','حمله خودکار',0,RT.auto);
+  $id('rtSkills').innerHTML=h;
+  const pill=$id('placePill');
+  if(pill){const zone=typeof sceneName==='function'?sceneName(scene):'';
+    const danger=/^z/.test(scene)||scene==='bossroom'||scene==='sky';
+    pill.textContent='📍 '+zone+(danger?' • ⚔️ PvP آزاد':' • 🕊️ امن')+
+      ' • '+fa(Math.round(hero.x/10))+','+fa(Math.round(hero.y/10));}
+}
+function w2s1255(wx,wy){const cam=camera(),r=cv.getBoundingClientRect();
+  return{x:r.left+r.width/2+(wx-cam.x)*cam.z,y:r.top+r.height/2+(wy-cam.y)*cam.z,z:cam.z}}
+function drawOverlay1255(){
+  if(!RT.oc)return;const oc=RT.oc;
+  if(oc.width!==innerWidth||oc.height!==innerHeight){oc.width=innerWidth;oc.height=innerHeight}
+  const g=oc.getContext('2d');g.clearRect(0,0,oc.width,oc.height);
+  if(calm1255()&&!RT.foes.length)return;
+  const shx=RT.shake?(Math.random()*2-1)*RT.shake:0,shy=RT.shake?(Math.random()*2-1)*RT.shake:0;
+  /* telegraphs: red circle / cone, dotted aggro ring */
+  for(const tl of RT.tele){const remain=Math.max(0,tl.until-nowS());
+    g.save();g.translate(shx,shy);
+    if(tl.cone){const c=w2s1255(tl.fx,tl.fy);
+      g.fillStyle='rgba(255,23,68,.30)';g.strokeStyle='#ff1744';g.lineWidth=3;
+      g.beginPath();g.moveTo(c.x,c.y);
+      g.arc(c.x,c.y,(tl.r+120)*c.z,tl.ang-.62,tl.ang+.62);g.closePath();g.fill();g.stroke();
+    }else{const c=w2s1255(tl.x,tl.y);
+      g.fillStyle=tl.friendly?'rgba(105,240,174,.22)':'rgba(255,23,68,.30)';
+      g.strokeStyle=tl.color;g.lineWidth=3;g.setLineDash([9,7]);
+      g.beginPath();g.ellipse(c.x,c.y,tl.r*c.z,tl.r*.46*c.z,0,0,7);g.fill();g.stroke();
+      g.setLineDash([]);g.beginPath();
+      g.ellipse(c.x,c.y,tl.r*c.z*(1-remain/1.3),tl.r*.46*c.z*(1-remain/1.3),0,0,7);
+      g.strokeStyle='#fff';g.lineWidth=2;g.stroke();}
+    g.restore()}
+  for(const f of RT.foes){const p=foePos1255(f),c=w2s1255(p.x,p.y);
+    g.save();g.translate(shx,shy);
+    /* dotted aggro ring */
+    g.strokeStyle='rgba(255,82,82,.75)';g.lineWidth=2;g.setLineDash([6,8]);
+    g.beginPath();g.ellipse(c.x,c.y,150*c.z,69*c.z,0,0,7);g.stroke();g.setLineDash([]);
+    /* target ring */
+    if(RT.target===f){g.strokeStyle='#ffea00';g.lineWidth=4;
+      g.beginPath();g.ellipse(c.x,c.y,58*c.z,24*c.z,0,0,7);g.stroke();
+      g.strokeStyle='#ff1744';g.lineWidth=2.5;
+      g.beginPath();g.ellipse(c.x,c.y,68*c.z,29*c.z,0,0,7);g.stroke();
+      g.fillStyle='#ffea00';g.beginPath();
+      g.moveTo(c.x,c.y-118*c.z);g.lineTo(c.x-11,c.y-140*c.z);g.lineTo(c.x+11,c.y-140*c.z);
+      g.closePath();g.fill()}
+    /* health plate */
+    const w=104,hp=clamp1255(f.hp/f.max,0,1);
+    g.fillStyle='rgba(0,0,0,.72)';g.fillRect(c.x-w/2,c.y-104*c.z,w,15);
+    g.fillStyle=hp>.35?'#ff5252':'#ff1744';g.fillRect(c.x-w/2+1,c.y-103*c.z,(w-2)*hp,13);
+    g.fillStyle='#fff';g.font='900 12px Tahoma';g.textAlign='center';
+    g.fillText((f.ee.rank==='boss'?'💀 ':'')+foeName1255(f)+' '+fa(f.ee.lv),c.x,c.y-108*c.z);
+    if(f.hitFlash>0){g.fillStyle='rgba(255,255,255,.35)';
+      g.beginPath();g.ellipse(c.x,c.y-46*c.z,44*c.z,58*c.z,0,0,7);g.fill()}
+    if(f.kind==='virtual'){g.font='64px serif';g.fillText((f.mob&&f.mob.mobIcon)||'👹',c.x,c.y-16*c.z)}
+    g.restore()}
+  /* hero ring + cape/sword arc hook (frame sheet held for approval) */
+  const hc=w2s1255(hero.x,hero.y);g.save();g.translate(shx,shy);
+  g.strokeStyle='rgba(105,240,174,.9)';g.lineWidth=3;
+  g.beginPath();g.ellipse(hc.x,hc.y,46*hc.z,19*hc.z,0,0,7);g.stroke();
+  if(hero.actionT>0){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=5;
+    g.beginPath();g.arc(hc.x,hc.y-46*hc.z,66*hc.z,-.4,1.5);g.stroke()}
+  g.restore();
+  for(const pr of RT.proj){const c=w2s1255(pr.cx||pr.x,pr.cy||pr.y);
+    g.save();g.fillStyle=pr.color;g.shadowColor=pr.color;g.shadowBlur=18;
+    g.beginPath();g.arc(c.x,c.y,11,0,7);g.fill();
+    g.strokeStyle=pr.color;g.lineWidth=4;g.beginPath();
+    g.moveTo(c.x-(pr.tx-pr.x)*.08,c.y-(pr.ty-pr.y)*.08);g.lineTo(c.x,c.y);g.stroke();g.restore()}
+  for(const e of RT.fx){const c=w2s1255(e.x,e.y),k=e.t/e.life;
+    g.save();g.globalAlpha=1-k;g.strokeStyle=e.color;g.fillStyle=e.color;
+    g.lineWidth=e.kind==='crit'?6:4;
+    g.beginPath();g.ellipse(c.x,c.y,(e.r*k+14)*c.z,(e.r*k+14)*.44*c.z,0,0,7);g.stroke();
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2+k*2;
+      g.beginPath();g.arc(c.x+Math.cos(a)*e.r*k*c.z,c.y+Math.sin(a)*e.r*k*.44*c.z,3.4,0,7);g.fill()}
+    if(e.kind==='death'||e.kind==='loot'){g.font='900 20px Tahoma';g.textAlign='center';
+      g.fillText(e.kind==='loot'?'✨🎁✨':'💀',c.x,c.y-70*k-10)}
+    g.restore()}
+  for(const n of RT.nums){const c=w2s1255(n.x,n.y);
+    g.save();g.globalAlpha=1-n.t/1.15;g.font='1000 '+n.size+'px Tahoma';
+    g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.85)';
+    g.strokeText(n.txt,c.x,c.y);g.fillStyle=n.color;g.fillText(n.txt,c.x,c.y);g.restore()}
+}
+/* tap/click target: foe first, else ground move (existing handler) */
+document.addEventListener('pointerdown',e=>{
+  if(calm1255()||e.target.closest&&e.target.closest('button,input,textarea,select,a,#joy,#mini,#panelWrap,#authGate,#createGate,#rtSkills'))return;
+  const cam=camera(),r=cv.getBoundingClientRect();
+  const wx=cam.x+(e.clientX-r.left-r.width/2)/cam.z,wy=cam.y+(e.clientY-r.top-r.height/2)/cam.z;
+  let best=null,bd=130;
+  const cands=RT.foes.filter(f=>!f.dead);
+  const i=typeof sceneInfo==='function'?sceneInfo():null;
+  if(i&&i.kind==='zone'&&typeof livingByScene!=='undefined'){
+    for(const en of (livingByScene[i.r+'-'+i.zi]||[])){
+      if(!en||en.state==='dead')continue;
+      const d=dist1255(wx,wy,en.x,en.y-40);
+      if(d<bd){bd=d;best={ent:en,r:i.r,zi:i.zi}}
+    }
+  }
+  for(const f of cands){const p=foePos1255(f),d=dist1255(wx,wy,p.x,p.y-40);
+    if(d<bd){bd=d;best={foe:f}}}
+  /* PvP hook: remote player target plate only in danger zones, no fake damage */
+  if(!best&&typeof remotePlayers!=='undefined'&&/^z/.test(scene)){
+    for(const rp of remotePlayers.values())if(rp.scene===scene&&dist1255(wx,wy,rp.x,rp.y-40)<110){
+      toast('⚔️ '+rp.name+' • سطح '+fa(rp.lv)+' — PvP در منطقه خطر؛ نبرد تن‌به‌تن از پژواک/دوئل انجام می‌شود.');
+      return;
+    }
+  }
+  if(best&&best.foe){rtTarget1255(best.foe);hero.lastInput1253=Date.now();
+    e.stopPropagation();e.preventDefault();return}
+  if(best&&best.ent){const en=best.ent;
+    const mob={mob:en.def?en.def.name:'هیولا',name:sceneName(scene),region:best.r,zi:best.zi,
+      mi:en.slot>=8?en.slot-3:en.slot%6,lv:(best.r-1)*10+Math.min(9,(best.zi-1)*2+(en.slot%2)),
+      def:en.def,livingId:en.id,packMates:[]};
+    const f=addFoe1255(makeFoe1255(mob,en,'living'));rtTarget1255(f);
+    hero.lastInput1253=Date.now();e.stopPropagation();e.preventDefault()}
+},true);
+addEventListener('keydown',e=>{
+  const tag=e.target&&e.target.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||calm1255())return;
+  const inCombat=RT.foes.some(f=>!f.dead)||RT.target;
+  const map={KeyQ:'Q',KeyW:'W',KeyE:'E',KeyR:'R'};
+  if(map[e.code]&&(inCombat||e.code==='KeyQ'||e.code==='KeyR')){
+    e.preventDefault();e.stopPropagation();rtCast1255(map[e.code]);return}
+  if(e.code==='Space'&&inCombat){e.preventDefault();e.stopPropagation();rtRoll1255()}
+  if(e.code==='KeyF')rtPotion1255();
+  if(e.code==='KeyG')rtFood1255();
+},true);
+buildUi1255();
+requestAnimationFrame(tick1255);
+window.__rtCombat1255={cardBattleRemoved:true,realTimeMap:true,qwer:true,
+  classes:Object.keys(CLASS_SKILLS).length,specs:Object.keys(SPEC_STATS).length,
+  telegraphs:true,aggroLeash:true,bossPhases:true,idleCalm:true,
+  animationFramesHeldForApproval:true,noSql:true};
+})();
