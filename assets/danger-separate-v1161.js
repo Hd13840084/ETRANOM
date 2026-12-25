@@ -1069,7 +1069,7 @@ function ashMassif(){
     for(const t of tiers){x.fillStyle=t[8];x.beginPath();
       x.moveTo(t[0],t[1]);x.lineTo(t[2],t[3]);x.lineTo(t[4],t[5]);x.lineTo(t[6],t[7]);
       x.closePath();x.fill();
-      x.fillStyle='rgba(255,190,130,.16)';x.beginPath();
+      x.fillStyle='rgba(255,190,130,.08)';x.beginPath();
       x.moveTo(t[6],t[7]);x.lineTo(t[4],t[5]);x.lineTo(t[4]-40,t[5]+34);x.lineTo(t[6]+40,t[7]+34);
       x.closePath();x.fill()}
     x.fillStyle='#7d684c';x.beginPath();x.ellipse(1024,428,270,58,0,0,7);x.fill();
@@ -9454,7 +9454,7 @@ function alley72(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   for(let px=Math.floor(vx/150)*150;px<vx+cam.viewW+150;px+=(low1211?300:150))
    for(let py=730;py<1200;py+=(low1211?300:150)){const h=hash(px,py);if(h<.3)continue;
     const f=.5+.5*Math.sin(T*2.4+px*.03+py*.02);
-    if(low1211){x.fillStyle='rgba(255,214,140,.16)';
+    if(low1211){x.fillStyle='rgba(255,214,140,.08)';
       x.beginPath();x.ellipse(px,py,82,34,0,0,7);x.fill()}
     else{const gg=x.createRadialGradient(px,py,4,px,py,82);
     gg.addColorStop(0,'rgba(255,214,140,'+(.2+.18*f)+')');
@@ -16887,7 +16887,7 @@ window.__autoFx1257=function(p){const RT=window.__rt1255;if(!RT)return;
    small rifle bullet+casing+muzzle+tracer+impact, fantasy arrows,
    staff magic, dagger; spear ONLY for spear skills. Dark sheet bg is
    removed by 'lighter' blending, pieces themselves are never redrawn. */
-const projImg1267=new Image();projImg1267.src='assets/projectiles-v1267.webp?v=1297';
+const projImg1267=new Image();projImg1267.src='assets/projectiles-v1267.webp?v=1298';
 const PROJ1267={muzzle:[0,0,256,112],casing:[256,0,256,112],bullet:[512,0,256,112],
  tracer:[768,0,256,112],impact:[1280,0,256,112],arrow:[300,112,300,112],
  arrowGold:[600,112,300,112],arrowImpact:[1490,112,300,112],
@@ -17035,7 +17035,7 @@ let _eqCache1257='',_eqVal1257=[],_eqAt1270=0,_eqCls1275='',_eqIds1276='',_itemL
 window.__equipVisual1257=equipVisual1257;window.__equipCount1259=()=>equipVisual1257().length; /* v1261 starter weapon+armor are real equipped gear: bag/custom/world agree, durability applies to them */
 let _eqLayers1261={};
 const _itemImgs1261={};function itemImg1261(sheet){if(!_itemImgs1261[sheet]){const im=new Image();
- im.src='assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[sheet])+(sheet.endsWith('5')||sheet==='r4'?'-v1265.webp?v=1297':sheet.endsWith('4')||sheet==='r3'?'-v1264.webp?v=1297':sheet.endsWith('3')||sheet==='r2'?'-v1263.webp?v=1297':sheet.endsWith('2')||sheet==='r'?'-v1262.webp?v=1297':'-v1261.webp?v=1297');_itemImgs1261[sheet]=im}return _itemImgs1261[sheet]}
+ im.src='assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[sheet])+(sheet.endsWith('5')||sheet==='r4'?'-v1265.webp?v=1298':sheet.endsWith('4')||sheet==='r3'?'-v1264.webp?v=1298':sheet.endsWith('3')||sheet==='r2'?'-v1263.webp?v=1298':sheet.endsWith('2')||sheet==='r'?'-v1262.webp?v=1298':'-v1261.webp?v=1298');_itemImgs1261[sheet]=im}return _itemImgs1261[sheet]}
 const _pieceCache1264={};function floodAlpha1265(c){const g=c.getContext('2d'),W=c.width,H=c.height;try{const d=g.getImageData(0,0,W,H),a=d.data,seen=new Uint8Array(W*H),q=[];const bg=[a[0],a[1],a[2]];const near=i=>{const dr=a[i]-bg[0],dg=a[i+1]-bg[1],db=a[i+2]-bg[2];const mx=Math.max(a[i],a[i+1],a[i+2]),mn=Math.min(a[i],a[i+1],a[i+2]);return mx<78&&mx-mn<16 /* v1288 live v1286 semi-transparent fragmented upper/legs root: global dark-neutral clear ate body */ /* v1281 live black rectangle root: sheet background up to (62) plus antialiased edge pixels clear, saturated armour/hair (mx-mn>=18) preserved opaque */ /* v1280 live black rectangle root: real sheet background (28,29,33) is >900 colour-distance from corner sample and was never cleared; dark neutral background clears, saturated dark armour (mx-mn>=22) preserved, body opaque unified */ /* v1277 live fragmented translucent body: colour-distance to sampled sheet background only; dark blue armour/legs are not background */ /* v1274 live v1272 fragmented transparent body: flood threshold ate dark body/gear; sheet bg is near-black neutral only */ /* v1269 root: v1268 mx<92 flood ate dark clothes/hair/armor connected to edge -> semi-transparent fragmented body; sheet bg/grid is <60 neutral, body/gear stays opaque */};for(let x=0;x<W;x++){q.push(x,(H-1)*W+x)}for(let y=0;y<H;y++){q.push(y*W,y*W+W-1)}/* v1288 edge-connected background only; enclosed dark body/legs/gun pixels stay opaque */ while(q.length){const p=q.pop();if(seen[p])continue;seen[p]=1;const i=p*4;if(!near(i))continue;a[i+3]=0;const x=p%W,y=(p/W)|0;if(x>0)q.push(p-1);if(x<W-1)q.push(p+1);if(y>0)q.push(p-W);if(y<H-1)q.push(p+W)}for(let i=3;i<a.length;i+=4)if(a[i]>4)a[i]=255; /* v1293 live v1289 legs semi-transparent root: faint leg sprite pixels fully opaque */ /* v1291 live v1288 legs semi-transparent root: faint leg pixels under old alpha threshold stayed ghosted; body/equipment fully opaque */ /* v1288 alpha repair */ g.putImageData(d,0,0)}catch(e){}return c}
 function denseBBox1279(a,W,H){const col=new Uint32Array(W),row=new Uint32Array(H);for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++)if(a[(y*W+xx)*4+3]>24){col[xx]++;row[y]++}const ct=Math.max(2,H*.02),rt=Math.max(2,W*.01);let x0=0,x1=W-1,y0=0,y1=H-1;while(x0<W&&col[x0]<ct)x0++;while(x1>x0&&col[x1]<ct)x1--;while(y0<H&&row[y0]<rt)y0++;while(y1>y0&&row[y1]<rt)y1--;return x1>x0&&y1>y0?{x0,y0,x1:x1+1,y1:y1+1}:{x0:0,y0:0,x1:W,y1:H}} /* v1279 live tiny fragmented body root: stray background pixels stretched bbox to whole cell and shrank body; bbox by pixel density, body full height */
 function pieceCanvas1264(im,cell,sx,sy){const key=im.src+'|'+sx+'|'+sy;if(_pieceCache1264[key])return _pieceCache1264[key];const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(im,sx,sy,cell,cell,0,0,128,128);floodAlpha1265(c);
@@ -17075,15 +17075,15 @@ function drawEquipRaw1257(g,behind,swing,act,mature1296){swing=swing||0;act=act|
   else if(e.kind==='helmet')drawPiece1261(g,e,swing*2,-98,30,30,swing*.03) /* v1279 fragmented head: helmet sits on head, never swallows it */;
   else if(e.kind==='gloves'||e.kind==='bracer'){for(const hx of[-27+swing*5,27-swing*5]){g.save();g.beginPath();g.ellipse(hx,-43-Math.abs(swing)*2,8,11,0,0,7);g.clip();drawPiece1261(g,e,hx,-43-Math.abs(swing)*2,16,22,swing*.12);g.restore()}} /* v1290 live v1287 blue shield-like piece root: glove/bracer atlas halves protruded beside torso; clipped inside hands */
   else if(e.kind==='boots'||e.kind==='greaves'){for(const fx of[-10+swing*4,10-swing*4]){g.save();g.beginPath();g.ellipse(fx,-7,9,11,0,0,7);g.clip();drawPiece1261(g,e,fx,-7,18,22,0);g.restore()}} /* v1290 live v1287 fragmented legs root: atlas half-pieces split shins/feet; whole piece clipped to each foot, legs stay unified */
-  else if(e.kind==='weapon'){g.save();g.translate(mature1296?18:(S.cls==='gunner'?23:26)+act*8,mature1296?-48:(S.cls==='gunner'?-46:-52)-act*5);g.rotate(mature1296?.04:(S.cls==='gunner'?.16:.22)-act*.3);drawPiece1261(g,e,mature1296?16:S.cls==='gunner'?30:18,0,mature1296?54:S.cls==='gunner'?76:50,mature1296?26:S.cls==='gunner'?34:50,0);if(S.cls==='gunner'){g.fillStyle='#d9a06b';g.strokeStyle='#4a2c17';g.lineWidth=2;g.beginPath();g.ellipse(2,3,7,5,-.4,0,7);g.fill();g.stroke()}g.restore()} /* v1290 live v1287 gun-hand unclear root: grip hand drawn over stock at exact hand anchor, gun near-horizontal */
+  else if(e.kind==='weapon'){g.save();g.translate(mature1296?14:(S.cls==='gunner'?23:26)+act*8,mature1296?-46:(S.cls==='gunner'?-46:-52)-act*5);g.rotate(mature1296?.02:(S.cls==='gunner'?.16:.22)-act*.3);drawPiece1261(g,e,mature1296?10:S.cls==='gunner'?30:18,0,mature1296?38:S.cls==='gunner'?76:50,mature1296?17:S.cls==='gunner'?34:50,0) /* v1298 live v1296 gun extremely long diagonal root: mature overlay rifle 54x26 -> 38x17 near-horizontal, grip on hand */;if(S.cls==='gunner'){g.fillStyle='#d9a06b';g.strokeStyle='#4a2c17';g.lineWidth=2;g.beginPath();g.ellipse(2,3,7,5,-.4,0,7);g.fill();g.stroke()}g.restore()} /* v1290 live v1287 gun-hand unclear root: grip hand drawn over stock at exact hand anchor, gun near-horizontal */
   else if(e.kind==='offhand'&&['warrior','paladin'].includes(S.cls))drawPiece1261 /* v1275 shield piece only warrior/paladin, no other path */(g,e,-19-swing*2,-52,34,44,swing*.05); /* v1271 shield on arm overlapping torso, never floating left */ /* v1270 shield attached to arm, overlaps torso edge */
   else if(e.kind==='belt'){g.save();g.beginPath();g.ellipse(0,-34,20,7,0,0,7);g.clip();drawPiece1261(g,e,0,-34,42,18,0);g.restore()}} /* v1290 belt clipped inside waist, never a side shield piece */
  /* v1277 synthetic belt removed: only a real equipped belt is drawn, no extra pointed piece */
  g.restore()}
 /* race body + customization layers in world/battle */
-const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1261.webp?v=1297';
-const raceAnimImg1266=new Image();raceAnimImg1266.src='assets/races-animation-v1266.webp?v=1297';
-const matureImg1295=new Image();matureImg1295.src='assets/mature-redesign-v1295.webp?v=1297'; /* v1295 approved mature redesign exact pieces: 4 race rows x 6 class cols + NPC row + animation row, sprite-cut, no childish overlay */
+const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1261.webp?v=1298';
+const raceAnimImg1266=new Image();raceAnimImg1266.src='assets/races-animation-v1266.webp?v=1298';
+const matureImg1295=new Image();matureImg1295.src='assets/mature-redesign-v1295.webp?v=1298'; /* v1295 approved mature redesign exact pieces: 4 race rows x 6 class cols + NPC row + animation row, sprite-cut, no childish overlay */
 const _matureCache1295={};function matureCell1295(raceIdx,cls){const race=RACES1257[raceIdx]||{};const rn=String(race.id||race.name||'').toLowerCase();const row=/orc|اورک/.test(rn)?1:/elf|الف/.test(rn)?2:/demon|tiefling|اهریمن|شیطان/.test(rn)?3:raceIdx%4;const col={gunner:0,warrior:1,wizard:2,assassin:3,paladin:4,ranger:5,monk:3,priest:2,shaman:2,summoner:2}[cls]??0;const key=row+'|'+col;if(_matureCache1295[key])return _matureCache1295[key];const cw=matureImg1295.naturalWidth/6,ch=matureImg1295.naturalHeight/6;const c=document.createElement('canvas');c.width=Math.ceil(cw);c.height=Math.ceil(ch);c.getContext('2d').drawImage(matureImg1295,col*cw,row*ch,cw,ch,0,0,c.width,c.height);floodAlpha1265(c);let bb={x0:0,y0:0,x1:c.width,y1:c.height};try{bb=denseBBox1279(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height)}catch(e){}c.__bb=bb;return _matureCache1295[key]=c} /* every item still composes into this mature race/class design via equip key */
 /* v1296 mature NPC row connected + distinct race/class variants.
    Honest count: 24 painted race/class bodies + 5 painted NPC bodies;
@@ -17113,7 +17113,7 @@ if(_drawNpc1296){drawNpc=function(n){
  const H=118,W=Math.min(132,bw*H/Math.max(1,bh));
  const bob=st.mode==='walk'?Math.abs(Math.sin((st.phase||0)*6.283))*3:Math.sin(T*1.6+(n.t||0))*1.2;
  const sway=st.mode==='talk'?Math.sin(st.q*Math.PI*3)*.02:st.mode==='work'?Math.sin(st.q*Math.PI*4)*.03:0;
- x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.16)';
+ x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.08)';
  x.beginPath();x.ellipse(n.x,n.y+3,24,6,0,0,7);x.fill();
  x.translate(n.x,n.y-bob);x.rotate(sway*n.dir);x.scale(n.dir,1);
  x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);x.restore();
@@ -17126,7 +17126,7 @@ window.__drawMatureNpc1296=function(nx,ny,name){
  const api=window.__animFrames1296,nv=api&&api.npcVariantFor?api.npcVariantFor('',name):{col:4};
  const cell=matureNpcCell1296(nv.col),bb=cell.__bb,bw=bb.x1-bb.x0,bh=bb.y1-bb.y0;
  const H=118,W=Math.min(132,bw*H/Math.max(1,bh)),bob=Math.sin(T*2.3+nx)*3;
- x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.16)';
+ x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.08)';
  x.beginPath();x.ellipse(nx,ny+3,24,6,0,0,7);x.fill();
  x.drawImage(cell,bb.x0,bb.y0,bw,bh,nx-W/2,ny-bob-H,W,H);x.restore();
  if(dist(hero.x,hero.y,nx,ny)<860)label(nx,ny-H-10,name,'#ffe9a8',19,true);
@@ -17149,7 +17149,7 @@ function transformFrame1296(raceIdx){
  const t=api.itemTransformFor(pick.id,pick.kind,race,S.cls);
  if(!t.transformsCharacter)return null;
  let im=_transformImgs1296[t.sheet];
- if(!im){im=new Image();im.src=t.file+'?v=1297';_transformImgs1296[t.sheet]=im}
+ if(!im){im=new Image();im.src=t.file+'?v=1298';_transformImgs1296[t.sheet]=im}
  if(!im.complete||!im.naturalWidth)return null;
  const key=t.key;if(_transformCache1296[key])return _transformCache1296[key];
  const cw=im.naturalWidth/t.cols,ch=im.naturalHeight/t.rows;
@@ -17167,7 +17167,7 @@ window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir,walking){
  const cell=matureNpcCell1296(nv.col),bb=cell.__bb,bw=bb.x1-bb.x0,bh=bb.y1-bb.y0;
  const H=140*(nv.scale||1),W=Math.min(150,bw*H/Math.max(1,bh));
  const bob=walking?Math.abs(Math.sin(T*7+nx)) *4:(nv.bob||0);
- x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.16)';
+ x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.08)';
  x.beginPath();x.ellipse(nx,ny+3,26,6,0,0,7);x.fill();
  x.translate(nx,ny-bob);x.rotate(nv.sway||0);x.scale(dir<0?-1:1,1);
  x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);x.restore();
@@ -17211,17 +17211,17 @@ function precomposedHero1271(raceIdx,state,swing,act,dead){
  _preMiss1271++;
  const c=document.createElement('canvas');c.width=340;c.height=360;
  const g=c.getContext('2d');g.translate(170,330); /* feet origin */
- const auraCol={'آتش':'rgba(255,112,67,.16)','یخ':'rgba(128,216,255,.16)','برق':'rgba(255,235,59,.15)','سایه':'rgba(124,77,255,.17)','نور':'rgba(255,241,170,.17)','ستاره':'rgba(179,136,255,.16)'}[cu.aura];
- if(auraCol&&!dead){const rg=g.createRadialGradient(0,-56,3,0,-56,30);rg.addColorStop(0,auraCol);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.ellipse(0,-56,30,40,0,0,7) /* v1296 live v1295 aura wall detached root: small soft aura glued behind body */;g.fill()} /* v1293 live v1289 large blue-grey oval shield/aura root: aura was 86x96 at .30 alpha, now small soft sprite behind body */
+ const auraCol={'آتش':'rgba(255,112,67,.08)','یخ':'rgba(128,216,255,.08)','برق':'rgba(255,235,59,.07)','سایه':'rgba(124,77,255,.08)','نور':'rgba(255,241,170,.08)','ستاره':'rgba(179,136,255,.08)'}[cu.aura];
+ if(auraCol&&!dead){const rg=g.createRadialGradient(0,-56,3,0,-56,30);rg.addColorStop(0,auraCol);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.ellipse(0,-52,20,28,0,0,7) /* v1298 live v1296 dark aura spots root: aura 30x40 -> 20x28 soft behind body only */ /* v1296 live v1295 aura wall detached root */;g.fill()} /* v1293 live v1289 large blue-grey oval shield/aura root: aura was 86x96 at .30 alpha, now small soft sprite behind body */
  const _transform1296=transformFrame1296(raceIdx);const _mature1296=!!_transform1296||!!(matureImg1295.complete&&matureImg1295.naturalWidth);const frame=_transform1296||(_mature1296?matureCell1295(raceIdx,S.cls):raceFrame1266(raceIdx,state)) /* v1296 equip transforms whole character design exact cell */,bb=frame.__bb,bw=bb.x1-bb.x0,bh=bb.y1-bb.y0; /* v1295 mature exact sprite replaces childish body; equipment/customization/animation compose whole character */
  const _var1296=matureVariant1296(raceIdx,S.cls); /* v1296 per-race silhouette + per-class stance in whole design */
- const _sc1277=Math.min((dead?150:132)/Math.max(1,bw),(dead?54:116)/Math.max(1,bh)),W=Math.min(150,bw*_sc1277*_var1296.width),H=Math.min(124,bh*_sc1277*_var1296.height); /* v1277 live stretched body/thin legs: exact aspect preserved, never squeezed */
- if(!dead){const _cs1279=Math.max(.8,Math.min(1.15,H/116));g.save();g.scale(_cs1279,_cs1279);drawEquipRaw1257(g,true,swing,act,_mature1296);g.restore()} /* cloak behind body, scaled to body */
+ const _sc1277=(dead?54:122)/Math.max(1,bh),H=dead?54:122,W=Math.min(176,Math.max(dead?90:64,bw*_sc1277*_var1296.width)); /* v1298 live v1296 narrow skeletal legs root: width cap shrank whole body because cell bbox includes weapon; height-first scale, width floor, legs full */ /* v1277 exact aspect preserved */
+ if(!dead&&!_transform1296){const _cs1279=Math.max(.8,Math.min(1.15,H/116));g.save();g.scale(_cs1279,_cs1279);drawEquipRaw1257(g,true,swing,act,_mature1296);g.restore()} /* v1298 transform cell already whole equipped character: no second gun/armor overlay */
  if((state===3||state===4)&&bh<34){const body=raceFrame1266(raceIdx,state===3?2:0),bbb=body.__bb;
   g.drawImage(body,bbb.x0,bbb.y0,bbb.x1-bbb.x0,bbb.y1-bbb.y0,-58,-116,116,116);
   g.drawImage(frame,bb.x0,bb.y0,bw,bh,8,-92,Math.min(118,W*1.7),Math.max(28,H*bh/Math.max(1,bw)))}
  else g.drawImage(frame,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
- if(!dead){const _es1279=Math.max(.8,Math.min(1.15,H/116));g.save();g.scale(_es1279,_es1279);drawEquipRaw1257(g,false,swing,act,_mature1296);g.restore()} /* v1279 equipment scaled to real body height, anchors never detach */
+ if(!dead&&!_transform1296){const _es1279=Math.max(.8,Math.min(1.15,H/116));g.save();g.scale(_es1279,_es1279);drawEquipRaw1257(g,false,swing,act,_mature1296);g.restore()} /* v1298 no duplicate long gun over transform design */
  _preCache1271.set(key,c);
  while(_preCache1271.size>112) /* v1293 FPS2 cache */ /* v1292 FPS: reaction/defense cycle designs survive, no rebuild churn */ /* v1291 FPS avg3: composed designs survive swing/act/strike cycle, no rebuild churn */ /* v1290 FPS3: composed designs survive full swing/act cycle, no rebuild churn */ /* v1288 FPS2 */ /* v1276 quarter-step swing/act frames without cache churn */_preCache1271.delete(_preCache1271.keys().next().value);
  return c}
@@ -17233,14 +17233,14 @@ const _drawHero1257=drawHero;drawHero=function(alpha){alpha=1; /* v1286 live sem
  const state=dead?5:hit?4:attack?3:hero.moving?(hero.running?2:1):0 /* v1278 live walking fragmented: one walk body while moving, never alternate idle/walk cells */;
  const phase=hero.moving?hero.phase*6.283:T*2.2,bob=dead||hit?0:hero.moving?Math.abs(Math.sin(phase))*4:Math.sin(phase)*1.2;
  const actRaw=attack?Math.sin((1-hero.actionT/.45)*Math.PI):0;
- const _pose1276=window.__animFrames1297?window.__animFrames1297.pose27('hero',{dead,hit,hits:hit?1:0,attacking:attack,combo:attack?1:0,moving:hero.moving,running:hero.running,vx:hero.vx||0,vy:hero.vy||0,face:hero.face,cls:S.cls,hp:S.hp,max:(typeof maxHp==='function'?maxHp():S.hp),dir:hero.dir<0?'w':'e',knockDir:hero.dir<0?'e':'w'},hero.moving?hero.phase:T*.35,attack?1-hero.actionT/.45:undefined,typeof perfScale!=='undefined'&&perfScale<.62?18:60 /* v1282 FPS root: fpsNow was a function object from another module scope, so pose tier was always the slow tier; tier now follows the real perf scale without a per-frame stats sort */):(window.__animFrames1276?window.__animFrames1276.poseForHero({dead,hit,attack,attackProgress:attack?1-hero.actionT/.45:0,moving:hero.moving,running:hero.running,phase:hero.moving?hero.phase:T*.35,vx:hero.vx||0,vy:hero.vy||0,face:hero.face}):null); /* v1297 pose27 all-race/item-use/sprite-attack frames in real hero draw path; v1276 fallback */
+ const _pose1276=window.__animFrames1298?window.__animFrames1298.pose28('hero',{dead,hit,hits:hit?1:0,attacking:attack,combo:attack?1:0,moving:hero.moving,running:hero.running,vx:hero.vx||0,vy:hero.vy||0,face:hero.face,cls:S.cls,hp:S.hp,max:(typeof maxHp==='function'?maxHp():S.hp),dir:hero.dir<0?'w':'e',knockDir:hero.dir<0?'e':'w'},hero.moving?hero.phase:T*.35,attack?1-hero.actionT/.45:undefined,typeof perfScale!=='undefined'&&perfScale<.62?18:60 /* v1282 FPS root: fpsNow was a function object from another module scope, so pose tier was always the slow tier; tier now follows the real perf scale without a per-frame stats sort */):(window.__animFrames1276?window.__animFrames1276.poseForHero({dead,hit,attack,attackProgress:attack?1-hero.actionT/.45:0,moving:hero.moving,running:hero.running,phase:hero.moving?hero.phase:T*.35,vx:hero.vx||0,vy:hero.vy||0,face:hero.face}):null); /* v1298 pose28 proportions/gun/aura/depth frames in real hero draw path; v1276 fallback */
  const swing=_pose1276?Math.round(_pose1276.swingQ*2)/2: /* v1277 FPS: half-steps, half the precomposed rebuilds */(hero.moving?Math.round(Math.sin(hero.phase*6.283)*4)/4:0);
  const act=_pose1276?_pose1276.actQ:Math.round(actRaw*4)/4;
  equipVisual1257(); /* refresh equipment key before composing design */
  const design=precomposedHero1271(raceIdx,state,swing,act,dead);
  const cu=S.custom1257||{};
  const hs={'کوتاه':.92,'متوسط':1,'بلند':1.08,'غول‌پیکر':1.16}[cu.height]||1;
- const ws={'باریک':.94,'ورزشی':1,'پهن':1.07,'سنگین':1.12}[cu.build]||1;
+ const ws=Math.max(.98,{'باریک':.94,'ورزشی':1,'پهن':1.07,'سنگین':1.12}[cu.build]||1); /* v1298 narrow body root: build never squeezes mature body */
  const _shScale1276=_pose1276?Math.max(.55,_pose1276.shadowScale/.34):1;
  x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.10)';x.beginPath();x.ellipse(hero.x,hero.y+3,20*_shScale1276,5*_shScale1276,0,0,7); /* v1278 live black oval: soft small contact shadow only */ /* v1277 live black oval softened to contact shadow */x.fill();x.restore(); /* v1276 contact shadow tracks airborne lift */
  x.save();x.globalAlpha=1; /* v1275 reload transparent unstable root: whole character always opaque */
@@ -17434,7 +17434,7 @@ function buildCustom1257(){let el=$('customScreen1257');
  '<div class="cs-main"><div class="cs-rail">'+rail.map((r,i)=>'<button class="'+(i===0?'sel':'')+'" title="'+r[1]+'" onclick="document.querySelector(\'.cs-right\').scrollTop='+(i*180)+'">'+uiIcon1259(r[0],'#ffd75e')+'<small style="display:block;font-size:9px">'+r[1]+'</small></button>').join('')+'</div>'+
  '<div class="cs-center"><div class="cs-platform"></div>'+
  '<div class="cs-hero" style="'+raceBg1257(race,'716% 520%')+';transform:translateX(-50%) scaleX('+csFlip1257+') scale('+((cu.height==='غول‌پیکر'?1.12:cu.height==='کوتاه'?.88:1)*_sh1272.h)+') scaleX('+_sh1272.w+')"></div>'+
- '<div class="cs-equip">'+eq.filter(e=>!['ring1','ring2','amulet','badge'].includes(e.kind)).map(e=>{const v=itemVariant1261(e.id,e.kind==='weapon'?_sh1272.weapon:e.kind);const pos={helmet:'left:31%;top:0;width:38%;height:20%',armor:'left:24%;top:24%;width:52%;height:34%',cloak:'left:14%;top:16%;width:72%;height:58%;z-index:-1',gloves:'left:12%;top:42%;width:76%;height:20%',bracer:'left:12%;top:40%;width:76%;height:20%',boots:'left:22%;bottom:0;width:56%;height:20%',greaves:'left:22%;bottom:2%;width:56%;height:22%',weapon:'right:-14%;top:30%;width:62%;height:34%;transform:rotate('+(_cls1272==='gunner'?-18:14)+'deg)',offhand:'left:-10%;top:32%;width:44%;height:34%'}[e.kind]||'display:none';return '<span class="cs-eq1261" title="'+e.slot+'" style="'+pos+';background-image:url(assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[v.sheet])+(v.sheet.endsWith('5')||v.sheet==='r4'?'-v1265.webp?v=1297':v.sheet.endsWith('4')||v.sheet==='r3'?'-v1264.webp?v=1297':v.sheet.endsWith('3')||v.sheet==='r2'?'-v1263.webp?v=1297':v.sheet.endsWith('2')||v.sheet==='r'?'-v1262.webp?v=1297':'-v1261.webp?v=1297')+');background-position:'+(v.cell%8)*100/7+'% '+Math.floor(v.cell/8)*100/7+'%;filter:hue-rotate('+v.hue+'deg) saturate(1.12) drop-shadow(0 4px 6px #000)"></span>'}).join('')+'</div>'+
+ '<div class="cs-equip">'+eq.filter(e=>!['ring1','ring2','amulet','badge'].includes(e.kind)).map(e=>{const v=itemVariant1261(e.id,e.kind==='weapon'?_sh1272.weapon:e.kind);const pos={helmet:'left:31%;top:0;width:38%;height:20%',armor:'left:24%;top:24%;width:52%;height:34%',cloak:'left:14%;top:16%;width:72%;height:58%;z-index:-1',gloves:'left:12%;top:42%;width:76%;height:20%',bracer:'left:12%;top:40%;width:76%;height:20%',boots:'left:22%;bottom:0;width:56%;height:20%',greaves:'left:22%;bottom:2%;width:56%;height:22%',weapon:'right:-14%;top:30%;width:62%;height:34%;transform:rotate('+(_cls1272==='gunner'?-18:14)+'deg)',offhand:'left:-10%;top:32%;width:44%;height:34%'}[e.kind]||'display:none';return '<span class="cs-eq1261" title="'+e.slot+'" style="'+pos+';background-image:url(assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[v.sheet])+(v.sheet.endsWith('5')||v.sheet==='r4'?'-v1265.webp?v=1298':v.sheet.endsWith('4')||v.sheet==='r3'?'-v1264.webp?v=1298':v.sheet.endsWith('3')||v.sheet==='r2'?'-v1263.webp?v=1298':v.sheet.endsWith('2')||v.sheet==='r'?'-v1262.webp?v=1298':'-v1261.webp?v=1298')+');background-position:'+(v.cell%8)*100/7+'% '+Math.floor(v.cell/8)*100/7+'%;filter:hue-rotate('+v.hue+'deg) saturate(1.12) drop-shadow(0 4px 6px #000)"></span>'}).join('')+'</div>'+
  '<div class="cs-rotate"><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('back')+'</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+' چرخاندن</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+'</button></div></div>'+
  '<div class="cs-right">'+right+'</div></div>'+
  '<div class="cs-bottom"><span>'+uiIcon1259('feather','#ffd75e')+'</span><input id="csName1257" maxlength="20" placeholder="نام قهرمان…" value="'+escHtml(($('heroNameInput')||{}).value||S.heroName||'')+'">'+
