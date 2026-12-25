@@ -66,7 +66,7 @@ function storyState(){if(!S.story||typeof S.story!=='object'||Array.isArray(S.st
 const choices={};if(S.story.choices&&typeof S.story.choices==='object')
 for(let i=0;i<STORY.length;i++)if(S.story.choices[i]===0||S.story.choices[i]===1)choices[i]=S.story.choices[i];
 S.story.choices=choices;return S.story}
-const mailErr=e=>/v222|v358|schema cache|Could not find/.test(String(e&&e.message||e))?
+const mailErr=e=>/session token missing|jwt|unauthorized/i.test(String(e&&e.message||e))?(window.__relogin1261&&window.__relogin1261(),'نشستت تمام شده؛ با همان ایمیل دوباره وارد شو تا نامه باز شود. قهرمانت دست‌نخورده می‌ماند.'):/v222|v358|schema cache|Could not find/.test(String(e&&e.message||e))?
 'صندوق پستی موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.':String(e&&e.message||e).slice(0,120);
 window.__namedMail358={namedAttachment:true,escrow:true,soulShardBound:true};
 function mailNamedOptions(){const rows=Object.entries((S.loot&&S.loot.named)||{}).filter(([,q])=>q>0);window.__mailNamedKeys=rows.map(([n])=>n);return '<option value="-1">بدون غنیمت نام‌دار</option>'+rows.map(([n,q],i)=>'<option value="'+i+'">🎁 '+escHtml(n)+' — داری: '+fa(q)+'</option>').join('')} /* v358 named loot mail attachment, index avoids Persian name in option value */
