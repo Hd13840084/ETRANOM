@@ -117,8 +117,8 @@ in existing forge rows. No button, state or SQL. */
   const sourceMats=Object.entries(p.mats)
    .filter(([,v])=>q880(v,0,999999)>0);
   const sourceQty=sourceMats.reduce((a,[,v])=>a+q880(v,0,999999),0);
-  html+=row880('🦴','پوست خاکستر و غنیمت نام‌دار',
-   'پوست خاکستر: '+fa(q880(S.skin,0,999999))+
+  html+=row880('🦴','ماه‌سرا و غنیمت نام‌دار',
+   'ماه‌سرا: '+fa(q880(S.skin,0,999999))+
    ' — غنیمت نام‌دار: '+fa(named.length)+' گونه و مجموع '+
    fa(namedQty)+
    '<br>پوست برای افسون و آب‌دادن است؛ غنیمت نام‌دار نشان منطقه و افسون و آب‌دادن را می‌سازد و ارزان‌ترینش اول مصرف می‌شود.')+
@@ -182,7 +182,7 @@ in existing forge rows. No button, state or SQL. */
   const chance=cat?(cat.value>=150?95:cat.value>=50?85:75):0;
   const w=obj880(S.wear);
   return row880('🔮','افسون خاکستر',
-   '۳ پوست خاکستر، شانس ۶۵٪ حمله +۲؛ شکست پوست‌ها را می‌سوزاند.'+
+   '۳ ماه‌سرا، شانس ۶۵٪ حمله +۲؛ شکست پوست‌ها را می‌سوزاند.'+
    '<br>پوست تو: '+fa(q880(S.skin,0,999999))+
    ' — حمله دائمی: +'+fa(q880(S.atkBonus,0,5000))+
    ' از سقف ۵۰۰۰')+

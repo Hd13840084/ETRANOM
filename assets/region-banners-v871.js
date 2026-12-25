@@ -3,9 +3,10 @@
    material, kept in the existing bag and raised there for a small
    permanent collection bonus. No extra HUD button and no new SQL. */
 (function(){
+  const NAMES871=["ساعت‌برج", "جن‌بان", "سنجاب‌دژ", "زغال‌سپر", "درنا‌خور", "خرگوش‌پنجه‌دار", "پری‌چرنده", "آسمان‌دوان", "تباهی‌پیکار", "صدف‌گسترا"];
   function item871(r){
     const mat=REGION_LOOT[r-1];
-    return{id:'rb'+r,r,name:'پرچم '+REGIONS[r-1].name,icon:mat[1],
+    return{id:'rb'+r,r,name:NAMES871[r-1],icon:mat[1],
       matQty:8+r*2,hp:r*3,mp:r*2,atk:Math.floor(r/2),
       def:Math.floor(r/3)};
   }

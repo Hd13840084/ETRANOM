@@ -1,7 +1,7 @@
 [
   {
     "id": "burnt_wolf_pelt",
-    "name": "پوست گرگ سوخته",
+    "name": "انتقام‌تابان",
     "region_id": "burnt_forest",
     "tier": 1,
     "category": "crafting",
@@ -13,7 +13,7 @@
   },
   {
     "id": "ash_crow_feather",
-    "name": "پر کلاغ خاکستر",
+    "name": "برج‌درخشان",
     "region_id": "burnt_forest",
     "tier": 1,
     "category": "crafting",
@@ -25,7 +25,7 @@
   },
   {
     "id": "deadroot_fiber",
-    "name": "الیاف ریشه مرده",
+    "name": "مهتاب‌بان",
     "region_id": "burnt_forest",
     "tier": 1,
     "category": "crafting",
@@ -37,7 +37,7 @@
   },
   {
     "id": "emberwound_stinger",
-    "name": "نیش آتش‌زخم",
+    "name": "سحرگاه‌سرا",
     "region_id": "burnt_forest",
     "tier": 1,
     "category": "crafting",
@@ -49,7 +49,7 @@
   },
   {
     "id": "ashen_stalker_essence",
-    "name": "عصاره سایه‌بان شعله‌مرده",
+    "name": "بلبل‌زاد",
     "region_id": "burnt_forest",
     "tier": 1,
     "category": "crafting",
@@ -61,7 +61,7 @@
   },
   {
     "id": "ashroot_core",
-    "name": "هسته ریشه‌سالار",
+    "name": "رود‌نورد",
     "region_id": "burnt_forest",
     "tier": 1,
     "category": "leader_material",
@@ -73,7 +73,7 @@
   },
   {
     "id": "warden_bark_plate",
-    "name": "صفحه پوست ریشه‌سالار",
+    "name": "تباهی‌ماجراجو",
     "region_id": "burnt_forest",
     "tier": 1,
     "category": "leader_material",
@@ -85,7 +85,7 @@
   },
   {
     "id": "thorn_hide",
-    "name": "پوست روباه خارپوش",
+    "name": "آبشار‌ملکه",
     "region_id": "thorn_grove",
     "tier": 1,
     "category": "crafting",
@@ -97,7 +97,7 @@
   },
   {
     "id": "barbed_quill",
-    "name": "پر تیغ‌دار",
+    "name": "عقاب‌دیده‌بان",
     "region_id": "thorn_grove",
     "tier": 1,
     "category": "crafting",
@@ -109,7 +109,7 @@
   },
   {
     "id": "briar_sap",
-    "name": "شیره بیشه",
+    "name": "زمرد‌ریز",
     "region_id": "thorn_grove",
     "tier": 1,
     "category": "crafting",
@@ -121,7 +121,7 @@
   },
   {
     "id": "thorn_mandible",
-    "name": "آرواره خارخون",
+    "name": "شاهین‌تاب",
     "region_id": "thorn_grove",
     "tier": 1,
     "category": "crafting",
@@ -133,7 +133,7 @@
   },
   {
     "id": "bramble_heart",
-    "name": "قلب بیشه‌خار",
+    "name": "فیروزه‌ملکه",
     "region_id": "thorn_grove",
     "tier": 1,
     "category": "crafting",
@@ -145,7 +145,7 @@
   },
   {
     "id": "thorn_matriarch_blood",
-    "name": "خون مادر خارها",
+    "name": "سیب‌کاهن",
     "region_id": "thorn_grove",
     "tier": 1,
     "category": "leader_material",
@@ -157,7 +157,7 @@
   },
   {
     "id": "barbed_crown",
-    "name": "تاج تیغی",
+    "name": "رستگاری‌گرز",
     "region_id": "thorn_grove",
     "tier": 1,
     "category": "leader_material",
@@ -169,7 +169,7 @@
   },
   {
     "id": "ashstone_shard",
-    "name": "خرده‌سنگستر",
+    "name": "عسل‌خزنده",
     "region_id": "ash_hills",
     "tier": 1,
     "category": "crafting",
@@ -181,7 +181,7 @@
   },
   {
     "id": "cinder_beetle_shell",
-    "name": "پوسته سوسک",
+    "name": "مرغزار‌گرز",
     "region_id": "ash_hills",
     "tier": 1,
     "category": "crafting",
@@ -193,7 +193,7 @@
   },
   {
     "id": "grey_rockhide",
-    "name": "چرم سنگی",
+    "name": "پر‌نشان",
     "region_id": "ash_hills",
     "tier": 1,
     "category": "crafting",
@@ -205,7 +205,7 @@
   },
   {
     "id": "coal_moth_dust",
-    "name": "گرد زغالین",
+    "name": "سیاهگوش‌تاب",
     "region_id": "ash_hills",
     "tier": 1,
     "category": "crafting",
@@ -217,7 +217,7 @@
   },
   {
     "id": "slagfang_tooth",
-    "name": "دندان سنگی",
+    "name": "روح‌شکن",
     "region_id": "ash_hills",
     "tier": 1,
     "category": "crafting",
@@ -229,7 +229,7 @@
   },
   {
     "id": "cinder_colossus_core",
-    "name": "هسته غول اخگر",
+    "name": "تاک‌برج",
     "region_id": "ash_hills",
     "tier": 1,
     "category": "leader_material",
@@ -241,7 +241,7 @@
   },
   {
     "id": "basalt_plate",
-    "name": "صفحه بازالتی",
+    "name": "وال‌تابان",
     "region_id": "ash_hills",
     "tier": 1,
     "category": "leader_material",
@@ -253,7 +253,7 @@
   },
   {
     "id": "vardash_scale",
-    "name": "فلس ورداش",
+    "name": "ویرانی‌سپر",
     "region_id": "vardash_river",
     "tier": 1,
     "category": "crafting",
@@ -265,7 +265,7 @@
   },
   {
     "id": "river_reed_fiber",
-    "name": "الیاف نی رود",
+    "name": "تاک‌فرمانروا",
     "region_id": "vardash_river",
     "tier": 1,
     "category": "crafting",
@@ -277,7 +277,7 @@
   },
   {
     "id": "mudfin_tooth",
-    "name": "دندان گل‌ماهی",
+    "name": "ماه‌سوزان",
     "region_id": "vardash_river",
     "tier": 1,
     "category": "crafting",
@@ -289,7 +289,7 @@
   },
   {
     "id": "silver_gill",
-    "name": "آبشش نقره‌ای",
+    "name": "کفتار‌پاش",
     "region_id": "vardash_river",
     "tier": 1,
     "category": "crafting",
@@ -301,7 +301,7 @@
   },
   {
     "id": "current_pearl",
-    "name": "مروارید جریان",
+    "name": "کفتار‌کاهن",
     "region_id": "vardash_river",
     "tier": 1,
     "category": "crafting",
@@ -313,7 +313,7 @@
   },
   {
     "id": "river_hydra_scale",
-    "name": "فلس هیدرای رود",
+    "name": "موج‌بر",
     "region_id": "vardash_river",
     "tier": 1,
     "category": "leader_material",
@@ -325,7 +325,7 @@
   },
   {
     "id": "deepwater_essence",
-    "name": "جوهر ژرفاب",
+    "name": "یاس‌پیک",
     "region_id": "vardash_river",
     "tier": 1,
     "category": "leader_material",
@@ -337,7 +337,7 @@
   },
   {
     "id": "plainstalker_hide",
-    "name": "پوست دشت‌گرد",
+    "name": "دندان‌افروز",
     "region_id": "southern_plains",
     "tier": 1,
     "category": "crafting",
@@ -349,7 +349,7 @@
   },
   {
     "id": "sunhawk_feather",
-    "name": "پر شاهین آفتاب",
+    "name": "لاجورد‌دوان",
     "region_id": "southern_plains",
     "tier": 1,
     "category": "crafting",
@@ -361,7 +361,7 @@
   },
   {
     "id": "drygrass_fiber",
-    "name": "الیاف علف خشک",
+    "name": "شیر‌فرمانروا",
     "region_id": "southern_plains",
     "tier": 1,
     "category": "crafting",
@@ -373,7 +373,7 @@
   },
   {
     "id": "dusthorn",
-    "name": "شاخ غبار",
+    "name": "لاک‌پشت‌خزنده",
     "region_id": "southern_plains",
     "tier": 1,
     "category": "crafting",
@@ -385,7 +385,7 @@
   },
   {
     "id": "yellowfang_claw",
-    "name": "چنگال زرد",
+    "name": "خرس‌شمشیر",
     "region_id": "southern_plains",
     "tier": 1,
     "category": "crafting",
@@ -397,7 +397,7 @@
   },
   {
     "id": "plains_alpha_bone",
-    "name": "استخوان آلفای دشت",
+    "name": "خرس‌تاب",
     "region_id": "southern_plains",
     "tier": 1,
     "category": "leader_material",
@@ -409,7 +409,7 @@
   },
   {
     "id": "savanna_heart",
-    "name": "قلب ساوانا",
+    "name": "سیاهگوش‌گزنده",
     "region_id": "southern_plains",
     "tier": 1,
     "category": "leader_material",
@@ -421,7 +421,7 @@
   },
   {
     "id": "rune_dust",
-    "name": "گرد رون",
+    "name": "عنکبوت‌گسترا",
     "region_id": "rootbound_ruins",
     "tier": 1,
     "category": "crafting",
@@ -434,7 +434,7 @@
   },
   {
     "id": "rootstone_fragment",
-    "name": "تکه‌سنگ ریشه‌ای",
+    "name": "بلور‌پاش",
     "region_id": "rootbound_ruins",
     "tier": 1,
     "category": "crafting",
@@ -447,7 +447,7 @@
   },
   {
     "id": "ancient_thread",
-    "name": "نخ باستانی",
+    "name": "ابر‌بال‌دار",
     "region_id": "rootbound_ruins",
     "tier": 1,
     "category": "crafting",
@@ -460,7 +460,7 @@
   },
   {
     "id": "sealed_wax",
-    "name": "موم مهرشده",
+    "name": "آهو‌چین",
     "region_id": "rootbound_ruins",
     "tier": 1,
     "category": "crafting",
@@ -473,7 +473,7 @@
   },
   {
     "id": "memory_shard",
-    "name": "خرده‌یادمان",
+    "name": "پروانه‌شکن",
     "region_id": "rootbound_ruins",
     "tier": 1,
     "category": "crafting",
@@ -487,7 +487,7 @@
   },
   {
     "id": "rootbound_relic",
-    "name": "یادگار ریشه‌پوش",
+    "name": "اژدر‌چین",
     "region_id": "rootbound_ruins",
     "tier": 1,
     "category": "leader_material",
@@ -509,7 +509,7 @@
   },
   {
     "id": "old_guardian_seal",
-    "name": "مهر نگهبان کهن",
+    "name": "گرداب‌پیکار",
     "region_id": "rootbound_ruins",
     "tier": 1,
     "category": "leader_material",

@@ -4,7 +4,7 @@
 function houseStageMats(type,stage){
   const k=type*stage;
   return[{key:'wood',name:'🪵 چوب',n:6+k*2},{key:'stone',name:'🪨 سنگ',n:4+k},
-    {key:'skin',name:'🔥 پوست خاکستر',n:1+Math.floor(k/3)},
+    {key:'skin',name:'🔥 ماه‌سرا',n:1+Math.floor(k/3)},
     ...(stage>=4?[{key:'iron',name:'⛓️ آهن سرد',n:2+type}]:[]),
     ...(stage===5&&type>=15?[{key:'shard',name:'💎 تکه روح',n:1+Math.floor(type/5)}]:[])]}
 function matHave(key){if(key==='skin')return S.skin||0;

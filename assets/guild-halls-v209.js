@@ -13,22 +13,22 @@ async function guildHallRpc(fn,args){if(!supabase||!currentUser)throw new Error(
 const{data,error}=await supabase.rpc(fn,args);if(error)throw error;return data}
 function guildHallApply(r){if(r&&r.hall){restoreExtraState({guildHall:r.hall});save()} /* v383 server hall sanitized */if(r&&r.state&&typeof mktApply==='function')mktApply({state:r.state})}
 async function showGuildHalls(){const g=(typeof myGuild==='function')?myGuild():null;
-if(!g){openPanel('<h2>🏰 تالارهای خاکستر انجمن</h2><div class="sub">اول عضو یک انجمن شو؛ از پنل اجتماع انجمن بساز یا دعوت بپذیر. بعد تالارهای خاکستر انجمنت اینجا ساخته می‌شود: اعضا با سکه و پوست خاکستر پیوند روحی می‌سازند، رهبر تالارها را ارتقا می‌دهد و سرباز پژواکی از پژواک اعضا ساخته می‌شود.</div>'+closeBtn,'guildhalls');return}
+if(!g){openPanel('<h2>🏰 تالارهای خاکستر انجمن</h2><div class="sub">اول عضو یک انجمن شو؛ از پنل اجتماع انجمن بساز یا دعوت بپذیر. بعد تالارهای خاکستر انجمنت اینجا ساخته می‌شود: اعضا با سکه و ماه‌سرا پیوند روحی می‌سازند، رهبر تالارها را ارتقا می‌دهد و سرباز پژواکی از پژواک اعضا ساخته می‌شود.</div>'+closeBtn,'guildhalls');return}
 openPanel('<h2>🏰 تالارهای خاکستر «'+escHtml(g.name||'انجمن')+'»</h2><div class="sub">در حال خواندن از سرور…</div>','guildhalls');const tok486=panelToken486('guildhalls'); /* v492 guild-hall reply identity */
 try{const hall=await guildHallRpc('etranom_guild_hall_get_v209',{p_leader:g.leaderId,p_name:g.name||'انجمن'});
 if(accountCurrent502(tok486.user)){guildHallApply({hall});if(panelCurrent486(tok486))renderGuildHalls(g,S.guildHall)}} /* v503 stale guild-hall state dropped */
 catch(e){if(panelCurrent486(tok486))openPanel('<h2>🏰 تالارهای خاکستر انجمن</h2><div class="item">⚠️ '+escHtml(guildHallErr(e))+'</div>'+closeBtn,'guildhalls')}}
 function renderGuildHalls(g,h){const leader=currentUser&&g.leaderId===currentUser.id;
 let out='<h2>🏰 تالارهای خاکستر «'+escHtml(h.name||g.name||'انجمن')+'»</h2>';
-out+='<div class="sub">تالارها ساختمان معمولی نیستند؛ از پیوند روحی اعضا جان می‌گیرند. هر مشارکت سکه و پوست خاکستر پیوند روحی را ژرف‌تر می‌کند و سربازها پژواک خود اعضا هستند، نه سرباز مزدور.</div>';
-out+=IT+'💰 خزانه: 🪙 '+fa(h.treasuryCoins||0)+' — پوست خاکستر '+fa(h.treasurySkin||0)+'<br>💎 پیوند روحی اعضا: '+fa(h.soulLink||0)+' &nbsp; 🛡️ قدرت دفاع خاکستر: '+fa(h.power||0)+'<br>🌀 سرباز پژواکی: '+fa(h.soldiers||0)+' از '+fa(5+(h.echo||0)*5)+' &nbsp; 🏆 دفاع‌ها: '+fa(h.defenseWins||0)+' برد، '+fa(h.defenseLosses||0)+' باخت</div>';
+out+='<div class="sub">تالارها ساختمان معمولی نیستند؛ از پیوند روحی اعضا جان می‌گیرند. هر مشارکت سکه و ماه‌سرا پیوند روحی را ژرف‌تر می‌کند و سربازها پژواک خود اعضا هستند، نه سرباز مزدور.</div>';
+out+=IT+'💰 خزانه: 🪙 '+fa(h.treasuryCoins||0)+' — ماه‌سرا '+fa(h.treasurySkin||0)+'<br>💎 پیوند روحی اعضا: '+fa(h.soulLink||0)+' &nbsp; 🛡️ قدرت دفاع خاکستر: '+fa(h.power||0)+'<br>🌀 سرباز پژواکی: '+fa(h.soldiers||0)+' از '+fa(5+(h.echo||0)*5)+' &nbsp; 🏆 دفاع‌ها: '+fa(h.defenseWins||0)+' برد، '+fa(h.defenseLosses||0)+' باخت</div>';
 for(const[id,k]of Object.entries(GUILD_HALLS)){const lv=h[id]||0,costC=150*(lv+1)*(lv+1),costS=3*(lv+1);
-out+=IT+k.icon+' <b>'+k.name+'</b> — سطح '+fa(lv)+' از ۱۰<br>'+k.desc+(lv<10?'<br>ارتقا: 🪙 '+fa(costC)+' و پوست خاکستر '+fa(costS)+' از خزانه':' — بالاترین سطح');
+out+=IT+k.icon+' <b>'+k.name+'</b> — سطح '+fa(lv)+' از ۱۰<br>'+k.desc+(lv<10?'<br>ارتقا: 🪙 '+fa(costC)+' و ماه‌سرا '+fa(costS)+' از خزانه':' — بالاترین سطح');
 if(leader&&lv<10)out+='<div class="row"><button class="btn gold" onclick="upgradeGuildHall(\''+id+'\')">⬆️ ارتقای '+k.name+'</button></div>';
 out+='</div>'}
 const cat357=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
 if(cat357)out+='<div class="row"><button class="btn gold" onclick="contributeGuildNamed()">🎁 پیشکش «'+escHtml(cat357.name)+'» به تالارها — پیوند روحی +۱۵ (ارزان‌ترین غنیمت نام‌دارت؛ گران‌تر دست نمی‌خورد)</button></div>';
-out+='<div class="row"><button class="btn gold" onclick="contributeGuildHall(100,0)">💰 مشارکت 🪙 ۱۰۰ — پیوند روحی +۱۰</button>'+BTN+'contributeGuildHall(0,5)">🦴 مشارکت ۵ پوست خاکستر — پیوند +۱۰</button></div>';
+out+='<div class="row"><button class="btn gold" onclick="contributeGuildHall(100,0)">💰 مشارکت 🪙 ۱۰۰ — پیوند روحی +۱۰</button>'+BTN+'contributeGuildHall(0,5)">🦴 مشارکت ۵ ماه‌سرا — پیوند +۱۰</button></div>';
 if(leader)out+='<div class="row"><button class="btn gold" onclick="trainEchoSoldiers(1)">🌀 ساخت سرباز پژواکی — 🪙 ۴۰ و ۱ پوست از خزانه</button>'+BTN+'trainEchoSoldiers(5)">🌀 ساخت ۵ سرباز پژواکی</button></div>';
 out+=guildRaidHtml();out+='<div class="row"><button class="btn" onclick="guildHallDefense()">🌋 دفاع خاکستر امروز — رویارویی با '+(guildRaidDef()?guildRaidDef().name:'موج خاکستر')+'</button></div>';
 if(!leader)out+='<div class="sub">ارتقا و ساخت سرباز با رهبر انجمن است؛ تو با مشارکت پیوند روحی را ژرف‌تر می‌کنی.</div>';
@@ -41,7 +41,7 @@ function contributeGuildHall(coins,skin){if(!((coins===100&&skin===0)||(coins===
 const _h=S.guildHall||{};if(coins>0&&(_h.treasuryCoins||0)>=999999999&&(_h.soulLink||0)>=1000000)return toast('خزانه و پیوند روحی به سقف رسیده‌اند؛ مشارکت هدر نمی‌رود.'); /* v433 guild-hall waste guards */
 if(skin>0&&(_h.treasurySkin||0)>=999999&&(_h.soulLink||0)>=1000000)return toast('خزانه و پیوند روحی به سقف رسیده‌اند؛ مشارکت هدر نمی‌رود.');
 if(coins>0&&S.coins<coins)return toast('سکه کافی نداری.');
-if(skin>0&&S.skin<skin)return toast('پوست خاکستر کافی نداری.');
+if(skin>0&&S.skin<skin)return toast('ماه‌سرا کافی نداری.');
 const soulBefore=(S.guildHall&&S.guildHall.soulLink)||0;guildHallAct('etranom_guild_hall_contribute_v209',{p_leader:g.leaderId,p_coins:coins,p_skin:skin},()=>'💎 مشارکت ثبت شد؛ پیوند روحی +'+fa(Math.max(0,((S.guildHall&&S.guildHall.soulLink)||0)-soulBefore))+'.')} /* v538 contribution soul actual near cap */
 function upgradeGuildHall(id){if(!GUILD_HALLS[id])return toast('این تالار وجود ندارد.');const g=myGuild();if(!g)return toast('عضو انجمن نیستی.');if(S.guildHall&&(S.guildHall[id]||0)>=10)return toast('این تالار به بالاترین سطح رسیده است.'); /* v402 hall id guard */
 const lvBefore=(S.guildHall&&S.guildHall[id])||0;guildHallAct('etranom_guild_hall_upgrade_v209',{p_leader:g.leaderId,p_hall:id},()=>GUILD_HALLS[id].icon+' '+GUILD_HALLS[id].name+' سطح '+fa((S.guildHall&&S.guildHall[id])||lvBefore)+' شد'+(((S.guildHall&&S.guildHall[id])||0)>lvBefore?'.':'؛ سطحی افزوده نشد.'))} /* v539 hall upgrade actual level */

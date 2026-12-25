@@ -2,9 +2,9 @@
    Distinct: professions remember ash — mastery raises ash-bond and depth,
    achievements are claimed from real counters, never from a static list. */
 const PROFESSIONS={
-herb:['🌿','گیاه‌شناس خاکستر','معجون جان می‌سازد'],
+herb:['🌿','گیاه‌شناس خاکستر','غبار‌ملکه می‌سازد'],
 mine:['⛏️','معدن‌کار خاکستر','مادهٔ نام‌دار منطقهٔ سطح تو را می‌آورد'],
-hunt:['🏹','شکاربان خاکستر','پوست خاکستر می‌آورد'],
+hunt:['🏹','شکاربان خاکستر','ماه‌سرا می‌آورد'],
 fish:['🎣','ماهیگیر خاکستر','از آب‌های اترانوم جان و مانا برمی‌گرداند'],
 smith:['🔨','آهنگر خاکستر','لبه سلاح را تیز می‌کند'],
 scribe:['📜','کاتب پژواک','تجربه و پیوند خاکستر می‌دهد']};
@@ -76,10 +76,10 @@ function doProfession(k){const p=profState(),pr=p[k];if(!pr)return toast('این
 if(S.profVigor<20)return toast('⚡ توان حرفه کم است؛ با گذر زمان برمی‌گردد.');
 if(pr.lv>=ACH_CAPS374.profLv){const _mr=Math.min(10,Math.ceil(S.lv/10)),_full={herb:(S.pot||0)>=9999,mine:((S.loot&&S.loot['r'+_mr])||0)>=999999,hunt:(S.skin||0)>=999999,fish:S.hp>=maxHp()&&S.mp>=maxMp(),smith:(S.atkBonus||0)>=5000,scribe:S.lv>=100&&(S.xp||0)>=1000000&&(S.ashBond||0)>=100000 /* v545 scribe guard uses xp cap */}[k];if(_full)return toast('این حرفه و محصولش کامل‌اند؛ توان حرفه هدر نمی‌رود.')} /* v430 profession waste guard */
 S.profVigor-=20;pr.xp=Math.min(ACH_CAPS374.profXp,pr.xp+25);let msg='';
-if(k==='herb'){const _g=Math.min(1,Math.max(0,9999-(S.pot||0)));S.pot=Math.min(9999,(S.pot||0)+_g);msg='🧪 معجون جان +'+fa(_g)} /* v451 honest profession output */
+if(k==='herb'){const _g=Math.min(1,Math.max(0,9999-(S.pot||0)));S.pot=Math.min(9999,(S.pot||0)+_g);msg='🧪 غبار‌ملکه +'+fa(_g)} /* v451 honest profession output */
 else if(k==='mine'){if(!S.loot)S.loot={};const r=Math.min(10,Math.ceil(S.lv/10));
 const _g=Math.min(2,Math.max(0,999999-(S.loot['r'+r]||0)));S.loot['r'+r]=Math.min(999999,(S.loot['r'+r]||0)+_g);msg=REGION_LOOT[r-1][1]+' '+REGION_LOOT[r-1][0]+' از '+REGIONS[r-1].name+' +'+fa(_g)}
-else if(k==='hunt'){const _g=Math.min(2,Math.max(0,999999-(S.skin||0)));S.skin=Math.min(999999,(S.skin||0)+_g);msg='🦴 پوست خاکستر +'+fa(_g)}
+else if(k==='hunt'){const _g=Math.min(2,Math.max(0,999999-(S.skin||0)));S.skin=Math.min(999999,(S.skin||0)+_g);msg='🦴 ماه‌سرا +'+fa(_g)}
 else if(k==='fish'){const _hg=Math.max(0,maxHp()-S.hp),_mg=Math.max(0,maxMp()-S.mp);S.hp=maxHp();S.mp=maxMp();msg='🎣 جان +'+fa(Math.round(_hg))+' و مانا +'+fa(Math.round(_mg))} /* v528 honest fishing restore */
 else if(k==='smith'){const _g=Math.min(1,Math.max(0,5000-(S.atkBonus||0)));S.atkBonus=Math.min(5000,(S.atkBonus||0)+_g); /* v393/v451 honest profession output */msg='🔨 حمله +'+fa(_g)+' برای همیشه'}
 else{const _g=Math.min(1,Math.max(0,100000-(S.ashBond||0)));S.ashBond=Math.min(100000,(S.ashBond||0)+_g);const _xg=gainXp(40);msg='📜 تجربه +'+fa(_xg)+' و پیوند خاکستر +'+fa(_g)} /* v528 honest scribe xp */

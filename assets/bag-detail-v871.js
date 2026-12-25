@@ -46,6 +46,9 @@
     return parts.length?'مقایسه با پوشیده: '+parts.join(' — ')
       :'مقایسه با پوشیده: آمار برابر است.';
   }
+  const NAMES871G={"1-weapon": "آتش‌پیشوا فیروزه‌دار", "1-armor": "آتش‌پیشوا پیمان‌افروز", "1-charm": "آتش‌پیشوا مرمر‌تبر", "2-weapon": "دود‌فروزان شقایق‌بال‌دار", "2-armor": "دود‌فروزان روح‌نشان", "2-charm": "دود‌فروزان سحابی‌بان", "3-weapon": "نخ‌شهر دیو‌بال‌دار", "3-armor": "نخ‌شهر نیزار‌دیده‌بان", "3-charm": "نخ‌شهر جوانه‌ملکه", "4-weapon": "زیتون‌زاد گل‌پرنده", "4-armor": "زیتون‌زاد اسب‌پیک", "4-charm": "زیتون‌زاد شکوفایی‌گزنده", "5-weapon": "آهن‌سپر گدازه‌گشا", "5-armor": "آهن‌سپر ماهی‌سرا", "5-charm": "آهن‌سپر دروازه‌سوزان", "6-weapon": "چنگال‌افروز کلاغ‌شاخ‌دار", "6-armor": "چنگال‌افروز کرم‌رزم", "6-charm": "چنگال‌افروز زیتون‌بر", "7-weapon": "یاس‌پاش میوه‌زاد", "7-armor": "یاس‌پاش کرکس‌دژ", "7-charm": "یاس‌پاش غول‌گرز", "8-weapon": "پر‌سفیر جوجه‌تیغی‌دوان", "8-armor": "پر‌سفیر انتقام‌رو", "8-charm": "پر‌سفیر دم‌خزنده", "9-weapon": "قنات‌دوان مهر‌تاب", "9-armor": "قنات‌دوان ققنوس‌تبر", "9-charm": "قنات‌دوان کرکس‌سردار", "10-weapon": "خاک‌گاه شیر‌چین", "10-armor": "خاک‌گاه برف‌چین", "10-charm": "خاک‌گاه زغال‌نیش‌دار"};
+  const NAMES871E=["قلب‌گسترا", "ماهی‌پرور", "نرگس‌دیده‌بان", "آهن‌گسترا", "سنگ‌پرنده", "گلزار‌زاد", "غبار‌تبر", "ابسیدین‌دار", "ساحل‌پیشوا", "جغد‌گشا"];
+  const NAMES871B=["ساعت‌برج", "جن‌بان", "سنجاب‌دژ", "زغال‌سپر", "درنا‌خور", "خرگوش‌پنجه‌دار", "پری‌چرنده", "آسمان‌دوان", "تباهی‌پیکار", "صدف‌گسترا"];
   function regionGear871(r,slot){
     const mat=REGION_LOOT[r-1],reg=REGIONS[r-1];
     const base={id:'rg'+r+'-'+slot,r,slot,
@@ -55,24 +58,24 @@
       matQty:slot==='charm'?4+r*2:6+r*3,
       bossDrop:slot==='charm'&&typeof livingMonsterDef==='function'?
         ((livingMonsterDef(r,5,9)||{}).drop||''):''};
-    if(slot==='weapon')return{...base,name:'سلاح '+mat[0],
+    if(slot==='weapon')return{...base,name:NAMES871G[r+'-weapon'],
       stats:{atk:2+r*2,def:Math.floor(r/2),hp:r*4,mp:r*2,
         crit:r>=6?1:0}};
-    if(slot==='armor')return{...base,name:'زره '+mat[0],
+    if(slot==='armor')return{...base,name:NAMES871G[r+'-armor'],
       stats:{atk:Math.floor(r/3),def:2+r*2,hp:r*10,mp:r*2,
         dodge:r>=7?1:0}};
-    return{...base,name:'نشان '+reg.name,
+    return{...base,name:NAMES871G[r+'-charm'],
       stats:{atk:r,def:r,hp:r*6,mp:r*5,crit:r>=5?1:0,
         dodge:r>=8?1:0}};
   }
   function elixir871(r){
     const mat=REGION_LOOT[r-1];
-    return{id:'re'+r,r,name:'اکسیر '+mat[0],icon:mat[1],
+    return{id:'re'+r,r,name:NAMES871E[r-1],icon:mat[1],
       matQty:2+r,hpPct:25+r*3,mpPct:20+r*3};
   }
   function banner871(r){
     const mat=REGION_LOOT[r-1];
-    return{id:'rb'+r,r,name:'پرچم '+REGIONS[r-1].name,icon:mat[1],
+    return{id:'rb'+r,r,name:NAMES871B[r-1],icon:mat[1],
       matQty:8+r*2,stats:{hp:r*3,mp:r*2,atk:Math.floor(r/2),
         def:Math.floor(r/3)}};
   }
@@ -251,7 +254,7 @@
           :'دستورهای ساخت منبع جنگل سوخته')+'</div>';
     }
     if(q871(S.skin)){types++;totalQty+=q871(S.skin);
-      html+=IT+'🦴 <b>پوست خاکستر</b> ×'+fa(q871(S.skin))+
+      html+=IT+'🦴 <b>ماه‌سرا</b> ×'+fa(q871(S.skin))+
         '<br>منبع: فواره کریستال و دراپ‌ها'+
         '<br>کاربرد: ساخت و افسون در کوره، آب‌دادن خاکستر، '+
         'فروش به رن (هرکدام 🪙 ۳۵)</div>';}
@@ -295,7 +298,7 @@
   function consumablesHtml871(){
     let html='',types=0,totalQty=0;
     if(q871(S.pot)){types++;totalQty+=q871(S.pot);
-      html+=IT+'🧪 <b>معجون جان</b> ×'+fa(q871(S.pot))+
+      html+=IT+'🧪 <b>غبار‌ملکه</b> ×'+fa(q871(S.pot))+
         '<br>مصرفی — جان را برمی‌گرداند؛ در نبرد هم از دکمه معجون '+
         'روی صفحه خورده می‌شود.'+
         '<br>منبع: دراپ هیولا و خرید از درمانگاه نارا'+
@@ -303,7 +306,7 @@
         'onclick="drink()">🧪 خوردن معجون</button></div></div>';}
     const skyScrolls=(S.sky1233&&Math.floor(S.sky1233.scrolls))||0;
     if(skyScrolls>0){types++;totalQty+=skyScrolls;
-      html+=IT+'📜 <b>طومار انتقال آسمانی</b> ×'+fa(skyScrolls)+
+      html+=IT+'📜 <b>هاگ‌درنده</b> ×'+fa(skyScrolls)+
         '<br>مصرفی — هنگام پیداشدن جزیرهٔ آسمانی، از هرجا به جزیره صعود می‌کنی؛ هر بار استفاده دقیقاً یکی مصرف می‌شود. بیرون از زمان پیداشدن مصرف نمی‌شود.'+
         '<br>منبع: هم‌نوا شدن با حلقه‌های سنگی و گرفتن از حلقهٔ بیدار در هر پیداشدن'+
         '<div class="row"><button class="btn gold" '+

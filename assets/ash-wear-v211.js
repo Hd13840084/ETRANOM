@@ -26,12 +26,12 @@ out+=IT+'🛡️ زره: دوام '+fa(w.armor)+' از ۱۰۰ — قدرت ×'+f
 const cat356=typeof cheapestNamedLoot==='function'?cheapestNamedLoot():null;
 if(cat356)out+=IT+'🎁 <b>آب‌دادن با غنیمت نام‌دار</b> — ارزان‌ترین غنیمتت «'+escHtml(cat356.name)+'» (ارزش نزد رن 🪙 '+fa(cat356.value)+'، داری '+fa(cat356.qty)+') در آب‌دادن می‌سوزد و لبهٔ حمله +۳ برای '+fa(namedTemperRounds(cat356.value))+' دور می‌دهد؛ غنیمت گران‌تر دست نمی‌خورد.'+'<div class="row"><button class="btn gold" onclick="temperNamedGear()">🎁 آب‌دادن با '+escHtml(cat356.name)+'</button></div></div>';
 out+=IT+'🔥 آب‌دادن خاکستر: لبهٔ موقت حمله +۳ برای '+fa(w.temper)+' دور نبرد'+
-'<div class="row"><button class="btn" onclick="temperGear()">🔥 آب‌دادن — 🪙 ۶۰ و ۲ پوست خاکستر، لبه +۱۰ دور</button></div></div>';
+'<div class="row"><button class="btn" onclick="temperGear()">🔥 آب‌دادن — 🪙 ۶۰ و ۲ ماه‌سرا، لبه +۱۰ دور</button></div></div>';
 openPanel(out+closeBtn)}
 function repairGear(k){if(k!=='weapon'&&k!=='armor')return toast('این تجهیزات برای تعمیر وجود ندارد.'); /* v452 repair feedback */const w=wearState();if(w[k]>=100) /* v399 repair key guard, no NaN coins */return toast('تعمیر لازم ندارد؛ دوام کامل است.');
 const cost=repairCost(w[k]);if(S.coins<cost)return toast('سکه کافی نیست؛ تعمیر 🪙 '+fa(cost)+' می‌خواهد.');
 S.coins-=cost;w[k]=100;hud();save();wearSync();beep(880);toast('🔨 تعمیر شد؛ دوام کامل.');showWear()}
-function temperGear(){const w=wearState();if(w.temper>=500)return toast('لبهٔ سلاح به سقف رسیده؛ سکه و پوست هدر نمی‌رود.'); /* v421 temper cap guard */ if(S.coins<60||S.skin<2)return toast('آب‌دادن خاکستر 🪙 ۶۰ و ۲ پوست خاکستر می‌خواهد.');
+function temperGear(){const w=wearState();if(w.temper>=500)return toast('لبهٔ سلاح به سقف رسیده؛ سکه و پوست هدر نمی‌رود.'); /* v421 temper cap guard */ if(S.coins<60||S.skin<2)return toast('آب‌دادن خاکستر 🪙 ۶۰ و ۲ ماه‌سرا می‌خواهد.');
 S.coins-=60;S.skin-=2;const _rg=Math.min(10,Math.max(0,500-w.temper));w.temper=Math.min(500,w.temper+_rg);hud();save();wearSync();beep(990);
 toast('🔥 سلاح در خاکستر آب داده شد؛ حمله +۳ برای '+fa(_rg)+' دور نبرد افزوده شد.');showWear()} /* v452 honest temper rounds */
 

@@ -5,6 +5,7 @@
    No extra HUD button and no new SQL. */
 (function(){
   const SLOTS868=['weapon','armor','charm'];
+  const NAMES868={"1-weapon": "آتش‌پیشوا فیروزه‌دار", "1-armor": "آتش‌پیشوا پیمان‌افروز", "1-charm": "آتش‌پیشوا مرمر‌تبر", "2-weapon": "دود‌فروزان شقایق‌بال‌دار", "2-armor": "دود‌فروزان روح‌نشان", "2-charm": "دود‌فروزان سحابی‌بان", "3-weapon": "نخ‌شهر دیو‌بال‌دار", "3-armor": "نخ‌شهر نیزار‌دیده‌بان", "3-charm": "نخ‌شهر جوانه‌ملکه", "4-weapon": "زیتون‌زاد گل‌پرنده", "4-armor": "زیتون‌زاد اسب‌پیک", "4-charm": "زیتون‌زاد شکوفایی‌گزنده", "5-weapon": "آهن‌سپر گدازه‌گشا", "5-armor": "آهن‌سپر ماهی‌سرا", "5-charm": "آهن‌سپر دروازه‌سوزان", "6-weapon": "چنگال‌افروز کلاغ‌شاخ‌دار", "6-armor": "چنگال‌افروز کرم‌رزم", "6-charm": "چنگال‌افروز زیتون‌بر", "7-weapon": "یاس‌پاش میوه‌زاد", "7-armor": "یاس‌پاش کرکس‌دژ", "7-charm": "یاس‌پاش غول‌گرز", "8-weapon": "پر‌سفیر جوجه‌تیغی‌دوان", "8-armor": "پر‌سفیر انتقام‌رو", "8-charm": "پر‌سفیر دم‌خزنده", "9-weapon": "قنات‌دوان مهر‌تاب", "9-armor": "قنات‌دوان ققنوس‌تبر", "9-charm": "قنات‌دوان کرکس‌سردار", "10-weapon": "خاک‌گاه شیر‌چین", "10-armor": "خاک‌گاه برف‌چین", "10-charm": "خاک‌گاه زغال‌نیش‌دار"};
   const SLOT_FA868={weapon:'سلاح منطقه',armor:'زره منطقه',charm:'نشان منطقه'};
   const SLOT_ICON868={weapon:'⚔️',armor:'🛡️',charm:'🔮'};
   function item868(r,slot){
@@ -13,11 +14,11 @@
       matQty:slot==='charm'?4+r*2:6+r*3,
       bossDrop:slot==='charm'&&typeof livingMonsterDef==='function'?
         ((livingMonsterDef(r,5,9)||{}).drop||''):''};
-    if(slot==='weapon')return{...base,name:'سلاح '+mat[0],
+    if(slot==='weapon')return{...base,name:NAMES868[r+'-weapon'],
       atk:2+r*2,def:Math.floor(r/2),hp:r*4,mp:r*2,crit:r>=6?1:0,dodge:0};
-    if(slot==='armor')return{...base,name:'زره '+mat[0],
+    if(slot==='armor')return{...base,name:NAMES868[r+'-armor'],
       atk:Math.floor(r/3),def:2+r*2,hp:r*10,mp:r*2,crit:0,dodge:r>=7?1:0};
-    return{...base,name:'نشان '+reg.name,atk:r,def:r,hp:r*6,mp:r*5,
+    return{...base,name:NAMES868[r+'-charm'],atk:r,def:r,hp:r*6,mp:r*5,
       crit:r>=5?1:0,dodge:r>=8?1:0};
   }
   function all868(){const out=[];for(let r=1;r<=10;r++)

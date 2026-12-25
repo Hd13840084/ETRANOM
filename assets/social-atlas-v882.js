@@ -135,7 +135,7 @@ existing rows and physical places. No button, state or SQL. */
   const halls=typeof GUILD_HALLS!=='undefined'?GUILD_HALLS:{};
   let html=row882('🏰','تالارهای خاکستر انجمن',
    guild.members.length?'انجمن «'+esc882(guild.name||'انجمن')+'» — خزانه 🪙 '+
-    fa(q882(hall.treasuryCoins,0,999999999))+' و پوست خاکستر '+
+    fa(q882(hall.treasuryCoins,0,999999999))+' و ماه‌سرا '+
     fa(q882(hall.treasurySkin,0,999999))+
     '<br>پیوند روحی: '+fa(q882(hall.soulLink,0,1000000))+
     ' — قدرت دفاع: '+fa(q882(hall.power,0,1000000))+
@@ -179,7 +179,7 @@ existing rows and physical places. No button, state or SQL. */
   }
   html+=row882('🦊','قانون هم‌روح',
    'فقط یک هم‌روح داری؛ دنبالت راه می‌رود و هر ۳ دور نبرد خودش عمل می‌کند.'+
-   '<br>خوراک پوست خاکستر پیوند +۳، ماده منطقه +۲ و غنیمت نام‌دار +۳ می‌دهد؛ در پیوند ۳۰۰ خوراک هدر نمی‌رود.');
+   '<br>خوراک ماه‌سرا پیوند +۳، ماده منطقه +۲ و غنیمت نام‌دار +۳ می‌دهد؛ در پیوند ۳۰۰ خوراک هدر نمی‌رود.');
   const mounts=mounts882();
   for(const [id,def] of Object.entries(mounts.defs))
    html+=row882(def[0],esc882(def[1]),

@@ -3,9 +3,10 @@
    in the existing bag and drunk there for scaled HP and MP. No extra
    HUD button and no new SQL. */
 (function(){
+  const NAMES870=["قلب‌گسترا", "ماهی‌پرور", "نرگس‌دیده‌بان", "آهن‌گسترا", "سنگ‌پرنده", "گلزار‌زاد", "غبار‌تبر", "ابسیدین‌دار", "ساحل‌پیشوا", "جغد‌گشا"];
   function item870(r){
     const mat=REGION_LOOT[r-1];
-    return{id:'re'+r,r,name:'اکسیر '+mat[0],icon:mat[1],
+    return{id:'re'+r,r,name:NAMES870[r-1],icon:mat[1],
       matQty:2+r,hpPct:25+r*3,mpPct:20+r*3};
   }
   function state870(){

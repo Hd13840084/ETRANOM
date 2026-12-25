@@ -9,9 +9,7 @@ const OUT_W=20480,OUT_H=8108;
 const DISTRICTS=[['جنگل و دریاچه','#2e5d3a'],['آبشار و باغ','#3a6d4a'],['تپه و معدن','#5d5a4a'],
 ['خرابه و غار','#4a4a55'],['دشت و مزرعه','#7a7a3a'],['ساحل و اسکله','#3a6d7a'],
 ['رود و آسیاب','#3a7a6d'],['برج دیده‌بانی','#4a5d3a'],['باغ نورانی','#4a3a6d'],['تاج خاکستر','#6d5a2e']];
-const HOUSE_TYPES=['کلبه چوبی','کلبه سنگی','خانه روستایی','خانه باغی','خانه کنار رود',
-'خانه دوطبقه','خانه آجری','خانه جنگلی','خانه ساحلی','خانه تپه‌ای','عمارت چوبی','عمارت سنگی',
-'خانه برج‌دار','ویلای باغ','عمارت اشرافی','قلعه کوچک','دژ خاکستر','قصر باغ','قصر سلطنتی','قصر تاج خاکستر'];
+const HOUSE_TYPES=["ابر‌دوان", "یاقوت‌گسترا", "روباه‌نشان", "یاقوت‌رو", "راسو‌سپر", "دریا‌راهب", "لاجورد‌گرد", "قمر‌نیش‌دار", "حلزون‌ملکه", "قناری‌ماجراجو", "شیشه‌دژ", "ماه‌دوان", "طاووس‌نیزه", "گرداب‌گرد", "آبادی‌سوزان", "آبادی‌شهر", "گرانیت‌تابان", "وزغ‌خزنده", "فلس‌ملکه", "سایه‌سفیر"];
 const houseAtlas=loadPlate(new Image(),'assets/house-types-20-v217.webp');
 let outsidePlots=[],outsideLoaded=false;
 function districtRect(d){const col=(d-1)%5,row=Math.floor((d-1)/5);
@@ -101,7 +99,7 @@ if(t<20)h+='<div class="row"><button class="btn" onclick="upgradeHouse()">⬆️
 else h+='<div class="sub">👑 قصر تاج خاکستر؛ بالاتر از این نیست.</div>'}
 else if(myPlot())h+='<div class="sub">این قطعه خالی است، ولی تو در '+DISTRICTS[myPlot().district-1][0]+' قطعه '+plotFa959(myPlot().district,myPlot().plot)+' از ۱۰ داری؛ هر بازیکن یک قطعه.</div>';
 else{h+='<div class="sub">قطعه خالی است. با کلبهٔ چوبی شروع کن و در همان قطعه تا قصر تاج خاکستر ارتقا بده.</div>';
-h+='<div class="row"><button class="btn gold" onclick="claimPlot('+d+','+p+')">🏠 گرفتن قطعه و ساخت کلبه چوبی — 🪙 '+fa(houseCost(1))+'</button></div>'}
+h+='<div class="row"><button class="btn gold" onclick="claimPlot('+d+','+p+')">🏠 گرفتن قطعه و ساخت ابر‌دوان — 🪙 '+fa(houseCost(1))+'</button></div>'}
 openPanel(h+closeBtn)}
 async function claimPlot(d,p){if(!isCanonicalPlot959(d,p))
 return toast('این زمین فعلاً فعال نیست؛ هر منطقه ۱۰ زمین فعال دارد.');

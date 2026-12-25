@@ -3,8 +3,7 @@
    2-3 jobs from collected stats, 20-level lock; mirror boss = you +10%;
    soul weapon upgrades every 500 souls; cursed gear 50 battles then breaks
    destroying 10% of a random bonus; skill stones from bosses, fusion. */
-const TOWER_ITEMS=[['⚔️','تیغه قدرت','str'],['🌀','چکمه چابکی','agi'],['🔮','گوی هوش','int'],
-['✨','مهر اراده','spi'],['❤️','قلب بنیه','vit'],['🎯','چشم دقت','acc'],['💨','باد سرعت','spd'],['🍀','سکه شانس','luk']];
+const TOWER_ITEMS=[['⚔️','نیزار‌زار','str'],['🌀','لاک‌پشت‌پادشاه','agi'],['🔮','کویر‌تاب','int'],['✨','سرو‌جوشان','spi'],['❤️','یوز‌پرور','vit'],['🎯','سایه‌شکن','acc'],['💨','ساعت‌پیشوا','spd'],['🍀','ستاره‌زائر','luk']];
 function towerState(){if(!S.tower||typeof S.tower!=='object')S.tower={floor:0,stats:{},lockUntil:0,choices:null};
 const t=S.tower;t.floor=Math.max(0,Math.min(10,Math.floor(t.floor)||0));
 t.lockUntil=Math.max(0,Math.min(100,Math.floor(t.lockUntil)||0)); /* v423 lock capped at level cap 100 */

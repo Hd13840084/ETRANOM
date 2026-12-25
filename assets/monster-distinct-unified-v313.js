@@ -47,7 +47,7 @@
     def.variant=0;
     if(slot>=4&&slot<8){
       def.name=extraNames[r][(zi-1)*4+(slot-4)];
-      def.drop='نشان '+def.name;
+      def.drop=EXTRA_DROPS1246[(r-1)*20+(zi-1)*4+(slot-4)];
     }
     return def;
   };
