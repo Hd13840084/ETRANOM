@@ -291,6 +291,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [1024,1120],[700,980],[1350,980],[760,1420],[1290,1420]];
       const home1214=homes1214[i%homes1214.length];
       cx=home1214[0];cy=home1214[1]}
+    if(r===8&&zi===1){/* v1215 Lava Bridge homes on open
+        banks: entrance/bridge aprons/north shore, never lava,
+        bridge, ash trees, obsidian rocks, fire crystals,
+        lanterns, vents or landmark footprints */
+      const homes1215=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,1280],[1290,1280],[760,800],[1290,800],[760,620],[1290,620]];
+      const home1215=homes1215[i%homes1215.length];
+      cx=home1215[0];cy=home1215[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
