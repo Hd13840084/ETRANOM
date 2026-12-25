@@ -9,7 +9,7 @@
    unapplied. No extra button, no new SQL, Eron resources untouched. */
 (function(){
   const versions={1:263,2:264,3:272,4:273,5:275,6:276,7:278,8:279,9:281,10:282};
-  const remappedZone5=new Set([1,2,3]);
+  const remappedZone5=new Set([1,3]); /* v1222 audit: r2 zone5 miniboss is row8, slot=row */
   const zone5Rows=[0,1,2,3,5,6,7,8,4,9];
   const atlases=new Map();
   window.__monsterPainted.handPaintedSheets=460;
@@ -92,7 +92,7 @@
   };
   window.__monsterPaintedUnified306={
     regions:10,types:460,versions:{...versions},
-    remappedZone5Regions:[1,2,3],maxRetainedZoneAtlases:2,
+    remappedZone5Regions:[1,3],maxRetainedZoneAtlases:2,
     articulatedFallbackRetained:true,richCityDesignApplied:false,
     newSql:false,extraButton:false};
 })();

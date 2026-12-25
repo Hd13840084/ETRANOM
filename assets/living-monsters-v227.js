@@ -35,6 +35,19 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [720,800],[1330,800],[620,620],[1400,820],[1024,760]]; /* v1193 spread: entrance was 13 crowded bodies */
       const home1185b=homes1185b[i%homes1185b.length];
       cx=home1185b[0];cy=home1185b[1]}
+    if(r===1&&zi===2){/* v1222 Thorn Grove homes on open ground:
+        entrance/hedge gaps/arch/summit, never hedges/pools/landmarks */
+      const homes1222b=[[850,1620],[1200,1620],[1024,1420],[1024,1040],
+        [1024,660],[760,1760],[1290,1760],[700,360],[1450,360]];
+      const home1222b=homes1222b[i%homes1222b.length];
+      cx=home1222b[0];cy=home1222b[1]}
+    if(r===1&&zi===3){/* v1222 Ash Hills homes on open ground:
+        south apron/climb foot/summit sides, never massif/landmarks;
+        generic homes put bodies inside the mountain, none visible */
+      const homes1222c=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [1024,1120],[760,1760],[1290,1760],[800,380],[1250,380]];
+      const home1222c=homes1222c[i%homes1222c.length];
+      cx=home1222c[0];cy=home1222c[1]}
     if(r===1&&zi===4){/* v1183 fish/eel/crab live in Vardash water,
         reed bird on the bank, the rest on plain/north ground */
       if(slot<3){cx=360+((i*337)%1250);cy=950+((i*173)%210);

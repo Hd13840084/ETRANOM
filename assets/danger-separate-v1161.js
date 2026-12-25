@@ -12125,74 +12125,38 @@ drawRegionScene=function(cam){
   if(!a){prevDraw(cam);return}
   const i=sceneInfo(),R=REGIONS[i.r-1];
   if(window.__warmMonsterPainted306)window.__warmMonsterPainted306(i.r,i.zi);
+  if(typeof regionPlateFor==='function')regionPlateFor(scene,'high');
   const warmKey1221=i.r+'-'+i.zi;
   if(lastWarm1221!==warmKey1221){lastWarm1221=warmKey1221;
     const nr1221=i.zi<5?i.r:i.r+1,nz1221=i.zi<5?i.zi+1:1;
     if(nr1221<=10&&window.__warmMonsterPainted306)
-      window.__warmMonsterPainted306(nr1221,nz1221); /* next atlas decode early */
-    const nextKey1221='z'+nr1221+'_'+nz1221,nextArea1221=AREAS[nextKey1221];
-    if(nextArea1221&&typeof requestIdleCallback==='function')
-      requestIdleCallback(function(){try{areaLayer1221(nextKey1221,nextArea1221)}catch(e){}},
-        {timeout:4000}); /* next rich layer ready before entry, off frame path */
+      window.__warmMonsterPainted306(nr1221,nz1221);
+    if(nr1221<=10&&typeof regionPlateFor==='function')
+      regionPlateFor('z'+nr1221+'_'+nz1221,'high'); /* next main plate decode early */
   }
-  const layer1221=areaLayer1221(scene,a);
-  let ents;
-  if(layer1221){blitArea1221(layer1221.canvas,cam);ents=layer1221.ents.slice()}
-  else{ents=[];a.draw(cam,ents)}
-  /* gates labels */
-  for(const g of[{x:1024,y:1780,t:'⬇️ مرکز منطقه '+fa(i.r)},
-                 {x:1024,y:300,t:i.zi>=5?'👑 باس منطقه':'⬆️ محدوده '+fa(i.zi+1)}])
-    if(dist(hero.x,hero.y,g.x,g.y)<980)label(g.x,g.y-112,g.t,'#ffd75e',20);
-  if(near&&near.x!==undefined){x.strokeStyle=near.type==='mob'?'#ff5a5a':'#ffd75e';
-    x.lineWidth=4;x.beginPath();
-    x.ellipse(near.x,near.type==='mob'?near.y+8:near.y+34,34+Math.sin(T*5)*3,12,0,0,7);x.stroke()} /* v1189 smaller near ring, no big yellow oval */
-  ents.push({y:BOSS_ROOM_POS.mini[1],x:BOSS_ROOM_POS.mini[0],
-    f:()=>drawBossGateDoor(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],
-      '🚪 اتاق مینی‌باس','#c07aff')});
-  const inView1208=(px,py)=>px>cam.x-cam.viewW/2-260&&px<cam.x+cam.viewW/2+260&&
-    py>cam.y-cam.viewH/2-300&&py<cam.y+cam.viewH/2+220; /* v1208 FPS: cull actors before closure creation */
-  for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil&&inView1208(e.x,e.y))
-    ents.push({y:e.y,x:e.x,actor1193:true,f:()=>drawLivingMonster(e)});
-  for(const n of placeNpcs())if(inView1208(n.x,n.y))ents.push({y:n.y,x:n.x,actor1193:true,f:()=>drawNpc(n)});
-  for(const rp of remotePlayers.values())if(rp.scene===scene&&inView1208(rp.x,rp.y))
-    ents.push({y:rp.y,x:rp.x,actor1193:true,f:()=>drawRemotePlayer(rp)});
-  ents.push({y:hero.y+120,x:hero.x,actor1193:true,f:()=>{drawHeroRing();drawHero(1)}});
-  ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,actor1193:true,f:drawCompanion});
-  const vy0=cam.y-cam.viewH/2-460,vy1=cam.y+cam.viewH/2+360;
-  const vx0=cam.x-cam.viewW/2-380,vx1=cam.x+cam.viewW/2+380;
-  /* v1221 root: low-perf cull vx+-90 culled camp/shrine x430 and
-     ruins/watch x1620 whole on phone viewW880 (view 584..1464,
-     cull edge 494) though their wide bodies overlap the screen;
-     main designs never arrived. City-scale margins always; FPS
-     is saved by the cached static layer, not by deleting mains. */
-  const visible1199=ents.filter(e=>e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1);
+  /* v1222 main design persistence: painted plate + depth pieces +
+     full living bodies (prevDraw chain) is the danger design,
+     every frame, never switches to simple separate layer. */
+  prevDraw(cam);
+  for(const g of[{x:300,y:1180,t:'⛺ اردوگاه '+R.zones[i.zi-1]},
+                 {x:1720,y:1240,t:'🏛 ویرانهٔ '+R.zones[i.zi-1]},
+                 {x:450,y:560,t:'✦ زیارتگاه '+R.zones[i.zi-1]},
+                 {x:1600,y:560,t:'🛖 دیده‌بانی '+R.zones[i.zi-1]}])
+    if(dist(hero.x,hero.y,g.x,g.y)<980)label(g.x,g.y-160,g.t,'#ffe9a8',20,true);
   if(window.__dangerDebug1221)
-    window.__dangerDrawn1221=visible1199.map(e=>[e.x,e.y]);
-  visible1199.sort((p,q)=>p.y-q.y); /* v1199 FPS: cull before sort, tighter when struggling */
-  window.__plateQueue1196=[]; /* v1196 plates after depth entities */
-  for(const e of visible1199)e.f();
-  if(window.__flushMonsterPlates1196)window.__flushMonsterPlates1196();
-  else window.__plateQueue1196=null;
-  /* v1200 live hero became a detail-less golden back silhouette
-     in every direction: the v1196 ghost fired for ANY entity
-     south of the hero and its opaque fill covered the detailed
-     sprite. Hero already depth-sorts at hero.y+120, so only an
-     entity drawn AFTER that can occlude; then redraw the real
-     detailed hero (own class/direction) over it, never gold. */
-  if(visible1199.some(e=>!e.actor1193&&e.y>hero.y+112&&e.y<hero.y+210&&
-      Math.abs(e.x-hero.x)<72))drawHero(1);
-  label(1024,790,'🏛️ محدوده '+fa(i.zi)+' — '+R.zones[i.zi-1],'#ffe9a8',21,true); /* v1199 current area numbered, next-area gate stays zi+1 */
+    window.__dangerDrawn1221=spawnLiving(i.r,i.zi)
+      .filter(e=>!e.deadUntil).map(e=>[e.x,e.y]);
 };
 solidAt=function(px,py){
   const a=AREAS[scene];
   if(!a)return prevSolid(px,py);
   if(dist(px,py,BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1])<54)
     return true; /* v1180 hero never stands on mini-boss gate roof */
+  if(Math.abs(px-1024)<70&&py>360&&py<1740)return false;
+  /* v1222 painted main path/bridge centre corridor open every
+     area; separate traversal solids beside it stay closed, and
+     MOB_POINTS invisible walls deleted (click/joystick no-move) */
   if(a.solids(px,py)||a.solids(px-17,py)||a.solids(px+17,py)||a.solids(px,py+10))return true; /* v1189 hero footprint: never stands on wall/lamp edge */
-  const i=sceneInfo();
-  if(i)for(let mi=0;mi<mobCount(i.zi);mi++){
-    if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())continue;
-    if(dist(px,py,MOB_POINTS[mi][0],MOB_POINTS[mi][1])<56)return true}
   return false;
 };
 /* v1221 saved-in-zone entry: warm monster atlas current+next and
