@@ -2354,7 +2354,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1157|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1158|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -5610,6 +5610,103 @@ v1022 Eron bridges still warped/unnatural, too few,
       x.fillText('باغ نورانی',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
       x.fillText('گل‌های بلوری می‌درخشند',bx,by-74);x.fillText('از دروازهٔ ماه بگذر',bx,by-56);
       x.restore();},210,190,24);
+
+    /* v1158 region 10 (ash crown) deep identity, north bank
+       row2: obsidian crown monument with living embers, ash
+       trees, ember vents, cracked crown ring walkable,
+       braziers, sign; separate depth entities foundation/
+       contact/exact collision, existing interact */
+    const ashT1158=()=>Date.now()/1000;
+    push(18024,6228,()=>{const t=ashT1158();x.save();
+      x.strokeStyle='rgba(90,80,74,.85)';x.lineWidth=17;
+      x.beginPath();x.ellipse(18024,6228,330,62,0,0,7);x.stroke();
+      x.strokeStyle='rgba(255,120,50,.55)';x.lineWidth=3.4;
+      for(let i=0;i<9;i++){const a=i*.7+.3,
+          px=18024+Math.cos(a)*330,py=6228+Math.sin(a)*62,
+          pu=.4+Math.abs(Math.sin(t*2.4+i*1.6))*.6;
+        x.strokeStyle='rgba(255,130,55,'+pu+')';
+        x.beginPath();x.moveTo(px-22,py);x.lineTo(px+4,py-5);x.lineTo(px+24,py+2);x.stroke();}
+      x.restore();},820,220,18);
+    for(const at of[[17560,6052],[18480,6060]])
+      push(at[0],at[1],()=>{const px=at[0],py=at[1],t=ashT1158();x.save();
+        x.fillStyle='rgba(16,12,10,.34)';x.beginPath();x.ellipse(px,py+22,72,15,0,0,7);x.fill();
+        x.strokeStyle='#3a3230';x.lineWidth=16;x.lineCap='round';
+        x.beginPath();x.moveTo(px,py+20);x.quadraticCurveTo(px-10,py-64,px+2,py-128);x.stroke();
+        x.lineWidth=8;
+        for(const[dx,dy]of[[-84,-168],[-40,-196],[44,-192],[86,-158]]) {
+          x.beginPath();x.moveTo(px,py-96);
+          x.quadraticCurveTo(px+dx*.6,py-140,px+dx,py+dy+40);x.stroke();
+          x.fillStyle='rgba(255,140,60,'+(.5+Math.sin(t*3+dx)*.35)+')';
+          x.beginPath();x.arc(px+dx,py+dy+40,5,0,7);x.fill();}
+        x.restore();},300,320,30);
+    for(const ev of[[17740,6204],[18310,6212]])
+      push(ev[0],ev[1],()=>{const px=ev[0],py=ev[1],t=ashT1158();x.save();
+        x.fillStyle='rgba(16,12,10,.32)';x.beginPath();x.ellipse(px,py+16,58,13,0,0,7);x.fill();
+        x.fillStyle='#4a403c';x.beginPath();
+        x.moveTo(px-52,py+14);x.lineTo(px-26,py-26);x.lineTo(px+8,py-38);
+        x.lineTo(px+48,py-14);x.lineTo(px+54,py+14);x.closePath();x.fill();
+        const pu=.55+Math.sin(t*3.1+px)*.35;
+        x.fillStyle='rgba(255,120,45,'+pu+')';x.beginPath();
+        x.ellipse(px,py-24,20,7,0,0,7);x.fill();
+        for(let i=0;i<5;i++){const ph=((t*.45+i*.21+px*.001)%1+1)%1;
+          x.fillStyle='rgba(255,170,80,'+(.85*(1-ph))+')';
+          x.beginPath();x.arc(px+Math.sin(ph*9+i)*15,py-32-ph*76,4.6-ph*2.4,0,7);x.fill();}
+        x.restore();},190,170,26);
+    for(const bz of[[17860,6132],[18188,6132]])
+      push(bz[0],bz[1],()=>{const px=bz[0],py=bz[1],t=ashT1158();x.save();
+        x.fillStyle='rgba(16,12,10,.32)';x.beginPath();x.ellipse(px,py+18,48,12,0,0,7);x.fill();
+        x.strokeStyle='#2c2422';x.lineWidth=7;x.lineCap='round';
+        for(const lx of[-24,0,24]){x.beginPath();
+          x.moveTo(px+lx*.5,py-24);x.lineTo(px+lx,py+16);x.stroke();}
+        x.fillStyle='#3a3230';x.beginPath();x.ellipse(px,py-28,40,13,0,0,7);x.fill();
+        const fh=40+Math.sin(t*8.7+px)*10+Math.sin(t*15.3)*6,lean=Math.sin(t*5.1+px)*9;
+        x.fillStyle='rgba(255,140,50,.28)';x.beginPath();x.arc(px,py-52,56,0,7);x.fill();
+        x.fillStyle='#ff8a2a';x.beginPath();x.moveTo(px-20,py-32);
+        x.quadraticCurveTo(px-14,py-32-fh*.6,px+lean,py-32-fh);
+        x.quadraticCurveTo(px+14,py-32-fh*.6,px+20,py-32);x.closePath();x.fill();
+        x.fillStyle='#ffd75e';x.beginPath();x.moveTo(px-10,py-32);
+        x.quadraticCurveTo(px+lean*.6,py-32-fh*.6,px+10,py-32);x.closePath();x.fill();
+        x.restore();},190,190,28);
+    /* obsidian crown monument: five spires, ember heart */
+    push(18024,6158,()=>{const sx=18024,sy=6158,t=ashT1158();x.save();
+      x.fillStyle='rgba(16,12,10,.38)';x.beginPath();x.ellipse(sx,sy+28,150,22,0,0,7);x.fill();
+      x.fillStyle='#5a4f48';x.beginPath();x.ellipse(sx,sy+20,138,30,0,0,7);x.fill();
+      x.fillStyle='#6e6058';x.beginPath();x.ellipse(sx,sy+10,116,24,0,0,7);x.fill();
+      const spires=[[-104,150],[-56,238],[0,320],[56,238],[104,150]];
+      for(const[dx,hh]of spires){
+        x.fillStyle='#2e2a30';x.beginPath();
+        x.moveTo(sx+dx-30,sy+12);x.lineTo(sx+dx,sy-hh);x.lineTo(sx+dx+30,sy+12);
+        x.closePath();x.fill();
+        x.fillStyle='#45404c';x.beginPath();
+        x.moveTo(sx+dx-30,sy+12);x.lineTo(sx+dx,sy-hh);x.lineTo(sx+dx-6,sy+12);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,150,60,'+(.55+Math.sin(t*3.4+dx)*.35)+')';
+        x.beginPath();x.arc(sx+dx,sy-hh+16,5.4,0,7);x.fill();}
+      const pu=.6+Math.sin(t*2.6)*.3;
+      x.fillStyle='rgba(255,130,50,'+(.30*pu)+')';x.beginPath();
+      x.arc(sx,sy-118,66,0,7);x.fill();
+      x.fillStyle='#ff9a3c';x.beginPath();
+      x.moveTo(sx,sy-162);x.lineTo(sx+30,sy-118);x.lineTo(sx,sy-74);
+      x.lineTo(sx-30,sy-118);x.closePath();x.fill();
+      x.fillStyle='#ffe2a8';x.beginPath();
+      x.moveTo(sx,sy-142);x.lineTo(sx+16,sy-118);x.lineTo(sx,sy-94);
+      x.lineTo(sx-16,sy-118);x.closePath();x.fill();
+      for(let i=0;i<10;i++){const ph=((t*.35+i*.13)%1+1)%1;
+        x.fillStyle='rgba(255,180,90,'+(.8*(1-ph))+')';
+        x.beginPath();x.arc(sx+Math.sin(ph*12+i*2.2)*70,
+          sy-90-ph*190,4.8-ph*2.6,0,7);x.fill();}
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<480)label999(sx,sy-372,'👑 تاج خاکستر','#ffb37a',18,true);
+    },560,520,40);
+    push(17384,6180,()=>{const bx=17384,by=6180;x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(bx,by+16,58,12,0,0,7);x.fill();
+      x.fillStyle='#6e4c28';x.fillRect(bx-54,by-58,11,72);x.fillRect(bx+43,by-58,11,72);
+      x.fillStyle='#8a6236';x.fillRect(bx-74,by-128,148,78);
+      x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;x.strokeRect(bx-74,by-128,148,78);
+      x.fillStyle='#ffe9a8';x.textAlign='center';x.font='800 18px Vazirmatn,Tahoma';
+      x.fillText('تاج خاکستر',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
+      x.fillText('اخگرهای تاج هنوز زنده‌اند',bx,by-74);x.fillText('از حلقهٔ ترک‌خورده بگذر',bx,by-56);
+      x.restore();},210,190,24);
     push(W/2,H-518,()=>{
       drawHouse996(16,W/2,H-400,null,null,'ground');
     },360,400,118);
@@ -6411,6 +6508,14 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(Math.abs(px-13780)<28&&py>6130&&py<6200)return true;
     if(Math.abs(px-14080)<28&&py>6130&&py<6200)return true;
     if(dist(px,py,13380,6056)<24||dist(px,py,14460,6064)<24)return true;
+    /* v1158 ash crown solid exactly where drawn: monument base,
+       sign posts, ash trees, vents, braziers; cracked ring open */
+    if(Math.abs(px-18024)<132&&py>6100&&py<6190)return true;
+    if(dist(px,py,17335,6180)<15||dist(px,py,17433,6180)<15)return true;
+    if(dist(px,py,17560,6072)<24||dist(px,py,18480,6080)<24)return true;
+    if(Math.abs(px-17740)<54&&py>6172&&py<6224)return true;
+    if(Math.abs(px-18310)<54&&py>6180&&py<6232)return true;
+    if(dist(px,py,17860,6132)<32||dist(px,py,18188,6132)<32)return true;
     if(dist(px,py,W/2+181,H-1404)<15||
        dist(px,py,W/2+241,H-1404)<15)return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
@@ -6800,6 +6905,9 @@ v1022 Eron bridges still warped/unnatural, too few,
     consider({type:'outsideGlow1157',x:13288,y:6180,
       label:'🌙 باغ نورانی و دروازهٔ ماه'},
       dist(hero.x,hero.y,13288,6180),200,15);
+    consider({type:'outsideAsh1158',x:17384,y:6180,
+      label:'👑 تاج خاکستر و اخگرهای زنده'},
+      dist(hero.x,hero.y,17384,6180),200,15);
     consider({type:'jobTower844',x:TX-34,y:TY+14,
       label:'🗼 ورود به برج تغییر شغل'},
       dist(hero.x,hero.y,TX-34,TY+14),200,0);
@@ -7072,6 +7180,18 @@ v1022 Eron bridges still warped/unnatural, too few,
       '<br>فانوس سنگی: '+compass996(13780,6180)+'</div>'+
       closeBtn);
   }
+  function panelAsh1158(){
+    openPanel('<h2>👑 تاج خاکستر</h2><div class="sub">'+
+      'بنای تاج ابسیدین با قلب اخگری، درخت‌های خاکستری، '+
+      'دهانه‌های اخگر، آتشدان‌ها و حلقهٔ سنگی ترک‌خورده '+
+      'کنار تاج است.</div>'+IT+
+      'مأموریت نگهبان محله: سه اخگر زنده از دهانه‌ها برای '+
+      'آتشدان‌ها بیاور؛ دور حلقهٔ ترک‌خورده بچرخ.'+
+      '<br>تاج خاکستر: '+compass996(18024,6158)+
+      '<br>دهانهٔ اخگر: '+compass996(17740,6204)+
+      '<br>درخت خاکستری: '+compass996(17560,6052)+'</div>'+
+      closeBtn);
+  }
   if(typeof findNear==='function'){
     const prevNear996=findNear;
     findNear=function(){
@@ -7120,6 +7240,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       if(near.type==='outsideGlow1157'){
         hero.actionT=.45;panelGlow1157();return;
+      }
+      if(near.type==='outsideAsh1158'){
+        hero.actionT=.45;panelAsh1158();return;
       }
       if(near.type==='outsideQuarterKeeper996'){
         hero.actionT=.45;panelKeeper996(near.keeper);return;
