@@ -14243,27 +14243,47 @@ function questDone1233(b){
   if(b.id==='temple')return (q.bosses||[]).length>=1;
   return false;
 }
+function skyDaily1244(id){
+  S.npc1244=S.npc1244&&typeof S.npc1244==='object'?S.npc1244:{};
+  const day=typeof tehranDay==='function'?tehranDay():0;
+  return S.npc1244['sky-'+id]==='t'+day;
+}
+function skyDailyDone1244(id){
+  S.npc1244=S.npc1244&&typeof S.npc1244==='object'?S.npc1244:{};
+  S.npc1244['sky-'+id]='t'+(typeof tehranDay==='function'?tehranDay():0);
+}
 window.skyCityService1233=function(id){
   const q=qC(),b=CITY1233.find(v=>v.id===id);if(!b)return;
   if(id==='forge'){
+    if((S.atkBonus||0)>=5000&&(S.defBonus||0)>=5000)
+      return toast('حمله و دفاعت به سقف رسیده‌اند؛ خرده‌ستاره هدر نمی‌رود.');
     S.loot=S.loot||{};
     if((S.loot.shard||0)<1)return toast('یک خرده‌ستاره لازم است؛ از صندوق ستاره یا باس‌ها بگیر.');
     S.loot.shard--;S.atkBonus=(S.atkBonus||0)+2;S.defBonus=(S.defBonus||0)+2;
     toast('⚒️ سلاح و زره‌ات با خرده‌ستاره آبدیده شد؛ حمله و دفاع +۲.');
   }else if(id==='alchemy'){
+    if((S.pot||0)>=9999&&S.mp>=maxMp())
+      return toast('معجون و مانایت کامل‌اند؛ سکه هدر نمی‌رود.');
     if(S.coins<150)return toast('۱۵۰ سکه لازم است.');
     S.coins-=150;S.pot=(S.pot||0)+3;S.mp=maxMp();
     toast('🧪 سه معجون آسمانی گرفتی و مانایت کامل شد.');
   }else if(id==='inn'){
+    if(S.hp>=maxHp()&&S.mp>=maxMp())
+      return toast('جان و مانایت کامل است؛ سکه هدر نمی‌رود.');
     if(S.coins<80)return toast('۸۰ سکه لازم است.');
     S.coins-=80;S.hp=maxHp();S.mp=maxMp();
     toast('🛏️ در مهمانخانهٔ باد استراحت کردی؛ جان و مانا کامل شد.');
   }else if(id==='market'){
+    if((S.coins||0)>=999999999)
+      return toast('سکه‌ات به سقف رسیده؛ خرده‌ستاره هدر نمی‌رود.');
     S.loot=S.loot||{};
     if((S.loot.shard||0)<1)return toast('خرده‌ستاره‌ای برای فروش نداری.');
-    S.loot.shard--;S.coins+=400;
+    S.loot.shard--;S.coins=Math.min(999999999,(S.coins||0)+(typeof coinGot==='function'?coinGot(400):400));
     toast('🧺 خرده‌ستاره را ۴۰۰ سکه فروختی.');
   }else if(id==='temple'){
+    if(skyDaily1244(id))
+      return toast('برکت ستارهٔ امروز را گرفته‌ای؛ فردا دوباره بیا.');
+    skyDailyDone1244(id);
     gainXp(80);S.hp=maxHp();
     toast('✦ برکت ستاره: ۸۰ تجربه و جان کامل.');
   }
@@ -14275,7 +14295,7 @@ window.skyCityQuest1233=function(id){
   if(!q.cityQuests[id]){q.cityQuests[id]='active';save();
     toast('📜 مأموریت '+b.npc+': '+b.quest);return skyCityPanel1233(id)}
   if(!questDone1233(b))return toast('هنوز تمام نشده: '+b.quest);
-  q.cityQuests[id]='done';S.coins+=300;gainXp(150);save();hud();beep(990);
+  q.cityQuests[id]='done';S.coins=Math.min(999999999,(S.coins||0)+(typeof coinGot==='function'?coinGot(300):300));gainXp(150);save();hud();beep(990);
   toast('🏆 مأموریت '+b.name+' تمام شد؛ ۳۰۰ سکه و ۱۵۰ تجربه گرفتی.');
   skyCityPanel1233(id);
 };
@@ -14289,7 +14309,9 @@ function skyCityPanel1233(id){
     (st==='done'?'✅ تمام شده':st==='active'?(questDone1233(b)?'آمادهٔ تحویل':'در حال انجام'):'هنوز نگرفته‌ای')+'</div>'+
     BTN+'skyCityService1233(\''+id+'\')">'+b.service+'</button>'+
     BTN+'skyCityQuest1233(\''+id+'\')">'+
-    (st?'تحویل مأموریت':'گرفتن مأموریت')+'</button>'+
+    (st==='done'?'✅ مأموریت تمام شده':
+     st==='active'?(questDone1233(b)?'تحویل مأموریت':'مأموریت در حال انجام است'):
+     'گرفتن مأموریت')+'</button>'+
     (q.interior===id?'':BTN+'skyEnter1233(\''+id+'\')">⬆️ ورود به '+b.name+'</button>')+
     BTN+'closePanel()">بستن</button>','skyCity');
 }
@@ -14771,12 +14793,21 @@ window.__skyInterior1233=function(cam){
 };
 window.skyCity4Service=function(id){
   const b=CITY4.find(v=>v.id===id);if(!b)return;
-  if(id==='library'){gainXp(120);toast('📚 نقشهٔ صورت فلکی را خواندی؛ ۱۲۰ تجربه گرفتی.')}
-  else if(id==='clinic'){if(S.coins<60)return toast('۶۰ سکه لازم است.');
+  S.npc1244=S.npc1244&&typeof S.npc1244==='object'?S.npc1244:{};
+  const day1244='t'+(typeof tehranDay==='function'?tehranDay():0);
+  if((id==='library'||id==='guild')&&S.npc1244['sky-'+id]===day1244)
+    return toast('خدمت امروز این ساختمان را گرفته‌ای؛ فردا دوباره بیا.');
+  if(id==='library'){S.npc1244['sky-'+id]=day1244;gainXp(120);toast('📚 نقشهٔ صورت فلکی را خواندی؛ ۱۲۰ تجربه گرفتی.')}
+  else if(id==='clinic'){if(S.hp>=maxHp()&&S.mp>=maxMp())
+    return toast('جان و مانایت کامل است؛ سکه هدر نمی‌رود.');
+    if(S.coins<60)return toast('۶۰ سکه لازم است.');
     S.coins-=60;S.hp=maxHp();S.mp=maxMp();toast('🌿 در درمانگاه ابر کامل درمان شدی.')}
-  else if(id==='stable'){if(S.coins<50)return toast('۵۰ سکه لازم است.');
+  else if(id==='stable'){if((S.pot||0)>=9999)
+    return toast('معجونت به سقف رسیده؛ سکه هدر نمی‌رود.');
+    if(S.coins<50)return toast('۵۰ سکه لازم است.');
     S.coins-=50;S.pot=(S.pot||0)+2;toast('🪽 پرندهٔ آسمانی تیمار شد؛ دو معجون گرفتی.')}
-  else if(id==='guild'){gainXp(90);S.coins+=120;
+  else if(id==='guild'){S.npc1244['sky-'+id]=day1244;gainXp(90);
+    S.coins=Math.min(999999999,(S.coins||0)+(typeof coinGot==='function'?coinGot(120):120));
     toast('⚜️ مأموریت صنف: ۱۲۰ سکه و ۹۰ تجربه گرفتی.')}
   save();hud();beep(880);skyCity4Panel(id);
 };
@@ -14789,7 +14820,7 @@ window.skyCity4Quest=function(id){
   const item=QUESTITEM4[id];
   if(!(S.loot.named[item]>0))return toast('هنوز تمام نشده: '+b.quest);
   S.loot.named[item]--;q.cityQuests[id]='done';
-  S.coins+=450;gainXp(220);save();hud();beep(990);
+  S.coins=Math.min(999999999,(S.coins||0)+(typeof coinGot==='function'?coinGot(450):450));gainXp(220);save();hud();beep(990);
   toast('🏆 مأموریت '+b.name+' تمام شد؛ ۴۵۰ سکه و ۲۲۰ تجربه گرفتی.');
   skyCity4Panel(id);
 };
@@ -14801,7 +14832,10 @@ function skyCity4Panel(id){
     IT+'📜 مأموریت اختصاصی: '+b.quest+' — '+
     (st==='done'?'✅ تمام شده':st==='active'?'در حال انجام':'هنوز نگرفته‌ای')+'</div>'+
     BTN+'skyCity4Service(\''+id+'\')">'+b.service+'</button>'+
-    BTN+'skyCity4Quest(\''+id+'\')">'+(st?'تحویل مأموریت':'گرفتن مأموریت')+'</button>'+
+    BTN+'skyCity4Quest(\''+id+'\')">'+
+    (st==='done'?'✅ مأموریت تمام شده':
+     st==='active'?(((S.loot&&S.loot.named&&S.loot.named[QUESTITEM4[id]]>0)?'تحویل مأموریت':'مأموریت در حال انجام است')):
+     'گرفتن مأموریت')+'</button>'+
     (q.interior===id?'':BTN+'skyEnter4(\''+id+'\')\">⬆️ ورود به '+b.name+'</button>')+
     BTN+'closePanel()\">بستن</button>','skyCity4');
 }
@@ -15888,5 +15922,63 @@ window.__movement1241={item10:true,solidMemoPerFrame:true,
   clickRouteOncePerFrame:true,depenetrationBounded:true,
   updateLivingCoalesced60Hz:true,dangerBoundsSolid:true,
   bridgesWaterFencesPreserved:true,loadingCapPreserved:true,
+  extraButton:false,newSql:false};
+})();
+
+/* ===== v1244 item13 NPC services/quests + sky appearance guidance =====
+   Live v1243: reload position preserved, no green edge, FPS3-8
+   u139; large fire ring + small extra ring; sky east appearance
+   not visible in current view. Root: appearance marker drew only
+   in outside scene minimap, so city/settlement/danger views gave
+   no sign the island had appeared or where its awake ring is.
+   Final drawMini wrapper: while appeared, every scene minimap
+   shows side, remaining minutes, edge arrow toward that side and
+   the physical route (north gate -> outside -> awake stone ring,
+   or compass from hero when already outside). No extra button. */
+(function(){
+'use strict';
+if(typeof drawMini!=='function')return;
+const prevMini1244=drawMini;
+drawMini=function(){
+  prevMini1244();
+  if(scene==='sky'||typeof window.__sky1233!=='object')return;
+  const o=window.__sky1233.orbit1233();
+  if(!o.active)return;
+  const el=document.getElementById('miniCv');if(!el)return;
+  const m=el.getContext('2d'),W=el.width,H=el.height;
+  const side=window.__sky1233.SIDES1233[o.side];
+  const mins=Math.max(1,Math.ceil(o.remain/60000));
+  let route='دروازهٔ شمالی ← بیرون شهر ← حلقهٔ '+side;
+  if(scene==='outside'){
+    const c=window.__sky1233.CIRCLES1233[o.side];
+    const dx=c[0]-hero.x,dy=c[1]-hero.y;
+    const ns=dy<-240?'شمال':dy>240?'جنوب':'';
+    const ew=dx<-240?'غرب':dx>240?'شرق':'';
+    route='حلقهٔ بیدار: '+((ns&&ew)?ns+'‌'+ew:(ns||ew||'همین‌جا'))+
+      ' — '+fa(Math.round(Math.hypot(dx,dy)))+' گام';
+  }
+  m.save();
+  m.fillStyle='rgba(44,33,69,.94)';
+  m.fillRect(4,H-58,W-8,54);
+  m.strokeStyle='#c9b8ff';m.lineWidth=2;
+  m.strokeRect(4,H-58,W-8,54);
+  m.fillStyle='#e6dcff';m.textAlign='center';
+  m.font='900 '+Math.max(13,Math.round(W*.052))+'px Vazirmatn,Tahoma';
+  m.fillText('☁️ جزیره سمت '+side+' پیداست — '+fa(mins)+' دقیقه',W/2,H-36);
+  m.fillStyle='#ffe9a8';
+  m.font='800 '+Math.max(11,Math.round(W*.042))+'px Vazirmatn,Tahoma';
+  m.fillText(route,W/2,H-14);
+  /* edge arrow toward appeared side: N/E/S/W = 0/1/2/3 */
+  const ax=[W/2,W-16,W/2,16][o.side],ay=[16,H/2,H-70,H/2][o.side];
+  const ang=[-Math.PI/2,0,Math.PI/2,Math.PI][o.side];
+  m.translate(ax,ay);m.rotate(ang);
+  m.fillStyle='#7de8ff';m.beginPath();
+  m.moveTo(13,0);m.lineTo(-8,-9);m.lineTo(-8,9);m.closePath();m.fill();
+  m.restore();
+};
+window.__npc1244={item13:true,citySettlementServiceQuest:true,
+  outsideKeeperServiceQuest50:true,dara20Houses:true,
+  mehraDialogue:true,noForbiddenWord:true,skyCity9:true,
+  skyAppearanceMinimapEveryScene:true,skyRingGuidance:true,
   extraButton:false,newSql:false};
 })();

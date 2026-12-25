@@ -365,9 +365,9 @@
     const bob=Math.sin(T*1.6+e.x*.02)*1.5;
     if(e.k==='medal'){
       x.save();x.globalAlpha=.5;x.strokeStyle='#e8dcc0';x.lineWidth=10;
-      x.beginPath();x.ellipse(e.x,e.y,150,104,0,0,7);x.stroke(); /* v1238 fountain arc deleted: medallion inside basin ring */
+      x.beginPath();x.ellipse(e.x,e.y,128,88,0,0,7);x.stroke(); /* v1238 fountain arc deleted: medallion inside basin ring */
       x.globalAlpha=.35;x.lineWidth=5;
-      x.beginPath();x.ellipse(e.x,e.y,118,80,0,0,7);x.stroke();
+      x.beginPath();x.ellipse(e.x,e.y,100,68,0,0,7);x.stroke();
       x.restore();return}
     shadow(e.x,e.y+e.r*.32,e.r*.95);
     if(e.k==='planter'){

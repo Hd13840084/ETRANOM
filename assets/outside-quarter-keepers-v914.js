@@ -93,6 +93,55 @@ if(typeof canonicalPlots959!=='function'){
     return(ns&&ew?ns+'‌'+ew:ns||ew)+' — '+
       fa(Math.round(Math.hypot(dx,dy)))+' گام';
   }
+  function keeperState1244(d,q){
+    S.npc1244=S.npc1244&&typeof S.npc1244==='object'?S.npc1244:{};
+    const day=typeof tehranDay==='function'?tehranDay():0;
+    const raw=S.npc1244['keeper-'+d+'-'+q]||'';
+    const parts=String(raw).split(':');
+    if(+parts[0]!==day)return{day,service:false,quest:''};
+    return{day,service:parts[1]==='1',quest:parts[2]||''};
+  }
+  function keeperSave1244(d,q,st){
+    S.npc1244=S.npc1244&&typeof S.npc1244==='object'?S.npc1244:{};
+    S.npc1244['keeper-'+d+'-'+q]=
+      st.day+':'+(st.service?'1':'0')+':'+(st.quest||'');
+    save();
+  }
+  function keeperOf1244(d,q){
+    return KEEPERS914.find(k=>k.district===d&&k.quarter===q);
+  }
+  if(typeof window!=='undefined'){
+    window.keeperService1244=function(d,q){
+      const k=keeperOf1244(d,q);if(!k)return;
+      const st=keeperState1244(d,q);
+      if(st.service)return toast('بستهٔ راه امروز این نگهبان را گرفته‌ای.');
+      if((S.pot||0)>=9999&&S.mp>=maxMp())
+        return toast('معجون و مانایت کامل‌اند؛ سکه هدر نمی‌رود.');
+      if(S.coins<12)return toast('۱۲ سکه لازم است.');
+      S.coins-=12;S.pot=Math.min(9999,(S.pot||0)+1);S.mp=maxMp();
+      st.service=true;keeperSave1244(d,q,st);hud();beep(880);
+      toast('🧺 بستهٔ راه محله گرفتی؛ یک معجون و مانای کامل.');
+      panel914(k);
+    };
+    window.keeperQuest1244=function(d,q){
+      const k=keeperOf1244(d,q);if(!k)return;
+      const st=keeperState1244(d,q);
+      if(st.quest==='done')
+        return toast('مأموریت امروز این نگهبان تمام شده است.');
+      if(!st.quest){st.quest='active';keeperSave1244(d,q,st);
+        toast('📜 تا ورودی همین محله برو و پیش نگهبان برگرد.');
+        return panel914(k)}
+      if(st.quest==='active')
+        return toast('هنوز به ورودی محله نرسیده‌ای؛ راهنمای پنل نگهبان جهت را نشان می‌دهد.');
+      st.quest='done';keeperSave1244(d,q,st);
+      const coins=typeof coinGot==='function'?coinGot(45):45;
+      const xp=typeof gainXp==='function'?gainXp(30):30;
+      S.coins=Math.min(999999999,(S.coins||0)+coins);save();hud();
+      beep(990);toast('🏆 مأموریت نگهبان تمام شد: 🪙 '+
+        fa(coins)+' و ⭐ '+fa(xp));
+      panel914(k);
+    };
+  }
   function panel914(k){
     const d=k.district,q=k.quarter,r=districtRect(d);
     const lo=(q-1)*20+1,hi=q*20;
@@ -139,6 +188,25 @@ if(typeof canonicalPlots959!=='function'){
       compass914(OUT_W/2,OUT_H-420)+
       '<br>روند خانه: قطعه بخر، پیش دارا و مهرا ساختمان را '+
       'انتخاب کن، مواد هر پنج مرحله را جدا به قطعه ببر و بساز.</div>';
+    /* v1244 every quarter keeper beside own heart has a real
+       daily service + quest, not guidance text only */
+    const st1244=keeperState1244(d,q);
+    h+=IT+'🧺 خدمت امروز نگهبان: بستهٔ راه محله (معجون و مانا) — 🪙 ۱۲'+
+      (st1244.service?' — ✅ امروز گرفته‌ای':'')+'</div>'+
+      '<div class="row"><button class="btn gold" '+
+      'onclick="keeperService1244('+d+','+q+')">'+
+      '🧺 گرفتن بستهٔ راه محله</button></div>';
+    h+=IT+'📜 مأموریت نگهبان: تا ورودی همین محله برو و برگرد؛ '+
+      'جایزه 🪙 ۴۵ و ⭐ ۳۰ تجربه — '+
+      (st1244.quest==='done'?'✅ امروز تمام شده':
+       st1244.quest==='ready'?'✅ آمادهٔ تحویل':
+       st1244.quest==='active'?'در حال انجام':'هنوز نگرفته‌ای')+
+      '</div><div class="row"><button class="btn gold" '+
+      'onclick="keeperQuest1244('+d+','+q+')">'+
+      (st1244.quest==='ready'?'تحویل مأموریت نگهبان':
+       st1244.quest==='active'?'مأموریت در حال انجام است':
+       st1244.quest==='done'?'مأموریت امروز تمام شده':
+       'قبول مأموریت نگهبان')+'</button></div>';
     openPanel(h+closeBtn);
   }
   /* live v913: hearts/entrances read identical and empty.
@@ -232,6 +300,19 @@ if(typeof canonicalPlots959!=='function'){
   };
   const prevNear914=findNear,prevInteract914=interact;
   findNear=function(){
+    /* v1244 keeper quest objective at own quarter entrance */
+    if(scene==='outside'&&quarters){
+      for(let d=1;d<=10;d++)for(let q=1;q<=5;q++){
+        const st=keeperState1244(d,q);
+        if(st.quest!=='active')continue;
+        const e=quarters.entrance(d,q);
+        if(dist(hero.x,hero.y,e.x,e.y)<240){
+          st.quest='ready';keeperSave1244(d,q,st);
+          toast('✅ به ورودی محله رسیدی؛ پیش نگهبان قلب محله برگرد.');
+          beep(990);
+        }
+      }
+    }
     const prev=prevNear914();
     if(scene!=='outside'||entranceAnim)return prev;
     if(prev&&!['plot','outsideQuarter912',
