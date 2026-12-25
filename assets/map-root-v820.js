@@ -94,7 +94,7 @@
      immediately, so first paint there is never a void. */
   ['grainfield','rootwood','ironhollow'].forEach((k,i)=>
     setTimeout(()=>{img(SETTLE.scenes[k].empty);
-      img(SETTLE.scenes[k].plate)},15000+i*7000));
+      img(SETTLE.scenes[k].plate)},45000+i*15000 /* v1284 live FPS0-5 root: settlement decodes at 15s competed with entry and evicted scene bitmaps; warm later, gate warm still immediate */));
   const pieceCache=new Map();
   function pieceCanvas(plate,box){
     const key=box._k1039||(box._k1039=plate.src+'|'+box.join(',')); /* v1039 no string build per piece per frame (city FPS) */
@@ -309,10 +309,18 @@
         for(const e of ents)e.f();
       }finally{x=prevX;hero.x=hx;hero.y=hy}
       layer=c;staticLayer1245.set(key,c);
-      while(staticLayer1245.size>4)
+      while(staticLayer1245.size>2) /* v1284 live environment/FPS root: four 2048px layers evicted each other in cloud memory; keep city + one settlement */
         staticLayer1245.delete(staticLayer1245.keys().next().value);
       window.__staticLayer1245={built:key,pieces:ents.length};
     }
+    if(layer){layer._n1284=(layer._n1284||0)+1;
+      if(layer._n1284%180===0){try{const _a1284=layer.getContext('2d')
+        .getImageData(mw>>1,mh>>1,1,1).data[3];
+        if(_a1284<10){staticLayer1245.delete(key);layer=null;
+          /* v1284 live v1282 environment disappears root: an evicted
+             static layer drew transparent/brown forever; sample one
+             pixel rarely and rebuild a dead layer exactly once */}}
+       catch(e){}}}
     if(!layer){groundFn(cam);runEnts(ents,living,cam);return}
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
