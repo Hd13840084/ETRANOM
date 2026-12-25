@@ -219,164 +219,23 @@ function visibleMonsterFallback1183(e,size,moving){
   }
   x.restore();return true}
 function monsterPlate1189(e,size,boss){
-  /* v1189 live: only 2 of 13 entrance names showed, displaced.
-     Root: shared label() dedupes same-name plates near each other
-     and viewport-clamps plates up to 72px off the body. Every
-     visible monster/boss now gets its own exact plate glued
-     above its body, plus a health bar for boss/damaged. */
-  /* v1229 live v1228 plates stretched pixelated unreadable vs HUD
-     sharp. Root measured: plate text was rasterised inside the
-     low backing canvas (~0.48 backing px/world px, 21px world font
-     = ~10 backing px stretched 3x), while HUD is DOM at full CSS
-     resolution. Plates now size in screen px (15/17) and render as
-     pooled DOM like HUD; canvas remains only as no-DOM fallback. */
-  const name=(e.def&&e.def.name)||'هیولا';
-  const z1229=(typeof viewBox!=='undefined'&&viewBox&&viewBox.z)||1;
-  const fsPx1229=boss?17:15,fs=fsPx1229/z1229;
-  x.save();x.font='800 '+fsPx1229+'px Vazirmatn,Tahoma';
-  const wkey1193=name+'|'+fsPx1229;
-  let wPx1229=monsterPlate1189._w&&monsterPlate1189._w.get(wkey1193);
-  if(!wPx1229){wPx1229=Math.min(230,Math.max(64,
-      x.measureText(name).width+20)); /* plate never compressed, exact text width */
-    (monsterPlate1189._w=monsterPlate1189._w||new Map()).set(wkey1193,wPx1229)}
-  const w=wPx1229/z1229;
-  if(window.__plateQueue1196){window.__plateQueue1196.push({e,size,boss,w,fs});return}
-  const px=e.x+(e._plateDx1199||0),py=e.y-size-16+(e._plateDy1196||0);
-  if(e._plateDx1199||e._plateDy1196){x.strokeStyle='rgba(255,233,168,.85)';x.lineWidth=2.4;x.lineCap='round';x.beginPath();x.moveTo(px,py+fs*.72);x.lineTo(e.x,e.y-size+8);x.stroke()} /* v1225 plate attachment leader, never floats detached */
-  x.fillStyle='rgba(26,18,48,.92)';
-  x.beginPath();x.roundRect(px-w/2,py-fs*.72,w,fs*1.34,9);x.fill();
-  x.strokeStyle=boss?'#ffd75e':'#ff9a9a';x.lineWidth=2.2;x.stroke();
-  x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';
-  x.fillText(name,px,py-fs*.05);
+  /* v1267 Eron: monster name plates removed entirely. Only the
+     selected target gets one small HP bar, no name/level/rank. */
+  const rt=window.__rt1255;
+  if(!rt||!rt.target||rt.target.dead||rt.target.ent!==e)return;
   const hp=e.hpFrac===undefined?1:Math.max(0,Math.min(1,e.hpFrac));
-  {const bw= /* v1193 world health bar on every monster */Math.max(64,w*.72),bx=px-bw/2,by=py+fs*.72;
-    x.fillStyle='rgba(10,8,20,.88)';x.fillRect(bx-2,by-2,bw+4,11);
-    x.fillStyle='#3a1420';x.fillRect(bx,by,bw,7);
-    x.fillStyle=hp>.45?'#7affa8':hp>.2?'#ffd75e':'#ff5a5a';
-    x.fillRect(bx,by,bw*hp,7)}
-  x.restore()}
+  const bw=54,bx=e.x-bw/2,by=e.y-size-14;
+  x.save();x.fillStyle='rgba(10,8,20,.85)';x.fillRect(bx-1.5,by-1.5,bw+3,8);
+  x.fillStyle='#3a1420';x.fillRect(bx,by,bw,5);
+  x.fillStyle=hp>.45?'#ff5252':hp>.2?'#ffd75e':'#ff1744';
+  x.fillRect(bx,by,bw*hp,5);x.restore()}
 let _plateLayer1229=null;const _platePool1229=[];let _plateShown1229=0;
-function domPlate1229(it,r){
-  if(typeof document==='undefined'||!document.body||
-     typeof viewBox==='undefined'||!viewBox||!viewBox.z)return false;
-  if(!_plateLayer1229){_plateLayer1229=document.createElement('div');
-    _plateLayer1229.id='plateLayer1229';
-    _plateLayer1229.style.cssText='position:fixed;inset:0;z-index:9;'+
-      'pointer-events:none;overflow:hidden';
-    document.body.appendChild(_plateLayer1229)}
-  const idx=_plateShown1229++;
-  let el=_platePool1229[idx];
-  if(!el){el=document.createElement('div');
-    el.style.cssText='position:absolute;left:0;top:0;box-sizing:border-box;'+
-      'background:rgba(26,18,48,.92);border:1.5px solid #ff9a9a;'+
-      'border-radius:8px;color:#ffe9a8;font-family:Vazirmatn,Tahoma;'+
-      'font-weight:800;text-align:center;white-space:nowrap;'+
-      'padding:2px 6px 4px'; /* v1231 will-change on every pooled plate forced a compositor layer per plate; transform alone is enough */
-    el.innerHTML='<div></div><div style="height:6px;margin-top:2px;'+
-      'background:#3a1420;border-radius:3px;overflow:hidden">'+
-      '<div style="height:100%;background:#7affa8"></div></div>';
-    _platePool1229[idx]=el;_plateLayer1229.appendChild(el)}
-  const z=viewBox.z,name=(it.e.def&&it.e.def.name)||'هیولا';
-  const hp=it.e.hpFrac===undefined?1:Math.max(0,Math.min(1,it.e.hpFrac));
-  const sig=name+'|'+it.boss+'|'+Math.round(r.w*z)+'|'+Math.round(it.fs*z);
-  if(el._sig1229!==sig){el._sig1229=sig;
-    el.firstChild.textContent=name;
-    el.style.width=Math.round(r.w*z)+'px';
-    el.style.fontSize=Math.round(it.fs*z)+'px';
-    el.style.lineHeight='1.35';
-    el.style.borderColor=it.boss?'#ffd75e':'#ff9a9a'}
-  if(Math.abs((el._hp1229===undefined?-1:el._hp1229)-hp)>.01){
-    el._hp1229=hp;const fill=el.lastChild.firstChild;
-    fill.style.width=(hp*100)+'%';
-    fill.style.background=hp>.45?'#7affa8':hp>.2?'#ffd75e':'#ff5a5a'}
-  if(el.style.display!=='block')el.style.display='block'; /* v1230 no DOM style write per plate per frame */
-  const _tx1231=Math.round((r.x-viewBox.x0)*z),
-    _ty1231=Math.round((r.y-viewBox.y0)*z);
-  if(el._tx1231!==_tx1231||el._ty1231!==_ty1231){ /* v1231 no DOM write when plate has not moved a screen px */
-    el._tx1231=_tx1231;el._ty1231=_ty1231;
-    el.style.transform='translate3d('+_tx1231+'px,'+_ty1231+'px,0)'}
-  return true}
 window.__flushMonsterPlates1196=function(){
-  /* v1196 live plates overlapped and south trees covered them:
-     plates flush after every depth entity, stacked upward when
-     their rects collide, each still glued over its own body. */
-  const q=window.__plateQueue1196||[];window.__plateQueue1196=null;
-  _plateShown1229=0;const _plateT1229=typeof performance!=='undefined'?performance.now():0;
-  /* v1199 live plates clipped at view edge, overlapped each
-     other and Eron's plate: measured widths, hero rect reserved
-     first, plates clamped inside the view and stacked clear */
-  const rects=[];
-  if(typeof hero!=='undefined')
-    rects.push({x:hero.x-58,y:hero.y-122,w:116,h:38});
-  q.sort((a,b)=>(b.boss-a.boss)||
-    (Math.hypot(a.e.x-hero.x,a.e.y-hero.y)-
-     Math.hypot(b.e.x-hero.x,b.e.y-hero.y)));
-  for(const it of q){let dy=0,dx=0;
-    if(typeof viewBox!=='undefined'&&viewBox&&
-      (it.e.x<viewBox.x0-30||it.e.x>viewBox.x1+30||
-       it.e.y<viewBox.y0-30||it.e.y>viewBox.y1+30))continue;
-    /* v1223 plate with body offscreen: skip, never clamp detached.
-       v1225 live v1224 beetle plate clipped/overlap/high above
-       tiny body: search attached offsets in every direction,
-       inside view, no overlap, nearest to body first. */
-    const w=it.w||Math.max(90,((it.e.def&&it.e.def.name)||'').length*11);
-    const h=(it.fs||16)*1.34+13,baseTop=it.e.y-it.size-16-(it.fs||16)*.72;
-    let baseDx=0,baseDy=0;
-    const top1226=(typeof viewBox!=='undefined'&&viewBox)?viewBox.y0+(viewBox.top||0)+6:0; /* v1226 live v1225 top-edge plate clipped under HUD: reserve HUD inset */
-    if(typeof viewBox!=='undefined'&&viewBox){
-      const cx=Math.max(viewBox.x0+w/2+6,
-        Math.min(viewBox.x1-w/2-6,it.e.x));
-      baseDx=cx-it.e.x;
-      if(baseTop<top1226)baseDy=top1226-baseTop;
-      if(baseTop+h>viewBox.y1-8)baseDy=viewBox.y1-8-h-baseTop}
-    /* v1227 live v1226 plates complete/readable but slight
-       overlap: the 10 near candidates ran out in a crowd and the
-       fallback placed on top of another plate. Search a wider
-       attached grid (preordered by distance, no per-frame sort),
-       and if every slot collides pick the least-overlap slot
-       instead of the anchor. Plate stays complete and readable. */
-    /* v1229 candidate offsets precomputed once, no per-plate
-       allocation+sort every frame */
-    const cand=window.__plateCand1229||(window.__plateCand1229=(()=>{const c=[];
-      for(const oy of[0,1,-1,2,-2,3])
-       for(const ox of[0,-.56,.56,-1.12,1.12,-.28,.28,-.84,.84])
-        c.push([ox,oy,Math.abs(ox)*1.4+Math.abs(oy)]);
-      return c.sort((a,b)=>a[2]-b[2])})());
-    /* v1230 FPS: no 54-array map allocation per plate per frame */
-    let placed=null,best1227=null;
-    for(const _c1230 of cand){const cdx=baseDx+_c1230[0]*w,cdy=baseDy+_c1230[1]*(h+4);
-      const r={x:it.e.x+cdx-w/2,y:baseTop+cdy,w,h};
-      if(typeof viewBox!=='undefined'&&viewBox&&
-        (r.x<viewBox.x0+4||r.x+r.w>viewBox.x1-4||
-         r.y<top1226||r.y+r.h>viewBox.y1-4))continue;
-      let ov1227=0;
-      for(const o of rects){
-        const ox2=Math.min(r.x+r.w,o.x+o.w)-Math.max(r.x,o.x);
-        const oy2=Math.min(r.y+r.h,o.y+o.h)-Math.max(r.y,o.y);
-        if(ox2>0&&oy2>0)ov1227+=ox2*oy2}
-      if(ov1227===0){placed={r,dx:cdx,dy:cdy};break}
-      if(!best1227||ov1227<best1227.ov)
-        best1227={r,dx:cdx,dy:cdy,ov:ov1227}}
-    if(!placed)placed=best1227||{r:{x:it.e.x+baseDx-w/2,
-      y:baseTop+baseDy,w,h},dx:baseDx,dy:baseDy};
-    dx=placed.dx;dy=placed.dy;rects.push(placed.r)
-    if(dx||dy){x.save();x.strokeStyle='rgba(255,233,168,.85)';
-      x.lineWidth=2.4;x.lineCap='round';x.beginPath();
-      x.moveTo(it.e.x+dx,placed.r.y+placed.r.h);
-      x.lineTo(it.e.x,it.e.y-it.size+8);x.stroke();x.restore()}
-    if(!domPlate1229(it,placed.r)){
-      it.e._plateDy1196=dy;it.e._plateDx1199=dx;
-      monsterPlate1189(it.e,it.size,it.boss);
-      it.e._plateDy1196=0;it.e._plateDx1199=0}}
-  for(let i=_plateShown1229;i<_platePool1229.length;i++)
-    if(_platePool1229[i])_platePool1229[i].style.display='none';
-  window.__plateProfile1229={shown:_plateShown1229,
-    ms:typeof performance!=='undefined'?
-      Math.round((performance.now()-_plateT1229)*100)/100:0,
-    backingPxPerWorld:Math.round(((viewBox&&viewBox.z)||1)*
-      ((typeof DPR!=='undefined'&&DPR)||1)*100)/100,
-    plateFontPx:15,dom:_plateShown1229>0};
-  return rects};
+  /* v1267 name plates gone: pooled DOM plates hidden, queue dropped */
+  window.__plateQueue1196=null;_plateShown1229=0;
+  for(const el of _platePool1229)if(el&&el.style.display!=='none')el.style.display='none';
+  if(_plateLayer1229)_plateLayer1229.style.display='none';
+  return[]};
 drawLivingMonster=function(e){
   const boss=e.slot>=8;
   const aquatic1183=typeof scene!=='undefined'&&((scene==='z1_4'&&e.slot<3)||
@@ -395,10 +254,10 @@ drawLivingMonster=function(e){
       size*.13,0,0,7);x.stroke();
     x.fillStyle='rgba(36,120,176,.42)';x.beginPath();
     x.ellipse(e.x,e.y+3,size*.42,size*.11,0,0,7);x.fill();}
-  if(e.alert>0&&e.alert<1)label(e.x+size*.46,e.y-size-18,'❗','#ffd75e',26,true);
-  else if(e.alert>=1)label(e.x+size*.46,e.y-size-18,'⚔️','#ff5a5a',24,true);
-  else if(e.state==='sleep')label(e.x+size*.46,e.y-size-18,'💤','#cbb8ff',20,true);
-  else if(e.state==='eat')label(e.x+size*.46,e.y-size-18,'🌿','#9fe8a8',18,true);
+  if(e.alert>0&&e.alert<1)label(e.x+size*.46,e.y-size-18,'!','#ffd75e',26,true);
+  else if(e.alert>=1)label(e.x+size*.46,e.y-size-18,'!!','#ff5a5a',22,true);
+  else if(e.state==='sleep')label(e.x+size*.46,e.y-size-18,'z','#cbb8ff',20,true);
+  else if(e.state==='eat')label(e.x+size*.46,e.y-size-18,'~','#9fe8a8',20,true);
   monsterPlate1189(e,size,boss)};
 /* Hero/NPC: 16 sub-phases per gait cycle, band in-between, feet stay planted */
 const _drawFrame229=drawFrame;

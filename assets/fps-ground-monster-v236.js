@@ -58,7 +58,7 @@ drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
 const _spawnLiving236=spawnLiving;
 spawnLiving=function(r,zi){const list=_spawnLiving236(r,zi);
   if(!list._entrancePack){list._entrancePack=true;
-    const spots=[[740,1140],[900,1060],[1150,1060],[1310,1140]];
+    const spots=[]; /* v1267 entrance pack deleted: curated spaced homes only */
     spots.forEach(([px,py],i)=>{const e=list[i];if(!e)return;
       e.x=px;e.y=py;e.homeX=px;e.homeY=py;e.state='roam';e.pack=9;
       e.tx=px;e.ty=py})}

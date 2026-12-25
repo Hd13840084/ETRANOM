@@ -10063,7 +10063,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const prev=window[name];
     if(typeof prev!=='function'||prev.__v1092)return;
     const wrapped=function(...args){
-      if(doubleTap1088(shared))return;
+      if(doubleTap1088(shared)){if(shared.startsWith('freshStart')&&typeof toast==='function')toast('یک لحظه صبر کن، بعد دوباره بزن تا حذف اشتباهی نشود.');return} /* v1267 silent tap ignore felt like broken fresh start */
       return prev.apply(this,args)};
     wrapped.__v1092=true;
     window[name]=wrapped};

@@ -18,7 +18,7 @@ function livingTypeCount(){let n=0;for(let r=1;r<=10;r++)for(let zi=1;zi<=5;zi++
 const livingByScene={};let livingCooldownUntil=0,bossRoom=null;
 function seededRand(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livingByScene[key];
-  const rnd=seededRand(r*1000+zi*77+13),count=18+Math.floor(rnd()*7),list=[];
+  const rnd=seededRand(r*1000+zi*77+13),count=8 /* v1267 Eron: far fewer monsters, one of each normal type on its own spaced home, no stacked duplicates */,list=[];
   for(let i=0;i<count;i++){const pack=i<9?Math.floor(i/3):-1;
     let cx=pack>=0?420+pack*560+rnd()*160:300+rnd()*1448,cy=pack>=0?760+pack*330+rnd()*120:560+rnd()*1050;
     /* v666 lair homes never sit in the centre landmark, boss doors or
@@ -697,7 +697,7 @@ function drawLivingMonster(e){const def=e.def,size=118+(e.slot%4)*10,moving=e.st
   else if(e.alert>=1)label(e.x,e.y-size-18,'⚔️','#ff5a5a',24,true);
   else if(e.state==='sleep')label(e.x,e.y-size-14,'💤','#cbb8ff',20,true);
   else if(e.state==='eat')label(e.x,e.y-size-14,'🌿','#9fe8a8',18,true);
-  if(dist(e.x,e.y,hero.x,hero.y)<430)label(e.x,e.y-size+8,def.name,'#ffb3b3',17)}
+  /* v1267 no monster name plate */}
 function drawBossGateDoor(px,py,title,color){
   /* v1232 live v1231 stray purple dashed filled ellipse on empty
      road persisting reload: this boss-gate ring drew always, far
