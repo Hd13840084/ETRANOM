@@ -6993,13 +6993,32 @@ v1022 Eron bridges still warped/unnatural, too few,
   if(typeof document!=='undefined'&&
      document.addEventListener&&!document.__v1090){
     document.__v1090=true;
+    const hit1101=(e,id)=>{const t=e&&e.target;
+      return !!(t&&((t.id===id)||
+        (t.closest&&t.closest('#'+id))))};
+    /* v1101 live v1100: keyboard E opened the panel at the
+       exact spot/label where the on-screen act button did
+       nothing at all (no panel, no toast, no canvas fall-
+       through, button only took focus). The button node is
+       clone-replaced by v894 and its label/width changes
+       under the finger, so a click can be lost between
+       pointerdown and pointerup. Dispatch on pointerdown
+       in capture, like a game button; the shared tap key
+       suppresses the trailing click and any double tap. */
+    document.addEventListener('pointerdown',e=>{
+      if(hit1101(e,'pot')){
+        e.stopPropagation();e.preventDefault();
+        if(!doubleTap1088('drink:')&&
+           typeof drink==='function')drink()}
+      else if(hit1101(e,'act')){
+        e.stopPropagation();e.preventDefault();
+        if(!doubleTap1088('interact:')&&
+           typeof interact==='function')interact()}
+    },true);
     document.addEventListener('click',e=>{
-      const t=e&&e.target;
-      const hit=id=>!!(t&&((t.id===id)||
-        (t.closest&&t.closest('#'+id))));
-      if(hit('pot')&&doubleTap1088('drink:')){
+      if(hit1101(e,'pot')&&doubleTap1088('drink:')){
         e.stopPropagation();e.preventDefault()}
-      else if(hit('act')&&doubleTap1088('interact:')){
+      else if(hit1101(e,'act')&&doubleTap1088('interact:')){
         e.stopPropagation();e.preventDefault()}
     },true)}
   /* v1091 exact double tap once for the remaining
@@ -9517,6 +9536,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
+window.__v1101={actPointerDownDispatchesInteract1101:true,potPointerDownDispatchesDrink1101:true,actLabelCacheNeverDetached1101:true,clickAfterPointerDownSuppressed1101:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1101:true};
 window.__v1100={actButtonDispatchesCurrentInteract1100:true,potButtonDispatchesCurrentDrink1100:true,joystickKnobStaysInsideRing1100:true,plotInteractRangeCoversYard1100:true,heroNameOnceBehindBuilding1100:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1100:true};
 window.__v1096={
   claimNeverBlowsThroughToCarpenterChoice1096:true,
