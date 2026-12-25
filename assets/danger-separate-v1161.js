@@ -16156,6 +16156,7 @@ const SPEC_FAMILY1255=[
  [/summoner/,'💀','فرمان مرگ','#ce93d8'],
  [/sky/,'☁️','سقوط آسمان','#90caf9']];
 let skillCache1256={key:'',list:null};function skills1255(){const ck1256=(S&&S.cls)+'|'+(S&&S.spec)+'|'+(S&&S.heroStyle);if(skillCache1256.key===ck1256&&skillCache1256.list)return skillCache1256.list;const list1256=skillsRaw1255();skillCache1256={key:ck1256,list:list1256};return list1256}function skillsRaw1255(){
+  if(window.__skillLoadout1257)return window.__skillLoadout1257();
   const cls=(typeof S!=='undefined'&&S.cls&&typeof CLASS_SKILLS!=='undefined'&&CLASS_SKILLS[S.cls])?S.cls:(S&&S.heroStyle?'ranger':'warrior');
   const base=CLASS_SKILLS[cls].map((k,i)=>({key:'QWE'[i],name:k[0],icon:k[1],unlock:k[2],mana:k[3],
     mult:k[5]==='heal'?0:k[4],heal:k[5]==='heal'?k[4]:0,cd:[4,8,14][i],
@@ -16259,7 +16260,7 @@ function damageFoe1255(f,mult,skill){
   fx1255(p.x,p.y-40,hit.crit?'crit':'hit',skill?skill.color:'#ffd75e',hit.crit?130:84);
   if(hit.crit){RT.hitstop=.05;RT.shake=Math.max(RT.shake,5)}
   if(skill&&Math.random()<.22&&!f.status)
-    f.status={kind:he.type==='magic'?'burn':'poison',until:nowS()+4,icon:he.type==='magic'?'🔥':'☠️'};
+    f.status={kind:(skill&&skill.status)||(he.type==='magic'?'burn':'poison'),until:nowS()+4,icon:(skill&&skill.statusIcon)||(he.type==='magic'?'🔥':'☠️')};
   if(typeof wearTick==='function')try{wearTick(skill?'skill':'atk')}catch(e){}
   snd1255(hit.crit?180:300);
   if(f.hp<=0)killFoe1255(f);
@@ -16338,7 +16339,7 @@ window.rtCast1255=function(key){
     if(sk.mult&&f&&!f.dead){
       const p=foePos1255(f);face1255(p.x,p.y);
       if(weaponRange1255()>=300||sk.aoe){
-        RT.proj.push({x:hero.x,y:hero.y-60,tx:p.x,ty:p.y-50,t:0,life:.38,foe:f,sk,color:sk.color});
+        RT.proj.push({x:hero.x,y:hero.y-60,tx:p.x,ty:p.y-50,t:0,life:sk.projLife||.38,foe:f,sk,color:sk.color,shape:sk.shape});if(window.__castFx1257)window.__castFx1257(sk,p);
       }else damageFoe1255(f,sk.mult,sk);
       if(sk.aoe)for(const o of RT.foes)if(o!==f&&!o.dead){
         const q=foePos1255(o);if(dist1255(p.x,p.y,q.x,q.y)<=sk.aoe)damageFoe1255(o,sk.mult*.65,sk)}
@@ -16464,7 +16465,7 @@ function tick1255(){
       if(d<=range&&RT.atkT<=0&&!RT.cast){
         RT.atkT=range>=300?1.15:.92;hero.actionT=.45;hero.lastInput1253=Date.now();
         if(range>=300)RT.proj.push({x:hero.x,y:hero.y-60,tx:p.x,ty:p.y-50,t:0,life:.34,foe:f,
-          sk:{mult:1,color:'#ffe9a8',name:'حمله خودکار'},color:'#ffe9a8'});
+          sk:{mult:1,color:'#ffe9a8',name:'حمله خودکار',shape:window.__autoShape1257?window.__autoShape1257():'orb'},color:'#ffe9a8',shape:window.__autoShape1257?window.__autoShape1257():'orb'});if(window.__autoFx1257)window.__autoFx1257(p);
         else{fx1255((hero.x+p.x)/2,(hero.y+p.y)/2-40,'slash','#ffffff',110);damageFoe1255(f,1,null)}
       }
     }
@@ -16684,10 +16685,9 @@ function drawOverlay1255(){
     g.beginPath();g.arc(hc.x,hc.y-46*hc.z,66*hc.z,-.4,1.5);g.stroke()}
   g.restore();
   for(const pr of RT.proj){const c=w2s1255(pr.cx||pr.x,pr.cy||pr.y);
+    if(window.__drawProj1257){window.__drawProj1257(g,c,pr);continue}
     g.save();g.fillStyle=pr.color;g.shadowColor=pr.color;g.shadowBlur=18;
-    g.beginPath();g.arc(c.x,c.y,11,0,7);g.fill();
-    g.strokeStyle=pr.color;g.lineWidth=4;g.beginPath();
-    g.moveTo(c.x-(pr.tx-pr.x)*.08,c.y-(pr.ty-pr.y)*.08);g.lineTo(c.x,c.y);g.stroke();g.restore()}
+    g.beginPath();g.arc(c.x,c.y,11,0,7);g.fill();g.restore()}
   for(const e of RT.fx){const c=w2s1255(e.x,e.y),k=e.t/e.life;
     g.save();g.globalAlpha=1-k;g.strokeStyle=e.color;g.fillStyle=e.color;
     g.lineWidth=e.kind==='crit'?6:4;
@@ -16752,4 +16752,423 @@ window.__rtCombat1255={cardBattleRemoved:true,realTimeMap:true,qwer:true,hudInCi
   classes:Object.keys(CLASS_SKILLS).length,specs:Object.keys(SPEC_STATS).length,
   telegraphs:true,aggroLeash:true,bossPhases:true,idleCalm:true,
   animationFramesHeldForApproval:true,noSql:true};
+})();
+
+/* ===== v1257 approved class frames + 30 races + customization =====
+   Class sheets c8c06692/91331f9e, race sheet 33c7de97 and customization
+   layout 5d2f3cf2 approved by Eron. 10 base classes x7 own skills,
+   upgrades/points, acquirable+hidden+elemental catalog, 30 races x2
+   racial skills, exact customization layout. No SQL. */
+(function(){'use strict';
+const BASE1257=['wizard','warrior','assassin','gunner','monk','paladin','priest','ranger','shaman','summoner'];
+const EXTRA1257={
+wizard:[['یخ‌شکن عصا','❄️','iceShard','#80d8ff','freeze','🧊'],['گرداب آرکین','🌀','vortex','#b388ff','slow','🌀'],['نیزه خلأ','🔮','voidSpear','#7c4dff','silence','🔇'],['باران ستاره خاکستر','🌠','starRain','#ffcc80','burn','🔥']],
+warrior:[['سپرکوب','🛡️','shieldBash','#ffd75e','stun','💫'],['پرش جنگی','🦘','leapSlam','#ffab91','slow','🐌'],['زنجیر کشنده','⛓️','chainPull','#cfd8dc','root','⛓️'],['غضب تاج','👑','crownRage','#ff5252','bleed','🩸']],
+assassin:[['فن خنجر','🪭','daggerFan','#ce93d8','bleed','🩸'],['سایه بدل','👥','shadowClone','#9575cd','blind','🌑'],['دام سمی','🪤','poisonTrap','#69f0ae','poison','☠️'],['رقص هزار تیغ','🌪️','bladeDance','#f48fb1','bleed','🩸']],
+gunner:[['گلوله کمانه‌ای','↩️','ricochet','#ffe082','bleed','🩸'],['نارنجک باروت','🧨','grenade','#ff7043','burn','🔥'],['شلیک سوراخ‌کن','🎯','pierceShot','#fff59d','armorBreak','💔'],['توپ دستی اژدها','🐲','dragonCannon','#ff5252','burn','🔥']],
+monk:[['موج چی','🌊','chiWave','#a5d6a7','slow','🐌'],['لگد پرنده','🦵','flyingKick','#dcedc8','stun','💫'],['زنگ آرامش','🔔','bellShock','#fff9c4','silence','🔇'],['هزار مشت','👊','thousandFists','#ffcc80','bleed','🩸']],
+paladin:[['چکش نور','🔨','lightHammer','#fff59d','stun','💫'],['گنبد سپیده','🌅','dawnDome','#ffe082','heal','💚'],['نیزه داوری','🔱','judgmentSpear','#ffecb3','burn','🔥'],['بال‌های انتقام','🪽','vengeanceWings','#ffffff','blind','✨']],
+priest:[['حلقه رستاخیز','⭕','resurrectRing','#b3e5fc','heal','💚'],['نوای مقدس','🎵','holyNova','#fff9c4','blind','✨'],['زنجیر اعتراف','📿','confessionChain','#d1c4e9','silence','🔇'],['فرشته نگهبان','👼','guardianAngel','#ffffff','heal','💚']],
+ranger:[['تیر سوراخ‌کن','➹','pierceArrow','#c5e1a5','bleed','🩸'],['دام خارزار','🌵','thornTrap','#81c784','root','🌿'],['شاهین فرمان','🦅','hawkStrike','#ffcc80','blind','🦅'],['تیر خورشید سوخته','☀️','sunArrow','#ffb74d','burn','🔥']],
+shaman:[['زنجیره آذرخش','⚡','lightningChain','#80deea','stun','💫'],['نیزه‌های زمین','🪨','earthSpikes','#bcaaa4','root','🪨'],['گرگ روحی','🐺','spiritWolf','#b39ddb','bleed','🩸'],['طوفان چهار عنصر','🌪️','elementStorm','#80cbc4','freeze','🧊']],
+summoner:[['دروازه اسکلت','💀','skeletonGate','#e1bee7','poison','☠️'],['گولم خاکستر','🗿','ashGolem','#ffab91','stun','💫'],['زنجیر روح','⛓️','soulChain','#ce93d8','root','⛓️'],['ارتش مردگان','👻','deadArmy','#b39ddb','fear','😱']]};
+const SHAPE1257={wizard:['fireOrb','lightning','meteor'],warrior:['slashArc','spinBlade','quake'],assassin:['daggerThrow','poisonDart','shadowExecute'],gunner:['bullet','bulletBurst','dragonBullet'],monk:['fistWave','windKick','mountainFist'],paladin:['lightBolt','healRay','judgmentBeam'],priest:['holyBolt','healRay','prayerRain'],ranger:['arrow','arrowRain','hawkArrow'],shaman:['spiritFire','totemHeal','spiritStorm'],summoner:['soulClaw','soulScythe','soulCommand']};
+for(const cls of BASE1257){while(CLASS_SKILLS[cls].length<7){const e=EXTRA1257[cls][CLASS_SKILLS[cls].length-3],i=CLASS_SKILLS[cls].length;
+  CLASS_SKILLS[cls].push([e[0],e[1],[1,3,5,8,12,18,25][i],8+i*3,e[4]==='heal'?34+i*4:1.7+i*.28,e[4]==='heal'?'heal':'dmg',e[2],e[3],e[4],e[5]])}}
+const RACES1257=[
+['human','انسان خاکستر','🧑',128,135,{str:1,acc:1},'تاج انسان','اراده خاکستر'],['highelf','الف بلند','🧝',427,135,{int:2,acc:2,agi:1},'نور جنگل بلند','چشم ستاره'],['darkelf','الف تاریک','🌑',725,135,{agi:2,int:1,luk:1},'سایه زیرزمین','زهر شب'],['dwarf','دورف آهن','⛏️',1024,135,{vit:2,end:2,str:1},'پوست سنگ','چکش نیاکان'],['orc','اورک جنگی','🪓',1323,135,{str:3,vit:1},'خشم سبز','غرش قبیله'],['goblin','گابلین تیز','👺',1621,135,{agi:2,luk:2,spd:1},'دست تیز','بمب جیبی'],
+['troll','ترول یخی','🧌',128,403,{vit:3,res:2,spd:-1},'بازسازی ترول','کوبش یخ'],['vampire','خون‌آشام','🧛',427,403,{agi:2,spi:1,luk:1},'مکیدن خون','مه خفاش'],['dragonkin','اژدها‌زاد','🐲',725,403,{str:2,int:1,res:2},'نفس اژدها','فلس تاج'],['archdemon','اهریمن سرخ','😈',1323,403,{str:2,int:2,spi:1},'آتش دوزخ','بال اهریمن'],['angel','فرشته سپیده','👼',1621,403,{spi:3,res:1},'بال نور','سرود آسمان'],
+['fairy','پری جنگل','🧚',128,672,{agi:3,int:1,spd:2},'غبار پری','بال رنگین'],['dryad','درخت‌زاد','🌿',427,672,{spi:2,vit:1,res:1},'ریشه درمان','خار زنده'],['naga','ناگا دریا','🐍',725,672,{int:2,agi:1,res:1},'زهر دریا','موج مار'],['kitsune','کیتسونه نه‌دم','🦊',1024,672,{int:2,luk:2,agi:1},'آتش روباه','توهم نه‌دم'],['oni','اونی سرخ','👹',1323,672,{str:3,vit:1},'گرز اونی','خشم سرخ'],['minotaur','مینوتور','🐂',1621,672,{str:2,vit:2,end:1},'شاخ یورش','لرزه هزارتو'],
+['lizard','مارمولک‌مرد','🦎',128,940,{agi:1,res:2,end:1},'پوست پولک','دم شلاقی'],['eagle','عقاب‌مرد','🦅',427,940,{acc:2,spd:2,agi:1},'چشم عقاب','شیرجه بال'],['cat','گربه‌مرد','🐱',725,940,{agi:3,spd:1,luk:1},'پنجه خاموش','نه جان'],['rabbit','خرگوش‌مرد','🐰',1024,940,{spd:3,agi:2,luk:1},'پرش ماه','گوش باد'],['bear','خرس‌مرد','🐻',1323,940,{vit:3,str:2,spd:-1},'پنجه خرس','خواب زمستان'],['wolf','گرگ‌مرد','🐺',1621,940,{str:1,agi:2,end:1},'زوزه گله','دندان ماه'],
+['fox','روباه‌مرد','🦊',128,1209,{agi:2,luk:2,int:1},'حیله روباه','دم آتش'],['deer','گوزن‌مرد','🦌',384,1209,{spi:2,spd:1,acc:1},'شاخ جنگل','گام گوزن'],['mushroom','قارچ‌مرد','🍄',640,1209,{vit:1,spi:2,res:1},'هاگ خواب','کلاه سمی'],['ice','عنصر یخ','🧊',896,1209,{int:2,res:2},'قلب یخ','توفان بلور'],['shadow','سایه‌زاد','👤',1152,1209,{agi:2,int:1,luk:1},'بدن سایه','مکیدن نور'],['star','ستاره‌زاد','⭐',1408,1209,{int:2,spi:2,acc:1},'نور ستاره','سقوط کهکشان'],['lava','عنصر گدازه','🌋',1664,1209,{str:1,int:1,vit:2},'پوست گدازه','فوران قلب']];
+const raceById1257=id=>RACES1257.find(r=>r[0]===id)||RACES1257[0];
+const ELEM1257=[['آتش','🔥','#ff7043','burn'],['یخ','🧊','#80d8ff','freeze'],['برق','⚡','#fff176','stun'],['زمین','🪨','#bcaaa4','root'],['باد','🌪️','#a5d6a7','slow'],['آب','💧','#4fc3f7','slow'],['نور','☀️','#fff59d','blind'],['تاریکی','🌑','#9575cd','fear'],['زهر','☠️','#69f0ae','poison'],['خون','🩸','#e53935','bleed'],['روح','👻','#ce93d8','silence'],['ستاره','⭐','#ffcc80','stun']];
+const CAT1257=[];
+ELEM1257.forEach((e,i)=>CAT1257.push({id:'elem'+i,kind:'عنصری',name:'موج '+e[0]+' خاکستر',icon:e[1],color:e[2],status:e[3],shape:['elemWave','elemSpear','elemNova','elemChain'][i%4],unlock:5+i*4,coins:250+i*180,route:'بازکردن منطقه '+fa(Math.min(10,1+Math.floor(i/2)))+' + سکه'}));
+['چشم نابینا','زبان مردگان','قلب دوم','سایه بی‌صاحب','نام ممنوع','درِ هفتم','خون پادشاه','آینه گرسنه','ساعت آخر','تاج بی‌سر','ماه شکسته','خدای کوچک'].forEach((n,i)=>CAT1257.push({id:'hidden'+i,kind:'مخفی',name:n,icon:'👁️',color:'#b388ff',status:['fear','silence','bleed','blind'][i%4],shape:['voidEye','soulChain','shadowExecute','starRain'][i%4],unlock:15+i*6,stones:1+Math.floor(i/3),route:'سنگ مهارت باس + سطح'}));
+['ضربه سپرشکن','گام برق','نفس دوم','چشم شکارچی','پوست آهن','رقص تیغ','فریاد جنگ','دام آتش','پرتاب نیزه','مشت موج','تیر دوقلو','گلوله نقره','دعای آهن','توتم باد','چنگال روح','پرش سایه','موج درمان','زنجیر یخ','باران اسید','مهر سکوت','ضربه قلب','بال خاکستر','نعره باس','آخرین نفس'].forEach((n,i)=>CAT1257.push({id:'learn'+i,kind:'اکتسابی',name:n,icon:['⚔️','💨','❤️','🎯','🛡️','🗡️'][i%6],color:['#ffd75e','#80d8ff','#69f0ae','#ffab91'][i%4],status:['bleed','slow','stun','poison'][i%4],shape:['slashArc','chiWave','arrow','bullet','daggerFan','lightBolt'][i%6],unlock:3+i*3,coins:120+i*90,route:'مربی مهارت شهر + سکه'}));
+const CUSTOM1257=window.CUSTOM1257=[
+['gender','جنسیت',['مرد','زن']],['body','بدن',['متعادل','عضلانی','لاغر','تنومند','ظریف']],['height','قد',['کوتاه','متوسط','بلند','غول‌پیکر']],
+['build','اندام',['باریک','ورزشی','پهن','سنگین']],['skin','پوست',['روشن','گندمی','برنزه','تیره','خاکستری','سبز','آبی','سرخ']],
+['face','صورت',['بیضی','زاویه‌دار','گرد','کشیده','وحشی','نجیب']],['eyes','چشم',['بادامی','تیز','درشت','خواب‌آلود','گرگی']],
+['eyeColor','رنگ چشم',['قهوه‌ای','آبی','سبز','کهربایی','سرخ','بنفش','طلایی','سفید']],['hetero','چشم دورنگ',['خاموش','سرخ/آبی','طلایی/بنفش','سبز/کهربایی']],
+['brows','ابرو',['طبیعی','ضخیم','تیز','کمانی','شکسته']],['nose','بینی',['متوسط','باریک','پهن','عقابی','شکسته']],
+['lips','لب',['طبیعی','باریک','پر','تیره']],['ears','گوش',['انسانی','الف بلند','الف کوتاه','حیوانی','پر']],['horns','شاخ',['بدون شاخ','قوچ','اژدها','گوزن','تک‌شاخ','اهریمن']],
+['hair','مو',['بلند موج‌دار','کوتاه','بافته','دم‌اسبی','موهاک','تراشیده','آشفته']],['hairColor','رنگ مو',['مشکی','سفید','نقره‌ای','قهوه‌ای','طلایی','سرخ','آبی','بنفش']],
+['highlights','هایلایت',['بدون','سرخ','آبی','طلایی','بنفش','سفید']],['beard','ریش',['بدون ریش','کوتاه','بلند','بافته','بزی']],['mustache','سبیل',['بدون سبیل','نازک','ضخیم','تاب‌دار']],
+['scars','زخم',['بدون زخم','چشم','گونه','پیشانی','گردن','سوختگی']],['tattoos','خالکوبی',['بدون','اژدها','رون','قبیله‌ای','ستاره','مار']],
+['markings','نشانه',['بدون','رون پیشانی','خط چشم','نقش گردن','درخشش پوست']],['wings','بال',['بدون بال','اهریمن','فرشته','اژدها','پری','کلاغ']],
+['tail','دم',['بدون دم','اهریمن','گرگ','روباه','اژدها','گربه']],['aura','هاله',['بدون هاله','آتش','یخ','برق','سایه','نور','ستاره']],
+['outfit','رنگ لباس',['مشکی','سرخ','خاکستری','طلایی','آبی','سفید','سبز','بنفش']],['accessories','اکسسوری',['بدون','گردنبند','گوشواره','تاج','ماسک','حلقه','شنل']],
+['voice','صدا',['عمیق','گرم','تیز','زمزمه','وحشی','نجیب']]];
+function defaultCustom1257(){const o={};for(const [k,,opts] of CUSTOM1257)o[k]=opts[0];o.height='متوسط';return o}
+window.__custom1257=defaultCustom1257();window.pickedRace1257='human';
+function ensure1257(){if(!S.skill1257||typeof S.skill1257!=='object')S.skill1257={statPts:0,skillPts:0,alloc:{},levels:{},learned:[],loadout:[],grantedLv:1};
+ const q=S.skill1257;q.statPts=Math.max(0,Math.min(9999,q.statPts|0));q.skillPts=Math.max(0,Math.min(9999,q.skillPts|0));
+ q.alloc=q.alloc&&typeof q.alloc==='object'?q.alloc:{};q.levels=q.levels&&typeof q.levels==='object'?q.levels:{};
+ q.learned=Array.isArray(q.learned)?[...new Set(q.learned.filter(id=>CAT1257.some(c=>c.id===id)))]:[];
+ q.loadout=Array.isArray(q.loadout)?q.loadout.slice(0,4):[];q.grantedLv=Math.max(1,Math.min(100,q.grantedLv|0||1));
+ if(!S.race1257||!RACES1257.some(r=>r[0]===S.race1257))S.race1257='human';
+ if(!S.custom1257||typeof S.custom1257!=='object')S.custom1257=defaultCustom1257();
+ for(const [k,,opts] of CUSTOM1257)if(!opts.includes(S.custom1257[k]))S.custom1257[k]=opts[0];
+ if(S.heroCreated&&q.grantedLv<S.lv){const n=S.lv-q.grantedLv;q.statPts+=n*5;q.skillPts+=n*2;q.grantedLv=S.lv}
+ return q}
+function skillObj1257(id,key){ensure1257();const q=S.skill1257;let o=null;
+ if(id&&id.startsWith('cls:')){const i=+id.slice(4),k=(CLASS_SKILLS[S.cls]||CLASS_SKILLS.warrior)[i];if(!k)return null;
+  o={id,name:k[0],icon:k[1],unlock:k[2],mana:k[3],mult:k[5]==='heal'?0:k[4],heal:k[5]==='heal'?k[4]:0,
+   shape:k[6]||(SHAPE1257[S.cls]||[])[i]||'orb',color:k[7]||'#ffd75e',status:k[8],statusIcon:k[9],cd:3+i*1.6,cast:i>4?.65:i>2?.35:.12,range:['warrior','assassin','monk','paladin'].includes(S.cls)&&i<5?120:340,aoe:i>4?165:i>2?105:0}}
+ else if(id&&id.startsWith('race:')){const i=+id.slice(5),r=raceById1257(S.race1257);
+  o={id,name:r[6+i],icon:r[2],unlock:i?8:1,mana:12+i*10,mult:1.9+i*.7,heal:i&&/فرشته|درخت|قارچ/.test(r[1])?30:0,shape:['raceAura','raceNova'][i],color:'#ffcc80',status:'burn',statusIcon:'✨',cd:9+i*7,cast:.4,range:330,aoe:i?170:90}}
+ else if(id==='spec'){const sp=S.spec&&SPEC_STATS[S.spec]?SPEC_STATS[S.spec][1]:'تخصص';o={id,name:'مهارت تخصص — '+sp,icon:'🌟',unlock:10,mana:22,mult:2.7,heal:0,shape:'specNova',color:'#ffd75e',status:'stun',statusIcon:'💫',cd:20,cast:.6,range:340,aoe:175}}
+ else{const c=CAT1257.find(v=>v.id===id);if(!c)return null;o={id,name:c.name,icon:c.icon,unlock:c.unlock,mana:14,mult:2.1,heal:/درمان|نفس دوم/.test(c.name)?32:0,shape:c.shape,color:c.color,status:c.status,statusIcon:c.icon,cd:10,cast:.4,range:340,aoe:120}}
+ const lv=Math.max(1,Math.min(5,q.levels[id]|0||1));o.level=lv;o.key=key||'Q';
+ o.mult=o.mult?+(o.mult*(1+(lv-1)*.18)).toFixed(2):0;o.heal=o.heal?Math.round(o.heal*(1+(lv-1)*.2)):0;
+ o.cd=Math.max(2,o.cd-(lv-1)*.7);o.mana=Math.max(4,o.mana-(lv-1));return o}
+window.__skillLoadout1257=function(){ensure1257();const q=S.skill1257;
+ let ids=q.loadout.filter(id=>skillObj1257(id));if(ids.length<4)ids=['cls:0','cls:1','cls:2','cls:3'];
+ return ids.slice(0,4).map((id,i)=>skillObj1257(id,'QWER'[i]))};
+window.__autoShape1257=()=>({gunner:'bullet',ranger:'arrow',wizard:'staffOrb',assassin:'daggerThrow',summoner:'soulClaw',shaman:'spiritFire',priest:'holyBolt',paladin:'lightBolt',monk:'fistWave',warrior:'slashArc'}[S.cls]||'orb');
+window.__castFx1257=function(sk,p){const RT=window.__rt1255;if(!RT)return;
+ RT.fx.push({x:hero.x,y:hero.y-70,kind:sk.shape,color:sk.color,r:95,t:0,life:.6});
+ if(S.cls==='gunner'){RT.fx.push({x:hero.x+hero.dir*46,y:hero.y-72,kind:'muzzle',color:'#ffe082',r:70,t:0,life:.28});
+  RT.fx.push({x:hero.x-hero.dir*18,y:hero.y-46,kind:'casing',color:'#ffd54f',r:34,t:0,life:.7})}
+ if(S.cls==='ranger')RT.fx.push({x:hero.x,y:hero.y-70,kind:'bowDraw',color:'#c5e1a5',r:80,t:0,life:.45});
+ if(S.cls==='wizard')RT.fx.push({x:hero.x+hero.dir*34,y:hero.y-96,kind:'staffCharge',color:sk.color,r:80,t:0,life:.55});
+ try{beep(S.custom1257&&S.custom1257.voice==='عمیق'?180:S.custom1257&&S.custom1257.voice==='تیز'?760:440)}catch(e){}};
+window.__autoFx1257=function(p){const RT=window.__rt1255;if(!RT)return;
+ if(S.cls==='gunner'){RT.fx.push({x:hero.x+hero.dir*46,y:hero.y-72,kind:'muzzle',color:'#ffe082',r:66,t:0,life:.25});
+  RT.fx.push({x:hero.x-hero.dir*16,y:hero.y-44,kind:'casing',color:'#ffd54f',r:30,t:0,life:.65})}
+ if(S.cls==='ranger')RT.fx.push({x:hero.x,y:hero.y-70,kind:'bowDraw',color:'#c5e1a5',r:76,t:0,life:.4});
+ if(S.cls==='wizard')RT.fx.push({x:hero.x+hero.dir*34,y:hero.y-96,kind:'staffCharge',color:'#b388ff',r:74,t:0,life:.45})};
+window.__drawProj1257=function(g,c,pr){const ang=Math.atan2(pr.ty-pr.y,pr.tx-pr.x),sh=pr.shape||'orb';
+ g.save();g.translate(c.x,c.y);g.rotate(ang);g.fillStyle=pr.color;g.strokeStyle=pr.color;g.shadowColor=pr.color;g.shadowBlur=16;g.lineWidth=4;
+ const trail=len=>{g.globalAlpha=.75;g.beginPath();g.moveTo(-len,0);g.lineTo(0,0);g.stroke();g.globalAlpha=1};
+ if(sh==='bullet'||sh==='bulletBurst'||sh==='dragonBullet'||sh==='ricochet'||sh==='pierceShot'){trail(sh==='dragonBullet'?92:64);
+  g.fillStyle='#fff8e1';g.beginPath();g.ellipse(0,0,sh==='dragonBullet'?17:11,4,0,0,7);g.fill();
+  g.fillStyle='#ffb300';g.beginPath();g.moveTo(10,0);g.lineTo(22,0);g.lineTo(10,4);g.fill()}
+ else if(sh.includes('arrow')||sh==='hawkArrow'||sh==='sunArrow'){trail(54);g.beginPath();g.moveTo(-24,0);g.lineTo(24,0);g.stroke();
+  g.beginPath();g.moveTo(24,0);g.lineTo(12,-7);g.lineTo(15,0);g.lineTo(12,7);g.closePath();g.fill();
+  g.beginPath();g.moveTo(-24,0);g.lineTo(-34,-9);g.lineTo(-28,0);g.lineTo(-34,9);g.closePath();g.fill()}
+ else if(sh.includes('dagger')||sh==='poisonDart'){trail(42);g.beginPath();g.moveTo(24,0);g.lineTo(-8,-6);g.lineTo(-16,0);g.lineTo(-8,6);g.closePath();g.fill()}
+ else if(sh.includes('spear')||sh.includes('bolt')||sh==='lightning'||sh==='lightningChain'){trail(58);
+  g.beginPath();g.moveTo(26,0);g.lineTo(2,-5);g.lineTo(8,0);g.lineTo(2,5);g.closePath();g.fill();
+  g.beginPath();g.moveTo(-4,0);g.lineTo(-18,-10);g.lineTo(-12,0);g.lineTo(-24,10);g.stroke()}
+ else if(sh.includes('wave')||sh.includes('arc')||sh.includes('slash')||sh.includes('claw')||sh.includes('scythe')){
+  g.lineWidth=7;g.beginPath();g.arc(0,0,28,-1.1,1.1);g.stroke();g.lineWidth=3;g.beginPath();g.arc(-8,0,36,-.9,.9);g.stroke()}
+ else if(sh.includes('rain')||sh.includes('meteor')||sh==='starRain'){trail(70);g.beginPath();g.arc(0,0,13,0,7);g.fill();
+  for(let i=0;i<6;i++){g.beginPath();g.arc(-18-i*9,(i%3-1)*9,3,0,7);g.fill()}}
+ else if(sh.includes('vortex')||sh.includes('storm')||sh.includes('nova')||sh.includes('aura')){
+  for(let i=0;i<3;i++){g.beginPath();g.arc(0,0,12+i*9,i,i+4.4);g.stroke()}}
+ else if(sh.includes('soul')||sh.includes('spirit')||sh.includes('ghost')){trail(48);
+  g.beginPath();g.arc(0,-4,14,Math.PI,0);g.lineTo(14,14);g.lineTo(6,7);g.lineTo(0,14);g.lineTo(-7,7);g.lineTo(-14,14);g.closePath();g.fill();
+  g.fillStyle='#17102e';g.beginPath();g.arc(-5,-5,2.5,0,7);g.arc(5,-5,2.5,0,7);g.fill()}
+ else if(sh.includes('fist')||sh.includes('hammer')||sh.includes('bash')){trail(40);
+  g.beginPath();g.roundRect(-12,-13,30,26,7);g.fill()}
+ else{trail(52);g.beginPath();g.arc(0,0,13,0,7);g.fill();
+  g.globalAlpha=.55;g.beginPath();g.arc(0,0,22,0,7);g.stroke()}
+ g.restore()};
+
+/* points, allocation, stats */
+const _gainXp1257=gainXp;gainXp=function(n){ensure1257();const before=S.lv,got=_gainXp1257(n);
+ if(S.lv>before){const lv=S.lv-before,q=ensure1257();q.statPts+=lv*5;q.skillPts+=lv*2;q.grantedLv=S.lv;
+  toast('🎉 +'+fa(lv*5)+' امتیاز آمار و +'+fa(lv*2)+' امتیاز مهارت گرفتی!');save()}return got};
+const _heroStats1257=heroStats;heroStats=function(){const e=_heroStats1257();try{ensure1257();
+ const race=raceById1257(S.race1257),mods=race[5]||{};
+ for(const k of STAT_KEYS){e.stats[k]+=(mods[k]||0)+(S.skill1257.alloc[k]|0)}
+ const old=e.derived;e.derived=deriveStats(e.stats,e.lv);
+ for(const k of Object.keys(old))if(!['maxHp','maxMp','physAtk','magAtk','physDef','magDef','crit','dodge','accuracy'].includes(k))e.derived[k]=old[k];
+ e.derived.crit=Math.min(35,e.derived.crit);e.derived.dodge=Math.min(30,e.derived.dodge);e.derived.accuracy=Math.min(97,e.derived.accuracy);
+ e.raceName=race[1];e.raceIcon=race[2]}catch(err){}return e};
+const _restore1257=restoreExtraState;restoreExtraState=function(o){_restore1257(o);
+ if(o&&typeof o==='object'){if(o.race1257)S.race1257=o.race1257;if(o.custom1257)S.custom1257=o.custom1257;
+  if(o.skill1257)S.skill1257=o.skill1257}ensure1257()};
+window.allocStat1257=function(k){const q=ensure1257();if(q.statPts<1)return toast('امتیاز آمار نداری.');
+ q.statPts--;q.alloc[k]=(q.alloc[k]|0)+1;refreshHeroStats();hud();save();showSkills()};
+window.upgradeSkill1257=function(id){const q=ensure1257(),lv=q.levels[id]|0||1;
+ if(lv>=5)return toast('این مهارت سطح پنج و کامل است.');if(q.skillPts<lv)return toast('امتیاز مهارت کافی نیست؛ ارتقا '+fa(lv)+' امتیاز می‌خواهد.');
+ q.skillPts-=lv;q.levels[id]=lv+1;save();toast('✨ مهارت سطح '+fa(lv+1)+' شد.');showSkills()};
+window.assignSkill1257=function(id){const q=ensure1257();let ids=q.loadout.length===4?q.loadout.slice():['cls:0','cls:1','cls:2','cls:3'];
+ const at=ids.indexOf(id);if(at>=0){toast('این مهارت روی دکمه '+'QWER'[at]+' است.');return}
+ ids.shift();ids.push(id);q.loadout=ids;save();toast('⌨️ مهارت روی R نشست و بقیه یک خانه جلو آمدند.');showSkills()};
+window.learnSkill1257=function(id){const q=ensure1257(),c=CAT1257.find(v=>v.id===id);if(!c||q.learned.includes(id))return;
+ if(S.lv<c.unlock)return toast('🔒 سطح '+fa(c.unlock)+' لازم است.');
+ if(c.coins&&(S.coins||0)<c.coins)return toast('🪙 '+fa(c.coins)+' سکه لازم است.');
+ if(c.stones&&(S.skillStones||0)<c.stones)return toast('🪨 '+fa(c.stones)+' سنگ مهارت باس لازم است.');
+ if(c.kind==='عنصری'){const need=Math.min(10,1+Math.floor(CAT1257.indexOf(c)/2));
+  if(need>1&&!(S.regionGate1251&&S.regionGate1251.unlocked||[]).includes(need))return toast('🔒 اول دروازه منطقه '+fa(need)+' را با شکست باس باز کن.')}
+ if(c.coins)S.coins-=c.coins;if(c.stones)S.skillStones-=c.stones;q.learned.push(id);
+ hud();save();toast(c.icon+' مهارت «'+c.name+'» آموخته شد!');showSkills()};
+function skillRow1257(id){const o=skillObj1257(id);if(!o)return '';const q=ensure1257(),lv=q.levels[id]|0||1;
+ return IT+o.icon+' <b>'+o.name+'</b> — سطح مهارت '+fa(lv)+'/۵ — '+(o.heal?'درمان '+fa(o.heal)+'٪':'آسیب ×'+fa(o.mult))+
+ ' — 🔷'+fa(o.mana)+' — کول‌داون '+fa(Math.ceil(o.cd))+'ث'+(S.lv<o.unlock?' — 🔒 سطح '+fa(o.unlock):'')+
+ '<br><button class="btn" onclick="assignSkill1257(\''+id+'\')">نشاندن روی Q/W/E/R</button> '+
+ '<button class="btn gold" onclick="upgradeSkill1257(\''+id+'\')">ارتقا با '+fa(lv)+' امتیاز</button></div>'}
+showSkills=function(){ensure1257();const q=S.skill1257,he=heroStats(),race=raceById1257(S.race1257);
+ let h='<h2>✨ مهارت‌های '+he.className+' — '+race[2]+' '+race[1]+'</h2>'+
+ '<div class="sub">امتیاز آمار: <b>'+fa(q.statPts)+'</b> • امتیاز مهارت: <b>'+fa(q.skillPts)+'</b><br>هر سطح: +۵ امتیاز آمار و +۲ امتیاز مهارت. چهار مهارت روی Q/W/E/R می‌نشینند.</div>'+
+ '<h3>📊 تخصیص آمار</h3>'+STAT_KEYS.map(k=>IT+STAT_DEFS[k][0]+' '+STAT_DEFS[k][1]+': <b>'+fa(he.stats[k])+'</b> (+'+fa(q.alloc[k]|0)+') <button class="btn" onclick="allocStat1257(\''+k+'\')">+۱</button></div>').join('')+
+ '<h3>⚔️ ۷ مهارت کلاس '+he.className+'</h3>'+[0,1,2,3,4,5,6].map(i=>skillRow1257('cls:'+i)).join('')+
+ '<h3>'+race[2]+' ۲ مهارت نژادی '+race[1]+'</h3>'+skillRow1257('race:0')+skillRow1257('race:1')+
+ (S.spec?'<h3>🌟 مهارت تخصص</h3>'+skillRow1257('spec'):'')+
+ '<h3>📚 مهارت‌های آموخته‌شده</h3>'+(q.learned.length?q.learned.map(skillRow1257).join(''):'<div class="sub">هنوز مهارت اکتسابی نیاموخته‌ای.</div>')+
+ '<h3>🔥 مهارت‌های عنصری، مخفی و اکتسابی</h3>'+CAT1257.map(c=>{const known=q.learned.includes(c.id);
+  return IT+c.icon+' <b>'+c.name+'</b> — '+c.kind+' — 🔒 سطح '+fa(c.unlock)+' — '+c.route+
+  (c.coins?' — 🪙'+fa(c.coins):'')+(c.stones?' — 🪨'+fa(c.stones):'')+
+  '<br>'+(known?'✅ آموخته‌شده':'<button class="btn gold" onclick="learnSkill1257(\''+c.id+'\')">آموختن</button>')+'</div>'}).join('')+closeBtn;
+ openPanel(h)};
+/* equipment appearance: deterministic own icon/shape/color per item */
+const EQSLOTS1257=[['سلاح اصلی','⚔️','weapon'],['سلاح دوم','🛡️','offhand'],['زره','🥋','armor'],['کلاه','⛑️','helmet'],['چکمه','🥾','boots'],['دستکش','🧤','gloves'],['ساق‌پوش','🦵','greaves'],['بازوبند','💪','bracer'],['حلقه ۱','💍','ring1'],['حلقه ۲','💍','ring2'],['گردنبند','📿','amulet'],['شنل','🧣','cloak'],['نشان','🏅','badge']];
+function hash1257(s){let h=2166136261;for(const ch of String(s)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+let _eqCache1257='',_eqVal1257=[];function equipVisual1257(){const key=JSON.stringify([(S.sourcePack||{}).equipped,(S.regionGear||{}).equipped,S.cls]);if(key===_eqCache1257)return _eqVal1257;const out=[];const eq=(S.sourcePack&&S.sourcePack.equipped)||{};
+ for(const [slot,icon,kind] of EQSLOTS1257)if(eq[slot]){const h=hash1257(eq[slot]);
+  out.push({slot,icon,kind,id:eq[slot],variant:h%6,color:['#ffd75e','#ff7043','#80d8ff','#b388ff','#69f0ae','#f48fb1','#cfd8dc','#ffb74d'][h%8],glow:h%3===0})}
+ const rg=(S.regionGear&&S.regionGear.equipped)||{};
+ for(const slot of['weapon','armor','charm'])if(rg[slot]&&!out.some(e=>e.kind===slot)){const h=hash1257(rg[slot]);
+  out.push({slot,icon:slot==='weapon'?'🗡️':slot==='armor'?'🛡️':'🔮',kind:slot==='charm'?'amulet':slot,id:rg[slot],variant:h%6,color:['#ffcc80','#80deea','#ce93d8','#a5d6a7'][h%4],glow:true})}
+ _eqCache1257=key;_eqVal1257=out;return out}
+window.__equipVisual1257=equipVisual1257;
+function drawEquip1257(g,cx,cy,scale,dir,behind){const eq=equipVisual1257();g.save();g.translate(cx,cy);g.scale(dir*scale,scale);
+ g.lineCap='round';g.lineJoin='round';
+ for(const e of eq){const isBehind=e.kind==='cloak';if(isBehind!==behind)continue;
+  g.fillStyle=e.color;g.strokeStyle=e.color;g.shadowColor=e.glow?e.color:'transparent';g.shadowBlur=e.glow?14:0;g.lineWidth=5;
+  if(e.kind==='cloak'){g.globalAlpha=.88;g.beginPath();g.moveTo(-18,-72);g.quadraticCurveTo(-58,-10,-42,54);g.lineTo(-8,38);g.quadraticCurveTo(-22,-20,-4,-66);g.closePath();g.fill();g.globalAlpha=1}
+  else if(e.kind==='armor'){g.globalAlpha=.92;g.beginPath();g.moveTo(-24,-58);g.lineTo(24,-58);g.lineTo(19,-4);g.lineTo(-19,-4);g.closePath();g.fill();
+   g.strokeStyle='#17102e';g.beginPath();g.moveTo(-22,-38);g.lineTo(22,-38);g.moveTo(0,-58);g.lineTo(0,-4);g.stroke();
+   g.fillStyle='#ffd75e';g.beginPath();g.arc(0,-30,5+e.variant,0,7);g.fill()}
+  else if(e.kind==='helmet'){g.beginPath();g.arc(0,-82,24,Math.PI,0);g.lineTo(24,-70);g.lineTo(-24,-70);g.closePath();g.fill();
+   g.beginPath();g.moveTo(-24,-84);g.quadraticCurveTo(-42,-96-e.variant*2,-38,-72);g.moveTo(24,-84);g.quadraticCurveTo(42,-96-e.variant*2,38,-72);g.stroke()}
+  else if(e.kind==='gloves'||e.kind==='bracer'){for(const sx of[-1,1]){g.beginPath();g.roundRect(sx*34-9,-34,18,24,6);g.fill()}}
+  else if(e.kind==='boots'||e.kind==='greaves'){for(const sx of[-1,1]){g.beginPath();g.roundRect(sx*17-10,24,20,30,6);g.fill();
+   g.beginPath();g.ellipse(sx*17+6,56,17,7,0,0,7);g.fill()}}
+  else if(e.kind==='weapon'){g.save();g.translate(42,-28);g.rotate(.72);
+   if(S.cls==='gunner'){g.fillStyle='#263238';g.fillRect(-4,-8,58,13);g.fillStyle=e.color;g.fillRect(42,-6,18,8);g.fillRect(2,4,12,20)}
+   else if(S.cls==='ranger'){g.strokeStyle=e.color;g.lineWidth=6;g.beginPath();g.arc(0,0,42,-1.25,1.25);g.stroke();
+    g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(14,-39);g.lineTo(14,39);g.stroke()}
+   else if(S.cls==='wizard'||S.cls==='shaman'||S.cls==='summoner'||S.cls==='priest'){g.strokeStyle='#6d4c41';g.lineWidth=7;
+    g.beginPath();g.moveTo(0,48);g.lineTo(8,-48);g.stroke();g.fillStyle=e.color;g.beginPath();g.arc(9,-56,13+e.variant,0,7);g.fill()}
+   else{g.beginPath();g.moveTo(0,42);g.lineTo(7,-52);g.lineTo(15,42);g.closePath();g.fill();g.fillRect(-14,38,42,8)}g.restore()}
+  else if(e.kind==='offhand'){g.beginPath();g.moveTo(-48,-58);g.lineTo(-20,-58);g.lineTo(-24,-8);g.lineTo(-38,6);g.lineTo(-52,-8);g.closePath();g.fill();
+   g.strokeStyle='#ffd75e';g.stroke();g.beginPath();g.arc(-37,-34,7+e.variant,0,7);g.stroke()}
+  else if(e.kind==='amulet'||e.kind==='badge'){g.strokeStyle='#ffd75e';g.lineWidth=3;g.beginPath();g.arc(0,-62,17,.25,Math.PI-.25);g.stroke();
+   g.fillStyle=e.color;g.beginPath();g.arc(0,-42,8+e.variant,0,7);g.fill()}
+  else if(e.kind.startsWith('ring')){const sx=e.kind==='ring1'?1:-1;g.strokeStyle=e.color;g.lineWidth=4;
+   g.beginPath();g.arc(sx*38,-12,8,0,7);g.stroke();g.beginPath();g.arc(sx*38,-21,4,0,7);g.fill()}}
+ /* belt always from armor/cloak set */
+ if(eq.some(e=>e.kind==='armor')){g.fillStyle='#4e342e';g.fillRect(-22,-8,44,10);g.fillStyle='#ffd75e';g.fillRect(-6,-8,12,10)}
+ g.restore()}
+/* race body + customization layers in world/battle */
+const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1257.webp?v=1257';
+const _drawHero1257=drawHero;drawHero=function(alpha){ensure1257();const race=raceById1257(S.race1257),cu=S.custom1257;
+ if(!raceImg1257.complete||!raceImg1257.naturalWidth)return _drawHero1257(alpha);
+ const hgt={کوتاه:.88,متوسط:1,بلند:1.1,'غول‌پیکر':1.22}[cu.height]||1;
+ const wid={باریک:.86,ورزشی:1,پهن:1.14,سنگین:1.24}[cu.build]||1;
+ const bob=hero.moving?Math.abs(Math.sin(hero.phase*6.28))*5:Math.sin(T*2)*1.6;
+ const act=hero.actionT>0?Math.sin((1-hero.actionT/.45)*Math.PI):0;
+ x.save();x.globalAlpha=alpha||1;
+ if(cu.aura!=='بدون هاله'){x.save();x.globalAlpha=.34+.12*Math.sin(T*4);
+  x.fillStyle={آتش:'#ff5722',یخ:'#80d8ff',برق:'#fff176',سایه:'#7c4dff',نور:'#fff59d',ستاره:'#ffcc80'}[cu.aura]||'#ffd75e';
+  x.beginPath();x.ellipse(hero.x,hero.y-52,58,76,0,0,7);x.fill();x.restore()}
+ drawEquip1257(x,hero.x,hero.y,1,hero.dir,true);
+ x.translate(hero.x,hero.y-bob);x.rotate(hero.lean+act*.08*hero.dir);x.scale(hero.dir*wid*(1+act*.04),hgt*(1-act*.025));
+ const sw=250,sh=258;x.drawImage(raceImg1257,race[3]-sw/2,race[4]-sh/2,sw,sh,-56,-112,112,116);
+ x.restore();
+ drawEquip1257(x,hero.x,hero.y-bob,1,hero.dir,false);
+ /* wings/tail/horns/accessory silhouettes over race body */
+ x.save();x.translate(hero.x,hero.y-bob);x.scale(hero.dir,1);x.lineCap='round';
+ if(cu.wings!=='بدون بال'){x.fillStyle=cu.wings==='فرشته'?'rgba(255,255,255,.9)':cu.wings==='پری'?'rgba(244,143,177,.75)':'rgba(38,20,48,.92)';
+  for(const sx of[-1,1]){x.beginPath();x.moveTo(sx*18,-72);x.quadraticCurveTo(sx*82,-112,sx*70,-34);x.quadraticCurveTo(sx*44,-52,sx*24,-30);x.closePath();x.fill()}}
+ if(cu.tail!=='بدون دم'){x.strokeStyle=cu.tail==='اهریمن'?'#7f0000':'#6d4c41';x.lineWidth=7;x.beginPath();
+  x.moveTo(-24,-8);x.quadraticCurveTo(-66,16,-52,48+Math.sin(T*3)*5);x.stroke()}
+ if(cu.horns!=='بدون شاخ'){x.strokeStyle='#3e2723';x.lineWidth=7;for(const sx of[-1,1]){x.beginPath();
+  x.arc(sx*24,-96,18,sx>0?3.4:2.8,sx>0?5.6:5.9);x.stroke()}}
+ if(cu.accessories==='تاج'){x.fillStyle='#ffd75e';x.beginPath();x.moveTo(-18,-104);x.lineTo(-12,-122);x.lineTo(-4,-106);x.lineTo(4,-124);x.lineTo(12,-106);x.lineTo(18,-120);x.lineTo(18,-100);x.closePath();x.fill()}
+ if(cu.accessories==='ماسک'){x.fillStyle='rgba(20,16,36,.92)';x.beginPath();x.ellipse(0,-88,20,13,0,0,7);x.fill()}
+ x.restore();
+ label(hero.x,hero.y-122,(typeof profileName!=='undefined'&&profileName)||S.heroName||'قهرمان','#ffd75e',17,true)};
+
+/* ===== Albion-like world layer (ETRANOM identity, no copied assets) =====
+   Isometric zones, roads/exits, resources/gathering, camps, dungeons,
+   chests, shrines, PvP zone colours, minimap/world-map coordinates,
+   mounts, carry weight, economy, refining, territories. */
+function zone1257(){const sc=hero.scene||'city';
+ if(sc==='city'||/^settle|inside|interior/.test(sc))return{kind:'امن',color:'#69f0ae',pvp:'بدون PvP'};
+ const m=/r(\d+)/.exec(sc),r=m?+m[1]:1;
+ if(r<=3)return{kind:'زرد',color:'#ffd75e',pvp:'PvP با هشدار'};
+ if(r<=7)return{kind:'سرخ',color:'#ff7043',pvp:'PvP آزاد'};
+ return{kind:'سیاه',color:'#b388ff',pvp:'PvP کامل و غنیمت بیشتر'}}
+function nodes1257(){const sc=hero.scene||'city',seed=hash1257(sc),types=[['🪨','سنگ آهن','iron'],['🪵','چوب سوخته','wood'],['🌿','گیاه خاکستر','herb'],['💎','بلور خام','crystal'],['🧂','نمک طوفان','salt']];
+ const out=[];for(let i=0;i<14;i++){const h=hash1257(sc+i);out.push({id:sc+'-'+i,x:220+(h%1600),y:220+((h>>8)%1600),
+  icon:types[i%5][0],name:types[i%5][1],mat:types[i%5][2],tier:1+Math.floor((/r(\d+)/.exec(sc)||[])[1]/2||1)})}
+ out.push({id:sc+'-camp',x:1024,y:760,icon:'🏕️',name:'کمپ هیولاها',camp:true});
+ out.push({id:sc+'-chest',x:1500,y:520,icon:'🎁',name:'صندوق گنج',chest:true});
+ out.push({id:sc+'-shrine',x:560,y:1450,icon:'⛩️',name:'زیارتگاه خاکستر',shrine:true});
+ out.push({id:sc+'-dungeon',x:1024,y:300,icon:'🕳️',name:'ورودی سیاه‌چال',dungeon:true});return out}
+function worldState1257(){if(!S.world1257||typeof S.world1257!=='object')S.world1257={gathered:{},chests:{},territories:{},refined:{}};
+ const w=S.world1257;for(const k of['gathered','chests','territories','refined'])if(!w[k]||typeof w[k]!=='object')w[k]={};return w}
+function bagWeight1257(){let n=0;const loot=S.loot||{};for(const k of Object.keys(loot))if(typeof loot[k]==='number')n+=loot[k]*.6;
+ n+=(S.skin||0)*.8+(S.pot||0)*.4;const mats=S.mats||{};for(const k of Object.keys(mats))n+=(mats[k]|0)*.5;
+ const owned=(S.sourcePack&&S.sourcePack.owned)||{};for(const k of Object.keys(owned))n+=(owned[k]|0)*2;return Math.round(n)}
+function carryCap1257(){return 120+(S.mount?180:0)+(heroStats().stats.str||0)*2}
+window.gather1257=function(){const w=worldState1257(),day=new Date().toISOString().slice(0,10);
+ const node=nodes1257().find(n=>Math.hypot(n.x-hero.x,n.y-hero.y)<190&&w.gathered[n.id]!==day);
+ if(!node)return toast('نزدیک منبع، صندوق یا زیارتگاه شو.');
+ if(bagWeight1257()>=carryCap1257())return toast('🎒 کیفت سنگین است؛ سوار مرکب شو یا در بازار بفروش.');
+ w.gathered[node.id]=day;
+ if(node.chest){const coins=80+S.lv*12;S.coins+=coins;toast('🎁 صندوق گنج: +'+fa(coins)+' سکه')}
+ else if(node.shrine){S.hp=Math.min(heroStats().derived.maxHp,(S.hp||0)+40);S.mp=Math.min(heroStats().derived.maxMp,(S.mp||0)+30);toast('⛩️ زیارتگاه خاکستر تو را برکت داد.')}
+ else if(node.camp){toast('🏕️ کمپ هیولاها اینجاست؛ هیولاهای اطراف را در نقشه بزن.')}
+ else if(node.dungeon){toast('🕳️ ورودی سیاه‌چال؛ از دروازه ژرفا در همان منطقه وارد شو.')}
+ else{S.mats=S.mats&&typeof S.mats==='object'?S.mats:{};S.mats[node.mat]=(S.mats[node.mat]|0)+node.tier;
+  toast(node.icon+' +'+fa(node.tier)+' '+node.name+' (رده '+fa(node.tier)+')')}
+ hud();save();updateWorldChip1257()};
+window.refine1257=function(mat){const w=worldState1257();S.mats=S.mats||{};
+ if((S.mats[mat]|0)<3)return toast('برای پالایش ۳ واحد ماده خام لازم است.');
+ if(S.coins<20)return toast('پالایش ۲۰ سکه می‌خواهد.');
+ S.mats[mat]-=3;S.coins-=20;w.refined[mat]=(w.refined[mat]|0)+1;hud();save();
+ toast('⚒️ ماده پالوده ساخته شد؛ در ساخت‌وساز و بازار ارزش بیشتری دارد.');if(typeof showWorldMap==='function')showWorldMap()};
+window.claimTerritory1257=function(){const w=worldState1257(),sc=hero.scene||'city';
+ if(!S.guild)return toast('برای قلمرو اول انجمن بساز یا عضو شو.');
+ if(S.coins<500)return toast('ثبت قلمرو ۵۰۰ سکه می‌خواهد.');
+ S.coins-=500;w.territories[sc]={guild:S.guild.name||'انجمن تو',at:Date.now()};hud();save();
+ toast('🏴 قلمرو '+sceneName(sc)+' برای انجمنت ثبت شد.');if(typeof showWorldMap==='function')showWorldMap()};
+let worldChip1257=null,worldCanvas1257=null;
+function updateWorldChip1257(){if(!worldChip1257)return;const z=zone1257(),w=bagWeight1257(),cap=carryCap1257();
+ const near=nodes1257().some(n=>Math.hypot(n.x-hero.x,n.y-hero.y)<190);
+ worldChip1257.innerHTML='<span style="color:'+z.color+'">● ناحیه '+z.kind+' — '+z.pvp+'</span> • '+
+  escHtml(sceneName(hero.scene))+' • مختصات '+fa(Math.round(hero.x))+','+fa(Math.round(hero.y))+
+  ' • 🎒 '+fa(w)+'/'+fa(cap)+(S.mount?' • 🐎 مرکب':'')+
+  (near?' <button onclick="gather1257()" style="pointer-events:auto;background:#3a2a12;color:#ffd75e;border:1px solid #ffd75e;border-radius:8px;padding:2px 8px">⛏️ جمع‌آوری / باز کردن</button>':'');
+ worldChip1257.style.borderColor=z.color}
+function drawNodes1257(){if(!worldCanvas1257)return;const g=worldCanvas1257.getContext('2d');
+ worldCanvas1257.width=innerWidth;worldCanvas1257.height=innerHeight;g.clearRect(0,0,innerWidth,innerHeight);
+ const cx=innerWidth/2,cy=innerHeight/2,day=new Date().toISOString().slice(0,10),w=worldState1257();
+ for(const n of nodes1257()){const sx=cx+(n.x-hero.x),sy=cy+(n.y-hero.y);
+  if(sx<-60||sy<-60||sx>innerWidth+60||sy>innerHeight+60)continue;
+  g.save();g.globalAlpha=w.gathered[n.id]===day?.35:1;g.font='30px serif';g.textAlign='center';
+  g.shadowColor='#000';g.shadowBlur=8;g.fillText(n.icon,sx,sy);
+  g.font='bold 12px Tahoma';g.fillStyle='#ffe9a8';g.fillText(n.name,sx,sy+18);g.restore()}}
+setTimeout(()=>{worldChip1257=document.createElement('div');
+ worldChip1257.style.cssText='position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(12,8,24,.82);border:1px solid #ffd75e;border-radius:12px;padding:5px 12px;color:#fff;font:13px Tahoma;pointer-events:none;max-width:94vw;text-align:center';
+ document.body.appendChild(worldChip1257);
+ worldCanvas1257=document.createElement('canvas');
+ worldCanvas1257.style.cssText='position:fixed;inset:0;z-index:5;pointer-events:none';
+ document.body.appendChild(worldCanvas1257);
+ setInterval(()=>{try{ensure1257();updateWorldChip1257();drawNodes1257()}catch(e){}},450)},1200);
+const _showWorldMap1257=typeof showWorldMap==='function'?showWorldMap:null;
+if(_showWorldMap1257)showWorldMap=function(){_showWorldMap1257();const p=$('panel');if(!p)return;
+ const z=zone1257(),w=worldState1257();
+ p.innerHTML+='<h3>🗺️ جهان خاکستر</h3><div class="sub">● <span style="color:#69f0ae">امن</span> شهر و آبادی • <span style="color:#ffd75e">زرد</span> منطقه ۱ تا ۳ • <span style="color:#ff7043">سرخ</span> ۴ تا ۷ • <span style="color:#b388ff">سیاه</span> ۸ تا ۱۰<br>جای تو: '+escHtml(sceneName(hero.scene))+' — ناحیه '+z.kind+' — مختصات '+fa(Math.round(hero.x))+','+fa(Math.round(hero.y))+'<br>راه‌ها و خروجی‌ها روی مینی‌مپ با دروازه‌ها مشخص‌اند؛ ورودی منطقه بعد داخل اتاق باس محدوده ۵ است.<br>🎒 وزن کیف '+fa(bagWeight1257())+'/'+fa(carryCap1257())+(S.mount?' با مرکب':' بدون مرکب')+'</div>'+
+ '<h3>⚒️ پالایش مواد</h3>'+['iron','wood','herb','crystal','salt'].map(m=>IT+m+': خام '+fa((S.mats||{})[m]|0)+' — پالوده '+fa(w.refined[m]|0)+' <button class="btn" onclick="refine1257(\''+m+'\')">پالایش ۳→۱ (۲۰ سکه)</button></div>').join('')+
+ '<h3>🏴 قلمرو انجمن</h3><div class="sub">'+(w.territories[hero.scene]?'این ناحیه قلمرو '+escHtml(w.territories[hero.scene].guild)+' است.':'این ناحیه هنوز قلمرو هیچ انجمنی نیست.')+'</div><button class="btn gold" onclick="claimTerritory1257()">ثبت قلمرو این ناحیه — ۵۰۰ سکه</button>'};
+/* market/mail token root: leaderboard worked (public read) while
+   market/mail said token missing -> known-hero entry can run with
+   currentUser set from last-account but no live session, and the
+   SDK session may exist while cachedSession1030 misses it.
+   Recover from SDK getSession once, adopt+persist, then retry once. */
+const _sessionToken1257=window.sessionToken1256;
+window.sessionToken1256=async function(){try{return await _sessionToken1257()}catch(e){
+ if(supabase&&supabase.auth&&supabase.auth.getSession){try{
+  const r=await supabase.auth.getSession();const ses=r&&r.data&&r.data.session;
+  if(ses&&ses.access_token&&ses.user){if(!currentUser)currentUser=ses.user;
+   if(ses.user.id===currentUser.id){persistSession1038(ses);return ses.access_token}}}catch(err){}}
+ throw e}};
+window.__world1257={zones:true,gathering:true,weight:true,refining:true,territories:true,tokenRecovery:true};
+/* guard/gate labels: exact nearest label refreshed on move */
+setInterval(()=>{try{if(typeof findNear==='function'&&!panelOpen&&!authOpen){near=findNear()}}catch(e){}},900);
+
+/* ===== exact approved customization layout 5d2f3cf2 ===== */
+const css1257=document.createElement('style');css1257.textContent=`
+#customScreen1257{position:fixed;inset:0;z-index:90;background:#07050d;color:#f3e2b3;font-family:Tahoma;display:none;flex-direction:column}
+#customScreen1257.on{display:flex}
+.cs-top{height:52px;display:flex;align-items:center;gap:10px;padding:6px 12px;background:linear-gradient(#241a10,#0d0a14);border-bottom:2px solid #8a6a2f}
+.cs-top .dia{margin:auto;color:#ffd75e;font-size:24px}
+.cs-main{flex:1;display:flex;min-height:0}
+.cs-rail{width:56px;background:#0d0a14;border-left:1px solid #8a6a2f;display:flex;flex-direction:column;gap:6px;padding:8px 6px;overflow-y:auto}
+.cs-rail button,.cs-chip{background:#171126;color:#f3e2b3;border:1px solid #6b5322;border-radius:8px;padding:8px 4px;cursor:pointer;font-family:Tahoma}
+.cs-rail button.sel,.cs-chip.sel{border-color:#ffd75e;box-shadow:0 0 10px #ffd75e88;color:#ffd75e}
+.cs-center{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#4a2c14 0,#1a1024 42%,#07050d 75%)}
+.cs-center:before{content:'';position:absolute;inset:0;background:url(assets/customization-v1257.webp?v=1257) 18% 30%/cover;opacity:.42;filter:brightness(.75)}
+.cs-hero{position:absolute;left:50%;bottom:11%;width:min(46vh,320px);height:min(62vh,470px);transform:translateX(-50%);background-repeat:no-repeat;filter:drop-shadow(0 18px 18px #000)}
+.cs-platform{position:absolute;left:50%;bottom:6%;width:min(52vh,380px);height:64px;transform:translateX(-50%);border:3px solid #8a6a2f;border-radius:50%;background:radial-gradient(ellipse,#3a2a12,#120c1c 70%);box-shadow:0 0 34px #ff704355}
+.cs-rotate{position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+.cs-equip{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);display:flex;gap:5px;z-index:3}
+.cs-equip span{background:#120c1ccc;border:1px solid #8a6a2f;border-radius:8px;padding:4px 7px}
+.cs-right{width:min(44vw,430px);background:#0d0a14;border-right:1px solid #8a6a2f;overflow-y:auto;padding:10px}
+.cs-right h3{color:#ffd75e;margin:14px 0 7px;font-size:15px}
+.cs-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cs-race{height:64px;border:2px solid #6b5322;border-radius:8px;background-repeat:no-repeat;cursor:pointer;position:relative}
+.cs-race.sel{border-color:#ffd75e;box-shadow:0 0 12px #ffd75e}
+.cs-race small{position:absolute;bottom:0;right:0;left:0;background:#000a;color:#ffe9a8;font-size:10px;text-align:center}
+.cs-row{display:flex;flex-wrap:wrap;gap:6px}
+.cs-swatch{width:34px;height:34px;border-radius:8px;border:2px solid #6b5322;cursor:pointer}
+.cs-swatch.sel{border-color:#ffd75e;box-shadow:0 0 10px #ffd75e}
+.cs-bottom{min-height:66px;display:flex;align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(#0d0a14,#241a10);border-top:2px solid #8a6a2f;flex-wrap:wrap}
+.cs-bottom input{flex:1;min-width:130px;background:#120c1c;color:#ffe9a8;border:1px solid #8a6a2f;border-radius:8px;padding:11px;font-family:Tahoma}
+.cs-gold{background:linear-gradient(#ffe082,#b8860b);color:#241a10;border:2px solid #ffd75e;border-radius:12px;padding:13px 26px;font-size:20px;cursor:pointer;font-family:Tahoma;font-weight:bold}
+@media(max-width:700px){.cs-right{width:52vw}.cs-rail{width:46px}.cs-hero{width:34vw}}`;
+document.head.appendChild(css1257);
+let csMode1257='create',csFlip1257=1;
+function raceBg1257(r,size){return 'background-image:url(assets/races-v1257.webp?v=1257);background-size:'+(size||'900% 700%')+
+ ';background-position:'+(r[3]/1792*100)+'% '+(r[4]/1344*100)+'%'}
+function customVal1257(){return csMode1257==='create'?window.__custom1257:(ensure1257(),S.custom1257)}
+window.pickRace1257=function(id){window.pickedRace1257=id;if(csMode1257!=='create'){S.race1257=id;save()}buildCustom1257()};
+window.pickClass1257=function(id){pickedClass=id;try{renderCreate()}catch(e){}buildCustom1257()};
+window.setCustom1257=function(k,v){const cu=customVal1257();cu[k]=v;
+ if(csMode1257!=='create'){S.heroStyle=cu.gender==='زن'?1:0;save()}buildCustom1257()};
+window.randomCustom1257=function(){const cu=customVal1257();
+ for(const [k,,opts] of CUSTOM1257)cu[k]=opts[Math.floor(Math.random()*opts.length)];
+ window.pickedRace1257=RACES1257[Math.floor(Math.random()*30)][0];
+ if(csMode1257!=='create'){S.race1257=window.pickedRace1257;save()}buildCustom1257();toast('🎲 شخصیت تصادفی ساخته شد.')};
+window.resetCustom1257=function(){const d=defaultCustom1257(),cu=customVal1257();
+ for(const k of Object.keys(d))cu[k]=d[k];if(csMode1257!=='create')save();buildCustom1257()};
+window.rotateCustom1257=function(){csFlip1257*=-1;buildCustom1257()};
+window.closeCustom1257=function(){const el=$('customScreen1257');if(el)el.classList.remove('on')};
+window.confirmCustom1257=function(){const nameEl=$('csName1257');
+ if(csMode1257==='create'){const inp=$('heroNameInput');if(inp&&nameEl)inp.value=nameEl.value;
+  window.__custom1257=customVal1257();closeCustom1257();
+  const b=$('createHeroBtn');if(b)b.click()}
+ else{save();hud();closeCustom1257();toast('✅ ظاهر قهرمان ذخیره شد.')}};
+function buildCustom1257(){let el=$('customScreen1257');
+ if(!el){el=document.createElement('div');el.id='customScreen1257';document.body.appendChild(el)}
+ const cu=customVal1257(),race=raceById1257(csMode1257==='create'?window.pickedRace1257:S.race1257);
+ const eq=equipVisual1257();
+ const rail=[['👥','نژاد'],['⚔️','کلاس'],['♂♀','جنسیت'],['🧍','بدن'],['↕️','قد'],['💪','اندام'],['🙂','صورت'],['👁️','چشم'],['🌈','رنگ چشم'],['〰️','ابرو'],['👃','بینی'],['👄','لب'],['👂','گوش'],['🐂','شاخ'],['💇','مو'],['🎨','رنگ مو'],['🧔','ریش'],['⚔️','زخم'],['🐉','خالکوبی'],['🪽','بال'],['🦎','دم'],['🔥','هاله'],['👕','لباس'],['📿','اکسسوری'],['🔊','صدا']];
+ const swatches={skin:['#f5e0c8','#e8c39a','#c68642','#8d5524','#9e9e9e','#7cb342','#64b5f6','#e57373'],
+  hairColor:['#111','#fff','#cfd8dc','#6d4c41','#ffd54f','#e53935','#42a5f5','#ab47bc'],
+  outfit:['#111','#c62828','#616161','#d4af37','#1565c0','#f5f5f5','#2e7d32','#6a1b9a'],
+  eyeColor:['#6d4c41','#42a5f5','#66bb6a','#ffb300','#e53935','#ab47bc','#ffd54f','#fff']};
+ let right='<h3>👥 نژاد — ۳۰ نژاد، هرکدام ۲ مهارت نژادی</h3><div class="cs-grid">'+
+  RACES1257.map(r=>'<div class="cs-race'+(r[0]===race[0]?' sel':'')+'" style="'+raceBg1257(r)+'" onclick="pickRace1257(\''+r[0]+'\')" title="'+r[1]+'"><small>'+r[2]+' '+r[1]+'</small></div>').join('')+'</div>'+
+  '<div class="sub">'+race[2]+' <b>'+race[1]+'</b> — مهارت نژادی: '+race[6]+' و '+race[7]+'</div>'+
+  '<h3>⚔️ کلاس — ۱۰ کلاس، هرکدام ۷ مهارت</h3><div class="cs-row">'+
+  BASE1257.map(c=>'<button class="cs-chip'+(pickedClass===c?' sel':'')+'" onclick="pickClass1257(\''+c+'\')">'+CLASS_STATS[c].icon+' '+CLASS_STATS[c].name+'</button>').join('')+'</div>';
+ for(const [k,label,opts] of CUSTOM1257){
+  right+='<h3 id="cs-'+k+'">'+label+'</h3>';
+  if(swatches[k])right+='<div class="cs-row">'+opts.map((o,i)=>'<div class="cs-swatch'+(cu[k]===o?' sel':'')+'" style="background:'+swatches[k][i%swatches[k].length]+'" title="'+o+'" onclick="setCustom1257(\''+k+'\',\''+o+'\')"></div>').join('')+
+   '<input type="color" onchange="setCustom1257(\''+k+'\',\''+opts[0]+'\')" title="رنگ دلخواه"></div><div class="sub">'+cu[k]+'</div>';
+  else if(k==='height'||k==='build')right+='<input type="range" min="0" max="'+(opts.length-1)+'" value="'+opts.indexOf(cu[k])+'" style="width:100%" onchange="setCustom1257(\''+k+'\',window.CUSTOM1257.find(c=>c[0]===\''+k+'\')[2][this.value])"><div class="sub">'+cu[k]+'</div>';
+  else right+='<div class="cs-row">'+opts.map(o=>'<button class="cs-chip'+(cu[k]===o?' sel':'')+'" onclick="setCustom1257(\''+k+'\',\''+o+'\')">'+o+'</button>').join('')+'</div>'}
+ el.innerHTML='<div class="cs-top"><button class="cs-chip" onclick="closeCustom1257()">✕</button><button class="cs-chip" onclick="closeCustom1257()">←</button><span class="dia">◆ 🦅 ◆</span><span>🪙 '+fa(S.coins||0)+' 💎</span><button class="cs-chip">⚙️</button></div>'+
+ '<div class="cs-main"><div class="cs-rail">'+rail.map((r,i)=>'<button class="'+(i===0?'sel':'')+'" title="'+r[1]+'" onclick="document.querySelector(\'.cs-right\').scrollTop='+(i*180)+'">'+r[0]+'</button>').join('')+'</div>'+
+ '<div class="cs-center"><div class="cs-platform"></div>'+
+ '<div class="cs-hero" style="'+raceBg1257(race,'716% 520%')+';transform:translateX(-50%) scaleX('+csFlip1257+') scale('+(cu.height==='غول‌پیکر'?1.12:cu.height==='کوتاه'?.88:1)+')"></div>'+
+ '<div class="cs-equip">'+(eq.length?eq.map(e=>'<span title="'+e.slot+'">'+e.icon+'</span>').join(''):'<span>بدون تجهیزات پوشیده</span>')+'</div>'+
+ '<div class="cs-rotate"><button class="cs-chip" onclick="rotateCustom1257()">‹</button><button class="cs-chip" onclick="rotateCustom1257()">⟳ چرخاندن</button><button class="cs-chip" onclick="rotateCustom1257()">›</button></div></div>'+
+ '<div class="cs-right">'+right+'</div></div>'+
+ '<div class="cs-bottom"><span>🪶</span><input id="csName1257" maxlength="20" placeholder="نام قهرمان…" value="'+escHtml(($('heroNameInput')||{}).value||S.heroName||'')+'">'+
+ '<button class="cs-chip" onclick="randomCustom1257()">🎲</button>'+
+ ['بدون','گردنبند','گوشواره','تاج','ماسک','حلقه','شنل'].map(o=>'<button class="cs-chip'+(cu.accessories===o?' sel':'')+'" onclick="setCustom1257(\'accessories\',\''+o+'\')">'+({بدون:'⭕',گردنبند:'📿',گوشواره:'💎',تاج:'👑',ماسک:'🎭',حلقه:'💍',شنل:'🧣'}[o])+'</button>').join('')+
+ '<button class="cs-chip" onclick="randomCustom1257()">🎲 تصادفی</button><button class="cs-chip" onclick="resetCustom1257()">↺ بازنشانی</button>'+
+ '<button class="cs-gold" onclick="confirmCustom1257()">✓ تأیید</button></div>';
+ el.classList.add('on')}
+window.openCustom1257=function(mode){csMode1257=mode||'edit';buildCustom1257()};
+const _renderCreate1257=renderCreate;renderCreate=function(){_renderCreate1257();
+ const g=$('raceGrid1257');if(g)g.innerHTML=RACES1257.map(r=>'<button class="btn" onclick="pickRace1257(\''+r[0]+'\');openCustom1257(\'create\')">'+r[2]+' '+r[1]+'</button>').join(' ');
+ const c=$('custom1257');if(c)c.innerHTML='<button class="btn gold" onclick="openCustom1257(\'create\')">🎨 ساخت شخصیت — نژاد، کلاس و سفارشی‌سازی کامل</button>';
+ if($('createGate')&&$('createGate').classList.contains('on'))openCustom1257('create')};
+toggleHeroStyle=function(){openCustom1257('edit')};
+ensure1257();
+window.__v1257={baseClasses:10,skillsPerClass:7,totalClassSkills:70,races:30,racialSkills:60,
+ catalog:CAT1257.length,customFields:CUSTOM1257.length,equipmentLayers:true,customLayout:'5d2f3cf2',
+ raceSheet:'33c7de97',classSheets:['c8c06692','91331f9e'],extraButton:false,newSql:false};
 })();
