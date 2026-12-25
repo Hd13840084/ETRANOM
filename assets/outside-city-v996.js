@@ -2381,10 +2381,10 @@ v1022 Eron bridges still warped/unnatural, too few,
          on its roof edge live */
       rideBridge1026(hero.x,hero.y,()=>{
         if(typeof drawHeroRing==='function')drawHeroRing();
-        label999(hero.x,hero.y-104,
-        (typeof profileName!=='undefined'&&profileName)||
-        (typeof S!=='undefined'&&S.heroName)||'قهرمان',
-        '#ffd75e',17,true);});};
+        /* v1100 live v1099: name showed twice (and on the roof)
+           behind a hall: drawHero already queued the one hero
+           plate, flushed over the faded body; only the ground
+           ring is redrawn here, never a second plate */});};
     const blit=(alpha,topFrac)=>{
       if(topFrac>=1)return;
       x.save();x.globalAlpha=alpha;
@@ -4440,6 +4440,11 @@ v1022 Eron bridges still warped/unnatural, too few,
         hero.y>pq.y-360&&hero.y<gateY1039+40;
       consider({type:'plot',district:pq.district,
         plot:pq.plot,x:pq.x,y:gateY1039+42,
+        /* v1100 live v1099 plot51: in-yard score was capped at
+           120 but nearRange976 stayed 216 from the gate point,
+           so the frame loop expired the plot label deep in the
+           yard and interact opened no panel; yard range is the
+           drawn fence yard itself */nearRange976:inYard1039?920:216,
         label:'🏡 '+DISTRICTS[pq.district-1][0]+
           ' — قطعه '+fa(pq.plot)},
         inYard1039?Math.min(120,
@@ -9512,6 +9517,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
+window.__v1100={actButtonDispatchesCurrentInteract1100:true,potButtonDispatchesCurrentDrink1100:true,joystickKnobStaysInsideRing1100:true,plotInteractRangeCoversYard1100:true,heroNameOnceBehindBuilding1100:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1100:true};
 window.__v1096={
   claimNeverBlowsThroughToCarpenterChoice1096:true,
   chooseNeverBlowsThroughToDeliver1096:true,
