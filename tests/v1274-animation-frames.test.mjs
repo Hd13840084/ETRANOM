@@ -1,0 +1,54 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+globalThis.__animCombos1270=require('../assets/animation-combos-v1270.js');
+globalThis.__precomposed1271=require('../assets/animation-precomposed-v1271.js');
+globalThis.__animFrames1272=require('../assets/animation-frames-v1272.js');
+globalThis.__animFrames1273=require('../assets/animation-frames-v1273.js');
+const api=require('../assets/animation-frames-v1274.js');
+const idx=fs.readFileSync('index.html','utf8');
+assert(idx.includes('2026-12-26-etranom-v1274'));
+assert(!idx.includes('?v=1273'));
+assert(idx.includes('assets/animation-frames-v1274.js?v=1274'));
+assert(idx.includes('v1272 black-page root guard'),'black page fix preserved');
+const raceAt=idx.indexOf('۱) نژادت را انتخاب کن');
+const classAt=idx.indexOf('۲) کلاست را انتخاب کن');
+const customAt=idx.indexOf('۳) سفارشی‌سازی شخصیت');
+assert(raceAt>0&&classAt>raceAt&&customAt>classAt,'race class customization');
+const g=api.design4({race:'orc',cls:'gunner',entity:'hero',anim:'attack',
+ dir:'se',fromDir:'e',dirBlend:.5,t:.2,
+ items:{weapon:'rifle-9',offhand:'shield-1'},custom:{hair:2},
+ status:['burn','shield']});
+assert.equal(g.shield,false);assert.equal(g.offhand,null);
+assert.equal(g.projectile,'bullet');
+assert(g.effectLayers.some(l=>l.id==='bullet'&&l.trail===3));
+assert(!g.effectLayers.some(l=>l.id==='aegisBubble'),'gunner no shield fx');
+assert.equal(g.wholeCharacter,true);assert.equal(g.overlay,false);
+assert(g.frame.subframe>=0&&g.frame.subframe<api.SUBFRAMES);
+assert.equal(g.dirBlend.dir,'se');assert.equal(g.dirBlend.steps,1);
+const wrap=api.dirBlend('ne','e',1);
+assert.equal(wrap.dir,'e');assert.equal(wrap.steps,1,'shortest path wraps');
+const boss=api.sequence4('boss','battle',.6,'w');
+assert.equal(boss.entity,'boss');assert(boss.step);assert(boss.mirror);
+const npc=api.sequence4('npc','life',.6,'s');
+assert.equal(npc.entity,'npc');assert(npc.step);
+const comp=api.sequence4('companion','battle',.6,'e');
+assert.equal(comp.entity,'companion');assert(comp.step);
+const f0=api.frame4('combo3',0,'hero','e');
+const f1=api.frame4('combo3',.2,'hero','e');
+assert(f1.pose.lift!==f0.pose.lift||f1.subframe!==f0.subframe,
+ 'subframe interpolation moves');
+const audit=api.audit({itemCount:1181});
+console.log('AUDIT',JSON.stringify(audit));
+assert.equal(audit.duplicates,0);assert.equal(audit.shieldLeaks,0);
+assert.equal(audit.gunnerShield,false);assert(audit.animations>=72);
+assert.equal(audit.subframes,4);assert(audit.sequenceSteps>40);
+assert(BigInt(audit.designs)>1000000000n);
+const danger=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
+assert(danger.includes("wk==='gun'?28"),'gunner exact brown gun, no blue blade');
+assert(danger.includes("S.cls==='gunner'?.52"),'gun rotated level horizontal');
+assert(danger.includes('mx<44&&mx-mn<18'),'flood no longer eats dark body');
+assert(!idx.includes('#4a3860'),'purple placeholder gone');
+assert(danger.includes('v1274 live purple placeholder'),'opaque first frame');
+console.log('v1274 animation frames PASS');
