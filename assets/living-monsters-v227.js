@@ -95,6 +95,13 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [340,1180],[1710,1180],[220,760],[1830,760],[1024,1240]];
       const home1191=homes1191[i%homes1191.length];
       cx=home1191[0];cy=home1191[1]}
+    if(r===3&&zi===3){/* v1192 Crystal Cave homes on open snow:
+        entrance/south bank/north bank/mouth sides, never shaft
+        beside cage, counterweight, carts, crystals or landmarks */
+      const homes1192=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [1024,1320],[760,820],[1300,760],[700,620],[1024,760]];
+      const home1192=homes1192[i%homes1192.length];
+      cx=home1192[0];cy=home1192[1]}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*150,y:cy+(rnd()-.5)*110,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
