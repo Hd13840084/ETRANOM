@@ -2354,7 +2354,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1156|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1157|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -5513,6 +5513,103 @@ v1022 Eron bridges still warped/unnatural, too few,
       x.fillText('برج دیده‌بانی',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
       x.fillText('آتش نشانه همیشه روشن',bx,by-74);x.fillText('هدف تیراندازی نگهبانان',bx,by-56);
       x.restore();},210,190,24);
+
+    /* v1157 region 9 (luminous garden) deep identity, north
+       bank row2, WITHOUT sky island (design unapproved):
+       moon-gate arch, glowing crystal flowers, light trees,
+       luminous mushrooms, stone lanterns, fireflies, sign;
+       separate depth entities foundation/contact/collision */
+    const glowT1157=()=>Date.now()/1000;
+    for(const mf of[[13560,6220],[13720,6252],[14160,6216],[14300,6248]])
+      push(mf[0],mf[1],()=>{const px=mf[0],py=mf[1],t=glowT1157(),
+          pu=.6+Math.sin(t*2.2+px)*.25;x.save();
+        x.fillStyle='rgba(120,240,220,'+(.16*pu)+')';x.beginPath();
+        x.ellipse(px,py+8,66,18,0,0,7);x.fill();
+        x.fillStyle='#e8f4e4';x.fillRect(px-6,py-22,12,30);
+        x.fillStyle='rgba(90,220,200,.92)';x.beginPath();
+        x.ellipse(px,py-26,30,16,0,Math.PI,0);x.fill();
+        x.fillStyle='rgba(220,255,248,.95)';
+        for(const dx of[-16,0,15]){x.beginPath();
+          x.arc(px+dx,py-34-Math.abs(dx)*.3,3.4,0,7);x.fill();}
+        x.restore();},170,110,22);
+    for(const cf of[[13480,6120],[13620,6092],[14240,6100],[14380,6132]])
+      push(cf[0],cf[1],()=>{const px=cf[0],py=cf[1],t=glowT1157(),
+          pu=.65+Math.sin(t*2.8+px*1.7)*.3;x.save();
+        x.fillStyle='rgba(255,170,230,'+(.18*pu)+')';x.beginPath();
+        x.ellipse(px,py+10,58,16,0,0,7);x.fill();
+        x.strokeStyle='#3e7a4a';x.lineWidth=4;x.lineCap='round';
+        x.beginPath();x.moveTo(px,py+12);
+        x.quadraticCurveTo(px+Math.sin(t*1.6+px)*5,py-16,px,py-34);x.stroke();
+        for(let i=0;i<6;i++){const a=i*Math.PI/3+t*.25;
+          x.fillStyle='rgba(255,150,220,.88)';x.beginPath();
+          x.ellipse(px+Math.cos(a)*17,py-40+Math.sin(a)*11,13,8,a,0,7);x.fill();}
+        x.fillStyle='#fff2b8';x.beginPath();x.arc(px,py-40,8.5,0,7);x.fill();
+        x.restore();},160,130,22);
+    for(const lt of[[13380,6036],[14460,6044]])
+      push(lt[0],lt[1],()=>{const px=lt[0],py=lt[1],t=glowT1157();x.save();
+        x.fillStyle='rgba(20,30,16,.32)';x.beginPath();x.ellipse(px,py+22,74,16,0,0,7);x.fill();
+        x.strokeStyle='#5d4022';x.lineWidth=15;x.lineCap='round';
+        x.beginPath();x.moveTo(px,py+20);x.quadraticCurveTo(px-8,py-60,px+4,py-118);x.stroke();
+        x.lineWidth=8;
+        x.beginPath();x.moveTo(px,py-74);x.quadraticCurveTo(px-52,py-104,px-78,py-138);x.stroke();
+        x.beginPath();x.moveTo(px+2,py-92);x.quadraticCurveTo(px+50,py-118,px+74,py-148);x.stroke();
+        for(let i=0;i<26;i++){const a=i*2.4,rr=34+(i*29)%66,
+            lx=px+Math.cos(a)*rr,ly=py-158+Math.sin(a)*rr*.52,
+            tw=.55+Math.sin(t*3+i*1.9)*.4;
+          x.fillStyle='rgba(190,255,210,'+(.35+.5*tw)+')';
+          x.beginPath();x.arc(lx,ly,5.5,0,7);x.fill();}
+        x.restore();},280,300,30);
+    for(const sl of[[13780,6180],[14080,6180]])
+      push(sl[0],sl[1],()=>{const px=sl[0],py=sl[1],t=glowT1157(),
+          gl=.55+Math.sin(t*3.4+px)*.18;x.save();
+        x.fillStyle='rgba(255,220,150,'+(.22*gl)+')';x.beginPath();
+        x.ellipse(px,py-38,62,40,0,0,7);x.fill();
+        x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+16,40,10,0,0,7);x.fill();
+        x.fillStyle='#8a8a80';x.fillRect(px-26,py+2,52,14);
+        x.fillRect(px-8,py-34,16,38);x.fillRect(px-24,py-64,48,32);
+        x.fillStyle='#ffe9a8';x.fillRect(px-15,py-56,30,17);
+        x.fillStyle='#6e6e64';x.beginPath();
+        x.moveTo(px-34,py-64);x.lineTo(px,py-92);x.lineTo(px+34,py-64);
+        x.closePath();x.fill();
+        x.restore();},170,170,26);
+    /* moon gate: stone ring arch, centre walkable */
+    push(13928,6158,()=>{const sx=13928,sy=6158,t=glowT1157();x.save();
+      x.fillStyle='rgba(20,16,10,.32)';x.beginPath();x.ellipse(sx,sy+24,128,18,0,0,7);x.fill();
+      x.fillStyle='rgba(170,240,255,'+(.10+Math.sin(t*1.8)*.04)+')';
+      x.beginPath();x.arc(sx,sy-104,86,0,7);x.fill();
+      x.strokeStyle='#9aa294';x.lineWidth=30;
+      x.beginPath();x.arc(sx,sy-104,104,0,7);x.stroke();
+      x.strokeStyle='rgba(60,70,58,.5)';x.lineWidth=3;
+      for(let i=0;i<10;i++){const a=i*Math.PI/5;
+        x.beginPath();x.moveTo(sx+Math.cos(a)*90,sy-104+Math.sin(a)*90);
+        x.lineTo(sx+Math.cos(a)*118,sy-104+Math.sin(a)*118);x.stroke();}
+      x.fillStyle='#8a8a80';
+      x.fillRect(sx-128,sy-8,44,32);x.fillRect(sx+84,sy-8,44,32);
+      for(let i=0;i<12;i++){const a=t*.5+i*.52,
+          px=sx+Math.cos(a)*104,py=sy-104+Math.sin(a)*104;
+        x.fillStyle='rgba(200,255,240,'+(.5+Math.sin(t*4+i)*.4)+')';
+        x.beginPath();x.arc(px,py,4.6,0,7);x.fill();}
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<440)label999(sx,sy-262,'🌙 دروازهٔ ماه باغ نورانی','#d8ffe9',18,true);
+    },420,420,36);
+    push(13928,5980,()=>{const t=glowT1157();x.save();
+      for(let i=0;i<18;i++){const px=13560+((i*173)%760)+Math.sin(t*.7+i*2.1)*36,
+          py=5960+((i*61)%190)+Math.sin(t*1.3+i)*14,
+          tw=.35+Math.abs(Math.sin(t*2.6+i*1.7))*.65;
+        x.fillStyle='rgba(255,240,170,'+tw+')';
+        x.beginPath();x.arc(px,py,3.6,0,7);x.fill();
+        x.fillStyle='rgba(255,240,170,'+(tw*.25)+')';
+        x.beginPath();x.arc(px,py,10,0,7);x.fill();}
+      x.restore();},920,300,18);
+    push(13288,6180,()=>{const bx=13288,by=6180;x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(bx,by+16,58,12,0,0,7);x.fill();
+      x.fillStyle='#6e4c28';x.fillRect(bx-54,by-58,11,72);x.fillRect(bx+43,by-58,11,72);
+      x.fillStyle='#8a6236';x.fillRect(bx-74,by-128,148,78);
+      x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;x.strokeRect(bx-74,by-128,148,78);
+      x.fillStyle='#ffe9a8';x.textAlign='center';x.font='800 18px Vazirmatn,Tahoma';
+      x.fillText('باغ نورانی',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
+      x.fillText('گل‌های بلوری می‌درخشند',bx,by-74);x.fillText('از دروازهٔ ماه بگذر',bx,by-56);
+      x.restore();},210,190,24);
     push(W/2,H-518,()=>{
       drawHouse996(16,W/2,H-400,null,null,'ground');
     },360,400,118);
@@ -6307,6 +6404,13 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(Math.abs(px-10060)<62&&py>6060&&py<6156)return true;
     if(Math.abs(px-9760)<38&&py>6180&&py<6242)return true;
     if(Math.abs(px-9840)<38&&py>6206&&py<6268)return true;
+    /* v1157 luminous garden solid exactly where drawn: moon
+       gate feet (centre open), sign posts, lanterns, light trees */
+    if(Math.abs(Math.abs(px-13928)-106)<26&&py>6110&&py<6186)return true;
+    if(dist(px,py,13239,6180)<15||dist(px,py,13337,6180)<15)return true;
+    if(Math.abs(px-13780)<28&&py>6130&&py<6200)return true;
+    if(Math.abs(px-14080)<28&&py>6130&&py<6200)return true;
+    if(dist(px,py,13380,6056)<24||dist(px,py,14460,6064)<24)return true;
     if(dist(px,py,W/2+181,H-1404)<15||
        dist(px,py,W/2+241,H-1404)<15)return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
@@ -6693,6 +6797,9 @@ v1022 Eron bridges still warped/unnatural, too few,
     consider({type:'outsideWatch1156',x:9192,y:6180,
       label:'🗼 برج دیده‌بانی و آتش نشانه'},
       dist(hero.x,hero.y,9192,6180),200,15);
+    consider({type:'outsideGlow1157',x:13288,y:6180,
+      label:'🌙 باغ نورانی و دروازهٔ ماه'},
+      dist(hero.x,hero.y,13288,6180),200,15);
     consider({type:'jobTower844',x:TX-34,y:TY+14,
       label:'🗼 ورود به برج تغییر شغل'},
       dist(hero.x,hero.y,TX-34,TY+14),200,0);
@@ -6953,6 +7060,18 @@ v1022 Eron bridges still warped/unnatural, too few,
       '<br>قفسهٔ شمشیر: '+compass996(10060,6120)+'</div>'+
       closeBtn);
   }
+  function panelGlow1157(){
+    openPanel('<h2>🌙 باغ نورانی</h2><div class="sub">'+
+      'دروازهٔ ماه سنگی، گل‌های بلوری درخشان، درخت‌های نور، '+
+      'قارچ‌های نورانی، فانوس‌های سنگی و کرم‌های شب‌تاب '+
+      'باغ را روشن کرده‌اند.</div>'+IT+
+      'مأموریت نگهبان محله: چهار گل بلوری درخشان برای فانوس‌های '+
+      'سنگی بیاور؛ از میان دروازهٔ ماه بگذر.'+
+      '<br>دروازهٔ ماه: '+compass996(13928,6158)+
+      '<br>درخت نور: '+compass996(13380,6036)+
+      '<br>فانوس سنگی: '+compass996(13780,6180)+'</div>'+
+      closeBtn);
+  }
   if(typeof findNear==='function'){
     const prevNear996=findNear;
     findNear=function(){
@@ -6998,6 +7117,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       if(near.type==='outsideWatch1156'){
         hero.actionT=.45;panelWatch1156();return;
+      }
+      if(near.type==='outsideGlow1157'){
+        hero.actionT=.45;panelGlow1157();return;
       }
       if(near.type==='outsideQuarterKeeper996'){
         hero.actionT=.45;panelKeeper996(near.keeper);return;
