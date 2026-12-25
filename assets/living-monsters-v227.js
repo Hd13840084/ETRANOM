@@ -206,6 +206,17 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,1280],[1290,1280],[760,800],[1290,800],[760,620],[1290,620]];
       const home1205=homes1205[i%homes1205.length];
       cx=home1205[0];cy=home1205[1]}
+    if(r===6&&zi===2){/* v1206 Crystal Pool homes: crystal-back
+        toad lives in the pool away from the floating caps, the
+        rest on open south/north banks, never pool, caps,
+        mushrooms, willows, rocks, crystals, vents or landmarks */
+      if(slot===1){const pool1206=[[420,820],[1620,820],[620,1160],[1450,760]];
+        const homePool1206=pool1206[i%pool1206.length];
+        cx=homePool1206[0];cy=homePool1206[1]}
+      else{const homes1206=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,560],[1290,560],[700,460],[1350,460]];
+        const home1206=homes1206[i%homes1206.length];
+        cx=home1206[0];cy=home1206[1]}}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
@@ -223,12 +234,13 @@ function moveLiving(e,tx,ty,sp,dt){
   const aquatic1183=(scene==='z1_4'&&e.slot<3)||
     (scene==='z4_1'&&e.slot===2)||
     (scene==='z4_3'&&e.slot===0)||
-    (scene==='z5_3'&&e.slot===0); /* v1202 molten toad in the molten lake */
-  if(aquatic1183){ty=scene==='z4_3'?Math.max(720,Math.min(1180,ty))
+    (scene==='z5_3'&&e.slot===0)||
+    (scene==='z6_2'&&e.slot===1); /* v1206 crystal-back toad in the crystal pool */
+  if(aquatic1183){ty=(scene==='z4_3'||scene==='z6_2')?Math.max(720,Math.min(1180,ty))
       :Math.max(925,Math.min(1175,ty));
     tx=Math.max(240,Math.min(1808,tx));
     if(scene==='z4_1')tx=e.homeX<1024?Math.min(tx,900):Math.max(tx,1150);
-    if(scene==='z5_3')tx=e.homeX<1024?Math.min(tx,760):Math.max(tx,1290)} /* v1202 molten toad stays off the glass stones */
+    if(scene==='z5_3'||scene==='z6_2')tx=e.homeX<1024?Math.min(tx,760):Math.max(tx,1290)} /* v1206 aquatic stays off the stepping caps/stones */
   const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
   let dx=(tx-e.x)/d,dy=(ty-e.y)/d;
   /* v1180 live eel/fish on grass, monsters in river/fire/gate:
@@ -280,7 +292,8 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
       const bad1185=(px,py)=>livingSolid(px,py)||
         (area1185&&area1185.solids(px,py)&&
          !(scene==='z1_4'&&e.slot<3&&py>880&&py<1220)&&
-         !(scene==='z4_3'&&e.slot===0&&py>656&&py<1244));
+         !(scene==='z4_3'&&e.slot===0&&py>656&&py<1244)&&
+         !(scene==='z6_2'&&e.slot===1&&py>650&&py<1230)); /* v1206 pool toad roams the pool */
       e.tx=e.homeX+(Math.random()-.5)*520;e.ty=e.homeY+(Math.random()-.5)*380;for(let k=0;k<12&&bad1185(e.tx,e.ty);k++){e.tx=e.homeX+(Math.random()-.5)*360;e.ty=e.homeY+(Math.random()-.5)*260}if(bad1185(e.tx,e.ty)){e.tx=e.homeX;e.ty=e.homeY}} /* v1185 roam target open vs area solids too: ravine/pools/landmarks never swallow monsters */
     if(e.state==='roam'&&e.tx!==undefined)moveLiving(e,e.tx,e.ty,e.speed,dt)}}
 /* v1201 live forced battle while opening the map (HP 65->54):
