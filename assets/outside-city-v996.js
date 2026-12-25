@@ -2345,19 +2345,49 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   const chunkCache996=new Map();
   function groundScale1008(){
-    return typeof perfScale!=='undefined'&&perfScale<.38?.5:1; /* v1120 half-size chunk blitted smoothing-off pixelated cobbles live v1119; full-size ground unless collapse */
+    return 1; /* v1173 live walking FPS14-34 + rectangular light cuts: perfScale dipping under .38 rebuilt every visible chunk half-size beside full neighbours (light rectangular patch), recovering rebuilt them again -- thrash. Ground is always full-size; FPS is saved by tile/prefetch pacing below, never by mixed-scale ground */
   }
-  let chunkSuffixCache1034={at:0,sig:''};
+  let chunkSuffixCache1034={at:0,sig:'',tex:'',occ:''};
   function chunkSuffix1021(){
-    /* v1034 memoised 250ms: suffix built per visible chunk
-       per frame was pure string/FPS waste */
+    /* v1173 live rectangular cuts + walking hitch after the
+       disposable purchase: texSig/occSig/fenceReady inside
+       the chunk key meant one texture arriving, one plot
+       bought or the env atlas landing invalidated EVERY
+       cached chunk at once -- mixed stale/exact neighbours
+       (rectangular tone cuts) plus a rebuild storm while
+       walking. Key is now stable; changes evict only what
+       they actually change: textures clear the cache once
+       (visible batch rebuilds complete same frame), a plot
+       change evicts only chunks overlapping that plot. */
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1160|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
-      (fenceReady996()?'env':'noenv');
-    chunkSuffixCache1034={at:now1034,sig:sig1034};
-    return sig1034;
+    const tex1173=texSig996(),occ1173=occSig999();
+    if(chunkSuffixCache1034.tex&&
+       chunkSuffixCache1034.tex!==tex1173)
+      chunkCache996.clear();
+    else if(chunkSuffixCache1034.occ&&
+       chunkSuffixCache1034.occ!==occ1173){
+      const plots1173=[];
+      try{for(const v of(typeof outsidePlots!=='undefined'?
+          outsidePlots:[]))plots1173.push([v.district,v.plot]);
+        if(typeof S!=='undefined'&&S.plot)
+          plots1173.push([S.plot.district,S.plot.plot]);
+      }catch(e){}
+      for(const [d1173,p1173] of plots1173){
+        const pos1173=plotPos996(d1173,p1173);
+        for(const k1173 of[...chunkCache996.keys()]){
+          const [cx1173,cy1173]=k1173.split('|')[0]
+            .split(',').map(Number);
+          if(cx1173<pos1173.x+520&&cx1173+1024>pos1173.x-520&&
+             cy1173<pos1173.y+380&&cy1173+1024>pos1173.y-560)
+            chunkCache996.delete(k1173);
+        }
+      }
+    }
+    chunkSuffixCache1034={at:now1034,sig:'|v1173|',
+      tex:tex1173,occ:occ1173};
+    return '|v1173|';
   }
   function groundChunk996(cx,cy,forceScale1020){
     const scale1008=forceScale1020||groundScale1008();
@@ -2459,7 +2489,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         chunkQueued1114.delete(m1120[2]);
         try{groundChunk996(m1120[0],m1120[1],m1120[3]||.5)}catch(e){} /* v1121 exact upgrade builds full-size in idle */
       }
-      if(chunkQueue1119.length)setTimeout(step1120,0);
+      if(chunkQueue1119.length)setTimeout(step1120,40); /* v1173 paced chunk queue */
       else chunkRunner1119=false;
     };
     if(typeof setTimeout==='function')setTimeout(step1120,0);
@@ -2475,10 +2505,10 @@ v1022 Eron bridges still warped/unnatural, too few,
        nearest-first and only within pixel-budget headroom, and
        build only in a real idle slice, never on timeout. v1121 threshold 10ms starved while walking at ~50fps (20ms frames rarely leave 10ms idle), so neighbours were missing on arrival and the visible half-size build landed on the walk frame (live dip to 15); 5ms idle still never builds on timeout/busy frame. */
     if(prefetch997||typeof document==='undefined')return;
-    const cx0=Math.floor(ex0/1024)*1024-2048; /* v1150 two-ring prefetch: one ring arrived just as hero crossed */
-    const cy0=Math.floor(ey0/1024)*1024-2048;
-    const cx1=Math.floor((ex1-1)/1024)*1024+2048;
-    const cy1=Math.floor((ey1-1)/1024)*1024+2048;
+    const cx0=Math.floor(ex0/1024)*1024-1024; /* v1173 two-ring prefetch built ~25-36 chunks per crossing against a 24-chunk cache: constant evict/rebuild while walking (FPS14-34). One ring, paced below */
+    const cy0=Math.floor(ey0/1024)*1024-1024;
+    const cx1=Math.floor((ex1-1)/1024)*1024+1024;
+    const cy1=Math.floor((ey1-1)/1024)*1024+1024;
     const scale1120=groundScale1008();
     const suffix1120=chunkSuffix1021();
     let missing=[];
@@ -2508,7 +2538,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const run=()=>{ /* v1127 neighbour ring builds one chunk per macrotask immediately, nearest first, so walking never waits for ground; idle-only prefetch starved and Eron saw piece-by-piece loading */
       const m=missing.shift();
       try{groundChunk996(m[0],m[1])}catch(e){}
-      if(missing.length)setTimeout(run,0);
+      if(missing.length)setTimeout(run,40); /* v1173 paced: one chunk build never queues back-to-back into walk frames */
       else prefetch997=false;
     };
     setTimeout(run,0);
@@ -2945,7 +2975,7 @@ v1022 Eron bridges still warped/unnatural, too few,
        approved NEW stage piece once to its drawn city size;
        every frame is a 1:1 blit, never a high-smoothing atlas
        downscale of a 2048x4276 sheet per building */
-    const low1047=typeof perfScale!=='undefined'&&perfScale<.62;
+    const low1047=false; /* v1173 perfScale variant switch rebuilt house pieces mid-walk and read as semi-transparent pop-in (workshop after battle); one full cached piece always */
     const key=piece.source+'|'+Math.round(w)+'x'+Math.round(h)+
       (low1047?'|low1120':''); /* v1120 live v1119 buildings blurry: 35% house variant upscaled ~2.9x world bought blur, dest px unchanged; 70% cached variant stays sharp, full returns sustained */
     let c=housePieceCache1010.get(key);
@@ -3020,8 +3050,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     const r=piece.r,w=stageWidth1005(type,st),
       h=w*piece.sh/piece.sw;
     const scaled1010=scaledPiece1010(type,st,piece,w,h);
-    const behind=Math.abs(hero.x-cx)<w*.48&&
-      hero.y<base-18&&hero.y>base-h-40; /* v1028 hero behind wall/foundation readable, never hidden */
+    const behind=Math.abs(hero.x-cx)<w*.40&&
+      hero.y<base-18&&hero.y>base-h; /* v1173 workshop read semi-transparent after battle while hero merely stood north of it; fade only when the body truly overlaps him */ /* v1028 hero behind wall/foundation readable, never hidden */
     const heroOver1016=()=>{
       /* v1021 hero behind a building is revealed by the fade
          plus his ground ring and name plate only: redrawing
@@ -3639,17 +3669,36 @@ v1022 Eron bridges still warped/unnatural, too few,
        than their height, rails and ground gaps read between
        them; front/back runs keep the full post. */
     const vert1147=Math.abs(dy)>Math.abs(dx);
-    const postH1147=vert1147?48:82,postW1147=vert1147?12:16;
-    const n=Math.max(1,Math.round(len/(vert1147?72:64)));
+    const postH1147=vert1147?44:82,postW1147=vert1147?10:16;
+    const n=Math.max(1,Math.round(len/(vert1147?80:64)));
     const px=i=>x0+dx*i/n,py=i=>y0+dy*i/n;
     g.save();g.lineCap='round';
-    for(const lift of(vert1147?[38,20]:[58,34])){
-      g.strokeStyle='rgba(62,40,20,.92)';g.lineWidth=11;
-      g.beginPath();g.moveTo(px(0),py(0)-lift);
-      g.lineTo(px(n),py(n)-lift);g.stroke();
-      g.strokeStyle='rgba(146,102,58,.98)';g.lineWidth=7;
-      g.beginPath();g.moveTo(px(0),py(0)-lift-2);
-      g.lineTo(px(n),py(n)-lift-2);g.stroke();
+    /* v1173 live tall vertical fence strips over hero/south
+       plot: a side run's rails are screen-vertical lines, so
+       11+7px rails centred on 12px posts merged into one
+       solid band the full plot depth. Side rails are now
+       narrow (5/4px), offset to the post edge, and broken
+       into spans between posts -- ground gaps read between
+       posts and the hero stays visible through the run.
+       Front/back rails keep full width. */
+    for(const lift of(vert1147?[34,17]:[58,34])){
+      if(vert1147){
+        for(let i=0;i<n;i++){
+          g.strokeStyle='rgba(62,40,20,.92)';g.lineWidth=5;
+          g.beginPath();g.moveTo(px(i)+5,py(i)-lift);
+          g.lineTo(px(i+1)+5,py(i+1)-lift);g.stroke();
+          g.strokeStyle='rgba(146,102,58,.98)';g.lineWidth=3;
+          g.beginPath();g.moveTo(px(i)+5,py(i)-lift-1);
+          g.lineTo(px(i+1)+5,py(i+1)-lift-1);g.stroke();
+        }
+      }else{
+        g.strokeStyle='rgba(62,40,20,.92)';g.lineWidth=11;
+        g.beginPath();g.moveTo(px(0),py(0)-lift);
+        g.lineTo(px(n),py(n)-lift);g.stroke();
+        g.strokeStyle='rgba(146,102,58,.98)';g.lineWidth=7;
+        g.beginPath();g.moveTo(px(0),py(0)-lift-2);
+        g.lineTo(px(n),py(n)-lift-2);g.stroke();
+      }
     }
     for(let i=0;i<=n;i++){
       const fx=px(i),fy=py(i);
@@ -3676,7 +3725,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const ready=fenceReady996();
     const gate1008=wideGate1008?132:80;
     const name=part===true?'front':part===false?'back':part;
-    const key=name+((name==='front'||name==='back')&&wideGate1008?'Wide':'')+
+    const key='v1173'+name+((name==='front'||name==='back')&&wideGate1008?'Wide':'')+
       (ready?'|env':'|wood');
     if(fenceCache996[key])return fenceCache996[key];
     if(typeof document==='undefined')return null;
@@ -6165,32 +6214,43 @@ v1022 Eron bridges still warped/unnatural, too few,
     x.globalAlpha=1;
   }
 
-  let restoredCache1149=null;
+  /* v1173 live walking FPS14-34 outside: the v1149 restored
+     cache was one view+1280px canvas rebuilt synchronously
+     every 384px of movement -- the whole river/cobble/garden
+     network repainted inside a walk frame. It is now cached
+     in world-aligned 1024px tiles like the ground chunks:
+     walking builds only the one new tile entering the view,
+     every other tile blits. Each tile renders with a 64px
+     overlap margin and blits its centre, so wavy cobble
+     edges, reeds and flowers crossing a tile border are
+     covered by the neighbour tile -- no rectangular cut.
+     First frame builds every visible tile complete. */
+  const restoredTiles1173=new Map();
   function drawRestoredCached1149(vx0,vy0,vx1,vy1){
-    const vw=Math.ceil(vx1-vx0),vh=Math.ceil(vy1-vy0);
     const texReady=!!(texture996('stone')&&texture996('water'));
-    const c=restoredCache1149;
-    if(!c||c.vw!==vw||c.vh!==vh||
-       vx0<c.ox+64||vy0<c.oy+64||
-       vx1>c.ox+c.w-64||vy1>c.oy+c.h-64||
-       (!c.texReady&&texReady)){
-      const ox=Math.floor((vx0-448)/384)*384,
-        oy=Math.floor((vy0-448)/384)*384;
-      const w=vw+896+384,h=vh+896+384;
-      const cv2=c&&c.cv?c.cv:document.createElement('canvas');
-      if(cv2.width!==w)cv2.width=w;
-      if(cv2.height!==h)cv2.height=h;
-      const g=cv2.getContext('2d');
-      g.setTransform(1,0,0,1,-ox,-oy);
-      g.clearRect(ox,oy,w,h);
-      const mainX1149=x;x=g;
-      try{drawRestored1144(ox,oy,ox+w,oy+h)}finally{x=mainX1149}
-      restoredCache1149={cv:cv2,ox,oy,w,h,vw,vh,texReady};
-    }
-    const k=restoredCache1149;
     x.save();x.imageSmoothingEnabled=true;
     x.imageSmoothingQuality=pieceSmoothing1120();
-    x.drawImage(k.cv,k.ox,k.oy);
+    for(let tx=Math.floor(vx0/1024)*1024;tx<vx1;tx+=1024)
+      for(let ty=Math.floor(vy0/1024)*1024;ty<vy1;ty+=1024){
+        const key1173=tx+','+ty+'|'+(texReady?1:0);
+        let tile1173=restoredTiles1173.get(key1173);
+        if(tile1173){restoredTiles1173.delete(key1173);
+          restoredTiles1173.set(key1173,tile1173);}
+        else{
+          tile1173=document.createElement('canvas');
+          tile1173.width=tile1173.height=1152;
+          const g=tile1173.getContext('2d');
+          g.setTransform(1,0,0,1,-(tx-64),-(ty-64));
+          const mainX1173=x;x=g;
+          try{drawRestored1144(tx-64,ty-64,tx+1088,ty+1088)}
+          finally{x=mainX1173}
+          restoredTiles1173.set(key1173,tile1173);
+          while(restoredTiles1173.size>36)
+            restoredTiles1173.delete(
+              restoredTiles1173.keys().next().value);
+        }
+        x.drawImage(tile1173,64,64,1024,1024,tx,ty,1024,1024);
+      }
     x.restore();
   }
 
