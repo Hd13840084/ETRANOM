@@ -255,6 +255,142 @@ AREAS.z1_1={
     VENTS.forEach((v,k)=>ents.push(vent(v[0],v[1],k*2.3)));
   }
 };
+/* v1162 region1 area2 Thorn Grove separate: thorn hedge walls with
+   real gaps, poison pools, thorn-arch squeeze, vine-ramp climb. */
+function groundThorn(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+  x.fillStyle='#2e3320';x.fillRect(vx,vy,cam.viewW,cam.viewH);
+  const s=160;
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+9,gy/s);
+    x.fillStyle=h<.4?'rgba(62,74,38,.55)':h<.75?'rgba(44,52,30,.6)':'rgba(84,92,52,.4)';
+    x.beginPath();x.ellipse(gx+h*80,gy+hash(gy,gx+3)*80,112+h*60,68+h*36,h*3,0,7);x.fill();
+    if(h>.8){x.fillStyle='rgba(196,120,150,.5)';
+      for(let k=0;k<5;k++){x.beginPath();
+        x.arc(gx+20+k*22,gy+34+hash(k,gx)*40,5,0,7);x.fill()}}
+   }
+  for(let py=1760;py>330;py-=62){
+    const px=1024+Math.sin(py*.005)*70;
+    if(px<vx-90||px>vx+cam.viewW+90||py<vy-90||py>vy+cam.viewH+90)continue;
+    shadowE(px,py+14,48);
+    x.fillStyle='#7d7460';x.beginPath();x.ellipse(px,py,50,27,hash(px,py)*.5,0,7);x.fill();
+    x.fillStyle='#9a9078';x.beginPath();x.ellipse(px-7,py-6,34,16,.2,0,7);x.fill();
+  }
+}
+const HEDGES=[[180,760,860,830],[1180,760,1870,830],[180,1240,760,1310],[1260,1240,1870,1310]];
+function hedge(h){
+  return{y:h[3],x:(h[0]+h[2])/2,f:()=>{
+    shadowE((h[0]+h[2])/2,h[3]+16,(h[2]-h[0])/2);
+    for(let px=h[0]+30;px<h[2];px+=58){
+      const sway=Math.sin(T*1.4+px*.02)*3;
+      x.strokeStyle='#26331c';x.lineCap='round';x.lineWidth=15;
+      x.beginPath();x.moveTo(px,h[3]);x.quadraticCurveTo(px+sway,h[1]+30,px+sway*1.6,h[1]-26);x.stroke();
+      x.lineWidth=8;
+      x.beginPath();x.moveTo(px,h[1]+44);x.lineTo(px-38,h[1]-8);x.stroke();
+      x.beginPath();x.moveTo(px,h[1]+30);x.lineTo(px+40,h[1]-20);x.stroke();
+      x.fillStyle='#d8d2b8';
+      for(let k=0;k<4;k++){const ty=h[1]-14+k*24;
+        x.beginPath();x.moveTo(px+sway,ty);x.lineTo(px+sway+17,ty+8);x.lineTo(px+sway,ty+15);x.closePath();x.fill();
+        x.beginPath();x.moveTo(px+sway,ty+8);x.lineTo(px+sway-17,ty+15);x.lineTo(px+sway,ty+22);x.closePath();x.fill()}
+      if(hash(px,h[1])>.62){x.fillStyle='#c46a92';x.beginPath();
+        x.arc(px+sway,h[1]-30,9,0,7);x.fill();
+        x.fillStyle='#e8b7cc';x.beginPath();x.arc(px+sway,h[1]-30,4,0,7);x.fill()}
+    }
+  }};
+}
+function poisonPool(px,py,rx,seed){
+  return{y:py+rx*.4,x:px,f:()=>{
+    shadowE(px,py+rx*.42,rx);
+    x.fillStyle='#3d4a24';x.beginPath();x.ellipse(px,py,rx+18,rx*.52+12,0,0,7);x.fill();
+    const g=x.createRadialGradient(px-rx*.3,py-10,8,px,py,rx);
+    g.addColorStop(0,'#8fae4a');g.addColorStop(.7,'#5d7a30');g.addColorStop(1,'#3c5422');
+    x.fillStyle=g;x.beginPath();x.ellipse(px,py,rx,rx*.48,0,0,7);x.fill();
+    x.fillStyle='rgba(220,240,170,.75)';
+    for(let k=0;k<6;k++){const bx=px+Math.sin(seed+k*2.4)*rx*.62;
+      const rise=((T*26+k*31+seed*17)%44);
+      x.beginPath();x.arc(bx,py+18-rise*.7,4+rise*.09,0,7);x.fill()}
+    if(dist(hero.x,hero.y,px,py)<300)label(px,py-rx*.62,'☠️ حوض سم خار','#b7d977',18,true);
+  }};
+}
+function thornArch(){
+  const inside=Math.abs(hero.x-1024)<130&&hero.y>700&&hero.y<900;
+  return{y:900,x:1024,f:()=>{
+    shadowE(1024,892,150);
+    x.strokeStyle='#26331c';x.lineCap='round';
+    for(const side of[-1,1]){
+      x.lineWidth=26;x.beginPath();
+      x.moveTo(1024+side*132,892);
+      x.quadraticCurveTo(1024+side*150,700,1024+side*40,612);x.stroke();
+      x.lineWidth=13;x.beginPath();
+      x.moveTo(1024+side*120,760);x.quadraticCurveTo(1024+side*196,690,1024+side*170,600);x.stroke();
+    }
+    x.lineWidth=20;x.beginPath();
+    x.moveTo(944,628);x.quadraticCurveTo(1024,566,1104,628);x.stroke();
+    x.fillStyle='#d8d2b8';
+    for(let k=0;k<12;k++){const a=k/11*Math.PI;
+      const px=1024+Math.cos(a)*-128,py=760-Math.sin(a)*150;
+      x.beginPath();x.moveTo(px,py);x.lineTo(px+15,py+9);x.lineTo(px,py+18);x.closePath();x.fill()}
+    x.fillStyle='#c46a92';
+    for(let k=0;k<7;k++){const a=k/6*Math.PI;
+      x.beginPath();x.arc(1024-Math.cos(a)*128,748-Math.sin(a)*148,9,0,7);x.fill()}
+    if(inside)label(1024,540,'🌹 طاق خار — آرام رد شو','#ffd75e',19,true);
+  }};
+}
+function vineRamp(){
+  const climbing=hero.x>250&&hero.x<470&&hero.y>430&&hero.y<900;
+  return{y:900,x:360,f:()=>{
+    shadowE(360,892,190);
+    x.fillStyle='#4a5232';x.beginPath();
+    x.moveTo(170,900);x.lineTo(240,500);x.lineTo(360,430);
+    x.lineTo(500,480);x.lineTo(550,900);x.closePath();x.fill();
+    x.fillStyle='#5d683e';x.beginPath();x.ellipse(365,482,158,46,0,0,7);x.fill();
+    x.strokeStyle='#33401f';x.lineCap='round';
+    for(let k=0;k<6;k++){
+      const ry=540+k*60,off=Math.sin(k*1.9)*30;
+      x.lineWidth=15-k;
+      x.beginPath();x.moveTo(286+off,ry+24);
+      x.quadraticCurveTo(360+off,ry-16,434-off,ry+20);x.stroke();
+      x.fillStyle='#7d9a4a';
+      for(let j=0;j<4;j++){x.beginPath();
+        x.ellipse(306+j*38+off,ry+2,13,7,j*.7,0,7);x.fill()}
+    }
+    if(climbing){
+      x.fillStyle='rgba(190,210,150,.6)';
+      for(let k=0;k<5;k++){const dy=((T*76+k*37)%84);
+        x.beginPath();x.ellipse(hero.x+Math.sin(k*7+T*4)*24,hero.y+20+dy*.35,6,3.4,0,0,7);x.fill()}
+      label(360,392,'🧗 شیب تاک','#ffd75e',19,true);
+    }
+  }};
+}
+const T2=[[1560,560,1],[1720,1020,.9],[620,1020,.85],[420,1560,1.05],[1580,1560,.95],[820,470,.8]];
+const P2=[[700,1480,120],[1420,1040,105]];
+AREAS.z1_2={
+  solids(px,py){
+    if(px<110||px>1938||py<110||py>1917)return true;
+    if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
+    for(const h of HEDGES)if(px>h[0]&&px<h[2]&&py>h[1]-6&&py<h[3])return true;
+    /* arch pillars solid, centre squeeze open */
+    if(dist(px,py,892,850)<44||dist(px,py,1156,850)<44)return true;
+    for(const p of P2)
+      if(((px-p[0])/p[2])**2+((py-p[1])/(p[2]*.48))**2<1)return true;
+    if(px>170&&px<550&&py>430&&py<900){
+      const corridor=px>272&&px<452,top=py<530&&px>220&&px<520;
+      if(!corridor&&!top)return true;
+    }
+    for(const t of T2)if(dist(px,py,t[0],t[1])<34*t[2])return true;
+    return false;
+  },
+  draw(cam,ents){
+    groundThorn(cam);
+    HEDGES.forEach(h=>ents.push(hedge(h)));
+    ents.push(thornArch(),vineRamp(),
+      signPost(900,1640,'بیشه خارزار — از طاق خار رد شو'),
+      signPost(560,940,'شیب تاک ↖'));
+    P2.forEach((p,k)=>ents.push(poisonPool(p[0],p[1],p[2],k*2.1)));
+    T2.forEach((t,k)=>ents.push(burntTree(t[0],t[1],t[2],k*1.3+4)));
+  }
+};
 window.__dangerSeparate1161={areas:AREAS,logCorridor:52,ravine:[946,1154]};
 const prevDraw=drawRegionScene,prevSolid=solidAt;
 drawRegionScene=function(cam){
