@@ -556,8 +556,15 @@
          plates to screen centre. A lower-priority plate that
          would overlap or need a big clamp is hidden this frame;
          hero plate is never displaced or hidden. */
-      const cx945=Math.max(w/2+4,Math.min(W-w/2-4,sx));
-      const cy945=Math.max(h+4,Math.min(H-8,sy));
+      /* v1109 live v1108: hero plate drifted left/high behind
+         the hall and after a short south return, realigned
+         only on reload. Root: v1108 removed the index label
+         clamp, but this flush still clamped the hero plate
+         to the screen edges, dragging it off the head anchor
+         whenever camera lag put the anchor near an edge.
+         The hero plate is never clamped here either. */
+      const cx945=isHero?sx:Math.max(w/2+4,Math.min(W-w/2-4,sx));
+      const cy945=isHero?sy:Math.max(h+4,Math.min(H-8,sy));
       if(!isHero&&(Math.abs(cx945-sx)>44||Math.abs(cy945-sy)>44||
         placed.some(p=>Math.abs(p.sx-cx945)<(p.w+w)/2+4&&
           Math.abs(p.sy-cy945)<(p.h+h)/2+3))){
