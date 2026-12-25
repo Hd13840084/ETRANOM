@@ -319,6 +319,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,1180],[1290,1180],[800,300],[1250,300]];
       const home1217=homes1217[i%homes1217.length];
       cx=home1217[0];cy=home1217[1]}
+    if(r===8&&zi===4){/* v1218 Ash Slide homes on open south
+        apron, slide foot and north shore, never crater body,
+        slide, ash trees, obsidian rocks, fire crystals,
+        lanterns, vents or landmark footprints */
+      const homes1218=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,560],[1290,560],[800,300],[1250,300]];
+      const home1218=homes1218[i%homes1218.length];
+      cx=home1218[0];cy=home1218[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

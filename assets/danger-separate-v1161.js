@@ -10686,9 +10686,10 @@ const SLIDE84=[[1024,690],[890,806],[1032,926],[896,1046],[1024,1186]];
 function onSlide84(px,py){for(let k=0;k<SLIDE84.length-1;k++)
   if(distSeg(px,py,SLIDE84[k],SLIDE84[k+1])<58)return true;return false}
 function ashSlide(){const on=onSlide84(hero.x,hero.y)&&hero.y>640&&hero.y<1240;
+  const low1218=typeof perfScale!=='undefined'&&perfScale<.62; /* v1218 live v1217 badge exact FPS6-12 avg8-9 worst4-6 final9: crater rim banks/ash streaks adapt under pressure */
   return{y:1240,x:1024,f:()=>{
   /* crater rim banks either side of the ash channel */
-  for(const side of[-1,1])for(let k=0;k<18;k++){
+  for(const side of[-1,1])for(let k=0;k<18;k+=(low1218?2:1)){ /* v1218 rim banks alternate under pressure */
     const t=k/17,seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
     const px=SLIDE84[seg][0]+(SLIDE84[seg+1][0]-SLIDE84[seg][0])*u+side*118;
     const py=SLIDE84[seg][1]+(SLIDE84[seg+1][1]-SLIDE84[seg][1])*u;
@@ -10706,7 +10707,7 @@ function ashSlide(){const on=onSlide84(hero.x,hero.y)&&hero.y>640&&hero.y<1240;
   x.strokeStyle='rgba(255,190,120,.55)';x.lineWidth=5;x.setLineDash([22,26]);
   x.beginPath();x.moveTo(SLIDE84[0][0],SLIDE84[0][1]);
   for(const p of SLIDE84.slice(1))x.lineTo(p[0],p[1]);x.stroke();x.setLineDash([]);
-  for(let k=0;k<22;k++){const t=((T*.16+k/22)%1),seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
+  for(let k=0;k<22;k+=(low1218?2:1)){const t=((T*.16+k/22)%1) /* v1218 ash streaks sparse under pressure */,seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
     const px=SLIDE84[seg][0]+(SLIDE84[seg+1][0]-SLIDE84[seg][0])*u+Math.sin(k*9)*30;
     const py=SLIDE84[seg][1]+(SLIDE84[seg+1][1]-SLIDE84[seg][1])*u;
     x.fillStyle='rgba(230,214,190,.66)';x.beginPath();
@@ -10725,22 +10726,114 @@ function ashSlide(){const on=onSlide84(hero.x,hero.y)&&hero.y>640&&hero.y<1240;
       x.ellipse(hero.x+Math.sin(k*8+T*5)*34,hero.y+20+dy*.4,10,4.4,.4,0,7);x.fill()}
     label(1024,560,'🛝 سرسرهٔ خاکستر دهانه','#ffb27a',19,true)}
  }}}
+/* v1218 Volcano Earth Heart ash slide/crater main environment:
+   winding ash slide between crater rims kept; slide-farers camp,
+   crater-keepers ruins, crater shrine and ash-slide watch hut,
+   dense ash trees, obsidian rocks, fire crystals, lava lanterns
+   and ember vents as separate depth entities with foundation,
+   contact shadow and exact footprint. Slide centre and branch
+   path centres stay open; crater body beside the slide, vents
+   and landmarks closed. Detail and particles view only. */
+function richAshSlideDetail1218(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1218 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1300]]);
+  ashPathStones(cam,[[1024,620],[1024,500],[1024,380]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[800,360],[900,340]]);ashPathStones(cam,[[1250,360],[1150,340]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+1218,gy/s+1228),px=gx+26+h*92,py=gy+28+hash(gy,gx+1218)*86;
+    if(py>620&&py<1260)continue; /* crater slide owns the middle */
+    if(h<.30){x.fillStyle='rgba(36,22,18,.52)';x.beginPath();
+      x.ellipse(px,py,64,23,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(255,140,60,.72)';x.lineWidth=2.8;x.lineCap='round';
+      x.beginPath();x.moveTo(px-48,py+6);x.quadraticCurveTo(px,py-14,px+48,py+4);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+10;
+        x.fillStyle=k%2?'#17100e':'#3d2a24';x.beginPath();
+        x.ellipse(mx,my,10,6,k,0,7);x.fill();
+        x.fillStyle='rgba(255,190,100,.9)';x.beginPath();
+        x.arc(mx-3,my-3,2.2,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(120,92,72,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(92,58,42,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#17100e':'#4a3026';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='rgba(255,120,50,.62)';x.lineWidth=3;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(255,140,60,.92)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,226,160,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(255,170,80,.48)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* ember motes, view only */
+    const px=vx+((hash(k,1218)*cam.viewW+T*(42+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,1228)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(255,170,80,.58)':'rgba(255,226,160,.92)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const TREES1218=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.9],[240,560,.8],[1808,560,.8],
+ [220,1320,.75],[1830,1320,.75],[220,1420,.85],[1880,1420,.85],
+ [360,1840,.8],[620,1840,.8],[820,1840,.7],[1240,1840,.7],
+ [1420,1840,.75],[1740,1840,.85],[700,1760,.6],[1350,1760,.6],
+ [260,620,.65],[1790,620,.65],[240,1280,.7],[1808,1280,.7],
+ [520,560,.6],[1530,560,.6]];
+const ROCKS1218=[[320,590,1],[1540,620,.9],[300,1260,.6],[1740,1260,.6],
+ [900,1840,.55],[1160,1840,.55],[620,1480,.55],[1428,1480,.55],
+ [640,1760,.5],[1410,1760,.5],[220,1760,.6],[1830,1760,.6],
+ [520,520,.9],[1540,520,.9]];
+const LANTERNS1218=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1300],[1170,1300],[760,360],[1290,360],[700,1380],[1350,1380],
+ [880,620],[1170,620]];
+const CRYSTALS1218=[[540,1420,.95],[1510,1420,.9],[300,1420,.85],
+ [1748,1420,.85],[360,440,.85],[1690,440,.85],[640,420,.8],[1410,420,.8]];
+const CRATE1218=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const VENTS1218=[[620,960-360],[1450,760-160],[300,1840],[1420,1320]];
 const ROCK84=[[620,1480,1],[1428,1480,1],[520,520,.9],[1540,520,.9]];
 const CRY84=[[300,1420,.95],[1748,1420,.9],[360,440,.85],[1690,440,.85]];
 AREAS.z8_4={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
   if(py>640&&py<1240&&!onSlide84(px,py))return true;
-  for(const t of ROCK84)if(dist(px,py,t[0],t[1])<54*t[2])return true;
-  for(const t of CRY84)if(dist(px,py,t[0],t[1])<46*t[2])return true;
+  for(const t of TREES1218)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1218)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1218)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1218)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1218)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const v of VENTS1218)if(dist(px,py,v[0],v[1])<50)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
- draw(cam,ents){groundGen(cam,'#33211a','rgba(92,58,42,.52)','rgba(64,40,30,.58)',
+ draw(cam,ents){groundGen(cam,'#2e1e18','rgba(84,52,38,.52)','rgba(58,36,28,.58)',
     (px,py)=>py>630&&py<1250);
-  emberDrift(cam,84);
+  richAshSlideDetail1218(cam);emberDrift(cam,84);
   ents.push(ashSlide(),signPost(900,1330,'دهانه خشم زمین — از سرسرهٔ خاکستر پایین برو'),
-    signPost(1270,560,'سرسرهٔ خاکستر ↘'));
-  ROCK84.forEach((t,k)=>ents.push(obsidianRock(t[0],t[1],t[2],k*2.3+4)));
-  CRY84.forEach((t,k)=>ents.push(fireCrystal(t[0],t[1],t[2],k*3.1+11)));
+    signPost(1270,560,'سرسرهٔ خاکستر ↘'),
+    signPost(760,1760,'اردوگاه سرسره‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ دهانه‌بانان →'),
+    signPost(360,620,'زیارتگاه دهانه ↑'),
+    signPost(1690,620,'کلبهٔ دیده‌بانی سرسرهٔ خاکستر ↑'));
+  TREES1218.forEach((t,k)=>ents.push(ashTree1215(t[0],t[1],t[2],k*1.37+1218)));
+  ROCKS1218.forEach((r,k)=>ents.push(obsidianRock(r[0],r[1],r[2],k+1228)));
+  CRYSTALS1218.forEach((c,k)=>ents.push(fireCrystal(c[0],c[1],c[2],k*2.5+84)));
+  LANTERNS1218.forEach((l,k)=>ents.push(lavaLamp1215(l[0],l[1],k*1.7+218)));
+  CRATE1218.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  VENTS1218.forEach((v,k)=>ents.push(emberVent(v[0],v[1],k*1.9+2.2)));
+  ents.push(volcanoCamp1215('⛺ اردوگاه سرسره‌روان'),
+    volcanoRuins1215('🏛 ویرانهٔ دهانه‌بانان'),
+    volcanoShrine1215('✦ زیارتگاه دهانه'),
+    volcanoWatch1215('🛖 کلبهٔ دیده‌بانی سرسرهٔ خاکستر'));
  }};
 const WALL85=[[220,760,760,820],[1288,760,1828,820],[220,1300,700,1360],[1348,1300,1828,1360]];
 function lavaWall(w){return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
