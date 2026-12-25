@@ -163,7 +163,7 @@
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
-      x.scale(124/96,124/96) /* v1318 live v1317 huge flat body: interior hero scale 152/96 made pillar giant; 124/96 detailed body matches keeper */;
+      x.scale(108/96,108/96) /* v1319 interior hero scale 108/96: detailed walking body matches keeper, never giant pillar */;
       x.translate(-hero.x,-hero.y);
       drawHeroRing();drawHero(heroAlpha);x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
