@@ -125,10 +125,20 @@ function drawMaster(id,cx,cy,dir){const a=BY_ID[id];if(!a||a.cell<0)return;
  if(!['cast','teleport','levelup','revive','chest','door','gather','craft','fish','mine','chop','dance','emote','swim','climb'].includes(id))return;
  if(!master.complete||!master.naturalWidth){wantMaster();return}
  const cw=master.naturalWidth/5,ch=master.naturalHeight/7;
- x.save();x.globalCompositeOperation='lighter';x.globalAlpha=.34;
+ const cut=masterCut1292(a.cell,cw,ch);if(!cut)return;
+ x.save();x.globalAlpha=.5;
  x.translate(cx,cy-64);x.scale(dir<0?-1:1,1);
- x.drawImage(master,(a.cell%5)*cw,Math.floor(a.cell/5)*ch,cw,ch,-86,-76,172,152);
+ x.drawImage(cut,-76,-68,152,136);
  x.restore()}
+const _masterCut1292={};
+function masterCut1292(cell,cw,ch){if(_masterCut1292[cell])return _masterCut1292[cell];
+ const c=document.createElement('canvas');c.width=Math.round(cw);c.height=Math.round(ch);
+ const cg=c.getContext('2d');cg.drawImage(master,(cell%5)*cw,Math.floor(cell/5)*ch,cw,ch,0,0,c.width,c.height);
+ try{const im=cg.getImageData(0,0,c.width,c.height),a=im.data;
+  for(let i=0;i<a.length;i+=4){const mx=Math.max(a[i],a[i+1],a[i+2]);
+   a[i+3]=Math.round(255*Math.min(1,Math.max(0,(mx-16)/64)))} /* v1292 sprite-everything root: master sheet is opaque, 'lighter' pasted a dark-framed picture over hero; cell cut once with feathered transparent edges, separate clean sprite */
+  cg.putImageData(im,0,0)}catch(e){}
+ _masterCut1292[cell]=c;return c}
 function applyPose(id,cx,cy,dir,seed,fn){const t=(performance.now()%100000)/1000;
  const p=pose(id,t,dir<0?'w':'e',seed||0);
  x.save();x.translate(cx,cy-p.lift);x.rotate(p.lean*(dir<0?-1:1)+p.spin*(dir<0?-1:1));
