@@ -1660,12 +1660,16 @@ v1022 Eron bridges still warped/unnatural, too few,
         g.stroke();}
       g.restore();};
     for(const side of[0,1]){
-      for(let k=Math.floor(t0/64);k*64<t1;k++){
-        let h=(Math.imul(k,73856093)^
-          Math.imul(side?ax1:ax0,19349663)^0x1123)>>>0;
-        if(h%5===0||h%7===3)continue; /* v1124 broken rows: two gap rhythms */
-        const t=k*64+((h%81)-40); /* v1125 fringe spacing jitter past the 64px lattice */
-        if(t<t0||t>t1)continue;
+      /* v1126 fringe still read as a repeating scallop row: the
+         64px lattice survived jitter. Walk with hash-variable
+         steps 34..118 from a world anchor, same in every chunk. */
+      let t=Math.floor(t0/512)*512;
+      for(let k=0;t<t1&&k<400;k++){
+        let h=(Math.imul(Math.round(t),73856093)^
+          Math.imul(side?ax1:ax0,19349663)^0x1126)>>>0;
+        t+=34+(h%85);
+        if(t<t0)continue;
+        if(h%5===0||h%7===3)continue; /* broken rows: two gap rhythms */
         const pt=edgePt(side,t);
         const outD1124=2+(h>>17)%11;const out=vert?(side?outD1124:-outD1124):0,outy=vert?0:(side?outD1124:-outD1124);
         kerb1123(pt[0]+out,pt[1]+outy,h);
@@ -2285,7 +2289,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1125|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1126|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -2341,6 +2345,16 @@ v1022 Eron bridges still warped/unnatural, too few,
     const exact=chunkCache996.get(cx+','+cy+'|'+scale+suffix);
     if(exact)return{c:exact,scale};
     if(chunkBudget1114>0){chunkBudget1114--;
+      return{c:groundChunk996(cx,cy,scale),scale};}
+    /* v1126 a stale/other-scale chunk beside exact neighbours is
+       the rectangular tone patch; idle queue may starve while
+       walking, so stale blits expire and exact builds in frame */
+    const staleKey1126=cx+','+cy+'|'+scale+suffix;
+    groundChunkDraw1010._stale1126=
+      groundChunkDraw1010._stale1126||{};
+    const staleN1126=(groundChunkDraw1010._stale1126[staleKey1126]||0)+1;
+    groundChunkDraw1010._stale1126[staleKey1126]=staleN1126;
+    if(staleN1126>20){delete groundChunkDraw1010._stale1126[staleKey1126];
       return{c:groundChunk996(cx,cy,scale),scale};}
     queueChunk1114(cx,cy,true);
     for(const other of[1,.5]){
@@ -2500,13 +2514,17 @@ v1022 Eron bridges still warped/unnatural, too few,
            a strip at non-integer zoom. Overlap now expands
            source and dest by the same half pixel, so identical
            pixels double-draw and nothing stretches. */
-        const ov1124=.5;
+        /* v1126 live v1125 translucent vertical strips on chunk
+           borders remained: the v1124 half-pixel overlap put the
+           source rect OUTSIDE the chunk canvas at every border,
+           and drawImage clips an out-of-source rect by shrinking
+           the dest rect too -- a half-pixel uncovered strip along
+           every border. Exact blit only; neighbours share the
+           identical world-space ground at the border. */
         x.drawImage(chunk1010.c,
-          (ix0-cx-ov1124)*gs1008,(iy0-cy-ov1124)*gs1008,
-          (ix1-ix0+ov1124*2)*gs1008,
-          (iy1-iy0+ov1124*2)*gs1008,
-          ix0-ov1124,iy0-ov1124,
-          ix1-ix0+ov1124*2,iy1-iy0+ov1124*2);
+          (ix0-cx)*gs1008,(iy0-cy)*gs1008,
+          (ix1-ix0)*gs1008,(iy1-iy0)*gs1008,
+          ix0,iy0,ix1-ix0,iy1-iy0);
       }
     x.restore();
     const pfKey999=Math.floor(ex0/1024)+','+
@@ -4237,11 +4255,11 @@ v1022 Eron bridges still warped/unnatural, too few,
       const a=Math.sin(t*9.1+seed)*.52+Math.sin(t*17.3+seed*1.7)*.30+
         Math.sin(t*4.7+seed*.6)*.18;
       const b=Math.sin(t*13.7+seed*2.3)*.6+Math.sin(t*6.1+seed)*.4;
-      return{lean:a*22,lean2:b*16, /* v1125 live v1124 flame still read static: swing widened past screenshot scale */
-        height:46+Math.abs(a)*34+Math.sin(t*15+seed*2.1)*8,
+      return{lean:a*30,lean2:b*22, /* v1126 swing past any screenshot alias */ /* v1125 live v1124 flame still read static: swing widened past screenshot scale */
+        height:44+Math.abs(a)*48+Math.sin(t*15+seed*2.1)*10,
         height2:30+Math.abs(b)*26,
-        core:24+Math.abs(Math.sin(t*11+seed*3.1))*22,
-        glow:.30+Math.abs(a)*.26,glowR:74+Math.abs(a)*44,
+        core:22+Math.abs(Math.sin(t*11+seed*3.1))*30,
+        glow:.38+Math.abs(a)*.34,glowR:84+Math.abs(a)*56,
         alpha:.82+Math.abs(b)*.18};};
     const braziers1122=[[W/2-300,H-1108],[W/2+300,H-1108],
       [TX-270,TY-28],[TX+250,TY-28],[WX-270,WY-28],[WX+270,WY-28]];
@@ -4274,22 +4292,26 @@ v1022 Eron bridges still warped/unnatural, too few,
           x.fillStyle=dark1124;x.beginPath();
           x.arc(0,0,68,0,7);x.fill();}
         x.restore();
-        for(let si1124=0;si1124<3;si1124++){
-          const sw1124=30-si1124*6,sy1124=by+14-si1124*11;
-          const off1124=((bx+si1124*37)%13)-6;
-          x.fillStyle=['#6b5a40','#77644a','#5d4c34'][si1124];
+        /* v1126 live v1125 flat trapezoid bowl on truncated-cone
+           pedestal: three stacked slabs still silhouetted as a
+           trapezoid. Tripod iron legs + irregular ground stones,
+           no straight-sided solid anywhere. */
+        x.strokeStyle='#3a2c1c';x.lineWidth=6;x.lineCap='round';
+        for(const lx1126 of[-24,0,24]){
+          x.beginPath();x.moveTo(bx+lx1126*.55,by-18);
+          x.lineTo(bx+lx1126,by+16);x.stroke();}
+        for(let si1126=0;si1126<8;si1126++){
+          const sa1126=si1126/8*Math.PI*2+((bx*3)%10)*.06;
+          const sx1126=bx+Math.cos(sa1126)*(30+(si1126%3)*5);
+          const sy1126=by+13+Math.sin(sa1126)*6;
+          x.fillStyle=['#6b5a40','#77644a','#5d4c34'][si1126%3];
           x.beginPath();
-          x.moveTo(bx-sw1124+off1124,sy1124);
-          x.lineTo(bx-sw1124*.55+off1124,sy1124-10);
-          x.lineTo(bx+sw1124*.5-off1124,sy1124-11);
-          x.lineTo(bx+sw1124-off1124,sy1124-2);
-          x.lineTo(bx+sw1124*.6,sy1124+4);
-          x.lineTo(bx-sw1124*.6,sy1124+5);
-          x.closePath();x.fill();
-          x.fillStyle='rgba(255,243,208,.20)';
-          x.beginPath();x.moveTo(bx-sw1124*.5+off1124,sy1124-8);
-          x.lineTo(bx,sy1124-11);x.lineTo(bx+sw1124*.4,sy1124-7);
-          x.lineTo(bx,sy1124-4);x.closePath();x.fill();}
+          x.moveTo(sx1126-11,sy1126+3);
+          x.lineTo(sx1126-5,sy1126-6-(si1126%4));
+          x.lineTo(sx1126+7,sy1126-5);
+          x.lineTo(sx1126+12,sy1126+3);
+          x.lineTo(sx1126+2,sy1126+7);
+          x.closePath();x.fill();}
         /* v1125 live v1124 hard brown trapezoid pedestal: the
            bowl was a straight trapezoid path. Irregular rim
            stones now, no straight trapezoid anywhere. */
@@ -4344,7 +4366,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           x.globalAlpha=.9*(1-ph);
           x.beginPath();
           x.arc(bx+Math.sin(ph*11+ei*2.4)*13+fl3.lean*ph,
-            by-34-ph*88,4.2-ph*2.2,0,7);x.fill();} /* v1125 embers readable at play zoom */
+            by-34-ph*104,5.6-ph*3,0,7);x.fill();} /* v1126 embers readable at play zoom */
         x.globalAlpha=1;
         x.restore();
         if(dist(hero.x,hero.y,bx,by)<300)
