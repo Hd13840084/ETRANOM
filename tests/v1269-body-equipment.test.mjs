@@ -1,0 +1,17 @@
+import assert from 'node:assert';
+import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8');
+const dg=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
+assert(idx.includes('2026-12-26-etranom-v1269'));
+assert.equal((idx.match(/\?v=1269/g)||[]).length,171);
+assert(!idx.includes('?v=1268'));
+assert(dg.includes('mx<60&&mx-mn<30'),'alpha flood must not eat dark body');
+assert(!dg.includes('return mx<92'),'old eating threshold gone');
+assert(dg.includes("gun:['w',28,4]"),'gun from gun cells');
+assert(dg.includes("bow:['w',24,4]"),'bow only bow pool');
+assert(dg.includes('flip:0,hue:0'),'worn piece natural, no hue/flip scatter');
+assert(!dg.includes('drop-shadow(0 2px 2px'),'no per-piece filter');
+assert(idx.includes('data-slot="manual"]{left:66px'),'manual button positioned');
+assert(idx.includes('data-slot="auto"]{left:144px'),'auto separate from manual');
+assert(dg.includes('RT.barT1256||0)>.25'),'HUD 4Hz');
+console.log('v1269 body/equipment/labels/FPS PASS');

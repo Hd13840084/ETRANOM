@@ -16492,7 +16492,7 @@ function tick1255(){
     RT.shake=Math.max(0,RT.shake-dt*26);
     const busy1256=RT.foes.length||RT.target||RT.cast||RT.proj.length||RT.tele.length||RT.fx.length||RT.nums.length;
     if(busy1256||RT.overlayDirty1256)drawOverlay1255();
-    if(t-(RT.barT1256||0)>.12){RT.barT1256=t;updateBar1255()} /* v1265 FPS: HUD DOM max ~8Hz even in combat */ /* v1256 idle city: no full-screen clear / DOM bar work every frame (FPS3) */
+    if(t-(RT.barT1256||0)>.25){RT.barT1256=t;updateBar1255()} /* v1265 FPS: HUD DOM max ~8Hz even in combat */ /* v1256 idle city: no full-screen clear / DOM bar work every frame (FPS3) */
   }catch(e){}
   requestAnimationFrame(tick1255);
 }
@@ -16630,7 +16630,7 @@ function updateBar1255(){
   const cast=$id('rtCast');
   if(RT.cast){cast.style.visibility='visible';
     cast.querySelector('i').style.width=clamp1255((1-(RT.cast.until-t)/RT.cast.total)*100,0,100)+'%';
-    cast.querySelector('span').innerHTML=skillArt1259(RT.cast.sk)+' '+escHtml(RT.cast.sk.name);
+    const _ck=RT.cast.sk.name;if(cast.__ck1269!==_ck){cast.__ck1269=_ck;cast.querySelector('span').innerHTML=skillArt1259(RT.cast.sk)+' '+escHtml(_ck)} /* v1269 no DOM rebuild per HUD tick */
   }else cast.style.visibility='hidden';
   if(structSame1259)return; /* v1259 bars/cast/target already updated above */
   let h='';
@@ -16875,7 +16875,7 @@ window.__autoFx1257=function(p){const RT=window.__rt1255;if(!RT)return;
    small rifle bullet+casing+muzzle+tracer+impact, fantasy arrows,
    staff magic, dagger; spear ONLY for spear skills. Dark sheet bg is
    removed by 'lighter' blending, pieces themselves are never redrawn. */
-const projImg1267=new Image();projImg1267.src='assets/projectiles-v1267.webp?v=1268';
+const projImg1267=new Image();projImg1267.src='assets/projectiles-v1267.webp?v=1269';
 const PROJ1267={muzzle:[0,0,256,112],casing:[256,0,256,112],bullet:[512,0,256,112],
  tracer:[768,0,256,112],impact:[1280,0,256,112],arrow:[300,112,300,112],
  arrowGold:[600,112,300,112],arrowImpact:[1490,112,300,112],
@@ -17008,14 +17008,17 @@ let _eqCache1257='',_eqVal1257=[];function equipVisual1257(){const key=JSON.stri
 window.__equipVisual1257=equipVisual1257;window.__equipCount1259=()=>equipVisual1257().length; /* v1261 starter weapon+armor are real equipped gear: bag/custom/world agree, durability applies to them */
 let _eqLayers1261={};
 const _itemImgs1261={};function itemImg1261(sheet){if(!_itemImgs1261[sheet]){const im=new Image();
- im.src='assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[sheet])+(sheet.endsWith('5')||sheet==='r4'?'-v1265.webp?v=1268':sheet.endsWith('4')||sheet==='r3'?'-v1264.webp?v=1268':sheet.endsWith('3')||sheet==='r2'?'-v1263.webp?v=1268':sheet.endsWith('2')||sheet==='r'?'-v1262.webp?v=1268':'-v1261.webp?v=1268');_itemImgs1261[sheet]=im}return _itemImgs1261[sheet]}
-const _pieceCache1264={};function floodAlpha1265(c){const g=c.getContext('2d'),W=c.width,H=c.height;try{const d=g.getImageData(0,0,W,H),a=d.data,seen=new Uint8Array(W*H),q=[];const bg=[a[0],a[1],a[2]];const near=i=>{const dr=a[i]-bg[0],dg=a[i+1]-bg[1],db=a[i+2]-bg[2];const mx=Math.max(a[i],a[i+1],a[i+2]),mn=Math.min(a[i],a[i+1],a[i+2]);return (dr*dr+dg*dg+db*db<3600&&mx<96)||(mx<92&&mx-mn<30) /* v1268 sheet bg is dark blue-grey grid: weak flood left black square body/equipment; edge-only flood keeps enclosed dark gear */};for(let x=0;x<W;x++){q.push(x,(H-1)*W+x)}for(let y=0;y<H;y++){q.push(y*W,y*W+W-1)}while(q.length){const p=q.pop();if(seen[p])continue;seen[p]=1;const i=p*4;if(!near(i))continue;a[i+3]=0;const x=p%W,y=(p/W)|0;if(x>0)q.push(p-1);if(x<W-1)q.push(p+1);if(y>0)q.push(p-W);if(y<H-1)q.push(p+W)}g.putImageData(d,0,0)}catch(e){}return c}
+ im.src='assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[sheet])+(sheet.endsWith('5')||sheet==='r4'?'-v1265.webp?v=1269':sheet.endsWith('4')||sheet==='r3'?'-v1264.webp?v=1269':sheet.endsWith('3')||sheet==='r2'?'-v1263.webp?v=1269':sheet.endsWith('2')||sheet==='r'?'-v1262.webp?v=1269':'-v1261.webp?v=1269');_itemImgs1261[sheet]=im}return _itemImgs1261[sheet]}
+const _pieceCache1264={};function floodAlpha1265(c){const g=c.getContext('2d'),W=c.width,H=c.height;try{const d=g.getImageData(0,0,W,H),a=d.data,seen=new Uint8Array(W*H),q=[];const bg=[a[0],a[1],a[2]];const near=i=>{const dr=a[i]-bg[0],dg=a[i+1]-bg[1],db=a[i+2]-bg[2];const mx=Math.max(a[i],a[i+1],a[i+2]),mn=Math.min(a[i],a[i+1],a[i+2]);return mx<60&&mx-mn<30 /* v1269 root: v1268 mx<92 flood ate dark clothes/hair/armor connected to edge -> semi-transparent fragmented body; sheet bg/grid is <60 neutral, body/gear stays opaque */};for(let x=0;x<W;x++){q.push(x,(H-1)*W+x)}for(let y=0;y<H;y++){q.push(y*W,y*W+W-1)}while(q.length){const p=q.pop();if(seen[p])continue;seen[p]=1;const i=p*4;if(!near(i))continue;a[i+3]=0;const x=p%W,y=(p/W)|0;if(x>0)q.push(p-1);if(x<W-1)q.push(p+1);if(y>0)q.push(p-W);if(y<H-1)q.push(p+W)}g.putImageData(d,0,0)}catch(e){}return c}
 function pieceCanvas1264(im,cell,sx,sy){const key=im.src+'|'+sx+'|'+sy;if(_pieceCache1264[key])return _pieceCache1264[key];const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(im,sx,sy,cell,cell,0,0,128,128);return _pieceCache1264[key]=floodAlpha1265(c)} /* v1265 edge flood-fill: no dark translucent rectangle, dark gun/shield opaque */
-function drawPiece1261(g,e,cx,cy,w,h,rot,half){const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':S.cls==='wizard'||S.cls==='shaman'||S.cls==='summoner'||S.cls==='priest'?'staff':S.cls==='assassin'?'dagger':S.cls==='paladin'||S.cls==='monk'?'hammer':'sword'):e.kind);
+function drawPiece1261(g,e,cx,cy,w,h,rot,half){const wk=e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':S.cls==='wizard'||S.cls==='shaman'||S.cls==='summoner'||S.cls==='priest'?'staff':S.cls==='assassin'?'dagger':S.cls==='paladin'||S.cls==='monk'?'hammer':'sword'):e.kind;
+ let v=itemVariant1261(e.id,wk);
+ const POOL1269={gun:['w',28,4],bow:['w',24,4],staff:['w',32,8],dagger:['w',16,8],hammer:['w',40,8],sword:['w',0,8],offhand:['w',56,8],helmet:['a',0,8],armor:['a',8,8],gloves:['a',16,4],bracer:['a',16,4],boots:['a',20,9],greaves:['a',20,9],belt:['a',29,3],cloak:['a',32,8]};
+ const pool1269=POOL1269[wk]; /* v1269 registry assigned bow/sword cells to gunner: worn piece always from its own type row, gun never bow */
+ if(pool1269)v={...v,sheet:pool1269[0],cell:pool1269[1]+(hash1257(e.id+wk)%pool1269[2]),flip:0,hue:0};
  const im=itemImg1261(v.sheet);if(!im.complete||!im.naturalWidth)return false;
  const cell=im.naturalWidth/8,sx=(v.cell%8)*cell,sy=Math.floor(v.cell/8)*cell,pc=pieceCanvas1264(im,cell,sx,sy);
  g.save();g.translate(cx,cy);g.rotate(rot||0);g.scale(v.flip?-1:1,1);
- try{g.filter='hue-rotate('+v.hue+'deg) saturate(1.25) brightness(1.22) drop-shadow(0 2px 2px rgba(0,0,0,.85))'}catch(err){} /* v1265 gun/shield clear */
  if(half!==undefined)g.drawImage(pc,half?64:0,0,64,128,-w/2,-h/2,w,h);
  else g.drawImage(pc,-w/2,-h/2,w,h);
  g.restore();return true}
@@ -17035,19 +17038,19 @@ function drawEquipRaw1257(g,behind,swing,act){swing=swing||0;act=act||0;const eq
     Same exact atlas shape as bag/customization; small ring/amulet/badge not drawn on body. */
  for(const e of eq){const isBehind=e.kind==='cloak';if(isBehind!==behind)continue;
   if(e.kind==='cloak')drawPiece1261(g,e,-swing*4,-52,64,92,swing*.04);
-  else if(e.kind==='armor')drawPiece1261(g,e,0,-58,52,52,0);
-  else if(e.kind==='helmet')drawPiece1261(g,e,swing*2,-96,40,40,swing*.03);
+  else if(e.kind==='armor')drawPiece1261(g,e,0,-58,48,48,0);
+  else if(e.kind==='helmet')drawPiece1261(g,e,swing*2,-97,36,36,swing*.03);
   else if(e.kind==='gloves'||e.kind==='bracer'){drawPiece1261(g,e,-30+swing*7,-42-Math.abs(swing)*3,22,28,swing*.2,0);drawPiece1261(g,e,30-swing*7,-42-Math.abs(swing)*3,22,28,-swing*.2,1)}
   else if(e.kind==='boots'||e.kind==='greaves'){drawPiece1261(g,e,-14+swing*8,-10-Math.max(0,swing)*5,24,28,0,0);drawPiece1261(g,e,14-swing*8,-10-Math.max(0,-swing)*5,24,28,0,1)}
-  else if(e.kind==='weapon')drawPiece1261(g,e,(S.cls==='gunner'?40:36)+act*10,-48-act*6,S.cls==='gunner'?76:56,S.cls==='gunner'?38:56,(S.cls==='gunner'?0:.22)-act*.35); /* weapon in hand, swings with attack */
-  else if(e.kind==='offhand')drawPiece1261(g,e,-32-swing*4,-50,42,50,swing*.05); /* shield on arm */
+  else if(e.kind==='weapon')drawPiece1261(g,e,(S.cls==='gunner'?34:32)+act*8,-46-act*5,S.cls==='gunner'?66:50,S.cls==='gunner'?33:50,(S.cls==='gunner'?-.05:.22)-act*.35); /* v1269 gun in hand horizontal at hand height, not scattered under body */
+  else if(e.kind==='offhand')drawPiece1261(g,e,-30-swing*3,-50,38,46,swing*.05); /* shield on arm */
   else if(e.kind==='belt')drawPiece1261(g,e,0,-34,46,20,0)}
  const armorEq=eq.find(e=>e.kind==='armor');
  if(armorEq&&!behind)drawPiece1261(g,{id:armorEq.id+'-belt',kind:'belt'},0,-32,52,24,0);
  g.restore()}
 /* race body + customization layers in world/battle */
-const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1261.webp?v=1268';
-const raceAnimImg1266=new Image();raceAnimImg1266.src='assets/races-animation-v1266.webp?v=1268'; /* approved exact sheet: 30 rows x idle/walk/run/attack/hit/death */
+const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1261.webp?v=1269';
+const raceAnimImg1266=new Image();raceAnimImg1266.src='assets/races-animation-v1266.webp?v=1269'; /* approved exact sheet: 30 rows x idle/walk/run/attack/hit/death */
 const _raceCrop1258={};function raceCrop1258(race){if(_raceCrop1258[race[0]])return _raceCrop1258[race[0]];
  const c=document.createElement('canvas');c.width=250;c.height=258;c.getContext('2d').drawImage(raceImg1257,race[3]-125,race[4]-129,250,258,0,0,250,258);floodAlpha1265(c);
  let bb={x0:0,y0:0,x1:250,y1:258};try{const a=c.getContext('2d').getImageData(0,0,250,258).data;let x0=250,y0=258,x1=0,y1=0;for(let y=0;y<258;y++)for(let x=0;x<250;x++)if(a[(y*250+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1>x0&&y1>y0)bb={x0,y0,x1:x1+1,y1:y1+1}}catch(e){}
@@ -17268,7 +17271,7 @@ function buildCustom1257(){let el=$('customScreen1257');
  '<div class="cs-main"><div class="cs-rail">'+rail.map((r,i)=>'<button class="'+(i===0?'sel':'')+'" title="'+r[1]+'" onclick="document.querySelector(\'.cs-right\').scrollTop='+(i*180)+'">'+uiIcon1259(r[0],'#ffd75e')+'<small style="display:block;font-size:9px">'+r[1]+'</small></button>').join('')+'</div>'+
  '<div class="cs-center"><div class="cs-platform"></div>'+
  '<div class="cs-hero" style="'+raceBg1257(race,'716% 520%')+';transform:translateX(-50%) scaleX('+csFlip1257+') scale('+(cu.height==='غول‌پیکر'?1.12:cu.height==='کوتاه'?.88:1)+')"></div>'+
- '<div class="cs-equip">'+eq.filter(e=>!['ring1','ring2','amulet','badge'].includes(e.kind)).map(e=>{const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':'weapon'):e.kind);const pos={helmet:'left:31%;top:0;width:38%;height:20%',armor:'left:24%;top:24%;width:52%;height:34%',cloak:'left:14%;top:16%;width:72%;height:58%;z-index:-1',gloves:'left:12%;top:42%;width:76%;height:20%',bracer:'left:12%;top:40%;width:76%;height:20%',boots:'left:22%;bottom:0;width:56%;height:20%',greaves:'left:22%;bottom:2%;width:56%;height:22%',weapon:'right:-14%;top:30%;width:62%;height:34%;transform:rotate('+(S.cls==='gunner'?-18:14)+'deg)',offhand:'left:-10%;top:32%;width:44%;height:34%'}[e.kind]||'display:none';return '<span class="cs-eq1261" title="'+e.slot+'" style="'+pos+';background-image:url(assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[v.sheet])+(v.sheet.endsWith('5')||v.sheet==='r4'?'-v1265.webp?v=1268':v.sheet.endsWith('4')||v.sheet==='r3'?'-v1264.webp?v=1268':v.sheet.endsWith('3')||v.sheet==='r2'?'-v1263.webp?v=1268':v.sheet.endsWith('2')||v.sheet==='r'?'-v1262.webp?v=1268':'-v1261.webp?v=1268')+');background-position:'+(v.cell%8)*100/7+'% '+Math.floor(v.cell/8)*100/7+'%;filter:hue-rotate('+v.hue+'deg) saturate(1.12) drop-shadow(0 4px 6px #000)"></span>'}).join('')+'</div>'+
+ '<div class="cs-equip">'+eq.filter(e=>!['ring1','ring2','amulet','badge'].includes(e.kind)).map(e=>{const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':'weapon'):e.kind);const pos={helmet:'left:31%;top:0;width:38%;height:20%',armor:'left:24%;top:24%;width:52%;height:34%',cloak:'left:14%;top:16%;width:72%;height:58%;z-index:-1',gloves:'left:12%;top:42%;width:76%;height:20%',bracer:'left:12%;top:40%;width:76%;height:20%',boots:'left:22%;bottom:0;width:56%;height:20%',greaves:'left:22%;bottom:2%;width:56%;height:22%',weapon:'right:-14%;top:30%;width:62%;height:34%;transform:rotate('+(S.cls==='gunner'?-18:14)+'deg)',offhand:'left:-10%;top:32%;width:44%;height:34%'}[e.kind]||'display:none';return '<span class="cs-eq1261" title="'+e.slot+'" style="'+pos+';background-image:url(assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[v.sheet])+(v.sheet.endsWith('5')||v.sheet==='r4'?'-v1265.webp?v=1269':v.sheet.endsWith('4')||v.sheet==='r3'?'-v1264.webp?v=1269':v.sheet.endsWith('3')||v.sheet==='r2'?'-v1263.webp?v=1269':v.sheet.endsWith('2')||v.sheet==='r'?'-v1262.webp?v=1269':'-v1261.webp?v=1269')+');background-position:'+(v.cell%8)*100/7+'% '+Math.floor(v.cell/8)*100/7+'%;filter:hue-rotate('+v.hue+'deg) saturate(1.12) drop-shadow(0 4px 6px #000)"></span>'}).join('')+'</div>'+
  '<div class="cs-rotate"><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('back')+'</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+' چرخاندن</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+'</button></div></div>'+
  '<div class="cs-right">'+right+'</div></div>'+
  '<div class="cs-bottom"><span>'+uiIcon1259('feather','#ffd75e')+'</span><input id="csName1257" maxlength="20" placeholder="نام قهرمان…" value="'+escHtml(($('heroNameInput')||{}).value||S.heroName||'')+'">'+
