@@ -16475,7 +16475,7 @@ function tick1255(){
     RT.shake=Math.max(0,RT.shake-dt*26);
     const busy1256=RT.foes.length||RT.target||RT.cast||RT.proj.length||RT.tele.length||RT.fx.length||RT.nums.length;
     if(busy1256||RT.overlayDirty1256)drawOverlay1255();
-    if(busy1256||t-(RT.barT1256||0)>.25){RT.barT1256=t;updateBar1255()} /* v1256 idle city: no full-screen clear / DOM bar work every frame (FPS3) */
+    if(t-(RT.barT1256||0)>.12){RT.barT1256=t;updateBar1255()} /* v1265 FPS: HUD DOM max ~8Hz even in combat */ /* v1256 idle city: no full-screen clear / DOM bar work every frame (FPS3) */
   }catch(e){}
   requestAnimationFrame(tick1255);
 }
@@ -16691,7 +16691,7 @@ function drawOverlay1255(){
   g.restore();
   for(const pr of RT.proj){const c=w2s1255(pr.cx||pr.x,pr.cy||pr.y);
     if(window.__drawProj1257){window.__drawProj1257(g,c,pr);continue}
-    g.save();g.fillStyle=pr.color;g.shadowColor=pr.color;g.shadowBlur=18;
+    g.save();g.fillStyle=pr.color;g.shadowBlur=0; /* v1265 FPS */
     g.beginPath();g.arc(c.x,c.y,11,0,7);g.fill();g.restore()}
   for(const e of RT.fx){const c=w2s1255(e.x,e.y),k=e.t/e.life;
     g.save();g.globalAlpha=1-k;g.strokeStyle=e.color;g.fillStyle=e.color;
@@ -16948,13 +16948,14 @@ let _eqCache1257='',_eqVal1257=[];function equipVisual1257(){const key=JSON.stri
 window.__equipVisual1257=equipVisual1257;window.__equipCount1259=()=>equipVisual1257().length; /* v1261 starter weapon+armor are real equipped gear: bag/custom/world agree, durability applies to them */
 let _eqLayers1261={};
 const _itemImgs1261={};function itemImg1261(sheet){if(!_itemImgs1261[sheet]){const im=new Image();
- im.src='assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3'}[sheet])+(sheet.endsWith('4')||sheet==='r3'?'-v1264.webp?v=1264':sheet.endsWith('3')||sheet==='r2'?'-v1263.webp?v=1264':sheet.endsWith('2')||sheet==='r'?'-v1262.webp?v=1264':'-v1261.webp?v=1264');_itemImgs1261[sheet]=im}return _itemImgs1261[sheet]}
-const _pieceCache1264={};function pieceCanvas1264(im,cell,sx,sy){const key=im.src+'|'+sx+'|'+sy;if(_pieceCache1264[key])return _pieceCache1264[key];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.drawImage(im,sx,sy,cell,cell,0,0,128,128);try{const d=g.getImageData(0,0,128,128),a=d.data;for(let i=0;i<a.length;i+=4){const mx=Math.max(a[i],a[i+1],a[i+2]);if(mx<42)a[i+3]=0;else if(mx<78)a[i+3]=Math.round(a[i+3]*(mx-42)/36)}g.putImageData(d,0,0)}catch(e){}return _pieceCache1264[key]=c}
+ im.src='assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[sheet])+(sheet.endsWith('5')||sheet==='r4'?'-v1265.webp?v=1265':sheet.endsWith('4')||sheet==='r3'?'-v1264.webp?v=1265':sheet.endsWith('3')||sheet==='r2'?'-v1263.webp?v=1265':sheet.endsWith('2')||sheet==='r'?'-v1262.webp?v=1265':'-v1261.webp?v=1265');_itemImgs1261[sheet]=im}return _itemImgs1261[sheet]}
+const _pieceCache1264={};function floodAlpha1265(c){const g=c.getContext('2d'),W=c.width,H=c.height;try{const d=g.getImageData(0,0,W,H),a=d.data,seen=new Uint8Array(W*H),q=[];const bg=[a[0],a[1],a[2]];const near=i=>{const dr=a[i]-bg[0],dg=a[i+1]-bg[1],db=a[i+2]-bg[2];return dr*dr+dg*dg+db*db<3600&&Math.max(a[i],a[i+1],a[i+2])<96};for(let x=0;x<W;x++){q.push(x,(H-1)*W+x)}for(let y=0;y<H;y++){q.push(y*W,y*W+W-1)}while(q.length){const p=q.pop();if(seen[p])continue;seen[p]=1;const i=p*4;if(!near(i))continue;a[i+3]=0;const x=p%W,y=(p/W)|0;if(x>0)q.push(p-1);if(x<W-1)q.push(p+1);if(y>0)q.push(p-W);if(y<H-1)q.push(p+W)}g.putImageData(d,0,0)}catch(e){}return c}
+function pieceCanvas1264(im,cell,sx,sy){const key=im.src+'|'+sx+'|'+sy;if(_pieceCache1264[key])return _pieceCache1264[key];const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(im,sx,sy,cell,cell,0,0,128,128);return _pieceCache1264[key]=floodAlpha1265(c)} /* v1265 edge flood-fill: no dark translucent rectangle, dark gun/shield opaque */
 function drawPiece1261(g,e,cx,cy,w,h,rot,half){const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':S.cls==='wizard'||S.cls==='shaman'||S.cls==='summoner'||S.cls==='priest'?'staff':S.cls==='assassin'?'dagger':S.cls==='paladin'||S.cls==='monk'?'hammer':'sword'):e.kind);
  const im=itemImg1261(v.sheet);if(!im.complete||!im.naturalWidth)return false;
  const cell=im.naturalWidth/8,sx=(v.cell%8)*cell,sy=Math.floor(v.cell/8)*cell,pc=pieceCanvas1264(im,cell,sx,sy);
  g.save();g.translate(cx,cy);g.rotate(rot||0);g.scale(v.flip?-1:1,1);
- try{g.filter='hue-rotate('+v.hue+'deg) saturate(1.12)'}catch(err){}
+ try{g.filter='hue-rotate('+v.hue+'deg) saturate(1.25) brightness(1.22) drop-shadow(0 2px 2px rgba(0,0,0,.85))'}catch(err){} /* v1265 gun/shield clear */
  if(half!==undefined)g.drawImage(pc,half?64:0,0,64,128,-w/2,-h/2,w,h);
  else g.drawImage(pc,-w/2,-h/2,w,h);
  g.restore();return true}
@@ -16970,47 +16971,33 @@ function drawEquipRaw1257(g,behind){const eq=equipVisual1257();g.save();
     Same exact atlas shape as bag/customization; small ring/amulet/badge not drawn on body. */
  for(const e of eq){const isBehind=e.kind==='cloak';if(isBehind!==behind)continue;
   if(e.kind==='cloak')drawPiece1261(g,e,0,-52,72,96,0);
-  else if(e.kind==='armor')drawPiece1261(g,e,0,-56,54,54,0);
+  else if(e.kind==='armor')drawPiece1261(g,e,0,-56,58,58,0);
   else if(e.kind==='helmet')drawPiece1261(g,e,0,-94,46,46,0);
   else if(e.kind==='gloves'||e.kind==='bracer'){drawPiece1261(g,e,-36,-40,26,34,0,0);drawPiece1261(g,e,36,-40,26,34,0,1)}
   else if(e.kind==='boots'||e.kind==='greaves'){drawPiece1261(g,e,-16,-12,30,34,0,0);drawPiece1261(g,e,16,-12,30,34,0,1)}
-  else if(e.kind==='weapon')drawPiece1261(g,e,40,-46,S.cls==='gunner'?68:62,S.cls==='gunner'?42:62,S.cls==='gunner'?-.3:.22);
-  else if(e.kind==='offhand')drawPiece1261(g,e,-38,-50,42,50,.04)}
+  else if(e.kind==='weapon')drawPiece1261(g,e,42,-46,S.cls==='gunner'?78:64,S.cls==='gunner'?50:64,S.cls==='gunner'?-.28:.22);
+  else if(e.kind==='offhand')drawPiece1261(g,e,-40,-50,50,58,.04)}
  const armorEq=eq.find(e=>e.kind==='armor');
  if(armorEq&&!behind)drawPiece1261(g,{id:armorEq.id+'-belt',kind:'belt'},0,-32,52,24,0);
  g.restore()}
 /* race body + customization layers in world/battle */
 const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1261.webp?v=1261'; /* v1261 flood-filled alpha: light armor/clothing preserved */
 const _raceCrop1258={};function raceCrop1258(race){if(_raceCrop1258[race[0]])return _raceCrop1258[race[0]];
- const c=document.createElement('canvas');c.width=250;c.height=258;c.getContext('2d').drawImage(raceImg1257,race[3]-125,race[4]-129,250,258,0,0,250,258);
- return _raceCrop1258[race[0]]=c} /* v1258 FPS: crop race sheet once, never scale 1.3MB sheet every frame */
-const _drawHero1257=drawHero;drawHero=function(alpha){ensure1257();const race=raceById1257(S.race1257),cu=S.custom1257;
- if(!raceImg1257.complete||!raceImg1257.naturalWidth){_drawHero1257(alpha);drawEquip1257(x,hero.x,hero.y,1,hero.dir,false);return} /* v1258 equipment visible even before race sheet lands */
- const hgt={کوتاه:.88,متوسط:1,بلند:1.1,'غول‌پیکر':1.22}[cu.height]||1;
- const wid={باریک:.86,ورزشی:1,پهن:1.14,سنگین:1.24}[cu.build]||1;
- const bob=hero.moving?Math.abs(Math.sin(hero.phase*6.28))*5:Math.sin(T*2)*1.6;
- const act=hero.actionT>0?Math.sin((1-hero.actionT/.45)*Math.PI):0;
- x.save();x.globalAlpha=alpha||1;
- if(cu.aura!=='بدون هاله'){x.save();x.globalAlpha=.34+.12*Math.sin(T*4);
-  x.fillStyle={آتش:'#ff5722',یخ:'#80d8ff',برق:'#fff176',سایه:'#7c4dff',نور:'#fff59d',ستاره:'#ffcc80'}[cu.aura]||'#ffd75e';
-  x.beginPath();x.ellipse(hero.x,hero.y-52,58,76,0,0,7);x.fill();x.restore()}
- drawEquip1257(x,hero.x,hero.y-bob,1,hero.dir,true); /* v1259 same bob/scale as body: no fragmented head/box/floating gun */
- x.translate(hero.x,hero.y-bob);x.rotate(hero.lean+act*.08*hero.dir);x.scale(hero.dir*wid*(1+act*.04),hgt*(1-act*.025));
- x.drawImage(raceCrop1258(race),-54,-112,108,112); /* v1259 crop aspect kept, feet grounded */
- x.restore();
- drawEquip1257(x,hero.x,hero.y-bob,1,hero.dir,false);
- /* wings/tail/horns/accessory silhouettes over race body */
- x.save();x.translate(hero.x,hero.y-bob);x.scale(hero.dir,1);x.lineCap='round';
- if(cu.wings!=='بدون بال'){x.fillStyle=cu.wings==='فرشته'?'rgba(255,255,255,.9)':cu.wings==='پری'?'rgba(244,143,177,.75)':'rgba(38,20,48,.92)';
-  for(const sx of[-1,1]){x.beginPath();x.moveTo(sx*18,-72);x.quadraticCurveTo(sx*82,-112,sx*70,-34);x.quadraticCurveTo(sx*44,-52,sx*24,-30);x.closePath();x.fill()}}
- if(cu.tail!=='بدون دم'){x.strokeStyle=cu.tail==='اهریمن'?'#7f0000':'#6d4c41';x.lineWidth=7;x.beginPath();
-  x.moveTo(-24,-8);x.quadraticCurveTo(-66,16,-52,48+Math.sin(T*3)*5);x.stroke()}
- if(cu.horns!=='بدون شاخ'){x.strokeStyle='#3e2723';x.lineWidth=7;for(const sx of[-1,1]){x.beginPath();
-  x.arc(sx*24,-96,18,sx>0?3.4:2.8,sx>0?5.6:5.9);x.stroke()}}
- if(cu.accessories==='تاج'){x.fillStyle='#ffd75e';x.beginPath();x.moveTo(-18,-104);x.lineTo(-12,-122);x.lineTo(-4,-106);x.lineTo(4,-124);x.lineTo(12,-106);x.lineTo(18,-120);x.lineTo(18,-100);x.closePath();x.fill()}
- if(cu.accessories==='ماسک'){x.fillStyle='rgba(20,16,36,.92)';x.beginPath();x.ellipse(0,-88,20,13,0,0,7);x.fill()}
- x.restore();
- label(hero.x,hero.y-bob-124,(typeof profileName!=='undefined'&&profileName)||S.heroName||'قهرمان','#ffd75e',17,true)};
+ const c=document.createElement('canvas');c.width=250;c.height=258;c.getContext('2d').drawImage(raceImg1257,race[3]-125,race[4]-129,250,258,0,0,250,258);floodAlpha1265(c);
+ let bb={x0:0,y0:0,x1:250,y1:258};try{const a=c.getContext('2d').getImageData(0,0,250,258).data;let x0=250,y0=258,x1=0,y1=0;for(let y=0;y<258;y++)for(let x=0;x<250;x++)if(a[(y*250+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1>x0&&y1>y0)bb={x0,y0,x1:x1+1,y1:y1+1}}catch(e){}
+ c.__bb1265=bb;return _raceCrop1258[race[0]]=c} /* v1265 each of 30 races: own exact body, measured bbox, no initial-character overlay */ /* v1258 FPS: crop race sheet once, never scale 1.3MB sheet every frame */
+const _drawHero1257=drawHero;drawHero=function(alpha){ensure1257();const race=raceById1257(S.race1257);
+ if(!raceImg1257.complete||!raceImg1257.naturalWidth){_drawHero1257(alpha);drawEquip1257(x,hero.x,hero.y,1,hero.dir,false);return}
+ const crop=raceCrop1258(race),bb=crop.__bb1265||{x0:0,y0:0,x1:250,y1:258},bw=bb.x1-bb.x0,bh=bb.y1-bb.y0;
+ const phase=hero.moving?hero.phase*6.283:T*2.2,bob=hero.moving?Math.abs(Math.sin(phase))*5:Math.sin(phase)*1.4;
+ const squash=hero.moving?1+Math.sin(phase*2)*.035:1+Math.sin(phase)*.012,lean=(hero.lean||0)+ (hero.moving?Math.sin(phase)*.035:0);
+ const act=hero.actionT>0?Math.sin((1-hero.actionT/.45)*Math.PI):0,H=116,W=H*bw/bh;
+ x.save();x.globalAlpha=alpha||1;x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.ellipse(hero.x,hero.y+3,34,10,0,0,7);x.fill();x.restore();
+ drawEquip1257(x,hero.x,hero.y-bob,1,hero.dir,true);
+ x.save();x.globalAlpha=alpha||1;x.translate(hero.x+act*10*hero.dir,hero.y-bob);x.rotate(lean+act*.07*hero.dir);x.scale(hero.dir*(2-squash),squash);
+ x.drawImage(crop,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);x.restore();
+ drawEquip1257(x,hero.x+act*10*hero.dir,hero.y-bob,1,hero.dir,false);
+ label(hero.x,hero.y-bob-H-10,(typeof profileName!=='undefined'&&profileName)||S.heroName||'قهرمان','#ffd75e',17,true)}; /* v1265 separate race body/animation + equipment anchors, zero customization overlay */
 
 /* ===== Albion-like world layer (ETRANOM identity, no copied assets) =====
    Isometric zones, roads/exits, resources/gathering, camps, dungeons,
@@ -17194,7 +17181,7 @@ function buildCustom1257(){let el=$('customScreen1257');
  '<div class="cs-main"><div class="cs-rail">'+rail.map((r,i)=>'<button class="'+(i===0?'sel':'')+'" title="'+r[1]+'" onclick="document.querySelector(\'.cs-right\').scrollTop='+(i*180)+'">'+uiIcon1259(r[0],'#ffd75e')+'<small style="display:block;font-size:9px">'+r[1]+'</small></button>').join('')+'</div>'+
  '<div class="cs-center"><div class="cs-platform"></div>'+
  '<div class="cs-hero" style="'+raceBg1257(race,'716% 520%')+';transform:translateX(-50%) scaleX('+csFlip1257+') scale('+(cu.height==='غول‌پیکر'?1.12:cu.height==='کوتاه'?.88:1)+')"></div>'+
- '<div class="cs-equip">'+eq.filter(e=>!['ring1','ring2','amulet','badge'].includes(e.kind)).map(e=>{const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':'weapon'):e.kind);const pos={helmet:'left:31%;top:0;width:38%;height:20%',armor:'left:24%;top:24%;width:52%;height:34%',cloak:'left:14%;top:16%;width:72%;height:58%;z-index:-1',gloves:'left:12%;top:42%;width:76%;height:20%',bracer:'left:12%;top:40%;width:76%;height:20%',boots:'left:22%;bottom:0;width:56%;height:20%',greaves:'left:22%;bottom:2%;width:56%;height:22%',weapon:'right:-14%;top:30%;width:62%;height:34%;transform:rotate('+(S.cls==='gunner'?-18:14)+'deg)',offhand:'left:-10%;top:32%;width:44%;height:34%'}[e.kind]||'display:none';return '<span class="cs-eq1261" title="'+e.slot+'" style="'+pos+';background-image:url(assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3'}[v.sheet])+(v.sheet.endsWith('4')||v.sheet==='r3'?'-v1264.webp?v=1264':v.sheet.endsWith('3')||v.sheet==='r2'?'-v1263.webp?v=1264':v.sheet.endsWith('2')||v.sheet==='r'?'-v1262.webp?v=1264':'-v1261.webp?v=1264')+');background-position:'+(v.cell%8)*100/7+'% '+Math.floor(v.cell/8)*100/7+'%;filter:hue-rotate('+v.hue+'deg) saturate(1.12) drop-shadow(0 4px 6px #000)"></span>'}).join('')+'</div>'+
+ '<div class="cs-equip">'+eq.filter(e=>!['ring1','ring2','amulet','badge'].includes(e.kind)).map(e=>{const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':'weapon'):e.kind);const pos={helmet:'left:31%;top:0;width:38%;height:20%',armor:'left:24%;top:24%;width:52%;height:34%',cloak:'left:14%;top:16%;width:72%;height:58%;z-index:-1',gloves:'left:12%;top:42%;width:76%;height:20%',bracer:'left:12%;top:40%;width:76%;height:20%',boots:'left:22%;bottom:0;width:56%;height:20%',greaves:'left:22%;bottom:2%;width:56%;height:22%',weapon:'right:-14%;top:30%;width:62%;height:34%;transform:rotate('+(S.cls==='gunner'?-18:14)+'deg)',offhand:'left:-10%;top:32%;width:44%;height:34%'}[e.kind]||'display:none';return '<span class="cs-eq1261" title="'+e.slot+'" style="'+pos+';background-image:url(assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[v.sheet])+(v.sheet.endsWith('5')||v.sheet==='r4'?'-v1265.webp?v=1265':v.sheet.endsWith('4')||v.sheet==='r3'?'-v1264.webp?v=1265':v.sheet.endsWith('3')||v.sheet==='r2'?'-v1263.webp?v=1265':v.sheet.endsWith('2')||v.sheet==='r'?'-v1262.webp?v=1265':'-v1261.webp?v=1265')+');background-position:'+(v.cell%8)*100/7+'% '+Math.floor(v.cell/8)*100/7+'%;filter:hue-rotate('+v.hue+'deg) saturate(1.12) drop-shadow(0 4px 6px #000)"></span>'}).join('')+'</div>'+
  '<div class="cs-rotate"><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('back')+'</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+' چرخاندن</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+'</button></div></div>'+
  '<div class="cs-right">'+right+'</div></div>'+
  '<div class="cs-bottom"><span>'+uiIcon1259('feather','#ffd75e')+'</span><input id="csName1257" maxlength="20" placeholder="نام قهرمان…" value="'+escHtml(($('heroNameInput')||{}).value||S.heroName||'')+'">'+
@@ -17203,12 +17190,12 @@ function buildCustom1257(){let el=$('customScreen1257');
  '<button class="cs-chip" onclick="randomCustom1257()">'+uiIcon1259('dice')+' تصادفی</button><button class="cs-chip" onclick="resetCustom1257()">'+uiIcon1259('reset')+' بازنشانی</button>'+
  '<button class="cs-gold" onclick="confirmCustom1257()">'+uiIcon1259('confirm')+' تأیید</button></div>';
  el.classList.add('on')}
-window.openCustom1257=function(mode){csMode1257=mode||'edit';buildCustom1257()};
+window.openCustom1257=function(mode){if(mode!=='create'){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.');return} /* v1265 creation-only */csMode1257=mode||'edit';buildCustom1257()};
 const _renderCreate1257=renderCreate;renderCreate=function(){_renderCreate1257();
  const g=$('raceGrid1257');if(g)g.innerHTML=RACES1257.map(r=>'<button class="btn" onclick="pickRace1257(\''+r[0]+'\');openCustom1257(\'create\')">'+uiIcon1259('race','#ffd75e')+' '+r[1]+'</button>').join(' ');
  const c=$('custom1257');if(c)c.innerHTML='<button class="btn gold" onclick="openCustom1257(\'create\')">'+uiIcon1259('palette')+' ساخت شخصیت — نژاد، کلاس و سفارشی‌سازی کامل</button>';
  if($('createGate')&&$('createGate').classList.contains('on'))openCustom1257('create')};
-toggleHeroStyle=function(){openCustom1257('edit')};window.__customReady1258=true;window.__v1259={designedIcons:true,emojiZero:true,skillArtwork:true,bodyFitted:true,pointsMigration:true,staminaRoot:true,equipConsistent:true};window.__v1258={customEntryDirect:true,pointsMigration:true,fpsHotPaths:true,sessionRecovery:true,equipmentVisible:true,newSql:false};
+toggleHeroStyle=function(){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.')}; /* v1265 removed from game/menu */window.__customReady1258=true;window.__v1259={designedIcons:true,emojiZero:true,skillArtwork:true,bodyFitted:true,pointsMigration:true,staminaRoot:true,equipConsistent:true};window.__v1258={customEntryDirect:true,pointsMigration:true,fpsHotPaths:true,sessionRecovery:true,equipmentVisible:true,newSql:false};
 ensure1257();
 window.__v1257={baseClasses:10,skillsPerClass:7,totalClassSkills:70,races:30,racialSkills:60,
  catalog:CAT1257.length,customFields:CUSTOM1257.length,equipmentLayers:true,customLayout:'5d2f3cf2',
