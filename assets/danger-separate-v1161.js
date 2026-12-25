@@ -8875,6 +8875,96 @@ function motherArena(){return{y:640,x:1024,f:()=>{
   if(dist(hero.x,hero.y,1024,574)<480)
     label(1024,196,'👑 قلب تاریکی نورانی — قارچ‌مادر تاریک‌نور','#d9ffe9',20,true);
 }}}
+
+/* v1209 Glowing Mushroom Forest dark-light mother boss arena
+   main environment: spore-spiral arena floor, giant dark-light
+   cap canopy, mother throne, mushroom walls and pillars kept;
+   mother-farers camp, heart-keepers ruins, dark-light shrine
+   and heart watch hut, dense glowing mushrooms, willows, root
+   rocks, glow crystals, lanterns and vents as separate depth
+   entities with foundation, contact shadow and exact footprint.
+   Wall gaps, arena south and branch-path centres stay open;
+   walls, pillars, throne, boss, vents and landmarks closed.
+   Detail/particles view only for FPS. Visible designed boss
+   beside the throne, exact name + health, never name-only. */
+function motherBossGuardian1209(){
+  return{y:560,x:1340,f:()=>{
+    if(typeof livingMonsterDef==='function'&&
+       typeof drawLivingMonster==='function'){
+      drawLivingMonster({def:livingMonsterDef(6,5,9),slot:9,
+        x:1340,y:560,dir:-1,state:'idle',phase:T*.16,alert:0,
+        atkT:0,hpFrac:1});
+    }
+  }};}
+function richMotherDetail1209(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1209 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1180],[1024,980],[1024,860]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[360,1080],[360,1240]]);
+  ashPathStones(cam,[[1690,1080],[1690,1240]]);
+  ashPathStones(cam,[[360,760],[360,620]]);
+  ashPathStones(cam,[[1690,640]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+811,gy/s+821),px=gx+26+h*92,py=gy+28+hash(gy,gx+491)*86;
+    if(((px-1024)/370)**2+((py-574)/155)**2<1)continue; /* arena floor owns the centre */
+    if(WALL65.some(w=>px>w[0]-30&&px<w[2]+30&&py>w[1]-24&&py<w[3]+24))continue;
+    if(h<.30){x.fillStyle='rgba(72,150,116,.55)';x.beginPath();
+      x.ellipse(px,py,64,23,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(190,255,225,.7)';x.lineWidth=2.6;
+      x.beginPath();x.ellipse(px,py-4,46,14,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+8;
+        x.fillStyle='#e4d8b8';x.fillRect(mx-3,my-14-k%2*6,6,14+k%2*6);
+        x.fillStyle=k%2?'#35c9a7':'#8d6be8';x.beginPath();
+        x.ellipse(mx,my-16-k%2*6,13,6,0,Math.PI,0);x.fill();
+        x.fillStyle='rgba(245,255,248,.92)';x.beginPath();
+        x.arc(mx-4,my-20-k%2*6,2.4,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(105,201,111,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(42,92,72,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#40544a':'#4d6254';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='#2c2119';x.lineWidth=5;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(101,217,189,.95)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(234,255,244,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(170,255,225,.6)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* mother motes, view only */
+    const px=vx+((hash(k,829)*cam.viewW+T*(40+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,839)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(190,255,225,.55)':'rgba(226,212,255,.9)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const MUSH1209=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.9],[240,620,.8],[620,620,.7],[1420,620,.7],
+ [1880,700,.8],[260,720,.65],[1790,720,.65],[240,1240,.8],[1808,1240,.8],
+ [220,1420,.75],[1830,1420,.75],[220,1500,.85],[1880,1500,.85],
+ [360,1840,.8],[620,1840,.8],[820,1840,.7],[1240,1840,.7],
+ [1420,1840,.75],[1740,1840,.85],[700,1760,.6],[1350,1760,.6]];
+const WILLOWS1209=[[220,900,.8],[1830,900,.8],[220,1180,.7],
+ [1830,1180,.7],[620,360,.7],[1420,360,.7]];
+const ROCKS1209=[[300,980,.6],[1740,980,.6],[300,1500,.6],[1740,1500,.6],
+ [900,1840,.55],[1160,1840,.55],[760,360,.55],[1290,360,.55],
+ [420,720,.55],[1630,720,.6],[640,1760,.5],[1410,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1209=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1180],[1170,1180],[640,1400],[1410,1400],[360,700],[1690,700],
+ [460,620],[1600,620]];
+const CRYSTALS1209=[[520,1400,.95],[1528,1400,.9],[300,600,.85],
+ [1750,660,.85],[300,1240,.7],[1750,1240,.7],[620,1080,.8],[1428,1080,.8]];
+const CRATE1209=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const VENTS1209=[[520,1480,2.4],[1520,1480,4.6],[620,620,1.3],[1450,900,5.2]];
 const PIL65=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
 const MUSH65=[[340,1540,1.05],[1700,1540,1],[360,440,.9],[1690,440,.9]];
 const CRY65=[[760,1120,.85],[1290,1120,.85]];
@@ -8884,21 +8974,46 @@ AREAS.z6_5={solids(px,py){
   for(const w of WALL65)if(px>w[0]&&px<w[2]&&py>w[1]&&py<w[3])return true;
   for(const p of PIL65)if(dist(px,py,p[0],p[1])<48*p[2])return true;
   if(dist(px,py,1024,498)<74)return true;
-  if(dist(px,py,520,1480)<48||dist(px,py,1520,1480)<48)return true;
+  if(dist(px,py,1340,560)<72)return true; /* visible boss */
+  for(const t of MUSH1209)if(dist(px,py,t[0],t[1])<40*t[2])return true;
+  for(const t of WILLOWS1209)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1209)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1209)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1209)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const v of VENTS1209)if(dist(px,py,v[0],v[1])<46)return true;
+  for(const c of CRATE1209)if(dist(px,py,c[0],c[1])<58)return true;
   for(const c of CRY65)if(dist(px,py,c[0],c[1])<45*c[2])return true;
   for(const t of MUSH65)if(dist(px,py,t[0],t[1])<40*t[2])return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#223a31','rgba(64,138,106,.5)','rgba(36,82,64,.58)',null);
-  sporeDrift(cam,65);
+  richMotherDetail1209(cam);sporeDrift(cam,65);
   WALL65.forEach(w=>ents.push(mushroomWall(w)));
   PIL65.forEach((p,k)=>ents.push(mushroomPillar(p[0],p[1],p[2],k*1.9)));
-  ents.push(motherArena(),sporeVent(520,1480,2.4),sporeVent(1520,1480,4.6),
+  ents.push(motherArena(),motherBossGuardian1209(),
     signPost(900,1460,'قلب تاریکی نورانی — میدان قارچ‌مادر ↑'),
-    signPost(1240,1080,'حلقهٔ هاگ نورانی ↑'));
+    signPost(1240,1080,'حلقهٔ هاگ نورانی ↑'),
+    signPost(760,1760,'اردوگاه مادرروان ←'),
+    signPost(1240,1760,'ویرانهٔ قلب‌بانان →'),
+    signPost(360,620,'زیارتگاه تاریکی نورانی ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی قلب ↑'));
+  MUSH1209.forEach((t,k)=>ents.push(glowMushroom(t[0],t[1],t[2],k*1.37+821)));
+  WILLOWS1209.forEach((t,k)=>ents.push(willow(t[0],t[1],t[2],k*2.3+47)));
+  ROCKS1209.forEach((r,k)=>ents.push(rootRock(r[0],r[1],r[2],k+831)));
+  CRYSTALS1209.forEach((c,k)=>ents.push(glowCrystal(c[0],c[1],c[2],k*2.5+53)));
+  LANTERNS1209.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+179)));
+  VENTS1209.forEach(v=>ents.push(sporeVent(v[0],v[1],v[2])));
+  CRATE1209.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
   CRY65.forEach((c,k)=>ents.push(glowCrystal(c[0],c[1],c[2],k*2.6+14)));
   MUSH65.forEach((t,k)=>ents.push(glowMushroom(t[0],t[1],t[2],k*3.4+15)));
+  ents.push(sporeCamp1205('⛺ اردوگاه مادرروان'),
+    sporeRuins1205('🏛 ویرانهٔ قلب‌بانان'),
+    sporeShrine1205('✦ زیارتگاه تاریکی نورانی'),
+    sporeWatch1205('🛖 کلبهٔ دیده‌بانی قلب'));
  }};
-
 /* v1169 region7 Ruined Clock City all5: rotating gear bridge,
    rooftop planks over time-dust alleys, pendulum stepping over the
    dead-gear market pit, inverted clocktower climb, city-clock heart

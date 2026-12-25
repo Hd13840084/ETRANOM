@@ -243,6 +243,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [700,620],[1400,620]];
         const home1208=homes1208[i%homes1208.length];
         cx=home1208[0];cy=home1208[1]}}
+    if(r===6&&zi===5){/* v1209 Dark-Light Mother homes on open
+        ground: entrance/wall gaps/arena south, never arena,
+        walls, pillars, throne, boss, mushrooms, willows,
+        rocks, crystals, vents or landmark footprints */
+      const homes1209=[[850,1620],[1200,1620],[700,1180],[1350,1180],
+        [1024,1120],[700,980],[1350,980],[760,1420],[1290,1420]];
+      const home1209=homes1209[i%homes1209.length];
+      cx=home1209[0];cy=home1209[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
@@ -294,7 +302,18 @@ function startLivingBattle(e,pack){if(battle||panelOpen||Date.now()<livingCooldo
   livingCooldownUntil=Date.now()+60000;startBattle(mob); /* v1199 traversal cooldown 60s */
   if(mates.length&&battle)battle.log.push(fa(mates.length+1)+' هیولای هم‌گله وارد نبرد شدند: '+e.def.name+' و '+mates.map(m=>m.def.name).join('، ')+' — جان و حمله گله بیشتر است.')}
 function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||panelOpen||authOpen)return;
-  const list=spawnLiving(i.r,i.zi),now=Date.now();
+  /* v1209 live FPS3-7 final6 avg7 worst5 root: moveHero wrapper
+     calls updateLiving once per sim substep, so at FPS6 the whole
+     monster loop (separation scan, zoneObj per monster, roam solid
+     probes) ran 4x per rendered frame for the same elapsed time.
+     Coalesce substeps inside one frame into a single update with
+     the accumulated dt; monsters keep real-time speed. */
+  const nowMs1209=performance.now();
+  updateLiving._acc1209=(updateLiving._acc1209||0)+dt;
+  if(nowMs1209-(updateLiving._last1209||0)<12&&updateLiving._acc1209<.2)return;
+  dt=Math.min(updateLiving._acc1209,.25);updateLiving._acc1209=0;
+  updateLiving._last1209=nowMs1209;
+  const list=spawnLiving(i.r,i.zi),now=Date.now(),zoneMax1209=zoneObj(i.r,i.zi).lvMax;
   const sep1208=typeof perfScale==='undefined'||perfScale>=.62||
     now-(updateLiving._sep1208||0)>=90; /* v1208 live FPS7-8: O(n^2) separation ran every sim substep */
   if(sep1208)updateLiving._sep1208=now;
@@ -312,7 +331,7 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
   for(const e of list){if(e.deadUntil){if(now>e.deadUntil&&dist(e.x,e.y,hero.x,hero.y)>620){e.deadUntil=0;e.x=e.homeX;e.y=e.homeY;e.state='roam';e.hpFrac=1}continue}
     const d=dist(e.x,e.y,hero.x,hero.y);e.t-=dt;e.atkT=Math.max(0,e.atkT-dt);
     const sleeping=e.state==='sleep'||e.state==='eat',sight=sleeping?110:160; /* v1199 live 3 forced battles: smaller sight, longer warning */
-    const over1199=typeof S!=='undefined'&&S.lv>zoneObj(i.r,i.zi).lvMax+2; /* overlevel hero is never ambushed; interact still battles */
+    const over1199=typeof S!=='undefined'&&S.lv>zoneMax1209+2; /* v1209 zoneObj hoisted out of monster loop */ /* overlevel hero is never ambushed; interact still battles */
     if(!over1199&&d<sight&&now>=livingCooldownUntil){e.alert=Math.min(1,e.alert+dt*(d<110?.32:.18));
       if(e.alert>=1){e.state='chase';
         if(d<44){e.atkT=.45;startLivingBattle(e,list);return} /* battle only on real contact */
