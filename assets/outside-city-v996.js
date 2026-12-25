@@ -2419,7 +2419,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1131|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1132|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -4165,8 +4165,14 @@ v1022 Eron bridges still warped/unnatural, too few,
         envSprite1012.delete(envSprite1012.keys().next().value);
     }
     const alpha1039=x.globalAlpha; /* v1039 no save/restore per prop */
-    if(hero.y<pr.y-2&&hero.y>pr.y-size*.95&&
-       Math.abs(hero.x-pr.x)<size*.40)x.globalAlpha=.30;
+    /* v1132 live v1131 after reload lanterns/stones near the
+       hero stayed semi-transparent ghost >3s: the proximity
+       fade fired for every prop size. Only tall canopy props
+       (oak/pine/burnt, size>=150) that can truly hide the
+       hero fade, and never below .45; lantern/stone/bench
+       stay opaque. */
+    if(size>=150&&hero.y<pr.y-2&&hero.y>pr.y-size*.95&&
+       Math.abs(hero.x-pr.x)<size*.40)x.globalAlpha=.45;
     x.imageSmoothingEnabled=true;
     x.imageSmoothingQuality='low'; /* v1021 exact-size cached sprite */
     x.drawImage(spr,pr.x-spr.width/2,pr.y-spr.height+12);
@@ -4772,7 +4778,28 @@ v1022 Eron bridges still warped/unnatural, too few,
       const vy0=camY-(cam.viewH||1200)/2-128;
       const vy1=camY+(cam.viewH||1200)/2+128;
       x.save();
-      try{drawGround996(vx0,vy0,vx1,vy1)}catch(e){
+      try{drawGround996(vx0,vy0,vx1,vy1);
+        /* v1132 live v1131 ground STILL flat uniform green
+           entry/3s/walk/reload although served JS verified
+           v1131 (direct asset fetch: __groundFault1131 +
+           grassStamp1130 + |v1131| present) and the final
+           chunk rasterised rich (std24.2): whatever eats the
+           stamp between chunk build and screen (post-chunk
+           fill, blit path, yard wash), the meadow surface no
+           longer depends on the chunk. Rich stamp tiles
+           world-aligned AFTER the ground chunks, before
+           entities, composite overlay alpha .92: measured
+           in test, plain alpha .55 washed the road hue out
+           entirely (road R-B 40.3 vs meadow 40.9), overlay
+           keeps road/yard/canal hue while meadow variance
+           lands at full stamp strength. */
+        x.globalCompositeOperation='overlay';
+        x.globalAlpha=.92;
+        grassGround1130(x,districtAt996(hero.x,hero.y),
+          vx0,vy0,vx1,vy1);
+        x.globalAlpha=1;
+        x.globalCompositeOperation='source-over';
+      }catch(e){
         /* v1131 silent flat-green catch hid every ground
            fault live: fault frame is the rich stamp itself */
         window.__groundFault1131=

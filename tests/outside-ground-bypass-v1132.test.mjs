@@ -1,0 +1,124 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8');
+const out=fs.readFileSync('assets/outside-city-v996.js','utf8');
+assert(idx.includes('content="2026-12-24-outside-reset-clash-v1132"'),'meta v1132');
+assert(idx.includes("BUILD='2026-12-24-outside-reset-clash-v1132'"),'BUILD v1132');
+assert.equal((idx.match(/\?v=1132/g)||[]).length,141,'all 141 assets v1132');
+assert(!idx.includes('?v=1131'),'no stale asset version');
+assert(out.includes('|v1132|'),'chunk suffix v1132');
+// draw order: chunks -> stamp overlay alpha .55 -> entities
+const wrap=out.slice(out.indexOf('drawOutside=function(cam){',
+  out.indexOf('prevDraw996')));
+const iChunk=wrap.indexOf('drawGround996(vx0,vy0,vx1,vy1)');
+const iOver=wrap.indexOf('grassGround1130(x,districtAt996(hero.x,hero.y)');
+const iEnt=wrap.indexOf('entities996({');
+assert(iChunk>=0&&iOver>iChunk,'stamp overlay AFTER ground chunks');
+assert(iEnt>iOver,'stamp overlay BEFORE entities');
+assert(wrap.slice(iChunk,iOver).includes(
+  "x.globalCompositeOperation='overlay'"),
+  'overlay composite roads keep hue');
+// ghost props: only tall canopy fades, never .30
+assert(out.includes('if(size>=150&&hero.y<pr.y-2'),'prop fade tall only');
+assert(out.includes('x.globalAlpha=.45'),'prop fade floor .45');
+assert(!out.includes('x.globalAlpha=.30'),'no ghost .30 prop fade');
+// Execute shipped stamp + tiling over a FLAT chunk with a road
+// band (the live v1131 screen), rasterise final composite.
+const slice=(a,b)=>out.slice(out.indexOf(a),out.indexOf(b));
+function makeCtx(canvas){const ops=canvas.ops;
+ return{canvas,globalAlpha:1,fillStyle:'#000',strokeStyle:'#000',
+ lineWidth:1,lineCap:'',_tx:0,_ty:0,_path:[],
+ save(){},restore(){},
+ beginPath(){this._path=[]},
+ ellipse(x,y,rx,ry){this._path.push(['ellipse',x,y,rx,ry])},
+ moveTo(x,y){this._path.push(['m',x,y])},
+ quadraticCurveTo(a,b,c,d){this._path.push(['q',a,b,c,d])},
+ fillRect(x,y,w,h){ops.push({t:'rect',x,y,w,h,c:this.fillStyle,a:this.globalAlpha})},
+ fill(){ops.push({t:'fill',path:[...this._path],c:this.fillStyle,a:this.globalAlpha})},
+ stroke(){ops.push({t:'stroke',path:[...this._path],c:this.strokeStyle,a:this.globalAlpha,w:this.lineWidth})},
+ drawImage(tile,dx,dy,dw,dh){ops.push({t:'img',tile,dx,dy,dw,dh,a:this.globalAlpha})}};}
+globalThis.document={createElement(){const c={width:0,height:0,ops:[]};
+ c.getContext=()=>c._ctx||(c._ctx=makeCtx(c));return c}};
+globalThis.window={};
+eval(slice('const GRASS_PAL1130','const patternCache996')+
+ ';globalThis.__gg=grassGround1130');
+const N=1024,img=new Float32Array(N*N*3);
+const hex=c=>typeof c==='string'&&c[0]==='#'?
+ [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):null;
+let overlayMode=false;
+function blend(x,y,rgb,a){x=Math.round(x);y=Math.round(y);
+ if(x<0||y<0||x>=N||y>=N||!rgb)return;const o=(y*N+x)*3;
+ for(let i=0;i<3;i++){let v=rgb[i];
+  if(overlayMode){const b=img[o+i]/255,s2=rgb[i]/255;
+   v=255*(b<.5?2*b*s2:1-2*(1-b)*(1-s2))}
+  img[o+i]=img[o+i]*(1-a)+v*a;}}
+function replay(ops,ox,oy,alphaMul){
+ for(const op of ops){
+  const rgb=op.c?hex(op.c):null;
+  if(op.t==='rect'&&rgb){
+   for(let y=Math.max(0,op.y+oy|0);y<Math.min(N,op.y+op.h+oy);y++)
+    for(let x=Math.max(0,op.x+ox|0);x<Math.min(N,op.x+op.w+ox);x++)
+     blend(x,y,rgb,op.a*alphaMul);
+  }else if(op.t==='img'){
+   replay(op.tile.ops,op.dx+ox,op.dy+oy,alphaMul*op.a);
+  }else if(op.t==='fill'&&rgb){
+   for(const p of op.path){
+    if(p[0]!=='ellipse')continue;
+    for(let y=Math.max(0,p[2]+oy-p[4]|0);y<Math.min(N,p[2]+oy+p[4]);y++)
+     for(let x=Math.max(0,p[1]+ox-p[3]|0);x<Math.min(N,p[1]+ox+p[3]);x++){
+      const dx=(x-p[1]-ox)/p[3],dy=(y-p[2]-oy)/p[4];
+      if(dx*dx+dy*dy<=1)blend(x,y,rgb,op.a*alphaMul);
+     }
+   }
+  }else if(op.t==='stroke'&&rgb){
+   let px=null,py=null;
+   for(const p of op.path){
+    if(p[0]==='m'){px=p[1]+ox;py=p[2]+oy}
+    else if(p[0]==='q'){
+     const qx=p[1]+ox,qy=p[2]+oy,ex=p[3]+ox,ey=p[4]+oy;
+     for(let s=0;s<=12;s++){const u=s/12;
+      const x=(1-u)*(1-u)*px+2*(1-u)*u*qx+u*u*ex;
+      const y=(1-u)*(1-u)*py+2*(1-u)*u*qy+u*u*ey;
+      const r=Math.max(1,Math.round((op.w||2)/2));
+      for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)
+       blend(x+dx,y+dy,rgb,op.a*alphaMul);
+     }
+     px=ex;py=ey;
+    }
+   }
+  }
+ }
+}
+// flat chunk exactly like live v1131 + road band through middle
+const view=document.createElement();view.width=view.height=N;
+const vg=view.getContext();
+vg.fillStyle='#79b84a';vg.fillRect(0,0,N,N);
+vg.fillStyle='#9c8464';vg.fillRect(430,0,170,N); // road
+overlayMode=true;vg.globalAlpha=.92; // shipped overlay composite
+assert(__gg(vg,8,0,0,N,N),'overlay stamp drawn');
+vg.globalAlpha=1;
+overlayMode=false;replay(view.ops.slice(0,2),0,0,1);overlayMode=true;
+replay(view.ops.slice(2),0,0,1);overlayMode=false;
+const lumAt=(x,y)=>{const o=(y*N+x)*3;
+ return .3*img[o]+.59*img[o+1]+.11*img[o+2]};
+// meadow variance down4, left of road
+const lum=[];
+for(let y=0;y<N/4;y++)for(let x=0;x<100;x++){let s=0;
+ for(let dy=0;dy<4;dy++)for(let dx=0;dx<4;dx++)
+  s+=lumAt(x*4+dx,y*4+dy);
+ lum.push(s/16)}
+const mean=lum.reduce((a,b)=>a+b)/lum.length;
+const std=Math.sqrt(lum.reduce((a,b)=>a+(b-mean)**2,0)/lum.length);
+let road=0,rn=0,roadRB=0,meadowRB=0;
+for(let y=0;y<N;y+=4)for(let x=460;x<570;x+=4){road+=lumAt(x,y);
+ const o=(y*N+x)*3;roadRB+=img[o]-img[o+2];rn++}
+road/=rn;roadRB/=rn;
+let mn=0;
+for(let y=0;y<N;y+=4)for(let x=20;x<380;x+=4){
+ const o=(y*N+x)*3;meadowRB+=img[o]-img[o+2];mn++}
+meadowRB/=mn;
+console.log('composite meadow down4 std',std.toFixed(1),
+ 'meadow mean',mean.toFixed(1),'road mean',road.toFixed(1));
+assert(std>18,'meadow rich over flat chunk, std '+std.toFixed(1));
+assert(roadRB-meadowRB>8,'road hue readable through overlay rb '+
+ roadRB.toFixed(1)+' vs meadow '+meadowRB.toFixed(1));
+console.log('v1132 ground bypass ok');
