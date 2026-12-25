@@ -13830,17 +13830,21 @@ const BOSS1233={x:1024,y:700};
 function mobs1233(){
   const q=q1233(),R=REGIONS1233[q.region-1];
   if(q.region===1&&q.area===1)return[]; /* sky city is safe */
-  const base=52+q.region*7+q.area*2;
+  /* v1236 balance pass: whole archipelago lv60-100, smooth
+     +6 per island, secret king exactly lv100, nothing above cap */
+  const BAL1236=[[60,63,66,69],[66,69,72,75],[72,75,78,81],
+    [78,81,84,87],[84,87,90,93],[90,93,96,95]];
+  const base=BAL1236[q.region-1][q.area-1];
   const pos1234=(window.__skyMobPos1234&&window.__skyMobPos1234(q.region,q.area))||MOBPOS1233;
   const bp1234=(window.__skyBossPos1234&&window.__skyBossPos1234(q.region,q.area))||[BOSS1233.x,BOSS1233.y];
   const list=pos1234.map((p,i)=>({x:p[0],y:p[1],mi:i%4,r:q.region,
-    name:R.mobs[i%4],lv:base+(i%3),boss:false}));
+    name:R.mobs[i%4],lv:Math.min(100,base+(i%3)),boss:false}));
   if(q.area===2||q.area===3)
     list.push({x:bp1234[0],y:bp1234[1],mi:4,r:q.region,name:R.mini,
-      lv:base+3,boss:false,mini:true});
+      lv:Math.min(100,base+3),boss:false,mini:true});
   if(q.area===4)
     list.push({x:bp1234[0],y:bp1234[1],mi:5,r:q.region,name:R.boss,
-      lv:base+5,boss:true});
+      lv:Math.min(100,base+5),boss:true});
   return list;
 }
 window.__skyArchDraw1233=function(cam){
@@ -14074,6 +14078,9 @@ if(typeof solidAt==='function'){
 }
 window.__skyArch1233={regions:REGIONS1233.length,
   areasPerRegion:4,totalAreas:24,hiddenClass:'skywarden',
+  balance1236:[[60,63,66,69],[66,69,72,75],[72,75,78,81],
+    [78,81,84,87],[84,87,90,93],[90,93,96,95]],
+  levelRange:[60,100],secretBossLevel:100,
   secretBoss:REGIONS1233[5].boss,topLoot:REGIONS1233.map(r=>r.loot),
   dangerZones:true,secretMissions:true,extraButton:false,newSql:false};
 })();
@@ -15294,4 +15301,511 @@ window.__skyLayouts1235={regions:[3,4],areas:8,
   uniqueTitles:L1235.map(l=>l.title),traversals:L1235.map(l=>l.trav),
   distinctSpeciesBodies:8,secretChests:8,areaMissions:8,
   remainingRegions:[5,6],extraButton:false,newSql:false};
+})();
+
+/* ===== v1236 sky archipelago unique layouts regions 5-6 (item4):
+   moon island + star-crown island, all 8 areas handcrafted,
+   hidden boss arena of the secret king, distinct species bodies,
+   per-area secret chest + mission + top loot, balance lv60-100
+   (secret king lv100). Item4 repo complete; live proof owed.
+   Orbit/access/hidden class/sky city/regions1-4 preserved. ===== */
+(function(){
+'use strict';
+function q6(){const q=S.sky1233;if(!q.region)q.region=1;if(!q.area)q.area=1;
+  if(!q.chests1234||typeof q.chests1234!=='object')q.chests1234={};
+  if(!q.areaKills1234||typeof q.areaKills1234!=='object')q.areaKills1234={};
+  if(!q.missions1234||typeof q.missions1234!=='object')q.missions1234={};
+  return q}
+const L1236=[
+{r:5,a:1,title:'بیشهٔ مهتاب — هلال درختان ماه',trav:'مسیر هلالی میان درختان مهتاب و برکه‌های مه',
+ path:[[1024,1560],[620,1440],[520,1080],[760,820],[1240,760],[1520,980],[1400,1300],[1024,1180]],
+ hazards:[{k:'mist',x:1024,y:1013,rx:300,ry:180},{k:'mist',x:700,y:1280,rx:170,ry:80}],
+ walls:[],
+ ents:[{k:'moontree',x:420,y:760,r:62,t:'درخت مهتاب غربی'},{k:'moontree',x:1630,y:760,r:62,t:'درخت مهتاب شرقی'},
+  {k:'moonstone',x:1024,y:620,r:54,t:'سنگ ماه بیشه'},{k:'flowers6',x:420,y:1320,r:62,t:'گل‌های مهتاب'},
+  {k:'moonstone',x:1630,y:1320,r:52,t:'سنگ فانوس ماه'},{k:'signpost',x:900,y:1480,r:30,t:'تابلو بیشهٔ مهتاب'}],
+ mobs:[[620,1320],[560,960],[900,760],[1400,860],[1520,1180],[1150,1320]],boss:null,
+ chest:[420,1320],loot:'بذر درخت مهتاب',mission:'سه هیولای بیشهٔ مهتاب را شکست بده.'},
+{r:5,a:2,title:'دریاچهٔ ماه — سنگ‌های هلالی روی آب',trav:'پرش روی سنگ‌های هلالی دریاچهٔ ماه',
+ path:[[1024,1560],[840,1380],[700,1200],[900,1040],[1180,900],[1360,740],[1024,560]],
+ hazards:[{k:'moonlake',x:1024,y:1013,rx:800,ry:340}],
+ walls:[],
+ ents:[{k:'dock6',x:560,y:1420,r:66,t:'اسکلهٔ دریاچهٔ ماه'},{k:'crescent',x:1490,y:620,r:58,t:'هلال سنگی دریاچه'},
+  {k:'moonstone',x:420,y:700,r:54,t:'سنگ ماه ساحل'},{k:'flowers6',x:1630,y:1320,r:60,t:'نیلوفرهای مهتاب'},
+  {k:'signpost',x:1150,y:1480,r:30,t:'تابلو دریاچهٔ ماه'}],
+ mobs:[[420,1380],[1490,1400],[560,620],[1630,700],[760,1460],[1290,620]],boss:[1024,560],
+ chest:[420,700],loot:'مروارید ماه کامل',mission:'سه هیولای دریاچهٔ ماه را شکست بده.'},
+{r:5,a:3,title:'معبد خواب — هزارتوی زنگ‌های رویا',trav:'هزارتوی دیوار معبد با شکاف‌های یکی‌درمیان',
+ path:[[1024,1560],[1024,1380],[620,1380],[620,1160],[1420,1160],[1420,940],[620,940],[620,720],[1024,600]],
+ hazards:[{k:'dreamfloor',x:1024,y:1380,rx:280,ry:60},{k:'dreamfloor',x:1024,y:940,rx:280,ry:60}],
+ walls:[{x1:800,y1:1270,x2:1600,y2:1270,w:34},{x1:460,y1:1050,x2:1240,y2:1050,w:34},
+  {x1:800,y1:830,x2:1600,y2:830,w:34}],
+ ents:[{k:'temple',x:1024,y:500,r:92,t:'معبد خواب ابدی'},{k:'bell',x:560,y:720,r:50,t:'زنگ رویای غربی'},
+  {k:'bell',x:1490,y:1380,r:50,t:'زنگ رویای شرقی'},{k:'pillar6',x:1490,y:720,r:46,t:'ستون خواب'},
+  {k:'signpost',x:900,y:1480,r:30,t:'تابلو معبد خواب'}],
+ mobs:[[760,1440],[1350,1460],[860,1160],[1190,940],[860,720],[1290,720]],boss:[1024,640],
+ chest:[1490,1380],loot:'زنگ خواب ابدی',mission:'سه هیولای معبد خواب را شکست بده.'},
+{r:5,a:4,title:'قلهٔ گرگ ماه — صعود زیگزاگ تا میدان قله',trav:'صعود زیگزاگ صخره‌ای تا میدان گرگ ماه',
+ path:[[1024,1560],[640,1420],[1400,1280],[640,1140],[1400,1000],[700,860],[1024,720]],
+ hazards:[{k:'cliff6',x:1024,y:1350,rx:620,ry:58},{k:'cliff6',x:1024,y:1210,rx:620,ry:58},
+  {k:'cliff6',x:1024,y:1070,rx:620,ry:58},{k:'cliff6',x:1024,y:930,rx:620,ry:58}],
+ walls:[],
+ ents:[{k:'summit',x:1024,y:560,r:96,t:'سنگ تخت گرگ ماه ابدی'},{k:'crescent',x:420,y:700,r:56,t:'هلال قلهٔ غربی'},
+  {k:'crescent',x:1630,y:700,r:56,t:'هلال قلهٔ شرقی'},{k:'moonstone',x:560,y:1480,r:52,t:'سنگ ماه دامنه'},
+  {k:'signpost',x:1150,y:1480,r:30,t:'تابلو قلهٔ گرگ ماه'}],
+ mobs:[[860,1420],[1190,1280],[860,1140],[1190,1000],[860,860],[1190,780]],boss:[1024,700],
+ chest:[560,1480],loot:'دندان گرگ ماه ابدی',mission:'سه هیولای قلهٔ گرگ ماه را شکست بده.'},
+{r:6,a:1,title:'میدان تاج — حلقهٔ تندیس‌ها و چشمهٔ ستاره',trav:'حلقهٔ سنگ‌فرش دور چشمهٔ ستاره',
+ path:[[1024,1560],[1024,1320],[700,1220],[620,950],[820,720],[1220,720],[1430,950],[1350,1220],[1024,1320]],
+ hazards:[{k:'starpool',x:1024,y:1013,rx:260,ry:190}],
+ walls:[],
+ ents:[{k:'fountain6',x:1024,y:1013,r:70,t:'چشمهٔ ستارهٔ میدان تاج'},{k:'statue6',x:760,y:860,r:48,t:'تندیس شوالیهٔ ستاره'},
+  {k:'statue6',x:1290,y:860,r:48,t:'تندیس نگهبان تاج'},{k:'banner6',x:620,y:1320,r:40,t:'پرچم تاج ستاره'},
+  {k:'banner6',x:1430,y:1320,r:40,t:'پرچم پادشاه پنهان'},{k:'signpost',x:900,y:1480,r:30,t:'تابلو میدان تاج'}],
+ mobs:[[760,1400],[1290,1400],[560,1013],[1490,1013],[860,640],[1190,640]],boss:null,
+ chest:[620,1320],loot:'سکهٔ میدان تاج ستاره',mission:'سه هیولای میدان تاج را شکست بده.'},
+{r:6,a:2,title:'کتابخانهٔ ستاره‌ها — هزارتوی قفسه‌ها',trav:'هزارتوی قفسه‌های کتاب با شکاف‌های یکی‌درمیان',
+ path:[[1024,1560],[1024,1400],[640,1400],[640,1180],[1400,1180],[1400,960],[640,960],[640,740],[1024,620]],
+ hazards:[{k:'inkfloor',x:1024,y:1180,rx:300,ry:60},{k:'inkfloor',x:1024,y:960,rx:300,ry:60}],
+ walls:[{x1:820,y1:1290,x2:1600,y2:1290,w:36},{x1:460,y1:1070,x2:1220,y2:1070,w:36},
+  {x1:820,y1:850,x2:1600,y2:850,w:36}],
+ ents:[{k:'bookshelf',x:560,y:620,r:62,t:'قفسهٔ ستاره‌های غربی'},{k:'bookshelf',x:1490,y:620,r:62,t:'قفسهٔ ستاره‌های شرقی'},
+  {k:'table6',x:1490,y:1400,r:56,t:'میز خواندن صورت فلکی'},{k:'telescope6',x:560,y:1400,r:56,t:'تلسکوپ کتابخانه'},
+  {k:'signpost',x:1150,y:1480,r:30,t:'تابلو کتابخانهٔ ستاره‌ها'}],
+ mobs:[[760,1460],[1290,1400],[860,1180],[1190,960],[860,740],[1290,740]],boss:[1024,620],
+ chest:[1490,1400],loot:'صفحهٔ گمشدهٔ کتابخانهٔ ستاره‌ها',mission:'سه هیولای کتابخانهٔ ستاره‌ها را شکست بده.'},
+{r:6,a:3,title:'باغ پنهان آسمان — مارپیچ پرچین و برکه‌ها',trav:'مارپیچ پرچین تا قلب باغ پنهان',
+ path:[[1024,1560],[560,1460],[520,980],[760,700],[1320,700],[1520,980],[1320,1280],[1024,1160],[1024,1013]],
+ hazards:[{k:'gardenpond',x:760,y:1120,rx:190,ry:100},{k:'gardenpond',x:1300,y:900,rx:190,ry:95}],
+ walls:[{x1:820,y1:1320,x2:1220,y2:1320,w:30},{x1:820,y1:820,x2:1220,y2:820,w:30}],
+ ents:[{k:'flowers6',x:420,y:820,r:62,t:'گل‌های پنهان غربی'},{k:'flowers6',x:1630,y:1180,r:62,t:'گل‌های پنهان شرقی'},
+  {k:'gate6',x:1024,y:560,r:66,t:'دروازهٔ باغ پنهان'},{k:'startree',x:1630,y:760,r:62,t:'درخت ستارهٔ باغ'},
+  {k:'signpost',x:900,y:1480,r:30,t:'تابلو باغ پنهان'}],
+ mobs:[[700,1420],[420,1013],[900,760],[1400,820],[1630,1013],[1150,1280]],boss:[1024,700],
+ chest:[1630,1180],loot:'گل پنهان آسمان',mission:'سه هیولای باغ پنهان آسمان را شکست بده.'},
+{r:6,a:4,title:'تخت پادشاه پنهان — میدان باس مخفی',trav:'راهروی مرکزی میدان حلقه‌ای تا تخت پادشاه پنهان',
+ path:[[1024,1560],[1024,1380],[1024,1200],[1024,1020],[1024,860]],
+ hazards:[{k:'voidring',x:620,y:1013,rx:230,ry:330},{k:'voidring',x:1430,y:1013,rx:230,ry:330}],
+ walls:[{x1:460,y1:1300,x2:860,y2:1300,w:36},{x1:1190,y1:1300,x2:1590,y2:1300,w:36},
+  {x1:460,y1:760,x2:860,y2:760,w:36},{x1:1190,y1:760,x2:1590,y2:760,w:36}],
+ ents:[{k:'throne6',x:1024,y:520,r:100,t:'تخت پادشاه پنهان آسمان'},{k:'pillar6',x:760,y:1080,r:46,t:'ستون تاج غربی'},
+  {k:'pillar6',x:1290,y:1080,r:46,t:'ستون تاج شرقی'},{k:'pillar6',x:760,y:900,r:46,t:'ستون ستارهٔ غربی'},
+  {k:'pillar6',x:1290,y:900,r:46,t:'ستون ستارهٔ شرقی'},{k:'brazier',x:560,y:1420,r:48,t:'آتشدان میدان مخفی'},
+  {k:'brazier',x:1490,y:1420,r:48,t:'آتشدان تاج ستاره'},{k:'signpost',x:900,y:1480,r:30,t:'تابلو میدان باس مخفی'}],
+ mobs:[[700,1460],[1350,1460],[860,1180],[1190,1180],[860,820],[1190,820]],boss:[1024,700],
+ chest:[1490,1420],loot:'نگین پادشاه پنهان آسمان',mission:'سه هیولای میدان پادشاه پنهان را شکست بده و برای باس مخفی آماده شو.'},
+];
+function lay6(){const q=q6();return L1236.find(l=>l.r===q.region&&l.a===q.area)||null}
+const prevMobPos6=window.__skyMobPos1234,prevBossPos6=window.__skyBossPos1234;
+window.__skyMobPos1234=function(r,a){const l=L1236.find(v=>v.r===r&&v.a===a);
+  return l?l.mobs:(prevMobPos6?prevMobPos6(r,a):null)};
+window.__skyBossPos1234=function(r,a){const l=L1236.find(v=>v.r===r&&v.a===a);
+  return l&&l.boss?l.boss:(prevBossPos6?prevBossPos6(r,a):null)};
+function segDist6(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];
+  const t=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/((dx*dx+dy*dy)||1)));
+  return dist(px,py,a[0]+dx*t,a[1]+dy*t)}
+function nearPath6(l,px,py,w){for(let i=0;i<l.path.length-1;i++)
+  if(segDist6(px,py,l.path[i],l.path[i+1])<w)return true;return false}
+/* distinct species bodies: owl/rabbit/panther/fish,
+   star-knight/galaxy-crow/cloud-dragon/library-guardian,
+   plus exclusive mini/boss bodies */
+const prevSpecies6=window.__skySpecies1234;
+window.__skySpecies1234=function(m){
+  if(prevSpecies6)prevSpecies6(m);
+  const key=(m.r||1)+'-'+(m.mi%4);x.lineCap='round';
+  if(key==='5-0'){ /* moon owl facial disc + ear tufts + talons */
+    x.fillStyle='#e8e0cc';x.beginPath();x.arc(0,-84,27,0,7);x.fill();
+    x.fillStyle='#2c2145';for(const s of[-1,1]){x.beginPath();
+      x.moveTo(s*14,-104);x.lineTo(s*26,-138);x.lineTo(s*32,-100);x.fill();
+      x.beginPath();x.arc(s*10,-86,6,0,7);x.fill()}
+    x.fillStyle='#e8a03a';x.beginPath();x.moveTo(-7,-72);x.lineTo(0,-60);x.lineTo(7,-72);x.fill();
+    x.strokeStyle='#e8a03a';x.lineWidth=5;for(const s of[-1,1])for(let j=-1;j<2;j++){
+      x.beginPath();x.moveTo(s*22,42);x.lineTo(s*22+j*9,58);x.stroke()}
+  }else if(key==='5-1'){ /* star rabbit long ears + teeth + feet */
+    for(const s of[-1,1]){x.fillStyle='#d8dcf0';x.beginPath();
+      x.ellipse(s*18,-142,13,46,s*.25,0,7);x.fill();
+      x.fillStyle='#ff8ab0';x.beginPath();x.ellipse(s*18,-140,6,32,s*.25,0,7);x.fill();
+      x.fillStyle='#e8e0cc';x.beginPath();x.ellipse(s*48,38,30,13,s*.3,0,7);x.fill()}
+    x.fillStyle='#fff';rr(-9,-68,18,16,3);x.fill();
+    x.strokeStyle='#8d94a6';x.lineWidth=3;x.beginPath();x.moveTo(0,-68);x.lineTo(0,-52);x.stroke();
+    x.fillStyle='#fff';x.beginPath();x.arc(42,8,15,0,7);x.fill();
+  }else if(key==='5-2'){ /* mist panther ears + muzzle + long tail + spots */
+    x.fillStyle='#232038';for(const s of[-1,1]){x.beginPath();
+      x.moveTo(s*13,-102);x.lineTo(s*24,-132);x.lineTo(s*32,-98);x.fill()}
+    x.beginPath();x.ellipse(0,-64,15,21,0,0,7);x.fill();
+    x.strokeStyle='#232038';x.lineWidth=13;x.beginPath();
+    x.moveTo(34,12);x.quadraticCurveTo(92,34,84,-30);x.stroke();
+    x.fillStyle='#8aa0d8';for(const p of[[-24,-40],[18,-24],[-10,-6],[26,-52]]){
+      x.beginPath();x.arc(p[0],p[1],6,0,7);x.fill()}
+  }else if(key==='5-3'){ /* floating moon fish fins + tail + bubbles */
+    x.fillStyle='#7ad0ff';x.beginPath();x.moveTo(36,-30);x.lineTo(84,-66);
+    x.lineTo(78,-6);x.lineTo(84,34);x.lineTo(36,8);x.closePath();x.fill();
+    x.fillStyle='#4a8ec9';x.beginPath();x.ellipse(-6,-62,16,34,-.5,0,7);x.fill();
+    x.strokeStyle='rgba(232,251,255,.9)';x.lineWidth=4;
+    for(let i=0;i<3;i++){x.beginPath();x.arc(-24+i*20,-34,15,-1,1.4);x.stroke()}
+    x.fillStyle='rgba(232,251,255,.85)';
+    for(const p of[[-52,-96],[-66,-122],[-44,-140]]){
+      x.beginPath();x.arc(p[0],p[1],7,0,7);x.fill()}
+  }else if(key==='6-0'){ /* star knight plume + shield + sword */
+    x.fillStyle='#c94a6e';x.beginPath();x.moveTo(0,-110);
+    x.quadraticCurveTo(38,-150,58,-128);x.quadraticCurveTo(30,-118,8,-96);x.fill();
+    x.fillStyle='#8d94a6';rr(-62,-58,42,72,14);x.fill();
+    x.fillStyle='#ffd75e';x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('✦',-41,-8);
+    x.strokeStyle='#e8fbff';x.lineWidth=8;x.beginPath();
+    x.moveTo(44,-20);x.lineTo(84,-86);x.stroke();
+    x.strokeStyle='#ffd75e';x.lineWidth=7;x.beginPath();
+    x.moveTo(34,-34);x.lineTo(56,-14);x.stroke();
+  }else if(key==='6-1'){ /* galaxy crow beak + tail feathers + stars */
+    x.fillStyle='#1a1430';x.beginPath();x.moveTo(-8,-82);x.lineTo(0,-58);
+    x.lineTo(16,-76);x.closePath();x.fill();
+    x.strokeStyle='#2c2145';x.lineWidth=10;
+    for(const s of[-1,0,1]){x.beginPath();x.moveTo(s*12,18);
+      x.lineTo(s*30,66);x.stroke()}
+    x.fillStyle='#c9b8ff';x.font='900 20px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('✦',-20,-36);x.fillText('✦',22,-16);
+  }else if(key==='6-2'){ /* cloud dragon horns + snout + arrow tail */
+    x.strokeStyle='#e8e0cc';x.lineWidth=8;for(const s of[-1,1]){x.beginPath();
+      x.moveTo(s*18,-102);x.quadraticCurveTo(s*46,-132,s*40,-162);x.stroke()}
+    x.fillStyle='#a8c4e8';x.beginPath();x.ellipse(0,-64,17,23,0,0,7);x.fill();
+    x.fillStyle='#2c2145';for(const s of[-1,1]){x.beginPath();
+      x.arc(s*7,-54,4,0,7);x.fill()}
+    x.strokeStyle='#7a9ec9';x.lineWidth=13;x.beginPath();
+    x.moveTo(36,14);x.quadraticCurveTo(92,36,88,-22);x.stroke();
+    x.fillStyle='#c9b8ff';x.beginPath();x.moveTo(88,-48);x.lineTo(104,-16);
+    x.lineTo(72,-16);x.closePath();x.fill();
+  }else if(key==='6-3'){ /* library guardian spectacles + book + key */
+    x.strokeStyle='#ffd75e';x.lineWidth=5;
+    for(const s of[-1,1]){x.beginPath();x.arc(s*13,-86,13,0,7);x.stroke()}
+    x.beginPath();x.moveTo(-26,-86);x.lineTo(26,-86);x.stroke();
+    x.fillStyle='#5a3a8e';rr(-38,-34,76,52,7);x.fill();
+    x.fillStyle='#fff3d0';rr(-32,-28,28,40,4);x.fill();rr(4,-28,28,40,4);x.fill();
+    x.strokeStyle='#ffd75e';x.lineWidth=6;x.beginPath();
+    x.arc(52,26,11,0,7);x.stroke();x.beginPath();
+    x.moveTo(60,34);x.lineTo(78,52);x.stroke();
+  }
+  if(m.r===5&&m.boss){ /* eternal moon wolf exclusive body */
+    x.fillStyle='#3a4460';for(const s of[-1,1]){x.beginPath();
+      x.moveTo(s*16,-108);x.lineTo(s*30,-150);x.lineTo(s*38,-104);x.fill()}
+    x.beginPath();x.ellipse(0,-62,18,30,0,0,7);x.fill();
+    x.fillStyle='#e8fbff';for(const s of[-1,1]){x.beginPath();
+      x.moveTo(s*9,-44);x.lineTo(s*13,-24);x.lineTo(s*17,-44);x.fill()}
+    x.strokeStyle='#3a4460';x.lineWidth=17;x.beginPath();
+    x.moveTo(-40,16);x.quadraticCurveTo(-104,44,-92,-30);x.stroke();
+    x.fillStyle='#e8e0cc';x.beginPath();x.arc(0,-168,17,0,7);x.fill();
+    x.fillStyle='#2e3a66';x.beginPath();x.arc(8,-172,14,0,7);x.fill();
+  }
+  if(m.r===6&&m.boss){ /* secret king exclusive body: great crown + scepter */
+    x.fillStyle='#ffd75e';x.beginPath();x.moveTo(-36,-108);x.lineTo(-36,-152);
+    x.lineTo(-16,-126);x.lineTo(0,-164);x.lineTo(16,-126);x.lineTo(36,-152);
+    x.lineTo(36,-108);x.closePath();x.fill();
+    x.fillStyle='#c94a6e';x.beginPath();x.arc(0,-128,9,0,7);x.fill();
+    x.strokeStyle='#8a6238';x.lineWidth=9;x.beginPath();
+    x.moveTo(52,-10);x.lineTo(86,-118);x.stroke();
+    x.fillStyle='#c9b8ff';x.font='900 44px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('✦',90,-128);
+    x.fillStyle='rgba(61,42,110,.95)';x.beginPath();
+    x.moveTo(-44,-76);x.lineTo(-72,58);x.lineTo(72,58);x.lineTo(44,-76);x.fill();
+  }
+};
+function drawEnt6(e){
+  const bob=Math.sin(T*1.4+e.x*.01)*2;shadow(e.x,e.y+6,e.r*.95);
+  const k=e.k;
+  if(k==='moontree'||k==='startree'){x.strokeStyle='#4a3a5e';x.lineWidth=17;
+    x.beginPath();x.moveTo(e.x,e.y);x.quadraticCurveTo(e.x-14,e.y-92,e.x,e.y-150);x.stroke();
+    x.lineWidth=10;for(const s of[-1,1]){x.beginPath();
+      x.moveTo(e.x,e.y-104);x.quadraticCurveTo(e.x+s*62,e.y-142,e.x+s*84,e.y-186);x.stroke()}
+    x.fillStyle=k==='moontree'?'#5a7a8e':'#5e7a4a';
+    for(const p of[[-62,-196],[0,-232],[62,-196],[-34,-168],[36,-168]]){
+      x.beginPath();x.arc(e.x+p[0],e.y+p[1]+bob,52,0,7);x.fill()}
+    x.fillStyle='#e8e0cc';x.beginPath();x.arc(e.x,e.y-238+bob,20,0,7);x.fill();
+    x.fillStyle=k==='moontree'?'#5a7a8e':'#5e7a4a';
+    x.beginPath();x.arc(e.x+10,e.y-244+bob,17,0,7);x.fill();
+  }else if(k==='moonstone'){x.fillStyle='#8d94a6';x.beginPath();
+    x.moveTo(e.x-52,e.y);x.lineTo(e.x-34,e.y-104);x.lineTo(e.x+8,e.y-138);
+    x.lineTo(e.x+52,e.y-72);x.lineTo(e.x+56,e.y);x.closePath();x.fill();
+    x.fillStyle='#e8e0cc';x.beginPath();x.arc(e.x,e.y-92+bob,24,0,7);x.fill();
+    x.fillStyle='#8d94a6';x.beginPath();x.arc(e.x+11,e.y-98+bob,20,0,7);x.fill();
+  }else if(k==='dock6'){x.fillStyle='#6e5238';rr(e.x-96,e.y-26,192,40,8);x.fill();
+    x.strokeStyle='#4e3822';x.lineWidth=6;
+    for(const s of[-70,-24,24,70]){x.beginPath();
+      x.moveTo(e.x+s,e.y-24);x.lineTo(e.x+s,e.y+34);x.stroke()}
+    x.fillStyle='#8a6238';rr(e.x-10,e.y-120,20,100,7);x.fill();
+    x.fillStyle='#e8e0cc';x.beginPath();x.arc(e.x,e.y-136+bob,15,0,7);x.fill();
+  }else if(k==='crescent'){x.fillStyle='#8d94a6';rr(e.x-58,e.y-24,116,30,8);x.fill();
+    x.fillStyle='#e8e0cc';x.beginPath();x.arc(e.x,e.y-118+bob,62,0,7);x.fill();
+    x.fillStyle='#2e3a66';x.beginPath();x.arc(e.x+30,e.y-132+bob,54,0,7);x.fill();
+    x.fillStyle='#ffd75e';x.font='900 30px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('✦',e.x+52,e.y-168+bob);
+  }else if(k==='bell'){x.fillStyle='#5a4632';rr(e.x-8,e.y-190,16,194,6);x.fill();
+    x.fillStyle='#8a6238';rr(e.x-58,e.y-206,116,24,8);x.fill();
+    x.fillStyle='#d4af37';x.beginPath();x.moveTo(e.x-40,e.y-96+bob);
+    x.quadraticCurveTo(e.x-34,e.y-178+bob,e.x,e.y-182+bob);
+    x.quadraticCurveTo(e.x+34,e.y-178+bob,e.x+40,e.y-96+bob);
+    x.closePath();x.fill();
+    x.fillStyle='#8a6238';x.beginPath();x.arc(e.x,e.y-84+bob,13,0,7);x.fill();
+  }else if(k==='temple'||k==='gate6'){const moon=k==='temple';
+    x.fillStyle=moon?'#3a4460':'#3d2a6e';rr(e.x-104,e.y-150,208,156,12);x.fill();
+    x.fillStyle=moon?'#e8e0cc':'#c9b8ff';x.beginPath();
+    x.moveTo(e.x-128,e.y-142);x.lineTo(e.x,e.y-262);x.lineTo(e.x+128,e.y-142);
+    x.closePath();x.fill();
+    x.fillStyle='#141a33';rr(e.x-34,e.y-112,68,118,30);x.fill();
+    x.fillStyle='#ffd75e';x.font='900 40px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText(moon?'☾':'✦',e.x,e.y-196+bob);
+  }else if(k==='summit'){x.fillStyle='#3a4460';x.beginPath();
+    x.moveTo(e.x-118,e.y);x.lineTo(e.x-58,e.y-150);x.lineTo(e.x,e.y-196);
+    x.lineTo(e.x+62,e.y-144);x.lineTo(e.x+118,e.y);x.closePath();x.fill();
+    x.fillStyle='#e8e0cc';x.beginPath();x.moveTo(e.x-58,e.y-150);
+    x.lineTo(e.x,e.y-196);x.lineTo(e.x+62,e.y-144);x.lineTo(e.x+28,e.y-128);
+    x.lineTo(e.x,e.y-148);x.lineTo(e.x-30,e.y-126);x.closePath();x.fill();
+    x.fillStyle='#e8e0cc';x.beginPath();x.arc(e.x,e.y-248+bob,26,0,7);x.fill();
+    x.fillStyle='#141a33';x.beginPath();x.arc(e.x+12,e.y-256+bob,22,0,7);x.fill();
+  }else if(k==='fountain6'){x.fillStyle='#8d94a6';x.beginPath();
+    x.ellipse(e.x,e.y,104,52,0,0,7);x.fill();
+    x.fillStyle='#4a8ec9';x.beginPath();x.ellipse(e.x,e.y-12,88,40,0,0,7);x.fill();
+    x.fillStyle='#a8aec0';rr(e.x-16,e.y-132,32,126,9);x.fill();
+    x.strokeStyle='rgba(232,251,255,.9)';x.lineWidth=7;
+    for(const s of[-1,0,1]){x.beginPath();x.moveTo(e.x,e.y-132);
+      x.quadraticCurveTo(e.x+s*58,e.y-176+bob,e.x+s*76,e.y-52);x.stroke()}
+    x.fillStyle='#ffd75e';x.font='900 38px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('✦',e.x,e.y-150+bob);
+  }else if(k==='statue6'){x.fillStyle='#6e7488';rr(e.x-48,e.y-26,96,32,8);x.fill();
+    x.fillStyle='#8d94a6';x.beginPath();x.ellipse(e.x,e.y-92,40,72,0,0,7);x.fill();
+    x.beginPath();x.arc(e.x,e.y-184+bob,27,0,7);x.fill();
+    x.strokeStyle='#a8aec0';x.lineWidth=11;x.beginPath();
+    x.moveTo(e.x+34,e.y-118);x.lineTo(e.x+72,e.y-190+bob);x.stroke();
+    x.fillStyle='#ffd75e';x.font='900 30px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('✦',e.x,e.y-92);
+  }else if(k==='banner6'){x.strokeStyle='#5a4632';x.lineWidth=9;x.beginPath();
+    x.moveTo(e.x,e.y);x.lineTo(e.x,e.y-210);x.stroke();
+    x.fillStyle='#3d2a6e';x.beginPath();x.moveTo(e.x,e.y-210);
+    x.quadraticCurveTo(e.x+76,e.y-192+bob,e.x+92,e.y-156);
+    x.quadraticCurveTo(e.x+44,e.y-138,e.x,e.y-128);x.closePath();x.fill();
+    x.fillStyle='#ffd75e';x.font='900 30px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('✦',e.x+38,e.y-158+bob);
+  }else if(k==='bookshelf'){x.fillStyle='#5a3a2a';rr(e.x-76,e.y-218,152,224,10);x.fill();
+    for(let r=0;r<4;r++)for(let i=0;i<5;i++){
+      x.fillStyle=['#c94a6e','#3a6ea8','#3a8e5e','#d4af37','#7a52b8'][(r+i)%5];
+      rr(e.x-64+i*27,e.y-204+r*52,21,42,3);x.fill()}
+    x.fillStyle='#ffd75e';x.font='900 26px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('✦',e.x,e.y-230+bob);
+  }else if(k==='table6'){x.fillStyle='#6e4a2e';rr(e.x-92,e.y-58,184,34,9);x.fill();
+    x.fillStyle='#4e3420';for(const s of[-72,72])rr(e.x+s-9,e.y-26,18,34,5),x.fill();
+    x.fillStyle='#fff3d0';rr(e.x-58,e.y-104,116,48,7);x.fill();
+    x.strokeStyle='#8a6238';x.lineWidth=4;x.beginPath();
+    x.moveTo(e.x,e.y-104);x.lineTo(e.x,e.y-56);x.stroke();
+    x.fillStyle='#3d2a6e';x.font='900 24px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('✦ ✦',e.x,e.y-70);
+  }else if(k==='telescope6'){x.strokeStyle='#8a6238';x.lineWidth=10;
+    for(const s of[-1,0,1]){x.beginPath();x.moveTo(e.x,e.y-86);
+      x.lineTo(e.x+s*52,e.y);x.stroke()}
+    x.save();x.translate(e.x,e.y-104);x.rotate(-.55);
+    x.fillStyle='#3a4a8e';rr(-18,-24,150,48,16);x.fill();
+    x.fillStyle='#d4af37';rr(104,-28,34,56,12);x.fill();x.restore();
+    x.fillStyle='#ffd75e';x.font='900 28px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('✦',e.x+86,e.y-176+bob);
+  }else if(k==='throne6'){x.fillStyle='#2c1c55';rr(e.x-96,e.y-30,192,38,10);x.fill();
+    x.fillStyle='#3d2a6e';rr(e.x-78,e.y-238,156,214,18);x.fill();
+    x.fillStyle='#5a3a8e';rr(e.x-78,e.y-238,48,214,18);x.fill();
+    x.fillStyle='#ffd75e';x.beginPath();x.moveTo(e.x-58,e.y-232);
+    x.lineTo(e.x-58,e.y-292+bob);x.lineTo(e.x-26,e.y-256);
+    x.lineTo(e.x,e.y-312+bob);x.lineTo(e.x+26,e.y-256);
+    x.lineTo(e.x+58,e.y-292+bob);x.lineTo(e.x+58,e.y-232);x.closePath();x.fill();
+    x.fillStyle='#c94a6e';x.beginPath();x.arc(e.x,e.y-262+bob,12,0,7);x.fill();
+    x.fillStyle='#c9b8ff';x.font='900 46px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('♛',e.x,e.y-128+bob);
+  }else if(k==='pillar6'){x.fillStyle='#8d94a6';rr(e.x-34,e.y-210,68,214,10);x.fill();
+    x.fillStyle='#a8aec0';rr(e.x-34,e.y-210,24,214,10);x.fill();
+    x.fillStyle='#2c2145';rr(e.x-48,e.y-238,96,34,10);x.fill();
+    x.fillStyle='#c9b8ff';x.beginPath();x.arc(e.x,e.y-258+bob,12,0,7);x.fill();
+  }else if(k==='brazier'){x.fillStyle='#4a3428';x.beginPath();
+    x.moveTo(e.x-58,e.y-66);x.lineTo(e.x+58,e.y-66);x.lineTo(e.x+30,e.y);
+    x.lineTo(e.x-30,e.y);x.closePath();x.fill();
+    x.fillStyle='#ff9a2a';x.beginPath();
+    x.ellipse(e.x,e.y-92+bob,36,52,0,0,7);x.fill();
+    x.fillStyle='#ffd75e';x.beginPath();
+    x.ellipse(e.x,e.y-80+bob,20,36,0,0,7);x.fill();
+  }else if(k==='flowers6'){x.fillStyle='#2c3a4a';x.beginPath();
+    x.ellipse(e.x,e.y,82,38,0,0,7);x.fill();
+    for(let i=0;i<14;i++){const fx=e.x-62+(i*37)%124,fy=e.y-16+(i*23)%32;
+      x.fillStyle=['#e8e0cc','#c9b8ff','#7de8ff','#ff8ab0'][i%4];
+      x.beginPath();x.arc(fx,fy+bob,8,0,7);x.fill()}
+  }else if(k==='signpost'){x.fillStyle='#6b4a2a';rr(e.x-6,e.y-92,12,96,4);x.fill();
+    x.fillStyle='#a87c4c';rr(e.x-66,e.y-140,132,54,8);x.fill();
+    x.fillStyle='#fff3d0';x.font='900 25px Vazirmatn,Tahoma';x.textAlign='center';
+    x.fillText('مأموریت',e.x,e.y-104);
+  }
+  if(e.t&&dist(hero.x,hero.y,e.x,e.y)<700)
+    label(e.x,e.y-(k==='throne6'?352:k==='temple'||k==='gate6'?300:252),
+      e.t,'#e6dcff',20,true);
+}
+function drawLayout6(l){
+  const crown=l.r===6;
+  for(const hz of l.hazards){
+    x.fillStyle=hz.k==='moonlake'||hz.k==='gardenpond'?'#3a6ea8':
+      hz.k==='mist'?'rgba(170,190,220,.55)':
+      hz.k==='dreamfloor'?'#4a5a9e':hz.k==='cliff6'?'#232c48':
+      hz.k==='starpool'?'#2c4a8e':hz.k==='inkfloor'?'#2c2448':'#1a1033';
+    x.beginPath();x.ellipse(hz.x,hz.y,hz.rx,hz.ry,0,0,7);x.fill();
+    x.strokeStyle='rgba(232,251,255,.75)';x.lineWidth=5;
+    for(let i=0;i<5;i++){x.beginPath();
+      x.ellipse(hz.x-hz.rx*.55+i*hz.rx*.27,
+        hz.y+Math.sin(T*2+i)*8,Math.min(52,hz.rx*.2),12,0,0,7);x.stroke()}
+    if(hz.k==='voidring'||hz.k==='starpool'){
+      x.fillStyle='#c9b8ff';x.font='900 24px Vazirmatn,Tahoma';x.textAlign='center';
+      for(let i=0;i<5;i++)x.fillText('✦',
+        hz.x-hz.rx*.6+i*hz.rx*.3,hz.y-hz.ry*.4+((i*67)%Math.max(2,hz.ry*.8)))}
+  }
+  /* traversal ribbon: moonstone / star cobble, corridor open */
+  x.strokeStyle=crown?'rgba(201,184,255,.95)':'rgba(190,204,232,.95)';
+  x.lineCap='round';x.lineJoin='round';x.lineWidth=76;
+  x.beginPath();x.moveTo(l.path[0][0],l.path[0][1]);
+  for(const p of l.path.slice(1))x.lineTo(p[0],p[1]);x.stroke();
+  x.strokeStyle=crown?'rgba(150,132,196,.95)':'rgba(140,160,200,.95)';
+  x.lineWidth=56;x.beginPath();x.moveTo(l.path[0][0],l.path[0][1]);
+  for(const p of l.path.slice(1))x.lineTo(p[0],p[1]);x.stroke();
+  x.fillStyle=crown?'#e6dcff':'#eef2ff';
+  for(const p of l.path){x.beginPath();x.ellipse(p[0],p[1],30,17,0,0,7);x.fill()}
+  for(const w of l.walls){
+    x.strokeStyle=crown?'#4a3a6b':'#3a4460';x.lineWidth=w.w+24;x.lineCap='round';
+    x.beginPath();x.moveTo(w.x1,w.y1);x.lineTo(w.x2,w.y2);x.stroke();
+    x.strokeStyle=crown?'#7a52b8':'#8aa0d8';x.lineWidth=w.w;
+    x.beginPath();x.moveTo(w.x1,w.y1-14);x.lineTo(w.x2,w.y2-14);x.stroke();
+    x.fillStyle='#ffd75e';
+    const n=Math.floor(dist(w.x1,w.y1,w.x2,w.y2)/72);
+    for(let i=0;i<=n;i++){x.beginPath();
+      x.arc(w.x1+(w.x2-w.x1)*i/(n||1),w.y1+(w.y2-w.y1)*i/(n||1)-32,7,0,7);x.fill()}
+  }
+  const sorted=[...l.ents].sort((a,b)=>a.y-b.y);
+  for(const e of sorted)drawEnt6(e);
+  const q=q6(),key=l.r+'-'+l.a;
+  shadow(l.chest[0],l.chest[1]+46,44);
+  x.fillStyle=q.chests1234[key]?'#6d5a44':'#7a5230';
+  rr(l.chest[0]-40,l.chest[1]+6,80,44,8);x.fill();
+  x.fillStyle='#ffd75e';rr(l.chest[0]-8,l.chest[1]+20,16,20,4);x.fill();
+  if(dist(hero.x,hero.y,l.chest[0],l.chest[1])<560)
+    label(l.chest[0],l.chest[1]-16,'✨ صندوق پنهان '+l.loot,'#ffd75e',19,true);
+  label(1024,196,'✦ '+l.title,'#ffffff',22,true);
+  label(1024,238,l.trav,'#ffe9a8',19,true);
+}
+const prevArch6=window.__skyArchDraw1233;
+window.__skyArchDraw1233=function(cam){
+  const l=lay6();if(l)drawLayout6(l);
+  if(prevArch6)prevArch6(cam);
+};
+function chestPanel6(l){
+  const q=q6(),key=l.r+'-'+l.a;
+  if(q.chests1234[key])return openPanel('<h2>✨ صندوق پنهان</h2><div class="sub">'+
+    'این صندوق را قبلاً باز کرده‌ای؛ گنجش «'+l.loot+'» بود.</div>'+
+    BTN+'closePanel()">بستن</button>','skyChest6');
+  q.chests1234[key]=1;S.loot=S.loot||{};S.loot.named=S.loot.named||{};
+  S.loot.named[l.loot]=(S.loot.named[l.loot]||0)+1;
+  /* top-tier endgame loot: scaled coins + permanent atk/def,
+     secret-king gem is the best single chest in the game */
+  const coins=600+l.r*300+l.a*120;
+  const bonus=(l.r===6&&l.a===4)?5:2;
+  S.coins+=coins;S.atkBonus=(S.atkBonus||0)+bonus;
+  S.defBonus=(S.defBonus||0)+bonus;save();hud();beep(990);
+  openPanel('<h2>✨ صندوق پنهان '+l.title+'</h2><div class="sub">گنج پنهان «'+
+    l.loot+'» و '+fa(coins)+' سکه پیدا کردی؛ حمله و دفاعت برای همیشه +'+
+    fa(bonus)+' شد.</div>'+BTN+'closePanel()">بستن</button>','skyChest6');
+}
+function missionPanel6(l){
+  const q=q6(),key=l.r+'-'+l.a,kills=q.areaKills1234[key]||0;
+  const coins=800+l.r*250,xp=400+l.r*200;
+  if(q.missions1234[key]==='done')
+    return openPanel('<h2>📜 مأموریت '+l.title+'</h2><div class="sub">✅ تمام شده است.</div>'+
+      BTN+'closePanel()">بستن</button>','skyMission6');
+  if(!q.missions1234[key]){q.missions1234[key]='active';save();
+    return openPanel('<h2>📜 مأموریت مخفی '+l.title+'</h2><div class="sub">'+
+      l.mission+' پاداش: '+fa(coins)+' سکه و '+fa(xp)+' تجربه.</div>'+
+      BTN+'closePanel()">بستن</button>','skyMission6')}
+  if(kills<3)return openPanel('<h2>📜 مأموریت '+l.title+'</h2><div class="sub">'+
+    l.mission+' پیشرفت: '+fa(kills)+' از ۳.</div>'+
+    BTN+'closePanel()">بستن</button>','skyMission6');
+  q.missions1234[key]='done';S.coins+=coins;gainXp(xp);save();hud();beep(990);
+  openPanel('<h2>🏆 مأموریت تمام شد</h2><div class="sub">'+l.title+
+    ': '+fa(coins)+' سکه و '+fa(xp)+' تجربه گرفتی.</div>'+
+    BTN+'closePanel()">بستن</button>','skyMission6');
+}
+if(typeof findNear==='function'){
+  const prevNear6=findNear;
+  findNear=function(){
+    const q=q6(),l=lay6();
+    if(scene==='sky'&&!q.interior&&l){
+      const sp=l.ents.find(e=>e.k==='signpost');
+      const cand=[{type:'skyChest6',x:l.chest[0],y:l.chest[1]+30,
+          label:'✨ صندوق پنهان '+l.loot},
+        {type:'skyMission6',x:sp?sp.x:1024,y:sp?sp.y:1420,
+          label:'📜 مأموریت مخفی این محدوده'}];
+      let best=null,bd=1e9;
+      for(const c of cand){const d=dist(hero.x,hero.y,c.x,c.y);
+        if(d<bd){bd=d;best=c}}
+      const prev=prevNear6();
+      if(prev&&dist(hero.x,hero.y,prev.x||hero.x,prev.y||hero.y)<bd)return prev;
+      return bd<250?best:prev;
+    }
+    return prevNear6();
+  };
+}
+if(typeof interact==='function'){
+  const prevInteract6=interact;
+  interact=function(){
+    if(scene==='sky'&&!panelOpen&&!battle){
+      const n=findNear();
+      if(n&&n.type==='skyChest6'){hero.actionT=.45;beep(880);return chestPanel6(lay6())}
+      if(n&&n.type==='skyMission6'){hero.actionT=.45;beep(700);return missionPanel6(lay6())}
+    }
+    return prevInteract6();
+  };
+}
+if(typeof solidAt==='function'){
+  const prevSolid6=solidAt;
+  solidAt=function(px,py){
+    const q=q6();
+    if(scene==='sky'&&!q.interior){
+      const l=lay6();
+      if(l){
+        for(const e of l.ents)if(dist(px,py,e.x,e.y)<e.r*.72)return true;
+        for(const w of l.walls)
+          if(segDist6(px,py,[w.x1,w.y1],[w.x2,w.y2])<w.w*.72)return true;
+        for(const hz of l.hazards){
+          const dx=(px-hz.x)/hz.rx,dy=(py-hz.y)/hz.ry;
+          if(dx*dx+dy*dy<1&&!nearPath6(l,px,py,86))return true;
+        }
+      }
+    }
+    return prevSolid6(px,py);
+  };
+}
+if(typeof drawMini==='function'){
+  const prevMini6=drawMini;
+  drawMini=function(){
+    prevMini6();
+    if(scene!=='sky')return;
+    const l=lay6();if(!l)return;
+    const el=document.getElementById('miniCv');if(!el)return;
+    const m=el.getContext('2d');
+    m.strokeStyle='rgba(255,233,168,.9)';m.lineWidth=4;m.lineCap='round';
+    m.beginPath();
+    l.path.forEach((p,i)=>{const px=30+p[0]/2048*240,py=36+p[1]/2027*196;
+      if(i)m.lineTo(px,py);else m.moveTo(px,py)});
+    m.stroke();
+    if(l.boss){m.fillStyle='#ff5a5a';m.beginPath();
+      m.arc(30+l.boss[0]/2048*240,36+l.boss[1]/2027*196,7,0,7);m.fill();
+      m.strokeStyle='#fff';m.lineWidth=2;m.stroke()}
+    m.fillStyle='rgba(44,33,69,.94)';m.fillRect(6,194,288,32);
+    m.fillStyle='#ffe9a8';m.font='900 17px Vazirmatn,Tahoma';m.textAlign='center';
+    m.fillText(l.title,150,216);
+    m.fillStyle='#ffd75e';m.beginPath();
+    m.arc(30+l.chest[0]/2048*240,36+l.chest[1]/2027*196,6,0,7);m.fill();
+  };
+}
+window.__skyLayouts1236={regions:[5,6],areas:8,totalAreas:24,
+  uniqueTitles:L1236.map(l=>l.title),traversals:L1236.map(l=>l.trav),
+  distinctSpeciesBodies:8,secretChests:8,areaMissions:8,
+  hiddenBossArena:true,secretBoss:'پادشاه پنهان آسمان',
+  secretBossLevel:100,balanceLevelRange:[60,100],
+  remainingRegions:[],item4RepoComplete:true,
+  extraButton:false,newSql:false};
 })();
