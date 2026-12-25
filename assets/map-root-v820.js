@@ -288,7 +288,7 @@
        a large hall whose centre is off-screen still covers the
        brown empty-ground hole at the screen edge */
       const hw=(e.w||0)/2,hh=e.h||0;
-      if(e.y>vy0&&e.y-hh<vy1&&e.x+hw>vx0&&e.x-hw<vx1)e.f()}}
+      if(e.y>vy0&&e.y-hh<vy1&&e.x+hw>vx0&&e.x-hw<vx1)(window.__safeEnt1286?window.__safeEnt1286(e):e.f())}}
   /* v1245 live v1244 city FPS2-4 t69 u206 e68: perfScale floor
      .75 (sharp) never reaches the <.62 low-piece path, so every
      frame re-blitted ~30 full building pieces + rich vector
@@ -306,7 +306,7 @@
       const g=c.getContext('2d'),prevX=x,hx=hero.x,hy=hero.y;
       try{x=g;hero.x=-99999;hero.y=-99999; /* no baked fade */
         groundFn({x:mw/2,y:mh/2,viewW:mw,viewH:mh});
-        for(const e of ents)e.f();
+        for(const e of ents)(window.__safeEnt1286?window.__safeEnt1286(e):e.f()); /* v1286 static layer build: one faulting piece never aborts the whole environment layer */
       }finally{x=prevX;hero.x=hx;hero.y=hy}
       layer=c;staticLayer1245.set(key,c);
       while(staticLayer1245.size>2) /* v1284 live environment/FPS root: four 2048px layers evicted each other in cloud memory; keep city + one settlement */
@@ -340,7 +340,7 @@
     const vy0=cam.y-cam.viewH/2-170,vy1=cam.y+cam.viewH/2+90;
     const vx0=cam.x-cam.viewW/2-150,vx1=cam.x+cam.viewW/2+150;
     for(const e of living)
-      if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
+      if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)(window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     /* v1249 front piece redraw is CLIPPED to the hero's own
        bounds: whole-piece alpha redraw showed the piece mask
        as green/red debug rectangles at Mira and buried the

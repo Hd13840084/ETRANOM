@@ -39,7 +39,7 @@
     layoutCache862[b.id]=L;return L;
   }
   /* preload all eleven own plates before entry, never a fallback */
-  setTimeout(()=>{for(const id in GEO11)interiorPhoto({id})},8000); /* v890 preload after entry FPS settles */
+  /* v1286 live market vanished ~8s + FPS1-4 root: all 11 interior plates (3MB+) decoded at once at 8s, stalling/evicting the live scene. Only the entered/approached building warms (warmNear), temple included. */
   function guestPos862(b){
     const L=layout862(b),idx=Math.max(0,B.indexOf(b));
     const cyc=(T*.085+idx*.19)%1;
@@ -169,7 +169,7 @@
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     for(const r of L.g.solids)
       ents.push({y:py862(r[3]),f:()=>depthPiece862(b,r)});
-    ents.sort((a,b2)=>a.y-b2.y).forEach(e=>e.f());
+    ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f()); /* v1286 market interior persists: keeper/guest/companion fault never erases the room */
     const pulse=5+Math.sin(T*5)*3;
     x.save();
     x.strokeStyle=near&&near.type==='exit'

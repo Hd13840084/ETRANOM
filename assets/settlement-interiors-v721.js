@@ -417,7 +417,7 @@
       ents.push({y:py861(r[3]),f:()=>depthPiece861(b,r)});
     const lv1174=LIVE1174[b.id];
     if(lv1174)ents.push({y:lv1174[1]*1760+120,f:()=>drawLive1174(b)});
-    ents.sort((a,b2)=>a.y-b2.y).forEach(e=>e.f());
+    ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     const pulse=5+Math.sin(T*5)*3;
     x.save();x.strokeStyle=near&&near.type==='exit'?'#ffe27a':'rgba(255,215,94,.62)';
     x.lineWidth=5;x.shadowColor=b.acc;x.shadowBlur=18;

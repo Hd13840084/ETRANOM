@@ -12009,15 +12009,37 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(typeof window[name1072]!=='function')continue;
     const prev1072=window[name1072];
     window[name1072]=async function(...a1072){
-      if(window.__accountTransition1071)
-        return null; /* v1076 root: a second transition in the
-           same tab (sign-out during fresh-start delete, double
-           fresh start) used to call prev directly, bypassing
-           mutual exclusion and racing the running delete */
+      if(window.__accountTransition1071){
+        /* v1286 live fresh-start failed silently root: a stale/
+           running transition lease returned null with no message,
+           so the deliberate double-confirm delete looked broken.
+           Say exactly what is happening; a queued fresh start
+           lands by itself when the lease clears, same account. */
+        if(kind1072==='fresh'&&typeof toast==='function')
+          toast('حذف در حال انجام است؛ صبر کن.');
+        return null}
       const other1072=read1072();
       if(other1072&&other1072.owner!==tab1072&&
-         window.__accountTransitionActive1072())
-        return null; /* another tab is already transitioning */
+         window.__accountTransitionActive1072()){
+        if(kind1072==='fresh'&&!window.__freshQueued1286){
+          window.__freshQueued1286=true;
+          const uidQ1286=uid1072();let triesQ1286=0;
+          if(typeof toast==='function')
+            toast('شروع تازه نگه داشته شد؛ چند ثانیه دیگر خودش انجام می‌شود.');
+          const retryQ1286=()=>{
+            if(uidQ1286&&uid1072()!==uidQ1286){
+              window.__freshQueued1286=false;return}
+            if(window.__accountTransition1071||
+               window.__accountTransitionActive1072()){
+              if(++triesQ1286<40)setTimeout(retryQ1286,1000);
+              else{window.__freshQueued1286=false;
+                if(typeof toast==='function')
+                  toast('حذف انجام نشد؛ دوباره «شروع تازه» را بزن.')}
+              return}
+            window.__freshQueued1286=false;
+            window.doResetSave()};
+          setTimeout(retryQ1286,1000)}
+        return null} /* another tab is already transitioning */
       const uid1072b=uid1072();
       window.__accountTransition1071=kind1072;
       write1072(kind1072,uid1072b,20000);

@@ -116,7 +116,7 @@
     const vy0=cam.y-cam.viewH/2-360,vy1=cam.y+cam.viewH/2+200;
     const vx0=cam.x-cam.viewW/2-280,vx1=cam.x+cam.viewW/2+280;
     for(const e of ents)
-      if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
+      if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)(window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     for(const b of B)
       if(near&&near.type==='entrance'&&near.b===b)
         label(b.x,b.y+118,b.icon+' '+b.name,b.acc);

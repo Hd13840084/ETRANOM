@@ -190,7 +190,7 @@
     window.__plateQueue1196=[]; /* v1225 live v1224 plates covered/clipped: queue was never wired into scene draw */
     const _et1229=performance.now();let _en1229=0;
     for(const e of ents)
-      if(e.piece||(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)){e.f();_en1229++}
+      if(e.piece||(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)){(window.__safeEnt1286?window.__safeEnt1286(e):e.f());_en1229++} /* v1286 danger environment persists: one faulting entity never kills the scene */
     const _pt1229=performance.now();
     if(window.__flushMonsterPlates1196)window.__flushMonsterPlates1196(); /* plates after every depth entity, never covered */
     const fp1229=window.__frameProfile1229||
