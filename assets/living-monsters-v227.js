@@ -311,6 +311,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,560],[1290,560],[700,460],[1350,460]];
         const home1216=homes1216[i%homes1216.length];
         cx=home1216[0];cy=home1216[1]}}
+    if(r===8&&zi===3){/* v1217 Volcano Climb homes on open
+        south apron, climb foot and summit sides, never volcano
+        body, climb, cave mouth, ash trees, obsidian rocks,
+        fire crystals, lanterns, vents or landmark footprints */
+      const homes1217=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,1180],[1290,1180],[800,300],[1250,300]];
+      const home1217=homes1217[i%homes1217.length];
+      cx=home1217[0];cy=home1217[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

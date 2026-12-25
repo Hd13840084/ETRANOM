@@ -10,7 +10,7 @@
 (function(){
   const buildN=+(BUILD.match(/v(\d+)$/)||[])[1]||0;
   const fpsEl=document.getElementById('fps');
-  if(fpsEl)fpsEl.textContent='FPS — • v'+buildN;
+  if(fpsEl)fpsEl.textContent=window.__badgeOlder1203?'FPS —':'FPS — • v'+buildN; /* v1217 live v1216 first badge v1215 then v1216: this deferred writer overwrote the FPS-only older state with the served older version; older badge text must never appear */
   try{
     const params=new URLSearchParams(location.search);
     if(params.has('cb')){

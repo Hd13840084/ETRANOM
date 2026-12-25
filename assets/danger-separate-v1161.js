@@ -10509,6 +10509,7 @@ const CLIMB83=[[1024,1040],[812,896],[1046,756],[826,612],[1024,470]];
 function onClimb83(px,py){for(let k=0;k<CLIMB83.length-1;k++)
   if(distSeg(px,py,CLIMB83[k],CLIMB83[k+1])<74)return true;return false}
 function volcanoMassif(){const on=onClimb83(hero.x,hero.y)&&hero.y<1050;
+  const low1217=typeof perfScale!=='undefined'&&perfScale<.62; /* v1217 live v1216 FPS final7 avg5 worst4: volcano tier strokes/handholds/cave glow adapt under pressure */
   return{y:1050,x:1024,f:()=>{
   shadowE(1024,1042,570);
   const tiers=[[458,1050,1590,1050,1474,768,574,768,'#33211a'],
@@ -10521,7 +10522,7 @@ function volcanoMassif(){const on=onClimb83(hero.x,hero.y)&&hero.y<1050;
     x.moveTo(t[6],t[7]);x.lineTo(t[4],t[5]);x.lineTo(t[4]-42,t[5]+34);x.lineTo(t[6]+42,t[7]+34);
     x.closePath();x.fill();
     x.strokeStyle='rgba(255,120,50,.5)';x.lineCap='round';x.lineWidth=4;
-    for(let k=1;k<4;k++){const yy=t[1]-(t[1]-t[7])*k/4;
+    for(let k=1;k<4;k+=(low1217?2:1)){const yy=t[1]-(t[1]-t[7])*k/4;
       x.beginPath();x.moveTo(t[0]+(t[6]-t[0])*k/4,yy);
       x.quadraticCurveTo(1024,yy+22,t[2]-(t[2]-t[4])*k/4,yy);x.stroke()}}
   x.fillStyle='#6e4a36';x.beginPath();x.ellipse(1024,462,274,58,0,0,7);x.fill();
@@ -10531,7 +10532,7 @@ function volcanoMassif(){const on=onClimb83(hero.x,hero.y)&&hero.y<1050;
   x.strokeStyle='rgba(40,22,16,.55)';x.lineWidth=4;x.setLineDash([16,20]);
   x.beginPath();x.moveTo(CLIMB83[0][0],CLIMB83[0][1]);
   for(const p of CLIMB83.slice(1))x.lineTo(p[0],p[1]);x.stroke();x.setLineDash([]);
-  for(let k=0;k<16;k++){const t=k/15,seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
+  for(let k=0;k<16;k+=(low1217?2:1)){const t=k/15,seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
     const px=CLIMB83[seg][0]+(CLIMB83[seg+1][0]-CLIMB83[seg][0])*u+(k%2?78:-78);
     const py=CLIMB83[seg][1]+(CLIMB83[seg+1][1]-CLIMB83[seg][1])*u;
     shadowE(px,py+8,34);
@@ -10548,9 +10549,10 @@ function volcanoMassif(){const on=onClimb83(hero.x,hero.y)&&hero.y<1050;
   x.fillStyle='#120c0a';x.beginPath();
   x.moveTo(940,462);x.quadraticCurveTo(1024,318,1108,462);x.closePath();x.fill();
   const f=.5+.5*Math.sin(T*3.1);
-  const g=x.createRadialGradient(1024,430,3,1024,430,86);
+  if(low1217){x.fillStyle='rgba(255,150,70,.26)';x.beginPath();x.arc(1024,430,86,0,7);x.fill()} /* v1217 cave glow flat under pressure */
+  else{const g=x.createRadialGradient(1024,430,3,1024,430,86);
   g.addColorStop(0,'rgba(255,190,100,'+(.55+.3*f)+')');g.addColorStop(1,'rgba(255,90,20,0)');
-  x.fillStyle=g;x.beginPath();x.arc(1024,430,86,0,7);x.fill();
+  x.fillStyle=g;x.beginPath();x.arc(1024,430,86,0,7);x.fill()}
   for(const d of[[-72,-118],[72,-118],[-38,-152],[38,-152]]){
     x.fillStyle='#ff7a26';x.beginPath();
     x.moveTo(1024+d[0]-18,462);x.lineTo(1024+d[0],462+d[1]);x.lineTo(1024+d[0]+18,462);
@@ -10565,6 +10567,79 @@ function volcanoMassif(){const on=onClimb83(hero.x,hero.y)&&hero.y<1050;
       x.arc(hero.x+Math.sin(k*8+T*4)*28,hero.y+22+dy*.35,3.4,0,7);x.fill()}
     label(1024,250,'🧗 بالا رفتن از آتشفشان','#ffb27a',19,true)}
  }}}
+/* v1217 Volcano Earth Heart climb/crystal cave main environment:
+   switchback climb beside obsidian handholds and fire-crystal
+   cave mouth kept; climb-farers camp, cave-keepers ruins,
+   fire-crystal shrine and crystal-cave watch hut, dense ash
+   trees, obsidian rocks, fire crystals, lava lanterns and
+   ember vents as separate depth entities with foundation,
+   contact shadow and exact footprint. Climb centre, summit
+   and branch-path centres stay open; volcano body beside the
+   climb, cave mouth sides, vents and landmarks closed.
+   Detail and particles view only for FPS. */
+function richVolcanoClimbDetail1217(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1217 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1280],[1024,1120]]);
+  ashPathStones(cam,[[800,360],[900,340]]);ashPathStones(cam,[[1250,360],[1150,340]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[360,620],[360,760]]);ashPathStones(cam,[[1690,700],[1690,820]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+1217,gy/s+1227),px=gx+26+h*92,py=gy+28+hash(gy,gx+1217)*86;
+    if(px>440&&px<1610&&py>440&&py<1070)continue; /* volcano massif owns the centre */
+    if(h<.30){x.fillStyle='rgba(36,22,18,.52)';x.beginPath();
+      x.ellipse(px,py,64,23,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(255,140,60,.72)';x.lineWidth=2.8;x.lineCap='round';
+      x.beginPath();x.moveTo(px-48,py+6);x.quadraticCurveTo(px,py-14,px+48,py+4);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+10;
+        x.fillStyle=k%2?'#17100e':'#3d2a24';x.beginPath();
+        x.ellipse(mx,my,10,6,k,0,7);x.fill();
+        x.fillStyle='rgba(255,190,100,.9)';x.beginPath();
+        x.arc(mx-3,my-3,2.2,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(120,92,72,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(92,58,42,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#17100e':'#4a3026';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='rgba(255,120,50,.62)';x.lineWidth=3;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(255,140,60,.92)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,226,160,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(255,170,80,.48)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* ember motes, view only */
+    const px=vx+((hash(k,1217)*cam.viewW+T*(42+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,1227)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(255,170,80,.58)':'rgba(255,226,160,.92)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const TREES1217=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.9],[240,620,.8],[300,760,.7],[1740,760,.7],
+ [1880,700,.8],[260,960,.65],[1790,960,.65],[240,1160,.8],[1808,1160,.8],
+ [220,1320,.75],[1830,1320,.75],[220,1420,.85],[1880,1420,.85],
+ [360,1840,.8],[620,1840,.8],[820,1840,.7],[1240,1840,.7],
+ [1420,1840,.75],[1740,1840,.85],[700,1760,.6],[1350,1760,.6]];
+const ROCKS1217=[[320,590,1],[1540,620,.9],[300,1260,.6],[1740,1260,.6],
+ [900,1840,.55],[1160,1840,.55],[420,760,.55],[1630,760,.6],
+ [640,1760,.5],[1410,1760,.5],[220,1760,.6],[1830,1760,.6],
+ [620,1480,.55],[1428,1480,.55]];
+const LANTERNS1217=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1180],[1170,1180],[760,360],[1290,360],[700,1380],[1350,1380],
+ [360,620],[1690,700]];
+const CRYSTALS1217=[[540,1420,.95],[1510,1420,.9],[300,600,.85],
+ [1750,660,.85],[300,1240,.7],[1750,1240,.7],[640,420,.8],[1410,420,.8]];
+const CRATE1217=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const VENTS1217=[[620,960],[1450,760],[300,1840],[1420,1320]];
 const ROCK83=[[320,590,1],[1720,610,.95],[400,1660,1],[1640,1660,.95]];
 const CRY83=[[540,1420,.95],[1510,1420,.9],[620,1560,.8]];
 AREAS.z8_3={solids(px,py){
@@ -10575,18 +10650,37 @@ AREAS.z8_3={solids(px,py){
     if(!onClimb83(px,py)&&!top)return true;
   }
   if(dist(px,py,1024,462)<96&&py<560)return true;
-  for(const t of ROCK83)if(dist(px,py,t[0],t[1])<54*t[2])return true;
-  for(const r of CRY83)if(dist(px,py,r[0],r[1])<46*r[2])return true;
-  if(dist(px,py,620,960)<50)return true;
+  for(const t of TREES1217)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1217)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1217)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1217)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1217)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const v of VENTS1217)if(dist(px,py,v[0],v[1])<50)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#2e1e18','rgba(84,52,38,.52)','rgba(58,36,28,.58)',
     (px,py)=>py>440&&py<1070);
-  emberDrift(cam,83);
-  ents.push(volcanoMassif(),emberVent(620,960,1.4),
+  richVolcanoClimbDetail1217(cam);emberDrift(cam,83);
+  ents.push(volcanoMassif(),
     signPost(900,1090,'غارهای بلور آتش — از شیب آتشفشان بالا برو'),
-    signPost(1510,1360,'دهانهٔ بلور آتش ↗'));
-  ROCK83.forEach((t,k)=>ents.push(obsidianRock(t[0],t[1],t[2],k*2.9+6)));
-  CRY83.forEach((r,k)=>ents.push(fireCrystal(r[0],r[1],r[2],k+9)));
+    signPost(1270,1090,'غار بلور آتش ↗'),
+    signPost(760,1760,'اردوگاه صعودروان ←'),
+    signPost(1240,1760,'ویرانهٔ غاربانان بلور →'),
+    signPost(360,620,'زیارتگاه بلور آتش ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی غار بلور آتش ↑'));
+  TREES1217.forEach((t,k)=>ents.push(ashTree1215(t[0],t[1],t[2],k*1.37+1217)));
+  ROCKS1217.forEach((r,k)=>ents.push(obsidianRock(r[0],r[1],r[2],k+1227)));
+  CRYSTALS1217.forEach((c,k)=>ents.push(fireCrystal(c[0],c[1],c[2],k*2.5+83)));
+  LANTERNS1217.forEach((l,k)=>ents.push(lavaLamp1215(l[0],l[1],k*1.7+217)));
+  CRATE1217.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  VENTS1217.forEach((v,k)=>ents.push(emberVent(v[0],v[1],k*1.9+2.2)));
+  ents.push(volcanoCamp1215('⛺ اردوگاه صعودروان'),
+    volcanoRuins1215('🏛 ویرانهٔ غاربانان بلور'),
+    volcanoShrine1215('✦ زیارتگاه بلور آتش'),
+    volcanoWatch1215('🛖 کلبهٔ دیده‌بانی غار بلور آتش'));
  }};
 const SLIDE84=[[1024,690],[890,806],[1032,926],[896,1046],[1024,1186]];
 function onSlide84(px,py){for(let k=0;k<SLIDE84.length-1;k++)
