@@ -11805,9 +11805,11 @@ function icePillar(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.beginPath();x.moveTo(px-14*s,py-168*s);
   x.quadraticCurveTo(px+16*s,py-92*s,px-8*s,py-24*s);x.stroke();
   const f=.5+.5*Math.sin(T*2.6+seed);
-  const g=x.createRadialGradient(px,py-228*s,3,px,py-228*s,62*s);
+  if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='rgba(170,220,255,.24)'} /* v1226 ice pillar glow flat under pressure */
+  else{const g=x.createRadialGradient(px,py-228*s,3,px,py-228*s,62*s);
   g.addColorStop(0,'rgba(190,230,255,'+(.48+.3*f)+')');g.addColorStop(1,'rgba(120,190,240,0)');
-  x.fillStyle=g;x.beginPath();x.arc(px,py-228*s,62*s,0,7);x.fill();
+  x.fillStyle=g}
+  x.beginPath();x.arc(px,py-228*s,62*s,0,7);x.fill();
   x.fillStyle='#dff2ff';x.beginPath();
   x.moveTo(px-24*s,py-202*s);x.quadraticCurveTo(px,py-282*s,px+24*s,py-202*s);
   x.quadraticCurveTo(px,py-184*s,px-24*s,py-202*s);x.closePath();x.fill();
@@ -11818,9 +11820,11 @@ function icePillar(px,py,s,seed){return{y:py,x:px,f:()=>{
 function eternalIceArena(){return{y:640,x:1024,f:()=>{
   shadowE(1024,632,346);
   x.fillStyle='#5d87ad';x.beginPath();x.ellipse(1024,574,348,128,0,0,7);x.fill();
-  const g=x.createRadialGradient(1024,574,20,1024,574,334);
+  if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='#9fd0ef'} /* v1226 arena floor flat under pressure */
+  else{const g=x.createRadialGradient(1024,574,20,1024,574,334);
   g.addColorStop(0,'#ffffff');g.addColorStop(.48,'#bfe2f9');g.addColorStop(1,'#4d7fa8');
-  x.fillStyle=g;x.beginPath();x.ellipse(1024,574,326,116,0,0,7);x.fill();
+  x.fillStyle=g}
+  x.beginPath();x.ellipse(1024,574,326,116,0,0,7);x.fill();
   x.strokeStyle='#ffffff';x.lineWidth=7;
   x.beginPath();x.ellipse(1024,574,306,106,0,0,7);x.stroke();
   x.strokeStyle='rgba(61,116,168,.75)';x.lineCap='round';x.lineWidth=5;
@@ -11830,7 +11834,7 @@ function eternalIceArena(){return{y:640,x:1024,f:()=>{
     for(const rr of[110,190,262]){const bx=1024+Math.cos(ang)*rr,by=574+Math.sin(ang)*rr*.36;
       x.beginPath();x.moveTo(bx-24,by-12);x.lineTo(bx,by);x.lineTo(bx-24,by+12);x.stroke()}}
   x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=4.4;
-  for(let k=0;k<3;k++){const ph=(T*.38+k*.33)%1;
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?1:3);k++){const ph=(T*.38+k*.33)%1; /* v1226 arena rings sparse under pressure */
     x.beginPath();x.ellipse(1024,574,44+ph*252,16+ph*84,0,0,7);x.stroke()}
   for(const side of[-1,1]){
     x.fillStyle='rgba(140,195,235,.92)';x.beginPath();
@@ -11841,9 +11845,11 @@ function eternalIceArena(){return{y:640,x:1024,f:()=>{
     x.beginPath();x.moveTo(1024+side*96,478);
     x.quadraticCurveTo(1024+side*208,398,1024+side*252,286);x.stroke()}
   const f=.5+.5*Math.sin(T*2.8);
-  const hg=x.createRadialGradient(1024,392,3,1024,392,118);
+  if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='rgba(170,220,255,.26)'} /* v1226 heart glow flat under pressure */
+  else{const hg=x.createRadialGradient(1024,392,3,1024,392,118);
   hg.addColorStop(0,'rgba(200,235,255,'+(.55+.3*f)+')');hg.addColorStop(1,'rgba(120,190,240,0)');
-  x.fillStyle=hg;x.beginPath();x.arc(1024,392,118,0,7);x.fill();
+  x.fillStyle=hg}
+  x.beginPath();x.arc(1024,392,118,0,7);x.fill();
   x.fillStyle='#bfe2f9';x.beginPath();
   x.moveTo(966,452);x.quadraticCurveTo(1024,268,1082,452);
   x.quadraticCurveTo(1024,492,966,452);x.closePath();x.fill();
@@ -11860,27 +11866,131 @@ function eternalIceArena(){return{y:640,x:1024,f:()=>{
     label(1024,180,'👑 قلب یخ ابدی — وایزرون، پادشاه یخ ابدی','#bfe6ff',20,true);
 }}}
 const PIL95=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
-const ROCK95=[[340,1540,1.05],[1700,1540,1],[360,440,.9],[1690,440,.9]];
-const CRY95=[[760,1120,.85],[1290,1120,.85]];
+/* v1226 rich Eternal Ice boss arena: snowflake arena, ice wings
+   and crystal heart throne kept; heart-farers camp, heart-keepers
+   ruins, eternal-heart shrine and Vayzeron watch hut, dense snow
+   pines, ice shard rocks, ice crystals, ice lanterns and frost
+   vents as separate depth entities with foundation, contact
+   shadow and exact footprint. Wall gaps, arena south and branch
+   path centres stay open; walls, pillars, throne, boss, vents
+   and landmarks closed. Detail and snow view only for FPS.
+   Visible designed boss beside the throne, exact name + health,
+   never name-only. Main painted design persistence, full exact
+   monster bodies/name-shape, attached plates and no transient
+   simple reload preserved. */
+function eternalIceBossGuardian1226(){
+  return{y:560,x:1340,f:()=>{
+    if(typeof livingMonsterDef==='function'&&
+       typeof drawLivingMonster==='function'){
+      drawLivingMonster({def:livingMonsterDef(9,5,9),slot:9,
+        x:1340,y:560,dir:-1,state:'idle',phase:T*.16,alert:0,
+        atkT:0,hpFrac:1});
+    }
+  }};}
+function richEternalIceDetail1226(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1226 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1280],
+    [1024,1120],[1024,960],[1024,820]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[800,360],[900,340]]);ashPathStones(cam,[[1250,360],[1150,340]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+1226,gy/s+1236),px=gx+26+h*92,py=gy+28+hash(gy,gx+1226)*86;
+    if(((px-1024)/380)**2+((py-574)/170)**2<1)continue; /* arena floor owns the heart */
+    if(h<.30){x.fillStyle='rgba(240,250,255,.72)';x.beginPath();
+      x.ellipse(px,py,66,24,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(120,180,230,.72)';x.lineWidth=2.8;x.lineCap='round';
+      x.beginPath();x.moveTo(px-48,py+6);x.quadraticCurveTo(px,py-14,px+48,py+4);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+10;
+        x.fillStyle=k%2?'#a8cde8':'#ffffff';x.beginPath();
+        x.ellipse(mx,my,10,6,k,0,7);x.fill();
+        x.fillStyle='rgba(120,200,245,.9)';x.beginPath();
+        x.arc(mx-3,my-3,2.2,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(90,140,190,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+      x.fillStyle='rgba(255,255,255,.95)';
+      for(let k=0;k<3;k++){x.beginPath();x.arc(px-14+k*14,py-38,3,0,7);x.fill()}
+    }else if(h<.68){x.fillStyle='rgba(170,205,235,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#7fa8c9':'#cfe6f7';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='rgba(90,160,220,.62)';x.lineWidth=3;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(159,212,247,.92)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,255,255,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(200,235,255,.55)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* snow motes, view only */
+    const px=vx+((hash(k,1226)*cam.viewW+T*(42+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,1236)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(220,242,255,.58)':'rgba(255,255,255,.92)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const TREES1226=[[220,320,.95],[360,240,.7],[620,240,.85],[820,240,.65],
+ [1240,240,.65],[1420,240,.85],[1690,180,.7],[1880,320,.9],[240,620,.8],
+ [620,620,.7],[1420,620,.7],[1880,700,.8],[260,980,.65],[1790,980,.65],
+ [240,1180,.75],[1808,1180,.75],[220,1420,.75],[1830,1420,.75],
+ [220,1840,.85],[360,1840,.7],[620,1840,.8],[820,1840,.7],
+ [1240,1840,.7],[1420,1840,.75],[1740,1840,.85],[1880,1760,.7]];
+const ROCKS1226=[[300,980,.6],[1740,980,.6],[300,1500,.6],[1740,1500,.6],
+ [900,1840,.55],[1160,1840,.55],[760,360,.55],[1290,360,.55],
+ [420,980,.55],[1630,980,.6],[640,1760,.5],[1410,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1226=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1180],[1170,1180],[880,820],[1170,820],[360,700],[1690,700],
+ [460,620],[1600,620]];
+const CRYSTALS1226=[[760,1120,.85],[1290,1120,.85],[520,1400,.95],
+ [1528,1400,.9],[300,600,.85],[1750,660,.85],[300,1240,.7],[1750,1240,.7]];
+const CRATE1226=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const VENTS1226=[[520,1480],[1520,1480],[600,1080],[1448,1080]];
 AREAS.z9_5={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62)return true;
   for(const w of WALL95)if(px>w[0]&&px<w[2]&&py>w[1]&&py<w[3])return true;
   for(const p of PIL95)if(dist(px,py,p[0],p[1])<48*p[2])return true;
-  if(dist(px,py,1024,498)<74)return true;
-  if(dist(px,py,520,1480)<50||dist(px,py,1520,1480)<50)return true;
-  for(const c of CRY95)if(dist(px,py,c[0],c[1])<46*c[2])return true;
-  for(const t of ROCK95)if(dist(px,py,t[0],t[1])<54*t[2])return true;
+  if(dist(px,py,1024,498)<74)return true; /* throne */
+  if(dist(px,py,1340,560)<72)return true; /* visible boss */
+  for(const t of TREES1226)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1226)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1226)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1226)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1226)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const v of VENTS1226)if(dist(px,py,v[0],v[1])<50)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#8fb0cf','rgba(205,232,250,.55)','rgba(145,185,222,.58)',null);
-  snowFall(cam,95);
+  richEternalIceDetail1226(cam);snowFall(cam,95);
   WALL95.forEach(w=>ents.push(iceWall(w)));
   PIL95.forEach((p,k)=>ents.push(icePillar(p[0],p[1],p[2],k*1.9)));
-  ents.push(eternalIceArena(),frostVent(520,1480,2.4),frostVent(1520,1480,4.6),
+  ents.push(eternalIceArena(),eternalIceBossGuardian1226(),
     signPost(900,1460,'قلب یخ ابدی — میدان وایزرون ↑'),
-    signPost(1240,1080,'حلقهٔ برف‌دانه ↑'));
-  CRY95.forEach((c,k)=>ents.push(iceCrystal(c[0],c[1],c[2],k*2.6+14)));
-  ROCK95.forEach((t,k)=>ents.push(iceShardRock(t[0],t[1],t[2],k*3.4+15)));
+    signPost(1240,1080,'حلقهٔ برف‌دانه ↑'),
+    signPost(760,1760,'اردوگاه قلب یخ ←'),
+    signPost(1240,1760,'ویرانهٔ نگهبانان قلب →'),
+    signPost(360,620,'زیارتگاه قلب یخ ابدی ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی وایزرون ↑'));
+  TREES1226.forEach((t,k)=>ents.push(snowPine(t[0],t[1],t[2],k*1.37+1226)));
+  ROCKS1226.forEach((r,k)=>ents.push(iceShardRock(r[0],r[1],r[2],k+1236)));
+  CRYSTALS1226.forEach((c,k)=>ents.push(iceCrystal(c[0],c[1],c[2],k*2.5+95)));
+  LANTERNS1226.forEach((l,k)=>ents.push(iceLamp1220(l[0],l[1],k*1.7+226)));
+  CRATE1226.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  VENTS1226.forEach((v,k)=>ents.push(frostVent(v[0],v[1],k*1.9+2.6)));
+  ents.push(frozenCamp1190('⛺ اردوگاه قلب یخ'),
+    frozenRuins1190('🏛 ویرانهٔ نگهبانان قلب'),
+    frozenShrine1190('✦ زیارتگاه قلب یخ ابدی'),
+    frozenWatch1190('🛖 کلبهٔ دیده‌بانی وایزرون'));
  }};
 
 
@@ -12297,7 +12407,7 @@ function kayronArena(){return{y:640,x:1024,f:()=>{
   for(let k=0;k<26;k++){const ang=k*2.4+T*.3,rr=44+(k%7)*40;
     x.beginPath();x.arc(1024+Math.cos(ang)*rr,574+Math.sin(ang)*rr*.36,2.6,0,7);x.fill()}
   x.strokeStyle='rgba(255,205,120,.82)';x.lineWidth=4.4;
-  for(let k=0;k<3;k++){const ph=(T*.38+k*.33)%1;
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?1:3);k++){const ph=(T*.38+k*.33)%1; /* v1226 arena rings sparse under pressure */
     x.beginPath();x.ellipse(1024,574,44+ph*256,16+ph*86,0,0,7);x.stroke()}
   for(const side of[-1,1]){
     x.fillStyle='rgba(93,72,120,.95)';x.beginPath();
