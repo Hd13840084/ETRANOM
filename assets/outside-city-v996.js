@@ -1548,17 +1548,34 @@ v1022 Eron bridges still warped/unnatural, too few,
     return ()=>{h=(Math.imul(h,1103515245)+12345)>>>0;
       return h/4294967296};
   }
-  function softPatch1135(g,cx,cy,rx,ry,rot,color,alpha){
+  /* v1136 live v1135: pale oval patches + concentric rings
+     repeated clearly, ground flat olive. Patches are now
+     irregular hashed-vertex blobs (no ellipse, no ring):
+     9-13 vertices radius jitter .45-1.25, smooth closed
+     curve, feathered by scaled copies of the SAME blob. */
+  function blobPatch1136(g,rnd,cx,cy,rx,ry,rot,color,alpha){
+    const nv=9+Math.floor(rnd()*5),verts=[];
+    for(let i=0;i<nv;i++){const a=i/nv*6.283+rot,
+      j=.45+rnd()*.8;
+      verts.push([Math.cos(a)*rx*j,Math.sin(a)*ry*j]);}
     g.fillStyle=color;
-    const ring=[[1,.30],[.72,.50],[.45,.85]];
-    for(const [s,a] of ring){
-      g.globalAlpha=alpha*a;g.beginPath();
-      g.ellipse(cx,cy,rx*s,ry*s,rot,0,7);g.fill();}
+    for(const [sc,al] of [[1,.32],[.74,.52],[.48,.88]]){
+      g.globalAlpha=alpha*al;g.beginPath();
+      for(let i=0;i<nv;i++){
+        const v=verts[i],w=verts[(i+1)%nv];
+        const mx=cx+(v[0]+w[0])*.5*sc,my=cy+(v[1]+w[1])*.5*sc;
+        if(i===0)g.moveTo(mx,my);
+        else{const u=verts[i-1];
+          g.quadraticCurveTo(cx+v[0]*sc,cy+v[1]*sc,mx,my);}}
+      const v0=verts[0],vl=verts[nv-1];
+      g.quadraticCurveTo(cx+v0[0]*sc,cy+v0[1]*sc,
+        cx+(vl[0]+v0[0])*.5*sc,cy+(vl[1]+v0[1])*.5*sc);
+      g.closePath();g.fill();}
   }
   function meadow1135(g,d,x0,y0,x1,y1){
     const pal=GRASS_PAL1130[(d-1+10)%10];
     g.fillStyle=pal[2];g.fillRect(x0,y0,x1-x0,y1-y0);
-    g.globalAlpha=.68;g.fillStyle=pal[0];
+    g.globalAlpha=.82;g.fillStyle=pal[0];
     g.fillRect(x0,y0,x1-x0,y1-y0);g.globalAlpha=1;
     const layer=(cell,margin,salt,fn)=>{
       for(let cy=Math.floor((y0-margin)/cell);
@@ -1571,35 +1588,35 @@ v1022 Eron bridges still warped/unnatural, too few,
     layer(360,340,11351,(rnd,ox,oy)=>{
       const n=rnd()<.62?2:1;
       for(let i=0;i<n;i++)
-        softPatch1135(g,ox+rnd()*360,oy+rnd()*360,
+        blobPatch1136(g,rnd,ox+rnd()*360,oy+rnd()*360,
           115+rnd()*195,58+rnd()*98,rnd()*3,
-          pal[1+Math.floor(rnd()*4)],.28+rnd()*.24);
+          pal[1+Math.floor(rnd()*4)],.40+rnd()*.30);
     });
     /* sunlit light patches */
     layer(460,320,11352,(rnd,ox,oy)=>{
       if(rnd()>.58)return;
-      softPatch1135(g,ox+rnd()*460,oy+rnd()*460,
+      blobPatch1136(g,rnd,ox+rnd()*460,oy+rnd()*460,
         95+rnd()*125,50+rnd()*70,rnd()*3,
-        rnd()<.5?pal[3]:'#cfe89a',.19+rnd()*.17);
+        rnd()<.5?pal[3]:'#b8dd7e',.24+rnd()*.20);
     });
     /* worn dirt patches */
     layer(300,170,11353,(rnd,ox,oy)=>{
       if(rnd()>.62)return;
       const cx=ox+rnd()*300,cy=oy+rnd()*300;
-      softPatch1135(g,cx,cy,36+rnd()*72,19+rnd()*34,rnd()*3,
+      blobPatch1136(g,rnd,cx,cy,36+rnd()*72,19+rnd()*34,rnd()*3,
         ['#8a7350','#77603f','#a08458','#605030']
-          [Math.floor(rnd()*4)],.22+rnd()*.22);
+          [Math.floor(rnd()*4)],.30+rnd()*.26);
       for(let i=0;i<3;i++)
-        softPatch1135(g,cx+(rnd()-.5)*90,cy+(rnd()-.5)*44,
+        blobPatch1136(g,rnd,cx+(rnd()-.5)*90,cy+(rnd()-.5)*44,
           10+rnd()*18,6+rnd()*9,rnd()*3,'#6e5838',
           .20+rnd()*.18);
     });
     /* sparse blade clusters, calm ground between them */
     g.lineCap='round';
     layer(170,90,11354,(rnd,ox,oy)=>{
-      if(rnd()>.68)return;
+      if(rnd()>.82)return;
       const cx=ox+30+rnd()*110,cy=oy+30+rnd()*110;
-      const n=7+Math.floor(rnd()*9);
+      const n=9+Math.floor(rnd()*10);
       for(let i=0;i<n;i++){
         const bx=cx+(rnd()+rnd()-1)*36,
           by=cy+(rnd()+rnd()-1)*17,
@@ -1612,6 +1629,18 @@ v1022 Eron bridges still warped/unnatural, too few,
         g.beginPath();g.moveTo(bx,by);
         g.quadraticCurveTo(bx+lean*.4,by-bh*.6,bx+lean,by-bh);
         g.stroke();}
+    });
+    /* medium leaf texture: small hashed leaf speckles */
+    layer(120,50,11360,(rnd,ox,oy)=>{
+      if(rnd()>.8)return;
+      const n=5+Math.floor(rnd()*7);
+      for(let i=0;i<n;i++){
+        g.globalAlpha=.30+rnd()*.34;
+        g.fillStyle=['#2e5c22','#3f7a2e','#5f9438','#87bd57']
+          [Math.floor(rnd()*4)];
+        g.beginPath();
+        g.ellipse(ox+rnd()*120,oy+rnd()*120,
+          5+rnd()*8,2.6+rnd()*3.6,rnd()*3,0,7);g.fill();}
     });
     /* sparse flowers and pebbles */
     layer(280,60,11355,(rnd,ox,oy)=>{
@@ -1666,7 +1695,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         dir==='u'?g.createLinearGradient(0,y1,0,y0):
         g.createLinearGradient(0,y0,0,y1);
       if(gr&&gr.addColorStop){
-        gr.addColorStop(0,'rgba(122,96,58,.44)');
+        gr.addColorStop(0,'rgba(110,84,48,.52)');
         gr.addColorStop(.55,'rgba(122,96,58,.20)');
         gr.addColorStop(1,'rgba(122,96,58,0)');
         g.fillStyle=gr;g.fillRect(x0,y0,w,h);g.restore();
@@ -1708,8 +1737,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     /* avenue edges, canal band excluded */
     for(const seg of[[r.y,canalY-150],[canalY+150,r.y+r.h]]){
       if(!hit(ax-150,seg[0],ax+150,seg[1]))continue;
-      fringeBand1135(g,ax-85-56,seg[0],ax-85,seg[1],'l');
-      fringeBand1135(g,ax+85,seg[0],ax+85+56,seg[1],'r');
+      fringeBand1135(g,ax-85-92,seg[0],ax-85,seg[1],'l');
+      fringeBand1135(g,ax+85,seg[0],ax+85+92,seg[1],'r');
     }
     edgeTufts1135(g,ax-97,r.y,0,1,r.h,
       (px,py)=>Math.abs(py-canalY)<165);
@@ -1720,8 +1749,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     for(const sy of streets){
       if(!hit(r.x,sy-140,r.x+r.w,sy+140))continue;
       for(const seg of[[r.x-40,ax-100],[ax+100,r.x+r.w+40]]){
-        fringeBand1135(g,seg[0],sy-75-52,seg[1],sy-75,'u');
-        fringeBand1135(g,seg[0],sy+75,seg[1],sy+75+52,'d');
+        fringeBand1135(g,seg[0],sy-75-86,seg[1],sy-75,'u');
+        fringeBand1135(g,seg[0],sy+75,seg[1],sy+75+86,'d');
       }
       edgeTufts1135(g,r.x,sy-87,1,0,r.w,
         px=>Math.abs(px-ax)<115);
@@ -1731,7 +1760,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     /* plaza rim: dirt ring feathering the oval into meadow */
     if(hit(p.x-600,p.y-380,p.x+600,p.y+380)){
       g.save();g.strokeStyle='rgba(122,96,58,1)';
-      for(const [lw,a] of[[68,.13],[44,.16],[24,.19]]){
+      for(const [lw,a] of[[104,.12],[72,.15],[42,.18]]){
         g.globalAlpha=a;g.lineWidth=lw;g.beginPath();
         g.ellipse(p.x,p.y,520,300,0,0,7);g.stroke();}
       g.restore();g.globalAlpha=1;
@@ -2552,7 +2581,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1135|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1136|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
