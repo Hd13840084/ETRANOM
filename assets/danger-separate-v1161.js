@@ -20,7 +20,7 @@ function shadowE(px,py,rx){x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.ellipse
 function groundAsh(cam){
   const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   x.fillStyle='#3a2c22';x.fillRect(vx,vy,cam.viewW,cam.viewH);
-  const s=205; /* v1193 ground detail lighter, FPS */
+  const s=(typeof perfScale!=='undefined'&&perfScale<.62)?320:205; /* v1216 live v1215 FPS5-8 avg6-7 worst4-6 final7: ash ground patches coarser under pressure */
   for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
    for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
     const h=hash(gx/s,gy/s);
@@ -45,7 +45,7 @@ function ashPathStones(cam,pts){
   const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   for(let i=0;i<pts.length-1;i++){
     const [ax,ay]=pts[i],[bx,by]=pts[i+1],d=Math.hypot(bx-ax,by-ay),
-      n=Math.max(2,Math.floor(d/58));
+      n=Math.max(2,Math.floor(d/((typeof perfScale!=='undefined'&&perfScale<.62)?116:58))); /* v1216 path stones sparse under pressure */
     for(let k=0;k<=n;k++){const q=k/n,px=ax+(bx-ax)*q+Math.sin(q*9+i)*10,
       py=ay+(by-ay)*q;
       if(px<vx-80||px>vx+cam.viewW+80||py<vy-80||py>vy+cam.viewH+80)continue;
@@ -223,14 +223,15 @@ function vent(px,py,seed){
     shadowE(px,py+8,44);
     x.fillStyle='#33241a';x.beginPath();x.ellipse(px,py,46,20,0,0,7);x.fill();
     const f=.5+.5*Math.sin(T*2.8+seed);
-    const g=x.createRadialGradient(px,py-6,3,px,py-6,58);
+    if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='rgba(255,150,70,.26)';x.beginPath();x.ellipse(px,py-8,46,24,0,0,7);x.fill()} /* v1216 vent glow flat under pressure */
+    else{const g=x.createRadialGradient(px,py-6,3,px,py-6,58);
     g.addColorStop(0,'rgba(255,170,70,'+(.55+.35*f)+')');
     g.addColorStop(1,'rgba(255,90,25,0)');
-    x.fillStyle=g;x.beginPath();x.ellipse(px,py-8,58,30,0,0,7);x.fill();
+    x.fillStyle=g;x.beginPath();x.ellipse(px,py-8,58,30,0,0,7);x.fill()}
     x.fillStyle='rgba(255,220,160,.9)';x.beginPath();x.ellipse(px,py-4,17,7,0,0,7);x.fill();
     /* rising ember sparks */
     x.fillStyle='rgba(255,180,90,.85)';
-    for(let k=0;k<4;k++){const rise=((T*46+seed*37+k*29)%86);
+    for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?2:4);k++){const rise=((T*46+seed*37+k*29)%86);
       x.beginPath();x.arc(px+Math.sin(seed+k*7+T)*14,py-14-rise,2.6,0,7);x.fill()}
   }};
 }
@@ -1311,10 +1312,11 @@ function ashLantern1182(px,py,seed){
     x.lineWidth=7;x.beginPath();x.moveTo(px,py-104);
     x.quadraticCurveTo(px+34,py-116,px+48,py-92);x.stroke();
     const sway=Math.sin(T*2+seed)*4,f=.5+.5*Math.sin(T*4.2+seed);
-    const g=x.createRadialGradient(px+48+sway,py-72,3,px+48+sway,py-72,52);
+    if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='rgba(255,170,80,.24)';x.beginPath();x.arc(px+48+sway,py-72,40,0,7);x.fill()} /* v1216 ash lantern glow flat under pressure */
+    else{const g=x.createRadialGradient(px+48+sway,py-72,3,px+48+sway,py-72,52);
     g.addColorStop(0,'rgba(255,190,110,'+(.68+.25*f)+')');
     g.addColorStop(1,'rgba(255,120,40,0)');
-    x.fillStyle=g;x.beginPath();x.arc(px+48+sway,py-72,52,0,7);x.fill();
+    x.fillStyle=g;x.beginPath();x.arc(px+48+sway,py-72,52,0,7);x.fill()}
     x.fillStyle='#3a2818';x.fillRect(px+37+sway,py-90,22,34);
     x.fillStyle='#ffe2b0';x.fillRect(px+42+sway,py-84,12,22);
   }};}
@@ -10382,6 +10384,7 @@ AREAS.z8_1={solids(px,py){
  }};
 const STEP82=[[1024,1186],[896,1086],[1032,986],[890,886],[1016,786],[1024,690]];
 function obsidianSteps(){const on=STEP82.some(p=>dist(hero.x,hero.y,p[0],p[1])<74);
+  const low1216=typeof perfScale!=='undefined'&&perfScale<.62; /* v1216 obsidian steps adapt under pressure: ripples sparse */
   return{y:1240,x:1024,f:()=>{
   STEP82.forEach((p,k)=>{const bob=Math.sin(T*2.1+k*1.4)*3.2;
     shadowE(p[0],p[1]+32,84);
@@ -10390,27 +10393,117 @@ function obsidianSteps(){const on=STEP82.some(p=>dist(hero.x,hero.y,p[0],p[1])<7
     x.strokeStyle='rgba(255,140,60,.8)';x.lineCap='round';x.lineWidth=4.4;
     x.beginPath();x.moveTo(p[0]-44,p[1]-8+bob);
     x.quadraticCurveTo(p[0],p[1]-24+bob,p[0]+44,p[1]-8+bob);x.stroke();
-    x.strokeStyle='rgba(255,190,100,.62)';x.lineWidth=3.6;
+    if(!low1216||k%2===0){x.strokeStyle='rgba(255,190,100,.62)';x.lineWidth=3.6;
     const ph=(T*.42+k*.17)%1;x.beginPath();
-    x.ellipse(p[0],p[1]+26,30+ph*62,9+ph*18,0,0,7);x.stroke()});
+    x.ellipse(p[0],p[1]+26,30+ph*62,9+ph*18,0,0,7);x.stroke()}});
   if(on)label(1024,500,'🖤 پریدن روی سنگ‌های ابسیدین','#ffb27a',19,true);
  }}}
-const ROCK82=[[620,1480,1],[1428,1480,1],[520,520,.9],[1540,520,.9]];
-const CRY82=[[300,1420,.95],[1748,1420,.9]];
+/* v1216 Volcano Earth Heart obsidian stones main environment:
+   floating obsidian stepping stones over the black lava river
+   kept; river-farers camp, obsidian-keepers ruins, black river
+   shrine and obsidian-stones watch hut, dense ash trees,
+   obsidian rocks, fire crystals, lava lanterns and ember vents
+   as separate depth entities with foundation, contact shadow
+   and exact footprint. Stone centres and branch-path centres
+   stay open; black lava beside stones, vents and landmarks
+   closed. Detail and particles view only for FPS. */
+function richBlackLavaDetail1216(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1216 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1280]]);
+  ashPathStones(cam,[[1024,560],[1024,460]]);
+  ashPathStones(cam,[[360,560]]);ashPathStones(cam,[[1690,620]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+1216,gy/s+1226),px=gx+26+h*92,py=gy+28+hash(gy,gx+1216)*86;
+    if(py>630&&py<1250)continue; /* black lava river owns the band */
+    if(h<.30){x.fillStyle='rgba(36,22,18,.52)';x.beginPath();
+      x.ellipse(px,py,64,23,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(255,140,60,.72)';x.lineWidth=2.8;x.lineCap='round';
+      x.beginPath();x.moveTo(px-48,py+6);x.quadraticCurveTo(px,py-14,px+48,py+4);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+10;
+        x.fillStyle=k%2?'#17100e':'#3d2a24';x.beginPath();
+        x.ellipse(mx,my,10,6,k,0,7);x.fill();
+        x.fillStyle='rgba(255,190,100,.9)';x.beginPath();
+        x.arc(mx-3,my-3,2.2,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(120,92,72,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(92,58,42,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#17100e':'#4a3026';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='rgba(255,120,50,.62)';x.lineWidth=3;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(255,140,60,.92)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,226,160,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(255,170,80,.48)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* ember motes, view only */
+    const px=vx+((hash(k,1216)*cam.viewW+T*(42+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,1226)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(255,170,80,.58)':'rgba(255,226,160,.92)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const TREES1216=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.9],[240,520,.8],[620,520,.7],[1420,520,.7],
+ [1880,560,.8],[260,560,.65],[1880,460,.65],[240,1320,.8],[1808,1320,.8],
+ [220,1420,.75],[1830,1420,.75],[220,1500,.85],[1880,1500,.85],
+ [360,1840,.8],[620,1840,.8],[820,1840,.7],[1240,1840,.7],
+ [1420,1840,.75],[1740,1840,.85],[700,1760,.6],[1350,1760,.6]];
+const ROCKS1216=[[620,1480,1],[1428,1480,1],[520,520,.9],[1540,520,.9],
+ [300,1320,.6],[1740,1320,.6],[900,1840,.55],[1160,1840,.55],
+ [420,1360,.55],[1630,1360,.6],[640,1760,.5],[1410,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1216=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1320],[1170,1320],[880,560],[1170,560],[640,1380],[1410,1380],
+ [360,560],[1690,620]];
+const CRYSTALS1216=[[300,1420,.95],[1748,1420,.9],[180,620,.85],
+ [1870,620,.85],[520,1560,.7],[1528,1560,.7],[640,420,.8],[1410,420,.8]];
+const CRATE1216=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const VENTS1216=[[620,1320],[1450,560],[300,1840],[1420,1320]];
 AREAS.z8_2={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
-  if(py>650&&py<1230&&!STEP82.some(p=>dist(px,py,p[0],p[1])<66))return true;
-  for(const t of ROCK82)if(dist(px,py,t[0],t[1])<54*t[2])return true;
-  for(const t of CRY82)if(dist(px,py,t[0],t[1])<46*t[2])return true;
+  if(py>650&&py<1230&&!STEP82.some(p=>dist(px,py,p[0],p[1])<66))return true; /* black lava beside stones */
+  for(const t of TREES1216)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1216)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1216)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1216)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1216)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const v of VENTS1216)if(dist(px,py,v[0],v[1])<50)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#33211a','rgba(92,58,42,.52)','rgba(64,40,30,.58)',
     (px,py)=>py>630&&py<1250);
-  lavaBand(cam,640,1240,82);emberDrift(cam,82);
+  richBlackLavaDetail1216(cam);lavaBand(cam,640,1240,82);emberDrift(cam,82);
   ents.push(obsidianSteps(),signPost(900,1330,'رود گدازه سیاه — روی ابسیدین‌ها بپر'),
-    signPost(1270,560,'رود گدازه سیاه ↘'));
-  ROCK82.forEach((t,k)=>ents.push(obsidianRock(t[0],t[1],t[2],k*2.3)));
-  CRY82.forEach((t,k)=>ents.push(fireCrystal(t[0],t[1],t[2],k*3.1+7)));
+    signPost(1270,560,'رود گدازه سیاه ↘'),
+    signPost(760,1760,'اردوگاه رودروان ←'),
+    signPost(1240,1760,'ویرانهٔ سنگ‌بانان ابسیدین →'),
+    signPost(360,560,'زیارتگاه رود سیاه ↑'),
+    signPost(1690,620,'کلبهٔ دیده‌بانی سنگ‌های ابسیدین ↑'));
+  TREES1216.forEach((t,k)=>ents.push(ashTree1215(t[0],t[1],t[2],k*1.37+1216)));
+  ROCKS1216.forEach((r,k)=>ents.push(obsidianRock(r[0],r[1],r[2],k+1226)));
+  CRYSTALS1216.forEach((c,k)=>ents.push(fireCrystal(c[0],c[1],c[2],k*2.5+82)));
+  LANTERNS1216.forEach((l,k)=>ents.push(lavaLamp1215(l[0],l[1],k*1.7+216)));
+  CRATE1216.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  VENTS1216.forEach((v,k)=>ents.push(emberVent(v[0],v[1],k*1.9+2.2)));
+  ents.push(volcanoCamp1215('⛺ اردوگاه رودروان'),
+    volcanoRuins1215('🏛 ویرانهٔ سنگ‌بانان ابسیدین'),
+    volcanoShrine1215('✦ زیارتگاه رود سیاه'),
+    volcanoWatch1215('🛖 کلبهٔ دیده‌بانی سنگ‌های ابسیدین'));
  }};
 const CLIMB83=[[1024,1040],[812,896],[1046,756],[826,612],[1024,470]];
 function onClimb83(px,py){for(let k=0;k<CLIMB83.length-1;k++)

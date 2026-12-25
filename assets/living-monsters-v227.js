@@ -299,6 +299,18 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,1280],[1290,1280],[760,800],[1290,800],[760,620],[1290,620]];
       const home1215=homes1215[i%homes1215.length];
       cx=home1215[0];cy=home1215[1]}
+    if(r===8&&zi===2){/* v1216 Obsidian Stones homes: molten
+        fish and fire-river snake live in the black lava away
+        from the stepping stones, the rest on open south/north
+        banks, never lava, stones, ash trees, obsidian rocks,
+        fire crystals, lanterns, vents or landmark footprints */
+      if(slot<2){const lava1216=[[420,820],[1620,820],[620,1160],[1450,760]];
+        const homeLava1216=lava1216[i%lava1216.length];
+        cx=homeLava1216[0];cy=homeLava1216[1]}
+      else{const homes1216=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,560],[1290,560],[700,460],[1350,460]];
+        const home1216=homes1216[i%homes1216.length];
+        cx=home1216[0];cy=home1216[1]}}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
@@ -319,12 +331,13 @@ function moveLiving(e,tx,ty,sp,dt){
     (scene==='z5_3'&&e.slot===0)||
     (scene==='z6_2'&&e.slot===1)||
     (scene==='z6_3'&&(e.slot===0||e.slot===2))||
-    (scene==='z6_4'&&e.slot===5); /* v1208 spore snake in the glowing pools */
-  if(aquatic1183){ty=scene==='z6_3'?Math.max(1150,Math.min(1240,ty)):(scene==='z4_3'||scene==='z6_2')?Math.max(720,Math.min(1180,ty))
+    (scene==='z6_4'&&e.slot===5)||
+    (scene==='z8_2'&&e.slot<2); /* v1216 molten fish/fire snake in black lava */
+  if(aquatic1183){ty=scene==='z6_3'?Math.max(1150,Math.min(1240,ty)):(scene==='z4_3'||scene==='z6_2'||scene==='z8_2')?Math.max(720,Math.min(1180,ty))
       :Math.max(925,Math.min(1175,ty));
     tx=Math.max(240,Math.min(1808,tx));
     if(scene==='z4_1')tx=e.homeX<1024?Math.min(tx,900):Math.max(tx,1150);
-    if(scene==='z5_3'||scene==='z6_2')tx=e.homeX<1024?Math.min(tx,760):Math.max(tx,1290);
+    if(scene==='z5_3'||scene==='z6_2'||scene==='z8_2')tx=e.homeX<1024?Math.min(tx,760):Math.max(tx,1290); /* v1216 lava aquatic stays away from stones */
     if(scene==='z6_3')tx=e.homeX<1360?Math.min(tx,1240):Math.max(tx,1480);
     if(scene==='z6_4'){tx=Math.max(e.homeX-58,Math.min(e.homeX+58,tx));
       ty=Math.max(e.homeY-30,Math.min(e.homeY+30,ty))}} /* v1208 pool snake stays in its own pool */
