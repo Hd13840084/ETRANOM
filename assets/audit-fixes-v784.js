@@ -7,10 +7,11 @@
      from the server (plot type, build stage, delivered materials) so a
      stale local/cloud mirror can never resurrect a finished/empty plot. */
   const _load784=loadOutsidePlots;
-  let stateFlight784=null;
+  let stateFlight784=null,houseSig1250='',houseAt1250=0;
   loadOutsidePlots=function(){
     const p=Promise.resolve(_load784()).catch(()=>{});
-    if(supabase&&currentUser&&!stateFlight784){
+    const sig1250=JSON.stringify([typeof outsidePlots!=='undefined'?outsidePlots:null,S.plot,S.houseBuild]);
+    if(supabase&&currentUser&&!stateFlight784&&(sig1250!==houseSig1250||Date.now()-houseAt1250>300000)){houseSig1250=sig1250;houseAt1250=Date.now(); /* v1250 house-state only changed/5min */
       const uid502=accountId502();
       stateFlight784=(async()=>{
         try{

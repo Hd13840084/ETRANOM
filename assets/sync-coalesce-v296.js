@@ -44,7 +44,7 @@ function coalesceSync296(fn,quietMs,maxMs){
 for(const name of ['wearSync','companionSync','missionSync',
     'deepSync','achSync']){
   if(typeof globalThis[name]==='function')
-    globalThis[name]=coalesceSync296(globalThis[name],8000,30000);
+    globalThis[name]=coalesceSync296(globalThis[name],20000,60000); /* v1250 Disk IO mirror quiet/max */
 }
 function flushCoalescedSyncs297(){
   for(const f of __syncFlushers297)f();
@@ -59,7 +59,7 @@ async function drainCoalescedSyncs297(){
 if(typeof addEventListener==='function')
   addEventListener('pagehide',flushCoalescedSyncs297);
 window.__syncCoalesce296={
-  wearCompanionMissionCoalesced:true,quietMs:8000,maxMs:30000,
+  wearCompanionMissionCoalesced:true,quietMs:20000,maxMs:60000,
   newSql:false,extraButton:false,richCityDesignApplied:false};
 window.__syncFlush297={
   deepAchCoalesced:true,pagehideFlush:true,

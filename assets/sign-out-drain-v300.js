@@ -41,9 +41,9 @@ if(typeof saveCloudNow==='function'){
 }
 if(typeof scheduleCloudSave==='function'){
   const _scheduleCloudSave300=scheduleCloudSave;
-  scheduleCloudSave=function(){
+  scheduleCloudSave=function(kind1250){
     if(signOutTransition300||hardBlock300)return;
-    return _scheduleCloudSave300();
+    return _scheduleCloudSave300(kind1250);
   };
 }
 for(const name of ['wearSync','companionSync','missionSync',

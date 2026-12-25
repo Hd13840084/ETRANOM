@@ -104,15 +104,15 @@ if(ctx==='mail'){
 openPanel(h+closeBtn,'mail');if(ctx==='mail')loadMail()}
 async function loadMail(){const el=document.getElementById('mailRows');if(!el)return;const tok486=panelToken486('mail'); /* v493 mail reply identity */
 if(!supabase||!currentUser){el.innerHTML='<div class="item">برای صندوق پستی باید آنلاین و وارد حساب باشی.</div>';return}
-try{const{data,error}=await supabase.rpc('etranom_v222_mail_list');
+try{const{data,error}=await window.readRetry1250(()=>supabase.rpc('etranom_v222_mail_list'));
 if(error)throw error;const rows=Array.isArray(data)?data.slice(0,100):[];
-if(!accountCurrent502(tok486.user))return;window.__mailIds=rows.map(r=>r&&r.id);window.__mailRows=rows; /* v384/v505 claim by index; stale mail rows dropped */
+if(!accountCurrent502(tok486.user))return;window.__mailIds=rows.map(r=>r&&r.id);window.__mailRows=rows;window.__mailCache1250={uid:currentUser.id,at:Date.now(),rows}; /* v384/v505 claim by index; stale mail rows dropped */
 const capC=v=>Math.max(0,Math.min(999999999,Math.floor(v)||0));
 if(!panelCurrent486(tok486)||!el.isConnected)return;el.innerHTML=rows.length?rows.map((r,i)=>IT+'✉️ از <b>'+escHtml(r.sender_name)+
 '</b> — '+escHtml(r.body)+(r.coins?'<br>🪙 همراه نامه: '+fa(capC(r.coins)):'')+(r.item_key?'<br>🎁 همراه نامه: '+escHtml(String(r.item_key).replace(/^named:/,'').slice(0,80))+' × '+fa(Math.max(1,Math.min(99,Math.floor(r.item_qty)||1))):'')+
 (r.claimed?'<br>✅ گرفته شده.':'<div class="row"><button class="btn gold" onclick="claimMailIdx('+i+')">گرفتن نامه</button></div>')+'</div>').join(''):
 '<div class="item">نامه‌ای نداری.</div>'}
-catch(e){if(panelCurrent486(tok486)&&el.isConnected)el.innerHTML='<div class="item">🕊️ '+escHtml(mailErr(e))+'</div>'}}
+catch(e){const c1250=window.__mailCache1250;if(panelCurrent486(tok486)&&el.isConnected&&c1250&&c1250.uid===currentUser.id&&c1250.rows.length){window.__mailIds=c1250.rows.map(r=>r&&r.id);window.__mailRows=c1250.rows;el.innerHTML='<div class="sub">آخرین نامه‌های خوانده‌شده؛ اتصال صندوق موقتاً کند است.</div>'+c1250.rows.map((r,i)=>IT+'✉️ از <b>'+escHtml(r.sender_name)+'</b> — '+escHtml(r.body)+(r.claimed?'<br>✅ گرفته شده.':'<div class="row"><button class="btn gold" onclick="claimMailIdx('+i+')">گرفتن نامه</button></div>')+'</div>').join('')}else if(panelCurrent486(tok486)&&el.isConnected)el.innerHTML='<div class="item">🕊️ '+escHtml(mailErr(e))+'</div>'}}
 async function sendMail(){const tok486=panelToken486('mail');const hero= /* v493 mail send identity */($('mailHero')||{}).value.trim(),
 body=($('mailText')||{}).value.trim(),
 coins=Math.max(0,Math.min(999999999,parseInt(($('mailCoins')||{}).value,10)||0)),

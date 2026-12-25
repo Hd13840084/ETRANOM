@@ -77,7 +77,7 @@ return null}
 async function loadOutsidePlots(){const r=await outsideRpc('etranom_outside_map_v217',{});
 if(Array.isArray(r)){outsidePlots=r;outsideLoaded=true;
 const mine=r.find(v=>v.mine);if(mine)S.plot={district:mine.district,plot:mine.plot,type:mine.house_type};else{S.plot=null;S.houseBuild=null} /* v744 no stale plot from previous account */
-save()}}
+const sig1250=JSON.stringify([S.plot,S.houseBuild]);if(sig1250!==window.__outsideSaveSig1250){window.__outsideSaveSig1250=sig1250;save()}}} /* v1250 unchanged outside map never cloud-saves */
 function enterOutside(){travelTo('outside',OUT_W/2,OUT_H-860,'n'); /* v995 spawn north of return gate, never inside its transfer corridor */
 toast('🏡 بیرون شهر؛ برج تغییر شغل سمت چپ دروازه برگشت است.');loadOutsidePlots()}
 function showGateChoice(){openPanel('<h2>🌌 دروازه شمالی شهر خاکستر</h2>'+
@@ -163,5 +163,5 @@ label(q.x,q.y-320,(mine?'🏠 خانهٔ تو — ':'🏡 '+(occ?escHtml(occ.her
 else label(q.x,q.y-40,'قطعه '+plotFa959(d,p)+' از ۱۰ — خالی','rgba(255,233,168,.85)',18,true)}
 
 /* v703 plots load when restored/travelled outside too, refresh while staying */
-setInterval(()=>{try{if(scene==='outside'&&typeof currentUser!=='undefined'&&currentUser&&!document.hidden)loadOutsidePlots()}catch(e){}},60000);
+setInterval(()=>{try{if(scene==='outside'&&typeof currentUser!=='undefined'&&currentUser&&!document.hidden)loadOutsidePlots()}catch(e){}},180000); /* v1250 outside map poll 3min */
 setTimeout(()=>{try{if(scene==='outside'&&typeof currentUser!=='undefined'&&currentUser)loadOutsidePlots()}catch(e){}},4000);
