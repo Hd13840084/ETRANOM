@@ -12197,7 +12197,7 @@ function riftLamp1227(px,py,seed){return{y:py,x:px,f:()=>{
   x.lineTo(px,py-76);x.closePath();x.fill();
   x.fillStyle='#ffd75e';x.beginPath();x.arc(px,py-106,6,0,7);x.fill();
 }}}
-function skyCamp1227(){return{y:1690,x:430,f:()=>{
+function skyCamp1227(labelText='⛺ اردوگاه شکاف‌روان'){return{y:1690,x:430,f:()=>{
   shadowE(430,1688,244);
   x.fillStyle='rgba(104,76,140,.40)';x.beginPath();x.ellipse(430,1656,246,86,0,0,7);x.fill();
   for(const[tx,ty,flip]of[[318,1612,1],[548,1602,-1]]){
@@ -12226,9 +12226,9 @@ function skyCamp1227(){return{y:1690,x:430,f:()=>{
   const f=.5+.5*Math.sin(T*5);
   x.fillStyle='rgba(205,165,255,.95)';x.beginPath();x.ellipse(430,1642,23,40+12*f,0,0,7);x.fill();
   x.fillStyle='rgba(255,230,170,.98)';x.beginPath();x.ellipse(430,1652,11,23+7*f,0,0,7);x.fill();
-  if(dist(hero.x,hero.y,430,1650)<980)label(430,1438,'⛺ اردوگاه شکاف‌روان','#e6ccff',20,true);
+  if(dist(hero.x,hero.y,430,1650)<980)label(430,1438,labelText,'#e6ccff',20,true);
 }}}
-function skyRuins1227(){return{y:1690,x:1620,f:()=>{
+function skyRuins1227(labelText='🏛 ویرانهٔ پل‌بانان آسمان'){return{y:1690,x:1620,f:()=>{
   shadowE(1620,1688,248);
   x.fillStyle='rgba(104,76,140,.38)';x.beginPath();x.ellipse(1620,1656,250,88,0,0,7);x.fill();
   for(const[wx,wy,ww,wh]of[[1430,1668,150,150],[1660,1668,150,118],[1480,1588,110,84],[1690,1588,110,104]]){
@@ -12253,9 +12253,9 @@ function skyRuins1227(){return{y:1690,x:1620,f:()=>{
     const f=.5+.5*Math.sin(T*4.6+bx);
     x.fillStyle='rgba(205,165,255,.92)';x.beginPath();x.ellipse(bx,1652,15,28+9*f,0,0,7);x.fill();
     x.fillStyle='rgba(255,240,210,.98)';x.beginPath();x.ellipse(bx,1660,7,16+5*f,0,0,7);x.fill()}
-  if(dist(hero.x,hero.y,1620,1650)<980)label(1620,1438,'🏛 ویرانهٔ پل‌بانان آسمان','#e6ccff',20,true);
+  if(dist(hero.x,hero.y,1620,1650)<980)label(1620,1438,labelText,'#e6ccff',20,true);
 }}}
-function skyShrine1227(){return{y:500,x:430,f:()=>{
+function skyShrine1227(labelText='✦ زیارتگاه شکاف آسمان'){return{y:500,x:430,f:()=>{
   shadowE(430,498,228);
   x.fillStyle='rgba(104,76,140,.38)';x.beginPath();x.ellipse(430,468,230,80,0,0,7);x.fill();
   for(let k=0;k<10;k++){const a=k/10*Math.PI*2,
@@ -12281,9 +12281,9 @@ function skyShrine1227(){return{y:500,x:430,f:()=>{
   x.strokeStyle='rgba(230,205,255,.58)';x.lineWidth=3.4;
   for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?1:3);k++){const ph=(T*.4+k*.33)%1;
     x.beginPath();x.ellipse(430,336,28+ph*128,10+ph*40,0,0,7);x.stroke()}
-  if(dist(hero.x,hero.y,430,440)<980)label(430,202,'✦ زیارتگاه شکاف آسمان','#e6ccff',20,true);
+  if(dist(hero.x,hero.y,430,440)<980)label(430,202,labelText,'#e6ccff',20,true);
 }}}
-function skyWatch1227(){return{y:612,x:1620,f:()=>{
+function skyWatch1227(labelText='🛖 کلبهٔ دیده‌بانی شکاف'){return{y:612,x:1620,f:()=>{
   shadowE(1620,610,186);
   x.fillStyle='rgba(104,76,140,.36)';x.beginPath();x.ellipse(1620,580,188,64,0,0,7);x.fill();
   x.strokeStyle='#3a2c20';x.lineCap='round';x.lineWidth=17;
@@ -12309,7 +12309,7 @@ function skyWatch1227(){return{y:612,x:1620,f:()=>{
   x.strokeStyle='#6b4f34';x.lineWidth=9;
   for(const dx of[-28,28]){x.beginPath();x.moveTo(1620+dx,616);x.lineTo(1620+dx,420);x.stroke()}
   for(let py=450;py<612;py+=36){x.beginPath();x.moveTo(1592,py);x.lineTo(1648,py);x.stroke()}
-  if(dist(hero.x,hero.y,1620,500)<980)label(1620,52,'🛖 کلبهٔ دیده‌بانی شکاف','#e6ccff',20,true);
+  if(dist(hero.x,hero.y,1620,500)<980)label(1620,52,labelText,'#e6ccff',20,true);
 }}}
 function richSkyRiftDetail1227(cam){
   const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1227 FPS detail grid adapts */
@@ -12406,6 +12406,77 @@ AREAS.z10_1={solids(px,py){
   VENTS1227.forEach((v,k)=>ents.push(riftVent(v[0],v[1],k*1.9+2.2)));
   ents.push(skyCamp1227(),skyRuins1227(),skyShrine1227(),skyWatch1227());
  }};
+/* v1228 rich floating sky-city islands: bobbing island steps
+   kept; island-farers camp, broken-tower ruins, sky-city shrine
+   and island watch hut, dense sky pines, shard rocks, crown
+   crystals, rift lanterns and vents on the south/north shores as
+   separate depth entities with foundation, contact shadow and
+   exact footprint. Island centres and branch path centres stay
+   open; rift beside islands, vents and landmarks closed. Detail
+   and star ash view only for FPS. Main painted design
+   persistence, full exact monster bodies/name-shape, attached
+   plates and no transient simple reload preserved. */
+function richFloatingIslandsDetail1228(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1228 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1280]]);
+  ashPathStones(cam,[[1024,560],[1024,420]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[800,360],[900,340]]);ashPathStones(cam,[[1250,360],[1150,340]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+1228,gy/s+1238),px=gx+26+h*92,py=gy+28+hash(gy,gx+1228)*86;
+    if(py>630&&py<1250)continue; /* floating-island rift owns the torn sky */
+    if(h<.30){x.fillStyle='rgba(150,118,190,.42)';x.beginPath();
+      x.ellipse(px,py,66,24,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(230,205,255,.66)';x.lineWidth=2.8;x.lineCap='round';
+      x.beginPath();x.moveTo(px-48,py+6);x.quadraticCurveTo(px,py-14,px+48,py+4);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+10;
+        x.fillStyle=k%2?'#8d6fc0':'#e6ccff';x.beginPath();x.ellipse(mx,my,10,6,k,0,7);x.fill();
+        x.fillStyle='rgba(255,205,120,.9)';x.beginPath();x.arc(mx-3,my-3,2.2,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(120,92,160,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+      x.fillStyle='rgba(255,225,160,.95)';
+      for(let k=0;k<3;k++){x.beginPath();x.arc(px-14+k*14,py-38,3,0,7);x.fill()}
+    }else if(h<.68){x.fillStyle='rgba(90,70,120,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#57466b':'#8d6fc0';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='rgba(255,205,120,.55)';x.lineWidth=3;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(201,168,106,.92)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);x.closePath();x.fill();
+        x.fillStyle='rgba(255,240,210,.95)';x.beginPath();x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(230,205,255,.5)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* star motes, view only */
+    const px=vx+((hash(k,1228)*cam.viewW+T*(42+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,1238)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(230,205,255,.58)':'rgba(255,225,160,.92)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const TREES1228=[[220,320,.95],[360,240,.7],[620,240,.85],[820,240,.65],
+ [1240,240,.65],[1420,240,.85],[1880,180,.7],[240,560,.8],
+ [620,440,.7],[620,560,.7],[1420,560,.7],[1880,620,.8],
+ [260,1320,.65],[1790,1320,.65],[220,1420,.75],[1830,1420,.75],
+ [220,1560,.75],[1830,1560,.75],[220,1840,.85],[360,1840,.7],
+ [620,1840,.8],[820,1840,.7],[1240,1840,.7],[1420,1840,.75],
+ [1740,1840,.85],[1880,1760,.7]];
+const ROCKS1228=[[300,1320,.6],[1740,1320,.6],[300,1500,.6],[1740,1500,.6],
+ [900,1840,.55],[1160,1840,.55],[760,360,.55],[1290,360,.55],
+ [420,1320,.55],[1630,1320,.6],[640,1760,.5],[1410,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1228=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1280],[1170,1280],[880,560],[1170,560],[360,560],[1690,620],
+ [460,620],[1600,620]];
+const CRYSTALS1228=[[560,560,.95],[1430,560,.9],[560,1470,.85],
+ [1500,1490,.95],[300,600,.85],[1750,620,.85],[300,1240,.7],[1750,1240,.7]];
+const CRATE1228=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const VENTS1228=[[620,1320],[1450,560],[520,1480],[1520,1480]];
 const STEP102=[[1024,1186],[896,1086],[1032,986],[890,886],[1016,786],[1024,690]];
 function floatingSteps(){const on=STEP102.some(p=>dist(hero.x,hero.y,p[0],p[1])<74);
   return{y:1240,x:1024,f:()=>{
@@ -12437,17 +12508,38 @@ const CRY102=[[300,1420,.95],[1748,1420,.9]];
 AREAS.z10_2={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
-  if(py>650&&py<1230&&!STEP102.some(p=>dist(px,py,p[0],p[1])<66))return true;
-  for(const t of ROCK102)if(dist(px,py,t[0],t[1])<54*t[2])return true;
-  for(const t of CRY102)if(dist(px,py,t[0],t[1])<46*t[2])return true;
+  if(py>650&&py<1230&&!STEP102.some(p=>dist(px,py,p[0],p[1])<66))return true; /* rift beside islands */
+  for(const t of TREES1228)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1228)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1228)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1228)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1228)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const v of VENTS1228)if(dist(px,py,v[0],v[1])<50)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#372842','rgba(96,70,132,.5)','rgba(68,52,90,.58)',
     (px,py)=>py>630&&py<1250);
-  riftBand(cam,640,1240,102);starAsh(cam,102);
-  ents.push(floatingSteps(),signPost(900,1330,'ویرانه‌های شهر آسمانی — روی جزیره‌ها بپر'),
-    signPost(1270,560,'جزیره‌های شناور ↘'));
-  ROCK102.forEach((t,k)=>ents.push(skyShardRock(t[0],t[1],t[2],k*2.3)));
-  CRY102.forEach((t,k)=>ents.push(crownCrystal(t[0],t[1],t[2],k*3.1+7)));
+  riftBand(cam,640,1240,102);richFloatingIslandsDetail1228(cam);starAsh(cam,102);
+  ents.push(floatingSteps(),
+    signPost(900,1330,'ویرانه‌های شهر آسمانی — روی جزیره‌ها بپر'),
+    signPost(1270,560,'جزیره‌های شناور ↘'),
+    signPost(760,1760,'اردوگاه جزیره‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ برج شکسته →'),
+    signPost(360,620,'زیارتگاه شهر آسمانی ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی جزیره‌ها ↑'));
+  TREES1228.forEach((t,k)=>ents.push(skyPine1227(t[0],t[1],t[2],k*1.37+1228)));
+  ROCKS1228.forEach((r,k)=>ents.push(skyShardRock(r[0],r[1],r[2],k+1238)));
+  CRYSTALS1228.forEach((c,k)=>ents.push(crownCrystal(c[0],c[1],c[2],k*2.5+102)));
+  LANTERNS1228.forEach((l,k)=>ents.push(riftLamp1227(l[0],l[1],k*1.7+228)));
+  CRATE1228.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  VENTS1228.forEach((v,k)=>ents.push(riftVent(v[0],v[1],k*1.9+2.3)));
+  ents.push(skyCamp1227('⛺ اردوگاه جزیره‌روان'),
+    skyRuins1227('🏛 ویرانهٔ برج شکسته'),
+    skyShrine1227('✦ زیارتگاه شهر آسمانی'),
+    skyWatch1227('🛖 کلبهٔ دیده‌بانی جزیره‌ها'));
  }};
 const CLIMB103=[[1024,1040],[812,896],[1046,756],[826,612],[1024,470]];
 function onClimb103(px,py){for(let k=0;k<CLIMB103.length-1;k++)

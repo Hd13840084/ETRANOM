@@ -399,6 +399,13 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,560],[1290,560],[800,300],[1250,300]];
       const home1227=homes1227[i%homes1227.length];
       cx=home1227[0];cy=home1227[1]}
+    if(r===10&&zi===2){/* v1228 floating-island homes on open
+        south and north shores, never rift, islands, sky pines,
+        shard rocks, crown crystals, lanterns, vents or landmarks */
+      const homes1228=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,560],[1290,560],[800,300],[1250,300]];
+      const home1228=homes1228[i%homes1228.length];
+      cx=home1228[0];cy=home1228[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

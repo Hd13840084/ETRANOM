@@ -59,24 +59,32 @@ function drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,sty
   if(ctx||typeof document==='undefined')
     return drawBodyBandsCore1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,style,ctx,groundDrop);
   const ph16=Math.round((((phase%1)+1)%1)*8)%8; /* v1193 8 phases: cache hits, FPS */
-  const leanQ1193=Math.round((lean||0)/6)*6,groundQ1193=Math.round((groundDrop||0)/4)*4;
+  /* v1228 live v1227 FPS4-8 measured root: exact dw/dh + ground/4 +
+     lean/6 fragmented the band cache (frame6 x phase8 x ground x size
+     per body), so first movement built a burst of 16-band canvases and
+     steady play kept rebuilding evicted ones. Size quantizes to 4px
+     (blit scales back to exact dw/dh), ground to 6, lean to 8. */
+  const qw1228=Math.max(8,Math.round(dw/4)*4),qh1228=Math.max(8,Math.round(dh/4)*4);
+  const leanQ1193=Math.round((lean||0)/8)*8,groundQ1193=Math.round((groundDrop||0)/6)*6;
   const key=(img.src||'')+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+
-    Math.round(dw)+'|'+Math.round(dh)+'|'+ph16+'|'+(moving?1:0)+
-    (run?1:0)+'|'+leanQ1193+'|'+style+'|'+groundQ1193; /* v1193 bob/lean quantized: cache no longer thrashes every frame */
+    qw1228+'|'+qh1228+'|'+ph16+'|'+(moving?1:0)+
+    (run?1:0)+'|'+leanQ1193+'|'+style+'|'+groundQ1193;
   let cv=_bodyBandCache1180.get(key);
-  if(cv){_bodyBandCache1180.delete(key);_bodyBandCache1180.set(key,cv)}
-  if(!cv){cv=document.createElement('canvas');
-    const pad=Math.ceil(dw*.16+Math.abs(lean||0)+8);
-    cv.width=Math.ceil(dw)+pad*2;
-    cv.height=Math.ceil(dh+(groundDrop||0))+10;cv._pad=pad;
+  const prof1228=window.__bandProfile1228||(window.__bandProfile1228={builds:0,hits:0});
+  if(cv){prof1228.hits++;_bodyBandCache1180.delete(key);_bodyBandCache1180.set(key,cv)}
+  if(!cv){prof1228.builds++;cv=document.createElement('canvas');
+    const pad=Math.ceil(qw1228*.16+Math.abs(leanQ1193)+8);
+    cv.width=Math.ceil(qw1228)+pad*2;
+    cv.height=Math.ceil(qh1228+groundQ1193)+10;cv._pad=pad;cv._qw=qw1228;cv._qh=qh1228;
     const g=cv.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    drawBodyBandsCore1180(img,sx,sy,sw,sh,pad,5,dw,dh,ph16/8,
+    drawBodyBandsCore1180(img,sx,sy,sw,sh,pad,5,qw1228,qh1228,ph16/8,
       moving,run,leanQ1193,style,g,groundQ1193);
-    while(_bodyBandCache1180.size>=512) /* v1189 cache held 192: 13 monsters x 16 phases thrashed it every frame, danger FPS 5-14; 768 keeps every visible body cached */
+    while(_bodyBandCache1180.size>=512)
       _bodyBandCache1180.delete(_bodyBandCache1180.keys().next().value);
     _bodyBandCache1180.set(key,cv)}
-  x.drawImage(cv,dx-cv._pad,dy-5);
+  x.drawImage(cv,dx-cv._pad*(dw/cv._qw),dy-5*(dh/cv._qh),
+    cv.width*(dw/cv._qw),cv.height*(dh/cv._qh));
   return bodyGait1180(phase,moving,run,dw);}
 function drawSpriteBands(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,amp,lean){
   drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,
@@ -343,8 +351,14 @@ drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
     drawBodyBands1180(img,sx,sy,sw,sh,-h/2+h*ix/cell,-h+h*iy/cell,h*sw/cell,h*sh/cell,
       ph,!!o.moving,!!o.running,0,'humanoid',null,bob||0)};
   const mix1122=Math.max(0,Math.min(1,o.mix||0));
-  band1122(idx,1-mix1122);
-  if(o.next!==undefined&&mix1122>0)band1122(o.next,mix1122); /* v1122 arm/leg in-between at frame change, no pop, no full ghost */
+  if(typeof perfScale!=='undefined'&&perfScale<.62&&o.next!==undefined){
+    /* v1228 under FPS pressure hero/NPC drew two alpha band canvases
+       every frame; nearest frame only, gait bands unchanged */
+    band1122(mix1122<.5?idx:o.next,1);
+  }else{
+    band1122(idx,1-mix1122);
+    if(o.next!==undefined&&mix1122>0)band1122(o.next,mix1122); /* v1122 arm/leg in-between at frame change, no pop, no full ghost */
+  }
   x.restore();x.globalAlpha=1};
 /* FPS stats: average, stable low (p10), worst drop, per scene */
 const fpsSamples=[];let fpsLastT=performance.now();
