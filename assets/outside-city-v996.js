@@ -6997,6 +6997,92 @@ v1022 Eron bridges still warped/unnatural, too few,
       else if(hit('act')&&doubleTap1088('interact:')){
         e.stopPropagation();e.preventDefault()}
     },true)}
+  /* v1091 exact double tap once for the remaining
+     one-shot choices, claims, quests, social actions
+     and settings: a fast second tap overwrote the
+     instant success toast with 'already active / not
+     ready / already claimed', consumed the NEXT pending
+     blessing/boon/relic or story choice, explored the
+     source ruins twice, sent a guild/party invite
+     twice, mounted the next trophy / claimed the next
+     mail / accepted the next echo challenge through a
+     shifted list index, or undid a sound/music/style
+     toggle and cycled zoom twice. One choice per
+     window where the identity itself can shift or the
+     next pending choice would be consumed; keyed by
+     the real quest/claim/person elsewhere. A real
+     repeat after the window still works instantly. */
+  wrapLocal1089('acceptQuest',id=>id);
+  wrapLocal1089('turnQuest',id=>id);
+  wrapLocal1089('acceptGuestErrand729',id=>id);
+  wrapLocal1089('turnGuestErrand729',id=>id);
+  wrapLocal1089('acceptOutsideErrand899',d=>d);
+  wrapLocal1089('turnOutsideErrand899',d=>d);
+  wrapLocal1089('acceptRegionChain867',r=>r);
+  wrapLocal1089('turnRegionChain867',r=>r);
+  wrapLocal1089('acceptSourceQuest830',()=>'');
+  wrapLocal1089('turnSourceQuest830',()=>'');
+  wrapLocal1089('claimAch',id=>id);
+  wrapLocal1089('claimMission',(k,w)=>k+':'+(w?1:0));
+  wrapLocal1089('claimDeepEvent869',()=>'');
+  /* list index shifts after the first tap: one per window */
+  wrapLocal1089('claimMailIdx',()=>'');
+  wrapLocal1089('echoAcceptIdx',()=>'');
+  wrapLocal1089('echoDeclineIdx',()=>'');
+  wrapLocal1089('echoCancelIdx',()=>'');
+  wrapLocal1089('mountAshHomeTrophy',()=>'');
+  wrapLocal1089('towerPick',()=>'');
+  /* one pending choice per window, never the next one */
+  wrapLocal1089('chooseBossOath887',()=>'');
+  wrapLocal1089('chooseCompanionPath888',()=>'');
+  wrapLocal1089('chooseDungeonBlessing884',()=>'');
+  wrapLocal1089('chooseMountTraining889',()=>'');
+  wrapLocal1089('chooseOutsideGarden901',()=>'');
+  wrapLocal1089('chooseProfessionPath890',()=>'');
+  wrapLocal1089('chooseRuinBoon886',()=>'');
+  wrapLocal1089('chooseTowerRelic885',()=>'');
+  wrapLocal1089('storyChoose',i=>i);
+  wrapLocal1089('pickSpec',()=>'');
+  wrapLocal1089('towerChangeJob',()=>'');
+  wrapLocal1089('createGuild',()=>'');
+  wrapLocal1089('inviteGrp',(k,id)=>k+':'+id);
+  wrapLocal1089('acceptGrp',k=>k);
+  wrapLocal1089('declineGrp',k=>k);
+  wrapLocal1089('kickGrp',(k,id)=>k+':'+id);
+  wrapLocal1089('leaveGrp',k=>k);
+  wrapLocal1089('deepStart',r=>r);
+  wrapLocal1089('deepWave',()=>'');
+  wrapLocal1089('deepAbandon',()=>'');
+  wrapLocal1089('deepHidden',()=>'');
+  wrapLocal1089('sourceDungeonStart830',id=>id);
+  wrapLocal1089('sourceDungeonWave830',()=>'');
+  wrapLocal1089('sourceDungeonAbandon830',()=>'');
+  wrapLocal1089('sourceRuins830',()=>'');
+  wrapLocal1089('sourceTower830',()=>'');
+  wrapLocal1089('mirrorFight',()=>'');
+  wrapLocal1089('towerFight',()=>'');
+  wrapLocal1089('startTraining',()=>'');
+  wrapLocal1089('trainEchoSoldiers',n=>n);
+  wrapLocal1089('guildHallDefense',()=>'');
+  wrapLocal1089('gardenAshHome',()=>'');
+  wrapLocal1089('restAshHome',()=>'');
+  wrapLocal1089('equipMount',k=>k);
+  wrapLocal1089('equipSourceItem828',id=>id);
+  wrapLocal1089('upgradeHouse',()=>'');
+  wrapLocal1089('renameCompanion',()=>'');
+  wrapLocal1089('setDifficulty',k=>k);
+  wrapLocal1089('toggleHeroStyle',()=>'');
+  wrapLocal1089('toggleSound',()=>'');
+  wrapLocal1089('toggleAudioMusic',()=>'');
+  wrapLocal1089('toggleAudioSfx',()=>'');
+  wrapLocal1089('setAudioVolume',d=>d);
+  wrapLocal1089('audioPreview',()=>'');
+  wrapLocal1089('cycleZoom',()=>'');
+  /* keyboard / fresh-button interact resolves window
+     at call time and shares the HUD capture key */
+  wrapLocal1089('interact',()=>'');
+  wrapLocal1089('enterBossRoom',(r,zi,kind)=>r+':'+zi+':'+kind);
+  wrapLocal1089('enterOwnHouse894',()=>'');
   const owned1087=item=>{
     if(typeof S==='undefined'||!item)return 0;
     if(item==='skin')return S.skin||0;
@@ -9266,6 +9352,17 @@ window.__v1090={
   coinsOnce1090:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1090:true};
+window.__v1091={
+  exactDoubleTapOnceChoicesClaimsQuests1091:true,
+  successToastNotOverwrittenBySecondTap1091:true,
+  nextPendingChoiceNeverConsumed1091:true,
+  shiftedIndexOnePerWindow1091:true,
+  socialInviteOnce1091:true,
+  settingsToggleNotUndone1091:true,
+  realRepeatAfterWindowStillInstant1091:true,
+  coinsOnce1091:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1091:true};
 window.__v1088={
   exactDoubleTapJoinsOneInstantAction1088:true,
   homeGuildMailBossHouseDoubleTapOnce1088:true,
