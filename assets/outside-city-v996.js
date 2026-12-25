@@ -8866,3 +8866,12 @@ window.__v1080={
   coinsOnce1080:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1080:true};
+window.__v1081={
+  profileStampWinsOverStaleCloud1081:true,
+  emptySaveStampNeverErases1081:true,
+  basicProfileReadKeepsStamp1081:true,
+  stampCaptureRetriesBeforeDelete1081:true,
+  rpcCreateStampCaptureRetries1081:true,
+  coinsOnce1081:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1081:true};
