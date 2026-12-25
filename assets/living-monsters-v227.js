@@ -611,7 +611,7 @@ solidAt=function(px,py){if(scene==='bossroom'){
   return outside||(bossRoom&&dist(px,py,bossRoom.x,bossRoom.y)<74)||
     placeNpcs().some(n=>dist(px,py,n.x,n.y)<21)} /* v829 arena ring only, undrawn props not solid */
   return _solidAt227(px,py)}; /* v675 guard body */
-moveHero=function(dt){_moveHero227(dt);updateLiving(dt);updateBossRoom(dt)};
+let _livAcc1241=0;moveHero=function(dt){_moveHero227(dt);_livAcc1241+=dt;if(_livAcc1241>=1/60){updateLiving(_livAcc1241);updateBossRoom(_livAcc1241);_livAcc1241=0}}; /* v1241 item10/FPS: collision substeps ran whole monster loop 2-4x per sim step; coalesce to 60Hz accumulated dt, real-time speed kept */
 findNear=function(){const i=sceneInfo();
   if(scene==='bossroom'&&bossRoom){const d=dist(hero.x,hero.y,1024,1740) /* v851 trigger on drawn exit door */;
     const g=placeNpcs()[0],gd=g?dist(hero.x,hero.y,g.x,g.y):1e9;

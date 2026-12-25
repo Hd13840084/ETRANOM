@@ -1,0 +1,40 @@
+import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8');
+const danger=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
+const living=fs.readFileSync('assets/living-monsters-v227.js','utf8');
+const collision=fs.readFileSync('assets/collision-precise-v274.js','utf8');
+const outside=fs.readFileSync('assets/outside-city-v996.js','utf8');
+let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
+ok(idx.includes('content="2026-12-25-etranom-v1241"'),'meta v1241');
+ok(idx.includes("BUILD='2026-12-25-etranom-v1241'"),'BUILD v1241');
+ok((idx.match(/\?v=1241/g)||[]).length===142,'142 assets ?v=1241');
+ok(!idx.includes('?v=1240'),'no stale assets');
+/* item10 movement/collision/camera/bridges/water/fences/buildings */
+ok(collision.includes('colEllipse(px,py,F.x,F.y,F.rx,F.ry)'),'fountain basin only solid, ring around open');
+ok(collision.includes('Math.abs(px-b.x)<44&&py>b.y+14'),'building entrance notch open');
+ok(collision.includes("scene==='in'"),'interior collision present');
+ok(danger.includes('px<64||px>1984||py<240||py>1980'),'danger bounds solid, no void walk');
+ok(danger.includes('Math.abs(px-1024)<70&&py>360&&py<1740'),'danger path/bridge corridor open');
+ok(danger.includes('skySolid1233(px,py)'),'sky collision present');
+ok(outside.includes('BRIDGES1011'),'outside bridges present');
+ok(idx.includes('const pad=90'),'camera pad bounded, hero near centre');
+ok(idx.includes('heroPath1033')||fs.readFileSync('assets/map-root-v820.js','utf8').includes('heroPath1033'),'hero ground contact ring');
+/* FPS root live v1239 FPS1-8 t512 u280 */
+ok(danger.includes('__solidCache1241'),'solidAt per-frame memo diagnostic');
+ok(danger.includes("fk=(typeof _frame919!=='undefined'?_frame919:0)+'|'+scene"),'memo keyed frame+scene, never stale');
+ok(danger.includes('cache1241.size>4096'),'memo bounded');
+ok(idx.includes('frame._route1241'),'click route once per frame');
+ok(idx.includes('r+=18')&&idx.includes('a<16'),'depenetration bounded');
+ok(living.includes('_livAcc1241>=1/60'),'updateLiving coalesced 60Hz');
+/* preserved loading cap + sharpness */
+ok(idx.includes("_startFrame1240('watchdog-0.9s'),900"),'frame starts <=0.9s');
+ok((idx.match(/data-module1241=/g)||[]).length===142,'142 modules lazy inert tags');
+ok(!idx.includes('<script defer src="assets/'),'no defer module blocks DOMContentLoaded');
+ok(idx.includes('__modules1241done'),'module loader completion flag');
+ok(idx.includes('yield1241'),'loader yields between modules, progress paints');
+ok(idx.includes('window.__modules1241done&&solidAt(hero.x,hero.y)'),'restore exact place before modules');
+ok(idx.includes('scene=S.pscene;hero.x=S.px;hero.y=S.py'),'boot first frame at saved place');
+ok(idx.includes('now-frame._gateSince1240>4000'),'area gate cap preserved');
+ok(idx.includes('perfScale=.85'),'sharp start preserved');
+ok(danger.includes('grantSkyScroll1237'),'sky scroll preserved');
+console.log(fail?fail+' FAILURES':'ALL PASS');process.exit(fail?1:0);

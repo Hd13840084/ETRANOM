@@ -13185,6 +13185,7 @@ drawRegionScene=function(cam){
 solidAt=function(px,py){
   const a=AREAS[scene];
   if(!a)return prevSolid(px,py);
+  if(px<64||px>1984||py<240||py>1980)return true; /* v1241 item10: danger map bounds solid, hero cannot walk off plate edge into void (gate y410, entrance y~1760 stay open) */
   if(dist(px,py,BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1])<54)
     return true; /* v1180 hero never stands on mini-boss gate roof */
   if(Math.abs(px-1024)<70&&py>360&&py<1740)return false;
@@ -15850,5 +15851,40 @@ window.__skyLayouts1236={regions:[5,6],areas:8,totalAreas:24,
   hiddenBossArena:true,secretBoss:'پادشاه پنهان آسمان',
   secretBossLevel:100,balanceLevelRange:[60,100],
   remainingRegions:[],item4RepoComplete:true,
+  extraButton:false,newSql:false};
+})();
+
+/* ===== v1241 item10 movement/collision/camera + FPS root =====
+   Live v1239: no loading stuck, movement/resources ok, FPS1-8
+   t up to 512 u280. Audit: 54 solidAt wrappers chain; click
+   routing + depenetration + substeps multiplied probes per
+   frame. Per-frame memo: same scene+frame+1px cell answered
+   once; NPC/guest/monster bodies move between frames, so the
+   cache never outlives one frame and footprints stay exact. */
+(function(){
+'use strict';
+const prevSolid1241=solidAt;
+let cache1241=new Map(),key1241='';
+solidAt=function(px,py){
+  const fk=(typeof _frame919!=='undefined'?_frame919:0)+'|'+scene;
+  if(fk!==key1241){key1241=fk;cache1241.clear()}
+  const k=Math.round(px)+','+Math.round(py);
+  let v=cache1241.get(k);
+  if(v===undefined){
+    v=!!prevSolid1241(px,py);
+    if(cache1241.size>4096)cache1241.clear();
+    cache1241.set(k,v);
+    const d=window.__solidCache1241||(window.__solidCache1241={hits:0,misses:0});
+    d.misses++;
+  }else{
+    const d=window.__solidCache1241||(window.__solidCache1241={hits:0,misses:0});
+    d.hits++;
+  }
+  return v;
+};
+window.__movement1241={item10:true,solidMemoPerFrame:true,
+  clickRouteOncePerFrame:true,depenetrationBounded:true,
+  updateLivingCoalesced60Hz:true,dangerBoundsSolid:true,
+  bridgesWaterFencesPreserved:true,loadingCapPreserved:true,
   extraButton:false,newSql:false};
 })();
