@@ -472,6 +472,7 @@
     let l=labelPool1041[labelQueue.length];
     if(!l){l={};labelPool1041.push(l)}
     l.px=px;l.py=py;l.text=text;l.acc=acc;l.size=size||19;
+    l.noStack=!!noStack; /* v1118 body plate: exact or hide in flush, never clamp-shifted */
     l.d=dist(px,py,hero.x,hero.y);labelQueue.push(l)}; /* v1041 pooled city labels: fresh objects + filter/slice every frame cost city FPS */
   const labelWidth905=new Map();
   const labelSpriteCache1047=new Map();
@@ -525,7 +526,8 @@
       labelQueue[write1041++]=l}
     labelQueue.length=write1041;
     labelQueue.sort((a,b)=>(b.text===heroName)-(a.text===heroName)||
-      (b.size>=24)-(a.size>=24)||a.d-b.d); /* v945 hero, signs, nearest bodies first */
+      (b.noStack?1:0)-(a.noStack?1:0)||
+      (b.size>=24)-(a.size>=24)||a.d-b.d); /* v1118 hero, then body plates nearest-first exact-or-hide, then signs shift/hide; a sign never claims a body plate's row (v945 order let signs hide bodies) */
     const items=labelQueue;
     items.length=Math.min(items.length,
       (typeof perfScale!=='undefined'&&perfScale<.62)?8:16);
@@ -565,7 +567,9 @@
          The hero plate is never clamped here either. */
       const cx945=isHero?sx:Math.max(w/2+4,Math.min(W-w/2-4,sx));
       const cy945=isHero?sy:Math.max(h+4,Math.min(H-8,sy));
-      if(!isHero&&(Math.abs(cx945-sx)>44||Math.abs(cy945-sy)>44||
+      if(!isHero&&((l.noStack?
+        (Math.abs(cx945-sx)>2||Math.abs(cy945-sy)>2):
+        (Math.abs(cx945-sx)>44||Math.abs(cy945-sy)>44))||
         placed.some(p=>Math.abs(p.sx-cx945)<(p.w+w)/2+4&&
           Math.abs(p.sy-cy945)<(p.h+h)/2+3))){
         x.restore();continue}

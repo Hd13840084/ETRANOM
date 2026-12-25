@@ -715,6 +715,27 @@ v1022 Eron bridges still warped/unnatural, too few,
      or hides around the body plate instead. */
   let deferBanners1117=false;
   const bannerQueue1117=[];
+  /* v1118 body-plate displacement root, live v1117: Niloofar
+     floated ~90-100 screen px above her head and right of her
+     body while Kourosh sat near his, plates stair-stepped, no
+     banner near. Two paths remained after v1116/v1117:
+     (a) body-vs-body stack in depth order shifted the south
+     NPC one row (-44 world = ~68 screen px at desktop zoom)
+     because the collision box used SCREEN-pixel plate width
+     and a 42px row height in WORLD coords unscaled by zoom
+     -- anchors 38 world px apart (neighbour/keeper) collided
+     in the box while their screen plates (59px apart, 26px
+     tall) never overlap; (b) map-root flushLabels then
+     clamp-shifted the queued plate up to 44 screen px.
+     Now: collision boxes are zoom-scaled, body plates are
+     deferred during the entity pass and placed nearest-first
+     at the exact measured-head anchor or hidden that frame
+     (never shifted sideways/up), signs/banners after them
+     shift or hide, and flush never clamp-shifts a body. */
+  let labelZoom1118=1;
+  let deferBody1118=false;
+  const bodyQueue1118=[];
+  const signQueue1118=[];
   const labelBoxPool1041=[];
   function pushLabelBox1041(px,py,w){ /* v1041 pooled label boxes: a fresh [x,y,w] per sign per frame was outside FPS garbage */
     let b=labelBoxPool1041[labelBoxes1018.length];
@@ -802,14 +823,15 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(!isHero1105&&((py<safeTop1105&&cand1105-py>64)||
         (py>safeBot1105&&py-cand1105>64)))continue;
       if(!labelBoxes1018.some(b=>
-        Math.abs(b[0]-lx1028)<(b[2]+spr.c.width)/2+8&&
-        Math.abs(b[1]-cand1105)<42)){
+        Math.abs(b[0]-lx1028)<(b[2]+
+          spr.c.width/labelZoom1118)/2+8/labelZoom1118&&
+        Math.abs(b[1]-cand1105)<40/labelZoom1118)){
         ly=cand1105;free1028=true;break}
     }
     if(!free1028&&!isHero1105)return false;
     if(!free1028&&viewBox1028)ly=Math.max(viewBox1028[2]+54,
       Math.min(viewBox1028[3]-8,ly));
-    pushLabelBox1041(lx1028,ly,spr.c.width);
+    pushLabelBox1041(lx1028,ly,spr.c.width/labelZoom1118);
     const alpha1034=x.globalAlpha;x.globalAlpha=1;
     x.drawImage(spr.c,lx1028-spr.c.width/2,
       ly-(spr.fs||fs)*1.24-4);
@@ -828,8 +850,57 @@ v1022 Eron bridges still warped/unnatural, too few,
       return[hero.x,hero.y-100]; /* v1110 seated on the head, see index drawHero */
     return[px,py];
   }
+  let prevLabel1028=null;
+  function placeLabel1118(px,py,text,acc,size,noStack){
+    /* v1118 exact-or-hide for body plates, shift-or-hide for
+       signs; collision box zoom-scaled so screen plates that
+       do not overlap never collide in world coords */
+    const fs1105=size||25;
+    let w1105=Math.min(560,text.length*fs1105*.62+fs1105);
+    try{
+      if(typeof x!=='undefined'&&x.measureText){
+        const oldFont1105=x.font;
+        x.font='800 '+fs1105+'px Vazirmatn,Tahoma';
+        w1105=Math.min(560,x.measureText(text).width+
+          fs1105*1.05);
+        x.font=oldFont1105;
+      }
+    }catch(e){}
+    const safeTop1105=viewBox1028?viewBox1028[2]+150:-1e9;
+    const safeBot1105=viewBox1028?viewBox1028[3]-132:1e9;
+    const wW1118=w1105/labelZoom1118;
+    for(const off1105 of(noStack?[0]:[0,-44,44,-88,88])){
+      const cand1105=py+off1105;
+      if(cand1105<safeTop1105||cand1105>safeBot1105)continue;
+      if((py<safeTop1105&&cand1105-py>64)||
+        (py>safeBot1105&&py-cand1105>64))continue;
+      if(!labelBoxes1018.some(b=>
+        Math.abs(b[0]-px)<(b[2]+wW1118)/2+8/labelZoom1118&&
+        Math.abs(b[1]-cand1105)<34/labelZoom1118)){
+        pushLabelBox1041(px,cand1105,wW1118);
+        return prevLabel1028(px,cand1105,text,acc,size,noStack);
+      }
+    }
+    return false; /* body plate hides this frame, never floats */
+  }
+  function flushBody1118(){
+    /* v1118 nearest body plate claims its exact head anchor
+       first (hero already reserved); a farther plate whose
+       exact row truly overlaps hides instead of stair-stepping
+       above its body; signs then shift or hide around them */
+    bodyQueue1118.sort((a,b)=>a[6]-b[6]);
+    for(const q1118 of bodyQueue1118)
+      try{placeLabel1118(q1118[0],q1118[1],q1118[2],q1118[3],
+        q1118[4],q1118[5])}catch(e){}
+    bodyQueue1118.length=0;
+    signQueue1118.sort((a,b)=>a[6]-b[6]);
+    for(const q1118 of signQueue1118)
+      try{placeLabel1118(q1118[0],q1118[1],q1118[2],q1118[3],
+        q1118[4],q1118[5])}catch(e){}
+    signQueue1118.length=0;
+  }
   if(typeof label==='function'){
-    const prevLabel1028=label;
+    prevLabel1028=label;
     label=function(px,py,text,acc,size,noStack){
       /* v1028 hero/NPC/cat name plates are queued in world
          coords while bodies ride the deck camber: lift the
@@ -848,43 +919,19 @@ v1022 Eron bridges still warped/unnatural, too few,
            boxes and safe band: shift to a free row or hide
            this frame; the hero name is already reserved at
            frame start and never hides. */
-        if(text!==heroName1028){
-          const fs1105=size||25;
-          let w1105=Math.min(560,text.length*fs1105*.62+
-            fs1105);
-          try{
-            if(typeof x!=='undefined'&&x.measureText){
-              const oldFont1105=x.font;
-              x.font='800 '+fs1105+'px Vazirmatn,Tahoma';
-              w1105=Math.min(560,x.measureText(text).width+
-                fs1105*1.05);
-              x.font=oldFont1105;
-            }
-          }catch(e){}
-          const safeTop1105=viewBox1028?
-            viewBox1028[2]+150:-1e9;
-          const safeBot1105=viewBox1028?
-            viewBox1028[3]-132:1e9;
-          let placed1105=false;
-          /* v1116 body plates (noStack) try the exact head
-             anchor, then one row up; never +44 onto the body
-             or +-88 detached from it -- if both rows collide
-             the plate hides this frame and returns as the
-             hero walks, instead of floating far from the NPC */
-          for(const off1105 of(noStack?[0,-44]:[0,-44,44,-88,88])){
-            const cand1105=py+off1105;
-            if(cand1105<safeTop1105||cand1105>safeBot1105)
-              continue;
-            if((py<safeTop1105&&cand1105-py>64)||
-              (py>safeBot1105&&py-cand1105>64))continue;
-            if(!labelBoxes1018.some(b=>
-              Math.abs(b[0]-px)<(b[2]+w1105)/2+8&&
-              Math.abs(b[1]-cand1105)<42)){
-              py=cand1105;placed1105=true;break}
-          }
-          if(!placed1105)return false;
-          pushLabelBox1041(px,py,w1105);
+        if(text!==heroName1028&&deferBody1118){
+          /* v1118 collect every non-hero plate during the
+             entity pass; placement order is priority, not
+             depth: body plates nearest-first exact-or-hide,
+             then signs shift-or-hide (flushBody1118) */
+          (noStack?bodyQueue1118:signQueue1118).push(
+            [px,py,text,acc,size,noStack,
+             typeof hero!=='undefined'?
+               Math.hypot(px-hero.x,py-hero.y):0]);
+          return true;
         }
+        if(text!==heroName1028)
+          return placeLabel1118(px,py,text,acc,size,noStack);
       }
       return prevLabel1028(px,py,text,acc,size,noStack);
     };
@@ -4158,8 +4205,14 @@ v1022 Eron bridges still warped/unnatural, too few,
     drawOutside=function(cam){
       if(scene!=='outside')return prevDraw996(cam);
       fixHero996();labelSeen999.clear();labelBoxes1018.length=0;
+      /* v1118 screen/world zoom for label collision boxes */
+      try{const cw1118=(x.canvas&&(x.canvas.clientWidth||
+        x.canvas.width/(typeof DPR!=='undefined'?DPR:1)))||0;
+        if(cw1118>0&&cam&&cam.viewW)
+          labelZoom1118=Math.max(.4,Math.min(2.5,cw1118/cam.viewW));
+      }catch(e){}
       /* v1031 hero name plate bypassed label999, so quarter label drew over it: reserve its row first */
-      pushLabelBox1041(hero.x,hero.y-100-bridgeLift1025(hero.x,hero.y),190);
+      pushLabelBox1041(hero.x,hero.y-100-bridgeLift1025(hero.x,hero.y),190/labelZoom1118);
       if(typeof entranceAnim!=='undefined'&&!entranceAnim&&
          typeof heroAlpha!=='undefined')heroAlpha=1;
       /* v1009 pill/minimap never disagree across a seam: sync
@@ -4183,6 +4236,8 @@ v1022 Eron bridges still warped/unnatural, too few,
       const ents=entities996({x:camX,y:camY,
         viewW:cam.viewW||1600,viewH:cam.viewH||1200});
       deferBanners1117=true;bannerQueue1117.length=0;
+      deferBody1118=true;bodyQueue1118.length=0;
+      signQueue1118.length=0;
       for(const e of ents){ /* v1040 save/restore per entity was outside FPS cost; every outside piece self-isolates, only clip-risk plaza pieces keep isolation */
         if(e.iso1040)x.save();
         try{e.f()}catch(err){}
@@ -4194,6 +4249,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       /* v1117 banners last: body plates already claimed
          their exact rows during the entity pass */
+      deferBody1118=false;flushBody1118();
       deferBanners1117=false;
       for(const b1117 of bannerQueue1117)
         try{label999(b1117[0],b1117[1],b1117[2],b1117[3],
@@ -9852,7 +9908,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
-window.__v1117={bodyPlatePriority1117:true,bannerDefersToBody1117:true,bannerShiftsOrHides1117:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1117:true};window.__v1116={npcPlateOnMeasuredHead1116:true,bodyPlateGluedOrHidden1116:true,bodyPlateStackCap1116:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1116:true};window.__v1115={minimapTextReadable1115:true,minimapTagPlate1115:true,minimapImportantTagsFirst1115:true,minimapTitleBigger1115:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1115:true};window.__v1114={entryPrewarm1114:true,outsidePlatesWarmAtBoot1114:true,chunkBuildStagger1114:true,oneChunkBuildPerFrame1114:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1114:true};window.__v1113={roadWashRoot1113:true,roadBaseWarm1113:true,roadTextureAlpha1113:true,cobblesOpaque1113:true,jointsDarkWide1113:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1113:true};window.__v1112={roadCobbleContrast1112:true,roadJointStrong1112:true,roadPebblesBig1112:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1112:true};window.__v1111={roadCobbleDetail1111:true,roadTwoToneWorn1111:true,roadPebbles1111:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1111:true};window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
+window.__v1118={bodyPlateExactOrHide1118:true,bodyPlateNearestFirst1118:true,labelBoxZoomScaled1118:true,flushNeverClampShiftsBody1118:true,npcHeadAnchorPerRow1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1118:true};window.__v1117={bodyPlatePriority1117:true,bannerDefersToBody1117:true,bannerShiftsOrHides1117:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1117:true};window.__v1116={npcPlateOnMeasuredHead1116:true,bodyPlateGluedOrHidden1116:true,bodyPlateStackCap1116:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1116:true};window.__v1115={minimapTextReadable1115:true,minimapTagPlate1115:true,minimapImportantTagsFirst1115:true,minimapTitleBigger1115:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1115:true};window.__v1114={entryPrewarm1114:true,outsidePlatesWarmAtBoot1114:true,chunkBuildStagger1114:true,oneChunkBuildPerFrame1114:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1114:true};window.__v1113={roadWashRoot1113:true,roadBaseWarm1113:true,roadTextureAlpha1113:true,cobblesOpaque1113:true,jointsDarkWide1113:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1113:true};window.__v1112={roadCobbleContrast1112:true,roadJointStrong1112:true,roadPebblesBig1112:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1112:true};window.__v1111={roadCobbleDetail1111:true,roadTwoToneWorn1111:true,roadPebbles1111:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1111:true};window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
 window.__v1107={thresholdRingFeetInside1107:true,noDetachedGoldRing1107:true,heroPlateOneAnchor1107:true,bodyRingNameSameFrame1107:true,interactRangeUnchanged1107:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1107:true};
 window.__v1106={thresholdRingOnlyAtEntrance1106:true,noDetachedRoadRing1106:true,destinationMarkerDot1106:true,interactRangeUnchanged1106:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1106:true};
 window.__v1105={labelSafeBand1105:true,bannerNeverOverHud1105:true,npcPlatesShareLabelStack1105:true,labelCollisionAfterClamp1105:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1105:true};
