@@ -105,7 +105,7 @@
      uses each rectangle's lower footprint, depth redraw uses its
      front strip, so hero/NPC go behind furniture instead of over
      a flat stretched photo. */
-  const PLATE_Y861=0,PLATE_H861=1760,SCALE861=136; /* v902 exact city geometry, body matches furniture/doors */
+  const PLATE_Y861=0,PLATE_H861=1760,SCALE861=148; /* v1174 near city 152 (was 136: hero/keeper/guest read small vs furniture); v902 exact city geometry */
   const GEO16={
     'grain-mill':{keeper:[.58,.60],guest:[.74,.80],solids:[[.02,.38,.34,.62],[.30,.18,.55,.45],[0,.62,.18,.92],[.62,.34,.76,.52]]},
     'grain-bakery':{keeper:[.52,.56],guest:[.68,.78],solids:[[.34,.12,.66,.42],[.70,.20,.98,.55],[.02,.38,.34,.66],[0,.66,.16,.90],[.40,.56,.64,.78],[.62,.70,.74,.86]]}, /* v871 bakery centre table + stool are solid, spawn never on shelf/table */
@@ -131,17 +131,25 @@
       if(((yi>v)!==(yj>v))&&(u<(xj-xi)*(v-yi)/(yj-yi)+xi))inside=!inside}
     return inside}
   const plateCache863={};
-  function roomPlate863(b){
+  function roomImg1174(b){
     if(!ROOM16[b.id])return null;
     if(!plateCache863[b.id])
       plateCache863[b.id]=loadPlate(new Image(),
         'assets/interiors/'+b.id+'.webp','high');
-    const img=plateCache863[b.id];
-    return plateReady(img)?img:null;
+    return plateCache863[b.id];
+  }
+  function roomPlate863(b){
+    const img=roomImg1174(b);
+    return img&&plateReady(img)?img:null;
   }
   const layoutCache721={};
   /* v858 preload every own sheet before entry; never show shared fallback */
-  setTimeout(()=>{for(const id in ROOM16)roomPlate863({id})},16000); /* v902 preload long after entry FPS settles; entrance warm loads own plate */ /* v863 preload all sixteen own plates like city */
+  /* v1174 paced preload: one own plate per 400ms from 3s (was all
+     sixteen at 16s, so a first entry before that drew a dark void
+     while the plate loaded; entrance warm also returned the shared
+     atlas, never the own plate). */
+  Object.keys(ROOM16).forEach((id,i)=>
+    setTimeout(()=>{const im=roomImg1174({id});if(im)plateReady(im)},3000+i*400));
   function layout721(b){
     if(layoutCache721[b.id])return layoutCache721[b.id];
     const id=ID[b.settlement],z=indoorSize();
@@ -231,14 +239,63 @@
     x.drawImage(clean.canvas,cx-w/2,baseline-h,w,h);
     x.restore();return true;
   }
+  /* v1174 living feature per building: own glow origin + particle
+     kind, so every room breathes differently (oven/forge embers,
+     herb sparkles, apiary gold motes, mine crystal glints...). */
+  const LIVE1174={
+    'grain-mill':[.18,.42,'255,214,140','dust'],'grain-bakery':[.50,.34,'255,150,60','ember'],
+    'grain-granary':[.55,.30,'255,220,150','dust'],'grain-farmhouse':[.30,.38,'255,160,80','ember'],
+    'grain-herbhouse':[.75,.45,'150,255,170','spark'],'grain-barn':[.50,.35,'255,215,150','dust'],
+    'root-hunters':[.52,.40,'255,160,80','ember'],'root-sawmill':[.68,.42,'255,220,160','dust'],
+    'root-carpenter':[.62,.30,'190,255,190','spark'],'root-apiary':[.30,.35,'255,205,80','spark'],
+    'root-herbalist':[.50,.62,'170,255,220','spark'],'iron-smelter':[.25,.55,'255,130,50','ember'],
+    'iron-mine':[.15,.75,'150,220,255','spark'],'iron-stonecutter':[.55,.45,'230,235,255','dust'],
+    'iron-hall':[.62,.62,'255,170,90','ember'],'iron-cartwright':[.50,.40,'255,190,100','ember']};
+  const backCache1174={};
+  function backdrop1174(b,im){
+    if(backCache1174[b.id])return backCache1174[b.id];
+    const c=document.createElement('canvas');c.width=352;c.height=440;
+    const g=c.getContext('2d');
+    g.filter='blur(18px) brightness(.55) saturate(1.15)';
+    g.drawImage(im,-40,-50,432,540);
+    backCache1174[b.id]=c;return c;
+  }
   function drawBack721(b,L){
-    const z=L.z,im=roomPlate863(b);
-    x.fillStyle='#1c1410';x.fillRect(0,0,z.w,1760);
-    if(im){ /* v883 own plate exact ratio, nothing over it; direct
-       draw avoids first-entry full-room canvas creation FPS drop */
+    const z=L.z,im=roomPlate863(b),id=L.id;
+    if(im){ /* v1174 own-room backdrop fills the isometric void
+       corners (was flat near-black); exact plate over it, nothing
+       over the plate itself */
       x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+      x.drawImage(backdrop1174(b,im),-160,-200,z.w+320,2160);
       x.drawImage(im,0,0,z.w,1760);
+    }else{ /* plate still loading: own settlement floor/wall tones,
+       never a black void */
+      const gr=x.createLinearGradient(0,0,0,1760);
+      gr.addColorStop(0,id.deep);gr.addColorStop(.55,id.floor);gr.addColorStop(1,id.deep);
+      x.fillStyle=gr;x.fillRect(0,0,z.w,1760);
+      x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=3;
+      for(let yy=760;yy<1760;yy+=92){x.beginPath();x.moveTo(0,yy);x.lineTo(z.w,yy+40);x.stroke()}
     }
+  }
+  function drawLive1174(b){
+    const lv=LIVE1174[b.id];if(!lv)return;
+    const cx=lv[0]*1408,cy=lv[1]*1760,rgb=lv[2],kind=lv[3];
+    const flick=.82+Math.sin(T*7+b.id.length)*.10+Math.sin(T*13.7)*.08;
+    const gr=x.createRadialGradient(cx,cy,10,cx,cy,300*flick);
+    gr.addColorStop(0,'rgba('+rgb+','+(kind==='ember'?.30:.20)+')');
+    gr.addColorStop(1,'rgba('+rgb+',0)');
+    x.save();x.globalCompositeOperation='lighter';x.fillStyle=gr;
+    x.beginPath();x.arc(cx,cy,300*flick,0,7);x.fill();
+    for(let i=0;i<14;i++){
+      const seed=(i*73+b.id.charCodeAt(2)*17)%97/97;
+      const ph=(T*(kind==='ember'?.14:.07)+seed)%1;
+      const px=cx+Math.sin(seed*40+T*(kind==='spark'?1.6:.7)+i)*120*(0.4+ph);
+      const py=cy+60-ph*(kind==='ember'?300:220);
+      const a=(1-ph)*.75;
+      x.fillStyle='rgba('+rgb+','+a+')';
+      x.beginPath();x.arc(px,py,kind==='dust'?2.4:3.2,0,7);x.fill();
+    }
+    x.restore();
   }
 
   function depthPiece861(b,r){
@@ -278,14 +335,14 @@
     ents.push({y:L.keeper[1],f:()=>{
       drawFrame(settlementNpcAnim,keeperF.idx,L.keeper[0],L.keeper[1],SCALE861,1,1,0,
         Math.sin(T*.45)*.004,{cols:19,cell:160,sway:Math.sin(T*.55)*.7});
-      label(L.keeper[0],L.keeper[1]-148,
+      label(L.keeper[0],L.keeper[1]-162,
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
     ents.push({y:gp.y,f:()=>{
       drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,SCALE861,gp.dir,1,0,
         gp.walking?.012*gp.dir:0,{cols:19,cell:160,phase:guestPhase,
           moving:gp.walking,sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
       const st=guestErrandState729(b);
-      label(gp.x,gp.y-148,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
+      label(gp.x,gp.y-162,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
     ents.push({y:hero.y,f:()=>{x.save();x.translate(hero.x,hero.y);x.scale(SCALE861/96,SCALE861/96);x.translate(-hero.x,-hero.y);drawHeroRing();drawHero(heroAlpha);x.restore()}}); /* v858 hero scale matches plate furniture */
     ents.push({y:compPos?compPos.y:hero.y+16,f:()=>{
@@ -308,6 +365,8 @@
     }});
     if(L.geo)for(const r of L.geo.solids)
       ents.push({y:py861(r[3]),f:()=>depthPiece861(b,r)});
+    const lv1174=LIVE1174[b.id];
+    if(lv1174)ents.push({y:lv1174[1]*1760+120,f:()=>drawLive1174(b)});
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>e.f());
     const pulse=5+Math.sin(T*5)*3;
     x.save();x.strokeStyle=near&&near.type==='exit'?'#ffe27a':'rgba(255,215,94,.62)';
@@ -326,7 +385,7 @@
   findNear=function(){
     if(scene==='in'&&curB&&curB.settlement&&!entranceAnim){
       const L=layout721(curB),g=guestPos721(curB);
-      if(hero.y>1500||dist(hero.x,hero.y,L.exit[0],1660)<210) /* v883 exit wins earlier, no delayed far walk */
+      if((hero.y>1580&&Math.abs(hero.x-L.exit[0])<240)||dist(hero.x,hero.y,L.exit[0],1660)<210) /* v1174 south keeper/guest talk wins over exit (was exit anywhere y>1500); exit still wins at its own door */
         return{type:'exit',tx:L.exit[0],ty:1628,label:'⬇️ خروج از '+curB.name};
       const dk=dist(hero.x,hero.y,L.keeper[0],L.keeper[1]+92);
       const dg=dist(hero.x,hero.y,g.x,g.y);
@@ -348,7 +407,7 @@
   };
   const _interiorPhoto721=interiorPhoto;
   interiorPhoto=function(b){
-    if(b&&b.settlement)return atlas; /* flat settlement photo never loads */
+    if(b&&b.settlement)return roomImg1174(b); /* v1174 entrance warm loads the OWN plate (was shared atlas, so first entry was a dark void) */
     return _interiorPhoto721(b);
   };
   const _drawMini721=drawMini;
@@ -377,7 +436,7 @@
     m.strokeStyle='#fff';m.lineWidth=2;m.stroke();
     m.restore();
   };
-  window.__settlementInteriors721={applied:true,cleanExtraction847:true,distinct16v853:true,trulyDistinct16v856:true,rootFix858:true,aspectPreserved858:true,preload858:true,sharedFallbackDeleted858:true,geometry861:true,fullRoomGeometry883:true,directDepth883:true,animalOpenFloor883:true,fastExit883:true,cityMethod863:true,ownPlate863:true,gradientCoverDeleted863:true,plateY861:PLATE_Y861,scale861:SCALE861,geo16:GEO16,floor861:FLOOR861,room16:Object.keys(ROOM16).length,fullWallFloor854:true,heroRingDepth854:true,perBuildingCounterKeeperGuest:true,buildings:16,pieces:Object.keys(P).length,
+  window.__settlementInteriors721={applied:true,living1174:Object.keys(LIVE1174).length,ownPlateWarm1174:true,pacedPreload1174:true,backdrop1174:true,cleanExtraction847:true,distinct16v853:true,trulyDistinct16v856:true,rootFix858:true,aspectPreserved858:true,preload858:true,sharedFallbackDeleted858:true,geometry861:true,fullRoomGeometry883:true,directDepth883:true,animalOpenFloor883:true,fastExit883:true,cityMethod863:true,ownPlate863:true,gradientCoverDeleted863:true,plateY861:PLATE_Y861,scale861:SCALE861,geo16:GEO16,floor861:FLOOR861,room16:Object.keys(ROOM16).length,fullWallFloor854:true,heroRingDepth854:true,perBuildingCounterKeeperGuest:true,buildings:16,pieces:Object.keys(P).length,
     identities:['grainfield','rootwood','ironhollow'],flatPhotosDeleted:true,
     richCityV291Applied:false,layout:layout721,solid:solid721,guestPos:guestPos721};
 })();
