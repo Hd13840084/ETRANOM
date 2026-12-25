@@ -171,7 +171,7 @@
     const el=typeof document!=='undefined'?
       document.getElementById('panel'):null;
     if(typeof panelOpen!=='undefined'&&panelOpen&&el&&
-       el.querySelector&&el.querySelector('#clashClock964'))
+       el.querySelector&&el.querySelector('#buildClock964'))
       return; /* v964 panel tick announces + rerenders */
     toast('✅ سازنده مرحله '+fa(b.stage+1)+' از ۵ '+
       HOUSE_TYPES[b.type-1]+
@@ -203,7 +203,7 @@
       ')">'+t+'</button>';
     el.innerHTML=el.innerHTML.replace('</h2>',
       '</h2><div class="item">📐 <b>جایگذاری ساختمان در زمین</b>'+
-      ' — مثل ساخت‌وساز کلش، اول جای خانه را در زمینت انتخاب کن؛'+
+      ' — اول جای خانه را در زمینت انتخاب کن؛'+
       ' ساخت هر خانه ۵ مرحلهٔ دیداری دارد، مواد هر مرحله جداست و'+
       ' هر مرحله زمان ساخت خودش را دارد (از '+
       clock959(stageSeconds959(1,1))+' تا '+
@@ -258,7 +258,7 @@
       const el=document.getElementById('panel');
       const cur=typeof houseBuildState253==='function'?
         houseBuildState253():null;
-      const clock=el&&el.querySelector('#clashClock964');
+      const clock=el&&el.querySelector('#buildClock964');
       if(!panelOpen||!clock||!cur||cur.complete||
          cur.readyAt!==readyAt||cur.stage!==stage){
         clearInterval(buildTick964);buildTick964=0;return;
@@ -274,9 +274,9 @@
       const pct=Math.max(0,Math.min(100,Math.round(
         (1-rem/total)*100)));
       clock.textContent=clock959(rem);
-      const pctEl=el.querySelector('#clashPct964');
+      const pctEl=el.querySelector('#buildPct964');
       if(pctEl)pctEl.textContent=fa(pct)+'٪';
-      const bar=el.querySelector('#clashBar964');
+      const bar=el.querySelector('#buildBar964');
       if(bar)bar.style.width=pct+'%';
     },500);
   }
@@ -299,11 +299,11 @@
         'شرق زمین':'وسط زمین')+'</b> — زمان ساخت این مرحله: <b>'+
       clock959(total)+'</b>'+
       (b.readyAt?(rem>0?
-        '<br>⏳ در حال ساخت… مانده: <b id="clashClock964">'+
+        '<br>⏳ در حال ساخت… مانده: <b id="buildClock964">'+
         clock959(rem)+
-        '</b> — پیشرفت <span id="clashPct964">'+fa(pct)+'٪</span>'+
+        '</b> — پیشرفت <span id="buildPct964">'+fa(pct)+'٪</span>'+
         '<div style="height:12px;background:#2a2118;border-radius:6px;overflow:hidden">'+
-        '<div id="clashBar964" style="height:100%;width:'+pct+
+        '<div id="buildBar964" style="height:100%;width:'+pct+
         '%;background:linear-gradient(90deg,#d4af37,#ffd75e)"></div></div>'+
         'روی زمینت هم مرحله و شمارش معکوس دیده می‌شود؛'+
         ' می‌توانی بروی و برگردی.':
@@ -448,7 +448,7 @@
       houseBuildState253():null;
     if(!el||!b||!b.type||b.complete)return;
     el.innerHTML=el.innerHTML.replace('</h2>',
-      '</h2><div class="item">🛑 <b>لغو ساخت</b> — مثل کلش،'+
+      '</h2><div class="item">🛑 <b>لغو ساخت</b> —'+
       ' می‌توانی ساخت را متوقف کنی؛ مواد تحویل‌شدهٔ مرحلهٔ'+
       ' جاری کامل به کوله‌ات برمی‌گردد، زمان‌سنج و سازنده'+
       ' آزاد می‌شوند و خانهٔ ساخته‌شدهٔ قبلی سر جایش می‌ماند.'+

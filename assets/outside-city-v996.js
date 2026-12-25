@@ -1139,7 +1139,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const lx=px-r.x;
     for(const bx of BRIDGES1011){
       const g=bridgeGeom1011(bx);
-      if(Math.abs(lx-bx)<=g.rail) /* v1022 entry corner on the rail line is deck, not water */
+      if(Math.abs(lx-bx)<=g.half) /* v1179 deck exemption to drawn deck edge (half), not rail: corners beside rail ends were invisible water on drawn boards */
         return Math.abs(py-cy)<g.len/2;
     }
     return false;
@@ -6364,7 +6364,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const gate1008=wideGate1008?132:80;
     const frontY1020=q.y+(canalSide1020==='front'?170:250);
     const backY1020=q.y+(canalSide1020==='back'?-240:-360);
-    const seg=(x0,y0,x1,y1)=>segDist996(px,py,x0,y0,x1,y1)<256;
+    const seg=(x0,y0,x1,y1)=>segDist996(px,py,x0,y0,x1,y1)<144; /* v1179 radius12 = drawn post/rail face, was16 invisible band */
     /* v1039 collision edge = drawn gate-post inner edge:
        segment radius 16 used to eat 16px of the visible gate
        opening and read as an invisible fence at west bridge */
@@ -6374,14 +6374,14 @@ v1022 Eron bridges still warped/unnatural, too few,
        hero point passed through the drawn post. Segment now ends
        8px inside the post centre; opening = drawn inner edges. */
     const back1010=backGate1010?
-      seg(q.x-400,backY1020,q.x-140,backY1020)||
-      seg(q.x+140,backY1020,q.x+400,backY1020):
+      seg(q.x-400,backY1020,q.x-136,backY1020)||
+      seg(q.x+136,backY1020,q.x+400,backY1020): /* v1179 back gate opening = drawn post inner edges +-124 */
       seg(q.x-400,backY1020,q.x+400,backY1020);
     return back1010||
       seg(q.x-400,backY1020,q.x-400,frontY1020)||
       seg(q.x+400,backY1020,q.x+400,frontY1020)||
-      seg(q.x-400,frontY1020,q.x-gate1008+8,frontY1020)||
-      seg(q.x+gate1008-8,frontY1020,q.x+400,frontY1020);
+      seg(q.x-400,frontY1020,q.x-gate1008-2,frontY1020)||
+      seg(q.x+gate1008+2,frontY1020,q.x+400,frontY1020); /* v1179 front gate opening = drawn gate-post inner edges, no 14px invisible fence each side */
   }
   function bodySolid996(px,py,cx,base,w,h,ex){
     /* v1001 footprint only, city method: the old full-height
@@ -6427,7 +6427,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const r=rect996(d);
       for(const p of memo997('entrPlazaProps'+d,
         ()=>entranceProps996(d).concat(plazaProps996(d))))
-        if(fenceReady996()&&p.r>0&&Math.abs(px-p.x)<90&&
+        if(p.r>0 /* v1179 fallback prop is drawn before atlas, so its footprint collides too */&&Math.abs(px-p.x)<90&&
            Math.abs(py-p.y)<90&&dist(px,py,p.x,p.y)<p.r)
           return true;
       const plaza=plaza996(d);
@@ -6435,7 +6435,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         return true;
       for(const q of quartersNear996(d,py)){
         for(const p of props996(d,q))
-          if(fenceReady996()&&p.r>0&&Math.abs(px-p.x)<90&&
+          if(p.r>0 /* v1179 fallback prop is drawn before atlas, so its footprint collides too */&&Math.abs(px-p.x)<90&&
              Math.abs(py-p.y)<90&&
              dist(px,py,p.x,p.y)<p.r)return true;
         const a=hall996(d,q);
@@ -6457,8 +6457,15 @@ v1022 Eron bridges still warped/unnatural, too few,
                q3Solid1020?'front':q4Solid1020?'back':null))
               return true;
             const st=plotState996(d,pp);
+            if(st.type<=0){ /* v1179 empty-plot sign posts solid where drawn, board path beside open */
+              const signDy1179=q3Solid1020?96:196;
+              if(((px>pos.x+138&&px<pos.x+149)||
+                  (px>pos.x+192&&px<pos.x+203))&&
+                 py>pos.y+signDy1179+28&&
+                 py<pos.y+signDy1179+90)return true;
+            }
             for(const pr of yardProps1002(d,pp,pos,st.type>0))
-              if(fenceReady996()&&pr.r>0&&Math.abs(px-pr.x)<90&&
+              if(pr.r>0 /* v1179 yard fallback drawn, footprint collides */&&Math.abs(px-pr.x)<90&&
                  Math.abs(py-pr.y)<90&&
                  dist(px,py,pr.x,pr.y)<pr.r)return true;
             if(st.type>0){
@@ -6623,6 +6630,56 @@ v1022 Eron bridges still warped/unnatural, too few,
     };
   }
 
+  /* v1179 click on outside building body/roof goes to its
+     entrance front (city method), never spiral-retargets
+     behind the body onto the roof band; water/fence clicks
+     keep nearest-free retarget, deck click stays deck. */
+  if(typeof freeTarget552==='function'){
+    const prevFree1179=freeTarget552;
+    freeTarget552=function(px,py){
+      if(typeof scene==='undefined'||scene!=='outside')
+        return prevFree1179(px,py);
+      const bodies1179=[];
+      for(const d1179 of nearDistricts996(px,py,900))
+        for(let q1179=1;q1179<=5;q1179++){
+          const a1179=hall996(d1179,q1179);
+          bodies1179.push([a1179.x,a1179.baseY,a1179.w,
+            a1179.h,a1179.ring.x,a1179.ring.y+54]);
+          if(typeof canonicalPlots959==='function')
+            for(const pp1179 of canonicalPlots959(d1179)){
+              const pos1179=plotPos996(d1179,pp1179);
+              if(Math.abs(pos1179.y-
+                 (rect996(d1179).y+CENTERS[q1179-1]))>1)continue;
+              const st1179=plotState996(d1179,pp1179);
+              if(st1179.type>0){
+                const geo1179=geom996(st1179.type);
+                const cx1179=pos1179.x+st1179.place;
+                bodies1179.push([cx1179,pos1179.y+36,geo1179.w,
+                  geo1179.h,
+                  cx1179+(geo1179.entrance-.5)*geo1179.w,
+                  pos1179.y+88]);
+              }
+            }
+        }
+      bodies1179.push([W/2-830,H-1080,geom996(13).w,
+        geom996(13).h,W/2-830+(geom996(13).entrance-.5)*
+        geom996(13).w,H-1080+54]);
+      bodies1179.push([W/2+820,H-1080,geom996(14).w,
+        geom996(14).h,W/2+820+(geom996(14).entrance-.5)*
+        geom996(14).w,H-1080+54]);
+      bodies1179.push([W/2,H-400,geom996(16).w,geom996(16).h,
+        W/2,H-400+54]);
+      for(const b1179 of bodies1179)
+        if(Math.abs(px-b1179[0])<b1179[2]/2&&
+           py>b1179[1]-b1179[3]&&py<b1179[1]+64){
+          for(const dy1179 of[0,54,110,180])
+            if(!solid996(b1179[4],b1179[5]+dy1179))
+              return{x:b1179[4],y:b1179[5]+dy1179};
+          return{x:b1179[4],y:b1179[5]};
+        }
+      return prevFree1179(px,py);
+    };
+  }
   /* v1028 click route on current truth only: live click on
      deck made no move and plaza was unreachable because the
      straight line pushed a fence/hall/canal forever. Route
@@ -7549,12 +7606,11 @@ v1022 Eron bridges still warped/unnatural, too few,
         place(W/2+820,H-1080,'کارگاه','#ffb37a');
         place(W/2,H-420,'دروازه شهر','#9fe8ff');
         place(W/2,H/2,'میدان مرکزی','#9fe8ff');
-        if(WATER_DISTRICTS.has(d)){
-          const r=rect996(d);
-          /* v1027 every bridge a readable glyph, not one tiny
-             dot: twin rails across the canal, role by width */
+        for(const dd1179 of districts){ /* v1179 bridge glyphs in every district inside window, not only hero district at seams */
+          const r=rect996(dd1179);
           for(const bx of BRIDGES1011){
             const gx1027=X(r.x+bx),gy1027=Y(r.y+CANAL_Y);
+            if(gy1027<38||gy1027>222)continue;
             if(gx1027<16||gx1027>284)continue;
             const gw1027=bx===DW/2?7:(bx===1370||bx===2726)?5:4;
             m.strokeStyle='#ffe9a8';m.lineWidth=2.4;
@@ -7567,6 +7623,9 @@ v1022 Eron bridges still warped/unnatural, too few,
             m.beginPath();m.moveTo(gx1027,gy1027-9);
             m.lineTo(gx1027,gy1027+9);m.stroke();
           }
+        }
+        if(WATER_DISTRICTS.has(d)){
+          const r=rect996(d);
           const nearBx=BRIDGES1011.reduce((a,b)=>
             Math.abs(hero.x-(r.x+b))<Math.abs(hero.x-(r.x+a))?b:a);
           place(r.x+nearBx,r.y+CANAL_Y,
