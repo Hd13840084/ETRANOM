@@ -98,98 +98,13 @@
       if(amt>10000000)return toast('پیشنهاد حراج حداکثر 🪙 ۱۰٬۰۰۰٬۰۰۰ است.');
       return _mktBid776(id)};
   }
-  /* v1075 active fresh-start path: this override, not the
-     index fallback, is what actually runs. It used to skip
-     the server entirely when the SDK had not landed, clear
-     only the primary local save and reload as if deletion
-     had succeeded -- the cloud hero then came straight
-     back, and it never published the v1073 cross-tab
-     invalidation or cleared backup/pending records. Now
-     the escrow-safe v776 RPC runs through the SDK or
-     directly with the same account's live session; local
-     state is cleared only after the server confirms. */
-  doResetSave=async function(){
-    const uid517=window.__freshStartOwner517||
-      (currentUser&&currentUser.id);
-    if(!uid517||!currentUser||currentUser.id!==uid517){
-      window.__etranomFreshStart=false;
-      return toast('حساب عوض شد؛ شروع تازه روی حساب تازه اجرا نشد.')}
-    openPanel('<h2>🗑️ در حال حذف…</h2><div class="item">صبر کن.</div>');
-    window.__etranomFreshStart=true;clearTimeout(saveT);
-    try{
-      clearTimeout(saveBackupT1050);saveBackupT1050=0;
-      saveBackupRaw1050='';
-      if(saveIdle1048&&typeof cancelIdleCallback==='function')
-        cancelIdleCallback(saveIdle1048);
-      saveIdle1048=0;
-    }catch(e){}
-    try{
-      clearTimeout(cloudSaveTimer);
-      let ses1075=typeof cachedSession1030==='function'?
-        cachedSession1030():null;
-      if(ses1075&&ses1075.user&&ses1075.user.id!==uid517)
-        throw new Error('حساب عوض شد؛ شروع تازه اجرا نشد.');
-      const live1075=ses=>!!(ses&&ses.access_token&&
-        ses.user&&ses.user.id===uid517&&
-        (!ses.expires_at||ses.expires_at*1000>Date.now()+5000));
-      if(!live1075(ses1075)&&window.__etranomRefresh1030){
-        await window.__etranomRefresh1030();
-        ses1075=typeof cachedSession1030==='function'?
-          cachedSession1030():null;
-        if(ses1075&&ses1075.user&&ses1075.user.id!==uid517)
-          throw new Error('حساب عوض شد؛ شروع تازه اجرا نشد.');
-      }
-      if(!currentUser||currentUser.id!==uid517)
-        throw new Error('حساب عوض شد؛ شروع تازه اجرا نشد.');
-      if(supabase){
-        const {error}=await supabase.rpc(
-          'etranom_fresh_start_v776');
-        if(error)throw error;
-      }else if(typeof directRpc1041==='function'&&
-               live1075(ses1075)){
-        await directRpc1041('etranom_fresh_start_v776',{});
-      }else{
-        throw new Error('اتصال سرور آماده نیست؛ چیزی پاک نشد.');
-      }
-      /* Server deletion landed for uid517. Publish the
-         cross-tab invalidation even if this tab switched
-         account meanwhile, but never clear the new
-         account's local hero or reload it away. */
-      try{localStorage.setItem('etranom-fresh-start-1073',
-        JSON.stringify({uid:uid517,at:Date.now()}))}catch(e){}
-      if(!currentUser||currentUser.id!==uid517){
-        window.__etranomFreshStart=false;
-        return toast('حساب عوض شد؛ قهرمان حساب قبلی حذف شد و حساب تازه دست نخورد.')}
-      if(supabase&&presenceChannel)
-        await supabase.removeChannel(presenceChannel)
-          .catch(()=>{});
-      try{
-        localStorage.removeItem('etranom-ashcity-v118');
-        localStorage.removeItem(
-          'etranom-ashcity-v118-backup1050');
-        localStorage.removeItem('etranom-simple-v1');
-        localStorage.removeItem('etranom-pending-claim-1044');
-        localStorage.removeItem(
-          'etranom-pending-confirm-1062');
-        for(let i1075=localStorage.length-1;i1075>=0;i1075--){
-          const k1075=localStorage.key(i1075);
-          if(k1075&&k1075.startsWith(
-             'etranom-pending-confirm-1064:'))
-            localStorage.removeItem(k1075);
-        }
-      }catch(e){}
-      window.__instantPending1044=0;
-      location.reload();
-    }catch(e){
-      window.__etranomFreshStart=false;
-      openPanel('<h2>⚠️ حذف انجام نشد</h2><div class="item">حذف از Supabase انجام نشد؛ چیزی پاک نشد.<br>'+
-        escHtml(e.message||'')+'</div>'+closeBtn);
-      /* Dirty progress blocked during the attempt flushes
-         once the transition lease lifts. */
-      try{setTimeout(()=>{try{if(typeof save==='function')
-        save()}catch(_){}},0)}catch(_){}
-    }
-  };
+  /* v1076: this layer used to REPLACE doResetSave, discarding
+     the v299-v303+v517 drain/presence/owner chain wrapped around
+     the index function. The escrow-safe v776 delete now lives in
+     index itself; this layer only wraps the chain so in-flight
+     writes drain and presence stops before the delete runs. */
+  const _doResetSave776=doResetSave;
+  doResetSave=async function(){return _doResetSave776()};
   window.__auditFixes776={houseOfflineNoLocalAdvance:true,
     alreadyChosenNoDoubleCharge:true,serverPaidClaim:true,
     loadOutsideCoalesced:true,sharedFlushBeforeRpc:true,
@@ -197,6 +112,7 @@
     freshStartDirectWithoutSdk1075:true,
     freshStartPublishesInvalidation1075:true,
     freshStartClearsBackupPending1075:true,
+    freshStartDrainChainPreserved1076:true,
     sqlV776:'database/etranom-escrow-claim-v776.sql',
     richCityV291Applied:false,extraButton:false};
 })();

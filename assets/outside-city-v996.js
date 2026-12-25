@@ -8496,7 +8496,10 @@ v1022 Eron bridges still warped/unnatural, too few,
     const prev1072=window[name1072];
     window[name1072]=async function(...a1072){
       if(window.__accountTransition1071)
-        return prev1072(...a1072);
+        return null; /* v1076 root: a second transition in the
+           same tab (sign-out during fresh-start delete, double
+           fresh start) used to call prev directly, bypassing
+           mutual exclusion and racing the running delete */
       const other1072=read1072();
       if(other1072&&other1072.owner!==tab1072&&
          window.__accountTransitionActive1072())
@@ -8666,3 +8669,14 @@ window.__v1075={
   coinsOnce1075:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1075:true};
+
+/* v1076 marker (drain-chain restore lives in index+audit;
+   same-tab second-transition block in the v1072 wrapper) */
+window.__v1076={
+  freshStartDrainChainRestored1076:true,
+  inFlightWritesDrainBeforeDelete1076:true,
+  presenceStoppedBeforeDelete1076:true,
+  secondTransitionSameTabBlocked1076:true,
+  coinsOnce1076:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1076:true};
