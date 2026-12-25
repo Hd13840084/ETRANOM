@@ -3762,27 +3762,292 @@ function valleyBridge(){const on=Math.abs(hero.x-1024)<56&&hero.y>880&&hero.y<12
       x.beginPath();x.ellipse(hero.x+Math.sin(k*8+T*4)*34,hero.y+24+dy*.42,6,3.4,0,0,7);x.fill()}
     label(1024,800,'🌉 پل دره یخ‌زده','#dff4ff',19,true)}
  }}}
-const PINE31=[[320,520,1],[1720,500,.95],[380,1580,1.05],[1660,1600,1]];
-const ROCK31=[[620,640,1],[1430,650,.95],[560,1460,.9],[1500,1480,1]];
-const CRY31=[[760,760,.8],[1300,760,.8]];
+/* v1190 Frozen Gorge main environment: valley bridge towers and
+   chains kept; snow camp, gorge ruins, ice shrine and watch hut,
+   dense snow pines, iron rocks, crystals and lanterns as separate
+   depth entities with foundation, contact shadow and exact
+   footprint. Gorge beside the bridge, towers and landmark
+   footprints stay closed; bridge centre and branch paths open. */
+function richFrozenDetail1190(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1340]]);
+  ashPathStones(cam,[[1024,760],[1024,560],[1024,380]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
+  ashPathStones(cam,[[820,520],[700,460],[660,440]]);
+  ashPathStones(cam,[[1230,520],[1350,460],[1390,440]]);
+  ashPathStones(cam,[[760,1320],[560,1320],[380,1320]]);
+  ashPathStones(cam,[[1290,1320],[1500,1320],[1700,1320]]);
+  ashPathStones(cam,[[760,760],[560,760],[380,760]]);
+  ashPathStones(cam,[[1290,760],[1500,760],[1700,760]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+113,gy/s+127),px=gx+24+h*86,py=gy+26+hash(gy,gx+83)*82;
+    if(py>872&&py<1208)continue; /* frozen gorge owns this band */
+    if(h<.30){x.fillStyle='rgba(240,250,255,.88)';x.beginPath();
+      x.ellipse(px,py,64,24,h*3,0,7);x.fill();
+      x.fillStyle='rgba(196,220,238,.72)';x.beginPath();
+      x.ellipse(px-12,py+7,42,14,h*2,0,7);x.fill();
+      x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;
+      x.beginPath();x.ellipse(px,py-4,48,15,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+    }else if(h<.50){x.fillStyle='rgba(150,205,240,.46)';x.beginPath();
+      x.ellipse(px,py,58,24,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(235,250,255,.72)';x.lineWidth=2.6;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.moveTo(px-38+k*18,py+8-k*7);
+        x.lineTo(px-8+k*20,py-8+k*5);x.lineTo(px+24+k*12,py+4-k*6);x.stroke()}
+      x.fillStyle='rgba(255,255,255,.95)';
+      for(let k=0;k<4;k++){x.beginPath();
+        x.arc(px-30+k*20,py-10+hash(k,px)*18,2.4,0,7);x.fill()}
+    }else if(h<.68){x.fillStyle='rgba(92,108,124,.38)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#5d6874':'#7c8a96';
+        x.beginPath();x.ellipse(px-30+k*13,py+((k*17)%15)-7,9,5.5,k,0,7);x.fill();
+        x.fillStyle='#eef7fc';x.beginPath();
+        x.ellipse(px-30+k*13,py+((k*17)%15)-11,7,3.4,k,0,7);x.fill()}
+      x.strokeStyle='#b87333';x.lineWidth=4;x.lineCap='round';
+      for(let k=0;k<3;k++){x.beginPath();x.moveTo(px-34+k*26,py+8);
+        x.lineTo(px-12+k*26,py-12);x.stroke()}
+    }else if(h<.85){x.strokeStyle='rgba(92,140,140,.92)';x.lineWidth=3.2;x.lineCap='round';
+      for(let k=-4;k<=4;k++){const sway=Math.sin(T*1.8+px*.02+k)*5;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*11+sway,py-28,px+k*16+sway*1.6,py-50+Math.abs(k)*5);x.stroke();
+        x.fillStyle='#eaf8ff';x.beginPath();
+        x.arc(px+k*16+sway*1.6,py-53+Math.abs(k)*5,3.6,0,7);x.fill()}
+    }else{for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='#dfeef8';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-24-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(150,225,255,.9)';x.beginPath();
+        x.arc(mx,my-16-k*4,2.4,0,7);x.fill()}}
+   }
+  for(let k=0;k<30;k++){ /* wind-blown snow and ice motes */
+    const px=vx+((hash(k,163)*cam.viewW+T*(16+k%5*4))%(cam.viewW+80))-40;
+    const py=vy+((hash(k,167)*cam.viewH+Math.sin(T+k)*16)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(240,250,255,.55)':'rgba(170,225,255,.9)';
+    x.beginPath();x.arc(px,py,k%3?2.3:3,0,7);x.fill();}
+}
+function frozenCamp1190(){
+  return{y:1690,x:430,f:()=>{
+    shadowE(430,1688,244);
+    x.fillStyle='rgba(214,232,244,.52)';x.beginPath();
+    x.ellipse(430,1656,246,86,0,0,7);x.fill();
+    for(const[tx,ty,flip]of[[318,1612,1],[548,1602,-1]]){
+      shadowE(tx,ty+54,102);
+      x.fillStyle='#4a6076';x.beginPath();
+      x.moveTo(tx-102,ty+54);x.lineTo(tx,ty-116);x.lineTo(tx+102,ty+54);
+      x.closePath();x.fill();
+      x.fillStyle='#38506a';x.beginPath();
+      x.moveTo(tx,ty-116);x.lineTo(tx+102,ty+54);x.lineTo(tx+18,ty+54);
+      x.closePath();x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();
+      x.moveTo(tx-58,ty-52);x.lineTo(tx,ty-116);x.lineTo(tx+58,ty-52);
+      x.quadraticCurveTo(tx,ty-34,tx-58,ty-52);x.closePath();x.fill();
+      x.fillStyle='#101c28';x.beginPath();
+      x.moveTo(tx-33*flip,ty+54);x.lineTo(tx,ty-34);x.lineTo(tx+33*flip,ty+54);
+      x.closePath();x.fill();
+      x.strokeStyle='#3a2c20';x.lineWidth=6;x.lineCap='round';x.beginPath();
+      x.moveTo(tx,ty-116);x.lineTo(tx,ty-148);x.stroke();
+      const wave=Math.sin(T*3.4+tx)*7;
+      x.fillStyle='#3a7ca8';x.beginPath();x.moveTo(tx,ty-148);
+      x.quadraticCurveTo(tx+42*flip,ty-140+wave,tx+60*flip,ty-124+wave);
+      x.quadraticCurveTo(tx+28*flip,ty-118,tx,ty-114);x.closePath();x.fill();}
+    shadowE(430,1674,68);
+    x.fillStyle='#2c3844';x.beginPath();x.ellipse(430,1666,56,23,0,0,7);x.fill();
+    x.strokeStyle='#4c3624';x.lineCap='round';x.lineWidth=13;
+    for(const a of[.4,2.4,4.2]){x.beginPath();
+      x.moveTo(430+Math.cos(a)*33,1668+Math.sin(a)*11);
+      x.lineTo(430-Math.cos(a)*29,1662-Math.sin(a)*9);x.stroke()}
+    const f=.5+.5*Math.sin(T*5);
+    x.fillStyle='rgba(255,140,60,.95)';x.beginPath();
+    x.ellipse(430,1642,23,40+12*f,0,0,7);x.fill();
+    x.fillStyle='rgba(255,230,170,.98)';x.beginPath();
+    x.ellipse(430,1652,11,23+7*f,0,0,7);x.fill();
+    x.strokeStyle='#4c3624';x.lineWidth=16;
+    x.beginPath();x.moveTo(326,1718);x.lineTo(522,1728);x.stroke();
+    for(const[cx,cy]of[[226,1700],[640,1696]]){
+      shadowE(cx,cy+30,42);x.fillStyle='#6e5a38';x.fillRect(cx-34,cy-28,68,58);
+      x.fillStyle='#eef7fc';x.fillRect(cx-34,cy-34,68,10);
+      x.strokeStyle='#3d2c18';x.lineWidth=5;x.strokeRect(cx-34,cy-28,68,58);
+      x.beginPath();x.moveTo(cx-34,cy-28);x.lineTo(cx+34,cy+30);
+      x.moveTo(cx+34,cy-28);x.lineTo(cx-34,cy+30);x.stroke()}
+    for(const[cx,cy]of[[206,1628],[664,1596]]){
+      shadowE(cx,cy+36,36);x.fillStyle='#5d4a2e';x.beginPath();
+      x.ellipse(cx,cy,32,42,0,0,7);x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();x.ellipse(cx,cy-40,28,9,0,0,7);x.fill();
+      x.strokeStyle='#39434e';x.lineWidth=5;
+      x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
+      x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
+    if(dist(hero.x,hero.y,430,1650)<450)
+      label(430,1438,'⛺ اردوگاه درهٔ یخ‌زده','#dff4ff',20,true);
+  }};}
+function frozenShrine1190(){
+  return{y:500,x:430,f:()=>{
+    shadowE(430,498,228);
+    x.fillStyle='rgba(214,232,244,.48)';x.beginPath();
+    x.ellipse(430,468,230,80,0,0,7);x.fill();
+    for(let k=0;k<10;k++){const a=k/10*Math.PI*2,
+      px=430+Math.cos(a)*170,py=468+Math.sin(a)*55,h=72+((k*37)%52);
+      shadowE(px,py+8,33);x.fillStyle=k%2?'#54626e':'#687684';
+      x.beginPath();x.moveTo(px-23,py+8);x.lineTo(px-15,py-h);
+      x.lineTo(px+8,py-h-15);x.lineTo(px+23,py+8);x.closePath();x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();
+      x.moveTo(px-15,py-h);x.lineTo(px+8,py-h-15);x.lineTo(px+14,py-h+4);
+      x.quadraticCurveTo(px,py-h-4,px-15,py-h);x.closePath();x.fill()}
+    shadowE(430,476,74);
+    x.fillStyle='#46525e';x.beginPath();x.ellipse(430,466,80,27,0,0,7);x.fill();
+    x.fillStyle='#5d6874';x.fillRect(380,394,100,64);
+    x.fillStyle='#e8f2f8';x.fillRect(366,378,128,22);
+    for(const[dx,h]of[[-33,88],[0,126],[33,100]]){
+      const g=x.createLinearGradient(430+dx,378-h,430+dx,378);
+      g.addColorStop(0,'rgba(240,252,255,.98)');g.addColorStop(1,'rgba(90,180,230,.92)');
+      x.fillStyle=g;x.beginPath();x.moveTo(430+dx-16,378);
+      x.lineTo(430+dx,378-h);x.lineTo(430+dx+16,378);x.closePath();x.fill()}
+    const f=.5+.5*Math.sin(T*2.4);
+    const g=x.createRadialGradient(430,314,4,430,314,116);
+    g.addColorStop(0,'rgba(170,225,255,'+(.42+.28*f)+')');
+    g.addColorStop(1,'rgba(120,200,255,0)');
+    x.fillStyle=g;x.beginPath();x.arc(430,314,116,0,7);x.fill();
+    x.strokeStyle='rgba(200,240,255,.58)';x.lineWidth=3.4;
+    for(let k=0;k<3;k++){const ph=(T*.4+k*.33)%1;
+      x.beginPath();x.ellipse(430,336,28+ph*128,10+ph*40,0,0,7);x.stroke()}
+    if(dist(hero.x,hero.y,430,440)<460)
+      label(430,202,'✦ زیارتگاه آهن سرد','#dff4ff',20,true);
+  }};}
+function frozenWatch1190(){
+  return{y:612,x:1620,f:()=>{
+    shadowE(1620,610,186);
+    x.fillStyle='rgba(214,232,244,.46)';x.beginPath();
+    x.ellipse(1620,580,188,64,0,0,7);x.fill();
+    x.strokeStyle='#4c3624';x.lineCap='round';x.lineWidth=17;
+    for(const[dx,dy]of[[-92,34],[92,34],[-76,-8],[76,-8]]){
+      x.beginPath();x.moveTo(1620+dx,580+dy);x.lineTo(1620+dx*.82,404);x.stroke();
+      x.fillStyle='#3d2c18';x.beginPath();
+      x.ellipse(1620+dx,586+dy,24,11,0,0,7);x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();
+      x.ellipse(1620+dx,580+dy,20,7,0,0,7);x.fill()}
+    x.strokeStyle='#6b4f34';x.lineWidth=10;
+    x.beginPath();x.moveTo(1532,538);x.lineTo(1708,458);x.stroke();
+    x.beginPath();x.moveTo(1708,538);x.lineTo(1532,458);x.stroke();
+    shadowE(1620,416,140);
+    x.fillStyle='#5d4a2e';x.fillRect(1498,256,244,164);
+    x.fillStyle='#6e5a38';x.fillRect(1498,256,244,26);
+    x.strokeStyle='rgba(38,26,16,.62)';x.lineWidth=4;
+    for(let px=1530;px<1742;px+=42){x.beginPath();
+      x.moveTo(px,282);x.lineTo(px,420);x.stroke()}
+    x.fillStyle='#38506a';x.beginPath();
+    x.moveTo(1468,268);x.lineTo(1620,144);x.lineTo(1772,268);
+    x.lineTo(1730,292);x.lineTo(1620,196);x.lineTo(1510,292);x.closePath();x.fill();
+    x.fillStyle='#eef7fc';x.beginPath();
+    x.moveTo(1504,238);x.lineTo(1620,144);x.lineTo(1736,238);
+    x.quadraticCurveTo(1620,196,1504,238);x.closePath();x.fill();
+    x.fillStyle='#101c28';x.fillRect(1586,304,68,116);
+    x.fillStyle='rgba(255,226,160,.96)';x.fillRect(1518,302,42,52);
+    x.fillRect(1680,302,42,52);
+    x.strokeStyle='#3d2c18';x.lineWidth=5;
+    x.strokeRect(1518,302,42,52);x.strokeRect(1680,302,42,52);
+    x.strokeStyle='#6b4f34';x.lineWidth=9;
+    for(const dx of[-28,28]){x.beginPath();
+      x.moveTo(1620+dx,616);x.lineTo(1620+dx,420);x.stroke()}
+    for(let py=450;py<612;py+=36){x.beginPath();
+      x.moveTo(1592,py);x.lineTo(1648,py);x.stroke()}
+    x.strokeStyle='#4c3624';x.lineWidth=7;x.beginPath();
+    x.moveTo(1620,144);x.lineTo(1620,84);x.stroke();
+    const wave=Math.sin(T*3.6)*7;
+    x.fillStyle='#3a7ca8';x.beginPath();x.moveTo(1620,84);
+    x.quadraticCurveTo(1664,92+wave,1684,110+wave);
+    x.quadraticCurveTo(1652,118,1620,114);x.closePath();x.fill();
+    if(dist(hero.x,hero.y,1620,500)<460)
+      label(1620,52,'🛖 کلبهٔ دیده‌بانی دره','#dff4ff',20,true);
+  }};}
+function frozenRuins1190(){
+  return{y:1690,x:1620,f:()=>{
+    shadowE(1620,1688,248);
+    x.fillStyle='rgba(214,232,244,.46)';x.beginPath();
+    x.ellipse(1620,1656,250,88,0,0,7);x.fill();
+    for(const[wx,wy,ww,wh]of[[1430,1668,150,150],[1660,1668,150,118],
+        [1480,1588,110,84],[1690,1588,110,104]]){
+      shadowE(wx+ww/2,wy+12,ww/2);
+      x.fillStyle='#5d6874';x.fillRect(wx,wy-wh,ww,wh);
+      x.fillStyle='#eef7fc';x.fillRect(wx,wy-wh,ww,14);
+      x.strokeStyle='rgba(24,34,44,.62)';x.lineWidth=3.4;
+      for(let ry=wy-wh+38;ry<wy-12;ry+=38){x.beginPath();
+        x.moveTo(wx+4,ry);x.lineTo(wx+ww-4,ry);x.stroke()}
+      x.strokeStyle='#b87333';x.lineCap='round';x.lineWidth=7;
+      x.beginPath();x.moveTo(wx+18,wy-wh+18);
+      x.quadraticCurveTo(wx+ww*.62,wy-wh*.45,wx+30,wy-10);x.stroke();
+      x.fillStyle='#d89a5a';for(let k=0;k<4;k++){x.beginPath();
+        x.arc(wx+24+k*28,wy-wh+34+k*26,4.4,0,7);x.fill()}}
+    shadowE(1620,1674,76);
+    x.fillStyle='#54626e';x.beginPath();x.ellipse(1620,1666,82,28,0,0,7);x.fill();
+    x.fillStyle='#7c8a96';x.fillRect(1592,1518,56,142);
+    x.fillStyle='rgba(220,240,252,.34)';x.fillRect(1592,1518,18,142);
+    x.fillStyle='#5d6874';x.fillRect(1578,1494,84,28);x.fillRect(1578,1638,84,26);
+    x.fillStyle='#eef7fc';x.fillRect(1578,1486,84,12);
+    x.strokeStyle='#39434e';x.lineCap='round';
+    for(let k=0;k<4;k++){x.lineWidth=8-k;x.beginPath();
+      x.moveTo(1548,1668-k*14);
+      x.quadraticCurveTo(1620,1596-k*18+Math.sin(T*1.5+k)*3,1694,1662-k*14);x.stroke()}
+    for(const bx of[1510,1730]){shadowE(bx,1712,42);
+      x.fillStyle='#46525e';x.beginPath();x.ellipse(bx,1704,40,17,0,0,7);x.fill();
+      x.fillStyle='#2c3844';x.fillRect(bx-24,1668,48,34);
+      const f=.5+.5*Math.sin(T*4.6+bx);
+      x.fillStyle='rgba(140,220,255,.92)';x.beginPath();
+      x.ellipse(bx,1652,15,28+9*f,0,0,7);x.fill();
+      x.fillStyle='rgba(255,255,255,.98)';x.beginPath();
+      x.ellipse(bx,1660,7,16+5*f,0,0,7);x.fill()}
+    if(dist(hero.x,hero.y,1620,1650)<450)
+      label(1620,1438,'🏛 ویرانهٔ پل‌بانان آهن سرد','#dff4ff',20,true);
+  }};}
+const TREES1190=[[220,420,1],[620,260,.85],[1420,260,.85],[1880,420,.95],
+ [240,620,.8],[1808,620,.85],[240,760,.75],[1808,760,.75],
+ [240,1320,.8],[1808,1320,.8],[220,1500,.85],[1880,1500,.85],
+ [620,1820,.8],[820,1820,.7],[1240,1820,.7],[1420,1820,.75],
+ [360,1820,.8],[1740,1820,.85],[620,820,.65],[1420,820,.65],
+ [620,1260,.65],[1420,1260,.65],[900,340,.7],[1160,340,.7],
+ [320,520,.9],[1720,500,.85]];
+const ROCKS1190=[[620,520,.7],[1420,520,.7],[300,840,.7],[1740,840,.75],
+ [300,1240,.7],[1740,1240,.75],[900,1820,.65],[1160,1820,.65],
+ [760,360,.6],[1290,360,.6],[420,1460,.6],[1630,1460,.6],
+ [640,1240,.6],[1410,1240,.6]];
+const LANTERNS1190=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [900,1260],[1150,1260],[900,820],[1150,820],[900,620],[1150,620],
+ [700,1580],[1360,1580],[700,520],[1360,520]];
+const CRY1190=[[760,730,.75],[1300,730,.75],[760,1320,.7],
+ [1300,1320,.7],[520,360,.65],[1420,360,.65]];
 AREAS.z3_1={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
   if(py>906&&py<1174&&Math.abs(px-1024)>54)return true;
   if(dist(px,py,918,902)<42||dist(px,py,1130,902)<42||
      dist(px,py,918,1178)<42||dist(px,py,1130,1178)<42)return true;
-  for(const t of PINE31)if(dist(px,py,t[0],t[1])<38*t[2])return true;
-  for(const r of ROCK31)if(dist(px,py,r[0],r[1])<52*r[2])return true;
-  for(const c of CRY31)if(dist(px,py,c[0],c[1])<42*c[2])return true;
+  for(const t of TREES1190)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1190)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const l of LANTERNS1190)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRY1190)if(dist(px,py,c[0],c[1])<42*c[2])return true;
+  for(const c of[[226,1700],[640,1696],[206,1628],[664,1596]])
+    if(dist(px,py,c[0],c[1])<44)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-430)/188)**2+((py-452)/62)**2<1)return true; /* shrine */
+  if(px>1498&&px<1742&&py>256&&py<624)return true; /* watch hut */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
   return false},
  draw(cam,ents){groundGen(cam,'#778695','rgba(196,216,230,.55)','rgba(112,130,146,.62)',
     (px,py)=>py>890&&py<1190);
-  valleyGorge(cam);snowfall(cam,31);
-  ents.push(valleyBridge(),signPost(900,1300,'گذرگاه یخ‌زده — پل دره ↑'),
-    signPost(1260,640,'معدن آهن ↗'));
-  PINE31.forEach((t,k)=>ents.push(snowPine(t[0],t[1],t[2],k*2.1)));
-  ROCK31.forEach((r,k)=>ents.push(ironRock(r[0],r[1],r[2],k+3)));
-  CRY31.forEach((c,k)=>ents.push(iceCrystal(c[0],c[1],c[2],k*2.7)));
+  richFrozenDetail1190(cam);valleyGorge(cam);snowfall(cam,31);
+  ents.push(valleyBridge(),
+    signPost(900,1300,'گذرگاه یخ‌زده — پل دره ↑'),
+    signPost(1260,640,'معدن آهن ↗'),
+    signPost(760,1760,'اردوگاه دره ←'),
+    signPost(1300,1760,'ویرانهٔ پل‌بانان →'),
+    signPost(760,380,'زیارتگاه آهن سرد ←'),
+    signPost(1300,380,'کلبهٔ دیده‌بانی →'));
+  TREES1190.forEach((t,k)=>ents.push(snowPine(t[0],t[1],t[2],k*1.31+97)));
+  ROCKS1190.forEach((r,k)=>ents.push(ironRock(r[0],r[1],r[2],k+89)));
+  LANTERNS1190.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+17)));
+  CRY1190.forEach((c,k)=>ents.push(iceCrystal(c[0],c[1],c[2],k*2.7+5)));
+  ents.push(frozenCamp1190(),frozenShrine1190(),
+    frozenWatch1190(),frozenRuins1190());
  }};
 const CLIMB_R3=[[1024,1010],[790,850],[1040,700],[820,550],[1024,420]];
 function onClimbR3(px,py){for(let k=0;k<CLIMB_R3.length-1;k++)

@@ -81,6 +81,13 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [1024,1120],[700,640],[1350,640],[700,1420],[1350,1420]];
       const home1189=homes1189[i%homes1189.length];
       cx=home1189[0];cy=home1189[1]}
+    if(r===3&&zi===1){/* v1190 Frozen Gorge homes on open snow:
+        entrance/bridge banks/exit, never gorge, bridge towers,
+        crystals or landmark footprints */
+      const homes1190=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,820],[1290,820],[700,620],[1350,620],[1024,700]];
+      const home1190=homes1190[i%homes1190.length];
+      cx=home1190[0];cy=home1190[1]}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*150,y:cy+(rnd()-.5)*110,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
