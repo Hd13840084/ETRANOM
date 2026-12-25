@@ -66,7 +66,7 @@
     x.restore()};
   drawCity=function(cam){
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
-    x.fillStyle='#79b84a'; /* bright grass while pieces decode, no grey */
+    x.fillStyle='#57452f'; /* v1281 live green empty root: base while ground plate decodes is ash earth, never flat green empty */
     x.fillRect(vx,vy,cam.viewW,cam.viewH);
     if(plateReady(ground)){
       const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
