@@ -5114,7 +5114,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(signal1042){if(signal1042.aborted)onAbort1042();
       else signal1042.addEventListener('abort',onAbort1042,{once:true})}
     try{
-      const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{
+      const r=await (typeof fetch1030==='function'?fetch1030:fetch)(SUPABASE_URL+'/rest/v1/rpc/'+fn,{ /* v1099 same-origin proxy first */
         method:'POST',
         headers:{apikey:SUPABASE_PUBLISHABLE_KEY,
           Authorization:'Bearer '+tok,
@@ -5802,7 +5802,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       new AbortController():null;
     const t=ctl?setTimeout(()=>ctl.abort(),ms||7000):null;
     try{
-      const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{
+      const r=await (typeof fetch1030==='function'?fetch1030:fetch)(SUPABASE_URL+'/rest/v1/rpc/'+fn,{ /* v1099 same-origin proxy first */
         method:'POST',
         headers:{apikey:SUPABASE_PUBLISHABLE_KEY,
           Authorization:'Bearer '+tok,
@@ -6565,7 +6565,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       new AbortController():null;
     const t=ctl?setTimeout(()=>ctl.abort(),7000):null;
     try{
-      const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{
+      const r=await (typeof fetch1030==='function'?fetch1030:fetch)(SUPABASE_URL+'/rest/v1/rpc/'+fn,{ /* v1099 same-origin proxy first */
         method:'POST',
         headers:{apikey:SUPABASE_PUBLISHABLE_KEY,
           Authorization:'Bearer '+tok,
