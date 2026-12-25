@@ -2352,7 +2352,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1143|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1144|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -5152,6 +5152,186 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
   }
 
+  /* v1144 Eron 18:31 river/cobble pieces still missing live
+     v1143 although the shipped chunk paint samples blue in
+     tests: whatever eats the canal between chunk paint and
+     screen (stale/missing chunk variant, fault frame, cover)
+     can no longer hide it. The restored ground network --
+     continuous promenades, every bridge connector, stone
+     banks, blue water, edge stones, reeds, garden paths and
+     detail, plaza -- is painted every frame AFTER the ground
+     chunks and BEFORE entities, view-culled, each district
+     isolated so one fault never skips the rest. Bridge decks,
+     houses, fences and the hero still draw over it. */
+  function drawRestored1144(vx0,vy0,vx1,vy1){
+    const hit=(x0,y0,x1,y1)=>x1>vx0&&x0<vx1&&y1>vy0&&y0<vy1;
+    /* view-clamped cheap opaque cobble: base + texture tint
+       + sparse joints, never the chunk road-detail cost */
+    const cobble1144=(x0,y0,x1,y1)=>{
+      x.save();x.beginPath();x.rect(x0,y0,x1-x0,y1-y0);x.clip();
+      x.fillStyle='#9c8464';x.fillRect(x0,y0,x1-x0,y1-y0);
+      x.globalAlpha=.55;
+      try{fillTex996(x,texture996('stone'),
+        x0-60,y0-60,x1+60,y1+60)}catch(e){}
+      x.globalAlpha=1;x.strokeStyle='rgba(84,66,38,.35)';
+      x.lineWidth=3;x.setLineDash([26,18]);
+      for(let px=Math.floor(x0/92)*92;px<x1;px+=92){
+        x.beginPath();x.moveTo(px,y0);x.lineTo(px,y1);x.stroke()}
+      for(let py=Math.floor(y0/92)*92;py<y1;py+=92){
+        x.beginPath();x.moveTo(x0,py);x.lineTo(x1,py);x.stroke()}
+      x.restore()};
+    const lane1144=(x0,x1,cy,h)=>{
+      const a=Math.max(Math.min(x0,x1),vx0-80),
+        b=Math.min(Math.max(x0,x1),vx1+80);
+      if(b>a)cobble1144(a,cy-h,b,cy+h)};
+    const path1144=(cx,y0,y1,h0,h1)=>{
+      const a=Math.max(Math.min(y0,y1),vy0-80),
+        b=Math.min(Math.max(y0,y1),vy1+80);
+      if(b>a)cobble1144(cx-Math.max(h0,h1),a,
+        cx+Math.max(h0,h1),b)};
+    for(let d=1;d<=10;d++){
+      const r=rect996(d);
+      if(!hit(r.x-80,r.y-80,r.x+r.w+80,r.y+r.h+80))continue;
+      try{
+        const p=plaza996(d);
+        if(hit(p.x-520,p.y-300,p.x+520,p.y+300)){
+          stonePlaza1008(x,p.x,p.y,520,300,vx0,vy0,vx1,vy1);
+          lane1144(r.x+1370,p.x-430,p.y,34,42);
+          lane1144(p.x+430,r.x+2726,p.y,42,34);
+        }
+        /* garden centre paths + tended detail, every quarter */
+        for(let q=1;q<=5;q++){
+          const cy=r.y+CENTERS[q-1];
+          for(const gx of[r.x+1370,r.x+2726]){
+            if(!hit(gx-340,cy-240,gx+340,cy+240))continue;
+            path1144(gx,cy-235,cy+235,38,38);
+            lane1144(gx-330,gx+330,cy,30,30);
+            for(let i=0;i<46;i++){
+              const h=(Math.imul(gx+i*131,2654435761)^
+                Math.imul(cy+i*17,40503))>>>0;
+              const fx=gx-320+(h%640),fy=cy-215+((h>>7)%430);
+              if(Math.abs(fx-gx)<52||Math.abs(fy-cy)<44)continue;
+              if(fx<vx0||fx>vx1||fy<vy0||fy>vy1)continue;
+              x.save();
+              if(h%3===0){x.fillStyle='rgba(167,157,140,.9)';
+                x.beginPath();x.ellipse(fx,fy,7,4,0,0,7);x.fill();}
+              else{x.fillStyle=['#e88bb0','#ffd75e','#c9a7eb',
+                '#ffffff'][h%4];
+                for(let pt=0;pt<5;pt++){const aa=pt/5*6.283;
+                  x.beginPath();x.ellipse(fx+Math.cos(aa)*5,
+                    fy+Math.sin(aa)*4,4.4,3.2,aa,0,7);x.fill();}
+                x.fillStyle='#f2b134';x.beginPath();
+                x.arc(fx,fy,3,0,7);x.fill();}
+              x.restore();
+            }
+          }
+        }
+        if(!WATER_DISTRICTS.has(d))continue;
+        const cy=r.y+CANAL_Y;
+        if(!hit(r.x,cy-820,r.x+r.w,cy+820))continue;
+        /* continuous promenades join every bridge and street */
+        for(const side of[-1,1])
+          lane1144(r.x+70,r.x+DW-70,cy+side*122,42,42);
+        /* every bridge connector, opaque, street to deck */
+        for(const bx of BRIDGES1011){
+          const bg=bridgeGeom1011(bx);
+          const garden=bx===1370||bx===2726;
+          const reach=garden?765:bx===2048?640:470;
+          if(!hit(r.x+bx-120,cy-reach,r.x+bx+120,cy+reach))
+            continue;
+          const apHalf=bg.rail-8;
+          path1144(r.x+bx,cy-bg.len/2+18,cy-reach,
+            apHalf,garden?52:76);
+          path1144(r.x+bx,cy+bg.len/2-18,cy+reach,
+            apHalf,garden?52:76);
+        }
+        for(const sx of[-238,238]){
+          path1144(r.x+DW/2+sx,cy-140,p.y+170,40,46);
+          path1144(r.x+DW/2+sx,cy+140,
+            r.y+CENTERS[3]+330,40,46);
+        }
+        if(!hit(r.x,cy-190,r.x+r.w,cy+190))continue;
+        /* stone bank then blue water, unconditional: colour
+           first, texture only a tint, broken texture safe */
+        const band1144=(extra,tex)=>{
+          x.save();x.beginPath();
+          const bx0=Math.max(r.x,Math.floor((vx0-64)/64)*64);
+          const bx1=Math.min(r.x+r.w,
+            Math.ceil((vx1+64)/64)*64);
+          for(let px=bx0;px<=bx1;px+=64){
+            const py=cy-canalHalf997(px,d)-extra-
+              (extra?5*Math.sin(px*.017+d):0);
+            px===bx0?x.moveTo(px,py):x.lineTo(px,py);
+          }
+          for(let px=bx1;px>=bx0;px-=64)
+            x.lineTo(px,cy+canalHalf997(px,d)+extra+
+              (extra?5*Math.sin(px*.015+d*2):0));
+          x.closePath();x.clip();
+          if(tex==='water'){
+            const wg=x.createLinearGradient&&
+              x.createLinearGradient(0,cy-70,0,cy+70);
+            if(wg&&wg.addColorStop){
+              wg.addColorStop(0,'#17649f');
+              wg.addColorStop(.5,'#2f9fe0');
+              wg.addColorStop(1,'#155a92');
+              x.fillStyle=wg;
+            }else x.fillStyle='#1f7fc0';
+          }else x.fillStyle='#8d8577';
+          x.fillRect(bx0,cy-120,bx1-bx0,240);
+          x.globalAlpha=tex==='water'?.16:.55;
+          try{fillTex996(x,texture996(tex),
+            bx0,cy-120,bx1,cy+120)}catch(e){}
+          x.globalAlpha=1;x.restore();
+        };
+        band1144(28,'stone');
+        band1144(0,'water');
+        /* edge stones, reeds, flow light, bank detail */
+        for(let px=Math.max(r.x,Math.floor(vx0/56)*56);
+            px<Math.min(r.x+r.w,vx1);px+=56){
+          const h=(Math.imul(px,2654435761)^
+            Math.imul(d,40503))>>>0;
+          const lx=px-r.x;
+          const nearDeck=BRIDGES1011.some(bx=>
+            Math.abs(lx-bx)<150);
+          x.save();
+          for(const side of[-1,1]){
+            const ey=cy+side*(canalHalf997(px,d)+16);
+            x.fillStyle=h%2?'#a79d8c':'#8d8577';
+            x.beginPath();
+            x.moveTo(px-16,ey+5);x.lineTo(px-7,ey-7);
+            x.lineTo(px+8,ey-8);x.lineTo(px+17,ey+3);
+            x.lineTo(px+4,ey+9);x.closePath();x.fill();
+            x.strokeStyle='rgba(62,54,42,.55)';x.lineWidth=2;
+            x.stroke();
+            if(!nearDeck&&h%2===0){
+              x.strokeStyle=side<0?'#4d7a35':'#5d8a3c';
+              x.lineWidth=3;x.lineCap='round';
+              for(let i=0;i<4;i++){
+                const rx2=px-20+i*13+(h>>(i*3))%7;
+                const tip=ey+side*6-side*(26+(h>>(i+4))%14);
+                x.beginPath();x.moveTo(rx2,ey+side*8);
+                x.quadraticCurveTo(rx2+3,ey-side*10,
+                  rx2+((h>>(i+7))%9)-4,tip);x.stroke();
+                x.fillStyle='#6e4c28';
+                x.fillRect(rx2+((h>>(i+7))%9)-6,tip-6,5,12);}
+            }
+            if(h%3===0){
+              x.fillStyle=['#e88bb0','#ffd75e','#ffffff'][h%3];
+              x.beginPath();x.arc(px+22,ey+side*26,4.5,0,7);
+              x.fill();}
+          }
+          x.fillStyle='rgba(220,245,255,.30)';
+          const fy=cy+((h>>9)%56)-28;
+          x.beginPath();x.moveTo(px-30,fy);x.lineTo(px+16,fy-3);
+          x.lineTo(px+34,fy+1);x.lineTo(px-12,fy+4);
+          x.closePath();x.fill();
+          x.restore();
+        }
+      }catch(e){}
+    }
+    x.globalAlpha=1;
+  }
+
   if(typeof drawOutside==='function'){
     const prevDraw996=drawOutside;
     drawOutside=function(cam){
@@ -5186,6 +5366,10 @@ v1022 Eron bridges still warped/unnatural, too few,
         try{renderGround996(x,vx0,vy0,vx1,vy1)}catch(_e){}
       }
       x.restore();x.globalAlpha=1;
+      /* v1144 restored river/cobble network over the chunks,
+         under every entity: live v1143 bridges stood on grass */
+      try{drawRestored1144(vx0,vy0,vx1,vy1)}catch(e){}
+      x.globalAlpha=1;
       viewBox1028=[vx0+96,vx1-96,vy0+128,vy1-128];
       const ents=entities996({x:camX,y:camY,
         viewW:cam.viewW||1600,viewH:cam.viewH||1200});
