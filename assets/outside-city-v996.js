@@ -2354,7 +2354,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1155|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1156|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -5427,6 +5427,92 @@ v1022 Eron bridges still warped/unnatural, too few,
       x.fillText('رود و آسیاب',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
       x.fillText('چرخ آسیاب با رود می‌چرخد',bx,by-74);x.fillText('آرد تازه هر بامداد',bx,by-56);
       x.restore();},210,190,24);
+
+    /* v1156 region 8 (watchtower) deep identity beyond v1122
+       braziers/notice, north bank row2: stone lookout tower,
+       waving banner, living signal fire, archery targets,
+       weapon rack, supply crates, sign; separate depth
+       entities foundation/contact/exact collision */
+    const watchT1156=()=>Date.now()/1000;
+    for(const tg of[[9560,6100],[9660,6136]])
+      push(tg[0],tg[1],()=>{const px=tg[0],py=tg[1],t=watchT1156();x.save();
+        x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+34,44,10,0,0,7);x.fill();
+        x.strokeStyle='#5d4022';x.lineWidth=7;x.lineCap='round';
+        x.beginPath();x.moveTo(px-24,py+32);x.lineTo(px,py-6);x.lineTo(px+24,py+32);x.stroke();
+        const sw=Math.sin(t*1.3+px)*2;
+        for(const[rr,cc]of[[34,'#e8e0d0'],[25,'#c84e3c'],[16,'#e8e0d0'],[8,'#e8a83c']]){
+          x.fillStyle=cc;x.beginPath();x.arc(px+sw,py-38,rr,0,7);x.fill();}
+        x.strokeStyle='#7a4e2a';x.lineWidth=3;
+        x.beginPath();x.moveTo(px+sw+30,py-58);x.lineTo(px+sw+4,py-40);x.stroke();
+        x.fillStyle='#c84e3c';x.beginPath();x.moveTo(px+sw+30,py-58);
+        x.lineTo(px+sw+42,py-64);x.lineTo(px+sw+34,py-50);x.closePath();x.fill();
+        x.restore();},150,170,26);
+    push(10060,6120,()=>{const px=10060,py=6120;x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+30,66,12,0,0,7);x.fill();
+      x.fillStyle='#6e4c28';x.fillRect(px-58,py-64,10,92);x.fillRect(px+48,py-64,10,92);
+      x.fillRect(px-58,py-58,116,9);x.fillRect(px-58,py+8,116,9);
+      for(let i=0;i<4;i++){const sx2=px-36+i*24;
+        x.strokeStyle='#c8ccd4';x.lineWidth=4;x.beginPath();
+        x.moveTo(sx2,py-52);x.lineTo(sx2,py-2);x.stroke();
+        x.fillStyle='#e8a83c';x.fillRect(sx2-9,py-8,18,5);
+        x.fillStyle='#3a2c1c';x.fillRect(sx2-3,py-2,6,22);}
+      x.restore();},190,160,26);
+    for(const cr of[[9760,6210],[9840,6236]])
+      push(cr[0],cr[1],()=>{const px=cr[0],py=cr[1];x.save();
+        x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+28,42,10,0,0,7);x.fill();
+        x.fillStyle='#96683a';x.fillRect(px-34,py-32,68,58);
+        x.strokeStyle='#5d4022';x.lineWidth=3.4;x.strokeRect(px-34,py-32,68,58);
+        x.beginPath();x.moveTo(px-34,py-32);x.lineTo(px+34,py+26);
+        x.moveTo(px+34,py-32);x.lineTo(px-34,py+26);x.stroke();
+        x.restore();},130,120,26);
+    push(9832,6158,()=>{const sx=9832,sy=6158,t=watchT1156();x.save();
+      x.fillStyle='rgba(20,16,10,.36)';x.beginPath();x.ellipse(sx,sy+26,116,20,0,0,7);x.fill();
+      x.fillStyle='#8a7a5c';x.beginPath();
+      x.moveTo(sx-88,sy+22);x.lineTo(sx-64,sy-268);x.lineTo(sx+64,sy-268);
+      x.lineTo(sx+88,sy+22);x.closePath();x.fill();
+      x.fillStyle='#77684e';x.beginPath();
+      x.moveTo(sx-88,sy+22);x.lineTo(sx-64,sy-268);x.lineTo(sx-18,sy-268);
+      x.lineTo(sx-30,sy+22);x.closePath();x.fill();
+      x.strokeStyle='rgba(43,30,16,.35)';x.lineWidth=2;
+      for(let i=0;i<7;i++){x.beginPath();
+        x.moveTo(sx-82+i*3,sy-30-i*36);x.lineTo(sx+82-i*3,sy-30-i*36);x.stroke();}
+      x.fillStyle='#9a8a6c';x.fillRect(sx-84,sy-300,168,34);
+      for(let i=0;i<6;i++)x.fillRect(sx-84+i*30,sy-326,18,28);
+      x.fillStyle='#5d4022';x.beginPath();
+      x.moveTo(sx-26,sy+22);x.lineTo(sx-26,sy-52);x.quadraticCurveTo(sx,sy-78,sx+26,sy-52);
+      x.lineTo(sx+26,sy+22);x.closePath();x.fill();
+      x.fillStyle='rgba(255,196,96,.92)';
+      x.fillRect(sx-14,sy-196,28,40);x.fillRect(sx-14,sy-118,28,34);
+      x.strokeStyle='#5d4022';x.lineWidth=3;
+      x.strokeRect(sx-14,sy-196,28,40);x.strokeRect(sx-14,sy-118,28,34);
+      /* waving banner + living signal fire on the crown */
+      x.strokeStyle='#3a2c1c';x.lineWidth=6;x.beginPath();
+      x.moveTo(sx+52,sy-300);x.lineTo(sx+52,sy-392);x.stroke();
+      const wv=Math.sin(t*3.2)*7;
+      x.fillStyle='#c84e3c';x.beginPath();x.moveTo(sx+52,sy-392);
+      x.quadraticCurveTo(sx+96,sy-384+wv,sx+128,sy-372+wv*1.4);
+      x.quadraticCurveTo(sx+94,sy-360+wv,sx+52,sy-352);x.closePath();x.fill();
+      x.fillStyle='#ffe9a8';x.beginPath();x.arc(sx+80,sy-372+wv*.6,9,0,7);x.fill();
+      const fh=34+Math.sin(t*9.3)*9+Math.sin(t*17.1)*5,lean=Math.sin(t*5.7)*8;
+      x.fillStyle='rgba(255,150,50,.30)';x.beginPath();
+      x.arc(sx-38,sy-330,54+Math.sin(t*7)*8,0,7);x.fill();
+      x.fillStyle='#ff8a2a';x.beginPath();x.moveTo(sx-56,sy-312);
+      x.quadraticCurveTo(sx-50,sy-312-fh*.6,sx-38+lean,sy-312-fh);
+      x.quadraticCurveTo(sx-26,sy-312-fh*.6,sx-20,sy-312);x.closePath();x.fill();
+      x.fillStyle='#ffd75e';x.beginPath();x.moveTo(sx-47,sy-312);
+      x.quadraticCurveTo(sx-38+lean*.6,sy-312-fh*.62,sx-29,sy-312);x.closePath();x.fill();
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<460)label999(sx,sy-430,'🗼 برج دیده‌بانی نگهبانان','#ffe9a8',18,true);
+    },520,560,40);
+    push(9192,6180,()=>{const bx=9192,by=6180;x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(bx,by+16,58,12,0,0,7);x.fill();
+      x.fillStyle='#6e4c28';x.fillRect(bx-54,by-58,11,72);x.fillRect(bx+43,by-58,11,72);
+      x.fillStyle='#8a6236';x.fillRect(bx-74,by-128,148,78);
+      x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;x.strokeRect(bx-74,by-128,148,78);
+      x.fillStyle='#ffe9a8';x.textAlign='center';x.font='800 18px Vazirmatn,Tahoma';
+      x.fillText('برج دیده‌بانی',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
+      x.fillText('آتش نشانه همیشه روشن',bx,by-74);x.fillText('هدف تیراندازی نگهبانان',bx,by-56);
+      x.restore();},210,190,24);
     push(W/2,H-518,()=>{
       drawHouse996(16,W/2,H-400,null,null,'ground');
     },360,400,118);
@@ -6213,6 +6299,14 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(Math.abs(px-26124)<30&&py>2124&&py<2178)return true;
     if(Math.abs(px-26330)<30&&py>2116&&py<2170)return true;
     if(Math.abs(px-25892)<76&&py>2058&&py<2132)return true;
+    /* v1156 watchtower pieces solid exactly where drawn: tower
+       walls (door step open), sign posts, targets, rack, crates */
+    if(Math.abs(px-9832)<90&&Math.abs(px-9832)>30&&py>5980&&py<6184)return true;
+    if(dist(px,py,9143,6180)<15||dist(px,py,9241,6180)<15)return true;
+    if(dist(px,py,9560,6100)<26||dist(px,py,9660,6136)<26)return true;
+    if(Math.abs(px-10060)<62&&py>6060&&py<6156)return true;
+    if(Math.abs(px-9760)<38&&py>6180&&py<6242)return true;
+    if(Math.abs(px-9840)<38&&py>6206&&py<6268)return true;
     if(dist(px,py,W/2+181,H-1404)<15||
        dist(px,py,W/2+241,H-1404)<15)return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
@@ -6596,6 +6690,9 @@ v1022 Eron bridges still warped/unnatural, too few,
     consider({type:'outsideMill1155',x:25576,y:2126,
       label:'⚙️ رود و آسیاب و چرخ آبی'},
       dist(hero.x,hero.y,25576,2126),200,15);
+    consider({type:'outsideWatch1156',x:9192,y:6180,
+      label:'🗼 برج دیده‌بانی و آتش نشانه'},
+      dist(hero.x,hero.y,9192,6180),200,15);
     consider({type:'jobTower844',x:TX-34,y:TY+14,
       label:'🗼 ورود به برج تغییر شغل'},
       dist(hero.x,hero.y,TX-34,TY+14),200,0);
@@ -6845,6 +6942,17 @@ v1022 Eron bridges still warped/unnatural, too few,
       '<br>اردک‌ها: '+compass996(25996,2332)+'</div>'+
       closeBtn);
   }
+  function panelWatch1156(){
+    openPanel('<h2>🗼 برج دیده‌بانی</h2><div class="sub">'+
+      'برج سنگی با پرچم موج‌دار و آتش نشانهٔ زنده، هدف‌های '+
+      'تیراندازی، قفسهٔ شمشیر و صندوق‌های تدارکات کنار برج است.</div>'+IT+
+      'مأموریت نگهبان محله: سه دسته هیزم خشک برای آتش نشانه '+
+      'بیاور؛ یک تیر به مرکز هدف بزن.'+
+      '<br>برج دیده‌بانی: '+compass996(9832,6158)+
+      '<br>هدف تیراندازی: '+compass996(9560,6100)+
+      '<br>قفسهٔ شمشیر: '+compass996(10060,6120)+'</div>'+
+      closeBtn);
+  }
   if(typeof findNear==='function'){
     const prevNear996=findNear;
     findNear=function(){
@@ -6887,6 +6995,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       if(near.type==='outsideMill1155'){
         hero.actionT=.45;panelMill1155();return;
+      }
+      if(near.type==='outsideWatch1156'){
+        hero.actionT=.45;panelWatch1156();return;
       }
       if(near.type==='outsideQuarterKeeper996'){
         hero.actionT=.45;panelKeeper996(near.keeper);return;
