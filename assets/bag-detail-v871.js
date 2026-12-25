@@ -16,6 +16,9 @@
   const STAT_FA871={power:'قدرت',vitality:'بنیه',hp:'جان',mp:'مانا',
     endurance:'استقامت',intellect:'هوش',faith:'اراده',luck:'شانس',
     perception:'دقت',speed:'سرعت',atk:'حمله',def:'دفاع',
+    str:'قدرت',agi:'چابکی',int:'هوش',spi:'اراده',vit:'بنیه',
+    end:'استقامت',acc:'دقت',spd:'سرعت',res:'مقاومت',luk:'شانس',
+    agility:'چابکی',will:'اراده',resistance:'مقاومت',
     crit:'شانس ضربه بحرانی',dodge:'جاخالی'};
   const esc871=v=>escHtml(v==null?'':v);
   const q871=v=>Math.max(0,Math.floor(+v)||0);
@@ -153,6 +156,12 @@
       (bySlot[it.slot]=bySlot[it.slot]||[]).push(it);
     }
     let html='',count=0;
+    for(const id of ownedIds)if(!c.itemById[id]){
+      const qty=q871(p.owned[id]);count+=qty;
+      html+=IT+'🧺 <b>'+esc871(id)+'</b> ×'+fa(qty)+
+        '<br>آیتم منبع جنگل سوخته — کاتالوگش هنوز این شناسه را '+
+        'نمی‌شناسد؛ تعدادش دقیق شمرده شد و چیزی از کیف حذف نشد.</div>';
+    }
     const slots=typeof SOURCE_SLOTS828!=='undefined'?
       SOURCE_SLOTS828:Object.keys(bySlot);
     for(const slot of slots){
@@ -252,6 +261,16 @@
         '<br>منبع: مینی‌باس و باس‌ها — به روح قهرمان بسته است و '+
         'فروختنی و معامله‌کردنی نیست'+
         '<br>کاربرد: سلاح روح‌دار در برج تغییر شغل</div>';}
+    const buildMats=[['wood','🪵','چوب ساخت'],['stone','🪨','سنگ ساخت'],
+      ['iron','⛏️','آهن ساخت']];
+    for(const[key,icon,name]of buildMats){
+      const qty=q871(S.mats&&S.mats[key]);if(!qty)continue;
+      types++;totalQty+=qty;
+      html+=IT+icon+' <b>'+name+'</b> ×'+fa(qty)+
+        '<br>مصالح ساخت خانه بیرون شهر — منبع: جمع‌آوری و '+
+        'ساخت‌وساز بیرون شهر<br>کاربرد: هر ۵ مرحله ساخت خانه '+
+        'پیش دارا و مهرا در کارگاه</div>';
+    }
     const named=Object.entries((S.loot&&S.loot.named)||{})
       .filter(([,qty])=>q871(qty)>0);
     window.__namedKeys=named.map(([n])=>n);

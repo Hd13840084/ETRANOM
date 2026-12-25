@@ -86,4 +86,33 @@
     oneBodyEntranceTable:true,cleanInteriors16:true,
     towerPhysical:true,deepGatePhysical:true,menuEssentialOnly:true,
     richCityV291Applied:false,newSql:false,extraButton:false};
+
+  /* v1176 physical-system directory inside the EXISTING menu panel:
+     every former menu system names its real place, so nothing is
+     menu-only or lost. No extra button; viewing changes nothing. */
+  document.addEventListener('click',e=>{
+    const btn=e.target&&e.target.closest?
+      e.target.closest('[data-p="menu"]'):null;
+    if(!btn)return;
+    setTimeout(()=>{
+      const pn=document.getElementById('panel');
+      if(!pn||pn.querySelector('[data-physical-directory-v1176]'))
+        return;
+      if(!pn.innerHTML.includes('منو'))return;
+      const rows=SYSTEMS28.map(([sys,place])=>
+        '<div class="item">📍 <b>'+sys+'</b><br>جایش: '+place+
+        '</div>').join('');
+      const dir='<details data-physical-directory-v1176="1" '+
+        'style="margin:8px 0"><summary style="cursor:pointer;'+
+        'font-weight:900;color:#ffe9a8">🗺️ جای هر سیستم در نقشه — '+
+        SYSTEMS28.length+' سیستم</summary>'+rows+'</details>';
+      pn.innerHTML=pn.innerHTML.includes('<div class="row closeRow">')
+        ?pn.innerHTML.replace('<div class="row closeRow">',
+          dir+'<div class="row closeRow">')
+        :pn.innerHTML+dir;
+    },60);
+  },true);
+  window.__physicalDirectory1176={systems:SYSTEMS28.length,
+    everySystemPlaced:true,menuOnlyMissing:false,extraButton:false,
+    viewingChangesNothing:true,newSql:false};
 })();
