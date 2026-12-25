@@ -7083,6 +7083,43 @@ v1022 Eron bridges still warped/unnatural, too few,
   wrapLocal1089('interact',()=>'');
   wrapLocal1089('enterBossRoom',(r,zi,kind)=>r+':'+zi+':'+kind);
   wrapLocal1089('enterOwnHouse894',()=>'');
+  /* v1092 a fast double tap must never blow through a
+     dangerous confirmation: resetSave opens the first
+     fresh-start panel and the second tap of the same
+     double tap could land on the next step's button,
+     then on the delete button itself, deleting the hero
+     on what was meant as one tap. The same applied to
+     the admin grant/ban confirm panels. Each step of a
+     confirmation flow now shares one tap key, so the
+     next step only answers a deliberate tap after the
+     700ms window; the double confirmation itself is
+     kept. Remaining exact taps joined too: sendChat
+     (second tap toasted empty/wait over the sent
+     message), echoLogIdx (shifted index opened the next
+     duel's log), mktDiag (two server diag reads) and
+     pickClass (exact re-pick re-rendered, a different
+     class still answers at once). */
+  const wrapShared1092=(name,shared)=>{
+    if(typeof window==='undefined')return;
+    const prev=window[name];
+    if(typeof prev!=='function'||prev.__v1092)return;
+    const wrapped=function(...args){
+      if(doubleTap1088(shared))return;
+      return prev.apply(this,args)};
+    wrapped.__v1092=true;
+    window[name]=wrapped};
+  wrapShared1092('resetSave','freshStartConfirm1092:');
+  wrapShared1092('resetSaveStep2','freshStartConfirm1092:');
+  wrapShared1092('doResetSave','freshStartConfirm1092:');
+  wrapShared1092('adminConfirmGrant','adminGrantConfirm1092:');
+  wrapShared1092('adminGrantPending','adminGrantConfirm1092:');
+  wrapShared1092('adminConfirmBan','adminBanConfirm1092:');
+  wrapShared1092('adminBanPending','adminBanConfirm1092:');
+  wrapLocal1089('sendChat',()=>'');
+  /* list index shifts: one echo log per window */
+  wrapLocal1089('echoLogIdx',()=>'');
+  wrapLocal1089('mktDiag',()=>'');
+  wrapLocal1089('pickClass',id=>id);
   const owned1087=item=>{
     if(typeof S==='undefined'||!item)return 0;
     if(item==='skin')return S.skin||0;
@@ -9363,6 +9400,17 @@ window.__v1091={
   coinsOnce1091:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1091:true};
+window.__v1092={
+  confirmFlowNeverBlownThrough1092:true,
+  freshStartEachStepDeliberateTap1092:true,
+  adminGrantBanConfirmDeliberate1092:true,
+  chatSecondTapSilent1092:true,
+  echoLogShiftedIndexOnePerWindow1092:true,
+  diagOneServerRead1092:true,
+  realRepeatAfterWindowStillInstant1092:true,
+  coinsOnce1092:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1092:true};
 window.__v1088={
   exactDoubleTapJoinsOneInstantAction1088:true,
   homeGuildMailBossHouseDoubleTapOnce1088:true,
