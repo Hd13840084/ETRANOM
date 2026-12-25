@@ -1415,6 +1415,49 @@ v1022 Eron bridges still warped/unnatural, too few,
         g.drawImage(tile,px,py,tw,th);
     g.restore();return true;
   }
+  function roadDetail1111(g,x0,y0,x1,y1){
+    /* v1111 live v1110: dirt/stone roads still read flat
+       uniform beige -- the stone texture alone (alpha .86
+       over #b3a284, absent until it decodes) carries no
+       readable surface. Baked cobble joints, two-tone worn
+       stones and pebbles inside the road clip, cached
+       chunk, zero frame cost; warm/light only, never a
+       dark oval pit, edges drawn after stay soft. */
+    const stepX=94,stepY=58;
+    for(let gy=Math.floor(y0/stepY)*stepY;gy<y1+stepY;gy+=stepY)
+      for(let gx=Math.floor(x0/stepX)*stepX;gx<x1+stepX;gx+=stepX){
+        let h=(Math.imul(gx,73856093)^Math.imul(gy,19349663)^
+          0x1111)>>>0;
+        const rowOff=((gy/stepY)%2)?47:0;
+        const cx=gx+rowOff+((h%37)-18),cy=gy+((h>>7)%23)-11;
+        const rx=34+((h>>11)%17),ry=19+((h>>17)%9);
+        g.globalAlpha=((h>>5)%2)?.11:.07;
+        g.fillStyle=((h>>5)%2)?'#e8d8ae':'#9a8460';
+        g.beginPath();
+        [[-1,.12],[-.64,-.7],[-.1,-1],[.56,-.68],[1,.02],
+         [.64,.74],[.02,1],[-.7,.64]].forEach((pt,i)=>{
+          const qx=cx+pt[0]*rx,qy=cy+pt[1]*ry;
+          i?g.lineTo(qx,qy):g.moveTo(qx,qy)});
+        g.closePath();g.fill();
+        g.globalAlpha=.30;g.strokeStyle='#6e5838';
+        g.lineWidth=2.6;g.lineJoin='round';g.stroke();
+        g.globalAlpha=.34;g.strokeStyle='#fff3d0';
+        g.lineWidth=2;g.beginPath();
+        g.moveTo(cx-rx*.55,cy-ry*.42);
+        g.lineTo(cx+rx*.3,cy-ry*.62);g.stroke();
+        if(h%100<46){
+          g.globalAlpha=.55;g.fillStyle='#8a7452';
+          for(let i=0;i<3;i++){
+            const sx=cx+((h>>(i*3+2))%49)-24;
+            const sy=cy+((h>>(i*4+1))%25)-12;
+            g.beginPath();g.moveTo(sx-3,sy);
+            g.lineTo(sx,sy-2);g.lineTo(sx+3,sy);
+            g.lineTo(sx,sy+2);g.closePath();g.fill();
+          }
+        }
+      }
+    g.globalAlpha=1;
+  }
   function stone996(g,x0,y0,x1,y1){
     const ax0=Math.min(x0,x1),ax1=Math.max(x0,x1);
     const ay0=Math.min(y0,y1),ay1=Math.max(y0,y1);
@@ -1423,6 +1466,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     g.fillRect(ax0,ay0,ax1-ax0,ay1-ay0);
     g.globalAlpha=.86;
     fillTex996(g,texture996('stone'),ax0-60,ay0-60,ax1+60,ay1+60);
+    roadDetail1111(g,ax0,ay0,ax1,ay1);
     g.globalAlpha=1;g.restore();
     /* v1009 soft road edge: no hard bright seam where stone
        meets grass (cached chunk, so the strokes cost no frame) */
@@ -1457,6 +1501,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     fillTex996(g,texture996('stone'),
       cx-Math.max(half0,half1)-60,Math.min(y0,y1)-60,
       cx+Math.max(half0,half1)+60,Math.max(y0,y1)+60);
+    roadDetail1111(g,cx-Math.max(half0,half1),Math.min(y0,y1),
+      cx+Math.max(half0,half1),Math.max(y0,y1));
     g.globalAlpha=1;g.restore();
     g.save();g.lineJoin='round';g.lineCap='round';
     /* v1039 approach joins deck/street: side edges only, no
@@ -1482,6 +1528,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     fillTex996(g,texture996('stone'),
       Math.min(x0,x1)-60,cy-Math.max(half0,half1)-60,
       Math.max(x0,x1)+60,cy+Math.max(half0,half1)+60);
+    roadDetail1111(g,Math.min(x0,x1),cy-Math.max(half0,half1),
+      Math.max(x0,x1),cy+Math.max(half0,half1));
     g.globalAlpha=1;g.restore();
     g.save();g.lineJoin='round';g.lineCap='round';
     for(const [col1039,lw1039] of
@@ -1514,6 +1562,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     g.globalAlpha=.86;
     fillTex996(g,texture996('stone'),
       Math.max(cx-rx,vx0),Math.max(cy-ry,vy0),
+      Math.min(cx+rx,vx1),Math.min(cy+ry,vy1));
+    roadDetail1111(g,Math.max(cx-rx,vx0),Math.max(cy-ry,vy0),
       Math.min(cx+rx,vx1),Math.min(cy+ry,vy1));
     g.globalAlpha=1;g.restore();
     g.save();plazaPath1008(g,cx,cy,rx,ry);
@@ -9713,7 +9763,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
-window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
+window.__v1111={roadCobbleDetail1111:true,roadTwoToneWorn1111:true,roadPebbles1111:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1111:true};window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
 window.__v1107={thresholdRingFeetInside1107:true,noDetachedGoldRing1107:true,heroPlateOneAnchor1107:true,bodyRingNameSameFrame1107:true,interactRangeUnchanged1107:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1107:true};
 window.__v1106={thresholdRingOnlyAtEntrance1106:true,noDetachedRoadRing1106:true,destinationMarkerDot1106:true,interactRangeUnchanged1106:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1106:true};
 window.__v1105={labelSafeBand1105:true,bannerNeverOverHud1105:true,npcPlatesShareLabelStack1105:true,labelCollisionAfterClamp1105:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1105:true};
