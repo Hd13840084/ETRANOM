@@ -2331,7 +2331,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1140|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1141|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -2493,10 +2493,12 @@ v1022 Eron bridges still warped/unnatural, too few,
     const gx1133=gt1133||x; /* v1133 composited-view cache target */
     let ex0=Math.max(0,vx0),ey0=Math.max(0,vy0);
     let ex1=Math.min(W,vx1),ey1=Math.min(H,vy1);
-    if(typeof viewBox!=='undefined'&&viewBox){
-      ex0=Math.max(ex0,viewBox.x0);ey0=Math.max(ey0,viewBox.y0);
-      ex1=Math.min(ex1,viewBox.x1);ey1=Math.min(ey1,viewBox.y1);
-    }
+    /* v1141 no viewBox clamp: the v1133 view cache painted only
+       inside the build-time viewBox (transparent margins), so
+       moving west/north exposed unpainted cache over the scene
+       and the hero vanished under flat green live v1140. Ground
+       chunks now blit direct every frame for the full requested
+       view+margin, exactly the pre-v1133 old-map path. */
     if(ex1<=ex0||ey1<=ey0)return;
     if(typeof document==='undefined'||!document.createElement){
       renderGround996(gx1133,ex0,ey0,ex1,ey1);return;
@@ -5134,35 +5136,10 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
   }
 
-  /* v1139 ground view cache kept for FPS but chunks only:
-     no meadow overlay composite over river/cobble/plaza. */
-  let groundView1133=null;
-  function drawGroundView1133(vx0,vy0,vx1,vy1){
-    const d=districtAt996(hero.x,hero.y);
-    const sc=(typeof perfScale!=='undefined'&&perfScale<.62)?.5:1;
-    const key=chunkSuffix1021()+'|'+d+'|'+sc+'|'+
-      Math.round(vx1-vx0)+'x'+Math.round(vy1-vy0);
-    const c=groundView1133;
-    if(c&&c.key===key&&vx0>=c.qx&&vy0>=c.qy&&
-       vx1<=c.qx+c.cw&&vy1<=c.qy+c.ch){
-      x.save();x.imageSmoothingEnabled=true;
-      x.drawImage(c.cv,c.qx,c.qy,c.cw,c.ch);
-      x.restore();return;
-    }
-    const qx=Math.floor((vx0-384)/256)*256;
-    const qy=Math.floor((vy0-384)/256)*256;
-    const cw=Math.ceil((vx1+384-qx)/256)*256;
-    const ch=Math.ceil((vy1+384-qy)/256)*256;
-    const cv=document.createElement('canvas');
-    cv.width=Math.max(2,Math.round(cw*sc));
-    cv.height=Math.max(2,Math.round(ch*sc));
-    const g=cv.getContext('2d');
-    g.setTransform(sc,0,0,sc,-qx*sc,-qy*sc);
-    drawGround996(qx,qy,qx+cw,qy+ch,g);
-    groundView1133={cv,qx,qy,cw,ch,key};
-    x.save();x.imageSmoothingEnabled=true;
-    x.drawImage(cv,qx,qy,cw,ch);x.restore();
-  }
+  /* v1141 view cache DELETED entirely (correctness > FPS):
+     standing was correct, movement west/north brought flat
+     green over ~72% of the view and hid the hero live v1140.
+     Cached ground chunks blit direct each frame instead. */
   if(typeof drawOutside==='function'){
     const prevDraw996=drawOutside;
     drawOutside=function(cam){
@@ -5190,7 +5167,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const vy0=camY-(cam.viewH||1200)/2-128;
       const vy1=camY+(cam.viewH||1200)/2+128;
       x.save();
-      try{drawGroundView1133(vx0,vy0,vx1,vy1);
+      try{drawGround996(vx0,vy0,vx1,vy1); /* v1141 direct chunks, no view cache */
       }catch(e){
         /* v1139 fault frame is the exact previous ground drawn
            direct (river/cobble visible), never flat green and
@@ -5219,6 +5196,12 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       /* v1117 banners last: body plates already claimed
          their exact rows during the entity pass */
+      if(!ents.length){ /* v1141 hero never vanishes: entity
+           assembly fault still draws ring+hero over the ground */
+        try{if(typeof drawHeroRing==='function')drawHeroRing();
+          if(typeof drawHero==='function')
+            drawHero(typeof heroAlpha!=='undefined'?heroAlpha:1);
+        }catch(e){}}
       deferBody1118=false;try{flushBody1118()}catch(e){} /* v1140 */
       deferBanners1117=false;
       for(const b1117 of bannerQueue1117)
