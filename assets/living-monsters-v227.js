@@ -259,6 +259,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,1280],[1290,1280],[760,800],[1290,800],[760,620],[1290,620]];
       const home1210=homes1210[i%homes1210.length];
       cx=home1210[0];cy=home1210[1]}
+    if(r===7&&zi===2){/* v1211 Rooftop Planks homes on open
+        south/north banks: entrance/plank aprons/north shore,
+        never alley, planks, clock trees, gear rocks, time
+        crystals, lanterns, houses or landmark footprints */
+      const homes1211=[[850,1620],[1200,1620],[760,1320],[1290,1320],
+        [700,1620],[1350,1560],[850,560],[1200,560],[760,300],[1290,300]];
+      const home1211=homes1211[i%homes1211.length];
+      cx=home1211[0];cy=home1211[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

@@ -9036,14 +9036,15 @@ function timeDust(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     x.beginPath();x.moveTo(px-18-ph*16,py);
     x.quadraticCurveTo(px,py-11-ph*9,px+18+ph*16,py);x.stroke()}}
 function drawGearShape(px,py,r,rot,body,rim){x.save();x.translate(px,py);x.rotate(rot);
+  const low1211=typeof perfScale!=='undefined'&&perfScale<.62; /* v1211 live v1210 FPS2-6 root: every clock tree/rock/house/lamp draws several 12-tooth gears; under pressure 6 teeth + 3 spokes keep the gear read at half the path ops */
   x.fillStyle=body;
-  for(let k=0;k<12;k++){x.save();x.rotate(k*Math.PI/6);
+  for(let k=0;k<12;k+=low1211?2:1){x.save();x.rotate(k*Math.PI/6);
     x.fillRect(-r*.14,-r*1.16,r*.28,r*.3);x.restore()}
   x.beginPath();x.arc(0,0,r,0,7);x.fill();
   x.fillStyle=rim;x.beginPath();x.arc(0,0,r*.78,0,7);x.fill();
   x.fillStyle=body;x.beginPath();x.arc(0,0,r*.62,0,7);x.fill();
   x.strokeStyle=rim;x.lineCap='round';x.lineWidth=r*.15;
-  for(let k=0;k<6;k++){const a=k*Math.PI/3;x.beginPath();
+  for(let k=0;k<6;k+=low1211?2:1){const a=k*Math.PI/3;x.beginPath();
     x.moveTo(Math.cos(a)*r*.18,Math.sin(a)*r*.18);
     x.lineTo(Math.cos(a)*r*.58,Math.sin(a)*r*.58);x.stroke()}
   x.fillStyle='#2c2119';x.beginPath();x.arc(0,0,r*.2,0,7);x.fill();
@@ -9063,9 +9064,10 @@ function ruinedClockHouse(px,py,s,seed){return{y:py,x:px,f:()=>{
   shadowE(px,py+14,92*s);
   x.fillStyle='#3a3128';x.beginPath();x.ellipse(px,py+9,96*s,27*s,0,0,7);x.fill();
   x.fillStyle='#574a38';x.beginPath();x.ellipse(px,py+2,82*s,21*s,0,0,7);x.fill();
-  const wg=x.createLinearGradient(px-72*s,py,px+72*s,py);
+  if(typeof perfScale!=='undefined'&&perfScale<.62)x.fillStyle='#857257'; /* v1211 FPS: house wall flat under pressure */
+  else{const wg=x.createLinearGradient(px-72*s,py,px+72*s,py);
   wg.addColorStop(0,'#6b5b45');wg.addColorStop(.5,'#9a8464');wg.addColorStop(1,'#5d4e3a');
-  x.fillStyle=wg;x.fillRect(px-72*s,py-150*s,144*s,158*s);
+  x.fillStyle=wg}x.fillRect(px-72*s,py-150*s,144*s,158*s);
   x.strokeStyle='rgba(44,33,25,.62)';x.lineWidth=3.4;
   for(let k=0;k<5;k++){x.beginPath();x.moveTo(px-72*s,py-(28+k*30)*s);
     x.lineTo(px+72*s,py-(28+k*30)*s);x.stroke()}
@@ -9111,9 +9113,11 @@ function clockLamp(px,py,seed){return{y:py,x:px,f:()=>{
   x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.sin(T*1.4+seed)*4,py-92,px,py-176);x.stroke();
   drawGearShape(px,py-96,24,T*.8+seed,'#6e5636','#c9a44a');
   const f=.5+.5*Math.sin(T*3+seed);
-  const g=x.createRadialGradient(px,py-202,3,px,py-202,66);
+  if(typeof perfScale!=='undefined'&&perfScale<.62){ /* v1211 FPS: lamp glow flat under pressure, no per-lantern gradient */
+    x.fillStyle='rgba(255,220,150,.28)';x.beginPath();x.arc(px,py-202,52,0,7);x.fill()}
+  else{const g=x.createRadialGradient(px,py-202,3,px,py-202,66);
   g.addColorStop(0,'rgba(255,220,150,'+(.55+.32*f)+')');g.addColorStop(1,'rgba(255,180,80,0)');
-  x.fillStyle=g;x.beginPath();x.arc(px,py-202,66,0,7);x.fill();
+  x.fillStyle=g;x.beginPath();x.arc(px,py-202,66,0,7);x.fill()}
   x.fillStyle='#2c2119';x.fillRect(px-24,py-232,48,58);
   x.fillStyle='rgba(255,226,160,.95)';x.fillRect(px-17,py-225,34,44);
   x.fillStyle='#4e3a2c';x.beginPath();x.moveTo(px-32,py-232);x.lineTo(px,py-262);
@@ -9213,7 +9217,7 @@ function timeCrystal1210(px,py,s,seed){return{y:py,x:px,f:()=>{
     x.lineTo(px+(d[0]+6)*s,py-8*s);x.closePath();x.fill()}
   drawGearShape(px,py-42*s,17*s,T*.8+seed,'#6e5636','#ffe9a8');
 }}}
-function clockCamp1210(){return{y:1690,x:430,f:()=>{
+function clockCamp1210(labelText){return{y:1690,x:430,f:()=>{
   shadowE(430,1688,244);x.fillStyle='rgba(122,102,74,.45)';
   x.beginPath();x.ellipse(430,1656,246,86,0,0,7);x.fill();
   for(const[tx,ty,flip]of[[318,1612,1],[548,1602,-1]]){
@@ -9239,9 +9243,9 @@ function clockCamp1210(){return{y:1690,x:430,f:()=>{
   x.strokeStyle='#2c2119';x.lineWidth=16;x.lineCap='round';x.beginPath();
   x.moveTo(326,1718);x.lineTo(522,1728);x.stroke();
   if(dist(hero.x,hero.y,430,1650)<450)
-    label(430,1438,'⛺ اردوگاه ساعت‌روان','#ffe9a8',20,true);
+    label(430,1438,labelText||'⛺ اردوگاه ساعت‌روان','#ffe9a8',20,true);
 }}}
-function clockRuins1210(){return{y:1690,x:1620,f:()=>{
+function clockRuins1210(labelText){return{y:1690,x:1620,f:()=>{
   shadowE(1620,1688,252);x.fillStyle='rgba(122,102,74,.42)';
   x.beginPath();x.ellipse(1620,1656,254,88,0,0,7);x.fill();
   for(const[px,h]of[[1430,190],[1560,250],[1690,210],[1810,160]]){
@@ -9264,9 +9268,9 @@ function clockRuins1210(){return{y:1690,x:1620,f:()=>{
   x.lineWidth=4;x.beginPath();x.moveTo(1620,1528);
   x.lineTo(1620+Math.cos(T*4.2)*34,1528+Math.sin(T*4.2)*34);x.stroke();
   if(dist(hero.x,hero.y,1620,1650)<450)
-    label(1620,1330,'🏛 ویرانهٔ پل‌بانان','#ffe9a8',20,true);
+    label(1620,1330,labelText||'🏛 ویرانهٔ پل‌بانان','#ffe9a8',20,true);
 }}}
-function clockShrine1210(){return{y:510,x:430,f:()=>{
+function clockShrine1210(labelText){return{y:510,x:430,f:()=>{
   shadowE(430,508,196);x.fillStyle='rgba(122,102,74,.42)';
   x.beginPath();x.ellipse(430,480,198,72,0,0,7);x.fill();
   for(let k=0;k<10;k++){const a=k/10*Math.PI*2,px=430+Math.cos(a)*146,
@@ -9294,9 +9298,9 @@ function clockShrine1210(){return{y:510,x:430,f:()=>{
   x.lineWidth=3.4;x.beginPath();x.moveTo(430,330);
   x.lineTo(430+Math.cos(-T*4.2)*28,330+Math.sin(-T*4.2)*28);x.stroke();
   if(dist(hero.x,hero.y,430,442)<460)
-    label(430,230,'✦ زیارتگاه ثانیهٔ گمشده','#ffe9a8',20,true);
+    label(430,230,labelText||'✦ زیارتگاه ثانیهٔ گمشده','#ffe9a8',20,true);
 }}}
-function clockWatch1210(){return{y:590,x:1720,f:()=>{
+function clockWatch1210(labelText){return{y:590,x:1720,f:()=>{
   shadowE(1720,588,150);x.fillStyle='rgba(122,102,74,.42)';
   x.beginPath();x.ellipse(1720,560,152,52,0,0,7);x.fill();
   for(const dx of[-86,86]){x.fillStyle='#2c2119';
@@ -9325,22 +9329,23 @@ function clockWatch1210(){return{y:590,x:1720,f:()=>{
   x.moveTo(1720,178);x.quadraticCurveTo(1770,186+wave,1792,204+wave);
   x.quadraticCurveTo(1752,210,1720,214);x.closePath();x.fill();
   if(dist(hero.x,hero.y,1720,480)<460)
-    label(1720,130,'🛖 کلبهٔ دیده‌بانی پل چرخ‌دنده','#ffe9a8',20,true);
+    label(1720,130,labelText||'🛖 کلبهٔ دیده‌بانی پل چرخ‌دنده','#ffe9a8',20,true);
 }}}
-function richGearDetail1210(cam){
+function richGearDetail1210(cam,roof1211){
   const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1210 FPS detail grid adapts */
   ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1280]]);
-  ashPathStones(cam,[[1024,800],[1024,640],[1024,460]]);
+  if(roof1211){ashPathStones(cam,[[1024,620],[1024,560],[1024,460]]);
+    ashPathStones(cam,[[460,620]]);ashPathStones(cam,[[1600,620]])}
+  else{ashPathStones(cam,[[1024,800],[1024,640],[1024,460]]);
+    ashPathStones(cam,[[360,760],[360,620]]);ashPathStones(cam,[[1690,700]])}
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
   ashPathStones(cam,[[360,1320],[360,1460]]);
   ashPathStones(cam,[[1690,1320],[1690,1460]]);
-  ashPathStones(cam,[[360,760],[360,620]]);
-  ashPathStones(cam,[[1690,700]]);
   for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
    for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
     const h=hash(gx/s+911,gy/s+921),px=gx+26+h*92,py=gy+28+hash(gy,gx+591)*86;
-    if(py>890&&py<1190)continue; /* gear chasm owns the band */
+    if(roof1211?(py>630&&py<1250):(py>890&&py<1190))continue; /* chasm/alley owns the band */
     if(h<.30){x.fillStyle='rgba(122,102,74,.5)';x.beginPath();
       x.ellipse(px,py,64,23,h*3,0,7);x.fill();
       x.strokeStyle='rgba(201,164,74,.65)';x.lineWidth=2.6;
@@ -9443,15 +9448,18 @@ function alley72(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   for(let px=vx;px<=vx+cam.viewW;px+=86)x.lineTo(px,662+Math.sin(px*.004)*20);
   for(let px=vx+cam.viewW;px>=vx;px-=86)x.lineTo(px,1218+Math.sin(px*.004+2)*20);
   x.closePath();x.fill();
-  for(let px=Math.floor(vx/150)*150;px<vx+cam.viewW+150;px+=150)
-   for(let py=730;py<1200;py+=150){const h=hash(px,py);if(h<.3)continue;
+  const low1211=typeof perfScale!=='undefined'&&perfScale<.62; /* v1211 FPS: alley gears/glow adapt, flat under pressure */
+  for(let px=Math.floor(vx/150)*150;px<vx+cam.viewW+150;px+=(low1211?300:150))
+   for(let py=730;py<1200;py+=(low1211?300:150)){const h=hash(px,py);if(h<.3)continue;
     const f=.5+.5*Math.sin(T*2.4+px*.03+py*.02);
-    const gg=x.createRadialGradient(px,py,4,px,py,82);
+    if(low1211){x.fillStyle='rgba(255,214,140,.16)';
+      x.beginPath();x.ellipse(px,py,82,34,0,0,7);x.fill()}
+    else{const gg=x.createRadialGradient(px,py,4,px,py,82);
     gg.addColorStop(0,'rgba(255,214,140,'+(.2+.18*f)+')');
     gg.addColorStop(1,'rgba(210,160,80,0)');
-    x.fillStyle=gg;x.beginPath();x.ellipse(px,py,82,34,0,0,7);x.fill();
+    x.fillStyle=gg;x.beginPath();x.ellipse(px,py,82,34,0,0,7);x.fill()}
     drawGearShape(px,py,26,T*.3+h*7,'#4e3d28','#8a6c3c')}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=(low1211?176:88))
    for(const by of[654+Math.sin(px*.004)*20,1226+Math.sin(px*.004+2)*20]){
     if(Math.abs(px-1024)<150)continue;shadowE(px,by+12,43);
     x.fillStyle=hash(px,by)<.5?'#6b5b45':'#7d6a4e';x.beginPath();
@@ -9487,22 +9495,69 @@ function rooftopPlanks(){const on=onRoof72(hero.x,hero.y)&&hero.y>640&&hero.y<12
     drawGearShape(p[0]-58,p[1]-28,24,(k%2?-1:1)*T*.7+k,'#6e5636','#e0bc62')});
   if(on)label(1024,560,'🪵 تخته‌های پشت‌بام','#ffe9a8',19,true);
  }}}
-const HOUSE72=[[300,1420,1],[1748,1420,.95],[300,470,1.05],[1748,470,1]];
-const GEAR72=[[620,1480,.92],[1428,1480,.92],[520,520,.85],[1540,520,.85]];
+/* v1211 Ruined Clock City rooftop planks main environment:
+   flexing planks and time-dust alleys kept; roof-farers camp,
+   alley-keepers ruins, eternal-alley shrine and rooftop watch
+   hut, dense clock trees, gear rocks, time crystals and clock
+   lanterns as separate depth entities with foundation, contact
+   shadow and exact footprint. Plank/platform and branch-path
+   centres stay open; alley beside planks, houses and landmarks
+   closed. Detail and particles view only for FPS. */
+function richRoofDetail1211(cam){richGearDetail1210(cam,true)}
+const TREES1211=[[220,320,.95],[360,240,.7],[620,240,.85],[900,260,.65],
+ [1160,260,.65],[1420,240,.85],[1690,240,.7],[1880,320,.9],[240,560,.7],
+ [620,560,.65],[1420,560,.65],[1880,560,.75],[240,1320,.75],[1808,1320,.75],
+ [220,1420,.7],[1830,1420,.7],[220,1840,.85],[360,1840,.7],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],
+ [700,1760,.55],[1350,1760,.55],[1880,1760,.7]];
+const ROCKS1211=[[300,600,.55],[1750,640,.55],[300,1280,.6],[1750,1280,.6],
+ [760,360,.5],[1290,360,.5],[420,1320,.55],[1630,1320,.55],[1024,1840,.5],
+ [560,1560,.5],[1490,1560,.5],[560,300,.5],[1490,300,.5],[1880,1320,.55]];
+const LANTERNS1211=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1280],[1170,1280],[880,620],[1170,620],[700,1380],[1350,1380],
+ [360,620],[1690,620]];
+const CRYSTALS1211=[[520,1400,.9],[1528,1400,.9],[640,620,.8],[1410,620,.8],
+ [420,1240,.7],[1630,1240,.7],[700,240,.75],[1350,240,.75]];
+const CRATE1211=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const HOUSE72=[[760,1420,.9],[1290,1420,.9],[760,470,.9],[1290,470,.9]];
+const GEAR72=[[620,1480,.92],[1428,1480,.92],[700,560,.85],[1350,560,.85]];
 AREAS.z7_2={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
-  if(py>650&&py<1230&&!onRoof72(px,py))return true;
+  if(py>650&&py<1230&&!onRoof72(px,py))return true; /* alley beside planks */
+  for(const t of TREES1211)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1211)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1211)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1211)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1211)if(dist(px,py,c[0],c[1])<58)return true;
   for(const t of HOUSE72)if(dist(px,py,t[0],t[1])<62*t[2])return true;
-  for(const c of GEAR72)if(dist(px,py,c[0],c[1])<50*c[2])return true;
+  for(const r of GEAR72)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#4a4034','rgba(122,102,74,.52)','rgba(82,68,50,.58)',
     (px,py)=>py>630&&py<1250);
-  alley72(cam);timeDust(cam,72);
-  ents.push(rooftopPlanks(),signPost(900,1330,'کوچه‌های غبار زمان — از پشت‌بام‌ها رد شو'),
-    signPost(1270,560,'کوچهٔ غبار زمان ↘'));
+  richRoofDetail1211(cam);alley72(cam);timeDust(cam,72);
+  ents.push(rooftopPlanks(),
+    signPost(900,1330,'کوچه‌های غبار زمان — از پشت‌بام‌ها رد شو'),
+    signPost(1270,560,'کوچهٔ غبار زمان ↘'),
+    signPost(760,1760,'اردوگاه بام‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ کوچه‌بانان →'),
+    signPost(460,620,'زیارتگاه کوچهٔ ابدی ↑'),
+    signPost(1600,620,'کلبهٔ دیده‌بانی بام‌ها ↑'));
   HOUSE72.forEach((t,k)=>ents.push(ruinedClockHouse(t[0],t[1],t[2],k*2.7+3)));
   GEAR72.forEach((c,k)=>ents.push(gearPile(c[0],c[1],c[2],k*2.2+5)));
+  TREES1211.forEach((t,k)=>ents.push(clockTree1210(t[0],t[1],t[2],k*1.37+1011)));
+  ROCKS1211.forEach((r,k)=>ents.push(gearPile(r[0],r[1],r[2],k+1021)));
+  CRYSTALS1211.forEach((c,k)=>ents.push(timeCrystal1210(c[0],c[1],c[2],k*2.5+63)));
+  LANTERNS1211.forEach((l,k)=>ents.push(clockLamp(l[0],l[1],k*1.7+189)));
+  CRATE1211.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  ents.push(clockCamp1210('⛺ اردوگاه بام‌روان'),
+    clockRuins1210('🏛 ویرانهٔ کوچه‌بانان'),
+    clockShrine1210('✦ زیارتگاه کوچهٔ ابدی'),
+    clockWatch1210('🛖 کلبهٔ دیده‌بانی بام‌ها'));
  }};
 const PEND73=[[1024,1186],[896,1086],[1032,986],[890,886],[1016,786],[1024,690]];
 function gearPit73(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
