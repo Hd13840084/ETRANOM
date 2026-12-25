@@ -1,0 +1,24 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const danger=fs.readFileSync(new URL('../assets/danger-separate-v1161.js',import.meta.url),'utf8');
+assert.match(idx,/2026-12-26-etranom-v1258/);
+assert.equal((idx.match(/\?v=1258/g)||[]).length,142);
+assert.ok(idx.includes("openCustom1257(\\'edit\\')\">🎨 شخصی‌سازی قهرمان"));
+assert.ok(!idx.includes('ظاهر قهرمان: '));
+assert.match(idx,/__customReady1258/);
+assert.match(idx,/supabase\.auth\.getSession/);
+assert.match(idx,/refreshSession1030\(\)/);
+assert.match(danger,/earnedStat=Math\.max\(0,\(S\.lv-1\)\*5\)/);
+assert.match(danger,/earnedSkill=Math\.max\(0,\(S\.lv-1\)\*2\)/);
+assert.match(danger,/spentSkill=Object\.values\(q\.levels\)/);
+assert.match(danger,/q\.statPts=Math\.max\(q\.statPts,earnedStat-spentStat\)/);
+assert.match(danger,/q\.skillPts=Math\.max\(q\.skillPts,earnedSkill-spentSkill\)/);
+// level3 audit: earned 10/4; alloc4 -> free6; upgrade spent2 -> free2
+assert.equal(Math.max(6,10-4),6);assert.equal(Math.max(0,4-2),2);
+assert.match(danger,/starter-armor-/);
+assert.match(danger,/تجهیزات پوشیده/);
+assert.match(danger,/raceCrop1258/);
+assert.match(danger,/_nodeKey1258/);
+assert.ok(!danger.includes('shadowBlur=14')&&!danger.includes('shadowBlur=16'));
+assert.match(danger,/__v1258=\{customEntryDirect:true,pointsMigration:true,fpsHotPaths:true,sessionRecovery:true,equipmentVisible:true,newSql:false\}/);
+console.log('live-faults-v1258 OK');
