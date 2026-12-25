@@ -2352,7 +2352,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1150|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1151|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -4916,6 +4916,80 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       x.restore();
     },1100,320,30);
+
+    /* v1151 region 3 (hill & mine) deep identity, north bank:
+       mine mouth in the hill, ore-cart rail, forge chimney with
+       living smoke, ore veins, sign; separate depth entities,
+       foundation/contact/exact collision, existing interact */
+    const mineT1151=()=>Date.now()/1000;
+    /* cart rail: sleepers + twin rails, sign -> mine mouth */
+    push(9512,2162,()=>{x.save();
+      x.strokeStyle='#5a4632';x.lineWidth=7;x.lineCap='round';
+      for(let i=0;i<15;i++){const px=9220+i*42;x.beginPath();x.moveTo(px,2146);x.lineTo(px,2186);x.stroke();}
+      x.strokeStyle='#8a8f96';x.lineWidth=4;
+      for(const ry of[2156,2176]){x.beginPath();x.moveTo(9200,ry);x.lineTo(9820,ry);x.stroke();}
+      x.restore();},700,90,24);
+    /* ore cart on the rail, solid where drawn */
+    push(9460,2166,()=>{x.save();
+      x.fillStyle='rgba(20,16,10,.32)';x.beginPath();x.ellipse(9464,2196,62,13,0,0,7);x.fill();
+      x.fillStyle='#4c3a26';x.beginPath();x.moveTo(9412,2136);x.lineTo(9508,2136);x.lineTo(9494,2182);x.lineTo(9426,2182);x.closePath();x.fill();
+      x.strokeStyle='#2e2114';x.lineWidth=3;x.stroke();
+      for(let i=0;i<7;i++){x.fillStyle=['#7a7f86','#9aa0a8','#6b5a44'][i%3];x.beginPath();x.arc(9432+i*13,2132-((i*17)%12),11,0,7);x.fill();}
+      x.fillStyle='#ffd75e';x.beginPath();x.arc(9468,2122,5,0,7);x.fill();
+      for(const wx of[9436,9484]){x.fillStyle='#2e2114';x.beginPath();x.arc(wx,2190,13,0,7);x.fill();x.fillStyle='#8a8f96';x.beginPath();x.arc(wx,2190,5,0,7);x.fill();}
+      x.restore();
+      if(dist(hero.x,hero.y,9460,2166)<300)label999(9460,2086,'⛏️ واگن سنگ معدن','#ffe9a8',17,true);
+    },170,130,30);
+    /* mine sign, carved text, solid posts */
+    push(9192,2126,()=>{const bx=9192,by=2126;x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(bx,by+16,58,12,0,0,7);x.fill();
+      x.fillStyle='#6e4c28';x.fillRect(bx-54,by-58,11,72);x.fillRect(bx+43,by-58,11,72);
+      x.fillStyle='#8a6236';x.fillRect(bx-74,by-128,148,78);
+      x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;x.strokeRect(bx-74,by-128,148,78);
+      x.fillStyle='#ffe9a8';x.textAlign='center';x.font='800 18px Vazirmatn,Tahoma';
+      x.fillText('معدن تپه',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
+      x.fillText('کلاه ایمنی بپوش',bx,by-74);x.fillText('واگن را هل نده',bx,by-56);
+      x.restore();},210,190,24);
+    /* hill + mine mouth: rock face, timber frame, dark tunnel, lanterns */
+    push(9832,2124,()=>{const sx=9832,sy=2124,t=mineT1151();x.save();
+      x.fillStyle='rgba(20,16,10,.34)';x.beginPath();x.moveTo(sx-150,sy+4);x.lineTo(sx+140,sy-4);x.lineTo(sx+172,sy+26);x.lineTo(sx-118,sy+32);x.closePath();x.fill();
+      x.fillStyle='#6b5a44';x.beginPath();x.moveTo(sx-158,sy+16);x.quadraticCurveTo(sx-120,sy-150,sx-30,sy-188);x.quadraticCurveTo(sx+80,sy-200,sx+138,sy-96);x.quadraticCurveTo(sx+162,sy-30,sx+150,sy+16);x.closePath();x.fill();
+      x.fillStyle='#7d6a50';x.beginPath();x.moveTo(sx-158,sy+16);x.quadraticCurveTo(sx-120,sy-150,sx-30,sy-188);x.quadraticCurveTo(sx-70,sy-90,sx-60,sy+16);x.closePath();x.fill();
+      for(let i=0;i<9;i++){const px=sx-126+i*30,py=sy-40-((i*53)%110);x.fillStyle=i%2?'#8a7a5c':'#5d4c34';x.beginPath();x.moveTo(px-14,py+8);x.lineTo(px,py-10);x.lineTo(px+15,py+6);x.closePath();x.fill();}
+      x.fillStyle='#171008';x.beginPath();x.moveTo(sx-52,sy+14);x.lineTo(sx-52,sy-72);x.quadraticCurveTo(sx,sy-118,sx+52,sy-72);x.lineTo(sx+52,sy+14);x.closePath();x.fill();
+      x.strokeStyle='#6e4c28';x.lineWidth=13;x.lineCap='round';
+      x.beginPath();x.moveTo(sx-58,sy+14);x.lineTo(sx-58,sy-76);x.moveTo(sx+58,sy+14);x.lineTo(sx+58,sy-76);x.stroke();
+      x.lineWidth=15;x.beginPath();x.moveTo(sx-72,sy-82);x.lineTo(sx+72,sy-82);x.stroke();
+      for(const px of[sx-84,sx+84]){const gl=.5+Math.sin(t*3.4+px)*.14;
+        x.fillStyle='rgba(255,196,96,'+gl+')';x.beginPath();x.arc(px,sy-58,28,0,7);x.fill();
+        x.fillStyle='#3a2c1c';x.fillRect(px-8,sy-78,16,26);x.fillStyle='#ffd98a';x.fillRect(px-5,sy-74,10,18);}
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<360)label999(sx,sy-228,'⛏️ دهانهٔ معدن تپه','#ffe9a8',18,true);
+    },380,280,40);
+    /* forge chimney beside avenue, living smoke + ember glow */
+    push(10036,2096,()=>{const sx=10036,sy=2096,t=mineT1151();x.save();
+      x.fillStyle='rgba(20,16,10,.32)';x.beginPath();x.ellipse(sx,sy+18,74,16,0,0,7);x.fill();
+      x.fillStyle='#77644a';x.fillRect(sx-52,sy-96,104,112);
+      x.fillStyle='#8a7a5c';x.fillRect(sx-52,sy-96,104,16);
+      x.fillStyle='#5d4c34';x.fillRect(sx-20,sy-168,40,78);
+      x.fillStyle='#77644a';x.fillRect(sx-28,sy-180,56,16);
+      const gl=.55+Math.sin(t*4.2)*.18;
+      x.fillStyle='rgba(255,132,34,'+gl+')';x.beginPath();x.ellipse(sx,sy-34,30,20,0,0,7);x.fill();
+      x.fillStyle='rgba(255,214,140,.95)';x.beginPath();x.ellipse(sx,sy-36,16,11,0,0,7);x.fill();
+      for(let i=0;i<7;i++){const ph=((t*.16+i/7)%1),px=sx+Math.sin(ph*7+i)*22+ph*36,py=sy-186-ph*130;
+        x.fillStyle='rgba(210,205,198,'+(.34*(1-ph))+')';x.beginPath();x.arc(px,py,13+ph*26,0,7);x.fill();}
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<320)label999(sx,sy-216,'🔥 کورهٔ ذوب معدن','#ffd0a0',17,true);
+    },220,360,36);
+    /* ore veins + crystal clusters on the hill foot */
+    for(const ov of[[9620,2052],[10096,2206],[9340,2036]])
+      push(ov[0],ov[1],()=>{const px=ov[0],py=ov[1],t=mineT1151();x.save();
+        x.fillStyle='rgba(20,16,10,.28)';x.beginPath();x.ellipse(px,py+16,52,12,0,0,7);x.fill();
+        x.fillStyle='#6b5a44';x.beginPath();x.moveTo(px-48,py+14);x.lineTo(px-24,py-30);x.lineTo(px+18,py-40);x.lineTo(px+50,py+12);x.closePath();x.fill();
+        const gl=.6+Math.sin(t*2.6+px)*.25;
+        for(let i=0;i<5;i++){x.fillStyle='rgba(255,215,94,'+gl+')';x.beginPath();x.arc(px-26+i*14,py-8-((i*23)%22),4.5,0,7);x.fill();}
+        x.fillStyle='#9fe8c8';x.beginPath();x.moveTo(px+30,py-52);x.lineTo(px+40,py-22);x.lineTo(px+22,py-20);x.closePath();x.fill();
+        x.restore();},140,110,20);
     push(W/2,H-518,()=>{
       drawHouse996(16,W/2,H-400,null,null,'ground');
     },360,400,118);
@@ -5658,6 +5732,12 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(dist(px,py,5047,2126)<15||dist(px,py,5145,2126)<15)return true;
     if(Math.abs(px-5096)>52&&Math.abs(px-5096)<98&&py>2080&&py<2330)return true;
     if(dist(px,py,5050,2290)<16||dist(px,py,5142,2290)<16)return true;
+    /* v1151 mine pieces solid exactly where drawn: hill face,
+       cart, sign posts, forge; rail centre walkable */
+    if(Math.abs(px-9832)<140&&py>1960&&py<2148)return true;
+    if(Math.abs(px-9460)<54&&py>2128&&py<2204)return true;
+    if(dist(px,py,9143,2126)<15||dist(px,py,9241,2126)<15)return true;
+    if(Math.abs(px-10036)<56&&py>1996&&py<2116)return true;
     if(dist(px,py,W/2+181,H-1404)<15||
        dist(px,py,W/2+241,H-1404)<15)return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
@@ -6026,6 +6106,9 @@ v1022 Eron bridges still warped/unnatural, too few,
     consider({type:'outsideFalls1138',x:5096,y:2126,
       label:'🌊 آبشار و باغ و سکوی تماشا'},
       dist(hero.x,hero.y,5096,2126),200,15);
+    consider({type:'outsideMine1151',x:9192,y:2126,
+      label:'⛏️ معدن تپه و کورهٔ ذوب'},
+      dist(hero.x,hero.y,9192,2126),200,15);
     consider({type:'jobTower844',x:TX-34,y:TY+14,
       label:'🗼 ورود به برج تغییر شغل'},
       dist(hero.x,hero.y,TX-34,TY+14),200,0);
@@ -6218,6 +6301,18 @@ v1022 Eron bridges still warped/unnatural, too few,
       '<br>حوضچه و مه: '+compass996(5096,2338)+'</div>'+
       closeBtn);
   }
+  function panelMine1151(){
+    openPanel('<h2>⛏️ تپه و معدن</h2><div class="sub">'+
+      'دهانهٔ معدن در دل تپه، واگن سنگ روی ریل و کورهٔ ذوب '+
+      'با دود زنده کنار خیابان است. رگه‌های طلا و بلور سبز '+
+      'در پای تپه می‌درخشند.</div>'+IT+
+      'مأموریت نگهبان محله: سه سنگ معدن تازه از واگن برای '+
+      'کورهٔ ذوب بیاور؛ کلاه ایمنی را فراموش نکن.'+
+      '<br>دهانهٔ معدن: '+compass996(9832,2124)+
+      '<br>کورهٔ ذوب: '+compass996(10036,2096)+
+      '<br>واگن سنگ: '+compass996(9460,2166)+'</div>'+
+      closeBtn);
+  }
   if(typeof findNear==='function'){
     const prevNear996=findNear;
     findNear=function(){
@@ -6245,6 +6340,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       if(near.type==='outsideFalls1138'){
         hero.actionT=.45;panelFalls1138();return;
+      }
+      if(near.type==='outsideMine1151'){
+        hero.actionT=.45;panelMine1151();return;
       }
       if(near.type==='outsideQuarterKeeper996'){
         hero.actionT=.45;panelKeeper996(near.keeper);return;
