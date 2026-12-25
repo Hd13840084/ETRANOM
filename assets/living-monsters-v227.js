@@ -181,6 +181,15 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,560],[1290,560],[700,460],[1350,460]];
         const home1202=homes1202[i%homes1202.length];
         cx=home1202[0];cy=home1202[1]}}
+    if(r===5&&zi===4){/* v1203 Mirage Dune homes on open
+        ground: entrance/side aprons/summit/north shore, never
+        dune body beside climb, glass trees, rocks, crystals
+        or landmark footprints */
+      const homes1203=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [420,1240],[1630,1240],[360,900],[1690,900],[850,500],
+        [680,400],[1370,400]];
+      const home1203=homes1203[i%homes1203.length];
+      cx=home1203[0];cy=home1203[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

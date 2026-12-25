@@ -7442,6 +7442,76 @@ function mirageDune(){const on=onDune54(hero.x,hero.y)&&hero.y<1050;
       x.beginPath();x.ellipse(hero.x+Math.sin(k*8+T*4)*30,hero.y+22+dy*.36,7,3.8,0,0,7);x.fill()}
     label(1024,330,'🧗 بالا رفتن از تپهٔ سراب کنار سنگ‌های شیشه‌ای','#fff3cf',19,true)}
  }}}
+/* v1203 Mirage Dune main environment: switchback climb beside
+   handhold glass rocks, inverted mirage palms and summit flag
+   kept; mirage-farers camp, dune-keepers ruins, inverted-mirage
+   shrine and dune watch hut, dense glass trees, sand rocks,
+   glass crystals and lanterns as separate depth entities with
+   foundation, contact shadow and exact footprint. Climb centre,
+   summit and branch-path centres stay open; dune body beside
+   climb and landmarks closed. Detail/particles view only. */
+function richMirageDetail1203(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.62)?232:176; /* v1203 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1400],[1024,1200],[1024,1080]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[360,1420],[360,1240],[360,1080],[360,900],[360,760],[360,620]]);
+  ashPathStones(cam,[[1690,1420],[1690,1240],[1690,1080],[1690,900],[1690,760],[1690,640]]);
+  ashPathStones(cam,[[760,360],[900,360],[1024,360],[1150,360],[1290,360]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+503,gy/s+509),px=gx+26+h*92,py=gy+28+hash(gy,gx+307)*86;
+    if(px>430&&px<1620&&py>430&&py<1070)continue; /* dune body owns the centre */
+    if(h<.30){x.fillStyle='rgba(232,207,158,.75)';x.beginPath();
+      x.ellipse(px,py,64,23,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(255,246,218,.8)';x.lineWidth=2.6;
+      x.beginPath();x.ellipse(px,py-4,46,14,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      x.fillStyle='rgba(190,230,240,.9)';
+      for(let k=0;k<5;k++){x.beginPath();
+        x.moveTo(px-30+k*15,py+6);x.lineTo(px-24+k*15,py-10-k%3*5);
+        x.lineTo(px-18+k*15,py+6);x.closePath();x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(122,92,52,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(168,127,82,.45)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#a87f52':'#b9905e';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(191,227,232,.95)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,246,218,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}}
+    else{x.strokeStyle='rgba(190,235,248,.72)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?9:24);k++){ /* mirage shimmer and glass dust, view only */
+    const px=vx+((hash(k,521)*cam.viewW+T*(52+k%5*10))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,523)*cam.viewH+Math.sin(T*2.4+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(255,240,200,.55)':'rgba(190,235,248,.9)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const TREES1203=[[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[240,760,.8],[1830,760,.8],[240,1080,.75],
+ [1830,1080,.75],[220,1420,.8],[1830,1420,.8],[220,1500,.85],
+ [1880,1500,.85],[360,1840,.8],[620,1840,.8],[820,1840,.7],
+ [1240,1840,.7],[1420,1840,.75],[1740,1840,.85],[700,1760,.6],
+ [1350,1760,.6],[300,1760,.65],[1760,1760,.65],[240,900,.65],
+ [1830,900,.65],[620,1420,.6],[1430,1420,.6]];
+const ROCKS1203=[[300,820,.6],[1740,820,.6],[300,1260,.6],
+ [1740,1260,.6],[900,1840,.55],[1160,1840,.55],[700,300,.55],
+ [1350,300,.55],[640,1760,.5],[1410,1760,.5],[220,1760,.6],
+ [1830,1760,.6],[560,1420,.5],[1490,1420,.5]];
+const LANTERNS1203=[[900,1700],[1150,1700],[900,1400],[1150,1400],
+ [900,1160],[1150,1160],[360,760],[1690,760],[360,1080],
+ [1690,1080],[760,420],[1290,420]];
+const CRYSTALS1203=[[520,1400,.95],[1528,1400,.9],[300,600,.85],
+ [1750,700,.85],[760,1500,.8],[1290,1500,.8],[520,360,.8],
+ [1528,360,.8]];
+const CRATE54=[[840,1760],[1210,1760],[620,1500],[1440,1760]];
 const PALM54=[[320,590,1],[1720,610,.95],[400,1660,1],[1640,1660,.95]];
 const ROCK54=[[540,1250,1],[1510,1250,.95],[620,1560,.85]];
 AREAS.z5_4={solids(px,py){
@@ -7453,15 +7523,37 @@ AREAS.z5_4={solids(px,py){
   }
   for(const t of PALM54)if(dist(px,py,t[0],t[1])<38*t[2])return true;
   for(const r of ROCK54)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const t of TREES1203)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1203)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const c of CRYSTALS1203)if(dist(px,py,c[0],c[1])<45*c[2])return true;
+  for(const l of LANTERNS1203)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE54)if(dist(px,py,c[0],c[1])<58)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#bc925c','rgba(238,214,168,.6)','rgba(198,158,102,.62)',
-    (px,py)=>py>440&&py<1060);
-  heatHaze(cam,54);
+    (px,py)=>px>430&&px<1620&&py>440&&py<1060);
+  richMirageDetail1203(cam);heatHaze(cam,54);
   ents.push(mirageDune(),
     signPost(900,1150,'تپه‌های سراب وارونه — کنار سنگ‌ها بالا برو'),
-    signPost(1460,1580,'سراب وارونه ↗'));
+    signPost(1460,1580,'سراب وارونه ↗'),
+    signPost(760,1760,'اردوگاه سراب‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ تپه‌بانان →'),
+    signPost(360,620,'زیارتگاه سراب وارونه ↑'),
+    signPost(1690,640,'کلبهٔ دیده‌بانی تپه ↑'));
+  TREES1203.forEach((t,k)=>ents.push(glassTree1200(t[0],t[1],t[2],k*1.37+337)));
+  ROCKS1203.forEach((r,k)=>ents.push(sandRock(r[0],r[1],r[2],k+347)));
+  CRYSTALS1203.forEach((c,k)=>ents.push(glassShard(c[0],c[1],c[2],k*2.5+23)));
+  LANTERNS1203.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+101)));
+  CRATE54.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
   PALM54.forEach((t,k)=>ents.push(desertPalm(t[0],t[1],t[2],k*2.9+13)));
   ROCK54.forEach((r,k)=>ents.push(sandRock(r[0],r[1],r[2],k+17)));
+  ents.push(glassCamp1200('⛺ اردوگاه سراب‌روان'),
+    glassRuins1200('🏛 ویرانهٔ تپه‌بانان'),
+    glassShrine1200('✦ زیارتگاه سراب وارونه'),
+    glassWatch1200('🛖 کلبهٔ دیده‌بانی تپه'));
  }};
 const WALL55=[[220,760,760,820],[1288,760,1828,820],[220,1300,700,1360],[1348,1300,1828,1360]];
 function mirrorArenaWall(w){return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
