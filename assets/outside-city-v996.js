@@ -1532,14 +1532,19 @@ v1022 Eron bridges still warped/unnatural, too few,
     ['#6b8a4a','#8a7350','#a8c86a','#4e7d2e','#c9b18a'],
     ['#5e9448','#7ab35e','#a8d47a','#3f7a2e','#87c76a']];
   const grassStamps1130={};
-  function grassStamp1130(d){
-    if(grassStamps1130[d])return grassStamps1130[d];
+  function grassStamp1130(d,variant1133){
+    /* v1133 live v1132 ground finally rich but noisy with
+       obvious repetitive vertical blades: calmer stamp, three
+       hashed variants per district, fewer thicker varied
+       blades, larger soft patches, more dirt, sparse flowers */
+    const v1133=(variant1133||0)%3,key1133=d+'_'+v1133;
+    if(grassStamps1130[key1133])return grassStamps1130[key1133];
     if(typeof document==='undefined')return null;
     const pal=GRASS_PAL1130[(d-1+10)%10];
     const c=document.createElement('canvas');c.width=c.height=512;
     const q=c.getContext('2d');
     q.fillStyle=pal[0];q.fillRect(0,0,512,512);
-    let seed=1130+d*7919;
+    let seed=1133+d*7919+v1133*104729;
     const rnd=()=>{seed=(Math.imul(seed,1103515245)+12345)>>>0;
       return seed/4294967296};
     const wrap=(x,y,r,fn)=>{
@@ -1547,39 +1552,39 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(dx&&x+dx+r<0||dx&&x+dx-r>512)continue;
         if(dy&&y+dy+r<0||dy&&y+dy-r>512)continue;
         fn(x+dx,y+dy)}};
-    for(let i=0;i<90;i++){
-      const cx=rnd()*512,cy=rnd()*512,rx=40+rnd()*110,
-        ry=22+rnd()*55,rot=rnd()*3;
-      q.globalAlpha=.28+rnd()*.30;
+    for(let i=0;i<55;i++){
+      const cx=rnd()*512,cy=rnd()*512,rx=70+rnd()*150,
+        ry=36+rnd()*80,rot=rnd()*3;
+      q.globalAlpha=.26+rnd()*.24;
       q.fillStyle=pal[1+i%4];
       wrap(cx,cy,rx,(x,y)=>{q.beginPath();
         q.ellipse(x,y,rx,ry,rot,0,7);q.fill()});}
-    for(let i=0;i<40;i++){
-      const cx=rnd()*512,cy=rnd()*512,rx=14+rnd()*38,
-        ry=8+rnd()*18,rot=rnd()*3;
-      q.globalAlpha=.30+rnd()*.35;
+    for(let i=0;i<55;i++){
+      const cx=rnd()*512,cy=rnd()*512,rx=22+rnd()*60,
+        ry=12+rnd()*30,rot=rnd()*3;
+      q.globalAlpha=.30+rnd()*.28;
       q.fillStyle=['#8a7350','#77603f','#a08458','#605030'][i%4];
       wrap(cx,cy,rx,(x,y)=>{q.beginPath();
         q.ellipse(x,y,rx,ry,rot,0,7);q.fill()});}
     q.lineCap='round';
-    for(let i=0;i<2600;i++){
-      const bx=rnd()*512,by=rnd()*512,bh=12+rnd()*22,
-        lean=(rnd()-.5)*16;
-      q.globalAlpha=.65+rnd()*.35;
+    for(let i=0;i<1300;i++){
+      const bx=rnd()*512,by=rnd()*512,bh=16+rnd()*24,
+        lean=(rnd()-.5)*30;
+      q.globalAlpha=.55+rnd()*.35;
       q.strokeStyle=['#2e5c22','#3f7a2e','#5f9438','#93c75e',
         '#c2d47a','#a8a04a'][i%6];
-      q.lineWidth=i%3?3:4.2;
+      q.lineWidth=i%3?4:5.6;
       wrap(bx,by,40,(x,y)=>{q.beginPath();q.moveTo(x,y);
         q.quadraticCurveTo(x+lean*.4,y-bh*.6,x+lean,y-bh);
         q.stroke()});}
-    for(let i=0;i<260;i++){
+    for(let i=0;i<70;i++){
       const cx=rnd()*512,cy=rnd()*512;
       q.globalAlpha=.9;
       q.fillStyle=['#ffd75e','#ffb7d5','#ffffff','#c9b18a'][i%4];
       wrap(cx,cy,6,(x,y)=>{q.beginPath();
         q.ellipse(x,y,3.4,2.6,0,0,7);q.fill()});}
     q.globalAlpha=1;
-    grassStamps1130[d]=c;return c;
+    grassStamps1130[key1133]=c;return c;
   }
   function grassGround1130(g,d,x0,y0,x1,y1){
     /* v1131 live v1130 ground STILL flat uniform green while
@@ -1591,12 +1596,17 @@ v1022 Eron bridges still warped/unnatural, too few,
        no pattern-space/transform question, identical in
        every chunk -- and faults are counted, never flat. */
     try{
-      const stamp=grassStamp1130(d||8);
-      if(!stamp)return false;
+      if(!grassStamp1130(d||8,0))return false;
       g.save();g.imageSmoothingEnabled=true;
-      for(let py=Math.floor(y0/512)*512;py<y1;py+=512)
-        for(let px=Math.floor(x0/512)*512;px<x1;px+=512)
-          g.drawImage(stamp,px,py,512,512);
+      /* v1133 stamp tiles at 768 world px (blades larger and
+         softer, repetition period longer) with the variant
+         hashed by tile coords so neighbours never repeat */
+      for(let py=Math.floor(y0/768)*768;py<y1;py+=768)
+        for(let px=Math.floor(x0/768)*768;px<x1;px+=768){
+          const hv1133=Math.abs(Math.imul(px/768,73856093)^
+            Math.imul(py/768,19349663))%3;
+          g.drawImage(grassStamp1130(d||8,hv1133),
+            px,py,768,768);}
       g.restore();return true;
     }catch(e){
       if(typeof window!=='undefined')
@@ -2419,7 +2429,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1132|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1133|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -2577,7 +2587,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     };
     setTimeout(run,0);
   }
-  function drawGround996(vx0,vy0,vx1,vy1){
+  function drawGround996(vx0,vy0,vx1,vy1,gt1133){
+    const gx1133=gt1133||x; /* v1133 composited-view cache target */
     let ex0=Math.max(0,vx0),ey0=Math.max(0,vy0);
     let ex1=Math.min(W,vx1),ey1=Math.min(H,vy1);
     if(typeof viewBox!=='undefined'&&viewBox){
@@ -2586,13 +2597,13 @@ v1022 Eron bridges still warped/unnatural, too few,
     }
     if(ex1<=ex0||ey1<=ey0)return;
     if(typeof document==='undefined'||!document.createElement){
-      renderGround996(x,ex0,ey0,ex1,ey1);return;
+      renderGround996(gx1133,ex0,ey0,ex1,ey1);return;
     }
     /* v997 smoothing + 2px overlap: the old smoothing-off exact
        chunk blits left visible seams between ground chunks */
     chunkBudget1114=99; /* v1127 Eron: outside loads piece by piece. Visible view is at most 3x3=9 chunks; one build/frame at entry FPS made the scene assemble over seconds. Build ALL visible exact chunks in one batch before first paint -- one longer entry frame, complete scene, no pop-in */
-    x.save();x.imageSmoothingEnabled=true; /* v1125 smoothing-off chunk blits printed pixelated rectangular patches at non-integer zoom; medium/high like pieces */
-    x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.62)?'medium':'high';
+    gx1133.save();gx1133.imageSmoothingEnabled=true; /* v1125 smoothing-off chunk blits printed pixelated rectangular patches at non-integer zoom; medium/high like pieces */
+    gx1133.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.62)?'medium':'high';
     /* v999 exact 1:1 chunk blit: v997 +2px overlap stretched
        every chunk and printed a seam at each border */
     for(let cx=Math.floor(ex0/1024)*1024;cx<ex1;cx+=1024)
@@ -2602,9 +2613,9 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(ix1<=ix0||iy1<=iy0)continue;
         const chunk1010=groundChunkDraw1010(cx,cy);
         if(!chunk1010){ /* v1114 queued between frames */
-          x.fillStyle='#548c3c';
-          x.fillRect(ix0,iy0,ix1-ix0,iy1-iy0);
-          grassGround1130(x,8,ix0,iy0,ix1,iy1);continue; /* v1130 never flat green */
+          gx1133.fillStyle='#548c3c';
+          gx1133.fillRect(ix0,iy0,ix1-ix0,iy1-iy0);
+          grassGround1130(gx1133,8,ix0,iy0,ix1,iy1);continue; /* v1130 never flat green */
         }
         const gs1008=chunk1010.scale;
         /* v1123 translucent strip at chunk borders: exact 1:1
@@ -2623,12 +2634,12 @@ v1022 Eron bridges still warped/unnatural, too few,
            the dest rect too -- a half-pixel uncovered strip along
            every border. Exact blit only; neighbours share the
            identical world-space ground at the border. */
-        x.drawImage(chunk1010.c,
+        gx1133.drawImage(chunk1010.c,
           (ix0-cx)*gs1008,(iy0-cy)*gs1008,
           (ix1-ix0)*gs1008,(iy1-iy0)*gs1008,
           ix0,iy0,ix1-ix0,iy1-iy0);
       }
-    x.restore();
+    gx1133.restore();
     const pfKey999=Math.floor(ex0/1024)+','+
       Math.floor(ey0/1024)+'|'+groundScale1008()+chunkSuffix1021();
     const pfNow1121=Date.now();
@@ -2863,7 +2874,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         g.save();g.beginPath();
         g.moveTo(lex-54,oy-2);g.lineTo(lex+54,oy-2);
         g.lineTo(lex+68,oy+40);g.lineTo(lex-68,oy+40);
-        g.closePath();g.clip();g.globalAlpha=.78;
+        g.closePath();g.clip();g.globalAlpha=.85;
         if(!fillTex996(g,stone,lex-84,oy-4,lex+84,oy+50)){
           g.fillStyle='rgba(166,148,116,.95)';
           g.fillRect(lex-84,oy-4,168,54);
@@ -4751,6 +4762,60 @@ v1022 Eron bridges still warped/unnatural, too few,
         return;
       }
   }
+
+  /* v1133 live v1132: ground rich but noisy/repetitive, roads
+     washed under the overlay, FPS avg14 standing (full-screen
+     overlay composite every frame). Overlay alpha .85 with the
+     road network masked OUT (avenue/streets/plaza/canal keep
+     their cobble hue untouched), and chunks+overlay composite
+     ONCE into a world-aligned view cache (256-quantised, 384
+     margin); standing frames are one source-over blit, walking
+     rebuilds only when the view leaves the cached bounds. */
+  function groundOverlay1133(g,d,vx0,vy0,vx1,vy1){
+    const r=rect996(d),ax=r.x+DW/2,p=plaza996(d);
+    g.save();
+    g.beginPath();g.rect(vx0,vy0,vx1-vx0,vy1-vy0);
+    g.rect(ax-92,r.y-80,184,r.h+160);
+    for(const cy of CENTERS)
+      g.rect(r.x-80,r.y+cy+330-82,r.w+160,164);
+    g.rect(r.x-80,r.y-82,r.w+160,164);
+    g.rect(p.x-530,p.y-310,1060,620);
+    g.rect(r.x,r.y+CANAL_Y-135,r.w,270);
+    if(g.clip)g.clip('evenodd');
+    g.globalCompositeOperation='overlay';
+    g.globalAlpha=.85;
+    grassGround1130(g,d,vx0,vy0,vx1,vy1);
+    g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    g.restore();
+  }
+  let groundView1133=null;
+  function drawGroundView1133(vx0,vy0,vx1,vy1){
+    const d=districtAt996(hero.x,hero.y);
+    const sc=(typeof perfScale!=='undefined'&&perfScale<.62)?.5:1;
+    const key=chunkSuffix1021()+'|'+d+'|'+sc+'|'+
+      Math.round(vx1-vx0)+'x'+Math.round(vy1-vy0);
+    const c=groundView1133;
+    if(c&&c.key===key&&vx0>=c.qx&&vy0>=c.qy&&
+       vx1<=c.qx+c.cw&&vy1<=c.qy+c.ch){
+      x.save();x.imageSmoothingEnabled=true;
+      x.drawImage(c.cv,c.qx,c.qy,c.cw,c.ch);
+      x.restore();return;
+    }
+    const qx=Math.floor((vx0-384)/256)*256;
+    const qy=Math.floor((vy0-384)/256)*256;
+    const cw=Math.ceil((vx1+384-qx)/256)*256;
+    const ch=Math.ceil((vy1+384-qy)/256)*256;
+    const cv=document.createElement('canvas');
+    cv.width=Math.max(2,Math.round(cw*sc));
+    cv.height=Math.max(2,Math.round(ch*sc));
+    const g=cv.getContext('2d');
+    g.setTransform(sc,0,0,sc,-qx*sc,-qy*sc);
+    drawGround996(qx,qy,qx+cw,qy+ch,g);
+    groundOverlay1133(g,d,qx,qy,qx+cw,qy+ch);
+    groundView1133={cv,qx,qy,cw,ch,key};
+    x.save();x.imageSmoothingEnabled=true;
+    x.drawImage(cv,qx,qy,cw,ch);x.restore();
+  }
   if(typeof drawOutside==='function'){
     const prevDraw996=drawOutside;
     drawOutside=function(cam){
@@ -4778,27 +4843,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const vy0=camY-(cam.viewH||1200)/2-128;
       const vy1=camY+(cam.viewH||1200)/2+128;
       x.save();
-      try{drawGround996(vx0,vy0,vx1,vy1);
-        /* v1132 live v1131 ground STILL flat uniform green
-           entry/3s/walk/reload although served JS verified
-           v1131 (direct asset fetch: __groundFault1131 +
-           grassStamp1130 + |v1131| present) and the final
-           chunk rasterised rich (std24.2): whatever eats the
-           stamp between chunk build and screen (post-chunk
-           fill, blit path, yard wash), the meadow surface no
-           longer depends on the chunk. Rich stamp tiles
-           world-aligned AFTER the ground chunks, before
-           entities, composite overlay alpha .92: measured
-           in test, plain alpha .55 washed the road hue out
-           entirely (road R-B 40.3 vs meadow 40.9), overlay
-           keeps road/yard/canal hue while meadow variance
-           lands at full stamp strength. */
-        x.globalCompositeOperation='overlay';
-        x.globalAlpha=.92;
-        grassGround1130(x,districtAt996(hero.x,hero.y),
-          vx0,vy0,vx1,vy1);
-        x.globalAlpha=1;
-        x.globalCompositeOperation='source-over';
+      try{drawGroundView1133(vx0,vy0,vx1,vy1);
       }catch(e){
         /* v1131 silent flat-green catch hid every ground
            fault live: fault frame is the rich stamp itself */
