@@ -275,6 +275,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [700,1620],[1350,1560],[850,560],[1200,560],[760,300],[1290,300]];
       const home1212=homes1212[i%homes1212.length];
       cx=home1212[0];cy=home1212[1]}
+    if(r===7&&zi===4){/* v1213 Inverted Clocktower homes on open
+        south apron, climb foot and north shore, never tower body,
+        climb, clock trees, gear rocks, time crystals, lanterns,
+        houses or landmark footprints */
+      const homes1213=[[850,1620],[1200,1620],[850,1320],[1200,1320],
+        [700,1620],[1350,1560],[800,300],[1250,300],[760,1180],[1290,1180]];
+      const home1213=homes1213[i%homes1213.length];
+      cx=home1213[0];cy=home1213[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

@@ -9698,6 +9698,7 @@ const CLIMB74=[[1024,1040],[812,896],[1046,756],[826,612],[1024,470]];
 function onClimb74(px,py){for(let k=0;k<CLIMB74.length-1;k++)
   if(distSeg(px,py,CLIMB74[k],CLIMB74[k+1])<74)return true;return false}
 function invertedTower(){const on=onClimb74(hero.x,hero.y)&&hero.y<1050;
+  const low1213=typeof perfScale!=='undefined'&&perfScale<.62; /* v1213 live FPS root: tower drew 16 handhold gears + tier strokes every frame; alternate handholds and sparser tier strokes under pressure, tower handholds adapt */
   return{y:1050,x:1024,f:()=>{
   shadowE(1024,1042,570);
   const tiers=[[458,1050,1590,1050,1474,768,574,768,'#4a3d2e'],
@@ -9710,7 +9711,7 @@ function invertedTower(){const on=onClimb74(hero.x,hero.y)&&hero.y<1050;
     x.moveTo(t[6],t[7]);x.lineTo(t[4],t[5]);x.lineTo(t[4]-42,t[5]+34);x.lineTo(t[6]+42,t[7]+34);
     x.closePath();x.fill();
     x.strokeStyle='rgba(44,33,25,.55)';x.lineWidth=3.4;
-    for(let k=1;k<4;k++){const yy=t[1]-(t[1]-t[7])*k/4;
+    for(let k=1;k<4;k+=(low1213?2:1)){const yy=t[1]-(t[1]-t[7])*k/4;
       x.beginPath();x.moveTo(t[0]+(t[6]-t[0])*k/4,yy);x.lineTo(t[2]-(t[2]-t[4])*k/4,yy);x.stroke()}}
   x.fillStyle='#857257';x.beginPath();x.ellipse(1024,462,274,58,0,0,7);x.fill();
   /* switchback stair carved beside gear handholds */
@@ -9720,7 +9721,7 @@ function invertedTower(){const on=onClimb74(hero.x,hero.y)&&hero.y<1050;
   x.strokeStyle='rgba(60,44,30,.55)';x.lineWidth=4;x.setLineDash([16,20]);
   x.beginPath();x.moveTo(CLIMB74[0][0],CLIMB74[0][1]);
   for(const p of CLIMB74.slice(1))x.lineTo(p[0],p[1]);x.stroke();x.setLineDash([]);
-  for(let k=0;k<16;k++){const t=k/15,seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
+  for(let k=0;k<16;k+=(low1213?2:1)){const t=k/15,seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
     const px=CLIMB74[seg][0]+(CLIMB74[seg+1][0]-CLIMB74[seg][0])*u+(k%2?78:-78);
     const py=CLIMB74[seg][1]+(CLIMB74[seg+1][1]-CLIMB74[seg][1])*u;
     drawGearShape(px,py-24,27,(k%2?-1:1)*T*.7+k,'#6e5636','#e0bc62');
@@ -9750,27 +9751,73 @@ function invertedTower(){const on=onClimb74(hero.x,hero.y)&&hero.y<1050;
       x.arc(hero.x+Math.sin(k*8+T*4)*28,hero.y+22+dy*.35,3.4,0,7);x.fill()}
     label(1024,250,'🧗 بالا رفتن از برج ساعت وارونه','#ffe9a8',19,true)}
  }}}
-const HOUSE74=[[320,590,1],[1720,610,.95],[400,1660,1],[1640,1660,.95]];
-const GEAR74=[[540,1420,1],[1510,1420,.95],[620,1560,.85]];
+/* v1213 Ruined Clock City inverted clocktower main environment:
+   switchback climb beside gear handholds and backwards summit
+   clock kept; tower-farers camp, bell-keepers ruins, thirteenth-
+   hand shrine and tower watch hut, dense clock trees, gear rocks,
+   time crystals and clock lanterns as separate depth entities with
+   foundation, contact shadow and exact footprint. Climb, summit
+   and branch-path centres stay open; tower body beside climb,
+   houses and landmarks closed. Detail and particles view only. */
+function richTowerDetail1213(cam){richGearDetail1210(cam,true)}
+const TREES1213=[[220,320,.95],[360,240,.7],[620,240,.85],[820,240,.65],
+ [1240,240,.65],[1420,240,.85],[1690,180,.7],[1880,320,.9],[240,560,.7],
+ [240,820,.65],[1880,560,.75],[1880,820,.7],[240,1320,.75],[1808,1320,.75],
+ [220,1420,.7],[1830,1420,.7],[220,1840,.85],[360,1840,.7],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],
+ [700,1760,.55],[1350,1760,.55],[1880,1760,.7]];
+const ROCKS1213=[[300,600,.55],[1750,700,.55],[300,1280,.6],[1750,1280,.6],
+ [760,360,.5],[1290,360,.5],[420,1320,.55],[1630,1320,.55],[1024,1840,.5],
+ [560,1560,.5],[1490,1560,.5],[420,300,.5],[240,1000,.5],[1880,1000,.55]];
+const LANTERNS1213=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1280],[1170,1280],[880,360],[1170,360],[700,1380],[1350,1380],
+ [360,700],[1690,820]];
+const CRYSTALS1213=[[520,1400,.9],[1528,1400,.9],[300,820,.8],[1750,940,.8],
+ [420,1240,.7],[1630,1240,.7],[700,240,.75],[1350,240,.75]];
+const CRATE1213=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const HOUSE74=[[320,700,.95],[620,1480,.92],[1428,1480,.92],[620,320,.85]];
+const GEAR74=[[760,1320,.85],[1290,1320,.85],[1428,320,.85],[1720,760,.8]];
 AREAS.z7_4={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
   if(px>458&&px<1590&&py>450&&py<1050){
     const top=py<546&&px>750&&px<1298&&dist(px,py,1024,462)>96;
-    if(!onClimb74(px,py)&&!top)return true;
+    if(!onClimb74(px,py)&&!top)return true; /* tower beside climb */
   }
   if(dist(px,py,1024,462)<96&&py<560)return true;
+  for(const t of TREES1213)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1213)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1213)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1213)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1213)if(dist(px,py,c[0],c[1])<58)return true;
   for(const t of HOUSE74)if(dist(px,py,t[0],t[1])<62*t[2])return true;
   for(const r of GEAR74)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#453b30','rgba(112,94,68,.52)','rgba(76,62,46,.58)',
     (px,py)=>py>440&&py<1070);
-  timeDust(cam,74);
-  ents.push(invertedTower(),clockLamp(620,960,1.4),
+  richTowerDetail1213(cam);timeDust(cam,74);
+  ents.push(invertedTower(),
     signPost(900,1090,'برج ساعت وارونه — از پله‌های پیچ‌درپیچ بالا برو'),
-    signPost(1510,1360,'عقربه‌ها برعکس می‌چرخند ↗'));
+    signPost(1510,1360,'عقربه‌ها برعکس می‌چرخند ↗'),
+    signPost(760,1760,'اردوگاه برج‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ زنگ‌بانان →'),
+    signPost(420,620,'زیارتگاه عقربهٔ سیزدهم ↑'),
+    signPost(1600,620,'کلبهٔ دیده‌بانی برج ↑'));
   HOUSE74.forEach((t,k)=>ents.push(ruinedClockHouse(t[0],t[1],t[2],k*2.9+6)));
   GEAR74.forEach((r,k)=>ents.push(gearPile(r[0],r[1],r[2],k+9)));
+  TREES1213.forEach((t,k)=>ents.push(clockTree1210(t[0],t[1],t[2],k*1.37+1213)));
+  ROCKS1213.forEach((r,k)=>ents.push(gearPile(r[0],r[1],r[2],k+1222)));
+  CRYSTALS1213.forEach((c,k)=>ents.push(timeCrystal1210(c[0],c[1],c[2],k*2.5+74)));
+  LANTERNS1213.forEach((l,k)=>ents.push(clockLamp(l[0],l[1],k*1.7+200)));
+  CRATE1213.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  ents.push(clockCamp1210('⛺ اردوگاه برج‌روان'),
+    clockRuins1210('🏛 ویرانهٔ زنگ‌بانان'),
+    clockShrine1210('✦ زیارتگاه عقربهٔ سیزدهم'),
+    clockWatch1210('🛖 کلبهٔ دیده‌بانی برج'));
  }};
 const WALL75=[[220,760,760,820],[1288,760,1828,820],[220,1300,700,1360],[1348,1300,1828,1360]];
 function clockWall(w){return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
