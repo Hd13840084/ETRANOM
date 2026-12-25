@@ -476,13 +476,55 @@ function moveLiving(e,tx,ty,sp,dt){
       e.x+=rx*sp*dt;e.y+=ry*sp*dt;e.dir=rx>=0?1:-1;
       e.phase+=sp*dt/96;return false /* v1193 stride-matched cadence, no sliding */}}
   return false}
-function startLivingBattle(e,pack){if(battle||panelOpen||Date.now()<livingCooldownUntil)return;
+/* v1242 item11 forced battles never interrupt without cause:
+   living module activates mid lazy-load (module ~17/142), so aggro
+   could start behind the loading screen; panels/map/auth/hidden
+   tab/entrance animation/interact points are all calm, entry and
+   loading-done grant grace, warning is longer, leash shorter. */
+let _modulesDone1242=false;
+function clearAggro1242(){for(const key in livingByScene)
+  for(const e of livingByScene[key]){e.alert=0;
+    if(e.state==='chase')e.state='return'}
+  if(typeof bossRoom!=='undefined'&&bossRoom)bossRoom.alert=0}
+function forcedCalm1242(ms,reason){
+  livingCooldownUntil=Math.max(livingCooldownUntil,Date.now()+ms);
+  clearAggro1242();
+  if(typeof window!=='undefined')window.__forcedBattle1242={item11:true,calmMs:ms,reason:reason||'',
+    sight:145,sleepSight:95,warnSeconds:[4.5,7.1],contact:40,
+    leash:260,chaseSpeed:.82,entryGraceMs:12000,
+    loadingGraceMs:10000,panelCalmMs:90000,closeCalmMs:20000,
+    fleeCalmMs:90000,victoryCalmMs:45000,noBattleWhileLoading:true,
+    noBattleWhilePanel:true,safeInteract:true,extraButton:false,
+    newSql:false}}
+function forcedBlocked1242(){
+  if(typeof battle!=='undefined'&&battle)return true;
+  if(typeof panelOpen!=='undefined'&&panelOpen)return true;
+  if(typeof authOpen!=='undefined'&&authOpen)return true;
+  if(typeof entranceAnim!=='undefined'&&entranceAnim)return true;
+  if(typeof document!=='undefined'&&document.hidden)return true;
+  if(typeof document!=='undefined'&&document.body&&
+     document.body.classList&&
+     document.body.classList.contains('panel-open'))return true;
+  if(typeof window!=='undefined'&&window.__modules1241total>0&&
+     !window.__modules1241done)return true; /* still loading */
+  return false}
+function startLivingBattle(e,pack){
+  if(forcedBlocked1242()||Date.now()<livingCooldownUntil)return;
+  if(dist(e.x,e.y,hero.x,hero.y)>64)return; /* real contact only,
+    hero who fled during the frame is never teleported into battle */
+  if(typeof near!=='undefined'&&near&&near.type!=='mob')return;
   const i=sceneInfo(),z=zoneObj(i.r,i.zi);
   const mates=pack.filter(m=>m!==e&&m.pack===e.pack&&e.pack>=0&&!m.deadUntil).slice(0,2);
   const mob={...z,mi:e.slot<4?e.slot:0,mob:e.def.name,def:e.def,livingId:e.id,packMates:mates.map(m=>m.def.name),packMateIds:mates.map(m=>m.id),packMateDefs:mates.map(m=>m.def)};
   livingCooldownUntil=Date.now()+60000;startBattle(mob); /* v1199 traversal cooldown 60s */
   if(mates.length&&battle)battle.log.push(fa(mates.length+1)+' هیولای هم‌گله وارد نبرد شدند: '+e.def.name+' و '+mates.map(m=>m.def.name).join('، ')+' — جان و حمله گله بیشتر است.')}
-function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||panelOpen||authOpen)return;
+function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone')return;
+  if(typeof window!=='undefined'&&window.__modules1241total>0&&
+     window.__modules1241done&&!_modulesDone1242){
+    _modulesDone1242=true;forcedCalm1242(10000,'loading-done');return}
+  if(forcedBlocked1242()){clearAggro1242();return}
+  const safeNear1242=typeof near!=='undefined'&&near&&
+    near.type!=='mob'; /* safe interact/gate/NPC bubble, roam lives */
   /* v1209 live FPS3-7 final6 avg7 worst5 root: moveHero wrapper
      calls updateLiving once per sim substep, so at FPS6 the whole
      monster loop (separation scan, zoneObj per monster, roam solid
@@ -511,14 +553,14 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
       if(free1193(eb.x+ux*push,eb.y+uy*push)){eb.x+=ux*push;eb.y+=uy*push}}} /* v1193 6-pass separation: bodies keep 124px spacing, never pushed into solids */
   for(const e of list){if(e.deadUntil){if(now>e.deadUntil&&dist(e.x,e.y,hero.x,hero.y)>620){e.deadUntil=0;e.x=e.homeX;e.y=e.homeY;e.state='roam';e.hpFrac=1}continue}
     const d=dist(e.x,e.y,hero.x,hero.y);e.t-=dt;e.atkT=Math.max(0,e.atkT-dt);
-    const sleeping=e.state==='sleep'||e.state==='eat',sight=sleeping?110:160; /* v1199 live 3 forced battles: smaller sight, longer warning */
+    const sleeping=e.state==='sleep'||e.state==='eat',sight=sleeping?95:145; /* v1242 item11 smaller sight, warning before chase */
     const over1199=typeof S!=='undefined'&&S.lv>zoneMax1209+2; /* v1209 zoneObj hoisted out of monster loop */ /* overlevel hero is never ambushed; interact still battles */
-    if(!over1199&&d<sight&&now>=livingCooldownUntil){e.alert=Math.min(1,e.alert+dt*(d<110?.32:.18));
+    if(!safeNear1242&&!over1199&&d<sight&&now>=livingCooldownUntil){e.alert=Math.min(1,e.alert+dt*(d<100?.22:.14)); /* v1242 4.5-7.1s visible warning */
       if(e.alert>=1){e.state='chase';
-        if(d<44){e.atkT=.45;startLivingBattle(e,list);return} /* battle only on real contact */
-        moveLiving(e,hero.x,hero.y,e.speed*.95,dt);continue}}
-    else e.alert=Math.max(0,e.alert-dt*.7);
-    if(e.state==='chase'){if(d>320||now<livingCooldownUntil){e.state='return'}else{moveLiving(e,hero.x,hero.y,e.speed*.95,dt);continue}} /* v1199 short leash, hero can outrun */
+        if(d<40){e.atkT=.45;startLivingBattle(e,list);return} /* v1242 battle only on real contact */
+        moveLiving(e,hero.x,hero.y,e.speed*.82,dt);continue}}
+    else e.alert=Math.max(0,e.alert-dt*1.1); /* v1242 warning fades fast once clear */
+    if(e.state==='chase'){if(safeNear1242||d>260||now<livingCooldownUntil) /* v1242 short leash, fleeing works */{e.state='return'}else{moveLiving(e,hero.x,hero.y,e.speed*.82,dt);continue}} /* v1199 short leash, hero can outrun */
     if(e.state==='return'){if(moveLiving(e,e.homeX,e.homeY,e.speed*1.25,dt)){e.state='roam';e.hpFrac=Math.min(1,e.hpFrac+.25)}continue}
     if(e.t<=0){e.t=2+Math.random()*4;e.state=['roam','idle','sleep','eat','roam'][Math.floor(Math.random()*5)];
       const area1185=window.__dangerSeparate1161&&
@@ -537,10 +579,13 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
    alert/chase kept running behind the panel click. Opening any
    panel/atlas clears alert+chase and grants 90s calm; closing
    grants 20s so the hero is never ambushed out of a panel. */
-function panelCalm1201(ms){livingCooldownUntil=Math.max(
-  livingCooldownUntil,Date.now()+ms);
-  for(const key in livingByScene)for(const e of livingByScene[key]){
-    e.alert=0;if(e.state==='chase')e.state='return'}}
+function panelCalm1201(ms){forcedCalm1242(ms,'panel')} /* v1242 map/panel calm clears boss alert too */
+const _travel1242=typeof travelTo==='function'?travelTo:null;
+if(_travel1242)travelTo=function(next,px,py,face){
+  const r=_travel1242(next,px,py,face);
+  const i=typeof sceneInfo==='function'?sceneInfo():null;
+  if(i&&i.kind==='zone')forcedCalm1242(12000,'entry');
+  return r}; /* v1242 entering an area never ambushes at the gate */
 const _openPanel1201=typeof openPanel==='function'?openPanel:null;
 if(_openPanel1201)openPanel=function(html,kind){
   panelCalm1201(90000);return _openPanel1201(html,kind)};
@@ -564,10 +609,10 @@ function enterBossRoom(r,zi,kind){if(!bossRoomValid559(r,zi,kind))return toast('
 function exitBossRoom(emergency){if(!bossRoom)return;const{r,zi,kind}=bossRoom;bossRoom=null;if(!bossRoomValid559(r,zi,kind)){travelTo('city',1024,1270,'n');hud();save();return} /* v561 corrupt boss-room state exits to Ash City, never crashes travel */
   if(emergency){const fee=Math.round(Math.max(0,S.coins||0)*.1);S.coins=Math.max(0,(S.coins||0)-fee);toast('🏃 خروج اضطراری؛ 🪙 '+fa(fee)+' جریمه داده شد.')}
   travelTo('z'+r+'_'+zi,1024,1520,'n');hud();save()}
-function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)return;if(!bossRoomValid559(bossRoom.r,bossRoom.zi,bossRoom.kind)||!bossRoom.def){bossRoom=null;travelTo('city',1024,1270,'n');return} /* v563 corrupt boss room never crashes update */const b=bossRoom;
+function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||forcedBlocked1242()){if(bossRoom)bossRoom.alert=0;return} /* v1242 no boss battle while panel/loading */if(!bossRoomValid559(bossRoom.r,bossRoom.zi,bossRoom.kind)||!bossRoom.def){bossRoom=null;travelTo('city',1024,1270,'n');return} /* v563 corrupt boss room never crashes update */const b=bossRoom;
   const d=dist(b.x,b.y,hero.x,hero.y);b.moving1180=false; /* v1180 phase from real displacement, never time-slide */
-  if(d<520){b.alert=Math.min(1,b.alert+dt);
-    if(d<110){const z=zoneObj(b.r,b.zi);
+  if(d<460){b.alert=Math.min(1,b.alert+dt*.55); /* v1242 boss warning time */
+    if(d<84){const z=zoneObj(b.r,b.zi); /* v1242 boss real contact */
       startBattle({...z,mi:b.kind==='boss'?5:4,mob:b.def.name,mobIcon:'👑',def:b.def,bossRoom:{r:b.r,zi:b.zi,kind:b.kind}});return}
     const sp=b.kind==='boss'?92:112,dx=(hero.x-b.x)/(d||1),dy=(hero.y-b.y)/(d||1);
     const bossFree=(px,py)=>{const lay=typeof areaLayout==='function'?
@@ -584,7 +629,7 @@ function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)
     b.dir=dx>=0?1:-1}}
 /* Victory hook: mark living individual / boss room respawn, chest reward. */
 const _battleVictoryHooks227=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
-function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHooks227(mob,ee);
+function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHooks227(mob,ee);forcedCalm1242(45000,'victory'); /* v1242 no chain ambush after a long battle */
   if(mob&&mob.livingId){const i=sceneInfo();if(i){for(const id of[mob.livingId,...(mob.packMateIds||[])]){const e=spawnLiving(i.r,i.zi).find(v=>v.id===id);
     if(e)e.deadUntil=Date.now()+(45000+Math.random()*45000)} /* v347 whole pack respawns */}}
   if(mob&&mob.bossRoom&&bossRoomValid559(mob.bossRoom.r,mob.bossRoom.zi,mob.bossRoom.kind)){if(!S.bossRooms)S.bossRooms={}; /* v562 forged boss-room victory writes no junk key/chest */

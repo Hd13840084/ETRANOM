@@ -140,6 +140,13 @@ function livingSafe290(){
   if(dist(hero.x,hero.y,1024,300)<300)return true;    /* next gate */
   if(dist(hero.x,hero.y,BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1])<260)
     return true;
+  if(dist(hero.x,hero.y,BOSS_ROOM_POS.boss[0],BOSS_ROOM_POS.boss[1])<260)
+    return true; /* v1242 boss gate safe */
+  /* v1242 item11 safe zones: camp SW, ruins SE, shrine NW,
+     watch NE and centre fire of every danger area */
+  for(const sp1242 of[[360,1420],[1690,1420],[360,620],[1690,620],
+      [1024,940]])
+    if(dist(hero.x,hero.y,sp1242[0],sp1242[1])<240)return true;
   const z=zoneObj(i.r,i.zi);
   if(S.lv<z.lv-2)return true; /* far under zone level: no ambush aggro */
   return false;
@@ -161,7 +168,7 @@ updateLiving=function(dt){
 const _battleAct290=battleAct;
 battleAct=function(a){
   if(a==='flee'&&battle){
-    livingCooldownUntil=Date.now()+45000; /* v1196 flee traversal */
+    livingCooldownUntil=Date.now()+90000; /* v1242 flee safety 90s, aligned with index */
     const i=sceneInfo();
     if(i&&i.kind==='zone')
       for(const e of spawnLiving(i.r,i.zi)){
