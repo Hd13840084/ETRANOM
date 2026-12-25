@@ -6391,7 +6391,7 @@ v1022 Eron bridges still warped/unnatural, too few,
   if(typeof toast==='function'){
     const prevToast1044=toast;
     toast=function(msg,...rest){
-      if(/در حال انجام است|اتصال سرور کند است/.test(
+      if(/در حال انجام|در حال آماده‌شدن|اتصال سرور کند/.test(
            String(msg||'')))return;
       return prevToast1044(msg,...rest);
     };
@@ -8257,7 +8257,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const prevToast1050=toast;
     toast=function(msg,...rest){
       const key=String(msg||'');
-      if(/در حال انجام است|اتصال سرور کند است/.test(key))
+      if(/در حال انجام|در حال آماده‌شدن|اتصال سرور کند/.test(key))
         return; /* never reaches Eron, actions queue instead */
       const until=suppressToast1050.get(key)||0;
       if(until>Date.now())return;
@@ -8899,3 +8899,10 @@ window.__v1084={
   coinsOnce1084:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1084:true};
+window.__v1085={
+  marketEchoProgressToastNeverOverwritesInstant1085:true,
+  noInProgressToastVariants1085:true,
+  instantSuccessToastStays1085:true,
+  coinsOnce1085:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1085:true};
