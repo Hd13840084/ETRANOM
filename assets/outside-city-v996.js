@@ -2352,7 +2352,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1152|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1153|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -5075,6 +5075,119 @@ v1022 Eron bridges still warped/unnatural, too few,
         x.quadraticCurveTo(px+flap*.4,py-8,px,py-3);
         x.quadraticCurveTo(px-flap*.4,py-8,px-flap-8,py-4);x.fill();}
       x.restore();},560,180,36);
+
+    /* v1153 region 5 (plain & farm) deep identity, north bank:
+       windmill with living rotating blades, swaying wheat rows,
+       scarecrow, hay bales, irrigation trough, sign; separate
+       depth entities, foundation/contact/exact collision,
+       existing interact, no extra button */
+    const farmT1153=()=>Date.now()/1000;
+    /* wheat field: soil rows + swaying golden stalks, walkable */
+    push(17704,2166,()=>{const t=farmT1153();x.save();
+      x.fillStyle='rgba(122,92,52,.55)';x.beginPath();
+      x.ellipse(17704,2172,330,86,0,0,7);x.fill();
+      for(let r=0;r<5;r++){const ry=2118+r*27;
+        x.strokeStyle='rgba(90,64,34,.6)';x.lineWidth=5;x.beginPath();
+        x.moveTo(17406,ry+16);x.quadraticCurveTo(17704,ry+30,18002,ry+16);x.stroke();
+        for(let i=0;i<34;i++){const px=17420+i*17+((r*7)%9),
+            sway=Math.sin(t*1.8+px*.02+r)*5;
+          x.strokeStyle=i%3?'#d8a83c':'#eac258';x.lineWidth=3;x.lineCap='round';
+          x.beginPath();x.moveTo(px,ry+14);
+          x.quadraticCurveTo(px+sway*.4,ry-14,px+sway,ry-30);x.stroke();
+          x.fillStyle='#f2d078';x.beginPath();
+          x.ellipse(px+sway,ry-34,4,9,sway*.04,0,7);x.fill();}}
+      x.restore();},760,240,24);
+    /* hay bales on the plain, solid where drawn */
+    for(const hb of[[17452,2044],[17956,2264],[18292,2206]])
+      push(hb[0],hb[1],()=>{const px=hb[0],py=hb[1];x.save();
+        x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+26,58,13,0,0,7);x.fill();
+        x.fillStyle='#dcb04a';x.beginPath();x.ellipse(px,py,52,34,0,0,7);x.fill();
+        x.strokeStyle='#b8892e';x.lineWidth=3;
+        for(const rr of[38,26,14]){x.beginPath();x.ellipse(px,py,rr,rr*.64,0,0,7);x.stroke();}
+        x.strokeStyle='rgba(90,64,34,.55)';x.lineWidth=4;
+        x.beginPath();x.moveTo(px-40,py-22);x.lineTo(px-40,py+22);
+        x.moveTo(px+40,py-22);x.lineTo(px+40,py+22);x.stroke();
+        x.restore();},160,120,24);
+    /* farm sign, carved text, solid posts */
+    push(17384,2126,()=>{const bx=17384,by=2126;x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(bx,by+16,58,12,0,0,7);x.fill();
+      x.fillStyle='#6e4c28';x.fillRect(bx-54,by-58,11,72);x.fillRect(bx+43,by-58,11,72);
+      x.fillStyle='#8a6236';x.fillRect(bx-74,by-128,148,78);
+      x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;x.strokeRect(bx-74,by-128,148,78);
+      x.fillStyle='#ffe9a8';x.textAlign='center';x.font='800 18px Vazirmatn,Tahoma';
+      x.fillText('دشت و مزرعه',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
+      x.fillText('گندم را لگد نکن',bx,by-74);x.fillText('آسیاب در باد می‌چرخد',bx,by-56);
+      x.restore();},210,190,24);
+    /* scarecrow in the wheat, arms sway, solid post */
+    push(17636,2096,()=>{const sx=17636,sy=2096,t=farmT1153(),
+        sway=Math.sin(t*1.6)*4;x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(sx,sy+16,44,11,0,0,7);x.fill();
+      x.fillStyle='#6e4c28';x.fillRect(sx-5,sy-108,10,124);
+      x.strokeStyle='#6e4c28';x.lineWidth=8;x.lineCap='round';
+      x.beginPath();x.moveTo(sx-58,sy-84+sway);x.lineTo(sx+58,sy-84-sway);x.stroke();
+      x.fillStyle='#7a8a4a';x.beginPath();
+      x.moveTo(sx-30,sy-96);x.lineTo(sx+30,sy-96);x.lineTo(sx+24,sy-30);x.lineTo(sx-24,sy-30);
+      x.closePath();x.fill();
+      x.fillStyle='#a84e3c';x.fillRect(sx-30,sy-96,60,12);
+      x.fillStyle='#e8c888';x.beginPath();x.arc(sx,sy-118,19,0,7);x.fill();
+      x.fillStyle='#3a2c1c';x.beginPath();x.arc(sx-6,sy-120,2.6,0,7);x.arc(sx+6,sy-120,2.6,0,7);x.fill();
+      x.strokeStyle='#3a2c1c';x.lineWidth=2;x.beginPath();x.arc(sx,sy-112,7,.3,2.8);x.stroke();
+      x.fillStyle='#d8a83c';x.beginPath();x.ellipse(sx,sy-134,34,8,0,0,7);x.fill();
+      x.fillRect(sx-16,sy-156,32,24);
+      x.strokeStyle='#eac258';x.lineWidth=3;
+      for(const px of[sx-58,sx+58])for(let i=0;i<4;i++){x.beginPath();
+        x.moveTo(px,sy-84+(px<sx?sway:-sway));
+        x.lineTo(px+(i-1.5)*6,sy-62+(px<sx?sway:-sway));x.stroke();}
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<320)label999(sx,sy-186,'🌾 مترسک گندمزار','#ffe9a8',17,true);
+    },200,240,30);
+    /* windmill: stone tower, thatch cap, living rotating blades,
+       foundation + contact shadow, door step open */
+    push(18132,2104,()=>{const sx=18132,sy=2104,t=farmT1153();x.save();
+      x.fillStyle='rgba(20,16,10,.34)';x.beginPath();x.ellipse(sx,sy+24,110,20,0,0,7);x.fill();
+      x.fillStyle='#8a7a5c';x.beginPath();
+      x.moveTo(sx-84,sy+20);x.lineTo(sx-52,sy-196);x.lineTo(sx+52,sy-196);x.lineTo(sx+84,sy+20);
+      x.closePath();x.fill();
+      x.fillStyle='#77644a';x.beginPath();
+      x.moveTo(sx-84,sy+20);x.lineTo(sx-52,sy-196);x.lineTo(sx-16,sy-196);x.lineTo(sx-30,sy+20);
+      x.closePath();x.fill();
+      x.strokeStyle='rgba(43,30,16,.4)';x.lineWidth=2;
+      for(let i=0;i<6;i++){const py=sy-160+i*32,ww=58+i*5;
+        x.beginPath();x.moveTo(sx-ww,py);x.lineTo(sx+ww,py);x.stroke();}
+      x.fillStyle='#5d4022';x.beginPath();
+      x.moveTo(sx-26,sy+20);x.lineTo(sx-26,sy-52);x.quadraticCurveTo(sx,sy-76,sx+26,sy-52);
+      x.lineTo(sx+26,sy+20);x.closePath();x.fill();
+      x.fillStyle='rgba(255,196,96,.9)';x.fillRect(sx-13,sy-140,26,32);
+      x.strokeStyle='#5d4022';x.lineWidth=3;x.strokeRect(sx-13,sy-140,26,32);
+      x.beginPath();x.moveTo(sx,sy-140);x.lineTo(sx,sy-108);x.stroke();
+      x.fillStyle='#a8743c';x.beginPath();
+      x.moveTo(sx-70,sy-192);x.quadraticCurveTo(sx,sy-268,sx+70,sy-192);
+      x.quadraticCurveTo(sx,sy-212,sx-70,sy-192);x.closePath();x.fill();
+      const a=t*.45;
+      x.save();x.translate(sx,sy-226);x.rotate(a);
+      for(let i=0;i<4;i++){x.rotate(Math.PI/2);
+        x.fillStyle='#e8dcc0';x.beginPath();
+        x.moveTo(0,0);x.lineTo(16,-118);x.lineTo(52,-118);x.lineTo(30,0);
+        x.closePath();x.fill();
+        x.strokeStyle='#6e4c28';x.lineWidth=4;x.stroke();
+        x.beginPath();x.moveTo(0,0);x.lineTo(30,-118);x.stroke();}
+      x.restore();
+      x.fillStyle='#5d4022';x.beginPath();x.arc(sx,sy-226,13,0,7);x.fill();
+      x.fillStyle='#ffd75e';x.beginPath();x.arc(sx,sy-226,5,0,7);x.fill();
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<380)label999(sx,sy-372,'🌬️ آسیاب بادی دشت','#ffe9a8',18,true);
+    },360,470,40);
+    /* irrigation trough with living water shimmer, solid */
+    push(18336,2072,()=>{const sx=18336,sy=2072,t=farmT1153();x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(sx,sy+20,86,15,0,0,7);x.fill();
+      x.fillStyle='#6e4c28';x.fillRect(sx-78,sy-22,156,40);
+      x.fillStyle='#8a6236';x.fillRect(sx-78,sy-22,156,10);
+      x.fillStyle='#2e7fc0';x.fillRect(sx-68,sy-16,136,20);
+      x.strokeStyle='rgba(200,235,255,.8)';x.lineWidth=2.5;x.lineCap='round';
+      for(let i=0;i<4;i++){const px=sx-52+i*34+Math.sin(t*2.4+i*1.7)*5;
+        x.beginPath();x.moveTo(px,sy-6);x.lineTo(px+18,sy-6);x.stroke();}
+      for(const px of[sx-62,sx+62]){x.fillStyle='#5d4022';x.fillRect(px-7,sy+16,14,16);}
+      x.restore();},220,110,26);
     push(W/2,H-518,()=>{
       drawHouse996(16,W/2,H-400,null,null,'ground');
     },360,400,118);
@@ -5831,6 +5944,16 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(Math.abs(px-13556)<58&&py>2068&&py<2128)return true;
     if(Math.abs(px-13836)<58&&py>2190&&py<2250)return true;
     if(Math.abs(px-14196)<58&&py>2178&&py<2238)return true;
+    /* v1153 farm pieces solid exactly where drawn: windmill
+       tower (door step open), sign posts, scarecrow post, hay
+       bales, trough; wheat rows walkable */
+    if(Math.abs(px-18132)<78&&Math.abs(px-18132)>30&&py>1930&&py<2128)return true;
+    if(dist(px,py,17335,2126)<15||dist(px,py,17433,2126)<15)return true;
+    if(dist(px,py,17636,2096)<16)return true;
+    if(Math.abs(px-17452)<54&&py>2012&&py<2080)return true;
+    if(Math.abs(px-17956)<54&&py>2232&&py<2300)return true;
+    if(Math.abs(px-18292)<54&&py>2174&&py<2242)return true;
+    if(Math.abs(px-18336)<80&&py>2044&&py<2100)return true;
     if(dist(px,py,W/2+181,H-1404)<15||
        dist(px,py,W/2+241,H-1404)<15)return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
@@ -6205,6 +6328,9 @@ v1022 Eron bridges still warped/unnatural, too few,
     consider({type:'outsideRuins1152',x:13288,y:2126,
       label:'🏛️ خرابه و غار و طاق شکسته'},
       dist(hero.x,hero.y,13288,2126),200,15);
+    consider({type:'outsideFarm1153',x:17384,y:2126,
+      label:'🌾 دشت و مزرعه و آسیاب بادی'},
+      dist(hero.x,hero.y,17384,2126),200,15);
     consider({type:'jobTower844',x:TX-34,y:TY+14,
       label:'🗼 ورود به برج تغییر شغل'},
       dist(hero.x,hero.y,TX-34,TY+14),200,0);
@@ -6421,6 +6547,17 @@ v1022 Eron bridges still warped/unnatural, too few,
       '<br>ستون افتاده: '+compass996(13556,2096)+'</div>'+
       closeBtn);
   }
+  function panelFarm1153(){
+    openPanel('<h2>🌾 دشت و مزرعه</h2><div class="sub">'+
+      'آسیاب بادی با پره‌های چرخان، گندمزار موج‌دار و مترسک، '+
+      'بسته‌های کاه و آبشخور آبیاری کنار دشت است.</div>'+IT+
+      'مأموریت نگهبان محله: پنج خوشهٔ گندم رسیده از گندمزار '+
+      'برای آسیاب بیاور؛ مترسک را سر جایش نگه دار.'+
+      '<br>آسیاب بادی: '+compass996(18132,2104)+
+      '<br>مترسک: '+compass996(17636,2096)+
+      '<br>آبشخور: '+compass996(18336,2072)+'</div>'+
+      closeBtn);
+  }
   if(typeof findNear==='function'){
     const prevNear996=findNear;
     findNear=function(){
@@ -6454,6 +6591,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       if(near.type==='outsideRuins1152'){
         hero.actionT=.45;panelRuins1152();return;
+      }
+      if(near.type==='outsideFarm1153'){
+        hero.actionT=.45;panelFarm1153();return;
       }
       if(near.type==='outsideQuarterKeeper996'){
         hero.actionT=.45;panelKeeper996(near.keeper);return;
