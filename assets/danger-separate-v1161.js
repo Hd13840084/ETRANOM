@@ -257,22 +257,27 @@ function shrine(px,py){
 }
 function signPost(px,py,txt){
   return{y:py,x:px,f:()=>{
-    shadowE(px,py+8,34);
-    x.fillStyle='#4c3624';x.fillRect(px-6,py-104,12,110);
+    shadowE(px,py+8,28);
+    x.fillStyle='#4c3624';x.fillRect(px-5,py-84,10,90);
     x.fillStyle='#7a5a38';x.beginPath();
-    x.moveTo(px-104,py-146);x.lineTo(px+104,py-146);x.lineTo(px+124,py-108);
-    x.lineTo(px+104,py-70);x.lineTo(px-104,py-70);x.closePath();x.fill();
-    x.strokeStyle='#3a2818';x.lineWidth=4;x.stroke();
-    /* v1193 blank sign root: label() dedupe/clamp hid sign text.
-       Text is painted on the board itself, always, fitted. */
+    /* v1199 live signs oversized and clipped at view edge:
+       compact 176px board, text wrapped to two fitted lines */
+    x.moveTo(px-80,py-122);x.lineTo(px+80,py-122);x.lineTo(px+88,py-92);
+    x.lineTo(px+80,py-62);x.lineTo(px-80,py-62);x.closePath();x.fill();
+    x.strokeStyle='#3a2818';x.lineWidth=3.4;x.stroke();
     x.save();x.fillStyle='#2c1c10';x.textAlign='center';x.textBaseline='middle';
-    const parts1193=String(txt).split(' — ');
-    let fs1193=20; /* v1196 sign readable at distance */x.font='800 '+fs1193+'px Vazirmatn,Tahoma';
-    while(fs1193>14&&Math.max(...parts1193.map(t=>(x.measureText(t)||{}).width||t.length*9))>200){
-      fs1193--;x.font='800 '+fs1193+'px Vazirmatn,Tahoma'}
-    if(parts1193.length>1){x.fillText(parts1193[0],px,py-124);
-      x.fillText(parts1193.slice(1).join(' — '),px,py-94)}
-    else x.fillText(txt,px,py-108);
+    const words1199=String(txt).split(' ');let lines1199=['',''];
+    for(const w1199 of words1199){
+      const trial1199=lines1199[0]?lines1199[0]+' '+w1199:w1199;
+      if(trial1199.length<=17||!lines1199[0])lines1199[0]=trial1199;
+      else lines1199[1]=lines1199[1]?lines1199[1]+' '+w1199:w1199}
+    lines1199=lines1199.filter(Boolean);
+    let fs1199=17;x.font='800 '+fs1199+'px Vazirmatn,Tahoma';
+    while(fs1199>12&&Math.max(...lines1199.map(t=>(x.measureText(t)||{}).width||t.length*8))>152){
+      fs1199--;x.font='800 '+fs1199+'px Vazirmatn,Tahoma'}
+    if(lines1199.length>1){x.fillText(lines1199[0],px,py-106);
+      x.fillText(lines1199[1],px,py-80)}
+    else x.fillText(lines1199[0],px,py-92);
     x.restore();
   }};
 }
@@ -6025,13 +6030,28 @@ function lightningRod(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.fillStyle='#eaf8ff';x.beginPath();
   x.moveTo(px-10*s,py-238*s);x.lineTo(px,py-284*s);x.lineTo(px+10*s,py-238*s);
   x.closePath();x.fill();
-  if(strike){x.strokeStyle='rgba(220,248,255,.95)';x.lineWidth=5*s;
-    x.beginPath();x.moveTo(px,py-284*s);
-    x.lineTo(px-26*s,py-356*s);x.lineTo(px+8*s,py-348*s);
-    x.lineTo(px-18*s,py-428*s);x.stroke();
-    x.strokeStyle='rgba(150,220,255,.65)';x.lineWidth=3*s;
-    x.beginPath();x.moveTo(px,py-284*s);x.lineTo(px+38*s,py-338*s);
-    x.lineTo(px+18*s,py-404*s);x.stroke()}
+  /* v1199 live lightning zigzags floated with no arcs: arcs now
+     run tip -> crossbar balls -> ground beside the base, with a
+     ground flash where each arc lands */
+  const arc1199=(x1,y1,x2,y2,seed1199)=>{
+    x.beginPath();x.moveTo(x1,y1);
+    for(let k=1;k<5;k++){const t=k/5;
+      x.lineTo(x1+(x2-x1)*t+Math.sin(seed1199+k*2.4)*16*s,
+        y1+(y2-y1)*t)}
+    x.lineTo(x2,y2);x.stroke()};
+  x.strokeStyle='rgba(170,225,255,.55)';x.lineWidth=2.6*s;x.lineCap='round';
+  arc1199(px,py-284*s,px-44*s,py-188*s,seed);
+  arc1199(px,py-284*s,px+44*s,py-188*s,seed+3);
+  if(strike){x.strokeStyle='rgba(225,250,255,.97)';x.lineWidth=4.6*s;
+    arc1199(px,py-284*s,px-58*s,py+6,seed+7);
+    x.strokeStyle='rgba(150,220,255,.8)';x.lineWidth=3*s;
+    arc1199(px,py-284*s,px+64*s,py+8,seed+11);
+    for(const gx of[px-58*s,px+64*s]){
+      const gg=x.createRadialGradient(gx,py+6,2,gx,py+6,44*s);
+      gg.addColorStop(0,'rgba(220,248,255,.85)');
+      gg.addColorStop(1,'rgba(150,220,255,0)');
+      x.fillStyle=gg;x.beginPath();
+      x.ellipse(gx,py+6,44*s,14*s,0,0,7);x.fill()}}
   if(dist(hero.x,hero.y,px,py)<340)label(px,py-318*s,'⚡ برق‌گیر صخره','#eafcff',18,true);
 }}}
 /* v1197 Lightning Rocks salt stones main environment: brine,
@@ -6446,28 +6466,147 @@ function stormArena(){return{y:640,x:1024,f:()=>{
   if(dist(hero.x,hero.y,1024,574)<480)
     label(1024,240,'👑 چشم طوفان — موج‌خوار نمکی، پادشاه چشم طوفان','#eafcff',20,true);
 }}}
+/* v1199 Eye of Storm main environment: vortex, walls,
+   pillars, lightning rods and wave throne kept; storm-farers
+   camp, eye-keepers ruins, salt-storm shrine and storm watch
+   hut, dense palms, salt rocks, salt crystals and lanterns
+   as separate depth entities with foundation, contact shadow
+   and exact footprint. Wall gaps, arena south and branch-path
+   centres stay open; walls, pillars, rods, throne, boss and
+   landmarks closed. Detail/particles drawn only in view. */
+function richStormDetail1199(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164;
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1380],[1024,1180],[1024,980],[1024,820]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[360,1080],[360,1240]]);
+  ashPathStones(cam,[[1690,1080],[1690,1240]]);
+  ashPathStones(cam,[[360,620],[360,480]]);
+  ashPathStones(cam,[[1690,620],[1690,480]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+281,gy/s+283),px=gx+24+h*88,py=gy+26+hash(gy,gx+181)*84;
+    if(px>650&&px<1400&&py>420&&py<730)continue; /* vortex owns arena */
+    if(h<.30){x.fillStyle='rgba(246,242,230,.92)';x.beginPath();
+      x.ellipse(px,py,66,24,h*3,0,7);x.fill();
+      x.fillStyle='rgba(222,212,190,.75)';x.beginPath();
+      x.ellipse(px-12,py+7,43,14,h*2,0,7);x.fill();
+      x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;
+      x.beginPath();x.ellipse(px,py-4,49,15,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      x.fillStyle='#ffffff';
+      for(let k=0;k<6;k++){x.beginPath();
+        x.arc(px-38+k*15,py+((k*13)%13)-6,3.2,0,7);x.fill()}
+    }else if(h<.50){x.fillStyle='rgba(232,200,176,.55)';x.beginPath();
+      x.ellipse(px,py,58,22,h*3,0,7);x.fill();
+      for(let k=0;k<5;k++){const sx=px-34+k*17,sy=py+((k*11)%11)-5;
+        x.fillStyle=k%2?'#f2d8c8':'#e8b8a0';x.beginPath();
+        x.ellipse(sx,sy,10,6,k*.7,0,7);x.fill();
+        x.strokeStyle='rgba(160,110,90,.7)';x.lineWidth=2;
+        x.beginPath();x.arc(sx,sy,5,Math.PI,0);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(125,114,100,.4)';x.beginPath();
+      x.ellipse(px,py,56,21,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#7d7264':'#8a7d6c';x.beginPath();
+        x.ellipse(px-32+k*13,py+((k*17)%15)-7,9.5,5.5,k,0,7);x.fill();
+        x.fillStyle='#f6f2e6';x.beginPath();
+        x.ellipse(px-32+k*13,py+((k*17)%15)-11,7,3.4,k,0,7);x.fill()}
+    }else if(h<.85){x.strokeStyle='rgba(63,148,112,.94)';x.lineWidth=3.4;x.lineCap='round';
+      for(let k=-4;k<=4;k++){const sway=Math.sin(T*2.3+px*.02+k)*8;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*11+sway,py-30,px+k*16+sway*1.7,py-54+Math.abs(k)*5);x.stroke();
+        x.fillStyle='#f2eee2';x.beginPath();
+        x.arc(px+k*16+sway*1.7,py-57+Math.abs(k)*5,3.6,0,7);x.fill()}
+    }else{for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='#ffffff';x.beginPath();x.moveTo(mx-7,my+8);
+        x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);x.closePath();x.fill();
+        x.fillStyle='rgba(170,230,255,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}}
+   }
+  for(let k=0;k<34;k++){ /* storm spray and salt motes */
+    const px=vx+((hash(k,293)*cam.viewW+T*(72+k%5*15))%(cam.viewW+180))-90;
+    const py=vy+((hash(k,307)*cam.viewH+Math.sin(T*2.2+k)*28)%(cam.viewH+60))-30;
+    x.strokeStyle=k%3?'rgba(220,245,255,.55)':'rgba(255,255,255,.92)';
+    x.lineWidth=k%3?2.2:3;x.lineCap='round';x.beginPath();
+    x.moveTo(px,py);x.lineTo(px+30+k%4*8,py-12);x.stroke();} /* v1199 rain streak, no floating zigzag */
+}
+function stormCamp1199(){return windCamp1193('⛺ اردوگاه طوفان‌روان');}
+function stormRuins1199(){return windRuins1193('🏛 ویرانهٔ چشم‌بانان');}
+function stormShrine1199(){
+  const e=windShrine1193('✦ زیارتگاه نمک و طوفان',430,250,430,442);
+  return{y:470,x:430,f:()=>{x.save();x.translate(100,-470);e.f();x.restore()}};}
+function stormWatch1199(){
+  const e=windWatch1193('🛖 کلبهٔ دیده‌بانی طوفان',1720,270,1720,540);
+  return{y:590,x:1720,f:()=>{x.save();x.translate(0,-420);e.f();x.restore()}};}
+function stormBossGuardian1199(){
+  return{y:560,x:1340,f:()=>{
+    /* visible designed boss body beside the throne, never
+       name-only; painted atlas when ready, animated fallback
+       while loading, exact name + health plate above body */
+    if(typeof livingMonsterDef==='function'&&
+       typeof drawLivingMonster==='function'){
+      drawLivingMonster({def:livingMonsterDef(4,5,9),slot:9,
+        x:1340,y:560,dir:-1,state:'idle',phase:T*.16,alert:0,
+        atkT:0,hpFrac:1});
+    }
+  }};}
 const PIL45=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
-const PALM45=[[340,1540,1.05],[1700,1540,1],[360,440,.9],[1690,440,.9]];
-const CRY45=[[760,1120,.85],[1290,1120,.85]];
+const PALMS1199=[[220,320,1],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.95],[240,980,.8],[1808,980,.85],
+ [240,1120,.65],[1808,1120,.65],[220,1420,.8],[1830,1420,.8],
+ [220,1500,.85],[1880,1500,.85],[360,1840,.8],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],
+ [620,1500,.6],[1420,1500,.6],[700,1760,.6],[1350,1760,.6],
+ [260,620,.65],[1790,620,.65]];
+const ROCKS1199=[[300,980,.6],[1740,980,.6],[300,1500,.6],[1740,1500,.6],
+ [900,1840,.6],[1160,1840,.6],[760,360,.55],[1290,360,.55],
+ [420,1080,.55],[1630,1080,.6],[640,1760,.5],[1410,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1199=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1180],[1170,1180],[700,1380],[1350,1380],[360,700],[1690,700],
+ [460,620],[1600,620]];
+const SALT1199=[[520,1400,1],[1528,1400,.95],[300,600,.85],
+ [1750,600,.85],[300,1240,.7],[1750,1240,.7],[760,1120,.85],[1290,1120,.85]];
+const RODS1199=[[520,1480,.92,2.4],[1520,1480,.92,4.6],
+ [360,1120,.72,1.2],[1690,1120,.72,3.4]];
+const CRATE45=[[840,1760],[1210,1760],[620,1500],[1440,1760]];
 AREAS.z4_5={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62)return true;
   for(const w of WALL45)if(px>w[0]&&px<w[2]&&py>w[1]&&py<w[3])return true;
   for(const p of PIL45)if(dist(px,py,p[0],p[1])<47*p[2])return true;
   if(dist(px,py,1024,498)<73)return true;
-  if(dist(px,py,520,1480)<54||dist(px,py,1520,1480)<54)return true;
-  for(const c of CRY45)if(dist(px,py,c[0],c[1])<43*c[2])return true;
-  for(const t of PALM45)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  if(dist(px,py,1340,560)<72)return true; /* visible boss */
+  for(const r of RODS1199)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of SALT1199)if(dist(px,py,c[0],c[1])<43*c[2])return true;
+  for(const t of PALMS1199)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1199)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const l of LANTERNS1199)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE45)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const c of[[226,1700],[640,1696],[206,1628],[664,1596]])
+    if(dist(px,py,c[0],c[1])<44)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#94876c','rgba(216,206,184,.6)','rgba(162,146,116,.62)',null);
-  stormSpray(cam,45);
+  saltFlat(cam);richStormDetail1199(cam);stormSpray(cam,45);
   WALL45.forEach(w=>ents.push(stormWall(w)));
   PIL45.forEach((p,k)=>ents.push(stormPillar(p[0],p[1],p[2],k*1.9)));
-  ents.push(stormArena(),lightningRod(520,1480,.92,2.4),lightningRod(1520,1480,.92,4.6),
+  ents.push(stormArena(),stormBossGuardian1199(),
     signPost(900,1460,'چشم طوفان — میدان موج‌خوار نمکی ↑'),
-    signPost(1240,1080,'گرداب چشم ↑'));
-  CRY45.forEach((c,k)=>ents.push(saltCrystal(c[0],c[1],c[2],k*2.6+8)));
-  PALM45.forEach((t,k)=>ents.push(saltPalm(t[0],t[1],t[2],k*3.4+17)));
+    signPost(1240,1080,'گرداب چشم ↑'),
+    signPost(760,1760,'اردوگاه طوفان‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ چشم‌بانان →'),
+    signPost(360,620,'زیارتگاه نمک و طوفان ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی طوفان ↑'));
+  RODS1199.forEach(r=>ents.push(lightningRod(r[0],r[1],r[2],r[3])));
+  SALT1199.forEach((c,k)=>ents.push(saltCrystal(c[0],c[1],c[2],k*2.6+8)));
+  PALMS1199.forEach((t,k)=>ents.push(saltPalm(t[0],t[1],t[2],k*1.37+181)));
+  ROCKS1199.forEach((r,k)=>ents.push(saltRock(r[0],r[1],r[2],k+191)));
+  LANTERNS1199.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+52)));
+  CRATE45.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  ents.push(stormCamp1199(),stormRuins1199(),
+    stormShrine1199(),stormWatch1199());
  }};
 /* v1167 region5 Glass Desert all5: glass canyon bridge, mirror
    maze ruins, molten-glass oasis stepping, mirage dune climb,
@@ -9481,20 +9620,22 @@ drawRegionScene=function(cam){
     ents.push({y:rp.y,x:rp.x,actor1193:true,f:()=>drawRemotePlayer(rp)});
   ents.push({y:hero.y+120,x:hero.x,actor1193:true,f:()=>{drawHeroRing();drawHero(1)}});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,actor1193:true,f:drawCompanion});
-  ents.sort((p,q)=>p.y-q.y);
-  const vy0=cam.y-cam.viewH/2-260,vy1=cam.y+cam.viewH/2+180;
-  const vx0=cam.x-cam.viewW/2-210,vx1=cam.x+cam.viewW/2+210; /* v1193 tighter cull, FPS */
+  const low1199=typeof perfScale!=='undefined'&&perfScale<.62;
+  const vy0=cam.y-cam.viewH/2-(low1199?170:260),vy1=cam.y+cam.viewH/2+(low1199?90:180);
+  const vx0=cam.x-cam.viewW/2-(low1199?120:210),vx1=cam.x+cam.viewW/2+(low1199?120:210);
+  const visible1199=ents.filter(e=>e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1);
+  visible1199.sort((p,q)=>p.y-q.y); /* v1199 FPS: cull before sort, tighter when struggling */
   window.__plateQueue1196=[]; /* v1196 plates after depth entities */
-  for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
+  for(const e of visible1199)e.f();
   if(window.__flushMonsterPlates1196)window.__flushMonsterPlates1196();
   else window.__plateQueue1196=null;
   /* v1196 live hero behind trunk read as a white skeletal
      A-frame with legs hidden: natural filled gold silhouette
      with head, torso, arms and two separated legs to the feet,
      drawn over the occluder. */
-  if(ents.some(e=>!e.actor1193&&e.y>hero.y-6&&e.y<hero.y+150&&
+  if(visible1199.some(e=>!e.actor1193&&e.y>hero.y-6&&e.y<hero.y+150&&
       Math.abs(e.x-hero.x)<92)){
-    x.save();x.globalAlpha=.58;x.fillStyle='rgba(255,215,94,.55)';
+    x.save();x.globalAlpha=.94;x.fillStyle='rgba(255,215,94,.9)'; /* v1199 ghost was transparent: opaque gold silhouette */
     x.beginPath();x.ellipse(hero.x,hero.y-78,16,19,0,0,7);x.fill();
     x.beginPath();x.moveTo(hero.x-19,hero.y-60);
     x.quadraticCurveTo(hero.x,hero.y-68,hero.x+19,hero.y-60);
@@ -9503,7 +9644,8 @@ drawRegionScene=function(cam){
     x.lineTo(hero.x,hero.y-22);x.lineTo(hero.x-1,hero.y-2);
     x.lineTo(hero.x-7,hero.y-2);x.lineTo(hero.x-6,hero.y-26);
     x.lineTo(hero.x-15,hero.y-26);x.closePath();x.fill();
-    x.strokeStyle='rgba(255,215,94,.75)';x.lineWidth=9;x.lineCap='round';
+    x.strokeStyle='rgba(120,80,10,.95)';x.lineWidth=3;x.lineJoin='round';x.stroke();
+    x.strokeStyle='rgba(255,215,94,.95)';x.lineWidth=9;x.lineCap='round';
     x.beginPath();x.moveTo(hero.x-17,hero.y-56);
     x.quadraticCurveTo(hero.x-27,hero.y-38,hero.x-24,hero.y-18);
     x.moveTo(hero.x+17,hero.y-56);
@@ -9511,8 +9653,10 @@ drawRegionScene=function(cam){
     x.fillStyle='rgba(255,215,94,.7)';
     for(const fx of[-6,6]){x.beginPath();
       x.ellipse(hero.x+fx,hero.y+1,8,4,0,0,7);x.fill()}
-    x.restore();drawHeroRing()}
-  label(1024,790,'🏛️ '+R.zones[i.zi-1],'#ffe9a8',21,true);
+    x.fillStyle='rgba(20,14,4,.55)';x.beginPath();
+    x.ellipse(hero.x,hero.y+3,30,9,0,0,7);x.fill(); /* contact shadow glued to feet */
+    x.restore()} /* v1199 no ring redraw over occluder: ring read detached */
+  label(1024,790,'🏛️ محدوده '+fa(i.zi)+' — '+R.zones[i.zi-1],'#ffe9a8',21,true); /* v1199 current area numbered, next-area gate stays zi+1 */
 };
 solidAt=function(px,py){
   const a=AREAS[scene];

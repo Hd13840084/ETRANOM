@@ -161,7 +161,7 @@ drawMini=function(){
         tagSmall(X(g[0]),Y(g[1])+24,REGIONS[info.r-1].zones[i],'#cbb8ff')}); /* v702 full area name on hub gate */
       dot(1024,1780,'#ffd75e',7);tag(X(1024),Y(1780)+24,info.r===1?'برگشت شهر خاکستر':'برگشت منطقه '+fa(info.r-1)); /* v658 hub return destination named */
     }else if(info){
-      title='منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].zones[info.zi-1];
+      title='منطقه '+fa(info.r)+' — محدوده '+fa(info.zi)+' — '+REGIONS[info.r-1].zones[info.zi-1]; /* v1199 minimap current area numbered */
       {const lay=typeof areaLayout==='function'?areaLayout(info.r,info.zi):null;
        if(lay){for(const pts of lay.paths)path(pts,'#8a7a5a',7);
          m.strokeStyle='rgba(255,233,168,.7)';m.lineWidth=3;m.beginPath();

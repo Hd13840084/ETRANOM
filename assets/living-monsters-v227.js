@@ -146,6 +146,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [700,560],[1350,560],[760,460],[1290,460]];
         const home1197=homes1197[i%homes1197.length];
         cx=home1197[0];cy=home1197[1]}}
+    if(r===4&&zi===5){/* v1199 Eye of Storm homes on open
+        shore: entrance/wall gaps/arena south, never arena,
+        walls, pillars, rods, throne, boss, palms, salt
+        crystals or landmark footprints */
+      const homes1199=[[850,1620],[1200,1620],[760,1180],[1290,1180],
+        [1024,1120],[700,980],[1350,980],[760,1420],[1290,1420]];
+      const home1199=homes1199[i%homes1199.length];
+      cx=home1199[0];cy=home1199[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
@@ -186,11 +194,11 @@ function startLivingBattle(e,pack){if(battle||panelOpen||Date.now()<livingCooldo
   const i=sceneInfo(),z=zoneObj(i.r,i.zi);
   const mates=pack.filter(m=>m!==e&&m.pack===e.pack&&e.pack>=0&&!m.deadUntil).slice(0,2);
   const mob={...z,mi:e.slot<4?e.slot:0,mob:e.def.name,def:e.def,livingId:e.id,packMates:mates.map(m=>m.def.name),packMateIds:mates.map(m=>m.id),packMateDefs:mates.map(m=>m.def)};
-  livingCooldownUntil=Date.now()+20000;startBattle(mob); /* v1193 traversal cooldown */
+  livingCooldownUntil=Date.now()+60000;startBattle(mob); /* v1199 traversal cooldown 60s */
   if(mates.length&&battle)battle.log.push(fa(mates.length+1)+' هیولای هم‌گله وارد نبرد شدند: '+e.def.name+' و '+mates.map(m=>m.def.name).join('، ')+' — جان و حمله گله بیشتر است.')}
 function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||panelOpen||authOpen)return;
   const list=spawnLiving(i.r,i.zi),now=Date.now();
-  for(let pass1193=0;pass1193<3;pass1193++) /* v1196 FPS: 3 separation passes */
+  for(let pass1193=0;pass1193<((typeof perfScale!=='undefined'&&perfScale<.62)?1:2);pass1193++) /* v1199 FPS: separation O(n^2) passes adapt to perf */
   for(let a1189=0;a1189<list.length;a1189++)for(let b1189=a1189+1;b1189<list.length;b1189++){
     const ea=list[a1189],eb=list[b1189];if(ea.deadUntil||eb.deadUntil)continue;
     let dd=dist(ea.x,ea.y,eb.x,eb.y);
@@ -203,13 +211,14 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
       if(free1193(eb.x+ux*push,eb.y+uy*push)){eb.x+=ux*push;eb.y+=uy*push}}} /* v1193 6-pass separation: bodies keep 124px spacing, never pushed into solids */
   for(const e of list){if(e.deadUntil){if(now>e.deadUntil&&dist(e.x,e.y,hero.x,hero.y)>620){e.deadUntil=0;e.x=e.homeX;e.y=e.homeY;e.state='roam';e.hpFrac=1}continue}
     const d=dist(e.x,e.y,hero.x,hero.y);e.t-=dt;e.atkT=Math.max(0,e.atkT-dt);
-    const sleeping=e.state==='sleep'||e.state==='eat',sight=sleeping?140:205; /* v1196 traversal past packs */ /* v1193 aggro radius: traversal past packs possible */
-    if(d<sight&&now>=livingCooldownUntil){e.alert=Math.min(1,e.alert+dt*(d<150?.5:.28)); /* v1193 warning time before forced battle */
+    const sleeping=e.state==='sleep'||e.state==='eat',sight=sleeping?110:160; /* v1199 live 3 forced battles: smaller sight, longer warning */
+    const over1199=typeof S!=='undefined'&&S.lv>zoneObj(i.r,i.zi).lvMax+2; /* overlevel hero is never ambushed; interact still battles */
+    if(!over1199&&d<sight&&now>=livingCooldownUntil){e.alert=Math.min(1,e.alert+dt*(d<110?.32:.18));
       if(e.alert>=1){e.state='chase';
-        if(d<56){e.atkT=.45;startLivingBattle(e,list);return} /* v1193 battle only on real contact */
-        moveLiving(e,hero.x,hero.y,e.speed*1.3,dt);continue}}
+        if(d<44){e.atkT=.45;startLivingBattle(e,list);return} /* battle only on real contact */
+        moveLiving(e,hero.x,hero.y,e.speed*.95,dt);continue}}
     else e.alert=Math.max(0,e.alert-dt*.7);
-    if(e.state==='chase'){if(d>470||now<livingCooldownUntil) /* v1193 shorter leash */{e.state='return'}else{moveLiving(e,hero.x,hero.y,e.speed*1.3,dt);continue}}
+    if(e.state==='chase'){if(d>320||now<livingCooldownUntil){e.state='return'}else{moveLiving(e,hero.x,hero.y,e.speed*.95,dt);continue}} /* v1199 short leash, hero can outrun */
     if(e.state==='return'){if(moveLiving(e,e.homeX,e.homeY,e.speed*1.25,dt)){e.state='roam';e.hpFrac=Math.min(1,e.hpFrac+.25)}continue}
     if(e.t<=0){e.t=2+Math.random()*4;e.state=['roam','idle','sleep','eat','roam'][Math.floor(Math.random()*5)];
       const area1185=window.__dangerSeparate1161&&
