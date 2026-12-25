@@ -12719,3 +12719,110 @@ window.__v1088={
     extraButton:false,newSql:false,richCityV291Applied:false,
     skyIslandApplied:false,v1175:true};
 })();
+
+/* ===== v1245 item14 purchases/construction instant permanent =====
+   Audit: plot claim, carpenter choose/upgrade, deliver, stage,
+   cancel, market/echo/mail/home/guild/boss and NPC services
+   already apply on the tap, journal the confirm, retry
+   transient failures calmly and roll back only on a
+   deterministic refusal (v1044-v1096). Real remaining gaps:
+   (1) house MOVE (placement west/centre/east) was fire-and-
+   forget: offline it was lost, double-tap sent it twice, a
+   deterministic refusal never rolled back. (2) placement
+   chosen before any house plan existed was dropped by
+   choose (keepPlace read only the old build). Both fixed:
+   move applies instantly, double-tap joins one confirm,
+   confirm is journaled (reload resumes it), transient
+   retries behind the tap, refusal restores the old place;
+   pre-plan placement is kept and applied on choose. */
+(function(){
+'use strict';
+if(window.__v1245)return;
+const wait1245=ms=>new Promise(r=>setTimeout(r,ms));
+let lastMove1245={key:'',at:0};
+async function moveConfirm1245(place,prev,rec){
+  const journal=window.__pending1062;
+  const id=rec?rec.id:(journal?journal.add(
+    {kind:'house-place',place,prev}).id:null);
+  const set=st=>{if(journal)journal.set(id,{state:st})};
+  const done=()=>{if(journal)journal.remove(id)};
+  for(let i=0;;i++){
+    set('sending');
+    const r=typeof houseRpc255==='function'?
+      await houseRpc255('etranom_house_build_sync_v963',
+        {p_place:place,
+         p_ready_at_ms:Math.max(0,Math.floor(
+           +((S.houseBuild||{}).readyAt)||0))})
+        .catch(()=>null)
+      :{ok:false,missing:true};
+    if(r&&r.ok){done();return{ok:true}}
+    if(r&&r.stale){if(journal)journal.release(id);
+      return{ok:false,stale:true}}
+    if(r&&!r.offline&&!r.missing&&!r.ambiguous1061){
+      /* deterministic refusal: restore the old place */
+      done();
+      const b=typeof houseBuildState253==='function'?
+        houseBuildState253():null;
+      if(b&&b.place===place){b.place=prev;
+        if(typeof save==='function')save();
+        const m=typeof myPlot==='function'?myPlot():null;
+        if(m&&typeof showCarpenter==='function')
+          showCarpenter(m.district,m.plot)}
+      if(typeof toast==='function')
+        toast('جابه‌جایی خانه ثبت نشد؛ جای قبلی برگشت، دوباره بزن.');
+      return{ok:false}}
+    /* transient/ambiguous: sync is idempotent, retry calmly */
+    set('unsent');
+    await wait1245(Math.min(60000,1000*Math.pow(2,Math.min(i,6))));
+  }
+}
+if(window.__pending1062)
+  window.__pending1062.register('house-place',
+    rec=>moveConfirm1245(rec.place,rec.prev,rec));
+if(typeof window.setHousePlace959==='function'){
+  const prevSet1245=window.setHousePlace959;
+  window.setHousePlace959=function(v){
+    const place=Math.max(-1,Math.min(1,Math.floor(+v)||0));
+    const key='house:place:'+place,now=Date.now();
+    if(lastMove1245.key===key&&now-lastMove1245.at<700)
+      return Promise.resolve(); /* double-tap = one move */
+    lastMove1245={key,at:now};
+    const b0=typeof houseBuildState253==='function'?
+      houseBuildState253():null;
+    const prev=b0&&[-1,0,1].includes(b0.place)?b0.place:0;
+    window.__housePlace1245=place;
+    prevSet1245(v); /* instant local move + panel, busy guard kept */
+    const b=typeof houseBuildState253==='function'?
+      houseBuildState253():null;
+    if(b&&b.place===place&&place!==prev)
+      return moveConfirm1245(place,prev,null);
+    return Promise.resolve();
+  };
+}
+if(typeof chooseHouseType253==='function'){
+  const prevChoose1245=chooseHouseType253;
+  chooseHouseType253=function(d,p,t){
+    const r=prevChoose1245(d,p,t);
+    const want=window.__housePlace1245;
+    const b=typeof houseBuildState253==='function'?
+      houseBuildState253():null;
+    if(b&&!b.complete&&[-1,0,1].includes(want)&&
+       b.place!==want){
+      const prev=b.place||0;b.place=want;
+      if(typeof save==='function')save();
+      moveConfirm1245(want,prev,null);
+    }
+    return r;
+  };
+  if(typeof chooseHouseType!=='undefined')
+    chooseHouseType=chooseHouseType253;
+}
+window.__v1245={item14:true,
+  purchasesConstructionInstantPermanent:true,
+  houseMoveJournaledRetryRollback:true,
+  houseMoveDoubleTapOnce:true,
+  prePlanPlacementKeptOnChoose:true,
+  skyIndicatorBaseDrawMini:true,
+  cityStaticLayerFullRes:true,
+  extraButton:false,newSql:false};
+})();

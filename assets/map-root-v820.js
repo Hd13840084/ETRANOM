@@ -278,6 +278,61 @@
        brown empty-ground hole at the screen edge */
       const hw=(e.w||0)/2,hh=e.h||0;
       if(e.y>vy0&&e.y-hh<vy1&&e.x+hw>vx0&&e.x-hw<vx1)e.f()}}
+  /* v1245 live v1244 city FPS2-4 t69 u206 e68: perfScale floor
+     .75 (sharp) never reaches the <.62 low-piece path, so every
+     frame re-blitted ~30 full building pieces + rich vector
+     entities over the ground. Static scene (ground + pieces +
+     rich entities) is composited ONCE at full resolution --
+     same pixels, no blur -- then one crop blit per frame;
+     living entities draw over it and only static pieces whose
+     base is in front of a living body they overlap redraw live,
+     so depth/fade/fountain animation stay exact. */
+  const staticLayer1245=new Map();
+  function runStatic1245(key,ents,living,cam,mw,mh,groundFn){
+    let layer=staticLayer1245.get(key);
+    if(!layer&&typeof document!=='undefined'&&document.createElement){
+      const c=document.createElement('canvas');c.width=mw;c.height=mh;
+      const g=c.getContext('2d'),prevX=x,hx=hero.x,hy=hero.y;
+      try{x=g;hero.x=-99999;hero.y=-99999; /* no baked fade */
+        groundFn({x:mw/2,y:mh/2,viewW:mw,viewH:mh});
+        for(const e of ents)e.f();
+      }finally{x=prevX;hero.x=hx;hero.y=hy}
+      layer=c;staticLayer1245.set(key,c);
+      while(staticLayer1245.size>4)
+        staticLayer1245.delete(staticLayer1245.keys().next().value);
+      window.__staticLayer1245={built:key,pieces:ents.length};
+    }
+    if(!layer){groundFn(cam);runEnts(ents,living,cam);return}
+    const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+    const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
+    const ix1=Math.min(mw,vx+cam.viewW),iy1=Math.min(mh,vy+cam.viewH);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+    if(vx<0)x.drawImage(layer,0,iy0,3,iy1-iy0,vx,vy,-vx,cam.viewH);
+    if(vx+cam.viewW>mw)x.drawImage(layer,mw-3,iy0,3,iy1-iy0,mw,vy,vx+cam.viewW-mw,cam.viewH);
+    if(vy<0)x.drawImage(layer,ix0,0,ix1-ix0,3,vx,vy,cam.viewW,-vy);
+    if(vy+cam.viewH>mh)x.drawImage(layer,ix0,mh-3,ix1-ix0,3,vx,mh,cam.viewW,vy+cam.viewH-mh);
+    x.imageSmoothingEnabled=false;
+    if(ix1>ix0&&iy1>iy0)
+      x.drawImage(layer,ix0,iy0,ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
+    x.imageSmoothingEnabled=true;
+    living.sort((a,b)=>a.y-b.y);
+    const vy0=cam.y-cam.viewH/2-520,vy1=cam.y+cam.viewH/2+260;
+    const vx0=cam.x-cam.viewW/2-420,vx1=cam.x+cam.viewW/2+420;
+    for(const e of living)
+      if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
+    /* front pieces only: base south of a living body inside
+       their footprint redraw over it (depth + hero fade) */
+    let front1245=0;
+    for(const e of ents){
+      const hw=(e.w||0)/2,hh=e.h||0;
+      if(!(e.y>vy0&&e.y-hh<vy1&&e.x+hw>vx0&&e.x-hw<vx1))continue;
+      for(const l of living){
+        if(e.y>l.y&&l.y>e.y-hh&&Math.abs(l.x-e.x)<hw+40){
+          e.f();front1245++;break}}
+    }
+    if(window.__staticLayer1245)
+      window.__staticLayer1245.front=front1245;
+  }
   /* v902 baked plate bodies: fences, garden, animal pen, barrels,
      hay/cart/trough, hives/logs, crates/statues/tables are visible
      in the empty ground, so they are footprint collision AND front
@@ -483,10 +538,7 @@
     const sx=WORLD.w/CITY.pw,sy=WORLD.h/CITY.ph;
     const empty=img(CITY.empty),plate=img(CITY.plate);
     plateReady(empty);plateReady(plate);
-    drawGround(empty,cam,WORLD.w,WORLD.h,sx,sy,CITY.bg,plate);
     const bothReady=plateReady(empty)&&plateReady(plate);
-    for(const g of GATES)drawGateGlow(g);
-    nearRing();
     const ents=cachedStatic1039('city|'+(bothReady?1:0),()=>{
       const out=[];
       for(const key in CITY.boxes){
@@ -498,7 +550,11 @@
         out.push({y:e.depth!==undefined?e.depth:e.y+e.r*.4,x:e.x,
           w:160,h:170,f:()=>drawRich291(e)});
       return out});
-    runEnts(ents,livingEnts('city'),cam);
+    runStatic1245('city|'+(bothReady?1:0),ents,livingEnts('city'),cam,
+      WORLD.w,WORLD.h,c=>drawGround(empty,c,WORLD.w,WORLD.h,sx,sy,CITY.bg,plate));
+    if(Math.abs(hero.x-FOUNTAIN.x)<900&&Math.abs(hero.y-FOUNTAIN.y)<700)
+      drawFountain(); /* v1245 fountain water stays live over static layer */
+    for(const g of GATES)drawGateGlow(g);nearRing();
     for(const b of B)
       if(near&&near.type==='entrance'&&near.b===b)
         label(typeof entranceX==='function'?entranceX(b):b.x,
@@ -511,7 +567,6 @@
     const sx=2048/SETTLE.pw,sy=2027/SETTLE.ph;
     const empty=img(d.empty),plate=img(d.plate);
     plateReady(empty);plateReady(plate);
-    drawGround(empty,cam,2048,2027,sx,sy,d.bg,plate);
     const bothReady=plateReady(empty)&&plateReady(plate);
     nearRing();
     const ents=cachedStatic1039(scene+'|'+(bothReady?1:0),()=>{
@@ -527,7 +582,9 @@
             w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
             f:()=>drawPiece(plate,strip,sx,sy)})}
       return out});
-    runEnts(ents,livingEnts(scene),cam);
+    runStatic1245(scene+'|'+(bothReady?1:0),ents,livingEnts(scene),cam,
+      2048,2027,c=>drawGround(empty,c,2048,2027,sx,sy,d.bg,plate));
+    nearRing();
     for(const b of placeBuildings())
       if(near&&near.type==='entrance'&&near.b.id===b.id)
         label(typeof entranceX==='function'?entranceX(b):b.x,

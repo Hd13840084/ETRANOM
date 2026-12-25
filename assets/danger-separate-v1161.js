@@ -15941,6 +15941,7 @@ if(typeof drawMini!=='function')return;
 const prevMini1244=drawMini;
 drawMini=function(){
   prevMini1244();
+  if(window.__skyMini1245At&&Date.now()-window.__skyMini1245At<1500)return; /* v1245 base drawMini already drew it from first frame, no duplicate */
   if(scene==='sky'||typeof window.__sky1233!=='object')return;
   const o=window.__sky1233.orbit1233();
   if(!o.active)return;

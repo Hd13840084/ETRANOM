@@ -127,7 +127,7 @@
       return;
     }
     place959=Math.max(-1,Math.min(1,Math.floor(+v)||0));
-    if(b){b.place=place959;save();syncBuild963(b)} /* v961 rearrange after complete too, like Clash */
+    if(b){b.place=place959;save()} /* v1245 move confirm is journaled+retried in outside-city layer; fire-and-forget sync here lost the move offline and double-tap sent it twice */
     toast('جای ساختمان در زمین: '+
       (place959<0?'غرب زمین':place959>0?'شرق زمین':'وسط زمین'));
     const m=myPlot();
