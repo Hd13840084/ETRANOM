@@ -1,0 +1,20 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8');
+const out=fs.readFileSync('assets/outside-city-v996.js','utf8');
+assert(idx.includes('content="2026-12-24-outside-reset-clash-v1129"'),'meta v1129');
+assert(idx.includes("BUILD='2026-12-24-outside-reset-clash-v1129'"),'BUILD v1129');
+assert.equal((idx.match(/\?v=1129/g)||[]).length,141,'all 141 assets v1129');
+assert(!idx.includes('?v=1128'),'no stale asset version');
+assert(out.includes('|v1129|'),'chunk suffix v1129');
+assert(out.includes('grassFallback1129'),'procedural fallback exists');
+assert(out.includes('if(!fillTex996(g,texture996(DISTRICT_TEX[d-1])'),'fallback when texture not ready');
+assert((out.match(/grassFallback1129\(/g)||[]).length>=3,'fallback district+chunk-null');
+assert(!out.includes("x.fillStyle='#79b84a'"),'no flat green chunk fill');
+assert(idx.includes('warmOutside1114(); /* v1129'),'textures warm at boot always');
+assert(!idx.includes("x.fillStyle='#79b84a';x.fillRect(0,0,W,H)"),'fault frame not flat green');
+// stamp richness: blades + dirt + patches, baked once
+const stamp=out.slice(out.indexOf('grassFallback1129'),out.indexOf('patternCache996'));
+assert((stamp.match(/1500/g)||[]).length,'1500 blades');
+assert(stamp.includes('#8a7350')&&stamp.includes('#87bd57'),'dirt+light patches');
+assert(stamp.includes('if(!grassStamp1129'),'baked once cached');
+console.log('v1129 rich ground ok');
