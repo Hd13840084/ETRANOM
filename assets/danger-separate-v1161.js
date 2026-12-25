@@ -1086,6 +1086,237 @@ function ashMassif(){
     }
   }};
 }
+
+/* v1182 Ash Hills main environment: Eron saw simple ground in
+   danger areas. Terraced climb kept, plus camp, ruins, shrine,
+   summit watch tower, dense burnt trees/rocks/vents/lanterns,
+   branch paths and ash particles. Every landmark/prop separate
+   depth entity, foundation/contact/exact footprint; climb
+   switchbacks, summit and main south path stay open. */
+function richAshHillsDetail1182(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=112;
+  ashPathStones(cam,[[1024,1660],[760,1620],[560,1606]]);
+  ashPathStones(cam,[[1024,1600],[1280,1620],[1480,1640]]);
+  ashPathStones(cam,[[1024,1240],[760,1200],[540,1160]]);
+  ashPathStones(cam,[[1024,1180],[1280,1200],[1480,1240]]);
+  ashPathStones(cam,[[360,1120],[320,900],[300,720]]);
+  ashPathStones(cam,[[1680,1240],[1740,1000],[1760,760]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+53,gy/s+19),px=gx+22+h*70,py=gy+24+hash(gy,gx+13)*68;
+    if(px>470&&px<1580&&py>392&&py<960)continue; /* massif body */
+    if(h<.28){x.strokeStyle='rgba(42,30,20,.95)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){x.beginPath();x.moveTo(px+k*6,py);
+        x.quadraticCurveTo(px+k*10,py-20-Math.abs(k)*2,px+k*15,py-34+Math.abs(k)*5);x.stroke()}
+      x.fillStyle='rgba(255,150,70,.8)';x.beginPath();x.arc(px+10,py-27,3,0,7);x.fill();
+    }else if(h<.48){x.fillStyle='rgba(196,174,142,.30)';x.beginPath();
+      x.ellipse(px,py,48,18,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#6e5a46':'#857157';
+        x.beginPath();x.ellipse(px-28+k*12,py+((k*17)%15)-7,9,5.5,k,0,7);x.fill()}
+    }else if(h<.66){const f=.55+.45*Math.sin(T*2.2+gx*.01+gy*.02);
+      x.strokeStyle='rgba(255,'+(105+Math.floor(60*f))+',38,'+(.45+.4*f)+')';
+      x.lineWidth=3.6;x.beginPath();x.moveTo(px-36,py);x.lineTo(px-10,py-9);
+      x.lineTo(px+10,py+6);x.lineTo(px+38,py-7);x.stroke();
+      x.strokeStyle='rgba(30,20,12,.85)';x.lineWidth=1.8;
+      x.beginPath();x.moveTo(px-10,py-9);x.lineTo(px-20,py+13);x.stroke();
+    }else if(h<.83){x.strokeStyle='#2c1c10';x.lineCap='round';x.lineWidth=8;
+      x.beginPath();x.moveTo(px-44,py+8);
+      x.quadraticCurveTo(px,py-15,px+46,py+6);x.stroke();
+      x.fillStyle='#d8c8a8';
+      for(const dx of[-24,2,26]){x.beginPath();x.ellipse(px+dx,py-6,9,5,dx*.03,0,7);x.fill()}
+    }else{for(let k=0;k<4;k++){const mx=px-20+k*14,my=py+((k*11)%9);
+        x.fillStyle='#cbb490';x.fillRect(mx-2,my-10,4,11);
+        x.fillStyle=k%2?'#a34a28':'#c96a34';x.beginPath();
+        x.ellipse(mx,my-12,11,7,0,Math.PI,0);x.fill();
+        x.fillStyle='rgba(255,210,140,.95)';x.beginPath();
+        x.arc(mx+3,my-15,2,0,7);x.fill()}}
+   }
+  for(let k=0;k<52;k++){
+    const px=vx+((hash(k,29)*cam.viewW+T*(17+k%5*4))%(cam.viewW+80))-40;
+    const py=vy+((hash(k,37)*cam.viewH+T*(10+k%4*3))%(cam.viewH+60))-30;
+    x.fillStyle=k%4?'rgba(225,205,175,.5)':'rgba(255,160,80,.85)';
+    x.beginPath();x.arc(px,py,k%4?2.2:2.9,0,7);x.fill();}
+}
+function ashCamp1182(){
+  return{y:1640,x:430,f:()=>{
+    shadowE(430,1638,252);
+    x.fillStyle='rgba(96,74,52,.5)';x.beginPath();
+    x.ellipse(430,1606,254,86,0,0,7);x.fill();
+    for(const[tx,ty,flip]of[[310,1562,1],[550,1550,-1]]){
+      shadowE(tx,ty+54,104);
+      x.fillStyle='#5d4630';x.beginPath();
+      x.moveTo(tx-104,ty+54);x.lineTo(tx,ty-118);x.lineTo(tx+104,ty+54);
+      x.closePath();x.fill();
+      x.fillStyle='#77603e';x.beginPath();
+      x.moveTo(tx,ty-118);x.lineTo(tx+104,ty+54);x.lineTo(tx+18,ty+54);
+      x.closePath();x.fill();
+      x.fillStyle='#1c120a';x.beginPath();
+      x.moveTo(tx-34*flip,ty+54);x.lineTo(tx,ty-34);x.lineTo(tx+34*flip,ty+54);
+      x.closePath();x.fill();
+      x.strokeStyle='#3a2818';x.lineWidth=6;x.beginPath();
+      x.moveTo(tx,ty-118);x.lineTo(tx,ty-148);x.stroke();
+      const wave=Math.sin(T*3+tx)*7;
+      x.fillStyle='#c0392b';x.beginPath();x.moveTo(tx,ty-148);
+      x.quadraticCurveTo(tx+44*flip,ty-140+wave,tx+62*flip,ty-124+wave);
+      x.quadraticCurveTo(tx+30*flip,ty-118,tx,ty-114);x.closePath();x.fill();}
+    shadowE(430,1624,70);
+    x.fillStyle='#33241a';x.beginPath();x.ellipse(430,1616,58,24,0,0,7);x.fill();
+    x.strokeStyle='#3a2818';x.lineCap='round';x.lineWidth=13;
+    for(const a of[.4,2.4,4.2]){x.beginPath();
+      x.moveTo(430+Math.cos(a)*34,1618+Math.sin(a)*12);
+      x.lineTo(430-Math.cos(a)*30,1612-Math.sin(a)*10);x.stroke()}
+    const f=.5+.5*Math.sin(T*5);
+    x.fillStyle='rgba(255,140,60,.95)';x.beginPath();
+    x.ellipse(430,1592,24,42+12*f,0,0,7);x.fill();
+    x.fillStyle='rgba(255,230,170,.98)';x.beginPath();
+    x.ellipse(430,1602,11,24+7*f,0,0,7);x.fill();
+    for(let k=0;k<6;k++){const rise=((T*54+k*29)%90);
+      x.fillStyle='rgba(255,180,90,.9)';
+      x.beginPath();x.arc(430+Math.sin(k*7+T*2)*18,1572-rise,2.8,0,7);x.fill()}
+    x.strokeStyle='#4c3624';x.lineWidth=17;
+    x.beginPath();x.moveTo(322,1668);x.lineTo(522,1678);x.stroke();
+    for(const[cx,cy]of[[218,1652],[262,1672],[648,1648]]){
+      shadowE(cx,cy+30,42);x.fillStyle='#6e5a38';x.fillRect(cx-34,cy-28,68,58);
+      x.strokeStyle='#3d2c18';x.lineWidth=5;x.strokeRect(cx-34,cy-28,68,58);
+      x.beginPath();x.moveTo(cx-34,cy-28);x.lineTo(cx+34,cy+30);
+      x.moveTo(cx+34,cy-28);x.lineTo(cx-34,cy+30);x.stroke()}
+    for(const[cx,cy]of[[188,1588],[678,1580]]){
+      shadowE(cx,cy+36,36);x.fillStyle='#5d4a2e';x.beginPath();
+      x.ellipse(cx,cy,32,42,0,0,7);x.fill();
+      x.strokeStyle='#3a2818';x.lineWidth=5;
+      x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
+      x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
+    if(dist(hero.x,hero.y,430,1600)<440)
+      label(430,1388,'⛺ اردوگاه کوه‌پیمایان خاکستر','#ffd75e',20,true);
+  }};}
+function ashRuins1182(){
+  return{y:1680,x:1620,f:()=>{
+    shadowE(1620,1678,268);
+    x.fillStyle='rgba(96,74,52,.48)';x.beginPath();
+    x.ellipse(1620,1646,270,84,0,0,7);x.fill();
+    for(const[wx,wh]of[[1428,176],[1530,238],[1712,220],[1814,156]]){
+      shadowE(wx,1648,58);x.fillStyle='#6e5a46';x.beginPath();
+      x.moveTo(wx-48,1648);x.lineTo(wx-40,1648-wh);x.lineTo(wx+6,1628-wh);
+      x.lineTo(wx+44,1648-wh+34);x.lineTo(wx+50,1648);x.closePath();x.fill();
+      x.fillStyle='rgba(255,190,130,.22)';x.beginPath();
+      x.moveTo(wx-40,1648-wh);x.lineTo(wx+6,1628-wh);x.lineTo(wx+16,1550);
+      x.lineTo(wx-24,1562);x.closePath();x.fill();
+      x.strokeStyle='rgba(40,28,18,.65)';x.lineWidth=4;
+      for(let ry=1596;ry>1648-wh+36;ry-=44){x.beginPath();
+        x.moveTo(wx-42,ry);x.lineTo(wx+44,ry-8);x.stroke()}
+      x.strokeStyle='rgba(255,140,60,.55)';x.lineWidth=3;x.beginPath();
+      x.moveTo(wx-18,1640);x.lineTo(wx+4,1560);x.lineTo(wx-8,1500);x.stroke();}
+    x.strokeStyle='#6e5a46';x.lineCap='round';x.lineWidth=32;
+    x.beginPath();x.moveTo(1530,1422);x.quadraticCurveTo(1620,1354,1712,1436);x.stroke();
+    x.strokeStyle='#4c3624';x.lineWidth=9;
+    x.beginPath();x.moveTo(1548,1416);x.quadraticCurveTo(1620,1370,1694,1426);x.stroke();
+    for(const[cx,cy,rot]of[[1472,1708,.4],[1768,1718,-.3],[1620,1756,.1]]){
+      shadowE(cx,cy+18,74);x.save();x.translate(cx,cy);x.rotate(rot);
+      x.fillStyle='#7d6a52';x.fillRect(-74,-23,148,46);
+      x.fillStyle='#97835f';x.fillRect(-74,-23,148,15);
+      x.strokeStyle='rgba(40,28,18,.6)';x.lineWidth=4;
+      for(let k=-50;k<68;k+=30){x.beginPath();x.moveTo(k,-23);x.lineTo(k,23);x.stroke()}
+      x.restore()}
+    shadowE(1620,1588,52);x.fillStyle='#5d4630';x.beginPath();
+    x.moveTo(1586,1588);x.lineTo(1596,1478);x.lineTo(1620,1448);
+    x.lineTo(1646,1478);x.lineTo(1654,1588);x.closePath();x.fill();
+    x.fillStyle='rgba(255,170,70,.95)';x.beginPath();
+    x.arc(1620,1496,7+Math.sin(T*3)*1.6,0,7);x.fill();
+    for(const bx of[1488,1752]){
+      shadowE(bx,1618,38);x.fillStyle='#33241a';x.beginPath();
+      x.ellipse(bx,1596,36,17,0,0,7);x.fill();
+      const f=.5+.5*Math.sin(T*4.4+bx);
+      x.fillStyle='rgba(255,140,60,.95)';x.beginPath();
+      x.ellipse(bx,1572,15,28+8*f,0,0,7);x.fill()}
+    if(dist(hero.x,hero.y,1620,1600)<460)
+      label(1620,1322,'🏛️ ویرانهٔ دیده‌بان کهن','#ffd75e',20,true);
+  }};}
+function ashShrine1182(){
+  return{y:1200,x:360,f:()=>{
+    for(let k=0;k<10;k++){const a=k/10*Math.PI*2;
+      const px=360+Math.cos(a)*168,py=1120+Math.sin(a)*72;
+      shadowE(px,py+12,34);x.fillStyle=k%2?'#6e5a46':'#7d6a52';
+      x.beginPath();x.moveTo(px-24,py+12);x.lineTo(px-14,py-44-(k%3)*12);
+      x.lineTo(px+16,py-52-(k%2)*14);x.lineTo(px+26,py+12);
+      x.closePath();x.fill();
+      x.fillStyle='rgba(255,160,80,.9)';x.beginPath();
+      x.arc(px,py-50-(k%2)*10,4.5,0,7);x.fill()}
+    shadowE(360,1132,76);
+    x.fillStyle='#5d4630';x.beginPath();x.ellipse(360,1122,82,28,0,0,7);x.fill();
+    for(const[dx,h]of[[-52,104],[52,92],[0,136]]){
+      x.fillStyle='#4e3e30';x.beginPath();
+      x.moveTo(360+dx-20,1124);x.lineTo(360+dx-12,1124-h);
+      x.lineTo(360+dx+14,1108-h);x.lineTo(360+dx+20,1124);x.closePath();x.fill();}
+    const f=.5+.5*Math.sin(T*2.4);
+    x.fillStyle='rgba(255,150,60,.95)';x.beginPath();
+    x.ellipse(360,1068,13,22+5*f,0,0,7);x.fill();
+    x.fillStyle='rgba(255,240,200,.98)';x.beginPath();
+    x.ellipse(360,1074,6,12,0,0,7);x.fill();
+    for(const bx of[232,488]){
+      shadowE(bx,1178,36);x.fillStyle='#33241a';x.beginPath();
+      x.ellipse(bx,1158,34,16,0,0,7);x.fill();
+      const ff=.5+.5*Math.sin(T*4.6+bx);
+      x.fillStyle='rgba(255,140,60,.95)';x.beginPath();
+      x.ellipse(bx,1134,14,27+8*ff,0,0,7);x.fill()}
+    if(dist(hero.x,hero.y,360,1120)<430)
+      label(360,948,'🔥 زیارتگاه قلهٔ خاکستر','#ffd75e',20,true);
+  }};}
+function ashWatch1182(){
+  return{y:470,x:790,f:()=>{
+    shadowE(790,466,104);
+    x.fillStyle='#6e5a46';x.beginPath();
+    x.moveTo(706,470);x.lineTo(722,300);x.lineTo(790,268);
+    x.lineTo(858,300);x.lineTo(874,470);x.closePath();x.fill();
+    x.fillStyle='#857157';x.beginPath();
+    x.moveTo(722,300);x.lineTo(790,268);x.lineTo(816,470);x.lineTo(748,470);
+    x.closePath();x.fill();
+    x.strokeStyle='rgba(40,28,18,.6)';x.lineWidth=4;
+    for(let ry=430;ry>310;ry-=40){x.beginPath();
+      x.moveTo(716,ry);x.lineTo(866,ry-10);x.stroke()}
+    x.fillStyle='#1c120a';x.fillRect(762,336,56,74);
+    x.fillStyle='rgba(255,190,110,.95)';x.fillRect(772,350,36,44);
+    x.strokeStyle='#3a2818';x.lineCap='round';x.lineWidth=12;
+    x.beginPath();x.moveTo(700,306);x.quadraticCurveTo(790,238,880,306);x.stroke();
+    x.lineWidth=8;x.beginPath();x.moveTo(790,262);x.lineTo(790,196);x.stroke();
+    const wave=Math.sin(T*3.6)*7;
+    x.fillStyle='#c0392b';x.beginPath();x.moveTo(790,198);
+    x.quadraticCurveTo(838,190+wave,872,206+wave);
+    x.quadraticCurveTo(830,220,790,228);x.closePath();x.fill();
+    const f=.5+.5*Math.sin(T*4.8);
+    x.fillStyle='rgba(255,150,60,.95)';x.beginPath();
+    x.ellipse(790,322,12,20+6*f,0,0,7);x.fill();
+    if(dist(hero.x,hero.y,790,440)<420)
+      label(790,168,'🗼 برج دیده‌بانی قله','#ffd75e',19,true);
+  }};}
+function ashLantern1182(px,py,seed){
+  return{y:py,x:px,f:()=>{
+    shadowE(px,py+8,30);
+    x.strokeStyle='#3a2818';x.lineCap='round';x.lineWidth=10;
+    x.beginPath();x.moveTo(px,py+6);x.lineTo(px,py-104);x.stroke();
+    x.lineWidth=7;x.beginPath();x.moveTo(px,py-104);
+    x.quadraticCurveTo(px+34,py-116,px+48,py-92);x.stroke();
+    const sway=Math.sin(T*2+seed)*4,f=.5+.5*Math.sin(T*4.2+seed);
+    const g=x.createRadialGradient(px+48+sway,py-72,3,px+48+sway,py-72,52);
+    g.addColorStop(0,'rgba(255,190,110,'+(.68+.25*f)+')');
+    g.addColorStop(1,'rgba(255,120,40,0)');
+    x.fillStyle=g;x.beginPath();x.arc(px+48+sway,py-72,52,0,7);x.fill();
+    x.fillStyle='#3a2818';x.fillRect(px+37+sway,py-90,22,34);
+    x.fillStyle='#ffe2b0';x.fillRect(px+42+sway,py-84,12,22);
+  }};}
+const TREES1182=[[220,420,.95],[360,360,.85],[1680,360,.9],[1880,460,.95],
+ [240,720,.9],[1880,760,.9],[620,1120,.8],[1420,1120,.85],
+ [240,1320,.9],[1880,1320,.9],[620,1360,.75],[1420,1360,.75],
+ [180,1760,.95],[700,1760,.85],[1340,1760,.85],[1880,1760,.95],
+ [760,1480,.7],[1280,1480,.7],[420,1240,.7],[1680,1240,.75],
+ [900,1320,.65],[1150,1240,.65],[300,980,.8],[1760,980,.8],
+ [560,1820,.8],[1500,1820,.8]];
+const ROCKS1182=[[360,560,.8],[1700,560,.85],[240,900,.75],[1880,900,.8],
+ [760,1160,.7],[1280,1160,.75],[560,1320,.7],[1500,1320,.7],
+ [220,1500,.75],[1840,1480,.75],[820,1760,.7],[1220,1760,.7],
+ [680,1880,.75],[1380,1880,.75]];
+const LANTERNS1182=[[900,1720],[1150,1560],[900,1380],[1150,1180],
+ [900,1020],[760,1620],[1320,1620],[620,1240],[1420,1240],[1240,470]];
+const VENTS1182=[[240,1240],[1760,1220],[760,1880],[1320,1880]];
 const T3=[[300,560,1],[1720,620,.95],[420,1420,1.05],[1620,1460,1],[760,1180,.8],[1320,1220,.85]];
 const V3=[[560,1020],[1500,1060],[900,1580]];
 AREAS.z1_3={
@@ -1098,17 +1329,42 @@ AREAS.z1_3={
     }
     for(const t of T3)if(dist(px,py,t[0],t[1])<34*t[2])return true;
     for(const v of V3)if(dist(px,py,v[0],v[1])<44)return true;
+    for(const t of TREES1182)if(dist(px,py,t[0],t[1])<34*t[2])return true;
+    for(const r of ROCKS1182)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+    for(const l of LANTERNS1182)if(dist(px,py,l[0],l[1])<20)return true;
+    for(const v of VENTS1182)if(dist(px,py,v[0],v[1])<44)return true;
+    if(dist(px,py,310,1550)<86||dist(px,py,550,1538)<86||
+       dist(px,py,430,1612)<48)return true;
+    for(const c of[[218,1652],[262,1672],[648,1648],[188,1588],[678,1580]])
+      if(dist(px,py,c[0],c[1])<40)return true;
+    for(const wx of[1428,1530,1712,1814])
+      if(Math.abs(px-wx)<52&&py>1400&&py<1660)return true;
+    if(dist(px,py,1620,1550)<46||dist(px,py,1488,1596)<38||
+       dist(px,py,1752,1596)<38)return true;
+    if(dist(px,py,360,1112)<78)return true;
+    for(let k=0;k<10;k++){const a=k/10*Math.PI*2;
+      if(dist(px,py,360+Math.cos(a)*168,1120+Math.sin(a)*72)<26)return true}
+    if(dist(px,py,232,1158)<38||dist(px,py,488,1158)<38)return true;
+    if(px>730&&px<850&&py>390&&py<470)return true; /* watch footprint, climb clear */
     return false;
   },
   draw(cam,ents){
     groundGen(cam,'#46352a','rgba(96,74,52,.55)','rgba(64,48,36,.6)',
       (px,py)=>py>380&&py<970);
+    richAshHillsDetail1182(cam);
     ents.push(ashMassif(),
       signPost(900,1080,'تپه‌های خاکستر — از مسیر پیچ‌درپیچ بالا برو'),
-      signPost(1420,1580,'دیده‌بان قله ↗'));
+      signPost(1420,1580,'دیده‌بان قله ↗'),
+      signPost(760,1660,'اردوگاه کوه‌پیمایان ↙'),
+      signPost(1280,1660,'ویرانهٔ دیده‌بان کهن ↘'),
+      signPost(620,1200,'زیارتگاه قلهٔ خاکستر ↙'));
     T3.forEach((t,k)=>ents.push(burntTree(t[0],t[1],t[2],k*1.9+8)));
+    TREES1182.forEach((t,k)=>ents.push(burntTree(t[0],t[1],t[2],k*1.37+41)));
     V3.forEach((v,k)=>ents.push(vent(v[0],v[1],k*2.7+3)));
-    ROCKS.slice(0,4).forEach((r,k)=>ents.push(rock(r[0]+900,r[1]+240,.8,k+5)));
+    VENTS1182.forEach((v,k)=>ents.push(vent(v[0],v[1],k*2.9+11)));
+    ROCKS1182.forEach((r,k)=>ents.push(rock(r[0],r[1],r[2],k+29)));
+    LANTERNS1182.forEach((l,k)=>ents.push(ashLantern1182(l[0],l[1],k*1.9+3)));
+    ents.push(ashCamp1182(),ashRuins1182(),ashShrine1182(),ashWatch1182());
   }
 };
 const STONES4=[[700,1136],[796,1052],[716,964]];
