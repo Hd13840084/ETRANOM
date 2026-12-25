@@ -20,7 +20,7 @@ function shadowE(px,py,rx){x.fillStyle='rgba(0,0,0,.38)';x.beginPath();x.ellipse
 function groundAsh(cam){
   const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   x.fillStyle='#3a2c22';x.fillRect(vx,vy,cam.viewW,cam.viewH);
-  const s=170;
+  const s=205; /* v1193 ground detail lighter, FPS */
   for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
    for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
     const h=hash(gx/s,gy/s);
@@ -56,7 +56,7 @@ function ashPathStones(cam,pts){
       x.ellipse(px-7,py-6,29,14,.2,0,7);x.fill();}}
 }
 function richAshDetail1180(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=118;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=146; /* v1193 detail grid lighter */
   /* branch paths to the main landmarks, never empty simple ground */
   ashPathStones(cam,[[1024,1660],[760,1610],[560,1586]]);
   ashPathStones(cam,[[1024,1600],[1280,1580],[1606,1620],[1606,1560]]);
@@ -116,18 +116,18 @@ function ravine(cam){
   /* ember glow deep in ravine, flickering */
   for(let px=Math.floor(vx/150)*150;px<vx+cam.viewW+150;px+=150){
     const f=.5+.5*Math.sin(T*2.4+px*.05);
-    const g=x.createRadialGradient(px,1060,4,px,1060,86);
-    g.addColorStop(0,'rgba(255,120,40,'+(.30+.25*f)+')');
+    const g=x.createRadialGradient(px,1060,4,px,1060,46);
+    g.addColorStop(0,'rgba(255,120,40,'+(.16+.14*f)+')');
     g.addColorStop(1,'rgba(255,80,20,0)');
-    x.fillStyle=g;x.beginPath();x.ellipse(px,1060,86,34,0,0,7);x.fill();
+    x.fillStyle=g;x.beginPath();x.ellipse(px,1060,46,18,0,0,7);x.fill(); /* v1193 lava glow narrow */
   }
   /* lava river threading the chasm floor */
   x.strokeStyle='rgba(255,96,28,.85)';x.lineCap='round';
-  for(const off of[-26,8,34]){x.lineWidth=off===8?15:8;x.beginPath();
+  for(const off of[-18,6,26]){x.lineWidth=off===6?9:4; /* v1193 lava bands narrow */x.beginPath();
     for(let px=vx-40;px<=vx+cam.viewW+40;px+=70){
       const py=1052+off+Math.sin(px*.008+off)*17;
       px===vx-40?x.moveTo(px,py):x.lineTo(px,py)}x.stroke()}
-  x.strokeStyle='rgba(255,214,140,.9)';x.lineWidth=4;x.beginPath();
+  x.strokeStyle='rgba(255,214,140,.9)';x.lineWidth=2.4;x.beginPath();
   for(let px=vx-40;px<=vx+cam.viewW+40;px+=70){
     const py=1060+Math.sin(px*.008+8)*17;
     px===vx-40?x.moveTo(px,py):x.lineTo(px,py)}x.stroke();
@@ -263,7 +263,17 @@ function signPost(px,py,txt){
     x.moveTo(px-86,py-138);x.lineTo(px+86,py-138);x.lineTo(px+104,py-108);
     x.lineTo(px+86,py-78);x.lineTo(px-86,py-78);x.closePath();x.fill();
     x.strokeStyle='#3a2818';x.lineWidth=4;x.stroke();
-    if(dist(hero.x,hero.y,px,py)<420)label(px,py-108,txt,'#ffe9a8',19,true);
+    /* v1193 blank sign root: label() dedupe/clamp hid sign text.
+       Text is painted on the board itself, always, fitted. */
+    x.save();x.fillStyle='#2c1c10';x.textAlign='center';x.textBaseline='middle';
+    const parts1193=String(txt).split(' — ');
+    let fs1193=17;x.font='800 '+fs1193+'px Vazirmatn,Tahoma';
+    while(fs1193>11&&Math.max(...parts1193.map(t=>(x.measureText(t)||{}).width||t.length*9))>164){
+      fs1193--;x.font='800 '+fs1193+'px Vazirmatn,Tahoma'}
+    if(parts1193.length>1){x.fillText(parts1193[0],px,py-120);
+      x.fillText(parts1193.slice(1).join(' — '),px,py-96)}
+    else x.fillText(txt,px,py-108);
+    x.restore();
   }};
 }
 function rootSlope(){
@@ -709,7 +719,7 @@ function thornPathStones1181(cam,pts){
       x.arc(px+18,py-10,3.2,0,7);x.fill();}}
 }
 function richThornDetail1181(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   thornPathStones1181(cam,[[1024,1660],[1320,1600],[1620,1600]]);
   thornPathStones1181(cam,[[1024,1600],[760,1540],[520,1480],[430,1460]]);
   thornPathStones1181(cam,[[1024,1080],[760,1060],[520,1040],[420,1040]]);
@@ -1094,7 +1104,7 @@ function ashMassif(){
    depth entity, foundation/contact/exact footprint; climb
    switchbacks, summit and main south path stay open. */
 function richAshHillsDetail1182(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   ashPathStones(cam,[[1024,1660],[760,1620],[560,1606]]);
   ashPathStones(cam,[[1024,1600],[1280,1620],[1480,1640]]);
   ashPathStones(cam,[[1024,1240],[760,1200],[540,1160]]);
@@ -1377,7 +1387,7 @@ const STONES4=[[690,1196],[782,1118],[700,1038],[792,958],[716,884]];
    stepping stones, boat corridor, dock decks and paths stay open.
    Aquatic monsters live in the water at coordinated scale. */
 function richVardashDetail1183(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   ashPathStones(cam,[[1024,1660],[760,1580],[560,1540]]);
   ashPathStones(cam,[[1024,1600],[1300,1560],[1500,1540]]);
   ashPathStones(cam,[[900,1320],[760,1260],[700,1210]]);
@@ -1868,7 +1878,7 @@ AREAS.z1_4={
    is a separate depth entity with foundation/contact/exact footprint;
    gate centre, wall gaps, tower climb and arena paths stay open. */
 function richRootDetail1184(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   ashPathStones(cam,[[1024,1660],[760,1600],[560,1560]]);
   ashPathStones(cam,[[1024,1600],[1300,1580],[1520,1560]]);
   ashPathStones(cam,[[1024,1400],[760,1400],[700,1460]]);
@@ -2387,7 +2397,7 @@ function lanternPost(px,py,seed){return{y:py,x:px,f:()=>{
    foundation/contact/exact footprint. Boardwalk and spur centres
    stay open, pools beside them stay closed. */
 function richReedDetail1185(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   ashPathStones(cam,[[1024,1720],[1280,1680],[1480,1660]]);
   ashPathStones(cam,[[900,1400],[700,1460],[560,1500]]);
   ashPathStones(cam,[[1080,600],[1300,560],[1460,560]]);
@@ -2724,7 +2734,7 @@ AREAS.z2_1={solids(px,py){
    sunken walls and landmark footprints stay closed; bridge centre,
    wall gaps and branch-path centres stay open. */
 function richSunkenDetail1186(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   ashPathStones(cam,[[1024,1760],[1024,1460],[1024,1260]]);
   ashPathStones(cam,[[1024,820],[1024,620],[1024,420]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -3053,7 +3063,7 @@ AREAS.z2_2={solids(px,py){
    Lake beside pads and landmark footprints stay closed; pad route,
    shore and branch-path centres stay open. */
 function richFloatingDetail1187(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320]]);
   ashPathStones(cam,[[1024,620],[1024,500],[1024,360]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -3341,7 +3351,7 @@ function mudSlope(){const climbing=onClimb4(hero.x,hero.y)&&hero.y<1020;
    landmark footprints stay closed; climb, summit and branch-path
    centres stay open. */
 function richMirrorDetail1188(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320],[1024,1120]]);
   ashPathStones(cam,[[1024,420],[1024,360]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -3509,7 +3519,7 @@ function echoArena(){return{y:640,x:1024,f:()=>{
    pillars, bells, pools and landmark footprints stay closed.
    Visible designed boss stands at the throne, never name-only. */
 function richEchoDetail1189(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320],[1024,1120],[1024,920],[1024,760]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
@@ -3769,7 +3779,7 @@ function valleyBridge(){const on=Math.abs(hero.x-1024)<56&&hero.y>880&&hero.y<12
    footprint. Gorge beside the bridge, towers and landmark
    footprints stay closed; bridge centre and branch paths open. */
 function richFrozenDetail1190(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1340]]);
   ashPathStones(cam,[[1024,760],[1024,560],[1024,380]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -4121,7 +4131,7 @@ function mountainSlope(){const climbing=onClimbR3(hero.x,hero.y)&&hero.y<1020;
    exact footprint. Slope beside the climb and landmark footprints
    stay closed; climb, summit and branch paths stay open. */
 function richMineDetail1191(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1300],[1024,1100]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
@@ -4378,7 +4388,7 @@ const ROCKS1191=[[360,760,.7],[1690,760,.75],[360,1040,.7],[1690,1040,.75],
  [420,1460,.6],[1630,1460,.6],[640,1240,.6],[1410,1240,.6],
  [240,1680,.65],[1860,1680,.65]];
 const LANTERNS1191=[[900,1700],[1150,1700],[900,1420],[1150,1420],
- [700,1580],[1360,1580],[330,700],[1720,700],[340,1320],[1710,1320],
+ [700,1580],[1360,1580],[330,700],[1720,700],[340,1320],[1760,1320],
  [900,1120],[1150,1120]];
 const CRY1191=[[520,360,.7],[1760,300,.65],[300,1420,.7],
  [1750,1420,.7],[540,1200,.65],[1510,1200,.65]];
@@ -4537,7 +4547,7 @@ function mineMouth(px,py){return{y:py,x:px,f:()=>{
    landmark footprints stay closed; cage corridor, branch paths
    and both banks stay open. */
 function richCrystalDetail1192(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1340]]);
   ashPathStones(cam,[[1024,820],[1024,700],[1024,560],[1024,380]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -4814,7 +4824,7 @@ const ROCKS1192=[[360,760,.7],[1690,760,.75],[360,1280,.7],[1690,1280,.75],
  [420,1460,.6],[1630,1460,.6],[640,1240,.6],[1410,1240,.6],
  [240,1680,.65],[1860,1680,.65]];
 const LANTERNS1192=[[900,1700],[1150,1700],[900,1420],[1150,1420],
- [700,1580],[1360,1580],[330,700],[1720,700],[340,1320],[1710,1320],
+ [700,1580],[1360,1580],[330,700],[1720,700],[340,1320],[1760,1320],
  [900,820],[1150,820]];
 const CRY1192=[[520,720,1],[1528,720,.95],[520,1400,.9],
  [1528,1400,.9],[300,840,.7],[1750,840,.7],[760,240,.65],[1290,240,.65]];
@@ -4853,6 +4863,268 @@ AREAS.z3_3={solids(px,py){
   ents.push(crystalCamp1192(),crystalShrine1192(),
     crystalWatch1192(),crystalRuins1192());
  }};
+
+/* v1193 Windward Fortress ice slide main environment: four
+   fortress towers, winding slide and snow spray kept; windward
+   camp, fortress ruins, wind shrine and fortress watch hut,
+   dense snow pines, iron rocks, crystals and lanterns as
+   separate depth entities with foundation, contact shadow and
+   exact footprint. Slide banks beside the channel, towers and
+   landmark footprints stay closed; slide, top/bottom aprons,
+   branch paths and entrance stay open. */
+function richWindDetail1193(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1400],[1024,1280]]);
+  ashPathStones(cam,[[1024,430],[1024,360],[1024,300]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
+  ashPathStones(cam,[[760,1320],[560,1320],[380,1320]]);
+  ashPathStones(cam,[[1290,1320],[1500,1320],[1700,1320]]);
+  ashPathStones(cam,[[430,1320],[400,1120],[360,980]]);
+  ashPathStones(cam,[[1620,1320],[1660,1120],[1700,980]]);
+  ashPathStones(cam,[[700,360],[560,420],[460,560]]);
+  ashPathStones(cam,[[1360,360],[1500,420],[1600,560]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+163,gy/s+167),px=gx+24+h*86,py=gy+26+hash(gy,gx+113)*82;
+    if(px>500&&px<1550&&py>380&&py<1260)continue; /* slide owns centre */
+    if(h<.30){x.fillStyle='rgba(240,250,255,.9)';x.beginPath();
+      x.ellipse(px,py,66,24,h*3,0,7);x.fill();
+      x.fillStyle='rgba(190,216,236,.72)';x.beginPath();
+      x.ellipse(px-12,py+7,43,14,h*2,0,7);x.fill();
+      x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;
+      x.beginPath();x.ellipse(px,py-4,49,15,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      x.strokeStyle='rgba(120,170,205,.55)';x.lineWidth=3.4;x.lineCap='round';
+      for(let k=0;k<3;k++){x.beginPath();x.moveTo(px-48+k*12,py+12-k*9);
+        x.quadraticCurveTo(px,py-2-k*8,px+52-k*8,py+4-k*10);x.stroke()}
+    }else if(h<.50){x.fillStyle='rgba(150,205,240,.46)';x.beginPath();
+      x.ellipse(px,py,58,24,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(235,250,255,.72)';x.lineWidth=2.6;
+      for(let k=0;k<3;k++){x.beginPath();x.moveTo(px-38+k*18,py+8-k*7);
+        x.lineTo(px-8+k*20,py-8+k*5);x.lineTo(px+24+k*12,py+4-k*6);x.stroke()}
+      x.fillStyle='rgba(190,240,255,.95)';
+      for(let k=0;k<5;k++){x.beginPath();x.moveTo(px-34+k*17,py+8);
+        x.lineTo(px-28+k*17,py-14-hash(k,px)*12);x.lineTo(px-20+k*17,py+8);
+        x.closePath();x.fill()}
+    }else if(h<.68){x.fillStyle='rgba(92,108,124,.4)';x.beginPath();
+      x.ellipse(px,py,56,21,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#5d6874':'#7c8a96';x.beginPath();
+        x.ellipse(px-32+k*13,py+((k*17)%15)-7,9.5,5.5,k,0,7);x.fill();
+        x.fillStyle='#eef7fc';x.beginPath();
+        x.ellipse(px-32+k*13,py+((k*17)%15)-11,7,3.4,k,0,7);x.fill()}
+      x.strokeStyle='#b87333';x.lineCap='round';x.lineWidth=4.2;
+      for(let k=0;k<3;k++){x.beginPath();x.moveTo(px-36+k*28,py+9);
+        x.lineTo(px-12+k*28,py-13);x.stroke()}
+    }else if(h<.85){x.strokeStyle='rgba(70,116,96,.94)';x.lineWidth=3.4;x.lineCap='round';
+      for(let k=-4;k<=4;k++){const sway=Math.sin(T*2.1+px*.02+k)*7;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*11+sway,py-30,px+k*16+sway*1.7,py-54+Math.abs(k)*5);x.stroke();
+        x.fillStyle='#eaf8ff';x.beginPath();
+        x.arc(px+k*16+sway*1.7,py-57+Math.abs(k)*5,3.6,0,7);x.fill()}
+    }else{for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='#dfeef8';x.beginPath();x.moveTo(mx-7,my+8);
+        x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);x.closePath();x.fill();
+        x.fillStyle='rgba(150,225,255,.92)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}}
+   }
+  for(let k=0;k<34;k++){ /* wind-blown snow streaks and motes */
+    const px=vx+((hash(k,199)*cam.viewW+T*(46+k%5*11))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,211)*cam.viewH+Math.sin(T*1.6+k)*22)%(cam.viewH+60))-30;
+    x.strokeStyle=k%3?'rgba(240,250,255,.5)':'rgba(170,225,255,.82)';
+    x.lineWidth=k%3?2.2:3;x.lineCap='round';x.beginPath();
+    x.moveTo(px,py);x.lineTo(px+26+k%4*9,py-5);x.stroke();}
+}
+function windCamp1193(){
+  return{y:1690,x:430,f:()=>{
+    shadowE(430,1688,244);
+    x.fillStyle='rgba(214,232,244,.52)';x.beginPath();
+    x.ellipse(430,1656,246,86,0,0,7);x.fill();
+    for(const[tx,ty,flip]of[[318,1612,1],[548,1602,-1]]){
+      shadowE(tx,ty+54,102);x.fillStyle='#315d78';x.beginPath();
+      x.moveTo(tx-102,ty+54);x.lineTo(tx,ty-116);x.lineTo(tx+102,ty+54);
+      x.closePath();x.fill();x.fillStyle='#264a61';x.beginPath();
+      x.moveTo(tx,ty-116);x.lineTo(tx+102,ty+54);x.lineTo(tx+18,ty+54);
+      x.closePath();x.fill();x.fillStyle='#eef7fc';x.beginPath();
+      x.moveTo(tx-58,ty-52);x.lineTo(tx,ty-116);x.lineTo(tx+58,ty-52);
+      x.quadraticCurveTo(tx,ty-34,tx-58,ty-52);x.closePath();x.fill();
+      x.fillStyle='#0c1c26';x.beginPath();x.moveTo(tx-33*flip,ty+54);
+      x.lineTo(tx,ty-34);x.lineTo(tx+33*flip,ty+54);x.closePath();x.fill();
+      x.strokeStyle='#3a2c20';x.lineWidth=6;x.lineCap='round';x.beginPath();
+      x.moveTo(tx,ty-116);x.lineTo(tx,ty-150);x.stroke();
+      const wave=Math.sin(T*4.6+tx)*9;x.fillStyle='#c0392b';x.beginPath();
+      x.moveTo(tx,ty-150);x.quadraticCurveTo(tx+46*flip,ty-142+wave,tx+66*flip,ty-124+wave);
+      x.quadraticCurveTo(tx+30*flip,ty-118,tx,ty-114);x.closePath();x.fill()}
+    shadowE(430,1674,68);x.fillStyle='#2c3844';x.beginPath();
+    x.ellipse(430,1666,56,23,0,0,7);x.fill();
+    x.strokeStyle='#4c3624';x.lineCap='round';x.lineWidth=13;
+    for(const a of[.4,2.4,4.2]){x.beginPath();
+      x.moveTo(430+Math.cos(a)*33,1668+Math.sin(a)*11);
+      x.lineTo(430-Math.cos(a)*29,1662-Math.sin(a)*9);x.stroke()}
+    const f=.5+.5*Math.sin(T*5.4);x.fillStyle='rgba(255,140,60,.95)';
+    x.beginPath();x.ellipse(430+Math.sin(T*3)*5,1642,23,40+12*f,0,0,7);x.fill();
+    x.fillStyle='rgba(255,230,170,.98)';x.beginPath();
+    x.ellipse(430,1652,11,23+7*f,0,0,7);x.fill();
+    x.strokeStyle='#4c3624';x.lineWidth=16;x.beginPath();
+    x.moveTo(326,1718);x.lineTo(522,1728);x.stroke();
+    for(const[cx,cy]of[[226,1700],[640,1696]]){shadowE(cx,cy+30,42);
+      x.fillStyle='#6e5a38';x.fillRect(cx-34,cy-28,68,58);
+      x.fillStyle='#eef7fc';x.fillRect(cx-34,cy-34,68,10);
+      x.strokeStyle='#3d2c18';x.lineWidth=5;x.strokeRect(cx-34,cy-28,68,58);
+      x.beginPath();x.moveTo(cx-34,cy-28);x.lineTo(cx+34,cy+30);
+      x.moveTo(cx+34,cy-28);x.lineTo(cx-34,cy+30);x.stroke()}
+    for(const[cx,cy]of[[206,1628],[664,1596]]){shadowE(cx,cy+36,36);
+      x.fillStyle='#5d4a2e';x.beginPath();x.ellipse(cx,cy,32,42,0,0,7);x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();x.ellipse(cx,cy-40,28,9,0,0,7);x.fill();
+      x.strokeStyle='#39434e';x.lineWidth=5;
+      x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
+      x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
+    for(const[px,py,flip]of[[352,1746,1],[516,1746,-1]]){ /* spears and shields */
+      x.strokeStyle='#6b4f34';x.lineCap='round';x.lineWidth=7;x.beginPath();
+      x.moveTo(px,py);x.lineTo(px+30*flip,py-104);x.stroke();
+      x.fillStyle='#bfeaff';x.beginPath();x.moveTo(px+30*flip,py-126);
+      x.lineTo(px+20*flip,py-98);x.lineTo(px+42*flip,py-98);x.closePath();x.fill();
+      shadowE(px+58*flip,py+4,34);x.fillStyle='#3a7ca8';x.beginPath();
+      x.ellipse(px+58*flip,py-34,30,42,0,0,7);x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();x.ellipse(px+58*flip,py-72,26,9,0,0,7);x.fill();
+      x.fillStyle='#c9a44a';x.beginPath();x.arc(px+58*flip,py-34,9,0,7);x.fill()}
+    /* sled with runners */
+    shadowE(430,1780,92);x.strokeStyle='#39434e';x.lineCap='round';x.lineWidth=8;
+    for(const dy of[-18,18]){x.beginPath();x.moveTo(348,1772+dy);
+      x.quadraticCurveTo(492,1764+dy,526,1744+dy);x.stroke()}
+    x.fillStyle='#6e5a38';x.fillRect(366,1738,128,34);
+    x.fillStyle='#eef7fc';x.fillRect(366,1732,128,10);
+    if(dist(hero.x,hero.y,430,1650)<450)
+      label(430,1438,'⛺ اردوگاه بادگیر','#dff4ff',20,true);
+  }};}
+function windShrine1193(){
+  return{y:920,x:330,f:()=>{
+    shadowE(330,918,196);x.fillStyle='rgba(214,232,244,.48)';x.beginPath();
+    x.ellipse(330,890,198,72,0,0,7);x.fill();
+    for(let k=0;k<10;k++){const a=k/10*Math.PI*2,px=330+Math.cos(a)*146,
+      py=890+Math.sin(a)*48,h=66+((k*37)%48);
+      shadowE(px,py+8,30);x.fillStyle=k%2?'#54626e':'#687684';x.beginPath();
+      x.moveTo(px-21,py+8);x.lineTo(px-13,py-h);x.lineTo(px+8,py-h-14);
+      x.lineTo(px+21,py+8);x.closePath();x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();x.moveTo(px-13,py-h);
+      x.lineTo(px+8,py-h-14);x.lineTo(px+13,py-h+4);
+      x.quadraticCurveTo(px,py-h-4,px-13,py-h);x.closePath();x.fill();
+      x.strokeStyle='#3a7ca8';x.lineWidth=4;x.beginPath();
+      x.moveTo(px-9,py-8);x.lineTo(px+4,py-h+14);x.stroke()}
+    shadowE(330,898,68);x.fillStyle='#46525e';x.beginPath();
+    x.ellipse(330,888,72,25,0,0,7);x.fill();
+    x.fillStyle='#5d6874';x.fillRect(286,820,88,58);
+    x.fillStyle='#e8f2f8';x.fillRect(274,806,112,20);
+    for(const dx of[-52,52]){x.strokeStyle='#4c3624';x.lineCap='round';x.lineWidth=8;
+      x.beginPath();x.moveTo(330+dx,884);x.lineTo(330+dx,700);x.stroke();
+      const wave=Math.sin(T*4.8+dx)*10;x.fillStyle=dx<0?'#3a7ca8':'#c0392b';
+      x.beginPath();x.moveTo(330+dx,700);
+      x.quadraticCurveTo(330+dx+54,692+wave,330+dx+76,712+wave);
+      x.quadraticCurveTo(330+dx+36,724,330+dx,732);x.closePath();x.fill()}
+    const f=.5+.5*Math.sin(T*2.8);
+    const g=x.createRadialGradient(330,766,4,330,766,104);
+    g.addColorStop(0,'rgba(170,230,255,'+(.38+.26*f)+')');
+    g.addColorStop(1,'rgba(87,184,216,0)');
+    x.fillStyle=g;x.beginPath();x.arc(330,766,104,0,7);x.fill();
+    x.strokeStyle='rgba(210,245,255,.66)';x.lineWidth=3.4;x.lineCap='round';
+    for(let k=0;k<4;k++){const ph=(T*.55+k*.25)%1;
+      x.beginPath();x.moveTo(238+ph*44,806-k*24);
+      x.quadraticCurveTo(330,776-k*24,424-ph*30,806-k*24);x.stroke()}
+    if(dist(hero.x,hero.y,330,860)<460)
+      label(330,650,'✦ زیارتگاه باد سرد','#dff4ff',20,true);
+  }};}
+function windWatch1193(){
+  return{y:1010,x:1720,f:()=>{
+    shadowE(1720,1008,176);x.fillStyle='rgba(214,232,244,.46)';x.beginPath();
+    x.ellipse(1720,980,178,60,0,0,7);x.fill();
+    x.strokeStyle='#4c3624';x.lineCap='round';x.lineWidth=17;
+    for(const[dx,dy]of[[-88,30],[88,30],[-72,-8],[72,-8]]){
+      x.beginPath();x.moveTo(1720+dx,980+dy);x.lineTo(1720+dx*.82,806);x.stroke();
+      x.fillStyle='#3d2c18';x.beginPath();x.ellipse(1720+dx,986+dy,23,11,0,0,7);x.fill();
+      x.fillStyle='#eef7fc';x.beginPath();x.ellipse(1720+dx,980+dy,19,7,0,0,7);x.fill()}
+    x.strokeStyle='#6b4f34';x.lineWidth=10;
+    x.beginPath();x.moveTo(1636,940);x.lineTo(1804,862);x.stroke();
+    x.beginPath();x.moveTo(1804,940);x.lineTo(1636,862);x.stroke();
+    shadowE(1720,818,132);x.fillStyle='#5d4a2e';x.fillRect(1604,660,232,158);
+    x.fillStyle='#6e5a38';x.fillRect(1604,660,232,25);
+    x.strokeStyle='rgba(38,26,16,.62)';x.lineWidth=4;
+    for(let px=1634;px<1836;px+=40){x.beginPath();x.moveTo(px,685);x.lineTo(px,818);x.stroke()}
+    x.fillStyle='#315d78';x.beginPath();x.moveTo(1576,672);x.lineTo(1720,552);
+    x.lineTo(1864,672);x.lineTo(1824,696);x.lineTo(1720,604);x.lineTo(1616,696);
+    x.closePath();x.fill();x.fillStyle='#eef7fc';x.beginPath();
+    x.moveTo(1610,642);x.lineTo(1720,552);x.lineTo(1830,642);
+    x.quadraticCurveTo(1720,604,1610,642);x.closePath();x.fill();
+    x.fillStyle='#101c28';x.fillRect(1688,708,64,110);
+    x.fillStyle='rgba(255,226,160,.96)';x.fillRect(1624,706,40,50);
+    x.fillRect(1776,706,40,50);x.strokeStyle='#3d2c18';x.lineWidth=5;
+    x.strokeRect(1624,706,40,50);x.strokeRect(1776,706,40,50);
+    x.strokeStyle='#6b4f34';x.lineWidth=9;
+    for(const dx of[-27,27]){x.beginPath();x.moveTo(1720+dx,1014);x.lineTo(1720+dx,818);x.stroke()}
+    for(let py=848;py<1010;py+=36){x.beginPath();x.moveTo(1693,py);x.lineTo(1747,py);x.stroke()}
+    x.strokeStyle='#4c3624';x.lineWidth=7;x.beginPath();
+    x.moveTo(1720,552);x.lineTo(1720,494);x.stroke();
+    const wave=Math.sin(T*4.8)*9;x.fillStyle='#c0392b';x.beginPath();
+    x.moveTo(1720,494);x.quadraticCurveTo(1768,502+wave,1790,520+wave);
+    x.quadraticCurveTo(1756,528,1720,524);x.closePath();x.fill();
+    if(dist(hero.x,hero.y,1720,900)<460)
+      label(1720,462,'🛖 کلبهٔ دیده‌بانی دژ بادگیر','#dff4ff',20,true);
+  }};}
+function windRuins1193(){
+  return{y:1690,x:1620,f:()=>{
+    shadowE(1620,1688,248);x.fillStyle='rgba(214,232,244,.46)';x.beginPath();
+    x.ellipse(1620,1656,250,88,0,0,7);x.fill();
+    for(const[wx,wy,ww,wh]of[[1430,1668,150,150],[1660,1668,150,118],
+        [1480,1588,110,84],[1690,1588,110,104]]){
+      shadowE(wx+ww/2,wy+12,ww/2);x.fillStyle='#5d6874';x.fillRect(wx,wy-wh,ww,wh);
+      x.fillStyle='#eef7fc';x.fillRect(wx,wy-wh,ww,14);
+      x.strokeStyle='rgba(24,34,44,.62)';x.lineWidth=3.4;
+      for(let ry=wy-wh+38;ry<wy-12;ry+=38){x.beginPath();
+        x.moveTo(wx+4,ry);x.lineTo(wx+ww-4,ry);x.stroke()}
+      x.strokeStyle='#b87333';x.lineCap='round';x.lineWidth=7;
+      x.beginPath();x.moveTo(wx+18,wy-wh+18);
+      x.quadraticCurveTo(wx+ww*.62,wy-wh*.45,wx+30,wy-10);x.stroke();
+      x.fillStyle='#d89a5a';for(let k=0;k<4;k++){x.beginPath();
+        x.arc(wx+24+k*28,wy-wh+34+k*26,4.4,0,7);x.fill()}}
+    x.strokeStyle='#46525e';x.lineCap='round';x.lineWidth=26;
+    x.beginPath();x.moveTo(1568,1674);x.quadraticCurveTo(1620,1498,1672,1674);x.stroke();
+    x.strokeStyle='rgba(190,240,255,.85)';x.lineWidth=7;
+    x.beginPath();x.moveTo(1568,1660);x.quadraticCurveTo(1620,1506,1672,1660);x.stroke();
+    for(const dx of[-54,54]){x.strokeStyle='#4c3624';x.lineWidth=8;x.beginPath();
+      x.moveTo(1620+dx,1668);x.lineTo(1620+dx,1518);x.stroke();
+      const wave=Math.sin(T*4.6+dx)*9;x.fillStyle='#3a7ca8';x.beginPath();
+      x.moveTo(1620+dx,1518);x.quadraticCurveTo(1620+dx+48,1510+wave,1620+dx+68,1528+wave);
+      x.quadraticCurveTo(1620+dx+32,1538,1620+dx,1546);x.closePath();x.fill()}
+    shadowE(1620,1732,120);x.fillStyle='#687684';x.save();
+    x.translate(1620,1722);x.rotate(.06);x.fillRect(-118,-22,236,44);
+    x.fillStyle='#eef7fc';x.fillRect(-118,-30,236,12);
+    x.strokeStyle='rgba(24,34,44,.6)';x.lineWidth=4;
+    for(let px=-84;px<110;px+=42){x.beginPath();x.moveTo(px,-22);x.lineTo(px,22);x.stroke()}
+    x.restore();
+    for(const bx of[1510,1730]){shadowE(bx,1712,42);x.fillStyle='#46525e';
+      x.beginPath();x.ellipse(bx,1704,40,17,0,0,7);x.fill();
+      x.fillStyle='#2c3844';x.fillRect(bx-24,1668,48,34);
+      const f=.5+.5*Math.sin(T*4.8+bx);x.fillStyle='rgba(255,150,70,.94)';
+      x.beginPath();x.ellipse(bx+Math.sin(T*3+bx)*5,1652,15,28+9*f,0,0,7);x.fill();
+      x.fillStyle='rgba(255,240,190,.98)';x.beginPath();
+      x.ellipse(bx,1660,7,16+5*f,0,0,7);x.fill()}
+    if(dist(hero.x,hero.y,1620,1650)<450)
+      label(1620,1398,'🏛 ویرانهٔ دژ بادگیر','#dff4ff',20,true);
+  }};}
+const TREES1193=[[220,320,1],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.95],[240,560,.8],[1808,560,.85],
+ [240,760,.75],[1808,760,.75],[220,1120,.8],[1830,1120,.8],
+ [220,1500,.85],[1880,1500,.85],[360,1840,.8],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],
+ [620,1320,.65],[1420,1320,.65],[520,1460,.65],[1530,1460,.65],
+ [320,420,.9],[1860,420,.85]];
+const ROCKS1193=[[360,760,.7],[1690,760,.75],[360,1280,.7],[1690,1280,.75],
+ [900,1840,.65],[1160,1840,.65],[760,360,.6],[1290,360,.6],
+ [420,1460,.6],[1630,1460,.6],[640,1240,.6],[1410,1240,.6],
+ [240,1680,.65],[1860,1680,.65]];
+const LANTERNS1193=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [700,1580],[1360,1580],[330,700],[1720,700],[340,1320],[1760,1320],
+ [900,360],[1150,360]];
+const CRY1193=[[520,720,1],[1528,720,.95],[520,1400,.9],
+ [1528,1400,.9],[300,840,.7],[1750,840,.7],[760,240,.65],[1290,240,.65]];
 const SLIDE34=[[1024,430],[820,620],[1060,810],[850,1000],[1024,1180]];
 function onSlide34(px,py){for(let k=0;k<SLIDE34.length-1;k++)
   if(distSeg(px,py,SLIDE34[k],SLIDE34[k+1])<72)return true;return false}
@@ -4922,7 +5194,6 @@ function fortTower(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.lineTo(px+38*s,py-302*s);x.closePath();x.fill();
 }}}
 const TOW34=[[560,520,1],[1488,520,1],[560,1160,.92],[1488,1160,.92]];
-const PINE34=[[330,760,1],[1710,760,.95],[400,1580,1],[1640,1580,.95]];
 AREAS.z3_4={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
@@ -4931,15 +5202,32 @@ AREAS.z3_4={solids(px,py){
     if(!onSlide34(px,py)&&!top&&!bottom)return true;
   }
   for(const t of TOW34)if(dist(px,py,t[0],t[1])<66*t[2])return true;
-  for(const t of PINE34)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const t of TREES1193)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1193)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const l of LANTERNS1193)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRY1193)if(dist(px,py,c[0],c[1])<42*c[2])return true;
+  for(const c of[[226,1700],[640,1696],[206,1628],[664,1596]])
+    if(dist(px,py,c[0],c[1])<44)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-330)/164)**2+((py-872)/58)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>660&&py<1024)return true; /* watch hut */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
   return false},
  draw(cam,ents){groundGen(cam,'#718394','rgba(198,220,234,.55)','rgba(110,128,144,.62)',
     (px,py)=>py>390&&py<1250);
-  snowfall(cam,34);
+  richWindDetail1193(cam);snowfall(cam,34);
   ents.push(iceSlide(),signPost(900,1340,'دژ ویرانه بادگیر — سرسره یخی ↑'),
-    signPost(1320,1420,'قله آهنین ↑'));
+    signPost(1320,1420,'قله آهنین ↑'),
+    signPost(760,1760,'اردوگاه بادگیر ←'),
+    signPost(1300,1760,'ویرانهٔ دژ بادگیر →'),
+    signPost(500,980,'زیارتگاه باد سرد ←'),
+    signPost(1550,980,'کلبهٔ دیده‌بانی →'));
   TOW34.forEach((t,k)=>ents.push(fortTower(t[0],t[1],t[2],k*1.8)));
-  PINE34.forEach((t,k)=>ents.push(snowPine(t[0],t[1],t[2],k*3.1+13)));
+  TREES1193.forEach((t,k)=>ents.push(snowPine(t[0],t[1],t[2],k*1.31+127)));
+  ROCKS1193.forEach((r,k)=>ents.push(ironRock(r[0],r[1],r[2],k+121)));
+  LANTERNS1193.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+29)));
+  CRY1193.forEach((c,k)=>ents.push(iceCrystal(c[0],c[1],c[2],k*2.7+13)));
+  ents.push(windCamp1193(),windShrine1193(),windWatch1193(),windRuins1193());
  }};
 const WALL35=[[220,760,760,820],[1288,760,1828,820],[220,1300,700,1360],[1348,1300,1828,1360]];
 function snowWall(w){return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
@@ -8645,16 +8933,30 @@ drawRegionScene=function(cam){
     f:()=>drawBossGateDoor(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],
       '🚪 اتاق مینی‌باس','#c07aff')});
   for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil)
-    ents.push({y:e.y,x:e.x,f:()=>drawLivingMonster(e)});
-  for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
+    ents.push({y:e.y,x:e.x,actor1193:true,f:()=>drawLivingMonster(e)});
+  for(const n of placeNpcs())ents.push({y:n.y,x:n.x,actor1193:true,f:()=>drawNpc(n)});
   for(const rp of remotePlayers.values())if(rp.scene===scene)
-    ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
-  ents.push({y:hero.y+120,x:hero.x,f:()=>{drawHeroRing();drawHero(1)}}); /* v1189 hero never name-only behind tree/building: body drawn after south props, alpha always 1 in danger */
-  ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
+    ents.push({y:rp.y,x:rp.x,actor1193:true,f:()=>drawRemotePlayer(rp)});
+  ents.push({y:hero.y+120,x:hero.x,actor1193:true,f:()=>{drawHeroRing();drawHero(1)}});
+  ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,actor1193:true,f:drawCompanion});
   ents.sort((p,q)=>p.y-q.y);
-  const vy0=cam.y-cam.viewH/2-360,vy1=cam.y+cam.viewH/2+220;
-  const vx0=cam.x-cam.viewW/2-320,vx1=cam.x+cam.viewW/2+320;
+  const vy0=cam.y-cam.viewH/2-260,vy1=cam.y+cam.viewH/2+180;
+  const vx0=cam.x-cam.viewW/2-210,vx1=cam.x+cam.viewW/2+210; /* v1193 tighter cull, FPS */
   for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
+  /* v1193 hero hidden behind trunk/prop (name/health only): gold
+     silhouette over the occluder, body always readable. */
+  if(ents.some(e=>!e.actor1193&&e.y>hero.y-6&&e.y<hero.y+150&&
+      Math.abs(e.x-hero.x)<92)){
+    x.save();x.globalAlpha=.62;x.strokeStyle='#ffe9a8';x.lineWidth=4;
+    x.lineCap='round';x.fillStyle='rgba(255,215,94,.30)';
+    x.beginPath();x.ellipse(hero.x,hero.y-76,17,20,0,0,7);x.fill();x.stroke();
+    x.beginPath();x.moveTo(hero.x-20,hero.y-58);x.lineTo(hero.x+20,hero.y-58);
+    x.lineTo(hero.x+14,hero.y-8);x.lineTo(hero.x+5,hero.y-8);
+    x.lineTo(hero.x,hero.y-34);x.lineTo(hero.x-5,hero.y-8);
+    x.lineTo(hero.x-14,hero.y-8);x.closePath();x.fill();x.stroke();
+    x.beginPath();x.moveTo(hero.x-19,hero.y-52);x.lineTo(hero.x-30,hero.y-20);
+    x.moveTo(hero.x+19,hero.y-52);x.lineTo(hero.x+30,hero.y-20);x.stroke();
+    x.restore();drawHeroRing()}
   label(1024,790,'🏛️ '+R.zones[i.zi-1],'#ffe9a8',21,true);
 };
 solidAt=function(px,py){

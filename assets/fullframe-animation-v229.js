@@ -13,7 +13,7 @@ function monsterCellRect(cell){const zi=Math.floor(cell/6),mi=cell%6;return{x:mi
    the stance foot stays planted at the ground point, the swing foot
    lifts, arms oppose the same-side leg, idle breathes with feet down. */
 function bodyGait1180(phase,moving,run,size){
-  const a=phase*Math.PI*2,stride=size*(run?.115:.085),
+  const a=phase*Math.PI*2,stride=size*(run?.19:.16), /* v1193 stance foot tracks ground, no slide */
     lift=size*(run?.062:.045);
   const foot=k=>{const q=a+k*Math.PI;return{
     dx:moving?Math.sin(q)*stride:0,
@@ -58,11 +58,11 @@ const _bodyBandCache1180=new Map();
 function drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,style,ctx,groundDrop){
   if(ctx||typeof document==='undefined')
     return drawBodyBandsCore1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,style,ctx,groundDrop);
-  const ph16=Math.round((((phase%1)+1)%1)*16)%16;
+  const ph16=Math.round((((phase%1)+1)%1)*8)%8; /* v1193 8 phases: cache hits, FPS */
+  const leanQ1193=Math.round((lean||0)/6)*6,groundQ1193=Math.round((groundDrop||0)/4)*4;
   const key=(img.src||'')+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+
     Math.round(dw)+'|'+Math.round(dh)+'|'+ph16+'|'+(moving?1:0)+
-    (run?1:0)+'|'+Math.round((lean||0)*2)+'|'+style+'|'+
-    Math.round(groundDrop||0);
+    (run?1:0)+'|'+leanQ1193+'|'+style+'|'+groundQ1193; /* v1193 bob/lean quantized: cache no longer thrashes every frame */
   let cv=_bodyBandCache1180.get(key);
   if(cv){_bodyBandCache1180.delete(key);_bodyBandCache1180.set(key,cv)}
   if(!cv){cv=document.createElement('canvas');
@@ -71,9 +71,9 @@ function drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,sty
     cv.height=Math.ceil(dh+(groundDrop||0))+10;cv._pad=pad;
     const g=cv.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    drawBodyBandsCore1180(img,sx,sy,sw,sh,pad,5,dw,dh,ph16/16,
-      moving,run,lean,style,g,groundDrop||0);
-    while(_bodyBandCache1180.size>=768) /* v1189 cache held 192: 13 monsters x 16 phases thrashed it every frame, danger FPS 5-14; 768 keeps every visible body cached */
+    drawBodyBandsCore1180(img,sx,sy,sw,sh,pad,5,dw,dh,ph16/8,
+      moving,run,leanQ1193,style,g,groundQ1193);
+    while(_bodyBandCache1180.size>=512) /* v1189 cache held 192: 13 monsters x 16 phases thrashed it every frame, danger FPS 5-14; 768 keeps every visible body cached */
       _bodyBandCache1180.delete(_bodyBandCache1180.keys().next().value);
     _bodyBandCache1180.set(key,cv)}
   x.drawImage(cv,dx-cv._pad,dy-5);
@@ -197,14 +197,18 @@ function monsterPlate1189(e,size,boss){
      above its body, plus a health bar for boss/damaged. */
   const name=(e.def&&e.def.name)||'هیولا',fs=boss?18:16;
   x.save();x.font='800 '+fs+'px Vazirmatn,Tahoma';
-  const w=x.measureText(name).width+fs*1.1,px=e.x,py=e.y-size-14;
+  const wkey1193=name+'|'+fs;
+  let w=monsterPlate1189._w&&monsterPlate1189._w.get(wkey1193);
+  if(!w){w=x.measureText(name).width+fs*1.1;
+    (monsterPlate1189._w=monsterPlate1189._w||new Map()).set(wkey1193,w)} /* v1193 no measureText per monster per frame */
+  const px=e.x,py=e.y-size-16;
   x.fillStyle='rgba(26,18,48,.92)';
   x.beginPath();x.roundRect(px-w/2,py-fs*.72,w,fs*1.34,9);x.fill();
   x.strokeStyle=boss?'#ffd75e':'#ff9a9a';x.lineWidth=2.2;x.stroke();
   x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';
   x.fillText(name,px,py-fs*.05);
   const hp=e.hpFrac===undefined?1:Math.max(0,Math.min(1,e.hpFrac));
-  if(boss||hp<1){const bw=Math.max(64,w*.72),bx=px-bw/2,by=py+fs*.72;
+  {const bw= /* v1193 world health bar on every monster */Math.max(64,w*.72),bx=px-bw/2,by=py+fs*.72;
     x.fillStyle='rgba(10,8,20,.88)';x.fillRect(bx-2,by-2,bw+4,11);
     x.fillStyle='#3a1420';x.fillRect(bx,by,bw,7);
     x.fillStyle=hp>.45?'#7affa8':hp>.2?'#ffd75e':'#ff5a5a';
@@ -213,7 +217,7 @@ function monsterPlate1189(e,size,boss){
 drawLivingMonster=function(e){
   const boss=e.slot>=8;
   const aquatic1183=typeof scene!=='undefined'&&scene==='z1_4'&&e.slot<3;
-  const size=boss?138:aquatic1183?92+(e.slot%3)*6:96+(e.slot%4)*5; /* v1189 live monsters huge/overlapping beside 96px hero: coordinated scale */
+  const size=boss?132:aquatic1183?88+(e.slot%3)*5:92+(e.slot%4)*4; /* v1193 coordinated scale */ /* v1189 live monsters huge/overlapping beside 96px hero: coordinated scale */
   const moving=e.state==='roam'||e.state==='chase'||e.state==='return';
   const lunge=e.atkT>0?Math.sin((.45-e.atkT)/.45*Math.PI)*26:0;
   let ok=false;
@@ -226,10 +230,10 @@ drawLivingMonster=function(e){
       size*.13,0,0,7);x.stroke();
     x.fillStyle='rgba(36,120,176,.42)';x.beginPath();
     x.ellipse(e.x,e.y+3,size*.42,size*.11,0,0,7);x.fill();}
-  if(e.alert>0&&e.alert<1)label(e.x,e.y-size-16,'❗','#ffd75e',26,true);
-  else if(e.alert>=1)label(e.x,e.y-size-16,'⚔️','#ff5a5a',24,true);
-  else if(e.state==='sleep')label(e.x,e.y-size-12,'💤','#cbb8ff',20,true);
-  else if(e.state==='eat')label(e.x,e.y-size-12,'🌿','#9fe8a8',18,true);
+  if(e.alert>0&&e.alert<1)label(e.x+size*.46,e.y-size-18,'❗','#ffd75e',26,true);
+  else if(e.alert>=1)label(e.x+size*.46,e.y-size-18,'⚔️','#ff5a5a',24,true);
+  else if(e.state==='sleep')label(e.x+size*.46,e.y-size-18,'💤','#cbb8ff',20,true);
+  else if(e.state==='eat')label(e.x+size*.46,e.y-size-18,'🌿','#9fe8a8',18,true);
   monsterPlate1189(e,size,boss)};
 /* Hero/NPC: 16 sub-phases per gait cycle, band in-between, feet stay planted */
 const _drawFrame229=drawFrame;

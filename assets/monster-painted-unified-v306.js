@@ -57,7 +57,7 @@
       ?zone5Rows[def.slot]:def.slot;
     if(row<0||(row+1)*192>img.naturalHeight)
       return fallback(def,px,py,size,dir,phase,state,alert);
-    const drawSize=size*1.22;
+    const drawSize=size*1.02; /* v1193 painted body was 1.22x plate size: huge/overlap/name inside body */
     /* v1180 final painted bodies were one whole-picture blit: the
        v1160 leg gait never reached them. Articulated bands now move
        head/chest/hips/arms/legs over the real painted frame, stance
@@ -67,7 +67,7 @@
     x.save();x.translate(px,py);x.scale(dir||1,1);
     x.fillStyle=def.region===1?'rgba(0,0,0,.58)':'rgba(0,0,0,.50)';
     x.beginPath();
-    x.ellipse(0,5,size*.38,size*.105,0,0,7);x.fill();
+    x.ellipse(0,5,size*.30,size*.082,0,0,7);x.fill(); /* v1193 tight contact shadow */
     for(const f of[gait.left,gait.right]){
       x.fillStyle='rgba(0,0,0,'+(f.planted?.52:.26)+')';x.beginPath();
       x.ellipse(moving?f.dx:(f===gait.left?-size*.10:size*.10),6,

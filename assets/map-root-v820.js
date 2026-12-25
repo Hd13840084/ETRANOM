@@ -648,7 +648,7 @@
         s.worst=Math.min(s.low||s.worst,s.avg)}return s}}
   /* badge: URL version must match page version, controlled reload
      once per version per 20s, including bfcache restore */
-  function badgeCheck(){
+  function badgeCheck(){return; /* v1193 competing badge reload deleted */
     try{
       const want=(new URLSearchParams(location.search).get('v')||'')
         .match(/v\d+$/),have=(BUILD.match(/v\d+$/)||[])[0];

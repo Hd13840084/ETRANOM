@@ -45,6 +45,7 @@ label=function(px,py,text,acc,size,noStack){
     const buildN=+(BUILD.match(/v(\d+)$/)||[])[1]||0;
     const want=+((new URLSearchParams(location.search).get('v')||'')
       .match(/v(\d+)$/)||[])[1]||0;
+    return; /* v1193 no stale-badge reload chase: badge shows served build exactly */
     if(!want||want<=buildN)return;
     let checks=0;
     const busy=()=>{

@@ -31,8 +31,8 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         entrance/camp/ruins/shrine/root-gate/plateau, never ravine
         or inside landmarks (generic homes put ~half in solids,
         stuck and hidden behind landmark depth entities) */
-      const homes1185b=[[1024,1620],[1400,1620],[960,1240],[1100,1240],
-        [900,1600],[1560,1720],[760,1400],[1024,760],[1680,470]];
+      const homes1185b=[[700,1620],[1290,1620],[620,1400],[1280,1400],
+        [720,800],[1330,800],[620,620],[1400,820],[1024,760]]; /* v1193 spread: entrance was 13 crowded bodies */
       const home1185b=homes1185b[i%homes1185b.length];
       cx=home1185b[0];cy=home1185b[1]}
     if(r===1&&zi===4){/* v1183 fish/eel/crab live in Vardash water,
@@ -102,7 +102,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [1024,1320],[760,820],[1300,760],[700,620],[1024,760]];
       const home1192=homes1192[i%homes1192.length];
       cx=home1192[0];cy=home1192[1]}
-    list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*150,y:cy+(rnd()-.5)*110,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
+    if(r===3&&zi===4){/* v1193 Windward Fortress homes on open
+        snow: entrance/slide aprons/side banks, never slide banks,
+        towers, crystals or landmark footprints */
+      const homes1193=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [1024,1320],[340,620],[1680,560],[430,1320],[1620,1320]];
+      const home1193=homes1193[i%homes1193.length];
+      cx=home1193[0];cy=home1193[1]}
+    list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*90,y:cy+(rnd()-.5)*70 /* v1193 spawn spacing */,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
   livingByScene[key]=list;return list}
@@ -124,30 +131,36 @@ function moveLiving(e,tx,ty,sp,dt){
     if(!livingSolid(nx,ny)&&(!area1180||inSolid1180||
        (aquatic1183&&ny>880&&ny<1220)||!area1180.solids(nx,ny))){
       e.x+=rx*sp*dt;e.y+=ry*sp*dt;e.dir=rx>=0?1:-1;
-      e.phase+=sp*dt/128;return false}}
+      e.phase+=sp*dt/96;return false /* v1193 stride-matched cadence, no sliding */}}
   return false}
 function startLivingBattle(e,pack){if(battle||panelOpen||Date.now()<livingCooldownUntil)return;
   const i=sceneInfo(),z=zoneObj(i.r,i.zi);
   const mates=pack.filter(m=>m!==e&&m.pack===e.pack&&e.pack>=0&&!m.deadUntil).slice(0,2);
   const mob={...z,mi:e.slot<4?e.slot:0,mob:e.def.name,def:e.def,livingId:e.id,packMates:mates.map(m=>m.def.name),packMateIds:mates.map(m=>m.id),packMateDefs:mates.map(m=>m.def)};
-  livingCooldownUntil=Date.now()+6000;startBattle(mob);
+  livingCooldownUntil=Date.now()+12000;startBattle(mob); /* v1193 traversal cooldown */
   if(mates.length&&battle)battle.log.push(fa(mates.length+1)+' هیولای هم‌گله وارد نبرد شدند: '+e.def.name+' و '+mates.map(m=>m.def.name).join('، ')+' — جان و حمله گله بیشتر است.')}
 function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||panelOpen||authOpen)return;
   const list=spawnLiving(i.r,i.zi),now=Date.now();
+  for(let pass1193=0;pass1193<6;pass1193++)
   for(let a1189=0;a1189<list.length;a1189++)for(let b1189=a1189+1;b1189<list.length;b1189++){
     const ea=list[a1189],eb=list[b1189];if(ea.deadUntil||eb.deadUntil)continue;
-    const dd=dist(ea.x,ea.y,eb.x,eb.y);
-    if(dd>0&&dd<92){const push=(92-dd)/2,ux=(eb.x-ea.x)/dd,uy=(eb.y-ea.y)/dd;
-      ea.x-=ux*push;ea.y-=uy*push;eb.x+=ux*push;eb.y+=uy*push}} /* v1189 monsters never huge-overlap: bodies keep spacing */
+    let dd=dist(ea.x,ea.y,eb.x,eb.y);
+    if(dd<124){const ang1193=(a1189*2.4+b1189)*1.7;
+      const ux=dd>1?(eb.x-ea.x)/dd:Math.cos(ang1193),
+        uy=dd>1?(eb.y-ea.y)/dd:Math.sin(ang1193),push=(124-Math.max(dd,1))/2;
+      const area1193=window.__dangerSeparate1161&&window.__dangerSeparate1161.areas[scene];
+      const free1193=(px,py)=>!area1193||!area1193.solids(px,py);
+      if(free1193(ea.x-ux*push,ea.y-uy*push)){ea.x-=ux*push;ea.y-=uy*push}
+      if(free1193(eb.x+ux*push,eb.y+uy*push)){eb.x+=ux*push;eb.y+=uy*push}}} /* v1193 6-pass separation: bodies keep 124px spacing, never pushed into solids */
   for(const e of list){if(e.deadUntil){if(now>e.deadUntil&&dist(e.x,e.y,hero.x,hero.y)>620){e.deadUntil=0;e.x=e.homeX;e.y=e.homeY;e.state='roam';e.hpFrac=1}continue}
     const d=dist(e.x,e.y,hero.x,hero.y);e.t-=dt;e.atkT=Math.max(0,e.atkT-dt);
-    const sleeping=e.state==='sleep'||e.state==='eat',sight=sleeping?215:390;
-    if(d<sight&&now>=livingCooldownUntil){e.alert=Math.min(1,e.alert+dt*(d<230?1.5:.75));
+    const sleeping=e.state==='sleep'||e.state==='eat',sight=sleeping?165:255; /* v1193 aggro radius: traversal past packs possible */
+    if(d<sight&&now>=livingCooldownUntil){e.alert=Math.min(1,e.alert+dt*(d<170?.85:.42)); /* v1193 warning time before forced battle */
       if(e.alert>=1){e.state='chase';
-        if(d<86){e.atkT=.45;startLivingBattle(e,list);return}
-        moveLiving(e,hero.x,hero.y,e.speed*2.15,dt);continue}}
+        if(d<68){e.atkT=.45;startLivingBattle(e,list);return} /* v1193 battle only on real contact */
+        moveLiving(e,hero.x,hero.y,e.speed*1.55,dt);continue}}
     else e.alert=Math.max(0,e.alert-dt*.7);
-    if(e.state==='chase'){if(d>640||now<livingCooldownUntil){e.state='return'}else{moveLiving(e,hero.x,hero.y,e.speed*2.15,dt);continue}}
+    if(e.state==='chase'){if(d>470||now<livingCooldownUntil) /* v1193 shorter leash */{e.state='return'}else{moveLiving(e,hero.x,hero.y,e.speed*1.55,dt);continue}}
     if(e.state==='return'){if(moveLiving(e,e.homeX,e.homeY,e.speed*1.25,dt)){e.state='roam';e.hpFrac=Math.min(1,e.hpFrac+.25)}continue}
     if(e.t<=0){e.t=2+Math.random()*4;e.state=['roam','idle','sleep','eat','roam'][Math.floor(Math.random()*5)];
       const area1185=window.__dangerSeparate1161&&
@@ -190,7 +203,7 @@ function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||battle||panelOpen)
     if(bossFree(b.x+dx*sp*dt,b.y))b.x+=dx*sp*dt;
     if(bossFree(b.x,b.y+dy*sp*dt))b.y+=dy*sp*dt;
     const moved1180=dist(ox1180,oy1180,b.x,b.y);
-    b.moving1180=moved1180>.01;b.phase+=moved1180/128;
+    b.moving1180=moved1180>.01;b.phase+=moved1180/96;
     b.dir=dx>=0?1:-1}}
 /* Victory hook: mark living individual / boss room respawn, chest reward. */
 const _battleVictoryHooks227=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
