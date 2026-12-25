@@ -33,17 +33,17 @@ function worldMapHtml309(){
       ${active?`<circle cx="${cx+r*.72}" cy="${cy-r*.72}" r="9" fill="#ff5a5a"
         stroke="#fff" stroke-width="3"/>`:''}</g>`;
   const SAFE_ICON=['🔥','≈','▲','🌊','◆','🍄','◷','🌋','❄','👑']; /* v466 no tofu square when emoji font missing */
-  const regionNode=(r,i)=>{
+  const regionNode=(r,i)=>{const locked1251=r.n>1&&!(typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(r.n)); /* v1251 map shows boss-gate lock honestly, no teleport */
     const cx=84+(i%5)*146,cy=i<5?104:252 /* v318 region-10 name inside frame */,active=curRegion===r.n;
     return `<g><circle cx="${cx}" cy="${cy}" r="40" fill="#2a2438"
-        stroke="${active?'#ff5a5a':'#d4af37'}" stroke-width="${active?5:3}"/>
-      <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="26" fill="#ffe9a8">${SAFE_ICON[i]||r.icon}</text>
+        stroke="${active?'#ff5a5a':locked1251?'#8a7a5a':'#d4af37'}" stroke-width="${active?5:3}" opacity="${locked1251?.72:1}"/>
+      <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="26" fill="#ffe9a8">${locked1251?'🔒':(SAFE_ICON[i]||r.icon)}</text>
       <text x="${cx}" y="${cy+24}" text-anchor="middle" font-size="16"
         font-weight="900" fill="#ffe9a8">${fa(r.n)}</text>
       <text x="${cx}" y="${cy+64}" text-anchor="middle" font-size="13"
         font-weight="800" fill="#e8dcc4">${r.name}</text>
       <text x="${cx}" y="${cy+86}" text-anchor="middle" font-size="13"
-        fill="#9fe8ff">سطح ${fa((r.n-1)*10+1)}-${fa(r.n*10)}</text>
+        fill="#9fe8ff">سطح ${fa((r.n-1)*10+1)}-${fa(r.n*10)}${r.n>1?(locked1251?' • باس منطقه '+fa(r.n-1):' • دروازه باز'):''}</text>
       ${active?`<circle cx="${cx+29}" cy="${cy-29}" r="9" fill="#ff5a5a"
         stroke="#fff" stroke-width="3"/>`:''}</g>`};
   const svg=`<svg viewBox="0 0 760 800" style="width:100%;height:auto;max-height:52dvh /* v551 map+cards fit panel */;display:block" /* v466 map fits panel, bottom card not cut */
@@ -51,7 +51,7 @@ function worldMapHtml309(){
     <rect x="4" y="4" width="752" height="792" rx="22" fill="#1d2b24"
       stroke="#d4af37" stroke-width="3"/>
     <text x="380" y="40" text-anchor="middle" font-size="21" font-weight="900"
-      fill="#ffe9a8">مناطق خطر — از دروازه شمالی، منطقه به منطقه</text>
+      fill="#ffe9a8">مناطق خطر — هر منطقه از دروازه تالار باس منطقهٔ قبل</text>
     <path d="M86 104 L668 104 L84 252 L668 252" /* v702 travel order 1-5 then 6-10 */
       stroke="#8a7a5a" stroke-width="6" fill="none" stroke-linecap="round"
       stroke-dasharray="2 12"/>
@@ -75,7 +75,7 @@ function worldMapHtml309(){
   const here=scene==='in'&&curB?'داخل '+curB.name:scene==='bossroom'&&bossRoom?(bossRoom.kind==='boss'?'تالار باس منطقه ':'اتاق مینی‌باس منطقه ')+fa(bossRoom.r)+' — محدوده '+fa(bossRoom.zi):info?(info.kind==='hub'?'مرکز منطقه '+fa(info.r)+' — '+REGIONS[info.r-1].name:'منطقه '+fa(info.r)+' — محدوده '+fa(info.zi)+' — '+REGIONS[info.r-1].zones[info.zi-1]):scene==='outside'?'بیرون شهر'+(curDistrict?' — منطقه خانه '+fa(curDistrict)+' — '+DISTRICTS[curDistrict-1][0]:''):SETTLEMENTS[scene]?SETTLEMENTS[scene].name:'شهر خاکستر';
   const zones='<div class="sub">📍 جای دقیق تو: <b>'+here+'</b></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:9px">'+REGIONS.map(r=>`<div class="item" style="margin-top:0${curRegion===r.n?';outline:2px solid #ff5a5a':''}">${SAFE_ICON[r.n-1]} <b>منطقه ${fa(r.n)} — ${r.name}</b>
     (سطح ${fa((r.n-1)*10+1)} تا ${fa(r.n*10)})<br>${
-    r.zones.map((z,i)=>curRegion===r.n&&curZone===i+1?'<b style="color:#ff8a8a">📍 '+fa(i+1)+'. '+z+'</b>':fa(i+1)+'. '+z).join(' &nbsp; ')}</div>`).join('')+'</div>'; /* v466 zone cards grid, less scroll; v645 current area highlighted */
+    r.zones.map((z,i)=>curRegion===r.n&&curZone===i+1?'<b style="color:#ff8a8a">📍 '+fa(i+1)+'. '+z+'</b>':fa(i+1)+'. '+z).join(' &nbsp; ')+(r.n>1?'<br>'+((typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(r.n))?'🔓 ورودی: دروازه داخل تالار باس نهایی محدوده ۵ منطقه '+fa(r.n-1)+' — برای تو باز است.':'🔒 ورودی: دروازه داخل تالار باس نهایی محدوده ۵ منطقه '+fa(r.n-1)+' — پس از شکست باس باز می‌شود.'):'<br>🔓 ورودی: دروازه شمالی شهر خاکستر.')}</div>`).join('')+'</div>'; /* v466 zone cards grid, less scroll; v645 current area highlighted */
   return '<h2>🌍 نقشه جهان</h2><div class="sub">شهر خاکستر، هر ۳ آبادی، بیرون شهر و هر ۱۰ منطقه جدا با ۵۰ محدوده جدا؛ از دروازه‌ها راه برو و وارد شو.</div>'
     +svg+zones+closeBtn;
 }

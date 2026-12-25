@@ -15983,3 +15983,141 @@ window.__npc1244={item13:true,citySettlementServiceQuest:true,
   skyAppearanceMinimapEveryScene:true,skyRingGuidance:true,
   extraButton:false,newSql:false};
 })();
+
+/* ===== v1251 region entrances through final-boss rooms =====
+   Eron: entrance to region 2 and every later region is inside
+   area 5 of the previous region, inside the final-boss room; it
+   opens after defeating that boss and stays open permanently for
+   that player. Physical arch gate north of the boss arena to the
+   next region's area 1, closed/chained and explained before the
+   defeat, open and glowing after; return arch in area 1 back to
+   the same boss room; area-5 north sign guides to the boss hall
+   instead of teleporting; minimap strip states lock/open/return.
+   travelTo (index) refuses locked regions, so menu/map/atlas and
+   direct calls cannot bypass. No extra button, no new SQL. */
+(function(){
+'use strict';
+function open1251(r){return typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(r+1)}
+function drawArch1251(cx,cy,open,text,sub){
+  x.save();
+  x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(cx,cy+16,150,26,0,0,7);x.fill();
+  for(const s of[-124,124]){
+    x.fillStyle=open?'#4a3a20':'#33303c';rr(cx+s-26,cy-190,52,206,10);x.fill();
+    x.fillStyle=open?'#c9a23a':'#5a5566';rr(cx+s-32,cy-206,64,24,8);x.fill();
+    x.fillStyle=open?'#ffd75e':'#8a8496';x.beginPath();x.arc(cx+s,cy-150,10,0,7);x.fill()}
+  x.strokeStyle=open?'#ffd75e':'#6a6478';x.lineWidth=22;x.lineCap='round';
+  x.beginPath();x.arc(cx,cy-96,124,Math.PI,0);x.stroke();
+  x.strokeStyle=open?'#fff3c8':'#3c3848';x.lineWidth=8;
+  x.beginPath();x.arc(cx,cy-96,124,Math.PI,0);x.stroke();
+  const g=x.createRadialGradient(cx,cy-90,8,cx,cy-90,120);
+  g.addColorStop(0,open?'rgba(255,240,190,.92)':'rgba(40,36,56,.94)');
+  g.addColorStop(1,open?'rgba(255,190,80,.10)':'rgba(16,14,26,.96)');
+  x.fillStyle=g;x.beginPath();x.arc(cx,cy-90,104,Math.PI,0);
+  x.lineTo(cx+104,cy+14);x.lineTo(cx-104,cy+14);x.closePath();x.fill();
+  if(open){
+    x.fillStyle='rgba(255,255,255,.85)';
+    for(let i=0;i<7;i++){const px=cx-72+i*24,py=cy-150+((i*37)%110)+Math.sin(T*2+i)*5;
+      x.beginPath();x.arc(px,py,3.4,0,7);x.fill()}
+  }else{
+    x.strokeStyle='#9a92a8';x.lineWidth=9;x.lineCap='round';
+    x.beginPath();x.moveTo(cx-104,cy-170);x.lineTo(cx+104,cy-30);
+    x.moveTo(cx+104,cy-170);x.lineTo(cx-104,cy-30);x.stroke();
+    x.fillStyle='#2c2838';rr(cx-30,cy-126,60,66,12);x.fill();
+    x.strokeStyle='#c9c2d8';x.lineWidth=6;x.strokeRect(cx-30,cy-126,60,66);
+    x.beginPath();x.arc(cx,cy-126,24,Math.PI,0);x.stroke();
+    x.fillStyle='#ffd75e';x.beginPath();x.arc(cx,cy-96,10,0,7);x.fill();
+    x.fillRect(cx-4,cy-96,8,22)}
+  x.restore();
+  label(cx,cy-248,text,open?'#ffd75e':'#c9c2d8',22,true);
+  if(sub)label(cx,cy+52,sub,open?'#9fe8a8':'#ffb0a8',18,true);
+}
+const prevDrawSettlement1251=drawSettlement;
+drawSettlement=function(cam){
+  prevDrawSettlement1251(cam);
+  if(scene!=='bossroom'||typeof bossRoom==='undefined'||!bossRoom)return;
+  const b=bossRoom;
+  if(b.kind!=='boss'||b.zi!==5||b.r>=10)return;
+  const open=open1251(b.r);
+  drawArch1251(1024,470,open,
+    (open?'🔓 دروازه منطقه ':'🔒 دروازه منطقه ')+fa(b.r+1)+' — '+REGIONS[b.r].name,
+    open?'باز است — وارد محدوده ۱ شو':'پس از شکست '+b.def.name+' برای همیشه باز می‌شود');
+};
+const prevDrawRegion1251=drawRegionScene;
+drawRegionScene=function(cam){
+  prevDrawRegion1251(cam);
+  const i=typeof sceneInfo==='function'?sceneInfo():null;
+  if(!i||i.kind!=='zone')return;
+  if(i.zi===5&&i.r<10){
+    const open=open1251(i.r);
+    label(1024,238,open?'🔓 دروازه منطقه '+fa(i.r+1)+' داخل تالار باس باز است':'🔒 منطقه '+fa(i.r+1)+' از تالار باس نهایی باز می‌شود','#ffe9a8',20,true);
+    label(1024,272,'👑 تالار باس: شمال‌غرب همین محدوده','#cbb8ff',18,true);
+  }
+  if(i.zi===1&&i.r>1)
+    drawArch1251(360,1520,true,'⬅️ برگشت به تالار باس منطقه '+fa(i.r-1),
+      'دروازهٔ برگشت — منطقه '+fa(i.r-1)+' محدوده ۵');
+};
+if(typeof findNear==='function'){
+  const prevNear1251=findNear;
+  findNear=function(){
+    const i=typeof sceneInfo==='function'?sceneInfo():null;
+    if(i&&i.kind==='zone'&&i.zi===1&&i.r>1&&dist(hero.x,hero.y,360,1520)<250)
+      return{type:'regionReturnGate1251',r:i.r,x:360,y:1520,
+        label:'⬅️ برگشت به تالار باس منطقه '+fa(i.r-1)};
+    return prevNear1251();
+  };
+}
+if(typeof interact==='function'){
+  const prevInteract1251=interact;
+  interact=function(){
+    if(!panelOpen&&!battle){
+      const n=findNear();
+      if(n&&n.type==='regionReturnGate1251'){
+        beep(700);
+        const r=n.r-1,ready=typeof bossRoomReady==='function'&&bossRoomReady(r,5,'boss');
+        bossRoom={r,zi:5,kind:'boss',def:bossRoomDef(r,5,'boss'),
+          x:1024,y:620,phase:0,state:'roam',t:0,alert:0,
+          defeated1251:!ready};
+        travelTo('bossroom',1024,640,'n');
+        toast('⬅️ به تالار باس منطقه '+fa(r)+' برگشتی؛ دروازه شمال تالار باز است و خروج جنوب به محدوده ۵ می‌رسد.');
+        return;
+      }
+    }
+    return prevInteract1251();
+  };
+}
+if(typeof drawMini==='function'){
+  const prevMini1251=drawMini;
+  drawMini=function(){
+    prevMini1251();
+    if(S.miniClosed1247)return;
+    let text1251=null,color1251='#ffe9a8';
+    const i=typeof sceneInfo==='function'?sceneInfo():null;
+    if(scene==='bossroom'&&typeof bossRoom!=='undefined'&&bossRoom&&
+       bossRoom.kind==='boss'&&bossRoom.zi===5&&bossRoom.r<10){
+      const open=open1251(bossRoom.r);
+      text1251=open?'🔓 دروازه منطقه '+fa(bossRoom.r+1)+' شمال تالار باز است'
+        :'🔒 دروازه منطقه '+fa(bossRoom.r+1)+' — باس را شکست بده';
+      color1251=open?'#9fe8a8':'#ffb0a8';
+    }else if(i&&i.kind==='zone'&&i.zi===5&&i.r<10){
+      const open=open1251(i.r);
+      text1251=open?'🔓 دروازه منطقه '+fa(i.r+1)+' داخل تالار باس (شمال‌غرب)'
+        :'🔒 منطقه '+fa(i.r+1)+' — باس نهایی تالار شمال‌غرب';
+      color1251=open?'#9fe8a8':'#ffb0a8';
+    }else if(i&&i.kind==='zone'&&i.zi===1&&i.r>1){
+      text1251='⬅️ دروازه برگشت به تالار باس: جنوب‌غرب همین محدوده';
+    }
+    if(!text1251)return;
+    const el=document.getElementById('miniCv');if(!el)return;
+    const m=el.getContext('2d');
+    m.save();m.fillStyle='rgba(24,20,36,.94)';m.fillRect(4,4,292,34);
+    m.strokeStyle=color1251;m.lineWidth=2;m.strokeRect(4,4,292,34);
+    m.fillStyle=color1251;m.textAlign='center';
+    m.font='900 15px Vazirmatn,Tahoma';
+    m.fillText(text1251,150,26);m.restore();
+  };
+}
+window.__regionGateDraw1251={gateInFinalBossRoom:true,regions:'1-9 to next area 1',
+  lockedChainedExplained:true,openGlowing:true,returnArchArea1:true,
+  minimapGuidance:true,mapGuidance:true,noTeleportBypass:true,
+  extraButton:false,newSql:false};
+})();

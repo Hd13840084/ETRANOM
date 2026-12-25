@@ -232,7 +232,7 @@ drawSettlement=function(cam){
     ' — '+b.def.name,'#ffe9a8',34,true);
   label(1024,458,R.icon+' '+R.name+' — '+R.zones[b.zi-1],'#cbb8ff',24,true);
   drawBossGateDoor(1024,1740,'🏃 خروج اضطراری','#ff8a8a');
-  const ents=[{y:b.y,x:b.x,f:()=>drawLivingMonster({def:b.def,
+  const ents=b.defeated1251?[]:[{y:b.y,x:b.x,f:()=>drawLivingMonster({def:b.def, /* v1251 defeated final boss body gone, open gate remains */
     slot:b.kind==='boss'?9:8,x:b.x,y:b.y,dir:b.dir||1,
     state:b.moving1180?'chase':'idle',phase:b.phase,alert:b.alert,atkT:0})}];
   for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)}); /* v675 boss-room guard */

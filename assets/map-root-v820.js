@@ -339,10 +339,18 @@
       const hw=(e.w||0)/2,hh=e.h||0;
       if(!(e.y>vy0&&e.y-hh<vy1&&e.x+hw>vx0&&e.x-hw<vx1))continue;
       if(e.y>hero.y&&hero.y>e.y-hh&&Math.abs(hero.x-e.x)<hw){
-        x.save();x.beginPath();
-        x.rect(hero.x-78,hero.y-150,156,168);x.clip();
-        e.f();x.restore();front1245++}
+        /* v1251 live ghost + green/red rectangles at Mira/stalls:
+           the clipped alpha redraw painted a rectangle over the
+           hero (staff/ring only). The real piece redraws WHOLE and
+           opaque (drawPiece fade suppressed by moving the hero
+           probe out), so depth is exact with no rectangle; the
+           hero ring + name plate stay readable above it. */
+        const hx1251=hero.x,hy1251=hero.y;
+        hero.x=-99999;hero.y=-99999;
+        try{e.f()}finally{hero.x=hx1251;hero.y=hy1251}
+        front1245++}
     }
+    if(front1245)drawHeroRing(); /* v1251 feet ring readable behind a stall/building */
     if(window.__staticLayer1245)
       window.__staticLayer1245.front=front1245;
   }

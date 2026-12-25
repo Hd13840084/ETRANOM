@@ -110,9 +110,9 @@ findNear=function(){
     });
     if(best&&bd<300)return best;
     if(dist(hero.x,hero.y,1024,1780)<300)
-      return{type:'regionGate',dest:i.r===1?'city':'r'+(i.r-1),
+      return{type:'regionGate',dest:i.r===1?'city':'z'+(i.r-1)+'_5',
         x:1024,y:1780,
-        label:i.r===1?'🏰 برگشت به شهر خاکستر':'⬅️ برگشت به منطقه '+fa(i.r-1)};
+        label:i.r===1?'🏰 برگشت به شهر خاکستر':'⬅️ برگشت به محدوده ۵ منطقه '+fa(i.r-1)+' — تالار باس'};
   }
   if(i&&i.kind==='zone'){
     if(dist(hero.x,hero.y,1024,1780)<300)
@@ -122,7 +122,7 @@ findNear=function(){
       const R=REGIONS[i.r-1];
       return{type:'zoneNext',r:i.r,zi:i.zi,x:1024,y:300,
         label:i.zi<5?'⬆️ ورودی محدوده '+fa(i.zi+1)+' — '+R.zones[i.zi]
-          :i.r<10?'➡️ ورودی منطقه '+fa(i.r+1)+' — '+REGIONS[i.r].name
+          :i.r<10?(typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(i.r+1)?'🔓 دروازه منطقه '+fa(i.r+1)+' داخل تالار باس باز است — شمال‌غرب':'🔒 منطقه '+fa(i.r+1)+' قفل است — باس نهایی تالار شمال‌غرب را شکست بده')
           :'👑 پایان شکاف آسمان و تاج خاکستر'};
     }
   }

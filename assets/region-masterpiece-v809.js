@@ -253,11 +253,11 @@
     nearRing();
     const ents=[
       {y:1740,x:1024,f:()=>drawBossGateDoor(1024,1740,
-        '🏃 خروج اضطراری','#ff8a8a')},
-      {y:b.y,x:b.x,f:()=>drawLivingMonster({def:b.def,
+        b.defeated1251?'⬇️ برگشت':'🏃 خروج اضطراری',b.defeated1251?'#9fe8a8':'#ff8a8a')}];
+    if(!b.defeated1251)ents.push({y:b.y,x:b.x,f:()=>drawLivingMonster({def:b.def, /* v1251 defeated boss absent */
         slot:b.kind==='boss'?9:8,x:b.x,y:b.y,dir:b.dir||1,
         state:b.moving1180?'chase':'idle',phase:b.phase,
-        alert:b.alert,atkT:0})}];
+        alert:b.alert,atkT:0})});
     livingEnts(ents.concat(depthEnts(
       regionPlateFor('z'+b.r+'_'+b.zi,'high'),'zone',cam),
       typeof envDepthEntities==='function'?envDepthEntities(cam):[]),cam); /* v851 boss props drawn, collision matches */

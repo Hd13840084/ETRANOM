@@ -600,17 +600,18 @@ function bossRoomKey(r,zi,kind){return 'bossroom-'+r+'-'+zi+'-'+kind}
 function bossRoomReady(r,zi,kind){if(!S.bossRooms)S.bossRooms={};return (S.bossRooms[bossRoomKey(r,zi,kind)]||0)<=Date.now()}
 function bossRoomValid559(r,zi,kind){return Number.isInteger(r)&&r>=1&&r<=10&&Number.isInteger(zi)&&zi>=1&&zi<=5&&(kind==='boss'||kind==='mini')&&!!bossRoomDef(r,zi,kind)} /* v559 boss room identity guard */
 function showBossRoomGate(r,zi,kind){if(!bossRoomValid559(r,zi,kind))return toast('این اتاق باس وجود ندارد.');const def=bossRoomDef(r,zi,kind),z=zoneObj(r,zi); /* v560 gate identity guard */
-  if(!bossRoomReady(r,zi,kind)){const mins=Math.ceil((S.bossRooms[bossRoomKey(r,zi,kind)]-Date.now())/60000);
+  const final1251=kind==='boss'&&zi===5&&r<10,open1251=final1251&&typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(r+1);
+  if(!bossRoomReady(r,zi,kind)&&!open1251){const mins=Math.ceil((S.bossRooms[bossRoomKey(r,zi,kind)]-Date.now())/60000);
     openPanel('<h2>🚪 اتاق '+(kind==='boss'?'باس منطقه':'مینی‌باس')+'</h2><div class="sub">'+def.name+' شکست خورده و '+fa(mins)+' دقیقه دیگر برمی‌گردد.</div>'+closeBtn);return}
   openPanel('<h2>⚠️ '+(kind==='boss'?'تالار باس منطقه':'اتاق مینی‌باس')+' — '+def.name+'</h2>'+
-  '<div class="sub">'+REGIONS[r-1].icon+' منطقه '+fa(r)+' — '+z.name+'<br>سطح پیشنهادی: '+fa(z.lv+1)+' تا '+fa(z.lvMax+1)+'<br>در اتاق بسته می‌شود؛ خروج اضطراری ۱۰٪ سکه‌هایت را می‌گیرد. ورود انفرادی است و پاداش بر اساس پیروزی خودت داده می‌شود.</div>'+
-  '<div class="row"><button class="btn gold" onclick="enterBossRoom('+r+','+zi+',\''+kind+'\')">🚪 ورود به اتاق</button></div>'+closeBtn)}
-function enterBossRoom(r,zi,kind){if(!bossRoomValid559(r,zi,kind))return toast('این اتاق باس وجود ندارد.');if(typeof battle!=='undefined'&&battle)return toast('همین حالا در نبرد هستی؛ وسط نبرد نمی‌توانی وارد اتاق باس شوی.');if(scene==='bossroom'&&bossRoom)return toast('همین حالا داخل اتاق باس هستی.');if(!bossRoomReady(r,zi,kind)){const mins=Math.ceil(((S.bossRooms||{})[bossRoomKey(r,zi,kind)]-Date.now())/60000);return toast('🚪 این اتاق هنوز برنگشته است؛ '+fa(Math.max(1,mins))+' دقیقه دیگر بیا.')}bossRoom={r,zi,kind,def:bossRoomDef(r,zi,kind),x:1024,y:620,phase:0,state:'roam',t:0,alert:0}; /* v559 enter validates identity, battle, already-inside and cooldown (stale gate panel cannot bypass respawn) */
-  travelTo('bossroom',1024,1560,'n');toast('🚪 در اتاق بسته شد؛ '+(kind==='boss'?'باس منطقه':'مینی‌باس')+' روبه‌رویت است!')}
+  '<div class="sub">'+REGIONS[r-1].icon+' منطقه '+fa(r)+' — '+z.name+'<br>سطح پیشنهادی: '+fa(z.lv+1)+' تا '+fa(z.lvMax+1)+'<br>'+(final1251?(open1251?'🔓 دروازه منطقه '+fa(r+1)+' — '+REGIONS[r].name+' داخل تالار برای تو باز است و همیشه باز می‌ماند.':'🔒 دروازه منطقه '+fa(r+1)+' — '+REGIONS[r].name+' داخل همین تالار است؛ پس از شکست '+def.name+' برای همیشه برای تو باز می‌شود.')+'<br>':'')+(open1251&&!bossRoomReady(r,zi,kind)?'باس هنوز برنگشته؛ می‌توانی آزادانه از دروازه بگذری یا برگردی.':'در اتاق بسته می‌شود؛ خروج اضطراری هنگام زنده بودن باس ۱۰٪ سکه‌هایت را می‌گیرد.')+'</div>'+
+  '<div class="row"><button class="btn gold" onclick="enterBossRoom('+r+','+zi+',\''+kind+'\')">🚪 ورود به تالار</button></div>'+closeBtn)} /* v1251 final-boss room gate explained at its own door */
+function enterBossRoom(r,zi,kind){if(!bossRoomValid559(r,zi,kind))return toast('این اتاق باس وجود ندارد.');if(typeof battle!=='undefined'&&battle)return toast('همین حالا در نبرد هستی؛ وسط نبرد نمی‌توانی وارد اتاق باس شوی.');if(scene==='bossroom'&&bossRoom)return toast('همین حالا داخل اتاق باس هستی.');const gateOpen1251=kind==='boss'&&zi===5&&r<10&&typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(r+1);if(!bossRoomReady(r,zi,kind)&&!gateOpen1251){const mins=Math.ceil(((S.bossRooms||{})[bossRoomKey(r,zi,kind)]-Date.now())/60000);return toast('🚪 این اتاق هنوز برنگشته است؛ '+fa(Math.max(1,mins))+' دقیقه دیگر بیا.')}bossRoom={r,zi,kind,def:bossRoomDef(r,zi,kind),x:1024,y:620,phase:0,state:'roam',t:0,alert:0,defeated1251:gateOpen1251&&!bossRoomReady(r,zi,kind)}; /* v1251 open gate stays reachable during boss respawn, boss absent until ready */ /* v559 enter validates identity, battle, already-inside and cooldown (stale gate panel cannot bypass respawn) */
+  travelTo('bossroom',1024,1560,'n');toast(bossRoom.defeated1251?'🔓 دروازه منطقه '+fa(r+1)+' شمال تالار باز است.':'🚪 در اتاق بسته شد؛ '+(kind==='boss'?'باس منطقه':'مینی‌باس')+' روبه‌رویت است!')}
 function exitBossRoom(emergency){if(!bossRoom)return;const{r,zi,kind}=bossRoom;bossRoom=null;if(!bossRoomValid559(r,zi,kind)){travelTo('city',1024,1270,'n');hud();save();return} /* v561 corrupt boss-room state exits to Ash City, never crashes travel */
-  if(emergency){const fee=Math.round(Math.max(0,S.coins||0)*.1);S.coins=Math.max(0,(S.coins||0)-fee);toast('🏃 خروج اضطراری؛ 🪙 '+fa(fee)+' جریمه داده شد.')}
+  if(emergency&&!(bossRoom&&bossRoom.defeated1251)){const fee=Math.round(Math.max(0,S.coins||0)*.1); /* v1251 leaving through an opened gate room is free */S.coins=Math.max(0,(S.coins||0)-fee);toast('🏃 خروج اضطراری؛ 🪙 '+fa(fee)+' جریمه داده شد.')}
   travelTo('z'+r+'_'+zi,1024,1520,'n');hud();save()}
-function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||forcedBlocked1242()){if(bossRoom)bossRoom.alert=0;return} /* v1242 no boss battle while panel/loading */if(!bossRoomValid559(bossRoom.r,bossRoom.zi,bossRoom.kind)||!bossRoom.def){bossRoom=null;travelTo('city',1024,1270,'n');return} /* v563 corrupt boss room never crashes update */const b=bossRoom;
+function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||bossRoom.defeated1251||forcedBlocked1242()) /* v1251 defeated final boss never re-attacks beside its open gate */{if(bossRoom)bossRoom.alert=0;return} /* v1242 no boss battle while panel/loading */if(!bossRoomValid559(bossRoom.r,bossRoom.zi,bossRoom.kind)||!bossRoom.def){bossRoom=null;travelTo('city',1024,1270,'n');return} /* v563 corrupt boss room never crashes update */const b=bossRoom;
   const d=dist(b.x,b.y,hero.x,hero.y);b.moving1180=false; /* v1180 phase from real displacement, never time-slide */
   if(d<460){b.alert=Math.min(1,b.alert+dt*.55); /* v1242 boss warning time */
     if(d<84){const z=zoneObj(b.r,b.zi); /* v1242 boss real contact */
@@ -637,12 +638,13 @@ function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHook
     S.bossRooms[bossRoomKey(mob.bossRoom.r,mob.bossRoom.zi,mob.bossRoom.kind)]=Date.now()+(mob.bossRoom.kind==='boss'?12:4)*3600000;
     const chest=coinGot(mob.bossRoom.kind==='boss'?900+mob.bossRoom.r*220:260+mob.bossRoom.r*70); /* v562 chest from validated region, not forged mob.region */S.coins=Math.min(999999999,(S.coins||0)+chest); /* v395/v469 honest chest */
     if(!S.loot)S.loot={};const shardGot=Math.min(mob.bossRoom.kind==='boss'?3:1,Math.max(0,999999-(S.loot.shard||0)));S.loot.shard=Math.min(999999,(S.loot.shard||0)+shardGot);
-    bossRoom=null;try{if(window.__recordBossVictory302)window.__recordBossVictory302(mob);
+    const final1251=mob.bossRoom.kind==='boss'&&mob.bossRoom.zi===5&&mob.bossRoom.r<10;let newly1251=false;if(final1251&&typeof regionGateDefeat1251==='function')newly1251=regionGateDefeat1251(mob.bossRoom.r);bossRoom=final1251?{r:mob.bossRoom.r,zi:5,kind:'boss',def:bossRoomDef(mob.bossRoom.r,5,'boss'),x:1024,y:620,phase:0,state:'roam',t:0,alert:0,defeated1251:true}:null; /* v1251 stay in the final-boss room beside the now-open gate */try{if(window.__recordBossVictory302)window.__recordBossVictory302(mob);
       else if(supabase&&currentUser)supabase.rpc('etranom_boss_room_victory_v227',
       {p_region:mob.bossRoom.r,p_zone:mob.bossRoom.zi,p_kind:mob.bossRoom.kind})}catch(e){}
     const uid513=typeof accountId502==='function'?accountId502():null;
     setTimeout(()=>{if(uid513&&!(typeof accountCurrent502==='function'&&accountCurrent502(uid513)))return;
       if(scene!=='bossroom'||battle)return; /* v513 delayed boss exit never yanks another account/scene/battle */
+      if(final1251){toast('🎁 صندوق باز شد: 🪙 '+fa(chest)+' و 💎 تکه روح +'+fa(shardGot)+'! '+(newly1251?'🔓 دروازه منطقه '+fa(mob.bossRoom.r+1)+' — '+REGIONS[mob.bossRoom.r].name+' شمال تالار برای همیشه باز شد؛ از آن وارد محدوده ۱ شو.':'🔓 دروازه منطقه '+fa(mob.bossRoom.r+1)+' شمال تالار باز است.'));save();return}
       travelTo('z'+mob.bossRoom.r+'_'+mob.bossRoom.zi,1024,1520,'n');
       toast('🎁 صندوق اتاق باس باز شد: 🪙 '+fa(chest)+' و 💎 تکه روح +'+fa(shardGot)+'!')},600);save()}}
 /* Scene integration */
@@ -654,15 +656,16 @@ solidAt=function(px,py){if(scene==='bossroom'){
     areaLayout(bossRoom.r,bossRoom.zi,bossRoom.kind):null;
   const outside=lay?(((px-1024)/lay.arenaRx)**2+
     ((py-1050)/lay.arenaRy)**2>=1):(px<180||px>1868||py<360||py>1760);
-  return outside||(bossRoom&&dist(px,py,bossRoom.x,bossRoom.y)<74)||
+  return outside||(bossRoom&&!bossRoom.defeated1251&&dist(px,py,bossRoom.x,bossRoom.y)<74)||(bossRoom&&bossRoom.kind==='boss'&&bossRoom.zi===5&&bossRoom.r<10&&(dist(px,py,900,470)<34||dist(px,py,1148,470)<34))|| /* v1251 gate pillars solid, opening centre open */
     placeNpcs().some(n=>dist(px,py,n.x,n.y)<21)} /* v829 arena ring only, undrawn props not solid */
   return _solidAt227(px,py)}; /* v675 guard body */
 let _livAcc1241=0;moveHero=function(dt){_moveHero227(dt);_livAcc1241+=dt;if(_livAcc1241>=1/60){updateLiving(_livAcc1241);updateBossRoom(_livAcc1241);_livAcc1241=0}}; /* v1241 item10/FPS: collision substeps ran whole monster loop 2-4x per sim step; coalesce to 60Hz accumulated dt, real-time speed kept */
 findNear=function(){const i=sceneInfo();
   if(scene==='bossroom'&&bossRoom){const d=dist(hero.x,hero.y,1024,1740) /* v851 trigger on drawn exit door */;
+    if(bossRoom.kind==='boss'&&bossRoom.zi===5&&bossRoom.r<10){const gd1251=dist(hero.x,hero.y,1024,470),open1251=typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(bossRoom.r+1);if(gd1251<260)return{type:'regionBossGate1251',r:bossRoom.r,x:1024,y:470,label:open1251?'🔓 ورود به منطقه '+fa(bossRoom.r+1)+' — '+REGIONS[bossRoom.r].name+' — محدوده ۱':'🔒 دروازه منطقه '+fa(bossRoom.r+1)+' — اول '+bossRoom.def.name+' را شکست بده'}}
     const g=placeNpcs()[0],gd=g?dist(hero.x,hero.y,g.x,g.y):1e9;
     if(g&&gd<190&&gd<d)return{type:'npc',b:g.b,x:g.x,y:g.y,label:'✋ صحبت با '+g.b.npc};
-    return d<230?{type:'bossExit',x:1024,y:1740,label:'🏃 خروج اضطراری — جریمه ۱۰٪ سکه'}:null}
+    return d<230?{type:'bossExit',x:1024,y:1740,label:bossRoom.defeated1251?'⬇️ برگشت به محدوده ۵ منطقه '+fa(bossRoom.r):'🏃 خروج اضطراری — جریمه ۱۰٪ سکه'}:null}
   if(i&&i.kind==='zone'){const base=_findNear227();
     const gates=[{type:'bossGate',kind:'mini',r:i.r,zi:i.zi,x:BOSS_ROOM_POS.mini[0],y:BOSS_ROOM_POS.mini[1],
       label:'🚪 اتاق مینی‌باس — '+bossRoomDef(i.r,i.zi,'mini').name}];
@@ -674,6 +677,7 @@ findNear=function(){const i=sceneInfo();
   return _findNear227()};
 interact=function(){near=findNear();
   if(near&&near.type==='bossGate'){beep(700);showBossRoomGate(near.r,near.zi,near.kind);return}
+  if(near&&near.type==='regionBossGate1251'){beep(700);if(typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(near.r+1)){bossRoom=null;travelTo('z'+(near.r+1)+'_1',1024,1520,'n');toast(REGIONS[near.r].icon+' از دروازه تالار باس وارد محدوده ۱ منطقه '+fa(near.r+1)+' — '+REGIONS[near.r].name+' شدی.')}else toast('🔒 دروازه بسته است؛ '+bossRoomDef(near.r,5,'boss').name+' را شکست بده تا برای همیشه باز شود.');return}
   if(near&&near.type==='bossExit'){beep(700);exitBossRoom(true);return}
   _interact227()};
 function drawLivingMonster(e){const def=e.def,size=118+(e.slot%4)*10,moving=e.state==='roam'||e.state==='chase'||e.state==='return';
