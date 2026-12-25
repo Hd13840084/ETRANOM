@@ -16576,8 +16576,8 @@ function updateBar1255(){
   const t=nowS(),sk=skills1255();
   /* v1259 FPS: hp/mp/stamina in the key rebuilt the whole skill DOM ~16x/s.
      Bars/cast/target update cheaply below; structural DOM only on real change. */
-  const key=[S.coins,S.pot,S.lv,
-    sk.map(s=>s.key+s.name+s.shape+Math.ceil(Math.max(0,(RT.cd[s.key]||0)-t))).join(','),
+  const key=[S.coins,S.pot,S.lv,S.cls,S.race1257,JSON.stringify((S.skill1257||{}).loadout||[]),JSON.stringify((S.skill1257||{}).levels||{}),
+    sk.map(s=>s.key+s.id+s.name+s.shape+Math.ceil(Math.max(0,(RT.cd[s.key]||0)-t))).join(','), /* v1261 art persists: class/race/loadout in structural key */
     RT.target?RT.target.id:'',RT.auto,RT.dismounted,
     Math.ceil(Math.max(0,RT.potCd-t)),Math.ceil(Math.max(0,RT.foodCd-t)),
     Math.ceil(Math.max(0,RT.rollCd-t)),RT.lootFeed.join('|')].join('|');
@@ -16596,11 +16596,13 @@ function updateBar1255(){
   $id('rtFeed').innerHTML=RT.lootFeed.map(escHtml).join('<br>')}
   const f=RT.target&&!RT.target.dead?RT.target:null,tt=$id('rtTarget');
   if(f){tt.style.display='block';
+    const _tk1261=f.id+'|'+Math.ceil(f.hp)+'|'+(f.phase||1)+'|'+(f.status?f.status.kind:'');
+    if(tt.__k1261!==_tk1261){tt.__k1261=_tk1261;
     tt.innerHTML='<div class="nm">'+((f.ee.rank==='boss'||f.ee.rank==='miniboss')?uiIcon1259('skull','#ff8a80')+' ':'')+
       escHtml(foeName1255(f))+' • سطح '+fa(f.ee.lv)+
       (f.phase>1?' • فاز '+fa(f.phase):'')+(f.status?' '+uiIcon1259(f.status.kind==='burn'?'fire':f.status.kind==='poison'?'poison':f.status.kind==='freeze'?'ice':'nova','#ffb74d'):'')+'</div>'+
       '<div class="bar"><i style="width:'+clamp1255(f.hp/f.max*100,0,100)+'%"></i></div>'+
-      '<div style="font-size:12px;font-weight:900">'+fa(Math.max(0,Math.ceil(f.hp)))+' / '+fa(f.max)+'</div>';
+      '<div style="font-size:12px;font-weight:900">'+fa(Math.max(0,Math.ceil(f.hp)))+' / '+fa(f.max)+'</div>'};
   }else tt.style.display='none';
   const setBar=(id,v,m,icon,label)=>{const e=$id(id);if(!e)return;
     e.querySelector('i').style.width=clamp1255(v/m*100,0,100)+'%';
@@ -16616,16 +16618,16 @@ function updateBar1255(){
   if(structSame1259)return; /* v1259 bars/cast/target already updated above */
   let h='';
   for(const s of sk){const cd=Math.max(0,(RT.cd[s.key]||0)-t);
-    h+='<button class="rtSkill'+(S.lv<s.unlock?' locked':'')+'" title="'+escHtml(s.name)+
+    h+='<button data-slot="'+s.key+'" class="rtSkill'+(S.lv<s.unlock?' locked':'')+'" title="'+escHtml(s.name)+
       ' ('+s.key+')" onclick="rtCast1255(\''+s.key+'\')"><small>'+s.key+'</small>'+skillArt1259(s)+
-      (cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'}
-  const small=(fn,icon,title,cd,on)=>'<button class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
+      (S.lv<s.unlock?'<span class="lockBadge1261">سطح '+fa(s.unlock)+'</span>':'')+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'}
+  const small=(fn,icon,title,cd,on,slot)=>'<button data-slot="'+slot+'" class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
     '" onclick="'+fn+'()">'+icon+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>';
-  h+=small('rtRoll1255',uiIcon1259('roll','#80d8ff'),'غلت (Space)',Math.max(0,RT.rollCd-t),false);
-  h+=small('rtPotion1255',uiIcon1259('potion','#ff8aab'),'معجون',Math.max(0,RT.potCd-t),false);
-  h+=small('rtFood1255',uiIcon1259('food','#ffb74d'),'غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t);
-  h+=small('rtMount1255',uiIcon1259('mount','#ffd75e'),'مرکب',0,!RT.dismounted);
-  h+=small('rtAuto1255',uiIcon1259('sword','#ffd75e'),'حمله خودکار',0,RT.auto);
+  h+=small('rtRoll1255',uiIcon1259('roll','#80d8ff'),'غلت (Space)',Math.max(0,RT.rollCd-t),false,'roll');
+  h+=small('rtPotion1255',itemArt1261('starter-potion','potion',42),'معجون',Math.max(0,RT.potCd-t),false,'potion');
+  h+=small('rtFood1255',itemArt1261('starter-food','food',42),'غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t,'food');
+  h+=small('rtMount1255',uiIcon1259('mount','#ffd75e'),'مرکب',0,!RT.dismounted,'mount');
+  h+=small('rtAuto1255',uiIcon1259('sword','#ffd75e'),'حمله خودکار',0,RT.auto,'auto');
   $id('rtSkills').innerHTML=h;
   const pill=$id('placePill');
   if(pill){const zone=typeof sceneName==='function'?sceneName(scene):'';
@@ -16830,7 +16832,7 @@ function ensure1257(){if(S.skill1257&&S.skill1257.__ok1259===S.lv+'|'+S.heroCrea
  return q}
 function skillObj1257(id,key){ensure1257();const q=S.skill1257;let o=null;
  if(id&&id.startsWith('cls:')){const i=+id.slice(4),k=(CLASS_SKILLS[S.cls]||CLASS_SKILLS.warrior)[i];if(!k)return null;
-  o={id,name:k[0],icon:k[1],unlock:k[2],mana:k[3],mult:k[5]==='heal'?0:k[4],heal:k[5]==='heal'?k[4]:0,
+  o={id,cls:S.cls,idx:i,name:k[0],icon:k[1],unlock:k[2],mana:k[3],mult:k[5]==='heal'?0:k[4],heal:k[5]==='heal'?k[4]:0,
    shape:k[6]||(SHAPE1257[S.cls]||[])[i]||'orb',color:k[7]||'#ffd75e',status:k[8],statusIcon:k[9],cd:3+i*1.6,cast:i>4?.65:i>2?.35:.12,range:['warrior','assassin','monk','paladin'].includes(S.cls)&&i<5?120:340,aoe:i>4?165:i>2?105:0}}
  else if(id&&id.startsWith('race:')){const i=+id.slice(5),r=raceById1257(S.race1257);
   o={id,name:r[6+i],icon:r[2],unlock:i?8:1,mana:12+i*10,mult:1.9+i*.7,heal:i&&/فرشته|درخت|قارچ/.test(r[1])?30:0,shape:['raceAura','raceNova'][i],color:'#ffcc80',status:'burn',statusIcon:'✨',cd:9+i*7,cast:.4,range:330,aoe:i?170:90}}
@@ -16934,56 +16936,50 @@ showSkills=function(){ensure1257();const q=S.skill1257,he=heroStats(),race=raceB
 /* equipment appearance: deterministic own icon/shape/color per item */
 const EQSLOTS1257=[['سلاح اصلی','⚔️','weapon'],['سلاح دوم','🛡️','offhand'],['زره','🥋','armor'],['کلاه','⛑️','helmet'],['چکمه','🥾','boots'],['دستکش','🧤','gloves'],['ساق‌پوش','🦵','greaves'],['بازوبند','💪','bracer'],['حلقه ۱','💍','ring1'],['حلقه ۲','💍','ring2'],['گردنبند','📿','amulet'],['شنل','🧣','cloak'],['نشان','🏅','badge']];
 function hash1257(s){let h=2166136261;for(const ch of String(s)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
-let _eqCache1257='',_eqVal1257=[];function equipVisual1257(){const key=JSON.stringify([(S.sourcePack||{}).equipped,(S.regionGear||{}).equipped,S.cls]);if(key===_eqCache1257)return _eqVal1257;const out=[];const eq=(S.sourcePack&&S.sourcePack.equipped)||{};
+let _eqCache1257='',_eqVal1257=[];function equipVisual1257(){const key=JSON.stringify([(S.sourcePack||{}).equipped,(S.regionGear||{}).equipped,S.cls]);if(key===_eqCache1257)return _eqVal1257;let out=[]; /* v1261 const reassignment threw and broke body/equipment */const eq=(S.sourcePack&&S.sourcePack.equipped)||{};
  for(const [slot,icon,kind] of EQSLOTS1257)if(eq[slot]){const h=hash1257(eq[slot]);
   out.push({slot,icon,kind,id:eq[slot],variant:h%6,color:['#ffd75e','#ff7043','#80d8ff','#b388ff','#69f0ae','#f48fb1','#cfd8dc','#ffb74d'][h%8],glow:h%3===0})}
- if(!out.some(e=>e.kind==='weapon'))out.push({slot:'پوشش کلاس',outfit:true,icon:{gunner:'🔫',ranger:'🏹',wizard:'🪄',shaman:'🪄',summoner:'🪄',priest:'🪄',assassin:'🗡️',monk:'🥊',paladin:'🔨'}[S.cls]||'⚔️',kind:'weapon',id:'starter-'+S.cls,variant:1,color:'#ffd75e',glow:false});
- if(!out.some(e=>e.kind==='armor'))out.push({slot:'پوشش کلاس',outfit:true,icon:'🥋',kind:'armor',id:'starter-armor-'+S.cls,variant:1,color:'#8d6e63',glow:false});
+ if(!out.some(e=>e.kind==='weapon'))out.push({slot:'پوشش کلاس',icon:{gunner:'🔫',ranger:'🏹',wizard:'🪄',shaman:'🪄',summoner:'🪄',priest:'🪄',assassin:'🗡️',monk:'🥊',paladin:'🔨'}[S.cls]||'⚔️',kind:'weapon',id:'starter-'+S.cls,variant:1,color:'#ffd75e',glow:false});
+ if(!out.some(e=>e.kind==='armor'))out.push({slot:'پوشش کلاس',icon:'🥋',kind:'armor',id:'starter-armor-'+S.cls,variant:1,color:'#8d6e63',glow:false});
  const rg=(S.regionGear&&S.regionGear.equipped)||{};
  for(const slot of['weapon','armor','charm'])if(rg[slot]&&!out.some(e=>e.kind===slot&&!String(e.id).startsWith('starter-'))){out=out.filter(e=>!(e.kind===slot&&String(e.id).startsWith('starter-')));{const h=hash1257(rg[slot]);
   out.push({slot,icon:slot==='weapon'?'🗡️':slot==='armor'?'🛡️':'🔮',kind:slot==='charm'?'amulet':slot,id:rg[slot],variant:h%6,color:['#ffcc80','#80deea','#ce93d8','#a5d6a7'][h%4],glow:true})}}
  _eqCache1257=key;_eqVal1257=out;return out}
-window.__equipVisual1257=equipVisual1257;window.__equipCount1259=()=>equipVisual1257().filter(e=>!e.outfit).length; /* v1259 bag 0/16 vs outfit: starter class outfit is not equipped gear */
-let _eqLayer1259={key:'',cv:null};
+window.__equipVisual1257=equipVisual1257;window.__equipCount1259=()=>equipVisual1257().length; /* v1261 starter weapon+armor are real equipped gear: bag/custom/world agree, durability applies to them */
+let _eqLayers1261={};
+const _itemImgs1261={};function itemImg1261(sheet){if(!_itemImgs1261[sheet]){const im=new Image();
+ im.src='assets/items-'+({w:'weapons',a:'armor',m:'materials'}[sheet])+'-v1261.webp?v=1261';_itemImgs1261[sheet]=im}return _itemImgs1261[sheet]}
+function drawPiece1261(g,e,cx,cy,w,h,rot,half){const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':S.cls==='wizard'||S.cls==='shaman'||S.cls==='summoner'||S.cls==='priest'?'staff':S.cls==='assassin'?'dagger':S.cls==='paladin'||S.cls==='monk'?'hammer':'sword'):e.kind);
+ const im=itemImg1261(v.sheet);if(!im.complete||!im.naturalWidth)return false;
+ const cell=im.naturalWidth/8,sx=(v.cell%8)*cell,sy=Math.floor(v.cell/8)*cell;
+ g.save();g.translate(cx,cy);g.rotate(rot||0);g.scale(v.flip?-1:1,1);
+ try{g.filter='hue-rotate('+v.hue+'deg) saturate(1.12)'}catch(err){}
+ if(half!==undefined)g.drawImage(im,sx+(half?cell/2:0),sy,cell/2,cell,-w/2,-h/2,w,h);
+ else g.drawImage(im,sx,sy,cell,cell,-w/2,-h/2,w,h);
+ g.restore();return true}
 function drawEquip1257(g,cx,cy,scale,dir,behind){
- const key1259=JSON.stringify(equipVisual1257().map(e=>e.kind+e.id+e.color))+S.cls+'|'+behind;
- if(_eqLayer1259.key!==key1259){const c=document.createElement('canvas');c.width=240;c.height=260;
-  const gg=c.getContext('2d');gg.translate(120,140);drawEquipRaw1257(gg,behind);
-  _eqLayer1259={key:key1259,cv:c}} /* v1259 FPS: equip layer pre-rendered once */
- g.save();g.translate(cx,cy);g.scale(dir*scale,scale);g.drawImage(_eqLayer1259.cv,-120,-140);g.restore()}
+ const key1261=JSON.stringify(equipVisual1257().map(e=>e.kind+e.id))+S.cls+'|'+behind;
+ let layer=_eqLayers1261[behind?'b':'f'];
+ if(!layer||layer.key!==key1261){const c=document.createElement('canvas');c.width=280;c.height=300;
+  const gg=c.getContext('2d');gg.translate(140,170);drawEquipRaw1257(gg,behind);
+  layer={key:key1261,cv:c};_eqLayers1261[behind?'b':'f']=layer} /* v1261 two caches: front/back no longer rebuild each frame */
+ g.save();g.translate(cx,cy);g.scale(dir*scale,scale);g.drawImage(layer.cv,-140,-170);g.restore()}
 function drawEquipRaw1257(g,behind){const eq=equipVisual1257();g.save();
- g.lineCap='round';g.lineJoin='round';
+ /* body: feet y=0, head centre y=-96, torso y=-58, hands y=-40, waist y=-34.
+    Same exact atlas shape as bag/customization; small ring/amulet/badge not drawn on body. */
  for(const e of eq){const isBehind=e.kind==='cloak';if(isBehind!==behind)continue;
-  g.fillStyle=e.color;g.strokeStyle=e.color;g.shadowColor='transparent';g.shadowBlur=0; /* v1258 FPS shadowBlur per equip piece removed, glow is stroke/alpha */g.lineWidth=5;
-  if(e.kind==='cloak'){g.globalAlpha=.88;g.beginPath();g.moveTo(-18,-72);g.quadraticCurveTo(-58,-10,-42,54);g.lineTo(-8,38);g.quadraticCurveTo(-22,-20,-4,-66);g.closePath();g.fill();g.globalAlpha=1}
-  else if(e.kind==='armor'){g.globalAlpha=.88;g.beginPath();g.moveTo(-20,-60);g.quadraticCurveTo(0,-68,20,-60);
-   g.quadraticCurveTo(23,-34,16,-8);g.quadraticCurveTo(0,-2,-16,-8);g.quadraticCurveTo(-23,-34,-20,-60);g.closePath();g.fill();
-   g.strokeStyle='#ffd75e';g.lineWidth=2.5;g.stroke();
-   g.strokeStyle='rgba(23,16,46,.75)';g.beginPath();g.moveTo(-18,-40);g.quadraticCurveTo(0,-34,18,-40);g.moveTo(0,-60);g.lineTo(0,-8);g.stroke();
-   g.fillStyle='#ffd75e';g.beginPath();g.arc(0,-30,5+e.variant,0,7);g.fill()}
-  else if(e.kind==='helmet'){g.beginPath();g.arc(0,-82,24,Math.PI,0);g.lineTo(24,-70);g.lineTo(-24,-70);g.closePath();g.fill();
-   g.beginPath();g.moveTo(-24,-84);g.quadraticCurveTo(-42,-96-e.variant*2,-38,-72);g.moveTo(24,-84);g.quadraticCurveTo(42,-96-e.variant*2,38,-72);g.stroke()}
-  else if(e.kind==='gloves'||e.kind==='bracer'){for(const sx of[-1,1]){g.beginPath();g.roundRect(sx*34-9,-34,18,24,6);g.fill()}}
-  else if(e.kind==='boots'||e.kind==='greaves'){for(const sx of[-1,1]){g.beginPath();g.roundRect(sx*17-10,24,20,30,6);g.fill();
-   g.beginPath();g.ellipse(sx*17+6,56,17,7,0,0,7);g.fill()}}
-  else if(e.kind==='weapon'){g.save();g.translate(34,-34);g.rotate(S.cls==='gunner'?.08:.55); /* v1259 weapon gripped in hand, never floating */
-   if(S.cls==='gunner'){g.fillStyle='#263238';g.fillRect(-4,-8,58,13);g.fillStyle=e.color;g.fillRect(42,-6,18,8);g.fillRect(2,4,12,20)}
-   else if(S.cls==='ranger'){g.strokeStyle=e.color;g.lineWidth=6;g.beginPath();g.arc(0,0,42,-1.25,1.25);g.stroke();
-    g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(14,-39);g.lineTo(14,39);g.stroke()}
-   else if(S.cls==='wizard'||S.cls==='shaman'||S.cls==='summoner'||S.cls==='priest'){g.strokeStyle='#6d4c41';g.lineWidth=7;
-    g.beginPath();g.moveTo(0,48);g.lineTo(8,-48);g.stroke();g.fillStyle=e.color;g.beginPath();g.arc(9,-56,13+e.variant,0,7);g.fill()}
-   else{g.beginPath();g.moveTo(0,42);g.lineTo(7,-52);g.lineTo(15,42);g.closePath();g.fill();g.fillRect(-14,38,42,8)}g.restore()}
-  else if(e.kind==='offhand'){g.beginPath();g.moveTo(-48,-58);g.lineTo(-20,-58);g.lineTo(-24,-8);g.lineTo(-38,6);g.lineTo(-52,-8);g.closePath();g.fill();
-   g.strokeStyle='#ffd75e';g.stroke();g.beginPath();g.arc(-37,-34,7+e.variant,0,7);g.stroke()}
-  else if(e.kind==='amulet'||e.kind==='badge'){g.strokeStyle='#ffd75e';g.lineWidth=3;g.beginPath();g.arc(0,-62,17,.25,Math.PI-.25);g.stroke();
-   g.fillStyle=e.color;g.beginPath();g.arc(0,-42,8+e.variant,0,7);g.fill()}
-  else if(e.kind.startsWith('ring')){const sx=e.kind==='ring1'?1:-1;g.strokeStyle=e.color;g.lineWidth=4;
-   g.beginPath();g.arc(sx*38,-12,8,0,7);g.stroke();g.beginPath();g.arc(sx*38,-21,4,0,7);g.fill()}}
- /* belt always from armor/cloak set */
- if(eq.some(e=>e.kind==='armor')){g.fillStyle='#4e342e';g.fillRect(-22,-8,44,10);g.fillStyle='#ffd75e';g.fillRect(-6,-8,12,10)}
+  if(e.kind==='cloak')drawPiece1261(g,e,0,-52,84,104,0);
+  else if(e.kind==='armor')drawPiece1261(g,e,0,-56,62,62,0);
+  else if(e.kind==='helmet')drawPiece1261(g,e,0,-94,46,46,0);
+  else if(e.kind==='gloves'||e.kind==='bracer'){drawPiece1261(g,e,-36,-40,26,34,0,0);drawPiece1261(g,e,36,-40,26,34,0,1)}
+  else if(e.kind==='boots'||e.kind==='greaves'){drawPiece1261(g,e,-16,-12,30,34,0,0);drawPiece1261(g,e,16,-12,30,34,0,1)}
+  else if(e.kind==='weapon')drawPiece1261(g,e,42,-46,S.cls==='gunner'?84:72,S.cls==='gunner'?52:72,S.cls==='gunner'?-.42:.28);
+  else if(e.kind==='offhand')drawPiece1261(g,e,-40,-50,50,58,.06)}
+ const armorEq=eq.find(e=>e.kind==='armor');
+ if(armorEq&&!behind)drawPiece1261(g,{id:armorEq.id+'-belt',kind:'belt'},0,-32,52,24,0);
  g.restore()}
 /* race body + customization layers in world/battle */
-const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1257.webp?v=1260';
+const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1261.webp?v=1261'; /* v1261 flood-filled alpha: light armor/clothing preserved */
 const _raceCrop1258={};function raceCrop1258(race){if(_raceCrop1258[race[0]])return _raceCrop1258[race[0]];
  const c=document.createElement('canvas');c.width=250;c.height=258;c.getContext('2d').drawImage(raceImg1257,race[3]-125,race[4]-129,250,258,0,0,250,258);
  return _raceCrop1258[race[0]]=c} /* v1258 FPS: crop race sheet once, never scale 1.3MB sheet every frame */
@@ -17013,19 +17009,19 @@ const _drawHero1257=drawHero;drawHero=function(alpha){ensure1257();const race=ra
  if(cu.accessories==='تاج'){x.fillStyle='#ffd75e';x.beginPath();x.moveTo(-18,-104);x.lineTo(-12,-122);x.lineTo(-4,-106);x.lineTo(4,-124);x.lineTo(12,-106);x.lineTo(18,-120);x.lineTo(18,-100);x.closePath();x.fill()}
  if(cu.accessories==='ماسک'){x.fillStyle='rgba(20,16,36,.92)';x.beginPath();x.ellipse(0,-88,20,13,0,0,7);x.fill()}
  x.restore();
- label(hero.x,hero.y-122,(typeof profileName!=='undefined'&&profileName)||S.heroName||'قهرمان','#ffd75e',17,true)};
+ label(hero.x,hero.y-bob-124,(typeof profileName!=='undefined'&&profileName)||S.heroName||'قهرمان','#ffd75e',17,true)};
 
 /* ===== Albion-like world layer (ETRANOM identity, no copied assets) =====
    Isometric zones, roads/exits, resources/gathering, camps, dungeons,
    chests, shrines, PvP zone colours, minimap/world-map coordinates,
    mounts, carry weight, economy, refining, territories. */
-function zone1257(){const sc=hero.scene||'city';
+function zone1257(){const sc=(typeof scene!=='undefined'?scene:'city');
  if(sc==='city'||/^settle|inside|interior/.test(sc))return{kind:'امن',color:'#69f0ae',pvp:'بدون PvP'};
  const m=/r(\d+)/.exec(sc),r=m?+m[1]:1;
  if(r<=3)return{kind:'زرد',color:'#ffd75e',pvp:'PvP با هشدار'};
  if(r<=7)return{kind:'سرخ',color:'#ff7043',pvp:'PvP آزاد'};
  return{kind:'سیاه',color:'#b388ff',pvp:'PvP کامل و غنیمت بیشتر'}}
-function nodes1257(){const sc=hero.scene||'city',seed=hash1257(sc),types=[['🪨','سنگ آهن','iron'],['🪵','چوب سوخته','wood'],['🌿','گیاه خاکستر','herb'],['💎','بلور خام','crystal'],['🧂','نمک طوفان','salt']];
+function nodes1257(){const sc=(typeof scene!=='undefined'?scene:'city');if(!(/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(sc)))return[]; /* v1261 no resource labels in city/settlement/interior/market */const seed=hash1257(sc),types=[['🪨','سنگ آهن','iron'],['🪵','چوب سوخته','wood'],['🌿','گیاه خاکستر','herb'],['💎','بلور خام','crystal'],['🧂','نمک طوفان','salt']];
  const out=[];for(let i=0;i<14;i++){const h=hash1257(sc+i);out.push({id:sc+'-'+i,x:220+(h%1600),y:220+((h>>8)%1600),
   icon:types[i%5][0],name:types[i%5][1],mat:types[i%5][2],tier:1+Math.floor((/r(\d+)/.exec(sc)||[])[1]/2||1)})}
  out.push({id:sc+'-camp',x:1024,y:760,icon:'🏕️',name:'کمپ هیولاها',camp:true});
@@ -17055,7 +17051,7 @@ window.refine1257=function(mat){const w=worldState1257();S.mats=S.mats||{};
  if(S.coins<20)return toast('پالایش ۲۰ سکه می‌خواهد.');
  S.mats[mat]-=3;S.coins-=20;w.refined[mat]=(w.refined[mat]|0)+1;hud();save();
  toast('⚒️ ماده پالوده ساخته شد؛ در ساخت‌وساز و بازار ارزش بیشتری دارد.');if(typeof showWorldMap==='function')showWorldMap()};
-window.claimTerritory1257=function(){const w=worldState1257(),sc=hero.scene||'city';
+window.claimTerritory1257=function(){const w=worldState1257(),sc=scene;
  if(!S.guild)return toast('برای قلمرو اول انجمن بساز یا عضو شو.');
  if(S.coins<500)return toast('ثبت قلمرو ۵۰۰ سکه می‌خواهد.');
  S.coins-=500;w.territories[sc]={guild:S.guild.name||'انجمن تو',at:Date.now()};hud();save();
@@ -17064,13 +17060,14 @@ let worldChip1257=null,worldCanvas1257=null;
 function updateWorldChip1257(){if(!worldChip1257)return;const z=zone1257(),w=bagWeight1257(),cap=carryCap1257();
  const near=nodes1257().some(n=>Math.hypot(n.x-hero.x,n.y-hero.y)<190);
  const html1258='<span style="color:'+z.color+'">● ناحیه '+z.kind+' — '+z.pvp+'</span> • '+
-  escHtml(sceneName(hero.scene))+' • مختصات '+fa(Math.round(hero.x))+','+fa(Math.round(hero.y))+
+  escHtml(sceneName(scene))+' • مختصات '+fa(Math.round(hero.x))+','+fa(Math.round(hero.y))+
   ' • '+uiIcon1259('bag','#ffd75e')+' '+fa(w)+'/'+fa(cap)+(S.mount?' • '+uiIcon1259('mount','#ffd75e')+' مرکب':'')+
   (near?' <button onclick="gather1257()" style="pointer-events:auto;background:#3a2a12;color:#ffd75e;border:1px solid #ffd75e;border-radius:8px;padding:2px 8px">⛏️ جمع‌آوری / باز کردن</button>':'');
- if(worldChip1257.__html1258!==html1258){worldChip1257.__html1258=html1258;worldChip1257.innerHTML=html1258} /* v1258 no innerHTML layout churn */
+ worldChip1257.style.display=near?'block':'none'; /* v1261 giant zone chip gone; gather prompt only near a node */
+ if(near&&worldChip1257.__html1258!==html1258){worldChip1257.__html1258=html1258;worldChip1257.innerHTML=html1258}
  worldChip1257.style.borderColor=z.color}
 let _nodeKey1258='';function drawNodes1257(){if(!worldCanvas1257)return;
- const key1258=hero.scene+'|'+Math.round(hero.x/24)+'|'+Math.round(hero.y/24)+'|'+innerWidth+'x'+innerHeight;
+ const key1258=scene+'|'+Math.round(hero.x/24)+'|'+Math.round(hero.y/24)+'|'+innerWidth+'x'+innerHeight;
  if(key1258===_nodeKey1258)return;_nodeKey1258=key1258; /* v1258 FPS root: full-screen canvas realloc+clear every 450ms */
  const g=worldCanvas1257.getContext('2d');
  if(worldCanvas1257.width!==innerWidth||worldCanvas1257.height!==innerHeight){worldCanvas1257.width=innerWidth;worldCanvas1257.height=innerHeight}
@@ -17078,11 +17075,13 @@ let _nodeKey1258='';function drawNodes1257(){if(!worldCanvas1257)return;
  const cx=innerWidth/2,cy=innerHeight/2,day=new Date().toISOString().slice(0,10),w=worldState1257();
  for(const n of nodes1257()){const sx=cx+(n.x-hero.x),sy=cy+(n.y-hero.y);
   if(sx<-60||sy<-60||sx>innerWidth+60||sy>innerHeight+60)continue;
-  g.save();g.globalAlpha=w.gathered[n.id]===day?.35:1;g.font='30px serif';g.textAlign='center';
-  g.shadowColor='transparent';g.shadowBlur=0;g.fillText(n.icon,sx,sy);
-  g.font='bold 12px Tahoma';g.fillStyle='#ffe9a8';g.fillText(n.name,sx,sy+18);g.restore()}}
+  g.save();g.globalAlpha=w.gathered[n.id]===day?.35:1;
+  const _kind1261=n.chest?'loot':n.shrine?'gem':n.camp?'leather':n.dungeon?'key':{iron:'ore',wood:'wood',herb:'herb',crystal:'crystal',salt:'ore'}[n.mat]||'material';
+  drawPiece1261(g,{id:n.id+'-'+n.name,kind:_kind1261},sx,sy-14,44,44,0);
+  if(Math.hypot(n.x-hero.x,n.y-hero.y)<260){g.font='bold 12px Tahoma';g.textAlign='center';g.fillStyle='#ffe9a8';
+   g.shadowColor='#000';g.shadowBlur=4;g.fillText(n.name,sx,sy+22)}g.restore()}} /* v1261 labels only near, exact item pieces */
 setTimeout(()=>{worldChip1257=document.createElement('div');
- worldChip1257.style.cssText='position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(12,8,24,.82);border:1px solid #ffd75e;border-radius:12px;padding:5px 12px;color:#fff;font:13px Tahoma;pointer-events:none;max-width:94vw;text-align:center';
+ worldChip1257.style.cssText='position:fixed;bottom:196px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:rgba(12,8,24,.82);border:1px solid #ffd75e;border-radius:12px;padding:5px 12px;color:#fff;font:13px Tahoma;pointer-events:none;max-width:94vw;text-align:center';
  document.body.appendChild(worldChip1257);
  worldCanvas1257=document.createElement('canvas');
  worldCanvas1257.style.cssText='position:fixed;inset:0;z-index:5;pointer-events:none';
@@ -17091,9 +17090,9 @@ setTimeout(()=>{worldChip1257=document.createElement('div');
 const _showWorldMap1257=typeof showWorldMap==='function'?showWorldMap:null;
 if(_showWorldMap1257)showWorldMap=function(){_showWorldMap1257();const p=$('panel');if(!p)return;
  const z=zone1257(),w=worldState1257();
- p.innerHTML+='<h3>🗺️ جهان خاکستر</h3><div class="sub">● <span style="color:#69f0ae">امن</span> شهر و آبادی • <span style="color:#ffd75e">زرد</span> منطقه ۱ تا ۳ • <span style="color:#ff7043">سرخ</span> ۴ تا ۷ • <span style="color:#b388ff">سیاه</span> ۸ تا ۱۰<br>جای تو: '+escHtml(sceneName(hero.scene))+' — ناحیه '+z.kind+' — مختصات '+fa(Math.round(hero.x))+','+fa(Math.round(hero.y))+'<br>راه‌ها و خروجی‌ها روی مینی‌مپ با دروازه‌ها مشخص‌اند؛ ورودی منطقه بعد داخل اتاق باس محدوده ۵ است.<br>🎒 وزن کیف '+fa(bagWeight1257())+'/'+fa(carryCap1257())+(S.mount?' با مرکب':' بدون مرکب')+'</div>'+
+ p.innerHTML+='<h3>🗺️ جهان خاکستر</h3><div class="sub">● <span style="color:#69f0ae">امن</span> شهر و آبادی • <span style="color:#ffd75e">زرد</span> منطقه ۱ تا ۳ • <span style="color:#ff7043">سرخ</span> ۴ تا ۷ • <span style="color:#b388ff">سیاه</span> ۸ تا ۱۰<br>جای تو: '+escHtml(sceneName(scene))+' — ناحیه '+z.kind+' — مختصات '+fa(Math.round(hero.x))+','+fa(Math.round(hero.y))+'<br>راه‌ها و خروجی‌ها روی مینی‌مپ با دروازه‌ها مشخص‌اند؛ ورودی منطقه بعد داخل اتاق باس محدوده ۵ است.<br>🎒 وزن کیف '+fa(bagWeight1257())+'/'+fa(carryCap1257())+(S.mount?' با مرکب':' بدون مرکب')+'</div>'+
  '<h3>⚒️ پالایش مواد</h3>'+['iron','wood','herb','crystal','salt'].map(m=>IT+m+': خام '+fa((S.mats||{})[m]|0)+' — پالوده '+fa(w.refined[m]|0)+' <button class="btn" onclick="refine1257(\''+m+'\')">پالایش ۳→۱ (۲۰ سکه)</button></div>').join('')+
- '<h3>🏴 قلمرو انجمن</h3><div class="sub">'+(w.territories[hero.scene]?'این ناحیه قلمرو '+escHtml(w.territories[hero.scene].guild)+' است.':'این ناحیه هنوز قلمرو هیچ انجمنی نیست.')+'</div><button class="btn gold" onclick="claimTerritory1257()">ثبت قلمرو این ناحیه — ۵۰۰ سکه</button>'};
+ '<h3>🏴 قلمرو انجمن</h3><div class="sub">'+(w.territories[scene]?'این ناحیه قلمرو '+escHtml(w.territories[scene].guild)+' است.':'این ناحیه هنوز قلمرو هیچ انجمنی نیست.')+'</div><button class="btn gold" onclick="claimTerritory1257()">ثبت قلمرو این ناحیه — ۵۰۰ سکه</button>'};
 /* market/mail token root: leaderboard worked (public read) while
    market/mail said token missing -> known-hero entry can run with
    currentUser set from last-account but no live session, and the
@@ -17105,6 +17104,7 @@ window.sessionToken1256=async function(){try{return await _sessionToken1257()}ca
   const r=await supabase.auth.getSession();const ses=r&&r.data&&r.data.session;
   if(ses&&ses.access_token&&ses.user){if(!currentUser)currentUser=ses.user;
    if(ses.user.id===currentUser.id){persistSession1038(ses);return ses.access_token}}}catch(err){}}
+ if(window.__relogin1261)window.__relogin1261(); /* v1261 clear secure re-login, never dead session-unavailable */
  throw e}};
 window.__world1257={zones:true,gathering:true,weight:true,refining:true,territories:true,tokenRecovery:true};
 /* guard/gate labels: exact nearest label refreshed on move */
@@ -17121,8 +17121,10 @@ const css1257=document.createElement('style');css1257.textContent=`
 .cs-rail button,.cs-chip{background:#171126;color:#f3e2b3;border:1px solid #6b5322;border-radius:8px;padding:8px 4px;cursor:pointer;font-family:Tahoma}
 .cs-rail button.sel,.cs-chip.sel{border-color:#ffd75e;box-shadow:0 0 10px #ffd75e88;color:#ffd75e}
 .cs-center{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#4a2c14 0,#1a1024 42%,#07050d 75%)}
-.cs-center:before{content:'';position:absolute;inset:0;background:url(assets/customization-v1257.webp?v=1260) 18% 30%/cover;opacity:.42;filter:brightness(.75)}
-.cs-hero{position:absolute;left:50%;bottom:11%;width:min(46vh,320px);height:min(62vh,470px);transform:translateX(-50%);background-repeat:no-repeat;filter:drop-shadow(0 18px 18px #000)}
+.cs-center:before{content:'';position:absolute;inset:0;background:url(assets/customization-v1257.webp?v=1261) 18% 30%/cover;opacity:.42;filter:brightness(.75)}
+.cs-hero{position:absolute;left:50%;bottom:11%;height:min(62vh,470px);aspect-ratio:250/258;width:auto;transform:translateX(-50%);background-repeat:no-repeat;filter:drop-shadow(0 18px 18px #000)} /* v1261 crop aspect kept, no giant torso */
+.cs-equip{left:50%!important;bottom:11%!important;height:min(62vh,470px);aspect-ratio:250/258;transform:translateX(-50%);display:block!important;font-size:0!important}
+.cs-eq1261{position:absolute;background-size:800% 800%;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 4px 6px #000)}
 .cs-platform{position:absolute;left:50%;bottom:6%;width:min(52vh,380px);height:64px;transform:translateX(-50%);border:3px solid #8a6a2f;border-radius:50%;background:radial-gradient(ellipse,#3a2a12,#120c1c 70%);box-shadow:0 0 34px #ff704355}
 .cs-rotate{position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
 .cs-equip{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);display:flex;gap:2px;z-index:3;font-size:40px;pointer-events:none}
@@ -17146,7 +17148,7 @@ function raceBg1257(r,size){const sz=size||'900% 700%',m=/(\d+)%\s+(\d+)%/.exec(
  const visW=1792/((+m[1])/100),visH=1344/((+m[2])/100);
  const px=Math.max(0,Math.min(100,(r[3]-visW/2)/(1792-visW)*100));
  const py=Math.max(0,Math.min(100,(r[4]-visH/2)/(1344-visH)*100));
- return 'background-image:url(assets/races-v1257.webp?v=1260);background-size:'+sz+
+ return 'background-image:url(assets/races-v1257.webp?v=1261);background-size:'+sz+
  ';background-position:'+px+'% '+py+'%'} /* v1259 crop math: %-position aligns points, old formula fragmented the body */
 function customVal1257(){return csMode1257==='create'?window.__custom1257:(ensure1257(),S.custom1257)}
 window.pickRace1257=function(id){window.pickedRace1257=id;if(csMode1257!=='create'){S.race1257=id;save()}buildCustom1257()};
@@ -17180,7 +17182,7 @@ function buildCustom1257(){let el=$('customScreen1257');
   '<div class="sub"><b>'+race[1]+'</b> — مهارت نژادی: '+race[6]+' و '+race[7]+'</div>'+
   '<h3>'+uiIcon1259('sword','#ffd75e')+' کلاس — ۱۰ کلاس، هرکدام ۷ مهارت</h3><div class="cs-row">'+
   BASE1257.map(c=>'<button class="cs-chip'+(pickedClass===c?' sel':'')+'" onclick="pickClass1257(\''+c+'\')">'+uiIcon1259({wizard:'staff',warrior:'sword',assassin:'dagger',gunner:'gun',monk:'fist',paladin:'hammer',priest:'heal',ranger:'bow',shaman:'lightning',summoner:'portal'}[c]||'sword','#ffd75e')+' '+CLASS_STATS[c].name+'</button>').join('')+'</div>';
- right+='<h3>'+uiIcon1259('armor','#ffd75e')+' تجهیزات پوشیده — شکل هر آیتم روی بدن</h3><div class="cs-row">'+(eq.filter(e=>!e.outfit).length?eq.filter(e=>!e.outfit).map(e=>'<span class="cs-chip" style="color:'+e.color+'">'+uiIcon1259(e.kind==='weapon'?'sword':e.kind==='armor'?'armor':e.kind==='helmet'?'helmet':e.kind==='boots'?'boots':e.kind==='gloves'?'gloves':e.kind==='cloak'?'cloak':e.kind==='offhand'?'shield':'amulet',e.color)+' '+e.slot+'</span>').join(''):'<span class="sub">تجهیزی پوشیده نیست؛ پوشش کلاس روی بدن است.</span>')+'</div>'; /* v1259 equipped consistency with bag */
+ right+='<h3>'+uiIcon1259('armor','#ffd75e')+' تجهیزات پوشیده — شکل هر آیتم روی بدن</h3><div class="cs-row">'+eq.map(e=>'<span class="cs-chip">'+itemArt1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':'weapon'):e.kind,30)+' '+e.slot+'</span>').join('')+'</div>'; /* v1261 starter gear listed, same exact shape */
  for(const [k,label,opts] of CUSTOM1257){
   right+='<h3 id="cs-'+k+'">'+label+'</h3>';
   if(swatches[k])right+='<div class="cs-row">'+opts.map((o,i)=>'<div class="cs-swatch'+(cu[k]===o?' sel':'')+'" style="background:'+swatches[k][i%swatches[k].length]+'" title="'+o+'" onclick="setCustom1257(\''+k+'\',\''+o+'\')"></div>').join('')+
@@ -17191,7 +17193,7 @@ function buildCustom1257(){let el=$('customScreen1257');
  '<div class="cs-main"><div class="cs-rail">'+rail.map((r,i)=>'<button class="'+(i===0?'sel':'')+'" title="'+r[1]+'" onclick="document.querySelector(\'.cs-right\').scrollTop='+(i*180)+'">'+uiIcon1259(r[0],'#ffd75e')+'<small style="display:block;font-size:9px">'+r[1]+'</small></button>').join('')+'</div>'+
  '<div class="cs-center"><div class="cs-platform"></div>'+
  '<div class="cs-hero" style="'+raceBg1257(race,'716% 520%')+';transform:translateX(-50%) scaleX('+csFlip1257+') scale('+(cu.height==='غول‌پیکر'?1.12:cu.height==='کوتاه'?.88:1)+')"></div>'+
- '<div class="cs-equip">'+eq.filter(e=>!e.outfit).map(e=>'<span title="'+e.slot+'" style="color:'+e.color+'">'+uiIcon1259(e.kind==='weapon'?'sword':e.kind==='armor'?'armor':'amulet',e.color)+'</span>').join('')+'</div>'+
+ '<div class="cs-equip">'+eq.filter(e=>!['ring1','ring2','amulet','badge'].includes(e.kind)).map(e=>{const v=itemVariant1261(e.id,e.kind==='weapon'?(S.cls==='gunner'?'gun':S.cls==='ranger'?'bow':'weapon'):e.kind);const pos={helmet:'left:31%;top:0;width:38%;height:20%',armor:'left:24%;top:24%;width:52%;height:34%',cloak:'left:14%;top:16%;width:72%;height:58%;z-index:-1',gloves:'left:12%;top:42%;width:76%;height:20%',bracer:'left:12%;top:40%;width:76%;height:20%',boots:'left:22%;bottom:0;width:56%;height:20%',greaves:'left:22%;bottom:2%;width:56%;height:22%',weapon:'right:-14%;top:30%;width:62%;height:34%;transform:rotate('+(S.cls==='gunner'?-18:14)+'deg)',offhand:'left:-10%;top:32%;width:44%;height:34%'}[e.kind]||'display:none';return '<span class="cs-eq1261" title="'+e.slot+'" style="'+pos+';background-image:url(assets/items-'+({w:'weapons',a:'armor',m:'materials'}[v.sheet])+'-v1261.webp?v=1261);background-position:'+(v.cell%8)*100/7+'% '+Math.floor(v.cell/8)*100/7+'%;filter:hue-rotate('+v.hue+'deg) saturate(1.12) drop-shadow(0 4px 6px #000)"></span>'}).join('')+'</div>'+
  '<div class="cs-rotate"><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('back')+'</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+' چرخاندن</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+'</button></div></div>'+
  '<div class="cs-right">'+right+'</div></div>'+
  '<div class="cs-bottom"><span>'+uiIcon1259('feather','#ffd75e')+'</span><input id="csName1257" maxlength="20" placeholder="نام قهرمان…" value="'+escHtml(($('heroNameInput')||{}).value||S.heroName||'')+'">'+

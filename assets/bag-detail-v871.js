@@ -125,6 +125,9 @@
           charm:'نشان منطقه'}[slot]+'</b>: ✅ <b>'+esc871(it.name)+
         '</b><br>'+stats871(it.stats)+'</div>';
     }
+    /* v1261 starter weapon+armor are real equipped gear: count/durability/custom/world agree */
+    if(!(p.equipped['سلاح اصلی']&&q871(p.owned[p.equipped['سلاح اصلی']])>0)&&!(g.equipped&&g.equipped.weapon&&g.owned[g.equipped.weapon])){filled++;rows+=IT+(typeof itemArt1261==='function'?itemArt1261('starter-'+S.cls,S.cls==='gunner'?'gun':'weapon',34):'⚔️')+' <b>سلاح اصلی</b>: ✅ <b>سلاح آغازین کلاس</b></div>'}
+    if(!(p.equipped['زره']&&q871(p.owned[p.equipped['زره']])>0)&&!(g.equipped&&g.equipped.armor&&g.owned[g.equipped.armor])){filled++;rows+=IT+(typeof itemArt1261==='function'?itemArt1261('starter-armor-'+S.cls,'armor',34):'🥋')+' <b>زره</b>: ✅ <b>زره آغازین کلاس</b></div>'}
     const w=typeof wearState==='function'?wearState():null;
     if(w&&(w.weapon<100||w.armor<100))rows+=IT+'🔨 <b>دوام تجهیزات</b>: سلاح '+fa(w.weapon)+
       ' از ۱۰۰ — زره '+fa(w.armor)+' از ۱۰۰ — آب‌دادن خاکستر '+
@@ -165,7 +168,7 @@
       for(const it of items){
         const qty=q871(p.owned[it.id]);count+=qty;
         const isEq=eqId===it.id;
-        html+=IT+(isEq?'✅ ':'')+'<b>'+esc871(it.name)+'</b> ×'+
+        html+=IT+(typeof itemArt1261==='function'?itemArt1261(it.id,it.slot==='سلاح اصلی'?'weapon':it.slot==='سلاح دوم'?'offhand':it.slot==='زره'?'armor':it.slot==='کلاه'?'helmet':it.slot==='چکمه'?'boots':it.slot==='دستکش'?'gloves':it.slot==='شنل'?'cloak':it.slot==='گردنبند'?'amulet':it.slot==='نشان'?'badge':'ring',36):'')+(isEq?' ✅ ':' ')+'<b>'+esc871(it.name)+'</b> ×'+
           fa(qty)+'<br>'+esc871(slot)+' — '+esc871(it.rarity)+
           '<br>'+stats871(it.stats)+'<br>'+
           (isEq?'همین حالا پوشیده است.':compare871(it.stats,eq&&eq.stats))+

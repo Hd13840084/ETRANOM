@@ -347,7 +347,8 @@
            hero ring + name plate stay readable above it. */
         const hx1251=hero.x,hy1251=hero.y;
         hero.x=-99999;hero.y=-99999;
-        try{e.f()}finally{hero.x=hx1251;hero.y=hy1251}
+        x.save();x.globalAlpha=.38; /* v1261 front piece fades over hero: depth readable, no green/red rectangle, hero visible */
+        try{e.f()}finally{x.restore();hero.x=hx1251;hero.y=hy1251}
         front1245++}
     }
     if(front1245)drawHeroRing(); /* v1251 feet ring readable behind a stall/building */
