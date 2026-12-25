@@ -8753,7 +8753,7 @@ window.__v1076={
     if(typeof directRows1038==='function'){
       const rows1077=await Promise.all([
         directRows1038('player_profiles',
-          'user_id,display_name,hero_created_at',rec1077.uid),
+          'user_id,display_name,hero_created_at,player_level,player_class',rec1077.uid),
         directRows1038('game_saves','user_id,updated_at',
           rec1077.uid)]);
       profile1077=rows1077[0].data;
@@ -8762,7 +8762,7 @@ window.__v1076={
         supabase.from){
       const rows1077=await Promise.all([
         supabase.from('player_profiles')
-          .select('user_id,display_name,hero_created_at')
+          .select('user_id,display_name,hero_created_at,player_level,player_class')
           .eq('user_id',rec1077.uid).maybeSingle(),
         supabase.from('game_saves').select('user_id,updated_at')
           .eq('user_id',rec1077.uid).maybeSingle()]);
@@ -8774,7 +8774,23 @@ window.__v1076={
     const created1077=profile1077&&
       profile1077.hero_created_at?
       Date.parse(profile1077.hero_created_at):0;
-    if((!profile1077&&!save1077)||
+    /* v1078: identity over clocks (see index doResetSave).
+       A new hero made after the delete landed must never be
+       read as the old hero still present, however skewed
+       this device's clock is against the server. */
+    const name1078=profile1077&&profile1077.display_name?
+      String(profile1077.display_name).trim().toLowerCase():'';
+    const cls1078=profile1077&&
+      typeof classIdFromValue==='function'?
+      classIdFromValue(profile1077.player_class):'';
+    const newHero1078=!!profile1077&&(
+      (rec1077.heroName&&name1078&&
+       name1078!==String(rec1077.heroName).trim().toLowerCase())||
+      (isFinite(rec1077.heroLevel)&&
+       isFinite(profile1077.player_level)&&
+       profile1077.player_level<rec1077.heroLevel)||
+      (cls1078&&rec1077.heroClass&&cls1078!==rec1077.heroClass));
+    if((!profile1077&&!save1077)||newHero1078||
        created1077>(rec1077.at||0)+1000)return 'gone';
     if(profile1077&&save1077)return 'present';
     return 'unknown';
@@ -8813,6 +8829,13 @@ window.__v1076={
     extraButton:false,newSql:false};
 })();
 
+window.__v1078={
+  freshStartReconcileByHeroIdentity1078:true,
+  newHeroNeverDeletedByRetry1078:true,
+  clockSkewSafeFreshStart1078:true,
+  coinsOnce1078:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1078:true};
 window.__v1077={
   ambiguousFreshStartReconciled1077:true,
   unknownFreshStartKeepsSaveBlocked1077:true,
