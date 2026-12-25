@@ -6874,14 +6874,72 @@ v1022 Eron bridges still warped/unnatural, too few,
       S.loot[item]=Math.max(0,(S.loot[item]||0)+n);
     }
   }
+  /* v1087 instant success must be possible on the tap,
+     beyond market/echo (v1086): ash home and guild halls
+     clamped insufficient coins/ember/skin/treasury/items
+     with Math.max(0,...), granted the upgrade/feed/move/
+     train on screen and toasted success, then rolled back
+     when the server refused; mail, world boss and house
+     taps likewise toasted success with no live session.
+     An impossible tap now answers the real reason the
+     same frame, journals/sends nothing and changes no
+     coin, item or level. */
+  const noSession1087=msg=>{
+    if(typeof currentUser!=='undefined'&&currentUser)
+      return false;
+    if(typeof toast==='function')toast(msg);
+    return true};
+  const owned1087=item=>{
+    if(typeof S==='undefined'||!item)return 0;
+    if(item==='skin')return S.skin||0;
+    if(item==='pot')return S.pot||0;
+    if(String(item).startsWith('named:'))
+      return (S.loot&&S.loot.named&&
+        S.loot.named[String(item).slice(6)])||0;
+    return (S.loot&&S.loot[item])||0};
   /* ---- ash home: buy/upgrade/feed/move/rest instant ---- */
   if(typeof ashHomeAct==='function'&&
      typeof ashHomeApply==='function'){
     ashHomeAct=function(fn,args,okMsg){
+      if(noSession1087(
+        'برای خانهٔ خاکستر باید آنلاین و وارد حساب باشی.'))
+        return Promise.resolve(null);
+      const h=S.ashHome;
+      if(fn==='etranom_ash_home_get_v210'&&args&&args.p_buy){
+        if(h)return toast('خانه خاکستر را همین حالا داری.');
+        if((S.coins||0)<500)
+          return toast('سکه‌ات برای بنیان خانهٔ خاکستر کافی نیست؛ 🪙 ۵۰۰ لازم است.');
+      }else if(fn!=='etranom_ash_home_get_v210'&&!h){
+        return toast('اول خانهٔ خاکستر را بنیان بگذار.');
+      }else if(fn==='etranom_ash_home_upgrade_v210'&&h){
+        if((h.lv||1)>=10)
+          return toast('خانه خاکستر به بالاترین سطح رسیده است.');
+        if((S.coins||0)<300*h.lv*h.lv)
+          return toast('سکه‌ات برای ارتقای خانه کافی نیست؛ 🪙 '+fa(300*h.lv*h.lv)+' لازم است.');
+        if((h.ember||0)<10*h.lv)
+          return toast('اخگر آتشدان برای ارتقا کافی نیست؛ '+fa(10*h.lv)+' اخگر لازم است.');
+      }else if(fn==='etranom_ash_home_feed_v210'&&h){
+        if((S.skin||0)<5)
+          return toast('پوست خاکستر کافی نداری.');
+      }else if((fn==='etranom_ash_home_named_v357'||
+          fn==='etranom_ash_home_trophy_v359')&&h){
+        if(owned1087(args&&args.p_item)<1)
+          return toast('این غنیمت نام‌دار در کیفت نیست.');
+      }else if(fn==='etranom_ash_home_move_v210'&&h){
+        const qty1087=Math.max(1,Math.min(10,
+          Math.floor(args.p_qty)||1));
+        if(args.p_deposit&&owned1087(args.p_item)<qty1087)
+          return toast('این تعداد کالا در کیفت نداری.');
+        if(args.p_deposit&&h.capacity!=null&&
+           (h.used||0)+qty1087>h.capacity)
+          return toast('انبار روح جا برای این تعداد ندارد.');
+        if(!args.p_deposit&&
+           ((h.storage||{})[args.p_item]||0)<qty1087)
+          return toast('این تعداد کالا در انبار روح نیست.');
+      }
       const tok=typeof panelToken486==='function'?
         panelToken486('ashhome'):null;
       const before=snap1045();
-      const h=S.ashHome;
       let instantMsg=true;
       if(fn==='etranom_ash_home_get_v210'&&args&&args.p_buy){
         S.coins=Math.max(0,(S.coins||0)-500);
@@ -6969,10 +7027,40 @@ v1022 Eron bridges still warped/unnatural, too few,
     guildHallAct=function(fn,args,okMsg){
       const g=typeof myGuild==='function'?myGuild():null;
       if(!g)return toast('عضو انجمن نیستی؛ تالار خاکستر انجمن می‌خواهد.');
+      if(noSession1087(
+        'برای تالارهای انجمن باید آنلاین و وارد حساب باشی.'))
+        return Promise.resolve(null);
+      const h=S.guildHall;
+      if(h&&fn==='etranom_guild_hall_contribute_v209'){
+        if((S.coins||0)<(args.p_coins||0))
+          return toast('سکه کافی نداری.');
+        if((S.skin||0)<(args.p_skin||0))
+          return toast('پوست خاکستر کافی نداری.');
+      }else if(h&&fn==='etranom_guild_hall_named_v357'){
+        if(owned1087(args&&args.p_item)<1)
+          return toast('این غنیمت نام‌دار در کیفت نیست.');
+      }else if(h&&(fn==='etranom_guild_hall_upgrade_v209'||
+          fn==='etranom_guild_hall_train_v209')){
+        if(g.leaderId&&currentUser&&
+           g.leaderId!==currentUser.id)
+          return toast('ارتقا و ساخت سرباز با رهبر انجمن است.');
+        if(fn==='etranom_guild_hall_upgrade_v209'){
+          const lv1087=h[args.p_hall]||0;
+          if(lv1087>=10)
+            return toast('این تالار به بالاترین سطح رسیده است.');
+          if((h.treasuryCoins||0)<150*(lv1087+1)*(lv1087+1)||
+             (h.treasurySkin||0)<3*(lv1087+1))
+            return toast('خزانهٔ انجمن برای ارتقای این تالار کافی نیست.');
+        }else{
+          const n1087=Math.max(1,Math.floor(args.p_count)||1);
+          if((h.treasuryCoins||0)<40*n1087||
+             (h.treasurySkin||0)<n1087)
+            return toast('خزانهٔ انجمن برای ساخت سرباز کافی نیست.');
+        }
+      }
       const tok=typeof panelToken486==='function'?
         panelToken486('guildhalls'):null;
       const before=snap1045();
-      const h=S.guildHall;
       let instantMsg=true;
       if(h&&fn==='etranom_guild_hall_contribute_v209'){
         S.coins=Math.max(0,(S.coins||0)-(args.p_coins||0));
@@ -7040,6 +7128,9 @@ v1022 Eron bridges still warped/unnatural, too few,
   /* ---- mail: send and claim instant ---- */
   if(typeof sendMail==='function'){
     sendMail=function(){
+      if(noSession1087(
+        'برای نامه باید آنلاین و وارد حساب باشی.'))
+        return Promise.resolve();
       const hero=(($('mailHero')||{}).value||'').trim();
       const body=(($('mailText')||{}).value||'').trim();
       const coins=Math.max(0,Math.min(999999999,
@@ -7093,6 +7184,9 @@ v1022 Eron bridges still warped/unnatural, too few,
   const mailClaimed1045=new Set();
   if(typeof claimMail==='function'){
     claimMail=function(id){
+      if(noSession1087(
+        'برای نامه باید آنلاین و وارد حساب باشی.'))
+        return Promise.resolve();
       if(mailClaimed1045.has(id))return Promise.resolve();
       const row=(window.__mailRows||[])
         .find(r=>r&&r.id===id);
@@ -7138,6 +7232,9 @@ v1022 Eron bridges still warped/unnatural, too few,
   /* ---- world boss: strike instant, claim queued ---- */
   if(typeof wbStrike==='function'){
     wbStrike=function(){
+      if(noSession1087(
+        'برای باس جهانی باید آنلاین و وارد حساب باشی.'))
+        return Promise.resolve();
       const he=typeof heroStats==='function'?heroStats():null;
       const dmg=he?Math.max(1,Math.round(
         (he.derived.physAtk+he.derived.magAtk)*
@@ -7185,8 +7282,18 @@ v1022 Eron bridges still warped/unnatural, too few,
   if(typeof wbClaim==='function'){
     const prevWbClaim1045=wbClaim;
     wbClaim=function(week){
+      if(noSession1087(
+        'برای باس جهانی باید آنلاین و وارد حساب باشی.'))
+        return Promise.resolve();
       const key=week==null?
         (typeof wbWeek==='function'?wbWeek():0):week;
+      if(typeof wbWeek==='function'&&
+         key!==wbWeek()&&key!==wbWeek()-1)
+        return toast('سهم این هفته قابل گرفتن نیست.');
+      if(S.lv>=100&&(S.xp||0)>=1000000&&
+         (S.coins||0)>=999999999&&
+         (((S.loot&&S.loot.shard)||0)>=999999))
+        return toast('تجربه و سکه و تکه روحت کامل‌اند؛ سهم باس جهانی گرفته نمی‌شود تا هدر نرود.');
       if(wbClaimed1045.has(key))return Promise.resolve();
       wbClaimed1045.add(key);
       toast('🎁 سهمت از تایتان گرفته شد.');
@@ -7419,6 +7526,9 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   if(typeof chooseHouseType253==='function'){
     chooseHouseType253=function(d,p,t){
+      if(noSession1087(
+        'برای ساخت خانه باید آنلاین و وارد حساب باشی.'))
+        return;
       const mine=typeof myPlot==='function'?myPlot():null;
       if(!mine||mine.district!==d||mine.plot!==p||
          !Number.isInteger(t)||t<1||t>20)
@@ -7461,6 +7571,9 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   if(typeof deliverHouseMats253==='function'){
     deliverHouseMats253=function(d,p){
+      if(noSession1087(
+        'برای ساخت خانه باید آنلاین و وارد حساب باشی.'))
+        return;
       const b=typeof houseBuildState253==='function'?
         houseBuildState253():null;
       if(!b||b.complete||b.district!==d||b.plot!==p)
@@ -7499,6 +7612,9 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   if(typeof buildHouseStage253==='function'){
     buildHouseStage253=function(d,p){
+      if(noSession1087(
+        'برای ساخت خانه باید آنلاین و وارد حساب باشی.'))
+        return;
       const b=typeof houseBuildState253==='function'?
         houseBuildState253():null;
       if(!b||b.complete||b.district!==d||b.plot!==p)
@@ -7550,6 +7666,9 @@ v1022 Eron bridges still warped/unnatural, too few,
   let cancelArm1045=0;
   if(typeof window!=='undefined'){
     window.cancelHouseBuild962=function(d,p){
+      if(noSession1087(
+        'برای ساخت خانه باید آنلاین و وارد حساب باشی.'))
+        return;
       const b=typeof houseBuildState253==='function'?
         houseBuildState253():null;
       if(!b||b.complete||!b.type)
@@ -9000,3 +9119,10 @@ window.__v1086={
   coinsOnce1086:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1086:true};
+window.__v1087={
+  instantSuccessOnlyWhenPossible1087:true,
+  ashHomeGuildImpossibleTapAnswersInstantly1087:true,
+  noSessionNeverToastsSuccess1087:true,
+  coinsOnce1087:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1087:true};
