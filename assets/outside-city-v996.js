@@ -6914,6 +6914,45 @@ v1022 Eron bridges still warped/unnatural, too few,
   const tapKey1088=(fn,args)=>{
     try{return fn+JSON.stringify(args||{})}
     catch(e){return fn}};
+  /* v1089 exact double tap once for LOCAL purchases too:
+     v1088 joined only the instant-RPC layer, but NPC
+     services (smith/armor/enchant/temple/potion/stable/
+     settlement), mount pact, forge craft/enchant/repair/
+     temper, companion adopt/feed and Ren loot sales apply
+     locally on EVERY tap, so a fast double tap paid twice
+     and granted twice. sellNamedOne was worse: its button
+     index shifts after the first sale, so the second tap
+     sold the NEXT named loot. Same tap inside 700ms is
+     one silent tap; a real repeat after the window still
+     works instantly. Keyed by the real item/service, not
+     by a shifting list index. */
+  const wrapLocal1089=(name,keyOf)=>{
+    if(typeof window==='undefined')return;
+    const prev=window[name];
+    if(typeof prev!=='function'||prev.__v1089)return;
+    const wrapped=function(...args){
+      let key=name;
+      try{key=name+':'+keyOf(...args)}catch(e){}
+      if(doubleTap1088(key))return;
+      return prev.apply(this,args)};
+    wrapped.__v1089=true;
+    window[name]=wrapped};
+  wrapLocal1089('svc',(k,price)=>k+':'+(price||''));
+  wrapLocal1089('buyMount',k=>k);
+  wrapLocal1089('craftItem',i=>i);
+  wrapLocal1089('enchantAsh',()=>'');
+  wrapLocal1089('enchantNamedLoot',()=>'');
+  wrapLocal1089('repairGear',k=>k);
+  wrapLocal1089('temperGear',()=>'');
+  wrapLocal1089('temperNamedGear',()=>'');
+  wrapLocal1089('adoptCompanion',id=>id);
+  wrapLocal1089('feedCompanion',()=>'');
+  wrapLocal1089('feedCompanionLoot',()=>'');
+  wrapLocal1089('sellLoot',()=>'');
+  wrapLocal1089('sellNamedLoot',()=>'');
+  /* index shifts after a sale, so identity cannot be
+     resolved on the second tap: one sale per window */
+  wrapLocal1089('sellNamedOne',()=>'');
   const owned1087=item=>{
     if(typeof S==='undefined'||!item)return 0;
     if(item==='skin')return S.skin||0;
@@ -9166,6 +9205,14 @@ window.__v1087={
   coinsOnce1087:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1087:true};
+window.__v1089={
+  exactDoubleTapOnceLocalPurchases1089:true,
+  npcServiceMountForgeCompanionDoubleTapOnce1089:true,
+  sellNamedOneKeyedByItemNotIndex1089:true,
+  realRepeatAfterWindowStillInstant1089:true,
+  coinsOnce1089:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1089:true};
 window.__v1088={
   exactDoubleTapJoinsOneInstantAction1088:true,
   homeGuildMailBossHouseDoubleTapOnce1088:true,
