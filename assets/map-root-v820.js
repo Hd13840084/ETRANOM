@@ -164,7 +164,12 @@
        exists (plate has buildings baked, empty has ground): never
        flat void, never one octagon piece floating on bg. Pieces
        join only when both are ready (see drawCity/drawSettlement). */
-    const src=plateReady(empty)?empty:
+    /* v1282 live v1280 environment disappears brown empty root:
+       the building-empty ground has brown building-shaped holes;
+       it is only valid together with the separate building pieces.
+       Until both are ready use the full plate (buildings baked),
+       never the empty ground alone. */
+    const src=(plate&&plateReady(plate)&&plateReady(empty))?empty:
       (plate&&plateReady(plate)?plate:null);
     if(!src){x.fillStyle=bg;x.fillRect(vx,vy,cam.viewW,cam.viewH);
       /* v1180 rich loading ground, never flat green empty */
@@ -558,8 +563,14 @@
     fountainPreserved:true,solidAt:richSolid291};
   drawCity=function(cam){
     const sx=WORLD.w/CITY.pw,sy=WORLD.h/CITY.ph;
-    const empty=img(CITY.empty),plate=img(CITY.plate);
+    const empty=img(CITY.empty);
+    let plate=img(CITY.plate);
     plateReady(empty);plateReady(plate);
+    /* v1282: cityPhoto is the same full plate started at boot;
+       use whichever copy is ready so the environment never waits
+       on a duplicate decode. */
+    if(!plateReady(plate)&&typeof cityPhoto!=='undefined'&&
+       plateReady(cityPhoto))plate=cityPhoto;
     const bothReady=plateReady(empty)&&plateReady(plate);
     const ents=cachedStatic1039('city|'+(bothReady?1:0),()=>{
       const out=[];
@@ -572,8 +583,14 @@
         out.push({y:e.depth!==undefined?e.depth:e.y+e.r*.4,x:e.x,
           w:160,h:170,f:()=>drawRich291(e)});
       return out});
-    runStatic1245('city|'+(bothReady?1:0),ents,livingEnts('city'),cam,
+    /* v1282: never cache a partial-ready static layer; the old
+       city|0 layer locked in the brown empty ground and rebuilt
+       the whole 2048px layer again when plates arrived (FPS0-3).
+       Partial state draws directly, complete state caches once. */
+    if(bothReady)runStatic1245('city|1',ents,livingEnts('city'),cam,
       WORLD.w,WORLD.h,c=>drawGround(empty,c,WORLD.w,WORLD.h,sx,sy,CITY.bg,plate));
+    else{drawGround(empty,cam,WORLD.w,WORLD.h,sx,sy,CITY.bg,plate);
+      runEnts(ents,livingEnts('city'),cam)}
     if(Math.abs(hero.x-FOUNTAIN.x)<900&&Math.abs(hero.y-FOUNTAIN.y)<700)
       drawFountain(); /* v1245 fountain water stays live over static layer */
     for(const g of GATES)drawGateGlow(g);nearRing();
@@ -587,8 +604,12 @@
     const d=SETTLE.scenes[scene];
     if(!d){prevDrawSettlement850(cam);return} /* v850 bossroom renderer was swallowed: invisible boss rooms */
     const sx=2048/SETTLE.pw,sy=2027/SETTLE.ph;
-    const empty=img(d.empty),plate=img(d.plate);
+    const empty=img(d.empty);
+    let plate=img(d.plate);
     plateReady(empty);plateReady(plate);
+    if(!plateReady(plate)&&typeof settlementPhoto==='function'){
+      const alt1282=settlementPhoto(scene);
+      if(alt1282&&plateReady(alt1282))plate=alt1282}
     const bothReady=plateReady(empty)&&plateReady(plate);
     nearRing();
     const ents=cachedStatic1039(scene+'|'+(bothReady?1:0),()=>{
@@ -604,8 +625,10 @@
             w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
             f:()=>drawPiece(plate,strip,sx,sy)})}
       return out});
-    runStatic1245(scene+'|'+(bothReady?1:0),ents,livingEnts(scene),cam,
+    if(bothReady)runStatic1245(scene+'|1',ents,livingEnts(scene),cam,
       2048,2027,c=>drawGround(empty,c,2048,2027,sx,sy,d.bg,plate));
+    else{drawGround(empty,cam,2048,2027,sx,sy,d.bg,plate);
+      runEnts(ents,livingEnts(scene),cam)} /* v1282 partial layer never cached */
     nearRing();
     for(const b of placeBuildings())
       if(near&&near.type==='entrance'&&near.b.id===b.id)

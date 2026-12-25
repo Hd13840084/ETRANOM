@@ -134,22 +134,9 @@ if(typeof document!=='undefined'&&typeof x!=='undefined'){
    x.fillStyle='rgba(0,0,0,.14)';x.beginPath();
    x.ellipse(hero.x,hero.y+3,22,6,0,0,7);x.fill();x.restore()}}
  if(typeof drawMonsterFull==='function'){const _mon=drawMonsterFull;
-  drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
-   const boss=!!(def&&(def.zi===5||def.rank==='boss'||def.boss));
-   const tl=timelineFor(boss?'boss':'monster',
-    state==='hurt'?'hit':state==='attack'?'strike':state,phase||0);
-   x.save();x.globalAlpha=1;
-   x.translate(tl.recoil*(dir<0?-1:1),0);
-   const r=_mon(def,px,py,size,dir,phase,state,alert);
-   x.restore();return r}}
+  drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){return _mon(def,px,py,size,dir,phase,state,alert)}} /* v1282 single exact transform path: duplicate wrapper removed for FPS/labels */
  if(typeof drawCompanion==='function'){const _comp=drawCompanion;
-  drawCompanion=function(){
-   const RT=root.__rt1255;
-   const attacking=!!(RT&&RT.target&&!RT.target.dead);
-   const tl=timelineFor('companion',attacking?'strike':'idle',
-    typeof compPos!=='undefined'?(compPos.phase||0):0);
-   x.save();x.globalAlpha=1;x.translate(tl.recoil,0);
-   const r=_comp();x.restore();return r}}
+  drawCompanion=function(){return _comp()}} /* v1282 single exact transform path: duplicate wrapper removed for FPS/labels */
 }
 const api={ENTITIES,TIMELINES,STATUS,timelineFor,statusLayers,
  bucketTier,pose9,design9,audit};

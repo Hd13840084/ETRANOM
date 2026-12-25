@@ -89,11 +89,7 @@ root.__animFrames1272=api;
 if(typeof document==='undefined')return;
 /* runtime: companion gets the same frame pose language */
 if(typeof drawCompanion==='function'&&C){const _comp=drawCompanion;
- drawCompanion=function(){const RT=root.__rt1255;
-  const id=RT&&RT.target&&!RT.target.dead?'companionAttack':
-   (typeof hero!=='undefined'&&hero.moving?'walk':'idle');
-  const p=C.pose(id,(performance.now()%100000)/1000,'e',7);
-  x.save();x.translate(0,-p.lift);const r=_comp();x.restore();return r}}
+ drawCompanion=function(){return _comp()} /* v1282 live FPS0-3/floating labels root: duplicate outer pose transforms from every animation module stacked save/translate/restore per entity and moved bodies away from their queued labels; one exact transform now lives in v1282, APIs/designs here unchanged */}
 root.__anim1272={flow:FLOW.slice(),gunnerShield:false,shieldClasses:SHIELD_CLASSES.slice(),
  audit:()=>audit({itemCount:1181}),design2,frameAt,noSql:true,extraButton:false};
 })(typeof window!=='undefined'?window:globalThis);

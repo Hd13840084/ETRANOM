@@ -136,12 +136,12 @@ function applyPose(id,cx,cy,dir,seed,fn){const t=(performance.now()%100000)/1000
 if(typeof drawHero==='function'){const _hero=drawHero;
  drawHero=function(alpha){const id=heroAnim();
   drawMaster(id,hero.x,hero.y,hero.dir);
-  return applyPose(id,hero.x,hero.y,hero.dir,0,()=>_hero(alpha))}}
+  return _hero(alpha) /* v1282 live FPS0-3/floating labels root: duplicate outer pose transforms from every animation module stacked save/translate/restore per entity and moved bodies away from their queued labels; one exact transform now lives in v1282, APIs/designs here unchanged */}}
 if(typeof drawNpc==='function'){const _npc=drawNpc;
  drawNpc=function(n){if(!n)return _npc(n);
   const near=typeof hero!=='undefined'&&Math.hypot(n.x-hero.x,n.y-hero.y)<150;
   const id=near?'interact':(n.moving?'walk':((Math.floor(performance.now()/4000)+(n.seed||0))%3?'idle':'emote'));
-  return applyPose(id,n.x,n.y,n.dir||1,n.seed||0,()=>_npc(n))}}
+  return _npc(n) /* v1282 live FPS0-3/floating labels root: duplicate outer pose transforms from every animation module stacked save/translate/restore per entity and moved bodies away from their queued labels; one exact transform now lives in v1282, APIs/designs here unchanged */}}
 if(typeof drawMonsterFull==='function'){const _mon=drawMonsterFull;
  drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
   const boss=def&&(def.zi===5||def.rank==='boss'||def.boss);
@@ -149,7 +149,7 @@ if(typeof drawMonsterFull==='function'){const _mon=drawMonsterFull;
    state==='attack'||alert>=1?(boss?'bossPhase2':'monsterCharge'):
    state==='chase'?'monsterCharge':state==='roam'||state==='return'?'walk':
    boss?'monsterRoar':'idle';
-  return applyPose(id,px,py,dir||1,phase||0,()=>_mon(def,px,py,size,dir,phase,state,alert))}}
+  return _mon(def,px,py,size,dir,phase,state,alert) /* v1282 live FPS0-3/floating labels root: duplicate outer pose transforms from every animation module stacked save/translate/restore per entity and moved bodies away from their queued labels; one exact transform now lives in v1282, APIs/designs here unchanged */}}
 /* hook existing actions without extra buttons */
 for(const [name,anim] of[['rtRoll1255','dodgeRoll'],['rtMount1255','mount'],['gather1257','gather']]){
  const old=root[name];if(typeof old==='function')root[name]=function(){root.playAnim1270(anim);return old.apply(this,arguments)}}

@@ -119,36 +119,15 @@ if(typeof document!=='undefined'){
   drawNpc=function(n){if(!n)return _npc(n);
    const near=typeof hero!=='undefined'&&
     Math.hypot(n.x-hero.x,n.y-hero.y)<150;
-   return applyEntityPose('npc',
-    {near,moving:!!n.moving,working:!!n.working},
-    n.x,n.y,n.dir||1,((performance.now()/2400)+(n.seed||0))%1,
-    ()=>_npc(n))}}
+   return _npc(n)}} /* v1282 live FPS0-3/floating labels root: duplicate outer pose transforms from every animation module stacked save/translate/restore per entity and moved bodies away from their queued labels; one exact transform now lives in v1282, APIs/designs here unchanged */
  if(typeof drawMonsterFull==='function'){const _mon=drawMonsterFull;
   drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
    const boss=!!(def&&(def.zi===5||def.rank==='boss'||def.boss));
    const RT=root.__rt1255;
    const foe=RT&&RT.target&&RT.target.def===def?RT.target:null;
-   return applyEntityPose(boss?'boss':'monster',
-    {state,alert,hp:foe?foe.hp:undefined,max:foe?foe.max:undefined,
-     dead:state==='dead'||state==='death'},
-    px,py,dir||1,phase||0,
-    ()=>_mon(def,px,py,size,dir,phase,state,alert))}}
+   return _mon(def,px,py,size,dir,phase,state,alert)}} /* v1282 live FPS0-3/floating labels root: duplicate outer pose transforms from every animation module stacked save/translate/restore per entity and moved bodies away from their queued labels; one exact transform now lives in v1282, APIs/designs here unchanged */
  if(typeof drawCompanion==='function'){const _comp=drawCompanion;
-  drawCompanion=function(){
-   const RT=root.__rt1255;
-   const attacking=!!(RT&&RT.target&&!RT.target.dead);
-   const healing=!!(typeof S!=='undefined'&&S.hp<S.maxHp*.35&&attacking);
-   const cx=typeof compPos!=='undefined'?compPos.x:
-    (typeof hero!=='undefined'?hero.x:0);
-   const cy=typeof compPos!=='undefined'?compPos.y:
-    (typeof hero!=='undefined'?hero.y:0);
-   return applyEntityPose('companion',
-    {attacking,healing,
-     moving:typeof hero!=='undefined'&&hero.moving,
-     running:typeof hero!=='undefined'&&hero.running},
-    cx,cy,typeof compPos!=='undefined'?(compPos.dir||1):1,
-    typeof compPos!=='undefined'?(compPos.phase||0):0,
-    ()=>_comp())}}
+  drawCompanion=function(){return _comp()}} /* v1282 single exact transform path: duplicate wrapper removed for FPS/labels */
 }
 const api={ENTITIES,stateFor,bossPhase,pose8,design8,audit,
  applyEntityPose};

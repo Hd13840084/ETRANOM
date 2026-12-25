@@ -117,30 +117,11 @@ function audit(opts){opts=opts||{};const itemCount=opts.itemCount||1181;
    opaque whole body, no extra shapes, no shield path added. */
 if(typeof document!=='undefined'&&typeof x!=='undefined'){
  if(typeof drawNpc==='function'){const _npc=drawNpc;
-  drawNpc=function(n){if(!n)return _npc(n);
-   const ev=eventsFor('npc','idle',typeof T!=='undefined'?(T*.25)%1:0);
-   x.save();x.globalAlpha=1;
-   x.translate(ev.phase==='breath'?Math.sin((T||0)*2)*.6:0,0);
-   const r=_npc(n);x.restore();return r}}
+  drawNpc=function(n){return _npc(n)}} /* v1282 single exact transform path: duplicate wrapper removed for FPS/labels */
  if(typeof drawMonsterFull==='function'){const _mon=drawMonsterFull;
-  drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){
-   const boss=!!(def&&(def.zi===5||def.rank==='boss'||def.boss));
-   const ev=eventsFor(boss?'boss':'monster',
-    state==='hurt'?'hit':state==='attack'?'attack':state,phase||0);
-   x.save();x.globalAlpha=1;
-   x.translate((ev.hitStop?-3:ev.impact?2:0)*(dir<0?-1:1),
-    ev.phase==='windup'?-1:0);
-   const r=_mon(def,px,py,size,dir,phase,state,alert);
-   x.restore();return r}}
+  drawMonsterFull=function(def,px,py,size,dir,phase,state,alert){return _mon(def,px,py,size,dir,phase,state,alert)}} /* v1282 single exact transform path: duplicate wrapper removed for FPS/labels */
  if(typeof drawCompanion==='function'){const _comp=drawCompanion;
-  drawCompanion=function(){
-   const RT=root.__rt1255;
-   const attacking=!!(RT&&RT.target&&!RT.target.dead);
-   const ev=eventsFor('companion',attacking?'attack':'follow',
-    typeof compPos!=='undefined'?(compPos.phase||0):0);
-   x.save();x.globalAlpha=1;
-   x.translate(ev.impact?2:ev.phase==='windup'?-1:0,0);
-   const r=_comp();x.restore();return r}}
+  drawCompanion=function(){return _comp()}} /* v1282 single exact transform path: duplicate wrapper removed for FPS/labels */
 }
 const api={ENTITIES,CADENCE,eventsFor,pose11,design11,audit};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
