@@ -3,7 +3,7 @@ const src=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
 let ops=0;const ctx2d=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{ops++},set:()=>true});
 const sb={console,window:{},scene:'z1_1',T:1,hero:{x:1024,y:1050,moving:true},near:null,heroAlpha:1,compPos:null,
  x:ctx2d,dist:(a,b,c,d)=>Math.hypot(a-c,b-d),fa:n=>''+n,label(){ops++},
- sceneInfo:()=>({kind:'zone',r:+sb.scene[1],zi:+sb.scene[3]}),REGIONS:[{name:'جنگل سوخته',zones:['جنگل سوخته','بیشه خارزار','تپه','رود','ویرانه']},{name:'باتلاق پژواک',zones:['نیزار','ویرانه','ریشه','دریاچه','قلب']},{name:'کوهستان آهن سرد',zones:['گذرگاه یخ‌زده','معدن رها شده آهن','غار بلور سرد','دژ ویرانه بادگیر','قله آهنین برفی']},{name:'ساحل طوفان نمک',zones:['ساحل نمک‌پوش','کشتی شکسته غرقاب','صخره‌های برق‌گیر','خلیج طوفان نمکی','چشم طوفان']},{name:'بیابان شیشه‌ای',zones:['دشت شن‌های آینه‌ای','ویرانه آینه‌کاران','گودال ذوب خورشید','تپه‌های سراب وارونه','قلب آینه سوخته']}],
+ sceneInfo:()=>({kind:'zone',r:+sb.scene[1],zi:+sb.scene[3]}),REGIONS:[{name:'جنگل سوخته',zones:['جنگل سوخته','بیشه خارزار','تپه','رود','ویرانه']},{name:'باتلاق پژواک',zones:['نیزار','ویرانه','ریشه','دریاچه','قلب']},{name:'کوهستان آهن سرد',zones:['گذرگاه یخ‌زده','معدن رها شده آهن','غار بلور سرد','دژ ویرانه بادگیر','قله آهنین برفی']},{name:'ساحل طوفان نمک',zones:['ساحل نمک‌پوش','کشتی شکسته غرقاب','صخره‌های برق‌گیر','خلیج طوفان نمکی','چشم طوفان']},{name:'بیابان شیشه‌ای',zones:['دشت شن‌های آینه‌ای','ویرانه آینه‌کاران','گودال ذوب خورشید','تپه‌های سراب وارونه','قلب آینه سوخته']},{name:'جنگل قارچ نورانی',zones:['ورودی هاگ‌زار','تالار بلورهای خوابیده','رودخانه زیرزمینی سیاه','بیشه قارچ‌های غول‌پیکر','قلب تاریکی نورانی']}],
  BOSS_ROOM_POS:{mini:[420,470]},drawBossGateDoor(){},spawnLiving:()=>[{y:900,x:620,deadUntil:0}],
  drawLivingMonster(){ops++},placeNpcs:()=>[],drawNpc(){},remotePlayers:new Map(),
  drawRemotePlayer(){},drawHeroRing(){},drawHero(){ops++},drawCompanion(){},
@@ -21,7 +21,7 @@ assert(sb.solidAt(1550,650)===true,'slope rock solid');
 assert(sb.solidAt(1680,470)===false,'plateau open');
 assert(sb.solidAt(300,620)===true,'tree footprint solid');
 assert(sb.solidAt(620,1180)===true,'vent solid');
-sb.scene='z6_1';assert(sb.solidAt(600,1050)==='prev','other regions untouched');
+sb.scene='z7_1';assert(sb.solidAt(600,1050)==='prev','other regions untouched');
 sb.scene='z1_1';sb.drawRegionScene({x:1024,y:1050,viewW:1200,viewH:800});
 assert(ops>200,'separate entities drawn ops='+ops);
 sb.scene='z1_2';
@@ -230,4 +230,50 @@ sb.hero.x=1024;sb.hero.y=850;ops=0;
 sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
 assert(ops>200,'glass desert5 entities ops='+ops);
 
-console.log('danger-separate v1161-v1167 ALL PASS ops',ops);
+
+sb.scene='z6_1';
+assert(sb.solidAt(1024,1040)===false,'cap bridge open');
+assert(sb.solidAt(700,1040)===true,'spore chasm solid off bridge');
+assert(sb.solidAt(330,520)===true,'glow mushroom solid');
+sb.hero.x=1024;sb.hero.y=1040;ops=0;
+sb.drawRegionScene({x:1024,y:1040,viewW:1600,viewH:900});
+assert(ops>200,'mushroom forest1 entities ops='+ops);
+sb.scene='z6_2';
+assert(sb.solidAt(1032,986)===false,'spore cap step open');
+assert(sb.solidAt(700,986)===true,'crystal pool solid off steps');
+assert(sb.solidAt(620,1480)===true,'sleeping crystal solid');
+sb.hero.x=1032;sb.hero.y=986;ops=0;
+sb.drawRegionScene({x:1024,y:950,viewW:1600,viewH:900});
+assert(ops>200,'mushroom forest2 entities ops='+ops);
+sb.scene='z6_3';
+assert(sb.solidAt(918,968)===false,'root climb open');
+assert(sb.solidAt(650,700)===true,'root cliff solid off climb');
+assert(sb.solidAt(1024,520)===false,'root cliff top open');
+assert(sb.solidAt(1024,1190)===true,'black river solid');
+assert(sb.solidAt(1360,1190)===false,'root bridge open');
+sb.hero.x=918;sb.hero.y=968;ops=0;
+sb.drawRegionScene({x:1024,y:900,viewW:1600,viewH:900});
+assert(ops>200,'mushroom forest3 entities ops='+ops);
+sb.scene='z6_4';
+assert(sb.solidAt(800,1325)===true,'cave wall solid');
+assert(sb.solidAt(1620,1325)===false,'cave east gap open');
+assert(sb.solidAt(1200,1045)===true,'cave wall2 solid');
+assert(sb.solidAt(420,1045)===false,'cave west gap open');
+assert(sb.solidAt(1024,560)===false,'glow cave mouth centre open');
+assert(sb.solidAt(820,560)===true,'glow cave side solid');
+assert(sb.solidAt(520,960)===true,'glow pool solid');
+sb.hero.x=1024;sb.hero.y=560;ops=0;
+sb.drawRegionScene({x:1024,y:900,viewW:1600,viewH:900});
+assert(ops>200,'mushroom forest4 entities ops='+ops);
+sb.scene='z6_5';
+assert(sb.solidAt(500,790)===true,'mother arena wall solid');
+assert(sb.solidAt(1024,850)===false,'mother arena gate centre open');
+assert(sb.solidAt(620,560)===true,'mushroom pillar solid');
+assert(sb.solidAt(1024,498)===true,'mother throne solid');
+assert(sb.solidAt(1024,620)===false,'mother arena open');
+assert(sb.solidAt(520,1480)===true,'arena spore vent solid');
+sb.hero.x=1024;sb.hero.y=850;ops=0;
+sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
+assert(ops>200,'mushroom forest5 entities ops='+ops);
+
+console.log('danger-separate v1161-v1168 ALL PASS ops',ops);
