@@ -2352,7 +2352,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1149|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1150|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -2380,8 +2380,8 @@ v1022 Eron bridges still warped/unnatural, too few,
     let px1119=0;
     for(const v1119 of chunkCache996.values())
       px1119+=v1119.width*v1119.height;
-    while(chunkCache996.size>1&&(chunkCache996.size>28||
-        px1119>14000000)){
+    while(chunkCache996.size>1&&(chunkCache996.size>36||
+        px1119>26000000)){
       const k1119=chunkCache996.keys().next().value;
       if(k1119===key)break;
       const v1119=chunkCache996.get(k1119);
@@ -2405,8 +2405,9 @@ v1022 Eron bridges still warped/unnatural, too few,
        budget is spent this frame, and queue exact meanwhile. */
     const scale=groundScale1008();
     const suffix=chunkSuffix1021();
-    const exact=chunkCache996.get(cx+','+cy+'|'+scale+suffix);
-    if(exact)return{c:exact,scale};
+    const exactKey1150=cx+','+cy+'|'+scale+suffix;
+    const exact=chunkCache996.get(exactKey1150);
+    if(exact){/* v1150 visible chunk never touched LRU, so walking evicted on-screen ground and it rebuilt/pop-in; touch every visible hit */chunkCache996.delete(exactKey1150);chunkCache996.set(exactKey1150,exact);return{c:exact,scale};}
     if(chunkBudget1114>0){chunkBudget1114--;
       return{c:groundChunk996(cx,cy,scale),scale};}
     /* v1126 a stale/other-scale chunk beside exact neighbours is
@@ -2472,10 +2473,10 @@ v1022 Eron bridges still warped/unnatural, too few,
        nearest-first and only within pixel-budget headroom, and
        build only in a real idle slice, never on timeout. v1121 threshold 10ms starved while walking at ~50fps (20ms frames rarely leave 10ms idle), so neighbours were missing on arrival and the visible half-size build landed on the walk frame (live dip to 15); 5ms idle still never builds on timeout/busy frame. */
     if(prefetch997||typeof document==='undefined')return;
-    const cx0=Math.floor(ex0/1024)*1024-1024;
-    const cy0=Math.floor(ey0/1024)*1024-1024;
-    const cx1=Math.floor((ex1-1)/1024)*1024+1024;
-    const cy1=Math.floor((ey1-1)/1024)*1024+1024;
+    const cx0=Math.floor(ex0/1024)*1024-2048; /* v1150 two-ring prefetch: one ring arrived just as hero crossed */
+    const cy0=Math.floor(ey0/1024)*1024-2048;
+    const cx1=Math.floor((ex1-1)/1024)*1024+2048;
+    const cy1=Math.floor((ey1-1)/1024)*1024+2048;
     const scale1120=groundScale1008();
     const suffix1120=chunkSuffix1021();
     let missing=[];
@@ -2491,10 +2492,10 @@ v1022 Eron bridges still warped/unnatural, too few,
       used1120+=v1120.width*v1120.height;
     const chunkPx1120=Math.round(1024*scale1120)**2;
     for(const [k1121,v1121] of chunkCache996){ /* v1121 stale-suffix variants held the 14M budget hostage: room was 0, prefetch never ran, visible ground rebuilt on walk frames. Evict stale first, current ground untouched */
-      if(used1120+chunkPx1120<=14000000)break;
+      if(used1120+chunkPx1120<=26000000)break;
       if(!k1121.endsWith(suffix1120)){used1120-=v1121.width*v1121.height;chunkCache996.delete(k1121)}
     }
-    const room1120=Math.floor((14000000-used1120)/chunkPx1120);
+    const room1120=Math.floor((26000000-used1120)/chunkPx1120); /* v1150 14M held ~13 full chunks but visible+ring is ~25, prefetch evicted visible; 26M holds ring */
     if(room1120<=0)return;
     const mx1120=(ex0+ex1)/2,my1120=(ey0+ey1)/2;
     missing.sort((a1120,b1120)=>

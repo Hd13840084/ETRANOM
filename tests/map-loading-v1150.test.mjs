@@ -1,0 +1,13 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8'),out=fs.readFileSync('assets/outside-city-v996.js','utf8'),atlas=fs.readFileSync('assets/world-atlas-v876.js','utf8');
+assert(idx.includes('warmActive<3')&&!idx.includes('setTimeout(startWarm,6000)'),'warm immediate parallel');
+assert(idx.includes('for(const _p1150 of [cityPhoto,heroAnim,npcAnim,npcGrounded])plateReady(_p1150)'),'core plates boot');
+assert(idx.includes('warmOutside1114()}catch(e){}},2500)'),'outside idle warm');
+assert((idx.match(/\?v=1150/g)||[]).length===141,'141 assets');
+assert(idx.includes('content="2026-12-24-outside-reset-clash-v1150"')&&idx.includes("BUILD='2026-12-24-outside-reset-clash-v1150'"),'meta+BUILD');
+assert(out.includes("chunkCache996.delete(exactKey1150);chunkCache996.set(exactKey1150,exact)"),'visible LRU touch');
+assert(out.includes('26000000')&&out.includes('-2048'),'cache holds ring + two-ring prefetch');
+assert(out.includes("'|v1150|'"),'chunk suffix');
+assert(atlas.includes('۱۰ منطقه خانه و')&&atlas.includes('۱۰۰ زمین فعال (۱۰ در هر منطقه)')&&atlas.includes('۲۰۴۸۰×۸۱۰۸'),'atlas 10/100 true size');
+assert(out.includes('drawRestoredCached1149'),'river/FPS cache preserved');
+console.log('ALL PASS map-loading-v1150');
