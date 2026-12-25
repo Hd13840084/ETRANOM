@@ -940,8 +940,17 @@ const travel1100=Math.max(6,r.width/2-(knob.offsetWidth||34)/2-3);
 knob.style.left='calc(50% + '+(rawX1027*rawK1027*travel1100)+'px)';
 knob.style.top='calc(50% + '+(rawY1027*rawK1027*travel1100)+'px)';
 knob.style.transform='translate(-50%,-50%)'}
-cv.addEventListener('pointerdown',e=>{if(panelOpen||authOpen||battle)return;holdTarget={x:e.clientX,y:e.clientY}; /* v552 no click-move behind panel/auth/battle */
-const cam=camera(),r1180=cv.getBoundingClientRect();moveTarget=freeTarget552(cam.x+(e.clientX-r1180.left-r1180.width/2)/cam.z,cam.y+(e.clientY-r1180.top-r1180.height/2)/cam.z)}); /* v1180 click from canvas rect, not window origin */
+function clickMove1231(e,src1231){if(panelOpen||authOpen||battle)return false;
+holdTarget={x:e.clientX,y:e.clientY}; /* v552 no click-move behind panel/auth/battle */
+const cam=camera(),r1180=cv.getBoundingClientRect();
+moveTarget=freeTarget552(cam.x+(e.clientX-r1180.left-r1180.width/2)/cam.z,cam.y+(e.clientY-r1180.top-r1180.height/2)/cam.z);
+window.__lastClick1231={src:src1231,x:e.clientX,y:e.clientY,tx:moveTarget&&moveTarget.x,ty:moveTarget&&moveTarget.y,heroX:hero.x,heroY:hero.y,scene}; /* v1231 live v1230 click ground no move, joystick works: click target recorded for live diagnosis */
+return true}
+cv.addEventListener('pointerdown',e=>clickMove1231(e,'canvas')); /* v1180 click from canvas rect, not window origin */
+document.addEventListener('pointerdown',e=>{ /* v1231 a non-interactive overlay (plate layer, pill, badge, toast) must never swallow a ground click */
+const t=e.target;if(t===cv||!t||t===document.body||t===document.documentElement)return;
+if(t.closest&&t.closest('button,input,textarea,select,a,#joy,#mini,#panelWrap,#authGate,#createGate,#questTrack,.hud'))return;
+clickMove1231(e,'overlay:'+(t.id||t.tagName))});
 cv.addEventListener('pointermove',e=>{if(holdTarget&&!panelOpen&&!authOpen){holdTarget={x:e.clientX,y:e.clientY};
 const cam=camera(),r1180=cv.getBoundingClientRect();moveTarget=freeTarget552(cam.x+(e.clientX-r1180.left-r1180.width/2)/cam.z,cam.y+(e.clientY-r1180.top-r1180.height/2)/cam.z)}});
 addEventListener('pointerup',()=>holdTarget=null);addEventListener('pointercancel',()=>holdTarget=null); /* v1041 cancelled touch never leaves click routing in hold mode */
@@ -1551,7 +1560,7 @@ let last=performance.now(),posSaveT1041=0,acc=0,fpsN=0,fpsT=performance.now(),mi
 function frame(now){_frame919++;requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;
 if(dt>.5)dt=.5;frameDt=Math.max(dt,1/240);acc=Math.min(acc+dt,scene==='outside'?.34:.5); /* v1020 outside low-FPS joystick keeps real time, swept move guards fences */T+=dt; /* v462 simulate real elapsed time: at FPS2 the old .12 cap moved the hero at 23% speed */
 fpsN++;if(now-fpsT>=500){const f=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now;
-const e=$('fps');const _fs=window.__fpsStats&&window.__fpsStats();const _fp1230=window.__frameProfile1229;e.textContent='FPS '+f+(_fp1230?' g'+_fp1230.groundMs+' e'+_fp1230.entsMs+' p'+_fp1230.platesMs:'')+ /* v1230 live frame ms report was not visible: ground/ents/plates ms on the FPS badge itself */(_fs?' ~'+_fs.avg+' ↓'+_fs.worst:'')+(window.__badgeOlder1203?' • '+(window.__badgeWant1220||'')+' ⟳':' • '+(window.__wantBuild911||(BUILD.match(/v\d+$/)||[''])[0])) /* v1220 frame updater keeps wanted version + updating mark while older build settles */;/* v1204 frame updater never writes the older version text either */e.style.visibility='visible'; /* v1215 frame updater always keeps FPS badge visible; older state omits version text only */e.title='FPS لحظه‌ای ~ میانگین ↓ بدترین'; /* v318 */e.style.color=f>=50?'#7affa8':f>=30?'#ffd75e':'#ff8a8a';
+const e=$('fps');const _fs=window.__fpsStats&&window.__fpsStats();const _fp1230=window.__frameProfile1229,_ft1231=window.__frameProfile1231;e.textContent='FPS '+f+(_ft1231?' t'+_ft1231.totalMs+' u'+_ft1231.gapMs:'')+(_fp1230?' g'+_fp1230.groundMs+' e'+_fp1230.entsMs+' p'+_fp1230.platesMs:'')+ /* v1231 live v1230 FPS2-8 with g/e/p tiny: total frame JS t + unaccounted gap u on badge, bottleneck outside g/e/p is now measured */ /* v1230 live frame ms report was not visible: ground/ents/plates ms on the FPS badge itself */(_fs?' ~'+_fs.avg+' ↓'+_fs.worst:'')+(window.__badgeOlder1203?' • '+(window.__badgeWant1220||'')+' ⟳':' • '+(window.__wantBuild911||(BUILD.match(/v\d+$/)||[''])[0])) /* v1220 frame updater keeps wanted version + updating mark while older build settles */;/* v1204 frame updater never writes the older version text either */e.style.visibility='visible'; /* v1215 frame updater always keeps FPS badge visible; older state omits version text only */e.title='FPS لحظه‌ای ~ میانگین ↓ بدترین'; /* v318 */e.style.color=f>=50?'#7affa8':f>=30?'#ffd75e':'#ff8a8a';
 if(authOpen){acc=0;perfGood871=0;perfEma1121=0;return} /* v1051 live v1047 form FPS fluctuated: quality adaptation + canvas realloc ran behind the login form while scripts loaded; form frames now only update the badge */
 if(perfAdapt1121(f,now))rs(); /* v1121 EMA adaptation above */}
 if(authOpen){acc=0;return} /* v1051 no hero/cat/dust simulation behind the login form; entry tap gets the whole frame */

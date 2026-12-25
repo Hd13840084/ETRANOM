@@ -42,7 +42,7 @@
   }
   function groundScale1229(cam){
     const bpw=(cam.z||1)*((typeof DPR!=='undefined'&&DPR)||1);
-    return bpw<.42?.5:bpw<.78?.75:1} /* v1230 cobble/ground sharp: .75 cache bucket instead of half-res stretch */
+    return bpw<.42?.5:bpw<.55?.75:1} /* v1231 live centre ground soft: full-res ground cache from .55 backing/world px, no .75 stretch at the .62 sharp start */
   function drawPlateGround(img,bg,cam){
     const _gt1229=performance.now();
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
@@ -58,7 +58,8 @@
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(2048,vx+cam.viewW),
           iy1=Math.min(2027,vy+cam.viewH);
-    x.imageSmoothingEnabled=false;
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+    /* v1231 nearest-neighbour ground blit aliased/softened cobble at centre; medium resample of the full cache stays sharp */
     const gs1229=groundScale1229(cam);
     if(ix1>ix0&&iy1>iy0)
       x.drawImage(cachedGround(img,gs1229),ix0*gs1229,iy0*gs1229,
@@ -78,7 +79,7 @@
       if(d<430&&d===mn)label(g.x,g.y-150,g.t,'#ffd75e',20)});
   }
   function nearRing(){
-    if(near&&near.x!==undefined&&!hero.moving){
+    if(near&&near.x!==undefined&&!hero.moving&&dist(hero.x,hero.y,near.x,near.y)<340){ /* v1231 stray yellow ring: near ring only inside interact range, never floating on a distant trunk */
       x.save();x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
       x.beginPath();x.ellipse(near.x,
         near.type==='mob'?near.y+8:near.y+34,
@@ -226,6 +227,7 @@
         if(dist(e.homeX,e.homeY,hero.x,hero.y)>900)continue;
         const hx=e.homeX,hy=e.homeY;
         ents.push({y:hy-2,x:hx,f:()=>{
+          if(dist(e.homeX,e.homeY,hero.x,hero.y)>=430)return; /* v1231 live stray yellow ring mid burnt-tree trunk persisting reload: lair ring only when close, same gate as its label */
           x.save();x.translate(hx,hy);
           x.fillStyle='rgba(0,0,0,.4)';x.beginPath();
           x.ellipse(0,10,86,26,0,0,7);x.fill();

@@ -602,7 +602,18 @@
         x.fillText(drawText974,sx,sy-fs*.34)}
       x.restore()}} /* v944 text drawn once: 4px stroke under fill blurred every plate and doubled text cost */
   const prevFrame=frame;
-  frame=function(now){labelQueue.length=0;try{prevFrame(now)}finally{flushLabels()}}; /* v900 labels flush even if a piece faults */
+  let _lastFrame1231=0,_lastTotal1231=0;
+  frame=function(now){ /* v1231 outermost frame wrapper: total JS + unaccounted gap measured, g/e/p alone hid the bottleneck */
+    const _t0=performance.now();labelQueue.length=0;
+    try{prevFrame(now)}finally{const _tl=performance.now();flushLabels();
+      const _end=performance.now(),_total=_end-_t0;
+      const _gap=_lastFrame1231?Math.max(0,(now-_lastFrame1231)-_lastTotal1231):0;
+      const _p=window.__frameProfile1231||(window.__frameProfile1231={});
+      _p.totalMs=Math.round(((_p.totalMs||_total)*.8+_total*.2)*100)/100;
+      _p.gapMs=Math.round(((_p.gapMs||_gap)*.8+_gap*.2)*100)/100;
+      _p.labelMs=Math.round(((_p.labelMs||0)*.8+(_end-_tl)*.2)*100)/100;
+      _p.intervalMs=_lastFrame1231?Math.round(now-_lastFrame1231):0;
+      _lastFrame1231=now;_lastTotal1231=_total}}; /* v900 labels flush even if a piece faults */
   /* hero ring: contact shadow + back arc before body, gold front arc
      with dark outline after body, bigger and glued to feet */
   /* v1033 live v1031: this active layer overrode the hero ring

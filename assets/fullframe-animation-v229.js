@@ -72,7 +72,7 @@ function drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,sty
      the backing scale bucket; gait/body size unchanged. */
   const bpw1229=((typeof viewBox!=='undefined'&&viewBox&&viewBox.z)||1)*
     ((typeof DPR!=='undefined'&&DPR)||1);
-  const bs1229=bpw1229<.42?.5:bpw1229<.78?.75:1; /* v1230 hero/monster sharp: .75 band bucket, no half-res stretch */
+  const bs1229=bpw1229<.42?.5:bpw1229<.55?.75:1; /* v1231 live centre hero soft: full-res band cache from .55 backing/world px */
   const key=(img.src||'')+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+
     qw1228+'|'+qh1228+'|'+ph16+'|'+(moving?1:0)+
     (run?1:0)+'|'+leanQ1193+'|'+style+'|'+groundQ1193+'|'+bs1229;
@@ -259,7 +259,7 @@ function domPlate1229(it,r){
       'background:rgba(26,18,48,.92);border:1.5px solid #ff9a9a;'+
       'border-radius:8px;color:#ffe9a8;font-family:Vazirmatn,Tahoma;'+
       'font-weight:800;text-align:center;white-space:nowrap;'+
-      'padding:2px 6px 4px;will-change:transform';
+      'padding:2px 6px 4px'; /* v1231 will-change on every pooled plate forced a compositor layer per plate; transform alone is enough */
     el.innerHTML='<div></div><div style="height:6px;margin-top:2px;'+
       'background:#3a1420;border-radius:3px;overflow:hidden">'+
       '<div style="height:100%;background:#7affa8"></div></div>';
@@ -278,8 +278,11 @@ function domPlate1229(it,r){
     fill.style.width=(hp*100)+'%';
     fill.style.background=hp>.45?'#7affa8':hp>.2?'#ffd75e':'#ff5a5a'}
   if(el.style.display!=='block')el.style.display='block'; /* v1230 no DOM style write per plate per frame */
-  el.style.transform='translate3d('+Math.round((r.x-viewBox.x0)*z)+'px,'+
-    Math.round((r.y-viewBox.y0)*z)+'px,0)';
+  const _tx1231=Math.round((r.x-viewBox.x0)*z),
+    _ty1231=Math.round((r.y-viewBox.y0)*z);
+  if(el._tx1231!==_tx1231||el._ty1231!==_ty1231){ /* v1231 no DOM write when plate has not moved a screen px */
+    el._tx1231=_tx1231;el._ty1231=_ty1231;
+    el.style.transform='translate3d('+_tx1231+'px,'+_ty1231+'px,0)'}
   return true}
 window.__flushMonsterPlates1196=function(){
   /* v1196 live plates overlapped and south trees covered them:

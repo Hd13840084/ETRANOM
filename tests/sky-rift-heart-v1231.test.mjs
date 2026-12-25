@@ -189,7 +189,26 @@ ok(full.includes('backing scale bucket')&&mas.includes('Half-res cache')&&
  'band+ground backing-scale caches, frame profiler');
 ok(idx.includes('perfScale=.62')&&idx.includes('floor=large?.50'),'large sharp start/floor, no blur tradeoff');
 ok(idx.includes('_fp1230')&&idx.includes('groundMs'),'frame ms visible on FPS badge');
-ok(mas.includes('bpw<.42?.5:bpw<.78?.75:1'),'ground .75 sharp bucket');
-ok(full.includes('bpw1229<.42?.5:bpw1229<.78?.75:1'),'band .75 sharp bucket');
+ok(mas.includes('bpw<.42?.5:bpw<.55?.75:1'),'ground full sharp bucket from .55');
+ok(full.includes('bpw1229<.42?.5:bpw1229<.55?.75:1'),'band full sharp bucket from .55');
 ok(!full.includes('.map(c=>[baseDx'),'plate cand no per-frame map alloc');
+
+/* v1231 live v1230 follow-up: FPS root, click, ring, sharpness */
+const night=fs.readFileSync('assets/night-overlay-v323.js','utf8');
+const mapRoot=fs.readFileSync('assets/map-root-v820.js','utf8');
+ok(mapRoot.includes('__frameProfile1231')&&mapRoot.includes('gapMs')&&
+ idx.includes('_ft1231')&&idx.includes('unaccounted gap'),
+ 'total frame + unaccounted gap instrumented on badge');
+ok(!night.includes('fillRect(0,0,W,H)')&&night.includes('fullScreen:false'),
+ 'night full-screen per-frame wash deleted');
+ok(!full.includes('will-change:transform')&&full.includes('_tx1231'),
+ 'plate will-change layers deleted, transform on change only');
+ok(idx.includes('clickMove1231')&&idx.includes('__lastClick1231')&&
+ idx.includes('overlay:')&&idx.includes('never swallow a ground click'),
+ 'click ground fallback through non-interactive overlays + diagnostic');
+ok(mas.includes('lair ring only when close')&&
+ mas.includes('near ring only inside interact range'),
+ 'stray yellow ring gated to close lair / interact range');
+ok(mas.includes('nearest-neighbour ground blit aliased'),
+ 'ground blit medium resample, centre sharp');
 console.log(fail?'FAILURES '+fail:'ALL PASS');process.exit(fail?1:0);

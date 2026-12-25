@@ -15,14 +15,14 @@
     return night}
   frame=function(now){
     prevFrame(now);
-    if(authOpen||!isNight())return; /* v556 interiors get warm night too, market not bright day at 23:51 */
-    x.save();
-    x.setTransform(DPR,0,0,DPR,0,0);
-    /* v389 one uniform night wash; the old radial light centre read
-       as a translucent patch and made 23:00 look half-bright. */
-    x.fillStyle=scene==='in'?'rgba(54,30,40,.04)':'rgba(38,30,66,.06)' /* v737 warm readable night, no grey wash */; /* v714 night stays readable/warm; .20 indigo greyed the whole ground */x.fillRect(0,0,W,H);
-    x.restore()};
-  window.__nightOverlay323={fullScreen:true,hardRectangle:false,tehranClock:true,uniformWash:true,
+    /* v1231 live v1230 FPS2-8 avg~6 at night with g/e/p JS tiny:
+       this wrapper alpha-filled the WHOLE screen every frame after
+       the scene, so the raster/compositor repainted every pixel
+       again for a .06 wash. JS measured ~0, frame interval paid
+       it. The per-frame full-screen wash is deleted; night stays
+       readable exactly as drawn, no blur, no extra raster pass. */
+    if(authOpen||!isNight())return;};
+  window.__nightOverlay323={fullScreen:false /* v1231 no per-frame full-screen wash */,hardRectangle:false,tehranClock:true,uniformWash:true,
     interiorsExempt:false,richCityDesignApplied:false,newSql:false,
     extraButton:false};
 })();
