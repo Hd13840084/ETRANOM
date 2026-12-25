@@ -3,7 +3,7 @@ const src=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
 let ops=0;const ctx2d=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{ops++},set:()=>true});
 const sb={console,window:{},scene:'z1_1',T:1,hero:{x:1024,y:1050,moving:true},near:null,heroAlpha:1,compPos:null,
  x:ctx2d,dist:(a,b,c,d)=>Math.hypot(a-c,b-d),fa:n=>''+n,label(){ops++},
- sceneInfo:()=>({kind:'zone',r:+sb.scene[1],zi:+sb.scene[3]}),REGIONS:[{name:'جنگل سوخته',zones:['جنگل سوخته','بیشه خارزار','تپه','رود','ویرانه']},{name:'باتلاق پژواک',zones:['نیزار','ویرانه','ریشه','دریاچه','قلب']},{name:'کوهستان آهن سرد',zones:['گذرگاه یخ‌زده','معدن رها شده آهن','غار بلور سرد','دژ ویرانه بادگیر','قله آهنین برفی']},{name:'ساحل طوفان نمک',zones:['ساحل نمک‌پوش','کشتی شکسته غرقاب','صخره‌های برق‌گیر','خلیج طوفان نمکی','چشم طوفان']},{name:'بیابان شیشه‌ای',zones:['دشت شن‌های آینه‌ای','ویرانه آینه‌کاران','گودال ذوب خورشید','تپه‌های سراب وارونه','قلب آینه سوخته']},{name:'جنگل قارچ نورانی',zones:['ورودی هاگ‌زار','تالار بلورهای خوابیده','رودخانه زیرزمینی سیاه','بیشه قارچ‌های غول‌پیکر','قلب تاریکی نورانی']}],
+ sceneInfo:()=>({kind:'zone',r:+sb.scene[1],zi:+sb.scene[3]}),REGIONS:[{name:'جنگل سوخته',zones:['جنگل سوخته','بیشه خارزار','تپه','رود','ویرانه']},{name:'باتلاق پژواک',zones:['نیزار','ویرانه','ریشه','دریاچه','قلب']},{name:'کوهستان آهن سرد',zones:['گذرگاه یخ‌زده','معدن رها شده آهن','غار بلور سرد','دژ ویرانه بادگیر','قله آهنین برفی']},{name:'ساحل طوفان نمک',zones:['ساحل نمک‌پوش','کشتی شکسته غرقاب','صخره‌های برق‌گیر','خلیج طوفان نمکی','چشم طوفان']},{name:'بیابان شیشه‌ای',zones:['دشت شن‌های آینه‌ای','ویرانه آینه‌کاران','گودال ذوب خورشید','تپه‌های سراب وارونه','قلب آینه سوخته']},{name:'جنگل قارچ نورانی',zones:['ورودی هاگ‌زار','تالار بلورهای خوابیده','رودخانه زیرزمینی سیاه','بیشه قارچ‌های غول‌پیکر','قلب تاریکی نورانی']},{name:'شهر ویران ساعت‌ها',zones:['دروازه ساعت شکسته','کوچه‌های غبار زمان','بازار چرخ‌دنده‌های مرده','برج ساعت وارونه','قلب ساعت شهر']}],
  BOSS_ROOM_POS:{mini:[420,470]},drawBossGateDoor(){},spawnLiving:()=>[{y:900,x:620,deadUntil:0}],
  drawLivingMonster(){ops++},placeNpcs:()=>[],drawNpc(){},remotePlayers:new Map(),
  drawRemotePlayer(){},drawHeroRing(){},drawHero(){ops++},drawCompanion(){},
@@ -21,7 +21,7 @@ assert(sb.solidAt(1550,650)===true,'slope rock solid');
 assert(sb.solidAt(1680,470)===false,'plateau open');
 assert(sb.solidAt(300,620)===true,'tree footprint solid');
 assert(sb.solidAt(620,1180)===true,'vent solid');
-sb.scene='z7_1';assert(sb.solidAt(600,1050)==='prev','other regions untouched');
+sb.scene='z8_1';assert(sb.solidAt(600,1050)==='prev','other regions untouched');
 sb.scene='z1_1';sb.drawRegionScene({x:1024,y:1050,viewW:1200,viewH:800});
 assert(ops>200,'separate entities drawn ops='+ops);
 sb.scene='z1_2';
@@ -276,4 +276,45 @@ sb.hero.x=1024;sb.hero.y=850;ops=0;
 sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
 assert(ops>200,'mushroom forest5 entities ops='+ops);
 
-console.log('danger-separate v1161-v1168 ALL PASS ops',ops);
+sb.scene='z7_1';
+assert(sb.solidAt(1024,1040)===false,'gear bridge open');
+assert(sb.solidAt(700,1040)===true,'gear chasm solid off bridge');
+assert(sb.solidAt(330,520)===true,'ruined clock house solid');
+sb.hero.x=1024;sb.hero.y=1040;ops=0;
+sb.drawRegionScene({x:1024,y:1040,viewW:1600,viewH:900});
+assert(ops>200,'clock city1 entities ops='+ops);
+sb.scene='z7_2';
+assert(sb.solidAt(960,1136)===false,'rooftop plank open');
+assert(sb.solidAt(1032,986)===false,'roof platform open');
+assert(sb.solidAt(700,986)===true,'time-dust alley solid off planks');
+assert(sb.solidAt(620,1480)===true,'dead gear pile solid');
+sb.hero.x=960;sb.hero.y=1136;ops=0;
+sb.drawRegionScene({x:1024,y:950,viewW:1600,viewH:900});
+assert(ops>200,'clock city2 entities ops='+ops);
+sb.scene='z7_3';
+assert(sb.solidAt(1032,986)===false,'pendulum step open');
+assert(sb.solidAt(700,986)===true,'gear pit solid off pendulums');
+assert(sb.solidAt(620,1480)===true,'market stall solid');
+sb.hero.x=1032;sb.hero.y=986;ops=0;
+sb.drawRegionScene({x:1024,y:950,viewW:1600,viewH:900});
+assert(ops>200,'clock city3 entities ops='+ops);
+sb.scene='z7_4';
+assert(sb.solidAt(918,968)===false,'clocktower climb open');
+assert(sb.solidAt(650,700)===true,'clocktower solid off climb');
+assert(sb.solidAt(1024,520)===true,'inverted clock body solid');
+assert(sb.solidAt(860,520)===false,'clocktower top open');
+sb.hero.x=918;sb.hero.y=968;ops=0;
+sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
+assert(ops>200,'clock city4 entities ops='+ops);
+sb.scene='z7_5';
+assert(sb.solidAt(500,790)===true,'clock arena wall solid');
+assert(sb.solidAt(1024,850)===false,'clock arena gate centre open');
+assert(sb.solidAt(620,560)===true,'clock pillar solid');
+assert(sb.solidAt(1024,498)===true,'last-second throne solid');
+assert(sb.solidAt(1024,620)===false,'clock arena open');
+assert(sb.solidAt(520,1480)===true,'arena clock lamp solid');
+sb.hero.x=1024;sb.hero.y=850;ops=0;
+sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
+assert(ops>200,'clock city5 entities ops='+ops);
+
+console.log('danger-separate v1161-v1169 ALL PASS ops',ops);

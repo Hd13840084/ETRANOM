@@ -3388,6 +3388,512 @@ AREAS.z6_5={solids(px,py){
   MUSH65.forEach((t,k)=>ents.push(glowMushroom(t[0],t[1],t[2],k*3.4+15)));
  }};
 
+/* v1169 region7 Ruined Clock City all5: rotating gear bridge,
+   rooftop planks over time-dust alleys, pendulum stepping over the
+   dead-gear market pit, inverted clocktower climb, city-clock heart
+   boss arena. Every gear/house/stall/lamp/pillar is its own depth
+   entity with foundation, contact shadow and exact footprint. */
+function timeDust(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+  for(let k=0;k<44;k++){const px=vx+((hash(k,seed)*1700+T*(26+hash(k,seed+2)*38))%(cam.viewW+180))-90;
+    const py=vy+((hash(k,seed+5)*1200+Math.sin(T*1.15+k)*30+T*14)%(cam.viewH+140))-70;
+    const ph=.5+.5*Math.sin(T*2.5+k*2.1),r=2+ph*4;
+    const g=x.createRadialGradient(px,py,1,px,py,r*4.2);
+    g.addColorStop(0,'rgba(255,226,160,'+(.42+.32*ph)+')');
+    g.addColorStop(1,'rgba(210,160,80,0)');
+    x.fillStyle=g;x.beginPath();x.arc(px,py,r*4.2,0,7);x.fill();
+    x.fillStyle='rgba(255,244,205,.9)';x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+  x.strokeStyle='rgba(255,214,140,.3)';x.lineCap='round';x.lineWidth=2.6;
+  for(let k=0;k<12;k++){const px=vx+hash(k,seed+11)*cam.viewW;
+    const py=vy+hash(k,seed+13)*cam.viewH,ph=.5+.5*Math.sin(T*2.8+k*1.8);
+    x.beginPath();x.moveTo(px-18-ph*16,py);
+    x.quadraticCurveTo(px,py-11-ph*9,px+18+ph*16,py);x.stroke()}}
+function drawGearShape(px,py,r,rot,body,rim){x.save();x.translate(px,py);x.rotate(rot);
+  x.fillStyle=body;
+  for(let k=0;k<12;k++){x.save();x.rotate(k*Math.PI/6);
+    x.fillRect(-r*.14,-r*1.16,r*.28,r*.3);x.restore()}
+  x.beginPath();x.arc(0,0,r,0,7);x.fill();
+  x.fillStyle=rim;x.beginPath();x.arc(0,0,r*.78,0,7);x.fill();
+  x.fillStyle=body;x.beginPath();x.arc(0,0,r*.62,0,7);x.fill();
+  x.strokeStyle=rim;x.lineCap='round';x.lineWidth=r*.15;
+  for(let k=0;k<6;k++){const a=k*Math.PI/3;x.beginPath();
+    x.moveTo(Math.cos(a)*r*.18,Math.sin(a)*r*.18);
+    x.lineTo(Math.cos(a)*r*.58,Math.sin(a)*r*.58);x.stroke()}
+  x.fillStyle='#2c2119';x.beginPath();x.arc(0,0,r*.2,0,7);x.fill();
+  x.fillStyle='#e8cf9e';x.beginPath();x.arc(0,0,r*.1,0,7);x.fill();x.restore()}
+function gearPile(px,py,s,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+13,66*s);
+  x.fillStyle='#3a3128';x.beginPath();x.ellipse(px,py+9,68*s,22*s,0,0,7);x.fill();
+  x.fillStyle='#574a38';x.beginPath();x.ellipse(px,py+2,55*s,17*s,0,0,7);x.fill();
+  drawGearShape(px-30*s,py-30*s,34*s,T*.35+seed,'#6e5636','#c9a44a');
+  drawGearShape(px+28*s,py-44*s,42*s,-T*.28+seed*2,'#7d623c','#e0bc62');
+  drawGearShape(px+2*s,py-92*s,30*s,T*.5+seed*3,'#5d4a30','#b98f3e');
+  x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=8*s;
+  x.beginPath();x.moveTo(px-48*s,py+12);x.quadraticCurveTo(px,py-28*s,px+50*s,py+10);x.stroke();
+  if(dist(hero.x,hero.y,px,py)<320)label(px,py-154*s,'⚙️ چرخ‌دندهٔ مرده','#ffe9a8',18,true);
+}}}
+function ruinedClockHouse(px,py,s,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+14,92*s);
+  x.fillStyle='#3a3128';x.beginPath();x.ellipse(px,py+9,96*s,27*s,0,0,7);x.fill();
+  x.fillStyle='#574a38';x.beginPath();x.ellipse(px,py+2,82*s,21*s,0,0,7);x.fill();
+  const wg=x.createLinearGradient(px-72*s,py,px+72*s,py);
+  wg.addColorStop(0,'#6b5b45');wg.addColorStop(.5,'#9a8464');wg.addColorStop(1,'#5d4e3a');
+  x.fillStyle=wg;x.fillRect(px-72*s,py-150*s,144*s,158*s);
+  x.strokeStyle='rgba(44,33,25,.62)';x.lineWidth=3.4;
+  for(let k=0;k<5;k++){x.beginPath();x.moveTo(px-72*s,py-(28+k*30)*s);
+    x.lineTo(px+72*s,py-(28+k*30)*s);x.stroke()}
+  for(let k=0;k<4;k++){x.beginPath();x.moveTo(px-(54-k*36)*s,py-150*s);
+    x.lineTo(px-(54-k*36)*s,py+8*s);x.stroke()}
+  /* broken roof, one slope fallen */
+  x.fillStyle='#4e3a2c';x.beginPath();
+  x.moveTo(px-88*s,py-148*s);x.lineTo(px-8*s,py-224*s);x.lineTo(px+30*s,py-190*s);
+  x.lineTo(px+88*s,py-148*s);x.closePath();x.fill();
+  x.fillStyle='#6e4f36';x.beginPath();
+  x.moveTo(px-88*s,py-148*s);x.lineTo(px-8*s,py-224*s);x.lineTo(px+4*s,py-148*s);
+  x.closePath();x.fill();
+  x.strokeStyle='rgba(30,20,14,.65)';x.lineWidth=3;
+  for(let k=0;k<5;k++){x.beginPath();x.moveTo(px-(72-k*18)*s,py-(154+k*12)*s);
+    x.lineTo(px+(56-k*10)*s,py-(154+k*8)*s);x.stroke()}
+  /* lit broken windows + door step */
+  for(const d of[[-42,-104],[40,-104],[-42,-48]]){
+    const f=.5+.5*Math.sin(T*2.4+seed+d[0]);
+    x.fillStyle='#2c2119';x.fillRect(px+(d[0]-17)*s,py+(d[1]-24)*s,34*s,48*s);
+    x.fillStyle='rgba(255,205,110,'+(.55+.35*f)+')';
+    x.fillRect(px+(d[0]-12)*s,py+(d[1]-19)*s,24*s,38*s);
+    x.strokeStyle='#2c2119';x.lineWidth=3;
+    x.beginPath();x.moveTo(px+d[0]*s,py+(d[1]-19)*s);x.lineTo(px+d[0]*s,py+(d[1]+19)*s);x.stroke()}
+  x.fillStyle='#33261c';x.fillRect(px+18*s,py-58*s,42*s,66*s);
+  x.fillStyle='#c9a44a';x.beginPath();x.arc(px+50*s,py-26*s,4*s,0,7);x.fill();
+  x.fillStyle='#857257';x.beginPath();x.ellipse(px+39*s,py+13*s,34*s,11*s,0,0,7);x.fill();
+  /* small wall clock with living hands */
+  x.fillStyle='#e8dcc0';x.beginPath();x.arc(px,py-126*s,27*s,0,7);x.fill();
+  x.strokeStyle='#6e5636';x.lineWidth=5*s;x.beginPath();x.arc(px,py-126*s,27*s,0,7);x.stroke();
+  x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=4*s;
+  x.beginPath();x.moveTo(px,py-126*s);
+  x.lineTo(px+Math.cos(T*.7+seed)*18*s,py-126*s+Math.sin(T*.7+seed)*18*s);x.stroke();
+  x.lineWidth=3*s;x.beginPath();x.moveTo(px,py-126*s);
+  x.lineTo(px+Math.cos(T*4.2+seed)*22*s,py-126*s+Math.sin(T*4.2+seed)*22*s);x.stroke();
+  drawGearShape(px-66*s,py-18*s,20*s,T*.6+seed,'#6e5636','#c9a44a');
+  if(dist(hero.x,hero.y,px,py)<340)label(px,py-262*s,'🏚️ خانهٔ ساعت شکسته','#ffe9a8',18,true);
+}}}
+function clockLamp(px,py,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+11,44);
+  x.fillStyle='#3a3128';x.beginPath();x.ellipse(px,py+6,48,18,0,0,7);x.fill();
+  x.fillStyle='#574a38';x.beginPath();x.ellipse(px,py,38,14,0,0,7);x.fill();
+  x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=10;
+  x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.sin(T*1.4+seed)*4,py-92,px,py-176);x.stroke();
+  drawGearShape(px,py-96,24,T*.8+seed,'#6e5636','#c9a44a');
+  const f=.5+.5*Math.sin(T*3+seed);
+  const g=x.createRadialGradient(px,py-202,3,px,py-202,66);
+  g.addColorStop(0,'rgba(255,220,150,'+(.55+.32*f)+')');g.addColorStop(1,'rgba(255,180,80,0)');
+  x.fillStyle=g;x.beginPath();x.arc(px,py-202,66,0,7);x.fill();
+  x.fillStyle='#2c2119';x.fillRect(px-24,py-232,48,58);
+  x.fillStyle='rgba(255,226,160,.95)';x.fillRect(px-17,py-225,34,44);
+  x.fillStyle='#4e3a2c';x.beginPath();x.moveTo(px-32,py-232);x.lineTo(px,py-262);
+  x.lineTo(px+32,py-232);x.closePath();x.fill();
+}}}
+function gearChasm(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+  if(vy>1210||vy+cam.viewH<870)return;
+  const g=x.createLinearGradient(0,900,0,1180);
+  g.addColorStop(0,'#4a3d2e');g.addColorStop(.5,'#171008');g.addColorStop(1,'#4a3d2e');
+  x.fillStyle=g;x.beginPath();x.moveTo(vx,918);
+  for(let px=vx;px<=vx+cam.viewW;px+=84)x.lineTo(px,918+Math.sin(px*.005)*20);
+  for(let px=vx+cam.viewW;px>=vx;px-=84)x.lineTo(px,1162+Math.sin(px*.004+2)*20);
+  x.closePath();x.fill();
+  for(let px=Math.floor(vx/170)*170;px<vx+cam.viewW+170;px+=170){
+    if(Math.abs(px-1024)<190)continue;
+    drawGearShape(px,1052+Math.sin(px*.01)*26,54,T*.32+px*.02,'#4e3d28','#8a6c3c');
+    drawGearShape(px+82,1018+Math.cos(px*.008)*22,34,-T*.44+px*.03,'#5d4a30','#a37f42')}
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+   for(const by of[910+Math.sin(px*.005)*20,1170+Math.sin(px*.004+2)*20]){
+    if(Math.abs(px-1024)<158)continue;shadowE(px,by+12,43);
+    x.fillStyle=hash(px,by)<.5?'#6b5b45':'#7d6a4e';x.beginPath();
+    x.moveTo(px-45,by+14);x.lineTo(px-18,by-25-hash(px,by)*15);
+    x.lineTo(px+18,by-29);x.lineTo(px+47,by+14);x.closePath();x.fill();
+    x.fillStyle='#c9a44a';x.beginPath();x.ellipse(px,by-20,29,9,0,0,7);x.fill()}}
+function gearBridge(){const on=Math.abs(hero.x-1024)<56&&hero.y>880&&hero.y<1210;
+  const sway=on?Math.sin(T*6.2)*2.8:Math.sin(T*1.35)*1;
+  return{y:1196,x:1024,f:()=>{
+  for(const dy of[902,1178]){shadowE(1024,dy+22,156);
+    x.fillStyle='#3a3128';x.beginPath();x.ellipse(1024,dy+10,160,40,0,0,7);x.fill();
+    x.fillStyle='#574a38';x.beginPath();x.ellipse(1024,dy-1,138,28,0,0,7);x.fill();
+    for(const px of[914,1134]){shadowE(px,dy+15,42);
+      x.fillStyle='#6b5b45';x.fillRect(px-24,dy-92,48,110);
+      x.fillStyle='rgba(255,226,160,.3)';x.fillRect(px-24,dy-92,16,110);
+      x.fillStyle='#4e3a2c';x.fillRect(px-34,dy-116,68,28);
+      drawGearShape(px,dy-132,30,T*.9+px,'#6e5636','#e0bc62')}}
+  /* overlapping rotating gears form the deck */
+  for(let py=902;py<=1178;py+=46){
+    const off=sway*Math.sin((py-902)/276*Math.PI);
+    shadowE(1024+off,py+26,76);
+    drawGearShape(1024+off,py,58,(py%92?1:-1)*T*.55+py*.02,'#7d623c','#e0bc62');
+    x.fillStyle='rgba(232,207,158,.92)';x.beginPath();
+    x.ellipse(1024+off,py,34,15,0,0,7);x.fill()}
+  x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=8;
+  for(const sx of[946,1102]){x.beginPath();x.moveTo(sx,890);
+    x.quadraticCurveTo(sx+sway*2,1040,sx,1190);x.stroke();
+    x.lineWidth=4;for(let py=928;py<1180;py+=62){x.beginPath();
+      x.moveTo(sx+sway,py-30);x.lineTo(sx+sway,py+14);x.stroke()}x.lineWidth=8}
+  if(on){for(let k=0;k<6;k++){const dy=((T*88+k*41)%104);
+      x.fillStyle='rgba(255,226,160,.72)';x.beginPath();
+      x.arc(1024+Math.sin(k*9+T*3)*44,hero.y+16+dy*.4,3.4,0,7);x.fill()}
+    label(1024,800,'⚙️ پل چرخ‌دنده‌ای','#ffe9a8',19,true)}
+ }}}
+const HOUSE71=[[330,520,1],[1710,500,.95],[380,1590,1.05],[1660,1610,1]];
+const GEAR71=[[620,650,1],[1430,660,.95],[560,1470,.9],[1500,1490,1]];
+AREAS.z7_1={solids(px,py){
+  if(px<110||px>1938||py<110||py>1917)return true;
+  if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
+  if(py>906&&py<1174&&Math.abs(px-1024)>54)return true;
+  for(const t of HOUSE71)if(dist(px,py,t[0],t[1])<62*t[2])return true;
+  for(const r of GEAR71)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  return false},
+ draw(cam,ents){groundGen(cam,'#4a4034','rgba(122,102,74,.52)','rgba(82,68,50,.58)',
+    (px,py)=>py>890&&py<1190);
+  gearChasm(cam);timeDust(cam,71);
+  ents.push(gearBridge(),clockLamp(620,1320,2.2),clockLamp(1450,760,4.1),
+    signPost(900,1310,'دروازه ساعت شکسته — از پل چرخ‌دنده‌ای رد شو'),
+    signPost(1270,650,'درهٔ چرخ‌دنده‌ها ↘'));
+  HOUSE71.forEach((t,k)=>ents.push(ruinedClockHouse(t[0],t[1],t[2],k*2.1)));
+  GEAR71.forEach((r,k)=>ents.push(gearPile(r[0],r[1],r[2],k)));
+ }};
+const ROOF72=[[1024,1186],[896,1086],[1032,986],[890,886],[1016,786],[1024,690]];
+function onRoof72(px,py){if(ROOF72.some(p=>dist(px,py,p[0],p[1])<76))return true;
+  for(let k=0;k<ROOF72.length-1;k++)
+    if(distSeg(px,py,ROOF72[k],ROOF72[k+1])<52)return true;return false}
+function alley72(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+  if(vy>1300||vy+cam.viewH<600)return;
+  const g=x.createLinearGradient(0,640,0,1260);
+  g.addColorStop(0,'#574a38');g.addColorStop(.5,'#241a10');g.addColorStop(1,'#574a38');
+  x.fillStyle=g;x.beginPath();x.moveTo(vx,662);
+  for(let px=vx;px<=vx+cam.viewW;px+=86)x.lineTo(px,662+Math.sin(px*.004)*20);
+  for(let px=vx+cam.viewW;px>=vx;px-=86)x.lineTo(px,1218+Math.sin(px*.004+2)*20);
+  x.closePath();x.fill();
+  for(let px=Math.floor(vx/150)*150;px<vx+cam.viewW+150;px+=150)
+   for(let py=730;py<1200;py+=150){const h=hash(px,py);if(h<.3)continue;
+    const f=.5+.5*Math.sin(T*2.4+px*.03+py*.02);
+    const gg=x.createRadialGradient(px,py,4,px,py,82);
+    gg.addColorStop(0,'rgba(255,214,140,'+(.2+.18*f)+')');
+    gg.addColorStop(1,'rgba(210,160,80,0)');
+    x.fillStyle=gg;x.beginPath();x.ellipse(px,py,82,34,0,0,7);x.fill();
+    drawGearShape(px,py,26,T*.3+h*7,'#4e3d28','#8a6c3c')}
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+   for(const by of[654+Math.sin(px*.004)*20,1226+Math.sin(px*.004+2)*20]){
+    if(Math.abs(px-1024)<150)continue;shadowE(px,by+12,43);
+    x.fillStyle=hash(px,by)<.5?'#6b5b45':'#7d6a4e';x.beginPath();
+    x.moveTo(px-45,by+14);x.lineTo(px-18,by-25-hash(px,by)*15);
+    x.lineTo(px+18,by-29);x.lineTo(px+47,by+14);x.closePath();x.fill();
+    x.fillStyle='#4e3a2c';x.beginPath();x.ellipse(px,by-20,31,10,0,0,7);x.fill()}}
+function rooftopPlanks(){const on=onRoof72(hero.x,hero.y)&&hero.y>640&&hero.y<1240;
+  return{y:1240,x:1024,f:()=>{
+  /* planks between roof platforms, sagging under the hero */
+  for(let k=0;k<ROOF72.length-1;k++){const a=ROOF72[k],b=ROOF72[k+1];
+    const sag=on?7+Math.sin(T*6+k)*2:2;
+    x.strokeStyle='#3a2818';x.lineCap='round';x.lineWidth=54;
+    x.beginPath();x.moveTo(a[0],a[1]);
+    x.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+sag,b[0],b[1]);x.stroke();
+    x.strokeStyle='#7a5a38';x.lineWidth=42;x.beginPath();x.moveTo(a[0],a[1]);
+    x.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+sag,b[0],b[1]);x.stroke();
+    x.strokeStyle='rgba(44,33,25,.66)';x.lineWidth=4;
+    for(let j=1;j<5;j++){const t=j/5,px=a[0]+(b[0]-a[0])*t;
+      const py=a[1]+(b[1]-a[1])*t+Math.sin(t*Math.PI)*sag;
+      x.beginPath();x.moveTo(px-24,py-8);x.lineTo(px+24,py+8);x.stroke()}}
+  ROOF72.forEach((p,k)=>{shadowE(p[0],p[1]+34,92);
+    x.fillStyle='#3a3128';x.beginPath();x.ellipse(p[0],p[1]+16,96,34,0,0,7);x.fill();
+    x.fillStyle=k%2?'#6e4f36':'#7d5a3c';x.beginPath();
+    x.moveTo(p[0]-92,p[1]+18);x.lineTo(p[0]-58,p[1]-44);x.lineTo(p[0]+58,p[1]-44);
+    x.lineTo(p[0]+92,p[1]+18);x.closePath();x.fill();
+    x.strokeStyle='rgba(44,33,25,.66)';x.lineWidth=3.6;
+    for(let j=0;j<4;j++){x.beginPath();
+      x.moveTo(p[0]-82+j*8,p[1]+8-j*15);x.lineTo(p[0]+82-j*8,p[1]+8-j*15);x.stroke()}
+    x.fillStyle='#574a38';x.fillRect(p[0]+44,p[1]-86,28,48);
+    x.fillStyle='rgba(235,225,205,.5)';
+    for(let j=0;j<3;j++){const rise=((T*36+k*29+j*23)%72);
+      x.beginPath();x.arc(p[0]+58+Math.sin(k+j+T)*9,p[1]-94-rise,7+rise*.12,0,7);x.fill()}
+    drawGearShape(p[0]-58,p[1]-28,24,(k%2?-1:1)*T*.7+k,'#6e5636','#e0bc62')});
+  if(on)label(1024,560,'🪵 تخته‌های پشت‌بام','#ffe9a8',19,true);
+ }}}
+const HOUSE72=[[300,1420,1],[1748,1420,.95],[300,470,1.05],[1748,470,1]];
+const GEAR72=[[620,1480,.92],[1428,1480,.92],[520,520,.85],[1540,520,.85]];
+AREAS.z7_2={solids(px,py){
+  if(px<110||px>1938||py<110||py>1917)return true;
+  if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
+  if(py>650&&py<1230&&!onRoof72(px,py))return true;
+  for(const t of HOUSE72)if(dist(px,py,t[0],t[1])<62*t[2])return true;
+  for(const c of GEAR72)if(dist(px,py,c[0],c[1])<50*c[2])return true;
+  return false},
+ draw(cam,ents){groundGen(cam,'#4a4034','rgba(122,102,74,.52)','rgba(82,68,50,.58)',
+    (px,py)=>py>630&&py<1250);
+  alley72(cam);timeDust(cam,72);
+  ents.push(rooftopPlanks(),signPost(900,1330,'کوچه‌های غبار زمان — از پشت‌بام‌ها رد شو'),
+    signPost(1270,560,'کوچهٔ غبار زمان ↘'));
+  HOUSE72.forEach((t,k)=>ents.push(ruinedClockHouse(t[0],t[1],t[2],k*2.7+3)));
+  GEAR72.forEach((c,k)=>ents.push(gearPile(c[0],c[1],c[2],k*2.2+5)));
+ }};
+const PEND73=[[1024,1186],[896,1086],[1032,986],[890,886],[1016,786],[1024,690]];
+function gearPit73(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+  if(vy>1300||vy+cam.viewH<600)return;
+  const g=x.createLinearGradient(0,640,0,1260);
+  g.addColorStop(0,'#574a38');g.addColorStop(.5,'#1c1208');g.addColorStop(1,'#574a38');
+  x.fillStyle=g;x.beginPath();x.moveTo(vx,662);
+  for(let px=vx;px<=vx+cam.viewW;px+=86)x.lineTo(px,662+Math.sin(px*.004)*20);
+  for(let px=vx+cam.viewW;px>=vx;px-=86)x.lineTo(px,1218+Math.sin(px*.004+2)*20);
+  x.closePath();x.fill();
+  for(let px=Math.floor(vx/150)*150;px<vx+cam.viewW+150;px+=150)
+   for(let py=730;py<1200;py+=150){const h=hash(px,py);if(h<.28)continue;
+    drawGearShape(px,py,38+h*24,(h<.5?1:-1)*T*.34+h*9,'#4e3d28','#8a6c3c');
+    const f=.5+.5*Math.sin(T*2.6+px*.03+py*.02);
+    const gg=x.createRadialGradient(px,py,3,px,py,62);
+    gg.addColorStop(0,'rgba(255,214,140,'+(.18+.16*f)+')');
+    gg.addColorStop(1,'rgba(210,160,80,0)');
+    x.fillStyle=gg;x.beginPath();x.ellipse(px,py,62,26,0,0,7);x.fill()}
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+   for(const by of[654+Math.sin(px*.004)*20,1226+Math.sin(px*.004+2)*20]){
+    if(Math.abs(px-1024)<150)continue;shadowE(px,by+12,43);
+    x.fillStyle=hash(px,by)<.5?'#6b5b45':'#7d6a4e';x.beginPath();
+    x.moveTo(px-45,by+14);x.lineTo(px-18,by-25-hash(px,by)*15);
+    x.lineTo(px+18,by-29);x.lineTo(px+47,by+14);x.closePath();x.fill();
+    x.fillStyle='#c9a44a';x.beginPath();x.ellipse(px,by-20,29,9,0,0,7);x.fill()}}
+function pendulumSteps(){const on=PEND73.some(p=>dist(hero.x,hero.y,p[0],p[1])<74);
+  return{y:1240,x:1024,f:()=>{
+  PEND73.forEach((p,k)=>{const sway=Math.sin(T*1.7+k*1.35)*22;
+    const bob=Math.sin(T*2.1+k*1.4)*3.2;
+    /* chain up to a market beam anchor, swinging */
+    x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=7;
+    x.beginPath();x.moveTo(p[0]+sway,p[1]-196);x.lineTo(p[0],p[1]-24+bob);x.stroke();
+    x.lineWidth=4;x.setLineDash([9,9]);x.beginPath();
+    x.moveTo(p[0]+sway,p[1]-196);x.lineTo(p[0],p[1]-24+bob);x.stroke();x.setLineDash([]);
+    drawGearShape(p[0]+sway,p[1]-204,24,T*.8+k,'#6e5636','#e0bc62');
+    shadowE(p[0],p[1]+32,84);
+    drawGearShape(p[0],p[1]+bob,66,(k%2?-1:1)*T*.42+k,'#7d623c','#e0bc62');
+    x.fillStyle='rgba(232,207,158,.94)';x.beginPath();
+    x.ellipse(p[0],p[1]+bob,38,17,0,0,7);x.fill();
+    x.strokeStyle='rgba(255,240,200,.62)';x.lineWidth=3.6;
+    const ph=(T*.42+k*.17)%1;x.beginPath();
+    x.ellipse(p[0],p[1]+26,30+ph*62,9+ph*18,0,0,7);x.stroke()});
+  if(on)label(1024,500,'🕰️ پریدن روی آونگ‌ها','#ffe9a8',19,true);
+ }}}
+function marketStall(px,py,s,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+13,88*s);
+  x.fillStyle='#3a3128';x.beginPath();x.ellipse(px,py+9,92*s,26*s,0,0,7);x.fill();
+  x.fillStyle='#574a38';x.beginPath();x.ellipse(px,py+2,78*s,20*s,0,0,7);x.fill();
+  x.fillStyle='#6e4f36';x.fillRect(px-76*s,py-58*s,152*s,66*s);
+  x.fillStyle='#857257';x.fillRect(px-84*s,py-72*s,168*s,18*s);
+  x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=10*s;
+  for(const dx of[-76,76]){x.beginPath();x.moveTo(px+dx*s,py+8);
+    x.lineTo(px+dx*s,py-150*s);x.stroke()}
+  const wav=Math.sin(T*3.4+seed)*5*s;
+  x.fillStyle=seed%2?'#7d3c3c':'#3c5a6e';x.beginPath();
+  x.moveTo(px-96*s,py-146*s);x.quadraticCurveTo(px,py-196*s+wav,px+96*s,py-146*s);
+  x.quadraticCurveTo(px,py-122*s+wav,px-96*s,py-146*s);x.closePath();x.fill();
+  x.strokeStyle='rgba(255,240,200,.55)';x.lineWidth=4*s;
+  for(let k=-3;k<4;k++){x.beginPath();x.moveTo(px+k*24*s,py-176*s+wav*.5);
+    x.lineTo(px+k*27*s,py-136*s+wav*.5);x.stroke()}
+  drawGearShape(px-42*s,py-96*s,25*s,T*.65+seed,'#6e5636','#e0bc62');
+  drawGearShape(px+8*s,py-102*s,19*s,-T*.8+seed,'#5d4a30','#c9a44a');
+  x.fillStyle='#e8dcc0';x.beginPath();x.arc(px+48*s,py-100*s,20*s,0,7);x.fill();
+  x.strokeStyle='#6e5636';x.lineWidth=4*s;x.beginPath();x.arc(px+48*s,py-100*s,20*s,0,7);x.stroke();
+  x.strokeStyle='#2c2119';x.lineWidth=3.4*s;x.beginPath();x.moveTo(px+48*s,py-100*s);
+  x.lineTo(px+48*s+Math.cos(T*3+seed)*14*s,py-100*s+Math.sin(T*3+seed)*14*s);x.stroke();
+  if(dist(hero.x,hero.y,px,py)<320)label(px,py-226*s,'⚖️ دکهٔ بازار چرخ‌دنده‌ها','#ffe9a8',18,true);
+}}}
+const STALL73=[[620,1480,1],[1428,1480,1],[520,520,.9],[1540,520,.9]];
+const HOUSE73=[[300,1420,.95],[1748,1420,.9]];
+AREAS.z7_3={solids(px,py){
+  if(px<110||px>1938||py<110||py>1917)return true;
+  if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
+  if(py>650&&py<1230&&!PEND73.some(p=>dist(px,py,p[0],p[1])<66))return true;
+  for(const t of STALL73)if(dist(px,py,t[0],t[1])<62*t[2])return true;
+  for(const t of HOUSE73)if(dist(px,py,t[0],t[1])<62*t[2])return true;
+  return false},
+ draw(cam,ents){groundGen(cam,'#4a4034','rgba(122,102,74,.52)','rgba(82,68,50,.58)',
+    (px,py)=>py>630&&py<1250);
+  gearPit73(cam);timeDust(cam,73);
+  ents.push(pendulumSteps(),signPost(900,1330,'بازار چرخ‌دنده‌های مرده — روی آونگ‌ها بپر'),
+    signPost(1270,560,'گودال چرخ‌دنده‌ها ↘'));
+  STALL73.forEach((t,k)=>ents.push(marketStall(t[0],t[1],t[2],k*2.3)));
+  HOUSE73.forEach((t,k)=>ents.push(ruinedClockHouse(t[0],t[1],t[2],k*3.1+7)));
+ }};
+const CLIMB74=[[1024,1040],[812,896],[1046,756],[826,612],[1024,470]];
+function onClimb74(px,py){for(let k=0;k<CLIMB74.length-1;k++)
+  if(distSeg(px,py,CLIMB74[k],CLIMB74[k+1])<74)return true;return false}
+function invertedTower(){const on=onClimb74(hero.x,hero.y)&&hero.y<1050;
+  return{y:1050,x:1024,f:()=>{
+  shadowE(1024,1042,570);
+  const tiers=[[458,1050,1590,1050,1474,768,574,768,'#4a3d2e'],
+               [574,788,1474,788,1374,590,674,590,'#5d4e3a'],
+               [674,610,1374,610,1284,450,764,450,'#6e5c44']];
+  for(const t of tiers){x.fillStyle=t[8];x.beginPath();
+    x.moveTo(t[0],t[1]);x.lineTo(t[2],t[3]);x.lineTo(t[4],t[5]);x.lineTo(t[6],t[7]);
+    x.closePath();x.fill();
+    x.fillStyle='rgba(255,226,160,.18)';x.beginPath();
+    x.moveTo(t[6],t[7]);x.lineTo(t[4],t[5]);x.lineTo(t[4]-42,t[5]+34);x.lineTo(t[6]+42,t[7]+34);
+    x.closePath();x.fill();
+    x.strokeStyle='rgba(44,33,25,.55)';x.lineWidth=3.4;
+    for(let k=1;k<4;k++){const yy=t[1]-(t[1]-t[7])*k/4;
+      x.beginPath();x.moveTo(t[0]+(t[6]-t[0])*k/4,yy);x.lineTo(t[2]-(t[2]-t[4])*k/4,yy);x.stroke()}}
+  x.fillStyle='#857257';x.beginPath();x.ellipse(1024,462,274,58,0,0,7);x.fill();
+  /* switchback stair carved beside gear handholds */
+  x.strokeStyle='#977c58';x.lineCap='round';x.lineWidth=68;
+  x.beginPath();x.moveTo(CLIMB74[0][0],CLIMB74[0][1]);
+  for(const p of CLIMB74.slice(1))x.lineTo(p[0],p[1]);x.stroke();
+  x.strokeStyle='rgba(60,44,30,.55)';x.lineWidth=4;x.setLineDash([16,20]);
+  x.beginPath();x.moveTo(CLIMB74[0][0],CLIMB74[0][1]);
+  for(const p of CLIMB74.slice(1))x.lineTo(p[0],p[1]);x.stroke();x.setLineDash([]);
+  for(let k=0;k<16;k++){const t=k/15,seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
+    const px=CLIMB74[seg][0]+(CLIMB74[seg+1][0]-CLIMB74[seg][0])*u+(k%2?78:-78);
+    const py=CLIMB74[seg][1]+(CLIMB74[seg+1][1]-CLIMB74[seg][1])*u;
+    drawGearShape(px,py-24,27,(k%2?-1:1)*T*.7+k,'#6e5636','#e0bc62');
+    x.strokeStyle='#2c2119';x.lineWidth=7;x.beginPath();
+    x.moveTo(px,py+4);x.lineTo(px+(k%2?-32:32),py-8);x.stroke()}
+  /* inverted clock face at the summit, hands running backwards */
+  shadowE(1024,470,120);
+  x.fillStyle='#574a38';x.fillRect(962,392,124,82);
+  x.fillStyle='#e8dcc0';x.beginPath();x.arc(1024,352,86,0,7);x.fill();
+  x.strokeStyle='#6e5636';x.lineWidth=11;x.beginPath();x.arc(1024,352,86,0,7);x.stroke();
+  x.fillStyle='#2c2119';
+  for(let k=0;k<12;k++){const a=k*Math.PI/6;
+    x.beginPath();x.arc(1024+Math.cos(a)*68,352+Math.sin(a)*68,k%3?4:7,0,7);x.fill()}
+  x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=9;
+  x.beginPath();x.moveTo(1024,352);
+  x.lineTo(1024+Math.cos(-T*.55)*48,352+Math.sin(-T*.55)*48);x.stroke();
+  x.lineWidth=6;x.beginPath();x.moveTo(1024,352);
+  x.lineTo(1024+Math.cos(-T*3.3)*66,352+Math.sin(-T*3.3)*66);x.stroke();
+  x.fillStyle='#c9a44a';x.beginPath();x.arc(1024,352,11,0,7);x.fill();
+  x.strokeStyle='#2c2119';x.lineWidth=9;x.beginPath();
+  x.moveTo(1160,462);x.lineTo(1160,332);x.stroke();
+  const wav=Math.sin(T*4.2)*7;
+  x.fillStyle='#c9a44a';x.beginPath();x.moveTo(1160,334);
+  x.quadraticCurveTo(1216,324+wav,1256,340+wav);x.lineTo(1160,368);x.closePath();x.fill();
+  if(on){for(let k=0;k<6;k++){const dy=((T*84+k*39)%92);
+      x.fillStyle='rgba(255,226,160,.62)';x.beginPath();
+      x.arc(hero.x+Math.sin(k*8+T*4)*28,hero.y+22+dy*.35,3.4,0,7);x.fill()}
+    label(1024,250,'🧗 بالا رفتن از برج ساعت وارونه','#ffe9a8',19,true)}
+ }}}
+const HOUSE74=[[320,590,1],[1720,610,.95],[400,1660,1],[1640,1660,.95]];
+const GEAR74=[[540,1420,1],[1510,1420,.95],[620,1560,.85]];
+AREAS.z7_4={solids(px,py){
+  if(px<110||px>1938||py<110||py>1917)return true;
+  if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
+  if(px>458&&px<1590&&py>450&&py<1050){
+    const top=py<546&&px>750&&px<1298&&dist(px,py,1024,462)>96;
+    if(!onClimb74(px,py)&&!top)return true;
+  }
+  if(dist(px,py,1024,462)<96&&py<560)return true;
+  for(const t of HOUSE74)if(dist(px,py,t[0],t[1])<62*t[2])return true;
+  for(const r of GEAR74)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  return false},
+ draw(cam,ents){groundGen(cam,'#453b30','rgba(112,94,68,.52)','rgba(76,62,46,.58)',
+    (px,py)=>py>440&&py<1070);
+  timeDust(cam,74);
+  ents.push(invertedTower(),clockLamp(620,960,1.4),
+    signPost(900,1090,'برج ساعت وارونه — از پله‌های پیچ‌درپیچ بالا برو'),
+    signPost(1510,1360,'عقربه‌ها برعکس می‌چرخند ↗'));
+  HOUSE74.forEach((t,k)=>ents.push(ruinedClockHouse(t[0],t[1],t[2],k*2.9+6)));
+  GEAR74.forEach((r,k)=>ents.push(gearPile(r[0],r[1],r[2],k+9)));
+ }};
+const WALL75=[[220,760,760,820],[1288,760,1828,820],[220,1300,700,1360],[1348,1300,1828,1360]];
+function clockWall(w){return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
+  shadowE((w[0]+w[2])/2,w[3]+16,(w[2]-w[0])/2);
+  for(let px=w[0];px<w[2];px+=76){const h=76+hash(px,w[1])*108;
+    x.fillStyle=hash(px,9)<.5?'#6b5b45':'#7d6a4e';x.fillRect(px,w[3]-h,72,h);
+    x.fillStyle='rgba(255,226,160,.26)';x.fillRect(px,w[3]-h,72,13);
+    x.strokeStyle='rgba(44,33,25,.66)';x.lineWidth=3.2;
+    x.strokeRect(px+3,w[3]-h+17,66,36);x.strokeRect(px+3,w[3]-47,66,41);
+    drawGearShape(px+36,w[3]-h-18,27,T*.6+px*.02,'#6e5636','#e0bc62');
+    x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=7;
+    x.beginPath();x.moveTo(px+13,w[3]-h+8);
+    x.quadraticCurveTo(px+40,w[3]-h+58,px+24,w[3]-8);x.stroke()}
+}}}
+function clockPillar(px,py,s,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+13,62*s);
+  x.fillStyle='#3a3128';x.beginPath();x.ellipse(px,py+9,66*s,22*s,0,0,7);x.fill();
+  x.fillStyle='#574a38';x.beginPath();x.ellipse(px,py+2,54*s,17*s,0,0,7);x.fill();
+  x.fillStyle='#6b5b45';x.fillRect(px-35*s,py-178*s,70*s,184*s);
+  x.fillStyle='rgba(255,226,160,.3)';x.fillRect(px-35*s,py-178*s,21*s,184*s);
+  x.fillStyle='#4a3d2e';x.fillRect(px-49*s,py-200*s,98*s,29*s);
+  x.fillRect(px-49*s,py-18*s,98*s,25*s);
+  x.strokeStyle='rgba(44,33,25,.66)';x.lineWidth=3.4;
+  for(let k=0;k<4;k++){x.beginPath();x.moveTo(px-35*s,py-(142-k*36)*s);
+    x.lineTo(px+35*s,py-(142-k*36)*s);x.stroke()}
+  drawGearShape(px,py-118*s,34*s,T*.75+seed,'#6e5636','#e0bc62');
+  const f=.5+.5*Math.sin(T*2.8+seed);
+  const g=x.createRadialGradient(px,py-228*s,3,px,py-228*s,62*s);
+  g.addColorStop(0,'rgba(255,226,160,'+(.5+.3*f)+')');g.addColorStop(1,'rgba(255,190,90,0)');
+  x.fillStyle=g;x.beginPath();x.arc(px,py-228*s,62*s,0,7);x.fill();
+  x.fillStyle='#2c2119';x.fillRect(px-23*s,py-258*s,46*s,56*s);
+  x.fillStyle='rgba(255,226,160,.95)';x.fillRect(px-16*s,py-251*s,32*s,42*s);
+  x.fillStyle='#4e3a2c';x.beginPath();x.moveTo(px-31*s,py-258*s);
+  x.lineTo(px,py-288*s);x.lineTo(px+31*s,py-258*s);x.closePath();x.fill();
+}}}
+function clockHeartArena(){return{y:640,x:1024,f:()=>{
+  shadowE(1024,632,346);
+  x.fillStyle='#3a3128';x.beginPath();x.ellipse(1024,574,348,128,0,0,7);x.fill();
+  const g=x.createRadialGradient(1024,574,20,1024,574,334);
+  g.addColorStop(0,'#f4e8c8');g.addColorStop(.55,'#b98f3e');g.addColorStop(1,'#4a3d2e');
+  x.fillStyle=g;x.beginPath();x.ellipse(1024,574,326,116,0,0,7);x.fill();
+  x.strokeStyle='#c9a44a';x.lineWidth=7;
+  x.beginPath();x.ellipse(1024,574,306,106,0,0,7);x.stroke();
+  /* giant clock-face floor: hour marks + turning hands */
+  x.fillStyle='#2c2119';
+  for(let k=0;k<12;k++){const a=k*Math.PI/6;
+    x.beginPath();x.ellipse(1024+Math.cos(a)*272,574+Math.sin(a)*92,k%3?7:12,k%3?4:7,a,0,7);x.fill()}
+  x.strokeStyle='rgba(44,33,25,.82)';x.lineCap='round';x.lineWidth=11;
+  x.beginPath();x.moveTo(1024,574);
+  x.lineTo(1024+Math.cos(T*.5)*176,574+Math.sin(T*.5)*62);x.stroke();
+  x.lineWidth=7;x.beginPath();x.moveTo(1024,574);
+  x.lineTo(1024+Math.cos(T*3.1)*248,574+Math.sin(T*3.1)*86);x.stroke();
+  x.strokeStyle='rgba(255,240,200,.66)';x.lineWidth=4.4;
+  for(let k=0;k<3;k++){const ph=(T*.4+k*.33)%1;
+    x.beginPath();x.ellipse(1024,574,44+ph*252,16+ph*84,0,0,7);x.stroke()}
+  /* swinging pendulum + gear wings behind the last-second throne */
+  const swing=Math.sin(T*1.65)*.42;
+  x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=13;
+  x.beginPath();x.moveTo(1024,238);
+  x.lineTo(1024+Math.sin(swing)*238,238+Math.cos(swing)*238);x.stroke();
+  drawGearShape(1024+Math.sin(swing)*252,238+Math.cos(swing)*252,44,-T*.8,
+    '#7d623c','#e0bc62');
+  drawGearShape(830,372,72,T*.45,'#6e5636','#c9a44a');
+  drawGearShape(1218,372,72,-T*.45,'#6e5636','#c9a44a');
+  drawGearShape(910,282,42,-T*.7,'#5d4a30','#b98f3e');
+  drawGearShape(1138,282,42,T*.7,'#5d4a30','#b98f3e');
+  x.fillStyle='#4a3d2e';x.fillRect(956,460,136,84);
+  x.fillStyle='#7d623c';x.fillRect(956,460,136,18);
+  x.fillStyle='#e0bc62';x.fillRect(950,450,148,13);
+  const f=.5+.5*Math.sin(T*3.1);
+  const hg=x.createRadialGradient(1024,498,3,1024,498,60);
+  hg.addColorStop(0,'rgba(255,226,160,'+(.62+.3*f)+')');hg.addColorStop(1,'rgba(255,190,90,0)');
+  x.fillStyle=hg;x.beginPath();x.arc(1024,498,60,0,7);x.fill();
+  x.fillStyle='#fff3cf';x.beginPath();x.arc(1024,498,19,0,7);x.fill();
+  x.strokeStyle='rgba(255,243,207,.9)';x.lineWidth=4;
+  x.beginPath();x.ellipse(1024,498,36+Math.sin(T*3.1)**2*10,13,0,0,7);x.stroke();
+  if(dist(hero.x,hero.y,1024,574)<480)
+    label(1024,180,'👑 قلب ساعت شهر — آخرین ثانیهٔ زنده','#ffe9a8',20,true);
+}}}
+const PIL75=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
+const HOUSE75=[[340,1540,1.05],[1700,1540,1],[360,440,.9],[1690,440,.9]];
+const GEAR75=[[760,1120,.85],[1290,1120,.85]];
+AREAS.z7_5={solids(px,py){
+  if(px<110||px>1938||py<110||py>1917)return true;
+  if(dist(px,py,1024,1780)<62)return true;
+  for(const w of WALL75)if(px>w[0]&&px<w[2]&&py>w[1]&&py<w[3])return true;
+  for(const p of PIL75)if(dist(px,py,p[0],p[1])<48*p[2])return true;
+  if(dist(px,py,1024,498)<74)return true;
+  if(dist(px,py,520,1480)<48||dist(px,py,1520,1480)<48)return true;
+  for(const c of GEAR75)if(dist(px,py,c[0],c[1])<50*c[2])return true;
+  for(const t of HOUSE75)if(dist(px,py,t[0],t[1])<62*t[2])return true;
+  return false},
+ draw(cam,ents){groundGen(cam,'#453b30','rgba(112,94,68,.52)','rgba(76,62,46,.58)',null);
+  timeDust(cam,75);
+  WALL75.forEach(w=>ents.push(clockWall(w)));
+  PIL75.forEach((p,k)=>ents.push(clockPillar(p[0],p[1],p[2],k*1.9)));
+  ents.push(clockHeartArena(),clockLamp(520,1480,2.4),clockLamp(1520,1480,4.6),
+    signPost(900,1460,'قلب ساعت شهر — میدان آخرین ثانیه ↑'),
+    signPost(1240,1080,'کف ساعت شهر ↑'));
+  GEAR75.forEach((c,k)=>ents.push(gearPile(c[0],c[1],c[2],k*2.6+14)));
+  HOUSE75.forEach((t,k)=>ents.push(ruinedClockHouse(t[0],t[1],t[2],k*3.4+15)));
+ }};
+
+
 window.__dangerSeparate1161={areas:AREAS,logCorridor:52,ravine:[946,1154]};
 const prevDraw=drawRegionScene,prevSolid=solidAt;
 drawRegionScene=function(cam){
