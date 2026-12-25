@@ -2388,9 +2388,11 @@ function lanternPost(px,py,seed){return{y:py,x:px,f:()=>{
   x.fillStyle='#4c3a28';x.fillRect(px-6,py-118,12,124);
   x.fillRect(px-28,py-126,56,10);
   const f=.5+.5*Math.sin(T*2.6+seed);
-  const g=x.createRadialGradient(px,py-92,3,px,py-92,58);
+  if(typeof perfScale!=='undefined'&&perfScale<.62){x.fillStyle='rgba(150,255,214,'+(.14+.12*f)+')';
+    x.beginPath();x.arc(px,py-92,44,0,7);x.fill()} /* v1208 FPS flat lantern glow */
+  else{const g=x.createRadialGradient(px,py-92,3,px,py-92,58);
   g.addColorStop(0,'rgba(170,255,220,'+(.5+.3*f)+')');g.addColorStop(1,'rgba(120,220,190,0)');
-  x.fillStyle=g;x.beginPath();x.arc(px,py-92,58,0,7);x.fill();
+  x.fillStyle=g;x.beginPath();x.arc(px,py-92,58,0,7);x.fill()}
   x.strokeStyle='#2e2418';x.lineWidth=5;x.strokeRect(px-17,py-112,34,42);
   x.fillStyle='rgba(190,255,226,.95)';x.fillRect(px-12,py-107,24,32);
 }}}
@@ -7777,14 +7779,17 @@ AREAS.z5_5={solids(px,py){
    underground river, glowing cave maze, dark-light mother arena.
    Every mushroom/crystal/root/vent/pillar is its own depth entity
    with foundation, contact shadow and exact footprint. No plate. */
+function lowPerf1208(){return typeof perfScale!=='undefined'&&perfScale<.62} /* v1208 live FPS7-8: gradients are CPU raster cost at tiny canvas; flat glow while struggling */
 function sporeDrift(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
-  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?18:42);k++){ /* v1205 FPS spore particles adapt */const px=vx+((hash(k,seed)*1700+T*(34+hash(k,seed+2)*46))%(cam.viewW+180))-90;
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.35)?8:(typeof perfScale!=='undefined'&&perfScale<.62)?18:42);k++){ /* v1208 FPS severe spore particles adapt */const px=vx+((hash(k,seed)*1700+T*(34+hash(k,seed+2)*46))%(cam.viewW+180))-90;
     const py=vy+((hash(k,seed+5)*1200+Math.sin(T*1.3+k)*36+T*18)%(cam.viewH+140))-70;
     const ph=.5+.5*Math.sin(T*2.7+k*2.1),r=2.2+ph*4.6;
-    const g=x.createRadialGradient(px,py,1,px,py,r*4.4);
+    if(lowPerf1208()){x.fillStyle='rgba(150,255,214,'+(.16+.14*ph)+')';
+      x.beginPath();x.arc(px,py,r*3.2,0,7);x.fill()}
+    else{const g=x.createRadialGradient(px,py,1,px,py,r*4.4);
     g.addColorStop(0,'rgba(190,255,225,'+(.5+.35*ph)+')');
     g.addColorStop(1,'rgba(120,255,205,0)');
-    x.fillStyle=g;x.beginPath();x.arc(px,py,r*4.4,0,7);x.fill();
+    x.fillStyle=g;x.beginPath();x.arc(px,py,r*4.4,0,7);x.fill()}
     x.fillStyle='rgba(235,255,244,.92)';x.beginPath();x.arc(px,py,r,0,7);x.fill()}
   x.strokeStyle='rgba(150,255,214,.34)';x.lineCap='round';
   for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:12);k++){const px=vx+hash(k,seed+11)*cam.viewW;
@@ -7799,9 +7804,10 @@ function glowMushroom(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=13*s;
   for(const dx of[-48,-16,18,48]){x.beginPath();x.moveTo(px,py-4);
     x.quadraticCurveTo(px+dx*s*.62,py+13,px+dx*s,py+20);x.stroke()}
-  const sg=x.createLinearGradient(px-34*s,py,px+34*s,py);
+  if(lowPerf1208())x.fillStyle='#cbbd9c'; /* v1208 FPS flat stem */
+  else{const sg=x.createLinearGradient(px-34*s,py,px+34*s,py);
   sg.addColorStop(0,'#8f8268');sg.addColorStop(.48,'#e4d8b8');sg.addColorStop(1,'#77694f');
-  x.fillStyle=sg;x.beginPath();
+  x.fillStyle=sg}x.beginPath();
   x.moveTo(px-31*s,py+8);x.quadraticCurveTo(px-24*s+sway*.35,py-92*s,px-15*s+sway,py-154*s);
   x.lineTo(px+19*s+sway,py-154*s);x.quadraticCurveTo(px+27*s+sway*.35,py-88*s,px+33*s,py+8);
   x.closePath();x.fill();
@@ -7812,13 +7818,16 @@ function glowMushroom(px,py,s,seed){return{y:py,x:px,f:()=>{
   const pal=[['#174f4a','#35c9a7','#b8ffe7'],['#3c2a63','#8d6be8','#e2d4ff'],
              ['#5c2747','#d95f9e','#ffd2e8'],['#274d2d','#69c96f','#d9ffd2']];
   const c=pal[Math.abs(Math.floor(seed))%4],pulse=.5+.5*Math.sin(T*2.4+seed);
-  const g=x.createRadialGradient(px+sway,py-174*s,5,px+sway,py-174*s,118*s);
+  if(lowPerf1208()){x.fillStyle=c[1]+'2e';x.beginPath();
+    x.arc(px+sway,py-174*s,92*s,0,7);x.fill()} /* v1208 FPS flat cap glow */
+  else{const g=x.createRadialGradient(px+sway,py-174*s,5,px+sway,py-174*s,118*s);
   g.addColorStop(0,c[2]+'55');g.addColorStop(1,c[1]+'00');
-  x.fillStyle=g;x.beginPath();x.arc(px+sway,py-174*s,118*s,0,7);x.fill();
+  x.fillStyle=g;x.beginPath();x.arc(px+sway,py-174*s,118*s,0,7);x.fill()}
   x.fillStyle=c[0];x.beginPath();x.ellipse(px+sway,py-154*s,96*s,30*s,0,0,7);x.fill();
-  const cg=x.createLinearGradient(px-92*s+sway,py-238*s,px+92*s+sway,py-140*s);
+  if(lowPerf1208())x.fillStyle=c[1]; /* v1208 FPS flat cap */
+  else{const cg=x.createLinearGradient(px-92*s+sway,py-238*s,px+92*s+sway,py-140*s);
   cg.addColorStop(0,c[1]);cg.addColorStop(.55,c[0]);cg.addColorStop(1,c[1]);
-  x.fillStyle=cg;x.beginPath();
+  x.fillStyle=cg}x.beginPath();
   x.moveTo(px-98*s+sway,py-154*s);
   x.quadraticCurveTo(px-72*s+sway,py-238*s,px+sway,py-246*s);
   x.quadraticCurveTo(px+76*s+sway,py-236*s,px+98*s+sway,py-154*s);
@@ -7839,15 +7848,18 @@ function glowCrystal(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.fillStyle='#22352c';x.beginPath();x.ellipse(px,py+9,58*s,20*s,0,0,7);x.fill();
   x.fillStyle='#395343';x.beginPath();x.ellipse(px,py+2,46*s,15*s,0,0,7);x.fill();
   const pulse=.5+.5*Math.sin(T*2.7+seed);
-  const g=x.createRadialGradient(px,py-70*s,4,px,py-70*s,92*s);
+  if(lowPerf1208()){x.fillStyle='rgba(140,255,214,'+(.12+.10*pulse)+')';
+    x.beginPath();x.arc(px,py-70*s,70*s,0,7);x.fill()} /* v1208 FPS flat crystal glow */
+  else{const g=x.createRadialGradient(px,py-70*s,4,px,py-70*s,92*s);
   g.addColorStop(0,'rgba(170,255,225,'+(.32+.24*pulse)+')');
   g.addColorStop(1,'rgba(110,255,205,0)');
-  x.fillStyle=g;x.beginPath();x.arc(px,py-70*s,92*s,0,7);x.fill();
+  x.fillStyle=g;x.beginPath();x.arc(px,py-70*s,92*s,0,7);x.fill()}
   for(const c of[[-32,88,-.3],[0,138,0],[34,102,.27],[-12,66,-.13],[18,60,.15]]){
     x.save();x.translate(px+c[0]*s,py+4);x.rotate(c[2]);
-    const cg=x.createLinearGradient(0,-c[1]*s,0,0);
+    if(lowPerf1208())x.fillStyle='#65d9bd'; /* v1208 FPS flat shard */
+    else{const cg=x.createLinearGradient(0,-c[1]*s,0,0);
     cg.addColorStop(0,'#eafff4');cg.addColorStop(.48,'#65d9bd');cg.addColorStop(1,'#245d55');
-    x.fillStyle=cg;x.beginPath();x.moveTo(-16*s,0);x.lineTo(0,-c[1]*s);
+    x.fillStyle=cg}x.beginPath();x.moveTo(-16*s,0);x.lineTo(0,-c[1]*s);
     x.lineTo(16*s,0);x.closePath();x.fill();
     x.fillStyle='rgba(255,255,255,.9)';x.beginPath();
     x.moveTo(-5*s,-8*s);x.lineTo(0,-c[1]*s);x.lineTo(5*s,-10*s);x.closePath();x.fill();
@@ -7863,10 +7875,12 @@ function sporeVent(px,py,seed){return{y:py,x:px,f:()=>{
   x.fillStyle='#26382e';x.beginPath();x.ellipse(px,py+5,52,19,0,0,7);x.fill();
   x.fillStyle='#173f3a';x.beginPath();x.ellipse(px,py,44,16,0,0,7);x.fill();
   const pulse=.5+.5*Math.sin(T*3+seed);
-  const g=x.createRadialGradient(px,py-8,3,px,py-8,64);
+  if(lowPerf1208()){x.fillStyle='rgba(140,255,214,'+(.16+.12*pulse)+')';
+    x.beginPath();x.ellipse(px,py-9,50,25,0,0,7);x.fill()} /* v1208 FPS flat vent glow */
+  else{const g=x.createRadialGradient(px,py-8,3,px,py-8,64);
   g.addColorStop(0,'rgba(170,255,225,'+(.5+.32*pulse)+')');
   g.addColorStop(1,'rgba(110,255,205,0)');
-  x.fillStyle=g;x.beginPath();x.ellipse(px,py-9,64,32,0,0,7);x.fill();
+  x.fillStyle=g;x.beginPath();x.ellipse(px,py-9,64,32,0,0,7);x.fill()}
   x.fillStyle='rgba(240,255,248,.95)';x.beginPath();x.ellipse(px,py-3,18,7,0,0,7);x.fill();
   for(let k=0;k<6;k++){const rise=((T*52+seed*41+k*19)%104);
     x.fillStyle='rgba(205,255,232,'+(.9-rise/130)+')';x.beginPath();
@@ -8123,7 +8137,7 @@ function sporeShrine1205(label1206){return{y:510,x:430,f:()=>{
   if(dist(hero.x,hero.y,430,442)<460)
     label(430,230,label1206||'✦ زیارتگاه کلاهک نورانی','#d9ffe9',20,true);
 }}}
-function sporeWatch1205(label1206){return{y:590,x:1720,f:()=>{
+function sporeWatch1205(label1206,dy1208){dy1208=dy1208||0;return{y:590+dy1208,x:1720,f:()=>{x.save();x.translate(0,dy1208); /* v1208 watch can sit clear of the east pool */
   shadowE(1720,588,150);x.fillStyle='rgba(72,150,116,.42)';
   x.beginPath();x.ellipse(1720,560,152,52,0,0,7);x.fill();
   for(const dx of[-86,86]){x.fillStyle='#2c2119';
@@ -8150,9 +8164,9 @@ function sporeWatch1205(label1206){return{y:590,x:1720,f:()=>{
   const wave=Math.sin(T*4.6)*9;x.fillStyle='#35c9a7';x.beginPath();
   x.moveTo(1720,178);x.quadraticCurveTo(1770,186+wave,1792,204+wave);
   x.quadraticCurveTo(1752,210,1720,214);x.closePath();x.fill();
-  if(dist(hero.x,hero.y,1720,480)<460)
+  if(dist(hero.x,hero.y,1720,480+dy1208)<460)
     label(1720,130,label1206||'🛖 کلبهٔ دیده‌بانی درهٔ هاگ','#d9ffe9',20,true);
-}}}
+  x.restore()}}}
 const MUSH1205=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
  [1420,240,.85],[1880,320,.9],[240,620,.8],[620,620,.7],[1420,620,.7],
  [1880,700,.8],[260,760,.65],[1790,760,.65],[240,1320,.8],[1808,1320,.8],
@@ -8603,9 +8617,10 @@ function caveWall(w){return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
 function glowPool64(px,py,rx,seed){return{y:py+rx*.4,x:px,f:()=>{
   shadowE(px,py+rx*.42,rx+16);
   x.fillStyle='#26382e';x.beginPath();x.ellipse(px,py,rx+20,rx*.54+12,0,0,7);x.fill();
-  const g=x.createRadialGradient(px-rx*.3,py-12,8,px,py,rx);
+  if(lowPerf1208())x.fillStyle='#1d6b5d'; /* v1208 FPS flat pool */
+  else{const g=x.createRadialGradient(px-rx*.3,py-12,8,px,py,rx);
   g.addColorStop(0,'#65d9bd');g.addColorStop(.62,'#1d6b5d');g.addColorStop(1,'#0d2f31');
-  x.fillStyle=g;x.beginPath();x.ellipse(px,py,rx,rx*.5,0,0,7);x.fill();
+  x.fillStyle=g}x.beginPath();x.ellipse(px,py,rx,rx*.5,0,0,7);x.fill();
   x.strokeStyle='rgba(220,255,244,.62)';x.lineWidth=3.4;
   for(let k=0;k<3;k++){const ph=(T*.36+k*.33+seed)%1;
     x.beginPath();x.ellipse(px+Math.sin(seed+k*4)*rx*.36,py,12+ph*rx*.55,4+ph*rx*.2,0,0,7);x.stroke()}
@@ -8623,9 +8638,10 @@ function caveMouth64(){const inside=Math.abs(hero.x-1024)<150&&hero.y>430&&hero.
   x.fillStyle='#4d6254';x.beginPath();
   x.moveTo(760,642);x.quadraticCurveTo(786,424,1024,372);
   x.quadraticCurveTo(1262,424,1288,642);x.closePath();x.fill();
-  const g=x.createRadialGradient(1024,540,12,1024,540,190);
+  if(lowPerf1208())x.fillStyle='#123f3a'; /* v1208 FPS flat cave mouth */
+  else{const g=x.createRadialGradient(1024,540,12,1024,540,190);
   g.addColorStop(0,'#65d9bd');g.addColorStop(.48,'#123f3a');g.addColorStop(1,'#050d12');
-  x.fillStyle=g;x.beginPath();
+  x.fillStyle=g}x.beginPath();
   x.moveTo(872,642);x.quadraticCurveTo(888,452,1024,420);
   x.quadraticCurveTo(1160,452,1176,642);x.closePath();x.fill();
   x.fillStyle='rgba(190,255,225,.92)';
@@ -8640,27 +8656,130 @@ function caveMouth64(){const inside=Math.abs(hero.x-1024)<150&&hero.y>430&&hero.
     x.beginPath();x.ellipse(1024-Math.cos(a)*252,560-Math.sin(a)*196,22,9,a,0,7);x.fill()}
   if(inside)label(1024,300,'🕳️ غار نورانی قارچ‌های غول‌پیکر','#d9ffe9',20,true);
  }}}
-const MUSH64=[[330,520,1],[1710,520,.95],[400,1640,1],[1640,1640,.95]];
-const CRY64=[[520,1160,.85],[1540,900,.85],[520,620,.85]];
+/* v1208 Glowing Mushroom Forest glowing cave main environment:
+   cave maze walls with alternating east/west/east gaps, cave
+   mouth and both glowing pools kept; cave-farers camp,
+   pool-keepers ruins, cave-mouth shrine and pool watch hut,
+   dense glowing mushrooms, willows, root rocks, glow
+   crystals, lanterns and vents as separate depth entities
+   with foundation, contact shadow and exact footprint.
+   Maze gap centres, cave-mouth centre and branch-path
+   centres stay open; walls, pools, mouth sides, vents and
+   landmarks closed. Detail/particles view only for FPS. */
 const POOL64=[[520,960,104],[1540,620,96]];
+function richCaveDetail1208(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1208 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1300,1600],[1600,1460],[1600,1325]]);
+  ashPathStones(cam,[[1600,1180],[1200,1180],[800,1180],[430,1080],[430,900]]);
+  ashPathStones(cam,[[430,880],[900,880],[1400,880],[1600,800],[1600,700],[1350,660],[1024,660]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[360,620]]);
+  ashPathStones(cam,[[1690,620]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+761,gy/s+767),px=gx+26+h*92,py=gy+28+hash(gy,gx+449)*86;
+    if(CAVE64.some(w=>px>w[0]-30&&px<w[2]+30&&py>w[1]-30&&py<w[3]+30))continue; /* cave walls own their bands */
+    if(POOL64.some(q=>dist(px,py,q[0],q[1])<150))continue; /* pools own their water */
+    if(px>680&&px<1370&&py>300&&py<690)continue; /* cave mouth owns the north centre */
+    if(h<.30){x.fillStyle='rgba(72,150,116,.55)';x.beginPath();
+      x.ellipse(px,py,64,23,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(190,255,225,.7)';x.lineWidth=2.6;
+      x.beginPath();x.ellipse(px,py-4,46,14,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+8;
+        x.fillStyle='#e4d8b8';x.fillRect(mx-3,my-14-k%2*6,6,14+k%2*6);
+        x.fillStyle=k%2?'#35c9a7':'#8d6be8';x.beginPath();
+        x.ellipse(mx,my-16-k%2*6,13,6,0,Math.PI,0);x.fill();
+        x.fillStyle='rgba(245,255,248,.92)';x.beginPath();
+        x.arc(mx-4,my-20-k%2*6,2.4,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(105,201,111,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(42,92,72,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#40544a':'#4d6254';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='#2c2119';x.lineWidth=5;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(101,217,189,.95)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(234,255,244,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(170,255,225,.6)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* cave motes, view only */
+    const px=vx+((hash(k,773)*cam.viewW+T*(40+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,787)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(190,255,225,.55)':'rgba(226,212,255,.9)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const MUSH1208=[[220,300,.9],[620,240,.8],[1420,240,.85],[1880,300,.9],
+ [240,620,.8],[1880,760,.8],[240,1180,.7],[1830,1180,.7],
+ [240,880,.65],[1830,880,.65],[700,1180,.65],[1350,1180,.65],
+ [700,880,.6],[1350,880,.6],[220,1420,.75],[1830,1420,.75],
+ [220,1520,.85],[1880,1520,.85],[360,1840,.8],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],
+ [700,1760,.6],[1350,1760,.6]];
+const WILLOWS1208=[[180,1040,.75],[1880,1040,.75],[620,360,.7],
+ [1420,360,.7],[180,1320,.7],[1880,1320,.7]];
+const ROCKS1208=[[300,820,.6],[1740,820,.6],[300,1260,.6],[1740,1260,.6],
+ [900,1840,.55],[1160,1840,.55],[760,240,.55],[1290,240,.55],
+ [420,700,.55],[1630,700,.6],[640,1760,.5],[1410,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1208=[[900,1700],[1150,1700],[1450,1460],[1750,1460],
+ [1750,1180],[1450,1180],[980,1240],[300,1040],[300,880],[760,880],
+ [1450,880],[1750,760]];
+const CRYSTALS1208=[[620,1480,.95],[1428,1480,.9],[340,560,.85],
+ [1750,560,.85],[360,1120,.7],[1750,1120,.7],[640,820,.8],[1410,820,.8]];
+const CRATE1208=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const VENTS1208=[[620,1400,2.2],[1450,1400,4.1],[620,620,1.3],[1500,900,5.2]];
 AREAS.z6_4={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
   for(const w of CAVE64)if(px>w[0]&&px<w[2]&&py>w[1]&&py<w[3])return true;
   if(px>716&&px<1332&&py>330&&py<650&&Math.abs(px-1024)>104)return true;
-  for(const p of POOL64)if(dist(px,py,p[0],p[1])<p[2]*.82)return true;
-  for(const t of MUSH64)if(dist(px,py,t[0],t[1])<40*t[2])return true;
-  for(const c of CRY64)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const q of POOL64)if(dist(px,py,q[0],q[1])<q[2]*.82)return true;
+  for(const t of MUSH1208)if(dist(px,py,t[0],t[1])<40*t[2])return true;
+  for(const t of WILLOWS1208)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1208)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1208)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1208)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const v of VENTS1208)if(dist(px,py,v[0],v[1])<46)return true;
+  for(const c of CRATE1208)if(dist(px,py,c[0],c[1])<58)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>150&&py<514)return true; /* watch hut, clear of east pool */
   return false},
- draw(cam,ents){groundGen(cam,'#223a31','rgba(64,138,106,.5)','rgba(36,82,64,.58)',null);
-  sporeDrift(cam,64);
+ draw(cam,ents){groundGen(cam,'#223a31','rgba(64,138,106,.5)','rgba(36,82,64,.58)',
+    (px,py)=>py<1390); /* maze route stones below, never through walls */
+  richCaveDetail1208(cam);sporeDrift(cam,64);
   CAVE64.forEach(w=>ents.push(caveWall(w)));
-  POOL64.forEach((p,k)=>ents.push(glowPool64(p[0],p[1],p[2],k*2.3)));
-  ents.push(caveMouth64(),sporeVent(1540,1480,3.7),
-    signPost(900,1460,'بیشهٔ قارچ‌های غول‌پیکر — شکاف غار ↑'),
-    signPost(1510,1180,'غار نورانی ↖'));
-  MUSH64.forEach((t,k)=>ents.push(glowMushroom(t[0],t[1],t[2],k*3.1+9)));
-  CRY64.forEach((c,k)=>ents.push(glowCrystal(c[0],c[1],c[2],k*2.4+11)));
+  POOL64.forEach((q,k)=>ents.push(glowPool64(q[0],q[1],q[2],k*2.3)));
+  ents.push(caveMouth64(),
+    signPost(900,1460,'غار نورانی — از شکاف‌های دیوار رد شو ↑'),
+    signPost(1600,1460,'شکاف شرقی غار ↑'),
+    signPost(360,1040,'شکاف غربی غار ↑'),
+    signPost(760,1760,'اردوگاه غارروان ←'),
+    signPost(1240,1760,'ویرانهٔ برکه‌بانان →'),
+    signPost(360,620,'زیارتگاه دهانهٔ غار ↑'),
+    signPost(1690,620,'کلبهٔ دیده‌بانی برکهٔ نورانی ↑'));
+  MUSH1208.forEach((t,k)=>ents.push(glowMushroom(t[0],t[1],t[2],k*1.37+721)));
+  WILLOWS1208.forEach((t,k)=>ents.push(willow(t[0],t[1],t[2],k*2.3+37)));
+  ROCKS1208.forEach((r,k)=>ents.push(rootRock(r[0],r[1],r[2],k+731)));
+  CRYSTALS1208.forEach((c,k)=>ents.push(glowCrystal(c[0],c[1],c[2],k*2.5+43)));
+  LANTERNS1208.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+169)));
+  VENTS1208.forEach(v=>ents.push(sporeVent(v[0],v[1],v[2])));
+  CRATE1208.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  ents.push(sporeCamp1205('⛺ اردوگاه غارروان'),
+    sporeRuins1205('🏛 ویرانهٔ برکه‌بانان'),
+    sporeShrine1205('✦ زیارتگاه دهانهٔ غار'),
+    sporeWatch1205('🛖 کلبهٔ دیده‌بانی برکهٔ نورانی',-90));
  }};
 const WALL65=[[220,760,760,820],[1288,760,1828,820],[220,1300,700,1360],[1348,1300,1828,1360]];
 function mushroomWall(w){return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
@@ -10649,10 +10768,12 @@ drawRegionScene=function(cam){
   ents.push({y:BOSS_ROOM_POS.mini[1],x:BOSS_ROOM_POS.mini[0],
     f:()=>drawBossGateDoor(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],
       '🚪 اتاق مینی‌باس','#c07aff')});
-  for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil)
+  const inView1208=(px,py)=>px>cam.x-cam.viewW/2-260&&px<cam.x+cam.viewW/2+260&&
+    py>cam.y-cam.viewH/2-300&&py<cam.y+cam.viewH/2+220; /* v1208 FPS: cull actors before closure creation */
+  for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil&&inView1208(e.x,e.y))
     ents.push({y:e.y,x:e.x,actor1193:true,f:()=>drawLivingMonster(e)});
-  for(const n of placeNpcs())ents.push({y:n.y,x:n.x,actor1193:true,f:()=>drawNpc(n)});
-  for(const rp of remotePlayers.values())if(rp.scene===scene)
+  for(const n of placeNpcs())if(inView1208(n.x,n.y))ents.push({y:n.y,x:n.x,actor1193:true,f:()=>drawNpc(n)});
+  for(const rp of remotePlayers.values())if(rp.scene===scene&&inView1208(rp.x,rp.y))
     ents.push({y:rp.y,x:rp.x,actor1193:true,f:()=>drawRemotePlayer(rp)});
   ents.push({y:hero.y+120,x:hero.x,actor1193:true,f:()=>{drawHeroRing();drawHero(1)}});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,actor1193:true,f:drawCompanion});

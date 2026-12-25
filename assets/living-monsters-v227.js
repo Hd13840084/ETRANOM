@@ -230,6 +230,19 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,1090],[1640,1090],[850,500],[1200,500],[700,400],[1350,400]];
         const home1207=homes1207[i%homes1207.length];
         cx=home1207[0];cy=home1207[1]}}
+    if(r===6&&zi===4){/* v1208 Glowing Cave homes: spore snake
+        lives in the glowing pools away from the maze gaps, the
+        rest on open maze corridors, cave-mouth sides and
+        entrance, never walls, pools, mouth sides, mushrooms,
+        willows, rocks, crystals, vents or landmarks */
+      if(slot===5){const pool1208=[[520,960],[1540,620]];
+        const homePool1208=pool1208[Math.floor(i/8)%pool1208.length];
+        cx=homePool1208[0];cy=homePool1208[1]}
+      else{const homes1208=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [1600,1180],[850,1180],[300,900],[850,900],[1600,880],
+        [700,620],[1400,620]];
+        const home1208=homes1208[i%homes1208.length];
+        cx=home1208[0];cy=home1208[1]}}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
@@ -249,13 +262,16 @@ function moveLiving(e,tx,ty,sp,dt){
     (scene==='z4_3'&&e.slot===0)||
     (scene==='z5_3'&&e.slot===0)||
     (scene==='z6_2'&&e.slot===1)||
-    (scene==='z6_3'&&(e.slot===0||e.slot===2)); /* v1207 fish/eel in the black river */
+    (scene==='z6_3'&&(e.slot===0||e.slot===2))||
+    (scene==='z6_4'&&e.slot===5); /* v1208 spore snake in the glowing pools */
   if(aquatic1183){ty=scene==='z6_3'?Math.max(1150,Math.min(1240,ty)):(scene==='z4_3'||scene==='z6_2')?Math.max(720,Math.min(1180,ty))
       :Math.max(925,Math.min(1175,ty));
     tx=Math.max(240,Math.min(1808,tx));
     if(scene==='z4_1')tx=e.homeX<1024?Math.min(tx,900):Math.max(tx,1150);
     if(scene==='z5_3'||scene==='z6_2')tx=e.homeX<1024?Math.min(tx,760):Math.max(tx,1290);
-    if(scene==='z6_3')tx=e.homeX<1360?Math.min(tx,1240):Math.max(tx,1480)} /* v1207 aquatic stays off the root bridge */
+    if(scene==='z6_3')tx=e.homeX<1360?Math.min(tx,1240):Math.max(tx,1480);
+    if(scene==='z6_4'){tx=Math.max(e.homeX-58,Math.min(e.homeX+58,tx));
+      ty=Math.max(e.homeY-30,Math.min(e.homeY+30,ty))}} /* v1208 pool snake stays in its own pool */
   const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
   let dx=(tx-e.x)/d,dy=(ty-e.y)/d;
   /* v1180 live eel/fish on grass, monsters in river/fire/gate:
@@ -267,7 +283,7 @@ function moveLiving(e,tx,ty,sp,dt){
   for(const a of[0,.7,-.7,1.3,-1.3]){const c=Math.cos(a),s=Math.sin(a),rx=dx*c-dy*s,ry=dx*s+dy*c;
     const nx=e.x+rx*54,ny=e.y+ry*54;
     if(!livingSolid(nx,ny)&&(!area1180||inSolid1180||
-       (aquatic1183&&ny>640&&ny<1260)||!area1180.solids(nx,ny))){
+       (aquatic1183&&((ny>640&&ny<1260)||scene==='z6_4'))||!area1180.solids(nx,ny))){
       e.x+=rx*sp*dt;e.y+=ry*sp*dt;e.dir=rx>=0?1:-1;
       e.phase+=sp*dt/96;return false /* v1193 stride-matched cadence, no sliding */}}
   return false}
@@ -279,7 +295,10 @@ function startLivingBattle(e,pack){if(battle||panelOpen||Date.now()<livingCooldo
   if(mates.length&&battle)battle.log.push(fa(mates.length+1)+' هیولای هم‌گله وارد نبرد شدند: '+e.def.name+' و '+mates.map(m=>m.def.name).join('، ')+' — جان و حمله گله بیشتر است.')}
 function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||panelOpen||authOpen)return;
   const list=spawnLiving(i.r,i.zi),now=Date.now();
-  for(let pass1193=0;pass1193<((typeof perfScale!=='undefined'&&perfScale<.62)?1:2);pass1193++) /* v1199 FPS: separation O(n^2) passes adapt to perf */
+  const sep1208=typeof perfScale==='undefined'||perfScale>=.62||
+    now-(updateLiving._sep1208||0)>=90; /* v1208 live FPS7-8: O(n^2) separation ran every sim substep */
+  if(sep1208)updateLiving._sep1208=now;
+  for(let pass1193=0;sep1208&&pass1193<((typeof perfScale!=='undefined'&&perfScale<.62)?1:2);pass1193++) /* v1199 FPS: separation O(n^2) passes adapt to perf */
   for(let a1189=0;a1189<list.length;a1189++)for(let b1189=a1189+1;b1189<list.length;b1189++){
     const ea=list[a1189],eb=list[b1189];if(ea.deadUntil||eb.deadUntil)continue;
     let dd=dist(ea.x,ea.y,eb.x,eb.y);
@@ -309,7 +328,9 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
          !(scene==='z1_4'&&e.slot<3&&py>880&&py<1220)&&
          !(scene==='z4_3'&&e.slot===0&&py>656&&py<1244)&&
          !(scene==='z6_2'&&e.slot===1&&py>650&&py<1230)&&
-         !(scene==='z6_3'&&(e.slot===0||e.slot===2)&&py>1132&&py<1258)); /* v1207 fish/eel roam the river */
+         !(scene==='z6_3'&&(e.slot===0||e.slot===2)&&py>1132&&py<1258)&&
+         !(scene==='z6_4'&&e.slot===5&&
+           ((px-520)**2+(py-960)**2<85**2||(px-1540)**2+(py-620)**2<79**2))); /* v1208 pool snake roams its pool */
       e.tx=e.homeX+(Math.random()-.5)*520;e.ty=e.homeY+(Math.random()-.5)*380;for(let k=0;k<12&&bad1185(e.tx,e.ty);k++){e.tx=e.homeX+(Math.random()-.5)*360;e.ty=e.homeY+(Math.random()-.5)*260}if(bad1185(e.tx,e.ty)){e.tx=e.homeX;e.ty=e.homeY}} /* v1185 roam target open vs area solids too: ravine/pools/landmarks never swallow monsters */
     if(e.state==='roam'&&e.tx!==undefined)moveLiving(e,e.tx,e.ty,e.speed,dt)}}
 /* v1201 live forced battle while opening the map (HP 65->54):
