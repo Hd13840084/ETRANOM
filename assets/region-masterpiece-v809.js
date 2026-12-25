@@ -48,13 +48,15 @@
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     if(!plateReady(img)){x.fillStyle=bg;
       x.fillRect(vx,vy,cam.viewW,cam.viewH);return}
-    /* v1227 live v1226 FPS1-16: bg only in margins outside the
-       plate, never a full-view fill under the plate blit */
-    x.fillStyle=bg;
-    if(vx<0)x.fillRect(vx,vy,-vx,cam.viewH);
-    if(vx+cam.viewW>2048)x.fillRect(2048,vy,vx+cam.viewW-2048,cam.viewH);
-    if(vy<0)x.fillRect(vx,vy,cam.viewW,-vy);
-    if(vy+cam.viewH>2027)x.fillRect(vx,2027,cam.viewW,vy+cam.viewH-2027);
+    /* v1243 live dark right edge band: margins are the plate's
+       own edge pixels stretched, never a dark flat band; no
+       full-view fill under the plate (FPS) */
+    const _cg1243=cachedGround(img,1);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+    if(vx<0)x.drawImage(_cg1243,0,Math.max(0,vy),3,Math.min(2027,vy+cam.viewH)-Math.max(0,vy),vx,vy,-vx,cam.viewH);
+    if(vx+cam.viewW>2048)x.drawImage(_cg1243,2045,Math.max(0,vy),3,Math.min(2027,vy+cam.viewH)-Math.max(0,vy),2048,vy,vx+cam.viewW-2048,cam.viewH);
+    if(vy<0)x.drawImage(_cg1243,Math.max(0,vx),0,Math.min(2048,vx+cam.viewW)-Math.max(0,vx),3,vx,vy,cam.viewW,-vy);
+    if(vy+cam.viewH>2027)x.drawImage(_cg1243,Math.max(0,vx),2024,Math.min(2048,vx+cam.viewW)-Math.max(0,vx),3,vx,2027,cam.viewW,vy+cam.viewH-2027);
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(2048,vx+cam.viewW),
           iy1=Math.min(2027,vy+cam.viewH);
@@ -260,6 +262,36 @@
       regionPlateFor('z'+b.r+'_'+b.zi,'high'),'zone',cam),
       typeof envDepthEntities==='function'?envDepthEntities(cam):[]),cam); /* v851 boss props drawn, collision matches */
   };
+  /* v1243 live hero overlaps tree/root: collision now matches
+     the painted plate pieces themselves (arch/root pillars,
+     tent bodies, tall trunk bases, centre fire basin), opening
+     centres and paths around stay open. */
+  function plateSolid1243(px,py,sceneName){
+    const kind=/^z/.test(sceneName||scene||'')?'zone':'hub';
+    for(const p of DEPTH[kind]){
+      const dx=p[0]*SX,dy=p[1]*SY,dw=(p[2]-p[0])*SX,dh=(p[3]-p[1])*SY;
+      const base=p[4];
+      if(p[5]==='arch'){
+        const pw=dw*.24;
+        if(py>base-dh*.38&&py<base+6&&
+           ((px>dx&&px<dx+pw)||(px>dx+dw-pw&&px<dx+dw)))return true;
+      }else if(p[5]==='tent'){
+        if(px>dx+dw*.16&&px<dx+dw*.84&&
+           py>base-dh*.34&&py<base+6)return true;
+      }else{ /* tall: trunk/landmark base only, walk behind/around */
+        if(Math.abs(px-(dx+dw/2))<dw*.13&&
+           py>base-dh*.30&&py<base+6)return true;
+      }
+    }
+    const fx=1024,fy=kind==='hub'?933:911;
+    if(((px-fx)/104)**2+((py-fy)/58)**2<1)return true;
+    return false}
+  window.__plateSolid1243=plateSolid1243;
+  const prevSolid809=solidAt;
+  solidAt=function(px,py){
+    if(typeof scene==='string'&&/^r([1-9]|10)$/.test(scene)&&
+       plateSolid1243(px,py,scene))return true;
+    return prevSolid809(px,py)};
   window.__regionMasterpiece809={regions:10,hubs:10,areas:50,
     bossRooms:60,exactPlateGround:true,separateLivingEntities:true,
     darkAtlas:false,greyRectangles:false,duplicateEnvProps:false,

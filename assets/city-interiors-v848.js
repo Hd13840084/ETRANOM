@@ -79,7 +79,19 @@
         g.drawImage(im,0,0,z.w,1760);
       }
     }
-    x.drawImage(backCanvas862,0,0);
+    /* v1243 camera crop only + backdrop margins: no full-room
+       blit, no dark edge bands, FPS */
+    const vb=typeof viewBox!=='undefined'&&viewBox?viewBox:
+      {x0:0,y0:0,x1:z.w,y1:1760};
+    x.fillStyle='#241a12';
+    x.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0);
+    if(plateReady(im)){
+      x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+      x.drawImage(im,vb.x0-8,vb.y0-8,vb.x1-vb.x0+16,vb.y1-vb.y0+16);
+      x.imageSmoothingQuality='high'}
+    const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
+    const sw=Math.min(z.w,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
+    if(sw>0&&sh>0)x.drawImage(backCanvas862,sx,sy,sw,sh,sx,sy,sw,sh);
   }
   const depthCache862=new Map();
   function depthPiece862(b,r){
@@ -122,8 +134,7 @@
     const b=curB;
     if(!b||b.settlement||!GEO11[b.id])return prevDrawInterior862();
     const L=layout862(b),z=L.z;ensureOpen862(b);
-    x.fillStyle='#120d18';x.fillRect(-520,-520,2448,2800);
-    drawBack862(b,L);
+    drawBack862(b,L); /* v1243 no huge dark fill */
     const inY=y=>!viewBox||(y>viewBox.y0-80&&y<viewBox.y1+80);
     if(inY(120))label(z.cx,120,b.icon+' '+b.npc+' — '+b.name,b.acc,24,true);
     const row=B.indexOf(b),base=row*19;

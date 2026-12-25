@@ -75,6 +75,7 @@ label=function(px,py,text,acc,size,noStack){
             sessionStorage.setItem(k,String(Date.now()))}catch(e){}
           const u=new URL(location.href);
           u.searchParams.set('cb',String(Date.now()));
+          if(window.__flushPos1243)window.__flushPos1243(); /* v1243 exact place before version reload */
           location.replace(u.toString());
         }else if(checks<60)setTimeout(check,1200) /* v1200 badge reload sooner once deployed */; /* v1199 deploy can lag minutes: re-check server, badge stays honest meanwhile */
       }).catch(()=>{if(checks<60)setTimeout(check,1200) /* v1200 badge reload sooner once deployed */});

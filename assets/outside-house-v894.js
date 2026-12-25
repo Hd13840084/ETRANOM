@@ -256,7 +256,14 @@
     const b=curB;
     if(!b||b.id!==ID894)return prevDrawInterior894();
     const L=layout894(b.type),im=plate894(b.type);
-    x.fillStyle='#120d18';x.fillRect(-520,-520,2448,2800);
+    {const vb0=typeof viewBox!=='undefined'&&viewBox?viewBox:
+      {x0:0,y0:0,x1:1408,y1:1760};
+     x.fillStyle='#241a12';
+     x.fillRect(vb0.x0,vb0.y0,vb0.x1-vb0.x0,vb0.y1-vb0.y0);
+     if(im){x.imageSmoothingEnabled=true;
+       x.imageSmoothingQuality='medium';
+       x.drawImage(im,vb0.x0-8,vb0.y0-8,vb0.x1-vb0.x0+16,
+         vb0.y1-vb0.y0+16)}} /* v1243 backdrop margins, no dark bands */
     if(im){
       /* direct camera crop of the own plate, no full-room canvas
          copy per frame (FPS), never stretched */

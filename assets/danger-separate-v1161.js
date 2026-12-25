@@ -13188,6 +13188,8 @@ solidAt=function(px,py){
   if(px<64||px>1984||py<240||py>1980)return true; /* v1241 item10: danger map bounds solid, hero cannot walk off plate edge into void (gate y410, entrance y~1760 stay open) */
   if(dist(px,py,BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1])<54)
     return true; /* v1180 hero never stands on mini-boss gate roof */
+  if(window.__plateSolid1243&&window.__plateSolid1243(px,py,scene))
+    return true; /* v1243 painted tree/root/tent/fire footprint */
   if(Math.abs(px-1024)<70&&py>360&&py<1740)return false;
   /* v1222 painted main path/bridge centre corridor open every
      area; separate traversal solids beside it stay closed, and

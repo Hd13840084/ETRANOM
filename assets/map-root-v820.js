@@ -158,14 +158,16 @@
     x.globalAlpha=alpha1039}
   function drawGround(empty,cam,mw,mh,sx,sy,bg,plate){
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
-    x.fillStyle=bg;x.fillRect(vx,vy,cam.viewW,cam.viewH);
+    /* v1243 no full-view fill under ground (FPS); margins below
+       are edge-stretched ground, never dark/flat bands */
     /* v840 until BOTH images are ready draw whichever full picture
        exists (plate has buildings baked, empty has ground): never
        flat void, never one octagon piece floating on bg. Pieces
        join only when both are ready (see drawCity/drawSettlement). */
     const src=plateReady(empty)?empty:
       (plate&&plateReady(plate)?plate:null);
-    if(!src){/* v1180 rich loading ground, never flat green empty */
+    if(!src){x.fillStyle=bg;x.fillRect(vx,vy,cam.viewW,cam.viewH);
+      /* v1180 rich loading ground, never flat green empty */
       for(let gy=Math.floor(vy/150)*150;gy<vy+cam.viewH+150;gy+=150)
        for(let gx=Math.floor(vx/150)*150;gx<vx+cam.viewW+150;gx+=150){
         const h=Math.abs(Math.sin(gx*.013+gy*.017));
@@ -192,6 +194,11 @@
         drawGround._map1042.delete(drawGround._map1042.keys().next().value)}
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(mw,vx+cam.viewW),iy1=Math.min(mh,vy+cam.viewH);
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+    if(vx<0)x.drawImage(ground1042,0,iy0,3,iy1-iy0,vx,vy,-vx,cam.viewH);
+    if(vx+cam.viewW>mw)x.drawImage(ground1042,mw-3,iy0,3,iy1-iy0,mw,vy,vx+cam.viewW-mw,cam.viewH);
+    if(vy<0)x.drawImage(ground1042,ix0,0,ix1-ix0,3,vx,vy,cam.viewW,-vy);
+    if(vy+cam.viewH>mh)x.drawImage(ground1042,ix0,mh-3,ix1-ix0,3,vx,mh,cam.viewW,vy+cam.viewH-mh);
     x.imageSmoothingEnabled=false;
     if(ix1>ix0&&iy1>iy0)
       x.drawImage(ground1042,ix0,iy0,ix1-ix0,iy1-iy0,

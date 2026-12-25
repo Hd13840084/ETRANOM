@@ -178,17 +178,54 @@
       geo:GEO16[b.id]||null,exit:[px861((GEO16[b.id]||{}).exitU||.5),1668]};
     layoutCache721[b.id]=L;return L;
   }
+  /* v1243 item12 alive interiors: keeper works a safe loop around
+     his own station and the guest walks a wider two-axis loop.
+     Route amplitude is measured once per building against THIS
+     room's furniture footprints, so neither ever stands on a
+     table/shelf or blocks the exit corridor. */
+  function furnitureSolid1243(px,py,b){
+    const L=layout721(b),geo=L.geo;
+    if(px<70||px>1338||py<290||py>1640)return true;
+    if(py>1620&&Math.abs(px-L.exit[0])<84)return true; /* door itself only */
+    if(geo){const u=px/1408,v=py/1760;
+      for(const r of geo.solids){const fy=r[3]-(r[3]-r[1])*.42;
+        if(u>r[0]+.02&&u<r[2]-.02&&v>fy&&v<r[3]+.02)return true}}
+    return false}
+  const routeCache1243={};
+  function route1243(b,who,base,maxX,maxY){
+    const key=b.id+'|'+who;
+    if(routeCache1243[key])return routeCache1243[key];
+    let best=[0,0];
+    for(const ax of[maxX,maxX*.75,maxX*.5,maxX*.3,0])
+      for(const ay of[maxY,maxY*.6,maxY*.3,0]){
+        let ok=true;
+        for(let k=0;k<32&&ok;k++){const a=k/32*Math.PI*2;
+          if(furnitureSolid1243(base[0]+Math.cos(a)*ax,
+             base[1]+Math.sin(a)*ay,b))ok=false}
+        if(ok&&(ax+ay)>(best[0]+best[1]))best=[ax,ay]}
+    routeCache1243[key]=best;return best}
+  function keeperPos1243(b){
+    const L=layout721(b),idx=Math.max(0,ALL_B.findIndex(v=>v.id===b.id));
+    const amp=route1243(b,'keeper',L.keeper,84,36);
+    const a=T*.42+idx*.9;
+    const vx=-Math.sin(a)*amp[0];
+    return{x:L.keeper[0]+Math.cos(a)*amp[0],
+      y:L.keeper[1]+Math.sin(a)*amp[1],
+      dir:vx>=0?1:-1,walking:Math.abs(vx)>14,phase:a*amp[0]/170,idx,amp}}
   function guestPos721(b){
-    const z=indoorSize(),idx=Math.max(0,ALL_B.findIndex(v=>v.id===b.id));
-    const cyc=(T*.085+idx*.19)%1;
-    const travel=cyc<.4?ease(cyc/.4):cyc<.58?1:1-ease((cyc-.58)/.42);
-    const gb=layout721(b).guest;return{x:gb[0]+(travel-.5)*110,y:gb[1],
-      dir:cyc<.5?1:-1,walking:cyc<.4||cyc>=.58,travel,idx};
+    const idx=Math.max(0,ALL_B.findIndex(v=>v.id===b.id));
+    const gb=layout721(b).guest;
+    const amp=route1243(b,'guest',gb,150,54);
+    const a=T*.30+idx*1.37;
+    const vx=-Math.sin(a)*amp[0];
+    return{x:gb[0]+Math.cos(a)*amp[0],y:gb[1]+Math.sin(a)*amp[1],
+      dir:vx>=0?1:-1,walking:Math.abs(vx)>14,
+      travel:(Math.cos(a)+1)/2,phase:a*amp[0]/170,idx,amp};
   }
   function solid721(px,py,b){
     const L=layout721(b||curB),z=L.z,geo=L.geo;
     if(px<54||px>z.w-54||py<260||py>1732)return true; /* v883 exact city bound */
-    if(py>1600&&Math.abs(px-L.exit[0])<72){const g0=guestPos721(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<34||dist(px,py,g0.x,g0.y)<32} /* v861 exit corridor always open */
+    if(py>1600&&Math.abs(px-L.exit[0])<72){const g0=guestPos721(b||curB),k0=keeperPos1243(b||curB);return dist(px,py,k0.x,k0.y)<34||dist(px,py,g0.x,g0.y)<32} /* v861 exit corridor always open */
     if(py>1640)return true;
     if(geo){
       const u=px/1408,v=(py-PLATE_Y861)/PLATE_H861;
@@ -197,8 +234,8 @@
         if(u>r[0]+.012&&u<r[2]-.012&&v>fy&&v<r[3]+.012)return true;
       }
     }else if(py<800)return true;
-    const g=guestPos721(b||curB);
-    return dist(px,py,L.keeper[0],L.keeper[1])<34||dist(px,py,g.x,g.y)<32;
+    const g=guestPos721(b||curB),k=keeperPos1243(b||curB);
+    return dist(px,py,k.x,k.y)<34||dist(px,py,g.x,g.y)<32;
   }
   const cleanCache721=new Map();
   function cleanPiece721(name){
@@ -262,17 +299,27 @@
   }
   function drawBack721(b,L){
     const z=L.z,im=roomPlate863(b),id=L.id;
-    if(im){ /* v1174 own-room backdrop fills the isometric void
-       corners (was flat near-black); exact plate over it, nothing
-       over the plate itself */
+    if(im){ /* v1243 backdrop covers the whole camera view (no
+       dark edge bands) and the plate blits only the camera crop
+       (FPS), exact pixels over it, nothing over the plate */
+      const vb=typeof viewBox!=='undefined'&&viewBox?viewBox:
+        {x0:0,y0:0,x1:z.w,y1:1760};
       x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-      x.drawImage(backdrop1174(b,im),-160,-200,z.w+320,2160);
-      x.drawImage(im,0,0,z.w,1760);
+      x.drawImage(backdrop1174(b,im),vb.x0-8,vb.y0-8,
+        vb.x1-vb.x0+16,vb.y1-vb.y0+16);
+      const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
+      const sw=Math.min(z.w,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
+      x.imageSmoothingQuality='high';
+      if(sw>0&&sh>0)x.drawImage(im,sx/z.w*im.naturalWidth,
+        sy/1760*im.naturalHeight,sw/z.w*im.naturalWidth,
+        sh/1760*im.naturalHeight,sx,sy,sw,sh);
     }else{ /* plate still loading: own settlement floor/wall tones,
        never a black void */
       const gr=x.createLinearGradient(0,0,0,1760);
       gr.addColorStop(0,id.deep);gr.addColorStop(.55,id.floor);gr.addColorStop(1,id.deep);
-      x.fillStyle=gr;x.fillRect(0,0,z.w,1760);
+      const vb2=typeof viewBox!=='undefined'&&viewBox?viewBox:
+        {x0:0,y0:0,x1:z.w,y1:1760};
+      x.fillStyle=gr;x.fillRect(vb2.x0,vb2.y0,vb2.x1-vb2.x0,vb2.y1-vb2.y0);
       x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=3;
       for(let yy=760;yy<1760;yy+=92){x.beginPath();x.moveTo(0,yy);x.lineTo(z.w,yy+40);x.stroke()}
     }
@@ -286,7 +333,7 @@
     gr.addColorStop(1,'rgba('+rgb+',0)');
     x.save();x.globalCompositeOperation='lighter';x.fillStyle=gr;
     x.beginPath();x.arc(cx,cy,300*flick,0,7);x.fill();
-    for(let i=0;i<14;i++){
+    const n1243=(typeof perfScale!=='undefined'&&perfScale<.72)?6:14;for(let i=0;i<n1243;i++){ /* v1243 living glow adapts, FPS */
       const seed=(i*73+b.id.charCodeAt(2)*17)%97/97;
       const ph=(T*(kind==='ember'?.14:.07)+seed)%1;
       const px=cx+Math.sin(seed*40+T*(kind==='spark'?1.6:.7)+i)*120*(0.4+ph);
@@ -311,31 +358,34 @@
   let entered861='';
   function ensureOpen861(b){
     if(entered861===b.id)return;entered861=b.id;
-    const L=layout721(b),g=guestPos721(b),ex=L.exit[0];
+    const L=layout721(b),g=guestPos721(b),kp0=keeperPos1243(b),ex=L.exit[0];
     for(const [px,py] of [[ex,1680],[ex-130,1660],[ex+130,1660],[ex-250,1620],[ex+250,1620],[704,1680],[480,1620],[928,1620],[704,1560]])
-      if(!solid721(px,py,b)&&dist(px,py,L.keeper[0],L.keeper[1])>115&&dist(px,py,g.x,g.y)>115){hero.x=px;hero.y=py;return}
+      if(!solid721(px,py,b)&&dist(px,py,kp0.x,kp0.y)>115&&dist(px,py,g.x,g.y)>115){hero.x=px;hero.y=py;return}
   } /* v890 spawn at own exit, never overlapping keeper/guest labels */
   const _drawInterior721=drawInterior;
   drawInterior=function(){
     const b=curB;
     if(!b||!b.settlement)return _drawInterior721();
     const L=layout721(b),z=L.z,id=L.id;ensureOpen861(b);
-    x.fillStyle='#120d18';x.fillRect(-520,-520,2448,2800);
-    drawBack721(b,L);
+    drawBack721(b,L); /* v1243 no huge dark fill (FPS + edge bands) */
     const inY=y=>!viewBox||(y>viewBox.y0-80&&y<viewBox.y1+80);
     if(inY(120))label(z.cx,120,b.icon+' '+b.npc+' — '+b.name,b.acc,24,true);
     const frames=b.frames||null,kRow=frames?(SETTLE_ROW[b.npc]||0):0,base=kRow*19;
+    const kp=keeperPos1243(b);
     const keeperQ=(T*.22+ALL_B.findIndex(v=>v.id===b.id)*.37)%1;
-    const keeperF=keeperQ<.52?seqFrame([base+2,base+1],T*.55,0)
+    const keeperF=kp.walking?{idx:base+3+(Math.floor(Math.abs(kp.phase)*8)%8)}
+      :keeperQ<.52?seqFrame([base+2,base+1],T*.55,0)
       :seqFrame([base+1,base],T*.40,0);
     const gp=guestPos721(b),guestBase=((kRow+5)%11)*19;
-    const guestPhase=gp.travel*110/170;
+    const guestPhase=gp.phase;
     const guestF=gp.walking?{idx:guestBase+3+(Math.floor(guestPhase*8)%8)}:{idx:guestBase};
     const ents=[];
-    ents.push({y:L.keeper[1],f:()=>{
-      drawFrame(settlementNpcAnim,keeperF.idx,L.keeper[0],L.keeper[1],SCALE861,1,1,0,
-        Math.sin(T*.45)*.004,{cols:19,cell:160,sway:Math.sin(T*.55)*.7});
-      label(L.keeper[0],L.keeper[1]-162,
+    ents.push({y:kp.y,f:()=>{
+      drawFrame(settlementNpcAnim,keeperF.idx,kp.x,kp.y,SCALE861,kp.dir,1,0,
+        kp.walking?.012*kp.dir:Math.sin(T*.45)*.004,
+        {cols:19,cell:160,phase:kp.phase,moving:kp.walking,
+         sway:kp.walking?Math.sin(kp.phase*Math.PI*2)*kp.dir:Math.sin(T*.55)*.7});
+      label(kp.x,kp.y-162,
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
     ents.push({y:gp.y,f:()=>{
       drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,SCALE861,gp.dir,1,0,
@@ -384,19 +434,19 @@
   const _findNear721=findNear;
   findNear=function(){
     if(scene==='in'&&curB&&curB.settlement&&!entranceAnim){
-      const L=layout721(curB),g=guestPos721(curB);
+      const L=layout721(curB),g=guestPos721(curB),kp=keeperPos1243(curB);
       if((hero.y>1580&&Math.abs(hero.x-L.exit[0])<240)||dist(hero.x,hero.y,L.exit[0],1660)<210) /* v1174 south keeper/guest talk wins over exit (was exit anywhere y>1500); exit still wins at its own door */
         return{type:'exit',tx:L.exit[0],ty:1628,label:'⬇️ خروج از '+curB.name};
-      const dk=dist(hero.x,hero.y,L.keeper[0],L.keeper[1]+92);
+      const dk=dist(hero.x,hero.y,kp.x,kp.y+92);
       const dg=dist(hero.x,hero.y,g.x,g.y);
       const de=dist(hero.x,hero.y,L.exit[0],1660);
-      if(dk<230&&dk<=dg)return{type:'keeper',tx:L.keeper[0],ty:L.keeper[1]+92,
+      if(dk<230&&dk<=dg)return{type:'keeper',tx:kp.x,ty:kp.y+92,
         label:'✋ صحبت با '+curB.npc};
       if(dg<230)return{type:'guest721',tx:g.x,ty:g.y+56,
         label:'✋ صحبت با '+guestOf721(curB).name};
       if(de<300)return{type:'exit',tx:L.exit[0],ty:1628,
         label:'⬇️ خروج از '+curB.name};
-      const far=dk<=dg&&dk<=de?{type:'keeper',tx:L.keeper[0],ty:L.keeper[1]+92,
+      const far=dk<=dg&&dk<=de?{type:'keeper',tx:kp.x,ty:kp.y+92,
           label:'🚶 رفتن پیش '+curB.npc}
         :dg<=de?{type:'guest721',tx:g.x,ty:g.y+56,
           label:'🚶 رفتن پیش '+guestOf721(curB).name}
@@ -415,7 +465,7 @@
     _drawMini721();
     if(scene!=='in'||!curB||!curB.settlement)return;
     const el=document.getElementById('miniCv');if(!el)return;
-    const m=el.getContext('2d'),L=layout721(curB),z=L.z,g=guestPos721(curB);
+    const m=el.getContext('2d'),L=layout721(curB),z=L.z,g=guestPos721(curB),kp=keeperPos1243(curB);
     const X=v=>14+v/z.w*272,Y=v=>38+v/1760*184;
     m.save();m.direction='rtl';m.textAlign='center';
     m.fillStyle='rgba(20,16,24,.92)';m.fillRect(8,30,284,202);
@@ -426,7 +476,7 @@
     m.font='900 15px Vazirmatn,Tahoma';m.lineWidth=5;
     m.strokeStyle='rgba(10,8,20,.95)';
     const tag=(px,py,t,c)=>{m.strokeText(t,px,py);m.fillStyle=c;m.fillText(t,px,py)};
-    tag(X(L.keeper[0]),Y(L.keeper[1])-14,curB.npc,'#ffe9a8');
+    tag(X(kp.x),Y(kp.y)-14,curB.npc,'#ffe9a8');
     tag(X(g.x),Y(g.y)-16,guestOf721(curB).name,'#e6d7ff');
     m.fillStyle='rgba(122,255,168,.9)';
     m.fillRect(X(L.exit[0]-90),Y(1628),X(L.exit[0]+90)-X(L.exit[0]-90),10);
@@ -438,5 +488,5 @@
   };
   window.__settlementInteriors721={applied:true,living1174:Object.keys(LIVE1174).length,ownPlateWarm1174:true,pacedPreload1174:true,backdrop1174:true,cleanExtraction847:true,distinct16v853:true,trulyDistinct16v856:true,rootFix858:true,aspectPreserved858:true,preload858:true,sharedFallbackDeleted858:true,geometry861:true,fullRoomGeometry883:true,directDepth883:true,animalOpenFloor883:true,fastExit883:true,cityMethod863:true,ownPlate863:true,gradientCoverDeleted863:true,plateY861:PLATE_Y861,scale861:SCALE861,geo16:GEO16,floor861:FLOOR861,room16:Object.keys(ROOM16).length,fullWallFloor854:true,heroRingDepth854:true,perBuildingCounterKeeperGuest:true,buildings:16,pieces:Object.keys(P).length,
     identities:['grainfield','rootwood','ironhollow'],flatPhotosDeleted:true,
-    richCityV291Applied:false,layout:layout721,solid:solid721,guestPos:guestPos721};
+    richCityV291Applied:false,layout:layout721,solid:solid721,guestPos:guestPos721,keeperPos:keeperPos1243,aliveRoutes1243:true,ownPlateFirstFrame1243:true,edgeBackdrop1243:true};
 })();
