@@ -5452,6 +5452,10 @@ v1022 Eron bridges still warped/unnatural, too few,
     try{
       if(typeof localStorage==='undefined'||!rec||!rec.id)
         return false;
+      /* v1074 never resurrect a journal record a fresh
+         start in another tab just cleared */
+      if(typeof staleFresh1074==='function'&&
+         staleFresh1074(rec.uid))return false;
       localStorage.setItem(pendKey1064(rec.id),
         JSON.stringify(rec));
       return true;
@@ -5518,6 +5522,40 @@ v1022 Eron bridges still warped/unnatural, too few,
     return typeof currentUser!=='undefined'&&currentUser?
       currentUser.id:null;
   }
+  /* v1074 stale-tab pending-confirm invalidation: v1073
+     blocked a stale tab's saves/taps, but its queued
+     confirms still resumed on the 5s watcher/focus/online
+     and its claim confirm loop kept retrying -- after a
+     fresh start in another tab deleted the hero, the stale
+     tab could still land a plot/market/carpenter confirm
+     for the deleted hero, and journal writes could
+     resurrect records the fresh start had just cleared.
+     Every resume/RPC/journal write now checks the same
+     account-bound fresh-start record against this tab's
+     boot; a stale tab stops silently and reloads into
+     hero creation. The reloaded/new tab boots after the
+     record and confirms normally. */
+  const boot1074=Date.now();
+  function staleFresh1074(uid){
+    try{
+      if(typeof localStorage==='undefined')return false;
+      const v=JSON.parse(localStorage.getItem(
+        'etranom-fresh-start-1073')||'null');
+      const u=uid||pendUid1062();
+      return !!(v&&u&&v.uid===u&&v.at>boot1074);
+    }catch(e){return false}
+  }
+  function invalidateFresh1074(uid){
+    if(!staleFresh1074(uid))return false;
+    if(typeof window!=='undefined'){
+      window.__etranomFreshStart=true;
+      try{if(typeof location!=='undefined'&&location.reload)
+        location.reload()}catch(e){}
+    }
+    return true;
+  }
+  if(typeof window!=='undefined')
+    window.__staleFresh1074=staleFresh1074;
   function pendHoldLock1064(id){
     try{
       if(typeof navigator==='undefined'||!navigator.locks||
@@ -5662,6 +5700,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         window.__etranomFreshStart||
         (window.__accountTransitionActive1072&&
          window.__accountTransitionActive1072())))return;
+    if(invalidateFresh1074())return; /* v1074 */
     const uid=pendUid1062();
     if(!uid||typeof currentUser==='undefined'||!currentUser)
       return;
@@ -5682,8 +5721,10 @@ v1022 Eron bridges still warped/unnatural, too few,
         async list=>{
           for(const r of list){
             if(pendUid1062()!==uid)return;
+            if(invalidateFresh1074(uid))return; /* v1074 */
             const claimed=await pendClaim1064(r);
             if(!claimed)continue; /* another tab sends it */
+            if(invalidateFresh1074(uid))return; /* v1074 */
             pendActive1062.add(r.id);
             try{await pendHandlers1062[r.kind](claimed)}
             catch(e){}
@@ -5750,6 +5791,9 @@ v1022 Eron bridges still warped/unnatural, too few,
         window.__etranomFreshStart||
         (window.__accountTransitionActive1072&&
          window.__accountTransitionActive1072())))
+      throw tagErr1061(
+        new Error('session refresh pending'),false);
+    if(invalidateFresh1074()) /* v1074 deleted hero confirm */
       throw tagErr1061(
         new Error('session refresh pending'),false);
     const tok=token1044();
@@ -6095,6 +6139,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(delay1055)await wait1044(delay1055);
         if(typeof currentUser==='undefined'||!currentUser||
            currentUser.id!==uid)return;
+        if(invalidateFresh1074(uid))return; /* v1074 */
         try{
           if(!token1044()&&window.__etranomRefresh1030)
             await Promise.race([window.__etranomRefresh1030()
@@ -6275,6 +6320,7 @@ v1022 Eron bridges still warped/unnatural, too few,
   function resume1044(){
     try{
       if(window.__etranomFreshStart)return;
+      if(invalidateFresh1074())return; /* v1074 */
       const raw=localStorage.getItem(PEND1044);
       if(!raw||typeof currentUser==='undefined'||!currentUser)
         return;
@@ -8599,3 +8645,12 @@ v1022 Eron bridges still warped/unnatural, too few,
     signOutFinalSaveKept:true,silentBlock:true,
     extraButton:false,newSql:false};
 })();
+
+/* v1074 marker (guard lives in the instant layer above) */
+window.__v1074={
+  staleTabPendingResumeBlocked1074:true,
+  staleTabClaimConfirmStopped1074:true,
+  journalNeverResurrectsAfterFreshStart1074:true,
+  coinsOnce1074:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1074:true};
